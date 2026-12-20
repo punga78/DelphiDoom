@@ -141,6 +141,12 @@ const
   FIRST_SHADER_TEXTURE = 7;
   CURRENT_RENDER_WIDTH = 1024;
   CURRENT_RENDER_HEIGHT = 512;
+  // the origin of light_5610 (fogs/basicfog, radius 18 20 38) of mars_city1.map, and the views from it
+  FOG_EYE_X = -2401;
+  FOG_EYE_Y = -2680;
+  FOG_EYE_Z = 254;
+  FOG_EYE_DISTANCE = 120;
+  FOG_VIEWS = 4;
   // the player is spawned and the scripts of the start have run (as the tests of D3Game)
   START_FRAMES = 100;
   // the render summary of Doom3 -headless: eight views, fov 90, 640x480, the eye of the player
@@ -215,18 +221,26 @@ end;
 
 class function TTestD3BackendSceneMarsCity.CompareShaderLines(const AExpected, AActual: TStrings): Integer;
 const
-  // PP 5 of RB_SetProgramEnvironmentSpace: the eye in the space of an entity, a difference of products of the size of
-  // the coordinates of mars_city1 (thousands): x87 sums of Delphi and the code of bcc32c differ in the last bits
+  // PP 5 of RB_SetProgramEnvironmentSpace (the eye in the space of an entity) and the S plane of RB_T_BasicFog (the
+  // falloff plane of the view in the space of a surface): sums of products of the size of the coordinates of mars_city1
+  // (thousands), where the x87 of Delphi and the code of bcc32c differ in the last bits (measured with a print: the
+  // distance of the plane by 1 to 3 ULP, the eye by up to 2.4E-5). The lines are fixed by the data: no more than these
   SLocalEye = 'glProgramEnvParameter4fvARB($8620,5,';
+  SFogPlane = 'glTexGenfv($2000,$2501,';
+  MAX_LOCAL_EYES = 34;
+  MAX_FOG_PLANES = 11;
 var
-  LIndex, LEyes: Integer;
+  LIndex, LEyes, LPlanes: Integer;
 begin
   Result := Abs(AExpected.Count - AActual.Count);
   LEyes := 0;
+  LPlanes := 0;
   for LIndex := 0 to Min(AExpected.Count, AActual.Count) - 1 do
     if AExpected[LIndex] <> AActual[LIndex] then
       if AExpected[LIndex].StartsWith(SLocalEye) and AActual[LIndex].StartsWith(SLocalEye) then
         Inc(LEyes)
+      else if AExpected[LIndex].StartsWith(SFogPlane) and AActual[LIndex].StartsWith(SFogPlane) then
+        Inc(LPlanes)
       else
       begin
         if Result = 0 then
@@ -235,7 +249,11 @@ begin
         Inc(Result);
       end;
   System.Writeln(Format('real shader passes against the adapter: %d and %d lines, %d different, %d eyes in local ' +
-    'space with other bits', [AExpected.Count, AActual.Count, Result, LEyes]));
+    'space and %d fog planes with other bits', [AExpected.Count, AActual.Count, Result, LEyes, LPlanes]));
+  if LEyes > MAX_LOCAL_EYES then
+    Inc(Result, LEyes - MAX_LOCAL_EYES);
+  if LPlanes > MAX_FOG_PLANES then
+    Inc(Result, LPlanes - MAX_FOG_PLANES);
 end;
 
 class function TTestD3BackendSceneMarsCity.CompareVertexLines(const AExpected, AActual: TStrings): Integer;
@@ -432,7 +450,9 @@ var
   LDirect, LScenario, LReplay, LImageLines, LOther: TStringList;
   LWriter: TTestD3BackendScenarioWriter;
   LRunner: TTestD3BackendScenario;
-  LStep, LIndex, LSkies, LPostProcess, LCopies: Integer;
+  LStep, LIndex, LSkies, LPostProcess, LCopies, LFogLights, LFogSurfaces: Integer;
+  LEyes: array[0..2] of TGeoVec3;
+  LEye: TGeoVec3;
   LYaw, LSin, LCos: Single;
   LView: TD3RenderView;
   LScene: TD3SceneResult;
@@ -486,20 +506,35 @@ begin
       end);
     LBackend := LFactory.CreateBackend(LViewImages, LCache, LPasses, TTestD3BackendWindow.Create(LRecorder.Lines));
 
-    // the same eight views as the backend of slice 2
+    // the same eight views as the backend of slice 2, then eight views from the two small fog lights of the map
+    // (light_5610 and light_5614, fogs/basicfog): one beside them, one inside the first
     LCommands.Add(TD3BackendCommand.MakeSetBuffer($0405, 1));
     LSkies := 0;
     LPostProcess := 0;
     LCopies := 0;
+    LFogLights := 0;
+    LFogSurfaces := 0;
+    LEyes[0] := AEye;
+    LEyes[1] := TGeoVec3.Make(FOG_EYE_X, FOG_EYE_Y - FOG_EYE_DISTANCE, FOG_EYE_Z);
+    LEyes[2] := TGeoVec3.Make(FOG_EYE_X, FOG_EYE_Y, FOG_EYE_Z);
     LAdapter.BeginFrame;
-    for LStep := 0 to NUM_VIEWS - 1 do
+    for LStep := 0 to NUM_VIEWS + 2 * FOG_VIEWS - 1 do
     begin
-      LYaw := DegToRad(LStep * 360 / NUM_VIEWS);
+      if LStep < NUM_VIEWS then
+      begin
+        LEye := LEyes[0];
+        LYaw := DegToRad(LStep * 360 / NUM_VIEWS);
+      end
+      else
+      begin
+        LEye := LEyes[1 + (LStep - NUM_VIEWS) div FOG_VIEWS];
+        LYaw := DegToRad(((LStep - NUM_VIEWS) mod FOG_VIEWS) * 360 / FOG_VIEWS);
+      end;
       LSin := Sin(LYaw);
       LCos := Cos(LYaw);
       LView := Default(TD3RenderView);
-      LView.ViewOrigin := AEye;
-      LView.InitialViewAreaOrigin := AEye;
+      LView.ViewOrigin := LEye;
+      LView.InitialViewAreaOrigin := LEye;
       LView.ViewAxis := TGeoMat3.Make(LCos, LSin, 0, -LSin, LCos, 0, 0, 0, 1);
       LView.FovX := 90;
       LView.FovY := 90;
@@ -524,6 +559,13 @@ begin
         if LBackendView.DrawSurfs[LIndex].Material.Sort >= SS_POST_PROCESS then
           Inc(LPostProcess);
       end;
+      for LIndex := 0 to High(LBackendView.Lights) do
+        if LBackendView.Lights[LIndex].Parms.FogLight or LBackendView.Lights[LIndex].Parms.BlendLight then
+        begin
+          Inc(LFogLights);
+          Inc(LFogSurfaces, Length(LBackendView.Lights[LIndex].GlobalInteractions) +
+            Length(LBackendView.Lights[LIndex].LocalInteractions));
+        end;
     end;
     LCommands.Add(TD3BackendCommand.Make(TD3BackendCommandKind.SwapBuffers));
     Assert.AreEqual(0, LCopies, 'RC_COPY_RENDER (slice 8)');
@@ -554,8 +596,9 @@ begin
     finally
       LRunner.Free;
     end;
-    System.Writeln(Format('mars_city1 shader passes: %d sky surfaces, %d post process surfaces, %d GL lines',
-      [LSkies, LPostProcess, LDirect.Count]));
+    System.Writeln(Format('mars_city1 shader passes: %d views, %d sky surfaces, %d post process surfaces, %d fog and ' +
+      'blend lights in the views with %d lit surfaces, %d GL lines', [NUM_VIEWS + 2 * FOG_VIEWS, LSkies, LPostProcess,
+      LFogLights, LFogSurfaces, LDirect.Count]));
     Assert.AreEqual(0, CompareLines(LReplay, LDirect, 'shader passes of the adapter against the scenario'));
 
     if LFolder = '' then

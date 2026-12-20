@@ -355,24 +355,43 @@ Backend ARB2 di Doom 3 (issue #255, fase 8; progetto e fette in `docs\DOOM3_BACK
   senza cache, fusione con matrice e stadio spento, fusione senza superfici globali, `r_skipFogLights`, xray,
   `r_skipBlendLights`), `lightscale` (overbright da una luce oltre 999, specchio, `r_useScissor` 0, `r_skipLightScale`).
   `TTestD3BackendShaderPassParity` (con `TTestD3BackendScenario.Create(Linee, True)`: le passate vere di
-  `CreateViewPasses`): **6 scenari uguali riga per riga (3265 righe) a Win32 e Win64**; il test e' stato visto fallire
-  cambiando un bit di un `glTexGenfv` della nebbia e di un'impronta delle coordinate del cielo.
+  `CreateViewPasses`): **6 scenari uguali riga per riga (3305 righe) a Win32 e Win64**; il test e' stato visto fallire
+  cambiando un bit di un `glTexGenfv` della nebbia e dell'impronta delle coordinate del cielo (`texcoord=.../36` dopo
+  `glTexCoordPointer(3,$1406,0,ptr)`, la riga che prova `R_SkyboxTexGen`).
 - **mars_city1** (dati commerciali, solo a richiesta): `TTestD3BackendSceneMarsCity` (Tests.D3BackendScene) rifa' le 8 viste
-  con un secondo backend con le passate vere (fattoria propria: le immagini dei materiali si legano allo stato della loro
-  fattoria) e le confronta con lo scenario scritto da `TTestD3BackendScenarioWriter` in modo shader (comandi della fetta 6,
-  vertici interi) e rigiocato dal runner: 5969 righe uguali. Con `DD_D3SHADERPASSES_FOLDER=<cartella fuori dal
-  repository>` (una cartella sua: l'harness esegue ogni `.scn` della cartella) scrive `mars_city1_shaderpasses.scn`,
-  `Build-Harness-ShaderPasses.ps1 -NoBuild -External <cartella>` scrive il golden del C++: **5947 righe su 5969 uguali, 22
-  diverse tutte e sole `glProgramEnvParameter4fvARB($8620,5,...)`** (l'occhio nello spazio dell'entita' di
-  `RB_SetProgramEnvironmentSpace`: 30 componenti su 387, scarto massimo 2,4E-5 su un valore di 2,67, differenza di prodotti
-  di migliaia, Delphi x87 e bcc32c arrotondano in modo diverso; provati anche il calcolo con ogni operazione in float, 18
-  diverse, e con il primo prodotto in float, 12 diverse: nessuno coincide, il compilatore dell'originale non e' bcc32c e
-  `TD3Transform.GlobalPointToLocal` resta quello comune). Il confronto conta queste righe a parte e fallisce su ogni altra.
-  Stesse righe Delphi a Win32 e Win64. Contenuto: 5 superfici di cielo (`textures/skies/commoutside`, skybox: coordinate
-  calcolate dal C++ e dal Delphi ognuno per se'), 18 superfici post process (`glass2`, `vp1`: copia in `_currentRender` e
-  seconda chiamata), riflessi (`glass2`, `outfactory_new2`, `dropshipglassns`), programmi `heatHaze`/`heatHazeWithMask`,
-  colore dei vertici; **nessuna luce di nebbia o di fusione** nelle 8 viste (54 luci normali): la nebbia e la fusione sono
-  provate solo sugli scenari sintetici.
+  della partenza e 8 viste dalle due piccole luci di nebbia della mappa (`light_5610`/`light_5614`, `fogs/basicfog`, raggio
+  18 20 38; la mappa ha 3 luci `fogs/basicfog` e nessuna luce di fusione su 465 contate nel `.map`): 4 viste da 120 unita'
+  e 4 dall'origine di `light_5610`; con un secondo backend con le passate vere (fattoria propria: le immagini dei materiali
+  si legano allo stato della loro fattoria) le confronta con lo scenario scritto da `TTestD3BackendScenarioWriter` in modo
+  shader (comandi della fetta 6, vertici interi) e rigiocato dal runner: 12967 righe uguali. Con
+  `DD_D3SHADERPASSES_FOLDER=<cartella fuori dal repository>` (una cartella sua: l'harness esegue ogni `.scn` della
+  cartella) scrive `mars_city1_shaderpasses.scn`, `Build-Harness-ShaderPasses.ps1 -NoBuild -External <cartella>` scrive il
+  golden del C++: **12922 righe su 12967 uguali; le 45 diverse sono 34 `glProgramEnvParameter4fvARB($8620,5,...)`**
+  (l'occhio nello spazio dell'entita' di `RB_SetProgramEnvironmentSpace`) **e 11 `glTexGenfv(GL_S,GL_OBJECT_PLANE)` di
+  `RB_T_BasicFog`** (il piano dell'attenuazione nello spazio della superficie): somme di prodotti di migliaia, dove l'x87 di
+  Delphi e il codice di bcc32c arrotondano in modo diverso. Misurato con una stampa (tolta): sulle prime 8 viste 30
+  componenti dell'occhio su 387 diverse, scarto massimo 2,4E-5 su un valore di 2,67; i piani della nebbia diversi solo
+  nella distanza, di 1-3 ULP. Provati anche l'occhio con ogni operazione in float (18 righe diverse su 22) e con il primo
+  prodotto in float (12): nessuno coincide; il compilatore dell'originale non e' bcc32c e `TD3Transform` resta quello
+  comune. Il confronto conta queste righe a parte (al massimo 34 e 11: i dati sono fissi) e fallisce su ogni altra. Stesso
+  esito a Win32 e Win64, ognuno con il golden del proprio scenario. Contenuto: 5 superfici di cielo
+  (`textures/skies/commoutside`, skybox: coordinate calcolate dal C++ e dal Delphi ognuno per se'), 22 superfici post
+  process (`glass2`, `vp1`: copia in `_currentRender` e seconda chiamata), riflessi (`glass2`, `outfactory_new2`,
+  `dropshipglassns`), programmi `heatHaze`/`heatHazeWithMask`, colore dei vertici, 7 luci di nebbia nelle viste con 19
+  superfici illuminate e il loro frustum.
+- **Difetto trovato e corretto** (in `TD3ElementsDrawer`, fetta 2): una superficie senza indici non si disegnava ("i
+  chiamanti saltano le superfici senza indici"); le catene della nebbia e della fusione non lo controllano e il C++ chiama
+  `glDrawElements(GL_TRIANGLES, 0, GL_UNSIGNED_INT, NULL)`: su mars_city1 7 righe in meno. Ora `DrawElements` senza array
+  di indici; lo scenario `fog` ha una superficie illuminata senza indici e falliva prima della correzione (riga 191). Le
+  passate della profondita' e degli shader saltano ancora quelle superfici prima di disegnare: i golden delle fette 2 e 3
+  non cambiano.
+- **Trovato e non corretto** (fuori da questa fetta, `IdTech4\D3Render`): le normali e le tangenti dei vertici di
+  `models/mapobjects/base/chairs/chair3` (4 superfici) cambiano da un'esecuzione all'altra della stessa build (due
+  esportazioni Win32 di seguito: 1900 righe `vertx` diverse, posizioni e `st` uguali): memoria non inizializzata o un ordine
+  non deterministico nel calcolo dei vertici del modello. Le righe GL non cambiano (quei materiali non leggono normali e
+  tangenti), ma un materiale con riflesso o programmi su quel modello le leggerebbe. Le viste dalle luci di nebbia (yaw
+  multipli di 90 gradi) hanno assi della vista diversi tra Win32 e Win64 (`Sin`/`Cos` del test in `Extended` e in
+  `Double`): ogni piattaforma e' confrontata col golden del proprio scenario.
 - **Cosa e' provato con dati indipendenti e cosa no**: indipendenti dal Delphi sono le operazioni del C++ (piani dei
   texgen, piani della nebbia, coordinate del cielo, ambiente dei programmi, matrici delle texture, scala della luce, numero
   di superfici e seconda chiamata); **condivisi** sono gli stadi, i registri, i vertici, le superfici e le luci della scena
@@ -396,10 +415,10 @@ Backend ARB2 di Doom 3 (issue #255, fase 8; progetto e fette in `docs\DOOM3_BACK
 - **Non provato**: nessun contesto GL vero; `R_WobbleskyTexGen` non e' nell'harness (vuole `idMath::InvSqrt` e gli
   operatori di `idVec3`): provato solo con attesi calcolati a mano (senza ondulazione e rotazione da' il cielo, un quarto di
   giro in 15 secondi ruota gli assi) e nessun cielo ondulato in mars_city1; la copia vera di `_currentRender`
-  (`idImage::CopyFramebuffer`) e la sua dimensione di upload (data dal chiamante); i programmi veri; nebbia e fusione su
-  dati veri. Una prima esportazione di mars_city1 a Win64 aveva 950 righe di vertici (`vertx`) diverse da Win32 nello
-  scenario (righe Delphi e golden del C++ uguali: campi che le passate non leggono); rifatta, lo scenario era identico.
+  (`idImage::CopyFramebuffer`) e la sua dimensione di upload (data dal chiamante); i programmi veri; la fusione su dati
+  veri (mars_city1 non ha luci di fusione); `Doom3 -headless` non usa il backend (nessun eseguibile lo collega: fetta 9).
 - **Test**: `Tests.D3Backend` 133 (106 prima; nuovi: parita' 6, passate con finti, cielo 4, impostazioni 2; tessitura degli stadi
   cambiata: 8 al posto di 6 che rifiutavano i texgen), `Tests.D3BackendScene` 32 (3 nuovi: membri delle passate del
   materiale delle dichiarazioni, cielo e spazio del mondo dell'adattatore; mars_city1 esteso), `Tests.OpenGl` 260 (2 nuovi:
-  regole di `glColor3fv` e `glTexEnvfv`), a Win32 e Win64.
+  regole di `glColor3fv` e `glTexEnvfv`), a Win32 e Win64. `Doom3 -headless -frames 600` su mars_city1: stesse righe a
+  Win32 e Win64 salvo le dimensioni in byte dei programmi degli script (puntatori), come prima.

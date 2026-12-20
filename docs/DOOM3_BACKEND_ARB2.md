@@ -228,10 +228,12 @@ ciclo delle luci della fetta 3 dato), `TD3SkyTexGen` (`R_SkyboxTexGen`, `R_Wobbl
 `RB_STD_DrawView` (non piu' dal piano); `FogAllLights` scorre le luci della vista come l'originale; `ID3GlDevice` + 13
 funzioni (58), il registratore + `glColor3fv` e `glTexEnvfv` (regole dell'encoder e thunk). Oracolo
 `Tools\Verifica\255\Build-Harness-ShaderPasses.ps1` (il vero `RB_STD_DrawView` intero, solo il ciclo delle luci e' uno
-stub): 6 scenari sintetici (3265 righe) uguali a Win32 e Win64; mars_city1 (`-External`, 8 viste, 5969 righe: 5 cieli,
-18 superfici post process, riflessi, `heatHaze`) uguale salvo 22 righe dell'occhio nello spazio dell'entita'
-(`PP 5`, scarto massimo 2,4E-5 per differenze di prodotti di migliaia tra x87 e bcc32c). Nessuna luce di nebbia o di fusione
-in mars_city1: nebbia e fusione provate sugli scenari sintetici. Restano eccezioni dichiarate: cinematiche, immagini
+stub): 6 scenari sintetici (3305 righe) uguali a Win32 e Win64; mars_city1 (`-External`, 16 viste: le 8 della partenza e
+8 dalle luci di nebbia `fogs/basicfog`; 12967 righe: 5 cieli, 22 superfici post process, riflessi, `heatHaze`, 7 luci di
+nebbia con 19 superfici) uguale salvo 34 righe dell'occhio nello spazio dell'entita' (`PP 5`) e 11 piani della nebbia di
+`RB_T_BasicFog` (somme di prodotti di migliaia: x87 di Delphi e bcc32c differiscono nell'ultimo bit). mars_city1 non ha luci
+di fusione: la fusione e' provata sugli scenari sintetici. Trovato e corretto un difetto di `TD3ElementsDrawer` (una
+superficie senza indici delle catene della nebbia non si disegnava). Restano eccezioni dichiarate: cinematiche, immagini
 dinamiche (fetta 8), `megaTexture`, stadi con programmi senza numeri (fetta 4); `R_WobbleskyTexGen` non e' nell'harness.
 Dettagli, difetti conservati e cose non provate in `IdTech4\D3Backend\CLAUDE.md`. Suite: `Tests.D3Backend` 133,
 `Tests.D3BackendScene` 32, `Tests.OpenGl` 260.
