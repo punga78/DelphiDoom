@@ -51,7 +51,8 @@ uses
   DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Scanner.IdDict, DelphiDoom.D3Render.Types,
   DelphiDoom.D3Render.ModelSurfaces.Intf, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Projectile,
   DelphiDoom.D3Game.SmokeParticles, DelphiDoom.D3Game.SmokeRunner, DelphiDoom.D3Game.SmokeRenderModel,
-  DelphiDoom.Doom3.Types;
+  DelphiDoom.Doom3.Types,
+  DelphiDoom.Tests.D3Game.MarsCityIntro;
 
 const
   SPak = 'base\pak000.pk4';
@@ -105,6 +106,8 @@ begin
   LEnvironment.SavePath := FSave;
   FEngine := TD3Engine.Create(LEnvironment);
   FEngine.Init(['+set', 'fs_basepath', AnsiString(LBase), '+set', 'fs_savepath', AnsiString(FSave), '+map', SMap]);
+  // the player has its box: it would start the intro cinematic and stay frozen in it
+  TD3MarsCityIntro.Cancel(FEngine);
   for LIndex := 1 to START_FRAMES do
     FEngine.RunFrame;
   Assert.IsNotNull(FEngine.Game, 'game');

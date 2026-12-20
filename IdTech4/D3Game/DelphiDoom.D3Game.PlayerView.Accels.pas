@@ -36,6 +36,8 @@ type
   public
     /// <summary>The log movement changes for weapon bobbing effects of idPlayer::Think</summary>
     procedure LogMovement(const AOldCmd, ANewCmd: TD3ViewUsercmd; const ATime: Integer);
+    /// <summary>The jump of idPlayer::Move (AI_JUMP): bounce the view weapon</summary>
+    procedure LogJump(const ATime: Integer);
     /// <summary>idPlayer::GunAcceleratingOffset: the offset of the gun from the recent changes</summary>
     function GunAcceleratingOffset(const ATime: Integer; const AOffsets: TD3WeaponViewOffsets): TIdVec3;
     /// <summary>currentLoggedAccel</summary>
@@ -70,6 +72,18 @@ begin
     FLoggedAccel[LIndex].Dir.X := 0;
     FLoggedAccel[LIndex].Dir.Z := 0;
   end;
+end;
+
+procedure TD3PlayerViewAccels.LogJump(const ATime: Integer);
+var
+  LIndex: Integer;
+begin
+  LIndex := FCurrentLoggedAccel and (D3_NUM_LOGGED_ACCELS - 1);
+  Inc(FCurrentLoggedAccel);
+  FLoggedAccel[LIndex].Time := ATime;
+  FLoggedAccel[LIndex].Dir.Z := 200;
+  FLoggedAccel[LIndex].Dir.X := 0;
+  FLoggedAccel[LIndex].Dir.Y := 0;
 end;
 
 function TD3PlayerViewAccels.GunAcceleratingOffset(const ATime: Integer;

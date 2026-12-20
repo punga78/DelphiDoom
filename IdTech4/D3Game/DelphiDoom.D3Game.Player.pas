@@ -9,8 +9,10 @@
 {  idItem gives (health, stamina, heartRate, armor, ammo, weapons) and the      }
 {  think that touches the triggers (idEntity::TouchTriggers), the usercmd and   }
 {  the weapons (TD3PlayerWeapons), the first person view of Think and          }
-{  CalculateRenderView (TD3PlayerView), the kick of Damage, ui_autoSwitch. No  }
-{  movement (idPhysics_Player), powerups, HUD or script object.                }
+{  CalculateRenderView (TD3PlayerView), the kick of Damage, ui_autoSwitch, the }
+{  movement of Move (TD3PlayerMovement: idPhysics_Player, AdjustSpeed,         }
+{  CrashLand), the animator and the script of the idActor part                 }
+{  (TD3PlayerAnimation, g_playerScript). No powerups or HUD.                   }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -34,7 +36,8 @@ uses
   DelphiDoom.D3Game.Inventory, DelphiDoom.D3Game.PlayerJournal, DelphiDoom.D3Game.EntityEvents,
   DelphiDoom.MathCore.Float.Mat3, DelphiDoom.D3Game.Camera.Types, DelphiDoom.D3Game.PlayerWeapons,
   DelphiDoom.D3Host.Input.Types, DelphiDoom.D3Game.PlayerView.Types, DelphiDoom.D3Game.PlayerView,
-  DelphiDoom.D3Game.PlayerAnimation.Intf, DelphiDoom.D3Game.PlayerAnimation.Types;
+  DelphiDoom.D3Game.PlayerAnimation.Intf, DelphiDoom.D3Game.PlayerAnimation.Types, DelphiDoom.D3Game.GravityCVar.Intf,
+  DelphiDoom.D3Game.StaminaCVar.Intf, DelphiDoom.D3Game.PlayerMovement;
 
 type
   /// <summary>
@@ -55,7 +58,7 @@ type
     FMaxHealth: Integer;
     FArmor: Integer;
     FMaxArmor: Integer;
-    FStamina: Single;
+    FMovement: TD3PlayerMovement;
     FRenderView: TD3ViewParms;
     FRenderViewTime: Integer;
     FHasRenderView: Boolean;
@@ -85,9 +88,16 @@ type
     function WeaponViewOffsets(out AOffsets: TD3WeaponViewOffsets): Boolean;
     procedure UpdateViewAngles;
     class function ViewUsercmd(const AUsercmd: TD3Usercmd): TD3ViewUsercmd; static;
+    procedure BeginMove;
+    procedure EndMove;
+    function GetStamina: Single;
   public
-    /// <summary>A player with an empty inventory; the limits are read at the spawn</summary>
-    constructor Create(const AWorld: ID3EntityWorld; const AEventCanceller: ID3EventCanceller = nil);
+    /// <summary>
+    ///   A player with an empty inventory; the limits are read at the spawn. <c>AGravity</c> and <c>AStamina</c> are
+    ///   g_gravity and pm_stamina (nil: 1066 and 24).
+    /// </summary>
+    constructor Create(const AWorld: ID3EntityWorld; const AEventCanceller: ID3EventCanceller = nil;
+      const AGravity: ID3GravityCVar = nil; const AStamina: ID3StaminaCVar = nil);
     destructor Destroy; override;
     /// <summary>
     ///   idPlayer::Spawn (reduced): the player takes damage and thinks every frame; its <c>health</c> is 100 if the
@@ -165,7 +175,9 @@ type
     /// <summary>inventory.armor</summary>
     property Armor: Integer read FArmor;
     /// <summary>The stamina</summary>
-    property Stamina: Single read FStamina;
+    property Stamina: Single read GetStamina;
+    /// <summary>idPhysics_Player, the stamina and the speed (no physics in a game with no clip)</summary>
+    property Movement: TD3PlayerMovement read FMovement;
     /// <summary>
     ///   gameLocal.usercmds[ entityNumber ]: the command of the frame to come, that the next think latches (with no
     ///   command the player presses nothing)
@@ -192,7 +204,8 @@ uses
   DelphiDoom.IdLib.Text.Strings, DelphiDoom.Scanner.IdCNumbers, DelphiDoom.DoomScript.Types,
   DelphiDoom.DoomScript.EventDef, DelphiDoom.MathCore.Float.Conversions,
   DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Camera, DelphiDoom.D3Game.PlayerGame.Intf,
-  DelphiDoom.D3Game.PlayerWeapon.Intf, DelphiDoom.D3Game.WeaponView.Intf, DelphiDoom.D3Game.PlayerAnimations.Intf;
+  DelphiDoom.D3Game.PlayerWeapon.Intf, DelphiDoom.D3Game.WeaponView.Intf, DelphiDoom.D3Game.PlayerAnimations.Intf,
+  DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.PlayerMoveRules, DelphiDoom.D3Game.PlayerLanding;
 
 const
   D3_MAX_STAMINA = 100;
@@ -204,7 +217,8 @@ const
   SAutoSwitch = 'ui_autoSwitch';
   SIgnorePlayer = 'ignore_player';
 
-constructor TD3Player.Create(const AWorld: ID3EntityWorld; const AEventCanceller: ID3EventCanceller);
+constructor TD3Player.Create(const AWorld: ID3EntityWorld; const AEventCanceller: ID3EventCanceller;
+  const AGravity: ID3GravityCVar; const AStamina: ID3StaminaCVar);
 var
   LSelf: TD3Player;
 begin
@@ -219,6 +233,7 @@ begin
         Result := LSelf.Game.RandomInt(D3_RANDOM_RANGE);
     end);
   FViewAxis := TIdMat3.Identity;
+  FMovement := TD3PlayerMovement.Create(Self, AGravity, AStamina);
   // the original sets the spawn angles at the first think after idPlayer::SpawnToPoint; a player that was not placed
   // keeps its angles
   FSpawnAnglesSet := True;
@@ -241,12 +256,14 @@ begin
   FInventory.Free;
   FItemNames.Free;
   FView.Free;
+  FMovement.Free;
   inherited Destroy;
 end;
 
 class procedure TD3Player.SpawnClass(const AInstance: TD3Class);
 var
   LPlayer: TD3Player;
+  LPhysics: ID3Physics;
 begin
   LPlayer := TD3Player(AInstance);
   // idPlayer::RestorePersistantInfo: a player is alive unless its keys say otherwise (idEntity reads 0 by default)
@@ -256,6 +273,11 @@ begin
   LPlayer.FArmor := LPlayer.SpawnArgs.GetInt('armor', '50');
   LPlayer.FMaxArmor := LPlayer.SpawnArgs.GetInt('maxarmor', '100');
   LPlayer.TakeDamage := True;
+  // set our collision model (idPlayer::SetClipModel and the physics of Spawn), only in a game with a clip
+  LPhysics := LPlayer.FMovement.Install(LPlayer.Game, LPlayer.CreatePhysicsHost,
+    LPlayer.SpawnArgs.GetFloat('mass', '100'), LPlayer.GetPhysics.GetOrigin);
+  if Assigned(LPhysics) then
+    LPlayer.SetPhysics(LPhysics);
   LPlayer.BecomeActive(D3_TH_THINK);
   // allow thinking during cinematics
   LPlayer.MakeCinematic;
@@ -315,8 +337,8 @@ begin
   LInput.Health := Health;
   LInput.Time := Game.GetTime;
   LInput.LastDamageTime := FLastDamageTime;
-  // the stamina is not drained (idPhysics_Player is not ported): it is pm_stamina
-  LInput.Stamina := SpawnArgs.GetFloat('pm_stamina', '24');
+  // idPlayer::stamina, drained by AdjustSpeed
+  LInput.Stamina := GetStamina;
   FAnimation.UpdateConditions(LInput);
   FAnimation.UpdateAnimState;
 end;
@@ -428,8 +450,46 @@ end;
 
 function TD3Player.Motion: TD3PlayerMotion;
 begin
-  // idPhysics_Player is not ported: the player stands still on the ground, the gravity is straight down
-  Result := TD3PlayerMotion.Standing(GetPhysics.GetOrigin, TIdVec3.Create(0, 0, -1));
+  if Assigned(FMovement.Physics) then
+    Result := FMovement.Motion
+  else
+    // no physics of the player in a game with no clip: it stands still on the ground, the gravity is straight down
+    Result := TD3PlayerMotion.Standing(GetPhysics.GetOrigin, TIdVec3.Create(0, 0, -1));
+end;
+
+function TD3Player.GetStamina: Single;
+begin
+  Result := FMovement.Speed.Stamina;
+end;
+
+procedure TD3Player.BeginMove;
+var
+  LState: TD3PlayerMoveState;
+begin
+  // the physics part of idPlayer::Move before RunPhysics (noclip is not ported)
+  LState.Noclip := False;
+  LState.Spectating := FSpectating;
+  LState.Health := Health;
+  LState.Frozen := Game.IsInCinematic or Assigned(Game.GetCamera);
+  FMovement.BeginMove(FUsercmd, FView.Angles.ViewAngles, LState);
+  // FIXME: physics gets disabled somehow
+  BecomeActive(D3_TH_PHYSICS);
+end;
+
+procedure TD3Player.EndMove;
+var
+  LLanding: TD3PlayerLanding;
+begin
+  // AI_JUMP: bounce the view weapon (the sound of the ladder and the push of a monster under the player are not
+  // ported)
+  if FMovement.Physics.HasJumped then
+    FView.Accels.LogJump(Game.GetTime);
+  // idPlayer::CrashLand (pain_debounce_time and the sound snd_land_hard of a nodamage surface are not ported)
+  LLanding := FMovement.EndMove;
+  if LLanding.Landed then
+    FView.Bob.Land(LLanding.LandChange, Game.GetTime);
+  if LLanding.DamageDefName <> '' then
+    Damage(nil, nil, TIdVec3.Create(0, 0, -1), LLanding.DamageDefName, 1.0, 0);
 end;
 
 function TD3Player.AutoSwitch: Boolean;
@@ -541,18 +601,27 @@ begin
     LHasWeapon := WeaponViewOffsets(LOffsets);
     FView.BeginThink(ViewUsercmd(LOldCmd), ViewUsercmd(FUsercmd), LHasWeapon, LOffsets.ZoomFov, Game.GetTime);
   end;
-  // idPlayer::EvaluateControls: the impulses, then the view angles
+  // idPlayer::EvaluateControls: the impulses, AdjustSpeed, then the view angles
   EvaluateWeaponControls;
   if Assigned(Game) then
+  begin
+    FMovement.AdjustSpeed(FUsercmd, FSpectating, Game.GetMsec);
+    FView.Bob.BobFrac := FMovement.Speed.BobFrac;
     UpdateViewAngles;
+  end;
   if Assigned(FAnimation) then
     FAnimation.AdjustBodyAngles(BodyInput);
-  // idPlayer::Move: the physics, the eye and the bob
+  // idPlayer::Move in the order of the original: the physics, the flags of the script (AI_CROUCH, AI_ONGROUND,
+  // AI_ONLADDER, AI_JUMP), the bob, the landing
+  if Assigned(Game) and Assigned(FMovement.Physics) then
+    BeginMove;
   inherited Think;
-  if Assigned(Game) then
-    FView.Move(Motion, ViewUsercmd(FUsercmd), FSpectating, Health, Game.GetTime, Game.GetMsec);
   if Assigned(FAnimation) and Assigned(Game) then
     FAnimation.UpdateMoveConditions(Game.IsInCinematic, Motion);
+  if Assigned(Game) then
+    FView.Move(Motion, ViewUsercmd(FUsercmd), FSpectating, Health, Game.GetTime, Game.GetMsec);
+  if Assigned(Game) and Assigned(FMovement.Physics) then
+    EndMove;
   if (not FSpectating) and (Health > 0) and (not IsHidden) then
     TouchTriggers;
   if Assigned(FAnimation) and Assigned(Game) then
@@ -676,6 +745,8 @@ procedure TD3Player.SpawnToPoint(const AOrigin: TIdVec3; const AAngles: TIdAngle
 begin
   // idPlayer::Init: the weapons of the inventory and the ideal one; then the end of idPlayer::Spawn
   FWeapons.InitWeapons;
+  // the physics of Init and SpawnToPoint: gravity, axis, no velocity, the stamina at its maximum
+  FMovement.PrepareSpawn;
   SetOrigin(AOrigin);
   // if this is the first spawn of the map, we don't have a usercmd yet, so the delta angles won't be correct. This
   // will be fixed on the first think.
@@ -685,6 +756,8 @@ begin
   FSpawnAngles := AAngles;
   FSpawnAnglesSet := False;
   FViewAxis := TIdRotationConversions.AnglesToMat(TIdAngles.Create(0, AAngles.Yaw, 0));
+  // don't allow full run speed for a bit
+  FMovement.FinishSpawn;
   FWeapons.ApplyWorldRules;
 end;
 
@@ -757,11 +830,12 @@ end;
 
 function TD3Player.GiveStamina(const AValue: AnsiString): Boolean;
 begin
-  if FStamina >= D3_MAX_STAMINA then
+  // the stamina of the run (idPlayer::stamina)
+  if FMovement.Speed.Stamina >= D3_MAX_STAMINA then
     Exit(False);
-  FStamina := FStamina + TIdCNumbers.Atof(AValue);
-  if FStamina > D3_MAX_STAMINA then
-    FStamina := D3_MAX_STAMINA;
+  FMovement.Speed.Stamina := FMovement.Speed.Stamina + TIdCNumbers.Atof(AValue);
+  if FMovement.Speed.Stamina > D3_MAX_STAMINA then
+    FMovement.Speed.Stamina := D3_MAX_STAMINA;
   Result := True;
 end;
 

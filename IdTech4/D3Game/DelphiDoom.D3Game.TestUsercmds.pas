@@ -4,8 +4,8 @@
 {                                                                              }
 {  Written for the repository: the usercmd of a program with no input devices  }
 {  (Doom3 -headless), set by a console command, so that a run can press the    }
-{  attack button and send the impulses of the weapons. It is not in the        }
-{  original.                                                                   }
+{  attack button, send the impulses of the weapons, turn and walk, run, jump   }
+{  and crouch. It is not in the original.                                      }
 {                                                                              }
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
@@ -31,30 +31,31 @@ type
     FFlags: Byte;
     FForwardMove: ShortInt;
     FRightMove: ShortInt;
+    FUpMove: ShortInt;
     FYaw: SmallInt;
   public
     /// <summary>The name of the console command</summary>
     const CommandName = 'testUsercmd';
     /// <summary>The text of the help of the command</summary>
-    const CommandDescription = 'test aid: testUsercmd attack 0|1, testUsercmd impulse <n>, testUsercmd forward <n>, ' +
-      'testUsercmd right <n>, testUsercmd yaw <short angle>, testUsercmd clear';
+    const CommandDescription = 'test aid: testUsercmd attack 0|1, run 0|1, forward|right|up <-127..127>, ' +
+      'yaw <short angle>, impulse <n>, clear';
     /// <summary>The command of the tic: the buttons held, the last impulse and its sequence bit</summary>
     function TicCmd(const ATicNumber: Integer): TD3Usercmd;
     /// <summary>Holds or releases the buttons of the mask (BUTTON_*)</summary>
     procedure SetButtons(const AMask: Byte; const ADown: Boolean);
     /// <summary>Sends an impulse (IMPULSE_*) at the next think of the player</summary>
     procedure SendImpulse(const AImpulse: Integer);
-    /// <summary>Releases every button</summary>
+    /// <summary>The moves held (forwardmove, rightmove, upmove: -127..127, clamped)</summary>
+    procedure SetMoves(const AForward, ARight, AUp: Integer);
+    /// <summary>Releases every button and every move (the yaw stays: it is an angle, not a move held)</summary>
     procedure Clear;
-    /// <summary>usercmd.forwardmove and rightmove of every tic (-127..127)</summary>
-    procedure SetMoves(const AForwardMove, ARightMove: Integer);
     /// <summary>usercmd.angles[ YAW ] of every tic, as a short (ANGLE2SHORT: 16384 is 90 degrees)</summary>
     procedure SetYaw(const AYaw: Integer);
     /// <summary>
-    ///   The console command: <c>attack 1</c> holds the attack button, <c>attack 0</c> releases it,
-    ///   <c>impulse &lt;n&gt;</c> sends an impulse, <c>forward</c>/<c>right &lt;n&gt;</c> move,
-    ///   <c>yaw &lt;n&gt;</c> turns,
-    ///   <c>clear</c> releases the buttons; false for anything else
+    ///   The console command: <c>attack 1</c> holds the attack button, <c>attack 0</c> releases it, <c>run 0|1</c> the
+    ///   run button, <c>forward</c>, <c>right</c>, <c>up &lt;n&gt;</c> hold a move (up 127 jumps, -127 crouches),
+    ///   <c>yaw &lt;n&gt;</c> turns, <c>impulse &lt;n&gt;</c> sends an impulse, <c>clear</c> releases the buttons and
+    ///   the moves; false for anything else
     /// </summary>
     function Execute(const AArgs: TIdCmdArgs): Boolean;
     /// <summary>The buttons held</summary>
@@ -75,14 +76,16 @@ begin
   Result.Flags := FFlags;
   Result.ForwardMove := FForwardMove;
   Result.RightMove := FRightMove;
+  Result.UpMove := FUpMove;
   // YAW of the angles
   Result.Angles[1] := FYaw;
 end;
 
-procedure TD3TestUsercmds.SetMoves(const AForwardMove, ARightMove: Integer);
+procedure TD3TestUsercmds.SetMoves(const AForward, ARight, AUp: Integer);
 begin
-  FForwardMove := ShortInt(TIdMath.ClampInt(-127, 127, AForwardMove));
-  FRightMove := ShortInt(TIdMath.ClampInt(-127, 127, ARightMove));
+  FForwardMove := ShortInt(TIdMath.ClampInt(-127, 127, AForward));
+  FRightMove := ShortInt(TIdMath.ClampInt(-127, 127, ARight));
+  FUpMove := ShortInt(TIdMath.ClampInt(-127, 127, AUp));
 end;
 
 procedure TD3TestUsercmds.SetYaw(const AYaw: Integer);
@@ -108,6 +111,7 @@ end;
 procedure TD3TestUsercmds.Clear;
 begin
   FButtons := 0;
+  SetMoves(0, 0, 0);
 end;
 
 function TD3TestUsercmds.Execute(const AArgs: TIdCmdArgs): Boolean;
@@ -118,15 +122,21 @@ begin
   if (AArgs.Argc = 3) and (TIdStrings.Icmp(AArgs.Argv(1), 'attack') = 0) and
     TryStrToInt(string(AArgs.Argv(2)), LValue) then
     SetButtons(BUTTON_ATTACK, LValue <> 0)
+  else if (AArgs.Argc = 3) and (TIdStrings.Icmp(AArgs.Argv(1), 'run') = 0) and
+    TryStrToInt(string(AArgs.Argv(2)), LValue) then
+    SetButtons(BUTTON_RUN, LValue <> 0)
+  else if (AArgs.Argc = 3) and (TIdStrings.Icmp(AArgs.Argv(1), 'forward') = 0) and
+    TryStrToInt(string(AArgs.Argv(2)), LValue) then
+    SetMoves(LValue, FRightMove, FUpMove)
+  else if (AArgs.Argc = 3) and (TIdStrings.Icmp(AArgs.Argv(1), 'right') = 0) and
+    TryStrToInt(string(AArgs.Argv(2)), LValue) then
+    SetMoves(FForwardMove, LValue, FUpMove)
+  else if (AArgs.Argc = 3) and (TIdStrings.Icmp(AArgs.Argv(1), 'up') = 0) and
+    TryStrToInt(string(AArgs.Argv(2)), LValue) then
+    SetMoves(FForwardMove, FRightMove, LValue)
   else if (AArgs.Argc = 3) and (TIdStrings.Icmp(AArgs.Argv(1), 'impulse') = 0) and
     TryStrToInt(string(AArgs.Argv(2)), LValue) then
     SendImpulse(LValue)
-  else if (AArgs.Argc = 3) and (TIdStrings.Icmp(AArgs.Argv(1), 'forward') = 0) and
-    TryStrToInt(string(AArgs.Argv(2)), LValue) then
-    SetMoves(LValue, FRightMove)
-  else if (AArgs.Argc = 3) and (TIdStrings.Icmp(AArgs.Argv(1), 'right') = 0) and
-    TryStrToInt(string(AArgs.Argv(2)), LValue) then
-    SetMoves(FForwardMove, LValue)
   else if (AArgs.Argc = 3) and (TIdStrings.Icmp(AArgs.Argv(1), 'yaw') = 0) and
     TryStrToInt(string(AArgs.Argv(2)), LValue) then
     SetYaw(LValue)

@@ -1,0 +1,19 @@
+# walk up a step of 16, then a stair, then into a step of 32 (blocked), then down the stairs again; a jump onto a step
+box 1 0 -2048 -2048 -64 2048 2048 0
+box 1 0 64 -128 0 2048 128 16
+box 1 0 128 -128 16 2048 128 30
+box 1 0 192 -128 30 2048 128 44
+box 1 0 320 -128 44 2048 128 76
+gravity 0 0 -1066
+spawn 0 0 0.25
+msec 16
+think 2
+cmd 127 0 0 0
+think 60
+cmd 127 0 0 2
+think 20
+angles 0 180 0
+think 40
+cmd 127 30 0 2
+angles 0 170 0
+think 20

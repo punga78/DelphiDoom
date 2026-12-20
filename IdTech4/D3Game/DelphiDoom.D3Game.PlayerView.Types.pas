@@ -106,6 +106,10 @@ type
     HasSteppedUp: Boolean;
     /// <summary>GetStepUp</summary>
     StepUp: Single;
+    /// <summary>idPhysics_Player::OnLadder (false with no physics of the player)</summary>
+    OnLadder: Boolean;
+    /// <summary>idPhysics_Player::HasJumped (false with no physics of the player)</summary>
+    HasJumped: Boolean;
     /// <summary>
     ///   idPhysics_Base::SetGravity and idPhysics_Actor::SetClipModelAxis: the normal of the gravity and the axis
     ///   aligned to it (identity for a gravity straight down)

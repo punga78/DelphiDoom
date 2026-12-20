@@ -1,0 +1,16 @@
+# crouch, walk crouched under a low ceiling, try to stand under it, stand up when out; run crouched
+box 1 0 -2048 -2048 -64 2048 2048 0
+box 1 0 96 -256 50 400 256 80
+gravity 0 0 -1066
+spawn 0 0 0.25
+msec 16
+cmd 0 0 -127 0
+think 10
+cmd 127 0 -127 2
+think 30
+cmd 127 0 0 0
+think 25
+cmd 0 0 0 0
+think 10
+cmd 0 0 127 0
+think 5
