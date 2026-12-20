@@ -93,11 +93,17 @@ class function TQ3NetListener.Open6(const AUdp: INetUdp6; const ACVars: IQ3CVarS
   const APrint: IQ3HostConsole): INetDatagramSocket6;
 var
   LPort: Integer;
+  LAddress: TNetDatagramAddress6;
 begin
   Result := nil;
   LPort := ACVars.VariableIntegerValue('net_port');
+  LAddress := TNetDatagramAddress6.AnyHost(Word(LPort));
+  // a server kept on 127.x.x.x by net_ip is not opened to the network on IPv6 either (found with real sockets: the
+  // IPv6 socket was on "::" while the IPv4 one was on the loopback only)
+  if string(ACVars.VariableString('net_ip')).StartsWith('127.') then
+    LAddress := TNetDatagramAddress6.Loopback(Word(LPort));
   try
-    Result := AUdp.Open(TNetDatagramAddress6.AnyHost(Word(LPort)));
+    Result := AUdp.Open(LAddress);
     APrint.Print(AnsiString(Format(SListening6, [Result.LocalPort]) + #10));
   except
     on E: ENetException do
