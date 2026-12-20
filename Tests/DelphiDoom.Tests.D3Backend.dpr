@@ -162,7 +162,12 @@ uses
   DelphiDoom.D3Backend.VariableStageImages in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.VariableStageImages.pas',
   DelphiDoom.D3Backend.ShaderPassImages in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.ShaderPassImages.pas',
   DelphiDoom.Tests.D3Backend.FakeCinematics in 'Source\DelphiDoom.Tests.D3Backend.FakeCinematics.pas',
-  DelphiDoom.Tests.D3Backend.SubviewParity in 'Source\DelphiDoom.Tests.D3Backend.SubviewParity.pas';
+  DelphiDoom.Tests.D3Backend.SubviewParity in 'Source\DelphiDoom.Tests.D3Backend.SubviewParity.pas',
+  DelphiDoom.Tests.D3Backend.FakeCopyImage in 'Source\DelphiDoom.Tests.D3Backend.FakeCopyImage.pas',
+  DelphiDoom.Tests.D3Backend.DynamicStageImages in 'Source\DelphiDoom.Tests.D3Backend.DynamicStageImages.pas',
+  DelphiDoom.Tests.D3Backend.VariableStageImages in 'Source\DelphiDoom.Tests.D3Backend.VariableStageImages.pas',
+  DelphiDoom.Tests.D3Backend.ShaderPassImages in 'Source\DelphiDoom.Tests.D3Backend.ShaderPassImages.pas',
+  DelphiDoom.Tests.D3Backend.DynamicImageSettings in 'Source\DelphiDoom.Tests.D3Backend.DynamicImageSettings.pas';
 
 var
   Runner: ITestRunner;

@@ -70,6 +70,7 @@ type
     function Surface(const AMaterial: TTestD3BackendMaterial): TD3BackendSurface;
     function View(const ASurfaces: TArray<TD3BackendSurface>): TD3BackendView;
     function Passes: ID3BackendViewPasses;
+    function VariablePasses(const ASkip: Boolean): ID3BackendViewPasses;
     procedure Draw(const AView: TD3BackendView);
   public
     [Setup]
@@ -95,6 +96,10 @@ type
     [TestCase('immagine dinamica', 'False,True')]
     procedure DovrebbeRifiutareLeImmaginiVariabiliSenzaLeImmaginiDegliStadi(const ACinematic, ADynamic: Boolean);
     [Test]
+    procedure DovrebbeRifiutareUnaCinematicaNonData;
+    [Test]
+    procedure DovrebbeLegareDefaultConSkipDynamicTextures;
+    [Test]
     procedure DovrebbeRifiutareIProgrammiSenzaINumeri;
     [Test]
     procedure DovrebbeRifiutareLaNebbiaSenzaLoSpazioDelMondo;
@@ -118,7 +123,12 @@ uses
   DelphiDoom.D3Backend.Settings,
   DelphiDoom.D3Backend.DrawSettings,
   DelphiDoom.D3Backend.RecordingGlDevice,
+  DelphiDoom.D3Backend.CopyImage.Intf,
+  DelphiDoom.D3Backend.DynamicImageSettings,
+  DelphiDoom.D3Backend.DynamicStageImages,
+  DelphiDoom.D3Backend.VariableStageImages,
   DelphiDoom.Tests.D3Backend.FakeLog,
+  DelphiDoom.Tests.D3Backend.FakeCopyImage,
   DelphiDoom.Tests.D3Backend.FakeProgramNumbers;
 
 { TTestD3BackendShaderPass.TPlainMaterial }
@@ -362,6 +372,58 @@ begin
     begin
       Passes.DrawShaderPasses(LView, 0, 1);
     end, ED3BackendException);
+end;
+
+function TTestD3BackendShaderPass.VariablePasses(const ASkip: Boolean): ID3BackendViewPasses;
+var
+  LSettings: TD3DynamicImageSettings;
+  LScratch: ID3BackendImage;
+  LCinematicImage: ID3BackendCopyImage;
+begin
+  LSettings := TD3DynamicImageSettings.Create;
+  LSettings.SetSkipDynamicTextures(ASkip);
+  LScratch := FFactory.CreateImage('_scratch', TD3TextureType.Texture2D, 8);
+  LCinematicImage := TTestD3BackendCopyImage.Create('_cinematic', 16, 16);
+  // no cinematic is given for any stage
+  Result := FFactory.CreateViewPasses(FImages, FCache, FShaderImages, TTestD3BackendProgramNumbers.Create, FSettings,
+    procedure(const AView: TD3BackendView; const ALightPasses: TArray<TD3DrawPass>)
+    begin
+    end, LSettings, TD3VariableStageImages.Create(TD3DynamicStageImages.Create(LScratch, LScratch), nil,
+    FFactory.CreateImage('_default', TD3TextureType.Texture2D, 12), FFactory.CreateImage('_black',
+    TD3TextureType.Texture2D, 13), LCinematicImage));
+end;
+
+procedure TTestD3BackendShaderPass.DovrebbeRifiutareUnaCinematicaNonData;
+var
+  LStage: TMaterialStage;
+  LView: TD3BackendView;
+begin
+  FPasses := VariablePasses(False);
+  LStage := Default(TMaterialStage);
+  LStage.Texture.HasCinematic := True;
+  LView := View([Surface(Material(2, LStage))]);
+  Draw(LView);
+  Assert.WillRaise(
+    procedure
+    begin
+      FPasses.DrawShaderPasses(LView, 0, 1);
+    end, ED3BackendException);
+end;
+
+procedure TTestD3BackendShaderPass.DovrebbeLegareDefaultConSkipDynamicTextures;
+var
+  LStage: TMaterialStage;
+  LView: TD3BackendView;
+begin
+  // r_skipDynamicTextures binds _default without asking the cinematic (none is given: no error)
+  FPasses := VariablePasses(True);
+  LStage := Default(TMaterialStage);
+  LStage.Texture.HasCinematic := True;
+  LView := View([Surface(Material(2, LStage))]);
+  Draw(LView);
+  FRecorder.Lines.Clear;
+  FPasses.DrawShaderPasses(LView, 0, 1);
+  Assert.IsTrue(FRecorder.Lines.IndexOf('glBindTexture($0DE1,12)') >= 0, FRecorder.Lines.Text);
 end;
 
 procedure TTestD3BackendShaderPass.DovrebbeRifiutareIProgrammiSenzaINumeri;
