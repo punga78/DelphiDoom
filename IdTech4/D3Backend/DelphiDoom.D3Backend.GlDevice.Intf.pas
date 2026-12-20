@@ -121,6 +121,35 @@ type
     procedure DepthBounds(const AMinimum, AMaximum: Double);
     /// <summary>glColor3f</summary>
     procedure Color3f(const ARed, AGreen, ABlue: Single);
+    // slice 6 (2026-12-20): the shader passes, the fog and blend lights, the light scale
+    /// <summary>glColorPointer: APointer is a client array</summary>
+    procedure ColorPointer(const ASize: Integer; const AType: Cardinal; const AStride: Integer;
+      const APointer: Pointer);
+    /// <summary>glNormalPointer: APointer is a client array</summary>
+    procedure NormalPointer(const AType: Cardinal; const AStride: Integer; const APointer: Pointer);
+    /// <summary>glVertexAttribPointerARB: APointer is a client array</summary>
+    procedure VertexAttribPointer(const AIndex: Cardinal; const ASize: Integer; const AType: Cardinal;
+      const ANormalized: Boolean; const AStride: Integer; const APointer: Pointer);
+    /// <summary>glEnableVertexAttribArrayARB</summary>
+    procedure EnableVertexAttribArray(const AIndex: Cardinal);
+    /// <summary>glDisableVertexAttribArrayARB</summary>
+    procedure DisableVertexAttribArray(const AIndex: Cardinal);
+    /// <summary>glProgramLocalParameter4fvARB: AParameters points to 4 floats</summary>
+    procedure ProgramLocalParameter4fv(const ATarget, AIndex: Cardinal; const AParameters: PSingle);
+    /// <summary>glTexEnvfv: AParameters points to 4 floats (GL_TEXTURE_ENV_COLOR) or 1</summary>
+    procedure TexEnvfv(const ATarget, AName: Cardinal; const AParameters: PSingle);
+    /// <summary>glColor3fv: AColor points to 3 floats</summary>
+    procedure Color3fv(const AColor: PSingle);
+    /// <summary>glPushMatrix</summary>
+    procedure PushMatrix;
+    /// <summary>glPopMatrix</summary>
+    procedure PopMatrix;
+    /// <summary>glBegin</summary>
+    procedure BeginPrimitives(const AMode: Cardinal);
+    /// <summary>glEnd</summary>
+    procedure EndPrimitives;
+    /// <summary>glVertex2f</summary>
+    procedure Vertex2f(const AX, AY: Single);
   end;
 
 implementation

@@ -31,7 +31,8 @@ type
   ///   for the plain formats and types of OpenGL 1.1), the palette of glColorTableEXT, and the elements
   ///   glDrawArrays draws from the enabled arrays (vertex, texture coordinates of every client unit, colour,
   ///   normal, generic attributes). For the ARB2 backend of Doom 3 (issue #255): the text of
-  ///   glProgramStringARB, the four floats of glProgramEnv/LocalParameter4fvARB, the matrix of glLoadMatrixf,
+  ///   glProgramStringARB, the four floats of glProgramEnv/LocalParameter4fvARB, the vectors of glColor3fv and
+  ///   glTexEnvfv (slice 6), the matrix of glLoadMatrixf,
   ///   the names of glDeleteProgramsARB, the blocks of glCompressedTexImage2DARB, and the indexes of
   ///   glDrawElements with the elements of the enabled arrays they name.
   ///   Not covered (only nil/ptr): output pointers (glGet*, glGenTextures, glReadPixels) and the
@@ -46,7 +47,7 @@ type
         grFogfv, grTexGenfv, grVertexPointer, grTexCoordPointer, grEnableClientState, grDisableClientState,
         grDrawArrays, grProgramString, grProgramParameter, grLoadMatrixf, grDeletePrograms, grCompressedTexImage2D,
         grColorPointer, grNormalPointer, grAttribPointer, grEnableAttrib, grDisableAttrib, grClientActiveTexture,
-        grDrawElements);
+        grDrawElements, grColor3fv, grTexEnvfv);
   strict private
     FRules: TDictionary<string, TGlRule>;
     FArrays: TGlClientArrays;
@@ -123,6 +124,9 @@ begin
   FRules.Add('glDisableVertexAttribArrayARB', grDisableAttrib);
   FRules.Add('glClientActiveTextureARB', grClientActiveTexture);
   FRules.Add('glDrawElements', grDrawElements);
+  // the shader passes and the fog of the ARB2 backend (issue #255, slice 6)
+  FRules.Add('glColor3fv', grColor3fv);
+  FRules.Add('glTexEnvfv', grTexEnvfv);
 end;
 
 destructor TGlCallEncoder.Destroy;
@@ -319,6 +323,19 @@ begin
     grVertex3fv:
       if Length(AValues) = 1 then
         SetArgument(AArguments, 0, FormatBlock(AValues[0].PointerValue, 12));
+    grColor3fv:
+      if Length(AValues) = 1 then
+        SetArgument(AArguments, 0, FormatBlock(AValues[0].PointerValue, 12));
+    grTexEnvfv:
+      // GL_TEXTURE_ENV_COLOR is four floats, the other parameters one
+      if Length(AValues) = 3 then
+      begin
+        if AValues[1].AsInteger = GLR_TEXTURE_ENV_COLOR then
+          LCount := 16
+        else
+          LCount := 4;
+        SetArgument(AArguments, 2, FormatBlock(AValues[2].PointerValue, LCount));
+      end;
     grMultMatrixf:
       if Length(AValues) = 1 then
         SetArgument(AArguments, 0, FormatBlock(AValues[0].PointerValue, 64));

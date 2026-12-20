@@ -104,6 +104,10 @@ type
     procedure DovrebbeSeguireLaSecondaUnitaEGliAttributiInDrawElements;
     [Test]
     procedure DovrebbeScrivereSoloPtrPerIndiciDiTipoSconosciuto;
+    [Test]
+    procedure DovrebbeFareLImprontaDelColoreDiColor3fv;
+    [Test]
+    procedure DovrebbeLeggereQuattroFloatPerIlColoreDiTexEnvfv;
   end;
 
 implementation
@@ -485,7 +489,7 @@ var
   LNames: TArray<string>;
 begin
   LNames := FEncoder.RuleNames;
-  Assert.AreEqual<Integer>(33, Length(LNames));
+  Assert.AreEqual<Integer>(35, Length(LNames));
   Assert.IsTrue(string.Join(',', LNames).Contains('glTexImage2D'));
   Assert.IsTrue(string.Join(',', LNames).Contains('glDrawArrays'));
 end;
@@ -623,6 +627,36 @@ begin
     TGlValue.FromInteger(3), TGlValue.FromEnum(GL_FLOAT), TGlValue.FromPointer(@LIndexes[0])]));
   Assert.AreEqual('glDrawElements($0004,3,$1403,nil)', FEncoder.Encode('glDrawElements', [TGlValue.FromEnum(4),
     TGlValue.FromInteger(3), TGlValue.FromEnum(GLR_UNSIGNED_SHORT), TGlValue.FromPointer(nil)]));
+end;
+
+procedure TTestOpenGlEncoder.DovrebbeFareLImprontaDelColoreDiColor3fv;
+var
+  LColor: array[0..2] of Single;
+begin
+  LColor[0] := 0.25;
+  LColor[1] := 0.5;
+  LColor[2] := 1;
+  Assert.AreEqual('glColor3fv(' + BlockText(LColor, 12) + ')',
+    FEncoder.Encode('glColor3fv', [TGlValue.FromPointer(@LColor[0])]));
+end;
+
+procedure TTestOpenGlEncoder.DovrebbeLeggereQuattroFloatPerIlColoreDiTexEnvfv;
+const
+  GL_TEXTURE_ENV = $2300;
+  GL_RGB_SCALE = $8573;
+var
+  LColor: array[0..3] of Single;
+begin
+  LColor[0] := 0.25;
+  LColor[1] := 0.5;
+  LColor[2] := 1;
+  LColor[3] := 0.75;
+  Assert.AreEqual('glTexEnvfv($2300,$2201,' + BlockText(LColor, 16) + ')',
+    FEncoder.Encode('glTexEnvfv', [TGlValue.FromEnum(GL_TEXTURE_ENV), TGlValue.FromEnum(GLR_TEXTURE_ENV_COLOR),
+    TGlValue.FromPointer(@LColor[0])]));
+  Assert.AreEqual('glTexEnvfv($2300,$8573,' + BlockText(LColor, 4) + ')',
+    FEncoder.Encode('glTexEnvfv', [TGlValue.FromEnum(GL_TEXTURE_ENV), TGlValue.FromEnum(GL_RGB_SCALE),
+    TGlValue.FromPointer(@LColor[0])]));
 end;
 
 end.

@@ -49,6 +49,9 @@ type
   ///   ED3BackendException. The guis of the view are not drawn (TD3SceneResult.GuiSurfaces are not draw surfaces of
   ///   the frontend: GuiSurfaces counts them). The model and weapon depth hacks stay off (not in the parameters of
   ///   the entities).</para>
+  ///   <para>2026-12-20, slice 6: the dynamic texture coordinates of a sky surface (R_SkyboxTexGen,
+  ///   R_WobbleskyTexGen of R_AddDrawSurf), the eye, the xray subview and the xray index of the entities, the falloff
+  ///   image of the lights, and the world space of a view with a fog light.</para>
   /// </summary>
   TD3BackendSceneAdapter = class sealed
   strict private
@@ -67,6 +70,8 @@ type
     function LightSurfaces(const ASurfaces: TArray<TD3DrawSurf>;
       const ASpaces: ID3BackendSpaceMap): TArray<TD3BackendSurface>;
     function Light(const ASceneLight: TD3SceneLight; const ASpaces: ID3BackendSpaceMap): TD3BackendLight;
+    function SkyTexCoords(const ASurface: TD3DrawSurf; const ABackendSurface: TD3BackendSurface;
+      const ASpace: TD3BackendSpace; const AScene: TD3SceneResult): Integer;
     procedure AddCommands(const AScene: TD3SceneResult; const ACommands: TList<TD3BackendCommand>);
   public
     /// <summary>
@@ -107,13 +112,22 @@ uses
   DelphiDoom.D3Backend.Types,
   DelphiDoom.D3Backend.Material.Intf,
   DelphiDoom.D3Backend.ViewSpaces,
-  DelphiDoom.D3Backend.DrawVertConverter;
+  DelphiDoom.D3Backend.DrawVertConverter,
+  DelphiDoom.Decl.Material.Types,
+  DelphiDoom.D3Backend.LightMaterial.Intf,
+  DelphiDoom.D3Backend.ShaderMaterial.Intf,
+  DelphiDoom.D3Backend.SkyTexGen;
+
+const
+  // R_RenderView: parms->floatTime = parms->renderView.time * 0.001f
+  D3_MILLISECONDS_TO_SECONDS: Single = 0.001;
 
 resourcestring
   SSceneAdapterMaterialsNil = 'The scene adapter needs the materials of the backend';
   SSceneAdapterDefsNil = 'The scene adapter needs the definitions of the world';
   SSceneAdapterCacheNil = 'The scene adapter needs the vertex cache';
   SSceneAdapterNoLight = 'The view light %d is not a light of the world';
+  SSceneAdapterWobbleSky = 'The wobble sky %s is not a material of the shader passes';
   SSceneAdapterNoShadows =
     'The light %d has shadows and the scene adapter has no shadow adapter (the stencil shadows are slice 3)';
 
@@ -235,6 +249,7 @@ var
   LShader: AnsiString;
   LDefinition: TD3RenderLightLocal;
   LIndex: Integer;
+  LLightMaterial: ID3BackendLightMaterial;
 begin
   if not FDefs.GetRenderLight(ASceneLight.Handle, LParms) then
     raise ED3BackendException.CreateFmt(SSceneAdapterNoLight, [ASceneLight.Handle]);
@@ -248,6 +263,8 @@ begin
     else
       LShader := D3_DEFAULT_PROJECTED_LIGHT;
   Result.Material := FMaterials.FindMaterial(LShader);
+  if Supports(Result.Material, ID3BackendLightMaterial, LLightMaterial) then
+    Result.FalloffImage := LLightMaterial.LightFalloffImage;
   Result.ShaderRegisters := ASceneLight.ShaderRegisters;
   Result.LocalInteractions := LightSurfaces(ASceneLight.LocalInteractions, ASpaces);
   Result.GlobalInteractions := LightSurfaces(ASceneLight.GlobalInteractions, ASpaces);
@@ -287,6 +304,48 @@ begin
     raise ED3BackendException.CreateFmt(SSceneAdapterNoShadows, [ASceneLight.Handle]);
 end;
 
+function TD3BackendSceneAdapter.SkyTexCoords(const ASurface: TD3DrawSurf; const ABackendSurface: TD3BackendSurface;
+  const ASpace: TD3BackendSpace; const AScene: TD3SceneResult): Integer;
+var
+  LTexgen: TMaterialTexgen;
+  LIndex: Integer;
+  LVertices: TArray<TD3DrawVert>;
+  LWhole: Boolean;
+  LShaderMaterial: ID3BackendShaderMaterial;
+  LCoordinates: TArray<Single>;
+begin
+  Result := D3_NO_VERTEX_CACHE;
+  // idMaterial::Texgen: the texgen of the first stage that has one
+  LTexgen := TMaterialTexgen.Explicit;
+  for LIndex := 0 to ABackendSurface.Material.NumStages - 1 do
+    if ABackendSurface.Material.Stage(LIndex).Texture.Texgen <> TMaterialTexgen.Explicit then
+    begin
+      LTexgen := ABackendSurface.Material.Stage(LIndex).Texture.Texgen;
+      Break;
+    end;
+  if not (LTexgen in [TMaterialTexgen.SkyboxCube, TMaterialTexgen.WobbleSkyCube]) then
+    Exit;
+  if ASurface.IsDecal then
+    LVertices := TD3DrawVertConverter.FromDecal(ASurface.DecalVerts)
+  else if Assigned(ASurface.Ambient) then
+    LVertices := TD3DrawVertConverter.FromSurface(ASurface.Ambient, LWhole)
+  else
+    Exit;
+  if LTexgen = TMaterialTexgen.SkyboxCube then
+    LCoordinates := TD3SkyTexGen.Skybox(LVertices, ASpace.ModelMatrix, AScene.RenderView.ViewOrigin)
+  else
+  begin
+    if not Supports(ABackendSurface.Material, ID3BackendShaderMaterial, LShaderMaterial) then
+      raise ED3BackendException.CreateFmt(SSceneAdapterWobbleSky, [string(ABackendSurface.Material.Name)]);
+    LCoordinates := TD3SkyTexGen.Wobblesky(LVertices, ASpace.ModelMatrix, AScene.RenderView.ViewOrigin,
+      ABackendSurface.ShaderRegisters[LShaderMaterial.TexGenRegister(0)],
+      ABackendSurface.ShaderRegisters[LShaderMaterial.TexGenRegister(1)],
+      ABackendSurface.ShaderRegisters[LShaderMaterial.TexGenRegister(2)],
+      AScene.RenderView.Time * D3_MILLISECONDS_TO_SECONDS);
+  end;
+  Result := Allocate(TD3SkyTexGen.Pack(LCoordinates));
+end;
+
 function TD3BackendSceneAdapter.View(const AScene: TD3SceneResult): TD3BackendView;
 var
   LSetup: TD3ViewSetup;
@@ -318,9 +377,22 @@ begin
     Result.DrawSurfs[LIndex] := AmbientSurface(AScene.DrawSurfs[LIndex], LSpaces);
   SetLength(Result.Lights, Length(AScene.ViewLights));
   for LIndex := 0 to High(AScene.ViewLights) do
+  begin
     Result.Lights[LIndex] := Light(AScene.ViewLights[LIndex], LSpaces);
+    // RB_FogPass draws the frustum of a fog light in the world space
+    if Result.Lights[LIndex].Parms.FogLight then
+      LSpaces.SpaceOf(D3_WORLD_SPACE);
+  end;
   // after the lights: a prelight shadow adds the world space
   Result.Spaces := LSpacesObject.Spaces;
+  Result.WorldSpace := LSpacesObject.WorldSpace;
+  Result.HasWorldSpace := Result.WorldSpace <> D3_NO_SPACE;
+  Result.IsXraySubview := AScene.RenderView.IsXraySubview;
+  Result.ViewOrigin := AScene.RenderView.ViewOrigin;
+  // R_AddDrawSurf: the skies need their dynamic texture coordinates
+  for LIndex := 0 to High(AScene.DrawSurfs) do
+    Result.DrawSurfs[LIndex].DynamicTexCoords := SkyTexCoords(AScene.DrawSurfs[LIndex], Result.DrawSurfs[LIndex],
+      Result.Spaces[Result.DrawSurfs[LIndex].Space], AScene);
   Result.Passes := TD3DrawViewPlan.Plan(AScene);
   Inc(FGuiSurfaces, Length(AScene.GuiSurfaces));
 end;

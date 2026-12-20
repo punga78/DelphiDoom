@@ -35,9 +35,10 @@ type
     /// <summary>RB_STD_LightScale with the scales of RB_DetermineLightScale</summary>
     procedure LightScale(const AView: TD3BackendView; const ALightScale, AOverBright: Single);
     /// <summary>
-    ///   RB_STD_DrawShaderPasses of the surfaces of the pass (FirstSurface, NumSurfaces: the surfaces it draws)
+    ///   RB_STD_DrawShaderPasses of ACount surfaces of the view from AFirst: the number of surfaces it processed
+    ///   (2026-12-20, slice 6: the backend calls it with every surface, then with the rest if the number is less)
     /// </summary>
-    procedure DrawShaderPasses(const AView: TD3BackendView; const APass: TD3DrawPass);
+    function DrawShaderPasses(const AView: TD3BackendView; const AFirst, ACount: Integer): Integer;
     /// <summary>RB_STD_FogAllLights: AFogPasses are the FogLight and BlendLight passes of the view, in order</summary>
     procedure FogAllLights(const AView: TD3BackendView; const AFogPasses: TArray<TD3DrawPass>);
   end;

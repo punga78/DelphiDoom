@@ -75,7 +75,7 @@ uses
 
 const
   // the functions that TD3GlDevice calls (23 of slice 1, 17 of slice 2, 5 of slice 3)
-  DEVICE_FUNCTION_COUNT = 45;
+  DEVICE_FUNCTION_COUNT = 58;
   // the data the pointers of CallEveryMethod point to
   GMatrix: array[0..15] of Single = (1, 2, 3, 4, 0.5, 0.25, 0.125, 1, -1, 0, 0, 64.5, 0, 0, -2, 0);
   GIndexes: array[0..2] of Integer = (2, 0, 1);
@@ -317,6 +317,72 @@ begin
   Inc(GFakeCalls);
 end;
 
+procedure FakeColorPointer(ASize: GLint; AType: GLenum; AStride: GLsizei; const APointer: PGLvoid); stdcall;
+begin
+  Inc(GFakeCalls);
+end;
+
+procedure FakeNormalPointer(AType: GLenum; AStride: GLsizei; const APointer: PGLvoid); stdcall;
+begin
+  Inc(GFakeCalls);
+end;
+
+procedure FakeVertexAttribPointerARB(AIndex: GLuint; ASize: GLint; AType: GLenum; ANormalized: GLboolean;
+  AStride: GLsizei; const APointer: PGLvoid); stdcall;
+begin
+  Inc(GFakeCalls);
+end;
+
+procedure FakeEnableVertexAttribArrayARB(AIndex: GLuint); stdcall;
+begin
+  Inc(GFakeCalls);
+end;
+
+procedure FakeDisableVertexAttribArrayARB(AIndex: GLuint); stdcall;
+begin
+  Inc(GFakeCalls);
+end;
+
+procedure FakeProgramLocalParameter4fvARB(ATarget: GLenum; AIndex: GLuint; const AParameters: PGLfloat); stdcall;
+begin
+  Inc(GFakeCalls);
+end;
+
+procedure FakeTexEnvfv(ATarget: GLenum; AName: GLenum; const AParameters: PGLfloat); stdcall;
+begin
+  Inc(GFakeCalls);
+end;
+
+procedure FakeColor3fv(const AColor: PGLfloat); stdcall;
+begin
+  Inc(GFakeCalls);
+end;
+
+procedure FakePushMatrix; stdcall;
+begin
+  Inc(GFakeCalls);
+end;
+
+procedure FakePopMatrix; stdcall;
+begin
+  Inc(GFakeCalls);
+end;
+
+procedure FakeBegin(AMode: GLenum); stdcall;
+begin
+  Inc(GFakeCalls);
+end;
+
+procedure FakeEnd; stdcall;
+begin
+  Inc(GFakeCalls);
+end;
+
+procedure FakeVertex2f(AX: GLfloat; AY: GLfloat); stdcall;
+begin
+  Inc(GFakeCalls);
+end;
+
 { TTestD3BackendGlDevice }
 
 procedure TTestD3BackendGlDevice.AddFake(const ASlot: PPointer; const AFake: Pointer);
@@ -383,6 +449,19 @@ begin
   AddFake(@@glProgramEnvParameter4fvARB, @FakeProgramEnvParameter4fvARB);
   AddFake(@@glDepthBoundsEXT, @FakeDepthBoundsEXT);
   AddFake(@@glColor3f, @FakeColor3f);
+  AddFake(@@glColorPointer, @FakeColorPointer);
+  AddFake(@@glNormalPointer, @FakeNormalPointer);
+  AddFake(@@glVertexAttribPointerARB, @FakeVertexAttribPointerARB);
+  AddFake(@@glEnableVertexAttribArrayARB, @FakeEnableVertexAttribArrayARB);
+  AddFake(@@glDisableVertexAttribArrayARB, @FakeDisableVertexAttribArrayARB);
+  AddFake(@@glProgramLocalParameter4fvARB, @FakeProgramLocalParameter4fvARB);
+  AddFake(@@glTexEnvfv, @FakeTexEnvfv);
+  AddFake(@@glColor3fv, @FakeColor3fv);
+  AddFake(@@glPushMatrix, @FakePushMatrix);
+  AddFake(@@glPopMatrix, @FakePopMatrix);
+  AddFake(@@glBegin, @FakeBegin);
+  AddFake(@@glEnd, @FakeEnd);
+  AddFake(@@glVertex2f, @FakeVertex2f);
   FInstaller := TGlHookInstaller.Create(CreateGlHookTable);
 end;
 
@@ -499,6 +578,20 @@ begin
   ADevice.ProgramEnvParameter4fv(GL_VERTEX_PROGRAM_ARB, 4, @GMatrix[12]);
   ADevice.DepthBounds(0.25, 1);
   ADevice.Color3f(0.1, 1, 0.6);
+  // slice 6: the shader passes (the encoder follows the arrays and hashes the vectors)
+  ADevice.ColorPointer(4, GL_UNSIGNED_BYTE, SizeOf(TD3DrawVert), @GVertices[0].Color[0]);
+  ADevice.NormalPointer(GL_FLOAT, SizeOf(TD3DrawVert), @GVertices[0].Normal[0]);
+  ADevice.VertexAttribPointer(9, 3, GL_FLOAT, False, SizeOf(TD3DrawVert), @GVertices[0].Tangents[0, 0]);
+  ADevice.EnableVertexAttribArray(9);
+  ADevice.DisableVertexAttribArray(10);
+  ADevice.ProgramLocalParameter4fv(GL_VERTEX_PROGRAM_ARB, 2, @GMatrix[4]);
+  ADevice.TexEnvfv(GL_TEXTURE_ENV, GL_TEXTURE_ENV_COLOR, @GMatrix[8]);
+  ADevice.Color3fv(@GMatrix[1]);
+  ADevice.PushMatrix;
+  ADevice.PopMatrix;
+  ADevice.BeginPrimitives(GL_QUADS);
+  ADevice.Vertex2f(0, 1);
+  ADevice.EndPrimitives;
 end;
 
 class procedure TTestD3BackendGlDevice.DriveTheState(const ADevice: ID3GlDevice);

@@ -27,20 +27,24 @@ uses
   DelphiDoom.D3Backend.Image.Intf,
   DelphiDoom.D3Backend.ImageResolver.Intf,
   DelphiDoom.D3Backend.Material.Intf,
-  DelphiDoom.D3Backend.LightMaterial.Intf;
+  DelphiDoom.D3Backend.LightMaterial.Intf,
+  DelphiDoom.D3Backend.ShaderMaterial.Intf;
 
 type
   /// <summary>
   ///   ID3BackendMaterial and ID3BackendLightMaterial over a material of the declarations. The images are asked of
   ///   the resolver once, when the material is made (a stage without a map, or one the resolver does not know, has no
-  ///   image); without a resolver no stage has an image
+  ///   image); without a resolver no stage has an image. The images of the fragment programs of a stage with
+  ///   programs are asked in the same way (2026-12-20, slice 6: ID3BackendShaderMaterial)
   /// </summary>
-  TD3BackendDeclMaterial = class(TInterfacedObject, ID3BackendMaterial, ID3BackendLightMaterial)
+  TD3BackendDeclMaterial = class(TInterfacedObject, ID3BackendMaterial, ID3BackendLightMaterial,
+    ID3BackendShaderMaterial)
   strict private
     FName: AnsiString;
     FMaterial: IDeclMaterial;
     FStageImages: TArray<ID3BackendImage>;
     FFalloffImage: ID3BackendImage;
+    FFragmentImages: TArray<TArray<ID3BackendImage>>;
   public
     /// <summary>
     ///   The material <c>AMaterial</c> (EArgumentNilException if nil) with the name the backend asked for;
@@ -74,6 +78,20 @@ type
     function IsBlendLight: Boolean;
     /// <summary>The falloff image of a light shader, nil if the material names none or the resolver has none</summary>
     function LightFalloffImage: ID3BackendImage;
+    /// <summary>idMaterial::HasAmbient</summary>
+    function HasAmbient: Boolean;
+    /// <summary>idMaterial::IsPortalSky</summary>
+    function IsPortalSky: Boolean;
+    /// <summary>idMaterial::SuppressInSubview</summary>
+    function SuppressInSubview: Boolean;
+    /// <summary>idMaterial::GetCullType</summary>
+    function CullType: TMaterialCullType;
+    /// <summary>The index of the bump stage, -1 if none</summary>
+    function BumpStageIndex: Integer;
+    /// <summary>idMaterial::GetTexGenRegisters</summary>
+    function TexGenRegister(const AIndex: Integer): Integer;
+    /// <summary>The image of a fragment program of a stage, nil if none</summary>
+    function FragmentProgramImage(const AStage, AImage: Integer): ID3BackendImage;
     /// <summary>The material of the declarations</summary>
     property Material: IDeclMaterial read FMaterial;
   end;
@@ -91,7 +109,7 @@ resourcestring
 constructor TD3BackendDeclMaterial.Create(const AName: AnsiString; const AMaterial: IDeclMaterial;
   const AImages: ID3BackendImageResolver);
 var
-  LIndex: Integer;
+  LIndex, LImage: Integer;
   LStage: TMaterialStage;
   LFalloff: TMaterialImageReference;
 begin
@@ -101,6 +119,7 @@ begin
   FName := AName;
   FMaterial := AMaterial;
   SetLength(FStageImages, AMaterial.GetNumStages);
+  SetLength(FFragmentImages, AMaterial.GetNumStages);
   if not Assigned(AImages) then
     Exit;
   for LIndex := 0 to High(FStageImages) do
@@ -108,6 +127,14 @@ begin
     LStage := AMaterial.GetStage(LIndex);
     if LStage.Texture.HasImage then
       FStageImages[LIndex] := AImages.ResolveImage(LStage.Texture.Image);
+    if LStage.HasNewStage then
+    begin
+      SetLength(FFragmentImages[LIndex], LStage.NewStage.NumFragmentImages);
+      // a fragmentMap index that the material skips is NULL in the original
+      for LImage := 0 to LStage.NewStage.NumFragmentImages - 1 do
+        if LStage.NewStage.FragmentImages[LImage].Name <> '' then
+          FFragmentImages[LIndex][LImage] := AImages.ResolveImage(LStage.NewStage.FragmentImages[LImage]);
+    end;
   end;
   if AMaterial.GetLightFalloffImageName <> '' then
   begin
@@ -185,6 +212,44 @@ end;
 function TD3BackendDeclMaterial.LightFalloffImage: ID3BackendImage;
 begin
   Result := FFalloffImage;
+end;
+
+function TD3BackendDeclMaterial.HasAmbient: Boolean;
+begin
+  Result := FMaterial.HasAmbient;
+end;
+
+function TD3BackendDeclMaterial.IsPortalSky: Boolean;
+begin
+  Result := FMaterial.IsPortalSky;
+end;
+
+function TD3BackendDeclMaterial.SuppressInSubview: Boolean;
+begin
+  Result := FMaterial.SuppressInSubview;
+end;
+
+function TD3BackendDeclMaterial.CullType: TMaterialCullType;
+begin
+  Result := FMaterial.GetCullType;
+end;
+
+function TD3BackendDeclMaterial.BumpStageIndex: Integer;
+begin
+  Result := FMaterial.GetBumpStageIndex;
+end;
+
+function TD3BackendDeclMaterial.TexGenRegister(const AIndex: Integer): Integer;
+begin
+  Result := FMaterial.GetTexGenRegister(AIndex);
+end;
+
+function TD3BackendDeclMaterial.FragmentProgramImage(const AStage, AImage: Integer): ID3BackendImage;
+begin
+  if AImage < Length(FFragmentImages[AStage]) then
+    Result := FFragmentImages[AStage][AImage]
+  else
+    Result := nil;
 end;
 
 end.

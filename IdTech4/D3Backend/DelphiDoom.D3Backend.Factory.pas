@@ -39,7 +39,14 @@ uses
   DelphiDoom.D3Backend.InteractionDrawer.Intf,
   DelphiDoom.D3Backend.SurfaceChainRenderer,
   DelphiDoom.D3Backend.StencilShadowPass,
-  DelphiDoom.D3Backend.LightInteractionPass;
+  DelphiDoom.D3Backend.LightInteractionPass,
+  DelphiDoom.D3Backend.ShaderPassSettings.Intf,
+  DelphiDoom.D3Backend.ShaderPassImages.Intf,
+  DelphiDoom.D3Backend.ProgramNumbers.Intf,
+  DelphiDoom.D3Backend.ShaderPass,
+  DelphiDoom.D3Backend.FogLightPass,
+  DelphiDoom.D3Backend.LightScalePass,
+  DelphiDoom.D3Backend.ViewPasses;
 
 type
   /// <summary>
@@ -64,6 +71,15 @@ type
     FSurfaceChain: TD3SurfaceChainRenderer;
     FShadowPass: TD3StencilShadowPass;
     FLightPass: TD3LightInteractionPass;
+    FShaderPass: TD3ShaderPass;
+    FFogPass: TD3FogLightPass;
+    FLightScalePass: TD3LightScalePass;
+    FStageImages: ID3BackendImages;
+    FStageCache: ID3VertexCache;
+    FStageShaderImages: ID3BackendShaderPassImages;
+    function StageTexturing(const AImages: ID3BackendImages; const AVertexCache: ID3VertexCache;
+      const AShaderImages: ID3BackendShaderPassImages): TD3StageTexturing;
+    function SurfaceChain: TD3SurfaceChainRenderer;
   public
     /// <summary>
     ///   The GL state on the device; EArgumentNilException if a dependency is nil, EArgumentOutOfRangeException for
@@ -88,6 +104,17 @@ type
     /// </summary>
     function CreateLightInteractionPass(const AImages: ID3BackendImages; const AShadowCache: ID3ShadowCache;
       const ASettings: ID3LightPassSettings; const AInteractions: ID3BackendInteractionDrawer): TD3LightInteractionPass;
+    /// <summary>
+    ///   The passes after the light loop (slice 6, 2026-12-20): the light scale, the shader passes, the fog and blend
+    ///   lights, with AInteractions as the light loop (TD3LightInteractionPass.Draw); made once (ED3BackendException
+    ///   the second time). The texturing of the stages is made here with AShaderImages, so call it before
+    ///   CreateBackend, with the same images and vertex cache (ED3BackendException otherwise). AShaderImages and
+    ///   APrograms may be nil (a pass that needs them is then an ED3BackendException)
+    /// </summary>
+    function CreateViewPasses(const AImages: ID3BackendImages; const AVertexCache: ID3VertexCache;
+      const AShaderImages: ID3BackendShaderPassImages; const APrograms: ID3BackendProgramNumbers;
+      const ASettings: ID3ShaderPassSettings;
+      const AInteractions: TD3BackendInteractionsProcedure): ID3BackendViewPasses;
     /// <summary>The GL state</summary>
     property State: ID3GlState read FState;
     /// <summary>The state of the view shared by the passes (tr.viewportOffset is set here)</summary>
@@ -106,6 +133,8 @@ resourcestring
   SFactoryDrawSettingsNil = 'The backend needs the settings of the drawing';
   SFactoryBackendMade = 'The backend of this factory is already made';
   SFactoryLightPassMade = 'The light loop of this factory is already made';
+  SFactoryViewPassesMade = 'The passes after the light loop of this factory are already made';
+  SFactoryStageImages = 'The texturing of the stages of this factory has other images or another vertex cache';
 
 { TD3BackendFactory }
 
@@ -125,11 +154,13 @@ begin
   FViewState := TD3BackendViewState.Create;
   FSurfaceList := TD3SurfaceListRenderer.Create(FDevice, FSettings, FViewState);
   FElements := TD3ElementsDrawer.Create(FDevice, FDrawSettings);
-  FStageTexturing := TD3StageTexturing.Create(FDevice, FDrawSettings, FViewState);
 end;
 
 destructor TD3BackendFactory.Destroy;
 begin
+  FLightScalePass.Free;
+  FFogPass.Free;
+  FShaderPass.Free;
   FLightPass.Free;
   FShadowPass.Free;
   FSurfaceChain.Free;
@@ -159,7 +190,7 @@ begin
   if Assigned(FBackend) then
     raise ED3BackendException.Create(SFactoryBackendMade);
   FDepthPass := TD3DepthPass.Create(FDevice, FState, FDrawSettings, AImages, AVertexCache, FViewState, FSurfaceList,
-    FElements, FStageTexturing, FLog);
+    FElements, StageTexturing(AImages, AVertexCache, nil), FLog);
   try
     FBackend := TD3Backend.Create(FDevice, FState, FDrawSettings, FConfig, FViewState, FDepthPass, AViewPasses,
       AWindow);
@@ -176,18 +207,66 @@ function TD3BackendFactory.CreateLightInteractionPass(const AImages: ID3BackendI
 begin
   if Assigned(FLightPass) then
     raise ED3BackendException.Create(SFactoryLightPassMade);
-  FSurfaceChain := TD3SurfaceChainRenderer.Create(FDevice, FSettings, FViewState);
   try
     FShadowPass := TD3StencilShadowPass.Create(FDevice, FState, FDrawSettings, ASettings, AImages, AShadowCache,
-      FConfig, FViewState, FSurfaceChain);
+      FConfig, FViewState, SurfaceChain);
     FLightPass := TD3LightInteractionPass.Create(FDevice, FState, FSettings, ASettings, FViewState, FShadowPass,
       AInteractions);
   except
     FreeAndNil(FShadowPass);
-    FreeAndNil(FSurfaceChain);
     raise;
   end;
   Result := FLightPass;
+end;
+
+function TD3BackendFactory.SurfaceChain: TD3SurfaceChainRenderer;
+begin
+  if not Assigned(FSurfaceChain) then
+    FSurfaceChain := TD3SurfaceChainRenderer.Create(FDevice, FSettings, FViewState);
+  Result := FSurfaceChain;
+end;
+
+function TD3BackendFactory.StageTexturing(const AImages: ID3BackendImages; const AVertexCache: ID3VertexCache;
+  const AShaderImages: ID3BackendShaderPassImages): TD3StageTexturing;
+begin
+  if Assigned(FStageTexturing) then
+  begin
+    if (FStageImages <> AImages) or (FStageCache <> AVertexCache) or
+      (Assigned(AShaderImages) and (FStageShaderImages <> AShaderImages)) then
+      raise ED3BackendException.Create(SFactoryStageImages);
+    Exit(FStageTexturing);
+  end;
+  FStageTexturing := TD3StageTexturing.Create(FDevice, FState, FDrawSettings, FViewState, AVertexCache, AImages,
+    AShaderImages);
+  FStageImages := AImages;
+  FStageShaderImages := AShaderImages;
+  FStageCache := AVertexCache;
+  Result := FStageTexturing;
+end;
+
+function TD3BackendFactory.CreateViewPasses(const AImages: ID3BackendImages; const AVertexCache: ID3VertexCache;
+  const AShaderImages: ID3BackendShaderPassImages; const APrograms: ID3BackendProgramNumbers;
+  const ASettings: ID3ShaderPassSettings;
+  const AInteractions: TD3BackendInteractionsProcedure): ID3BackendViewPasses;
+var
+  LTexturing: TD3StageTexturing;
+begin
+  if Assigned(FShaderPass) then
+    raise ED3BackendException.Create(SFactoryViewPassesMade);
+  LTexturing := StageTexturing(AImages, AVertexCache, AShaderImages);
+  try
+    FShaderPass := TD3ShaderPass.Create(FDevice, FState, FSettings, FDrawSettings, ASettings, AImages, AShaderImages,
+      APrograms, AVertexCache, FViewState, FElements, LTexturing, FLog);
+    FFogPass := TD3FogLightPass.Create(FDevice, FState, ASettings, AImages, AShaderImages, AVertexCache, FViewState,
+      FElements, SurfaceChain, LTexturing);
+    FLightScalePass := TD3LightScalePass.Create(FDevice, FState, FSettings, ASettings, AImages, FViewState);
+    Result := TD3BackendViewPasses.Create(AInteractions, FLightScalePass, FShaderPass, FFogPass);
+  except
+    FreeAndNil(FLightScalePass);
+    FreeAndNil(FFogPass);
+    FreeAndNil(FShaderPass);
+    raise;
+  end;
 end;
 
 end.

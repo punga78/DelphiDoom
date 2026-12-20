@@ -22,10 +22,12 @@ unit DelphiDoom.D3Backend.View.Types;
 interface
 
 uses
+  DelphiDoom.Geometry.Vec3,
   DelphiDoom.Geometry.Plane,
   DelphiDoom.D3Render.ScreenRect,
   DelphiDoom.D3Render.Types,
   DelphiDoom.D3Render.DrawPass.Types,
+  DelphiDoom.D3Backend.Image.Intf,
   DelphiDoom.D3Backend.Material.Intf,
   DelphiDoom.D3Backend.Shadow.Types, DelphiDoom.D3Backend.LightParms.Types;
 
@@ -61,6 +63,11 @@ type
     WeaponDepthHack: Boolean;
     /// <summary>modelDepthHack: subtracted from the projection (0: none)</summary>
     ModelDepthHack: Single;
+    /// <summary>entityDef is not NULL (2026-12-20, slice 6: an xray subview draws only the entities of index 2)
+    /// </summary>
+    HasEntityDef: Boolean;
+    /// <summary>entityDef->parms.xrayIndex</summary>
+    XrayIndex: Integer;
   end;
 
   /// <summary>srfTriangles_t as the backend draws it: the vertex cache of its vertices and its indexes</summary>
@@ -85,6 +92,11 @@ type
     ScissorRect: TD3ScreenRect;
     /// <summary>geo</summary>
     Geometry: TD3BackendTriangles;
+    /// <summary>
+    ///   dynamicTexCoords (2026-12-20, slice 6): a handle of the vertex cache with numVerts packed idVec3 (the
+    ///   coordinates of a TG_SKYBOX_CUBE or TG_WOBBLESKY_CUBE stage, R_SkyboxTexGen), D3_NO_VERTEX_CACHE if none
+    /// </summary>
+    DynamicTexCoords: Integer;
   end;
 
   /// <summary>The members of viewLight_t that RB_DetermineLightScale reads</summary>
@@ -108,6 +120,8 @@ type
     TranslucentInteractions: TArray<TD3BackendSurface>;
     /// <summary>The members of the view light and of its definition that the light passes read</summary>
     Parms: TD3BackendLightParms;
+    /// <summary>falloffImage (2026-12-20, slice 6: the blend lights); nil if the image manager has none</summary>
+    FalloffImage: ID3BackendImage;
   end;
 
   /// <summary>viewDef_t as the backend reads it, with the passes of TD3DrawViewPlan</summary>
@@ -136,6 +150,14 @@ type
     ///   The passes of the view (TD3DrawViewPlan.Plan); the SubviewView passes are commands of their own
     /// </summary>
     Passes: TArray<TD3DrawPass>;
+    /// <summary>isXraySubview (2026-12-20, slice 6)</summary>
+    IsXraySubview: Boolean;
+    /// <summary>renderView.vieworg: the eye in the world (the program environment, the fog)</summary>
+    ViewOrigin: TGeoVec3;
+    /// <summary>The world space (worldSpace) is in Spaces at WorldSpace: a fog light draws its frustum in it</summary>
+    HasWorldSpace: Boolean;
+    /// <summary>The index of the world space in Spaces, when HasWorldSpace</summary>
+    WorldSpace: Integer;
   end;
 
   /// <summary>renderCommand_t</summary>

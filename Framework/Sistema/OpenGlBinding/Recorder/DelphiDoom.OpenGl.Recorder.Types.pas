@@ -34,6 +34,8 @@ const
   GLR_FOG_COLOR = $0B66;
   /// <summary>glTexGenfv: GL_TEXTURE_GEN_MODE (one float; the planes have four)</summary>
   GLR_TEXTURE_GEN_MODE = $2500;
+  /// <summary>glTexEnvfv: GL_TEXTURE_ENV_COLOR (four floats; the other parameters have one)</summary>
+  GLR_TEXTURE_ENV_COLOR = $2201;
 
   /// <summary>glEnableClientState: GL_VERTEX_ARRAY</summary>
   GLR_VERTEX_ARRAY = $8074;
