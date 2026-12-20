@@ -1,0 +1,30 @@
+# the pain sounds by health, the debounce, the threshold, the pain animation and AI_PAIN
+def damage_five damage 5
+def damage_twenty damage 20 knockback 0
+pain 500 8 1.7
+time 1000
+health 100
+damage damage_five 1 -1 other ai 1 0 0
+time 1100
+damage damage_twenty 1 -1 other ai 1 0 0
+time 1600
+damage damage_twenty 1 -1 other ai 1 0 0
+allowpain 1
+time 2200
+damage damage_five 1 -1 other ai 1 0 0
+time 2800
+damage damage_twenty 1 -1 other ai 1 0 0
+prefix pistol
+anim pistol_pain
+time 3400
+damage damage_twenty 1 -1 other ai 1 0 0
+group chest
+anim pain_chest
+time 4000
+damage damage_twenty 1 -1 other ai 1 0 0
+anim pistol_pain_chest
+time 4600
+damage damage_twenty 1 -1 other ai 1 0 0
+group legs
+time 5200
+damage damage_twenty 1 -1 other ai 1 0 0

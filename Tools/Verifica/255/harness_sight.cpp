@@ -7,7 +7,10 @@
 //   game\Actor.cpp         idActor::EyeOffset, GetEyePosition, CheckFOV, CanSee, GetAASLocation
 //   game\ai\AI.cpp         idAI::ReactionTo, EnemyDead, ClearEnemy, EnemyPositionValid, SetEnemyPosition,
 //                          UpdateEnemyPosition, SetEnemy, PointReachableAreaNum
-//   game\ai\AI_events.cpp  idAI::Event_FindEnemy, Event_FindEnemyAI, Event_CanSeeEntity, Event_EnemyRange, Event_EnemyRange2D
+//   game\ai\AI_events.cpp  idAI::Event_FindEnemy, Event_FindEnemyAI, Event_CanSeeEntity, Event_EnemyRange, Event_EnemyRange2D,
+//                          Event_HeardSound
+//   game\Game_local.cpp    idGameLocal::AlertAI, GetAlertEntity (2026-12-20); the block of idAI::Pain that makes an enemy of
+//                          the attacker (AI.cpp, wrapped in HReactToDamage)
 // The entities, the physics, the clip, the PVS and the game are fakes with the members the real code uses; the AI has no AAS.
 //
 // Usage: harness_sight.exe <scenario.scn> <golden.txt>
@@ -25,6 +28,7 @@
 //   findenemy <usefov> | findenemyai <usefov> | canseeevent <id|none>       the events (RETURN after them)
 //   setenemy <id|none> | clearenemy | update | valid | range | range2d     idAI::SetEnemy, ClearEnemy, UpdateEnemyPosition,
 //                                               EnemyPositionValid, Event_EnemyRange, Event_EnemyRange2D
+//   alert <id|none> | heard <ignore_team> | painfrom <id>   gameLocal.AlertAI, idAI::Event_HeardSound, the enemy of idAI::Pain
 // GOLDEN (floats as their bits, %08X):
 //   TRACE s(3) e(3) mask pass                   gameLocal.clip.TracePoint
 //   FLOOR o(3) t(3)                             the ClipTranslation of idEntity::GetFloorPos (origin, translation)
@@ -201,11 +205,14 @@ public:
 	HPVS pvs;
 	bool playerPVS;
 	idEntity worldEntity;
-	idGameLocal( void ) : time( 0 ), msec( 16 ), numClients( 0 ), playerPVS( true ) {
+	idGameLocal( void ) : time( 0 ), msec( 16 ), numClients( 0 ), playerPVS( true ), lastAIAlertTime( 0 ) {
 		memset( entities, 0, sizeof( entities ) ); memset( all, 0, sizeof( all ) ); worldEntity.id = WORLD_ID;
 	}
 	bool InPlayerPVS( idEntity *ent ) const { return playerPVS; }
-	idActor *GetAlertEntity( void ) { return NULL; }
+	idEntityPtr<idActor> lastAIAlertEntity;
+	int lastAIAlertTime;
+	void AlertAI( idEntity *ent );
+	idActor *GetAlertEntity( void );
 	idEntity *GetTraceEntity( const trace_t &trace ) const {
 		if ( trace.c.entityNum == WORLD_ID ) return const_cast<idEntity *>( &worldEntity );
 		if ( trace.c.entityNum >= 0 && trace.c.entityNum < MAX_HARNESS_ENTITIES ) return all[trace.c.entityNum];
@@ -271,11 +278,19 @@ public:
 	void Event_CanSeeEntity( idEntity *ent );
 	void Event_EnemyRange( void );
 	void Event_EnemyRange2D( void );
+	void Event_HeardSound( int ignore_team );
+	void HReactToDamage( idEntity *attacker );
 };
 
 // ------------------------------------------------------------------------------------------ the REAL code
 
 @@BODIES@@
+
+// the block of idAI::Pain that makes an enemy of the attacker
+void idAI::HReactToDamage( idEntity *attacker ) {
+	idActor *actor;
+@@PAIN_BLOCK@@
+}
 
 // ------------------------------------------------------------------------------------------ the driver
 
@@ -371,6 +386,9 @@ int main( int argc, char **argv ) {
 		else if ( c == "valid" ) { fprintf( g_out, "VALID %d\n", ai.EnemyPositionValid() ? 1 : 0 ); }
 		else if ( c == "range" ) { ai.Event_EnemyRange(); }
 		else if ( c == "range2d" ) { ai.Event_EnemyRange2D(); }
+		else if ( c == "alert" ) { gameLocal.AlertAI( E( w[1] ) ); }
+		else if ( c == "heard" ) { ai.Event_HeardSound( I( w[1] ) ); }
+		else if ( c == "painfrom" ) { ai.HReactToDamage( E( w[1] ) ); }
 		else { fprintf( g_out, "ERROR unknown command %s\n", c.c_str() ); acted = false; }
 		if ( acted ) {
 			idActor *en = ai.enemy.GetEntity();

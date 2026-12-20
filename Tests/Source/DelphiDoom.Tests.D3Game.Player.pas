@@ -44,7 +44,9 @@ type
     [Test]
     procedure SenzaChiaveHealthDovrebbeAvereCentoDiSalute;
     [Test]
-    procedure ConHealthZeroDovrebbeEssereMorto;
+    procedure ConHealthZeroDovrebbeNascereConVenticinqueSottoLAbilitaDue;
+    [Test]
+    procedure UnGiocatoreMortoNonDovrebbePrendereSalute;
   end;
 
 implementation
@@ -58,6 +60,7 @@ begin
   FRig.World.AddDef('player_doommarine', ['spawnclass', 'idPlayer', 'health', '100']);
   FRig.World.AddDef('info_player_start', ['spawnclass', 'idRecorder']);
   FRig.World.AddDef('damage_hit', ['damage', '30']);
+  FRig.World.AddDef('damage_huge', ['damage', '1000']);
 end;
 
 procedure TTestD3GamePlayer.TearDown;
@@ -126,7 +129,9 @@ begin
   FRig.Spawn(['classname', 'info_player_start', 'name', 'start1']);
   LPlayer := FRig.Game.SpawnPlayer(0);
   LPlayer.Damage('damage_hit', 1.0);
-  Assert.AreEqual(70, LPlayer.Health);
+  // idPlayer::CalcDamagePoints: the armor (50 without the key) takes ceil( 30 * 0.3 ) = 9
+  Assert.AreEqual(79, LPlayer.Health);
+  Assert.AreEqual(41, TD3Player(LPlayer).Armor);
 end;
 
 procedure TTestD3GamePlayer.UnOggettoDiInventarioDovrebbeSoddisfareIlRequisito;
@@ -164,13 +169,24 @@ begin
   Assert.AreEqual(100, LPlayer.Health);
 end;
 
-procedure TTestD3GamePlayer.ConHealthZeroDovrebbeEssereMorto;
+procedure TTestD3GamePlayer.ConHealthZeroDovrebbeNascereConVenticinqueSottoLAbilitaDue;
 var
   LPlayer: TD3Entity;
 begin
   FRig.World.AddDef('player_nohealth', ['spawnclass', 'idPlayer']);
   LPlayer := FRig.Spawn(['classname', 'player_nohealth', 'name', 'p1', 'health', '0']);
-  Assert.AreEqual(0, LPlayer.Health);
+  // the skill block at the end of idPlayer::Spawn: under skill 2 (the rig has 1) at least 25 of health
+  Assert.AreEqual(25, LPlayer.Health);
+end;
+
+procedure TTestD3GamePlayer.UnGiocatoreMortoNonDovrebbePrendereSalute;
+var
+  LPlayer: TD3Entity;
+begin
+  FRig.Spawn(['classname', 'info_player_start', 'name', 'start1']);
+  LPlayer := FRig.Game.SpawnPlayer(0);
+  LPlayer.Damage('damage_huge', 1.0);
+  Assert.IsTrue(LPlayer.Health <= 0, 'dead');
   Assert.IsFalse(TD3Player(LPlayer).Give('health', '25'));
 end;
 

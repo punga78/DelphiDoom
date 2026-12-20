@@ -109,6 +109,10 @@ type
     function TrackEntity(const AEntity: TObject): Integer;
     /// <summary>idEntityPtr::GetEntity: nil for 0 or for an entity that is gone</summary>
     function ResolveEntity(const AReference: Integer): TObject;
+    /// <summary>gameLocal.AlertAI( entity ): the actor is heard until the next frame</summary>
+    procedure AlertAI(const AEntity: TObject);
+    /// <summary>gameLocal.GetAlertEntity: the actor heard in this frame, nil if none</summary>
+    function GetAlertEntity: TObject;
   end;
 
 implementation

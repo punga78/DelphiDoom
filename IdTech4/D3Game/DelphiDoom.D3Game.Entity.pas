@@ -504,6 +504,8 @@ type
       const ARemoveItem: Integer): Boolean;
     /// <summary><c>IsType( idPlayer::Type )</c>: false; <c>TD3Player</c> says true</summary>
     function IsPlayer: Boolean; virtual;
+    /// <summary><c>IsType( idActor::Type )</c>: false; <c>TD3Actor</c> and <c>TD3Player</c> say true</summary>
+    function IsActor: Boolean; virtual;
     /// <summary>idEntity::GetAnimator answers something: the entity has the joints of a skeletal model</summary>
     function HasSkeleton: Boolean; virtual;
     /// <summary>idPlayer::FindInventoryItem: the item with that name is in the inventory (an entity has none)</summary>
@@ -2272,6 +2274,11 @@ begin
 end;
 
 function TD3Entity.IsPlayer: Boolean;
+begin
+  Result := False;
+end;
+
+function TD3Entity.IsActor: Boolean;
 begin
   Result := False;
 end;

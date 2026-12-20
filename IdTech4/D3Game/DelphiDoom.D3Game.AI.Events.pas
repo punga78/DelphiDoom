@@ -38,8 +38,7 @@ type
   ///   <c>moveToEntity</c>, <c>moveToPosition</c>, <c>moveStatus</c>, <c>waitMove</c>, <c>getMoveType</c>,
   ///   <c>setMoveType</c>, <c>saveMove</c>, <c>restoreMove</c> and <c>getObstacle</c>; and the death: <c>kill</c>
   ///   (which posts <c>&lt;kill&gt;</c>), <c>becomeRagdoll</c>, <c>stopRagdoll</c>, <c>waitAction</c>,
-  ///   <c>stopThinking</c>. Nothing alerts the AIs here, so
-  ///   <c>heardSound</c> answers nobody.
+  ///   <c>stopThinking</c>. <c>heardSound</c> answers the actor heard in the last frame (TD3AIEnemy.HeardSound).
   /// </summary>
   TD3AIEvents = class sealed
   strict private
@@ -64,7 +63,7 @@ implementation
 
 uses
   DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.PathCorner,
-  DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.AI.Move.Types;
+  DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.AI.Move.Types, DelphiDoom.D3Game.AI.Enemy;
 
 class procedure TD3AIEvents.Declare(const AType: TD3TypeInfo; const ARegistry: TDoomScriptEventRegistry;
   const AGame: TD3GameLocal);
@@ -95,9 +94,17 @@ begin
     procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
     var
       LThreads: ID3ScriptThreads;
+      LHeard: TObject;
     begin
       LThreads := LGame.GetScriptThreads;
-      if Assigned(LThreads) then
+      if not Assigned(LThreads) then
+        Exit;
+      LHeard := nil;
+      if Assigned(TD3AI(ATarget).Enemy) then
+        LHeard := TD3AI(ATarget).Enemy.HeardSound(AArgs[0].IntValue <> 0);
+      if LHeard is TD3Entity then
+        LThreads.ReturnEntity(TD3Entity(LHeard).EntityNumber)
+      else
         LThreads.ReturnEntity(-1);
     end);
   DeclareDeath(AType, ARegistry, LGame);

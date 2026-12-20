@@ -37,7 +37,8 @@ uses
   DelphiDoom.D3Game.EntityRenderModels.Intf, DelphiDoom.D3Game.DamageEffect.Intf,
   DelphiDoom.D3Game.DamageStats.Intf, DelphiDoom.D3Game.RadiusDamage.Intf, DelphiDoom.D3Game.UserInfo.Intf,
   DelphiDoom.D3Game.PlayerGame.Intf, DelphiDoom.D3Game.PlayerAnimations.Intf,
-  DelphiDoom.D3Game.PersistentPlayerInfo.Intf;
+  DelphiDoom.D3Game.PersistentPlayerInfo.Intf,
+  DelphiDoom.D3Game.PlayerDamageCVars.Intf, DelphiDoom.D3Game.AIAlert.Intf, DelphiDoom.D3Game.AIAlert;
 
 type
   /// <summary>The services a game needs (every one is an interface; none is owned by the game)</summary>
@@ -118,7 +119,7 @@ type
   /// </summary>
   TD3GameLocal = class(TObject, ID3EntityWorld, ID3EventCanceller, ID3EntityGame, ID3ClipEntities, // stile-ok: S05 record dei parametri
     ID3GamePortals, ID3GameDormancy, ID3DamageEffectGame, ID3PlayerGame, ID3PlayerAnimationSource,
-    ID3PersistentPlayerInfo)
+    ID3PersistentPlayerInfo, ID3PlayerDamageSource, ID3AIAlerts)
   strict private
     FRandom: TIdRandom;
     FStartup: Boolean;
@@ -169,6 +170,8 @@ type
     FDamageStats: ID3DamageStats;
     FRadiusDamage: ID3RadiusDamage;
     FPlayerAnimations: ID3PlayerAnimations;
+    FPlayerDamageCVars: ID3PlayerDamageCVars;
+    FAIAlert: TD3AIAlert;
     procedure SetupPlayerPVS;
     procedure FreePlayerPVS;
     function GetEntity(const ANumber: Integer): TD3Entity;
@@ -339,6 +342,12 @@ type
     function GetRadiusDamage: ID3RadiusDamage;
     /// <inheritdoc/>
     function GetPlayerAnimations: ID3PlayerAnimations;
+    /// <inheritdoc/>
+    function GetPlayerDamageCVars: ID3PlayerDamageCVars;
+    /// <summary>idGameLocal::AlertAI (ID3AIAlerts)</summary>
+    procedure AlertAI(const AEntity: TD3Entity);
+    /// <summary>idGameLocal::GetAlertEntity (ID3AIAlerts)</summary>
+    function GetAlertEntity: TD3Entity;
     { ID3DamageEffectGame }
     /// <summary>gameLocal.FindEntityDef( name, false )->dict: <c>FindEntityDefDict</c></summary>
     function FindDamageDef(const AName: AnsiString): TIdDict;
@@ -558,6 +567,8 @@ type
     property RadiusDamage: ID3RadiusDamage read FRadiusDamage write FRadiusDamage;
     /// <summary>The animations and the script of the player; nil (the default) leaves the player without them</summary>
     property PlayerAnimations: ID3PlayerAnimations read FPlayerAnimations write FPlayerAnimations;
+    /// <summary>The cvars of the damage of the player; nil (the default): the defaults kept by the player</summary>
+    property PlayerDamageCVars: ID3PlayerDamageCVars read FPlayerDamageCVars write FPlayerDamageCVars;
   end;
 
 implementation
@@ -612,6 +623,7 @@ begin
   FSpawnedEntities := TIdLinkList<TD3Entity>.Create;
   FActiveEntities := TIdLinkList<TD3Entity>.Create;
   FObjects := TObjectList<TD3Class>.Create(True);
+  FAIAlert := TD3AIAlert.Create;
   FMsec := 16;
   FCinematicMaxSkipSeconds := D3_CINEMATIC_MAX_SKIP_SECONDS;
   // idGameLocal::Clear
@@ -630,6 +642,7 @@ begin
   FDamageEffects := nil;
   FRadiusDamage := nil;
   FPlayerAnimations := nil;
+  FPlayerDamageCVars := nil;
   FDamageStats := nil;
   // the clip (not owned: it may outlive the game) must not keep an interface to a game that is gone
   if Assigned(FServices.Clip) then
@@ -637,6 +650,7 @@ begin
   FActiveEntities.Free;
   FSpawnedEntities.Free;
   FSpawnArgs.Free;
+  FAIAlert.Free;
   FEntityHash.Free;
   for LIndex := Low(FPersistentPlayerInfo) to High(FPersistentPlayerInfo) do
     FPersistentPlayerInfo[LIndex].Free;
@@ -827,6 +841,21 @@ end;
 function TD3GameLocal.GetPlayerAnimations: ID3PlayerAnimations;
 begin
   Result := FPlayerAnimations;
+end;
+
+function TD3GameLocal.GetPlayerDamageCVars: ID3PlayerDamageCVars;
+begin
+  Result := FPlayerDamageCVars;
+end;
+
+procedure TD3GameLocal.AlertAI(const AEntity: TD3Entity);
+begin
+  FAIAlert.Alert(Self, AEntity);
+end;
+
+function TD3GameLocal.GetAlertEntity: TD3Entity;
+begin
+  Result := FAIAlert.AlertEntity(Self);
 end;
 
 function TD3GameLocal.FindDamageDef(const AName: AnsiString): TIdDict;
@@ -1167,6 +1196,7 @@ procedure TD3GameLocal.NewMap;
 begin
   FStartup := True;
   FRandom.SetSeed(0);
+  FAIAlert.Clear;
   FillChar(FEntities, SizeOf(FEntities), 0);
   FillChar(FSpawnIds, SizeOf(FSpawnIds), $FF);
   FSpawnCount := D3_INITIAL_SPAWN_COUNT;
@@ -1207,6 +1237,7 @@ var
 begin
   // no script destructor runs when the map goes
   FClearing := True;
+  FAIAlert.Clear;
   FLocationEntities := nil;
   for LNumber := 0 to D3_MAX_GENTITIES - 1 do
   begin

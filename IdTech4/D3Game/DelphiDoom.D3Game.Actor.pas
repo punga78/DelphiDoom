@@ -129,6 +129,8 @@ type
     /// <summary>The entity with its joints and the default surface type of idActor, flesh</summary>
     function DamageEffectTarget: TD3DamageEffectTarget; override;
   public
+    /// <summary>IsType( idActor::Type )</summary>
+    function IsActor: Boolean; override;
     /// <summary>An actor with idle animation states and no script</summary>
     constructor Create(const AWorld: ID3EntityWorld; const AEventCanceller: ID3EventCanceller;
       const AAnimation: ID3Animation);
@@ -264,6 +266,11 @@ const
 class procedure TD3Actor.SpawnClass(const AInstance: TD3Class);
 begin
   TD3Actor(AInstance).SpawnActor;
+end;
+
+function TD3Actor.IsActor: Boolean;
+begin
+  Result := True;
 end;
 
 constructor TD3Actor.Create(const AWorld: ID3EntityWorld; const AEventCanceller: ID3EventCanceller;

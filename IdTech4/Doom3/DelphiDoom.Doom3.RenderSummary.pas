@@ -117,6 +117,8 @@ begin
     LView.Viewport := TD3ScreenRect.Make(0, 0, 639, 479);
     LView.ZNear := D3_DEFAULT_ZNEAR;
     LView.Time := FGame.GetTime;
+    // idPlayer::CalculateRenderView: the view of the player suppresses its own body (viewID = clientNum + 1)
+    LView.ViewId := LPlayer.EntityNumber + 1;
     LScene := LScenes.RenderScene(LView);
     if Assigned(FOnScene) then
       FOnScene(LView, LScene);

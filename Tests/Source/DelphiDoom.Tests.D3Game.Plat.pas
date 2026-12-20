@@ -71,7 +71,11 @@ implementation
 
 uses
   System.SysUtils, DelphiDoom.DoomScript.Types, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Entity,
-  DelphiDoom.D3Game.MoverBinary;
+  DelphiDoom.D3Game.MoverBinary, DelphiDoom.D3Game.Player, DelphiDoom.IdLib.Math.Vec3;
+
+type
+  // the health of a player, protected in the entity
+  TD3PlayerHealth = class(TD3Player);
 
 const
   SMapName = 'p';
@@ -170,7 +174,10 @@ end;
 
 procedure TTestD3GamePlat.NonDovrebbePartireConUnGiocatoreMorto;
 begin
-  Load(PlatText(NARROW_SIZE, '') + PlayerText('0', '0 200 76'));
+  // idPlayer::Spawn gives at least 25 of health under skill 2: the player dies away from the plat, then goes on it
+  Load(PlatText(NARROW_SIZE, '') + PlayerText('100', '0 -300 76'));
+  TD3PlayerHealth(FRig.Game.FindEntity('p1')).ChangeHealth(0);
+  FRig.Game.FindEntity('p1').SetOrigin(TIdVec3.Create(0, 200, 76));
   // a dead player does not call TouchTriggers by itself
   Assert.IsTrue(FRig.Game.FindEntity('p1').TouchTriggers);
   Assert.IsTrue(Plat.MoverState = msPos1);
@@ -223,8 +230,9 @@ begin
   LBlocked := Default(TDoomScriptEventArgs);
   LBlocked[0] := TD3Entity.EntityArg(LPlayer);
   Assert.IsTrue(Plat.ProcessEvent(FRig.Scripts.Machine.Events.FindEvent('<partblocked>'), LBlocked));
-  // the points are those of damage_moverCrush: idEntity ignores the scale
-  Assert.AreEqual(90, LPlayer.Health);
+  // damage_moverCrush (10) with the scale of the plat (2), as idPlayer::Damage does; the armor (50 without the key)
+  // takes ceil( 20 * 0.3 ) = 6
+  Assert.AreEqual(86, LPlayer.Health);
 end;
 
 initialization

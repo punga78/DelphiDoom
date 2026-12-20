@@ -159,7 +159,7 @@ uses
   DelphiDoom.IdLib.Math.Math, DelphiDoom.Decl.Material.Types, DelphiDoom.D3Game.Types,
   DelphiDoom.Geometry.Vec3, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipConvert,
   DelphiDoom.D3Game.SurfaceTypes, DelphiDoom.D3Game.Actor, DelphiDoom.D3Game.AFAttachment,
-  DelphiDoom.D3Game.JointClipIds, DelphiDoom.D3Game.RadiusDamage.Intf;
+  DelphiDoom.D3Game.JointClipIds, DelphiDoom.D3Game.RadiusDamage.Intf, DelphiDoom.D3Game.AIAlert;
 
 const
   SProjectileClass = 'idProjectile';
@@ -335,7 +335,8 @@ end;
 
 function TD3Projectile.IsActorEntity(const AEntity: TD3Entity): Boolean;
 begin
-  Result := (AEntity is TD3Actor) or
+  // IsType( idActor::Type ): idPlayer is an idActor in the original
+  Result := AEntity.IsActor or
     ((AEntity is TD3AFAttachment) and (TD3AFAttachment(AEntity).GetBody is TD3Actor));
 end;
 
@@ -754,6 +755,9 @@ begin
   FState := TD3ProjectileState.Exploded;
   if Assigned(FStats) then
     FStats.NoteExploded;
+
+  // alert the ai
+  TD3AIAlert.Notify(Game, GetOwner);
 
   // bind the projectile to the impact entity if necesary
   LHit := Game.GetEntityByNumber(ACollision.C.EntityNum);

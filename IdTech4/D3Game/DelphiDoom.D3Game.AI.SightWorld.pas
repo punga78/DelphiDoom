@@ -65,6 +65,10 @@ type
     function TrackEntity(const AEntity: TObject): Integer;
     /// <inheritdoc/>
     function ResolveEntity(const AReference: Integer): TObject;
+    /// <summary>The alert of the game (ID3AIAlerts); nothing in a game without it</summary>
+    procedure AlertAI(const AEntity: TObject);
+    /// <inheritdoc/>
+    function GetAlertEntity: TObject;
   end;
 
 implementation
@@ -73,11 +77,26 @@ uses
   System.SysUtils, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Collision.Types, DelphiDoom.D3Game.ClipModel,
   DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.Dormancy.Intf,
   DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Actor, DelphiDoom.D3Game.Player, DelphiDoom.D3Game.ShotWorld,
-  DelphiDoom.D3Game.Actor.Eyes;
+  DelphiDoom.D3Game.Actor.Eyes, DelphiDoom.D3Game.AIAlert, DelphiDoom.D3Game.AIAlert.Intf;
 
 const
   STeamKey = 'team';
   SRankKey = 'rank';
+
+procedure TD3GameSightWorld.AlertAI(const AEntity: TObject);
+begin
+  if AEntity is TD3Entity then
+    TD3AIAlert.Notify(FGame, TD3Entity(AEntity));
+end;
+
+function TD3GameSightWorld.GetAlertEntity: TObject;
+var
+  LAlerts: ID3AIAlerts;
+begin
+  Result := nil;
+  if Supports(FGame, ID3AIAlerts, LAlerts) then
+    Result := LAlerts.GetAlertEntity;
+end;
 
 constructor TD3GameSightWorld.Create(const AGame: ID3EntityGame; const AWorld: ID3EntityWorld);
 begin

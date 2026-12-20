@@ -1,0 +1,84 @@
+# gameLocal.AlertAI and GetAlertEntity, idAI::Event_HeardSound, the hearing of UpdateEnemyPosition, the enemy of idAI::Pain (#255)
+time 3000
+view 1 0 0 0 1 0 0 0 1
+fov 0.5
+origin 0 0 0 0
+eye 0 40
+actor 1 player
+origin 1 600 0 0
+eye 1 68
+team 1 0
+health 1 100
+ground 1 1
+actor 2 actor
+origin 2 -300 100 0
+eye 2 64
+team 2 1
+health 2 100
+ground 2 1
+actor 3 entity
+origin 3 50 50 0
+# nobody heard yet
+heard 0
+heard 1
+# an entity that is not an actor makes no noise
+alert 3
+heard 0
+alert none
+heard 0
+# the player is heard for this frame and the next
+alert 1
+heard 0
+heard 1
+time 3016
+heard 0
+time 3017
+heard 0
+# out of the PVS of the player
+time 3100
+alert 1
+playerpvs 0
+heard 0
+playerpvs 1
+heard 0
+# beyond AI_HEARING_RANGE, then just inside
+origin 1 2048 0 0
+heard 0
+origin 1 2047 0 0
+heard 0
+origin 1 1448 1448 0
+heard 0
+# an actor of the same team: heard, but not with ignore_team
+alert 2
+heard 0
+heard 1
+# the enemy behind a wall: not seen, but heard, so its position is known
+origin 1 600 0 0
+setenemy 1
+time 3200
+origin 1 700 50 0
+trace 0.5 world
+trace 0.5 world
+update
+alert 1
+origin 1 800 60 0
+trace 0.5 world
+trace 0.5 world
+update
+# heard too far
+origin 1 3000 60 0
+trace 0.5 world
+trace 0.5 world
+update
+clearenemy
+# the attacker of idAI::Pain: another team is an enemy and is heard; the same team is not
+time 3300
+painfrom 1
+heard 0
+time 3400
+clearenemy
+painfrom 2
+heard 0
+painfrom 1
+painfrom 1
+painfrom 3
