@@ -67,6 +67,8 @@ type
     procedure OgniEspulsioneDovrebbeCostareUnPassoSolo;
     [Test]
     procedure DopoIl32BitDelContatoreUnNumeroVivoNonDovrebbeEssereRiusato;
+    [Test]
+    procedure AlGiroDel32BitDovrebbeSaltareLoZeroEPoiIlNumeroVivo;
   end;
 
 implementation
@@ -445,6 +447,28 @@ begin
     Assert.IsTrue(TQ3NetAddressesEx.SameBase(Ip6(2, 1, 0), LBack), 'il secondo non e'' il primo');
     Assert.IsTrue(LTable.TryResolve(LThird, LBack));
     Assert.IsTrue(TQ3NetAddressesEx.SameBase(Ip6(3, 1, 0), LBack));
+  finally
+    LTable.Free;
+  end;
+end;
+
+procedure TTestQ3PeerAddressTable.AlGiroDel32BitDovrebbeSaltareLoZeroEPoiIlNumeroVivo;
+var
+  LTable: TQ3PeerAddressTable;
+  LFirst, LSecond: TQ3NetAddress;
+begin
+  LTable := TQ3PeerAddressTable.Create(4);
+  try
+    LTable.Map(Ip6(1, 1, 0), LFirst);
+    // the next number of 32 bits would be 0 (never a number), then 1 (still the first peer's)
+    LTable.SkipNumbers($FFFFFFFE);
+    Assert.WillNotRaise(
+      procedure
+      begin
+        LTable.Map(Ip6(2, 1, 0), LSecond);
+      end);
+    Assert.AreEqual<Cardinal>(2, NumberOf(LSecond));
+    Assert.AreEqual(2, LTable.Count);
   finally
     LTable.Free;
   end;
