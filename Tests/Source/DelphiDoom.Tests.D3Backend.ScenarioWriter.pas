@@ -22,26 +22,37 @@ uses
   System.Generics.Collections,
   DelphiDoom.D3Render.Types,
   DelphiDoom.D3Backend.Material.Intf,
+  DelphiDoom.D3Backend.ProgramNumbers.Intf,
   DelphiDoom.D3Backend.VertexCache.Intf,
   DelphiDoom.D3Backend.View.Types;
 
 type
   /// <summary>
   ///   The scenario of a frame: the materials of every surface and light (once, before the views), then the commands;
-  ///   the images are lines given by the caller. The vertexes are read from the cache while the frame lives
+  ///   the images are lines given by the caller. The vertexes are read from the cache while the frame lives. With
+  ///   the programs (slice 6) it writes the commands of Tests\Data\D3Backend\shaderpasses\README.txt too: the members
+  ///   of the shader passes of the materials and stages, the whole vertexes, the eye, the xray, the entities, the
+  ///   world space and the fog and blend lights
   /// </summary>
   TTestD3BackendScenarioWriter = class
   strict private
     FCache: ID3VertexCache;
+    FPrograms: ID3BackendProgramNumbers;
     FMaterials: TDictionary<AnsiString, Boolean>;
     FMaterialLines: TStringList;
     FCommandLines: TStringList;
+    procedure AddStageMembers(const AMaterial: ID3BackendMaterial; const AIndex: Integer);
+    procedure AddLightMembers(const AView: TD3BackendView; const ALight: TD3BackendLight);
+    function VertexText(const AVertex: PD3DrawVert): string;
     procedure AddMaterial(const AMaterial: ID3BackendMaterial);
     procedure AddView(const AView: TD3BackendView);
     procedure AddSurface(const ASurface: TD3BackendSurface);
   public
-    /// <summary>The vertexes come from ACache</summary>
-    constructor Create(const ACache: ID3VertexCache);
+    /// <summary>
+    ///   The vertexes come from ACache; with APrograms (the numbers of the programs of the stages) the commands of the
+    ///   shader passes are written too
+    /// </summary>
+    constructor Create(const ACache: ID3VertexCache; const APrograms: ID3BackendProgramNumbers = nil);
     destructor Destroy; override;
     /// <summary>Single as #XXXXXXXX</summary>
     class function Bits(const AValue: Single): string; static;
@@ -60,7 +71,9 @@ implementation
 uses
   System.SysUtils,
   DelphiDoom.Decl.Material.Types,
-  DelphiDoom.D3Render.ScreenRect;
+  DelphiDoom.D3Render.ScreenRect,
+  DelphiDoom.D3Backend.Image.Intf,
+  DelphiDoom.D3Backend.ShaderMaterial.Intf;
 
 const
   SCopyRender = 'RC_COPY_RENDER has no command in the scenarios of the harness';
@@ -72,10 +85,12 @@ end;
 
 { TTestD3BackendScenarioWriter }
 
-constructor TTestD3BackendScenarioWriter.Create(const ACache: ID3VertexCache);
+constructor TTestD3BackendScenarioWriter.Create(const ACache: ID3VertexCache;
+  const APrograms: ID3BackendProgramNumbers);
 begin
   inherited Create;
   FCache := ACache;
+  FPrograms := APrograms;
   FMaterials := TDictionary<AnsiString, Boolean>.Create;
   FMaterialLines := TStringList.Create;
   FCommandLines := TStringList.Create;
@@ -111,6 +126,7 @@ var
   LStage: TMaterialStage;
   LIndex, LFlags: Integer;
   LImage: string;
+  LShader: ID3BackendShaderMaterial;
 begin
   if FMaterials.ContainsKey(AMaterial.Name) then
     Exit;
@@ -134,7 +150,134 @@ begin
       Ord(LStage.Texture.HasMatrix), LStage.Texture.Matrix[0, 0], LStage.Texture.Matrix[0, 1],
       LStage.Texture.Matrix[0, 2], LStage.Texture.Matrix[1, 0], LStage.Texture.Matrix[1, 1],
       LStage.Texture.Matrix[1, 2], Bits(LStage.PrivatePolygonOffset)]));
+    if Assigned(FPrograms) then
+      AddStageMembers(AMaterial, LIndex);
   end;
+  if Assigned(FPrograms) and Supports(AMaterial, ID3BackendShaderMaterial, LShader) then
+  begin
+    FMaterialLines.Add(Format('shader %d %d %d %d %d', [Ord(LShader.HasAmbient), Ord(LShader.IsPortalSky),
+      Ord(LShader.SuppressInSubview), Ord(LShader.CullType), LShader.BumpStageIndex]));
+    FMaterialLines.Add(Format('texgenregs %d %d %d', [LShader.TexGenRegister(0), LShader.TexGenRegister(1),
+      LShader.TexGenRegister(2)]));
+  end;
+end;
+
+procedure TTestD3BackendScenarioWriter.AddStageMembers(const AMaterial: ID3BackendMaterial; const AIndex: Integer);
+var
+  LShader: ID3BackendShaderMaterial;
+  LStage: TMaterialStage;
+  LParm, LColumn: Integer;
+  LText: string;
+  LImage: ID3BackendImage;
+begin
+  LStage := AMaterial.Stage(AIndex);
+  FMaterialLines.Add(Format('stagex %d %d %d %d', [Ord(LStage.Lighting), LStage.DrawStateBits,
+    Ord(LStage.VertexColor), Ord(LStage.Texture.Dynamic)]));
+  if not LStage.HasNewStage or not Supports(AMaterial, ID3BackendShaderMaterial, LShader) then
+    Exit;
+  LText := Format('newstage %d %d %d', [FPrograms.ProgramNumber(LStage.NewStage.VertexProgram, False),
+    FPrograms.ProgramNumber(LStage.NewStage.FragmentProgram, True), LStage.NewStage.NumVertexParms]);
+  for LParm := 0 to LStage.NewStage.NumVertexParms - 1 do
+    for LColumn := 0 to 3 do
+      LText := LText + ' ' + IntToStr(LStage.NewStage.VertexParms[LParm, LColumn]);
+  LText := LText + ' ' + IntToStr(LStage.NewStage.NumFragmentImages);
+  for LParm := 0 to LStage.NewStage.NumFragmentImages - 1 do
+  begin
+    LImage := LShader.FragmentProgramImage(AIndex, LParm);
+    if Assigned(LImage) then
+      LText := LText + ' ' + string(LImage.Name)
+    else
+      LText := LText + ' -';
+  end;
+  FMaterialLines.Add(LText);
+end;
+
+function TTestD3BackendScenarioWriter.VertexText(const AVertex: PD3DrawVert): string;
+var
+  LIndex: Integer;
+begin
+  Result := Bits(AVertex.Xyz[0]) + ' ' + Bits(AVertex.Xyz[1]) + ' ' + Bits(AVertex.Xyz[2]) + ' ' +
+    Bits(AVertex.St[0]) + ' ' + Bits(AVertex.St[1]) + ' ' + Bits(AVertex.Normal[0]) + ' ' + Bits(AVertex.Normal[1]) +
+    ' ' + Bits(AVertex.Normal[2]);
+  if not Assigned(FPrograms) then
+    Exit('vert ' + Result);
+  for LIndex := 0 to 2 do
+    Result := Result + ' ' + Bits(AVertex.Tangents[0, LIndex]);
+  for LIndex := 0 to 2 do
+    Result := Result + ' ' + Bits(AVertex.Tangents[1, LIndex]);
+  for LIndex := 0 to 3 do
+    Result := Result + ' ' + IntToStr(AVertex.Color[LIndex]);
+  Result := 'vertx ' + Result;
+end;
+
+procedure TTestD3BackendScenarioWriter.AddLightMembers(const AView: TD3BackendView; const ALight: TD3BackendLight);
+var
+  LText: string;
+  LIndex, LAmbient: Integer;
+  LVertex: PD3DrawVert;
+  LSurface: TD3BackendSurface;
+  LGlobal: Boolean;
+  LLists: array[0..1] of TArray<TD3BackendSurface>;
+begin
+  if Assigned(ALight.FalloffImage) then
+    LText := string(ALight.FalloffImage.Name)
+  else
+    LText := '-';
+  LText := Format('lightx %s %s %s %s %s', [LText, Bits(ALight.Parms.FogPlane.A), Bits(ALight.Parms.FogPlane.B),
+    Bits(ALight.Parms.FogPlane.C), Bits(ALight.Parms.FogPlane.D)]);
+  for LIndex := 0 to 3 do
+    LText := LText + Format(' %s %s %s %s', [Bits(ALight.Parms.LightProject[LIndex].A),
+      Bits(ALight.Parms.LightProject[LIndex].B), Bits(ALight.Parms.LightProject[LIndex].C),
+      Bits(ALight.Parms.LightProject[LIndex].D)]);
+  FCommandLines.Add(LText);
+  if not (ALight.Parms.FogLight or ALight.Parms.BlendLight) then
+    Exit;
+  if ALight.Parms.FogLight then
+  begin
+    FCommandLines.Add('frustum');
+    if ALight.Parms.FrustumTrisCache <> D3_NO_VERTEX_CACHE then
+    begin
+      LVertex := FCache.Position(ALight.Parms.FrustumTrisCache);
+      for LIndex := 0 to ALight.Parms.FrustumTrisNumVerts - 1 do
+      begin
+        FCommandLines.Add('fvert ' + Bits(LVertex.Xyz[0]) + ' ' + Bits(LVertex.Xyz[1]) + ' ' + Bits(LVertex.Xyz[2]));
+        Inc(LVertex);
+      end;
+      LText := 'fidx';
+      for LIndex in ALight.Parms.FrustumTrisIndexes do
+        LText := LText + ' ' + IntToStr(LIndex);
+      FCommandLines.Add(LText);
+    end;
+  end;
+  // the chains of RB_STD_FogAllLights: global, then local; the vertexes are those of an ambient surface of the view
+  LLists[0] := ALight.GlobalInteractions;
+  LLists[1] := ALight.LocalInteractions;
+  for LGlobal in [True, False] do
+    for LSurface in LLists[Ord(not LGlobal)] do
+    begin
+      AddMaterial(LSurface.Material);
+      LAmbient := -1;
+      for LIndex := 0 to High(AView.DrawSurfs) do
+        if AView.DrawSurfs[LIndex].Geometry.AmbientCache = LSurface.Geometry.AmbientCache then
+        begin
+          LAmbient := LIndex;
+          Break;
+        end;
+      if LGlobal then
+        LText := 'global'
+      else
+        LText := 'local';
+      FCommandLines.Add(Format('litsurf %s %d %s %s %d', [LText, LSurface.Space, string(LSurface.Material.Name),
+        RectText(LSurface.ScissorRect), LAmbient]));
+      LText := 'litregs';
+      for LIndex := 0 to High(LSurface.ShaderRegisters) do
+        LText := LText + ' ' + Bits(LSurface.ShaderRegisters[LIndex]);
+      FCommandLines.Add(LText);
+      LText := 'litidx';
+      for LIndex in LSurface.Geometry.Indexes do
+        LText := LText + ' ' + IntToStr(LIndex);
+      FCommandLines.Add(LText);
+    end;
 end;
 
 procedure TTestD3BackendScenarioWriter.AddSurface(const ASurface: TD3BackendSurface);
@@ -166,9 +309,7 @@ begin
   LVertex := FCache.Position(ASurface.Geometry.AmbientCache);
   for LIndex := 0 to ASurface.Geometry.NumVerts - 1 do
   begin
-    FCommandLines.Add('vert ' + Bits(LVertex.Xyz[0]) + ' ' + Bits(LVertex.Xyz[1]) + ' ' + Bits(LVertex.Xyz[2]) + ' ' +
-      Bits(LVertex.St[0]) + ' ' + Bits(LVertex.St[1]) + ' ' + Bits(LVertex.Normal[0]) + ' ' + Bits(LVertex.Normal[1]) +
-      ' ' + Bits(LVertex.Normal[2]));
+    FCommandLines.Add(VertexText(LVertex));
     Inc(LVertex);
   end;
 end;
@@ -188,8 +329,22 @@ begin
     FCommandLines.Add(Format('clip %s %s %s %s', [Bits(AView.ClipPlane.A), Bits(AView.ClipPlane.B),
       Bits(AView.ClipPlane.C), Bits(AView.ClipPlane.D)]));
   for LSpace in AView.Spaces do
+  begin
     FCommandLines.Add(Format('space %d %s', [Ord(LSpace.WeaponDepthHack), Bits(LSpace.ModelDepthHack)]) +
       MatrixText(LSpace.ModelMatrix) + MatrixText(LSpace.ModelViewMatrix));
+    if Assigned(FPrograms) and LSpace.HasEntityDef then
+      FCommandLines.Add(Format('entity %d', [LSpace.XrayIndex]));
+  end;
+  if Assigned(FPrograms) then
+  begin
+    FCommandLines.Add(Format('eye %s %s %s', [Bits(AView.ViewOrigin.X), Bits(AView.ViewOrigin.Y),
+      Bits(AView.ViewOrigin.Z)]));
+    if AView.IsXraySubview then
+      FCommandLines.Add('xray');
+    if AView.HasWorldSpace then
+      FCommandLines.Add('world' + MatrixText(AView.Spaces[AView.WorldSpace].ModelMatrix) +
+        MatrixText(AView.Spaces[AView.WorldSpace].ModelViewMatrix));
+  end;
   LText := TStringBuilder.Create;
   try
     for LLight in AView.Lights do
@@ -202,6 +357,8 @@ begin
       for LValue in LLight.ShaderRegisters do
         LText.Append(' ').Append(Bits(LValue));
       FCommandLines.Add(LText.ToString);
+      if Assigned(FPrograms) then
+        AddLightMembers(AView, LLight);
     end;
   finally
     LText.Free;

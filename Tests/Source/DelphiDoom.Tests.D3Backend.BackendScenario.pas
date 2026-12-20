@@ -169,6 +169,7 @@ const
   SUnknownMaterial = 'materiale sconosciuto: %s';
   SUnknownImage = 'immagine sconosciuta: %s';
   SLateConfig = 'config deve venire prima del backend';
+  SNoWobbleSky = 'R_WobbleskyTexGen non e'' nel driver';
   // the handle of a cache with no vertex: never read (a surface without indexes returns before)
   NO_VERTEX_HANDLE = High(Integer);
 
@@ -691,7 +692,7 @@ begin
       Break;
     end;
   if LTexgen = TMaterialTexgen.WobbleSkyCube then
-    raise Exception.Create('R_WobbleskyTexGen non e'' nel driver');
+    raise Exception.Create(SNoWobbleSky);
   if LTexgen = TMaterialTexgen.SkyboxCube then
     Result := FVertexCache.AllocFrameTemp(TD3SkyTexGen.Pack(TD3SkyTexGen.Skybox(AVertices,
       FView.Spaces[ASurface.Space].ModelMatrix, FView.ViewOrigin)));

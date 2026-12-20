@@ -71,6 +71,9 @@ begin
   LStage := Default(TMaterialStage);
   for LIndex := 0 to 3 do
     LStage.ColorRegisters[LIndex] := LIndex;
+  // a name of the skies has a skybox stage (the dynamic texture coordinates of the adapter)
+  if Copy(string(AName), 1, 4) = 'sky/' then
+    LStage.Texture.Texgen := TMaterialTexgen.SkyboxCube;
   LMaterial.AddStage(LStage, nil);
   FMaterials.Add(AName, Result);
 end;

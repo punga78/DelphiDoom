@@ -86,6 +86,10 @@ type
     procedure DovrebbeDimenticareLeManiglieDelFotogrammaPrima;
     [Test]
     procedure DovrebbeContareLeGuiNonDisegnate;
+    [Test]
+    procedure DovrebbeDareLeCoordinateDinamicheDiUnCielo;
+    [Test]
+    procedure DovrebbeAggiungereLoSpazioDelMondoPerUnaLuceDiNebbia;
   end;
 
 implementation
@@ -567,6 +571,51 @@ begin
   SetLength(LScene.GuiSurfaces, 2);
   FAdapter.View(LScene);
   Assert.AreEqual(2, FAdapter.GuiSurfaces);
+end;
+
+procedure TTestD3BackendSceneAdapter.DovrebbeDareLeCoordinateDinamicheDiUnCielo;
+var
+  LScene: TD3SceneResult;
+  LView: TD3BackendView;
+  LCoordinates: PSingle;
+begin
+  // R_SkyboxTexGen of R_AddDrawSurf: the vertexes from the eye (-100, 0, 0) in the space of the entity at (10, 20, 30)
+  LScene := Scene;
+  LScene.DrawSurfs[0].MaterialName := 'sky/box';
+  LView := FAdapter.View(LScene);
+  Assert.AreEqual(D3_NO_VERTEX_CACHE, LView.DrawSurfs[1].DynamicTexCoords);
+  Assert.AreNotEqual(D3_NO_VERTEX_CACHE, LView.DrawSurfs[0].DynamicTexCoords);
+  LCoordinates := PSingle(FCache.Position(LView.DrawSurfs[0].DynamicTexCoords));
+  // the second vertex (64, 0, 0): three floats after the first three
+  Inc(LCoordinates, 3);
+  Assert.AreEqual(Single(174), LCoordinates^);
+  Inc(LCoordinates);
+  Assert.AreEqual(Single(20), LCoordinates^);
+  Inc(LCoordinates);
+  Assert.AreEqual(Single(30), LCoordinates^);
+  Assert.AreEqual(Single(-100), LView.ViewOrigin.X);
+  Assert.IsFalse(LView.IsXraySubview);
+end;
+
+procedure TTestD3BackendSceneAdapter.DovrebbeAggiungereLoSpazioDelMondoPerUnaLuceDiNebbia;
+var
+  LScene: TD3SceneResult;
+  LView: TD3BackendView;
+begin
+  LView := FAdapter.View(SceneWithLight);
+  Assert.IsFalse(LView.HasWorldSpace);
+  LScene := SceneWithLight;
+  LScene.ViewLights[0].Handle := FOG_LIGHT;
+  LScene.ViewLights[0].FogLight := True;
+  LScene.ViewLights[0].FrustumVerts := [TGeoVec3.Make(1, 1, 1), TGeoVec3.Make(2, 2, 2), TGeoVec3.Make(3, 3, 3)];
+  LScene.ViewLights[0].FrustumIndexes := [0, 1, 2];
+  LView := FAdapter.View(LScene);
+  // RB_FogPass draws the frustum in viewDef->worldSpace: a space after the two entities, with the view matrix
+  Assert.IsTrue(LView.HasWorldSpace);
+  Assert.AreEqual(2, LView.WorldSpace);
+  Assert.AreEqual<Integer>(3, Length(LView.Spaces));
+  Assert.IsFalse(LView.Spaces[LView.WorldSpace].HasEntityDef);
+  Assert.IsTrue(LView.Spaces[0].HasEntityDef);
 end;
 
 end.

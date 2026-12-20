@@ -48,6 +48,8 @@ type
     procedure DovrebbeLasciareGliStadiSenzaImmagineSenzaRisolutore;
     [Test]
     procedure DovrebbeRifiutareIlMaterialeNil;
+    [Test]
+    procedure DovrebbeDareIMembriDellePassateDegliShader;
   end;
 
 implementation
@@ -60,6 +62,7 @@ uses
   DelphiDoom.Decl.Source.Memory,
   DelphiDoom.D3Backend.Material.Intf,
   DelphiDoom.D3Backend.LightMaterial.Intf,
+  DelphiDoom.D3Backend.ShaderMaterial.Intf,
   DelphiDoom.D3Backend.DeclMaterial,
   DelphiDoom.D3Backend.DeclMaterials;
 
@@ -78,6 +81,17 @@ const
     '  fogLight' + #10 +
     '  lightFalloffImage makeIntensity( lights/falloff )' + #10 +
     '  { map _fog }' + #10 +
+    '}' + #10 +
+    'textures/test/glass' + #10 +
+    '{' + #10 +
+    '  backSided' + #10 +
+    '  bumpmap textures/test/n.tga' + #10 +
+    '  {' + #10 +
+    '    program heatHaze.vfp' + #10 +
+    '    vertexParm 0 1' + #10 +
+    '    fragmentMap 0 _currentRender' + #10 +
+    '    fragmentMap 2 textures/test/b.tga' + #10 +
+    '  }' + #10 +
     '}' + #10;
 
 { TTestD3BackendDeclMaterial }
@@ -182,6 +196,32 @@ begin
     begin
       TD3BackendDeclMaterial.Create('x', nil, nil).Free;
     end, EArgumentNilException);
+end;
+
+procedure TTestD3BackendDeclMaterial.DovrebbeDareIMembriDellePassateDegliShader;
+var
+  LShader: ID3BackendShaderMaterial;
+  LMaterial: ID3BackendMaterial;
+  LIndex, LProgramStage: Integer;
+begin
+  LMaterial := FMaterials.FindMaterial('textures/test/glass');
+  Assert.IsTrue(Supports(LMaterial, ID3BackendShaderMaterial, LShader));
+  Assert.IsTrue(LShader.HasAmbient);
+  Assert.IsFalse(LShader.IsPortalSky);
+  Assert.IsFalse(LShader.SuppressInSubview);
+  Assert.AreEqual(Ord(TMaterialCullType.BackSided), Ord(LShader.CullType));
+  Assert.IsTrue(LShader.BumpStageIndex >= 0);
+  Assert.AreEqual(Ord(TMaterialLighting.Bump), Ord(LMaterial.Stage(LShader.BumpStageIndex).Lighting));
+  LProgramStage := -1;
+  for LIndex := 0 to LMaterial.NumStages - 1 do
+    if LMaterial.Stage(LIndex).HasNewStage then
+      LProgramStage := LIndex;
+  Assert.IsTrue(LProgramStage >= 0);
+  // the images of the fragment program: the slot 1 that the material skips is NULL
+  Assert.AreEqual('_currentRender', string(LShader.FragmentProgramImage(LProgramStage, 0).Name));
+  Assert.IsNull(LShader.FragmentProgramImage(LProgramStage, 1));
+  Assert.AreEqual('textures/test/b.tga', string(LShader.FragmentProgramImage(LProgramStage, 2).Name));
+  Assert.IsNull(LShader.FragmentProgramImage(LProgramStage, 3));
 end;
 
 end.
