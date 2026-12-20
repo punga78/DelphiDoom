@@ -179,12 +179,16 @@ uses
   DelphiDoom.MapFile.Aas.Intf, DelphiDoom.MapFile.Aas.Factory, DelphiDoom.Aas.D3.Intf, DelphiDoom.Aas.D3.Factory,
   DelphiDoom.D3Game.SoundListenerRunner, DelphiDoom.D3Game.RenderPresentRunner, DelphiDoom.D3Game.RenderPresenter,
   DelphiDoom.D3Render.Factory, DelphiDoom.D3Game.FxRenderModels, DelphiDoom.D3Game.Weapon.Classes,
-  DelphiDoom.D3Game.UsercmdRunner, DelphiDoom.Decl.Particle.Generator, DelphiDoom.D3Game.SmokeEmitter;
+  DelphiDoom.D3Game.UsercmdRunner, DelphiDoom.Decl.Particle.Generator, DelphiDoom.D3Game.SmokeEmitter,
+  DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.PlayerStart, DelphiDoom.D3Game.Player.TeleportEvents,
+  DelphiDoom.D3Game.MapChange;
 
 const
   // SCRIPT_DEFAULT of Game_local.h
   SDefaultScript = 'script/doom_main.script';
   SPlayerStartClass = 'idPlayerStart';
+  // EV_TeleportStage of Misc.cpp (defined by TD3EventCatalog)
+  STeleportStageEvent = '<TeleportStage>';
   SPlayerClass = 'idPlayer';
   SEntityClass = 'idEntity';
 
@@ -407,6 +411,7 @@ procedure TD3GameComposition.DeclareClasses(const AFiles: IIdLibFileSystem);
 var
   LGame: TD3GameLocal;
   LFxRenderModels: ID3FxRenderModels;
+  LTeleportStage: TDoomScriptEventDef;
 begin
   TD3WorldClasses.Declare(FClasses, FEvents, FGame, FGravity, FStamina);
   TD3StaticEntity.Declare(FClasses, FEvents, FGame);
@@ -455,14 +460,17 @@ begin
   TD3WeaponClasses.Declare(FClasses, FMachine.Events, FGame, FAnimation);
   // the animation events of idActor that the script of the player calls on itself
   TD3PlayerAnimationEvents.Declare(FClasses.GetClass(SPlayerClass), FMachine.Events, FGame);
-  // idPlayerStart: an entity with nothing of its own here (its teleport is not ported); it is where the
-  // player starts
+  // exitTeleporter of idPlayer
+  TD3PlayerTeleportEvents.Declare(FClasses.GetClass(SPlayerClass), FMachine.Events);
+  // idPlayerStart: where the player starts, and where it is teleported when it is activated (declared here, after
+  // the classes of WorldClasses, so that the numbers of the types of the golden files stay)
   LGame := FGame;
-  FClasses.Declare(SPlayerStartClass, SEntityClass,
+  LTeleportStage := FMachine.Events.FindEvent(STeleportStageEvent);
+  TD3PlayerStart.DeclareEvents(FClasses.Declare(SPlayerStartClass, SEntityClass,
     function: TD3Class
     begin
-      Result := TD3Entity.Create(LGame, LGame);
-    end, TD3Entity.SpawnClass);
+      Result := TD3PlayerStart.Create(LGame, LGame, LTeleportStage);
+    end, TD3PlayerStart.SpawnClass), FEvents, LTeleportStage);
   // the thread events of idEntity, which every class of the entities inherits
   TD3EntityThreadEvents.Declare(FClasses.GetClass(SEntityClass), FMachine);
   TD3EntityKeyEvents.Declare(FClasses.GetClass(SEntityClass), FMachine.Events, FGame);
@@ -479,6 +487,7 @@ var
   LClock: ID3ScriptClock;
   LPresent: TD3RenderPresentRunner;
   LPresenter: TD3RenderPresenter;
+  LMapChange: TD3MapChange;
 begin
   LClock := FScriptHost;
   LRunner := TD3MapRunner.Create(FGame, TMapFileFactory.CreateReader(AFiles, ALog),
@@ -492,9 +501,11 @@ begin
   // idPlayerView places the listener after the frame: the sounds that end are found out there
   if Assigned(FSoundWorld) then
     FRunner := TD3SoundListenerRunner.Create(FRunner, FSoundWorld, FGame);
-  FCommands := LRunner;
   LRunnerLoader := LRunner;
-  FLoader := TD3PlayerMapLoader.Create(LRunnerLoader, FGame);
+  // the persistent info of the player from a map to the next one, around the spawn of the player
+  LMapChange := TD3MapChange.Create(LRunner, TD3PlayerMapLoader.Create(LRunnerLoader, FGame), FGame);
+  FCommands := LMapChange;
+  FLoader := LMapChange;
   // idEntity::Present at the end of the think of the entities: after the frame, before the next one
   if Assigned(FRenderModels) then
   begin

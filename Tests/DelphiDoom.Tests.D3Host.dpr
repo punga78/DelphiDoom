@@ -383,6 +383,8 @@ uses
   DelphiDoom.Tests.D3Game.MarsCityWeapon in 'Source\DelphiDoom.Tests.D3Game.MarsCityWeapon.pas',
   DelphiDoom.Tests.D3Game.MarsCityIntro in 'Source\DelphiDoom.Tests.D3Game.MarsCityIntro.pas',
   DelphiDoom.Tests.D3Game.MarsCityPlayerPhysics in 'Source\DelphiDoom.Tests.D3Game.MarsCityPlayerPhysics.pas',
+  DelphiDoom.Tests.D3Game.PlayerStartGame in 'Source\DelphiDoom.Tests.D3Game.PlayerStartGame.pas',
+  DelphiDoom.Tests.D3Game.MapChangeGame in 'Source\DelphiDoom.Tests.D3Game.MapChangeGame.pas',
   DelphiDoom.Tests.D3Game.AIWander in 'Source\DelphiDoom.Tests.D3Game.AIWander.pas',
   DelphiDoom.Tests.D3Game.ActorScript in 'Source\DelphiDoom.Tests.D3Game.ActorScript.pas',
   DelphiDoom.Tests.D3Game.ActorEvents in 'Source\DelphiDoom.Tests.D3Game.ActorEvents.pas',

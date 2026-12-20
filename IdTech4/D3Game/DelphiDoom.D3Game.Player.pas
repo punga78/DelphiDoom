@@ -12,7 +12,8 @@
 {  CalculateRenderView (TD3PlayerView), the kick of Damage, ui_autoSwitch, the }
 {  movement of Move (TD3PlayerMovement: idPhysics_Player, AdjustSpeed,         }
 {  CrashLand), the animator and the script of the idActor part                 }
-{  (TD3PlayerAnimation, g_playerScript). No powerups or HUD.                   }
+{  (TD3PlayerAnimation, g_playerScript), Teleport and Event_ExitTeleporter,    }
+{  SavePersistantInfo and the items of RestoreInventory. No powerups or HUD.   }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -70,7 +71,10 @@ type
     FUsercmdFlagsSet: Boolean;
     FAnimation: ID3PlayerAnimation;
     FLastDamageTime: Integer;
+    FTeleportEntity: TD3EntityPtr;
+    FTeleportKiller: Integer;
     procedure SpawnAnimation;
+    procedure RestorePersistantItems;
     procedure UpdateAnimation;
     function BodyInput: TD3PlayerBodyInput;
     function GiveHealth(const AValue: AnsiString): Boolean;
@@ -138,6 +142,29 @@ type
     ///   idPlayer::SpawnToPoint (reduced): the player is placed at the point and looks along the angles of the spot
     /// </summary>
     procedure SpawnToPoint(const AOrigin: TIdVec3; const AAngles: TIdAngles);
+    /// <summary>
+    ///   idPlayer::Teleport: the weapon goes down, the player is placed a clip epsilon above the point (on the floor
+    ///   within 16 units if it has no ground contacts) with no velocity, looks along the angles with the legs
+    ///   straight, and in single player what it lands on is named in a warning (KillBox catching the teleport).
+    ///   <c>ADestination</c> (may be nil) is where <c>exitTeleporter</c> sends it. The IK of the feet is not ported.
+    /// </summary>
+    procedure Teleport(const AOrigin: TIdVec3; const AAngles: TIdAngles; const ADestination: TD3Entity);
+    /// <summary>
+    ///   idPlayer::Event_ExitTeleporter: the player shows again at the destination of the last teleport, looks along
+    ///   its axis and is pushed along it (<c>push</c>, 300); the telefrag of a player killed in the teleport, else
+    ///   KillBox. Nothing if the player is not in a teleport. The flash of the view is not ported.
+    /// </summary>
+    procedure ExitTeleporter;
+    /// <summary>idPlayer::IsInTeleport: a teleport with a destination is under way</summary>
+    function IsInTeleport: Boolean;
+    /// <summary>idPlayer::TeleportDeath: the entity number of who killed the player in the teleport</summary>
+    procedure TeleportDeath(const AKiller: Integer);
+    /// <summary>
+    ///   idPlayer::SavePersistantInfo with idInventory::GetPersistantData, into <c>ADict</c> (emptied first): what
+    ///   the next map gives back at the spawn (armor, ammo, the names of the items, <c>weapon_bits</c>, health,
+    ///   <c>current_weapon</c>). The PDAs, videos, emails and level triggers are not kept.
+    /// </summary>
+    procedure SavePersistantInfo(const ADict: TIdDict);
     /// <summary>Puts an item of that name in the inventory</summary>
     procedure GiveInventoryItem(const AName: AnsiString); overload;
     /// <summary>
@@ -205,10 +232,26 @@ uses
   DelphiDoom.DoomScript.EventDef, DelphiDoom.MathCore.Float.Conversions,
   DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Camera, DelphiDoom.D3Game.PlayerGame.Intf,
   DelphiDoom.D3Game.PlayerWeapon.Intf, DelphiDoom.D3Game.WeaponView.Intf, DelphiDoom.D3Game.PlayerAnimations.Intf,
-  DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.PlayerMoveRules, DelphiDoom.D3Game.PlayerLanding;
+  DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.PlayerMoveRules, DelphiDoom.D3Game.PlayerLanding,
+  DelphiDoom.Collision.Types, DelphiDoom.D3Game.Physics.Player, DelphiDoom.D3Game.EntityFloor,
+  DelphiDoom.D3Game.KillBox;
 
 const
   D3_MAX_STAMINA = 100;
+  // the distance of the floor below the destination of idPlayer::Teleport
+  D3_TELEPORT_FLOOR_DISTANCE: Single = 16.0;
+  // INVALID_JOINT of Model.h
+  D3_INVALID_JOINT = -1;
+  SDamageTelefrag: AnsiString = 'damage_telefrag';
+  STeleportExitSound: AnsiString = 'snd_teleport_exit';
+  SPushKey: AnsiString = 'push';
+  SDefaultPush: AnsiString = '300';
+  // the keys of the persistent info (idPlayer::SavePersistantInfo, idInventory::GetPersistantData)
+  SArmorKey: AnsiString = 'armor';
+  SItemsKey: AnsiString = 'items';
+  SItemKey = 'item_%d inv_name';
+  SHealthKey: AnsiString = 'health';
+  SCurrentWeaponKey: AnsiString = 'current_weapon';
   D3_TIP_SECONDS = 5.0;
   // idRandom::MAX_RAND + 1: RandomInt( max ) is RandomInt() % max, so this is RandomInt()
   D3_RANDOM_RANGE = 32768;
@@ -237,6 +280,7 @@ begin
   // the original sets the spawn angles at the first think after idPlayer::SpawnToPoint; a player that was not placed
   // keeps its angles
   FSpawnAnglesSet := True;
+  FTeleportKiller := -1;
   FItemNames := TStringList.Create;
   FInventory := TD3Inventory.Create(AWorld, SpawnArgs);
   FJournal := TD3PlayerJournal.Create;
@@ -272,6 +316,7 @@ begin
   LPlayer.FMaxHealth := LPlayer.SpawnArgs.GetInt('maxhealth', '100');
   LPlayer.FArmor := LPlayer.SpawnArgs.GetInt('armor', '50');
   LPlayer.FMaxArmor := LPlayer.SpawnArgs.GetInt('maxarmor', '100');
+  LPlayer.RestorePersistantItems;
   LPlayer.TakeDamage := True;
   // set our collision model (idPlayer::SetClipModel and the physics of Spawn), only in a game with a clip
   LPhysics := LPlayer.FMovement.Install(LPlayer.Game, LPlayer.CreatePhysicsHost,
@@ -759,6 +804,121 @@ begin
   // don't allow full run speed for a bit
   FMovement.FinishSpawn;
   FWeapons.ApplyWorldRules;
+end;
+
+procedure TD3Player.Teleport(const AOrigin: TIdVec3; const AAngles: TIdAngles; const ADestination: TD3Entity);
+var
+  LWeapon: ID3PlayerWeapon;
+  LPhysics: TD3PhysicsPlayer;
+  LFloor: TIdVec3;
+begin
+  LWeapon := FWeapons.GetWeapon;
+  if Assigned(LWeapon) then
+    LWeapon.LowerWeapon;
+  SetOrigin(AOrigin + TIdVec3.Create(0, 0, CM_CLIP_EPSILON));
+  // the floor of a game with no clip is not looked for: the player has no physics of its own there
+  LPhysics := FMovement.Physics;
+  if Assigned(LPhysics) and Assigned(Game) and (not Game.IsMultiplayer) and
+    TD3EntityFloor.GetFloorPos(Game.GetClip, Self, LPhysics.GetGravityNormal, LPhysics.GetClipMask,
+    D3_TELEPORT_FLOOR_DISTANCE, LFloor) then
+    SetOrigin(LFloor);
+  if Assigned(LPhysics) then
+    LPhysics.SetLinearVelocity(TIdVec3.Create(0, 0, 0));
+  SetViewAnglesValue(AAngles);
+  if Assigned(FAnimation) then
+    FAnimation.ResetLegsYaw(FView.Angles.ViewAngles.Yaw);
+  UpdateModelTransform;
+  FTeleportEntity := TD3EntityPtr.Make(Game, ADestination);
+  // kill anything at the new position (noclip is not ported); in single player the teleport is caught: a warning
+  if Assigned(LPhysics) and Assigned(Game) then
+    if Game.IsMultiplayer then
+      TD3KillBox.Run(Game, Self, LPhysics.GetClipMask, Assigned(ADestination))
+    else
+      TD3KillBox.Run(Game, Self, LPhysics.GetClipMask, True);
+end;
+
+procedure TD3Player.ExitTeleporter;
+var
+  LExit: TD3Entity;
+  LPushVelocity: Single;
+  LAxis: TIdMat3;
+  LLength: Integer;
+  LKiller: TD3Entity;
+  LPhysics: TD3PhysicsPlayer;
+begin
+  // verify and setup (the developer print of a player not in a teleport is not ported)
+  if not Assigned(Game) then
+    Exit;
+  LExit := FTeleportEntity.GetEntity(Game);
+  if not Assigned(LExit) then
+    Exit;
+  LPushVelocity := LExit.SpawnArgs.GetFloat(SPushKey, SDefaultPush);
+  // SetPrivateCameraView( NULL ): the private camera view is not ported, the player shows again
+  if not FSpectating then
+    Show;
+  // setup origin and push according to the exit target
+  LAxis := LExit.GetPhysics.GetAxis;
+  SetOrigin(LExit.GetPhysics.GetOrigin + TIdVec3.Create(0, 0, CM_CLIP_EPSILON));
+  SetViewAnglesValue(TIdRotationConversions.MatToAngles(LAxis));
+  LPhysics := FMovement.Physics;
+  if Assigned(LPhysics) then
+  begin
+    LPhysics.SetLinearVelocity(LAxis.Rows[0] * LPushVelocity);
+    LPhysics.ClearPushedVelocity;
+  end;
+  UpdateModelTransform;
+  StartSound(STeleportExitSound, D3_SND_CHANNEL_ANY, 0, LLength);
+  if FTeleportKiller <> -1 then
+  begin
+    // we got killed while being teleported
+    LKiller := Game.GetEntityByNumber(FTeleportKiller);
+    Damage(LKiller, LKiller, TIdVec3.Create(0, 0, 0), SDamageTelefrag, 1.0, D3_INVALID_JOINT);
+    FTeleportKiller := -1;
+  end
+  else if Assigned(LPhysics) then
+    // kill anything that would have waited at teleport exit
+    TD3KillBox.Run(Game, Self, LPhysics.GetClipMask, False);
+  FTeleportEntity := TD3EntityPtr.Make(Game, nil);
+end;
+
+function TD3Player.IsInTeleport: Boolean;
+begin
+  Result := Assigned(Game) and Assigned(FTeleportEntity.GetEntity(Game));
+end;
+
+procedure TD3Player.TeleportDeath(const AKiller: Integer);
+begin
+  FTeleportKiller := AKiller;
+end;
+
+procedure TD3Player.SavePersistantInfo(const ADict: TIdDict);
+var
+  LIndex: Integer;
+begin
+  ADict.Clear;
+  // armor (don't bother with powerups, maxhealth, maxarmor, or the clip)
+  ADict.SetInt(SArmorKey, FArmor);
+  FInventory.GetPersistantAmmoAndWeapons(ADict);
+  // items: only the inv_name of each one is kept here
+  for LIndex := 0 to FItemNames.Count - 1 do
+    ADict.SetValue(AnsiString(Format(SItemKey, [LIndex])), AnsiString(FItemNames[LIndex]));
+  ADict.SetInt(SItemsKey, FItemNames.Count);
+  ADict.SetInt(SHealthKey, Health);
+  ADict.SetInt(SCurrentWeaponKey, FWeapons.CurrentWeapon);
+end;
+
+procedure TD3Player.RestorePersistantItems;
+var
+  LIndex: Integer;
+  LName: AnsiString;
+begin
+  // the items of idInventory::RestoreInventory (the keys of a previous map)
+  for LIndex := 0 to SpawnArgs.GetInt(SItemsKey) - 1 do
+  begin
+    LName := SpawnArgs.GetString(AnsiString(Format(SItemKey, [LIndex])));
+    if LName <> '' then
+      GiveInventoryItem(LName);
+  end;
 end;
 
 class procedure TD3Player.DeclareEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents);

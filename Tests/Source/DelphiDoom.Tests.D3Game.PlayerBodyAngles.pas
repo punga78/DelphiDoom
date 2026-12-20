@@ -46,6 +46,8 @@ type
     procedure UnGiocatoreMortoNonDovrebbeCambiareNulla;
     [Test]
     procedure IlBeccheggioDovrebbePesareLeAnimazioniInBassoEInAlto;
+    [Test]
+    procedure DopoUnTeletrasportoLeGambeNonDovrebberoGirare;
   end;
 
 implementation
@@ -101,6 +103,24 @@ begin
   LPose := FBody.Adjust(Standing(90, 0));
   Assert.IsFalse(LPose.TurnRight);
   Assert.AreEqual(Single(-72.9), LPose.LegsYaw, EPSILON);
+end;
+
+procedure TTestD3GamePlayerBodyAngles.DopoUnTeletrasportoLeGambeNonDovrebberoGirare;
+var
+  LPose: TD3PlayerBodyPose;
+begin
+  FBody.Adjust(Standing(0, 0));
+  FBody.Adjust(Standing(90, 0));
+  // idPlayer::Teleport to a yaw of 180: the legs straight, the old yaw the new one
+  FBody.ResetLegsYaw(180);
+  Assert.AreEqual(Single(0), FBody.LegsYaw);
+  Assert.AreEqual(Single(0), FBody.IdealLegsYaw);
+  Assert.AreEqual(Single(180), FBody.OldViewYaw);
+  // without the reset the 90 degrees from the old yaw would turn the legs
+  LPose := FBody.Adjust(Standing(180, 0));
+  Assert.IsFalse(LPose.TurnLeft);
+  Assert.IsFalse(LPose.TurnRight);
+  Assert.AreEqual(Single(0), LPose.LegsYaw, EPSILON);
 end;
 
 procedure TTestD3GamePlayerBodyAngles.UnaRotazioneVersoDestraDovrebbeDareTurnLeft;

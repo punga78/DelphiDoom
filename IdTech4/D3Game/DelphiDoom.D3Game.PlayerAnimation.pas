@@ -96,6 +96,8 @@ type
     function Spawn(const AEntityNumber: Integer; const AName: AnsiString; const ASpawnArgs: TIdDict): Boolean;
     /// <summary>idPlayer::AdjustBodyAngles: the turn flags, the axis of the hips and the pitch blends</summary>
     procedure AdjustBodyAngles(const AInput: TD3PlayerBodyInput);
+    /// <summary>idPlayer::Teleport: the legs straight again, the old yaw the one of the view</summary>
+    procedure ResetLegsYaw(const AViewYaw: Single);
     /// <summary>The flags of idPlayer::Move: AI_CROUCH, AI_ONGROUND, AI_ONLADDER, AI_JUMP</summary>
     procedure UpdateMoveConditions(const AFrozen: Boolean; const AMotion: TD3PlayerMotion);
     /// <summary>idPlayer::UpdateConditions; the AI_ONGROUND of the input is read from the script object</summary>
@@ -385,6 +387,12 @@ end;
 function TD3PlayerAnimation.GetFlag(const AName: AnsiString): Boolean;
 begin
   Result := FActive and FScripts.GetBoolean(FEntityNumber, AName);
+end;
+
+procedure TD3PlayerAnimation.ResetLegsYaw(const AViewYaw: Single);
+begin
+  // the angles are members of idPlayer: they change also when the script is not active
+  FBody.ResetLegsYaw(AViewYaw);
 end;
 
 procedure TD3PlayerAnimation.AdjustBodyAngles(const AInput: TD3PlayerBodyInput);

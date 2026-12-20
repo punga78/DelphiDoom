@@ -86,6 +86,11 @@ type
     ///   key <c>weapon</c>, or <c>weapon_nightmare</c> at skill 3), with no ideal weapon
     /// </summary>
     procedure RestoreAmmoAndWeapons(const ADict: TIdDict; const AWeaponStat: AnsiString);
+    /// <summary>
+    ///   The ammo and weapon part of idInventory::GetPersistantData: the count of each kind of ammo of
+    ///   <c>ammo_types</c> under its name, the weapons in <c>weapon_bits</c> (the clip is not kept)
+    /// </summary>
+    procedure GetPersistantAmmoAndWeapons(const ADict: TIdDict);
     /// <summary>idWeapon::GetAmmoNameForNum: the name of a kind of ammo in <c>ammo_types</c>; empty if none</summary>
     function AmmoName(const AIndex: Integer): AnsiString;
     /// <summary>idInventory::MaxAmmoForAmmoClass: <c>max_(name)</c> of the player, 0 without the key</summary>
@@ -291,6 +296,22 @@ begin
   // weapons are stored as a number for persistant data, but as strings in the entityDef
   FWeapons := ADict.GetInt('weapon_bits', '0');
   GiveWeaponList(AWeaponStat, nil);
+end;
+
+procedure TD3Inventory.GetPersistantAmmoAndWeapons(const ADict: TIdDict);
+var
+  LIndex: Integer;
+  LName: AnsiString;
+begin
+  // ammo
+  for LIndex := 0 to D3_AMMO_NUMTYPES - 1 do
+  begin
+    LName := AmmoName(LIndex);
+    if LName <> '' then
+      ADict.SetInt(LName, FAmmo[LIndex]);
+  end;
+  // weapons
+  ADict.SetInt('weapon_bits', FWeapons);
 end;
 
 function TD3Inventory.AmmoName(const AIndex: Integer): AnsiString;

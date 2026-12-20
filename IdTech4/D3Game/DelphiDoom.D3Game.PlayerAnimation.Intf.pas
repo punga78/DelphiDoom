@@ -26,6 +26,8 @@ type
     function Spawn(const AEntityNumber: Integer; const AName: AnsiString; const ASpawnArgs: TIdDict): Boolean;
     /// <summary>idPlayer::AdjustBodyAngles</summary>
     procedure AdjustBodyAngles(const AInput: TD3PlayerBodyInput);
+    /// <summary>idPlayer::Teleport: legsYaw and idealLegsYaw 0, oldViewYaw the yaw of the view</summary>
+    procedure ResetLegsYaw(const AViewYaw: Single);
     /// <summary>The flags of idPlayer::Move</summary>
     procedure UpdateMoveConditions(const AFrozen: Boolean; const AMotion: TD3PlayerMotion);
     /// <summary>idPlayer::UpdateConditions</summary>

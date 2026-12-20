@@ -42,6 +42,11 @@ type
     constructor Create;
     /// <summary>The values of idPlayer::Init again</summary>
     procedure Reset;
+    /// <summary>
+    ///   idPlayer::Teleport: <c>legsYaw</c> and <c>idealLegsYaw</c> 0, <c>oldViewYaw</c> the yaw of the view;
+    ///   <c>legsForward</c> stays
+    /// </summary>
+    procedure ResetLegsYaw(const AViewYaw: Single);
     /// <summary>idPlayer::AdjustBodyAngles; <c>Adjusted</c> false (nothing changes) with health below 0</summary>
     function Adjust(const AInput: TD3PlayerBodyInput): TD3PlayerBodyPose;
     /// <summary>idealLegsYaw</summary>
@@ -79,6 +84,13 @@ begin
   FLegsYaw := 0;
   FLegsForward := True;
   FOldViewYaw := 0;
+end;
+
+procedure TD3PlayerBodyAngles.ResetLegsYaw(const AViewYaw: Single);
+begin
+  FLegsYaw := 0;
+  FIdealLegsYaw := 0;
+  FOldViewYaw := AViewYaw;
 end;
 
 function TD3PlayerBodyAngles.Adjust(const AInput: TD3PlayerBodyInput): TD3PlayerBodyPose;
