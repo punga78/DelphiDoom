@@ -98,3 +98,35 @@ LCache.EndFrame;
 
 Test: `Tests\DelphiDoom.Tests.D3BackendScene` (29, Win32 e Win64). Oracoli C++: `Build-Harness-Backend.ps1 -External` sullo scenario di
 mars_city1 e `Build-Harness-BackendScene.ps1` (vertici interi del `.proc`, matrici della vista e degli spazi).
+
+**Fetta 4** (2026-12-20, dettagli in `CLAUDE.md`): i programmi ARB e le immagini come texture.
+
+| Unit | Contenuto |
+|---|---|
+| `DelphiDoom.D3Backend.Programs.Types` | `program_t` (`D3_VPROG_*`, `D3_FPROG_*`, `D3_PROG_USER`), `TD3ProgramEntry` (`progDef_t`), `TD3ProgramConfig` |
+| `DelphiDoom.D3Backend.ProgramSource.Intf` | `ID3ProgramSource`: i byte di un file di `glprogs/` |
+| `DelphiDoom.D3Backend.ConsolePrinter` | `TD3ConsolePrinter`: `common->Printf` a pezzi, una riga del log a ogni a capo |
+| `DelphiDoom.D3Backend.ArbPrograms.Intf` / `.ArbPrograms` | `ID3ArbPrograms` / `TD3ArbPrograms`: `R_LoadARBProgram`, `R_FindARBProgram`, `R_ReloadARBPrograms_f`, `R_ARB2_Init` |
+| `DelphiDoom.D3Backend.GlDriverAnswers.Intf` / `.GlDriverAnswers` | le risposte di `glGetError`, `glGetIntegerv`, `glGetString`, `glGenTextures` senza contesto (per `TD3RecordingGlDevice`) |
+| `DelphiDoom.D3Backend.Image.Types` | `TD3ImageConfig` (i membri di `glconfig_t` delle immagini), `D3_TEXTURE_NOT_LOADED` |
+| `DelphiDoom.D3Backend.ImageSettings.Intf` / `.ImageSettings` | le cvar `image_*`, i filtri, `r_ignoreGLErrors`, `com_developer` |
+| `DelphiDoom.D3Backend.ImageFormatSelector` | `SelectInternalFormat` |
+| `DelphiDoom.D3Backend.GeneratedImage.Intf` | `ID3GeneratedImage` (`GenerateImage`, `GenerateCubeImage`, `MakeDefault`) e `TD3ImageGenerator` |
+| `DelphiDoom.D3Backend.GlImage` | `TD3GlImage`: un'immagine e la sua texture (`ID3BackendImage` e `ID3GeneratedImage`) |
+| `DelphiDoom.D3Backend.ImageGenerators` | `TD3ImageGenerators`: le immagini di `idImageManager::Init` per nome |
+| `DelphiDoom.D3Backend.GlErrorCheck` | `GL_CheckErrors` |
+
+```pascal
+LPrograms := TD3ArbPrograms.Create(Device, ProgramSource, Log, TD3ProgramConfig.Make);
+LPrograms.InitArb2Path;                                         // R_ARB2_Init
+LPrograms.ReloadPrograms;                                       // all'avvio del renderer
+LIdent := LPrograms.FindProgram(GL_FRAGMENT_PROGRAM_ARB, 'heatHaze.vfp');   // quando un materiale lo nomina
+
+LGenerators := TD3ImageGenerators.Create(Device, ImageSettings, TD3ImageConfig.Make);
+LWhite := TD3GlImage.Create(Device, GlState, ImageSettings, Log, TD3ImageConfig.Make, '_white',
+  LGenerators.ByName('_white'));                                // un ID3BackendImage
+LWhite.Bind;                                                    // al primo bind il generatore da' i pixel
+```
+
+Test: `Tests\DelphiDoom.Tests.D3Backend` 155 (Win32 e Win64). Oracoli C++: `Tools\Verifica\255\Build-Harness-Programs.ps1`
+(con `-External` anche sui `glprogs` di `pak000.pk4`, dati fuori dal repository) e `Build-Harness-Images.ps1`.

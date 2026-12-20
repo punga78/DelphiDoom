@@ -298,3 +298,91 @@ Backend ARB2 di Doom 3 (issue #255, fase 8; progetto e fette in `docs\DOOM3_BACK
   fuso da dcc64 in `-n` e dava `-0` nelle normali dei lati posteriori (1515 righe di vertici diverse dal C++ a Win64,
   nessuna a Win32); lo zero e' una costante tipizzata. Il test `D3Render.ProcAreaModelDrawVerts` fallisce a Win64 con lo zero letterale
   (provato: `-2147483648` invece di 0) e passa con la correzione.
+
+## Fetta 4 (2026-12-20, ondata Q1): programmi ARB e immagini come texture
+
+- **Cosa c'e'** (unit nuove; GPL v3 quelle portate dal C++): `TD3ArbPrograms` (`ArbPrograms`, contratto
+  `ID3ArbPrograms`: la tabella `progs[]` come stato dell'oggetto con i 18 programmi dell'originale, `R_LoadARBProgram`,
+  `R_FindARBProgram`, `R_ReloadARBPrograms_f`, `R_ARB2_Init`; `SetConfig` perche' l'originale legge `glConfig` a ogni
+  chiamata), `ID3ProgramSource` (`fileSystem->ReadFile`), `TD3ConsolePrinter` (`common->Printf` a pezzi: una riga al log a
+  ogni a capo, il resto aspetta), `Programs.Types` (`program_t`, `progDef_t`, `TD3ProgramConfig`); `TD3GlImage` (`GlImage`:
+  `GenerateImage`, `GenerateCubeImage`, `GetDownsize`, `SetImageFilterAndRepeat`, `PurgeImage`, `Bind` con il caricamento su
+  richiesta del generatore come `ActuallyLoadImage`, `MakeDefault`), `TD3ImageFormatSelector` (`SelectInternalFormat`),
+  `TD3ImageGenerators` (le funzioni di `Image_init.cpp` delle immagini di `idImageManager::Init`), `TD3GlErrorCheck`
+  (`GL_CheckErrors`), `ID3ImageSettings`/`TD3ImageSettings` (le cvar `image_*`, i filtri di `ChangeTextureFilter`,
+  `r_ignoreGLErrors`, `com_developer`), `ID3GeneratedImage` + `TD3ImageGenerator` (il `generatorFunction`: anche i file
+  arriveranno cosi', da un generatore che legge i pixel), `Image.Types` (`TD3ImageConfig`, `D3_TEXTURE_NOT_LOADED`).
+  `ID3GlState.ForgetTextureBindings` (fine di `PurgeImage`). `ID3GlDevice` + 11 funzioni (56): `GetError`, `GetIntegerv`,
+  `GetString`, `ProgramString`, `GenTextures`, `DeleteTextures`, `TexImage2D`, `TexParameterf`, `TexParameteri`,
+  `TexParameterfv`; le prime che **rispondono**: `TD3RecordingGlDevice` le chiede a un `ID3GlDriverAnswers` iniettato
+  (`TD3GlDriverAnswers`: code di risposte, altrimenti nessun errore, posizione -1 per `GL_PROGRAM_ERROR_POSITION_ARB`, testo
+  vuoto, texture 1, 2, 3...; il costruttore con il solo registratore usa questo). Registratore: thunk di `glGetError` e
+  `glTexParameterfv` (`Genera-Thunks.ps1`, 106; una funzione senza argomenti ora e' chiamata con `()`); nessuna regola nuova
+  dell'encoder (`glTexParameterfv` resta `ptr`).
+- **Oracoli**: `Tools\Verifica\255\Build-Harness-Programs.ps1` + `harness_programs.cpp` (tagliati `program_t`,
+  `progDef_t`, `MAX_GLPROGS`, `progs[]`, le quattro funzioni di `draw_arb2.cpp`, `idStr::StripFileExtension` e `idStr::Icmp`;
+  file system sul disco, console a righe come `TD3ConsolePrinter`, `\r` scritto come testo); scenari in
+  `Tests\Data\D3Backend\programs\scenarios` (`builtin`, `errors`, `find`, `config`) su programmi **scritti per il test** in
+  `programs\glprogs` (due programmi in un file, solo `\n`, `END` dentro `BLENDING`, file senza programma di frammento, file
+  vuoto, uno 0 prima dell'`END`, intestazione senza `END`, cartella con un punto; `-text` in `.gitattributes`: i byte sono
+  nelle impronte). `Build-Harness-Images.ps1` + `harness_images.cpp` (tagliati gli enum, `glstate_t`, `GL_SelectTexture`,
+  `mipBlendColors`, `MakePowerOfTwo` e otto membri di `idImage` di `Image_load.cpp`, le funzioni da `R_RampImage` a
+  `R_QuadraticImage` di `Image_init.cpp`, `R_SetBorderTexels`/`R_MipMap`/`R_BlendOverTexture`, `GL_CheckErrors`, la tabella
+  e `idMath::Init/InvSqrt/Sqrt/Fabs`; `idImage` e' una classe finta con i membri letti; `ActuallyLoadImage` e' il solo ramo
+  del generatore); scenari in `Tests\Data\D3Backend\images\scenarios` (`builtin`: le 18 immagini del motore piu' i casi di
+  `com_developer` e `image_useNormalCompression`; `generate`: formato di ogni profondita' e tipo di pixel con e senza
+  compressione, `image_useAllFormats`, riduzioni, limite dell'hardware, bordi, filtri, anisotropia, LOD bias, livelli
+  colorati, senza contesto; `cube`; `bind`: unita' fisse e di immagine, `PurgeImage`, `GL_CheckErrors` con 10 errori).
+  `TTestD3BackendProgramsParity` **4 scenari** e `TTestD3BackendImagesParity` **4 scenari uguali riga per riga** (1683 righe;
+  ogni `glTexImage2D` con l'impronta FNV-1a dei pixel del livello) a Win32 e a Win64; entrambi visti fallire cambiando una
+  cifra di un'impronta del golden.
+- **Programmi veri** (dati commerciali, solo a richiesta): `Build-Harness-Programs.ps1 -NoBuild -External <cartella>` estrae
+  `glprogs/*` da `pak000.pk4` (lettore zip di .NET) e fa girare il C++ vero su `programs\real\real.scn` (avvio del renderer,
+  i programmi che i materiali nominano, le dimensioni dei file); con `DD_D3PROGRAMS_FOLDER=<cartella>`
+  `TTestD3BackendArbProgramsRealData` (Tests.D3BackendScene) legge gli stessi programmi **dal pk4 con il file system di
+  `Framework\Formati\Wad`** (`TTestD3GameFsProgramSource`) e confronta: **235 righe uguali a Win32 e a Win64**: i 15 testi
+  dati a `glProgramStringARB` (impronta e lunghezza di ognuno: 2856 byte il vertex program di `test.vfp`, 413 `shadow.vp`...),
+  `File not found` per `arbVP_glasswarp.txt`, `arbFP_glasswarp.txt` e `megaTexture.vfp`, gli identificativi (37..44 per gli
+  otto programmi di `heatHaze*` e `colorProcess`), e per i 15 file byte, righe e `;` (un controllo incrociato dei due lettori,
+  non codice dell'originale). Cancellare la cartella dopo.
+- **Difetti conservati** (nei golden): un programma nuovo ha `PROG_USER + indice` **prima** del controllo
+  dell'estensione e dell'intestazione: senza `GL_VERTEX_PROGRAM_ARB`, o con un file senza `!!ARBvp`, `FindProgram` da' un
+  identificativo diverso da 0 di un programma mai caricato; senza contesto (`isInitialized` falso) l'identificativo resta 0
+  e il nome resta sulla riga della console (i nomi si accodano); un file mancante resta in tabella con 0 e un `reload` lo
+  rilegge; `END` e' il primo `strstr` anche dentro una parola; uno 0 nel file chiude il testo; un nome di oltre 63
+  caratteri e' troncato in tabella e non si ritrova mai (ogni ricerca aggiunge una riga); `StripFileExtension` taglia anche
+  a un punto di una cartella (`old.v2/glow` si trova come `old`); dopo l'errore, `error at %i:` stampa il resto del
+  programma senza a capo finale (si attacca alla riga dopo). `_alphaRamp` ha `R_RampImage` (`R_AlphaRampImage` non e' mai
+  usata); un'immagine 16 x 2 con `maxTextureSize` 4 scende a 4 x 0 in `GetDownsize` e arriva a `R_MipMap` di 1 x 1
+  (`common->FatalError`); `Bind` senza contesto lega `TEXTURE_NOT_LOADED` (4294967295); i `(byte)` delle immagini della
+  nebbia tengono gli 8 bit bassi (`LowByte`).
+- **Differenze dall'originale**: con la tabella piena il C++ legge `progs[200]` (fuori dall'array) prima del controllo di
+  `MAX_GLPROGS`: nell'harness ha proseguito scrivendo oltre la tabella, senza errore; qui il 183esimo programma dei materiali
+  e' `ED3BackendException` (test con finti, nessun golden); un target che non e' di programma e' `ED3BackendException` (il C++
+  legge `start` non inizializzato); la tavolozza a 8 bit delle normal map (`GL_COLOR_INDEX8_EXT`, solo con
+  `image_useNormalCompression` 1 e `sharedTexturePaletteAvailable`, percorsi NV) e' `ED3BackendException` su entrambi i lati;
+  `R_MipMap` di 1 x 1 e' `ED3BackendException` con il testo del C++ (il controllo e' in `TD3GlImage`: il messaggio di
+  `TImagingRgbaSampler` ha uno spazio in piu'); `R_SetBorderTexels` e' riscritta in `TD3GlImage` (privata in
+  `TImagingRgbaSampler`).
+- **Non fatto (dichiarato)**: `idImageManager` (tabella dei nomi, `ImageFromFunction` con `image_preload`,
+  `ImageFromFile`, `GetImage`, `ChangeTextureFilter`, `BindNull` resta in `TD3GlState`): le immagini si creano con
+  `TD3GlImage.Create` e `TD3ImageGenerators.ByName`, il composition root (fetta 9) le mettera' in una tabella; il caricamento
+  dei file (`R_LoadImageProgram`, TGA/JPG, programmi delle immagini), le DDS precompresse (`CheckPrecompressedImage`,
+  `UploadPrecompressedImage`, `glCompressedTexImage2DARB`), le immagini parziali, i caricamenti in background e la LRU, le
+  statistiche (`frameUsed`, `bindCount`), `com_purgeAll`, `image_writeTGA` e simili; `Generate3DImage` (nessun chiamante nel
+  sorgente); `BindFragment`, `CopyFramebuffer`, `UploadScratch` (fette 6 e 8). `TD3ArbPrograms` non e' ancora usato dalle
+  passate (fette 5 e 6) ne' dalla fabbrica.
+- **Rischio per le fette 5, 6 e 9**: gli identificativi dei programmi dei materiali (`PROG_USER + indice`) dipendono
+  dall'ordine delle prime `FindProgram`, che nel C++ e' l'ordine di analisi dei materiali (`Material.cpp` chiama
+  `R_FindARBProgram` quando legge lo stadio): un backend che li cercasse al disegno darebbe numeri diversi dal gioco.
+- **Precisione**: le immagini con float (`_fog` con `idMath::Sqrt` a tabella, `_fogEnter`, `_quadratic`, `_specularTable`,
+  `_specular2DTable` con `pow`, `_normalCubeMap` con `InvSqrt`, `_ambient`) hanno impronte dei pixel uguali al C++ a Win32
+  e a Win64 (bcc32c, `-O0`); i valori sono scritti variabile per variabile in `Single` dove il C++ ha un `float`. MSVC non
+  provato.
+- **Non provato**: nessun contesto GL vero ne' driver (i programmi non sono mai stati compilati da un driver: gli errori
+  sono le risposte scritte negli scenari), nessuna texture vera, nessun collegamento a `Doom3` (`Doom3 -headless` non
+  rilanciato: nessuna unit di questa fetta e' nel programma).
+- **Test**: `Tests.D3Backend` 155 (51 nuovi: parita' dei programmi 4 e delle immagini 4, `ArbPrograms` 11, `GlImage` 9,
+  `ImageFormatSelector` 6, `ImageGenerators` 4, `GlErrorCheck` 3, `GlDeviceResources` 4, `ConsolePrinter` 3,
+  `GlDriverAnswers` 2, `ImageSettings` 1), Win32 e Win64; `Tests.D3BackendScene` 30 (1 nuovo, salta senza
+  `DD_D3PROGRAMS_FOLDER`), `Tests.OpenGl` 258 a Win32 e Win64.

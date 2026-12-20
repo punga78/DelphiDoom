@@ -123,7 +123,7 @@ programma va nel repository; i test usano programmi minimi scritti per il test.
 | 1 | `ID3GlDevice`, `TD3GlDevice`, `TD3RecordingGlDevice`, `TD3GlState`; harness bcc32c con gli stub `qgl*` (solo `tr_backend.cpp`) | golden di `GL_State` su sequenze di stati | 2 (**fatta**, 2026-12-19: vedi §8) |
 | 2 | `TD3VertexCache` (array client) e `TD3ShadowCache`; `FillDepth` (`RB_STD_FillDepthBuffer`) | golden: profondita' di stanze e cubi | 2 (**fatta**, 2026-12-19, senza `TD3ShadowCache` che passa alla fetta 3: vedi §9) |
 | 3 | `TD3ShadowPass` (z-pass/z-fail, due facce e due passate, `shadow.vp` di prova) | golden degli scenari delle ombre esistenti | 2-3 (**fatta**, 2026-12-19: vedi Â§10) |
-| 4 | `TD3ImageManager` (immagini generate e da file, DDS compresse) e `TD3ArbPrograms` | test con finti; golden del caricamento dei programmi | 3 |
+| 4 | `TD3ImageManager` (immagini generate e da file, DDS compresse) e `TD3ArbPrograms` | test con finti; golden del caricamento dei programmi | 3 (**fatta in parte**, 2026-12-20: programmi e immagini generate, senza file, DDS e tabella dei nomi: vedi §11) |
 | 5 | `TD3InteractionPass` (`interaction.vfp`, i 32 parametri, `RB_CreateSingleDrawInteractions` con gli stadi di bump/diffuse/specular) e `TD3StageEvaluator` | golden delle interazioni (luci puntiformi e proiettate) | 4-5 |
 | 6 | `TD3ShaderPass` (stadi, texgen, programmi degli stadi, specchi a texgen di schermo), `LightScale` | golden per stadio | 4 |
 | 7 | `TD3FogBlendPass` (nebbia e fusione) | golden con una luce di nebbia e una di fusione | 2 |
@@ -215,3 +215,22 @@ L'uguaglianza delle righe GL vale per la scena con `modelDepthHack` 0: 4 superfi
 nelle 8 viste che il C++ disegnerebbe con `RB_EnterModelDepthHack` (da portare nel frontend). **Resta per la fetta 9**:
 il composition root (fabbrica del backend con l'adattatore), il caricamento delle immagini (fetta 4), `modelDepthHack`,
 le gui (le superfici di `R_RenderGuiSurf` non entrano nelle `DrawSurfs` del frontend).
+## 11. Fetta 4 fatta (2026-12-20, ondata Q1): programmi ARB e immagini come texture
+
+Unit nuove in `IdTech4\D3Backend`: `TD3ArbPrograms` (`R_LoadARBProgram`, `R_FindARBProgram`, `R_ReloadARBPrograms_f`,
+`R_ARB2_Init`; la tabella `progs[]` e' lo stato dell'oggetto; i file da `ID3ProgramSource`), `TD3ConsolePrinter`,
+`TD3GlImage` (`GenerateImage`, `GenerateCubeImage`, `GetDownsize`, `SetImageFilterAndRepeat`, `PurgeImage`, `Bind` con il
+generatore, `MakeDefault`), `TD3ImageFormatSelector`, `TD3ImageGenerators` (le immagini di `idImageManager::Init`),
+`TD3GlErrorCheck`, `ID3ImageSettings`; `ID3GlDevice` ha 11 funzioni nuove (le prime che rispondono: `TD3RecordingGlDevice`
+chiede le risposte a un `ID3GlDriverAnswers`). Rispetto al §4: `TD3ImageManager` **non** c'e' (tabella dei nomi,
+`ImageFromFunction`/`ImageFromFile`, `ChangeTextureFilter`): le immagini nascono da `TD3GlImage` con il loro generatore, la
+tabella e' della fetta 9; il caricamento dei file, le DDS precompresse (`glCompressedTexImage2DARB`) e le immagini parziali
+restano da fare (un file entrera' come generatore che legge i pixel); `Generate3DImage` non ha chiamanti nel sorgente.
+Rispetto al §3: `R_LoadARBProgram` non taglia "da `!!ARBvp`/`!!ARBfp` a `END`" in senso stretto: prende il **primo**
+`END` dopo l'intestazione, anche dentro una parola, e il testo si ferma al primo 0 del file. Oracoli
+`Tools\Verifica\255\Build-Harness-Programs.ps1` (4 scenari sintetici, 625 righe; `-External` sui 15 `glprogs` di
+`pak000.pk4`, letti dal pk4 lato Delphi: 235 righe uguali) e `Build-Harness-Images.ps1` (4 scenari, 1683 righe, i pixel di
+ogni livello delle mip map come impronta), uguali riga per riga a Win32 e Win64. Difetti conservati, differenze e cose non
+provate in `IdTech4\D3Backend\CLAUDE.md`. Suite `Tests\DelphiDoom.Tests.D3Backend`: 155 test. **Rischio per le fette 5, 6
+e 9**: gli identificativi dei programmi dei materiali dipendono dall'ordine delle prime ricerche (nel C++ l'analisi dei
+materiali).
