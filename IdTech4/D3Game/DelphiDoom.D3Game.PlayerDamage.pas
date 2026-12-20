@@ -82,6 +82,10 @@ type
     AnimPrefix: TFunc<AnsiString>;
     /// <summary>allowPain (SetAnimState of the torso or of the legs sets it); nil: false</summary>
     AllowPain: TFunc<Boolean>;
+    /// <summary>SetWaitState( "" ) of Killed; nil without the animations of the player</summary>
+    ClearWaitState: TProc;
+    /// <summary>animator.ClearAllJoints of Killed; nil without the animations of the player</summary>
+    ClearAllJoints: TProc;
     /// <summary>The counts of the game: a damage, killed (the health went from above zero to zero or below)</summary>
     NoteDamage: TProc<Integer, Boolean>;
   end;
@@ -625,6 +629,10 @@ begin
   SetDeadFlag(True);
   SetAnimState(D3_ANIMCHANNEL_LEGS, SLegsDeath, D3_DEATH_BLEND_FRAMES);
   SetAnimState(D3_ANIMCHANNEL_TORSO, STorsoDeath, D3_DEATH_BLEND_FRAMES);
+  if Assigned(FLinks.ClearWaitState) then
+    FLinks.ClearWaitState();
+  if Assigned(FLinks.ClearAllJoints) then
+    FLinks.ClearAllJoints();
 
   // the ragdoll of the player is not loaded (StartRagdoll is false): don't allow respawn until the death anim is done
   FMinRespawnTime := FLinks.Time() + Round(Single(FKeys.RespawnDelay * SEC2MS_FACTOR));

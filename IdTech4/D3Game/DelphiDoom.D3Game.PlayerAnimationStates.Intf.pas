@@ -28,6 +28,10 @@ type
     function GetAnimPrefix: AnsiString;
     /// <summary>animator.HasAnim</summary>
     function HasAnim(const AName: AnsiString): Boolean;
+    /// <summary>idActor::SetWaitState( "" )</summary>
+    procedure ClearWaitState;
+    /// <summary>animator.ClearAllJoints: the joint mods (the hips of AdjustBodyAngles) go</summary>
+    procedure ClearAllJoints;
   end;
 
 implementation

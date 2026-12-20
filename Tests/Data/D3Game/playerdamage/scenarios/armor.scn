@@ -64,3 +64,6 @@ flags 1 1 0
 damage damage_ten 1 -1 other ai 1 0 0
 flags 0 0 0
 damage damage_ten 1 -1 other ai 1 0 0
+flags 1 0 0
+# a direction of zero (trigger_hurt, the short Damage): the knockback and the impulse of a null vector
+damage damage_ten 1 -1 world world 0 0 0

@@ -15,7 +15,7 @@
 //   game\Actor.cpp                idActor::Pain
 // The rest of the player is a fake that writes the calls the port makes: the sounds (every sound start draws a random number of the
 // game in the port: the order of the SOUND lines is the order of the draws), the impulse of the view, the physics, the animation
-// states and the view angles. Not written (not ported): the fade of the view, the heart rate, ClearAllJoints, SetWaitState, the
+// states, SetWaitState, ClearAllJoints and the view angles. Not written (not ported): the fade of the view, the heart rate, the
 // weapon (OwnerDied, DropWeapon), ClearPowerUps, UpdateVisuals.
 //
 // Usage: harness_playerdamage.exe <scenario.scn> <golden.txt>
@@ -155,7 +155,7 @@ public:
 	idStrList anims;
 	bool HasAnim( const char *name ) const { return anims.FindIndex( idStr( name ) ) >= 0; }
 	const char *GetJointName( int joint ) const { return ""; }
-	void ClearAllJoints( void ) {}
+	void ClearAllJoints( void ) { fprintf( g_out, "CLEARJOINTS\n" ); }
 };
 class HAF { public: bool IsLoaded( void ) const { return false; } bool IsActive( void ) const { return false; } void Rest( void ) {} };
 class HPlayerView {
@@ -202,7 +202,7 @@ public:
 		fprintf( g_out, "ANIMSTATE %d %s %d\n", channel, name, blendFrames );
 		if ( channel == ANIMCHANNEL_TORSO || channel == ANIMCHANNEL_LEGS ) allowPain = true;
 	}
-	void SetWaitState( const char * ) {}
+	void SetWaitState( const char *name ) { fprintf( g_out, "WAITSTATE%s%s\n", name[0] ? " " : "", name ); }
 	bool StartRagdoll( void ) { return false; }
 	bool Pain( idEntity *inflictor, idEntity *attacker, int damage, const idVec3 &dir, int location );
 };

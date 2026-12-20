@@ -148,6 +148,10 @@ type
     function GetAnimPrefix: AnsiString;
     /// <inheritdoc/>
     function HasAnim(const AName: AnsiString): Boolean;
+    /// <inheritdoc/>
+    procedure ClearWaitState;
+    /// <inheritdoc/>
+    procedure ClearAllJoints;
     /// <summary>The animator, once <c>Spawn</c> has given a model (ID3PlayerBodyModel); nil before</summary>
     function GetBodyAnimator: TAnimator;
   end;
@@ -539,6 +543,16 @@ end;
 function TD3PlayerAnimation.HasAnim(const AName: AnsiString): Boolean;
 begin
   Result := FAnimator.HasAnim(AName);
+end;
+
+procedure TD3PlayerAnimation.ClearWaitState;
+begin
+  FAnims.WaitState := '';
+end;
+
+procedure TD3PlayerAnimation.ClearAllJoints;
+begin
+  FAnimator.ClearAllJoints;
 end;
 
 function TD3PlayerAnimation.GetBodyAnimator: TAnimator;

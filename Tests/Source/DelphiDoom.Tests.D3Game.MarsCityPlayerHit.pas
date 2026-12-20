@@ -187,7 +187,7 @@ end;
 procedure TTestD3GameMarsCityPlayerHit.LaTorrettaDovrebbeUccidereIlGiocatoreELaSessioneSaperlo;
 var
   LPlayer: TD3Player;
-  LIndex, LDeathTime, LDiedTime: Integer;
+  LIndex, LDeathTime, LDiedTime, LMinRespawn, LMaxRespawn, LHealth: Integer;
 begin
   if FBase = '' then
   begin
@@ -209,7 +209,11 @@ begin
   Assert.IsTrue(LDeathTime > 0, 'the player dies');
   Assert.IsTrue(LPlayer.DamageRules.Dead, 'AI_DEAD');
   Assert.AreEqual(1, FEngine.Game.DamageStats.GetKilled, 'one kill: the player');
-  Assert.IsTrue(LPlayer.DamageRules.MaxRespawnTime > LPlayer.DamageRules.MinRespawnTime, 'the respawn times');
+  // read now: the session that hears died unloads the map, and the player with it
+  LMinRespawn := LPlayer.DamageRules.MinRespawnTime;
+  LMaxRespawn := LPlayer.DamageRules.MaxRespawnTime;
+  LHealth := LPlayer.Health;
+  Assert.IsTrue(LMaxRespawn > LMinRespawn, 'the respawn times');
   LDiedTime := -1;
   for LIndex := 1 to RESPAWN_FRAMES do
   begin
@@ -221,10 +225,9 @@ begin
     FEngine.RunFrame;
   end;
   System.Writeln(Format('mars_city1: the player died at %d ms (health %d), the session heard of it at %d ms ' +
-    '(respawn from %d to %d ms)', [LDeathTime, LPlayer.Health, LDiedTime, LPlayer.DamageRules.MinRespawnTime,
-    LPlayer.DamageRules.MaxRespawnTime]));
+    '(respawn from %d to %d ms)', [LDeathTime, LHealth, LDiedTime, LMinRespawn, LMaxRespawn]));
   Assert.AreEqual(SDied, string(FEngine.Game.Game.SessionCommand), 'the session command');
-  Assert.IsTrue(LDiedTime > LPlayer.DamageRules.MaxRespawnTime, 'after the maximum time');
+  Assert.IsTrue(LDiedTime > LMaxRespawn, 'after the maximum time');
 end;
 
 initialization

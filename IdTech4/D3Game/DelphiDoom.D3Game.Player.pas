@@ -917,6 +917,22 @@ begin
     begin
       Result := Supports(LSelf.FAnimation, ID3PlayerAnimationStates, LStates) and LStates.GetAllowPain;
     end;
+  Result.ClearWaitState :=
+    procedure
+    var
+      LStates: ID3PlayerAnimationStates;
+    begin
+      if Supports(LSelf.FAnimation, ID3PlayerAnimationStates, LStates) then
+        LStates.ClearWaitState;
+    end;
+  Result.ClearAllJoints :=
+    procedure
+    var
+      LStates: ID3PlayerAnimationStates;
+    begin
+      if Supports(LSelf.FAnimation, ID3PlayerAnimationStates, LStates) then
+        LStates.ClearAllJoints;
+    end;
   Result.NoteDamage :=
     procedure(ADamage: Integer; AKilled: Boolean)
     begin

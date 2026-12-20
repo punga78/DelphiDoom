@@ -300,6 +300,16 @@ begin
       if AChannel in [1, 2] then
         LSelf.FAllowPain := True;
     end;
+  Result.ClearWaitState :=
+    procedure
+    begin
+      LSelf.FOut.Add('WAITSTATE');
+    end;
+  Result.ClearAllJoints :=
+    procedure
+    begin
+      LSelf.FOut.Add('CLEARJOINTS');
+    end;
   Result.HasAnim :=
     function(AName: AnsiString): Boolean
     begin
