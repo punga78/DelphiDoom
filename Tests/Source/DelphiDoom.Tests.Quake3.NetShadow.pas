@@ -200,7 +200,12 @@ begin
   LEntered := LAdapter.Renderer.Backend.Shadows.Stats;
   // set from the console in the game: back to 1 in the same frame of cgame, after its scene
   FClient.Parts.ClientConsole.Commands.ExecuteString('set cg_shadows 2');
+  // the control: another cvar of cgame set the same way stays (the program has no rule for cg_shadows: it is the
+  // module that puts it back)
+  FClient.Parts.ClientConsole.Commands.ExecuteString('set cg_drawFPS 1');
   Step(1);
+  Assert.AreEqual<Integer>(1, FClient.Parts.ClientConsole.CVars.VariableIntegerValue('cg_drawFPS'), Both);
+  Assert.AreEqual<Integer>(1, FClient.Parts.ClientConsole.CVars.VariableIntegerValue('cg_shadows'), Both);
   LOneFrame := LAdapter.Renderer.Backend.Shadows.Stats;
   Step(SHORT_FRAMES);
   LSummary := Format('entered %d/%d, one frame %d/%d, end %d/%d', [LEntered.TessEnds, LEntered.Finishes,

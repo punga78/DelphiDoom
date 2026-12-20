@@ -3,7 +3,8 @@
 {  DelphiDoom: tests of the Quake III renderer library - the shadows in the    }
 {  backend: cg_shadows 2 (the stencil volume of a model, the clear of the      }
 {  stencil, RB_ShadowFinish once per view, the batch of the shadow drawn again  }
-{  by the swap as in the C), cg_shadows read at every frame and cg_shadows 3   }
+{  by the swap as in the C, the cache of the culling passed over as in the C),  }
+{  cg_shadows read at every frame and cg_shadows 3                             }
 {  (the floor of the projection shadow)                                        }
 {                                                                              }
 {  Licensed under the GNU General Public License, version 2 or later           }
@@ -30,6 +31,8 @@ type
     procedure DovrebbeLeggereCgShadowsAOgniFotogramma;
     [Test]
     procedure ConCgShadows3DovrebbeSchiacciareIlModelloSulPianoDellOmbra;
+    [Test]
+    procedure DovrebbeScavalcareLaCacheDelCullingComeIlC;
   end;
 
 implementation
@@ -55,34 +58,47 @@ type
     FRecorder: IGlCallRecorder;
     FRenderer: TQ3Renderer;
     FModel: Integer;
+    FPoly: Integer;
   public
-    constructor Create(AShadows: Integer);
+    constructor Create(AShadows: Integer; ATwoSided: Boolean = False);
     destructor Destroy; override;
     function Model(AShadowPlane: Single = 0; ARenderFx: Integer = 0): TQ3RefEntity;
-    procedure Draw(const AEntity: TQ3RefEntity);
+    procedure Draw(const AEntity: TQ3RefEntity; APoly: Boolean = False);
     function Calls: TStringList;
     property Renderer: TQ3Renderer read FRenderer;
   end;
 
-constructor TShadowScene.Create(AShadows: Integer);
+constructor TShadowScene.Create(AShadows: Integer; ATwoSided: Boolean);
 var
   LTable: TQ3ShaderTable;
   LIdentity: TQ3HandleMapper;
   LSettings: TQ3RenderSettings;
+  LScript: string;
 begin
   inherited Create;
   FFiles := TMemoryFiles.Create;
   FFiles.Add('models/test.md3', TTestSupport.Md3Bytes('textures/test/surf'));
-  // the shader of pak0.pk3 of OpenArena
+  // the shader of pak0.pk3 of OpenArena, a two sided blended one for the polygon and, if asked, a two sided opaque
+  // one for the model (without it the model has the default shader)
+  LScript := 'projectionShadow' + sLineBreak + '{' + sLineBreak + 'polygonoffset' + sLineBreak +
+    'deformvertexes projectionshadow' + sLineBreak + '{' + sLineBreak + 'map $whiteimage' + sLineBreak +
+    'blendfunc filter' + sLineBreak + 'rgbGen wave square 0 0 0 0' + sLineBreak + '}' + sLineBreak + '}' + sLineBreak +
+    'textures/test/poly' + sLineBreak + '{' + sLineBreak + 'cull none' + sLineBreak + '{ map $whiteimage' + sLineBreak +
+    'blendFunc add }' + sLineBreak + '}' + sLineBreak;
+  if ATwoSided then
+    LScript := LScript + 'textures/test/surf' + sLineBreak + '{' + sLineBreak + 'cull none' + sLineBreak +
+      '{ map $whiteimage }' + sLineBreak + '}' + sLineBreak;
   FSystem := TTestSupport.BuildSystem(FFiles as IQ3RenderFiles,
-    [TPair<string, string>.Create('scripts/test.shader', 'projectionShadow' + sLineBreak + '{' + sLineBreak +
-      'polygonoffset' + sLineBreak + 'deformvertexes projectionshadow' + sLineBreak + '{' + sLineBreak +
-      'map $whiteimage' + sLineBreak + 'blendfunc filter' + sLineBreak + 'rgbGen wave square 0 0 0 0' + sLineBreak +
-      '}' + sLineBreak + '}' + sLineBreak)]);
+    [TPair<string, string>.Create('scripts/test.shader', LScript)]);
   FModel := FSystem.Models.Register('models/test.md3');
   LTable := TQ3ShaderTable.Create(FSystem.Shaders);
   FTableKeeper := LTable;
   LTable.RegisterExternalShaders;
+  FPoly := LTable.FindShader('textures/test/poly', LIGHTMAP_NONE);
+  // the shader of the model now, as R_LoadMD3 does: a shader made while the scene is sorted moves the sorted index of
+  // the ones after it, and the drawSurfs already in the list would point at another shader (the C fixes them with
+  // FixRenderCommandList, this library does not)
+  LTable.FindShader('textures/test/surf', LIGHTMAP_NONE);
   FStream := TMemoryStream.Create;
   FRecorder := TGlCallRecorder.Create(FStream);
   LIdentity :=
@@ -120,9 +136,11 @@ begin
   Result.RenderFx := ARenderFx;
 end;
 
-procedure TShadowScene.Draw(const AEntity: TQ3RefEntity);
+procedure TShadowScene.Draw(const AEntity: TQ3RefEntity; APoly: Boolean);
 var
   LRefDef: TQ3RefDef;
+  LVerts: TArray<TQ3PolyVert>;
+  LIndex: Integer;
 begin
   LRefDef := Default(TQ3RefDef);
   LRefDef.Width := 640;
@@ -137,6 +155,18 @@ begin
   FRenderer.BeginFrame;
   FRenderer.ClearScene;
   FRenderer.AddRefEntity(AEntity);
+  if APoly then
+  begin
+    SetLength(LVerts, 3);
+    for LIndex := 0 to 2 do
+    begin
+      LVerts[LIndex] := Default(TQ3PolyVert);
+      LVerts[LIndex].Xyz[0] := 100 + LIndex * 10;
+      LVerts[LIndex].Xyz[1] := LIndex;
+      LVerts[LIndex].Modulate[3] := 255;
+    end;
+    FRenderer.AddPolys(FPoly, 3, LVerts, 1);
+  end;
   FRenderer.RenderScene(LRefDef);
   FRenderer.EndFrame('shadows');
 end;
@@ -274,6 +304,49 @@ begin
   LLow := Elements(-48);
   Assert.IsTrue(LHigh <> '', 'the model and its shadow are drawn');
   Assert.AreNotEqual(LHigh, LLow);
+end;
+
+procedure TTestQ3BackendShadows.DovrebbeScavalcareLaCacheDelCullingComeIlC;
+var
+  LScene: TShadowScene;
+  LCalls: TStringList;
+  LIndex, LVolumeEnd, LPolyDraw: Integer;
+begin
+  // a two sided model (GL_Cull disables the culling), its shadow (tr_shadows.c enables it without GL_Cull) and a two
+  // sided polygon after them: the cache says two sided, so GL_Cull disables nothing and the polygon is culled, as in
+  // the C
+  LScene := TShadowScene.Create(2, True);
+  try
+    LScene.Draw(LScene.Model, True);
+    LCalls := LScene.Calls;
+    try
+      LVolumeEnd := -1;
+      for LIndex := 0 to LCalls.Count - 1 do
+        if LCalls[LIndex] = 'glColorMask(1,1,1,1)' then
+        begin
+          LVolumeEnd := LIndex;
+          Break;
+        end;
+      Assert.IsTrue(LVolumeEnd > 0, LCalls.Text);
+      Assert.AreEqual<Integer>(1, LScene.Renderer.Backend.Stats.PolysDrawn, LCalls.Text);
+      LPolyDraw := -1;
+      for LIndex := LVolumeEnd + 1 to LCalls.Count - 1 do
+        if LCalls[LIndex].StartsWith('glDrawElements(') then
+        begin
+          LPolyDraw := LIndex;
+          Break;
+        end;
+      Assert.IsTrue(LPolyDraw > LVolumeEnd, 'the polygon is drawn after the volume: ' + LCalls.Text);
+      for LIndex := LVolumeEnd + 1 to LPolyDraw do
+        Assert.AreNotEqual('glDisable($0B44)', LCalls[LIndex], LCalls.Text);
+      // the model before the volume did disable it
+      Assert.IsTrue(CountOf(LCalls, 'glDisable($0B44)') >= 1, LCalls.Text);
+    finally
+      LCalls.Free;
+    end;
+  finally
+    LScene.Free;
+  end;
 end;
 
 initialization
