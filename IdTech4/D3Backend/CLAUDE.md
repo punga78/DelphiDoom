@@ -312,7 +312,7 @@ Backend ARB2 di Doom 3 (issue #255, fase 8; progetto e fette in `docs\DOOM3_BACK
   (`GL_CheckErrors`), `ID3ImageSettings`/`TD3ImageSettings` (le cvar `image_*`, i filtri di `ChangeTextureFilter`,
   `r_ignoreGLErrors`, `com_developer`), `ID3GeneratedImage` + `TD3ImageGenerator` (il `generatorFunction`: anche i file
   arriveranno cosi', da un generatore che legge i pixel), `Image.Types` (`TD3ImageConfig`, `D3_TEXTURE_NOT_LOADED`).
-  `ID3GlState.ForgetTextureBindings` (fine di `PurgeImage`). `ID3GlDevice` + 11 funzioni (56): `GetError`, `GetIntegerv`,
+  `ID3GlState.ForgetTextureBindings` (fine di `PurgeImage`). `ID3GlDevice` + 10 funzioni (55): `GetError`, `GetIntegerv`,
   `GetString`, `ProgramString`, `GenTextures`, `DeleteTextures`, `TexImage2D`, `TexParameterf`, `TexParameteri`,
   `TexParameterfv`; le prime che **rispondono**: `TD3RecordingGlDevice` le chiede a un `ID3GlDriverAnswers` iniettato
   (`TD3GlDriverAnswers`: code di risposte, altrimenti nessun errore, posizione -1 per `GL_PROGRAM_ERROR_POSITION_ARB`, testo
@@ -372,12 +372,16 @@ Backend ARB2 di Doom 3 (issue #255, fase 8; progetto e fette in `docs\DOOM3_BACK
   statistiche (`frameUsed`, `bindCount`), `com_purgeAll`, `image_writeTGA` e simili; `Generate3DImage` (nessun chiamante nel
   sorgente); `BindFragment`, `CopyFramebuffer`, `UploadScratch` (fette 6 e 8). `TD3ArbPrograms` non e' ancora usato dalle
   passate (fette 5 e 6) ne' dalla fabbrica.
+- **Programmi che il brief nominava e che non esistono**: `progs[]` del sorgente GPL non ha programmi `diffuse` ne' `skybox` (i 18: `test`, `interaction`, `bumpyEnvironment`, `ambientLight` vertex e fragment, `shadow.vp`, `R200_interaction.vp`, quattro `nv20_*.vp`, `environment` vertex e fragment, `arbVP_glasswarp.txt`/`arbFP_glasswarp.txt`, che `pak000.pk4` non ha); il cielo e la mappa diffusa delle passate degli shader sono stato fisso e texgen (fetta 6), i programmi degli stadi (`heatHaze*`, `colorProcess`, `megaTexture`, che il pk4 non ha) arrivano da `FindProgram`.
+- **Lavoro in parallelo**: la coda di `ID3GlDevice`/`TD3RecordingGlDevice`/`TD3GlDevice`, `backendNames` di `Genera-Thunks.ps1` e `Thunks.pas` sono toccati anche da altre fette: all'unione si uniscono gli elenchi e si rilancia `Genera-Thunks.ps1` (mai `Thunks.pas` a mano).
 - **Rischio per le fette 5, 6 e 9**: gli identificativi dei programmi dei materiali (`PROG_USER + indice`) dipendono
   dall'ordine delle prime `FindProgram`, che nel C++ e' l'ordine di analisi dei materiali (`Material.cpp` chiama
   `R_FindARBProgram` quando legge lo stadio): un backend che li cercasse al disegno darebbe numeri diversi dal gioco.
+  `TD3GlImage` passa `Self` al generatore come `ID3GeneratedImage`: va tenuta da un riferimento a interfaccia
+  (`ID3BackendImage`), altrimenti il conteggio dei riferimenti la libera durante il primo `Bind`.
 - **Precisione**: le immagini con float (`_fog` con `idMath::Sqrt` a tabella, `_fogEnter`, `_quadratic`, `_specularTable`,
   `_specular2DTable` con `pow`, `_normalCubeMap` con `InvSqrt`, `_ambient`) hanno impronte dei pixel uguali al C++ a Win32
-  e a Win64 (bcc32c, `-O0`); i valori sono scritti variabile per variabile in `Single` dove il C++ ha un `float`. MSVC non
+  e a Win64 (bcc32c con le opzioni di default dello script); i valori sono scritti variabile per variabile in `Single` dove il C++ ha un `float`. MSVC non
   provato.
 - **Non provato**: nessun contesto GL vero ne' driver (i programmi non sono mai stati compilati da un driver: gli errori
   sono le risposte scritte negli scenari), nessuna texture vera, nessun collegamento a `Doom3` (`Doom3 -headless` non

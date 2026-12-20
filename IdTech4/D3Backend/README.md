@@ -124,7 +124,7 @@ LIdent := LPrograms.FindProgram(GL_FRAGMENT_PROGRAM_ARB, 'heatHaze.vfp');   // q
 
 LGenerators := TD3ImageGenerators.Create(Device, ImageSettings, TD3ImageConfig.Make);
 LWhite := TD3GlImage.Create(Device, GlState, ImageSettings, Log, TD3ImageConfig.Make, '_white',
-  LGenerators.ByName('_white'));                                // un ID3BackendImage
+  LGenerators.ByName('_white'));                                // LWhite: ID3BackendImage, mai un oggetto
 LWhite.Bind;                                                    // al primo bind il generatore da' i pixel
 ```
 

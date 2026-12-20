@@ -221,7 +221,7 @@ Unit nuove in `IdTech4\D3Backend`: `TD3ArbPrograms` (`R_LoadARBProgram`, `R_Find
 `R_ARB2_Init`; la tabella `progs[]` e' lo stato dell'oggetto; i file da `ID3ProgramSource`), `TD3ConsolePrinter`,
 `TD3GlImage` (`GenerateImage`, `GenerateCubeImage`, `GetDownsize`, `SetImageFilterAndRepeat`, `PurgeImage`, `Bind` con il
 generatore, `MakeDefault`), `TD3ImageFormatSelector`, `TD3ImageGenerators` (le immagini di `idImageManager::Init`),
-`TD3GlErrorCheck`, `ID3ImageSettings`; `ID3GlDevice` ha 11 funzioni nuove (le prime che rispondono: `TD3RecordingGlDevice`
+`TD3GlErrorCheck`, `ID3ImageSettings`; `ID3GlDevice` ha 10 funzioni nuove (le prime che rispondono: `TD3RecordingGlDevice`
 chiede le risposte a un `ID3GlDriverAnswers`). Rispetto al §4: `TD3ImageManager` **non** c'e' (tabella dei nomi,
 `ImageFromFunction`/`ImageFromFile`, `ChangeTextureFilter`): le immagini nascono da `TD3GlImage` con il loro generatore, la
 tabella e' della fetta 9; il caricamento dei file, le DDS precompresse (`glCompressedTexImage2DARB`) e le immagini parziali
@@ -233,4 +233,5 @@ Rispetto al §3: `R_LoadARBProgram` non taglia "da `!!ARBvp`/`!!ARBfp` a `END`" 
 ogni livello delle mip map come impronta), uguali riga per riga a Win32 e Win64. Difetti conservati, differenze e cose non
 provate in `IdTech4\D3Backend\CLAUDE.md`. Suite `Tests\DelphiDoom.Tests.D3Backend`: 155 test. **Rischio per le fette 5, 6
 e 9**: gli identificativi dei programmi dei materiali dipendono dall'ordine delle prime ricerche (nel C++ l'analisi dei
-materiali).
+materiali). Il compito nominava programmi `diffuse` e `skybox`: in `progs[]` del sorgente GPL non ci sono (vedi
+`IdTech4\D3Backend\CLAUDE.md`).

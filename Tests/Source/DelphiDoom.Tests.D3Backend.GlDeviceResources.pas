@@ -68,10 +68,11 @@ uses
   DelphiDoom.Tests.D3Backend.FakeRecorder;
 
 const
-  // the functions of slice 4 that TD3GlDevice calls
-  RESOURCE_FUNCTION_COUNT = 10;
+  // the functions of slice 4 that TD3GlDevice calls, with glBindProgramARB of slice 3
+  RESOURCE_FUNCTION_COUNT = 11;
   GProgram: AnsiString = '!!ARBvp1.0 MOV result.color, vertex.color; END';
   GFakeErrorText: AnsiString = 'fake driver';
+  GBorder: array[0..3] of Single = (0, 0, 0, 0);
 
 var
   GFakeCalls: Integer;
@@ -131,6 +132,11 @@ begin
   Inc(GFakeCalls);
 end;
 
+procedure FakeTexParameterfv(ATarget: GLenum; AName: GLenum; const AParameters: PGLfloat); stdcall;
+begin
+  Inc(GFakeCalls);
+end;
+
 procedure FakeBindProgramARB(ATarget: GLenum; AProgram: GLuint); stdcall;
 begin
   Inc(GFakeCalls);
@@ -158,6 +164,7 @@ begin
   AddFake(@@glTexParameterf, @FakeTexParameterf);
   AddFake(@@glTexParameteri, @FakeTexParameteri);
   AddFake(@@glBindProgramARB, @FakeBindProgramARB);
+  AddFake(@@glTexParameterfv, @FakeTexParameterfv);
   FInstaller := TGlHookInstaller.Create(CreateGlHookTable);
 end;
 
@@ -238,6 +245,7 @@ begin
   ADevice.TexImage2D(GL_TEXTURE_2D, 1, GL_RGBA8, 2, 2, 0, GL_RGBA, GL_UNSIGNED_BYTE, @GPixels[0]);
   ADevice.TexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
   ADevice.TexParameteri(GL_TEXTURE_CUBE_MAP_ARB, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+  ADevice.TexParameterfv(GL_TEXTURE_2D, GL_TEXTURE_BORDER_COLOR, @GBorder[0]);
   // the fake binding and the quiet driver give other names: the same names are deleted on both sides
   GTextures[0] := 30;
   GTextures[1] := 31;
@@ -262,6 +270,7 @@ begin
   Assert.Contains(LThunks, 'glProgramStringARB($8620,$8875,46,h:');
   Assert.Contains(LThunks, 'glTexImage2D($0DE1,1,32856,2,2,0,$1908,$1401,h:');
   Assert.Contains(LThunks, 'glDeleteTextures(2,h:');
+  Assert.Contains(LThunks, 'glTexParameterfv($0DE1,$1004,ptr)');
 end;
 
 procedure TTestD3BackendGlDeviceResources.DovrebbeDareAlChiamanteLeRisposteDelDriver;
