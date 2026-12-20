@@ -36,7 +36,8 @@ uses
   DelphiDoom.D3Render.World.Intf, DelphiDoom.D3Game.Dormancy.Intf, DelphiDoom.D3Game.DormancyControl.Intf,
   DelphiDoom.D3Game.EntityRenderModels.Intf, DelphiDoom.D3Game.DamageEffect.Intf,
   DelphiDoom.D3Game.DamageStats.Intf, DelphiDoom.D3Game.RadiusDamage.Intf, DelphiDoom.D3Game.UserInfo.Intf,
-  DelphiDoom.D3Game.PlayerGame.Intf, DelphiDoom.D3Game.PlayerAnimations.Intf;
+  DelphiDoom.D3Game.PlayerGame.Intf, DelphiDoom.D3Game.PlayerAnimations.Intf,
+  DelphiDoom.D3Game.PersistentPlayerInfo.Intf;
 
 type
   /// <summary>The services a game needs (every one is an interface; none is owned by the game)</summary>
@@ -116,7 +117,8 @@ type
   ///   as an interface only to ask.</para>
   /// </summary>
   TD3GameLocal = class(TObject, ID3EntityWorld, ID3EventCanceller, ID3EntityGame, ID3ClipEntities, // stile-ok: S05 record dei parametri
-    ID3GamePortals, ID3GameDormancy, ID3DamageEffectGame, ID3PlayerGame, ID3PlayerAnimationSource)
+    ID3GamePortals, ID3GameDormancy, ID3DamageEffectGame, ID3PlayerGame, ID3PlayerAnimationSource,
+    ID3PersistentPlayerInfo)
   strict private
     FRandom: TIdRandom;
     FStartup: Boolean;
@@ -125,6 +127,8 @@ type
     FMapSource: ID3MapSource;
     FMapName: AnsiString;
     FSessionCommand: AnsiString;
+    // persistentPlayerInfo: made when first asked for
+    FPersistentPlayerInfo: array[0..D3_MAX_CLIENTS - 1] of TIdDict;
     FEntities: array[0..D3_MAX_GENTITIES - 1] of TD3Entity;
     FSpawnIds: array[0..D3_MAX_GENTITIES - 1] of Integer;
     FNumEntities: Integer;
@@ -432,6 +436,16 @@ type
     ///   activated with the player). An error if the player cannot be spawned or there is no start.
     /// </summary>
     function SpawnPlayer(const AClientNum: Integer): TD3Entity;
+    /// <summary>
+    ///   idGameLocal::GetPersistentPlayerInfo: what the player of the client keeps for the next map
+    ///   (idPlayer::SavePersistantInfo); empty without a player. The dictionary belongs to the game.
+    /// </summary>
+    function GetPersistentPlayerInfo(const AClientNum: Integer): TIdDict;
+    /// <summary>
+    ///   idGameLocal::SetPersistentPlayerInfo: a copy of what the next SpawnPlayer of the client gives to the player
+    ///   (its keys are put over the ones of the entityDef, as idPlayer::RestorePersistantInfo copies them)
+    /// </summary>
+    procedure SetPersistentPlayerInfo(const AClientNum: Integer; const AInfo: TIdDict);
     { ID3ClipEntities }
     /// <summary>The entity number of an entity, for the clip</summary>
     function GetEntityNumber(const AEntity: TObject): Integer;
@@ -607,6 +621,8 @@ begin
 end;
 
 destructor TD3GameLocal.Destroy;
+var
+  LIndex: Integer;
 begin
   // the entities take themselves out of the table as they are freed: nobody is listening any more
   FDisposing := True;
@@ -622,6 +638,8 @@ begin
   FSpawnedEntities.Free;
   FSpawnArgs.Free;
   FEntityHash.Free;
+  for LIndex := Low(FPersistentPlayerInfo) to High(FPersistentPlayerInfo) do
+    FPersistentPlayerInfo[LIndex].Free;
   inherited Destroy;
 end;
 
@@ -1077,6 +1095,10 @@ begin
     LArgs.SetInt('spawn_entnum', AClientNum);
     LArgs.SetValue('name', AnsiString(Format('player%d', [AClientNum + 1])));
     LArgs.SetValue('classname', 'player_doommarine');
+    // idPlayer::RestorePersistantInfo copies the info over the spawn args in Init: here it is put in before the
+    // keys of the entityDef, which do not replace them
+    if Assigned(FPersistentPlayerInfo[AClientNum]) then
+      LArgs.Copy(FPersistentPlayerInfo[AClientNum]);
     Result := nil;
     if (not SpawnEntityDef(LArgs, Result)) or (not Assigned(FEntities[AClientNum])) then
       Error(AnsiString(Format('Failed to spawn player as ''%s''', [string(LArgs.GetString('classname'))])));
@@ -1096,6 +1118,26 @@ begin
   // move up to make sure the player is at least an epsilon above the floor
   LOrigin.Z := LOrigin.Z + 4.0 + D3_CM_BOX_EPSILON;
   TD3Player(Result).SpawnToPoint(LOrigin, TIdRotationConversions.MatToAngles(LSpot.GetPhysics.GetAxis));
+end;
+
+function TD3GameLocal.GetPersistentPlayerInfo(const AClientNum: Integer): TIdDict;
+var
+  LEntity: TD3Entity;
+begin
+  if not Assigned(FPersistentPlayerInfo[AClientNum]) then
+    FPersistentPlayerInfo[AClientNum] := TIdDict.Create;
+  Result := FPersistentPlayerInfo[AClientNum];
+  Result.Clear;
+  LEntity := FEntities[AClientNum];
+  if LEntity is TD3Player then
+    TD3Player(LEntity).SavePersistantInfo(Result);
+end;
+
+procedure TD3GameLocal.SetPersistentPlayerInfo(const AClientNum: Integer; const AInfo: TIdDict);
+begin
+  if not Assigned(FPersistentPlayerInfo[AClientNum]) then
+    FPersistentPlayerInfo[AClientNum] := TIdDict.Create;
+  FPersistentPlayerInfo[AClientNum].Assign(AInfo);
 end;
 
 function TD3GameLocal.GetClip: TD3Clip;
