@@ -67,6 +67,8 @@ type
     procedure GlobalserversConUnMasterIpv6DovrebbeMandareGetserversExtELeggereLaRisposta;
     [Test]
     procedure GlobalserversConUnMasterIpv4DovrebbeRestareAGetserversAncheConLaReteIpv6;
+    [Test]
+    procedure UnDiluvioDiMittentiIpv6FalsiNonDovrebbeTogliereIlClientIpv6;
   end;
 
 implementation
@@ -364,6 +366,52 @@ begin
   Assert.IsTrue(LMaster.Receive(LFrom, LData), FClient6Output.ToString);
   SetString(LText, PAnsiChar(@LData[4]), Length(LData) - 4);
   Assert.AreEqual('getservers 68 full', string(LText));
+end;
+
+procedure TTestQ3NetIpv6.UnDiluvioDiMittentiIpv6FalsiNonDovrebbeTogliereIlClientIpv6;
+const
+  // more than the 4096 peers of the table, all between two frames (two packets of the client)
+  FLOOD_COUNT = 5000;
+var
+  LSlot6, LBefore, LIndex, LFrame: Integer;
+  LFake, LServer: TNetDatagramAddress6;
+begin
+  CreateServer(Machine6('::1', 0));
+  FClient4 := CreateProgram(['+connect', '10.0.0.1'], FClient4Output, 2, nil);
+  FClient6 := CreateProgram(['+set', 'cl_guid', GUID6, '+connect', '[::1]:27960'], FClient6Output, 3,
+    Machine6('fe80::2', 7));
+  StepUntilBothPlaying;
+  Step(5);
+  LSlot6 := SlotOfIp('[fe80::2%7]:');
+  Assert.IsTrue(LSlot6 >= 0);
+  LServer := Ip6Address('::1', 0, 27960);
+  for LIndex := 1 to FLOOD_COUNT do
+  begin
+    LFake := Ip6Address('fd00::', 0, 40000);
+    LFake.Ip[13] := Byte(LIndex shr 16);
+    LFake.Ip[14] := Byte(LIndex shr 8);
+    LFake.Ip[15] := Byte(LIndex);
+    // one byte: neither connectionless nor a sequenced packet, the server ignores it after the channel mapped it
+    FNetwork6.Send(LFake, LServer, TBytes.Create(1));
+  end;
+  LBefore := FClient6.Parts.Dummy.Snapshots;
+  Step(30);
+  Assert.IsTrue(FServer.Parts.Peers.Count <= 4096);
+  Assert.IsTrue(FServer.Parts.Server.ClientPhase[LSlot6] = TQ3ServerClientPhase.Active, FServerOutput.ToString);
+  Assert.AreEqual<Integer>(Ord(TQ3DummyClientPhase.Playing), Ord(FClient6.Parts.Dummy.Phase),
+    FClient6Output.ToString);
+  Assert.IsTrue(FClient6.Parts.Dummy.Snapshots > LBefore + 10,
+    Format('snapshot IPv6 dopo il diluvio: %d, prima %d', [FClient6.Parts.Dummy.Snapshots, LBefore]));
+  Assert.AreEqual(1, FServer.Parts.Peers.PinnedCount, 'il server fissa il peer del client IPv6');
+  // when the client goes its peer is released
+  FClient6.Parts.Console.Buffer.AddText('disconnect'#10);
+  LFrame := 0;
+  while (LFrame < 50) and (FServer.Parts.Peers.PinnedCount > 0) do
+  begin
+    Step(1);
+    Inc(LFrame);
+  end;
+  Assert.AreEqual(0, FServer.Parts.Peers.PinnedCount, 'il peer del client uscito e'' rilasciato');
 end;
 
 end.

@@ -34,7 +34,7 @@ uses
   DelphiDoom.Q3Host.Server.Intf, DelphiDoom.Q3Host.Bot.Server, DelphiDoom.Q3Host.PingHistory,
   DelphiDoom.Q3Host.Pak.Intf, DelphiDoom.Q3Host.Download.Intf, DelphiDoom.Q3Host.ServerDownloads,
   DelphiDoom.Q3Host.MasterHeartbeat.Intf, DelphiDoom.Q3Host.MasterHeartbeat, DelphiDoom.Q3Host.ServerHeartbeatSettings,
-  DelphiDoom.Q3Host.PacketChannel.Intf;
+  DelphiDoom.Q3Host.PacketChannel.Intf, DelphiDoom.Q3Host.PeerPins.Intf;
 
 type
   /// <summary>
@@ -104,6 +104,11 @@ type
     ///   the server. nil (the default): such an address is printed as "unknown"
     /// </summary>
     AddressText: TQ3NetAddressText;
+    /// <summary>
+    ///   The peers that the channel must keep while a client uses them (the IPv6 table): pinned when a client
+    ///   connects, released when it is dropped or its slot is taken again. nil (the default): nothing is pinned
+    /// </summary>
+    PeerPins: IQ3PeerPins;
   end;
 
   /// <summary>
@@ -155,6 +160,8 @@ type
         PureAuthentic: Boolean;
         /// <summary>cl->gotCP: a "cp" came, good or bad</summary>
         GotPureChecksums: Boolean;
+        /// <summary>The address of the slot is pinned in TQ3ServerSettings.PeerPins</summary>
+        PeerPinned: Boolean;
       end;
       TChallenge = record
         Address: TQ3NetAddress;
@@ -225,6 +232,8 @@ type
     function GameDeniedText(AResult: Integer): AnsiString;
     procedure SyncBots;
     procedure UserinfoChanged(AClient: Integer);
+    procedure PinPeer(AClient: Integer);
+    procedure ReleasePeer(AClient: Integer);
     procedure ExecuteClientCommand(AClient: Integer; const AText: AnsiString; AClientOK: Boolean);
     function IsPure: Boolean;
     procedure VerifyPaks(AClient: Integer);
@@ -511,7 +520,11 @@ begin
 end;
 
 destructor TQ3Server.Destroy;
+var
+  LIndex: Integer;
 begin
+  for LIndex := 0 to MAX_CLIENTS - 1 do
+    ReleasePeer(LIndex);
   FHeartbeat.Free;
   FDownloads.Free;
   FGame := nil;
@@ -1170,6 +1183,22 @@ begin
   FState.SetUserinfo(AClient, LInfo);
 end;
 
+procedure TQ3Server.PinPeer(AClient: Integer);
+begin
+  if not Assigned(FSettings.PeerPins) or FClients[AClient].PeerPinned then
+    Exit;
+  FSettings.PeerPins.Pin(FClients[AClient].Address);
+  FClients[AClient].PeerPinned := True;
+end;
+
+procedure TQ3Server.ReleasePeer(AClient: Integer);
+begin
+  if not FClients[AClient].PeerPinned then
+    Exit;
+  FClients[AClient].PeerPinned := False;
+  FSettings.PeerPins.Release(FClients[AClient].Address);
+end;
+
 // SV_DirectConnect
 function TQ3Server.DirectConnect(const AFrom: TQ3NetAddress; const AUserinfo: AnsiString): Integer;
 var
@@ -1263,7 +1292,8 @@ begin
       end;
     end;
   end;
-  // build a new connection: this is the only place a client is initialized
+  // build a new connection: this is the only place a client is initialized (a reconnect takes the slot without a drop)
+  ReleasePeer(LSlot);
   FClients[LSlot] := Default(TClientInfo);
   if Assigned(FDownloads) then
     FDownloads.Close(LSlot);
@@ -1284,6 +1314,8 @@ begin
   end;
   FClients[LSlot].Used := True;
   FSnaps.ConnectClient(LSlot);
+  // the datagram of the connect was mapped just now: from here a flood of other addresses cannot push the peer out
+  PinPeer(LSlot);
   FState.SetClientActive(LSlot, True);
   UserinfoChanged(LSlot);
   // send the connect packet to the client
@@ -1311,6 +1343,7 @@ begin
     raise EQ3HostException.CreateFmt(SBadClientNumber, [AClient]);
   if FSnaps.Phase(AClient) = TQ3ServerClientPhase.Zombie then
     Exit;
+  ReleasePeer(AClient);
   // the file the client was downloading is closed
   if Assigned(FDownloads) then
     FDownloads.Close(AClient);

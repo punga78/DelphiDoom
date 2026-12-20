@@ -50,6 +50,8 @@ type
     procedure UnPeerDimenticatoNonDovrebbeRicevereNulla;
     [Test]
     procedure SenzaDatagrammiDovrebbeDareFalso;
+    [Test]
+    procedure UnClientFissatoDovrebbeRestareDopoUnDiluvioDiMittentiFalsi;
   end;
 
 implementation
@@ -192,6 +194,48 @@ var
   LData: TBytes;
 begin
   Assert.IsFalse(FChannel.Receive(LAddress, LData));
+end;
+
+procedure TTestQ3PacketChannelDual.UnClientFissatoDovrebbeRestareDopoUnDiluvioDiMittentiFalsi;
+const
+  // more than the 4096 peers of the table, between two packets of the client
+  FLOOD_COUNT = 5000;
+var
+  LClient, LFake: TNetDatagramAddress6;
+  LFirst, LAddress, LAgain: TQ3NetAddress;
+  LData: TBytes;
+  LIndex: Integer;
+begin
+  LClient := TNetDatagramAddress6.Loopback(50001);
+  LClient.Ip[0] := $FE;
+  LClient.Ip[1] := $80;
+  LClient.Ip[15] := 2;
+  LClient.ScopeId := 7;
+  FSocket6.Inbox.Enqueue(LClient);
+  Assert.IsTrue(FChannel.Receive(LFirst, LData));
+  // the server pins the peer of a client that connected
+  FPeers.Pin(LFirst);
+  for LIndex := 1 to FLOOD_COUNT do
+  begin
+    LFake := TNetDatagramAddress6.Loopback(40000);
+    LFake.Ip[0] := $FD;
+    LFake.Ip[13] := Byte(LIndex shr 16);
+    LFake.Ip[14] := Byte(LIndex shr 8);
+    LFake.Ip[15] := Byte(LIndex);
+    FSocket6.Inbox.Enqueue(LFake);
+  end;
+  while FChannel.Receive(LAddress, LData) do
+    ;
+  Assert.IsTrue(FPeers.Count <= TQ3PeerAddressTable.DEFAULT_CAPACITY);
+  FSocket6.Inbox.Enqueue(LClient);
+  Assert.IsTrue(FChannel.Receive(LAgain, LData));
+  Assert.IsTrue(CompareMem(@LFirst.Ip[0], @LAgain.Ip[0], SizeOf(LFirst.Ip)), 'stesso numero del peer di prima');
+  // what the server sends to the address it has still reaches the client
+  FChannel.Send(LFirst, TBytes.Create(1));
+  Assert.AreEqual(1, FSocket6.Sent.Count);
+  Assert.AreEqual<Integer>(2, FSocket6.Sent[0].Ip[15]);
+  Assert.AreEqual<Cardinal>(7, FSocket6.Sent[0].ScopeId);
+  Assert.AreEqual<Integer>(50001, FSocket6.Sent[0].Port);
 end;
 
 end.
