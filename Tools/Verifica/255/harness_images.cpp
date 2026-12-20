@@ -31,6 +31,8 @@
 //   bind <id>              idImage::Bind
 //   purge <id>             idImage::PurgeImage
 //   tmu <unit>             GL_SelectTexture
+//   copy <id> <x> <y> <w> <h> <oversized>   idImage::CopyFramebuffer (slice 8; cvar lowresfx is g_lowresFullscreenFX)
+//   scratch <id> <cols> <rows> <pattern> <seed>                                     idImage::UploadScratch (slice 8)
 //   dump <id>              IMAGE <id> texnum=<n> type=<n> format=<n> mono=<0|1> upload=<w>x<h> defaulted=<0|1>
 //                          filter=<n> repeat=<n> depth=<n>
 //   The enums are numbers in the order of the C++ (filter 0 linear 1 nearest 2 default; repeat 0 repeat 1 clamp 2 border
@@ -136,6 +138,22 @@ static void qglTexParameterfv( GLenum target, GLenum pname, const GLfloat *param
 static void qglPrioritizeTextures( GLsizei n, const GLuint *textures, const GLclampf *priorities ) {
 	Line( "glPrioritizeTextures(%d,ptr,ptr)", n );
 }
+// slice 8: CopyFramebuffer and UploadScratch
+static void qglReadBuffer( GLenum mode ) { Line( "glReadBuffer($%04X)", mode ); }
+static void qglCopyTexImage2D( GLenum target, GLint level, GLenum internalFormat, GLint x, GLint y, GLsizei width,
+	GLsizei height, GLint border ) {
+	Line( "glCopyTexImage2D($%04X,%d,$%04X,%d,%d,%d,%d,%d)", target, level, internalFormat, x, y, width, height, border );
+}
+static void qglCopyTexSubImage2D( GLenum target, GLint level, GLint xoffset, GLint yoffset, GLint x, GLint y, GLsizei width,
+	GLsizei height ) {
+	Line( "glCopyTexSubImage2D($%04X,%d,%d,%d,%d,%d,%d,%d)", target, level, xoffset, yoffset, x, y, width, height );
+}
+static void qglTexSubImage2D( GLenum target, GLint level, GLint xoffset, GLint yoffset, GLsizei width, GLsizei height,
+	GLenum format, GLenum type, const GLvoid *pixels ) {
+	Line( "glTexSubImage2D($%04X,%d,%d,%d,%d,%d,$%04X,$%04X,%s)", target, level, xoffset, yoffset, width, height, format, type,
+		Block( pixels, (long long)width * height * 4 ).c_str() );
+}
+
 static GLenum qglGetError( void ) {
 	Line( "glGetError()" );
 	if ( errorAnswers.empty() ) {
@@ -260,7 +278,22 @@ static fakeGlConfig_t glConfig = { true, 2048, 8, 16, true, false, true, true, t
 struct fakeBackEnd_t {
 	glstate_t glState;
 	int frameCount;
+	int c_copyFrameBuffer;
 };
+
+// cvarSystem->GetCVarBool( "g_lowresFullscreenFX" ) of CopyFramebuffer (a cvar of the game)
+struct fakeCVarSystem_t {
+	bool lowresFullscreenFX;
+	bool GetCVarBool( const char *name ) const {
+		if ( strcmp( name, "g_lowresFullscreenFX" ) ) {
+			fprintf( stderr, "unknown cvar: %s\n", name );
+			exit( 3 );
+		}
+		return lowresFullscreenFX;
+	}
+};
+static fakeCVarSystem_t cvarSystemObject = { false };
+static fakeCVarSystem_t *cvarSystem = &cvarSystemObject;
 static fakeBackEnd_t backEnd;
 
 struct fakeTr_t {
@@ -286,6 +319,8 @@ public:
 		textureRepeat_t repeat, textureDepth_t depth );
 	void GenerateCubeImage( const byte *pic[6], int size, textureFilter_t filter, bool allowDownSize, textureDepth_t depth );
 	void MakeDefault( void );
+	void CopyFramebuffer( int x, int y, int width, int height, bool useOversizedBuffer );
+	void UploadScratch( const byte *pic, int width, int height );
 	void SetImageFilterAndRepeat( void ) const;
 	void GetDownsize( int &scaled_width, int &scaled_height ) const;
 	GLenum SelectInternalFormat( const byte **dataPtrs, int numDataPtrs, int width, int height, textureDepth_t minimumDepth,
@@ -489,6 +524,7 @@ static void SetCVar( const char *name, const char *value ) {
 	else if ( !strcmp( name, "lodbias" ) ) g.textureLODBias = f;
 	else if ( !strcmp( name, "ignoreerrors" ) ) r_ignoreGLErrors.value = f;
 	else if ( !strcmp( name, "developer" ) ) com_developer.value = f;
+	else if ( !strcmp( name, "lowresfx" ) ) cvarSystemObject.lowresFullscreenFX = f != 0;
 	else {
 		fprintf( stderr, "unknown cvar: %s\n", name );
 		exit( 3 );
@@ -569,6 +605,21 @@ static void Run( char *line ) {
 			throw;
 		}
 		for ( int i = 0; i < 6; i++ ) free( faces[i] );
+	} else if ( !strcmp( line, "copy" ) ) {
+		Image( a[0] )->CopyFramebuffer( Number( a[1] ), Number( a[2] ), Number( a[3] ), Number( a[4] ), Number( a[5] ) != 0 );
+	} else if ( !strcmp( line, "scratch" ) ) {
+		idImage *image = Image( a[0] );
+		int cols = Number( a[1] ), rows = Number( a[2] );
+		byte *pixels = (byte *)malloc( cols * rows * 4 );
+		seedState = (unsigned)strtoul( a[4], NULL, 0 );
+		FillPattern( pixels, cols * rows, a[3] );
+		try {
+			image->UploadScratch( pixels, cols, rows );
+		} catch ( ... ) {
+			free( pixels );
+			throw;
+		}
+		free( pixels );
 	} else if ( !strcmp( line, "default" ) ) {
 		Image( a[0] )->MakeDefault();
 	} else if ( !strcmp( line, "bind" ) ) {

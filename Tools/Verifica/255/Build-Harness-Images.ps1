@@ -62,7 +62,8 @@ if (-not $NoBuild) {
 	$load = Read-Text (Join-Path $neo 'renderer\Image_load.cpp')
 	$imageLoad = (Get-Match $load '(?s)static byte\s+mipBlendColors\[16\]\[4\] = \{.*?\};' 'mipBlendColors') + "`n"
 	foreach ($name in 'MakePowerOfTwo', 'idImage::SelectInternalFormat', 'idImage::SetImageFilterAndRepeat', 'idImage::GetDownsize',
-		'idImage::GenerateImage', 'idImage::GenerateCubeImage', 'idImage::PurgeImage', 'idImage::Bind') {
+		'idImage::GenerateImage', 'idImage::GenerateCubeImage', 'idImage::PurgeImage', 'idImage::Bind',
+		'idImage::CopyFramebuffer', 'idImage::UploadScratch') {
 		$imageLoad += (Get-Function $load $name) + "`n"
 	}
 	$init = Read-Text (Join-Path $neo 'renderer\Image_init.cpp')
