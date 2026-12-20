@@ -454,3 +454,30 @@ Rad-X (`IdTech1\GameData`) non hanno `DO_states`, `S_sfx` o `sounddata`: non c'e
   quindi il confronto con `-exportgenerated` e' uguale per costruzione su queste tabelle; la prova che conta e'
   "compilate = sorgente dei dati" (`IdTech1\<Gioco>\<Gioco>.ddtables`, scritta dalle tabelle a mano). `-Registra` solo
   con un eseguibile compilato prima della fetta 5 (base `25b7d98f2`), altrimenti il file di dati si riscrive da se'.
+- **Verifiche (2026-12-20, Release)**:
+  - build Win32 e Win64 dei 10 giochi (software, GL, `Radix32`, `SpeedHaste32`) e dei quattro `ddc_*`: 0 errori;
+    avvisi Win32 uguali alla base dove misurati (Heretic 143, Hexen 123, Strife 191);
+  - `Confronta-InfoData.ps1` e `Confronta-Tabelle.ps1`: quattro giochi **UGUALI** a Win32 e a Win64 (le costanti
+    copiate sono la sorgente dei dati scritta dalle tabelle a mano; `-checktables` contro `Tests\Data\InfoTables`);
+  - golden di `Confronta-Golden.ps1` (Win32): Doom 42/42, Heretic 18/18, Hexen 16/16, Strife 12/12 (**88/88**),
+    Radix 6/6 e Speed 4/4 (**10/10**); automap `Confronta-Automap.ps1 -RefExe` con gli eseguibili della base: **18/18**
+    (stato e fotogrammi uguali al vecchio);
+  - `DelphiDoom.Tests.TableExport` 189/189 e `DelphiDoom.Tests.InfoTables` 83/83 a Win32 e Win64;
+  - `Prova-Costo.ps1` su `Doom32` (base `25b7d98f2`, build pulita): 31.210 routine, 12.284 uguali, 18.916 con byte
+    diversi perche' `.data` si accorcia di 0x29D40 byte e ogni indirizzo assoluto di dato dopo `info` si sposta; 10
+    "dimensione diversa": `ApplySprites` +60 (`DO_sprnames` ora e' un puntatore) e `Info_ResolveActordefActors` +16
+    (allineamento prima della nuova `info.Finalization`) sono vere e fredde, le altre (`M_SetSystemRandomSeed`,
+    `P_LookForMonsters`, `PS_DescribeGlobalClasses`, `BuiltInTables.Sources`, RTTI di due eccezioni, due
+    `Finalization`) sono la misura "fino al simbolo seguente" con vicini diversi: i segmenti delle unit `m_rnd`,
+    `p_friends`, `psi_globals`, `BuiltInTables` hanno la stessa dimensione. Confronto degli operandi (script di lavoro,
+    non nel repository) su 2.437 routine di `r_*`, `p_*`, `m_fixed`, `tables`, `d_think`: ogni byte diverso e' un
+    operando che punta allo stesso simbolo, o alla tabella senza nome in fondo a `.data` (dopo l'ultimo simbolo
+    pubblico, spostata di 0x29D44 come in `docs\EXE_UNICO.md`); nessuna routine calda cambia dimensione;
+  - dimensione degli exe Win32: Doom 11.059.712 -> 10.888.192 (-171.520), Heretic 10.927.104 -> 10.735.616
+    (-191.488), Hexen 11.706.368 -> 11.247.104 (-459.264), Strife 11.340.288 -> 11.013.632 (-326.656). Nel `.map` di
+    Doom il `.data` di `info` passa da 171.368 a 44 byte; resta il `.data` dell'unit generata (178.280, circa 6,9 KB
+    piu' delle tabelle tolte: soprattutto `DG_sfx`/`DG_music`, doppioni di `sounddata` fino alla fetta 7) e il codice
+    delle opzioni della fetta 4. Win64: differenza non misurata (nessuna base a 64 bit).
+- **Non verificato**: i salvataggi di prova (`Tools\Verifica\40\Prova-Salvataggi.ps1`; il formato non cambia, gli
+  stati si salvano per indice), i giochi OpenGL e i `ddc_*`/DD_IDE avviati (solo compilati), i golden a Win64,
+  `Radix32` e `SpeedHaste32` oltre ai loro golden.
