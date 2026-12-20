@@ -105,6 +105,10 @@ type
     function GetFloorPos(const AEntity: TObject; const AMaxDistance: Single; out AFloorPos: TIdVec3): Boolean;
     /// <summary>idActor::OnLadder</summary>
     function OnLadder(const AEntity: TObject): Boolean;
+    /// <summary>idEntityPtr::operator=: a reference that dies with the entity; 0 for nil</summary>
+    function TrackEntity(const AEntity: TObject): Integer;
+    /// <summary>idEntityPtr::GetEntity: nil for 0 or for an entity that is gone</summary>
+    function ResolveEntity(const AReference: Integer): TObject;
   end;
 
 implementation

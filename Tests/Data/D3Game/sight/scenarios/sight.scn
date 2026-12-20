@@ -1,0 +1,64 @@
+# the field of view (infinite in height), the line of sight from the eyes and the reactions to the other actors (#255)
+time 1000
+view 1 0 0 0 1 0 0 0 1
+fov 0.64278764
+origin 0 0 0 0
+eye 0 64
+actor 1 player
+origin 1 300 0 0
+eye 1 68
+team 1 0
+health 1 100
+actor 2 actor
+origin 2 -200 50 0
+eye 2 60
+team 2 1
+health 2 50
+actor 3 entity
+origin 3 100 100 20
+checkfov 100 0 500
+checkfov 0 100 0
+checkfov -100 0 0
+checkfov 120 90 -40
+cansee 1 1
+trace 0.5 world
+cansee 1 0
+trace 0.5 1
+cansee 1 0
+trace 0.75 2
+cansee 1 0
+cansee 2 1
+cansee 2 0
+cansee 3 0
+hidden 1 1
+cansee 1 0
+hidden 1 0
+reaction 1
+notarget 1 1
+reaction 1
+notarget 1 0
+noclip 1 1
+reaction 1
+noclip 1 0
+reaction 3
+# a team mate of a lower rank, of a higher rank, rank 0 that never fights back
+reaction 2
+rank 0 2
+rank 2 1
+reaction 2
+rank 2 3
+reaction 2
+rank 0 0
+reaction 2
+# a tilted gravity: the field of view across it
+gravity 0 0 0.6 -0.8
+checkfov 100 50 0
+checkfov 30 60 200
+cansee 1 1
+gravity 0 0 0 -1
+# fovDot 1 sees everything, fov 360 too
+fov 1
+checkfov -100 0 0
+fov -1
+checkfov -100 0 0
+cansee 2 1

@@ -1,0 +1,78 @@
+# Event_FindEnemy among the clients, Event_FindEnemyAI among the active actors, Event_CanSeeEntity (#255)
+time 2000
+fov 0
+origin 0 0 0 0
+eye 0 50
+actor 1 player
+origin 1 400 0 0
+eye 1 68
+team 1 0
+health 1 100
+actor 2 actor
+origin 2 0 300 0
+eye 2 60
+team 2 0
+health 2 30
+actor 3 actor
+origin 3 0 -150 0
+eye 3 60
+team 3 0
+health 3 30
+actor 4 actor
+origin 4 50 0 0
+eye 4 60
+team 4 1
+health 4 30
+actor 5 entity
+origin 5 20 20 0
+client 5
+client 1
+findenemy 1
+playerpvs 0
+findenemy 1
+playerpvs 1
+trace 0.3 world
+findenemy 0
+trace 0.3 1
+findenemy 0
+health 1 0
+findenemy 0
+health 1 100
+hidden 1 1
+findenemy 0
+hidden 1 0
+notarget 1 1
+findenemy 0
+notarget 1 0
+# the player behind: out of the field of view
+origin 1 -400 10 0
+findenemy 1
+findenemy 0
+origin 1 400 0 0
+active 5
+active 4
+active 2
+active 3
+active 1
+findenemyai 0
+trace 0.5 world
+findenemyai 0
+dormant 3 1
+findenemyai 0
+dormant 3 0
+inpvs 3 0
+findenemyai 1
+inpvs 3 1
+health 3 0
+hidden 2 1
+findenemyai 0
+health 3 30
+hidden 2 0
+fov 0.9
+findenemyai 1
+fov 0
+canseeevent 2
+trace 0.2 world
+canseeevent 2
+canseeevent none
+canseeevent 5

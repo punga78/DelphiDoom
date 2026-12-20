@@ -92,6 +92,13 @@ type
     FTargetAbsBounds: TGeoBounds;
     FTargetHead: TIdVec3;
     FTargetChest: TIdVec3;
+    FTargetOrigin: TIdVec3;
+    FTargetRealAim: Boolean;
+    FTargetEyeOffset: TIdVec3;
+    FTargetBoundsCenter: TIdVec3;
+    FEnemySet: Boolean;
+    FLastSight: TIdVec3;
+    FModelOffset: TIdVec3;
     FTimeOffset: Single;
     FDiversity: Single;
     FSelf: TObject;
@@ -101,6 +108,7 @@ type
     function Target: TObject;
     procedure Command(const AWords: TArray<string>);
     function Action(const AWords: TArray<string>): Boolean;
+    function CanHitEnemyFromJoint(const AJointName: AnsiString; const AVisible: Boolean): Boolean;
   public
     /// <summary>A runner with the state of the harness at the start (seed 0, identity axes)</summary>
     constructor Create;
@@ -179,6 +187,7 @@ const
   HIT_WORLD = 1;
   SUnknownCommand = 'ERROR unknown command %s';
   SDefaultDefName = 'monster_test';
+  SUnknownJoint = 'Unknown joint ''%s'' on %s';
 
 function Bits(const AValue: Single): string;
 var
@@ -351,6 +360,15 @@ var
 begin
   // the missile holds the runner by its interfaces: it goes at the end of the run, so that the runner can go
   FMissile := TD3AIMissile.Create(Self, Self);
+  FMissile.EnemySight :=
+    function(out ALastVisiblePos: TIdVec3): TObject
+    begin
+      ALastVisiblePos := FLastSight;
+      if FEnemySet then
+        Result := FTarget
+      else
+        Result := nil;
+    end;
   try
     for LLine in AScenario do
     begin
@@ -444,6 +462,21 @@ begin
     FTargetHead := Vector(AWords, 1);
     FTargetChest := Vector(AWords, 4);
   end
+  else if LCommand = 'targetorigin' then
+    FTargetOrigin := Vector(AWords, 1)
+  else if LCommand = 'targeteye' then
+  begin
+    FTargetRealAim := True;
+    FTargetEyeOffset := Vector(AWords, 1);
+    FTargetBoundsCenter := TD3ClipConvert.ToId(Box(AWords, 4).GetCenter);
+  end
+  else if LCommand = 'enemy' then
+  begin
+    FEnemySet := StrToInt(AWords[1]) <> 0;
+    FLastSight := Vector(AWords, 2);
+  end
+  else if LCommand = 'modeloffset' then
+    FModelOffset := Vector(AWords, 1)
   else if Action(AWords) then
   begin
     if (LCommand = 'launch') or (LCommand = 'missile') then
@@ -485,6 +518,8 @@ begin
     LProjectile := FMissile.LaunchMissile(Vector(AWords, 1), Vector(AWords, 4));
     FOut.Add('RETURN ' + IntToStr(Ord(Assigned(LProjectile))));
   end
+  else if LCommand = 'canhit' then
+    FOut.Add('RETURN ' + IntToStr(Ord(CanHitEnemyFromJoint(AnsiString(AWords[1]), StrToInt(AWords[2]) <> 0))))
   else if LCommand = 'muzzle' then
   begin
     LMuzzle.Zero;
@@ -506,6 +541,21 @@ begin
     FOut.Add(Format(SUnknownCommand, [LCommand]));
     Result := False;
   end;
+end;
+
+// the part of idAI::Event_CanHitEnemyFromJoint of TD3AI.CanHitEnemyFromJoint, with the actor of the harness as the enemy
+function TD3MissileScenarioRunner.CanHitEnemyFromJoint(const AJointName: AnsiString; const AVisible: Boolean): Boolean;
+var
+  LIndex: Integer;
+begin
+  if (not AVisible) or (not FEnemySet) then
+    Exit(False);
+  if FMissile.TryLastHitCheck(Result) then
+    Exit;
+  LIndex := FJointNames.IndexOf(AJointName);
+  if LIndex < 0 then
+    Error(AnsiString(Format(SUnknownJoint, [string(AJointName), string(GetEntityDefName)])));
+  Result := FMissile.CanHitFromJoint(FJointOrigins[LIndex], FModelOffset, FTargetOrigin + FTargetEyeOffset, Target);
 end;
 
 function TD3MissileScenarioRunner.GetTime: Integer;
@@ -584,6 +634,15 @@ begin
   Result.IsActor := FTargetKind = TARGET_ACTOR;
   Result.HeadPos := FTargetHead;
   Result.ChestPos := FTargetChest;
+  Result.Origin := FTargetOrigin;
+  if FTargetRealAim then
+  begin
+    // idActor::GetAIAimTargets from its origin, as TD3GameShotWorld
+    Result.EyeOffset := FTargetEyeOffset;
+    Result.BoundsCenter := FTargetBoundsCenter;
+    Result.HeadPos := FTargetOrigin + FTargetEyeOffset;
+    Result.ChestPos := (Result.HeadPos + FTargetOrigin + FTargetBoundsCenter) * 0.5;
+  end;
 end;
 
 procedure TD3MissileScenarioRunner.Warning(const AText: AnsiString);

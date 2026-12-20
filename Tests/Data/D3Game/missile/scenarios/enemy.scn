@@ -1,0 +1,45 @@
+# the enemy (#255, perception): aimed at where it was last seen with the real GetAIAimTargets, and the hit check from a joint
+seed 7
+time 3000
+entnum 40
+yaw 90
+view 0 1 0 -1 0 0 0 0 1
+origin 100 200 0
+bounds -12 -12 -24 12 12 0
+abs 88 188 -24 112 212 0
+key def_projectile bullet
+key attack_accuracy 1
+key attack_cone 360
+key projectile_spread 0
+def bullet velocity 2000_0_0 gravity 0
+projbounds -1 -1 -1 1 1 1
+joint barrel 0 14 -10 1 0 0 0 1 0 0 0 1
+spawn
+target actor
+targetorigin 100 520 0
+targeteye 0 0 68 -16 -16 0 16 16 72
+targetabs 84 504 0 116 536 72
+# not the enemy: aimed from its origin
+aim 100 214 -10
+# the enemy, seen at another place
+enemy 1 110 500 4
+aim 100 214 -10
+launch barrel 1
+# hit checks: not visible; visible (to the muzzle, then to the eyes); again in the same frame; blocked; the enemy hit
+canhit barrel 0
+modeloffset 0 0 2
+trace 1 none
+trace 1 none
+canhit barrel 1
+canhit barrel 1
+time 3016
+trace 1 none
+trace 0.5 world
+canhit barrel 1
+time 3032
+trace 0.7 world
+trace 0.4 target
+canhit barrel 1
+# no enemy any more: aimed from its origin again
+enemy 0 0 0 0
+aim 100 214 -10

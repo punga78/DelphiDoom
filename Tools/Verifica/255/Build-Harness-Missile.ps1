@@ -5,7 +5,8 @@
 # Build-Harness-World.ps1, and idMath::Sin, idMath::Cos and the atan2 and cos of Ballistics as the long double functions rounded to
 # float: the x87 instructions fsin, fcos and fpatan, which the original compiler emits for them) and adds, cut out of the source at build time (see the header of harness_missile.cpp): jointHandle_t of
 # Model.h, the projectile block of idAI::Spawn, idAI::CreateProjectileClipModel, GetAimDir, CreateProjectile, LaunchProjectile,
-# GetMuzzle, TriggerWeaponEffects, Event_LaunchMissile, ballistics_t, Ballistics, HeightForTrajectory, idAI::TestTrajectory,
+# GetMuzzle, TriggerWeaponEffects, Event_LaunchMissile, Event_CanHitEnemyFromJoint, idActor::GetAIAimTargets (renamed
+# RealAIAimTargets), ballistics_t, Ballistics, HeightForTrajectory, idAI::TestTrajectory,
 # idAI::PredictTrajectory, idProjectile::GetVelocity and GetGravity. Every scenario Tests\Data\D3Game\missile\scenarios\<name>.scn
 # gives Tests\Data\D3Game\missile\golden\<name>.golden.txt.
 #
@@ -49,6 +50,7 @@ if (-not $NoBuild) {
 	$events = Read-Text (Join-Path $neo 'game\ai\AI_events.cpp')
 	$pathing = Read-Text (Join-Path $neo 'game\ai\AI_pathing.cpp')
 	$projectile = Read-Text (Join-Path $neo 'game\Projectile.cpp')
+	$actor = Read-Text (Join-Path $neo 'game\Actor.cpp')
 	$spawnBlock = Get-Match $ai '(?s)\tprojectile\t\t= NULL;\n\tprojectileDef\t= NULL;\n.*?\n\t\tprojectile = NULL;\n\t\}\n' 'projectile block of idAI::Spawn'
 	$bodies = "void idAI::SpawnProjectile( void ) {`n" + $spawnBlock + "}`n`n" +
 		(Get-Function $ai 'idAI::CreateProjectileClipModel') + "`n" +
@@ -58,6 +60,8 @@ if (-not $NoBuild) {
 		(Get-Function $ai 'idAI::GetMuzzle') + "`n" +
 		(Get-Function $ai 'idAI::TriggerWeaponEffects') + "`n" +
 		(Get-Function $events 'idAI::Event_LaunchMissile') + "`n" +
+		(Get-Function $events 'idAI::Event_CanHitEnemyFromJoint') + "`n" +
+		(Get-Function $actor 'idActor::GetAIAimTargets').Replace('idActor::GetAIAimTargets', 'idActor::RealAIAimTargets') + "`n" +
 		(Get-Match $pathing '(?s)typedef struct ballistics_s \{.*?\} ballistics_t;' 'ballistics_t') + "`n" +
 		(Get-Function $pathing 'Ballistics').Replace('atan2( ', '(float)atan2l( ').Replace('cos( bal', '(float)cosl( bal') + "`n" +
 		(Get-Function $pathing 'HeightForTrajectory') + "`n" +

@@ -32,6 +32,7 @@ type
     [TestCase('LancioLungoLaVista', 'launch_view')]
     [TestCase('LancioVersoUnBersaglioConLaTraiettoria', 'launch_target')]
     [TestCase('LaunchMissileDegliScript', 'missile')]
+    [TestCase('IlNemicoDoveEStatoVistoEIlColpoDalGiunto', 'enemy')]
     procedure LoScenarioDovrebbeDareLeRigheDelC(const AScenario: string);
   end;
 

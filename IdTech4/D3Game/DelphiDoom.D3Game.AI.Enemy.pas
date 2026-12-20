@@ -29,7 +29,7 @@ unit DelphiDoom.D3Game.AI.Enemy;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.AI.Movement,
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.D3Game.AI.Movement,
   DelphiDoom.D3Game.AI.Sight.Intf;
 
 type
@@ -57,52 +57,50 @@ type
   // stile-ok: S05 il record di cio' che il nemico chiede all'IA e' della sola classe
   TD3AIEnemy = class
   strict private
-    FGame: ID3EntityGame;
     FWorld: ID3SightWorld;
     FMovement: TD3AIMovement;
     FOwner: TD3EnemyOwner;
-    FEnemy: TD3EntityPtr;
+    // the references of the world (idEntityPtr)
+    FEnemy: Integer;
     FLastReachableEnemyPos: TIdVec3;
     FLastVisibleReachableEnemyPos: TIdVec3;
     FLastVisibleEnemyPos: TIdVec3;
     FLastVisibleEnemyEyeOffset: TIdVec3;
-    FFocusEntity: TD3EntityPtr;
+    FFocusEntity: Integer;
     FFocusTime: Integer;
     FAlignHeadTime: Integer;
     FForceAlignHeadTime: Integer;
     function IsMovingToEnemy: Boolean;
     function IsFlying: Boolean;
-    function EnemyFloorPos(const AEnemy: TD3Entity; out APosition: TIdVec3): Boolean;
+    function EnemyFloorPos(const AEnemy: TObject; out APosition: TIdVec3): Boolean;
     procedure SetEnemyPosition;
-    procedure GetAasLocation(const AEnemy: TD3Entity; var APosition: TIdVec3);
+    procedure GetAasLocation(const AEnemy: TObject; var APosition: TIdVec3);
     procedure PushIntoArea(const AAreaNum: Integer; var APosition: TIdVec3);
   public
     /// <summary>No enemy</summary>
-    /// <param name="AGame">the game, for the references to the entities</param>
-    /// <param name="AWorld">what the AI can see</param>
+    /// <param name="AWorld">what the AI can see; its references follow the enemy</param>
     /// <param name="AMovement">the move state and the navigation of the AI</param>
     /// <param name="AOwner">the AI</param>
-    constructor Create(const AGame: ID3EntityGame; const AWorld: ID3SightWorld; const AMovement: TD3AIMovement;
-      const AOwner: TD3EnemyOwner);
+    constructor Create(const AWorld: ID3SightWorld; const AMovement: TD3AIMovement; const AOwner: TD3EnemyOwner);
     /// <summary>idAI::enemy.GetEntity(): nil for none or for one that is gone</summary>
-    function GetEnemy: TD3Entity;
+    function GetEnemy: TObject;
     /// <summary>idActor::CanSee from the eyes of the AI</summary>
     function CanSee(const AEntity: TObject; const AUseFov: Boolean): Boolean;
     /// <summary>
     ///   idAI::Event_FindEnemy: when the AI is in the PVS of the players, the first living client it reacts to on
     ///   sight and can see; nil if none
     /// </summary>
-    function FindEnemy(const AUseFov: Boolean): TD3Entity;
+    function FindEnemy(const AUseFov: Boolean): TObject;
     /// <summary>
     ///   idAI::Event_FindEnemyAI: among the active actors that are shown and awake, the closest living one it
     ///   reacts to on sight and can see; nil if none
     /// </summary>
-    function FindEnemyAI(const AUseFov: Boolean): TD3Entity;
+    function FindEnemyAI(const AUseFov: Boolean): TObject;
     /// <summary>
     ///   idAI::SetEnemy: a dead AI has none; a new enemy that is dead counts as dead at once, otherwise its
     ///   position is taken (the chatter of the combat starts, which draws a number)
     /// </summary>
-    procedure SetEnemy(const ANewEnemy: TD3Entity);
+    procedure SetEnemy(const ANewEnemy: TObject);
     /// <summary>idAI::ClearEnemy: no enemy, <c>AI_ENEMY_DEAD</c>, the chatter without enemy</summary>
     procedure ClearEnemy;
     /// <summary>idAI::EnemyDead</summary>
@@ -143,7 +141,7 @@ implementation
 uses
   DelphiDoom.IdLib.Math.Math, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.Aas.D3.Intf,
   DelphiDoom.Aas.D3.Types, DelphiDoom.MapFile.Aas.Types, DelphiDoom.Collision.Types, DelphiDoom.D3Game.ClipConvert,
-  DelphiDoom.D3Game.Missile.Intf, DelphiDoom.D3Game.AI.Move.Types, DelphiDoom.D3Game.AI.Sight;
+  DelphiDoom.D3Game.Missile.Intf, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.AI.Move.Types, DelphiDoom.D3Game.AI.Sight;
 
 const
   SEnemyVisible = 'AI_ENEMY_VISIBLE';
@@ -162,25 +160,24 @@ const
   MASK_OPAQUE = CONTENTS_OPAQUE;
   MILLISECONDS_PER_SECOND: Single = 1000.0;
 
-constructor TD3AIEnemy.Create(const AGame: ID3EntityGame; const AWorld: ID3SightWorld;
-  const AMovement: TD3AIMovement; const AOwner: TD3EnemyOwner);
+constructor TD3AIEnemy.Create(const AWorld: ID3SightWorld; const AMovement: TD3AIMovement;
+  const AOwner: TD3EnemyOwner);
 begin
   inherited Create;
   if not Assigned(AWorld) then
     raise EArgumentNilException.Create('AWorld');
   if not Assigned(AMovement) then
     raise EArgumentNilException.Create('AMovement');
-  FGame := AGame;
   FWorld := AWorld;
   FMovement := AMovement;
   FOwner := AOwner;
-  FEnemy := TD3EntityPtr.Make(FGame, nil);
-  FFocusEntity := TD3EntityPtr.Make(FGame, nil);
+  FEnemy := FWorld.TrackEntity(nil);
+  FFocusEntity := FWorld.TrackEntity(nil);
 end;
 
-function TD3AIEnemy.GetEnemy: TD3Entity;
+function TD3AIEnemy.GetEnemy: TObject;
 begin
-  Result := FEnemy.GetEntity(FGame);
+  Result := FWorld.ResolveEntity(FEnemy);
 end;
 
 function TD3AIEnemy.IsMovingToEnemy: Boolean;
@@ -198,7 +195,7 @@ begin
   Result := TD3AISight.CanSee(FWorld, FOwner.GetEye(), FWorld.Describe(AEntity), AUseFov);
 end;
 
-function TD3AIEnemy.FindEnemy(const AUseFov: Boolean): TD3Entity;
+function TD3AIEnemy.FindEnemy(const AUseFov: Boolean): TObject;
 var
   LEye: TD3SightEye;
   LClient: TObject;
@@ -216,11 +213,11 @@ begin
     if (LActor.Health <= 0) or ((TD3AISight.ReactionTo(LEye, LActor) and D3_ATTACK_ON_SIGHT) = 0) then
       Continue;
     if TD3AISight.CanSee(FWorld, LEye, LActor, AUseFov) then
-      Exit(TD3Entity(LClient));
+      Exit(LClient);
   end;
 end;
 
-function TD3AIEnemy.FindEnemyAI(const AUseFov: Boolean): TD3Entity;
+function TD3AIEnemy.FindEnemyAI(const AUseFov: Boolean): TObject;
 var
   LEye: TD3SightEye;
   LEntity: TObject;
@@ -245,7 +242,7 @@ begin
     if (LDistance < LBestDistance) and TD3AISight.CanSee(FWorld, LEye, LActor, AUseFov) then
     begin
       LBestDistance := LDistance;
-      Result := TD3Entity(LEntity);
+      Result := LEntity;
     end;
   end;
 end;
@@ -265,7 +262,7 @@ begin
 end;
 
 // idActor::GetAASLocation of the enemy, with the navigation of this AI; the area is not kept
-procedure TD3AIEnemy.GetAasLocation(const AEnemy: TD3Entity; var APosition: TIdVec3);
+procedure TD3AIEnemy.GetAasLocation(const AEnemy: TObject; var APosition: TIdVec3);
 var
   LSize: TGeoVec3;
   LBounds: TGeoBounds;
@@ -282,11 +279,11 @@ begin
     PushIntoArea(LAreaNum, APosition);
 end;
 
-function TD3AIEnemy.EnemyFloorPos(const AEnemy: TD3Entity; out APosition: TIdVec3): Boolean;
+function TD3AIEnemy.EnemyFloorPos(const AEnemy: TObject; out APosition: TIdVec3): Boolean;
 begin
   if IsFlying then
   begin
-    APosition := AEnemy.GetPhysics.GetOrigin;
+    APosition := FWorld.Describe(AEnemy).Origin;
     Exit(True);
   end;
   Result := FWorld.GetFloorPos(AEnemy, FLOOR_DISTANCE, APosition);
@@ -296,7 +293,7 @@ end;
 
 procedure TD3AIEnemy.SetEnemyPosition;
 var
-  LEnemy: TD3Entity;
+  LEnemy: TObject;
   LEnemyAreaNum, LAreaNum: Integer;
   LPosition, LOrigin: TIdVec3;
   LPath: TAasPath;
@@ -306,7 +303,7 @@ begin
     Exit;
   FLastVisibleReachableEnemyPos := FLastReachableEnemyPos;
   FLastVisibleEnemyEyeOffset := FWorld.Describe(LEnemy).EyeOffset;
-  FLastVisibleEnemyPos := LEnemy.GetPhysics.GetOrigin;
+  FLastVisibleEnemyPos := FWorld.Describe(LEnemy).Origin;
   if not EnemyFloorPos(LEnemy, LPosition) then
   begin
     if IsMovingToEnemy then
@@ -353,7 +350,7 @@ end;
 
 procedure TD3AIEnemy.UpdateEnemyPosition;
 var
-  LEnemy: TD3Entity;
+  LEnemy: TObject;
   LEnemyPosition, LOrigin: TIdVec3;
   LEnemyAreaNum, LAreaNum: Integer;
   LPath: TAasPath;
@@ -386,14 +383,14 @@ begin
   if TD3AISight.CanSee(FWorld, LEye, FWorld.Describe(LEnemy), False) then
   begin
     FOwner.SetFlag(SEnemyVisible, True);
-    if TD3AISight.CheckFov(LEye, LEnemy.GetPhysics.GetOrigin) then
+    if TD3AISight.CheckFov(LEye, FWorld.Describe(LEnemy).Origin) then
       FOwner.SetFlag(SEnemyInFov, True);
     SetEnemyPosition;
   end;
   // the sounds heard in the last frame (gameLocal.GetAlertEntity) are not ported
 end;
 
-procedure TD3AIEnemy.SetEnemy(const ANewEnemy: TD3Entity);
+procedure TD3AIEnemy.SetEnemy(const ANewEnemy: TObject);
 var
   LEnemyAreaNum: Integer;
 begin
@@ -407,8 +404,8 @@ begin
     ClearEnemy
   else if GetEnemy <> ANewEnemy then
   begin
-    FEnemy := TD3EntityPtr.Make(FGame, ANewEnemy);
-    if ANewEnemy.Health <= 0 then
+    FEnemy := FWorld.TrackEntity(ANewEnemy);
+    if FWorld.Describe(ANewEnemy).Health <= 0 then
     begin
       EnemyDead;
       Exit;
@@ -433,7 +430,7 @@ procedure TD3AIEnemy.ClearEnemy;
 begin
   if IsMovingToEnemy then
     FMovement.StopMove(TD3MoveStatus.DestinationNotFound);
-  FEnemy := TD3EntityPtr.Make(FGame, nil);
+  FEnemy := FWorld.TrackEntity(nil);
   FOwner.SetFlag(SEnemyInFov, False);
   FOwner.SetFlag(SEnemyVisible, False);
   FOwner.SetFlag(SEnemyDead, True);
@@ -448,17 +445,17 @@ end;
 
 procedure TD3AIEnemy.CheckEnemyDead;
 var
-  LEnemy: TD3Entity;
+  LEnemy: TObject;
 begin
   LEnemy := GetEnemy;
-  if Assigned(LEnemy) and (LEnemy.Health <= 0) then
+  if Assigned(LEnemy) and (FWorld.Describe(LEnemy).Health <= 0) then
     EnemyDead;
 end;
 
 function TD3AIEnemy.EnemyPositionValid: Boolean;
 var
   LTrace: TD3ShotTrace;
-  LEnemy: TD3Entity;
+  LEnemy: TObject;
 begin
   LEnemy := GetEnemy;
   if not Assigned(LEnemy) then
@@ -473,7 +470,7 @@ end;
 
 function TD3AIEnemy.FaceEnemy: Boolean;
 var
-  LEnemy: TD3Entity;
+  LEnemy: TObject;
 begin
   LEnemy := GetEnemy;
   if not Assigned(LEnemy) then
@@ -482,20 +479,21 @@ begin
     Exit(False);
   end;
   FOwner.TurnToward(FLastVisibleEnemyPos);
-  FMovement.FaceEntity(TD3MoveCommand.FaceEnemy, LEnemy);
+  if LEnemy is TD3Entity then
+    FMovement.FaceEntity(TD3MoveCommand.FaceEnemy, TD3Entity(LEnemy));
   Result := True;
 end;
 
 procedure TD3AIEnemy.LookAtEnemy(const ADuration: Single);
 var
-  LEnemy: TD3Entity;
+  LEnemy: TObject;
   LTime: Integer;
 begin
   LEnemy := GetEnemy;
   LTime := FWorld.GetTime;
-  if (LEnemy <> FFocusEntity.GetEntity(FGame)) or (FFocusTime < LTime) then
+  if (LEnemy <> FWorld.ResolveEntity(FFocusEntity)) or (FFocusTime < LTime) then
   begin
-    FFocusEntity := TD3EntityPtr.Make(FGame, LEnemy);
+    FFocusEntity := FWorld.TrackEntity(LEnemy);
     FAlignHeadTime := LTime;
     FForceAlignHeadTime := LTime + Round(MILLISECONDS_PER_SECOND);
     FOwner.ForceBlink();
@@ -506,23 +504,23 @@ end;
 
 function TD3AIEnemy.EnemyRange: Single;
 var
-  LEnemy: TD3Entity;
+  LEnemy: TObject;
 begin
   LEnemy := GetEnemy;
   if not Assigned(LEnemy) then
     Exit(ID_INFINITY);
-  Result := (LEnemy.GetPhysics.GetOrigin - FOwner.GetEye().Origin).Length;
+  Result := (FWorld.Describe(LEnemy).Origin - FOwner.GetEye().Origin).Length;
 end;
 
 function TD3AIEnemy.EnemyRange2D: Single;
 var
-  LEnemy: TD3Entity;
+  LEnemy: TObject;
   LDelta: TIdVec3;
 begin
   LEnemy := GetEnemy;
   if not Assigned(LEnemy) then
     Exit(ID_INFINITY);
-  LDelta := LEnemy.GetPhysics.GetOrigin - FOwner.GetEye().Origin;
+  LDelta := FWorld.Describe(LEnemy).Origin - FOwner.GetEye().Origin;
   Result := Sqrt(LDelta.X * LDelta.X + LDelta.Y * LDelta.Y);
 end;
 

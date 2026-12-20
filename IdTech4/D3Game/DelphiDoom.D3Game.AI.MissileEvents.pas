@@ -91,7 +91,7 @@ begin
     procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
     var
       LMissile: TD3AIMissile;
-      LEnemy: TD3Entity;
+      LEnemy: TObject;
     begin
       // LaunchProjectile( jointname, enemy, true )
       LMissile := TD3AI(ATarget).Missile;

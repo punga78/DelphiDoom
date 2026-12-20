@@ -104,11 +104,12 @@ type
     /// </summary>
     function TryLastHitCheck(out AResult: Boolean): Boolean;
     /// <summary>
-    ///   The traces of idAI::Event_CanHitEnemyFromJoint: the projectile box goes from inside the monster (from its
-    ///   origin along the view) to the muzzle, then to the point; true if nothing is hit or the target is. The
-    ///   result is the check of this time of the game.
+    ///   The traces of idAI::Event_CanHitEnemyFromJoint: the muzzle is the joint (in the space of the model, at
+    ///   this time) moved by the offset of the model and turned as the monster looks; the projectile box goes from
+    ///   inside the monster (from its origin along the view) to the muzzle, then to the point; true if nothing is
+    ///   hit or the target is. The result is the check of this time of the game.
     /// </summary>
-    function CanHitFromMuzzle(const AMuzzle, AToPosition: TIdVec3; const ATarget: TObject): Boolean;
+    function CanHitFromJoint(const AJointOrigin, AModelOffset, AToPosition: TIdVec3; const ATarget: TObject): Boolean;
     /// <summary>The enemy and where it was last seen (idAI::enemy, lastVisibleEnemyPos); nil: no enemy</summary>
     property EnemySight: TD3EnemySightFunc read FEnemySight write FEnemySight;
     /// <summary>The entityDef of the projectile; empty with none</summary>
@@ -331,15 +332,17 @@ begin
   Result := FWorld.GetTime = FLastHitCheckTime;
 end;
 
-function TD3AIMissile.CanHitFromMuzzle(const AMuzzle, AToPosition: TIdVec3; const ATarget: TObject): Boolean;
+function TD3AIMissile.CanHitFromJoint(const AJointOrigin, AModelOffset, AToPosition: TIdVec3;
+  const ATarget: TObject): Boolean;
 var
   LStart, LMuzzle: TIdVec3;
   LTrace: TD3ShotTrace;
 begin
   FLastHitCheckTime := FWorld.GetTime;
+  LMuzzle := FShooter.GetOrigin + (AJointOrigin + AModelOffset) * FShooter.GetViewAxis * FShooter.GetGravityAxis;
   CreateProjectileClipModel;
   LStart := StartInsideOwner(FShooter.GetOrigin, FProjectileClipBounds);
-  LTrace := FWorld.Translation(LStart, AMuzzle, FProjectileClipModel, TIdMat3.Identity, MASK_SHOT_BOUNDINGBOX,
+  LTrace := FWorld.Translation(LStart, LMuzzle, FProjectileClipModel, TIdMat3.Identity, MASK_SHOT_BOUNDINGBOX,
     FShooter.GetEntity);
   LMuzzle := LTrace.EndPos;
   LTrace := FWorld.Translation(LMuzzle, AToPosition, FProjectileClipModel, TIdMat3.Identity, MASK_SHOT_BOUNDINGBOX,

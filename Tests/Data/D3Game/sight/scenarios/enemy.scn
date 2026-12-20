@@ -1,0 +1,61 @@
+# idAI::SetEnemy, UpdateEnemyPosition, SetEnemyPosition, EnemyPositionValid, ClearEnemy, EnemyDead, the ranges (no AAS) (#255)
+time 3000
+view 0 1 0 -1 0 0 0 0 1
+fov 0.5
+origin 0 10 20 0
+eye 0 40
+actor 1 player
+origin 1 210 -80 4
+eye 1 68
+team 1 0
+health 1 100
+ground 1 1
+range
+range2d
+valid
+setenemy 1
+setenemy 1
+update
+range
+range2d
+# on a step, not on the ground: the floor under him; hidden from the eyes
+origin 1 260 400 30
+ground 1 0
+trace 0.25 world
+trace 0.5 world
+update
+valid
+trace 0.5 world
+valid
+# in the air: no floor, seen
+trace 1 none
+update
+# a flying AI takes his origin
+movetype 3
+update
+movetype 1
+# behind the AI: visible, not in the field of view
+origin 1 10 -300 20
+ground 1 1
+update
+health 1 0
+setenemy 1
+clearenemy
+setenemy 1
+health 1 100
+dead 1
+setenemy 1
+dead 0
+setenemy 1
+setenemy none
+range
+# another enemy: the chatter again
+actor 2 actor
+origin 2 -50 60 0
+eye 2 60
+team 2 0
+health 2 10
+setenemy 2
+setenemy 1
+update
+valid

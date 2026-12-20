@@ -69,10 +69,10 @@ begin
 end;
 
 // an entity of the answer: its number, -1 for none
-function EntityNumberOf(const AEntity: TD3Entity): Integer;
+function EntityNumberOf(const AEntity: TObject): Integer;
 begin
-  if Assigned(AEntity) then
-    Result := AEntity.EntityNumber
+  if AEntity is TD3Entity then
+    Result := TD3Entity(AEntity).EntityNumber
   else
     Result := -1;
 end;

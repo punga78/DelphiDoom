@@ -61,6 +61,10 @@ type
     function GetFloorPos(const AEntity: TObject; const AMaxDistance: Single; out AFloorPos: TIdVec3): Boolean;
     /// <inheritdoc/>
     function OnLadder(const AEntity: TObject): Boolean;
+    /// <inheritdoc/>
+    function TrackEntity(const AEntity: TObject): Integer;
+    /// <inheritdoc/>
+    function ResolveEntity(const AReference: Integer): TObject;
   end;
 
 implementation
@@ -68,7 +72,8 @@ implementation
 uses
   System.SysUtils, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Collision.Types, DelphiDoom.D3Game.ClipModel,
   DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.Dormancy.Intf,
-  DelphiDoom.D3Game.Actor, DelphiDoom.D3Game.Player, DelphiDoom.D3Game.ShotWorld, DelphiDoom.D3Game.Actor.Eyes;
+  DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Actor, DelphiDoom.D3Game.Player, DelphiDoom.D3Game.ShotWorld,
+  DelphiDoom.D3Game.Actor.Eyes;
 
 const
   STeamKey = 'team';
@@ -207,6 +212,29 @@ function TD3GameSightWorld.OnLadder(const AEntity: TObject): Boolean;
 begin
   // the ladders of idPhysics_Player are not ported
   Result := False;
+end;
+
+function TD3GameSightWorld.TrackEntity(const AEntity: TObject): Integer;
+begin
+  if AEntity is TD3Entity then
+    Result := TD3EntityPtr.Make(FGame, TD3Entity(AEntity)).Value
+  else
+    Result := 0;
+end;
+
+function TD3GameSightWorld.ResolveEntity(const AReference: Integer): TObject;
+var
+  LNumber: Integer;
+  LEntity: TD3Entity;
+begin
+  // idEntityPtr::GetEntity: the spawn id of the number must be the one of the reference
+  Result := nil;
+  if AReference = 0 then
+    Exit;
+  LNumber := AReference and (D3_MAX_GENTITIES - 1);
+  LEntity := FGame.GetEntityByNumber(LNumber);
+  if Assigned(LEntity) and (TD3EntityPtr.Make(FGame, LEntity).Value = AReference) then
+    Result := LEntity;
 end;
 
 end.

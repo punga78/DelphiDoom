@@ -255,7 +255,7 @@ begin
   if Assigned(Game) then
   begin
     FMissile := TD3AIMissile.Create(TD3GameShotWorld.Create(Game, World), CreateShooter);
-    FEnemy := TD3AIEnemy.Create(Game, TD3GameSightWorld.Create(Game, World), FMovement, CreateEnemyOwner);
+    FEnemy := TD3AIEnemy.Create(TD3GameSightWorld.Create(Game, World), FMovement, CreateEnemyOwner);
     LSelf := Self;
     FMissile.EnemySight :=
       function(out ALastVisiblePos: TIdVec3): TObject
@@ -267,10 +267,15 @@ begin
 end;
 
 function TD3AI.EnemyOf: TD3Entity;
+var
+  LEnemy: TObject;
 begin
   Result := nil;
-  if Assigned(FEnemy) then
-    Result := FEnemy.GetEnemy;
+  if not Assigned(FEnemy) then
+    Exit;
+  LEnemy := FEnemy.GetEnemy;
+  if LEnemy is TD3Entity then
+    Result := TD3Entity(LEnemy);
 end;
 
 function TD3AI.HasEnemy: Boolean;
@@ -350,9 +355,7 @@ begin
   LMuzzle.Zero;
   LAxis := TIdMat3.Identity;
   GetJointTransform(LJoint, Game.GetTime, LMuzzle, LAxis);
-  LMuzzle := GetPhysics.GetOrigin + (LMuzzle + ModelOffset) * ViewAxis *
-    TD3ActorShooter.GravityAxis(TD3ActorEyes.GravityNormal(Self));
-  Result := FMissile.CanHitFromMuzzle(LMuzzle, TD3ActorEyes.EyePosition(LEnemy), LEnemy);
+  Result := FMissile.CanHitFromJoint(LMuzzle, ModelOffset, TD3ActorEyes.EyePosition(LEnemy), LEnemy);
 end;
 
 function TD3AI.CreateShooter: ID3MissileShooter;

@@ -92,7 +92,8 @@ var
   LEngine: TD3Engine;
   LArgs: TIdCmdArgs;
   LIndex, LEnemyFrame, LFirstShotFrame, LOthers: Integer;
-  LEntity, LPlayer, LEnemy: TD3Entity;
+  LEntity, LPlayer: TD3Entity;
+  LEnemy: TObject;
   LTurret: TD3AI;
   LSeen: TIdVec3;
 begin
