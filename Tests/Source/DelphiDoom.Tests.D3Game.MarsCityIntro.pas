@@ -32,8 +32,9 @@ type
     /// <summary>The relay that starts the camera of the intro</summary>
     const RelayName = 'trigger_relay_21';
     /// <summary>
-    ///   Runs the first frame (call it after <c>Init</c> with the map) and cancels the start of the intro: the player
-    ///   stays free and the world runs as before the physics of the player, one frame later
+    ///   Runs the first frame (call it after <c>Init</c> with the map) and cancels the delayed action of the relay: the
+    ///   camera of the intro never starts and the player stays free. What the trigger did at the first frame stays:
+    ///   it removed itself, the fade to black (trigger_fade_3) and its other targets happened
     /// </summary>
     class procedure Cancel(const AEngine: TD3Engine); static;
   end;
