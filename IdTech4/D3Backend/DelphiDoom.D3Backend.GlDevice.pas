@@ -121,6 +121,28 @@ type
     procedure DepthBounds(const AMinimum, AMaximum: Double);
     /// <summary>glColor3f</summary>
     procedure Color3f(const ARed, AGreen, ABlue: Single);
+    // slice 4: the ARB programs and the uploads of the images
+    /// <summary>glGetError</summary>
+    function GetError: Cardinal;
+    /// <summary>glGetIntegerv</summary>
+    procedure GetIntegerv(const AName: Cardinal; const AValues: PInteger);
+    /// <summary>glGetString as an 8 bit text, empty for nil</summary>
+    function GetString(const AName: Cardinal): AnsiString;
+    /// <summary>glProgramStringARB</summary>
+    procedure ProgramString(const ATarget, AFormat: Cardinal; const ALength: Integer; const AText: Pointer);
+    /// <summary>glGenTextures</summary>
+    procedure GenTextures(const ACount: Integer; const ATextures: PCardinal);
+    /// <summary>glDeleteTextures</summary>
+    procedure DeleteTextures(const ACount: Integer; const ATextures: PCardinal);
+    /// <summary>glTexImage2D</summary>
+    procedure TexImage2D(const ATarget: Cardinal; const ALevel, AInternalFormat, AWidth, AHeight, ABorder: Integer;
+      const AFormat, AType: Cardinal; const APixels: Pointer);
+    /// <summary>glTexParameterf</summary>
+    procedure TexParameterf(const ATarget, AName: Cardinal; const AParameter: Single);
+    /// <summary>glTexParameteri</summary>
+    procedure TexParameteri(const ATarget, AName: Cardinal; const AParameter: Integer);
+    /// <summary>glTexParameterfv</summary>
+    procedure TexParameterfv(const ATarget, AName: Cardinal; const AParameters: PSingle);
   end;
 
 implementation
@@ -363,6 +385,63 @@ end;
 procedure TD3GlDevice.Color3f(const ARed, AGreen, ABlue: Single);
 begin
   glColor3f(ARed, AGreen, ABlue);
+end;
+
+function TD3GlDevice.GetError: Cardinal;
+begin
+  Result := glGetError();
+end;
+
+procedure TD3GlDevice.GetIntegerv(const AName: Cardinal; const AValues: PInteger);
+begin
+  glGetIntegerv(AName, PGLint(AValues));
+end;
+
+function TD3GlDevice.GetString(const AName: Cardinal): AnsiString;
+var
+  LText: PAnsiChar;
+begin
+  LText := PAnsiChar(glGetString(AName));
+  if Assigned(LText) then
+    Result := AnsiString(LText)
+  else
+    Result := '';
+end;
+
+procedure TD3GlDevice.ProgramString(const ATarget, AFormat: Cardinal; const ALength: Integer; const AText: Pointer);
+begin
+  glProgramStringARB(ATarget, AFormat, ALength, AText);
+end;
+
+procedure TD3GlDevice.GenTextures(const ACount: Integer; const ATextures: PCardinal);
+begin
+  glGenTextures(ACount, PGLuint(ATextures));
+end;
+
+procedure TD3GlDevice.DeleteTextures(const ACount: Integer; const ATextures: PCardinal);
+begin
+  glDeleteTextures(ACount, PGLuint(ATextures));
+end;
+
+procedure TD3GlDevice.TexImage2D(const ATarget: Cardinal; const ALevel, AInternalFormat, AWidth, AHeight,
+  ABorder: Integer; const AFormat, AType: Cardinal; const APixels: Pointer);
+begin
+  glTexImage2D(ATarget, ALevel, AInternalFormat, AWidth, AHeight, ABorder, AFormat, AType, APixels);
+end;
+
+procedure TD3GlDevice.TexParameterf(const ATarget, AName: Cardinal; const AParameter: Single);
+begin
+  glTexParameterf(ATarget, AName, AParameter);
+end;
+
+procedure TD3GlDevice.TexParameteri(const ATarget, AName: Cardinal; const AParameter: Integer);
+begin
+  glTexParameteri(ATarget, AName, AParameter);
+end;
+
+procedure TD3GlDevice.TexParameterfv(const ATarget, AName: Cardinal; const AParameters: PSingle);
+begin
+  glTexParameterfv(ATarget, AName, PGLfloat(AParameters));
 end;
 
 end.

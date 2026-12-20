@@ -1,0 +1,129 @@
+# idImage::GenerateImage: the internal format of every depth and kind of pixels, the downsizes, the hardware limit, the mip
+# maps of a clamped border, the red in alpha of the normal maps, the filters, the anisotropy and the LOD bias.
+image 0 picture
+# depth 0 specular, 1 diffuse (with and without alpha), 2 default, 3 bump, 4 high quality
+generate 0 8 8 2 1 0 0 random 1
+dump 0
+generate 0 8 8 2 1 0 1 opaque 2
+dump 0
+generate 0 8 8 2 1 0 1 random 3
+dump 0
+generate 0 8 8 2 1 0 2 opaque 4
+dump 0
+generate 0 8 8 2 1 0 2 intensity 5
+dump 0
+generate 0 8 8 2 1 0 2 grayalpha 6
+dump 0
+generate 0 8 8 2 1 0 3 random 7
+dump 0
+generate 0 4 2 2 1 0 4 opaque 8
+dump 0
+generate 0 4 2 2 1 0 4 intensity 9
+dump 0
+generate 0 4 2 2 1 0 4 random 10
+dump 0
+generate 0 4 4 2 1 0 4 zeroalpha 11
+dump 0
+generate 0 4 4 2 1 0 4 mono 12
+dump 0
+# without compression
+config compression=0
+generate 0 4 4 2 1 0 0 random 13
+dump 0
+generate 0 4 4 2 1 0 1 opaque 14
+dump 0
+generate 0 4 4 2 1 0 1 random 15
+dump 0
+generate 0 4 4 2 1 0 2 opaque 16
+dump 0
+generate 0 4 4 2 1 0 2 intensity 17
+dump 0
+generate 0 4 4 2 1 0 2 grayalpha 18
+dump 0
+generate 0 4 4 2 1 0 2 random 19
+dump 0
+cvar allformats 0
+generate 0 4 4 2 1 0 2 intensity 20
+dump 0
+generate 0 4 4 2 1 0 2 grayalpha 21
+dump 0
+cvar allformats 1
+config compression=1
+cvar usecompression 0
+generate 0 4 4 2 1 0 1 random 22
+dump 0
+generate 0 4 4 2 1 0 3 random 23
+dump 0
+cvar usecompression 1
+cvar normalcompression 0
+generate 0 4 4 2 1 0 3 random 24
+dump 0
+cvar normalcompression 2
+# the downsizes: image_downSize with and without allowDownSize, image_forceDownSize, specular and bump limits
+cvar downsize 1
+cvar downsizelimit 4
+generate 0 16 8 2 1 0 4 random 25
+dump 0
+generate 0 16 8 2 0 0 4 random 26
+dump 0
+cvar forcedownsize 1
+generate 0 16 8 2 0 0 4 random 27
+dump 0
+cvar forcedownsize 0
+cvar downsizelimit 0
+generate 0 512 2 2 1 0 4 opaque 28
+dump 0
+cvar downsize 0
+cvar downsizespecular 1
+cvar downsizespecularlimit 2
+generate 0 8 8 2 1 0 0 random 29
+dump 0
+cvar downsizespecular 0
+cvar downsizebump 1
+cvar downsizebumplimit 0
+generate 0 128 4 2 1 0 3 random 30
+dump 0
+cvar downsizebump 0
+# the hardware limit halves both sides
+config maxsize=4
+generate 0 16 2 2 1 0 4 random 31
+dump 0
+config maxsize=2048
+# not a power of two: common->Error after the purge
+generate 0 6 4 2 1 0 4 random 32
+dump 0
+# the wraps: clamp, border, zero (the border kept in the mip maps), zero alpha
+generate 0 8 8 2 1 1 4 random 33
+generate 0 8 8 2 1 2 4 random 34
+generate 0 8 8 2 1 3 4 random 35
+generate 0 8 8 2 1 4 4 random 36
+generate 0 8 1 2 1 3 4 random 37
+generate 0 1 8 2 1 3 4 random 38
+dump 0
+# the filters, the anisotropy and the LOD bias
+generate 0 2 2 0 1 0 4 random 39
+generate 0 2 2 1 1 0 4 random 40
+cvar minfilter 0x2700
+cvar maxfilter 0x2600
+cvar anisotropy 8
+cvar lodbias -0.5
+generate 0 2 2 2 1 0 4 random 41
+generate 0 2 2 1 1 0 4 random 42
+config aniso=0 lodbias=0
+generate 0 2 2 2 1 0 4 random 43
+config aniso=1 lodbias=1
+# the colours of the mip levels of a diffuse map
+cvar colormips 1
+generate 0 16 16 2 1 0 1 random 44
+generate 0 16 16 2 1 0 4 random 45
+cvar colormips 0
+# a 1 x 1 image has no mip map
+generate 0 1 1 2 1 0 4 random 46
+dump 0
+# without a context only the parameters are kept
+config initialized=0
+generate 0 8 8 1 0 1 1 random 47
+dump 0
+bind 0
+dump 0
+config initialized=1

@@ -1,0 +1,52 @@
+# idImage::Bind and PurgeImage on several units: the kind of texture enabled and disabled only on the units of the fixed
+# pipeline, the bound textures forgotten by a purge, a bind without a texture loads again; GL_CheckErrors with and without
+# r_ignoreGLErrors.
+config units=2 imageunits=8
+image 0 _white
+image 1 _normalCubeMap
+image 2 picture
+bind 0
+tmu 1
+bind 1
+bind 0
+tmu 3
+bind 0
+bind 1
+tmu 0
+bind 0
+generate 2 4 4 2 1 0 4 random 1
+tmu 1
+bind 2
+purge 0
+dump 0
+tmu 0
+bind 2
+bind 0
+dump 0
+purge 2
+bind 2
+# the errors that GL has pending after an upload
+answer error 0x501
+answer error 0x502
+generate 2 4 4 2 1 0 4 random 2
+cvar ignoreerrors 0
+answer error 0x500
+answer error 0x503
+answer error 0x504
+answer error 0x505
+answer error 0x9999
+generate 2 4 4 2 1 0 4 random 3
+answer error 0x502
+answer error 0x502
+answer error 0x502
+answer error 0x502
+answer error 0x502
+answer error 0x502
+answer error 0x502
+answer error 0x502
+answer error 0x502
+answer error 0x502
+answer error 0x502
+generate 2 2 2 2 1 0 4 random 4
+dump 2
+tmu 9

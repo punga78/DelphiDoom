@@ -1,0 +1,750 @@
+> image 0 picture
+> generate 0 8 8 2 1 0 0 random 1
+glGenTextures(1,ptr)
+glEnable($0DE1)
+glBindTexture($0DE1,1)
+glTexImage2D($0DE1,0,33776,8,8,0,$1908,$1401,h:333899d1b36ec8d0/256)
+glTexImage2D($0DE1,1,33776,4,4,0,$1908,$1401,h:d2dba6a09d5a654f/64)
+glTexImage2D($0DE1,2,33776,2,2,0,$1908,$1401,h:2fccb213f44e1f10/16)
+glTexImage2D($0DE1,3,33776,1,1,0,$1908,$1401,h:f1ed479171e8bcc0/4)
+glTexParameterf($0DE1,$2801,#461C0C00)
+glTexParameterf($0DE1,$2800,#46180400)
+glTexParameterf($0DE1,$84FE,#3F800000)
+glTexParameterf($0DE1,$8501,#00000000)
+glTexParameterf($0DE1,$2802,#46240400)
+glTexParameterf($0DE1,$2803,#46240400)
+glGetError()
+> dump 0
+IMAGE 0 texnum=1 type=1 format=33776 mono=0 upload=8x8 defaulted=0 filter=2 repeat=0 depth=0
+> generate 0 8 8 2 1 0 1 opaque 2
+glDeleteTextures(1,h:ad2aca7747985764/4)
+glGenTextures(1,ptr)
+glBindTexture($0DE1,2)
+glTexImage2D($0DE1,0,33776,8,8,0,$1908,$1401,h:9d5b15ce4acc53ec/256)
+glTexImage2D($0DE1,1,33776,4,4,0,$1908,$1401,h:b9d3d7d0b625405a/64)
+glTexImage2D($0DE1,2,33776,2,2,0,$1908,$1401,h:ca11df5a3363dbf2/16)
+glTexImage2D($0DE1,3,33776,1,1,0,$1908,$1401,h:acaca00129d42bf5/4)
+glTexParameterf($0DE1,$2801,#461C0C00)
+glTexParameterf($0DE1,$2800,#46180400)
+glTexParameterf($0DE1,$84FE,#3F800000)
+glTexParameterf($0DE1,$8501,#00000000)
+glTexParameterf($0DE1,$2802,#46240400)
+glTexParameterf($0DE1,$2803,#46240400)
+glGetError()
+> dump 0
+IMAGE 0 texnum=2 type=1 format=33776 mono=0 upload=8x8 defaulted=0 filter=2 repeat=0 depth=1
+> generate 0 8 8 2 1 0 1 random 3
+glDeleteTextures(1,h:8d1ace904a398d17/4)
+glGenTextures(1,ptr)
+glBindTexture($0DE1,3)
+glTexImage2D($0DE1,0,33778,8,8,0,$1908,$1401,h:9a9321940e086515/256)
+glTexImage2D($0DE1,1,33778,4,4,0,$1908,$1401,h:7faf2ca2fa92e6b2/64)
+glTexImage2D($0DE1,2,33778,2,2,0,$1908,$1401,h:d66926d2583e14dc/16)
+glTexImage2D($0DE1,3,33778,1,1,0,$1908,$1401,h:5b1a0a5839ddb04b/4)
+glTexParameterf($0DE1,$2801,#461C0C00)
+glTexParameterf($0DE1,$2800,#46180400)
+glTexParameterf($0DE1,$84FE,#3F800000)
+glTexParameterf($0DE1,$8501,#00000000)
+glTexParameterf($0DE1,$2802,#46240400)
+glTexParameterf($0DE1,$2803,#46240400)
+glGetError()
+> dump 0
+IMAGE 0 texnum=3 type=1 format=33778 mono=0 upload=8x8 defaulted=0 filter=2 repeat=0 depth=1
+> generate 0 8 8 2 1 0 2 opaque 4
+glDeleteTextures(1,h:ed202287f403d086/4)
+glGenTextures(1,ptr)
+glBindTexture($0DE1,4)
+glTexImage2D($0DE1,0,33776,8,8,0,$1908,$1401,h:28ca198621bf660d/256)
+glTexImage2D($0DE1,1,33776,4,4,0,$1908,$1401,h:e7e8fbf793798d39/64)
+glTexImage2D($0DE1,2,33776,2,2,0,$1908,$1401,h:b847dea6888c9ec7/16)
+glTexImage2D($0DE1,3,33776,1,1,0,$1908,$1401,h:8e120754e29e577a/4)
+glTexParameterf($0DE1,$2801,#461C0C00)
+glTexParameterf($0DE1,$2800,#46180400)
+glTexParameterf($0DE1,$84FE,#3F800000)
+glTexParameterf($0DE1,$8501,#00000000)
+glTexParameterf($0DE1,$2802,#46240400)
+glTexParameterf($0DE1,$2803,#46240400)
+glGetError()
+> dump 0
+IMAGE 0 texnum=4 type=1 format=33776 mono=0 upload=8x8 defaulted=0 filter=2 repeat=0 depth=2
+> generate 0 8 8 2 1 0 2 intensity 5
+glDeleteTextures(1,h:cd3ac65e44f721b1/4)
+glGenTextures(1,ptr)
+glBindTexture($0DE1,5)
+glTexImage2D($0DE1,0,33778,8,8,0,$1908,$1401,h:fd1522973d41e6f5/256)
+glTexImage2D($0DE1,1,33778,4,4,0,$1908,$1401,h:b7f542901b677af5/64)
+glTexImage2D($0DE1,2,33778,2,2,0,$1908,$1401,h:4c40dc16f6224931/16)
+glTexImage2D($0DE1,3,33778,1,1,0,$1908,$1401,h:a23231f5c221d661/4)
+glTexParameterf($0DE1,$2801,#461C0C00)
+glTexParameterf($0DE1,$2800,#46180400)
+glTexParameterf($0DE1,$84FE,#3F800000)
+glTexParameterf($0DE1,$8501,#00000000)
+glTexParameterf($0DE1,$2802,#46240400)
+glTexParameterf($0DE1,$2803,#46240400)
+glGetError()
+> dump 0
+IMAGE 0 texnum=5 type=1 format=33778 mono=1 upload=8x8 defaulted=0 filter=2 repeat=0 depth=2
+> generate 0 8 8 2 1 0 2 grayalpha 6
+glDeleteTextures(1,h:2d401a55eec16520/4)
+glGenTextures(1,ptr)
+glBindTexture($0DE1,6)
+glTexImage2D($0DE1,0,33778,8,8,0,$1908,$1401,h:c27b700bd5c5c73e/256)
+glTexImage2D($0DE1,1,33778,4,4,0,$1908,$1401,h:772f429be781258b/64)
+glTexImage2D($0DE1,2,33778,2,2,0,$1908,$1401,h:47159b53d5771063/16)
+glTexImage2D($0DE1,3,33778,1,1,0,$1908,$1401,h:a4327261810e34af/4)
+glTexParameterf($0DE1,$2801,#461C0C00)
+glTexParameterf($0DE1,$2800,#46180400)
+glTexParameterf($0DE1,$84FE,#3F800000)
+glTexParameterf($0DE1,$8501,#00000000)
+glTexParameterf($0DE1,$2802,#46240400)
+glTexParameterf($0DE1,$2803,#46240400)
+glGetError()
+> dump 0
+IMAGE 0 texnum=6 type=1 format=33778 mono=1 upload=8x8 defaulted=0 filter=2 repeat=0 depth=2
+> generate 0 8 8 2 1 0 3 random 7
+glDeleteTextures(1,h:0d301e6ef1629ad3/4)
+glGenTextures(1,ptr)
+glBindTexture($0DE1,7)
+glTexImage2D($0DE1,0,33779,8,8,0,$1908,$1401,h:8749926a14ffc4cb/256)
+glTexImage2D($0DE1,1,33779,4,4,0,$1908,$1401,h:4e5a0fab37fcca28/64)
+glTexImage2D($0DE1,2,33779,2,2,0,$1908,$1401,h:eb5fce18f4d03d48/16)
+glTexImage2D($0DE1,3,33779,1,1,0,$1908,$1401,h:67eda27e8aef644c/4)
+glTexParameterf($0DE1,$2801,#461C0C00)
+glTexParameterf($0DE1,$2800,#46180400)
+glTexParameterf($0DE1,$84FE,#3F800000)
+glTexParameterf($0DE1,$8501,#00000000)
+glTexParameterf($0DE1,$2802,#46240400)
+glTexParameterf($0DE1,$2803,#46240400)
+glGetError()
+> dump 0
+IMAGE 0 texnum=7 type=1 format=33779 mono=0 upload=8x8 defaulted=0 filter=2 repeat=0 depth=3
+> generate 0 4 2 2 1 0 4 opaque 8
+glDeleteTextures(1,h:6d3572669b2cde42/4)
+glGenTextures(1,ptr)
+glBindTexture($0DE1,8)
+glTexImage2D($0DE1,0,32849,4,2,0,$1908,$1401,h:1f856bb6a82e84eb/32)
+glTexImage2D($0DE1,1,32849,2,1,0,$1908,$1401,h:ce728dcf7168bcdd/8)
+glTexImage2D($0DE1,2,32849,1,1,0,$1908,$1401,h:c3c67c58755c082a/4)
+glTexParameterf($0DE1,$2801,#461C0C00)
+glTexParameterf($0DE1,$2800,#46180400)
+glTexParameterf($0DE1,$84FE,#3F800000)
+glTexParameterf($0DE1,$8501,#00000000)
+glTexParameterf($0DE1,$2802,#46240400)
+glTexParameterf($0DE1,$2803,#46240400)
+glGetError()
+> dump 0
+IMAGE 0 texnum=8 type=1 format=32849 mono=0 upload=4x2 defaulted=0 filter=2 repeat=0 depth=4
+> generate 0 4 2 2 1 0 4 intensity 9
+glDeleteTextures(1,h:4cfad6c24f7bf87d/4)
+glGenTextures(1,ptr)
+glBindTexture($0DE1,9)
+glTexImage2D($0DE1,0,32843,4,2,0,$1908,$1401,h:bbb69aa4f031b32d/32)
+glTexImage2D($0DE1,1,32843,2,1,0,$1908,$1401,h:681f8e348ecd44a5/8)
+glTexImage2D($0DE1,2,32843,1,1,0,$1908,$1401,h:52be39e0f59b06b5/4)
+glTexParameterf($0DE1,$2801,#461C0C00)
+glTexParameterf($0DE1,$2800,#46180400)
+glTexParameterf($0DE1,$84FE,#3F800000)
+glTexParameterf($0DE1,$8501,#00000000)
+glTexParameterf($0DE1,$2802,#46240400)
+glTexParameterf($0DE1,$2803,#46240400)
+glGetError()
+> dump 0
+IMAGE 0 texnum=9 type=1 format=32843 mono=1 upload=4x2 defaulted=0 filter=2 repeat=0 depth=4
+> generate 0 4 2 2 1 0 4 random 10
+glDeleteTextures(1,h:ad002ab9f9463bec/4)
+glGenTextures(1,ptr)
+glBindTexture($0DE1,10)
+glTexImage2D($0DE1,0,32856,4,2,0,$1908,$1401,h:9df23f78033ac31d/32)
+glTexImage2D($0DE1,1,32856,2,1,0,$1908,$1401,h:0c2debbb047f7739/8)
+glTexImage2D($0DE1,2,32856,1,1,0,$1908,$1401,h:ac35f326a549cd67/4)
+glTexParameterf($0DE1,$2801,#461C0C00)
+glTexParameterf($0DE1,$2800,#46180400)
+glTexParameterf($0DE1,$84FE,#3F800000)
+glTexParameterf($0DE1,$8501,#00000000)
+glTexParameterf($0DE1,$2802,#46240400)
+glTexParameterf($0DE1,$2803,#46240400)
+glGetError()
+> dump 0
+IMAGE 0 texnum=10 type=1 format=32856 mono=0 upload=4x2 defaulted=0 filter=2 repeat=0 depth=4
+> generate 0 4 4 2 1 0 4 zeroalpha 11
+glDeleteTextures(1,h:8cf02ed2fbe7719f/4)
+glGenTextures(1,ptr)
+glBindTexture($0DE1,11)
+glTexImage2D($0DE1,0,32849,4,4,0,$1908,$1401,h:2074a1d6afb015e5/64)
+glTexImage2D($0DE1,1,32849,2,2,0,$1908,$1401,h:b3751b48bfe37512/16)
+glTexImage2D($0DE1,2,32849,1,1,0,$1908,$1401,h:880e71122e23fb93/4)
+glTexParameterf($0DE1,$2801,#461C0C00)
+glTexParameterf($0DE1,$2800,#46180400)
+glTexParameterf($0DE1,$84FE,#3F800000)
+glTexParameterf($0DE1,$8501,#00000000)
+glTexParameterf($0DE1,$2802,#46240400)
+glTexParameterf($0DE1,$2803,#46240400)
+glGetError()
+> dump 0
+IMAGE 0 texnum=11 type=1 format=32849 mono=0 upload=4x4 defaulted=0 filter=2 repeat=0 depth=4
+> generate 0 4 4 2 1 0 4 mono 12
+glDeleteTextures(1,h:ecf582caa5b1b50e/4)
+glGenTextures(1,ptr)
+glBindTexture($0DE1,12)
+glTexImage2D($0DE1,0,32849,4,4,0,$1908,$1401,h:812612a705c2efbe/64)
+glTexImage2D($0DE1,1,32849,2,2,0,$1908,$1401,h:c3270c221ce2f7a2/16)
+glTexImage2D($0DE1,2,32849,1,1,0,$1908,$1401,h:8d2193940e25ee1c/4)
+glTexParameterf($0DE1,$2801,#461C0C00)
+glTexParameterf($0DE1,$2800,#46180400)
+glTexParameterf($0DE1,$84FE,#3F800000)
+glTexParameterf($0DE1,$8501,#00000000)
+glTexParameterf($0DE1,$2802,#46240400)
+glTexParameterf($0DE1,$2803,#46240400)
+glGetError()
+> dump 0
+IMAGE 0 texnum=12 type=1 format=32849 mono=1 upload=4x4 defaulted=0 filter=2 repeat=0 depth=4
+> config compression=0
+> generate 0 4 4 2 1 0 0 random 13
+glDeleteTextures(1,h:cd1026a0f6a50639/4)
+glGenTextures(1,ptr)
+glBindTexture($0DE1,13)
+glTexImage2D($0DE1,0,32848,4,4,0,$1908,$1401,h:51006e3774ad4050/64)
+glTexImage2D($0DE1,1,32848,2,2,0,$1908,$1401,h:d39b1e77861a0618/16)
+glTexImage2D($0DE1,2,32848,1,1,0,$1908,$1401,h:de4b00f64b2dc8d6/4)
+glTexParameterf($0DE1,$2801,#461C0C00)
+glTexParameterf($0DE1,$2800,#46180400)
+glTexParameterf($0DE1,$84FE,#3F800000)
+glTexParameterf($0DE1,$8501,#00000000)
+glTexParameterf($0DE1,$2802,#46240400)
+glTexParameterf($0DE1,$2803,#46240400)
+glGetError()
+> dump 0
+IMAGE 0 texnum=13 type=1 format=32848 mono=0 upload=4x4 defaulted=0 filter=2 repeat=0 depth=0
+> generate 0 4 4 2 1 0 1 opaque 14
+glDeleteTextures(1,h:2d157a98a06f49a8/4)
+glGenTextures(1,ptr)
+glBindTexture($0DE1,14)
+glTexImage2D($0DE1,0,32848,4,4,0,$1908,$1401,h:134d068fe27d4760/64)
+glTexImage2D($0DE1,1,32848,2,2,0,$1908,$1401,h:346092461af71266/16)
+glTexImage2D($0DE1,2,32848,1,1,0,$1908,$1401,h:e1d523e3ab2652cd/4)
+glTexParameterf($0DE1,$2801,#461C0C00)
+glTexParameterf($0DE1,$2800,#46180400)
+glTexParameterf($0DE1,$84FE,#3F800000)
+glTexParameterf($0DE1,$8501,#00000000)
+glTexParameterf($0DE1,$2802,#46240400)
+glTexParameterf($0DE1,$2803,#46240400)
+glGetError()
+> dump 0
+IMAGE 0 texnum=14 type=1 format=32848 mono=0 upload=4x4 defaulted=0 filter=2 repeat=0 depth=1
+> generate 0 4 4 2 1 0 1 random 15
+glDeleteTextures(1,h:0d057eb1a3107f5b/4)
+glGenTextures(1,ptr)
+glBindTexture($0DE1,15)
+glTexImage2D($0DE1,0,32854,4,4,0,$1908,$1401,h:b5e4c4da2cc2da7f/64)
+glTexImage2D($0DE1,1,32854,2,2,0,$1908,$1401,h:7710be2487d43968/16)
+glTexImage2D($0DE1,2,32854,1,1,0,$1908,$1401,h:3a3ad9de255ae4bf/4)
+glTexParameterf($0DE1,$2801,#461C0C00)
+glTexParameterf($0DE1,$2800,#46180400)
+glTexParameterf($0DE1,$84FE,#3F800000)
+glTexParameterf($0DE1,$8501,#00000000)
+glTexParameterf($0DE1,$2802,#46240400)
+glTexParameterf($0DE1,$2803,#46240400)
+glGetError()
+> dump 0
+IMAGE 0 texnum=15 type=1 format=32854 mono=0 upload=4x4 defaulted=0 filter=2 repeat=0 depth=1
+> generate 0 4 4 2 1 0 2 opaque 16
+glDeleteTextures(1,h:6d0ad2a94cdac2ca/4)
+glGenTextures(1,ptr)
+glBindTexture($0DE1,16)
+glTexImage2D($0DE1,0,32848,4,4,0,$1908,$1401,h:16eb9421d6b0e51c/64)
+glTexImage2D($0DE1,1,32848,2,2,0,$1908,$1401,h:de236ca23a0050fc/16)
+glTexImage2D($0DE1,2,32848,1,1,0,$1908,$1401,h:b74996f016c7255a/4)
+glTexParameterf($0DE1,$2801,#461C0C00)
+glTexParameterf($0DE1,$2800,#46180400)
+glTexParameterf($0DE1,$84FE,#3F800000)
+glTexParameterf($0DE1,$8501,#00000000)
+glTexParameterf($0DE1,$2802,#46240400)
+glTexParameterf($0DE1,$2803,#46240400)
+glGetError()
+> dump 0
+IMAGE 0 texnum=16 type=1 format=32848 mono=0 upload=4x4 defaulted=0 filter=2 repeat=0 depth=2
+> generate 0 4 4 2 1 0 2 intensity 17
+glDeleteTextures(1,h:4cd037050129dd05/4)
+glGenTextures(1,ptr)
+glBindTexture($0DE1,17)
+glTexImage2D($0DE1,0,32843,4,4,0,$1908,$1401,h:c8f90a3291b66e95/64)
+glTexImage2D($0DE1,1,32843,2,2,0,$1908,$1401,h:5bf623e5f333c7f1/16)
+glTexImage2D($0DE1,2,32843,1,1,0,$1908,$1401,h:5b1b9854c60a18b5/4)
+glTexParameterf($0DE1,$2801,#461C0C00)
+glTexParameterf($0DE1,$2800,#46180400)
+glTexParameterf($0DE1,$84FE,#3F800000)
+glTexParameterf($0DE1,$8501,#00000000)
+glTexParameterf($0DE1,$2802,#46240400)
+glTexParameterf($0DE1,$2803,#46240400)
+glGetError()
+> dump 0
+IMAGE 0 texnum=17 type=1 format=32843 mono=1 upload=4x4 defaulted=0 filter=2 repeat=0 depth=2
+> generate 0 4 4 2 1 0 2 grayalpha 18
+glDeleteTextures(1,h:acd58afcaaf42074/4)
+glGenTextures(1,ptr)
+glBindTexture($0DE1,18)
+glTexImage2D($0DE1,0,32837,4,4,0,$1908,$1401,h:a5dd7a00927c4cbf/64)
+glTexImage2D($0DE1,1,32837,2,2,0,$1908,$1401,h:eaa56199926c7ae5/16)
+glTexImage2D($0DE1,2,32837,1,1,0,$1908,$1401,h:9d8681ad2b3b02da/4)
+glTexParameterf($0DE1,$2801,#461C0C00)
+glTexParameterf($0DE1,$2800,#46180400)
+glTexParameterf($0DE1,$84FE,#3F800000)
+glTexParameterf($0DE1,$8501,#00000000)
+glTexParameterf($0DE1,$2802,#46240400)
+glTexParameterf($0DE1,$2803,#46240400)
+glGetError()
+> dump 0
+IMAGE 0 texnum=18 type=1 format=32837 mono=1 upload=4x4 defaulted=0 filter=2 repeat=0 depth=2
+> generate 0 4 4 2 1 0 2 random 19
+glDeleteTextures(1,h:8cc58f15ad955627/4)
+glGenTextures(1,ptr)
+glBindTexture($0DE1,19)
+glTexImage2D($0DE1,0,32854,4,4,0,$1908,$1401,h:c8ead468d9c3fcfb/64)
+glTexImage2D($0DE1,1,32854,2,2,0,$1908,$1401,h:aefdc68dfa32e3c7/16)
+glTexImage2D($0DE1,2,32854,1,1,0,$1908,$1401,h:87a6df949bd9fcad/4)
+glTexParameterf($0DE1,$2801,#461C0C00)
+glTexParameterf($0DE1,$2800,#46180400)
+glTexParameterf($0DE1,$84FE,#3F800000)
+glTexParameterf($0DE1,$8501,#00000000)
+glTexParameterf($0DE1,$2802,#46240400)
+glTexParameterf($0DE1,$2803,#46240400)
+glGetError()
+> dump 0
+IMAGE 0 texnum=19 type=1 format=32854 mono=0 upload=4x4 defaulted=0 filter=2 repeat=0 depth=2
+> cvar allformats 0
+> generate 0 4 4 2 1 0 2 intensity 20
+glDeleteTextures(1,h:eccae30d575f9996/4)
+glGenTextures(1,ptr)
+glBindTexture($0DE1,20)
+glTexImage2D($0DE1,0,32854,4,4,0,$1908,$1401,h:5c033ade219f8d51/64)
+glTexImage2D($0DE1,1,32854,2,2,0,$1908,$1401,h:a5b1aeccd6dd7de1/16)
+glTexImage2D($0DE1,2,32854,1,1,0,$1908,$1401,h:1dbc2508a9555d31/4)
+glTexParameterf($0DE1,$2801,#461C0C00)
+glTexParameterf($0DE1,$2800,#46180400)
+glTexParameterf($0DE1,$84FE,#3F800000)
+glTexParameterf($0DE1,$8501,#00000000)
+glTexParameterf($0DE1,$2802,#46240400)
+glTexParameterf($0DE1,$2803,#46240400)
+glGetError()
+> dump 0
+IMAGE 0 texnum=20 type=1 format=32854 mono=1 upload=4x4 defaulted=0 filter=2 repeat=0 depth=2
+> generate 0 4 4 2 1 0 2 grayalpha 21
+glDeleteTextures(1,h:cce586e3a852eac1/4)
+glGenTextures(1,ptr)
+glBindTexture($0DE1,21)
+glTexImage2D($0DE1,0,32854,4,4,0,$1908,$1401,h:0fa5fe040d43075f/64)
+glTexImage2D($0DE1,1,32854,2,2,0,$1908,$1401,h:216013bd270e95e9/16)
+glTexImage2D($0DE1,2,32854,1,1,0,$1908,$1401,h:ff64837eaca91fde/4)
+glTexParameterf($0DE1,$2801,#461C0C00)
+glTexParameterf($0DE1,$2800,#46180400)
+glTexParameterf($0DE1,$84FE,#3F800000)
+glTexParameterf($0DE1,$8501,#00000000)
+glTexParameterf($0DE1,$2802,#46240400)
+glTexParameterf($0DE1,$2803,#46240400)
+glGetError()
+> dump 0
+IMAGE 0 texnum=21 type=1 format=32854 mono=1 upload=4x4 defaulted=0 filter=2 repeat=0 depth=2
+> cvar allformats 1
+> config compression=1
+> cvar usecompression 0
+> generate 0 4 4 2 1 0 1 random 22
+glDeleteTextures(1,h:2ceadadb521d2e30/4)
+glGenTextures(1,ptr)
+glBindTexture($0DE1,22)
+glTexImage2D($0DE1,0,32856,4,4,0,$1908,$1401,h:c47fac90d8ec2261/64)
+glTexImage2D($0DE1,1,32856,2,2,0,$1908,$1401,h:0fc4eb355803fbc9/16)
+glTexImage2D($0DE1,2,32856,1,1,0,$1908,$1401,h:d6afbc7fb89b95d2/4)
+glTexParameterf($0DE1,$2801,#461C0C00)
+glTexParameterf($0DE1,$2800,#46180400)
+glTexParameterf($0DE1,$84FE,#3F800000)
+glTexParameterf($0DE1,$8501,#00000000)
+glTexParameterf($0DE1,$2802,#46240400)
+glTexParameterf($0DE1,$2803,#46240400)
+glGetError()
+> dump 0
+IMAGE 0 texnum=22 type=1 format=32856 mono=0 upload=4x4 defaulted=0 filter=2 repeat=0 depth=1
+> generate 0 4 4 2 1 0 3 random 23
+glDeleteTextures(1,h:0cdadef454be63e3/4)
+glGenTextures(1,ptr)
+glBindTexture($0DE1,23)
+glTexImage2D($0DE1,0,32856,4,4,0,$1908,$1401,h:ad2668b6a02428be/64)
+glTexImage2D($0DE1,1,32856,2,2,0,$1908,$1401,h:cea7071750c48bc1/16)
+glTexImage2D($0DE1,2,32856,1,1,0,$1908,$1401,h:af806d7d91d9ac32/4)
+glTexParameterf($0DE1,$2801,#461C0C00)
+glTexParameterf($0DE1,$2800,#46180400)
+glTexParameterf($0DE1,$84FE,#3F800000)
+glTexParameterf($0DE1,$8501,#00000000)
+glTexParameterf($0DE1,$2802,#46240400)
+glTexParameterf($0DE1,$2803,#46240400)
+glGetError()
+> dump 0
+IMAGE 0 texnum=23 type=1 format=32856 mono=0 upload=4x4 defaulted=0 filter=2 repeat=0 depth=3
+> cvar usecompression 1
+> cvar normalcompression 0
+> generate 0 4 4 2 1 0 3 random 24
+glDeleteTextures(1,h:6ce032ebfe88a752/4)
+glGenTextures(1,ptr)
+glBindTexture($0DE1,24)
+glTexImage2D($0DE1,0,32856,4,4,0,$1908,$1401,h:4d9ef1811f255281/64)
+glTexImage2D($0DE1,1,32856,2,2,0,$1908,$1401,h:42e43e344f825613/16)
+glTexImage2D($0DE1,2,32856,1,1,0,$1908,$1401,h:d6d93d7ec94890a6/4)
+glTexParameterf($0DE1,$2801,#461C0C00)
+glTexParameterf($0DE1,$2800,#46180400)
+glTexParameterf($0DE1,$84FE,#3F800000)
+glTexParameterf($0DE1,$8501,#00000000)
+glTexParameterf($0DE1,$2802,#46240400)
+glTexParameterf($0DE1,$2803,#46240400)
+glGetError()
+> dump 0
+IMAGE 0 texnum=24 type=1 format=32856 mono=0 upload=4x4 defaulted=0 filter=2 repeat=0 depth=3
+> cvar normalcompression 2
+> cvar downsize 1
+> cvar downsizelimit 4
+> generate 0 16 8 2 1 0 4 random 25
+glDeleteTextures(1,h:4ca59747b2d7c18d/4)
+glGenTextures(1,ptr)
+glBindTexture($0DE1,25)
+glTexImage2D($0DE1,0,32856,4,2,0,$1908,$1401,h:d8480e73bb9d49e4/32)
+glTexImage2D($0DE1,1,32856,2,1,0,$1908,$1401,h:a53a1ea4df3641a0/8)
+glTexImage2D($0DE1,2,32856,1,1,0,$1908,$1401,h:f3b36565a53ad8f2/4)
+glTexParameterf($0DE1,$2801,#461C0C00)
+glTexParameterf($0DE1,$2800,#46180400)
+glTexParameterf($0DE1,$84FE,#3F800000)
+glTexParameterf($0DE1,$8501,#00000000)
+glTexParameterf($0DE1,$2802,#46240400)
+glTexParameterf($0DE1,$2803,#46240400)
+glGetError()
+> dump 0
+IMAGE 0 texnum=25 type=1 format=32856 mono=0 upload=4x2 defaulted=0 filter=2 repeat=0 depth=4
+> generate 0 16 8 2 0 0 4 random 26
+glDeleteTextures(1,h:acaaeb3f5ca204fc/4)
+glGenTextures(1,ptr)
+glBindTexture($0DE1,26)
+glTexImage2D($0DE1,0,32856,16,8,0,$1908,$1401,h:557aac1e74ea9d13/512)
+glTexImage2D($0DE1,1,32856,8,4,0,$1908,$1401,h:634fbed095c57efe/128)
+glTexImage2D($0DE1,2,32856,4,2,0,$1908,$1401,h:72e88c99e2977ff0/32)
+glTexImage2D($0DE1,3,32856,2,1,0,$1908,$1401,h:e258d5b8826ac9e7/8)
+glTexImage2D($0DE1,4,32856,1,1,0,$1908,$1401,h:41999754b7ba3740/4)
+glTexParameterf($0DE1,$2801,#461C0C00)
+glTexParameterf($0DE1,$2800,#46180400)
+glTexParameterf($0DE1,$84FE,#3F800000)
+glTexParameterf($0DE1,$8501,#00000000)
+glTexParameterf($0DE1,$2802,#46240400)
+glTexParameterf($0DE1,$2803,#46240400)
+glGetError()
+> dump 0
+IMAGE 0 texnum=26 type=1 format=32856 mono=0 upload=16x8 defaulted=0 filter=2 repeat=0 depth=4
+> cvar forcedownsize 1
+> generate 0 16 8 2 0 0 4 random 27
+glDeleteTextures(1,h:8c9aef585f433aaf/4)
+glGenTextures(1,ptr)
+glBindTexture($0DE1,27)
+glTexImage2D($0DE1,0,32856,4,2,0,$1908,$1401,h:246f530395ba0161/32)
+glTexImage2D($0DE1,1,32856,2,1,0,$1908,$1401,h:b287f88811799545/8)
+glTexImage2D($0DE1,2,32856,1,1,0,$1908,$1401,h:7867da8ae4bbbe43/4)
+glTexParameterf($0DE1,$2801,#461C0C00)
+glTexParameterf($0DE1,$2800,#46180400)
+glTexParameterf($0DE1,$84FE,#3F800000)
+glTexParameterf($0DE1,$8501,#00000000)
+glTexParameterf($0DE1,$2802,#46240400)
+glTexParameterf($0DE1,$2803,#46240400)
+glGetError()
+> dump 0
+IMAGE 0 texnum=27 type=1 format=32856 mono=0 upload=4x2 defaulted=0 filter=2 repeat=0 depth=4
+> cvar forcedownsize 0
+> cvar downsizelimit 0
+> generate 0 512 2 2 1 0 4 opaque 28
+glDeleteTextures(1,h:eca04350090d7e1e/4)
+glGenTextures(1,ptr)
+glBindTexture($0DE1,28)
+glTexImage2D($0DE1,0,32849,256,1,0,$1908,$1401,h:54ca472788862d92/1024)
+glTexImage2D($0DE1,1,32849,128,1,0,$1908,$1401,h:67328bea348bc9dd/512)
+glTexImage2D($0DE1,2,32849,64,1,0,$1908,$1401,h:69f52be3d57ea994/256)
+glTexImage2D($0DE1,3,32849,32,1,0,$1908,$1401,h:c6189b37c368735b/128)
+glTexImage2D($0DE1,4,32849,16,1,0,$1908,$1401,h:bf15d582ef898af0/64)
+glTexImage2D($0DE1,5,32849,8,1,0,$1908,$1401,h:533cad24a37cdc8a/32)
+glTexImage2D($0DE1,6,32849,4,1,0,$1908,$1401,h:4fe32bbda023bd8b/16)
+glTexImage2D($0DE1,7,32849,2,1,0,$1908,$1401,h:6666983c09f706b5/8)
+glTexImage2D($0DE1,8,32849,1,1,0,$1908,$1401,h:fb794e42e6415506/4)
+glTexParameterf($0DE1,$2801,#461C0C00)
+glTexParameterf($0DE1,$2800,#46180400)
+glTexParameterf($0DE1,$84FE,#3F800000)
+glTexParameterf($0DE1,$8501,#00000000)
+glTexParameterf($0DE1,$2802,#46240400)
+glTexParameterf($0DE1,$2803,#46240400)
+glGetError()
+> dump 0
+IMAGE 0 texnum=28 type=1 format=32849 mono=0 upload=256x1 defaulted=0 filter=2 repeat=0 depth=4
+> cvar downsize 0
+> cvar downsizespecular 1
+> cvar downsizespecularlimit 2
+> generate 0 8 8 2 1 0 0 random 29
+glDeleteTextures(1,h:ccbae7265a00cf49/4)
+glGenTextures(1,ptr)
+glBindTexture($0DE1,29)
+glTexImage2D($0DE1,0,33776,2,2,0,$1908,$1401,h:9bef66bab2764451/16)
+glTexImage2D($0DE1,1,33776,1,1,0,$1908,$1401,h:3754dfce92b413e5/4)
+glTexParameterf($0DE1,$2801,#461C0C00)
+glTexParameterf($0DE1,$2800,#46180400)
+glTexParameterf($0DE1,$84FE,#3F800000)
+glTexParameterf($0DE1,$8501,#00000000)
+glTexParameterf($0DE1,$2802,#46240400)
+glTexParameterf($0DE1,$2803,#46240400)
+glGetError()
+> dump 0
+IMAGE 0 texnum=29 type=1 format=33776 mono=0 upload=2x2 defaulted=0 filter=2 repeat=0 depth=0
+> cvar downsizespecular 0
+> cvar downsizebump 1
+> cvar downsizebumplimit 0
+> generate 0 128 4 2 1 0 3 random 30
+glDeleteTextures(1,h:2cc03b1e03cb12b8/4)
+glGenTextures(1,ptr)
+glBindTexture($0DE1,30)
+glTexImage2D($0DE1,0,33779,64,2,0,$1908,$1401,h:119f5e0f65d96bbf/512)
+glTexImage2D($0DE1,1,33779,32,1,0,$1908,$1401,h:d59d56415e988ab8/128)
+glTexImage2D($0DE1,2,33779,16,1,0,$1908,$1401,h:ca82d8f6536eca47/64)
+glTexImage2D($0DE1,3,33779,8,1,0,$1908,$1401,h:bb878a6a9dbe78bb/32)
+glTexImage2D($0DE1,4,33779,4,1,0,$1908,$1401,h:61ae67cfe05363ab/16)
+glTexImage2D($0DE1,5,33779,2,1,0,$1908,$1401,h:2999905ad0fa7565/8)
+glTexImage2D($0DE1,6,33779,1,1,0,$1908,$1401,h:43e8eb7e7624bc2e/4)
+glTexParameterf($0DE1,$2801,#461C0C00)
+glTexParameterf($0DE1,$2800,#46180400)
+glTexParameterf($0DE1,$84FE,#3F800000)
+glTexParameterf($0DE1,$8501,#00000000)
+glTexParameterf($0DE1,$2802,#46240400)
+glTexParameterf($0DE1,$2803,#46240400)
+glGetError()
+> dump 0
+IMAGE 0 texnum=30 type=1 format=33779 mono=0 upload=64x2 defaulted=0 filter=2 repeat=0 depth=3
+> cvar downsizebump 0
+> config maxsize=4
+> generate 0 16 2 2 1 0 4 random 31
+glDeleteTextures(1,h:0cb03f37066c486b/4)
+glGenTextures(1,ptr)
+ERROR R_MipMap called with size 1,1
+> dump 0
+IMAGE 0 texnum=31 type=1 format=32856 mono=0 upload=64x2 defaulted=0 filter=2 repeat=0 depth=4
+> config maxsize=2048
+> generate 0 6 4 2 1 0 4 random 32
+glDeleteTextures(1,h:6cb5932eb0368bda/4)
+ERROR R_CreateImage: not a power of 2 image
+> dump 0
+IMAGE 0 texnum=4294967295 type=1 format=32856 mono=0 upload=64x2 defaulted=0 filter=2 repeat=0 depth=4
+> generate 0 8 8 2 1 1 4 random 33
+glGenTextures(1,ptr)
+glBindTexture($0DE1,32)
+glTexImage2D($0DE1,0,32856,8,8,0,$1908,$1401,h:71ff8a300c878274/256)
+glTexImage2D($0DE1,1,32856,4,4,0,$1908,$1401,h:efbf9d3ffbbeb42f/64)
+glTexImage2D($0DE1,2,32856,2,2,0,$1908,$1401,h:941b54b815d4d3e9/16)
+glTexImage2D($0DE1,3,32856,1,1,0,$1908,$1401,h:9e75d873c21d66ee/4)
+glTexParameterf($0DE1,$2801,#461C0C00)
+glTexParameterf($0DE1,$2800,#46180400)
+glTexParameterf($0DE1,$84FE,#3F800000)
+glTexParameterf($0DE1,$8501,#00000000)
+glTexParameterf($0DE1,$2802,#47012F00)
+glTexParameterf($0DE1,$2803,#47012F00)
+glGetError()
+> generate 0 8 8 2 1 2 4 random 34
+glDeleteTextures(1,h:4dcff574d71681d5/4)
+glGenTextures(1,ptr)
+glBindTexture($0DE1,33)
+glTexImage2D($0DE1,0,32856,8,8,0,$1908,$1401,h:c6eb08acbc33f38f/256)
+glTexImage2D($0DE1,1,32856,4,4,0,$1908,$1401,h:6c1f00571506b91a/64)
+glTexImage2D($0DE1,2,32856,2,2,0,$1908,$1401,h:117be26eeca6d2fa/16)
+glTexImage2D($0DE1,3,32856,1,1,0,$1908,$1401,h:2739cc5af0f321fb/4)
+glTexParameterf($0DE1,$2801,#461C0C00)
+glTexParameterf($0DE1,$2800,#46180400)
+glTexParameterf($0DE1,$84FE,#3F800000)
+glTexParameterf($0DE1,$8501,#00000000)
+glTexParameterf($0DE1,$2802,#47012D00)
+glTexParameterf($0DE1,$2803,#47012D00)
+glGetError()
+> generate 0 8 8 2 1 3 4 random 35
+glDeleteTextures(1,h:add5496c80e0c544/4)
+glGenTextures(1,ptr)
+glBindTexture($0DE1,34)
+glTexImage2D($0DE1,0,32856,8,8,0,$1908,$1401,h:cf2f42c873f761f8/256)
+glTexImage2D($0DE1,1,32856,4,4,0,$1908,$1401,h:342da3810a6efac0/64)
+glTexImage2D($0DE1,2,32856,2,2,0,$1908,$1401,h:642aea11b70857c5/16)
+glTexImage2D($0DE1,3,32856,1,1,0,$1908,$1401,h:4d25077f9dcd5758/4)
+glTexParameterf($0DE1,$2801,#461C0C00)
+glTexParameterf($0DE1,$2800,#46180400)
+glTexParameterf($0DE1,$84FE,#3F800000)
+glTexParameterf($0DE1,$8501,#00000000)
+glTexParameterf($0DE1,$2802,#47012F00)
+glTexParameterf($0DE1,$2803,#47012F00)
+glGetError()
+> generate 0 8 8 2 1 4 4 random 36
+glDeleteTextures(1,h:8dc54d858381faf7/4)
+glGenTextures(1,ptr)
+glBindTexture($0DE1,35)
+glTexImage2D($0DE1,0,32856,8,8,0,$1908,$1401,h:83c69e9bf6af97a1/256)
+glTexImage2D($0DE1,1,32856,4,4,0,$1908,$1401,h:8d5cdc3feffaf509/64)
+glTexImage2D($0DE1,2,32856,2,2,0,$1908,$1401,h:92488798b59bf8d8/16)
+glTexImage2D($0DE1,3,32856,1,1,0,$1908,$1401,h:ac023d273f142f92/4)
+glTexParameterf($0DE1,$2801,#461C0C00)
+glTexParameterf($0DE1,$2800,#46180400)
+glTexParameterf($0DE1,$84FE,#3F800000)
+glTexParameterf($0DE1,$8501,#00000000)
+glTexParameterf($0DE1,$2802,#47012F00)
+glTexParameterf($0DE1,$2803,#47012F00)
+glGetError()
+> generate 0 8 1 2 1 3 4 random 37
+glDeleteTextures(1,h:edcaa17d2d4c3e66/4)
+glGenTextures(1,ptr)
+glBindTexture($0DE1,36)
+glTexImage2D($0DE1,0,32856,8,1,0,$1908,$1401,h:eb9310e8b13c8c65/32)
+glTexImage2D($0DE1,1,32856,4,1,0,$1908,$1401,h:642aea11b70857c5/16)
+glTexImage2D($0DE1,2,32856,2,1,0,$1908,$1401,h:28f2e7c5d2aa2275/8)
+glTexImage2D($0DE1,3,32856,1,1,0,$1908,$1401,h:4d25077f9dcd5758/4)
+glTexParameterf($0DE1,$2801,#461C0C00)
+glTexParameterf($0DE1,$2800,#46180400)
+glTexParameterf($0DE1,$84FE,#3F800000)
+glTexParameterf($0DE1,$8501,#00000000)
+glTexParameterf($0DE1,$2802,#47012F00)
+glTexParameterf($0DE1,$2803,#47012F00)
+glGetError()
+> generate 0 1 8 2 1 3 4 random 38
+glDeleteTextures(1,h:cde545537e3f8f91/4)
+glGenTextures(1,ptr)
+glBindTexture($0DE1,37)
+glTexImage2D($0DE1,0,32856,1,8,0,$1908,$1401,h:eb9310e8b13c8c65/32)
+glTexImage2D($0DE1,1,32856,1,4,0,$1908,$1401,h:642aea11b70857c5/16)
+glTexImage2D($0DE1,2,32856,1,2,0,$1908,$1401,h:28f2e7c5d2aa2275/8)
+glTexImage2D($0DE1,3,32856,1,1,0,$1908,$1401,h:4d25077f9dcd5758/4)
+glTexParameterf($0DE1,$2801,#461C0C00)
+glTexParameterf($0DE1,$2800,#46180400)
+glTexParameterf($0DE1,$84FE,#3F800000)
+glTexParameterf($0DE1,$8501,#00000000)
+glTexParameterf($0DE1,$2802,#47012F00)
+glTexParameterf($0DE1,$2803,#47012F00)
+glGetError()
+> dump 0
+IMAGE 0 texnum=37 type=1 format=32856 mono=0 upload=1x8 defaulted=0 filter=2 repeat=3 depth=4
+> generate 0 2 2 0 1 0 4 random 39
+glDeleteTextures(1,h:2dea994b2809d300/4)
+glGenTextures(1,ptr)
+glBindTexture($0DE1,38)
+glTexImage2D($0DE1,0,32856,2,2,0,$1908,$1401,h:fb88ca5654968dfe/16)
+glTexImage2D($0DE1,1,32856,1,1,0,$1908,$1401,h:c42d72ae8d458c7c/4)
+glTexParameterf($0DE1,$2801,#46180400)
+glTexParameterf($0DE1,$2800,#46180400)
+glTexParameterf($0DE1,$84FE,#3F800000)
+glTexParameterf($0DE1,$8501,#00000000)
+glTexParameterf($0DE1,$2802,#46240400)
+glTexParameterf($0DE1,$2803,#46240400)
+glGetError()
+> generate 0 2 2 1 1 0 4 random 40
+glDeleteTextures(1,h:0dda9d642aab08b3/4)
+glGenTextures(1,ptr)
+glBindTexture($0DE1,39)
+glTexImage2D($0DE1,0,32856,2,2,0,$1908,$1401,h:8a937c4bc592320c/16)
+glTexImage2D($0DE1,1,32856,1,1,0,$1908,$1401,h:0956675077300a75/4)
+glTexParameterf($0DE1,$2801,#46180000)
+glTexParameterf($0DE1,$2800,#46180000)
+glTexParameterf($0DE1,$84FE,#3F800000)
+glTexParameterf($0DE1,$8501,#00000000)
+glTexParameterf($0DE1,$2802,#46240400)
+glTexParameterf($0DE1,$2803,#46240400)
+glGetError()
+> cvar minfilter 0x2700
+> cvar maxfilter 0x2600
+> cvar anisotropy 8
+> cvar lodbias -0.5
+> generate 0 2 2 2 1 0 4 random 41
+glDeleteTextures(1,h:6ddff15bd4754c22/4)
+glGenTextures(1,ptr)
+glBindTexture($0DE1,40)
+glTexImage2D($0DE1,0,32856,2,2,0,$1908,$1401,h:240d110818e80ad8/16)
+glTexImage2D($0DE1,1,32856,1,1,0,$1908,$1401,h:7a7012c59b620c21/4)
+glTexParameterf($0DE1,$2801,#461C0000)
+glTexParameterf($0DE1,$2800,#46180000)
+glTexParameterf($0DE1,$84FE,#41000000)
+glTexParameterf($0DE1,$8501,#BF000000)
+glTexParameterf($0DE1,$2802,#46240400)
+glTexParameterf($0DE1,$2803,#46240400)
+glGetError()
+> generate 0 2 2 1 1 0 4 random 42
+glDeleteTextures(1,h:4da555b788c4665d/4)
+glGenTextures(1,ptr)
+glBindTexture($0DE1,41)
+glTexImage2D($0DE1,0,32856,2,2,0,$1908,$1401,h:9480d5913566fd3c/16)
+glTexImage2D($0DE1,1,32856,1,1,0,$1908,$1401,h:fae7a63f7ef842db/4)
+glTexParameterf($0DE1,$2801,#46180000)
+glTexParameterf($0DE1,$2800,#46180000)
+glTexParameterf($0DE1,$84FE,#3F800000)
+glTexParameterf($0DE1,$8501,#BF000000)
+glTexParameterf($0DE1,$2802,#46240400)
+glTexParameterf($0DE1,$2803,#46240400)
+glGetError()
+> config aniso=0 lodbias=0
+> generate 0 2 2 2 1 0 4 random 43
+glDeleteTextures(1,h:adaaa9af328ea9cc/4)
+glGenTextures(1,ptr)
+glBindTexture($0DE1,42)
+glTexImage2D($0DE1,0,32856,2,2,0,$1908,$1401,h:146143fbd45f7137/16)
+glTexImage2D($0DE1,1,32856,1,1,0,$1908,$1401,h:3c7706bad1c3d4a1/4)
+glTexParameterf($0DE1,$2801,#461C0000)
+glTexParameterf($0DE1,$2800,#46180000)
+glTexParameterf($0DE1,$2802,#46240400)
+glTexParameterf($0DE1,$2803,#46240400)
+glGetError()
+> config aniso=1 lodbias=1
+> cvar colormips 1
+> generate 0 16 16 2 1 0 1 random 44
+glDeleteTextures(1,h:8d9aadc8352fdf7f/4)
+glGenTextures(1,ptr)
+glBindTexture($0DE1,43)
+glTexImage2D($0DE1,0,33778,16,16,0,$1908,$1401,h:6cc97b97d99cb3cc/1024)
+glTexImage2D($0DE1,1,33778,8,8,0,$1908,$1401,h:f600d462e72cbfa2/256)
+glTexImage2D($0DE1,2,33778,4,4,0,$1908,$1401,h:9deb5e90d450ddfd/64)
+glTexImage2D($0DE1,3,33778,2,2,0,$1908,$1401,h:c7f049d4e9a62057/16)
+glTexImage2D($0DE1,4,33778,1,1,0,$1908,$1401,h:2961659517cc3db4/4)
+glTexParameterf($0DE1,$2801,#461C0000)
+glTexParameterf($0DE1,$2800,#46180000)
+glTexParameterf($0DE1,$84FE,#41000000)
+glTexParameterf($0DE1,$8501,#BF000000)
+glTexParameterf($0DE1,$2802,#46240400)
+glTexParameterf($0DE1,$2803,#46240400)
+glGetError()
+> generate 0 16 16 2 1 0 4 random 45
+glDeleteTextures(1,h:eda001bfdefa22ee/4)
+glGenTextures(1,ptr)
+glBindTexture($0DE1,44)
+glTexImage2D($0DE1,0,32856,16,16,0,$1908,$1401,h:3376f0e30ac01a19/1024)
+glTexImage2D($0DE1,1,32856,8,8,0,$1908,$1401,h:ac70708aca7e93e3/256)
+glTexImage2D($0DE1,2,32856,4,4,0,$1908,$1401,h:b62a6efdd5afc6ff/64)
+glTexImage2D($0DE1,3,32856,2,2,0,$1908,$1401,h:aaee0840a6b2052d/16)
+glTexImage2D($0DE1,4,32856,1,1,0,$1908,$1401,h:1e6a3ba334f5fb63/4)
+glTexParameterf($0DE1,$2801,#461C0000)
+glTexParameterf($0DE1,$2800,#46180000)
+glTexParameterf($0DE1,$84FE,#41000000)
+glTexParameterf($0DE1,$8501,#BF000000)
+glTexParameterf($0DE1,$2802,#46240400)
+glTexParameterf($0DE1,$2803,#46240400)
+glGetError()
+> cvar colormips 0
+> generate 0 1 1 2 1 0 4 random 46
+glDeleteTextures(1,h:cdbaa5962fed7419/4)
+glGenTextures(1,ptr)
+glBindTexture($0DE1,45)
+glTexImage2D($0DE1,0,32856,1,1,0,$1908,$1401,h:1d081fb0f0a68ecf/4)
+glTexParameterf($0DE1,$2801,#461C0000)
+glTexParameterf($0DE1,$2800,#46180000)
+glTexParameterf($0DE1,$84FE,#41000000)
+glTexParameterf($0DE1,$8501,#BF000000)
+glTexParameterf($0DE1,$2802,#46240400)
+glTexParameterf($0DE1,$2803,#46240400)
+glGetError()
+> dump 0
+IMAGE 0 texnum=45 type=1 format=32856 mono=0 upload=1x1 defaulted=0 filter=2 repeat=0 depth=4
+> config initialized=0
+> generate 0 8 8 1 0 1 1 random 47
+glDeleteTextures(1,h:2dbff98dd9b7b788/4)
+> dump 0
+IMAGE 0 texnum=4294967295 type=1 format=32856 mono=0 upload=1x1 defaulted=0 filter=1 repeat=1 depth=1
+> bind 0
+ERROR idImage::Bind: the image picture has no texture and no generator
+> dump 0
+IMAGE 0 texnum=4294967295 type=1 format=32856 mono=0 upload=1x1 defaulted=0 filter=1 repeat=1 depth=1
+> config initialized=1

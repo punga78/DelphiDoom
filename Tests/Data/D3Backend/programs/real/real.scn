@@ -1,0 +1,30 @@
+# The programs of the game (glprogs of pak000.pk4, commercial data: Build-Harness-Programs.ps1 -External <folder>, never in
+# the repository): the start of the renderer, the programs that the materials of the game name, the size of every file.
+init
+reload
+find fp heatHaze.vfp
+find vp heatHaze.vfp
+find fp heatHazeWithMask.vfp
+find vp heatHazeWithMask.vfp
+find fp heatHazeWithMaskAndVertex.vfp
+find vp heatHazeWithMaskAndVertex.vfp
+find fp colorProcess.vfp
+find vp colorProcess.vfp
+find vp megaTexture.vfp
+find fp megaTexture.vfp
+dump
+stat ambientLight.vfp
+stat bumpyEnvironment.vfp
+stat colorProcess.vfp
+stat environment.vfp
+stat heatHaze.vfp
+stat heatHazeWithMask.vfp
+stat heatHazeWithMaskAndVertex.vfp
+stat interaction.vfp
+stat nv20_bumpAndLight.vp
+stat nv20_diffuseAndSpecularColor.vp
+stat nv20_diffuseColor.vp
+stat nv20_specularColor.vp
+stat R200_interaction.vp
+stat shadow.vp
+stat test.vfp

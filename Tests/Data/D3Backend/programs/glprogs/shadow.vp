@@ -1,0 +1,5 @@
+!!ARBvp1.0
+OPTION ARB_position_invariant;
+# a comment
+MOV result.color, vertex.color;
+END

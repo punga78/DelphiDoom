@@ -78,6 +78,12 @@ type
     procedure UnbindTexture2D;
     /// <summary>glState.tmu[AUnit].textureType</summary>
     function TextureType(const AUnit: Integer): TD3TextureType;
+    // slice 4
+    /// <summary>
+    ///   The end of idImage::PurgeImage: current2DMap, current3DMap and currentCubeMap of every unit are -1, so the
+    ///   next bind of any texture is a real one (no GL call)
+    /// </summary>
+    procedure ForgetTextureBindings;
   end;
 
 implementation

@@ -1,0 +1,177 @@
+> folder ..
+> config initialized=0
+> init
+PRINTF ---------- R_ARB2_Init ----------
+PRINTF Available.
+PRINTF ---------------------------------
+ALLOW 1
+> find fp heatHaze.vfp
+IDENT 0
+> reload
+PRINTF glprogs/heatHaze.vfp----- R_ReloadARBPrograms -----
+PRINTF glprogs/test.vfpglprogs/test.vfpglprogs/interaction.vfpglprogs/interaction.vfpglprogs/bumpyEnvironment.vfpglprogs/bumpyEnvironment.vfpglprogs/ambientLight.vfpglprogs/ambientLight.vfpglprogs/shadow.vpglprogs/R200_interaction.vp: File not found
+PRINTF glprogs/nv20_bumpAndLight.vpglprogs/nv20_diffuseColor.vp: File not found
+PRINTF glprogs/nv20_specularColor.vp: File not found
+PRINTF glprogs/nv20_diffuseAndSpecularColor.vp: File not found
+PRINTF glprogs/environment.vfpglprogs/environment.vfpglprogs/arbVP_glasswarp.txt: File not found
+PRINTF glprogs/arbFP_glasswarp.txt: File not found
+PRINTF glprogs/heatHaze.vfp-------------------------------
+> config initialized=1 vp=0
+> init
+PRINTF ---------- R_ARB2_Init ----------
+PRINTF Not available.
+ALLOW 0
+> find vp colorProcess.vfp
+PRINTF glprogs/colorProcess.vfp: GL_VERTEX_PROGRAM_ARB not available
+IDENT 38
+> find fp colorProcess.vfp
+glBindProgramARB($8804,39)
+glGetError()
+glProgramStringARB($8804,$8875,50,h:baf8be53b63f28c2/50)
+glGetError()
+glGetIntegerv($864B,ptr)
+PRINTF glprogs/colorProcess.vfp
+IDENT 39
+> load 2
+PRINTF glprogs/interaction.vfp: GL_VERTEX_PROGRAM_ARB not available
+> load 3
+glBindProgramARB($8804,11)
+glGetError()
+glProgramStringARB($8804,$8875,111,h:9cf57b358233a672/111)
+glGetError()
+glGetIntegerv($864B,ptr)
+PRINTF glprogs/interaction.vfp
+> config vp=1 fp=0
+> init
+PRINTF ---------- R_ARB2_Init ----------
+PRINTF Not available.
+ALLOW 0
+> load 2
+glBindProgramARB($8620,1)
+glGetError()
+glProgramStringARB($8620,$8875,135,h:797e7330e2b0d93e/135)
+glGetError()
+glGetIntegerv($864B,ptr)
+PRINTF glprogs/interaction.vfp
+> load 3
+PRINTF glprogs/interaction.vfp: GL_FRAGMENT_PROGRAM_ARB not available
+> find fp newOne.vfp
+PRINTF glprogs/newOne.vfp: File not found
+IDENT 0
+> dump
+PROG 0 $8620 10 test.vfp
+PROG 1 $8804 14 test.vfp
+PROG 2 $8620 1 interaction.vfp
+PROG 3 $8804 11 interaction.vfp
+PROG 4 $8620 3 bumpyEnvironment.vfp
+PROG 5 $8804 13 bumpyEnvironment.vfp
+PROG 6 $8620 15 ambientLight.vfp
+PROG 7 $8804 16 ambientLight.vfp
+PROG 8 $8620 5 shadow.vp
+PROG 9 $8620 4 R200_interaction.vp
+PROG 10 $8620 6 nv20_bumpAndLight.vp
+PROG 11 $8620 7 nv20_diffuseColor.vp
+PROG 12 $8620 8 nv20_specularColor.vp
+PROG 13 $8620 9 nv20_diffuseAndSpecularColor.vp
+PROG 14 $8620 2 environment.vfp
+PROG 15 $8804 12 environment.vfp
+PROG 16 $8620 17 arbVP_glasswarp.txt
+PROG 17 $8804 18 arbFP_glasswarp.txt
+PROG 18 $8804 0 heatHaze.vfp
+PROG 19 $8620 38 colorProcess.vfp
+PROG 20 $8804 39 colorProcess.vfp
+PROG 21 $8804 0 newOne.vfp
+> config fp=1
+> init
+PRINTF ---------- R_ARB2_Init ----------
+PRINTF Available.
+PRINTF ---------------------------------
+ALLOW 1
+> reload
+PRINTF ----- R_ReloadARBPrograms -----
+glBindProgramARB($8620,10)
+glGetError()
+glProgramStringARB($8620,$8875,19,h:71ba33fad6328170/19)
+glGetError()
+glGetIntegerv($864B,ptr)
+PRINTF glprogs/test.vfp
+glBindProgramARB($8804,14)
+glGetError()
+glProgramStringARB($8804,$8875,50,h:baf8be53b63f28c2/50)
+glGetError()
+glGetIntegerv($864B,ptr)
+PRINTF glprogs/test.vfp
+glBindProgramARB($8620,1)
+glGetError()
+glProgramStringARB($8620,$8875,135,h:797e7330e2b0d93e/135)
+glGetError()
+glGetIntegerv($864B,ptr)
+PRINTF glprogs/interaction.vfp
+glBindProgramARB($8804,11)
+glGetError()
+glProgramStringARB($8804,$8875,111,h:9cf57b358233a672/111)
+glGetError()
+glGetIntegerv($864B,ptr)
+PRINTF glprogs/interaction.vfp
+glBindProgramARB($8620,3)
+glGetError()
+glProgramStringARB($8620,$8875,48,h:9e5ff266b1b5df78/48)
+glGetError()
+glGetIntegerv($864B,ptr)
+PRINTF glprogs/bumpyEnvironment.vfp
+PRINTF glprogs/bumpyEnvironment.vfp: !!ARB not found
+PRINTF glprogs/ambientLight.vfp: !!ARB not found
+PRINTF glprogs/ambientLight.vfp: !!ARB not found
+glBindProgramARB($8620,5)
+glGetError()
+glProgramStringARB($8620,$8875,89,h:df290989dde74d07/89)
+glGetError()
+glGetIntegerv($864B,ptr)
+PRINTF glprogs/shadow.vp
+PRINTF glprogs/R200_interaction.vp: File not found
+PRINTF glprogs/nv20_bumpAndLight.vp: END not found
+PRINTF glprogs/nv20_diffuseColor.vp: File not found
+PRINTF glprogs/nv20_specularColor.vp: File not found
+PRINTF glprogs/nv20_diffuseAndSpecularColor.vp: File not found
+PRINTF glprogs/environment.vfp: END not found
+PRINTF glprogs/environment.vfp: !!ARB not found
+PRINTF glprogs/arbVP_glasswarp.txt: File not found
+PRINTF glprogs/arbFP_glasswarp.txt: File not found
+glBindProgramARB($8804,37)
+glGetError()
+glProgramStringARB($8804,$8875,72,h:f5e2dc714e12d4b1/72)
+glGetError()
+glGetIntegerv($864B,ptr)
+PRINTF glprogs/heatHaze.vfp
+PRINTF glprogs/colorProcess.vfp: !!ARB not found
+glBindProgramARB($8804,39)
+glGetError()
+glProgramStringARB($8804,$8875,50,h:baf8be53b63f28c2/50)
+glGetError()
+glGetIntegerv($864B,ptr)
+PRINTF glprogs/colorProcess.vfp
+PRINTF glprogs/newOne.vfp: File not found
+PRINTF -------------------------------
+> dump
+PROG 0 $8620 10 test.vfp
+PROG 1 $8804 14 test.vfp
+PROG 2 $8620 1 interaction.vfp
+PROG 3 $8804 11 interaction.vfp
+PROG 4 $8620 3 bumpyEnvironment.vfp
+PROG 5 $8804 13 bumpyEnvironment.vfp
+PROG 6 $8620 15 ambientLight.vfp
+PROG 7 $8804 16 ambientLight.vfp
+PROG 8 $8620 5 shadow.vp
+PROG 9 $8620 4 R200_interaction.vp
+PROG 10 $8620 6 nv20_bumpAndLight.vp
+PROG 11 $8620 7 nv20_diffuseColor.vp
+PROG 12 $8620 8 nv20_specularColor.vp
+PROG 13 $8620 9 nv20_diffuseAndSpecularColor.vp
+PROG 14 $8620 2 environment.vfp
+PROG 15 $8804 12 environment.vfp
+PROG 16 $8620 17 arbVP_glasswarp.txt
+PROG 17 $8804 18 arbFP_glasswarp.txt
+PROG 18 $8804 37 heatHaze.vfp
+PROG 19 $8620 38 colorProcess.vfp
+PROG 20 $8804 39 colorProcess.vfp
+PROG 21 $8804 0 newOne.vfp

@@ -1,0 +1,23 @@
+# Without a context the files are read and nothing else (no line feed after the name: the names stay on one line of the
+# console); without the vertex or the fragment extension the name of a new program is given before the check.
+folder ..
+config initialized=0
+init
+find fp heatHaze.vfp
+reload
+config initialized=1 vp=0
+init
+find vp colorProcess.vfp
+find fp colorProcess.vfp
+load 2
+load 3
+config vp=1 fp=0
+init
+load 2
+load 3
+find fp newOne.vfp
+dump
+config fp=1
+init
+reload
+dump

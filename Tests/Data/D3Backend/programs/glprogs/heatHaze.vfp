@@ -1,0 +1,6 @@
+!!ARBvp1.0
+MOV result.texcoord[0], vertex.texcoord[0];
+END
+!!ARBfp1.0
+TEX result.color, fragment.texcoord[0], texture[0], 2D;
+END

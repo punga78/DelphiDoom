@@ -1,0 +1,119 @@
+> folder ..
+> answer error 0
+> answer error 0x502
+> answer position 31
+> answer string line 2, column 1: unexpected OPTION
+> load 2
+glBindProgramARB($8620,1)
+glGetError()
+glProgramStringARB($8620,$8875,135,h:797e7330e2b0d93e/135)
+glGetError()
+glGetIntegerv($864B,ptr)
+glGetString($8874)
+PRINTF glprogs/interaction.vfp
+PRINTF GL_PROGRAM_ERROR_STRING_ARB: line 2, column 1: unexpected OPTION
+PRINTF error at 31:
+PRINTF _invariant;\r
+PRINTF TEMP R0;\r
+PRINTF MOV result.texcoord[0], vertex.texcoord[0];\r
+PRINTF MOV result.color, vertex.color;\r
+> answer error 0
+> answer error 0x502
+> answer position -3
+> answer string bad
+> load 3
+glBindProgramARB($8804,11)
+glGetError()
+glProgramStringARB($8804,$8875,111,h:9cf57b358233a672/111)
+glGetError()
+glGetIntegerv($864B,ptr)
+glGetString($8874)
+PRINTF ENDglprogs/interaction.vfp
+PRINTF GL_PROGRAM_ERROR_STRING_ARB: bad
+PRINTF GL_PROGRAM_ERROR_POSITION_ARB < 0 with error
+> answer error 0
+> answer error 0x502
+> answer position 89
+> load 8
+glBindProgramARB($8620,5)
+glGetError()
+glProgramStringARB($8620,$8875,89,h:df290989dde74d07/89)
+glGetError()
+glGetIntegerv($864B,ptr)
+glGetString($8874)
+PRINTF glprogs/shadow.vp
+PRINTF GL_PROGRAM_ERROR_STRING_ARB: 
+PRINTF error at end of program
+> answer error 0
+> answer error 0x502
+> answer position 4000
+> load 8
+glBindProgramARB($8620,5)
+glGetError()
+glProgramStringARB($8620,$8875,89,h:df290989dde74d07/89)
+glGetError()
+glGetIntegerv($864B,ptr)
+glGetString($8874)
+PRINTF glprogs/shadow.vp
+PRINTF GL_PROGRAM_ERROR_STRING_ARB: 
+PRINTF error at end of program
+> answer error 0
+> answer error 0x502
+> answer position 0
+> answer string at the start
+> load 0
+glBindProgramARB($8620,10)
+glGetError()
+glProgramStringARB($8620,$8875,19,h:71ba33fad6328170/19)
+glGetError()
+glGetIntegerv($864B,ptr)
+glGetString($8874)
+PRINTF glprogs/test.vfp
+PRINTF GL_PROGRAM_ERROR_STRING_ARB: at the start
+PRINTF error at 0:
+PRINTF !!ARBvp1.0\r
+> answer position 7
+> load 1
+glBindProgramARB($8804,14)
+glGetError()
+glProgramStringARB($8804,$8875,50,h:baf8be53b63f28c2/50)
+glGetError()
+glGetIntegerv($864B,ptr)
+PRINTF # BLENDglprogs/test.vfp
+PRINTF GL_PROGRAM_ERROR_POSITION_ARB != -1 without error
+> answer error 0
+> answer error 0x500
+> load 2
+glBindProgramARB($8620,1)
+glGetError()
+glProgramStringARB($8620,$8875,135,h:797e7330e2b0d93e/135)
+glGetError()
+glGetIntegerv($864B,ptr)
+PRINTF glprogs/interaction.vfp
+> answer error 0x505
+> load 3
+glBindProgramARB($8804,11)
+glGetError()
+glProgramStringARB($8804,$8875,111,h:9cf57b358233a672/111)
+glGetError()
+glGetIntegerv($864B,ptr)
+PRINTF glprogs/interaction.vfp
+> dump
+PROG 0 $8620 10 test.vfp
+PROG 1 $8804 14 test.vfp
+PROG 2 $8620 1 interaction.vfp
+PROG 3 $8804 11 interaction.vfp
+PROG 4 $8620 3 bumpyEnvironment.vfp
+PROG 5 $8804 13 bumpyEnvironment.vfp
+PROG 6 $8620 15 ambientLight.vfp
+PROG 7 $8804 16 ambientLight.vfp
+PROG 8 $8620 5 shadow.vp
+PROG 9 $8620 4 R200_interaction.vp
+PROG 10 $8620 6 nv20_bumpAndLight.vp
+PROG 11 $8620 7 nv20_diffuseColor.vp
+PROG 12 $8620 8 nv20_specularColor.vp
+PROG 13 $8620 9 nv20_diffuseAndSpecularColor.vp
+PROG 14 $8620 2 environment.vfp
+PROG 15 $8804 12 environment.vfp
+PROG 16 $8620 17 arbVP_glasswarp.txt
+PROG 17 $8804 18 arbFP_glasswarp.txt
