@@ -1,0 +1,107 @@
+# the stages of the surfaces and of the lights (RB_CreateSingleDrawInteractions, RB_SubmittInteraction, R_SetDrawInteraction):
+# a bump, diffuse and specular, then a second bump with a texture matrix and two diffuse stages (the second submits the first),
+# an inverse vertex colour; conditions that fail; no bump (nothing drawn); a _black diffuse (not drawn: the image is compared
+# by address); a stage without image (_black); colours clamped to 0..1; scrolls beyond 40; a specular stage only; ambient stages
+# ignored. A light with three stages: the second fails its condition, the third has a texture matrix baked into S and T.
+# Spaces turned by 90 degrees and translated (exact local origins and planes).
+config units=8 imageunits=16 stencil=8
+image _ambient 3 30
+image _normalCubeMap 3 31
+image _specularTable 1 32
+image _specular2DTable 1 33
+image _black 1 34
+image _flat 1 35
+image lights/falloff 1 40
+image lights/round 1 41
+image lights/square 1 42
+image t/bump1 1 50
+image t/bump2 1 51
+image t/diffuse1 1 52
+image t/diffuse2 1 53
+image t/diffuse3 1 54
+image t/spec1 1 55
+image t/spec2 1 56
+image t/ambient 1 57
+material l/three 0 0 0
+stage 0 0 0 1 2 3 0 lights/round 0 0 0 0 0 0 0
+stage 5 0 0 1 1 1 0 lights/square 0 0 0 0 0 0 0
+stage 0 0 0 2 3 1 0 lights/square 1 6 5 7 5 6 1
+material m/multi 0 0 0
+stage 0 0 0 1 1 1 1 t/ambient 0 0 0 0 0 0 0
+stage 0 1 0 0 0 0 0 t/bump1 0 0 0 0 0 0 0
+stage 0 2 0 1 2 3 4 t/diffuse1 0 0 0 0 0 0 0
+stage 0 3 0 4 3 2 1 t/spec1 0 0 0 0 0 0 0
+stage 0 1 0 0 0 0 0 t/bump2 1 5 6 7 6 5 8
+stage 0 2 1 2 2 2 4 t/diffuse2 1 5 6 9 6 5 10
+stage 0 2 0 3 3 3 4 t/diffuse3 0 0 0 0 0 0 0
+stage 0 3 2 1 1 1 1 t/spec2 0 0 0 0 0 0 0
+material m/cond 0 0 0
+stage 11 1 0 0 0 0 0 t/bump1 0 0 0 0 0 0 0
+stage 0 1 0 0 0 0 0 t/bump2 0 0 0 0 0 0 0
+stage 11 2 0 1 1 1 1 t/diffuse1 0 0 0 0 0 0 0
+stage 0 2 0 1 1 1 1 t/diffuse2 0 0 0 0 0 0 0
+stage 11 3 0 1 1 1 1 t/spec1 0 0 0 0 0 0 0
+material m/nobump 0 0 0
+stage 0 2 0 1 1 1 1 t/diffuse1 0 0 0 0 0 0 0
+stage 0 3 0 1 1 1 1 t/spec1 0 0 0 0 0 0 0
+material m/blackdiffuse 0 0 0
+stage 0 1 0 0 0 0 0 t/bump1 0 0 0 0 0 0 0
+stage 0 2 0 1 1 1 1 _black 0 0 0 0 0 0 0
+material m/noimage 0 0 0
+stage 0 1 0 0 0 0 0 t/bump1 0 0 0 0 0 0 0
+stage 0 2 0 1 1 1 1 - 0 0 0 0 0 0 0
+stage 0 3 0 1 1 1 1 t/spec1 0 0 0 0 0 0 0
+material m/clamp 0 0 0
+stage 0 1 0 0 0 0 0 t/bump1 0 0 0 0 0 0 0
+stage 0 2 0 12 13 1 1 t/diffuse1 0 0 0 0 0 0 0
+stage 0 3 0 11 11 11 11 t/spec1 0 0 0 0 0 0 0
+material m/scroll 0 0 0
+stage 0 1 0 0 0 0 0 t/bump1 1 1 11 14 11 1 15
+stage 0 2 0 1 1 1 1 t/diffuse1 1 1 11 15 11 1 14
+material m/speconly 0 0 0
+stage 0 1 0 0 0 0 0 t/bump1 0 0 0 0 0 0 0
+stage 0 3 1 1 2 3 4 t/spec1 0 0 0 0 0 0 0
+material m/darkspec 0 0 0
+stage 0 1 0 0 0 0 0 t/bump1 0 0 0 0 0 0 0
+stage 0 2 0 11 11 11 1 t/diffuse1 0 0 0 0 0 0 0
+stage 0 3 0 11 11 1 1 t/spec1 0 0 0 0 0 0 0
+default
+view 0 0 639 479 0 0 639 479 0
+projection 1 0 0 0 0 1.5 0 0 0 0 -1 -1 0 0 -2 0
+eye 100 -50 40
+space 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 -1 0 -1 0 0 0 0 1 0 0 0 0 0 1
+space 0 0 0 1 0 0 -1 0 0 0 0 0 1 0 8 -4 2 1 0 0 -1 0 -1 0 0 0 0 1 0 0 0 0 0 1
+light l/three 0 0 0 0 639 479 64 -32 128 lights/falloff 1 0.5 0.25 2 0.125 0 4 0.5
+lightproject 0.5 0 0 0.25 0 0.25 0 0.5 0 0 0.0625 1 0 0.125 0 0.5
+lit global 0 m/multi 0 0 639 479 new
+litregs 1 0.5 0.25 0.75 1 2 0.5 0.25 -0.5 0.125 3
+litidx 0 1 2
+litvert 0 0 0 0 0 0 0 1 1 0 0 0 1 0 255 128 64 32
+litvert 64 0 0 1 0 0 0 1 1 0 0 0 1 0 128 64 32 16
+litvert 0 64 0 0 1 0 0 1 1 0 0 0 1 0 64 32 16 8
+lit global 1 m/cond 0 0 639 479 0
+litregs 1 1 1 1 1 1 1 1 1 1 1 0
+litidx 2 1 0
+lit global 1 m/nobump 0 0 639 479 0
+litregs 1 1
+litidx 0 1 2
+lit global 0 m/blackdiffuse 0 0 639 479 0
+litregs 1 1
+litidx 0 1 2
+lit global 0 m/noimage 0 0 639 479 0
+litregs 1 1
+litidx 0 1 2
+lit global 1 m/clamp 0 0 639 479 0
+litregs 1 0.5 0 0 0 0 0 0 0 0 0 0 2 -1
+litidx 0 1 2
+lit global 1 m/scroll 0 0 639 479 0
+litregs 1 1 0 0 0 0 0 0 0 0 0 0 0 0 45.5 -41.25
+litidx 0 1 2
+lit global 0 m/speconly 0 0 639 479 0
+litregs 1 0.5 0.25 0.75 1
+litidx 0 1 2
+lit global 0 m/darkspec 0 0 639 479 0
+litregs 1 0.5 0 0 0 0 0 0 0 0 0 0
+litidx 0 1 2
+draw
+dump

@@ -151,7 +151,18 @@ uses
   DelphiDoom.Tests.D3Backend.ShaderPassParity in 'Source\DelphiDoom.Tests.D3Backend.ShaderPassParity.pas',
   DelphiDoom.Tests.D3Backend.ShaderPass in 'Source\DelphiDoom.Tests.D3Backend.ShaderPass.pas',
   DelphiDoom.Tests.D3Backend.SkyTexGen in 'Source\DelphiDoom.Tests.D3Backend.SkyTexGen.pas',
-  DelphiDoom.Tests.D3Backend.ShaderPassSettings in 'Source\DelphiDoom.Tests.D3Backend.ShaderPassSettings.pas';
+  DelphiDoom.Tests.D3Backend.ShaderPassSettings in 'Source\DelphiDoom.Tests.D3Backend.ShaderPassSettings.pas',
+  DelphiDoom.D3Backend.ShadowCacheAllocator.Intf in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.ShadowCacheAllocator.Intf.pas',
+  DelphiDoom.D3Backend.InteractionSettings.Intf in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.InteractionSettings.Intf.pas',
+  DelphiDoom.D3Backend.InteractionSettings in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.InteractionSettings.pas',
+  DelphiDoom.D3Backend.InteractionImages.Intf in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.InteractionImages.Intf.pas',
+  DelphiDoom.D3Backend.Interaction.Types in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.Interaction.Types.pas',
+  DelphiDoom.D3Backend.SingleInteractions in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.SingleInteractions.pas',
+  DelphiDoom.D3Backend.InteractionPass in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.InteractionPass.pas',
+  DelphiDoom.Tests.D3Backend.InteractionPass in 'Source\DelphiDoom.Tests.D3Backend.InteractionPass.pas',
+  DelphiDoom.Tests.D3Backend.FakeInteractionImages in 'Source\DelphiDoom.Tests.D3Backend.FakeInteractionImages.pas',
+  DelphiDoom.Tests.D3Backend.InteractionScenario in 'Source\DelphiDoom.Tests.D3Backend.InteractionScenario.pas',
+  DelphiDoom.Tests.D3Backend.InteractionParity in 'Source\DelphiDoom.Tests.D3Backend.InteractionParity.pas';
 
 var
   Runner: ITestRunner;
