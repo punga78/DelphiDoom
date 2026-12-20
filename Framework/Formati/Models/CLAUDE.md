@@ -30,3 +30,19 @@ e una faccia con le `st` allineate aveva area negativa invece di 0: `_area12` di
 vertici speculari in piu' del vero `R_CleanupTriangles` (trovato da `Tools\Verifica\255\Build-Harness-BackendScene.ps1`).
 Test di regressione `DelphiDoom.Tests.Models.DeformBuilderPolarity` (2, fallisce senza la correzione); suite
 `Tests.Models` 741 verdi a Win32 e Win64 (i golden del deform e dei modelli statici uguali).
+
+**Token liberato nel lettore ASE (2026-12-20, #255).** Il numero di vertici dei modelli statici di mars_city1 non era
+deterministico (`D3Game.MarsCityModels` a volte 40008 o 40012 invece di 40004; `Doom3 -headless` 40180/40188 a Win64):
+`TAseParser.ParseBracedBlock` passava il campo `FToken` come parametro `const` al gestore del blocco (nessun riferimento
+in piu'), e `KeyNodeTm`, dopo aver letto i tre numeri di una riga (`GetToken` fa `FToken := ''` e libera la stringa),
+confrontava di nuovo `AToken` con `'*TM_ROW' + IntToStr(n)`: memoria liberata, uguale per puntatore alla stringa nuova
+quando il gestore della memoria restituiva lo stesso blocco. Allora una sola chiamata leggeva anche le righe seguenti
+(spostate di un token: `*TM_ROW1` letto come numero), la matrice del nodo usciva sfasata, le normali del file erano
+trasformate male e la saldatura separava vertici in piu' (trovati con `cdb` su `tbox1`, `tbox5`, `keyboard1`, `bsink`;
+`chair2.ase`, materiale `chair3`, e' lo stesso caso). Dipendeva solo dallo stato dell'heap (piu' frequente a Win64, latente
+a Win32). Correzione: il gestore riceve una copia locale del token (`LToken`); i confronti successivi vedono il token
+originale, che non e' uguale a un'altra riga, come nel C++ dove `ase.token` e' gia' stato sovrascritto. Test
+`TTestStaticAse.DovrebbeLeggereLeRigheDelNodoSenzaRileggereIlTokenLiberato` con `DelphiDoom.Tests.Models.GuardedMemory`
+(gestore della memoria di prova installato per primo nel progetto: con il guard acceso ogni blocco ha pagine proprie e
+`FreeMem` le toglie, una lettura dopo la liberazione e' una violazione di accesso): senza la correzione fallisce a Win32 e a
+Win64 (violazione di accesso nel confronto), con la correzione passa; suite `Tests.Models` 742 a Win32 e a Win64.
