@@ -143,6 +143,8 @@ end;
 procedure TTestD3GameMapChangeGame.IlGiocatoreDovrebbePortareSaluteArmiOggettiEArmaturaNellaMappaSuccessiva;
 var
   LPlayer: TD3Player;
+  LHealthAfterDamage: Integer;
+  LArmorAfterGive: Integer;
 begin
   Compose;
   FComposition.Loader.LoadMap(SFirstMap);
@@ -150,15 +152,19 @@ begin
   LPlayer := LocalPlayer;
   Assert.AreEqual(FISTS_BIT, LPlayer.Inventory.Weapons, 'the weapon of the entityDef');
   LPlayer.Damage(nil, nil, TIdVec3.Create(0, 0, -1), 'damage_hit', 1, -1);
+  // the damage goes through the armor of the player (idPlayer::CalcDamagePoints): the carried values are those read here
+  LHealthAfterDamage := LPlayer.Health;
+  Assert.IsTrue(LHealthAfterDamage < 100, 'the damage was taken');
   Assert.IsTrue(LPlayer.Give('weapon', 'weapon_pistol'), 'the pistol');
   Assert.IsTrue(LPlayer.Give('ammo_bullets', '30'), 'the bullets');
   Assert.IsTrue(LPlayer.Give('armor', '20'), 'the armor');
+  LArmorAfterGive := LPlayer.Armor;
   LPlayer.GiveInventoryItem('Security Pass');
   EndLevel;
 
   LPlayer := LocalPlayer;
-  Assert.AreEqual(75, LPlayer.Health, 'health');
-  Assert.AreEqual(70, LPlayer.Armor, 'armor');
+  Assert.AreEqual(LHealthAfterDamage, LPlayer.Health, 'health');
+  Assert.AreEqual(LArmorAfterGive, LPlayer.Armor, 'armor');
   Assert.AreEqual(FISTS_BIT or PISTOL_BIT, LPlayer.Inventory.Weapons, 'weapon_bits and the weapon of the entityDef');
   Assert.AreEqual(30, LPlayer.Inventory.AmmoCount(LPlayer.Inventory.AmmoIndex('ammo_bullets')), 'ammo');
   Assert.IsTrue(LPlayer.FindInventoryItem('Security Pass'), 'the item');
@@ -167,15 +173,18 @@ end;
 procedure TTestD3GameMapChangeGame.UnaNuovaPartitaDallaConsoleDovrebbeRipartireDaiValoriDellEntityDef;
 var
   LPlayer: TD3Player;
+  LHealthAfterDamage: Integer;
 begin
   Compose;
   FComposition.Loader.LoadMap(SFirstMap);
   Settle;
   LPlayer := LocalPlayer;
   LPlayer.Damage(nil, nil, TIdVec3.Create(0, 0, -1), 'damage_hit', 1, -1);
+  LHealthAfterDamage := LPlayer.Health;
+  Assert.IsTrue(LHealthAfterDamage < 100, 'the damage was taken');
   LPlayer.GiveInventoryItem('Security Pass');
   EndLevel;
-  Assert.AreEqual(75, LocalPlayer.Health, 'carried');
+  Assert.AreEqual(LHealthAfterDamage, LocalPlayer.Health, 'carried');
   // map from the console: StartNewGame
   FComposition.Loader.UnloadMap;
   FComposition.Loader.LoadMap(SSecondMap);
