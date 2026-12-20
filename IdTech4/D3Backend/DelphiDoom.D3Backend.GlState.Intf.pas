@@ -84,6 +84,17 @@ type
     ///   next bind of any texture is a real one (no GL call)
     /// </summary>
     procedure ForgetTextureBindings;
+    // slice 5 (2026-12-20)
+    /// <summary>
+    ///   GL_SelectTextureNoClient (draw_arb2.cpp): currenttmu = AUnit and glActiveTextureARB, always (no test of the
+    ///   current unit or of the limits, the client unit stays)
+    /// </summary>
+    procedure SelectTextureNoClient(const AUnit: Integer);
+    /// <summary>
+    ///   glState.currenttmu = -1 (the end of RB_ARB2_CreateDrawInteractions): the next SelectTexture sets the unit
+    ///   whatever it is
+    /// </summary>
+    procedure ForgetTextureUnit;
   end;
 
 implementation

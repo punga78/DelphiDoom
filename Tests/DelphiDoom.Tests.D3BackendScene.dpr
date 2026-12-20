@@ -39,7 +39,14 @@ uses
   DelphiDoom.Tests.D3Backend.ProgramsScenario in 'Source\DelphiDoom.Tests.D3Backend.ProgramsScenario.pas',
   DelphiDoom.Tests.D3Backend.ArbProgramsRealData in 'Source\DelphiDoom.Tests.D3Backend.ArbProgramsRealData.pas',
   DelphiDoom.Tests.D3Backend.FakeCinematics in 'Source\DelphiDoom.Tests.D3Backend.FakeCinematics.pas',
-  DelphiDoom.Tests.D3Backend.SceneMarsCitySubviews in 'Source\DelphiDoom.Tests.D3Backend.SceneMarsCitySubviews.pas';
+  DelphiDoom.Tests.D3Backend.SceneMarsCitySubviews in 'Source\DelphiDoom.Tests.D3Backend.SceneMarsCitySubviews.pas',
+  DelphiDoom.Tests.D3Backend.FakeInteractionDrawer in 'Source\DelphiDoom.Tests.D3Backend.FakeInteractionDrawer.pas',
+  DelphiDoom.Tests.D3Backend.SceneShadows in 'Source\DelphiDoom.Tests.D3Backend.SceneShadows.pas',
+  DelphiDoom.Tests.D3Backend.FakeInteractionImages in 'Source\DelphiDoom.Tests.D3Backend.FakeInteractionImages.pas',
+  DelphiDoom.Tests.D3Backend.InteractionScenario in 'Source\DelphiDoom.Tests.D3Backend.InteractionScenario.pas',
+  DelphiDoom.Tests.D3Backend.InteractionImageNames in 'Source\DelphiDoom.Tests.D3Backend.InteractionImageNames.pas',
+  DelphiDoom.Tests.D3Backend.InteractionScenarioWriter in 'Source\DelphiDoom.Tests.D3Backend.InteractionScenarioWriter.pas',
+  DelphiDoom.Tests.D3Backend.InteractionMarsCity in 'Source\DelphiDoom.Tests.D3Backend.InteractionMarsCity.pas';
 
 var
   Runner: ITestRunner;

@@ -188,6 +188,8 @@ procedure TD3BackendSceneAdapter.BeginFrame;
 begin
   FAmbientCaches.Clear;
   FKeptSurfaces.Clear;
+  if Assigned(FShadows) then
+    FShadows.BeginFrame;
 end;
 
 function TD3BackendSceneAdapter.Allocate(const AVerts: TArray<TD3DrawVert>): Integer;
@@ -291,6 +293,16 @@ begin
   Result.Material := FMaterials.FindMaterial(LShader);
   if Supports(Result.Material, ID3BackendLightMaterial, LLightMaterial) then
     Result.FalloffImage := LLightMaterial.LightFalloffImage;
+  // R_DeriveLightData (2026-12-20): the falloff of the default shader of the kind of the light when its shader has none
+  if not Assigned(Result.FalloffImage) then
+  begin
+    if LParms.PointLight then
+      LShader := D3_DEFAULT_POINT_LIGHT
+    else
+      LShader := D3_DEFAULT_PROJECTED_LIGHT;
+    if Supports(FMaterials.FindMaterial(LShader), ID3BackendLightMaterial, LLightMaterial) then
+      Result.FalloffImage := LLightMaterial.LightFalloffImage;
+  end;
   Result.ShaderRegisters := ASceneLight.ShaderRegisters;
   Result.LocalInteractions := LightSurfaces(ASceneLight.LocalInteractions, ASpaces);
   Result.GlobalInteractions := LightSurfaces(ASceneLight.GlobalInteractions, ASpaces);

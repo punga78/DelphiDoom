@@ -136,6 +136,10 @@ type
     function TextureType(const AUnit: Integer): TD3TextureType;
     /// <summary>The bound textures of every unit forgotten (-1), the end of idImage::PurgeImage</summary>
     procedure ForgetTextureBindings;
+    /// <summary>GL_SelectTextureNoClient: glActiveTextureARB of AUnit, always</summary>
+    procedure SelectTextureNoClient(const AUnit: Integer);
+    /// <summary>currenttmu = -1</summary>
+    procedure ForgetTextureUnit;
   end;
 
 implementation
@@ -572,6 +576,17 @@ begin
     FUnitTextures[LUnit].Current3DMap := Cardinal(-1);
     FUnitTextures[LUnit].CurrentCubeMap := Cardinal(-1);
   end;
+end;
+
+procedure TD3GlState.SelectTextureNoClient(const AUnit: Integer);
+begin
+  FCurrentTextureUnit := AUnit;
+  FDevice.ActiveTexture(GL_TEXTURE0_ARB + Cardinal(AUnit));
+end;
+
+procedure TD3GlState.ForgetTextureUnit;
+begin
+  FCurrentTextureUnit := -1;
 end;
 
 end.

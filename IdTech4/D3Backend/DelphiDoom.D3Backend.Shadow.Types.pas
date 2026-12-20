@@ -21,7 +21,6 @@ unit DelphiDoom.D3Backend.Shadow.Types;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3,
   DelphiDoom.D3Render.ScreenRect;
 
 const
@@ -86,17 +85,12 @@ type
   end;
 
   /// <summary>
-  ///   The members of viewLight_t that RB_ARB2_DrawInteractions and the stencil shadows read: the scissor of the
-  ///   light, its origin in the world, the shadow cap optimization states of R_SetLightDefViewLight and the two lists
-  ///   of shadows (globalShadows, localShadows), in the order they are drawn
+  ///   The members of viewLight_t that only the stencil shadows read: the shadow cap optimization state of
+  ///   R_SetLightDefViewLight that the view sees and the two lists of shadows (globalShadows, localShadows), in the
+  ///   order they are drawn. The scissor, the origin and viewInsideLight are those of TD3BackendLightParms (2026-12-20:
+  ///   they were here too, and the scene adapter wrote the other copy)
   /// </summary>
   TD3BackendLightShadows = record
-    /// <summary>scissorRect</summary>
-    ScissorRect: TD3ScreenRect;
-    /// <summary>globalLightOrigin</summary>
-    GlobalLightOrigin: TGeoVec3;
-    /// <summary>viewInsideLight</summary>
-    ViewInsideLight: Boolean;
     /// <summary>viewSeesShadowPlaneBits (D3_ALL_SHADOW_PLANE_BITS when the view is inside the light)</summary>
     ViewSeesShadowPlaneBits: Integer;
     /// <summary>globalShadows</summary>

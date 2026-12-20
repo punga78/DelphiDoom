@@ -97,6 +97,8 @@ type
     procedure DovrebbeDareLeCoordinateDinamicheDiUnCielo;
     [Test]
     procedure DovrebbeAggiungereLoSpazioDelMondoPerUnaLuceDiNebbia;
+    [Test]
+    procedure DovrebbeDareAllaLuceSenzaFalloffQuelloDellaLuceDiDefault;
   end;
 
 implementation
@@ -120,6 +122,8 @@ uses
   DelphiDoom.Decl.Material.Types,
   DelphiDoom.D3Backend.Image.Intf,
   DelphiDoom.D3Backend.DynamicStageImages,
+  DelphiDoom.D3Backend.ImageResolver.Intf,
+  DelphiDoom.Tests.D3Backend.FakeMaterial,
   DelphiDoom.Tests.D3Backend.FakeNamingResolver;
 
 const
@@ -696,6 +700,30 @@ begin
   Assert.AreEqual<Integer>(3, Length(LView.Spaces));
   Assert.IsFalse(LView.Spaces[LView.WorldSpace].HasEntityDef);
   Assert.IsTrue(LView.Spaces[0].HasEntityDef);
+end;
+
+procedure TTestD3BackendSceneAdapter.DovrebbeDareAllaLuceSenzaFalloffQuelloDellaLuceDiDefault;
+var
+  LResolver: ID3BackendImageResolver;
+  LDefaultFalloff, LOwnFalloff: ID3BackendImage;
+  LReference: TMaterialImageReference;
+  LLight: TD3RenderLightParms;
+begin
+  LResolver := TTestD3BackendNamingResolver.Create;
+  LReference := Default(TMaterialImageReference);
+  LReference.Name := 'makeintensity(lights/squarelight1a)';
+  LDefaultFalloff := LResolver.ResolveImage(LReference);
+  LReference.Name := 'lights/own';
+  LOwnFalloff := LResolver.ResolveImage(LReference);
+  (FMaterials.FindMaterial(D3_DEFAULT_POINT_LIGHT) as TTestD3BackendMaterial).SetLightMembers(False, False,
+    LDefaultFalloff);
+  // R_DeriveLightData: a shader without lightFalloffImage takes the one of the default shader of its kind
+  FDefs.GetRenderLight(POINT_LIGHT, LLight);
+  LLight.Shader := 'lights/nofalloff';
+  FDefs.SetLight(POINT_LIGHT, LLight);
+  Assert.AreSame(LDefaultFalloff, FAdapter.View(SceneWithLight).Lights[0].FalloffImage);
+  (FMaterials.FindMaterial('lights/nofalloff') as TTestD3BackendMaterial).SetLightMembers(False, False, LOwnFalloff);
+  Assert.AreSame(LOwnFalloff, FAdapter.View(SceneWithLight).Lights[0].FalloffImage);
 end;
 
 end.

@@ -28,6 +28,7 @@ uses
   DelphiDoom.D3Backend.Images.Intf,
   DelphiDoom.D3Backend.ShadowCache.Intf,
   DelphiDoom.D3Backend.Shadow.Types,
+  DelphiDoom.D3Backend.View.Types,
   DelphiDoom.D3Backend.ViewState,
   DelphiDoom.D3Backend.SurfaceChain.Types,
   DelphiDoom.D3Backend.SurfaceChainRenderer;
@@ -58,7 +59,7 @@ type
     procedure DrawShadowElements(const ATriangles: TD3BackendShadowTriangles; const ACount: Integer);
     procedure ShowShadow(const ASurface: TD3BackendShadowSurface; const AExternal: Boolean;
       const ACount: Integer);
-    procedure DrawShadow(const ASurface: TD3BackendShadowSurface; const ALight: TD3BackendLightShadows);
+    procedure DrawShadow(const ASurface: TD3BackendShadowSurface; const ALight: TD3BackendLight);
   public
     /// <summary>
     ///   EArgumentNilException if a dependency is nil; the view state and the chain are not owned
@@ -69,10 +70,10 @@ type
       const AViewState: TD3BackendViewState; const AChain: TD3SurfaceChainRenderer);
     /// <summary>
     ///   RB_StencilShadowPass: nothing with r_shadows off or no surface; otherwise the state of the shadows, every
-    ///   surface with RB_T_Shadow (ALight is backEnd.vLight) and the stencil test of the interactions
-    ///   (GL_GEQUAL 128)
+    ///   surface with RB_T_Shadow (ALight is backEnd.vLight: the origin and viewInsideLight of its Parms, the shadow
+    ///   plane bits of its Shadows) and the stencil test of the interactions (GL_GEQUAL 128)
     /// </summary>
-    procedure Draw(const ASurfaces: TArray<TD3BackendShadowSurface>; const ALight: TD3BackendLightShadows);
+    procedure Draw(const ASurfaces: TArray<TD3BackendShadowSurface>; const ALight: TD3BackendLight);
   end;
 
 implementation
@@ -82,8 +83,7 @@ uses
   dglOpenGL,
   DelphiDoom.Geometry.Vec3,
   DelphiDoom.Decl.Material.Types,
-  DelphiDoom.D3Render.Transform,
-  DelphiDoom.D3Backend.View.Types;
+  DelphiDoom.D3Render.Transform;
 
 resourcestring
   SShadowDeviceNil = 'The stencil shadows need a device';
@@ -221,7 +221,7 @@ begin
 end;
 
 procedure TD3StencilShadowPass.DrawShadow(const ASurface: TD3BackendShadowSurface;
-  const ALight: TD3BackendLightShadows);
+  const ALight: TD3BackendLight);
 var
   LLocalLight: TGeoVec3;
   LParameter: array[0..3] of Single;
@@ -233,7 +233,7 @@ begin
   if FSettings.UseShadowVertexProgram and (ASurface.Space <> FViewState.CurrentSpace) then
   begin
     LLocalLight := TD3Transform.GlobalPointToLocal(FViewState.View.Spaces[ASurface.Space].ModelMatrix,
-      ALight.GlobalLightOrigin);
+      ALight.Parms.GlobalLightOrigin);
     LParameter[0] := LLocalLight.X;
     LParameter[1] := LLocalLight.Y;
     LParameter[2] := LLocalLight.Z;
@@ -260,10 +260,10 @@ begin
     LCount := LTriangles.NumShadowIndexesNoCaps;
     LExternal := True;
   end
-  else if not ALight.ViewInsideLight and ((LTriangles.ShadowCapPlaneBits and D3_SHADOW_CAP_INFINITE) = 0) then
+  else if not ALight.Parms.ViewInsideLight and ((LTriangles.ShadowCapPlaneBits and D3_SHADOW_CAP_INFINITE) = 0) then
   begin
     // inside the shadow projection but outside the light, a non-infinite shadow: some caps can be skipped
-    if (ALight.ViewSeesShadowPlaneBits and LTriangles.ShadowCapPlaneBits) <> 0 then
+    if (ALight.Shadows.ViewSeesShadowPlaneBits and LTriangles.ShadowCapPlaneBits) <> 0 then
       // we can see through a rear cap, so we need to draw it, but we can skip the caps on the actual surface
       LCount := LTriangles.NumShadowIndexesNoFrontCaps
     else
@@ -309,12 +309,12 @@ begin
 end;
 
 procedure TD3StencilShadowPass.Draw(const ASurfaces: TArray<TD3BackendShadowSurface>;
-  const ALight: TD3BackendLightShadows);
+  const ALight: TD3BackendLight);
 var
   LLinks: TArray<TD3SurfaceChainLink>;
   LIndex: Integer;
   LSurfaces: TArray<TD3BackendShadowSurface>;
-  LLight: TD3BackendLightShadows;
+  LLight: TD3BackendLight;
 begin
   if not FSettings.Shadows then
     Exit;

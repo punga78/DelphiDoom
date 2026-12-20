@@ -48,7 +48,10 @@ uses
   DelphiDoom.D3Backend.ShaderPass,
   DelphiDoom.D3Backend.FogLightPass,
   DelphiDoom.D3Backend.LightScalePass,
-  DelphiDoom.D3Backend.ViewPasses;
+  DelphiDoom.D3Backend.ViewPasses,
+  DelphiDoom.D3Backend.InteractionSettings.Intf,
+  DelphiDoom.D3Backend.InteractionImages.Intf,
+  DelphiDoom.D3Backend.SingleInteractions;
 
 type
   /// <summary>
@@ -79,6 +82,8 @@ type
     FStageImages: ID3BackendImages;
     FStageCache: ID3VertexCache;
     FStageShaderImages: ID3BackendShaderPassImages;
+    FSingleInteractions: TD3SingleInteractions;
+    FInteractionPass: ID3BackendInteractionDrawer;
     function StageTexturing(const AImages: ID3BackendImages; const AVertexCache: ID3VertexCache;
       const AShaderImages: ID3BackendShaderPassImages): TD3StageTexturing;
     function SurfaceChain: TD3SurfaceChainRenderer;
@@ -135,6 +140,14 @@ type
       const ASettings: ID3ShaderPassSettings; const AInteractions: TD3BackendInteractionsProcedure;
       const ADynamicSettings: ID3DynamicImageSettings;
       const AVariableImages: ID3BackendVariableStageImages): ID3BackendViewPasses; overload;
+    /// <summary>
+    ///   The interactions of the lights (slice 5, 2026-12-20): the ID3BackendInteractionDrawer to give to
+    ///   CreateLightInteractionPass, on the vertex cache of the frame; made once (ED3BackendException the second time),
+    ///   EArgumentNilException if a collaborator is nil
+    /// </summary>
+    function CreateInteractionPass(const AImages: ID3BackendImages;
+      const AInteractionImages: ID3BackendInteractionImages; const AVertexCache: ID3VertexCache;
+      const ASettings: ID3InteractionSettings): ID3BackendInteractionDrawer;
     /// <summary>The GL state</summary>
     property State: ID3GlState read FState;
     /// <summary>The state of the view shared by the passes (tr.viewportOffset is set here)</summary>
@@ -148,7 +161,8 @@ uses
   DelphiDoom.D3Backend.GlState,
   DelphiDoom.D3Backend.DynamicImageSettings,
   DelphiDoom.D3Backend.Image,
-  DelphiDoom.D3Backend.Images;
+  DelphiDoom.D3Backend.Images,
+  DelphiDoom.D3Backend.InteractionPass;
 
 resourcestring
   SFactoryDrawSettingsNil = 'The backend needs the settings of the drawing';
@@ -156,6 +170,7 @@ resourcestring
   SFactoryLightPassMade = 'The light loop of this factory is already made';
   SFactoryViewPassesMade = 'The passes after the light loop of this factory are already made';
   SFactoryStageImages = 'The texturing of the stages of this factory has other images or another vertex cache';
+  SFactoryInteractionsMade = 'The interactions of this factory are already made';
 
 { TD3BackendFactory }
 
@@ -183,6 +198,9 @@ begin
   FFogPass.Free;
   FShaderPass.Free;
   FLightPass.Free;
+  // the drawer of the interactions uses the decomposition and the elements of the factory
+  FInteractionPass := nil;
+  FSingleInteractions.Free;
   FShadowPass.Free;
   FSurfaceChain.Free;
   FBackend.Free;
@@ -245,6 +263,23 @@ begin
     raise;
   end;
   Result := FLightPass;
+end;
+
+function TD3BackendFactory.CreateInteractionPass(const AImages: ID3BackendImages;
+  const AInteractionImages: ID3BackendInteractionImages; const AVertexCache: ID3VertexCache;
+  const ASettings: ID3InteractionSettings): ID3BackendInteractionDrawer;
+begin
+  if Assigned(FInteractionPass) then
+    raise ED3BackendException.Create(SFactoryInteractionsMade);
+  FSingleInteractions := TD3SingleInteractions.Create(FDevice, FSettings, ASettings, AInteractionImages, FViewState);
+  try
+    FInteractionPass := TD3InteractionPass.Create(FDevice, FState, ASettings, AImages, AInteractionImages,
+      AVertexCache, FViewState, FElements, FSingleInteractions);
+  except
+    FreeAndNil(FSingleInteractions);
+    raise;
+  end;
+  Result := FInteractionPass;
 end;
 
 function TD3BackendFactory.SurfaceChain: TD3SurfaceChainRenderer;

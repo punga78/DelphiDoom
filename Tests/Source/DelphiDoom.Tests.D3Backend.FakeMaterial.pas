@@ -44,6 +44,7 @@ type
     FFogLight: Boolean;
     FBlendLight: Boolean;
     FFalloffImage: ID3BackendImage;
+    FAmbientLight: Boolean;
   public
     /// <summary>A material without stages</summary>
     constructor Create(const AName: AnsiString; const ADrawn: Boolean; const ACoverage: TMaterialCoverage;
@@ -61,6 +62,8 @@ type
     procedure SetTexGenRegisters(const AFirst, ASecond, AThird: Integer);
     /// <summary>The members of a light shader</summary>
     procedure SetLightMembers(const AFogLight, ABlendLight: Boolean; const AFalloffImage: ID3BackendImage);
+    /// <summary>An ambient light (2026-12-20, slice 5: the interactions)</summary>
+    procedure SetAmbientLight(const AValue: Boolean);
     /// <summary>The name</summary>
     function Name: AnsiString;
     /// <summary>Drawn</summary>
@@ -93,7 +96,7 @@ type
     function TexGenRegister(const AIndex: Integer): Integer;
     /// <summary>The image of a fragment program added</summary>
     function FragmentProgramImage(const AStage, AImage: Integer): ID3BackendImage;
-    /// <summary>Never an ambient light</summary>
+    /// <summary>The ambient light given (not one by default)</summary>
     function IsAmbientLight: Boolean;
     /// <summary>The fog light given</summary>
     function IsFogLight: Boolean;
@@ -249,7 +252,12 @@ end;
 
 function TTestD3BackendMaterial.IsAmbientLight: Boolean;
 begin
-  Result := False;
+  Result := FAmbientLight;
+end;
+
+procedure TTestD3BackendMaterial.SetAmbientLight(const AValue: Boolean);
+begin
+  FAmbientLight := AValue;
 end;
 
 function TTestD3BackendMaterial.IsFogLight: Boolean;

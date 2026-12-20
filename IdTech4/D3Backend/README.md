@@ -178,3 +178,24 @@ LBackend := LFactory.CreateBackend(LImages, Cache, LPasses, Window, Settings);
 Test: `Tests\DelphiDoom.Tests.D3Backend` 209 e `Tests\DelphiDoom.Tests.D3BackendScene` 36 (Win32 e Win64). Oracoli:
 `Tools\Verifica\255\Build-Harness-Images.ps1` (scenario `copy`) e `Build-Harness-Subviews.ps1` (con `-External` anche su
 mars_city1, dati fuori dal repository).
+**Fetta 5** (2026-12-20, ondata R1): le interazioni e le ombre dell'adattatore di scena (dettagli in `CLAUDE.md`).
+
+| Unit | Contenuto |
+|---|---|
+| `DelphiDoom.D3Backend.InteractionPass` | `TD3InteractionPass` (`ID3BackendInteractionDrawer` del ciclo delle luci): `RB_ARB2_CreateDrawInteractions`, `RB_ARB2_DrawInteraction` |
+| `DelphiDoom.D3Backend.SingleInteractions` | `TD3SingleInteractions`: `RB_CreateSingleDrawInteractions`, `RB_SubmittInteraction`, `R_SetDrawInteraction`, `RB_BakeTextureMatrixIntoTexgen` |
+| `DelphiDoom.D3Backend.Interaction.Types` | `TD3DrawInteraction` (`drawInteraction_t`), `D3_PP_*` dei parametri del vertex program |
+| `.InteractionImages.Intf`, `.InteractionSettings.Intf` / `.InteractionSettings` | le immagini di `globalImages` delle interazioni (`_black` confrontata per identita'), `r_skipInteractions`, `r_skipDiffuse`, `r_skipSpecular`, `r_skipBump`, `r_testARBProgram` |
+| `DelphiDoom.D3Backend.ShadowAdapter` | `TD3BackendShadowAdapter`: l'`ID3BackendShadowAdapter` di produzione (ombre nelle liste, cache delle ombre del fotogramma) |
+| `DelphiDoom.D3Backend.ShadowCacheAllocator.Intf` | `ID3ShadowCacheAllocator`: il lato che scrive la cache delle ombre (lo implementa `TD3ShadowCache`) |
+
+```pascal
+LShadowCache := TD3ShadowCache.Create;                          // tenuta da un riferimento a interfaccia
+LAdapter := TD3BackendSceneAdapter.Create(Materials, Defs, LCache, TD3BackendShadowAdapter.Create(LShadowCache));
+LInteractions := LFactory.CreateInteractionPass(LImages, InteractionImages, LCache, TD3InteractionSettings.Create);
+LLightPass := LFactory.CreateLightInteractionPass(LImages, LShadowCache, TD3LightPassSettings.Create, LInteractions);
+```
+
+Test: `Tests\DelphiDoom.Tests.D3Backend` 199 e `Tests\DelphiDoom.Tests.D3BackendScene` 41 (Win32 e Win64). Oracolo:
+`Tools\Verifica\255\Build-Harness-Interactions.ps1` (ciclo delle luci, ombre e interazioni veri; con `-External` anche su
+mars_city1, dati fuori dal repository).
