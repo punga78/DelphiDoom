@@ -1,9 +1,9 @@
-{******************************************************************************}
+﻿{******************************************************************************}
 {                                                                              }
 {  DelphiDoom: Doom 3 game library - the events of sys that reach the game     }
 {                                                                              }
 {  Port of Doom 3 (id Software): game\script\Script_Thread.cpp                 }
-{  (idThread::Event_Trigger, Event_CacheSoundShader).                          }
+{  (idThread::Event_Trigger, Event_CacheSoundShader, Event_InfluenceActive).   }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -27,7 +27,9 @@ uses
 type
   /// <summary>
   ///   The handlers of the class of the threads for the events of <c>sys</c> that act on the game:
-  ///   <c>trigger</c> and <c>cacheSoundShader</c>. Signals and the guis of the entity are not ported.
+  ///   <c>trigger</c>, <c>cacheSoundShader</c> and <c>influenceActive</c> (always false: the influences of the
+  ///   player, idTarget_SetInfluence, are not ported, so its level is 0). Signals and the guis of the entity are
+  ///   not ported.
   /// </summary>
   TD3SysGameEvents = class
   public
@@ -42,7 +44,7 @@ implementation
 
 uses
   DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef, DelphiDoom.DoomScript.Thread,
-  DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Camera, DelphiDoom.D3Game.SoundShaders.Intf;
+  DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Camera, DelphiDoom.D3Game.SoundShaders.Intf;
 
 const
   SEntityNotFound = 'Entity not found';
@@ -85,6 +87,16 @@ begin
         TDoomScriptThread(ATarget).Error(SNotACamera)
       else
         LGame.SetCamera(LEntity);
+    end);
+  AMachine.Context.ThreadClass.AddEvent(AMachine.SysEvents.InfluenceActive,
+    procedure(const ATarget: TObject; const ADefinition: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    var
+      LThreads: ID3ScriptThreads;
+    begin
+      // player->GetInfluenceLevel() is always 0
+      LThreads := LGame.GetScriptThreads;
+      if Assigned(LThreads) then
+        LThreads.ReturnFloat(0);
     end);
   AMachine.Context.ThreadClass.AddEvent(AMachine.SysEvents.FirstPerson,
     procedure(const ATarget: TObject; const ADefinition: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)

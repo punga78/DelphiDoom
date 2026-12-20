@@ -72,13 +72,12 @@ uses
   System.SysUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.TraceModel, DelphiDoom.Collision.Types,
   DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.ClipConvert,
   DelphiDoom.D3Game.Projectile, DelphiDoom.D3Game.ProjectileHandle, DelphiDoom.D3Game.Actor,
-  DelphiDoom.D3Game.Player, DelphiDoom.D3Game.Physics.Monster;
+  DelphiDoom.D3Game.Player, DelphiDoom.D3Game.Actor.Eyes;
 
 const
   SCouldNotSpawn = 'Could not spawn entityDef ''%s''';
   SNotAProjectile = '''%s'' is not an idProjectile';
   SClassName = 'classname';
-  EYE_BELOW_TOP: Single = 6.0;
   HALF: Single = 0.5;
 
 constructor TD3GameShotWorld.Create(const AGame: ID3EntityGame; const AWorld: ID3EntityWorld);
@@ -195,8 +194,7 @@ function TD3GameShotWorld.DescribeTarget(const AEntity: TObject): TD3AimTarget;
 var
   LEntity: TD3Entity;
   LModel: TD3ClipModel;
-  LOrigin, LGravityNormal, LBoundsCenter: TIdVec3;
-  LEyeHeight: Single;
+  LOrigin, LBoundsCenter: TIdVec3;
 begin
   Result := Default(TD3AimTarget);
   Result.Entity := AEntity;
@@ -204,33 +202,27 @@ begin
     Exit;
   LEntity := TD3Entity(AEntity);
   Result.AbsBounds := AbsBoundsOf(LEntity);
+  Result.Origin := LEntity.GetPhysics.GetOrigin;
   if LEntity is TD3Player then
   begin
     // idPlayer is an idActor: its two points are the chest and head joints, here the centre of the box
     Result.IsActor := True;
+    Result.IsPlayer := True;
     Result.HeadPos := TD3ClipConvert.ToId(Result.AbsBounds.GetCenter);
     Result.ChestPos := Result.HeadPos;
   end
   else if LEntity is TD3Actor then
   begin
     Result.IsActor := True;
-    LOrigin := LEntity.GetPhysics.GetOrigin;
+    LOrigin := Result.Origin;
     LModel := LEntity.GetPhysics.GetClipModel;
     LBoundsCenter.Zero;
     if Assigned(LModel) then
       LBoundsCenter := TD3ClipConvert.ToId(LModel.Bounds.GetCenter);
-    if not LEntity.SpawnArgs.GetFloat('eye_height', '0', LEyeHeight) then
-    begin
-      LEyeHeight := 0;
-      if Assigned(LModel) then
-        LEyeHeight := LModel.Bounds.Maxs.Z - EYE_BELOW_TOP;
-    end;
-    if (LEntity.GetPhysics as TObject) is TD3PhysicsMonster then
-      LGravityNormal := TD3PhysicsMonster(LEntity.GetPhysics as TObject).GetGravityNormal
-    else
-      LGravityNormal := TIdVec3.Create(0, 0, -1);
+    Result.EyeOffset := TD3ActorEyes.EyeOffset(LEntity);
+    Result.BoundsCenter := LBoundsCenter;
     // idActor::GetAIAimTargets with idActor::EyeOffset
-    Result.HeadPos := LOrigin + LGravityNormal * -LEyeHeight;
+    Result.HeadPos := LOrigin + Result.EyeOffset;
     Result.ChestPos := (Result.HeadPos + LOrigin + LBoundsCenter) * HALF;
   end;
 end;

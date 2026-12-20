@@ -29,8 +29,9 @@ uses
 
 type
   /// <summary>
-  ///   The events of the missiles of <c>idAI</c>: <c>createMissile</c>, <c>attackMissile</c> (at the enemy: with no
-  ///   enemy along the view), <c>fireMissileAtTarget</c>, <c>launchMissile</c>, <c>muzzleFlash</c>,
+  ///   The events of the missiles of <c>idAI</c>: <c>createMissile</c>, <c>attackMissile</c> (at the enemy where it
+  ///   was last seen; with no enemy along the view), <c>fireMissileAtTarget</c>, <c>launchMissile</c>,
+  ///   <c>muzzleFlash</c>,
   ///   <c>attackBegin</c> and <c>attackEnd</c>
   /// </summary>
   TD3AIMissileEvents = class sealed
@@ -90,11 +91,15 @@ begin
     procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
     var
       LMissile: TD3AIMissile;
+      LEnemy: TObject;
     begin
-      // LaunchProjectile( jointname, enemy, true ): the enemy is not ported, it is always none
+      // LaunchProjectile( jointname, enemy, true )
       LMissile := TD3AI(ATarget).Missile;
+      LEnemy := nil;
+      if Assigned(TD3AI(ATarget).Enemy) then
+        LEnemy := TD3AI(ATarget).Enemy.GetEnemy;
       if Assigned(LMissile) then
-        ReturnProjectile(LGame, LMissile.LaunchProjectile(AArgs[0].StringValue, nil, True))
+        ReturnProjectile(LGame, LMissile.LaunchProjectile(AArgs[0].StringValue, LEnemy, True))
       else
         ReturnProjectile(LGame, nil);
     end);

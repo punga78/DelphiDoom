@@ -5,9 +5,11 @@
 {  Port of Doom 3 (id Software): game\ai\AI.h, AI.cpp, AI_events.cpp (idAI:    }
 {  Spawn, Think, SetChatSound, Hide, Show, Activate, UpdateAIScript, Turn,    }
 {  GetTalkState, SetAAS, AnimMove, StaticMove, DeadMove, Killed,             }
-{  Event_RealKill, the script variables). Only the movement by animation, to  }
-{  an entity or a position, around the obstacles, and the death with its      }
-{  ragdoll; no perception, no combat and no cinematics.                       }
+{  Event_RealKill, the script variables, the enemy in Think, StaticMove and   }
+{  AnimMove, the chatter of the combat in SetChatSound). The movement by      }
+{  animation, to an entity or a position, around the obstacles, the sight of  }
+{  the enemy (AI.Enemy) and the death with its ragdoll; no hearing and no     }
+{  cinematics.                                                                 }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -31,7 +33,7 @@ uses
   DelphiDoom.D3Game.AI.Move.Types, DelphiDoom.D3Game.AI.Movement, DelphiDoom.D3Game.GravityCVar.Intf,
   DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.Physics.Monster, DelphiDoom.D3Game.AI.Avoidance,
   DelphiDoom.D3Game.AI.Kick, DelphiDoom.Aas.D3.Avoid.Intf, DelphiDoom.D3Game.AI.Missile,
-  DelphiDoom.D3Game.Missile.Intf;
+  DelphiDoom.D3Game.Missile.Intf, DelphiDoom.D3Game.AI.Sight.Intf, DelphiDoom.D3Game.AI.Enemy;
 
 type
   /// <summary>talkState_t, with the values the scripts give to <c>setTalkState</c></summary>
@@ -41,8 +43,8 @@ type
   ///   idAI: a monster or a character as a spawned, animated entity. It is hidden or visible and solid as the original
   ///   at the spawn. When visible or hidden it runs the script of its object (a hidden one without the animation
   ///   states), and a visible one walks to the goal of its move with the motion of its animation, around the
-  ///   obstacles, and turns toward its ideal yaw. A sliding or flying one walks too. Its senses and combat are not
-  ///   ported.
+  ///   obstacles, and turns toward its ideal yaw. A sliding or flying one walks too. It sees its enemy (the scripts
+  ///   find it and set it) and shoots at it; its hearing is not ported.
   /// </summary>
   TD3AI = class(TD3Actor)
   strict private
@@ -66,6 +68,8 @@ type
     FKick: TD3AIKick;
     // nil in a world that is not a game
     FMissile: TD3AIMissile;
+    // nil in a world that is not a game
+    FEnemy: TD3AIEnemy;
     procedure SpawnAI;
     procedure InstallAvoidance;
     function AvoidObstacles(const AGoal: TIdVec3): TIdVec3;
@@ -90,6 +94,10 @@ type
     procedure ClearFrameFlags;
     procedure SpawnDrops;
     function CreateShooter: ID3MissileShooter;
+    function CreateEnemyOwner: TD3EnemyOwner;
+    function SightEye: TD3SightEye;
+    function EnemyOf: TD3Entity;
+    function HasEnemy: Boolean;
     procedure SetSpecialDamage(const AInflictor: TD3Entity);
   public
     /// <summary>An AI facing yaw 0 that nobody can talk to until it is spawned</summary>
@@ -173,6 +181,13 @@ type
     property ChatTime: Integer read FChatTime;
     /// <summary>The missiles (<c>def_projectile</c>); nil in a world that is not a game</summary>
     property Missile: TD3AIMissile read FMissile;
+    /// <summary>The enemy and what the AI knows of it; nil in a world that is not a game</summary>
+    property Enemy: TD3AIEnemy read FEnemy;
+    /// <summary>
+    ///   idAI::Event_CanHitEnemyFromJoint: the enemy is visible and a projectile from that joint reaches its eyes
+    ///   (one check per time of the game); an unknown joint is an error of the game
+    /// </summary>
+    function CanHitEnemyFromJoint(const AJointName: AnsiString): Boolean;
   end;
 
 implementation
@@ -185,7 +200,7 @@ uses
   DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.ActorScripts.Intf,
   DelphiDoom.Geometry.Mat3, DelphiDoom.Aas.D3.Intf, DelphiDoom.MapFile.Aas.Settings, DelphiDoom.D3Game.AI.AvoidBody,
   DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.AFAttachment, DelphiDoom.D3Game.AF, DelphiDoom.D3Game.ShotWorld,
-  DelphiDoom.D3Game.ActorShooter;
+  DelphiDoom.D3Game.ActorShooter, DelphiDoom.D3Game.AI.SightWorld, DelphiDoom.D3Game.Actor.Eyes;
 
 const
   SCinematicsNotPorted = 'idAI: the cinematics (''num_cinematics'') are not ported';
@@ -209,6 +224,8 @@ const
   D3_KICK_FORCE = 2048.0;
   SInvalidTalkState = 'Invalid talk state (%d)';
   SInvalidMoveType = 'Invalid movetype %d';
+  SUnknownJoint = 'Unknown joint ''%s'' on %s';
+  SEnemyVisible = 'AI_ENEMY_VISIBLE';
   MASK_MONSTERSOLID = CONTENTS_SOLID or CONTENTS_MONSTERCLIP or CONTENTS_BODY;
   MILLISECONDS_PER_SECOND = 1000;
 
@@ -228,13 +245,117 @@ end;
 
 constructor TD3AI.Create(const AWorld: ID3EntityWorld; const AEventCanceller: ID3EventCanceller;
   const AAnimation: ID3Animation; const AGravity: ID3GravityCVar);
+var
+  LSelf: TD3AI;
 begin
   inherited Create(AWorld, AEventCanceller, AAnimation);
   FGravity := AGravity;
   FTurning := TD3AITurn.Create;
   FMovement := TD3AIMovement.Create(Game, CreateMoveBody);
   if Assigned(Game) then
+  begin
     FMissile := TD3AIMissile.Create(TD3GameShotWorld.Create(Game, World), CreateShooter);
+    FEnemy := TD3AIEnemy.Create(TD3GameSightWorld.Create(Game, World), FMovement, CreateEnemyOwner);
+    LSelf := Self;
+    FMissile.EnemySight :=
+      function(out ALastVisiblePos: TIdVec3): TObject
+      begin
+        Result := LSelf.EnemyOf;
+        ALastVisiblePos := LSelf.Enemy.LastVisibleEnemyPos;
+      end;
+  end;
+end;
+
+function TD3AI.EnemyOf: TD3Entity;
+var
+  LEnemy: TObject;
+begin
+  Result := nil;
+  if not Assigned(FEnemy) then
+    Exit;
+  LEnemy := FEnemy.GetEnemy;
+  if LEnemy is TD3Entity then
+    Result := TD3Entity(LEnemy);
+end;
+
+function TD3AI.HasEnemy: Boolean;
+var
+  LEnemy: TD3Entity;
+begin
+  LEnemy := EnemyOf;
+  Result := Assigned(LEnemy);
+end;
+
+function TD3AI.SightEye: TD3SightEye;
+begin
+  Result.Entity := Self;
+  Result.Origin := GetPhysics.GetOrigin;
+  Result.EyePosition := TD3ActorEyes.EyePosition(Self);
+  Result.Forward := ViewAxis.Rows[0];
+  Result.GravityNormal := TD3ActorEyes.GravityNormal(Self);
+  Result.FovDot := FovDot;
+  Result.Team := Team;
+  Result.Rank := Rank;
+end;
+
+function TD3AI.CreateEnemyOwner: TD3EnemyOwner;
+var
+  LSelf: TD3AI;
+begin
+  // a local: a closure that captures the implicit Self is fragile at 64 bit
+  LSelf := Self;
+  Result.GetEye :=
+    function: TD3SightEye
+    begin
+      Result := LSelf.SightEye;
+    end;
+  Result.SetFlag :=
+    procedure(AName: AnsiString; AValue: Boolean)
+    begin
+      LSelf.SetFlag(AName, AValue);
+    end;
+  Result.GetFlag :=
+    function(AName: AnsiString): Boolean
+    begin
+      Result := LSelf.GetFlag(AName);
+    end;
+  Result.SetChatSound :=
+    procedure
+    begin
+      LSelf.SetChatSound;
+    end;
+  Result.TurnToward :=
+    procedure(APoint: TIdVec3)
+    begin
+      LSelf.TurnTowardPoint(APoint);
+    end;
+  Result.ForceBlink :=
+    procedure
+    begin
+      LSelf.ForceBlink;
+    end;
+end;
+
+function TD3AI.CanHitEnemyFromJoint(const AJointName: AnsiString): Boolean;
+var
+  LEnemy: TD3Entity;
+  LJoint: Integer;
+  LMuzzle: TIdVec3;
+  LAxis: TIdMat3;
+begin
+  LEnemy := EnemyOf;
+  if (not GetFlag(SEnemyVisible)) or (not Assigned(LEnemy)) or (not Assigned(FMissile)) then
+    Exit(False);
+  // don't check twice per frame
+  if FMissile.TryLastHitCheck(Result) then
+    Exit;
+  LJoint := GetJointHandle(AJointName);
+  if LJoint = D3_INVALID_JOINT then
+    World.Error(AnsiString(Format(SUnknownJoint, [string(AJointName), string(GetEntityDefName)])));
+  LMuzzle.Zero;
+  LAxis := TIdMat3.Identity;
+  GetJointTransform(LJoint, Game.GetTime, LMuzzle, LAxis);
+  Result := FMissile.CanHitFromJoint(LMuzzle, ModelOffset, TD3ActorEyes.EyePosition(LEnemy), LEnemy);
 end;
 
 function TD3AI.CreateShooter: ID3MissileShooter;
@@ -254,6 +375,7 @@ destructor TD3AI.Destroy;
 begin
   // the inherited destructors run the destroy script, which may still ask for the yaw
   inherited Destroy;
+  FreeAndNil(FEnemy);
   FreeAndNil(FMissile);
   FreeAndNil(FKick);
   FreeAndNil(FAvoidance);
@@ -313,7 +435,7 @@ end;
 
 procedure TD3AI.TurnTowardPoint(const APoint: TIdVec3);
 begin
-  FTurning.TurnTowardDirection(APoint - GetPhysics.GetOrigin);
+  FTurning.TurnTowardDirection(APoint - GetPhysics.GetOrigin, HasEnemy);
 end;
 
 procedure TD3AI.AnimTurn(const AAngles: Single);
@@ -632,7 +754,11 @@ var
   LState: TD3MoveState;
 begin
   LState := FMovement.State;
-  if not (LState.Command in [TD3MoveCommand.None, TD3MoveCommand.FaceEnemy, TD3MoveCommand.FaceEntity]) then
+  if (LState.Command = TD3MoveCommand.FaceEnemy) and HasEnemy then
+    TurnTowardPoint(FEnemy.LastVisibleEnemyPos)
+  else if (LState.Command = TD3MoveCommand.FaceEntity) and Assigned(LState.GoalEntity.GetEntity(Game)) then
+    TurnTowardPoint(LState.GoalEntity.GetEntity(Game).GetPhysics.GetOrigin)
+  else if LState.Command <> TD3MoveCommand.None then
     TurnTowardPoint(LState.Destination);
   Turn;
   if not Assigned(FBody) then
@@ -664,7 +790,12 @@ begin
   LOldAxis := ViewAxis;
   SetFlag(SBlocked, False);
   FMovement.SetObstacle(nil);
-  if FMovement.GetMovePos(LGoal) then
+  if (FMovement.State.Command = TD3MoveCommand.FaceEnemy) and HasEnemy then
+    TurnTowardPoint(FEnemy.LastVisibleEnemyPos)
+  else if (FMovement.State.Command = TD3MoveCommand.FaceEntity) and
+    Assigned(FMovement.State.GoalEntity.GetEntity(Game)) then
+    TurnTowardPoint(FMovement.State.GoalEntity.GetEntity(Game).GetPhysics.GetOrigin)
+  else if FMovement.GetMovePos(LGoal) then
   begin
     if FMovement.State.Command = TD3MoveCommand.Wander then
       TurnTowardPoint(LGoal)
@@ -725,14 +856,26 @@ var
   LSound: AnsiString;
   LMinimum, LMaximum: Integer;
 begin
-  // idAI::SetChatSound with no enemy: only the time of the next sound, which draws a number of the game
+  // idAI::SetChatSound: only the time of the next sound, which draws a number of the game
   FChatTime := 0;
-  if IsHidden or SpawnArgs.GetBool('no_idle_chatter') or not Assigned(Game) then
+  if IsHidden or not Assigned(Game) then
     Exit;
-  if not (SpawnArgs.GetString('snd_chatter', '', LSound) and (Length(LSound) > 0)) then
-    Exit;
-  LMinimum := Trunc(SpawnArgs.GetFloat('chatter_min', '5') * MILLISECONDS_PER_SECOND);
-  LMaximum := Trunc(SpawnArgs.GetFloat('chatter_max', '10') * MILLISECONDS_PER_SECOND);
+  if HasEnemy then
+  begin
+    if not (SpawnArgs.GetString('snd_chatter_combat', '', LSound) and (Length(LSound) > 0)) then
+      Exit;
+    LMinimum := Trunc(SpawnArgs.GetFloat('chatter_combat_min', '5') * MILLISECONDS_PER_SECOND);
+    LMaximum := Trunc(SpawnArgs.GetFloat('chatter_combat_max', '10') * MILLISECONDS_PER_SECOND);
+  end
+  else
+  begin
+    if SpawnArgs.GetBool('no_idle_chatter') then
+      Exit;
+    if not (SpawnArgs.GetString('snd_chatter', '', LSound) and (Length(LSound) > 0)) then
+      Exit;
+    LMinimum := Trunc(SpawnArgs.GetFloat('chatter_min', '5') * MILLISECONDS_PER_SECOND);
+    LMaximum := Trunc(SpawnArgs.GetFloat('chatter_max', '10') * MILLISECONDS_PER_SECOND);
+  end;
   FChatTime := Trunc(Game.GetTime + LMinimum + Game.RandomFloat * (LMaximum - LMinimum));
 end;
 
@@ -824,6 +967,9 @@ begin
     Exit;
   if (ThinkFlags and D3_TH_THINK) <> 0 then
   begin
+    // clear out the enemy when he dies or is hidden
+    if Assigned(FEnemy) then
+      FEnemy.CheckEnemyDead;
     // the cinematics are not played; a hidden AI only runs its script
     if FNumCinematics <> 0 then
       RunPhysics
@@ -833,6 +979,8 @@ begin
     begin
       // the type that the script sets counts from the next frame
       LMoveType := FMovement.State.MoveType;
+      if (LMoveType <> TD3MoveType.Dead) and Assigned(FEnemy) then
+        FEnemy.UpdateEnemyPosition;
       UpdateAIScript;
       if GetFlag(SDead) or (LMoveType = TD3MoveType.Dead) then
         DeadMove
@@ -930,8 +1078,9 @@ begin
   RemoveAttachments;
   if Assigned(FMissile) then
     FMissile.RemoveProjectile;
-  // ClearEnemy: no enemy
   FMovement.StopMove(TD3MoveStatus.Done);
+  if Assigned(FEnemy) then
+    FEnemy.ClearEnemy;
   SetFlag(SDead, True);
 
   // make monster nonsolid

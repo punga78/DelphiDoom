@@ -46,7 +46,7 @@ implementation
 uses
   DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.AFAttachment, DelphiDoom.D3Game.Actor,
   DelphiDoom.D3Game.AI, DelphiDoom.D3Game.AI.Events, DelphiDoom.D3Game.Actor.Events,
-  DelphiDoom.D3Game.AI.MissileEvents;
+  DelphiDoom.D3Game.AI.MissileEvents, DelphiDoom.D3Game.AI.EnemyEvents;
 
 const
   SGibbableClass = 'idAFEntity_Gibbable';
@@ -97,6 +97,7 @@ begin
   TD3AI.DeclareEvents(LType, AEvents);
   TD3AIEvents.Declare(LType, ADefinitions, AGame);
   TD3AIMissileEvents.Declare(LType, ADefinitions, AGame);
+  TD3AIEnemyEvents.Declare(LType, ADefinitions, AGame);
 end;
 
 end.

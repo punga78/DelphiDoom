@@ -6,8 +6,9 @@
 {  CreateProjectileClipModel, GetAimDir, BeginAttack, EndAttack,              }
 {  CreateProjectile, RemoveProjectile, LaunchProjectile, GetMuzzle,            }
 {  TriggerWeaponEffects) and game\ai\AI_events.cpp (Event_CreateMissile,       }
-{  Event_LaunchMissile, Event_MuzzleFlash). The light of the muzzle flash and  }
-{  the enemy (its last visible position) are not ported.                       }
+{  Event_LaunchMissile, Event_MuzzleFlash, the traces of                       }
+{  Event_CanHitEnemyFromJoint with lastHitCheckTime). The light of the muzzle  }
+{  flash is not ported.                                                        }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -33,7 +34,7 @@ type
   /// <summary>
   ///   The missiles of an idAI: the projectile of <c>def_projectile</c> (measured at the spawn, then made when the
   ///   monster aims and launched), the aim at a target with the trajectory of the projectile, the spread and the
-  ///   inaccuracy of the attack, the muzzle flash. With no enemy (not ported) an attack goes along the view.
+  ///   inaccuracy of the attack, the muzzle flash. The enemy is aimed at where it was last seen.
   /// </summary>
   TD3AIMissile = class
   strict private
@@ -50,9 +51,13 @@ type
     FHeightToDistanceRatio: Single;
     FAttack: AnsiString;
     FLastAttackTime: Integer;
+    FEnemySight: TD3EnemySightFunc;
+    FLastHitCheckTime: Integer;
+    FLastHitCheckResult: Boolean;
     procedure WarnNoProjectile;
     procedure CreateProjectileClipModel;
     function StartInsideOwner(const AMuzzle: TIdVec3; const AProjectileBounds: TGeoBounds): TIdVec3;
+    procedure AimPoints(const AAimAtEntity: TObject; const ATarget: TD3AimTarget; out AHeadPos, AChestPos: TIdVec3);
   public
     /// <summary>The missiles of the shooter, in the world</summary>
     constructor Create(const AWorld: ID3ShotWorld; const AShooter: ID3MissileShooter);
@@ -93,6 +98,20 @@ type
     procedure BeginAttack(const AName: AnsiString);
     /// <summary>idAI::EndAttack</summary>
     procedure EndAttack;
+    /// <summary>
+    ///   The guard of Event_CanHitEnemyFromJoint (and of the other hit checks): true, with the result, when a check
+    ///   was made at this time of the game
+    /// </summary>
+    function TryLastHitCheck(out AResult: Boolean): Boolean;
+    /// <summary>
+    ///   The traces of idAI::Event_CanHitEnemyFromJoint: the muzzle is the joint (in the space of the model, at
+    ///   this time) moved by the offset of the model and turned as the monster looks; the projectile box goes from
+    ///   inside the monster (from its origin along the view) to the muzzle, then to the point; true if nothing is
+    ///   hit or the target is. The result is the check of this time of the game.
+    /// </summary>
+    function CanHitFromJoint(const AJointOrigin, AModelOffset, AToPosition: TIdVec3; const ATarget: TObject): Boolean;
+    /// <summary>The enemy and where it was last seen (idAI::enemy, lastVisibleEnemyPos); nil: no enemy</summary>
+    property EnemySight: TD3EnemySightFunc read FEnemySight write FEnemySight;
     /// <summary>The entityDef of the projectile; empty with none</summary>
     property ProjectileDefName: AnsiString read FProjectileDefName;
     /// <summary>The projectile made and not launched yet</summary>
@@ -121,6 +140,7 @@ const
   SUnknownJoint = 'Unknown joint ''%s'' on %s';
   SProjectileKey = 'def_projectile';
   MASK_SHOT_RENDERMODEL = CONTENTS_SOLID or CONTENTS_RENDERMODEL;
+  MASK_SHOT_BOUNDINGBOX = CONTENTS_SOLID or CONTENTS_BODY;
   MUZZLE_FORWARD: Single = 14.0;
   HALF: Single = 0.5;
   // MS2SEC
@@ -257,13 +277,9 @@ begin
 
   CreateProjectileClipModel;
 
-  // the enemy (its last visible position) is not ported: an actor is aimed at from its origin
   LTarget := FWorld.DescribeTarget(AAimAtEntity);
   if LTarget.IsActor then
-  begin
-    LTargetPos1 := LTarget.HeadPos;
-    LTargetPos2 := LTarget.ChestPos;
-  end
+    AimPoints(AAimAtEntity, LTarget, LTargetPos1, LTargetPos2)
   else
   begin
     LTargetPos1 := TD3ClipConvert.ToId(LTarget.AbsBounds.GetCenter);
@@ -285,6 +301,54 @@ begin
   Result := TD3AITrajectory.PredictTrajectory(FWorld, AFirePos, LTargetPos2, FProjectileSpeed, FProjectileGravity,
     FProjectileClipModel, FProjectileClipBounds, MASK_SHOT_RENDERMODEL, LMaxHeight, AIgnore, LTarget.AbsBounds,
     LTarget.Entity, AAimDir);
+end;
+
+// idActor::GetAIAimTargets( lastVisibleEnemyPos ) for the enemy, from its origin for another actor
+procedure TD3AIMissile.AimPoints(const AAimAtEntity: TObject; const ATarget: TD3AimTarget;
+  out AHeadPos, AChestPos: TIdVec3);
+var
+  LLastSight: TIdVec3;
+begin
+  AHeadPos := ATarget.HeadPos;
+  AChestPos := ATarget.ChestPos;
+  if not (Assigned(FEnemySight) and (FEnemySight(LLastSight) = AAimAtEntity)) then
+    Exit;
+  if ATarget.IsPlayer then
+  begin
+    // idPlayer::GetAIAimTargets moves its joints by the offset from its origin
+    AHeadPos := AHeadPos + (LLastSight - ATarget.Origin);
+    AChestPos := AChestPos + (LLastSight - ATarget.Origin);
+  end
+  else
+  begin
+    AHeadPos := LLastSight + ATarget.EyeOffset;
+    AChestPos := (AHeadPos + LLastSight + ATarget.BoundsCenter) * HALF;
+  end;
+end;
+
+function TD3AIMissile.TryLastHitCheck(out AResult: Boolean): Boolean;
+begin
+  AResult := FLastHitCheckResult;
+  Result := FWorld.GetTime = FLastHitCheckTime;
+end;
+
+function TD3AIMissile.CanHitFromJoint(const AJointOrigin, AModelOffset, AToPosition: TIdVec3;
+  const ATarget: TObject): Boolean;
+var
+  LStart, LMuzzle: TIdVec3;
+  LTrace: TD3ShotTrace;
+begin
+  FLastHitCheckTime := FWorld.GetTime;
+  LMuzzle := FShooter.GetOrigin + (AJointOrigin + AModelOffset) * FShooter.GetViewAxis * FShooter.GetGravityAxis;
+  CreateProjectileClipModel;
+  LStart := StartInsideOwner(FShooter.GetOrigin, FProjectileClipBounds);
+  LTrace := FWorld.Translation(LStart, LMuzzle, FProjectileClipModel, TIdMat3.Identity, MASK_SHOT_BOUNDINGBOX,
+    FShooter.GetEntity);
+  LMuzzle := LTrace.EndPos;
+  LTrace := FWorld.Translation(LMuzzle, AToPosition, FProjectileClipModel, TIdMat3.Identity, MASK_SHOT_BOUNDINGBOX,
+    FShooter.GetEntity);
+  FLastHitCheckResult := (LTrace.Fraction >= 1.0) or (Assigned(LTrace.Entity) and (LTrace.Entity = ATarget));
+  Result := FLastHitCheckResult;
 end;
 
 procedure TD3AIMissile.BeginAttack(const AName: AnsiString);

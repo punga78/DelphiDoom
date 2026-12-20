@@ -5,7 +5,8 @@
 //   renderer\Model.h       jointHandle_t
 //   game\ai\AI.cpp         the projectile block of idAI::Spawn (wrapped in idAI::SpawnProjectile), CreateProjectileClipModel,
 //                          GetAimDir, CreateProjectile, LaunchProjectile, GetMuzzle, TriggerWeaponEffects
-//   game\ai\AI_events.cpp  idAI::Event_LaunchMissile
+//   game\ai\AI_events.cpp  idAI::Event_LaunchMissile, idAI::Event_CanHitEnemyFromJoint
+//   game\Actor.cpp         idActor::GetAIAimTargets (as idActor::RealAIAimTargets, used after "targeteye")
 //   game\ai\AI_pathing.cpp ballistics_t, Ballistics, HeightForTrajectory, idAI::TestTrajectory, idAI::PredictTrajectory
 //   game\Projectile.cpp    idProjectile::GetVelocity, idProjectile::GetGravity
 // The monster, the projectile, the target, the clip, the game and the render world are fakes with the members the real code uses.
@@ -21,6 +22,11 @@
 //   joint <name> o(3) a(9)                      GetJointWorldTransform of a joint of the monster
 //   trace <fraction> none|world|target          the next result of gameLocal.clip.Translation (default: 1 none)
 //   target none|entity|actor | targetabs min(3) max(3) | targetaim head(3) chest(3)   the aim (actor: GetAIAimTargets)
+//   targetorigin v(3) | targeteye eyeoffset(3) boundsmin(3) boundsmax(3)   the actor: its origin; from then on the real
+//                                               GetAIAimTargets with that EyeOffset and those bounds, GetEyePosition = origin + offset
+//   enemy <0|1> lastsight(3)                    idAI::enemy is the actor (1) or none, lastVisibleEnemyPos
+//   modeloffset v(3)                            idAI::modelOffset
+//   canhit <joint> <visible 0|1>                idAI::Event_CanHitEnemyFromJoint with AI_ENEMY_VISIBLE (joints are model space)
 //   spawn                                       the projectile part of idAI::Spawn
 //   launch <joint|-> <clamp 0|1>                idAI::LaunchProjectile( joint, target, clamp )
 //   aim f(3)                                    idAI::GetAimDir( f, target, this, dir )
@@ -31,7 +37,7 @@
 //   SPAWN <def> | CREATE p(3) d(3) | LAUNCH p(3) d(3) push(3) time power damage | DELETE
 //   TRACE s(3) e(3) clipbounds(6) axis(9) mask      gameLocal.clip.Translation (clipbounds 0 for a point)
 //   FLASH timeoffset diversity                       the shader parms of TriggerWeaponEffects
-//   RETURN <0|1>                                     idThread::ReturnEntity (1: a projectile), after the event
+//   RETURN <0|1>                                     idThread::ReturnEntity (1: a projectile) or ReturnInt, after the event
 //   MEASURE radius speed gravity(3) | RESULT <0|1> | AIM <0|1> dir(3) | MUZZLE o(3) | BAL n (angle time)*n
 //   WARNING <text> | RANDOM <seed>
 #include "../idlib/precompiled.h"
@@ -46,6 +52,7 @@ static void PM( const idMat3 &m ) { for ( int i = 0; i < 3; i++ ) PV( m[i] ); }
 
 #define gameRenderWorld hGameRenderWorld
 #define MASK_SHOT_RENDERMODEL ( CONTENTS_SOLID | CONTENTS_RENDERMODEL )
+#define MASK_SHOT_BOUNDINGBOX ( CONTENTS_SOLID | CONTENTS_BODY )
 
 @@MODEL_ENUMS@@
 
@@ -119,8 +126,15 @@ class idActor : public idEntity {
 public:
 	static HType Type;
 	idVec3 head, chest;
-	idActor( void ) : head( vec3_origin ), chest( vec3_origin ) { kinds = 1 | 2; }
-	void GetAIAimTargets( const idVec3 &lastSightPos, idVec3 &headPos, idVec3 &chestPos ) { headPos = head; chestPos = chest; }
+	bool realAim;
+	idVec3 eyeOffset;
+	idActor( void ) : head( vec3_origin ), chest( vec3_origin ), realAim( false ), eyeOffset( vec3_origin ) { kinds = 1 | 2; }
+	idVec3 EyeOffset( void ) const { return eyeOffset; }
+	idVec3 GetEyePosition( void ) const { return physics.origin + eyeOffset; }
+	void RealAIAimTargets( const idVec3 &lastSightPos, idVec3 &headPos, idVec3 &chestPos );
+	void GetAIAimTargets( const idVec3 &lastSightPos, idVec3 &headPos, idVec3 &chestPos ) {
+		if ( realAim ) { RealAIAimTargets( lastSightPos, headPos, chestPos ); } else { headPos = head; chestPos = chest; }
+	}
 };
 HType idActor::Type = { 2 };
 
@@ -157,6 +171,7 @@ public:
 	// the driver prints the answer after the event (the Delphi event gives it after the call)
 	static int returned;
 	static void ReturnEntity( idEntity *ent ) { returned = ent ? 1 : 0; }
+	static void ReturnInt( int i ) { returned = i; }
 };
 
 int idThread::returned = -1;
@@ -234,6 +249,9 @@ public:
 		for ( size_t i = 0; i < names.size(); i++ ) if ( names[i] == name ) return ( jointHandle_t )i;
 		return INVALID_JOINT;
 	}
+	bool GetJointTransform( jointHandle_t jointHandle, int currentTime, idVec3 &offset, idMat3 &axis ) {
+		offset = origins[jointHandle]; axis = axes[jointHandle]; return true;
+	}
 };
 
 struct HRenderEntity { float shaderParms[MAX_ENTITY_SHADER_PARMS]; };
@@ -261,7 +279,12 @@ public:
 	int muzzleFlashEnd;
 	int flashTime;
 	HAnimator animator;
-	idAI( void ) : projectileDef( NULL ), projectileClipModel( NULL ), projectileRadius( 0 ), projectileSpeed( 0 ),
+	bool AI_ENEMY_VISIBLE;
+	int lastHitCheckTime;
+	bool lastHitCheckResult;
+	idVec3 modelOffset;
+	idAI( void ) : AI_ENEMY_VISIBLE( false ), lastHitCheckTime( 0 ), lastHitCheckResult( false ), modelOffset( vec3_origin ),
+		projectileDef( NULL ), projectileClipModel( NULL ), projectileRadius( 0 ), projectileSpeed( 0 ),
 		projectileVelocity( vec3_origin ), projectileGravity( vec3_origin ), projectile_height_to_distance_ratio( 1.0f ),
 		viewAxis( mat3_identity ), current_yaw( 0 ), lastVisibleEnemyPos( vec3_origin ), lastAttackTime( 0 ),
 		flashJointWorld( INVALID_JOINT ), worldMuzzleFlashHandle( -1 ), muzzleFlashEnd( 0 ), flashTime( 0 ) {
@@ -281,6 +304,7 @@ public:
 	void GetMuzzle( const char *jointname, idVec3 &muzzle, idMat3 &axis );
 	void TriggerWeaponEffects( const idVec3 &muzzle );
 	void Event_LaunchMissile( const idVec3 &org, const idAngles &ang );
+	void Event_CanHitEnemyFromJoint( const char *jointname );
 	static bool TestTrajectory( const idVec3 &start, const idVec3 &end, float zVel, float gravity, float time, float max_height,
 		const idClipModel *clip, int clipmask, const idEntity *ignore, const idEntity *targetEntity, int drawtime );
 	static bool PredictTrajectory( const idVec3 &firePos, const idVec3 &target, float projectileSpeed, const idVec3 &projGravity,
@@ -388,6 +412,21 @@ int main( int argc, char **argv ) {
 			actorTarget.physics.absBounds = idBounds( V( w, 1 ), V( w, 4 ) ); acted = false;
 		}
 		else if ( c == "targetaim" ) { actorTarget.head = V( w, 1 ); actorTarget.chest = V( w, 4 ); acted = false; }
+		else if ( c == "targetorigin" ) { actorTarget.physics.origin = V( w, 1 ); acted = false; }
+		else if ( c == "targeteye" ) {
+			actorTarget.realAim = true; actorTarget.eyeOffset = V( w, 1 ); actorTarget.physics.bounds = idBounds( V( w, 4 ), V( w, 7 ) );
+			acted = false;
+		}
+		else if ( c == "enemy" ) {
+			ai.enemy = atoi( w[1].c_str() ) != 0 ? &actorTarget : (idActor *)NULL; ai.lastVisibleEnemyPos = V( w, 2 ); acted = false;
+		}
+		else if ( c == "modeloffset" ) { ai.modelOffset = V( w, 1 ); acted = false; }
+		else if ( c == "canhit" ) {
+			idThread::returned = -1;
+			ai.AI_ENEMY_VISIBLE = atoi( w[2].c_str() ) != 0;
+			ai.Event_CanHitEnemyFromJoint( w[1].c_str() );
+			fprintf( g_out, "RETURN %d\n", idThread::returned );
+		}
 		else if ( c == "spawn" ) {
 			// the key of idAI::Spawn read before the projectile
 			ai.spawnArgs.GetFloat( "projectile_height_to_distance_ratio", "1", ai.projectile_height_to_distance_ratio );

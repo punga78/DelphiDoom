@@ -33,16 +33,24 @@ type
   /// <summary>
   ///   An entity aimed at: <c>IsActor</c> with the two points of idActor::GetAIAimTargets (from the origin of the
   ///   entity: the head and the chest), else the centre of its absolute bounds; the absolute bounds for
-  ///   PredictTrajectory
+  ///   PredictTrajectory. <c>Origin</c>, <c>EyeOffset</c> and <c>BoundsCenter</c> give the two points from another
+  ///   position (the last one where the enemy was seen); the player has its two points at the centre of its box.
   /// </summary>
   // stile-ok: S05 il record della traccia, il bersaglio e i tre contratti dei colpi sono un solo contratto
   TD3AimTarget = record
     Entity: TObject;
     IsActor: Boolean;
+    IsPlayer: Boolean;
     HeadPos: TIdVec3;
     ChestPos: TIdVec3;
     AbsBounds: TGeoBounds;
+    Origin: TIdVec3;
+    EyeOffset: TIdVec3;
+    BoundsCenter: TIdVec3;
   end;
+
+  /// <summary>The enemy of the one who shoots (nil for none) and the last position where it was seen</summary>
+  TD3EnemySightFunc = reference to function(out ALastVisiblePos: TIdVec3): TObject;
 
   /// <summary>An idProjectile as the one who launches it sees it</summary>
   ID3MissileProjectile = interface

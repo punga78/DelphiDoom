@@ -46,10 +46,10 @@ type
     /// <summary>idAI::TurnToward( float ): the ideal yaw; true if the AI already faces it</summary>
     function TurnToward(const AYaw: Single): Boolean;
     /// <summary>
-    ///   idAI::TurnToward( pos ) with no enemy: the direction from the AI, flattened; a point closer than 0.1 units
-    ///   leaves the ideal yaw as it is
+    ///   idAI::TurnToward( pos ): the direction from the AI, flattened; a point closer than 0.1 units (2 units when
+    ///   the AI has an enemy) leaves the ideal yaw as it is
     /// </summary>
-    function TurnTowardDirection(const ADirection: TIdVec3): Boolean;
+    function TurnTowardDirection(const ADirection: TIdVec3; const AHasEnemy: Boolean = False): Boolean;
     /// <summary>idAI::FacingIdeal: within 0.01 degrees the current yaw becomes the ideal one</summary>
     function FacingIdeal: Boolean;
     /// <summary>idAI::Event_GetTurnDelta; 0 if the AI does not turn</summary>
@@ -84,6 +84,8 @@ const
   SNAP_AFTER_TURN = 0.1;
   SNAP_FACING = 0.01;
   MINIMUM_DISTANCE = 0.1;
+  // the threshold of TurnToward when the AI has an enemy
+  ENEMY_MINIMUM_DISTANCE = 2.0;
   SECONDS_PER_MILLISECOND = 0.001;
 
 constructor TD3AITurn.Create;
@@ -108,13 +110,15 @@ begin
   Result := FacingIdeal;
 end;
 
-function TD3AITurn.TurnTowardDirection(const ADirection: TIdVec3): Boolean;
+function TD3AITurn.TurnTowardDirection(const ADirection: TIdVec3; const AHasEnemy: Boolean): Boolean;
 var
   LDirection: TIdVec3;
+  LLengthSqr: Single;
 begin
   LDirection := ADirection;
   LDirection.Z := 0;
-  if Sqr(LDirection.X) + Sqr(LDirection.Y) > Sqr(MINIMUM_DISTANCE) then
+  LLengthSqr := Sqr(LDirection.X) + Sqr(LDirection.Y);
+  if (LLengthSqr > Sqr(ENEMY_MINIMUM_DISTANCE)) or ((LLengthSqr > Sqr(MINIMUM_DISTANCE)) and not AHasEnemy) then
     FIdealYaw := TIdMath.AngleNormalize180(LDirection.ToYaw);
   Result := FacingIdeal;
 end;
