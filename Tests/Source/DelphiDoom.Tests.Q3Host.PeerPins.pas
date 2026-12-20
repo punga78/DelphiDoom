@@ -12,7 +12,7 @@ unit DelphiDoom.Tests.Q3Host.PeerPins;
 interface
 
 uses
-  DUnitX.TestFramework, System.SysUtils, DelphiDoom.Net.Q3.Types, DelphiDoom.Q3Host.PacketChannel.Intf,
+  DUnitX.TestFramework, System.SysUtils, DelphiDoom.Net.Q3.Types, DelphiDoom.Q3Host.PeerPins.Intf,
   DelphiDoom.Q3Host.PeerAddressTable, DelphiDoom.Q3Host.PeerPins;
 
 type

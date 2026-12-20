@@ -12,7 +12,7 @@ unit DelphiDoom.Q3Host.PeerPins;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Net.Q3.Types, DelphiDoom.Q3Host.PacketChannel.Intf, DelphiDoom.Q3Host.PeerAddressTable;
+  System.SysUtils, DelphiDoom.Net.Q3.Types, DelphiDoom.Q3Host.PeerPins.Intf, DelphiDoom.Q3Host.PeerAddressTable;
 
 type
   /// <summary>
