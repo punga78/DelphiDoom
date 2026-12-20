@@ -1,0 +1,29 @@
+# the death with the world, with the inflictor only, the maximum time of the respawn, the huge damage, the skill of the spawn
+def damage_huge damage 2000
+def damage_ten damage 10
+pain 500 0 2.25
+health 20
+spawnskill
+health 10
+skill 0
+spawnskill
+skill 2
+cvars 0.3 1000 0.6 1
+spawnskill
+skill 3
+spawnskill
+skill 1
+cvars 0.3 1000 0.6 0
+spawnskill
+cvars 0.3 1000 1 1
+health 100
+time 2000
+viewyaw 135
+origin self 0 0 0
+origin other -50 50 0
+damage damage_huge 1 -1 other self 0 0 1
+evaluate 0
+time 14000
+evaluate 0
+time 14251
+evaluate 0

@@ -1,0 +1,37 @@
+# the dynamic protection, the death, LookAtKiller and the respawn of the player
+def damage_bullet_turret damage 6
+def damage_big damage 45
+def damage_huge damage 2000
+pain 500 0 1.7
+time 1000
+health 100
+armor 0
+viewyaw 30
+origin self 64 -32 0
+origin ai 64 96 32
+origin other 192 -32 16
+damage damage_bullet_turret 1 -1 other ai 1 0 0
+time 1100
+damage damage_bullet_turret 1 -1 other ai 1 0 0
+time 1700
+damage damage_bullet_turret 1 -1 other ai 1 0 0
+think
+time 2300
+think
+time 2316
+think
+damage damage_big 1 -1 other ai 1 0 0
+time 2900
+damage damage_big 1 -1 other ai 1 0 0
+think
+evaluate 1
+time 3500
+damage damage_big 1 -1 other ai 0 1 0
+evaluate 1
+time 4000
+damage damage_bullet_turret 1 -1 other ai 1 0 0
+evaluate 0
+time 5300
+evaluate 1
+time 5500
+evaluate 1

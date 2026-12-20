@@ -1,0 +1,66 @@
+# the points of CalcDamagePoints, the armor, the knockback and the sounds of idPlayer::Damage
+def damage_bullet_turret damage 6
+def damage_ten damage 10
+def damage_default
+def damage_noarmor damage 12 noArmor 1
+def damage_ignore damage 40 ignore_player 1
+def damage_burn damage 3 burn 1 knockback 0
+def damage_air damage 4 no_air 1 knockback 0
+def damage_self damage 30 selfDamageScale 0.5 attackerPushScale 0.25 knockback 60
+def damage_kick damage 7 knockback 300
+pain 500 0 1.7
+time 1000
+health 100
+armor 50
+viewyaw 90
+velocity 10 -20 5
+origin self 100 200 0
+origin ai 300 200 64
+damage damage_bullet_turret 1 -1 other ai 1 0 0
+time 1100
+damage damage_ten 1 -1 other ai 0 1 0
+time 1400
+damage damage_ten 1 -1 other ai 0.6 0.8 0
+damage damage_default 1 -1 other ai 0 0 -1
+time 3000
+armor 2
+damage damage_ten 1 -1 other ai 1 1 0
+armor 0
+damage damage_ten 1 -1 other ai 1 1 0
+armor 100
+damage damage_noarmor 1 -1 other ai 1 0 0
+damage damage_ignore 1 -1 other ai 1 0 0
+damage damage_missing 1 -1 other ai 1 0 0
+time 5000
+damage damage_burn 1 -1 world world 0 0 1
+damage damage_air 1 -1 world world 0 0 1
+armor 0
+time 6000
+damage damage_air 1 -1 world world 0 0 1
+armor 100
+health 100
+damage damage_self 1 -1 self self 0 0 1
+damage damage_kick 2.5 -1 other ai -1 0 0
+damage damage_kick 0.3 -1 other ai 0 -1 0
+skill 0
+damage damage_ten 1 -1 other ai 1 0 0
+damage damage_ten 0.05 -1 other ai 1 0 0
+damage damage_ten 1 -1 world world 1 0 0
+skill 2
+damage damage_ten 1 -1 other ai 1 0 0
+skill 3
+damage damage_ten 1 -1 other ai 1 0 0
+damage damage_ten 1 -1 world ai 1 0 0
+skill 1
+cvars 0.3 500 1 1
+damage damage_kick 1 -1 other ai 0 0 1
+cvars 0.45 1000 1 1
+time 9000
+damage damage_ten 1 -1 other ai 1 0 0
+damage damage_bullet_turret 1 -1 other ai 1 0 0
+flags 1 0 1
+damage damage_ten 1 -1 other ai 1 0 0
+flags 1 1 0
+damage damage_ten 1 -1 other ai 1 0 0
+flags 0 0 0
+damage damage_ten 1 -1 other ai 1 0 0
