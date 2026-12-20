@@ -160,7 +160,9 @@ uses
   DelphiDoom.D3Backend.DynamicStageImages in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.DynamicStageImages.pas',
   DelphiDoom.D3Backend.VariableStageImages.Intf in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.VariableStageImages.Intf.pas',
   DelphiDoom.D3Backend.VariableStageImages in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.VariableStageImages.pas',
-  DelphiDoom.D3Backend.ShaderPassImages in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.ShaderPassImages.pas';
+  DelphiDoom.D3Backend.ShaderPassImages in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.ShaderPassImages.pas',
+  DelphiDoom.Tests.D3Backend.FakeCinematics in 'Source\DelphiDoom.Tests.D3Backend.FakeCinematics.pas',
+  DelphiDoom.Tests.D3Backend.SubviewParity in 'Source\DelphiDoom.Tests.D3Backend.SubviewParity.pas';
 
 var
   Runner: ITestRunner;
