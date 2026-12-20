@@ -124,7 +124,7 @@ programma va nel repository; i test usano programmi minimi scritti per il test.
 | 2 | `TD3VertexCache` (array client) e `TD3ShadowCache`; `FillDepth` (`RB_STD_FillDepthBuffer`) | golden: profondita' di stanze e cubi | 2 (**fatta**, 2026-12-19, senza `TD3ShadowCache` che passa alla fetta 3: vedi §9) |
 | 3 | `TD3ShadowPass` (z-pass/z-fail, due facce e due passate, `shadow.vp` di prova) | golden degli scenari delle ombre esistenti | 2-3 (**fatta**, 2026-12-19: vedi Â§10) |
 | 4 | `TD3ImageManager` (immagini generate e da file, DDS compresse) e `TD3ArbPrograms` | test con finti; golden del caricamento dei programmi | 3 (**fatta in parte**, 2026-12-20: programmi e immagini generate, senza file, DDS e tabella dei nomi: vedi §11) |
-| 5 | `TD3InteractionPass` (`interaction.vfp`, i 32 parametri, `RB_CreateSingleDrawInteractions` con gli stadi di bump/diffuse/specular) e `TD3StageEvaluator` | golden delle interazioni (luci puntiformi e proiettate) | 4-5 |
+| 5 | `TD3InteractionPass` (`interaction.vfp`, i 32 parametri, `RB_CreateSingleDrawInteractions` con gli stadi di bump/diffuse/specular) e `TD3StageEvaluator` | golden delle interazioni (luci puntiformi e proiettate) | 4-5 (**fatta**, 2026-12-20, senza `TD3StageEvaluator`: i registri arrivano dal frontend; vedi §12) |
 | 6 | `TD3ShaderPass` (stadi, texgen, programmi degli stadi, specchi a texgen di schermo), `LightScale` | golden per stadio | 4 (**fatta**, 2026-12-20, con la nebbia e la fusione della fetta 7: vedi §11) |
 | 7 | `TD3FogBlendPass` (nebbia e fusione) | golden con una luce di nebbia e una di fusione | 2 (**fatta con la fetta 6**: `TD3FogLightPass`, §11) |
 | 8 | Sottoviste: crop, `CaptureRenderToImage`, piano di taglio (`_alphaNotch`), `GL_Cull` invertito | golden di uno specchio e di uno stadio | 2 |
@@ -257,3 +257,22 @@ superficie senza indici delle catene della nebbia non si disegnava). Restano ecc
 dinamiche (fetta 8), `megaTexture`, stadi con programmi senza numeri (fetta 4); `R_WobbleskyTexGen` non e' nell'harness.
 Dettagli, difetti conservati e cose non provate in `IdTech4\D3Backend\CLAUDE.md`. Suite: `Tests.D3Backend` 133,
 `Tests.D3BackendScene` 32, `Tests.OpenGl` 260.
+## 12. Fetta 5 fatta (2026-12-20, ondata R1): interazioni e ombre dell'adattatore di scena
+
+Unit nuove in `IdTech4\D3Backend`: `TD3InteractionPass` (`RB_ARB2_CreateDrawInteractions`, `RB_ARB2_DrawInteraction`:
+l'`ID3BackendInteractionDrawer` della fetta 3), `TD3SingleInteractions` (`RB_CreateSingleDrawInteractions`,
+`RB_SubmittInteraction`, `R_SetDrawInteraction`, `RB_BakeTextureMatrixIntoTexgen`), `Interaction.Types`,
+`ID3BackendInteractionImages`, `ID3InteractionSettings`, `TD3BackendShadowAdapter` (l'`ID3BackendShadowAdapter` di
+produzione) e `ID3ShadowCacheAllocator`; `TD3BackendFactory.CreateInteractionPass`; `ID3GlState` + `SelectTextureNoClient` e
+`ForgetTextureUnit`. Rispetto al §3 e al §4: il nome della classe e' `TD3InteractionPass` come proposto, ma il ciclo delle
+luci resta `TD3LightInteractionPass` (fetta 3); `RB_SubmittInteraction` non e' una classe a parte; `TD3StageEvaluator` non
+serve (i registri delle superfici e delle luci arrivano gia' valutati dal frontend, nona fetta); i 32
+`glProgramEnvParameter4fvARB` del §3 sono 14 del vertex program e 2 del fragment program per interazione (piu' 2 con
+`r_testARBProgram`). **Duplicazione tolta**: scissor, origine e `viewInsideLight` della luce sono solo in
+`TD3BackendLightParms` (prima anche in `TD3BackendLightShadows`, che il ciclo leggeva e nessuno scriveva: test che falliva
+prima). Oracolo `Tools\Verifica\255\Build-Harness-Interactions.ps1` (ciclo, ombre e interazioni veri; un solo cambio
+dichiarato: `memset` di `drawInteraction_t inter`): 5 scenari sintetici (3588 righe) uguali a Win32 e Win64; mars_city1
+(`-External`, le 8 viste della partenza con l'adattatore delle ombre di produzione: 33359 righe, 800 interazioni, 390 ombre)
+uguale salvo 187 parametri del vertex program `PP 4..8` (somme di prodotti, al massimo 1 ULP sui valori grandi, 3,4E-6 sulla
+distanza di un piano), contati con un tetto. Dettagli, difetti conservati e cose non provate in
+`IdTech4\D3Backend\CLAUDE.md`. Suite: `Tests.D3Backend` 199, `Tests.D3BackendScene` 41.

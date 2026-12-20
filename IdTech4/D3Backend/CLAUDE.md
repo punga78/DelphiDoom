@@ -151,7 +151,7 @@ Backend ARB2 di Doom 3 (issue #255, fase 8; progetto e fette in `docs\DOOM3_BACK
   `ID3BackendInteractionDrawer.CreateDrawInteractions(Vista, Luce, Lista)` = `RB_ARB2_CreateDrawInteractions` (fetta 5),
   chiamato per ogni lista anche vuota come il C++. Ingresso: `TD3BackendLight.Shadows` (`TD3BackendLightShadows` di
   `Shadow.Types`: scissor, `globalLightOrigin`, `viewInsideLight`, `viewSeesShadowPlaneBits`, ombre globali e locali come
-  `TD3BackendShadowSurface`). `ID3GlDevice` + 5 funzioni (45): `StencilOp`, `BindProgram`, `ProgramEnvParameter4fv`,
+  `TD3BackendShadowSurface`; dal 2026-12-20 scissor, origine e `viewInsideLight` sono solo in `Parms`: vedi fetta 5). `ID3GlDevice` + 5 funzioni (45): `StencilOp`, `BindProgram`, `ProgramEnvParameter4fv`,
   `DepthBounds`, `Color3f` (i thunk c'erano gia': `Genera-Thunks.ps1` non rilanciato); `TD3GlConfig` +
   `DepthBoundsTestAvailable` (falso in `Make`) e `StencilWrapAvailable` (vero: `tr.stencilIncr/Decr`).
 - **Il doppio stencil non esiste nel sorgente GPL**: `qglActiveStencilFaceEXT` e' solo caricato in
@@ -244,7 +244,8 @@ Backend ARB2 di Doom 3 (issue #255, fase 8; progetto e fette in `docs\DOOM3_BACK
   chiamato per ogni luce dopo il resto; senza adattatore una luce con ombre e' `ED3BackendException` (scelta voluta:
   nessun ripiego silenzioso). **Sovrapposizione da risolvere all'unione** con la fetta 3 (altro agente, in corso):
   `TD3BackendLight.Shadows` della fetta 3 ha anche scissor, origine della luce e `viewInsideLight`, che qui sono in
-  `Parms`; uno dei due va tolto, e la fetta 3 implementa `ID3BackendShadowAdapter` con `TD3ShadowCache`.
+  `Parms`; uno dei due va tolto, e la fetta 3 implementa `ID3BackendShadowAdapter` con `TD3ShadowCache`. **Risolta il
+  2026-12-20** (fetta 5): una sola copia in `Parms`, `TD3BackendShadowAdapter` di produzione.
 - **Vertici**: una superficie con `ID3SurfaceVertexes` (i `.proc` e i modelli dei file con i vertici interi da questa
   ondata, MD5, particelle) da' i vertici interi; una senza (finti, `TD3SurfaceModel`) posizioni e `st` con il resto a 0
   (contate in `PartialSurfaces`); una decalcomania ha i suoi vertici in ogni vista (i colori della vista); un blocco
@@ -513,3 +514,89 @@ Backend ARB2 di Doom 3 (issue #255, fase 8; progetto e fette in `docs\DOOM3_BACK
   materiale delle dichiarazioni, cielo e spazio del mondo dell'adattatore; mars_city1 esteso), `Tests.OpenGl` 260 (2 nuovi:
   regole di `glColor3fv` e `glTexEnvfv`), a Win32 e Win64. `Doom3 -headless -frames 600` su mars_city1: stesse righe a
   Win32 e Win64 salvo le dimensioni in byte dei programmi degli script (puntatori), come prima.
+
+## Fetta 5 (2026-12-20, ondata R1): interazioni, e ombre dell'adattatore di scena
+
+- **Duplicazione tolta** (`TD3BackendLight.Shadows` e `.Parms`): scissor, `globalLightOrigin` e `viewInsideLight` stanno
+  solo in `TD3BackendLightParms`; `TD3BackendLightShadows` tiene `viewSeesShadowPlaneBits` e le due liste.
+  `TD3StencilShadowPass.Draw(Superfici, Luce)` riceve la luce intera, `TD3LightInteractionPass` legge lo scissor da
+  `Parms`. **Era un difetto latente**: l'adattatore scriveva `Parms` e il ciclo leggeva `Shadows`, quindi una luce con
+  ombre dall'adattatore avrebbe pulito lo stencil allo scissor vuoto e dato al programma delle ombre l'origine 0, e
+  nessuno scriveva `viewSeesShadowPlaneBits` (sempre 0: scelta dei tappi sbagliata). Il test
+  `TTestD3BackendSceneShadows.DovrebbeDareAlCicloDelleLuciScissorEOrigineDiUnaLuceConOmbre` (Tests.D3BackendScene) e'
+  stato visto fallire prima della correzione (`glScissor(100,50,1,1)`, origine 0, nessun tappo).
+- **`TD3BackendShadowAdapter`** (`ShadowAdapter`, GPL v3, l'`ID3BackendShadowAdapter` di produzione): le ombre di
+  `TD3SceneLight.GlobalShadows`/`LocalShadows` nell'ordine, con spazio (`D3_WORLD_SPACE` per il prelight), scissor,
+  `DSF_VIEW_INSIDE_SHADOW` e volume; un volume turbo del vertex program ha la cache dei vertici raddoppiati della sua
+  superficie ambiente (`R_CreateVertexProgramShadowCache`, **una volta per fotogramma**: chiave l'indirizzo
+  dell'`ID3TriSurface`, tenuta viva fino a `BeginFrame`), un volume con vertici propri la sua (`R_CreatePrivateShadowCache`).
+  Un'ombra senza volume (`HasGeometry` falso), turbo senza superficie ambiente o senza vertici e' **saltata** come
+  l'originale salta un'interazione di cui non puo' fare la cache (`Interaction.cpp`, `if ( !shadowTris->shadowCache )
+  continue`; contata in `Skipped`: 0 su mars_city1). Contratto nuovo `ID3ShadowCacheAllocator` (lo implementa
+  `TD3ShadowCache`); `ID3BackendShadowAdapter.BeginFrame` (nuovo) lo chiama `TD3BackendSceneAdapter.BeginFrame`.
+- **Interazioni** (contratto `ID3BackendInteractionDrawer` riempito): `TD3InteractionPass` (`InteractionPass`:
+  `RB_ARB2_CreateDrawInteractions`, `RB_ARB2_DrawInteraction`, `GL_SelectTextureNoClient`), `TD3SingleInteractions`
+  (`SingleInteractions`: `RB_CreateSingleDrawInteractions`, `RB_SubmittInteraction`, `R_SetDrawInteraction`,
+  `RB_BakeTextureMatrixIntoTexgen`), `Interaction.Types` (`drawInteraction_t`, `D3_PP_*`), `ID3BackendInteractionImages`
+  (`_normalCubeMap`, `_ambient`, `_specularTable`, `_specular2DTable`, `_black`, `_flat`: la stessa istanza a ogni
+  chiamata, `_black` si confronta per identita'), `ID3InteractionSettings`/`TD3InteractionSettings` (`r_skipInteractions`,
+  `r_skipDiffuse`, `r_skipSpecular`, `r_skipBump`, `r_testARBProgram`), `TD3BackendFactory.CreateInteractionPass`.
+  I programmi si legano per numero di `program_t` (`VPROG/FPROG_INTERACTION` 1/11, `_TEST` 10/14) come l'originale: un
+  test prova che sono gli identificativi che `TD3ArbPrograms` da' a `interaction.vfp` e `test.vfp`. `ID3GlState` +
+  `SelectTextureNoClient` e `ForgetTextureUnit` (`currenttmu = -1`) in coda; `ID3GlDevice` non e' cambiato (le
+  funzioni c'erano dalla fetta 6).
+- **Adattatore**: una luce il cui shader non ha `lightFalloffImage` prende quello dello shader di default del suo tipo
+  (`R_DeriveLightData`; prima `FalloffImage` restava nil e l'interazione avrebbe legato un'immagine NULL).
+- **Oracolo**: `Tools\Verifica\255\Build-Harness-Interactions.ps1` + `harness_interactions.cpp` (copia di
+  `harness_stencilshadow.cpp`, non condiviso): il ciclo delle luci, le ombre a stencil e le interazioni sono **tutti il
+  codice vero** (elenco nell'intestazione), con `RB_DetermineLightScale` vero (la scala della luce e' calcolata dal C++).
+  **Unica modifica dichiarata** al codice vero: `memset( &inter, 0, sizeof( inter ) )` dopo la dichiarazione in
+  `RB_CreateSingleDrawInteractions` (lo script controlla che la riga sia una sola): l'originale lascia sullo stack cio'
+  che nessuno stadio scrive (`vertexColor`, la matrice di un diffuse o di uno specular che la superficie non ha) e il
+  Delphi parte da 0; `idVertexCache::Position(NULL)` e' il `FatalError` dell'originale (`common->FatalError`: il comando
+  si ferma). Scenari in `Tests\Data\D3Backend\interactions\scenarios` (grammatica in `README.txt`): `basic` (una luce e
+  una luce ambiente), `stages` (due bump, due diffuse di seguito, condizioni false, nessun bump, diffuse `_black`, stadio
+  senza immagine, colori limitati, scorrimenti oltre 40, solo specular, tre stadi di luce con la matrice cotta in S e T,
+  spazi ruotati di 90 gradi), `lists` (liste locali, globali e traslucide di due luci tra le ombre vp e private, una luce
+  di nebbia saltata, quattro spazi, i due depth hack, scissor, cache condivise, `r_skipTranslucent`,
+  `r_useShadowVertexProgram` 0, `r_useScissor` 0, vista specchio), `cvars` (le cinque cvar, `r_singleTriangle`,
+  `r_lightScale` 3, una luce oltre 999, superficie senza cache), `units4` (unita' 4-6 senza abilitazione del tipo).
+  `TTestD3BackendInteractionParity` (runner `TTestD3BackendInteractionScenario`): **5 scenari uguali riga per riga (3588
+  righe) a Win32 e Win64**; visto fallire cambiando una cifra di un'impronta del golden.
+- **mars_city1** (dati commerciali, solo a richiesta): `TTestD3BackendInteractionMarsCity` (Tests.D3BackendScene) rifa' le
+  8 viste della partenza dopo 100 fotogrammi con l'adattatore di scena e **`TD3BackendShadowAdapter`**, fa girare il ciclo
+  delle luci sul dispositivo che registra, scrive lo scenario (`TTestD3BackendInteractionScenarioWriter`: superfici
+  illuminate con i vertici della cache una volta per vista, ombre con i vertici della loro cache fino all'ultimo indice
+  usato, luci di nebbia con le superfici senza vertici perche' contano solo per la scala) e lo rigioca: **33359 righe
+  uguali**; 54 luci (51 nel ciclo), 795 superfici illuminate, 390 ombre (0 saltate), 800 interazioni primitive disegnate.
+  Con `DD_D3INTERACTIONS_FOLDER=<cartella fuori dal repository>` e `Build-Harness-Interactions.ps1 -NoBuild -External
+  <cartella>`: **33359 righe, uguali salvo 187 `glProgramEnvParameter4fvARB($8620,4..8,...)`**: `PP_LIGHT_ORIGIN` 117 (di
+  1077, interazioni e ombre), `PP_VIEW_ORIGIN` 50 (di 800), `PP_LIGHT_PROJECT_S/T/Q` 6, 10 e 4 (di 800). Misurato con una
+  stampa dei valori (tolta): scarti al massimo 1,5E-5 su 147, 3,1E-5 su 349, 3,4E-6 su 0,41 (la distanza del piano, somma
+  dei prodotti delle traslazioni delle entita'), 6,1E-5 su 340, 4,9E-4 su 5687 (1 ULP): somme di prodotti dove l'x87 di
+  Delphi e il codice di bcc32c arrotondano in modo diverso (come la fetta 6). Il confronto conta queste righe per
+  parametro con un tetto fisso e fallisce su ogni altra. **Stesso scenario byte per byte e stesso esito a Win64.**
+  Cancellare la cartella dopo.
+- **Cosa e' provato con dati indipendenti e cosa no**: indipendenti dal Delphi sono le operazioni del C++ (ciclo delle
+  luci, scelta dei tappi, scala della luce, decomposizione degli stadi, matrici, origini e piani nello spazio, immagini
+  legate, parametri, impronte dei vertici e degli indici); **condivisi** sono i dati della scena (materiali, stadi,
+  registri, liste, scissor, spazi, origini globali e `lightProject` delle luci, vertici, volumi d'ombra: scritti dal
+  Delphi nello scenario). L'adattatore delle ombre e' provato sul C++ solo per come il C++ consuma cio' che da' (le sue
+  scelte, cache condivisa e ombre saltate, sono provate dai test con finti e dal confronto con l'esportazione della
+  fetta 3, rimasta uguale: 860 righe a Win32 e Win64).
+- **Difetti conservati** (nei golden): `RB_SubmittInteraction` cambia l'interazione che riceve: un diffuse o uno
+  specular mancante diventa `_black` e resta tale, quindi il diffuse o lo specular dopo fanno un invio in piu' con
+  `_black` (in `stages` 4 disegni per stadio di luce invece di 3); un nuovo bump azzera le immagini ma non colori e
+  matrici; i puntatori dei vertici si danno anche con `r_skipInteractions` e prima del controllo della cache; un'ambiente
+  fa lo specular `_black`; le unita' 4-6 legano senza abilitare il tipo di texture con 4 unita' fisse.
+- **Differenze dall'originale**: `inter` parte da 0 (vedi l'oracolo); una superficie senza cache e' `ED3BackendException`
+  con il testo del `FatalError`; un'interazione da disegnare senza una delle sue immagini (falloff, luce, bump...) e una
+  luce il cui materiale non e' `ID3BackendLightMaterial` sono `ED3BackendException` (il C++ dereferenzia NULL); nessun
+  `RB_LogComment`, nessun contatore.
+- **Non provato**: nessun contesto GL vero e nessun programma compilato da un driver (`interaction.vfp` si lega per
+  numero); nessun collegamento a `Doom3` (fetta 9: nessun eseguibile usa `IdTech4\D3Backend`, quindi `Doom3 -headless`
+  non e' toccato e non e' stato rilanciato); le rotazioni arbitrarie degli spazi sono su dati veri solo attraverso le 187
+  righe sopra; `r_testARBProgram` e `r_skip*` solo sugli scenari sintetici; un materiale con `diffusemap _black` vero
+  non e' stato cercato in mars_city1.
+- **Test**: `Tests.D3Backend` 199 (15 nuovi: parita' 5, `InteractionPass` 10), `Tests.D3BackendScene` 41 (8 nuovi:
+  `SceneShadows` 6, falloff di default 1, mars_city1 1), Win32 e Win64.
