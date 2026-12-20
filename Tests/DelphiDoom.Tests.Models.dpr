@@ -11,6 +11,7 @@ program DelphiDoom.Tests.Models;
 {$STRONGLINKTYPES ON}
 
 uses
+  DelphiDoom.Tests.Models.GuardedMemory in 'Source\DelphiDoom.Tests.Models.GuardedMemory.pas',
   System.SysUtils,
   DUnitX.Loggers.Console,
   DUnitX.Loggers.Xml.NUnit,

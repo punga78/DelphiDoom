@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.Models.StaticAse;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 uses
@@ -48,6 +50,12 @@ type
     procedure DovrebbeNormalizzareLeNormaliDelFile;
     [Test]
     procedure DovrebbeApplicareLaMatriceDelNodoAlleNormali;
+    /// <summary>
+    ///   Regression (#255): the handler of NODE_TM compared its token after GetToken had freed it; a block given
+    ///   back by the heap made a later row match and shifted the matrix (normals and welding of mars_city1)
+    /// </summary>
+    [Test]
+    procedure DovrebbeLeggereLeRigheDelNodoSenzaRileggereIlTokenLiberato;
     [Test]
     procedure DovrebbeMetterePiattoUnModelloSenzaMateriali;
     [Test]
@@ -95,7 +103,8 @@ uses
   DelphiDoom.Models.Static.Triangles,
   DelphiDoom.Models.Static.Ase.Types,
   DelphiDoom.Models.Static.Ase.Parser,
-  DelphiDoom.Tests.Models.StaticBuilders;
+  DelphiDoom.Tests.Models.StaticBuilders,
+  DelphiDoom.Tests.Models.GuardedMemory;
 
 { TTestStaticAse }
 
@@ -245,6 +254,39 @@ begin
     '}'#10'}'#10);
   Assert.AreEqual(1, LModel.Surfaces[0].Triangles.Verts[0].Normal.Y, 1e-6);
   Assert.AreEqual(0, LModel.Surfaces[0].Triangles.Verts[0].Normal.Z, 1e-6);
+end;
+
+procedure TTestStaticAse.DovrebbeLeggereLeRigheDelNodoSenzaRileggereIlTokenLiberato;
+const
+  // rows 2, 3 and 4 on the diagonal: the normal (1, 1, 0) goes to (2, 3, 0), normalized
+  SNodeMatrixAse: AnsiString = '*MATERIAL_LIST {'#10'*MATERIAL 0 {'#10'}'#10'}'#10'*GEOMOBJECT {'#10'*NODE_TM {'#10 +
+    '*TM_ROW0 2 0 0'#10'*TM_ROW1 0 3 0'#10'*TM_ROW2 0 0 4'#10'*TM_ROW3 0 0 0'#10'}'#10'*MESH {'#10 +
+    '*MESH_NUMVERTEX 3'#10'*MESH_NUMFACES 1'#10'*MESH_VERTEX_LIST {'#10'*MESH_VERTEX 0 0 0 0'#10 +
+    '*MESH_VERTEX 1 1 0 0'#10'*MESH_VERTEX 2 0 1 0'#10'}'#10'*MESH_FACE_LIST {'#10 +
+    '*MESH_FACE 0: A: 0 B: 1 C: 2 AB: 1'#10'}'#10'*MESH_NORMALS {'#10'*MESH_FACENORMAL 0 1 1 0'#10 +
+    '*MESH_VERTEXNORMAL 0 1 1 0'#10'*MESH_VERTEXNORMAL 1 1 1 0'#10'*MESH_VERTEXNORMAL 2 1 1 0'#10'}'#10 +
+    '}'#10'}'#10;
+var
+  LModel: IStaticModel;
+  LVertex: TStaticDrawVert;
+begin
+  Assert.IsTrue(TGuardedMemory.Available, 'guarded memory not reserved');
+  // with the guard a read of the freed token is an access violation, whatever the heap would give back
+  TGuardedMemory.Enable;
+  try
+    try
+      LModel := Load(SNodeMatrixAse);
+    except
+      on E: EAccessViolation do
+        Assert.Fail('the parser read a freed token: ' + E.Message);
+    end;
+  finally
+    TGuardedMemory.Disable;
+  end;
+  LVertex := LModel.Surfaces[0].Triangles.Verts[0];
+  Assert.AreEqual(2 / Sqrt(13), LVertex.Normal.X, 1e-4);
+  Assert.AreEqual(3 / Sqrt(13), LVertex.Normal.Y, 1e-4);
+  Assert.AreEqual(0, LVertex.Normal.Z, 1e-6);
 end;
 
 procedure TTestStaticAse.DovrebbeMetterePiattoUnModelloSenzaMateriali;

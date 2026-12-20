@@ -15,6 +15,8 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Static.Ase.Parser;
 
+{$I DelphiDoom.Models.inc}
+
 {$Q-}
 {$R-}
 
@@ -140,6 +142,7 @@ end;
 procedure TAseParser.ParseBracedBlock(const AHandler: TTokenHandler);
 var
   LIndent: Integer;
+  LToken: AnsiString;
 begin
   LIndent := 0;
   while GetToken(False) do
@@ -155,7 +158,13 @@ begin
         Fail(SStaticAseUnexpectedBrace);
     end
     else if Assigned(AHandler) then
-      AHandler(FToken);
+    begin
+      // the handler gets its own reference: a const parameter on FToken would not hold the string, and the handler
+      // reads the next tokens (GetToken frees FToken) before it compares AToken again (KeyNodeTm), so it compared
+      // freed memory, equal to a new string when the heap gave the block back (rows of NODE_TM shifted, #255)
+      LToken := FToken;
+      AHandler(LToken);
+    end;
   end;
 end;
 
