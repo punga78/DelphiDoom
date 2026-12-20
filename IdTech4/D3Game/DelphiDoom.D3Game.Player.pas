@@ -33,7 +33,8 @@ uses
   DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Entity,
   DelphiDoom.D3Game.Inventory, DelphiDoom.D3Game.PlayerJournal, DelphiDoom.D3Game.EntityEvents,
   DelphiDoom.MathCore.Float.Mat3, DelphiDoom.D3Game.Camera.Types, DelphiDoom.D3Game.PlayerWeapons,
-  DelphiDoom.D3Host.Input.Types, DelphiDoom.D3Game.PlayerView.Types, DelphiDoom.D3Game.PlayerView;
+  DelphiDoom.D3Host.Input.Types, DelphiDoom.D3Game.PlayerView.Types, DelphiDoom.D3Game.PlayerView,
+  DelphiDoom.D3Game.PlayerAnimation.Intf, DelphiDoom.D3Game.PlayerAnimation.Types;
 
 type
   /// <summary>
@@ -64,6 +65,11 @@ type
     FOldButtons: Integer;
     FOldFlags: Integer;
     FUsercmdFlagsSet: Boolean;
+    FAnimation: ID3PlayerAnimation;
+    FLastDamageTime: Integer;
+    procedure SpawnAnimation;
+    procedure UpdateAnimation;
+    function BodyInput: TD3PlayerBodyInput;
     function GiveHealth(const AValue: AnsiString): Boolean;
     function WeaponLinks: TD3PlayerWeaponLinks;
     procedure EvaluateWeaponControls;
@@ -173,6 +179,11 @@ type
     property Usercmd: TD3Usercmd read FUsercmd;
     /// <summary>The weapons (the weapon entity, the slots, the change of weapon, the fire)</summary>
     property Weapons: TD3PlayerWeapons read FWeapons;
+    /// <summary>
+    ///   The animator and the script of the player (the idActor part of idPlayer); nil when the game gives none
+    ///   (<c>g_playerScript 0</c>, the rigs of the tests)
+    /// </summary>
+    property Animation: ID3PlayerAnimation read FAnimation;
   end;
 
 implementation
@@ -181,7 +192,7 @@ uses
   DelphiDoom.IdLib.Text.Strings, DelphiDoom.Scanner.IdCNumbers, DelphiDoom.DoomScript.Types,
   DelphiDoom.DoomScript.EventDef, DelphiDoom.MathCore.Float.Conversions,
   DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Camera, DelphiDoom.D3Game.PlayerGame.Intf,
-  DelphiDoom.D3Game.PlayerWeapon.Intf, DelphiDoom.D3Game.WeaponView.Intf;
+  DelphiDoom.D3Game.PlayerWeapon.Intf, DelphiDoom.D3Game.WeaponView.Intf, DelphiDoom.D3Game.PlayerAnimations.Intf;
 
 const
   D3_MAX_STAMINA = 100;
@@ -224,6 +235,8 @@ destructor TD3Player.Destroy;
 begin
   // ~idPlayer deletes the weapon before the members go
   FWeapons.Free;
+  // ~idActor: the threads of the animation states and of the script
+  FAnimation := nil;
   FJournal.Free;
   FInventory.Free;
   FItemNames.Free;
@@ -248,6 +261,64 @@ begin
   LPlayer.MakeCinematic;
   // the weapon entity (none if the game has no class idWeapon)
   LPlayer.FWeapons.SetupWeaponEntity;
+  // the idActor part of idPlayer: the animator, the anim states and the script object
+  LPlayer.SpawnAnimation;
+end;
+
+procedure TD3Player.SpawnAnimation;
+var
+  LSource: ID3PlayerAnimationSource;
+  LAnimations: ID3PlayerAnimations;
+begin
+  if not Supports(Game, ID3PlayerAnimationSource, LSource) then
+    Exit;
+  LAnimations := LSource.GetPlayerAnimations;
+  if not Assigned(LAnimations) then
+    Exit;
+  FAnimation := LAnimations.CreateAnimation;
+  if Assigned(FAnimation) and not FAnimation.Spawn(EntityNumber, GetName, SpawnArgs) then
+    FAnimation := nil;
+end;
+
+function TD3Player.BodyInput: TD3PlayerBodyInput;
+var
+  LMotion: TD3PlayerMotion;
+begin
+  LMotion := Motion;
+  Result.Health := Health;
+  Result.HasGroundContacts := LMotion.HasGroundContacts;
+  Result.IsCrouching := LMotion.IsCrouching;
+  Result.ForwardMove := FUsercmd.ForwardMove;
+  Result.RightMove := FUsercmd.RightMove;
+  Result.ViewAngles := FView.Angles.ViewAngles;
+end;
+
+procedure TD3Player.UpdateAnimation;
+var
+  LInput: TD3PlayerConditionInput;
+  LMotion: TD3PlayerMotion;
+begin
+  // update player script
+  FAnimation.UpdateScript;
+  // service animations
+  if FSpectating or Game.IsInCinematic then
+    Exit;
+  LMotion := Motion;
+  LInput := Default(TD3PlayerConditionInput);
+  // minus the push velocity to avoid playing the walking animation and sounds when riding a mover
+  LInput.Velocity := LMotion.LinearVelocity - LMotion.PushedLinearVelocity;
+  LInput.ViewAxis := FViewAxis;
+  LInput.XySpeed := FView.Bob.XySpeed;
+  LInput.ForwardMove := FUsercmd.ForwardMove;
+  LInput.RightMove := FUsercmd.RightMove;
+  LInput.Buttons := FUsercmd.Buttons;
+  LInput.Health := Health;
+  LInput.Time := Game.GetTime;
+  LInput.LastDamageTime := FLastDamageTime;
+  // the stamina is not drained (idPhysics_Player is not ported): it is pm_stamina
+  LInput.Stamina := SpawnArgs.GetFloat('pm_stamina', '24');
+  FAnimation.UpdateConditions(LInput);
+  FAnimation.UpdateAnimState;
 end;
 
 function TD3Player.WeaponLinks: TD3PlayerWeaponLinks;
@@ -284,7 +355,9 @@ begin
   Result.WeaponFireFeedback :=
     procedure(AWeaponDef: TIdDict)
     begin
-      // idPlayer::WeaponFireFeedback: blink_time and AI_WEAPON_FIRED belong to the player script (not ported)
+      // idPlayer::WeaponFireFeedback: play the fire animation (blink_time: the player has no head that blinks)
+      if Assigned(LSelf.FAnimation) then
+        LSelf.FAnimation.SetFlag(SPlayerWeaponFired, True);
       if Assigned(LSelf.Game) then
         LSelf.FView.Feedback.WeaponFireFeedback(AWeaponDef, LSelf.Game.GetTime);
     end;
@@ -306,6 +379,29 @@ begin
       Result := 1;
       if Supports(LSelf.Game, ID3PlayerGame, LGame) then
         Result := LGame.GetPlayerSkill;
+    end;
+  Result.ScriptState :=
+    procedure(AName: AnsiString; AUpdate: Boolean)
+    begin
+      if Assigned(LSelf.FAnimation) then
+        LSelf.FAnimation.SetState(AName, AUpdate);
+    end;
+  Result.SetScriptFlag :=
+    procedure(AName: AnsiString; AValue: Boolean)
+    begin
+      if Assigned(LSelf.FAnimation) then
+        LSelf.FAnimation.SetFlag(AName, AValue);
+    end;
+  Result.GetScriptFlag :=
+    function(AName: AnsiString): Boolean
+    begin
+      Result := Assigned(LSelf.FAnimation) and LSelf.FAnimation.GetFlag(AName);
+    end;
+  Result.SetAnimPrefix :=
+    procedure(APrefix: AnsiString)
+    begin
+      if Assigned(LSelf.FAnimation) then
+        LSelf.FAnimation.SetAnimPrefix(APrefix);
     end;
 end;
 
@@ -449,12 +545,22 @@ begin
   EvaluateWeaponControls;
   if Assigned(Game) then
     UpdateViewAngles;
+  if Assigned(FAnimation) then
+    FAnimation.AdjustBodyAngles(BodyInput);
   // idPlayer::Move: the physics, the eye and the bob
   inherited Think;
   if Assigned(Game) then
     FView.Move(Motion, ViewUsercmd(FUsercmd), FSpectating, Health, Game.GetTime, Game.GetMsec);
+  if Assigned(FAnimation) and Assigned(Game) then
+    FAnimation.UpdateMoveConditions(Game.IsInCinematic, Motion);
   if (not FSpectating) and (Health > 0) and (not IsHidden) then
     TouchTriggers;
+  if Assigned(FAnimation) and Assigned(Game) then
+  begin
+    UpdateAnimation;
+    // clear out our pain flag so we can tell if we recieve any damage between now and the next time we think
+    FAnimation.SetFlag(SPlayerPain, False);
+  end;
   // calculate the exact bobbed view position, which is used to position the view weapon, among other things
   if Assigned(Game) then
     FView.CalculateFirstPersonView(Motion, Health, Game.GetTime);
@@ -483,6 +589,9 @@ begin
     FViewAxis.ProjectVector(LDamageFrom, LLocalDamageVector);
     FView.Feedback.DamageImpulse(LLocalDamageVector, LDef.GetDict, Game.GetTime);
   end;
+  // lastDmgTime: the legs follow the push of the damage for half a second (idPlayer::UpdateConditions)
+  if Assigned(Game) and Assigned(LDef) and (Health > 0) then
+    FLastDamageTime := Game.GetTime;
   inherited Damage(AInflictor, AAttacker, ADir, ADamageDefName, AScale, ALocation);
 end;
 
@@ -490,12 +599,16 @@ procedure TD3Player.EnterCinematic;
 begin
   Hide;
   FWeapons.EnterCinematic;
+  if Assigned(FAnimation) then
+    FAnimation.EnterCinematic(Health <= 0);
 end;
 
 procedure TD3Player.ExitCinematic;
 begin
   Show;
   FWeapons.ExitCinematic;
+  if Assigned(FAnimation) then
+    FAnimation.ExitCinematic;
 end;
 
 procedure TD3Player.CalculateRenderView;

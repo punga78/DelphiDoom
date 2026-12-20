@@ -84,7 +84,12 @@ uses
   DelphiDoom.Tests.D3Game.ScriptHost in 'Source\DelphiDoom.Tests.D3Game.ScriptHost.pas',
   DelphiDoom.Tests.D3Game.ViewFov in 'Source\DelphiDoom.Tests.D3Game.ViewFov.pas',
   DelphiDoom.Tests.D3Game.PlayerJournal in 'Source\DelphiDoom.Tests.D3Game.PlayerJournal.pas',
-  DelphiDoom.Tests.D3Game.SkillMapSteps in 'Source\DelphiDoom.Tests.D3Game.SkillMapSteps.pas';
+  DelphiDoom.Tests.D3Game.SkillMapSteps in 'Source\DelphiDoom.Tests.D3Game.SkillMapSteps.pas',
+  DelphiDoom.Tests.D3Game.PlayerBodyAngles in 'Source\DelphiDoom.Tests.D3Game.PlayerBodyAngles.pas',
+  DelphiDoom.Tests.D3Game.PlayerConditionRules in 'Source\DelphiDoom.Tests.D3Game.PlayerConditionRules.pas',
+  DelphiDoom.Tests.D3Game.TestUsercmds in 'Source\DelphiDoom.Tests.D3Game.TestUsercmds.pas',
+  DelphiDoom.Tests.D3Game.BodyScenario in 'Source\DelphiDoom.Tests.D3Game.BodyScenario.pas',
+  DelphiDoom.Tests.D3Game.BodyParity in 'Source\DelphiDoom.Tests.D3Game.BodyParity.pas';
 
 var
   Runner: ITestRunner;

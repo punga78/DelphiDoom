@@ -36,7 +36,7 @@ uses
   DelphiDoom.D3Render.World.Intf, DelphiDoom.D3Game.Dormancy.Intf, DelphiDoom.D3Game.DormancyControl.Intf,
   DelphiDoom.D3Game.EntityRenderModels.Intf, DelphiDoom.D3Game.DamageEffect.Intf,
   DelphiDoom.D3Game.DamageStats.Intf, DelphiDoom.D3Game.RadiusDamage.Intf, DelphiDoom.D3Game.UserInfo.Intf,
-  DelphiDoom.D3Game.PlayerGame.Intf;
+  DelphiDoom.D3Game.PlayerGame.Intf, DelphiDoom.D3Game.PlayerAnimations.Intf;
 
 type
   /// <summary>The services a game needs (every one is an interface; none is owned by the game)</summary>
@@ -116,7 +116,7 @@ type
   ///   as an interface only to ask.</para>
   /// </summary>
   TD3GameLocal = class(TObject, ID3EntityWorld, ID3EventCanceller, ID3EntityGame, ID3ClipEntities, // stile-ok: S05 record dei parametri
-    ID3GamePortals, ID3GameDormancy, ID3DamageEffectGame, ID3PlayerGame)
+    ID3GamePortals, ID3GameDormancy, ID3DamageEffectGame, ID3PlayerGame, ID3PlayerAnimationSource)
   strict private
     FRandom: TIdRandom;
     FStartup: Boolean;
@@ -164,6 +164,7 @@ type
     FDamageEffects: ID3DamageEffects;
     FDamageStats: ID3DamageStats;
     FRadiusDamage: ID3RadiusDamage;
+    FPlayerAnimations: ID3PlayerAnimations;
     procedure SetupPlayerPVS;
     procedure FreePlayerPVS;
     function GetEntity(const ANumber: Integer): TD3Entity;
@@ -332,6 +333,8 @@ type
     function GetDamageStats: ID3DamageStats;
     /// <summary>The splash damage; nil until the composition root sets it</summary>
     function GetRadiusDamage: ID3RadiusDamage;
+    /// <inheritdoc/>
+    function GetPlayerAnimations: ID3PlayerAnimations;
     { ID3DamageEffectGame }
     /// <summary>gameLocal.FindEntityDef( name, false )->dict: <c>FindEntityDefDict</c></summary>
     function FindDamageDef(const AName: AnsiString): TIdDict;
@@ -539,6 +542,8 @@ type
     ///   around it (only what it hit). Freed with the game
     /// </summary>
     property RadiusDamage: ID3RadiusDamage read FRadiusDamage write FRadiusDamage;
+    /// <summary>The animations and the script of the player; nil (the default) leaves the player without them</summary>
+    property PlayerAnimations: ID3PlayerAnimations read FPlayerAnimations write FPlayerAnimations;
   end;
 
 implementation
@@ -608,6 +613,7 @@ begin
   FObjects.Free;
   FDamageEffects := nil;
   FRadiusDamage := nil;
+  FPlayerAnimations := nil;
   FDamageStats := nil;
   // the clip (not owned: it may outlive the game) must not keep an interface to a game that is gone
   if Assigned(FServices.Clip) then
@@ -798,6 +804,11 @@ end;
 function TD3GameLocal.GetRadiusDamage: ID3RadiusDamage;
 begin
   Result := FRadiusDamage;
+end;
+
+function TD3GameLocal.GetPlayerAnimations: ID3PlayerAnimations;
+begin
+  Result := FPlayerAnimations;
 end;
 
 function TD3GameLocal.FindDamageDef(const AName: AnsiString): TIdDict;

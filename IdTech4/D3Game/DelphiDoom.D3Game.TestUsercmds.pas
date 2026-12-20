@@ -29,11 +29,15 @@ type
     FButtons: Byte;
     FImpulse: ShortInt;
     FFlags: Byte;
+    FForwardMove: ShortInt;
+    FRightMove: ShortInt;
+    FYaw: SmallInt;
   public
     /// <summary>The name of the console command</summary>
     const CommandName = 'testUsercmd';
     /// <summary>The text of the help of the command</summary>
-    const CommandDescription = 'test aid: testUsercmd attack 0|1, testUsercmd impulse <n>, testUsercmd clear';
+    const CommandDescription = 'test aid: testUsercmd attack 0|1, testUsercmd impulse <n>, testUsercmd forward <n>, ' +
+      'testUsercmd right <n>, testUsercmd yaw <short angle>, testUsercmd clear';
     /// <summary>The command of the tic: the buttons held, the last impulse and its sequence bit</summary>
     function TicCmd(const ATicNumber: Integer): TD3Usercmd;
     /// <summary>Holds or releases the buttons of the mask (BUTTON_*)</summary>
@@ -42,9 +46,15 @@ type
     procedure SendImpulse(const AImpulse: Integer);
     /// <summary>Releases every button</summary>
     procedure Clear;
+    /// <summary>usercmd.forwardmove and rightmove of every tic (-127..127)</summary>
+    procedure SetMoves(const AForwardMove, ARightMove: Integer);
+    /// <summary>usercmd.angles[ YAW ] of every tic, as a short (ANGLE2SHORT: 16384 is 90 degrees)</summary>
+    procedure SetYaw(const AYaw: Integer);
     /// <summary>
     ///   The console command: <c>attack 1</c> holds the attack button, <c>attack 0</c> releases it,
-    ///   <c>impulse &lt;n&gt;</c> sends an impulse, <c>clear</c> releases all; false for anything else
+    ///   <c>impulse &lt;n&gt;</c> sends an impulse, <c>forward</c>/<c>right &lt;n&gt;</c> move,
+    ///   <c>yaw &lt;n&gt;</c> turns,
+    ///   <c>clear</c> releases the buttons; false for anything else
     /// </summary>
     function Execute(const AArgs: TIdCmdArgs): Boolean;
     /// <summary>The buttons held</summary>
@@ -54,7 +64,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Text.Strings;
+  System.SysUtils, DelphiDoom.IdLib.Text.Strings, DelphiDoom.IdLib.Math.Math;
 
 function TD3TestUsercmds.TicCmd(const ATicNumber: Integer): TD3Usercmd;
 begin
@@ -63,6 +73,22 @@ begin
   Result.Buttons := FButtons;
   Result.Impulse := FImpulse;
   Result.Flags := FFlags;
+  Result.ForwardMove := FForwardMove;
+  Result.RightMove := FRightMove;
+  // YAW of the angles
+  Result.Angles[1] := FYaw;
+end;
+
+procedure TD3TestUsercmds.SetMoves(const AForwardMove, ARightMove: Integer);
+begin
+  FForwardMove := ShortInt(TIdMath.ClampInt(-127, 127, AForwardMove));
+  FRightMove := ShortInt(TIdMath.ClampInt(-127, 127, ARightMove));
+end;
+
+procedure TD3TestUsercmds.SetYaw(const AYaw: Integer);
+begin
+  // a short wraps, as ANGLE2SHORT does
+  FYaw := SmallInt(AYaw and $FFFF);
 end;
 
 procedure TD3TestUsercmds.SetButtons(const AMask: Byte; const ADown: Boolean);
@@ -95,6 +121,15 @@ begin
   else if (AArgs.Argc = 3) and (TIdStrings.Icmp(AArgs.Argv(1), 'impulse') = 0) and
     TryStrToInt(string(AArgs.Argv(2)), LValue) then
     SendImpulse(LValue)
+  else if (AArgs.Argc = 3) and (TIdStrings.Icmp(AArgs.Argv(1), 'forward') = 0) and
+    TryStrToInt(string(AArgs.Argv(2)), LValue) then
+    SetMoves(LValue, FRightMove)
+  else if (AArgs.Argc = 3) and (TIdStrings.Icmp(AArgs.Argv(1), 'right') = 0) and
+    TryStrToInt(string(AArgs.Argv(2)), LValue) then
+    SetMoves(FForwardMove, LValue)
+  else if (AArgs.Argc = 3) and (TIdStrings.Icmp(AArgs.Argv(1), 'yaw') = 0) and
+    TryStrToInt(string(AArgs.Argv(2)), LValue) then
+    SetYaw(LValue)
   else if (AArgs.Argc = 2) and (TIdStrings.Icmp(AArgs.Argv(1), 'clear') = 0) then
     Clear
   else

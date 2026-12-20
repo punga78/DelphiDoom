@@ -371,6 +371,7 @@ uses
   DelphiDoom.Tests.D3Game.FreedInstancePoison in 'Source\DelphiDoom.Tests.D3Game.FreedInstancePoison.pas',
   DelphiDoom.Tests.D3Game.PlayerWeaponEntity in 'Source\DelphiDoom.Tests.D3Game.PlayerWeaponEntity.pas',
   DelphiDoom.Tests.D3Game.PlayerViewGame in 'Source\DelphiDoom.Tests.D3Game.PlayerViewGame.pas',
+  DelphiDoom.Tests.D3Game.PlayerAnimationGame in 'Source\DelphiDoom.Tests.D3Game.PlayerAnimationGame.pas',
   DelphiDoom.Tests.D3Game.DamageInflictor in 'Source\DelphiDoom.Tests.D3Game.DamageInflictor.pas',
   DelphiDoom.Tests.D3Game.TraceParity in 'Source\DelphiDoom.Tests.D3Game.TraceParity.pas',
   DelphiDoom.Tests.D3Game.MarsCityDamage in 'Source\DelphiDoom.Tests.D3Game.MarsCityDamage.pas',
