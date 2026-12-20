@@ -91,6 +91,7 @@ type
   end;
 
   /// <summary>An entity of a damage as the player sees it (nil in the C++: the world)</summary>
+  // stile-ok: S05 i record sono l'ingresso e i collegamenti della sola classe
   TD3PlayerDamageParty = record
     /// <summary>The entity is gameLocal.world (also when it was not given)</summary>
     IsWorld: Boolean;
@@ -220,9 +221,11 @@ type
     property CurrentDamageScale: Single read DamageScale;
     /// <summary>The armor protection (g_armorProtection, or the copy kept without the cvars)</summary>
     property CurrentArmorProtection: Single read ArmorProtection;
-    /// <summary>lastDamageDef (by name), lastDamageDir, lastDamageLocation</summary>
+    /// <summary>lastDamageDef, by name</summary>
     property LastDamageDef: AnsiString read FLastDamageDef;
+    /// <summary>lastDamageDir: the direction of the last damage, normalized</summary>
     property LastDamageDir: TIdVec3 read FLastDamageDir;
+    /// <summary>lastDamageLocation: the joint of the last damage</summary>
     property LastDamageLocation: Integer read FLastDamageLocation;
     /// <summary>pain_debounce_time</summary>
     function PainDebounceTime: Integer;

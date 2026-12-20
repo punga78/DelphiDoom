@@ -37,6 +37,7 @@ type
   ///   What a game gives to its player for the damage (Supports on the game): the cvars of the damage, nil without
   ///   them (the defaults of SysCvar.cpp, kept by the player)
   /// </summary>
+  // stile-ok: S05 la sorgente esiste solo per dare le cvar dichiarate sopra
   ID3PlayerDamageSource = interface
     ['{5A93C1E8-2F47-4B6D-8E15-C04A7B2D9F36}']
     /// <summary>The cvars of the damage of the player; nil without them</summary>
