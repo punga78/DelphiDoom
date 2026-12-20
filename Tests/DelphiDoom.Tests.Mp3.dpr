@@ -11,6 +11,7 @@ program DelphiDoom.Tests.Mp3;
 {$STRONGLINKTYPES ON}
 
 uses
+  DelphiDoom.Tests.Shared.GuardedMemory in 'Source\DelphiDoom.Tests.Shared.GuardedMemory.pas',
   System.SysUtils,
   DUnitX.Loggers.Console,
   DUnitX.Loggers.Xml.NUnit,

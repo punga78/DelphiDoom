@@ -104,7 +104,7 @@ uses
   DelphiDoom.Models.Static.Ase.Types,
   DelphiDoom.Models.Static.Ase.Parser,
   DelphiDoom.Tests.Models.StaticBuilders,
-  DelphiDoom.Tests.Models.GuardedMemory;
+  DelphiDoom.Tests.Shared.GuardedMemory;
 
 { TTestStaticAse }
 

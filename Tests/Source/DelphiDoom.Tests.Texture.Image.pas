@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.Texture.Image;
 
+{$I DelphiDoom.Tests.inc}
+
 interface
 
 uses
@@ -67,6 +69,8 @@ type
     procedure DovrebbeScalareConIlPixelPiuVicino;
     [Test]
     procedure DovrebbeCopiarsiConPaletteEFormato;
+    [Test]
+    procedure DovrebbeTenereLaPaletteImpostandoLaPropriaPalette;
     [Test]
     procedure DovrebbeDareOffsetPredefinitiFinoAQuandoNonSonoImpostati;
     [Test]
@@ -381,6 +385,15 @@ begin
   finally
     LCopy.Free;
   end;
+end;
+
+procedure TTestTextureImage.DovrebbeTenereLaPaletteImpostandoLaPropriaPalette;
+begin
+  FillPalettedImage;
+  // the property gives the field itself as the const parameter: SetPalette must not clear it before reading it
+  FImage.SetPalette(FImage.Palette);
+  Assert.AreEqual(Palette[3], FImage.Palette[3], 'dovrebbe tenere i colori');
+  Assert.AreEqual(Palette[255], FImage.Palette[255], 'dovrebbe tenere anche l''ultimo colore');
 end;
 
 procedure TTestTextureImage.DovrebbeDareOffsetPredefinitiFinoAQuandoNonSonoImpostati;

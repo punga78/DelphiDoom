@@ -12,6 +12,7 @@ program DelphiDoom.Tests.D3Host;
 {$STRONGLINKTYPES ON}
 
 uses
+  DelphiDoom.Tests.Shared.GuardedMemory in 'Source\DelphiDoom.Tests.Shared.GuardedMemory.pas',
   System.SysUtils,
   DUnitX.Loggers.Console,
   DUnitX.Loggers.Xml.NUnit,

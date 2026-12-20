@@ -42,7 +42,7 @@ trasformate male e la saldatura separava vertici in piu' (trovati con `cdb` su `
 `chair2.ase`, materiale `chair3`, e' lo stesso caso). Dipendeva solo dallo stato dell'heap (piu' frequente a Win64, latente
 a Win32). Correzione: il gestore riceve una copia locale del token (`LToken`); i confronti successivi vedono il token
 originale, che non e' uguale a un'altra riga, come nel C++ dove `ase.token` e' gia' stato sovrascritto. Test
-`TTestStaticAse.DovrebbeLeggereLeRigheDelNodoSenzaRileggereIlTokenLiberato` con `DelphiDoom.Tests.Models.GuardedMemory`
+`TTestStaticAse.DovrebbeLeggereLeRigheDelNodoSenzaRileggereIlTokenLiberato` con `DelphiDoom.Tests.Models.GuardedMemory` (dal 2026-12-20 `DelphiDoom.Tests.Shared.GuardedMemory`, comune a piu' suite: vedi "Memoria liberata" in `docs\CLAUDE_TRASVERSALI.md`)
 (gestore della memoria di prova installato per primo nel progetto: con il guard acceso ogni blocco ha pagine proprie e
 `FreeMem` le toglie, una lettura dopo la liberazione e' una violazione di accesso): senza la correzione fallisce a Win32 e a
 Win64 (violazione di accesso nel confronto), con la correzione passa; suite `Tests.Models` 742 a Win32 e a Win64.

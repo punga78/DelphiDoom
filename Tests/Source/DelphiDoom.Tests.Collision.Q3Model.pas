@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.Collision.Q3Model;
 
+{$I DelphiDoom.Tests.inc}
+
 {$Q-}
 {$R-}
 
@@ -21,16 +23,21 @@ type
   /// <summary>A patch collide that lowers the fraction to 0.25 and always has a position hit</summary>
   TFakePatchCollide = class(TInterfacedObject, IQ3PatchCollide)
   public
+    /// <summary>Lowers the fraction of the work to 0.25 with the contents and flags of the patch</summary>
     procedure TraceThrough(var AWork: TQ3TraceWork);
+    /// <summary>Always a hit</summary>
     function PositionTest(const AWork: TQ3TraceWork): Boolean;
   end;
 
+  /// <summary>A patch builder that counts its calls and gives a TFakePatchCollide</summary>
+  // stile-ok: S05 the two fakes are support types used only by this fixture
   TFakePatchBuilder = class(TInterfacedObject, IQ3PatchCollideBuilder)
   public
     Calls: Integer;
     LastWidth: Integer;
     LastHeight: Integer;
     LastPoints: Integer;
+    /// <summary>Remembers the size of the patch and gives a TFakePatchCollide</summary>
     function Generate(const AWidth, AHeight: Integer; const APoints: TArray<TQ3Vec3>): IQ3PatchCollide;
   end;
 
@@ -652,11 +659,15 @@ end;
 procedure TTestQ3Model.DovrebbeUsareLaPatchDelCostruttoreNellaTraccia;
 var
   LBuilder: TFakePatchBuilder;
+  LBuilderReference: IQ3PatchCollideBuilder;
   LModel: IQ3CollisionModel;
   LTrace: TQ3Trace;
 begin
   LBuilder := TFakePatchBuilder.Create;
-  LModel := RoomWithPatch(LBuilder);
+  // the model does not keep the builder: without a reference of the test the object dies with the temporary
+  // interface of the call and the counters below would be read from freed memory
+  LBuilderReference := LBuilder;
+  LModel := RoomWithPatch(LBuilderReference);
   Assert.AreEqual(1, LBuilder.Calls);
   Assert.AreEqual(3, LBuilder.LastWidth);
   Assert.AreEqual(3, LBuilder.LastHeight);
