@@ -100,7 +100,23 @@ uses
   DelphiDoom.Tests.D3Backend.ShadowParity in 'Source\DelphiDoom.Tests.D3Backend.ShadowParity.pas',
   DelphiDoom.Tests.D3Backend.ShadowCache in 'Source\DelphiDoom.Tests.D3Backend.ShadowCache.pas',
   DelphiDoom.Tests.D3Backend.LightInteractionPass in 'Source\DelphiDoom.Tests.D3Backend.LightInteractionPass.pas',
-  DelphiDoom.Tests.D3Backend.MarsCityShadows in 'Source\DelphiDoom.Tests.D3Backend.MarsCityShadows.pas';
+  DelphiDoom.Tests.D3Backend.MarsCityShadows in 'Source\DelphiDoom.Tests.D3Backend.MarsCityShadows.pas',
+  DelphiDoom.D3Backend.GlDriverAnswers.Intf in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.GlDriverAnswers.Intf.pas',
+  DelphiDoom.D3Backend.GlDriverAnswers in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.GlDriverAnswers.pas',
+  DelphiDoom.D3Backend.Programs.Types in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.Programs.Types.pas',
+  DelphiDoom.D3Backend.ProgramSource.Intf in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.ProgramSource.Intf.pas',
+  DelphiDoom.D3Backend.ConsolePrinter in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.ConsolePrinter.pas',
+  DelphiDoom.D3Backend.ArbPrograms.Intf in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.ArbPrograms.Intf.pas',
+  DelphiDoom.D3Backend.ArbPrograms in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.ArbPrograms.pas',
+  DelphiDoom.Tests.D3Backend.FakeProgramSource in 'Source\DelphiDoom.Tests.D3Backend.FakeProgramSource.pas',
+  DelphiDoom.Tests.D3Backend.FolderProgramSource in 'Source\DelphiDoom.Tests.D3Backend.FolderProgramSource.pas',
+  DelphiDoom.Tests.D3Backend.ProgramsLog in 'Source\DelphiDoom.Tests.D3Backend.ProgramsLog.pas',
+  DelphiDoom.Tests.D3Backend.ProgramsScenario in 'Source\DelphiDoom.Tests.D3Backend.ProgramsScenario.pas',
+  DelphiDoom.Tests.D3Backend.ProgramsParity in 'Source\DelphiDoom.Tests.D3Backend.ProgramsParity.pas',
+  DelphiDoom.Tests.D3Backend.ArbPrograms in 'Source\DelphiDoom.Tests.D3Backend.ArbPrograms.pas',
+  DelphiDoom.Tests.D3Backend.ConsolePrinter in 'Source\DelphiDoom.Tests.D3Backend.ConsolePrinter.pas',
+  DelphiDoom.Tests.D3Backend.GlDriverAnswers in 'Source\DelphiDoom.Tests.D3Backend.GlDriverAnswers.pas',
+  DelphiDoom.Tests.D3Backend.GlDeviceResources in 'Source\DelphiDoom.Tests.D3Backend.GlDeviceResources.pas';
 
 var
   Runner: ITestRunner;

@@ -1,0 +1,2 @@
+!!ARBvp1.0
+MOV result.color, vertex.color;

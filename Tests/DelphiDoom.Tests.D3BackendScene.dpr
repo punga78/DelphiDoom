@@ -32,7 +32,12 @@ uses
   DelphiDoom.Tests.D3Backend.DeclMaterial in 'Source\DelphiDoom.Tests.D3Backend.DeclMaterial.pas',
   DelphiDoom.Tests.D3Backend.SceneAdapter in 'Source\DelphiDoom.Tests.D3Backend.SceneAdapter.pas',
   DelphiDoom.Tests.D3Backend.ScenarioWriter in 'Source\DelphiDoom.Tests.D3Backend.ScenarioWriter.pas',
-  DelphiDoom.Tests.D3Backend.SceneMarsCity in 'Source\DelphiDoom.Tests.D3Backend.SceneMarsCity.pas';
+  DelphiDoom.Tests.D3Backend.SceneMarsCity in 'Source\DelphiDoom.Tests.D3Backend.SceneMarsCity.pas',
+  DelphiDoom.Tests.D3Backend.FolderProgramSource in 'Source\DelphiDoom.Tests.D3Backend.FolderProgramSource.pas',
+  DelphiDoom.Tests.D3Backend.GameFsProgramSource in 'Source\DelphiDoom.Tests.D3Backend.GameFsProgramSource.pas',
+  DelphiDoom.Tests.D3Backend.ProgramsLog in 'Source\DelphiDoom.Tests.D3Backend.ProgramsLog.pas',
+  DelphiDoom.Tests.D3Backend.ProgramsScenario in 'Source\DelphiDoom.Tests.D3Backend.ProgramsScenario.pas',
+  DelphiDoom.Tests.D3Backend.ArbProgramsRealData in 'Source\DelphiDoom.Tests.D3Backend.ArbProgramsRealData.pas';
 
 var
   Runner: ITestRunner;

@@ -1,0 +1,13 @@
+# written for the tests of DelphiDoom (issue #255): not a program of the game
+!!ARBvp1.0
+OPTION ARB_position_invariant;
+TEMP R0;
+MOV result.texcoord[0], vertex.texcoord[0];
+MOV result.color, vertex.color;
+END
+
+!!ARBfp1.0
+TEMP R0;
+TEX R0, fragment.texcoord[0], texture[0], 2D;
+MUL result.color, R0, fragment.color;
+END

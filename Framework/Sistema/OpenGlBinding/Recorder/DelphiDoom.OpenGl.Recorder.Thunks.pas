@@ -31,7 +31,7 @@ uses
   DelphiDoom.OpenGl.Recorder.HookTable;
 
 const
-  FUNCTION_COUNT = 104;
+  FUNCTION_COUNT = 105;
 
 var
   GOriginals: array[0..FUNCTION_COUNT - 1] of Pointer;
@@ -612,52 +612,58 @@ begin
   TglGenProgramsARB(GOriginals[95])(AN, APrograms);
 end;
 
+function Hook_glGetError: GLenum; stdcall;
+begin
+  GlSessionRecord('glGetError', []);
+  Result := TglGetError(GOriginals[96])();
+end;
+
 procedure Hook_glLoadMatrixf(const AM: PGLfloat); stdcall;
 begin
   GlSessionRecord('glLoadMatrixf', [TGlValue.FromPointer(Pointer(AM))]);
-  TglLoadMatrixf(GOriginals[96])(AM);
+  TglLoadMatrixf(GOriginals[97])(AM);
 end;
 
 procedure Hook_glNormalPointer(AType: GLenum; AStride: GLsizei; const APointer: PGLvoid); stdcall;
 begin
   GlSessionRecord('glNormalPointer', [TGlValue.FromEnum(AType), TGlValue.FromInteger(Int64(AStride)), TGlValue.FromPointer(Pointer(APointer))]);
-  TglNormalPointer(GOriginals[97])(AType, AStride, APointer);
+  TglNormalPointer(GOriginals[98])(AType, AStride, APointer);
 end;
 
 procedure Hook_glPolygonOffset(AFactor: GLfloat; AUnits: GLfloat); stdcall;
 begin
   GlSessionRecord('glPolygonOffset', [TGlValue.FromSingle(AFactor), TGlValue.FromSingle(AUnits)]);
-  TglPolygonOffset(GOriginals[98])(AFactor, AUnits);
+  TglPolygonOffset(GOriginals[99])(AFactor, AUnits);
 end;
 
 procedure Hook_glProgramEnvParameter4fvARB(ATarget: GLenum; AIndex: GLuint; const AParams: PGLfloat); stdcall;
 begin
   GlSessionRecord('glProgramEnvParameter4fvARB', [TGlValue.FromEnum(ATarget), TGlValue.FromInteger(Int64(AIndex)), TGlValue.FromPointer(Pointer(AParams))]);
-  TglProgramEnvParameter4fvARB(GOriginals[99])(ATarget, AIndex, AParams);
+  TglProgramEnvParameter4fvARB(GOriginals[100])(ATarget, AIndex, AParams);
 end;
 
 procedure Hook_glProgramLocalParameter4fvARB(ATarget: GLenum; AIndex: GLuint; const AParams: PGLfloat); stdcall;
 begin
   GlSessionRecord('glProgramLocalParameter4fvARB', [TGlValue.FromEnum(ATarget), TGlValue.FromInteger(Int64(AIndex)), TGlValue.FromPointer(Pointer(AParams))]);
-  TglProgramLocalParameter4fvARB(GOriginals[100])(ATarget, AIndex, AParams);
+  TglProgramLocalParameter4fvARB(GOriginals[101])(ATarget, AIndex, AParams);
 end;
 
 procedure Hook_glProgramStringARB(ATarget: GLenum; AFormat: GLenum; ALen: GLsizei; const AString: PGLvoid); stdcall;
 begin
   GlSessionRecord('glProgramStringARB', [TGlValue.FromEnum(ATarget), TGlValue.FromEnum(AFormat), TGlValue.FromInteger(Int64(ALen)), TGlValue.FromPointer(Pointer(AString))]);
-  TglProgramStringARB(GOriginals[101])(ATarget, AFormat, ALen, AString);
+  TglProgramStringARB(GOriginals[102])(ATarget, AFormat, ALen, AString);
 end;
 
 procedure Hook_glStencilMask(AMask: GLuint); stdcall;
 begin
   GlSessionRecord('glStencilMask', [TGlValue.FromInteger(Int64(AMask))]);
-  TglStencilMask(GOriginals[102])(AMask);
+  TglStencilMask(GOriginals[103])(AMask);
 end;
 
 procedure Hook_glVertexAttribPointerARB(AIndex: GLuint; ASize: GLint; AType: GLenum; ANormalized: GLboolean; AStride: GLsizei; const APointer: PGLvoid); stdcall;
 begin
   GlSessionRecord('glVertexAttribPointerARB', [TGlValue.FromInteger(Int64(AIndex)), TGlValue.FromInteger(Int64(ASize)), TGlValue.FromEnum(AType), TGlValue.FromInteger(Int64(ANormalized)), TGlValue.FromInteger(Int64(AStride)), TGlValue.FromPointer(Pointer(APointer))]);
-  TglVertexAttribPointerARB(GOriginals[103])(AIndex, ASize, AType, ANormalized, AStride, APointer);
+  TglVertexAttribPointerARB(GOriginals[104])(AIndex, ASize, AType, ANormalized, AStride, APointer);
 end;
 
 function CreateGlHookTable: IGlHookTable;
@@ -761,6 +767,7 @@ begin
   LTable.Add('glDrawElements', @@glDrawElements, @Hook_glDrawElements);
   LTable.Add('glEnableVertexAttribArrayARB', @@glEnableVertexAttribArrayARB, @Hook_glEnableVertexAttribArrayARB);
   LTable.Add('glGenProgramsARB', @@glGenProgramsARB, @Hook_glGenProgramsARB);
+  LTable.Add('glGetError', @@glGetError, @Hook_glGetError);
   LTable.Add('glLoadMatrixf', @@glLoadMatrixf, @Hook_glLoadMatrixf);
   LTable.Add('glNormalPointer', @@glNormalPointer, @Hook_glNormalPointer);
   LTable.Add('glPolygonOffset', @@glPolygonOffset, @Hook_glPolygonOffset);

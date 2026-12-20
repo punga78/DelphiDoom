@@ -20,6 +20,7 @@ uses
   DelphiDoom.OpenGl.Recorder.Intf,
   DelphiDoom.OpenGl.Recorder.Encoder,
   DelphiDoom.OpenGl.Recorder.Types,
+  DelphiDoom.D3Backend.GlDriverAnswers.Intf,
   DelphiDoom.D3Backend.GlDevice.Intf;
 
 type
@@ -32,11 +33,20 @@ type
   strict private
     FRecorder: IGlCallRecorder;
     FEncoder: TGlCallEncoder;
+    FAnswers: ID3GlDriverAnswers;
     procedure Write(const AName: string; const AValues: array of TGlValue);
     class function FromBoolean(const AValue: Boolean): TGlValue; static;
   public
-    /// <summary>The device writes to the recorder; EArgumentNilException if it is nil</summary>
-    constructor Create(const ARecorder: IGlCallRecorder);
+    /// <summary>
+    ///   The device writes to the recorder and answers as a driver that never fails (TD3GlDriverAnswers);
+    ///   EArgumentNilException if the recorder is nil
+    /// </summary>
+    constructor Create(const ARecorder: IGlCallRecorder); overload;
+    /// <summary>
+    ///   The device writes to the recorder and takes the answers of glGetError, glGetIntegerv, glGetString and
+    ///   glGenTextures from AAnswers; EArgumentNilException if one of them is nil
+    /// </summary>
+    constructor Create(const ARecorder: IGlCallRecorder; const AAnswers: ID3GlDriverAnswers); overload;
     destructor Destroy; override;
     /// <summary>glClearDepth(#bits of the double)</summary>
     procedure ClearDepth(const ADepth: Double);
@@ -133,24 +143,54 @@ type
     procedure DepthBounds(const AMinimum, AMaximum: Double);
     /// <summary>glColor3f with the bits of the three floats</summary>
     procedure Color3f(const ARed, AGreen, ABlue: Single);
+    // slice 4: the ARB programs and the uploads of the images
+    /// <summary>glGetError(), then the answer of the driver</summary>
+    function GetError: Cardinal;
+    /// <summary>glGetIntegerv($name,ptr), then the answer of the driver in the first integer</summary>
+    procedure GetIntegerv(const AName: Cardinal; const AValues: PInteger);
+    /// <summary>glGetString($name), then the answer of the driver</summary>
+    function GetString(const AName: Cardinal): AnsiString;
+    /// <summary>glProgramStringARB($target,$format,length,hash of the text)</summary>
+    procedure ProgramString(const ATarget, AFormat: Cardinal; const ALength: Integer; const AText: Pointer);
+    /// <summary>glGenTextures(count,ptr), then the names the driver gives</summary>
+    procedure GenTextures(const ACount: Integer; const ATextures: PCardinal);
+    /// <summary>glDeleteTextures(count,hash of the names)</summary>
+    procedure DeleteTextures(const ACount: Integer; const ATextures: PCardinal);
+    /// <summary>glTexImage2D with the hash of the pixels (plain formats and types)</summary>
+    procedure TexImage2D(const ATarget: Cardinal; const ALevel, AInternalFormat, AWidth, AHeight, ABorder: Integer;
+      const AFormat, AType: Cardinal; const APixels: Pointer);
+    /// <summary>glTexParameterf($target,$name,#bits of the float)</summary>
+    procedure TexParameterf(const ATarget, AName: Cardinal; const AParameter: Single);
+    /// <summary>glTexParameteri($target,$name,integer)</summary>
+    procedure TexParameteri(const ATarget, AName: Cardinal; const AParameter: Integer);
   end;
 
 implementation
 
 uses
-  System.SysUtils;
+  System.SysUtils,
+  DelphiDoom.D3Backend.GlDriverAnswers;
 
 resourcestring
   SRecordingDeviceRecorderNil = 'The recording GL device needs a recorder';
+  SRecordingDeviceAnswersNil = 'The recording GL device needs the answers of a driver';
 
 { TD3RecordingGlDevice }
 
 constructor TD3RecordingGlDevice.Create(const ARecorder: IGlCallRecorder);
 begin
+  Create(ARecorder, TD3GlDriverAnswers.Create);
+end;
+
+constructor TD3RecordingGlDevice.Create(const ARecorder: IGlCallRecorder; const AAnswers: ID3GlDriverAnswers);
+begin
   inherited Create;
   if not Assigned(ARecorder) then
     raise EArgumentNilException.Create(SRecordingDeviceRecorderNil);
+  if not Assigned(AAnswers) then
+    raise EArgumentNilException.Create(SRecordingDeviceAnswersNil);
   FRecorder := ARecorder;
+  FAnswers := AAnswers;
   FEncoder := TGlCallEncoder.Create;
 end;
 
@@ -409,6 +449,70 @@ end;
 procedure TD3RecordingGlDevice.Color3f(const ARed, AGreen, ABlue: Single);
 begin
   Write('glColor3f', [TGlValue.FromSingle(ARed), TGlValue.FromSingle(AGreen), TGlValue.FromSingle(ABlue)]);
+end;
+
+function TD3RecordingGlDevice.GetError: Cardinal;
+begin
+  Write('glGetError', []);
+  Result := FAnswers.NextError;
+end;
+
+procedure TD3RecordingGlDevice.GetIntegerv(const AName: Cardinal; const AValues: PInteger);
+begin
+  // the thunk writes the line before it calls the driver: the output pointer is ptr, never its content
+  Write('glGetIntegerv', [TGlValue.FromEnum(AName), TGlValue.FromPointer(AValues)]);
+  AValues^ := FAnswers.NextInteger(AName);
+end;
+
+function TD3RecordingGlDevice.GetString(const AName: Cardinal): AnsiString;
+begin
+  Write('glGetString', [TGlValue.FromEnum(AName)]);
+  Result := FAnswers.NextString(AName);
+end;
+
+procedure TD3RecordingGlDevice.ProgramString(const ATarget, AFormat: Cardinal; const ALength: Integer;
+  const AText: Pointer);
+begin
+  Write('glProgramStringARB', [TGlValue.FromEnum(ATarget), TGlValue.FromEnum(AFormat), TGlValue.FromInteger(ALength),
+    TGlValue.FromPointer(AText)]);
+end;
+
+procedure TD3RecordingGlDevice.GenTextures(const ACount: Integer; const ATextures: PCardinal);
+var
+  LIndex: Integer;
+  LTexture: PCardinal;
+begin
+  Write('glGenTextures', [TGlValue.FromInteger(ACount), TGlValue.FromPointer(ATextures)]);
+  LTexture := ATextures;
+  for LIndex := 1 to ACount do
+  begin
+    LTexture^ := FAnswers.NextTexture;
+    Inc(LTexture);
+  end;
+end;
+
+procedure TD3RecordingGlDevice.DeleteTextures(const ACount: Integer; const ATextures: PCardinal);
+begin
+  Write('glDeleteTextures', [TGlValue.FromInteger(ACount), TGlValue.FromPointer(ATextures)]);
+end;
+
+procedure TD3RecordingGlDevice.TexImage2D(const ATarget: Cardinal; const ALevel, AInternalFormat, AWidth, AHeight,
+  ABorder: Integer; const AFormat, AType: Cardinal; const APixels: Pointer);
+begin
+  Write('glTexImage2D', [TGlValue.FromEnum(ATarget), TGlValue.FromInteger(ALevel),
+    TGlValue.FromInteger(AInternalFormat), TGlValue.FromInteger(AWidth), TGlValue.FromInteger(AHeight),
+    TGlValue.FromInteger(ABorder), TGlValue.FromEnum(AFormat), TGlValue.FromEnum(AType),
+    TGlValue.FromPointer(APixels)]);
+end;
+
+procedure TD3RecordingGlDevice.TexParameterf(const ATarget, AName: Cardinal; const AParameter: Single);
+begin
+  Write('glTexParameterf', [TGlValue.FromEnum(ATarget), TGlValue.FromEnum(AName), TGlValue.FromSingle(AParameter)]);
+end;
+
+procedure TD3RecordingGlDevice.TexParameteri(const ATarget, AName: Cardinal; const AParameter: Integer);
+begin
+  Write('glTexParameteri', [TGlValue.FromEnum(ATarget), TGlValue.FromEnum(AName), TGlValue.FromInteger(AParameter)]);
 end;
 
 end.

@@ -1,0 +1,42 @@
+# The answers of the driver after glProgramStringARB: GL_INVALID_OPERATION with a position in the program, before it, at its
+# end and after it; no error with a position that is not -1; another error (only GL_INVALID_OPERATION is an error).
+folder ..
+# interaction.vfp, vertex program: the first glGetError (before the text) answers 0, the second GL_INVALID_OPERATION
+answer error 0
+answer error 0x502
+answer position 31
+answer string line 2, column 1: unexpected OPTION
+load 2
+# the fragment program: a negative position with the error
+answer error 0
+answer error 0x502
+answer position -3
+answer string bad
+load 3
+# shadow.vp: the position at the length of the text (error at end of program)
+answer error 0
+answer error 0x502
+answer position 89
+load 8
+# the position after the end, and an empty error string
+answer error 0
+answer error 0x502
+answer position 4000
+load 8
+# the position 0: the whole program after the message
+answer error 0
+answer error 0x502
+answer position 0
+answer string at the start
+load 0
+# no error, but a position: the original prints it and gives up
+answer position 7
+load 1
+# GL_INVALID_ENUM after the text is not a failed program
+answer error 0
+answer error 0x500
+load 2
+# a pending error before the text is read away and ignored
+answer error 0x505
+load 3
+dump

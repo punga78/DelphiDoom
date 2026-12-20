@@ -1,0 +1,7 @@
+!!ARBvp1.0
+# BLENDING is cut at its END
+MOV result.color, vertex.color;
+END
+!!ARBfp1.0
+MOV result.color, fragment.color;
+END

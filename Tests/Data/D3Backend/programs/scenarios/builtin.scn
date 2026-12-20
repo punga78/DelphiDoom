@@ -1,0 +1,12 @@
+# The programs of progs[] at the start of the renderer (R_ARB2_Init, then R_ReloadARBPrograms_f), on the programs of
+# glprogs written for the tests: both programs of a file, a vertex program alone with line feeds only, an END inside a
+# word, a file without the fragment program, an empty file, a 0 before the END, a header without END, missing files.
+folder ..
+init
+reload
+dump
+stat interaction.vfp
+stat shadow.vp
+stat environment.vfp
+stat ambientLight.vfp
+stat arbVP_glasswarp.txt

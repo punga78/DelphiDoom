@@ -9,7 +9,7 @@
 # Run it again after a function is added to (or taken away from) the renderer, and commit the result.
 #
 # Issue #255 (backend ARB2 of Doom 3, slice 0): the functions of $backendNames below, which the ARB2 backend calls
-# (docs\DOOM3_BACKEND_ARB2.md, section 2; glClearStencil, glDepthRange and glDrawBuffer from slice 2) and the legacy
+# (docs\DOOM3_BACKEND_ARB2.md, section 2; glClearStencil, glDepthRange and glDrawBuffer from slice 2, glGetError from slice 4) and the legacy
 # renderer does not, are added AFTER the functions of the legacy
 # renderer: the thunks of those keep their index and their text, so the streams of the legacy renderer do not change.
 $ErrorActionPreference = 'Stop'
@@ -23,7 +23,7 @@ $backendNames = @(
   'glActiveStencilFaceEXT', 'glBindProgramARB', 'glClientActiveTextureARB', 'glColorPointer', 'glCompressedTexImage2DARB',
   'glCullFace', 'glClearStencil', 'glDepthRange', 'glDrawBuffer',
   'glCopyTexSubImage2D', 'glDeleteProgramsARB', 'glDepthBoundsEXT', 'glDisableVertexAttribArrayARB', 'glDrawElements',
-  'glEnableVertexAttribArrayARB', 'glGenProgramsARB', 'glLoadMatrixf', 'glNormalPointer', 'glPolygonOffset',
+  'glEnableVertexAttribArrayARB', 'glGenProgramsARB', 'glGetError', 'glLoadMatrixf', 'glNormalPointer', 'glPolygonOffset',
   'glProgramEnvParameter4fvARB', 'glProgramLocalParameter4fvARB', 'glProgramStringARB', 'glStencilMask',
   'glVertexAttribPointerARB')
 $legacyFound = @($names | Where-Object { $binding -match "(?m)^\s*$_\s*:\s*T$_\s*;" })
@@ -156,7 +156,7 @@ foreach ($f in $functions) {
   Add 'begin'
   Add "  GlSessionRecord('$($f.Name)', [$values]);"
   $call = "T$($f.Name)(GOriginals[$index])"
-  if ($args -ne '') { $call += "($args)" }
+  if ($args -ne '') { $call += "($args)" } elseif ($f.Kind -eq 'function') { $call += '()' }  # glGetError: a call, not a cast
   if ($f.Kind -eq 'function') { Add "  Result := $call;" } else { Add "  $call;" }
   Add 'end;'
   Add ''

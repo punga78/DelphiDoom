@@ -44,3 +44,5 @@ Tests/Data/Delega/** -text
 
 # Gli script di shell girano in git bash: fine riga LF anche con autocrlf
 *.sh text eol=lf
+# the ARB programs written for the tests of the Doom 3 backend: their bytes are in the golden hashes (#255)
+Tests/Data/D3Backend/programs/glprogs/** -text

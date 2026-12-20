@@ -121,6 +121,26 @@ type
     procedure DepthBounds(const AMinimum, AMaximum: Double);
     /// <summary>glColor3f</summary>
     procedure Color3f(const ARed, AGreen, ABlue: Single);
+    // slice 4: the ARB programs and the uploads of the images (the first functions that answer)
+    /// <summary>glGetError: the oldest error of the context, GL_NO_ERROR (0) if there is none</summary>
+    function GetError: Cardinal;
+    /// <summary>glGetIntegerv: AValues points to as many integers as the name gives (1 for the backend)</summary>
+    procedure GetIntegerv(const AName: Cardinal; const AValues: PInteger);
+    /// <summary>glGetString as an 8 bit text; empty if the context gives nil</summary>
+    function GetString(const AName: Cardinal): AnsiString;
+    /// <summary>glProgramStringARB: AText points to ALength bytes of the program</summary>
+    procedure ProgramString(const ATarget, AFormat: Cardinal; const ALength: Integer; const AText: Pointer);
+    /// <summary>glGenTextures: writes ACount new texture names at ATextures</summary>
+    procedure GenTextures(const ACount: Integer; const ATextures: PCardinal);
+    /// <summary>glDeleteTextures: the ACount names at ATextures</summary>
+    procedure DeleteTextures(const ACount: Integer; const ATextures: PCardinal);
+    /// <summary>glTexImage2D: AInternalFormat is a GLint, as in the binding</summary>
+    procedure TexImage2D(const ATarget: Cardinal; const ALevel, AInternalFormat, AWidth, AHeight, ABorder: Integer;
+      const AFormat, AType: Cardinal; const APixels: Pointer);
+    /// <summary>glTexParameterf</summary>
+    procedure TexParameterf(const ATarget, AName: Cardinal; const AParameter: Single);
+    /// <summary>glTexParameteri</summary>
+    procedure TexParameteri(const ATarget, AName: Cardinal; const AParameter: Integer);
   end;
 
 implementation

@@ -1,0 +1,24 @@
+# R_FindARBProgram: programs of the original found by the name without extension and with the case ignored, programs of
+# the materials added after them (PROG_USER + index), a missing file (ident 0, found again without a load, loaded again by
+# the reload), a name of more than 63 characters (never found again), a dot in a folder (StripFileExtension cuts there).
+folder ..
+reload
+find vp interaction.vp
+find fp INTERACTION
+find vp shadow.txt
+find fp shadow.vp
+find fp heatHaze.vfp
+find vp heathaze
+find fp HeatHaze.anything
+find fp colorProcess.vfp
+find vp colorProcess.vfp
+find fp missing.vfp
+find fp missing.vp
+find fp aVeryLongNameOfAProgramThatAMaterialCouldGiveWithMoreThanSixtyThreeCharacters.vfp
+find fp aVeryLongNameOfAProgramThatAMaterialCouldGiveWithMoreThanSixtyThreeCharacters.vfp
+find fp old.v2/glow
+find fp old.v2/glow.vfp
+find fp old
+dump
+reload
+dump
