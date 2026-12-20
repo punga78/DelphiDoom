@@ -1,0 +1,31 @@
+# idImage::GenerateCubeImage: the internal format of six faces, the mip maps, the filters, without cube maps and without a
+# context; a cube of size 1 asks R_MipMap of a 1 x 1 face (common->FatalError).
+image 0 cube
+cube 0 8 2 1 4 random 1
+dump 0
+cube 0 4 0 0 2 opaque 2
+dump 0
+cube 0 4 1 0 1 random 3
+dump 0
+cube 0 2 2 1 3 random 4
+dump 0
+cube 0 16 1 0 2 intensity 5
+dump 0
+cube 0 1 2 1 4 random 6
+dump 0
+config cubemap=0
+cube 0 4 2 1 4 random 7
+dump 0
+bind 0
+config cubemap=1
+config initialized=0
+cube 0 4 2 1 4 random 8
+dump 0
+config initialized=1
+cube 0 4 2 1 4 random 9
+dump 0
+# a 2D image on the same unit: the cube disabled, the 2D enabled
+image 1 picture
+generate 1 4 4 2 1 0 4 random 10
+bind 0
+bind 1

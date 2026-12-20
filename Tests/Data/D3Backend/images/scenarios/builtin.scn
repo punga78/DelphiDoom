@@ -1,0 +1,75 @@
+# The built in images of idImageManager::Init, each made by its generator at its first bind (ActuallyLoadImage), with the
+# defaults of the cvars and of an ARB2 context.
+image 0 _default
+bind 0
+dump 0
+image 1 _white
+bind 1
+dump 1
+image 2 _black
+bind 2
+dump 2
+image 3 _borderClamp
+bind 3
+dump 3
+image 4 _flat
+bind 4
+dump 4
+image 5 _ambient
+bind 5
+dump 5
+image 6 _specularTable
+bind 6
+dump 6
+image 7 _specular2DTable
+bind 7
+dump 7
+image 8 _ramp
+bind 8
+dump 8
+image 9 _alphaRamp
+bind 9
+dump 9
+image 10 _alphaNotch
+bind 10
+dump 10
+image 11 _fog
+bind 11
+dump 11
+image 12 _fogEnter
+bind 12
+dump 12
+image 13 _normalCubeMap
+bind 13
+dump 13
+image 14 _noFalloff
+bind 14
+dump 14
+image 15 _quadratic
+bind 15
+dump 15
+image 16 _rgba8
+bind 16
+dump 16
+image 17 _rgb8
+bind 17
+dump 17
+# the second bind of a loaded image: only the GL part, nothing when it is already bound
+bind 17
+bind 16
+# com_developer: the default image is grey with a white border; image_useNormalCompression 1 puts red in red
+cvar developer 1
+image 18 _default
+bind 18
+dump 18
+cvar normalcompression 1
+image 19 _flat
+bind 19
+dump 19
+image 20 _ambient
+bind 20
+dump 20
+cvar normalcompression 0
+image 21 _flat
+bind 21
+dump 21

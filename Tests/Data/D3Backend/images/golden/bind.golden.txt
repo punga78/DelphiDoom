@@ -1,0 +1,226 @@
+> config units=2 imageunits=8
+> image 0 _white
+> image 1 _normalCubeMap
+> image 2 picture
+> bind 0
+glGenTextures(1,ptr)
+glEnable($0DE1)
+glBindTexture($0DE1,1)
+glTexImage2D($0DE1,0,33776,16,16,0,$1908,$1401,h:89bfa3a928539725/1024)
+glTexImage2D($0DE1,1,33776,8,8,0,$1908,$1401,h:2590af3457808025/256)
+glTexImage2D($0DE1,2,33776,4,4,0,$1908,$1401,h:84cc4da0e20ecde5/64)
+glTexImage2D($0DE1,3,33776,2,2,0,$1908,$1401,h:d6607508f5a1e855/16)
+glTexImage2D($0DE1,4,33776,1,1,0,$1908,$1401,h:994f76653e2a3951/4)
+glTexParameterf($0DE1,$2801,#461C0C00)
+glTexParameterf($0DE1,$2800,#46180400)
+glTexParameterf($0DE1,$84FE,#3F800000)
+glTexParameterf($0DE1,$8501,#00000000)
+glTexParameterf($0DE1,$2802,#46240400)
+glTexParameterf($0DE1,$2803,#46240400)
+glGetError()
+> tmu 1
+glActiveTextureARB($84C1)
+glClientActiveTextureARB($84C1)
+> bind 1
+glGenTextures(1,ptr)
+glEnable($8513)
+glBindTexture($8513,2)
+glTexParameteri($8513,$2802,33071)
+glTexParameteri($8513,$2803,33071)
+glTexParameterf($8513,$2801,#46180400)
+glTexParameterf($8513,$2800,#46180400)
+glTexImage2D($8515,0,32849,32,32,0,$1908,$1401,h:f20816350b8e9955/4096)
+glTexImage2D($8516,0,32849,32,32,0,$1908,$1401,h:d840ebb148136695/4096)
+glTexImage2D($8517,0,32849,32,32,0,$1908,$1401,h:7cf6ce643bbfcafd/4096)
+glTexImage2D($8518,0,32849,32,32,0,$1908,$1401,h:f2ac03353af5c925/4096)
+glTexImage2D($8519,0,32849,32,32,0,$1908,$1401,h:c022d1eec43438e5/4096)
+glTexImage2D($851A,0,32849,32,32,0,$1908,$1401,h:e0c3015bf6306375/4096)
+glTexImage2D($8515,1,32849,16,16,0,$1908,$1401,h:121d7917218f4fad/1024)
+glTexImage2D($8516,1,32849,16,16,0,$1908,$1401,h:b856a196d2acc399/1024)
+glTexImage2D($8517,1,32849,16,16,0,$1908,$1401,h:db2a899dc195222d/1024)
+glTexImage2D($8518,1,32849,16,16,0,$1908,$1401,h:822375e043872a29/1024)
+glTexImage2D($8519,1,32849,16,16,0,$1908,$1401,h:81936e877d8d1a3d/1024)
+glTexImage2D($851A,1,32849,16,16,0,$1908,$1401,h:7556b35d10bfc971/1024)
+glTexImage2D($8515,2,32849,8,8,0,$1908,$1401,h:2643e9d51005ee89/256)
+glTexImage2D($8516,2,32849,8,8,0,$1908,$1401,h:51dc25f6a07256f1/256)
+glTexImage2D($8517,2,32849,8,8,0,$1908,$1401,h:c9b9dbfa4149b8d5/256)
+glTexImage2D($8518,2,32849,8,8,0,$1908,$1401,h:5b4672525b489381/256)
+glTexImage2D($8519,2,32849,8,8,0,$1908,$1401,h:91dc4d054093af41/256)
+glTexImage2D($851A,2,32849,8,8,0,$1908,$1401,h:ec28a42135d09aa9/256)
+glTexImage2D($8515,3,32849,4,4,0,$1908,$1401,h:3523ed201726abe9/64)
+glTexImage2D($8516,3,32849,4,4,0,$1908,$1401,h:6923205906a61a2d/64)
+glTexImage2D($8517,3,32849,4,4,0,$1908,$1401,h:af4051fcb5954231/64)
+glTexImage2D($8518,3,32849,4,4,0,$1908,$1401,h:acd61a19ad6bb05d/64)
+glTexImage2D($8519,3,32849,4,4,0,$1908,$1401,h:8c90113f8ab881b9/64)
+glTexImage2D($851A,3,32849,4,4,0,$1908,$1401,h:bab438c30effa185/64)
+glTexImage2D($8515,4,32849,2,2,0,$1908,$1401,h:738e90d75d4b4c8d/16)
+glTexImage2D($8516,4,32849,2,2,0,$1908,$1401,h:f4a495dddef26305/16)
+glTexImage2D($8517,4,32849,2,2,0,$1908,$1401,h:b50c6bc567d645a5/16)
+glTexImage2D($8518,4,32849,2,2,0,$1908,$1401,h:dc2fd41f44c5ba45/16)
+glTexImage2D($8519,4,32849,2,2,0,$1908,$1401,h:74308195b395bf4d/16)
+glTexImage2D($851A,4,32849,2,2,0,$1908,$1401,h:a276984ad5996445/16)
+glTexImage2D($8515,5,32849,1,1,0,$1908,$1401,h:7549ccbbe0559e23/4)
+glTexImage2D($8516,5,32849,1,1,0,$1908,$1401,h:14d2c83d5328754d/4)
+glTexImage2D($8517,5,32849,1,1,0,$1908,$1401,h:d5caf63ffb9c9a35/4)
+glTexImage2D($8518,5,32849,1,1,0,$1908,$1401,h:d3dbdc423e801807/4)
+glTexImage2D($8519,5,32849,1,1,0,$1908,$1401,h:221b1b42faceaa0f/4)
+glTexImage2D($851A,5,32849,1,1,0,$1908,$1401,h:25291b42fd675d39/4)
+glGetError()
+> bind 0
+glDisable($8513)
+glEnable($0DE1)
+glBindTexture($0DE1,1)
+> tmu 3
+glActiveTextureARB($84C3)
+glClientActiveTextureARB($84C3)
+> bind 0
+glBindTexture($0DE1,1)
+> bind 1
+glBindTexture($8513,2)
+> tmu 0
+glActiveTextureARB($84C0)
+glClientActiveTextureARB($84C0)
+> bind 0
+glBindTexture($0DE1,1)
+> generate 2 4 4 2 1 0 4 random 1
+glGenTextures(1,ptr)
+glBindTexture($0DE1,3)
+glTexImage2D($0DE1,0,32856,4,4,0,$1908,$1401,h:36dbd9bd1d7de07e/64)
+glTexImage2D($0DE1,1,32856,2,2,0,$1908,$1401,h:3d6be15d03c8c262/16)
+glTexImage2D($0DE1,2,32856,1,1,0,$1908,$1401,h:f78be5b4c9b8b73e/4)
+glTexParameterf($0DE1,$2801,#461C0C00)
+glTexParameterf($0DE1,$2800,#46180400)
+glTexParameterf($0DE1,$84FE,#3F800000)
+glTexParameterf($0DE1,$8501,#00000000)
+glTexParameterf($0DE1,$2802,#46240400)
+glTexParameterf($0DE1,$2803,#46240400)
+glGetError()
+> tmu 1
+glActiveTextureARB($84C1)
+glClientActiveTextureARB($84C1)
+> bind 2
+glBindTexture($0DE1,3)
+> purge 0
+glDeleteTextures(1,h:ad2aca7747985764/4)
+> dump 0
+IMAGE 0 texnum=4294967295 type=1 format=33776 mono=1 upload=16x16 defaulted=0 filter=2 repeat=0 depth=2
+> tmu 0
+glActiveTextureARB($84C0)
+glClientActiveTextureARB($84C0)
+> bind 2
+glBindTexture($0DE1,3)
+> bind 0
+glGenTextures(1,ptr)
+glBindTexture($0DE1,4)
+glTexImage2D($0DE1,0,33776,16,16,0,$1908,$1401,h:89bfa3a928539725/1024)
+glTexImage2D($0DE1,1,33776,8,8,0,$1908,$1401,h:2590af3457808025/256)
+glTexImage2D($0DE1,2,33776,4,4,0,$1908,$1401,h:84cc4da0e20ecde5/64)
+glTexImage2D($0DE1,3,33776,2,2,0,$1908,$1401,h:d6607508f5a1e855/16)
+glTexImage2D($0DE1,4,33776,1,1,0,$1908,$1401,h:994f76653e2a3951/4)
+glTexParameterf($0DE1,$2801,#461C0C00)
+glTexParameterf($0DE1,$2800,#46180400)
+glTexParameterf($0DE1,$84FE,#3F800000)
+glTexParameterf($0DE1,$8501,#00000000)
+glTexParameterf($0DE1,$2802,#46240400)
+glTexParameterf($0DE1,$2803,#46240400)
+glGetError()
+> dump 0
+IMAGE 0 texnum=4 type=1 format=33776 mono=1 upload=16x16 defaulted=0 filter=2 repeat=0 depth=2
+> purge 2
+glDeleteTextures(1,h:ed202287f403d086/4)
+> bind 2
+ERROR idImage::Bind: the image picture has no texture and no generator
+> answer error 0x501
+> answer error 0x502
+> generate 2 4 4 2 1 0 4 random 2
+glGenTextures(1,ptr)
+glBindTexture($0DE1,5)
+glTexImage2D($0DE1,0,32856,4,4,0,$1908,$1401,h:be2c2eda245897c6/64)
+glTexImage2D($0DE1,1,32856,2,2,0,$1908,$1401,h:a01629ece5582369/16)
+glTexImage2D($0DE1,2,32856,1,1,0,$1908,$1401,h:1d9c79ba9628e5cd/4)
+glTexParameterf($0DE1,$2801,#461C0C00)
+glTexParameterf($0DE1,$2800,#46180400)
+glTexParameterf($0DE1,$84FE,#3F800000)
+glTexParameterf($0DE1,$8501,#00000000)
+glTexParameterf($0DE1,$2802,#46240400)
+glTexParameterf($0DE1,$2803,#46240400)
+glGetError()
+glGetError()
+glGetError()
+> cvar ignoreerrors 0
+> answer error 0x500
+> answer error 0x503
+> answer error 0x504
+> answer error 0x505
+> answer error 0x9999
+> generate 2 4 4 2 1 0 4 random 3
+glDeleteTextures(1,h:2d401a55eec16520/4)
+glGenTextures(1,ptr)
+glBindTexture($0DE1,6)
+glTexImage2D($0DE1,0,32856,4,4,0,$1908,$1401,h:00a5842ad133fe9b/64)
+glTexImage2D($0DE1,1,32856,2,2,0,$1908,$1401,h:23ac5bcaa1476d59/16)
+glTexImage2D($0DE1,2,32856,1,1,0,$1908,$1401,h:6846e0b90d58762e/4)
+glTexParameterf($0DE1,$2801,#461C0C00)
+glTexParameterf($0DE1,$2800,#46180400)
+glTexParameterf($0DE1,$84FE,#3F800000)
+glTexParameterf($0DE1,$8501,#00000000)
+glTexParameterf($0DE1,$2802,#46240400)
+glTexParameterf($0DE1,$2803,#46240400)
+glGetError()
+PRINTF GL_CheckErrors: GL_INVALID_ENUM
+glGetError()
+PRINTF GL_CheckErrors: GL_STACK_OVERFLOW
+glGetError()
+PRINTF GL_CheckErrors: GL_STACK_UNDERFLOW
+glGetError()
+PRINTF GL_CheckErrors: GL_OUT_OF_MEMORY
+glGetError()
+PRINTF GL_CheckErrors: 39321
+glGetError()
+> answer error 0x502
+> answer error 0x502
+> answer error 0x502
+> answer error 0x502
+> answer error 0x502
+> answer error 0x502
+> answer error 0x502
+> answer error 0x502
+> answer error 0x502
+> answer error 0x502
+> answer error 0x502
+> generate 2 2 2 2 1 0 4 random 4
+glDeleteTextures(1,h:0d301e6ef1629ad3/4)
+glGenTextures(1,ptr)
+glBindTexture($0DE1,7)
+glTexImage2D($0DE1,0,32856,2,2,0,$1908,$1401,h:a169f8d0a6877767/16)
+glTexImage2D($0DE1,1,32856,1,1,0,$1908,$1401,h:4db07ed104057bd8/4)
+glTexParameterf($0DE1,$2801,#461C0C00)
+glTexParameterf($0DE1,$2800,#46180400)
+glTexParameterf($0DE1,$84FE,#3F800000)
+glTexParameterf($0DE1,$8501,#00000000)
+glTexParameterf($0DE1,$2802,#46240400)
+glTexParameterf($0DE1,$2803,#46240400)
+glGetError()
+PRINTF GL_CheckErrors: GL_INVALID_OPERATION
+glGetError()
+PRINTF GL_CheckErrors: GL_INVALID_OPERATION
+glGetError()
+PRINTF GL_CheckErrors: GL_INVALID_OPERATION
+glGetError()
+PRINTF GL_CheckErrors: GL_INVALID_OPERATION
+glGetError()
+PRINTF GL_CheckErrors: GL_INVALID_OPERATION
+glGetError()
+PRINTF GL_CheckErrors: GL_INVALID_OPERATION
+glGetError()
+PRINTF GL_CheckErrors: GL_INVALID_OPERATION
+glGetError()
+PRINTF GL_CheckErrors: GL_INVALID_OPERATION
+glGetError()
+PRINTF GL_CheckErrors: GL_INVALID_OPERATION
+glGetError()
+PRINTF GL_CheckErrors: GL_INVALID_OPERATION
+> dump 2
+IMAGE 2 texnum=7 type=1 format=32856 mono=0 upload=2x2 defaulted=0 filter=2 repeat=0 depth=4
+> tmu 9
+WARNING GL_SelectTexture: unit = 9

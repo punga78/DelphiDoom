@@ -116,7 +116,26 @@ uses
   DelphiDoom.Tests.D3Backend.ArbPrograms in 'Source\DelphiDoom.Tests.D3Backend.ArbPrograms.pas',
   DelphiDoom.Tests.D3Backend.ConsolePrinter in 'Source\DelphiDoom.Tests.D3Backend.ConsolePrinter.pas',
   DelphiDoom.Tests.D3Backend.GlDriverAnswers in 'Source\DelphiDoom.Tests.D3Backend.GlDriverAnswers.pas',
-  DelphiDoom.Tests.D3Backend.GlDeviceResources in 'Source\DelphiDoom.Tests.D3Backend.GlDeviceResources.pas';
+  DelphiDoom.Tests.D3Backend.GlDeviceResources in 'Source\DelphiDoom.Tests.D3Backend.GlDeviceResources.pas',
+  DelphiDoom.D3Backend.Image.Types in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.Image.Types.pas',
+  DelphiDoom.D3Backend.ImageSettings.Intf in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.ImageSettings.Intf.pas',
+  DelphiDoom.D3Backend.ImageSettings in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.ImageSettings.pas',
+  DelphiDoom.D3Backend.ImageFormatSelector in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.ImageFormatSelector.pas',
+  DelphiDoom.D3Backend.GeneratedImage.Intf in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.GeneratedImage.Intf.pas',
+  DelphiDoom.D3Backend.GlErrorCheck in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.GlErrorCheck.pas',
+  DelphiDoom.D3Backend.GlImage in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.GlImage.pas',
+  DelphiDoom.D3Backend.ImageGenerators in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.ImageGenerators.pas',
+  DelphiDoom.Imaging.Types in '..\Framework\Formati\Imaging\DelphiDoom.Imaging.Types.pas',
+  DelphiDoom.Imaging.Rgba.Image in '..\Framework\Formati\Imaging\DelphiDoom.Imaging.Rgba.Image.pas',
+  DelphiDoom.Imaging.Rgba.Sampler in '..\Framework\Formati\Imaging\DelphiDoom.Imaging.Rgba.Sampler.pas',
+  DelphiDoom.Tests.D3Backend.ImagesScenario in 'Source\DelphiDoom.Tests.D3Backend.ImagesScenario.pas',
+  DelphiDoom.Tests.D3Backend.ImagesParity in 'Source\DelphiDoom.Tests.D3Backend.ImagesParity.pas',
+  DelphiDoom.Tests.D3Backend.FakeGeneratedImage in 'Source\DelphiDoom.Tests.D3Backend.FakeGeneratedImage.pas',
+  DelphiDoom.Tests.D3Backend.GlImage in 'Source\DelphiDoom.Tests.D3Backend.GlImage.pas',
+  DelphiDoom.Tests.D3Backend.ImageGenerators in 'Source\DelphiDoom.Tests.D3Backend.ImageGenerators.pas',
+  DelphiDoom.Tests.D3Backend.ImageFormatSelector in 'Source\DelphiDoom.Tests.D3Backend.ImageFormatSelector.pas',
+  DelphiDoom.Tests.D3Backend.GlErrorCheck in 'Source\DelphiDoom.Tests.D3Backend.GlErrorCheck.pas',
+  DelphiDoom.Tests.D3Backend.ImageSettings in 'Source\DelphiDoom.Tests.D3Backend.ImageSettings.pas';
 
 var
   Runner: ITestRunner;

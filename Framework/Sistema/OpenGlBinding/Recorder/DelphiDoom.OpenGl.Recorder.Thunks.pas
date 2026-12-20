@@ -31,7 +31,7 @@ uses
   DelphiDoom.OpenGl.Recorder.HookTable;
 
 const
-  FUNCTION_COUNT = 105;
+  FUNCTION_COUNT = 106;
 
 var
   GOriginals: array[0..FUNCTION_COUNT - 1] of Pointer;
@@ -660,10 +660,16 @@ begin
   TglStencilMask(GOriginals[103])(AMask);
 end;
 
+procedure Hook_glTexParameterfv(ATarget: GLenum; APname: GLenum; const AParams: PGLfloat); stdcall;
+begin
+  GlSessionRecord('glTexParameterfv', [TGlValue.FromEnum(ATarget), TGlValue.FromEnum(APname), TGlValue.FromPointer(Pointer(AParams))]);
+  TglTexParameterfv(GOriginals[104])(ATarget, APname, AParams);
+end;
+
 procedure Hook_glVertexAttribPointerARB(AIndex: GLuint; ASize: GLint; AType: GLenum; ANormalized: GLboolean; AStride: GLsizei; const APointer: PGLvoid); stdcall;
 begin
   GlSessionRecord('glVertexAttribPointerARB', [TGlValue.FromInteger(Int64(AIndex)), TGlValue.FromInteger(Int64(ASize)), TGlValue.FromEnum(AType), TGlValue.FromInteger(Int64(ANormalized)), TGlValue.FromInteger(Int64(AStride)), TGlValue.FromPointer(Pointer(APointer))]);
-  TglVertexAttribPointerARB(GOriginals[104])(AIndex, ASize, AType, ANormalized, AStride, APointer);
+  TglVertexAttribPointerARB(GOriginals[105])(AIndex, ASize, AType, ANormalized, AStride, APointer);
 end;
 
 function CreateGlHookTable: IGlHookTable;
@@ -775,6 +781,7 @@ begin
   LTable.Add('glProgramLocalParameter4fvARB', @@glProgramLocalParameter4fvARB, @Hook_glProgramLocalParameter4fvARB);
   LTable.Add('glProgramStringARB', @@glProgramStringARB, @Hook_glProgramStringARB);
   LTable.Add('glStencilMask', @@glStencilMask, @Hook_glStencilMask);
+  LTable.Add('glTexParameterfv', @@glTexParameterfv, @Hook_glTexParameterfv);
   LTable.Add('glVertexAttribPointerARB', @@glVertexAttribPointerARB, @Hook_glVertexAttribPointerARB);
   Result := LTable;
 end;

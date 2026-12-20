@@ -141,6 +141,8 @@ type
     procedure TexParameterf(const ATarget, AName: Cardinal; const AParameter: Single);
     /// <summary>glTexParameteri</summary>
     procedure TexParameteri(const ATarget, AName: Cardinal; const AParameter: Integer);
+    /// <summary>glTexParameterfv</summary>
+    procedure TexParameterfv(const ATarget, AName: Cardinal; const AParameters: PSingle);
   end;
 
 implementation
@@ -435,6 +437,11 @@ end;
 procedure TD3GlDevice.TexParameteri(const ATarget, AName: Cardinal; const AParameter: Integer);
 begin
   glTexParameteri(ATarget, AName, AParameter);
+end;
+
+procedure TD3GlDevice.TexParameterfv(const ATarget, AName: Cardinal; const AParameters: PSingle);
+begin
+  glTexParameterfv(ATarget, AName, PGLfloat(AParameters));
 end;
 
 end.

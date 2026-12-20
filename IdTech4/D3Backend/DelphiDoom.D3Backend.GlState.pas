@@ -134,6 +134,8 @@ type
     ///   glState.tmu[AUnit].textureType; EArgumentOutOfRangeException out of 0..MAX_MULTITEXTURE_UNITS - 1
     /// </summary>
     function TextureType(const AUnit: Integer): TD3TextureType;
+    /// <summary>The bound textures of every unit forgotten (-1), the end of idImage::PurgeImage</summary>
+    procedure ForgetTextureBindings;
   end;
 
 implementation
@@ -557,6 +559,19 @@ begin
   if (AUnit < 0) or (AUnit >= MAX_MULTITEXTURE_UNITS) then
     raise EArgumentOutOfRangeException.CreateFmt(SGlStateUnitRange, [MAX_MULTITEXTURE_UNITS - 1, AUnit]);
   Result := FUnitTextures[AUnit].TextureType;
+end;
+
+procedure TD3GlState.ForgetTextureBindings;
+var
+  LUnit: Integer;
+begin
+  // clear all the current binding caches, so the next bind will do a real one
+  for LUnit := 0 to MAX_MULTITEXTURE_UNITS - 1 do
+  begin
+    FUnitTextures[LUnit].Current2DMap := Cardinal(-1);
+    FUnitTextures[LUnit].Current3DMap := Cardinal(-1);
+    FUnitTextures[LUnit].CurrentCubeMap := Cardinal(-1);
+  end;
 end;
 
 end.

@@ -9,7 +9,7 @@
 # Run it again after a function is added to (or taken away from) the renderer, and commit the result.
 #
 # Issue #255 (backend ARB2 of Doom 3, slice 0): the functions of $backendNames below, which the ARB2 backend calls
-# (docs\DOOM3_BACKEND_ARB2.md, section 2; glClearStencil, glDepthRange and glDrawBuffer from slice 2, glGetError from slice 4) and the legacy
+# (docs\DOOM3_BACKEND_ARB2.md, section 2; glClearStencil, glDepthRange and glDrawBuffer from slice 2, glGetError and glTexParameterfv from slice 4) and the legacy
 # renderer does not, are added AFTER the functions of the legacy
 # renderer: the thunks of those keep their index and their text, so the streams of the legacy renderer do not change.
 $ErrorActionPreference = 'Stop'
@@ -24,7 +24,7 @@ $backendNames = @(
   'glCullFace', 'glClearStencil', 'glDepthRange', 'glDrawBuffer',
   'glCopyTexSubImage2D', 'glDeleteProgramsARB', 'glDepthBoundsEXT', 'glDisableVertexAttribArrayARB', 'glDrawElements',
   'glEnableVertexAttribArrayARB', 'glGenProgramsARB', 'glGetError', 'glLoadMatrixf', 'glNormalPointer', 'glPolygonOffset',
-  'glProgramEnvParameter4fvARB', 'glProgramLocalParameter4fvARB', 'glProgramStringARB', 'glStencilMask',
+  'glProgramEnvParameter4fvARB', 'glProgramLocalParameter4fvARB', 'glProgramStringARB', 'glStencilMask', 'glTexParameterfv',
   'glVertexAttribPointerARB')
 $legacyFound = @($names | Where-Object { $binding -match "(?m)^\s*$_\s*:\s*T$_\s*;" })
 $extra = @($backendNames | Sort-Object -Unique | Where-Object { $legacyFound -notcontains $_ })

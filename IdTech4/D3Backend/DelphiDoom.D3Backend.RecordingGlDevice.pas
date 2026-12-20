@@ -163,6 +163,8 @@ type
     procedure TexParameterf(const ATarget, AName: Cardinal; const AParameter: Single);
     /// <summary>glTexParameteri($target,$name,integer)</summary>
     procedure TexParameteri(const ATarget, AName: Cardinal; const AParameter: Integer);
+    /// <summary>glTexParameterfv($target,$name,ptr): the encoder has no rule for it</summary>
+    procedure TexParameterfv(const ATarget, AName: Cardinal; const AParameters: PSingle);
   end;
 
 implementation
@@ -513,6 +515,11 @@ end;
 procedure TD3RecordingGlDevice.TexParameteri(const ATarget, AName: Cardinal; const AParameter: Integer);
 begin
   Write('glTexParameteri', [TGlValue.FromEnum(ATarget), TGlValue.FromEnum(AName), TGlValue.FromInteger(AParameter)]);
+end;
+
+procedure TD3RecordingGlDevice.TexParameterfv(const ATarget, AName: Cardinal; const AParameters: PSingle);
+begin
+  Write('glTexParameterfv', [TGlValue.FromEnum(ATarget), TGlValue.FromEnum(AName), TGlValue.FromPointer(AParameters)]);
 end;
 
 end.

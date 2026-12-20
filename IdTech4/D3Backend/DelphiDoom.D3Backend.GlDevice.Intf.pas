@@ -141,6 +141,8 @@ type
     procedure TexParameterf(const ATarget, AName: Cardinal; const AParameter: Single);
     /// <summary>glTexParameteri</summary>
     procedure TexParameteri(const ATarget, AName: Cardinal; const AParameter: Integer);
+    /// <summary>glTexParameterfv: AParameters points to the floats of the name (4 for the border colour)</summary>
+    procedure TexParameterfv(const ATarget, AName: Cardinal; const AParameters: PSingle);
   end;
 
 implementation
