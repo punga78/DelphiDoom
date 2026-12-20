@@ -470,6 +470,8 @@ end;
 procedure TD3GlDevice.TexParameterfv(const ATarget, AName: Cardinal; const AParameters: PSingle);
 begin
   glTexParameterfv(ATarget, AName, PGLfloat(AParameters));
+end;
+
 procedure TD3GlDevice.ColorPointer(const ASize: Integer; const AType: Cardinal; const AStride: Integer;
   const APointer: Pointer);
 begin

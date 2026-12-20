@@ -548,6 +548,8 @@ end;
 procedure TD3RecordingGlDevice.TexParameterfv(const ATarget, AName: Cardinal; const AParameters: PSingle);
 begin
   Write('glTexParameterfv', [TGlValue.FromEnum(ATarget), TGlValue.FromEnum(AName), TGlValue.FromPointer(AParameters)]);
+end;
+
 procedure TD3RecordingGlDevice.ColorPointer(const ASize: Integer; const AType: Cardinal; const AStride: Integer;
   const APointer: Pointer);
 begin
