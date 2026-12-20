@@ -50,6 +50,7 @@ uses
   DelphiDoom.Tests.D3Game.FakePlayerPhysicsOwner in 'Source\DelphiDoom.Tests.D3Game.FakePlayerPhysicsOwner.pas',
   DelphiDoom.Tests.D3Game.PhysPlayerScenario in 'Source\DelphiDoom.Tests.D3Game.PhysPlayerScenario.pas',
   DelphiDoom.Tests.D3Game.PhysPlayerParity in 'Source\DelphiDoom.Tests.D3Game.PhysPlayerParity.pas',
+  DelphiDoom.Tests.D3Game.TestUsercmds in 'Source\DelphiDoom.Tests.D3Game.TestUsercmds.pas',
   DelphiDoom.Tests.D3Game.FakeLightDefs in 'Source\DelphiDoom.Tests.D3Game.FakeLightDefs.pas',
   DelphiDoom.Tests.D3Game.FakeFlashTrace in 'Source\DelphiDoom.Tests.D3Game.FakeFlashTrace.pas',
   DelphiDoom.Tests.D3Game.WeaponFlashLight in 'Source\DelphiDoom.Tests.D3Game.WeaponFlashLight.pas',

@@ -105,6 +105,9 @@ const
   SSummaryPlayerView = 'player view: eye %s, fov %s x %s, %d recoil kicks, %d damage kicks, largest kick %s ' +
     'degrees; view weapon placed %d times, largest gun angle %s degrees, muzzle rise in %d frames; muzzle flash ' +
     'lights %d added, %d freed';
+  SSummaryPlayerPhysics = 'player physics: origin (%s %s %s), speed %s, on ground %d, crouched %d, water level %d; ' +
+    'travelled %s, %d jumps, %d frames stepped, %d landings, largest fall delta %s, stamina %s, health %d; ' +
+    'frozen %d frames (last at %d ms)';
   SGameEnded = 'the game ended the session after %d frames';
 
 constructor TD3HeadlessApplication.Create(const AEnvironment: TD3EngineEnvironment);
@@ -371,6 +374,14 @@ begin
     Round2(LPlayer.RenderView.FovY), LPlayer.View.Feedback.RecoilKicks, LPlayer.View.Feedback.DamageKicks,
     Round2(LPlayer.View.LargestKick), LPlayer.View.WeaponPlacements, Round2(LPlayer.View.LargestGunAngle),
     LMuzzleRises, LFlashAdded, LFlashFreed]));
+  if Assigned(LPlayer.Movement.Physics) then
+    Print(Format(SSummaryPlayerPhysics, [Round2(LPlayer.Movement.Physics.GetOrigin.X),
+      Round2(LPlayer.Movement.Physics.GetOrigin.Y), Round2(LPlayer.Movement.Physics.GetOrigin.Z),
+      Round2(LPlayer.Movement.Physics.GetLinearVelocity.Length), Ord(LPlayer.Movement.Physics.HasGroundContacts),
+      Ord(LPlayer.Movement.Physics.IsCrouching), LPlayer.Movement.Physics.GetWaterLevel,
+      Round2(LPlayer.Movement.Travelled), LPlayer.Movement.Jumps, LPlayer.Movement.Steps,
+      LPlayer.Movement.Landings, Round2(LPlayer.Movement.HighestFall), Round2(LPlayer.Movement.Speed.Stamina),
+      LPlayer.Health, LPlayer.Movement.FrozenFrames, LPlayer.Movement.LastFrozenTime]));
 end;
 
 end.

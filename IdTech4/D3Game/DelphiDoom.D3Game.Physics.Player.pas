@@ -246,7 +246,7 @@ type
     procedure UnlinkClip;
     /// <summary>idPhysics_Actor::LinkClip</summary>
     procedure LinkClip;
-    /// <summary>idPhysics_Actor::ClipContents (the model in the world only)</summary>
+    /// <summary>idPhysics_Actor::ClipContents</summary>
     function ClipContents(const AModel: TD3ClipModel): Integer;
     /// <summary>idPhysics_Base::Activate: nothing</summary>
     procedure Activate;
@@ -1985,8 +1985,7 @@ end;
 
 function TD3PhysicsPlayer.ClipContents(const AModel: TD3ClipModel): Integer;
 begin
-  // a model given (ContentsModel) is not asked of the player in this port: the contents in the world
-  Result := FBody.Contents(FBody.GetOrigin, -1);
+  Result := FBody.ClipContents(AModel);
 end;
 
 procedure TD3PhysicsPlayer.Activate;

@@ -4,7 +4,8 @@
 {                                                                              }
 {  Written for the repository: the usercmd of a program with no input devices  }
 {  (Doom3 -headless), set by a console command, so that a run can press the    }
-{  attack button and send the impulses of the weapons. It is not in the        }
+{  attack button, send the impulses of the weapons and walk, run, jump and     }
+{  crouch. It is not in the                                                     }
 {  original.                                                                   }
 {                                                                              }
 {  Licensed under the GNU General Public License, version 2 or later           }
@@ -29,21 +30,29 @@ type
     FButtons: Byte;
     FImpulse: ShortInt;
     FFlags: Byte;
+    FForwardMove: ShortInt;
+    FRightMove: ShortInt;
+    FUpMove: ShortInt;
+    class function ClampMove(const AValue: Integer): ShortInt; static;
   public
     /// <summary>The name of the console command</summary>
     const CommandName = 'testUsercmd';
     /// <summary>The text of the help of the command</summary>
-    const CommandDescription = 'test aid: testUsercmd attack 0|1, testUsercmd impulse <n>, testUsercmd clear';
+    const CommandDescription = 'test aid: testUsercmd attack 0|1, run 0|1, forward|right|up <-127..127>, ' +
+      'impulse <n>, clear';
     /// <summary>The command of the tic: the buttons held, the last impulse and its sequence bit</summary>
     function TicCmd(const ATicNumber: Integer): TD3Usercmd;
     /// <summary>Holds or releases the buttons of the mask (BUTTON_*)</summary>
     procedure SetButtons(const AMask: Byte; const ADown: Boolean);
     /// <summary>Sends an impulse (IMPULSE_*) at the next think of the player</summary>
     procedure SendImpulse(const AImpulse: Integer);
-    /// <summary>Releases every button</summary>
+    /// <summary>The moves held (forwardmove, rightmove, upmove: -127..127, clamped)</summary>
+    procedure SetMoves(const AForward, ARight, AUp: Integer);
+    /// <summary>Releases every button and every move</summary>
     procedure Clear;
     /// <summary>
-    ///   The console command: <c>attack 1</c> holds the attack button, <c>attack 0</c> releases it,
+    ///   The console command: <c>attack 1</c> holds the attack button, <c>attack 0</c> releases it, <c>run 0|1</c> the
+    ///   run button, <c>forward</c>, <c>right</c>, <c>up &lt;n&gt;</c> hold a move (up 127 jumps, -127 crouches),
     ///   <c>impulse &lt;n&gt;</c> sends an impulse, <c>clear</c> releases all; false for anything else
     /// </summary>
     function Execute(const AArgs: TIdCmdArgs): Boolean;
@@ -63,6 +72,26 @@ begin
   Result.Buttons := FButtons;
   Result.Impulse := FImpulse;
   Result.Flags := FFlags;
+  Result.ForwardMove := FForwardMove;
+  Result.RightMove := FRightMove;
+  Result.UpMove := FUpMove;
+end;
+
+class function TD3TestUsercmds.ClampMove(const AValue: Integer): ShortInt;
+begin
+  if AValue > 127 then
+    Result := 127
+  else if AValue < -127 then
+    Result := -127
+  else
+    Result := ShortInt(AValue);
+end;
+
+procedure TD3TestUsercmds.SetMoves(const AForward, ARight, AUp: Integer);
+begin
+  FForwardMove := ClampMove(AForward);
+  FRightMove := ClampMove(ARight);
+  FUpMove := ClampMove(AUp);
 end;
 
 procedure TD3TestUsercmds.SetButtons(const AMask: Byte; const ADown: Boolean);
@@ -82,6 +111,7 @@ end;
 procedure TD3TestUsercmds.Clear;
 begin
   FButtons := 0;
+  SetMoves(0, 0, 0);
 end;
 
 function TD3TestUsercmds.Execute(const AArgs: TIdCmdArgs): Boolean;
@@ -92,6 +122,18 @@ begin
   if (AArgs.Argc = 3) and (TIdStrings.Icmp(AArgs.Argv(1), 'attack') = 0) and
     TryStrToInt(string(AArgs.Argv(2)), LValue) then
     SetButtons(BUTTON_ATTACK, LValue <> 0)
+  else if (AArgs.Argc = 3) and (TIdStrings.Icmp(AArgs.Argv(1), 'run') = 0) and
+    TryStrToInt(string(AArgs.Argv(2)), LValue) then
+    SetButtons(BUTTON_RUN, LValue <> 0)
+  else if (AArgs.Argc = 3) and (TIdStrings.Icmp(AArgs.Argv(1), 'forward') = 0) and
+    TryStrToInt(string(AArgs.Argv(2)), LValue) then
+    SetMoves(LValue, FRightMove, FUpMove)
+  else if (AArgs.Argc = 3) and (TIdStrings.Icmp(AArgs.Argv(1), 'right') = 0) and
+    TryStrToInt(string(AArgs.Argv(2)), LValue) then
+    SetMoves(FForwardMove, LValue, FUpMove)
+  else if (AArgs.Argc = 3) and (TIdStrings.Icmp(AArgs.Argv(1), 'up') = 0) and
+    TryStrToInt(string(AArgs.Argv(2)), LValue) then
+    SetMoves(FForwardMove, FRightMove, LValue)
   else if (AArgs.Argc = 3) and (TIdStrings.Icmp(AArgs.Argv(1), 'impulse') = 0) and
     TryStrToInt(string(AArgs.Argv(2)), LValue) then
     SendImpulse(LValue)

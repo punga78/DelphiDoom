@@ -61,6 +61,11 @@ type
     procedure Unlink;
     /// <summary>idPhysics_Base::IsOutsideWorld: the absolute bounds do not touch the world grown by 128</summary>
     function IsOutsideWorld: Boolean;
+    /// <summary>
+    ///   idPhysics_Actor::ClipContents: the contents of the box in <c>AModel</c> (gameLocal.clip.ContentsModel), in the
+    ///   world if <c>AModel</c> is nil
+    /// </summary>
+    function ClipContents(const AModel: TD3ClipModel): Integer;
     /// <summary>The clip model of the game; nil for a body that is not on idClip</summary>
     function GetClipModel: TD3ClipModel;
   end;

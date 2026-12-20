@@ -92,6 +92,8 @@ type
     procedure Unlink;
     /// <summary>False: the world has no end</summary>
     function IsOutsideWorld: Boolean;
+    /// <summary>The contents of the box in the world (the fake has no other clip models)</summary>
+    function ClipContents(const AModel: TD3ClipModel): Integer;
     /// <summary>Nil: the box is not on idClip</summary>
     function GetClipModel: TD3ClipModel;
   end;
@@ -435,6 +437,14 @@ end;
 function TFakePlaneWorld.IsOutsideWorld: Boolean;
 begin
   Result := False;
+end;
+
+function TFakePlaneWorld.ClipContents(const AModel: TD3ClipModel): Integer;
+begin
+  if Assigned(AModel) then
+    Result := 0
+  else
+    Result := Contents(FOrigin, -1);
 end;
 
 function TFakePlaneWorld.GetClipModel: TD3ClipModel;

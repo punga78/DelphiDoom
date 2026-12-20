@@ -61,6 +61,8 @@ type
     procedure Adjust(const AInput: TD3PlayerSpeedInput);
     /// <summary>The stamina always starts at its maximum (idPlayer::Init, SpawnToPoint)</summary>
     procedure ResetStamina;
+    /// <summary>pm_stamina: the maximum of the stamina (0 on a map with <c>no_stamina</c>: always running)</summary>
+    procedure SetStaminaLimit(const AStamina: Single);
     /// <summary>stamina</summary>
     property Stamina: Single read FStamina write FStamina;
     /// <summary>bobFrac</summary>
@@ -91,6 +93,11 @@ end;
 procedure TD3PlayerSpeed.ResetStamina;
 begin
   FStamina := FSettings.Stamina;
+end;
+
+procedure TD3PlayerSpeed.SetStaminaLimit(const AStamina: Single);
+begin
+  FSettings.Stamina := AStamina;
 end;
 
 function TD3PlayerSpeed.CrouchSpeed: Single;
