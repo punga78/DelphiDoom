@@ -11,7 +11,7 @@ unit DelphiDoom.Q3Render.Host.Tables;
 interface
 
 uses
-  DelphiDoom.Q3Render.Intf, DelphiDoom.Q3Render.Scene.Types, DelphiDoom.Q3Render.Texture.Intf;
+  System.SysUtils, DelphiDoom.Q3Render.Intf, DelphiDoom.Q3Render.Scene.Types, DelphiDoom.Q3Render.Texture.Intf;
 
 type
   /// <summary>The tables that R_Init makes: the system, the shader table of R1, the textures and the settings</summary>
@@ -24,6 +24,8 @@ type
     Textures: IQ3TextureStore;
     /// <summary>The settings of the renderer of R1</summary>
     Settings: TQ3RenderSettings;
+    /// <summary>r_shadows read at every frame (TQ3RenderStartup.ShadowsOf); nil: Settings.Shadows stays</summary>
+    ShadowsOf: TFunc<Integer>;
   end;
 
   /// <summary>Makes the tables again (the composition root gives it, with the cvars it reads)</summary>

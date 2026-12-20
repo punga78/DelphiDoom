@@ -92,6 +92,12 @@ type
     /// <inheritdoc/>
     procedure PolygonOffset(AFactor, AUnits: Single);
     /// <inheritdoc/>
+    procedure ColorMask(ARed, AGreen, ABlue, AAlpha: Boolean);
+    /// <inheritdoc/>
+    procedure StencilFunc(AFunction: Cardinal; AReference: Integer; AMask: Cardinal);
+    /// <inheritdoc/>
+    procedure StencilOp(AFail, ADepthFail, ADepthPass: Cardinal);
+    /// <inheritdoc/>
     procedure PushMatrix;
     /// <inheritdoc/>
     procedure PopMatrix;
@@ -316,6 +322,21 @@ end;
 procedure TQ3OpenGlApi.PolygonOffset(AFactor, AUnits: Single);
 begin
   glPolygonOffset(AFactor, AUnits);
+end;
+
+procedure TQ3OpenGlApi.ColorMask(ARed, AGreen, ABlue, AAlpha: Boolean);
+begin
+  glColorMask(ARed, AGreen, ABlue, AAlpha);
+end;
+
+procedure TQ3OpenGlApi.StencilFunc(AFunction: Cardinal; AReference: Integer; AMask: Cardinal);
+begin
+  glStencilFunc(AFunction, AReference, AMask);
+end;
+
+procedure TQ3OpenGlApi.StencilOp(AFail, ADepthFail, ADepthPass: Cardinal);
+begin
+  glStencilOp(AFail, ADepthFail, ADepthPass);
 end;
 
 procedure TQ3OpenGlApi.PushMatrix;

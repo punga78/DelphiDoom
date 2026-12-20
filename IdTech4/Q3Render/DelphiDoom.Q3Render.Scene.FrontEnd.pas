@@ -139,6 +139,8 @@ type
     property Portal: TQ3PortalView read FPortal;
     /// <summary>The height of the window (glConfig.vidHeight): the viewport of a view is counted from the bottom</summary>
     property VidHeight: Integer read FVidHeight write FVidHeight;
+    /// <summary>r_shadows (cg_shadows) from the next scene on: only the md3 surfaces read it</summary>
+    procedure SetShadows(AShadows: Integer);
     /// <summary>The cvars the front end was built with</summary>
     property Settings: TQ3RenderSettings read FSettings;
     /// <summary>Called for every view that was sorted (R_AddDrawSurfCmd), also for a view without surfaces</summary>
@@ -189,6 +191,11 @@ begin
   FList.Free;
   FBuffers.Free;
   inherited Destroy;
+end;
+
+procedure TQ3FrontEnd.SetShadows(AShadows: Integer);
+begin
+  FSettings.Shadows := AShadows;
 end;
 
 procedure TQ3FrontEnd.SetWorld(const AWorld: IQ3RenderWorld);

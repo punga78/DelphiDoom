@@ -40,6 +40,7 @@ uses
   DelphiDoom.Q3Render.Backend.Surfaces in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.Backend.Surfaces.pas',
   DelphiDoom.Q3Render.Backend.Passes in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.Backend.Passes.pas',
   DelphiDoom.Q3Render.Backend.Sky in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.Backend.Sky.pas',
+  DelphiDoom.Q3Render.Backend.Shadows in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.Backend.Shadows.pas',
   DelphiDoom.Q3Render.Backend.Executor in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.Backend.Executor.pas',
   DelphiDoom.Q3Render.Scene.Reader in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.Scene.Reader.pas',
   DelphiDoom.Q3Render.Frame.GlCallCounter in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.Frame.GlCallCounter.pas',
@@ -107,7 +108,11 @@ uses
   DelphiDoom.Tests.Q3Render.Marks in 'Source\DelphiDoom.Tests.Q3Render.Marks.pas',
   DelphiDoom.Tests.Q3Render.AdapterMarks in 'Source\DelphiDoom.Tests.Q3Render.AdapterMarks.pas',
   DelphiDoom.Tests.Q3Render.PortalParity in 'Source\DelphiDoom.Tests.Q3Render.PortalParity.pas',
-  DelphiDoom.Tests.Q3Render.Portal in 'Source\DelphiDoom.Tests.Q3Render.Portal.pas';
+  DelphiDoom.Tests.Q3Render.Portal in 'Source\DelphiDoom.Tests.Q3Render.Portal.pas',
+  DelphiDoom.Tests.Q3Render.ShadowCases in 'Source\DelphiDoom.Tests.Q3Render.ShadowCases.pas',
+  DelphiDoom.Tests.Q3Render.Shadows in 'Source\DelphiDoom.Tests.Q3Render.Shadows.pas',
+  DelphiDoom.Tests.Q3Render.ShadowParity in 'Source\DelphiDoom.Tests.Q3Render.ShadowParity.pas',
+  DelphiDoom.Tests.Q3Render.BackendShadows in 'Source\DelphiDoom.Tests.Q3Render.BackendShadows.pas';
 
 var
   Runner: ITestRunner;

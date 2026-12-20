@@ -22,7 +22,8 @@ uses
 type
   /// <summary>
   ///   r_picmip, r_overBrightBits, r_intensity and r_gamma as R_Register gets them at every R_Init (a latched value
-  ///   is applied there: set r_picmip 0 changes nothing until vid_restart), and the card of this program: a window
+  ///   is applied there: set r_picmip 0 changes nothing until vid_restart), cg_shadows (r_shadows) read at every
+  ///   frame, and the card of this program: a window
   ///   that never touches the ramp of the screen, or without a screen the full screen of the goldens
   /// </summary>
   TQ3RendererCvars = class sealed
@@ -30,6 +31,7 @@ type
     class procedure AssertRange(const ACVars: IQ3CVarSystem; const APrint: IQ3HostConsole; const AName: AnsiString;
       AMinimum, AMaximum: Single); static;
     class procedure Warn(const APrint: IQ3HostConsole; const AText: string); static;
+    class function ShadowsOf(const ACVars: IQ3CVarSystem): TFunc<Integer>; static;
   public
     /// <summary>R_Register: the cvars with their defaults and flags; a cvar the files already set keeps its value</summary>
     class procedure Register(const ACVars: IQ3CVarSystem); static;
@@ -70,6 +72,20 @@ begin
   ACVars.Get('r_overBrightBits', '1', Q3_CVAR_ARCHIVE or Q3_CVAR_LATCH);
   ACVars.Get('r_intensity', '1', Q3_CVAR_LATCH);
   ACVars.Get('r_gamma', '1', Q3_CVAR_ARCHIVE);
+  // r_shadows is the cvar of cgame: 0 none, 1 blobs (marks of cgame), 2 stencil, 3 projection
+  ACVars.Get('cg_shadows', '1', 0);
+end;
+
+class function TQ3RendererCvars.ShadowsOf(const ACVars: IQ3CVarSystem): TFunc<Integer>;
+var
+  LCVars: IQ3CVarSystem;
+begin
+  LCVars := ACVars;
+  Result :=
+    function: Integer
+    begin
+      Result := LCVars.VariableIntegerValue('cg_shadows');
+    end;
 end;
 
 class procedure TQ3RendererCvars.Warn(const APrint: IQ3HostConsole; const AText: string);
@@ -131,6 +147,8 @@ begin
   Result.ColorMappings.Gamma := ACVars.VariableValue('r_gamma');
   Result.ColorMappings.Intensity := ACVars.VariableValue('r_intensity');
   Result.PicMip := ACVars.VariableIntegerValue('r_picmip');
+  // read at every frame, as the C reads r_shadows where it needs it
+  Result.ShadowsOf := ShadowsOf(ACVars);
 end;
 
 end.

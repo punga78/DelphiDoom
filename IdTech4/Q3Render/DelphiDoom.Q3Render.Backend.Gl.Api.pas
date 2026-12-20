@@ -82,6 +82,12 @@ type
     procedure ClipPlane(APlane: Cardinal; AEquation: Pointer);
     /// <summary>glPolygonOffset</summary>
     procedure PolygonOffset(AFactor, AUnits: Single);
+    /// <summary>glColorMask: which channels of the colour buffer are written</summary>
+    procedure ColorMask(ARed, AGreen, ABlue, AAlpha: Boolean);
+    /// <summary>glStencilFunc</summary>
+    procedure StencilFunc(AFunction: Cardinal; AReference: Integer; AMask: Cardinal);
+    /// <summary>glStencilOp</summary>
+    procedure StencilOp(AFail, ADepthFail, ADepthPass: Cardinal);
     /// <summary>glPushMatrix</summary>
     procedure PushMatrix;
     /// <summary>glPopMatrix</summary>

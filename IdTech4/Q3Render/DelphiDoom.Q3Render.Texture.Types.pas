@@ -11,7 +11,7 @@ unit DelphiDoom.Q3Render.Texture.Types;
 interface
 
 uses
-  DelphiDoom.Q3Render.Types;
+  System.SysUtils, DelphiDoom.Q3Render.Types;
 
 type
   /// <summary>The arguments of R_FindImageFile that change the texture made from an image</summary>
@@ -96,6 +96,10 @@ type
     ColorMappings: TQ3ColorMappingsInput;
     /// <summary>r_picmip (0..16)</summary>
     PicMip: Integer;
+    /// <summary>
+    ///   r_shadows (the cvar cg_shadows), read at every frame and not only at R_Init; nil: the default of the settings
+    /// </summary>
+    ShadowsOf: TFunc<Integer>;
     /// <summary>The defaults of tr_init.c on a full screen (picmip 1)</summary>
     class function Defaults: TQ3RenderStartup; static;
   end;
@@ -153,6 +157,7 @@ class function TQ3RenderStartup.Defaults: TQ3RenderStartup;
 begin
   Result.ColorMappings := TQ3ColorMappingsInput.Defaults;
   Result.PicMip := 1;
+  Result.ShadowsOf := nil;
 end;
 
 end.
