@@ -266,3 +266,7 @@ La voce 3 dell'elenco sopra e' fatta (test eseguiti a Win32 e Win64; programma c
 ### Aggiornamento 2026-12-19 (P6): IPv6 collegato a server, client e browser
 
 Il ponte `natIp6Peer` + `TQ3PeerAddressTable` + `TQ3DualPacketChannel` porta l'IPv6 dentro il server senza toccare `TQ3NetAddress` (20 byte); `connect [addr]:porta` e `globalservers` con master IPv6 (`getserversExt`) sono collegati al programma. **Nessun oracolo C** (1.32 non ha `NA_IP6`, i sorgenti di ioquake3 non sono in `Reference\`): formato `[addr]:porta`, scelta dei socket e `getserversExt` sono scritti a memoria. Prova: due programmi in memoria, client IPv4 e IPv6 insieme per 300 fotogrammi, sonde `getinfo`/`getstatus`/`getchallenge` su IPv6, master IPv6 finto. Resta: socket veri (M1), heartbeat e `flatline` su IPv6, LAN in broadcast/multicast IPv6, server IPv6 nelle liste dei menu, `net_ip6`/`net_port6`. Dettaglio e limiti: `IdTech4\Q3Host\CLAUDE.md`.
+
+### Aggiornamento 2026-12-20 (Q6): rete vera su loopback
+
+Server e client di Quake III nello stesso processo su socket Winsock veri a 127.0.0.1 e ::1 (`Tests.Quake3.NetWinsock`, 8 test; `MasterResolverWinsock`, 5; `Tests.Net.WinsockLoopback`, 16): 300 fotogrammi con i dati di OpenArena per IPv4, IPv6 e i due insieme sul socket doppio, risoluzione di `localhost` con `gethostbyname` e `getaddrinfo`. Un difetto trovato e corretto (il socket IPv6 del server era su `::` con `net_ip 127.0.0.1`). Dettagli e limiti in `IdTech4\Q3Host\CLAUDE.md` ("Rete vera su loopback"). Resta la prova tra due macchine (F6, M1).

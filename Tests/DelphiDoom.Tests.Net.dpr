@@ -103,7 +103,9 @@ uses
   DelphiDoom.Tests.Net.WinsockTransport in 'Source\DelphiDoom.Tests.Net.WinsockTransport.pas',
   DelphiDoom.Tests.Net.Winsock6 in 'Source\DelphiDoom.Tests.Net.Winsock6.pas',
   DelphiDoom.Net.Datagram6.PeerTransport in '..\Framework\Sistema\NetTransport\DelphiDoom.Net.Datagram6.PeerTransport.pas',
-  DelphiDoom.Tests.Net.Datagram6PeerTransport in 'Source\DelphiDoom.Tests.Net.Datagram6PeerTransport.pas';
+  DelphiDoom.Tests.Net.Datagram6PeerTransport in 'Source\DelphiDoom.Tests.Net.Datagram6PeerTransport.pas',
+  DelphiDoom.Tests.Shared.Skip in 'Source\DelphiDoom.Tests.Shared.Skip.pas',
+  DelphiDoom.Tests.Net.WinsockLoopback in 'Source\DelphiDoom.Tests.Net.WinsockLoopback.pas';
 
 var
   Runner: ITestRunner;

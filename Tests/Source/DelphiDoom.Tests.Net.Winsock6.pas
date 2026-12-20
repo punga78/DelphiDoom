@@ -16,7 +16,7 @@ uses
 type
   /// <summary>
   ///   Two sockets on ::1 with ports chosen by Windows, nothing leaves the machine. A machine without IPv6
-  ///   cannot open them: the test then ends as passed with a note, it does not fail. No sleep
+  ///   cannot open them: the test is then ignored (counted as such, not as passed). No sleep
   /// </summary>
   [TestFixture]
   [Category('loopback')]
@@ -35,7 +35,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Net.Datagram6.WinsockUdp;
+  DelphiDoom.Net.Datagram6.WinsockUdp, DelphiDoom.Tests.Shared.Skip;
 
 function TTestNetWinsock6.TryOpen(out ANetwork: INetUdp6; out ASocket: INetDatagramSocket6): Boolean;
 begin
@@ -60,10 +60,7 @@ var
   LReceived: Boolean;
 begin
   if not TryOpen(LNetwork, LFirst) then
-  begin
-    Assert.Pass('IPv6 non disponibile su questa macchina: provato solo il resto');
-    Exit;
-  end;
+    TTestSkip.Ignore('IPv6 non disponibile su ::1 su questa macchina');
   LSecond := LNetwork.Open(TNetDatagramAddress6.Loopback(0));
   Assert.IsTrue(LFirst.LocalPort <> 0);
   Assert.IsTrue(LSecond.LocalPort <> LFirst.LocalPort);
