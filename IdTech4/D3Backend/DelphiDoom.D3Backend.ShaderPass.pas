@@ -317,7 +317,7 @@ var
   LImages: ID3BackendVariableStageImages;
   LCinematic: ID3BackendCinematic;
   LFrame: TD3BackendCinematicFrame;
-  LSeconds: Single;
+  LSeconds: Double;
 begin
   if AStage.Texture.HasCinematic then
   begin
@@ -333,9 +333,10 @@ begin
       raise ED3BackendException.CreateFmt(SShaderNoCinematic, [AStageIndex, string(ASurface.Material.Name)]);
     // offset time by shaderParm[7] (FIXME: make the time offset a parameter of the shader?) We make no attempt to
     // optimize for multiple identical cinematics being in view, or for cinematics going at a lower framerate than
-    // the renderer. (The sum and the product are floats, as in the original.)
-    LSeconds := FViewState.View.FloatTime + FViewState.View.CinematicTimeOffset;
-    LFrame := LCinematic.ImageForTime(Trunc(Single(1000 * LSeconds)));
+    // the renderer. The sum of the two floats is not rounded to a float before the product: the x87 of the original
+    // keeps it in a register (bcc32c does the same: 7.777 + 0.001 gives 7777, a float sum would give 7778)
+    LSeconds := Double(FViewState.View.FloatTime) + Double(FViewState.View.CinematicTimeOffset);
+    LFrame := LCinematic.ImageForTime(Trunc(1000 * LSeconds));
 
     if Assigned(LFrame.Pixels) then
       LImages.CinematicImage.UploadScratch(LFrame.Pixels, LFrame.Width, LFrame.Height)

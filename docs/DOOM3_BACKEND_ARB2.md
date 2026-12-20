@@ -268,9 +268,9 @@ copia del crop della sottovista nell'immagine dello stadio. Rispetto al §3 e al
 `GL_Cull` invertito erano gia' della fetta 2 (scenario `depth_mirror`) e del frontend (`TD3RenderCrops`); la fetta 7 (nebbia e
 fusione) era stata fatta con la 6. Le eccezioni `ED3BackendException` lasciate per `RC_COPY_RENDER`, le immagini dinamiche e le
 cinematiche non ci sono piu'; resta `megaTexture` (nessun dato la usa). Oracoli: `Build-Harness-Images.ps1` (scenario `copy`, 277
-righe) e il nuovo `Build-Harness-Subviews.ps1` (3 scenari, 2073 righe), uguali riga per riga a Win32 e Win64; mars_city1 (8 viste
+righe) e il nuovo `Build-Harness-Subviews.ps1` (3 scenari, 2663 righe), uguali riga per riga a Win32 e Win64; mars_city1 (8 viste
 della partenza e 3 dello specchio del bagno, `SS_SUBVIEW`: 9713 righe) uguale al vero backend salvo 27 occhi nello spazio
-dell'entita' e 31 piani della nebbia (le categorie x87 della fetta 6). **Non provato**: stadi remoti, specchio a stadio e xray
+dell'entita' e 31 piani della nebbia (le categorie x87 della fetta 6, misurate: 1-2 ULP). **Non provato**: stadi remoti, specchio a stadio e xray
 su dati veri (mars_city1 non ne ha), le cinematiche vere (nei test sono un finto su entrambi i lati; un adattatore su
 `IRoqPlayer` e' della fetta 9 e non avra' la parita' dei pixel), un contesto GL vero. Dettagli in `IdTech4\D3Backend\CLAUDE.md`.
 Suite: `Tests.D3Backend` 209, `Tests.D3BackendScene` 36, `Tests.OpenGl` 260.

@@ -549,7 +549,7 @@ Backend ARB2 di Doom 3 (issue #255, fase 8; progetto e fette in `docs\DOOM3_BACK
   `stage->image` e' **riscritta** nel driver (`Capture`): quelle funzioni vogliono il frontend intero); scenari in
   `Tests\Data\D3Backend\subviews` (grammatica in `README.txt`): `mirrors` (979 righe: specchio, xray, remota senza e con mappa,
   remota mai resa che non lega nulla, due specchi che condividono `_scratch`, fotogramma dopo senza catture, `r_skipCopyTexture`,
-  copia senza immagine, `g_lowresFullscreenFX`), `cinematics` (435: 2D nuovo e sub, cubo, senza immagine, `r_skipDynamicTextures`,
+  copia senza immagine, `g_lowresFullscreenFX`), `cinematics` (1025: 2D nuovo e sub, cubo, senza immagine, `r_skipDynamicTextures`, cinque tempi non esatti,
   stadio con cinematica e mappa), `postprocess` (659: `_currentRender` vera su quattro viste). `TTestD3BackendImagesParity`
   (5 scenari) e `TTestD3BackendSubviewParity` (3) **uguali riga per riga a Win32 e Win64**; visti fallire cambiando un'impronta,
   un tempo e una dimensione del golden. Il runner (`TTestD3BackendScenario.Create(Linee, True, True)`) ha i comandi `glimage`,
@@ -563,11 +563,14 @@ Backend ARB2 di Doom 3 (issue #255, fase 8; progetto e fette in `docs\DOOM3_BACK
   `Build-Harness-Subviews.ps1 -NoBuild -External <cartella>` il vero backend da' **9713 righe, uguali salvo 27
   `glProgramEnvParameter4fvARB($8620,5,...)` e 31 `glTexGenfv(GL_S,GL_OBJECT_PLANE)` della nebbia**, le stesse due categorie
   x87/bcc32c della fetta 6 (contate a parte, al piu' 27 e 31: i dati sono fissi); a Win32 e Win64, ognuno col golden del proprio
-  scenario. **Non misurato**: l'ampiezza di queste differenze su queste viste (la fetta 6 l'aveva misurata con una stampa sulle
-  sue). La copia vera si vede: 16 x 16 -> 1024 x 512 alla prima vista, poi sub copie.
+  scenario. **Misurato** con una stampa temporanea dei quattro float su entrambi i lati (tolta): i 31 piani sono tutti nelle 3 viste
+  nello specchio (11, 10, 10: la model view specchiata non e' ad assi allineati) e differiscono **solo nella distanza, di 1-2
+  ULP** (325,662445 contro 325,662415); i 27 occhi sono 21 nelle viste della partenza e 6 in quelle nello specchio, al piu' 2 ULP
+  sulle componenti grandi (2028,54736 contro 2028,54749), scarto assoluto massimo 0,00098 (MSVC non provato). La copia vera si
+  vede: 16 x 16 -> 1024 x 512 alla prima vista, poi sub copie.
 - **Difetti conservati** (nei golden): `stage->image` non si azzera mai: uno stadio tiene l'immagine dell'ultima cattura nei
   fotogrammi che non lo rendono; due stadi specchio condividono `_scratch` (la seconda cattura sovrascrive la prima prima che la
-  vista li disegni); uno stadio remoto con una mappa copia nella mappa; `UploadScratch` di un cubo mette i filtri sul bersaglio
+  vista li disegni); uno stadio remoto con una mappa copia nella mappa (vedi sotto); `UploadScratch` di un cubo mette i filtri sul bersaglio
   `GL_TEXTURE_2D`; `CopyFramebuffer` non cambia il tipo dell'immagine (un'immagine diventata cubo con `UploadScratch` copia nel 2D
   legando il cubo); il buffer di `_currentRender` cresce soltanto (sovradimensionato); con `g_lowresFullscreenFX` ogni copia e'
   512 x 512 qualunque sia il crop; `r_skipCopyTexture` lascia l'immagine dello stadio assegnata.
@@ -577,6 +580,16 @@ Backend ARB2 di Doom 3 (issue #255, fase 8; progetto e fette in `docs\DOOM3_BACK
   globali (`D3_MAX_GLOBAL_SHADER_PARMS`, i registri `global0..7` dei materiali), il C++ 12; una sottovista con il viewport vuoto
   (un crop di 1 pixel) non fa la copia (il frontend non da' la scena, il C++ copia comunque: caso non raggiungibile con le misure
   vere degli stadi); `g_lowresFullscreenFX` e' un parametro di `CopyFramebuffer` (il C++ lo legge dentro).
+  `CaptureRenderToImage` copia nell'immagine che `ImageFromFile(stage->image->imgName, TF_DEFAULT, true, TR_REPEAT, TD_DEFAULT)`
+  trova: per i nomi `_...` e per una mappa con i parametri di default dello stadio e' l'immagine dello stadio (le tre remote dei pk4,
+  `textures/cameraImg1/2` con `textures/dynamic/camera1/2.tga` e `shaderDemos/remoteCamera` senza mappa, sono in questo caso);
+  una mappa con un altro filtro o un'altra ripetizione darebbe nel C++ un'immagine **nuova** (la copia andrebbe in un'immagine che
+  lo stadio non lega): qui si copia sempre nell'immagine dello stadio, e l'oracolo non lo vede (la coda di `R_*Render` e' riscritta
+  con `cmd->image = ts->image`). La profondita' di uno stadio perforato con `*RenderMap` legherebbe nel C++ la scratch catturata:
+  qui `TD3DepthPass` legge l'immagine del materiale (nil: `ED3BackendException`); nessun materiale dei pk4 ha `alphaTest` in uno
+  stadio con `*RenderMap` (contato). Il tempo delle cinematiche: la somma `floatTime + shaderParms[11]` resta in `Double` prima del
+  prodotto per 1000, come fanno l'x87 e bcc32c (con la somma in `Single` 7,777 + 0,001 dava 7778 invece di 7777: lo scenario
+  `cinematics` ha cinque tempi non esatti e falliva prima della correzione); MSVC non provato.
 - **Non fatto (dichiarato)**: le cinematiche dei materiali veri: `TD3BackendDeclMaterial` non crea `texture->cinematic`
   (`idCinematic::Alloc`/`InitFromFile` di `videoMap`, `idSndWindow` di `soundMap`); un `ID3BackendCinematics` sopra `IRoqPlayer` di
   `Framework\Formati\Cinematic` e' del collegamento (fetta 9) e **non avra' la parita' dei pixel**: `TRoqPlayer` sceglie il

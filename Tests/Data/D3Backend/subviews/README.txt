@@ -16,8 +16,8 @@ The grammar is the one of ..\shaderpasses\README.txt (itself ..\backend\README.t
   cinematic <w> <h> <seed>     the last stage has a cinematic: ImageForTime writes CINEMATIC <ms> and gives w x h pixels (four
                                bytes each from s = s * 1103515245 + 12345, byte (s >> 16) & 255, s starting at seed + ms), or no
                                image when w is 0
-  time <floatTime> <parm11>    viewDef->floatTime and renderView.shaderParms[11] of the view (the clock of the cinematics; use
-                               values whose sum and product by 1000 are exact)
+  time <floatTime> <parm11>    viewDef->floatTime and renderView.shaderParms[11] of the view (the clock of the cinematics; the
+                               sum is not rounded to a float before the product, as the x87 keeps it)
   capture <material> <stage> <w> <h>
                                the end of R_RemoteRender, R_MirrorRender or R_XrayRender for the stage (by its dynamic image:
                                _scratch, _scratch2, or the map of a remote stage), then RC_COPY_RENDER of a crop w x h at 0, 0
