@@ -24,14 +24,16 @@ uses
   DelphiDoom.Geometry.Vec3,
   DelphiDoom.D3Render.Geometry.Types,
   DelphiDoom.D3Backend.Shadow.Types,
-  DelphiDoom.D3Backend.ShadowCache.Intf;
+  DelphiDoom.D3Backend.ShadowCache.Intf,
+  DelphiDoom.D3Backend.ShadowCacheAllocator.Intf;
 
 type
   /// <summary>
   ///   The shadow vertices of a frame in client memory: every allocation is a copy, valid until EndFrame. Handles
-  ///   start at 1 (0 is D3_NO_SHADOW_CACHE)
+  ///   start at 1 (0 is D3_NO_SHADOW_CACHE). The passes read it (ID3ShadowCache), the shadows of the scene adapter
+  ///   write it (ID3ShadowCacheAllocator, 2026-12-20)
   /// </summary>
-  TD3ShadowCache = class(TInterfacedObject, ID3ShadowCache)
+  TD3ShadowCache = class(TInterfacedObject, ID3ShadowCache, ID3ShadowCacheAllocator)
   strict private
     FBlocks: TList<TArray<TD3ShadowCacheVertex>>;
     function Add(const ABlock: TArray<TD3ShadowCacheVertex>): Integer;

@@ -29,7 +29,8 @@ type
   ///   The members of a view light (viewLight_t and its lightDef) that the passes after the depth read, beyond the
   ///   material, the registers and the lists of surfaces: the scissor and the view inside the light (the light loop),
   ///   the origin and the projection of the light (the interactions: PP_LIGHT_ORIGIN, PP_LIGHT_PROJECT_S/T/Q,
-  ///   PP_LIGHT_FALLOFF_S), the fog plane and the frustum triangles in the vertex cache (a fog light)
+  ///   PP_LIGHT_FALLOFF_S), the fog plane and the frustum triangles in the vertex cache (a fog light). The only copy of
+  ///   the scissor, the origin and viewInsideLight: the light loop and the stencil shadows read them here (2026-12-20)
   /// </summary>
   TD3BackendLightParms = record
     /// <summary>scissorRect</summary>

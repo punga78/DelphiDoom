@@ -29,6 +29,7 @@ uses
   DelphiDoom.D3Backend.DrawSettings.Intf,
   DelphiDoom.D3Backend.LightPassSettings.Intf,
   DelphiDoom.D3Backend.Shadow.Types,
+  DelphiDoom.D3Backend.LightParms.Types,
   DelphiDoom.D3Backend.View.Types,
   DelphiDoom.D3Backend.ShadowCache,
   DelphiDoom.D3Backend.Factory,
@@ -51,6 +52,7 @@ type
         Local, Global, Translucent: Integer;
         Fog, Blend: Boolean;
         Shadows: TD3BackendLightShadows;
+        Parms: TD3BackendLightParms;
         Sources: TArray<TShadowSource>;
       end;
   strict private
@@ -282,10 +284,10 @@ begin
   LLight.Translucent := Number(AArguments[2]);
   LLight.Fog := Number(AArguments[3]) <> 0;
   LLight.Blend := Number(AArguments[4]) <> 0;
-  LLight.Shadows.ViewInsideLight := Number(AArguments[5]) <> 0;
+  LLight.Parms.ViewInsideLight := Number(AArguments[5]) <> 0;
   LLight.Shadows.ViewSeesShadowPlaneBits := Number(AArguments[6]);
-  LLight.Shadows.ScissorRect := Rect(AArguments, 7);
-  LLight.Shadows.GlobalLightOrigin := TGeoVec3.Make(Float(AArguments[11]), Float(AArguments[12]),
+  LLight.Parms.ScissorRect := Rect(AArguments, 7);
+  LLight.Parms.GlobalLightOrigin := TGeoVec3.Make(Float(AArguments[11]), Float(AArguments[12]),
     Float(AArguments[13]));
   FLights.Add(LLight);
 end;
@@ -374,6 +376,7 @@ begin
     FView.Lights[LLightIndex] := Default(TD3BackendLight);
     FView.Lights[LLightIndex].HasInteractions := LLight.Local + LLight.Global + LLight.Translucent > 0;
     FView.Lights[LLightIndex].Shadows := LLight.Shadows;
+    FView.Lights[LLightIndex].Parms := LLight.Parms;
     LScene.ViewLights[LLightIndex].FogLight := LLight.Fog;
     LScene.ViewLights[LLightIndex].BlendLight := LLight.Blend;
     SetLength(LScene.ViewLights[LLightIndex].LocalInteractions, LLight.Local);

@@ -31,6 +31,8 @@ type
     /// <summary>Counts and asks the spaces</summary>
     procedure AdaptShadows(const ASceneLight: TD3SceneLight; const ASpaces: ID3BackendSpaceMap;
       var ALight: TD3BackendLight);
+    /// <summary>Nothing to forget</summary>
+    procedure BeginFrame;
     /// <summary>The lights adapted</summary>
     property Calls: Integer read FCalls;
     /// <summary>The shadows seen</summary>
@@ -54,6 +56,11 @@ begin
     Inc(FShadows);
     FLastSpace := ASpaces.SpaceOf(LSurface.EntityHandle);
   end;
+end;
+
+procedure TTestD3BackendShadowAdapter.BeginFrame;
+begin
+  // the fake keeps no cache
 end;
 
 end.

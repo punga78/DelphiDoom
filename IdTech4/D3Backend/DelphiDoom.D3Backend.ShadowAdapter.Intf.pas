@@ -33,6 +33,11 @@ type
     /// <summary>The shadows of ASceneLight in ALight; ASpaces gives the space of every entity of the view</summary>
     procedure AdaptShadows(const ASceneLight: TD3SceneLight; const ASpaces: ID3BackendSpaceMap;
       var ALight: TD3BackendLight);
+    /// <summary>
+    ///   A new frame (2026-12-20): the shadow caches of the frame before are forgotten; the scene adapter calls it from
+    ///   its BeginFrame
+    /// </summary>
+    procedure BeginFrame;
   end;
 
 implementation

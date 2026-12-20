@@ -162,6 +162,8 @@ procedure TD3BackendSceneAdapter.BeginFrame;
 begin
   FAmbientCaches.Clear;
   FKeptSurfaces.Clear;
+  if Assigned(FShadows) then
+    FShadows.BeginFrame;
 end;
 
 function TD3BackendSceneAdapter.Allocate(const AVerts: TArray<TD3DrawVert>): Integer;

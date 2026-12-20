@@ -145,8 +145,8 @@ begin
   Result.Spaces[0].ModelViewMatrix := IDENTITY;
   SetLength(Result.Lights, 1);
   Result.Lights[0].HasInteractions := True;
-  Result.Lights[0].Shadows.ScissorRect := TD3ScreenRect.Make(10, 20, 30, 40);
-  Result.Lights[0].Shadows.GlobalLightOrigin := TGeoVec3.Make(1, 2, 3);
+  Result.Lights[0].Parms.ScissorRect := TD3ScreenRect.Make(10, 20, 30, 40);
+  Result.Lights[0].Parms.GlobalLightOrigin := TGeoVec3.Make(1, 2, 3);
   if AShadows then
   begin
     LSurface := Default(TD3BackendShadowSurface);

@@ -123,15 +123,12 @@ end;
 
 procedure TD3LightInteractionPass.DrawLight(const AView: TD3BackendView; const ALightIndex: Integer);
 var
-  LLight: TD3BackendLightShadows;
   LScissor: TD3ScreenRect;
 begin
-  LLight := AView.Lights[ALightIndex].Shadows;
-
   // clear the stencil buffer if needed
-  if LLight.HasShadows then
+  if AView.Lights[ALightIndex].Shadows.HasShadows then
   begin
-    LScissor := LLight.ScissorRect;
+    LScissor := AView.Lights[ALightIndex].Parms.ScissorRect;
     FViewState.CurrentScissor := LScissor;
     if FBackendSettings.UseScissor then
       FDevice.Scissor(AView.Viewport.X1 + LScissor.X1, AView.Viewport.Y1 + LScissor.Y1,
@@ -145,19 +142,19 @@ begin
   if FSettings.UseShadowVertexProgram then
   begin
     BindShadowProgram;
-    FShadowPass.Draw(LLight.GlobalShadows, LLight);
+    FShadowPass.Draw(AView.Lights[ALightIndex].Shadows.GlobalShadows, AView.Lights[ALightIndex]);
     FInteractions.CreateDrawInteractions(AView, ALightIndex, TD3DrawPassList.LocalInteractions);
     BindShadowProgram;
-    FShadowPass.Draw(LLight.LocalShadows, LLight);
+    FShadowPass.Draw(AView.Lights[ALightIndex].Shadows.LocalShadows, AView.Lights[ALightIndex]);
     FInteractions.CreateDrawInteractions(AView, ALightIndex, TD3DrawPassList.GlobalInteractions);
     // if there weren't any globalInteractions, it would have stayed on
     FDevice.Disable(GL_VERTEX_PROGRAM_ARB);
   end
   else
   begin
-    FShadowPass.Draw(LLight.GlobalShadows, LLight);
+    FShadowPass.Draw(AView.Lights[ALightIndex].Shadows.GlobalShadows, AView.Lights[ALightIndex]);
     FInteractions.CreateDrawInteractions(AView, ALightIndex, TD3DrawPassList.LocalInteractions);
-    FShadowPass.Draw(LLight.LocalShadows, LLight);
+    FShadowPass.Draw(AView.Lights[ALightIndex].Shadows.LocalShadows, AView.Lights[ALightIndex]);
     FInteractions.CreateDrawInteractions(AView, ALightIndex, TD3DrawPassList.GlobalInteractions);
   end;
 
