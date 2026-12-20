@@ -18,7 +18,8 @@ unit DelphiDoom.D3Game.WorldClasses;
 interface
 
 uses
-  DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.ClassSystem, DelphiDoom.D3Game.Local;
+  DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.ClassSystem, DelphiDoom.D3Game.Local,
+  DelphiDoom.D3Game.GravityCVar.Intf, DelphiDoom.D3Game.StaminaCVar.Intf;
 
 type
   /// <summary>The declaration of the entity classes of the library</summary>
@@ -26,10 +27,11 @@ type
   public
     /// <summary>
     ///   Declares the classes (call it before <c>TD3ClassSystem.Init</c>). The game owns the objects the classes
-    ///   make; the events are the ones of the registry that <c>AEvents</c> was made on.
+    ///   make; the events are the ones of the registry that <c>AEvents</c> was made on. <c>AGravity</c> and
+    ///   <c>AStamina</c> go to the physics of the player (nil: g_gravity 1066, pm_stamina 24).
     /// </summary>
     class procedure Declare(const AClasses: TD3ClassSystem; const AEvents: TD3EntityEvents;
-      const AGame: TD3GameLocal); static;
+      const AGame: TD3GameLocal; const AGravity: ID3GravityCVar = nil; const AStamina: ID3StaminaCVar = nil); static;
   end;
 
 implementation
@@ -41,7 +43,7 @@ uses
   DelphiDoom.D3Game.Door, DelphiDoom.D3Game.Mover;
 
 class procedure TD3WorldClasses.Declare(const AClasses: TD3ClassSystem; const AEvents: TD3EntityEvents;
-  const AGame: TD3GameLocal);
+  const AGame: TD3GameLocal; const AGravity: ID3GravityCVar; const AStamina: ID3StaminaCVar);
 begin
   // ABSTRACT_DECLARATION( idClass, idEntity )
   TD3Entity.DeclareEvents(AClasses.Declare('idEntity', 'idClass', nil, TD3Entity.SpawnClass, True), AEvents);
@@ -49,7 +51,7 @@ begin
   TD3Player.DeclareEvents(AClasses.Declare('idPlayer', 'idEntity',
     function: TD3Class
     begin
-      Result := TD3Player.Create(AGame, AGame);
+      Result := TD3Player.Create(AGame, AGame, AGravity, AStamina);
     end, TD3Player.SpawnClass), AEvents);
 
   TD3Worldspawn.DeclareEvents(AClasses.Declare('idWorldspawn', 'idEntity',

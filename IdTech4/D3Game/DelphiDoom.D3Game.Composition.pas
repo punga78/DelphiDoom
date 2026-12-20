@@ -29,7 +29,7 @@ uses
   DelphiDoom.D3Host.Session.Intf, DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.ClassSystem,
   DelphiDoom.D3Game.Local, DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Clip,
   DelphiDoom.D3Game.ScriptBridge, DelphiDoom.D3Game.ScriptHost, DelphiDoom.D3Game.ScriptWorld,
-  DelphiDoom.D3Game.GravityCVar.Intf, DelphiDoom.D3Game.Aas.Intf,
+  DelphiDoom.D3Game.GravityCVar.Intf, DelphiDoom.D3Game.StaminaCVar.Intf, DelphiDoom.D3Game.Aas.Intf,
   DelphiDoom.D3Game.CollisionModels.Intf, DelphiDoom.D3Game.FxDecls.Intf, DelphiDoom.D3Game.Animation,
   DelphiDoom.D3Game.Figures.Intf, DelphiDoom.D3Sound.Intf, DelphiDoom.D3Render.SurfaceCleanup.Intf,
   DelphiDoom.D3Render.Materials.Intf, DelphiDoom.D3Game.RenderModels.Intf, DelphiDoom.D3Game.RenderPresentation.Intf,
@@ -61,6 +61,7 @@ type
     FClip: TD3Clip;
     FClasses: TD3ClassSystem;
     FGravity: ID3GravityCVar;
+    FStamina: ID3StaminaCVar;
     FProjectileStats: ID3ProjectileStats;
     FDamageStats: ID3DamageStats;
     FCollisionModels: ID3CollisionModels;
@@ -316,6 +317,7 @@ begin
   LWorldCVars := LCVars;
   LSkillCVar := LCVars;
   FGravity := LCVars;
+  FStamina := LCVars;
 
   // the machine is built before the game
   FScriptHost := TD3ScriptHost.Create(LScriptCVars, APrinter);
@@ -406,7 +408,7 @@ var
   LGame: TD3GameLocal;
   LFxRenderModels: ID3FxRenderModels;
 begin
-  TD3WorldClasses.Declare(FClasses, FEvents, FGame);
+  TD3WorldClasses.Declare(FClasses, FEvents, FGame, FGravity, FStamina);
   TD3StaticEntity.Declare(FClasses, FEvents, FGame);
   TD3FuncEmitter.Declare(FClasses, FEvents, FGame);
   TD3FuncSplat.Declare(FClasses, FMachine.Events, FGame);

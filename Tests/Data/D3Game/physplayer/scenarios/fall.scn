@@ -1,0 +1,17 @@
+# falls from 30, 100, 200, 250 and 400 units: walk on, soft, hard with soft damage, hard, fatal; a nodamage floor
+box 1 0 -2048 -2048 -64 2048 2048 0
+box 1 16 3000 -256 -64 3512 256 0
+gravity 0 0 -1066
+spawn 0 0 30
+msec 16
+think 30
+spawn 0 0 100
+think 60
+spawn 0 0 200
+think 60
+spawn 0 0 250
+think 60
+spawn 0 0 400
+think 60
+spawn 3200 0 400
+think 60

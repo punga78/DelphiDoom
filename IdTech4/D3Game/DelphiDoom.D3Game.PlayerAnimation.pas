@@ -427,9 +427,8 @@ begin
   end;
   SetFlag(SPlayerCrouch, AMotion.IsCrouching);
   SetFlag(SPlayerOnGround, AMotion.HasGroundContacts);
-  // idPhysics_Player is not ported: no ladder, no jump
-  SetFlag(SPlayerOnLadder, False);
-  SetFlag(SPlayerJump, False);
+  SetFlag(SPlayerOnLadder, AMotion.OnLadder);
+  SetFlag(SPlayerJump, AMotion.HasJumped);
 end;
 
 procedure TD3PlayerAnimation.UpdateConditions(const AInput: TD3PlayerConditionInput);

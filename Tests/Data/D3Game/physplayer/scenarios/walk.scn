@@ -1,0 +1,16 @@
+# walk, run, stop and turn on a flat floor
+box 1 0 -1024 -1024 -64 1024 1024 0
+gravity 0 0 -1066
+spawn 0 0 0.25
+msec 16
+think 5
+cmd 127 0 0 0
+angles 0 30 0
+think 30
+cmd 127 64 0 2
+think 30
+cmd 0 0 0 0
+angles 0 -45 0
+think 20
+cmd -127 -127 0 0
+think 10

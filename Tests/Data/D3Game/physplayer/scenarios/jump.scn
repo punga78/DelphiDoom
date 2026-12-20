@@ -1,0 +1,20 @@
+# jump in place, hold the jump (no second jump), land; jump while running forward; a low ceiling cuts a jump
+box 1 0 -2048 -2048 -64 2048 2048 0
+box 1 0 30 -256 120 1024 256 200
+gravity 0 0 -1066
+spawn 0 0 0.25
+msec 16
+think 3
+cmd 0 0 127 0
+think 20
+cmd 0 0 0 0
+think 40
+cmd 127 0 127 2
+angles 0 0 0
+think 30
+cmd 127 0 0 2
+think 10
+cmd 127 0 127 2
+think 6
+cmd 0 0 127 0
+think 50

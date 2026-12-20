@@ -59,6 +59,10 @@ type
     procedure AiWeaponFiredDovrebbeFarSparareIlBusto;
     [Test]
     procedure IVariabiliDiInitDovrebbeAzzerarleIlCostruttore;
+    [Test]
+    procedure CamminandoInAvantiDovrebbeAccendereAiForward;
+    [Test]
+    procedure IlSaltoDovrebbeAccendereAiJumpPerUnFotogramma;
   end;
 
 implementation
@@ -93,7 +97,7 @@ const
     'scriptEvent float animDone( float channel, float blend );'#10 +
     'object player {'#10 +
     '  boolean AI_TURN_LEFT; boolean AI_TURN_RIGHT; boolean AI_WEAPON_FIRED; boolean AI_ONGROUND;'#10 +
-    '  boolean AI_FORWARD;'#10 +
+    '  boolean AI_FORWARD; boolean AI_BACKWARD; boolean AI_JUMP; boolean AI_ONLADDER;'#10 +
     '  void init(); void Torso_Idle(); void Torso_Fire(); void Legs_Idle(); void Legs_Turn();'#10 +
     '};'#10 +
     'void player::init() {'#10 +
@@ -132,6 +136,9 @@ const
   YAW_90 = 16384;
   // the three frames of the cube are 83 ms: far less than 30 frames of 16 ms
   ANIM_FRAMES = 30;
+  // idPhysics_Player: SpawnPlayer puts the box 4 units (plus CM_BOX_EPSILON) above the floor, the player falls for
+  // about 6 frames before it has ground contacts
+  SETTLE_FRAMES = 20;
 
 procedure TTestD3GamePlayerAnimationGame.SetDataFile(const AName, AFile: string);
 var
@@ -263,8 +270,10 @@ var
   LAnimation: TD3PlayerAnimation;
 begin
   Load(True);
-  Frames(3);
+  // AdjustBodyAngles turns the legs only on the ground
+  Frames(SETTLE_FRAMES);
   LPlayer := LocalPlayer;
+  Assert.IsTrue(LPlayer.Movement.Physics.HasGroundContacts, 'on the floor before the turn');
   // the usercmd of every frame comes from the test usercmds of the composition
   FComposition.TestUsercmds.SetYaw(YAW_90);
   Frames(2);
@@ -302,9 +311,51 @@ begin
   Load(True);
   // AI_ONGROUND = true of idPlayer::Init is cleared by ConstructScriptObject (idScriptObject::ClearObject)
   Assert.AreEqual(1, Printed('cleared'), FLog.Entries.Text);
-  // the flags of Move write it again at the first think (the player stands on the ground)
+  // the flags of Move write it at every think from idPhysics_Player: the player is spawned above the floor and falls
   Frames(1);
+  Assert.IsFalse(LocalPlayer.Movement.Physics.HasGroundContacts, 'still falling at the first think');
+  Assert.IsFalse(LocalPlayer.Animation.GetFlag(SPlayerOnGround));
+  Frames(SETTLE_FRAMES);
+  Assert.IsTrue(LocalPlayer.Movement.Physics.HasGroundContacts, 'on the floor');
   Assert.IsTrue(LocalPlayer.Animation.GetFlag(SPlayerOnGround));
+end;
+
+procedure TTestD3GamePlayerAnimationGame.CamminandoInAvantiDovrebbeAccendereAiForward;
+var
+  LPlayer: TD3Player;
+begin
+  Load(True);
+  Frames(SETTLE_FRAMES);
+  LPlayer := LocalPlayer;
+  Assert.IsFalse(LPlayer.Animation.GetFlag(SPlayerForward), 'standing');
+  // idPhysics_Player moves the player: UpdateConditions sees the velocity along the view
+  FComposition.TestUsercmds.SetMoves(127, 0, 0);
+  Frames(10);
+  Assert.IsTrue(LPlayer.Movement.Physics.GetLinearVelocity.Length > 20.01, 'walking');
+  Assert.IsTrue(LPlayer.Animation.GetFlag(SPlayerForward), FLog.Entries.Text);
+  Assert.IsFalse(LPlayer.Animation.GetFlag(SPlayerBackward));
+end;
+
+procedure TTestD3GamePlayerAnimationGame.IlSaltoDovrebbeAccendereAiJumpPerUnFotogramma;
+var
+  LPlayer: TD3Player;
+  LIndex, LJumpFrames: Integer;
+begin
+  Load(True);
+  Frames(SETTLE_FRAMES);
+  LPlayer := LocalPlayer;
+  Assert.IsFalse(LPlayer.Animation.GetFlag(SPlayerJump), 'standing');
+  // up 127 jumps: AI_JUMP is idPhysics_Player::HasJumped of the frame of the jump
+  FComposition.TestUsercmds.SetMoves(0, 0, 127);
+  LJumpFrames := 0;
+  for LIndex := 1 to 5 do
+  begin
+    Frames(1);
+    if LPlayer.Animation.GetFlag(SPlayerJump) then
+      Inc(LJumpFrames);
+  end;
+  Assert.AreEqual(1, LJumpFrames, FLog.Entries.Text);
+  Assert.IsFalse(LPlayer.Animation.GetFlag(SPlayerOnLadder), 'no ladder in the rig');
 end;
 
 initialization

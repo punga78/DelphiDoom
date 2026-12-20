@@ -1,0 +1,17 @@
+# walk up a slope of 37 degrees, stand on it, walk down; a slope of 53 degrees is too steep: the player slides down
+box 1 0 -2048 -2048 -64 2048 2048 0
+brush 1 0 5 -0.6 0 0.8 0 0 0 -1 64 1 0 0 600 0 1 0 128 0 -1 0 128
+brush 1 0 5 -0.8 0 0.6 0 0 0 -1 64 1 0 0 600 0 1 0 800 0 -1 0 -300
+gravity 0 0 -1066
+spawn -40 0 0.25
+msec 16
+cmd 127 0 0 0
+think 50
+cmd 0 0 0 0
+think 10
+angles 0 180 0
+cmd 127 0 0 0
+think 40
+spawn 300 600 440
+cmd 0 0 0 0
+think 60

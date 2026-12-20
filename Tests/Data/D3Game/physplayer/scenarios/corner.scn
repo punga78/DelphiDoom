@@ -1,0 +1,16 @@
+# walk diagonally into a corner of two walls, into a wedge of two oblique walls, and slide along a wall
+box 1 0 -2048 -2048 -64 2048 2048 0
+box 1 0 200 -512 0 260 512 200
+box 1 0 -512 200 0 260 260 200
+brush 1 0 6 0.7071068 0.7071068 0 -100 0.7071068 -0.7071068 0 -100 0 0 1 200 0 0 -1 0 1 0 0 -150 -1 0 0 1000
+gravity 0 0 -1066
+spawn 0 0 0.25
+msec 16
+angles 0 45 0
+cmd 127 0 0 2
+think 50
+angles 0 10 0
+think 20
+spawn -100 0 0.25
+angles 0 180 0
+think 50

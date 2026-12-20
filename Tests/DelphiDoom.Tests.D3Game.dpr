@@ -48,6 +48,11 @@ uses
   DelphiDoom.Tests.D3Game.WeaponParity in 'Source\DelphiDoom.Tests.D3Game.WeaponParity.pas',
   DelphiDoom.Tests.D3Game.ViewScenario in 'Source\DelphiDoom.Tests.D3Game.ViewScenario.pas',
   DelphiDoom.Tests.D3Game.ViewParity in 'Source\DelphiDoom.Tests.D3Game.ViewParity.pas',
+  DelphiDoom.Tests.D3Game.FakePlaneWorld in 'Source\DelphiDoom.Tests.D3Game.FakePlaneWorld.pas',
+  DelphiDoom.Tests.D3Game.FakePlayerPhysicsOwner in 'Source\DelphiDoom.Tests.D3Game.FakePlayerPhysicsOwner.pas',
+  DelphiDoom.Tests.D3Game.PhysPlayerScenario in 'Source\DelphiDoom.Tests.D3Game.PhysPlayerScenario.pas',
+  DelphiDoom.Tests.D3Game.PhysPlayerParity in 'Source\DelphiDoom.Tests.D3Game.PhysPlayerParity.pas',
+  DelphiDoom.Tests.D3Game.TestUsercmds in 'Source\DelphiDoom.Tests.D3Game.TestUsercmds.pas',
   DelphiDoom.Tests.D3Game.FakeLightDefs in 'Source\DelphiDoom.Tests.D3Game.FakeLightDefs.pas',
   DelphiDoom.Tests.D3Game.FakeFlashTrace in 'Source\DelphiDoom.Tests.D3Game.FakeFlashTrace.pas',
   DelphiDoom.Tests.D3Game.WeaponFlashLight in 'Source\DelphiDoom.Tests.D3Game.WeaponFlashLight.pas',
@@ -89,7 +94,6 @@ uses
   DelphiDoom.Tests.D3Game.SkillMapSteps in 'Source\DelphiDoom.Tests.D3Game.SkillMapSteps.pas',
   DelphiDoom.Tests.D3Game.PlayerBodyAngles in 'Source\DelphiDoom.Tests.D3Game.PlayerBodyAngles.pas',
   DelphiDoom.Tests.D3Game.PlayerConditionRules in 'Source\DelphiDoom.Tests.D3Game.PlayerConditionRules.pas',
-  DelphiDoom.Tests.D3Game.TestUsercmds in 'Source\DelphiDoom.Tests.D3Game.TestUsercmds.pas',
   DelphiDoom.Tests.D3Game.BodyScenario in 'Source\DelphiDoom.Tests.D3Game.BodyScenario.pas',
   DelphiDoom.Tests.D3Game.BodyParity in 'Source\DelphiDoom.Tests.D3Game.BodyParity.pas';
 

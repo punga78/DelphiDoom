@@ -1,0 +1,20 @@
+# walk into a ladder, climb looking up, stop on it, climb down looking down, strafe on it, leave it at the top
+box 1 0 -2048 -2048 -64 2048 2048 0
+box 1 128 64 -64 0 96 64 160
+box 1 0 96 -64 0 400 64 150
+gravity 0 0 -1066
+spawn 0 0 0.25
+msec 16
+cmd 127 0 0 0
+angles -45 0 0
+think 60
+cmd 0 0 0 0
+think 10
+cmd 127 64 0 0
+think 10
+cmd -127 0 0 0
+angles 45 0 0
+think 20
+cmd 127 0 0 0
+angles -45 0 0
+think 60

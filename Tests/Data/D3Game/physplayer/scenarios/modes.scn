@@ -1,0 +1,37 @@
+# knockback, a slick floor, the stamina running out, cinematic freeze, death (dead box), noclip through a wall, spectator
+box 1 0 -2048 -2048 -64 2048 2048 0
+box 1 32 600 -256 -64 1200 256 0.5
+box 1 0 -600 -256 0 -500 256 300
+gravity 0 0 -1066
+spawn 0 0 0.25
+msec 16
+knockback 200
+cmd 127 0 0 2
+think 20
+velocity 0 0 0
+stamina 45.5
+think 60
+cmd 0 0 0 0
+think 10
+spawn 700 0 1
+cmd 127 0 0 0
+think 20
+cmd 0 0 0 0
+think 20
+cinematic 1
+cmd 127 0 0 0
+think 5
+cinematic 0
+health 0
+think 20
+health 100
+noclip 1
+angles 0 180 0
+think 40
+noclip 0
+spectating 1
+cmd 127 0 127 0
+think 30
+spectating 0
+cmd 0 0 0 0
+think 10

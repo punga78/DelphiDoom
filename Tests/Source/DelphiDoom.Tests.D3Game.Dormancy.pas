@@ -73,6 +73,8 @@ const
     'nodes { 1'#10 +
     '( 1 0 0 0 ) -2 -1'#10 +
     '}'#10;
+  // in the second area, out of the trigger of the door (120 units around it)
+  SFarPlayerStart = '// entity 2'#10'{'#10'"classname" "info_player_start"'#10'"origin" "400 0 20"'#10'}'#10;
   // the first area is behind the portal, the player is in the second
   FAR_ORIGIN = '-100 0 100';
   NEAR_ORIGIN = '100 100 100';
@@ -98,7 +100,8 @@ begin
   FRig := TD3MapRig.Create(nil, True, FCVarRef);
   FRig.AddMap(SMapName, SNoScript, True);
   FRig.Scripts.Files.SetFile('maps/' + SMapName + '.proc', SProc);
-  FRig.Scripts.Files.SetFile('maps/' + SMapName + '.map', TD3MapRig.MapText(True) +
+  // the player starts out of the trigger of the door: its box (idPhysics_Player) would open it
+  FRig.Scripts.Files.SetFile('maps/' + SMapName + '.map', TD3MapRig.MapText(False) + SFarPlayerStart +
     '// entity 3'#10'{'#10'"classname" "func_rotating"'#10'"name" "m1"'#10'"origin" "' + AOrigin + '"'#10 +
     '"size" "32 32 32"'#10 + AKeys + '}'#10);
   FRig.Runner.LoadMap('maps/' + SMapName);
