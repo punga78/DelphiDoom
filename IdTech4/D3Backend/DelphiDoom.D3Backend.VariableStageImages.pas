@@ -20,6 +20,7 @@ uses
   DelphiDoom.D3Backend.CopyImage.Intf,
   DelphiDoom.D3Backend.Material.Intf,
   DelphiDoom.D3Backend.Cinematic.Intf,
+  DelphiDoom.D3Backend.Cinematics.Intf,
   DelphiDoom.D3Backend.DynamicStageImages.Intf,
   DelphiDoom.D3Backend.VariableStageImages.Intf;
 

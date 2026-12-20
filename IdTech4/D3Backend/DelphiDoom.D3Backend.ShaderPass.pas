@@ -120,6 +120,7 @@ uses
   DelphiDoom.D3Backend.Image.Intf,
   DelphiDoom.D3Backend.Material.Intf,
   DelphiDoom.D3Backend.ShaderMaterial.Intf,
+  DelphiDoom.D3Backend.Cinematic.Types,
   DelphiDoom.D3Backend.Cinematic.Intf,
   DelphiDoom.D3Backend.DynamicImageSettings,
   DelphiDoom.D3Backend.DepthHack;

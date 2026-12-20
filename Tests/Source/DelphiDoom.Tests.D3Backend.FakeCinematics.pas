@@ -20,7 +20,9 @@ uses
   System.Classes,
   System.Generics.Collections,
   DelphiDoom.D3Backend.Material.Intf,
-  DelphiDoom.D3Backend.Cinematic.Intf;
+  DelphiDoom.D3Backend.Cinematic.Types,
+  DelphiDoom.D3Backend.Cinematic.Intf,
+  DelphiDoom.D3Backend.Cinematics.Intf;
 
 type
   /// <summary>

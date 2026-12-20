@@ -51,7 +51,9 @@ implementation
 uses
   System.SysUtils,
   DelphiDoom.Decl.Material.Types,
+  DelphiDoom.D3Backend.Cinematic.Types,
   DelphiDoom.D3Backend.Cinematic.Intf,
+  DelphiDoom.D3Backend.Cinematics.Intf,
   DelphiDoom.D3Backend.DynamicStageImages,
   DelphiDoom.D3Backend.VariableStageImages.Intf,
   DelphiDoom.D3Backend.VariableStageImages,
