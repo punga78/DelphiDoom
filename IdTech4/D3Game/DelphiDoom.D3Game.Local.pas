@@ -39,7 +39,7 @@ uses
   DelphiDoom.D3Game.PlayerGame.Intf, DelphiDoom.D3Game.PlayerAnimations.Intf,
   DelphiDoom.D3Game.PersistentPlayerInfo.Intf,
   DelphiDoom.D3Game.PlayerDamageCVars.Intf, DelphiDoom.D3Game.AIAlert.Intf, DelphiDoom.D3Game.AIAlert,
-  DelphiDoom.D3Game.EnemyList.Intf;
+  DelphiDoom.D3Game.EnemyList.Intf, DelphiDoom.D3Game.GamePush.Intf;
 
 type
   /// <summary>The services a game needs (every one is an interface; none is owned by the game)</summary>
@@ -120,7 +120,7 @@ type
   /// </summary>
   TD3GameLocal = class(TObject, ID3EntityWorld, ID3EventCanceller, ID3EntityGame, ID3ClipEntities, // stile-ok: S05 record dei parametri
     ID3GamePortals, ID3GameDormancy, ID3DamageEffectGame, ID3PlayerGame, ID3PlayerAnimationSource,
-    ID3PersistentPlayerInfo, ID3PlayerDamageSource, ID3AIAlerts, ID3EnemyLists)
+    ID3PersistentPlayerInfo, ID3PlayerDamageSource, ID3AIAlerts, ID3EnemyLists, ID3GamePush)
   strict private
     FRandom: TIdRandom;
     FStartup: Boolean;
@@ -174,6 +174,7 @@ type
     FPlayerDamageCVars: ID3PlayerDamageCVars;
     FAIAlert: TD3AIAlert;
     FEnemyLists: ID3EnemyLists;
+    FGamePush: ID3GamePush;
     procedure SetupPlayerPVS;
     procedure FreePlayerPVS;
     function GetEntity(const ANumber: Integer): TD3Entity;
@@ -352,6 +353,8 @@ type
     function GetAlertEntity: TD3Entity;
     /// <summary>The enemy lists of the actors (idActor::enemyList), emptied with the map</summary>
     property EnemyLists: ID3EnemyLists read FEnemyLists implements ID3EnemyLists;
+    /// <summary>gameLocal.push (idPush) on the entities of the game</summary>
+    property GamePush: ID3GamePush read FGamePush implements ID3GamePush;
     { ID3DamageEffectGame }
     /// <summary>gameLocal.FindEntityDef( name, false )->dict: <c>FindEntityDefDict</c></summary>
     function FindDamageDef(const AName: AnsiString): TIdDict;
@@ -583,7 +586,7 @@ uses
   DelphiDoom.D3Render.Decals.Intf, DelphiDoom.IdLib.Math.Math, DelphiDoom.D3Game.Player, DelphiDoom.D3Game.ViewFov,
   DelphiDoom.D3Game.DecalWinding, DelphiDoom.Geometry.TraceModel,
   DelphiDoom.Collision.Types, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.ClipConvert,
-  DelphiDoom.D3Game.EnemyLists;
+  DelphiDoom.D3Game.EnemyLists, DelphiDoom.D3Game.GamePush;
 
 const
   SSpawnCountOverflow = 'idGameLocal::RegisterEntity: spawn count overflow';
@@ -630,6 +633,7 @@ begin
   FObjects := TObjectList<TD3Class>.Create(True);
   FAIAlert := TD3AIAlert.Create;
   FEnemyLists := TD3EnemyLists.Create;
+  FGamePush := TD3GamePush.Create(Self, Self);
   FMsec := 16;
   FCinematicMaxSkipSeconds := D3_CINEMATIC_MAX_SKIP_SECONDS;
   // idGameLocal::Clear

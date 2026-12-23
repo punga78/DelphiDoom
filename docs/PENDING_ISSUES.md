@@ -318,3 +318,10 @@ Piano e stato delle fette: `docs\OPENGL_PIANO.md`; dettaglio di ogni fetta e num
 - **Non guardati a schermo** (solo test sui buffer): vapore a colori, bagliori di plasma ed esplosioni, luce di
   un'unita' che cammina; finestra vera e attivazione dalle righe delle opzioni avanzate (le prove hanno scritto le
   chiavi in `options.cfg`); nessuna scala oltre 2x.
+
+## #255 S5 — spinta dei mover e combattimento della sentinella: cosa resta aperto (2026-12-23)
+
+- **Porta a due meta' che si chiude sul giocatore** (`level2left`/`level2otherdoor` di `mars_city1`, `D3Game.MarsCityDoorPush`): la porta spinge il giocatore, ma con l'altra meta' che chiude in verso opposto il giocatore finisce dentro la porta chiusa (11 unita') e nessuna delle due si blocca; dal sorgente il C++ si bloccherebbe e invertirebbe. Ipotesi da verificare: la traccia all'indietro contro il pusher (`TD3Clip.TranslationModel`) che parte gia' compenetrata da' frazione 1 (`PUSH_NO`). Serve un pilota sul clip vero (o un oracolo di `idClip::TranslationModel` in start-solid).
+- **Solo il giocatore e' spingibile**: `TD3PhysicsMonster`, `TD3PhysicsRigidBody`, `TD3PhysicsAF` non implementano `ID3PushBody` (i mover li attraversano, il giocatore non spinge i moveable). Prossimo passo: `ID3PushBody` sulla fisica rigida (moveable, proiettili con `EV_Explode`).
+- **Inversa della massa del giocatore** 1 invece di 0,01 (`SetMass` non chiamato dallo spawn del giocatore): impulsi 100 volte quelli del C++; non toccato.
+- **La sentinella non combatte**: sceglie la torretta e va in `state_Combat`, poi la scarta perche' `canHitEnemyFromAnim`, `canReachEnemy`, `locateEnemy`, `moveToAttackPosition` non sono portati. **`moveToEnemy`** non fatto (nessun oracolo del movimento sull'AAS; vedi `IdTech4\D3Game\CLAUDE.md`, sezione S5).

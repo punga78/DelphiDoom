@@ -15,7 +15,8 @@ unit DelphiDoom.D3Game.Physics.Intf;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.D3Game.ClipModel;
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.D3Game.ClipModel,
+  DelphiDoom.D3Game.Push.Intf;
 
 type
   /// <summary>idEntity::GetMasterPosition: false (and the identity) for an entity that is not bound</summary>
@@ -24,6 +25,7 @@ type
   /// <summary>
   ///   What a physics object asks of the game and of its entity: the time, the think flags and the position of the
   ///   master the entity is bound to (<c>self->GetMasterPosition</c>). <c>GetMasterPosition</c> may be nil: no master.
+  ///   <c>ClipPush</c> (gameLocal.push for the entity) may be nil: a pusher pushes nothing and is never blocked.
   /// </summary>
   TD3PhysicsHost = record
     /// <summary>gameLocal.time</summary>
@@ -33,6 +35,10 @@ type
     /// <summary>self->BecomeInactive( flags )</summary>
     BecomeInactive: TProc<Integer>;
     GetMasterPosition: TD3MasterPositionFunc;
+    /// <summary><c>gameLocal.push.ClipPush</c> with the entity as the pusher</summary>
+    ClipPush: TD3ClipPushFunc;
+    /// <summary><c>gameLocal.push.ClipTranslationalPush</c> with the entity as the pusher (may be nil)</summary>
+    ClipTranslationalPush: TD3ClipTranslationalPushFunc;
   end;
 
   /// <summary>idPhysics::HasGroundContacts, for a physics that looks for them</summary>

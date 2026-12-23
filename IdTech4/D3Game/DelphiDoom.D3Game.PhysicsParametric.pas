@@ -2,11 +2,12 @@
 {                                                                              }
 {  DelphiDoom: Doom 3 game library - the parametric physics (linear motion)    }
 {                                                                              }
-{  Reduced port of Doom 3 (id Software): game\physics\Physics_Parametric.cpp.  }
-{  Only the linear path is ported (extrapolation and acceleration/deceleration }
-{  interpolation of the position): no angles, spline, pusher, clip model or    }
-{  master. The curves are TIdExtrapolate and TIdInterpolateAccelDecelLinear of }
-{  Framework\Matematica\MathCore.                                              }
+{  Reduced port of Doom 3 (id Software): game\physics\Physics_Parametric.cpp:  }
+{  the extrapolations and interpolations of the position and of the angles,    }
+{  the master, the clip model and the push of a pusher (ClipPush through the   }
+{  host, isBlocked, GetBlockingEntity). No spline; SaveState and RestoreState  }
+{  are not ported. The curves are TIdExtrapolate and                           }
+{  TIdInterpolateAccelDecelLinear of Framework\Matematica\MathCore.            }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -27,17 +28,18 @@ interface
 uses
   System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Angles, DelphiDoom.MathCore.Float.Extrapolate,
   DelphiDoom.MathCore.Float.Interpolate.AccelDecelLinear, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.D3Game.Physics.Intf,
-  DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.PhysicsClip;
+  DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.PhysicsClip, DelphiDoom.D3Game.Push.Intf;
 
 type
   /// <summary>
   ///   idPhysics_Parametric: the position and the angles follow an extrapolation or an interpolation with acceleration
   ///   and deceleration over time, set by the owner (doors, movers). When the motion is over the body rests: the
   ///   entity stops thinking about physics. A body bound to a master (<c>SetMaster</c>) moves in the master's space:
-  ///   the local origin and angles are the ones that the curves give. No spline and no pushing (idPush is not ported:
-  ///   a pusher is never blocked).
+  ///   the local origin and angles are the ones that the curves give. A pusher (<c>SetPusher</c>) pushes what is in
+  ///   its way through the host (<c>ClipPush</c>, idPush); blocked, it stays where it was and says who blocked it
+  ///   (<c>ID3PushBlocking</c>). No spline.
   /// </summary>
-  TD3PhysicsParametric = class(TInterfacedObject, ID3Physics)
+  TD3PhysicsParametric = class(TInterfacedObject, ID3Physics, ID3PushBlocking)
   strict private
     FHost: TD3PhysicsHost;
     FTime: Integer;
@@ -57,6 +59,8 @@ type
     FHasMaster: Boolean;
     FOrientated: Boolean;
     FIsPusher: Boolean;
+    FPushFlags: Integer;
+    FBlockingEntityNumber: Integer;
     function TestIfAtRest: Boolean;
     procedure Rest;
   public
@@ -114,8 +118,10 @@ type
     function GetLocalAngles: TIdAngles;
     /// <summary>idPhysics_Parametric::GetAngles: the world angles (those of the axis for a pusher)</summary>
     function GetAngles: TIdAngles;
-    /// <summary>idPhysics_Parametric::SetPusher: a pusher's angles are those of its axis (nothing is ever pushed here)</summary>
-    procedure SetPusher;
+    /// <summary>idPhysics_Parametric::SetPusher( flags ): the body pushes what is in its way (flags PUSHFL_)</summary>
+    procedure SetPusher(const AFlags: Integer = 0);
+    /// <summary>idPhysics_Parametric::GetBlockingEntity: the number of the entity, -1 when not blocked</summary>
+    function GetBlockingEntityNumber: Integer;
     /// <summary>Binds the body to a master, or unbinds it</summary>
     procedure SetMaster(const AHasMaster, AOrientated: Boolean);
     /// <summary>True: this is a parametric physics</summary>
@@ -158,7 +164,8 @@ implementation
 
 uses
   DelphiDoom.MathCore.Float.Conversions, DelphiDoom.MathCore.Float.Curve.Arithmetic.Vec3,
-  DelphiDoom.MathCore.Float.Curve.Arithmetic.Angles, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.ClipConvert;
+  DelphiDoom.MathCore.Float.Curve.Arithmetic.Angles, DelphiDoom.Collision.Types, DelphiDoom.D3Game.Types,
+  DelphiDoom.D3Game.ClipConvert;
 
 constructor TD3PhysicsParametric.Create(const AHost: TD3PhysicsHost; const AMins, AMaxs: TIdVec3;
   const AClip: TD3Clip; const ASelf: TObject);
@@ -171,6 +178,7 @@ begin
   FMaxs := AMaxs;
   FTime := FHost.GetTime();
   FAtRest := -1;
+  FBlockingEntityNumber := -1;
   FOrigin.Zero;
   FLocalOrigin.Zero;
   FLinearExtrapolation := TIdExtrapolate<TIdVec3>.Create(TIdCurveVec3Arithmetic.Create);
@@ -287,9 +295,15 @@ begin
   Result := FAngles;
 end;
 
-procedure TD3PhysicsParametric.SetPusher;
+procedure TD3PhysicsParametric.SetPusher(const AFlags: Integer);
 begin
   FIsPusher := True;
+  FPushFlags := AFlags;
+end;
+
+function TD3PhysicsParametric.GetBlockingEntityNumber: Integer;
+begin
+  Result := FBlockingEntityNumber;
 end;
 
 function TD3PhysicsParametric.IsParametric: Boolean;
@@ -492,10 +506,18 @@ function TD3PhysicsParametric.Evaluate(const ATimeStepMSec, AEndTimeMSec: Intege
 var
   LOldOrigin: TIdVec3;
   LOldAxis: TIdMat3;
+  LOldLocalOrigin: TIdVec3;
+  LOldLocalAngles: TIdAngles;
+  LOldAngles: TIdAngles;
   LMasterOrigin: TIdVec3;
   LMasterAxis: TIdMat3;
+  LPushResults: TCollisionTrace;
 begin
+  FBlockingEntityNumber := -1;
+  LOldLocalOrigin := FLocalOrigin;
   LOldOrigin := FOrigin;
+  LOldLocalAngles := FLocalAngles;
+  LOldAngles := FAngles;
   LOldAxis := FAxis;
   FLocalOrigin.Zero;
   FLocalAngles.Zero;
@@ -526,9 +548,26 @@ begin
     else
       FOrigin := FOrigin + LMasterOrigin;
   end;
-  // a pusher would be clipped against what is in the way here (idPush::ClipPush is not ported: it never is)
   if FIsPusher then
+  begin
+    if Assigned(FHost.ClipPush) then
+    begin
+      LPushResults := Default(TCollisionTrace);
+      FHost.ClipPush(LPushResults, FPushFlags, LOldOrigin, LOldAxis, FOrigin, FAxis);
+      if LPushResults.Fraction < 1.0 then
+      begin
+        FClip.LinkClip(LOldOrigin, LOldAxis);
+        FLocalOrigin := LOldLocalOrigin;
+        FOrigin := LOldOrigin;
+        FLocalAngles := LOldLocalAngles;
+        FAngles := LOldAngles;
+        FAxis := LOldAxis;
+        FBlockingEntityNumber := LPushResults.C.EntityNum;
+        Exit(False);
+      end;
+    end;
     FAngles := TIdRotationConversions.MatToAngles(FAxis);
+  end;
   FClip.LinkClip(FOrigin, FAxis);
   FTime := AEndTimeMSec;
   if TestIfAtRest then
