@@ -38,9 +38,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit DelphiDoom.Engine.World.SpecRules;
+
+{$I Doom32.inc}
 
 interface
 
@@ -75,21 +75,21 @@ type
     /// <summary>How many adjoining sectors P_FindNextHighestFloor accepts</summary>
     class function AdjoiningSectorsLimit: integer; static;
     /// <summary>The tag of the sectors that the line refers to (Hexen: the first argument of the special)</summary>
-    class function LineSectorTag(line: Pline_t): integer; static;
+    class function LineSectorTag(ALine: Pline_t): integer; static;
     /// <summary>The special that a sector keeps once a light thinker has been spawned on it</summary>
-    class function SectorSpecialAfterLight(special: integer): integer; static;
+    class function SectorSpecialAfterLight(ASpecial: integer): integer; static;
     /// <summary>A light thinker is already running on the sector</summary>
-    class function LightingBusy(sec: Psector_t): boolean; static;
+    class function LightingBusy(ASec: Psector_t): boolean; static;
     /// <summary>The platform in stasis that a trigger of the toggle type wakes up (Heretic has no toggle platforms)</summary>
-    class function PlatIsToggle(_type: plattype_e): boolean; static;
+    class function PlatIsToggle(A_type: plattype_e): boolean; static;
     /// <summary>The next sector of the tag of the line, from secnum (-1 to start); false when there are no more</summary>
-    class function PlatNextSector(line: Pline_t; var secnum: integer): boolean; static;
+    class function PlatNextSector(ALine: Pline_t; var ASecnum: integer): boolean; static;
     /// <summary>A floor thinker is already running on the sector</summary>
-    class function PlatSectorBusy(sec: Psector_t): boolean; static;
+    class function PlatSectorBusy(ASec: Psector_t): boolean; static;
     /// <summary>The platform becomes the thinker of the floor of the sector</summary>
-    class procedure PlatAttach(sec: Psector_t; plat: Pplat_t); static;
+    class procedure PlatAttach(ASec: Psector_t; APlat: Pplat_t); static;
     /// <summary>The sector has no platform any more</summary>
-    class procedure PlatDetach(sec: Psector_t); static;
+    class procedure PlatDetach(ASec: Psector_t); static;
   end;
 
 type
@@ -97,7 +97,7 @@ type
   ///   The routines of this unit as static methods with the text and the names of the old free routines (issue #185,
   ///   wave 11): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
-  TSpecRoutines = class sealed
+  TSpecRoutines = class sealed // stile-ok: S05 nome storico condiviso con il progetto originale
   public
     //==============================================================================
     // P_InitPicAnims
@@ -144,7 +144,7 @@ type
     /// <summary>
     ///   Handles a line hit by a shot or impact: runs the line's gun-trigger special, including generalized linedefs.
     /// </summary>
-    class procedure P_ShootSpecialLine(thing: Pmobj_t; line: Pline_t); static;
+    class procedure P_ShootSpecialLine(AThing: Pmobj_t; ALine: Pline_t); static;
 
     //==============================================================================
     //
@@ -154,7 +154,7 @@ type
     /// <summary>
     ///   Handles a thing crossing the line with the given index by forwarding to the line pointer version.
     /// </summary>
-    class procedure P_CrossSpecialLine(linenum: integer; side: integer; thing: Pmobj_t); static;
+    class procedure P_CrossSpecialLine(ALinenum: integer; ASide: integer; AThing: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -165,7 +165,7 @@ type
     ///   Handles a thing crossing a special line: checks if it may trigger it and runs the walk-over special, including
     ///   generalized linedefs.
     /// </summary>
-    class procedure P_CrossSpecialLinePtr(line: Pline_t; side: integer; thing: Pmobj_t); static;
+    class procedure P_CrossSpecialLinePtr(ALine: Pline_t; ASide: integer; AThing: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -176,7 +176,7 @@ type
     ///   Per-tic effect of a special sector on a player standing on the floor: damage, secret discovery, and Strife
     ///   slime and push sectors.
     /// </summary>
-    class procedure P_PlayerInSpecialSector(player: Pplayer_t; const sector: Psector_t; const height: fixed_t); static;
+    class procedure P_PlayerInSpecialSector(APlayer: Pplayer_t; const ASector: Psector_t; const AHeight: fixed_t); static;
 
     //==============================================================================
     //
@@ -187,7 +187,7 @@ type
     ///   Tells whether the player holds the keys needed by a generalized locked door; Strife supports only any-key and
     ///   all-keys.
     /// </summary>
-    class function P_CanUnlockGenDoor(line: Pline_t; player: Pplayer_t): boolean; static;
+    class function P_CanUnlockGenDoor(ALine: Pline_t; APlayer: Pplayer_t): boolean; static;
   end;
 
 
@@ -250,7 +250,7 @@ uses
 // Animating textures and planes
 //
 type
-  anim_t = record
+  anim_t = record // stile-ok: S06 nome storico condiviso con il progetto originale
     istexture: boolean;
     picnum: integer;
     basepic: integer;
@@ -264,7 +264,7 @@ type
 //
 //      source animation definition
 //
-  animdef_t = record
+  animdef_t = record // stile-ok: S06 nome storico condiviso con il progetto originale
     istexture: boolean; // if false, it is a flat
     endname: string[8];
     startname: string[8];
@@ -275,7 +275,7 @@ type
   Panimdef_tArray = ^animdef_tArray;
 
   // for ANIMATED lump (BOOM compatibility)
-  wad_animdef_t = packed record
+  wad_animdef_t = packed record // stile-ok: S06 nome storico condiviso con il progetto originale
     istexture: byte; // if 0, it is a flat
     endname: array[0..8] of AnsiChar;
     startname: array[0..8] of AnsiChar;
@@ -364,40 +364,40 @@ type
 //==============================================================================
 class procedure TSpecRoutines.P_InitPicAnims;
 var
-  i: integer;
-  lump: integer;
-  len: integer;
-  wadanims: Pwad_animdef_tArray;
-  lanim: Panim_t;
-  ianimdef: Panimdef_t;
+  LI: integer;
+  LLump: integer;
+  LLen: integer;
+  LWadanims: Pwad_animdef_tArray;
+  LLanim: Panim_t;
+  LIanimdef: Panimdef_t;
 begin
 // JVAL
 // Check for 'ANIMATED' lump
   TSpecRulesData.animdefs := nil;
-  lump := TWadRoutines.W_CheckNumForName('ANIMATED');
-  if lump >= 0 then
+  LLump := TWadRoutines.W_CheckNumForName('ANIMATED');
+  if LLump >= 0 then
   begin
-    len := TWadRoutines.W_LumpLength(lump);
-    len := len div SizeOf(wad_animdef_t);
-    wadanims := TWadRoutines.W_CacheLumpNum(lump, PU_STATIC);
-    TSpecRulesData.animdefs := TZoneRoutines.Z_Malloc((len + 1) * SizeOf(animdef_t), PU_STATIC, nil);
-    TSpecRulesData.anims := TZoneRoutines.Z_Malloc((len + 1) * SizeOf(anim_t), PU_STATIC, nil);
-    ianimdef := @TSpecRulesData.animdefs[0];
-    for i := 0 to len - 1 do
+    LLen := TWadRoutines.W_LumpLength(LLump);
+    LLen := LLen div SizeOf(wad_animdef_t);
+    LWadanims := TWadRoutines.W_CacheLumpNum(LLump, PU_STATIC);
+    TSpecRulesData.animdefs := TZoneRoutines.Z_Malloc((LLen + 1) * SizeOf(animdef_t), PU_STATIC, nil);
+    TSpecRulesData.anims := TZoneRoutines.Z_Malloc((LLen + 1) * SizeOf(anim_t), PU_STATIC, nil);
+    LIanimdef := @TSpecRulesData.animdefs[0];
+    for LI := 0 to LLen - 1 do
     begin
-      ianimdef.istexture := wadanims[i].istexture <> 0;
-      ianimdef.endname := wadanims[i].endname;
-      ianimdef.startname := wadanims[i].startname;
-      ianimdef.speed := wadanims[i].speed;
-      inc(ianimdef);
+      LIanimdef.istexture := LWadanims[LI].istexture <> 0;
+      LIanimdef.endname := LWadanims[LI].endname;
+      LIanimdef.startname := LWadanims[LI].startname;
+      LIanimdef.speed := LWadanims[LI].speed;
+      inc(LIanimdef);
     end;
-    TZoneRoutines.Z_Free(wadanims);
-    ianimdef.istexture := false;
-    ianimdef.endname := '';
-    ianimdef.startname := '';
-    ianimdef.speed := 0;
+    TZoneRoutines.Z_Free(LWadanims);
+    LIanimdef.istexture := false;
+    LIanimdef.endname := '';
+    LIanimdef.startname := '';
+    LIanimdef.speed := 0;
   end;
-  if TSpecRulesData.animdefs = nil then
+  if not Assigned(TSpecRulesData.animdefs) then
   begin
     TSpecRulesData.animdefs := TZoneRoutines.Z_Malloc(SizeOf(fixedanimdefs), PU_STATIC, nil);
     TSpecRulesData.anims := TZoneRoutines.Z_Malloc((NUMFIXEDANIMDEFS + 1) * SizeOf(anim_t), PU_STATIC, nil);
@@ -407,50 +407,50 @@ begin
   //  Init animation
   TSpecRulesData.lastanim := 0;
 
-  ianimdef := @TSpecRulesData.animdefs[0];
-  while ianimdef.speed <> 0 do
+  LIanimdef := @TSpecRulesData.animdefs[0];
+  while LIanimdef.speed <> 0 do
   begin
-    lanim := @TSpecRulesData.anims[TSpecRulesData.lastanim];
+    LLanim := @TSpecRulesData.anims[TSpecRulesData.lastanim];
 
-    if ianimdef.istexture then
+    if LIanimdef.istexture then
     begin
       // different episode ?
-      if TRendererData.R_CheckTextureNumForName(string(ianimdef.startname)) = -1 then
+      if TRendererData.R_CheckTextureNumForName(string(LIanimdef.startname)) = -1 then
       begin
-        inc(ianimdef);
+        inc(LIanimdef);
         continue;
       end;
 
-      lanim.picnum := TRendererData.R_TextureNumForName(string(ianimdef.endname));
-      lanim.basepic := TRendererData.R_TextureNumForName(string(ianimdef.startname));
-      lanim.istexture := true;
-      lanim.numpics := lanim.picnum - lanim.basepic + 1;
+      LLanim.picnum := TRendererData.R_TextureNumForName(string(LIanimdef.endname));
+      LLanim.basepic := TRendererData.R_TextureNumForName(string(LIanimdef.startname));
+      LLanim.istexture := true;
+      LLanim.numpics := LLanim.picnum - LLanim.basepic + 1;
     end
     else
     begin
-      if TWadRoutines.W_CheckNumForName(string(ianimdef.startname)) = -1 then
+      if TWadRoutines.W_CheckNumForName(string(LIanimdef.startname)) = -1 then
       begin
-        inc(ianimdef);
+        inc(LIanimdef);
         continue;
       end;
 
-      lanim.picnum := TRendererData.R_FlatNumForName(string(ianimdef.endname));
-      lanim.basepic := TRendererData.R_FlatNumForName(string(ianimdef.startname));
-      lanim.istexture := false;
-      lanim.numpics := TRendererData.flats[lanim.picnum].lump - TRendererData.flats[lanim.basepic].lump + 1;
+      LLanim.picnum := TRendererData.R_FlatNumForName(string(LIanimdef.endname));
+      LLanim.basepic := TRendererData.R_FlatNumForName(string(LIanimdef.startname));
+      LLanim.istexture := false;
+      LLanim.numpics := TRendererData.flats[LLanim.picnum].lump - TRendererData.flats[LLanim.basepic].lump + 1;
       // JVAL
       // Create new flats as nessesary
-      for i := TRendererData.flats[lanim.basepic].lump to TRendererData.flats[lanim.picnum].lump do
-        TRendererData.R_NewFlatNumForLump(i);
+      for LI := TRendererData.flats[LLanim.basepic].lump to TRendererData.flats[LLanim.picnum].lump do
+        TRendererData.R_NewFlatNumForLump(LI);
     end;
 
-    if lanim.numpics < 2 then
+    if LLanim.numpics < 2 then
       I_Error('P_InitPicAnims(): bad cycle from %s to %s',
-        [ianimdef.startname, ianimdef.endname]);
+        [LIanimdef.startname, LIanimdef.endname]);
 
-    lanim.speed := ianimdef.speed;
+    LLanim.speed := LIanimdef.speed;
     inc(TSpecRulesData.lastanim);
-    inc(ianimdef);
+    inc(LIanimdef);
   end;
 
   TZoneRoutines.Z_Free(TSpecRulesData.animdefs);
@@ -472,44 +472,44 @@ end;
 // JVAL: Only AnyKey or AllKeys in Strife :(
 //
 //==============================================================================
-class function TSpecRoutines.P_CanUnlockGenDoor(line: Pline_t; player: Pplayer_t): boolean;
+class function TSpecRoutines.P_CanUnlockGenDoor(ALine: Pline_t; APlayer: Pplayer_t): boolean;
 begin
 
   // determine for each of lock type if player's keys are adequate
-  case (line.special and LockedKey) shr LockedKeyShift of
+  case (ALine.special and LockedKey) shr LockedKeyShift of
 
     Ord(AnyKey):
       begin
-        if not player.cards[Ord(key_BaseKey)] and
-           not player.cards[Ord(key_BlueCrystalKey)] and
-           not player.cards[Ord(key_BrassKey)] and
-           not player.cards[Ord(key_CatacombKey)] and
-           not player.cards[Ord(key_ChapelKey)] and
-           not player.cards[Ord(key_CoreKey)] and
-           not player.cards[Ord(key_FactoryKey)] and
-           not player.cards[Ord(key_GoldKey)] and
-           not player.cards[Ord(key_GovsKey)] and
-           not player.cards[Ord(key_IDBadge)] and
-           not player.cards[Ord(key_IDCard)] and
-           not player.cards[Ord(key_MaulerKey)] and
-           not player.cards[Ord(key_MilitaryID)] and
-           not player.cards[Ord(key_MineKey)] and
-           not player.cards[Ord(key_NewKey5)] and
-           not player.cards[Ord(key_OracleKey)] and
-           not player.cards[Ord(key_OrderKey)] and
-           not player.cards[Ord(key_Passcard)] and
-           not player.cards[Ord(key_Power1Key)] and
-           not player.cards[Ord(key_Power2Key)] and
-           not player.cards[Ord(key_Power3Key)] and
-           not player.cards[Ord(key_PrisonKey)] and
-           not player.cards[Ord(key_RedCrystalKey)] and
-           not player.cards[Ord(key_SecurityKey)] and
-           not player.cards[Ord(key_SeveredHand)] and
-           not player.cards[Ord(key_SilverKey)] and
-           not player.cards[Ord(key_WarehouseKey)] then
+        if not APlayer.cards[Ord(key_BaseKey)] and
+           not APlayer.cards[Ord(key_BlueCrystalKey)] and
+           not APlayer.cards[Ord(key_BrassKey)] and
+           not APlayer.cards[Ord(key_CatacombKey)] and
+           not APlayer.cards[Ord(key_ChapelKey)] and
+           not APlayer.cards[Ord(key_CoreKey)] and
+           not APlayer.cards[Ord(key_FactoryKey)] and
+           not APlayer.cards[Ord(key_GoldKey)] and
+           not APlayer.cards[Ord(key_GovsKey)] and
+           not APlayer.cards[Ord(key_IDBadge)] and
+           not APlayer.cards[Ord(key_IDCard)] and
+           not APlayer.cards[Ord(key_MaulerKey)] and
+           not APlayer.cards[Ord(key_MilitaryID)] and
+           not APlayer.cards[Ord(key_MineKey)] and
+           not APlayer.cards[Ord(key_NewKey5)] and
+           not APlayer.cards[Ord(key_OracleKey)] and
+           not APlayer.cards[Ord(key_OrderKey)] and
+           not APlayer.cards[Ord(key_Passcard)] and
+           not APlayer.cards[Ord(key_Power1Key)] and
+           not APlayer.cards[Ord(key_Power2Key)] and
+           not APlayer.cards[Ord(key_Power3Key)] and
+           not APlayer.cards[Ord(key_PrisonKey)] and
+           not APlayer.cards[Ord(key_RedCrystalKey)] and
+           not APlayer.cards[Ord(key_SecurityKey)] and
+           not APlayer.cards[Ord(key_SeveredHand)] and
+           not APlayer.cards[Ord(key_SilverKey)] and
+           not APlayer.cards[Ord(key_WarehouseKey)] then
         begin
-          player._message := ShortString(TStrifeTexts.PD_ANY); // Ty 03/27/98 - externalized
-          TSoundRoutines.S_StartSound(player.mo, Ord(sfx_oof));             // killough 3/20/98
+          APlayer._message := ShortString(TStrifeTexts.PD_ANY); // Ty 03/27/98 - externalized
+          TSoundRoutines.S_StartSound(APlayer.mo, Ord(sfx_oof));             // killough 3/20/98
           result := false;
           exit;
         end;
@@ -517,36 +517,36 @@ begin
 
     Ord(AllKeys):
       begin
-        if not player.cards[Ord(key_BaseKey)] or
-           not player.cards[Ord(key_BlueCrystalKey)] or
-           not player.cards[Ord(key_BrassKey)] or
-           not player.cards[Ord(key_CatacombKey)] or
-           not player.cards[Ord(key_ChapelKey)] or
-           not player.cards[Ord(key_CoreKey)] or
-           not player.cards[Ord(key_FactoryKey)] or
-           not player.cards[Ord(key_GoldKey)] or
-           not player.cards[Ord(key_GovsKey)] or
-           not player.cards[Ord(key_IDBadge)] or
-           not player.cards[Ord(key_IDCard)] or
-           not player.cards[Ord(key_MaulerKey)] or
-           not player.cards[Ord(key_MilitaryID)] or
-           not player.cards[Ord(key_MineKey)] or
-           not player.cards[Ord(key_NewKey5)] or
-           not player.cards[Ord(key_OracleKey)] or
-           not player.cards[Ord(key_OrderKey)] or
-           not player.cards[Ord(key_Passcard)] or
-           not player.cards[Ord(key_Power1Key)] or
-           not player.cards[Ord(key_Power2Key)] or
-           not player.cards[Ord(key_Power3Key)] or
-           not player.cards[Ord(key_PrisonKey)] or
-           not player.cards[Ord(key_RedCrystalKey)] or
-           not player.cards[Ord(key_SecurityKey)] or
-           not player.cards[Ord(key_SeveredHand)] or
-           not player.cards[Ord(key_SilverKey)] or
-           not player.cards[Ord(key_WarehouseKey)] then
+        if not APlayer.cards[Ord(key_BaseKey)] or
+           not APlayer.cards[Ord(key_BlueCrystalKey)] or
+           not APlayer.cards[Ord(key_BrassKey)] or
+           not APlayer.cards[Ord(key_CatacombKey)] or
+           not APlayer.cards[Ord(key_ChapelKey)] or
+           not APlayer.cards[Ord(key_CoreKey)] or
+           not APlayer.cards[Ord(key_FactoryKey)] or
+           not APlayer.cards[Ord(key_GoldKey)] or
+           not APlayer.cards[Ord(key_GovsKey)] or
+           not APlayer.cards[Ord(key_IDBadge)] or
+           not APlayer.cards[Ord(key_IDCard)] or
+           not APlayer.cards[Ord(key_MaulerKey)] or
+           not APlayer.cards[Ord(key_MilitaryID)] or
+           not APlayer.cards[Ord(key_MineKey)] or
+           not APlayer.cards[Ord(key_NewKey5)] or
+           not APlayer.cards[Ord(key_OracleKey)] or
+           not APlayer.cards[Ord(key_OrderKey)] or
+           not APlayer.cards[Ord(key_Passcard)] or
+           not APlayer.cards[Ord(key_Power1Key)] or
+           not APlayer.cards[Ord(key_Power2Key)] or
+           not APlayer.cards[Ord(key_Power3Key)] or
+           not APlayer.cards[Ord(key_PrisonKey)] or
+           not APlayer.cards[Ord(key_RedCrystalKey)] or
+           not APlayer.cards[Ord(key_SecurityKey)] or
+           not APlayer.cards[Ord(key_SeveredHand)] or
+           not APlayer.cards[Ord(key_SilverKey)] or
+           not APlayer.cards[Ord(key_WarehouseKey)] then
         begin
-          player._message := ShortString(TStrifeTexts.PD_ALL6); // Ty 03/27/98 - externalized
-          TSoundRoutines.S_StartSound(player.mo, Ord(sfx_oof));             // killough 3/20/98
+          APlayer._message := ShortString(TStrifeTexts.PD_ALL6); // Ty 03/27/98 - externalized
+          TSoundRoutines.S_StartSound(APlayer.mo, Ord(sfx_oof));             // killough 3/20/98
           result := false;
           exit;
         end;
@@ -569,9 +569,9 @@ end;
 //  to cross a line with a non 0 special.
 //
 //==============================================================================
-class procedure TSpecRoutines.P_CrossSpecialLine(linenum: integer; side: integer; thing: Pmobj_t);
+class procedure TSpecRoutines.P_CrossSpecialLine(ALinenum: integer; ASide: integer; AThing: Pmobj_t);
 begin
-  P_CrossSpecialLinePtr(@TSetupBaseRoutines.lines[linenum], side, thing);
+  P_CrossSpecialLinePtr(@TSetupBaseRoutines.lines[ALinenum], ASide, AThing);
 end;
 
 //==============================================================================
@@ -579,26 +579,26 @@ end;
 // P_CrossSpecialLinePtr
 //
 //==============================================================================
-class procedure TSpecRoutines.P_CrossSpecialLinePtr(line: Pline_t; side: integer; thing: Pmobj_t);
+class procedure TSpecRoutines.P_CrossSpecialLinePtr(ALine: Pline_t; ASide: integer; AThing: Pmobj_t);
 var
-  linefunc: linefunc_t;
-  ok: boolean;
-  map, spot: integer;
-  sidedef: Pside_t;
-  flag: Cardinal;
+  LLinefunc: linefunc_t;
+  LOk: boolean;
+  LMap, LSpot: integer;
+  LSidedef: Pside_t;
+  LFlag: Cardinal;
 begin
   // haleyjd 09/21/10: corpses and missiles cannot activate any cross-over
   // line types, *except* 182 (which is for the sake of missiles).
-  if (thing.flags and (MF_MISSILE or MF_CORPSE) <> 0) and (line.special <> 182) then
+  if (AThing.flags and (MF_MISSILE or MF_CORPSE) <> 0) and (ALine.special <> 182) then
     exit;
 
   //  Triggers that other things can activate
-  if thing.player = nil then
+  if not Assigned(AThing.player) then
   begin
-    ok := false;
+    LOk := false;
 
     // [STRIFE] Added several line types. Removed none.
-    case line.special of
+    case ALine.special of
       97,        // TELEPORT RETRIGGER
       185,       // haleyjd: [STRIFE] Silent Teleport (used for Converter)
       195,       // haleyjd: [STRIFE] Silent Teleport and Change Zombie
@@ -610,98 +610,98 @@ begin
       39,        // TELEPORT TRIGGER
       88,        // PLAT DOWN-WAIT-UP-STAY RETRIGGER
       4:         // RAISE DOOR
-         ok := true;
+         LOk := true;
     end;
-    if not ok then
+    if not LOk then
       exit;
   end;
 
   // pointer to line function is nil by default, set non-null if
   // line special is walkover generalized linedef type
-  linefunc := nil;
+  LLinefunc := nil;
 
   // check each range of generalized linedefs
-  if word(line.special) >= CGENFLOORBASE then
+  if word(ALine.special) >= CGENFLOORBASE then
   begin
-    if thing.player = nil then
-      if (line.special and gen_FloorChange <> 0) or (line.special and gen_FloorModel = 0) then
+    if not Assigned(AThing.player) then
+      if (ALine.special and gen_FloorChange <> 0) or (ALine.special and gen_FloorModel = 0) then
         exit;     // FloorModel is 'Allow Monsters' if FloorChange is 0
-    if line.tag = 0 then //jff 2/27/98 all walk generalized types require tag
+    if ALine.tag = 0 then //jff 2/27/98 all walk generalized types require tag
       exit;
-    linefunc := @TGenLineRoutines.EV_DoGenFloor;
+    LLinefunc := @TGenLineRoutines.EV_DoGenFloor;
   end
-  else if word(line.special) >= CGENCEILINGBASE then
+  else if word(ALine.special) >= CGENCEILINGBASE then
   begin
-    if thing.player = nil then
-      if (line.special and CeilingChange <> 0) or (line.special and CeilingModel = 0) then
+    if not Assigned(AThing.player) then
+      if (ALine.special and CeilingChange <> 0) or (ALine.special and CeilingModel = 0) then
         exit;     // CeilingModel is 'Allow Monsters' if CeilingChange is 0
-    if line.tag = 0 then //jff 2/27/98 all walk generalized types require tag
+    if ALine.tag = 0 then //jff 2/27/98 all walk generalized types require tag
       exit;
-    linefunc := @TGenLineRoutines.EV_DoGenCeiling;
+    LLinefunc := @TGenLineRoutines.EV_DoGenCeiling;
   end
-  else if word(line.special) >= CGENDOORBASE then
+  else if word(ALine.special) >= CGENDOORBASE then
   begin
-    if thing.player = nil then
+    if not Assigned(AThing.player) then
     begin
-      if line.special and DoorMonster = 0 then
+      if ALine.special and DoorMonster = 0 then
         exit;                    // monsters disallowed from this door
-      if line.flags and ML_SECRET <> 0 then // they can't open secret doors either
+      if ALine.flags and ML_SECRET <> 0 then // they can't open secret doors either
         exit;
     end;
-    if line.tag = 0 then //3/2/98 move outside the monster check
+    if ALine.tag = 0 then //3/2/98 move outside the monster check
       exit;
-    linefunc := @TGenLineRoutines.EV_DoGenDoor;
+    LLinefunc := @TGenLineRoutines.EV_DoGenDoor;
   end
-  else if word(line.special) >= CGENLOCKEDBASE then
+  else if word(ALine.special) >= CGENLOCKEDBASE then
   begin
-    if thing.player = nil then
+    if not Assigned(AThing.player) then
       exit;                     // monsters disallowed from unlocking doors
-    if (line.special and TriggerType = Ord(WalkOnce)) or (line.special and TriggerType = Ord(WalkMany)) then
+    if (ALine.special and TriggerType = Ord(WalkOnce)) or (ALine.special and TriggerType = Ord(WalkMany)) then
     begin //jff 4/1/98 check for being a walk type before reporting door type
-      if not P_CanUnlockGenDoor(line, thing.player) then
+      if not P_CanUnlockGenDoor(ALine, AThing.player) then
         exit;
     end
     else
       exit;
-    linefunc := @TGenLineRoutines.EV_DoGenLockedDoor;
+    LLinefunc := @TGenLineRoutines.EV_DoGenLockedDoor;
   end
-  else if word(line.special) >= CGENLIFTBASE then
+  else if word(ALine.special) >= CGENLIFTBASE then
   begin
-    if thing.player = nil then
-      if line.special and LiftMonster = 0 then
+    if not Assigned(AThing.player) then
+      if ALine.special and LiftMonster = 0 then
         exit; // monsters disallowed
-    if line.tag = 0 then //jff 2/27/98 all walk generalized types require tag
+    if ALine.tag = 0 then //jff 2/27/98 all walk generalized types require tag
       exit;
-    linefunc := @TGenLineRoutines.EV_DoGenLift;
+    LLinefunc := @TGenLineRoutines.EV_DoGenLift;
   end
-  else if word(line.special) >= CGENSTAIRSBASE then
+  else if word(ALine.special) >= CGENSTAIRSBASE then
   begin
-    if thing.player = nil then
-      if line.special and StairMonster = 0 then
+    if not Assigned(AThing.player) then
+      if ALine.special and StairMonster = 0 then
         exit; // monsters disallowed
-    if line.tag = 0 then //jff 2/27/98 all walk generalized types require tag
+    if ALine.tag = 0 then //jff 2/27/98 all walk generalized types require tag
       exit;
-    linefunc := @TGenLineRoutines.EV_DoGenStairs;
+    LLinefunc := @TGenLineRoutines.EV_DoGenStairs;
   end;
 
-  if Assigned(linefunc) then // if it was a valid generalized type
+  if Assigned(LLinefunc) then // if it was a valid generalized type
   begin
-    case (line.special and TriggerType) shr TriggerTypeShift of
+    case (ALine.special and TriggerType) shr TriggerTypeShift of
       Ord(WalkOnce):
         begin
-          if linefunc(line) <> 0 then
-            line.special := 0;    // clear special if a walk once type
+          if LLinefunc(ALine) <> 0 then
+            ALine.special := 0;    // clear special if a walk once type
         end;
       Ord(WalkMany):
         begin
-          linefunc(line);
+          LLinefunc(ALine);
         end;
     end;
     exit;
   end;
 
   // Note: could use some const's here.
-  case line.special of
+  case ALine.special of
     //
     // TRIGGERS.
     // All from here to RETRIGGERS.
@@ -709,13 +709,13 @@ begin
     230:
       begin
         // haleyjd 09/21/10: [STRIFE] W1 Open Door if Quest
-        sidedef := @TSetupBaseRoutines.sides[line.sidenum[0]];
-        flag := (sidedef.rowoffset div FRACUNIT) - 1;
+        LSidedef := @TSetupBaseRoutines.sides[ALine.sidenum[0]];
+        LFlag := (LSidedef.rowoffset div FRACUNIT) - 1;
 
-        if Pplayer_t(thing.player).questflags and TDelphiRoutines._SHLW(1, flag) <> 0 then
+        if Pplayer_t(AThing.player).questflags and TDelphiRoutines._SHLW(1, LFlag) <> 0 then
         begin
-          TDoorRoutines.EV_DoDoor(line, vld_open);
-          line.special := 0;
+          TDoorRoutines.EV_DoDoor(ALine, vld_open);
+          ALine.special := 0;
         end;
       end;
 
@@ -723,20 +723,20 @@ begin
     2:
       begin
         // Open Door - [STRIFE] Verified unmodified.
-        TDoorRoutines.EV_DoDoor(line, vld_open);
-        line.special := 0;
+        TDoorRoutines.EV_DoDoor(ALine, vld_open);
+        ALine.special := 0;
       end;
 
     227:
       begin
         // haleyjd 09/21/10: [STRIFE] W1 Close Door if Quest
-        sidedef := @TSetupBaseRoutines.sides[line.sidenum[0]];
-        flag := (sidedef.rowoffset div FRACUNIT) - 1;
+        LSidedef := @TSetupBaseRoutines.sides[ALine.sidenum[0]];
+        LFlag := (LSidedef.rowoffset div FRACUNIT) - 1;
 
-        if Pplayer_t(thing.player).questflags and TDelphiRoutines._SHLW(1, flag) <> 0 then
+        if Pplayer_t(AThing.player).questflags and TDelphiRoutines._SHLW(1, LFlag) <> 0 then
         begin
-          TDoorRoutines.EV_DoDoor(line, vld_close);
-          line.special := 0;
+          TDoorRoutines.EV_DoDoor(ALine, vld_close);
+          ALine.special := 0;
         end;
       end;
 
@@ -744,135 +744,135 @@ begin
     3:
       begin
         // Close Door - [STRIFE] Verified unmodified.
-        TDoorRoutines.EV_DoDoor(line, vld_close);
-        line.special := 0;
+        TDoorRoutines.EV_DoDoor(ALine, vld_close);
+        ALine.special := 0;
       end;
 
     4:
       begin
         // Raise Door - [STRIFE] Verified unmodified.
-        TDoorRoutines.EV_DoDoor(line, vld_normal);
-        line.special := 0;
+        TDoorRoutines.EV_DoDoor(ALine, vld_normal);
+        ALine.special := 0;
       end;
 
     5:
       begin
         // Raise Floor - [STRIFE] Verified unmodified.
-        TFloorRoutines.EV_DoFloor(line, raiseFloor);
-        line.special := 0;
+        TFloorRoutines.EV_DoFloor(ALine, raiseFloor);
+        ALine.special := 0;
       end;
 
     6:
       begin
         // Fast Ceiling Crush & Raise - [STRIFE] Verified unmodified.
-        TCeilingRoutines.EV_DoCeiling(line, fastCrushAndRaise);
-        line.special := 0;
+        TCeilingRoutines.EV_DoCeiling(ALine, fastCrushAndRaise);
+        ALine.special := 0;
       end;
 
     8:
       begin
         // Build Stairs - [STRIFE] Verified unmodified.
-        TFloorRoutines.EV_BuildStairs(line, build8);
-        line.special := 0;
+        TFloorRoutines.EV_BuildStairs(ALine, build8);
+        ALine.special := 0;
       end;
 
     10:
       begin
         // PlatDownWaitUp - [STRIFE] Verified unmodified.
-        TPlatRoutines.EV_DoPlat(line, downWaitUpStay, 0);
-        line.special := 0;
+        TPlatRoutines.EV_DoPlat(ALine, downWaitUpStay, 0);
+        ALine.special := 0;
       end;
 
     12:
       begin
         // Light Turn On - brightest near - [STRIFE] Verified unmodified.
-        TLightRoutines.EV_LightTurnOn(line, 0);
-        line.special := 0;
+        TLightRoutines.EV_LightTurnOn(ALine, 0);
+        ALine.special := 0;
       end;
 
     13:
       begin
         // Light Turn On 255 - [STRIFE] Verified unmodified.
-        TLightRoutines.EV_LightTurnOn(line, 255);
-        line.special := 0;
+        TLightRoutines.EV_LightTurnOn(ALine, 255);
+        ALine.special := 0;
       end;
 
     16:
       begin
         // Close Door 30 - [STRIFE] Verified unmodified.
-        TDoorRoutines.EV_DoDoor(line, vld_close30ThenOpen);
-        line.special := 0;
+        TDoorRoutines.EV_DoDoor(ALine, vld_close30ThenOpen);
+        ALine.special := 0;
       end;
 
     17:
       begin
         // Start Light Strobing - [STRIFE] Verified unmodified.
-        TLightRoutines.EV_StartLightStrobing(line);
-        line.special := 0;
+        TLightRoutines.EV_StartLightStrobing(ALine);
+        ALine.special := 0;
       end;
 
     19:
       begin
         // Lower Floor - [STRIFE] Verified unmodified.
-        TFloorRoutines.EV_DoFloor(line, lowerFloor);
-        line.special := 0;
+        TFloorRoutines.EV_DoFloor(ALine, lowerFloor);
+        ALine.special := 0;
       end;
 
     22:
       begin
         // villsa [STRIFE] Verified unmodified.
         // Raise floor to nearest height and change texture
-        TPlatRoutines.EV_DoPlat(line, raiseToNearestAndChange, 0);
-        line.special := 0;
+        TPlatRoutines.EV_DoPlat(ALine, raiseToNearestAndChange, 0);
+        ALine.special := 0;
       end;
 
     25:
       begin
         // Ceiling Crush and Raise - [STRIFE] Verified unmodified.
-        TCeilingRoutines.EV_DoCeiling(line, crushAndRaise);
-        line.special := 0;
+        TCeilingRoutines.EV_DoCeiling(ALine, crushAndRaise);
+        ALine.special := 0;
       end;
 
     30:
       begin
         // Raise floor to shortest texture height - [STRIFE] Verified unmodified.
         //  on either side of lines.
-        TFloorRoutines.EV_DoFloor(line, raiseToTexture);
-        line.special := 0;
+        TFloorRoutines.EV_DoFloor(ALine, raiseToTexture);
+        ALine.special := 0;
       end;
 
     35:
       begin
         // Lights Very Dark - [STRIFE] Verified unmodified.
-        TLightRoutines.EV_LightTurnOn(line, 35);
-        line.special := 0;
+        TLightRoutines.EV_LightTurnOn(ALine, 35);
+        ALine.special := 0;
       end;
 
     36:
       begin
         // Lower Floor (TURBO) - [STRIFE] Verified unmodified.
-        TFloorRoutines.EV_DoFloor(line, turboLower);
-        line.special := 0;
+        TFloorRoutines.EV_DoFloor(ALine, turboLower);
+        ALine.special := 0;
       end;
 
     37:
       begin
         // LowerAndChange - [STRIFE] Verified unmodified.
-        TFloorRoutines.EV_DoFloor(line, lowerAndChange);
-        line.special := 0;
+        TFloorRoutines.EV_DoFloor(ALine, lowerAndChange);
+        ALine.special := 0;
       end;
 
     193:
       begin
         // haleyjd 09/21/10: [STRIFE] W1 Floor Lower to Lowest if Quest
-        sidedef := @TSetupBaseRoutines.sides[line.sidenum[0]];
-        flag := (sidedef.rowoffset div FRACUNIT) - 1; // note is fixed_t
+        LSidedef := @TSetupBaseRoutines.sides[ALine.sidenum[0]];
+        LFlag := (LSidedef.rowoffset div FRACUNIT) - 1; // note is fixed_t
 
         // must have the questflag indicated in the line's y offset
-        if Pplayer_t(thing.player).questflags and TDelphiRoutines._SHLW(1, flag) <> 0 then
+        if Pplayer_t(AThing.player).questflags and TDelphiRoutines._SHLW(1, LFlag) <> 0 then
         begin
-          TFloorRoutines.EV_DoFloor(line, lowerFloorToLowest);
-          line.special := 0;
+          TFloorRoutines.EV_DoFloor(ALine, lowerFloorToLowest);
+          ALine.special := 0;
         end;
       end;
 
@@ -880,108 +880,108 @@ begin
     38:
       begin
         // Lower Floor To Lowest - [STRIFE] Verified unmodified.
-        TFloorRoutines.EV_DoFloor(line, lowerFloorToLowest);
-        line.special := 0;
+        TFloorRoutines.EV_DoFloor(ALine, lowerFloorToLowest);
+        ALine.special := 0;
       end;
 
     39:
       begin
         // TELEPORT! - [STRIFE] Verified unmodified (except for 0 flags param)
-        TTeleportRoutines.EV_Teleport(line, side, thing, TF_NORMAL);
-        line.special := 0;
+        TTeleportRoutines.EV_Teleport(ALine, ASide, AThing, TF_NORMAL);
+        ALine.special := 0;
       end;
 
     44:
       begin
         // Ceiling Crush - [STRIFE] Verified unmodified.
-        TCeilingRoutines.EV_DoCeiling(line, lowerAndCrush);
-        line.special := 0;
+        TCeilingRoutines.EV_DoCeiling(ALine, lowerAndCrush);
+        ALine.special := 0;
       end;
 
     52:
       begin
         // EXIT! - haleyjd 09/21/10: [STRIFE] Exit to level tag/100
-        TGameRoutines.G_ExitLevel(line.tag div 100);
+        TGameRoutines.G_ExitLevel(ALine.tag div 100);
       end;
 
     53:
       begin
         // Perpetual Platform Raise - [STRIFE] Verified unmodified.
-        TPlatRoutines.EV_DoPlat(line, perpetualRaise, 0);
-        line.special := 0;
+        TPlatRoutines.EV_DoPlat(ALine, perpetualRaise, 0);
+        ALine.special := 0;
       end;
 
     54:
       begin
         // Platform Stop - [STRIFE] Verified unmodified.
-        TPlatRoutines.EV_StopPlat(line);
-        line.special := 0;
+        TPlatRoutines.EV_StopPlat(ALine);
+        ALine.special := 0;
       end;
 
     56:
       begin
         // Raise Floor Crush - [STRIFE] Verified unmodified.
-        TFloorRoutines.EV_DoFloor(line, raiseFloorCrush);
-        line.special := 0;
+        TFloorRoutines.EV_DoFloor(ALine, raiseFloorCrush);
+        ALine.special := 0;
       end;
 
     57:
       begin
         // Ceiling Crush Stop - [STRIFE] Verified unmodified.
-        TCeilingRoutines.EV_CeilingCrushStop(line);
-        line.special := 0;
+        TCeilingRoutines.EV_CeilingCrushStop(ALine);
+        ALine.special := 0;
       end;
 
     58:
       begin
         // [STRIFE] raiseFloor24 was modified into raiseFloor64
         // Raise Floor 64
-        TFloorRoutines.EV_DoFloor(line, raiseFloor64);
-        line.special := 0;
+        TFloorRoutines.EV_DoFloor(ALine, raiseFloor64);
+        ALine.special := 0;
       end;
 
     59:
       begin
         // Raise Floor 24 And Change - [STRIFE] Verified unmodified.
-        TFloorRoutines.EV_DoFloor(line, raiseFloor24AndChange);
-        line.special := 0;
+        TFloorRoutines.EV_DoFloor(ALine, raiseFloor24AndChange);
+        ALine.special := 0;
       end;
 
     104:
       begin
         // Turn lights off in sector(tag) - [STRIFE] Verified unmodified.
-        TLightRoutines.EV_TurnTagLightsOff(line);
-        line.special := 0;
+        TLightRoutines.EV_TurnTagLightsOff(ALine);
+        ALine.special := 0;
       end;
 
     108:
       begin
         // Blazing Door Raise (faster than TURBO!) - [STRIFE] Verified unmodified.
-        TDoorRoutines.EV_DoDoor(line, vld_blazeRaise);
-        line.special := 0;
+        TDoorRoutines.EV_DoDoor(ALine, vld_blazeRaise);
+        ALine.special := 0;
       end;
 
     109:
       begin
         // Blazing Door Open (faster than TURBO!) - [STRIFE] Verified unmodified.
-        TDoorRoutines.EV_DoDoor(line, vld_blazeOpen);
-        line.special := 0;
+        TDoorRoutines.EV_DoDoor(ALine, vld_blazeOpen);
+        ALine.special := 0;
       end;
 
     100:
       begin
         // Build Stairs Turbo 16 - [STRIFE] Verified unmodified.
-        TFloorRoutines.EV_BuildStairs(line, turbo16);
-        line.special := 0;
+        TFloorRoutines.EV_BuildStairs(ALine, turbo16);
+        ALine.special := 0;
       end;
 
     197:
       begin
         // haleyjd 09/21/10: [STRIFE] Blazing Door Close if Has Sigil B
-        if Pplayer_t(thing.player).sigiltype > 0 then
+        if Pplayer_t(AThing.player).sigiltype > 0 then
         begin
-          TDoorRoutines.EV_DoDoor(line, vld_blazeClose);
-          line.special := 0;
+          TDoorRoutines.EV_DoDoor(ALine, vld_blazeClose);
+          ALine.special := 0;
         end;
       end;
 
@@ -989,23 +989,23 @@ begin
     110:
       begin
         // Blazing Door Close (faster than TURBO!) - [STRIFE] Verified unmodified.
-        TDoorRoutines.EV_DoDoor(line, vld_blazeClose);
-        line.special := 0;
+        TDoorRoutines.EV_DoDoor(ALine, vld_blazeClose);
+        ALine.special := 0;
       end;
 
     119:
       begin
         // Raise floor to nearest surr. floor - [STRIFE] Verified unmodified.
-        TFloorRoutines.EV_DoFloor(line, raiseFloorToNearest);
-        line.special := 0;
+        TFloorRoutines.EV_DoFloor(ALine, raiseFloorToNearest);
+        ALine.special := 0;
       end;
 
     121:
       begin
         // villsa [STRIFE] Verified unmodified.
         // Blazing PlatDownWaitUpStay
-        TPlatRoutines.EV_DoPlat(line, blazeDWUS, 0);
-        line.special := 0;
+        TPlatRoutines.EV_DoPlat(ALine, blazeDWUS, 0);
+        ALine.special := 0;
       end;
 
     124:
@@ -1019,53 +1019,53 @@ begin
       begin
         // TELEPORT MonsterONLY - [STRIFE] Verified unmodified
         //    (except for 0 flags parameter)
-        if thing.player = nil then
+        if not Assigned(AThing.player) then
         begin
-          TTeleportRoutines.EV_Teleport(line, side, thing, TF_NORMAL);
-          line.special := 0;
+          TTeleportRoutines.EV_Teleport(ALine, ASide, AThing, TF_NORMAL);
+          ALine.special := 0;
         end;
       end;
 
     130:
       begin
         // Raise Floor Turbo - [STRIFE] Verified unmodified.
-        TFloorRoutines.EV_DoFloor(line, raiseFloorTurbo);
-        line.special := 0;
+        TFloorRoutines.EV_DoFloor(ALine, raiseFloorTurbo);
+        ALine.special := 0;
       end;
 
     141:
       begin
         // Silent Ceiling Crush & Raise - [STRIFE] Verified unmodified.
-        TCeilingRoutines.EV_DoCeiling(line, silentCrushAndRaise);
-        line.special := 0;
+        TCeilingRoutines.EV_DoCeiling(ALine, silentCrushAndRaise);
+        ALine.special := 0;
       end;
 
     174:
       begin
         // villsa [STRIFE] Split Open
-        TDoorRoutines.EV_DoDoor(line, vld_splitOpen);
-        line.special := 0;
+        TDoorRoutines.EV_DoDoor(ALine, vld_splitOpen);
+        ALine.special := 0;
       end;
 
     183:
       begin
         // villsa [STRIFE] Split Raise Nearest
-        TDoorRoutines.EV_DoDoor(line, vld_splitRaiseNearest);
-        line.special := 0;
+        TDoorRoutines.EV_DoDoor(ALine, vld_splitRaiseNearest);
+        ALine.special := 0;
       end;
 
     178:
       begin
         // haleyjd 09/24/10: [STRIFE] W1 Build Stairs Down 16
-        TFloorRoutines.EV_BuildStairs(line, buildDown16);
-        line.special := 0;
+        TFloorRoutines.EV_BuildStairs(ALine, buildDown16);
+        ALine.special := 0;
       end;
 
     179:
       begin
         // haleyjd 09/25/10: [STRIFE] W1 Ceiling Lower to Floor
-        TCeilingRoutines.EV_DoCeiling(line, lowerToFloor);
-        line.special := 0;
+        TCeilingRoutines.EV_DoCeiling(ALine, lowerToFloor);
+        ALine.special := 0;
       end;
 
     182:
@@ -1073,22 +1073,22 @@ begin
         // haleyjd 09/21/10: [STRIFE] Break Glass
         // 182 is a unique linetype in that it is both a G1 and a W1 linetype,
         // but only missiles may activate it as a W1 type.
-        if thing.flags and MF_MISSILE <> 0 then
-          TSwitchRoutines.P_ChangeSwitchTexture(line, true); // why 1? it will be cleared anyway.
+        if AThing.flags and MF_MISSILE <> 0 then
+          TSwitchRoutines.P_ChangeSwitchTexture(ALine, true); // why 1? it will be cleared anyway.
       end;
 
     187:
       begin
         // haleyjd 09/21/10: [STRIFE] W1 Clear Force Fields if Quest
-        sidedef := @TSetupBaseRoutines.sides[line.sidenum[0]];
-        flag := (sidedef.rowoffset div FRACUNIT) - 1; // note is fixed_t
+        LSidedef := @TSetupBaseRoutines.sides[ALine.sidenum[0]];
+        LFlag := (LSidedef.rowoffset div FRACUNIT) - 1; // note is fixed_t
 
         // must have the questflag indicated in the line's y offset
-        if Pplayer_t(thing.player).questflags and TDelphiRoutines._SHLW(1, flag) <> 0 then
+        if Pplayer_t(AThing.player).questflags and TDelphiRoutines._SHLW(1, LFlag) <> 0 then
         begin
           // Do it!
-          TDoorRoutines.EV_ClearForceFields(line);
-          line.special := 0;
+          TDoorRoutines.EV_ClearForceFields(ALine);
+          ALine.special := 0;
         end;
       end;
 
@@ -1096,30 +1096,30 @@ begin
       begin
         // haleyjd 09/21/10: [STRIFE] W1 Open Door if Quest 16 (Gate Mechanism
         // Destroyed)
-        if Pplayer_t(thing.player).questflags and QF_QUEST16 <> 0 then
+        if Pplayer_t(AThing.player).questflags and QF_QUEST16 <> 0 then
         begin
-          TDoorRoutines.EV_DoDoor(line, vld_open);
-          line.special := 0;
+          TDoorRoutines.EV_DoDoor(ALine, vld_open);
+          ALine.special := 0;
         end;
       end;
 
     196:
       begin
         // haleyjd 09/26/10: [STRIFE] W1 Floor Lower to Lowest if Sigil Type > 0
-        if Pplayer_t(thing.player).sigiltype > 0 then
+        if Pplayer_t(AThing.player).sigiltype > 0 then
         begin
-            TFloorRoutines.EV_DoFloor(line, lowerFloorToLowest);
-            line.special := 0;
+            TFloorRoutines.EV_DoFloor(ALine, lowerFloorToLowest);
+            ALine.special := 0;
         end;
       end;
 
     200:
       begin
         // haleyjd 09/21/10: [STRIFE] W1 Open Door if Sigil Owned
-        if Pplayer_t(thing.player).weaponowned[Ord(wp_sigil)] then
+        if Pplayer_t(AThing.player).weaponowned[Ord(wp_sigil)] then
         begin
-          TDoorRoutines.EV_DoDoor(line, vld_open);
-          line.special := 0;
+          TDoorRoutines.EV_DoDoor(ALine, vld_open);
+          ALine.special := 0;
         end;
       end;
 
@@ -1127,23 +1127,23 @@ begin
     202:
       begin
         // haleyjd 09/21/10: [STRIFE] W1 Voiced Objective (First Side Only)
-        if (side <> 1) or (line.special = 202) then
+        if (ASide <> 1) or (ALine.special = 202) then
           // haleyjd 09/21/10: [STRIFE] W1 Voiced Objective (Tag = VOC/LOG #)
           // must be consoleplayer
-          if thing.player = @TGameSession.Players[TGameSession.ConsolePlayer] then
+          if AThing.player = @TGameSession.Players[TGameSession.ConsolePlayer] then
             // must have comm unit
-            if Pplayer_t(thing.player).powers[Ord(pw_communicator)] <> 0 then
+            if Pplayer_t(AThing.player).powers[Ord(pw_communicator)] <> 0 then
             begin
               // load voice
-              TSoundRoutines.S_StartVoice('VOC' + TDelphiRoutines.itoa(line.tag));
+              TSoundRoutines.S_StartVoice('VOC' + TDelphiRoutines.itoa(ALine.tag));
 
               // load objective
-              TDialogRoutines.P_GiveObjective('LOG' + TDelphiRoutines.itoa(line.tag), 0);
+              TDialogRoutines.P_GiveObjective('LOG' + TDelphiRoutines.itoa(ALine.tag), 0);
 
               // Put up a message
-              Pplayer_t(thing.player)._message := TDehMainRoutines.DEH_GetString('Incoming Message...');
+              Pplayer_t(AThing.player)._message := TDehMainRoutines.DEH_GetString('Incoming Message...');
 
-              line.special := 0;
+              ALine.special := 0;
             end;
       end;
 
@@ -1152,31 +1152,31 @@ begin
         // haleyjd 09/21/10: [STRIFE] W1 Voiced Objective if Flamethrower????
         // I don't think this is actually used anywhere o_O
         // must be player 1...
-        if thing.player = @TGameSession.Players[0] then
+        if AThing.player = @TGameSession.Players[0] then
           // must have comm unit
-          if Pplayer_t(thing.player).powers[Ord(pw_communicator)] <> 0 then
+          if Pplayer_t(AThing.player).powers[Ord(pw_communicator)] <> 0 then
             // must have... the flamethrower?!
-            if Pplayer_t(thing.player).weaponowned[Ord(wp_flame)] then
+            if Pplayer_t(AThing.player).weaponowned[Ord(wp_flame)] then
             begin
               // load voice
-              TSoundRoutines.S_StartVoice('VOC' + TDelphiRoutines.itoa(line.tag));
+              TSoundRoutines.S_StartVoice('VOC' + TDelphiRoutines.itoa(ALine.tag));
 
               // load objective
-              TDialogRoutines.P_GiveObjective('LOG' + TDelphiRoutines.itoa(line.tag), 0);
+              TDialogRoutines.P_GiveObjective('LOG' + TDelphiRoutines.itoa(ALine.tag), 0);
 
               // Put up a message
-              Pplayer_t(thing.player)._message := TDehMainRoutines.DEH_GetString('Incoming Message from BlackBird...');
-              line.special := 0;
+              Pplayer_t(AThing.player)._message := TDehMainRoutines.DEH_GetString('Incoming Message from BlackBird...');
+              ALine.special := 0;
             end;
       end;
 
     212:
       begin
         // haleyjd 09/25/10: [STRIFE] W1 Floor Lower to Lowest if Have Flamethrower
-        if Pplayer_t(thing.player).weaponowned[Ord(wp_flame)] then
+        if Pplayer_t(AThing.player).weaponowned[Ord(wp_flame)] then
         begin
-            TFloorRoutines.EV_DoFloor(line, lowerFloorToLowest);
-            line.special := 0;
+            TFloorRoutines.EV_DoFloor(ALine, lowerFloorToLowest);
+            ALine.special := 0;
         end;
       end;
 
@@ -1184,45 +1184,45 @@ begin
       begin
         // haleyjd 09/21/10: [STRIFE] W1 Voiced Objective if Quest (Tag/100, Tag%100)
         // must be player 1...
-        if thing.player = @TGameSession.Players[0] then
+        if AThing.player = @TGameSession.Players[0] then
           // must have comm unit
-          if Pplayer_t(thing.player).powers[Ord(pw_communicator)] <> 0 then
-            if (line.tag = 0) or
-               (Pplayer_t(thing.player).questflags and TDelphiRoutines._SHLW(1, line.tag mod 100 - 1) <> 0) then // test for questflag
+          if Pplayer_t(AThing.player).powers[Ord(pw_communicator)] <> 0 then
+            if (ALine.tag = 0) or
+               (Pplayer_t(AThing.player).questflags and TDelphiRoutines._SHLW(1, ALine.tag mod 100 - 1) <> 0) then // test for questflag
             begin
               // start voice
-              TSoundRoutines.S_StartVoice('VOC' + TDelphiRoutines.itoa(line.tag div 100));
+              TSoundRoutines.S_StartVoice('VOC' + TDelphiRoutines.itoa(ALine.tag div 100));
 
               // give objective
-              TDialogRoutines.P_GiveObjective('LOG' + TDelphiRoutines.itoa(line.tag div 100), 0);
+              TDialogRoutines.P_GiveObjective('LOG' + TDelphiRoutines.itoa(ALine.tag div 100), 0);
 
               // Put up a message
-              Pplayer_t(thing.player)._message := TDehMainRoutines.DEH_GetString('Incoming Message from BlackBird...');
-              line.special := 0;
+              Pplayer_t(AThing.player)._message := TDehMainRoutines.DEH_GetString('Incoming Message from BlackBird...');
+              ALine.special := 0;
             end;
       end;
 
     204:
       begin
         // haleyjd 09/21/10: [STRIFE] W1 Change Music (unused!)
-        if thing.player = @TGameSession.Players[0] then
+        if AThing.player = @TGameSession.Players[0] then
         begin
-          TSoundRoutines.S_ChangeMusic(line.tag, true);
-          line.special := 0;
+          TSoundRoutines.S_ChangeMusic(ALine.tag, true);
+          ALine.special := 0;
         end;
       end;
 
     228:
       begin
         // haleyjd 09/21/10: [STRIFE] W1 Entity Voice?
-        if Pplayer_t(thing.player).questflags and QF_QUEST24 <> 0 then // Not killed Macil??? // STRIFE-TODO: verify...
+        if Pplayer_t(AThing.player).questflags and QF_QUEST24 <> 0 then // Not killed Macil??? // STRIFE-TODO: verify...
         begin
-          if Pplayer_t(thing.player).questflags and QF_QUEST28 = 0 then // ????? STRIFE-TODO
+          if Pplayer_t(AThing.player).questflags and QF_QUEST28 = 0 then // ????? STRIFE-TODO
             TSoundRoutines.S_StartVoice('VOC128')
           else
             TSoundRoutines.S_StartVoice('VOC130');
 
-          line.special := 0;
+          ALine.special := 0;
         end;
       end;
 
@@ -1232,138 +1232,138 @@ begin
     72:
       begin
         // Ceiling Crush - [STRIFE] Verified unmodified.
-        TCeilingRoutines.EV_DoCeiling(line, lowerAndCrush);
+        TCeilingRoutines.EV_DoCeiling(ALine, lowerAndCrush);
       end;
 
     73:
       begin
         // Ceiling Crush and Raise - [STRIFE] Verified unmodified.
-        TCeilingRoutines.EV_DoCeiling(line, crushAndRaise);
+        TCeilingRoutines.EV_DoCeiling(ALine, crushAndRaise);
       end;
 
     74:
       begin
         // Ceiling Crush Stop - [STRIFE] Verified unmodified.
-        TCeilingRoutines.EV_CeilingCrushStop(line);
+        TCeilingRoutines.EV_CeilingCrushStop(ALine);
       end;
 
     75:
       begin
         // Close Door - [STRIFE] Verified unmodified.
-        TDoorRoutines.EV_DoDoor(line, vld_close);
+        TDoorRoutines.EV_DoDoor(ALine, vld_close);
       end;
 
     76:
       begin
         // Close Door 30 - [STRIFE] Verified unmodified.
-        TDoorRoutines.EV_DoDoor(line, vld_close30ThenOpen);
+        TDoorRoutines.EV_DoDoor(ALine, vld_close30ThenOpen);
       end;
 
     77:
       begin
         // Fast Ceiling Crush & Raise - [STRIFE] Verified unmodified.
-        TCeilingRoutines.EV_DoCeiling(line, fastCrushAndRaise);
+        TCeilingRoutines.EV_DoCeiling(ALine, fastCrushAndRaise);
       end;
 
     79:
       begin
         // Lights Very Dark - [STRIFE] Verified unmodified.
-        TLightRoutines.EV_LightTurnOn(line, 35);
+        TLightRoutines.EV_LightTurnOn(ALine, 35);
       end;
 
     80:
       begin
         // Light Turn On - brightest near - [STRIFE] Verified unmodified.
-        TLightRoutines.EV_LightTurnOn(line, 0);
+        TLightRoutines.EV_LightTurnOn(ALine, 0);
       end;
 
     81:
       begin
         // Light Turn On 255 - [STRIFE] Verified unmodified.
-        TLightRoutines.EV_LightTurnOn(line, 255);
+        TLightRoutines.EV_LightTurnOn(ALine, 255);
       end;
 
     82:
       begin
         // Lower Floor To Lowest - [STRIFE] Verified unmodified.
-        TFloorRoutines.EV_DoFloor(line, lowerFloorToLowest);
+        TFloorRoutines.EV_DoFloor(ALine, lowerFloorToLowest);
       end;
 
     83:
       begin
         // Lower Floor - [STRIFE] Verified unmodified.
-        TFloorRoutines.EV_DoFloor(line, lowerFloor);
+        TFloorRoutines.EV_DoFloor(ALine, lowerFloor);
       end;
 
     84:
       begin
         // LowerAndChange - [STRIFE] Verified unmodified.
-        TFloorRoutines.EV_DoFloor(line, lowerAndChange);
+        TFloorRoutines.EV_DoFloor(ALine, lowerAndChange);
       end;
 
     86:
       begin
         // Open Door - [STRIFE] Verified unmodified.
-        TDoorRoutines.EV_DoDoor(line, vld_open);
+        TDoorRoutines.EV_DoDoor(ALine, vld_open);
       end;
 
     87:
       begin
         // Perpetual Platform Raise - [STRIFE] Verified unmodified.
-        TPlatRoutines.EV_DoPlat(line, perpetualRaise, 0);
+        TPlatRoutines.EV_DoPlat(ALine, perpetualRaise, 0);
       end;
 
     88:
       begin
         // PlatDownWaitUp - [STRIFE] Verified unmodified.
-        TPlatRoutines.EV_DoPlat(line, downWaitUpStay, 0);
+        TPlatRoutines.EV_DoPlat(ALine, downWaitUpStay, 0);
       end;
 
     89:
       begin
         // Platform Stop - [STRIFE] Verified unmodified.
-        TPlatRoutines.EV_StopPlat(line);
+        TPlatRoutines.EV_StopPlat(ALine);
       end;
 
     216:
       begin
         // haleyjd 09/21/10: [STRIFE] WR Raise Door if Quest
-        sidedef := @TSetupBaseRoutines.sides[line.sidenum[0]];
-        flag := (sidedef.rowoffset div FRACUNIT) - 1; // note is fixed_t.
+        LSidedef := @TSetupBaseRoutines.sides[ALine.sidenum[0]];
+        LFlag := (LSidedef.rowoffset div FRACUNIT) - 1; // note is fixed_t.
 
-        if Pplayer_t(thing.player).questflags and TDelphiRoutines._SHLW(1, flag) <> 0 then
-          TDoorRoutines.EV_DoDoor(line, vld_normal);
+        if Pplayer_t(AThing.player).questflags and TDelphiRoutines._SHLW(1, LFlag) <> 0 then
+          TDoorRoutines.EV_DoDoor(ALine, vld_normal);
       end;
 
     90:
       begin
         // Raise Door - [STRIFE] Verified unmodified.
-        TDoorRoutines.EV_DoDoor(line, vld_normal);
+        TDoorRoutines.EV_DoDoor(ALine, vld_normal);
       end;
 
     91:
       begin
         // Raise Floor - [STRIFE] Verified unmodified.
-        TFloorRoutines.EV_DoFloor(line, raiseFloor);
+        TFloorRoutines.EV_DoFloor(ALine, raiseFloor);
       end;
 
     92:
       begin
         // [STRIFE] raiseFloor24 changed to raiseFloor64
         // Raise Floor 64
-        TFloorRoutines.EV_DoFloor(line, raiseFloor64);
+        TFloorRoutines.EV_DoFloor(ALine, raiseFloor64);
       end;
 
     93:
       begin
         // Raise Floor 24 And Change - [STRIFE] Verified unmodified.
-        TFloorRoutines.EV_DoFloor(line, raiseFloor24AndChange);
+        TFloorRoutines.EV_DoFloor(ALine, raiseFloor24AndChange);
       end;
 
     94:
       begin
         // Raise Floor Crush - [STRIFE] Verified unmodified.
-        TFloorRoutines.EV_DoFloor(line, raiseFloorCrush);
+        TFloorRoutines.EV_DoFloor(ALine, raiseFloorCrush);
       end;
 
     95:
@@ -1371,95 +1371,95 @@ begin
         // villsa [STRIFE] Verified unmodified.
         // Raise floor to nearest height
         // and change texture.
-        TPlatRoutines.EV_DoPlat(line, raiseToNearestAndChange, 0);
+        TPlatRoutines.EV_DoPlat(ALine, raiseToNearestAndChange, 0);
       end;
 
     96:
       begin
         // Raise floor to shortest texture height - [STRIFE] Verified unmodified.
         // on either side of lines.
-        TFloorRoutines.EV_DoFloor(line, raiseToTexture);
+        TFloorRoutines.EV_DoFloor(ALine, raiseToTexture);
       end;
 
     97:
       begin
         // TELEPORT! - [STRIFE] Verified unmodified (except for 0 flags param)
-        TTeleportRoutines.EV_Teleport(line, side, thing, TF_NORMAL);
+        TTeleportRoutines.EV_Teleport(ALine, ASide, AThing, TF_NORMAL);
       end;
 
     98:
       begin
         // Lower Floor (TURBO) - [STRIFE] Verified unmodified.
-        TFloorRoutines.EV_DoFloor(line, turboLower);
+        TFloorRoutines.EV_DoFloor(ALine, turboLower);
       end;
 
     105:
       begin
         // Blazing Door Raise (faster than TURBO!) - [STRIFE] Verified unmodified.
-        TDoorRoutines.EV_DoDoor(line, vld_blazeRaise);
+        TDoorRoutines.EV_DoDoor(ALine, vld_blazeRaise);
       end;
 
     106:
       begin
         // Blazing Door Open (faster than TURBO!) - [STRIFE] Verified unmodified.
-        TDoorRoutines.EV_DoDoor(line, vld_blazeOpen);
+        TDoorRoutines.EV_DoDoor(ALine, vld_blazeOpen);
       end;
 
     107:
       begin
         // Blazing Door Close (faster than TURBO!) - [STRIFE] Verified unmodified.
-        TDoorRoutines.EV_DoDoor(line, vld_blazeClose);
+        TDoorRoutines.EV_DoDoor(ALine, vld_blazeClose);
       end;
 
     120:
       begin
         // villsa [STRIFE] Verified unmodified.
         // Blazing PlatDownWaitUpStay.
-        TPlatRoutines.EV_DoPlat(line, blazeDWUS, 0);
+        TPlatRoutines.EV_DoPlat(ALine, blazeDWUS, 0);
       end;
 
     126:
       begin
         // TELEPORT MonsterONLY. - [STRIFE] Verified unmodified (except for 0 flags param)
-        if thing.player = nil then
-            TTeleportRoutines.EV_Teleport(line, side, thing, TF_NORMAL);
+        if not Assigned(AThing.player) then
+            TTeleportRoutines.EV_Teleport(ALine, ASide, AThing, TF_NORMAL);
       end;
 
     128:
       begin
         // Raise To Nearest Floor - [STRIFE] Verified unmodified.
-        TFloorRoutines.EV_DoFloor(line, raiseFloorToNearest);
+        TFloorRoutines.EV_DoFloor(ALine, raiseFloorToNearest);
       end;
 
     129:
       begin
         // Raise Floor Turbo - [STRIFE] Verified unmodified.
-        TFloorRoutines.EV_DoFloor(line, raiseFloorTurbo);
+        TFloorRoutines.EV_DoFloor(ALine, raiseFloorTurbo);
       end;
 
     186,
     145:
       begin
         // haleyjd [STRIFE] Exit Level to Spot, First Side Only
-        if (side = 0) or (line.special = 145) then
+        if (ASide = 0) or (ALine.special = 145) then
         begin
           // haleyjd [STRIFE] Exit Level to Spot
-          thing.momx := 0;
-          thing.momy := 0;
-          thing.momz := 0;
+          AThing.momx := 0;
+          AThing.momy := 0;
+          AThing.momz := 0;
 
-          map := line.tag div 100;
-          spot := line.tag mod 100;
+          LMap := ALine.tag div 100;
+          LSpot := ALine.tag mod 100;
 
-          if Pplayer_t(thing.player).weaponowned[Ord(wp_sigil)] then
+          if Pplayer_t(AThing.player).weaponowned[Ord(wp_sigil)] then
           begin
-            if map = 3 then
-              map := 30
-            else if map = 7 then
-              map := 10;
+            if LMap = 3 then
+              LMap := 30
+            else if LMap = 7 then
+              LMap := 10;
           end;
 
-          Pplayer_t(thing.player)._message := 'Entering' + Copy(THudRoutines.mapnames[map - 1], 9, length(THudRoutines.mapnames[map - 1]) - 8);
+          Pplayer_t(AThing.player)._message := 'Entering' + Copy(THudRoutines.mapnames[LMap - 1], 9, length(THudRoutines.mapnames[LMap - 1]) - 8);
 
           if TGameSession.NetGame and (TGameSession.DeathMatch <> 0) then
           begin
@@ -1470,7 +1470,7 @@ begin
             end;
 
             // raise switch from floor
-            TFloorRoutines.EV_DoFloor(line, raiseFloor64);
+            TFloorRoutines.EV_DoFloor(ALine, raiseFloor64);
           end
           else
           begin
@@ -1480,10 +1480,10 @@ begin
             // the exit line and hit a deathmatch switch ;) It's not so much
             // that this is incorrect, as that they forgot to add such a
             // check to the other kind of exit lines too ;)
-            if Pplayer_t(thing.player).health <= 0 then
+            if Pplayer_t(AThing.player).health <= 0 then
               exit;
 
-            TGameRoutines.G_RiftExitLevel(map, spot, thing.angle);
+            TGameRoutines.G_RiftExitLevel(LMap, LSpot, AThing.angle);
           end;
         end;
       end;
@@ -1491,18 +1491,18 @@ begin
     175:
       begin
         // haleyjd 09/21/10: [STRIFE] WR Raise Alarm if < 16 Above Floor
-        if thing.z < thing.floorz + 16 * FRACUNIT then
-          TEnemyBaseRoutines.P_NoiseAlert(Pplayer_t(thing.player).mo, Pplayer_t(thing.player).mo);
+        if AThing.z < AThing.floorz + 16 * FRACUNIT then
+          TEnemyBaseRoutines.P_NoiseAlert(Pplayer_t(AThing.player).mo, Pplayer_t(AThing.player).mo);
       end;
 
     198,
     150:
       begin
         // haleyjd 09/21/10: [STRIFE] WR Raise Alarm if No Guard Uniform
-        if (TDialogRoutines.P_PlayerHasItem(thing.player, MT_QUEST_GUARD_UNIFORM) = 0) or (line.special = 150) then
+        if (TDialogRoutines.P_PlayerHasItem(AThing.player, MT_QUEST_GUARD_UNIFORM) = 0) or (ALine.special = 150) then
         begin
           // haleyjd 09/21/10: [STRIFE] WR Raise Alarm
-          TEnemyBaseRoutines.P_NoiseAlert(Pplayer_t(thing.player).mo, Pplayer_t(thing.player).mo);
+          TEnemyBaseRoutines.P_NoiseAlert(Pplayer_t(AThing.player).mo, Pplayer_t(AThing.player).mo);
         end;
       end;
 
@@ -1511,8 +1511,8 @@ begin
         // haleyjd 09/21/10: [STRIFE] WR Raise Alarm if Have Flamethrower
         // O_o - this is definitely unused. Was an entire flamethrower quest
         // cut out of the game before release?
-        if Pplayer_t(thing.player).weaponowned[Ord(wp_flame)] then
-          TEnemyBaseRoutines.P_NoiseAlert(Pplayer_t(thing.player).mo, Pplayer_t(thing.player).mo);
+        if Pplayer_t(AThing.player).weaponowned[Ord(wp_flame)] then
+          TEnemyBaseRoutines.P_NoiseAlert(Pplayer_t(AThing.player).mo, Pplayer_t(AThing.player).mo);
       end;
 
     206:
@@ -1520,41 +1520,41 @@ begin
         // haleyjd 09/21/10: [STRIFE] WR Raise Alarm if Have Chalice
         // This *is* used, inside the Tavern in Tarnhill. Oddly there is also
         // one just randomly placed outside the entrance to the Power Station.
-        if TDialogRoutines.P_PlayerHasItem(thing.player, MT_INV_CHALICE) <> 0 then
-          TEnemyBaseRoutines.P_NoiseAlert(Pplayer_t(thing.player).mo, Pplayer_t(thing.player).mo);
+        if TDialogRoutines.P_PlayerHasItem(AThing.player, MT_INV_CHALICE) <> 0 then
+          TEnemyBaseRoutines.P_NoiseAlert(Pplayer_t(AThing.player).mo, Pplayer_t(AThing.player).mo);
       end;
 
     184:
       begin
         // villsa [STRIFE] plat up wait down stay
-        if TPlatRoutines.EV_DoPlat(line, upWaitDownStay, 0) <> 0 then
-          TSwitchRoutines.P_ChangeSwitchTexture(line, true); // In P_CrossSpecialLine? Copypasta error? // JVAL: SOS
+        if TPlatRoutines.EV_DoPlat(ALine, upWaitDownStay, 0) <> 0 then
+          TSwitchRoutines.P_ChangeSwitchTexture(ALine, true); // In P_CrossSpecialLine? Copypasta error? // JVAL: SOS
       end;
 
     185:
       begin
         // haleyjd 09/21/10: [STRIFE] Silent Teleport (used for Converter)
-        TTeleportRoutines.EV_Teleport(line, side, thing, TF_FULLSILENCE);
+        TTeleportRoutines.EV_Teleport(ALine, ASide, AThing, TF_FULLSILENCE);
       end;
 
     195:
       begin
         // haleyjd 09/21/10: [STRIFE] Silent Teleport and Change Zombie
-        TTeleportRoutines.EV_Teleport(line, side, thing, TF_FULLSILENCE);
-        TMobjBaseRoutines.P_SetMobjState(thing, S_AGRD_00); // 419
+        TTeleportRoutines.EV_Teleport(ALine, ASide, AThing, TF_FULLSILENCE);
+        TMobjBaseRoutines.P_SetMobjState(AThing, S_AGRD_00); // 419
       end;
 
     203:
       begin
         // haleyjd 09/21/10: [STRIFE] WR Change Music
-        if thing.player = @TGameSession.Players[0] then
-          TSoundRoutines.S_ChangeMusic(line.tag, true);
+        if AThing.player = @TGameSession.Players[0] then
+          TSoundRoutines.S_ChangeMusic(ALine.tag, true);
       end;
 
     231:
       begin
         // haleyjd 09/21/10: [STRIFE] WR Teleport (Silent at Source)
-        TTeleportRoutines.EV_Teleport(line, side, thing, TF_SRCSILENCE);
+        TTeleportRoutines.EV_Teleport(ALine, ASide, AThing, TF_SRCSILENCE);
       end;
 
         // haleyjd 09/21/10: Moved one-time-use lines up above with the others.
@@ -1564,15 +1564,15 @@ begin
     //  (OR EVEN WORSE CAUSE BIG PROBLEMS)
       if not TGameRoutines.G_NeedsCompatibilityMode then
         IF FALSE THEN
-        case line.special of
+        case ALine.special of
           // Extended walk once triggers
 
           142:
             begin
               // Raise Floor 512
               // 142 W1  EV_DoFloor(raiseFloor512)
-              if TFloorRoutines.EV_DoFloor(line,raiseFloor512) <> 0 then
-                line.special := 0;
+              if TFloorRoutines.EV_DoFloor(ALine,raiseFloor512) <> 0 then
+                ALine.special := 0;
             end;
 
 {          143:
@@ -1587,47 +1587,47 @@ begin
             begin
               // Raise Floor 32 and change
               // 144 W1  EV_DoPlat(raiseAndChange,32)
-              if TPlatRoutines.EV_DoPlat(line,raiseAndChange, 32) <> 0 then
-                line.special := 0;
+              if TPlatRoutines.EV_DoPlat(ALine,raiseAndChange, 32) <> 0 then
+                ALine.special := 0;
             end;
 
           145:
             begin
               // Lower Ceiling to Floor
               // 145 W1  EV_DoCeiling(lowerToFloor)
-              if TCeilingRoutines.EV_DoCeiling( line, lowerToFloor ) <> 0 then
-                line.special := 0;
+              if TCeilingRoutines.EV_DoCeiling( ALine, lowerToFloor ) <> 0 then
+                ALine.special := 0;
             end;
 
           146:
             begin
               // Lower Pillar, Raise Donut
               // 146 W1  EV_DoDonut
-              if TFloorRoutines.EV_DoDonut(line) <> 0 then
-                line.special := 0;
+              if TFloorRoutines.EV_DoDonut(ALine) <> 0 then
+                ALine.special := 0;
             end;
 
           199:
             begin
               // Lower ceiling to lowest surrounding ceiling
               // 199 W1 EV_DoCeiling(lowerToLowest)
-              if TCeilingRoutines.EV_DoCeiling(line, lowerToLowest) <> 0 then
-                line.special := 0;
+              if TCeilingRoutines.EV_DoCeiling(ALine, lowerToLowest) <> 0 then
+                ALine.special := 0;
             end;
 
           200:
             begin
               // Lower ceiling to highest surrounding floor
               // 200 W1 EV_DoCeiling(lowerToMaxFloor)
-              if TCeilingRoutines.EV_DoCeiling(line, lowerToMaxFloor) <> 0 then
-                line.special := 0;
+              if TCeilingRoutines.EV_DoCeiling(ALine, lowerToMaxFloor) <> 0 then
+                ALine.special := 0;
             end;
 
           207:
             begin
               // killough 2/16/98: W1 silent teleporter (normal kind)
-              if TSilentTeleportRoutines.EV_SilentTeleport(line, side, thing) <> 0 then
-                line.special := 0;
+              if TSilentTeleportRoutines.EV_SilentTeleport(ALine, ASide, AThing) <> 0 then
+                ALine.special := 0;
             end;
 
             //jff 3/16/98 renumber 215.153
@@ -1636,8 +1636,8 @@ begin
               //jff 3/15/98 create texture change no motion type
               // Texture/Type Change Only (Trig)
               // 153 W1 Change Texture/Type Only
-              if TFloorRoutines.EV_DoChange(line, trigChangeOnly) <> 0 then
-                line.special := 0;
+              if TFloorRoutines.EV_DoChange(ALine, trigChangeOnly) <> 0 then
+                ALine.special := 0;
             end;
 
           239:
@@ -1645,78 +1645,78 @@ begin
               //jff 3/15/98 create texture change no motion type
               // Texture/Type Change Only (Numeric)
               // 239 W1 Change Texture/Type Only
-              if TFloorRoutines.EV_DoChange(line, numChangeOnly) <> 0 then
-                line.special := 0;
+              if TFloorRoutines.EV_DoChange(ALine, numChangeOnly) <> 0 then
+                ALine.special := 0;
             end;
 
           219:
             begin
               // Lower floor to next lower neighbor
               // 219 W1 Lower Floor Next Lower Neighbor
-              if TFloorRoutines.EV_DoFloor(line, lowerFloorToNearest) <> 0 then
-                line.special := 0;
+              if TFloorRoutines.EV_DoFloor(ALine, lowerFloorToNearest) <> 0 then
+                ALine.special := 0;
             end;
 
           227:
             begin
               // Raise elevator next floor
               // 227 W1 Raise Elevator next floor
-              if TFloorRoutines.EV_DoElevator(line, elevateUp) <> 0 then
-                line.special := 0;
+              if TFloorRoutines.EV_DoElevator(ALine, elevateUp) <> 0 then
+                ALine.special := 0;
             end;
 
           231:
             begin
               // Lower elevator next floor
               // 231 W1 Lower Elevator next floor
-              if TFloorRoutines.EV_DoElevator(line, elevateDown) <> 0 then
-                line.special := 0;
+              if TFloorRoutines.EV_DoElevator(ALine, elevateDown) <> 0 then
+                ALine.special := 0;
             end;
 
           235:
             begin
               // Elevator to current floor
               // 235 W1 Elevator to current floor
-              if TFloorRoutines.EV_DoElevator(line, elevateCurrent) <> 0 then
-                line.special := 0;
+              if TFloorRoutines.EV_DoElevator(ALine, elevateCurrent) <> 0 then
+                ALine.special := 0;
             end;
 
           243:
             begin
               //jff 3/6/98 make fit within DCK's 256 linedef types
               // killough 2/16/98: W1 silent teleporter (linedef-linedef kind)
-              if TSilentTeleportRoutines.EV_SilentLineTeleport(line, side, thing, false) <> 0 then
-                line.special := 0;
+              if TSilentTeleportRoutines.EV_SilentLineTeleport(ALine, ASide, AThing, false) <> 0 then
+                ALine.special := 0;
             end;
 
           262:
             begin
               //jff 4/14/98 add silent line-line reversed
-              if TSilentTeleportRoutines.EV_SilentLineTeleport(line, side, thing, true) <> 0 then
-                line.special := 0;
+              if TSilentTeleportRoutines.EV_SilentLineTeleport(ALine, ASide, AThing, true) <> 0 then
+                ALine.special := 0;
             end;
 
           264:
             begin
             //jff 4/14/98 add monster-only silent line-line reversed
-              if thing.player = nil then
-                if TSilentTeleportRoutines.EV_SilentLineTeleport(line, side, thing, true) <> 0 then
-                  line.special := 0;
+              if not Assigned(AThing.player) then
+                if TSilentTeleportRoutines.EV_SilentLineTeleport(ALine, ASide, AThing, true) <> 0 then
+                  ALine.special := 0;
             end;
 
           266:
             begin
               //jff 4/14/98 add monster-only silent line-line
-              if thing.player = nil then
-                if TSilentTeleportRoutines.EV_SilentLineTeleport(line, side, thing, false) <> 0 then
-                  line.special := 0;
+              if not Assigned(AThing.player) then
+                if TSilentTeleportRoutines.EV_SilentLineTeleport(ALine, ASide, AThing, false) <> 0 then
+                  ALine.special := 0;
             end;
 
           268: //jff 4/14/98 add monster-only silent
             begin
-              if thing.player = nil then
-                if TSilentTeleportRoutines.EV_SilentTeleport(line, side, thing) <> 0 then
-                  line.special := 0;
+              if not Assigned(AThing.player) then
+                if TSilentTeleportRoutines.EV_SilentTeleport(ALine, ASide, AThing) <> 0 then
+                  ALine.special := 0;
             end;
 
           //jff 1/29/98 end of added W1 linedef types
@@ -1730,28 +1730,28 @@ begin
             begin
               // Raise Floor 512
               // 147 WR  EV_DoFloor(raiseFloor512)
-              TFloorRoutines.EV_DoFloor(line, raiseFloor512);
+              TFloorRoutines.EV_DoFloor(ALine, raiseFloor512);
             end;
 
           148:
             begin
               // Raise Floor 24 and Change
               // 148 WR  EV_DoPlat(raiseAndChange,24)
-              TPlatRoutines.EV_DoPlat(line, raiseAndChange, 24);
+              TPlatRoutines.EV_DoPlat(ALine, raiseAndChange, 24);
             end;
 
           149:
             begin
               // Raise Floor 32 and Change
               // 149 WR  EV_DoPlat(raiseAndChange,32)
-              TPlatRoutines.EV_DoPlat(line, raiseAndChange, 32);
+              TPlatRoutines.EV_DoPlat(ALine, raiseAndChange, 32);
             end;
 
           150:
             begin
               // Start slow silent crusher
               // 150 WR  EV_DoCeiling(silentCrushAndRaise)
-              TCeilingRoutines.EV_DoCeiling(line, silentCrushAndRaise);
+              TCeilingRoutines.EV_DoCeiling(ALine, silentCrushAndRaise);
             end;
 
           151:
@@ -1759,15 +1759,15 @@ begin
               // RaiseCeilingLowerFloor
               // 151 WR  EV_DoCeiling(raiseToHighest),
               //         EV_DoFloor(lowerFloortoLowest)
-              TCeilingRoutines.EV_DoCeiling(line, raiseToHighest);
-              TFloorRoutines.EV_DoFloor(line, lowerFloorToLowest);
+              TCeilingRoutines.EV_DoCeiling(ALine, raiseToHighest);
+              TFloorRoutines.EV_DoFloor(ALine, lowerFloorToLowest);
             end;
 
           152:
             begin
               // Lower Ceiling to Floor
               // 152 WR  EV_DoCeiling(lowerToFloor)
-              TCeilingRoutines.EV_DoCeiling(line, lowerToFloor);
+              TCeilingRoutines.EV_DoCeiling(ALine, lowerToFloor);
             end;
 
             //jff 3/16/98 renumber 153.256
@@ -1775,7 +1775,7 @@ begin
             begin
               // Build stairs, step 8
               // 256 WR EV_BuildStairs(build8)
-              TFloorRoutines.EV_BuildStairs(line, build8);
+              TFloorRoutines.EV_BuildStairs(ALine, build8);
             end;
 
             //jff 3/16/98 renumber 154.257
@@ -1783,48 +1783,48 @@ begin
             begin
               // Build stairs, step 16
               // 257 WR EV_BuildStairs(turbo16)
-              TFloorRoutines.EV_BuildStairs(line, turbo16);
+              TFloorRoutines.EV_BuildStairs(ALine, turbo16);
             end;
 
           155:
             begin
               // Lower Pillar, Raise Donut
               // 155 WR  EV_DoDonut
-              TFloorRoutines.EV_DoDonut(line);
+              TFloorRoutines.EV_DoDonut(ALine);
             end;
 
           156:
             begin
               // Start lights strobing
               // 156 WR Lights EV_StartLightStrobing
-              TLightRoutines.EV_StartLightStrobing(line);
+              TLightRoutines.EV_StartLightStrobing(ALine);
             end;
 
           157:
             begin
               // Lights to dimmest near
               // 157 WR Lights EV_TurnTagLightsOff
-              TLightRoutines.EV_TurnTagLightsOff(line);
+              TLightRoutines.EV_TurnTagLightsOff(ALine);
             end;
 
           201:
             begin
               // Lower ceiling to lowest surrounding ceiling
               // 201 WR EV_DoCeiling(lowerToLowest)
-              TCeilingRoutines.EV_DoCeiling(line,lowerToLowest);
+              TCeilingRoutines.EV_DoCeiling(ALine,lowerToLowest);
             end;
 
           202:
             begin
               // Lower ceiling to highest surrounding floor
               // 202 WR EV_DoCeiling(lowerToMaxFloor)
-              TCeilingRoutines.EV_DoCeiling(line,lowerToMaxFloor);
+              TCeilingRoutines.EV_DoCeiling(ALine,lowerToMaxFloor);
             end;
 
           208:
             begin
               // killough 2/16/98: WR silent teleporter (normal kind)
-              TSilentTeleportRoutines.EV_SilentTeleport(line, side, thing);
+              TSilentTeleportRoutines.EV_SilentTeleport(ALine, ASide, AThing);
             end;
 
           212:
@@ -1832,7 +1832,7 @@ begin
               //jff 3/14/98 create instant toggle floor type
               // Toggle floor between C and F instantly
               // 212 WR Instant Toggle Floor
-              TPlatRoutines.EV_DoPlat(line, toggleUpDn, 0);
+              TPlatRoutines.EV_DoPlat(ALine, toggleUpDn, 0);
             end;
 
           //jff 3/16/98 renumber 216.154
@@ -1841,7 +1841,7 @@ begin
               //jff 3/15/98 create texture change no motion type
               // Texture/Type Change Only (Trigger)
               // 154 WR Change Texture/Type Only
-              TFloorRoutines.EV_DoChange(line, trigChangeOnly);
+              TFloorRoutines.EV_DoChange(ALine, trigChangeOnly);
             end;
 
           240:
@@ -1849,69 +1849,69 @@ begin
               //jff 3/15/98 create texture change no motion type
               // Texture/Type Change Only (Numeric)
               // 240 WR Change Texture/Type Only
-              TFloorRoutines.EV_DoChange(line, numChangeOnly);
+              TFloorRoutines.EV_DoChange(ALine, numChangeOnly);
             end;
 
           220:
             begin
               // Lower floor to next lower neighbor
               // 220 WR Lower Floor Next Lower Neighbor
-              TFloorRoutines.EV_DoFloor(line, lowerFloorToNearest);
+              TFloorRoutines.EV_DoFloor(ALine, lowerFloorToNearest);
             end;
 
           228:
             begin
               // Raise elevator next floor
               // 228 WR Raise Elevator next floor
-              TFloorRoutines.EV_DoElevator(line, elevateUp);
+              TFloorRoutines.EV_DoElevator(ALine, elevateUp);
             end;
 
           232:
             begin
               // Lower elevator next floor
               // 232 WR Lower Elevator next floor
-              TFloorRoutines.EV_DoElevator(line, elevateDown);
+              TFloorRoutines.EV_DoElevator(ALine, elevateDown);
             end;
 
           236:
             begin
               // Elevator to current floor
               // 236 WR Elevator to current floor
-              TFloorRoutines.EV_DoElevator(line,elevateCurrent);
+              TFloorRoutines.EV_DoElevator(ALine,elevateCurrent);
             end;
 
           244:
             begin
               //jff 3/6/98 make fit within DCK's 256 linedef types
               // killough 2/16/98: WR silent teleporter (linedef-linedef kind)
-              TSilentTeleportRoutines.EV_SilentLineTeleport(line, side, thing, false);
+              TSilentTeleportRoutines.EV_SilentLineTeleport(ALine, ASide, AThing, false);
             end;
 
           263:
             begin
               //jff 4/14/98 add silent line-line reversed
-              TSilentTeleportRoutines.EV_SilentLineTeleport(line, side, thing, true);
+              TSilentTeleportRoutines.EV_SilentLineTeleport(ALine, ASide, AThing, true);
             end;
 
           265:
             begin
               //jff 4/14/98 add monster-only silent line-line reversed
-              if thing.player = nil then
-                TSilentTeleportRoutines.EV_SilentLineTeleport(line, side, thing, true);
+              if not Assigned(AThing.player) then
+                TSilentTeleportRoutines.EV_SilentLineTeleport(ALine, ASide, AThing, true);
             end;
 
           267:
             begin
               //jff 4/14/98 add monster-only silent line-line
-              if thing.player = nil then
-                TSilentTeleportRoutines.EV_SilentLineTeleport(line, side, thing, false);
+              if not Assigned(AThing.player) then
+                TSilentTeleportRoutines.EV_SilentLineTeleport(ALine, ASide, AThing, false);
             end;
 
           269:
             begin
               //jff 4/14/98 add monster-only silent
-              if thing.player = nil then
-                TSilentTeleportRoutines.EV_SilentTeleport(line, side, thing);
+              if not Assigned(AThing.player) then
+                TSilentTeleportRoutines.EV_SilentTeleport(ALine, ASide, AThing);
             end;
 
             //jff 1/29/98 end of added WR linedef types
@@ -1933,104 +1933,104 @@ end;
 //
 // JVAL: Changed for BOOM compatibility
 ///
-class procedure TSpecRoutines.P_ShootSpecialLine(thing: Pmobj_t; line: Pline_t);
+class procedure TSpecRoutines.P_ShootSpecialLine(AThing: Pmobj_t; ALine: Pline_t);
 var
-  linefunc: linefunc_t;
+  LLinefunc: linefunc_t;
 begin
   // generalized types
   if not TGameRoutines.G_NeedsCompatibilityMode then
   begin
     // pointer to line function is nil by default, set non-null if
     // line special is walkover generalized linedef type
-    linefunc := nil;
+    LLinefunc := nil;
 
     // check each range of generalized linedefs
-    if word(line.special) >= CGENFLOORBASE then
+    if word(ALine.special) >= CGENFLOORBASE then
     begin
-      if thing.player = nil then
-        if (line.special and gen_FloorChange <> 0) or (line.special and gen_FloorModel = 0) then
+      if not Assigned(AThing.player) then
+        if (ALine.special and gen_FloorChange <> 0) or (ALine.special and gen_FloorModel = 0) then
           exit;   // FloorModel is 'Allow Monsters' if FloorChange is 0
-      if line.tag = 0 then //jff 2/27/98 all gun generalized types require tag
+      if ALine.tag = 0 then //jff 2/27/98 all gun generalized types require tag
         exit;
 
-      linefunc := @TGenLineRoutines.EV_DoGenFloor;
+      LLinefunc := @TGenLineRoutines.EV_DoGenFloor;
     end
-    else if word(line.special) >= CGENCEILINGBASE then
+    else if word(ALine.special) >= CGENCEILINGBASE then
     begin
-      if thing.player = nil then
-        if (line.special and CeilingChange <> 0) or (line.special and CeilingModel = 0) then
+      if not Assigned(AThing.player) then
+        if (ALine.special and CeilingChange <> 0) or (ALine.special and CeilingModel = 0) then
           exit;   // CeilingModel is 'Allow Monsters' if CeilingChange is 0
-      if line.tag = 0 then //jff 2/27/98 all gun generalized types require tag
+      if ALine.tag = 0 then //jff 2/27/98 all gun generalized types require tag
         exit;
-      linefunc := @TGenLineRoutines.EV_DoGenCeiling;
+      LLinefunc := @TGenLineRoutines.EV_DoGenCeiling;
     end
-    else if word(line.special) >= CGENDOORBASE then
+    else if word(ALine.special) >= CGENDOORBASE then
     begin
-      if thing.player = nil then
+      if not Assigned(AThing.player) then
       begin
-        if line.special and DoorMonster = 0 then
+        if ALine.special and DoorMonster = 0 then
           exit;   // monsters disallowed from this door
-        if line.flags and ML_SECRET = 0 then // they can't open secret doors either
+        if ALine.flags and ML_SECRET = 0 then // they can't open secret doors either
           exit;
       end;
-      if line.tag = 0 then //jff 3/2/98 all gun generalized types require tag
+      if ALine.tag = 0 then //jff 3/2/98 all gun generalized types require tag
         exit;
-      linefunc := @TGenLineRoutines.EV_DoGenDoor;
+      LLinefunc := @TGenLineRoutines.EV_DoGenDoor;
     end
-    else if word(line.special) >= CGENLOCKEDBASE then
+    else if word(ALine.special) >= CGENLOCKEDBASE then
     begin
-      if thing.player = nil then
+      if not Assigned(AThing.player) then
         exit;   // monsters disallowed from unlocking doors
-      if (line.special and TriggerType = Ord(GunOnce)) or (line.special and TriggerType = Ord(GunMany)) then
+      if (ALine.special and TriggerType = Ord(GunOnce)) or (ALine.special and TriggerType = Ord(GunMany)) then
       begin //jff 4/1/98 check for being a gun type before reporting door type
-        if not P_CanUnlockGenDoor(line, thing.player) then
+        if not P_CanUnlockGenDoor(ALine, AThing.player) then
           exit;
       end
       else
         exit;
-      if line.tag = 0 then //jff 2/27/98 all gun generalized types require tag
+      if ALine.tag = 0 then //jff 2/27/98 all gun generalized types require tag
         exit;
 
-      linefunc := @TGenLineRoutines.EV_DoGenLockedDoor;
+      LLinefunc := @TGenLineRoutines.EV_DoGenLockedDoor;
     end
-    else if word(line.special) >= CGENLIFTBASE then
+    else if word(ALine.special) >= CGENLIFTBASE then
     begin
-      if thing.player = nil then
-        if line.special and LiftMonster = 0 then
+      if not Assigned(AThing.player) then
+        if ALine.special and LiftMonster = 0 then
           exit; // monsters disallowed
-      linefunc := @TGenLineRoutines.EV_DoGenLift;
+      LLinefunc := @TGenLineRoutines.EV_DoGenLift;
     end
-    else if word(line.special) >= CGENSTAIRSBASE then
+    else if word(ALine.special) >= CGENSTAIRSBASE then
     begin
-      if thing.player = nil then
-        if line.special and StairMonster = 0 then
+      if not Assigned(AThing.player) then
+        if ALine.special and StairMonster = 0 then
           exit; // monsters disallowed
-      if line.tag = 0 then //jff 2/27/98 all gun generalized types require tag
+      if ALine.tag = 0 then //jff 2/27/98 all gun generalized types require tag
         exit;
-      linefunc := @TGenLineRoutines.EV_DoGenStairs;
+      LLinefunc := @TGenLineRoutines.EV_DoGenStairs;
     end
-    else if word(line.special) >= CGENCRUSHERBASE then
+    else if word(ALine.special) >= CGENCRUSHERBASE then
     begin
-      if thing.player = nil then
-        if line.special and StairMonster = 0 then
+      if not Assigned(AThing.player) then
+        if ALine.special and StairMonster = 0 then
           exit; // monsters disallowed
-      if line.tag = 0 then //jff 2/27/98 all gun generalized types require tag
+      if ALine.tag = 0 then //jff 2/27/98 all gun generalized types require tag
         exit;
-      linefunc := @TGenLineRoutines.EV_DoGenCrusher;
+      LLinefunc := @TGenLineRoutines.EV_DoGenCrusher;
     end;
 
-    if Assigned(linefunc) then
+    if Assigned(LLinefunc) then
     begin
-      case (line.special and TriggerType) shr TriggerTypeShift of
+      case (ALine.special and TriggerType) shr TriggerTypeShift of
         Ord(GunOnce):
           begin
-            if linefunc(line) <> 0 then
-              TSwitchRoutines.P_ChangeSwitchTexture(line, false);
+            if LLinefunc(ALine) <> 0 then
+              TSwitchRoutines.P_ChangeSwitchTexture(ALine, false);
           end;
         Ord(GunMany):
           begin
-            if linefunc(line) <> 0 then
-              TSwitchRoutines.P_ChangeSwitchTexture(line, true);
+            if LLinefunc(ALine) <> 0 then
+              TSwitchRoutines.P_ChangeSwitchTexture(ALine, true);
           end;
       end;
       exit; // if not a gun type, do nothing here
@@ -2039,41 +2039,41 @@ begin
   end;
 
   //  Impacts that other things can activate.
-  if thing.player = nil then
-    case line.special of
+  if not Assigned(AThing.player) then
+    case ALine.special of
       46: ; // OPEN DOOR IMPACT
      182: ; // villsa [STRIFE] for windows
     else
       exit;
     end;
 
-  case line.special of
+  case ALine.special of
     24:
       begin
         // RAISE FLOOR
-        if (TFloorRoutines.EV_DoFloor(line, raiseFloor) <> 0) or TGameRoutines.G_NeedsCompatibilityMode then
-          TSwitchRoutines.P_ChangeSwitchTexture(line, false);
+        if (TFloorRoutines.EV_DoFloor(ALine, raiseFloor) <> 0) or TGameRoutines.G_NeedsCompatibilityMode then
+          TSwitchRoutines.P_ChangeSwitchTexture(ALine, false);
       end;
 
     46:
       begin
         // OPEN DOOR
-        TDoorRoutines.EV_DoDoor(line, vld_open);
-        TSwitchRoutines.P_ChangeSwitchTexture(line, true);
+        TDoorRoutines.EV_DoDoor(ALine, vld_open);
+        TSwitchRoutines.P_ChangeSwitchTexture(ALine, true);
       end;
 
     47:
       begin
         // RAISE FLOOR NEAR AND CHANGE
-        if (TPlatRoutines.EV_DoPlat(line, raiseToNearestAndChange, 0) <> 0) or TGameRoutines.G_NeedsCompatibilityMode then
-          TSwitchRoutines.P_ChangeSwitchTexture(line, false);
+        if (TPlatRoutines.EV_DoPlat(ALine, raiseToNearestAndChange, 0) <> 0) or TGameRoutines.G_NeedsCompatibilityMode then
+          TSwitchRoutines.P_ChangeSwitchTexture(ALine, false);
       end;
 
     180:
       begin
         // haleyjd 09/22/10: [STRIFE] G1 Raise Floor 512 & Change
-        TFloorRoutines.EV_DoFloor(line, raiseFloor512AndChange);
-        TSwitchRoutines.P_ChangeSwitchTexture(line, false);
+        TFloorRoutines.EV_DoFloor(ALine, raiseFloor512AndChange);
+        TSwitchRoutines.P_ChangeSwitchTexture(ALine, false);
       end;
 
     182:
@@ -2081,18 +2081,18 @@ begin
         // villsa [STRIFE] G1 Break Glass
         //   haleyjd: note that 182 is also a W1 type in P_CrossSpecialLine, but
         //   can only be activated in that manner by an MF_MISSILE object.
-        TSwitchRoutines.P_ChangeSwitchTexture(line, false);
+        TSwitchRoutines.P_ChangeSwitchTexture(ALine, false);
       end;
 
   else
     begin
       if not TGameRoutines.G_NeedsCompatibilityMode then
         IF FALSE THEN
-        case line.special of
+        case ALine.special of
          197:
           begin
             // Exit to next level
-            TSwitchRoutines.P_ChangeSwitchTexture(line, false);
+            TSwitchRoutines.P_ChangeSwitchTexture(ALine, false);
             TGameRoutines.G_ExitLevel(0);
           end;
 
@@ -2110,32 +2110,32 @@ end;
 // [STRIFE] Modified for new sector types and changes to old ones.
 //
 //==============================================================================
-class procedure TSpecRoutines.P_PlayerInSpecialSector(player: Pplayer_t; const sector: Psector_t; const height: fixed_t);  // JVAL: 3d Floors
+class procedure TSpecRoutines.P_PlayerInSpecialSector(APlayer: Pplayer_t; const ASector: Psector_t; const AHeight: fixed_t);  // JVAL: 3d Floors
 var
-  tagval: integer;
-  force: fixed_t;
-  angle: angle_t;
+  LTagval: integer;
+  LForce: fixed_t;
+  LAngle: angle_t;
 begin
   // Falling, not all the way down yet?
-  if player.mo.z <> height then
+  if APlayer.mo.z <> AHeight then
     exit;
 
   // Has hitten ground.
-  case sector.special of
+  case ASector.special of
      5:
       begin
         // HELLSLIME DAMAGE
-        if player.powers[Ord(pw_ironfeet)] = 0 then
+        if APlayer.powers[Ord(pw_ironfeet)] = 0 then
           // [STRIFE] +2 to nukagecount
-          inc(player.nukagecount, 2);
+          inc(APlayer.nukagecount, 2);
       end;
 
     16:
       begin
         // HELLSLIME DAMAGE
-        if player.powers[Ord(pw_ironfeet)] = 0 then
+        if APlayer.powers[Ord(pw_ironfeet)] = 0 then
           // [STRIFE] +2 to nukagecount
-          inc(player.nukagecount, 4);
+          inc(APlayer.nukagecount, 4);
       end;
 
      4,
@@ -2143,91 +2143,91 @@ begin
       begin
         // NUKAGE DAMAGE
         // [STRIFE] Immediate 5 damage every 31 tics
-        if player.powers[Ord(pw_ironfeet)] = 0 then
+        if APlayer.powers[Ord(pw_ironfeet)] = 0 then
           if TTickState.LevelTime and $1f = 0 then
-            TInteractionRoutines.P_DamageMobj(player.mo, nil, nil, 5);
+            TInteractionRoutines.P_DamageMobj(APlayer.mo, nil, nil, 5);
       end;
 
      9:
       begin
         // SECRET SECTOR
-        player._message := ShortString(TStrifeTexts.MSGSECRETSECTOR);
-        if player = @TGameSession.Players[TGameSession.ConsolePlayer] then
+        APlayer._message := ShortString(TStrifeTexts.MSGSECRETSECTOR);
+        if APlayer = @TGameSession.Players[TGameSession.ConsolePlayer] then
           TSoundRoutines.S_StartSound(nil, Ord(sfx_yeah));
-        sector.special := 0;
+        ASector.special := 0;
       end;
 
     11:
       begin
         // EXIT SUPER DAMAGE! (for E1M8 finale)
-        player.cheats := player.cheats and not CF_GODMODE;
+        APlayer.cheats := APlayer.cheats and not CF_GODMODE;
 
         if TTickState.LevelTime and $1f = 0 then
-          TInteractionRoutines.P_DamageMobj(player.mo, nil, nil, 20);
+          TInteractionRoutines.P_DamageMobj(APlayer.mo, nil, nil, 20);
 
-        if player.health <= 10 then
+        if APlayer.health <= 10 then
           TGameRoutines.G_ExitLevel(0);
       end;
 
     15:
       begin
         // haleyjd 08/30/10: [STRIFE] "Instant" Death sector
-        TInteractionRoutines.P_DamageMobj(player.mo, nil, nil, 999);
+        TInteractionRoutines.P_DamageMobj(APlayer.mo, nil, nil, 999);
       end;
 
     18:
       begin
         // haleyjd 08/30/10: [STRIFE] Water current
-        tagval := sector.tag - 100;
+        LTagval := ASector.tag - 100;
 
-        if player.cheats and CF_NOCLIP <> 0 then
+        if APlayer.cheats and CF_NOCLIP <> 0 then
           exit;
 
-        force := (tagval mod 10) * 4096;
-        angle := (tagval div 10) * $20000000;
+        LForce := (LTagval mod 10) * 4096;
+        LAngle := (LTagval div 10) * $20000000;
 
-        TPlayerThinkRoutines.P_Thrust(player, angle, force);
+        TPlayerThinkRoutines.P_Thrust(APlayer, LAngle, LForce);
       end;
   end;
 
-  if sector.special >= 32 then  // BOOM sector specials
+  if ASector.special >= 32 then  // BOOM sector specials
   begin
-    case (sector.special and DAMAGE_MASK) shr DAMAGE_SHIFT of
+    case (ASector.special and DAMAGE_MASK) shr DAMAGE_SHIFT of
       0: // no damage
         begin
         end;
 
       1: // 2/5 damage per 31 ticks
         begin
-          if player.powers[Ord(pw_ironfeet)] = 0 then
+          if APlayer.powers[Ord(pw_ironfeet)] = 0 then
             if TTickState.LevelTime and $1f = 0 then
-              TInteractionRoutines.P_DamageMobj(player.mo, nil, nil, 5);
+              TInteractionRoutines.P_DamageMobj(APlayer.mo, nil, nil, 5);
         end;
 
       2: // 5/10 damage per 31 ticks
         begin
-          if player.powers[Ord(pw_ironfeet)] = 0 then
+          if APlayer.powers[Ord(pw_ironfeet)] = 0 then
             if TTickState.LevelTime and $1f = 0 then
-              TInteractionRoutines.P_DamageMobj(player.mo, nil, nil, 10);
+              TInteractionRoutines.P_DamageMobj(APlayer.mo, nil, nil, 10);
         end;
 
       3: // 10/20 damage per 31 ticks
         begin
-          if (player.powers[Ord(pw_ironfeet)] = 0) or
+          if (APlayer.powers[Ord(pw_ironfeet)] = 0) or
              (TEngineRandomRoutines.N_Random < 5) then  // take damage even with suit
           begin
             if TTickState.LevelTime and $1f = 0 then
-              TInteractionRoutines.P_DamageMobj(player.mo, nil, nil, 20);
+              TInteractionRoutines.P_DamageMobj(APlayer.mo, nil, nil, 20);
           end;
         end;
     end;
 
-    if sector.special and SECRET_MASK <> 0 then
+    if ASector.special and SECRET_MASK <> 0 then
     begin
-      player._message := ShortString(TStrifeTexts.MSGSECRETSECTOR);
-      sector.special := sector.special and not SECRET_MASK;
-      if sector.special < 32 then // if all extended bits clear,
-        sector.special := 0;    // sector is not special anymore
+      APlayer._message := ShortString(TStrifeTexts.MSGSECRETSECTOR);
+      ASector.special := ASector.special and not SECRET_MASK;
+      if ASector.special < 32 then // if all extended bits clear,
+        ASector.special := 0;    // sector is not special anymore
     end;
 
     // phares 3/19/98:
@@ -2248,12 +2248,12 @@ end;
 //==============================================================================
 class procedure TSpecRoutines.P_UpdateSpecials;
 var
-  anim: Panim_t;
-  pic: integer;
-  i: integer;
-  j: integer;
-  line: Pline_t;
-  button: Pbutton_t;
+  LAnim: Panim_t;
+  LPic: integer;
+  LI: integer;
+  LJ: integer;
+  LLine: Pline_t;
+  LButton: Pbutton_t;
 begin
   // LEVEL TIMER
   if TSpecHeaderState.levelTimer then
@@ -2264,45 +2264,45 @@ begin
   end;
 
   // ANIMATE FLATS AND TEXTURES GLOBALLY
-  for j := 0 to TSpecRulesData.lastanim - 1 do
+  for LJ := 0 to TSpecRulesData.lastanim - 1 do
   begin
-    anim := @TSpecRulesData.anims[j];
-    for i := anim.basepic to anim.basepic + anim.numpics - 1 do
+    LAnim := @TSpecRulesData.anims[LJ];
+    for LI := LAnim.basepic to LAnim.basepic + LAnim.numpics - 1 do
     begin
-      pic := anim.basepic + ((TTickState.LevelTime div anim.speed + i) mod anim.numpics);
-      if anim.istexture then
-        TRendererData.texturetranslation[i] := pic
+      LPic := LAnim.basepic + ((TTickState.LevelTime div LAnim.speed + LI) mod LAnim.numpics);
+      if LAnim.istexture then
+        TRendererData.texturetranslation[LI] := LPic
       else
-        TRendererData.flats[i].translation := pic;
+        TRendererData.flats[LI].translation := LPic;
     end;
   end;
 
   TRendererRipple.curripple := @TRendererRipple.r_defripple[TTickState.LevelTime and 31];
 
   // ANIMATE LINE SPECIALS
-  for i := 0 to TSpecRulesData.numlinespecials - 1 do
+  for LI := 0 to TSpecRulesData.numlinespecials - 1 do
   begin
-    line := TSpecRulesData.linespeciallist[i];
-    case line.special of
-      48: inc(TSetupBaseRoutines.sides[line.sidenum[0]].textureoffset, FRACUNIT);
+    LLine := TSpecRulesData.linespeciallist[LI];
+    case LLine.special of
+      48: inc(TSetupBaseRoutines.sides[LLine.sidenum[0]].textureoffset, FRACUNIT);
      142: // haleyjd 09/25/10 [STRIFE] Scroll Up Slow
-          inc(TSetupBaseRoutines.sides[line.sidenum[0]].rowoffset, FRACUNIT);
+          inc(TSetupBaseRoutines.sides[LLine.sidenum[0]].rowoffset, FRACUNIT);
      143: // haleyjd 09/25/10 [STRIFE] Scroll Down Fast (3 Units/Tic)
-          dec(TSetupBaseRoutines.sides[line.sidenum[0]].rowoffset, 3 * FRACUNIT);
+          dec(TSetupBaseRoutines.sides[LLine.sidenum[0]].rowoffset, 3 * FRACUNIT);
      149: // haleyjd 09/25/10 [STRIFE] Scroll Down Slow
-          dec(TSetupBaseRoutines.sides[line.sidenum[0]].rowoffset, FRACUNIT);
+          dec(TSetupBaseRoutines.sides[LLine.sidenum[0]].rowoffset, FRACUNIT);
 
      UDMF_SPECIAL_START + 100: // Scroll_Texture_Left
-        TSetupBaseRoutines.sides[line.sidenum[0]].textureoffset := TSetupBaseRoutines.sides[line.sidenum[0]].textureoffset + TDelphiRoutines._SHL(line.arg1, 10);
+        TSetupBaseRoutines.sides[LLine.sidenum[0]].textureoffset := TSetupBaseRoutines.sides[LLine.sidenum[0]].textureoffset + TDelphiRoutines._SHL(LLine.arg1, 10);
 
      UDMF_SPECIAL_START + 101: // Scroll_Texture_Right
-        TSetupBaseRoutines.sides[line.sidenum[0]].textureoffset := TSetupBaseRoutines.sides[line.sidenum[0]].textureoffset - TDelphiRoutines._SHL(line.arg1, 10);
+        TSetupBaseRoutines.sides[LLine.sidenum[0]].textureoffset := TSetupBaseRoutines.sides[LLine.sidenum[0]].textureoffset - TDelphiRoutines._SHL(LLine.arg1, 10);
 
      UDMF_SPECIAL_START + 102: // Scroll_Texture_Up
-        TSetupBaseRoutines.sides[line.sidenum[0]].rowoffset := TSetupBaseRoutines.sides[line.sidenum[0]].rowoffset + TDelphiRoutines._SHL(line.arg1, 10);
+        TSetupBaseRoutines.sides[LLine.sidenum[0]].rowoffset := TSetupBaseRoutines.sides[LLine.sidenum[0]].rowoffset + TDelphiRoutines._SHL(LLine.arg1, 10);
 
      UDMF_SPECIAL_START + 103: // Scroll_Texture_Down
-        TSetupBaseRoutines.sides[line.sidenum[0]].rowoffset := TSetupBaseRoutines.sides[line.sidenum[0]].rowoffset - TDelphiRoutines._SHL(line.arg1, 10);
+        TSetupBaseRoutines.sides[LLine.sidenum[0]].rowoffset := TSetupBaseRoutines.sides[LLine.sidenum[0]].rowoffset - TDelphiRoutines._SHL(LLine.arg1, 10);
     end;
   end;
 
@@ -2316,31 +2316,31 @@ begin
   end;
 
   // DO BUTTONS
-  button := @TButtonRoutines.buttonlist[0];
-  for i := 0 to MAXBUTTONS - 1 do
+  LButton := @TButtonRoutines.buttonlist[0];
+  for LI := 0 to MAXBUTTONS - 1 do
   begin
-    if button.btimer <> 0 then
+    if LButton.btimer <> 0 then
     begin
-      button.btimer := TButtonRoutines.buttonlist[i].btimer - 1;
+      LButton.btimer := TButtonRoutines.buttonlist[LI].btimer - 1;
 
-      if button.btimer = 0 then
+      if LButton.btimer = 0 then
       begin
-        case button.where of
+        case LButton.where of
           top:
-            TSetupBaseRoutines.sides[button.line.sidenum[0]].toptexture := button.btexture;
+            TSetupBaseRoutines.sides[LButton.line.sidenum[0]].toptexture := LButton.btexture;
 
           middle:
-            TSetupBaseRoutines.sides[button.line.sidenum[0]].midtexture := button.btexture;
+            TSetupBaseRoutines.sides[LButton.line.sidenum[0]].midtexture := LButton.btexture;
 
           bottom:
-            TSetupBaseRoutines.sides[button.line.sidenum[0]].bottomtexture := button.btexture;
+            TSetupBaseRoutines.sides[LButton.line.sidenum[0]].bottomtexture := LButton.btexture;
         end;
-        TSoundRoutines.S_StartSound(@button.soundorg, Ord(sfx_swtchn));
-        TDelphiRoutines.ZeroMemory(button, SizeOf(button_t));
+        TSoundRoutines.S_StartSound(@LButton.soundorg, Ord(sfx_swtchn));
+        TDelphiRoutines.ZeroMemory(LButton, SizeOf(button_t));
       end;
 
     end;
-    inc(button);
+    inc(LButton);
   end;
 end;
 
@@ -2357,11 +2357,11 @@ end;
 //==============================================================================
 class procedure TSpecRoutines.P_SpawnSpecials;
 var
-  sector: Psector_t;
-  i: integer;
-  time: integer;
-  s, sec: integer;
-  ang: angle_t;
+  LSector: Psector_t;
+  LI: integer;
+  LTime: integer;
+  LS, LSec: integer;
+  LAng: angle_t;
 begin
   // See if -TIMER needs to be used.
   TSpecHeaderState.levelTimer := false;
@@ -2370,116 +2370,116 @@ begin
   if TGameSession.DeathMatch <> 0 then
   begin
     // Austin Virtual Gaming 20 min timer on DM play
-    i := TArgvRoutines.M_CheckParm('-avg');
-    if i <> 0 then
+    LI := TArgvRoutines.M_CheckParm('-avg');
+    if LI <> 0 then
     begin
       TSpecHeaderState.levelTimer := true;
       TSpecHeaderState.levelTimeCount := 20 * 60 * TICRATE;
     end;
 
-    i := TArgvRoutines.M_CheckParm('-timer');
-    if i <> 0 then
+    LI := TArgvRoutines.M_CheckParm('-timer');
+    if LI <> 0 then
     begin
-      time := TDelphiRoutines.atoi(TArgvRoutines.myargv[i + 1]) * 60 * TICRATE;
+      LTime := TDelphiRoutines.atoi(TArgvRoutines.myargv[LI + 1]) * 60 * TICRATE;
       TSpecHeaderState.levelTimer := true;
-      TSpecHeaderState.levelTimeCount := time;
+      TSpecHeaderState.levelTimeCount := LTime;
     end;
   end;
 
   //  Init special SECTORs.
-  sector := @TSetupBaseRoutines.sectors[0];
-  dec(sector);
-  for i := 0 to TSetupBaseRoutines.numsectors - 1 do
+  LSector := @TSetupBaseRoutines.sectors[0];
+  dec(LSector);
+  for LI := 0 to TSetupBaseRoutines.numsectors - 1 do
   begin
-    inc(sector);
-    if sector.special = 0 then
+    inc(LSector);
+    if LSector.special = 0 then
       continue;
 
-    if sector.special and SECRET_MASK <> 0 then //jff 3/15/98 count extended
+    if LSector.special and SECRET_MASK <> 0 then //jff 3/15/98 count extended
       TTickRoutines.P_World.Totals.CountSecret;                         // secret sectors too
 
-    case sector.special and 31 of
+    case LSector.special and 31 of
      1:
       begin
         // FLICKERING LIGHTS
-        TLightRoutines.P_SpawnLightFlash(sector);
+        TLightRoutines.P_SpawnLightFlash(LSector);
       end;
 
      2:
       begin
         // STROBE FAST
-        TLightRoutines.P_SpawnStrobeFlash(sector, FASTDARK, 0);
+        TLightRoutines.P_SpawnStrobeFlash(LSector, FASTDARK, 0);
       end;
 
      3:
       begin
         // STROBE SLOW
-        TLightRoutines.P_SpawnStrobeFlash(sector, SLOWDARK, 0);
+        TLightRoutines.P_SpawnStrobeFlash(LSector, SLOWDARK, 0);
       end;
 
      4:
       begin
         // STROBE FAST/DEATH SLIME
-        TLightRoutines.P_SpawnStrobeFlash(sector, FASTDARK, 0);
-        sector.special := sector.special or (3 shl DAMAGE_SHIFT); //jff 3/14/98 put damage bits in
+        TLightRoutines.P_SpawnStrobeFlash(LSector, FASTDARK, 0);
+        LSector.special := LSector.special or (3 shl DAMAGE_SHIFT); //jff 3/14/98 put damage bits in
       end;
 
      8:
       begin
         // GLOWING LIGHT
-        TLightRoutines.P_SpawnGlowingLight(sector);
+        TLightRoutines.P_SpawnGlowingLight(LSector);
       end;
 
      9:
       begin
         // SECRET SECTOR
-        if sector.special < 32 then //jff 3/14/98 bits don't count unless not
+        if LSector.special < 32 then //jff 3/14/98 bits don't count unless not
           TTickRoutines.P_World.Totals.CountSecret;         // a generalized sector type
       end;
 
     10:
       begin
         // DOOR CLOSE IN 30 SECONDS
-        TDoorRoutines.P_SpawnDoorCloseIn30(sector);
+        TDoorRoutines.P_SpawnDoorCloseIn30(LSector);
       end;
 
     12:
       begin
         // SYNC STROBE SLOW
-        TLightRoutines.P_SpawnStrobeFlash(sector, SLOWDARK, 1);
+        TLightRoutines.P_SpawnStrobeFlash(LSector, SLOWDARK, 1);
       end;
 
     13:
       begin
         // SYNC STROBE FAST
-        TLightRoutines.P_SpawnStrobeFlash(sector, FASTDARK, 1);
+        TLightRoutines.P_SpawnStrobeFlash(LSector, FASTDARK, 1);
       end;
 
     14:
       begin
         // DOOR RAISE IN 5 MINUTES
-        TDoorRoutines.P_SpawnDoorRaiseIn5Mins(sector, i);
+        TDoorRoutines.P_SpawnDoorRaiseIn5Mins(LSector, LI);
       end;
 
     17:
       begin
         // fire flickering
-        TLightRoutines.P_SpawnFireFlicker(sector);
+        TLightRoutines.P_SpawnFireFlicker(LSector);
       end;
 
     LIGHT_SEQUENCE_START:
       begin
         // Phased light sequence start
-        TUdmfLightRoutines.P_SpawnLightSequence(sector, 1);
+        TUdmfLightRoutines.P_SpawnLightSequence(LSector, 1);
       end;
     end;
   end;
 
     //  Init line EFFECTs
   TSpecRulesData.numlinespecials := 0;
-  for i := 0 to TSetupBaseRoutines.numlines - 1 do
+  for LI := 0 to TSetupBaseRoutines.numlines - 1 do
   begin
-    case TSetupBaseRoutines.lines[i].special of
+    case TSetupBaseRoutines.lines[LI].special of
       48, 142, 143, 149,  // JVAL: Strife Scrolling specials
       UDMF_SPECIAL_START + 100,
       UDMF_SPECIAL_START + 101,
@@ -2489,7 +2489,7 @@ begin
           // EFFECT FIRSTCOL SCROLL+
           if TSpecRulesData.numlinespecials < MAXLINEANIMS then
           begin
-            TSpecRulesData.linespeciallist[TSpecRulesData.numlinespecials] := @TSetupBaseRoutines.lines[i];
+            TSpecRulesData.linespeciallist[TSpecRulesData.numlinespecials] := @TSetupBaseRoutines.lines[LI];
             inc(TSpecRulesData.numlinespecials);
           end;
         end;
@@ -2502,8 +2502,8 @@ begin
   TTickRoutines.P_World.ActivePlats.Clear;
   TTickRoutines.P_World.UdmfPlats.Clear;
 
-  for i := 0 to MAXBUTTONS - 1 do
-    TDelphiRoutines.ZeroMemory(@TButtonRoutines.buttonlist[i], SizeOf(button_t));
+  for LI := 0 to MAXBUTTONS - 1 do
+    TDelphiRoutines.ZeroMemory(@TButtonRoutines.buttonlist[LI], SizeOf(button_t));
 
   TScrollRoutines.P_SpawnScrollers;
 
@@ -2511,105 +2511,105 @@ begin
 
   TFrictionPusherRoutines.P_SpawnPushers;   // phares 3/20/98: New pusher model using linedefs
 
-  for i := 0 to TSetupBaseRoutines.numlines - 1 do
-    case TSetupBaseRoutines.lines[i].special of
+  for LI := 0 to TSetupBaseRoutines.numlines - 1 do
+    case TSetupBaseRoutines.lines[LI].special of
       // killough 3/7/98:
       // support for drawn heights coming from different sector
       242:
         begin
-          sec := TDelphiRoutines.pDiff(TSetupBaseRoutines.sides[TSetupBaseRoutines.lines[i].sidenum[0]].sector, TSetupBaseRoutines.sectors, SizeOf(sector_t));
-          s := -1;
-          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@TSetupBaseRoutines.lines[i], s) >= 0 do
-            TSetupBaseRoutines.sectors[s].heightsec := sec;
+          LSec := TDelphiRoutines.pDiff(TSetupBaseRoutines.sides[TSetupBaseRoutines.lines[LI].sidenum[0]].sector, TSetupBaseRoutines.sectors, SizeOf(sector_t));
+          LS := -1;
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@TSetupBaseRoutines.lines[LI], LS) >= 0 do
+            TSetupBaseRoutines.sectors[LS].heightsec := LSec;
         end;
 
       // killough 3/16/98: Add support for setting
       // floor lighting independently (e.g. lava)
       213:
         begin
-          sec := TDelphiRoutines.pDiff(TSetupBaseRoutines.sides[TSetupBaseRoutines.lines[i].sidenum[0]].sector, TSetupBaseRoutines.sectors, SizeOf(sector_t));
-          s := -1;
-          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@TSetupBaseRoutines.lines[i], s) >= 0 do
-            TSetupBaseRoutines.sectors[s].floorlightsec := sec;
+          LSec := TDelphiRoutines.pDiff(TSetupBaseRoutines.sides[TSetupBaseRoutines.lines[LI].sidenum[0]].sector, TSetupBaseRoutines.sectors, SizeOf(sector_t));
+          LS := -1;
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@TSetupBaseRoutines.lines[LI], LS) >= 0 do
+            TSetupBaseRoutines.sectors[LS].floorlightsec := LSec;
         end;
 
       // killough 4/11/98: Add support for setting
       // ceiling lighting independently
       261:
         begin
-          sec := TDelphiRoutines.pDiff(TSetupBaseRoutines.sides[TSetupBaseRoutines.lines[i].sidenum[0]].sector, TSetupBaseRoutines.sectors, SizeOf(sector_t));
-          s := -1;
-          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@TSetupBaseRoutines.lines[i], s) >= 0 do
-            TSetupBaseRoutines.sectors[s].ceilinglightsec := sec;
+          LSec := TDelphiRoutines.pDiff(TSetupBaseRoutines.sides[TSetupBaseRoutines.lines[LI].sidenum[0]].sector, TSetupBaseRoutines.sectors, SizeOf(sector_t));
+          LS := -1;
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@TSetupBaseRoutines.lines[LI], LS) >= 0 do
+            TSetupBaseRoutines.sectors[LS].ceilinglightsec := LSec;
         end;
       // JVAL: ripple effect to tagged sectors floor
       279:
         begin
-          s := -1;
-          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@TSetupBaseRoutines.lines[i], s) >= 0 do
-            TSetupBaseRoutines.sectors[s].renderflags := TSetupBaseRoutines.sectors[s].renderflags or SRF_RIPPLE_FLOOR;
+          LS := -1;
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@TSetupBaseRoutines.lines[LI], LS) >= 0 do
+            TSetupBaseRoutines.sectors[LS].renderflags := TSetupBaseRoutines.sectors[LS].renderflags or SRF_RIPPLE_FLOOR;
         end;
       // JVAL: ripple effect to tagged sectors ceiling
       280:
         begin
-          s := -1;
-          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@TSetupBaseRoutines.lines[i], s) >= 0 do
-            TSetupBaseRoutines.sectors[s].renderflags := TSetupBaseRoutines.sectors[s].renderflags or SRF_RIPPLE_CEILING;
+          LS := -1;
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@TSetupBaseRoutines.lines[LI], LS) >= 0 do
+            TSetupBaseRoutines.sectors[LS].renderflags := TSetupBaseRoutines.sectors[LS].renderflags or SRF_RIPPLE_CEILING;
         end;
       // JVAL: ladder to tagged sectors (when sliding)
       282:
         begin
-          s := -1;
-          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@TSetupBaseRoutines.lines[i], s) >= 0 do
-            TSetupBaseRoutines.sectors[s].flags := TSetupBaseRoutines.sectors[s].flags or SF_LADDER;
+          LS := -1;
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@TSetupBaseRoutines.lines[LI], LS) >= 0 do
+            TSetupBaseRoutines.sectors[LS].flags := TSetupBaseRoutines.sectors[LS].flags or SF_LADDER;
         end;
       // JVAL: Slip while descenting a sloped sector
       283:
         begin
-          s := -1;
-          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@TSetupBaseRoutines.lines[i], s) >= 0 do
-            TSetupBaseRoutines.sectors[s].flags := TSetupBaseRoutines.sectors[s].flags or SF_SLIPSLOPEDESCENT;
+          LS := -1;
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@TSetupBaseRoutines.lines[LI], LS) >= 0 do
+            TSetupBaseRoutines.sectors[LS].flags := TSetupBaseRoutines.sectors[LS].flags or SF_SLIPSLOPEDESCENT;
         end;
       // JVAL: 20200517 - Rotate sector floor
       284:
         begin
-          ang := TRendererMain.R_PointToAngle2(TSetupBaseRoutines.lines[i].v1.x, TSetupBaseRoutines.lines[i].v1.y, TSetupBaseRoutines.lines[i].v2.x, TSetupBaseRoutines.lines[i].v2.y);
-          s := -1;
-          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@TSetupBaseRoutines.lines[i], s) >= 0 do
+          LAng := TRendererMain.R_PointToAngle2(TSetupBaseRoutines.lines[LI].v1.x, TSetupBaseRoutines.lines[LI].v1.y, TSetupBaseRoutines.lines[LI].v2.x, TSetupBaseRoutines.lines[LI].v2.y);
+          LS := -1;
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@TSetupBaseRoutines.lines[LI], LS) >= 0 do
           begin
-            TSetupBaseRoutines.sectors[s].floorangle := ang;
-            TSetupBaseRoutines.sectors[s].flooranglex := TSetupBaseRoutines.lines[i].v1.x;
-            TSetupBaseRoutines.sectors[s].floorangley := TSetupBaseRoutines.lines[i].v1.y;
+            TSetupBaseRoutines.sectors[LS].floorangle := LAng;
+            TSetupBaseRoutines.sectors[LS].flooranglex := TSetupBaseRoutines.lines[LI].v1.x;
+            TSetupBaseRoutines.sectors[LS].floorangley := TSetupBaseRoutines.lines[LI].v1.y;
           end;
         end;
       // JVAL: 20200517 - Rotate sector ceiling
       285:
         begin
-          ang := TRendererMain.R_PointToAngle2(TSetupBaseRoutines.lines[i].v1.x, TSetupBaseRoutines.lines[i].v1.y, TSetupBaseRoutines.lines[i].v2.x, TSetupBaseRoutines.lines[i].v2.y);
-          s := -1;
-          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@TSetupBaseRoutines.lines[i], s) >= 0 do
+          LAng := TRendererMain.R_PointToAngle2(TSetupBaseRoutines.lines[LI].v1.x, TSetupBaseRoutines.lines[LI].v1.y, TSetupBaseRoutines.lines[LI].v2.x, TSetupBaseRoutines.lines[LI].v2.y);
+          LS := -1;
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@TSetupBaseRoutines.lines[LI], LS) >= 0 do
           begin
-            TSetupBaseRoutines.sectors[s].ceilingangle := ang;
-            TSetupBaseRoutines.sectors[s].ceilinganglex := TSetupBaseRoutines.lines[i].v1.x;
-            TSetupBaseRoutines.sectors[s].ceilingangley := TSetupBaseRoutines.lines[i].v1.y;
+            TSetupBaseRoutines.sectors[LS].ceilingangle := LAng;
+            TSetupBaseRoutines.sectors[LS].ceilinganglex := TSetupBaseRoutines.lines[LI].v1.x;
+            TSetupBaseRoutines.sectors[LS].ceilingangley := TSetupBaseRoutines.lines[LI].v1.y;
           end;
         end;
       291:  // JVAL: 20200521 - Offset floor texture to vector
         begin
-          s := -1;
-          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@TSetupBaseRoutines.lines[i], s) >= 0 do
+          LS := -1;
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@TSetupBaseRoutines.lines[LI], LS) >= 0 do
           begin
-            TSetupBaseRoutines.sectors[s].floor_xoffs := TSetupBaseRoutines.lines[i].dx;
-            TSetupBaseRoutines.sectors[s].floor_yoffs := TSetupBaseRoutines.lines[i].dy;
+            TSetupBaseRoutines.sectors[LS].floor_xoffs := TSetupBaseRoutines.lines[LI].dx;
+            TSetupBaseRoutines.sectors[LS].floor_yoffs := TSetupBaseRoutines.lines[LI].dy;
           end;
         end;
       292:  // JVAL: 20200521 - Offset ceiling texture to vector
         begin
-          s := -1;
-          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@TSetupBaseRoutines.lines[i], s) >= 0 do
+          LS := -1;
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@TSetupBaseRoutines.lines[LI], LS) >= 0 do
           begin
-            TSetupBaseRoutines.sectors[s].ceiling_xoffs := TSetupBaseRoutines.lines[i].dx;
-            TSetupBaseRoutines.sectors[s].ceiling_yoffs := TSetupBaseRoutines.lines[i].dy;
+            TSetupBaseRoutines.sectors[LS].ceiling_xoffs := TSetupBaseRoutines.lines[LI].dx;
+            TSetupBaseRoutines.sectors[LS].ceiling_yoffs := TSetupBaseRoutines.lines[LI].dy;
           end;
         end;
     end;
@@ -2686,9 +2686,9 @@ end;
 // TSpecGameRules.LineSectorTag
 //
 //==============================================================================
-class function TSpecGameRules.LineSectorTag(line: Pline_t): integer;
+class function TSpecGameRules.LineSectorTag(ALine: Pline_t): integer;
 begin
-  result := line.tag;
+  result := ALine.tag;
 end;
 
 //==============================================================================
@@ -2696,10 +2696,10 @@ end;
 // TSpecGameRules.SectorSpecialAfterLight
 //
 //==============================================================================
-class function TSpecGameRules.SectorSpecialAfterLight(special: integer): integer;
+class function TSpecGameRules.SectorSpecialAfterLight(ASpecial: integer): integer;
 begin
   // clear non-generalized sector type
-  result := special and not 31;
+  result := ASpecial and not 31;
 end;
 
 //==============================================================================
@@ -2707,9 +2707,9 @@ end;
 // TSpecGameRules.LightingBusy
 //
 //==============================================================================
-class function TSpecGameRules.LightingBusy(sec: Psector_t): boolean;
+class function TSpecGameRules.LightingBusy(ASec: Psector_t): boolean;
 begin
-  result := TSectorSearchRoutines.P_SectorActive(lighting_special, sec);
+  result := TSectorSearchRoutines.P_SectorActive(lighting_special, ASec);
 end;
 
 //==============================================================================
@@ -2717,9 +2717,9 @@ end;
 // TSpecGameRules.PlatIsToggle
 //
 //==============================================================================
-class function TSpecGameRules.PlatIsToggle(_type: plattype_e): boolean;
+class function TSpecGameRules.PlatIsToggle(A_type: plattype_e): boolean;
 begin
-  result := _type = toggleUpDn;
+  result := A_type = toggleUpDn;
 end;
 
 //==============================================================================
@@ -2727,9 +2727,9 @@ end;
 // TSpecGameRules.PlatNextSector
 //
 //==============================================================================
-class function TSpecGameRules.PlatNextSector(line: Pline_t; var secnum: integer): boolean;
+class function TSpecGameRules.PlatNextSector(ALine: Pline_t; var ASecnum: integer): boolean;
 begin
-  result := TSpecBaseRoutines.P_FindSectorFromLineTag2(line, secnum) >= 0;
+  result := TSpecBaseRoutines.P_FindSectorFromLineTag2(ALine, ASecnum) >= 0;
 end;
 
 //==============================================================================
@@ -2737,9 +2737,9 @@ end;
 // TSpecGameRules.PlatSectorBusy
 //
 //==============================================================================
-class function TSpecGameRules.PlatSectorBusy(sec: Psector_t): boolean;
+class function TSpecGameRules.PlatSectorBusy(ASec: Psector_t): boolean;
 begin
-  result := TSectorSearchRoutines.P_SectorActive(floor_special, sec);
+  result := TSectorSearchRoutines.P_SectorActive(floor_special, ASec);
 end;
 
 //==============================================================================
@@ -2747,9 +2747,9 @@ end;
 // TSpecGameRules.PlatAttach
 //
 //==============================================================================
-class procedure TSpecGameRules.PlatAttach(sec: Psector_t; plat: Pplat_t);
+class procedure TSpecGameRules.PlatAttach(ASec: Psector_t; APlat: Pplat_t);
 begin
-  sec.floordata := plat;
+  ASec.floordata := APlat;
 end;
 
 //==============================================================================
@@ -2757,8 +2757,8 @@ end;
 // TSpecGameRules.PlatDetach
 //
 //==============================================================================
-class procedure TSpecGameRules.PlatDetach(sec: Psector_t);
+class procedure TSpecGameRules.PlatDetach(ASec: Psector_t);
 begin
-  sec.floordata := nil;
+  ASec.floordata := nil;
 end;
 end.

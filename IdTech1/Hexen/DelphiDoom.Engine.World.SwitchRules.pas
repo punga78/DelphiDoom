@@ -25,9 +25,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit DelphiDoom.Engine.World.SwitchRules;
+
+{$I Doom32.inc}
 
 interface
 
@@ -61,7 +61,7 @@ type
     ///   Flips the switch texture of the line to its opposite state with a sound, and starts the button timer when the
     ///   switch can be used again
     /// </summary>
-    class procedure P_ChangeSwitchTexture(line: Pline_t; useAgain: boolean); static;
+    class procedure P_ChangeSwitchTexture(ALine: Pline_t; AUseAgain: boolean); static;
   end;
 
 
@@ -80,7 +80,7 @@ type
 //
 // P_SWITCH
 //
-  switchlist_t = record
+  switchlist_t = record // stile-ok: S06 nome storico condiviso con il progetto originale
     name1: string[8];
     name2: string[8];
     soundID: integer;
@@ -123,24 +123,24 @@ type
 //==============================================================================
 class procedure TSwitchRoutines.P_InitSwitchList;
 var
-  i: integer;
-  index: integer;
+  LI: integer;
+  LIndex: integer;
 begin
 
-  index := 0;
-  for i := 0 to MAXSWITCHES - 1 do
+  LIndex := 0;
+  for LI := 0 to MAXSWITCHES - 1 do
   begin
-    if alphSwitchList[i].soundID = -1 then
+    if alphSwitchList[LI].soundID = -1 then
     begin
-      TSwitchRulesData.numswitches := index div 2;
-      TSwitchRulesData.switchlist[index] := -1;
+      TSwitchRulesData.numswitches := LIndex div 2;
+      TSwitchRulesData.switchlist[LIndex] := -1;
       break;
     end;
 
-    TSwitchRulesData.switchlist[index] := TRendererData.R_CheckTextureNumForName(string(alphSwitchList[i].name1)); // JVAL: was R_TextureNumForName
-    inc(index);
-    TSwitchRulesData.switchlist[index] := TRendererData.R_CheckTextureNumForName(string(alphSwitchList[i].name2)); // JVAL: was R_TextureNumForName
-    inc(index);
+    TSwitchRulesData.switchlist[LIndex] := TRendererData.R_CheckTextureNumForName(string(alphSwitchList[LI].name1)); // JVAL: was R_TextureNumForName
+    inc(LIndex);
+    TSwitchRulesData.switchlist[LIndex] := TRendererData.R_CheckTextureNumForName(string(alphSwitchList[LI].name2)); // JVAL: was R_TextureNumForName
+    inc(LIndex);
   end;
 end;
 
@@ -151,55 +151,55 @@ end;
 // Tell it if switch is ok to use again (1=yes, it's a button).
 //
 //==============================================================================
-class procedure TSwitchRoutines.P_ChangeSwitchTexture(line: Pline_t; useAgain: boolean);
+class procedure TSwitchRoutines.P_ChangeSwitchTexture(ALine: Pline_t; AUseAgain: boolean);
 var
-  texTop: integer;
-  texMid: integer;
-  texBot: integer;
-  i: integer;
-  sdnum: integer;
+  LTexTop: integer;
+  LTexMid: integer;
+  LTexBot: integer;
+  LI: integer;
+  LSdnum: integer;
 begin
-  if not useAgain then
-    line.special := 0;
+  if not AUseAgain then
+    ALine.special := 0;
 
-  sdnum := line.sidenum[0];
-  texTop := TSetupBaseRoutines.sides[sdnum].toptexture;
-  texMid := TSetupBaseRoutines.sides[sdnum].midtexture;
-  texBot := TSetupBaseRoutines.sides[sdnum].bottomtexture;
+  LSdnum := ALine.sidenum[0];
+  LTexTop := TSetupBaseRoutines.sides[LSdnum].toptexture;
+  LTexMid := TSetupBaseRoutines.sides[LSdnum].midtexture;
+  LTexBot := TSetupBaseRoutines.sides[LSdnum].bottomtexture;
 
-  for i := 0 to TSwitchRulesData.numswitches * 2 - 1 do
+  for LI := 0 to TSwitchRulesData.numswitches * 2 - 1 do
   begin
-    if TSwitchRulesData.switchlist[i] = texTop then
+    if TSwitchRulesData.switchlist[LI] = LTexTop then
     begin
-      TSoundRoutines.S_StartSound(@line.frontsector.soundorg, alphSwitchList[i div 2].soundID);
-      TSetupBaseRoutines.sides[line.sidenum[0]].toptexture := TSwitchRulesData.switchlist[i xor 1];
+      TSoundRoutines.S_StartSound(@ALine.frontsector.soundorg, alphSwitchList[LI div 2].soundID);
+      TSetupBaseRoutines.sides[ALine.sidenum[0]].toptexture := TSwitchRulesData.switchlist[LI xor 1];
 
-      if useAgain then
-        TButtonRoutines.P_StartButton(line, SWTCH_TOP, TSwitchRulesData.switchlist[i], BUTTONTIME);
+      if AUseAgain then
+        TButtonRoutines.P_StartButton(ALine, SWTCH_TOP, TSwitchRulesData.switchlist[LI], BUTTONTIME);
 
       exit;
     end
     else
     begin
-      if TSwitchRulesData.switchlist[i] = texMid then
+      if TSwitchRulesData.switchlist[LI] = LTexMid then
       begin
-        TSoundRoutines.S_StartSound(@line.frontsector.soundorg, alphSwitchList[i div 2].soundID);
-        TSetupBaseRoutines.sides[line.sidenum[0]].midtexture := TSwitchRulesData.switchlist[i xor 1];
+        TSoundRoutines.S_StartSound(@ALine.frontsector.soundorg, alphSwitchList[LI div 2].soundID);
+        TSetupBaseRoutines.sides[ALine.sidenum[0]].midtexture := TSwitchRulesData.switchlist[LI xor 1];
 
-        if useAgain then
-          TButtonRoutines.P_StartButton(line, SWTCH_MIDDLE, TSwitchRulesData.switchlist[i], BUTTONTIME);
+        if AUseAgain then
+          TButtonRoutines.P_StartButton(ALine, SWTCH_MIDDLE, TSwitchRulesData.switchlist[LI], BUTTONTIME);
 
         exit;
       end
       else
       begin
-        if TSwitchRulesData.switchlist[i] = texBot then
+        if TSwitchRulesData.switchlist[LI] = LTexBot then
         begin
-          TSoundRoutines.S_StartSound(@line.frontsector.soundorg, alphSwitchList[i div 2].soundID);
-          TSetupBaseRoutines.sides[line.sidenum[0]].bottomtexture := TSwitchRulesData.switchlist[i xor 1];
+          TSoundRoutines.S_StartSound(@ALine.frontsector.soundorg, alphSwitchList[LI div 2].soundID);
+          TSetupBaseRoutines.sides[ALine.sidenum[0]].bottomtexture := TSwitchRulesData.switchlist[LI xor 1];
 
-          if useAgain then
-            TButtonRoutines.P_StartButton(line, SWTCH_BOTTOM, TSwitchRulesData.switchlist[i], BUTTONTIME);
+          if AUseAgain then
+            TButtonRoutines.P_StartButton(ALine, SWTCH_BOTTOM, TSwitchRulesData.switchlist[LI], BUTTONTIME);
 
           exit;
         end;

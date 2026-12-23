@@ -38,9 +38,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit p_spec_h;
+
+{$I Doom32.inc}
 
 interface
 
@@ -81,7 +81,7 @@ const
 // P_LIGHTS
 //
 type
-  fireflicker_t = record
+  fireflicker_t = record // stile-ok: S06 nome storico condiviso con il progetto originale
     thinker: thinker_t;
     sector: Psector_t;
     count: integer;
@@ -90,7 +90,7 @@ type
   end;
   Pfireflicker_t = ^fireflicker_t;
 
-  lightflash_t = record
+  lightflash_t = record // stile-ok: S05, S06 nome storico condiviso con il progetto originale
     thinker: thinker_t;
     sector: Psector_t;
     count: integer;
@@ -101,7 +101,7 @@ type
   end;
   Plightflash_t = ^lightflash_t;
 
-  strobe_t = record
+  strobe_t = record // stile-ok: S06 nome storico condiviso con il progetto originale
     thinker: thinker_t;
     sector: Psector_t;
     count: integer;
@@ -112,7 +112,7 @@ type
   end;
   Pstrobe_t = ^strobe_t;
 
-  glow_t = record
+  glow_t = record // stile-ok: S06 nome storico condiviso con il progetto originale
     thinker: thinker_t;
     sector: Psector_t;
     minlight: integer;
@@ -134,7 +134,7 @@ type
     bottom
   );
 
-  button_t = record
+  button_t = record // stile-ok: S06 nome storico condiviso con il progetto originale
     line: Pline_t;
     where: bwhere_e;
     btexture: integer;
@@ -196,7 +196,7 @@ type
     PLAT_UPNEARESTWAITDOWNSTAY
   );
 
-  plat_t = record
+  plat_t = record // stile-ok: S06 nome storico condiviso con il progetto originale
     thinker: thinker_t;
     sector: Psector_t;
     speed: fixed_t;
@@ -254,7 +254,7 @@ type
     DREV_CLOSEWAITTHENOPEN
   );
 
-  vldoor_t = record
+  vldoor_t = record // stile-ok: S06 nome storico condiviso con il progetto originale
     thinker: thinker_t;
     _type: vldoor_e;
     sector: Psector_t;
@@ -326,7 +326,7 @@ type
     CLEV_RAISETOHIGHESTFLOOR
   );
 
-  ceiling_t = record
+  ceiling_t = record // stile-ok: S06 nome storico condiviso con il progetto originale
     thinker: thinker_t;
     _type: ceiling_e;
     sector: Psector_t;
@@ -371,7 +371,7 @@ type
 // villsa [STRIFE] Rogue added a second line_t in the struct
 // backsector is removed
 type
-  slidedoor_t = record
+  slidedoor_t = record // stile-ok: S06 nome storico condiviso con il progetto originale
     thinker: thinker_t;
     _type: sdt_e;
     line1: Pline_t;
@@ -386,7 +386,7 @@ type
 
 // villsa [STRIFE] no front/back frames
 type
-  slidename_t = record
+  slidename_t = record // stile-ok: S06 nome storico condiviso con il progetto originale
     frame1: string;
     frame2: string;
     frame3: string;
@@ -399,7 +399,7 @@ type
 
 // villsa [STRIFE] no front/back frames
 type
-  slideframe_t = record
+  slideframe_t = record // stile-ok: S06 nome storico condiviso con il progetto originale
     frames: array [0..7] of integer;
   end;
 
@@ -507,7 +507,7 @@ type
     buildDown16 // haleyjd 09/24/10: [STRIFE] new stair type
   );
 
-  floormove_t206 = record
+  floormove_t206 = record // stile-ok: S06 nome storico condiviso con il progetto originale
     thinker: thinker_t;
     _type: floor_e;
     crush: boolean;
@@ -521,7 +521,7 @@ type
   end;
   Pfloormove_t206 = ^floormove_t206;
 
-  floormove_t = record
+  floormove_t = record // stile-ok: S06 nome storico condiviso con il progetto originale
     thinker: thinker_t;
     _type: floor_e;
     crush: boolean;
@@ -549,7 +549,7 @@ type
     elevateCurrent
   );
 
-  elevator_t = record
+  elevator_t = record // stile-ok: S06 nome storico condiviso con il progetto originale
     thinker: thinker_t;
     _type: elevator_e;
     sector: Psector_t;
@@ -562,7 +562,7 @@ type
 
 // phares 3/12/98: added new model of friction for ice/sludge effects
 
-  friction_t = record
+  friction_t = record // stile-ok: S06 nome storico condiviso con il progetto originale
     thinker: thinker_t;   // Thinker structure for friction
     friction: integer;    // friction value (E800 = normal)
     movefactor: integer;  // inertia factor when adding to momentum
@@ -579,7 +579,7 @@ type
     p_current
   );
 
-  pusher_t = record
+  pusher_t = record // stile-ok: S06 nome storico condiviso con il progetto originale
     thinker: thinker_t;   // Thinker structure for Pusher
     _type: pushertype_e;
     source: Pmobj_t;      // Point source if point pusher
@@ -592,7 +592,7 @@ type
   end;
   Ppusher_t = ^pusher_t;
 
-  pillar_t = record
+  pillar_t = record // stile-ok: S06 nome storico condiviso con il progetto originale
     thinker: thinker_t;
     sector: Psector_t;
     ceilingSpeed: integer;
@@ -604,7 +604,7 @@ type
   end;
   Ppillar_t = ^pillar_t;
 
-  floorWaggle_t = record
+  floorWaggle_t = record // stile-ok: S06 nome storico condiviso con il progetto originale
     thinker: thinker_t;
     sector: Psector_t;
     originalHeight: fixed_t;

@@ -31,9 +31,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit deh_main;
+
+{$I Doom32.inc}
 
 interface
 
@@ -51,7 +51,7 @@ uses
 // and the table export use
 
 type
-  deh_string_t = record
+  deh_string_t = record // stile-ok: S06 nome storico condiviso con il progetto originale
     pstr: PString;
     original: string[255];
     name: string[24];
@@ -59,7 +59,7 @@ type
   deh_string_tArray = array[0..$FFFF] of deh_string_t;
   Pdeh_string_tArray = ^deh_string_tArray;
 
-  deh_strings_t = record
+  deh_strings_t = record // stile-ok: S05, S06 nome storico condiviso con il progetto originale
     numstrings: integer;
     realnumstrings: integer;
     _array: Pdeh_string_tArray;
@@ -142,7 +142,7 @@ type
     ///   Returns the DEHACKED-replaced text for an original string looked up through the hash, or the string itself
     ///   when no patch changed it.
     /// </summary>
-    class function DEH_GetString(const s: string): string; static;
+    class function DEH_GetString(const ASs: string): string; static;
   end;
 
 
@@ -195,8 +195,8 @@ type
   /// </summary>
   TDehMainLocalRoutines = class sealed
   public
-    class function loselose(const s: string): byte; static;
-    class procedure DEH_AddString(deh_strings: Pdeh_strings_t; pstr: PString; const name: string); static;
+    class function loselose(const ASs: string): byte; static;
+    class procedure DEH_AddString(ADeh_strings: Pdeh_strings_t; APstr: PString; const AName: string); static;
     /// <summary>
     ///   Adds to deh_strings the entries of the table of TStrifeTexts of the group AGroup, in the order of the table
     ///   (issue #278: they were DEH_AddString calls with the addresses of the variables of d_englsh); DEH_AddString
@@ -210,13 +210,13 @@ type
 // loselose
 //
 //==============================================================================
-class function TDehMainLocalRoutines.loselose(const s: string): byte;
+class function TDehMainLocalRoutines.loselose(const ASs: string): byte;
 var
-  i: integer;
+  LI: integer;
 begin
   result := 0;
-  for i := 1 to Length(s) do
-    result := result + Ord(s[i]);
+  for LI := 1 to Length(ASs) do
+    result := result + Ord(ASs[LI]);
 end;
 
 //==============================================================================
@@ -224,22 +224,22 @@ end;
 // DEH_AddString
 //
 //==============================================================================
-class procedure TDehMainLocalRoutines.DEH_AddString(deh_strings: Pdeh_strings_t; pstr: PString; const name: string);
+class procedure TDehMainLocalRoutines.DEH_AddString(ADeh_strings: Pdeh_strings_t; APstr: PString; const AName: string);
 begin
-  if deh_strings.numstrings = deh_strings.realnumstrings then
+  if ADeh_strings.numstrings = ADeh_strings.realnumstrings then
   begin
-    deh_strings.realnumstrings := deh_strings.realnumstrings + 64;
+    ADeh_strings.realnumstrings := ADeh_strings.realnumstrings + 64;
     TDelphiRoutines.realloc(
-      pointer(deh_strings._array),
-      deh_strings.numstrings * SizeOf(deh_string_t),
-      deh_strings.realnumstrings * SizeOf(deh_string_t));
+      pointer(ADeh_strings._array),
+      ADeh_strings.numstrings * SizeOf(deh_string_t),
+      ADeh_strings.realnumstrings * SizeOf(deh_string_t));
   end;
 
-  deh_strings._array[deh_strings.numstrings].pstr := pstr;
-  deh_strings._array[deh_strings.numstrings].original := ShortString(pstr^);
-  deh_strings._array[deh_strings.numstrings].name := ShortString(name);
-  TDehMainData.stringhash[loselose(pstr^)].Add(deh_strings.numstrings);
-  inc(deh_strings.numstrings);
+  ADeh_strings._array[ADeh_strings.numstrings].pstr := APstr;
+  ADeh_strings._array[ADeh_strings.numstrings].original := ShortString(APstr^);
+  ADeh_strings._array[ADeh_strings.numstrings].name := ShortString(AName);
+  TDehMainData.stringhash[loselose(APstr^)].Add(ADeh_strings.numstrings);
+  inc(ADeh_strings.numstrings);
 end;
 
 //==============================================================================
@@ -282,7 +282,7 @@ end;
 //==============================================================================
 class procedure TDehMainRoutines.DEH_Init;
 var
-  i: integer;
+  LI: integer;
   LMessage: string;
 begin
   if TDehMainData.deh_initialized then
@@ -297,8 +297,8 @@ begin
 
   TDehMainData.deh_initialized := true;
 
-  for i := 0 to 255 do
-    TDehMainData.stringhash[i] := TDNumberList.Create;
+  for LI := 0 to 255 do
+    TDehMainData.stringhash[LI] := TDNumberList.Create;
 
   TDehMainRoutines.mobj_tokens := TDTextList.Create;
   TEngineDehackedTokenLists.Fill(TDehMainRoutines.mobj_tokens, TDehMainData.deh_tokens.ThingFields);
@@ -821,12 +821,12 @@ begin
   DEH_AddAction(@TCommonAppearanceActions.A_SetBloodColor, 'A_SetBloodColor(color: string);');
 
   TDehMainRoutines.weapontype_tokens := TDTextList.Create;
-  for i := 0 to Ord(NUMWEAPONS) do
-    TDehMainRoutines.weapontype_tokens.Add(TDelphiRoutines.strupper(GetENumName(TypeInfo(weapontype_t), i)));
+  for LI := 0 to Ord(NUMWEAPONS) do
+    TDehMainRoutines.weapontype_tokens.Add(TDelphiRoutines.strupper(GetENumName(TypeInfo(weapontype_t), LI)));
 
   TDehMainRoutines.ammotype_tokens := TDTextList.Create;
-  for i := 0 to Ord(NUMAMMO) + 1 do
-    TDehMainRoutines.ammotype_tokens.Add(TDelphiRoutines.strupper(GetENumName(TypeInfo(ammotype_t), i)));
+  for LI := 0 to Ord(NUMAMMO) + 1 do
+    TDehMainRoutines.ammotype_tokens.Add(TDelphiRoutines.strupper(GetENumName(TypeInfo(ammotype_t), LI)));
 
   // typed addresses (issue #278): every entry of deh_strings must point to a string
 {$TYPEDADDRESS ON}
@@ -834,11 +834,11 @@ begin
   TDehMainRoutines.deh_strings.realnumstrings := 0;
   TDehMainRoutines.deh_strings._array := nil;
 
-  for i := 0 to 8 do
-    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THudRoutines.mapnames[i], 'HUSTR_' + TDelphiRoutines.IntToStrZfill(2, i + 1));
+  for LI := 0 to 8 do
+    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THudRoutines.mapnames[LI], 'HUSTR_' + TDelphiRoutines.IntToStrZfill(2, LI + 1));
 
-  for i := 9 to 33 do
-    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THudRoutines.mapnames[i], 'HUSTR_' + TDelphiRoutines.itoa(i + 1));
+  for LI := 9 to 33 do
+    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THudRoutines.mapnames[LI], 'HUSTR_' + TDelphiRoutines.itoa(LI + 1));
 
   TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TVideoDataRoutines.pg_CREDIT, 'PAGE_CREDIT');
   TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TVideoDataRoutines.pg_HELP, 'PAGE_HELP');
@@ -851,28 +851,28 @@ begin
 
   TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TFinaleRoutines.bgcastcall, 'BGCASTCALL');
   TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TGameDefState.EndLumpName, 'END_TEXT_LUMP');
-  for i := 0 to 9 do
+  for LI := 0 to 9 do
   begin
-    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THudRoutines.chat_macros[i], 'HUSTR_CHATMACR' + TDelphiRoutines.itoa(i));
-    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THudRoutines.chat_macros[i], 'HUSTR_CHATMACR' + TDelphiRoutines.IntToStrZfill(2, i));
+    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THudRoutines.chat_macros[LI], 'HUSTR_CHATMACR' + TDelphiRoutines.itoa(LI));
+    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THudRoutines.chat_macros[LI], 'HUSTR_CHATMACR' + TDelphiRoutines.IntToStrZfill(2, LI));
   end;
 
   TDehMainLocalRoutines.DEH_AddStrifeTexts(TStrifeTexts.TGroup.QuitMessage);
-  for i := 0 to 9 do
+  for LI := 0 to 9 do
   begin
-    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TStringsState.endmsg[i], 'ENDMSG' + TDelphiRoutines.itoa(i));
-    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TStringsState.endmsg[i], 'ENDMSG' + TDelphiRoutines.IntToStrZfill(2, i));
+    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TStringsState.endmsg[LI], 'ENDMSG' + TDelphiRoutines.itoa(LI));
+    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TStringsState.endmsg[LI], 'ENDMSG' + TDelphiRoutines.IntToStrZfill(2, LI));
   end;
 
-  for i := 10 to NUM_QUITMESSAGES do
+  for LI := 10 to NUM_QUITMESSAGES do
   begin
-    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TStringsState.endmsg[i], 'ENDMSG' + TDelphiRoutines.itoa(i));
+    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TStringsState.endmsg[LI], 'ENDMSG' + TDelphiRoutines.itoa(LI));
   end;
 
-  for i := 0 to NUM_STARTUPMESSAGES - 1 do
+  for LI := 0 to NUM_STARTUPMESSAGES - 1 do
   begin
-    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TStringsState.startmsg[i], 'STARTUP' + TDelphiRoutines.itoa(i));
-    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TStringsState.startmsg[i], 'STARTUP' + TDelphiRoutines.IntToStrZfill(2, i));
+    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TStringsState.startmsg[LI], 'STARTUP' + TDelphiRoutines.itoa(LI));
+    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TStringsState.startmsg[LI], 'STARTUP' + TDelphiRoutines.IntToStrZfill(2, LI));
   end;
 
   TDehMainLocalRoutines.DEH_AddStrifeTexts(TStrifeTexts.TGroup.HudMessages);
@@ -935,7 +935,7 @@ end;
 //==============================================================================
 class procedure TDehMainRoutines.DEH_ShutDown;
 var
-  i: integer;
+  LI: integer;
 begin
   if not TDehMainData.deh_initialized then
     exit;
@@ -969,8 +969,8 @@ begin
 
   TDelphiRoutines.realloc(pointer(TDehMainRoutines.deh_strings._array), TDehMainRoutines.deh_strings.realnumstrings * SizeOf(deh_string_t), 0);
 
-  for i := 0 to 255 do
-    TDehMainData.stringhash[i].Free;
+  for LI := 0 to 255 do
+    TDehMainData.stringhash[LI].Free;
 end;
 
 //==============================================================================
@@ -979,24 +979,24 @@ end;
 // JVAL: 20190919 working
 //
 //==============================================================================
-class function TDehMainRoutines.DEH_GetString(const s: string): string;
+class function TDehMainRoutines.DEH_GetString(const ASs: string): string;
 var
-  i: integer;
-  lhash: byte;
-  num: integer;
+  LI: integer;
+  LLhash: byte;
+  LNum: integer;
 begin
-  lhash := TDehMainLocalRoutines.loselose(s);
-  for i := 0 to TDehMainData.stringhash[lhash].Count - 1 do
+  LLhash := TDehMainLocalRoutines.loselose(ASs);
+  for LI := 0 to TDehMainData.stringhash[LLhash].Count - 1 do
   begin
-    num := TDehMainData.stringhash[lhash].Numbers[i];
-    if TDehMainRoutines.deh_strings._array[num].original = s then
+    LNum := TDehMainData.stringhash[LLhash].Numbers[LI];
+    if TDehMainRoutines.deh_strings._array[LNum].original = ASs then
     begin
-      result := TDehMainRoutines.deh_strings._array[num].pstr^;
+      result := TDehMainRoutines.deh_strings._array[LNum].pstr^;
       exit;
     end;
   end;
 
-  result := s;
+  result := ASs;
 end;
 
 end.

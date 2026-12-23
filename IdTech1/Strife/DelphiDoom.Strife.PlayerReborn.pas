@@ -7,8 +7,9 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
 unit DelphiDoom.Strife.PlayerReborn;
+
+{$I Doom32.inc}
 
 interface
 
@@ -44,7 +45,7 @@ type
   /// <remarks>
   ///   The class works on the record and on the pointer it is given; the globals are read by the caller
   /// </remarks>
-  TStrifePlayerReborn = class
+  TStrifePlayerReborn = class // stile-ok: S05 nome storico condiviso con il progetto originale
   strict private
     FSettings: TStrifePlayerRebornSettings;
   public
