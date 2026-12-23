@@ -174,7 +174,8 @@ begin
   LInput.Time := ATime;
   for LIndex := 0 to D3_MAX_ENTITY_SHADER_PARMS - 1 do
     LInput.Parms[LIndex] := AShaderParms[LIndex];
-  for LIndex := 0 to D3_MAX_GLOBAL_SHADER_PARMS - 1 do
+  // the expressions read global0..global7 only (Material.cpp: EXP_REG_GLOBAL0..7), the view has 12 parameters
+  for LIndex := 0 to High(LInput.GlobalParms) do
     LInput.GlobalParms[LIndex] := AGlobalParms[LIndex];
   FRegisters.EvaluateRegisters(Result, LInput);
 end;
