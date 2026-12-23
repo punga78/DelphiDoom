@@ -27,7 +27,9 @@ type
   /// <summary>
   ///   A decorator: every call goes to the inner IQ3HostRenderer (the recording renderer of Q3Host, which keeps its
   ///   numbers and its counters: the handles cgame and ui get are the recorder's, and the number of system calls a
-  ///   module makes is the same as with the recorder alone), and the registrations also load the real thing:
+  ///   module makes is the same as with the recorder alone; the counters of the recorder also count the shaders of the
+  ///   glyphs that RegisterFont registers through RegisterShaderNoMip, which the module did not ask for itself), and
+  ///   the registrations also load the real thing:
   ///   RegisterShader and RegisterShaderNoMip read the script and the images of the stages, RegisterModel reads the
   ///   md3 (with its shaders), RegisterSkin reads the .skin file (with the shaders of its surfaces), LoadWorld loads
   ///   the BSP into surface lists. **Some answers change**, where the loaded data give a real one in place of the
