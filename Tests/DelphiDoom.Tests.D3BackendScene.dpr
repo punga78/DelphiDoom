@@ -46,7 +46,18 @@ uses
   DelphiDoom.Tests.D3Backend.InteractionScenario in 'Source\DelphiDoom.Tests.D3Backend.InteractionScenario.pas',
   DelphiDoom.Tests.D3Backend.InteractionImageNames in 'Source\DelphiDoom.Tests.D3Backend.InteractionImageNames.pas',
   DelphiDoom.Tests.D3Backend.InteractionScenarioWriter in 'Source\DelphiDoom.Tests.D3Backend.InteractionScenarioWriter.pas',
-  DelphiDoom.Tests.D3Backend.InteractionMarsCity in 'Source\DelphiDoom.Tests.D3Backend.InteractionMarsCity.pas';
+  DelphiDoom.Tests.D3Backend.InteractionMarsCity in 'Source\DelphiDoom.Tests.D3Backend.InteractionMarsCity.pas',
+  DelphiDoom.Tests.D3Backend.FakeImageFileLoader in 'Source\DelphiDoom.Tests.D3Backend.FakeImageFileLoader.pas',
+  DelphiDoom.Tests.D3Backend.FakeProgramSource in 'Source\DelphiDoom.Tests.D3Backend.FakeProgramSource.pas',
+  DelphiDoom.Tests.D3Backend.FakeDeclFinder in 'Source\DelphiDoom.Tests.D3Backend.FakeDeclFinder.pas',
+  DelphiDoom.Tests.D3Backend.Renderer in 'Source\DelphiDoom.Tests.D3Backend.Renderer.pas',
+  DelphiDoom.Tests.Doom3.FrameCallCounter in 'Source\DelphiDoom.Tests.Doom3.FrameCallCounter.pas',
+  DelphiDoom.Tests.Doom3.RenderCommandLine in 'Source\DelphiDoom.Tests.Doom3.RenderCommandLine.pas',
+  DelphiDoom.Tests.Doom3.RecordMarsCity in 'Source\DelphiDoom.Tests.Doom3.RecordMarsCity.pas',
+  DelphiDoom.Tests.Shared.Fnv in 'Source\DelphiDoom.Tests.Shared.Fnv.pas',
+  DelphiDoom.Tests.D3Backend.RecordingResolver in 'Source\DelphiDoom.Tests.D3Backend.RecordingResolver.pas',
+  DelphiDoom.Tests.D3Backend.KeepingImageSource in 'Source\DelphiDoom.Tests.D3Backend.KeepingImageSource.pas',
+  DelphiDoom.Tests.D3Backend.ImageFilesMarsCity in 'Source\DelphiDoom.Tests.D3Backend.ImageFilesMarsCity.pas';
 
 var
   Runner: ITestRunner;

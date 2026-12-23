@@ -180,7 +180,17 @@ uses
   DelphiDoom.Tests.D3Backend.InteractionPass in 'Source\DelphiDoom.Tests.D3Backend.InteractionPass.pas',
   DelphiDoom.Tests.D3Backend.FakeInteractionImages in 'Source\DelphiDoom.Tests.D3Backend.FakeInteractionImages.pas',
   DelphiDoom.Tests.D3Backend.InteractionScenario in 'Source\DelphiDoom.Tests.D3Backend.InteractionScenario.pas',
-  DelphiDoom.Tests.D3Backend.InteractionParity in 'Source\DelphiDoom.Tests.D3Backend.InteractionParity.pas';
+  DelphiDoom.Tests.D3Backend.InteractionParity in 'Source\DelphiDoom.Tests.D3Backend.InteractionParity.pas',
+  DelphiDoom.Tests.D3Backend.FakeImageFileLoader in 'Source\DelphiDoom.Tests.D3Backend.FakeImageFileLoader.pas',
+  DelphiDoom.Tests.D3Backend.ImageManager in 'Source\DelphiDoom.Tests.D3Backend.ImageManager.pas',
+  DelphiDoom.Tests.D3Backend.FakeProgramImages in 'Source\DelphiDoom.Tests.D3Backend.FakeProgramImages.pas',
+  DelphiDoom.Tests.D3Backend.ImageFileLoader in 'Source\DelphiDoom.Tests.D3Backend.ImageFileLoader.pas',
+  DelphiDoom.Tests.D3Backend.FakeArbPrograms in 'Source\DelphiDoom.Tests.D3Backend.FakeArbPrograms.pas',
+  DelphiDoom.Tests.D3Backend.ArbProgramNumbers in 'Source\DelphiDoom.Tests.D3Backend.ArbProgramNumbers.pas',
+  DelphiDoom.Tests.D3Backend.StageCinematics in 'Source\DelphiDoom.Tests.D3Backend.StageCinematics.pas',
+  DelphiDoom.Tests.D3Backend.FakeRoqPlayer in 'Source\DelphiDoom.Tests.D3Backend.FakeRoqPlayer.pas',
+  DelphiDoom.Tests.D3Backend.RoqCinematic in 'Source\DelphiDoom.Tests.D3Backend.RoqCinematic.pas',
+  DelphiDoom.Tests.D3Backend.GlDriverConfig in 'Source\DelphiDoom.Tests.D3Backend.GlDriverConfig.pas';
 
 var
   Runner: ITestRunner;

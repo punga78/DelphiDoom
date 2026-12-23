@@ -199,3 +199,28 @@ LLightPass := LFactory.CreateLightInteractionPass(LImages, LShadowCache, TD3Ligh
 Test: `Tests\DelphiDoom.Tests.D3Backend` 199 e `Tests\DelphiDoom.Tests.D3BackendScene` 41 (Win32 e Win64). Oracolo:
 `Tools\Verifica\255\Build-Harness-Interactions.ps1` (ciclo delle luci, ombre e interazioni veri; con `-External` anche su
 mars_city1, dati fuori dal repository).
+**Fetta 9** (2026-12-23): il collegamento al gioco, la tabella delle immagini e il caricamento dei file (dettagli in
+`CLAUDE.md`; il programma: `IdTech4\Doom3\README.md`, `-record` e `-glwindow`).
+
+| Unit | Contenuto |
+|---|---|
+| `DelphiDoom.D3Backend.Renderer` / `.Renderer.Types` | `TD3BackendRenderer`: il backend intero di un gioco (immagini, programmi, cache, adattatore, ciclo delle luci, passate, copie, cinematiche) e `RenderFrame` (le scene di un fotogramma -> comandi -> `ExecuteCommands`); `TD3BackendRendererConfig`, `TD3BackendFrameStats` |
+| `.ImageManager.Intf` / `.ImageManager` / `.ImageManager.Types` | `ID3ImageManager` / `TD3ImageManager`: `idImageManager::Init`, `ImageFromFunction`, `ImageFromFile`, `GetImage` e la parte dei file di `ActuallyLoadImage`; e' anche `ID3BackendImageResolver` e `ID3BackendInteractionImages` |
+| `.ImageFileLoader.Intf` / `.ImageFileLoader` | `ID3ImageFileLoader` / `TD3ImageFileLoader`: `R_LoadImageProgram` (su `TImagingImageProgram`) e `R_LoadCubeImages` |
+| `.ImageProgramSource` | `TD3ImageProgramSource`: `R_LoadImage(..., makePowerOf2)` per i programmi, su `TIdImageLoader` di `Framework\Formati\Texture` |
+| `.GameFiles` | `TD3BackendGameFiles`: `ID3ProgramSource` e `IIdImageSource` sul file system di id Tech 4 |
+| `.ArbProgramNumbers` | `TD3ArbProgramNumbers`: `ID3BackendProgramNumbers` su `ID3ArbPrograms.FindProgram` |
+| `.StageCinematics` / `.RoqCinematic` | `TD3StageCinematics` (`ID3BackendCinematics`: la cinematica di uno stadio, aperta una volta) e `TD3RoqCinematic` (`ID3BackendCinematic` su `IRoqPlayer`) |
+| `.GlDriverConfig` | `TD3GlDriverConfig.Read`: `R_CheckPortableExtensions` sulle risposte del driver |
+| `.GlContext.Intf` | `ID3GlContext`: finestra e contesto (scambio, messaggi, misura); l'implementazione Windows e' in `IdTech4\Doom3` |
+
+```pascal
+LRenderer := TD3BackendRenderer.Create(Device, TD3BackendRendererConfig.Make(640, 480), Log, ImageFiles, Programs,
+  Cinematics, DeclManager, World as ID3RenderDefs, Window);   // R_ARB2_Init e i programmi caricati qui
+LStats := LRenderer.RenderFrame([Scenes.RenderScene(View)], Frame);   // LStats.Failures: ED3BackendException contate
+```
+
+Test: `Tests\DelphiDoom.Tests.D3Backend` 258 e `Tests\DelphiDoom.Tests.D3BackendScene` (Win32 e Win64; numeri in
+`CLAUDE.md`). Oracolo C++: `Tools\Verifica\255\Build-Harness-ImageFiles.ps1` (`ImageFromFile`, `R_LoadImageProgram`,
+`R_LoadImage`, `LoadTGA`, `R_LoadCubeImages` veri, con il vero `idLexer`; con `-External` sulle immagini di mars_city1, dati
+fuori dal repository).
