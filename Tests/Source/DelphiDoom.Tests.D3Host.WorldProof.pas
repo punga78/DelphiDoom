@@ -58,6 +58,7 @@ type
 
   [TestFixture]
   [Category('D3Host')]
+  // stile-ok: S05 il gioco della prova serve solo a questa fixture
   TTestD3HostWorldProof = class
   public
     [Test]
@@ -186,7 +187,12 @@ end;
 
 procedure TProofWorldGame.UnloadMap;
 begin
-  // the game goes first: its entities are in the script table and the queue of the machine
+  // the handlers capture the game and the bridge (not counted) and the machine of the rig, freed last, holds them
+  // too: they go first; then the game: its entities are in the script table and the queue of the machine
+  if Assigned(FBridge) then
+    FBridge.UnbindClasses;
+  if Assigned(FClasses) then
+    FClasses.ReleaseHandlers;
   FreeAndNil(FGame);
   FreeAndNil(FClasses);
   FreeAndNil(FBridge);

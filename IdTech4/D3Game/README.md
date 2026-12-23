@@ -18,6 +18,14 @@ LGame.MapSource := TD3MapFileSource.Create(LMapFile);
 LGame.MapPopulate;                                   // worldspawn nel numero 4094, le altre da 32
 LGame.RunFrameThink;                                 // fa pensare le entita' attive
 LEntity := LGame.FindEntity('door1');
+
+// la chiusura: i gestori degli eventi catturano gioco e ponte, che non sono contati, e la macchina li libera per ultima
+LBridge.UnbindClasses;
+LClasses.ReleaseHandlers;
+LGame.Free;
+LClasses.Free;
+LBridge.Free;
+LMachine.Free;
 ```
 
 | C++ | Pascal |

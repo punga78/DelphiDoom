@@ -24,6 +24,22 @@ uses
 
 type
   /// <summary>
+  ///   The handler of the game that a handler of the machine calls: the bridge owns it and drops the handler in
+  ///   <c>UnbindClasses</c>, so that the machine, freed last, does not release what the handler captured
+  /// </summary>
+  TD3ScriptBridgeHandler = class
+  strict private
+    FHandler: TD3EventHandler;
+  public
+    /// <summary>Keeps the handler of an <c>EVENT</c> line of a class of the game</summary>
+    constructor Create(const AHandler: TD3EventHandler);
+    /// <summary>Drops the handler: what it captured is released now</summary>
+    procedure Clear;
+    /// <summary>The handler; nil after <c>Clear</c></summary>
+    property Handler: TD3EventHandler read FHandler;
+  end;
+
+  /// <summary>
   ///   What connects the game to a script machine: the entities of the game are the entities the scripts name
   ///   (<c>$door1</c>, <c>sys.getEntity</c>), the events of their classes are the events a script sends them
   ///   (<c>$door1.open()</c>), the entityDefs' <c>spawnfunc</c> starts a script function, <c>MapPopulate</c> serves the
@@ -35,6 +51,7 @@ type
   ///   and, once every class is declared, <c>BindClasses</c> (it declares the classes of the game in the machine
   ///   with the same names and superclasses and gives them the handlers of their <c>EVENT</c> lines).</para>
   /// </summary>
+  // stile-ok: S05 il contenitore dei gestori serve solo a questa classe
   TD3ScriptBridge = class(TObject, IInterface, ID3ScriptNames, ID3EntityObserver, ID3SpawnFunctions, ID3MapSteps,
     ID3EventCanceller, ID3EventPoster, ID3EventQueue, ID3ScriptObjects, ID3ScriptFunctions, ID3ScriptThreads)
   strict private
@@ -44,6 +61,7 @@ type
     FObjectByTarget: TDictionary<TObject, TD3Class>;
     FTargetByObject: TDictionary<TObject, TDoomScriptEventTarget>;
     FTargetByNumber: TDictionary<Integer, TDoomScriptEventTarget>;
+    FHandlers: TObjectList<TD3ScriptBridgeHandler>;
     FRootBound: Boolean;
     function MakeHandler(const AHandler: TD3EventHandler): TDoomScriptEventHandler;
     function EnsureScriptClass(const AType: TD3TypeInfo): TDoomScriptClassInfo;
@@ -63,6 +81,15 @@ type
     ///   the <c>EVENT</c> lines of the classes (a script event reaches the object of the game)
     /// </summary>
     procedure BindClasses(const AClasses: TD3ClassSystem);
+    /// <summary>
+    ///   Drops the handlers of the game that <c>BindClasses</c> gave to the machine: the classes of the machine stay,
+    ///   their events reach nothing any more.
+    /// </summary>
+    /// <remarks>
+    ///   The handlers capture interfaces of the game and of this bridge, which are not reference counted; the machine
+    ///   is freed after both, so its handlers must not keep them: call this before freeing the game and the bridge.
+    /// </remarks>
+    procedure UnbindClasses;
     { ID3ScriptNames }
     /// <summary>program.SetEntity: the name of an entity for the scripts</summary>
     procedure SetEntity(const AName: AnsiString; const AEntityNumber: Integer);
@@ -135,6 +162,21 @@ uses
   DelphiDoom.DoomScript.Defs, DelphiDoom.DoomScript.ScriptObject, DelphiDoom.DoomScript.Thread,
   DelphiDoom.D3Game.Entity;
 
+{ TD3ScriptBridgeHandler }
+
+constructor TD3ScriptBridgeHandler.Create(const AHandler: TD3EventHandler);
+begin
+  inherited Create;
+  FHandler := AHandler;
+end;
+
+procedure TD3ScriptBridgeHandler.Clear;
+begin
+  FHandler := nil;
+end;
+
+{ TD3ScriptBridge }
+
 constructor TD3ScriptBridge.Create(const AMachine: TDoomScriptMachine);
 begin
   inherited Create;
@@ -143,10 +185,13 @@ begin
   FObjectByTarget := TDictionary<TObject, TD3Class>.Create;
   FTargetByObject := TDictionary<TObject, TDoomScriptEventTarget>.Create;
   FTargetByNumber := TDictionary<Integer, TDoomScriptEventTarget>.Create;
+  FHandlers := TObjectList<TD3ScriptBridgeHandler>.Create(True);
 end;
 
 destructor TD3ScriptBridge.Destroy;
 begin
+  // the handlers of the machine keep a bare pointer to their holder: they are not called after this
+  FHandlers.Free;
   FTargetByNumber.Free;
   FTargetByObject.Free;
   FObjectByTarget.Free;
@@ -178,15 +223,31 @@ begin
 end;
 
 function TD3ScriptBridge.MakeHandler(const AHandler: TD3EventHandler): TDoomScriptEventHandler;
+var
+  LHolder: TD3ScriptBridgeHandler;
+  LObjectByTarget: TDictionary<TObject, TD3Class>;
 begin
+  // the handler of the machine captures object references only (not counted): UnbindClasses releases the handler of
+  // the game, with what it captured, while the game and the bridge are alive
+  LHolder := TD3ScriptBridgeHandler.Create(AHandler);
+  FHandlers.Add(LHolder);
+  LObjectByTarget := FObjectByTarget;
   Result :=
     procedure(const ATarget: TObject; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
     var
       LObject: TD3Class;
     begin
-      if FObjectByTarget.TryGetValue(ATarget, LObject) then
-        AHandler(LObject, AEvent, AArgs);
+      if Assigned(LHolder.Handler) and LObjectByTarget.TryGetValue(ATarget, LObject) then
+        LHolder.Handler(LObject, AEvent, AArgs);
     end;
+end;
+
+procedure TD3ScriptBridge.UnbindClasses;
+var
+  LHolder: TD3ScriptBridgeHandler;
+begin
+  for LHolder in FHandlers do
+    LHolder.Clear;
 end;
 
 function TD3ScriptBridge.EnsureScriptClass(const AType: TD3TypeInfo): TDoomScriptClassInfo;

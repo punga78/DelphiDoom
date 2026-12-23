@@ -56,13 +56,15 @@ type
     procedure DovrebbeCompilareGliEventiDelleClassiNonPortate;
     [Test]
     procedure DovrebbeLeggereLeDichiarazioniModelEdExport;
+    [Test]
+    procedure DovrebbeChiudersiSenzaToccareOggettiGiaLiberati;
   end;
 
 implementation
 
 uses
   DelphiDoom.Decl.Types, DelphiDoom.Decl.Factory, DelphiDoom.Tests.D3Game.MapRig,
-  DelphiDoom.Tests.D3Game.SyntheticData, DelphiDoom.Tests.D3Game.EventCatalog;
+  DelphiDoom.Tests.D3Game.SyntheticData, DelphiDoom.Tests.D3Game.EventCatalog, DelphiDoom.Tests.Shared.GuardedMemory;
 
 const
   // enough frames of 16 ms for the door to travel its way
@@ -217,6 +219,32 @@ begin
   Assert.IsNotNull(FManager.FindDeclWithoutParsing(DECL_MODELDEF, 'shape', False), 'model');
   Assert.IsNotNull(FManager.FindDeclWithoutParsing(DECL_ENTITYDEF, 'after_models', False), 'entityDef');
   Assert.IsNull(FManager.FindDeclWithoutParsing(DECL_MODELEXPORT, 'exporter', False), 'export');
+end;
+
+procedure TTestD3GameComposition.DovrebbeChiudersiSenzaToccareOggettiGiaLiberati;
+var
+  LComposition: TD3GameComposition;
+begin
+  Assert.IsTrue(TGuardedMemory.Available, 'guarded memory not reserved');
+  // with the guard on from the creation, an interface released after its object (the game and the script bridge are
+  // not reference counted, the handlers of the events capture them) is an access violation in the destructor
+  TGuardedMemory.Enable;
+  try
+    Compose;
+    FComposition.Loader.LoadMap('maps/a');
+    Frames(3);
+    LComposition := FComposition;
+    FComposition := nil;
+    try
+      LComposition.Free;
+    except
+      on E: EAccessViolation do
+        Assert.Fail('the composition released an interface of an object already freed: ' + E.Message);
+    end;
+  finally
+    TGuardedMemory.Disable;
+  end;
+  Assert.Pass;
 end;
 
 end.
