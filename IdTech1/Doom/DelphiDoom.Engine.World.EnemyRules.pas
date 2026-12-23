@@ -2005,7 +2005,7 @@ var
   LFire: Pmobj_t;
   LAn: angle_t;
 begin
-  if not Assigned(AActor.target) then
+  if AActor.target = nil then // stile-ok: S14 with Assigned() the compiler allocates other registers
     exit;
 
   TEnemyBaseRoutines.A_FaceTarget(AActor);
@@ -2025,7 +2025,7 @@ begin
 
   LFire := AActor.tracer;
 
-  if not Assigned(LFire) then
+  if LFire = nil then // stile-ok: S14 with Assigned() the compiler allocates other registers
     exit;
 
   // move the fire between the vile and the player
