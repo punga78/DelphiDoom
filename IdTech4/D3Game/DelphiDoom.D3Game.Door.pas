@@ -164,6 +164,8 @@ begin
   LSelf.SpawnArgs.GetBool('crusher', '0', LSelf.FCrusher);
   LSelf.SpawnArgs.GetBool('start_open', '0', LStartOpen);
   LSelf.SpawnArgs.GetBool('no_touch', '0', LSelf.FNoTouch);
+  // ever separate piece of a door is considered solid when other team mates push entities
+  LSelf.SolidForTeam := True;
   // expects syncLock to be a door that must be closed before this door will open
   LSelf.SpawnArgs.GetString('syncLock', '', LSelf.FSyncLock);
   LSelf.SpawnArgs.GetString('buddy', '', LSelf.FBuddy);

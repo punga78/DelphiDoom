@@ -8,9 +8,9 @@
 {  base\pak000.pk4); the data are not in the repository. The door level2left   }
 {  (an elevator door with no_touch: its trigger does not open it again;        }
 {  movedir 90, 1 s) is opened, the player is put in the place of the closed    }
-{  door and the door is closed: idPush pushes him along the move of the door.  }
-{  The block is not asserted: the other half of the door (level2otherdoor)     }
-{  closes against him and the port does not stop the door (see CLAUDE.md).    }
+{  door and the door is closed: idPush pushes him along the move of the door   }
+{  until the other half (level2otherdoor, of the same physics team and solid   }
+{  for it) stops him; the door is blocked by him and goes back open.           }
 {                                                                              }
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
@@ -32,9 +32,12 @@ type
   strict private
     class function Base: string; static;
   public
-    /// <summary>The closing door pushes the player out of its way: his origin moves along the move of the door</summary>
+    /// <summary>
+    ///   The closing door pushes the player out of its way (his origin moves along the move of the door) and, blocked by
+    ///   him against its other half, goes back open
+    /// </summary>
     [Test]
-    procedure LaPortaCheSiChiudeDovrebbeSpingereIlGiocatore;
+    procedure LaPortaCheSiChiudeDovrebbeSpingereIlGiocatoreETornareIndietro;
   end;
 
 implementation
@@ -101,7 +104,7 @@ begin
   APlayer.GetPhysics.SetOrigin(AOrigin);
 end;
 
-procedure TTestD3GameMarsCityDoorPush.LaPortaCheSiChiudeDovrebbeSpingereIlGiocatore;
+procedure TTestD3GameMarsCityDoorPush.LaPortaCheSiChiudeDovrebbeSpingereIlGiocatoreETornareIndietro;
 var
   LBase, LSave: string;
   LOutput, LTrack: TStringBuilder;
@@ -208,6 +211,10 @@ begin
         LLargest.Z, LBlockedFrame, LBlockerName, LReversedFrame, LTrack.ToString], TFormatSettings.Invariant));
       // the door slides 50 units: the player, in its way, goes with it (before the push he would stay where he was)
       Assert.IsTrue(LMaxPush > PUSHED_DISTANCE, 'the door pushes the player');
+      // the other half of the door (solid for the team) stops him: the door is blocked by him and goes back open
+      Assert.AreEqual(string(LPlayer.GetName), LBlockerName, 'the door blocked by the player');
+      Assert.IsTrue(LReversedFrame >= LBlockedFrame, 'the blocked door goes back open');
+      Assert.IsTrue(LDoor.MoverState = msPos2, 'the door is open again');
     finally
       LEngine.Free;
     end;

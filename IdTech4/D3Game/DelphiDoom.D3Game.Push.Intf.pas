@@ -112,6 +112,16 @@ type
     procedure SetPushed(const ADeltaTime: Integer);
   end;
 
+  /// <summary>idPhysics::SaveState and RestoreState of the parts of a team (idEntity::RunPhysics)</summary>
+  // stile-ok: S05 le interfacce piccole della spinta stanno insieme nella unit Intf
+  ID3PhysicsState = interface
+    ['{5D1E7A93-2C48-4B6F-9E03-A7B1D4C8E21D}']
+    /// <summary>idPhysics::SaveState</summary>
+    procedure SaveState;
+    /// <summary>idPhysics::RestoreState: back to the saved state, the clip model linked there</summary>
+    procedure RestoreState;
+  end;
+
   /// <summary>idPhysics::GetBlockingEntity of a physics that pushes (idPhysics_Parametric)</summary>
   // stile-ok: S05 le interfacce piccole della spinta stanno insieme nella unit Intf
   ID3PushBlocking = interface

@@ -5,8 +5,9 @@
 {  Reduced port of Doom 3 (id Software): game\physics\Physics_Parametric.cpp:  }
 {  the extrapolations and interpolations of the position and of the angles,    }
 {  the master, the clip model and the push of a pusher (ClipPush through the   }
-{  host, isBlocked, GetBlockingEntity). No spline; SaveState and RestoreState  }
-{  are not ported. The curves are TIdExtrapolate and                           }
+{  host, isBlocked, GetBlockingEntity), SaveState and RestoreState of the      }
+{  position (the curves are only read). No spline. The curves are             }
+{  TIdExtrapolate and                                                          }
 {  TIdInterpolateAccelDecelLinear of Framework\Matematica\MathCore.            }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
@@ -39,8 +40,17 @@ type
   ///   its way through the host (<c>ClipPush</c>, idPush); blocked, it stays where it was and says who blocked it
   ///   (<c>ID3PushBlocking</c>). No spline.
   /// </summary>
-  TD3PhysicsParametric = class(TInterfacedObject, ID3Physics, ID3PushBlocking)
+  TD3PhysicsParametric = class(TInterfacedObject, ID3Physics, ID3PushBlocking, ID3PhysicsState)
   strict private
+  type
+    // the part of parametricPState_t that Evaluate changes (the curves are only read: they need no copy)
+    TSavedState = record
+      Time, AtRest: Integer;
+      Origin, LocalOrigin: TIdVec3;
+      Angles, LocalAngles: TIdAngles;
+      Axis: TIdMat3;
+    end;
+  var
     FHost: TD3PhysicsHost;
     FTime: Integer;
     FAtRest: Integer;
@@ -61,6 +71,7 @@ type
     FIsPusher: Boolean;
     FPushFlags: Integer;
     FBlockingEntityNumber: Integer;
+    FSaved: TSavedState;
     function TestIfAtRest: Boolean;
     procedure Rest;
   public
@@ -122,6 +133,10 @@ type
     procedure SetPusher(const AFlags: Integer = 0);
     /// <summary>idPhysics_Parametric::GetBlockingEntity: the number of the entity, -1 when not blocked</summary>
     function GetBlockingEntityNumber: Integer;
+    /// <summary>idPhysics_Parametric::SaveState</summary>
+    procedure SaveState;
+    /// <summary>idPhysics_Parametric::RestoreState: the saved position, the clip model linked there</summary>
+    procedure RestoreState;
     /// <summary>Binds the body to a master, or unbinds it</summary>
     procedure SetMaster(const AHasMaster, AOrientated: Boolean);
     /// <summary>True: this is a parametric physics</summary>
@@ -304,6 +319,29 @@ end;
 function TD3PhysicsParametric.GetBlockingEntityNumber: Integer;
 begin
   Result := FBlockingEntityNumber;
+end;
+
+procedure TD3PhysicsParametric.SaveState;
+begin
+  FSaved.Time := FTime;
+  FSaved.AtRest := FAtRest;
+  FSaved.Origin := FOrigin;
+  FSaved.LocalOrigin := FLocalOrigin;
+  FSaved.Angles := FAngles;
+  FSaved.LocalAngles := FLocalAngles;
+  FSaved.Axis := FAxis;
+end;
+
+procedure TD3PhysicsParametric.RestoreState;
+begin
+  FTime := FSaved.Time;
+  FAtRest := FSaved.AtRest;
+  FOrigin := FSaved.Origin;
+  FLocalOrigin := FSaved.LocalOrigin;
+  FAngles := FSaved.Angles;
+  FLocalAngles := FSaved.LocalAngles;
+  FAxis := FSaved.Axis;
+  FClip.LinkClip(FOrigin, FAxis);
 end;
 
 function TD3PhysicsParametric.IsParametric: Boolean;

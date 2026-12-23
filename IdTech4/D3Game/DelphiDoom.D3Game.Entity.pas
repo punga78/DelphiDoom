@@ -615,8 +615,8 @@ type
     property BindBody: Integer read FBindBody;
     /// <summary>Whether the entity turns with its master</summary>
     property BindOrientated: Boolean read FBindOrientated;
-    /// <summary>fl.solidForTeam</summary>
-    property SolidForTeam: Boolean read FSolidForTeam;
+    /// <summary>fl.solidForTeam (idDoor::Spawn sets it: every piece of a door is solid when its team mates push)</summary>
+    property SolidForTeam: Boolean read FSolidForTeam write FSolidForTeam;
     /// <summary>renderEntity.origin</summary>
     property RenderOrigin: TIdVec3 read FRenderOrigin;
     /// <summary>renderEntity.axis</summary>
@@ -1493,7 +1493,7 @@ var
   LMoved: Boolean;
   LGamePush: ID3GamePush;
   LPush: TD3Push;
-  LBody: ID3PushBody;
+  LState: ID3PhysicsState;
   LBlocking: ID3PushBlocking;
   LBlockedPart: TD3Entity;
   LBlockingEntity: TD3Entity;
@@ -1525,15 +1525,15 @@ begin
   LBlockedPart := nil;
   LBlockingEntity := nil;
 
-  // save the physics state of the whole team and disable the team for collision detection (a physics the port cannot
-  // push, as the parametric one, does not save its state)
+  // save the physics state of the whole team and disable the team for collision detection (a physics without
+  // ID3PhysicsState does not save its state)
   LPart := Self;
   while Assigned(LPart) do
   begin
     if not LPart.FSolidForTeam then
       LPart.FPhysics.DisableClip;
-    if Supports(LPart.FPhysics, ID3PushBody, LBody) then
-      LBody.SaveState;
+    if Supports(LPart.FPhysics, ID3PhysicsState, LState) then
+      LState.SaveState;
     LPart := LPart.FTeamChain;
   end;
 
@@ -1578,8 +1578,8 @@ begin
     LPart := Self;
     while Assigned(LPart) and (LPart <> LBlockedPart) do
     begin
-      if Supports(LPart.FPhysics, ID3PushBody, LBody) then
-        LBody.RestoreState;
+      if Supports(LPart.FPhysics, ID3PhysicsState, LState) then
+        LState.RestoreState;
       LPart.UpdateFromPhysics(True);
       LPart := LPart.FTeamChain;
     end;
