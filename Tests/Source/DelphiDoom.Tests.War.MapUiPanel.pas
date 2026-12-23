@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.War.MapUiPanel;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses
@@ -59,6 +61,10 @@ type
     procedure DovrebbeDareLeImmaginiDeiMiglioramentiEIlCostoDelSecondoLivello;
     [Test]
     procedure DovrebbeLasciareVuotoSenzaSelezione;
+    [Test]
+    procedure DovrebbeOffrireSoloGliEdificiPermessiDalLivelloConLeRegoleDelPort;
+    [Test]
+    procedure DovrebbeOffrireLaFucinaDegliOrchiConLeRegoleDelPort;
   end;
 
 implementation
@@ -461,6 +467,57 @@ begin
   FWorld.Context.Selection.Assign([LId]);
   FPanel.Update(FResult, WAR_COMMAND_BUILD_ADVANCED);
   Assert.AreEqual(WAR_CMD_BUILD_BARRACKS_ORCS, FResult.Slots[0].Command);
+  Assert.AreEqual(WAR_CMD_BUILD_TEMPLE, FResult.Slots[1].Command);
+  Assert.AreEqual(WAR_CMD_BUILD_KENNEL, FResult.Slots[2].Command);
+end;
+
+procedure TTestWarMapUiPanel.DovrebbeOffrireSoloGliEdificiPermessiDalLivelloConLeRegoleDelPort;
+var
+  LId: Word;
+begin
+  // the mask of humans 2 (level 119): farm, barracks, town hall and lumber mill, no blacksmith, church, stable, tower
+  FPanel.PortRules := True;
+  FWorld.Context.Players[0]^.Features[WAR_FEATURE_UNIT_FARM_HUMANS div 2] := 1;
+  FWorld.Context.Players[0]^.Features[WAR_FEATURE_UNIT_BARRACKS_HUMANS div 2] := 1;
+  FWorld.Context.Players[0]^.Features[WAR_FEATURE_UNIT_LUMBER_MILL_HUMANS div 2] := 1;
+  FWorld.Entities.CreateBuilding(WAR_UNIT_BLACKSMITH_HUMANS, 34, 30, 0, False);
+  LId := Spawn(WAR_UNIT_PEASANT, 0);
+  FWorld.Context.Selection.Assign([LId]);
+  FPanel.Update(FResult, WAR_COMMAND_BUILD_BASIC);
+  Assert.AreEqual(WAR_CMD_BUILD_FARM_HUMANS, FResult.Slots[0].Command);
+  Assert.AreEqual(WAR_CMD_BUILD_LUMBERMILL_HUMANS, FResult.Slots[1].Command);
+  Assert.AreEqual(WAR_CMD_BUILD_BARRACKS_HUMANS, FResult.Slots[2].Command);
+  FPanel.Update(FResult, WAR_COMMAND_BUILD_ADVANCED);
+  Assert.IsFalse(FResult.SlotsActive[0], 'la fucina non e'' permessa');
+  Assert.IsFalse(FResult.SlotsActive[1], 'la chiesa non e'' permessa');
+  Assert.IsFalse(FResult.SlotsActive[2], 'la stalla non e'' permessa');
+  Assert.IsFalse(FResult.SlotsActive[3], 'la torre non e'' permessa');
+  Assert.AreEqual(WAR_COMMAND_CANCEL, FResult.Slots[5].Command);
+  // a level without the farm (none of the campaign: the mask decides)
+  FWorld.Context.Players[0]^.Features[WAR_FEATURE_UNIT_FARM_HUMANS div 2] := 0;
+  FPanel.Update(FResult, WAR_COMMAND_BUILD_BASIC);
+  Assert.IsFalse(FResult.SlotsActive[0], 'la fattoria non e'' permessa');
+  // the C offers them all
+  FPanel.PortRules := False;
+  FPanel.Update(FResult, WAR_COMMAND_BUILD_ADVANCED);
+  Assert.AreEqual(WAR_CMD_BUILD_BLACKSMITH_HUMANS, FResult.Slots[0].Command);
+  Assert.AreEqual(WAR_CMD_BUILD_STABLE, FResult.Slots[2].Command);
+end;
+
+procedure TTestWarMapUiPanel.DovrebbeOffrireLaFucinaDegliOrchiConLeRegoleDelPort;
+var
+  LId: Word;
+begin
+  FPanel.PortRules := True;
+  FWorld.Context.Players[0]^.Race := wraOrcs;
+  FWorld.Context.Players[0]^.Features[WAR_FEATURE_UNIT_BLACKSMITH_ORCS div 2] := 1;
+  FWorld.Context.Players[0]^.Features[WAR_FEATURE_UNIT_TEMPLE div 2] := 1;
+  FWorld.Context.Players[0]^.Features[WAR_FEATURE_UNIT_KENNEL div 2] := 1;
+  LId := Spawn(WAR_UNIT_PEON, 0);
+  FWorld.Context.Selection.Assign([LId]);
+  FPanel.Update(FResult, WAR_COMMAND_BUILD_ADVANCED);
+  // the C lists the barracks there, and the orcs could never build a blacksmith
+  Assert.AreEqual(WAR_CMD_BUILD_BLACKSMITH_ORCS, FResult.Slots[0].Command);
   Assert.AreEqual(WAR_CMD_BUILD_TEMPLE, FResult.Slots[1].Command);
   Assert.AreEqual(WAR_CMD_BUILD_KENNEL, FResult.Slots[2].Command);
 end;

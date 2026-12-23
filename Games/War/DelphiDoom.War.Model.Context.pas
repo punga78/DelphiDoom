@@ -68,6 +68,7 @@ type
     FPlayers: array[0..WAR_MAX_PLAYERS_COUNT - 1] of TWarPlayerInfo;
     FPlayersCount: Integer;
     FUnsignedDirections: Boolean;
+    FPortMovement: Boolean;
     FClock: TWarGameClock;
     FSpeeds: array[0..WAR_UNIT_COUNT - 1, 0..2] of Single;
     function GetPlayer(AIndex: Integer): PWarPlayerInfo;
@@ -190,6 +191,16 @@ type
     ///   from North to North, because a negative step wraps around. False (the default) is the first; the golden of parity was made with gcc and sets True
     /// </summary>
     property UnsignedDirections: Boolean read FUnsignedDirections write FUnsignedDirections;
+    /// <summary>
+    ///   Rules of the port for the movement (issue 253), off by default as the C (the golden files of parity):
+    ///   (1) a unit that moves with its center on a static tile (a building, a tree, a unit that stands), where the
+    ///   flow field has no direction, goes to the neighbor tile with the cheapest way to the goal instead of straight
+    ///   to its waypoint (the original keeps every unit out of the tiles of the buildings; the remake has no collision
+    ///   with them, and the avoidance stopped such a unit for minutes); (2) every follow, not only the one of the
+    ///   repair, ends after a blocked move if the unit is in range in tiles (TWarFollowState: the avoidance kept
+    ///   workers a pixel farther than the distance of the follow, beside the hall or the mine, for minutes)
+    /// </summary>
+    property PortMovement: Boolean read FPortMovement write FPortMovement;
     /// <summary>The clock: the game writes the time and the length of each tic here</summary>
     property Clock: PWarGameClock read GetClock;
   end;

@@ -89,9 +89,10 @@ begin
   // a difference of the port (issue #253): the repair asks for the range in tiles, the follow for the distance in
   // pixels to the closest point; on a tile next to a corner of a building a worker can be in range and farther than the
   // distance, and when the avoidance keeps it there the original pushes a new move for ever (the building never
-  // starts). After a blocked move, being in range is enough for a follow that asks for it (only the repair: the other
-  // follows keep the behaviour of the original, which the parity tests on the C fix)
-  if AState^.EnoughInRange and AState^.ChildBlocked and Assigned(LTarget) and
+  // starts). After a blocked move, being in range is enough for a follow that asks for it (the repair), and for every
+  // follow with the rules of the port for the movement (the same pixel kept workers beside the hall or the mine for
+  // minutes); without them the other follows keep the behaviour of the original, which the parity tests on the C fix
+  if (AState^.EnoughInRange or LContext.PortMovement) and AState^.ChildBlocked and Assigned(LTarget) and
     (LTarget^.EntityType = WAR_ENTITY_UNIT) and
     TWarTargetGeometry.UnitInRange(LEntity, LTarget, AState^.TargetDistance div WAR_MODEL_MEGA_TILE) then
   begin

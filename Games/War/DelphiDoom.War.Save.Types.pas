@@ -101,9 +101,12 @@ const
   ///   entities that come after change), and a training or an upgrade refused for gold or lumber says so (issue 253). 6:
   ///   the rock of a dungeon map is no forest (fewer entities, so the ids of the units change on those maps: issue 253).
   ///   7: the file can hold the snapshot of the state of the model (format 2); the rules are the ones of 6, but the
-  ///   files of before are refused (they have no snapshot and are another format)
+  ///   files of before are refused (they have no snapshot and are another format). 8: a unit with its center on a
+  ///   static tile walks to the neighbor tile with the cheapest way, and every follow ends after a blocked move in
+  ///   range by tiles (TWarModelContext.PortMovement: workers no longer stand for minutes on a building or beside the
+  ///   hall); a worker offers only the buildings that the level allows, the orcs their blacksmith (issue 253)
   /// </summary>
-  WAR_SAVE_MODEL_VERSION = 7;
+  WAR_SAVE_MODEL_VERSION = 8;
   /// <summary>The bit of TWarSaveHeader.Flags that says the game played the introduction after the logo</summary>
   WAR_SAVE_FLAG_INTRODUCTION = 1;
   /// <summary>The bit of TWarSaveHeader.Flags that says a snapshot of the model follows the frames (size, then bytes)</summary>
