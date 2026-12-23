@@ -39,8 +39,9 @@ type
   /// </summary>
   TD3GamePushWorld = class(TInterfacedObject, ID3PushWorld)
   strict private
-    FGame: ID3EntityGame;
-    FWorld: ID3EntityWorld;
+    // the game is not reference counted and owns the push: a holder that outlives it must not call it
+    [unsafe] FGame: ID3EntityGame;
+    [unsafe] FWorld: ID3EntityWorld;
   public
     /// <summary>The push in that game; both must be given</summary>
     constructor Create(const AGame: ID3EntityGame; const AWorld: ID3EntityWorld);

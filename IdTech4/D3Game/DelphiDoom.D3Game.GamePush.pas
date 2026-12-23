@@ -21,7 +21,8 @@ type
   /// <summary>The push of a game: one idPush on the world of the game</summary>
   TD3GamePush = class(TInterfacedObject, ID3GamePush)
   strict private
-    FGame: ID3EntityGame;
+    // the game is not reference counted and owns this object: a holder that outlives it must not call it
+    [unsafe] FGame: ID3EntityGame;
     FWorld: ID3PushWorld;
     FPush: TD3Push;
     function MakePusher(const AEntity: TObject; out APusher: TD3Pusher): Boolean;

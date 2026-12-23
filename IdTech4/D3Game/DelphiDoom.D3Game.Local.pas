@@ -649,6 +649,10 @@ begin
   // the entities take themselves out of the table as they are freed: nobody is listening any more
   FDisposing := True;
   FObjects.Free;
+  // the push holds this game by its interfaces (not counted): it goes here, with the entities gone, not in the
+  // finalization of the fields; the enemy lists go with it
+  FGamePush := nil;
+  FEnemyLists := nil;
   FDamageEffects := nil;
   FRadiusDamage := nil;
   FPlayerAnimations := nil;
