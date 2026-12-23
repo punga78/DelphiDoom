@@ -4,9 +4,10 @@
 {                                                                              }
 {  Port of Doom 3 (id Software): game\ai\AI.cpp (StopMove, ReachedPos,         }
 {  PointReachableAreaNum, PathToGoal, MoveToEntity, MoveToPosition,            }
-{  GetMovePos, WanderAround, the move state of FaceEnemy and FaceEntity) and    }
-{  AI_events.cpp (SaveMove, RestoreMove). The                                  }
-{  wandering is in AI.Wander; the other commands are not ported.             }
+{  MoveToEnemy, MoveToAttackPosition, the destination of MOVE_TO_ENEMY of      }
+{  SetEnemyPosition, GetMovePos, WanderAround, the move state of FaceEnemy and  }
+{  FaceEntity) and AI_events.cpp (SaveMove, RestoreMove). The wandering is in   }
+{  AI.Wander; the other commands are not ported.                               }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -25,7 +26,8 @@ unit DelphiDoom.D3Game.AI.Movement;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Aas.D3.Intf, DelphiDoom.Aas.D3.Types,
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.Aas.D3.Intf,
+  DelphiDoom.Aas.D3.Types,
   DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.AI.Move.Types,
   DelphiDoom.D3Game.AI.PathPredictor, DelphiDoom.D3Game.AI.Wander;
 
@@ -67,6 +69,7 @@ type
     function FollowPath(const AOrigin: TIdVec3; out ASeekPosition: TIdVec3): Boolean;
     procedure StartMove(const AEntity: TD3Entity; const APosition: TIdVec3);
     function FindPath(var APosition: TIdVec3): Boolean;
+    function GoalOf(const AEntity: TObject): TD3EntityPtr;
   public
     /// <summary>A state with no command</summary>
     /// <param name="AGame">the game; nil for an AI that is not in one</param>
@@ -94,6 +97,33 @@ type
     function MoveToEntity(const AEntity: TD3Entity): Boolean;
     /// <summary>idAI::MoveToPosition</summary>
     function MoveToPosition(const APosition: TIdVec3): Boolean;
+    /// <summary>
+    ///   idAI::MoveToEnemy for an AI that has an enemy (the caller stops the move without one): where the enemy was
+    ///   last seen and could be reached, through the navigation; there already, the move is done if the enemy is
+    ///   seen there too, else the destination is unreachable. Without an area the AI wanders toward it, unless it is
+    ///   already moving to the enemy (only the destination is kept up to date, without navigation).
+    /// </summary>
+    /// <param name="AEnemy">the enemy (the goal entity of the move)</param>
+    /// <param name="AReachablePosition">lastVisibleReachableEnemyPos</param>
+    /// <param name="AVisiblePosition">lastVisibleEnemyPos</param>
+    /// <param name="AEnemyVisible">AI_ENEMY_VISIBLE</param>
+    function MoveToEnemy(const AEnemy: TObject; const AReachablePosition, AVisiblePosition: TIdVec3;
+      const AEnemyVisible: Boolean): Boolean;
+    /// <summary>
+    ///   idAI::MoveToAttackPosition: the nearest area, by the navigation, that the finder accepts, with the entity as
+    ///   an obstacle; false (and the destination is unreachable) without navigation, entity or such an area
+    /// </summary>
+    /// <param name="AEntity">the entity to attack (the goal entity of the move)</param>
+    /// <param name="AEntityBounds">its absolute bounds</param>
+    /// <param name="AAnim">the attack animation, kept in the move</param>
+    /// <param name="ATargetPosition">where it is aimed at (lastVisibleEnemyPos for the enemy)</param>
+    /// <param name="AFinder">idAASFindAttackPosition</param>
+    function MoveToAttackPosition(const AEntity: TObject; const AEntityBounds: TGeoBounds; const AAnim: Integer;
+      const ATargetPosition: TIdVec3; const AFinder: IAasAreaCallback): Boolean;
+    /// <summary>The end of idAI::SetEnemyPosition while moving to the enemy without navigation: the destination</summary>
+    procedure SetEnemyDestination(const ADestination: TIdVec3); overload;
+    /// <summary>The end of idAI::SetEnemyPosition while moving to the enemy: the destination and its area</summary>
+    procedure SetEnemyDestination(const ADestination: TIdVec3; const AToAreaNum: Integer); overload;
     /// <summary>idAI::MoveDone: there is no command</summary>
     function MoveDone: Boolean;
     /// <summary>idAI::Event_SetMoveType: a flying AI may also use the flying reachabilities</summary>
@@ -117,12 +147,14 @@ type
     property Aas: IAasNavigator read FAas write FAas;
     /// <summary>idAI::move</summary>
     property State: TD3MoveState read FState;
+    /// <summary>idAI::savedMove</summary>
+    property SavedState: TD3MoveState read FSavedState;
   end;
 
 implementation
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.MapFile.Aas.Types,
+  DelphiDoom.Geometry.Vec3, DelphiDoom.MapFile.Aas.Types,
   DelphiDoom.D3Game.ClipConvert, DelphiDoom.IdLib.Math.Math;
 
 const
@@ -239,6 +271,7 @@ begin
   FBody.SetFlag(SBlocked, False);
   FState.StartTime := CurrentTime;
   FState.Speed := 0;
+  FState.Anim := 0;
 end;
 
 // idAI::NewWanderDir: the direction towards the destination; false (the move is stopped) if none is free
@@ -444,6 +477,123 @@ begin
   FBody.SetFlag(SDestinationUnreachable, False);
   FBody.SetFlag(SForward, True);
   Result := True;
+end;
+
+// idEntityPtr of an entity of the game; none outside a game
+function TD3AIMovement.GoalOf(const AEntity: TObject): TD3EntityPtr;
+begin
+  if Assigned(FGame) and (AEntity is TD3Entity) then
+    Result := TD3EntityPtr.Make(FGame, TD3Entity(AEntity))
+  else
+    Result := TD3EntityPtr.Make(FGame, nil);
+end;
+
+function TD3AIMovement.MoveToEnemy(const AEnemy: TObject; const AReachablePosition, AVisiblePosition: TIdVec3;
+  const AEnemyVisible: Boolean): Boolean;
+var
+  LPosition: TIdVec3;
+begin
+  if ReachedPos(AReachablePosition, TD3MoveCommand.ToEnemy) then
+  begin
+    if (not ReachedPos(AVisiblePosition, TD3MoveCommand.ToEnemy)) or (not AEnemyVisible) then
+    begin
+      StopMove(TD3MoveStatus.DestinationUnreachable);
+      FBody.SetFlag(SDestinationUnreachable, True);
+      Exit(False);
+    end;
+    StopMove(TD3MoveStatus.Done);
+    Exit(True);
+  end;
+
+  LPosition := AReachablePosition;
+  FState.ToAreaNum := 0;
+  if Assigned(FAas) and not FindPath(LPosition) then
+  begin
+    FBody.SetFlag(SDestinationUnreachable, True);
+    Exit(False);
+  end;
+
+  if FState.ToAreaNum = 0 then
+  begin
+    // if only trying to update the enemy position
+    if FState.Command = TD3MoveCommand.ToEnemy then
+    begin
+      if not Assigned(FAas) then
+        // keep the move destination up to date for wandering
+        FState.Destination := LPosition;
+      Exit(False);
+    end;
+    if not Wander(LPosition) then
+      Exit(False);
+  end;
+
+  if FState.Command <> TD3MoveCommand.ToEnemy then
+  begin
+    FState.Command := TD3MoveCommand.ToEnemy;
+    FState.StartTime := CurrentTime;
+  end;
+  FState.Destination := LPosition;
+  FState.GoalEntity := GoalOf(AEnemy);
+  FState.Speed := D3_DEFAULT_FLY_SPEED;
+  FState.Status := TD3MoveStatus.Moving;
+  FBody.SetFlag(SMoveDone, False);
+  FBody.SetFlag(SDestinationUnreachable, False);
+  FBody.SetFlag(SForward, True);
+  Result := True;
+end;
+
+function TD3AIMovement.MoveToAttackPosition(const AEntity: TObject; const AEntityBounds: TGeoBounds;
+  const AAnim: Integer; const ATargetPosition: TIdVec3; const AFinder: IAasAreaCallback): Boolean;
+var
+  LOrigin: TIdVec3;
+  LAreaNum: Integer;
+  LObstacles: array[0..0] of TAasObstacle;
+  LGoal: TAasGoal;
+begin
+  if (not Assigned(FAas)) or (not Assigned(AEntity)) then
+  begin
+    StopMove(TD3MoveStatus.DestinationUnreachable);
+    FBody.SetFlag(SDestinationUnreachable, True);
+    Exit(False);
+  end;
+
+  LOrigin := FBody.GetPhysics().GetOrigin;
+  LAreaNum := PointReachableAreaNum(LOrigin);
+  // consider the entity the monster is getting close to as an obstacle (FindNearestGoal may not fill the
+  // expanded bounds: they start at zero)
+  LObstacles[0] := Default(TAasObstacle);
+  LObstacles[0].AbsBounds := AEntityBounds;
+  if not FAas.FindNearestGoal(LGoal, LAreaNum, TD3ClipConvert.ToGeo(LOrigin), TD3ClipConvert.ToGeo(ATargetPosition),
+    TravelFlags, LObstacles, AFinder) then
+  begin
+    StopMove(TD3MoveStatus.DestinationUnreachable);
+    FBody.SetFlag(SDestinationUnreachable, True);
+    Exit(False);
+  end;
+
+  FState.Destination := TD3ClipConvert.ToId(LGoal.Origin);
+  FState.ToAreaNum := LGoal.AreaNum;
+  FState.GoalEntity := GoalOf(AEntity);
+  FState.Command := TD3MoveCommand.ToAttackPosition;
+  FState.Status := TD3MoveStatus.Moving;
+  FState.Speed := D3_DEFAULT_FLY_SPEED;
+  FState.StartTime := CurrentTime;
+  FState.Anim := AAnim;
+  FBody.SetFlag(SMoveDone, False);
+  FBody.SetFlag(SDestinationUnreachable, False);
+  FBody.SetFlag(SForward, True);
+  Result := True;
+end;
+
+procedure TD3AIMovement.SetEnemyDestination(const ADestination: TIdVec3);
+begin
+  FState.Destination := ADestination;
+end;
+
+procedure TD3AIMovement.SetEnemyDestination(const ADestination: TIdVec3; const AToAreaNum: Integer);
+begin
+  FState.ToAreaNum := AToAreaNum;
+  FState.Destination := ADestination;
 end;
 
 // the point 256 units in front of the AI (viewAxis[ 0 ] * 256)

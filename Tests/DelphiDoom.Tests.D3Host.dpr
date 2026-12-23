@@ -381,6 +381,7 @@ uses
   DelphiDoom.Tests.D3Game.MarsCityCombat in 'Source\DelphiDoom.Tests.D3Game.MarsCityCombat.pas',
   DelphiDoom.Tests.D3Game.MarsCityTurret in 'Source\DelphiDoom.Tests.D3Game.MarsCityTurret.pas',
   DelphiDoom.Tests.D3Game.MarsCitySentry in 'Source\DelphiDoom.Tests.D3Game.MarsCitySentry.pas',
+  DelphiDoom.Tests.D3Game.MarsCityZombie in 'Source\DelphiDoom.Tests.D3Game.MarsCityZombie.pas',
   DelphiDoom.Tests.D3Game.MarsCityDoorPush in 'Source\DelphiDoom.Tests.D3Game.MarsCityDoorPush.pas',
   DelphiDoom.Tests.D3Game.MarsCityPlayerHit in 'Source\DelphiDoom.Tests.D3Game.MarsCityPlayerHit.pas',
   DelphiDoom.Tests.D3Game.MarsCityModels in 'Source\DelphiDoom.Tests.D3Game.MarsCityModels.pas',

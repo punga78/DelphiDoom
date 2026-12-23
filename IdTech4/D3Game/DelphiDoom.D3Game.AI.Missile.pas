@@ -132,8 +132,16 @@ type
     /// </summary>
     function CanHitFromAnim(const ALaunchOffset, ATargetPosition, AEye, ATargetEye: TIdVec3; const ATarget: TObject;
       const AIsFoe: TD3FoeFunc): Boolean;
+    /// <summary>
+    ///   The launch position of an attack animation from a point: the offset turned toward the target, only by its
+    ///   yaw in the gravity axis (Event_CanHitEnemyFromAnim, idAASFindAttackPosition::TestArea)
+    /// </summary>
+    class function LaunchPosition(const AFrom, ATargetPosition: TIdVec3; const AGravityAxis: TIdMat3;
+      const ALaunchOffset: TIdVec3): TIdVec3; static;
     /// <summary>The enemy and where it was last seen (idAI::enemy, lastVisibleEnemyPos); nil: no enemy</summary>
     property EnemySight: TD3EnemySightFunc read FEnemySight write FEnemySight;
+    /// <summary>The monster that shoots</summary>
+    property Shooter: ID3MissileShooter read FShooter;
     /// <summary>The entityDef of the projectile; empty with none</summary>
     property ProjectileDefName: AnsiString read FProjectileDefName;
     /// <summary>The projectile made and not launched yet</summary>
@@ -413,23 +421,32 @@ begin
     Result := CanHitFromLaunchOffset(ALaunchOffset, ATargetPosition, ATarget);
 end;
 
-function TD3AIMissile.CanHitFromLaunchOffset(const ALaunchOffset, ATargetPosition: TIdVec3;
-  const ATarget: TObject): Boolean;
+class function TD3AIMissile.LaunchPosition(const AFrom, ATargetPosition: TIdVec3; const AGravityAxis: TIdMat3;
+  const ALaunchOffset: TIdVec3): TIdVec3;
 var
-  LOrigin, LDir, LLocalDir, LFromPos, LStart, LAimDir: TIdVec3;
+  LDir, LLocalDir: TIdVec3;
   LFlat: TIdVec2;
-  LTrace: TD3ShotTrace;
 begin
-  // calculate the world transform of the launch position
-  LOrigin := FShooter.GetOrigin;
-  LDir := ATargetPosition - LOrigin;
-  FShooter.GetGravityAxis.ProjectVector(LDir, LLocalDir);
+  LDir := ATargetPosition - AFrom;
+  AGravityAxis.ProjectVector(LDir, LLocalDir);
   LLocalDir.Z := 0;
+  // local_dir.ToVec2().Normalize()
   LFlat := LLocalDir.ToVec2;
   LFlat.Normalize;
   LLocalDir.X := LFlat.X;
   LLocalDir.Y := LFlat.Y;
-  LFromPos := LOrigin + ALaunchOffset * VectorToMat3(LLocalDir);
+  Result := AFrom + ALaunchOffset * VectorToMat3(LLocalDir);
+end;
+
+function TD3AIMissile.CanHitFromLaunchOffset(const ALaunchOffset, ATargetPosition: TIdVec3;
+  const ATarget: TObject): Boolean;
+var
+  LOrigin, LFromPos, LStart, LAimDir: TIdVec3;
+  LTrace: TD3ShotTrace;
+begin
+  // calculate the world transform of the launch position
+  LOrigin := FShooter.GetOrigin;
+  LFromPos := LaunchPosition(LOrigin, ATargetPosition, FShooter.GetGravityAxis, ALaunchOffset);
   CreateProjectileClipModel;
   LStart := StartInsideOwner(LOrigin, FProjectileClipBounds);
   LTrace := FWorld.Translation(LStart, LFromPos, FProjectileClipModel, TIdMat3.Identity, MASK_SHOT_RENDERMODEL,

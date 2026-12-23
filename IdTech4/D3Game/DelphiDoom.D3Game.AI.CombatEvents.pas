@@ -4,7 +4,8 @@
 {  attack and move toward the enemy                                            }
 {                                                                              }
 {  Port of Doom 3 (id Software): game\ai\AI_events.cpp (Event_CanHitEnemy,     }
-{  Event_CanHitEnemyFromAnim).                                                 }
+{  Event_CanHitEnemyFromAnim, Event_CanReachEnemy, Event_LocateEnemy,          }
+{  Event_MoveToEnemy, Event_MoveToAttackPosition).                             }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -27,9 +28,10 @@ uses
 
 type
   /// <summary>
-  ///   The events of <c>idAI</c> with which the scripts decide an attack: <c>canHitEnemy</c> and
-  ///   <c>canHitEnemyFromAnim</c>. In a world that is not a game (no enemy) they answer false, as the original does
-  ///   without an enemy.
+  ///   The events of <c>idAI</c> with which the scripts decide an attack and go to the enemy: <c>canHitEnemy</c>,
+  ///   <c>canHitEnemyFromAnim</c>, <c>canReachEnemy</c>, <c>locateEnemy</c>, <c>moveToEnemy</c> and
+  ///   <c>moveToAttackPosition</c>. In a world that is not a game (no enemy, no navigation) they answer false or stop
+  ///   the move, as the original does without an enemy.
   /// </summary>
   TD3AICombatEvents = class sealed
   public
@@ -70,6 +72,32 @@ begin
       LThreads := LGame.GetScriptThreads;
       if Assigned(LThreads) then
         LThreads.ReturnFloat(Ord(LResult));
+    end);
+  AType.AddEvent(ARegistry.Define('canReachEnemy', '', 'd'),
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    var
+      LThreads: ID3ScriptThreads;
+      LResult: Boolean;
+    begin
+      LResult := TD3AI(ATarget).CanReachEnemy;
+      LThreads := LGame.GetScriptThreads;
+      if Assigned(LThreads) then
+        LThreads.ReturnFloat(Ord(LResult));
+    end);
+  AType.AddEvent(ARegistry.Define('locateEnemy'),
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3AI(ATarget).LocateEnemy;
+    end);
+  AType.AddEvent(ARegistry.Define('moveToEnemy'),
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3AI(ATarget).MoveToEnemy;
+    end);
+  AType.AddEvent(ARegistry.Define('moveToAttackPosition', 'es'),
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3AI(ATarget).MoveToAttackPosition(TD3AI(ATarget).EntityFromArg(AArgs[0]), AArgs[1].StringValue);
     end);
 end;
 
