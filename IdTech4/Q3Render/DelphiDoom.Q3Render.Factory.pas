@@ -124,7 +124,7 @@ begin
     TBspFactory.CreateFaceLoader(AColorShift), TBspFactory.CreateTriangleLoader(AColorShift),
     TBspFactory.CreateFlareLoader, TBspFactory.CreatePatchLoader(AColorShift), AColorShift, ALog);
   Result := TQ3RenderSystem.Create(LImages, LShaders, LModels, LWorld,
-    TQ3PlayerFactory.CreateSkinRegistry(TQ3RenderTextSource.Create(LFiles), ALog));
+    TQ3PlayerFactory.CreateSkinRegistry(TQ3RenderTextSource.Create(LFiles), ALog), LFiles);
 end;
 
 class function TQ3RenderFactory.CreateHostRenderer(const AInner: IQ3HostRenderer; const ASystem: IQ3RenderSystem;
