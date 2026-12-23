@@ -7,7 +7,7 @@
 {  Event_CanSeeEntity, Event_FaceEnemy, Event_LookAtEnemy,                     }
 {  Event_CanHitEnemyFromJoint, Event_EnemyRange, Event_EnemyRange2D,           }
 {  Event_GetEnemyPos, Event_GetEnemyEyePos, Event_EnemyPositionValid,          }
-{  Event_IgnoreDamage, Event_AllowDamage).                                     }
+{  Event_IgnoreDamage, Event_AllowDamage, Event_ClosestReachableEnemyOfEntity).}
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -33,7 +33,8 @@ type
   ///   The events of the enemy of <c>idAI</c>: <c>findEnemy</c>, <c>findEnemyAI</c>, <c>setEnemy</c>,
   ///   <c>clearEnemy</c>, <c>getEnemy</c>, <c>canSee</c>, <c>faceEnemy</c>, <c>lookAtEnemy</c>,
   ///   <c>canHitEnemyFromJoint</c>, <c>enemyRange</c>, <c>enemyRange2D</c>, <c>getEnemyPos</c>,
-  ///   <c>getEnemyEyePos</c>, <c>enemyPositionValid</c>, and <c>ignoreDamage</c>/<c>allowDamage</c>. In a world that
+  ///   <c>getEnemyEyePos</c>, <c>enemyPositionValid</c>, <c>closestReachableEnemyOfEntity</c>, and
+  ///   <c>ignoreDamage</c>/<c>allowDamage</c>. In a world that
   ///   is not a game (no enemy) they answer as the original does without one.
   /// </summary>
   TD3AIEnemyEvents = class sealed
@@ -59,6 +60,7 @@ uses
 
 const
   SNotAnActor = '''%s'' is not an idActor (player or ai controlled character)';
+  SNotACharacter = 'Entity ''%s'' is not an AI character or player';
 
 class procedure TD3AIEnemyEvents.Declare(const AType: TD3TypeInfo; const ARegistry: TDoomScriptEventRegistry;
   const AGame: TD3GameLocal);
@@ -110,6 +112,28 @@ begin
         Exit;
       if Assigned(LEnemy) then
         LThreads.ReturnEntity(EntityNumberOf(LEnemy.FindEnemyAI(AArgs[0].IntValue <> 0)))
+      else
+        LThreads.ReturnEntity(-1);
+    end);
+  AType.AddEvent(ARegistry.Define('closestReachableEnemyOfEntity', 'E', 'e'),
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    var
+      LThreads: ID3ScriptThreads;
+      LEnemy: TD3AIEnemy;
+      LTeamMate: TD3Entity;
+    begin
+      LThreads := LGame.GetScriptThreads;
+      LEnemy := TD3AI(ATarget).Enemy;
+      LTeamMate := TD3AI(ATarget).EntityFromArg(AArgs[0]);
+      // the original reads the type of the entity without checking it is there: nobody is not an actor either
+      if not Assigned(LTeamMate) then
+        LGame.Error(AnsiString(Format(SNotACharacter, [''])))
+      else if not LTeamMate.IsActor then
+        LGame.Error(AnsiString(Format(SNotACharacter, [string(LTeamMate.GetName)])));
+      if not Assigned(LThreads) then
+        Exit;
+      if Assigned(LEnemy) then
+        LThreads.ReturnEntity(EntityNumberOf(LEnemy.ClosestReachableEnemyOf(LTeamMate)))
       else
         LThreads.ReturnEntity(-1);
     end);

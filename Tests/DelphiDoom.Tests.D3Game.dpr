@@ -43,6 +43,9 @@ uses
   DelphiDoom.Tests.D3Game.SmokeParity in 'Source\DelphiDoom.Tests.D3Game.SmokeParity.pas',
   DelphiDoom.Tests.D3Game.MissileScenario in 'Source\DelphiDoom.Tests.D3Game.MissileScenario.pas',
   DelphiDoom.Tests.D3Game.MissileParity in 'Source\DelphiDoom.Tests.D3Game.MissileParity.pas',
+  DelphiDoom.Tests.D3Game.EnemyLists in 'Source\DelphiDoom.Tests.D3Game.EnemyLists.pas',
+
+  DelphiDoom.Tests.D3Game.SightNavigator in 'Source\DelphiDoom.Tests.D3Game.SightNavigator.pas',
   DelphiDoom.Tests.D3Game.SightScenario in 'Source\DelphiDoom.Tests.D3Game.SightScenario.pas',
   DelphiDoom.Tests.D3Game.SightParity in 'Source\DelphiDoom.Tests.D3Game.SightParity.pas',
   DelphiDoom.Tests.D3Game.WeaponScenario in 'Source\DelphiDoom.Tests.D3Game.WeaponScenario.pas',
