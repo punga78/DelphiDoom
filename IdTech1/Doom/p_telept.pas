@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit p_telept;
+
+{$I Doom32.inc}
 
 interface
 
@@ -56,7 +56,7 @@ type
     ///   non-teleporting things, moves it with telefrag, spawns the fog at the origin and destination and plays the
     ///   teleport sound.
     /// </summary>
-    class function EV_Teleport(line: Pline_t; side: integer; thing: Pmobj_t): integer; static;
+    class function EV_Teleport(ALine: Pline_t; ASide: integer; AThing: Pmobj_t): integer; static;
   end;
 
 implementation
@@ -93,28 +93,28 @@ uses
 // EV_Teleport
 //
 //==============================================================================
-class function TTeleportRoutines.EV_Teleport(line: Pline_t; side: integer; thing: Pmobj_t): integer;
+class function TTeleportRoutines.EV_Teleport(ALine: Pline_t; ASide: integer; AThing: Pmobj_t): integer;
 var
-  i: integer;
-  tag: integer;
-  m: Pmobj_t;
-  thinker: Pthinker_t;
-  sector: Psector_t;
-  p: Pplayer_t;
-  oldx: fixed_t;
-  oldy: fixed_t;
-  oldz: fixed_t;
-  dz: fixed_t; // JVAL: 3d Floors
+  LI: integer;
+  LTag: integer;
+  LM: Pmobj_t;
+  LThinker: Pthinker_t;
+  LSector: Psector_t;
+  LP: Pplayer_t;
+  LOldx: fixed_t;
+  LOldy: fixed_t;
+  LOldz: fixed_t;
+  LDz: fixed_t; // JVAL: 3d Floors
 begin
   // don't teleport missiles
-  if thing.flags and MF_MISSILE <> 0 then
+  if AThing.flags and MF_MISSILE <> 0 then
   begin
     result := 0;
     exit;
   end;
 
   // 19/9/2009 JVAL: NO TELEPORT FLAG
-  if thing.flags2_ex and MF2_EX_NOTELEPORT <> 0 then
+  if AThing.flags2_ex and MF2_EX_NOTELEPORT <> 0 then
   begin
     result := 0;
     exit;
@@ -122,50 +122,50 @@ begin
 
   // Don't teleport if hit back of line,
   //  so you can get out of teleporter.
-  if side = 1 then
+  if ASide = 1 then
   begin
     result := 0;
     exit;
   end;
 
-  tag := line.tag;
-  for i := 0 to TSetupBaseRoutines.numsectors - 1 do
+  LTag := ALine.tag;
+  for LI := 0 to TSetupBaseRoutines.numsectors - 1 do
   begin
-    if TSetupBaseRoutines.sectors[i].tag = tag then
+    if TSetupBaseRoutines.sectors[LI].tag = LTag then
     begin
-      thinker := TTickState.ThinkerCap.next;
-      while thinker <> @TTickState.ThinkerCap do
+      LThinker := TTickState.ThinkerCap.next;
+      while LThinker <> @TTickState.ThinkerCap do
       begin
         // not a mobj
-        if @thinker._function.acp1 <> @TMobjBaseRoutines.P_MobjThinker then
+        if @LThinker._function.acp1 <> @TMobjBaseRoutines.P_MobjThinker then
         begin
-          thinker := thinker.next;
+          LThinker := LThinker.next;
           continue;
         end;
 
-        m := Pmobj_t(thinker);
+        LM := Pmobj_t(LThinker);
 
         // not a teleportman
-        if m._type <> Ord(MT_TELEPORTMAN) then
+        if LM._type <> Ord(MT_TELEPORTMAN) then
         begin
-          thinker := thinker.next;
+          LThinker := LThinker.next;
           continue;
         end;
 
-        sector := Psubsector_t(m.subsector).sector;
+        LSector := Psubsector_t(LM.subsector).sector;
         // wrong sector
-        if sector <> @TSetupBaseRoutines.sectors[i] then
+        if LSector <> @TSetupBaseRoutines.sectors[LI] then
         begin
-          thinker := thinker.next;
+          LThinker := LThinker.next;
           continue;
         end;
 
-        oldx := thing.x;
-        oldy := thing.y;
-        oldz := thing.z;
-        dz := oldz - thing.floorz;
+        LOldx := AThing.x;
+        LOldy := AThing.y;
+        LOldz := AThing.z;
+        LDz := LOldz - AThing.floorz;
 
-        if not TMapBaseRoutines.P_TeleportMove(thing, m.x, m.y) then
+        if not TMapBaseRoutines.P_TeleportMove(AThing, LM.x, LM.y) then
         begin
           result := 0;
           exit;
@@ -178,42 +178,42 @@ begin
         // it does not have this quirk.
 
         if (TGameStatState.gameversion < exe_final) or (TGameStatState.gameversion = exe_chex) or (TGameRoutines.G_PlayingEngineVersion in [VERSION111..VERSION118]) then
-          thing.z := thing.floorz;  //fixme: not needed?
+          AThing.z := AThing.floorz;  //fixme: not needed?
 
         // JVAL: 3d Floors
-        if (TGameRoutines.G_PlayingEngineVersion >= VERSION122) and (T3dFloorRoutines.P_3dFloorNumber(m) > 0) then
+        if (TGameRoutines.G_PlayingEngineVersion >= VERSION122) and (T3dFloorRoutines.P_3dFloorNumber(LM) > 0) then
         begin
-          thing.floorz := m.floorz;
-          thing.ceilingz := m.ceilingz;
-          thing.z := thing.floorz + dz;
+          AThing.floorz := LM.floorz;
+          AThing.ceilingz := LM.ceilingz;
+          AThing.z := AThing.floorz + LDz;
         end;
 
-        p := Pplayer_t(thing.player);
-        if p <> nil then
+        LP := Pplayer_t(AThing.player);
+        if Assigned(LP) then
         begin
-          p.viewz := thing.z + p.viewheight;
-          p.lookdir := 0;
-          p.lookdir16 := 0; // JVAL Smooth Look Up/Down
+          LP.viewz := AThing.z + LP.viewheight;
+          LP.lookdir := 0;
+          LP.lookdir16 := 0; // JVAL Smooth Look Up/Down
         end;
 
         // spawn teleport fog at source and destination
-        TeleportFogSpawner.SpawnFog(oldx, oldy, oldz, true);
+        TeleportFogSpawner.SpawnFog(LOldx, LOldy, LOldz, true);
         // emit sound, where? at the destination fog
-        TeleportFogSpawner.SpawnFog(TTeleportGeometry.FogX(m.x, m.angle),
-                                    TTeleportGeometry.FogY(m.y, m.angle),
-                                    thing.z, true);
+        TeleportFogSpawner.SpawnFog(TTeleportGeometry.FogX(LM.x, LM.angle),
+                                    TTeleportGeometry.FogY(LM.y, LM.angle),
+                                    AThing.z, true);
 
         // don't move for a bit
-        if thing.player <> nil then
+        if Assigned(AThing.player) then
         begin
-          thing.reactiontime := 18;
-          Pplayer_t(thing.player).teleporttics := TELEPORTZOOM;
+          AThing.reactiontime := 18;
+          Pplayer_t(AThing.player).teleporttics := TELEPORTZOOM;
         end;
 
-        thing.angle := m.angle;
-        thing.momx := 0;
-        thing.momy := 0;
-        thing.momz := 0;
+        AThing.angle := LM.angle;
+        AThing.momx := 0;
+        AThing.momy := 0;
+        AThing.momz := 0;
         result := 1;
         exit;
       end;
