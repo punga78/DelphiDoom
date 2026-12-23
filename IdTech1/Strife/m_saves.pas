@@ -34,9 +34,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit m_saves;
+
+{$I Doom32.inc}
 
 interface
 
@@ -68,7 +68,7 @@ type
     ///   Joins a base path and a component with a backslash and normalizes repeated slashes, using the current
     ///   directory when the base is empty.
     /// </summary>
-    class function M_SafeFilePath(basepath, newcomponent: string): string; static;
+    class function M_SafeFilePath(ABasepath: string; const ANewcomponent: string): string; static; // stile-ok: S10 ABasepath is changed by the routine
 
     //==============================================================================
     //
@@ -79,7 +79,7 @@ type
     ///   Builds the name of the save slot directory (strfsav followed by the slot number and .ssg plus an optional
     ///   suffix).
     /// </summary>
-    class function M_MakeStrifeSaveDir(const slotnum: integer; const extra: string): string; static;
+    class function M_MakeStrifeSaveDir(const ASlotnum: integer; const AExtra: string): string; static;
 
     //==============================================================================
     //
@@ -162,7 +162,7 @@ type
     //
     //==============================================================================
     /// <summary>Writes the current mission objective text to the mis_obj file in the given directory.</summary>
-    class procedure M_SaveMisObj(const path: string); static;
+    class procedure M_SaveMisObj(const APath: string); static;
 
     //==============================================================================
     //
@@ -170,7 +170,7 @@ type
     //
     //==============================================================================
     /// <summary>Writes the world variables to the world_vars file in the given directory.</summary>
-    class procedure M_SaveWorldVars(const path: string); static;
+    class procedure M_SaveWorldVars(const APath: string); static;
 
     //==============================================================================
     //
@@ -189,7 +189,7 @@ type
     ///   Creates the nine save slot directories under the given save directory, warning for each one that cannot be
     ///   created.
     /// </summary>
-    class procedure M_CreateSaveDirs(const savedir: string); static;
+    class procedure M_CreateSaveDirs(const ASavedir: string); static;
 
     //==============================================================================
     //
@@ -200,7 +200,7 @@ type
     ///   Deletes all files in the directory of the given save slot number; stops with an error if the directory cannot
     ///   be read.
     /// </summary>
-    class procedure M_ClearSlotNum(const num: integer); static;
+    class procedure M_ClearSlotNum(const ANum: integer); static;
   end;
 
 
@@ -221,7 +221,7 @@ type
   /// </summary>
   TSaveSlotLocalRoutines = class sealed
   public
-    class function M_NormalizeSlashes(const str: string): string; static;
+    class function M_NormalizeSlashes(const AStr: string): string; static;
   end;
 
 //==============================================================================
@@ -229,31 +229,31 @@ type
 // M_ClearSlotNum
 //
 //==============================================================================
-class procedure TSaveSlotRoutines.M_ClearSlotNum(const num: integer);
+class procedure TSaveSlotRoutines.M_ClearSlotNum(const ANum: integer);
 var
-  files: TDSTringList;
-  filepath: string;
-  i: integer;
-  path: string;
+  LFiles: TDSTringList;
+  LFilepath: string;
+  LI: integer;
+  LPath: string;
 begin
-  path := M_SafeFilePath(TArgvRoutines.M_SaveFileName(''), M_MakeStrifeSaveDir(num, ''));
-  if path = '' then
+  LPath := M_SafeFilePath(TArgvRoutines.M_SaveFileName(''), M_MakeStrifeSaveDir(ANum, ''));
+  if LPath = '' then
     I_Error('M_ClearSlotNum(): you fucked up savedir man!');
 
-  files := TDelphiRoutines.findfiles(path + '\*');
-  if (files = nil) or (files.Count = 0) then
-    I_Error('M_ClearTmp(): Couldn''t open dir %s', [path]);
+  LFiles := TDelphiRoutines.findfiles(LPath + '\*');
+  if (not Assigned(LFiles)) or (LFiles.Count = 0) then
+    I_Error('M_ClearTmp(): Couldn''t open dir %s', [LPath]);
 
-  for i := 0 to files.Count - 1 do
+  for LI := 0 to LFiles.Count - 1 do
   begin
-    if (files.Strings[i] = '.') or (files.Strings[i] = '..') then
+    if (LFiles.Strings[LI] = '.') or (LFiles.Strings[LI] = '..') then
       continue;
 
     // haleyjd: use M_SafeFilePath, not sprintf
-    filepath := M_SafeFilePath(path, files.Strings[i]);
-    TDelphiRoutines.fdelete(filepath);
+    LFilepath := M_SafeFilePath(LPath, LFiles.Strings[LI]);
+    TDelphiRoutines.fdelete(LFilepath);
   end;
-  files.Free;
+  LFiles.Free;
 end;
 
 //==============================================================================
@@ -266,27 +266,27 @@ end;
 //==============================================================================
 class procedure TSaveSlotRoutines.M_ClearTmp;
 var
-  files: TDSTringList;
-  filepath: string;
-  i: integer;
+  LFiles: TDSTringList;
+  LFilepath: string;
+  LI: integer;
 begin
   if savepathtemp = '' then
     I_Error('M_ClearTmp(): you fucked up savedir man!');
 
-  files := TDelphiRoutines.findfiles(savepathtemp + '\*');
-  if (files = nil) or (files.Count = 0) then
+  LFiles := TDelphiRoutines.findfiles(savepathtemp + '\*');
+  if (not Assigned(LFiles)) or (LFiles.Count = 0) then
     I_Error('M_ClearTmp(): Couldn''t open dir %s', [savepathtemp]);
 
-  for i := 0 to files.Count - 1 do
+  for LI := 0 to LFiles.Count - 1 do
   begin
-    if (files.Strings[i] = '.') or (files.Strings[i] = '..') then
+    if (LFiles.Strings[LI] = '.') or (LFiles.Strings[LI] = '..') then
       continue;
 
     // haleyjd: use M_SafeFilePath, not sprintf
-    filepath := M_SafeFilePath(savepathtemp, files.Strings[i]);
-    TDelphiRoutines.fdelete(filepath);
+    LFilepath := M_SafeFilePath(savepathtemp, LFiles.Strings[LI]);
+    TDelphiRoutines.fdelete(LFilepath);
   end;
-  files.Free;
+  LFiles.Free;
 end;
 
 //==============================================================================
@@ -299,27 +299,27 @@ end;
 //==============================================================================
 class procedure TSaveSlotRoutines.M_ClearSlot;
 var
-  files: TDSTringList;
-  filepath: string;
-  i: integer;
+  LFiles: TDSTringList;
+  LFilepath: string;
+  LI: integer;
 begin
   if savepath = '' then
     I_Error('userdir is fucked up man!');
 
-  files := TDelphiRoutines.findfiles(savepath + '\*');
-  if (files = nil) or (files.Count = 0) then
+  LFiles := TDelphiRoutines.findfiles(savepath + '\*');
+  if (not Assigned(LFiles)) or (LFiles.Count = 0) then
     I_Error('M_ClearSlot(): Couldn''t open dir %s', [savepath]);
 
-  for i := 0 to files.Count - 1 do
+  for LI := 0 to LFiles.Count - 1 do
   begin
-    if (files.Strings[i] = '.') or (files.Strings[i] = '..') then
+    if (LFiles.Strings[LI] = '.') or (LFiles.Strings[LI] = '..') then
       continue;
 
     // haleyjd: use M_SafeFilePath, not sprintf
-    filepath := M_SafeFilePath(savepath, files.Strings[i]);
-    TDelphiRoutines.fdelete(filepath);
+    LFilepath := M_SafeFilePath(savepath, LFiles.Strings[LI]);
+    TDelphiRoutines.fdelete(LFilepath);
   end;
-  files.Free;
+  LFiles.Free;
 end;
 
 //==============================================================================
@@ -332,26 +332,26 @@ end;
 //==============================================================================
 class procedure TSaveSlotRoutines.M_FromCurr;
 var
-  files: TDSTringList;
-  srcfilename: string;
-  dstfilename: string;
-  i: integer;
+  LFiles: TDSTringList;
+  LSrcfilename: string;
+  LDstfilename: string;
+  LI: integer;
 begin
-  files := TDelphiRoutines.findfiles(savepathtemp + '\*');
-  if (files = nil) or (files.Count = 0) then
+  LFiles := TDelphiRoutines.findfiles(savepathtemp + '\*');
+  if (not Assigned(LFiles)) or (LFiles.Count = 0) then
     I_Error('ClearSlot(): Couldn''t open dir %s', [savepathtemp]);
 
-  for i := 0 to files.Count - 1 do
+  for LI := 0 to LFiles.Count - 1 do
   begin
-    if (files.Strings[i] = '.') or (files.Strings[i] = '..') then
+    if (LFiles.Strings[LI] = '.') or (LFiles.Strings[LI] = '..') then
       continue;
 
     // haleyjd: use M_SafeFilePath, not sprintf
-    srcfilename := M_SafeFilePath(savepathtemp, files.Strings[i]);
-    dstfilename := M_SafeFilePath(savepath, files.Strings[i]);
-    TDelphiRoutines.CopyFile2(srcfilename, dstfilename);
+    LSrcfilename := M_SafeFilePath(savepathtemp, LFiles.Strings[LI]);
+    LDstfilename := M_SafeFilePath(savepath, LFiles.Strings[LI]);
+    TDelphiRoutines.CopyFile2(LSrcfilename, LDstfilename);
   end;
-  files.Free;
+  LFiles.Free;
 end;
 
 //==============================================================================
@@ -364,27 +364,27 @@ end;
 //==============================================================================
 class procedure TSaveSlotRoutines.M_ToCurr;
 var
-  files: TDSTringList;
-  srcfilename: string;
-  dstfilename: string;
-  i: integer;
+  LFiles: TDSTringList;
+  LSrcfilename: string;
+  LDstfilename: string;
+  LI: integer;
 begin
   M_ClearTmp;
-  files := TDelphiRoutines.findfiles(savepath + '\*');
-  if (files = nil) or (files.Count = 0) then
+  LFiles := TDelphiRoutines.findfiles(savepath + '\*');
+  if (not Assigned(LFiles)) or (LFiles.Count = 0) then
     I_Error('ToCurr(): Couldn''t open dir %s', [savepath]);
 
-  for i := 0 to files.Count - 1 do
+  for LI := 0 to LFiles.Count - 1 do
   begin
-    if (files.Strings[i] = '.') or (files.Strings[i] = '..') then
+    if (LFiles.Strings[LI] = '.') or (LFiles.Strings[LI] = '..') then
       continue;
 
     // haleyjd: use M_SafeFilePath, not sprintf
-    srcfilename := M_SafeFilePath(savepath,     files.Strings[i]);
-    dstfilename := M_SafeFilePath(savepathtemp, files.Strings[i]);
-    TDelphiRoutines.CopyFile2(srcfilename, dstfilename);
+    LSrcfilename := M_SafeFilePath(savepath,     LFiles.Strings[LI]);
+    LDstfilename := M_SafeFilePath(savepathtemp, LFiles.Strings[LI]);
+    TDelphiRoutines.CopyFile2(LSrcfilename, LDstfilename);
   end;
-  files.Free;
+  LFiles.Free;
 end;
 
 //==============================================================================
@@ -396,14 +396,14 @@ end;
 //==============================================================================
 class procedure TSaveSlotRoutines.M_SaveMoveMapToHere;
 var
- mapsave: string;
- heresave: string;
+ LMapsave: string;
+ LHeresave: string;
 begin
   // haleyjd: use M_SafeFilePath, not sprintf
-  mapsave := M_SafeFilePath(savepath, TDelphiRoutines.itoa(TGameSession.GameMap));
-  heresave := M_SafeFilePath(savepath, 'here');
+  LMapsave := M_SafeFilePath(savepath, TDelphiRoutines.itoa(TGameSession.GameMap));
+  LHeresave := M_SafeFilePath(savepath, 'here');
 
-  TDelphiRoutines.frename(mapsave, heresave);
+  TDelphiRoutines.frename(LMapsave, LHeresave);
 end;
 
 //==============================================================================
@@ -415,14 +415,14 @@ end;
 //==============================================================================
 class procedure TSaveSlotRoutines.M_SaveMoveHereToMap;
 var
- mapsave: string;
- heresave: string;
+ LMapsave: string;
+ LHeresave: string;
 begin
   // haleyjd: use M_SafeFilePath, not sprintf
-  mapsave := M_SafeFilePath(savepathtemp, TDelphiRoutines.itoa(TGameSession.GameMap));
-  heresave := M_SafeFilePath(savepathtemp, 'here');
+  LMapsave := M_SafeFilePath(savepathtemp, TDelphiRoutines.itoa(TGameSession.GameMap));
+  LHeresave := M_SafeFilePath(savepathtemp, 'here');
 
-  TDelphiRoutines.frename(mapsave, heresave);
+  TDelphiRoutines.frename(LMapsave, LHeresave);
 end;
 
 //==============================================================================
@@ -432,17 +432,17 @@ end;
 // Writes the mission objective into the MIS_OBJ file.
 //
 //==============================================================================
-class procedure TSaveSlotRoutines.M_SaveMisObj(const path: string);
+class procedure TSaveSlotRoutines.M_SaveMisObj(const APath: string);
 var
- destpath: string;
- l: TDStringList;
+ LDestpath: string;
+ LL: TDStringList;
 begin
   // haleyjd 20110210: use M_SafeFilePath, not sprintf
-  destpath := M_SafeFilePath(path, 'mis_obj');
-  l := TDStringList.Create;
-  l.Text := TDialogRoutines.mission_objective;
-  l.SaveToFile(destpath);
-  l.Free;
+  LDestpath := M_SafeFilePath(APath, 'mis_obj');
+  LL := TDStringList.Create;
+  LL.Text := TDialogRoutines.mission_objective;
+  LL.SaveToFile(LDestpath);
+  LL.Free;
 end;
 
 //==============================================================================
@@ -450,9 +450,9 @@ end;
 // M_SaveWorldVars
 //
 //==============================================================================
-class procedure TSaveSlotRoutines.M_SaveWorldVars(const path: string);
+class procedure TSaveSlotRoutines.M_SaveWorldVars(const APath: string);
 begin
-  TSaveGameRoutines.P_ArchiveWorldVariables(M_SafeFilePath(path, 'world_vars'));
+  TSaveGameRoutines.P_ArchiveWorldVariables(M_SafeFilePath(APath, 'world_vars'));
 end;
 
 //==============================================================================
@@ -474,17 +474,17 @@ end;
 //==============================================================================
 class procedure TSaveSlotRoutines.M_ReadMisObj;
 var
-  srcpath: string;
-  l: TDStringList;
+  LSrcpath: string;
+  LL: TDStringList;
 begin
   // haleyjd: use M_SafeFilePath, not sprintf
-  srcpath := M_SafeFilePath(savepathtemp, 'mis_obj');
-  l := TDStringList.Create;
-  l.LoadFromFile(srcpath);
-  if l.Count = 0 then
+  LSrcpath := M_SafeFilePath(savepathtemp, 'mis_obj');
+  LL := TDStringList.Create;
+  LL.LoadFromFile(LSrcpath);
+  if LL.Count = 0 then
     I_Warning('M_ReadMisObj(): Can not load mission objective'#13#10);
-  TDialogRoutines.mission_objective := l.Text;
-  l.Free;
+  TDialogRoutines.mission_objective := LL.Text;
+  LL.Free;
 end;
 
 //==============================================================================
@@ -511,34 +511,34 @@ end;
 // BOOM.
 //
 //==============================================================================
-class function TSaveSlotLocalRoutines.M_NormalizeSlashes(const str: string): string;
+class function TSaveSlotLocalRoutines.M_NormalizeSlashes(const AStr: string): string;
 var
-  i: integer;
-  lastsl: boolean;
-  len: integer;
+  LI: integer;
+  LLastsl: boolean;
+  LLen: integer;
 begin
-  lastsl := true;
+  LLastsl := true;
   result := '';
-  for i := 1 to length(str) do
+  for LI := 1 to length(AStr) do
   begin
-    if not (str[i] in ['/', '\']) then
+    if not (AStr[LI] in ['/', '\']) then
     begin
-      result := result + str[i];
-      lastsl := false;
+      result := result + AStr[LI];
+      LLastsl := false;
     end
     else
     begin
-      if not lastsl then
+      if not LLastsl then
       begin
         result := result + '\';
-        lastsl := true;
+        LLastsl := true;
       end;
     end;
   end;
-  len := length(result);
-  if len > 0 then
-    if result[len] = '\' then
-      setlength(result, len - 1);
+  LLen := length(result);
+  if LLen > 0 then
+    if result[LLen] = '\' then
+      setlength(result, LLen - 1);
 end;
 
 //==============================================================================
@@ -546,15 +546,16 @@ end;
 // M_SafeFilePath
 //
 //==============================================================================
-class function TSaveSlotRoutines.M_SafeFilePath(basepath, newcomponent: string): string;
+// stile-ok: S10 ABasepath is changed by the routine
+class function TSaveSlotRoutines.M_SafeFilePath(ABasepath: string; const ANewcomponent: string): string;
 begin
-  if basepath = '' then
-    basepath := '.';
+  if ABasepath = '' then
+    ABasepath := '.';
 
   // Always throw in a slash. M_NormalizeSlashes will remove it in the case
   // that either basepath or newcomponent includes a redundant slash at the
   // end or beginning respectively.
-  result := TSaveSlotLocalRoutines.M_NormalizeSlashes(basepath + '\' + newcomponent);
+  result := TSaveSlotLocalRoutines.M_NormalizeSlashes(ABasepath + '\' + ANewcomponent);
 end;
 
 //==============================================================================
@@ -564,9 +565,9 @@ end;
 // haleyjd 20110211: Convenience routine
 //
 //==============================================================================
-class function TSaveSlotRoutines.M_MakeStrifeSaveDir(const slotnum: integer; const extra: string): string;
+class function TSaveSlotRoutines.M_MakeStrifeSaveDir(const ASlotnum: integer; const AExtra: string): string;
 begin
-  TDelphiRoutines.sprintf(result, 'strfsav%d.ssg%s', [slotnum, extra]);
+  TDelphiRoutines.sprintf(result, 'strfsav%d.ssg%s', [ASlotnum, AExtra]);
 end;
 
 //==============================================================================
@@ -579,18 +580,18 @@ end;
 // the full set of folders under the configured savegamedir.
 //
 //==============================================================================
-class procedure TSaveSlotRoutines.M_CreateSaveDirs(const savedir: string);
+class procedure TSaveSlotRoutines.M_CreateSaveDirs(const ASavedir: string);
 var
-  i: integer;
-  compositedir: string;
+  LI: integer;
+  LCompositedir: string;
 begin
-  for i := 0 to 8 do
+  for LI := 0 to 8 do
   begin
     // compose the full path by concatenating with savedir
-    compositedir := M_SafeFilePath(savedir, M_MakeStrifeSaveDir(i, ''));
+    LCompositedir := M_SafeFilePath(ASavedir, M_MakeStrifeSaveDir(LI, ''));
 
-    if not TDelphiRoutines.MkDir(compositedir) then
-      I_Warning('M_CreateSaveDirs(): Can not create directory %s'#13#10, [compositedir]);
+    if not TDelphiRoutines.MkDir(LCompositedir) then
+      I_Warning('M_CreateSaveDirs(): Can not create directory %s'#13#10, [LCompositedir]);
   end;
 end;
 

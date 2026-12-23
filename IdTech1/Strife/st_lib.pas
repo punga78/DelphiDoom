@@ -34,9 +34,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit st_lib;
+
+{$I Doom32.inc}
 
 interface
 
@@ -52,7 +52,7 @@ type
 
 // Number widget
 
-  st_number_t = record
+  st_number_t = record // stile-ok: S06 nome storico condiviso con il progetto originale
     // upper right-hand corner
     //  of the number (right-justified)
     x: integer;
@@ -78,7 +78,7 @@ type
 
 // Percent widget ("child" of number widget,
 //  or, more precisely, contains a number widget.)
-  st_percent_t = record
+  st_percent_t = record // stile-ok: S05, S06 nome storico condiviso con il progetto originale
     // number information
     n: st_number_t;
 
@@ -87,7 +87,7 @@ type
   end;
 
 // Multiple Icon widget
-  st_multicon_t = record
+  st_multicon_t = record // stile-ok: S06 nome storico condiviso con il progetto originale
     // center-justified location of icons
     x: integer;
     y: integer;
@@ -107,7 +107,7 @@ type
 
 // Binary Icon widget
 
-  st_binicon_t = record
+  st_binicon_t = record // stile-ok: S06 nome storico condiviso con il progetto originale
     // center-justified location of icon
     x: integer;
     y: integer;
@@ -156,8 +156,8 @@ type
     /// <summary>
     ///   Initializes a number widget with its position, width, digit patches and the pointer to the value it displays.
     /// </summary>
-    class procedure STlib_initNum(n: Pst_number_t; x, y: integer; pl: Ppatch_tPArray;
-      num: PInteger; width: integer); static;
+    class procedure STlib_initNum(AN: Pst_number_t; AX, AY: integer; APl: Ppatch_tPArray;
+      ANum: PInteger; AWidth: integer); static;
 
     //==============================================================================
     //
@@ -165,7 +165,7 @@ type
     //
     //==============================================================================
     /// <summary>Draws a number widget, showing zero instead of a negative value.</summary>
-    class procedure STlib_drawNumPositive(n: Pst_number_t; screen: integer; transparent: boolean); static;
+    class procedure STlib_drawNumPositive(AN: Pst_number_t; AScreen: integer; ATransparent: boolean); static;
   end;
 
 
@@ -196,7 +196,7 @@ type
   /// </summary>
   TStatusLibLocalRoutines = class sealed
   public
-    class procedure STlib_drawNum(n: Pst_number_t; screen: integer; transparent: boolean); static;
+    class procedure STlib_drawNum(AN: Pst_number_t; AScreen: integer; ATransparent: boolean); static;
   end;
 
 //==============================================================================
@@ -215,15 +215,15 @@ end;
 // ?
 //
 //==============================================================================
-class procedure TStatusLibRoutines.STlib_initNum(n: Pst_number_t; x, y: integer; pl: Ppatch_tPArray;
-  num: PInteger; width: integer);
+class procedure TStatusLibRoutines.STlib_initNum(AN: Pst_number_t; AX, AY: integer; APl: Ppatch_tPArray;
+  ANum: PInteger; AWidth: integer);
 begin
-  n.x := x;
-  n.y := y;
-  n.oldnum := 0;
-  n.width := width;
-  n.num := num;
-  n.p := pl;
+  AN.x := AX;
+  AN.y := AY;
+  AN.oldnum := 0;
+  AN.width := AWidth;
+  AN.num := ANum;
+  AN.p := APl;
 end;
 
 //==============================================================================
@@ -234,55 +234,55 @@ end;
 // Note: worth the trouble?
 //
 //==============================================================================
-class procedure TStatusLibLocalRoutines.STlib_drawNum(n: Pst_number_t; screen: integer; transparent: boolean);
+class procedure TStatusLibLocalRoutines.STlib_drawNum(AN: Pst_number_t; AScreen: integer; ATransparent: boolean);
 var
-  numdigits: integer;
-  num: integer;
-  w: integer;
-  x: integer;
-  neg: boolean;
+  LNumdigits: integer;
+  LNum: integer;
+  LW: integer;
+  LX: integer;
+  LNeg: boolean;
 begin
-  numdigits := n.width;
-  num := n.num^;
+  LNumdigits := AN.width;
+  LNum := AN.num^;
 
-  w := n.p[0].width;
+  LW := AN.p[0].width;
 
-  n.oldnum := num;
+  AN.oldnum := LNum;
 
-  neg := num < 0;
+  LNeg := LNum < 0;
 
-  if neg then
+  if LNeg then
   begin
-    if (numdigits = 2) and (num < -9) then
-      num := -9
-    else if (numdigits = 3) and (num < -99) then
-      num := -99;
+    if (LNumdigits = 2) and (LNum < -9) then
+      LNum := -9
+    else if (LNumdigits = 3) and (LNum < -99) then
+      LNum := -99;
 
-    num := -num;
+    LNum := -LNum;
   end;
 
   // if non-number, do not draw it
-  if num = TStatusLibRoutines.largeammo then
+  if LNum = TStatusLibRoutines.largeammo then
     exit;
 
-  x := n.x;
+  LX := AN.x;
 
   // in the special case of 0, you draw 0
-  if num = 0 then
-    TVideoRoutines.V_DrawPatch(x - w, n.y, screen, n.p[0], screen = SCN_FG);
+  if LNum = 0 then
+    TVideoRoutines.V_DrawPatch(LX - LW, AN.y, AScreen, AN.p[0], AScreen = SCN_FG);
 
   // draw the new number
-  while (num <> 0) and (numdigits <> 0) do
+  while (LNum <> 0) and (LNumdigits <> 0) do
   begin
-    x := x - w;
-    TVideoRoutines.V_DrawPatch(x, n.y, screen, n.p[num mod 10], screen = SCN_FG);
-    num := num div 10;
-    dec(numdigits);
+    LX := LX - LW;
+    TVideoRoutines.V_DrawPatch(LX, AN.y, AScreen, AN.p[LNum mod 10], AScreen = SCN_FG);
+    LNum := LNum div 10;
+    dec(LNumdigits);
   end;
 
   // draw a minus sign if necessary
-  if neg then
-    TVideoRoutines.V_DrawPatch(x - 8, n.y, screen, TStatusLibData.sttminus, screen = SCN_FG);
+  if LNeg then
+    TVideoRoutines.V_DrawPatch(LX - 8, AN.y, AScreen, TStatusLibData.sttminus, AScreen = SCN_FG);
 end;
 
 //==============================================================================
@@ -290,19 +290,19 @@ end;
 // STlib_drawNumPositive
 //
 //==============================================================================
-class procedure TStatusLibRoutines.STlib_drawNumPositive(n: Pst_number_t; screen: integer; transparent: boolean);
+class procedure TStatusLibRoutines.STlib_drawNumPositive(AN: Pst_number_t; AScreen: integer; ATransparent: boolean);
 var
-  zero: st_number_t;
-  n1: integer;
+  LZero: st_number_t;
+  LN1: integer;
 begin
-  if n.num^ >= 0 then
-    TStatusLibLocalRoutines.STlib_drawNum(n, screen, transparent)
+  if AN.num^ >= 0 then
+    TStatusLibLocalRoutines.STlib_drawNum(AN, AScreen, ATransparent)
   else
   begin
-    zero := n^;
-    n1 := 0;
-    zero.num := @n1;
-    TStatusLibLocalRoutines.STlib_drawNum(@zero, screen, transparent);
+    LZero := AN^;
+    LN1 := 0;
+    LZero.num := @LN1;
+    TStatusLibLocalRoutines.STlib_drawNum(@LZero, AScreen, ATransparent);
   end;
 end;
 
