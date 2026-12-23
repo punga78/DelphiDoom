@@ -4,9 +4,10 @@
 {  and of the enemy of idAI                                                    }
 {                                                                              }
 {  The fakes of Tools\Verifica\255\harness_sight.cpp written in Delphi: the    }
-{  entities (the AI is entity 0), their physics, the traces, the clients, the  }
-{  active entities and the PVS. Every call writes the line of the golden       }
-{  format; the scenario runs on TD3AISight and TD3AIEnemy.                     }
+{  entities (the AI is entity 0; "ai <id>" makes more), their physics, the     }
+{  traces, the clients, the active entities, the PVS, the enemy lists and a    }
+{  navigation made of queues. Every call writes the line of the golden         }
+{  format; the scenario runs on TD3AISight, TD3AIEnemy and TD3EnemyListRules.  }
 {                                                                              }
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
@@ -19,8 +20,8 @@ interface
 
 uses
   System.Classes, System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3,
-  DelphiDoom.D3Game.Missile.Intf, DelphiDoom.D3Game.AI.Sight.Intf, DelphiDoom.D3Game.AI.Movement,
-  DelphiDoom.D3Game.AI.Enemy;
+  DelphiDoom.Aas.D3.Intf, DelphiDoom.D3Game.Missile.Intf, DelphiDoom.D3Game.AI.Sight.Intf,
+  DelphiDoom.D3Game.AI.Movement, DelphiDoom.D3Game.AI.Enemy, DelphiDoom.D3Game.EnemyList.Intf;
 
 type
   /// <summary>The kind of an entity of the harness</summary>
@@ -49,34 +50,58 @@ type
     constructor Create(const AId: Integer; const AKind: TD3SightFakeKind);
   end;
 
+  /// <summary>An idAI of the harness: its entity, flags of the script, view, move state and enemy</summary>
+  // stile-ok: S05 i finti dell'harness stanno con il pilota che li usa
+  TD3SightFakeAi = class
+  public
+    /// <summary>The entity of the AI (owned by the runner)</summary>
+    Entity: TD3SightFakeEntity;
+    /// <summary>The flags of the script object</summary>
+    Flags: TDictionary<AnsiString, Boolean>;
+    /// <summary>viewAxis</summary>
+    View: TIdMat3;
+    /// <summary>fovDot</summary>
+    FovDot: Single;
+    /// <summary>The move state and the navigation</summary>
+    Movement: TD3AIMovement;
+    /// <summary>The enemy (made by the runner when the run starts)</summary>
+    Enemy: TD3AIEnemy;
+    /// <summary>An AI on its entity, straight view, no navigation</summary>
+    constructor Create(const AEntity: TD3SightFakeEntity);
+    destructor Destroy; override;
+  end;
+
   /// <summary>The game and the AI of the harness, and the commands of its scenarios</summary>
   // stile-ok: S05 i finti dell'harness stanno con il pilota che li usa
-  TD3SightScenarioRunner = class(TInterfacedObject, ID3SightWorld)
+  TD3SightScenarioRunner = class(TInterfacedObject, ID3SightWorld, ID3EnemyLists)
   strict private
     FOut: TStringList;
     FEntities: TObjectDictionary<Integer, TD3SightFakeEntity>;
-    FAi: TD3SightFakeEntity;
+    FAis: TObjectList<TD3SightFakeAi>;
+    FCurrent: TD3SightFakeAi;
     FWorldEntity: TD3SightFakeEntity;
     FClients: TList<TObject>;
     FActive: TList<TObject>;
     FFractions: TList<Single>;
     FHits: TList<Integer>;
-    FFlags: TDictionary<AnsiString, Boolean>;
+    FAreas: TList<Integer>;
+    FPaths: TList<Integer>;
+    FNavigator: IAasNavigator;
+    FLists: ID3EnemyLists;
     FTime: Integer;
     FPlayerPvs: Boolean;
-    FView: TIdMat3;
-    FFovDot: Single;
     FAlertReference: Integer;
     FAlertTime: Integer;
-    FMovement: TD3AIMovement;
-    FEnemy: TD3AIEnemy;
+    FRunning: Boolean;
     function Fake(const AWord: string): TD3SightFakeEntity;
-    function Eye: TD3SightEye;
+    function Eye(const AAi: TD3SightFakeAi): TD3SightEye;
     function NextTrace(const AStart, AEnd: TIdVec3): TD3ShotTrace;
+    procedure AddAi(const AEntity: TD3SightFakeEntity);
     procedure Command(const AWords: TArray<string>);
     function Action(const AWords: TArray<string>): Boolean;
+    function ListAction(const AWords: TArray<string>): Boolean;
     procedure WriteState;
-    function CreateOwner: TD3EnemyOwner;
+    function CreateOwner(const AAi: TD3SightFakeAi): TD3EnemyOwner;
   public
     /// <summary>A runner with the state of the harness at the start (the AI of team 1)</summary>
     constructor Create;
@@ -113,12 +138,15 @@ type
     procedure AlertAI(const AEntity: TObject);
     /// <inheritdoc/>
     function GetAlertEntity: TObject;
+    /// <summary>The enemy lists of the harness (idActor::enemyList)</summary>
+    property Lists: ID3EnemyLists read FLists implements ID3EnemyLists;
   end;
 
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Scanner.IdCNumbers, DelphiDoom.D3Game.AI.Move.Types, DelphiDoom.D3Game.AI.Sight;
+  System.SysUtils, DelphiDoom.Scanner.IdCNumbers, DelphiDoom.D3Game.AI.Move.Types, DelphiDoom.D3Game.AI.Sight,
+  DelphiDoom.D3Game.EnemyLists, DelphiDoom.D3Game.EnemyList.Rules, DelphiDoom.Tests.D3Game.SightNavigator;
 
 const
   WORLD_ID = 1000;
@@ -180,33 +208,59 @@ begin
   InPvs := True;
 end;
 
+{ TD3SightFakeAi }
+
+constructor TD3SightFakeAi.Create(const AEntity: TD3SightFakeEntity);
+begin
+  inherited Create;
+  Entity := AEntity;
+  Flags := TDictionary<AnsiString, Boolean>.Create;
+  View := TIdMat3.Identity;
+  Movement := TD3AIMovement.Create(nil, Default(TD3MoveBody));
+end;
+
+destructor TD3SightFakeAi.Destroy;
+begin
+  FreeAndNil(Enemy);
+  Movement.Free;
+  Flags.Free;
+  inherited Destroy;
+end;
+
 { TD3SightScenarioRunner }
 
 constructor TD3SightScenarioRunner.Create;
+var
+  LAi: TD3SightFakeEntity;
 begin
   inherited Create;
   FOut := TStringList.Create;
   FEntities := TObjectDictionary<Integer, TD3SightFakeEntity>.Create([doOwnsValues]);
-  FAi := TD3SightFakeEntity.Create(0, TD3SightFakeKind.Actor);
-  FAi.Team := 1;
-  FEntities.Add(0, FAi);
+  FAis := TObjectList<TD3SightFakeAi>.Create(True);
   FWorldEntity := TD3SightFakeEntity.Create(WORLD_ID, TD3SightFakeKind.Entity);
   FEntities.Add(WORLD_ID, FWorldEntity);
   FClients := TList<TObject>.Create;
   FActive := TList<TObject>.Create;
   FFractions := TList<Single>.Create;
   FHits := TList<Integer>.Create;
-  FFlags := TDictionary<AnsiString, Boolean>.Create;
+  FAreas := TList<Integer>.Create;
+  FPaths := TList<Integer>.Create;
+  FNavigator := TD3SightQueueNavigator.Create(FOut, FAreas, FPaths);
+  FLists := TD3EnemyLists.Create;
   FPlayerPvs := True;
-  FView := TIdMat3.Identity;
-  FMovement := TD3AIMovement.Create(nil, Default(TD3MoveBody));
+  LAi := TD3SightFakeEntity.Create(0, TD3SightFakeKind.Actor);
+  LAi.Team := 1;
+  FEntities.Add(0, LAi);
+  AddAi(LAi);
 end;
 
 destructor TD3SightScenarioRunner.Destroy;
 begin
-  FreeAndNil(FEnemy);
-  FMovement.Free;
-  FFlags.Free;
+  FAis.Free;
+  FNavigator := nil;
+  FLists := nil;
+  FPaths.Free;
+  FAreas.Free;
   FHits.Free;
   FFractions.Free;
   FActive.Free;
@@ -216,25 +270,40 @@ begin
   inherited Destroy;
 end;
 
-function TD3SightScenarioRunner.CreateOwner: TD3EnemyOwner;
+procedure TD3SightScenarioRunner.AddAi(const AEntity: TD3SightFakeEntity);
+var
+  LAi: TD3SightFakeAi;
+begin
+  LAi := TD3SightFakeAi.Create(AEntity);
+  FAis.Add(LAi);
+  if not Assigned(FCurrent) then
+    FCurrent := LAi;
+  // the enemy holds the runner by its interface: it is made while the scenario runs and goes at its end
+  if FRunning then
+    LAi.Enemy := TD3AIEnemy.Create(Self, LAi.Movement, CreateOwner(LAi));
+end;
+
+function TD3SightScenarioRunner.CreateOwner(const AAi: TD3SightFakeAi): TD3EnemyOwner;
 var
   LSelf: TD3SightScenarioRunner;
+  LAi: TD3SightFakeAi;
 begin
   LSelf := Self;
+  LAi := AAi;
   Result.GetEye :=
     function: TD3SightEye
     begin
-      Result := LSelf.Eye;
+      Result := LSelf.Eye(LAi);
     end;
   Result.SetFlag :=
     procedure(AName: AnsiString; AValue: Boolean)
     begin
-      LSelf.FFlags.AddOrSetValue(AName, AValue);
+      LAi.Flags.AddOrSetValue(AName, AValue);
     end;
   Result.GetFlag :=
     function(AName: AnsiString): Boolean
     begin
-      Result := LSelf.FFlags.TryGetValue(AName, Result) and Result;
+      Result := LAi.Flags.TryGetValue(AName, Result) and Result;
     end;
   Result.SetChatSound :=
     procedure
@@ -259,25 +328,31 @@ begin
     Result := nil;
 end;
 
-function TD3SightScenarioRunner.Eye: TD3SightEye;
+function TD3SightScenarioRunner.Eye(const AAi: TD3SightFakeAi): TD3SightEye;
+var
+  LEntity: TD3SightFakeEntity;
 begin
-  Result.Entity := FAi;
-  Result.Origin := FAi.Origin;
-  Result.EyePosition := FAi.Origin + FAi.GravityNormal * -FAi.EyeHeight;
-  Result.Forward := FView.Rows[0];
-  Result.GravityNormal := FAi.GravityNormal;
-  Result.FovDot := FFovDot;
-  Result.Team := FAi.Team;
-  Result.Rank := FAi.Rank;
+  LEntity := AAi.Entity;
+  Result.Entity := LEntity;
+  Result.Origin := LEntity.Origin;
+  Result.EyePosition := LEntity.Origin + LEntity.GravityNormal * -LEntity.EyeHeight;
+  Result.Forward := AAi.View.Rows[0];
+  Result.GravityNormal := LEntity.GravityNormal;
+  Result.FovDot := AAi.FovDot;
+  Result.Team := LEntity.Team;
+  Result.Rank := LEntity.Rank;
 end;
 
 procedure TD3SightScenarioRunner.Run(const AScenario: TStrings);
 var
   LLine: string;
   LWords: TArray<string>;
+  LAi: TD3SightFakeAi;
 begin
-  // the enemy holds the runner by its interface: it goes at the end of the run, so that the runner can go
-  FEnemy := TD3AIEnemy.Create(Self, FMovement, CreateOwner);
+  // the enemies hold the runner by its interface: they go at the end of the run, so that the runner can go
+  FRunning := True;
+  for LAi in FAis do
+    LAi.Enemy := TD3AIEnemy.Create(Self, LAi.Movement, CreateOwner(LAi));
   try
     for LLine in AScenario do
     begin
@@ -288,7 +363,9 @@ begin
       Command(LWords);
     end;
   finally
-    FreeAndNil(FEnemy);
+    FRunning := False;
+    for LAi in FAis do
+      FreeAndNil(LAi.Enemy);
   end;
 end;
 
@@ -297,6 +374,7 @@ var
   LCommand: string;
   LEntity: TD3SightFakeEntity;
   LKind: TD3SightFakeKind;
+  LAi: TD3SightFakeAi;
 begin
   LCommand := AWords[0];
   if LCommand = 'time' then
@@ -314,6 +392,31 @@ begin
     LEntity := TD3SightFakeEntity.Create(StrToInt(AWords[1]), LKind);
     FEntities.AddOrSetValue(LEntity.Id, LEntity);
   end
+  else if LCommand = 'ai' then
+  begin
+    LEntity := TD3SightFakeEntity.Create(StrToInt(AWords[1]), TD3SightFakeKind.Actor);
+    LEntity.Team := 1;
+    FEntities.AddOrSetValue(LEntity.Id, LEntity);
+    AddAi(LEntity);
+  end
+  else if LCommand = 'use' then
+  begin
+    LEntity := Fake(AWords[1]);
+    for LAi in FAis do
+      if LAi.Entity = LEntity then
+        FCurrent := LAi;
+  end
+  else if LCommand = 'aas' then
+  begin
+    if StrToInt(AWords[1]) <> 0 then
+      FCurrent.Movement.Aas := FNavigator
+    else
+      FCurrent.Movement.Aas := nil;
+  end
+  else if LCommand = 'area' then
+    FAreas.Add(StrToInt(AWords[1]))
+  else if LCommand = 'path' then
+    FPaths.Add(StrToInt(AWords[1]))
   else if LCommand = 'origin' then
     Fake(AWords[1]).Origin := Vector(AWords, 2)
   else if LCommand = 'gravity' then
@@ -323,9 +426,9 @@ begin
   else if LCommand = 'ground' then
     Fake(AWords[1]).Ground := StrToInt(AWords[2]) <> 0
   else if LCommand = 'view' then
-    FView := Matrix(AWords, 1)
+    FCurrent.View := Matrix(AWords, 1)
   else if LCommand = 'fov' then
-    FFovDot := Value(AWords[1])
+    FCurrent.FovDot := Value(AWords[1])
   else if LCommand = 'team' then
     Fake(AWords[1]).Team := StrToInt(AWords[2])
   else if LCommand = 'rank' then
@@ -343,9 +446,9 @@ begin
   else if LCommand = 'inpvs' then
     Fake(AWords[1]).InPvs := StrToInt(AWords[2]) <> 0
   else if LCommand = 'dead' then
-    FFlags.AddOrSetValue(SDead, StrToInt(AWords[1]) <> 0)
+    FCurrent.Flags.AddOrSetValue(SDead, StrToInt(AWords[1]) <> 0)
   else if LCommand = 'movetype' then
-    FMovement.SetMoveType(TD3MoveType(StrToInt(AWords[1])))
+    FCurrent.Movement.SetMoveType(TD3MoveType(StrToInt(AWords[1])))
   else if LCommand = 'client' then
     FClients.Add(Fake(AWords[1]))
   else if LCommand = 'active' then
@@ -360,8 +463,46 @@ begin
     else
       FHits.Add(StrToInt(AWords[2]));
   end
-  else if Action(AWords) then
+  else if ListAction(AWords) or Action(AWords) then
     WriteState;
+end;
+
+function TD3SightScenarioRunner.ListAction(const AWords: TArray<string>): Boolean;
+var
+  LCommand: string;
+  LEnemy: TObject;
+  LEntity: TD3SightFakeEntity;
+  LLine: string;
+begin
+  Result := True;
+  LCommand := AWords[0];
+  if LCommand = 'hasenemies' then
+    FOut.Add('RETURN i ' + IntToStr(Ord(TD3EnemyListRules.HasEnemies(Self, FLists, Fake(AWords[1])))))
+  else if LCommand = 'nextenemy' then
+  begin
+    // the errors of Event_NextEnemy end the harness: the scenarios do not reach them
+    TD3EnemyListRules.NextEnemy(Self, FLists, Fake(AWords[1]), Fake(AWords[2]), LEnemy);
+    FOut.Add('RETURN e ' + IntToStr(IdOf(LEnemy)));
+  end
+  else if LCommand = 'closestenemy' then
+    FOut.Add('RETURN e ' + IntToStr(IdOf(TD3EnemyListRules.ClosestEnemyToPoint(Self, FLists, Fake(AWords[1]),
+      Vector(AWords, 2)))))
+  else if LCommand = 'closestreachable' then
+    FOut.Add('RETURN e ' + IntToStr(IdOf(FCurrent.Enemy.ClosestReachableEnemyOf(Fake(AWords[1])))))
+  else if LCommand = 'dormantbegin' then
+    FCurrent.Enemy.DormantBegin
+  else if LCommand = 'dormantend' then
+    FCurrent.Enemy.DormantEnd
+  else if LCommand = 'enemies' then
+  begin
+    LEntity := Fake(AWords[1]);
+    LLine := 'ENEMIES ' + IntToStr(LEntity.Id) + ':';
+    for LEnemy in TD3EnemyListRules.Enemies(Self, FLists, LEntity) do
+      LLine := LLine + ' ' + IntToStr(IdOf(LEnemy));
+    FOut.Add(LLine);
+  end
+  else
+    Result := False;
 end;
 
 function TD3SightScenarioRunner.Action(const AWords: TArray<string>): Boolean;
@@ -373,46 +514,46 @@ begin
   Result := True;
   LCommand := AWords[0];
   if LCommand = 'checkfov' then
-    FOut.Add('FOV ' + IntToStr(Ord(TD3AISight.CheckFov(Eye, Vector(AWords, 1)))))
+    FOut.Add('FOV ' + IntToStr(Ord(TD3AISight.CheckFov(Eye(FCurrent), Vector(AWords, 1)))))
   else if LCommand = 'cansee' then
-    FOut.Add('CANSEE ' + IntToStr(Ord(TD3AISight.CanSee(Self, Eye, Describe(Fake(AWords[1])),
+    FOut.Add('CANSEE ' + IntToStr(Ord(TD3AISight.CanSee(Self, Eye(FCurrent), Describe(Fake(AWords[1])),
       StrToInt(AWords[2]) <> 0))))
   else if LCommand = 'reaction' then
-    FOut.Add('REACTION ' + IntToStr(TD3AISight.ReactionTo(Eye, Describe(Fake(AWords[1])))))
+    FOut.Add('REACTION ' + IntToStr(TD3AISight.ReactionTo(Eye(FCurrent), Describe(Fake(AWords[1])))))
   else if LCommand = 'findenemy' then
   begin
-    LFound := FEnemy.FindEnemy(StrToInt(AWords[1]) <> 0);
+    LFound := FCurrent.Enemy.FindEnemy(StrToInt(AWords[1]) <> 0);
     FOut.Add('RETURN e ' + IntToStr(IdOf(LFound)));
   end
   else if LCommand = 'findenemyai' then
   begin
-    LFound := FEnemy.FindEnemyAI(StrToInt(AWords[1]) <> 0);
+    LFound := FCurrent.Enemy.FindEnemyAI(StrToInt(AWords[1]) <> 0);
     FOut.Add('RETURN e ' + IntToStr(IdOf(LFound)));
   end
   else if LCommand = 'canseeevent' then
   begin
     // idAI::Event_CanSeeEntity: nobody is not seen
     LEntity := Fake(AWords[1]);
-    FOut.Add('RETURN i ' + IntToStr(Ord(Assigned(LEntity) and FEnemy.CanSee(LEntity, False))));
+    FOut.Add('RETURN i ' + IntToStr(Ord(Assigned(LEntity) and FCurrent.Enemy.CanSee(LEntity, False))));
   end
   else if LCommand = 'setenemy' then
-    FEnemy.SetEnemy(Fake(AWords[1]))
+    FCurrent.Enemy.SetEnemy(Fake(AWords[1]))
   else if LCommand = 'clearenemy' then
-    FEnemy.ClearEnemy
+    FCurrent.Enemy.ClearEnemy
   else if LCommand = 'update' then
-    FEnemy.UpdateEnemyPosition
+    FCurrent.Enemy.UpdateEnemyPosition
   else if LCommand = 'valid' then
-    FOut.Add('VALID ' + IntToStr(Ord(FEnemy.EnemyPositionValid)))
+    FOut.Add('VALID ' + IntToStr(Ord(FCurrent.Enemy.EnemyPositionValid)))
   else if LCommand = 'range' then
-    FOut.Add('RETURN f ' + Bits(FEnemy.EnemyRange))
+    FOut.Add('RETURN f ' + Bits(FCurrent.Enemy.EnemyRange))
   else if LCommand = 'range2d' then
-    FOut.Add('RETURN f ' + Bits(FEnemy.EnemyRange2D))
+    FOut.Add('RETURN f ' + Bits(FCurrent.Enemy.EnemyRange2D))
   else if LCommand = 'alert' then
     AlertAI(Fake(AWords[1]))
   else if LCommand = 'heard' then
-    FOut.Add('RETURN e ' + IntToStr(IdOf(FEnemy.HeardSound(StrToInt(AWords[1]) <> 0))))
+    FOut.Add('RETURN e ' + IntToStr(IdOf(FCurrent.Enemy.HeardSound(StrToInt(AWords[1]) <> 0))))
   else if LCommand = 'painfrom' then
-    FEnemy.ReactToDamage(Fake(AWords[1]))
+    FCurrent.Enemy.ReactToDamage(Fake(AWords[1]))
   else
   begin
     FOut.Add(Format(SUnknownCommand, [LCommand]));
@@ -426,14 +567,14 @@ procedure TD3SightScenarioRunner.WriteState;
   var
     LValue: Boolean;
   begin
-    Result := IntToStr(Ord(FFlags.TryGetValue(AName, LValue) and LValue));
+    Result := IntToStr(Ord(FCurrent.Flags.TryGetValue(AName, LValue) and LValue));
   end;
 
 begin
-  FOut.Add('STATE enemy ' + IntToStr(IdOf(FEnemy.GetEnemy)) + ' ' + Flag(SEnemyVisible) + ' ' + Flag(SEnemyInFov) +
-    ' ' + Flag(SEnemyDead) + ' ' + Flag(SDestinationUnreachable) + VectorBits(FEnemy.LastVisibleEnemyPos) +
-    VectorBits(FEnemy.LastVisibleEnemyEyeOffset) + VectorBits(FEnemy.LastReachableEnemyPos) +
-    VectorBits(FEnemy.LastVisibleReachableEnemyPos));
+  FOut.Add('STATE enemy ' + IntToStr(IdOf(FCurrent.Enemy.GetEnemy)) + ' ' + Flag(SEnemyVisible) + ' ' + Flag(SEnemyInFov) +
+    ' ' + Flag(SEnemyDead) + ' ' + Flag(SDestinationUnreachable) + VectorBits(FCurrent.Enemy.LastVisibleEnemyPos) +
+    VectorBits(FCurrent.Enemy.LastVisibleEnemyEyeOffset) + VectorBits(FCurrent.Enemy.LastReachableEnemyPos) +
+    VectorBits(FCurrent.Enemy.LastVisibleReachableEnemyPos));
 end;
 
 function TD3SightScenarioRunner.NextTrace(const AStart, AEnd: TIdVec3): TD3ShotTrace;
