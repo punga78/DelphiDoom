@@ -25,9 +25,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit p_pspr_h;
+
+{$I Doom32.inc}
 
 interface
 
@@ -48,7 +48,7 @@ type
     NUMPSPRITES
   );
 
-  pspdef_t = record
+  pspdef_t = record // stile-ok: S06 nome storico condiviso con il progetto originale
     state: Pstate_t; // a NULL state means not active
     tics: integer;
     sx: fixed_t;
