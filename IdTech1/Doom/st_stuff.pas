@@ -29,9 +29,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit st_stuff;
+
+{$I Doom32.inc}
 
 interface
 
@@ -104,7 +104,7 @@ type
     ///   Status bar input handler: runs the cheat sequences (god mode, weapons, keys, level warp, music and others) on
     ///   the typed characters and returns True when a cheat consumed the event.
     /// </summary>
-    class function ST_Responder(ev: Pevent_t): boolean; static;
+    class function ST_Responder(AEv: Pevent_t): boolean; static;
 
     //==============================================================================
     // ST_Ticker
@@ -128,7 +128,7 @@ type
     ///   Draws the status bar with the given option (full, small or none), refreshing the whole bar when requested and
     ///   handling the automap-only mode.
     /// </summary>
-    class procedure ST_Drawer(dopt: stdrawoptions_t; refresh: boolean); static;
+    class procedure ST_Drawer(ADopt: stdrawoptions_t; ARefresh: boolean); static;
 
     //==============================================================================
     // ST_Start
@@ -167,7 +167,7 @@ type
     ///   Installs a replacement status bar drawer used by the derived games, which then replaces the standard drawing
     ///   and updating.
     /// </summary>
-    class procedure ST_ConfigureReplacement(const drawer: st_replacement_t); static;
+    class procedure ST_ConfigureReplacement(const ADrawer: st_replacement_t); static;
 
     //==============================================================================
     // ST_OverlayDrawer
@@ -678,8 +678,8 @@ type
     class procedure ST_UpdateFaceWidget; static;
     class procedure ST_UpdateWidgets; static;
     class procedure ST_DoPaletteStuff; static;
-    class procedure ST_DrawWidgets(refresh: boolean); static;
-    class procedure ST_Refresh(refresh: boolean); static;
+    class procedure ST_DrawWidgets(ARefresh: boolean); static;
+    class procedure ST_Refresh(ARefresh: boolean); static;
     class procedure ST_RefreshBackgroundSmall; static;
     class procedure ST_DrawWidgetsSmall; static;
     class procedure ST_FinishRefreshSmall; static;
@@ -701,7 +701,7 @@ type
 //==============================================================================
 class function TStatusBarLocalRoutines.ST_CmdCheckPlayerStatus: boolean;
 begin
-  if (TStatusBarData.plyr = nil) or (TStatusBarData.plyr.mo = nil) or (TGameSession.GameState <> GS_LEVEL) or TGameSession.DemoPlayback or TGameSession.NetGame then
+  if (not Assigned(TStatusBarData.plyr)) or (not Assigned(TStatusBarData.plyr.mo)) or (TGameSession.GameState <> GS_LEVEL) or TGameSession.DemoPlayback or TGameSession.NetGame then
   begin
     TDelphiRoutines.printf('You can''t specify the command at this time.'#13#10);
     result := false;
@@ -725,7 +725,7 @@ begin
     TStatusBarData.plyr.cheats := TStatusBarData.plyr.cheats xor CF_GODMODE;
     if TStatusBarData.plyr.cheats and CF_GODMODE <> 0 then
     begin
-      if TStatusBarData.plyr.mo <> nil then
+      if Assigned(TStatusBarData.plyr.mo) then
         TStatusBarData.plyr.mo.health := TInfoRoutines.mobjinfo[Ord(MT_PLAYER)].spawnhealth;
 
       TStatusBarData.plyr.health := TInfoRoutines.mobjinfo[Ord(MT_PLAYER)].spawnhealth;
@@ -751,7 +751,7 @@ begin
   if not ST_CmdCheckPlayerStatus then
     exit;
 
-  if (TGameSession.GameState = GS_LEVEL) and (TStatusBarData.plyr.mo <> nil) then
+  if (TGameSession.GameState = GS_LEVEL) and (Assigned(TStatusBarData.plyr.mo)) then
   begin
     TDoomMonsterActions.P_Massacre;
     TStatusBarData.plyr._message := ShortString(TDoomTexts.STSTR_MASSACRE);
@@ -782,7 +782,7 @@ end;
 //==============================================================================
 class procedure TStatusBarLocalRoutines.ST_CmdIDFA;
 var
-  i: integer;
+  LI: integer;
 begin
   if not ST_CmdCheckPlayerStatus then
     exit;
@@ -792,20 +792,20 @@ begin
 
   if TGameStatState.gamemode = shareware then
   begin
-    for i := 0 to Ord(wp_missile) do
-      TStatusBarData.plyr.weaponowned[i] := 1;
+    for LI := 0 to Ord(wp_missile) do
+      TStatusBarData.plyr.weaponowned[LI] := 1;
 
-    for i := 0 to Ord(NUMAMMO) - 1 do
-      if i <> Ord(am_cell) then
-        TStatusBarData.plyr.ammo[i] := TStatusBarData.plyr.maxammo[i];
+    for LI := 0 to Ord(NUMAMMO) - 1 do
+      if LI <> Ord(am_cell) then
+        TStatusBarData.plyr.ammo[LI] := TStatusBarData.plyr.maxammo[LI];
   end
   else
   begin
-    for i := 0 to Ord(NUMWEAPONS) - 1 do
-      TStatusBarData.plyr.weaponowned[i] := 1;
+    for LI := 0 to Ord(NUMWEAPONS) - 1 do
+      TStatusBarData.plyr.weaponowned[LI] := 1;
 
-    for i := 0 to Ord(NUMAMMO) - 1 do
-      TStatusBarData.plyr.ammo[i] := TStatusBarData.plyr.maxammo[i];
+    for LI := 0 to Ord(NUMAMMO) - 1 do
+      TStatusBarData.plyr.ammo[LI] := TStatusBarData.plyr.maxammo[LI];
   end;
 
   TStatusBarData.plyr._message := ShortString(TDoomTexts.STSTR_FAADDED);
@@ -818,7 +818,7 @@ end;
 //==============================================================================
 class procedure TStatusBarLocalRoutines.ST_CmdIDKFA;
 var
-  i: integer;
+  LI: integer;
 begin
   if not ST_CmdCheckPlayerStatus then
     exit;
@@ -828,24 +828,24 @@ begin
 
   if TGameStatState.gamemode = shareware then
   begin
-    for i := 0 to Ord(wp_missile) - 1 do
-      TStatusBarData.plyr.weaponowned[i] := 1;
+    for LI := 0 to Ord(wp_missile) - 1 do
+      TStatusBarData.plyr.weaponowned[LI] := 1;
 
-    for i := 0 to Ord(NUMAMMO) - 1 do
-      if i <> Ord(am_cell) then
-        TStatusBarData.plyr.ammo[i] := TStatusBarData.plyr.maxammo[i];
+    for LI := 0 to Ord(NUMAMMO) - 1 do
+      if LI <> Ord(am_cell) then
+        TStatusBarData.plyr.ammo[LI] := TStatusBarData.plyr.maxammo[LI];
   end
   else
   begin
-    for i := 0 to Ord(NUMWEAPONS) - 1 do
-      TStatusBarData.plyr.weaponowned[i] := 1;
+    for LI := 0 to Ord(NUMWEAPONS) - 1 do
+      TStatusBarData.plyr.weaponowned[LI] := 1;
 
-    for i := 0 to Ord(NUMAMMO) - 1 do
-      TStatusBarData.plyr.ammo[i] := TStatusBarData.plyr.maxammo[i];
+    for LI := 0 to Ord(NUMAMMO) - 1 do
+      TStatusBarData.plyr.ammo[LI] := TStatusBarData.plyr.maxammo[LI];
   end;
 
-  for i := 0 to Ord(NUMCARDS) - 1 do
-    TStatusBarData.plyr.cards[i] := true;
+  for LI := 0 to Ord(NUMCARDS) - 1 do
+    TStatusBarData.plyr.cards[LI] := true;
 
   TStatusBarData.plyr._message := ShortString(TDoomTexts.STSTR_KFAADDED);
 end;
@@ -857,13 +857,13 @@ end;
 //==============================================================================
 class procedure TStatusBarLocalRoutines.ST_CmdIDKEYS;
 var
-  i: integer;
+  LI: integer;
 begin
   if not ST_CmdCheckPlayerStatus then
     exit;
 
-  for i := 0 to Ord(NUMCARDS) - 1 do
-    TStatusBarData.plyr.cards[i] := true;
+  for LI := 0 to Ord(NUMCARDS) - 1 do
+    TStatusBarData.plyr.cards[LI] := true;
 
   TStatusBarData.plyr._message := ShortString(TDoomTexts.STSTR_KEYSADDED);
 end;
@@ -906,17 +906,17 @@ end;
 //==============================================================================
 class procedure TStatusBarLocalRoutines.ST_CmdIDMyPos;
 var
-  buf: string;
+  LBuf: string;
 begin
   if not ST_CmdCheckPlayerStatus then
     exit;
 
-  TDelphiRoutines.sprintf(buf, 'ang = %d, (x, y, z) = (%d, %d, %d)', [
+  TDelphiRoutines.sprintf(LBuf, 'ang = %d, (x, y, z) = (%d, %d, %d)', [
           TStatusBarData.plyr.mo.angle div $B60B60,
           TStatusBarData.plyr.mo.x div FRACUNIT,
           TStatusBarData.plyr.mo.y div FRACUNIT,
           TStatusBarData.plyr.mo.z div FRACUNIT]);
-  TStatusBarData.plyr._message := ShortString(buf);
+  TStatusBarData.plyr._message := ShortString(LBuf);
 end;
 
 //==============================================================================
@@ -962,34 +962,34 @@ end;
 //  intercept cheats.
 //
 //==============================================================================
-class function TStatusBarRoutines.ST_Responder(ev: Pevent_t): boolean;
+class function TStatusBarRoutines.ST_Responder(AEv: Pevent_t): boolean;
 var
-  i: integer;
-  buf: string;
-  musnum: integer;
-  epsd: integer;
-  map: integer;
-  ateit: boolean; // JVAL Cheats ate the event
-  entry: Pmapentry_t;
+  LI: integer;
+  LBuf: string;
+  LMusnum: integer;
+  LEpsd: integer;
+  LMap: integer;
+  LAteit: boolean; // JVAL Cheats ate the event
+  LEntry: Pmapentry_t;
 
-  function check_cheat(cht: Pcheatseq_t; key: char): boolean;
+  function check_cheat(ACht: Pcheatseq_t; AKey: char): boolean;
   var
-    cht_ret: cheatstatus_t;
+    LCht_ret: cheatstatus_t;
   begin
-    cht_ret := TEngineCheatRoutines.cht_CheckCheat(cht, key);
-    result := cht_ret = cht_acquired;
-    if not ateit then
-      ateit := (cht_ret in [cht_pending, cht_acquired])
+    LCht_ret := TEngineCheatRoutines.cht_CheckCheat(ACht, AKey);
+    result := LCht_ret = cht_acquired;
+    if not LAteit then
+      LAteit := (LCht_ret in [cht_pending, cht_acquired])
   end;
 
 begin
   result := false;
-  ateit := false;
+  LAteit := false;
   // Filter automap on/off.
-  if (ev._type = ev_keyup) and
-     ((ev.data1 and $ffff0000) = AM_MSGHEADER) then
+  if (AEv._type = ev_keyup) and
+     ((AEv.data1 and $ffff0000) = AM_MSGHEADER) then
   begin
-    case ev.data1 of
+    case AEv.data1 of
       AM_MSGENTERED:
         begin
           TStatusBarData.st_gamestate := st_automapstate;
@@ -1004,15 +1004,15 @@ begin
     end;
   end
   // if a user keypress...
-  else if ev._type = ev_keydown then
+  else if AEv._type = ev_keydown then
   begin
-    if TStatusBarData.plyr = nil then
+    if not Assigned(TStatusBarData.plyr) then
     begin
       result := false;
       exit;
     end;
 
-    if TStatusBarData.plyr.mo = nil then
+    if not Assigned(TStatusBarData.plyr.mo) then
     begin
       result := false;
       exit;
@@ -1024,179 +1024,179 @@ begin
       // if (gameskill != sk_nightmare) {
 
       // 'dqd' cheat for toggleable god mode
-      if check_cheat(@TStatusBarData.cheat_god, Chr(ev.data1)) then
+      if check_cheat(@TStatusBarData.cheat_god, Chr(AEv.data1)) then
       begin
         TStatusBarLocalRoutines.ST_CmdGod;
       end
       // 'fa' cheat for killer fucking arsenal
-      else if check_cheat(@TStatusBarData.cheat_ammonokey, Chr(ev.data1)) then
+      else if check_cheat(@TStatusBarData.cheat_ammonokey, Chr(AEv.data1)) then
       begin
         TStatusBarLocalRoutines.ST_CmdIDFA;
       end
       // JVAL: 'keys' cheat
-      else if check_cheat(@TStatusBarData.cheat_keys, Chr(ev.data1)) then
+      else if check_cheat(@TStatusBarData.cheat_keys, Chr(AEv.data1)) then
       begin
         TStatusBarLocalRoutines.ST_CmdIDKEYS;
       end
       // 'kfa' cheat for key full ammo
-      else if check_cheat(@TStatusBarData.cheat_ammo, Chr(ev.data1)) then
+      else if check_cheat(@TStatusBarData.cheat_ammo, Chr(AEv.data1)) then
       begin
         TStatusBarLocalRoutines.ST_CmdIDKFA;
       end
-      else if check_cheat(@TAutomapRoutines.cheat_amap, Chr(ev.data1)) then
+      else if check_cheat(@TAutomapRoutines.cheat_amap, Chr(AEv.data1)) then
       begin
         TStatusBarLocalRoutines.ST_CmdIDDT;
       end
       // 'mus' cheat for changing music
-      else if check_cheat(@TStatusBarData.cheat_mus, Chr(ev.data1)) then
+      else if check_cheat(@TStatusBarData.cheat_mus, Chr(AEv.data1)) then
       begin
         TStatusBarData.plyr._message := ShortString(TDoomTexts.STSTR_MUS);
-        TEngineCheatRoutines.cht_GetParam(@TStatusBarData.cheat_mus, buf);
+        TEngineCheatRoutines.cht_GetParam(@TStatusBarData.cheat_mus, LBuf);
 
         if TGameStatState.gamemode = commercial then
         begin
-          musnum := Ord(mus_runnin) + (Ord(buf[1]) - Ord('0')) * 10 + Ord(buf[2]) - Ord('0') - 1;
+          LMusnum := Ord(mus_runnin) + (Ord(LBuf[1]) - Ord('0')) * 10 + Ord(LBuf[2]) - Ord('0') - 1;
 
-          if (Ord(buf[1]) - Ord('0')) * 10 + Ord(buf[2]) - Ord('0') > 35 then
+          if (Ord(LBuf[1]) - Ord('0')) * 10 + Ord(LBuf[2]) - Ord('0') > 35 then
             TStatusBarData.plyr._message := TDoomTexts.STSTR_NOMUS
           else
-            TSoundRoutines.S_ChangeMusic(musnum, true);
+            TSoundRoutines.S_ChangeMusic(LMusnum, true);
         end
         else
         begin
-          musnum := Ord(mus_e1m1) + (Ord(buf[1]) - Ord('1')) * 9 + Ord(buf[2]) - Ord('1');
+          LMusnum := Ord(mus_e1m1) + (Ord(LBuf[1]) - Ord('1')) * 9 + Ord(LBuf[2]) - Ord('1');
 
-          if (musnum > 0) and (buf[2] <> '0') and
-             ( ((musnum < 28) and (TGameStatState.gamemode <> shareware)) or
-               ((musnum < 10) and (TGameStatState.gamemode = shareware))) then
-            TSoundRoutines.S_ChangeMusic(musnum, true)
+          if (LMusnum > 0) and (LBuf[2] <> '0') and
+             ( ((LMusnum < 28) and (TGameStatState.gamemode <> shareware)) or
+               ((LMusnum < 10) and (TGameStatState.gamemode = shareware))) then
+            TSoundRoutines.S_ChangeMusic(LMusnum, true)
           else
             TStatusBarData.plyr._message := ShortString(TDoomTexts.STSTR_NOMUS);
         end;
       end
       // Simplified, accepting both "noclip" and "idspispopd".
       // no clipping mode cheat
-      else if check_cheat(@TStatusBarData.cheat_noclip, Chr(ev.data1)) or
-              check_cheat(@TStatusBarData.cheat_commercial_noclip, Chr(ev.data1)) then
+      else if check_cheat(@TStatusBarData.cheat_noclip, Chr(AEv.data1)) or
+              check_cheat(@TStatusBarData.cheat_commercial_noclip, Chr(AEv.data1)) then
       begin
         TStatusBarLocalRoutines.ST_CmdIDNoClip;
       end;
       // 'behold?' power-up cheats
-      for i := 0 to 5 do
+      for LI := 0 to 5 do
       begin
-        if check_cheat(@TStatusBarData.cheat_powerup[i], Chr(ev.data1)) then
+        if check_cheat(@TStatusBarData.cheat_powerup[LI], Chr(AEv.data1)) then
         begin
-          if TStatusBarData.plyr.powers[i] = 0 then
-            TInterRoutines.P_GivePower(TStatusBarData.plyr, i)
-          else if i <> Ord(pw_strength) then
-            TStatusBarData.plyr.powers[i] := 1
+          if TStatusBarData.plyr.powers[LI] = 0 then
+            TInterRoutines.P_GivePower(TStatusBarData.plyr, LI)
+          else if LI <> Ord(pw_strength) then
+            TStatusBarData.plyr.powers[LI] := 1
           else
-            TStatusBarData.plyr.powers[i] := 0;
+            TStatusBarData.plyr.powers[LI] := 0;
 
           TStatusBarData.plyr._message := ShortString(TDoomTexts.STSTR_BEHOLDX);
         end;
       end;
 
       // 'behold' power-up menu
-      if check_cheat(@TStatusBarData.cheat_powerup[6], Chr(ev.data1)) then
+      if check_cheat(@TStatusBarData.cheat_powerup[6], Chr(AEv.data1)) then
       begin
         TStatusBarData.plyr._message := ShortString(TDoomTexts.STSTR_BEHOLD);
       end
       // 'choppers' invulnerability & chainsaw
-      else if check_cheat(@TStatusBarData.cheat_choppers, Chr(ev.data1)) then
+      else if check_cheat(@TStatusBarData.cheat_choppers, Chr(AEv.data1)) then
       begin
         TStatusBarData.plyr.weaponowned[Ord(wp_chainsaw)] := 1;
         TStatusBarData.plyr.powers[Ord(pw_invulnerability)] := INVULNTICS;
         TStatusBarData.plyr._message := ShortString(TDoomTexts.STSTR_CHOPPERS);
       end
       // 'mypos' for player position
-      else if check_cheat(@TStatusBarData.cheat_mypos, Chr(ev.data1)) then
+      else if check_cheat(@TStatusBarData.cheat_mypos, Chr(AEv.data1)) then
       begin
         TStatusBarLocalRoutines.ST_CmdIDMyPos;
       end;
     end;
 
     // 'clev' change-level cheat
-    if check_cheat(@TStatusBarData.cheat_clev, Chr(ev.data1)) then
+    if check_cheat(@TStatusBarData.cheat_clev, Chr(AEv.data1)) then
     begin
-      TEngineCheatRoutines.cht_GetParam(@TStatusBarData.cheat_clev, buf);
+      TEngineCheatRoutines.cht_GetParam(@TStatusBarData.cheat_clev, LBuf);
       TStatusBarData.plyr._message := ShortString(TDoomTexts.STSTR_WLEV);
 
       if TGameStatState.gamemode = commercial then
       begin
-        epsd := 0;
-        if (buf[1] = '0') and (buf[2] = '0') then
-          map := TGameSession.GameMap
+        LEpsd := 0;
+        if (LBuf[1] = '0') and (LBuf[2] = '0') then
+          LMap := TGameSession.GameMap
         else
-          map := (Ord(buf[1]) - Ord('0')) * 10 + Ord(buf[2]) - Ord('0');
+          LMap := (Ord(LBuf[1]) - Ord('0')) * 10 + Ord(LBuf[2]) - Ord('0');
       end
       else
       begin
-        if (buf[1] = '0') and (buf[2] = '0') then
+        if (LBuf[1] = '0') and (LBuf[2] = '0') then
         begin
-          epsd := TGameSession.GameEpisode;
-          map := TGameSession.GameMap;
+          LEpsd := TGameSession.GameEpisode;
+          LMap := TGameSession.GameMap;
         end
         else
         begin
-          epsd := Ord(buf[1]) - Ord('0');
-          map := Ord(buf[2]) - Ord('0');
+          LEpsd := Ord(LBuf[1]) - Ord('0');
+          LMap := Ord(LBuf[2]) - Ord('0');
         end;
         
         // Catch invalid maps.
-        if epsd < 1 then
+        if LEpsd < 1 then
           exit;
       end;
 
-      if map < 1 then
+      if LMap < 1 then
         exit;
 
       // First check if we have a mapinfo entry for the requested level.
       // If this is present the remaining checks should be skipped.
-      entry := TGameRoutines.G_LookupMapinfo(epsd, map);
-      if entry <> nil then
-        if TWadRoutines.W_CheckNumForName(TSetupBaseRoutines.P_GetMapName(epsd, map)) > -1 then
+      LEntry := TGameRoutines.G_LookupMapinfo(LEpsd, LMap);
+      if Assigned(LEntry) then
+        if TWadRoutines.W_CheckNumForName(TSetupBaseRoutines.P_GetMapName(LEpsd, LMap)) > -1 then
         begin
           TStatusBarData.plyr._message := ShortString(TDoomTexts.STSTR_CLEV);
-          TGameRoutines.G_DeferedInitNew(TGameSession.GameSkill, epsd, map);
-          result := result or ateit;
+          TGameRoutines.G_DeferedInitNew(TGameSession.GameSkill, LEpsd, LMap);
+          result := result or LAteit;
           exit;
         end;
 
       // Ohmygod - this is not going to work.
       if (TGameStatState.gamemode = retail) and
-         ((epsd > 4) or (map > 9)) then
+         ((LEpsd > 4) or (LMap > 9)) then
         exit;
 
       if (TGameStatState.gamemode = registered) and
-         ((epsd > 3) or (map > 9)) then
+         ((LEpsd > 3) or (LMap > 9)) then
         exit;
 
       if (TGameStatState.gamemode = shareware) and
-         ((epsd > 1) or (map > 9)) then
+         ((LEpsd > 1) or (LMap > 9)) then
         exit;
 
       if (TGameStatState.gamemode = commercial) and
-         ((epsd > 1) or (map > 34)) then
+         ((LEpsd > 1) or (LMap > 34)) then
         exit;
 
       // JVAL: Chex Support
       if TGameStatState.customgame in [cg_chex, cg_chex2] then
       begin
-        epsd := 1;
-        if map > 5 then
-          map := 5;
+        LEpsd := 1;
+        if LMap > 5 then
+          LMap := 5;
       end;
 
       // So be it.
-      if TWadRoutines.W_CheckNumForName(TSetupBaseRoutines.P_GetMapName(epsd, map)) > -1 then
+      if TWadRoutines.W_CheckNumForName(TSetupBaseRoutines.P_GetMapName(LEpsd, LMap)) > -1 then
       begin
         TStatusBarData.plyr._message := ShortString(TDoomTexts.STSTR_CLEV);
-        TGameRoutines.G_DeferedInitNew(TGameSession.GameSkill, epsd, map);
+        TGameRoutines.G_DeferedInitNew(TGameSession.GameSkill, LEpsd, LMap);
       end;
     end;
   end;
-  result := result or ateit;
+  result := result or LAteit;
 end;
 
 //==============================================================================
@@ -1206,17 +1206,17 @@ end;
 //==============================================================================
 class function TStatusBarLocalRoutines.ST_calcPainOffset: integer;
 var
-  health: integer;
+  LHealth: integer;
 begin
   if TStatusBarData.plyr.health > 100 then
-    health := 100
+    LHealth := 100
   else
-    health := TStatusBarData.plyr.health;
+    LHealth := TStatusBarData.plyr.health;
 
-  if health <> TStatusBarData.oldhealth then
+  if LHealth <> TStatusBarData.oldhealth then
   begin
-    TStatusBarData.lastcalc := ST_FACESTRIDE * (((100 - health) * ST_NUMPAINFACES) div 101);
-    TStatusBarData.oldhealth := health;
+    TStatusBarData.lastcalc := ST_FACESTRIDE * (((100 - LHealth) * ST_NUMPAINFACES) div 101);
+    TStatusBarData.oldhealth := LHealth;
   end;
   result := TStatusBarData.lastcalc;
 end;
@@ -1235,11 +1235,11 @@ end;
 //==============================================================================
 class procedure TStatusBarLocalRoutines.ST_UpdateFaceWidget;
 var
-  i: integer;
-  to_right: boolean;
-  badguyangle: angle_t;
-  diffang: angle_t;
-  doevilgrin: boolean;
+  LI: integer;
+  LTo_right: boolean;
+  LBadguyangle: angle_t;
+  LDiffang: angle_t;
+  LDoevilgrin: boolean;
 begin
   if TStatusBarData.priority < 10 then
   begin
@@ -1257,17 +1257,17 @@ begin
     if TStatusBarData.plyr.bonuscount <> 0 then
     begin
       // picking up bonus
-      doevilgrin := false;
+      LDoevilgrin := false;
 
-      for i := 0 to Ord(NUMWEAPONS) - 1 do
+      for LI := 0 to Ord(NUMWEAPONS) - 1 do
       begin
-        if TStatusBarData.oldweaponsowned[i] <> TStatusBarData.plyr.weaponowned[i] then
+        if TStatusBarData.oldweaponsowned[LI] <> TStatusBarData.plyr.weaponowned[LI] then
         begin
-          doevilgrin := true;
-          TStatusBarData.oldweaponsowned[i] := TStatusBarData.plyr.weaponowned[i];
+          LDoevilgrin := true;
+          TStatusBarData.oldweaponsowned[LI] := TStatusBarData.plyr.weaponowned[LI];
         end;
       end;
-      if doevilgrin then
+      if LDoevilgrin then
       begin
         // evil grin if just picked up weapon
         TStatusBarData.priority := 8;
@@ -1280,7 +1280,7 @@ begin
   if TStatusBarData.priority < 8 then
   begin
     if (TStatusBarData.plyr.damagecount <> 0) and
-       (TStatusBarData.plyr.attacker <> nil) and
+       (Assigned(TStatusBarData.plyr.attacker)) and
        (TStatusBarData.plyr.attacker <> TStatusBarData.plyr.mo) then
     begin
       // being attacked
@@ -1296,31 +1296,31 @@ begin
       end
       else
       begin
-        badguyangle :=
+        LBadguyangle :=
           TRendererMain.R_PointToAngle2(TStatusBarData.plyr.mo.x, TStatusBarData.plyr.mo.y, TStatusBarData.plyr.attacker.x, TStatusBarData.plyr.attacker.y);
 
-        if badguyangle > TStatusBarData.plyr.mo.angle then
+        if LBadguyangle > TStatusBarData.plyr.mo.angle then
         begin
           // whether right or left
-          diffang := badguyangle - TStatusBarData.plyr.mo.angle;
-          to_right := diffang > ANG180;
+          LDiffang := LBadguyangle - TStatusBarData.plyr.mo.angle;
+          LTo_right := LDiffang > ANG180;
         end
         else
         begin
           // whether left or right
-          diffang := TStatusBarData.plyr.mo.angle - badguyangle;
-          to_right := diffang <= ANG180;
+          LDiffang := TStatusBarData.plyr.mo.angle - LBadguyangle;
+          LTo_right := LDiffang <= ANG180;
         end; // confusing, aint it?
 
         TStatusBarData.st_facecount := ST_TURNCOUNT;
         TStatusBarData.st_faceindex := ST_calcPainOffset;
 
-        if diffang < ANG45 then
+        if LDiffang < ANG45 then
         begin
           // head-on
           TStatusBarData.st_faceindex := TStatusBarData.st_faceindex + ST_RAMPAGEOFFSET;
         end
-        else if to_right then
+        else if LTo_right then
         begin
           // turn face right
           TStatusBarData.st_faceindex := TStatusBarData.st_faceindex + ST_TURNOFFSET;
@@ -1411,9 +1411,9 @@ var
 //==============================================================================
 class procedure TStatusBarLocalRoutines.ST_UpdateWidgets;
 var
-  i: integer;
+  LI: integer;
 begin
-  if TStatusBarData.plyr = nil then
+  if not Assigned(TStatusBarData.plyr) then
     exit;
 
   // must redirect the pointer if the ready weapon has changed.
@@ -1425,15 +1425,15 @@ begin
   TStatusBarData.w_ready.data := Ord(TStatusBarData.plyr.readyweapon);
 
   // update keycard multiple widgets
-  for i := 0 to 2 do
+  for LI := 0 to 2 do
   begin
-    if TStatusBarData.plyr.cards[i] then
-      TStatusBarData.keyboxes[i] := i
+    if TStatusBarData.plyr.cards[LI] then
+      TStatusBarData.keyboxes[LI] := LI
     else
-      TStatusBarData.keyboxes[i] := -1;
+      TStatusBarData.keyboxes[LI] := -1;
 
-    if TStatusBarData.plyr.cards[i + 3] then
-      TStatusBarData.keyboxes[i] := i + 3;
+    if TStatusBarData.plyr.cards[LI + 3] then
+      TStatusBarData.keyboxes[LI] := LI + 3;
   end;
 
   st_shotgun := TStatusBarData.plyr.weaponowned[Ord(wp_shotgun)] or TStatusBarData.plyr.weaponowned[Ord(wp_supershotgun)];
@@ -1451,12 +1451,12 @@ begin
   TStatusBarData.st_fragson := (TGameSession.DeathMatch <> 0) and st_statusbaron;
   TStatusBarData.st_fragscount := 0;
 
-  for i := 0 to MAXPLAYERS - 1 do
+  for LI := 0 to MAXPLAYERS - 1 do
   begin
-    if i <> TGameSession.ConsolePlayer then
-      TStatusBarData.st_fragscount := TStatusBarData.st_fragscount + TStatusBarData.plyr.frags[i]
+    if LI <> TGameSession.ConsolePlayer then
+      TStatusBarData.st_fragscount := TStatusBarData.st_fragscount + TStatusBarData.plyr.frags[LI]
     else
-      TStatusBarData.st_fragscount := TStatusBarData.st_fragscount - TStatusBarData.plyr.frags[i];
+      TStatusBarData.st_fragscount := TStatusBarData.st_fragscount - TStatusBarData.plyr.frags[LI];
   end;
 
   // get rid of chat window if up because of message
@@ -1478,7 +1478,7 @@ begin
   if not Assigned(TStatusBarData.st_replacement) then
     TStatusBarLocalRoutines.ST_UpdateWidgets;
 {$ENDIF}
-  if TStatusBarData.plyr <> nil then
+  if Assigned(TStatusBarData.plyr) then
     TStatusBarData.st_oldhealth := TStatusBarData.plyr.health;
 end;
 
@@ -1489,64 +1489,64 @@ end;
 //==============================================================================
 class procedure TStatusBarLocalRoutines.ST_DoPaletteStuff;
 var
-  palette: integer;
-  pal: PByteArray;
-  cnt: integer;
-  bzc: integer;
-  p: pointer;
+  LPalette: integer;
+  LPal: PByteArray;
+  LCnt: integer;
+  LBzc: integer;
+  LP: pointer;
 begin
-  if TStatusBarData.plyr = nil then
+  if not Assigned(TStatusBarData.plyr) then
     exit;
 
-  cnt := TStatusBarData.plyr.damagecount;
+  LCnt := TStatusBarData.plyr.damagecount;
 
   if TStatusBarData.plyr.powers[Ord(pw_strength)] <> 0 then
   begin
     // slowly fade the berzerk out
-    bzc := 12 - TDelphiRoutines._SHR(TStatusBarData.plyr.powers[Ord(pw_strength)], 6);
+    LBzc := 12 - TDelphiRoutines._SHR(TStatusBarData.plyr.powers[Ord(pw_strength)], 6);
 
-    if bzc > cnt then
-      cnt := bzc;
+    if LBzc > LCnt then
+      LCnt := LBzc;
   end;
 
-  if cnt <> 0 then
+  if LCnt <> 0 then
   begin
-    palette := TDelphiRoutines._SHR(cnt + 7, 3);
+    LPalette := TDelphiRoutines._SHR(LCnt + 7, 3);
 
-    if palette >= NUMREDPALS then
-      palette := NUMREDPALS - 1;
+    if LPalette >= NUMREDPALS then
+      LPalette := NUMREDPALS - 1;
 
-    palette := palette + STARTREDPALS;
+    LPalette := LPalette + STARTREDPALS;
   end
   else if TStatusBarData.plyr.bonuscount <> 0 then
   begin
-    palette := TDelphiRoutines._SHR(TStatusBarData.plyr.bonuscount + 7, 3);
+    LPalette := TDelphiRoutines._SHR(TStatusBarData.plyr.bonuscount + 7, 3);
 
-    if palette >= NUMBONUSPALS then
-      palette := NUMBONUSPALS - 1;
+    if LPalette >= NUMBONUSPALS then
+      LPalette := NUMBONUSPALS - 1;
 
-    palette := palette + STARTBONUSPALS;
+    LPalette := LPalette + STARTBONUSPALS;
   end
   else if (TStatusBarData.plyr.powers[Ord(pw_ironfeet)] > 4 * 32) or
           (TStatusBarData.plyr.powers[Ord(pw_ironfeet)] and 8 <> 0) then
-    palette := RADIATIONPAL
+    LPalette := RADIATIONPAL
   else
-    palette := 0;
+    LPalette := 0;
 
   if TGameStatState.customgame in [cg_chex, cg_chex2] then
-    if (palette >= STARTREDPALS) and (palette < STARTREDPALS + NUMREDPALS) then
-      palette := RADIATIONPAL;
+    if (LPalette >= STARTREDPALS) and (LPalette < STARTREDPALS + NUMREDPALS) then
+      LPalette := RADIATIONPAL;
 
-  if (palette <> TStatusBarRoutines.st_palette) or (TVideoRoutines.usegamma <> TStatusBarRoutines.st_gamma) then
+  if (LPalette <> TStatusBarRoutines.st_palette) or (TVideoRoutines.usegamma <> TStatusBarRoutines.st_gamma) then
   begin
-    TStatusBarRoutines.st_palette := palette;
+    TStatusBarRoutines.st_palette := LPalette;
     TStatusBarRoutines.st_gamma := TVideoRoutines.usegamma;
-    TVideoRoutines.V_SelectRendererPalette(palette);
-    p := TWadRoutines.W_CacheLumpNum(TStatusBarRoutines.lu_palette, PU_STATIC);
-    pal := PByteArray(NativeInt(p) + palette * 768);
-    TVideoRoutines.V_SetDisplayPalette(pal);
-    TVideoRoutines.V_SetPalette(pal);
-    TZoneRoutines.Z_ChangeTag(p, PU_CACHE);
+    TVideoRoutines.V_SelectRendererPalette(LPalette);
+    LP := TWadRoutines.W_CacheLumpNum(TStatusBarRoutines.lu_palette, PU_STATIC);
+    LPal := PByteArray(NativeInt(LP) + LPalette * 768);
+    TVideoRoutines.V_SetDisplayPalette(LPal);
+    TVideoRoutines.V_SetPalette(LPal);
+    TZoneRoutines.Z_ChangeTag(LP, PU_CACHE);
   end;
 end;
 
@@ -1555,9 +1555,9 @@ end;
 // ST_DrawWidgets
 //
 //==============================================================================
-class procedure TStatusBarLocalRoutines.ST_DrawWidgets(refresh: boolean);
+class procedure TStatusBarLocalRoutines.ST_DrawWidgets(ARefresh: boolean);
 var
-  i: integer;
+  LI: integer;
 begin
   // used by w_arms[] widgets
   TStatusBarData.st_armson := st_statusbaron and (TGameSession.DeathMatch = 0);
@@ -1565,28 +1565,28 @@ begin
   // used by w_frags widget
   TStatusBarData.st_fragson := (TGameSession.DeathMatch <> 0) and st_statusbaron;
 
-  TStatusLibRoutines.STlib_updateNum(@TStatusBarData.w_ready, refresh);
+  TStatusLibRoutines.STlib_updateNum(@TStatusBarData.w_ready, ARefresh);
 
-  for i := 0 to 3 do
+  for LI := 0 to 3 do
   begin
-    TStatusLibRoutines.STlib_updateNum(@TStatusBarData.w_ammo[i], refresh);
-    TStatusLibRoutines.STlib_updateNum(@TStatusBarData.w_maxammo[i], refresh);
+    TStatusLibRoutines.STlib_updateNum(@TStatusBarData.w_ammo[LI], ARefresh);
+    TStatusLibRoutines.STlib_updateNum(@TStatusBarData.w_maxammo[LI], ARefresh);
   end;
 
-  TStatusLibRoutines.STlib_updatePercent(@TStatusBarData.w_health, refresh, false);
-  TStatusLibRoutines.STlib_updatePercent(@TStatusBarData.w_armor, refresh, false);
+  TStatusLibRoutines.STlib_updatePercent(@TStatusBarData.w_health, ARefresh, false);
+  TStatusLibRoutines.STlib_updatePercent(@TStatusBarData.w_armor, ARefresh, false);
 
-  TStatusLibRoutines.STlib_updateBinIcon(@TStatusBarData.w_armsbg, refresh);
+  TStatusLibRoutines.STlib_updateBinIcon(@TStatusBarData.w_armsbg, ARefresh);
 
-  for i := 0 to 5 do
-    TStatusLibRoutines.STlib_updateMultIcon(@TStatusBarData.w_arms[i], refresh);
+  for LI := 0 to 5 do
+    TStatusLibRoutines.STlib_updateMultIcon(@TStatusBarData.w_arms[LI], ARefresh);
 
-  TStatusLibRoutines.STlib_updateMultIcon(@TStatusBarData.w_faces, refresh);
+  TStatusLibRoutines.STlib_updateMultIcon(@TStatusBarData.w_faces, ARefresh);
 
-  for i := 0 to 2 do
-    TStatusLibRoutines.STlib_updateMultIcon(@TStatusBarData.w_keyboxes[i], refresh);
+  for LI := 0 to 2 do
+    TStatusLibRoutines.STlib_updateMultIcon(@TStatusBarData.w_keyboxes[LI], ARefresh);
 
-  TStatusLibRoutines.STlib_updateNum(@TStatusBarData.w_frags, refresh);
+  TStatusLibRoutines.STlib_updateNum(@TStatusBarData.w_frags, ARefresh);
 end;
 
 //==============================================================================
@@ -1594,13 +1594,13 @@ end;
 // ST_Refresh
 //
 //==============================================================================
-class procedure TStatusBarLocalRoutines.ST_Refresh(refresh: boolean);
+class procedure TStatusBarLocalRoutines.ST_Refresh(ARefresh: boolean);
 begin
   // draw status bar background to off-screen buff
   ST_RefreshBackground;
   // and refresh all widgets
-  ST_DrawWidgets(refresh);
-  if refresh then
+  ST_DrawWidgets(ARefresh);
+  if ARefresh then
     ST_FinishRefresh;
 end;
 
@@ -1624,15 +1624,15 @@ end;
 //==============================================================================
 class procedure TStatusBarLocalRoutines.ST_DrawWidgetsSmall;
 var
-  ammo: integer;
+  LAmmo: integer;
 begin
   TStatusLibRoutines.STlib_updatePercent(@TStatusBarData.w_health2, true, true);
-  ammo := Ord(TItemsState.weaponinfo[Ord(TStatusBarData.plyr.readyweapon)].ammo);
-  if ammo <> Ord(am_noammo) then
+  LAmmo := Ord(TItemsState.weaponinfo[Ord(TStatusBarData.plyr.readyweapon)].ammo);
+  if LAmmo <> Ord(am_noammo) then
   begin
-    TStatusLibRoutines.STlib_updateNum(@TStatusBarData.w_ammo2[ammo], true);
-    if TStatusBarData.sammo[ammo] >= 0 then
-      TStatusLibRoutines.ST_DrawPatch(ST_MWX, ST_MWY, TStatusBarData.sammo[ammo]);
+    TStatusLibRoutines.STlib_updateNum(@TStatusBarData.w_ammo2[LAmmo], true);
+    if TStatusBarData.sammo[LAmmo] >= 0 then
+      TStatusLibRoutines.ST_DrawPatch(ST_MWX, ST_MWY, TStatusBarData.sammo[LAmmo]);
   end;
   TStatusLibRoutines.ST_DrawPatch(ST_MX, ST_MY, TStatusBarData.smedikit);
 end;
@@ -1693,10 +1693,10 @@ end;
 // ST_Drawer
 //
 //==============================================================================
-class procedure TStatusBarRoutines.ST_Drawer(dopt: stdrawoptions_t; refresh: boolean);
+class procedure TStatusBarRoutines.ST_Drawer(ADopt: stdrawoptions_t; ARefresh: boolean);
 begin
-  TStatusBarRoutines.st_drawoptions := dopt;
-  st_statusbaron := (dopt <> stdo_no) or (TAutomapRoutines.amstate = am_only);
+  TStatusBarRoutines.st_drawoptions := ADopt;
+  st_statusbaron := (ADopt <> stdo_no) or (TAutomapRoutines.amstate = am_only);
 {$IFDEF SPEED}
   // Speed Haste has no status bar (the old fork emptied this unit; the race has its own HUD,
   // speed_hud, not ported yet): only the palette is kept
@@ -1716,11 +1716,11 @@ begin
     exit;
   end;
 {$ENDIF}
-  TStatusBarData.st_firsttime := TStatusBarData.st_firsttime or refresh;
+  TStatusBarData.st_firsttime := TStatusBarData.st_firsttime or ARefresh;
 
   // Do red-/gold-shifts from damage/items
   TStatusBarLocalRoutines.ST_DoPaletteStuff;
-  if dopt <> stdo_small then
+  if ADopt <> stdo_small then
   begin
     if TNetLoopState.firstinterpolation or (TMenuRoutines.menuactive and (TMenuRoutines.shademenubackground >= 1)) then
     begin
@@ -1745,20 +1745,20 @@ end;
 //==============================================================================
 class procedure TStatusBarLocalRoutines.ST_LoadGraphics;
 var
-  i: integer;
-  j: integer;
-  facenum: integer;
-  namebuf: string;
-  lump: integer;
+  LI: integer;
+  LJ: integer;
+  LFacenum: integer;
+  LNamebuf: string;
+  LLump: integer;
 begin
   // Load the numbers, tall and short
-  for i := 0 to 9 do
+  for LI := 0 to 9 do
   begin
-    TDelphiRoutines.sprintf(namebuf, 'STTNUM%d', [i]);
-    TStatusBarData.tallnum[i] := TWadRoutines.W_CacheLumpName(namebuf, PU_STATIC);
+    TDelphiRoutines.sprintf(LNamebuf, 'STTNUM%d', [LI]);
+    TStatusBarData.tallnum[LI] := TWadRoutines.W_CacheLumpName(LNamebuf, PU_STATIC);
 
-    TDelphiRoutines.sprintf(namebuf, 'STYSNUM%d', [i]);
-    TStatusBarData.shortnum[i] := TWadRoutines.W_CacheLumpName(namebuf, PU_STATIC);
+    TDelphiRoutines.sprintf(LNamebuf, 'STYSNUM%d', [LI]);
+    TStatusBarData.shortnum[LI] := TWadRoutines.W_CacheLumpName(LNamebuf, PU_STATIC);
   end;
 
   // Load percent key.
@@ -1766,45 +1766,45 @@ begin
   TStatusBarData.tallpercent := TWadRoutines.W_CacheLumpName('STTPRCNT', PU_STATIC);
 
   // key cards
-  for i := 0 to Ord(NUMCARDS) - 1 do
+  for LI := 0 to Ord(NUMCARDS) - 1 do
   begin
-    TDelphiRoutines.sprintf(namebuf, 'STKEYS%d', [i]);
-    TStatusBarData.keys[i] := TWadRoutines.W_CacheLumpName(namebuf, PU_STATIC);
+    TDelphiRoutines.sprintf(LNamebuf, 'STKEYS%d', [LI]);
+    TStatusBarData.keys[LI] := TWadRoutines.W_CacheLumpName(LNamebuf, PU_STATIC);
   end;
 
   // arms background
   TStatusBarData.armsbg := TWadRoutines.W_CacheLumpName('STARMS', PU_STATIC);
 
   // arms ownership widgets
-  for i := 0 to 5 do
+  for LI := 0 to 5 do
   begin
-    TDelphiRoutines.sprintf(namebuf, 'STGNUM%d', [i + 2]);
+    TDelphiRoutines.sprintf(LNamebuf, 'STGNUM%d', [LI + 2]);
 
     // gray #
-    TStatusBarData.arms[i][0] := TWadRoutines.W_CacheLumpName(namebuf, PU_STATIC);
+    TStatusBarData.arms[LI][0] := TWadRoutines.W_CacheLumpName(LNamebuf, PU_STATIC);
 
     // yellow #
-    TStatusBarData.arms[i][1] := TStatusBarData.shortnum[i + 2];
+    TStatusBarData.arms[LI][1] := TStatusBarData.shortnum[LI + 2];
   end;
 
   // face backgrounds for different color players
-  TDelphiRoutines.sprintf(namebuf, 'STFB%d', [TGameSession.ConsolePlayer]);
-  TStatusBarData.faceback := TWadRoutines.W_CacheLumpName(namebuf, PU_STATIC);
+  TDelphiRoutines.sprintf(LNamebuf, 'STFB%d', [TGameSession.ConsolePlayer]);
+  TStatusBarData.faceback := TWadRoutines.W_CacheLumpName(LNamebuf, PU_STATIC);
 
   // status bar background bits
-  lump :=  TWadRoutines.W_CheckNumForName('STBAR');
-  if lump = -1 then
+  LLump :=  TWadRoutines.W_CheckNumForName('STBAR');
+  if LLump = -1 then
   begin
     TGameDefState.oldsharewareversion := true;
-    lump :=  TWadRoutines.W_CheckNumForName('STMBARL');
-    TStatusBarData.sbar := TWadRoutines.W_CacheLumpNum(lump, PU_STATIC);
-    lump :=  TWadRoutines.W_CheckNumForName('STMBARR');
-    TStatusBarData.sbar2 := TWadRoutines.W_CacheLumpNum(lump, PU_STATIC);
+    LLump :=  TWadRoutines.W_CheckNumForName('STMBARL');
+    TStatusBarData.sbar := TWadRoutines.W_CacheLumpNum(LLump, PU_STATIC);
+    LLump :=  TWadRoutines.W_CheckNumForName('STMBARR');
+    TStatusBarData.sbar2 := TWadRoutines.W_CacheLumpNum(LLump, PU_STATIC);
     TStatusLibRoutines.wide_stbar := 320;
   end
   else
   begin
-    TStatusBarData.sbar := TWadRoutines.W_CacheLumpNum(lump, PU_STATIC);
+    TStatusBarData.sbar := TWadRoutines.W_CacheLumpNum(LLump, PU_STATIC);
     TStatusLibRoutines.wide_stbar := TStatusBarData.sbar.width;
   end;
 
@@ -1822,34 +1822,34 @@ begin
   TStatusBarData.sammo[3] := TWadRoutines.W_GetNumForName('ROCKA0');
 
   // face states
-  facenum := 0;
-  for i := 0 to ST_NUMPAINFACES - 1 do
+  LFacenum := 0;
+  for LI := 0 to ST_NUMPAINFACES - 1 do
   begin
-    for j := 0 to ST_NUMSTRAIGHTFACES - 1 do
+    for LJ := 0 to ST_NUMSTRAIGHTFACES - 1 do
     begin
-      TDelphiRoutines.sprintf(namebuf, 'STFST%d%d', [i, j]);
-      TStatusBarData.faces[facenum] := TWadRoutines.W_CacheLumpName(namebuf, PU_STATIC);
-      inc(facenum);
+      TDelphiRoutines.sprintf(LNamebuf, 'STFST%d%d', [LI, LJ]);
+      TStatusBarData.faces[LFacenum] := TWadRoutines.W_CacheLumpName(LNamebuf, PU_STATIC);
+      inc(LFacenum);
     end;
-    TDelphiRoutines.sprintf(namebuf, 'STFTR%d0', [i]); // turn right
-    TStatusBarData.faces[facenum] := TWadRoutines.W_CacheLumpName(namebuf, PU_STATIC);
-    inc(facenum);
-    TDelphiRoutines.sprintf(namebuf, 'STFTL%d0', [i]); // turn left
-    TStatusBarData.faces[facenum] := TWadRoutines.W_CacheLumpName(namebuf, PU_STATIC);
-    inc(facenum);
-    TDelphiRoutines.sprintf(namebuf, 'STFOUCH%d', [i]); // ouch!
-    TStatusBarData.faces[facenum] := TWadRoutines.W_CacheLumpName(namebuf, PU_STATIC);
-    inc(facenum);
-    TDelphiRoutines.sprintf(namebuf, 'STFEVL%d', [i]); // evil grin ;)
-    TStatusBarData.faces[facenum] := TWadRoutines.W_CacheLumpName(namebuf, PU_STATIC);
-    inc(facenum);
-    TDelphiRoutines.sprintf(namebuf, 'STFKILL%d', [i]); // pissed off
-    TStatusBarData.faces[facenum] := TWadRoutines.W_CacheLumpName(namebuf, PU_STATIC);
-    inc(facenum);
+    TDelphiRoutines.sprintf(LNamebuf, 'STFTR%d0', [LI]); // turn right
+    TStatusBarData.faces[LFacenum] := TWadRoutines.W_CacheLumpName(LNamebuf, PU_STATIC);
+    inc(LFacenum);
+    TDelphiRoutines.sprintf(LNamebuf, 'STFTL%d0', [LI]); // turn left
+    TStatusBarData.faces[LFacenum] := TWadRoutines.W_CacheLumpName(LNamebuf, PU_STATIC);
+    inc(LFacenum);
+    TDelphiRoutines.sprintf(LNamebuf, 'STFOUCH%d', [LI]); // ouch!
+    TStatusBarData.faces[LFacenum] := TWadRoutines.W_CacheLumpName(LNamebuf, PU_STATIC);
+    inc(LFacenum);
+    TDelphiRoutines.sprintf(LNamebuf, 'STFEVL%d', [LI]); // evil grin ;)
+    TStatusBarData.faces[LFacenum] := TWadRoutines.W_CacheLumpName(LNamebuf, PU_STATIC);
+    inc(LFacenum);
+    TDelphiRoutines.sprintf(LNamebuf, 'STFKILL%d', [LI]); // pissed off
+    TStatusBarData.faces[LFacenum] := TWadRoutines.W_CacheLumpName(LNamebuf, PU_STATIC);
+    inc(LFacenum);
   end;
-  TStatusBarData.faces[facenum] := TWadRoutines.W_CacheLumpName('STFGOD0', PU_STATIC);
-  inc(facenum);
-  TStatusBarData.faces[facenum] := TWadRoutines.W_CacheLumpName('STFDEAD0', PU_STATIC);
+  TStatusBarData.faces[LFacenum] := TWadRoutines.W_CacheLumpName('STFGOD0', PU_STATIC);
+  inc(LFacenum);
+  TStatusBarData.faces[LFacenum] := TWadRoutines.W_CacheLumpName('STFDEAD0', PU_STATIC);
 end;
 
 //==============================================================================
@@ -1874,7 +1874,7 @@ end;
 //==============================================================================
 class procedure TStatusBarLocalRoutines.ST_InitData;
 var
-  i: integer;
+  LI: integer;
 begin
   TStatusBarData.st_firsttime := true;
   TStatusBarData.plyr := @TGameSession.Players[TGameSession.ConsolePlayer];
@@ -1893,11 +1893,11 @@ begin
 
   TStatusBarData.st_oldhealth := -1;
 
-  for i := 0 to Ord(NUMWEAPONS) - 1 do
-    TStatusBarData.oldweaponsowned[i] := TStatusBarData.plyr.weaponowned[i];
+  for LI := 0 to Ord(NUMWEAPONS) - 1 do
+    TStatusBarData.oldweaponsowned[LI] := TStatusBarData.plyr.weaponowned[LI];
 
-  for i := 0 to 2 do
-    TStatusBarData.keyboxes[i] := -1;
+  for LI := 0 to 2 do
+    TStatusBarData.keyboxes[LI] := -1;
 
   TStatusLibRoutines.STlib_init;
 end;
@@ -1909,8 +1909,8 @@ end;
 //==============================================================================
 class procedure TStatusBarLocalRoutines.ST_CreateWidgets;
 var
-  i: integer;
-  pnt: PInteger;
+  LI: integer;
+  LPnt: PInteger;
 begin
   // ready weapon ammo
   TStatusLibRoutines.STlib_initNum(
@@ -1953,18 +1953,18 @@ begin
     @st_statusbaron);
 
   // weapons owned
-  for i := 0 to 5 do
+  for LI := 0 to 5 do
   begin
-    if i = 1 then
-      pnt := @st_shotgun
+    if LI = 1 then
+      LPnt := @st_shotgun
     else
-      pnt := @TStatusBarData.plyr.weaponowned[i + 1];
+      LPnt := @TStatusBarData.plyr.weaponowned[LI + 1];
     TStatusLibRoutines.STlib_initMultIcon(
-      @TStatusBarData.w_arms[i],
-      ST_ARMSX + (i mod 3) * ST_ARMSXSPACE,
-      ST_ARMSY + (i div 3) * ST_ARMSYSPACE,
-      @TStatusBarData.arms[i],
-      pnt,
+      @TStatusBarData.w_arms[LI],
+      ST_ARMSX + (LI mod 3) * ST_ARMSXSPACE,
+      ST_ARMSY + (LI div 3) * ST_ARMSYSPACE,
+      @TStatusBarData.arms[LI],
+      LPnt,
       @TStatusBarData.st_armson
     );
   end;
@@ -2061,13 +2061,13 @@ begin
     ST_AMMO3WIDTH);
 
   // ammo count for small display
-  for i := 0 to 3 do
+  for LI := 0 to 3 do
     TStatusLibRoutines.STlib_initNum(
-      @TStatusBarData.w_ammo2[i],
+      @TStatusBarData.w_ammo2[LI],
       ST_MAMMOX,
       ST_MAMMOY,
       @TStatusBarData.tallnum,
-      @TStatusBarData.plyr.ammo[i],
+      @TStatusBarData.plyr.ammo[LI],
       @st_statusbaron,
       ST_MAMMOWIDTH);
 
@@ -2116,15 +2116,15 @@ end;
 //==============================================================================
 class procedure TStatusBarLocalRoutines.ST_Stop;
 var
-  pal: PByteArray;
+  LPal: PByteArray;
 begin
   if TStatusBarData.st_stopped then
     exit;
 
-  pal := TWadRoutines.W_CacheLumpNum(TStatusBarRoutines.lu_palette, PU_STATIC);
-  TVideoRoutines.V_SetDisplayPalette(pal);
-  TVideoRoutines.V_SetPalette(pal);
-  TZoneRoutines.Z_ChangeTag(pal, PU_CACHE);
+  LPal := TWadRoutines.W_CacheLumpNum(TStatusBarRoutines.lu_palette, PU_STATIC);
+  TVideoRoutines.V_SetDisplayPalette(LPal);
+  TVideoRoutines.V_SetPalette(LPal);
+  TZoneRoutines.Z_ChangeTag(LPal, PU_CACHE);
 
   TStatusBarData.st_stopped := true;
 end;
@@ -2152,9 +2152,9 @@ end;
 // ST_ConfigureReplacement
 //
 //==============================================================================
-class procedure TStatusBarRoutines.ST_ConfigureReplacement(const drawer: st_replacement_t);
+class procedure TStatusBarRoutines.ST_ConfigureReplacement(const ADrawer: st_replacement_t);
 begin
-  TStatusBarData.st_replacement := drawer;
+  TStatusBarData.st_replacement := ADrawer;
 end;
 
 //==============================================================================

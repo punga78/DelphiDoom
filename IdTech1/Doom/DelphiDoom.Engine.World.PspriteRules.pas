@@ -7,9 +7,9 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
-
 unit DelphiDoom.Engine.World.PspriteRules;
+
+{$I Doom32.inc}
 
 interface
 
@@ -42,17 +42,17 @@ type
   TPspriteGameRules = class sealed
   public
     /// <summary>What comes after the weapon sprites moved (Strife: the targeter)</summary>
-    class procedure AfterMovePsprites(const player: Pplayer_t); static;
+    class procedure AfterMovePsprites(const APlayer: Pplayer_t); static;
     /// <summary>The state the weapon of the player goes down to (P_DropWeapon)</summary>
-    class function DropWeaponState(const player: Pplayer_t): statenum_t; static;
+    class function DropWeaponState(const APlayer: Pplayer_t): statenum_t; static;
     /// <summary>The state the weapon goes to when it is raised all the way (A_Raise)</summary>
-    class function RaisedState(const player: Pplayer_t): statenum_t; static;
+    class function RaisedState(const APlayer: Pplayer_t): statenum_t; static;
     /// <summary>The weapon goes down at once, not by steps (the player is a chicken or a pig)</summary>
-    class function StaysLowered(const player: Pplayer_t): boolean; static;
+    class function StaysLowered(const APlayer: Pplayer_t): boolean; static;
     /// <summary>What A_Lower does when the weapon is down and before the new one comes up (Doom: the choice of the weapon of mbf21)</summary>
-    class procedure AfterLowered(const player: Pplayer_t); static;
+    class procedure AfterLowered(const APlayer: Pplayer_t); static;
     /// <summary>What A_ReFire does when the player does not fire again: the check of the ammo, or of the mana</summary>
-    class procedure CheckSupplies(const player: Pplayer_t); static;
+    class procedure CheckSupplies(const APlayer: Pplayer_t); static;
   end;
 
 type
@@ -76,7 +76,7 @@ type
     ///   Weapon idle action: leaves the attack animation, plays the chainsaw idle sound, handles pending weapon changes
     ///   (lowering the weapon), fires when the attack key is held, and applies the weapon bob.
     /// </summary>
-    class procedure A_WeaponReady(player: Pplayer_t; psp: Ppspdef_t); static;
+    class procedure A_WeaponReady(APlayer: Pplayer_t; APsp: Ppspdef_t); static;
 
     //==============================================================================
     //
@@ -87,7 +87,7 @@ type
     ///   Checks the ammo of the ready weapon after a shot and switches to another weapon if it is out (the super
     ///   shotgun reload check is disabled in the code).
     /// </summary>
-    class procedure A_CheckReload(player: Pplayer_t; psp: Ppspdef_t); static;
+    class procedure A_CheckReload(APlayer: Pplayer_t; APsp: Ppspdef_t); static;
 
     //==============================================================================
     //
@@ -95,7 +95,7 @@ type
     //
     //==============================================================================
     /// <summary>Puts the player in the second attack frame and starts the muzzle flash overlay of the weapon.</summary>
-    class procedure A_GunFlash(player: Pplayer_t; psp: Ppspdef_t); static;
+    class procedure A_GunFlash(APlayer: Pplayer_t; APsp: Ppspdef_t); static;
 
     //==============================================================================
     //
@@ -106,7 +106,7 @@ type
     ///   Fist attack: hits the target in melee range with 1d10 times 2 damage (times 10 with the berserk strength
     ///   power), turning the player toward the victim.
     /// </summary>
-    class procedure A_Punch(player: Pplayer_t; psp: Ppspdef_t); static;
+    class procedure A_Punch(APlayer: Pplayer_t; APsp: Ppspdef_t); static;
 
     //==============================================================================
     //
@@ -117,7 +117,7 @@ type
     ///   Chainsaw attack: cuts the target in melee range for 2 times 1d10 damage, plays the hit or miss sound and turns
     ///   the player toward the victim.
     /// </summary>
-    class procedure A_Saw(player: Pplayer_t; psp: Ppspdef_t); static;
+    class procedure A_Saw(APlayer: Pplayer_t; APsp: Ppspdef_t); static;
 
     //==============================================================================
     //
@@ -125,7 +125,7 @@ type
     //
     //==============================================================================
     /// <summary>Rocket launcher fire: consumes one rocket and spawns an MT_ROCKET missile from the player.</summary>
-    class procedure A_FireMissile(player: Pplayer_t; psp: Ppspdef_t); static;
+    class procedure A_FireMissile(APlayer: Pplayer_t; APsp: Ppspdef_t); static;
 
     //==============================================================================
     //
@@ -133,7 +133,7 @@ type
     //
     //==============================================================================
     /// <summary>BFG9000 fire: consumes the BFG cell cost and spawns an MT_BFG projectile from the player.</summary>
-    class procedure A_FireBFG(player: Pplayer_t; psp: Ppspdef_t); static;
+    class procedure A_FireBFG(APlayer: Pplayer_t; APsp: Ppspdef_t); static;
 
     //==============================================================================
     //
@@ -143,7 +143,7 @@ type
     /// <summary>
     ///   Plasma rifle fire: consumes one cell, picks a random flash frame and spawns an MT_PLASMA projectile.
     /// </summary>
-    class procedure A_FirePlasma(player: Pplayer_t; psp: Ppspdef_t); static;
+    class procedure A_FirePlasma(APlayer: Pplayer_t; APsp: Ppspdef_t); static;
 
     //==============================================================================
     //
@@ -154,7 +154,7 @@ type
     ///   Pistol fire: plays the pistol sound, consumes one bullet, starts the flash and shoots one hitscan bullet
     ///   (accurate on the first shot, with spread while refiring).
     /// </summary>
-    class procedure A_FirePistol(player: Pplayer_t; psp: Ppspdef_t); static;
+    class procedure A_FirePistol(APlayer: Pplayer_t; APsp: Ppspdef_t); static;
 
     //==============================================================================
     //
@@ -164,7 +164,7 @@ type
     /// <summary>
     ///   Shotgun fire: plays the shotgun sound, consumes one shell, starts the flash and shoots seven hitscan pellets.
     /// </summary>
-    class procedure A_FireShotgun(player: Pplayer_t; psp: Ppspdef_t); static;
+    class procedure A_FireShotgun(APlayer: Pplayer_t; APsp: Ppspdef_t); static;
 
     //==============================================================================
     //
@@ -175,7 +175,7 @@ type
     ///   Super shotgun fire: plays the double barrel sound, consumes two shells, starts the flash and shoots twenty
     ///   hitscan pellets with wide horizontal and vertical spread.
     /// </summary>
-    class procedure A_FireShotgun2(player: Pplayer_t; psp: Ppspdef_t); static;
+    class procedure A_FireShotgun2(APlayer: Pplayer_t; APsp: Ppspdef_t); static;
 
     //==============================================================================
     //
@@ -186,7 +186,7 @@ type
     ///   Chaingun fire: plays the pistol sound and, when ammo is left, consumes one bullet, picks the flash frame from
     ///   the current chaingun frame and shoots one hitscan bullet (accurate on the first shot).
     /// </summary>
-    class procedure A_FireCGun(player: Pplayer_t; psp: Ppspdef_t); static;
+    class procedure A_FireCGun(APlayer: Pplayer_t; APsp: Ppspdef_t); static;
 
     //==============================================================================
     //
@@ -194,7 +194,7 @@ type
     //
     //==============================================================================
     /// <summary>Weapon flash action: lights the area slightly by setting the player extra light to 1.</summary>
-    class procedure A_Light1(player: Pplayer_t; psp: Ppspdef_t); static;
+    class procedure A_Light1(APlayer: Pplayer_t; APsp: Ppspdef_t); static;
 
     //==============================================================================
     //
@@ -202,7 +202,7 @@ type
     //
     //==============================================================================
     /// <summary>Weapon flash action: lights the area more by setting the player extra light to 2.</summary>
-    class procedure A_Light2(player: Pplayer_t; psp: Ppspdef_t); static;
+    class procedure A_Light2(APlayer: Pplayer_t; APsp: Ppspdef_t); static;
 
     //==============================================================================
     //
@@ -213,7 +213,7 @@ type
     ///   Explosion of the BFG ball: casts 40 aim rays over a 90 degree fan centred on the projectile angle from the
     ///   player who fired it, and damages every target hit (15 times 1d8, summed) with a flash on each victim.
     /// </summary>
-    class procedure A_BFGSpray(mo: Pmobj_t); static;
+    class procedure A_BFGSpray(AMo: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -221,7 +221,7 @@ type
     //
     //==============================================================================
     /// <summary>BFG wind-up: plays the BFG charge sound for the player.</summary>
-    class procedure A_BFGsound(player: Pplayer_t; psp: Ppspdef_t); static;
+    class procedure A_BFGsound(APlayer: Pplayer_t; APsp: Ppspdef_t); static;
   end;
 
 type
@@ -241,7 +241,7 @@ type
     ///   shotgun, the per-shot amount of MBF21 weapons, else 1); when not, picks the best other weapon as pending,
     ///   starts lowering the current one and returns False.
     /// </summary>
-    class function P_CheckAmmo(player: Pplayer_t): boolean; static;
+    class function P_CheckAmmo(APlayer: Pplayer_t): boolean; static;
 
     //==============================================================================
     //
@@ -253,7 +253,7 @@ type
     ///   Starts raising the pending weapon (the ready one when none is pending), plays the chainsaw start sound and
     ///   sets the first state of the new weapon.
     /// </summary>
-    class procedure P_BringUpWeapon(player: Pplayer_t); static;
+    class procedure P_BringUpWeapon(APlayer: Pplayer_t); static;
 
     //==============================================================================
     //
@@ -265,7 +265,7 @@ type
     ///   attack state (the hold state when refiring) and, unless the weapon is silent, alerts the monsters that hear
     ///   the noise.
     /// </summary>
-    class procedure P_FireWeapon(player: Pplayer_t); static;
+    class procedure P_FireWeapon(APlayer: Pplayer_t); static;
   end;
 
 
@@ -340,10 +340,10 @@ type
         80  // wp_supershotgun
       );
   public
-    class function P_SwitchWeaponMBF21(player: Pplayer_t): weapontype_t; static;
-    class procedure P_SubtractAmmo(player: Pplayer_t; const vanilla_amount: integer); static;
-    class procedure A_FireSomething(player: Pplayer_t; adder: integer); static;
-    class procedure P_GunShot(mo: Pmobj_t; accurate: boolean); static;
+    class function P_SwitchWeaponMBF21(APlayer: Pplayer_t): weapontype_t; static;
+    class procedure P_SubtractAmmo(APlayer: Pplayer_t; const AVanilla_amount: integer); static;
+    class procedure A_FireSomething(APlayer: Pplayer_t; AAdder: integer); static;
+    class procedure P_GunShot(AMo: Pmobj_t; AAccurate: boolean); static;
   end;
 
 //==============================================================================
@@ -354,57 +354,57 @@ type
 // instead of blindly assuming both.
 //
 //==============================================================================
-class function TWeaponLocalActions.P_SwitchWeaponMBF21(player: Pplayer_t): weapontype_t;
+class function TWeaponLocalActions.P_SwitchWeaponMBF21(APlayer: Pplayer_t): weapontype_t;
 var
-  currentweapon, newweapon: weapontype_t;
-  i: integer;
-  checkweapon: weapontype_t;
-  ammotype: ammotype_t;
+  LCurrentweapon, LNewweapon: weapontype_t;
+  LI: integer;
+  LCheckweapon: weapontype_t;
+  LAmmotype: ammotype_t;
 begin
-  currentweapon := player.readyweapon;
-  newweapon := currentweapon;
+  LCurrentweapon := APlayer.readyweapon;
+  LNewweapon := LCurrentweapon;
 
-  for i := 0 to Ord(NUMWEAPONS) do
+  for LI := 0 to Ord(NUMWEAPONS) do
   begin
-    checkweapon := wp_nochange;
-    case TWeaponLocalActions.weapon_preferences[0][i] of
+    LCheckweapon := wp_nochange;
+    case TWeaponLocalActions.weapon_preferences[0][LI] of
       1:
-        if player.powers[Ord(pw_strength)] <> 0 then // allow chainsaw override
-          checkweapon := wp_fist;
+        if APlayer.powers[Ord(pw_strength)] <> 0 then // allow chainsaw override
+          LCheckweapon := wp_fist;
       0:
-        checkweapon := wp_fist;
+        LCheckweapon := wp_fist;
       2:
-        checkweapon := wp_pistol;
+        LCheckweapon := wp_pistol;
       3:
-        checkweapon := wp_shotgun;
+        LCheckweapon := wp_shotgun;
       4:
-        checkweapon := wp_chaingun;
+        LCheckweapon := wp_chaingun;
       5:
-        checkweapon := wp_missile;
+        LCheckweapon := wp_missile;
       6:
         if TGameStatState.gamemode <> shareware then
-          checkweapon := wp_plasma;
+          LCheckweapon := wp_plasma;
       7:
         if TGameStatState.gamemode <> shareware then
-          checkweapon := wp_bfg;
+          LCheckweapon := wp_bfg;
       8:
-        checkweapon := wp_chainsaw;
+        LCheckweapon := wp_chainsaw;
       9:
         if TGameStatState.gamemode = commercial then
-          checkweapon := wp_supershotgun;
+          LCheckweapon := wp_supershotgun;
     end;
 
-    if (checkweapon <> wp_nochange) and (player.weaponowned[Ord(checkweapon)] <> 0) then
+    if (LCheckweapon <> wp_nochange) and (APlayer.weaponowned[Ord(LCheckweapon)] <> 0) then
     begin
-      ammotype := TItemsState.weaponinfo[Ord(checkweapon)].ammo;
-      if (ammotype = am_noammo) or (player.ammo[Ord(ammotype)] >= TItemsState.weaponinfo[Ord(checkweapon)].ammopershot) then
+      LAmmotype := TItemsState.weaponinfo[Ord(LCheckweapon)].ammo;
+      if (LAmmotype = am_noammo) or (APlayer.ammo[Ord(LAmmotype)] >= TItemsState.weaponinfo[Ord(LCheckweapon)].ammopershot) then
       begin
-        newweapon := checkweapon;
+        LNewweapon := LCheckweapon;
         break;
       end;
     end;
   end;
-  result := newweapon;
+  result := LNewweapon;
 end;
 
 //==============================================================================
@@ -415,26 +415,26 @@ end;
 // Uses player
 //
 //==============================================================================
-class procedure TWeaponBaseActions.P_BringUpWeapon(player: Pplayer_t);
+class procedure TWeaponBaseActions.P_BringUpWeapon(APlayer: Pplayer_t);
 var
-  newstate: statenum_t;
+  LNewstate: statenum_t;
 begin
-  if player.pendingweapon = wp_nochange then
-    player.pendingweapon := player.readyweapon;
+  if APlayer.pendingweapon = wp_nochange then
+    APlayer.pendingweapon := APlayer.readyweapon;
 
-  if player.pendingweapon = wp_chainsaw then
-    TSoundRoutines.S_StartSound(player.mo, Ord(sfx_sawup));
+  if APlayer.pendingweapon = wp_chainsaw then
+    TSoundRoutines.S_StartSound(APlayer.mo, Ord(sfx_sawup));
 
   if TGameRoutines.G_PlayingEngineVersion >= VERSION207 then
-    if player.pendingweapon = wp_nochange then
-      player.pendingweapon := TWeaponLocalActions.P_SwitchWeaponMBF21(player);
+    if APlayer.pendingweapon = wp_nochange then
+      APlayer.pendingweapon := TWeaponLocalActions.P_SwitchWeaponMBF21(APlayer);
 
-  newstate := statenum_t(TItemsState.weaponinfo[Ord(player.pendingweapon)].upstate);
+  LNewstate := statenum_t(TItemsState.weaponinfo[Ord(APlayer.pendingweapon)].upstate);
 
-  player.pendingweapon := wp_nochange;
-  player.psprites[Ord(ps_weapon)].sy := WEAPONBOTTOM;
+  APlayer.pendingweapon := wp_nochange;
+  APlayer.psprites[Ord(ps_weapon)].sy := WEAPONBOTTOM;
 
-  TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), newstate);
+  TPspriteRoutines.P_SetPsprite(APlayer, Ord(ps_weapon), LNewstate);
 end;
 
 //==============================================================================
@@ -444,26 +444,26 @@ end;
 // If not, selects the next weapon to use.
 //
 //==============================================================================
-class function TWeaponBaseActions.P_CheckAmmo(player: Pplayer_t): boolean;
+class function TWeaponBaseActions.P_CheckAmmo(APlayer: Pplayer_t): boolean;
 var
-  ammo: ammotype_t;
-  count: integer;
+  LAmmo: ammotype_t;
+  LCount: integer;
 begin
-  ammo := TItemsState.weaponinfo[Ord(player.readyweapon)].ammo;
+  LAmmo := TItemsState.weaponinfo[Ord(APlayer.readyweapon)].ammo;
 
   // Minimal amount for one shot varies.
-  if TItemsState.weaponinfo[Ord(player.readyweapon)].intflags and WIF_ENABLEAPS <> 0 then
-    count := TItemsState.weaponinfo[Ord(player.readyweapon)].ammopershot
-  else if player.readyweapon = wp_bfg then
-    count := TDoomWeaponActions.p_bfgcells
-  else if player.readyweapon = wp_supershotgun then
-    count := 2 // Double barrel.
+  if TItemsState.weaponinfo[Ord(APlayer.readyweapon)].intflags and WIF_ENABLEAPS <> 0 then
+    LCount := TItemsState.weaponinfo[Ord(APlayer.readyweapon)].ammopershot
+  else if APlayer.readyweapon = wp_bfg then
+    LCount := TDoomWeaponActions.p_bfgcells
+  else if APlayer.readyweapon = wp_supershotgun then
+    LCount := 2 // Double barrel.
   else
-    count := 1; // Regular.
+    LCount := 1; // Regular.
 
   // Some do not need ammunition anyway.
   // Return if current ammunition sufficient.
-  if (ammo = am_noammo) or (player.ammo[Ord(ammo)] >= count) then
+  if (LAmmo = am_noammo) or (APlayer.ammo[Ord(LAmmo)] >= LCount) then
   begin
     result := true;
     exit;
@@ -472,44 +472,44 @@ begin
   // Out of ammo, pick a weapon to change to.
   // Preferences are set here.
   if TGameRoutines.G_PlayingEngineVersion >= VERSION207 then
-    player.pendingweapon := TWeaponLocalActions.P_SwitchWeaponMBF21(player)
+    APlayer.pendingweapon := TWeaponLocalActions.P_SwitchWeaponMBF21(APlayer)
   else
   begin
     repeat
-      if (player.weaponowned[Ord(wp_plasma)] <> 0) and
-         (player.ammo[Ord(am_cell)] <> 0) and
+      if (APlayer.weaponowned[Ord(wp_plasma)] <> 0) and
+         (APlayer.ammo[Ord(am_cell)] <> 0) and
         (TGameStatState.gamemode <> shareware) then
-        player.pendingweapon := wp_plasma
-      else if (player.weaponowned[Ord(wp_supershotgun)] <> 0) and
-              (player.ammo[Ord(am_shell)] > 2) and
+        APlayer.pendingweapon := wp_plasma
+      else if (APlayer.weaponowned[Ord(wp_supershotgun)] <> 0) and
+              (APlayer.ammo[Ord(am_shell)] > 2) and
               (TGameStatState.gamemode = commercial) then
-        player.pendingweapon := wp_supershotgun
-      else if (player.weaponowned[Ord(wp_chaingun)] <> 0) and
-              (player.ammo[Ord(am_clip)] <> 0) then
-        player.pendingweapon := wp_chaingun
-      else if (player.weaponowned[Ord(wp_shotgun)] <> 0) and
-              (player.ammo[Ord(am_shell)] <> 0) then
-        player.pendingweapon := wp_shotgun
-      else if (player.ammo[Ord(am_clip)] <> 0) then
-        player.pendingweapon := wp_pistol
-      else if (player.weaponowned[Ord(wp_chainsaw)] <> 0) then
-        player.pendingweapon := wp_chainsaw
-      else if (player.weaponowned[Ord(wp_missile)] <> 0) and
-              (player.ammo[Ord(am_misl)] <> 0) then
-        player.pendingweapon := wp_missile
-      else if (player.weaponowned[Ord(wp_bfg)] <> 0) and
-              (player.ammo[Ord(am_cell)] > TDoomWeaponActions.p_bfgcells) and
+        APlayer.pendingweapon := wp_supershotgun
+      else if (APlayer.weaponowned[Ord(wp_chaingun)] <> 0) and
+              (APlayer.ammo[Ord(am_clip)] <> 0) then
+        APlayer.pendingweapon := wp_chaingun
+      else if (APlayer.weaponowned[Ord(wp_shotgun)] <> 0) and
+              (APlayer.ammo[Ord(am_shell)] <> 0) then
+        APlayer.pendingweapon := wp_shotgun
+      else if (APlayer.ammo[Ord(am_clip)] <> 0) then
+        APlayer.pendingweapon := wp_pistol
+      else if (APlayer.weaponowned[Ord(wp_chainsaw)] <> 0) then
+        APlayer.pendingweapon := wp_chainsaw
+      else if (APlayer.weaponowned[Ord(wp_missile)] <> 0) and
+              (APlayer.ammo[Ord(am_misl)] <> 0) then
+        APlayer.pendingweapon := wp_missile
+      else if (APlayer.weaponowned[Ord(wp_bfg)] <> 0) and
+              (APlayer.ammo[Ord(am_cell)] > TDoomWeaponActions.p_bfgcells) and
               (TGameStatState.gamemode <> shareware) then
-        player.pendingweapon := wp_bfg
+        APlayer.pendingweapon := wp_bfg
       else
         // If everything fails.
-        player.pendingweapon := wp_fist;
+        APlayer.pendingweapon := wp_fist;
 
-    until not (player.pendingweapon = wp_nochange);
+    until not (APlayer.pendingweapon = wp_nochange);
   end;
 
   // Now set appropriate weapon overlay.
-  TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), statenum_t(TItemsState.weaponinfo[Ord(player.readyweapon)].downstate));
+  TPspriteRoutines.P_SetPsprite(APlayer, Ord(ps_weapon), statenum_t(TItemsState.weaponinfo[Ord(APlayer.readyweapon)].downstate));
 
   result := false;
 end;
@@ -528,31 +528,31 @@ end;
 // have to worry about any compatibility shenanigans.
 //
 //==============================================================================
-class procedure TWeaponLocalActions.P_SubtractAmmo(player: Pplayer_t; const vanilla_amount: integer);
+class procedure TWeaponLocalActions.P_SubtractAmmo(APlayer: Pplayer_t; const AVanilla_amount: integer);
 var
-  amount: integer;
-  ammotype: ammotype_t;
+  LAmount: integer;
+  LAmmotype: ammotype_t;
 begin
-  ammotype := TItemsState.weaponinfo[Ord(player.readyweapon)].ammo;
+  LAmmotype := TItemsState.weaponinfo[Ord(APlayer.readyweapon)].ammo;
   if TGameRoutines.G_PlayingEngineVersion < VERSION207 then
   begin
-    if Ord(ammotype) < Ord(NUMAMMO) then
-      Dec(player.ammo[Ord(ammotype)], vanilla_amount);
+    if Ord(LAmmotype) < Ord(NUMAMMO) then
+      Dec(APlayer.ammo[Ord(LAmmotype)], AVanilla_amount);
     exit;
   end;
 
-  if ammotype = am_noammo then
+  if LAmmotype = am_noammo then
     exit; // [XA] hmm... I guess vanilla/boom will go out of bounds then?
 
-  if TItemsState.weaponinfo[Ord(player.readyweapon)].intflags and WIF_ENABLEAPS <> 0 then
-    amount := TItemsState.weaponinfo[Ord(player.readyweapon)].ammopershot
+  if TItemsState.weaponinfo[Ord(APlayer.readyweapon)].intflags and WIF_ENABLEAPS <> 0 then
+    LAmount := TItemsState.weaponinfo[Ord(APlayer.readyweapon)].ammopershot
   else
-    amount := vanilla_amount;
+    LAmount := AVanilla_amount;
 
-  Dec(player.ammo[Ord(ammotype)], amount);
+  Dec(APlayer.ammo[Ord(LAmmotype)], LAmount);
 
-  if player.ammo[Ord(ammotype)] < 0 then
-    player.ammo[Ord(ammotype)] := 0;
+  if APlayer.ammo[Ord(LAmmotype)] < 0 then
+    APlayer.ammo[Ord(LAmmotype)] := 0;
 end;
 
 //==============================================================================
@@ -560,20 +560,20 @@ end;
 // P_FireWeapon.
 //
 //==============================================================================
-class procedure TWeaponBaseActions.P_FireWeapon(player: Pplayer_t);
+class procedure TWeaponBaseActions.P_FireWeapon(APlayer: Pplayer_t);
 var
-  newstate: statenum_t;
+  LNewstate: statenum_t;
 begin
-  if P_CheckAmmo(player) then
+  if P_CheckAmmo(APlayer) then
   begin
-    TMobjBaseRoutines.P_SetMobjState(player.mo, S_PLAY_ATK1);
-    if (player.refire > 0) and (TItemsState.weaponinfo[Ord(player.readyweapon)].holdatkstate > 0) then
-      newstate := statenum_t(TItemsState.weaponinfo[Ord(player.readyweapon)].holdatkstate)
+    TMobjBaseRoutines.P_SetMobjState(APlayer.mo, S_PLAY_ATK1);
+    if (APlayer.refire > 0) and (TItemsState.weaponinfo[Ord(APlayer.readyweapon)].holdatkstate > 0) then
+      LNewstate := statenum_t(TItemsState.weaponinfo[Ord(APlayer.readyweapon)].holdatkstate)
     else
-      newstate := statenum_t(TItemsState.weaponinfo[Ord(player.readyweapon)].atkstate);
-    TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), newstate);
-    if TItemsState.weaponinfo[Ord(player.readyweapon)].mbf21bits and WPF_SILENT = 0 then
-      TEnemyBaseRoutines.P_NoiseAlert(player.mo, player.mo);
+      LNewstate := statenum_t(TItemsState.weaponinfo[Ord(APlayer.readyweapon)].atkstate);
+    TPspriteRoutines.P_SetPsprite(APlayer, Ord(ps_weapon), LNewstate);
+    if TItemsState.weaponinfo[Ord(APlayer.readyweapon)].mbf21bits and WPF_SILENT = 0 then
+      TEnemyBaseRoutines.P_NoiseAlert(APlayer.mo, APlayer.mo);
   end;
 end;
 
@@ -586,50 +586,50 @@ end;
 // or after previous attack/fire sequence.
 //
 //==============================================================================
-class procedure TDoomWeaponActions.A_WeaponReady(player: Pplayer_t; psp: Ppspdef_t);
+class procedure TDoomWeaponActions.A_WeaponReady(APlayer: Pplayer_t; APsp: Ppspdef_t);
 var
-  newstate: statenum_t;
-  angle: integer;
+  LNewstate: statenum_t;
+  LAngle: integer;
 begin
   // get out of attack state
-  if (player.mo.state = @TInfoRoutines.states[Ord(S_PLAY_ATK1)]) or
-     (player.mo.state = @TInfoRoutines.states[Ord(S_PLAY_ATK2)]) then
-    TMobjBaseRoutines.P_SetMobjState(player.mo, S_PLAY);
+  if (APlayer.mo.state = @TInfoRoutines.states[Ord(S_PLAY_ATK1)]) or
+     (APlayer.mo.state = @TInfoRoutines.states[Ord(S_PLAY_ATK2)]) then
+    TMobjBaseRoutines.P_SetMobjState(APlayer.mo, S_PLAY);
 
-  if (player.readyweapon = wp_chainsaw) and
-     (psp.state = @TInfoRoutines.states[Ord(S_SAW)]) then
-    TSoundRoutines.S_StartSound(player.mo, Ord(sfx_sawidl));
+  if (APlayer.readyweapon = wp_chainsaw) and
+     (APsp.state = @TInfoRoutines.states[Ord(S_SAW)]) then
+    TSoundRoutines.S_StartSound(APlayer.mo, Ord(sfx_sawidl));
 
   // check for change
   //  if player is dead, put the weapon away
-  if (player.pendingweapon <> wp_nochange) or (player.health = 0) then
+  if (APlayer.pendingweapon <> wp_nochange) or (APlayer.health = 0) then
   begin
     // change weapon
     //  (pending weapon should allready be validated)
-    newstate := statenum_t(TItemsState.weaponinfo[Ord(player.readyweapon)].downstate);
-    TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), newstate);
+    LNewstate := statenum_t(TItemsState.weaponinfo[Ord(APlayer.readyweapon)].downstate);
+    TPspriteRoutines.P_SetPsprite(APlayer, Ord(ps_weapon), LNewstate);
     exit;
   end;
 
   // check for fire
   //  the missile launcher and bfg do not auto fire
-  if player.cmd.buttons and BT_ATTACK <> 0 then
+  if APlayer.cmd.buttons and BT_ATTACK <> 0 then
   begin
-    if not player.attackdown or (TItemsState.weaponinfo[Ord(player.readyweapon)].mbf21bits and WPF_NOAUTOFIRE = 0) then
+    if not APlayer.attackdown or (TItemsState.weaponinfo[Ord(APlayer.readyweapon)].mbf21bits and WPF_NOAUTOFIRE = 0) then
     begin
-      player.attackdown := true;
-      TWeaponBaseActions.P_FireWeapon(player);
+      APlayer.attackdown := true;
+      TWeaponBaseActions.P_FireWeapon(APlayer);
       exit;
     end;
   end
   else
-    player.attackdown := false;
+    APlayer.attackdown := false;
 
   // bob the weapon based on movement speed
-  angle := (128 * TTickState.LevelTime) and FINEMASK;
-  psp.sx := FRACUNIT + TEngineFixedRoutines.FixedMul(player.bob, TEngineTableRoutines.finecosine[angle]);
-  angle := angle and (FINEANGLES div 2 - 1);
-  psp.sy := WEAPONTOP + TEngineFixedRoutines.FixedMul(player.bob, TEngineTableRoutines.finesine[angle]);
+  LAngle := (128 * TTickState.LevelTime) and FINEMASK;
+  APsp.sx := FRACUNIT + TEngineFixedRoutines.FixedMul(APlayer.bob, TEngineTableRoutines.finecosine[LAngle]);
+  LAngle := LAngle and (FINEANGLES div 2 - 1);
+  APsp.sy := WEAPONTOP + TEngineFixedRoutines.FixedMul(APlayer.bob, TEngineTableRoutines.finesine[LAngle]);
 end;
 
 //==============================================================================
@@ -637,9 +637,9 @@ end;
 // A_CheckReload
 //
 //==============================================================================
-class procedure TDoomWeaponActions.A_CheckReload(player: Pplayer_t; psp: Ppspdef_t);
+class procedure TDoomWeaponActions.A_CheckReload(APlayer: Pplayer_t; APsp: Ppspdef_t);
 begin
-  TWeaponBaseActions.P_CheckAmmo(player);
+  TWeaponBaseActions.P_CheckAmmo(APlayer);
 {
 #if 0
     if (player->ammo[am_shell]<2)
@@ -661,16 +661,16 @@ end;
 // A_FireSomething
 //
 //==============================================================================
-class procedure TWeaponLocalActions.A_FireSomething(player: Pplayer_t; adder: integer);
+class procedure TWeaponLocalActions.A_FireSomething(APlayer: Pplayer_t; AAdder: integer);
 begin
-  TPspriteRoutines.P_SetPsprite(player, Ord(ps_flash),
-    statenum_t(TItemsState.weaponinfo[Ord(player.readyweapon)].flashstate + adder));
+  TPspriteRoutines.P_SetPsprite(APlayer, Ord(ps_flash),
+    statenum_t(TItemsState.weaponinfo[Ord(APlayer.readyweapon)].flashstate + AAdder));
 
   // killough 3/27/98: prevent recoil in no-clipping mode
-  if player.mo.flags and MF_NOCLIP = 0 then
-    if player.mo.flags4_ex and MF4_EX_RECOIL <> 0 then
-      TPlayerThinkRoutines.P_Thrust(player, ANG180 + player.mo.angle,
-               2048 * TWeaponLocalActions.recoil_values[Ord(player.readyweapon)]);  // phares
+  if APlayer.mo.flags and MF_NOCLIP = 0 then
+    if APlayer.mo.flags4_ex and MF4_EX_RECOIL <> 0 then
+      TPlayerThinkRoutines.P_Thrust(APlayer, ANG180 + APlayer.mo.angle,
+               2048 * TWeaponLocalActions.recoil_values[Ord(APlayer.readyweapon)]);  // phares
 end;
 
 //==============================================================================
@@ -678,10 +678,10 @@ end;
 // A_GunFlash
 //
 //==============================================================================
-class procedure TDoomWeaponActions.A_GunFlash(player: Pplayer_t; psp: Ppspdef_t);
+class procedure TDoomWeaponActions.A_GunFlash(APlayer: Pplayer_t; APsp: Ppspdef_t);
 begin
-  TMobjBaseRoutines.P_SetMobjState(player.mo, S_PLAY_ATK2);
-  TWeaponLocalActions.A_FireSomething(player, 0);
+  TMobjBaseRoutines.P_SetMobjState(APlayer.mo, S_PLAY_ATK2);
+  TWeaponLocalActions.A_FireSomething(APlayer, 0);
 end;
 
 //==============================================================================
@@ -691,38 +691,38 @@ end;
 // A_Punch
 //
 //==============================================================================
-class procedure TDoomWeaponActions.A_Punch(player: Pplayer_t; psp: Ppspdef_t);
+class procedure TDoomWeaponActions.A_Punch(APlayer: Pplayer_t; APsp: Ppspdef_t);
 var
-  angle: angle_t;
-  damage: integer;
-  slope: integer;
-  mrange: integer;
+  LAngle: angle_t;
+  LDamage: integer;
+  LSlope: integer;
+  LMrange: integer;
 begin
-  damage := (TEngineRandomRoutines.P_Random mod 10 + 1) * 2;
+  LDamage := (TEngineRandomRoutines.P_Random mod 10 + 1) * 2;
 
-  if player.powers[Ord(pw_strength)] <> 0 then
-    damage := damage * 10;
+  if APlayer.powers[Ord(pw_strength)] <> 0 then
+    LDamage := LDamage * 10;
 
-  angle := player.mo.angle;
-  angle := angle + TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 18);
-  mrange := TCommonGameDependentActions.P_GetPlayerMeleeRange(player);
+  LAngle := APlayer.mo.angle;
+  LAngle := LAngle + TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 18);
+  LMrange := TCommonGameDependentActions.P_GetPlayerMeleeRange(APlayer);
   if TGameRoutines.G_PlayingEngineVersion >= VERSION207 then
   begin
-    slope := TMapBaseRoutines.P_AimLineAttack(player.mo, angle, mrange, MF2_EX_FRIEND);
-    if TMapAim.LineTarget = nil then
-      slope := TMapBaseRoutines.P_AimLineAttack(player.mo, angle, mrange);
+    LSlope := TMapBaseRoutines.P_AimLineAttack(APlayer.mo, LAngle, LMrange, MF2_EX_FRIEND);
+    if not Assigned(TMapAim.LineTarget) then
+      LSlope := TMapBaseRoutines.P_AimLineAttack(APlayer.mo, LAngle, LMrange);
   end
   else
-    slope := TMapBaseRoutines.P_AimLineAttack(player.mo, angle, mrange);
+    LSlope := TMapBaseRoutines.P_AimLineAttack(APlayer.mo, LAngle, LMrange);
 
-  TMapBaseRoutines.P_LineAttack(player.mo, angle, mrange, slope, damage);
+  TMapBaseRoutines.P_LineAttack(APlayer.mo, LAngle, LMrange, LSlope, LDamage);
 
   // turn to face target
-  if TMapAim.LineTarget <> nil then
+  if Assigned(TMapAim.LineTarget) then
   begin
-    TSoundRoutines.S_StartSound(player.mo, Ord(sfx_punch));
-    player.mo.angle :=
-      TRendererMain.R_PointToAngle2(player.mo.x, player.mo.y, TMapAim.LineTarget.x, TMapAim.LineTarget.y);
+    TSoundRoutines.S_StartSound(APlayer.mo, Ord(sfx_punch));
+    APlayer.mo.angle :=
+      TRendererMain.R_PointToAngle2(APlayer.mo.x, APlayer.mo.y, TMapAim.LineTarget.x, TMapAim.LineTarget.y);
   end;
 end;
 
@@ -731,57 +731,57 @@ end;
 // A_Saw
 //
 //==============================================================================
-class procedure TDoomWeaponActions.A_Saw(player: Pplayer_t; psp: Ppspdef_t);
+class procedure TDoomWeaponActions.A_Saw(APlayer: Pplayer_t; APsp: Ppspdef_t);
 var
-  angle: angle_t;
-  damage: integer;
-  slope: integer;
-  mrange: integer;
+  LAngle: angle_t;
+  LDamage: integer;
+  LSlope: integer;
+  LMrange: integer;
 begin
-  damage := 2 * (TEngineRandomRoutines.P_Random mod 10 + 1);
-  angle := player.mo.angle;
-  angle := angle + TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 18);
+  LDamage := 2 * (TEngineRandomRoutines.P_Random mod 10 + 1);
+  LAngle := APlayer.mo.angle;
+  LAngle := LAngle + TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 18);
 
   // use meleerange + 1 so that the puff doesn't skip the flash
-  mrange := TCommonGameDependentActions.P_GetPlayerMeleeRange(player);
+  LMrange := TCommonGameDependentActions.P_GetPlayerMeleeRange(APlayer);
   if TGameRoutines.G_PlayingEngineVersion >= VERSION207 then
   begin
-    slope := TMapBaseRoutines.P_AimLineAttack(player.mo, angle, mrange + 1, MF2_EX_FRIEND);
-    if TMapAim.LineTarget = nil then
-      slope := TMapBaseRoutines.P_AimLineAttack(player.mo, angle, mrange + 1);
+    LSlope := TMapBaseRoutines.P_AimLineAttack(APlayer.mo, LAngle, LMrange + 1, MF2_EX_FRIEND);
+    if not Assigned(TMapAim.LineTarget) then
+      LSlope := TMapBaseRoutines.P_AimLineAttack(APlayer.mo, LAngle, LMrange + 1);
   end
   else
-    slope := TMapBaseRoutines.P_AimLineAttack(player.mo, angle, mrange + 1);
+    LSlope := TMapBaseRoutines.P_AimLineAttack(APlayer.mo, LAngle, LMrange + 1);
 
-  TMapBaseRoutines.P_LineAttack(player.mo, angle, mrange + 1, slope, damage);
+  TMapBaseRoutines.P_LineAttack(APlayer.mo, LAngle, LMrange + 1, LSlope, LDamage);
 
-  if TMapAim.LineTarget = nil then
+  if not Assigned(TMapAim.LineTarget) then
   begin
-    TSoundRoutines.S_StartSound(player.mo, Ord(sfx_sawful));
+    TSoundRoutines.S_StartSound(APlayer.mo, Ord(sfx_sawful));
     exit;
   end;
 
-  TSoundRoutines.S_StartSound(player.mo, Ord(sfx_sawhit));
+  TSoundRoutines.S_StartSound(APlayer.mo, Ord(sfx_sawhit));
 
   // turn to face target
-  angle :=
-    TRendererMain.R_PointToAngle2(player.mo.x, player.mo.y, TMapAim.LineTarget.x, TMapAim.LineTarget.y);
-  if angle - player.mo.angle > ANG180 then
+  LAngle :=
+    TRendererMain.R_PointToAngle2(APlayer.mo.x, APlayer.mo.y, TMapAim.LineTarget.x, TMapAim.LineTarget.y);
+  if LAngle - APlayer.mo.angle > ANG180 then
   begin
-    if integer(angle - player.mo.angle) < - integer(ANG90 div 20) then
-      player.mo.angle := angle + ANG90 div 21
+    if integer(LAngle - APlayer.mo.angle) < - integer(ANG90 div 20) then
+      APlayer.mo.angle := LAngle + ANG90 div 21
     else
-      player.mo.angle := player.mo.angle - ANG90 div 20;
+      APlayer.mo.angle := APlayer.mo.angle - ANG90 div 20;
   end
   else
   begin
-    if angle - player.mo.angle > ANG90 div 20 then
-      player.mo.angle := angle - ANG90 div 21
+    if LAngle - APlayer.mo.angle > ANG90 div 20 then
+      APlayer.mo.angle := LAngle - ANG90 div 21
     else
-      player.mo.angle := player.mo.angle + ANG90 div 20;
+      APlayer.mo.angle := APlayer.mo.angle + ANG90 div 20;
   end;
 
-  player.mo.flags := player.mo.flags or MF_JUSTATTACKED;
+  APlayer.mo.flags := APlayer.mo.flags or MF_JUSTATTACKED;
 end;
 
 //==============================================================================
@@ -789,10 +789,10 @@ end;
 // A_FireMissile
 //
 //==============================================================================
-class procedure TDoomWeaponActions.A_FireMissile(player: Pplayer_t; psp: Ppspdef_t);
+class procedure TDoomWeaponActions.A_FireMissile(APlayer: Pplayer_t; APsp: Ppspdef_t);
 begin
-  TWeaponLocalActions.P_SubtractAmmo(player, 1);
-  TMobjBaseRoutines.P_SpawnPlayerMissile(player.mo, Ord(MT_ROCKET));
+  TWeaponLocalActions.P_SubtractAmmo(APlayer, 1);
+  TMobjBaseRoutines.P_SpawnPlayerMissile(APlayer.mo, Ord(MT_ROCKET));
 end;
 
 //==============================================================================
@@ -800,10 +800,10 @@ end;
 // A_FireBFG
 //
 //==============================================================================
-class procedure TDoomWeaponActions.A_FireBFG(player: Pplayer_t; psp: Ppspdef_t);
+class procedure TDoomWeaponActions.A_FireBFG(APlayer: Pplayer_t; APsp: Ppspdef_t);
 begin
-  TWeaponLocalActions.P_SubtractAmmo(player, TDoomWeaponActions.p_bfgcells);
-  TMobjBaseRoutines.P_SpawnPlayerMissile(player.mo, Ord(MT_BFG));
+  TWeaponLocalActions.P_SubtractAmmo(APlayer, TDoomWeaponActions.p_bfgcells);
+  TMobjBaseRoutines.P_SpawnPlayerMissile(APlayer.mo, Ord(MT_BFG));
 end;
 
 //==============================================================================
@@ -811,15 +811,15 @@ end;
 // A_FirePlasma
 //
 //==============================================================================
-class procedure TDoomWeaponActions.A_FirePlasma(player: Pplayer_t; psp: Ppspdef_t);
+class procedure TDoomWeaponActions.A_FirePlasma(APlayer: Pplayer_t; APsp: Ppspdef_t);
 begin
-  TWeaponLocalActions.P_SubtractAmmo(player, 1);
-  TWeaponLocalActions.A_FireSomething(player, TEngineRandomRoutines.P_Random and 1);
+  TWeaponLocalActions.P_SubtractAmmo(APlayer, 1);
+  TWeaponLocalActions.A_FireSomething(APlayer, TEngineRandomRoutines.P_Random and 1);
 
-  TPspriteRoutines.P_SetPsprite(player,
-    Ord(ps_flash), statenum_t(TItemsState.weaponinfo[Ord(player.readyweapon)].flashstate + (TEngineRandomRoutines.P_Random and 1)));
+  TPspriteRoutines.P_SetPsprite(APlayer,
+    Ord(ps_flash), statenum_t(TItemsState.weaponinfo[Ord(APlayer.readyweapon)].flashstate + (TEngineRandomRoutines.P_Random and 1)));
 
-  TMobjBaseRoutines.P_SpawnPlayerMissile(player.mo, Ord(MT_PLASMA));
+  TMobjBaseRoutines.P_SpawnPlayerMissile(APlayer.mo, Ord(MT_PLASMA));
 end;
 
 //==============================================================================
@@ -827,18 +827,18 @@ end;
 // P_GunShot
 //
 //==============================================================================
-class procedure TWeaponLocalActions.P_GunShot(mo: Pmobj_t; accurate: boolean);
+class procedure TWeaponLocalActions.P_GunShot(AMo: Pmobj_t; AAccurate: boolean);
 var
-  angle: angle_t;
-  damage: integer;
+  LAngle: angle_t;
+  LDamage: integer;
 begin
-  damage := 5 * ((TEngineRandomRoutines.P_Random mod 3) + 1);
-  angle := mo.angle;
+  LDamage := 5 * ((TEngineRandomRoutines.P_Random mod 3) + 1);
+  LAngle := AMo.angle;
 
-  if not accurate then
-    angle := angle + TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 18);
+  if not AAccurate then
+    LAngle := LAngle + TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 18);
 
-  TMapBaseRoutines.P_LineAttack(mo, angle, MISSILERANGE, TCommonAttackActions.bulletslope, damage);
+  TMapBaseRoutines.P_LineAttack(AMo, LAngle, MISSILERANGE, TCommonAttackActions.bulletslope, LDamage);
 end;
 
 //==============================================================================
@@ -846,18 +846,18 @@ end;
 // A_FirePistol
 //
 //==============================================================================
-class procedure TDoomWeaponActions.A_FirePistol(player: Pplayer_t; psp: Ppspdef_t);
+class procedure TDoomWeaponActions.A_FirePistol(APlayer: Pplayer_t; APsp: Ppspdef_t);
 begin
-  TSoundRoutines.S_StartSound(player.mo, Ord(sfx_pistol));
+  TSoundRoutines.S_StartSound(APlayer.mo, Ord(sfx_pistol));
 
-  TMobjBaseRoutines.P_SetMobjState(player.mo, S_PLAY_ATK2);
+  TMobjBaseRoutines.P_SetMobjState(APlayer.mo, S_PLAY_ATK2);
 
-  TWeaponLocalActions.P_SubtractAmmo(player, 1);
+  TWeaponLocalActions.P_SubtractAmmo(APlayer, 1);
 
-  TWeaponLocalActions.A_FireSomething(player,0);  // phares
+  TWeaponLocalActions.A_FireSomething(APlayer,0);  // phares
 
-  TCommonAttackActions.P_BulletSlope(player.mo);
-  TWeaponLocalActions.P_GunShot(player.mo, player.refire = 0);
+  TCommonAttackActions.P_BulletSlope(APlayer.mo);
+  TWeaponLocalActions.P_GunShot(APlayer.mo, APlayer.refire = 0);
 end;
 
 //==============================================================================
@@ -865,21 +865,21 @@ end;
 // A_FireShotgun
 //
 //==============================================================================
-class procedure TDoomWeaponActions.A_FireShotgun(player: Pplayer_t; psp: Ppspdef_t);
+class procedure TDoomWeaponActions.A_FireShotgun(APlayer: Pplayer_t; APsp: Ppspdef_t);
 var
-  i: integer;
+  LI: integer;
 begin
-  TSoundRoutines.S_StartSound(player.mo, Ord(sfx_shotgn));
-  TMobjBaseRoutines.P_SetMobjState(player.mo, S_PLAY_ATK2);
+  TSoundRoutines.S_StartSound(APlayer.mo, Ord(sfx_shotgn));
+  TMobjBaseRoutines.P_SetMobjState(APlayer.mo, S_PLAY_ATK2);
 
-  TWeaponLocalActions.P_SubtractAmmo(player, 1);
+  TWeaponLocalActions.P_SubtractAmmo(APlayer, 1);
 
-  TWeaponLocalActions.A_FireSomething(player, 0); // phares
+  TWeaponLocalActions.A_FireSomething(APlayer, 0); // phares
 
-  TCommonAttackActions.P_BulletSlope(player.mo);
+  TCommonAttackActions.P_BulletSlope(APlayer.mo);
 
-  for i := 0 to 6 do
-    TWeaponLocalActions.P_GunShot(player.mo, false);
+  for LI := 0 to 6 do
+    TWeaponLocalActions.P_GunShot(APlayer.mo, false);
 end;
 
 //==============================================================================
@@ -887,28 +887,28 @@ end;
 // A_FireShotgun2
 //
 //==============================================================================
-class procedure TDoomWeaponActions.A_FireShotgun2(player: Pplayer_t; psp: Ppspdef_t);
+class procedure TDoomWeaponActions.A_FireShotgun2(APlayer: Pplayer_t; APsp: Ppspdef_t);
 var
-  i: integer;
-  angle: angle_t;
-  damage: integer;
+  LI: integer;
+  LAngle: angle_t;
+  LDamage: integer;
 begin
-  TSoundRoutines.S_StartSound(player.mo, Ord(sfx_dshtgn));
-  TMobjBaseRoutines.P_SetMobjState(player.mo, S_PLAY_ATK2);
+  TSoundRoutines.S_StartSound(APlayer.mo, Ord(sfx_dshtgn));
+  TMobjBaseRoutines.P_SetMobjState(APlayer.mo, S_PLAY_ATK2);
 
-  TWeaponLocalActions.P_SubtractAmmo(player, 2);
+  TWeaponLocalActions.P_SubtractAmmo(APlayer, 2);
 
-  TWeaponLocalActions.A_FireSomething(player, 0); // phares
+  TWeaponLocalActions.A_FireSomething(APlayer, 0); // phares
 
-  TCommonAttackActions.P_BulletSlope(player.mo);
+  TCommonAttackActions.P_BulletSlope(APlayer.mo);
 
-  for i := 0 to 19 do
+  for LI := 0 to 19 do
   begin
-    damage := 5 * ((TEngineRandomRoutines.P_Random mod 3) + 1);
-    angle := player.mo.angle;
-    angle := angle + TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 19);
-    TMapBaseRoutines.P_LineAttack(player.mo, angle, MISSILERANGE,
-      TCommonAttackActions.bulletslope + TDelphiRoutines._SHL(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 5), damage);
+    LDamage := 5 * ((TEngineRandomRoutines.P_Random mod 3) + 1);
+    LAngle := APlayer.mo.angle;
+    LAngle := LAngle + TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 19);
+    TMapBaseRoutines.P_LineAttack(APlayer.mo, LAngle, MISSILERANGE,
+      TCommonAttackActions.bulletslope + TDelphiRoutines._SHL(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 5), LDamage);
   end;
 end;
 
@@ -917,22 +917,22 @@ end;
 // A_FireCGun
 //
 //==============================================================================
-class procedure TDoomWeaponActions.A_FireCGun(player: Pplayer_t; psp: Ppspdef_t);
+class procedure TDoomWeaponActions.A_FireCGun(APlayer: Pplayer_t; APsp: Ppspdef_t);
 begin
-  TSoundRoutines.S_StartSound(player.mo, Ord(sfx_pistol));
+  TSoundRoutines.S_StartSound(APlayer.mo, Ord(sfx_pistol));
 
-  if player.ammo[Ord(TItemsState.weaponinfo[Ord(player.readyweapon)].ammo)] = 0 then
+  if APlayer.ammo[Ord(TItemsState.weaponinfo[Ord(APlayer.readyweapon)].ammo)] = 0 then
     exit;
 
-  TMobjBaseRoutines.P_SetMobjState(player.mo, S_PLAY_ATK2);
+  TMobjBaseRoutines.P_SetMobjState(APlayer.mo, S_PLAY_ATK2);
 
-  TWeaponLocalActions.P_SubtractAmmo(player, 1);
+  TWeaponLocalActions.P_SubtractAmmo(APlayer, 1);
 
-  TWeaponLocalActions.A_FireSomething(player, TDelphiRoutines.pDiff(psp.state, @TInfoRoutines.states[Ord(S_CHAIN1)], SizeOf(state_t))); // phares
+  TWeaponLocalActions.A_FireSomething(APlayer, TDelphiRoutines.pDiff(APsp.state, @TInfoRoutines.states[Ord(S_CHAIN1)], SizeOf(state_t))); // phares
 
-  TCommonAttackActions.P_BulletSlope(player.mo);
+  TCommonAttackActions.P_BulletSlope(APlayer.mo);
 
-  TWeaponLocalActions.P_GunShot(player.mo, player.refire = 0);
+  TWeaponLocalActions.P_GunShot(APlayer.mo, APlayer.refire = 0);
 end;
 
 //==============================================================================
@@ -940,9 +940,9 @@ end;
 // A_Light1
 //
 //==============================================================================
-class procedure TDoomWeaponActions.A_Light1(player: Pplayer_t; psp: Ppspdef_t);
+class procedure TDoomWeaponActions.A_Light1(APlayer: Pplayer_t; APsp: Ppspdef_t);
 begin
-  player.extralight := 1;
+  APlayer.extralight := 1;
 end;
 
 //==============================================================================
@@ -950,9 +950,9 @@ end;
 // A_Light2
 //
 //==============================================================================
-class procedure TDoomWeaponActions.A_Light2(player: Pplayer_t; psp: Ppspdef_t);
+class procedure TDoomWeaponActions.A_Light2(APlayer: Pplayer_t; APsp: Ppspdef_t);
 begin
-  player.extralight := 2;
+  APlayer.extralight := 2;
 end;
 
 //==============================================================================
@@ -961,13 +961,13 @@ end;
 // Spawn a BFG explosion on every monster in view
 //
 //==============================================================================
-class procedure TDoomWeaponActions.A_BFGSpray(mo: Pmobj_t);
+class procedure TDoomWeaponActions.A_BFGSpray(AMo: Pmobj_t);
 var
-  i: integer;
-  j: integer;
-  damage: integer;
-  an: angle_t;
-  dan: angle_t;
+  LI: integer;
+  LJ: integer;
+  LDamage: integer;
+  LAn: angle_t;
+  LDan: angle_t;
 begin
   // offset angles from its attack angle
 { JVAL -> original code was: ---------------
@@ -975,27 +975,27 @@ begin
   begin
     an := mo.angle - ANG90 div 2 + (ANG90 div 40) * i;
 -----------------}
-  an := mo.angle - ANG90 div 2;
-  dan := ANG90 div 40;
-  for i := 0 to 39 do
+  LAn := AMo.angle - ANG90 div 2;
+  LDan := ANG90 div 40;
+  for LI := 0 to 39 do
   begin
-    an := an + dan;
+    LAn := LAn + LDan;
 
     // mo->target is the originator (player)
     //  of the missile
-    TMapBaseRoutines.P_AimLineAttack(mo.target, an, 16 * 64 * FRACUNIT);
+    TMapBaseRoutines.P_AimLineAttack(AMo.target, LAn, 16 * 64 * FRACUNIT);
 
-    if TMapAim.LineTarget = nil then
+    if not Assigned(TMapAim.LineTarget) then
       continue;
 
     TMobjBaseRoutines.P_SpawnMobj(
       TMapAim.LineTarget.x, TMapAim.LineTarget.y, TMapAim.LineTarget.z + TDelphiRoutines._SHR(TMapAim.LineTarget.height, 2), Ord(MT_EXTRABFG));
 
-    damage := 0;
-    for j := 0 to 14 do
-      damage := damage + (TEngineRandomRoutines.P_Random and 7) + 1;
+    LDamage := 0;
+    for LJ := 0 to 14 do
+      LDamage := LDamage + (TEngineRandomRoutines.P_Random and 7) + 1;
 
-    TInteractionRoutines.P_DamageMobj(TMapAim.LineTarget, mo.target, mo.target, damage);
+    TInteractionRoutines.P_DamageMobj(TMapAim.LineTarget, AMo.target, AMo.target, LDamage);
   end;
 end;
 
@@ -1004,9 +1004,9 @@ end;
 // A_BFGsound
 //
 //==============================================================================
-class procedure TDoomWeaponActions.A_BFGsound(player: Pplayer_t; psp: Ppspdef_t);
+class procedure TDoomWeaponActions.A_BFGsound(APlayer: Pplayer_t; APsp: Ppspdef_t);
 begin
-  TSoundRoutines.S_StartSound(player.mo, Ord(sfx_bfg));
+  TSoundRoutines.S_StartSound(APlayer.mo, Ord(sfx_bfg));
 end;
 
 //==============================================================================
@@ -1014,7 +1014,7 @@ end;
 // TPspriteGameRules.AfterMovePsprites
 //
 //==============================================================================
-class procedure TPspriteGameRules.AfterMovePsprites(const player: Pplayer_t);
+class procedure TPspriteGameRules.AfterMovePsprites(const APlayer: Pplayer_t);
 begin
 end;
 
@@ -1023,9 +1023,9 @@ end;
 // TPspriteGameRules.DropWeaponState
 //
 //==============================================================================
-class function TPspriteGameRules.DropWeaponState(const player: Pplayer_t): statenum_t;
+class function TPspriteGameRules.DropWeaponState(const APlayer: Pplayer_t): statenum_t;
 begin
-  result := statenum_t(TItemsState.weaponinfo[Ord(player.readyweapon)].downstate);
+  result := statenum_t(TItemsState.weaponinfo[Ord(APlayer.readyweapon)].downstate);
 end;
 
 //==============================================================================
@@ -1033,9 +1033,9 @@ end;
 // TPspriteGameRules.RaisedState
 //
 //==============================================================================
-class function TPspriteGameRules.RaisedState(const player: Pplayer_t): statenum_t;
+class function TPspriteGameRules.RaisedState(const APlayer: Pplayer_t): statenum_t;
 begin
-  result := statenum_t(TItemsState.weaponinfo[Ord(player.readyweapon)].readystate);
+  result := statenum_t(TItemsState.weaponinfo[Ord(APlayer.readyweapon)].readystate);
 end;
 
 //==============================================================================
@@ -1043,7 +1043,7 @@ end;
 // TPspriteGameRules.StaysLowered
 //
 //==============================================================================
-class function TPspriteGameRules.StaysLowered(const player: Pplayer_t): boolean;
+class function TPspriteGameRules.StaysLowered(const APlayer: Pplayer_t): boolean;
 begin
   result := false;
 end;
@@ -1053,11 +1053,11 @@ end;
 // TPspriteGameRules.AfterLowered
 //
 //==============================================================================
-class procedure TPspriteGameRules.AfterLowered(const player: Pplayer_t);
+class procedure TPspriteGameRules.AfterLowered(const APlayer: Pplayer_t);
 begin
   if TGameRoutines.G_PlayingEngineVersion >= VERSION207 then
-    if player.pendingweapon = wp_nochange then
-      player.pendingweapon := TWeaponLocalActions.P_SwitchWeaponMBF21(player);
+    if APlayer.pendingweapon = wp_nochange then
+      APlayer.pendingweapon := TWeaponLocalActions.P_SwitchWeaponMBF21(APlayer);
 end;
 
 //==============================================================================
@@ -1065,9 +1065,9 @@ end;
 // TPspriteGameRules.CheckSupplies
 //
 //==============================================================================
-class procedure TPspriteGameRules.CheckSupplies(const player: Pplayer_t);
+class procedure TPspriteGameRules.CheckSupplies(const APlayer: Pplayer_t);
 begin
-  TWeaponBaseActions.P_CheckAmmo(player);
+  TWeaponBaseActions.P_CheckAmmo(APlayer);
 end;
 
 end.

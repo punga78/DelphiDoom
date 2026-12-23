@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit st_lib;
+
+{$I Doom32.inc}
 
 interface
 
@@ -169,8 +169,8 @@ type
     ///   Initialises a number widget: position, digit patches, the watched value, the visibility flag and the maximum
     ///   digit width.
     /// </summary>
-    class procedure STlib_initNum(n: Pst_number_t; x, y: integer; pl: Ppatch_tPArray;
-      num: PInteger; _on: PBoolean; width: integer); static;
+    class procedure STlib_initNum(AN: Pst_number_t; AX, AY: integer; APl: Ppatch_tPArray;
+      ANum: PInteger; A_on: PBoolean; AWidth: integer); static;
 
     //==============================================================================
     //
@@ -178,7 +178,7 @@ type
     //
     //==============================================================================
     /// <summary>Redraws a number widget when it is switched on (optionally with transparency).</summary>
-    class procedure STlib_updateNum(n: Pst_number_t; transparent: boolean); static;
+    class procedure STlib_updateNum(AN: Pst_number_t; ATransparent: boolean); static;
 
     //==============================================================================
     // STlib_initPercent
@@ -187,8 +187,8 @@ type
     //
     //==============================================================================
     /// <summary>Initialises a percent widget: a three digit number widget followed by the percent sign patch.</summary>
-    class procedure STlib_initPercent(p: Pst_percent_t; x, y: integer; pl: Ppatch_tPArray;
-      num: PInteger; _on: PBoolean; percent: Ppatch_t); static;
+    class procedure STlib_initPercent(AP: Pst_percent_t; AX, AY: integer; APl: Ppatch_tPArray;
+      ANum: PInteger; A_on: PBoolean; APercent: Ppatch_t); static;
 
     //==============================================================================
     //
@@ -196,7 +196,7 @@ type
     //
     //==============================================================================
     /// <summary>Redraws a percent widget: on refresh draws the percent sign, then updates the number.</summary>
-    class procedure STlib_updatePercent(per: Pst_percent_t; refresh: boolean; transparent: boolean); static;
+    class procedure STlib_updatePercent(APer: Pst_percent_t; ARefresh: boolean; ATransparent: boolean); static;
 
     //==============================================================================
     // STlib_initMultIcon
@@ -208,8 +208,8 @@ type
     ///   Initialises a multiple icon widget (a set of patches chosen by an index value, like the weapon owned keys)
     ///   with its position, patches, watched index and visibility flag.
     /// </summary>
-    class procedure STlib_initMultIcon(i: Pst_multicon_t; x, y: integer; il: Ppatch_tPArray;
-      inum: PInteger; _on: PBoolean); static;
+    class procedure STlib_initMultIcon(AI: Pst_multicon_t; AX, AY: integer; AIl: Ppatch_tPArray;
+      AInum: PInteger; A_on: PBoolean); static;
 
     //==============================================================================
     //
@@ -220,7 +220,7 @@ type
     ///   Redraws a multiple icon widget when its index changed or a refresh is requested: erases the old icon area from
     ///   the background and draws the new patch.
     /// </summary>
-    class procedure STlib_updateMultIcon(mi: Pst_multicon_t; refresh: boolean); static;
+    class procedure STlib_updateMultIcon(AMi: Pst_multicon_t; ARefresh: boolean); static;
 
     //==============================================================================
     // STlib_initBinIcon
@@ -232,8 +232,8 @@ type
     ///   Initialises a binary icon widget (one patch shown or hidden by a boolean) with its position, patch, watched
     ///   value and visibility flag.
     /// </summary>
-    class procedure STlib_initBinIcon(b: Pst_binicon_t; x, y: integer; i: Ppatch_t;
-      val: PBoolean; _on: PBoolean); static;
+    class procedure STlib_initBinIcon(AB: Pst_binicon_t; AX, AY: integer; AI: Ppatch_t;
+      AVal: PBoolean; A_on: PBoolean); static;
 
     //==============================================================================
     //
@@ -244,7 +244,7 @@ type
     ///   Redraws a binary icon widget when its value changed or a refresh is requested: erases the old area, then draws
     ///   the patch if the value is true.
     /// </summary>
-    class procedure STlib_updateBinIcon(bi: Pst_binicon_t; refresh: boolean); static;
+    class procedure STlib_updateBinIcon(ABi: Pst_binicon_t; ARefresh: boolean); static;
 
     //==============================================================================
     //
@@ -256,7 +256,7 @@ type
     ///   Draws a patch in the status bar at the given position, shifting the coordinates for the wide status bar
     ///   layouts.
     /// </summary>
-    class procedure ST_DrawPatch(const x, y: Integer; const p: Ppatch_t); overload; static;
+    class procedure ST_DrawPatch(const AX, AY: Integer; const AP: Ppatch_t); overload; static;
 
     //==============================================================================
     //
@@ -268,7 +268,7 @@ type
     ///   Draws the patch given by lump number in the status bar at the given position, shifting the coordinates for the
     ///   wide status bar layouts.
     /// </summary>
-    class procedure ST_DrawPatch(const x, y: Integer; const lump: integer); overload; static;
+    class procedure ST_DrawPatch(const AX, AY: Integer; const ALump: integer); overload; static;
   end;
 
 
@@ -302,7 +302,7 @@ type
   /// </summary>
   TStatusLibLocalRoutines = class sealed
   public
-    class procedure STlib_drawNum(n: Pst_number_t; transparent: boolean); static;
+    class procedure STlib_drawNum(AN: Pst_number_t; ATransparent: boolean); static;
   end;
 
 //==============================================================================
@@ -312,10 +312,10 @@ type
 //==============================================================================
 class procedure TStatusLibRoutines.STlib_init;
 var
-  lump: integer;
+  LLump: integer;
 begin
-  lump := TWadRoutines.W_CheckNumForName('STTMINUS');
-  if lump = -1 then
+  LLump := TWadRoutines.W_CheckNumForName('STTMINUS');
+  if LLump = -1 then
     TGameDefState.oldversion := true;
 
   if TGameDefState.oldsharewareversion or TGameDefState.oldversion then
@@ -326,7 +326,7 @@ begin
     TStatusLibData.sttminus := TWadRoutines.W_CacheLumpName('STCFN046', PU_STATIC)
 {$ENDIF}
   else
-    TStatusLibData.sttminus := TWadRoutines.W_CacheLumpNum(lump, PU_STATIC);
+    TStatusLibData.sttminus := TWadRoutines.W_CacheLumpNum(LLump, PU_STATIC);
 end;
 
 //==============================================================================
@@ -335,16 +335,16 @@ end;
 // ?
 //
 //==============================================================================
-class procedure TStatusLibRoutines.STlib_initNum(n: Pst_number_t; x, y: integer; pl: Ppatch_tPArray;
-  num: PInteger; _on: PBoolean; width: integer);
+class procedure TStatusLibRoutines.STlib_initNum(AN: Pst_number_t; AX, AY: integer; APl: Ppatch_tPArray;
+  ANum: PInteger; A_on: PBoolean; AWidth: integer);
 begin
-  n.x := x;
-  n.y := y;
-  n.oldnum := 0;
-  n.width := width;
-  n.num := num;
-  n._on := _on;
-  n.p := pl;
+  AN.x := AX;
+  AN.y := AY;
+  AN.oldnum := 0;
+  AN.width := AWidth;
+  AN.num := ANum;
+  AN._on := A_on;
+  AN.p := APl;
 end;
 
 //==============================================================================
@@ -355,39 +355,39 @@ end;
 // Note: worth the trouble?
 //
 //==============================================================================
-class procedure TStatusLibLocalRoutines.STlib_drawNum(n: Pst_number_t; transparent: boolean);
+class procedure TStatusLibLocalRoutines.STlib_drawNum(AN: Pst_number_t; ATransparent: boolean);
 var
-  numdigits: integer;
-  num: integer;
-  w: integer;
-  h: integer;
-  x: integer;
-  neg: boolean;
+  LNumdigits: integer;
+  LNum: integer;
+  LW: integer;
+  LH: integer;
+  LX: integer;
+  LNeg: boolean;
 begin
-  numdigits := n.width;
-  num := n.num^;
+  LNumdigits := AN.width;
+  LNum := AN.num^;
 
-  w := n.p[0].width;
-  h := n.p[0].height;
+  LW := AN.p[0].width;
+  LH := AN.p[0].height;
 
-  n.oldnum := num;
+  AN.oldnum := LNum;
 
-  neg := num < 0;
+  LNeg := LNum < 0;
 
-  if neg then
+  if LNeg then
   begin
-    if (numdigits = 2) and (num < -9) then
-      num := -9
-    else if (numdigits = 3) and (num < -99) then
-      num := -99;
+    if (LNumdigits = 2) and (LNum < -9) then
+      LNum := -9
+    else if (LNumdigits = 3) and (LNum < -99) then
+      LNum := -99;
 
-    num := -num;
+    LNum := -LNum;
   end;
 
   // clear the area
-  x := n.x - numdigits * w;
+  LX := AN.x - LNumdigits * LW;
 
-  if n.y - ST_Y < 0 then
+  if AN.y - ST_Y < 0 then
     I_Error('STlib_drawNum() : n.y - ST_Y < 0');
 
 {  if transparent then
@@ -396,48 +396,48 @@ begin
     V_CopyRect(x, n.y - ST_Y, SCN_ST, w * numdigits, h, x, n.y, SCN_FG, true);}
 
   // if non-number, do not draw it
-  if num = TStatusLibRoutines.largeammo then
+  if LNum = TStatusLibRoutines.largeammo then
     exit;
 
-  x := n.x;
+  LX := AN.x;
 
   // in the special case of 0, you draw 0
-  if num = 0 then
-    TStatusLibRoutines.ST_DrawPatch(x - w, n.y - ST_Y, n.p[0]);
+  if LNum = 0 then
+    TStatusLibRoutines.ST_DrawPatch(LX - LW, AN.y - ST_Y, AN.p[0]);
 
   // draw the new number
-  while (num <> 0) and (numdigits <> 0) do
+  while (LNum <> 0) and (LNumdigits <> 0) do
   begin
-    x := x - w;
-    TStatusLibRoutines.ST_DrawPatch(x, n.y - ST_Y, n.p[num mod 10]);
-    num := num div 10;
-    dec(numdigits);
+    LX := LX - LW;
+    TStatusLibRoutines.ST_DrawPatch(LX, AN.y - ST_Y, AN.p[LNum mod 10]);
+    LNum := LNum div 10;
+    dec(LNumdigits);
   end;
 
   // draw a minus sign if necessary
-  if neg then
-    TStatusLibRoutines.ST_DrawPatch(x - 8, n.y - ST_Y, TStatusLibData.sttminus);
+  if LNeg then
+    TStatusLibRoutines.ST_DrawPatch(LX - 8, AN.y - ST_Y, TStatusLibData.sttminus);
 end;
 
 //==============================================================================
 // STlib_updateNum
 //
 //==============================================================================
-class procedure TStatusLibRoutines.STlib_updateNum(n: Pst_number_t; transparent: boolean);
+class procedure TStatusLibRoutines.STlib_updateNum(AN: Pst_number_t; ATransparent: boolean);
 begin
-  if n._on^ then
-    TStatusLibLocalRoutines.STlib_drawNum(n, transparent);
+  if AN._on^ then
+    TStatusLibLocalRoutines.STlib_drawNum(AN, ATransparent);
 end;
 
 //==============================================================================
 // STlib_initPercent
 //
 //==============================================================================
-class procedure TStatusLibRoutines.STlib_initPercent(p: Pst_percent_t; x, y: integer; pl: Ppatch_tPArray;
-  num: PInteger; _on: PBoolean; percent: Ppatch_t);
+class procedure TStatusLibRoutines.STlib_initPercent(AP: Pst_percent_t; AX, AY: integer; APl: Ppatch_tPArray;
+  ANum: PInteger; A_on: PBoolean; APercent: Ppatch_t);
 begin
-  STlib_initNum(@p.n, x, y, pl, num, _on, 3);
-  p.p := percent;
+  STlib_initNum(@AP.n, AX, AY, APl, ANum, A_on, 3);
+  AP.p := APercent;
 end;
 
 //==============================================================================
@@ -445,12 +445,12 @@ end;
 // STlib_updatePercent
 //
 //==============================================================================
-class procedure TStatusLibRoutines.STlib_updatePercent(per: Pst_percent_t; refresh: boolean;transparent: boolean);
+class procedure TStatusLibRoutines.STlib_updatePercent(APer: Pst_percent_t; ARefresh: boolean;ATransparent: boolean);
 begin
-  if refresh and per.n._on^ then
-    ST_DrawPatch(per.n.x, per.n.y - ST_Y, per.p);
+  if ARefresh and APer.n._on^ then
+    ST_DrawPatch(APer.n.x, APer.n.y - ST_Y, APer.p);
 
-  STlib_updateNum(@per.n, transparent);
+  STlib_updateNum(@APer.n, ATransparent);
 end;
 
 //==============================================================================
@@ -458,15 +458,15 @@ end;
 // STlib_initMultIcon
 //
 //==============================================================================
-class procedure TStatusLibRoutines.STlib_initMultIcon(i: Pst_multicon_t; x, y: integer; il: Ppatch_tPArray;
-  inum: PInteger; _on: PBoolean);
+class procedure TStatusLibRoutines.STlib_initMultIcon(AI: Pst_multicon_t; AX, AY: integer; AIl: Ppatch_tPArray;
+  AInum: PInteger; A_on: PBoolean);
 begin
-  i.x := x;
-  i.y := y;
-  i.oldinum := -1;
-  i.inum := inum;
-  i._on := _on;
-  i.p := il;
+  AI.x := AX;
+  AI.y := AY;
+  AI.oldinum := -1;
+  AI.inum := AInum;
+  AI._on := A_on;
+  AI.p := AIl;
 end;
 
 //==============================================================================
@@ -474,22 +474,22 @@ end;
 // STlib_updateMultIcon
 //
 //==============================================================================
-class procedure TStatusLibRoutines.STlib_updateMultIcon(mi: Pst_multicon_t; refresh: boolean);
+class procedure TStatusLibRoutines.STlib_updateMultIcon(AMi: Pst_multicon_t; ARefresh: boolean);
 var
-  y: integer;
+  LY: integer;
 begin
-  if mi._on^ and ((mi.oldinum <> mi.inum^) or refresh) and (mi.inum^ <> -1) then
+  if AMi._on^ and ((AMi.oldinum <> AMi.inum^) or ARefresh) and (AMi.inum^ <> -1) then
   begin
-    if mi.oldinum <> -1 then
+    if AMi.oldinum <> -1 then
     begin
-      y := mi.y - mi.p[mi.oldinum].topoffset;
+      LY := AMi.y - AMi.p[AMi.oldinum].topoffset;
 
-      if y - ST_Y < 0 then
+      if LY - ST_Y < 0 then
         I_Error('STlib_updateMultIcon(): y - ST_Y < 0');
 
     end;
-    ST_DrawPatch(mi.x, mi.y - ST_Y, mi.p[mi.inum^]);
-    mi.oldinum := mi.inum^;
+    ST_DrawPatch(AMi.x, AMi.y - ST_Y, AMi.p[AMi.inum^]);
+    AMi.oldinum := AMi.inum^;
   end;
 end;
 
@@ -498,15 +498,15 @@ end;
 // STlib_initBinIcon
 //
 //==============================================================================
-class procedure TStatusLibRoutines.STlib_initBinIcon(b: Pst_binicon_t; x, y: integer; i: Ppatch_t;
-  val: PBoolean; _on: PBoolean);
+class procedure TStatusLibRoutines.STlib_initBinIcon(AB: Pst_binicon_t; AX, AY: integer; AI: Ppatch_t;
+  AVal: PBoolean; A_on: PBoolean);
 begin
-  b.x := x;
-  b.y := y;
-  b.oldval := false;
-  b.val := val;
-  b._on := _on;
-  b.p := i;
+  AB.x := AX;
+  AB.y := AY;
+  AB.oldval := false;
+  AB.val := AVal;
+  AB._on := A_on;
+  AB.p := AI;
 end;
 
 //==============================================================================
@@ -514,21 +514,21 @@ end;
 // STlib_updateBinIcon
 //
 //==============================================================================
-class procedure TStatusLibRoutines.STlib_updateBinIcon(bi: Pst_binicon_t; refresh: boolean);
+class procedure TStatusLibRoutines.STlib_updateBinIcon(ABi: Pst_binicon_t; ARefresh: boolean);
 var
-  y: integer;
+  LY: integer;
 begin
-  if bi._on^ and ((bi.oldval <> bi.val^) or refresh) then
+  if ABi._on^ and ((ABi.oldval <> ABi.val^) or ARefresh) then
   begin
-    y := bi.y - bi.p.topoffset;
+    LY := ABi.y - ABi.p.topoffset;
 
-    if y - ST_Y < 0 then
+    if LY - ST_Y < 0 then
       I_Error('STlib_updateBinIcon(): y - ST_Y < 0');
 
-    if bi.val^ then
-      ST_DrawPatch(bi.x, bi.y - ST_Y, bi.p);
+    if ABi.val^ then
+      ST_DrawPatch(ABi.x, ABi.y - ST_Y, ABi.p);
 
-    bi.oldval := bi.val^;
+    ABi.oldval := ABi.val^;
   end;
 end;
 
@@ -538,26 +538,26 @@ end;
 //  Draws status bar patches, depending on 426x200 or 320x200 statusbar width
 //
 //==============================================================================
-class procedure TStatusLibRoutines.ST_DrawPatch(const x, y: Integer; const p: Ppatch_t);
+class procedure TStatusLibRoutines.ST_DrawPatch(const AX, AY: Integer; const AP: Ppatch_t);
 var
-  x1: integer;
+  LX1: integer;
 begin
   if TStatusLibRoutines.wide_stbar = 426 then
   begin
     if TStatusBarRoutines.st_drawoptions = stdo_small then
     begin
-      if x < 160 then
-        x1 := x
+      if AX < 160 then
+        LX1 := AX
       else
-        x1 := 426 - (320 - x);
+        LX1 := 426 - (320 - AX);
 
-      TVideoRoutines.V_DrawPatch(x1, y, SCN_ST426, p, false);
+      TVideoRoutines.V_DrawPatch(LX1, AY, SCN_ST426, AP, false);
     end
     else
-      TVideoRoutines.V_DrawPatch(x + (426 - 320) div 2, y, SCN_ST426, p, false);
+      TVideoRoutines.V_DrawPatch(AX + (426 - 320) div 2, AY, SCN_ST426, AP, false);
   end
   else
-    TVideoRoutines.V_DrawPatch(x, y, SCN_ST, p, false);
+    TVideoRoutines.V_DrawPatch(AX, AY, SCN_ST, AP, false);
 end;
 
 //==============================================================================
@@ -566,13 +566,13 @@ end;
 //  Draws status bar patches, depending on 426x200 or 320x200 statusbar width
 //
 //==============================================================================
-class procedure TStatusLibRoutines.ST_DrawPatch(const x, y: Integer; const lump: integer);
+class procedure TStatusLibRoutines.ST_DrawPatch(const AX, AY: Integer; const ALump: integer);
 var
-  p: Ppatch_t;
+  LP: Ppatch_t;
 begin
-  p := TWadRoutines.W_CacheLumpNum(lump, PU_STATIC);
-  ST_DrawPatch(x, y, p);
-  TZoneRoutines.Z_ChangeTag(p, PU_CACHE);
+  LP := TWadRoutines.W_CacheLumpNum(ALump, PU_STATIC);
+  ST_DrawPatch(AX, AY, LP);
+  TZoneRoutines.Z_ChangeTag(LP, PU_CACHE);
 end;
 
 end.

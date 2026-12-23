@@ -6,8 +6,9 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
 unit DelphiDoom.Engine.Level.VanillaNodes;
+
+{$I Doom32.inc}
 
 interface
 
@@ -177,7 +178,7 @@ begin
     LoadNodes(AMapLump + Ord(ML_NODES));
   if TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(AMapLump + Ord(ML_SEGS))) = 'SEGS' then
     LoadSegs(AMapLump + Ord(ML_SEGS));
-  TSetupBaseRoutines.hasvanillanodes := (TSetupBaseRoutines.vanillasubsectors <> nil) and (TSetupBaseRoutines.vanillanodes <> nil) and (TSetupBaseRoutines.vanillasegs <> nil);
+  TSetupBaseRoutines.hasvanillanodes := (Assigned(TSetupBaseRoutines.vanillasubsectors)) and (Assigned(TSetupBaseRoutines.vanillanodes)) and (Assigned(TSetupBaseRoutines.vanillasegs));
 end;
 
 end.

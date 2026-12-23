@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit p_doors;
+
+{$I Doom32.inc}
 
 interface
 
@@ -63,7 +63,7 @@ type
     ///   Thinker of a vertical door: moves the ceiling for the current state (opening, waiting, closing) and removes
     ///   the thinker when the door finished.
     /// </summary>
-    class procedure T_VerticalDoor(door: Pvldoor_t); static;
+    class procedure T_VerticalDoor(ADoor: Pvldoor_t); static;
 
     //==============================================================================
     //
@@ -74,7 +74,7 @@ type
     ///   Triggers a locked door (blue, red or yellow key): opens it only when the player thing holds the required key,
     ///   otherwise shows the message and plays the no-way sound; monsters cannot open it.
     /// </summary>
-    class function EV_DoLockedDoor(line: Pline_t; _type: vldoor_e; thing: Pmobj_t): integer; static;
+    class function EV_DoLockedDoor(ALine: Pline_t; A_type: vldoor_e; AThing: Pmobj_t): integer; static;
 
     //==============================================================================
     //
@@ -85,7 +85,7 @@ type
     ///   Starts a door of the given type (open, close, normal, blazing and their variants) in every sector with the tag
     ///   of the line; returns 1 when at least one door was started.
     /// </summary>
-    class function EV_DoDoor(line: Pline_t; _type: vldoor_e): integer; static;
+    class function EV_DoDoor(ALine: Pline_t; A_type: vldoor_e): integer; static;
 
     //==============================================================================
     //
@@ -96,7 +96,7 @@ type
     ///   Handles the use of a manual door line: checks the keys for the locked types, reverses a moving door or creates
     ///   a new door thinker of the type of the line special.
     /// </summary>
-    class procedure EV_VerticalDoor(line: Pline_t; thing: Pmobj_t); static;
+    class procedure EV_VerticalDoor(ALine: Pline_t; AThing: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -104,7 +104,7 @@ type
     //
     //==============================================================================
     /// <summary>Spawns a door thinker that closes the sector after 30 seconds (sector special 10).</summary>
-    class procedure P_SpawnDoorCloseIn30(sec: Psector_t); static;
+    class procedure P_SpawnDoorCloseIn30(ASec: Psector_t); static;
 
     //==============================================================================
     //
@@ -112,7 +112,7 @@ type
     //
     //==============================================================================
     /// <summary>Spawns a door thinker that opens the sector after 5 minutes (sector special 14).</summary>
-    class procedure P_SpawnDoorRaiseIn5Mins(sec: Psector_t; secnum: integer); static;
+    class procedure P_SpawnDoorRaiseIn5Mins(ASec: Psector_t; ASecnum: integer); static;
   end;
 
 implementation
@@ -136,13 +136,13 @@ uses
 // T_VerticalDoor
 //
 //==============================================================================
-class procedure TDoorRoutines.T_VerticalDoor(door: Pvldoor_t);
+class procedure TDoorRoutines.T_VerticalDoor(ADoor: Pvldoor_t);
 begin
   // the state machine of the door is in IdTech1\Thinkers (DelphiDoom.Thinkers.Door.*)
-  if TDoorThinkerRoutines.DoorTickClassic(door) then
+  if TDoorThinkerRoutines.DoorTickClassic(ADoor) then
   begin
-    door.sector.ceilingdata := nil;
-    TTickRoutines.P_RemoveThinker(@door.thinker); // unlink and free
+    ADoor.sector.ceilingdata := nil;
+    TTickRoutines.P_RemoveThinker(@ADoor.thinker); // unlink and free
   end;
 end;
 
@@ -152,27 +152,27 @@ end;
 // Move a locked door up/down
 //
 //==============================================================================
-class function TDoorRoutines.EV_DoLockedDoor(line: Pline_t; _type: vldoor_e; thing: Pmobj_t): integer;
+class function TDoorRoutines.EV_DoLockedDoor(ALine: Pline_t; A_type: vldoor_e; AThing: Pmobj_t): integer;
 var
-  p: Pplayer_t;
+  LP: Pplayer_t;
 begin
-  p := thing.player;
+  LP := AThing.player;
 
   // only players can open locked doors
-  if p = nil then
+  if not Assigned(LP) then
   begin
     result := 0;
     exit;
   end;
 
-  case line.special of
+  case ALine.special of
     99,  // Blue Lock
    133:
       begin
-        if (not p.cards[Ord(it_bluecard)]) and
-           (not p.cards[Ord(it_blueskull)]) then
+        if (not LP.cards[Ord(it_bluecard)]) and
+           (not LP.cards[Ord(it_blueskull)]) then
         begin
-          p._message := ShortString(TDoomTexts.PD_BLUEO);
+          LP._message := ShortString(TDoomTexts.PD_BLUEO);
           TSoundRoutines.S_StartSound(nil, Ord(sfx_oof));
           result := 0;
           exit;
@@ -182,10 +182,10 @@ begin
    134, // Red Lock
    135:
       begin
-        if (not p.cards[Ord(it_redcard)]) and
-           (not p.cards[Ord(it_redskull)]) then
+        if (not LP.cards[Ord(it_redcard)]) and
+           (not LP.cards[Ord(it_redskull)]) then
         begin
-          p._message := ShortString(TDoomTexts.PD_REDO);
+          LP._message := ShortString(TDoomTexts.PD_REDO);
           TSoundRoutines.S_StartSound(nil, Ord(sfx_oof));
           result := 0;
           exit;
@@ -195,10 +195,10 @@ begin
    136,  // Yellow Lock
    137:
       begin
-        if (not p.cards[Ord(it_yellowcard)]) and
-           (not p.cards[Ord(it_yellowskull)]) then
+        if (not LP.cards[Ord(it_yellowcard)]) and
+           (not LP.cards[Ord(it_yellowskull)]) then
         begin
-          p._message := ShortString(TDoomTexts.PD_YELLOWO);
+          LP._message := ShortString(TDoomTexts.PD_YELLOWO);
           TSoundRoutines.S_StartSound(nil, Ord(sfx_oof));
           result := 0;
           exit;
@@ -206,7 +206,7 @@ begin
       end;
   end;
 
-  result := EV_DoDoor(line, _type);
+  result := EV_DoDoor(ALine, A_type);
 end;
 
 //==============================================================================
@@ -214,39 +214,39 @@ end;
 // EV_DoDoor
 //
 //==============================================================================
-class function TDoorRoutines.EV_DoDoor(line: Pline_t; _type: vldoor_e): integer;
+class function TDoorRoutines.EV_DoDoor(ALine: Pline_t; A_type: vldoor_e): integer;
 var
-  initial: boolean;
-  secnum: integer;
-  sec: Psector_t;
-  door: Pvldoor_t;
+  LInitial: boolean;
+  LSecnum: integer;
+  LSec: Psector_t;
+  LDoor: Pvldoor_t;
 begin
-  secnum := -1;
+  LSecnum := -1;
   result := 0;
 
-  initial := true;
-  while (secnum >= 0) or initial do
+  LInitial := true;
+  while (LSecnum >= 0) or LInitial do
   begin
-    initial := false;
-    secnum := TSpecBaseRoutines.P_FindSectorFromLineTag(line, secnum);
-    if secnum < 0 then
+    LInitial := false;
+    LSecnum := TSpecBaseRoutines.P_FindSectorFromLineTag(ALine, LSecnum);
+    if LSecnum < 0 then
       break;
 
-    sec := @TSetupBaseRoutines.sectors[secnum];
-    if TSectorSearchRoutines.P_SectorActive(ceiling_special, sec) then
+    LSec := @TSetupBaseRoutines.sectors[LSecnum];
+    if TSectorSearchRoutines.P_SectorActive(ceiling_special, LSec) then
       continue;
 
     // new door thinker
     result := 1;
-    door := TZoneRoutines.Z_Malloc(SizeOf(vldoor_t), PU_LEVSPEC, nil);
-    TTickRoutines.P_AddThinker(@door.thinker);
-    sec.ceilingdata := door;
+    LDoor := TZoneRoutines.Z_Malloc(SizeOf(vldoor_t), PU_LEVSPEC, nil);
+    TTickRoutines.P_AddThinker(@LDoor.thinker);
+    LSec.ceilingdata := LDoor;
 
-    door.thinker._function.acp1 := @T_VerticalDoor;
-    door.sector := sec;
-    door.line := nil;
+    LDoor.thinker._function.acp1 := @T_VerticalDoor;
+    LDoor.sector := LSec;
+    LDoor.line := nil;
     // direction, top, speed and sound of the kind: IdTech1\Thinkers
-    TDoorThinkerRoutines.DoorInitTagged(door, _type, VDOORSPEED, VDOORWAIT, false);
+    TDoorThinkerRoutines.DoorInitTagged(LDoor, A_type, VDOORSPEED, VDOORWAIT, false);
   end;
 end;
 
@@ -255,58 +255,58 @@ end;
 // EV_VerticalDoor : open a door manually, no tag value
 //
 //==============================================================================
-class procedure TDoorRoutines.EV_VerticalDoor(line: Pline_t; thing: Pmobj_t);
+class procedure TDoorRoutines.EV_VerticalDoor(ALine: Pline_t; AThing: Pmobj_t);
 var
-  player: Pplayer_t;
-  sec: Psector_t;
-  door: Pvldoor_t;
-  plat: Pplat_t;
-  sd: integer;
-  action: TDoorRetrigger;
+  LPlayer: Pplayer_t;
+  LSec: Psector_t;
+  LDoor: Pvldoor_t;
+  LPlat: Pplat_t;
+  LSd: integer;
+  LAction: TDoorRetrigger;
 begin
   // Check for locks
-  player := thing.player;
+  LPlayer := AThing.player;
 
-  case line.special of
+  case ALine.special of
     26, // Blue Lock
     32:
       begin
-        if player = nil then
+        if not Assigned(LPlayer) then
           exit;
 
-        if not player.cards[Ord(it_bluecard)] and
-           not player.cards[Ord(it_blueskull)] then
+        if not LPlayer.cards[Ord(it_bluecard)] and
+           not LPlayer.cards[Ord(it_blueskull)] then
         begin
-          player._message := ShortString(TDoomTexts.PD_BLUEK);
-          TSoundRoutines.S_StartSound(player.mo, Ord(sfx_oof));
+          LPlayer._message := ShortString(TDoomTexts.PD_BLUEK);
+          TSoundRoutines.S_StartSound(LPlayer.mo, Ord(sfx_oof));
           exit;
         end;
       end;
     27, // Yellow Lock
     34:
       begin
-        if player = nil then
+        if not Assigned(LPlayer) then
           exit;
 
-        if not player.cards[Ord(it_yellowcard)] and
-           not player.cards[Ord(it_yellowskull)] then
+        if not LPlayer.cards[Ord(it_yellowcard)] and
+           not LPlayer.cards[Ord(it_yellowskull)] then
         begin
-          player._message := ShortString(TDoomTexts.PD_YELLOWK);
-          TSoundRoutines.S_StartSound(player.mo, Ord(sfx_oof));
+          LPlayer._message := ShortString(TDoomTexts.PD_YELLOWK);
+          TSoundRoutines.S_StartSound(LPlayer.mo, Ord(sfx_oof));
           exit;
         end;
       end;
     28, // Red Lock
     33:
       begin
-        if player = nil then
+        if not Assigned(LPlayer) then
           exit;
 
-        if not player.cards[Ord(it_redcard)] and
-           not player.cards[Ord(it_redskull)] then
+        if not LPlayer.cards[Ord(it_redcard)] and
+           not LPlayer.cards[Ord(it_redskull)] then
         begin
-          player._message := ShortString(TDoomTexts.PD_REDK);
-          TSoundRoutines.S_StartSound(player.mo, Ord(sfx_oof));
+          LPlayer._message := ShortString(TDoomTexts.PD_REDK);
+          TSoundRoutines.S_StartSound(LPlayer.mo, Ord(sfx_oof));
           exit;
         end;
       end;
@@ -314,36 +314,36 @@ begin
 
   // if the sector has an active thinker, use it
 
-  sd := line.sidenum[1];
+  LSd := ALine.sidenum[1];
 
   // if the wrong side of door is pushed, give oof sound
-  if sd = -1 then
+  if LSd = -1 then
   begin
-    if player <> nil then                     // JVAL: 20210203
-      TSoundRoutines.S_StartSound(player.mo, Ord(sfx_oof));  // killough 3/20/98
+    if Assigned(LPlayer) then                     // JVAL: 20210203
+      TSoundRoutines.S_StartSound(LPlayer.mo, Ord(sfx_oof));  // killough 3/20/98
     exit;
   end;
 
   // back sides
-  sec := TSetupBaseRoutines.sides[sd].sector;
+  LSec := TSetupBaseRoutines.sides[LSd].sector;
 
-  if TSectorSearchRoutines.P_SectorActive(ceiling_special, sec) then
+  if TSectorSearchRoutines.P_SectorActive(ceiling_special, LSec) then
   begin
-    door := sec.ceilingdata;
-    if TDoorThinkerRoutines.DoorRetrigger(line.special, door.direction, thing.player <> nil, false, action) then
+    LDoor := LSec.ceilingdata;
+    if TDoorThinkerRoutines.DoorRetrigger(ALine.special, LDoor.direction, Assigned(AThing.player), false, LAction) then
     begin
-      case action of
+      case LAction of
         TDoorRetrigger.GoUp:
-          door.direction := 1; // go back up
+          LDoor.direction := 1; // go back up
         TDoorRetrigger.GoDown:
           begin
             // JVAL: 20210203 - From chocolate-doom
             // When is a door not a door?
             // In Vanilla, door->direction is set, even though
             // "specialdata" might not actually point at a door.
-            if @door.thinker._function.acp1 = @ T_VerticalDoor then
-              door.direction := -1  // start going down immediately
-            else if @door.thinker._function.acp1 = @TPlatRoutines.T_PlatRaise then
+            if @LDoor.thinker._function.acp1 = @ T_VerticalDoor then
+              LDoor.direction := -1  // start going down immediately
+            else if @LDoor.thinker._function.acp1 = @TPlatRoutines.T_PlatRaise then
             begin
               // Erm, this is a plat, not a door.
               // This notably causes a problem in ep1-0500.lmp where
@@ -351,8 +351,8 @@ begin
               // doesn't open on 64-bit.
               // The direction field in vldoor_t corresponds to the wait
               // field in plat_t.  Let's set that to -1 instead.
-              plat := sec.ceilingdata;
-              plat.wait := -1;
+              LPlat := LSec.ceilingdata;
+              LPlat.wait := -1;
             end;
           end;
       end;
@@ -361,17 +361,17 @@ begin
   end;
 
   // new door thinker
-  door := TZoneRoutines.Z_Malloc(SizeOf(vldoor_t), PU_LEVSPEC, nil);
-  TTickRoutines.P_AddThinker(@door.thinker);
-  sec.ceilingdata := door;
-  door.thinker._function.acp1 := @T_VerticalDoor;
-  door.sector := sec;
-  door.line := nil;
+  LDoor := TZoneRoutines.Z_Malloc(SizeOf(vldoor_t), PU_LEVSPEC, nil);
+  TTickRoutines.P_AddThinker(@LDoor.thinker);
+  LSec.ceilingdata := LDoor;
+  LDoor.thinker._function.acp1 := @T_VerticalDoor;
+  LDoor.sector := LSec;
+  LDoor.line := nil;
 
   // kind, speed, top and sound (blazing doors and locked doors have their own)
   // of the special of the line: IdTech1\Thinkers
-  if TDoorThinkerRoutines.DoorInitManual(door, line.special, VDOORSPEED, VDOORWAIT, false) then
-    line.special := 0;
+  if TDoorThinkerRoutines.DoorInitManual(LDoor, ALine.special, VDOORSPEED, VDOORWAIT, false) then
+    ALine.special := 0;
 end;
 
 //==============================================================================
@@ -380,21 +380,21 @@ end;
 // Spawn a door that closes after 30 seconds
 //
 //==============================================================================
-class procedure TDoorRoutines.P_SpawnDoorCloseIn30(sec: Psector_t);
+class procedure TDoorRoutines.P_SpawnDoorCloseIn30(ASec: Psector_t);
 var
-  door: Pvldoor_t;
+  LDoor: Pvldoor_t;
 begin
-  door := TZoneRoutines.Z_Malloc(SizeOf(vldoor_t), PU_LEVSPEC, nil);
+  LDoor := TZoneRoutines.Z_Malloc(SizeOf(vldoor_t), PU_LEVSPEC, nil);
 
-  TTickRoutines.P_AddThinker(@door.thinker);
+  TTickRoutines.P_AddThinker(@LDoor.thinker);
 
-  sec.ceilingdata := door;
-  sec.special := 0;
+  ASec.ceilingdata := LDoor;
+  ASec.special := 0;
 
-  door.thinker._function.acp1 := @T_VerticalDoor;
-  door.sector := sec;
-  door.line := nil; // remember line that triggered us
-  TDoorThinkerRoutines.DoorInitCloseIn30(door);
+  LDoor.thinker._function.acp1 := @T_VerticalDoor;
+  LDoor.sector := ASec;
+  LDoor.line := nil; // remember line that triggered us
+  TDoorThinkerRoutines.DoorInitCloseIn30(LDoor);
 end;
 
 //==============================================================================
@@ -403,21 +403,21 @@ end;
 // Spawn a door that opens after 5 minutes
 //
 //==============================================================================
-class procedure TDoorRoutines.P_SpawnDoorRaiseIn5Mins(sec: Psector_t; secnum: integer);
+class procedure TDoorRoutines.P_SpawnDoorRaiseIn5Mins(ASec: Psector_t; ASecnum: integer);
 var
-  door: Pvldoor_t;
+  LDoor: Pvldoor_t;
 begin
-  door := TZoneRoutines.Z_Malloc(SizeOf(vldoor_t), PU_LEVSPEC, nil);
+  LDoor := TZoneRoutines.Z_Malloc(SizeOf(vldoor_t), PU_LEVSPEC, nil);
 
-  TTickRoutines.P_AddThinker(@door.thinker);
+  TTickRoutines.P_AddThinker(@LDoor.thinker);
 
-  sec.ceilingdata := door;
-  sec.special := 0;
+  ASec.ceilingdata := LDoor;
+  ASec.special := 0;
 
-  door.thinker._function.acp1 := @T_VerticalDoor;
-  door.sector := sec;
-  door.line := nil; // remember line that triggered us
-  TDoorThinkerRoutines.DoorInitRaiseIn5Mins(door);
+  LDoor.thinker._function.acp1 := @T_VerticalDoor;
+  LDoor.sector := ASec;
+  LDoor.line := nil; // remember line that triggered us
+  TDoorThinkerRoutines.DoorInitRaiseIn5Mins(LDoor);
 end;
 
 end.

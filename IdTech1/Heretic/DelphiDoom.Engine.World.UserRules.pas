@@ -7,8 +7,9 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
 unit DelphiDoom.Engine.World.UserRules;
+
+{$I Doom32.inc}
 
 interface
 
@@ -42,55 +43,55 @@ type
       GuardsNilMobj = False;
 
     /// <summary>Sets onground, the state of the player towards the floor</summary>
-    class procedure SetOnGround(const player: Pplayer_t); static;
+    class procedure SetOnGround(const APlayer: Pplayer_t); static;
     /// <summary>The sector or the map forbids the jump</summary>
     class function MapNoJump: boolean; static;
     /// <summary>The sector or the map forbids the crouch</summary>
     class function MapNoCrouch: boolean; static;
     /// <summary>The movement of the player for the commands of the tic (thrust, flight, the running state)</summary>
-    class procedure MoveByCommand(const player: Pplayer_t; const cmd: Pticcmd_t; const cmd_jump, cmd_crouch: byte); static;
+    class procedure MoveByCommand(const APlayer: Pplayer_t; const ACmd: Pticcmd_t; const ACmd_jump, ACmd_crouch: byte); static;
     /// <summary>The look up and down of the command</summary>
-    class function LookUpDown(const cmd: Pticcmd_t): integer; static; inline;
+    class function LookUpDown(const ACmd: Pticcmd_t): integer; static; inline;
     /// <summary>The player turns to a target: the look commands only center the view (Doom, Strife)</summary>
-    class function AimsAtTarget(const player: Pplayer_t): boolean; static; inline;
+    class function AimsAtTarget(const APlayer: Pplayer_t): boolean; static; inline;
     /// <summary>What comes after the movement and the look (Heretic, Hexen: the flight)</summary>
-    class procedure AfterMove(const player: Pplayer_t; const cmd: Pticcmd_t); static;
+    class procedure AfterMove(const APlayer: Pplayer_t; const ACmd: Pticcmd_t); static;
     /// <summary>The slot of the inventory has nothing in it (Hexen only checks: a safety)</summary>
-    class function SlotIsEmpty(const player: Pplayer_t; const slot: integer): boolean; static;
+    class function SlotIsEmpty(const APlayer: Pplayer_t; const ASlot: integer): boolean; static;
     /// <summary>The artifact slot that the compaction left free is cleared (Hexen)</summary>
-    class procedure ClearFreedSlot(const player: Pplayer_t); static;
+    class procedure ClearFreedSlot(const APlayer: Pplayer_t); static;
     /// <summary>
     ///   Death handling hook of Heretic's player rules; it does nothing because Heretic uses the common death logic.
     /// </summary>
-    class procedure DeathThink(player: Pplayer_t); static;
+    class procedure DeathThink(APlayer: Pplayer_t); static;
     /// <summary>The player thinker (called every tic for every player)</summary>
-    class procedure PlayerThink(player: Pplayer_t); static;
+    class procedure PlayerThink(APlayer: Pplayer_t); static;
     /// <summary>What the player does before the move (Doom, Strife: turn towards a target; Heretic: the chicken)</summary>
-    class procedure BeforeMove(const player: Pplayer_t); static;
+    class procedure BeforeMove(const APlayer: Pplayer_t); static;
     /// <summary>What comes after the special sectors (Heretic: the artifacts; Strife: the breath and the inventory)</summary>
-    class procedure AfterSector(const player: Pplayer_t; const cmd: Pticcmd_t); static;
+    class procedure AfterSector(const APlayer: Pplayer_t; const ACmd: Pticcmd_t); static;
     /// <summary>The change of the weapon the buttons ask for</summary>
-    class procedure ChangeWeapon(const player: Pplayer_t; const cmd: Pticcmd_t); static;
+    class procedure ChangeWeapon(const APlayer: Pplayer_t; const ACmd: Pticcmd_t); static;
     /// <summary>What comes before the use of the lines (Strife: the dialogs)</summary>
-    class procedure BeforeUseLines(const player: Pplayer_t); static;
+    class procedure BeforeUseLines(const APlayer: Pplayer_t); static;
     /// <summary>What comes before the weapon sprites move (Heretic: the chicken counter)</summary>
-    class procedure BeforePsprites(const player: Pplayer_t); static;
+    class procedure BeforePsprites(const APlayer: Pplayer_t); static;
     /// <summary>The counters of the powers and of the screen effects</summary>
-    class procedure CountDown(const player: Pplayer_t); static;
+    class procedure CountDown(const APlayer: Pplayer_t); static;
     /// <summary>The colormap of the view</summary>
-    class procedure Colormap(const player: Pplayer_t); static;
+    class procedure Colormap(const APlayer: Pplayer_t); static;
     /// <summary>The last thing of the thinker (Doom: the breath of the player)</summary>
-    class procedure AtEnd(const player: Pplayer_t); static;
+    class procedure AtEnd(const APlayer: Pplayer_t); static;
     /// <summary>The thrust of P_Thrust: Heretic and Hexen weaken it on ice and keep it when flying</summary>
-    class function ThrustMove(const player: Pplayer_t; const move: fixed_t): fixed_t; static;
+    class function ThrustMove(const APlayer: Pplayer_t; const AMove: fixed_t): fixed_t; static;
     /// <summary>The bob of a player that flies is fixed (Heretic, Hexen)</summary>
-    class function FlyBobs(const player: Pplayer_t): boolean; static; inline;
+    class function FlyBobs(const APlayer: Pplayer_t): boolean; static; inline;
     /// <summary>The player is a chicken (Heretic) or a pig (Hexen): no crouch, lower view</summary>
-    class function IsMorphed(const player: Pplayer_t): boolean; static; inline;
+    class function IsMorphed(const APlayer: Pplayer_t): boolean; static; inline;
     /// <summary>What a game does to the view height before the ceiling clamp (feet in water)</summary>
-    class procedure AdjustViewZ(const player: Pplayer_t); static; inline;
+    class procedure AdjustViewZ(const APlayer: Pplayer_t); static; inline;
     /// <summary>What a game does to the view height after the ceiling clamp (the floor clamp)</summary>
-    class procedure ClampViewZ(const player: Pplayer_t); static; inline;
+    class procedure ClampViewZ(const APlayer: Pplayer_t); static; inline;
   end;
 
 type
@@ -109,7 +110,7 @@ type
     ///   Uses the artifact of the given type from the player's inventory and removes one from the slot if it was
     ///   actually used.
     /// </summary>
-    class procedure P_PlayerUseArtifact(player: Pplayer_t; arti: artitype_t); static;
+    class procedure P_PlayerUseArtifact(APlayer: Pplayer_t; AArti: artitype_t); static;
 
     //==============================================================================
     //
@@ -120,7 +121,7 @@ type
     ///   Turns a chicken player back into a normal player at the same position if there is room; returns False when
     ///   blocked.
     /// </summary>
-    class function P_UndoPlayerChicken(player: Pplayer_t): boolean; static;
+    class function P_UndoPlayerChicken(APlayer: Pplayer_t): boolean; static;
 
     //==============================================================================
     //
@@ -131,7 +132,7 @@ type
     ///   Applies the effect of an artifact (invulnerability, health, fly, torch, bombs, tome of power and so on);
     ///   returns False when it cannot be used.
     /// </summary>
-    class function P_UseArtifact(player: Pplayer_t; arti: artitype_t): boolean; static;
+    class function P_UseArtifact(APlayer: Pplayer_t; AArti: artitype_t): boolean; static;
   end;
 
 
@@ -184,8 +185,8 @@ type
   /// </summary>
   TUserLocalRoutines = class sealed
   public
-    class procedure P_ChickenPlayerThink(player: Pplayer_t); static;
-    class procedure P_ArtiTele(player: Pplayer_t); static;
+    class procedure P_ChickenPlayerThink(APlayer: Pplayer_t); static;
+    class procedure P_ArtiTele(APlayer: Pplayer_t); static;
   end;
 
 //----------------------------------------------------------------------------
@@ -195,33 +196,33 @@ type
 //----------------------------------------------------------------------------
 //
 //==============================================================================
-class procedure TUserLocalRoutines.P_ChickenPlayerThink(player: Pplayer_t);
+class procedure TUserLocalRoutines.P_ChickenPlayerThink(APlayer: Pplayer_t);
 var
-  pmo: Pmobj_t;
+  LPmo: Pmobj_t;
 begin
-  if player.health > 0 then
+  if APlayer.health > 0 then
   begin // Handle beak movement
-    THereticWeaponActions.P_UpdateBeak(player, @player.psprites[ps_weapon]);
+    THereticWeaponActions.P_UpdateBeak(APlayer, @APlayer.psprites[ps_weapon]);
   end;
 
-  if player.chickenTics and 15 <> 0 then
+  if APlayer.chickenTics and 15 <> 0 then
     exit;
 
-  pmo := player.mo;
-  if (pmo.momx + pmo.momy = 0) and (TEngineRandomRoutines.P_Random < 160) then
+  LPmo := APlayer.mo;
+  if (LPmo.momx + LPmo.momy = 0) and (TEngineRandomRoutines.P_Random < 160) then
   begin // Twitch view angle
-    pmo.angle := pmo.angle + TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 19);
+    LPmo.angle := LPmo.angle + TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 19);
   end;
 
-  if (pmo.z <= pmo.floorz) and (TEngineRandomRoutines.P_Random < 32) then
+  if (LPmo.z <= LPmo.floorz) and (TEngineRandomRoutines.P_Random < 32) then
   begin // Jump and noise
-    pmo.momz := pmo.momz + FRACUNIT;
-    TMobjBaseRoutines.P_SetMobjState(pmo, S_CHICPLAY_PAIN);
+    LPmo.momz := LPmo.momz + FRACUNIT;
+    TMobjBaseRoutines.P_SetMobjState(LPmo, S_CHICPLAY_PAIN);
     exit;
   end;
 
   if TEngineRandomRoutines.P_Random < 48 then // Just noise
-    TSoundRoutines.S_StartSound(pmo, Ord(sfx_chicact));
+    TSoundRoutines.S_StartSound(LPmo, Ord(sfx_chicact));
 end;
 
 //----------------------------------------------------------------------------
@@ -231,35 +232,35 @@ end;
 //----------------------------------------------------------------------------
 //
 //==============================================================================
-class procedure TUserLocalRoutines.P_ArtiTele(player: Pplayer_t);
+class procedure TUserLocalRoutines.P_ArtiTele(APlayer: Pplayer_t);
 var
-  i: integer;
-  selections: integer;
-  destX: fixed_t;
-  destY: fixed_t;
-  destAngle: angle_t;
+  LI: integer;
+  LSelections: integer;
+  LDestX: fixed_t;
+  LDestY: fixed_t;
+  LDestAngle: angle_t;
 begin
   if TGameSession.DeathMatch <> 0 then
   begin
-    selections := TSetupBaseRoutines.deathmatch_p;
-    i := TEngineRandomRoutines.P_Random mod selections;
-    destX := TSetupBaseRoutines.deathmatchstarts[i].x * FRACUNIT;
-    destY := TSetupBaseRoutines.deathmatchstarts[i].y * FRACUNIT;
-    if player.mo.flags2_ex and MF2_EX_PRECISESPAWNANGLE <> 0 then
-      destAngle := ANG1 * TSetupBaseRoutines.deathmatchstarts[i].angle
+    LSelections := TSetupBaseRoutines.deathmatch_p;
+    LI := TEngineRandomRoutines.P_Random mod LSelections;
+    LDestX := TSetupBaseRoutines.deathmatchstarts[LI].x * FRACUNIT;
+    LDestY := TSetupBaseRoutines.deathmatchstarts[LI].y * FRACUNIT;
+    if APlayer.mo.flags2_ex and MF2_EX_PRECISESPAWNANGLE <> 0 then
+      LDestAngle := ANG1 * TSetupBaseRoutines.deathmatchstarts[LI].angle
     else
-      destAngle := ANG45 * (TSetupBaseRoutines.deathmatchstarts[i].angle div 45);
+      LDestAngle := ANG45 * (TSetupBaseRoutines.deathmatchstarts[LI].angle div 45);
   end
   else
   begin
-    destX := TSetupBaseRoutines.playerstarts[0].x * FRACUNIT;
-    destY := TSetupBaseRoutines.playerstarts[0].y * FRACUNIT;
-    if player.mo.flags2_ex and MF2_EX_PRECISESPAWNANGLE <> 0 then
-      destAngle := ANG1 * TSetupBaseRoutines.playerstarts[0].angle
+    LDestX := TSetupBaseRoutines.playerstarts[0].x * FRACUNIT;
+    LDestY := TSetupBaseRoutines.playerstarts[0].y * FRACUNIT;
+    if APlayer.mo.flags2_ex and MF2_EX_PRECISESPAWNANGLE <> 0 then
+      LDestAngle := ANG1 * TSetupBaseRoutines.playerstarts[0].angle
     else
-      destAngle := ANG45 * (TSetupBaseRoutines.playerstarts[0].angle div 45);
+      LDestAngle := ANG45 * (TSetupBaseRoutines.playerstarts[0].angle div 45);
   end;
-  TTeleportRoutines.P_Teleport(player.mo, destX, destY, destAngle);
+  TTeleportRoutines.P_Teleport(APlayer.mo, LDestX, LDestY, LDestAngle);
   TSoundRoutines.S_StartSound(nil, Ord(sfx_wpnup)); // Full volume laugh
 end;
 
@@ -276,25 +277,25 @@ end;
 //----------------------------------------------------------------------------
 //
 //==============================================================================
-class procedure TUserRoutines.P_PlayerUseArtifact(player: Pplayer_t; arti: artitype_t);
+class procedure TUserRoutines.P_PlayerUseArtifact(APlayer: Pplayer_t; AArti: artitype_t);
 var
-  i: integer;
+  LI: integer;
 begin
-  for i := 0 to player.inventorySlotNum - 1 do
+  for LI := 0 to APlayer.inventorySlotNum - 1 do
   begin
-    if player.inventory[i]._type = Ord(arti) then
+    if APlayer.inventory[LI]._type = Ord(AArti) then
     begin // Found match - try to use
-      if P_UseArtifact(player, arti) then
+      if P_UseArtifact(APlayer, AArti) then
       begin // Artifact was used - remove it from inventory
-        TPlayerArtifactRoutines.P_PlayerRemoveArtifact(player, i);
-        if player = @TGameSession.Players[TGameSession.ConsolePlayer] then
+        TPlayerArtifactRoutines.P_PlayerRemoveArtifact(APlayer, LI);
+        if APlayer = @TGameSession.Players[TGameSession.ConsolePlayer] then
         begin
           TSoundRoutines.S_StartSound(nil, Ord(sfx_artiuse));
           TStatusBarRoutines.ArtifactFlash := 4;
         end
       end
       else // Unable to use artifact, advance pointer
-        TPlayerArtifactRoutines.P_PlayerNextArtifact(player);
+        TPlayerArtifactRoutines.P_PlayerNextArtifact(APlayer);
       break;
     end;
   end;
@@ -309,16 +310,16 @@ end;
 //----------------------------------------------------------------------------
 //
 //==============================================================================
-class function TUserRoutines.P_UseArtifact(player: Pplayer_t; arti: artitype_t): boolean;
+class function TUserRoutines.P_UseArtifact(APlayer: Pplayer_t; AArti: artitype_t): boolean;
 var
-  mo: Pmobj_t;
-  angle: angle_t;
-  offs: integer;
+  LMo: Pmobj_t;
+  LAngle: angle_t;
+  LOffs: integer;
 begin
-  case arti of
+  case AArti of
     arti_invulnerability:
       begin
-        if not TInterRoutines.P_GivePower(player, Ord(pw_invulnerability)) then
+        if not TInterRoutines.P_GivePower(APlayer, Ord(pw_invulnerability)) then
         begin
           result := false;
           exit;
@@ -326,7 +327,7 @@ begin
       end;
     arti_invisibility:
       begin
-        if not TInterRoutines.P_GivePower(player, Ord(pw_invisibility)) then
+        if not TInterRoutines.P_GivePower(APlayer, Ord(pw_invisibility)) then
         begin
           result := false;
           exit;
@@ -334,7 +335,7 @@ begin
       end;
     arti_health:
       begin
-        if not TInteractionRoutines.P_GiveBody(player, 25) then
+        if not TInteractionRoutines.P_GiveBody(APlayer, 25) then
         begin
           result := false;
           exit;
@@ -342,7 +343,7 @@ begin
       end;
     arti_superhealth:
       begin
-        if not TInteractionRoutines.P_GiveBody(player, 100) then
+        if not TInteractionRoutines.P_GiveBody(APlayer, 100) then
         begin
           result := false;
           exit;
@@ -350,33 +351,33 @@ begin
       end;
     arti_tomeofpower:
       begin
-        if player.chickenTics <> 0 then
+        if APlayer.chickenTics <> 0 then
         begin // Attempt to undo chicken
-          if P_UndoPlayerChicken(player) = false then
-            TInteractionRoutines.P_DamageMobj(player.mo, nil, nil, 10000)
+          if P_UndoPlayerChicken(APlayer) = false then
+            TInteractionRoutines.P_DamageMobj(APlayer.mo, nil, nil, 10000)
           else
           begin // Succeeded
-            player.chickenTics := 0;
-            TSoundRoutines.S_StartSound(player.mo, Ord(sfx_wpnup));
+            APlayer.chickenTics := 0;
+            TSoundRoutines.S_StartSound(APlayer.mo, Ord(sfx_wpnup));
           end;
         end
         else
         begin
-          if not TInterRoutines.P_GivePower(player, Ord(pw_weaponlevel2)) then
+          if not TInterRoutines.P_GivePower(APlayer, Ord(pw_weaponlevel2)) then
           begin
             result := false;
             exit;
           end;
 
-          if player.readyweapon = wp_staff then
-            TPspriteRoutines.P_SetPsprite(player, ps_weapon, S_STAFFREADY2_1)
-          else if player.readyweapon = wp_gauntlets then
-            TPspriteRoutines.P_SetPsprite(player, ps_weapon, S_GAUNTLETREADY2_1);
+          if APlayer.readyweapon = wp_staff then
+            TPspriteRoutines.P_SetPsprite(APlayer, ps_weapon, S_STAFFREADY2_1)
+          else if APlayer.readyweapon = wp_gauntlets then
+            TPspriteRoutines.P_SetPsprite(APlayer, ps_weapon, S_GAUNTLETREADY2_1);
         end;
       end;
     arti_torch:
       begin
-        if not TInterRoutines.P_GivePower(player, Ord(pw_infrared)) then
+        if not TInterRoutines.P_GivePower(APlayer, Ord(pw_infrared)) then
         begin
           result := false;
           exit;
@@ -384,29 +385,29 @@ begin
       end;
     arti_firebomb:
       begin
-        angle := player.mo.angle shr ANGLETOFINESHIFT;
-        if player.mo.flags2 and MF2_FEETARECLIPPED <> 0 then
-          offs := 1
+        LAngle := APlayer.mo.angle shr ANGLETOFINESHIFT;
+        if APlayer.mo.flags2 and MF2_FEETARECLIPPED <> 0 then
+          LOffs := 1
         else
-          offs := 0;
-        mo := TMobjBaseRoutines.P_SpawnMobj(player.mo.x + 24 * TEngineTableRoutines.finecosine[angle],
-                          player.mo.y + 24 * TEngineTableRoutines.finesine[angle],
-                          player.mo.z - 15 * FRACUNIT * offs,
+          LOffs := 0;
+        LMo := TMobjBaseRoutines.P_SpawnMobj(APlayer.mo.x + 24 * TEngineTableRoutines.finecosine[LAngle],
+                          APlayer.mo.y + 24 * TEngineTableRoutines.finesine[LAngle],
+                          APlayer.mo.z - 15 * FRACUNIT * LOffs,
                           Ord(MT_FIREBOMB));
-        mo.target := player.mo;
+        LMo.target := APlayer.mo;
       end;
     arti_egg:
       begin
-        mo := player.mo;
-        TMobjBaseRoutines.P_SpawnPlayerMissile(mo, Ord(MT_EGGFX));
-        TMobjRoutines.P_SPMAngle(mo, Ord(MT_EGGFX), mo.angle - (ANG45 div 6));
-        TMobjRoutines.P_SPMAngle(mo, Ord(MT_EGGFX), mo.angle + (ANG45 div 6));
-        TMobjRoutines.P_SPMAngle(mo, Ord(MT_EGGFX), mo.angle - (ANG45 div 3));
-        TMobjRoutines.P_SPMAngle(mo, Ord(MT_EGGFX), mo.angle + (ANG45 div 3));
+        LMo := APlayer.mo;
+        TMobjBaseRoutines.P_SpawnPlayerMissile(LMo, Ord(MT_EGGFX));
+        TMobjRoutines.P_SPMAngle(LMo, Ord(MT_EGGFX), LMo.angle - (ANG45 div 6));
+        TMobjRoutines.P_SPMAngle(LMo, Ord(MT_EGGFX), LMo.angle + (ANG45 div 6));
+        TMobjRoutines.P_SPMAngle(LMo, Ord(MT_EGGFX), LMo.angle - (ANG45 div 3));
+        TMobjRoutines.P_SPMAngle(LMo, Ord(MT_EGGFX), LMo.angle + (ANG45 div 3));
       end;
     arti_fly:
       begin
-        if not TInterRoutines.P_GivePower(player, Ord(pw_flight)) then
+        if not TInterRoutines.P_GivePower(APlayer, Ord(pw_flight)) then
         begin
           result := false;
           exit;
@@ -414,7 +415,7 @@ begin
       end;
     arti_teleport:
       begin
-        TUserLocalRoutines.P_ArtiTele(player);
+        TUserLocalRoutines.P_ArtiTele(APlayer);
       end
     else
       begin
@@ -440,67 +441,67 @@ end;
 //----------------------------------------------------------------------------
 //
 //==============================================================================
-class function TUserRoutines.P_UndoPlayerChicken(player: Pplayer_t): boolean;
+class function TUserRoutines.P_UndoPlayerChicken(APlayer: Pplayer_t): boolean;
 var
-  fog: Pmobj_t;
-  mo: Pmobj_t;
-  pmo: Pmobj_t;
-  x: fixed_t;
-  y: fixed_t;
-  z: fixed_t ;
-  angle: angle_t;
-  playerNum: integer;
-  weapon: weapontype_t;
-  oldFlags: integer;
-  oldFlags2: integer;
+  LFog: Pmobj_t;
+  LMo: Pmobj_t;
+  LPmo: Pmobj_t;
+  LX: fixed_t;
+  LY: fixed_t;
+  LZ: fixed_t ;
+  LAngle: angle_t;
+  LPlayerNum: integer;
+  LWeapon: weapontype_t;
+  LOldFlags: integer;
+  LOldFlags2: integer;
 begin
-  pmo := player.mo;
-  x := pmo.x;
-  y := pmo.y;
-  z := pmo.z;
-  angle := pmo.angle;
-  weapon := weapontype_t(pmo.special1);
-  oldFlags := pmo.flags;
-  oldFlags2 := pmo.flags2;
-  TMobjBaseRoutines.P_SetMobjState(pmo, S_FREETARGMOBJ);
-  mo := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_PLAYER));
-  if not TMapBaseRoutines.P_TestMobjLocation(mo) then
+  LPmo := APlayer.mo;
+  LX := LPmo.x;
+  LY := LPmo.y;
+  LZ := LPmo.z;
+  LAngle := LPmo.angle;
+  LWeapon := weapontype_t(LPmo.special1);
+  LOldFlags := LPmo.flags;
+  LOldFlags2 := LPmo.flags2;
+  TMobjBaseRoutines.P_SetMobjState(LPmo, S_FREETARGMOBJ);
+  LMo := TMobjBaseRoutines.P_SpawnMobj(LX, LY, LZ, Ord(MT_PLAYER));
+  if not TMapBaseRoutines.P_TestMobjLocation(LMo) then
   begin // Didn't fit
-    TMobjBaseRoutines.P_RemoveMobj(mo);
-    mo := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_CHICPLAYER));
-    mo.angle := angle;
-    mo.health := player.health;
-    mo.special1 := Ord(weapon);
-    mo.player := player;
-    mo.flags := oldFlags;
-    mo.flags2 := oldFlags2;
-    player.mo := mo;
-    player.chickenTics := 2 * TICRATE;
+    TMobjBaseRoutines.P_RemoveMobj(LMo);
+    LMo := TMobjBaseRoutines.P_SpawnMobj(LX, LY, LZ, Ord(MT_CHICPLAYER));
+    LMo.angle := LAngle;
+    LMo.health := APlayer.health;
+    LMo.special1 := Ord(LWeapon);
+    LMo.player := APlayer;
+    LMo.flags := LOldFlags;
+    LMo.flags2 := LOldFlags2;
+    APlayer.mo := LMo;
+    APlayer.chickenTics := 2 * TICRATE;
     result := false;
     exit;
   end;
 
-  playerNum := TPlayerArtifactRoutines.P_GetPlayerNum(player);
-  if playerNum <> 0 then // Set color translation
-    mo.flags := mo.flags or (playerNum shl MF_TRANSSHIFT);
+  LPlayerNum := TPlayerArtifactRoutines.P_GetPlayerNum(APlayer);
+  if LPlayerNum <> 0 then // Set color translation
+    LMo.flags := LMo.flags or (LPlayerNum shl MF_TRANSSHIFT);
 
-  mo.angle := angle;
-  mo.player := player;
-  mo.reactiontime := 18;
-  if oldFlags2 and MF2_FLY <> 0 then
+  LMo.angle := LAngle;
+  LMo.player := APlayer;
+  LMo.reactiontime := 18;
+  if LOldFlags2 and MF2_FLY <> 0 then
   begin
-    mo.flags2 := mo.flags2 or MF2_FLY;
-    mo.flags := mo.flags or MF_NOGRAVITY;
+    LMo.flags2 := LMo.flags2 or MF2_FLY;
+    LMo.flags := LMo.flags or MF_NOGRAVITY;
   end;
-  player.chickenTics := 0;
-  player.powers[Ord(pw_weaponlevel2)] := 0;
-  player.health := TInfoRoutines.mobjinfo[Ord(MT_PLAYER)].spawnhealth;
-  mo.health := TInfoRoutines.mobjinfo[Ord(MT_PLAYER)].spawnhealth;
-  player.mo := mo;
-  angle := angle shr ANGLETOFINESHIFT;
-  fog := TMobjBaseRoutines.P_SpawnMobj(x + 20 * TEngineTableRoutines.finecosine[angle], y + 20 * TEngineTableRoutines.finesine[angle], z + TELEFOGHEIGHT, Ord(MT_TFOG));
-  TSoundRoutines.S_StartSound(fog, Ord(sfx_telept));
-  THereticWeaponActions.P_PostChickenWeapon(player, weapon);
+  APlayer.chickenTics := 0;
+  APlayer.powers[Ord(pw_weaponlevel2)] := 0;
+  APlayer.health := TInfoRoutines.mobjinfo[Ord(MT_PLAYER)].spawnhealth;
+  LMo.health := TInfoRoutines.mobjinfo[Ord(MT_PLAYER)].spawnhealth;
+  APlayer.mo := LMo;
+  LAngle := LAngle shr ANGLETOFINESHIFT;
+  LFog := TMobjBaseRoutines.P_SpawnMobj(LX + 20 * TEngineTableRoutines.finecosine[LAngle], LY + 20 * TEngineTableRoutines.finesine[LAngle], LZ + TELEFOGHEIGHT, Ord(MT_TFOG));
+  TSoundRoutines.S_StartSound(LFog, Ord(sfx_telept));
+  THereticWeaponActions.P_PostChickenWeapon(APlayer, LWeapon);
   result := true;
 end;
 
@@ -509,14 +510,14 @@ end;
 // TUserGameRules.ThrustMove
 //
 //==============================================================================
-class function TUserGameRules.ThrustMove(const player: Pplayer_t; const move: fixed_t): fixed_t;
+class function TUserGameRules.ThrustMove(const APlayer: Pplayer_t; const AMove: fixed_t): fixed_t;
 begin
-  if (player.powers[Ord(pw_flight)] <> 0) and (player.mo.z > player.mo.floorz) then
-    result := move
-  else if Psubsector_t(player.mo.subsector).sector.special = 15 then // Friction_Low
-    result := move div 4
+  if (APlayer.powers[Ord(pw_flight)] <> 0) and (APlayer.mo.z > APlayer.mo.floorz) then
+    result := AMove
+  else if Psubsector_t(APlayer.mo.subsector).sector.special = 15 then // Friction_Low
+    result := AMove div 4
   else
-    result := move;
+    result := AMove;
 end;
 
 //==============================================================================
@@ -524,9 +525,9 @@ end;
 // TUserGameRules.FlyBobs
 //
 //==============================================================================
-class function TUserGameRules.FlyBobs(const player: Pplayer_t): boolean;
+class function TUserGameRules.FlyBobs(const APlayer: Pplayer_t): boolean;
 begin
-  result := (player.mo.flags2 and MF2_FLY <> 0) and not TPlayerThinkRoutines.onground;
+  result := (APlayer.mo.flags2 and MF2_FLY <> 0) and not TPlayerThinkRoutines.onground;
 end;
 
 //==============================================================================
@@ -534,9 +535,9 @@ end;
 // TUserGameRules.IsMorphed
 //
 //==============================================================================
-class function TUserGameRules.IsMorphed(const player: Pplayer_t): boolean;
+class function TUserGameRules.IsMorphed(const APlayer: Pplayer_t): boolean;
 begin
-  result := player.chickenTics <> 0;
+  result := APlayer.chickenTics <> 0;
 end;
 
 //==============================================================================
@@ -544,7 +545,7 @@ end;
 // TUserGameRules.AdjustViewZ
 //
 //==============================================================================
-class procedure TUserGameRules.AdjustViewZ(const player: Pplayer_t);
+class procedure TUserGameRules.AdjustViewZ(const APlayer: Pplayer_t);
 begin
 end;
 
@@ -553,10 +554,10 @@ end;
 // TUserGameRules.ClampViewZ
 //
 //==============================================================================
-class procedure TUserGameRules.ClampViewZ(const player: Pplayer_t);
+class procedure TUserGameRules.ClampViewZ(const APlayer: Pplayer_t);
 begin
-  if player.viewz < player.mo.floorz + 4 * FRACUNIT then
-    player.viewz := player.mo.floorz + 4 * FRACUNIT;
+  if APlayer.viewz < APlayer.mo.floorz + 4 * FRACUNIT then
+    APlayer.viewz := APlayer.mo.floorz + 4 * FRACUNIT;
 end;
 
 //==============================================================================
@@ -564,7 +565,7 @@ end;
 // TUserGameRules.DeathThink
 //
 //==============================================================================
-class procedure TUserGameRules.DeathThink(player: Pplayer_t);
+class procedure TUserGameRules.DeathThink(APlayer: Pplayer_t);
 begin
 end;
 
@@ -573,9 +574,9 @@ end;
 // TUserGameRules.SetOnGround
 //
 //==============================================================================
-class procedure TUserGameRules.SetOnGround(const player: Pplayer_t);
+class procedure TUserGameRules.SetOnGround(const APlayer: Pplayer_t);
 begin
-  TPlayerThinkRoutines.onground := (player.mo.z <= player.mo.floorz) or (player.mo.flags2 and MF2_ONMOBJ <> 0);
+  TPlayerThinkRoutines.onground := (APlayer.mo.z <= APlayer.mo.floorz) or (APlayer.mo.flags2 and MF2_ONMOBJ <> 0);
 end;
 
 //==============================================================================
@@ -585,7 +586,7 @@ end;
 //==============================================================================
 class function TUserGameRules.MapNoJump: boolean;
 begin
-  result := (TGameSession.GameMapInfo <> nil) and TGameSession.GameMapInfo.nojump;
+  result := (Assigned(TGameSession.GameMapInfo)) and TGameSession.GameMapInfo.nojump;
 end;
 
 //==============================================================================
@@ -595,7 +596,7 @@ end;
 //==============================================================================
 class function TUserGameRules.MapNoCrouch: boolean;
 begin
-  result := (TGameSession.GameMapInfo <> nil) and TGameSession.GameMapInfo.nocrouch;
+  result := (Assigned(TGameSession.GameMapInfo)) and TGameSession.GameMapInfo.nocrouch;
 end;
 
 //==============================================================================
@@ -603,55 +604,55 @@ end;
 // TUserGameRules.MoveByCommand
 //
 //==============================================================================
-class procedure TUserGameRules.MoveByCommand(const player: Pplayer_t; const cmd: Pticcmd_t; const cmd_jump, cmd_crouch: byte);
+class procedure TUserGameRules.MoveByCommand(const APlayer: Pplayer_t; const ACmd: Pticcmd_t; const ACmd_jump, ACmd_crouch: byte);
 var
-  onair: boolean;
-  mfactor: integer;
+  LOnair: boolean;
+  LMfactor: integer;
 begin
-  onair := (player.cheats and CF_LOWGRAVITY <> 0) or (player.mo.flags2 and MF2_FLY <> 0);
-  if player.chickenTics <> 0 then
-    mfactor := 2500
+  LOnair := (APlayer.cheats and CF_LOWGRAVITY <> 0) or (APlayer.mo.flags2 and MF2_FLY <> 0);
+  if APlayer.chickenTics <> 0 then
+    LMfactor := 2500
   else
-    mfactor := 2048;
+    LMfactor := 2048;
 
-  if (cmd.forwardmove <> 0) and
-     (TPlayerThinkRoutines.onground or (onair and (player.powers[Ord(pw_flight)] > 0)) or ((cmd_jump > 0) and (player.mo.momx = 0) and (player.mo.momy = 0))) then
-    TPlayerThinkRoutines.P_Thrust(player, player.mo.angle, cmd.forwardmove * mfactor);
+  if (ACmd.forwardmove <> 0) and
+     (TPlayerThinkRoutines.onground or (LOnair and (APlayer.powers[Ord(pw_flight)] > 0)) or ((ACmd_jump > 0) and (APlayer.mo.momx = 0) and (APlayer.mo.momy = 0))) then
+    TPlayerThinkRoutines.P_Thrust(APlayer, APlayer.mo.angle, ACmd.forwardmove * LMfactor);
 
-  if (cmd.sidemove <> 0) and
-     (TPlayerThinkRoutines.onground or (onair and (player.powers[Ord(pw_flight)] > 0)) or ((cmd_jump > 0) and (player.mo.momx = 0) and (player.mo.momy = 0))) then
-    TPlayerThinkRoutines.P_Thrust(player, player.mo.angle - ANG90, cmd.sidemove * mfactor);
+  if (ACmd.sidemove <> 0) and
+     (TPlayerThinkRoutines.onground or (LOnair and (APlayer.powers[Ord(pw_flight)] > 0)) or ((ACmd_jump > 0) and (APlayer.mo.momx = 0) and (APlayer.mo.momy = 0))) then
+    TPlayerThinkRoutines.P_Thrust(APlayer, APlayer.mo.angle - ANG90, ACmd.sidemove * LMfactor);
 
   // JVAL: Adjust speed while flying, bye-bye compatibility :(
-  if onair and (player.mo.z > player.mo.floorz) then
+  if LOnair and (APlayer.mo.z > APlayer.mo.floorz) then
   begin
-    if player.mo.momx > 18 * FRACUNIT then
-      player.mo.momx := 18 * FRACUNIT
-    else if player.mo.momx < -18 * FRACUNIT then
-      player.mo.momx := -18 * FRACUNIT;
-    if player.mo.momy > 18 * FRACUNIT then
-      player.mo.momy := 18 * FRACUNIT
-    else if player.mo.momy < -18 * FRACUNIT then
-      player.mo.momy := -18 * FRACUNIT;
+    if APlayer.mo.momx > 18 * FRACUNIT then
+      APlayer.mo.momx := 18 * FRACUNIT
+    else if APlayer.mo.momx < -18 * FRACUNIT then
+      APlayer.mo.momx := -18 * FRACUNIT;
+    if APlayer.mo.momy > 18 * FRACUNIT then
+      APlayer.mo.momy := 18 * FRACUNIT
+    else if APlayer.mo.momy < -18 * FRACUNIT then
+      APlayer.mo.momy := -18 * FRACUNIT;
 
-    if (cmd.forwardmove = 0) and (cmd.sidemove = 0) then
+    if (ACmd.forwardmove = 0) and (ACmd.sidemove = 0) then
     begin
-      player.mo.momx := player.mo.momx * 15 div 16;
-      player.mo.momy := player.mo.momy * 15 div 16;
+      APlayer.mo.momx := APlayer.mo.momx * 15 div 16;
+      APlayer.mo.momy := APlayer.mo.momy * 15 div 16;
     end;
   end;
 
-  if (cmd.forwardmove <> 0) or (cmd.sidemove <> 0) then
+  if (ACmd.forwardmove <> 0) or (ACmd.sidemove <> 0) then
   begin
-    if player.chickenTics <> 0 then
+    if APlayer.chickenTics <> 0 then
     begin
-      if player.mo.state = @TInfoRoutines.states[Ord(S_CHICPLAY)] then
-        TMobjBaseRoutines.P_SetMobjState(player.mo, S_CHICPLAY_RUN1);
+      if APlayer.mo.state = @TInfoRoutines.states[Ord(S_CHICPLAY)] then
+        TMobjBaseRoutines.P_SetMobjState(APlayer.mo, S_CHICPLAY_RUN1);
     end
     else
     begin
-      if player.mo.state = @TInfoRoutines.states[Ord(S_PLAY)] then
-        TMobjBaseRoutines.P_SetMobjState(player.mo, S_PLAY_RUN1);
+      if APlayer.mo.state = @TInfoRoutines.states[Ord(S_PLAY)] then
+        TMobjBaseRoutines.P_SetMobjState(APlayer.mo, S_PLAY_RUN1);
     end;
   end;
 end;
@@ -661,9 +662,9 @@ end;
 // TUserGameRules.LookUpDown
 //
 //==============================================================================
-class function TUserGameRules.LookUpDown(const cmd: Pticcmd_t): integer;
+class function TUserGameRules.LookUpDown(const ACmd: Pticcmd_t): integer;
 begin
-  result := cmd.lookfly and 15;
+  result := ACmd.lookfly and 15;
 end;
 
 //==============================================================================
@@ -671,7 +672,7 @@ end;
 // TUserGameRules.AimsAtTarget
 //
 //==============================================================================
-class function TUserGameRules.AimsAtTarget(const player: Pplayer_t): boolean;
+class function TUserGameRules.AimsAtTarget(const APlayer: Pplayer_t): boolean;
 begin
   result := false;
 end;
@@ -681,39 +682,39 @@ end;
 // TUserGameRules.AfterMove
 //
 //==============================================================================
-class procedure TUserGameRules.AfterMove(const player: Pplayer_t; const cmd: Pticcmd_t);
+class procedure TUserGameRules.AfterMove(const APlayer: Pplayer_t; const ACmd: Pticcmd_t);
 var
-  fly: integer;
+  LFly: integer;
 begin
-  fly := TDelphiRoutines._SHR(cmd.lookfly, 4);
-  if fly > 7 then
-    fly := fly - 16;
+  LFly := TDelphiRoutines._SHR(ACmd.lookfly, 4);
+  if LFly > 7 then
+    LFly := LFly - 16;
 
-  if (fly <> 0) and (player.powers[Ord(pw_flight)] <> 0) then
+  if (LFly <> 0) and (APlayer.powers[Ord(pw_flight)] <> 0) then
   begin
-    if fly <> TOCENTER then
+    if LFly <> TOCENTER then
     begin
-      player.flyheight := fly * 2;
-      if player.mo.flags2 and MF2_FLY = 0 then
+      APlayer.flyheight := LFly * 2;
+      if APlayer.mo.flags2 and MF2_FLY = 0 then
       begin
-        player.mo.flags2 := player.mo.flags2 or MF2_FLY;
-        player.mo.flags := player.mo.flags or MF_NOGRAVITY;
+        APlayer.mo.flags2 := APlayer.mo.flags2 or MF2_FLY;
+        APlayer.mo.flags := APlayer.mo.flags or MF_NOGRAVITY;
       end;
     end
     else
     begin
-      player.mo.flags2 := player.mo.flags2 and not MF2_FLY;
-      player.mo.flags := player.mo.flags and not MF_NOGRAVITY;
+      APlayer.mo.flags2 := APlayer.mo.flags2 and not MF2_FLY;
+      APlayer.mo.flags := APlayer.mo.flags and not MF_NOGRAVITY;
     end;
   end
-  else if fly > 0 then
-    TUserRoutines.P_PlayerUseArtifact(player, arti_fly);
+  else if LFly > 0 then
+    TUserRoutines.P_PlayerUseArtifact(APlayer, arti_fly);
 
-  if player.mo.flags2 and MF2_FLY <> 0 then
+  if APlayer.mo.flags2 and MF2_FLY <> 0 then
   begin
-    player.mo.momz := player.flyheight * FRACUNIT;
-    if player.flyheight <> 0 then
-      player.flyheight := player.flyheight div 2;
+    APlayer.mo.momz := APlayer.flyheight * FRACUNIT;
+    if APlayer.flyheight <> 0 then
+      APlayer.flyheight := APlayer.flyheight div 2;
   end;
 end;
 
@@ -722,9 +723,9 @@ end;
 // TUserGameRules.PlayerThink
 //
 //==============================================================================
-class procedure TUserGameRules.PlayerThink(player: Pplayer_t);
+class procedure TUserGameRules.PlayerThink(APlayer: Pplayer_t);
 begin
-  TPlayerThinker.Think(player);
+  TPlayerThinker.Think(APlayer);
 end;
 
 //==============================================================================
@@ -732,10 +733,10 @@ end;
 // TUserGameRules.BeforeMove
 //
 //==============================================================================
-class procedure TUserGameRules.BeforeMove(const player: Pplayer_t);
+class procedure TUserGameRules.BeforeMove(const APlayer: Pplayer_t);
 begin
-  if player.chickenTics <> 0 then
-    TUserLocalRoutines.P_ChickenPlayerThink(player);
+  if APlayer.chickenTics <> 0 then
+    TUserLocalRoutines.P_ChickenPlayerThink(APlayer);
 end;
 
 //==============================================================================
@@ -743,14 +744,14 @@ end;
 // TUserGameRules.AfterSector
 //
 //==============================================================================
-class procedure TUserGameRules.AfterSector(const player: Pplayer_t; const cmd: Pticcmd_t);
+class procedure TUserGameRules.AfterSector(const APlayer: Pplayer_t; const ACmd: Pticcmd_t);
 begin
-  if cmd.arti <> 0 then
+  if ACmd.arti <> 0 then
   begin // Use an artifact
-    if cmd.arti = $ff then
-      TPlayerArtifactRoutines.P_PlayerNextArtifact(player)
+    if ACmd.arti = $ff then
+      TPlayerArtifactRoutines.P_PlayerNextArtifact(APlayer)
     else
-      TUserRoutines.P_PlayerUseArtifact(player, artitype_t(cmd.arti));
+      TUserRoutines.P_PlayerUseArtifact(APlayer, artitype_t(ACmd.arti));
   end;
 end;
 
@@ -759,32 +760,32 @@ end;
 // TUserGameRules.ChangeWeapon
 //
 //==============================================================================
-class procedure TUserGameRules.ChangeWeapon(const player: Pplayer_t; const cmd: Pticcmd_t);
+class procedure TUserGameRules.ChangeWeapon(const APlayer: Pplayer_t; const ACmd: Pticcmd_t);
 var
-  newweapon: weapontype_t;
+  LNewweapon: weapontype_t;
 begin
-  if cmd.buttons and BT_CHANGE <> 0 then
+  if ACmd.buttons and BT_CHANGE <> 0 then
   begin
     // The actual changing of the weapon is done
     //  when the weapon psprite can do it
     //  (read: not in the middle of an attack).
-    newweapon := weapontype_t(TDelphiRoutines._SHR(cmd.buttons and BT_WEAPONMASK, BT_WEAPONSHIFT));
+    LNewweapon := weapontype_t(TDelphiRoutines._SHR(ACmd.buttons and BT_WEAPONMASK, BT_WEAPONSHIFT));
 
-    if (newweapon = wp_staff) and
-       (player.weaponowned[Ord(wp_gauntlets)] <> 0) and
-       (player.readyweapon <> wp_gauntlets) then
+    if (LNewweapon = wp_staff) and
+       (APlayer.weaponowned[Ord(wp_gauntlets)] <> 0) and
+       (APlayer.readyweapon <> wp_gauntlets) then
     begin
-      newweapon := wp_gauntlets;
+      LNewweapon := wp_gauntlets;
       // JVAL: If readyweapon is already the wp_gauntlets return to wp_staff
       // Only if we don't have old compatibility mode suspended
       if not TGameRoutines.G_NeedsCompatibilityMode then
-        if player.readyweapon = wp_gauntlets then
-          newweapon := wp_staff;
+        if APlayer.readyweapon = wp_gauntlets then
+          LNewweapon := wp_staff;
     end;
 
-    if (player.weaponowned[Ord(newweapon)] <> 0) and
-       (newweapon <> player.readyweapon) then
-      player.pendingweapon := newweapon;
+    if (APlayer.weaponowned[Ord(LNewweapon)] <> 0) and
+       (LNewweapon <> APlayer.readyweapon) then
+      APlayer.pendingweapon := LNewweapon;
   end;
 end;
 
@@ -793,7 +794,7 @@ end;
 // TUserGameRules.BeforeUseLines
 //
 //==============================================================================
-class procedure TUserGameRules.BeforeUseLines(const player: Pplayer_t);
+class procedure TUserGameRules.BeforeUseLines(const APlayer: Pplayer_t);
 begin
 end;
 
@@ -802,17 +803,17 @@ end;
 // TUserGameRules.BeforePsprites
 //
 //==============================================================================
-class procedure TUserGameRules.BeforePsprites(const player: Pplayer_t);
+class procedure TUserGameRules.BeforePsprites(const APlayer: Pplayer_t);
 begin
   // Chicken counter
-  if player.chickenTics <> 0 then
+  if APlayer.chickenTics <> 0 then
   begin
-    if player.chickenPeck <> 0 then // Chicken attack counter
-      player.chickenPeck := player.chickenPeck - 3;
+    if APlayer.chickenPeck <> 0 then // Chicken attack counter
+      APlayer.chickenPeck := APlayer.chickenPeck - 3;
 
-    dec(player.chickenTics);
-    if player.chickenTics = 0 then  // Attempt to undo the chicken
-      TUserRoutines.P_UndoPlayerChicken(player);
+    dec(APlayer.chickenTics);
+    if APlayer.chickenTics = 0 then  // Attempt to undo the chicken
+      TUserRoutines.P_UndoPlayerChicken(APlayer);
   end;
 end;
 
@@ -821,58 +822,58 @@ end;
 // TUserGameRules.CountDown
 //
 //==============================================================================
-class procedure TUserGameRules.CountDown(const player: Pplayer_t);
+class procedure TUserGameRules.CountDown(const APlayer: Pplayer_t);
 begin
-  if player.powers[Ord(pw_invulnerability)] <> 0 then
-    player.powers[Ord(pw_invulnerability)] := player.powers[Ord(pw_invulnerability)] - 1;
+  if APlayer.powers[Ord(pw_invulnerability)] <> 0 then
+    APlayer.powers[Ord(pw_invulnerability)] := APlayer.powers[Ord(pw_invulnerability)] - 1;
 
-  if player.powers[Ord(pw_invisibility)] <> 0 then
+  if APlayer.powers[Ord(pw_invisibility)] <> 0 then
   begin
-    player.powers[Ord(pw_invisibility)] := player.powers[Ord(pw_invisibility)] - 1;
-    if player.powers[Ord(pw_invisibility)] = 0 then
-      player.mo.flags := player.mo.flags and not MF_SHADOW;
+    APlayer.powers[Ord(pw_invisibility)] := APlayer.powers[Ord(pw_invisibility)] - 1;
+    if APlayer.powers[Ord(pw_invisibility)] = 0 then
+      APlayer.mo.flags := APlayer.mo.flags and not MF_SHADOW;
   end;
 
-  if player.powers[Ord(pw_infrared)] <> 0 then
-    player.powers[Ord(pw_infrared)] := player.powers[Ord(pw_infrared)] - 1;
+  if APlayer.powers[Ord(pw_infrared)] <> 0 then
+    APlayer.powers[Ord(pw_infrared)] := APlayer.powers[Ord(pw_infrared)] - 1;
 
-  if player.powers[Ord(pw_flight)] <> 0 then
+  if APlayer.powers[Ord(pw_flight)] <> 0 then
   begin
-    player.powers[Ord(pw_flight)] := player.powers[Ord(pw_flight)] - 1;
-    if player.powers[Ord(pw_flight)] = 0 then
+    APlayer.powers[Ord(pw_flight)] := APlayer.powers[Ord(pw_flight)] - 1;
+    if APlayer.powers[Ord(pw_flight)] = 0 then
     begin
-      if player.mo.z <> player.mo.floorz then
-        player.centering := true;
+      if APlayer.mo.z <> APlayer.mo.floorz then
+        APlayer.centering := true;
 
-      player.mo.flags2 := player.mo.flags2 and not MF2_FLY;
-      player.mo.flags := player.mo.flags and not MF_NOGRAVITY;
+      APlayer.mo.flags2 := APlayer.mo.flags2 and not MF2_FLY;
+      APlayer.mo.flags := APlayer.mo.flags and not MF_NOGRAVITY;
     end;
   end;
 
-  if player.powers[Ord(pw_weaponlevel2)] <> 0 then
+  if APlayer.powers[Ord(pw_weaponlevel2)] <> 0 then
   begin
-    player.powers[Ord(pw_weaponlevel2)] := player.powers[Ord(pw_weaponlevel2)] - 1;
-    if player.powers[Ord(pw_weaponlevel2)] = 0 then
+    APlayer.powers[Ord(pw_weaponlevel2)] := APlayer.powers[Ord(pw_weaponlevel2)] - 1;
+    if APlayer.powers[Ord(pw_weaponlevel2)] = 0 then
     begin
-      if((player.readyweapon = wp_phoenixrod) and
-         (player.psprites[ps_weapon].state <> @TInfoRoutines.states[Ord(S_PHOENIXREADY)]) and
-         (player.psprites[ps_weapon].state <> @TInfoRoutines.states[Ord(S_PHOENIXUP)])) then
+      if((APlayer.readyweapon = wp_phoenixrod) and
+         (APlayer.psprites[ps_weapon].state <> @TInfoRoutines.states[Ord(S_PHOENIXREADY)]) and
+         (APlayer.psprites[ps_weapon].state <> @TInfoRoutines.states[Ord(S_PHOENIXUP)])) then
       begin
-        TPspriteRoutines.P_SetPsprite(player, ps_weapon, S_PHOENIXREADY);
-        player.ammo[Ord(am_phoenixrod)] := player.ammo[Ord(am_phoenixrod)] - USE_PHRD_AMMO_2;
-        player.refire := 0;
+        TPspriteRoutines.P_SetPsprite(APlayer, ps_weapon, S_PHOENIXREADY);
+        APlayer.ammo[Ord(am_phoenixrod)] := APlayer.ammo[Ord(am_phoenixrod)] - USE_PHRD_AMMO_2;
+        APlayer.refire := 0;
       end
-      else if (player.readyweapon = wp_gauntlets) or
-              (player.readyweapon = wp_staff) then
-        player.pendingweapon := player.readyweapon;
+      else if (APlayer.readyweapon = wp_gauntlets) or
+              (APlayer.readyweapon = wp_staff) then
+        APlayer.pendingweapon := APlayer.readyweapon;
     end;
   end;
 
-  if player.damagecount <> 0 then
-    player.damagecount := player.damagecount - 1;
+  if APlayer.damagecount <> 0 then
+    APlayer.damagecount := APlayer.damagecount - 1;
 
-  if player.bonuscount <> 0 then
-    player.bonuscount := player.bonuscount - 1;
+  if APlayer.bonuscount <> 0 then
+    APlayer.bonuscount := APlayer.bonuscount - 1;
 end;
 
 //==============================================================================
@@ -880,9 +881,9 @@ end;
 // TUserGameRules.Colormap
 //
 //==============================================================================
-class procedure TUserGameRules.Colormap(const player: Pplayer_t);
+class procedure TUserGameRules.Colormap(const APlayer: Pplayer_t);
 begin
-  TPlayerColormap.Standard(player);
+  TPlayerColormap.Standard(APlayer);
 end;
 
 //==============================================================================
@@ -890,7 +891,7 @@ end;
 // TUserGameRules.AtEnd
 //
 //==============================================================================
-class procedure TUserGameRules.AtEnd(const player: Pplayer_t);
+class procedure TUserGameRules.AtEnd(const APlayer: Pplayer_t);
 begin
 end;
 
@@ -899,7 +900,7 @@ end;
 // TUserGameRules.SlotIsEmpty
 //
 //==============================================================================
-class function TUserGameRules.SlotIsEmpty(const player: Pplayer_t; const slot: integer): boolean;
+class function TUserGameRules.SlotIsEmpty(const APlayer: Pplayer_t; const ASlot: integer): boolean;
 begin
   result := false;
 end;
@@ -909,7 +910,7 @@ end;
 // TUserGameRules.ClearFreedSlot
 //
 //==============================================================================
-class procedure TUserGameRules.ClearFreedSlot(const player: Pplayer_t);
+class procedure TUserGameRules.ClearFreedSlot(const APlayer: Pplayer_t);
 begin
 end;
 
