@@ -66,7 +66,8 @@ uses
 resourcestring
   SNoLibrary = 'opengl32.dll could not be loaded';
   SNoDeviceContext = 'GetDC failed (%d)';
-  SNoPixelFormat = 'No OpenGL pixel format with a stencil buffer (%d)';
+  SNoPixelFormat = 'No OpenGL pixel format (%d)';
+  SPixelFormatTooSmall = 'The OpenGL pixel format has %d depth bits and %d stencil bits: Doom 3 needs 24 and 8';
   SNoContext = 'The OpenGL context could not be made (%d)';
 
 const
@@ -124,6 +125,7 @@ end;
 procedure TD3RenderGlWindow.MakeContext;
 var
   LFormat: TPixelFormatDescriptor;
+  LChosen: TPixelFormatDescriptor;
   LIndex: Integer;
 begin
   if not Assigned(GL_LibHandle) and not InitOpenGL then
@@ -144,6 +146,11 @@ begin
   LIndex := ChoosePixelFormat(FDeviceContext, @LFormat);
   if (LIndex = 0) or not SetPixelFormat(FDeviceContext, LIndex, @LFormat) then
     Fail(SNoPixelFormat);
+  // ChoosePixelFormat gives the nearest format: one without the stencil of the shadows is refused here
+  FillChar(LChosen, SizeOf(LChosen), 0);
+  if not DescribePixelFormat(FDeviceContext, LIndex, SizeOf(LChosen), LChosen) or
+    (LChosen.cStencilBits < STENCIL_BITS) or (LChosen.cDepthBits < DEPTH_BITS) then
+    raise ED3RenderGlWindowException.CreateFmt(SPixelFormatTooSmall, [LChosen.cDepthBits, LChosen.cStencilBits]);
   FContext := dglOpenGL.wglCreateContext(FDeviceContext);
   if (FContext = 0) or not dglOpenGL.wglMakeCurrent(FDeviceContext, FContext) then
     Fail(SNoContext);

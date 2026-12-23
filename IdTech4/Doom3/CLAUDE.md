@@ -39,7 +39,8 @@ Uso e codici di uscita: [README.md](README.md). Il composition root del **gioco*
   l'originale: senza, mars_city1 da' `EZeroDivide` nel primo fotogramma (punto non cercato); `-headless` non cambia. Il
   riepilogo di `-headless` e i suoi test non toccano nulla di questo: `Doom3.dpr` sceglie l'applicazione dalla riga di
   comando (`TD3RenderCommandLine.IsRequested`). Test: `Tests.D3BackendScene` (`Doom3.FrameCallCounter` 5,
-  `Doom3.RenderCommandLine` 4, `Doom3.RecordMarsCity` 1 con i dati veri).
+  `Doom3.RenderCommandLine` 4, `Doom3.RecordMarsCity` 1 e `Doom3.RealRoq` 1 con i dati veri). `TD3BackendLog` con l'eco
+  (`-glwindow`) scrive le righe del backend mentre arrivano: sono le risposte del driver ai programmi ARB.
 
 ## Regole che costano
 

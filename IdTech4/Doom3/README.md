@@ -149,20 +149,28 @@ backend file: <file>
 
 **`sum` e `stable sum`.** `RB_StencilShadowPass` dell'originale riabilita `GL_TEXTURE_COORD_ARRAY` dopo le ombre, e le
 interazioni disegnano con il puntatore delle coordinate di una superficie precedente (sui driver dell'epoca l'attributo 8
-del programma lo sostituisce): il registratore legge quell'array oltre il suo blocco della cache dei vertici, quindi il
-campo `texcoord=` dei `glDrawElements` con `attrib8` dipende dalla memoria e `sum` cambia da un'esecuzione all'altra.
-`stable sum` e' la stessa impronta senza quel campo (`TD3FrameCallCounter.WithoutAliasedTexCoord`).
+del programma lo sostituisce): il registratore fa l'impronta di quell'array per gli indici del disegno, cioe' **legge oltre
+la copia di quella superficie**. Con la cache dei vertici di prima (un array per copia) leggeva memoria del heap e `sum`
+cambiava tra due esecuzioni; dal 2026-12-23 `TD3VertexCache` mette le copie di un fotogramma una dopo l'altra in blocchi di
+2 MB azzerati e tenuti (come i `tempBuffers` di `idVertexCache`) e la lettura trova i vertici che seguono, o zeri: `sum` e'
+deterministica. `stable sum` e' la stessa impronta senza quel campo (`TD3FrameCallCounter.WithoutAliasedTexCoord`), utile
+per confrontare con un flusso in cui quel puntatore vale altro.
 
 Su `mars_city1` (2026-12-23, `-frames 160 -from 101`, Win32 due volte e Win64): **60 fotogrammi, 122360 chiamate (da
 2021 a 3075 per fotogramma), 8040 `glDrawElements` (134 per fotogramma), 0 fallimenti, 331 immagini (309 di file: 290
-caricate, 0 non caricate; le altre 19 non sono mai state legate), 22 programmi caricati**; chiamate, disegni e `stable sum`
-di ognuno dei 60 fotogrammi **uguali nelle due esecuzioni a Win32 e a Win64** (somma delle somme stabili
-`335a771bbcb50d2c`); `sum` cambia anche tra due esecuzioni della stessa build (vedi sopra). Le 8 viste del riepilogo:
-43921 chiamate, 2307 disegni, uguali a Win32 e Win64; la `stable sum` e' uguale tra due esecuzioni a Win32 ma non tra Win32
-e Win64: 18 righe di `glDrawElements` dei volumi d'ombra (vertici della cache delle ombre di modelli MD5) hanno l'impronta
-dei vertici diversa, cioe' l'ultimo bit delle pose degli MD5 tra x87 e SSE (la stessa causa delle 21232 e 21215
-`entities updated` del riepilogo di `-headless`). Con `-frames 10` (dal primo fotogramma, introduzione): 23173 chiamate,
-1240 disegni, 0 fallimenti, 276 immagini di file caricate su 294.
+caricate, 0 non caricate; le altre 19 non sono mai state legate), 22 programmi caricati**; il file delle chiamate dei 60
+fotogrammi e' **uguale byte per byte nelle due esecuzioni a Win32 e a Win64** (somma delle somme `58b96d8c023321fc`, delle
+somme stabili `335a771bbcb50d2c`, dei nomi `4d2234818ed22d16`). Le 8 viste del riepilogo: 43921 chiamate, 2307 disegni,
+uguali a Win32 e Win64; `sum` uguale tra due esecuzioni a Win32 ma non tra Win32 e Win64: 18 righe `glDrawElements` dei
+volumi d'ombra (vertici di 16 byte della cache delle ombre) hanno l'impronta dei vertici diversa, **presumibilmente**
+l'ultimo bit dei vertici di modelli animati tra x87 e SSE (la stessa causa delle 21232 e 21215 `entities updated` del
+riepilogo di `-headless`; i valori non sono stati stampati). Con `-frames 10` (dal primo fotogramma, introduzione): 23173
+chiamate, 1240 disegni, 0 fallimenti, 276 immagini di file caricate su 294.
+
+**`-glwindow` scrive** le righe del backend mentre arrivano (`backend: <testo>` per `R_ARB2_Init`, il caricamento dei
+programmi con `GL_PROGRAM_ERROR_STRING_ARB` e `error at`, `GL_CheckErrors`; `backend warning: <testo>`), e rifiuta un formato
+di pixel senza 24 bit di profondita' e 8 di stencil (`DescribePixelFormat` dopo `ChoosePixelFormat`, che da' il piu'
+vicino).
 
 **Cosa e' provato e cosa no.** Con il dispositivo che registra: il flusso delle chiamate di ogni fotogramma (conteggi e
 impronte), che ogni immagine dei materiali delle viste si carica, che nessuna passata da' `ED3BackendException`. **Mai

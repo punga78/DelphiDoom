@@ -57,7 +57,8 @@ uses
   DelphiDoom.Tests.Shared.Fnv in 'Source\DelphiDoom.Tests.Shared.Fnv.pas',
   DelphiDoom.Tests.D3Backend.RecordingResolver in 'Source\DelphiDoom.Tests.D3Backend.RecordingResolver.pas',
   DelphiDoom.Tests.D3Backend.KeepingImageSource in 'Source\DelphiDoom.Tests.D3Backend.KeepingImageSource.pas',
-  DelphiDoom.Tests.D3Backend.ImageFilesMarsCity in 'Source\DelphiDoom.Tests.D3Backend.ImageFilesMarsCity.pas';
+  DelphiDoom.Tests.D3Backend.ImageFilesMarsCity in 'Source\DelphiDoom.Tests.D3Backend.ImageFilesMarsCity.pas',
+  DelphiDoom.Tests.Doom3.RealRoq in 'Source\DelphiDoom.Tests.Doom3.RealRoq.pas';
 
 var
   Runner: ITestRunner;

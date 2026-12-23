@@ -307,11 +307,12 @@ dispositivo che registra: le chiamate GL di ogni fotogramma in un file, con cont
 `Quake3Server`), non `-render`; il §4 `TD3ImageManager` c'e' ora, senza le DDS precompresse (dichiarato); il §5.3 (lo stesso
 flusso da `TD3GlDevice` con il registratore agganciato) non e' fatto.
 **Prova** (mars_city1, dati commerciali): 60 fotogrammi della vista del giocatore e le 8 viste del riepilogo, **0
-`ED3BackendException`, 0 immagini non caricate, 22 programmi**; chiamate, disegni e impronta "stabile" di ogni fotogramma
-uguali in due esecuzioni e a Win32 e Win64 (la vista del riepilogo dopo 160 fotogrammi differisce a Win64 in 18 impronte dei
-vertici dei volumi d'ombra degli MD5: x87 e SSE). L'impronta intera cambia tra due esecuzioni: le interazioni disegnano con
-l'array delle coordinate di una superficie precedente lasciato acceso da `RB_StencilShadowPass` (come l'originale) e il
-registratore lo legge oltre il suo blocco. **Oracolo** `Tools\Verifica\255\Build-Harness-ImageFiles.ps1` (vero `ImageFromFile`
+`ED3BackendException`, 0 immagini non caricate, 22 programmi**; il file delle chiamate dei 60 fotogrammi e' uguale byte per
+byte in due esecuzioni e a Win32 e Win64 (le 8 viste del riepilogo dopo 160 fotogrammi differiscono a Win64 in 18 impronte
+dei vertici dei volumi d'ombra, presumibilmente l'ultimo bit di modelli animati tra x87 e SSE). Per arrivarci
+`TD3VertexCache` mette le copie di un fotogramma in blocchi contigui azzerati, come la memoria del fotogramma dell'originale:
+le interazioni disegnano con l'array delle coordinate di una superficie precedente lasciato acceso da `RB_StencilShadowPass`
+(come l'originale) e il registratore lo legge oltre la copia, prima nella memoria del heap. **Oracolo** `Tools\Verifica\255\Build-Harness-ImageFiles.ps1` (vero `ImageFromFile`
 e vero caricamento con il vero `idLexer`): 978 righe uguali, salvo i pixel di 23 normal map di `addnormals` (1442450 byte
 diversi di 1 al piu': x87). Dettagli, difetti conservati, differenze e cose non provate in `IdTech4\D3Backend\CLAUDE.md`
 (fetta 9) e `IdTech4\Doom3\README.md`. **Resta**: la prova con la finestra e un driver veri, le DDS precompresse

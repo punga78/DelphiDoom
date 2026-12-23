@@ -154,7 +154,8 @@ begin
   end;
   LContext := FContexts(STitle, FCommandLine.Width, FCommandLine.Height);
   LDevice := TD3GlDevice.Create;
-  LLog := TD3BackendLog.Create;
+  // the lines of R_ARB2_Init, of the programs (GL_PROGRAM_ERROR_STRING_ARB) and of GL_CheckErrors as they come
+  LLog := TD3BackendLog.Create(FEnvironment.Output);
   LLogReference := LLog;
   LBackend := nil;
   LFailures := 0;

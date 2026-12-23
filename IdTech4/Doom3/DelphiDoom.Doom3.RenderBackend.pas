@@ -27,6 +27,7 @@ uses
   DelphiDoom.D3Backend.Cinematic.Intf,
   DelphiDoom.D3Backend.ImageFileLoader.Intf,
   DelphiDoom.Texture.IdImage.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf,
   DelphiDoom.D3Backend.Renderer.Types,
   DelphiDoom.D3Backend.Renderer,
   DelphiDoom.Doom3.Engine;
@@ -49,6 +50,13 @@ type
     ///   what it reads)
     /// </summary>
     class function ImageFileLoader(const AImages: IIdImageSource; const ALog: ILog): ID3ImageFileLoader; static;
+    /// <summary>
+    ///   The cinematic of a videoMap of the renderer of the program: the RoQ file of the game on the player of
+    ///   Framework\Formati\Cinematic (with the JPEG frames of Doom 3); a file that is not there or not a RoQ is a
+    ///   warning and a cinematic without an image, a soundMap is always one
+    /// </summary>
+    class function OpenRoq(const AFiles: IIdLibFileSystem; const ALog: ILog; const AFileName: AnsiString;
+      const ALoop, AIsSoundMap: Boolean): ID3BackendCinematic; static;
     /// <summary>
     ///   The renderer of the game of AEngine (which must have a map) on ADevice and AWindow; EArgumentNilException if
     ///   a dependency is nil, ED3BackendException without a game or a render world
@@ -148,6 +156,12 @@ end;
 
 function TD3RenderBackend.OpenCinematic(const AFileName: AnsiString; const ALoop,
   AIsSoundMap: Boolean): ID3BackendCinematic;
+begin
+  Result := OpenRoq(FEngine.Files, FLog, AFileName, ALoop, AIsSoundMap);
+end;
+
+class function TD3RenderBackend.OpenRoq(const AFiles: IIdLibFileSystem; const ALog: ILog;
+  const AFileName: AnsiString; const ALoop, AIsSoundMap: Boolean): ID3BackendCinematic;
 var
   LFile: TIdLibFileData;
   LDecoder: IRoqDecoder;
@@ -157,8 +171,8 @@ begin
   LPlayer := nil;
   if not AIsSoundMap then
   begin
-    if not FEngine.Files.TryReadFile(AFileName, False, LFile) then
-      FLog.Warning(Format(SRenderBackendNoCinematic, [string(AFileName), SRenderBackendCinematicMissing]))
+    if not AFiles.TryReadFile(AFileName, False, LFile) then
+      ALog.Warning(Format(SRenderBackendNoCinematic, [string(AFileName), SRenderBackendCinematicMissing]))
     else
       try
         LDecoder := TCinematicFactory.CreateDecoder(TCinematicFactory.CreateMemorySource(LFile.Data), nil,
@@ -166,7 +180,7 @@ begin
         LPlayer := TCinematicFactory.CreatePlayer(LDecoder, ALoop);
       except
         on E: ECinematicException do
-          FLog.Warning(Format(SRenderBackendNoCinematic, [string(AFileName), E.Message]));
+          ALog.Warning(Format(SRenderBackendNoCinematic, [string(AFileName), E.Message]));
       end;
   end;
   Result := TD3RoqCinematic.Create(LPlayer);

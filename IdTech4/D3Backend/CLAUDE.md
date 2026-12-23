@@ -735,8 +735,18 @@ Backend ARB2 di Doom 3 (issue #255, fase 8; progetto e fette in `docs\DOOM3_BACK
 - **Difetti conservati**: una cinematica di un file che non si apre non ha immagine (lo stadio lega `_black`, come
   `idCinematicLocal` senza file); `glVersion` e' un `float` confrontato con il `double` 1.4: un driver di esattamente 1.4
   senza `GL_EXT_texture_lod` non ha il LOD bias (test); `RB_StencilShadowPass` riabilita `GL_TEXTURE_COORD_ARRAY` e le
-  interazioni disegnano con il puntatore delle coordinate di una superficie precedente (nel C++ l'attributo 8 lo copre; il
-  registratore lo legge oltre il suo blocco della cache: vedi "sum" e "stable sum" nel README del programma).
+  interazioni disegnano con il puntatore delle coordinate di una superficie precedente (nel C++ l'attributo 8 lo copre, e la
+  lettura resta nella memoria del fotogramma di `idVertexCache`).
+- **`TD3VertexCache` cambiata** (fetta 9, trovato con `Doom3 -record`): prima ogni copia era un array suo, e la lettura qui
+  sopra (il registratore che fa l'impronta dell'array delle coordinate per gli indici del disegno) andava **oltre il blocco,
+  nella memoria del heap**: l'impronta `sum` di un fotogramma cambiava tra due esecuzioni (e la lettura poteva toccare una
+  pagina non mappata). Ora le copie di un fotogramma si seguono in blocchi di memoria di 2 MB (`FRAME_MEMORY_BYTES` di
+  `VertexCache.cpp`, che ha `tempBuffers` contigui) fatti una volta, azzerati, tenuti tra i fotogrammi, con 2 MB azzerati in
+  coda: la lettura trova i vertici che seguono, o zeri. **Provato**: `Doom3 -record -frames 160 -from 101` due volte a Win32
+  da' lo stesso file di chiamate byte per byte (prima: 373 righe `glDrawElements` con `attrib8` diverse tra due esecuzioni
+  di `-frames 10` e del riepilogo, tutte nel solo campo `texcoord=`); le parita' delle fette 1-8 sono rimaste uguali
+  (`Tests.D3Backend` e `Tests.D3BackendScene` interi, Win32 e Win64). Limite: una lettura piu' lunga di 2 MB oltre l'ultima
+  copia di un blocco uscirebbe ancora dal blocco (nessuna su mars_city1).
 - **Differenze dall'originale (dichiarate)**: le immagini dei file si caricano al primo `Bind` (come `image_preload 0`; con 1
   l'originale le carica alla fine del caricamento del livello: i nomi delle texture del driver arrivano in un altro ordine);
   le `.dds` precompresse non si leggono (come `image_usePrecompressedTextures 0`: l'originale con 1 usa le DXT di
@@ -750,10 +760,12 @@ Backend ARB2 di Doom 3 (issue #255, fase 8; progetto e fette in `docs\DOOM3_BACK
   `TD3BackendFrameStats` e il fotogramma continua (nessun fallimento su mars_city1); `glConfig.vidWidth` resta quello
   dell'avvio se la finestra cambia misura.
 - **Non provato**: nessun contesto GL vero (`-glwindow` e `TD3GlDriverConfig` su un driver vero), nessun programma compilato
-  da un driver, nessuna cinematica vera (mars_city1 nelle viste provate non ne apre: `0 cinematics opened`), nessuna gui
-  (le superfici gui restano non disegnate), nessuna immagine guardata.
+  da un driver, nessuno stadio con cinematica disegnato (mars_city1 nelle viste provate non ne apre: `0 cinematics opened`;
+  l'apertura di produzione `TD3RenderBackend.OpenRoq` e' provata da sola su `video/data.roq` di `pak000.pk4`: 4 fotogrammi
+  128 x 64 a 0, 40, 500 e 2000 ms, nessun avviso; i pixel non sono confrontati con l'originale), nessuna gui (le superfici
+  gui restano non disegnate), nessuna immagine guardata, nessuna DDS.
 - **Test**: `Tests.D3Backend` **258** (`ImageManager` 14, `ImageFileLoader` 8, `GlDriverConfig` 3, `StageCinematics` 4,
   `RoqCinematic` 3, `ArbProgramNumbers` 2; `GlDriverConfig` ha trovato due difetti prima di passare: `1.4.0` letto come 0 e il
-  confronto in `double`), `Tests.D3BackendScene` **58** (57 passati, 1 ignorato come prima; nuovi `D3Backend.Renderer` 3,
-  `Doom3.FrameCallCounter` 5, `Doom3.RenderCommandLine` 4, `Doom3.RecordMarsCity` 1, `D3Backend.ImageFilesMarsCity` 1), a
-  Win32 e a Win64.
+  confronto in `double`), `Tests.D3BackendScene` **59** (58 passati, 1 ignorato come prima; nuovi `D3Backend.Renderer` 3,
+  `Doom3.FrameCallCounter` 5, `Doom3.RenderCommandLine` 4, `Doom3.RecordMarsCity` 1, `D3Backend.ImageFilesMarsCity` 1,
+  `Doom3.RealRoq` 1), a Win32 e a Win64.
