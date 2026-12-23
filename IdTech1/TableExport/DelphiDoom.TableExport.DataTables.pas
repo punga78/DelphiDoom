@@ -18,9 +18,11 @@ type
   /// <summary>
   ///   The sprites, the states and the things of a DDTABLES text, as the two sources that the writers
   ///   of TableExport read: a table read from a file can be written as DEH, ACTORDEF, CSV or Pascal.
-  ///   The text has no owners of the states (the engine works them out): Owners is always empty
+  ///   The text has no owners of the states (the engine works them out): Owners is always empty. The names
+  ///   of the values of the enumerations (the sections NAMES, issue #272 slice 7) are a source of names too
   /// </summary>
-  TExportDataTables = class(TInterfacedObject, IExportThingSource, IExportStateSource, IExportSoundSource)
+  TExportDataTables = class(TInterfacedObject, IExportThingSource, IExportStateSource, IExportSoundSource,
+    IExportEnumNames)
   strict private
     FThings: TList<TExportThing>;
     FStates: TList<TExportState>;
@@ -29,6 +31,7 @@ type
     FSounds: TList<TExportSound>;
     FMusic: TList<TExportMusic>;
     FNameCount: Integer;
+    FEnumNames: array[TExportEnum] of TArray<string>;
   public
     /// <summary>Empty tables</summary>
     constructor Create;
@@ -75,9 +78,25 @@ type
     function IExportStateSource.Count = StateCount;
     /// <summary>The state of the source of the states</summary>
     function IExportStateSource.Get = GetState;
+    /// <summary>Sets the names of the values of an enumeration (a section NAMES of the text)</summary>
+    procedure SetEnumNames(AKind: TExportEnum; const ANames: TArray<string>);
+    /// <summary>How many names the text has for an enumeration: 0 without its section NAMES</summary>
+    function EnumCount(AKind: TExportEnum): Integer;
+    /// <summary>The name of a value of an enumeration; EArgumentOutOfRangeException out of the names</summary>
+    function EnumName(AKind: TExportEnum; AOrdinal: Integer): string;
+    /// <summary>The names count the values of an enumeration, not the things</summary>
+    function IExportEnumNames.Count = EnumCount;
+    /// <summary>The name of a value of an enumeration</summary>
+    function IExportEnumNames.Name = EnumName;
   end;
 
 implementation
+
+uses
+  System.SysUtils;
+
+const
+  SDataTablesEnumName = 'the enumeration has no name for the value %d';
 
 { TExportDataTables }
 
@@ -200,6 +219,23 @@ end;
 function TExportDataTables.SpriteName(AIndex: Integer): string;
 begin
   Result := FSprites[AIndex];
+end;
+
+procedure TExportDataTables.SetEnumNames(AKind: TExportEnum; const ANames: TArray<string>);
+begin
+  FEnumNames[AKind] := Copy(ANames);
+end;
+
+function TExportDataTables.EnumCount(AKind: TExportEnum): Integer;
+begin
+  Result := Length(FEnumNames[AKind]);
+end;
+
+function TExportDataTables.EnumName(AKind: TExportEnum; AOrdinal: Integer): string;
+begin
+  if (AOrdinal < 0) or (AOrdinal >= Length(FEnumNames[AKind])) then
+    raise EArgumentOutOfRangeException.CreateFmt(SDataTablesEnumName, [AOrdinal]);
+  Result := FEnumNames[AKind][AOrdinal];
 end;
 
 end.
