@@ -28,9 +28,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit p_floor;
+
+{$I Doom32.inc}
 
 interface
 
@@ -61,8 +61,8 @@ type
     ///   Moves a floor or ceiling toward a destination at a speed with Heretic's crush rules; returns ok, crushed or
     ///   pastdest.
     /// </summary>
-    class function T_MovePlane(sector: Psector_t; speed: fixed_t; dest: fixed_t;
-      crush: boolean; floorOrCeiling: integer; direction: integer): result_e; static;
+    class function T_MovePlane(ASector: Psector_t; ASpeed: fixed_t; ADest: fixed_t;
+      ACrush: boolean; AFloorOrCeiling: integer; ADirection: integer): result_e; static;
 
     //==============================================================================
     //
@@ -73,7 +73,7 @@ type
     ///   Thinker of a moving floor: moves the plane, plays the movement sound every 8 tics and finishes it when the
     ///   destination is reached.
     /// </summary>
-    class procedure T_MoveFloor(floor: Pfloormove_t); static;
+    class procedure T_MoveFloor(AFloor: Pfloormove_t); static;
 
     //==============================================================================
     //
@@ -83,7 +83,7 @@ type
     /// <summary>
     ///   Starts a floor movement of the given type in every sector with the line tag; returns non-zero if any started.
     /// </summary>
-    class function EV_DoFloor(line: Pline_t; floortype: floor_e): integer; static;
+    class function EV_DoFloor(ALine: Pline_t; AFloortype: floor_e): integer; static;
 
     //==============================================================================
     //
@@ -93,7 +93,7 @@ type
     /// <summary>
     ///   Builds stairs from the tagged sectors, raising adjacent sectors with the same floor texture step by step.
     /// </summary>
-    class function EV_BuildStairs(line: Pline_t; step: fixed_t): integer; static;
+    class function EV_BuildStairs(ALine: Pline_t; AStep: fixed_t): integer; static;
   end;
 
 implementation
@@ -115,10 +115,10 @@ uses
 // Move a plane (floor or ceiling) and check for crushing
 //
 //==============================================================================
-class function TFloorRoutines.T_MovePlane(sector: Psector_t; speed: fixed_t; dest: fixed_t;
-  crush: boolean; floorOrCeiling: integer; direction: integer): result_e;
+class function TFloorRoutines.T_MovePlane(ASector: Psector_t; ASpeed: fixed_t; ADest: fixed_t;
+  ACrush: boolean; AFloorOrCeiling: integer; ADirection: integer): result_e;
 begin
-  case PlaneMove(sector, speed, dest, crush, floorOrCeiling, direction,
+  case PlaneMove(ASector, ASpeed, ADest, ACrush, AFloorOrCeiling, ADirection,
     TPlaneRules.Heretic) of
     TPlaneMoveResult.Crushed:
       result := crushed;
@@ -135,41 +135,41 @@ end;
 // MOVE A FLOOR TO IT'S DESTINATION (UP OR DOWN)
 //
 //==============================================================================
-class procedure TFloorRoutines.T_MoveFloor(floor: Pfloormove_t);
+class procedure TFloorRoutines.T_MoveFloor(AFloor: Pfloormove_t);
 var
-  res: result_e;
+  LRes: result_e;
 begin
-  res := T_MovePlane(floor.sector, floor.speed, floor.floordestheight,
-            floor.crush, 0, floor.direction);
+  LRes := T_MovePlane(AFloor.sector, AFloor.speed, AFloor.floordestheight,
+            AFloor.crush, 0, AFloor.direction);
 
   if TTickState.LevelTime and 7 = 0 then
-    TSoundRoutines.S_StartSound(@floor.sector.soundorg, Ord(sfx_stnmov));
+    TSoundRoutines.S_StartSound(@AFloor.sector.soundorg, Ord(sfx_stnmov));
 
-  if res = pastdest then
+  if LRes = pastdest then
   begin
-    floor.sector.specialdata := nil;
+    AFloor.sector.specialdata := nil;
 
-    if floor._type = raiseBuildStep then
-      TSoundRoutines.S_StartSound(@floor.sector.soundorg, Ord(sfx_pstop));
+    if AFloor._type = raiseBuildStep then
+      TSoundRoutines.S_StartSound(@AFloor.sector.soundorg, Ord(sfx_pstop));
 
-    if floor.direction = 1 then
+    if AFloor.direction = 1 then
     begin
-      if floor._type = donutRaise then
+      if AFloor._type = donutRaise then
       begin
-        floor.sector.special := floor.newspecial;
-        floor.sector.floorpic := floor.texture;
+        AFloor.sector.special := AFloor.newspecial;
+        AFloor.sector.floorpic := AFloor.texture;
       end;
     end
-    else if floor.direction = -1 then
+    else if AFloor.direction = -1 then
     begin
-      if floor._type = lowerAndChange then
+      if AFloor._type = lowerAndChange then
       begin
-        floor.sector.special := floor.newspecial;
-        floor.sector.floorpic := floor.texture;
+        AFloor.sector.special := AFloor.newspecial;
+        AFloor.sector.floorpic := AFloor.texture;
       end;
     end;
 
-    TTickRoutines.P_RemoveThinker(@floor.thinker);
+    TTickRoutines.P_RemoveThinker(@AFloor.thinker);
   end;
 end;
 
@@ -179,149 +179,149 @@ end;
 // HANDLE FLOOR TYPES
 //
 //==============================================================================
-class function TFloorRoutines.EV_DoFloor(line: Pline_t; floortype: floor_e): integer;
+class function TFloorRoutines.EV_DoFloor(ALine: Pline_t; AFloortype: floor_e): integer;
 var
-  secnum: integer;
-  i: integer;
-  sec: Psector_t;
-  floor: Pfloormove_t;
-  minsize: integer;
-  side: Pside_t;
+  LSecnum: integer;
+  LI: integer;
+  LSec: Psector_t;
+  LFloor: Pfloormove_t;
+  LMinsize: integer;
+  LSide: Pside_t;
 begin
-  secnum := -1;
+  LSecnum := -1;
   result := 0;
   repeat
-    secnum := TSpecBaseRoutines.P_FindSectorFromLineTag(line, secnum);
-    if secnum < 0 then
+    LSecnum := TSpecBaseRoutines.P_FindSectorFromLineTag(ALine, LSecnum);
+    if LSecnum < 0 then
       exit;
 
-    sec := @TSetupBaseRoutines.sectors[secnum];
+    LSec := @TSetupBaseRoutines.sectors[LSecnum];
 
     // ALREADY MOVING?  IF SO, KEEP GOING...
-    if sec.specialdata <> nil then
+    if Assigned(LSec.specialdata) then
       continue;
 
     // new floor thinker
     result := 1;
-    floor := TZoneRoutines.Z_Malloc(SizeOf(floormove_t), PU_LEVSPEC, nil);
-    TTickRoutines.P_AddThinker(@floor.thinker);
-    sec.specialdata := floor;
-    floor.thinker._function.acp1 := @T_MoveFloor;
-    floor._type := floortype;
-    floor.crush := false;
+    LFloor := TZoneRoutines.Z_Malloc(SizeOf(floormove_t), PU_LEVSPEC, nil);
+    TTickRoutines.P_AddThinker(@LFloor.thinker);
+    LSec.specialdata := LFloor;
+    LFloor.thinker._function.acp1 := @T_MoveFloor;
+    LFloor._type := AFloortype;
+    LFloor.crush := false;
 
-    case floortype of
+    case AFloortype of
       lowerFloor:
         begin
-          floor.direction := -1;
-          floor.sector := sec;
-          floor.speed := FLOORSPEED;
-          floor.floordestheight := TSpecBaseRoutines.P_FindHighestFloorSurrounding(sec);
+          LFloor.direction := -1;
+          LFloor.sector := LSec;
+          LFloor.speed := FLOORSPEED;
+          LFloor.floordestheight := TSpecBaseRoutines.P_FindHighestFloorSurrounding(LSec);
         end;
       lowerFloorToLowest:
         begin
-          floor.direction := -1;
-          floor.sector := sec;
-          floor.speed := FLOORSPEED;
-          floor.floordestheight := TSpecBaseRoutines.P_FindLowestFloorSurrounding(sec);
+          LFloor.direction := -1;
+          LFloor.sector := LSec;
+          LFloor.speed := FLOORSPEED;
+          LFloor.floordestheight := TSpecBaseRoutines.P_FindLowestFloorSurrounding(LSec);
         end;
       turboLower:
         begin
-          floor.direction := -1;
-          floor.sector := sec;
-          floor.speed := FLOORSPEED * 4;
-          floor.floordestheight := TSpecBaseRoutines.P_FindHighestFloorSurrounding(sec);
-          if floor.floordestheight <> sec.floorheight then
-            floor.floordestheight := floor.floordestheight + 8 * FRACUNIT;
+          LFloor.direction := -1;
+          LFloor.sector := LSec;
+          LFloor.speed := FLOORSPEED * 4;
+          LFloor.floordestheight := TSpecBaseRoutines.P_FindHighestFloorSurrounding(LSec);
+          if LFloor.floordestheight <> LSec.floorheight then
+            LFloor.floordestheight := LFloor.floordestheight + 8 * FRACUNIT;
         end;
       raiseFloorCrush,
       raiseFloor:
         begin
-          if floortype = raiseFloorCrush then
-            floor.crush := true;
-          floor.direction := 1;
-          floor.sector := sec;
-          floor.speed := FLOORSPEED;
-          floor.floordestheight := TSpecBaseRoutines.P_FindLowestCeilingSurrounding(sec);
-          if floor.floordestheight > sec.ceilingheight then
-            floor.floordestheight := sec.ceilingheight;
-          if floortype = raiseFloorCrush then // if floor.crush then
-            floor.floordestheight := floor.floordestheight - 8 * FRACUNIT;
+          if AFloortype = raiseFloorCrush then
+            LFloor.crush := true;
+          LFloor.direction := 1;
+          LFloor.sector := LSec;
+          LFloor.speed := FLOORSPEED;
+          LFloor.floordestheight := TSpecBaseRoutines.P_FindLowestCeilingSurrounding(LSec);
+          if LFloor.floordestheight > LSec.ceilingheight then
+            LFloor.floordestheight := LSec.ceilingheight;
+          if AFloortype = raiseFloorCrush then // if floor.crush then
+            LFloor.floordestheight := LFloor.floordestheight - 8 * FRACUNIT;
         end;
       raiseFloorToNearest:
         begin
-          floor.direction := 1;
-          floor.sector := sec;
-          floor.speed := FLOORSPEED;
-          floor.floordestheight := TSpecBaseRoutines.P_FindNextHighestFloor(sec, sec.floorheight);
+          LFloor.direction := 1;
+          LFloor.sector := LSec;
+          LFloor.speed := FLOORSPEED;
+          LFloor.floordestheight := TSpecBaseRoutines.P_FindNextHighestFloor(LSec, LSec.floorheight);
         end;
       raiseFloor24:
         begin
-          floor.direction := 1;
-          floor.sector := sec;
-          floor.speed := FLOORSPEED;
-          floor.floordestheight := floor.sector.floorheight + 24 * FRACUNIT;
+          LFloor.direction := 1;
+          LFloor.sector := LSec;
+          LFloor.speed := FLOORSPEED;
+          LFloor.floordestheight := LFloor.sector.floorheight + 24 * FRACUNIT;
         end;
       raiseFloor24AndChange:
         begin
-          floor.direction := 1;
-          floor.sector := sec;
-          floor.speed := FLOORSPEED;
-          floor.floordestheight := floor.sector.floorheight + 24 * FRACUNIT;
-          sec.floorpic := line.frontsector.floorpic;
-          sec.special := line.frontsector.special;
+          LFloor.direction := 1;
+          LFloor.sector := LSec;
+          LFloor.speed := FLOORSPEED;
+          LFloor.floordestheight := LFloor.sector.floorheight + 24 * FRACUNIT;
+          LSec.floorpic := ALine.frontsector.floorpic;
+          LSec.special := ALine.frontsector.special;
         end;
       raiseToTexture:
         begin
-          minsize := MAXINT;
-          floor.direction := 1;
-          floor.sector := sec;
-          floor.speed := FLOORSPEED;
-          for i := 0 to sec.linecount - 1 do
+          LMinsize := MAXINT;
+          LFloor.direction := 1;
+          LFloor.sector := LSec;
+          LFloor.speed := FLOORSPEED;
+          for LI := 0 to LSec.linecount - 1 do
           begin
-            if TSpecBaseRoutines.twoSided(secnum, i) then
+            if TSpecBaseRoutines.twoSided(LSecnum, LI) then
             begin
-              side := TSpecBaseRoutines.getSide(secnum, i, 0);
-              if side.bottomtexture >= 0 then
-                if TRendererData.textureheight[side.bottomtexture] < minsize then
-                  minsize := TRendererData.textureheight[side.bottomtexture];
-              side := TSpecBaseRoutines.getSide(secnum, i, 1);
-              if side.bottomtexture >= 0 then
-                if TRendererData.textureheight[side.bottomtexture] < minsize then
-                  minsize := TRendererData.textureheight[side.bottomtexture];
+              LSide := TSpecBaseRoutines.getSide(LSecnum, LI, 0);
+              if LSide.bottomtexture >= 0 then
+                if TRendererData.textureheight[LSide.bottomtexture] < LMinsize then
+                  LMinsize := TRendererData.textureheight[LSide.bottomtexture];
+              LSide := TSpecBaseRoutines.getSide(LSecnum, LI, 1);
+              if LSide.bottomtexture >= 0 then
+                if TRendererData.textureheight[LSide.bottomtexture] < LMinsize then
+                  LMinsize := TRendererData.textureheight[LSide.bottomtexture];
             end;
           end;
-          floor.floordestheight := floor.sector.floorheight + minsize;
+          LFloor.floordestheight := LFloor.sector.floorheight + LMinsize;
         end;
       lowerAndChange:
         begin
-          floor.direction := -1;
-          floor.sector := sec;
-          floor.speed := FLOORSPEED;
-          floor.floordestheight := TSpecBaseRoutines.P_FindLowestFloorSurrounding(sec);
-          floor.texture := sec.floorpic;
-          for i := 0 to sec.linecount - 1 do
+          LFloor.direction := -1;
+          LFloor.sector := LSec;
+          LFloor.speed := FLOORSPEED;
+          LFloor.floordestheight := TSpecBaseRoutines.P_FindLowestFloorSurrounding(LSec);
+          LFloor.texture := LSec.floorpic;
+          for LI := 0 to LSec.linecount - 1 do
           begin
-            if TSpecBaseRoutines.twoSided(secnum, i) then
+            if TSpecBaseRoutines.twoSided(LSecnum, LI) then
             begin
-              side := TSpecBaseRoutines.getSide(secnum, i, 0);
-              if TDelphiRoutines.pDiff(side.sector, @TSetupBaseRoutines.sectors[0], SizeOf(side.sector^)) = secnum then
+              LSide := TSpecBaseRoutines.getSide(LSecnum, LI, 0);
+              if TDelphiRoutines.pDiff(LSide.sector, @TSetupBaseRoutines.sectors[0], SizeOf(LSide.sector^)) = LSecnum then
               begin
-                sec := TSpecRoutines.getSector(secnum, i, 1);
-                if sec.floorheight = floor.floordestheight then
+                LSec := TSpecRoutines.getSector(LSecnum, LI, 1);
+                if LSec.floorheight = LFloor.floordestheight then
                 begin
-                  floor.texture := sec.floorpic;
-                  floor.newspecial := sec.special;
+                  LFloor.texture := LSec.floorpic;
+                  LFloor.newspecial := LSec.special;
                   break;
                 end;
               end
               else
               begin
-                sec := TSpecRoutines.getSector(secnum, i, 0);
-                if sec.floorheight = floor.floordestheight then
+                LSec := TSpecRoutines.getSector(LSecnum, LI, 0);
+                if LSec.floorheight = LFloor.floordestheight then
                 begin
-                  floor.texture := sec.floorpic;
-                  floor.newspecial := sec.special;
+                  LFloor.texture := LSec.floorpic;
+                  LFloor.newspecial := LSec.special;
                   break;
                 end;
               end;
@@ -329,8 +329,8 @@ begin
           end;
         end;
     end;
-    TSlopeRoutines.P_DynamicSlope(sec);  // JVAL: Slopes
-  until secnum < 0;
+    TSlopeRoutines.P_DynamicSlope(LSec);  // JVAL: Slopes
+  until LSecnum < 0;
 end;
 
 //==============================================================================
@@ -339,95 +339,95 @@ end;
 // BUILD A STAIRCASE!
 //
 //==============================================================================
-class function TFloorRoutines.EV_BuildStairs(line: Pline_t; step: fixed_t): integer;
+class function TFloorRoutines.EV_BuildStairs(ALine: Pline_t; AStep: fixed_t): integer;
 var
-  secnum: integer;
-  height: integer;
-  i: integer;
-  newsecnum: integer;
-  texture: integer;
-  ok: boolean;
-  sec: Psector_t;
-  tsec: Psector_t;
-  floor: Pfloormove_t;
+  LSecnum: integer;
+  LHeight: integer;
+  LI: integer;
+  LNewsecnum: integer;
+  LTexture: integer;
+  LOk: boolean;
+  LSec: Psector_t;
+  LTsec: Psector_t;
+  LFloor: Pfloormove_t;
 begin
-  secnum := -1;
+  LSecnum := -1;
   result := 0;
 
   repeat
-    secnum := TSpecBaseRoutines.P_FindSectorFromLineTag(line, secnum);
-    if secnum < 0 then
+    LSecnum := TSpecBaseRoutines.P_FindSectorFromLineTag(ALine, LSecnum);
+    if LSecnum < 0 then
       exit;
 
-    sec := @TSetupBaseRoutines.sectors[secnum];
+    LSec := @TSetupBaseRoutines.sectors[LSecnum];
 
     // ALREADY MOVING?  IF SO, KEEP GOING...
-    if sec.specialdata <> nil then
+    if Assigned(LSec.specialdata) then
       continue;
 
     // new floor thinker
     result := 1;
-    floor := TZoneRoutines.Z_Malloc(SizeOf(floormove_t), PU_LEVSPEC, nil);
-    TDelphiRoutines.ZeroMemory(floor, SizeOf(floormove_t));
-    TTickRoutines.P_AddThinker(@floor.thinker);
-    sec.specialdata := floor;
-    height := sec.floorheight + step;
-    floor.thinker._function.acp1 := @T_MoveFloor;
-    floor._type := raiseBuildStep;
-    floor.direction := 1;
-    floor.sector := sec;
-    floor.speed := FLOORSPEED;
-    floor.floordestheight := sec.floorheight + step;
+    LFloor := TZoneRoutines.Z_Malloc(SizeOf(floormove_t), PU_LEVSPEC, nil);
+    TDelphiRoutines.ZeroMemory(LFloor, SizeOf(floormove_t));
+    TTickRoutines.P_AddThinker(@LFloor.thinker);
+    LSec.specialdata := LFloor;
+    LHeight := LSec.floorheight + AStep;
+    LFloor.thinker._function.acp1 := @T_MoveFloor;
+    LFloor._type := raiseBuildStep;
+    LFloor.direction := 1;
+    LFloor.sector := LSec;
+    LFloor.speed := FLOORSPEED;
+    LFloor.floordestheight := LSec.floorheight + AStep;
 
-    texture := sec.floorpic;
+    LTexture := LSec.floorpic;
 
     // Find next sector to raise
     // 1.  Find 2-sided line with same sector side[0]
     // 2.  Other side is the next sector to raise
     repeat
-      ok := false;
-      for i := 0 to sec.linecount - 1 do
+      LOk := false;
+      for LI := 0 to LSec.linecount - 1 do
       begin
-        if sec.lines[i].flags and ML_TWOSIDED = 0 then
+        if LSec.lines[LI].flags and ML_TWOSIDED = 0 then
           continue;
 
-        tsec := sec.lines[i].frontsector;
-        newsecnum := TDelphiRoutines.pDiff(tsec, @TSetupBaseRoutines.sectors[0], SizeOf(sector_t));
+        LTsec := LSec.lines[LI].frontsector;
+        LNewsecnum := TDelphiRoutines.pDiff(LTsec, @TSetupBaseRoutines.sectors[0], SizeOf(sector_t));
 
-        if secnum <> newsecnum then
+        if LSecnum <> LNewsecnum then
           continue;
 
-        tsec := sec.lines[i].backsector;
-        if tsec = nil then
+        LTsec := LSec.lines[LI].backsector;
+        if not Assigned(LTsec) then
           continue;
-        newsecnum := TDelphiRoutines.pDiff(tsec, @TSetupBaseRoutines.sectors[0], SizeOf(sector_t));
+        LNewsecnum := TDelphiRoutines.pDiff(LTsec, @TSetupBaseRoutines.sectors[0], SizeOf(sector_t));
 
-        if tsec.floorpic <> texture then
-          continue;
-
-        height := height + step;
-
-        if tsec.specialdata <> nil then
+        if LTsec.floorpic <> LTexture then
           continue;
 
-        sec := tsec;
-        secnum := newsecnum;
-        floor := TZoneRoutines.Z_Malloc(SizeOf(floormove_t), PU_LEVSPEC, nil);
-        TDelphiRoutines.ZeroMemory(floor, SizeOf(floormove_t));
-        TTickRoutines.P_AddThinker(@floor.thinker);
+        LHeight := LHeight + AStep;
 
-        sec.specialdata := floor;
-        floor.thinker._function.acp1 := @T_MoveFloor;
-        floor._type := raiseBuildStep;
-        floor.direction := 1;
-        floor.sector := sec;
-        floor.speed := FLOORSPEED;
-        floor.floordestheight := height;
-        ok := true;
+        if Assigned(LTsec.specialdata) then
+          continue;
+
+        LSec := LTsec;
+        LSecnum := LNewsecnum;
+        LFloor := TZoneRoutines.Z_Malloc(SizeOf(floormove_t), PU_LEVSPEC, nil);
+        TDelphiRoutines.ZeroMemory(LFloor, SizeOf(floormove_t));
+        TTickRoutines.P_AddThinker(@LFloor.thinker);
+
+        LSec.specialdata := LFloor;
+        LFloor.thinker._function.acp1 := @T_MoveFloor;
+        LFloor._type := raiseBuildStep;
+        LFloor.direction := 1;
+        LFloor.sector := LSec;
+        LFloor.speed := FLOORSPEED;
+        LFloor.floordestheight := LHeight;
+        LOk := true;
         break;
       end;
-    until not ok;
-  until secnum < 0;
+    until not LOk;
+  until LSecnum < 0;
 end;
 
 end.
