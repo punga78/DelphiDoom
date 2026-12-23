@@ -215,7 +215,7 @@ function TEngineLevelNodes.DetectGlNodesVersion(AGlMapLump: Integer): Integer;
 begin
   Result := FDetector.DetectVersion(AGlMapLump);
   if Result > 0 then
-    TDelphiRoutines.printf('gld_GetGLNodesVersion(): GL v%d nodes found.'#13#10, [Result]);
+    TConsolePrinter.Printf('gld_GetGLNodesVersion(): GL v%d nodes found.'#13#10, [Result]);
 end;
 
 function TEngineLevelNodes.BuildGwa(const AMapName: string): string;
@@ -271,7 +271,7 @@ begin
   end;
 
   TNodesBuilderState.glnodesver := Result.Version;
-  TDelphiRoutines.printf('ND_ReadGwa(): GL v%d nodes found.'#13#10, [TNodesBuilderState.glnodesver]);
+  TConsolePrinter.Printf('ND_ReadGwa(): GL v%d nodes found.'#13#10, [TNodesBuilderState.glnodesver]);
 end;
 
 function TEngineLevelNodes.FindGwa(const AMapName: string): INodesGwa;
@@ -511,15 +511,15 @@ begin
     WriteBytes(LOutFileName, FInputBuilder.BuildForMapWithoutNodes(LMapLump, LLayout));
 
     // Build the nodes
-    TDelphiRoutines.printf(#13#10'  ND_NodesCheck: Building GL-Friendly nodes for %s'#13#10, [AMapName]);
+    TConsolePrinter.Printf(#13#10'  ND_NodesCheck: Building GL-Friendly nodes for %s'#13#10, [AMapName]);
 
     if not FGlbsp.Run(LOutFileName, LWadFileName, GlbspOptions) then
     begin
-      TDelphiRoutines.printf(#13#10);
+      TConsolePrinter.Printf(#13#10);
       FLog.Warning(Format('ND_NodesCheck(): Failed to build GL-Friendly nodes for %s'#13#10, [LOutFileName]));
       Exit;
     end;
-    TDelphiRoutines.printf(#13#10);
+    TConsolePrinter.Printf(#13#10);
   end;
 
   FLumps.RuntimeLoadFile(LWadFileName);

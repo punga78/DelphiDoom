@@ -231,7 +231,7 @@ begin
   TMidiData.uselegacymidiplayer := TMidiPlayerSelection.IsLegacy(snd_uselegacymidiplayer);
   if TMidiData.uselegacymidiplayer then
   begin
-    TDelphiRoutines.printf('Using legacy midi playback'#13#10);
+    TConsolePrinter.Printf('Using legacy midi playback'#13#10);
     TLegacyMidiRoutines.I_InitMidi_Legacy;
   end
   else

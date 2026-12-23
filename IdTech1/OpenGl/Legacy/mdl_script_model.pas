@@ -129,7 +129,7 @@ class function TModelScriptModelRoutines.MDLS_HasStream(const AProcname: string)
 begin
   Result := Assigned(TModelScriptModelData.currentcommandstream);
   if not Result then
-    TDelphiRoutines.printf('%s(): No model loader available'#13#10, [AProcname]);
+    TConsolePrinter.Printf('%s(): No model loader available'#13#10, [AProcname]);
 end;
 
 //==============================================================================

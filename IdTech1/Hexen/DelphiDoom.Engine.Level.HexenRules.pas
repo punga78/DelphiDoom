@@ -166,8 +166,8 @@ end;
 
 procedure THexenLevelRules.PrintLoading(const ALumpName: string; AEpisode, AMap: Integer);
 begin
-  TDelphiRoutines.printf(#13#10'-----------------------'#13#10);
-  TDelphiRoutines.printf('Loading %s (%s)'#13#10, [ALumpName, TMapInfoRoutines.P_GetMapDescName(AMap)]);
+  TConsolePrinter.Printf(#13#10'-----------------------'#13#10);
+  TConsolePrinter.Printf('Loading %s (%s)'#13#10, [ALumpName, TMapInfoRoutines.P_GetMapDescName(AMap)]);
 end;
 
 procedure THexenLevelRules.ResetStatistics;

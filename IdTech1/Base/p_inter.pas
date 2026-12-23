@@ -198,7 +198,7 @@ begin
       TGameSession.Players[TGameSession.ConsolePlayer]._message := 'You give up too easy';
     end
     else
-      TDelphiRoutines.printf('You''re already dead.'#13#10);
+      TConsolePrinter.Printf('You''re already dead.'#13#10);
   end
   else
     I_Warning('P_CmdSuicide(): You can''t suicide if you aren''t playing.'#13#10);

@@ -41,6 +41,7 @@ interface
 
 uses
   d_delphi,
+  DelphiDoom.Text.FileWriter,
   DelphiDoom.Zone.Intf,
   DelphiDoom.Zone.Types;
 
@@ -171,11 +172,11 @@ begin
   if not Assigned(TZoneData.zone_allocator) then
     Z_NotConfigured;
   LStatistics := TZoneData.zone_allocator.Statistics;
-  TDelphiRoutines.printf('%6d      blocks allocated in the zone.'#13#10, [LStatistics.BlockCount]);
-  TDelphiRoutines.printf('%6d KB memory taken by the zone, headers included.'#13#10, [LStatistics.TotalBytes div 1024]);
-  TDelphiRoutines.printf('%6d KB zone memory used for static memory allocation.'#13#10,
+  TConsolePrinter.Printf('%6d      blocks allocated in the zone.'#13#10, [LStatistics.BlockCount]);
+  TConsolePrinter.Printf('%6d KB memory taken by the zone, headers included.'#13#10, [LStatistics.TotalBytes div 1024]);
+  TConsolePrinter.Printf('%6d KB zone memory used for static memory allocation.'#13#10,
     [(LStatistics.TotalBytes - LStatistics.PurgableBytes) div 1024]);
-  TDelphiRoutines.printf('%6d KB zone memory used for cache.'#13#10, [LStatistics.PurgableBytes div 1024]);
+  TConsolePrinter.Printf('%6d KB zone memory used for cache.'#13#10, [LStatistics.PurgableBytes div 1024]);
 end;
 
 //==============================================================================
@@ -188,13 +189,13 @@ var
   LImageSize: integer;
 begin
   LImageSize := TSystemRoutines.I_GetExeImageSize;
-  TDelphiRoutines.printf('%6d KB total memory in use.'#13#10, [(TDelphiRoutines.memoryusage + LImageSize) div 1024]);
-  TDelphiRoutines.printf('%6d KB program image size.'#13#10, [LImageSize div 1024]);
+  TConsolePrinter.Printf('%6d KB total memory in use.'#13#10, [(TDelphiRoutines.memoryusage + LImageSize) div 1024]);
+  TConsolePrinter.Printf('%6d KB program image size.'#13#10, [LImageSize div 1024]);
 {$IFNDEF FPC}
-  TDelphiRoutines.printf('%6d KB program memory allocation.'#13#10, [TDelphiRoutines.GetAllocMemSize div 1024]);
+  TConsolePrinter.Printf('%6d KB program memory allocation.'#13#10, [TDelphiRoutines.GetAllocMemSize div 1024]);
 {$ENDIF}
-  TDelphiRoutines.printf('%6d KB total memory dynamically allocated.'#13#10, [TDelphiRoutines.memoryusage div 1024]);
-  TDelphiRoutines.printf(#13#10);
+  TConsolePrinter.Printf('%6d KB total memory dynamically allocated.'#13#10, [TDelphiRoutines.memoryusage div 1024]);
+  TConsolePrinter.Printf(#13#10);
   Z_CmdZoneMem;
 end;
 
@@ -372,7 +373,7 @@ begin
     Z_NotConfigured;
   LLines := TZoneData.zone_allocator.Describe(ALowTag, AHighTag);
   for LIndex := 0 to Length(LLines) - 1 do
-    TDelphiRoutines.printf('%s'#13#10, [LLines[LIndex]]);
+    TConsolePrinter.Printf('%s'#13#10, [LLines[LIndex]]);
 end;
 
 //==============================================================================
@@ -389,7 +390,7 @@ begin
     Z_NotConfigured;
   LLines := TZoneData.zone_allocator.Describe(Low(integer), High(integer));
   for LIndex := 0 to Length(LLines) - 1 do
-    TDelphiRoutines.fprintf(AFile, '%s'#13#10, [LLines[LIndex]]);
+    TTextFileWriter.Fprintf(AFile, '%s'#13#10, [LLines[LIndex]]);
 end;
 
 //==============================================================================
@@ -403,7 +404,7 @@ var
 begin
   if AFileName = '' then
   begin
-    TDelphiRoutines.printf('Please specify the filename to dump the Zone Heap'#13#10);
+    TConsolePrinter.Printf('Please specify the filename to dump the Zone Heap'#13#10);
     Exit;
   end;
 

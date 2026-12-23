@@ -182,7 +182,7 @@ begin
     begin
       if (oldCluster >= 1) and (oldCluster <= 5) then
       begin
-        TDelphiRoutines.sprintf(msgLumpName, 'clus%dmsg', [oldCluster]);
+        TTextFormatter.Sprintf(msgLumpName, 'clus%dmsg', [oldCluster]);
         TIntermissionData.HubText := TWadRoutines.W_TextLumpName(msgLumpName);
         msgSize := Length(TIntermissionData.HubText);
         if msgSize >= MAX_INTRMSN_MESSAGE_SIZE then
@@ -492,9 +492,9 @@ begin
   if not ((val < -9) and (wrapThresh < 1000)) then
   begin
     if val >= wrapThresh then
-      TDelphiRoutines.sprintf(buff, '%d', [val mod wrapThresh])
+      TTextFormatter.Sprintf(buff, '%d', [val mod wrapThresh])
     else
-      TDelphiRoutines.sprintf(buff, '%d', [val]);
+      TTextFormatter.Sprintf(buff, '%d', [val]);
   end
   else
     buff := 'XX';
@@ -513,9 +513,9 @@ begin
   if not ((val < -9) and (wrapThresh < 1000)) then
   begin
     if val >= wrapThresh then
-      TDelphiRoutines.sprintf(buff, '%d', [val mod wrapThresh])
+      TTextFormatter.Sprintf(buff, '%d', [val mod wrapThresh])
     else
-      TDelphiRoutines.sprintf(buff, '%d', [val]);
+      TTextFormatter.Sprintf(buff, '%d', [val]);
   end
   else
     buff := 'XX';

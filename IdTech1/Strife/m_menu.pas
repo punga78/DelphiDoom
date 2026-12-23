@@ -2415,7 +2415,7 @@ begin
     exit;
   end;
 
-  TDelphiRoutines.sprintf(tempstring, TStrifeTexts.QSPROMPT + #13#10 + TStrifeTexts.PRESSYN, [savegamestrings[TMenuLocalRoutines.quickSaveSlot]]);
+  TTextFormatter.Sprintf(tempstring, TStrifeTexts.QSPROMPT + #13#10 + TStrifeTexts.PRESSYN, [savegamestrings[TMenuLocalRoutines.quickSaveSlot]]);
   M_StartMessage(tempstring, @M_QuickSaveResponse, true);
 end;
 
@@ -2455,7 +2455,7 @@ begin
     exit;
   end;
 
-  TDelphiRoutines.sprintf(tempstring, TStrifeTexts.QLPROMPT + #13#10 + TStrifeTexts.PRESSYN, [savegamestrings[TMenuLocalRoutines.quickSaveSlot]]);
+  TTextFormatter.Sprintf(tempstring, TStrifeTexts.QLPROMPT + #13#10 + TStrifeTexts.PRESSYN, [savegamestrings[TMenuLocalRoutines.quickSaveSlot]]);
   M_StartMessage(tempstring, @M_QuickLoadResponse, true);
 end;
 
@@ -2866,10 +2866,10 @@ begin
 
   if wrongparms then
   begin
-    TDelphiRoutines.printf('Specify the keyboard move mode:'#13#10);
-    TDelphiRoutines.printf('  0: Arrows'#13#10);
-    TDelphiRoutines.printf('  1: WASD'#13#10);
-    TDelphiRoutines.printf('  2: ESDF'#13#10);
+    TConsolePrinter.Printf('Specify the keyboard move mode:'#13#10);
+    TConsolePrinter.Printf('  0: Arrows'#13#10);
+    TConsolePrinter.Printf('  1: WASD'#13#10);
+    TConsolePrinter.Printf('  2: ESDF'#13#10);
     exit;
   end;
 
@@ -3443,7 +3443,7 @@ var
 begin
   TVideoRoutines.V_DrawPatch(108, 15, SCN_TMP, 'M_OPTION', false);
 
-  TDelphiRoutines.sprintf(stmp, 'Messages: %s', [TMenuData.msgstatus[TMenuRoutines.showMessages]]);
+  TTextFormatter.Sprintf(stmp, 'Messages: %s', [TMenuData.msgstatus[TMenuRoutines.showMessages]]);
   TMenuRoutines.M_WriteText3(TMenuData.OptionsGeneralDef.x, TMenuData.OptionsGeneralDef.y + TMenuData.OptionsGeneralDef.itemheight * Ord(messages), stmp);
 
   M_DrawThermo(
@@ -3494,7 +3494,7 @@ begin
   M_DrawDisplayOptions;
 
   LPosition := TMenuRoutines.M_WriteText(TMenuData.OptionsDisplayDetailDef.x, TMenuData.OptionsDisplayDetailDef.y + TMenuData.OptionsDisplayDetailDef.itemheight * Ord(od_detaillevel), 'Detail level: ');
-  TDelphiRoutines.sprintf(LText, '%s (%dx%dx%s)', [detailStrings[TRendererHires.detailLevel], TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT,
+  TTextFormatter.Sprintf(LText, '%s (%dx%dx%s)', [detailStrings[TRendererHires.detailLevel], TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT,
     TMenuLocalRoutines.M_RendererMenu.ColorDepthText(TMenuData.colordepths[False], TMenuData.colordepths[True])]);
   M_WriteWhiteText(LPosition.x, LPosition.y, LText);
 end;
@@ -3530,7 +3530,7 @@ begin
   else if TMenuLocalRoutines.mdisplaymode_idx >= M_DisplayModes.Count then
     TMenuLocalRoutines.mdisplaymode_idx := M_DisplayModes.Count - 1;
   LPosition := TMenuRoutines.M_WriteText(TMenuData.OptionsDisplayVideoModeDef.x, TMenuData.OptionsDisplayVideoModeDef.y + TMenuData.OptionsDisplayVideoModeDef.itemheight * Ord(odm_screensize), 'Screen Size: ');
-  TDelphiRoutines.sprintf(LText, '(%dx%d)', [M_DisplayModes.Modes[TMenuLocalRoutines.mdisplaymode_idx].Width, M_DisplayModes.Modes[TMenuLocalRoutines.mdisplaymode_idx].Height]);
+  TTextFormatter.Sprintf(LText, '(%dx%d)', [M_DisplayModes.Modes[TMenuLocalRoutines.mdisplaymode_idx].Width, M_DisplayModes.Modes[TMenuLocalRoutines.mdisplaymode_idx].Height]);
   M_WriteWhiteText(LPosition.x, LPosition.y, LText);
 
   M_DrawThermo(
@@ -3539,7 +3539,7 @@ begin
   if (M_DisplayModes.Modes[TMenuLocalRoutines.mdisplaymode_idx].Width = TGameDefState.SCREENWIDTH) and (M_DisplayModes.Modes[TMenuLocalRoutines.mdisplaymode_idx].Height = TGameDefState.SCREENHEIGHT) then
     LText := 'No change'
   else
-    TDelphiRoutines.sprintf(LText, 'Set video mode to %dx%d...', [M_DisplayModes.Modes[TMenuLocalRoutines.mdisplaymode_idx].Width, M_DisplayModes.Modes[TMenuLocalRoutines.mdisplaymode_idx].Height]);
+    TTextFormatter.Sprintf(LText, 'Set video mode to %dx%d...', [M_DisplayModes.Modes[TMenuLocalRoutines.mdisplaymode_idx].Width, M_DisplayModes.Modes[TMenuLocalRoutines.mdisplaymode_idx].Height]);
   TMenuRoutines.M_WriteText(TMenuData.OptionsDisplayVideoModeDef.x, TMenuData.OptionsDisplayVideoModeDef.y + TMenuData.OptionsDisplayVideoModeDef.itemheight * Ord(odm_setvideomode), LText);
 end;
 
@@ -4138,7 +4138,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_QuitGame(choice: integer);
 begin
-  TDelphiRoutines.sprintf(endstring, '%s'#13#10#13#10 + TStrifeTexts.DOSY, [TStrifeTexts.QUITMSG]);
+  TTextFormatter.Sprintf(endstring, '%s'#13#10#13#10 + TStrifeTexts.DOSY, [TStrifeTexts.QUITMSG]);
 
   M_StartMessage(endstring, @M_QuitResponse, true);
 end;

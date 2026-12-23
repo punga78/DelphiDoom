@@ -410,7 +410,7 @@ begin
       LClist := TDStringList.Create;
       LClist.Text := FList[AId].source.str;
       for LI := 0 to LClist.Count - 1 do
-        TDelphiRoutines.printf(TDelphiRoutines.IntToStrZfill(6, LI + 1) + ': ' + LClist.Strings[LI] + #13#10);
+        TConsolePrinter.Printf(TDelphiRoutines.IntToStrZfill(6, LI + 1) + ': ' + LClist.Strings[LI] + #13#10);
       LClist.Free;
     end;
   end
@@ -466,7 +466,7 @@ begin
   begin
     CompileScript(LI);
     if FList[LI].valid then
-      TDelphiRoutines.printf(' "%s"...success'#13#10, [FList[LI].id.str])
+      TConsolePrinter.Printf(' "%s"...success'#13#10, [FList[LI].id.str])
     else
     begin
       I_Warning(' "%s"...failed'#13#10, [FList[LI].id.str]);
@@ -523,7 +523,7 @@ var
     //Check against our set of allowed types
     if not (AAType.BaseType in SCRIPT_SERIALIZABLE_TYPES) then
     begin
-      TDelphiRoutines.sprintf(Result, 'TScriptManager.LinkScriptEvents(): Unsupported global variable type %d (%s)'#13#10,
+      TTextFormatter.Sprintf(Result, 'TScriptManager.LinkScriptEvents(): Unsupported global variable type %d (%s)'#13#10,
         [AAType.BaseType, AAType.ExportName]);
       Exit;
     end;

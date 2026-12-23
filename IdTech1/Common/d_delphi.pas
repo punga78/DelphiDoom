@@ -33,6 +33,10 @@ unit d_delphi;
 
 interface
 
+uses
+  DelphiDoom.Text.ConsolePrinter,
+  DelphiDoom.Text.Formatter;
+
 type
   PPointer = ^Pointer;
 
@@ -123,7 +127,12 @@ type
     longword1, longword2: Cardinal;
   end;
 
-  TOutProc = procedure (const s: string);
+  TOutProc = TPrintOutputProc;
+
+  // sprintf and printf have their own classes (issue #275); the units that use d_delphi see them here. fprintf
+  // (TTextFileWriter, unit DelphiDoom.Text.FileWriter) takes a TFile, so it needs this unit: its callers name it
+  TTextFormatter = DelphiDoom.Text.Formatter.TTextFormatter;
+  TConsolePrinter = DelphiDoom.Text.ConsolePrinter.TConsolePrinter;
 
 //==============================================================================
 //
@@ -216,10 +225,15 @@ type
     function Position: integer; override;
   end;
 
+  /// <summary>Pointer to an untyped file variable.</summary>
+  PUntypedFile = ^file;
+
   TFile = class(TDStream)
   private
     FFile: file;
   public
+    /// <summary>The file variable that the file stream wraps (fprintf writes through it).</summary>
+    function FileVariable: PUntypedFile;
     /// <summary>
     /// Opens FileName with fCreate, fOpenReadOnly or fOpenReadWrite through TDelphiRoutines.fopen; failure shows in IOResult.
     /// </summary>
@@ -736,22 +750,19 @@ type
   TDelphiRoutines = class sealed
   public
     class var
-      outproc: TOutProc;
       memoryusage: integer;
       mmxMachine: byte;
       AMD3DNowMachine: byte;
   strict private
     /// <summary>The mask itself, or "*.*" when it is empty.</summary>
     class function fmask(const AMask: string): string; static;
+    class function GetOutProc: TOutProc; static;
+    class procedure SetOutProc(AValue: TOutProc); static;
   public
-    /// <summary>Formats AArgs with AFmt into AText.</summary>
-    class procedure sprintf(var AText: string; const AFmt: string; const AArgs: array of const); static;
+    /// <summary>The procedure that receives the text of printf (it lives in TConsolePrinter.OutputProc).</summary>
+    class property outproc: TOutProc read GetOutProc write SetOutProc;
     /// <summary>Returns AArgs formatted with AFmt.</summary>
     class function sfmt(const AFmt: string; const AArgs: array of const): string; static;
-    /// <summary>Writes a text to the output procedure, or to the console when none is installed.</summary>
-    class procedure printf(const AText: string); overload; static;
-    /// <summary>Writes a text to the output procedure, or to the console when none is installed.</summary>
-    class procedure printf(const AFmt: string; const AArgs: array of const); overload; static;
     /// <summary>The decimal text of a signed integer.</summary>
     class function itoa(AValue: integer): string; static;
     /// <summary>The decimal text of an unsigned integer.</summary>
@@ -844,14 +855,6 @@ type
     class function findfile(const AMask: string): string; static;
     /// <summary>The names of the files that match a mask; the caller frees the list.</summary>
     class function findfiles(const AMask: string): TDStringList; static;
-    /// <summary>Writes a text to a file as 8 bit characters.</summary>
-    class procedure fprintf(var AFile: file; const AText: string); overload; static;
-    /// <summary>Writes a text to a file as 8 bit characters.</summary>
-    class procedure fprintf(var AFile: file; const AFmt: string; const AArgs: array of const); overload; static;
-    /// <summary>Writes a text to a file as 8 bit characters.</summary>
-    class procedure fprintf(const AFile: TFile; const AText: string); overload; static;
-    /// <summary>Writes a text to a file as 8 bit characters.</summary>
-    class procedure fprintf(const AFile: TFile; const AFmt: string; const AArgs: array of const); overload; static;
     /// <summary>The tangent, computed in single precision; zero where the cosine is zero.</summary>
     class function tan(const AX: extended): extended; static;
     /// <summary>The text in capitals (ASCII letters only).</summary>
@@ -1048,100 +1051,32 @@ end;
 
 //==============================================================================
 //
-// sprintf
-//
-//==============================================================================
-class procedure TDelphiRoutines.sprintf(var AText: string; const AFmt: string; const AArgs: array of const);
-begin
-  FmtStr(AText, AFmt, AArgs);
-end;
-
-//==============================================================================
-//
 // sfmt
 //
 //==============================================================================
 class function TDelphiRoutines.sfmt(const AFmt: string; const AArgs: array of const): string;
 begin
-  FmtStr(result, AFmt, AArgs);
+  result := TTextFormatter.Format(AFmt, AArgs);
 end;
 
 //==============================================================================
 //
-// printf
+// outproc
 //
 //==============================================================================
-class procedure TDelphiRoutines.printf(const AText: string);
+class function TDelphiRoutines.GetOutProc: TOutProc;
 begin
-  if Assigned(TDelphiRoutines.outproc) then
-    TDelphiRoutines.outproc(AText)
-  else if IsConsole then
-    write(AText);
+  result := TConsolePrinter.OutputProc;
 end;
 
 //==============================================================================
 //
-// printf
+// outproc
 //
 //==============================================================================
-class procedure TDelphiRoutines.printf(const AFmt: string; const AArgs: array of const);
-var
-  LText: string;
+class procedure TDelphiRoutines.SetOutProc(AValue: TOutProc);
 begin
-  sprintf(LText, AFmt, AArgs);
-  printf(LText);
-end;
-
-//==============================================================================
-//
-// fprintf
-//
-//==============================================================================
-class procedure TDelphiRoutines.fprintf(var AFile: file; const AText: string);
-var
-  LAnsi: AnsiString;
-begin
-  LAnsi := AnsiString(AText); // files are written as 8 bit text
-  if Length(LAnsi) = 0 then
-    exit;
-  {$I-}
-  BlockWrite(AFile, (@LAnsi[1])^, Length(LAnsi));
-  {$I+}
-end;
-
-//==============================================================================
-//
-// fprintf
-//
-//==============================================================================
-class procedure TDelphiRoutines.fprintf(var AFile: file; const AFmt: string; const AArgs: array of const);
-var
-  LText: string;
-begin
-  sprintf(LText, AFmt, AArgs);
-  fprintf(AFile, LText);
-end;
-
-//==============================================================================
-//
-// fprintf
-//
-//==============================================================================
-class procedure TDelphiRoutines.fprintf(const AFile: TFile; const AText: string);
-begin
-  if Assigned(AFile) then
-    fprintf(AFile.FFile, AText);
-end;
-
-//==============================================================================
-//
-// fprintf
-//
-//==============================================================================
-class procedure TDelphiRoutines.fprintf(const AFile: TFile; const AFmt: string; const AArgs: array of const);
-begin
-  if Assigned(AFile) then
-    fprintf(AFile.FFile, AFmt, AArgs);
+  TConsolePrinter.OutputProc := AValue;
 end;
 
 //==============================================================================
@@ -1151,7 +1086,7 @@ end;
 //==============================================================================
 class function TDelphiRoutines.itoa(AValue: integer): string;
 begin
-  sprintf(result, '%d', [AValue]);
+  TTextFormatter.Sprintf(result, '%d', [AValue]);
 end;
 
 //==============================================================================
@@ -1161,7 +1096,7 @@ end;
 //==============================================================================
 class function TDelphiRoutines.uitoa(AValue: Cardinal): string;
 begin
-  sprintf(result, '%u', [AValue]);
+  TTextFormatter.Sprintf(result, '%u', [AValue]);
 end;
 
 //==============================================================================
@@ -2364,6 +2299,16 @@ begin
   FIOResult := IOResult;
 
   if Assigned(OnEndBusy) then OnEndBusy;
+end;
+
+//==============================================================================
+//
+// TFile.FileVariable
+//
+//==============================================================================
+function TFile.FileVariable: PUntypedFile;
+begin
+  result := @FFile;
 end;
 
 //==============================================================================
@@ -3637,7 +3582,7 @@ function TDStrings.Add(const AFmt: string; const AArgs: array of const): integer
 var
   LText: string;
 begin
-  TDelphiRoutines.sprintf(LText, AFmt, AArgs);
+  TTextFormatter.Sprintf(LText, AFmt, AArgs);
   result := Add(LText);
 end;
 
@@ -4956,7 +4901,7 @@ end;
 //==============================================================================
 class function TDelphiRoutines.StringVal(const AText: PChar): string;
 begin
-  sprintf(result, '%s', [AText]);
+  TTextFormatter.Sprintf(result, '%s', [AText]);
 end;
 
 //==============================================================================

@@ -957,7 +957,7 @@ begin
         TFinaleData.laststage := stage;
       end;
 
-      TDelphiRoutines.sprintf(name,'END%d', [stage]);
+      TTextFormatter.Sprintf(name,'END%d', [stage]);
       TVideoRoutines.V_DrawPatch((320 - 13 * 8) div 2,
                   (200 - 8 * 8) div 2,
                    SCN_TMP, name, false);

@@ -47,7 +47,7 @@ var
 begin
   if AParm = '' then
   begin
-    TDelphiRoutines.printf('Current setting: use32bitfuzzeffect = %s.'#13#10, [TMiscState.truefalseStrings[TRendererMain.use32bitfuzzeffect]]);
+    TConsolePrinter.Printf('Current setting: use32bitfuzzeffect = %s.'#13#10, [TMiscState.truefalseStrings[TRendererMain.use32bitfuzzeffect]]);
     exit;
   end;
 

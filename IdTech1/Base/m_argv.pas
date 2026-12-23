@@ -238,7 +238,7 @@ begin
   LCommandText := TDelphiRoutines.fname(TArgvRoutines.myargv[0]);
   for LIndex := 1 to TArgvRoutines.myargc - 1 do
     LCommandText := LCommandText + ' ' + TArgvRoutines.myargv[LIndex];
-  TDelphiRoutines.printf('%s'#13#10, [LCommandText]);
+  TConsolePrinter.Printf('%s'#13#10, [LCommandText]);
 end;
 
 //==============================================================================

@@ -349,7 +349,7 @@ var
 begin
   if AParm = '' then
   begin
-    TDelphiRoutines.printf('Current setting: lowestres = %s.'#13#10, [TMiscState.truefalseStrings[TRendererHires.detailLevel = DL_LOWEST]]);
+    TConsolePrinter.Printf('Current setting: lowestres = %s.'#13#10, [TMiscState.truefalseStrings[TRendererHires.detailLevel = DL_LOWEST]]);
     exit;
   end;
 
@@ -376,7 +376,7 @@ var
 begin
   if AParm = '' then
   begin
-    TDelphiRoutines.printf('Current setting: lowres = %s.'#13#10, [TMiscState.truefalseStrings[TRendererHires.detailLevel = DL_LOW]]);
+    TConsolePrinter.Printf('Current setting: lowres = %s.'#13#10, [TMiscState.truefalseStrings[TRendererHires.detailLevel = DL_LOW]]);
     exit;
   end;
 
@@ -403,7 +403,7 @@ var
 begin
   if AParm = '' then
   begin
-    TDelphiRoutines.printf('Current setting: mediumres = %s.'#13#10, [TMiscState.truefalseStrings[TRendererHires.detailLevel = DL_MEDIUM]]);
+    TConsolePrinter.Printf('Current setting: mediumres = %s.'#13#10, [TMiscState.truefalseStrings[TRendererHires.detailLevel = DL_MEDIUM]]);
     exit;
   end;
 
@@ -430,7 +430,7 @@ var
 begin
   if AParm = '' then
   begin
-    TDelphiRoutines.printf('Current setting: normalres = %s.'#13#10, [TMiscState.truefalseStrings[TRendererHires.detailLevel = DL_NORMAL]]);
+    TConsolePrinter.Printf('Current setting: normalres = %s.'#13#10, [TMiscState.truefalseStrings[TRendererHires.detailLevel = DL_NORMAL]]);
     exit;
   end;
 
@@ -457,7 +457,7 @@ var
 begin
   if AParm = '' then
   begin
-    TDelphiRoutines.printf('Current setting: hires = %s.'#13#10, [TMiscState.truefalseStrings[TRendererHires.detailLevel = DL_HIRES]]);
+    TConsolePrinter.Printf('Current setting: hires = %s.'#13#10, [TMiscState.truefalseStrings[TRendererHires.detailLevel = DL_HIRES]]);
     exit;
   end;
 
@@ -484,11 +484,11 @@ var
 begin
   if AParm = '' then
   begin
-    TDelphiRoutines.printf('Current setting: ultrares = %s.'#13#10, [TMiscState.truefalseStrings[TRendererHires.detailLevel = DL_ULTRARES]]);
+    TConsolePrinter.Printf('Current setting: ultrares = %s.'#13#10, [TMiscState.truefalseStrings[TRendererHires.detailLevel = DL_ULTRARES]]);
     if TRendererHires.detailLevel = DL_ULTRARES then
-      TDelphiRoutines.printf('true.'#13#10)
+      TConsolePrinter.Printf('true.'#13#10)
     else
-      TDelphiRoutines.printf('false.'#13#10);
+      TConsolePrinter.Printf('false.'#13#10);
     exit;
   end;
 
@@ -516,7 +516,7 @@ var
 begin
   if AParm = '' then
   begin
-    TDelphiRoutines.printf('Current setting: detailLevel = %s.'#13#10, [detailStrings[TRendererHires.detailLevel]]);
+    TConsolePrinter.Printf('Current setting: detailLevel = %s.'#13#10, [detailStrings[TRendererHires.detailLevel]]);
     exit;
   end;
 
@@ -552,11 +552,11 @@ var
 begin
   if AParm = '' then
   begin
-    TDelphiRoutines.printf('Current setting: fullscreen = ');
+    TConsolePrinter.Printf('Current setting: fullscreen = ');
     if TGameDefState.gl_fullscreen then
-      TDelphiRoutines.printf('true.'#13#10)
+      TConsolePrinter.Printf('true.'#13#10)
     else
-      TDelphiRoutines.printf('false.'#13#10);
+      TConsolePrinter.Printf('false.'#13#10);
     exit;
   end;
 
@@ -573,11 +573,11 @@ var
 begin
   if AParm = '' then
   begin
-    TDelphiRoutines.printf('Current setting: fullscreen = ');
+    TConsolePrinter.Printf('Current setting: fullscreen = ');
     if TGameDefState.soft_fullscreen = FULLSCREEN_OFF then
-      TDelphiRoutines.printf('false.'#13#10)
+      TConsolePrinter.Printf('false.'#13#10)
     else
-      TDelphiRoutines.printf('true(' + TDelphiRoutines.decide(TGameDefState.soft_fullscreen = FULLSCREEN_SHARED, 'shared', 'exclusive') + ').'#13#10);
+      TConsolePrinter.Printf('true(' + TDelphiRoutines.decide(TGameDefState.soft_fullscreen = FULLSCREEN_SHARED, 'shared', 'exclusive') + ').'#13#10);
     exit;
   end;
 
@@ -607,7 +607,7 @@ var
 begin
   if AParm = '' then
   begin
-    TDelphiRoutines.printf('Current setting: extremeflatfiltering = %s.'#13#10, [flatfilteringstrings[TRendererHires.extremeflatfiltering]]);
+    TConsolePrinter.Printf('Current setting: extremeflatfiltering = %s.'#13#10, [flatfilteringstrings[TRendererHires.extremeflatfiltering]]);
     exit;
   end;
 
@@ -640,7 +640,7 @@ var
 begin
   if AParm = '' then
   begin
-    TDelphiRoutines.printf('Current setting: 32bittexturepaletteeffects = %s.'#13#10, [TMiscState.truefalseStrings[TRendererHires.dc_32bittexturepaletteeffects]]);
+    TConsolePrinter.Printf('Current setting: 32bittexturepaletteeffects = %s.'#13#10, [TMiscState.truefalseStrings[TRendererHires.dc_32bittexturepaletteeffects]]);
     exit;
   end;
 
@@ -667,7 +667,7 @@ var
 begin
   if AParm = '' then
   begin
-    TDelphiRoutines.printf('Current setting: useexternaltextures = %s.'#13#10, [TMiscState.truefalseStrings[TRendererHires.useexternaltextures]]);
+    TConsolePrinter.Printf('Current setting: useexternaltextures = %s.'#13#10, [TMiscState.truefalseStrings[TRendererHires.useexternaltextures]]);
     exit;
   end;
 

@@ -21,6 +21,9 @@ uses
   DelphiDoom.MathCore.MemoryFill in '..\Framework\Matematica\MathCore\DelphiDoom.MathCore.MemoryFill.pas',
 {$ENDIF}
   d_delphi in '..\IdTech1\Common\d_delphi.pas',
+  DelphiDoom.Text.Formatter in '..\IdTech1\Common\DelphiDoom.Text.Formatter.pas',
+  DelphiDoom.Text.ConsolePrinter in '..\IdTech1\Common\DelphiDoom.Text.ConsolePrinter.pas',
+  DelphiDoom.Text.FileWriter in '..\IdTech1\Common\DelphiDoom.Text.FileWriter.pas',
   DelphiDoom.Engine.Dehacked.TokenLists in '..\IdTech1\Base\DelphiDoom.Engine.Dehacked.TokenLists.pas',
   DelphiDoom.Tests.Common.Pos1 in 'Source\DelphiDoom.Tests.Common.Pos1.pas',
   DelphiDoom.Tests.Common.ReadableString in 'Source\DelphiDoom.Tests.Common.ReadableString.pas',
@@ -35,7 +38,10 @@ uses
   DelphiDoom.Tests.Common.StartupTurboScale in 'Source\DelphiDoom.Tests.Common.StartupTurboScale.pas',
   DelphiDoom.Tests.Common.StartupDemoFileName in 'Source\DelphiDoom.Tests.Common.StartupDemoFileName.pas',
   DelphiDoom.Tests.Common.StartupZoneSize in 'Source\DelphiDoom.Tests.Common.StartupZoneSize.pas',
-  DelphiDoom.Tests.Common.ConfigurationLocations in 'Source\DelphiDoom.Tests.Common.ConfigurationLocations.pas';
+  DelphiDoom.Tests.Common.ConfigurationLocations in 'Source\DelphiDoom.Tests.Common.ConfigurationLocations.pas',
+  DelphiDoom.Tests.Common.TextFormatter in 'Source\DelphiDoom.Tests.Common.TextFormatter.pas',
+  DelphiDoom.Tests.Common.ConsolePrinter in 'Source\DelphiDoom.Tests.Common.ConsolePrinter.pas',
+  DelphiDoom.Tests.Common.TextFileWriter in 'Source\DelphiDoom.Tests.Common.TextFileWriter.pas';
 
 var
   Runner: ITestRunner;

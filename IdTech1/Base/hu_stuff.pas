@@ -415,7 +415,7 @@ end;
 //==============================================================================
 class procedure THudLocalRoutines.HU_CmdFPS;
 begin
-  TDelphiRoutines.printf('%d fps'#13#10, [THudRoutines.HU_FPS]);
+  TConsolePrinter.Printf('%d fps'#13#10, [THudRoutines.HU_FPS]);
 end;
 
 //==============================================================================
@@ -768,7 +768,7 @@ begin
   if TMainRoutines.nickname <> THudRoutines.player_names[TGameSession.ConsolePlayer] then
     if TMainRoutines.nickname <> '' then
     begin
-      TDelphiRoutines.printf('have one'#13#10);
+      TConsolePrinter.Printf('have one'#13#10);
       TMainRoutines.nickname := THudRoutines.player_names[TGameSession.ConsolePlayer];
     end;
 {$ENDIF}

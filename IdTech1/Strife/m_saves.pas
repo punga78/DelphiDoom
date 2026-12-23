@@ -566,7 +566,7 @@ end;
 //==============================================================================
 class function TSaveSlotRoutines.M_MakeStrifeSaveDir(const slotnum: integer; const extra: string): string;
 begin
-  TDelphiRoutines.sprintf(result, 'strfsav%d.ssg%s', [slotnum, extra]);
+  TTextFormatter.Sprintf(result, 'strfsav%d.ssg%s', [slotnum, extra]);
 end;
 
 //==============================================================================

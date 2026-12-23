@@ -935,7 +935,7 @@ begin
         p.frags[TDelphiRoutines.pDiff(target.player, @TGameSession.Players[0], SizeOf(TGameSession.Players[0]))] + 1;
       if TGameSession.NetGame then
       begin
-        TDelphiRoutines.sprintf(plrkilledmsg, TDehMainRoutines.DEH_GetString('%s killed %s'),
+        TTextFormatter.Sprintf(plrkilledmsg, TDehMainRoutines.DEH_GetString('%s killed %s'),
           [THudRoutines.player_names[p.allegiance], THudRoutines.player_names[Pplayer_t(target.player).allegiance]]);
         TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(plrkilledmsg);
       end;

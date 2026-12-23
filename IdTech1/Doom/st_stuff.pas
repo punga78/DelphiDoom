@@ -703,7 +703,7 @@ class function TStatusBarLocalRoutines.ST_CmdCheckPlayerStatus: boolean;
 begin
   if (TStatusBarData.plyr = nil) or (TStatusBarData.plyr.mo = nil) or (TGameSession.GameState <> GS_LEVEL) or TGameSession.DemoPlayback or TGameSession.NetGame then
   begin
-    TDelphiRoutines.printf('You can''t specify the command at this time.'#13#10);
+    TConsolePrinter.Printf('You can''t specify the command at this time.'#13#10);
     result := false;
   end
   else
@@ -911,7 +911,7 @@ begin
   if not ST_CmdCheckPlayerStatus then
     exit;
 
-  TDelphiRoutines.sprintf(buf, 'ang = %d, (x, y, z) = (%d, %d, %d)', [
+  TTextFormatter.Sprintf(buf, 'ang = %d, (x, y, z) = (%d, %d, %d)', [
           TStatusBarData.plyr.mo.angle div $B60B60,
           TStatusBarData.plyr.mo.x div FRACUNIT,
           TStatusBarData.plyr.mo.y div FRACUNIT,
@@ -1754,10 +1754,10 @@ begin
   // Load the numbers, tall and short
   for i := 0 to 9 do
   begin
-    TDelphiRoutines.sprintf(namebuf, 'STTNUM%d', [i]);
+    TTextFormatter.Sprintf(namebuf, 'STTNUM%d', [i]);
     TStatusBarData.tallnum[i] := TWadRoutines.W_CacheLumpName(namebuf, PU_STATIC);
 
-    TDelphiRoutines.sprintf(namebuf, 'STYSNUM%d', [i]);
+    TTextFormatter.Sprintf(namebuf, 'STYSNUM%d', [i]);
     TStatusBarData.shortnum[i] := TWadRoutines.W_CacheLumpName(namebuf, PU_STATIC);
   end;
 
@@ -1768,7 +1768,7 @@ begin
   // key cards
   for i := 0 to Ord(NUMCARDS) - 1 do
   begin
-    TDelphiRoutines.sprintf(namebuf, 'STKEYS%d', [i]);
+    TTextFormatter.Sprintf(namebuf, 'STKEYS%d', [i]);
     TStatusBarData.keys[i] := TWadRoutines.W_CacheLumpName(namebuf, PU_STATIC);
   end;
 
@@ -1778,7 +1778,7 @@ begin
   // arms ownership widgets
   for i := 0 to 5 do
   begin
-    TDelphiRoutines.sprintf(namebuf, 'STGNUM%d', [i + 2]);
+    TTextFormatter.Sprintf(namebuf, 'STGNUM%d', [i + 2]);
 
     // gray #
     TStatusBarData.arms[i][0] := TWadRoutines.W_CacheLumpName(namebuf, PU_STATIC);
@@ -1788,7 +1788,7 @@ begin
   end;
 
   // face backgrounds for different color players
-  TDelphiRoutines.sprintf(namebuf, 'STFB%d', [TGameSession.ConsolePlayer]);
+  TTextFormatter.Sprintf(namebuf, 'STFB%d', [TGameSession.ConsolePlayer]);
   TStatusBarData.faceback := TWadRoutines.W_CacheLumpName(namebuf, PU_STATIC);
 
   // status bar background bits
@@ -1827,23 +1827,23 @@ begin
   begin
     for j := 0 to ST_NUMSTRAIGHTFACES - 1 do
     begin
-      TDelphiRoutines.sprintf(namebuf, 'STFST%d%d', [i, j]);
+      TTextFormatter.Sprintf(namebuf, 'STFST%d%d', [i, j]);
       TStatusBarData.faces[facenum] := TWadRoutines.W_CacheLumpName(namebuf, PU_STATIC);
       inc(facenum);
     end;
-    TDelphiRoutines.sprintf(namebuf, 'STFTR%d0', [i]); // turn right
+    TTextFormatter.Sprintf(namebuf, 'STFTR%d0', [i]); // turn right
     TStatusBarData.faces[facenum] := TWadRoutines.W_CacheLumpName(namebuf, PU_STATIC);
     inc(facenum);
-    TDelphiRoutines.sprintf(namebuf, 'STFTL%d0', [i]); // turn left
+    TTextFormatter.Sprintf(namebuf, 'STFTL%d0', [i]); // turn left
     TStatusBarData.faces[facenum] := TWadRoutines.W_CacheLumpName(namebuf, PU_STATIC);
     inc(facenum);
-    TDelphiRoutines.sprintf(namebuf, 'STFOUCH%d', [i]); // ouch!
+    TTextFormatter.Sprintf(namebuf, 'STFOUCH%d', [i]); // ouch!
     TStatusBarData.faces[facenum] := TWadRoutines.W_CacheLumpName(namebuf, PU_STATIC);
     inc(facenum);
-    TDelphiRoutines.sprintf(namebuf, 'STFEVL%d', [i]); // evil grin ;)
+    TTextFormatter.Sprintf(namebuf, 'STFEVL%d', [i]); // evil grin ;)
     TStatusBarData.faces[facenum] := TWadRoutines.W_CacheLumpName(namebuf, PU_STATIC);
     inc(facenum);
-    TDelphiRoutines.sprintf(namebuf, 'STFKILL%d', [i]); // pissed off
+    TTextFormatter.Sprintf(namebuf, 'STFKILL%d', [i]); // pissed off
     TStatusBarData.faces[facenum] := TWadRoutines.W_CacheLumpName(namebuf, PU_STATIC);
     inc(facenum);
   end;

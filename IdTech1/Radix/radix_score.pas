@@ -244,7 +244,7 @@ begin
   result := RX_ScoreTable.Add(pilotname, AEpi, AMap, ASkill, LTotal);
   if result <> TRadixScoreTable.NO_POSITION then
   begin
-    TDelphiRoutines.printf('RX_UpdateScoreTable(): Player "%s", achieved %s position in score table.'#13#10,
+    TConsolePrinter.Printf('RX_UpdateScoreTable(): Player "%s", achieved %s position in score table.'#13#10,
       [string(pilotname), SCOREPOSITIONTEXT[result]]);
     RX_SaveScoreTable;
   end;

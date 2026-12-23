@@ -799,7 +799,7 @@ begin
 
   result := -1;
 
-  TDelphiRoutines.sprintf(namebuf, 'ds%s', [sfxinfo.name]);
+  TTextFormatter.Sprintf(namebuf, 'ds%s', [sfxinfo.name]);
   if Length(namebuf) <= 8 then
     result := TWadRoutines.W_CheckNumForName(namebuf);
 
@@ -1022,7 +1022,7 @@ var
 begin
   if parm1 = '' then
   begin
-    TDelphiRoutines.printf('Current setting: usemp3 = %s.'#13#10, [TMiscState.truefalseStrings[TSoundRoutines.usemp3]]);
+    TConsolePrinter.Printf('Current setting: usemp3 = %s.'#13#10, [TMiscState.truefalseStrings[TSoundRoutines.usemp3]]);
     exit;
   end;
 
@@ -1045,7 +1045,7 @@ class procedure TSoundLocalRoutines.S_CmdUseExternalWav(const parm: string = '')
 begin
   if parm = '' then
   begin
-    TDelphiRoutines.printf('Current setting: useexternalwav = %s.'#13#10, [TMiscState.truefalseStrings[TSoundRoutines.useexternalwav]]);
+    TConsolePrinter.Printf('Current setting: useexternalwav = %s.'#13#10, [TMiscState.truefalseStrings[TSoundRoutines.useexternalwav]]);
     exit;
   end;
 
@@ -1064,7 +1064,7 @@ var
 begin
   if parm1 = '' then
   begin
-    TDelphiRoutines.printf('Current setting: miditempo = %d'#13#10, [TSoundRoutines.miditempo]);
+    TConsolePrinter.Printf('Current setting: miditempo = %d'#13#10, [TSoundRoutines.miditempo]);
     exit;
   end;
 
@@ -1080,7 +1080,7 @@ begin
     S_CmdMidiTempo;
   end
   else
-    TDelphiRoutines.printf('Specify an integer number in [1..255]'#13#10);
+    TConsolePrinter.Printf('Specify an integer number in [1..255]'#13#10);
 
 end;
 
@@ -1101,16 +1101,16 @@ var
   i: integer;
 begin
 {$IF DEFINED(DOOM)}
-  TDelphiRoutines.printf('S_Init: default sfx volume %d'#13#10, [sfxVolume]);
+  TConsolePrinter.Printf('S_Init: default sfx volume %d'#13#10, [sfxVolume]);
 {$ELSEIF DEFINED(STRIFE)}
-  TDelphiRoutines.printf('S_Init:'#13#10);
-  TDelphiRoutines.printf('  default sfx volume %d'#13#10, [sfxVolume]);
-  TDelphiRoutines.printf('  default voice volume %d'#13#10, [voiceVolume]);
-  TDelphiRoutines.printf('  default music volume %d'#13#10, [musicVolume]);
+  TConsolePrinter.Printf('S_Init:'#13#10);
+  TConsolePrinter.Printf('  default sfx volume %d'#13#10, [sfxVolume]);
+  TConsolePrinter.Printf('  default voice volume %d'#13#10, [voiceVolume]);
+  TConsolePrinter.Printf('  default music volume %d'#13#10, [musicVolume]);
 {$ELSE}
-  TDelphiRoutines.printf('S_Init:'#13#10);
-  TDelphiRoutines.printf('  default sfx volume %d'#13#10, [sfxVolume]);
-  TDelphiRoutines.printf('  default music volume %d'#13#10, [musicVolume]);
+  TConsolePrinter.Printf('S_Init:'#13#10);
+  TConsolePrinter.Printf('  default sfx volume %d'#13#10, [sfxVolume]);
+  TConsolePrinter.Printf('  default music volume %d'#13#10, [musicVolume]);
 {$ENDIF}
 
   TSoundLocalRoutines.S_ExternalMusicCache.Clear;
@@ -2243,7 +2243,7 @@ var
   end;
 
 begin
-  TDelphiRoutines.printf('S_PrecacheSounds()'#13#10);
+  TConsolePrinter.Printf('S_PrecacheSounds()'#13#10);
 
   hitlist := TDelphiRoutines.mallocz(TSoundDataState.numsfx * SizeOf(boolean));
 
@@ -2278,7 +2278,7 @@ begin
         sndmem := sndmem + TWadRoutines.W_LumpLength(S_sfx[i].lumpnum);
       end;
     end;
-  TDelphiRoutines.printf('%6d KB memory usage for sound cache'#13#10, [sndmem div 1024]);
+  TConsolePrinter.Printf('%6d KB memory usage for sound cache'#13#10, [sndmem div 1024]);
 
   TDelphiRoutines.memfree(pointer(hitlist), TSoundDataState.numsfx * SizeOf(boolean));
 end;
