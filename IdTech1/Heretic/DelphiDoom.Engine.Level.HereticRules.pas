@@ -6,8 +6,9 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
 unit DelphiDoom.Engine.Level.HereticRules;
+
+{$I Doom32.inc}
 
 interface
 

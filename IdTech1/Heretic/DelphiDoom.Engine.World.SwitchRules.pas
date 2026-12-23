@@ -28,9 +28,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit DelphiDoom.Engine.World.SwitchRules;
+
+{$I Doom32.inc}
 
 interface
 
@@ -67,7 +67,7 @@ type
     ///   Swaps the switch texture of the line to its on or off partner, clearing the line special unless it can be used
     ///   again, and starts the sound.
     /// </summary>
-    class procedure P_ChangeSwitchTexture(line: Pline_t; useAgain: boolean); static;
+    class procedure P_ChangeSwitchTexture(ALine: Pline_t; AUseAgain: boolean); static;
 
     //==============================================================================
     //
@@ -78,7 +78,7 @@ type
     ///   Handles the use of a line special by a thing: checks secret lines and monster rules, then activates doors,
     ///   floors, lifts, ceilings or exits.
     /// </summary>
-    class function P_UseSpecialLine(thing: Pmobj_t; line: Pline_t; side: integer; const bossaction: boolean = false): boolean; static;
+    class function P_UseSpecialLine(AThing: Pmobj_t; ALine: Pline_t; ASide: integer; const ABossaction: boolean = false): boolean; static;
   end;
 
 
@@ -139,26 +139,26 @@ type
 //==============================================================================
 class procedure TSwitchRoutines.P_InitSwitchList;
 var
-  i: integer;
-  index: integer;
+  LI: integer;
+  LIndex: integer;
 begin
 
-  index := 0;
-  for i := 0 to MAXSWITCHES - 1 do
+  LIndex := 0;
+  for LI := 0 to MAXSWITCHES - 1 do
   begin
-    if alphSwitchList[i].episode = -1 then
+    if alphSwitchList[LI].episode = -1 then
     begin
-      TSwitchRulesData.numswitches := index div 2;
-      TSwitchRulesData.switchlist[index] := -1;
+      TSwitchRulesData.numswitches := LIndex div 2;
+      TSwitchRulesData.switchlist[LIndex] := -1;
       break;
     end;
 
-    if alphSwitchList[i].episode = 0 then
+    if alphSwitchList[LI].episode = 0 then
     begin
-      TSwitchRulesData.switchlist[index] := TRendererData.R_TextureNumForName(string(alphSwitchList[i].name1));
-      inc(index);
-      TSwitchRulesData.switchlist[index] := TRendererData.R_TextureNumForName(string(alphSwitchList[i].name2));
-      inc(index);
+      TSwitchRulesData.switchlist[LIndex] := TRendererData.R_TextureNumForName(string(alphSwitchList[LI].name1));
+      inc(LIndex);
+      TSwitchRulesData.switchlist[LIndex] := TRendererData.R_TextureNumForName(string(alphSwitchList[LI].name2));
+      inc(LIndex);
     end;
   end;
 end;
@@ -170,58 +170,58 @@ end;
 // Tell it if switch is ok to use again (1=yes, it's a button).
 //
 //==============================================================================
-class procedure TSwitchRoutines.P_ChangeSwitchTexture(line: Pline_t; useAgain: boolean);
+class procedure TSwitchRoutines.P_ChangeSwitchTexture(ALine: Pline_t; AUseAgain: boolean);
 var
-  texTop: integer;
-  texMid: integer;
-  texBot: integer;
-  i: integer;
-  sound: integer;
-  sdnum: integer;
+  LTexTop: integer;
+  LTexMid: integer;
+  LTexBot: integer;
+  LI: integer;
+  LSound: integer;
+  LSdnum: integer;
 begin
-  if not useAgain then
-    line.special := 0;
+  if not AUseAgain then
+    ALine.special := 0;
 
-  sdnum := line.sidenum[0];
-  texTop := TSetupBaseRoutines.sides[sdnum].toptexture;
-  texMid := TSetupBaseRoutines.sides[sdnum].midtexture;
-  texBot := TSetupBaseRoutines.sides[sdnum].bottomtexture;
+  LSdnum := ALine.sidenum[0];
+  LTexTop := TSetupBaseRoutines.sides[LSdnum].toptexture;
+  LTexMid := TSetupBaseRoutines.sides[LSdnum].midtexture;
+  LTexBot := TSetupBaseRoutines.sides[LSdnum].bottomtexture;
 
-  sound := Ord(sfx_switch);
+  LSound := Ord(sfx_switch);
 
-  for i := 0 to TSwitchRulesData.numswitches * 2 - 1 do
+  for LI := 0 to TSwitchRulesData.numswitches * 2 - 1 do
   begin
-    if TSwitchRulesData.switchlist[i] = texTop then
+    if TSwitchRulesData.switchlist[LI] = LTexTop then
     begin
-      TSoundRoutines.S_StartSound(TButtonRoutines.buttonlist[0].soundorg, sound);
-      TSetupBaseRoutines.sides[line.sidenum[0]].toptexture := TSwitchRulesData.switchlist[i xor 1];
+      TSoundRoutines.S_StartSound(TButtonRoutines.buttonlist[0].soundorg, LSound);
+      TSetupBaseRoutines.sides[ALine.sidenum[0]].toptexture := TSwitchRulesData.switchlist[LI xor 1];
 
-      if useAgain then
-        TButtonRoutines.P_StartButton(line, top, TSwitchRulesData.switchlist[i], BUTTONTIME);
+      if AUseAgain then
+        TButtonRoutines.P_StartButton(ALine, top, TSwitchRulesData.switchlist[LI], BUTTONTIME);
 
       exit;
     end
     else
     begin
-      if TSwitchRulesData.switchlist[i] = texMid then
+      if TSwitchRulesData.switchlist[LI] = LTexMid then
       begin
-        TSoundRoutines.S_StartSound(TButtonRoutines.buttonlist[0].soundorg, sound);
-        TSetupBaseRoutines.sides[line.sidenum[0]].midtexture := TSwitchRulesData.switchlist[i xor 1];
+        TSoundRoutines.S_StartSound(TButtonRoutines.buttonlist[0].soundorg, LSound);
+        TSetupBaseRoutines.sides[ALine.sidenum[0]].midtexture := TSwitchRulesData.switchlist[LI xor 1];
 
-        if useAgain then
-          TButtonRoutines.P_StartButton(line, middle, TSwitchRulesData.switchlist[i], BUTTONTIME);
+        if AUseAgain then
+          TButtonRoutines.P_StartButton(ALine, middle, TSwitchRulesData.switchlist[LI], BUTTONTIME);
 
         exit;
       end
       else
       begin
-        if TSwitchRulesData.switchlist[i] = texBot then
+        if TSwitchRulesData.switchlist[LI] = LTexBot then
         begin
-          TSoundRoutines.S_StartSound(TButtonRoutines.buttonlist[0].soundorg, sound);
-          TSetupBaseRoutines.sides[line.sidenum[0]].bottomtexture := TSwitchRulesData.switchlist[i xor 1];
+          TSoundRoutines.S_StartSound(TButtonRoutines.buttonlist[0].soundorg, LSound);
+          TSetupBaseRoutines.sides[ALine.sidenum[0]].bottomtexture := TSwitchRulesData.switchlist[LI xor 1];
 
-          if useAgain then
-            TButtonRoutines.P_StartButton(line, bottom, TSwitchRulesData.switchlist[i], BUTTONTIME);
+          if AUseAgain then
+            TButtonRoutines.P_StartButton(ALine, bottom, TSwitchRulesData.switchlist[LI], BUTTONTIME);
 
           exit;
         end;
@@ -237,19 +237,19 @@ end;
 // Only the front sides of lines are usable.
 //
 //==============================================================================
-class function TSwitchRoutines.P_UseSpecialLine(thing: Pmobj_t; line: Pline_t; side: integer; const bossaction: boolean = false): boolean;
+class function TSwitchRoutines.P_UseSpecialLine(AThing: Pmobj_t; ALine: Pline_t; ASide: integer; const ABossaction: boolean = false): boolean;
 begin
   // Switches that other things can activate.
-  if thing.player = nil then
+  if not Assigned(AThing.player) then
   begin
     // never open secret doors
-    if line.flags and ML_SECRET <> 0 then
+    if ALine.flags and ML_SECRET <> 0 then
     begin
       result := false;
       exit;
     end;
 
-    case line.special of
+    case ALine.special of
        1:; // MANUAL DOOR RAISE
       32:; // MANUAL BLUE
       33:; // MANUAL RED
@@ -262,8 +262,8 @@ begin
     end;
   end;
 
-  if bossaction then
-    case line.special of
+  if ABossaction then
+    case ALine.special of
     // MANUALS
        1, // Vertical Door
       26, // Blue Door/Locked
@@ -281,7 +281,7 @@ begin
     end;
 
   // do something
-  case line.special of
+  case ALine.special of
   // MANUALS
      1, // Vertical Door
     26, // Blue Door/Locked
@@ -293,7 +293,7 @@ begin
     33, // Red locked door open
     34: // Yellow locked door open
 
-      TDoorRoutines.EV_VerticalDoor(line, thing);
+      TDoorRoutines.EV_VerticalDoor(ALine, AThing);
 
   //UNUSED - Door Slide Open&Close
   // case 124:
@@ -304,237 +304,237 @@ begin
      7:
       begin
         // Build Stairs
-        if TFloorRoutines.EV_BuildStairs(line, 8 * FRACUNIT) <> 0 then
-          P_ChangeSwitchTexture(line, false);
+        if TFloorRoutines.EV_BuildStairs(ALine, 8 * FRACUNIT) <> 0 then
+          P_ChangeSwitchTexture(ALine, false);
       end;
    107:
       begin
         // Build Stairs
-        if TFloorRoutines.EV_BuildStairs(line, 16 * FRACUNIT) <> 0 then
-          P_ChangeSwitchTexture(line, false);
+        if TFloorRoutines.EV_BuildStairs(ALine, 16 * FRACUNIT) <> 0 then
+          P_ChangeSwitchTexture(ALine, false);
       end;
      9:
       begin
         // Change Donut
-        if TSpecRoutines.EV_DoDonut(line) <> 0 then
-          P_ChangeSwitchTexture(line, false);
+        if TSpecRoutines.EV_DoDonut(ALine) <> 0 then
+          P_ChangeSwitchTexture(ALine, false);
       end;
     11:
       begin
         // Exit level
-        P_ChangeSwitchTexture(line, false);
+        P_ChangeSwitchTexture(ALine, false);
         TGameRoutines.G_ExitLevel;
       end;
 
     14:
       begin
         // Raise Floor 32 and change texture
-        if TPlatRoutines.EV_DoPlat(line, raiseAndChange, 32) <> 0 then
-          P_ChangeSwitchTexture(line, false);
+        if TPlatRoutines.EV_DoPlat(ALine, raiseAndChange, 32) <> 0 then
+          P_ChangeSwitchTexture(ALine, false);
       end;
 
     15:
       begin
         // Raise Floor 24 and change texture
-        if TPlatRoutines.EV_DoPlat(line, raiseAndChange, 24) <> 0 then
-          P_ChangeSwitchTexture(line, false);
+        if TPlatRoutines.EV_DoPlat(ALine, raiseAndChange, 24) <> 0 then
+          P_ChangeSwitchTexture(ALine, false);
       end;
 
     18:
       begin
         // Raise Floor to next highest floor
-        if TFloorRoutines.EV_DoFloor(line, raiseFloorToNearest) <> 0 then
-          P_ChangeSwitchTexture(line, false);
+        if TFloorRoutines.EV_DoFloor(ALine, raiseFloorToNearest) <> 0 then
+          P_ChangeSwitchTexture(ALine, false);
       end;
 
     20:
       begin
         // Raise Plat next highest floor and change texture
-        if TPlatRoutines.EV_DoPlat(line, raiseToNearestAndChange, 0) <> 0 then
-          P_ChangeSwitchTexture(line, false);
+        if TPlatRoutines.EV_DoPlat(ALine, raiseToNearestAndChange, 0) <> 0 then
+          P_ChangeSwitchTexture(ALine, false);
       end;
 
     21:
       begin
         // PlatDownWaitUpStay
-        if TPlatRoutines.EV_DoPlat(line, downWaitUpStay, 0) <> 0 then
-          P_ChangeSwitchTexture(line, false);
+        if TPlatRoutines.EV_DoPlat(ALine, downWaitUpStay, 0) <> 0 then
+          P_ChangeSwitchTexture(ALine, false);
       end;
 
     23:
       begin
         // Lower Floor to Lowest
-        if TFloorRoutines.EV_DoFloor(line, lowerFloorToLowest) <> 0 then
-          P_ChangeSwitchTexture(line, false);
+        if TFloorRoutines.EV_DoFloor(ALine, lowerFloorToLowest) <> 0 then
+          P_ChangeSwitchTexture(ALine, false);
       end;
 
     29:
       begin
         // Raise Door
-        if TDoorRoutines.EV_DoDoor(line, normal) <> 0 then
-          P_ChangeSwitchTexture(line, false);
+        if TDoorRoutines.EV_DoDoor(ALine, normal) <> 0 then
+          P_ChangeSwitchTexture(ALine, false);
       end;
 
     41:
       begin
         // Lower Ceiling to Floor
-        if TCeilingRoutines.EV_DoCeiling(line, lowerToFloor) <> 0 then
-          P_ChangeSwitchTexture(line, false);
+        if TCeilingRoutines.EV_DoCeiling(ALine, lowerToFloor) <> 0 then
+          P_ChangeSwitchTexture(ALine, false);
       end;
 
     71:
       begin
         // Turbo Lower Floor
-        if TFloorRoutines.EV_DoFloor(line, turboLower) <> 0 then
-          P_ChangeSwitchTexture(line, false);
+        if TFloorRoutines.EV_DoFloor(ALine, turboLower) <> 0 then
+          P_ChangeSwitchTexture(ALine, false);
       end;
 
     49:
       begin
         // Ceiling Crush And Raise
-        if TCeilingRoutines.EV_DoCeiling(line, lowerAndCrush) <> 0 then
-          P_ChangeSwitchTexture(line, false);
+        if TCeilingRoutines.EV_DoCeiling(ALine, lowerAndCrush) <> 0 then
+          P_ChangeSwitchTexture(ALine, false);
       end;
 
     50:
       begin
         // Close Door
-        if TDoorRoutines.EV_DoDoor(line, close) <> 0 then
-          P_ChangeSwitchTexture(line, false);
+        if TDoorRoutines.EV_DoDoor(ALine, close) <> 0 then
+          P_ChangeSwitchTexture(ALine, false);
       end;
 
     51:
       begin
         // Secret EXIT
-        P_ChangeSwitchTexture(line, false);
+        P_ChangeSwitchTexture(ALine, false);
         TGameRoutines.G_SecretExitLevel;
       end;
 
     55:
       begin
         // Raise Floor Crush
-        if TFloorRoutines.EV_DoFloor(line, raiseFloorCrush) <> 0 then
-          P_ChangeSwitchTexture(line, false);
+        if TFloorRoutines.EV_DoFloor(ALine, raiseFloorCrush) <> 0 then
+          P_ChangeSwitchTexture(ALine, false);
       end;
 
    101:
       begin
         // Raise Floor
-        if TFloorRoutines.EV_DoFloor(line, raiseFloor) <> 0 then
-          P_ChangeSwitchTexture(line, false);
+        if TFloorRoutines.EV_DoFloor(ALine, raiseFloor) <> 0 then
+          P_ChangeSwitchTexture(ALine, false);
       end;
 
    102:
       begin
         // Lower Floor to Surrounding floor height
-        if TFloorRoutines.EV_DoFloor(line, lowerFloor) <> 0 then
-          P_ChangeSwitchTexture(line, false);
+        if TFloorRoutines.EV_DoFloor(ALine, lowerFloor) <> 0 then
+          P_ChangeSwitchTexture(ALine, false);
       end;
 
    103:
       begin
         // Open Door
-        if TDoorRoutines.EV_DoDoor(line, open) <> 0 then
-          P_ChangeSwitchTexture(line, false);
+        if TDoorRoutines.EV_DoDoor(ALine, open) <> 0 then
+          P_ChangeSwitchTexture(ALine, false);
       end;
 
   // BUTTONS
     42:
       begin
         // Close Door
-        if TDoorRoutines.EV_DoDoor(line, close) <> 0 then
-          P_ChangeSwitchTexture(line, true);
+        if TDoorRoutines.EV_DoDoor(ALine, close) <> 0 then
+          P_ChangeSwitchTexture(ALine, true);
       end;
 
     43:
       begin
         // Lower Ceiling to Floor
-        if TCeilingRoutines.EV_DoCeiling(line, lowerToFloor) <> 0 then
-          P_ChangeSwitchTexture(line, true);
+        if TCeilingRoutines.EV_DoCeiling(ALine, lowerToFloor) <> 0 then
+          P_ChangeSwitchTexture(ALine, true);
       end;
 
     45:
       begin
         // Lower Floor to Surrounding floor height
-        if TFloorRoutines.EV_DoFloor(line, lowerFloor) <> 0 then
-          P_ChangeSwitchTexture(line, true);
+        if TFloorRoutines.EV_DoFloor(ALine, lowerFloor) <> 0 then
+          P_ChangeSwitchTexture(ALine, true);
       end;
 
     60:
       begin
         // Lower Floor to Lowest
-        if TFloorRoutines.EV_DoFloor(line, lowerFloorToLowest) <> 0 then
-          P_ChangeSwitchTexture(line, true);
+        if TFloorRoutines.EV_DoFloor(ALine, lowerFloorToLowest) <> 0 then
+          P_ChangeSwitchTexture(ALine, true);
       end;
 
     61:
       begin
         // Open Door
-        if TDoorRoutines.EV_DoDoor(line, open) <> 0 then
-          P_ChangeSwitchTexture(line, true);
+        if TDoorRoutines.EV_DoDoor(ALine, open) <> 0 then
+          P_ChangeSwitchTexture(ALine, true);
       end;
 
     62:
       begin
         // PlatDownWaitUpStay
-        if TPlatRoutines.EV_DoPlat(line, downWaitUpStay, 1) <> 0 then
-          P_ChangeSwitchTexture(line, true);
+        if TPlatRoutines.EV_DoPlat(ALine, downWaitUpStay, 1) <> 0 then
+          P_ChangeSwitchTexture(ALine, true);
       end;
 
     63:
       begin
         // Raise Door
-        if TDoorRoutines.EV_DoDoor(line, normal) <> 0 then
-          P_ChangeSwitchTexture(line, true);
+        if TDoorRoutines.EV_DoDoor(ALine, normal) <> 0 then
+          P_ChangeSwitchTexture(ALine, true);
       end;
 
     64:
       begin
         // Raise Floor to ceiling
-        if TFloorRoutines.EV_DoFloor(line, raiseFloor) <> 0 then
-          P_ChangeSwitchTexture(line, true);
+        if TFloorRoutines.EV_DoFloor(ALine, raiseFloor) <> 0 then
+          P_ChangeSwitchTexture(ALine, true);
       end;
 
     66:
       begin
         // Raise Floor 24 and change texture
-        if TPlatRoutines.EV_DoPlat(line, raiseAndChange, 24) <> 0 then
-          P_ChangeSwitchTexture(line, true);
+        if TPlatRoutines.EV_DoPlat(ALine, raiseAndChange, 24) <> 0 then
+          P_ChangeSwitchTexture(ALine, true);
       end;
 
     67:
       begin
         // Raise Floor 32 and change texture
-        if TPlatRoutines.EV_DoPlat(line, raiseAndChange, 32) <> 0 then
-          P_ChangeSwitchTexture(line, true);
+        if TPlatRoutines.EV_DoPlat(ALine, raiseAndChange, 32) <> 0 then
+          P_ChangeSwitchTexture(ALine, true);
       end;
 
     65:
       begin
         // Raise Floor Crush
-        if TFloorRoutines.EV_DoFloor(line, raiseFloorCrush) <> 0 then
-          P_ChangeSwitchTexture(line, true);
+        if TFloorRoutines.EV_DoFloor(ALine, raiseFloorCrush) <> 0 then
+          P_ChangeSwitchTexture(ALine, true);
       end;
 
     68:
       begin
         // Raise Plat to next highest floor and change texture
-        if TPlatRoutines.EV_DoPlat(line, raiseToNearestAndChange, 0) <> 0 then
-          P_ChangeSwitchTexture(line, true);
+        if TPlatRoutines.EV_DoPlat(ALine, raiseToNearestAndChange, 0) <> 0 then
+          P_ChangeSwitchTexture(ALine, true);
       end;
 
     69:
       begin
         // Raise Floor to next highest floor
-        if TFloorRoutines.EV_DoFloor(line, raiseFloorToNearest) <> 0 then
-          P_ChangeSwitchTexture(line, true);
+        if TFloorRoutines.EV_DoFloor(ALine, raiseFloorToNearest) <> 0 then
+          P_ChangeSwitchTexture(ALine, true);
       end;
 
     70:
       begin
         // Turbo Lower Floor
-        if TFloorRoutines.EV_DoFloor(line, turboLower) <> 0 then
-          P_ChangeSwitchTexture(line, true);
+        if TFloorRoutines.EV_DoFloor(ALine, turboLower) <> 0 then
+          P_ChangeSwitchTexture(ALine, true);
       end;
 
   end;
