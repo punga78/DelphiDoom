@@ -46,7 +46,7 @@ implementation
 uses
   DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.AFAttachment, DelphiDoom.D3Game.Actor,
   DelphiDoom.D3Game.AI, DelphiDoom.D3Game.AI.Events, DelphiDoom.D3Game.Actor.Events,
-  DelphiDoom.D3Game.AI.MissileEvents, DelphiDoom.D3Game.AI.EnemyEvents;
+  DelphiDoom.D3Game.AI.MissileEvents, DelphiDoom.D3Game.AI.EnemyEvents, DelphiDoom.D3Game.EnemyList.Events;
 
 const
   SGibbableClass = 'idAFEntity_Gibbable';
@@ -64,6 +64,7 @@ var
   LGravity: ID3GravityCVar;
   LFigures: ID3ArticulatedFigures;
   LType: TD3TypeInfo;
+  LActorType: TD3TypeInfo;
 begin
   LGame := AGame;
   LAnimation := AAnimation;
@@ -74,7 +75,7 @@ begin
     begin
       Result := TD3AFAttachment.Create(LGame, LGame, LAnimation);
     end, TD3Entity.SpawnClass);
-  TD3ActorEvents.Declare(AClasses.Declare(SActorClass, SGibbableClass,
+  LActorType := AClasses.Declare(SActorClass, SGibbableClass,
     function: TD3Class
     var
       LActor: TD3Actor;
@@ -83,7 +84,9 @@ begin
       if Assigned(LFigures) then
         LActor.SetFigureServices(LFigures, LGravity);
       Result := LActor;
-    end, TD3Actor.SpawnClass), ADefinitions);
+    end, TD3Actor.SpawnClass);
+  TD3ActorEvents.Declare(LActorType, ADefinitions);
+  TD3EnemyListEvents.Declare(LActorType, ADefinitions, AGame);
   LType := AClasses.Declare(SAIClass, SActorClass,
     function: TD3Class
     var

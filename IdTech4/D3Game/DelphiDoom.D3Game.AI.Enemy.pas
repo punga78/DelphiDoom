@@ -7,10 +7,10 @@
 {  FaceEnemy, PointReachableAreaNum with its scale, the check of the enemy's  }
 {  health in Think), game\ai\AI_events.cpp (Event_FindEnemy,                  }
 {  Event_FindEnemyAI, Event_CanSeeEntity, Event_LookAtEnemy, Event_EnemyRange, }
-{  Event_EnemyRange2D) and game\Actor.cpp (idActor::GetAASLocation). Not      }
-{  ported: the enemy list of the actors (enemyNode), the alert entity of the  }
-{  hearing, the destination of MOVE_TO_ENEMY (moveToEnemy is not ported), the }
-{  focus of the head and of the eyes.                                          }
+{  Event_EnemyRange2D, Event_ClosestReachableEnemyOfEntity), the enemyNode    }
+{  of SetEnemy, ClearEnemy, DormantBegin and DormantEnd, and game\Actor.cpp   }
+{  (idActor::GetAASLocation). Not ported: the destination of MOVE_TO_ENEMY     }
+{  (moveToEnemy is not ported), the focus of the head and of the eyes.         }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -30,7 +30,7 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.D3Game.AI.Movement,
-  DelphiDoom.D3Game.AI.Sight.Intf;
+  DelphiDoom.D3Game.AI.Sight.Intf, DelphiDoom.D3Game.EnemyList.Intf;
 
 type
   /// <summary>What the enemy asks of the AI that has it</summary>
@@ -60,6 +60,7 @@ type
     FWorld: ID3SightWorld;
     FMovement: TD3AIMovement;
     FOwner: TD3EnemyOwner;
+    FLists: ID3EnemyLists;
     // the references of the world (idEntityPtr)
     FEnemy: Integer;
     FLastReachableEnemyPos: TIdVec3;
@@ -76,9 +77,13 @@ type
     procedure SetEnemyPosition;
     procedure GetAasLocation(const AEnemy: TObject; var APosition: TIdVec3);
     procedure PushIntoArea(const AAreaNum: Integer; var APosition: TIdVec3);
+    function SelfReference: Integer;
   public
     /// <summary>No enemy</summary>
-    /// <param name="AWorld">what the AI can see; its references follow the enemy</param>
+    /// <param name="AWorld">
+    ///   what the AI can see; its references follow the enemy. A world that supports <c>ID3EnemyLists</c> gives the
+    ///   enemy lists of the actors (<c>enemyNode</c>); without, nobody knows who attacks him.
+    /// </param>
     /// <param name="AMovement">the move state and the navigation of the AI</param>
     /// <param name="AOwner">the AI</param>
     constructor Create(const AWorld: ID3SightWorld; const AMovement: TD3AIMovement; const AOwner: TD3EnemyOwner);
@@ -132,6 +137,15 @@ type
     function EnemyRange: Single;
     /// <summary>idAI::Event_EnemyRange2D: the same across the gravity of the world (x and y)</summary>
     function EnemyRange2D: Single;
+    /// <summary>idAI::DormantBegin: the AI leaves the enemy list of its enemy</summary>
+    procedure DormantBegin;
+    /// <summary>idAI::DormantEnd: the AI goes back to the end of the enemy list of its enemy</summary>
+    procedure DormantEnd;
+    /// <summary>
+    ///   idAI::Event_ClosestReachableEnemyOfEntity: of the shown enemies of the team mate (an actor), the closest one
+    ///   the AI has a path to; nil if none (always without navigation)
+    /// </summary>
+    function ClosestReachableEnemyOf(const ATeamMate: TObject): TObject;
     /// <summary>idAI::PointReachableAreaNum with its bounds scale; 0 without navigation</summary>
     function PointReachableAreaNum(const APosition: TIdVec3; const ABoundsScale: Single): Integer;
     /// <summary>lastVisibleEnemyPos</summary>
@@ -144,6 +158,8 @@ type
     property LastVisibleReachableEnemyPos: TIdVec3 read FLastVisibleReachableEnemyPos;
     /// <summary>focusTime of Event_LookAtEnemy</summary>
     property FocusTime: Integer read FFocusTime;
+    /// <summary>The enemy lists of the game; nil for none</summary>
+    property Lists: ID3EnemyLists read FLists;
   end;
 
 implementation
@@ -151,7 +167,8 @@ implementation
 uses
   DelphiDoom.IdLib.Math.Math, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.Aas.D3.Intf,
   DelphiDoom.Aas.D3.Types, DelphiDoom.MapFile.Aas.Types, DelphiDoom.Collision.Types, DelphiDoom.D3Game.ClipConvert,
-  DelphiDoom.D3Game.Missile.Intf, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.AI.Move.Types, DelphiDoom.D3Game.AI.Sight;
+  DelphiDoom.D3Game.Missile.Intf, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.AI.Move.Types, DelphiDoom.D3Game.AI.Sight,
+  DelphiDoom.D3Game.EnemyList.Rules;
 
 const
   SEnemyVisible = 'AI_ENEMY_VISIBLE';
@@ -181,6 +198,8 @@ begin
   FWorld := AWorld;
   FMovement := AMovement;
   FOwner := AOwner;
+  if not Supports(FWorld, ID3EnemyLists, FLists) then
+    FLists := nil;
   FEnemy := FWorld.TrackEntity(nil);
   FFocusEntity := FWorld.TrackEntity(nil);
 end;
@@ -188,6 +207,11 @@ end;
 function TD3AIEnemy.GetEnemy: TObject;
 begin
   Result := FWorld.ResolveEntity(FEnemy);
+end;
+
+function TD3AIEnemy.SelfReference: Integer;
+begin
+  Result := FWorld.TrackEntity(FOwner.GetEye().Entity);
 end;
 
 function TD3AIEnemy.IsMovingToEnemy: Boolean;
@@ -456,6 +480,8 @@ begin
   else if GetEnemy <> ANewEnemy then
   begin
     FEnemy := FWorld.TrackEntity(ANewEnemy);
+    if Assigned(FLists) then
+      FLists.AddToEnd(SelfReference, FEnemy);
     if FWorld.Describe(ANewEnemy).Health <= 0 then
     begin
       EnemyDead;
@@ -481,6 +507,8 @@ procedure TD3AIEnemy.ClearEnemy;
 begin
   if IsMovingToEnemy then
     FMovement.StopMove(TD3MoveStatus.DestinationNotFound);
+  if Assigned(FLists) then
+    FLists.Remove(SelfReference);
   FEnemy := FWorld.TrackEntity(nil);
   FOwner.SetFlag(SEnemyInFov, False);
   FOwner.SetFlag(SEnemyVisible, False);
@@ -492,6 +520,65 @@ procedure TD3AIEnemy.EnemyDead;
 begin
   ClearEnemy;
   FOwner.SetFlag(SEnemyDead, True);
+end;
+
+procedure TD3AIEnemy.DormantBegin;
+var
+  LSelf: Integer;
+begin
+  // remove ourselves from the enemy's enemylist
+  LSelf := SelfReference;
+  if Assigned(FLists) and (FLists.ListHead(LSelf) <> 0) then
+    FLists.Remove(LSelf);
+end;
+
+procedure TD3AIEnemy.DormantEnd;
+var
+  LSelf: Integer;
+  LEnemy: TObject;
+begin
+  // let our enemy know we're back on the trail
+  LSelf := SelfReference;
+  LEnemy := GetEnemy;
+  if Assigned(FLists) and Assigned(LEnemy) and (FLists.ListHead(LSelf) = 0) then
+    FLists.AddToEnd(LSelf, FEnemy);
+end;
+
+function TD3AIEnemy.ClosestReachableEnemyOf(const ATeamMate: TObject): TObject;
+var
+  LOrigin: TIdVec3;
+  LEnemyPosition: TIdVec3;
+  LDelta: TIdVec3;
+  LAreaNum: Integer;
+  LEnemyAreaNum: Integer;
+  LBestDistanceSquared: Single;
+  LDistanceSquared: Single;
+  LEnemy: TObject;
+  LDescribed: TD3SightActor;
+  LPath: TAasPath;
+begin
+  LOrigin := FOwner.GetEye().Origin;
+  LAreaNum := PointReachableAreaNum(LOrigin, DEFAULT_BOUNDS_SCALE);
+  LBestDistanceSquared := ID_INFINITY;
+  Result := nil;
+  for LEnemy in TD3EnemyListRules.Enemies(FWorld, FLists, ATeamMate) do
+  begin
+    LDescribed := FWorld.Describe(LEnemy);
+    if LDescribed.Hidden then
+      Continue;
+    LDelta := LDescribed.Origin - LOrigin;
+    LDistanceSquared := LDelta.LengthSqr;
+    if LDistanceSquared < LBestDistanceSquared then
+    begin
+      LEnemyPosition := LDescribed.Origin;
+      LEnemyAreaNum := PointReachableAreaNum(LEnemyPosition, DEFAULT_BOUNDS_SCALE);
+      if (LAreaNum <> 0) and FMovement.PathToGoal(LPath, LAreaNum, LOrigin, LEnemyAreaNum, LEnemyPosition) then
+      begin
+        Result := LEnemy;
+        LBestDistanceSquared := LDistanceSquared;
+      end;
+    end;
+  end;
 end;
 
 procedure TD3AIEnemy.CheckEnemyDead;

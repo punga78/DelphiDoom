@@ -29,6 +29,13 @@
 //   setenemy <id|none> | clearenemy | update | valid | range | range2d     idAI::SetEnemy, ClearEnemy, UpdateEnemyPosition,
 //                                               EnemyPositionValid, Event_EnemyRange, Event_EnemyRange2D
 //   alert <id|none> | heard <ignore_team> | painfrom <id>   gameLocal.AlertAI, idAI::Event_HeardSound, the enemy of idAI::Pain
+//   (2026-12-23, the enemy list) ai <id> | use <id>         another idAI (team 1); the AI the commands act on (0 at the start)
+//   aas <0|1> | area <n> | path <0|1>           the navigation of the current AI and the queues of its answers
+//   hasenemies <id> | nextenemy <id> <id|none> | closestenemy <id> v(3)   idActor::Event_HasEnemies, Event_NextEnemy,
+//                                               Event_ClosestEnemyToPoint of an actor
+//   closestreachable <id|none> | dormantbegin | dormantend   idAI::Event_ClosestReachableEnemyOfEntity, DormantBegin, DormantEnd
+//   enemies <id>                                the enemy list of the actor: ENEMIES <id>: <id>...
+//   AREA p(3) b(6) flags -> area | WALKPATH|FLYPATH area o(3) goalArea g(3) travelFlags -> 0|1   the questions to the navigation
 // GOLDEN (floats as their bits, %08X):
 //   TRACE s(3) e(3) mask pass                   gameLocal.clip.TracePoint
 //   FLOOR o(3) t(3)                             the ClipTranslation of idEntity::GetFloorPos (origin, translation)
@@ -48,8 +55,8 @@ static void PV( const idVec3 &v ) { fprintf( g_out, " %08X %08X %08X", fb( v.x )
 #define gameRenderWorld hGameRenderWorld
 #define MASK_OPAQUE CONTENTS_OPAQUE
 const float AI_HEARING_RANGE = 2048.0f;
-#define AREA_REACHABLE_WALK 1
-#define AREA_REACHABLE_FLY 2
+// AREA_REACHABLE_WALK, AREA_REACHABLE_FLY, TFL_WALK, TFL_FLY and TFL_AIR of tools\compilers\aas\AASFile.h
+@@AAS_FLAGS@@
 const int MAX_HARNESS_ENTITIES = 16;
 const int WORLD_ID = 1000;
 
@@ -72,12 +79,37 @@ class idClipModel;
 class idReachability;
 typedef struct { int type; idVec3 moveGoal; int moveAreaNum; idVec3 secondaryGoal; const idReachability *reachability; } aasPath_t;
 struct idAASSettings { idBounds boundingBoxes[1]; };
+// the navigation of the command "aas 1" (2026-12-23): the area numbers and the answers of the paths come from the queues
+// of the commands "area" and "path" (0 and false when they are empty); every question is written
+static std::vector<int> g_areas;
+static std::vector<int> g_paths;
 class idAAS {
 public:
-	const idAASSettings *GetSettings( void ) const { return NULL; }
-	int PointReachableAreaNum( const idVec3 &, const idBounds &, const int ) const { return 0; }
+	idAASSettings settings;
+	idAAS( void ) { settings.boundingBoxes[0] = idBounds( idVec3( -16, -16, 0 ), idVec3( 16, 16, 72 ) ); }
+	const idAASSettings *GetSettings( void ) const { return &settings; }
+	int PointReachableAreaNum( const idVec3 &pos, const idBounds &bounds, const int flags ) const {
+		int area = 0;
+		if ( !g_areas.empty() ) { area = g_areas[0]; g_areas.erase( g_areas.begin() ); }
+		fprintf( g_out, "AREA" ); PV( pos ); PV( bounds[0] ); PV( bounds[1] ); fprintf( g_out, " %d -> %d\n", flags, area );
+		return area;
+	}
 	void PushPointIntoAreaNum( int, idVec3 & ) const {}
+	bool HPath( const char *what, int areaNum, const idVec3 &origin, int goalAreaNum, const idVec3 &goal, int travelFlags ) const {
+		int ok = 0;
+		if ( !g_paths.empty() ) { ok = g_paths[0]; g_paths.erase( g_paths.begin() ); }
+		fprintf( g_out, "%s %d", what, areaNum ); PV( origin ); fprintf( g_out, " %d", goalAreaNum ); PV( goal );
+		fprintf( g_out, " %d -> %d\n", travelFlags, ok );
+		return ok != 0;
+	}
+	bool WalkPathToGoal( aasPath_t &path, int areaNum, const idVec3 &origin, int goalAreaNum, const idVec3 &goal, int travelFlags ) const {
+		return HPath( "WALKPATH", areaNum, origin, goalAreaNum, goal, travelFlags );
+	}
+	bool FlyPathToGoal( aasPath_t &path, int areaNum, const idVec3 &origin, int goalAreaNum, const idVec3 &goal, int travelFlags ) const {
+		return HPath( "FLYPATH", areaNum, origin, goalAreaNum, goal, travelFlags );
+	}
 };
+static idAAS g_aas;
 
 // the queue of the results of the traces
 static std::vector<float> g_fractions;
@@ -158,6 +190,13 @@ public:
 	bool CheckFOV( const idVec3 &pos ) const;
 	bool CanSee( idEntity *ent, bool useFov ) const;
 	void GetAASLocation( idAAS *aas, idVec3 &pos, int &areaNum ) const;
+	bool HasEnemies( void ) const;
+	idActor *ClosestEnemyToPoint( const idVec3 &pos );
+	void Event_HasEnemies( void );
+	void Event_NextEnemy( idEntity *ent );
+	void Event_ClosestEnemyToPoint( const idVec3 &pos );
+	void DormantBegin( void ) {}
+	void DormantEnd( void ) {}
 };
 HType idActor::Type = { 2 };
 
@@ -238,6 +277,8 @@ public:
 };
 
 struct HMove { moveType_t moveType; moveCommand_t moveCommand; int toAreaNum; idVec3 moveDest; };
+struct HParticle { int time; };
+
 
 class idAI : public idActor {
 public:
@@ -254,15 +295,21 @@ public:
 	HMove move;
 	idAAS *aas;
 	float fly_offset;
+	int travelFlags;
+	idList<HParticle> particles;
 	HPhysics &physicsObj;
 	idAI( void ) : lastReachableEnemyPos( vec3_origin ), lastVisibleReachableEnemyPos( vec3_origin ), lastVisibleEnemyPos( vec3_origin ),
 		lastVisibleEnemyEyeOffset( vec3_origin ), AI_DEAD( false ), AI_ENEMY_VISIBLE( false ), AI_ENEMY_IN_FOV( false ),
-		AI_ENEMY_DEAD( false ), AI_DEST_UNREACHABLE( false ), aas( NULL ), fly_offset( 0 ), physicsObj( physics ) {
+		AI_ENEMY_DEAD( false ), AI_DEST_UNREACHABLE( false ), aas( NULL ), fly_offset( 0 ), travelFlags( TFL_WALK | TFL_AIR ),
+		physicsObj( physics ) {
 		move.moveType = MOVETYPE_ANIM; move.moveCommand = MOVE_NONE; move.toAreaNum = 0; move.moveDest = vec3_origin;
 	}
 	void SetChatSound( void ) { fprintf( g_out, "CHAT\n" ); }
 	void StopMove( moveStatus_t status ) { fprintf( g_out, "STOPMOVE %d\n", ( int )status ); }
-	bool PathToGoal( aasPath_t &path, int areaNum, const idVec3 &origin, int goalAreaNum, const idVec3 &goalOrigin ) const { return false; }
+	bool PathToGoal( aasPath_t &path, int areaNum, const idVec3 &origin, int goalAreaNum, const idVec3 &goalOrigin ) const;
+	void DormantBegin( void );
+	void DormantEnd( void );
+	void Event_ClosestReachableEnemyOfEntity( idEntity *team_mate );
 	static bool PredictPath( const idEntity *ent, const idAAS *aas, const idVec3 &start, const idVec3 &velocity, int totalTime,
 		int frameTime, int stopEvent, predictedPath_t &path ) { return false; }
 	int PointReachableAreaNum( const idVec3 &pos, const float boundsScale = 2.0f ) const;
@@ -336,6 +383,7 @@ int main( int argc, char **argv ) {
 	ai.id = 0;
 	ai.team = 1;
 	gameLocal.all[0] = &ai;
+	idAI *cur = &ai;
 
 	char buf[4096];
 	while ( fgets( buf, sizeof( buf ), in ) ) {
@@ -356,8 +404,8 @@ int main( int argc, char **argv ) {
 		else if ( c == "gravity" ) { E( w[1] )->physics.gravityNormal = V( w, 2 ); acted = false; }
 		else if ( c == "eye" ) { static_cast<idActor *>( E( w[1] ) )->eyeOffset.z = F( w[2] ); acted = false; }
 		else if ( c == "ground" ) { E( w[1] )->physics.groundContacts = I( w[2] ) != 0; acted = false; }
-		else if ( c == "view" ) { ai.viewAxis = M( w, 1 ); acted = false; }
-		else if ( c == "fov" ) { ai.fovDot = F( w[1] ); acted = false; }
+		else if ( c == "view" ) { cur->viewAxis = M( w, 1 ); acted = false; }
+		else if ( c == "fov" ) { cur->fovDot = F( w[1] ); acted = false; }
 		else if ( c == "team" ) { static_cast<idActor *>( E( w[1] ) )->team = I( w[2] ); acted = false; }
 		else if ( c == "rank" ) { static_cast<idActor *>( E( w[1] ) )->rank = I( w[2] ); acted = false; }
 		else if ( c == "health" ) { E( w[1] )->health = I( w[2] ); acted = false; }
@@ -366,36 +414,59 @@ int main( int argc, char **argv ) {
 		else if ( c == "notarget" ) { E( w[1] )->fl.notarget = I( w[2] ) != 0; acted = false; }
 		else if ( c == "noclip" ) { static_cast<idPlayer *>( E( w[1] ) )->noclip = I( w[2] ) != 0; acted = false; }
 		else if ( c == "inpvs" ) { E( w[1] )->inpvs = I( w[2] ) != 0; acted = false; }
-		else if ( c == "dead" ) { ai.AI_DEAD = I( w[1] ) != 0; acted = false; }
-		else if ( c == "movetype" ) { ai.move.moveType = ( moveType_t )I( w[1] ); acted = false; }
+		else if ( c == "dead" ) { cur->AI_DEAD = I( w[1] ) != 0; acted = false; }
+		else if ( c == "movetype" ) {
+			// as idAI::Event_SetMoveType sets them (the port computes the travel flags from the move type)
+			cur->move.moveType = ( moveType_t )I( w[1] );
+			cur->travelFlags = cur->move.moveType == MOVETYPE_FLY ? TFL_WALK | TFL_AIR | TFL_FLY : TFL_WALK | TFL_AIR; acted = false;
+		}
 		else if ( c == "client" ) { gameLocal.entities[gameLocal.numClients++] = E( w[1] ); acted = false; }
 		else if ( c == "active" ) { E( w[1] )->activeNode.AddToEnd( gameLocal.activeEntities ); acted = false; }
 		else if ( c == "trace" ) {
 			g_fractions.push_back( F( w[1] ) );
 			g_hits.push_back( w[2] == "none" ? -1 : ( w[2] == "world" ? WORLD_ID : I( w[2] ) ) ); acted = false;
 		}
-		else if ( c == "checkfov" ) { fprintf( g_out, "FOV %d\n", ai.CheckFOV( V( w, 1 ) ) ? 1 : 0 ); }
-		else if ( c == "cansee" ) { fprintf( g_out, "CANSEE %d\n", ai.CanSee( E( w[1] ), I( w[2] ) != 0 ) ? 1 : 0 ); }
-		else if ( c == "reaction" ) { fprintf( g_out, "REACTION %d\n", ai.ReactionTo( E( w[1] ) ) ); }
-		else if ( c == "findenemy" ) { ai.Event_FindEnemy( I( w[1] ) ); }
-		else if ( c == "findenemyai" ) { ai.Event_FindEnemyAI( I( w[1] ) ); }
-		else if ( c == "canseeevent" ) { ai.Event_CanSeeEntity( E( w[1] ) ); }
-		else if ( c == "setenemy" ) { ai.SetEnemy( static_cast<idActor *>( E( w[1] ) ) ); }
-		else if ( c == "clearenemy" ) { ai.ClearEnemy(); }
-		else if ( c == "update" ) { ai.UpdateEnemyPosition(); }
-		else if ( c == "valid" ) { fprintf( g_out, "VALID %d\n", ai.EnemyPositionValid() ? 1 : 0 ); }
-		else if ( c == "range" ) { ai.Event_EnemyRange(); }
-		else if ( c == "range2d" ) { ai.Event_EnemyRange2D(); }
+		else if ( c == "ai" ) {
+			idAI *a = new idAI; a->id = I( w[1] ); a->name = va( "ent%d", a->id ); a->team = 1; gameLocal.all[a->id] = a; acted = false;
+		}
+		else if ( c == "use" ) { cur = static_cast<idAI *>( E( w[1] ) ); acted = false; }
+		else if ( c == "aas" ) { cur->aas = I( w[1] ) ? &g_aas : NULL; acted = false; }
+		else if ( c == "area" ) { g_areas.push_back( I( w[1] ) ); acted = false; }
+		else if ( c == "path" ) { g_paths.push_back( I( w[1] ) ); acted = false; }
+		else if ( c == "hasenemies" ) { static_cast<idActor *>( E( w[1] ) )->Event_HasEnemies(); }
+		else if ( c == "nextenemy" ) { static_cast<idActor *>( E( w[1] ) )->Event_NextEnemy( E( w[2] ) ); }
+		else if ( c == "closestenemy" ) { static_cast<idActor *>( E( w[1] ) )->Event_ClosestEnemyToPoint( V( w, 2 ) ); }
+		else if ( c == "closestreachable" ) { cur->Event_ClosestReachableEnemyOfEntity( E( w[1] ) ); }
+		else if ( c == "dormantbegin" ) { cur->DormantBegin(); }
+		else if ( c == "dormantend" ) { cur->DormantEnd(); }
+		else if ( c == "enemies" ) {
+			idActor *t = static_cast<idActor *>( E( w[1] ) );
+			fprintf( g_out, "ENEMIES %d:", t->id );
+			for ( idActor *en = t->enemyList.Next(); en != NULL; en = en->enemyNode.Next() ) { fprintf( g_out, " %d", en->id ); }
+			fprintf( g_out, "\n" );
+		}
+		else if ( c == "checkfov" ) { fprintf( g_out, "FOV %d\n", cur->CheckFOV( V( w, 1 ) ) ? 1 : 0 ); }
+		else if ( c == "cansee" ) { fprintf( g_out, "CANSEE %d\n", cur->CanSee( E( w[1] ), I( w[2] ) != 0 ) ? 1 : 0 ); }
+		else if ( c == "reaction" ) { fprintf( g_out, "REACTION %d\n", cur->ReactionTo( E( w[1] ) ) ); }
+		else if ( c == "findenemy" ) { cur->Event_FindEnemy( I( w[1] ) ); }
+		else if ( c == "findenemyai" ) { cur->Event_FindEnemyAI( I( w[1] ) ); }
+		else if ( c == "canseeevent" ) { cur->Event_CanSeeEntity( E( w[1] ) ); }
+		else if ( c == "setenemy" ) { cur->SetEnemy( static_cast<idActor *>( E( w[1] ) ) ); }
+		else if ( c == "clearenemy" ) { cur->ClearEnemy(); }
+		else if ( c == "update" ) { cur->UpdateEnemyPosition(); }
+		else if ( c == "valid" ) { fprintf( g_out, "VALID %d\n", cur->EnemyPositionValid() ? 1 : 0 ); }
+		else if ( c == "range" ) { cur->Event_EnemyRange(); }
+		else if ( c == "range2d" ) { cur->Event_EnemyRange2D(); }
 		else if ( c == "alert" ) { gameLocal.AlertAI( E( w[1] ) ); }
-		else if ( c == "heard" ) { ai.Event_HeardSound( I( w[1] ) ); }
-		else if ( c == "painfrom" ) { ai.HReactToDamage( E( w[1] ) ); }
+		else if ( c == "heard" ) { cur->Event_HeardSound( I( w[1] ) ); }
+		else if ( c == "painfrom" ) { cur->HReactToDamage( E( w[1] ) ); }
 		else { fprintf( g_out, "ERROR unknown command %s\n", c.c_str() ); acted = false; }
 		if ( acted ) {
-			idActor *en = ai.enemy.GetEntity();
-			fprintf( g_out, "STATE enemy %d %d %d %d %d", en ? en->id : -1, ai.AI_ENEMY_VISIBLE ? 1 : 0, ai.AI_ENEMY_IN_FOV ? 1 : 0,
-				ai.AI_ENEMY_DEAD ? 1 : 0, ai.AI_DEST_UNREACHABLE ? 1 : 0 );
-			PV( ai.lastVisibleEnemyPos ); PV( ai.lastVisibleEnemyEyeOffset ); PV( ai.lastReachableEnemyPos );
-			PV( ai.lastVisibleReachableEnemyPos );
+			idActor *en = cur->enemy.GetEntity();
+			fprintf( g_out, "STATE enemy %d %d %d %d %d", en ? en->id : -1, cur->AI_ENEMY_VISIBLE ? 1 : 0, cur->AI_ENEMY_IN_FOV ? 1 : 0,
+				cur->AI_ENEMY_DEAD ? 1 : 0, cur->AI_DEST_UNREACHABLE ? 1 : 0 );
+			PV( cur->lastVisibleEnemyPos ); PV( cur->lastVisibleEnemyEyeOffset ); PV( cur->lastReachableEnemyPos );
+			PV( cur->lastVisibleReachableEnemyPos );
 			fprintf( g_out, "\n" );
 		}
 	}

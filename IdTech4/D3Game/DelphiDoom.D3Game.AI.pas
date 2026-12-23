@@ -137,6 +137,10 @@ type
     procedure Hide; override;
     /// <summary>idAI::Show</summary>
     procedure Show; override;
+    /// <summary>idAI::DormantBegin: the AI leaves the enemy list of its enemy (the particles are not ported)</summary>
+    procedure DormantBegin; override;
+    /// <summary>idAI::DormantEnd: the AI goes back into the enemy list of its enemy</summary>
+    procedure DormantEnd; override;
     /// <summary>idAI::Event_CanBecomeSolid: nothing that takes damage stands where the body would be</summary>
     function CanBecomeSolid: Boolean;
     /// <summary>idAI::Event_BecomeSolid</summary>
@@ -1159,6 +1163,20 @@ procedure TD3AI.StopThinking;
 begin
   BecomeInactive(D3_TH_THINK);
   ScriptDoneProcessing;
+end;
+
+procedure TD3AI.DormantBegin;
+begin
+  if Assigned(FEnemy) then
+    FEnemy.DormantBegin;
+  inherited DormantBegin;
+end;
+
+procedure TD3AI.DormantEnd;
+begin
+  if Assigned(FEnemy) then
+    FEnemy.DormantEnd;
+  inherited DormantEnd;
 end;
 
 procedure TD3AI.Hide;
