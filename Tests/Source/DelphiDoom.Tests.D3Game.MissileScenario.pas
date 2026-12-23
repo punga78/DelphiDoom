@@ -104,11 +104,21 @@ type
     FSelf: TObject;
     FTarget: TObject;
     FWorldEntity: TObject;
+    FTeam: Integer;
+    FEyeOffset: TIdVec3;
+    FOtherAI: TObject;
+    FOtherTeam: Integer;
+    FHasOther: Boolean;
+    FAnimNames: TList<AnsiString>;
+    FAnimOffsets: TList<TIdVec3>;
     FMissile: TD3AIMissile;
     function Target: TObject;
     procedure Command(const AWords: TArray<string>);
     function Action(const AWords: TArray<string>): Boolean;
     function CanHitEnemyFromJoint(const AJointName: AnsiString; const AVisible: Boolean): Boolean;
+    function IsFoe: TD3FoeFunc;
+    function CanHitEnemy(const AVisible: Boolean): Boolean;
+    function CanHitEnemyFromAnim(const AAnimName: AnsiString; const AVisible: Boolean): Boolean;
   public
     /// <summary>A runner with the state of the harness at the start (seed 0, identity axes)</summary>
     constructor Create;
@@ -185,6 +195,7 @@ const
   HIT_NONE = -1;
   HIT_TARGET = 0;
   HIT_WORLD = 1;
+  HIT_AI = 2;
   SUnknownCommand = 'ERROR unknown command %s';
   SDefaultDefName = 'monster_test';
   SUnknownJoint = 'Unknown joint ''%s'' on %s';
@@ -326,11 +337,17 @@ begin
   FSelf := TObject.Create;
   FTarget := TObject.Create;
   FWorldEntity := TObject.Create;
+  FOtherAI := TObject.Create;
+  FAnimNames := TList<AnsiString>.Create;
+  FAnimOffsets := TList<TIdVec3>.Create;
 end;
 
 destructor TD3MissileScenarioRunner.Destroy;
 begin
   FreeAndNil(FMissile);
+  FAnimOffsets.Free;
+  FAnimNames.Free;
+  FOtherAI.Free;
   FWorldEntity.Free;
   FTarget.Free;
   FSelf.Free;
@@ -443,6 +460,8 @@ begin
       FHits.Add(HIT_TARGET)
     else if AWords[2] = 'world' then
       FHits.Add(HIT_WORLD)
+    else if AWords[2] = 'ai' then
+      FHits.Add(HIT_AI)
     else
       FHits.Add(HIT_NONE);
   end
@@ -477,6 +496,20 @@ begin
   end
   else if LCommand = 'modeloffset' then
     FModelOffset := Vector(AWords, 1)
+  else if LCommand = 'team' then
+    FTeam := StrToInt(AWords[1])
+  else if LCommand = 'aieye' then
+    FEyeOffset := Vector(AWords, 1)
+  else if LCommand = 'other' then
+  begin
+    FOtherTeam := StrToInt(AWords[1]);
+    FHasOther := True;
+  end
+  else if LCommand = 'anim' then
+  begin
+    FAnimNames.Add(AnsiString(AWords[1]));
+    FAnimOffsets.Add(Vector(AWords, 2));
+  end
   else if Action(AWords) then
   begin
     if (LCommand = 'launch') or (LCommand = 'missile') then
@@ -520,6 +553,10 @@ begin
   end
   else if LCommand = 'canhit' then
     FOut.Add('RETURN ' + IntToStr(Ord(CanHitEnemyFromJoint(AnsiString(AWords[1]), StrToInt(AWords[2]) <> 0))))
+  else if LCommand = 'canhitenemy' then
+    FOut.Add('RETURN ' + IntToStr(Ord(CanHitEnemy(StrToInt(AWords[1]) <> 0))))
+  else if LCommand = 'canhitanim' then
+    FOut.Add('RETURN ' + IntToStr(Ord(CanHitEnemyFromAnim(AnsiString(AWords[1]), StrToInt(AWords[2]) <> 0))))
   else if LCommand = 'muzzle' then
   begin
     LMuzzle.Zero;
@@ -556,6 +593,43 @@ begin
   if LIndex < 0 then
     Error(AnsiString(Format(SUnknownJoint, [string(AJointName), string(GetEntityDefName)])));
   Result := FMissile.CanHitFromJoint(FJointOrigins[LIndex], FModelOffset, FTargetOrigin + FTargetEyeOffset, Target);
+end;
+
+// the hit AI of the harness is a foe when its team is not the one of the monster
+function TD3MissileScenarioRunner.IsFoe: TD3FoeFunc;
+var
+  LOther: TObject;
+  LFoe: Boolean;
+begin
+  LOther := FOtherAI;
+  LFoe := FOtherTeam <> FTeam;
+  Result :=
+    function(const AEntity: TObject): Boolean
+    begin
+      Result := (AEntity = LOther) and LFoe;
+    end;
+end;
+
+// the guards of TD3AI.CanHitEnemy, with the actor of the harness as the enemy: the eyes are origins plus offsets
+function TD3MissileScenarioRunner.CanHitEnemy(const AVisible: Boolean): Boolean;
+begin
+  if (not AVisible) or (not FEnemySet) then
+    Exit(False);
+  Result := FMissile.CanHitEnemy(FOrigin + FEyeOffset, FTargetOrigin + FTargetEyeOffset, Target, IsFoe());
+end;
+
+// the guards of TD3AI.CanHitEnemyFromAnim: the animations of the harness are 1, 2... in order, 0 for an unknown one
+function TD3MissileScenarioRunner.CanHitEnemyFromAnim(const AAnimName: AnsiString; const AVisible: Boolean): Boolean;
+var
+  LAnim: Integer;
+begin
+  if (not AVisible) or (not FEnemySet) then
+    Exit(False);
+  LAnim := FAnimNames.IndexOf(AAnimName) + 1;
+  if LAnim = 0 then
+    Exit(False);
+  Result := FMissile.CanHitFromAnim(FAnimOffsets[LAnim - 1], FLastSight, FOrigin + FEyeOffset,
+    FTargetOrigin + FTargetEyeOffset, Target, IsFoe());
 end;
 
 function TD3MissileScenarioRunner.GetTime: Integer;
@@ -611,6 +685,11 @@ begin
   case LHit of
     HIT_TARGET: Result.Entity := Target;
     HIT_WORLD: Result.Entity := FWorldEntity;
+    HIT_AI:
+      if FHasOther then
+        Result.Entity := FOtherAI
+      else
+        Result.Entity := nil;
   else
     Result.Entity := nil;
   end;

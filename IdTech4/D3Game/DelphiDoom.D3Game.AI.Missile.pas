@@ -7,7 +7,8 @@
 {  CreateProjectile, RemoveProjectile, LaunchProjectile, GetMuzzle,            }
 {  TriggerWeaponEffects) and game\ai\AI_events.cpp (Event_CreateMissile,       }
 {  Event_LaunchMissile, Event_MuzzleFlash, the traces of                       }
-{  Event_CanHitEnemyFromJoint with lastHitCheckTime). The light of the muzzle  }
+{  Event_CanHitEnemyFromJoint with lastHitCheckTime, of Event_CanHitEnemy and   }
+{  of the far branch of Event_CanHitEnemyFromAnim). The light of the muzzle    }
 {  flash is not ported.                                                        }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
@@ -31,6 +32,12 @@ uses
   DelphiDoom.D3Game.Missile.Intf;
 
 type
+  /// <summary>
+  ///   <c>hit->IsType( idAI::Type ) &amp;&amp; hit->team != team</c> of idAI::Event_CanHitEnemy: the entity hit is
+  ///   an AI of another team
+  /// </summary>
+  TD3FoeFunc = reference to function(const AEntity: TObject): Boolean;
+
   /// <summary>
   ///   The missiles of an idAI: the projectile of <c>def_projectile</c> (measured at the spawn, then made when the
   ///   monster aims and launched), the aim at a target with the trajectory of the projectile, the spread and the
@@ -58,6 +65,7 @@ type
     procedure CreateProjectileClipModel;
     function StartInsideOwner(const AMuzzle: TIdVec3; const AProjectileBounds: TGeoBounds): TIdVec3;
     procedure AimPoints(const AAimAtEntity: TObject; const ATarget: TD3AimTarget; out AHeadPos, AChestPos: TIdVec3);
+    function CanHitFromLaunchOffset(const ALaunchOffset, ATargetPosition: TIdVec3; const ATarget: TObject): Boolean;
   public
     /// <summary>The missiles of the shooter, in the world</summary>
     constructor Create(const AWorld: ID3ShotWorld; const AShooter: ID3MissileShooter);
@@ -110,6 +118,20 @@ type
     ///   hit or the target is. The result is the check of this time of the game.
     /// </summary>
     function CanHitFromJoint(const AJointOrigin, AModelOffset, AToPosition: TIdVec3; const ATarget: TObject): Boolean;
+    /// <summary>
+    ///   The trace of idAI::Event_CanHitEnemy (after its guards): a ray from the eyes through the eyes of the target to
+    ///   the edge of the world; true if nothing is hit, the target is, or an AI of another team (<c>AIsFoe</c>) is.
+    ///   The result is the check of this time of the game, which a second call at the same time gives again.
+    /// </summary>
+    function CanHitEnemy(const AEye, ATargetEye: TIdVec3; const ATarget: TObject; const AIsFoe: TD3FoeFunc): Boolean;
+    /// <summary>
+    ///   idAI::Event_CanHitEnemyFromAnim after its guards (the enemy is visible, the animation exists): close to the
+    ///   target (the boxes 16 units apart) the ray of CanHitEnemy; else the launch position of the animation turned
+    ///   toward where the target was seen (only its yaw), reached by the projectile box from inside the monster,
+    ///   and the aim of GetAimDir from there, which does not use the check of this time of the game
+    /// </summary>
+    function CanHitFromAnim(const ALaunchOffset, ATargetPosition, AEye, ATargetEye: TIdVec3; const ATarget: TObject;
+      const AIsFoe: TD3FoeFunc): Boolean;
     /// <summary>The enemy and where it was last seen (idAI::enemy, lastVisibleEnemyPos); nil: no enemy</summary>
     property EnemySight: TD3EnemySightFunc read FEnemySight write FEnemySight;
     /// <summary>The entityDef of the projectile; empty with none</summary>
@@ -133,7 +155,8 @@ implementation
 uses
   System.SysUtils, DelphiDoom.IdLib.Math.Math, DelphiDoom.MathCore.Float.Angles,
   DelphiDoom.MathCore.Float.Conversions, DelphiDoom.Geometry.Vec3, DelphiDoom.Scanner.IdDict,
-  DelphiDoom.Collision.Types, DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.AI.Trajectory;
+  DelphiDoom.Collision.Types, DelphiDoom.IdLib.Math.Vec2, DelphiDoom.D3Game.ClipConvert,
+  DelphiDoom.D3Game.AI.Trajectory;
 
 const
   SNoProjectile = '%s (%s) doesn''t have a projectile specified';
@@ -149,6 +172,10 @@ const
   PITCH_FREQUENCY: Double = 5.1;
   YAW_FREQUENCY: Double = 6.7;
   FULL_CIRCLE: Single = 360.0;
+  // MAX_WORLD_SIZE of Lib.h: MAX_WORLD_COORD - MIN_WORLD_COORD
+  MAX_WORLD_SIZE: Single = 262144.0;
+  // the bounds of Event_CanHitEnemyFromAnim are expanded by this much to just do the ray test of CanHitEnemy
+  CLOSE_DISTANCE: Single = 16.0;
 
 // idVec3::ToMat3
 function VectorToMat3(const AVector: TIdVec3): TIdMat3;
@@ -349,6 +376,65 @@ begin
     FShooter.GetEntity);
   FLastHitCheckResult := (LTrace.Fraction >= 1.0) or (Assigned(LTrace.Entity) and (LTrace.Entity = ATarget));
   Result := FLastHitCheckResult;
+end;
+
+function TD3AIMissile.CanHitEnemy(const AEye, ATargetEye: TIdVec3; const ATarget: TObject;
+  const AIsFoe: TD3FoeFunc): Boolean;
+var
+  LDir, LToPos: TIdVec3;
+  LTrace: TD3ShotTrace;
+begin
+  // don't check twice per frame
+  if TryLastHitCheck(Result) then
+    Exit;
+  FLastHitCheckTime := FWorld.GetTime;
+  // expand the ray out as far as possible so we can detect anything behind the enemy
+  LDir := ATargetEye - AEye;
+  LDir.Normalize;
+  LToPos := AEye + LDir * MAX_WORLD_SIZE;
+  LTrace := FWorld.Translation(AEye, LToPos, nil, TIdMat3.Identity, MASK_SHOT_BOUNDINGBOX, FShooter.GetEntity);
+  if (LTrace.Fraction >= 1.0) or (LTrace.Entity = ATarget) then
+    FLastHitCheckResult := True
+  else
+    FLastHitCheckResult := Assigned(LTrace.Entity) and AIsFoe(LTrace.Entity);
+  Result := FLastHitCheckResult;
+end;
+
+function TD3AIMissile.CanHitFromAnim(const ALaunchOffset, ATargetPosition, AEye, ATargetEye: TIdVec3;
+  const ATarget: TObject; const AIsFoe: TD3FoeFunc): Boolean;
+var
+  LTargetBounds: TGeoBounds;
+begin
+  // just do a ray test if close enough
+  LTargetBounds := FWorld.DescribeTarget(ATarget).AbsBounds;
+  if LTargetBounds.IntersectsBounds(FShooter.GetAbsBounds.Expand(CLOSE_DISTANCE)) then
+    Result := CanHitEnemy(AEye, ATargetEye, ATarget, AIsFoe)
+  else
+    Result := CanHitFromLaunchOffset(ALaunchOffset, ATargetPosition, ATarget);
+end;
+
+function TD3AIMissile.CanHitFromLaunchOffset(const ALaunchOffset, ATargetPosition: TIdVec3;
+  const ATarget: TObject): Boolean;
+var
+  LOrigin, LDir, LLocalDir, LFromPos, LStart, LAimDir: TIdVec3;
+  LFlat: TIdVec2;
+  LTrace: TD3ShotTrace;
+begin
+  // calculate the world transform of the launch position
+  LOrigin := FShooter.GetOrigin;
+  LDir := ATargetPosition - LOrigin;
+  FShooter.GetGravityAxis.ProjectVector(LDir, LLocalDir);
+  LLocalDir.Z := 0;
+  LFlat := LLocalDir.ToVec2;
+  LFlat.Normalize;
+  LLocalDir.X := LFlat.X;
+  LLocalDir.Y := LFlat.Y;
+  LFromPos := LOrigin + ALaunchOffset * VectorToMat3(LLocalDir);
+  CreateProjectileClipModel;
+  LStart := StartInsideOwner(LOrigin, FProjectileClipBounds);
+  LTrace := FWorld.Translation(LStart, LFromPos, FProjectileClipModel, TIdMat3.Identity, MASK_SHOT_RENDERMODEL,
+    FShooter.GetEntity);
+  Result := GetAimDir(LTrace.EndPos, ATarget, FShooter.GetEntity, LAimDir);
 end;
 
 procedure TD3AIMissile.BeginAttack(const AName: AnsiString);

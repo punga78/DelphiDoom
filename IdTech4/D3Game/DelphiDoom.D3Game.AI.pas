@@ -70,7 +70,11 @@ type
     FMissile: TD3AIMissile;
     // nil in a world that is not a game
     FEnemy: TD3AIEnemy;
+    // missileLaunchOffset: one entry per animation and one for the number 0
+    FAttackOffsets: TArray<TIdVec3>;
     procedure SpawnAI;
+    procedure CalculateAttackOffsets;
+    function IsFoe: TD3FoeFunc;
     procedure InstallAvoidance;
     function AvoidObstacles(const AGoal: TIdVec3): TIdVec3;
     procedure StaticMove;
@@ -192,6 +196,19 @@ type
     ///   (one check per time of the game); an unknown joint is an error of the game
     /// </summary>
     function CanHitEnemyFromJoint(const AJointName: AnsiString): Boolean;
+    /// <summary>
+    ///   idAI::Event_CanHitEnemy: the enemy is visible and nothing but the enemy, or an AI of another team, is
+    ///   between the eyes and the edge of the world past its eyes (one check per time of the game)
+    /// </summary>
+    function CanHitEnemy: Boolean;
+    /// <summary>
+    ///   idAI::Event_CanHitEnemyFromAnim: the enemy is visible and the legs have that animation (looking for it draws
+    ///   a random number, as GetAnim), and close to the enemy CanHitEnemy, else a projectile from the launch
+    ///   position of the animation reaches it
+    /// </summary>
+    function CanHitEnemyFromAnim(const AAnimName: AnsiString): Boolean;
+    /// <summary>idAI::missileLaunchOffset[ anim ]: zero for an animation without <c>launch_missile</c></summary>
+    function AttackOffset(const AAnim: Integer): TIdVec3;
   end;
 
 implementation
@@ -205,7 +222,8 @@ uses
   DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.ActorScripts.Intf,
   DelphiDoom.Geometry.Mat3, DelphiDoom.Aas.D3.Intf, DelphiDoom.MapFile.Aas.Settings, DelphiDoom.D3Game.AI.AvoidBody,
   DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.AFAttachment, DelphiDoom.D3Game.AF, DelphiDoom.D3Game.ShotWorld,
-  DelphiDoom.D3Game.ActorShooter, DelphiDoom.D3Game.AI.SightWorld, DelphiDoom.D3Game.Actor.Eyes;
+  DelphiDoom.D3Game.ActorShooter, DelphiDoom.D3Game.AI.SightWorld, DelphiDoom.D3Game.Actor.Eyes,
+  DelphiDoom.D3Game.AI.AttackOffsets;
 
 const
   SCinematicsNotPorted = 'idAI: the cinematics (''num_cinematics'') are not ported';
@@ -363,6 +381,69 @@ begin
   Result := FMissile.CanHitFromJoint(LMuzzle, ModelOffset, TD3ActorEyes.EyePosition(LEnemy), LEnemy);
 end;
 
+function TD3AI.IsFoe: TD3FoeFunc;
+var
+  LTeam: Integer;
+begin
+  LTeam := Team;
+  Result :=
+    function(const AEntity: TObject): Boolean
+    begin
+      Result := (AEntity is TD3AI) and (TD3AI(AEntity).Team <> LTeam);
+    end;
+end;
+
+function TD3AI.CanHitEnemy: Boolean;
+var
+  LEnemy: TD3Entity;
+begin
+  LEnemy := EnemyOf;
+  if (not GetFlag(SEnemyVisible)) or (not Assigned(LEnemy)) or (not Assigned(FMissile)) then
+    Exit(False);
+  Result := FMissile.CanHitEnemy(TD3ActorEyes.EyePosition(Self), TD3ActorEyes.EyePosition(LEnemy), LEnemy,
+    IsFoe());
+end;
+
+function TD3AI.CanHitEnemyFromAnim(const AAnimName: AnsiString): Boolean;
+var
+  LEnemy: TD3Entity;
+  LAnim: Integer;
+begin
+  LEnemy := EnemyOf;
+  if (not GetFlag(SEnemyVisible)) or (not Assigned(LEnemy)) or (not Assigned(FMissile)) then
+    Exit(False);
+  LAnim := Anims.GetAnim(ANIMCHANNEL_LEGS, AAnimName);
+  if LAnim = 0 then
+    Exit(False);
+  Result := FMissile.CanHitFromAnim(AttackOffset(LAnim), FEnemy.LastVisibleEnemyPos, TD3ActorEyes.EyePosition(Self),
+    TD3ActorEyes.EyePosition(LEnemy), LEnemy, IsFoe());
+end;
+
+function TD3AI.AttackOffset(const AAnim: Integer): TIdVec3;
+begin
+  if (AAnim >= 0) and (AAnim < Length(FAttackOffsets)) then
+    Result := FAttackOffsets[AAnim]
+  else
+    Result.Zero;
+end;
+
+procedure TD3AI.CalculateAttackOffsets;
+var
+  LSelf: TD3AI;
+begin
+  LSelf := Self;
+  FAttackOffsets := TD3AIAttackOffsets.Calculate(Animator,
+    procedure(AText: AnsiString)
+    begin
+      if Assigned(LSelf.Game) then
+        LSelf.Game.Warning(AText);
+    end,
+    procedure(AText: AnsiString)
+    begin
+      LSelf.World.Error(AText);
+    end);
+end;
+
 function TD3AI.CreateShooter: ID3MissileShooter;
 var
   LSelf: TD3AI;
@@ -491,6 +572,8 @@ begin
   end;
   SetAas;
   InstallAvoidance;
+  // calculate joint positions on attack frames so we can do proper "can hit" tests
+  CalculateAttackOffsets;
   // the projectile is spawned once to be measured, then deleted
   if Assigned(FMissile) then
     FMissile.Spawn;

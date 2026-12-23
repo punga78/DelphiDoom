@@ -10,7 +10,8 @@
 {  goes into the enemy list of the player. A char_sentry with lead_player 1    }
 {  (team 0) is spawned beside him and activated (its script waits for that in  }
 {  state_WaitForTrigger): its checkForEnemy asks $player1.hasEnemies() and     }
-{  closestReachableEnemyOfEntity / closestEnemyToPoint.                       }
+{  closestReachableEnemyOfEntity / closestEnemyToPoint, then state_Combat      }
+{  asks canHitEnemyFromAnim and the sentry shoots.                             }
 {                                                                              }
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
@@ -25,12 +26,34 @@ uses
   DUnitX.TestFramework;
 
 type
+  /// <summary>What the sentry did while it was watched</summary>
+  TD3SentryRun = record
+    /// <summary>Skipped: the data of Doom 3 are not there</summary>
+    Skipped: Boolean;
+    /// <summary>The first frame with the turret as the enemy of the sentry, -1 if never</summary>
+    EnemyFrame: Integer;
+    /// <summary>The states of the script of the sentry, ' frame:state' for every change</summary>
+    States: string;
+    /// <summary>The state at the end</summary>
+    LastState: string;
+    /// <summary>The projectiles of the sentry (those that appeared with the sentry as their owner)</summary>
+    SentryShots: Integer;
+    /// <summary>The first frame with a projectile of the sentry, -1 if none</summary>
+    FirstShotFrame: Integer;
+    /// <summary>The projectiles of the sentry that stopped on the box of the turret (it ignores damage)</summary>
+    TurretHits: Integer;
+    /// <summary>All the projectiles launched in the game</summary>
+    Launched: Integer;
+  end;
+
   [TestFixture]
   [Category('D3Game')]
   [Category('RealData')]
+  // stile-ok: S05 il resoconto della prova (TD3SentryRun) e' della sola fixture
   TTestD3GameMarsCitySentry = class
   strict private
     class function Base: string; static;
+    class function RunSentry(const AWatchFrames: Integer): TD3SentryRun; static;
   public
     /// <summary>
     ///   The turret that attacks the player is in his enemy list; the sentry that leads the player, once activated,
@@ -38,16 +61,23 @@ type
     /// </summary>
     [Test]
     procedure LaSentinellaDovrebbeScegliereLaTorrettaCheAttaccaIlGiocatore;
+    /// <summary>
+    ///   With canHitEnemyFromAnim the sentry can hit the turret from its launch position: it stays in state_Combat
+    ///   and its projectiles stop on the turret
+    /// </summary>
+    [Test]
+    procedure LaSentinellaDovrebbeRestareInCombattimentoESparareAllaTorretta;
   end;
 
 implementation
 
 uses
-  System.SysUtils, System.IOUtils, DelphiDoom.Clock.ManualClock, DelphiDoom.Wad.Fs.Disk, DelphiDoom.Wad.Fs.DiskWriter,
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Text.CmdArgs, DelphiDoom.DoomScript.Types, DelphiDoom.D3Game.Entity,
-  DelphiDoom.D3Game.AI, DelphiDoom.D3Game.AI.Sight.Intf, DelphiDoom.D3Game.AI.SightWorld,
-  DelphiDoom.D3Game.EnemyList.Intf, DelphiDoom.D3Game.EnemyList.Rules, DelphiDoom.D3Game.SysCmds.Spawn,
-  DelphiDoom.Doom3.Types, DelphiDoom.Doom3.Engine, DelphiDoom.Tests.D3Game.MarsCityIntro;
+  System.SysUtils, System.IOUtils, System.Generics.Collections, DelphiDoom.Clock.ManualClock, DelphiDoom.Wad.Fs.Disk,
+  DelphiDoom.Wad.Fs.DiskWriter, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Text.CmdArgs, DelphiDoom.DoomScript.Types,
+  DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Local, DelphiDoom.D3Game.Projectile, DelphiDoom.D3Game.AI,
+  DelphiDoom.D3Game.AI.Sight.Intf, DelphiDoom.D3Game.AI.SightWorld, DelphiDoom.D3Game.EnemyList.Intf,
+  DelphiDoom.D3Game.EnemyList.Rules, DelphiDoom.D3Game.SysCmds.Spawn, DelphiDoom.Doom3.Types, DelphiDoom.Doom3.Engine,
+  DelphiDoom.Tests.D3Game.MarsCityIntro;
 
 const
   SPak = 'base\pak000.pk4';
@@ -56,6 +86,7 @@ const
   SSentry = 's5_sentry';
   SStateCombat = 'state_Combat';
   SStateWaitForTrigger = 'state_WaitForTrigger';
+  SStateIdle = 'state_Idle';
   // the frames of state_Begin of the sentry (a waitFrame, then setState)
   SETTLE_FRAMES = 5;
   // the player is spawned and the scripts of the start have run
@@ -64,8 +95,18 @@ const
   TURRET_FRAMES = 10;
   // 5 s at 16 ms a frame
   WATCH_FRAMES = 312;
+  // 10 s at 16 ms a frame
+  COMBAT_FRAMES = 625;
   // the sentry beside the player, out of the way of the turret
-  SENTRY_SIDE = 80.0;
+  // on the floor (80 units to the other side the sentry falls out of the room)
+  SENTRY_SIDE = -80.0;
+  // where spawn puts the turret (80 units in front of the player, who looks along x), up off the floor
+  TURRET_AHEAD = 80.0;
+  TURRET_HEIGHT = 32.0;
+  // the last entity number that a projectile may have (MAX_GENTITIES - 2: the world is 4094)
+  LAST_ENTITY = 4093;
+  // the box of projectile_sentry_bullet: -1..1, and the clip epsilon of where it stops
+  SHOT_RADIUS = 2.0;
 
 class function TTestD3GameMarsCitySentry.Base: string;
 var
@@ -108,13 +149,27 @@ begin
     Result := '(none)';
 end;
 
-procedure TTestD3GameMarsCitySentry.LaSentinellaDovrebbeScegliereLaTorrettaCheAttaccaIlGiocatore;
+// the projectiles of that owner in the game now, with where they are now
+procedure TrackShots(const AGame: TD3GameLocal; const AOwner: TD3Entity; const AShots: TDictionary<TObject, TIdVec3>);
+var
+  LNumber: Integer;
+  LEntity: TD3Entity;
+begin
+  for LNumber := 0 to LAST_ENTITY do
+  begin
+    LEntity := AGame.GetEntityByNumber(LNumber);
+    if (LEntity is TD3Projectile) and (TD3Projectile(LEntity).GetOwner = AOwner) then
+      AShots.AddOrSetValue(LEntity, LEntity.GetPhysics.GetOrigin);
+  end;
+end;
+
+class function TTestD3GameMarsCitySentry.RunSentry(const AWatchFrames: Integer): TD3SentryRun;
 var
   LBase, LSave: string;
   LOutput: TStringBuilder;
   LEnvironment: TD3EngineEnvironment;
   LEngine: TD3Engine;
-  LIndex, LSentryEnemyFrame: Integer;
+  LIndex: Integer;
   LEntity, LPlayer: TD3Entity;
   LTurret, LSentry: TD3AI;
   LWorld: ID3SightWorld;
@@ -122,19 +177,25 @@ var
   LOrigin: TIdVec3;
   LEnemies: TArray<TObject>;
   LStates: TStringBuilder;
-  LLastState: string;
   LArgs: TDoomScriptEventArgs;
+  LShots: TDictionary<TObject, TIdVec3>;
+  LShot: TIdVec3;
+  LMins, LMaxs: TIdVec3;
 begin
+  Result := Default(TD3SentryRun);
+  Result.EnemyFrame := -1;
+  Result.FirstShotFrame := -1;
   LBase := Base;
   if LBase = '' then
   begin
-    Assert.Pass('Doom 3 data not found (base\pak000.pk4): test skipped');
+    Result.Skipped := True;
     Exit;
   end;
   LSave := TPath.Combine(TPath.GetTempPath, 'dd255sentry' + TPath.GetGUIDFileName);
   TDirectory.CreateDirectory(LSave);
   LOutput := TStringBuilder.Create;
   LStates := TStringBuilder.Create;
+  LShots := TDictionary<TObject, TIdVec3>.Create;
   try
     LEnvironment := Default(TD3EngineEnvironment);
     LEnvironment.Clock := TManualClock.Create;
@@ -161,7 +222,11 @@ begin
       Assert.IsTrue(Supports(LWorld, ID3EnemyLists, LLists), 'the game has the enemy lists');
       Assert.IsFalse(TD3EnemyListRules.HasEnemies(LWorld, LLists, LPlayer), 'enemies of the player at the start');
 
-      SpawnEntity(LEngine, 'spawn monster_turret name ' + STurret);
+      // the turret hangs: its box is below its origin (-24..0) and its eyes 6 below the origin, so it goes up off
+      // the floor (on the floor, as spawn puts it, its eyes would be under the floor and nobody standing could see it)
+      LOrigin := LPlayer.GetPhysics.GetOrigin;
+      SpawnEntity(LEngine, Format('spawn monster_turret name %s origin "%.2f %.2f %.2f"',
+        [STurret, LOrigin.X + TURRET_AHEAD, LOrigin.Y, LOrigin.Z + TURRET_HEIGHT], TFormatSettings.Invariant));
       LEntity := LEngine.Game.Game.FindEntity(STurret);
       Assert.IsTrue(LEntity is TD3AI, STurret);
       LTurret := TD3AI(LEntity);
@@ -190,26 +255,38 @@ begin
       LArgs[0] := TD3Entity.EntityArg(LPlayer);
       LSentry.ProcessEvent(LEngine.Game.Game.GetEvents.Activate, LArgs);
 
-      LSentryEnemyFrame := -1;
-      LLastState := '';
-      for LIndex := 1 to WATCH_FRAMES do
+      for LIndex := 1 to AWatchFrames do
       begin
         LEngine.RunFrame;
-        if string(LSentry.ScriptState) <> LLastState then
+        if string(LSentry.ScriptState) <> Result.LastState then
         begin
-          LLastState := string(LSentry.ScriptState);
-          LStates.Append(Format(' %d:%s', [LIndex, LLastState]));
+          Result.LastState := string(LSentry.ScriptState);
+          LStates.Append(Format(' %d:%s', [LIndex, Result.LastState]));
         end;
-        if (LSentryEnemyFrame < 0) and (LSentry.Enemy.GetEnemy = LTurret) then
-          LSentryEnemyFrame := LIndex;
+        if (Result.EnemyFrame < 0) and (LSentry.Enemy.GetEnemy = LTurret) then
+          Result.EnemyFrame := LIndex;
+        TrackShots(LEngine.Game.Game, LSentry, LShots);
+        if (Result.FirstShotFrame < 0) and (LShots.Count > 0) then
+          Result.FirstShotFrame := LIndex;
       end;
+      Result.States := LStates.ToString;
+      Result.SentryShots := LShots.Count;
+      // the turret ignores damage (its script): a hit is a projectile that stopped on its box (the box of the
+      // bullet is 1 unit around its origin)
+      LMins := LTurret.GetPhysics.GetAbsBoundsMin;
+      LMaxs := LTurret.GetPhysics.GetAbsBoundsMax;
+      for LShot in LShots.Values do
+        if (LShot.X >= LMins.X - SHOT_RADIUS) and (LShot.X <= LMaxs.X + SHOT_RADIUS) and
+          (LShot.Y >= LMins.Y - SHOT_RADIUS) and (LShot.Y <= LMaxs.Y + SHOT_RADIUS) and
+          (LShot.Z >= LMins.Z - SHOT_RADIUS) and (LShot.Z <= LMaxs.Z + SHOT_RADIUS) then
+          Inc(Result.TurretHits);
+      Result.Launched := LEngine.Game.ProjectileStats.GetLaunched;
       System.Writeln(Format('mars_city1: the turret is the enemy of %s; the sentry took %s as enemy at frame %d, ' +
-        'enemy now %s, states%s; turret state %s, %d launched',
-        [NameOf(LTurret.Enemy.GetEnemy), STurret, LSentryEnemyFrame, NameOf(LSentry.Enemy.GetEnemy),
-        LStates.ToString, string(LTurret.ScriptState), LEngine.Game.ProjectileStats.GetLaunched],
-        TFormatSettings.Invariant));
-      Assert.IsTrue(LSentryEnemyFrame > 0, 'the sentry takes the turret as its enemy');
-      Assert.IsTrue(LStates.ToString.Contains(SStateCombat), 'the sentry goes to state_Combat');
+        'enemy now %s, states%s; first shot at frame %d, %d shots of the sentry, %d on the turret, ' +
+        'turret state %s, %d launched',
+        [NameOf(LTurret.Enemy.GetEnemy), STurret, Result.EnemyFrame, NameOf(LSentry.Enemy.GetEnemy), Result.States,
+        Result.FirstShotFrame, Result.SentryShots, Result.TurretHits,
+        string(LTurret.ScriptState), Result.Launched], TFormatSettings.Invariant));
     finally
       // the senses hold the game by its interfaces (not counted): they go before the game
       LWorld := nil;
@@ -217,10 +294,43 @@ begin
       LEngine.Free;
     end;
   finally
+    LShots.Free;
     LStates.Free;
     LOutput.Free;
     TDirectory.Delete(LSave, True);
   end;
+end;
+
+procedure TTestD3GameMarsCitySentry.LaSentinellaDovrebbeScegliereLaTorrettaCheAttaccaIlGiocatore;
+var
+  LRun: TD3SentryRun;
+begin
+  LRun := RunSentry(WATCH_FRAMES);
+  if LRun.Skipped then
+  begin
+    Assert.Pass('Doom 3 data not found (base\pak000.pk4): test skipped');
+    Exit;
+  end;
+  Assert.IsTrue(LRun.EnemyFrame > 0, 'the sentry takes the turret as its enemy');
+  Assert.IsTrue(LRun.States.Contains(SStateCombat), 'the sentry goes to state_Combat');
+end;
+
+procedure TTestD3GameMarsCitySentry.LaSentinellaDovrebbeRestareInCombattimentoESparareAllaTorretta;
+var
+  LRun: TD3SentryRun;
+begin
+  LRun := RunSentry(COMBAT_FRAMES);
+  if LRun.Skipped then
+  begin
+    Assert.Pass('Doom 3 data not found (base\pak000.pk4): test skipped');
+    Exit;
+  end;
+  Assert.IsTrue(LRun.EnemyFrame > 0, 'the sentry takes the turret as its enemy');
+  Assert.IsTrue(LRun.SentryShots > 0, 'the sentry shoots: ' + LRun.States);
+  Assert.IsTrue(LRun.TurretHits > 0, 'the turret is hit');
+  // the sentry never drops the turret (before canHitEnemyFromAnim it went back to state_Idle four frames later)
+  Assert.AreEqual(SStateCombat, LRun.LastState, 'the state at the end: ' + LRun.States);
+  Assert.IsFalse(LRun.States.Contains(SStateIdle), 'the sentry does not drop the turret: ' + LRun.States);
 end;
 
 initialization
