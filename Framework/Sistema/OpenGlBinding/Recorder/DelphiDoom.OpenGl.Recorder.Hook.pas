@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.OpenGl.Recorder.Hook;
 
+{$I DelphiDoom.OpenGl.Recorder.inc}
+
 // The recorder is built only when GLRECORD is defined (the test executables of Tools\Verifica\opengl,
 // compiled with the environment variable DCC_Define=GLRECORD). Without the define this unit does
 // nothing and does not even use the generated thunks, so that a normal build is the same as before.
@@ -46,15 +48,19 @@ uses
   DelphiDoom.OpenGl.Recorder.Session,
   DelphiDoom.OpenGl.Recorder.Thunks;
 
-var
-  GInstaller: TGlHookInstaller = nil;
+type
+  TGlRecorderHookState = class sealed
+  public
+    class var
+      Installer: TGlHookInstaller;
+  end;
 
 function GlRecorderInstall(const ARecorder: IGlCallRecorder): Integer;
 begin
   GlRecorderUninstall;
   GlSessionStart(ARecorder);
-  GInstaller := TGlHookInstaller.Create(CreateGlHookTable);
-  Result := GInstaller.Install;
+  TGlRecorderHookState.Installer := TGlHookInstaller.Create(CreateGlHookTable);
+  Result := TGlRecorderHookState.Installer.Install;
 end;
 
 function GlRecorderMissing: string;
@@ -62,18 +68,18 @@ var
   LName: string;
 begin
   Result := '';
-  if not Assigned(GInstaller) then
+  if not Assigned(TGlRecorderHookState.Installer) then
     Exit;
-  for LName in GInstaller.Missing do
+  for LName in TGlRecorderHookState.Installer.Missing do
     Result := Result + LName + ' ';
   Result := Trim(Result);
 end;
 
 procedure GlRecorderUninstall;
 begin
-  if Assigned(GInstaller) then
-    GInstaller.Uninstall;
-  FreeAndNil(GInstaller);
+  if Assigned(TGlRecorderHookState.Installer) then
+    TGlRecorderHookState.Installer.Uninstall;
+  FreeAndNil(TGlRecorderHookState.Installer);
   GlSessionStop;
 end;
 {$ELSE}

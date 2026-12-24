@@ -7,10 +7,12 @@
 {******************************************************************************}
 unit DelphiDoom.OpenGl.Recorder.Session;
 
+{$I DelphiDoom.OpenGl.Recorder.inc}
+
 // A thunk is a plain procedure with the signature of a GL function: it cannot receive an object, so
-// the recorder it writes to has to be reachable from a unit variable. This is the only global of the
-// recorder, it is set only by a test executable (Hook.pas, GLRECORD) and the calls are made by the
-// thread of the GL context, so there is no locking.
+// the recorder it writes to has to be reachable without one: it is a class variable of this unit,
+// set only by a test executable (Hook.pas, GLRECORD). The calls are made by the thread of the GL
+// context, so there is no locking.
 
 interface
 
@@ -33,29 +35,33 @@ uses
   System.SysUtils,
   DelphiDoom.OpenGl.Recorder.Encoder;
 
-var
-  GRecorder: IGlCallRecorder = nil;
-  GEncoder: TGlCallEncoder = nil;
+type
+  TGlRecorderSessionState = class sealed
+  public
+    class var
+      Recorder: IGlCallRecorder;
+      Encoder: TGlCallEncoder;
+  end;
 
 procedure GlSessionStart(const ARecorder: IGlCallRecorder);
 begin
   GlSessionStop;
-  GRecorder := ARecorder;
-  GEncoder := TGlCallEncoder.Create;
+  TGlRecorderSessionState.Recorder := ARecorder;
+  TGlRecorderSessionState.Encoder := TGlCallEncoder.Create;
 end;
 
 procedure GlSessionStop;
 begin
-  GRecorder := nil;
-  FreeAndNil(GEncoder);
+  TGlRecorderSessionState.Recorder := nil;
+  FreeAndNil(TGlRecorderSessionState.Encoder);
 end;
 
 procedure GlSessionRecord(const AName: string; const AValues: array of TGlValue);
 begin
   // outside a frame the call is not encoded at all, but the state that the encoder follows
   // (unpack alignment, client arrays) has to see every call: it is encoded and thrown away
-  if Assigned(GRecorder) and Assigned(GEncoder) then
-    GRecorder.Call(GEncoder.Encode(AName, AValues));
+  if Assigned(TGlRecorderSessionState.Recorder) and Assigned(TGlRecorderSessionState.Encoder) then
+    TGlRecorderSessionState.Recorder.Call(TGlRecorderSessionState.Encoder.Encode(AName, AValues));
 end;
 
 initialization

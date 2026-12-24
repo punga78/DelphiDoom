@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Sound.Format.Rf64;
 
+{$I DelphiDoom.Sound.inc}
+
 interface
 
 uses
@@ -23,6 +25,12 @@ type
   TRf64Format = class(TInterfacedObject, ISoundFormat)
     strict private
       class function ReadInt64LittleEndian(var AReader: TSoundByteReader): Int64; static;
+    strict private
+      // Chunk names as read by the byte reader (four characters, most significant first)
+      class var
+        FMarkerRf64, FMarkerWave, FMarkerDs64, FMarkerFmt, FMarkerBext, FMarkerCart, FMarkerInfo,
+        FMarkerList, FMarkerPeak, FMarkerData, FMarkerWvpk, FMarkerOggs: Cardinal;
+      class constructor Create;
   public
     /// <summary>
     ///   Decodes a RF64 file into samples; SNDFILE_ERR_UNRECOGNISED_FORMAT, with no samples, when ASource is not of this format
@@ -41,10 +49,21 @@ const
 
   MAX_CHANNELS = 1024;
 
-var
-  MARKER_RF64, MARKER_WAVE, MARKER_DS64, MARKER_FMT, MARKER_BEXT, MARKER_CART,
-  MARKER_INFO, MARKER_LIST, MARKER_PEAK, MARKER_DATA, MARKER_WVPK,
-  MARKER_OGGS: Cardinal;
+class constructor TRf64Format.Create;
+begin
+  FMarkerRf64 := TSoundByteReader.MarkerOf('RF64');
+  FMarkerWave := TSoundByteReader.MarkerOf('WAVE');
+  FMarkerDs64 := TSoundByteReader.MarkerOf('ds64');
+  FMarkerFmt := TSoundByteReader.MarkerOf('fmt ');
+  FMarkerBext := TSoundByteReader.MarkerOf('bext');
+  FMarkerCart := TSoundByteReader.MarkerOf('cart');
+  FMarkerInfo := TSoundByteReader.MarkerOf('INFO');
+  FMarkerList := TSoundByteReader.MarkerOf('LIST');
+  FMarkerPeak := TSoundByteReader.MarkerOf('PEAK');
+  FMarkerData := TSoundByteReader.MarkerOf('data');
+  FMarkerWvpk := TSoundByteReader.MarkerOf('wvpk');
+  FMarkerOggs := TSoundByteReader.MarkerOf('OggS');
+end;
 
 class function TRf64Format.ReadInt64LittleEndian(var AReader: TSoundByteReader): Int64;
 var
@@ -75,10 +94,10 @@ begin
   LReader := TSoundByteReader.Create(ASource);
   if LFileLength < 12 then
     Exit(SNDFILE_ERR_UNRECOGNISED_FORMAT);
-  if LReader.ReadMarker <> MARKER_RF64 then
+  if LReader.ReadMarker <> FMarkerRf64 then
     Exit(SNDFILE_ERR_UNRECOGNISED_FORMAT);
   LReader.ReadMarker;
-  if LReader.ReadMarker <> MARKER_WAVE then
+  if LReader.ReadMarker <> FMarkerWave then
     Exit(SNDFILE_ERR_UNRECOGNISED_FORMAT);
 
   FillChar(LLayout, SizeOf(LLayout), 0);
@@ -101,7 +120,7 @@ begin
     if LMarker = 0 then
       Break;
 
-    if LMarker = MARKER_DS64 then
+    if LMarker = FMarkerDs64 then
     begin
       if (LStage and HAVE_DS64) = 0 then
       begin
@@ -117,7 +136,7 @@ begin
         else if LChunkSize >= LBytesRead + 4 then
         begin
           LNext := LReader.ReadMarker;
-          if LNext = MARKER_FMT then
+          if LNext = FMarkerFmt then
             LReader.Skip(-4)
           else
             LReader.Skip(Integer(LChunkSize - LBytesRead - 4));
@@ -125,17 +144,17 @@ begin
         LStage := LStage or HAVE_DS64;
       end;
     end
-    else if LMarker = MARKER_FMT then
+    else if LMarker = FMarkerFmt then
     begin
       Result := TWavLikeFmtChunk.Read(LReader, LChunkSize, LLayout);
       if Result <> SNDFILE_OK then
         Exit;
       LStage := LStage or HAVE_FMT;
     end
-    else if (LMarker = MARKER_BEXT) or (LMarker = MARKER_CART) or
-            (LMarker = MARKER_INFO) or (LMarker = MARKER_LIST) then
+    else if (LMarker = FMarkerBext) or (LMarker = FMarkerCart) or
+            (LMarker = FMarkerInfo) or (LMarker = FMarkerList) then
       LReader.Skip(LChunkSize)
-    else if LMarker = MARKER_PEAK then
+    else if LMarker = FMarkerPeak then
     begin
       if (LStage and (HAVE_DS64 or HAVE_FMT)) <> (HAVE_DS64 or HAVE_FMT) then
         Exit(SNDFILE_ERR_MALFORMED_FILE);
@@ -143,7 +162,7 @@ begin
         Exit(SNDFILE_ERR_MALFORMED_FILE);
       LReader.Skip(LChunkSize);
     end
-    else if LMarker = MARKER_DATA then
+    else if LMarker = FMarkerData then
     begin
       if (LStage and HAVE_DS64) <> 0 then
         LDataLength := LDataLengthDs64
@@ -178,7 +197,7 @@ begin
     if LDone then
       Break;
     // A 'data' size of $FFFFFFFF means the size of the ds64 chunk applies
-    if (LMarker <> MARKER_DATA) and (LChunkSize >= LFileLength) then
+    if (LMarker <> FMarkerData) and (LChunkSize >= LFileLength) then
       Break;
     if LReader.Position >= LFileLength - 4 then
       Break;
@@ -194,7 +213,7 @@ begin
   // The data of a WAV is not another container
   LReader.Position := LDataOffset;
   LMarker := LReader.ReadMarker;
-  if (LMarker = MARKER_WVPK) or (LMarker = MARKER_OGGS) then
+  if (LMarker = FMarkerWvpk) or (LMarker = FMarkerOggs) then
     Exit(SNDFILE_ERR_MALFORMED_FILE);
 
   FillChar(LPcm, SizeOf(LPcm), 0);
@@ -235,19 +254,5 @@ begin
   Result := TSoundPcmReader.Read(ASource, LPcm, LDataOffset, LDataLength,
     LFileLength, False, ASamples);
 end;
-
-initialization
-  MARKER_RF64 := TSoundByteReader.MarkerOf('RF64');
-  MARKER_WAVE := TSoundByteReader.MarkerOf('WAVE');
-  MARKER_DS64 := TSoundByteReader.MarkerOf('ds64');
-  MARKER_FMT := TSoundByteReader.MarkerOf('fmt ');
-  MARKER_BEXT := TSoundByteReader.MarkerOf('bext');
-  MARKER_CART := TSoundByteReader.MarkerOf('cart');
-  MARKER_INFO := TSoundByteReader.MarkerOf('INFO');
-  MARKER_LIST := TSoundByteReader.MarkerOf('LIST');
-  MARKER_PEAK := TSoundByteReader.MarkerOf('PEAK');
-  MARKER_DATA := TSoundByteReader.MarkerOf('data');
-  MARKER_WVPK := TSoundByteReader.MarkerOf('wvpk');
-  MARKER_OGGS := TSoundByteReader.MarkerOf('OggS');
 
 end.

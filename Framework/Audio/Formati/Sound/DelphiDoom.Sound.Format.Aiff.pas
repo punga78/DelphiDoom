@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Sound.Format.Aiff;
 
+{$I DelphiDoom.Sound.inc}
+
 interface
 
 uses
@@ -44,6 +46,16 @@ type
         out ABigEndian: Boolean): Integer; static;
       class function DecodeDwvw(const ASource: TBytes; const ALayout: TSoundPcmLayout;
         ADataOffset, ADataLength: Int64; ACommFrames: Cardinal; out ASamples: TSoundSamples): Integer; static;
+    strict private
+      // Chunk names as read by the byte reader (four characters, most significant first)
+      class var
+        FMarkerForm, FMarkerAiff, FMarkerAifc, FMarkerComm, FMarkerSsnd, FMarkerMark, FMarkerInst,
+        FMarkerAppl, FMarkerChan, FMarkerPeak, FMarkerBasc, FMarkerCopyright, FMarkerName, FMarkerAuth,
+        FMarkerAnno, FMarkerComt, FMarkerFver, FMarkerSfx, FMarkerNone, FMarkerTwos, FMarkerSowt,
+        FMarkerRaw, FMarkerIn24, FMarkerNi24, FMarkerIn32, FMarkerNi32, FMarkerFl32Lower,
+        FMarkerFl32Upper, FMarkerFl64Lower, FMarkerFl64Upper, FMarkerUlawLower, FMarkerUlawUpper,
+        FMarkerAlawLower, FMarkerAlawUpper, FMarkerDwvw, FMarkerGsm, FMarkerIma4: Cardinal;
+      class constructor Create;
   public
     /// <summary>
     ///   Decodes a AIFF or AIFF-C file into samples; SNDFILE_ERR_UNRECOGNISED_FORMAT, with no samples, when ASource is not of this format
@@ -76,15 +88,46 @@ const
   SIZEOF_PEAK_HEADER = 8;
   SIZEOF_PEAK_CHANNEL = 8;
 
-var
-  MARKER_FORM, MARKER_AIFF, MARKER_AIFC, MARKER_COMM, MARKER_SSND, MARKER_MARK,
-  MARKER_INST, MARKER_APPL, MARKER_CHAN, MARKER_PEAK, MARKER_BASC,
-  MARKER_COPYRIGHT, MARKER_NAME, MARKER_AUTH, MARKER_ANNO, MARKER_COMT,
-  MARKER_FVER, MARKER_SFX, MARKER_NONE, MARKER_TWOS, MARKER_SOWT, MARKER_RAW,
-  MARKER_IN24, MARKER_NI24, MARKER_IN32, MARKER_NI32, MARKER_FL32_LOWER,
-  MARKER_FL32_UPPER, MARKER_FL64_LOWER, MARKER_FL64_UPPER, MARKER_ULAW_LOWER,
-  MARKER_ULAW_UPPER, MARKER_ALAW_LOWER, MARKER_ALAW_UPPER, MARKER_DWVW,
-  MARKER_GSM, MARKER_IMA4: Cardinal;
+class constructor TAiffFormat.Create;
+begin
+  FMarkerForm := TSoundByteReader.MarkerOf('FORM');
+  FMarkerAiff := TSoundByteReader.MarkerOf('AIFF');
+  FMarkerAifc := TSoundByteReader.MarkerOf('AIFC');
+  FMarkerComm := TSoundByteReader.MarkerOf('COMM');
+  FMarkerSsnd := TSoundByteReader.MarkerOf('SSND');
+  FMarkerMark := TSoundByteReader.MarkerOf('MARK');
+  FMarkerInst := TSoundByteReader.MarkerOf('INST');
+  FMarkerAppl := TSoundByteReader.MarkerOf('APPL');
+  FMarkerChan := TSoundByteReader.MarkerOf('CHAN');
+  FMarkerPeak := TSoundByteReader.MarkerOf('PEAK');
+  FMarkerBasc := TSoundByteReader.MarkerOf('basc');
+  FMarkerCopyright := TSoundByteReader.MarkerOf('(c) ');
+  FMarkerName := TSoundByteReader.MarkerOf('NAME');
+  FMarkerAuth := TSoundByteReader.MarkerOf('AUTH');
+  FMarkerAnno := TSoundByteReader.MarkerOf('ANNO');
+  FMarkerComt := TSoundByteReader.MarkerOf('COMT');
+  FMarkerFver := TSoundByteReader.MarkerOf('FVER');
+  FMarkerSfx := TSoundByteReader.MarkerOf('SFX!');
+  FMarkerNone := TSoundByteReader.MarkerOf('NONE');
+  FMarkerTwos := TSoundByteReader.MarkerOf('twos');
+  FMarkerSowt := TSoundByteReader.MarkerOf('sowt');
+  FMarkerRaw := TSoundByteReader.MarkerOf('raw ');
+  FMarkerIn24 := TSoundByteReader.MarkerOf('in24');
+  FMarkerNi24 := TSoundByteReader.MarkerOf('42ni');
+  FMarkerIn32 := TSoundByteReader.MarkerOf('in32');
+  FMarkerNi32 := TSoundByteReader.MarkerOf('23ni');
+  FMarkerFl32Lower := TSoundByteReader.MarkerOf('fl32');
+  FMarkerFl32Upper := TSoundByteReader.MarkerOf('FL32');
+  FMarkerFl64Lower := TSoundByteReader.MarkerOf('fl64');
+  FMarkerFl64Upper := TSoundByteReader.MarkerOf('FL64');
+  FMarkerUlawLower := TSoundByteReader.MarkerOf('ulaw');
+  FMarkerUlawUpper := TSoundByteReader.MarkerOf('ULAW');
+  FMarkerAlawLower := TSoundByteReader.MarkerOf('alaw');
+  FMarkerAlawUpper := TSoundByteReader.MarkerOf('ALAW');
+  FMarkerDwvw := TSoundByteReader.MarkerOf('DWVW');
+  FMarkerGsm := TSoundByteReader.MarkerOf('GSM ');
+  FMarkerIma4 := TSoundByteReader.MarkerOf('ima4');
+end;
 
 class function TAiffFormat.SwapBytes(AValue: Cardinal): Cardinal;
 begin
@@ -141,7 +184,7 @@ begin
     AComm.Size := SwapBytes(AComm.Size);
 
   if AComm.Size = SIZEOF_AIFF_COMM then
-    AComm.Encoding := MARKER_NONE
+    AComm.Encoding := FMarkerNone
   else if AComm.Size = SIZEOF_AIFC_COMM_MIN then
     AComm.Encoding := AReader.ReadMarker
   else if AComm.Size >= SIZEOF_AIFC_COMM then
@@ -171,61 +214,61 @@ begin
     Exit(SNDFILE_ERR_MALFORMED_FILE);
 
   // Some 'fl32' and 'fl64' files carry the wrong sample size
-  if ((AComm.Encoding = MARKER_FL32_LOWER) or (AComm.Encoding = MARKER_FL32_UPPER)) and
+  if ((AComm.Encoding = FMarkerFl32Lower) or (AComm.Encoding = FMarkerFl32Upper)) and
      (AComm.SampleSize <> 32) then
     AComm.SampleSize := 32
-  else if ((AComm.Encoding = MARKER_FL64_LOWER) or (AComm.Encoding = MARKER_FL64_UPPER)) and
+  else if ((AComm.Encoding = FMarkerFl64Lower) or (AComm.Encoding = FMarkerFl64Upper)) and
           (AComm.SampleSize <> 64) then
     AComm.SampleSize := 64;
 
   LCodec := CodecOfBitWidth(AComm.SampleSize);
   LByteWidth := BytesOfBitWidth(AComm.SampleSize);
 
-  if AComm.Encoding = MARKER_NONE then
+  if AComm.Encoding = FMarkerNone then
     // Plain AIFF: the codec is what the sample size says
-  else if (AComm.Encoding = MARKER_TWOS) or (AComm.Encoding = MARKER_IN24) or
-          (AComm.Encoding = MARKER_IN32) then
+  else if (AComm.Encoding = FMarkerTwos) or (AComm.Encoding = FMarkerIn24) or
+          (AComm.Encoding = FMarkerIn32) then
     LEndianFlag := SNDFILE_FORMAT_ENDIAN_BIG
-  else if (AComm.Encoding = MARKER_SOWT) or (AComm.Encoding = MARKER_NI24) or
-          (AComm.Encoding = MARKER_NI32) then
+  else if (AComm.Encoding = FMarkerSowt) or (AComm.Encoding = FMarkerNi24) or
+          (AComm.Encoding = FMarkerNi32) then
   begin
     ABigEndian := False;
     LEndianFlag := SNDFILE_FORMAT_ENDIAN_LITTLE;
   end
-  else if (AComm.Encoding = MARKER_FL32_LOWER) or (AComm.Encoding = MARKER_FL32_UPPER) then
+  else if (AComm.Encoding = FMarkerFl32Lower) or (AComm.Encoding = FMarkerFl32Upper) then
   begin
     LCodec := SNDFILE_FORMAT_FLOAT;
     LByteWidth := 4;
   end
-  else if (AComm.Encoding = MARKER_FL64_LOWER) or (AComm.Encoding = MARKER_FL64_UPPER) then
+  else if (AComm.Encoding = FMarkerFl64Lower) or (AComm.Encoding = FMarkerFl64Upper) then
   begin
     LCodec := SNDFILE_FORMAT_DOUBLE;
     LByteWidth := 8;
   end
-  else if (AComm.Encoding = MARKER_ULAW_LOWER) or (AComm.Encoding = MARKER_ULAW_UPPER) then
+  else if (AComm.Encoding = FMarkerUlawLower) or (AComm.Encoding = FMarkerUlawUpper) then
   begin
     LCodec := SNDFILE_FORMAT_ULAW;
     LByteWidth := 1;
   end
-  else if (AComm.Encoding = MARKER_ALAW_LOWER) or (AComm.Encoding = MARKER_ALAW_UPPER) then
+  else if (AComm.Encoding = FMarkerAlawLower) or (AComm.Encoding = FMarkerAlawUpper) then
   begin
     LCodec := SNDFILE_FORMAT_ALAW;
     LByteWidth := 1;
   end
-  else if AComm.Encoding = MARKER_RAW then
+  else if AComm.Encoding = FMarkerRaw then
     LCodec := SNDFILE_FORMAT_PCM_U8
-  else if AComm.Encoding = MARKER_GSM then
+  else if AComm.Encoding = FMarkerGsm then
   begin
     // The samples are made by the codec, whatever the sample size says
     LCodec := SNDFILE_FORMAT_GSM610;
     LByteWidth := 0;
   end
-  else if AComm.Encoding = MARKER_IMA4 then
+  else if AComm.Encoding = FMarkerIma4 then
   begin
     LCodec := SNDFILE_FORMAT_IMA_ADPCM;
     LByteWidth := 0;
   end
-  else if AComm.Encoding = MARKER_DWVW then
+  else if AComm.Encoding = FMarkerDwvw then
   begin
     case AComm.SampleSize of
       12: LCodec := SNDFILE_FORMAT_DWVW_12;
@@ -361,11 +404,11 @@ begin
   LReader.BigEndian := True;
 
   // What libsndfile looks for to pick this format
-  if (LFileLength < 12) or (LReader.ReadMarker <> MARKER_FORM) then
+  if (LFileLength < 12) or (LReader.ReadMarker <> FMarkerForm) then
     Exit(SNDFILE_ERR_UNRECOGNISED_FORMAT);
   LReader.Position := 8;
   LMarker := LReader.ReadMarker;
-  if (LMarker <> MARKER_AIFF) and (LMarker <> MARKER_AIFC) then
+  if (LMarker <> FMarkerAiff) and (LMarker <> FMarkerAifc) then
     Exit(SNDFILE_ERR_UNRECOGNISED_FORMAT);
   LReader.Position := 0;
 
@@ -390,20 +433,20 @@ begin
     if LMarker = 0 then
       Break;
 
-    if LMarker = MARKER_FORM then
+    if LMarker = FMarkerForm then
     begin
       if LFound <> 0 then
         Exit(SNDFILE_ERR_MALFORMED_FILE);
       LFound := LFound or HAVE_FORM;
       LMarker := LReader.ReadMarker;
-      if LMarker = MARKER_AIFC then
+      if LMarker = FMarkerAifc then
         LFound := LFound or HAVE_AIFC or HAVE_AIFF
-      else if LMarker = MARKER_AIFF then
+      else if LMarker = FMarkerAiff then
         LFound := LFound or HAVE_AIFF;
       // No pad byte before the next marker
       LChunkSize := 0;
     end
-    else if LMarker = MARKER_COMM then
+    else if LMarker = FMarkerComm then
     begin
       LChunkSize := LChunkSize + (LChunkSize and 1);
       LComm.Size := LChunkSize;
@@ -413,7 +456,7 @@ begin
         Exit;
       LFound := LFound or HAVE_COMM;
     end
-    else if LMarker = MARKER_PEAK then
+    else if LMarker = FMarkerPeak then
     begin
       // Must come after the COMM chunk
       if (LFound and (HAVE_FORM or HAVE_AIFF or HAVE_COMM)) <> (HAVE_FORM or HAVE_AIFF or HAVE_COMM) then
@@ -422,7 +465,7 @@ begin
         Exit(SNDFILE_ERR_MALFORMED_FILE);
       LReader.Skip(LChunkSize);
     end
-    else if LMarker = MARKER_SSND then
+    else if LMarker = FMarkerSsnd then
     begin
       LSsndSize := LChunkSize;
       LSsndOffset := LReader.ReadUInt32;
@@ -440,23 +483,23 @@ begin
       LFound := LFound or HAVE_SSND;
       LReader.Position := LDataOffset + LDataLength;
     end
-    else if (LMarker = MARKER_COPYRIGHT) or (LMarker = MARKER_AUTH) or
-            (LMarker = MARKER_NAME) or (LMarker = MARKER_ANNO) then
+    else if (LMarker = FMarkerCopyright) or (LMarker = FMarkerAuth) or
+            (LMarker = FMarkerName) or (LMarker = FMarkerAnno) then
     begin
       // Text chunks: skipped, but libsndfile refuses the ones that do not fit its buffer
       if LChunkSize <> 0 then
       begin
-        if (LMarker = MARKER_COPYRIGHT) and (LChunkSize >= BUFFER_LENGTH) then
+        if (LMarker = FMarkerCopyright) and (LChunkSize >= BUFFER_LENGTH) then
           Exit(SNDFILE_ERR_MALFORMED_FILE);
-        if (LMarker = MARKER_AUTH) and (LChunkSize >= BUFFER_LENGTH - 1) then
+        if (LMarker = FMarkerAuth) and (LChunkSize >= BUFFER_LENGTH - 1) then
           Exit(SNDFILE_ERR_MALFORMED_FILE);
-        if ((LMarker = MARKER_NAME) or (LMarker = MARKER_ANNO)) and (LChunkSize >= BUFFER_LENGTH - 2) then
+        if ((LMarker = FMarkerName) or (LMarker = FMarkerAnno)) and (LChunkSize >= BUFFER_LENGTH - 2) then
           Exit(SNDFILE_ERR_MALFORMED_FILE);
         LReader.Skip(LChunkSize + (LChunkSize and 1));
         Inc(LChunkSize, LChunkSize and 1);
       end;
     end
-    else if LMarker = MARKER_COMT then
+    else if LMarker = FMarkerComt then
     begin
       if LChunkSize <> 0 then
       begin
@@ -479,7 +522,7 @@ begin
           LReader.Skip(Integer(LBytes));
       end;
     end
-    else if LMarker = MARKER_APPL then
+    else if LMarker = FMarkerAppl then
     begin
       if LChunkSize <> 0 then
       begin
@@ -495,14 +538,14 @@ begin
         end;
       end;
     end
-    else if LMarker = MARKER_INST then
+    else if LMarker = FMarkerInst then
     begin
       // Same bytes whether the chunk is understood or not
       LReader.Skip(LChunkSize);
     end
-    else if LMarker = MARKER_BASC then
+    else if LMarker = FMarkerBasc then
       LReader.Skip(Integer(LChunkSize))
-    else if LMarker = MARKER_MARK then
+    else if LMarker = FMarkerMark then
     begin
       LMarkCount := LReader.ReadUInt16;
       LBytesRead := 2;
@@ -528,19 +571,19 @@ begin
         LReader.Skip(Integer(LChunkSize - LBytesRead));
       end;
     end
-    else if (LMarker = MARKER_FVER) or (LMarker = MARKER_SFX) then
+    else if (LMarker = FMarkerFver) or (LMarker = FMarkerSfx) then
     begin
-      if LMarker = MARKER_FVER then
+      if LMarker = FMarkerFver then
         LFound := LFound or $08;
       LReader.Skip(LChunkSize);
     end
-    else if LMarker = MARKER_NONE then
+    else if LMarker = FMarkerNone then
     begin
       // Broken AIFC files whose COMM chunk has the wrong length
       LChunkSize := (LChunkSize shr 24) - 3;
       LReader.Skip(Integer(LChunkSize));
     end
-    else if LMarker = MARKER_CHAN then
+    else if LMarker = FMarkerChan then
       LReader.Skip(LChunkSize)
     else
     begin
@@ -623,44 +666,5 @@ begin
   Result := TSoundPcmReader.Read(ASource, LLayout, LDataOffset, LDataLength,
     LFileLength, LBigEndian, ASamples);
 end;
-
-initialization
-  MARKER_FORM := TSoundByteReader.MarkerOf('FORM');
-  MARKER_AIFF := TSoundByteReader.MarkerOf('AIFF');
-  MARKER_AIFC := TSoundByteReader.MarkerOf('AIFC');
-  MARKER_COMM := TSoundByteReader.MarkerOf('COMM');
-  MARKER_SSND := TSoundByteReader.MarkerOf('SSND');
-  MARKER_MARK := TSoundByteReader.MarkerOf('MARK');
-  MARKER_INST := TSoundByteReader.MarkerOf('INST');
-  MARKER_APPL := TSoundByteReader.MarkerOf('APPL');
-  MARKER_CHAN := TSoundByteReader.MarkerOf('CHAN');
-  MARKER_PEAK := TSoundByteReader.MarkerOf('PEAK');
-  MARKER_BASC := TSoundByteReader.MarkerOf('basc');
-  MARKER_COPYRIGHT := TSoundByteReader.MarkerOf('(c) ');
-  MARKER_NAME := TSoundByteReader.MarkerOf('NAME');
-  MARKER_AUTH := TSoundByteReader.MarkerOf('AUTH');
-  MARKER_ANNO := TSoundByteReader.MarkerOf('ANNO');
-  MARKER_COMT := TSoundByteReader.MarkerOf('COMT');
-  MARKER_FVER := TSoundByteReader.MarkerOf('FVER');
-  MARKER_SFX := TSoundByteReader.MarkerOf('SFX!');
-  MARKER_NONE := TSoundByteReader.MarkerOf('NONE');
-  MARKER_TWOS := TSoundByteReader.MarkerOf('twos');
-  MARKER_SOWT := TSoundByteReader.MarkerOf('sowt');
-  MARKER_RAW := TSoundByteReader.MarkerOf('raw ');
-  MARKER_IN24 := TSoundByteReader.MarkerOf('in24');
-  MARKER_NI24 := TSoundByteReader.MarkerOf('42ni');
-  MARKER_IN32 := TSoundByteReader.MarkerOf('in32');
-  MARKER_NI32 := TSoundByteReader.MarkerOf('23ni');
-  MARKER_FL32_LOWER := TSoundByteReader.MarkerOf('fl32');
-  MARKER_FL32_UPPER := TSoundByteReader.MarkerOf('FL32');
-  MARKER_FL64_LOWER := TSoundByteReader.MarkerOf('fl64');
-  MARKER_FL64_UPPER := TSoundByteReader.MarkerOf('FL64');
-  MARKER_ULAW_LOWER := TSoundByteReader.MarkerOf('ulaw');
-  MARKER_ULAW_UPPER := TSoundByteReader.MarkerOf('ULAW');
-  MARKER_ALAW_LOWER := TSoundByteReader.MarkerOf('alaw');
-  MARKER_ALAW_UPPER := TSoundByteReader.MarkerOf('ALAW');
-  MARKER_DWVW := TSoundByteReader.MarkerOf('DWVW');
-  MARKER_GSM := TSoundByteReader.MarkerOf('GSM ');
-  MARKER_IMA4 := TSoundByteReader.MarkerOf('ima4');
 
 end.

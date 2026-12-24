@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Video.PatchZoomer;
 
+{$I DelphiDoom.Video.inc}
+
 // The loops are the ones of V_DrawPatchZoomed8 and V_DrawPatchZoomed32 of v_video; the fixed point arithmetic wraps on
 // purpose: {$Q-} {$R-}
 {$Q-}
@@ -19,14 +21,6 @@ uses
   DelphiDoom.Video.PatchPainter,
   DelphiDoom.Video.Stretch;
 
-var
-  /// <summary>
-  ///   The 32 bit palette of the game: it is the storage of videopal of v_video (declared there with absolute). It is a
-  ///   global array and not a parameter on purpose: DrawColumns32 reads it at a fixed address, one instruction per pixel
-  ///   less than with a pointer that is reloaded from the stack at every pixel (plan, 12.10 and 12.11)
-  /// </summary>
-  VideoZoomPalette: array[0..255] of Cardinal;
-
 type
   /// <summary>
   ///   The column loops of a patch drawn bigger or smaller (a zoom factor, 16.16) on a screen of 8 or 32 bit
@@ -34,6 +28,14 @@ type
   ///   steps (16.16) are worked out by the caller, nothing is called for a pixel
   /// </summary>
   TVideoPatchZoomer = class sealed
+  public
+    class var
+      /// <summary>
+      ///   The 32 bit palette of the game: it is the storage of videopal of v_video (declared there with absolute). It is a
+      ///   global array and not a parameter on purpose: DrawColumns32 reads it at a fixed address, one instruction per pixel
+      ///   less than with a pointer that is reloaded from the stack at every pixel (plan, 12.10 and 12.11)
+      /// </summary>
+      VideoZoomPalette: array[0..255] of Cardinal;
   public
     /// <summary>
     ///   Draws ADestinationWidth columns on an 8 bit screen; the first row of a post is
