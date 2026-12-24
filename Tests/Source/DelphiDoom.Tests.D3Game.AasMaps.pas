@@ -201,14 +201,14 @@ begin
     end);
   LMaps.Load('maps/one', 1);
   LMaps.SetAreaState(TGeoBounds.Make(TGeoVec3.Make(1, 2, 3), TGeoVec3.Make(4, 5, 6)), 12, True);
-  Assert.AreEqual(2, Length(LNavigators));
+  Assert.AreEqual(2, Integer(Length(LNavigators)));
   for LNavigator in LNavigators do
   begin
     Assert.AreEqual(1, LNavigator.Calls);
     Assert.AreEqual(12, LNavigator.Contents);
     Assert.IsTrue(LNavigator.Disabled);
-    Assert.AreEqual(Single(2), LNavigator.Bounds.Mins.Y);
-    Assert.AreEqual(Single(6), LNavigator.Bounds.Maxs.Z);
+    Assert.AreEqual(Double(2), Double(LNavigator.Bounds.Mins.Y), 0);
+    Assert.AreEqual(Double(6), Double(LNavigator.Bounds.Maxs.Z), 0);
   end;
   LMaps.SetAreaState(TGeoBounds.Make(TGeoVec3.Make(1, 2, 3), TGeoVec3.Make(4, 5, 6)), 12, False);
   Assert.IsFalse(LNavigators[1].Disabled);

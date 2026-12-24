@@ -551,6 +551,23 @@ type
     function HasSignal(const ASignal: Integer): Boolean; virtual;
     /// <summary>idEntity::Signal: nothing (see <c>HasSignal</c>)</summary>
     procedure Signal(const ASignal: Integer); virtual;
+    /// <summary>
+    ///   What idWeapon::AlertMonsters does to the entity that the trace of a flashlight hits: nothing; an idAI wakes
+    ///   (<c>idAI::TouchedByFlashlight</c>), an idTrigger is touched by <c>AOwner</c> (<c>TouchedBy</c>)
+    /// </summary>
+    procedure TouchedByFlashlight(const AOwner: TD3Entity; const ATrace: TCollisionTrace); virtual;
+    /// <summary>
+    ///   The character of idPlayer::UpdateFocus that this entity stands for: nil; an idAI that can talk
+    ///   (<c>GetTalkState() &gt;= TALK_OK</c>) is itself, the head of an idAI (idAFAttachment) is its body
+    /// </summary>
+    function TalkingCharacter: TD3Entity; virtual;
+    /// <summary>idAI::TalkTo: nothing for an entity that is not an idAI</summary>
+    procedure TalkTo(const AActor: TD3Entity); virtual;
+    /// <summary>
+    ///   <c>Signal( SIG_TOUCH )</c> and <c>ProcessEvent( &amp;EV_Touch, AOther, &amp;ATrace )</c>: the touch of a
+    ///   trigger by an entity that is not moving into it (the trace of a flashlight)
+    /// </summary>
+    procedure TouchedBy(const AOther: TD3Entity; const ATrace: TCollisionTrace);
     /// <summary>idEntity::FindTargets: the entities named by the <c>target</c> keys (an entity that targets itself is an error)</summary>
     procedure FindTargets;
     /// <summary>idEntity::RemoveNullTargets</summary>
@@ -2626,6 +2643,28 @@ end;
 
 procedure TD3Entity.Signal(const ASignal: Integer);
 begin
+end;
+
+procedure TD3Entity.TouchedByFlashlight(const AOwner: TD3Entity; const ATrace: TCollisionTrace);
+begin
+end;
+
+function TD3Entity.TalkingCharacter: TD3Entity;
+begin
+  Result := nil;
+end;
+
+procedure TD3Entity.TalkTo(const AActor: TD3Entity);
+begin
+end;
+
+procedure TD3Entity.TouchedBy(const AOther: TD3Entity; const ATrace: TCollisionTrace);
+begin
+  Signal(D3_SIG_TOUCH);
+  if not Assigned(FGame) then
+    Exit;
+  FTouchTrace := ATrace;
+  ProcessEntityEvent(FGame.GetEvents.Touch, AOther);
 end;
 
 procedure TD3Entity.FindTargets;

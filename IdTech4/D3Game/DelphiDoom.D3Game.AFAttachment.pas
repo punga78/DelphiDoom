@@ -44,6 +44,8 @@ type
     procedure ClearBody;
     /// <summary>idAFAttachment::GetBody: nil if the body is gone</summary>
     function GetBody: TD3Entity;
+    /// <summary>The head of a character of UpdateFocus stands for its body (an idAI that can talk)</summary>
+    function TalkingCharacter: TD3Entity; override;
     /// <summary>
     ///   The part updated at once after the body changed its animation (idAI::PlayCinematic): the animator makes a
     ///   new frame, the bounds and the transform follow, the part is presented
@@ -111,6 +113,17 @@ begin
     Result := FBody.GetEntity(Game)
   else
     Result := nil;
+end;
+
+function TD3AFAttachment.TalkingCharacter: TD3Entity;
+var
+  LBody: TD3Entity;
+begin
+  // body->IsType( idAI::Type ): the body of a head is never another head
+  LBody := GetBody;
+  Result := nil;
+  if Assigned(LBody) and not (LBody is TD3AFAttachment) then
+    Result := LBody.TalkingCharacter;
 end;
 
 procedure TD3AFAttachment.Damage(const AInflictor, AAttacker: TD3Entity; const ADir: TIdVec3;

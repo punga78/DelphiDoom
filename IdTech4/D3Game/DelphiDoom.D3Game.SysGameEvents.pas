@@ -27,9 +27,8 @@ uses
 type
   /// <summary>
   ///   The handlers of the class of the threads for the events of <c>sys</c> that act on the game:
-  ///   <c>trigger</c>, <c>cacheSoundShader</c> and <c>influenceActive</c> (always false: the influences of the
-  ///   player, idTarget_SetInfluence, are not ported, so its level is 0). Signals and the guis of the entity are
-  ///   not ported.
+  ///   <c>trigger</c>, <c>cacheSoundShader</c> and <c>influenceActive</c> (the local player is under an influence).
+  ///   Signals and the guis of the entity are not ported.
   /// </summary>
   TD3SysGameEvents = class
   public
@@ -44,7 +43,8 @@ implementation
 
 uses
   DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef, DelphiDoom.DoomScript.Thread,
-  DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Camera, DelphiDoom.D3Game.SoundShaders.Intf;
+  DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Camera, DelphiDoom.D3Game.SoundShaders.Intf,
+  DelphiDoom.D3Game.Player;
 
 const
   SEntityNotFound = 'Entity not found';
@@ -92,11 +92,13 @@ begin
     procedure(const ATarget: TObject; const ADefinition: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
     var
       LThreads: ID3ScriptThreads;
+      LPlayer: TD3Entity;
     begin
-      // player->GetInfluenceLevel() is always 0
+      // player && player->GetInfluenceLevel()
       LThreads := LGame.GetScriptThreads;
+      LPlayer := LGame.GetLocalPlayer;
       if Assigned(LThreads) then
-        LThreads.ReturnFloat(0);
+        LThreads.ReturnFloat(Ord((LPlayer is TD3Player) and (TD3Player(LPlayer).GetInfluenceLevel <> 0)));
     end);
   AMachine.Context.ThreadClass.AddEvent(AMachine.SysEvents.FirstPerson,
     procedure(const ATarget: TObject; const ADefinition: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)

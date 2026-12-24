@@ -18,6 +18,8 @@
 {******************************************************************************}
 unit DelphiDoom.D3Game.Trigger;
 
+{$I DelphiDoom.D3Game.inc}
+
 interface
 
 uses
@@ -49,9 +51,19 @@ type
     procedure Disable; virtual;
     /// <summary>idTrigger::GetScriptFunction: the name of the function, empty for none</summary>
     function GetScriptFunction: AnsiString;
+    /// <summary>
+    ///   The trigger branch of idWeapon::AlertMonsters: the owner of the flashlight touches the trigger
+    ///   (<c>Signal( SIG_TOUCH )</c>, <c>EV_Touch</c> with the trace)
+    /// </summary>
+    procedure TouchedByFlashlight(const AOwner: TD3Entity; const ATrace: TCollisionTrace); override;
   end;
 
 implementation
+
+procedure TD3Trigger.TouchedByFlashlight(const AOwner: TD3Entity; const ATrace: TCollisionTrace);
+begin
+  TouchedBy(AOwner, ATrace);
+end;
 
 const
   SUnknownFunction = 'trigger ''%s'' at (%s) calls unknown function ''%s''';

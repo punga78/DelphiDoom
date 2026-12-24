@@ -44,6 +44,14 @@ type
     [TestCase('AlFotogramma75', '75')]
     [TestCase('AlFotogramma150', '150')]
     procedure DovrebbeRiscrivereGliStessiByteDopoIlRestore(const ASaveFrame: Integer);
+    /// <summary>
+    ///   The timeline of the rig that the saves cross (#255): at 1.25 s the phantasm holds the player (influence of
+    ///   level 2, the view of mtrVision, the angle snapped to 45, the field of view going to 60) and light1 is in its
+    ///   list; the radio chatter waits 0.15 s; at 2.5 s the player is in the private camera view; at the end the
+    ///   influence and the camera are over
+    /// </summary>
+    [Test]
+    procedure DovrebbeAttraversareInfluenzaRadioEVistaPrivata;
   end;
 
 implementation
@@ -56,7 +64,7 @@ uses
   DelphiDoom.D3Game.Trigger.Count, DelphiDoom.D3Game.Item, DelphiDoom.D3Game.Light, DelphiDoom.D3Game.EntityFx,
   DelphiDoom.D3Game.Camera.Anim, DelphiDoom.D3Game.Moveable, DelphiDoom.Collision.Model, DelphiDoom.Collision.Builder,
   DelphiDoom.Collision.Factory, DelphiDoom.Collision.CmFile.Writer, DelphiDoom.MapFile.Intf, DelphiDoom.MapFile.Map,
-  DelphiDoom.MapFile.Factory;
+  DelphiDoom.MapFile.Factory, DelphiDoom.D3Game.Target.SetInfluence, DelphiDoom.D3Game.FuncRadioChatter;
 
 const
   SRoom = 'Version 2'#10 +
@@ -95,7 +103,18 @@ const
     '{'#10'"classname" "trigger_once"'#10'"spawnclass" "idTrigger_Fade"'#10'"name" "fade1"'#10 +
     '"origin" "400 0 32"'#10'"size" "16 16 16"'#10'}'#10 +
     '{'#10'"classname" "light"'#10'"name" "light1"'#10'"origin" "64 64 64"'#10'"levels" "3"'#10 +
-    '"light_radius" "100 100 100"'#10'}'#10 +
+    '"light_radius" "100 100 100"'#10'"color_demonic" "1 0 0"'#10'}'#10 +
+    // a phantasm that turns light1 demonic, freezes the player (influence of level 2), narrows its view and snaps
+    // its angle, then restores everything; a radio chatter; a teleport that holds the player in a private camera
+    // view (#255)
+    '{'#10'"classname" "trigger_once"'#10'"spawnclass" "idTarget_SetInfluence"'#10'"name" "influence1"'#10 +
+    '"origin" "64 0 64"'#10'"radius" "200"'#10'"effect_lights" "1"'#10'"influenceLevel" "2"'#10'"time" "1.2"'#10 +
+    '"fov" "60"'#10'"fovTime" "0.5"'#10'"effect_vision" "1"'#10'"mtrVision" "textures/vision"'#10 +
+    '"visionRadius" "300"'#10'"flashIn" "0.1"'#10'"snapAngle" "45"'#10'}'#10 +
+    '{'#10'"classname" "trigger_once"'#10'"spawnclass" "idFuncRadioChatter"'#10'"name" "radio1"'#10 +
+    '"origin" "100 -100 16"'#10'"time" "0.7"'#10'"snd_radiochatter" "rig_shot"'#10'}'#10 +
+    '{'#10'"classname" "trigger_once"'#10'"spawnclass" "idPlayerStart"'#10'"name" "tele1"'#10 +
+    '"origin" "-100 -200 20"'#10'"angle" "90"'#10'"visualEffect" "0.8"'#10'"visualView" "view1"'#10'}'#10 +
     '{'#10'"classname" "item_pickup"'#10'"name" "item1"'#10'"origin" "-400 -400 16"'#10'"spin" "1"'#10 +
     '"size" "16 16 16"'#10'}'#10 +
     '{'#10'"classname" "item_pda"'#10'"name" "pda1"'#10'"origin" "-400 400 16"'#10'"size" "16 16 16"'#10'}'#10 +
@@ -133,6 +152,13 @@ const
     '  sys.wait( 1.5 );'#10 +
     '  $door4.lock( 0 );'#10 +
     '}'#10 +
+    'void influences() {'#10 +
+    '  sys.wait( 0.9 );'#10 +
+    '  $influence1.activate( $player1 );'#10 +
+    '  $radio1.activate( $player1 );'#10 +
+    '  sys.wait( 1.4 );'#10 +
+    '  $tele1.activate( $player1 );'#10 +
+    '}'#10 +
     'void cams() {'#10 +
     '  sys.wait( 1.1 );'#10 +
     '  $cam.start();'#10 +
@@ -141,6 +167,7 @@ const
     'void main() {'#10 +
     '  thread cams();'#10 +
     '  thread unlock();'#10 +
+    '  thread influences();'#10 +
     '  while ( 1 ) {'#10 +
     '    $mover1.time( 0.6 );'#10 +
     '    $mover1.moveToPos( ''-200 -100 64'' );'#10 +
@@ -277,6 +304,8 @@ var
   LPlayer: TD3Player;
   LColor: TIdVec4;
   LCamera: TD3Entity;
+  LInfluenceEntity: TD3Entity;
+  LPrivateCamera: TD3Entity;
 begin
   LCamera := ARig.Game.GetCamera;
   // a number of gameLocal.random every frame: the seed of the generator goes through the save
@@ -319,11 +348,22 @@ begin
       Result := Result + Format(' fx %d', [TD3EntityFx(LEntity).Started]);
     if LEntity is TD3CameraAnim then
       Result := Result + Format(' cam %d %d', [TD3CameraAnim(LEntity).StartTime, TD3CameraAnim(LEntity).ThreadNum]);
+    if LEntity is TD3TargetSetInfluence then
+      Result := Result + Format(' influence %d %d', [Ord(TD3TargetSetInfluence(LEntity).RestoreOnTrigger),
+        TD3TargetSetInfluence(LEntity).LightList.Count]) + Bits(TD3TargetSetInfluence(LEntity).Delay);
+    if LEntity is TD3FuncRadioChatter then
+      Result := Result + ' radio' + Bits(TD3FuncRadioChatter(LEntity).Time);
   end;
   LPlayer := ARig.Game.GetLocalPlayer as TD3Player;
+  LInfluenceEntity := LPlayer.Influence.Entity;
+  LPrivateCamera := LPlayer.PrivateCameraView;
   Result := Result + ' | player' + Bits(LPlayer.Movement.Physics.PlayerGetOrigin.X) +
     Bits(LPlayer.Movement.Physics.PlayerGetOrigin.Y) + Bits(LPlayer.Movement.Physics.PlayerGetOrigin.Z) +
-    Bits(LPlayer.View.FirstPersonViewOrigin.X) + Bits(LPlayer.View.FirstPersonViewOrigin.Y);
+    Bits(LPlayer.View.FirstPersonViewOrigin.X) + Bits(LPlayer.View.FirstPersonViewOrigin.Y) +
+    Bits(LPlayer.ViewAngles.Yaw) +
+    Format(' influence %d %s %d private %d mask %d', [LPlayer.GetInfluenceLevel, string(LPlayer.Influence.Material),
+    Ord(Assigned(LInfluenceEntity)), Ord(Assigned(LPrivateCamera)), LPlayer.ButtonMask]) +
+    Bits(LPlayer.Influence.Fov) + Bits(LPlayer.Influence.Radius);
 end;
 
 procedure TTestD3GameSaveWorldClasses.DovrebbeRegistrareLeClassiCheBloccavanoMarsCity;
@@ -440,6 +480,38 @@ begin
     LSaved.Free;
     LSecond.Free;
     LFirst.Free;
+  end;
+end;
+
+procedure TTestD3GameSaveWorldClasses.DovrebbeAttraversareInfluenzaRadioEVistaPrivata;
+var
+  LRig: TD3SavePlayerRig;
+  LPlayer: TD3Player;
+  LInfluence: TD3TargetSetInfluence;
+begin
+  LRig := CreateRig;
+  try
+    LPlayer := LRig.Rig.Game.GetLocalPlayer as TD3Player;
+    LInfluence := LRig.Rig.Game.FindEntity('influence1') as TD3TargetSetInfluence;
+    LRig.Frames(75);
+    Assert.AreEqual(1, LInfluence.LightList.Count, 'light1 has color_demonic');
+    Assert.AreEqual(2, LPlayer.GetInfluenceLevel, 'the influence of level 2');
+    Assert.AreEqual(AnsiString('textures/vision'), LPlayer.Influence.Material, 'mtrVision');
+    Assert.IsTrue(LPlayer.Influence.Entity = LInfluence, 'the entity of the view, with visionRadius');
+    Assert.AreEqual(Double(45), Double(LPlayer.ViewAngles.Yaw), 0.001, 'snapAngle');
+    Assert.IsTrue((LPlayer.Influence.Fov >= 60) and (LPlayer.Influence.Fov < 90), 'the field of view toward 60');
+    Assert.AreEqual(Double(0.15), Double((LRig.Rig.Game.FindEntity('radio1') as TD3FuncRadioChatter).Time), 0.0001,
+      'the radio waits the sound (no sample: 0) and 150 ms');
+    LRig.Frames(75);
+    Assert.AreEqual(0, LPlayer.GetInfluenceLevel, 'restored after time');
+    Assert.AreEqual(Single(0), LPlayer.Influence.Fov, 'no field of view of the influence');
+    Assert.IsTrue(LPlayer.PrivateCameraView = LRig.Rig.Game.FindEntity('view1'), 'the private camera view');
+    Assert.IsTrue(LPlayer.IsHidden, 'the player hides in the private camera view');
+    LRig.Frames(110);
+    Assert.IsNull(LPlayer.PrivateCameraView, 'out of the teleporter');
+    Assert.IsFalse(LPlayer.IsHidden, 'shown again');
+  finally
+    LRig.Free;
   end;
 end;
 

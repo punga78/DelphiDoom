@@ -77,6 +77,12 @@ type
     procedure DovrebbeAspettareConWaitMoveCheIlMovimentoFinisca;
     [Test]
     procedure DovrebbeVedereComeOstacoliGliAltriAttoriVivi;
+    /// <summary>
+    ///   idAI::TalkTo only with the talk state TALK_OK; the character of UpdateFocus is an AI with TALK_OK or
+    ///   TALK_BUSY, not a hidden one; idAI::TouchedByFlashlight activates an AI with wakeOnFlashlight
+    /// </summary>
+    [Test]
+    procedure DovrebbeParlareSoloConTalkOkESvegliarsiConLaTorcia;
   end;
 
 implementation
@@ -562,6 +568,39 @@ begin
   AI('goer1').StopMove;
   Frames(3);
   Assert.AreEqual(1, Printed('arrived'), FLog.Entries.Text);
+end;
+
+procedure TTestD3GameActorScript.DovrebbeParlareSoloConTalkOkESvegliarsiConLaTorcia;
+var
+  LKeeper: TD3AI;
+  LFriend: TD3Entity;
+  LTrace: TCollisionTrace;
+begin
+  Frames(3);
+  LKeeper := AI('keeper1');
+  LFriend := FComposition.Game.FindEntity('walker1');
+  // TALK_OK (2): the talk target and AI_TALK
+  LKeeper.SetTalkState(Ord(TD3TalkState.Ok));
+  Assert.IsTrue(LKeeper.TalkingCharacter = LKeeper, 'an AI that can talk is the character of the focus');
+  LKeeper.TalkTo(LFriend);
+  Assert.IsTrue(LKeeper.GetTalkTarget = LFriend, 'TalkTo with TALK_OK');
+  // TALK_BUSY (3): still a character of the focus (GetTalkState() >= TALK_OK), but the talk is ignored
+  LKeeper.SetTalkState(Ord(TD3TalkState.Busy));
+  Assert.IsTrue(LKeeper.TalkingCharacter = LKeeper, 'a busy AI is a character of the focus, as the original');
+  LKeeper.TalkTo(nil);
+  Assert.IsTrue(LKeeper.GetTalkTarget = LFriend, 'TalkTo of a busy AI does nothing');
+  LKeeper.SetTalkState(Ord(TD3TalkState.Ok));
+  LKeeper.TalkTo(nil);
+  Assert.IsNull(LKeeper.GetTalkTarget, 'TalkTo( NULL ) clears the target');
+  // a hidden AI is TALK_NEVER
+  LKeeper.Hide;
+  Assert.IsNull(LKeeper.TalkingCharacter, 'a hidden AI cannot talk');
+  LKeeper.Show;
+  // the script of keeper1 asked wakeOnFlashlight( 1 )
+  Assert.IsFalse(LKeeper.Activated, 'not active before the light');
+  LTrace := Default(TCollisionTrace);
+  LKeeper.TouchedByFlashlight(LFriend, LTrace);
+  Assert.IsTrue(LKeeper.Activated, 'woken by the flashlight');
 end;
 
 procedure TTestD3GameActorScript.DovrebbeVedereComeOstacoliGliAltriAttoriVivi;

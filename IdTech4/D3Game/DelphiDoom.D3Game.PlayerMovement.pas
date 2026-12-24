@@ -75,8 +75,12 @@ type
     procedure PrepareSpawn;
     /// <summary>The end of the physics of SpawnToPoint: MASK_PLAYERSOLID, a knock back of 100 ms</summary>
     procedure FinishSpawn;
-    /// <summary>idPlayer::AdjustSpeed: the stamina, bobFrac and the speeds of the physics</summary>
-    procedure AdjustSpeed(const AUsercmd: TD3Usercmd; const ASpectating: Boolean; const AMsec: Integer);
+    /// <summary>
+    ///   idPlayer::AdjustSpeed: the stamina, bobFrac and the speeds of the physics; <c>ASlowed</c>: an influence of
+    ///   level 3 (a third of the speed)
+    /// </summary>
+    procedure AdjustSpeed(const AUsercmd: TD3Usercmd; const ASpectating: Boolean; const AMsec: Integer;
+      const ASlowed: Boolean = False);
     /// <summary>
     ///   The start of idPlayer::Move: the old origin and velocity, the set up of the physics and the input (the view
     ///   angles, not the ones of the usercmd)
@@ -219,7 +223,8 @@ begin
   FPhysics.SetKnockBack(D3_SPAWN_KNOCKBACK);
 end;
 
-procedure TD3PlayerMovement.AdjustSpeed(const AUsercmd: TD3Usercmd; const ASpectating: Boolean; const AMsec: Integer);
+procedure TD3PlayerMovement.AdjustSpeed(const AUsercmd: TD3Usercmd; const ASpectating: Boolean; const AMsec: Integer;
+  const ASlowed: Boolean);
 var
   LInput: TD3PlayerSpeedInput;
 begin
@@ -235,6 +240,7 @@ begin
   LInput.RightMove := AUsercmd.RightMove;
   LInput.UpMove := AUsercmd.UpMove;
   LInput.Msec := AMsec;
+  LInput.Slowed := ASlowed;
   FSpeed.Adjust(LInput);
   if Assigned(FPhysics) then
     FPhysics.SetSpeed(FSpeed.Speed, FSpeed.CrouchSpeed);

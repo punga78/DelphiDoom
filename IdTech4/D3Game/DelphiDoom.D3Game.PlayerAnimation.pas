@@ -99,8 +99,11 @@ type
     procedure AdjustBodyAngles(const AInput: TD3PlayerBodyInput);
     /// <summary>idPlayer::Teleport: the legs straight again, the old yaw the one of the view</summary>
     procedure ResetLegsYaw(const AViewYaw: Single);
-    /// <summary>The flags of idPlayer::Move: AI_CROUCH, AI_ONGROUND, AI_ONLADDER, AI_JUMP</summary>
-    procedure UpdateMoveConditions(const AFrozen: Boolean; const AMotion: TD3PlayerMotion);
+    /// <summary>
+    ///   The flags of idPlayer::Move: AI_CROUCH, AI_ONGROUND, AI_ONLADDER, AI_JUMP; frozen, all false but AI_ONGROUND,
+    ///   which is <c>AFrozenOnGround</c>
+    /// </summary>
+    procedure UpdateMoveConditions(const AFrozen, AFrozenOnGround: Boolean; const AMotion: TD3PlayerMotion);
     /// <summary>idPlayer::UpdateConditions; the AI_ONGROUND of the input is read from the script object</summary>
     procedure UpdateConditions(const AInput: TD3PlayerConditionInput);
     /// <summary>idActor::UpdateScript: the state function of the script</summary>
@@ -433,15 +436,16 @@ begin
   end;
 end;
 
-procedure TD3PlayerAnimation.UpdateMoveConditions(const AFrozen: Boolean; const AMotion: TD3PlayerMotion);
+procedure TD3PlayerAnimation.UpdateMoveConditions(const AFrozen, AFrozenOnGround: Boolean;
+  const AMotion: TD3PlayerMotion);
 begin
   if not FActive then
     Exit;
   if AFrozen then
   begin
-    // noclip, cinematic (the influences are not ported)
+    // cinematic or influence of level 2 (noclip is not ported)
     SetFlag(SPlayerCrouch, False);
-    SetFlag(SPlayerOnGround, False);
+    SetFlag(SPlayerOnGround, AFrozenOnGround);
     SetFlag(SPlayerOnLadder, False);
     SetFlag(SPlayerJump, False);
     Exit;

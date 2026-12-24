@@ -133,6 +133,15 @@ type
     /// <summary>idPlayer::HideTip, the hud part: tipWindowDown</summary>
     procedure HideTip;
     /// <summary>
+    ///   The character of idPlayer::UpdateFocus on the hud: its name in <c>npc</c> and <c>showNPC</c>; an empty name
+    ///   and <c>hideNPC</c> when there is no character (<c>AHasCharacter</c> false)
+    /// </summary>
+    procedure ShowCharacter(const AHasCharacter: Boolean; const ANpcName: AnsiString);
+    /// <summary>The talk cursor of idPlayer::UpdateFocus: <c>talkcursor</c> of the cursor gui</summary>
+    procedure SetTalkCursor(const AValue: Integer);
+    /// <summary>idFuncRadioChatter on the hud: <c>radioChatterUp</c>, or <c>radioChatterDown</c></summary>
+    procedure RadioChatter(const AUp: Boolean);
+    /// <summary>
     ///   The hud part of idPlayer::GiveObjective: ShowObjective( "newObjective" ) and then the same event again
     /// </summary>
     procedure GiveObjective;
@@ -408,12 +417,13 @@ begin
   Result := False;
   if not Assigned(FHud) then
     Exit;
-  // idPlayerView::SingleView: a spectator sees no hud; then the returns of DrawHUD (no influence, no private camera
-  // view: not ported)
+  // idPlayerView::SingleView: a spectator sees no hud; then the returns of DrawHUD
   if AView.Spectating then
     LSkip := hsSpectating
   else if not AWeapon.Present then
     LSkip := hsNoWeapon
+  else if AView.Influence then
+    LSkip := hsInfluence
   else if AView.Camera then
     LSkip := hsCamera
   else if not ShowHud then
@@ -588,6 +598,36 @@ end;
 procedure TD3PlayerHud.HideTip;
 begin
   NamedEvent('tipWindowDown');
+end;
+
+procedure TD3PlayerHud.ShowCharacter(const AHasCharacter: Boolean; const ANpcName: AnsiString);
+begin
+  if not Assigned(FHud) then
+    Exit;
+  if AHasCharacter then
+  begin
+    FHud.SetStateString('npc', ANpcName);
+    NamedEvent('showNPC');
+  end
+  else
+  begin
+    FHud.SetStateString('npc', '');
+    NamedEvent('hideNPC');
+  end;
+end;
+
+procedure TD3PlayerHud.SetTalkCursor(const AValue: Integer);
+begin
+  if Assigned(FCursor) then
+    FCursor.SetStateInt('talkcursor', AValue);
+end;
+
+procedure TD3PlayerHud.RadioChatter(const AUp: Boolean);
+begin
+  if AUp then
+    NamedEvent('radioChatterUp')
+  else
+    NamedEvent('radioChatterDown');
 end;
 
 procedure TD3PlayerHud.GiveObjective;
