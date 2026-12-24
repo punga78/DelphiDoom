@@ -28,6 +28,8 @@ type
     [Test]
     procedure DovrebbeDareIlMinimoAUnDriverSenzaEstensioni;
     [Test]
+    procedure DovrebbeNonChiedereLeUnitaDiImmagineSenzaProgrammiDiFrammento;
+    [Test]
     procedure DovrebbeTenereIlConfrontoInFloatDellaVersione14;
   end;
 
@@ -101,6 +103,19 @@ begin
   Assert.IsFalse(LConfig.Images.TextureLodBiasAvailable);
   Assert.IsFalse(LConfig.Programs.VertexProgramAvailable);
   Assert.IsFalse(LConfig.Programs.FragmentProgramAvailable);
+end;
+
+procedure TTestD3BackendGlDriverConfig.DovrebbeNonChiedereLeUnitaDiImmagineSenzaProgrammiDiFrammento;
+var
+  LAnswers: TD3GlDriverAnswers;
+  LDevice: ID3GlDevice;
+begin
+  // GL_MAX_TEXTURE_IMAGE_UNITS_ARB is of GL_ARB_fragment_program: the queued answer must stay unread
+  LDevice := Device(LAnswers);
+  LAnswers.QueueString(GL_EXTENSIONS, 'GL_ARB_multitexture GL_ARB_vertex_program');
+  LAnswers.QueueInteger(GL_MAX_TEXTURE_UNITS_ARB, 4);
+  LAnswers.QueueInteger(GL_MAX_TEXTURE_IMAGE_UNITS_ARB, 32);
+  Assert.AreEqual(4, TD3GlDriverConfig.Read(LDevice, 640, 480).Gl.MaxTextureImageUnits);
 end;
 
 procedure TTestD3BackendGlDriverConfig.DovrebbeTenereIlConfrontoInFloatDellaVersione14;

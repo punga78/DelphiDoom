@@ -23,7 +23,6 @@ interface
 
 uses
   System.SysUtils,
-  System.Math,
   DelphiDoom.Logging.Intf,
   DelphiDoom.Decl.Intf,
   DelphiDoom.D3Render.Defs.Intf,
@@ -116,6 +115,7 @@ uses
   System.Generics.Collections,
   dglOpenGL,
   DelphiDoom.D3Backend.Types,
+  DelphiDoom.D3Backend.FloatMask,
   DelphiDoom.D3Backend.View.Types,
   DelphiDoom.D3Render.DrawPass.Types,
   DelphiDoom.D3Backend.CopyImage.Intf,
@@ -157,7 +157,7 @@ constructor TD3BackendRenderer.Create(const ADevice: ID3GlDevice; const AConfig:
   const ACinematics: TD3CinematicOpener; const AMaterials: IDeclFinder; const ADefs: ID3RenderDefs;
   const AWindow: ID3BackendWindow);
 var
-  LMask: TArithmeticExceptionMask;
+  LMask: TD3FloatMask;
 begin
   inherited Create;
   if not Assigned(ADevice) then
@@ -176,29 +176,37 @@ begin
     raise EArgumentNilException.Create(SRendererDefsNil);
   if not Assigned(AWindow) then
     raise EArgumentNilException.Create(SRendererWindowNil);
-  LMask := SetExceptionMask(exAllArithmeticExceptions);
+  LMask := TD3FloatMask.Create;
   try
     Assemble(ADevice, AConfig, ALog, AImageFiles, APrograms, ACinematics, AMaterials, ADefs, AWindow);
   finally
-    SetExceptionMask(LMask);
+    LMask.Free;
   end;
 end;
 
 destructor TD3BackendRenderer.Destroy;
+var
+  LMask: TD3FloatMask;
 begin
-  // the passes and the adapter hold images, materials and declarations; the factory owns the passes and the backend
-  FPasses := nil;
-  FViewImages := nil;
-  FDynamicStages := nil;
-  FAdapter.Free;
-  FFactory.Free;
-  FDynamicSettings := nil;
-  FCinematicsReference := nil;
-  FShadowsReference := nil;
-  FShadowCacheReference := nil;
-  FCacheReference := nil;
-  FPrograms := nil;
-  FImages := nil;
+  // the textures and the programs are deleted by the driver
+  LMask := TD3FloatMask.Create;
+  try
+    // the passes and the adapter hold images, materials and declarations; the factory owns the passes and the backend
+    FPasses := nil;
+    FViewImages := nil;
+    FDynamicStages := nil;
+    FAdapter.Free;
+    FFactory.Free;
+    FDynamicSettings := nil;
+    FCinematicsReference := nil;
+    FShadowsReference := nil;
+    FShadowCacheReference := nil;
+    FCacheReference := nil;
+    FPrograms := nil;
+    FImages := nil;
+  finally
+    LMask.Free;
+  end;
   inherited Destroy;
 end;
 
@@ -280,7 +288,7 @@ var
   LCommands: TList<TD3BackendCommand>;
   LCommand: TD3BackendCommand;
   LScene: TD3SceneResult;
-  LMask: TArithmeticExceptionMask;
+  LMask: TD3FloatMask;
 
   procedure Fail(const AException: Exception);
   begin
@@ -294,7 +302,7 @@ begin
   Result.Scenes := Length(AScenes);
   // the original runs with every floating point exception masked (the default of its compiler): a division by zero
   // of the data gives an infinity, as in the parity harnesses
-  LMask := SetExceptionMask(exAllArithmeticExceptions);
+  LMask := TD3FloatMask.Create;
   LCommands := TList<TD3BackendCommand>.Create;
   try
     FAdapter.BeginFrame;
@@ -326,7 +334,7 @@ begin
     end;
   finally
     LCommands.Free;
-    SetExceptionMask(LMask);
+    LMask.Free;
   end;
 end;
 

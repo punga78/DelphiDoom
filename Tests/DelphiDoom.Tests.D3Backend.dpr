@@ -71,6 +71,7 @@ uses
   DelphiDoom.D3Backend.InteractionDrawer.Intf in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.InteractionDrawer.Intf.pas',
   DelphiDoom.D3Backend.LightInteractionPass in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.LightInteractionPass.pas',
   DelphiDoom.D3Backend.Factory in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.Factory.pas',
+  DelphiDoom.D3Backend.FloatMask in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.FloatMask.pas',
   DelphiDoom.D3Backend.ShaderPassSettings.Intf in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.ShaderPassSettings.Intf.pas',
   DelphiDoom.D3Backend.ShaderPassSettings in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.ShaderPassSettings.pas',
   DelphiDoom.D3Backend.ShaderMaterial.Intf in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.ShaderMaterial.Intf.pas',

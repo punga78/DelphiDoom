@@ -56,6 +56,7 @@ uses
   DelphiDoom.D3Backend.GlDevice.Intf,
   DelphiDoom.D3Backend.GlDevice,
   DelphiDoom.D3Backend.GlDriverConfig,
+  DelphiDoom.D3Backend.FloatMask,
   DelphiDoom.D3Backend.Renderer.Types,
   DelphiDoom.Doom3.BackendLog,
   DelphiDoom.Doom3.RenderBackend,
@@ -144,6 +145,8 @@ var
   LStats: TD3BackendFrameStats;
   LNext, LNow: Integer;
   LLine: string;
+  LMask: TD3FloatMask;
+  LConfig: TD3BackendRendererConfig;
 begin
   // the map command runs in the first frame: the backend needs its declarations and its world
   AEngine.RunFrame;
@@ -161,10 +164,16 @@ begin
   LFailures := 0;
   LDrawn := 0;
   try
-    Print(Format(SDriver, [string(LDevice.GetString(GL_VENDOR)), string(LDevice.GetString(GL_RENDERER)),
-      string(LDevice.GetString(GL_VERSION))]));
-    LBackend := TD3RenderBackend.Create(AEngine, LDevice, TD3GlDriverConfig.Read(LDevice, LContext.ClientWidth,
-      LContext.ClientHeight), LLog, LContext);
+    // only the graphics calls run masked: the logic of the game computes as in -record
+    LMask := TD3FloatMask.Create;
+    try
+      Print(Format(SDriver, [string(LDevice.GetString(GL_VENDOR)), string(LDevice.GetString(GL_RENDERER)),
+        string(LDevice.GetString(GL_VERSION))]));
+      LConfig := TD3GlDriverConfig.Read(LDevice, LContext.ClientWidth, LContext.ClientHeight);
+    finally
+      LMask.Free;
+    end;
+    LBackend := TD3RenderBackend.Create(AEngine, LDevice, LConfig, LLog, LContext);
     LFrame := 1;
     LNext := FEnvironment.Clock.Steps(MILLISECONDS_PER_SECOND);
     while LContext.Pump and ((FCommandLine.Frames <= 0) or (LFrame <= FCommandLine.Frames)) and

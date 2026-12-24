@@ -51,6 +51,7 @@ uses
   DelphiDoom.Tests.D3Backend.FakeProgramSource in 'Source\DelphiDoom.Tests.D3Backend.FakeProgramSource.pas',
   DelphiDoom.Tests.D3Backend.FakeDeclFinder in 'Source\DelphiDoom.Tests.D3Backend.FakeDeclFinder.pas',
   DelphiDoom.Tests.D3Backend.Renderer in 'Source\DelphiDoom.Tests.D3Backend.Renderer.pas',
+  DelphiDoom.Tests.D3Backend.MaskWindow in 'Source\DelphiDoom.Tests.D3Backend.MaskWindow.pas',
   DelphiDoom.Tests.Doom3.FrameCallCounter in 'Source\DelphiDoom.Tests.Doom3.FrameCallCounter.pas',
   DelphiDoom.Tests.Doom3.RenderCommandLine in 'Source\DelphiDoom.Tests.Doom3.RenderCommandLine.pas',
   DelphiDoom.Tests.Doom3.RecordMarsCity in 'Source\DelphiDoom.Tests.Doom3.RecordMarsCity.pas',

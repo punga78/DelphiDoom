@@ -37,7 +37,8 @@ type
     /// <summary>
     ///   R_CheckPortableExtensions on the strings and the integers of the driver (an extension is found as strstr
     ///   finds it, anywhere in GL_EXTENSIONS): the texture units limited to 1..MAX_MULTITEXTURE_UNITS as when the
-    ///   context is made, the image units (at least the texture units), the stencil bits, the maximum texture size,
+    ///   context is made, the image units (at least the texture units; asked only with GL_ARB_multitexture, as the
+    ///   original, and GL_ARB_fragment_program, which defines the question), the stencil bits, the maximum texture size,
     ///   S3TC, anisotropy, LOD bias (OpenGL 1.4 or GL_EXT_texture_lod), cube maps, 3D textures, the shared palette,
     ///   the stencil wrap, the depth bounds test and the two ARB program extensions; the window is AWidth x AHeight
     /// </summary>
@@ -95,14 +96,21 @@ class function TD3GlDriverConfig.Read(const ADevice: ID3GlDevice;
 var
   LExtensions: AnsiString;
   LUnits: Integer;
+  LImageUnits: Integer;
 begin
   Result := TD3BackendRendererConfig.Make(AWidth, AHeight);
   LExtensions := ADevice.GetString(GL_EXTENSIONS);
   LUnits := 1;
+  LImageUnits := 0;
   if HasExtension(LExtensions, 'GL_ARB_multitexture') then
+  begin
     LUnits := ReadInteger(ADevice, GL_MAX_TEXTURE_UNITS_ARB);
+    // without the extension the question is GL_INVALID_ENUM, an error that GL_CheckErrors would report later
+    if HasExtension(LExtensions, 'GL_ARB_fragment_program') then
+      LImageUnits := ReadInteger(ADevice, GL_MAX_TEXTURE_IMAGE_UNITS_ARB);
+  end;
   Result.Gl.MaxTextureUnits := EnsureRange(LUnits, 1, MAX_MULTITEXTURE_UNITS);
-  Result.Gl.MaxTextureImageUnits := Max(ReadInteger(ADevice, GL_MAX_TEXTURE_IMAGE_UNITS_ARB), Result.Gl.MaxTextureUnits);
+  Result.Gl.MaxTextureImageUnits := Max(LImageUnits, Result.Gl.MaxTextureUnits);
   Result.Gl.StencilBits := ReadInteger(ADevice, GL_STENCIL_BITS);
   Result.Gl.CubeMapAvailable := HasExtension(LExtensions, 'GL_ARB_texture_cube_map');
   Result.Gl.Texture3DAvailable := HasExtension(LExtensions, 'GL_EXT_texture3D');

@@ -63,6 +63,10 @@ type
     [Test]
     procedure DovrebbeDareLeImmaginiIncorporateQualunqueSianoIParametri;
     [Test]
+    procedure DovrebbeTrovareUnNomeRimastoVuotoSenzaTga;
+    [Test]
+    procedure DovrebbeRifiutareIlBindDiUnaImmagineMaiCaricataDopoLaTabella;
+    [Test]
     procedure DovrebbeRifiutareUnCuboCheCambiaStato;
     [Test]
     procedure DovrebbeTenereLaProfonditaPiuAlta;
@@ -206,6 +210,40 @@ begin
   Assert.AreEqual(Pointer(FImages.GetImage('_white')), Pointer(FileImage('_white', TMaterialTextureFilter.Nearest,
     TMaterialTextureRepeat.Clamp, TMaterialTextureDepth.Bump, TMaterialCubeMap.Native)));
   Assert.AreEqual(0, FImages.FileImageCount);
+end;
+
+procedure TTestD3BackendImageManager.DovrebbeTrovareUnNomeRimastoVuotoSenzaTga;
+var
+  LImage: ID3BackendImage;
+begin
+  // ".tga" alone is an empty name after the replace: the second reference finds it
+  LImage := FileImage('.tga');
+  Assert.AreEqual('', string(LImage.Name));
+  Assert.AreEqual(Pointer(LImage), Pointer(FileImage('.tga')));
+  Assert.AreEqual(1, FImages.FileImageCount);
+end;
+
+procedure TTestD3BackendImageManager.DovrebbeRifiutareIlBindDiUnaImmagineMaiCaricataDopoLaTabella;
+var
+  LFile: ID3BackendImage;
+  LBuiltIn: ID3BackendImage;
+begin
+  FLoader.Add('a/b', 4);
+  LFile := FileImage('a/b');
+  LBuiltIn := FImages.GetImage('_white');
+  FImages := nil;
+  FManager := nil;
+  Assert.WillRaise(
+    procedure
+    begin
+      LFile.Bind;
+    end, ED3BackendException);
+  Assert.WillRaise(
+    procedure
+    begin
+      LBuiltIn.Bind;
+    end, ED3BackendException);
+  Assert.AreEqual(0, FLoader.Requests.Count);
 end;
 
 procedure TTestD3BackendImageManager.DovrebbeRifiutareUnCuboCheCambiaStato;

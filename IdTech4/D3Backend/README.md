@@ -220,7 +220,7 @@ LRenderer := TD3BackendRenderer.Create(Device, TD3BackendRendererConfig.Make(640
 LStats := LRenderer.RenderFrame([Scenes.RenderScene(View)], Frame);   // LStats.Failures: ED3BackendException contate
 ```
 
-Test: `Tests\DelphiDoom.Tests.D3Backend` 258 e `Tests\DelphiDoom.Tests.D3BackendScene` (Win32 e Win64; numeri in
+Test: `Tests\DelphiDoom.Tests.D3Backend` 261 e `Tests\DelphiDoom.Tests.D3BackendScene` (Win32 e Win64; numeri in
 `CLAUDE.md`). Oracolo C++: `Tools\Verifica\255\Build-Harness-ImageFiles.ps1` (`ImageFromFile`, `R_LoadImageProgram`,
 `R_LoadImage`, `LoadTGA`, `R_LoadCubeImages` veri, con il vero `idLexer`; con `-External` sulle immagini di mars_city1, dati
 fuori dal repository).

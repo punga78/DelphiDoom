@@ -35,8 +35,9 @@ Uso e codici di uscita: [README.md](README.md). Il composition root del **gioco*
 
 - **Backend (fetta 9)**: il renderer nasce **dopo il primo fotogramma** (il comando `map` gira nel primo `RunFrame`:
   servono le dichiarazioni e il mondo della mappa) e muore **prima del motore** (tiene materiali, dichiarazioni e mondo).
-  Le eccezioni in virgola mobile sono mascherate solo dentro `TD3BackendRenderer` (creazione e `RenderFrame`), come gira
-  l'originale: senza, mars_city1 da' `EZeroDivide` nel primo fotogramma (punto non cercato); `-headless` non cambia. Il
+  Le eccezioni in virgola mobile sono mascherate solo attorno alle chiamate grafiche (`TD3BackendRenderer`: creazione,
+  `RenderFrame`, distruzione; in `-glwindow` anche i metodi di `TD3RenderGlWindow` e le domande al driver), come gira
+  l'originale, con `TD3FloatMask` (FPU **e** SSE: a Win32 `SetExceptionMask` non tocca MXCSR): senza, mars_city1 da' `EZeroDivide` nel primo fotogramma (punto non cercato); `-headless` non cambia. Il
   riepilogo di `-headless` e i suoi test non toccano nulla di questo: `Doom3.dpr` sceglie l'applicazione dalla riga di
   comando (`TD3RenderCommandLine.IsRequested`). Test: `Tests.D3BackendScene` (`Doom3.FrameCallCounter` 5,
   `Doom3.RenderCommandLine` 4, `Doom3.RecordMarsCity` 1 e `Doom3.RealRoq` 1 con i dati veri). `TD3BackendLog` con l'eco

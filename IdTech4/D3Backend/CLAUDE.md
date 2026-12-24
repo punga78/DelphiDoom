@@ -772,3 +772,17 @@ Backend ARB2 di Doom 3 (issue #255, fase 8; progetto e fette in `docs\DOOM3_BACK
   confronto in `double`), `Tests.D3BackendScene` **59** (58 passati, 1 ignorato come prima; nuovi `D3Backend.Renderer` 3,
   `Doom3.FrameCallCounter` 5, `Doom3.RenderCommandLine` 4, `Doom3.RecordMarsCity` 1, `D3Backend.ImageFilesMarsCity` 1,
   `Doom3.RealRoq` 1), a Win32 e a Win64.
+
+## Correzioni da revisione (2026-12-24)
+
+- `TD3FloatMask` (`FloatMask`): maschera FPU **e** SSE e le rimette. A Win32 `SetExceptionMask` cambia solo l'x87 e i
+  driver calcolano in SSE. La usa `TD3BackendRenderer` (creazione, `RenderFrame`, distruzione) e, in `-glwindow`,
+  `TD3RenderGlWindow` (dentro i suoi metodi, non per tutta la sua vita: la logica del gioco gira come in `-record`) e
+  `TD3GlWindowApplication` attorno alle domande al driver. `Doom3 -viewmap` (`Gl.Context`) non e' stato cambiato.
+- `TD3GlDriverConfig` chiede `GL_MAX_TEXTURE_IMAGE_UNITS_ARB` solo con `GL_ARB_multitexture` **e**
+  `GL_ARB_fragment_program`. Differenza dall'originale: il C++ la chiede con il solo multitexture.
+- `TD3ImageManager`: un nome rimasto vuoto (`.tga`) non legge piu' `LName[1]`; alla distruzione chiama
+  `TD3GlImage.DetachGenerator` su ogni immagine, quindi un'immagine tenuta oltre la tabella e mai caricata da'
+  `ED3BackendException` al `Bind` invece di leggere memoria liberata.
+- Test: `Tests.D3Backend` 261, `Tests.D3BackendScene` 61 (60 passati, 1 ignorato), a Win32 e Win64. I 4 nuovi
+  falliscono senza le correzioni (quello delle maschere provato a Win32; a Win64 la maschera FPU e' gia' la SSE).

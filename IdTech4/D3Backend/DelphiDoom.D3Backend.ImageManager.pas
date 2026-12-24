@@ -46,7 +46,8 @@ type
   ///   materials (ID3BackendImageResolver) and the images of globalImages that the interactions compare by identity
   ///   (ID3BackendInteractionImages: the same instance as the one a material that names it gets). An image of a file
   ///   is loaded the first time it is bound, as the original does with image_preload 0; the precompressed files
-  ///   (image_usePrecompressedTextures) are not read
+  ///   (image_usePrecompressedTextures) are not read. An image kept after the table is freed keeps its texture, but
+  ///   one never loaded cannot be loaded any more (Bind: ED3BackendException)
   /// </summary>
   TD3ImageManager = class(TInterfacedObject, ID3ImageManager, ID3BackendImageResolver, ID3BackendInteractionImages)
   strict private
@@ -208,6 +209,8 @@ begin
 end;
 
 destructor TD3ImageManager.Destroy;
+var
+  LEntry: TEntry;
 begin
   FDefaultImage := nil;
   FBlackImage := nil;
@@ -218,7 +221,11 @@ begin
   FNormalCubeMapImage := nil;
   FDefaultedFiles.Free;
   FTable.Free;
-  // the entries hold the images; the generators of the images of the files point to the entries
+  // a caller can keep an image after the table: its generator points to the table, its entry and its generators
+  if Assigned(FEntries) then
+    for LEntry in FEntries do
+      if Assigned(LEntry.Image) then
+        ((LEntry.Image as TObject) as TD3GlImage).DetachGenerator;
   FEntries.Free;
   FGenerators.Free;
   inherited Destroy;
@@ -335,7 +342,8 @@ begin
     for LEntry in LList do
     begin
       // the built in's, like _white and _flat always match the other options
-      if LName[1] = '_' then
+      // the name can be empty (".tga" taken out): the original reads its terminator
+      if (LName <> '') and (LName[1] = '_') then
         Exit(LEntry.Image);
       if LEntry.CubeMap <> ACubeMap then
         raise ED3BackendException.CreateFmt(SImageManagerCubeConflict, [string(AName)]);

@@ -27,15 +27,14 @@ uses
 type
   /// <summary>
   ///   A window with an OpenGL context of the compatibility profile (fixed function and ARB programs), double
-  ///   buffered, 32 bit colour, 24 bit depth, 8 bit stencil; the floating point exceptions are masked while it lives,
-  ///   as the drivers want
+  ///   buffered, 32 bit colour, 24 bit depth, 8 bit stencil; the floating point exceptions are masked inside its
+  ///   methods only (the drivers want it; the game logic between them runs as before)
   /// </summary>
   TD3RenderGlWindow = class(TInterfacedObject, ID3GlContext)
   strict private
     FWindow: TGameHostWinWindow;
     FDeviceContext: HDC;
     FContext: HGLRC;
-    FMask: TArithmeticExceptionMask;
     class constructor Create;
     procedure Fail(const AMessage: string);
     procedure MakeContext;
@@ -61,7 +60,8 @@ implementation
 uses
   DelphiDoom.GameHost.Events.Intf,
   DelphiDoom.GameHost.Factory,
-  DelphiDoom.GameHost.KeyState;
+  DelphiDoom.GameHost.KeyState,
+  DelphiDoom.D3Backend.FloatMask;
 
 resourcestring
   SNoLibrary = 'opengl32.dll could not be loaded';
@@ -92,28 +92,39 @@ end;
 constructor TD3RenderGlWindow.Create(const ATitle: string; const AWidth, AHeight: Integer);
 var
   LSink: IGameHostEventSink;
+  LMask: TD3FloatMask;
 begin
   inherited Create;
-  FMask := SetExceptionMask(exAllArithmeticExceptions);
-  LSink := TGameHostKeyState.Create;
-  FWindow := TGameHostFactory.CreateWindow(ATitle, LSink, False);
-  FWindow.SetPlacement(False, 0, 0, True);
-  FWindow.SetMode(AWidth, AHeight, False);
-  // when this fails Destroy (called by the failed constructor) releases what was made
-  MakeContext;
+  LMask := TD3FloatMask.Create;
+  try
+    LSink := TGameHostKeyState.Create;
+    FWindow := TGameHostFactory.CreateWindow(ATitle, LSink, False);
+    FWindow.SetPlacement(False, 0, 0, True);
+    FWindow.SetMode(AWidth, AHeight, False);
+    // when this fails Destroy (called by the failed constructor) releases what was made
+    MakeContext;
+  finally
+    LMask.Free;
+  end;
 end;
 
 destructor TD3RenderGlWindow.Destroy;
+var
+  LMask: TD3FloatMask;
 begin
-  if FContext <> 0 then
-  begin
-    dglOpenGL.wglMakeCurrent(0, 0);
-    dglOpenGL.wglDeleteContext(FContext);
+  LMask := TD3FloatMask.Create;
+  try
+    if FContext <> 0 then
+    begin
+      dglOpenGL.wglMakeCurrent(0, 0);
+      dglOpenGL.wglDeleteContext(FContext);
+    end;
+    if (FDeviceContext <> 0) and Assigned(FWindow) then
+      ReleaseDC(FWindow.Handle, FDeviceContext);
+    FWindow.Free;
+  finally
+    LMask.Free;
   end;
-  if (FDeviceContext <> 0) and Assigned(FWindow) then
-    ReleaseDC(FWindow.Handle, FDeviceContext);
-  FWindow.Free;
-  SetExceptionMask(FMask);
   inherited Destroy;
 end;
 
@@ -159,13 +170,28 @@ begin
 end;
 
 procedure TD3RenderGlWindow.SwapBuffers;
+var
+  LMask: TD3FloatMask;
 begin
-  Winapi.Windows.SwapBuffers(FDeviceContext);
+  LMask := TD3FloatMask.Create;
+  try
+    Winapi.Windows.SwapBuffers(FDeviceContext);
+  finally
+    LMask.Free;
+  end;
 end;
 
 function TD3RenderGlWindow.Pump: Boolean;
+var
+  LMask: TD3FloatMask;
 begin
-  Result := FWindow.Pump;
+  // the window procedure of the driver runs inside the messages
+  LMask := TD3FloatMask.Create;
+  try
+    Result := FWindow.Pump;
+  finally
+    LMask.Free;
+  end;
 end;
 
 function TD3RenderGlWindow.ClientWidth: Integer;
