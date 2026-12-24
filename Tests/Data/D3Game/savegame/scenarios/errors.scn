@@ -1,0 +1,22 @@
+# The errors of idRestoreGame: a negative string length, an object index out of range, an unknown class
+save
+int -5
+restore
+rstring
+save
+int 3
+string hA
+string hB
+string hC
+int 7
+int -1
+restore
+createobjects
+robject
+robject
+save
+int 2
+string hA
+string hZ
+restore
+createobjects
