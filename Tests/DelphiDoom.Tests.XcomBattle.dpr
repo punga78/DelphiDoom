@@ -20,6 +20,8 @@ uses
   DelphiDoom.Tests.XcomMod.DiskModFiles in 'Source\DelphiDoom.Tests.XcomMod.DiskModFiles.pas',
   DelphiDoom.Tests.XcomMod.RealData in 'Source\DelphiDoom.Tests.XcomMod.RealData.pas',
   DelphiDoom.Tests.XcomBattle.Model in 'Source\DelphiDoom.Tests.XcomBattle.Model.pas',
+  DelphiDoom.Tests.XcomBattle.OverlapItemsParity in 'Source\DelphiDoom.Tests.XcomBattle.OverlapItemsParity.pas',
+  DelphiDoom.Tests.XcomBattle.PlayerAreasParity in 'Source\DelphiDoom.Tests.XcomBattle.PlayerAreasParity.pas',
   DelphiDoom.Tests.XcomBattle.RealTileEngine in 'Source\DelphiDoom.Tests.XcomBattle.RealTileEngine.pas',
   DelphiDoom.Tests.XcomBattle.GameData in 'Source\DelphiDoom.Tests.XcomBattle.GameData.pas',
   DelphiDoom.Tests.XcomBattle.RealPathfinding in 'Source\DelphiDoom.Tests.XcomBattle.RealPathfinding.pas',

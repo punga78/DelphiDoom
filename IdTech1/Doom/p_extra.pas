@@ -818,7 +818,7 @@ class procedure TExtraRoutines.A_SpawnSmokeUp(AActor: Pmobj_t);
 var
   LMo: Pmobj_t;
 begin
-  LMo := TMobjBaseRoutines.P_SpawnMobj(AActor.x, AActor.y, ONFLOORZ, Ord(MT_LAVASMOKE));
+  LMo := TMobjBaseRoutines.P_SpawnMobj(AActor.x, AActor.y, ONFLOORZ, TSplashTypes.MT_LAVASMOKE);
   LMo.momz := FRACUNIT + (TEngineRandomRoutines.P_Random * 128);
 end;
 
@@ -831,7 +831,7 @@ class procedure TExtraRoutines.A_SpawnSmokeDown(AActor: Pmobj_t);
 var
   LMo: Pmobj_t;
 begin
-  LMo := TMobjBaseRoutines.P_SpawnMobj(AActor.x, AActor.y, ONCEILINGZ, Ord(MT_LAVASMOKE));
+  LMo := TMobjBaseRoutines.P_SpawnMobj(AActor.x, AActor.y, ONCEILINGZ, TSplashTypes.MT_LAVASMOKE);
   LMo.momz := -2 * FRACUNIT + (TEngineRandomRoutines.P_Random * 128);
 end;
 
@@ -852,7 +852,7 @@ begin
 
   LHeight := AActor.state.params.IntVal[0];
 
-  LMo := TMobjBaseRoutines.P_SpawnMobj(AActor.x, AActor.y, AActor.z + LHeight * FRACUNIT, Ord(MT_LAVASMOKE));
+  LMo := TMobjBaseRoutines.P_SpawnMobj(AActor.x, AActor.y, AActor.z + LHeight * FRACUNIT, TSplashTypes.MT_LAVASMOKE);
   LAn := AActor.angle shr ANGLETOFINESHIFT;
   LSpeed := (5 - (TEngineRandomRoutines.N_Random mod 3)) * FRACUNIT;
   LMo.momx := TEngineFixedRoutines.FixedMul(LSpeed, TEngineTableRoutines.finecosine[LAn]);

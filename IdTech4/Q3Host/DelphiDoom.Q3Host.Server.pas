@@ -34,7 +34,7 @@ uses
   DelphiDoom.Q3Host.Server.Intf, DelphiDoom.Q3Host.Bot.Server, DelphiDoom.Q3Host.PingHistory,
   DelphiDoom.Q3Host.Pak.Intf, DelphiDoom.Q3Host.Download.Intf, DelphiDoom.Q3Host.ServerDownloads,
   DelphiDoom.Q3Host.MasterHeartbeat.Intf, DelphiDoom.Q3Host.MasterHeartbeat, DelphiDoom.Q3Host.ServerHeartbeatSettings,
-  DelphiDoom.Q3Host.PacketChannel.Intf, DelphiDoom.Q3Host.PeerPins.Intf;
+  DelphiDoom.Q3Host.PacketChannel.Intf, DelphiDoom.Q3Host.PeerPins.Intf, DelphiDoom.Q3Host.MasterAddress.Types;
 
 type
   /// <summary>
@@ -94,6 +94,12 @@ type
     ///   "dedicated" says. The real one is an adapter of the program, never made by the server
     /// </summary>
     MasterResolver: IQ3MasterResolver;
+    /// <summary>
+    ///   The IPv6 address of a master and the way to it: with both and a MasterResolver the heartbeat goes to the two
+    ///   families of each master. nil (the default): IPv4 only, as in 1.32
+    /// </summary>
+    MasterResolver6: TQ3MasterAddressResolve;
+    MasterSend6: TQ3MasterAddressSend;
     /// <summary>
     ///   The default of sv_master1 (MASTER_SERVER_NAME of 1.32 for protocol 68, the master of OpenArena for 70 and 71);
     ///   empty: master.quake3arena.com. sv_master2 to sv_master5 start empty
@@ -474,6 +480,8 @@ begin
     begin
       Print(AText);
     end);
+  if Assigned(FSettings.MasterResolver6) and Assigned(FSettings.MasterSend6) then
+    FHeartbeat.UseIpv6(FSettings.MasterResolver6, FSettings.MasterSend6);
 end;
 
 procedure TQ3Server.RequestHeartbeat;

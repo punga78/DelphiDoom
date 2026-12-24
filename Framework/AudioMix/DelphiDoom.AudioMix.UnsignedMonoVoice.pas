@@ -34,6 +34,9 @@ type
     FSampleIndex: Integer;
     FPlaybackTime: Single;
   public
+    /// <summary>
+    ///   Creates a voice at the first sample. AData is referenced, not copied.
+    /// </summary>
     constructor Create(const AData: TBytes; ALoop: Boolean);
     /// <summary>
     ///   Adds ASampleCount samples to AOutput. True when the sound has finished and does not loop. A voice that
@@ -41,9 +44,15 @@ type
     ///   sound is finished at once (the original loops forever on it)
     /// </summary>
     function Mix(AOutput: PSmallInt; ASampleCount: Integer; AVolume: Single): Boolean;
+    /// <summary>
+    ///   Index of the next sample to play; equal to the length when a voice that does not loop has ended.
+    /// </summary>
     property SampleIndex: Integer read FSampleIndex;
     /// <summary>Milliseconds played in the current round</summary>
     property PlaybackTime: Single read FPlaybackTime;
+    /// <summary>
+    ///   True if Mix goes back to the first sample when it reaches the end.
+    /// </summary>
     property Loop: Boolean read FLoop;
   end;
 

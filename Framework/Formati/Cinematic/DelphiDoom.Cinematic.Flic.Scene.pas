@@ -36,6 +36,9 @@ type
     function GetName: string;
     function GetState: TFlicSceneState;
   public
+    /// <summary>
+    ///   Creates a scene that has not started yet; raises ECinematicException if APlayer is nil.
+    /// </summary>
     /// <param name="AAudio">The sound of the scene; nil for none</param>
     constructor Create(const AName: string; const APlayer: IFlicPlayer; const AOptions: TFlicSceneOptions;
       const AAudio: IFlicSceneAudio);

@@ -47,6 +47,10 @@ type
   /// <summary>PLAYPAL, COLORMAP and FOGMAP from the palette of the game (V_CreateDoomPalette)</summary>
   IPaletteBuilder = interface
     ['{B3E71C94-08D5-4A62-9F1B-2C84D6A07E53}']
+    /// <summary>
+    ///   Builds the palettes and, if asked, the color and fog maps; 6 bit palettes are scaled to 8. EPaletteException if
+    ///   ABasePalette is shorter than 768 bytes.
+    /// </summary>
     /// <param name="ABasePalette">At least 768 bytes (only the first 768 are used)</param>
     function Build(const ABasePalette: TBytes; AWithColormap, AWithFogmap: Boolean): TPaletteSet;
   end;

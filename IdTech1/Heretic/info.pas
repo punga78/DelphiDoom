@@ -106,9 +106,28 @@ uses
   sounddata;
 
 // The tables come from the generated unit (issue #272, slice 5): Info_Init copies them by the counts of the
-// enums of info_h, so a unit generated from another data file must not compile
-{$IF (DG_NUMSTATES <> Ord(DO_NUMSTATES)) or (DG_NUMMOBJTYPES <> Ord(DO_NUMMOBJTYPES)) or (DG_NUMSPRITES <> Ord(DO_NUMSPRITES))}
-{$MESSAGE FATAL 'DelphiDoom.Heretic.InfoData does not have the states, things and sprites of info_h'}
+// enums of info_h and the initialization of this unit copies the sounds and the songs by the counts of sounddata
+// (slice 7), so a unit generated from another data file must not compile. The order of every value of the enums
+// is checked by the generated unit itself
+{$IF (DG_NUMSTATES <> Ord(DO_NUMSTATES)) or (DG_NUMMOBJTYPES <> Ord(DO_NUMMOBJTYPES)) or
+  (DG_NUMSPRITES <> Ord(DO_NUMSPRITES)) or (DG_NUMSFX <> Ord(DO_NUMSFX)) or (DG_NUMMUSIC <> Ord(DO_NUMMUSIC))}
+{$MESSAGE FATAL 'DelphiDoom.Heretic.InfoData does not have the states, things, sprites, sounds and songs of the game'}
+{$IFEND}
+
+// The generated unit has the flags of the things and of the states as numbers (slice 7): every flag that its data
+// uses must keep the bit that the DEHACKED tables give it (the index in the list of the names of the flags), or
+// the number would mean another flag
+{$IF (MF_SPECIAL <> $1) or (MF_SOLID <> $2) or (MF_SHOOTABLE <> $4) or (MF_NOSECTOR <> $8) or
+  (MF_NOBLOCKMAP <> $10) or (MF_SPAWNCEILING <> $100) or (MF_NOGRAVITY <> $200) or (MF_DROPOFF <> $400) or
+  (MF_PICKUP <> $800) or (MF_FLOAT <> $4000) or (MF_MISSILE <> $10000) or (MF_SHADOW <> $40000) or
+  (MF_NOBLOOD <> $80000) or (MF_COUNTKILL <> $400000) or (MF_COUNTITEM <> $800000) or (MF_NOTDMATCH <> $2000000) or
+  (MF2_LOGRAV <> $1) or (MF2_WINDTHRUST <> $2) or (MF2_FLOORBOUNCE <> $4) or (MF2_THRUGHOST <> $8) or
+  (MF2_FOOTCLIP <> $20) or (MF2_SPAWNFLOAT <> $40) or (MF2_NOTELEPORT <> $80) or (MF2_RIP <> $100) or
+  (MF2_PUSHABLE <> $200) or (MF2_SLIDE <> $400) or (MF2_PASSMOBJ <> $1000) or (MF2_CANNOTPUSH <> $2000) or
+  (MF2_BOSS <> $8000) or (MF2_FIREDAMAGE <> $10000) or (MF2_TELESTOMP <> $40000) or (MF2_FLOATBOB <> $80000) or
+  (MF2_EX_DONOTRENDERSHADOW <> $2000) or (MF2_EX_NOHITFLOOR <> $10000) or (MF4_EX_RANGEHALF <> $200) or
+  (MF5_EX_PUSHWALL <> $1) or (MF5_EX_MCROSS <> $2) or (MF5_EX_PCROSS <> $4) or (MF5_EX_IMPACT <> $8)}
+{$MESSAGE FATAL 'a flag that the data of DelphiDoom.Heretic.InfoData uses has another value'}
 {$IFEND}
 
 //==============================================================================
@@ -582,6 +601,11 @@ begin
   if not TInfoCommonRoutines.Info_ResolveMobjType('MT_MAPSPOTGRAVITY', @TInfoHState.MT_MAPSPOTGRAVITY) then
     TInfoHState.MT_MAPSPOTGRAVITY := Ord(MT_NONE);
 end;
+
+initialization
+  // The sounds and the songs of the game come from the generated unit (issue #272, slice 7): copied here, before
+  // any code of the game, as the typed constants that sounddata had before
+  TSoundDataState.LoadTables(DG_sfx, DG_music);
 
 end.
 

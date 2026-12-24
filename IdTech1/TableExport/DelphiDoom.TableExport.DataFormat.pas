@@ -34,6 +34,11 @@ type
       SECTION_THINGS = 'THINGS';
       SECTION_SOUNDS = 'SOUNDS';
       SECTION_MUSIC = 'MUSIC';
+      /// <summary>
+      ///   The optional sections after MUSIC with the names of the values of an enumeration of the engine, one
+      ///   for each enumeration: "NAMES", the kind (State, Sprite, Mobj...) and the count (issue #272, slice 7)
+      /// </summary>
+      SECTION_NAMES = 'NAMES';
       COLUMNS = 'COLUMNS';
       FINISH = 'END';
       /// <summary>The columns of a state that are not in TExportStateField</summary>
@@ -57,6 +62,10 @@ type
     class function MusicTextName(AText: TExportMusicText): string; static;
     /// <summary>The name of the column of a number of a state (sfNextState is NextState)</summary>
     class function StateFieldName(AField: TExportStateField): string; static;
+    /// <summary>The word of an enumeration in a section NAMES (eeRenderStyle is RenderStyle)</summary>
+    class function EnumKindName(AKind: TExportEnum): string; static;
+    /// <summary>The enumeration of a word of a section NAMES, whatever the case; False if it is none</summary>
+    class function TryEnumKind(const AName: string; out AKind: TExportEnum): Boolean; static;
     /// <summary>A text that has no tab and no line break: backslash, tab, CR and LF become \\, \t, \r, \n</summary>
     class function Encode(const AText: string): string; static;
     /// <summary>The text of Encode back; False if a backslash is not one of the four escapes</summary>
@@ -102,6 +111,25 @@ end;
 class function TExportDataFormat.StateFieldName(AField: TExportStateField): string;
 begin
   Result := Copy(GetEnumName(TypeInfo(TExportStateField), Ord(AField)), 3, MaxInt);
+end;
+
+class function TExportDataFormat.EnumKindName(AKind: TExportEnum): string;
+begin
+  Result := Copy(GetEnumName(TypeInfo(TExportEnum), Ord(AKind)), 3, MaxInt);
+end;
+
+class function TExportDataFormat.TryEnumKind(const AName: string; out AKind: TExportEnum): Boolean;
+var
+  LKind: TExportEnum;
+begin
+  for LKind := Low(TExportEnum) to High(TExportEnum) do
+    if SameText(AName, EnumKindName(LKind)) then
+    begin
+      AKind := LKind;
+      Exit(True);
+    end;
+  AKind := Low(TExportEnum);
+  Result := False;
 end;
 
 class function TExportDataFormat.Encode(const AText: string): string;

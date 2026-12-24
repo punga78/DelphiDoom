@@ -32,10 +32,14 @@ type
     FResolverIntf: IQ3MasterResolver;
     FHeartbeat: TQ3MasterHeartbeat;
     FTime: Integer;
+    // the IPv6 way of the masters: names with an IPv6 address, and whether the send works
+    FNames6: TStringList;
+    FSendWorks6: Boolean;
     procedure Escaped(const APrefix: string; const AText: AnsiString);
     procedure RunLine(const ALine: string);
     procedure Dump;
     function SentCount: Integer;
+    procedure UseIpv6;
   public
     [Setup]
     procedure Setup;
@@ -57,12 +61,18 @@ type
     procedure LaChiusuraDovrebbeInviareDueVolte;
     [Test]
     procedure UnaDipendenzaMancanteDovrebbeSollevareEccezione;
+    [Test]
+    procedure UnMasterConEntrambiGliIndirizziDovrebbeRicevereIlBattitoSuEntrambi;
+    [Test]
+    procedure UnMasterSoloIpv6DovrebbeRestareEPrendereIlBattitoSoloSuIpv6;
+    [Test]
+    procedure UnInvioIpv6FallitoDovrebbeEssereDettoSenzaTogliereQuelloIpv4;
   end;
 
 implementation
 
 uses
-  DelphiDoom.Tests.Shared.Files;
+  DelphiDoom.Net.Q3.AddressEx.Types, DelphiDoom.Q3Host.NetAddressEx, DelphiDoom.Tests.Shared.Files;
 
 { TTestQ3MasterHeartbeat }
 
@@ -74,6 +84,8 @@ begin
   FResolver := TQ3FakeMasterResolver.Create(FOutput);
   FResolverIntf := FResolver;
   FTime := 0;
+  FNames6 := TStringList.Create;
+  FSendWorks6 := True;
   FHeartbeat := TQ3MasterHeartbeat.Create(FSettingsIntf, FResolverIntf,
     procedure(const AAddress: TQ3NetAddress; const AText: AnsiString)
     begin
@@ -91,6 +103,7 @@ begin
   FreeAndNil(FHeartbeat);
   FResolverIntf := nil;
   FSettingsIntf := nil;
+  FNames6.Free;
   FOutput.Free;
 end;
 
@@ -267,6 +280,60 @@ begin
     begin
       TQ3MasterHeartbeat.Create(FSettingsIntf, nil, nil, nil).Free;
     end, EArgumentNilException);
+end;
+
+procedure TTestQ3MasterHeartbeat.UseIpv6;
+begin
+  FHeartbeat.UseIpv6(
+    function(const AName: AnsiString; out AAddress: TQ3NetAddressEx): Boolean
+    begin
+      AAddress := TQ3NetAddressesEx.OfType(naxIp6);
+      AAddress.Ip6[15] := 1;
+      Result := FNames6.IndexOf(string(AName)) >= 0;
+    end,
+    function(const AAddress: TQ3NetAddressEx; const AText: AnsiString): Boolean
+    begin
+      Escaped(Format('send6 %s ', [string(TQ3NetAddressesEx.ToText(AAddress))]), AText);
+      Result := FSendWorks6;
+    end);
+end;
+
+procedure TTestQ3MasterHeartbeat.UnMasterConEntrambiGliIndirizziDovrebbeRicevereIlBattitoSuEntrambi;
+begin
+  FResolver.Define('master.quake3arena.com', '192.0.2.10');
+  FNames6.Add('master.quake3arena.com');
+  UseIpv6;
+  FSettings.SetDedicated(2);
+  FHeartbeat.Frame(0);
+  Assert.AreEqual(1, SentCount, FOutput.Text);
+  Assert.IsTrue(FOutput.IndexOf('send6 [::1]:27950 heartbeat QuakeArena-1\n') >= 0, FOutput.Text);
+  Assert.IsTrue(FOutput.IndexOf('print: master.quake3arena.com resolved to [::1]:27950\n') >= 0, FOutput.Text);
+end;
+
+procedure TTestQ3MasterHeartbeat.UnMasterSoloIpv6DovrebbeRestareEPrendereIlBattitoSoloSuIpv6;
+begin
+  FNames6.Add('master.quake3arena.com');
+  UseIpv6;
+  FSettings.SetDedicated(2);
+  FHeartbeat.Frame(0);
+  Assert.AreEqual(0, SentCount, FOutput.Text);
+  Assert.AreEqual('master.quake3arena.com', string(FSettings.MasterName(0)));
+  FHeartbeat.Frame(300000);
+  Assert.IsTrue(FOutput.IndexOf('send6 [::1]:27950 heartbeat QuakeArena-1\n') >= 0, FOutput.Text);
+  Assert.AreEqual(0, SentCount, 'never on IPv4');
+end;
+
+procedure TTestQ3MasterHeartbeat.UnInvioIpv6FallitoDovrebbeEssereDettoSenzaTogliereQuelloIpv4;
+begin
+  FResolver.Define('master.quake3arena.com', '192.0.2.10');
+  FNames6.Add('master.quake3arena.com');
+  FSendWorks6 := False;
+  UseIpv6;
+  FSettings.SetDedicated(2);
+  FHeartbeat.Frame(0);
+  Assert.AreEqual(1, SentCount, FOutput.Text);
+  Assert.IsTrue(FOutput.IndexOf('print: Couldn''t send the heartbeat over IPv6 to master.quake3arena.com\n') >= 0,
+    FOutput.Text);
 end;
 
 initialization

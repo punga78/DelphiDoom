@@ -31,6 +31,10 @@ type
     FChecked: Boolean;
     FCdRomMode: Boolean;
   public
+    /// <summary>
+    ///   Stores the dependencies; nothing is checked on disk until the first question. Raises EArgumentNilException if
+    ///   ACommandLine or one of the two functions is nil.
+    /// </summary>
     /// <param name="ACommandLine">Where -cdrom is looked for</param>
     /// <param name="AIsProgramOnCdRom">True when the drive of the program is a CD-ROM</param>
     /// <param name="AEnsureDirectory">Makes the working folder</param>

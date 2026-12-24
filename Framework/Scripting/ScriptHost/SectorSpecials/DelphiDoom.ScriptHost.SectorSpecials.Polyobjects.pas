@@ -25,16 +25,47 @@ type
     function Rotate(const APolyobject, ASpeed, AAngle, ADirection: Integer;
       const AOverride: Boolean): Boolean;
   public
+    /// <summary>
+    ///   Opens a sliding polyobject door: distance ADistance in the direction AAngle, waiting ADelay before closing.
+    ///   Values are cut to a byte.
+    /// </summary>
     function DoorSlide(const APolyobject, ASpeed, AAngle, ADistance, ADelay: Integer): Boolean;
     /// <summary>A negative speed swings the door the other way</summary>
     function DoorSwing(const APolyobject, ASpeed, AAngle, ADelay: Integer): Boolean;
+    /// <summary>
+    ///   Moves the polyobject by ADistance in the direction AAngle, unless it is already moving. Values are cut to a
+    ///   byte.
+    /// </summary>
     function MoveBy(const APolyobject, ASpeed, AAngle, ADistance: Integer): Boolean;
+    /// <summary>
+    ///   As MoveBy, with the distance multiplied by 8 by the engine.
+    /// </summary>
     function MoveTimes8(const APolyobject, ASpeed, AAngle, ADistance: Integer): Boolean;
+    /// <summary>
+    ///   As MoveBy, replacing a movement already in progress.
+    /// </summary>
     function MoveOverride(const APolyobject, ASpeed, AAngle, ADistance: Integer): Boolean;
+    /// <summary>
+    ///   As MoveTimes8, replacing a movement already in progress.
+    /// </summary>
     function MoveTimes8Override(const APolyobject, ASpeed, AAngle, ADistance: Integer): Boolean;
+    /// <summary>
+    ///   Rotates the polyobject to the left by AAngle, replacing a rotation already in progress. Values are cut to a
+    ///   byte.
+    /// </summary>
     function RotateLeftOverride(const APolyobject, ASpeed, AAngle: Integer): Boolean;
+    /// <summary>
+    ///   Rotates the polyobject to the right by AAngle, replacing a rotation already in progress. Values are cut to a
+    ///   byte.
+    /// </summary>
     function RotateRightOverride(const APolyobject, ASpeed, AAngle: Integer): Boolean;
+    /// <summary>
+    ///   Rotates the polyobject to the left by AAngle, unless it is already moving. Values are cut to a byte.
+    /// </summary>
     function RotateLeft(const APolyobject, ASpeed, AAngle: Integer): Boolean;
+    /// <summary>
+    ///   Rotates the polyobject to the right by AAngle, unless it is already moving. Values are cut to a byte.
+    /// </summary>
     function RotateRight(const APolyobject, ASpeed, AAngle: Integer): Boolean;
   end;
 

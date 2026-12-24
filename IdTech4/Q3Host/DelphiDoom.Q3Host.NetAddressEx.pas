@@ -29,6 +29,8 @@ type
   public
     const
       PORT_SERVER = 27960;
+    /// <summary>True for a text written as an IPv6 number: two or more ':' or a leading '['</summary>
+    class function IsIpv6Text(const AText: AnsiString): Boolean; static;
     /// <summary>NET_StringToAdr: False (and NA_BAD) when the text is no address; default port PORT_SERVER</summary>
     class function TryParse(const AText: AnsiString; out AAddress: TQ3NetAddressEx): Boolean; static;
     /// <summary>
@@ -75,19 +77,25 @@ begin
     Result := naxBad;
 end;
 
-class function TQ3NetAddressesEx.TryParse(const AText: AnsiString; out AAddress: TQ3NetAddressEx): Boolean;
+class function TQ3NetAddressesEx.IsIpv6Text(const AText: AnsiString): Boolean;
 var
   LColons, LIndex: Integer;
+begin
+  LColons := 0;
+  for LIndex := 1 to Length(AText) do
+    if AText[LIndex] = ':' then
+      Inc(LColons);
+  Result := (LColons >= 2) or ((AText <> '') and (AText[1] = '['));
+end;
+
+class function TQ3NetAddressesEx.TryParse(const AText: AnsiString; out AAddress: TQ3NetAddressEx): Boolean;
+var
   LV6: TNetDatagramAddress6;
   LHasPort: Boolean;
   LLegacy: DelphiDoom.Q3Host.UiNetAddress.TQ3NetAddress;
 begin
   AAddress := OfType(naxBad);
-  LColons := 0;
-  for LIndex := 1 to Length(AText) do
-    if AText[LIndex] = ':' then
-      Inc(LColons);
-  if (AText <> 'localhost') and ((LColons >= 2) or ((AText <> '') and (AText[1] = '['))) then
+  if IsIpv6Text(AText) then
   begin
     Result := TNetIp6Text.TryParseEndpoint(string(AText), LV6, LHasPort);
     if not Result then

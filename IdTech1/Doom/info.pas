@@ -109,9 +109,33 @@ uses
   sounddata;
 
 // The tables come from the generated unit (issue #272, slice 5): Info_Init copies them by the counts of the
-// enums of info_h, so a unit generated from another data file must not compile
-{$IF (DG_NUMSTATES <> Ord(DO_NUMSTATES)) or (DG_NUMMOBJTYPES <> Ord(DO_NUMMOBJTYPES)) or (DG_NUMSPRITES <> Ord(DO_NUMSPRITES))}
-{$MESSAGE FATAL 'DelphiDoom.Doom.InfoData does not have the states, things and sprites of info_h'}
+// enums of info_h and the initialization of this unit copies the sounds and the songs by the counts of sounddata
+// (slice 7), so a unit generated from another data file must not compile. The order of every value of the enums
+// is checked by the generated unit itself
+{$IF (DG_NUMSTATES <> Ord(DO_NUMSTATES)) or (DG_NUMMOBJTYPES <> Ord(DO_NUMMOBJTYPES)) or
+  (DG_NUMSPRITES <> Ord(DO_NUMSPRITES)) or (DG_NUMSFX <> Ord(DO_NUMSFX)) or (DG_NUMMUSIC <> Ord(DO_NUMMUSIC))}
+{$MESSAGE FATAL 'DelphiDoom.Doom.InfoData does not have the states, things, sprites, sounds and songs of the game'}
+{$IFEND}
+
+// The generated unit has the flags of the things and of the states as numbers (slice 7): every flag that its data
+// uses must keep the bit that the DEHACKED tables give it (the index in the list of the names of the flags), or
+// the number would mean another flag
+{$IF (MF_SPECIAL <> $1) or (MF_SOLID <> $2) or (MF_SHOOTABLE <> $4) or (MF_NOSECTOR <> $8) or
+  (MF_NOBLOCKMAP <> $10) or (MF_SPAWNCEILING <> $100) or (MF_NOGRAVITY <> $200) or (MF_DROPOFF <> $400) or
+  (MF_PICKUP <> $800) or (MF_NOCLIP <> $1000) or (MF_FLOAT <> $4000) or (MF_MISSILE <> $10000) or
+  (MF_SHADOW <> $40000) or (MF_NOBLOOD <> $80000) or (MF_COUNTKILL <> $400000) or (MF_COUNTITEM <> $800000) or
+  (MF_NOTDMATCH <> $2000000) or (MF_EX_TRANSPARENT <> $1) or (MF_EX_WHITELIGHT <> $2) or (MF_EX_REDLIGHT <> $4) or
+  (MF_EX_GREENLIGHT <> $8) or (MF_EX_BLUELIGHT <> $10) or (MF_EX_YELLOWLIGHT <> $20) or (MF2_EX_NOHITFLOOR <> $2) or
+  (MF2_EX_JUMPDOWN <> $80000) or (MF2_EX_FULLVOLDEATH <> $200000) or (MF2_EX_FULLVOLSEE <> $400000) or
+  (MF2_EX_DONOTRENDERSHADOW <> $2000000) or (MF2_EX_JUMPUP <> $20000000) or (MF2_EX_DONTBLOCKPLAYER <> $40000000) or
+  (MF3_EX_CONFGREENBLOOD <> $100000) or (MF3_EX_CONFBLUEBLOOD <> $200000) or (MF3_EX_SLIDEONWALLS <> $800000) or
+  (MF4_EX_SHORTMRANGE <> $100) or (MF4_EX_DMGIGNORED <> $200) or (MF4_EX_HIGHERMPROB <> $400) or
+  (MF4_EX_RANGEHALF <> $800) or (MF4_EX_NOTHRESHOLD <> $1000) or (MF4_EX_LONGMELEERANGE <> $2000) or
+  (MF4_EX_MAP07BOSS1 <> $8000) or (MF4_EX_MAP07BOSS2 <> $10000) or (MF4_EX_E1M8BOSS <> $20000) or
+  (MF4_EX_E2M8BOSS <> $40000) or (MF4_EX_E3M8BOSS <> $80000) or (MF4_EX_E4M6BOSS <> $100000) or
+  (MF4_EX_E4M8BOSS <> $200000) or (MF5_EX_PUSHWALL <> $1) or (MF5_EX_MCROSS <> $2) or (MF5_EX_PCROSS <> $4) or
+  (MF5_EX_IMPACT <> $8) or (STATEF_SKILL5FAST <> $1)}
+{$MESSAGE FATAL 'a flag that the data of DelphiDoom.Doom.InfoData uses has another value'}
 {$IFEND}
 
 //==============================================================================
@@ -733,22 +757,22 @@ begin
     TInfoHeaderState.MT_GREENBLOOD := Ord(MT_BLOOD);
   if not TInfoCommonRoutines.Info_ResolveMobjType('Blue Blood', @TInfoHeaderState.MT_BLUEBLOOD) then
     TInfoHeaderState.MT_BLUEBLOOD := Ord(MT_BLOOD);
-  if not TInfoCommonRoutines.Info_ResolveMobjType('SPLASH 2', @MT_SPLASHBASE) then
-    MT_SPLASHBASE := Ord(MT_NONE);
-  if not TInfoCommonRoutines.Info_ResolveMobjType('SPLASH', @MT_SPLASH) then
-    MT_SPLASH := Ord(MT_NONE);
-  if not TInfoCommonRoutines.Info_ResolveMobjType('LAVA SPLASH', @MT_LAVASPLASH) then
-    MT_LAVASPLASH := Ord(MT_NONE);
-  if not TInfoCommonRoutines.Info_ResolveMobjType('LAVA SMOKE', @MT_LAVASMOKE) then
-    MT_LAVASMOKE := Ord(MT_NONE);
-  if not TInfoCommonRoutines.Info_ResolveMobjType('SLUDGE SPLASH', @MT_SLUDGESPLASH) then
-    MT_SLUDGESPLASH := Ord(MT_NONE);
-  if not TInfoCommonRoutines.Info_ResolveMobjType('SLUDGE CHUNK', @MT_SLUDGECHUNK) then
-    MT_SLUDGECHUNK := Ord(MT_NONE);
-  if not TInfoCommonRoutines.Info_ResolveMobjType('NUKAGE SPLASH', @MT_NUKAGESPLASH) then
-    MT_NUKAGESPLASH := Ord(MT_NONE);
-  if not TInfoCommonRoutines.Info_ResolveMobjType('NUKAGE CHUNK', @MT_NUKAGECHUNK) then
-    MT_NUKAGECHUNK := Ord(MT_NONE);
+  if not TInfoCommonRoutines.Info_ResolveMobjType('SPLASH 2', @TSplashTypes.MT_SPLASHBASE) then
+    TSplashTypes.MT_SPLASHBASE := Ord(MT_NONE);
+  if not TInfoCommonRoutines.Info_ResolveMobjType('SPLASH', @TSplashTypes.MT_SPLASH) then
+    TSplashTypes.MT_SPLASH := Ord(MT_NONE);
+  if not TInfoCommonRoutines.Info_ResolveMobjType('LAVA SPLASH', @TSplashTypes.MT_LAVASPLASH) then
+    TSplashTypes.MT_LAVASPLASH := Ord(MT_NONE);
+  if not TInfoCommonRoutines.Info_ResolveMobjType('LAVA SMOKE', @TSplashTypes.MT_LAVASMOKE) then
+    TSplashTypes.MT_LAVASMOKE := Ord(MT_NONE);
+  if not TInfoCommonRoutines.Info_ResolveMobjType('SLUDGE SPLASH', @TSplashTypes.MT_SLUDGESPLASH) then
+    TSplashTypes.MT_SLUDGESPLASH := Ord(MT_NONE);
+  if not TInfoCommonRoutines.Info_ResolveMobjType('SLUDGE CHUNK', @TSplashTypes.MT_SLUDGECHUNK) then
+    TSplashTypes.MT_SLUDGECHUNK := Ord(MT_NONE);
+  if not TInfoCommonRoutines.Info_ResolveMobjType('NUKAGE SPLASH', @TSplashTypes.MT_NUKAGESPLASH) then
+    TSplashTypes.MT_NUKAGESPLASH := Ord(MT_NONE);
+  if not TInfoCommonRoutines.Info_ResolveMobjType('NUKAGE CHUNK', @TSplashTypes.MT_NUKAGECHUNK) then
+    TSplashTypes.MT_NUKAGECHUNK := Ord(MT_NONE);
   if not TInfoCommonRoutines.Info_ResolveMobjType('MT_GREENGIBS', @TInfoHeaderState.MT_GREENGIBS) then
     TInfoHeaderState.MT_GREENGIBS := Ord(MT_NONE);
   if not TInfoCommonRoutines.Info_ResolveMobjType('MT_BLUEGIBS', @TInfoHeaderState.MT_BLUEGIBS) then
@@ -758,5 +782,10 @@ begin
   if not TInfoCommonRoutines.Info_ResolveMobjType('MT_MAPSPOTGRAVITY', @TInfoHeaderState.MT_MAPSPOTGRAVITY) then
     TInfoHeaderState.MT_MAPSPOTGRAVITY := Ord(MT_NONE);
 end;
+
+initialization
+  // The sounds and the songs of the game come from the generated unit (issue #272, slice 7): copied here, before
+  // any code of the game, as the typed constants that sounddata had before
+  TSoundDataState.LoadTables(DG_sfx, DG_music);
 
 end.

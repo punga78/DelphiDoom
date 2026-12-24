@@ -3742,6 +3742,22 @@ type
 
   Pmobjinfo_t = ^mobjinfo_t;
 
+type
+  /// <summary>
+  ///   The numbers of the splash things, with the same name in the four games (issue #279): here they are things of
+  ///   mobjtype_t
+  /// </summary>
+  TSplashTypes = class sealed
+  public
+    const
+      MT_SPLASHBASE = Ord(mobjtype_t.MT_SPLASHBASE);
+      MT_SPLASH = Ord(mobjtype_t.MT_SPLASH);
+      MT_LAVASPLASH = Ord(mobjtype_t.MT_LAVASPLASH);
+      MT_LAVASMOKE = Ord(mobjtype_t.MT_LAVASMOKE);
+      MT_SLUDGESPLASH = Ord(mobjtype_t.MT_SLUDGESPLASH);
+      MT_SLUDGECHUNK = Ord(mobjtype_t.MT_SLUDGECHUNK);
+  end;
+
 implementation
 
 end.

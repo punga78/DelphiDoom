@@ -24,6 +24,9 @@ type
     FFactor: Integer;
     FOutputWidth: Integer;
   public
+    /// <summary>
+    ///   Creates an upsampler that repeats every sample AFactor times until AOutputWidth is covered.
+    /// </summary>
     /// <param name="AFactor">How many times a sample is repeated</param>
     /// <param name="AOutputWidth">The width of the image</param>
     constructor Create(AFactor, AOutputWidth: Integer);

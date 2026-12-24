@@ -32,6 +32,9 @@ type
     FForced: Boolean;
     procedure CheckKind(AKind: TConfigurationItemKind);
   public
+    /// <summary>
+    ///   Creates a row that is not forced, with the given name, kind, permissions, defaults and variable.
+    /// </summary>
     /// <param name="AAccess">The variable of the row; nil only for a group</param>
     /// <remarks>Raises EArgumentNilException when a row that is not a group has no access</remarks>
     constructor Create(const AName: string; AKind: TConfigurationItemKind; ASetable: Byte;

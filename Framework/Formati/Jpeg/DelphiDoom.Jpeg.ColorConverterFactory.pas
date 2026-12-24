@@ -33,6 +33,10 @@ type
     /// </summary>
     class function OutputComponentsOf(AFrame: TJpegFrame): Integer; static;
 
+    /// <summary>
+    ///   Creates the converter for the color space of the frame: gray, YCbCr or RGB. ARgbOrder is used by the YCbCr
+    ///   converter only.
+    /// </summary>
     /// <exception cref="EJpegDecodeException">There is no conversion</exception>
     class function Select(AFrame: TJpegFrame; ARgbOrder: Boolean = False): IJpegColorConverter; static;
   end;

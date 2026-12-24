@@ -30,7 +30,7 @@
 {  line  # SKIPPED  is written and the two runs will differ.                   }
 {                                                                              }
 {******************************************************************************}
-unit HarnessGl;
+unit HarnessGl; // stile-ok: S03 harness copied into old trees too, built with the settings of the game project
 
 interface
 
@@ -346,7 +346,7 @@ end;
 
 function VertexIndex(const AVertex: Pvertex_t): Integer;
 begin
-  if AVertex = nil then
+  if not Assigned(AVertex) then
     Result := -1
   else
     Result := (NativeInt(AVertex) - NativeInt(vertexes)) div SizeOf(vertex_t);
@@ -354,7 +354,7 @@ end;
 
 function LineIndex(const ALine: Pline_t): Integer;
 begin
-  if ALine = nil then
+  if not Assigned(ALine) then
     Result := -1
   else
     Result := (NativeInt(ALine) - NativeInt(lines)) div SizeOf(line_t);
@@ -362,7 +362,7 @@ end;
 
 function SectorIndex(const ASector: Psector_t): Integer;
 begin
-  if ASector = nil then
+  if not Assigned(ASector) then
     Result := -1
   else
     Result := (NativeInt(ASector) - NativeInt(sectors)) div SizeOf(sector_t);
@@ -370,7 +370,7 @@ end;
 
 function SideIndex(const ASide: Pside_t): Integer;
 begin
-  if ASide = nil then
+  if not Assigned(ASide) then
     Result := -1
   else
     Result := (NativeInt(ASide) - NativeInt(sides)) div SizeOf(side_t);
@@ -564,10 +564,18 @@ begin
     AM_Responder(@LEvent);
   TAutomapRoutines.amstate := am_only;
 {$IFEND}
+  // the options and the mark key are globals in the old tree and class vars since d89a660b1 (issues #279-#281)
+{$IF DECLARED(texturedautomap)}
   texturedautomap := True;
   automapgrid := True;
   allowautomaprotate := False;
   LEvent.data1 := AM_MARKKEY;
+{$ELSE}
+  TAutomapRoutines.texturedautomap := True;
+  TAutomapRoutines.automapgrid := True;
+  TAutomapRoutines.allowautomaprotate := False;
+  LEvent.data1 := TAutomapRoutines.AM_MARKKEY;
+{$IFEND}
   AM_Responder(@LEvent);
 end;
 

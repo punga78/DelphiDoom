@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.TableExport.Types;
 
+{$I DelphiDoom.TableExport.inc}
+
 interface
 
 uses
@@ -117,9 +119,12 @@ type
   TExportFlagSet = (fsMobjFlags, fsMobjFlags2, fsMobjFlagsEx, fsMobjFlags2Ex, fsMobjFlags3Ex,
     fsMobjFlags4Ex, fsMobjFlags5Ex, fsMobjFlags6Ex, fsStateFlagsEx, fsStateFlagsMbf21, fsWeaponFlagsMbf21);
 
-  /// <summary>The enumerations of the engine whose names the exports write</summary>
+  /// <summary>
+  ///   The enumerations of the engine whose names the exports write; eeMusic (musicenum_t) is the last one
+  ///   because only the section NAMES of DDTABLES writes it (issue #272, slice 7)
+  /// </summary>
   TExportEnum = (eeState, eeSprite, eeSound, eeMobj, eeGender, eeRenderStyle, eeWeapon, eePlayerClass,
-    eeAmmo);
+    eeAmmo, eeMusic);
 
   /// <summary>The three groups of the MBF21 things</summary>
   TExportGroup = (egInfighting, egProjectile, egSplash);

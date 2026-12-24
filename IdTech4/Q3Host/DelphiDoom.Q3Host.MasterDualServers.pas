@@ -18,21 +18,13 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.Net.Q3.AddressEx.Types, DelphiDoom.Q3Host.UiLanServers,
-  DelphiDoom.Q3Host.MasterServers, DelphiDoom.Q3Host.MasterExtServers;
+  DelphiDoom.Q3Host.MasterServers, DelphiDoom.Q3Host.MasterExtServers, DelphiDoom.Q3Host.MasterAddress.Types;
 
 type
-  /// <summary>The address of the name of a master (the resolver of the program); False when it has none</summary>
-  TQ3MasterAddressResolve = reference to function(const AName: AnsiString;
-    out AAddress: TQ3NetAddressEx): Boolean;
-
-  /// <summary>Sends AText out of band to the master at AAddress (NET_OutOfBandPrint)</summary>
-  TQ3MasterAddressSend = reference to procedure(const AAddress: TQ3NetAddressEx; const AText: AnsiString);
-
   /// <summary>
   ///   "globalservers": the master is resolved; an IPv6 one gets "getserversExt" (it may answer with IPv6 servers),
-  ///   anything else the "getservers" of <c>TQ3MasterServers</c>, which sends by name through its own send. The
-  ///   answers of both kinds are read here. Not collected by the browser of the program yet: no IPv6 socket is
-  ///   opened by it
+  ///   anything else the "getservers" of <c>TQ3MasterServers</c>, which sends by name through its own send; so does
+  ///   an IPv6 master the request cannot reach (no IPv6 socket or route). The answers of both kinds are read here
   /// </summary>
   TQ3MasterDualServers = class
   strict private
@@ -108,14 +100,17 @@ begin
     FIpv4.GlobalServers(AArguments, ARestricted);
     Exit;
   end;
-  FPrint(AnsiString(SRequesting));
   // reset the list, waiting for response
   FLan.BeginMasterRequest(StrToIntDef(string(AArguments[1]), 0));
   LText := TQ3MasterExtServers.Request(FGameName, AArguments);
   if ARestricted then
     LText := LText + ' demo';
   LAddress.Port := TQ3MasterServers.PORT_MASTER;
-  FSend(LAddress, LText);
+  if FSend(LAddress, LText) then
+    FPrint(AnsiString(SRequesting))
+  else
+    // a name with an AAAA record on a machine without IPv6 is still a master for IPv4
+    FIpv4.GlobalServers(AArguments, ARestricted);
 end;
 
 function TQ3MasterDualServers.TryResponse(const AData: TBytes): Boolean;

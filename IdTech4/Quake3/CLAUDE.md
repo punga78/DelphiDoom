@@ -75,7 +75,7 @@ Uscita 0; 300 frame in circa 15,5 s di tempo reale (frame da 50 ms come `sv_fps 
 
 ## Resta da fare
 
-Il client vero (`CG_KEY_EVENT` e `KEYCATCH_CGAME`, la rampa gamma dello schermo (`r_gamma`/`r_intensity` sui texel, overbright in finestra e `clampmap` ci sono gia': `IdTech4\Q3Render`), demo, filmati e mod vere da provare (M1; il cambio di mod riavvia il programma invece del `vid_restart` sul posto del C; `vid_restart` sul posto rifa' le tabelle del renderer ma non finestra e contesto), `kick` per nome; effetti e musica si sentono con `-glwindow`), la prova con socket veri (M1, "Rete") e contro un vero OpenArena 0.8.8 con `com_protocol 71` (M1), la prova di `globalservers` contro un master vero e del download HTTP (M1), finestra e contesto (`r_mode`) e `fs_game` nel `vid_restart` sul posto (analisi: censimento par. 11, voce "2026-12-18 (notte)") (censimento par. 11, "Aggiornamento 2026-12-18 (sera)"), `devmap`, `kick`, rcon: `docs\QUAKE3_CENSIMENTO.md` par. 11.
+Il client vero (`CG_KEY_EVENT` e `KEYCATCH_CGAME`, la rampa gamma dello schermo (`r_gamma`/`r_intensity` sui texel, overbright in finestra e `clampmap` ci sono gia': `IdTech4\Q3Render`), demo, filmati e mod vere da provare (M1; il cambio di mod riavvia il programma invece del `vid_restart` sul posto del C; `vid_restart` sul posto rifa' le tabelle del renderer ma non finestra e contesto); effetti e musica si sentono con `-glwindow`), la prova con socket veri (M1, "Rete") e contro un vero OpenArena 0.8.8 con `com_protocol 71` (M1), la prova di `globalservers` contro un master vero e del download HTTP (M1), finestra e contesto (`r_mode`) e `fs_game` nel `vid_restart` sul posto (analisi: censimento par. 11, voce "2026-12-18 (notte)") (censimento par. 11, "Aggiornamento 2026-12-18 (sera)"), `sectorlist`, `killserver`, `banUser`, rcon tra due macchine: `docs\QUAKE3_CENSIMENTO.md` par. 11.
 
 ## Heartbeat ai master (2026-12-19, seconda parte)
 
@@ -84,6 +84,8 @@ Il client vero (`CG_KEY_EVENT` e `KEYCATCH_CGAME`, la rampa gamma dello schermo 
 ## IPv6 (issue #254, P6, 2026-12-19)
 
 Dettaglio in `IdTech4\Q3Host\CLAUDE.md` ("IPv6 collegato al server, al client e al browser"). Qui le regole: `TQ3Application.Run` e `CreateDedicatedServer` hanno `AUdp6` in coda; **solo `Quake3Server.dpr`** crea `TWinsockUdp6` (nei test `TQ3FakeUdp6Network`, mai un socket vero). `AUdp6` conta solo con `AUdp`. Con `-listen` il server apre `::` sulla porta che l'IPv4 ha trovato; se non riesce lo dice e resta IPv4. `Parts.Peers` e `Parts.DualSocket` si liberano **dopo** `Parts.Server` (la chiusura di `Settings.AddressText` tiene la tabella); `TQ3Ip6MasterResolver` e `TQ3ServerBrowser.UseIpv6` per `globalservers`. `AddIpv6Listener` mette anche `ASettings.PeerPins := TQ3PeerTablePins.Create(Parts.Peers)`: senza, un diluvio di indirizzi IPv6 falsi espelle i client connessi (test `UnDiluvioDiMittentiIpv6FalsiNonDovrebbeTogliereIlClientIpv6`). `+set cl_guid <32 caratteri>` serve a un secondo client verso lo stesso server di OpenArena (`Duplicate GUID`). Test: `Tests.Quake3.NetIpv6` (7), piu' `Udp6Fake`.
+
+**Residui IPv6 (2026-12-24)**: `connect` per nome con `TQ3ServerNameResolver` (IPv4 preferito), heartbeat IPv6 (`AddIpv6Listener` da resolver e invio al server), ripiego di `globalservers`; `Tests.Quake3.NetMaster` e' l'unica prova che apre la porta fissa 27950 (solo loopback, si ignora se occupata): non lanciare le suite Win32 e Win64 insieme. Dettaglio in `IdTech4\Q3Host\CLAUDE.md`.
 
 ## rcon e comandi dell'operatore (issue #254)
 

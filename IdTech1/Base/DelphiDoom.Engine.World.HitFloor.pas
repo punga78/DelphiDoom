@@ -99,8 +99,8 @@ begin
       // then we force splashes
         if TEngineMapBlockRoutines.allowterrainsplashes or TGameSession.DemoRecording or TGameSession.DemoPlayback then
         begin
-          TMobjBaseRoutines.P_SpawnMobj(AThing.x, AThing.y, LZ, Ord(MT_SPLASHBASE));
-          LMo := TMobjBaseRoutines.P_SpawnMobj(AThing.x, AThing.y, LZ, Ord(MT_SPLASH));
+          TMobjBaseRoutines.P_SpawnMobj(AThing.x, AThing.y, LZ, TSplashTypes.MT_SPLASHBASE);
+          LMo := TMobjBaseRoutines.P_SpawnMobj(AThing.x, AThing.y, LZ, TSplashTypes.MT_SPLASH);
           LMo.target := AThing;
           LMo.momx := (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 256;
           LMo.momy := (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 256;
@@ -114,8 +114,8 @@ begin
       begin
         if TEngineMapBlockRoutines.allowterrainsplashes or TGameSession.DemoRecording or TGameSession.DemoPlayback then
         begin
-          TMobjBaseRoutines.P_SpawnMobj(AThing.x, AThing.y, LZ, Ord(MT_LAVASPLASH));
-          LMo := TMobjBaseRoutines.P_SpawnMobj(AThing.x, AThing.y, LZ, Ord(MT_LAVASMOKE));
+          TMobjBaseRoutines.P_SpawnMobj(AThing.x, AThing.y, LZ, TSplashTypes.MT_LAVASPLASH);
+          LMo := TMobjBaseRoutines.P_SpawnMobj(AThing.x, AThing.y, LZ, TSplashTypes.MT_LAVASMOKE);
           LMo.momz := FRACUNIT + (TEngineRandomRoutines.P_Random * 128);
           TSoundRoutines.S_StartSound(LMo, Ord(sfx_burn));
         end;
@@ -126,8 +126,8 @@ begin
       begin
         if TEngineMapBlockRoutines.allowterrainsplashes or TGameSession.DemoRecording or TGameSession.DemoPlayback then
         begin
-          TMobjBaseRoutines.P_SpawnMobj(AThing.x, AThing.y, LZ, Ord(MT_SLUDGESPLASH));
-          LMo := TMobjBaseRoutines.P_SpawnMobj(AThing.x, AThing.y, LZ, Ord(MT_SLUDGECHUNK));
+          TMobjBaseRoutines.P_SpawnMobj(AThing.x, AThing.y, LZ, TSplashTypes.MT_SLUDGESPLASH);
+          LMo := TMobjBaseRoutines.P_SpawnMobj(AThing.x, AThing.y, LZ, TSplashTypes.MT_SLUDGECHUNK);
           LMo.target := AThing;
           LMo.momx := (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 256;
           LMo.momy := (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 256;
@@ -141,8 +141,8 @@ begin
       begin
         if TEngineMapBlockRoutines.allowterrainsplashes or TGameSession.DemoRecording or TGameSession.DemoPlayback then
         begin
-          TMobjBaseRoutines.P_SpawnMobj(AThing.x, AThing.y, TMobjGameRules.NukageSplashZ(LZ), Ord(MT_NUKAGESPLASH));
-          LMo := TMobjBaseRoutines.P_SpawnMobj(AThing.x, AThing.y, TMobjGameRules.NukageSplashZ(LZ), Ord(MT_NUKAGECHUNK));
+          TMobjBaseRoutines.P_SpawnMobj(AThing.x, AThing.y, TMobjGameRules.NukageSplashZ(LZ), TSplashTypes.MT_NUKAGESPLASH);
+          LMo := TMobjBaseRoutines.P_SpawnMobj(AThing.x, AThing.y, TMobjGameRules.NukageSplashZ(LZ), TSplashTypes.MT_NUKAGECHUNK);
           LMo.target := AThing;
           LMo.momx := (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 256;
           LMo.momy := (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 256;

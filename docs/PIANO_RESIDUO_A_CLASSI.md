@@ -721,3 +721,27 @@ Lettori qualificati per parola intera nelle cartelle dei giochi (per Doom anche 
 **Resta** `DefaultCC` di `Framework\Scripting\ScriptHost\Dll\uPSC_dll.pas`: unit di terzi (Pascal Script), si lascia.
 
 **Verifica**: `build.bat all Release both` 39 progetti su 39 a Win32 e Win64 (eseguita prima di aggiungere le righe `{$I ...}` di stile, che includono file di soli commenti; le suite qui sotto le compilano). Registratore compilato con `-DGLRECORD`. Suite a Win32 e Win64, tutte verdi senza leak: `Mp3` 96, `Sndfile` 129 (golden e parita' dei decoder audio), `Audio` 462, `Models` 742, `Video` 185, `OpenGl` 260, `Q3Host` 560, `Quake3` 522, `Qvm` 237, `D3Backend` 224, `D3Host` 665. MP3, che non ha un golden: confronto temporaneo sui frame casuali di `Tests.Mp3.RandomFrames` tra decoder vecchio e nuovo a Win32, 145 impronte uguali. `Controlla-Stile.ps1 -Lavoro` 0 violazioni, strati 0 nuove, `Controlla-Rebinding.ps1` 0 segnalazioni. **Non eseguiti**: giochi, golden di `Tools\Verifica`, confronto del codice macchina (`videopal` e la palette dello zoom sono letti per pixel: stesso indirizzo fisso per costruzione, non misurato), harness OpenGL con `GLRECORD`.
+### 19.4 I tipi degli schizzi in una classe comune e le globali che restano (#279, 2026-12-24)
+
+**Fatto**: gli otto `MT_*SPLASH*`, `MT_*CHUNK`, `MT_LAVASMOKE` di `Doom\info_h` sono membri di `TSplashTypes`, classe con lo stesso nome nell'`info_h` dei quattro giochi. In Doom sono costanti tipizzate scrivibili a -2 (le riempie `Info_ResolveActordefActors` per nome, come prima); in Heretic, Hexen e Strife costanti `Ord(mobjtype_t.MT_...)`, senza dati ne' codice. Heretic e Hexen non hanno `MT_NUKAGECHUNK` e `MT_NUKAGESPLASH` (6 nomi contro 8). Lettori qualificati: `Base\DelphiDoom.Engine.World.HitFloor` (Doom e Strife), `Doom\info` e `Doom\p_extra`. `udmf_things` non leggeva le variabili: i nomi compaiono solo nella sua tabella di Heretic, che usa gli elementi di `mobjtype_t`; la frase del par. 19.1 era imprecisa. In Heretic e Hexen la classe oggi non ha lettori: le loro regole usano l'elemento di `mobjtype_t`.
+
+**Censimento** (`Censisci-Globali.ps1`, nomi distinti): repository da 66 a 58, `IdTech1` da 33 a 25. Restano, con il motivo:
+
+| Dove | Nomi | N | Perche' restano |
+|---|---|---:|---|
+| `sounddata` dei quattro giochi | `S_sfx`, `S_music` | 8 | dati, non stato (decisione 5 del par. 5): tabelle riempite da `LoadTables` e scritte a run time da DEHACKED, SNDINFO, voci e Radix, lette per nome da tutti i giochi e dai record che ne prendono l'indirizzo (`link`) |
+| `Hexen\xn_strings` | `TextKeyMessages`, `artifactMessages`, `fourthWeaponText`, `weaponPieceText`, `startmsg` | 5 | testi di DEHACKED letti non qualificati da `Base` per tutti i giochi (negli altri tre sono costanti di `doomdef`); riempiti dalla `initialization` (par. 18.6 e 18.8) |
+| `Doom\st_stuff` | `st_statusbaron`, `st_notdeathmatch` | 2 | lette in un `and` per tic e per fotogramma: con `class var` il compilatore scrive salti al posto di `and` (percorso caldo); il loro indirizzo e' anche dato ai widget della barra |
+| `Doom\d_check` | `savepath` | 1 | falso positivo del censimento: campo di un record, contato per le etichette degli inizializzatori della tabella |
+| `Base\f_wipe` e `Strife\f_fade` | `WIPESCREENWIDTH`, `WIPESCREENHEIGHT`, `w_screen32` (due unit) | 6 | `GlFrameEnder` li legge senza nome di unit e in Strife la `uses` sceglie quelli di `f_fade`: serve una classe con lo stesso nome nelle due unit |
+| `Base\v_video` | `videopal` | 1 | `absolute`: non ha una forma di classe |
+| `Base\DelphiDoom.Engine.Parity.Hooks` | `parity_hooks` | 1 | interfaccia letta nella `finalization`: con il distruttore di classe cambierebbe l'ordine del rilascio |
+| `Radix\radix_logic` | `sndinit` | 1 | variabile di controllo di un `for`: non puo' essere un membro di classe |
+| `Framework\Audio\Formati\Mp3` | `cos15_32`, `cos1_16`, `cos3_16`, `cos5_16`, `cos7_16`, `cos1_8`, `cos3_8`, `cos1_4`, `ht` | 9 | costanti calcolate nell'`initialization` e tabelle di Huffman del decoder, lette nel percorso caldo del filtro di sintesi |
+| `Framework\Audio\Formati\Sound` | `MARKER_*` (13), `Crc8Table`, `Crc16Table` | 15 | costanti calcolate nell'`initialization` (marcatori dei formati, tabelle CRC) |
+| `Framework\Formati\Models\Q3Player` | `GAngleToUnits`, `GUnitsToAngle`, `GDegreesToRadians` | 3 | costanti in virgola mobile ricavate dai bit del C nell'`initialization` |
+| `Framework\Sistema\OpenGlBinding\Recorder` | `GInstaller`, `GRecorder`, `GEncoder`, `GOriginals` | 4 | stato dell'aggancio a OpenGL, letto dai thunk `stdcall` che non ricevono un'istanza |
+| `Framework\Sistema\Video` | `VideoZoomPalette` | 1 | tavolozza letta per pixel dallo zoom delle patch e scritta dal chiamante |
+| `Framework\Scripting\ScriptHost\Dll` | `DefaultCC` | 1 | unit di origine Pascal Script (`uPSC_dll`): variabile pubblica della libreria di terzi |
+
+Le voci di `Framework` sono fuori dal perimetro della #279 (cartelle di `IdTech1`): i motivi vengono dalla lettura delle dichiarazioni e dei primi usi, non da una prova di conversione.

@@ -1492,4 +1492,512 @@ const
 
 implementation
 
+// The data of this unit uses the enumerations of info_h and sounddata by ordinal (issue #272, slice 7):
+// an enumeration that is not the one of the data file, in the same order, must not compile
+{$IF (Ord(S_NULL) <> 0) or (Ord(S_LIGHTDONE) <> 1) or (Ord(S_PUNCH) <> 2) or (Ord(S_PUNCHDOWN) <> 3) or
+  (Ord(S_PUNCHUP) <> 4) or (Ord(S_PUNCH1) <> 5) or (Ord(S_PUNCH2) <> 6) or (Ord(S_PUNCH3) <> 7) or
+  (Ord(S_PUNCH4) <> 8) or (Ord(S_PUNCH5) <> 9) or (Ord(S_PISTOL) <> 10) or (Ord(S_PISTOLDOWN) <> 11) or
+  (Ord(S_PISTOLUP) <> 12) or (Ord(S_PISTOL1) <> 13) or (Ord(S_PISTOL2) <> 14) or (Ord(S_PISTOL3) <> 15) or
+  (Ord(S_PISTOL4) <> 16) or (Ord(S_PISTOLFLASH) <> 17) or (Ord(S_SGUN) <> 18) or (Ord(S_SGUNDOWN) <> 19) or
+  (Ord(S_SGUNUP) <> 20) or (Ord(S_SGUN1) <> 21) or (Ord(S_SGUN2) <> 22) or (Ord(S_SGUN3) <> 23) or
+  (Ord(S_SGUN4) <> 24) or (Ord(S_SGUN5) <> 25) or (Ord(S_SGUN6) <> 26) or (Ord(S_SGUN7) <> 27) or
+  (Ord(S_SGUN8) <> 28) or (Ord(S_SGUN9) <> 29) or (Ord(S_SGUNFLASH1) <> 30) or (Ord(S_SGUNFLASH2) <> 31) or
+  (Ord(S_DSGUN) <> 32) or (Ord(S_DSGUNDOWN) <> 33) or (Ord(S_DSGUNUP) <> 34) or (Ord(S_DSGUN1) <> 35) or
+  (Ord(S_DSGUN2) <> 36) or (Ord(S_DSGUN3) <> 37) or (Ord(S_DSGUN4) <> 38) or (Ord(S_DSGUN5) <> 39) or
+  (Ord(S_DSGUN6) <> 40) or (Ord(S_DSGUN7) <> 41) or (Ord(S_DSGUN8) <> 42) or (Ord(S_DSGUN9) <> 43) or
+  (Ord(S_DSGUN10) <> 44) or (Ord(S_DSNR1) <> 45) or (Ord(S_DSNR2) <> 46) or (Ord(S_DSGUNFLASH1) <> 47) or
+  (Ord(S_DSGUNFLASH2) <> 48) or (Ord(S_CHAIN) <> 49) or (Ord(S_CHAINDOWN) <> 50) or (Ord(S_CHAINUP) <> 51) or
+  (Ord(S_CHAIN1) <> 52) or (Ord(S_CHAIN2) <> 53) or (Ord(S_CHAIN3) <> 54) or (Ord(S_CHAINFLASH1) <> 55) or
+  (Ord(S_CHAINFLASH2) <> 56) or (Ord(S_MISSILE) <> 57) or (Ord(S_MISSILEDOWN) <> 58) or (Ord(S_MISSILEUP) <> 59) or
+  (Ord(S_MISSILE1) <> 60) or (Ord(S_MISSILE2) <> 61) or (Ord(S_MISSILE3) <> 62) or (Ord(S_MISSILEFLASH1) <> 63) or
+  (Ord(S_MISSILEFLASH2) <> 64) or (Ord(S_MISSILEFLASH3) <> 65) or (Ord(S_MISSILEFLASH4) <> 66) or
+  (Ord(S_SAW) <> 67) or (Ord(S_SAWB) <> 68) or (Ord(S_SAWDOWN) <> 69) or (Ord(S_SAWUP) <> 70) or
+  (Ord(S_SAW1) <> 71) or (Ord(S_SAW2) <> 72) or (Ord(S_SAW3) <> 73) or (Ord(S_PLASMA) <> 74) or
+  (Ord(S_PLASMADOWN) <> 75) or (Ord(S_PLASMAUP) <> 76) or (Ord(S_PLASMA1) <> 77) or (Ord(S_PLASMA2) <> 78) or
+  (Ord(S_PLASMAFLASH1) <> 79) or (Ord(S_PLASMAFLASH2) <> 80) or (Ord(S_BFG) <> 81) or (Ord(S_BFGDOWN) <> 82) or
+  (Ord(S_BFGUP) <> 83) or (Ord(S_BFG1) <> 84) or (Ord(S_BFG2) <> 85) or (Ord(S_BFG3) <> 86) or
+  (Ord(S_BFG4) <> 87) or (Ord(S_BFGFLASH1) <> 88) or (Ord(S_BFGFLASH2) <> 89) or (Ord(S_BLOOD1) <> 90) or
+  (Ord(S_BLOOD2) <> 91) or (Ord(S_BLOOD3) <> 92) or (Ord(S_PUFF1) <> 93) or (Ord(S_PUFF2) <> 94) or
+  (Ord(S_PUFF3) <> 95) or (Ord(S_PUFF4) <> 96) or (Ord(S_TBALL1) <> 97) or (Ord(S_TBALL2) <> 98) or
+  (Ord(S_TBALLX1) <> 99) or (Ord(S_TBALLX2) <> 100) or (Ord(S_TBALLX3) <> 101) or (Ord(S_RBALL1) <> 102) or
+  (Ord(S_RBALL2) <> 103) or (Ord(S_RBALLX1) <> 104) or (Ord(S_RBALLX2) <> 105) or (Ord(S_RBALLX3) <> 106) or
+  (Ord(S_PLASBALL) <> 107) or (Ord(S_PLASBALL2) <> 108) or (Ord(S_PLASEXP) <> 109) or (Ord(S_PLASEXP2) <> 110) or
+  (Ord(S_PLASEXP3) <> 111) or (Ord(S_PLASEXP4) <> 112) or (Ord(S_PLASEXP5) <> 113) or (Ord(S_ROCKET) <> 114) or
+  (Ord(S_BFGSHOT) <> 115) or (Ord(S_BFGSHOT2) <> 116) or (Ord(S_BFGLAND) <> 117) or (Ord(S_BFGLAND2) <> 118) or
+  (Ord(S_BFGLAND3) <> 119) or (Ord(S_BFGLAND4) <> 120) or (Ord(S_BFGLAND5) <> 121) or (Ord(S_BFGLAND6) <> 122) or
+  (Ord(S_BFGEXP) <> 123) or (Ord(S_BFGEXP2) <> 124) or (Ord(S_BFGEXP3) <> 125) or (Ord(S_BFGEXP4) <> 126) or
+  (Ord(S_EXPLODE1) <> 127) or (Ord(S_EXPLODE2) <> 128) or (Ord(S_EXPLODE3) <> 129) or (Ord(S_TFOG) <> 130) or
+  (Ord(S_TFOG01) <> 131) or (Ord(S_TFOG02) <> 132) or (Ord(S_TFOG2) <> 133) or (Ord(S_TFOG3) <> 134) or
+  (Ord(S_TFOG4) <> 135) or (Ord(S_TFOG5) <> 136) or (Ord(S_TFOG6) <> 137) or (Ord(S_TFOG7) <> 138) or
+  (Ord(S_TFOG8) <> 139) or (Ord(S_TFOG9) <> 140) or (Ord(S_TFOG10) <> 141) or (Ord(S_IFOG) <> 142) or
+  (Ord(S_IFOG01) <> 143) or (Ord(S_IFOG02) <> 144) or (Ord(S_IFOG2) <> 145) or (Ord(S_IFOG3) <> 146) or
+  (Ord(S_IFOG4) <> 147) or (Ord(S_IFOG5) <> 148) or (Ord(S_PLAY) <> 149) or (Ord(S_PLAY_RUN1) <> 150) or
+  (Ord(S_PLAY_RUN2) <> 151) or (Ord(S_PLAY_RUN3) <> 152) or (Ord(S_PLAY_RUN4) <> 153) or
+  (Ord(S_PLAY_ATK1) <> 154) or (Ord(S_PLAY_ATK2) <> 155) or (Ord(S_PLAY_PAIN) <> 156) or
+  (Ord(S_PLAY_PAIN2) <> 157) or (Ord(S_PLAY_DIE1) <> 158) or (Ord(S_PLAY_DIE2) <> 159) or
+  (Ord(S_PLAY_DIE3) <> 160) or (Ord(S_PLAY_DIE4) <> 161) or (Ord(S_PLAY_DIE5) <> 162) or
+  (Ord(S_PLAY_DIE6) <> 163) or (Ord(S_PLAY_DIE7) <> 164) or (Ord(S_PLAY_XDIE1) <> 165) or
+  (Ord(S_PLAY_XDIE2) <> 166) or (Ord(S_PLAY_XDIE3) <> 167) or (Ord(S_PLAY_XDIE4) <> 168) or
+  (Ord(S_PLAY_XDIE5) <> 169) or (Ord(S_PLAY_XDIE6) <> 170) or (Ord(S_PLAY_XDIE7) <> 171) or
+  (Ord(S_PLAY_XDIE8) <> 172) or (Ord(S_PLAY_XDIE9) <> 173) or (Ord(S_POSS_STND) <> 174) or
+  (Ord(S_POSS_STND2) <> 175) or (Ord(S_POSS_RUN1) <> 176) or (Ord(S_POSS_RUN2) <> 177) or
+  (Ord(S_POSS_RUN3) <> 178) or (Ord(S_POSS_RUN4) <> 179) or (Ord(S_POSS_RUN5) <> 180) or
+  (Ord(S_POSS_RUN6) <> 181) or (Ord(S_POSS_RUN7) <> 182) or (Ord(S_POSS_RUN8) <> 183) or
+  (Ord(S_POSS_ATK1) <> 184) or (Ord(S_POSS_ATK2) <> 185) or (Ord(S_POSS_ATK3) <> 186) or
+  (Ord(S_POSS_PAIN) <> 187) or (Ord(S_POSS_PAIN2) <> 188) or (Ord(S_POSS_DIE1) <> 189) or
+  (Ord(S_POSS_DIE2) <> 190) or (Ord(S_POSS_DIE3) <> 191) or (Ord(S_POSS_DIE4) <> 192) or
+  (Ord(S_POSS_DIE5) <> 193) or (Ord(S_POSS_XDIE1) <> 194) or (Ord(S_POSS_XDIE2) <> 195) or
+  (Ord(S_POSS_XDIE3) <> 196) or (Ord(S_POSS_XDIE4) <> 197) or (Ord(S_POSS_XDIE5) <> 198) or
+  (Ord(S_POSS_XDIE6) <> 199) or (Ord(S_POSS_XDIE7) <> 200) or (Ord(S_POSS_XDIE8) <> 201) or
+  (Ord(S_POSS_XDIE9) <> 202) or (Ord(S_POSS_RAISE1) <> 203) or (Ord(S_POSS_RAISE2) <> 204) or
+  (Ord(S_POSS_RAISE3) <> 205) or (Ord(S_POSS_RAISE4) <> 206) or (Ord(S_SPOS_STND) <> 207) or
+  (Ord(S_SPOS_STND2) <> 208) or (Ord(S_SPOS_RUN1) <> 209) or (Ord(S_SPOS_RUN2) <> 210) or
+  (Ord(S_SPOS_RUN3) <> 211) or (Ord(S_SPOS_RUN4) <> 212) or (Ord(S_SPOS_RUN5) <> 213) or
+  (Ord(S_SPOS_RUN6) <> 214) or (Ord(S_SPOS_RUN7) <> 215) or (Ord(S_SPOS_RUN8) <> 216) or
+  (Ord(S_SPOS_ATK1) <> 217) or (Ord(S_SPOS_ATK2) <> 218) or (Ord(S_SPOS_ATK3) <> 219) or
+  (Ord(S_SPOS_PAIN) <> 220) or (Ord(S_SPOS_PAIN2) <> 221) or (Ord(S_SPOS_DIE1) <> 222) or
+  (Ord(S_SPOS_DIE2) <> 223) or (Ord(S_SPOS_DIE3) <> 224) or (Ord(S_SPOS_DIE4) <> 225) or
+  (Ord(S_SPOS_DIE5) <> 226) or (Ord(S_SPOS_XDIE1) <> 227) or (Ord(S_SPOS_XDIE2) <> 228) or
+  (Ord(S_SPOS_XDIE3) <> 229) or (Ord(S_SPOS_XDIE4) <> 230) or (Ord(S_SPOS_XDIE5) <> 231) or
+  (Ord(S_SPOS_XDIE6) <> 232) or (Ord(S_SPOS_XDIE7) <> 233) or (Ord(S_SPOS_XDIE8) <> 234) or
+  (Ord(S_SPOS_XDIE9) <> 235) or (Ord(S_SPOS_RAISE1) <> 236) or (Ord(S_SPOS_RAISE2) <> 237) or
+  (Ord(S_SPOS_RAISE3) <> 238) or (Ord(S_SPOS_RAISE4) <> 239) or (Ord(S_SPOS_RAISE5) <> 240) or
+  (Ord(S_VILE_STND) <> 241) or (Ord(S_VILE_STND2) <> 242) or (Ord(S_VILE_RUN1) <> 243) or
+  (Ord(S_VILE_RUN2) <> 244) or (Ord(S_VILE_RUN3) <> 245) or (Ord(S_VILE_RUN4) <> 246) or
+  (Ord(S_VILE_RUN5) <> 247) or (Ord(S_VILE_RUN6) <> 248) or (Ord(S_VILE_RUN7) <> 249) or
+  (Ord(S_VILE_RUN8) <> 250) or (Ord(S_VILE_RUN9) <> 251) or (Ord(S_VILE_RUN10) <> 252) or
+  (Ord(S_VILE_RUN11) <> 253) or (Ord(S_VILE_RUN12) <> 254) or (Ord(S_VILE_ATK1) <> 255) or
+  (Ord(S_VILE_ATK2) <> 256) or (Ord(S_VILE_ATK3) <> 257) or (Ord(S_VILE_ATK4) <> 258) or
+  (Ord(S_VILE_ATK5) <> 259) or (Ord(S_VILE_ATK6) <> 260) or (Ord(S_VILE_ATK7) <> 261) or
+  (Ord(S_VILE_ATK8) <> 262) or (Ord(S_VILE_ATK9) <> 263) or (Ord(S_VILE_ATK10) <> 264) or
+  (Ord(S_VILE_ATK11) <> 265) or (Ord(S_VILE_HEAL1) <> 266) or (Ord(S_VILE_HEAL2) <> 267) or
+  (Ord(S_VILE_HEAL3) <> 268) or (Ord(S_VILE_PAIN) <> 269) or (Ord(S_VILE_PAIN2) <> 270) or
+  (Ord(S_VILE_DIE1) <> 271) or (Ord(S_VILE_DIE2) <> 272) or (Ord(S_VILE_DIE3) <> 273) or
+  (Ord(S_VILE_DIE4) <> 274) or (Ord(S_VILE_DIE5) <> 275) or (Ord(S_VILE_DIE6) <> 276) or
+  (Ord(S_VILE_DIE7) <> 277) or (Ord(S_VILE_DIE8) <> 278) or (Ord(S_VILE_DIE9) <> 279) or
+  (Ord(S_VILE_DIE10) <> 280) or (Ord(S_FIRE1) <> 281) or (Ord(S_FIRE2) <> 282) or (Ord(S_FIRE3) <> 283) or
+  (Ord(S_FIRE4) <> 284) or (Ord(S_FIRE5) <> 285) or (Ord(S_FIRE6) <> 286) or (Ord(S_FIRE7) <> 287) or
+  (Ord(S_FIRE8) <> 288) or (Ord(S_FIRE9) <> 289) or (Ord(S_FIRE10) <> 290) or (Ord(S_FIRE11) <> 291) or
+  (Ord(S_FIRE12) <> 292) or (Ord(S_FIRE13) <> 293) or (Ord(S_FIRE14) <> 294) or (Ord(S_FIRE15) <> 295) or
+  (Ord(S_FIRE16) <> 296) or (Ord(S_FIRE17) <> 297) or (Ord(S_FIRE18) <> 298) or (Ord(S_FIRE19) <> 299) or
+  (Ord(S_FIRE20) <> 300) or (Ord(S_FIRE21) <> 301) or (Ord(S_FIRE22) <> 302) or (Ord(S_FIRE23) <> 303) or
+  (Ord(S_FIRE24) <> 304) or (Ord(S_FIRE25) <> 305) or (Ord(S_FIRE26) <> 306) or (Ord(S_FIRE27) <> 307) or
+  (Ord(S_FIRE28) <> 308) or (Ord(S_FIRE29) <> 309) or (Ord(S_FIRE30) <> 310) or (Ord(S_SMOKE1) <> 311) or
+  (Ord(S_SMOKE2) <> 312) or (Ord(S_SMOKE3) <> 313) or (Ord(S_SMOKE4) <> 314) or (Ord(S_SMOKE5) <> 315) or
+  (Ord(S_TRACER) <> 316) or (Ord(S_TRACER2) <> 317) or (Ord(S_TRACEEXP1) <> 318) or (Ord(S_TRACEEXP2) <> 319) or
+  (Ord(S_TRACEEXP3) <> 320) or (Ord(S_SKEL_STND) <> 321) or (Ord(S_SKEL_STND2) <> 322) or
+  (Ord(S_SKEL_RUN1) <> 323) or (Ord(S_SKEL_RUN2) <> 324) or (Ord(S_SKEL_RUN3) <> 325) or
+  (Ord(S_SKEL_RUN4) <> 326) or (Ord(S_SKEL_RUN5) <> 327) or (Ord(S_SKEL_RUN6) <> 328) or
+  (Ord(S_SKEL_RUN7) <> 329) or (Ord(S_SKEL_RUN8) <> 330) or (Ord(S_SKEL_RUN9) <> 331) or
+  (Ord(S_SKEL_RUN10) <> 332) or (Ord(S_SKEL_RUN11) <> 333) or (Ord(S_SKEL_RUN12) <> 334) or
+  (Ord(S_SKEL_FIST1) <> 335) or (Ord(S_SKEL_FIST2) <> 336) or (Ord(S_SKEL_FIST3) <> 337) or
+  (Ord(S_SKEL_FIST4) <> 338) or (Ord(S_SKEL_MISS1) <> 339) or (Ord(S_SKEL_MISS2) <> 340) or
+  (Ord(S_SKEL_MISS3) <> 341) or (Ord(S_SKEL_MISS4) <> 342) or (Ord(S_SKEL_PAIN) <> 343) or
+  (Ord(S_SKEL_PAIN2) <> 344) or (Ord(S_SKEL_DIE1) <> 345) or (Ord(S_SKEL_DIE2) <> 346) or
+  (Ord(S_SKEL_DIE3) <> 347) or (Ord(S_SKEL_DIE4) <> 348) or (Ord(S_SKEL_DIE5) <> 349) or
+  (Ord(S_SKEL_DIE6) <> 350) or (Ord(S_SKEL_RAISE1) <> 351) or (Ord(S_SKEL_RAISE2) <> 352) or
+  (Ord(S_SKEL_RAISE3) <> 353) or (Ord(S_SKEL_RAISE4) <> 354) or (Ord(S_SKEL_RAISE5) <> 355) or
+  (Ord(S_SKEL_RAISE6) <> 356) or (Ord(S_FATSHOT1) <> 357) or (Ord(S_FATSHOT2) <> 358) or
+  (Ord(S_FATSHOTX1) <> 359) or (Ord(S_FATSHOTX2) <> 360) or (Ord(S_FATSHOTX3) <> 361) or
+  (Ord(S_FATT_STND) <> 362) or (Ord(S_FATT_STND2) <> 363) or (Ord(S_FATT_RUN1) <> 364) or
+  (Ord(S_FATT_RUN2) <> 365) or (Ord(S_FATT_RUN3) <> 366) or (Ord(S_FATT_RUN4) <> 367) or
+  (Ord(S_FATT_RUN5) <> 368) or (Ord(S_FATT_RUN6) <> 369) or (Ord(S_FATT_RUN7) <> 370) or
+  (Ord(S_FATT_RUN8) <> 371) or (Ord(S_FATT_RUN9) <> 372) or (Ord(S_FATT_RUN10) <> 373) or
+  (Ord(S_FATT_RUN11) <> 374) or (Ord(S_FATT_RUN12) <> 375) or (Ord(S_FATT_ATK1) <> 376) or
+  (Ord(S_FATT_ATK2) <> 377) or (Ord(S_FATT_ATK3) <> 378) or (Ord(S_FATT_ATK4) <> 379) or
+  (Ord(S_FATT_ATK5) <> 380) or (Ord(S_FATT_ATK6) <> 381) or (Ord(S_FATT_ATK7) <> 382) or
+  (Ord(S_FATT_ATK8) <> 383) or (Ord(S_FATT_ATK9) <> 384) or (Ord(S_FATT_ATK10) <> 385) or
+  (Ord(S_FATT_PAIN) <> 386) or (Ord(S_FATT_PAIN2) <> 387) or (Ord(S_FATT_DIE1) <> 388) or
+  (Ord(S_FATT_DIE2) <> 389) or (Ord(S_FATT_DIE3) <> 390) or (Ord(S_FATT_DIE4) <> 391) or
+  (Ord(S_FATT_DIE5) <> 392) or (Ord(S_FATT_DIE6) <> 393) or (Ord(S_FATT_DIE7) <> 394) or
+  (Ord(S_FATT_DIE8) <> 395) or (Ord(S_FATT_DIE9) <> 396) or (Ord(S_FATT_DIE10) <> 397) or
+  (Ord(S_FATT_RAISE1) <> 398) or (Ord(S_FATT_RAISE2) <> 399) or (Ord(S_FATT_RAISE3) <> 400) or
+  (Ord(S_FATT_RAISE4) <> 401) or (Ord(S_FATT_RAISE5) <> 402) or (Ord(S_FATT_RAISE6) <> 403) or
+  (Ord(S_FATT_RAISE7) <> 404) or (Ord(S_FATT_RAISE8) <> 405) or (Ord(S_CPOS_STND) <> 406) or
+  (Ord(S_CPOS_STND2) <> 407) or (Ord(S_CPOS_RUN1) <> 408) or (Ord(S_CPOS_RUN2) <> 409) or
+  (Ord(S_CPOS_RUN3) <> 410) or (Ord(S_CPOS_RUN4) <> 411) or (Ord(S_CPOS_RUN5) <> 412) or
+  (Ord(S_CPOS_RUN6) <> 413) or (Ord(S_CPOS_RUN7) <> 414) or (Ord(S_CPOS_RUN8) <> 415) or
+  (Ord(S_CPOS_ATK1) <> 416) or (Ord(S_CPOS_ATK2) <> 417) or (Ord(S_CPOS_ATK3) <> 418) or
+  (Ord(S_CPOS_ATK4) <> 419) or (Ord(S_CPOS_PAIN) <> 420) or (Ord(S_CPOS_PAIN2) <> 421) or
+  (Ord(S_CPOS_DIE1) <> 422) or (Ord(S_CPOS_DIE2) <> 423) or (Ord(S_CPOS_DIE3) <> 424) or
+  (Ord(S_CPOS_DIE4) <> 425) or (Ord(S_CPOS_DIE5) <> 426) or (Ord(S_CPOS_DIE6) <> 427) or
+  (Ord(S_CPOS_DIE7) <> 428) or (Ord(S_CPOS_XDIE1) <> 429) or (Ord(S_CPOS_XDIE2) <> 430) or
+  (Ord(S_CPOS_XDIE3) <> 431) or (Ord(S_CPOS_XDIE4) <> 432) or (Ord(S_CPOS_XDIE5) <> 433) or
+  (Ord(S_CPOS_XDIE6) <> 434) or (Ord(S_CPOS_RAISE1) <> 435) or (Ord(S_CPOS_RAISE2) <> 436) or
+  (Ord(S_CPOS_RAISE3) <> 437) or (Ord(S_CPOS_RAISE4) <> 438) or (Ord(S_CPOS_RAISE5) <> 439) or
+  (Ord(S_CPOS_RAISE6) <> 440) or (Ord(S_CPOS_RAISE7) <> 441) or (Ord(S_TROO_STND) <> 442) or
+  (Ord(S_TROO_STND2) <> 443) or (Ord(S_TROO_RUN1) <> 444) or (Ord(S_TROO_RUN2) <> 445) or
+  (Ord(S_TROO_RUN3) <> 446) or (Ord(S_TROO_RUN4) <> 447) or (Ord(S_TROO_RUN5) <> 448) or
+  (Ord(S_TROO_RUN6) <> 449) or (Ord(S_TROO_RUN7) <> 450) or (Ord(S_TROO_RUN8) <> 451) or
+  (Ord(S_TROO_ATK1) <> 452) or (Ord(S_TROO_ATK2) <> 453) or (Ord(S_TROO_ATK3) <> 454) or
+  (Ord(S_TROO_PAIN) <> 455) or (Ord(S_TROO_PAIN2) <> 456) or (Ord(S_TROO_DIE1) <> 457) or
+  (Ord(S_TROO_DIE2) <> 458) or (Ord(S_TROO_DIE3) <> 459) or (Ord(S_TROO_DIE4) <> 460) or
+  (Ord(S_TROO_DIE5) <> 461) or (Ord(S_TROO_XDIE1) <> 462) or (Ord(S_TROO_XDIE2) <> 463) or
+  (Ord(S_TROO_XDIE3) <> 464) or (Ord(S_TROO_XDIE4) <> 465) or (Ord(S_TROO_XDIE5) <> 466) or
+  (Ord(S_TROO_XDIE6) <> 467) or (Ord(S_TROO_XDIE7) <> 468) or (Ord(S_TROO_XDIE8) <> 469) or
+  (Ord(S_TROO_RAISE1) <> 470) or (Ord(S_TROO_RAISE2) <> 471) or (Ord(S_TROO_RAISE3) <> 472) or
+  (Ord(S_TROO_RAISE4) <> 473) or (Ord(S_TROO_RAISE5) <> 474) or (Ord(S_SARG_STND) <> 475) or
+  (Ord(S_SARG_STND2) <> 476) or (Ord(S_SARG_RUN1) <> 477) or (Ord(S_SARG_RUN2) <> 478) or
+  (Ord(S_SARG_RUN3) <> 479) or (Ord(S_SARG_RUN4) <> 480) or (Ord(S_SARG_RUN5) <> 481) or
+  (Ord(S_SARG_RUN6) <> 482) or (Ord(S_SARG_RUN7) <> 483) or (Ord(S_SARG_RUN8) <> 484) or
+  (Ord(S_SARG_ATK1) <> 485) or (Ord(S_SARG_ATK2) <> 486) or (Ord(S_SARG_ATK3) <> 487) or
+  (Ord(S_SARG_PAIN) <> 488) or (Ord(S_SARG_PAIN2) <> 489) or (Ord(S_SARG_DIE1) <> 490) or
+  (Ord(S_SARG_DIE2) <> 491) or (Ord(S_SARG_DIE3) <> 492) or (Ord(S_SARG_DIE4) <> 493) or
+  (Ord(S_SARG_DIE5) <> 494) or (Ord(S_SARG_DIE6) <> 495) or (Ord(S_SARG_RAISE1) <> 496) or
+  (Ord(S_SARG_RAISE2) <> 497) or (Ord(S_SARG_RAISE3) <> 498) or (Ord(S_SARG_RAISE4) <> 499) or
+  (Ord(S_SARG_RAISE5) <> 500) or (Ord(S_SARG_RAISE6) <> 501) or (Ord(S_HEAD_STND) <> 502) or
+  (Ord(S_HEAD_RUN1) <> 503) or (Ord(S_HEAD_ATK1) <> 504) or (Ord(S_HEAD_ATK2) <> 505) or
+  (Ord(S_HEAD_ATK3) <> 506) or (Ord(S_HEAD_PAIN) <> 507) or (Ord(S_HEAD_PAIN2) <> 508) or
+  (Ord(S_HEAD_PAIN3) <> 509) or (Ord(S_HEAD_DIE1) <> 510) or (Ord(S_HEAD_DIE2) <> 511) or
+  (Ord(S_HEAD_DIE3) <> 512) or (Ord(S_HEAD_DIE4) <> 513) or (Ord(S_HEAD_DIE5) <> 514) or
+  (Ord(S_HEAD_DIE6) <> 515) or (Ord(S_HEAD_RAISE1) <> 516) or (Ord(S_HEAD_RAISE2) <> 517) or
+  (Ord(S_HEAD_RAISE3) <> 518) or (Ord(S_HEAD_RAISE4) <> 519) or (Ord(S_HEAD_RAISE5) <> 520) or
+  (Ord(S_HEAD_RAISE6) <> 521) or (Ord(S_BRBALL1) <> 522) or (Ord(S_BRBALL2) <> 523) or (Ord(S_BRBALLX1) <> 524) or
+  (Ord(S_BRBALLX2) <> 525) or (Ord(S_BRBALLX3) <> 526) or (Ord(S_BOSS_STND) <> 527) or (Ord(S_BOSS_STND2) <> 528) or
+  (Ord(S_BOSS_RUN1) <> 529) or (Ord(S_BOSS_RUN2) <> 530) or (Ord(S_BOSS_RUN3) <> 531) or
+  (Ord(S_BOSS_RUN4) <> 532) or (Ord(S_BOSS_RUN5) <> 533) or (Ord(S_BOSS_RUN6) <> 534) or
+  (Ord(S_BOSS_RUN7) <> 535) or (Ord(S_BOSS_RUN8) <> 536) or (Ord(S_BOSS_ATK1) <> 537) or
+  (Ord(S_BOSS_ATK2) <> 538) or (Ord(S_BOSS_ATK3) <> 539) or (Ord(S_BOSS_PAIN) <> 540) or
+  (Ord(S_BOSS_PAIN2) <> 541) or (Ord(S_BOSS_DIE1) <> 542) or (Ord(S_BOSS_DIE2) <> 543) or
+  (Ord(S_BOSS_DIE3) <> 544) or (Ord(S_BOSS_DIE4) <> 545) or (Ord(S_BOSS_DIE5) <> 546) or
+  (Ord(S_BOSS_DIE6) <> 547) or (Ord(S_BOSS_DIE7) <> 548) or (Ord(S_BOSS_RAISE1) <> 549) or
+  (Ord(S_BOSS_RAISE2) <> 550) or (Ord(S_BOSS_RAISE3) <> 551) or (Ord(S_BOSS_RAISE4) <> 552) or
+  (Ord(S_BOSS_RAISE5) <> 553) or (Ord(S_BOSS_RAISE6) <> 554) or (Ord(S_BOSS_RAISE7) <> 555) or
+  (Ord(S_BOS2_STND) <> 556) or (Ord(S_BOS2_STND2) <> 557) or (Ord(S_BOS2_RUN1) <> 558) or
+  (Ord(S_BOS2_RUN2) <> 559) or (Ord(S_BOS2_RUN3) <> 560) or (Ord(S_BOS2_RUN4) <> 561) or
+  (Ord(S_BOS2_RUN5) <> 562) or (Ord(S_BOS2_RUN6) <> 563) or (Ord(S_BOS2_RUN7) <> 564) or
+  (Ord(S_BOS2_RUN8) <> 565) or (Ord(S_BOS2_ATK1) <> 566) or (Ord(S_BOS2_ATK2) <> 567) or
+  (Ord(S_BOS2_ATK3) <> 568) or (Ord(S_BOS2_PAIN) <> 569) or (Ord(S_BOS2_PAIN2) <> 570) or
+  (Ord(S_BOS2_DIE1) <> 571) or (Ord(S_BOS2_DIE2) <> 572) or (Ord(S_BOS2_DIE3) <> 573) or
+  (Ord(S_BOS2_DIE4) <> 574) or (Ord(S_BOS2_DIE5) <> 575) or (Ord(S_BOS2_DIE6) <> 576) or
+  (Ord(S_BOS2_DIE7) <> 577) or (Ord(S_BOS2_RAISE1) <> 578) or (Ord(S_BOS2_RAISE2) <> 579) or
+  (Ord(S_BOS2_RAISE3) <> 580) or (Ord(S_BOS2_RAISE4) <> 581) or (Ord(S_BOS2_RAISE5) <> 582) or
+  (Ord(S_BOS2_RAISE6) <> 583) or (Ord(S_BOS2_RAISE7) <> 584) or (Ord(S_SKULL_STND) <> 585) or
+  (Ord(S_SKULL_STND2) <> 586) or (Ord(S_SKULL_RUN1) <> 587) or (Ord(S_SKULL_RUN2) <> 588) or
+  (Ord(S_SKULL_ATK1) <> 589) or (Ord(S_SKULL_ATK2) <> 590) or (Ord(S_SKULL_ATK3) <> 591) or
+  (Ord(S_SKULL_ATK4) <> 592) or (Ord(S_SKULL_PAIN) <> 593) or (Ord(S_SKULL_PAIN2) <> 594) or
+  (Ord(S_SKULL_DIE1) <> 595) or (Ord(S_SKULL_DIE2) <> 596) or (Ord(S_SKULL_DIE3) <> 597) or
+  (Ord(S_SKULL_DIE4) <> 598) or (Ord(S_SKULL_DIE5) <> 599) or (Ord(S_SKULL_DIE6) <> 600) or
+  (Ord(S_SPID_STND) <> 601) or (Ord(S_SPID_STND2) <> 602) or (Ord(S_SPID_RUN1) <> 603) or
+  (Ord(S_SPID_RUN2) <> 604) or (Ord(S_SPID_RUN3) <> 605) or (Ord(S_SPID_RUN4) <> 606) or
+  (Ord(S_SPID_RUN5) <> 607) or (Ord(S_SPID_RUN6) <> 608) or (Ord(S_SPID_RUN7) <> 609) or
+  (Ord(S_SPID_RUN8) <> 610) or (Ord(S_SPID_RUN9) <> 611) or (Ord(S_SPID_RUN10) <> 612) or
+  (Ord(S_SPID_RUN11) <> 613) or (Ord(S_SPID_RUN12) <> 614) or (Ord(S_SPID_ATK1) <> 615) or
+  (Ord(S_SPID_ATK2) <> 616) or (Ord(S_SPID_ATK3) <> 617) or (Ord(S_SPID_ATK4) <> 618) or
+  (Ord(S_SPID_PAIN) <> 619) or (Ord(S_SPID_PAIN2) <> 620) or (Ord(S_SPID_DIE1) <> 621) or
+  (Ord(S_SPID_DIE2) <> 622) or (Ord(S_SPID_DIE3) <> 623) or (Ord(S_SPID_DIE4) <> 624) or
+  (Ord(S_SPID_DIE5) <> 625) or (Ord(S_SPID_DIE6) <> 626) or (Ord(S_SPID_DIE7) <> 627) or
+  (Ord(S_SPID_DIE8) <> 628) or (Ord(S_SPID_DIE9) <> 629) or (Ord(S_SPID_DIE10) <> 630) or
+  (Ord(S_SPID_DIE11) <> 631) or (Ord(S_BSPI_STND) <> 632) or (Ord(S_BSPI_STND2) <> 633) or
+  (Ord(S_BSPI_SIGHT) <> 634) or (Ord(S_BSPI_RUN1) <> 635) or (Ord(S_BSPI_RUN2) <> 636) or
+  (Ord(S_BSPI_RUN3) <> 637) or (Ord(S_BSPI_RUN4) <> 638) or (Ord(S_BSPI_RUN5) <> 639) or
+  (Ord(S_BSPI_RUN6) <> 640) or (Ord(S_BSPI_RUN7) <> 641) or (Ord(S_BSPI_RUN8) <> 642) or
+  (Ord(S_BSPI_RUN9) <> 643) or (Ord(S_BSPI_RUN10) <> 644) or (Ord(S_BSPI_RUN11) <> 645) or
+  (Ord(S_BSPI_RUN12) <> 646) or (Ord(S_BSPI_ATK1) <> 647) or (Ord(S_BSPI_ATK2) <> 648) or
+  (Ord(S_BSPI_ATK3) <> 649) or (Ord(S_BSPI_ATK4) <> 650) or (Ord(S_BSPI_PAIN) <> 651) or
+  (Ord(S_BSPI_PAIN2) <> 652) or (Ord(S_BSPI_DIE1) <> 653) or (Ord(S_BSPI_DIE2) <> 654) or
+  (Ord(S_BSPI_DIE3) <> 655) or (Ord(S_BSPI_DIE4) <> 656) or (Ord(S_BSPI_DIE5) <> 657) or
+  (Ord(S_BSPI_DIE6) <> 658) or (Ord(S_BSPI_DIE7) <> 659) or (Ord(S_BSPI_RAISE1) <> 660) or
+  (Ord(S_BSPI_RAISE2) <> 661) or (Ord(S_BSPI_RAISE3) <> 662) or (Ord(S_BSPI_RAISE4) <> 663) or
+  (Ord(S_BSPI_RAISE5) <> 664) or (Ord(S_BSPI_RAISE6) <> 665) or (Ord(S_BSPI_RAISE7) <> 666) or
+  (Ord(S_ARACH_PLAZ) <> 667) or (Ord(S_ARACH_PLAZ2) <> 668) or (Ord(S_ARACH_PLEX) <> 669) or
+  (Ord(S_ARACH_PLEX2) <> 670) or (Ord(S_ARACH_PLEX3) <> 671) or (Ord(S_ARACH_PLEX4) <> 672) or
+  (Ord(S_ARACH_PLEX5) <> 673) or (Ord(S_CYBER_STND) <> 674) or (Ord(S_CYBER_STND2) <> 675) or
+  (Ord(S_CYBER_RUN1) <> 676) or (Ord(S_CYBER_RUN2) <> 677) or (Ord(S_CYBER_RUN3) <> 678) or
+  (Ord(S_CYBER_RUN4) <> 679) or (Ord(S_CYBER_RUN5) <> 680) or (Ord(S_CYBER_RUN6) <> 681) or
+  (Ord(S_CYBER_RUN7) <> 682) or (Ord(S_CYBER_RUN8) <> 683) or (Ord(S_CYBER_ATK1) <> 684) or
+  (Ord(S_CYBER_ATK2) <> 685) or (Ord(S_CYBER_ATK3) <> 686) or (Ord(S_CYBER_ATK4) <> 687) or
+  (Ord(S_CYBER_ATK5) <> 688) or (Ord(S_CYBER_ATK6) <> 689) or (Ord(S_CYBER_PAIN) <> 690) or
+  (Ord(S_CYBER_DIE1) <> 691) or (Ord(S_CYBER_DIE2) <> 692) or (Ord(S_CYBER_DIE3) <> 693) or
+  (Ord(S_CYBER_DIE4) <> 694) or (Ord(S_CYBER_DIE5) <> 695) or (Ord(S_CYBER_DIE6) <> 696) or
+  (Ord(S_CYBER_DIE7) <> 697) or (Ord(S_CYBER_DIE8) <> 698) or (Ord(S_CYBER_DIE9) <> 699) or
+  (Ord(S_CYBER_DIE10) <> 700) or (Ord(S_PAIN_STND) <> 701) or (Ord(S_PAIN_RUN1) <> 702) or
+  (Ord(S_PAIN_RUN2) <> 703) or (Ord(S_PAIN_RUN3) <> 704) or (Ord(S_PAIN_RUN4) <> 705) or
+  (Ord(S_PAIN_RUN5) <> 706) or (Ord(S_PAIN_RUN6) <> 707) or (Ord(S_PAIN_ATK1) <> 708) or
+  (Ord(S_PAIN_ATK2) <> 709) or (Ord(S_PAIN_ATK3) <> 710) or (Ord(S_PAIN_ATK4) <> 711) or
+  (Ord(S_PAIN_PAIN) <> 712) or (Ord(S_PAIN_PAIN2) <> 713) or (Ord(S_PAIN_DIE1) <> 714) or
+  (Ord(S_PAIN_DIE2) <> 715) or (Ord(S_PAIN_DIE3) <> 716) or (Ord(S_PAIN_DIE4) <> 717) or
+  (Ord(S_PAIN_DIE5) <> 718) or (Ord(S_PAIN_DIE6) <> 719) or (Ord(S_PAIN_RAISE1) <> 720) or
+  (Ord(S_PAIN_RAISE2) <> 721) or (Ord(S_PAIN_RAISE3) <> 722) or (Ord(S_PAIN_RAISE4) <> 723) or
+  (Ord(S_PAIN_RAISE5) <> 724) or (Ord(S_PAIN_RAISE6) <> 725) or (Ord(S_SSWV_STND) <> 726) or
+  (Ord(S_SSWV_STND2) <> 727) or (Ord(S_SSWV_RUN1) <> 728) or (Ord(S_SSWV_RUN2) <> 729) or
+  (Ord(S_SSWV_RUN3) <> 730) or (Ord(S_SSWV_RUN4) <> 731) or (Ord(S_SSWV_RUN5) <> 732) or
+  (Ord(S_SSWV_RUN6) <> 733) or (Ord(S_SSWV_RUN7) <> 734) or (Ord(S_SSWV_RUN8) <> 735) or
+  (Ord(S_SSWV_ATK1) <> 736) or (Ord(S_SSWV_ATK2) <> 737) or (Ord(S_SSWV_ATK3) <> 738) or
+  (Ord(S_SSWV_ATK4) <> 739) or (Ord(S_SSWV_ATK5) <> 740) or (Ord(S_SSWV_ATK6) <> 741) or
+  (Ord(S_SSWV_PAIN) <> 742) or (Ord(S_SSWV_PAIN2) <> 743) or (Ord(S_SSWV_DIE1) <> 744) or
+  (Ord(S_SSWV_DIE2) <> 745) or (Ord(S_SSWV_DIE3) <> 746) or (Ord(S_SSWV_DIE4) <> 747) or
+  (Ord(S_SSWV_DIE5) <> 748) or (Ord(S_SSWV_XDIE1) <> 749) or (Ord(S_SSWV_XDIE2) <> 750) or
+  (Ord(S_SSWV_XDIE3) <> 751) or (Ord(S_SSWV_XDIE4) <> 752) or (Ord(S_SSWV_XDIE5) <> 753) or
+  (Ord(S_SSWV_XDIE6) <> 754) or (Ord(S_SSWV_XDIE7) <> 755) or (Ord(S_SSWV_XDIE8) <> 756) or
+  (Ord(S_SSWV_XDIE9) <> 757) or (Ord(S_SSWV_RAISE1) <> 758) or (Ord(S_SSWV_RAISE2) <> 759) or
+  (Ord(S_SSWV_RAISE3) <> 760) or (Ord(S_SSWV_RAISE4) <> 761) or (Ord(S_SSWV_RAISE5) <> 762) or
+  (Ord(S_KEENSTND) <> 763) or (Ord(S_COMMKEEN) <> 764) or (Ord(S_COMMKEEN2) <> 765) or (Ord(S_COMMKEEN3) <> 766) or
+  (Ord(S_COMMKEEN4) <> 767) or (Ord(S_COMMKEEN5) <> 768) or (Ord(S_COMMKEEN6) <> 769) or
+  (Ord(S_COMMKEEN7) <> 770) or (Ord(S_COMMKEEN8) <> 771) or (Ord(S_COMMKEEN9) <> 772) or
+  (Ord(S_COMMKEEN10) <> 773) or (Ord(S_COMMKEEN11) <> 774) or (Ord(S_COMMKEEN12) <> 775) or
+  (Ord(S_KEENPAIN) <> 776) or (Ord(S_KEENPAIN2) <> 777) or (Ord(S_BRAIN) <> 778) or (Ord(S_BRAIN_PAIN) <> 779) or
+  (Ord(S_BRAIN_DIE1) <> 780) or (Ord(S_BRAIN_DIE2) <> 781) or (Ord(S_BRAIN_DIE3) <> 782) or
+  (Ord(S_BRAIN_DIE4) <> 783) or (Ord(S_BRAINEYE) <> 784) or (Ord(S_BRAINEYESEE) <> 785) or
+  (Ord(S_BRAINEYE1) <> 786) or (Ord(S_SPAWN1) <> 787) or (Ord(S_SPAWN2) <> 788) or (Ord(S_SPAWN3) <> 789) or
+  (Ord(S_SPAWN4) <> 790) or (Ord(S_SPAWNFIRE1) <> 791) or (Ord(S_SPAWNFIRE2) <> 792) or
+  (Ord(S_SPAWNFIRE3) <> 793) or (Ord(S_SPAWNFIRE4) <> 794) or (Ord(S_SPAWNFIRE5) <> 795) or
+  (Ord(S_SPAWNFIRE6) <> 796) or (Ord(S_SPAWNFIRE7) <> 797) or (Ord(S_SPAWNFIRE8) <> 798) or
+  (Ord(S_BRAINEXPLODE1) <> 799) or (Ord(S_BRAINEXPLODE2) <> 800) or (Ord(S_BRAINEXPLODE3) <> 801) or
+  (Ord(S_ARM1) <> 802) or (Ord(S_ARM1A) <> 803) or (Ord(S_ARM2) <> 804) or (Ord(S_ARM2A) <> 805) or
+  (Ord(S_BAR1) <> 806) or (Ord(S_BAR2) <> 807) or (Ord(S_BEXP) <> 808) or (Ord(S_BEXP2) <> 809) or
+  (Ord(S_BEXP3) <> 810) or (Ord(S_BEXP4) <> 811) or (Ord(S_BEXP5) <> 812) or (Ord(S_BBAR1) <> 813) or
+  (Ord(S_BBAR2) <> 814) or (Ord(S_BBAR3) <> 815) or (Ord(S_BON1) <> 816) or (Ord(S_BON1A) <> 817) or
+  (Ord(S_BON1B) <> 818) or (Ord(S_BON1C) <> 819) or (Ord(S_BON1D) <> 820) or (Ord(S_BON1E) <> 821) or
+  (Ord(S_BON2) <> 822) or (Ord(S_BON2A) <> 823) or (Ord(S_BON2B) <> 824) or (Ord(S_BON2C) <> 825) or
+  (Ord(S_BON2D) <> 826) or (Ord(S_BON2E) <> 827) or (Ord(S_BKEY) <> 828) or (Ord(S_BKEY2) <> 829) or
+  (Ord(S_RKEY) <> 830) or (Ord(S_RKEY2) <> 831) or (Ord(S_YKEY) <> 832) or (Ord(S_YKEY2) <> 833) or
+  (Ord(S_BSKULL) <> 834) or (Ord(S_BSKULL2) <> 835) or (Ord(S_RSKULL) <> 836) or (Ord(S_RSKULL2) <> 837) or
+  (Ord(S_YSKULL) <> 838) or (Ord(S_YSKULL2) <> 839) or (Ord(S_STIM) <> 840) or (Ord(S_MEDI) <> 841) or
+  (Ord(S_SOUL) <> 842) or (Ord(S_SOUL2) <> 843) or (Ord(S_SOUL3) <> 844) or (Ord(S_SOUL4) <> 845) or
+  (Ord(S_SOUL5) <> 846) or (Ord(S_SOUL6) <> 847) or (Ord(S_PINV) <> 848) or (Ord(S_PINV2) <> 849) or
+  (Ord(S_PINV3) <> 850) or (Ord(S_PINV4) <> 851) or (Ord(S_PSTR) <> 852) or (Ord(S_PINS) <> 853) or
+  (Ord(S_PINS2) <> 854) or (Ord(S_PINS3) <> 855) or (Ord(S_PINS4) <> 856) or (Ord(S_MEGA) <> 857) or
+  (Ord(S_MEGA2) <> 858) or (Ord(S_MEGA3) <> 859) or (Ord(S_MEGA4) <> 860) or (Ord(S_SUIT) <> 861) or
+  (Ord(S_PMAP) <> 862) or (Ord(S_PMAP2) <> 863) or (Ord(S_PMAP3) <> 864) or (Ord(S_PMAP4) <> 865) or
+  (Ord(S_PMAP5) <> 866) or (Ord(S_PMAP6) <> 867) or (Ord(S_PVIS) <> 868) or (Ord(S_PVIS2) <> 869) or
+  (Ord(S_CLIP) <> 870) or (Ord(S_AMMO) <> 871) or (Ord(S_ROCK) <> 872) or (Ord(S_BROK) <> 873) or
+  (Ord(S_CELL) <> 874) or (Ord(S_CELP) <> 875) or (Ord(S_SHEL) <> 876) or (Ord(S_SBOX) <> 877) or
+  (Ord(S_BPAK) <> 878) or (Ord(S_BFUG) <> 879) or (Ord(S_MGUN) <> 880) or (Ord(S_CSAW) <> 881) or
+  (Ord(S_LAUN) <> 882) or (Ord(S_PLAS) <> 883) or (Ord(S_SHOT) <> 884) or (Ord(S_SHOT2) <> 885) or
+  (Ord(S_COLU) <> 886) or (Ord(S_STALAG) <> 887) or (Ord(S_BLOODYTWITCH) <> 888) or (Ord(S_BLOODYTWITCH2) <> 889) or
+  (Ord(S_BLOODYTWITCH3) <> 890) or (Ord(S_BLOODYTWITCH4) <> 891) or (Ord(S_DEADTORSO) <> 892) or
+  (Ord(S_DEADBOTTOM) <> 893) or (Ord(S_HEADSONSTICK) <> 894) or (Ord(S_GIBS) <> 895) or
+  (Ord(S_HEADONASTICK) <> 896) or (Ord(S_HEADCANDLES) <> 897) or (Ord(S_HEADCANDLES2) <> 898) or
+  (Ord(S_DEADSTICK) <> 899) or (Ord(S_LIVESTICK) <> 900) or (Ord(S_LIVESTICK2) <> 901) or (Ord(S_MEAT2) <> 902) or
+  (Ord(S_MEAT3) <> 903) or (Ord(S_MEAT4) <> 904) or (Ord(S_MEAT5) <> 905) or (Ord(S_STALAGTITE) <> 906) or
+  (Ord(S_TALLGRNCOL) <> 907) or (Ord(S_SHRTGRNCOL) <> 908) or (Ord(S_TALLREDCOL) <> 909) or
+  (Ord(S_SHRTREDCOL) <> 910) or (Ord(S_CANDLESTIK) <> 911) or (Ord(S_CANDELABRA) <> 912) or
+  (Ord(S_SKULLCOL) <> 913) or (Ord(S_TORCHTREE) <> 914) or (Ord(S_BIGTREE) <> 915) or (Ord(S_TECHPILLAR) <> 916) or
+  (Ord(S_EVILEYE) <> 917) or (Ord(S_EVILEYE2) <> 918) or (Ord(S_EVILEYE3) <> 919) or (Ord(S_EVILEYE4) <> 920) or
+  (Ord(S_FLOATSKULL) <> 921) or (Ord(S_FLOATSKULL2) <> 922) or (Ord(S_FLOATSKULL3) <> 923) or
+  (Ord(S_HEARTCOL) <> 924) or (Ord(S_HEARTCOL2) <> 925) or (Ord(S_BLUETORCH) <> 926) or
+  (Ord(S_BLUETORCH2) <> 927) or (Ord(S_BLUETORCH3) <> 928) or (Ord(S_BLUETORCH4) <> 929) or
+  (Ord(S_GREENTORCH) <> 930) or (Ord(S_GREENTORCH2) <> 931) or (Ord(S_GREENTORCH3) <> 932) or
+  (Ord(S_GREENTORCH4) <> 933) or (Ord(S_REDTORCH) <> 934) or (Ord(S_REDTORCH2) <> 935) or
+  (Ord(S_REDTORCH3) <> 936) or (Ord(S_REDTORCH4) <> 937) or (Ord(S_BTORCHSHRT) <> 938) or
+  (Ord(S_BTORCHSHRT2) <> 939) or (Ord(S_BTORCHSHRT3) <> 940) or (Ord(S_BTORCHSHRT4) <> 941) or
+  (Ord(S_GTORCHSHRT) <> 942) or (Ord(S_GTORCHSHRT2) <> 943) or (Ord(S_GTORCHSHRT3) <> 944) or
+  (Ord(S_GTORCHSHRT4) <> 945) or (Ord(S_RTORCHSHRT) <> 946) or (Ord(S_RTORCHSHRT2) <> 947) or
+  (Ord(S_RTORCHSHRT3) <> 948) or (Ord(S_RTORCHSHRT4) <> 949) or (Ord(S_HANGNOGUTS) <> 950) or
+  (Ord(S_HANGBNOBRAIN) <> 951) or (Ord(S_HANGTLOOKDN) <> 952) or (Ord(S_HANGTSKULL) <> 953) or
+  (Ord(S_HANGTLOOKUP) <> 954) or (Ord(S_HANGTNOBRAIN) <> 955) or (Ord(S_COLONGIBS) <> 956) or
+  (Ord(S_SMALLPOOL) <> 957) or (Ord(S_BRAINSTEM) <> 958) or (Ord(S_TECHLAMP) <> 959) or (Ord(S_TECHLAMP2) <> 960) or
+  (Ord(S_TECHLAMP3) <> 961) or (Ord(S_TECHLAMP4) <> 962) or (Ord(S_TECH2LAMP) <> 963) or
+  (Ord(S_TECH2LAMP2) <> 964) or (Ord(S_TECH2LAMP3) <> 965) or (Ord(S_TECH2LAMP4) <> 966) or (Ord(S_TNT1) <> 967) or
+  (Ord(S_GRENADE) <> 968) or (Ord(S_DETONATE) <> 969) or (Ord(S_DETONATE2) <> 970) or (Ord(S_DETONATE3) <> 971) or
+  (Ord(S_DOGS_STND) <> 972) or (Ord(S_DOGS_STND2) <> 973) or (Ord(S_DOGS_RUN1) <> 974) or
+  (Ord(S_DOGS_RUN2) <> 975) or (Ord(S_DOGS_RUN3) <> 976) or (Ord(S_DOGS_RUN4) <> 977) or
+  (Ord(S_DOGS_RUN5) <> 978) or (Ord(S_DOGS_RUN6) <> 979) or (Ord(S_DOGS_RUN7) <> 980) or
+  (Ord(S_DOGS_RUN8) <> 981) or (Ord(S_DOGS_ATK1) <> 982) or (Ord(S_DOGS_ATK2) <> 983) or
+  (Ord(S_DOGS_ATK3) <> 984) or (Ord(S_DOGS_PAIN) <> 985) or (Ord(S_DOGS_PAIN2) <> 986) or
+  (Ord(S_DOGS_DIE1) <> 987) or (Ord(S_DOGS_DIE2) <> 988) or (Ord(S_DOGS_DIE3) <> 989) or
+  (Ord(S_DOGS_DIE4) <> 990) or (Ord(S_DOGS_DIE5) <> 991) or (Ord(S_DOGS_DIE6) <> 992) or
+  (Ord(S_DOGS_RAISE1) <> 993) or (Ord(S_DOGS_RAISE2) <> 994) or (Ord(S_DOGS_RAISE3) <> 995) or
+  (Ord(S_DOGS_RAISE4) <> 996) or (Ord(S_DOGS_RAISE5) <> 997) or (Ord(S_DOGS_RAISE6) <> 998) or
+  (Ord(S_OLDBFG1) <> 999) or (Ord(S_OLDBFG2) <> 1000) or (Ord(S_OLDBFG3) <> 1001) or (Ord(S_OLDBFG4) <> 1002) or
+  (Ord(S_OLDBFG5) <> 1003) or (Ord(S_OLDBFG6) <> 1004) or (Ord(S_OLDBFG7) <> 1005) or (Ord(S_OLDBFG8) <> 1006) or
+  (Ord(S_OLDBFG9) <> 1007) or (Ord(S_OLDBFG10) <> 1008) or (Ord(S_OLDBFG11) <> 1009) or (Ord(S_OLDBFG12) <> 1010) or
+  (Ord(S_OLDBFG13) <> 1011) or (Ord(S_OLDBFG14) <> 1012) or (Ord(S_OLDBFG15) <> 1013) or
+  (Ord(S_OLDBFG16) <> 1014) or (Ord(S_OLDBFG17) <> 1015) or (Ord(S_OLDBFG18) <> 1016) or
+  (Ord(S_OLDBFG19) <> 1017) or (Ord(S_OLDBFG20) <> 1018) or (Ord(S_OLDBFG21) <> 1019) or
+  (Ord(S_OLDBFG22) <> 1020) or (Ord(S_OLDBFG23) <> 1021) or (Ord(S_OLDBFG24) <> 1022) or
+  (Ord(S_OLDBFG25) <> 1023) or (Ord(S_OLDBFG26) <> 1024) or (Ord(S_OLDBFG27) <> 1025) or
+  (Ord(S_OLDBFG28) <> 1026) or (Ord(S_OLDBFG29) <> 1027) or (Ord(S_OLDBFG30) <> 1028) or
+  (Ord(S_OLDBFG31) <> 1029) or (Ord(S_OLDBFG32) <> 1030) or (Ord(S_OLDBFG33) <> 1031) or
+  (Ord(S_OLDBFG34) <> 1032) or (Ord(S_OLDBFG35) <> 1033) or (Ord(S_OLDBFG36) <> 1034) or
+  (Ord(S_OLDBFG37) <> 1035) or (Ord(S_OLDBFG38) <> 1036) or (Ord(S_OLDBFG39) <> 1037) or
+  (Ord(S_OLDBFG40) <> 1038) or (Ord(S_OLDBFG41) <> 1039) or (Ord(S_OLDBFG42) <> 1040) or
+  (Ord(S_OLDBFG43) <> 1041) or (Ord(S_PLS1BALL) <> 1042) or (Ord(S_PLS1BALL2) <> 1043) or
+  (Ord(S_PLS1EXP) <> 1044) or (Ord(S_PLS1EXP2) <> 1045) or (Ord(S_PLS1EXP3) <> 1046) or (Ord(S_PLS1EXP4) <> 1047) or
+  (Ord(S_PLS1EXP5) <> 1048) or (Ord(S_PLS2BALL) <> 1049) or (Ord(S_PLS2BALL2) <> 1050) or
+  (Ord(S_PLS2BALLX1) <> 1051) or (Ord(S_PLS2BALLX2) <> 1052) or (Ord(S_PLS2BALLX3) <> 1053) or
+  (Ord(S_BON3) <> 1054) or (Ord(S_BON4) <> 1055) or (Ord(S_BSKUL_STND) <> 1056) or (Ord(S_BSKUL_RUN1) <> 1057) or
+  (Ord(S_BSKUL_RUN2) <> 1058) or (Ord(S_BSKUL_RUN3) <> 1059) or (Ord(S_BSKUL_RUN4) <> 1060) or
+  (Ord(S_BSKUL_ATK1) <> 1061) or (Ord(S_BSKUL_ATK2) <> 1062) or (Ord(S_BSKUL_ATK3) <> 1063) or
+  (Ord(S_BSKUL_PAIN1) <> 1064) or (Ord(S_BSKUL_PAIN2) <> 1065) or (Ord(S_BSKUL_PAIN3) <> 1066) or
+  (Ord(S_BSKUL_DIE1) <> 1067) or (Ord(S_BSKUL_DIE2) <> 1068) or (Ord(S_BSKUL_DIE3) <> 1069) or
+  (Ord(S_BSKUL_DIE4) <> 1070) or (Ord(S_BSKUL_DIE5) <> 1071) or (Ord(S_BSKUL_DIE6) <> 1072) or
+  (Ord(S_BSKUL_DIE7) <> 1073) or (Ord(S_BSKUL_DIE8) <> 1074) or (Ord(S_MUSHROOM) <> 1075) or
+  (Ord(S_NONE) <> 1076) or (Ord(High(statenum_t)) <> 1077)}
+{$MESSAGE FATAL 'statenum_t is not the enumeration of Doom.ddtables: generate the unit again'}
+{$IFEND}
+
+{$IF (Ord(SPR_TROO) <> 0) or (Ord(SPR_SHTG) <> 1) or (Ord(SPR_PUNG) <> 2) or (Ord(SPR_PISG) <> 3) or
+  (Ord(SPR_PISF) <> 4) or (Ord(SPR_SHTF) <> 5) or (Ord(SPR_SHT2) <> 6) or (Ord(SPR_CHGG) <> 7) or
+  (Ord(SPR_CHGF) <> 8) or (Ord(SPR_MISG) <> 9) or (Ord(SPR_MISF) <> 10) or (Ord(SPR_SAWG) <> 11) or
+  (Ord(SPR_PLSG) <> 12) or (Ord(SPR_PLSF) <> 13) or (Ord(SPR_BFGG) <> 14) or (Ord(SPR_BFGF) <> 15) or
+  (Ord(SPR_BLUD) <> 16) or (Ord(SPR_PUFF) <> 17) or (Ord(SPR_BAL1) <> 18) or (Ord(SPR_BAL2) <> 19) or
+  (Ord(SPR_PLSS) <> 20) or (Ord(SPR_PLSE) <> 21) or (Ord(SPR_MISL) <> 22) or (Ord(SPR_BFS1) <> 23) or
+  (Ord(SPR_BFE1) <> 24) or (Ord(SPR_BFE2) <> 25) or (Ord(SPR_TFOG) <> 26) or (Ord(SPR_IFOG) <> 27) or
+  (Ord(SPR_PLAY) <> 28) or (Ord(SPR_POSS) <> 29) or (Ord(SPR_SPOS) <> 30) or (Ord(SPR_VILE) <> 31) or
+  (Ord(SPR_FIRE) <> 32) or (Ord(SPR_FATB) <> 33) or (Ord(SPR_FBXP) <> 34) or (Ord(SPR_SKEL) <> 35) or
+  (Ord(SPR_MANF) <> 36) or (Ord(SPR_FATT) <> 37) or (Ord(SPR_CPOS) <> 38) or (Ord(SPR_SARG) <> 39) or
+  (Ord(SPR_HEAD) <> 40) or (Ord(SPR_BAL7) <> 41) or (Ord(SPR_BOSS) <> 42) or (Ord(SPR_BOS2) <> 43) or
+  (Ord(SPR_SKUL) <> 44) or (Ord(SPR_SPID) <> 45) or (Ord(SPR_BSPI) <> 46) or (Ord(SPR_APLS) <> 47) or
+  (Ord(SPR_APBX) <> 48) or (Ord(SPR_CYBR) <> 49) or (Ord(SPR_PAIN) <> 50) or (Ord(SPR_SSWV) <> 51) or
+  (Ord(SPR_KEEN) <> 52) or (Ord(SPR_BBRN) <> 53) or (Ord(SPR_BOSF) <> 54) or (Ord(SPR_ARM1) <> 55) or
+  (Ord(SPR_ARM2) <> 56) or (Ord(SPR_BAR1) <> 57) or (Ord(SPR_BEXP) <> 58) or (Ord(SPR_FCAN) <> 59) or
+  (Ord(SPR_BON1) <> 60) or (Ord(SPR_BON2) <> 61) or (Ord(SPR_BKEY) <> 62) or (Ord(SPR_RKEY) <> 63) or
+  (Ord(SPR_YKEY) <> 64) or (Ord(SPR_BSKU) <> 65) or (Ord(SPR_RSKU) <> 66) or (Ord(SPR_YSKU) <> 67) or
+  (Ord(SPR_STIM) <> 68) or (Ord(SPR_MEDI) <> 69) or (Ord(SPR_SOUL) <> 70) or (Ord(SPR_PINV) <> 71) or
+  (Ord(SPR_PSTR) <> 72) or (Ord(SPR_PINS) <> 73) or (Ord(SPR_MEGA) <> 74) or (Ord(SPR_SUIT) <> 75) or
+  (Ord(SPR_PMAP) <> 76) or (Ord(SPR_PVIS) <> 77) or (Ord(SPR_CLIP) <> 78) or (Ord(SPR_AMMO) <> 79) or
+  (Ord(SPR_ROCK) <> 80) or (Ord(SPR_BROK) <> 81) or (Ord(SPR_CELL) <> 82) or (Ord(SPR_CELP) <> 83) or
+  (Ord(SPR_SHEL) <> 84) or (Ord(SPR_SBOX) <> 85) or (Ord(SPR_BPAK) <> 86) or (Ord(SPR_BFUG) <> 87) or
+  (Ord(SPR_MGUN) <> 88) or (Ord(SPR_CSAW) <> 89) or (Ord(SPR_LAUN) <> 90) or (Ord(SPR_PLAS) <> 91) or
+  (Ord(SPR_SHOT) <> 92) or (Ord(SPR_SGN2) <> 93) or (Ord(SPR_COLU) <> 94) or (Ord(SPR_SMT2) <> 95) or
+  (Ord(SPR_GOR1) <> 96) or (Ord(SPR_POL2) <> 97) or (Ord(SPR_POL5) <> 98) or (Ord(SPR_POL4) <> 99) or
+  (Ord(SPR_POL3) <> 100) or (Ord(SPR_POL1) <> 101) or (Ord(SPR_POL6) <> 102) or (Ord(SPR_GOR2) <> 103) or
+  (Ord(SPR_GOR3) <> 104) or (Ord(SPR_GOR4) <> 105) or (Ord(SPR_GOR5) <> 106) or (Ord(SPR_SMIT) <> 107) or
+  (Ord(SPR_COL1) <> 108) or (Ord(SPR_COL2) <> 109) or (Ord(SPR_COL3) <> 110) or (Ord(SPR_COL4) <> 111) or
+  (Ord(SPR_CAND) <> 112) or (Ord(SPR_CBRA) <> 113) or (Ord(SPR_COL6) <> 114) or (Ord(SPR_TRE1) <> 115) or
+  (Ord(SPR_TRE2) <> 116) or (Ord(SPR_ELEC) <> 117) or (Ord(SPR_CEYE) <> 118) or (Ord(SPR_FSKU) <> 119) or
+  (Ord(SPR_COL5) <> 120) or (Ord(SPR_TBLU) <> 121) or (Ord(SPR_TGRN) <> 122) or (Ord(SPR_TRED) <> 123) or
+  (Ord(SPR_SMBT) <> 124) or (Ord(SPR_SMGT) <> 125) or (Ord(SPR_SMRT) <> 126) or (Ord(SPR_HDB1) <> 127) or
+  (Ord(SPR_HDB2) <> 128) or (Ord(SPR_HDB3) <> 129) or (Ord(SPR_HDB4) <> 130) or (Ord(SPR_HDB5) <> 131) or
+  (Ord(SPR_HDB6) <> 132) or (Ord(SPR_POB1) <> 133) or (Ord(SPR_POB2) <> 134) or (Ord(SPR_BRS1) <> 135) or
+  (Ord(SPR_TLMP) <> 136) or (Ord(SPR_TLP2) <> 137) or (Ord(SPR_TNT1) <> 138) or (Ord(SPR_DOGS) <> 139) or
+  (Ord(SPR_PLS1) <> 140) or (Ord(SPR_PLS2) <> 141) or (Ord(SPR_BON3) <> 142) or (Ord(SPR_BON4) <> 143) or
+  (Ord(SPR_DD01) <> 144) or (Ord(SPR_SP00) <> 145) or (Ord(SPR_SP01) <> 146) or (Ord(SPR_SP02) <> 147) or
+  (Ord(SPR_SP03) <> 148) or (Ord(SPR_SP04) <> 149) or (Ord(SPR_SP05) <> 150) or (Ord(SPR_SP06) <> 151) or
+  (Ord(SPR_SP07) <> 152) or (Ord(SPR_SP08) <> 153) or (Ord(SPR_SP09) <> 154) or (Ord(SPR_SP10) <> 155) or
+  (Ord(SPR_SP11) <> 156) or (Ord(SPR_SP12) <> 157) or (Ord(SPR_SP13) <> 158) or (Ord(SPR_SP14) <> 159) or
+  (Ord(SPR_SP15) <> 160) or (Ord(SPR_SP16) <> 161) or (Ord(SPR_SP17) <> 162) or (Ord(SPR_SP18) <> 163) or
+  (Ord(SPR_SP19) <> 164) or (Ord(SPR_SP20) <> 165) or (Ord(SPR_SP21) <> 166) or (Ord(SPR_SP22) <> 167) or
+  (Ord(SPR_SP23) <> 168) or (Ord(SPR_SP24) <> 169) or (Ord(SPR_SP25) <> 170) or (Ord(SPR_SP26) <> 171) or
+  (Ord(SPR_SP27) <> 172) or (Ord(SPR_SP28) <> 173) or (Ord(SPR_SP29) <> 174) or (Ord(SPR_SP30) <> 175) or
+  (Ord(SPR_SP31) <> 176) or (Ord(SPR_SP32) <> 177) or (Ord(SPR_SP33) <> 178) or (Ord(SPR_SP34) <> 179) or
+  (Ord(SPR_SP35) <> 180) or (Ord(SPR_SP36) <> 181) or (Ord(SPR_SP37) <> 182) or (Ord(SPR_SP38) <> 183) or
+  (Ord(SPR_SP39) <> 184) or (Ord(SPR_SP40) <> 185) or (Ord(SPR_SP41) <> 186) or (Ord(SPR_SP42) <> 187) or
+  (Ord(SPR_SP43) <> 188) or (Ord(SPR_SP44) <> 189) or (Ord(SPR_SP45) <> 190) or (Ord(SPR_SP46) <> 191) or
+  (Ord(SPR_SP47) <> 192) or (Ord(SPR_SP48) <> 193) or (Ord(SPR_SP49) <> 194) or (Ord(SPR_SP50) <> 195) or
+  (Ord(SPR_SP51) <> 196) or (Ord(SPR_SP52) <> 197) or (Ord(SPR_SP53) <> 198) or (Ord(SPR_SP54) <> 199) or
+  (Ord(SPR_SP55) <> 200) or (Ord(SPR_SP56) <> 201) or (Ord(SPR_SP57) <> 202) or (Ord(SPR_SP58) <> 203) or
+  (Ord(SPR_SP59) <> 204) or (Ord(SPR_SP60) <> 205) or (Ord(SPR_SP61) <> 206) or (Ord(SPR_SP62) <> 207) or
+  (Ord(SPR_SP63) <> 208) or (Ord(SPR_SP64) <> 209) or (Ord(SPR_SP65) <> 210) or (Ord(SPR_SP66) <> 211) or
+  (Ord(SPR_SP67) <> 212) or (Ord(SPR_SP68) <> 213) or (Ord(SPR_SP69) <> 214) or (Ord(SPR_SP70) <> 215) or
+  (Ord(SPR_SP71) <> 216) or (Ord(SPR_SP72) <> 217) or (Ord(SPR_SP73) <> 218) or (Ord(SPR_SP74) <> 219) or
+  (Ord(SPR_SP75) <> 220) or (Ord(SPR_SP76) <> 221) or (Ord(SPR_SP77) <> 222) or (Ord(SPR_SP78) <> 223) or
+  (Ord(SPR_SP79) <> 224) or (Ord(SPR_SP80) <> 225) or (Ord(SPR_SP81) <> 226) or (Ord(SPR_SP82) <> 227) or
+  (Ord(SPR_SP83) <> 228) or (Ord(SPR_SP84) <> 229) or (Ord(SPR_SP85) <> 230) or (Ord(SPR_SP86) <> 231) or
+  (Ord(SPR_SP87) <> 232) or (Ord(SPR_SP88) <> 233) or (Ord(SPR_SP89) <> 234) or (Ord(SPR_SP90) <> 235) or
+  (Ord(SPR_SP91) <> 236) or (Ord(SPR_SP92) <> 237) or (Ord(SPR_SP93) <> 238) or (Ord(SPR_SP94) <> 239) or
+  (Ord(SPR_SP95) <> 240) or (Ord(SPR_SP96) <> 241) or (Ord(SPR_SP97) <> 242) or (Ord(SPR_SP98) <> 243) or
+  (Ord(SPR_SP99) <> 244) or (Ord(SPR_NULL) <> 245) or (Ord(High(spritenum_t)) <> 246)}
+{$MESSAGE FATAL 'spritenum_t is not the enumeration of Doom.ddtables: generate the unit again'}
+{$IFEND}
+
+{$IF (Ord(MT_PLAYER) <> 0) or (Ord(MT_POSSESSED) <> 1) or (Ord(MT_SHOTGUY) <> 2) or (Ord(MT_VILE) <> 3) or
+  (Ord(MT_FIRE) <> 4) or (Ord(MT_UNDEAD) <> 5) or (Ord(MT_TRACER) <> 6) or (Ord(MT_SMOKE) <> 7) or
+  (Ord(MT_FATSO) <> 8) or (Ord(MT_FATSHOT) <> 9) or (Ord(MT_CHAINGUY) <> 10) or (Ord(MT_TROOP) <> 11) or
+  (Ord(MT_SERGEANT) <> 12) or (Ord(MT_SHADOWS) <> 13) or (Ord(MT_HEAD) <> 14) or (Ord(MT_BRUISER) <> 15) or
+  (Ord(MT_BRUISERSHOT) <> 16) or (Ord(MT_KNIGHT) <> 17) or (Ord(MT_SKULL) <> 18) or (Ord(MT_SPIDER) <> 19) or
+  (Ord(MT_BABY) <> 20) or (Ord(MT_CYBORG) <> 21) or (Ord(MT_PAIN) <> 22) or (Ord(MT_WOLFSS) <> 23) or
+  (Ord(MT_KEEN) <> 24) or (Ord(MT_BOSSBRAIN) <> 25) or (Ord(MT_BOSSSPIT) <> 26) or (Ord(MT_BOSSTARGET) <> 27) or
+  (Ord(MT_SPAWNSHOT) <> 28) or (Ord(MT_SPAWNFIRE) <> 29) or (Ord(MT_BARREL) <> 30) or (Ord(MT_TROOPSHOT) <> 31) or
+  (Ord(MT_HEADSHOT) <> 32) or (Ord(MT_ROCKET) <> 33) or (Ord(MT_PLASMA) <> 34) or (Ord(MT_BFG) <> 35) or
+  (Ord(MT_ARACHPLAZ) <> 36) or (Ord(MT_PUFF) <> 37) or (Ord(MT_BLOOD) <> 38) or (Ord(MT_TFOG) <> 39) or
+  (Ord(MT_IFOG) <> 40) or (Ord(MT_TELEPORTMAN) <> 41) or (Ord(MT_EXTRABFG) <> 42) or (Ord(MT_MISC0) <> 43) or
+  (Ord(MT_MISC1) <> 44) or (Ord(MT_MISC2) <> 45) or (Ord(MT_MISC3) <> 46) or (Ord(MT_MISC4) <> 47) or
+  (Ord(MT_MISC5) <> 48) or (Ord(MT_MISC6) <> 49) or (Ord(MT_MISC7) <> 50) or (Ord(MT_MISC8) <> 51) or
+  (Ord(MT_MISC9) <> 52) or (Ord(MT_MISC10) <> 53) or (Ord(MT_MISC11) <> 54) or (Ord(MT_MISC12) <> 55) or
+  (Ord(MT_INV) <> 56) or (Ord(MT_MISC13) <> 57) or (Ord(MT_INS) <> 58) or (Ord(MT_MISC14) <> 59) or
+  (Ord(MT_MISC15) <> 60) or (Ord(MT_MISC16) <> 61) or (Ord(MT_MEGA) <> 62) or (Ord(MT_CLIP) <> 63) or
+  (Ord(MT_MISC17) <> 64) or (Ord(MT_MISC18) <> 65) or (Ord(MT_MISC19) <> 66) or (Ord(MT_MISC20) <> 67) or
+  (Ord(MT_MISC21) <> 68) or (Ord(MT_MISC22) <> 69) or (Ord(MT_MISC23) <> 70) or (Ord(MT_MISC24) <> 71) or
+  (Ord(MT_MISC25) <> 72) or (Ord(MT_CHAINGUN) <> 73) or (Ord(MT_MISC26) <> 74) or (Ord(MT_MISC27) <> 75) or
+  (Ord(MT_MISC28) <> 76) or (Ord(MT_SHOTGUN) <> 77) or (Ord(MT_SUPERSHOTGUN) <> 78) or (Ord(MT_MISC29) <> 79) or
+  (Ord(MT_MISC30) <> 80) or (Ord(MT_MISC31) <> 81) or (Ord(MT_MISC32) <> 82) or (Ord(MT_MISC33) <> 83) or
+  (Ord(MT_MISC34) <> 84) or (Ord(MT_MISC35) <> 85) or (Ord(MT_MISC36) <> 86) or (Ord(MT_MISC37) <> 87) or
+  (Ord(MT_MISC38) <> 88) or (Ord(MT_MISC39) <> 89) or (Ord(MT_MISC40) <> 90) or (Ord(MT_MISC41) <> 91) or
+  (Ord(MT_MISC42) <> 92) or (Ord(MT_MISC43) <> 93) or (Ord(MT_MISC44) <> 94) or (Ord(MT_MISC45) <> 95) or
+  (Ord(MT_MISC46) <> 96) or (Ord(MT_MISC47) <> 97) or (Ord(MT_MISC48) <> 98) or (Ord(MT_MISC49) <> 99) or
+  (Ord(MT_MISC50) <> 100) or (Ord(MT_MISC51) <> 101) or (Ord(MT_MISC52) <> 102) or (Ord(MT_MISC53) <> 103) or
+  (Ord(MT_MISC54) <> 104) or (Ord(MT_MISC55) <> 105) or (Ord(MT_MISC56) <> 106) or (Ord(MT_MISC57) <> 107) or
+  (Ord(MT_MISC58) <> 108) or (Ord(MT_MISC59) <> 109) or (Ord(MT_MISC60) <> 110) or (Ord(MT_MISC61) <> 111) or
+  (Ord(MT_MISC62) <> 112) or (Ord(MT_MISC63) <> 113) or (Ord(MT_MISC64) <> 114) or (Ord(MT_MISC65) <> 115) or
+  (Ord(MT_MISC66) <> 116) or (Ord(MT_MISC67) <> 117) or (Ord(MT_MISC68) <> 118) or (Ord(MT_MISC69) <> 119) or
+  (Ord(MT_MISC70) <> 120) or (Ord(MT_MISC71) <> 121) or (Ord(MT_MISC72) <> 122) or (Ord(MT_MISC73) <> 123) or
+  (Ord(MT_MISC74) <> 124) or (Ord(MT_MISC75) <> 125) or (Ord(MT_MISC76) <> 126) or (Ord(MT_MISC77) <> 127) or
+  (Ord(MT_MISC78) <> 128) or (Ord(MT_MISC79) <> 129) or (Ord(MT_MISC80) <> 130) or (Ord(MT_MISC81) <> 131) or
+  (Ord(MT_MISC82) <> 132) or (Ord(MT_MISC83) <> 133) or (Ord(MT_MISC84) <> 134) or (Ord(MT_MISC85) <> 135) or
+  (Ord(MT_MISC86) <> 136) or (Ord(MT_PUSH) <> 137) or (Ord(MT_PULL) <> 138) or (Ord(MT_DOGS) <> 139) or
+  (Ord(MT_PLASMA1) <> 140) or (Ord(MT_PLASMA2) <> 141) or (Ord(MT_SCEPTRE) <> 142) or (Ord(MT_BIBLE) <> 143) or
+  (Ord(MT_NONE) <> 144) or (Ord(High(mobjtype_t)) <> 145)}
+{$MESSAGE FATAL 'mobjtype_t is not the enumeration of Doom.ddtables: generate the unit again'}
+{$IFEND}
+
+{$IF (Ord(sfx_None) <> 0) or (Ord(sfx_pistol) <> 1) or (Ord(sfx_shotgn) <> 2) or (Ord(sfx_sgcock) <> 3) or
+  (Ord(sfx_dshtgn) <> 4) or (Ord(sfx_dbopn) <> 5) or (Ord(sfx_dbcls) <> 6) or (Ord(sfx_dbload) <> 7) or
+  (Ord(sfx_plasma) <> 8) or (Ord(sfx_bfg) <> 9) or (Ord(sfx_sawup) <> 10) or (Ord(sfx_sawidl) <> 11) or
+  (Ord(sfx_sawful) <> 12) or (Ord(sfx_sawhit) <> 13) or (Ord(sfx_rlaunc) <> 14) or (Ord(sfx_rxplod) <> 15) or
+  (Ord(sfx_firsht) <> 16) or (Ord(sfx_firxpl) <> 17) or (Ord(sfx_pstart) <> 18) or (Ord(sfx_pstop) <> 19) or
+  (Ord(sfx_doropn) <> 20) or (Ord(sfx_dorcls) <> 21) or (Ord(sfx_stnmov) <> 22) or (Ord(sfx_swtchn) <> 23) or
+  (Ord(sfx_swtchx) <> 24) or (Ord(sfx_plpain) <> 25) or (Ord(sfx_dmpain) <> 26) or (Ord(sfx_popain) <> 27) or
+  (Ord(sfx_vipain) <> 28) or (Ord(sfx_mnpain) <> 29) or (Ord(sfx_pepain) <> 30) or (Ord(sfx_slop) <> 31) or
+  (Ord(sfx_itemup) <> 32) or (Ord(sfx_wpnup) <> 33) or (Ord(sfx_oof) <> 34) or (Ord(sfx_telept) <> 35) or
+  (Ord(sfx_posit1) <> 36) or (Ord(sfx_posit2) <> 37) or (Ord(sfx_posit3) <> 38) or (Ord(sfx_bgsit1) <> 39) or
+  (Ord(sfx_bgsit2) <> 40) or (Ord(sfx_sgtsit) <> 41) or (Ord(sfx_cacsit) <> 42) or (Ord(sfx_brssit) <> 43) or
+  (Ord(sfx_cybsit) <> 44) or (Ord(sfx_spisit) <> 45) or (Ord(sfx_bspsit) <> 46) or (Ord(sfx_kntsit) <> 47) or
+  (Ord(sfx_vilsit) <> 48) or (Ord(sfx_mansit) <> 49) or (Ord(sfx_pesit) <> 50) or (Ord(sfx_sklatk) <> 51) or
+  (Ord(sfx_sgtatk) <> 52) or (Ord(sfx_skepch) <> 53) or (Ord(sfx_vilatk) <> 54) or (Ord(sfx_claw) <> 55) or
+  (Ord(sfx_skeswg) <> 56) or (Ord(sfx_pldeth) <> 57) or (Ord(sfx_pdiehi) <> 58) or (Ord(sfx_podth1) <> 59) or
+  (Ord(sfx_podth2) <> 60) or (Ord(sfx_podth3) <> 61) or (Ord(sfx_bgdth1) <> 62) or (Ord(sfx_bgdth2) <> 63) or
+  (Ord(sfx_sgtdth) <> 64) or (Ord(sfx_cacdth) <> 65) or (Ord(sfx_skldth) <> 66) or (Ord(sfx_brsdth) <> 67) or
+  (Ord(sfx_cybdth) <> 68) or (Ord(sfx_spidth) <> 69) or (Ord(sfx_bspdth) <> 70) or (Ord(sfx_vildth) <> 71) or
+  (Ord(sfx_kntdth) <> 72) or (Ord(sfx_pedth) <> 73) or (Ord(sfx_skedth) <> 74) or (Ord(sfx_posact) <> 75) or
+  (Ord(sfx_bgact) <> 76) or (Ord(sfx_dmact) <> 77) or (Ord(sfx_bspact) <> 78) or (Ord(sfx_bspwlk) <> 79) or
+  (Ord(sfx_vilact) <> 80) or (Ord(sfx_noway) <> 81) or (Ord(sfx_barexp) <> 82) or (Ord(sfx_punch) <> 83) or
+  (Ord(sfx_hoof) <> 84) or (Ord(sfx_metal) <> 85) or (Ord(sfx_chgun) <> 86) or (Ord(sfx_tink) <> 87) or
+  (Ord(sfx_bdopn) <> 88) or (Ord(sfx_bdcls) <> 89) or (Ord(sfx_itmbk) <> 90) or (Ord(sfx_flame) <> 91) or
+  (Ord(sfx_flamst) <> 92) or (Ord(sfx_getpow) <> 93) or (Ord(sfx_bospit) <> 94) or (Ord(sfx_boscub) <> 95) or
+  (Ord(sfx_bossit) <> 96) or (Ord(sfx_bospn) <> 97) or (Ord(sfx_bosdth) <> 98) or (Ord(sfx_manatk) <> 99) or
+  (Ord(sfx_mandth) <> 100) or (Ord(sfx_sssit) <> 101) or (Ord(sfx_ssdth) <> 102) or (Ord(sfx_keenpn) <> 103) or
+  (Ord(sfx_keendt) <> 104) or (Ord(sfx_skeact) <> 105) or (Ord(sfx_skesit) <> 106) or (Ord(sfx_skeatk) <> 107) or
+  (Ord(sfx_radio) <> 108) or (Ord(sfx_dgsit) <> 109) or (Ord(sfx_dgatk) <> 110) or (Ord(sfx_dgact) <> 111) or
+  (Ord(sfx_dgdth) <> 112) or (Ord(sfx_dgpain) <> 113) or (Ord(sfx_secret) <> 114) or (Ord(sft_gibdth) <> 115) or
+  (Ord(sfx_gloop) <> 116) or (Ord(sfx_burn) <> 117) or (Ord(sfx_sgloop) <> 118) or (Ord(sfx_sgloo2) <> 119) or
+  (Ord(High(sfxenum_t)) <> 120)}
+{$MESSAGE FATAL 'sfxenum_t is not the enumeration of Doom.ddtables: generate the unit again'}
+{$IFEND}
+
+{$IF (Ord(mus_None) <> 0) or (Ord(mus_e1m1) <> 1) or (Ord(mus_e1m2) <> 2) or (Ord(mus_e1m3) <> 3) or
+  (Ord(mus_e1m4) <> 4) or (Ord(mus_e1m5) <> 5) or (Ord(mus_e1m6) <> 6) or (Ord(mus_e1m7) <> 7) or
+  (Ord(mus_e1m8) <> 8) or (Ord(mus_e1m9) <> 9) or (Ord(mus_e2m1) <> 10) or (Ord(mus_e2m2) <> 11) or
+  (Ord(mus_e2m3) <> 12) or (Ord(mus_e2m4) <> 13) or (Ord(mus_e2m5) <> 14) or (Ord(mus_e2m6) <> 15) or
+  (Ord(mus_e2m7) <> 16) or (Ord(mus_e2m8) <> 17) or (Ord(mus_e2m9) <> 18) or (Ord(mus_e3m1) <> 19) or
+  (Ord(mus_e3m2) <> 20) or (Ord(mus_e3m3) <> 21) or (Ord(mus_e3m4) <> 22) or (Ord(mus_e3m5) <> 23) or
+  (Ord(mus_e3m6) <> 24) or (Ord(mus_e3m7) <> 25) or (Ord(mus_e3m8) <> 26) or (Ord(mus_e3m9) <> 27) or
+  (Ord(mus_e4m1) <> 28) or (Ord(mus_e4m2) <> 29) or (Ord(mus_e4m3) <> 30) or (Ord(mus_e4m4) <> 31) or
+  (Ord(mus_e4m5) <> 32) or (Ord(mus_e4m6) <> 33) or (Ord(mus_e4m7) <> 34) or (Ord(mus_e4m8) <> 35) or
+  (Ord(mus_e4m9) <> 36) or (Ord(mus_inter) <> 37) or (Ord(mus_intro) <> 38) or (Ord(mus_bunny) <> 39) or
+  (Ord(mus_victor) <> 40) or (Ord(mus_introa) <> 41) or (Ord(mus_runnin) <> 42) or (Ord(mus_stalks) <> 43) or
+  (Ord(mus_countd) <> 44) or (Ord(mus_betwee) <> 45) or (Ord(mus_doom) <> 46) or (Ord(mus_the_da) <> 47) or
+  (Ord(mus_shawn) <> 48) or (Ord(mus_ddtblu) <> 49) or (Ord(mus_in_cit) <> 50) or (Ord(mus_dead) <> 51) or
+  (Ord(mus_stlks2) <> 52) or (Ord(mus_theda2) <> 53) or (Ord(mus_doom2) <> 54) or (Ord(mus_ddtbl2) <> 55) or
+  (Ord(mus_runni2) <> 56) or (Ord(mus_dead2) <> 57) or (Ord(mus_stlks3) <> 58) or (Ord(mus_romero) <> 59) or
+  (Ord(mus_shawn2) <> 60) or (Ord(mus_messag) <> 61) or (Ord(mus_count2) <> 62) or (Ord(mus_ddtbl3) <> 63) or
+  (Ord(mus_ampie) <> 64) or (Ord(mus_theda3) <> 65) or (Ord(mus_adrian) <> 66) or (Ord(mus_messg2) <> 67) or
+  (Ord(mus_romer2) <> 68) or (Ord(mus_tense) <> 69) or (Ord(mus_shawn3) <> 70) or (Ord(mus_openin) <> 71) or
+  (Ord(mus_evil) <> 72) or (Ord(mus_ultima) <> 73) or (Ord(mus_read_m) <> 74) or (Ord(mus_dm2ttl) <> 75) or
+  (Ord(mus_dm2int) <> 76) or (Ord(High(musicenum_t)) <> 77)}
+{$MESSAGE FATAL 'musicenum_t is not the enumeration of Doom.ddtables: generate the unit again'}
+{$IFEND}
+
+{$IF (Ord(gender_Default) <> 0) or (Ord(gender_Male) <> 1) or (Ord(gender_Female) <> 2) or
+  (Ord(gender_Plural) <> 3) or (Ord(gender_Team) <> 4) or (Ord(gender_Neutral) <> 5) or (Ord(High(gender_t)) <> 6)}
+{$MESSAGE FATAL 'gender_t is not the enumeration of Doom.ddtables: generate the unit again'}
+{$IFEND}
+
+{$IF (Ord(mrs_normal) <> 0) or (Ord(mrs_translucent) <> 1) or (Ord(mrs_add) <> 2) or (Ord(mrs_subtract) <> 3) or
+  (Ord(High(mobjrenderstyle_t)) <> 4)}
+{$MESSAGE FATAL 'mobjrenderstyle_t is not the enumeration of Doom.ddtables: generate the unit again'}
+{$IFEND}
+
 end.

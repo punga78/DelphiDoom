@@ -23,6 +23,9 @@ type
   strict private
     FPng: TPngClient;
   public
+    /// <summary>
+    ///   Creates the encoder over a PNG client, which is not owned; raises EArgumentNilException if it is nil.
+    /// </summary>
     /// <param name="APng">The PNG library; the encoder does not own it</param>
     constructor Create(const APng: TPngClient);
     /// <summary>

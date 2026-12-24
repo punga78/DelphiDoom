@@ -30,6 +30,8 @@ type
         ckThingText, ckThingNumber, ckSoundText, ckSoundNumber, ckMusicText);
       /// <summary>The table whose line of columns is read</summary>
       TTable = (tbStates, tbThings, tbSounds, tbMusic);
+      /// <summary>The enumerations whose section NAMES the text has already given</summary>
+      TExportEnumSet = set of TExportEnum;
       /// <summary>A column of the text and the field it fills</summary>
       TColumn = record
         Kind: TColumnKind;
@@ -58,6 +60,7 @@ type
     procedure ReadThings(const ATables: TExportDataTables);
     procedure ReadSounds(const ATables: TExportDataTables);
     procedure ReadMusic(const ATables: TExportDataTables);
+    procedure ReadNames(const ATables: TExportDataTables; var ASeen: TExportEnumSet);
   public
     /// <summary>The tables of the text, as the two sources of TableExport</summary>
     /// <exception cref="ETableExportException">The text is not a valid DDTABLES text</exception>
@@ -69,6 +72,13 @@ type
     /// <exception cref="ETableExportException">The text is not a valid DDTABLES text</exception>
     procedure Read(const AText: string; out AThings: IExportThingSource; out AStates: IExportStateSource;
       out ASounds: IExportSoundSource); overload;
+    /// <summary>
+    ///   As above, with the names of the enumerations of the optional sections NAMES (issue #272, slice 7);
+    ///   an enumeration without its section has no names
+    /// </summary>
+    /// <exception cref="ETableExportException">The text is not a valid DDTABLES text</exception>
+    procedure Read(const AText: string; out AThings: IExportThingSource; out AStates: IExportStateSource;
+      out ASounds: IExportSoundSource; out AEnums: IExportEnumNames); overload;
   end;
 
 implementation
@@ -90,6 +100,9 @@ const
   SDataFieldCount = '%d fields, %d columns';
   SDataNameCount = '%d states with a name, %d states';
   SDataAfterEnd = 'text after END';
+  SDataEnumKind = 'unknown enumeration "%s"';
+  SDataDuplicateEnum = 'names of the enumeration "%s" twice';
+  SDataNegativeCount = 'negative count %d';
 
 { TExportDataReader }
 
@@ -412,6 +425,29 @@ begin
   end;
 end;
 
+procedure TExportDataReader.ReadNames(const ATables: TExportDataTables; var ASeen: TExportEnumSet);
+var
+  LHeader: TArray<string>;
+  LKind: TExportEnum;
+  LCount: Integer;
+  LIndex: Integer;
+  LNames: TArray<string>;
+begin
+  LHeader := ReadHeader(TExportDataFormat.SECTION_NAMES, 3);
+  if not TExportDataFormat.TryEnumKind(LHeader[1], LKind) then
+    Fail(Format(SDataEnumKind, [LHeader[1]]));
+  if LKind in ASeen then
+    Fail(Format(SDataDuplicateEnum, [LHeader[1]]));
+  Include(ASeen, LKind);
+  LCount := ToInteger(LHeader[2]);
+  if LCount < 0 then
+    Fail(Format(SDataNegativeCount, [LCount]));
+  SetLength(LNames, LCount);
+  for LIndex := 0 to LCount - 1 do
+    LNames[LIndex] := ToText(NextLine);
+  ATables.SetEnumNames(LKind, LNames);
+end;
+
 procedure TExportDataReader.Read(const AText: string; out AThings: IExportThingSource;
   out AStates: IExportStateSource);
 var
@@ -423,13 +459,23 @@ end;
 procedure TExportDataReader.Read(const AText: string; out AThings: IExportThingSource;
   out AStates: IExportStateSource; out ASounds: IExportSoundSource);
 var
+  LEnums: IExportEnumNames;
+begin
+  Read(AText, AThings, AStates, ASounds, LEnums);
+end;
+
+procedure TExportDataReader.Read(const AText: string; out AThings: IExportThingSource;
+  out AStates: IExportStateSource; out ASounds: IExportSoundSource; out AEnums: IExportEnumNames);
+var
   LTables: TExportDataTables;
   LKeep: IExportThingSource;
   LHeader: TArray<string>;
+  LSeen: TExportEnumSet;
 begin
   AThings := nil;
   AStates := nil;
   ASounds := nil;
+  AEnums := nil;
   FLines := SplitLines(AText);
   FLine := 0;
   LTables := TExportDataTables.Create;
@@ -448,6 +494,9 @@ begin
     ReadSounds(LTables);
   if PeekWord = TExportDataFormat.SECTION_MUSIC then
     ReadMusic(LTables);
+  LSeen := [];
+  while PeekWord = TExportDataFormat.SECTION_NAMES do
+    ReadNames(LTables, LSeen);
   ReadHeader(TExportDataFormat.FINISH, 1);
   while FLine < Length(FLines) do
     if NextLine <> '' then
@@ -455,6 +504,7 @@ begin
   AThings := LTables;
   AStates := LTables;
   ASounds := LTables;
+  AEnums := LTables;
 end;
 
 end.

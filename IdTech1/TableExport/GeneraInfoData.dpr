@@ -50,6 +50,7 @@ var
   LThings: IExportThingSource;
   LStates: IExportStateSource;
   LSounds: IExportSoundSource;
+  LEnums: IExportEnumNames;
   LWriter: IExportInfoDataWriter;
   LText: string;
 begin
@@ -60,11 +61,12 @@ begin
   end;
   LReader := TExportDataReader.Create;
   try
-    LReader.Read(TFile.ReadAllText(ParamStr(2), TEncoding.UTF8), LThings, LStates, LSounds);
+    LReader.Read(TFile.ReadAllText(ParamStr(2), TEncoding.UTF8), LThings, LStates, LSounds, LEnums);
   finally
     LReader.Free;
   end;
-  LWriter := TTableExportFactory.CreateInfoDataWriter(LGame, LThings, LStates, LSounds);
+  // the sections NAMES of the file (issue #272, slice 7) give the checks of the enumerations of the game
+  LWriter := TTableExportFactory.CreateInfoDataWriter(LGame, LThings, LStates, LSounds, LEnums);
   LText := LWriter.Write('DelphiDoom.' + TExportProfiles.ForGame(LGame).GameName + '.InfoData',
     ExtractFileName(ParamStr(2)));
   // UTF-8 without a byte order mark, as the other files of the tables

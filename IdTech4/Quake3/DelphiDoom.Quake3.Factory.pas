@@ -25,7 +25,7 @@ uses
   DelphiDoom.Q3Host.PacketChannel.Intf, DelphiDoom.Q3Render.Intf, DelphiDoom.Q3Host.ClientRoqCinematics,
   DelphiDoom.Quake3.Sound.Intf, DelphiDoom.Net.Q3.ProtocolProfile, DelphiDoom.Q3Host.Download.Intf,
   DelphiDoom.Net.Http.Intf, DelphiDoom.Q3Render.Texture.Types, DelphiDoom.Quake3.GameFolder.Intf,
-  DelphiDoom.Wad.Fs.GameFolder.Intf;
+  DelphiDoom.Wad.Fs.GameFolder.Intf, DelphiDoom.Q3Host.MasterAddress.Types, DelphiDoom.Q3Host.DualDatagramSocket;
 
 type
   /// <summary>Assembles a dedicated server of Quake III from the command line, a clock and a place to write to</summary>
@@ -86,6 +86,7 @@ type
     class procedure AddServerBrowser(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole); static;
     class function MasterNameOf(const ACVars: IQ3CVarSystem): TFunc<string>; static;
     class function PeerTextOf(const APeers: TQ3PeerAddressTable): TQ3NetAddressText; static;
+    class function MasterSendOf(const ASocket: TQ3DualDatagramSocket): TQ3MasterAddressSend; static;
     class procedure AddIpv6Listener(const AServer: TQ3DedicatedServer; const AOutput: IQ3HostConsole;
       var ASettings: TQ3ServerSettings); static;
     class function MaxPingOf(const ACVars: IQ3CVarSystem): TFunc<Integer>; static;
@@ -166,8 +167,8 @@ uses
   DelphiDoom.Quake3.Net.Browser, DelphiDoom.Q3Host.UiPingList,
   DelphiDoom.Q3Host.Types, DelphiDoom.Net.Q3.Types,
   DelphiDoom.Q3Host.PacketChannel.Udp, DelphiDoom.Q3Host.PacketChannel.Merged, DelphiDoom.Q3Host.ServerSnapshots,
-  DelphiDoom.Q3Host.PacketChannel.Dual, DelphiDoom.Q3Host.PeerPins, DelphiDoom.Q3Host.DualDatagramSocket,
-  DelphiDoom.Quake3.Net.Ip6MasterResolver,
+  DelphiDoom.Q3Host.PacketChannel.Dual, DelphiDoom.Q3Host.PeerPins,
+  DelphiDoom.Quake3.Net.Ip6MasterResolver, DelphiDoom.Net.Q3.AddressEx.Types, DelphiDoom.Net.Transport.Types,
   DelphiDoom.Quake3.DemoSession, DelphiDoom.Q3Host.ClientDemoRecorder, DelphiDoom.Cinematic.Intf,
   DelphiDoom.Cinematic.RoqPlayerImage,
   DelphiDoom.Quake3.Cinematic.Session, DelphiDoom.Quake3.Cinematic.Audio, DelphiDoom.Q3Host.ModList,
@@ -667,6 +668,31 @@ begin
   ASettings.AddressText := PeerTextOf(AServer.Parts.Peers);
   // a connected client is never pushed out of the table by a flood of made up addresses
   ASettings.PeerPins := TQ3PeerTablePins.Create(AServer.Parts.Peers);
+  // the heartbeat reaches the IPv6 address of the masters from the same socket
+  ASettings.MasterResolver6 := TQ3Ip6MasterResolver.Make(AServer.Parts.Udp6);
+  ASettings.MasterSend6 := MasterSendOf(AServer.Parts.DualSocket);
+end;
+
+// NET_OutOfBandPrint; a function of its own: the closure keeps only the socket
+class function TQuake3Factory.MasterSendOf(const ASocket: TQ3DualDatagramSocket): TQ3MasterAddressSend;
+begin
+  Result :=
+    function(const AAddress: TQ3NetAddressEx; const AText: AnsiString): Boolean
+    var
+      LData: TBytes;
+    begin
+      SetLength(LData, 4 + Length(AText));
+      FillChar(LData[0], 4, $FF);
+      if Length(AText) > 0 then
+        Move(AText[1], LData[4], Length(AText));
+      try
+        Result := ASocket.Send(AAddress, LData);
+      except
+        // a machine with no route to IPv6 must not stop the server
+        on ENetException do
+          Result := False;
+      end;
+    end;
 end;
 
 // SV_Init: the server, and with a client the wire to it

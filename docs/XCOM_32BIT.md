@@ -336,9 +336,20 @@ dopo 50 e 550 ms), a 8 bit e con `-truecolor` a 2x, **6 PNG su 6 identici byte p
 opzioni spente; con le opzioni accese il globo gira verso il punto del clic (guardato a occhio). Non guardati: i voli
 nella finestra vera, le righe nuove delle opzioni avanzate (cambia il pollice della barra, come per le righe di prima).
 
-**Da misurare e guardare** (non eseguito in questa sessione): PNG identici a opzioni spente a 8 e 32 bit
-(`Tools\Verifica\176\Run-XcomBattleScene.ps1`), millisecondi per fotogramma a coppie con `smoothSprites` acceso a 2x,
-3x e 4x (`-Measure`), l'aspetto a occhio e il cammino nella finestra vera.
+**Verifica (issue #207, identita' a opzioni spente, 2026-12-24)**. Win32 Release, `Run-XcomBattleScene.ps1`
+(`Xcom32 -script`, nessuna finestra). Lo script non ha un riferimento proprio: il riferimento e' `Xcom32` compilato da
+`8dd00da25` (il padre di `498fa9c4c`, il commit che ha introdotto `smoothSprites`), contro `e869ce8c8`. Dati di
+`Reference\_dati\xcom_tftd` e `xcom_ufo` (sola lettura; `bin\OpenXcom` non ha `openxcom_user\options.cfg`, che lo
+script richiede). Scene: menu (TFTD); Geoscape e base (TFTD e UFO, `save02`, con un clic destro sul globo);
+battaglia `g03_2` e la stessa con fumo e fuoco su 98 tegole (cursore, cambio di soldato, clic su una tegola,
+scorrimento al bordo). Ciascuna a scala 1, 2, 3 e 4, a 8 bit e con `-truecolor`: 40 configurazioni, **216 PNG su 216
+identici byte per byte** (108 a 8 bit, 108 a 32 bit). Controprova con `smoothSprites=true` sulla battaglia `g03_2`
+senza fumo, contro lo stesso riferimento: a 8 bit 36 su 36 identici; a 32 bit 9 su 9 identici a 1x e 9 su 9 diversi a
+2x, 3x e 4x (a 3x, su un ritaglio guardato a occhio, i bordi diagonali del pavimento e della freccia sono lisci).
+
+**Non fatto**: i millisecondi per fotogramma a coppie con `smoothSprites` acceso (richiesti dalla #207; le misure di
+tempo nella VM non sono affidabili), l'aspetto a occhio nella finestra vera e il cammino di un'unita' (nelle catture
+sopra non si vede un cammino completo).
 
 ## 12. Luce continua, bagliori e ombre (issue #211)
 

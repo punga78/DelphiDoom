@@ -29,6 +29,7 @@ uses
   DelphiDoom.Tests.XcomDebriefing.Debriefer in 'Source\DelphiDoom.Tests.XcomDebriefing.Debriefer.pas',
   DelphiDoom.Tests.XcomDebriefing.Pixels in 'Source\DelphiDoom.Tests.XcomDebriefing.Pixels.pas',
   DelphiDoom.Tests.XcomDebriefing.FollowUp in 'Source\DelphiDoom.Tests.XcomDebriefing.FollowUp.pas',
+  DelphiDoom.Tests.XcomDebriefing.InterfaceColorsParity in 'Source\DelphiDoom.Tests.XcomDebriefing.InterfaceColorsParity.pas',
   DelphiDoom.Tests.XcomDebriefing.BaseFacilityRemover in 'Source\DelphiDoom.Tests.XcomDebriefing.BaseFacilityRemover.pas',
   DelphiDoom.Tests.XcomDebriefing.Promotions in 'Source\DelphiDoom.Tests.XcomDebriefing.Promotions.pas';
 
