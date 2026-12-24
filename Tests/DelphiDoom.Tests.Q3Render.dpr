@@ -74,6 +74,9 @@ uses
   DelphiDoom.Q3Render.Host.Tables in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.Host.Tables.pas',
   DelphiDoom.Q3Render.Mark.Types in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.Mark.Types.pas',
   DelphiDoom.Q3Render.Mark.Fragments in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.Mark.Fragments.pas',
+  DelphiDoom.Q3Render.Shader.Catalog in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.Shader.Catalog.pas',
+  DelphiDoom.Q3Render.Font.Assets in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.Font.Assets.pas',
+  DelphiDoom.Q3Render.Font.Registrar in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.Font.Registrar.pas',
   DelphiDoom.Tests.Q3Render.Textures in 'Source\DelphiDoom.Tests.Q3Render.Textures.pas',
   DelphiDoom.Tests.Q3Render.Support in 'Source\DelphiDoom.Tests.Q3Render.Support.pas',
   DelphiDoom.Tests.Q3Render.GlApiFake in 'Source\DelphiDoom.Tests.Q3Render.GlApiFake.pas',
@@ -112,7 +115,11 @@ uses
   DelphiDoom.Tests.Q3Render.ShadowCases in 'Source\DelphiDoom.Tests.Q3Render.ShadowCases.pas',
   DelphiDoom.Tests.Q3Render.Shadows in 'Source\DelphiDoom.Tests.Q3Render.Shadows.pas',
   DelphiDoom.Tests.Q3Render.ShadowParity in 'Source\DelphiDoom.Tests.Q3Render.ShadowParity.pas',
-  DelphiDoom.Tests.Q3Render.BackendShadows in 'Source\DelphiDoom.Tests.Q3Render.BackendShadows.pas';
+  DelphiDoom.Tests.Q3Render.BackendShadows in 'Source\DelphiDoom.Tests.Q3Render.BackendShadows.pas',
+  DelphiDoom.Tests.Q3Render.ShaderSort in 'Source\DelphiDoom.Tests.Q3Render.ShaderSort.pas',
+  DelphiDoom.Tests.Q3Render.RemapShader in 'Source\DelphiDoom.Tests.Q3Render.RemapShader.pas',
+  DelphiDoom.Tests.Q3Render.LightForPoint in 'Source\DelphiDoom.Tests.Q3Render.LightForPoint.pas',
+  DelphiDoom.Tests.Q3Render.FontRegistrar in 'Source\DelphiDoom.Tests.Q3Render.FontRegistrar.pas';
 
 var
   Runner: ITestRunner;

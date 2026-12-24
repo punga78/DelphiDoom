@@ -88,9 +88,17 @@ type
       const APolys: TArray<TQ3ScenePoly>; const ADlights: TArray<TQ3DynamicLight>);
     /// <summary>RE_EndFrame: the swap buffers command</summary>
     procedure AddSwapBuffers;
+    /// <summary>
+    ///   FixRenderCommandList: in every draw surfaces command a sorted shader index from AFirstMoved on is one more
+    ///   (a shader entered the sorted list there)
+    /// </summary>
+    procedure ShiftSortedShaders(AFirstMoved: Integer);
   end;
 
 implementation
+
+uses
+  DelphiDoom.Q3Render.Draw.List;
 
 const
   // GL_BACK
@@ -213,6 +221,22 @@ begin
   LCommand := Default(TQ3RenderCommand);
   LCommand.Kind := rcSwapBuffers;
   FCommands.Add(LCommand);
+end;
+
+procedure TQ3CommandList.ShiftSortedShaders(AFirstMoved: Integer);
+var
+  LIndex, LSurface: Integer;
+  LSurfaces: TArray<TQ3DrawSurf>;
+begin
+  for LIndex := 0 to FCommands.Count - 1 do
+  begin
+    if FCommands[LIndex].Kind <> rcDrawSurfs then
+      Continue;
+    // the array of the command is its own copy of the view: changed in place, the command sees it
+    LSurfaces := FCommands[LIndex].DrawSurfs;
+    for LSurface := 0 to High(LSurfaces) do
+      LSurfaces[LSurface].Sort := TQ3DrawList.ShiftedSort(LSurfaces[LSurface].Sort, AFirstMoved);
+  end;
 end;
 
 end.

@@ -27,7 +27,8 @@ uses
   DelphiDoom.Q3Render.Intf, DelphiDoom.Q3Render.Scene.FrontEnd, DelphiDoom.Q3Render.Backend.Gl,
   DelphiDoom.Q3Render.Backend.State, DelphiDoom.Q3Render.Backend.Surfaces, DelphiDoom.Q3Render.Backend.Sky,
   DelphiDoom.Q3Render.Backend.Passes, DelphiDoom.Q3Render.Frame.Commands, DelphiDoom.Q3Render.Scene.EntityLighting,
-  DelphiDoom.Q3Render.Texture.Types, DelphiDoom.Q3Render.Texture.Intf, DelphiDoom.Q3Render.Backend.Shadows;
+  DelphiDoom.Q3Render.Texture.Types, DelphiDoom.Q3Render.Texture.Intf, DelphiDoom.Q3Render.Backend.Shadows,
+  DelphiDoom.Decl.Q3Shader.Calc.Remapper;
 
 type
   /// <summary>What the backend drew and what it left out (a surface kind that is not ported draws nothing)</summary>
@@ -127,6 +128,10 @@ type
     FTessEntry: TQ3ShaderEntry;
     FTessFog: Integer;
     FTessShaderTime: Single;
+    // shader_t.timeOffset of the shader of tess (the one it was remapped to)
+    FTessTimeOffset: Single;
+    // R_RemapShader: shader_t.remappedShader and timeOffset, kept by the renderer (not owned)
+    FRemapper: TQ3ShaderRemapper;
     FSvarColors: TBytes;
     FSvarTexCoords: array[0..1] of TArray<Single>;
     // backEnd
@@ -227,6 +232,16 @@ type
     property Shadows: TQ3StencilShadows read FShadows;
     /// <summary>The number of images that got a texture number</summary>
     function TextureCount: Integer;
+    /// <summary>
+    ///   R_LightForPoint: the light of the grid of the world at a point (R_SetupEntityLightingGrid of an entity there:
+    ///   no minimum, no dynamic light, the direction in the world). False when the world has no light grid
+    /// </summary>
+    function LightForPoint(const APoint: TQ3Vec3; out AAmbient, ADirected, ADirection: TQ3Vec3): Boolean;
+    /// <summary>
+    ///   The remappings of R_RemapShader (not owned; nil: none): RB_BeginSurface draws the shader a shader was remapped
+    ///   to, with the time offset of that one
+    /// </summary>
+    property Remapper: TQ3ShaderRemapper read FRemapper write FRemapper;
   end;
 
 implementation
@@ -379,6 +394,11 @@ begin
   Result := FTextureIds.Count;
 end;
 
+function TQ3Backend.LightForPoint(const APoint: TQ3Vec3; out AAmbient, ADirected, ADirection: TQ3Vec3): Boolean;
+begin
+  Result := FLighting.LightForPoint(APoint, AAmbient, ADirected, ADirection);
+end;
+
 function TQ3Backend.TextureNumber(const AName: AnsiString; ALightmapIndex: Integer;
   const AParams: TQ3TextureParams): Integer;
 var
@@ -436,6 +456,7 @@ begin
   FTextures := ATextures;
   FTessShader := -1;
   FTessEntry := Default(TQ3ShaderEntry);
+  FTessTimeOffset := 0;
 end;
 
 function TQ3Backend.StageParams(const ABundle: TQ3TextureBundle): TQ3TextureParams;
@@ -639,15 +660,25 @@ begin
 end;
 
 procedure TQ3Backend.BeginSurface(AShader, AFogNumber: Integer);
+var
+  LShader: Integer;
 begin
   FTess.NumIndexes := 0;
   FTess.NumVertexes := 0;
   // will be ORed in by the surface functions
   FDlightBits := 0;
-  FTessShader := AShader;
-  FTessEntry := FShaders.GetEntry(AShader);
+  // shader->remappedShader: the state is the one of the shader it was remapped to
+  LShader := AShader;
+  FTessTimeOffset := 0;
+  if Assigned(FRemapper) then
+  begin
+    LShader := FRemapper.RemappedShader(AShader);
+    FTessTimeOffset := FRemapper.TimeOffset(LShader);
+  end;
+  FTessShader := LShader;
+  FTessEntry := FShaders.GetEntry(LShader);
   FTessFog := AFogNumber;
-  FTessShaderTime := FFloatTime;
+  FTessShaderTime := FFloatTime - FTessTimeOffset;
   if (FTessEntry.Data.ClampTime <> 0) and (FTessShaderTime >= FTessEntry.Data.ClampTime) then
     FTessShaderTime := FTessEntry.Data.ClampTime;
 end;
@@ -1420,7 +1451,8 @@ begin
             FCurrentEntity := Default(TQ3RefEntity);
           FCurrentEntityWorld := False;
           FFloatTime := LOriginalTime - FCurrentEntity.ShaderTime;
-          FTessShaderTime := FFloatTime;
+          // the shader time again, otherwise the image animations start from the wrong frame
+          FTessShaderTime := FFloatTime - FTessTimeOffset;
           TQ3ViewSetup.RotateForEntity(FCurrentEntity, FView, FOrientation);
           // only the models are lit (R_AddMD3Surfaces): without it their vertexes come out black
           FEntityLight := Default(TQ3EntityShading);
@@ -1436,7 +1468,7 @@ begin
           FCurrentEntity := Default(TQ3RefEntity);
           FFloatTime := LOriginalTime;
           FOrientation := FView.World;
-          FTessShaderTime := FFloatTime;
+          FTessShaderTime := FFloatTime - FTessTimeOffset;
         end;
         FTessellator.SetEntityOrientation(FOrientation);
         TransformDlights;
