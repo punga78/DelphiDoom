@@ -34,9 +34,7 @@ interface
 uses
   d_delphi,
   tables,
-{$IFNDEF OPENGL}
   DelphiDoom.Engine.Texture.Item,
-{$ENDIF}
 // Some more or less basic data types
 // we depend on.
   m_fixed,
@@ -863,9 +861,8 @@ type
 
     // All the patches[patchcount]
     //  are drawn back to front into the cached texture.
-{$IFNDEF OPENGL}
+    // Declared in both renderers (issue #252): only the software one fills it
     texture32: PTexture;  // JVAL: External texture reference
-{$ENDIF}
     patchcount: smallint;
     patches: array[0..0] of texpatch_t;
   end;
@@ -879,9 +876,8 @@ type
     name: char8_t;
     width: smallint;  // Optional ?? JVAL SOS maybe removed?
     height: smallint;
-{$IFNDEF OPENGL}
+    // Declared in both renderers (issue #252): only the software one fills it
     flat32: PTexture; // External texture reference
-{$ENDIF}
     terraintype: integer; // JVAL: 9 December 2007, Added terrain types
     translation: integer;
     lump: integer;
