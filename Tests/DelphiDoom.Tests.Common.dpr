@@ -41,7 +41,15 @@ uses
   DelphiDoom.Tests.Common.ConfigurationLocations in 'Source\DelphiDoom.Tests.Common.ConfigurationLocations.pas',
   DelphiDoom.Tests.Common.TextFormatter in 'Source\DelphiDoom.Tests.Common.TextFormatter.pas',
   DelphiDoom.Tests.Common.ConsolePrinter in 'Source\DelphiDoom.Tests.Common.ConsolePrinter.pas',
-  DelphiDoom.Tests.Common.TextFileWriter in 'Source\DelphiDoom.Tests.Common.TextFileWriter.pas';
+  DelphiDoom.Tests.Common.TextFileWriter in 'Source\DelphiDoom.Tests.Common.TextFileWriter.pas',
+  DelphiDoom.Tests.Common.Conversions in 'Source\DelphiDoom.Tests.Common.Conversions.pas',
+  DelphiDoom.Tests.Common.Words in 'Source\DelphiDoom.Tests.Common.Words.pas',
+  DelphiDoom.Tests.Common.Memory in 'Source\DelphiDoom.Tests.Common.Memory.pas',
+  DelphiDoom.Tests.Common.Lists in 'Source\DelphiDoom.Tests.Common.Lists.pas',
+  DelphiDoom.Tests.Common.FakeStrings in 'Source\DelphiDoom.Tests.Common.FakeStrings.pas',
+  DelphiDoom.Tests.Common.Strings in 'Source\DelphiDoom.Tests.Common.Strings.pas',
+  DelphiDoom.Tests.Common.Streams in 'Source\DelphiDoom.Tests.Common.Streams.pas',
+  DelphiDoom.Tests.Common.Files in 'Source\DelphiDoom.Tests.Common.Files.pas';
 
 var
   Runner: ITestRunner;

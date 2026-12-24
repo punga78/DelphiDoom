@@ -2455,6 +2455,8 @@ function TCachedFile.Write(const ABuffer; ACount: Integer): Integer;
 begin
   FPosition := Inherited Seek(FPosition, sFromBeginning);
   result := Inherited Write(ABuffer, ACount);
+  // the bytes of the read buffer may be the ones just overwritten
+  ResetBuffer;
   FPosition := FPosition + result;
   if FSize < FPosition then
     FSize := FPosition;
@@ -3004,8 +3006,11 @@ end;
 constructor TDLimitNumberList.CreateLimited(const AV: Integer);
 begin
   inherited Create;
-  if AV > 0 then // ?
-    FLimit := AV;
+  // the inherited constructor is the one of TDNumberList: the limit is set here in both cases
+  if AV > 0 then
+    FLimit := AV
+  else
+    FLimit := MAXINT;
 end;
 
 //==============================================================================
@@ -3351,9 +3356,14 @@ end;
 procedure TDHashNumberList.Put(AIndex: Integer; const AValue: integer);
 begin
   Inherited Put(AIndex, AValue);
+  // Add calls Put before the count grows: the neighbours are the ones of AIndex, not the last two items
   if FSorted then
-    if fnumitems > 1 then
-      FSorted := fList[fNumItems - 1] >= fList[fNumItems - 2];
+  begin
+    if AIndex > 0 then
+      FSorted := FList[AIndex] >= FList[AIndex - 1];
+    if FSorted and (AIndex < FNumItems - 1) then
+      FSorted := FList[AIndex] <= FList[AIndex + 1];
+  end;
   FHash[AValue and (NLHASHSIZE - 1)] := AIndex;
 end;
 

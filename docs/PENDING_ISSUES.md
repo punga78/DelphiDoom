@@ -380,3 +380,12 @@ Piano e stato delle fette: `docs\OPENGL_PIANO.md`; dettaglio di ogni fetta e num
 - **`ApplyContactForces`** di `idPhysics_AF::Evaluate` (la forza dei contatti sulle altre entita'), `forcePushable` e il corpo master: non portati.
 - **Senza oracolo**: l'uso della velocita' di spinta dentro `Evaluate` (letto dal sorgente), la spinta dei ragdoll nel gioco (`D3Game.PushedFigures`, mappa sintetica), il gib e `DropAFs` (`D3Game.Gibs`, attesi dal sorgente); nessuna prova sui dati veri di un cadavere spinto da una porta di `mars_city1` (proposta: in `MarsCityPushables` uccidere lo zombi di T25 senza portarlo sotto -20, lasciarlo a riposo e chiudere `level2left`, a Win32 e Win64: prima figura vera di piu' corpi sotto un pusher); il gib sui dati veri provato solo a Win32 in `Doom3 -headless` (proposta: un caso in `MarsCityHeadShot` con lo zombi sotto -20, i 9 pezzi e la rimozione dopo 4 s).
 - **`TD3SyntheticData.DECLS` senza `func_static`**: un `func_static` delle mappe sintetiche di `TD3GameComposition` non e' un `idStaticEntity` nel clip (`PushedFigures` e `Gibs` usano come muro una porta chiusa).
+## #270 — difetti di `d_delphi` trovati scrivendo i test (2026-12-24)
+
+Corretti: `TDLimitNumberList.CreateLimited` con limite non positivo (violazione di accesso alla prima `Add`), `TDHashNumberList.Put` (l'ordine era controllato sugli ultimi due elementi prima di quello aggiunto, `Sort` poteva non ordinare), `TCachedFile.Write` (le letture successive davano i byte vecchi del buffer). Conservati, con test che li fissano:
+
+- **`TFile.Read`/`Write`/`Seek`/`Size`/`Position`**: `FIOResult := IOResult` chiama il metodo `TDStream.IOResult` e non quello del runtime, quindi `TFile.IOResult` non riporta mai un errore, che resta in `System.IOResult` (una lettura o scrittura fallita da' anche un conteggio non definito). Non corretto: chi oggi riceve l'errore come eccezione alla chiusura lo perderebbe in silenzio; va deciso insieme ai chiamanti (salvataggi).
+- **`PascalText`**: un CR LF gia' presente nel testo sparisce (restano solo i LF isolati). La usano i dialoghi di Strife: correggerlo cambia il testo mostrato.
+- **`TDStringList.Put`** ignora l'indice 0 (gia' noto, `docs\PIANO_TUTTO_A_CLASSI.md`).
+- **`trimproc`/`trimprocU`** con spazi in testa leggono oltre la fine della stringa (il risultato e' giusto); nessun test lo puo' far fallire in modo deterministico.
+- **`wordstolist`** ripulisce le parole chiuse da un separatore e non l'ultima.
