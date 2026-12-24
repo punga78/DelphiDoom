@@ -1,0 +1,15 @@
+# name|search list (D = folder, number = checksum of a pak)|restart checksums|game pak checksum
+ordered|D 10 20 30|10 20 30|7
+reversed|D 30 20 10|10 20 30|7
+extrapaks|5 10 6 20|10 20|0
+folders|20 D 10 D|10 20|3
+earlyout|10 30 20|10|1
+shuffle|D 3 1 4 D 5 9 2 6|1 2 3 4 5 6|9
+shufflelast|2 3 1|1 2 3|0
+duplicatewanted|10 10 20|10 10 20|0
+duplicatepak|10 10|10|0
+nothing|D 10 20||5
+notinstalled|30|40|0
+lastoutoforder|D 20|10 20|0
+partial|10 20|10 30|0
+emptylist||10|0

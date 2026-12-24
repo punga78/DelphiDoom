@@ -14,14 +14,14 @@ unit DelphiDoom.Wad.Fs.PureServer.Intf;
 interface
 
 uses
-  DelphiDoom.Wad.Fs.Types, DelphiDoom.Wad.Fs.Intf;
+  DelphiDoom.Wad.Fs.Types, DelphiDoom.Wad.Fs.Intf, DelphiDoom.Wad.Fs.SearchArrangement.Intf;
 
 type
   /// <summary>
   ///   The pure server lock: the list of paks a client may read from (the ones that a server and its clients
   ///   share, in the same order), the game code pak (the checksum of the pak that holds the game code, which the
   ///   original reads from the loaded DLL: here the caller gives it) and the restart checksums. Not ported: the paks
-  ///   that were just downloaded (<c>isNew</c>), and the restart itself (the use of the restart checksums by <c>Startup</c>).
+  ///   that were just downloaded (<c>isNew</c>).
   /// </summary>
   IGamePureServer = interface
     ['{E4B07C25-6D13-48A9-95F1-0C3A7D82E6B4}']
@@ -75,6 +75,13 @@ type
     ///   is added to <c>RestartAddonChecksums</c> (it has to be searched to be marked pure)
     /// </summary>
     procedure SetRestartChecksums(const AChecksums: TArray<Cardinal>; AGamePakChecksum: Cardinal);
+    /// <summary>
+    ///   The restart in pure mode, after the file system has been restarted: the search list takes the order of the
+    ///   restart checksums, the lock is made of those paks and the code pak of the restart becomes the loaded one;
+    ///   the restart list is used up. Nothing happens when the list is empty. <c>EGameFsException</c> when the
+    ///   order cannot be reached (a fatal error in the original): nothing changes
+    /// </summary>
+    procedure ApplyRestartChecksums(const ASearch: IGameSearchArrangement);
     /// <summary>
     /// Checksums stored by SetRestartChecksums, in order.
     /// </summary>

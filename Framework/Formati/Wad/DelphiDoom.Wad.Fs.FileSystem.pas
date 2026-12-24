@@ -25,7 +25,7 @@ interface
 
 uses
   System.SysUtils, System.Classes, System.Generics.Collections, DelphiDoom.Wad.Fs.Types,
-  DelphiDoom.Wad.Fs.Intf, DelphiDoom.Wad.Fs.Search.Intf,
+  DelphiDoom.Wad.Fs.Intf, DelphiDoom.Wad.Fs.Search.Intf, DelphiDoom.Wad.Fs.SearchArrangement.Intf,
   DelphiDoom.Wad.GameSearchFilter.Intf, DelphiDoom.Wad.Fs.GameFolder.Intf;
 
 type
@@ -37,11 +37,13 @@ type
   ///   injected. Writing is <c>TGameFileWriter</c>, the pure server <c>TGamePureServer</c>, ListMods
   ///   <c>TGameModLister</c> (they read the game folder and the paks through <c>IGameFileSystemInspector</c>, which
   ///   this class implements); an addon pak is read (<c>TGameAddonParser</c>) and the addons asked for by
-  ///   checksum, and the paks they depend on, stay in the search list. Not ported: fs_copyfiles, the restart
-  ///   in pure mode (restartChecksums), binary.conf, the journal, the keys, FindDLL and the download of paks.
+  ///   checksum, and the paks they depend on, stay in the search list. The order of the restart in pure mode
+  ///   (restartChecksums) is applied by <c>TGamePureServer.ApplyRestartChecksums</c> through
+  ///   <c>IGameSearchArrangement</c>. Not ported: fs_copyfiles, binary.conf, the journal, the keys, FindDLL and
+  ///   the download of paks.
   /// </summary>
   TGameFileSystem = class(TInterfacedObject, IGameFileSystem, IGameFileSystemInspector, IGameSearchControl,
-    IGameFolderSelection)
+    IGameSearchArrangement, IGameFolderSelection)
   strict private
     type
       TSearchEntry = record
@@ -181,6 +183,11 @@ type
     procedure SetFilter(const AFilter: IGameSearchFilter);
     /// <summary>IGameSearchControl.ReorderPacks</summary>
     function ReorderPacks(const AChecksums: TArray<Integer>): Boolean;
+    /// <summary>IGameSearchArrangement.SearchSlotPacks</summary>
+    /// <remarks>Raises EGameFsException before Startup.</remarks>
+    function SearchSlotPacks: TArray<IGamePack>;
+    /// <summary>IGameSearchArrangement.ArrangeSearch</summary>
+    procedure ArrangeSearch(const AOrder: TArray<Integer>);
     /// <summary>IGameFolderSelection.SelectedGame</summary>
     function SelectedGame: string;
     /// <summary>IGameFolderSelection.SelectGame</summary>
@@ -195,6 +202,7 @@ uses
 const
   SNotInitialized = 'Filesystem call made without initialization';
   SEmptyName = 'TGameFileSystem.ReadFile with empty name';
+  SBadArrangement = 'TGameFileSystem.ArrangeSearch: the order is not a permutation of the search list';
 
 { TGameFileSystem }
 
@@ -755,6 +763,44 @@ begin
         Inc(LInsert);
         Break;
       end;
+end;
+
+function TGameFileSystem.SearchSlotPacks: TArray<IGamePack>;
+var
+  LIndex: Integer;
+begin
+  EnsureInitialized;
+  SetLength(Result, FSearch.Count);
+  for LIndex := 0 to FSearch.Count - 1 do
+    Result[LIndex] := FSearch[LIndex].Pack;
+end;
+
+procedure TGameFileSystem.ArrangeSearch(const AOrder: TArray<Integer>);
+var
+  LArranged: TList<TSearchEntry>;
+  LSeen: TArray<Boolean>;
+  LPosition: Integer;
+begin
+  EnsureInitialized;
+  if Length(AOrder) <> FSearch.Count then
+    raise EGameFsException.Create(SBadArrangement);
+  SetLength(LSeen, FSearch.Count);
+  LArranged := TList<TSearchEntry>.Create;
+  try
+    for LPosition in AOrder do
+    begin
+      if (LPosition < 0) or (LPosition >= FSearch.Count) or LSeen[LPosition] then
+        raise EGameFsException.Create(SBadArrangement);
+      LSeen[LPosition] := True;
+      LArranged.Add(FSearch[LPosition]);
+    end;
+    FSearch.Clear;
+    FSearch.AddRange(LArranged);
+    FStartupOrder.Clear;
+    FStartupOrder.AddRange(LArranged);
+  finally
+    LArranged.Free;
+  end;
 end;
 
 function TGameFileSystem.SelectedGame: string;

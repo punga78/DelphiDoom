@@ -49,6 +49,8 @@ uses
   DelphiDoom.Wad.Fs.PureServer.Intf in '..\Framework\Formati\Wad\DelphiDoom.Wad.Fs.PureServer.Intf.pas',
   DelphiDoom.Wad.Fs.ModLister in '..\Framework\Formati\Wad\DelphiDoom.Wad.Fs.ModLister.pas',
   DelphiDoom.Wad.Fs.PackStatus in '..\Framework\Formati\Wad\DelphiDoom.Wad.Fs.PackStatus.pas',
+  DelphiDoom.Wad.Fs.PureRestartOrder in '..\Framework\Formati\Wad\DelphiDoom.Wad.Fs.PureRestartOrder.pas',
+  DelphiDoom.Wad.Fs.SearchArrangement.Intf in '..\Framework\Formati\Wad\DelphiDoom.Wad.Fs.SearchArrangement.Intf.pas',
   DelphiDoom.Wad.Fs.PureServer in '..\Framework\Formati\Wad\DelphiDoom.Wad.Fs.PureServer.pas',
   DelphiDoom.Wad.Fs.Factory in '..\Framework\Formati\Wad\DelphiDoom.Wad.Fs.Factory.pas',
   DelphiDoom.Console.CmdSystem.Types in '..\Framework\Base\Console\DelphiDoom.Console.CmdSystem.Types.pas',
