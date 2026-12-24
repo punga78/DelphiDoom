@@ -64,6 +64,12 @@ type
     /// </summary>
     [Test]
     procedure DovrebbeRiconoscereLaFiguraAttivaCheSiFaAPezzi;
+    /// <summary>
+    ///   A corpse at rest on a lift stands on it (IsGroundClipModel of its contacts) and is carried up with it: the
+    ///   branch of idPush for the entities that stand on the pusher
+    /// </summary>
+    [Test]
+    procedure LAscensoreDovrebbePortareSuIlCadavere;
   end;
 
 implementation
@@ -106,6 +112,11 @@ const
     'ballAndSocketJoint "link" { body1 "arm" body2 "base" anchor ( 3, 0, 0 ) }'#10 +
     '}'#10;
   SDoorKeys = '"angle" "0"'#10'"lip" "-112"'#10'"time" "1"'#10'"no_touch" "1"'#10'"wait" "-1"'#10;
+  // a door that moves up (angle -1) by its height (16) less the lip: a lift of about 64 units in a second
+  SLiftKeys = '"angle" "-1"'#10'"lip" "-48"'#10'"time" "1"'#10'"no_touch" "1"'#10'"wait" "-1"'#10;
+  // the top of the lift at rest and how far it rises: the height of its box plus the lip, less the epsilons
+  LIFT_TOP = 16.0;
+  LIFT_RISE = 64.0;
 
 function BoxBrush(const AHalfX, AHalfY, AHalfZ: Integer): AnsiString;
 
@@ -156,6 +167,9 @@ begin
     '{'#10'"classname" "func_door"'#10'"name" "pfwall1"'#10'"model" "pfwall1"'#10'"wait" "-1"'#10'"origin" "' +
     AnsiString(Format('%.0f 400 64', [WALL_X + 8])) + '"'#10 + BoxBrush(8, 64, 64) + '}'#10 +
     EntityText('ai_ragdoll', 'dead3', '0 -300 40', '') + DoorText('pfdoor3', '-48 -300 33') +
+    EntityText('ai_ragdoll', 'dead4', '250 200 40', '') +
+    '{'#10'"classname" "func_door"'#10'"name" "pflift1"'#10'"model" "pflift1"'#10'"origin" "250 200 8"'#10 +
+    SLiftKeys + BoxBrush(32, 32, 8) + '}'#10 +
     EntityText('ai_gib', 'gib1', '400 200 40', '') + EntityText('ai_ragdoll', 'nogib1', '400 400 40', '') +
     EntityText('ai_plain', 'plain1', '400 -300 40', '');
   FFiles := TIdLibMemoryFileSystem.Create;
@@ -316,6 +330,40 @@ begin
   Assert.IsFalse(LWorld.IsActiveGibbingFigure(AI('plain1')), 'no figure');
   Assert.IsTrue(LWorld.GetBody(AI('gib1')) = (AI('gib1').Ragdoll.Physics as ID3PushBody),
     'the figure is pushed by itself');
+end;
+
+procedure TTestD3GamePushedFigures.LAscensoreDovrebbePortareSuIlCadavere;
+var
+  LDead: TD3AI;
+  LBody: ID3PushBody;
+  LBefore: Single;
+  LIndex: Integer;
+  LBlocked: Boolean;
+begin
+  LDead := AI('dead4');
+  LDead.Damage('damage_test', 1.0);
+  LDead.Damage('damage_test', 2.0);
+  Frames(REST_FRAMES);
+  Assert.IsTrue(LDead.Ragdoll.Physics.IsAtRest, 'at rest');
+  LBefore := LDead.Ragdoll.Physics.GetBody(0).WorldOrigin.Z;
+  Assert.AreEqual(LIFT_TOP + HALF + 1.0, Double(LBefore), 1.5, 'on the lift');
+  LBody := LDead.Ragdoll.Physics as ID3PushBody;
+  Assert.IsTrue(LBody.IsGroundClipModel(Door('pflift1').EntityNumber, 0), 'the lift is under the corpse');
+  Assert.IsTrue(LBody.IsGroundEntity(Door('pflift1').EntityNumber), 'the lift is the ground');
+  LBody := nil;
+  Door('pflift1').Open;
+  LBlocked := False;
+  for LIndex := 1 to FRAMES_TO_OPEN do
+  begin
+    Frames(1);
+    if Door('pflift1').IsBlocked then
+      LBlocked := True;
+  end;
+  Assert.IsTrue(Door('pflift1').MoverState = msPos2, 'the lift is up');
+  Assert.IsFalse(LBlocked, 'the corpse did not block the lift');
+  Assert.AreEqual(Double(LBefore + LIFT_RISE), Double(LDead.Ragdoll.Physics.GetBody(0).WorldOrigin.Z), 3.0,
+    Format('carried up (from %.2f to %.2f)', [LBefore, LDead.Ragdoll.Physics.GetBody(0).WorldOrigin.Z]));
+  Assert.AreEqual(250.0, Double(LDead.Ragdoll.Physics.GetBody(0).WorldOrigin.X), 8.0, 'still on the lift');
 end;
 
 initialization
