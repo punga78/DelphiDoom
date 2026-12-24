@@ -16,6 +16,8 @@
 {******************************************************************************}
 unit DelphiDoom.DoomScript.Thread;
 
+{$I DelphiDoom.DoomScript.inc}
+
 {$Q-}
 {$R-}
 
@@ -47,6 +49,8 @@ type
     FWaitingForThread: TDoomScriptThread;
     FWaitingFor: Integer;
     FWaitingUntil: Integer;
+    FHolder: TObject;
+    function GetIsManualDelete: Boolean;
     procedure Init;
     procedure DebugCreate;
   public
@@ -247,6 +251,13 @@ type
     property CreationTime: Integer read FCreationTime;
     /// <summary>True after <c>ManualControl</c>: the owner runs the thread, the queue does not.</summary>
     property IsManualControl: Boolean read FManualControl;
+    /// <summary>True after <c>ManualDelete</c>: the thread does not remove itself when it ends.</summary>
+    property IsManualDelete: Boolean read GetIsManualDelete;
+    /// <summary>
+    ///   The object of the host that runs and frees the thread (not in the original, not saved): nil for a thread
+    ///   made by the machine, as every thread of a restore is, until a host takes it
+    /// </summary>
+    property Holder: TObject read FHolder write FHolder;
     /// <summary>The entity handle the thread waits for, DS_ENTITYNUM_NONE if none.</summary>
     property WaitingFor: Integer read FWaitingFor;
     /// <summary>The host time (milliseconds) the thread waits for, 0 if it waits for no time.</summary>
@@ -385,6 +396,11 @@ end;
 procedure TDoomScriptThread.ManualDelete;
 begin
   FInterpreter.TerminateOnExit := False;
+end;
+
+function TDoomScriptThread.GetIsManualDelete: Boolean;
+begin
+  Result := not FInterpreter.TerminateOnExit;
 end;
 
 procedure TDoomScriptThread.Save(const AStream: TStream; const AWriteObject: TDoomScriptWriteObject);

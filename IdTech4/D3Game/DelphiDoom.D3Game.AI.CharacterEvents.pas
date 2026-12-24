@@ -5,7 +5,7 @@
 {                                                                              }
 {  Port of Doom 3 (id Software): game\ai\AI_events.cpp (Event_SetTalkTarget,   }
 {  Event_GetTalkTarget, Event_WakeOnFlashlight,                                }
-{  Event_GetReachableEntityPosition).                                          }
+{  Event_GetReachableEntityPosition, Event_GetAngles).                         }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -29,9 +29,9 @@ uses
 type
   /// <summary>
   ///   The events of <c>idAI</c> that the scripts of the characters and of the monsters call at the start or to
-  ///   follow someone: <c>setTalkTarget</c>, <c>getTalkTarget</c>, <c>wakeOnFlashlight</c> and
-  ///   <c>getReachableEntityPosition</c>. In a world that is not a game they answer as the original does without
-  ///   navigation.
+  ///   follow someone: <c>setTalkTarget</c>, <c>getTalkTarget</c>, <c>wakeOnFlashlight</c>,
+  ///   <c>getReachableEntityPosition</c> and <c>getAngles</c> (the current yaw). In a world that is not a game they
+  ///   answer as the original does without navigation.
   /// </summary>
   TD3AICharacterEvents = class sealed
   public
@@ -101,6 +101,16 @@ begin
       if Assigned(TD3AI(ATarget).Enemy) then
         LPosition := TD3AI(ATarget).Enemy.ReachableEntityPosition(TD3AI(ATarget).EntityFromArg(AArgs[0]));
       LThreads.ReturnVector(LPosition);
+    end);
+  AType.AddEvent(ARegistry.Define('getAngles', '', 'v'),
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    var
+      LThreads: ID3ScriptThreads;
+    begin
+      // idAI::Event_GetAngles: the yaw the AI faces, not the axis of its physics
+      LThreads := LGame.GetScriptThreads;
+      if Assigned(LThreads) then
+        LThreads.ReturnVector(TIdVec3.Create(0, TD3AI(ATarget).Turning.CurrentYaw, 0));
     end);
 end;
 

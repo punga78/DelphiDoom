@@ -27,7 +27,7 @@ interface
 
 uses
   System.SysUtils, System.Generics.Collections, DelphiDoom.IdLib.Containers.HashIndex,
-  DelphiDoom.IdLib.Containers.LinkList, DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.Types,
+  DelphiDoom.IdLib.Containers.LinkList, DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.Types, DelphiDoom.Geometry.Bounds,
   DelphiDoom.IdLib.Math.Random, DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.ClassSystem,
   DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Clip,
   DelphiDoom.D3Game.NightmareCVar.Intf, DelphiDoom.D3Game.SoundShaders.Intf, DelphiDoom.D3Game.ScriptClock.Intf,
@@ -153,6 +153,7 @@ type
     FFirstFreeIndex: Integer;
     FSpawnCount: Integer;
     FMapSpawnCount: Integer;
+    FRestorableSpawnCount: Integer;
     FInCinematic: Boolean;
     FSkipCinematic: Boolean;
     FCamera: TD3Camera;
@@ -343,6 +344,8 @@ type
     function GetActorScripts: ID3ActorScripts;
     /// <summary>idGameLocal::GetAAS( name ); nil with no navigation</summary>
     function FindAas(const AName: AnsiString): IAasNavigator;
+    /// <summary>idGameLocal::SetAASAreaState; nothing with no navigation</summary>
+    procedure SetAasAreaState(const ABounds: TGeoBounds; const AAreaContents: Integer; const AClosed: Boolean);
     /// <summary>
     ///   idGameLocal::ProjectDecal (g_decals is on): the angle (a random one if 0, drawn even with no render world),
     ///   then the square of TD3DecalWinding projected on the world at the time of the game
@@ -542,6 +545,12 @@ type
     property SpawnCount: Integer read FSpawnCount write FSpawnCount;
     /// <summary>gameLocal.mapSpawnCount</summary>
     property MapSpawnCount: Integer read FMapSpawnCount;
+    /// <summary>
+    ///   The spawn count when the map was populated (its events served) and the player spawned: an entity with a
+    ///   spawn id from this on was born later and is not in the map that a restore populates again (not in the
+    ///   original, whose restore makes every object of the save)
+    /// </summary>
+    property RestorableSpawnCount: Integer read FRestorableSpawnCount;
     /// <summary>gameLocal.spawnedEntities</summary>
     property SpawnedEntities: TIdLinkList<TD3Entity> read FSpawnedEntities;
     /// <summary>gameLocal.activeEntities</summary>
@@ -617,7 +626,7 @@ implementation
 
 uses
   DelphiDoom.IdLib.Text.Strings, DelphiDoom.MathCore.Float.Conversions, DelphiDoom.Geometry.Vec3,
-  DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.Mat3, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Decal.Types,
+  DelphiDoom.Geometry.Mat3, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Decal.Types,
   DelphiDoom.D3Render.Decals.Intf, DelphiDoom.IdLib.Math.Math, DelphiDoom.D3Game.Player, DelphiDoom.D3Game.ViewFov,
   DelphiDoom.D3Game.DecalWinding, DelphiDoom.Geometry.TraceModel,
   DelphiDoom.Collision.Types, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.ClipConvert,
@@ -676,6 +685,7 @@ begin
   FillChar(FSpawnIds, SizeOf(FSpawnIds), $FF);
   FEntityHash.Clear(1024, D3_MAX_GENTITIES);
   FSpawnCount := D3_INITIAL_SPAWN_COUNT;
+  FRestorableSpawnCount := D3_INITIAL_SPAWN_COUNT;
 end;
 
 destructor TD3GameLocal.Destroy;
@@ -1045,6 +1055,13 @@ begin
     Result := nil;
 end;
 
+procedure TD3GameLocal.SetAasAreaState(const ABounds: TGeoBounds; const AAreaContents: Integer;
+  const AClosed: Boolean);
+begin
+  if Assigned(FServices.AasMaps) then
+    FServices.AasMaps.SetAreaState(ABounds, AAreaContents, AClosed);
+end;
+
 function TD3GameLocal.GetAasMaps: ID3AasMaps;
 begin
   Result := FServices.AasMaps;
@@ -1209,6 +1226,7 @@ begin
   // move up to make sure the player is at least an epsilon above the floor
   LOrigin.Z := LOrigin.Z + 4.0 + D3_CM_BOX_EPSILON;
   TD3Player(Result).SpawnToPoint(LOrigin, TIdRotationConversions.MatToAngles(LSpot.GetPhysics.GetAxis));
+  FRestorableSpawnCount := FSpawnCount;
 end;
 
 function TD3GameLocal.GetPersistentPlayerInfo(const AClientNum: Integer): TIdDict;
@@ -1263,6 +1281,7 @@ begin
   FillChar(FEntities, SizeOf(FEntities), 0);
   FillChar(FSpawnIds, SizeOf(FSpawnIds), $FF);
   FSpawnCount := D3_INITIAL_SPAWN_COUNT;
+  FRestorableSpawnCount := D3_INITIAL_SPAWN_COUNT;
 
   FSpawnedEntities.Clear;
   FActiveEntities.Clear;
@@ -1675,6 +1694,8 @@ begin
   // before the physics are run so entities can bind correctly
   Printf(SProcessingEvents);
   FServices.MapSteps.ServiceEvents;
+  // the entities that a restore over this map finds again (SpawnPlayer adds the player and what it spawns)
+  FRestorableSpawnCount := FSpawnCount;
   // InitFromNewMap: the map is up, gamestate = GAMESTATE_ACTIVE
   FStartup := False;
 end;

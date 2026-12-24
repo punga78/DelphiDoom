@@ -4,9 +4,9 @@
 {                                                                              }
 {  Port of Doom 3 (id Software): game\Weapon.cpp (the muzzle flash render      }
 {  lights of GetWeaponDef, UpdateFlashPosition, MuzzleFlashLight, the removal  }
-{  and the update of PresentWeapon, the free of Clear). Only the lights: the   }
-{  muzzle flash models, the gui light, the nozzle glow and AlertMonsters of a  }
-{  flashlight are not ported.                                                  }
+{  and the update of PresentWeapon, the free of Clear, the traces of           }
+{  AlertMonsters, Event_SetLightParm, the lights of Save and Restore). The     }
+{  muzzle flash models, the gui light and the nozzle glow are not ported.      }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -26,7 +26,7 @@ interface
 
 uses
   DelphiDoom.Scanner.IdDict, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Defs.Intf,
-  DelphiDoom.D3Game.Missile.Intf, DelphiDoom.D3Game.WeaponFlash.Types;
+  DelphiDoom.D3Game.Missile.Intf, DelphiDoom.D3Game.WeaponFlash.Types, DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
@@ -73,6 +73,33 @@ type
     /// </summary>
     procedure Present(const ADefs: ID3RenderDefs; const AHidden, ALightOn: Boolean; const ATime: Integer;
       const APlacement: TD3FlashPlacement);
+    /// <summary>The <c>flashlight( 0 )</c> of idWeapon::Event_Flashlight: the light goes at the next present</summary>
+    procedure EndFlash;
+    /// <summary>
+    ///   idWeapon::Event_SetLightParm: the shader parm of the two lights (an index out of 0..11 is the caller's
+    ///   error)
+    /// </summary>
+    procedure SetLightParm(const AIndex: Integer; const AValue: Single);
+    /// <summary>idWeapon::Event_GetLightParm: the shader parm of the light of the view</summary>
+    function GetLightParm(const AIndex: Integer): Single;
+    /// <summary>
+    ///   One of the two traces of idWeapon::AlertMonsters from the light of the view (<c>CONTENTS_OPAQUE |
+    ///   MASK_SHOT_RENDERMODEL | CONTENTS_FLASHLIGHT_TRIGGER</c>, passing the owner): 0 to the target of the light, 1
+    ///   to the same point jittered along its right and up vectors by <c>idMath::Sin16</c> of the time
+    /// </summary>
+    function AlertTrace(const AIndex, ATime: Integer; const AOwner: TObject): TD3ShotTrace;
+    /// <summary>
+    ///   The part of idWeapon::Save of the flash that a shot or the flashlight changes: muzzleFlashEnd, whether the
+    ///   two lights are in the render world (muzzleFlashHandle, worldMuzzleFlashHandle) and then their place, axis
+    ///   and shader parms (WriteRenderLight; also a parm of Event_SetLightParm). The rest of the lights, flashTime
+    ///   and the ids come from the weapon def again
+    /// </summary>
+    procedure SaveTo(const ASave: ID3SaveGame);
+    /// <summary>
+    ///   The restore of <c>SaveTo</c> after the weapon def was read again: the lights that were on are added to the
+    ///   render world (<c>ADefs</c> nil: there is none, the handles stay off)
+    /// </summary>
+    procedure RestoreFrom(const ARestore: ID3RestoreGame; const ADefs: ID3RenderDefs);
     /// <summary>muzzleFlashHandle (-1: off)</summary>
     property MuzzleFlashHandle: Integer read FMuzzleFlashHandle;
     /// <summary>The definitions added to the render world (a count for the summaries, not in the original)</summary>
@@ -85,7 +112,7 @@ implementation
 
 uses
   System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Math, DelphiDoom.MathCore.Float.Mat3,
-  DelphiDoom.Collision.Types,
+  DelphiDoom.Collision.Types, DelphiDoom.Geometry.Vec3,
   DelphiDoom.D3Game.Types, DelphiDoom.D3Game.ClipConvert;
 
 const
@@ -172,6 +199,54 @@ begin
   FWorldMuzzleFlash := Default(TD3RenderLightParms);
   FFlashTime := 250;
   FMuzzleFlashEnd := 0;
+end;
+
+procedure TD3WeaponFlashLight.SaveTo(const ASave: ID3SaveGame);
+
+  procedure SaveLight(const AParms: TD3RenderLightParms);
+  var
+    LParm: Integer;
+  begin
+    ASave.WriteVec3(TD3ClipConvert.ToId(AParms.Origin));
+    ASave.WriteMat3(TD3ClipConvert.ToId(AParms.Axis));
+    for LParm := Low(AParms.ShaderParms) to High(AParms.ShaderParms) do
+      ASave.WriteFloat(AParms.ShaderParms[LParm]);
+  end;
+
+begin
+  ASave.WriteInt(FMuzzleFlashEnd);
+  ASave.WriteBool(FMuzzleFlashHandle <> -1);
+  // the time offset and the diversity of the last shot, and where the lights were put
+  SaveLight(FMuzzleFlash);
+  SaveLight(FWorldMuzzleFlash);
+end;
+
+procedure TD3WeaponFlashLight.RestoreFrom(const ARestore: ID3RestoreGame; const ADefs: ID3RenderDefs);
+
+  procedure RestoreLight(var AParms: TD3RenderLightParms);
+  var
+    LParm: Integer;
+  begin
+    AParms.Origin := TD3ClipConvert.ToGeo(ARestore.ReadVec3);
+    AParms.Axis := TD3ClipConvert.ToGeo(ARestore.ReadMat3);
+    for LParm := Low(AParms.ShaderParms) to High(AParms.ShaderParms) do
+      AParms.ShaderParms[LParm] := ARestore.ReadFloat;
+  end;
+
+var
+  LOn: Boolean;
+begin
+  FMuzzleFlashEnd := ARestore.ReadInt;
+  LOn := ARestore.ReadBool;
+  RestoreLight(FMuzzleFlash);
+  RestoreLight(FWorldMuzzleFlash);
+  // the weapon of the map populated again has no light in the render world
+  if LOn and Assigned(ADefs) and (FMuzzleFlashHandle = -1) then
+  begin
+    FMuzzleFlashHandle := ADefs.AddLightDef(FMuzzleFlash);
+    FWorldMuzzleFlashHandle := ADefs.AddLightDef(FWorldMuzzleFlash);
+    Inc(FAdded, 2);
+  end;
 end;
 
 procedure TD3WeaponFlashLight.UpdateFlashPosition(const APlacement: TD3FlashPlacement);
@@ -264,6 +339,46 @@ begin
     ADefs.UpdateLightDef(FMuzzleFlashHandle, FMuzzleFlash);
     ADefs.UpdateLightDef(FWorldMuzzleFlashHandle, FWorldMuzzleFlash);
   end;
+end;
+
+procedure TD3WeaponFlashLight.EndFlash;
+begin
+  FMuzzleFlashEnd := 0;
+end;
+
+procedure TD3WeaponFlashLight.SetLightParm(const AIndex: Integer; const AValue: Single);
+begin
+  FMuzzleFlash.ShaderParms[AIndex] := AValue;
+  FWorldMuzzleFlash.ShaderParms[AIndex] := AValue;
+end;
+
+function TD3WeaponFlashLight.GetLightParm(const AIndex: Integer): Single;
+begin
+  Result := FMuzzleFlash.ShaderParms[AIndex];
+end;
+
+function TD3WeaponFlashLight.AlertTrace(const AIndex, ATime: Integer; const AOwner: TObject): TD3ShotTrace;
+const
+  MASK_FLASHLIGHT = CONTENTS_OPAQUE or MASK_SHOT_RENDERMODEL or CONTENTS_FLASHLIGHT_TRIGGER;
+  JITTER_RIGHT: Single = 31.34;
+  JITTER_UP: Single = 12.17;
+var
+  LOrigin: TIdVec3;
+  LAxis: TIdMat3;
+  LEnd: TIdVec3;
+  LSeconds: Single;
+begin
+  LOrigin := TD3ClipConvert.ToId(FMuzzleFlash.Origin);
+  LAxis := TD3ClipConvert.ToId(FMuzzleFlash.Axis);
+  LEnd := LOrigin + LAxis * TD3ClipConvert.ToId(FMuzzleFlash.Target);
+  if AIndex <> 0 then
+  begin
+    // jitter the trace to try to catch cases where a trace down the center doesn't hit the monster
+    LSeconds := ATime * MS_TO_SEC;
+    LEnd := LEnd + LAxis * TD3ClipConvert.ToId(FMuzzleFlash.Right) * TIdMath.Sin16(LSeconds * JITTER_RIGHT);
+    LEnd := LEnd + LAxis * TD3ClipConvert.ToId(FMuzzleFlash.Up) * TIdMath.Sin16(LSeconds * JITTER_UP);
+  end;
+  Result := FShotWorld.Translation(LOrigin, LEnd, nil, TIdMat3.Identity, MASK_FLASHLIGHT, AOwner);
 end;
 
 end.

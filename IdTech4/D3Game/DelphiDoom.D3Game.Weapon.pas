@@ -79,6 +79,7 @@ type
     FPlayerViewAxis: TIdMat3;
     function RenderDefs: ID3RenderDefs;
     function FlashPlacement: TD3FlashPlacement;
+    procedure CheckLightParm(const AParm: Integer);
     procedure CreateFire;
     procedure InitWorldModel(const ADef: TIdDict);
     procedure ResetShaderParms;
@@ -214,6 +215,22 @@ type
     procedure EventNext;
     /// <summary>Event_AllowDrop</summary>
     procedure EventAllowDrop(const AAllow: Boolean);
+    /// <summary>
+    ///   Event_Flashlight: on, lightOn and the light at once (MuzzleFlashLight); off, the light goes at the next
+    ///   present
+    /// </summary>
+    procedure EventFlashlight(const AEnable: Boolean);
+    /// <summary>Event_GetLightParm: a parm out of 0..11 is an error of the game</summary>
+    function EventGetLightParm(const AParm: Integer): Single;
+    /// <summary>Event_SetLightParm: the parm of the two muzzle flash lights</summary>
+    procedure EventSetLightParm(const AParm: Integer; const AValue: Single);
+    /// <summary>Event_SetLightParms: the color and alpha of the two muzzle flash lights</summary>
+    procedure EventSetLightParms(const ARed, AGreen, ABlue, AAlpha: Single);
+    /// <summary>
+    ///   idWeapon::AlertMonsters: the two traces of the flashlight; an entity hit is touched by the light (an idAI
+    ///   wakes, an idTrigger is touched by the owner)
+    /// </summary>
+    procedure AlertMonstersWithFlashlight;
     /// <summary>The script states</summary>
     property Script: TD3WeaponScript read FScript;
     /// <summary>The fire and the ammo</summary>
@@ -242,7 +259,8 @@ uses
   System.SysUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds,
   DelphiDoom.IdLib.Math.Math, DelphiDoom.Models.Anim.Blend.Types,
   DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Missile.Intf, DelphiDoom.D3Game.Weapon.Intf,
-  DelphiDoom.D3Game.ShotWorld, DelphiDoom.D3Game.PlayerGame.Intf, DelphiDoom.D3Game.AIAlert;
+  DelphiDoom.D3Game.ShotWorld, DelphiDoom.D3Game.PlayerGame.Intf, DelphiDoom.D3Game.AIAlert,
+  DelphiDoom.Collision.Types, DelphiDoom.D3Game.ClipConvert;
 
 type
   /// <summary>The weapon and its owner as the fire sees them (idWeapon and owner of Event_LaunchProjectiles)</summary>
@@ -288,6 +306,8 @@ const
   SSaveWorldModel: AnsiString = 'idWeapon::Restore: the world model is not the one of the save';
   SSaveStatus = 'idWeapon::Restore: invalid status (%d)';
   SSaveWeaponDef: AnsiString = 'idWeapon::Restore: the weapon of the restored map has a def, the save has none';
+  SSaveFlash: AnsiString = 'idWeapon::Restore: the muzzle flash of the weapon is not the one of the save';
+  SShaderParmRange = 'shader parm index (%d) out of range';
 
   // SEC2MS is idMath::FtoiFast: round to nearest
   SEC_TO_MS: Single = 1000.0;
@@ -504,6 +524,11 @@ begin
   ASave.WriteJoint(LWeapon.FBarrelJointWorld);
   ASave.WriteJoint(LWeapon.FEjectJointWorld);
   LWeapon.FFire.SaveTo(ASave);
+  // the muzzle flash of the last shot or the flashlight that is on (lightOn is of the fire; the kick is kick_endtime
+  // of the fire; its time, angles and offset are of the def and are read again with it)
+  ASave.WriteBool(Assigned(LWeapon.FFlashLight));
+  if Assigned(LWeapon.FFlashLight) then
+    LWeapon.FFlashLight.SaveTo(ASave);
 end;
 
 class procedure TD3Weapon.RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame);
@@ -548,6 +573,10 @@ begin
   LWeapon.FEjectJointWorld := ARestore.ReadJoint;
   LWeapon.RestoreWeaponDef(LName);
   LWeapon.FFire.RestoreFrom(ARestore);
+  if ARestore.ReadBool <> Assigned(LWeapon.FFlashLight) then
+    ARestore.Error(SSaveFlash);
+  if Assigned(LWeapon.FFlashLight) then
+    LWeapon.FFlashLight.RestoreFrom(ARestore, LWeapon.RenderDefs);
 end;
 
 procedure TD3Weapon.RestoreWeaponDef(const AObjectName: AnsiString);
@@ -951,7 +980,12 @@ begin
 
   // remove the muzzle flash light when it's done, else update it, so it moves with the gun
   if Assigned(FFlashLight) then
+  begin
     FFlashLight.Present(RenderDefs, IsHidden, FFire.LightOn, Time, FlashPlacement);
+    // wake up monsters with the flashlight (single player; notarget is not ported)
+    if (FFlashLight.MuzzleFlashHandle <> -1) and FFire.LightOn then
+      AlertMonstersWithFlashlight;
+  end;
 
   if (FStatus <> wpReady) and (FSoundHum <> '') then
     StopSound(D3_SND_CHANNEL_BODY);
@@ -1239,6 +1273,80 @@ end;
 procedure TD3Weapon.EventAllowDrop(const AAllow: Boolean);
 begin
   FAllowDrop := AAllow;
+end;
+
+procedure TD3Weapon.EventFlashlight(const AEnable: Boolean);
+begin
+  if AEnable then
+  begin
+    FFire.LightOn := True;
+    MuzzleFlashLight;
+  end
+  else
+  begin
+    FFire.LightOn := False;
+    if Assigned(FFlashLight) then
+      FFlashLight.EndFlash;
+  end;
+end;
+
+procedure TD3Weapon.CheckLightParm(const AParm: Integer);
+begin
+  if (AParm < 0) or (AParm >= D3_MAX_SHADER_PARMS) then
+    World.Error(AnsiString(Format(SShaderParmRange, [AParm])));
+end;
+
+function TD3Weapon.EventGetLightParm(const AParm: Integer): Single;
+begin
+  CheckLightParm(AParm);
+  Result := 0.0;
+  if Assigned(FFlashLight) then
+    Result := FFlashLight.GetLightParm(AParm);
+end;
+
+procedure TD3Weapon.EventSetLightParm(const AParm: Integer; const AValue: Single);
+begin
+  CheckLightParm(AParm);
+  if Assigned(FFlashLight) then
+    FFlashLight.SetLightParm(AParm, AValue);
+  UpdateVisuals;
+end;
+
+procedure TD3Weapon.EventSetLightParms(const ARed, AGreen, ABlue, AAlpha: Single);
+begin
+  if Assigned(FFlashLight) then
+  begin
+    FFlashLight.SetLightParm(D3_SHADERPARM_RED, ARed);
+    FFlashLight.SetLightParm(D3_SHADERPARM_GREEN, AGreen);
+    FFlashLight.SetLightParm(D3_SHADERPARM_BLUE, ABlue);
+    FFlashLight.SetLightParm(D3_SHADERPARM_ALPHA, AAlpha);
+  end;
+  UpdateVisuals;
+end;
+
+procedure TD3Weapon.AlertMonstersWithFlashlight;
+var
+  LIndex: Integer;
+  LOwner: TD3Entity;
+  LTrace: TD3ShotTrace;
+  LHit: TCollisionTrace;
+begin
+  if not Assigned(FFlashLight) then
+    Exit;
+  LOwner := OwnerEntity;
+  // the straight trace, then the jittered one: what the first touches acts before the second is traced
+  for LIndex := 0 to 1 do
+  begin
+    LTrace := FFlashLight.AlertTrace(LIndex, Time, LOwner);
+    if (LTrace.Fraction < 1.0) and (LTrace.Entity is TD3Entity) then
+    begin
+      LHit := Default(TCollisionTrace);
+      LHit.Fraction := LTrace.Fraction;
+      LHit.EndPos := TD3ClipConvert.ToGeo(LTrace.EndPos);
+      LHit.C.EntityNum := TD3Entity(LTrace.Entity).EntityNumber;
+      TD3Entity(LTrace.Entity).TouchedByFlashlight(LOwner, LHit);
+    end;
+  end;
 end;
 
 end.

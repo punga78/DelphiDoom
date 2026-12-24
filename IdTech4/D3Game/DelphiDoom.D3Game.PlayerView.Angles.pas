@@ -4,8 +4,8 @@
 {                                                                              }
 {  Port of Doom 3 (id Software): game\Player.cpp (UpdateDeltaViewAngles,      }
 {  SetViewAngles, UpdateViewAngles, GunTurningOffset, the centerView of        }
-{  Think). The influences, noclip and the objective system are not ported:    }
-{  they are never on.                                                          }
+{  Think). The influence of level 3 turns the view by one degree at most per   }
+{  frame; noclip and the objective system are not ported: they are never on.   }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -54,12 +54,13 @@ type
     /// <summary>The <c>viewAngles = ang_zero</c> of idPlayer::SpawnToPoint</summary>
     procedure ClearViewAngles;
     /// <summary>
-    ///   idPlayer::UpdateViewAngles. <c>AFrozen</c>: a cinematic or a camera (the view does not change, the deltas
-    ///   follow the usercmd). True if the angles were updated from the usercmd: the caller orients the body along
-    ///   the yaw (<c>SetAngles( idAngles( 0, viewAngles.yaw, 0 ) )</c>).
+    ///   idPlayer::UpdateViewAngles. <c>AFrozen</c>: a cinematic, a camera, the private camera or an influence of
+    ///   level 2 (the view does not change, the deltas follow the usercmd); <c>ASlowed</c>: an influence of level 3
+    ///   (each angle moves toward the usercmd by one degree at most). True if the angles were updated from the
+    ///   usercmd: the caller orients the body along the yaw (<c>SetAngles( idAngles( 0, viewAngles.yaw, 0 ) )</c>).
     /// </summary>
     function Update(const AUsercmd: TD3ViewUsercmd; const AFrozen: Boolean; const AHealth, ATime,
-      AFrameNum: Integer): Boolean;
+      AFrameNum: Integer; const ASlowed: Boolean = False): Boolean;
     /// <summary>The centerView of idPlayer::Think: the pitch goes back to 0 in 200 ms</summary>
     procedure StartCenterView(const ATime: Integer);
     /// <summary>idPlayer::GunTurningOffset: the lag of the gun from the history of the angles</summary>
@@ -160,7 +161,7 @@ begin
 end;
 
 function TD3PlayerViewAngles.Update(const AUsercmd: TD3ViewUsercmd; const AFrozen: Boolean; const AHealth, ATime,
-  AFrameNum: Integer): Boolean;
+  AFrameNum: Integer; const ASlowed: Boolean): Boolean;
 var
   LIndex: Integer;
   LAngle: Single;
@@ -195,7 +196,11 @@ begin
   begin
     FCmdAngles[LIndex] := ShortToAngle(AUsercmd.Angles[LIndex]);
     LAngle := ShortToAngle(AUsercmd.Angles[LIndex]) + FDeltaViewAngles[LIndex];
-    FViewAngles[LIndex] := TIdMath.AngleNormalize180(LAngle);
+    if ASlowed then
+      FViewAngles[LIndex] := FViewAngles[LIndex] + TIdMath.ClampFloat(-1.0, 1.0,
+        TIdMath.AngleDelta(TIdMath.AngleNormalize180(LAngle), FViewAngles[LIndex]))
+    else
+      FViewAngles[LIndex] := TIdMath.AngleNormalize180(LAngle);
   end;
   if not FCenterView.IsDone(ATime) then
     FViewAngles.Pitch := FCenterView.GetCurrentValue(ATime);

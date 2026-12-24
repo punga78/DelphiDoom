@@ -26,7 +26,8 @@ type
     function GetThreadIndex: Integer;
     /// <summary>
     ///   After a restore of the machine: the thread is the one at that place of the list. Raises EArgumentException
-    ///   for a place that is not in the list.
+    ///   for a place that is not in the list, for a thread that is not under manual control and manual delete (the
+    ///   queue would run and free it) and for one another owner has taken already.
     /// </summary>
     procedure RebindThread(const AIndex: Integer);
   end;

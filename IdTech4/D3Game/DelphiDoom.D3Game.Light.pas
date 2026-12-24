@@ -134,6 +134,7 @@ const
   D3_LIGHT_CLASS_NAME = 'idLight';
   SShaderParmRange = 'shader parm index (%d) out of range';
   SInvalidLevel = 'Invalid light level set on entity #%d(%s)';
+  SSaveLevels = 'idLight::Restore: invalid level %d of %d on ''%s''';
   SNoBreakableModel = 'Breakable light without a model set on entity #%d(%s)';
   SBadTargetInfo = 'Light at (%.6f,%.6f,%.6f) has bad target info'#10;
 
@@ -304,6 +305,9 @@ begin
   LLight.FRenderLight.Shader := ARestore.ReadMaterial;
   LLight.FLevels := ARestore.ReadInt;
   LLight.FCurrentLevel := ARestore.ReadInt;
+  // the spawn refuses levels <= 0 (the intensity is currentLevel / levels) and the level goes from 0 to levels
+  if (LLight.FLevels <= 0) or (LLight.FCurrentLevel < 0) or (LLight.FCurrentLevel > LLight.FLevels) then
+    ARestore.Error(AnsiString(Format(SSaveLevels, [LLight.FCurrentLevel, LLight.FLevels, string(LLight.GetName)])));
   LLight.FBaseColor := ARestore.ReadVec3;
   LLight.FBreakOnTrigger := ARestore.ReadBool;
   LLight.FCount := ARestore.ReadInt;

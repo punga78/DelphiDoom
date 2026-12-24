@@ -32,7 +32,7 @@ uses
   DelphiDoom.D3Game.Push.Intf,
   DelphiDoom.IdLib.Math.Vec4, DelphiDoom.D3Game.ActorScripts.Intf, DelphiDoom.Aas.D3.Intf, DelphiDoom.D3Sound.Intf,
   DelphiDoom.D3Game.DamageEffect.Intf, DelphiDoom.D3Game.DamageStats.Intf, DelphiDoom.D3Game.RadiusDamage.Intf,
-  DelphiDoom.D3Game.SaveGame.Intf;
+  DelphiDoom.D3Game.SaveGame.Intf, DelphiDoom.Geometry.Bounds;
 
 type
   TD3Entity = class;
@@ -124,6 +124,11 @@ type
     function IsShuttingDown: Boolean;
     /// <summary>idGameLocal::GetAAS( name ): nil if the map has no navigation of that type</summary>
     function FindAas(const AName: AnsiString): IAasNavigator;
+    /// <summary>
+    ///   idGameLocal::SetAASAreaState: the areas with any of <c>AAreaContents</c> that touch the bounds are switched
+    ///   off (<c>AClosed</c>) or on again for the routing of every type of navigation
+    /// </summary>
+    procedure SetAasAreaState(const ABounds: TGeoBounds; const AAreaContents: Integer; const AClosed: Boolean);
     /// <summary>
     ///   idGameLocal::ProjectDecal: a decal on the static models around a point (g_decals on); an angle of 0 draws a
     ///   random one, even with no render world
@@ -546,6 +551,23 @@ type
     function HasSignal(const ASignal: Integer): Boolean; virtual;
     /// <summary>idEntity::Signal: nothing (see <c>HasSignal</c>)</summary>
     procedure Signal(const ASignal: Integer); virtual;
+    /// <summary>
+    ///   What idWeapon::AlertMonsters does to the entity that the trace of a flashlight hits: nothing; an idAI wakes
+    ///   (<c>idAI::TouchedByFlashlight</c>), an idTrigger is touched by <c>AOwner</c> (<c>TouchedBy</c>)
+    /// </summary>
+    procedure TouchedByFlashlight(const AOwner: TD3Entity; const ATrace: TCollisionTrace); virtual;
+    /// <summary>
+    ///   The character of idPlayer::UpdateFocus that this entity stands for: nil; an idAI that can talk
+    ///   (<c>GetTalkState() &gt;= TALK_OK</c>) is itself, the head of an idAI (idAFAttachment) is its body
+    /// </summary>
+    function TalkingCharacter: TD3Entity; virtual;
+    /// <summary>idAI::TalkTo: nothing for an entity that is not an idAI</summary>
+    procedure TalkTo(const AActor: TD3Entity); virtual;
+    /// <summary>
+    ///   <c>Signal( SIG_TOUCH )</c> and <c>ProcessEvent( &amp;EV_Touch, AOther, &amp;ATrace )</c>: the touch of a
+    ///   trigger by an entity that is not moving into it (the trace of a flashlight)
+    /// </summary>
+    procedure TouchedBy(const AOther: TD3Entity; const ATrace: TCollisionTrace);
     /// <summary>idEntity::FindTargets: the entities named by the <c>target</c> keys (an entity that targets itself is an error)</summary>
     procedure FindTargets;
     /// <summary>idEntity::RemoveNullTargets</summary>
@@ -709,7 +731,7 @@ type
 implementation
 
 uses
-  DelphiDoom.IdLib.Text.Strings, DelphiDoom.MathCore.Float.Conversions, DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.TraceModel,
+  DelphiDoom.IdLib.Text.Strings, DelphiDoom.MathCore.Float.Conversions, DelphiDoom.Geometry.TraceModel,
   DelphiDoom.Geometry.Vec3, DelphiDoom.D3Game.PhysicsStatic, DelphiDoom.D3Game.ClipConvert,
   DelphiDoom.D3Game.Dormancy.Intf, DelphiDoom.Decl.Material.Types, DelphiDoom.D3Game.Push,
   DelphiDoom.D3Game.GamePush.Intf;
@@ -868,7 +890,6 @@ var
 var
   LIndex: Integer;
   LCount: Integer;
-  LHidden: Boolean;
   LCurrentDefault: Boolean;
   LPhysics: TObject;
 begin
@@ -882,12 +903,9 @@ begin
   LEntity.FDormantStart := ARestore.ReadInt;
   LEntity.FHealth := ARestore.ReadInt;
   LEntity.FTakeDamage := ARestore.ReadBool;
-  LHidden := ARestore.ReadBool;
-  if LHidden <> LEntity.FHidden then
-    if LHidden then
-      LEntity.Hide
-    else
-      LEntity.Show;
+  // idEntity::Restore reads fl as it is: Hide and Show of a subclass would give takedamage, the contents and the
+  // chat time again and draw numbers of the game after its seed was restored (what they change is in the save)
+  LEntity.FHidden := ARestore.ReadBool;
   LCount := ARestore.ReadInt;
   if (LCount < 0) or (LCount > D3_MAX_GENTITIES) then
     ARestore.Error(AnsiString(Format(SSaveTargetCount, [LCount])));
@@ -2621,6 +2639,28 @@ end;
 
 procedure TD3Entity.Signal(const ASignal: Integer);
 begin
+end;
+
+procedure TD3Entity.TouchedByFlashlight(const AOwner: TD3Entity; const ATrace: TCollisionTrace);
+begin
+end;
+
+function TD3Entity.TalkingCharacter: TD3Entity;
+begin
+  Result := nil;
+end;
+
+procedure TD3Entity.TalkTo(const AActor: TD3Entity);
+begin
+end;
+
+procedure TD3Entity.TouchedBy(const AOther: TD3Entity; const ATrace: TCollisionTrace);
+begin
+  Signal(D3_SIG_TOUCH);
+  if not Assigned(FGame) then
+    Exit;
+  FTouchTrace := ATrace;
+  ProcessEntityEvent(FGame.GetEvents.Touch, AOther);
 end;
 
 procedure TD3Entity.FindTargets;

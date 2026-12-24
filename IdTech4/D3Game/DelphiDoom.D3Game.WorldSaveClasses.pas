@@ -39,7 +39,8 @@ uses
   DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.StaticEntity,
   DelphiDoom.D3Game.Mover.Periodic, DelphiDoom.D3Game.Player, DelphiDoom.D3Game.PlayerStart, DelphiDoom.D3Game.Light,
   DelphiDoom.D3Game.Sound, DelphiDoom.D3Game.Trigger.Multi, DelphiDoom.D3Game.FuncEmitter,
-  DelphiDoom.D3Game.Target.FadeEntity, DelphiDoom.D3Game.Target.Tip, DelphiDoom.D3Game.Weapon,
+  DelphiDoom.D3Game.Target.FadeEntity, DelphiDoom.D3Game.Target.Tip, DelphiDoom.D3Game.Target.SetInfluence,
+  DelphiDoom.D3Game.FuncRadioChatter, DelphiDoom.D3Game.Weapon,
   DelphiDoom.D3Game.Mover, DelphiDoom.D3Game.MoverBinary, DelphiDoom.D3Game.Door, DelphiDoom.D3Game.Trigger.Hurt,
   DelphiDoom.D3Game.Trigger.Count, DelphiDoom.D3Game.Item, DelphiDoom.D3Game.Objective,
   DelphiDoom.D3Game.ObjectiveComplete, DelphiDoom.D3Game.Camera.View, DelphiDoom.D3Game.Camera.Anim,
@@ -68,9 +69,8 @@ begin
   // the player and where it starts (T23, slice 2b)
   RegisterIfDeclared('idPlayer', TD3Player.SaveClass, TD3Player.RestoreClass);
   RegisterIfDeclared('idPlayerStart', TD3PlayerStart.SaveClass, TD3PlayerStart.RestoreClass);
-  // the weapon entity of the player and its world model, only with no weapon in the hands and no model in the
-  // animator (TD3Weapon.UnsavedState, TD3AnimatedEntity.UnsavedState refuse the rest)
-  // the animator of the model (idAnimator::Save) since T33
+  // the weapon entity of the player and its world model: since T33 also a weapon in the hands (its def, joints and
+  // fire) and the animator of the model (idAnimator::Save, TD3AnimatorSave)
   RegisterIfDeclared('idAnimatedEntity', TD3AnimatedEntity.SaveClass, TD3AnimatedEntity.RestoreClass);
   RegisterIfDeclared('idWeapon', TD3Weapon.SaveClass, TD3Weapon.RestoreClass);
   // the most frequent classes of mars_city1 (T23)
@@ -99,6 +99,8 @@ begin
   RegisterIfDeclared('idTarget_CallObjectFunction', nil, nil);
   RegisterIfDeclared('idTarget_FadeEntity', TD3TargetFadeEntity.SaveClass, TD3TargetFadeEntity.RestoreClass);
   RegisterIfDeclared('idTarget_Tip', TD3TargetTip.SaveClass, TD3TargetTip.RestoreClass);
+  RegisterIfDeclared('idTarget_SetInfluence', TD3TargetSetInfluence.SaveClass, TD3TargetSetInfluence.RestoreClass);
+  RegisterIfDeclared('idFuncRadioChatter', TD3FuncRadioChatter.SaveClass, TD3FuncRadioChatter.RestoreClass);
   // the classes that still blocked mars_city1 (T33), in the order of their dependencies
   RegisterIfDeclared('idMover', TD3Mover.SaveClass, TD3Mover.RestoreClass);
   RegisterIfDeclared('idMover_Binary', TD3MoverBinary.SaveClass, TD3MoverBinary.RestoreClass);

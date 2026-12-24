@@ -55,6 +55,7 @@ const
   SBadTransform = 'idAnimator::Restore: bad joint transform %d';
   SBadAfMod = 'idAnimator::Restore: bad articulated figure joint mod %d';
   SBadAnim = 'idAnimBlend::Restore: the model has no anim %d';
+  SBadFrame = 'idAnimBlend::Restore: the anim %1:d has no frame %0:d';
   SBadState = 'idAnimator::Restore: %s';
   // more than the joints of any model: a count of a hostile file stops before the allocation
   MAX_SAVED_JOINTS = 4096;
@@ -162,6 +163,7 @@ var
   LBlend: PAnimBlend;
   LWeight: Integer;
   LAnimNum: Integer;
+  LFrame: Integer;
 begin
   LState := Default(TAnimatorSaveState);
   SetLength(LState.JointMods, ReadCount);
@@ -230,11 +232,16 @@ begin
       for LWeight := 0 to ANIM_MAX_SYNCED_ANIMS - 1 do
         LBlend.AnimWeights[LWeight] := ARestore.ReadFloat;
       LBlend.Cycle := ARestore.ReadShort;
-      LBlend.Frame := ARestore.ReadShort;
+      LFrame := ARestore.ReadShort;
       LAnimNum := ARestore.ReadShort;
-      // the original keeps a number of an anim the model does not have and reads nothing of it
-      if (LAnimNum < 0) or (LAnimNum > AAnimator.NumAnims) then
+      // NumAnims counts the anim 0 (none): the numbers are 0 .. NumAnims - 1, only 0 without a model (the check of
+      // the original, animNum > NumAnims(), lets one past the last through)
+      if (LAnimNum < 0) or ((LAnimNum > 0) and (LAnimNum >= AAnimator.NumAnims)) then
         ARestore.Error(AnsiString(Format(SBadAnim, [LAnimNum])));
+      // a still frame is one based (GetSingleFrame( frame - 1 )): 0 or a frame of the anim
+      if (LFrame < 0) or (LFrame > AAnimator.NumFrames(LAnimNum)) then
+        ARestore.Error(AnsiString(Format(SBadFrame, [LFrame, LAnimNum])));
+      LBlend.Frame := LFrame;
       LBlend.AnimNum := LAnimNum;
       LBlend.AllowMove := ARestore.ReadBool;
       LBlend.AllowFrameCommands := ARestore.ReadBool;

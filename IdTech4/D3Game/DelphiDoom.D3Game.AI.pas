@@ -34,7 +34,8 @@ uses
   DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.Physics.Monster, DelphiDoom.D3Game.AI.Avoidance,
   DelphiDoom.D3Game.AI.Kick, DelphiDoom.Aas.D3.Avoid.Intf, DelphiDoom.D3Game.AI.Missile,
   DelphiDoom.D3Game.Missile.Intf, DelphiDoom.D3Game.AI.Sight.Intf, DelphiDoom.D3Game.AI.Enemy,
-  DelphiDoom.D3Game.AI.Melee, DelphiDoom.D3Game.AI.Cinematic, DelphiDoom.D3Game.SaveGame.Intf;
+  DelphiDoom.D3Game.AI.Melee, DelphiDoom.D3Game.AI.Cinematic, DelphiDoom.D3Game.SaveGame.Intf,
+  DelphiDoom.Collision.Types;
 
 type
   /// <summary>talkState_t, with the values the scripts give to <c>setTalkState</c></summary>
@@ -99,7 +100,7 @@ type
     procedure SetBodyContents;
     procedure SetChatSound;
     procedure StartAmbientSound;
-    procedure EventActivate;
+    procedure EventActivate(const AActivator: TD3Entity);
     procedure PlayCinematic;
     procedure UpdateCinematicVisuals;
     procedure SetFlag(const AName: AnsiString; const AValue: Boolean);
@@ -212,8 +213,17 @@ type
     procedure SetTalkTarget(const AEntity: TD3Entity);
     /// <summary>idAI::talkTarget; nil if there is none or it is gone</summary>
     function GetTalkTarget: TD3Entity;
-    /// <summary>idAI::wakeOnFlashlight; nothing reads it: the flashlight is not ported</summary>
+    /// <summary>
+    ///   idAI::TalkTo: the player (or an actor) talks to the AI; only with the talk state <c>TALK_OK</c> it becomes
+    ///   the talk target (nil clears it) and <c>AI_TALK</c> says whether there is one
+    /// </summary>
+    procedure TalkTo(const AActor: TD3Entity); override;
+    /// <summary>The character of UpdateFocus: itself if it can talk (GetTalkState() &gt;= TALK_OK), else nil</summary>
+    function TalkingCharacter: TD3Entity; override;
+    /// <summary>idAI::wakeOnFlashlight: the light of a flashlight activates the AI (TouchedByFlashlight)</summary>
     property WakeOnFlashlight: Boolean read FWakeOnFlashlight write FWakeOnFlashlight;
+    /// <summary>idAI::TouchedByFlashlight: with wakeOnFlashlight the AI is activated by the owner of the light</summary>
+    procedure TouchedByFlashlight(const AOwner: TD3Entity; const ATrace: TCollisionTrace); override;
     /// <summary>idAI::AI_ACTIVATED</summary>
     property Activated: Boolean read FActivated;
     /// <summary>idAI::chat_time: when the next idle sound would be, 0 if the AI has none</summary>
@@ -279,6 +289,8 @@ type
     class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
     /// <summary>idAI::Restore over the AI the map spawned again</summary>
     class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
+    /// <summary>A projectile made and not launched yet (an entity born after the map) cannot be saved</summary>
+    function UnsavedState: AnsiString; override;
   end;
 
 implementation
@@ -287,7 +299,7 @@ uses
   System.SysUtils, System.Generics.Collections, DelphiDoom.D3Game.AIAlert, DelphiDoom.Geometry.Vec3,
   DelphiDoom.Geometry.Bounds, DelphiDoom.MathCore.Float.Angles,
   DelphiDoom.Models.Anim.Types, DelphiDoom.Models.Anim.Blend.Types,
-  DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.ClipConvert, DelphiDoom.Collision.Types,
+  DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.ClipConvert,
   DelphiDoom.DoomScript.Types,
   DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.ActorScripts.Intf,
   DelphiDoom.Geometry.Mat3, DelphiDoom.Aas.D3.Intf, DelphiDoom.MapFile.Aas.Settings, DelphiDoom.D3Game.AI.AvoidBody,
@@ -300,6 +312,7 @@ const
   SMissingCinematicAnim = 'missing ''%s'' key on %s';
   SCinematicNoHide = 'cinematic_no_hide';
   SSaveAI = 'idAI::Restore: the AI ''%s'' differs from the save';
+  SUnsavedProjectile: AnsiString = 'a projectile made and not launched yet';
   SNoHealth = 'entity ''%s'' doesn''t have health set';
   SAmbientKey = 'snd_ambient';
   SActivated = 'AI_ACTIVATED';
@@ -338,7 +351,7 @@ begin
   AType.AddEvent(AEvents.Activate,
     procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
     begin
-      TD3AI(ATarget).EventActivate;
+      TD3AI(ATarget).EventActivate(TD3AI(ATarget).EntityFromArg(AArgs[0]));
     end);
 end;
 
@@ -569,6 +582,28 @@ begin
   Result := nil;
   if Assigned(Game) then
     Result := FTalkTarget.GetEntity(Game);
+end;
+
+procedure TD3AI.TalkTo(const AActor: TD3Entity);
+begin
+  // the state of the field, not GetTalkState, as the original
+  if FTalkState <> TD3TalkState.Ok then
+    Exit;
+  SetTalkTarget(AActor);
+end;
+
+function TD3AI.TalkingCharacter: TD3Entity;
+begin
+  if Ord(GetTalkState) >= Ord(TD3TalkState.Ok) then
+    Result := Self
+  else
+    Result := nil;
+end;
+
+procedure TD3AI.TouchedByFlashlight(const AOwner: TD3Entity; const ATrace: TCollisionTrace);
+begin
+  if FWakeOnFlashlight then
+    EventActivate(AOwner);
 end;
 
 procedure TD3AI.ReadTurnAndTalk;
@@ -1236,7 +1271,9 @@ begin
   StartSound(SAmbientKey, D3_SND_CHANNEL_AMBIENT, 0, LLength);
 end;
 
-procedure TD3AI.EventActivate;
+procedure TD3AI.EventActivate(const AActivator: TD3Entity);
+var
+  LPlayer: TD3Entity;
 begin
   // ignore it when it is dead
   if GetFlag(SDead) then
@@ -1251,6 +1288,14 @@ begin
   end;
   FActivated := True;
   SetFlag(SActivated, True);
+  // the activator if it is a player, else the local player: the same entity in a game of one player
+  LPlayer := nil;
+  if Assigned(AActivator) and AActivator.IsPlayer then
+    LPlayer := AActivator
+  else if Assigned(Game) then
+    LPlayer := Game.GetLocalPlayer;
+  if Assigned(FEnemy) then
+    FEnemy.ReactToActivation(LPlayer);
   // in a cinematic the script runs now, so that nothing starts a frame late
   if Cinematic then
   begin
@@ -1672,6 +1717,13 @@ begin
   TakeDamage := not SpawnArgs.GetBool('noDamage');
   SetChatSound;
   StartAmbientSound;
+end;
+
+function TD3AI.UnsavedState: AnsiString;
+begin
+  Result := inherited UnsavedState;
+  if (Result = '') and Assigned(FMissile) and FMissile.HasUnlaunchedProjectile then
+    Result := SUnsavedProjectile;
 end;
 
 class procedure TD3AI.SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame);

@@ -29,7 +29,8 @@ interface
 
 uses
   System.Generics.Collections, DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.HudGui.Intf,
-  DelphiDoom.D3Game.HudGuis.Intf, DelphiDoom.D3Game.HudCVars.Intf, DelphiDoom.D3Game.PlayerHud.Types;
+  DelphiDoom.D3Game.HudGuis.Intf, DelphiDoom.D3Game.HudCVars.Intf, DelphiDoom.D3Game.PlayerHud.Types,
+  DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
@@ -133,6 +134,15 @@ type
     /// <summary>idPlayer::HideTip, the hud part: tipWindowDown</summary>
     procedure HideTip;
     /// <summary>
+    ///   The character of idPlayer::UpdateFocus on the hud: its name in <c>npc</c> and <c>showNPC</c>; an empty name
+    ///   and <c>hideNPC</c> when there is no character (<c>AHasCharacter</c> false)
+    /// </summary>
+    procedure ShowCharacter(const AHasCharacter: Boolean; const ANpcName: AnsiString);
+    /// <summary>The talk cursor of idPlayer::UpdateFocus: <c>talkcursor</c> of the cursor gui</summary>
+    procedure SetTalkCursor(const AValue: Integer);
+    /// <summary>idFuncRadioChatter on the hud: <c>radioChatterUp</c>, or <c>radioChatterDown</c></summary>
+    procedure RadioChatter(const AUp: Boolean);
+    /// <summary>
     ///   The hud part of idPlayer::GiveObjective: ShowObjective( "newObjective" ) and then the same event again
     /// </summary>
     procedure GiveObjective;
@@ -151,6 +161,14 @@ type
     procedure GiveEmail;
     /// <summary>inventory.pickupItemNames.Num()</summary>
     function PickupCount: Integer;
+    /// <summary>
+    ///   The part of idInventory::Save that is kept here: nextItemPickup, nextItemNum, onePickupTime, the queue of the
+    ///   pickups (icon and name), ammoPulse, weaponPulse, armorPulse and lastGiveTime. The state of the gui
+    ///   (WriteUserInterface( hud )) is not saved: the next UpdateHud and Draw write it again
+    /// </summary>
+    procedure SaveTo(const ASave: ID3SaveGame);
+    /// <summary>The restore of <c>SaveTo</c></summary>
+    procedure RestoreFrom(const ARestore: ID3RestoreGame);
     /// <summary>How many times a named event was sent to the hud (0 if never)</summary>
     function EventCount(const AEventName: AnsiString): Integer;
     /// <summary>The named events sent to the hud, sorted by name</summary>
@@ -180,6 +198,9 @@ const
   D3_HUD_PICKUP_DELAY = 400;
   D3_HUD_PICKUP_RESET = 2000;
   D3_HUD_PERCENT: Double = 100.0;
+  // more pickups than a game queues: a count of a damaged file stops before the reads
+  D3_HUD_MAX_SAVED_PICKUPS = 4096;
+  SSavePickups = 'idPlayer::Restore: invalid number of pickups (%d)';
   // STRTABLE_ID and STRTABLE_ID_LENGTH of Common.h
   SStringTableId = '#str_';
   SNoLocation = '#str_02911';
@@ -408,12 +429,13 @@ begin
   Result := False;
   if not Assigned(FHud) then
     Exit;
-  // idPlayerView::SingleView: a spectator sees no hud; then the returns of DrawHUD (no influence, no private camera
-  // view: not ported)
+  // idPlayerView::SingleView: a spectator sees no hud; then the returns of DrawHUD
   if AView.Spectating then
     LSkip := hsSpectating
   else if not AWeapon.Present then
     LSkip := hsNoWeapon
+  else if AView.Influence then
+    LSkip := hsInfluence
   else if AView.Camera then
     LSkip := hsCamera
   else if not ShowHud then
@@ -590,6 +612,36 @@ begin
   NamedEvent('tipWindowDown');
 end;
 
+procedure TD3PlayerHud.ShowCharacter(const AHasCharacter: Boolean; const ANpcName: AnsiString);
+begin
+  if not Assigned(FHud) then
+    Exit;
+  if AHasCharacter then
+  begin
+    FHud.SetStateString('npc', ANpcName);
+    NamedEvent('showNPC');
+  end
+  else
+  begin
+    FHud.SetStateString('npc', '');
+    NamedEvent('hideNPC');
+  end;
+end;
+
+procedure TD3PlayerHud.SetTalkCursor(const AValue: Integer);
+begin
+  if Assigned(FCursor) then
+    FCursor.SetStateInt('talkcursor', AValue);
+end;
+
+procedure TD3PlayerHud.RadioChatter(const AUp: Boolean);
+begin
+  if AUp then
+    NamedEvent('radioChatterUp')
+  else
+    NamedEvent('radioChatterDown');
+end;
+
 procedure TD3PlayerHud.GiveObjective;
 begin
   NamedEvent('newObjective');
@@ -628,6 +680,50 @@ end;
 function TD3PlayerHud.PickupCount: Integer;
 begin
   Result := FPickups.Count;
+end;
+
+procedure TD3PlayerHud.SaveTo(const ASave: ID3SaveGame);
+var
+  LItem: TD3HudPickupItem;
+begin
+  ASave.WriteInt(FNextItemPickup);
+  ASave.WriteInt(FNextItemNum);
+  ASave.WriteInt(FOnePickupTime);
+  ASave.WriteInt(FPickups.Count);
+  for LItem in FPickups do
+  begin
+    ASave.WriteString(LItem.Icon);
+    ASave.WriteString(LItem.Name);
+  end;
+  ASave.WriteBool(FAmmoPulse);
+  ASave.WriteBool(FWeaponPulse);
+  ASave.WriteBool(FArmorPulse);
+  ASave.WriteInt(FLastGiveTime);
+end;
+
+procedure TD3PlayerHud.RestoreFrom(const ARestore: ID3RestoreGame);
+var
+  LCount: Integer;
+  LIndex: Integer;
+  LItem: TD3HudPickupItem;
+begin
+  FNextItemPickup := ARestore.ReadInt;
+  FNextItemNum := ARestore.ReadInt;
+  FOnePickupTime := ARestore.ReadInt;
+  LCount := ARestore.ReadInt;
+  if (LCount < 0) or (LCount > D3_HUD_MAX_SAVED_PICKUPS) then
+    ARestore.Error(AnsiString(Format(SSavePickups, [LCount])));
+  FPickups.Clear;
+  for LIndex := 1 to LCount do
+  begin
+    LItem.Icon := ARestore.ReadString;
+    LItem.Name := ARestore.ReadString;
+    FPickups.Add(LItem);
+  end;
+  FAmmoPulse := ARestore.ReadBool;
+  FWeaponPulse := ARestore.ReadBool;
+  FArmorPulse := ARestore.ReadBool;
+  FLastGiveTime := ARestore.ReadInt;
 end;
 
 function TD3PlayerHud.EventCount(const AEventName: AnsiString): Integer;

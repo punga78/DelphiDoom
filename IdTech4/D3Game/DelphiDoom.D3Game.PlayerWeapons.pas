@@ -5,13 +5,12 @@
 {  Port of Doom 3 (id Software): game\Player.cpp (SetupWeaponEntity, the       }
 {  weapon part of Init, of RestorePersistantInfo and of Spawn, SlotForWeapon,  }
 {  NextBestWeapon, NextWeapon, PrevWeapon, SelectWeapon, Reload,               }
-{  Weapon_Combat, FireWeapon, StopFiring, UpdateWeapon, the weapon impulses    }
-{  of PerformImpulse, the weapon part of EnterCinematic and ExitCinematic, and }
-{  Event_EnableWeapon, Event_DisableWeapon, Event_SelectWeapon and the         }
-{  getters of the weapon names). Not ported: the player script (AI_RELOAD,     }
-{  AI_ATTACK_HELD, AI_WEAPON_FIRED, the states RaiseWeapon, LowerWeapon,       }
-{  ReloadWeapon), the guis and the npcs that lower the weapon, the soul cube,  }
-{  the hud, the network.                                                       }
+{  Weapon_Combat, Weapon_NPC, FireWeapon, StopFiring, UpdateWeapon, the       }
+{  weapon impulses of PerformImpulse, the weapon part of EnterCinematic and    }
+{  ExitCinematic, and Event_EnableWeapon, Event_DisableWeapon,                 }
+{  Event_SelectWeapon and the getters of the weapon names). Not ported: the    }
+{  guis that lower the weapon, the drag of entities, the soul cube, the hud,   }
+{  the network.                                                                }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -65,6 +64,19 @@ type
     GetScriptFlag: TFunc<AnsiString, Boolean>;
     /// <summary>idActor::animPrefix; nil without animations</summary>
     SetAnimPrefix: TProc<AnsiString>;
+    /// <summary>
+    ///   <c>focusCharacter &amp;&amp; focusCharacter-&gt;health &gt; 0</c> of UpdateWeapon (the weapon goes down for a
+    ///   character); nil: never
+    /// </summary>
+    HasLivingFocusCharacter: TFunc<Boolean>;
+    /// <summary>The talk of Weapon_NPC: buttonMask gets BUTTON_ATTACK and focusCharacter-&gt;TalkTo( this )</summary>
+    TalkToFocusCharacter: TProc;
+    /// <summary>
+    ///   <c>influenceActive || privateCameraView</c> of Weapon_Combat (the weapon is not used); nil: never
+    /// </summary>
+    IsWeaponBlocked: TFunc<Boolean>;
+    /// <summary><c>influenceActive</c> of Reload (no reload); nil: never</summary>
+    IsInfluenced: TFunc<Boolean>;
   end;
 
   /// <summary>
@@ -101,6 +113,7 @@ type
     function IsSpectating: Boolean;
     procedure SwitchTo(const ASlot: Integer);
     procedure WeaponCombat(const AUsercmd: TD3Usercmd; const AOldButtons: Integer);
+    procedure WeaponNpc(const AUsercmd: TD3Usercmd; const AOldButtons: Integer);
     procedure FireWeapon;
     procedure SetScriptFlag(const AName: AnsiString; const AValue: Boolean);
     function GetScriptFlag(const AName: AnsiString): Boolean;
@@ -250,6 +263,7 @@ const
 
   SInvalidWeapon = 'Invalid weapon' + #10;
   SSaveWeapon: AnsiString = 'idPlayer::Restore: the weapon entity is not the one of the save';
+  SSaveSlot = 'idPlayer::Restore: invalid weapon slot (%d)';
   SNotCarrying = '%s is not carrying weapon ''%s''';
 
   // WEAPON_SWITCH_DELAY of Player.h
@@ -405,21 +419,30 @@ begin
 end;
 
 procedure TD3PlayerWeapons.RestoreFrom(const ARestore: ID3RestoreGame);
+
+  // a slot of the inventory or none: the slots index the clips and the def_weaponN keys
+  function ReadSlot: Integer;
+  begin
+    Result := ARestore.ReadInt;
+    if (Result < -1) or (Result >= D3_MAX_WEAPONS) then
+      ARestore.Error(AnsiString(Format(SSaveSlot, [Result])));
+  end;
+
 begin
   // the player spawned again has spawned its weapon again: the same entity (number and spawn id) or the save is not
   // of this map
   if ARestore.ReadInt <> FWeapon.Value then
     ARestore.Error(SSaveWeapon);
-  FCurrentWeapon := ARestore.ReadInt;
-  FIdealWeapon := ARestore.ReadInt;
-  FPreviousWeapon := ARestore.ReadInt;
+  FCurrentWeapon := ReadSlot;
+  FIdealWeapon := ReadSlot;
+  FPreviousWeapon := ReadSlot;
   FWeaponSwitchTime := ARestore.ReadInt;
   FWeaponEnabled := ARestore.ReadBool;
   FHiddenWeapon := ARestore.ReadBool;
   FWeaponGone := ARestore.ReadBool;
-  FWeaponSoulcube := ARestore.ReadInt;
-  FWeaponPda := ARestore.ReadInt;
-  FWeaponFists := ARestore.ReadInt;
+  FWeaponSoulcube := ReadSlot;
+  FWeaponPda := ReadSlot;
+  FWeaponFists := ReadSlot;
   FProjectilesFired := ARestore.ReadInt;
 end;
 
@@ -701,7 +724,7 @@ procedure TD3PlayerWeapons.Reload;
 var
   LWeapon: ID3PlayerWeapon;
 begin
-  if IsSpectating or InCinematic then
+  if IsSpectating or InCinematic or (Assigned(FLinks.IsInfluenced) and FLinks.IsInfluenced()) then
     Exit;
   LWeapon := GetWeapon;
   if Assigned(LWeapon) and LWeapon.IsLinked then
@@ -765,6 +788,8 @@ procedure TD3PlayerWeapons.WeaponCombat(const AUsercmd: TD3Usercmd; const AOldBu
 var
   LWeapon: ID3PlayerWeapon;
 begin
+  if Assigned(FLinks.IsWeaponBlocked) and FLinks.IsWeaponBlocked() then
+    Exit;
   if (not FWeaponEnabled) or InCinematic then
     Exit;
 
@@ -829,6 +854,18 @@ begin
     FInventory.SetClip(FCurrentWeapon, LWeapon.AmmoInClip);
 end;
 
+procedure TD3PlayerWeapons.WeaponNpc(const AUsercmd: TD3Usercmd; const AOldButtons: Integer);
+begin
+  // idPlayer::Weapon_NPC: the weapon goes down, the attack button talks
+  if FIdealWeapon <> FCurrentWeapon then
+    WeaponCombat(AUsercmd, AOldButtons);
+  StopFiring;
+  GetWeapon.LowerWeapon;
+  if ((AUsercmd.Buttons and BUTTON_ATTACK) <> 0) and ((AOldButtons and BUTTON_ATTACK) = 0) and
+    Assigned(FLinks.TalkToFocusCharacter) then
+    FLinks.TalkToFocusCharacter();
+end;
+
 procedure TD3PlayerWeapons.UpdateWeapon(const AUsercmd: TD3Usercmd; const AOldButtons: Integer;
   const AViewOrigin: TIdVec3; const AViewAxis: TIdMat3);
 var
@@ -853,8 +890,11 @@ begin
     FLinks.IsTipUp() and Assigned(FLinks.HideTip) then
     FLinks.HideTip();
 
-  // the drag of entities, the guis and the npcs that lower the weapon are not ported
-  WeaponCombat(AUsercmd, AOldButtons);
+  // the drag of entities and the guis are not ported
+  if Assigned(FLinks.HasLivingFocusCharacter) and FLinks.HasLivingFocusCharacter() then
+    WeaponNpc(AUsercmd, AOldButtons)
+  else
+    WeaponCombat(AUsercmd, AOldButtons);
 
   if FHiddenWeapon then
     LWeapon.LowerWeapon;

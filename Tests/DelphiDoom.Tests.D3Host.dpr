@@ -252,6 +252,7 @@ uses
   DelphiDoom.D3Game.ScriptActors in '..\IdTech4\D3Game\DelphiDoom.D3Game.ScriptActors.pas',
   DelphiDoom.D3Game.Entity.ThreadEvents in '..\IdTech4\D3Game\DelphiDoom.D3Game.Entity.ThreadEvents.pas',
   DelphiDoom.D3Game.Entity.KeyEvents in '..\IdTech4\D3Game\DelphiDoom.D3Game.Entity.KeyEvents.pas',
+  DelphiDoom.D3Game.Entity.PlaceEvents in '..\IdTech4\D3Game\DelphiDoom.D3Game.Entity.PlaceEvents.pas',
   DelphiDoom.D3Game.AI.Events in '..\IdTech4\D3Game\DelphiDoom.D3Game.AI.Events.pas',
   DelphiDoom.D3Game.SysCmds.Damage in '..\IdTech4\D3Game\DelphiDoom.D3Game.SysCmds.Damage.pas',
   DelphiDoom.D3Game.AnimState in '..\IdTech4\D3Game\DelphiDoom.D3Game.AnimState.pas',
@@ -317,6 +318,10 @@ uses
   DelphiDoom.D3Game.PhysicsStatic in '..\IdTech4\D3Game\DelphiDoom.D3Game.PhysicsStatic.pas',
   DelphiDoom.D3Game.PhysicsTime in '..\IdTech4\D3Game\DelphiDoom.D3Game.PhysicsTime.pas',
   DelphiDoom.D3Game.Player in '..\IdTech4\D3Game\DelphiDoom.D3Game.Player.pas',
+  DelphiDoom.D3Game.PlayerFocus in '..\IdTech4\D3Game\DelphiDoom.D3Game.PlayerFocus.pas',
+  DelphiDoom.D3Game.PlayerInfluence in '..\IdTech4\D3Game\DelphiDoom.D3Game.PlayerInfluence.pas',
+  DelphiDoom.D3Game.Target.SetInfluence in '..\IdTech4\D3Game\DelphiDoom.D3Game.Target.SetInfluence.pas',
+  DelphiDoom.D3Game.FuncRadioChatter in '..\IdTech4\D3Game\DelphiDoom.D3Game.FuncRadioChatter.pas',
   DelphiDoom.D3Game.ScriptBridge in '..\IdTech4\D3Game\DelphiDoom.D3Game.ScriptBridge.pas',
   DelphiDoom.D3Game.ScriptCVars.Intf in '..\IdTech4\D3Game\DelphiDoom.D3Game.ScriptCVars.Intf.pas',
   DelphiDoom.D3Game.ScriptHost in '..\IdTech4\D3Game\DelphiDoom.D3Game.ScriptHost.pas',
@@ -494,8 +499,12 @@ uses
   DelphiDoom.Tests.D3Game.GameSaveGame in 'Source\DelphiDoom.Tests.D3Game.GameSaveGame.pas',
   DelphiDoom.Tests.D3Game.SaveWorldClasses in 'Source\DelphiDoom.Tests.D3Game.SaveWorldClasses.pas',
   DelphiDoom.Tests.D3Game.SaveAnimatedClasses in 'Source\DelphiDoom.Tests.D3Game.SaveAnimatedClasses.pas',
+  DelphiDoom.Tests.D3Game.FakeSaveClasses in 'Source\DelphiDoom.Tests.D3Game.FakeSaveClasses.pas',
+  DelphiDoom.Tests.D3Game.SaveGuards in 'Source\DelphiDoom.Tests.D3Game.SaveGuards.pas',
   DelphiDoom.Doom3.GameDigest in '..\IdTech4\Doom3\DelphiDoom.Doom3.GameDigest.pas',
-  DelphiDoom.Doom3.SaveGameFile in '..\IdTech4\Doom3\DelphiDoom.Doom3.SaveGameFile.pas';
+  DelphiDoom.Doom3.SaveGameFile in '..\IdTech4\Doom3\DelphiDoom.Doom3.SaveGameFile.pas',
+  DelphiDoom.D3Backend.FloatMask in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.FloatMask.pas',
+  DelphiDoom.Tests.Doom3.FloatMask in 'Source\DelphiDoom.Tests.Doom3.FloatMask.pas';
 
 var
   Runner: ITestRunner;

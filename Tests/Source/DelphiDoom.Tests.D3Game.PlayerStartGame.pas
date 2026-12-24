@@ -57,7 +57,11 @@ type
     [Test]
     procedure ConVisualFxDovrebbeTeletrasportareDopoIlRitardoEUnQuarto;
     [Test]
-    procedure ConVisualEffectDovrebbeAvvisareEAndareAllUscita;
+    /// <summary>
+    ///   visualEffect with visualView: the player waits hidden in the private camera view, then comes out of the
+    ///   teleporter (EV_Player_ExitTeleporter)
+    /// </summary>
+    procedure ConVisualEffectDovrebbeAttendereNellaVistaPrivataEPoiUscire;
     [Test]
     procedure ExitTeleporterDovrebbeSpingereLungoLAsseDellUscita;
     [Test]
@@ -70,7 +74,8 @@ implementation
 
 uses
   System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Math, DelphiDoom.Decl.Factory,
-  DelphiDoom.Decl.Source.Memory, DelphiDoom.D3Game.PlayerStart, DelphiDoom.Tests.D3Game.MapRig,
+  DelphiDoom.Decl.Source.Memory, DelphiDoom.D3Game.PlayerStart, DelphiDoom.D3Game.PlayerInfluence,
+  DelphiDoom.Tests.D3Game.MapRig,
   DelphiDoom.Tests.D3Game.SyntheticData, DelphiDoom.Tests.D3Game.AseCube;
 
 const
@@ -244,6 +249,8 @@ begin
   Activate('tele3');
   Assert.AreEqual(1, LStart.TeleportStage, 'the first stage');
   Assert.AreEqual(Single(100), LPlayer.GetPhysics.GetOrigin.X, 'not yet');
+  // the stages run under an influence of level 3 (SetInfluenceLevel( INFLUENCE_LEVEL3 ))
+  Assert.AreEqual(D3_INFLUENCE_LEVEL3, LPlayer.GetInfluenceLevel, 'the influence of the teleport');
   // teleportDelay 0.5 s, then 0.25 s
   while FComposition.Game.Time < LTime + 500 do
     Frames(1);
@@ -261,19 +268,36 @@ begin
   Assert.IsTrue((LElapsed >= 750) and (LElapsed <= 750 + 2 * 16), Format('teleported after %d ms', [LElapsed]));
   Assert.AreEqual(Single(300), LPlayer.GetPhysics.GetOrigin.X);
   Assert.AreEqual(Single(300), LPlayer.GetPhysics.GetOrigin.Y);
+  Assert.AreEqual(D3_INFLUENCE_NONE, LPlayer.GetInfluenceLevel, 'the influence is over');
 end;
 
-procedure TTestD3GamePlayerStartGame.ConVisualEffectDovrebbeAvvisareEAndareAllUscita;
+procedure TTestD3GamePlayerStartGame.ConVisualEffectDovrebbeAttendereNellaVistaPrivataEPoiUscire;
 var
   LPlayer: TD3Player;
+  LTime: Integer;
 begin
   Load;
   Frames(SETTLE_FRAMES);
   LPlayer := LocalPlayer;
+  LTime := FComposition.Game.Time;
   Activate('tele4');
-  Assert.Contains(Warnings, 'visualEffect is not ported');
-  Assert.AreEqual(Single(-300), LPlayer.GetPhysics.GetOrigin.X);
-  Assert.AreEqual(Single(-300), LPlayer.GetPhysics.GetOrigin.Y);
+  // idPlayerStart::TeleportPlayer: the player waits at the view (tele1), hidden, which is its private camera view
+  Assert.AreEqual(Single(-200), LPlayer.GetPhysics.GetOrigin.X, 'at the view');
+  Assert.AreEqual(Single(50), LPlayer.GetPhysics.GetOrigin.Y, 'at the view');
+  Assert.IsTrue(LPlayer.IsHidden, 'hidden in the private camera view');
+  Assert.IsTrue(LPlayer.PrivateCameraView = Entity('tele1'), 'the private camera view');
+  Assert.IsTrue(LPlayer.IsInTeleport, 'the exit is the teleporter');
+  // EV_Player_ExitTeleporter after visualEffect (2) seconds
+  while FComposition.Game.Time < LTime + 1900 do
+    Frames(1);
+  Assert.IsTrue(LPlayer.IsHidden, 'still in the view');
+  while (FComposition.Game.Time < LTime + 2100) and LPlayer.IsHidden do
+    Frames(1);
+  Assert.IsFalse(LPlayer.IsHidden, 'shown again');
+  Assert.IsNull(LPlayer.PrivateCameraView, 'no private camera view');
+  Assert.AreEqual(Single(-300), LPlayer.GetPhysics.GetOrigin.X, 'at the exit');
+  Assert.AreEqual(Single(-300), LPlayer.GetPhysics.GetOrigin.Y, 'at the exit');
+  Assert.IsFalse(Pos('not ported', Warnings) > 0, 'no warning of a part not ported');
 end;
 
 procedure TTestD3GamePlayerStartGame.ExitTeleporterDovrebbeSpingereLungoLAsseDellUscita;

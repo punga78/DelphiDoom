@@ -62,7 +62,7 @@ type
     Health: Integer;
     /// <summary>gameLocal.time and lastDmgTime</summary>
     Time, LastDamageTime: Integer;
-    /// <summary>influenceActive (the influences are not ported: false)</summary>
+    /// <summary>influenceActive: an influence of any level</summary>
     InfluenceActive: Boolean;
     /// <summary>pm_stamina, pm_staminathreshold, stamina</summary>
     StaminaCVar, StaminaThreshold, Stamina: Single;

@@ -4,7 +4,8 @@
 {                                                                              }
 {  Port of Doom 3 (id Software): game\Player.cpp (idPlayer::AdjustSpeed: the   }
 {  run with the stamina, bobFrac, the speeds given to idPhysics_Player). The   }
-{  powerups (adrenaline, speed) and the influences are not ported: never on.   }
+{  influence of level 3 slows it; the powerups (adrenaline, speed) are not     }
+{  ported: never on.                                                           }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -41,6 +42,8 @@ type
     ForwardMove, RightMove, UpMove: Integer;
     /// <summary>gameLocal.msec</summary>
     Msec: Integer;
+    /// <summary>influenceActive == INFLUENCE_LEVEL3: the speed is a third</summary>
+    Slowed: Boolean;
   end;
 
   /// <summary>
@@ -86,6 +89,8 @@ const
   D3_MS2SEC: Single = 0.001;
   D3_STAMINA_EPSILON: Single = 0.0001;
   D3_RATE_STILL: Single = 1.25;
+  // the speed under an influence of level 3
+  INFLUENCE_SLOW: Single = 0.33;
 
 constructor TD3PlayerSpeed.Create(const ASettings: TD3PlayerPhysicsSettings);
 begin
@@ -172,7 +177,9 @@ begin
     FSpeed := FSettings.WalkSpeed;
     FBobFrac := 0.0;
   end;
-  // the speed powerup and the influence of level 3 are not ported
+  // the speed powerup is not ported
+  if AInput.Slowed then
+    FSpeed := FSpeed * INFLUENCE_SLOW;
 end;
 
 end.

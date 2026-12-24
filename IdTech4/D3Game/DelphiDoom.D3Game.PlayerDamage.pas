@@ -119,6 +119,8 @@ type
     Spectating: Boolean;
     /// <summary>gameLocal.inCinematic</summary>
     InCinematic: Boolean;
+    /// <summary>influenceActive != 0: the monsters do not hurt the player</summary>
+    Influenced: Boolean;
     /// <summary>GetPhysics()->GetOrigin() of the player (LookAtKiller)</summary>
     Origin: TIdVec3;
     /// <summary>GetDamageGroup( location ): '' when the location has none</summary>
@@ -522,7 +524,9 @@ begin
   if (not AInput.TakeDamage) or AInput.Spectating or AInput.InCinematic then
     Exit;
 
-  // an idAI attacker is ignored only with the berserk powerup or during an influence: neither is ported
+  // don't take damage from monsters during influences (the berserk powerup is not ported)
+  if AInput.Attacker.IsAI and AInput.Influenced then
+    Exit;
 
   LDef := FLinks.FindDamageDef(AInput.DamageDefName);
   if not Assigned(LDef) then

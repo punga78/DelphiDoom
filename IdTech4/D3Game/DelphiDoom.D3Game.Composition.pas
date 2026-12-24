@@ -178,7 +178,9 @@ uses
   DelphiDoom.D3Game.SplinePath, DelphiDoom.D3Game.Item.Classes,
   DelphiDoom.D3Game.EntityFx, DelphiDoom.D3Game.DeclFxDecls, DelphiDoom.D3Game.DeclFigures,
   DelphiDoom.D3Game.SysGameEvents, DelphiDoom.D3Game.DeclSoundShaders, DelphiDoom.D3Game.ScriptActors,
-  DelphiDoom.D3Game.Entity.ThreadEvents, DelphiDoom.D3Game.Entity.KeyEvents, DelphiDoom.D3Game.Entity.DormancyEvents,
+  DelphiDoom.D3Game.Target.SetInfluence, DelphiDoom.D3Game.FuncRadioChatter,
+  DelphiDoom.D3Game.Entity.ThreadEvents, DelphiDoom.D3Game.Entity.KeyEvents, DelphiDoom.D3Game.Entity.PlaceEvents,
+  DelphiDoom.D3Game.Entity.DormancyEvents,
   DelphiDoom.D3Game.PVS, DelphiDoom.D3Game.Dormancy, DelphiDoom.D3Game.DormancyCVar.Intf,
   DelphiDoom.D3Game.FuncEmitter, DelphiDoom.D3Game.FuncSplat,
   DelphiDoom.D3Game.Moveable, DelphiDoom.D3Game.Item.Moveable, DelphiDoom.D3Game.Item.MoveablePda,
@@ -204,6 +206,8 @@ const
   SPlayerStartClass = 'idPlayerStart';
   // EV_TeleportStage of Misc.cpp (defined by TD3EventCatalog)
   STeleportStageEvent = '<TeleportStage>';
+  // EV_Player_ExitTeleporter of Player.cpp (defined by TD3PlayerTeleportEvents)
+  SExitTeleporterEvent = 'exitTeleporter';
   SPlayerClass = 'idPlayer';
   SEntityClass = 'idEntity';
 
@@ -456,6 +460,7 @@ var
   LGame: TD3GameLocal;
   LFxRenderModels: ID3FxRenderModels;
   LTeleportStage: TDoomScriptEventDef;
+  LExitTeleporter: TDoomScriptEventDef;
 begin
   TD3WorldClasses.Declare(FClasses, FEvents, FGame, FGravity, FStamina);
   TD3StaticEntity.Declare(FClasses, FEvents, FGame);
@@ -510,14 +515,19 @@ begin
   // the classes of WorldClasses, so that the numbers of the types of the golden files stay)
   LGame := FGame;
   LTeleportStage := FMachine.Events.FindEvent(STeleportStageEvent);
+  LExitTeleporter := FMachine.Events.FindEvent(SExitTeleporterEvent);
   TD3PlayerStart.DeclareEvents(FClasses.Declare(SPlayerStartClass, SEntityClass,
     function: TD3Class
     begin
-      Result := TD3PlayerStart.Create(LGame, LGame, LTeleportStage);
+      Result := TD3PlayerStart.Create(LGame, LGame, LTeleportStage, LExitTeleporter);
     end, TD3PlayerStart.SpawnClass), FEvents, LTeleportStage);
+  // the influences and the radio chatter (#255), declared last so that the numbers of the types above stay
+  TD3TargetSetInfluence.Declare(FClasses, FEvents, FMachine.Events, FGame);
+  TD3FuncRadioChatter.Declare(FClasses, FEvents, FMachine.Events, FGame);
   // the thread events of idEntity, which every class of the entities inherits
   TD3EntityThreadEvents.Declare(FClasses.GetClass(SEntityClass), FMachine);
   TD3EntityKeyEvents.Declare(FClasses.GetClass(SEntityClass), FMachine.Events, FGame);
+  TD3EntityPlaceEvents.Declare(FClasses.GetClass(SEntityClass), FMachine.Events, FGame);
   TD3EntityDormancyEvents.Declare(FClasses.GetClass(SEntityClass), FMachine.Events);
   FClasses.Init;
   FBridge.BindClasses(FClasses);

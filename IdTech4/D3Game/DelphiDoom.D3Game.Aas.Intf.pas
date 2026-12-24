@@ -14,7 +14,7 @@ unit DelphiDoom.D3Game.Aas.Intf;
 interface
 
 uses
-  DelphiDoom.Aas.D3.Intf;
+  DelphiDoom.Geometry.Bounds, DelphiDoom.Aas.D3.Intf;
 
 type
   /// <summary>
@@ -32,6 +32,11 @@ type
     procedure Unload;
     /// <summary>idGameLocal::GetAAS( name ): nil for an unknown type or one without a file</summary>
     function Find(const AName: AnsiString): IAasNavigator;
+    /// <summary>
+    ///   <c>idGameLocal::SetAASAreaState</c>: every type switches off (<c>AClosed</c>) or on again the areas with any
+    ///   of <c>AAreaContents</c> that touch the bounds; a type without a file does nothing
+    /// </summary>
+    procedure SetAreaState(const ABounds: TGeoBounds; const AAreaContents: Integer; const AClosed: Boolean);
   end;
 
 implementation

@@ -72,6 +72,12 @@ type
     /// </summary>
     [Test]
     procedure IlCadavereCheBloccaLaPortaDovrebbeAndareAPezzi;
+    /// <summary>
+    ///   Three copies of the same figure in the same place (the corpse and its two pieces) have edges that coincide:
+    ///   with the floating point exceptions masked, as the program runs, the game goes on like the original
+    /// </summary>
+    [Test]
+    procedure TreFigureUgualiNelloStessoPuntoDovrebberoProseguireComeIlCpp;
   end;
 
 implementation
@@ -80,7 +86,7 @@ uses
   System.IOUtils, DelphiDoom.Decl.Factory, DelphiDoom.Decl.Source.Memory, DelphiDoom.IdLib.Math.Vec3,
   DelphiDoom.Collision.Types, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.MoverBinary,
   DelphiDoom.D3Game.AFEntity.Gibbable, DelphiDoom.D3Game.AFEntity.Generic, DelphiDoom.D3Game.Physics.AF,
-  DelphiDoom.Tests.Shared.Files,
+  DelphiDoom.Tests.Shared.Files, DelphiDoom.D3Backend.FloatMask,
   DelphiDoom.Tests.D3Game.MapRig, DelphiDoom.Tests.D3Game.SyntheticData;
 
 const
@@ -102,6 +108,10 @@ const
     'entityDef ai_ragdoll { "spawnclass" "idAI" "model" "test_cube" "ragdoll" "test_figure" "health" "100" }'#10 +
     'entityDef ai_gib { "inherit" "ai_ragdoll" "gib" "1" "def_dropgibAF1" "' + SGibFigureClass + '" ' +
     '"def_dropgibItem1" "' + SGibItemClass + '" "dropgibItem1Joint" "arm" "dropgibItem1Offset" "0 0 16" }'#10 +
+    'entityDef ai_gibsame { "inherit" "ai_ragdoll" "gib" "1" "def_dropgibAF1" "af_same" ' +
+    '"def_dropgibItem1" "af_same" "dropgibItem1Joint" "arm" "dropgibItem1Offset" "0 0 16" }'#10 +
+    'entityDef af_same { "spawnclass" "idAFEntity_Generic" "model" "test_cube" ' +
+    '"articulatedFigure" "test_figure" }'#10 +
     'entityDef ' + SGibFigureClass + ' { "spawnclass" "idAFEntity_Generic" "model" "test_cube" ' +
     '"articulatedFigure" "test_gib" }'#10 +
     'entityDef ' + SGibItemClass + ' { "spawnclass" "idAFEntity_Generic" "model" "test_cube" ' +
@@ -122,8 +132,8 @@ const
     'density 0.5 containedJoints "arm" }'#10 +
     'ballAndSocketJoint "link" { body1 "arm" body2 "base" anchor ( 3, 0, 0 ) }'#10 +
     '}'#10;
-  // the gib pieces: one small box. Three copies of test_figure in the same place have edges that coincide: the
-  // translation of the collision library then divides 0 by 0 (the original, with the exceptions masked, gets a NaN)
+  // the gib pieces: one small box. Three copies of test_figure in the same place (ai_gibsame) have edges that
+  // coincide: the translation of the collision library then does an invalid operation, which the program masks
   SGibFigure =
     'articulatedFigure test_gib {'#10 +
     'settings { model "test_cube" }'#10 +
@@ -176,7 +186,7 @@ begin
   // the wall is a door that never opens (SyntheticData.DECLS has no entityDef for func_static)
   LEntities := EntityText('ai_gib', 'gib1', '0 -200 40') + EntityText('ai_gib', 'gib2', '200 -200 40') +
     EntityText('ai_gib', 'gib3', '-200 -200 40') + EntityText('ai_gib', 'gib4', '0 -400 40') +
-    EntityText('ai_ragdoll', 'plain1', '200 -400 40') +
+    EntityText('ai_ragdoll', 'plain1', '200 -400 40') + EntityText('ai_gibsame', 'same1', '0 200 40') +
     EntityText('ai_gib', 'blocker1', '0 400 40') + DoorText('gbdoor1', '-48 400 33', 8, 32, 32) +
     DoorText('gbwall1', AnsiString(Format('%.0f 400 64', [WALL_X + 8])), 8, 64, 64);
   FFiles := TIdLibMemoryFileSystem.Create;
@@ -343,6 +353,25 @@ begin
   AI('plain1').Damage('damage_gib', 1.0);
   Assert.IsFalse(AI('plain1').Gibbed, 'no gib in the actor');
   Assert.AreEqual(0, CountOfClass(SGibFigureClass), 'no gibs');
+end;
+
+procedure TTestD3GameGibs.TreFigureUgualiNelloStessoPuntoDovrebberoProseguireComeIlCpp;
+var
+  LActor: TD3AI;
+  LFloatMask: TD3FloatMask;
+begin
+  // as the composition root of the program (TD3Engine): without it this is an invalid operation
+  LFloatMask := TD3FloatMask.Create;
+  try
+    LActor := AI('same1');
+    LActor.Damage('damage_gib', 1.0);
+    Assert.IsTrue(LActor.Gibbed, 'gibbed ' + FLog.Entries.Text);
+    Assert.AreEqual(2, CountOfClass('af_same'), 'the two pieces');
+    Frames(REMOVE_FRAMES);
+    Assert.AreEqual(0, CountOfClass('af_same'), 'the pieces went');
+  finally
+    LFloatMask.Free;
+  end;
 end;
 
 procedure TTestD3GameGibs.IlCadavereCheBloccaLaPortaDovrebbeAndareAPezzi;
