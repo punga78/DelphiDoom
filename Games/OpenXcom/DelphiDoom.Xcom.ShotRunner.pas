@@ -290,7 +290,7 @@ begin
   if FDevice is TXcomMemoryTrueColorVideoDevice then
     LTrueColor := TXcomMemoryTrueColorVideoDevice(FDevice);
   // a frame of colors is a picture too: the script must take the same time on both paths
-  if (FDevice.Presented = 0) and ((LTrueColor = nil) or (LTrueColor.TrueColorPresented = 0)) then
+  if (FDevice.Presented = 0) and ((not Assigned(LTrueColor)) or (LTrueColor.TrueColorPresented = 0)) then
     Wait(40);
   if Assigned(FTrueColorSaver) and Assigned(LTrueColor) then
   begin
