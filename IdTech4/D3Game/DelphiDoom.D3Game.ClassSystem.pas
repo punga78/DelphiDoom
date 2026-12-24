@@ -17,6 +17,8 @@
 {******************************************************************************}
 unit DelphiDoom.D3Game.ClassSystem;
 
+{$I DelphiDoom.D3Game.inc}
+
 interface
 
 uses
@@ -73,6 +75,16 @@ type
     procedure Init;
     /// <summary>idClass::Shutdown: the event tables are freed and the numbers forgotten; the classes stay declared</summary>
     procedure Shutdown;
+    /// <summary>
+    ///   Drops the handlers of the events and the factories of every class (<c>TD3TypeInfo.ReleaseHandlers</c>) and the
+    ///   event poster: what they captured is released now. The classes stay declared; no object can be made and no
+    ///   event is handled any more.
+    /// </summary>
+    /// <remarks>
+    ///   Not in the original. The handlers capture interfaces of the game and of the script bridge, which are not
+    ///   reference counted: the owner calls this before it frees them (<c>TD3GameComposition.Destroy</c>).
+    /// </remarks>
+    procedure ReleaseHandlers;
     /// <summary>
     ///   idClass::GetClass: nil if no class has that name (case sensitive); a binary search once initialized, a walk
     ///   through the list before
@@ -251,6 +263,15 @@ begin
   FTypes.Clear;
   FTypeNums.Clear;
   FInitialized := False;
+end;
+
+procedure TD3ClassSystem.ReleaseHandlers;
+var
+  LType: TD3TypeInfo;
+begin
+  for LType in FTypeList do
+    LType.ReleaseHandlers;
+  FEventPoster := nil;
 end;
 
 function TD3ClassSystem.GetClass(const AName: AnsiString): TD3TypeInfo;

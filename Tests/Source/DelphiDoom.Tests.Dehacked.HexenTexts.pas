@@ -1,4 +1,4 @@
-﻿{******************************************************************************}
+{******************************************************************************}
 {                                                                              }
 {  DelphiDoom: tests of the texts of Hexen - THexenTexts against the variables }
 {                                                                              }
@@ -93,6 +93,7 @@ type
 implementation
 
 uses
+  doomdef,
   DelphiDoom.Dehacked.Text;
 
 // every text of THexenTexts by its name, to read the new side by name (the class constants have no RTTI)
@@ -270,61 +271,61 @@ const
 {$TYPEDADDRESS ON}
 const
   CNewCopies: array[0..54] of TLegacyHexenTexts.TVariable = (
-    (Name: 'TextKeyMessages[0]'; Text: @TextKeyMessages[0]),
-    (Name: 'TextKeyMessages[1]'; Text: @TextKeyMessages[1]),
-    (Name: 'TextKeyMessages[2]'; Text: @TextKeyMessages[2]),
-    (Name: 'TextKeyMessages[3]'; Text: @TextKeyMessages[3]),
-    (Name: 'TextKeyMessages[4]'; Text: @TextKeyMessages[4]),
-    (Name: 'TextKeyMessages[5]'; Text: @TextKeyMessages[5]),
-    (Name: 'TextKeyMessages[6]'; Text: @TextKeyMessages[6]),
-    (Name: 'TextKeyMessages[7]'; Text: @TextKeyMessages[7]),
-    (Name: 'TextKeyMessages[8]'; Text: @TextKeyMessages[8]),
-    (Name: 'TextKeyMessages[9]'; Text: @TextKeyMessages[9]),
-    (Name: 'TextKeyMessages[10]'; Text: @TextKeyMessages[10]),
-    (Name: 'startmsg[0]'; Text: @startmsg[0]),
-    (Name: 'startmsg[1]'; Text: @startmsg[1]),
-    (Name: 'startmsg[2]'; Text: @startmsg[2]),
-    (Name: 'startmsg[3]'; Text: @startmsg[3]),
-    (Name: 'startmsg[4]'; Text: @startmsg[4]),
-    (Name: 'fourthWeaponText[0]'; Text: @fourthWeaponText[0]),
-    (Name: 'fourthWeaponText[1]'; Text: @fourthWeaponText[1]),
-    (Name: 'fourthWeaponText[2]'; Text: @fourthWeaponText[2]),
-    (Name: 'weaponPieceText[0]'; Text: @weaponPieceText[0]),
-    (Name: 'weaponPieceText[1]'; Text: @weaponPieceText[1]),
-    (Name: 'weaponPieceText[2]'; Text: @weaponPieceText[2]),
-    (Name: 'artifactMessages[0]'; Text: @artifactMessages[0]),
-    (Name: 'artifactMessages[1]'; Text: @artifactMessages[1]),
-    (Name: 'artifactMessages[2]'; Text: @artifactMessages[2]),
-    (Name: 'artifactMessages[3]'; Text: @artifactMessages[3]),
-    (Name: 'artifactMessages[4]'; Text: @artifactMessages[4]),
-    (Name: 'artifactMessages[5]'; Text: @artifactMessages[5]),
-    (Name: 'artifactMessages[6]'; Text: @artifactMessages[6]),
-    (Name: 'artifactMessages[7]'; Text: @artifactMessages[7]),
-    (Name: 'artifactMessages[8]'; Text: @artifactMessages[8]),
-    (Name: 'artifactMessages[9]'; Text: @artifactMessages[9]),
-    (Name: 'artifactMessages[10]'; Text: @artifactMessages[10]),
-    (Name: 'artifactMessages[11]'; Text: @artifactMessages[11]),
-    (Name: 'artifactMessages[12]'; Text: @artifactMessages[12]),
-    (Name: 'artifactMessages[13]'; Text: @artifactMessages[13]),
-    (Name: 'artifactMessages[14]'; Text: @artifactMessages[14]),
-    (Name: 'artifactMessages[15]'; Text: @artifactMessages[15]),
-    (Name: 'artifactMessages[16]'; Text: @artifactMessages[16]),
-    (Name: 'artifactMessages[17]'; Text: @artifactMessages[17]),
-    (Name: 'artifactMessages[18]'; Text: @artifactMessages[18]),
-    (Name: 'artifactMessages[19]'; Text: @artifactMessages[19]),
-    (Name: 'artifactMessages[20]'; Text: @artifactMessages[20]),
-    (Name: 'artifactMessages[21]'; Text: @artifactMessages[21]),
-    (Name: 'artifactMessages[22]'; Text: @artifactMessages[22]),
-    (Name: 'artifactMessages[23]'; Text: @artifactMessages[23]),
-    (Name: 'artifactMessages[24]'; Text: @artifactMessages[24]),
-    (Name: 'artifactMessages[25]'; Text: @artifactMessages[25]),
-    (Name: 'artifactMessages[26]'; Text: @artifactMessages[26]),
-    (Name: 'artifactMessages[27]'; Text: @artifactMessages[27]),
-    (Name: 'artifactMessages[28]'; Text: @artifactMessages[28]),
-    (Name: 'artifactMessages[29]'; Text: @artifactMessages[29]),
-    (Name: 'artifactMessages[30]'; Text: @artifactMessages[30]),
-    (Name: 'artifactMessages[31]'; Text: @artifactMessages[31]),
-    (Name: 'artifactMessages[32]'; Text: @artifactMessages[32]));
+    (Name: 'TextKeyMessages[0]'; Text: @TGameDefState.TextKeyMessages[0]),
+    (Name: 'TextKeyMessages[1]'; Text: @TGameDefState.TextKeyMessages[1]),
+    (Name: 'TextKeyMessages[2]'; Text: @TGameDefState.TextKeyMessages[2]),
+    (Name: 'TextKeyMessages[3]'; Text: @TGameDefState.TextKeyMessages[3]),
+    (Name: 'TextKeyMessages[4]'; Text: @TGameDefState.TextKeyMessages[4]),
+    (Name: 'TextKeyMessages[5]'; Text: @TGameDefState.TextKeyMessages[5]),
+    (Name: 'TextKeyMessages[6]'; Text: @TGameDefState.TextKeyMessages[6]),
+    (Name: 'TextKeyMessages[7]'; Text: @TGameDefState.TextKeyMessages[7]),
+    (Name: 'TextKeyMessages[8]'; Text: @TGameDefState.TextKeyMessages[8]),
+    (Name: 'TextKeyMessages[9]'; Text: @TGameDefState.TextKeyMessages[9]),
+    (Name: 'TextKeyMessages[10]'; Text: @TGameDefState.TextKeyMessages[10]),
+    (Name: 'startmsg[0]'; Text: @THexenTexts.startmsg[0]),
+    (Name: 'startmsg[1]'; Text: @THexenTexts.startmsg[1]),
+    (Name: 'startmsg[2]'; Text: @THexenTexts.startmsg[2]),
+    (Name: 'startmsg[3]'; Text: @THexenTexts.startmsg[3]),
+    (Name: 'startmsg[4]'; Text: @THexenTexts.startmsg[4]),
+    (Name: 'fourthWeaponText[0]'; Text: @THexenTexts.fourthWeaponText[0]),
+    (Name: 'fourthWeaponText[1]'; Text: @THexenTexts.fourthWeaponText[1]),
+    (Name: 'fourthWeaponText[2]'; Text: @THexenTexts.fourthWeaponText[2]),
+    (Name: 'weaponPieceText[0]'; Text: @THexenTexts.weaponPieceText[0]),
+    (Name: 'weaponPieceText[1]'; Text: @THexenTexts.weaponPieceText[1]),
+    (Name: 'weaponPieceText[2]'; Text: @THexenTexts.weaponPieceText[2]),
+    (Name: 'artifactMessages[0]'; Text: @THexenTexts.artifactMessages[0]),
+    (Name: 'artifactMessages[1]'; Text: @THexenTexts.artifactMessages[1]),
+    (Name: 'artifactMessages[2]'; Text: @THexenTexts.artifactMessages[2]),
+    (Name: 'artifactMessages[3]'; Text: @THexenTexts.artifactMessages[3]),
+    (Name: 'artifactMessages[4]'; Text: @THexenTexts.artifactMessages[4]),
+    (Name: 'artifactMessages[5]'; Text: @THexenTexts.artifactMessages[5]),
+    (Name: 'artifactMessages[6]'; Text: @THexenTexts.artifactMessages[6]),
+    (Name: 'artifactMessages[7]'; Text: @THexenTexts.artifactMessages[7]),
+    (Name: 'artifactMessages[8]'; Text: @THexenTexts.artifactMessages[8]),
+    (Name: 'artifactMessages[9]'; Text: @THexenTexts.artifactMessages[9]),
+    (Name: 'artifactMessages[10]'; Text: @THexenTexts.artifactMessages[10]),
+    (Name: 'artifactMessages[11]'; Text: @THexenTexts.artifactMessages[11]),
+    (Name: 'artifactMessages[12]'; Text: @THexenTexts.artifactMessages[12]),
+    (Name: 'artifactMessages[13]'; Text: @THexenTexts.artifactMessages[13]),
+    (Name: 'artifactMessages[14]'; Text: @THexenTexts.artifactMessages[14]),
+    (Name: 'artifactMessages[15]'; Text: @THexenTexts.artifactMessages[15]),
+    (Name: 'artifactMessages[16]'; Text: @THexenTexts.artifactMessages[16]),
+    (Name: 'artifactMessages[17]'; Text: @THexenTexts.artifactMessages[17]),
+    (Name: 'artifactMessages[18]'; Text: @THexenTexts.artifactMessages[18]),
+    (Name: 'artifactMessages[19]'; Text: @THexenTexts.artifactMessages[19]),
+    (Name: 'artifactMessages[20]'; Text: @THexenTexts.artifactMessages[20]),
+    (Name: 'artifactMessages[21]'; Text: @THexenTexts.artifactMessages[21]),
+    (Name: 'artifactMessages[22]'; Text: @THexenTexts.artifactMessages[22]),
+    (Name: 'artifactMessages[23]'; Text: @THexenTexts.artifactMessages[23]),
+    (Name: 'artifactMessages[24]'; Text: @THexenTexts.artifactMessages[24]),
+    (Name: 'artifactMessages[25]'; Text: @THexenTexts.artifactMessages[25]),
+    (Name: 'artifactMessages[26]'; Text: @THexenTexts.artifactMessages[26]),
+    (Name: 'artifactMessages[27]'; Text: @THexenTexts.artifactMessages[27]),
+    (Name: 'artifactMessages[28]'; Text: @THexenTexts.artifactMessages[28]),
+    (Name: 'artifactMessages[29]'; Text: @THexenTexts.artifactMessages[29]),
+    (Name: 'artifactMessages[30]'; Text: @THexenTexts.artifactMessages[30]),
+    (Name: 'artifactMessages[31]'; Text: @THexenTexts.artifactMessages[31]),
+    (Name: 'artifactMessages[32]'; Text: @THexenTexts.artifactMessages[32]));
 {$TYPEDADDRESS OFF}
 
 const
@@ -402,21 +403,21 @@ begin
   // deh_main with the same lines as before, the texts by DEH_AddHexenTexts with a group
   LCount := 0;
   for LIndex := 0 to 2 do
-    Add('FOURTHWEAPONTEXT_' + IntToStr(LIndex), @fourthWeaponText[LIndex], -1);
+    Add('FOURTHWEAPONTEXT_' + IntToStr(LIndex), @THexenTexts.fourthWeaponText[LIndex], -1);
   for LIndex := 0 to 2 do
-    Add('WEAPONPIECETEXT_' + IntToStr(LIndex), @weaponPieceText[LIndex], -1);
+    Add('WEAPONPIECETEXT_' + IntToStr(LIndex), @THexenTexts.weaponPieceText[LIndex], -1);
   AddGroup(THexenTexts.TGroup.QuitMessage);
   for LIndex := 0 to NUM_STARTUPMESSAGES - 1 do
   begin
-    Add('STARTUP' + IntToStr(LIndex), @startmsg[LIndex], -1);
-    Add('STARTUP' + Format('%.2d', [LIndex]), @startmsg[LIndex], -1);
+    Add('STARTUP' + IntToStr(LIndex), @THexenTexts.startmsg[LIndex], -1);
+    Add('STARTUP' + Format('%.2d', [LIndex]), @THexenTexts.startmsg[LIndex], -1);
   end;
   AddGroup(THexenTexts.TGroup.HudMessages);
   AddGroup(THexenTexts.TGroup.AutomapMessages);
-  for LIndex := 0 to High(TextKeyMessages) do
-    Add('TXT_GOTKEY_' + IntToStr(LIndex), @TextKeyMessages[LIndex], -1);
+  for LIndex := 0 to High(TGameDefState.TextKeyMessages) do
+    Add('TXT_GOTKEY_' + IntToStr(LIndex), @TGameDefState.TextKeyMessages[LIndex], -1);
   for LIndex := Low(CArtifactNames) to High(CArtifactNames) do
-    Add(CArtifactNames[LIndex], @artifactMessages[LIndex], -1);
+    Add(CArtifactNames[LIndex], @THexenTexts.artifactMessages[LIndex], -1);
   AddGroup(THexenTexts.TGroup.GameMessages);
   SetLength(Result, LCount);
 end;
@@ -544,8 +545,8 @@ begin
     Assert.AreEqual(CodeUnits(FLegacyCopies[LIndex].Text^), CodeUnits(FNewCopies[LIndex].Text^),
       FLegacyCopies[LIndex].Name);
   end;
-  Assert.AreEqual('QUIETUS ASSEMBLED', fourthWeaponText[0]);
-  Assert.AreEqual('CLOCK GEAR', artifactMessages[32]);
+  Assert.AreEqual('QUIETUS ASSEMBLED', THexenTexts.fourthWeaponText[0]);
+  Assert.AreEqual('CLOCK GEAR', THexenTexts.artifactMessages[32]);
 end;
 
 procedure TTestDehackedHexenTexts.DovrebbeTenereLeCopieSeparateDaiTesti;

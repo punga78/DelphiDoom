@@ -1,0 +1,80 @@
+# idAI::Event_ClosestReachableEnemyOfEntity (#255, 2026-12-23): of the shown enemies of a team mate, the closest one the AI
+# has a path to (idAI::PathToGoal on a navigation made of queues: "area" answers PointReachableAreaNum, "path" the paths)
+actor 1 player
+team 1 0
+health 1 100
+origin 1 0 0 0
+ai 2
+health 2 100
+origin 2 100 0 0
+ai 3
+health 3 100
+origin 3 50 0 0
+ai 4
+health 4 100
+origin 4 400 0 0
+health 0 100
+team 0 0
+origin 0 0 10 0
+use 2
+setenemy 1
+use 3
+setenemy 1
+use 4
+setenemy 1
+use 0
+enemies 1
+# without navigation: nobody
+closestreachable 1
+# the AI is in no area: the areas of the closer enemies are asked, no path
+aas 1
+area 0
+area 7
+area 8
+closestreachable 1
+# 2 is reachable, 3 (closer) is not; 4 is farther than 2 and is not asked
+area 5
+area 7
+path 1
+area 8
+path 0
+closestreachable 1
+# both reachable: the closer one
+area 5
+area 7
+path 1
+area 8
+path 1
+closestreachable 1
+# an enemy in no area: idAI::PathToGoal stops before asking a path (the answers left in the queue go to the next questions)
+area 5
+area 0
+path 1
+area 0
+path 0
+closestreachable 1
+# a hidden enemy is skipped
+hidden 3 1
+area 5
+area 7
+path 1
+closestreachable 1
+hidden 3 0
+# flying: the areas and the path of the flyers
+movetype 3
+area 5
+area 7
+path 1
+area 8
+path 1
+closestreachable 1
+movetype 1
+# a team mate with no enemies
+actor 5 actor
+team 5 0
+health 5 100
+area 5
+closestreachable 5
+# the AI itself as team mate: it has no enemies
+area 5
+closestreachable 0

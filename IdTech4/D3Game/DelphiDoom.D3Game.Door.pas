@@ -48,7 +48,10 @@ type
     FNormalAxisIndex: Integer;
     FSoundTrigger: TD3ClipModel;
     FNextSoundTriggerTime: Integer;
+    FDamage: Single;
     procedure EventSpawnSoundTrigger;
+    procedure EventTeamBlocked;
+    procedure EventPartBlocked(const ABlockingEntity: TD3Entity);
     function CreateTriggerClip(const ABounds: TGeoBounds; const AId: Integer): TD3ClipModel;
     function HasLockedSound: Boolean;
     procedure CalcTriggerBounds(const ASize: Single; out ABounds: TGeoBounds);
@@ -98,6 +101,9 @@ uses
   DelphiDoom.D3Game.Player, DelphiDoom.Decl.Sound.Types, DelphiDoom.D3Game.Portals.Intf;
 
 const
+  // the damage of idDoor::Event_PartBlocked to what blocks the door, on no joint
+  SDamageMoverCrush = 'damage_moverCrush';
+  INVALID_JOINT = -1;
   // the ids of the clip models of the two triggers of a door
   DOOR_TRIGGER_ID = 255;
   SOUND_TRIGGER_ID = 254;
@@ -152,11 +158,14 @@ begin
   LSelf.SpawnArgs.GetFloat('lip', '8', LLip);
   // by default no damage
   LSelf.SpawnArgs.GetFloat('damage', '0', LDamage);
+  LSelf.FDamage := LDamage;
   // trigger size
   LSelf.SpawnArgs.GetFloat('triggersize', '120', LSelf.FTriggerSize);
   LSelf.SpawnArgs.GetBool('crusher', '0', LSelf.FCrusher);
   LSelf.SpawnArgs.GetBool('start_open', '0', LStartOpen);
   LSelf.SpawnArgs.GetBool('no_touch', '0', LSelf.FNoTouch);
+  // ever separate piece of a door is considered solid when other team mates push entities
+  LSelf.SolidForTeam := True;
   // expects syncLock to be a door that must be closed before this door will open
   LSelf.SpawnArgs.GetString('syncLock', '', LSelf.FSyncLock);
   LSelf.SpawnArgs.GetString('buddy', '', LSelf.FBuddy);
@@ -219,6 +228,29 @@ begin
   LSelf.Enabled := True;
 end;
 
+procedure TD3Door.EventTeamBlocked;
+begin
+  // idDoor::Event_TeamBlocked (the companion door is not ported)
+  SetBlocked(True);
+  // crushers don't reverse
+  if FCrusher then
+    Exit;
+  // reverse direction
+  UseBinaryMover(MoveMaster.GetActivator);
+end;
+
+procedure TD3Door.EventPartBlocked(const ABlockingEntity: TD3Entity);
+var
+  LZero: TIdVec3;
+begin
+  // idDoor::Event_PartBlocked
+  if (FDamage > 0.0) and Assigned(ABlockingEntity) then
+  begin
+    LZero.Zero;
+    ABlockingEntity.Damage(Self, Self, LZero, SDamageMoverCrush, FDamage, INVALID_JOINT);
+  end;
+end;
+
 destructor TD3Door.Destroy;
 begin
   // the trigger clip model unlinks itself
@@ -229,6 +261,16 @@ end;
 
 class procedure TD3Door.DeclareEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents);
 begin
+  AType.AddEvent(AEvents.TeamBlocked,
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3Door(ATarget).EventTeamBlocked;
+    end);
+  AType.AddEvent(AEvents.PartBlocked,
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3Door(ATarget).EventPartBlocked(TD3Door(ATarget).EntityFromArg(AArgs[0]));
+    end);
   AType.AddEvent(AEvents.Touch,
     procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
     begin

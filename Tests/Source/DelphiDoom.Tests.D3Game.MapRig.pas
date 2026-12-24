@@ -322,6 +322,12 @@ begin
   FFrames := nil;
   FLoader := nil;
   FRunner := nil;
+  // as TD3GameComposition.Destroy: the handlers capture the game and the bridge (not counted) and the machine of the
+  // scripts, freed last, holds them too
+  if Assigned(FBridge) then
+    FBridge.UnbindClasses;
+  if Assigned(FClasses) then
+    FClasses.ReleaseHandlers;
   FGame.Free;
   FClasses.Free;
   FBridge.Free;

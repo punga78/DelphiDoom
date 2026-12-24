@@ -19,9 +19,10 @@
     powershell -NoProfile -File Tools\Misura-Coppie.ps1 -Vecchio <exe> -Nuovo <exe> [-Demo demo1] [-Coppie 5]
       (gli exe stanno in bin\<Piattaforma>\<Configurazione>\<Gioco>, es. bin\Win32\Release\Doom\Doom32.exe)
       [-Iwad DOOM1.WAD] [-Modo 8|32] [-MaxDispersione 3] [-Soglia 5] [-WorkRoot <cartella>] [-DataRoot <bin con i WAD>]
-      [-Lmp <file .lmp>] [-ExtraArgs '-devparm']
+      [-Lmp <file .lmp>] [-ExtraArgs '-devparm'] [-NuovoExtraArgs '-renderparallel 4']
   -Lmp: una demo registrata (Tests\Data\Parity\<Gioco>\*.lmp, issue #276) copiata nella cartella di lavoro col nome
-  di -Demo; -ExtraArgs: argomenti in piu' del gioco (Hexen shareware vuole -devparm per una demo esterna).
+  di -Demo; -ExtraArgs: argomenti in piu' del gioco (Hexen shareware vuole -devparm per una demo esterna);
+  -NuovoExtraArgs: argomenti in piu' solo per -Nuovo (issue #269: lo stesso eseguibile con e senza un'opzione).
 #>
 param(
   [Parameter(Mandatory = $true)][string]$Vecchio,
@@ -36,7 +37,8 @@ param(
   [string]$WorkRoot = 'C:\ddparity',
   [string]$DataRoot = '',
   [string]$Lmp = '',
-  [string]$ExtraArgs = ''
+  [string]$ExtraArgs = '',
+  [string]$NuovoExtraArgs = ''
 )
 . (Join-Path $PSScriptRoot 'Verifica\185\Parity-Common.ps1')
 $games = Get-ParityGames
@@ -83,8 +85,10 @@ $dir = Initialize-ParityRunDir -Game $Game -WorkRoot $WorkRoot -DataRoot $DataRo
 if ($Lmp -ne '') { Copy-Item $Lmp (Join-Path $dir ($Demo + '.lmp')) -Force }
 
 function Invoke-Timed {
-  param([string]$ExeName)
+  param([string]$ExeName, [string]$OwnArgs = '')
   $arguments = "-iwad $Iwad -config p$Modo.ini -dontsavedefaults -nomusic -nosound -noblit -timedemo $Demo $ExtraArgs"
+  # senza argomenti propri la riga resta quella di prima (la sua lunghezza sposta i blocchi di memoria)
+  if ($OwnArgs -ne '') { $arguments += ' ' + $OwnArgs }
   $run = Invoke-ParityGame -Exe (Join-Path $dir $ExeName) -Arguments $arguments -WorkDir $dir -TimeoutSeconds 900
   $log = Join-Path $dir ("DATA\LOGS\{0}32_stdout.txt" -f $Game)
   $hit = Select-String -Path $log -Pattern 'timed (\d+) gametics in (\d+) realtics' | Select-Object -Last 1
@@ -100,8 +104,8 @@ $gametics = @{}
 for ($pair = 1; $pair -le $Coppie; $pair++) {
   if ($pair % 2 -eq 1) { $order = @('old', 'new') } else { $order = @('new', 'old') }
   foreach ($which in $order) {
-    if ($which -eq 'old') { $name = $oldName } else { $name = $newName }
-    $r = Invoke-Timed -ExeName $name
+    if ($which -eq 'old') { $name = $oldName; $own = '' } else { $name = $newName; $own = $NuovoExtraArgs }
+    $r = Invoke-Timed -ExeName $name -OwnArgs $own
     $gametics[$which] = $r.Gametics
     if ($which -eq 'old') { $old.Add($r.Realtics) } else { $new.Add($r.Realtics) }
     Write-Output ("coppia {0} {1,-3} {2} tic reali ({3} gametic)" -f $pair, $which, $r.Realtics, $r.Gametics)

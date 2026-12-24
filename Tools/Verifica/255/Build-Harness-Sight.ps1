@@ -6,7 +6,9 @@
 # harness_sight.cpp): the ATTACK_* defines, moveType_t, moveCommand_t, moveStatus_t, stopEvent_t and predictedPath_t of
 # AI.h, idEntity::GetFloorPos, idActor::EyeOffset, GetEyePosition, CheckFOV, CanSee, GetAASLocation, idAI::ReactionTo,
 # EnemyDead, ClearEnemy, EnemyPositionValid, SetEnemyPosition, UpdateEnemyPosition, SetEnemy, PointReachableAreaNum,
-# Event_FindEnemy, Event_FindEnemyAI, Event_CanSeeEntity, Event_EnemyRange and Event_EnemyRange2D. Every scenario
+# Event_FindEnemy, Event_FindEnemyAI, Event_CanSeeEntity, Event_EnemyRange and Event_EnemyRange2D; since 2026-12-23 the enemy
+# list (idActor::HasEnemies, ClosestEnemyToPoint, Event_HasEnemies, Event_NextEnemy, Event_ClosestEnemyToPoint, idAI::PathToGoal,
+# DormantBegin, DormantEnd, Event_ClosestReachableEnemyOfEntity) with a navigation made of queues. Every scenario
 # Tests\Data\D3Game\sight\scenarios\<name>.scn gives Tests\Data\D3Game\sight\golden\<name>.golden.txt (CRLF).
 #
 # Usage: Tools\Verifica\255\Build-Harness-Sight.ps1 [-Reference <path>] [-Work <scratch>] [-NoBuild] [-Only <scenario>]
@@ -50,6 +52,13 @@ if (-not $NoBuild) {
 		(Get-Match $aiH '(?s)typedef enum \{\s*SE_BLOCKED.*?\} stopEvent_t;' 'stopEvent_t') + "`n" +
 		(Get-Match $aiH '(?s)typedef struct predictedPath_s \{.*?\} predictedPath_t;' 'predictedPath_t') + "`n"
 
+	$aasH = Read-Text (Join-Path $neo 'tools\compilers\aas\AASFile.h')
+	$aasFlags = (Get-Match $aasH '#define AREA_REACHABLE_WALK[^\n]*\n' 'AREA_REACHABLE_WALK') +
+		(Get-Match $aasH '#define AREA_REACHABLE_FLY[^\n]*\n' 'AREA_REACHABLE_FLY') +
+		(Get-Match $aasH '#define TFL_WALK\s[^\n]*\n' 'TFL_WALK') +
+		(Get-Match $aasH '#define TFL_FLY\s[^\n]*\n' 'TFL_FLY') +
+		(Get-Match $aasH '#define TFL_AIR\s[^\n]*\n' 'TFL_AIR')
+
 	$entity = Read-Text (Join-Path $neo 'game\Entity.cpp')
 	$actor = Read-Text (Join-Path $neo 'game\Actor.cpp')
 	$ai = Read-Text (Join-Path $neo 'game\ai\AI.cpp')
@@ -76,7 +85,16 @@ if (-not $NoBuild) {
 		(Get-Function $events 'idAI::Event_EnemyRange2D') + "`n" +
 		(Get-Function $events 'idAI::Event_HeardSound') + "`n" +
 		(Get-Function $gl 'idGameLocal::AlertAI') + "`n" +
-		(Get-Function $gl 'idGameLocal::GetAlertEntity')
+		(Get-Function $gl 'idGameLocal::GetAlertEntity') + "`n" +
+		(Get-Function $actor 'idActor::HasEnemies') + "`n" +
+		(Get-Function $actor 'idActor::ClosestEnemyToPoint') + "`n" +
+		(Get-Function $actor 'idActor::Event_HasEnemies') + "`n" +
+		(Get-Function $actor 'idActor::Event_NextEnemy') + "`n" +
+		(Get-Function $actor 'idActor::Event_ClosestEnemyToPoint') + "`n" +
+		(Get-Function $ai 'idAI::PathToGoal') + "`n" +
+		(Get-Function $ai 'idAI::DormantBegin') + "`n" +
+		(Get-Function $ai 'idAI::DormantEnd') + "`n" +
+		(Get-Function $events 'idAI::Event_ClosestReachableEnemyOfEntity')
 	$pain = Get-Function $ai 'idAI::Pain'
 	$painStart = $pain.IndexOf("		if ( enemy.GetEntity() != attacker && attacker->IsType( idActor::Type ) ) {")
 	if ($painStart -lt 0) { throw 'not found: the enemy block of idAI::Pain' }
@@ -86,6 +104,7 @@ if (-not $NoBuild) {
 
 	$driver = Read-Text (Join-Path $here 'harness_sight.cpp')
 	$driver = $driver.Replace('@@AI_TYPES@@', $types).Replace('@@BODIES@@', $bodies).Replace('@@PAIN_BLOCK@@', $painBlock)
+	$driver = $driver.Replace('@@AAS_FLAGS@@', $aasFlags)
 	Write-Text (Join-Path $src 'main_sight_full.cpp') $driver
 
 	# the options of the missile harness: the C++ library headers of bcc32c need the define

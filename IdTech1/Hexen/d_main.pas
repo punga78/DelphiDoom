@@ -2376,8 +2376,8 @@ begin
   TStartupConsoleRoutines.SUC_Progress(50);
 
   for LI := 0 to NUM_STARTUPMESSAGES - 1 do
-    if startmsg[LI] <> '' then
-      TConsolePrinter.Printf('%s'#13#10, [startmsg[LI]]);
+    if THexenTexts.startmsg[LI] <> '' then
+      TConsolePrinter.Printf('%s'#13#10, [THexenTexts.startmsg[LI]]);
 
   TStartupConsoleRoutines.SUC_Progress(51);
 

@@ -1,7 +1,8 @@
 ﻿<#
   Prepara il pacchetto delle misure di tempo da eseguire su un computer quieto (l'ospite fisico della VM: le misure
   nella VM non sono affidabili). Issue #276 (costo del Pascal al posto dell'assembler), #266 (vecchio contro nuovo),
-  #211/#217 (luce continua e pacchetto HD di Xcom32).
+  #211/#217 (luce continua e pacchetto HD di Xcom32), #269 (lavori paralleli del renderer software: lo stesso eseguibile
+  nuovo con e senza -renderparallel N, nessun eseguibile in piu').
 
   Uso (dalla VM, nel repository o in un worktree):
     powershell -NoProfile -ExecutionPolicy Bypass -File Tools\Verifica\Prepara-Pacchetto-Misure.ps1 -Destinazione <cartella>
@@ -18,7 +19,8 @@
        pacchetto.txt (commit, data, SHA-256 degli eseguibili). I WAD e i dati di OpenXcom non si copiano: sull'ospite
        Esegui-Misure.ps1 li legge da -DataRoot (predefinito D:\Progetti\DelphiDoom\bin);
     4. (senza -SenzaProva) prova dal pacchetto che ogni eseguibile parte e finisce: la demo di misura di ogni gioco una
-       volta per variante nel modo a 8 bit (e i gametic devono coincidere tra le tre varianti), Xcom32 con
+       volta per variante nel modo a 8 bit, piu' il nuovo con -renderparallel 2 (e i gametic devono coincidere tra le
+       quattro corse), Xcom32 con
        Misura-Xcom.ps1 -Prova. Nessuna misura di tempo.
   Esce con 0 se tutto e' pronto e le prove sono passate.
 #>
@@ -117,7 +119,7 @@ foreach ($exe in (Get-ChildItem (Join-Path $Destinazione 'exe') -Recurse -Filter
 [IO.File]::WriteAllLines((Join-Path $Destinazione 'pacchetto.txt'), $info, (New-Object Text.UTF8Encoding($true)))
 
 $leggimi = @"
-# Misure di tempo (issue #276, #266, #211)
+# Misure di tempo (issue #276, #266, #211, #269)
 
 Pacchetto preparato il $(Get-Date -Format 'yyyy-MM-dd') da ``$nuovo`` (vedi ``pacchetto.txt``). Si esegue su questo computer, non nella VM.
 
@@ -130,15 +132,16 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\Esegui-Misure.ps1
 ``````
 
 I dati dei giochi si leggono da ``D:\Progetti\DelphiDoom\bin`` (``Doom``, ``Heretic``, ``Hexen``, ``Strife``, ``OpenXcom``); se stanno altrove: ``-DataRoot <cartella bin>``.
-Opzioni: ``-Coppie 5`` (coppie per gioco e modo), ``-Ripetizioni 3`` (Xcom32), ``-Salta assembler,vecchionuovo,xcom``.
+Opzioni: ``-Coppie 5`` (coppie per gioco e modo), ``-Ripetizioni 3`` (Xcom32), ``-ThreadParalleli 2,4`` (i numeri di thread di ``parallelo``), ``-Salta assembler,vecchionuovo,parallelo,xcom``.
 
 ## Cosa misura
 
 - ``assembler``: nuovo con l'assembler contro nuovo con ``DD_PASCAL_FIXED`` (Pascal al posto dell'asm in ``m_fixed`` e ``r_softlights``), Doom, Heretic, Hexen e Strife, modi a 8 e 32 bit, ``-timedemo``.
 - ``vecchionuovo``: vecchio contro nuovo, stessi giochi e modi.
+- ``parallelo`` (#269): il nuovo senza opzioni contro lo stesso nuovo con ``-renderparallel N`` (muri e flat del renderer software disegnati da N thread di lavoro), per ogni N di ``-ThreadParalleli``, stessi giochi e modi. Serve a decidere se accendere i lavori paralleli, che oggi sono spenti se non si passa l'opzione. Un rallentamento negativo vuol dire che il parallelo e' piu' veloce; i core della macchina sono nel riepilogo.
 - ``xcom``: Xcom32 vecchio contro nuovo, battaglia ``g03_2``, 2x e 4x, ferma e in movimento, opzioni spente, ``smoothLight``, luce completa, pacchetto HD sintetico (generato nella cartella ``lavoro``).
 
-Durata: circa 2-3 ore. Un gioco per volta, a priorita' Normal; le finestre dei giochi si aprono e si chiudono da sole.
+Durata: circa 3-4 ore (``parallelo`` aggiunge circa mezz'ora per ogni numero di thread). Un gioco per volta, a priorita' Normal; le finestre dei giochi si aprono e si chiudono da sole.
 
 ## Risultati
 
@@ -173,11 +176,14 @@ try {
     $d = $demo[$gioco]
     if ($d[2] -ne '') { Copy-Item (Join-Path $locale "Tests\Data\Parity\$gioco\$($d[2]).lmp") (Join-Path $dir ($d[1] + '.lmp')) -Force }
     $gametic = @{}
-    foreach ($variante in 'vecchio', 'nuovo', 'pascal') {
+    foreach ($variante in 'vecchio', 'nuovo', 'pascal', 'parallelo') {
       $log = Join-Path $dir ("DATA\LOGS\{0}32_stdout.txt" -f $gioco)
       Remove-Item $log -ErrorAction SilentlyContinue
-      $run = Invoke-ParityGame -Exe (Join-Path $dir "prova_${variante}_$exe") -WorkDir $dir -TimeoutSeconds 900 `
-        -Arguments "-iwad $($d[0]) -config p8.ini -dontsavedefaults -nomusic -nosound -noblit -timedemo $($d[1]) $($d[3])"
+      # parallelo: l'eseguibile nuovo con i lavori paralleli del renderer software (#269)
+      $quale = if ($variante -eq 'parallelo') { 'nuovo' } else { $variante }
+      $opzione = if ($variante -eq 'parallelo') { ' -renderparallel 2' } else { '' }
+      $run = Invoke-ParityGame -Exe (Join-Path $dir "prova_${quale}_$exe") -WorkDir $dir -TimeoutSeconds 900 `
+        -Arguments "-iwad $($d[0]) -config p8.ini -dontsavedefaults -nomusic -nosound -noblit -timedemo $($d[1]) $($d[3])$opzione"
       $hit = Select-String -Path $log -Pattern 'timed (\d+) gametics' -ErrorAction SilentlyContinue | Select-Object -Last 1
       if ($run.Alive -or $run.Crash -or -not $hit) { $falliti++; Write-Output "  $gioco $variante FALLITO: $($run.Text)"; continue }
       $gametic[$variante] = $hit.Matches[0].Groups[1].Value

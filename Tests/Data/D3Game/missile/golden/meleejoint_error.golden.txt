@@ -1,0 +1,9 @@
+CMD seed 5
+CMD time 1000
+CMD name zombie
+CMD origin 0 0 0
+CMD bounds -16 -16 0 16 16 72
+CMD aieye 0 0 64
+CMD def melee_right damage 15
+CMD meleejoint nothing melee_right
+ERROR Unknown joint 'nothing' on monster_test

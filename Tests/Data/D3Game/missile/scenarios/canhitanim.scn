@@ -1,0 +1,91 @@
+# the attack decision of the scripts (#255, T4): canHitEnemy (the ray past the eyes of the enemy, the AIs of the other
+# team, the check of the frame) and canHitEnemyFromAnim (the launch position of the animation toward where the enemy
+# was seen, the ray of canHitEnemy when the boxes are close)
+seed 11
+time 5000
+entnum 41
+yaw 90
+view 0 1 0 -1 0 0 0 0 1
+origin 100 200 0
+bounds -16 -16 0 16 16 72
+abs 84 184 0 116 216 72
+key def_projectile bullet
+key attack_accuracy 1
+key attack_cone 360
+key projectile_spread 0
+def bullet velocity 2000_0_0 gravity 0
+projbounds -1 -1 -1 1 1 1
+spawn
+team 0
+aieye 0 0 64
+other 1
+anim range_attack_loop 12.35 0.16 27.65
+anim melee_attack 0 0 0
+target actor
+targetorigin 100 520 0
+targeteye 0 0 68 -16 -16 0 16 16 72
+targetabs 84 504 0 116 536 72
+# no enemy: false before anything else
+canhitenemy 1
+canhitanim range_attack_loop 1
+enemy 1 110 500 4
+# not visible; an animation the legs have not
+canhitenemy 0
+canhitanim range_attack_loop 0
+canhitanim walk 1
+# far: from the launch position, nothing in the way
+canhitanim range_attack_loop 1
+# far: the launch position half way inside a wall, the aim from there
+trace 0.5 world
+canhitanim range_attack_loop 1
+# far: the aim is blocked
+trace 1 none
+trace 0.3 world
+trace 0.3 world
+canhitanim range_attack_loop 1
+# the ray of canHitEnemy: nothing; again in the same frame (no trace)
+time 5016
+canhitenemy 1
+canhitenemy 1
+# the target, the world, an AI of the other team, of the same team
+time 5032
+trace 0.3 target
+canhitenemy 1
+time 5048
+trace 0.3 world
+canhitenemy 1
+time 5064
+trace 0.3 ai
+canhitenemy 1
+other 0
+time 5080
+trace 0.3 ai
+canhitenemy 1
+other 1
+# close (the boxes within 16 units): the ray of canHitEnemy, with the check of the frame
+targetabs 84 228 0 116 260 72
+targetorigin 100 244 0
+time 5096
+trace 0.4 world
+canhitanim range_attack_loop 1
+canhitanim range_attack_loop 1
+time 5112
+canhitanim melee_attack 1
+# just out of reach of the expanded box: far again
+targetabs 84 233 0 116 265 72
+time 5128
+canhitanim melee_attack 1
+# far, the monster turned and the enemy seen elsewhere
+targetabs 84 504 0 116 536 72
+targetorigin 100 520 0
+view 0.70710677 0.70710677 0 -0.70710677 0.70710677 0 0 0 1
+enemy 1 -200 400 30
+time 5144
+canhitanim range_attack_loop 1
+# a gravity axis turned about z
+gravaxis 0 1 0 -1 0 0 0 0 1
+canhitanim range_attack_loop 1
+# the enemy seen right above: no direction in the plane
+gravaxis 1 0 0 0 1 0 0 0 1
+enemy 1 100 200 300
+canhitanim range_attack_loop 1
