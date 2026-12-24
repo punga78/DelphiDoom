@@ -292,3 +292,6 @@ Le voci 5, 6 e 7 dell'elenco del par. 23 sono fatte, con il difetto della tabell
 - **Numeri**: `Tests.Q3Render` 297 (+30) verdi a Win32 e Win64; `Tests.Quake3` 522 verdi a Win32 e Win64 (invariato); `Quake3Server` compila a Win32 e Win64; con i dati di OpenArena.
 - **Flare (`r_flares`), fatti il 2026-12-24**: `tr_flares.c` in `Backend.Flares` con parita' sul C vero (`glReadPixels` simulato); `ReadDepth` in `IQ3GlSink`/`IQ3GlApi`; cvar collegate. **Nel C nessuno chiama `RB_AddFlare`** (`RB_SurfaceFlare` vuota, `RB_AddDlightFlares` commentata): con `r_flares 1` non si disegna nulla, qui come li'. `Tests.Q3Render` 303 a Win32 e Win64.
 - **Non provato**: font, remap e luce in una finestra vera (M1); una partita con il `cgame` di Team Arena (`missionpack`) nel programma.
+### Aggiornamento 2026-12-24: residui IPv6 senza rete
+
+`connect` per nome con risoluzione IPv6 (preferenza IPv4, scelta del port), heartbeat alle due famiglie di ogni master e ripiego di `globalservers` sul `getservers` IPv4; heartbeat, `getservers`/`getserversExt` e `connect` provati su socket veri di loopback (127.0.0.1 e ::1) con un master finto sulla porta 27950. Resta: `flatline`, LAN multicast IPv6, server IPv6 nei menu, master vero e rete tra macchine (M1); nessun sorgente di ioquake3 per il confronto. Dettaglio: `IdTech4\Q3Host\CLAUDE.md`.

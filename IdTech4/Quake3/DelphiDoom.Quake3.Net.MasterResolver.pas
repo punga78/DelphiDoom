@@ -21,8 +21,8 @@ type
   /// <summary>
   ///   NET_StringToAdr of the heartbeat over the network of the program (INetUdp.Resolve, IPv4 only): "localhost" is
   ///   the loopback address, "name:port" keeps its port (27960 when there is none) and an address that comes out as
-  ///   255.255.255.255 is not an address. It is the only place that can ask a name server, and the program gives it
-  ///   to the server only when it listens on the network (-listen)
+  ///   255.255.255.255 is not an address. An IPv6 number is not asked at all (the IPv6 resolver reads it). The program
+  ///   gives it to the server only when it listens on the network (-listen)
   /// </summary>
   TQ3UdpMasterResolver = class(TInterfacedObject, IQ3MasterResolver)
   strict private
@@ -40,7 +40,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Net.Datagram.Types;
+  DelphiDoom.Net.Datagram.Types, DelphiDoom.Q3Host.NetAddressEx;
 
 { TQ3UdpMasterResolver }
 
@@ -64,6 +64,9 @@ begin
     AAddress.AddressType := Ord(natLoopback);
     Exit(True);
   end;
+  // an IPv6 number is not "name:port": asking the name server for its first group would be nonsense
+  if TQ3NetAddressesEx.IsIpv6Text(AName) then
+    Exit(False);
   // look for a port number
   LHost := string(AName);
   LPort := PORT_SERVER;

@@ -47,7 +47,7 @@ implementation
 
 uses
   DelphiDoom.Net.Datagram.WinsockUdp, DelphiDoom.Net.Datagram6.WinsockUdp, DelphiDoom.Net.Datagram6.Types,
-  DelphiDoom.Net.Transport.Types, DelphiDoom.Net.Q3.AddressEx.Types, DelphiDoom.Q3Host.MasterDualServers,
+  DelphiDoom.Net.Transport.Types, DelphiDoom.Net.Q3.AddressEx.Types, DelphiDoom.Q3Host.MasterAddress.Types,
   DelphiDoom.Quake3.Net.MasterResolver, DelphiDoom.Quake3.Net.Ip6MasterResolver, DelphiDoom.Tests.Shared.Skip;
 
 procedure TTestQ3MasterResolverWinsock.Setup;

@@ -69,6 +69,10 @@ type
     procedure GlobalserversConUnMasterIpv4DovrebbeRestareAGetserversAncheConLaReteIpv6;
     [Test]
     procedure UnDiluvioDiMittentiIpv6FalsiNonDovrebbeTogliereIlClientIpv6;
+    [Test]
+    procedure ConnectPerNomeSoloIpv6DovrebbeGiocareSulSocketIpv6;
+    [Test]
+    procedure UnMasterIpv6DovrebbeRicevereIlBattitoDelServer;
   end;
 
 implementation
@@ -412,6 +416,48 @@ begin
     Inc(LFrame);
   end;
   Assert.AreEqual(0, FServer.Parts.Peers.PinnedCount, 'il peer del client uscito e'' rilasciato');
+end;
+
+procedure TTestQ3NetIpv6.ConnectPerNomeSoloIpv6DovrebbeGiocareSulSocketIpv6;
+var
+  LFrame: Integer;
+begin
+  FNetwork6.AddName('server6.test', Ip6Address('::1', 0, 0));
+  CreateServer(Machine6('::1', 0));
+  FClient6 := CreateProgram(['+connect', 'server6.test:27960'], FClient6Output, 3, Machine6('fe80::2', 7));
+  LFrame := 0;
+  while (LFrame < 400) and (FClient6.Parts.Dummy.Phase <> TQ3DummyClientPhase.Playing) do
+  begin
+    Step(1);
+    Inc(LFrame);
+  end;
+  Assert.AreEqual<Integer>(Ord(TQ3DummyClientPhase.Playing), Ord(FClient6.Parts.Dummy.Phase),
+    FServerOutput.ToString + FClient6Output.ToString);
+  Assert.Contains(FClient6Output.ToString, 'server6.test:27960 resolved to [::1]:27960');
+  Assert.IsTrue(SlotOfIp('[fe80::2%7]:') >= 0, FServerOutput.ToString);
+end;
+
+procedure TTestQ3NetIpv6.UnMasterIpv6DovrebbeRicevereIlBattitoDelServer;
+var
+  LMaster: INetDatagramSocket6;
+  LFrom: TNetDatagramAddress6;
+  LData: TBytes;
+  LText: AnsiString;
+begin
+  LMaster := Machine6('fd00::9', 0).Open(TNetDatagramAddress6.AnyHost(27950));
+  FServer := CreateProgram(['-noclient', '-listen', '+set', 'g_gametype', '0', '+set', 'dedicated', '2', '+set',
+    'sv_master1', 'fd00::9', '+map', 'oa_dm1'], FServerOutput, 1, Machine6('::1', 0));
+  Step(3);
+  Assert.IsTrue(LMaster.Receive(LFrom, LData), FServerOutput.ToString);
+  SetString(LText, PAnsiChar(@LData[4]), Length(LData) - 4);
+  Assert.AreEqual('heartbeat QuakeArena-1'#10, string(LText));
+  Assert.AreEqual<Word>(27960, LFrom.Port);
+  Assert.Contains(FServerOutput.ToString, 'fd00::9 resolved to [fd00::9]:27950');
+  // the two of the shutdown
+  FServer.Parts.Server.MasterShutdown;
+  Assert.IsTrue(LMaster.Receive(LFrom, LData));
+  Assert.IsTrue(LMaster.Receive(LFrom, LData));
+  Assert.IsFalse(LMaster.Receive(LFrom, LData), 'niente altro');
 end;
 
 end.
