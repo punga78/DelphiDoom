@@ -343,9 +343,9 @@ begin
   FSettings := ASettings;
   FContacts := TList<TContactInfo>.Create;
   FClipModelAxis := TIdMat3.Identity;
-  FInverseMass := 1.0;
-  // idPhysics_Actor::idPhysics_Actor (the inverse mass of the port stays the one it had)
+  // idPhysics_Actor::idPhysics_Actor: mass 100 and its inverse (the port had 1 until SetMass)
   FMass := 100.0;
+  FInverseMass := 1.0 / FMass;
   FCurrent := Default(TD3PlayerPState);
   FSaved := FCurrent;
   FCommand := Default(TD3PlayerMoveCmd);

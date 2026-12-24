@@ -8,8 +8,8 @@
 {  Event_RealKill, the script variables, the enemy in Think, StaticMove and   }
 {  AnimMove, the chatter of the combat in SetChatSound). The movement by      }
 {  animation, to an entity or a position, around the obstacles, the sight of  }
-{  the enemy (AI.Enemy) and the death with its ragdoll; no hearing and no     }
-{  cinematics.                                                                 }
+{  the enemy (AI.Enemy), the melee (AI.Melee, DamageFeedback) and the death  }
+{  with its ragdoll; no cinematics.                                            }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -33,7 +33,8 @@ uses
   DelphiDoom.D3Game.AI.Move.Types, DelphiDoom.D3Game.AI.Movement, DelphiDoom.D3Game.GravityCVar.Intf,
   DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.Physics.Monster, DelphiDoom.D3Game.AI.Avoidance,
   DelphiDoom.D3Game.AI.Kick, DelphiDoom.Aas.D3.Avoid.Intf, DelphiDoom.D3Game.AI.Missile,
-  DelphiDoom.D3Game.Missile.Intf, DelphiDoom.D3Game.AI.Sight.Intf, DelphiDoom.D3Game.AI.Enemy;
+  DelphiDoom.D3Game.Missile.Intf, DelphiDoom.D3Game.AI.Sight.Intf, DelphiDoom.D3Game.AI.Enemy,
+  DelphiDoom.D3Game.AI.Melee;
 
 type
   /// <summary>talkState_t, with the values the scripts give to <c>setTalkState</c></summary>
@@ -44,7 +45,7 @@ type
   ///   at the spawn. When visible or hidden it runs the script of its object (a hidden one without the animation
   ///   states), and a visible one walks to the goal of its move with the motion of its animation, around the
   ///   obstacles, and turns toward its ideal yaw. A sliding or flying one walks too. It sees its enemy (the scripts
-  ///   find it and set it) and shoots at it; its hearing is not ported.
+  ///   find it and set it), shoots at it and hits it in melee.
   /// </summary>
   TD3AI = class(TD3Actor)
   strict private
@@ -70,6 +71,8 @@ type
     FMissile: TD3AIMissile;
     // nil in a world that is not a game
     FEnemy: TD3AIEnemy;
+    // nil in a world that is not a game
+    FMelee: TD3AIMelee;
     // missileLaunchOffset: one entry per animation and one for the number 0
     FAttackOffsets: TArray<TIdVec3>;
     procedure SpawnAI;
@@ -99,6 +102,7 @@ type
     procedure ClearFrameFlags;
     procedure SpawnDrops;
     function CreateShooter: ID3MissileShooter;
+    function CreateMelee: TD3AIMelee;
     function CreateEnemyOwner: TD3EnemyOwner;
     function SightEye: TD3SightEye;
     function EnemyOf: TD3Entity;
@@ -222,6 +226,24 @@ type
     function CanReachEnemy: Boolean;
     /// <summary>idAI::Event_LocateEnemy; nothing in a world that is not a game</summary>
     procedure LocateEnemy;
+    /// <summary>idAI::TestMelee (Event_TestMeleeAttack); false in a world that is not a game</summary>
+    function TestMelee: Boolean;
+    /// <summary>idAI::AttackMelee (Event_AttackMelee, the frame command <c>melee</c>); false outside a game</summary>
+    function AttackMelee(const AMeleeDefName: AnsiString): Boolean;
+    /// <summary>idAI::DirectDamage (Event_DirectDamage); nothing outside a game</summary>
+    procedure DirectDamage(const AMeleeDefName: AnsiString; const AEntity: TD3Entity);
+    /// <summary>
+    ///   idAI::Event_MeleeAttackToJoint: an unknown joint is an error of the game; the trace from the eyes to the
+    ///   joint at this time hits an actor, which gets the direct damage
+    /// </summary>
+    function MeleeAttackToJoint(const AJointName, AMeleeDefName: AnsiString): Boolean;
+    /// <summary>
+    ///   idAI::DamageFeedback: half of the damage of a projectile on the AI itself (rounded up); a victim that is the
+    ///   enemy sets <c>AI_HIT_ENEMY</c>
+    /// </summary>
+    procedure DamageFeedback(const AVictim, AInflictor: TD3Entity; var ADamage: Integer); override;
+    /// <summary>The melee (<c>melee_range</c>); nil in a world that is not a game</summary>
+    property Melee: TD3AIMelee read FMelee;
   end;
 
 implementation
@@ -236,7 +258,8 @@ uses
   DelphiDoom.Geometry.Mat3, DelphiDoom.Aas.D3.Intf, DelphiDoom.MapFile.Aas.Settings, DelphiDoom.D3Game.AI.AvoidBody,
   DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.AFAttachment, DelphiDoom.D3Game.AF, DelphiDoom.D3Game.ShotWorld,
   DelphiDoom.D3Game.ActorShooter, DelphiDoom.D3Game.AI.SightWorld, DelphiDoom.D3Game.Actor.Eyes,
-  DelphiDoom.D3Game.AI.AttackOffsets, DelphiDoom.D3Game.AI.AttackPosition;
+  DelphiDoom.D3Game.AI.AttackOffsets, DelphiDoom.D3Game.AI.AttackPosition, DelphiDoom.D3Game.AI.MeleeOwner,
+  DelphiDoom.D3Game.Projectile;
 
 const
   SCinematicsNotPorted = 'idAI: the cinematics (''num_cinematics'') are not ported';
@@ -263,6 +286,7 @@ const
   SUnknownJoint = 'Unknown joint ''%s'' on %s';
   SUnknownAnim = 'Unknown anim ''%s''';
   SEnemyVisible = 'AI_ENEMY_VISIBLE';
+  SHitEnemy = 'AI_HIT_ENEMY';
   MASK_MONSTERSOLID = CONTENTS_SOLID or CONTENTS_MONSTERCLIP or CONTENTS_BODY;
   MILLISECONDS_PER_SECOND = 1000;
 
@@ -293,6 +317,7 @@ begin
   begin
     FMissile := TD3AIMissile.Create(TD3GameShotWorld.Create(Game, World), CreateShooter);
     FEnemy := TD3AIEnemy.Create(TD3GameSightWorld.Create(Game, World), FMovement, CreateEnemyOwner);
+    FMelee := CreateMelee;
     LSelf := Self;
     FMissile.EnemySight :=
       function(out ALastVisiblePos: TIdVec3): TObject
@@ -475,6 +500,7 @@ destructor TD3AI.Destroy;
 begin
   // the inherited destructors run the destroy script, which may still ask for the yaw
   inherited Destroy;
+  FreeAndNil(FMelee);
   FreeAndNil(FEnemy);
   FreeAndNil(FMissile);
   FreeAndNil(FKick);
@@ -575,6 +601,8 @@ begin
   FAllowJointMod := True;
   ReadTurnAndTalk;
 
+  if Assigned(FMelee) then
+    FMelee.MeleeRange := SpawnArgs.GetFloat('melee_range', '64');
   FDisableGravity := SpawnArgs.GetBool('animate_z');
   if not InstallMonsterPhysics then
   begin
@@ -852,6 +880,69 @@ procedure TD3AI.LocateEnemy;
 begin
   if Assigned(FEnemy) then
     FEnemy.LocateEnemy;
+end;
+
+function TD3AI.CreateMelee: TD3AIMelee;
+var
+  LSelf: TD3AI;
+  LLinks: TD3AIMeleeLinks;
+begin
+  // a local: a closure that captures the implicit Self is fragile at 64 bit
+  LSelf := Self;
+  LLinks.EndAttack :=
+    procedure
+    begin
+      if Assigned(LSelf.FMissile) then
+        LSelf.FMissile.EndAttack;
+    end;
+  LLinks.SetLastAttackTime :=
+    procedure(ATime: Integer)
+    begin
+      if Assigned(LSelf.FMissile) then
+        LSelf.FMissile.LastAttackTime := ATime;
+    end;
+  Result := TD3AIMelee.Create(TD3GameShotWorld.Create(Game, World), TD3AIMeleeOwner.Create(Self, Game, LLinks));
+end;
+
+function TD3AI.TestMelee: Boolean;
+begin
+  Result := Assigned(FMelee) and FMelee.TestMelee(EnemyOf);
+end;
+
+function TD3AI.AttackMelee(const AMeleeDefName: AnsiString): Boolean;
+begin
+  Result := Assigned(FMelee) and FMelee.AttackMelee(EnemyOf, AMeleeDefName);
+end;
+
+procedure TD3AI.DirectDamage(const AMeleeDefName: AnsiString; const AEntity: TD3Entity);
+begin
+  if Assigned(FMelee) then
+    FMelee.DirectDamage(AMeleeDefName, AEntity);
+end;
+
+function TD3AI.MeleeAttackToJoint(const AJointName, AMeleeDefName: AnsiString): Boolean;
+var
+  LJoint: Integer;
+  LEnd: TIdVec3;
+  LAxis: TIdMat3;
+begin
+  LJoint := GetJointHandle(AJointName);
+  if LJoint = D3_INVALID_JOINT then
+    World.Error(AnsiString(Format(SUnknownJoint, [string(AJointName), string(GetEntityDefName)])));
+  if not Assigned(FMelee) then
+    Exit(False);
+  // animator.GetJointTransform: the joint in the space of the model, at this time
+  LEnd.Zero;
+  LAxis := TIdMat3.Identity;
+  GetJointTransform(LJoint, Game.GetTime, LEnd, LAxis);
+  Result := FMelee.MeleeAttackToJoint(LEnd, ModelOffset, AMeleeDefName);
+end;
+
+procedure TD3AI.DamageFeedback(const AVictim, AInflictor: TD3Entity; var ADamage: Integer);
+begin
+  if TD3AIMelee.DamageFeedback(AVictim = Self, AInflictor is TD3Projectile, Assigned(AVictim) and (AVictim = EnemyOf),
+    ADamage) then
+    SetFlag(SHitEnemy, True);
 end;
 
 function TD3AI.GetMoveStatus: TD3MoveStatus;

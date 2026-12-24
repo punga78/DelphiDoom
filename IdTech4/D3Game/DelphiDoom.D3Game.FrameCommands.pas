@@ -29,9 +29,11 @@ type
   /// <summary>
   ///   Runs a frame command on an entity. Not ported, and silently nothing here: the functions of the script objects,
   ///   <c>skin</c>, <c>fx</c>, <c>recordDemo</c>, <c>aviGame</c>. The commands of the attacks of a monster
-  ///   (<c>begin_attack</c>, <c>end_attack</c>, <c>muzzle_flash</c>, <c>create_missile</c>, <c>launch_missile</c>)
-  ///   process the events of idAI at once, as the original (an entity without them does nothing); the melee, the
-  ///   direct damage, <c>fire_missile_at_target</c>, the eye focus, gravity, clip and IK do nothing.
+  ///   (<c>begin_attack</c>, <c>end_attack</c>, <c>muzzle_flash</c>, <c>create_missile</c>, <c>launch_missile</c>,
+  ///   <c>melee</c>, <c>fire_missile_at_target</c> with the name of its joint) process the events of idAI at once,
+  ///   as the original (an entity without them does nothing). <c>direct_damage</c> does nothing: the original
+  ///   gives its text to the entity argument of <c>directDamage</c> (no data uses it). The eye focus, gravity, clip
+  ///   and IK do nothing.
   /// </summary>
   TD3FrameCommandRunner = class sealed
   strict private
@@ -43,6 +45,8 @@ type
       const AEventName: AnsiString); overload; static;
     class procedure SendEvent(const AEntity: TD3Entity; const AAnimation: ID3Animation;
       const AEventName, AText: AnsiString); overload; static;
+    class procedure FireMissileAtTarget(const AEntity: TD3Entity; const AAnimation: ID3Animation;
+      const ACommand: TAnimFrameCommand); static;
   public
     /// <summary>The command of the frame (zero based) of that animation</summary>
     class procedure Run(const AEntity: TD3Entity; const AGame: ID3EntityGame; const AAnimation: ID3Animation;
@@ -52,7 +56,8 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.Types;
+  System.SysUtils, DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.Types,
+  DelphiDoom.D3Game.AnimatedEntity;
 
 const
   SSoundNotFound = 'Framecommand ''%s'' on entity ''%s'', anim ''%s'', frame %d: Could not find sound ''%s''';
@@ -96,7 +101,29 @@ begin
       SendEvent(AEntity, AAnimation, 'createMissile', ACommand.Text);
     fcLaunchMissile:
       SendEvent(AEntity, AAnimation, 'attackMissile', ACommand.Text);
+    fcMelee:
+      SendEvent(AEntity, AAnimation, 'attackMelee', ACommand.Text);
+    fcFireMissileAtTarget:
+      FireMissileAtTarget(AEntity, AAnimation, ACommand);
   end;
+end;
+
+class procedure TD3FrameCommandRunner.FireMissileAtTarget(const AEntity: TD3Entity; const AAnimation: ID3Animation;
+  const ACommand: TAnimFrameCommand);
+var
+  LEvent: TDoomScriptEventDef;
+  LArgs: TDoomScriptEventArgs;
+  LJointName: AnsiString;
+begin
+  LEvent := AAnimation.FindEvent('fireMissileAtTarget');
+  if not (Assigned(LEvent) and (AEntity is TD3AnimatedEntity)) then
+    Exit;
+  // modelDef->GetJointName( command.index ): the joint the parser found
+  LJointName := TD3AnimatedEntity(AEntity).Animator.GetJointName(ACommand.Index);
+  LArgs := Default(TDoomScriptEventArgs);
+  LArgs[0] := TDoomScriptConvert.StringArg(LJointName);
+  LArgs[1] := TDoomScriptConvert.StringArg(ACommand.Text);
+  AEntity.ProcessEvent(LEvent, LArgs);
 end;
 
 class procedure TD3FrameCommandRunner.SendEvent(const AEntity: TD3Entity; const AAnimation: ID3Animation;

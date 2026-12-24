@@ -59,6 +59,7 @@ uses
   DelphiDoom.Tests.D3Game.FakePlayerPhysicsOwner in 'Source\DelphiDoom.Tests.D3Game.FakePlayerPhysicsOwner.pas',
   DelphiDoom.Tests.D3Game.PhysPlayerScenario in 'Source\DelphiDoom.Tests.D3Game.PhysPlayerScenario.pas',
   DelphiDoom.Tests.D3Game.PhysPlayerParity in 'Source\DelphiDoom.Tests.D3Game.PhysPlayerParity.pas',
+  DelphiDoom.Tests.D3Game.PhysicsPlayerMass in 'Source\DelphiDoom.Tests.D3Game.PhysicsPlayerMass.pas',
   DelphiDoom.Tests.D3Game.TestUsercmds in 'Source\DelphiDoom.Tests.D3Game.TestUsercmds.pas',
   DelphiDoom.D3Host.Session.Intf in '..\IdTech4\D3Host\DelphiDoom.D3Host.Session.Intf.pas',
   DelphiDoom.D3Game.MapChange in '..\IdTech4\D3Game\DelphiDoom.D3Game.MapChange.pas',

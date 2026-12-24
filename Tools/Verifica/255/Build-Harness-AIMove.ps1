@@ -94,6 +94,7 @@ if (-not $NoBuild) {
     (Get-Function $events 'idAI::Event_MoveToEnemy') + "`n" +
     (Get-Function $events 'idAI::Event_MoveToAttackPosition') + "`n" +
     (Get-Function $events 'idAI::Event_CanReachEnemy') + "`n" +
+    (Get-Function $events 'idAI::Event_CanReachEntity') + "`n" +
     (Get-Function $actor 'idActor::GetAASLocation')
   # the default arguments of the declarations are not repeated in the definitions
   $driver = Read-Text (Join-Path $PSScriptRoot 'harness_aimove.cpp')

@@ -10,6 +10,10 @@
 //   game\Actor.cpp         idActor::GetAIAimTargets (as idActor::RealAIAimTargets, used after "targeteye")
 //   game\ai\AI_pathing.cpp ballistics_t, Ballistics, HeightForTrajectory, idAI::TestTrajectory, idAI::PredictTrajectory
 //   game\Projectile.cpp    idProjectile::GetVelocity, idProjectile::GetGravity
+//   game\ai\AI.cpp         (the melee) idAI::DamageFeedback, DirectDamage, TestMelee, AttackMelee, EndAttack
+//   game\ai\AI_events.cpp  (the melee) idAI::Event_AttackMelee, Event_DirectDamage, Event_MeleeAttackToJoint,
+//                          Event_TestMeleeAttack
+//   game\Game_local.h      gameSoundChannel_t; game\Player.h SAVING_THROW_TIME
 // The monster, the projectile, the target, the clip, the game and the render world are fakes with the members the real code uses.
 //
 // Usage: harness_missile.exe <scenario.scn> <golden.txt>
@@ -40,6 +44,18 @@
 //   missile o(3) a(3)                           idAI::Event_LaunchMissile
 //   muzzle <joint|->                            idAI::GetMuzzle
 //   ballistics s(3) e(3) speed gravity          Ballistics
+//   melee <range>                               idAI::melee_range
+//   meleeenemy none|actor                       idAI::enemy (the actor of 'target actor', the entity 0 of the traces)
+//   targetplayer <0|1>                          the actor is an idPlayer (IsType)
+//   victim <health> <takedamage 0|1>            health and fl.takedamage of the actor
+//   calc <damage>                               the damage that idPlayer::CalcDamagePoints gives (before DamageFeedback)
+//   savingthrow <ms> | skill <n>                idPlayer::lastSavingThrowTime, g_skill
+//   attackname <name>                           idAI::attack (EndAttack clears it)
+//   testmelee                                   idAI::Event_TestMeleeAttack
+//   attackmelee <def>                           idAI::Event_AttackMelee
+//   directdamage <def> actor|world              idAI::Event_DirectDamage on the actor or on the world entity
+//   meleejoint <joint> <def>                    idAI::Event_MeleeAttackToJoint (traces: 'trace')
+//   feedback self|enemy|other projectile|entity <damage>   idAI::DamageFeedback
 // GOLDEN (floats as their bits, %08X):
 //   SPAWN <def> | CREATE p(3) d(3) | LAUNCH p(3) d(3) push(3) time power damage | DELETE
 //   TRACE s(3) e(3) clipbounds(6) axis(9) mask      gameLocal.clip.Translation (clipbounds 0 for a point)
@@ -47,6 +63,10 @@
 //   RETURN <0|1>                                     idThread::ReturnEntity (1: a projectile) or ReturnInt, after the event
 //   MEASURE radius speed gravity(3) | RESULT <0|1> | AIM <0|1> dir(3) | MUZZLE o(3) | BAL n (angle time)*n
 //   WARNING <text> | RANDOM <seed>
+//   SOUND <shader> <channel>                         StartSoundShader (it draws the diversity)
+//   CALC <damage> | PRINT <text> | DAMAGE <victim> dir(3) <def> scale location | TRACEENT s(3) e(3) mask
+//   STATE <AI_HIT_ENEMY> <lastAttackTime> <lastSavingThrowTime> <attack>   after a melee command
+//   FEEDBACK <damage> <AI_HIT_ENEMY>
 #include "../idlib/precompiled.h"
 #pragma hdrstop
 #include "../idlib/math/Simd_Generic.h"
@@ -69,6 +89,30 @@ static const int ANIMCHANNEL_LEGS = 2;
 struct HCVarBool { bool value; bool GetBool( void ) const { return value; } };
 static HCVarBool ai_debugTrajectory = { false };
 static HCVarBool g_muzzleFlash = { true };
+static HCVarBool ai_debugMove = { false };
+struct HCVarInt { int value; int GetInteger( void ) const { return value; } };
+static HCVarInt g_skill = { 1 };
+
+// the sound channels of the game (cut out of Game_local.h) over the values of sound.h
+static const int SCHANNEL_ANY = 0;
+static const int SCHANNEL_ONE = 1;
+typedef int s_channelType;
+@@SOUND_CHANNELS@@
+@@SAVING_THROW@@
+
+// declManager->FindSound: a shader for every name, "_emptyName" for an empty one (idDeclManagerLocal::FindType)
+class HSoundShader { public: idStr name; };
+class HDeclManager {
+public:
+	std::vector<HSoundShader *> shaders;
+	const HSoundShader *FindSound( const char *name, bool makeDefault = true ) {
+		idStr n = ( name && name[0] ) ? name : "_emptyName";
+		for ( size_t i = 0; i < shaders.size(); i++ ) if ( shaders[i]->name == n ) return shaders[i];
+		HSoundShader *s = new HSoundShader; s->name = n; shaders.push_back( s ); return s;
+	}
+};
+static HDeclManager hDeclManagerImpl;
+#define idSoundShader HSoundShader
 
 struct HLight { idVec3 lightRadius; idMat3 axis; float shaderParms[MAX_ENTITY_SHADER_PARMS]; };
 class HRenderWorld {
@@ -121,8 +165,18 @@ public:
 	idDict spawnArgs;
 	HPhysics physics;
 	HPhysics *phys;
-	idEntity( void ) : kinds( 1 ), entityNumber( 0 ), phys( &physics ) {}
+	int health;
+	struct { bool takedamage; } fl;
+	idEntity( void ) : kinds( 1 ), entityNumber( 0 ), phys( &physics ), health( 100 ) { fl.takedamage = true; }
 	virtual ~idEntity( void ) {}
+	virtual void DamageFeedback( idEntity *victim, idEntity *inflictor, int &damage ) {}
+	void Damage( idEntity *inflictor, idEntity *attacker, const idVec3 &dir, const char *damageDefName, const float damageScale,
+		const int location ) {
+		fprintf( g_out, "DAMAGE %s", name.c_str() ); PV( dir );
+		fprintf( g_out, " %s %08X %d\n", damageDefName, fb( damageScale ), location );
+	}
+	bool StartSoundShader( const HSoundShader *shader, const s_channelType channel, int soundShaderFlags, bool broadcast,
+		int *length );
 	bool IsType( const HType &t ) const { return ( kinds & t.bit ) != 0; }
 	HPhysics *GetPhysics( void ) const { return phys; }
 	const char *GetClassname( void ) const { return "entity"; }
@@ -145,6 +199,24 @@ public:
 	}
 };
 HType idActor::Type = { 2 };
+
+class idPlayer : public idActor {
+public:
+	static HType Type;
+	int lastSavingThrowTime;
+	int calcDamage;
+	idPlayer( void ) : lastSavingThrowTime( 0 ), calcDamage( 0 ) {}
+	// the damage of the scenario, given to the attacker as the real CalcDamagePoints does
+	void CalcDamagePoints( idEntity *inflictor, idEntity *attacker, const idDict *damageDef, const float damageScale,
+		const int location, int *health, int *armor ) {
+		int damage = calcDamage;
+		fprintf( g_out, "CALC %d\n", damage );
+		attacker->DamageFeedback( this, inflictor, damage );
+		*health = damage;
+		*armor = 0;
+	}
+};
+HType idPlayer::Type = { 16 };
 
 class idProjectile : public idEntity {
 public:
@@ -207,6 +279,16 @@ public:
 	bool TracePoint( trace_t &results, const idVec3 &start, const idVec3 &end, int contentMask, const idEntity *passEntity ) {
 		return Translation( results, start, end, NULL, mat3_identity, contentMask, passEntity );
 	}
+	void TranslationEntities( trace_t &results, const idVec3 &start, const idVec3 &end, const idClipModel *mdl,
+		const idMat3 &trmAxis, int contentMask, const idEntity *passEntity ) {
+		fprintf( g_out, "TRACEENT" ); PV( start ); PV( end ); fprintf( g_out, " %d %d\n", mdl ? 1 : 0, contentMask );
+		float f = 1.0f; int hit = -1;
+		if ( !fractions.empty() ) { f = fractions[0]; hit = hits[0]; fractions.erase( fractions.begin() ); hits.erase( hits.begin() ); }
+		memset( &results, 0, sizeof( results ) );
+		results.fraction = f;
+		results.endpos = start + ( end - start ) * f;
+		results.c.entityNum = hit;
+	}
 };
 
 class idGameLocal {
@@ -220,7 +302,8 @@ public:
 	idEntity *target;
 	idEntity *otherAI;
 	idEntity worldEntity;
-	idGameLocal( void ) : time( 0 ), projAxis( mat3_identity ), target( NULL ), otherAI( NULL ) { projBounds.Zero(); }
+	int msec;
+	idGameLocal( void ) : msec( 16 ), time( 0 ), projAxis( mat3_identity ), target( NULL ), otherAI( NULL ) { projBounds.Zero(); }
 	void Warning( const char *fmt, ... ) {
 		va_list a; char buf[1024]; va_start( a, fmt ); vsprintf( buf, fmt, a ); va_end( a );
 		fprintf( g_out, "WARNING %s\n", buf );
@@ -228,6 +311,11 @@ public:
 	void Error( const char *fmt, ... ) {
 		va_list a; char buf[1024]; va_start( a, fmt ); vsprintf( buf, fmt, a ); va_end( a );
 		fprintf( g_out, "ERROR %s\n", buf ); fclose( g_out ); exit( 3 );
+	}
+	void Printf( const char *fmt, ... ) {
+		va_list a; char buf[1024]; va_start( a, fmt ); vsprintf( buf, fmt, a ); va_end( a );
+		idStr text( buf ); text.StripTrailingWhitespace();
+		fprintf( g_out, "PRINT %s\n", text.c_str() );
 	}
 	const idDict *FindEntityDefDict( const char *name, bool makeDefault = true ) const {
 		for ( size_t i = 0; i < defs.size(); i++ ) if ( idStr::Icmp( defs[i]->name.c_str(), name ) == 0 ) return &defs[i]->dict;
@@ -252,6 +340,15 @@ public:
 	}
 };
 static idGameLocal gameLocal;
+
+// idEntity::StartSoundShader: the diversity is drawn (refSound.diversity is -1)
+bool idEntity::StartSoundShader( const HSoundShader *shader, const s_channelType channel, int soundShaderFlags, bool broadcast,
+	int *length ) {
+	if ( !shader ) return false;
+	gameLocal.random.RandomFloat();
+	fprintf( g_out, "SOUND %s %d\n", shader->name.c_str(), channel );
+	return true;
+}
 
 class HAnimator {
 public:
@@ -300,7 +397,19 @@ public:
 	int lastHitCheckTime;
 	bool lastHitCheckResult;
 	idVec3 modelOffset;
-	idAI( void ) : AI_ENEMY_VISIBLE( false ), lastHitCheckTime( 0 ), lastHitCheckResult( false ), modelOffset( vec3_origin ),
+	float melee_range;
+	bool AI_HIT_ENEMY;
+	idStr attack;
+	void DamageFeedback( idEntity *victim, idEntity *inflictor, int &damage );
+	void DirectDamage( const char *meleeDefName, idEntity *ent );
+	bool TestMelee( void ) const;
+	bool AttackMelee( const char *meleeDefName );
+	void EndAttack( void );
+	void Event_AttackMelee( const char *meleeDefName );
+	void Event_DirectDamage( idEntity *damageTarget, const char *damageDefName );
+	void Event_MeleeAttackToJoint( const char *jointname, const char *meleeDefName );
+	void Event_TestMeleeAttack( void );
+	idAI( void ) : melee_range( 0 ), AI_HIT_ENEMY( false ), AI_ENEMY_VISIBLE( false ), lastHitCheckTime( 0 ), lastHitCheckResult( false ), modelOffset( vec3_origin ),
 		projectileDef( NULL ), projectileClipModel( NULL ), projectileRadius( 0 ), projectileSpeed( 0 ),
 		projectileVelocity( vec3_origin ), projectileGravity( vec3_origin ), projectile_height_to_distance_ratio( 1.0f ),
 		viewAxis( mat3_identity ), current_yaw( 0 ), lastVisibleEnemyPos( vec3_origin ), lastAttackTime( 0 ),
@@ -340,6 +449,8 @@ public:
 HType idAI::Type = { 8 };
 
 // ------------------------------------------------------------------------------------------ the REAL code
+
+#define declManager ( &hDeclManagerImpl )
 
 @@BODIES@@
 
@@ -385,7 +496,11 @@ int main( int argc, char **argv ) {
 	ai.name = "monster";
 	ai.spawnArgs.Set( "classname", "monster_test" );
 	idEntity entityTarget;
-	idActor actorTarget;
+	// an idActor; 'targetplayer 1' makes it an idPlayer for IsType
+	idPlayer actorTarget;
+	actorTarget.kinds = 1 | 2;
+	actorTarget.name = "actor";
+	gameLocal.worldEntity.name = "world";
 	idEntity *target = NULL;
 	idAI otherAI;
 	gameLocal.random.SetSeed( 0 );
@@ -507,6 +622,43 @@ int main( int argc, char **argv ) {
 			fprintf( g_out, "BAL %d", n );
 			for ( int i = 0; i < n; i++ ) fprintf( g_out, " %08X %08X", fb( bal[i].angle ), fb( bal[i].time ) );
 			fprintf( g_out, "\n" );
+		}
+		else if ( c == "melee" ) { ai.melee_range = F( w[1] ); acted = false; }
+		else if ( c == "meleeenemy" ) {
+			ai.enemy = w[1] == "actor" ? (idActor *)&actorTarget : (idActor *)NULL;
+			target = ai.enemy.GetEntity(); gameLocal.target = target; acted = false;
+		}
+		else if ( c == "targetplayer" ) { actorTarget.kinds = atoi( w[1].c_str() ) != 0 ? ( 1 | 2 | 16 ) : ( 1 | 2 ); acted = false; }
+		else if ( c == "victim" ) {
+			actorTarget.health = atoi( w[1].c_str() ); actorTarget.fl.takedamage = atoi( w[2].c_str() ) != 0; acted = false;
+		}
+		else if ( c == "calc" ) { actorTarget.calcDamage = atoi( w[1].c_str() ); acted = false; }
+		else if ( c == "savingthrow" ) { actorTarget.lastSavingThrowTime = atoi( w[1].c_str() ); acted = false; }
+		else if ( c == "skill" ) { g_skill.value = atoi( w[1].c_str() ); acted = false; }
+		else if ( c == "attackname" ) { ai.attack = w[1]; acted = false; }
+		else if ( c == "testmelee" || c == "attackmelee" || c == "directdamage" || c == "meleejoint" ) {
+			idThread::returned = -1;
+			if ( c == "testmelee" ) {
+				ai.Event_TestMeleeAttack();
+			} else if ( c == "attackmelee" ) {
+				ai.Event_AttackMelee( w[1].c_str() );
+			} else if ( c == "directdamage" ) {
+				ai.Event_DirectDamage( w[2] == "world" ? &gameLocal.worldEntity : (idEntity *)&actorTarget, w[1].c_str() );
+			} else {
+				ai.Event_MeleeAttackToJoint( w[1].c_str(), w[2].c_str() );
+			}
+			fprintf( g_out, "RETURN %d\n", idThread::returned );
+			fprintf( g_out, "STATE %d %d %d %s\n", ai.AI_HIT_ENEMY ? 1 : 0, ai.lastAttackTime, actorTarget.lastSavingThrowTime,
+				ai.attack.Length() ? ai.attack.c_str() : "-" );
+		}
+		else if ( c == "feedback" ) {
+			idEntity *victim = w[1] == "self" ? (idEntity *)&ai : ( w[1] == "enemy" ? (idEntity *)&actorTarget : &entityTarget );
+			// never deleted: the destructor of a projectile writes DELETE
+			static idProjectile *projectileInflictor = new idProjectile;
+			idEntity *inflictor = w[2] == "projectile" ? (idEntity *)projectileInflictor : &entityTarget;
+			int damage = atoi( w[3].c_str() );
+			ai.DamageFeedback( victim, inflictor, damage );
+			fprintf( g_out, "FEEDBACK %d %d\n", damage, ai.AI_HIT_ENEMY ? 1 : 0 );
 		}
 		else { fprintf( g_out, "ERROR unknown command %s\n", c.c_str() ); acted = false; }
 		if ( acted ) {

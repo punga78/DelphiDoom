@@ -9,7 +9,8 @@
 {  idAI::LaunchProjectile, GetAimDir, CreateProjectile, GetMuzzle,             }
 {  TriggerWeaponEffects, Event_LaunchMissile, PredictTrajectory,               }
 {  TestTrajectory, Ballistics and of the projectile block of idAI::Spawn       }
-{  against traced fakes).                                                      }
+{  against traced fakes; for the melee TD3AIMelee and the real TestMelee,      }
+{  AttackMelee, DirectDamage, DamageFeedback, Event_MeleeAttackToJoint).       }
 {                                                                              }
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
@@ -34,6 +35,8 @@ type
     [TestCase('LaunchMissileDegliScript', 'missile')]
     [TestCase('IlNemicoDoveEStatoVistoEIlColpoDalGiunto', 'enemy')]
     [TestCase('IlColpoDallAnimazioneEIlRaggioOltreIlNemico', 'canhitanim')]
+    [TestCase('IlCorpoACorpoIlTiroSalvatoreEIlDannoDiretto', 'melee')]
+    [TestCase('UnGiuntoSconosciutoDelCorpoACorpoEUnErrore', 'meleejoint_error')]
     procedure LoScenarioDovrebbeDareLeRigheDelC(const AScenario: string);
   end;
 

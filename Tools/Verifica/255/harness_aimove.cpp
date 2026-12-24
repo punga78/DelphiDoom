@@ -7,7 +7,8 @@
 //   game\ai\AI.cpp         idAASFindAttackPosition (constructor, destructor, TestArea), idAI::ReachedPos,
 //                          PointReachableAreaNum, PathToGoal, StopMove, MoveToEnemy, MoveToAttackPosition, ClearEnemy,
 //                          EnemyDead, SetEnemyPosition, SetEnemy, GetMovePos
-//   game\ai\AI_events.cpp  idAI::Event_MoveToEnemy, Event_MoveToAttackPosition, Event_CanReachEnemy
+//   game\ai\AI_events.cpp  idAI::Event_MoveToEnemy, Event_MoveToAttackPosition, Event_CanReachEnemy,
+//                          Event_CanReachEntity
 //   game\Actor.cpp         idActor::GetAASLocation
 // The AI, the actors, the PVS, the aim and the game are fakes with the members the real code uses; the wandering
 // (NewWanderDir, StepDirection) prints WANDER: the scenarios do not reach it (the Delphi twin has no fake of it).
@@ -29,6 +30,7 @@
 //   setenemy <id|0> | clearenemy           idAI::SetEnemy, idAI::ClearEnemy
 //   movetoenemy | movetoattack <id|0> <anim>   Event_MoveToEnemy, Event_MoveToAttackPosition
 //   canreach                               Event_CanReachEnemy
+//   canreachentity <id|0> | notactor <id>  Event_CanReachEntity of the actor (0: NULL); the actor is not an idActor
 //   movepos                                GetMovePos
 // GOLDEN (floats as their bits, %08X), after every action:
 //   MOVE command status toAreaNum dest(3) anim startTime speed  AI_MOVE_DONE AI_FORWARD AI_DEST_UNREACHABLE
@@ -73,16 +75,21 @@ public:
 	const idMat3 &GetGravityAxis( void ) const { return gravityAxis; }
 };
 
+struct HType { int bit; };
+
 class idEntity {
 public:
 	static const int MAX_PVS_AREAS = 4;
+	static HType Type;
+	int kinds;
+	bool IsType( const HType &t ) const { return ( kinds & t.bit ) != 0; }
 	int number;
 	int health;
 	HPhysics physics;
 	HPhysics *phys;
 	idVec3 floorPos;
 	bool onGround;
-	idEntity( void ) : number( 0 ), health( 100 ), phys( &physics ), floorPos( vec3_origin ), onGround( true ) {}
+	idEntity( void ) : kinds( 1 ), number( 0 ), health( 100 ), phys( &physics ), floorPos( vec3_origin ), onGround( true ) {}
 	virtual ~idEntity( void ) {}
 	HPhysics *GetPhysics( void ) const { return phys; }
 	bool GetFloorPos( float max_dist, idVec3 &floorpos ) const { floorpos = floorPos; return onGround; }
@@ -93,11 +100,14 @@ public:
 	idVec3 eyeOffset;
 	bool onLadder;
 	idLinkList<idActor> enemyList;
-	idActor( void ) : eyeOffset( vec3_origin ), onLadder( false ) { enemyList.SetOwner( this ); }
+	static HType Type;
+	idActor( void ) : eyeOffset( vec3_origin ), onLadder( false ) { kinds = 1 | 2; enemyList.SetOwner( this ); }
 	idVec3 EyeOffset( void ) const { return eyeOffset; }
 	bool OnLadder( void ) const { return onLadder; }
 	void GetAASLocation( idAAS *aas, idVec3 &pos, int &areaNum ) const;
 };
+HType idEntity::Type = { 1 };
+HType idActor::Type = { 2 };
 
 class idThread {
 public:
@@ -216,6 +226,7 @@ public:
 	void Event_MoveToEnemy( void );
 	void Event_MoveToAttackPosition( idEntity *entity, const char *attack_anim );
 	void Event_CanReachEnemy( void );
+	void Event_CanReachEntity( idEntity *ent );
 };
 
 // ------------------------------------------------------------------------------------------ the REAL code
@@ -332,6 +343,13 @@ int main( int argc, char **argv ) {
 			g_ai.Event_CanReachEnemy();
 			fprintf( g_out, "RETURN %d\n", idThread::returned );
 		}
+		else if ( c == "canreachentity" ) {
+			int id = atoi( w[1].c_str() );
+			idThread::returned = -1;
+			g_ai.Event_CanReachEntity( id ? &g_actors[id] : NULL );
+			fprintf( g_out, "RETURN %d\n", idThread::returned );
+		}
+		else if ( c == "notactor" ) { g_actors[atoi( w[1].c_str() )].kinds = 1; acted = false; }
 		else if ( c == "movepos" ) {
 			idVec3 seek;
 			bool r = g_ai.GetMovePos( seek );

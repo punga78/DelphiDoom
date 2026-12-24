@@ -9,7 +9,8 @@
 {  Event_FindEnemyAI, Event_CanSeeEntity, Event_LookAtEnemy, Event_EnemyRange, }
 {  Event_EnemyRange2D, Event_ClosestReachableEnemyOfEntity), the enemyNode    }
 {  of SetEnemy, ClearEnemy, DormantBegin and DormantEnd, Event_MoveToEnemy,     }
-{  Event_CanReachEnemy, Event_LocateEnemy, and game\Actor.cpp                   }
+{  Event_CanReachEnemy, Event_LocateEnemy, Event_LookAtEntity,                  }
+{  Event_CanReachEntity, and game\Actor.cpp                                    }
 {  (idActor::GetAASLocation). Not ported: the height of the destination of a    }
 {  flying AI moving to its enemy, the focus of the head and of the eyes.        }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
@@ -79,6 +80,7 @@ type
     function GetAasLocation(const AEnemy: TObject; var APosition: TIdVec3): Integer;
     procedure PushIntoArea(const AAreaNum: Integer; var APosition: TIdVec3);
     function SelfReference: Integer;
+    procedure Focus(const AEntity: TObject; const ADuration: Single);
   public
     /// <summary>No enemy</summary>
     /// <param name="AWorld">
@@ -124,6 +126,16 @@ type
     function FaceEnemy: Boolean;
     /// <summary>idAI::Event_LookAtEnemy: the focus on the enemy for that many seconds (it forces a blink)</summary>
     procedure LookAtEnemy(const ADuration: Single);
+    /// <summary>
+    ///   idAI::Event_LookAtEntity: the focus on the entity (nil, or the AI itself, is no focus) for that many
+    ///   seconds (it forces a blink when the focus changes or has ended)
+    /// </summary>
+    procedure LookAt(const AEntity: TObject; const ADuration: Single);
+    /// <summary>
+    ///   idAI::Event_CanReachEntity: there is a path from the AI to the area of the entity (its floor within 64
+    ///   units, and not an actor on a ladder; for a flying AI its origin); false for nil and without navigation
+    /// </summary>
+    function CanReachEntity(const AEntity: TObject): Boolean;
     /// <summary>
     ///   idAI::Event_HeardSound: the actor heard in the last frame (gameLocal.GetAlertEntity) within AI_HEARING_RANGE,
     ///   while the AI is in the PVS of the player; with <c>AIgnoreTeam</c> only an actor it attacks on sight
@@ -707,15 +719,54 @@ begin
 end;
 
 procedure TD3AIEnemy.LookAtEnemy(const ADuration: Single);
+begin
+  Focus(GetEnemy, ADuration);
+end;
+
+procedure TD3AIEnemy.LookAt(const AEntity: TObject; const ADuration: Single);
 var
-  LEnemy: TObject;
+  LEntity: TObject;
+begin
+  LEntity := AEntity;
+  if LEntity = FOwner.GetEye().Entity then
+    LEntity := nil;
+  Focus(LEntity, ADuration);
+end;
+
+function TD3AIEnemy.CanReachEntity(const AEntity: TObject): Boolean;
+var
+  LPosition, LOrigin: TIdVec3;
+  LToAreaNum, LAreaNum: Integer;
+  LPath: TAasPath;
+begin
+  if not Assigned(AEntity) then
+    Exit(False);
+  if not IsFlying then
+  begin
+    if not FWorld.GetFloorPos(AEntity, FLOOR_DISTANCE, LPosition) then
+      Exit(False);
+    if FWorld.Describe(AEntity).IsActor and FWorld.OnLadder(AEntity) then
+      Exit(False);
+  end
+  else
+    LPosition := FWorld.Describe(AEntity).Origin;
+  LToAreaNum := PointReachableAreaNum(LPosition, DEFAULT_BOUNDS_SCALE);
+  if LToAreaNum = 0 then
+    Exit(False);
+  LOrigin := FOwner.GetEye().Origin;
+  LAreaNum := PointReachableAreaNum(LOrigin, DEFAULT_BOUNDS_SCALE);
+  Result := FMovement.PathToGoal(LPath, LAreaNum, LOrigin, LToAreaNum, LPosition);
+end;
+
+// the focus of Event_LookAtEnemy and Event_LookAtEntity
+procedure TD3AIEnemy.Focus(const AEntity: TObject; const ADuration: Single);
+var
   LTime: Integer;
 begin
-  LEnemy := GetEnemy;
   LTime := FWorld.GetTime;
-  if (LEnemy <> FWorld.ResolveEntity(FFocusEntity)) or (FFocusTime < LTime) then
+  if (AEntity <> FWorld.ResolveEntity(FFocusEntity)) or (FFocusTime < LTime) then
   begin
-    FFocusEntity := FWorld.TrackEntity(LEnemy);
+    FFocusEntity := FWorld.TrackEntity(AEntity);
     FAlignHeadTime := LTime;
     FForceAlignHeadTime := LTime + Round(MILLISECONDS_PER_SECOND);
     FOwner.ForceBlink();

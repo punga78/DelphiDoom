@@ -156,7 +156,7 @@ type
     /// <summary>The name of the attack (attackBegin)</summary>
     property Attack: AnsiString read FAttack;
     /// <summary>lastAttackTime</summary>
-    property LastAttackTime: Integer read FLastAttackTime;
+    property LastAttackTime: Integer read FLastAttackTime write FLastAttackTime;
     /// <summary>The projectiles this AI has launched (a count of the port, for the summary of -headless)</summary>
     property Launched: Integer read FLaunched;
   end;

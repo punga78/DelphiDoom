@@ -71,10 +71,25 @@ if (-not $NoBuild) {
 		(Get-Function $pathing 'idAI::TestTrajectory') + "`n" +
 		(Get-Function $pathing 'idAI::PredictTrajectory') + "`n" +
 		(Get-Function $projectile 'idProjectile::GetVelocity') + "`n" +
-		(Get-Function $projectile 'idProjectile::GetGravity')
+		(Get-Function $projectile 'idProjectile::GetGravity') + "`n" +
+		(Get-Function $ai 'idAI::DamageFeedback') + "`n" +
+		(Get-Function $ai 'idAI::DirectDamage') + "`n" +
+		(Get-Function $ai 'idAI::TestMelee') + "`n" +
+		(Get-Function $ai 'idAI::AttackMelee') + "`n" +
+		(Get-Function $ai 'idAI::EndAttack') + "`n" +
+		(Get-Function $events 'idAI::Event_AttackMelee') + "`n" +
+		(Get-Function $events 'idAI::Event_DirectDamage') + "`n" +
+		(Get-Function $events 'idAI::Event_MeleeAttackToJoint') + "`n" +
+		(Get-Function $events 'idAI::Event_TestMeleeAttack')
+
+	$gameLocalH = Read-Text (Join-Path $neo 'game\Game_local.h')
+	$channels = Get-Match $gameLocalH '(?s)typedef enum \{\s*SND_CHANNEL_ANY.*?\} gameSoundChannel_t;' 'gameSoundChannel_t'
+	$playerH = Read-Text (Join-Path $neo 'game\Player.h')
+	$savingThrow = Get-Match $playerH 'const int SAVING_THROW_TIME = \d+;' 'SAVING_THROW_TIME'
 
 	$driver = Read-Text (Join-Path $here 'harness_missile.cpp')
 	$driver = $driver.Replace('@@MODEL_ENUMS@@', $modelEnums).Replace('@@BODIES@@', $bodies)
+	$driver = $driver.Replace('@@SOUND_CHANNELS@@', $channels).Replace('@@SAVING_THROW@@', $savingThrow)
 	Write-Text (Join-Path $src 'main_missile_full.cpp') $driver
 
 	# the options of the decal harness: the C++ library headers of bcc32c need the define; SinCos as the world harness

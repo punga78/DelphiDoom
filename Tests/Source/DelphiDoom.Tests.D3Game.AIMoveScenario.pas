@@ -38,6 +38,8 @@ type
     OnGround: Boolean;
     /// <summary>idActor::OnLadder</summary>
     OnLadder: Boolean;
+    /// <summary>The entity is not an idActor (the command <c>notactor</c>)</summary>
+    NotActor: Boolean;
     /// <summary>Its absolute bounds</summary>
     AbsMins, AbsMaxs: TIdVec3;
   end;
@@ -375,6 +377,8 @@ begin
   end
   else if LCommand = 'ladder' then
     FActors[StrToInt(AWords[1])].OnLadder := StrToInt(AWords[2]) <> 0
+  else if LCommand = 'notactor' then
+    FActors[StrToInt(AWords[1])].NotActor := True
   else if LCommand = 'abs' then
   begin
     LId := StrToInt(AWords[1]);
@@ -434,6 +438,14 @@ begin
   end
   else if LCommand = 'canreach' then
     FOut.Add('RETURN ' + IntToStr(Ord(FEnemy.CanReachEnemy)))
+  else if LCommand = 'canreachentity' then
+  begin
+    LId := StrToInt(AWords[1]);
+    if LId = 0 then
+      FOut.Add('RETURN ' + IntToStr(Ord(FEnemy.CanReachEntity(nil))))
+    else
+      FOut.Add('RETURN ' + IntToStr(Ord(FEnemy.CanReachEntity(FActors[LId].Entity))));
+  end
   else if LCommand = 'movepos' then
   begin
     LResult := FMovement.GetMovePos(LSeek);
@@ -530,7 +542,7 @@ begin
   LId := ActorId(AEntity);
   if LId = 0 then
     Exit;
-  Result.IsActor := True;
+  Result.IsActor := not FActors[LId].NotActor;
   Result.Health := FActors[LId].Health;
   Result.Origin := FActors[LId].Origin;
   Result.EyeOffset := FActors[LId].EyeOffset;
