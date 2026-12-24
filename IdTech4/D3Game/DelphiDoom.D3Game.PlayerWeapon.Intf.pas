@@ -66,6 +66,14 @@ type
     function AmmoInClip: Integer;
     /// <summary>idWeapon::AmmoAvailable</summary>
     function AmmoAvailable: Integer;
+    /// <summary>idWeapon::ClipSize: the key clipSize of the def (0 without a def)</summary>
+    function ClipSize: Integer;
+    /// <summary>idWeapon::LowAmmo: the key lowAmmo of the def (0 without a def)</summary>
+    function LowAmmo: Integer;
+    /// <summary>idWeapon::Icon: the key icon of the def (empty without a def)</summary>
+    function Icon: AnsiString;
+    /// <summary>idWeapon::ShowCrosshair</summary>
+    function ShowCrosshair: Boolean;
   end;
 
 implementation

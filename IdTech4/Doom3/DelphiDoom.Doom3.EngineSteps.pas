@@ -30,7 +30,7 @@ uses
   DelphiDoom.Console.CVar.Intf, DelphiDoom.D3Host.Intf, DelphiDoom.D3Host.Lifecycle.Intf,
   DelphiDoom.D3Host.Session, DelphiDoom.D3Game.Composition, DelphiDoom.Doom3.CVars,
   DelphiDoom.Doom3.DeclSubsystem, DelphiDoom.Doom3.EngineLinks, DelphiDoom.Doom3.EngineSound,
-  DelphiDoom.D3Game.SysCmds.Script;
+  DelphiDoom.D3Game.SysCmds.Script, DelphiDoom.D3Game.HudGuis.Intf, DelphiDoom.Doom3.HudGuis;
 
 type
   /// <summary>
@@ -55,6 +55,9 @@ type
     FGame: TD3GameComposition;
     FSound: TD3EngineSound;
     FScriptCommand: TD3ScriptCommand;
+    // the class reference is for the summary, the interface keeps the object alive (the game holds it too)
+    FHudGuis: TD3HudGuis;
+    FHudGuisRef: ID3HudGuis;
     procedure MapCommand(const AArgs: TIdCmdArgs);
     procedure DamageCommand(const AArgs: TIdCmdArgs);
     procedure ScriptCommand(const AArgs: TIdCmdArgs);
@@ -74,6 +77,8 @@ type
     procedure Attach(const ASession: TD3Session; const APrinter: ID3Printer);
     /// <summary>The game (nil before <c>LoadGameDLL</c> and after <c>UnloadGameDLL</c>)</summary>
     property Game: TD3GameComposition read FGame;
+    /// <summary>The guis of the hud (nil before <c>LoadGameDLL</c> and after <c>UnloadGameDLL</c>)</summary>
+    property HudGuis: TD3HudGuis read FHudGuis;
     { ID3StartupSteps }
     /// <summary>Nothing: the code is Pascal only</summary>
     procedure InitSIMD;
@@ -256,6 +261,11 @@ begin
     // renderModelManager->FindModel of an .ase, .lwo or .ma name: the static models the game presents (func_static...)
     LResolution.AddModelResolver(TD3StaticFileModels.CreateModelResolver(FFiles, FDeclarations.Manager, FLog));
   end;
+  // uiManager for the hud and the cursor of the player, given before any map spawns the player; it goes after the
+  // game
+  FHudGuis := TD3HudGuis.Create(FFiles, FDeclarations.Manager);
+  FHudGuisRef := FHudGuis;
+  FGame.Game.HudGuis := FHudGuisRef;
   FLinks.SetGame(FGame);
 end;
 
@@ -264,6 +274,8 @@ begin
   if Assigned(FLinks) then
     FLinks.SetGame(nil);
   FreeAndNil(FGame);
+  FHudGuis := nil;
+  FHudGuisRef := nil;
 end;
 
 procedure TD3EngineSteps.SetMachineSpec;

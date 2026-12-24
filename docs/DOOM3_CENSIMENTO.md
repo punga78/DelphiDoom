@@ -210,6 +210,7 @@ superfici emesse non entrano nella vista (`R_AddDrawSurf`, gui ricorsive), l'HUD
 le cinematiche delle gui, l'input delle gui (`HandleEvent` dal gioco), gli stati che il gioco scrive nelle gui durante la
 partita (le gui si leggono alla fine dei fotogrammi). Nessuna decisione dell'utente richiesta: i font `.dat` sono nei
 dati, l'input non serve per disegnare.
+**HUD del giocatore (T20, 2026-12-24)**: fatto l'HUD di `idPlayer` (`UpdateHudAmmo`, `UpdateHudStats`, `UpdateHudWeapon`, `DrawHUD`, `UpdateHud` con la coda dei raccolti, `UpdateLocation`, gli eventi di raccolti, armi, obiettivi e suggerimenti) in `IdTech4\D3Game` (`TD3PlayerHud`, senza dipendere da `IdTech4\Gui`) e il suo gestore delle gui in `IdTech4\Doom3` (`TD3HudGuis`): `guis/hud.gui` disegnato nel gui model dopo ogni fotogramma, riepilogo in coda a `Doom3 -headless`, parita' sul C++ vero dei corpi isolabili (`Build-Harness-Hud.ps1`, zero differenze a Win32 e Win64). Restano `EmitFullScreen` e il disegno vero, il PDA (`objectiveSystem`), la gui dell'arma, l'aria; il corpo a corpo dell'IA non c'e' (il danno dello zombi e' provato dando al giocatore il danno del suo `melee_*`). Dettagli in `IdTech4\D3Game\CLAUDE.md`, sezione "HUD del giocatore".
 ## 11. Il combattimento (2026-12-19): missili dell'IA, fuoco di `idWeapon`, comando `script`
 
 Fatto (dettagli in `IdTech4\D3Game\CLAUDE.md`, sezione "Combattimento"); la fase 4d avanza:

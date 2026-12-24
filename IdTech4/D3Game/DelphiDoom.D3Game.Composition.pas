@@ -182,7 +182,7 @@ uses
   DelphiDoom.D3Render.Factory, DelphiDoom.D3Game.FxRenderModels, DelphiDoom.D3Game.Weapon.Classes,
   DelphiDoom.D3Game.UsercmdRunner, DelphiDoom.Decl.Particle.Generator, DelphiDoom.D3Game.SmokeEmitter,
   DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.PlayerStart, DelphiDoom.D3Game.Player.TeleportEvents,
-  DelphiDoom.D3Game.MapChange;
+  DelphiDoom.D3Game.MapChange, DelphiDoom.D3Game.HudCVars, DelphiDoom.D3Game.PlayerHudRunner;
 
 const
   // SCRIPT_DEFAULT of Game_local.h
@@ -381,6 +381,8 @@ begin
   // the animator and the script of the player, with g_playerScript (of this port) on
   FGame.PlayerAnimations := TD3PlayerAnimations.Create(ACVars, FAnimation, FGame);
   FGame.PlayerDamageCVars := TD3PlayerDamageCVars.Create(ACVars);
+  // g_showHud and g_showProjectilePct; the guis of the hud are the engine's (TD3GameLocal.HudGuis)
+  FGame.HudCVars := TD3HudCVars.Create(ACVars);
   CreateSmoke(APrinter, AManager);
   // the handlers that act on the game first: the neutral ones go to what is left
   TD3SysGameEvents.Declare(FMachine, FGame);
@@ -530,6 +532,8 @@ begin
       FLoader := FSmokeRunner;
     end;
   end;
+  // idGameLocal::Draw after the frame: the hud of the local player (nothing without the guis of the hud)
+  FRunner := TD3PlayerHudRunner.Create(FRunner, FGame);
 end;
 
 end.

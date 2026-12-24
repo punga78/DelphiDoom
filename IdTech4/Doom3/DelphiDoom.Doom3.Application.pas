@@ -54,7 +54,7 @@ uses
   DelphiDoom.D3Game.SmokeRunner, DelphiDoom.D3Game.SmokeRenderModel,
   DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Player, DelphiDoom.D3Game.Weapon,
   DelphiDoom.D3Game.PlayerWeapon.Intf, DelphiDoom.D3Game.PlayerAnimation, DelphiDoom.D3Game.PlayerAnimation.Types,
-  DelphiDoom.Models.Anim.Types;
+  DelphiDoom.Models.Anim.Types, DelphiDoom.Doom3.HudSummary;
 
 const
   SHeadlessOption = '-headless';
@@ -233,6 +233,7 @@ var
   LNumber: Integer;
   LEntities: Integer;
   LSound: TD3SoundWorldStatistics;
+  LLine: string;
 begin
   LEntities := 0;
   for LNumber := 0 to D3_MAX_GENTITIES - 1 do
@@ -253,6 +254,9 @@ begin
       AEngine.Sound.Output.Peak, AEngine.Sound.System.MostActiveSounds]));
   end;
   PrintRenderSummary(AEngine);
+  // the hud of the player, last: the lines before do not move
+  for LLine in TD3HudSummary.Lines(AEngine.Game.Game) do
+    Print(LLine);
 end;
 
 procedure TD3HeadlessApplication.PrintRenderSummary(const AEngine: TD3Engine);

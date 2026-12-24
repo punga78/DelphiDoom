@@ -59,7 +59,7 @@ begin
     Exit;
   LPlayer := TD3Player(Game.GetLocalPlayer);
   if LPlayer.Journal.Pdas.Count > 0 then
-    LPlayer.Journal.GiveEmail(SpawnArgs.GetString('email'))
+    LPlayer.GiveEmail(SpawnArgs.GetString('email'))
   else
     LPlayer.ShowTip(SpawnArgs.GetString('text_infoTitle'), SpawnArgs.GetString('text_PDANeeded'), True);
 end;

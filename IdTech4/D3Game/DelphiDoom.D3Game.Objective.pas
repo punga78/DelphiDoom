@@ -139,7 +139,7 @@ begin
     Exit;
   if not SpawnArgs.GetString('inv_objective', '', LFound) then
     Exit;
-  TD3Player(Game.GetLocalPlayer).Journal.GiveObjective(SpawnArgs.GetString('objectivetitle'),
+  TD3Player(Game.GetLocalPlayer).GiveObjective(SpawnArgs.GetString('objectivetitle'),
     SpawnArgs.GetString('objectivetext'), ScreenshotName);
   EnableCompletion;
   PostEventMS(Game.GetEvents.GetPlayerPos, D3_PLAYER_POSITION_DELAY);
@@ -162,7 +162,7 @@ begin
   LPlayer := TD3Player(Game.GetLocalPlayer);
   if (LPlayer.GetPhysics.GetOrigin - FPlayerPosition).Length > D3_OBJECTIVE_DISTANCE then
   begin
-    LPlayer.Journal.HideObjective;
+    LPlayer.HideObjective;
     PostEventMS(Game.GetEvents.Remove, 0);
   end
   else

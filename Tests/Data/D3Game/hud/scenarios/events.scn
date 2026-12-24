@@ -1,0 +1,19 @@
+# the events of the hud: tips, objectives, videos, inventory items
+lang #str_00200 Security Pass
+time 100
+tip Title Text
+hidetip
+tip Title2 Text2
+hidetip
+objective First
+objective Second
+complete first
+complete Nothing
+hideobjective
+invitem #str_00200 guis/assets/key
+invitem #str_00200 guis/assets/key
+invitem Key
+video video1
+video video2 VideoName guis/assets/video
+time 1000
+updatehud

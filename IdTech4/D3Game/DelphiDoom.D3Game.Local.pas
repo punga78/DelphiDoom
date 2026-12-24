@@ -38,7 +38,8 @@ uses
   DelphiDoom.D3Game.DamageStats.Intf, DelphiDoom.D3Game.RadiusDamage.Intf, DelphiDoom.D3Game.UserInfo.Intf,
   DelphiDoom.D3Game.PlayerGame.Intf, DelphiDoom.D3Game.PlayerAnimations.Intf,
   DelphiDoom.D3Game.PersistentPlayerInfo.Intf,
-  DelphiDoom.D3Game.PlayerDamageCVars.Intf, DelphiDoom.D3Game.AIAlert.Intf, DelphiDoom.D3Game.AIAlert;
+  DelphiDoom.D3Game.PlayerDamageCVars.Intf, DelphiDoom.D3Game.AIAlert.Intf, DelphiDoom.D3Game.AIAlert,
+  DelphiDoom.D3Game.HudGuis.Intf, DelphiDoom.D3Game.HudCVars.Intf;
 
 type
   /// <summary>The services a game needs (every one is an interface; none is owned by the game)</summary>
@@ -119,7 +120,7 @@ type
   /// </summary>
   TD3GameLocal = class(TObject, ID3EntityWorld, ID3EventCanceller, ID3EntityGame, ID3ClipEntities, // stile-ok: S05 record dei parametri
     ID3GamePortals, ID3GameDormancy, ID3DamageEffectGame, ID3PlayerGame, ID3PlayerAnimationSource,
-    ID3PersistentPlayerInfo, ID3PlayerDamageSource, ID3AIAlerts)
+    ID3PersistentPlayerInfo, ID3PlayerDamageSource, ID3AIAlerts, ID3PlayerHudSource)
   strict private
     FRandom: TIdRandom;
     FStartup: Boolean;
@@ -171,6 +172,8 @@ type
     FRadiusDamage: ID3RadiusDamage;
     FPlayerAnimations: ID3PlayerAnimations;
     FPlayerDamageCVars: ID3PlayerDamageCVars;
+    FHudGuis: ID3HudGuis;
+    FHudCVars: ID3HudCVars;
     FAIAlert: TD3AIAlert;
     procedure SetupPlayerPVS;
     procedure FreePlayerPVS;
@@ -344,6 +347,10 @@ type
     function GetPlayerAnimations: ID3PlayerAnimations;
     /// <inheritdoc/>
     function GetPlayerDamageCVars: ID3PlayerDamageCVars;
+    /// <inheritdoc/>
+    function GetHudGuis: ID3HudGuis;
+    /// <inheritdoc/>
+    function GetHudCVars: ID3HudCVars;
     /// <summary>idGameLocal::AlertAI (ID3AIAlerts)</summary>
     procedure AlertAI(const AEntity: TD3Entity);
     /// <summary>idGameLocal::GetAlertEntity (ID3AIAlerts)</summary>
@@ -569,6 +576,13 @@ type
     property PlayerAnimations: ID3PlayerAnimations read FPlayerAnimations write FPlayerAnimations;
     /// <summary>The cvars of the damage of the player; nil (the default): the defaults kept by the player</summary>
     property PlayerDamageCVars: ID3PlayerDamageCVars read FPlayerDamageCVars write FPlayerDamageCVars;
+    /// <summary>
+    ///   The guis of the hud of the local player (uiManager); nil (the default): the player has no hud. Set before
+    ///   the player spawns; the engine owns them and they must outlive the game
+    /// </summary>
+    property HudGuis: ID3HudGuis read FHudGuis write FHudGuis;
+    /// <summary>The cvars of the hud; nil (the default): g_showHud on, the other ones 0</summary>
+    property HudCVars: ID3HudCVars read FHudCVars write FHudCVars;
   end;
 
 implementation
@@ -643,6 +657,8 @@ begin
   FRadiusDamage := nil;
   FPlayerAnimations := nil;
   FPlayerDamageCVars := nil;
+  FHudGuis := nil;
+  FHudCVars := nil;
   FDamageStats := nil;
   // the clip (not owned: it may outlive the game) must not keep an interface to a game that is gone
   if Assigned(FServices.Clip) then
@@ -846,6 +862,16 @@ end;
 function TD3GameLocal.GetPlayerDamageCVars: ID3PlayerDamageCVars;
 begin
   Result := FPlayerDamageCVars;
+end;
+
+function TD3GameLocal.GetHudGuis: ID3HudGuis;
+begin
+  Result := FHudGuis;
+end;
+
+function TD3GameLocal.GetHudCVars: ID3HudCVars;
+begin
+  Result := FHudCVars;
 end;
 
 procedure TD3GameLocal.AlertAI(const AEntity: TD3Entity);

@@ -67,6 +67,7 @@ type
     FAllowDrop: Boolean;
     FLastAttack: Integer;
     FSoundHum: AnsiString;
+    FIcon: AnsiString;
     FBarrelJointView: Integer;
     FFlashJointWorld: Integer;
     FBarrelJointWorld: Integer;
@@ -164,6 +165,18 @@ type
     function AmmoInClip: Integer;
     /// <summary>idWeapon::AmmoAvailable: the shots the inventory has (-1 for a weapon with no ammo)</summary>
     function AmmoAvailable: Integer;
+    /// <summary>idWeapon::ClipSize</summary>
+    function ClipSize: Integer;
+    /// <summary>idWeapon::LowAmmo</summary>
+    function LowAmmo: Integer;
+    /// <summary>idWeapon::Icon: the key icon of the def</summary>
+    function Icon: AnsiString;
+    /// <summary>
+    ///   idWeapon::ShowCrosshair. The original compares the name of the script state with idStr( WP_RISING ),
+    ///   idStr( WP_LOWERING ) and idStr( WP_HOLSTERED ), the numbers of the enum as text ("4", "5", "3"): no state of
+    ///   the scripts has those names, so it is true
+    /// </summary>
+    function ShowCrosshair: Boolean;
     /// <summary>idWeapon::SetPushVelocity</summary>
     procedure SetPushVelocity(const APushVelocity: TIdVec3);
     /// <summary>Event_WeaponState</summary>
@@ -618,6 +631,7 @@ begin
   FEjectJointWorld := D3_INVALID_JOINT;
   FAllowDrop := True;
   FSoundHum := '';
+  FIcon := '';
   FViewOffsets := TD3WeaponViewOffsets.Cleared;
   FMuzzleRise.Clear;
   if Assigned(FFlashLight) then
@@ -721,6 +735,7 @@ begin
   end;
   FFire.ReadWeaponDef(AObjectName, LDict, LAmmoType, FBarrelJointView, LClip);
   FMuzzleRise.ReadWeaponDef(LDict);
+  FIcon := LDict.GetString('icon');
   LOwner := OwnerEntity;
   if Assigned(FFlashLight) and Assigned(LOwner) then
     FFlashLight.ReadWeaponDef(LDict, LOwner.EntityNumber);
@@ -959,6 +974,36 @@ begin
     Result := FFire.AmmoAvailable
   else
     Result := 0;
+end;
+
+function TD3Weapon.ClipSize: Integer;
+begin
+  Result := FFire.ClipSize;
+end;
+
+function TD3Weapon.LowAmmo: Integer;
+begin
+  Result := FFire.LowAmmo;
+end;
+
+function TD3Weapon.Icon: AnsiString;
+begin
+  Result := FIcon;
+end;
+
+function TD3Weapon.ShowCrosshair: Boolean;
+const
+  // idStr( WP_RISING ), idStr( WP_LOWERING ), idStr( WP_HOLSTERED ): the numbers of weaponStatus_t as text
+  SRisingNumber = '4';
+  SLoweringNumber = '5';
+  SHolsteredNumber = '3';
+var
+  LState: AnsiString;
+begin
+  LState := '';
+  if Assigned(FScript) then
+    LState := FScript.State;
+  Result := not ((LState = SRisingNumber) or (LState = SLoweringNumber) or (LState = SHolsteredNumber));
 end;
 
 procedure TD3Weapon.SetPushVelocity(const APushVelocity: TIdVec3);

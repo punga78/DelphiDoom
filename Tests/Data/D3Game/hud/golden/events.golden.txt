@@ -1,0 +1,76 @@
+CMD lang #str_00200 Security Pass
+STATE pickups 0
+CMD time 100
+STATE pickups 0
+CMD tip Title Text
+guis/hud.gui STR tip "Text"
+guis/hud.gui STR tiptitle "Title"
+guis/hud.gui EVENT tipWindowUp
+STATE pickups 0
+CMD hidetip
+guis/hud.gui EVENT tipWindowDown
+STATE pickups 0
+CMD tip Title2 Text2
+guis/hud.gui STR tip "Text2"
+guis/hud.gui STR tiptitle "Title2"
+guis/hud.gui EVENT tipWindowUp
+STATE pickups 0
+CMD hidetip
+guis/hud.gui EVENT tipWindowDown
+STATE pickups 0
+CMD objective First
+guis/hud.gui EVENT newObjective
+guis/hud.gui EVENT newObjective
+STATE pickups 0
+CMD objective Second
+guis/hud.gui EVENT newObjective
+guis/hud.gui EVENT newObjective
+STATE pickups 0
+CMD complete first
+guis/hud.gui EVENT newObjectiveComplete
+guis/hud.gui EVENT newObjectiveComplete
+STATE pickups 0
+CMD complete Nothing
+guis/hud.gui EVENT newObjectiveComplete
+guis/hud.gui EVENT newObjectiveComplete
+STATE pickups 0
+CMD hideobjective
+guis/hud.gui EVENT closeObjective
+STATE pickups 0
+CMD invitem #str_00200 guis/assets/key
+guis/hud.gui STR itemicon "guis/assets/key"
+guis/hud.gui EVENT invPickup
+STATE pickups 1
+CMD invitem #str_00200 guis/assets/key
+guis/hud.gui STR itemicon "guis/assets/key"
+guis/hud.gui EVENT invPickup
+STATE pickups 2
+CMD invitem Key
+guis/hud.gui STR itemicon ""
+guis/hud.gui EVENT invPickup
+STATE pickups 3
+CMD video video1
+guis/hud.gui EVENT videoPickup
+STATE pickups 3
+CMD video video2 VideoName guis/assets/video
+guis/hud.gui EVENT videoPickup
+STATE pickups 4
+CMD time 1000
+STATE pickups 4
+CMD updatehud
+guis/hud.gui STR itemtext1 "Security"
+guis/hud.gui STR itemicon1 "guis/assets/key"
+guis/hud.gui EVENT itemPickup1
+guis/hud.gui STR itemtext2 "Security"
+guis/hud.gui STR itemicon2 "guis/assets/key"
+guis/hud.gui EVENT itemPickup2
+guis/hud.gui STR itemtext3 "Key"
+guis/hud.gui STR itemicon3 ""
+guis/hud.gui EVENT itemPickup3
+guis/hud.gui STR itemtext4 "VideoName"
+guis/hud.gui STR itemicon4 "guis/assets/video"
+guis/hud.gui EVENT itemPickup4
+guis/hud.gui INT g_showProjectilePct 0
+guis/hud.gui STR projectilepct "Hit % 0.0"
+guis/hud.gui STR hudLag "0"
+STATE pickups 0
