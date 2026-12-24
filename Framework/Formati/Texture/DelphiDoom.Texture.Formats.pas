@@ -21,6 +21,9 @@ type
   strict private
     FDecoders: TArray<ITextureDecoder>;
   public
+    /// <summary>
+    ///   Keeps a copy of the list of decoders; raises EArgumentNilException if one of them is nil.
+    /// </summary>
     /// <param name="ADecoders">The decoders in the order of their registration</param>
     constructor Create(const ADecoders: TArray<ITextureDecoder>);
     /// <summary>
