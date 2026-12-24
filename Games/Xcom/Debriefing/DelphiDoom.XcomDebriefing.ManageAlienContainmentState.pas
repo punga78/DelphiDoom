@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomDebriefing.ManageAlienContainmentState;
 
+{$I DelphiDoom.XcomDebriefing.inc}
+
 interface
 
 uses
@@ -54,7 +56,6 @@ type
     procedure UpdateStrings;
     procedure FillList;
     function StoredQuantity: Integer;
-    function ErrorElementColor(const AId: string): Integer;
   public
     /// <param name="AOrigin">ooBattlescape after a mission (the debriefing), otherwise the basescape</param>
     /// <summary>Creates the screen that manages the alien containment of a base.</summary>
@@ -73,7 +74,7 @@ type
 implementation
 
 uses
-  DelphiDoom.XcomEngine.RuleInterface, DelphiDoom.XcomMod.RuleItem, DelphiDoom.XcomSave.ResearchProject,
+  DelphiDoom.XcomDebriefing.InterfaceColors, DelphiDoom.XcomMod.RuleItem, DelphiDoom.XcomSave.ResearchProject,
   DelphiDoom.XcomMenu.ErrorMessageState, DelphiDoom.XcomBasescape.SellState;
 
 { TXcomManageAlienContainmentState }
@@ -224,17 +225,6 @@ begin
   FArrows.Think;
 end;
 
-function TXcomManageAlienContainmentState.ErrorElementColor(const AId: string): Integer;
-var
-  LInterface: TXcomRuleInterface;
-  LElement: TXcomInterfaceElement;
-begin
-  Result := 0;
-  LInterface := Host.Resources.GetInterface('manageContainment');
-  if (LInterface <> nil) and LInterface.TryGetElement(AId, LElement) then
-    Result := LElement.Color;
-end;
-
 procedure TXcomManageAlienContainmentState.OkClick(AAction: TXcomAction);
 var
   LIndex: Integer;
@@ -263,7 +253,8 @@ begin
     else
       LBackground := 'BACK13.SCR';
     Host.PushState(TXcomErrorMessageState.Create(Host, Tr('STR_STORAGE_EXCEEDED').Arg(FBase.Name).Text, Palette,
-      Byte(ErrorElementColor('errorMessage')), LBackground, ErrorElementColor('errorPalette')));
+      Byte(TXcomInterfaceColors.ColorOf(Host.Resources, 'manageContainment', 'errorMessage')), LBackground,
+      TXcomInterfaceColors.ColorOf(Host.Resources, 'manageContainment', 'errorPalette')));
   end;
 end;
 
