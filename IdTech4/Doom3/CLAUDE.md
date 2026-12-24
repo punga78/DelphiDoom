@@ -130,8 +130,9 @@ la causa era in `Framework\Formati\Wad` (vedi il suo `CLAUDE.md`). Quello che re
   primo fotogramma; un errore scarica la mappa). Il salvataggio di `TD3GameComposition.CreateSaveGame` registra le
   classi di `TD3WorldSaveClasses` e trova i materiali nel catalogo della collisione. **Non ci sono** i comandi
   `savegame`/`loadgame` della console ne' i salvataggi del menu della sessione (`D3Host`, T14: presi e ignorati): le
-  opzioni stanno nel programma. Il giro salva/carica e' provato su una mappa sintetica (`TTestDoom3Application`); su
-  `mars_city1` il salvataggio e' rifiutato (classi contate nel README).
+  opzioni stanno nel programma. Il giro salva/carica e' provato su una mappa sintetica (`TTestDoom3Application`) e, dalla
+  fetta 2c (T33), su `mars_city1` (impronte uguali tra la corsa intera e quella caricata, a Win32 e a Win64: cifre in
+  `IdTech4\D3Game\CLAUDE.md`, "Unione 2026-12-24").
 - Test: `Tests\DelphiDoom.Tests.D3Host` (`Doom3.Application` 20 prima dell'unione con T13/T14, `D3Game.Composition` 6,
   `Doom3.SessionGuis` 4, `Doom3.ScriptedEvents` 11, `D3Host.SessionMenu` 17), su un disco e file in memoria; `-sound`
   si prova con un'uscita finta che non si apre (nessuna scheda audio aperta nei test).
