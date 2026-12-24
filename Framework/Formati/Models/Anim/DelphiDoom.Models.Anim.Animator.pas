@@ -31,7 +31,8 @@ uses
   DelphiDoom.Models.Anim.Types,
   DelphiDoom.Models.Anim.Intf,
   DelphiDoom.Models.Anim.Blend.Types,
-  DelphiDoom.Models.Anim.Blend;
+  DelphiDoom.Models.Anim.Blend,
+  DelphiDoom.Models.Anim.AnimatorState;
 
 type
   /// <summary>
@@ -40,7 +41,8 @@ type
   ///   joint modifications of the game, the pose of an articulated figure and the matrices of the
   ///   joints that <c>CreateFrame</c> computes. The time is always an argument (milliseconds), the
   ///   random numbers, the log and the entity are injected. The frame commands are not run: the
-  ///   entity receives them. Not ported: <c>Save</c> and <c>Restore</c> (the save game), the
+  ///   entity receives them. <c>Save</c> and <c>Restore</c> are the state of
+  ///   <c>GetSaveState</c>/<c>RestoreSaveState</c> (the game writes it). Not ported: the
   ///   declaration manager (the definition arrives resolved in <c>SetModelDef</c>), the render
   ///   model reset.
   /// </summary>
@@ -212,6 +214,17 @@ type
     function AnimLength(const AAnimNum: Integer): Integer;
     /// <summary>The movement of the origin over a whole animation</summary>
     function TotalMovementDelta(const AAnimNum: Integer): TIdVec3;
+    { ---- the save game }
+    /// <summary>
+    ///   The members idAnimator::Save writes besides the model, the entity and the channels (the blends are read and
+    ///   written through <c>ChannelAnim</c>)
+    /// </summary>
+    function GetSaveState: TAnimatorSaveState;
+    /// <summary>
+    ///   idAnimator::Restore of those members on the animator of the same model: the number of joints and of the
+    ///   joints of the articulated figure must be those of the model (EAnimException otherwise)
+    /// </summary>
+    procedure RestoreSaveState(const AState: TAnimatorSaveState);
     { ---- state }
     /// <summary>The matrices of the joints (absolute) that the last <c>CreateFrame</c> computed</summary>
     property Joints: TArray<TMd5JointMat> read FJoints;
@@ -242,6 +255,8 @@ const
   SChannelAnimRange = 'idAnimator::ChannelAnim : anim %d out of range';
   SChannelNoModel = 'idAnimator::GetChannelForJoint: NULL model';
   SChannelBadJoint = 'idAnimator::GetChannelForJoint: invalid joint num (%d)';
+  SSaveJointCount = 'idAnimator::Restore: the joints of the save are not those of the model';
+  SSaveJoint = 'idAnimator::Restore: invalid joint num (%d)';
 
 { TAnimator }
 
@@ -1313,6 +1328,60 @@ begin
     Result := LAnim.TotalMovementDelta
   else
     Result.Zero;
+end;
+
+function TAnimator.GetSaveState: TAnimatorSaveState;
+begin
+  Result := Default(TAnimatorSaveState);
+  Result.JointMods := FJointMods.ToArray;
+  Result.Joints := Copy(FJoints);
+  Result.LastTransformTime := FLastTransformTime;
+  Result.StoppedAnimatingUpdate := FStoppedAnimatingUpdate;
+  Result.ForceUpdate := FForceUpdate;
+  Result.FrameBounds := FFrameBounds;
+  Result.AfPoseBlendWeight := FAfPoseBlendWeight;
+  Result.AfPoseJoints := FAfPoseJoints.ToArray;
+  Result.AfPoseJointMods := Copy(FAfPoseJointMods);
+  Result.AfPoseJointFrame := Copy(FAfPoseJointFrame);
+  Result.AfPoseBounds := FAfPoseBounds;
+  Result.AfPoseTime := FAfPoseTime;
+  Result.RemoveOriginOffset := FRemoveOriginOffset;
+end;
+
+procedure TAnimator.RestoreSaveState(const AState: TAnimatorSaveState);
+var
+  LModelJoints: Integer;
+  LIndex: Integer;
+begin
+  // a file of a save is not trusted: every joint number must be one of the model
+  LModelJoints := 0;
+  if Assigned(FModelDef) then
+    LModelJoints := FModelDef.NumJoints;
+  if (Length(AState.Joints) <> Length(FJoints)) or
+    ((Length(AState.AfPoseJointMods) <> 0) and (Length(AState.AfPoseJointMods) <> LModelJoints)) or
+    ((Length(AState.AfPoseJointFrame) <> 0) and (Length(AState.AfPoseJointFrame) <> LModelJoints)) then
+    raise EAnimException.Create(SSaveJointCount);
+  for LIndex := 0 to Length(AState.JointMods) - 1 do
+    if (AState.JointMods[LIndex].JointNum < 0) or (AState.JointMods[LIndex].JointNum >= Length(FJoints)) then
+      raise EAnimException.CreateFmt(SSaveJoint, [AState.JointMods[LIndex].JointNum]);
+  for LIndex := 0 to Length(AState.AfPoseJoints) - 1 do
+    if (AState.AfPoseJoints[LIndex] < 0) or (AState.AfPoseJoints[LIndex] >= Length(AState.AfPoseJointMods)) then
+      raise EAnimException.CreateFmt(SSaveJoint, [AState.AfPoseJoints[LIndex]]);
+  FJointMods.Clear;
+  FJointMods.AddRange(AState.JointMods);
+  FJoints := Copy(AState.Joints);
+  FLastTransformTime := AState.LastTransformTime;
+  FStoppedAnimatingUpdate := AState.StoppedAnimatingUpdate;
+  FForceUpdate := AState.ForceUpdate;
+  FFrameBounds := AState.FrameBounds;
+  FAfPoseBlendWeight := AState.AfPoseBlendWeight;
+  FAfPoseJoints.Clear;
+  FAfPoseJoints.AddRange(AState.AfPoseJoints);
+  FAfPoseJointMods := Copy(AState.AfPoseJointMods);
+  FAfPoseJointFrame := Copy(AState.AfPoseJointFrame);
+  FAfPoseBounds := AState.AfPoseBounds;
+  FAfPoseTime := AState.AfPoseTime;
+  FRemoveOriginOffset := AState.RemoveOriginOffset;
 end;
 
 end.

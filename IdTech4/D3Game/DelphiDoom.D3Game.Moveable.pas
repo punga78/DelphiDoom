@@ -8,7 +8,7 @@
 {  models .lwo and .ase are not converted), so a model with no .cm leaves the  }
 {  entity with the static physics and a warning. The initial spline, the fx,  }
 {  the volume of the bounce sound, the broken model, idBarrel,                 }
-{  idExplodingBarrel, Save, Restore and the snapshots are not ported.          }
+{  idExplodingBarrel and the snapshots are not ported (Save, Restore: T33).   }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -30,7 +30,7 @@ uses
   DelphiDoom.IdLib.Math.Vec3, DelphiDoom.DoomScript.EventDef, DelphiDoom.DoomScript.EventRegistry,
   DelphiDoom.Collision.Types, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.ClassSystem, DelphiDoom.D3Game.Entity,
   DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Local, DelphiDoom.D3Game.GravityCVar.Intf,
-  DelphiDoom.D3Game.CollisionModels.Intf, DelphiDoom.D3Game.PhysicsRigidBody;
+  DelphiDoom.D3Game.CollisionModels.Intf, DelphiDoom.D3Game.PhysicsRigidBody, DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
@@ -106,6 +106,14 @@ type
     property AllowStep: Boolean read FAllowStep;
     /// <summary>The rigid body; nil if the entity has none</summary>
     property Body: TD3PhysicsRigidBody read FBody;
+    /// <summary>
+    ///   idMoveable::Save (T33): the broken model, the damage def, the velocities and times of the damage and the
+    ///   sound, explode, unbindOnDeath, allowStep, canDamage and the rigid body (when the entity has one). The
+    ///   initial spline is not ported.
+    /// </summary>
+    class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
+    /// <summary>idMoveable::Restore over the body the spawn made</summary>
+    class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
   end;
 
 implementation
@@ -117,6 +125,7 @@ uses
 
 const
   SMoveableClass = 'idMoveable';
+  SSaveBody: AnsiString = 'idMoveable::Restore: the rigid body differs from the save';
   SBecomeNonSolid = 'becomeNonSolid';
   SSetOwnerFromSpawnArgs = '<setOwnerFromSpawnArgs>';
   SIsAtRest = 'isAtRest';
@@ -528,6 +537,47 @@ begin
     Exit;
   LModel := GetPhysics.GetClipModel;
   LModel.Owner := AOwner;
+end;
+
+class procedure TD3Moveable.SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame);
+var
+  LMoveable: TD3Moveable;
+begin
+  LMoveable := TD3Moveable(AInstance);
+  ASave.WriteString(LMoveable.FBrokenModel);
+  ASave.WriteString(LMoveable.FDamageDefName);
+  ASave.WriteFloat(LMoveable.FMinDamageVelocity);
+  ASave.WriteFloat(LMoveable.FMaxDamageVelocity);
+  ASave.WriteInt(LMoveable.FNextDamageTime);
+  ASave.WriteInt(LMoveable.FNextSoundTime);
+  ASave.WriteBool(LMoveable.FExplode);
+  ASave.WriteBool(LMoveable.FUnbindOnDeath);
+  ASave.WriteBool(LMoveable.FAllowStep);
+  ASave.WriteBool(LMoveable.FCanDamage);
+  ASave.WriteBool(Assigned(LMoveable.FBody));
+  if Assigned(LMoveable.FBody) then
+    LMoveable.FBody.SaveTo(ASave);
+end;
+
+class procedure TD3Moveable.RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame);
+var
+  LMoveable: TD3Moveable;
+begin
+  LMoveable := TD3Moveable(AInstance);
+  LMoveable.FBrokenModel := ARestore.ReadString;
+  LMoveable.FDamageDefName := ARestore.ReadString;
+  LMoveable.FMinDamageVelocity := ARestore.ReadFloat;
+  LMoveable.FMaxDamageVelocity := ARestore.ReadFloat;
+  LMoveable.FNextDamageTime := ARestore.ReadInt;
+  LMoveable.FNextSoundTime := ARestore.ReadInt;
+  LMoveable.FExplode := ARestore.ReadBool;
+  LMoveable.FUnbindOnDeath := ARestore.ReadBool;
+  LMoveable.FAllowStep := ARestore.ReadBool;
+  LMoveable.FCanDamage := ARestore.ReadBool;
+  if ARestore.ReadBool <> Assigned(LMoveable.FBody) then
+    ARestore.Error(SSaveBody);
+  if Assigned(LMoveable.FBody) then
+    LMoveable.FBody.RestoreFrom(ARestore);
 end;
 
 end.

@@ -422,6 +422,7 @@ uses
   DelphiDoom.Tests.D3Game.SavePlayerRig in 'Source\DelphiDoom.Tests.D3Game.SavePlayerRig.pas',
   DelphiDoom.Tests.D3Game.GameSaveGame in 'Source\DelphiDoom.Tests.D3Game.GameSaveGame.pas',
   DelphiDoom.Tests.D3Game.SaveWorldClasses in 'Source\DelphiDoom.Tests.D3Game.SaveWorldClasses.pas',
+  DelphiDoom.Tests.D3Game.SaveAnimatedClasses in 'Source\DelphiDoom.Tests.D3Game.SaveAnimatedClasses.pas',
   DelphiDoom.Doom3.GameDigest in '..\IdTech4\Doom3\DelphiDoom.Doom3.GameDigest.pas',
   DelphiDoom.Doom3.SaveGameFile in '..\IdTech4\Doom3\DelphiDoom.Doom3.SaveGameFile.pas';
 

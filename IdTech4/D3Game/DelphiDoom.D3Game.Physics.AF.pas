@@ -15,8 +15,8 @@
 {  Rest, Activate, BuildTrees, the time scale ramp and the friction dents.     }
 {  Not ported: binding to a master (SetMaster, masterBody), push velocities    }
 {  (SetPushed), SaveState/RestoreState, DeleteBody/DeleteConstraint,           }
-{  ClipTranslation/ClipRotation, DebugDraw, the timings, Save, Restore and     }
-{  the snapshots.                                                              }
+{  ClipTranslation/ClipRotation, DebugDraw, the timings and the snapshots     }
+{  (Save and Restore of the changing part: T33).                              }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -41,7 +41,7 @@ uses
   DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.Physics.Impact.Intf, DelphiDoom.D3Game.Clip,
   DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.AF.Types, DelphiDoom.D3Game.AF.Body,
   DelphiDoom.D3Game.AF.Constraint, DelphiDoom.D3Game.AF.Constraint.Host.Intf, DelphiDoom.D3Game.AF.Constraint.Contact,
-  DelphiDoom.D3Game.AF.Tree;
+  DelphiDoom.D3Game.AF.Tree, DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
@@ -328,6 +328,17 @@ type
     procedure SetChanged;
     /// <summary>The af_* cvars</summary>
     function GetSettings: TD3AFSettings;
+    { the save game }
+    /// <summary>
+    ///   idPhysics_AF::Save (T33): the state of the figure (atRest, noMoveTime, activateTime, lastTimeStep), the
+    ///   bodies, the number and names of the constraints and the parameters of the figure (frictions, masses, the
+    ///   rest and move thresholds, the time and friction scales, the flags). The structure (bodies, constraints,
+    ///   trees) is the one of the figure loaded again with the map; the contacts and collisions are made again by the
+    ///   next step. The master body and the pushed velocity are not ported.
+    /// </summary>
+    procedure SaveTo(const ASave: ID3SaveGame);
+    /// <summary>idPhysics_AF::Restore over the figure of the same declaration; the clip models are linked again</summary>
+    procedure RestoreFrom(const ARestore: ID3RestoreGame);
   end;
 
 implementation
@@ -344,6 +355,7 @@ const
   SMultipleTrees = 'Articulated figure has multiple seperate tree structures for entity ''%s'' type ''%s''.';
   SNoRoot = 'Articulated figure tree has no root.';
   SBoxIndexPrimary = 'cannot reference primary constraints for the box index';
+  SSaveStructure = 'idPhysics_AF::Restore: the figure of ''%s'' differs from the save';
 
   D3_MS2SEC: Single = 0.001;
   D3_USERCMD_MSEC = 1000 div 60;
@@ -2265,6 +2277,138 @@ begin
     end;
     Inc(LIndex);
   end;
+end;
+
+procedure TD3PhysicsAF.SaveTo(const ASave: ID3SaveGame);
+var
+  LBody: TD3AFBody;
+  LConstraint: TD3AFConstraint;
+begin
+  // current: atRest, noMoveTime, activateTime, lastTimeStep (pushVelocity is not ported)
+  ASave.WriteInt(FAtRest);
+  ASave.WriteFloat(FNoMoveTimeElapsed);
+  ASave.WriteFloat(FActivateTime);
+  ASave.WriteFloat(FLastTimeStep);
+  ASave.WriteInt(FBodies.Count);
+  for LBody in FBodies do
+    LBody.SaveTo(ASave);
+  ASave.WriteInt(FConstraints.Count);
+  for LConstraint in FConstraints do
+    ASave.WriteString(LConstraint.Name);
+  ASave.WriteBool(FChangedAF);
+  ASave.WriteVec3(FGravity);
+  ASave.WriteInt(FClipMask);
+  ASave.WriteFloat(FLinearFriction);
+  ASave.WriteFloat(FAngularFriction);
+  ASave.WriteFloat(FContactFriction);
+  ASave.WriteFloat(FBouncyness);
+  ASave.WriteFloat(FTotalMass);
+  ASave.WriteFloat(FForceTotalMass);
+  ASave.WriteVec2(FSuspendVelocity);
+  ASave.WriteVec2(FSuspendAcceleration);
+  ASave.WriteFloat(FNoMoveTime);
+  ASave.WriteFloat(FNoMoveTranslation);
+  ASave.WriteFloat(FNoMoveRotation);
+  ASave.WriteFloat(FMinMoveTime);
+  ASave.WriteFloat(FMaxMoveTime);
+  ASave.WriteFloat(FImpulseThreshold);
+  ASave.WriteFloat(FTimeScale);
+  ASave.WriteFloat(FTimeScaleRampStart);
+  ASave.WriteFloat(FTimeScaleRampEnd);
+  ASave.WriteFloat(FJointFrictionScale);
+  ASave.WriteFloat(FJointFrictionDent);
+  ASave.WriteFloat(FJointFrictionDentStart);
+  ASave.WriteFloat(FJointFrictionDentEnd);
+  ASave.WriteFloat(FJointFrictionDentScale);
+  ASave.WriteFloat(FContactFrictionScale);
+  ASave.WriteFloat(FContactFrictionDent);
+  ASave.WriteFloat(FContactFrictionDentStart);
+  ASave.WriteFloat(FContactFrictionDentEnd);
+  ASave.WriteFloat(FContactFrictionDentScale);
+  ASave.WriteBool(FEnableCollision);
+  ASave.WriteBool(FSelfCollision);
+  ASave.WriteBool(FComeToRest);
+  ASave.WriteBool(FLinearTime);
+  ASave.WriteBool(FNoImpact);
+  ASave.WriteBool(FWorldConstraintsLocked);
+  ASave.WriteBool(FMovedOutside);
+end;
+
+procedure TD3PhysicsAF.RestoreFrom(const ARestore: ID3RestoreGame);
+var
+  LBody: TD3AFBody;
+  LConstraint: TD3AFConstraint;
+  LName: AnsiString;
+begin
+  LName := '';
+  if Assigned(FSelf) then
+    LName := FSelf.GetName;
+  // the figure of the restored map has not run a step yet: its trees are built now, as the first step would (the
+  // masses that BuildTrees scales are read from the save after)
+  if FChangedAF then
+  begin
+    BuildTrees;
+    FChangedAF := False;
+  end;
+  FAtRest := ARestore.ReadInt;
+  FNoMoveTimeElapsed := ARestore.ReadFloat;
+  FActivateTime := ARestore.ReadFloat;
+  FLastTimeStep := ARestore.ReadFloat;
+  if ARestore.ReadInt <> FBodies.Count then
+    ARestore.Error(AnsiString(Format(SSaveStructure, [string(LName)])));
+  for LBody in FBodies do
+    LBody.RestoreFrom(ARestore);
+  if ARestore.ReadInt <> FConstraints.Count then
+    ARestore.Error(AnsiString(Format(SSaveStructure, [string(LName)])));
+  for LConstraint in FConstraints do
+    if ARestore.ReadString <> LConstraint.Name then
+      ARestore.Error(AnsiString(Format(SSaveStructure, [string(LName)])));
+  FChangedAF := ARestore.ReadBool;
+  FGravity := ARestore.ReadVec3;
+  FClipMask := ARestore.ReadInt;
+  FLinearFriction := ARestore.ReadFloat;
+  FAngularFriction := ARestore.ReadFloat;
+  FContactFriction := ARestore.ReadFloat;
+  FBouncyness := ARestore.ReadFloat;
+  FTotalMass := ARestore.ReadFloat;
+  FForceTotalMass := ARestore.ReadFloat;
+  FSuspendVelocity := ARestore.ReadVec2;
+  FSuspendAcceleration := ARestore.ReadVec2;
+  FNoMoveTime := ARestore.ReadFloat;
+  FNoMoveTranslation := ARestore.ReadFloat;
+  FNoMoveRotation := ARestore.ReadFloat;
+  FMinMoveTime := ARestore.ReadFloat;
+  FMaxMoveTime := ARestore.ReadFloat;
+  FImpulseThreshold := ARestore.ReadFloat;
+  FTimeScale := ARestore.ReadFloat;
+  FTimeScaleRampStart := ARestore.ReadFloat;
+  FTimeScaleRampEnd := ARestore.ReadFloat;
+  FJointFrictionScale := ARestore.ReadFloat;
+  FJointFrictionDent := ARestore.ReadFloat;
+  FJointFrictionDentStart := ARestore.ReadFloat;
+  FJointFrictionDentEnd := ARestore.ReadFloat;
+  FJointFrictionDentScale := ARestore.ReadFloat;
+  FContactFrictionScale := ARestore.ReadFloat;
+  FContactFrictionDent := ARestore.ReadFloat;
+  FContactFrictionDentStart := ARestore.ReadFloat;
+  FContactFrictionDentEnd := ARestore.ReadFloat;
+  FContactFrictionDentScale := ARestore.ReadFloat;
+  FEnableCollision := ARestore.ReadBool;
+  FSelfCollision := ARestore.ReadBool;
+  FComeToRest := ARestore.ReadBool;
+  FLinearTime := ARestore.ReadBool;
+  FNoImpact := ARestore.ReadBool;
+  FWorldConstraintsLocked := ARestore.ReadBool;
+  FMovedOutside := ARestore.ReadBool;
+  // the clip models where the bodies are now (ReadClipModel links them where they were saved)
+  for LBody in FBodies do
+    if Assigned(LBody.ClipModel) then
+    begin
+      if LBody.RestoreLinked then
+        LinkBody(LBody, LBody.Current)
+      else
+        LBody.ClipModel.Unlink;
+    end;
 end;
 
 end.

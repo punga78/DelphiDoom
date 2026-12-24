@@ -7,7 +7,7 @@
 {  GetPhysicsToVisualTransform, UpdateAnimationControllers, Collide are the    }
 {  defaults of the base class). The figure is the one of DelphiDoom.D3Game.AF; }
 {  LoadFigure is the af.Load that idActor::LoadAF also uses.                   }
-{  Not ported: Save, Restore, SaveState, LoadState,                            }
+{  Save and Restore since T33. Not ported: SaveState, LoadState,              }
 {  AddBindConstraints, GetImpactInfo/ApplyImpulse/AddForce of the entity (the  }
 {  physics answers them), the combat model (SetCombatModel, LinkCombat), the   }
 {  bouncing sounds, DropAFs, ShowEditingDialog, setConstraintPosition.         }
@@ -31,7 +31,7 @@ interface
 uses
   DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.D3Game.ClassBase,
   DelphiDoom.D3Game.GravityCVar.Intf, DelphiDoom.D3Game.Figures.Intf, DelphiDoom.D3Game.AF,
-  DelphiDoom.D3Game.AnimatedEntity;
+  DelphiDoom.D3Game.AnimatedEntity, DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>idAFEntity_Base: an animated entity that has an articulated figure when a class asks for it</summary>
@@ -42,6 +42,7 @@ type
     FGravity: ID3GravityCVar;
     FSpawnOrigin: TIdVec3;
     FSpawnAxis: TIdMat3;
+    function DrivenByFigure: Boolean;
   protected
     /// <summary>
     ///   Whether the services that a figure needs are there (the declarations, a game with a clip); if not, a warning
@@ -79,16 +80,28 @@ type
     function HasFigureServices: Boolean;
     /// <summary>idAFEntity_Base::BodyForClipModelId</summary>
     function BodyForClipModelId(const AId: Integer): Integer;
+    /// <summary>
+    ///   idAFEntity_Base::Save (T33): the figure (idAF::Save, when the entity has one), whether it drives the physics,
+    ///   and the place of the spawn. combatModel and the contents of the body are not members of the port.
+    /// </summary>
+    class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
+    /// <summary>
+    ///   idAFEntity_Base::Restore over the figure the restored map loaded (a figure that the save has and the map has
+    ///   not, or the other way round, is an error)
+    /// </summary>
+    class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
   end;
 
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.MathCore.Float.Conversions, DelphiDoom.MathCore.Float.Rotation, DelphiDoom.D3Game.Types;
+  System.SysUtils, DelphiDoom.MathCore.Float.Conversions, DelphiDoom.MathCore.Float.Rotation, DelphiDoom.D3Game.Types,
+  DelphiDoom.D3Game.Physics.Intf;
 
 const
   SNoFigureServices = 'idAFEntity_Base::LoadAF: no declarations of articulated figures for entity ''%s''';
   SLoadFailed = 'idAFEntity_Base::LoadAF: Couldn''t load af file ''%s'' on entity ''%s''';
+  SSaveFigure = 'idAFEntity_Base::Restore: the articulated figure of ''%s'' differs from the save';
   D3_DEFAULT_GRAVITY: Single = 1066.0;
 
 destructor TD3AFEntityBase.Destroy;
@@ -189,6 +202,47 @@ begin
     Result := FAF.BodyForClipModelId(AId)
   else
     Result := -1;
+end;
+
+function TD3AFEntityBase.DrivenByFigure: Boolean;
+var
+  LPhysics: ID3Physics;
+  LObject: TObject;
+begin
+  LPhysics := GetPhysics;
+  LObject := nil;
+  if Assigned(LPhysics) then
+    LObject := LPhysics as TObject;
+  Result := Assigned(FAF) and (LObject = FAF.Physics);
+end;
+
+class procedure TD3AFEntityBase.SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame);
+var
+  LEntity: TD3AFEntityBase;
+begin
+  LEntity := TD3AFEntityBase(AInstance);
+  ASave.WriteBool(Assigned(LEntity.FAF));
+  if Assigned(LEntity.FAF) then
+    LEntity.FAF.SaveTo(ASave);
+  ASave.WriteBool(LEntity.DrivenByFigure);
+  ASave.WriteVec3(LEntity.FSpawnOrigin);
+  ASave.WriteMat3(LEntity.FSpawnAxis);
+end;
+
+class procedure TD3AFEntityBase.RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame);
+var
+  LEntity: TD3AFEntityBase;
+begin
+  LEntity := TD3AFEntityBase(AInstance);
+  if ARestore.ReadBool <> Assigned(LEntity.FAF) then
+    ARestore.Error(AnsiString(Format(SSaveFigure, [string(LEntity.GetName)])));
+  if Assigned(LEntity.FAF) then
+    LEntity.FAF.RestoreFrom(ARestore);
+  // the physics the entity runs: the one of the figure, or another (the switch of a ragdoll is not done here)
+  if ARestore.ReadBool <> LEntity.DrivenByFigure then
+    ARestore.Error(AnsiString(Format(SSaveFigure, [string(LEntity.GetName)])));
+  LEntity.FSpawnOrigin := ARestore.ReadVec3;
+  LEntity.FSpawnAxis := ARestore.ReadMat3;
 end;
 
 end.

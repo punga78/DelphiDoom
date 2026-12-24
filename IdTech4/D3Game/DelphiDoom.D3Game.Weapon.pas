@@ -85,6 +85,7 @@ type
     function Time: Integer;
     function OwnerEntity: TD3Entity;
     function WorldModelEntity: TD3AnimatedEntity;
+    procedure RestoreWeaponDef(const AObjectName: AnsiString);
   protected
     /// <summary>IInterface without reference counting</summary>
     function QueryInterface(const AIID: TGUID; out AObj): HResult; stdcall;
@@ -111,16 +112,17 @@ type
     /// <summary>idWeapon::Spawn: the world model (an idAnimatedEntity) and the thread of the script</summary>
     class procedure SpawnClass(const AInstance: TD3Class); static;
     /// <summary>
-    ///   idWeapon::Save of a weapon with no def (the only one that can be saved: <c>UnsavedState</c>): the world model
-    ///   (as an entity pointer), the script (its thread, isLinked, the states), the status, the hide, disabled, the
-    ///   time of the animation, allowDrop, lastAttack and the view axis of the player. The fire, the muzzle rise, the
-    ///   flash light and the view offsets are the cleared ones of a weapon with no def and are not written.
+    ///   idWeapon::Save: the world model (as an entity pointer), the script (its thread, isLinked, the states), the
+    ///   status, the hide, disabled, the time of the animation, allowDrop, lastAttack, the view axis of the player and
+    ///   (T33) the name of the def, the joints and the part of the fire that changes. The view model and its animator
+    ///   are of idAnimatedEntity, the script object of the scripts; the muzzle rise, the flash light and the view
+    ///   offsets are read again from the def (a flash that is on is not saved: it is a light of the renderer).
     /// </summary>
     class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
-    /// <summary>idWeapon::Restore over the weapon of the player spawned again</summary>
+    /// <summary>
+    ///   idWeapon::Restore over the weapon of the player spawned again: the def of the save without its constructor
+    /// </summary>
     class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
-    /// <summary>A weapon with a def (in the hands: its script object, fire and animator) cannot be saved yet</summary>
-    function UnsavedState: AnsiString; override;
     /// <summary>idWeapon::Think: nothing, the player presents the weapon</summary>
     procedure Think; override;
     /// <summary>idWeapon::SetOwner: the weapon is <c>&lt;owner&gt;_weapon</c>, its world model <c>..._worldmodel</c></summary>
@@ -272,7 +274,7 @@ const
   SMissingAnim = 'missing ''%s'' animation on ''%s'' (%s)';
   SSaveWorldModel: AnsiString = 'idWeapon::Restore: the world model is not the one of the save';
   SSaveStatus = 'idWeapon::Restore: invalid status (%d)';
-  SUnsavedWeapon = 'the weapon in the hands (%s: its def, script object, fire and animator)';
+  SSaveWeaponDef: AnsiString = 'idWeapon::Restore: the weapon of the restored map has a def, the save has none';
 
   // SEC2MS is idMath::FtoiFast: round to nearest
   SEC_TO_MS: Single = 1000.0;
@@ -479,12 +481,23 @@ begin
   ASave.WriteBool(LWeapon.FAllowDrop);
   ASave.WriteInt(LWeapon.FLastAttack);
   ASave.WriteMat3(LWeapon.FPlayerViewAxis);
+  // T33: the weapon in the hands, its joints and what of its fire changes (the def gives the rest again)
+  ASave.WriteString(LWeapon.FWeaponDefName);
+  if LWeapon.FWeaponDefName = '' then
+    Exit;
+  ASave.WriteJoint(LWeapon.FBarrelJointView);
+  ASave.WriteJoint(LWeapon.FFlashJointView);
+  ASave.WriteJoint(LWeapon.FFlashJointWorld);
+  ASave.WriteJoint(LWeapon.FBarrelJointWorld);
+  ASave.WriteJoint(LWeapon.FEjectJointWorld);
+  LWeapon.FFire.SaveTo(ASave);
 end;
 
 class procedure TD3Weapon.RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame);
 var
   LWeapon: TD3Weapon;
   LStatus: Integer;
+  LName: AnsiString;
 begin
   LWeapon := TD3Weapon(AInstance);
   // the player spawned again has spawned the weapon and its world model again: the same entity, or the save is not
@@ -508,13 +521,56 @@ begin
   LWeapon.FAllowDrop := ARestore.ReadBool;
   LWeapon.FLastAttack := ARestore.ReadInt;
   LWeapon.FPlayerViewAxis := ARestore.ReadMat3;
+  LName := ARestore.ReadString;
+  if LName = '' then
+  begin
+    if LWeapon.FWeaponDefName <> '' then
+      ARestore.Error(SSaveWeaponDef);
+    Exit;
+  end;
+  LWeapon.FBarrelJointView := ARestore.ReadJoint;
+  LWeapon.FFlashJointView := ARestore.ReadJoint;
+  LWeapon.FFlashJointWorld := ARestore.ReadJoint;
+  LWeapon.FBarrelJointWorld := ARestore.ReadJoint;
+  LWeapon.FEjectJointWorld := ARestore.ReadJoint;
+  LWeapon.RestoreWeaponDef(LName);
+  LWeapon.FFire.RestoreFrom(ARestore);
 end;
 
-function TD3Weapon.UnsavedState: AnsiString;
+procedure TD3Weapon.RestoreWeaponDef(const AObjectName: AnsiString);
+var
+  LDef: ID3EntityDef;
+  LDict: TIdDict;
+  LAmmoType: Integer;
+  LOwner: TD3Entity;
+  LWorldModel: TD3AnimatedEntity;
 begin
-  Result := inherited UnsavedState;
-  if (Result = '') and ((FWeaponDefName <> '') or (Assigned(FScript) and FScript.Linked)) then
-    Result := AnsiString(Format(SUnsavedWeapon, [string(FWeaponDefName)]));
+  // the parts of GetWeaponDef that come from the def: the view model (set by idAnimatedEntity::Restore), the script
+  // object (restored with the scripts), the spawn args (of idEntity::Restore), the joints, the hide and the clip (of
+  // the save) are not done again, nor is the constructor of the script object run
+  FWeaponDefName := AObjectName;
+  LDef := World.FindEntityDef(AObjectName);
+  if not Assigned(LDef) then
+    World.Error(AnsiString(Format(SUnknownEntityDef, [string(AObjectName)])));
+  LDict := LDef.GetDict;
+  LAmmoType := 0;
+  if Assigned(FOwner) then
+    LAmmoType := FOwner.AmmoIndex(LDict.GetString('ammoType'));
+  FFire.ReadWeaponDef(AObjectName, LDict, LAmmoType, FBarrelJointView, 0);
+  FMuzzleRise.ReadWeaponDef(LDict);
+  LOwner := OwnerEntity;
+  if Assigned(FFlashLight) and Assigned(LOwner) then
+    FFlashLight.ReadWeaponDef(LDict, LOwner.EntityNumber);
+  FViewOffsets := TD3WeaponViewOffsets.FromWeaponDef(LDict);
+  FSoundHum := SpawnArgs.GetString('snd_hum');
+  // the world model is restored after the weapon (its number comes after): it gets its model there; what
+  // InitWorldModel does to its physics is done now, before its physics is read
+  LWorldModel := WorldModelEntity;
+  if Assigned(LWorldModel) and (LDict.GetString('model_world') <> '') and (LDict.GetString('joint_attach') <> '') then
+  begin
+    LWorldModel.GetPhysics.SetContents(0);
+    LWorldModel.GetPhysics.SetClipModel(nil);
+  end;
 end;
 
 procedure TD3Weapon.CreateFire;

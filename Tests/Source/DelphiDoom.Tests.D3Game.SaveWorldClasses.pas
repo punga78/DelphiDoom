@@ -23,6 +23,7 @@ type
   TTestD3GameSaveWorldClasses = class
   strict private
     class function CreateRig: TD3SavePlayerRig; static;
+    class function BoxModelFile: AnsiString; static;
     class function CreateClasses(const ARig: TD3MapRig): ID3SaveClasses; static;
     class procedure SaveTo(const ARig: TD3MapRig; const AStream: TStream); static;
     class procedure RestoreFrom(const ARig: TD3MapRig; const AStream: TStream); static;
@@ -53,7 +54,9 @@ uses
   DelphiDoom.D3Game.WorldSaveClasses, DelphiDoom.D3Game.GameSaveGame, DelphiDoom.D3Game.Player,
   DelphiDoom.D3Game.Mover, DelphiDoom.D3Game.MoverBinary, DelphiDoom.D3Game.Door, DelphiDoom.D3Game.Trigger.Hurt,
   DelphiDoom.D3Game.Trigger.Count, DelphiDoom.D3Game.Item, DelphiDoom.D3Game.Light, DelphiDoom.D3Game.EntityFx,
-  DelphiDoom.D3Game.Camera.Anim;
+  DelphiDoom.D3Game.Camera.Anim, DelphiDoom.D3Game.Moveable, DelphiDoom.Collision.Model, DelphiDoom.Collision.Builder,
+  DelphiDoom.Collision.Factory, DelphiDoom.Collision.CmFile.Writer, DelphiDoom.MapFile.Intf, DelphiDoom.MapFile.Map,
+  DelphiDoom.MapFile.Factory;
 
 const
   SRoom = 'Version 2'#10 +
@@ -106,7 +109,14 @@ const
     '"start" "1"'#10'"restart" "1.5"'#10'}'#10 +
     '{'#10'"classname" "func_fx"'#10'"name" "fx2"'#10'"origin" "0 350 16"'#10'"fx" "rig_random"'#10 +
     '"start" "1"'#10'"restart" "0.7"'#10'}'#10 +
-    '{'#10'"classname" "func_splinemover"'#10'"name" "spline1"'#10'"origin" "0 0 128"'#10'}'#10;
+    '{'#10'"classname" "func_splinemover"'#10'"name" "spline1"'#10'"origin" "0 0 128"'#10'}'#10 +
+    // rigid bodies that fall, bounce and come to rest (T33)
+    '{'#10'"classname" "moveable_box"'#10'"name" "box1"'#10'"model" "models/box.lwo"'#10 +
+    '"origin" "300 -300 160"'#10'"density" "0.5"'#10'"angles" "20 30 10"'#10'}'#10 +
+    '{'#10'"classname" "item_moveable"'#10'"name" "mitem1"'#10'"model" "models/box.lwo"'#10 +
+    '"origin" "-300 -300 120"'#10'"density" "0.5"'#10'}'#10 +
+    '{'#10'"classname" "item_moveable_pda"'#10'"name" "mpda1"'#10'"model" "models/box.lwo"'#10 +
+    '"origin" "-300 300 140"'#10'"density" "0.5"'#10'}'#10;
   SScript = 'scriptEvent void activate( entity activator );'#10 +
     'scriptEvent void moveToPos( vector pos );'#10 +
     'scriptEvent void rotateOnce( vector angles );'#10 +
@@ -161,8 +171,49 @@ end;
 
 class function TTestD3GameSaveWorldClasses.CreateRig: TD3SavePlayerRig;
 begin
-  Result := TD3SavePlayerRig.Create(SRoom + SEntities, SScript, TArray<AnsiString>.Create('cameras/intro.md5camera'),
-    TArray<AnsiString>.Create(AnimText));
+  Result := TD3SavePlayerRig.Create(SRoom + SEntities, SScript, TArray<AnsiString>.Create('cameras/intro.md5camera',
+    'models/box.cm'), TArray<AnsiString>.Create(AnimText, BoxModelFile));
+end;
+
+// the .cm of a box of side 16 around the origin, written by the collision library (as the tests of idMoveable)
+class function TTestD3GameSaveWorldClasses.BoxModelFile: AnsiString;
+const
+  SPlanes: array[0..5] of AnsiString = ('1 0 0 -8', '-1 0 0 -8', '0 1 0 -8', '0 -1 0 -8', '0 0 1 -8', '0 0 -1 -8');
+var
+  LRig: TD3MapRig;
+  LReader: IMapFileReader;
+  LMap: TMapFile;
+  LBuilder: TCollisionModelBuilder;
+  LModel: TCollisionModel;
+  LText: AnsiString;
+  LIndex: Integer;
+begin
+  LText := 'Version 2'#10'{'#10'"classname" "func_static"'#10'"name" "models/box.lwo"'#10'{'#10'brushDef3'#10'{'#10;
+  for LIndex := Low(SPlanes) to High(SPlanes) do
+    LText := LText + '( ' + SPlanes[LIndex] + ' ) ( ( 0.0156 0 0 ) ( 0 0.0156 0 ) ) "textures/solid" 0 0 0'#10;
+  LText := LText + '}'#10'}'#10'}'#10;
+  LRig := TD3MapRig.Create;
+  try
+    LReader := TMapFileFactory.CreateReader(LRig.Scripts.Files, LRig.Scripts.Log);
+    LMap := LReader.ParseText(LText, 'box');
+    try
+      LBuilder := TCollisionFactory.CreateBuilder(nil);
+      try
+        LModel := LBuilder.BuildFromEntity(LMap.GetEntity(0), LRig.Catalog, 0);
+        try
+          Result := AnsiString(TCollisionFileWriter.ToText([LModel], 0));
+        finally
+          LModel.Free;
+        end;
+      finally
+        LBuilder.Free;
+      end;
+    finally
+      LMap.Free;
+    end;
+  finally
+    LRig.Free;
+  end;
 end;
 
 class function TTestD3GameSaveWorldClasses.CreateClasses(const ARig: TD3MapRig): ID3SaveClasses;
@@ -279,7 +330,8 @@ begin
     TD3WorldSaveClasses.RegisterClasses(LTable);
     for LName in TArray<AnsiString>.Create('idMover', 'idDoor', 'idTrigger_Fade', 'idTrigger_Hurt', 'idTrigger_Count',
       'idSplinePath', 'idItem', 'idPDAItem', 'idVideoCDItem', 'idObjective', 'idObjectiveComplete', 'idCameraView',
-      'idCameraAnim', 'idEntityFx') do
+      'idCameraAnim', 'idEntityFx', 'idAnimatedEntity', 'idAFAttachment', 'idAnimated', 'idAFEntity_Generic',
+      'idMoveable', 'idMoveableItem', 'idMoveablePDAItem') do
       Assert.IsTrue(LTable.IsSaveable(LRig.Rig.Classes.GetClass(LName)), string(LName));
   finally
     LClasses := nil;

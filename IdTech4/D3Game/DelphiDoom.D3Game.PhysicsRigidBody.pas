@@ -4,7 +4,7 @@
 {                                                                              }
 {  Port of Doom 3 (id Software): game\physics\Physics_RigidBody.h and          }
 {  Physics_RigidBody.cpp, the parts of Physics_Base.cpp it uses (the contacts  }
-{  and the contact entities) and idODE_Euler. Save and Restore, the snapshots, }
+{  and the contact entities), idODE_Euler, Save/Restore (T33). The snapshots, }
 {  the debug drawing, the push velocities (SetPushed), AddForce, the clip     }
 {  queries of the push code and the clones are not ported.                     }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
@@ -27,7 +27,7 @@ interface
 uses
   System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3,
   DelphiDoom.Collision.Types, DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.Physics.Impact.Intf,
-  DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Entity;
+  DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
@@ -215,6 +215,16 @@ type
     procedure RemoveContactEntity(const AEntity: TObject);
     /// <summary>The number of contacts of the last evaluation</summary>
     function GetNumContacts: Integer;
+    { the save game }
+    /// <summary>
+    ///   idPhysics_RigidBody::Save (T33): the current state, the frictions, bouncyness, mass, center of mass and
+    ///   inertia, the gravity, the clip mask, the flags (drop to floor, test solid, no impact, no contact, master,
+    ///   orientated) and the part of WriteClipModel that changes (contents, enabled, linked). The trace model is the
+    ///   one of the spawn; the contacts are made again by the next step. The saved state is not ported.
+    /// </summary>
+    procedure SaveTo(const ASave: ID3SaveGame);
+    /// <summary>idPhysics_RigidBody::Restore over the body the spawn made; the clip model is linked where the body is</summary>
+    procedure RestoreFrom(const ARestore: ID3RestoreGame);
   end;
 
 implementation
@@ -239,6 +249,7 @@ const
   SInvalidMass = 'idPhysics_RigidBody::SetClipModel: invalid mass for entity ''%s''' + #10;
   SOutsideWorld = 'rigid body outside world bounds for entity ''%s'' at (%s)' + #10;
   SMovedOutsideWorld = 'rigid body moved outside world bounds for entity ''%s'' at (%s)' + #10;
+  SSaveClipModel: AnsiString = 'idPhysics_RigidBody::Restore: the clip model differs from the save';
 
 constructor TD3PhysicsRigidBody.Create(const AHost: TD3PhysicsHost; const AGame: ID3EntityGame; const AClip: TD3Clip;
   const ASelf: TD3Entity);
@@ -1236,6 +1247,94 @@ end;
 function TD3PhysicsRigidBody.GetNumContacts: Integer;
 begin
   Result := FContacts.Count;
+end;
+
+procedure TD3PhysicsRigidBody.SaveTo(const ASave: ID3SaveGame);
+begin
+  ASave.WriteInt(FCurrent.AtRest);
+  ASave.WriteFloat(FCurrent.LastTimeStep);
+  ASave.WriteVec3(FCurrent.LocalOrigin);
+  ASave.WriteMat3(FCurrent.LocalAxis);
+  ASave.WriteVec3(FCurrent.ExternalForce);
+  ASave.WriteVec3(FCurrent.ExternalTorque);
+  ASave.WriteVec3(FCurrent.I.Position);
+  ASave.WriteMat3(FCurrent.I.Orientation);
+  ASave.WriteVec3(FCurrent.I.LinearMomentum);
+  ASave.WriteVec3(FCurrent.I.AngularMomentum);
+  ASave.WriteInt(FClipMask);
+  ASave.WriteFloat(FLinearFriction);
+  ASave.WriteFloat(FAngularFriction);
+  ASave.WriteFloat(FContactFriction);
+  ASave.WriteFloat(FBouncyness);
+  ASave.WriteFloat(FMass);
+  ASave.WriteFloat(FInverseMass);
+  ASave.WriteVec3(FCenterOfMass);
+  ASave.WriteMat3(FInertiaTensor);
+  ASave.WriteMat3(FInverseInertiaTensor);
+  ASave.WriteVec3(FGravity);
+  ASave.WriteVec3(FGravityNormal);
+  ASave.WriteBool(FDropToFloor);
+  ASave.WriteBool(FTestSolid);
+  ASave.WriteBool(FNoImpact);
+  ASave.WriteBool(FNoContact);
+  ASave.WriteBool(FHasMaster);
+  ASave.WriteBool(FOrientated);
+  ASave.WriteBool(Assigned(FClipModel));
+  if Assigned(FClipModel) then
+  begin
+    ASave.WriteInt(FClipModel.Contents);
+    ASave.WriteBool(FClipModel.IsEnabled);
+    ASave.WriteBool(FClipModel.IsLinked);
+  end;
+end;
+
+procedure TD3PhysicsRigidBody.RestoreFrom(const ARestore: ID3RestoreGame);
+var
+  LLinked: Boolean;
+begin
+  FCurrent.AtRest := ARestore.ReadInt;
+  FCurrent.LastTimeStep := ARestore.ReadFloat;
+  FCurrent.LocalOrigin := ARestore.ReadVec3;
+  FCurrent.LocalAxis := ARestore.ReadMat3;
+  FCurrent.ExternalForce := ARestore.ReadVec3;
+  FCurrent.ExternalTorque := ARestore.ReadVec3;
+  FCurrent.I.Position := ARestore.ReadVec3;
+  FCurrent.I.Orientation := ARestore.ReadMat3;
+  FCurrent.I.LinearMomentum := ARestore.ReadVec3;
+  FCurrent.I.AngularMomentum := ARestore.ReadVec3;
+  FClipMask := ARestore.ReadInt;
+  FLinearFriction := ARestore.ReadFloat;
+  FAngularFriction := ARestore.ReadFloat;
+  FContactFriction := ARestore.ReadFloat;
+  FBouncyness := ARestore.ReadFloat;
+  FMass := ARestore.ReadFloat;
+  FInverseMass := ARestore.ReadFloat;
+  FCenterOfMass := ARestore.ReadVec3;
+  FInertiaTensor := ARestore.ReadMat3;
+  FInverseInertiaTensor := ARestore.ReadMat3;
+  FGravity := ARestore.ReadVec3;
+  FGravityNormal := ARestore.ReadVec3;
+  FDropToFloor := ARestore.ReadBool;
+  FTestSolid := ARestore.ReadBool;
+  FNoImpact := ARestore.ReadBool;
+  FNoContact := ARestore.ReadBool;
+  FHasMaster := ARestore.ReadBool;
+  FOrientated := ARestore.ReadBool;
+  if ARestore.ReadBool <> Assigned(FClipModel) then
+    ARestore.Error(SSaveClipModel);
+  if not Assigned(FClipModel) then
+    Exit;
+  FClipModel.Contents := ARestore.ReadInt;
+  if ARestore.ReadBool then
+    FClipModel.Enable
+  else
+    FClipModel.Disable;
+  LLinked := ARestore.ReadBool;
+  // ReadClipModel links the model where the save had it: here where the body is now
+  if LLinked then
+    Link
+  else
+    FClipModel.Unlink;
 end;
 
 end.
