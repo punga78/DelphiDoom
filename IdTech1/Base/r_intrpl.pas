@@ -294,7 +294,7 @@ var
 begin
   if parm = '' then
   begin
-    TDelphiRoutines.printf('Current setting: interpolate = %s.'#13#10, [TMiscState.truefalseStrings[TRendererInterpolation.interpolate]]);
+    TConsolePrinter.Printf('Current setting: interpolate = %s.'#13#10, [TMiscState.truefalseStrings[TRendererInterpolation.interpolate]]);
     exit;
   end;
 
@@ -319,7 +319,7 @@ var
 begin
   if parm = '' then
   begin
-    TDelphiRoutines.printf('Current setting: interpolateoncapped = %s.'#13#10, [TMiscState.truefalseStrings[TRendererInterpolation.interpolateoncapped]]);
+    TConsolePrinter.Printf('Current setting: interpolateoncapped = %s.'#13#10, [TMiscState.truefalseStrings[TRendererInterpolation.interpolateoncapped]]);
     exit;
   end;
 

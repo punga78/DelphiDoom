@@ -103,7 +103,7 @@ var
   LI: integer;
 begin
   Inherited Create(AName, AXoffset, AYoffset, AZoffset, AXscale, AYscale, AZscale, AAdditionalframes);
-  TDelphiRoutines.printf('  Found external model %s'#13#10, [AName]);
+  TConsolePrinter.Printf('  Found external model %s'#13#10, [AName]);
   FName := AName;
   FInitialProcName := AProc;
   FXOffset := AXoffset / MAP_COEFF;

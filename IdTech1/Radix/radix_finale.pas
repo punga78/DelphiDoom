@@ -129,7 +129,7 @@ var
 begin
   TSoundRoutines.S_ChangeMusic(Ord(mus_intro), true);
 
-  TDelphiRoutines.sprintf(LLumpname, 'EndEpisode%dText', [TGameSession.GameEpisode]);
+  TTextFormatter.Sprintf(LLumpname, 'EndEpisode%dText', [TGameSession.GameEpisode]);
   LLump := TWadRoutines.W_CheckNumForName(LLumpname);
   if LLump >= 0 then
     TRadixFinaleData.finaletext := TWadRoutines.W_TextLumpNum(LLump)

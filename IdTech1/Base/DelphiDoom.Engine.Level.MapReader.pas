@@ -419,7 +419,7 @@ begin
     else
     begin
       if FGame.IsDeveloperMode then
-        TDelphiRoutines.printf('P_LoadLineDefs(): Line %d does has invalid front sidedef %d'#13#10, [LIndex, LLine.sidenum[0]]);
+        TConsolePrinter.Printf('P_LoadLineDefs(): Line %d does has invalid front sidedef %d'#13#10, [LIndex, LLine.sidenum[0]]);
       LLine.sidenum[0] := 0;
       LLine.frontsector := TSetupBaseRoutines.sides[0].sector;
     end;
@@ -431,7 +431,7 @@ begin
       LLine.backsector := nil;
       if FGame.IsDeveloperMode then
         if LLine.sidenum[1] >= TSetupBaseRoutines.numsides then
-          TDelphiRoutines.printf('P_LoadLineDefs(): Line %d does has invalid back sidedef %d'#13#10, [LIndex, LLine.sidenum[0]]);
+          TConsolePrinter.Printf('P_LoadLineDefs(): Line %d does has invalid back sidedef %d'#13#10, [LIndex, LLine.sidenum[0]]);
     end;
 
     LLine.renderflags := 0;

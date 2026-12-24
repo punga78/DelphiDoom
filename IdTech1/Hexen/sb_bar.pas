@@ -297,7 +297,7 @@ begin
   if (not Assigned(TStatusBarData.CPlayer)) or (not Assigned(TStatusBarData.CPlayer.mo)) or (not Assigned(TStatusBarData.CPlayer.mo)) or
      (TGameSession.GameState <> GS_LEVEL) or TGameSession.DemoPlayback or TGameSession.NetGame then
   begin
-    TDelphiRoutines.printf('You can''t specify the command at this time.'#13#10);
+    TConsolePrinter.Printf('You can''t specify the command at this time.'#13#10);
     result := false;
   end
   else
@@ -622,27 +622,27 @@ begin
     end
     else
     begin
-      TDelphiRoutines.printf('Usage is:'#13#10);
-      TDelphiRoutines.printf('  gimme (artifact) (number)'#13#10);
-      TDelphiRoutines.printf('    artifacts:'#13#10);
-      TDelphiRoutines.printf('      invulnerability (0)'#13#10);
-      TDelphiRoutines.printf('      health (1)'#13#10);
-      TDelphiRoutines.printf('      superhealth (2)'#13#10);
-      TDelphiRoutines.printf('      healingradius (3)'#13#10);
-      TDelphiRoutines.printf('      summon (4)'#13#10);
-      TDelphiRoutines.printf('      torch (5)'#13#10);
-      TDelphiRoutines.printf('      egg (6)'#13#10);
-      TDelphiRoutines.printf('      fly (7)'#13#10);
-      TDelphiRoutines.printf('      blastradius (8)'#13#10);
-      TDelphiRoutines.printf('      poisonbag (9)'#13#10);
-      TDelphiRoutines.printf('      teleportother (10)'#13#10);
-      TDelphiRoutines.printf('      speed (11)'#13#10);
-      TDelphiRoutines.printf('      boostmana (12)'#13#10);
-      TDelphiRoutines.printf('      boostarmor (13)'#13#10);
-      TDelphiRoutines.printf('      teleport (14)'#13#10);
-      TDelphiRoutines.printf('    number: (1..%d)'#13#10, [TInterGameRules.p_maxartifacts]);
-      TDelphiRoutines.printf('      all (no number required)'#13#10);
-      TDelphiRoutines.printf('      puzzle (no number required)'#13#10);
+      TConsolePrinter.Printf('Usage is:'#13#10);
+      TConsolePrinter.Printf('  gimme (artifact) (number)'#13#10);
+      TConsolePrinter.Printf('    artifacts:'#13#10);
+      TConsolePrinter.Printf('      invulnerability (0)'#13#10);
+      TConsolePrinter.Printf('      health (1)'#13#10);
+      TConsolePrinter.Printf('      superhealth (2)'#13#10);
+      TConsolePrinter.Printf('      healingradius (3)'#13#10);
+      TConsolePrinter.Printf('      summon (4)'#13#10);
+      TConsolePrinter.Printf('      torch (5)'#13#10);
+      TConsolePrinter.Printf('      egg (6)'#13#10);
+      TConsolePrinter.Printf('      fly (7)'#13#10);
+      TConsolePrinter.Printf('      blastradius (8)'#13#10);
+      TConsolePrinter.Printf('      poisonbag (9)'#13#10);
+      TConsolePrinter.Printf('      teleportother (10)'#13#10);
+      TConsolePrinter.Printf('      speed (11)'#13#10);
+      TConsolePrinter.Printf('      boostmana (12)'#13#10);
+      TConsolePrinter.Printf('      boostarmor (13)'#13#10);
+      TConsolePrinter.Printf('      teleport (14)'#13#10);
+      TConsolePrinter.Printf('    number: (1..%d)'#13#10, [TInterGameRules.p_maxartifacts]);
+      TConsolePrinter.Printf('      all (no number required)'#13#10);
+      TConsolePrinter.Printf('      puzzle (no number required)'#13#10);
     end;
     exit;
   end;
@@ -684,7 +684,7 @@ begin
       LArti := arti_teleport
     else
     begin
-      TDelphiRoutines.printf('Bad artifact: %s'#13#10, [AArt]);
+      TConsolePrinter.Printf('Bad artifact: %s'#13#10, [AArt]);
       exit;
     end;
   end;
@@ -694,8 +694,8 @@ begin
     LHowmany := TDelphiRoutines.atoi(ANum, -1);
     if (LHowmany < 1) or (LHowmany > TInterGameRules.p_maxartifacts) then
     begin
-      TDelphiRoutines.printf('Bad number of artifacts: %s'#13#10, [ANum]);
-      TDelphiRoutines.printf('please specify a number in range (1..%d)'#13#10, [TInterGameRules.p_maxartifacts]);
+      TConsolePrinter.Printf('Bad number of artifacts: %s'#13#10, [ANum]);
+      TConsolePrinter.Printf('please specify a number in range (1..%d)'#13#10, [TInterGameRules.p_maxartifacts]);
       exit;
     end;
   end
@@ -1343,22 +1343,22 @@ begin
     end;
     SB_WriteText(si_xPos[LX], LY, TDelphiRoutines.strupper(LC.name));
     inc(LX);
-    TDelphiRoutines.sprintf(LTxt, '%d', [LC.mo._type]);
+    TTextFormatter.Sprintf(LTxt, '%d', [LC.mo._type]);
     SB_WriteText(si_xPos[LX], LY, LTxt);
     inc(LX);
-    TDelphiRoutines.sprintf(LTxt, '%d', [LC.mo.x div FRACUNIT]);
+    TTextFormatter.Sprintf(LTxt, '%d', [LC.mo.x div FRACUNIT]);
     SB_WriteText(si_xPos[LX], LY, LTxt);
     inc(LX);
-    TDelphiRoutines.sprintf(LTxt, '%d', [LC.mo.y div FRACUNIT]);
+    TTextFormatter.Sprintf(LTxt, '%d', [LC.mo.y div FRACUNIT]);
     SB_WriteText(si_xPos[LX], LY, LTxt);
     inc(LX);
-    TDelphiRoutines.sprintf(LTxt, '%d', [LC.id]);
+    TTextFormatter.Sprintf(LTxt, '%d', [LC.id]);
     SB_WriteText(si_xPos[LX], LY, LTxt);
     inc(LX);
-    TDelphiRoutines.sprintf(LTxt, '%d', [LC.priority]);
+    TTextFormatter.Sprintf(LTxt, '%d', [LC.priority]);
     SB_WriteText(si_xPos[LX], LY, LTxt);
     inc(LX);
-    TDelphiRoutines.sprintf(LTxt, '%d', [LC.distance]);
+    TTextFormatter.Sprintf(LTxt, '%d', [LC.distance]);
     SB_WriteText(si_xPos[LX], LY, LTxt);
   end;
 end;
@@ -2112,7 +2112,7 @@ begin
       end
       else if check_cheat(@TStatusBarData.cheat_mypos, Chr(AEv.data1)) then
       begin
-        TDelphiRoutines.sprintf(LBuf, 'ang = %d, (x, y, z) = (%d, %d, %d)', [
+        TTextFormatter.Sprintf(LBuf, 'ang = %d, (x, y, z) = (%d, %d, %d)', [
           TStatusBarData.CPlayer.mo.angle div $B60B60,
           TStatusBarData.CPlayer.mo.x div FRACUNIT,
           TStatusBarData.CPlayer.mo.y div FRACUNIT,

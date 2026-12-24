@@ -175,16 +175,16 @@ begin
   if LOptimized.Kind = vokFast then
   begin
     if LOptimized.OldQuadCount > LOptimized.NewQuadCount then
-      TDelphiRoutines.printf('    TVoxelMeshOptimizer.FastOptimize(): Mesh reduced from %d to %d quads.'#13#10, [LOptimized.OldQuadCount, LOptimized.NewQuadCount])
+      TConsolePrinter.Printf('    TVoxelMeshOptimizer.FastOptimize(): Mesh reduced from %d to %d quads.'#13#10, [LOptimized.OldQuadCount, LOptimized.NewQuadCount])
     else
-      TDelphiRoutines.printf('    TVoxelMeshOptimizer.FastOptimize(): Can not reduce mesh complexity, size is %d quads.'#13#10, [LOptimized.NewQuadCount]);
+      TConsolePrinter.Printf('    TVoxelMeshOptimizer.FastOptimize(): Can not reduce mesh complexity, size is %d quads.'#13#10, [LOptimized.NewQuadCount]);
   end
   else
   begin
     if LOptimized.OldQuadCount > LOptimized.NewQuadCount then
-      TDelphiRoutines.printf('    TVoxelMeshOptimizer.Optimize(): Mesh reduced from %d to %d quads, pass count = %d.'#13#10, [LOptimized.OldQuadCount, LOptimized.NewQuadCount, LOptimized.Passes])
+      TConsolePrinter.Printf('    TVoxelMeshOptimizer.Optimize(): Mesh reduced from %d to %d quads, pass count = %d.'#13#10, [LOptimized.OldQuadCount, LOptimized.NewQuadCount, LOptimized.Passes])
     else
-      TDelphiRoutines.printf('    TVoxelMeshOptimizer.Optimize(): Can not reduce mesh complexity, size is %d quads.'#13#10, [LOptimized.NewQuadCount]);
+      TConsolePrinter.Printf('    TVoxelMeshOptimizer.Optimize(): Can not reduce mesh complexity, size is %d quads.'#13#10, [LOptimized.NewQuadCount]);
   end;
 
   result := glGenLists(1);
@@ -652,7 +652,7 @@ constructor TGlVoxelModel.Create(const AName: string; const AOffset, AScale: flo
 var
   LExt: string;
 begin
-  TDelphiRoutines.printf('  Found external voxel %s'#13#10, [AName]);
+  TConsolePrinter.Printf('  Found external voxel %s'#13#10, [AName]);
 
   LExt := TDelphiRoutines.strupper(TDelphiRoutines.fext(AName));
 

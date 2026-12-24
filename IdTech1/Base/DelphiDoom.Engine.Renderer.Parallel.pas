@@ -138,7 +138,7 @@ begin
   FThreadCount := AThreadCount;
   if FThreadCount > 0 then
   begin
-    TDelphiRoutines.printf(SParallelOn, [FThreadCount]);
+    TConsolePrinter.Printf(SParallelOn, [FThreadCount]);
     // the table was already applied by R_InitData: take the span functions now
     CaptureSpanFunctions(TRendererHires.setdetail);
   end;

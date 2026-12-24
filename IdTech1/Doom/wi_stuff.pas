@@ -525,7 +525,7 @@ begin
     else if (TGameStatState.gamemode = commercial) or (TIntermissionData.wbs.epsd >= 3) then
       LName := 'INTERPIC'
     else
-      TDelphiRoutines.sprintf(LName, 'WIMAP%d', [TIntermissionData.wbs.epsd]);
+      TTextFormatter.Sprintf(LName, 'WIMAP%d', [TIntermissionData.wbs.epsd]);
   end
   else
     LName := TIntermissionData.wibackground;
@@ -1824,7 +1824,7 @@ begin
   if TGameStatState.gamemode = commercial then
     TIntermissionData.wibackground := 'INTERPIC'
   else
-    TDelphiRoutines.sprintf(TIntermissionData.wibackground, 'WIMAP%d', [TIntermissionData.wbs.epsd]);
+    TTextFormatter.Sprintf(TIntermissionData.wibackground, 'WIMAP%d', [TIntermissionData.wbs.epsd]);
 
   if TGameStatState.gamemode = retail then
     if TIntermissionData.wbs.epsd = 3 then
@@ -1855,7 +1855,7 @@ begin
         TZoneRoutines.Z_Malloc(SizeOf(Ppatch_t) * NUMMAPS, PU_STATIC, nil));
     for LI := 0 to NUMMAPS - 1 do
     begin
-      TDelphiRoutines.sprintf(LName, 'WILV%d%d', [TIntermissionData.wbs.epsd, LI]);
+      TTextFormatter.Sprintf(LName, 'WILV%d%d', [TIntermissionData.wbs.epsd, LI]);
       TIntermissionData.lnames[LI] := TWadRoutines.W_CacheLumpName(LName, PU_STATIC);
     end;
 
@@ -1879,7 +1879,7 @@ begin
           if (TIntermissionData.wbs.epsd <> 1) or (LJ <> 8) then
           begin
             // animations
-            TDelphiRoutines.sprintf(LName, 'WIA%d%.2d%.2d', [TIntermissionData.wbs.epsd, LJ, LI]); // JVAL ????
+            TTextFormatter.Sprintf(LName, 'WIA%d%.2d%.2d', [TIntermissionData.wbs.epsd, LJ, LI]); // JVAL ????
             LA.p[LI] := TWadRoutines.W_CacheLumpName(LName, PU_STATIC);
           end
           else
@@ -1901,7 +1901,7 @@ begin
   for LI := 0 to 9 do
   begin
     // numbers 0-9
-    TDelphiRoutines.sprintf(LName, 'WINUM%d', [LI]);
+    TTextFormatter.Sprintf(LName, 'WINUM%d', [LI]);
     TIntermissionData.num[LI] := TWadRoutines.W_CacheLumpName(LName, PU_STATIC);
   end;
 
@@ -1968,11 +1968,11 @@ begin
   for LI := 0 to MAXPLAYERS - 1 do
   begin
     // "1,2,3,4"
-    TDelphiRoutines.sprintf(LName, 'STPB%d', [LI]);
+    TTextFormatter.Sprintf(LName, 'STPB%d', [LI]);
     TIntermissionData.p[LI] := TWadRoutines.W_CacheLumpName(LName, PU_STATIC);
 
     // "1,2,3,4"
-    TDelphiRoutines.sprintf(LName, 'WIBP%d', [LI + 1]);
+    TTextFormatter.Sprintf(LName, 'WIBP%d', [LI + 1]);
     TIntermissionData.bp[LI] := TWadRoutines.W_CacheLumpName(LName, PU_STATIC);
   end;
 

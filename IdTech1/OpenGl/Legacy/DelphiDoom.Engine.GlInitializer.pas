@@ -102,7 +102,7 @@ procedure TEngineGlInitializer.InitExtensions(const AExtensions: TDStringList);
 begin
   TGlDefsState.gl_texture_filter_anisotropic := AExtensions.IndexOf('GL_EXT_TEXTURE_FILTER_ANISOTROPIC') > -1;
   if TGlDefsState.gl_texture_filter_anisotropic then
-    TDelphiRoutines.printf('enabled anisotropic texture filtering'#13#10);
+    TConsolePrinter.Printf('enabled anisotropic texture filtering'#13#10);
   if TGlDefsState.gl_use_paletted_texture <> 0 then
   begin
     TGlDefsState.gl_paletted_texture := AExtensions.IndexOf('GL_EXT_PALETTED_TEXTURE') > -1;
@@ -110,7 +110,7 @@ begin
     if not Assigned(TGlDefsState.gld_ColorTableEXT) then
       TGlDefsState.gl_paletted_texture := false
     else
-      TDelphiRoutines.printf('using GL_EXT_paletted_texture'#13#10);
+      TConsolePrinter.Printf('using GL_EXT_paletted_texture'#13#10);
   end;
   if TGlDefsState.gl_use_shared_texture_palette <> 0 then
   begin
@@ -119,7 +119,7 @@ begin
     if not Assigned(TGlDefsState.gld_ColorTableEXT) then
       TGlDefsState.gl_shared_texture_palette := false
     else
-      TDelphiRoutines.printf('using GL_EXT_shared_texture_palette'#13#10);
+      TConsolePrinter.Printf('using GL_EXT_shared_texture_palette'#13#10);
   end;
 
   TGlLightmapRoutines.canuselightmaps := AExtensions.IndexOf('GL_ARB_MULTITEXTURE') > -1;
@@ -188,12 +188,12 @@ begin
   LBlackFogColor[2] := 0.0;
   LBlackFogColor[3] := 0.0;
 
-  TDelphiRoutines.printf('GL_VENDOR: %s'#13#10 , [glGetString(GL_VENDOR)]);
-  TDelphiRoutines.printf('GL_RENDERER: %s'#13#10, [glGetString(GL_RENDERER)]);
-  TDelphiRoutines.printf('GL_VERSION: %s'#13#10, [glGetString(GL_VERSION)]);
+  TConsolePrinter.Printf('GL_VENDOR: %s'#13#10 , [glGetString(GL_VENDOR)]);
+  TConsolePrinter.Printf('GL_RENDERER: %s'#13#10, [glGetString(GL_RENDERER)]);
+  TConsolePrinter.Printf('GL_VERSION: %s'#13#10, [glGetString(GL_VERSION)]);
 
   if TMainRoutines.devparm then
-    TDelphiRoutines.printf('GL_EXTENSIONS:'#13#10);
+    TConsolePrinter.Printf('GL_EXTENSIONS:'#13#10);
 
   LExtensions := TDelphiRoutines.StringVal(glGetString(GL_EXTENSIONS));
   LExtensions_l := TGlExtensionList.Normalize(LExtensions);
@@ -203,7 +203,7 @@ begin
     LExt_lst.Text := LExtensions_l;
     if TMainRoutines.devparm then
       for LI := 0 to LExt_lst.count - 1 do
-        TDelphiRoutines.printf('  %s'#13#10, [LExt_lst.strings[LI]]);
+        TConsolePrinter.Printf('  %s'#13#10, [LExt_lst.strings[LI]]);
     InitExtensions(LExt_lst);
   finally
     LExt_lst.Free;
@@ -222,9 +222,9 @@ begin
 {$ENDIF}
 
   glGetIntegerv(GL_MAX_TEXTURE_SIZE, @TGlTextureRoutines.gld_max_texturesize);
-  TDelphiRoutines.printf('GL_MAX_TEXTURE_SIZE=%d'#13#10, [TGlTextureRoutines.gld_max_texturesize]);
+  TConsolePrinter.Printf('GL_MAX_TEXTURE_SIZE=%d'#13#10, [TGlTextureRoutines.gld_max_texturesize]);
   glGetIntegerv(GL_MAX_3D_TEXTURE_SIZE, @TGlTextureRoutines.gld_max_texturesize3d);
-  TDelphiRoutines.printf('GL_MAX_3D_TEXTURE_SIZE=%d'#13#10, [TGlTextureRoutines.gld_max_texturesize3d]);
+  TConsolePrinter.Printf('GL_MAX_3D_TEXTURE_SIZE=%d'#13#10, [TGlTextureRoutines.gld_max_texturesize3d]);
 
   if TGlLightmapRoutines.canuselightmaps then
     TGlLightmapRoutines.canuselightmaps := (TGlTextureRoutines.gld_max_texturesize3d >= LIGHTMAPSIZEX) and
@@ -274,9 +274,9 @@ begin
     end;
 
   if LTf_id < 0 then
-    TDelphiRoutines.printf('Using default texture format.'#13#10)
+    TConsolePrinter.Printf('Using default texture format.'#13#10)
   else
-    TDelphiRoutines.printf('Using texture format %s.'#13#10, [TGlDefsState.gl_tex_format_string]);
+    TConsolePrinter.Printf('Using texture format %s.'#13#10, [TGlDefsState.gl_tex_format_string]);
 
   FVSync.Start;
 
@@ -284,7 +284,7 @@ begin
   TGlSkyRoutines.gld_CalculateSky(100000.0);
   if not Assigned(ADynamicLights) then
     I_Error('R_InitDynamicLights(): the dynamic lights are not configured (ComposeEngine was not called)');
-  TDelphiRoutines.printf('SC_ParceDynamicLights: Parsing LIGHTDEF lumps.'#13#10);
+  TConsolePrinter.Printf('SC_ParceDynamicLights: Parsing LIGHTDEF lumps.'#13#10);
   if ADynamicLights.Load(TRendererDynLights.gldefs_as_lightdef) then
     TRendererDynLights.lightdeflumppresent := true;
   TGlShadowRoutines.gld_InitDynamicShadows;

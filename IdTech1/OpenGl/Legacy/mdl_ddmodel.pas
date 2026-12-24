@@ -92,7 +92,7 @@ var
   LI: integer;
 begin
   Inherited;
-  TDelphiRoutines.printf('  Found external model %s'#13#10, [AName]);
+  TConsolePrinter.Printf('  Found external model %s'#13#10, [AName]);
   FName := AName;
   FXOffset := AXoffset / MAP_COEFF;
   FYOffset := AYoffset / MAP_COEFF;

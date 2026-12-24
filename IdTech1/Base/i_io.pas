@@ -163,11 +163,11 @@ begin
   TDelphiRoutines.MkDir(TArgvRoutines.M_SaveFileName('DATA'));
   TDelphiRoutines.MkDir(TArgvRoutines.M_SaveFileName('DATA\LOGS'));
 
-  TDelphiRoutines.printf(' error output to: %s'#13#10, [LNames.ErrorFile]);
+  TConsolePrinter.Printf(' error output to: %s'#13#10, [LNames.ErrorFile]);
   TIoRoutines.stderr := TFile.Create(LNames.ErrorFile, fCreate);
-  TDelphiRoutines.printf(' debug output to: %s'#13#10, [LNames.DebugFile]);
+  TConsolePrinter.Printf(' debug output to: %s'#13#10, [LNames.DebugFile]);
   TIoRoutines.debugfile := TFile.Create(LNames.DebugFile, fCreate);
-  TDelphiRoutines.printf(' standard output to: %s'#13#10, [LNames.StdoutFile]);
+  TConsolePrinter.Printf(' standard output to: %s'#13#10, [LNames.StdoutFile]);
   TIoRoutines.stdout := TFile.Create(LNames.StdoutFile, fCreate);
 end;
 

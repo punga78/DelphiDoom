@@ -267,19 +267,19 @@ var
 begin
   if TMainRoutines.devparm then
   begin
-    TDelphiRoutines.printf('--------'#13#10);
-    TDelphiRoutines.printf('SC_ParseVoxelDefinition(): Parsing %s lump:'#13#10, [VOXELDEFLUMPNAME]);
+    TConsolePrinter.Printf('--------'#13#10);
+    TConsolePrinter.Printf('SC_ParseVoxelDefinition(): Parsing %s lump:'#13#10, [VOXELDEFLUMPNAME]);
 
     LLines := TDStringList.Create;
     try
       LLines.Text := AInText;
       for LI := 0 to LLines.Count - 1 do
-        TDelphiRoutines.printf('%s: %s'#13#10, [TDelphiRoutines.IntToStrZfill(6, LI + 1), LLines[LI]]);
+        TConsolePrinter.Printf('%s: %s'#13#10, [TDelphiRoutines.IntToStrZfill(6, LI + 1), LLines[LI]]);
     finally
       LLines.Free;
     end;
 
-    TDelphiRoutines.printf('--------'#13#10);
+    TConsolePrinter.Printf('--------'#13#10);
   end;
 
   if not Assigned(TVoxelData.vx_definitionparser) or not Assigned(TVoxelData.vx_definitionsink) then
@@ -366,9 +366,9 @@ begin
         if TInfoRoutines.states[TInfoRoutines.mobjinfo[LI].spawnstate].voxels.Count > 0 then
           LMapped := True;
     if LMapped then
-      TDelphiRoutines.printf('%s -> voxel mapped'#13#10, [TInfoRoutines.mobjinfo[LI].name])
+      TConsolePrinter.Printf('%s -> voxel mapped'#13#10, [TInfoRoutines.mobjinfo[LI].name])
     else
-      TDelphiRoutines.printf('%s -> voxel unmapped'#13#10, [TInfoRoutines.mobjinfo[LI].name]);
+      TConsolePrinter.Printf('%s -> voxel unmapped'#13#10, [TInfoRoutines.mobjinfo[LI].name]);
   end;
 end;
 
@@ -384,7 +384,7 @@ begin
   TVoxelRoutines.numvoxelstates := 0;
   TVoxelRoutines.voxelstates := nil;
   TVoxelRoutines.voxelspritenames := TDStringList.Create;
-  TDelphiRoutines.printf('SC_ParseVoxelDefinitions: Parsing VOXELDEF lumps.'#13#10);
+  TConsolePrinter.Printf('SC_ParseVoxelDefinitions: Parsing VOXELDEF lumps.'#13#10);
   TVoxelRoutines.SC_ParseVoxelDefinitions;
   TConsoleCommandRoutines.C_AddCmd('voxelmapping', @TVoxelRoutines.Cmd_VoxelMapping);
 end;

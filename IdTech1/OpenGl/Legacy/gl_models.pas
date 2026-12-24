@@ -341,19 +341,19 @@ begin
 
   if TMainRoutines.devparm then
   begin
-    TDelphiRoutines.printf('--------'#13#10);
-    TDelphiRoutines.printf('SC_ParseModelDefinition(): Parsing %s lump:'#13#10, [MODELDEFLUMPNAME]);
+    TConsolePrinter.Printf('--------'#13#10);
+    TConsolePrinter.Printf('SC_ParseModelDefinition(): Parsing %s lump:'#13#10, [MODELDEFLUMPNAME]);
 
     LSlist := TDStringList.Create;
     try
       LSlist.Text := LText;
       for LI := 0 to LSlist.Count - 1 do
-        TDelphiRoutines.printf('%s: %s'#13#10, [TDelphiRoutines.IntToStrZfill(6, LI + 1), LSlist[LI]]);
+        TConsolePrinter.Printf('%s: %s'#13#10, [TDelphiRoutines.IntToStrZfill(6, LI + 1), LSlist[LI]]);
     finally
       LSlist.Free;
     end;
 
-    TDelphiRoutines.printf('--------'#13#10);
+    TConsolePrinter.Printf('--------'#13#10);
   end;
 
   TGlModelData.modeldef_parser.Parse(LText, TGlModelData.modeldef_sink);
@@ -396,9 +396,9 @@ begin
         if TInfoRoutines.states[TInfoRoutines.mobjinfo[LI].spawnstate].models.Count > 0 then
           LMapped := True;
     if LMapped then
-      TDelphiRoutines.printf('%s -> model mapped'#13#10, [TInfoRoutines.mobjinfo[LI].name])
+      TConsolePrinter.Printf('%s -> model mapped'#13#10, [TInfoRoutines.mobjinfo[LI].name])
     else
-      TDelphiRoutines.printf('%s -> model unmapped'#13#10, [TInfoRoutines.mobjinfo[LI].name]);
+      TConsolePrinter.Printf('%s -> model unmapped'#13#10, [TInfoRoutines.mobjinfo[LI].name]);
   end;
 end;
 
@@ -415,7 +415,7 @@ begin
   TGlModelRoutines.modeltexturemanager.items := nil;
   TGlModelRoutines.nummodelstates := 0;
   TGlModelRoutines.modelstates := nil;
-  TDelphiRoutines.printf('SC_ParseModelDefinitions: Parsing MODELDEF lumps.'#13#10);
+  TConsolePrinter.Printf('SC_ParseModelDefinitions: Parsing MODELDEF lumps.'#13#10);
   TGlModelRoutines.SC_ParseModelDefinitions;
   TConsoleCommandRoutines.C_AddCmd('modelmapping', @TGlModelRoutines.Cmd_ModelMapping);
 end;

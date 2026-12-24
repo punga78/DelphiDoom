@@ -504,7 +504,7 @@ begin
     LMemory.Seek(0, sFromBeginning);
     result := LMemory;
     LSource := W_CreateWadSource(AFileName, LMemory, false);
-    TDelphiRoutines.printf(' adding %s (%d lump' + TDelphiRoutines.decide(LSource.Count = 1, '', 's') + ' translated)'#13#10, [AFileName, LSource.Count]);
+    TConsolePrinter.Printf(' adding %s (%d lump' + TDelphiRoutines.decide(LSource.Count = 1, '', 's') + ' translated)'#13#10, [AFileName, LSource.Count]);
     TWadData.wad_directory.AddSource(LSource);
     SetLength(TWadData.wad_handles, TWadData.wad_directory.SourceCount);
     TWadData.wad_handles[High(TWadData.wad_handles)] := LMemory;
@@ -546,7 +546,7 @@ begin
     TDelphiRoutines.ZeroMemory(@LBase8, SizeOf(LBase8));
     TWadRoutines.ExtractFileBase8(AFileName, LBase8);
     LSource := W_CreateWadSource(TWadRoutines.char8tostring(LBase8) + '.lmp', LHandle, true);
-    TDelphiRoutines.printf(' adding %s'#13#10, [AFileName]);
+    TConsolePrinter.Printf(' adding %s'#13#10, [AFileName]);
   end
   else
   begin
@@ -557,7 +557,7 @@ begin
       on E: EWadException do
         I_Error('W_AddFile(): Wad file %s doesn''t have IWAD, PWAD or DWAD id, or is damaged: %s'#13#10, [AFileName, E.Message]);
     end;
-    TDelphiRoutines.printf(' adding %s (%d lump' + TDelphiRoutines.decide(LSource.Count = 1, '', 's') + ')'#13#10, [AFileName, LSource.Count]);
+    TConsolePrinter.Printf(' adding %s (%d lump' + TDelphiRoutines.decide(LSource.Count = 1, '', 's') + ')'#13#10, [AFileName, LSource.Count]);
   end;
 
   if TWadData.reloadname <> '' then
@@ -685,7 +685,7 @@ var
   LIoRet: integer;
   LSource: IWadSource;
 begin
-  TDelphiRoutines.printf('W_RuntimeLoad(): adding %s'#13#10, [AFileName]);
+  TConsolePrinter.Printf('W_RuntimeLoad(): adding %s'#13#10, [AFileName]);
 
   TDelphiRoutines.strupperproc(AFileName);
 

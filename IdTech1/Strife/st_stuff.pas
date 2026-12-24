@@ -479,7 +479,7 @@ class function TStatusBarLocalRoutines.ST_CmdCheckPlayerStatus: boolean;
 begin
   if (not Assigned(TStatusBarData.plyr)) or (not Assigned(TStatusBarData.plyr.mo)) or (TGameSession.GameState <> GS_LEVEL) or TGameSession.DemoPlayback or TGameSession.NetGame then
   begin
-    TDelphiRoutines.printf('You can''t specify the command at this time.'#13#10);
+    TConsolePrinter.Printf('You can''t specify the command at this time.'#13#10);
     result := false;
   end
   else
@@ -667,7 +667,7 @@ begin
   if not ST_CmdCheckPlayerStatus then
     exit;
 
-  TDelphiRoutines.sprintf(LBuf, 'ang = %d, (x, y, z) = (%d, %d, %d)', [
+  TTextFormatter.Sprintf(LBuf, 'ang = %d, (x, y, z) = (%d, %d, %d)', [
           TStatusBarData.plyr.mo.angle div $B60B60,
           TStatusBarData.plyr.mo.x div FRACUNIT,
           TStatusBarData.plyr.mo.y div FRACUNIT,
@@ -689,10 +689,10 @@ begin
     exit;
 
   LSs := TRendererMain.R_PointInSubsector(TStatusBarData.plyr.mo.x, TStatusBarData.plyr.mo.y);
-  TDelphiRoutines.sprintf(LBuf, 'ssector = %d, sector = %d'#13#10, [
+  TTextFormatter.Sprintf(LBuf, 'ssector = %d, sector = %d'#13#10, [
           (NativeInt(LSs) - NativeInt(@TSetupBaseRoutines.subsectors[0])) div SizeOf(subsector_t),
           (NativeInt(LSs.sector) - NativeInt(@TSetupBaseRoutines.sectors[0])) div SizeOf(sector_t)]);
-  TDelphiRoutines.printf(LBuf);
+  TConsolePrinter.Printf(LBuf);
 end;
 
 //==============================================================================
@@ -1861,10 +1861,10 @@ begin
   // Load the numbers, tall and short
   for LI := 0 to 9 do
   begin
-    TDelphiRoutines.sprintf(LNamebuf, 'INVFONG%d', [LI]);
+    TTextFormatter.Sprintf(LNamebuf, 'INVFONG%d', [LI]);
     invfontg[LI] := TWadRoutines.W_CacheLumpName(LNamebuf, PU_STATIC);
 
-    TDelphiRoutines.sprintf(LNamebuf, 'INVFONY%d', [LI]);
+    TTextFormatter.Sprintf(LNamebuf, 'INVFONY%d', [LI]);
     invfonty[LI] := TWadRoutines.W_CacheLumpName(LNamebuf, PU_STATIC);
   end;
 
@@ -1872,7 +1872,7 @@ begin
   if not TMainRoutines.isdemoversion then
     for LI := 0 to 4 do
     begin
-      TDelphiRoutines.sprintf(LNamebuf, 'I_SGL%d', [LI + 1]);
+      TTextFormatter.Sprintf(LNamebuf, 'I_SGL%d', [LI + 1]);
       TStatusBarData.invsigil[LI] := TWadRoutines.W_CacheLumpName(LNamebuf, PU_STATIC);
     end;
 
@@ -1885,7 +1885,7 @@ begin
 
   if TGameSession.NetGame then
   begin
-    TDelphiRoutines.sprintf(LNamebuf, 'STBACK0%d', [TGameSession.ConsolePlayer + 1]);
+    TTextFormatter.Sprintf(LNamebuf, 'STBACK0%d', [TGameSession.ConsolePlayer + 1]);
     TStatusBarData.stback := TWadRoutines.W_CacheLumpName(LNamebuf, PU_STATIC);
   end;
 
