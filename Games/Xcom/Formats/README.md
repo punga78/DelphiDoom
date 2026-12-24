@@ -41,6 +41,8 @@ Xcom32 [-data <cartella>]... [-pal <n>] [-png <file>]
      | -dat <file> [-w n] [-h n] [-columns n]
      | -scr <file> [-w n] [-h n]                               .SCR, .SPK o .BDY dall'estensione (320x200)
      | -map <file> [-rmp <file>] [-z n]                        celle e nodi su stdout, un piano come PNG
+     | -hdpack <cartella> -pck <file> [-pck <file>]... [-scale 2..4] [-sharp]
+                                pacchetto HD di sprite dai propri dati, per Xcom32 -hd (issue #217; palette 4)
 ```
 
 `-data` nell'esportazione (ripetibile; `-game` vale lo stesso) è la cartella del gioco (quella con `GEODATA\PALETTES.DAT`); `-pal 4` è la palette del battlescape con il gradiente grigio degli ultimi 16 colori. Provato su file sintetici (palette, SCR, PCK/TAB con trasparenze, MAP e RMP con un nodo fuori blocco) e, dalla seconda prova, **sui dati veri di TFTD** (vedi "Dati veri" sotto): `BACK01.SCR` con la palette 0 e i terreni (`PORT01.PCK`) escono giusti.

@@ -30,6 +30,8 @@ type
     function LoadPalette(const AData: IXcomGameData; APaletteIndex: Integer): TXcomPalette;
     procedure WriteMap(const AMap: TXcomMap; const ARecords: TArray<TXcomRmpRecord>;
       const AResolver: IXcomRouteReader);
+    procedure WriteHdPack(const AData: IXcomGameData; const APalette: TXcomPalette;
+      const AArguments: TXcomExportArguments);
   public
     /// <summary>
     ///   ASay receives each line of the output; AExecutableFolder is where TFTD\ or UFO\ are looked for when the
@@ -46,7 +48,8 @@ implementation
 
 uses
   DelphiDoom.Xcom.Image, DelphiDoom.Xcom.SpriteSheet, DelphiDoom.Xcom.MapPicture, DelphiDoom.Xcom.ImageExporter,
-  DelphiDoom.Xcom.BattlescapePalette, DelphiDoom.Xcom.Composition;
+  DelphiDoom.Xcom.BattlescapePalette, DelphiDoom.Xcom.Composition, DelphiDoom.Png.Provider,
+  DelphiDoom.XcomEngine.DiskFileSystem, DelphiDoom.XcomEngine.HdPackBuilder;
 
 const
   PALETTE_FOLDER = 'GEODATA';
@@ -83,6 +86,9 @@ begin
   ASay('  -map      a block of the battlescape (.MAP, with -rmp the routes of it): its cells are written, and a picture');
   ASay('            of the layer -z (default 0, the lowest) goes into the PNG');
   ASay('  -columns  frames in a row of the sheet of sprites (default 16)');
+  ASay('  -hdpack   a folder: the sprites of every -pck (repeatable) are enlarged into an HD pack, one PNG a frame,');
+  ASay('            for Xcom32 -hd; files already there are kept. -scale 2..4 (default 2), -sharp keeps only the colors');
+  ASay('            of the game, -pal default 4. The pictures derive from the data of the game: do not share them');
 end;
 
 function TXcomExportTool.ResolveFolders(const AFolders: TArray<string>): TArray<string>;
@@ -161,6 +167,41 @@ begin
   end;
 end;
 
+procedure TXcomExportTool.WriteHdPack(const AData: IXcomGameData; const APalette: TXcomPalette;
+  const AArguments: TXcomExportArguments);
+var
+  LBuilder: TXcomHdPackBuilder;
+  LFile: string;
+  LSetName: string;
+  LTabFile: string;
+  LWidth: Integer;
+  LHeight: Integer;
+  LTally: TXcomHdPackTally;
+begin
+  LWidth := AArguments.Width;
+  if LWidth = 0 then
+    LWidth := SPRITE_WIDTH;
+  LHeight := AArguments.Height;
+  if LHeight = 0 then
+    LHeight := SPRITE_HEIGHT;
+  LBuilder := TXcomHdPackBuilder.Create(TXcomDiskFileSystem.Create, TPngProvider.Client, AArguments.HdPackFolder);
+  try
+    for LFile in AArguments.InputFiles do
+    begin
+      // a -tab is the one of a single set: with more sets each has the one of its name
+      LTabFile := '';
+      if Length(AArguments.InputFiles) = 1 then
+        LTabFile := AArguments.TabFile;
+      LSetName := TXcomHdPackBuilder.SetNameOf(LFile);
+      LTally := LBuilder.Add(LSetName, AData.LoadImageSet(LFile, LTabFile, LWidth, LHeight, APalette),
+        AArguments.Scale, AArguments.Sharp);
+      FSay(Format('%s: %d written, %d kept, %d empty', [LSetName, LTally.Written, LTally.Kept, LTally.Empty]));
+    end;
+  finally
+    LBuilder.Free;
+  end;
+end;
+
 procedure TXcomExportTool.Run(const AArguments: TXcomExportArguments);
 var
   LData: IXcomGameData;
@@ -176,6 +217,11 @@ var
 begin
   LData := TXcomComposition.OpenGameData(ResolveFolders(AArguments.Folders));
   LPalette := LoadPalette(LData, AArguments.PaletteIndex);
+  if AArguments.HdPackFolder <> '' then
+  begin
+    WriteHdPack(LData, LPalette, AArguments);
+    Exit;
+  end;
   LWidth := AArguments.Width;
   LHeight := AArguments.Height;
   LExporter := TXcomComposition.CreateImageExporter;
