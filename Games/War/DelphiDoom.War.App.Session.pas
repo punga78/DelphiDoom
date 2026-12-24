@@ -190,6 +190,7 @@ begin
   LContent.StartRace := FStart.Race;
   LContent.StartMission := FStart.Mission;
   LContent.Introduction := FStart.Introduction;
+  LContent.Endings := FStart.Endings;
   LContent.Frames := FFrames.ToArray;
   if FPending.Count = 0 then
     LContent.Snapshot := FGame.CaptureState;
@@ -263,6 +264,7 @@ begin
   LStart.Race := LContent.StartRace;
   LStart.Mission := LContent.StartMission;
   LStart.Introduction := LContent.Introduction;
+  LStart.Endings := LContent.Endings;
   FLastSnapshotError := '';
   LGame := nil;
   LKind := wlkReplay;

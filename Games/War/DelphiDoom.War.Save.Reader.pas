@@ -105,6 +105,7 @@ begin
   Result.StartRace := LHeader.StartRace;
   Result.StartMission := LHeader.StartMission;
   Result.Introduction := LHeader.Flags and WAR_SAVE_FLAG_INTRODUCTION <> 0;
+  Result.Endings := LHeader.Flags and WAR_SAVE_FLAG_ENDINGS <> 0;
   SetLength(Result.Frames, Integer(LHeader.FrameCount));
   LOffset := SizeOf(LHeader);
   LEvents := 0;

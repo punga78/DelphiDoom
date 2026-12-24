@@ -14,7 +14,7 @@ interface
 uses
   System.SysUtils, System.Classes, DelphiDoom.War.Intf, DelphiDoom.War.Archive.Intf,
   DelphiDoom.War.Graphics.Types, DelphiDoom.War.Ui.Game,
-  DelphiDoom.War.Ui.Intf, DelphiDoom.War.Model.Rescue.Intf;
+  DelphiDoom.War.Ui.Intf, DelphiDoom.War.Model.Rescue.Intf, DelphiDoom.War.Cinematic.Intf;
 
 type
   /// <summary>
@@ -29,10 +29,12 @@ type
     /// <summary>
     ///   The same with the maker of the maps of the game on the real data: one generator of random numbers for the game
     ///   (ASeed, 1 is the state of the harness of the C), the directions as the C built with gcc has them; with an
-    ///   audio the sounds give back their place in the pool, as in the program
+    ///   audio the sounds give back their place in the pool, as in the program; with animations the game plays the
+    ///   endings of the campaigns
     /// </summary>
     class function CreateRealMapGame(const APortMissions: IWarPortMissions = nil;
-      const AAudio: IWarSceneAudio = nil; ASeed: Cardinal = 1): TWarUiGame; static;
+      const AAudio: IWarSceneAudio = nil; ASeed: Cardinal = 1;
+      const ACinematics: IWarCinematicDirector = nil): TWarUiGame; static;
     /// <summary>The two images of the fonts, from the PNG files</summary>
     class function LoadFontImages: TArray<TWarImage>; static;
     /// <summary>The lines "H n hash" (and the trace, if ATrace is not nil) that a script writes</summary>
@@ -71,7 +73,7 @@ begin
 end;
 
 class function TWarUiRig.CreateRealMapGame(const APortMissions: IWarPortMissions;
-  const AAudio: IWarSceneAudio; ASeed: Cardinal): TWarUiGame;
+  const AAudio: IWarSceneAudio; ASeed: Cardinal; const ACinematics: IWarCinematicDirector): TWarUiGame;
 var
   LCatalog: IWarCatalog;
   LArchive: IWarArchive;
@@ -87,7 +89,7 @@ begin
   LLauncherIntf := LLauncher;
   LLauncher.PortMissions := APortMissions;
   Result := TWarUiFactory.CreateGame(LArchive, LCatalog, LGraphics, TWarFactory.CreateFontMetrics, LoadFontImages,
-    TWarCampaigns.Create, AAudio, LLauncherIntf, 320, 200);
+    TWarCampaigns.Create, AAudio, LLauncherIntf, 320, 200, nil, ACinematics, False, Assigned(ACinematics));
 end;
 
 class function TWarUiRig.RunScript(const AGame: TWarUiGame; const ALines: TArray<string>;

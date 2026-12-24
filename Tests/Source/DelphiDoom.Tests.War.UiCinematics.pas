@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.War.UiCinematics;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses
@@ -25,13 +27,18 @@ type
     FUpdates: Integer;
     FState: TFlicSceneState;
   public
+    /// <summary>A fake animation of ALength updates that writes to ALog.</summary>
     constructor Create(const AName: string; ALength: Integer; const ALog: TStrings);
+    /// <summary>The name it was opened with.</summary>
     function GetName: string;
+    /// <summary>The state after the last update.</summary>
     function GetState: TFlicSceneState;
+    /// <summary>One update: a red picture, then the end or the skip.</summary>
     function Update(AMilliseconds: Integer; ASkipRequested: Boolean): TFlicSceneFrame;
   end;
 
   /// <summary>The animations of a fake: the names that exist, one that is a broken file, and the log of what was opened</summary>
+  // stile-ok: S05 i due finti che servono anche a MissionScene stanno con la fixture che li usa di piu'
   TFakeDirector = class(TInterfacedObject, IWarCinematicDirector)
   strict private
     FLog: TStrings;
@@ -40,7 +47,9 @@ type
   public
     /// <param name="AMissing">The name of an animation the game has not got ('*' for all of them)</param>
     /// <param name="ABroken">The name of a file that is there and is not an animation</param>
+    /// <summary>A director that writes to ALog what it is asked.</summary>
     constructor Create(const ALog: TStrings; const AMissing: string = ''; const ABroken: string = '');
+    /// <summary>The fake of the animation of that name; nil for a missing one.</summary>
     function TryOpen(const AName: string; APlayerRace: TWarRace): IFlicScene;
   end;
 
@@ -88,6 +97,12 @@ type
     procedure DovrebbeSalvareELeggereIlFlagDellIntroduzione;
     [Test]
     procedure DovrebbeLeggereUnSalvataggioVecchioSenzaIntroduzione;
+    [Test]
+    procedure DovrebbeSuonareIlFinaleDegliUmaniEAndareAlMenu;
+    [Test]
+    procedure DovrebbeRipetereIlFinaleDegliOrchiFinoAUnTasto;
+    [Test]
+    procedure DovrebbeSalvareELeggereIlFlagDeiFinali;
     [Test]
     procedure DovrebbeLeggereLOpzioneNointro;
     [Test]
@@ -177,6 +192,10 @@ begin
     raise EFlicInvalidDataException.Create(SNotAFlic)
   else if SameText(AName, 'CAVE1') then
     Result := TFakeFlicScene.Create(AName, 3, FLog)
+  else if SameText(AName, 'HFINALE') then
+    Result := TFakeFlicScene.Create(AName, 3, FLog)
+  else if SameText(AName, 'OFINALE') then
+    Result := TFakeFlicScene.Create(AName, 0, FLog)
   else if SameText(AName, 'CAVE2') then
     Result := TFakeFlicScene.Create(AName, 0, FLog)
   else if SameText(AName, 'CAVE3') then
@@ -417,6 +436,47 @@ begin
   Move(LBytes[SizeOf(TWarSaveHeader) - 10], LFlags, SizeOf(LFlags));
   Assert.AreEqual(0, Integer(LFlags));
   Assert.IsFalse(TWarSaveReader.Read(LBytes, 100).Introduction);
+end;
+
+procedure TTestWarUiCinematics.DovrebbeSuonareIlFinaleDegliUmaniEAndareAlMenu;
+begin
+  NewGame(TFakeDirector.Create(FLog), False);
+  FGame.Manager.SetNextScene(FGame.Scenes.CreateEnding(wraHumans), 0);
+  Tick(30);
+  Assert.AreEqual(Ord(wstMainMenu), Ord(SceneKind));
+  Assert.IsTrue(FLog.IndexOf('open HFINALE') >= 0);
+  Assert.AreEqual(-1, FLog.IndexOf('open OFINALE'));
+end;
+
+procedure TTestWarUiCinematics.DovrebbeRipetereIlFinaleDegliOrchiFinoAUnTasto;
+begin
+  NewGame(TFakeDirector.Create(FLog), False);
+  FGame.Manager.SetNextScene(FGame.Scenes.CreateEnding(wraOrcs), 0);
+  Tick(30);
+  Assert.AreEqual(Ord(wstCinematics), Ord(SceneKind), 'OFINALE e'' un ciclo');
+  PressKey(wkSpace);
+  Tick(30);
+  Assert.AreEqual(Ord(wstMainMenu), Ord(SceneKind));
+  Assert.IsTrue(FLog.IndexOf('open OFINALE') >= 0);
+  Assert.AreEqual(-1, FLog.IndexOf('open HFINALE'));
+end;
+
+procedure TTestWarUiCinematics.DovrebbeSalvareELeggereIlFlagDeiFinali;
+var
+  LContent: TWarSaveContent;
+  LRead: TWarSaveContent;
+begin
+  LContent := Default(TWarSaveContent);
+  LContent.DataSize := 100;
+  LContent.Endings := True;
+  LRead := TWarSaveReader.Read(TWarSaveWriter.Write(LContent), 100);
+  Assert.IsTrue(LRead.Endings);
+  Assert.IsFalse(LRead.Introduction);
+  LContent.Endings := False;
+  LContent.Introduction := True;
+  LRead := TWarSaveReader.Read(TWarSaveWriter.Write(LContent), 100);
+  Assert.IsFalse(LRead.Endings, 'un salvataggio di prima non ha finali');
+  Assert.IsTrue(LRead.Introduction);
 end;
 
 procedure TTestWarUiCinematics.DovrebbeLeggereLOpzioneNointro;

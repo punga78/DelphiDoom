@@ -23,6 +23,10 @@ const
   ///   original has the button "Replay introduction" and no code behind it, and the animations say only their names
   /// </summary>
   WAR_INTRODUCTION_ANIMATIONS: array[0..3] of string = ('CAVE1', 'CAVE2', 'CAVE3', 'TITLE');
+  /// <summary>The ending of the campaign of the humans, after their last mission (a decision of the port)</summary>
+  WAR_HUMAN_ENDING_ANIMATION = 'HFINALE';
+  /// <summary>The ending of the campaign of the orcs: it loops until a key or a click</summary>
+  WAR_ORC_ENDING_ANIMATION = 'OFINALE';
 
 type
   /// <summary>

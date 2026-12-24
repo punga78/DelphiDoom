@@ -38,6 +38,8 @@ type
     function CreateMainMenu: IWarScene;
     /// <summary>Creates the introduction scene.</summary>
     function CreateIntroduction: IWarScene;
+    /// <summary>Creates the ending scene of the campaign of a race.</summary>
+    function CreateEnding(ARace: TWarRace): IWarScene;
     /// <summary>Creates the briefing scene for the race and the map type.</summary>
     function CreateBriefing(ARace: TWarRace; AMapType: Integer): IWarScene;
     /// <summary>
@@ -81,6 +83,14 @@ end;
 function TWarSceneFactory.CreateIntroduction: IWarScene;
 begin
   Result := TWarSceneCinematics.Create(FServices, WAR_INTRODUCTION_ANIMATIONS);
+end;
+
+function TWarSceneFactory.CreateEnding(ARace: TWarRace): IWarScene;
+begin
+  if ARace = wraOrcs then
+    Result := TWarSceneCinematics.Create(FServices, [WAR_ORC_ENDING_ANIMATION])
+  else
+    Result := TWarSceneCinematics.Create(FServices, [WAR_HUMAN_ENDING_ANIMATION]);
 end;
 
 function TWarSceneFactory.CreateBriefing(ARace: TWarRace; AMapType: Integer): IWarScene;

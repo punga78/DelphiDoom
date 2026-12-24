@@ -95,6 +95,8 @@ begin
   LHeader.StartMission := AContent.StartMission;
   if AContent.Introduction then
     LHeader.Flags := WAR_SAVE_FLAG_INTRODUCTION;
+  if AContent.Endings then
+    LHeader.Flags := LHeader.Flags or WAR_SAVE_FLAG_ENDINGS;
   LSnapshotSize := Length(AContent.Snapshot);
   if LSnapshotSize > WAR_SAVE_MAX_SNAPSHOT_SIZE then
     raise EWarSaveException.CreateFmt(SWarSaveSnapshotTooBig, [LSnapshotSize, WAR_SAVE_MAX_SNAPSHOT_SIZE]);

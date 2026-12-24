@@ -68,12 +68,16 @@ type
     procedure DovrebbeTornareAlMenuDopoLUltimaMissioneDegliUmani;
     [Test]
     procedure DovrebbeTornareAlMenuDopoLUltimaMissioneDegliOrchi;
+    [Test]
+    [TestCase('umani', 'human,HFINALE')]
+    [TestCase('orchi', 'orc,OFINALE')]
+    procedure DovrebbeSuonareIlFinaleDopoLUltimaMissione(const ACampaign, AAnimation: string);
   end;
 
 implementation
 
 uses
-  DelphiDoom.War.Campaign.Types, DelphiDoom.War.Campaign.PortMissions, DelphiDoom.War.Model.Types,
+  DelphiDoom.Tests.War.UiCinematics, DelphiDoom.War.Campaign.Types, DelphiDoom.War.Campaign.PortMissions, DelphiDoom.War.Model.Types,
   DelphiDoom.War.MapUi.Types, DelphiDoom.War.Ui.Types, DelphiDoom.Tests.War.RealData, DelphiDoom.Tests.War.UiRig;
 
 { TTestWarMissionScene }
@@ -400,6 +404,30 @@ begin
   Scene.ContinueAfterGameOver;
   Run(['run 70 1']);
   Assert.IsTrue(FGame.Manager.Scene.GetSceneType = wstMainMenu);
+end;
+
+procedure TTestWarMissionScene.DovrebbeSuonareIlFinaleDopoLUltimaMissione(const ACampaign, AAnimation: string);
+var
+  LLog: TStringList;
+begin
+  TWarRealData.RequireDataWar;
+  LLog := TStringList.Create;
+  try
+    FreeAndNil(FGame);
+    FGame := TWarUiRig.CreateRealMapGame(TWarPortMissions.Create, nil, 1, TFakeDirector.Create(LLog));
+    Run([Format('campaign %s 12', [ACampaign]), 'move 190 100', 'run 10 1']);
+    Scene.Conclude(wlrWin);
+    Run(['run 3 1']);
+    Scene.ContinueAfterGameOver;
+    Run(['run 2 1']);
+    Assert.AreEqual(Ord(wstCinematics), Ord(FGame.Manager.Scene.GetSceneType), LLog.CommaText);
+    Assert.IsTrue(LLog.IndexOf('open ' + AAnimation) >= 0, LLog.CommaText);
+    Assert.IsTrue(LLog.IndexOf(Format('update %s 0 False', [AAnimation])) >= 0, LLog.CommaText);
+  finally
+    // the game holds the fake director that writes to the log
+    FreeAndNil(FGame);
+    LLog.Free;
+  end;
 end;
 
 procedure TTestWarMissionScene.DovrebbeTornareAlMenuDopoLUltimaMissioneDegliOrchi;
