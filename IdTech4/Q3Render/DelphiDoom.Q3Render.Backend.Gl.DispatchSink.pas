@@ -58,6 +58,8 @@ type
     destructor Destroy; override;
     /// <inheritdoc/>
     procedure Call(const AName: string; const AArguments: array of TQ3GlArg);
+    /// <inheritdoc/>
+    function ReadDepth(AX, AY: Integer): Single;
   end;
 
 implementation
@@ -370,6 +372,11 @@ begin
   for LIndex := 0 to High(AArguments) do
     LArguments[LIndex] := AArguments[LIndex];
   LCommand.Handler(LArguments);
+end;
+
+function TQ3GlDispatchSink.ReadDepth(AX, AY: Integer): Single;
+begin
+  Result := FApi.ReadDepth(AX, AY);
 end;
 
 class function TQ3GlDispatchSink.DataOf(const ABlock: TBytes): Pointer;

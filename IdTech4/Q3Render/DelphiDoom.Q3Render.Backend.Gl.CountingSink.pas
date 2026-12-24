@@ -27,6 +27,8 @@ type
     constructor Create(const AInner: IQ3GlSink; const ACounter: IGlCallRecorder);
     /// <inheritdoc/>
     procedure Call(const AName: string; const AArguments: array of TQ3GlArg);
+    /// <inheritdoc/>
+    function ReadDepth(AX, AY: Integer): Single;
   end;
 
 implementation
@@ -46,6 +48,12 @@ procedure TQ3GlCountingSink.Call(const AName: string; const AArguments: array of
 begin
   FInner.Call(AName, AArguments);
   FCounter.Call(AName);
+end;
+
+function TQ3GlCountingSink.ReadDepth(AX, AY: Integer): Single;
+begin
+  Result := FInner.ReadDepth(AX, AY);
+  FCounter.Call('glReadPixels');
 end;
 
 end.

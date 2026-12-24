@@ -70,6 +70,9 @@ type
     FAdder: TQ3WorldSurfaceAdder;
     FRefDef: TQ3RefDef;
     FViewCount: Integer;
+    // tr.frameCount and tr.frameSceneNum
+    FFrameCount: Integer;
+    FFrameSceneNumber: Integer;
     FFirstSceneDrawSurf: Integer;
     FVidHeight: Integer;
     FAreaMask: array[0..Q3_MAX_MAP_AREA_BYTES - 1] of Byte;
@@ -120,6 +123,8 @@ type
     ///   RDF_NOWORLDMODEL the C ends with ERR_DROP: here an EQ3RenderException
     /// </summary>
     procedure RenderScene(const ARefDef: TQ3RefDef);
+    /// <summary>RE_BeginFrame: the number of the frame, and its scenes start from zero</summary>
+    procedure BeginFrame(AFrameCount: Integer);
     /// <summary>The frame is over: R_ToggleSmpFrame</summary>
     procedure EndFrame;
     /// <summary>The entities, polys and lights of the scenes</summary>
@@ -196,6 +201,12 @@ end;
 procedure TQ3FrontEnd.SetShadows(AShadows: Integer);
 begin
   FSettings.Shadows := AShadows;
+end;
+
+procedure TQ3FrontEnd.BeginFrame(AFrameCount: Integer);
+begin
+  FFrameCount := AFrameCount;
+  FFrameSceneNumber := 0;
 end;
 
 procedure TQ3FrontEnd.SetWorld(const AWorld: IQ3RenderWorld);
@@ -767,6 +778,9 @@ begin
   Inc(FStats.Scenes);
   // the view: the window (the refdef counts from the top, GL from the bottom), the field of view, the viewer
   LParms := Default(TQ3FrontViewParms);
+  Inc(FFrameSceneNumber);
+  LParms.FrameCount := FFrameCount;
+  LParms.FrameSceneNumber := FFrameSceneNumber;
   LParms.ViewportX := FRefDef.X;
   LParms.ViewportY := FVidHeight - (FRefDef.Y + FRefDef.Height);
   LParms.ViewportWidth := FRefDef.Width;
