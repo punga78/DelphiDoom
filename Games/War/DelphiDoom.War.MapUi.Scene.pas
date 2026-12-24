@@ -1144,7 +1144,15 @@ begin
     wlrWin:
       // after the last mission there is no other one: 141 is the custom map and 142 is no level at all
       if FSetup.MapType + 2 > WAR_CAMPAIGN_ORCS_12 then
-        ReturnToMainMenu
+      begin
+        // the ending of the campaign is the port's own, like the introduction: the original has no code for it
+        if FSetup.Services.EndingsAfterCampaign and Assigned(FSetup.Services.Cinematics) then
+          // no transition: the scene is entered at once and updated after it, so a delay would skip that much of the
+          // animation
+          FSetup.Services.Host.SetNextScene(FSetup.Services.Scenes.CreateEnding(LRace), 0)
+        else
+          ReturnToMainMenu;
+      end
       else
         FSetup.Services.Host.SetNextScene(FSetup.Services.Scenes.CreateBriefing(LRace, FSetup.MapType + 2), 1.0);
     wlrLose:

@@ -276,7 +276,8 @@ begin
   // the rules of missions that the port adds to the table of the C (the rescue of Lothar, issue 253)
   LLauncher.PortMissions := TWarPortMissions.Create;
   Result := TWarUiFactory.CreateGame(FArchive, FCatalog, FGraphics, FMetrics, FImages, FCampaigns, AAudio,
-    LLauncherIntf, PICTURE_WIDTH, PICTURE_HEIGHT, ARequests, FCinematics, AStart.Introduction);
+    LLauncherIntf, PICTURE_WIDTH, PICTURE_HEIGHT, ARequests, FCinematics, AStart.Introduction,
+    AStart.Endings);
   FSettings.ApplyTo(Result.Settings);
 end;
 
@@ -383,6 +384,8 @@ begin
     LStart.Race := Byte(Ord(FOptions.PlayRace));
     LStart.Mission := Byte(FOptions.PlayMission);
   end;
+  // every new game of the program has the endings (a loaded game has its own flag in the file)
+  LStart.Endings := True;
   // the introduction after the logo: a game in a window that starts from the title and is not loaded (a loaded game has its own
   // flag in the file)
   LStart.Introduction := (not FOptions.NoIntroduction) and (not FOptions.Headless) and (FOptions.PlayMission = 0) and

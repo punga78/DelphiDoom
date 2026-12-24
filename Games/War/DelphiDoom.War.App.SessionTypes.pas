@@ -24,6 +24,8 @@ type
     Mission: Byte;
     /// <summary>The logo goes on to the introduction and not to the menu (the animations are the port's own)</summary>
     Introduction: Boolean;
+    /// <summary>The last mission of a campaign is followed by its ending (the port's own)</summary>
+    Endings: Boolean;
   end;
 
   /// <summary>How the last saved game was loaded (issue #253)</summary>

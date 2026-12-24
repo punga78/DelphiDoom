@@ -93,7 +93,7 @@ di Lothar e' `TWarRescue` (vittoria e sconfitta), e `Warcraft32 -data bin\War -h
 | IA | script Lua (`scripts\ai\`), con ondate e costruzione | copione fisso di 408 righe di C (giocatore 1: municipio e lavoratori, poi pausa); ATTACK/DEFEND non esistono |
 | Movimento | motore di Stratagus (A star, formazioni) | campi di flusso + RVO "non ORCA", nessuna formazione |
 | Combattimento | formule di Stratagus (danno base/piercing, armatura) | formule del remake (`we_takeDamage`, 1..9 + casuale) |
-| Salvataggio | stato di Stratagus | storia dei comandi rigiocata (nostro) |
+| Salvataggio | stato di Stratagus | storia dei comandi, piu' lo snapshot dello stato su una mappa di campagna (nostro) |
 
 Il remake e il nostro porting **non** sono quindi una riproduzione dell'originale; sono fedeli al remake (golden sul C). War1gus
 e' una seconda interpretazione (con regole sue) e va usato come indizio, mai come oracolo.
@@ -102,7 +102,7 @@ e' una seconda interpretazione (con regole sue) e va usato come indizio, mai com
 
 1. Obiettivi: `wcamp_getCampaignData` ha la funzione solo per i tipi della demo del remake; per gli altri `checkObjectivesFunc` e' nullo. **Nel port** (2026-12-15) le missioni 3-12 hanno le regole lette in War1gus (`TWarMissionGoals`, `Games\War\CLAUDE.md`, "Obiettivi delle missioni 3-12").
 2. Livello 123 (umani 4): si carica e si gioca con la regola dei feriti (§1); orchi 4 e' il livello 124 (`campaigns.golden.txt` e `Campaign.Data`: orchi, missione 4, tileset 2); la roccia dei dungeon non e' piu' un bosco (§2.1); muri, strade e rovine (che nessun dungeon ha all'inizio) restano con le tegole della palude.
-3. Musica muta; effetti non ascoltati; filmati finali, WIN/LOSE e HMAP/OMAP non collegati.
+3. La musica suona sul MIDI di Windows (timbri GM, non il SoundFont del remake, che non ha una licenza dichiarata); musica ed effetti non ascoltati. Dal 2026-12-24 dopo l'ultima missione di una campagna il port suona il finale (`HFINALE`, `OFINALE`: scelta del port, come l'introduzione, non provata contro l'originale) e torna al menu. Non collegati `WIN2`/`LOSE2` (sul disco mancano `WIN1`, `LOSE1` e i filmati HMAP/OMAP: quando mostrarli e' una scelta da fare dopo DOSBox).
 4. IA: solo il copione del remake.
 5. Il remake non ha formazioni, ne' comando di pattuglia, ne' colori per fazione (il remake e', in tutto, piu' povero dell'originale).
 6. Caricamento di un salvataggio (il remake non salva): dalla #253 dallo snapshot dello stato su una mappa della campagna (decine di ms, qualunque sia la lunghezza), rigiocando la storia fuori da una mappa o se lo snapshot e' rifiutato; `-verifyload` confronta i due. I salvataggi delle versioni 5 e 6 sono rifiutati (`WAR_SAVE_MODEL_VERSION` 7).
@@ -129,8 +129,8 @@ Per ogni voce annotare: missione, tempo di gioco, cosa succede, e se in DOSBox a
 - [ ] Movimento: gruppi che si incrociano (evitamento RVO), bloccaggio dopo 3 secondi, percorso attorno ai muri; l'originale non ha formazioni.
 - [ ] Nebbia: bersagli rivelati, alberi tagliati, minimappa.
 - [ ] Menu F10: opzioni, velocita', volumi, obiettivi, ricomincia, fine; trucchi; Salva (F5) e Carica (F9): tempo di caricamento dopo 5, 15, 30 minuti di partita.
-- [ ] Audio: se si sente (effetti con posizione), volume con la distanza; la musica e' muta (atteso).
-- [ ] Filmati: introduzione dal menu "Replay introduction"; finali non collegati (atteso).
+- [ ] Audio: se si sente (effetti con posizione), volume con la distanza; la musica sul MIDI di Windows (`-music midi`, predefinito).
+- [ ] Filmati: introduzione dal menu "Replay introduction"; finale dopo "Continue" sull'ultima missione (il trucco `Yours truly` la vince).
 - [ ] Qualunque arresto: copiare l'ultima riga di `stderr`/`crash.txt`.
 
 ## 6. Lista di controllo per il confronto in DOSBox (a mano, con `Reference\_dati\warcraft`)

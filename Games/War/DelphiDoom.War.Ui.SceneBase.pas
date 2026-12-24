@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Ui.SceneBase;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses
@@ -47,6 +49,8 @@ type
     Cinematics: IWarCinematicDirector;
     /// <summary>The logo goes on to the introduction and not to the main menu (needs Cinematics)</summary>
     IntroductionAfterLogo: Boolean;
+    /// <summary>The last mission of a campaign goes on to its ending and not to the main menu (needs Cinematics)</summary>
+    EndingsAfterCampaign: Boolean;
   end;
 
   /// <summary>
@@ -56,6 +60,7 @@ type
   ///   entities of the interface (wui_updateUIButtons, wui_renderUIEntities) are empty in every scene: the scenes draw
   ///   with imui only
   /// </summary>
+  // stile-ok: S05 i servizi sono il record che la classe base delle scene riceve: stanno insieme
   TWarSceneBase = class(TInterfacedObject, IWarScene)
   strict private
     FServices: TWarSceneServices;

@@ -248,6 +248,8 @@ type
     ///   asks for it: the scene would have nothing to play and would go straight on
     /// </summary>
     function CreateIntroduction: IWarScene;
+    /// <summary>The ending of the campaign of a race, which goes on to the main menu (the port's own)</summary>
+    function CreateEnding(ARace: TWarRace): IWarScene;
     /// <summary>A briefing of the humans or the orcs for a campaign map</summary>
     function CreateBriefing(ARace: TWarRace; AMapType: Integer): IWarScene;
   end;

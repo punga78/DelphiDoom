@@ -48,6 +48,13 @@ a `DATA.WAR` il bottone resta inerte, come nell'originale. **Non vista in una fi
 file (`DelphiDoom.Tests.War.UiCinematics`) e con finti. Le voci delle narrazioni `WAR_INTRO_1..4` non sono assegnate (nessuno ha
 ascoltato il gioco DOS).
 
+## Finali delle campagne (issue #253)
+
+Scelta del port, come l'introduzione: vinta la dodicesima missione degli umani, "Continue" suona `HFINALE` e torna al menu;
+per gli orchi suona `OFINALE`, che e' un ciclo e si lascia con un tasto o un clic. Senza il file si va subito al menu. Un
+salvataggio fatto prima (bit 2 delle `Flags` a 0) si rigioca senza finale, come quando e' stato giocato. **Non visti in una
+finestra e non ascoltati.**
+
 ## Salvataggio e caricamento (il remake non li ha)
 
 Il **modello del gioco e' deterministico** (stesso generatore, stessi tempi, stesso ingresso: stessa partita; lo provano i
@@ -110,12 +117,12 @@ con `TWarRunner`. Nessun `{$IFDEF}`.
 
 ## Non fatto / limiti
 
-- **Musica**: i brani si leggono (XMI -> MIDI) e si seguono, ma il sintetizzatore e' quello muto (il SoundFont del remake non ha una
-  licenza dichiarata): non si sente musica. Gli effetti si sentono (mixer di `Games\War` sull'uscita waveOut a 44100 Hz), con la posizione
+- **Musica**: i brani (XMI -> MIDI) suonano sul MIDI di Windows (`-music midi`, predefinito), con timbri GM diversi da quelli
+  del remake (il suo SoundFont non ha una licenza dichiarata e non c'e'); **non ascoltata**. Gli effetti si sentono (mixer di `Games\War` sull'uscita waveOut a 44100 Hz), con la posizione
   sulla mappa per colpi, morti, crolli, tagli, frecce, esplosioni e incantesimi (volume pieno nella vista, poi cala tra 120 e 200 pixel dal
   centro come nel C; il C e' mono: il pan non esiste; con la nebbia accesa un suono nella nebbia non si sente).
-- I **filmati**: l'introduzione (CAVE1..TITLE, vedi sopra) e' nel gestore delle scene; i **finali** (HFINALE, OFINALE), `WIN`, `LOSE` e i
-  filmati delle mappe (HMAP, OMAP: non sono sul disco) **non sono ancora collegati** alle scene di fine campagna e della mappa.
+- I **filmati**: l'introduzione (CAVE1..TITLE) e i finali (HFINALE, OFINALE), vedi sopra, sono nel gestore delle scene; `WIN2`,
+  `LOSE2` (sul disco mancano `WIN1` e `LOSE1`) e i filmati delle mappe (HMAP, OMAP: non sono sul disco) **non sono collegati**.
 - **Obiettivi delle missioni 3-12** (issue #253): il remake li ha solo per le missioni 1 e 2; il port aggiunge le regole degli script
   di War1gus. Si vince senza piu' unita' ne' edifici nemici e si perde senza unita', salvo: umani 4 (sotto), umani 7 (vanno liberati
   anche i contadini: basta arrivare a una casella da loro), orchi 6 (al nemico deve restare solo la torre, che non va abbattuta),

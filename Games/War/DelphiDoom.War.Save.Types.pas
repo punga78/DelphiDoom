@@ -38,7 +38,9 @@ type
     StartMission: Byte;
     /// <summary>
     ///   Bit 0 (WAR_SAVE_FLAG_INTRODUCTION): the game went from the logo to the introduction. A file made before this
-    ///   field had a meaning has 0 here, and that is the game it played (the logo, then the menu)
+    ///   field had a meaning has 0 here, and that is the game it played (the logo, then the menu). Bit 2
+    ///   (WAR_SAVE_FLAG_ENDINGS): after the last mission of a campaign the game plays its ending; a file made before
+    ///   has 0, and its game went straight to the menu
     /// </summary>
     Flags: Word;
     FrameCount: Cardinal;
@@ -77,6 +79,8 @@ type
     StartMission: Byte;
     /// <summary>The game started with the introduction after the logo (the flag of the header)</summary>
     Introduction: Boolean;
+    /// <summary>The game plays the ending after the last mission of a campaign (the flag of the header)</summary>
+    Endings: Boolean;
     Frames: TArray<TWarSaveFrame>;
     /// <summary>
     ///   The state of the model at the last frame (TWarModelSnapshot.Capture), or empty. With it the file can be
@@ -112,6 +116,8 @@ const
   WAR_SAVE_FLAG_INTRODUCTION = 1;
   /// <summary>The bit of TWarSaveHeader.Flags that says a snapshot of the model follows the frames (size, then bytes)</summary>
   WAR_SAVE_FLAG_SNAPSHOT = 2;
+  /// <summary>The bit of TWarSaveHeader.Flags that says the game plays the endings of the campaigns</summary>
+  WAR_SAVE_FLAG_ENDINGS = 4;
   /// <summary>The most bytes a snapshot can have: far more than the entities, states and fog of a full game</summary>
   WAR_SAVE_MAX_SNAPSHOT_SIZE = 64 * 1024 * 1024;
   /// <summary>The most events one frame can hold</summary>

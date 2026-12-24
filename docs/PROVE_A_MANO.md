@@ -190,6 +190,10 @@ Valore altissimo: tutto cio' che si sa viene da un copione automatico. **Build**
 - **Fare**: menu principale (musica del titolo); mappa (musica della mappa); passaggio mappa/menu; salvare con F5, caricare con F9; volume della musica dal menu F10.
 - **Osservare**: la musica suona sul "Microsoft GS Wavetable Synth" (timbri GM, diversi dal remake), il tempo ha lo sfarfallio di 23 ms (se disturba, vedi `FRAMES_PER_BUFFER` in `docs\WAR1_AUDIO.md`), la dissolvenza tra scene, **F9 riporta la musica del livello**, nessuna nota appesa con la musica spenta, `-music none` e `-nosound` tolgono la musica. Fallimento: `No MIDI device` (il programma lo dice) o note appese.
 
+### D3b. Finali delle campagne (issue #253) — mai visti ne' ascoltati
+- [ ] **Comando**: `bin\Win32\Release\War\Warcraft32.exe -data <dati> -play human 12` (e `-play orc 12`); Invio, `Yours truly`, Invio; "Continue" nel menu di fine.
+- **Osservare**: umani: `HFINALE` con la sua voce, poi il menu principale; orchi: `OFINALE` in ciclo finche' non si preme un tasto o si clicca, poi il menu. Fallimento: nero senza filmato (file `*FINALE.WAR` mancante accanto a `DATA.WAR`), voce che continua nel menu dopo un salto (annotare).
+
 ### D4. Umani 1 giocata a mano (lista di `docs\WAR1_DIFFERENZE.md` sez. 5)
 - [ ] **Comando**: `bin\Win32\Release\War\Warcraft32.exe -data <dati> -play human 1`
 - **Fare**: costruire 6 fattorie e una caserma; raccogliere oro e legna con i contadini; addestrare in coda e annullare.
