@@ -21,7 +21,7 @@ Per rifare una misura: `Tools\Compila-Interbloccato.ps1 -Progetti Tests/DelphiDo
 | Clock | 100% | 133 / 133 | 36 | verde |
 | Collision | 94% | 5555 / 5884 | 158 | verde |
 | CommandLine | 100% | 367 / 367 | 108 | verde |
-| Common | 4% | 99 / 2224 | 46 | verde |
+| Common | 93% | 2091 / 2237 (2026-12-24; era 5%, 122 / 2227) | 221 | verde |
 | Compression | 96% | 1066 / 1101 | 21 | verde |
 | Configuration | 99% | 359 / 362 | 58 | verde |
 | Console | 98% | 3085 / 3137 | 431 | verde |
@@ -147,13 +147,14 @@ Per rifare una misura: `Tools\Compila-Interbloccato.ps1 -Progetti Tests/DelphiDo
 
 | Libreria | % | Motivo |
 |---|---|---|
-| Common | 4% | `IdTech1\Common` e' il codice storico del motore (`d_delphi`, `m_*`): il progetto di test ne esercita una parte minima, il resto richiede il motore intero |
 | GameHost | 53% | piattaforma dei giochi: finestra, DirectDraw/OpenGL e dispositivi veri non si provano con DUnitX |
 | Base | 0% | `IdTech1\Base` (501 unit) e' il motore storico: le unit richiedono il renderer e i globali del gioco e non si collegano a un progetto di test. `Tests.Base` (#283) caratterizza quattro possibili difetti copiando la logica nel test: non esegue righe del motore |
 | XcomBattlescape | 95% | era 89% (2333 / 2623): `UnitSprite` e `UnitSpriteUfo` sono ora provati da `TTestXcomUnitSprite` (veicoli, mani sinistre, unita' volanti, tutte le routine di disegno) senza dati di gioco; ora 2513 / 2623 |
 | Q3Host | 90% | ora a 7092 / 7877 (margine di 3 righe): restano `Server` (293 righe non coperte, 68%), `Bot.Aas`, `Bot.GoalSyscalls`, `Bot.Bsp`, `ServerSnapshots`: servono un server con client e una mappa, o un botlib con una mappa AAS |
 
 ## Note
+
+- **Common e librerie Xcom senza riga (2026-12-24)**: `IdTech1\Common` (`d_delphi` e le classi del testo) non richiede il motore: sette fixture nuove in `Tests.Common` (conversioni, parole, memoria compreso il percorso MMX, liste, stringhe, stream, file in cartelle temporanee) l'hanno portata da 5% a **93%**, 221 test verdi a Win32 e a Win64. Corretti tre difetti con test che prima fallivano, gli altri in `docs\PENDING_ISSUES.md`. Misurate per la prima volta: `Games\Xcom\Audio` 98% (con `XcomEngine`), `Games\Xcom\Formats` 99% (unione di `Xcom` e `XcomEngine`), `Games\Xcom\Basescape` 91% (con `XcomTour`). `IdTech1\GameState` ha solo un'interfaccia (nessuna riga). `Framework\Scripting\Ddc` (programma a riga di comando sopra le DLL `ddc_*`) non ha un progetto di test e resta non misurata. `GameHost` resta al 53% (357 / 671): le 314 righe mancanti sono finestra, GDI, OpenGL e uscita audio veri.
 
 - **EngineSystem**: sotto il debugger di CodeCoverage fallisce `TTestWindowsCrashLogger.DovrebbeScrivereIlRapportoDiUnCrashVero`, perche' il test provoca un crash vero e il debugger lo intercetta prima del gestore del programma. Senza copertura la suite passa (132 su 132). Non e' un difetto del codice.
 - **Menu e Ui (2026-12-17)**: la misura del 28% e dell'81% era di XcomTour, che non e' la suite di queste librerie: con XcomEngine (cartelle Games\Xcom\Menu e Games\Xcom\Ui, 85 unit) Menu era all'88% (2577 / 2926) e Ui al 92% (2465 / 2665, gia' sopra la soglia senza test nuovi). Test nuovi in XcomEngine (+6 fixture): ListSave (13: clic sulle righe, edit del nome, Invio e pulsante Salva, rinomina dello slot e underscore), RulesCutsceneCatalog (8, con un ruleset e file del mod finti in memoria) e ErrorMessage (6). Menu 88% -> **91%** (2664 / 2926), Ui 92%; 1353 test, 0 falliti a Win32 e a Win64.

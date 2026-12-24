@@ -342,3 +342,13 @@ Piano e stato delle fette: `docs\OPENGL_PIANO.md`; dettaglio di ogni fetta e num
 - **PVS di `idAASFindAttackPosition`**: nel gioco ogni area e' nel PVS del bersaglio (il PVS della mappa si fa solo con `g_dormancy 1`).
 - **Ramo dei volanti di `SetEnemyPosition`** (`PredictPath` all'altezza degli occhi del nemico): non portato.
 - **Senza oracolo**: `CalculateAttackOffsets`, l'orchestrazione di `TD3AI` (`RestoreMove`), `LocateEnemy`, i frame command degli attacchi e il momento in cui girano rispetto allo script; nessun eseguibile del C++ per le cifre di `mars_city1`.
+
+## #270 — difetti di `d_delphi` trovati scrivendo i test (2026-12-24)
+
+Corretti: `TDLimitNumberList.CreateLimited` con limite non positivo (violazione di accesso alla prima `Add`), `TDHashNumberList.Put` (l'ordine era controllato sugli ultimi due elementi prima di quello aggiunto, `Sort` poteva non ordinare), `TCachedFile.Write` (le letture successive davano i byte vecchi del buffer). Conservati, con test che li fissano:
+
+- **`TFile.Read`/`Write`/`Seek`/`Size`/`Position`**: `FIOResult := IOResult` chiama il metodo `TDStream.IOResult` e non quello del runtime, quindi `TFile.IOResult` non riporta mai un errore, che resta in `System.IOResult` (una lettura o scrittura fallita da' anche un conteggio non definito). Non corretto: chi oggi riceve l'errore come eccezione alla chiusura lo perderebbe in silenzio; va deciso insieme ai chiamanti (salvataggi).
+- **`PascalText`**: un CR LF gia' presente nel testo sparisce (restano solo i LF isolati). La usano i dialoghi di Strife: correggerlo cambia il testo mostrato.
+- **`TDStringList.Put`** ignora l'indice 0 (gia' noto, `docs\PIANO_TUTTO_A_CLASSI.md`).
+- **`trimproc`/`trimprocU`** con spazi in testa leggono oltre la fine della stringa (il risultato e' giusto); nessun test lo puo' far fallire in modo deterministico.
+- **`wordstolist`** ripulisce le parole chiuse da un separatore e non l'ultima.
