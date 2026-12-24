@@ -324,4 +324,14 @@ Piano e stato delle fette: `docs\OPENGL_PIANO.md`; dettaglio di ogni fetta e num
 - **Porta a due meta' che si chiude sul giocatore**: risolto nello stesso lavoro (`solidForTeam` delle porte e `SaveState`/`RestoreState` della parametrica): la porta spinge il giocatore e, bloccata, si riapre (`D3Game.MarsCityDoorPush`). Resta da provare contro un eseguibile del C++.
 - **Solo il giocatore e' spingibile**: `TD3PhysicsMonster`, `TD3PhysicsRigidBody`, `TD3PhysicsAF` non implementano `ID3PushBody` (i mover li attraversano, il giocatore non spinge i moveable). Prossimo passo: `ID3PushBody` sulla fisica rigida (moveable, proiettili con `EV_Explode`).
 - **Inversa della massa del giocatore** 1 invece di 0,01 (`SetMass` non chiamato dallo spawn del giocatore): impulsi 100 volte quelli del C++; non toccato.
-- **La sentinella non combatte**: sceglie la torretta e va in `state_Combat`, poi la scarta perche' `canHitEnemyFromAnim`, `canReachEnemy`, `locateEnemy`, `moveToAttackPosition` non sono portati. **`moveToEnemy`** non fatto (nessun oracolo del movimento sull'AAS; vedi `IdTech4\D3Game\CLAUDE.md`, sezione S5).
+- **La sentinella non combatte**: sceglie la torretta e va in `state_Combat`, poi la scarta perche' `canHitEnemyFromAnim`, `canReachEnemy`, `locateEnemy`, `moveToAttackPosition` non sono portati. **`moveToEnemy`** non fatto (nessun oracolo del movimento sull'AAS; vedi `IdTech4\D3Game\CLAUDE.md`, sezione S5). *Superato il 2026-12-24 (T4, qui sotto).*
+
+## #255 T4 — l'IA che combatte: cosa resta aperto (2026-12-24)
+
+- **Superato**: la sentinella combatte (`canHitEnemyFromAnim`, `canReachEnemy`, `locateEnemy`, `moveToAttackPosition`) e `moveToEnemy` e' fatto, con la parita' sul vero `idAASLocal` (`IdTech4\D3Game\CLAUDE.md`, sezione T4).
+- **Corpo a corpo**: `attackMelee`, `testMeleeAttack`, `directDamage`, `meleeAttackToJoint` e i frame command `melee`/`direct_damage` non sono portati: lo zombi arriva al giocatore e non lo colpisce.
+- **`fire_missile_at_target`** (frame command: serve il nome del giunto dal modello), **`lookAt`** e **`canReachEntity`** (avvisi della sentinella).
+- **`idPlayer::GetAASLocation`**: il giocatore e' localizzato come un attore (pavimento spinto nell'area, calcolato quando serve), non con la posizione che il C++ tiene da `SetAASLocation`.
+- **PVS di `idAASFindAttackPosition`**: nel gioco ogni area e' nel PVS del bersaglio (il PVS della mappa si fa solo con `g_dormancy 1`).
+- **Ramo dei volanti di `SetEnemyPosition`** (`PredictPath` all'altezza degli occhi del nemico): non portato.
+- **Senza oracolo**: `CalculateAttackOffsets`, l'orchestrazione di `TD3AI` (`RestoreMove`), `LocateEnemy`, i frame command degli attacchi e il momento in cui girano rispetto allo script; nessun eseguibile del C++ per le cifre di `mars_city1`.
