@@ -79,6 +79,8 @@ uses
   DelphiDoom.Tests.XcomSurface.HdSpritePainter in 'Source\DelphiDoom.Tests.XcomSurface.HdSpritePainter.pas',
   DelphiDoom.Tests.XcomSurface.HdImage in 'Source\DelphiDoom.Tests.XcomSurface.HdImage.pas',
   DelphiDoom.Tests.XcomSurface.HdPainterReference in 'Source\DelphiDoom.Tests.XcomSurface.HdPainterReference.pas',
+  DelphiDoom.XcomSurface.HdUpscaler in '..\Games\Xcom\Surface\DelphiDoom.XcomSurface.HdUpscaler.pas',
+  DelphiDoom.Tests.XcomSurface.HdUpscaler in 'Source\DelphiDoom.Tests.XcomSurface.HdUpscaler.pas',
   DelphiDoom.XcomSurface.SvgFixed in '..\Games\Xcom\Surface\DelphiDoom.XcomSurface.SvgFixed.pas',
   DelphiDoom.XcomSurface.SvgTypes in '..\Games\Xcom\Surface\DelphiDoom.XcomSurface.SvgTypes.pas',
   DelphiDoom.XcomSurface.SvgElement in '..\Games\Xcom\Surface\DelphiDoom.XcomSurface.SvgElement.pas',

@@ -440,12 +440,25 @@ nulla perche' il velo si fa una volta per vista. **Non misurato**: il costo quan
 a ogni passo: le nuvole a 4x sono la parte piu' cara). **Non fatto**: texture ad alta risoluzione (la #212 la chiama
 "opzionale"), ombra delle nuvole sul suolo, nuvole nel globo del dogfight.
 
-## 14. Pacchetto HD di sprite, PNG e SVG (issue #217, parti 1 e 2)
+## 14. Pacchetto HD di sprite, PNG e SVG (issue #217)
 
 Una riga in fondo alle opzioni avanzate (sezione `DELPHIDOOM`), **spenta di default**: `hdSprites` di `options.cfg`
 ("HD sprites (32-bit)", `TXcomHdSpriteOptions`). Vale solo con il disegno a 32 bit a scala intera 2 o piu' senza bande:
-a 8 bit, a scala 1 o non intera nulla cambia. La parte 3 (gli sprite ridisegnati, il generatore del pacchetto dai dati
-dell'utente) non e' qui: il repository non ha asset oltre ai file di prova costruiti nei test.
+a 8 bit, a scala 1 o non intera nulla cambia. Della parte 3 c'e' il generatore del pacchetto dai dati dell'utente (sotto);
+gli sprite ridisegnati a mano non ci sono: il repository non ha asset oltre ai file di prova costruiti nei test.
+
+- **Generatore (parte 3)**: `Xcom32 -data <gioco> -hdpack <cartella> -pck TERRAIN\PORT01.PCK [-pck UFOGRAPH\CURSOR.PCK]...
+  [-scale 2..4] [-sharp] [-pal n] [-w n] [-h n]` (modo di esportazione, senza finestra). Ogni fotogramma diventa
+  `<cartella>\<set>\<indice>.png`: il nome del set e' senza estensione per i file di `TERRAIN\`, con estensione per gli
+  altri (`TXcomHdPackBuilder.SetNameOf`); i fotogrammi vuoti non hanno file; **un file gia' presente (PNG o SVG) non si
+  sovrascrive mai** (ritocchi a mano). La palette predefinita e' la 4 (battaglia). L'ingrandimento
+  (`TXcomHdUpscaler`, soli interi) usa le regole di `TXcomEdgeScaler` sugli indici; senza `-sharp` ingrandisce del
+  doppio e fa la media di 2 x 2: colori intermedi **tra due colori**, mentre la sagoma verso il trasparente resta quella
+  del gioco (lo scaler non liscia verso un buco, e il pittore HD la tiene comunque). Non e' xBRZ (che non e' portato) e
+  non c'e' l'ingrandimento con rete neurale. I PNG derivano dai dati del gioco: restano sul computer del giocatore, non
+  si distribuiscono. Un `-w`/`-h` vale per tutti i `-pck` della riga (i set di un'altra misura, per esempio
+  `BIGOBS.PCK` 32 x 48, vanno in un comando a parte). Non provato sui dati veri del gioco ne' visto nel disegno: solo
+  dati geometrici sintetici.
 
 - **Il pacchetto** e' una cartella (`Xcom32 -hd <cartella>`, predefinita `hd\` della cartella utente): una cartella per
   set col nome che il gioco usa (`CURSOR.PCK`, `SMOKE.PCK`, un terreno come `XBASES01`), un file per sprite col suo

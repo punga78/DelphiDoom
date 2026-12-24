@@ -6,6 +6,7 @@
 {  (no code of OpenXcom in this unit)                                           }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 the Games\Xcom libraries have no shared include file
 unit DelphiDoom.Tests.Xcom.ExportArguments;
 
 interface
@@ -43,6 +44,16 @@ type
     procedure DovrebbeDareFalsoSenzaNienteDaEsportare;
     [Test]
     procedure DovrebbeSollevareSeMancaIlValore;
+    [Test]
+    procedure DovrebbeRaccogliereISetDiUnPacchettoHdConLaPaletteDellaBattaglia;
+    [Test]
+    procedure DovrebbeTenereLaPaletteESharpDatiPerIlPacchettoHd;
+    [Test]
+    procedure DovrebbeRifiutareUnPacchettoHdSenzaSetDiSprite;
+    [Test]
+    [TestCase('uno', '1')]
+    [TestCase('cinque', '5')]
+    procedure DovrebbeSollevareConUnaScalaFuoriDaiLimiti(const AScale: string);
   end;
 
 implementation
@@ -149,6 +160,49 @@ begin
       LArguments: TXcomExportArguments;
     begin
       TXcomExportArguments.TryParse(['-data', 'C:\TFTD', '-pck'], LArguments);
+    end, EXcomExportArgumentException);
+end;
+
+procedure TTestXcomExportArguments.DovrebbeRaccogliereISetDiUnPacchettoHdConLaPaletteDellaBattaglia;
+var
+  LArguments: TXcomExportArguments;
+begin
+  Assert.IsTrue(TXcomExportArguments.TryParse(['-pck', 'A.PCK', '-hdpack', 'C:\hd', '-pck', 'B.PCK'], LArguments));
+  Assert.AreEqual('C:\hd', LArguments.HdPackFolder);
+  Assert.AreEqual<Integer>(2, Length(LArguments.InputFiles));
+  Assert.AreEqual('A.PCK', LArguments.InputFiles[0]);
+  Assert.AreEqual('B.PCK', LArguments.InputFiles[1]);
+  Assert.AreEqual(4, LArguments.PaletteIndex);
+  Assert.AreEqual(2, LArguments.Scale);
+  Assert.IsFalse(LArguments.Sharp);
+end;
+
+procedure TTestXcomExportArguments.DovrebbeTenereLaPaletteESharpDatiPerIlPacchettoHd;
+var
+  LArguments: TXcomExportArguments;
+begin
+  Assert.IsTrue(TXcomExportArguments.TryParse(['-pal', '0', '-pck', 'A.PCK', '-hdpack', 'hd', '-scale', '4',
+    '-sharp'], LArguments));
+  Assert.AreEqual(0, LArguments.PaletteIndex);
+  Assert.AreEqual(4, LArguments.Scale);
+  Assert.IsTrue(LArguments.Sharp);
+end;
+
+procedure TTestXcomExportArguments.DovrebbeRifiutareUnPacchettoHdSenzaSetDiSprite;
+var
+  LArguments: TXcomExportArguments;
+begin
+  Assert.IsFalse(TXcomExportArguments.TryParse(['-scr', 'A.SCR', '-hdpack', 'hd'], LArguments));
+end;
+
+procedure TTestXcomExportArguments.DovrebbeSollevareConUnaScalaFuoriDaiLimiti(const AScale: string);
+begin
+  Assert.WillRaise(
+    procedure
+    var
+      LArguments: TXcomExportArguments;
+    begin
+      TXcomExportArguments.TryParse(['-pck', 'A.PCK', '-hdpack', 'hd', '-scale', AScale], LArguments);
     end, EXcomExportArgumentException);
 end;
 

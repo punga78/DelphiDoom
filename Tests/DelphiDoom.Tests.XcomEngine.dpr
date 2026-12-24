@@ -95,6 +95,7 @@ uses
   DelphiDoom.Tests.XcomEngine.HdSpriteOptions in 'Source\DelphiDoom.Tests.XcomEngine.HdSpriteOptions.pas',
   DelphiDoom.Tests.XcomEngine.HdPngDecoder in 'Source\DelphiDoom.Tests.XcomEngine.HdPngDecoder.pas',
   DelphiDoom.Tests.XcomEngine.HdSpriteComposition in 'Source\DelphiDoom.Tests.XcomEngine.HdSpriteComposition.pas',
+  DelphiDoom.Tests.XcomEngine.HdPackBuilder in 'Source\DelphiDoom.Tests.XcomEngine.HdPackBuilder.pas',
   DelphiDoom.Tests.XcomEngine.TrueColorTint in 'Source\DelphiDoom.Tests.XcomEngine.TrueColorTint.pas',
   DelphiDoom.Tests.XcomEngine.SharedResources in 'Source\DelphiDoom.Tests.XcomEngine.SharedResources.pas',
   DelphiDoom.Tests.XcomEngine.DiskFileSystem in 'Source\DelphiDoom.Tests.XcomEngine.DiskFileSystem.pas',
