@@ -61,6 +61,7 @@ type
     FEnemySight: TD3EnemySightFunc;
     FLastHitCheckTime: Integer;
     FLastHitCheckResult: Boolean;
+    FLaunched: Integer;
     procedure WarnNoProjectile;
     procedure CreateProjectileClipModel;
     function StartInsideOwner(const AMuzzle: TIdVec3; const AProjectileBounds: TGeoBounds): TIdVec3;
@@ -156,6 +157,8 @@ type
     property Attack: AnsiString read FAttack;
     /// <summary>lastAttackTime</summary>
     property LastAttackTime: Integer read FLastAttackTime;
+    /// <summary>The projectiles this AI has launched (a count of the port, for the summary of -headless)</summary>
+    property Launched: Integer read FLaunched;
   end;
 
 implementation
@@ -601,6 +604,7 @@ begin
       CreateProjectile(LMuzzle, LDir);
     LLast := FProjectile;
     LLast.Launch(LMuzzle, LDir, TIdVec3.Create(0, 0, 0), 0, 1, 1);
+    Inc(FLaunched);
     FProjectile := nil;
   end;
 
@@ -680,6 +684,7 @@ begin
   // launch the projectile: the answer of the event is given before the launch, as in the original
   Result := FProjectile;
   FProjectile.Launch(LTrace.EndPos, LAxis.Rows[0], TIdVec3.Create(0, 0, 0), 0, 1, 1);
+  Inc(FLaunched);
   FProjectile := nil;
 
   TriggerWeaponEffects(LTrace.EndPos);

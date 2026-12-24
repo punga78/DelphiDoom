@@ -28,9 +28,10 @@ uses
 type
   /// <summary>
   ///   Runs a frame command on an entity. Not ported, and silently nothing here: the functions of the script objects,
-  ///   <c>skin</c>, <c>fx</c>, <c>recordDemo</c>, <c>aviGame</c>. The commands of the monsters and of the actors
-  ///   (attacks, muzzle flash, eye focus, gravity, clip, IK) post events that the classes of this library do not
-  ///   answer, as in the original for an <c>idAnimated</c>.
+  ///   <c>skin</c>, <c>fx</c>, <c>recordDemo</c>, <c>aviGame</c>. The commands of the attacks of a monster
+  ///   (<c>begin_attack</c>, <c>end_attack</c>, <c>muzzle_flash</c>, <c>create_missile</c>, <c>launch_missile</c>)
+  ///   process the events of idAI at once, as the original (an entity without them does nothing); the melee, the
+  ///   direct damage, <c>fire_missile_at_target</c>, the eye focus, gravity, clip and IK do nothing.
   /// </summary>
   TD3FrameCommandRunner = class sealed
   strict private
@@ -39,7 +40,9 @@ type
     class procedure TriggerEntity(const AEntity: TD3Entity; const AGame: ID3EntityGame; const AAnim: IAnim;
       const AFrame: Integer; const ACommand: TAnimFrameCommand); static;
     class procedure SendEvent(const AEntity: TD3Entity; const AAnimation: ID3Animation;
-      const AEventName: AnsiString); static;
+      const AEventName: AnsiString); overload; static;
+    class procedure SendEvent(const AEntity: TD3Entity; const AAnimation: ID3Animation;
+      const AEventName, AText: AnsiString); overload; static;
   public
     /// <summary>The command of the frame (zero based) of that animation</summary>
     class procedure Run(const AEntity: TD3Entity; const AGame: ID3EntityGame; const AAnimation: ID3Animation;
@@ -83,6 +86,16 @@ begin
       SendEvent(AEntity, AAnimation, 'leftFoot');
     fcRightFoot:
       SendEvent(AEntity, AAnimation, 'rightFoot');
+    fcBeginAttack:
+      SendEvent(AEntity, AAnimation, 'attackBegin', ACommand.Text);
+    fcEndAttack:
+      SendEvent(AEntity, AAnimation, 'attackEnd');
+    fcMuzzleFlash:
+      SendEvent(AEntity, AAnimation, 'muzzleFlash', ACommand.Text);
+    fcCreateMissile:
+      SendEvent(AEntity, AAnimation, 'createMissile', ACommand.Text);
+    fcLaunchMissile:
+      SendEvent(AEntity, AAnimation, 'attackMissile', ACommand.Text);
   end;
 end;
 
@@ -94,6 +107,20 @@ begin
   LEvent := AAnimation.FindEvent(AEventName);
   if Assigned(LEvent) then
     AEntity.ProcessEvent(LEvent);
+end;
+
+class procedure TD3FrameCommandRunner.SendEvent(const AEntity: TD3Entity; const AAnimation: ID3Animation;
+  const AEventName, AText: AnsiString);
+var
+  LEvent: TDoomScriptEventDef;
+  LArgs: TDoomScriptEventArgs;
+begin
+  LEvent := AAnimation.FindEvent(AEventName);
+  if not Assigned(LEvent) then
+    Exit;
+  LArgs := Default(TDoomScriptEventArgs);
+  LArgs[0] := TDoomScriptConvert.StringArg(AText);
+  AEntity.ProcessEvent(LEvent, LArgs);
 end;
 
 class procedure TD3FrameCommandRunner.PlayFrameSound(const AEntity: TD3Entity; const AGame: ID3EntityGame;
