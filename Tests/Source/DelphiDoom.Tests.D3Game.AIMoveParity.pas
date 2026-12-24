@@ -33,6 +33,7 @@ type
     [TestCase('IlMovimentoVersoIlNemicoELaRaggiungibilita', 'movetoenemy')]
     [TestCase('LaPosizioneDaCuiAttaccare', 'attackposition')]
     [TestCase('LaRaggiungibilitaDiUnEntita', 'reachentity')]
+    [TestCase('LaPosizioneRaggiungibileDiUnEntita', 'reachablepos')]
     procedure LoScenarioDovrebbeDareLeRigheDelC(const AScenario: string);
   end;
 

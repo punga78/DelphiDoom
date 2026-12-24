@@ -66,6 +66,8 @@ type
     [Test]
     procedure DovrebbeLeggereEScrivereLeChiaviConGliEventiDellEntita;
     [Test]
+    procedure DovrebbeRispondereAgliEventiDelDialogoEDellaTorcia;
+    [Test]
     procedure DovrebbeRispondereAgliEventiDellaAI;
     [Test]
     procedure DovrebbeRuotareFinoAllImbardataIdealeConGliEventiDellaAI;
@@ -175,6 +177,11 @@ const
     'scriptEvent vector getVectorKey( string key );'#10 +
     'scriptEvent entity getEntityKey( string key );'#10 +
     'scriptEvent string getName();'#10 +
+    'scriptEvent string getNextKey( string prefix, string lastMatch );'#10 +
+    'scriptEvent void setTalkTarget( entity target );'#10 +
+    'scriptEvent entity getTalkTarget();'#10 +
+    'scriptEvent void wakeOnFlashlight( float enable );'#10 +
+    'scriptEvent vector getReachableEntityPosition( entity ent );'#10 +
     'object shy { void init(); };'#10 +
     'void shy::init() {'#10 +
     '  while( !canBecomeSolid() ) { waitFrame(); }'#10 +
@@ -182,9 +189,10 @@ const
     '  sys.println( "solid now" );'#10 +
     '  while( 1 ) { waitFrame(); }'#10 +
     '}'#10 +
-    'object keeper { boolean AI_MOVE_DONE; void init(); };'#10 +
+    'object keeper { boolean AI_MOVE_DONE; boolean AI_TALK; void init(); };'#10 +
     'void keeper::init() {'#10 +
     '  entity found;'#10 +
+    '  entity nobody;'#10 +
     '  setKey( "greeting", "ciao" );'#10 +
     '  setKey( "count", "7.5" );'#10 +
     '  setKey( "friend", "walker1" );'#10 +
@@ -193,6 +201,20 @@ const
     '  if ( getVectorKey( "origin" ) == ''0 900 40'' ) { sys.println( "vector ok" ); }'#10 +
     '  found = getEntityKey( "friend" );'#10 +
     '  if ( found.getName() == "walker1" && !getEntityKey( "missing" ) ) { sys.println( "entity ok" ); }'#10 +
+    '  setKey( "say1", "a" );'#10 +
+    '  setKey( "say2", "b" );'#10 +
+    '  if ( getNextKey( "say", "" ) == "say1" && getNextKey( "say", "say1" ) == "say2" ) {'#10 +
+    '    sys.println( "next ok" );'#10 +
+    '  }'#10 +
+    '  if ( getNextKey( "say", "say2" ) == "" && getNextKey( "say", "unknown" ) == "say1" ) {'#10 +
+    '    sys.println( "last ok" );'#10 +
+    '  }'#10 +
+    '  setTalkTarget( found );'#10 +
+    '  if ( getTalkTarget() == found && AI_TALK ) { sys.println( "talk ok" ); }'#10 +
+    '  setTalkTarget( nobody );'#10 +
+    '  if ( !getTalkTarget() && !AI_TALK ) { sys.println( "talk off ok" ); }'#10 +
+    '  wakeOnFlashlight( 1 );'#10 +
+    '  if ( getReachableEntityPosition( found ) == ''0 0 0'' ) { sys.println( "no floor ok" ); }'#10 +
     '  found = randomPath();'#10 +
     '  if ( found.getName() == "corner1" ) { sys.println( "path ok" ); }'#10 +
     '  if ( !heardSound( 1 ) ) { sys.println( "silence ok" ); }'#10 +
@@ -475,6 +497,19 @@ begin
   Assert.AreEqual(1, Printed('vector ok'), FLog.Entries.Text);
   Assert.AreEqual(1, Printed('entity ok'), FLog.Entries.Text);
   Assert.AreEqual('ciao', string(AI('keeper1').SpawnArgs.GetString('greeting')));
+end;
+
+procedure TTestD3GameActorScript.DovrebbeRispondereAgliEventiDelDialogoEDellaTorcia;
+begin
+  Frames(3);
+  Assert.AreEqual(1, Printed('next ok'), FLog.Entries.Text);
+  Assert.AreEqual(1, Printed('last ok'), FLog.Entries.Text);
+  Assert.AreEqual(1, Printed('talk ok'), FLog.Entries.Text);
+  Assert.AreEqual(1, Printed('talk off ok'), FLog.Entries.Text);
+  // walker1 stands outside the world of the rig: no floor within 64 units, the original answers the zero vector
+  Assert.AreEqual(1, Printed('no floor ok'), FLog.Entries.Text);
+  Assert.IsTrue(AI('keeper1').WakeOnFlashlight);
+  Assert.IsNull(AI('keeper1').GetTalkTarget);
 end;
 
 procedure TTestD3GameActorScript.DovrebbeRispondereAgliEventiDellaAI;

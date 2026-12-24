@@ -446,6 +446,8 @@ begin
     else
       FOut.Add('RETURN ' + IntToStr(Ord(FEnemy.CanReachEntity(FActors[LId].Entity))));
   end
+  else if LCommand = 'reachablepos' then
+    FOut.Add('RETURNV' + VectorBits(FEnemy.ReachableEntityPosition(FActors[StrToInt(AWords[1])].Entity)))
   else if LCommand = 'movepos' then
   begin
     LResult := FMovement.GetMovePos(LSeek);

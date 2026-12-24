@@ -8,8 +8,8 @@
 {  Event_RealKill, the script variables, the enemy in Think, StaticMove and   }
 {  AnimMove, the chatter of the combat in SetChatSound). The movement by      }
 {  animation, to an entity or a position, around the obstacles, the sight of  }
-{  the enemy (AI.Enemy), the melee (AI.Melee, DamageFeedback) and the death  }
-{  with its ragdoll; no cinematics.                                            }
+{  the enemy (AI.Enemy), the melee (AI.Melee, DamageFeedback), the death     }
+{  with its ragdoll and the cinematics (PlayCinematic, AI.Cinematic).          }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -34,7 +34,7 @@ uses
   DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.Physics.Monster, DelphiDoom.D3Game.AI.Avoidance,
   DelphiDoom.D3Game.AI.Kick, DelphiDoom.Aas.D3.Avoid.Intf, DelphiDoom.D3Game.AI.Missile,
   DelphiDoom.D3Game.Missile.Intf, DelphiDoom.D3Game.AI.Sight.Intf, DelphiDoom.D3Game.AI.Enemy,
-  DelphiDoom.D3Game.AI.Melee;
+  DelphiDoom.D3Game.AI.Melee, DelphiDoom.D3Game.AI.Cinematic;
 
 type
   /// <summary>talkState_t, with the values the scripts give to <c>setTalkState</c></summary>
@@ -50,7 +50,11 @@ type
   TD3AI = class(TD3Actor)
   strict private
     FNumCinematics: Integer;
+    // nil before the spawn
+    FCinematic: TD3AICinematic;
     FActivated: Boolean;
+    FTalkTarget: TD3EntityPtr;
+    FWakeOnFlashlight: Boolean;
     FChatTime: Integer;
     FAllowMovement: Boolean;
     FAllowJointMod: Boolean;
@@ -96,6 +100,8 @@ type
     procedure SetChatSound;
     procedure StartAmbientSound;
     procedure EventActivate;
+    procedure PlayCinematic;
+    procedure UpdateCinematicVisuals;
     procedure SetFlag(const AName: AnsiString; const AValue: Boolean);
     function GetFlag(const AName: AnsiString): Boolean;
     procedure UpdateAIScript;
@@ -191,8 +197,23 @@ type
     property AllowMovement: Boolean read FAllowMovement write FAllowMovement;
     /// <summary>idAI::allowJointMod</summary>
     property AllowJointMod: Boolean read FAllowJointMod write FAllowJointMod;
-    /// <summary>The <c>num_cinematics</c> key: the cinematics themselves are not played</summary>
+    /// <summary>
+    ///   The <c>num_cinematics</c> key: an AI with cinematics stays hidden until it is activated, then plays the
+    ///   animations <c>anim1</c>, <c>anim2</c>... on the torso one after the other and at the end hides again and
+    ///   activates its targets
+    /// </summary>
     property NumCinematics: Integer read FNumCinematics;
+    /// <summary>idAI::current_cinematic: 0 before the first animation and after the last</summary>
+    function CurrentCinematic: Integer;
+    /// <summary>
+    ///   idAI::Event_SetTalkTarget: the actor (or player) the AI talks to, nil for none; <c>AI_TALK</c> says whether
+    ///   there is one
+    /// </summary>
+    procedure SetTalkTarget(const AEntity: TD3Entity);
+    /// <summary>idAI::talkTarget; nil if there is none or it is gone</summary>
+    function GetTalkTarget: TD3Entity;
+    /// <summary>idAI::wakeOnFlashlight; nothing reads it: the flashlight is not ported</summary>
+    property WakeOnFlashlight: Boolean read FWakeOnFlashlight write FWakeOnFlashlight;
     /// <summary>idAI::AI_ACTIVATED</summary>
     property Activated: Boolean read FActivated;
     /// <summary>idAI::chat_time: when the next idle sound would be, 0 if the AI has none</summary>
@@ -267,10 +288,12 @@ uses
   DelphiDoom.D3Game.Projectile;
 
 const
-  SCinematicsNotPorted = 'idAI: the cinematics (''num_cinematics'') are not ported';
+  SMissingCinematicAnim = 'missing ''%s'' key on %s';
+  SCinematicNoHide = 'cinematic_no_hide';
   SNoHealth = 'entity ''%s'' doesn''t have health set';
   SAmbientKey = 'snd_ambient';
   SActivated = 'AI_ACTIVATED';
+  STalk = 'AI_TALK';
   SDead = 'AI_DEAD';
   SPain = 'AI_PAIN';
   SDamage = 'AI_DAMAGE';
@@ -513,6 +536,29 @@ begin
   FAvoidBody := nil;
   FreeAndNil(FMovement);
   FreeAndNil(FTurning);
+  FreeAndNil(FCinematic);
+end;
+
+function TD3AI.CurrentCinematic: Integer;
+begin
+  Result := 0;
+  if Assigned(FCinematic) then
+    Result := FCinematic.Current;
+end;
+
+procedure TD3AI.SetTalkTarget(const AEntity: TD3Entity);
+begin
+  // a world that is not a game keeps no reference
+  if Assigned(Game) then
+    FTalkTarget := TD3EntityPtr.Make(Game, AEntity);
+  SetFlag(STalk, Assigned(AEntity));
+end;
+
+function TD3AI.GetTalkTarget: TD3Entity;
+begin
+  Result := nil;
+  if Assigned(Game) then
+    Result := FTalkTarget.GetEntity(Game);
 end;
 
 procedure TD3AI.ReadTurnAndTalk;
@@ -600,6 +646,8 @@ begin
   SetTeam(SpawnArgs.GetInt('team', '1'));
   SetRank(SpawnArgs.GetInt('rank', '0'));
   FNumCinematics := SpawnArgs.GetInt('num_cinematics', '0');
+  FreeAndNil(FCinematic);
+  FCinematic := TD3AICinematic.Create(FNumCinematics);
   TakeDamage := not SpawnArgs.GetBool('noDamage');
   Animator.SetRemoveOriginOffset(True);
   FAllowMovement := True;
@@ -1185,12 +1233,10 @@ begin
     Exit;
   // make sure he's not dormant
   DormantStart := 0;
-  // idAI::Activate: a cinematic AI plays its next animation and activates its targets at the end of the last one;
-  // without the length of the animations that chain would run far earlier than in the original
+  // idAI::Activate: a cinematic AI plays its next animation and activates its targets at the end of the last one
   if FNumCinematics <> 0 then
   begin
-    if Assigned(Game) then
-      Game.Warning(SCinematicsNotPorted);
+    PlayCinematic;
     Exit;
   end;
   FActivated := True;
@@ -1204,6 +1250,72 @@ begin
     UpdateVisuals;
     Present;
   end;
+end;
+
+// idAI::PlayCinematic
+procedure TD3AI.PlayCinematic;
+var
+  LAnimName: AnsiString;
+  LAnim: Integer;
+  LHead: TD3AFAttachment;
+begin
+  if FCinematic.Advance = TD3CinematicStep.Finished then
+  begin
+    if not SpawnArgs.GetBool(SCinematicNoHide) then
+      Hide;
+    if Assigned(Game) then
+      ActivateTargets(Game.GetLocalPlayer)
+    else
+      ActivateTargets(nil);
+    NeverDormant := False;
+    Exit;
+  end;
+
+  Show;
+  FAllowJointMod := False;
+  Anims.AllowEyeFocus := False;
+
+  if not SpawnArgs.GetString(FCinematic.AnimKey, '', LAnimName) then
+  begin
+    if Assigned(Game) then
+      Game.Warning(AnsiString(Format(SMissingCinematicAnim, [string(FCinematic.AnimKey), string(GetName)])));
+    Exit;
+  end;
+
+  Anims.Head.BlendFrames := 0;
+  Anims.Head.LastBlendFrames := 0;
+  Anims.Head.BecomeIdle;
+  Anims.Legs.BlendFrames := 0;
+  Anims.Legs.LastBlendFrames := 0;
+  Anims.Legs.BecomeIdle;
+  Anims.Torso.BlendFrames := 0;
+  Anims.Torso.LastBlendFrames := 0;
+  // ProcessEvent( &AI_PlayAnim, ANIMCHANNEL_TORSO, animname ): no script thread waits for the result here
+  LAnim := Anims.GetAnim(ANIMCHANNEL_TORSO, LAnimName);
+  if LAnim <> 0 then
+  begin
+    CheckAnimGroup(ANIMCHANNEL_TORSO);
+    Anims.Play(ANIMCHANNEL_TORSO, LAnim, False);
+  end;
+
+  // make sure our model gets updated, and the anim bounds
+  UpdateCinematicVisuals;
+  LHead := GetHead;
+  if Assigned(LHead) then
+  begin
+    // since the body anim was updated, we need to run physics to update the position of the head
+    RunPhysics;
+    LHead.UpdateAtOnce;
+  end;
+  NeverDormant := True;
+end;
+
+procedure TD3AI.UpdateCinematicVisuals;
+begin
+  Animator.ForceUpdate;
+  UpdateAnimation;
+  UpdateVisuals;
+  Present;
 end;
 
 procedure TD3AI.SetFlag(const AName: AnsiString; const AValue: Boolean);
@@ -1262,9 +1374,13 @@ begin
     // clear out the enemy when he dies or is hidden
     if Assigned(FEnemy) then
       FEnemy.CheckEnemyDead;
-    // the cinematics are not played; a hidden AI only runs its script
+    // a cinematic AI plays its next animation when the one on the torso is done; a hidden AI only runs its script
     if FNumCinematics <> 0 then
-      RunPhysics
+    begin
+      if not IsHidden and Anims.Torso.AnimDone(0) then
+        PlayCinematic;
+      RunPhysics;
+    end
     else if IsHidden then
       UpdateAIScript
     else

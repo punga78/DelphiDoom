@@ -58,7 +58,7 @@ type
     [Test]
     procedure DovrebbeRicordareLAttivazione;
     [Test]
-    procedure NonDovrebbeGiocareLeCinematiche;
+    procedure DovrebbeMostrarsiEAvvisareSenzaLaChiaveDellaCinematica;
     [Test]
     procedure NonDovrebbeEssereToltaDaUnaCinematica;
   end;
@@ -323,12 +323,14 @@ begin
   Assert.IsTrue(AI('ai1').Activated);
 end;
 
-procedure TTestD3GameAI.NonDovrebbeGiocareLeCinematiche;
+procedure TTestD3GameAI.DovrebbeMostrarsiEAvvisareSenzaLaChiaveDellaCinematica;
 begin
+  // idAI::PlayCinematic shows the AI before it looks for the key of the animation
   Activate('ai3');
-  Assert.IsFalse(AI('ai3').Activated);
-  Assert.IsTrue(AI('ai3').IsHidden);
-  Assert.IsTrue(FLog.Entries.Text.Contains('cinematics (''num_cinematics'') are not ported'), FLog.Entries.Text);
+  Assert.IsFalse(AI('ai3').Activated, 'una IA delle cinematiche non e'' attivata');
+  Assert.IsFalse(AI('ai3').IsHidden);
+  Assert.AreEqual(1, AI('ai3').CurrentCinematic);
+  Assert.IsTrue(FLog.Entries.Text.Contains('missing ''anim1'' key on ai3'), FLog.Entries.Text);
 end;
 
 procedure TTestD3GameAI.NonDovrebbeEssereToltaDaUnaCinematica;
