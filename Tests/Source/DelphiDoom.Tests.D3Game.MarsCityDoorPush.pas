@@ -99,6 +99,18 @@ begin
   Result := AEntity.GetPhysics.GetAbsBoundsMax;
 end;
 
+// the physics is an interface: held in the test routine (a temporary, a local), it would outlive the engine and be
+// released after the entities and the clip it points to are freed
+function BlockingEntityNumberOf(const AEntity: TD3Entity): Integer;
+var
+  LBlocking: ID3PushBlocking;
+begin
+  if Supports(AEntity.GetPhysics, ID3PushBlocking, LBlocking) then
+    Result := LBlocking.GetBlockingEntityNumber
+  else
+    Result := -1;
+end;
+
 procedure PlacePlayer(const APlayer: TD3Entity; const AOrigin: TIdVec3);
 begin
   APlayer.GetPhysics.SetOrigin(AOrigin);
@@ -116,7 +128,6 @@ var
   LClosedMin, LClosedMax, LClosedOrigin, LPlace, LBefore, LAfter, LLargest: TIdVec3;
   LBlockedFrame, LReversedFrame: Integer;
   LMaxPush: Single;
-  LBlocking: ID3PushBlocking;
   LBlocker: TD3Entity;
   LBlockerName: string;
 begin
@@ -188,11 +199,10 @@ begin
           LMaxPush := (LAfter - LBefore).Length;
           LLargest := LAfter;
         end;
-        if (LBlockedFrame < 0) and Supports(LDoor.GetPhysics, ID3PushBlocking, LBlocking) and
-          (LBlocking.GetBlockingEntityNumber >= 0) then
+        if (LBlockedFrame < 0) and (BlockingEntityNumberOf(LDoor) >= 0) then
         begin
           LBlockedFrame := LIndex;
-          LBlocker := LEngine.Game.Game.GetEntityByNumber(LBlocking.GetBlockingEntityNumber);
+          LBlocker := LEngine.Game.Game.GetEntityByNumber(BlockingEntityNumberOf(LDoor));
           if Assigned(LBlocker) then
             LBlockerName := string(LBlocker.GetName);
         end;
