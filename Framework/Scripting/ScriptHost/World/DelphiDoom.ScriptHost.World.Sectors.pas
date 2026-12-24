@@ -28,6 +28,9 @@ type
     FWorld: IScriptWorld;
     FGame: TScriptGame;
   public
+    /// <summary>
+    ///   Creates the sector functions over the level of AWorld, for the game AGame.
+    /// </summary>
     /// <exception cref="EArgumentNilException">If the world is nil</exception>
     constructor Create(const AWorld: IScriptWorld; const AGame: TScriptGame);
     /// <summary>

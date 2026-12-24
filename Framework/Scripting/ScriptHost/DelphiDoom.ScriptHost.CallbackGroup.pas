@@ -27,6 +27,9 @@ type
     FUnitName: string;
     FDescribe: TScriptDescribeProcedure;
   public
+    /// <summary>
+    ///   Creates the group of the unit AUnitName; ADescribe is called to write its functions when the group is described.
+    /// </summary>
     /// <exception cref="EArgumentNilException">If the procedure is nil</exception>
     constructor Create(const AUnitName: string; const ADescribe: TScriptDescribeProcedure);
     /// <summary>

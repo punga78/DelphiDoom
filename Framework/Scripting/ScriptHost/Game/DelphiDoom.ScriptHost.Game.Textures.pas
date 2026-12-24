@@ -26,6 +26,9 @@ type
     /// <summary>The number of the texture, or 0 if it is not a valid one (0 is the empty texture)</summary>
     function ValidId(const AName: string): Integer;
   public
+    /// <summary>
+    ///   Creates the section over the textures of ASource.
+    /// </summary>
     /// <exception cref="EArgumentNilException">If the source is nil</exception>
     constructor Create(const ASource: IScriptTextureSource);
     /// <summary>
