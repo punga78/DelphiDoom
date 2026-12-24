@@ -564,10 +564,18 @@ begin
     AM_Responder(@LEvent);
   TAutomapRoutines.amstate := am_only;
 {$IFEND}
+  // the options and the mark key are globals in the old tree and class vars since d89a660b1 (issues #279-#281)
+{$IF DECLARED(texturedautomap)}
   texturedautomap := True;
   automapgrid := True;
   allowautomaprotate := False;
   LEvent.data1 := AM_MARKKEY;
+{$ELSE}
+  TAutomapRoutines.texturedautomap := True;
+  TAutomapRoutines.automapgrid := True;
+  TAutomapRoutines.allowautomaprotate := False;
+  LEvent.data1 := TAutomapRoutines.AM_MARKKEY;
+{$IFEND}
   AM_Responder(@LEvent);
 end;
 
