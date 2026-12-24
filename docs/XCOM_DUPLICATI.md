@@ -306,5 +306,42 @@ Fatte in questo passo, ognuna con un test di uguaglianza contro una copia del te
 | int. 9 | elenco dei file di una cartella | resta | Filtri e ordinamenti diversi (`CompareStr` sui `.rul`, `.sav`/`.asav` per estensione esatta) |
 | int. 10 | scritture non atomiche (`FontGridGenerator`, `DiskNewBattleStore`) | resta | Non e' un duplicato del Framework; renderle atomiche cambia il comportamento (file di prova rigenerabili; `battle.cfg` ignora l'errore come il C++) |
 
-Con questa tabella l'audit e' chiuso: non restano voci da aprire come issue. Le due differenze di formato dal C++
-trovate con D13 (sotto) non sono duplicati e non sono corrette.
+Con questa tabella le voci trovate hanno tutte un esito: non restano sostituzioni da aprire come issue. Le due
+differenze di formato dal C++ trovate con D13 (sotto) non sono duplicati e non sono corrette. I widget sono nella
+sezione 8.
+
+## 8. I widget di `XcomUi` contro `IdTech1\Hud` e il Framework (2026-12-24)
+
+La issue chiede `XcomUi` contro `IdTech1\Hud` e i widget gia' presenti nel Framework.
+
+- **`IdTech1\Hud` (e `IdTech4\Gui`) non sono usabili da Xcom**: `docs\Strati.psd1` da' al modulo `Games` un elenco
+  `Ammessi` vuoto, quindi puo' usare solo gli strati e se stesso. Una sostituzione richiederebbe prima di portare la
+  parte comune nel Framework.
+- **Nel Framework non c'e' una libreria di widget disegnati** (finestre, pulsanti, liste, barre). Le cose piu' vicine
+  sono la modifica di una riga di testo di `Framework\Base\Console` (`TQ3FieldEditor`, `TConsoleInputLine`) e l'area
+  del cursore di sistema di `Framework\Sistema\GameHost` (`TGameHostWinCursorArea`: posizione e misura della finestra,
+  non un cursore disegnato).
+
+Le 24 unit di `Games\Xcom\Ui`. Per tutte l'esito e' **resta**: nessuna sostituzione, quindi nessun rischio ne' costo, e
+la parita' col vero OpenXcom resta verificabile come oggi.
+
+| Unit | Cosa fa | Candidato piu' vicino | Perche' resta |
+|---|---|---|---|
+| `Text` | testo con font a glifi, a capo per parole o lettere, allineamento, destra-sinistra | `THudTextLayout.Wrapped` (`IdTech1\Hud`) | modulo vietato; altre regole (ASCII maiuscolo, larghezze per codice, nessuna lingua). Nel Framework non c'e' |
+| `TextEdit` | campo di testo: fuoco, cursore che lampeggia, vincoli numerici, limite in pixel, modo senza tastiera | `TQ3FieldEditor`, `TConsoleInputLine` (`Console`, L2); `THudInputText` (Hud) | `TQ3FieldEditor` lavora su un buffer `AnsiChar` di misura fissa con scorrimento, sovrascrittura, appunti e codici tasto di Quake III; `TConsoleInputLine` aggiunge e toglie solo in fondo e vuole interprete e cronologia. Coprirebbero al piu' inserimento e cancellazione (poche righe) cambiando il comportamento |
+| `FpsCounter` | fotogrammi al secondo su un timer di 1 s, disegnati con `NumberText` | `THudFpsCounter` (Hud) | modulo vietato; conta in tic con due storie, non sul tempo di un timer. Il tempo passa gia' da `IClock` |
+| `Cursor` | freccia disegnata con quattro coppie di linee | `TGameHostWinCursorArea` | non e' un cursore disegnato |
+| `NumberText` | cifre 3x5 con bordo | nessuno | |
+| `Window`, `Frame`, `Bar` | finestra a comparsa, cornice sfumata, barra a due valori | nessuno | |
+| `TextButton`, `ToggleTextButton`, `ImageButton`, `BattlescapeButton` | pulsanti e gruppi | nessuno | |
+| `ArrowButton`, `ScrollBar`, `Slider`, `ComboBox`, `ComboBoxLink`, `ScrollableList`, `TextList` | liste e controlli | nessuno | |
+| `PaletteShift` | indice di palette = colore + pixel x moltiplicatore + inverso | nessuno | |
+| `TextInk`, `WidgetInk` | inchiostro del testo per il disegno a 32 bit | nessuno | |
+| `Math` | arrotondamento e `Clamp` | D2 | gia' in tabella |
+| `Types` | tipi dei widget | nessuno | |
+
+**Che cosa l'audit non copre.** Le librerie `Debriefing`, `Ufopaedia` e `BattleStates` non hanno voci proprie nelle
+tabelle: sono logica di gioco e schermate, e la ricerca per nome e per contenuto non ha dato duplicati; non sono state
+rilette riga per riga. La issue chiede anche il **costo** di ogni sostituzione: le tabelle delle sezioni 1-4 danno il
+rischio e il motivo, non una stima del costo. La issue chiedeva anche di non modificare il codice e di aprire le
+sostituzioni come issue separate: le sostituzioni sicure sono invece state fatte dentro questa issue (su richiesta).
