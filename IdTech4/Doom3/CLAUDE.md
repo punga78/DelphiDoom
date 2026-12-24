@@ -20,7 +20,16 @@ Uso e codici di uscita: [README.md](README.md). Il composition root del **gioco*
 | `RenderSummary` (`TD3RenderSummary`), `Md5RenderModels` (`TD3Md5RenderModels`, GPL v3) | riepilogo del rendering (fase 8, quinta fetta): 8 viste dall'occhio del giocatore nel mondo di rendering del gioco, che `TD3RenderPresenter` di `D3Game` riempie a ogni fotogramma (`Present`); conteggi di superfici di luce e ombre con la geometria, luci proiettate, di nebbia e di fusione. `TD3Md5RenderModels` da' al gioco i modelli di rendering degli MD5 (`ID3RenderModels`, chiave `NativeInt` dell'indirizzo della mesh). La sonda della quarta fetta (`RenderProbe`) non c'e' piu' |
 | `GuiSystem` (`TD3GuiSystem`), `EntityGuis` (GPL v3), `GuiDrawing`, `GuiDrawing.Types`, `GuiMaterial`, `GuiMaterials`, `GuiTables`, `GuiLanguage`, `GuiLog`, `RenderGuiAdapter`, `SceneObserver` | gui disegnate nel riepilogo (2026-12-19): gestore delle gui di `IdTech4\Gui` sul file system del gioco (`TD3Engine.Files`), tabelle delle dichiarazioni (`TD3Engine.DeclManager`) e dizionario `strings/english.lang`; gui delle entita' (`AddRenderGui`, `UpdateGuiParms`); `R_RenderGuiSurf` sulle superfici gui delle 8 viste (`TD3RenderSummary.OnScene`); materiali per nome senza immagine (larghezza 0, nessuna cinematica). Riga in coda al riepilogo (README) |
 | `HudGuis` (`TD3HudGuis`), `HudGuiAdapter` (`TD3HudGuiAdapter`), `HudSummary` (`TD3HudSummary`) | l'HUD del giocatore (2026-12-24, T20): gestore delle gui separato da `TD3GuiSystem` (stesso file system, tabelle e dizionario, un gui model suo), creato in `LoadGameDLL` e dato al gioco (`TD3GameLocal.HudGuis`) **prima** delle mappe, liberato **dopo** il gioco in `UnloadGameDLL`; l'adattatore svuota il gui model a ogni `Redraw` e conta quad, superfici, vertici; tre righe in coda al riepilogo (`hud:`, `hud shows:`, `hud events:`, README) |
+| `SessionGuis` (`TD3SessionGuis`), `SessionGui`, `SessionScreen.Types`, `SessionMenuHost` (GPL v3), `SessionSounds`, `ScriptedEvents`, `GuiWindowProbe.Intf`, `SessionReport` | menu della sessione (T14, 2026-12-24): gestore delle gui **proprio** della sessione (log a parte: la riga `warnings:` non cambia; creato alla prima gui perche' le tabelle vogliono le dichiarazioni dopo `Init`) con il device context sul gui model 2D del renderer senza GL, conteggi per tipo di disegno (quad, superfici, vertici, indici, materiali, impronta FNV-1a dei valori in centesimi); host del menu (`StartNewGame` = `Session.Map`, `Quit` = `TD3Lifecycle.Quit`, ESC salta la cinematica del gioco); `-guievents` (eventi di sistema da uno script, `ID3EventSource` dato dall'ambiente) |
 
+- **Menu della sessione (T14)**: `TD3SessionMenu` (`IdTech4\D3Host`, sezione T14 del suo `CLAUDE.md`) e' agganciato a
+  `TD3Session` da `TD3Engine.BuildSessionMenu`; `TD3EngineLinks.ProcessEvent` gli passa gli eventi (il ramo in partita
+  di `ProcessEvent`, `ExecKeyBinding`, e la console **non** sono qui: sono dell'ingresso); il comando `disconnect`
+  (`Session_Disconnect_f`) e' in `TD3EngineSteps`. **Con `+map` l'uscita e' identica a prima** (confronto riga per riga
+  con l'eseguibile di `1b43aa558`, `mars_city1`, 600 fotogrammi, Win32 e Win64): il menu principale si legge solo se
+  serve, il caricamento disegna la gui della mappa sul gui model della sessione. **Non provato con i dati veri**: un `+map` che
+  finisce con il comando di gioco `disconnect` (ora apre il menu e legge `mainmenu.gui`; righe e codice di uscita
+  invariati per costruzione).
 - **Geometria nel gioco**: `TD3EngineSteps` passa a `TD3GameComposition` la pulizia delle superfici
   (`TD3RenderModelFactory.CreateSurfaceCleanup(nil)`); il mondo del gioco usa i materiali delle dichiarazioni
   (`TD3GameComposition.RenderMaterials`); con `TD3Md5RenderModels` il gioco presenta luci e modelli dopo ogni fotogramma.
@@ -63,7 +72,11 @@ Uso e codici di uscita: [README.md](README.md). Il composition root del **gioco*
 - Gli errori del **gioco** (`ED3GameException`, errori degli script) non passano da `idCommon`: escono dal
   fotogramma e li prende `TD3HeadlessApplication` (uscita 1).
 - **Comando del gioco alla sessione**: il programma stampa `TD3Session.GameCommand`; esce con 0 solo se la sessione e'
-  ferma per un comando che ferma (`died`, `disconnect`). La mappa successiva mancante e' un errore del gioco.
+  ferma per un comando che ferma (`died`, `disconnect`). La mappa successiva mancante e' un errore del gioco. Dopo
+  `disconnect` la sessione apre il menu principale (come il C++; lo stato resta `ssIdle`, l'uscita non cambia).
+- **`-guievents`**: ogni fotogramma gira anche senza mappa; il `quit` di un menu e' `ED3ProgramExit` (0) che
+  `PlayWithGuiEvents` prende **prima** di liberare il motore per stampare il resoconto. La sonda dei clic legge il
+  motore: `Execute` la stacca prima di `LEngine.Free`.
 
 ## Visualizzatore (`-viewmap`, unit `DelphiDoom.Doom3.View.*`)
 
@@ -95,9 +108,14 @@ la causa era in `Framework\Formati\Wad` (vedi il suo `CLAUDE.md`). Quello che re
   problema: `_tracemodel` deve essere dichiarato in un `.mtr` anche nel C++ (errore fatale), ogni altro materiale non
   dichiarato prende lo stesso testo implicito di `idMaterial`; un `$nome` senza entita' compila come def nullo;
   `reloadLanguage` e `s_restart` stampano `Unknown command` e si continua.
-- Console su schermo, `quit`, `devmap`, salvataggi, dizionario della lingua, `Draw*`: non portati.
-- Test: `Tests\DelphiDoom.Tests.D3Host` (`Doom3.Application` 11, `D3Game.Composition` 6), su un disco e file in
-  memoria; `-sound` si prova con un'uscita finta che non si apre (nessuna scheda audio aperta nei test).
+- Console su schermo, il comando `quit`, `devmap`, salvataggi, dizionario della lingua, `Draw*` della console: non
+  portati (il `quit` del menu si').
+- Test: `Tests\DelphiDoom.Tests.D3Host` (`Doom3.Application` 11, `D3Game.Composition` 6, `Doom3.SessionGuis` 4,
+  `Doom3.ScriptedEvents` 11, `D3Host.SessionMenu` 17), su un disco e file in memoria; `-sound` si prova con un'uscita
+  finta che non si apre (nessuna scheda audio aperta nei test).
+- **`-events` e `-guievents` insieme** (unione di T13 e T14): non ammessi (codice 2, uso): gli eventi vengono da una
+  sola sorgente. Con `-events` gli eventi passano prima dal menu della sessione (`TD3Session.ProcessEvent`: escape apre
+  il menu principale, un menu attivo li prende tutti), poi, in partita, dalle associazioni dei tasti.
 - **Suono (2026-12-23, T1)**: `-sound` e `-soundrecord <file.wav>` (opzioni del programma, prima del primo `+`); in coda
   al riepilogo `sound samples` (i totali di `listSounds`), `sound mix` (blocchi, valori, impronta FNV-1a 64) e, con le
   opzioni, `sound record`/`sound device`. Su `mars_city1` (600 fotogrammi) le righe di prima non cambiano (anche

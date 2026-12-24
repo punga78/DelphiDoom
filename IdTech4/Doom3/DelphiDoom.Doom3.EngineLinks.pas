@@ -60,8 +60,9 @@ type
     /// <summary>Nothing: there is no screen</summary>
     procedure PacifierUpdate;
     /// <summary>
-    ///   In game, the binding of a key that goes down runs (<c>idKeyInput::ExecKeyBinding</c>); escape, which opens
-    ///   the menu, and every event out of game (the console takes them) do nothing: menus and console are not there
+    ///   First to the menus of the session (escape opens the main menu, an active menu takes every event); then, in
+    ///   game, the binding of a key that goes down runs (<c>idKeyInput::ExecKeyBinding</c>); every event out of game
+    ///   (the console takes them) does nothing: the console is not there
     /// </summary>
     procedure ProcessEvent(const AEvent: TD3SysEvent);
     { ID3MapLoader }
@@ -141,8 +142,10 @@ end;
 
 procedure TD3EngineLinks.ProcessEvent(const AEvent: TD3SysEvent);
 begin
-  // hitting escape anywhere brings up the menu (not ported); if we aren't in a game the console takes the events
-  // (there is none); in game, exec bindings for all key downs
+  // hitting escape anywhere brings up the menu, and an active menu takes every event (the menus of the session)
+  if Assigned(FSession) and FSession.ProcessEvent(AEvent) then
+    Exit;
+  // if we aren't in a game the console takes the events (there is none); in game, exec bindings for all key downs
   if Assigned(FKeys) and Assigned(FSession) and (FSession.Status = TD3SessionState.ssInGame) and
     (AEvent.EvType = SE_KEY) and (AEvent.EvValue2 = 1) and (AEvent.EvValue <> K_ESCAPE) then
     FKeys.ExecKeyBinding(AEvent.EvValue);

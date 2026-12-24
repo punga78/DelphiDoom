@@ -14,6 +14,7 @@ bin\Win32\Release\Tools\Doom3.exe -headless -frames 60 +set fs_basepath "<cartel
 |---|---|
 | `-headless` | obbligatorio |
 | `-frames N` | fotogrammi da eseguire (60) |
+| `-guievents "<script>"` | eventi di sistema scritti (tasti, mouse, clic sulle finestre della gui): sezione "Menu principale e sessione" |
 | `+set fs_basepath <cartella>` | cartella che contiene `base\` (predefinita: quella dell'eseguibile) |
 | `+set fs_game <mod>` | cartella del mod |
 | `+set fs_savepath <cartella>` | dove il motore scrive `base\config.spec` (predefinita: `doom3save` accanto all'eseguibile) |
@@ -22,7 +23,7 @@ bin\Win32\Release\Tools\Doom3.exe -headless -frames 60 +set fs_basepath "<cartel
 | `-soundrecord <file.wav>` | il mixaggio va anche in un file WAV (44100 Hz, 16 bit, stereo) |
 | `-events <file>` | eventi di tastiera e mouse registrati (sotto): passano dalle associazioni di `default.cfg` e dal generatore degli usercmd al giocatore |
 
-Le opzioni del programma (`-headless`, `-frames`, `-sound`, `-soundrecord`) vanno prima del primo `+`.
+Le opzioni del programma (`-headless`, `-frames`, `-guievents`, `-events`, `-sound`, `-soundrecord`) vanno prima del primo `+`; `-events` e `-guievents` non vanno insieme.
 
 Comando del gioco per le prove: `damage <nome dell'entita'> <danno>` (come `Cmd_Damage_f`: `damage_moverCrush` scalato
 dal numero, dal mondo; serve il giocatore). Con `wait` si sceglie il fotogramma, per esempio
@@ -232,3 +233,42 @@ Senza comandi la riga dice 0 (nessuno spara su `mars_city1`, anche nel C++); con
 **Il corpo a corpo (2026-12-24, #255, T8)**: lo stesso esempio dello zombi (Win32) ora da' `damage: 4 hits, 56 health`, `4 damage kicks, largest kick 12.96 degrees`, `player physics: origin (1350.30 -1458.72 0.25), ..., travelled 132.34, ..., health 44` e `ai t4_zombie: state state_Combat, enemy player1, move 1, 326.05 from the enemy at the spawn and 49.71 now (origin 1300.90 -1464.24 0.25), 0 projectiles launched`, 4 avvisi (non c'e' piu' `testMeleeAttack`); quello della sentinella le stesse righe `ai` e `projectiles` di T4, 4 avvisi invece di 5 (`lookAt` e `canReachEntity` portati, compare `getReachableEntityPosition`). 600 e 6100 fotogrammi senza comandi come prima. Dettagli in `IdTech4\D3Game\CLAUDE.md`, sezione T8.
 
 **HUD del giocatore (2026-12-24, #255, T20)**: in coda al riepilogo tre righe sull'HUD del giocatore locale (`guis/hud.gui`, letto dal gestore delle gui dell'HUD e disegnato nel gui model dopo ogni fotogramma, senza GL): `hud: <gui>, drawn <n> frames (cursor <n>), not drawn <n> (camera <n>, no weapon <n>, spectator <n>, g_showHud <n>); the last redraw sent <n> quads, the gui model <n> surfaces, <n> vertexes, <n> indexes; <n> pickups shown, <n> queued; <n> gui warnings`, `hud shows: health .., armor .., stamina .., heart rate .., ammo '..' of '..' (clips '..'), weapon icon '..', weapons <stati di weapon0..11>, location '..'; window MPHealth says '..'` (lo stato che le finestre leggono e il testo della finestra della salute all'ultimo disegno) e `hud events: <evento> x<n>, ...`. Su `mars_city1` con 600 fotogrammi l'HUD si disegna nei 94 fotogrammi prima dell'intro (506 saltati sotto la camera, come nel C++): `health 100, armor 0, stamina 100`, icona dei pugni, `MPHealth says '100'`; le righe di prima sono identiche a quelle della base `37ee8203b`. Con `-frames 6400 ... +map game/mars_city1 +wait 5850 +spawn monster_zombie_maint +give weapon_pistol +wait 200 +damage player1 7`: `drawn 693 frames`, `health 94` (il danno di 7 meno la protezione dinamica), `ammo '12' of '48' (clips '5')`, icona della pistola, `weapons 120000000000`, `MPHealth says '94'`, eventi `newWeapon x1`, `ammoPulse x1`, `itemPickup1 x1` (il nome delle munizioni). In entrambe le corse le righe di prima sono identiche a quelle della base `37ee8203b` (le tre righe sono in piu'); Win32 e Win64 danno le stesse righe dell'HUD (il resto differisce solo negli aggiornamenti del mondo di rendering, differenza gia' nota). Lo zombi messo con `spawn` non attacca: il corpo a corpo dell'IA non e' portato (il danno dello zombi e' provato dal test `D3Game.MarsCityHud`, vedi `IdTech4\D3Game\CLAUDE.md`, sezione "HUD del giocatore"). Queste cifre sono state misurate prima dell'unione con il corpo a corpo (T8): dopo l'unione lo zombi attacca e le cifre di salute di questo esempio cambiano.
+
+## Menu principale e sessione (`-guievents`, T14, 2026-12-24, #255)
+
+Senza comandi `+` diversi da `+set` il motore apre il menu principale (`StartMenu( true )`, come il gioco vero): `guis/mainmenu.gui` e' letto, disegnato a ogni fotogramma sul gui model 2D del renderer (senza OpenGL) e riceve gli eventi. In `-headless` gli eventi vengono da uno script:
+
+```
+Doom3.exe -headless -frames 700 -guievents "30 press ESCAPE; 60 click NewGameBtnText; 120 click NGBtnText3; 400 press ESCAPE" +set fs_basepath <cartella> +set fs_savepath <cartella>
+```
+
+| Azione (dopo il numero del fotogramma, da 1) | Eventi |
+|---|---|
+| `press <tasto>` | tasto giu' e su (nomi di `bind`: `ESCAPE`, `ENTER`, `MOUSE1`... o il numero) |
+| `key <tasto> 0\|1` | un tasto su o giu' |
+| `mouse <dx> <dy>` | movimento relativo del cursore della gui |
+| `char <codice>` | un carattere |
+| `click <finestra>` | il cursore al centro della finestra della gui attiva, poi `MOUSE1` giu' e su; una finestra che non c'e' e' contata e non fa nulla |
+
+Con `-guievents` girano sempre tutti i fotogrammi; alla fine (o al `quit` del menu) il programma stampa il resoconto della sessione e, se c'e' una partita, il riepilogo di sempre:
+
+```
+session: <idle|loading|in game>, map <mappa|none>, active gui <gui|none>, <n> game frames, <n> screen updates
+session skill: g_skill <n>                      (solo con il gioco caricato)
+session events: <n> events from the script at frame <n>, <n> clicks on windows not found[: <finestre>]
+session command of a gui: <com_frameNumber> <gui>: <comando>          (uno per comando dato alla sessione)
+session sounds: <n> menu sounds asked (last <shader>), the menu sound world is playing|is not playing
+session screen: <cosa>: <n> updates, <n> quads; the last: <n> quads, <n> surfaces, <n> vertexes, <n> indexes, <n> materials, digest <fnv>
+session gui warnings: <n> (<distinti>)          (poi i primi 5)
+the menu quit the program in frame <n>          (solo dopo un quit)
+```
+
+`<cosa>` e' `gui <file>` (gui attiva), `loading <file>` (gui di caricamento della mappa: 20 disegni con `map_loading` da 0 a 0,95; nel C++ `PacifierUpdate` la fa avanzare con i byte letti durante il caricamento, qui no, quindi sono sempre 20), `game` (partita: la vista del gioco non e' del menu), `console`. L'impronta e' FNV-1a del gui model dell'ultimo disegno (materiale, colore, posizioni e coordinate di texture in centesimi, colori dei vertici, indici).
+
+Su `mars_city1` (Win32 e Win64 uguali, righe `session` identiche, impronte comprese):
+
+- **Nuova partita a difficolta' 2**: l'esempio qui sopra con in coda `; 450 press ESCAPE; 480 press ESCAPE; 540 press ESCAPE` da' `startgame game/mars_city1` al fotogramma 268 (2400 ms dopo il clic, l'animazione `AnimNewGame`), `session skill: g_skill 2`, 20 disegni di `guis/map/mars_city1.gui`, l'intro (`guis/intro.gui`) fino all'ESC del fotogramma 400 (`startgame` dell'intro), poi la partita. L'ESC del fotogramma 450 apre il menu in partita (`inGame 1`, musica `guisounds_menuingame`), quello del 480 lo chiude (`close` dell'`onESC` del menu) e la partita riprende; quello del 540, durante la cinematica d'apertura, la salta (`idPlayer::HandleESC`: `game time` 95408 ms dopo 271 fotogrammi di gioco su 700). Il salto attiva i personaggi delle cinematiche: `warnings: 2` (in piu' `idAI: the cinematics ('num_cinematics') are not ported`, del gioco). Con la difficolta' 1 (`NGBtnText2`) e senza ESC in partita il riepilogo ha `entities: 2056` come con `+map`.
+- **Esci**: `-frames 300 -guievents "30 press ESCAPE; 60 click ExitBtnText; 120 click QOSYesBtnText"` da' `quit` al fotogramma 143 (400 ms dopo il clic) e `the menu quit the program in frame 144`, codice 0.
+- `NGBtnText4` (incubo) e' bloccato come nel gioco (`g_nightmare 0`: `play guisounds_error`).
+
+Gli avvisi delle gui della sessione (48 distinti su `mainmenu.gui`: finestre legate a cvar del motore che le gui non vedono, `references undefined cvar`) vanno nel loro log, non nella riga `warnings:`. **Non portati**: salvataggi e caricamenti, opzioni, multigiocatore, CD key, finestre di messaggio, menu di riavvio dopo la morte, il suono dei menu (solo contato), la console. Una corsa con `+map` ha l'uscita di prima (provato riga per riga contro l'eseguibile di `1b43aa558`). `-guievents` non si usa insieme a `-events` (codice 2): gli eventi vengono da una sola sorgente; con `-events` un ESC registrato apre il menu come qui.

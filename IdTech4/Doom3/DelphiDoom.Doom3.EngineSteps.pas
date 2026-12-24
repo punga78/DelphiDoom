@@ -1,4 +1,4 @@
-﻿{******************************************************************************}
+{******************************************************************************}
 {                                                                              }
 {  DelphiDoom: Doom 3 headless program - the steps of idCommon::Init           }
 {                                                                              }
@@ -61,6 +61,7 @@ type
     FHudGuis: TD3HudGuis;
     FHudGuisRef: ID3HudGuis;
     procedure MapCommand(const AArgs: TIdCmdArgs);
+    procedure DisconnectCommand(const AArgs: TIdCmdArgs);
     procedure DamageCommand(const AArgs: TIdCmdArgs);
     procedure ScriptCommand(const AArgs: TIdCmdArgs);
     procedure GiveCommand(const AArgs: TIdCmdArgs);
@@ -91,7 +92,7 @@ type
     procedure InitSIMD;
     /// <summary>Registers the cvars of the engine</summary>
     procedure RegisterStaticVars;
-    /// <summary>Registers the command <c>map</c></summary>
+    /// <summary>Registers the commands <c>map</c>, <c>disconnect</c> and those of the game</summary>
     procedure InitCommands;
     /// <summary>Nothing: the dictionary is not ported</summary>
     procedure InitLanguageDict;
@@ -121,6 +122,8 @@ const
   SSkipParticles = 'r_skipParticles';
   SMapCommand = 'map';
   SMapDescription = 'loads a map';
+  SDisconnectCommand = 'disconnect';
+  SDisconnectDescription = 'disconnects from a game';
   SMapFolder = 'maps/';
   SMapExtension = '.map';
   SCantFindMap = 'Can''t find map %s';
@@ -182,6 +185,13 @@ begin
   FSession.Map(AnsiString(SMapFolder + LName));
 end;
 
+procedure TD3EngineSteps.DisconnectCommand(const AArgs: TIdCmdArgs);
+begin
+  // Session_Disconnect_f: stop, then the main menu
+  if Assigned(FSession) then
+    FSession.Disconnect;
+end;
+
 procedure TD3EngineSteps.DamageCommand(const AArgs: TIdCmdArgs);
 begin
   // a command of the game: nothing while there is no game
@@ -228,6 +238,7 @@ end;
 procedure TD3EngineSteps.InitCommands;
 begin
   FCommands.AddCommand(SMapCommand, MapCommand, CMD_FL_SYSTEM, SMapDescription);
+  FCommands.AddCommand(SDisconnectCommand, DisconnectCommand, CMD_FL_SYSTEM, SDisconnectDescription);
   FCommands.AddCommand(TD3DamageCommand.CommandName, DamageCommand, CMD_FL_GAME or CMD_FL_CHEAT,
     TD3DamageCommand.CommandDescription);
   FCommands.AddCommand(TD3ScriptCommand.CommandName, ScriptCommand, CMD_FL_GAME or CMD_FL_CHEAT,
