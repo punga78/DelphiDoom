@@ -11,6 +11,7 @@
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Q3Host.Bot.Bsp;
+{$I DelphiDoom.Q3Host.inc}
 
 interface
 
@@ -31,7 +32,8 @@ type
   strict private
     FWorld: TQ3GameWorld;
     FClipMap: IQ3HostClipMap;
-    FMemory: IQvmMemory;
+    // the machine holds its host, which holds the bot library and this object: no reference back
+    [weak] FMemory: IQvmMemory;
     function Memory: IQvmMemory;
     class function Convert(const ATrace: TQ3Trace): TAasBspTrace; static;
   public
@@ -82,7 +84,9 @@ end;
 
 procedure TQ3BotBsp.Attach(const AMemory: IQvmMemory);
 begin
-  FMemory := AMemory;
+  // every call of the bot library attaches: a weak assignment takes a lock, only for a new module
+  if Pointer(FMemory) <> Pointer(AMemory) then
+    FMemory := AMemory;
 end;
 
 function TQ3BotBsp.Memory: IQvmMemory;
