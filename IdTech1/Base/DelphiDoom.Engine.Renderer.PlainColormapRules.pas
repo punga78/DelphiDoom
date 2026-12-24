@@ -31,7 +31,7 @@ type
     function BaseZLight: Pointer; override;
     /// <summary>scalelight</summary>
     function BaseScaleLight: Pointer; override;
-    /// <summary>The view ends at SB_Y</summary>
+    /// <summary>The view ends at SB_Y (IEngineRendererRuleSteps.ViewHeights)</summary>
     procedure ViewHeights(out AFullViewHeight, ABlockBase, ABlockDivisor: Integer); override;
     /// <summary>colormaps</summary>
     function FixedColormapBase: PByteArray; override;
@@ -40,9 +40,6 @@ type
 implementation
 
 uses
-{$IFDEF OPENGL}
-  doomdef,
-{$ENDIF}
   r_data,
   r_main,
   v_video,
@@ -76,15 +73,7 @@ end;
 
 procedure TRendererPlainColormapRules.ViewHeights(out AFullViewHeight, ABlockBase, ABlockDivisor: Integer);
 begin
-{$IFDEF OPENGL}
-  AFullViewHeight := trunc(SB_Y * TGameDefState.SCREENHEIGHT / 200);
-  ABlockBase := trunc(SB_Y * TGameDefState.SCREENHEIGHT / 2000);
-  ABlockDivisor := 1;
-{$ELSE}
-  AFullViewHeight := TVideoRoutines.V_PreserveY(SB_Y);
-  ABlockBase := TVideoRoutines.V_PreserveY(SB_Y);
-  ABlockDivisor := 10;
-{$ENDIF}
+  RendererSteps.ViewHeights(SB_Y, AFullViewHeight, ABlockBase, ABlockDivisor);
 end;
 
 function TRendererPlainColormapRules.FixedColormapBase: PByteArray;

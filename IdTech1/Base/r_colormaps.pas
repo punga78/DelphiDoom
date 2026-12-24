@@ -39,7 +39,8 @@ uses
   r_diher,
   r_main,
   DelphiDoom.Palette.Intf,
-  DelphiDoom.Engine.Palette.Intf;
+  DelphiDoom.Engine.Palette.Intf,
+  DelphiDoom.Engine.Renderer.ColormapSteps.Intf;
 
 type
   // stile-ok: S06 historical name, shared with the renderer and the savegames
@@ -73,9 +74,13 @@ type
   /// </summary>
   TRendererColormaps = class sealed // stile-ok: S05 record storici della unit
   public
-    /// <summary>Takes the colormap services of the composition root</summary>
+    /// <summary>
+    ///   Takes the colormap services of the composition root; AColormapSteps keeps what the renderer of
+    ///   the program needs of the palette of each custom colormap
+    /// </summary>
     class procedure R_ConfigureCustomColormaps(const APreparer: IColormapPreparer;
-      const APalette: IEngineDefaultPalette; const ALightTables: ILightTableCalculator); static;
+      const APalette: IEngineDefaultPalette; const ALightTables: ILightTableCalculator;
+      const AColormapSteps: IEngineRendererColormapSteps); static;
     /// <summary>Loads the custom colormaps of the WADs</summary>
     class procedure R_InitCustomColormaps; static;
     /// <summary>Frees the custom colormaps</summary>
@@ -123,6 +128,7 @@ type
       colormap_preparer: IColormapPreparer = nil;
       default_palette: IEngineDefaultPalette = nil;
       light_tables: ILightTableCalculator = nil;
+      colormap_steps: IEngineRendererColormapSteps = nil;
   end;
 
 //==============================================================================
@@ -131,11 +137,13 @@ type
 //
 //==============================================================================
 class procedure TRendererColormaps.R_ConfigureCustomColormaps(const APreparer: IColormapPreparer;
-  const APalette: IEngineDefaultPalette; const ALightTables: ILightTableCalculator);
+  const APalette: IEngineDefaultPalette; const ALightTables: ILightTableCalculator;
+  const AColormapSteps: IEngineRendererColormapSteps);
 begin
   TRendererColormapsData.colormap_preparer := APreparer;
   TRendererColormapsData.default_palette := APalette;
   TRendererColormapsData.light_tables := ALightTables;
+  TRendererColormapsData.colormap_steps := AColormapSteps;
 end;
 
 //==============================================================================
@@ -155,7 +163,8 @@ var
   LRowColors: TArray<Cardinal>;
   LMaps: integer;
 begin
-  if not Assigned(TRendererColormapsData.colormap_preparer) or not Assigned(TRendererColormapsData.default_palette) or not Assigned(TRendererColormapsData.light_tables) then
+  if not Assigned(TRendererColormapsData.colormap_preparer) or not Assigned(TRendererColormapsData.default_palette) or
+    not Assigned(TRendererColormapsData.light_tables) or not Assigned(TRendererColormapsData.colormap_steps) then
     I_Error('R_InitCustomColormaps(): the colormap services are not configured (ComposeEngine was not called)');
 
   SetLength(LNames, TWadRoutines.W_NumLumps);
@@ -193,13 +202,11 @@ begin
       LRowColors := TRendererColormapsData.colormap_preparer.RowColors(LBytes, 0, LColors);
       for LEntry := 0 to 255 do
         TRendererColormapsState.customcolormaps[LIndex].basepal[LEntry] := LRowColors[LEntry];
-{$IFDEF OPENGL}
-      TRendererDiher.R_GetColormapFogColors(TRendererColormapsState.customcolormaps[LIndex].fog_r,
-        TRendererColormapsState.customcolormaps[LIndex].fog_g, TRendererColormapsState.customcolormaps[LIndex].fog_b, TRendererColormapsState.customcolormaps[LIndex].fog_density,
-        @TRendererColormapsState.customcolormaps[LIndex].basepal);
-{$ELSE}
-      TRendererDiher.R_CreateDiherTable(@TRendererColormapsState.customcolormaps[LIndex].dihertable, @TRendererColormapsState.customcolormaps[LIndex].basepal);
-{$ENDIF}
+      // the dither table (software) or the fog (OpenGL) of the palette of the colormap
+      TRendererColormapsData.colormap_steps.PrepareCustomColormap(@TRendererColormapsState.customcolormaps[LIndex].basepal,
+        @TRendererColormapsState.customcolormaps[LIndex].dihertable, TRendererColormapsState.customcolormaps[LIndex].fog_r,
+        TRendererColormapsState.customcolormaps[LIndex].fog_g, TRendererColormapsState.customcolormaps[LIndex].fog_b,
+        TRendererColormapsState.customcolormaps[LIndex].fog_density);
     end;
   end;
 end;

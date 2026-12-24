@@ -13,12 +13,15 @@ unit DelphiDoom.Engine.Renderer.Rules;
 interface
 
 uses
+  // first: d_delphi declares PByteArray too, and the last unit wins
+  System.SysUtils,
   d_delphi,
   d_player,
   w_wad,
   DelphiDoom.TextureDefs.Intf,
   DelphiDoom.Palette.Intf,
-  DelphiDoom.Engine.Renderer.Rules.Intf;
+  DelphiDoom.Engine.Renderer.Rules.Intf,
+  DelphiDoom.Engine.Renderer.RuleSteps.Intf;
 
 type
   /// <summary>
@@ -26,7 +29,14 @@ type
   ///   The colormaps are left to the two families (with and without the custom colormaps)
   /// </summary>
   TRendererBaseRules = class abstract(TInterfacedObject, IRendererGameRules)
+  strict private
+    FRendererSteps: IEngineRendererRuleSteps;
+  strict protected
+    /// <summary>What the rules ask the renderer of the program (issue #252)</summary>
+    property RendererSteps: IEngineRendererRuleSteps read FRendererSteps;
   public
+    /// <summary>ARendererSteps is the part that depends on the renderer: EArgumentNilException if nil</summary>
+    constructor Create(const ARendererSteps: IEngineRendererRuleSteps);
     /// <summary>A warning, and NULLA0 instead of the patch</summary>
     procedure ReportMissingPatch(const APatchName: string; var APatchLump: Integer); virtual;
     /// <summary>ADefault</summary>
@@ -83,6 +93,14 @@ uses
   r_sky;
 
 { TRendererBaseRules }
+
+constructor TRendererBaseRules.Create(const ARendererSteps: IEngineRendererRuleSteps);
+begin
+  inherited Create;
+  if not Assigned(ARendererSteps) then
+    raise EArgumentNilException.Create('ARendererSteps');
+  FRendererSteps := ARendererSteps;
+end;
 
 procedure TRendererBaseRules.ReportMissingPatch(const APatchName: string; var APatchLump: Integer);
 begin

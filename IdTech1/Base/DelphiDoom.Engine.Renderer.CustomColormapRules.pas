@@ -13,10 +13,14 @@ unit DelphiDoom.Engine.Renderer.CustomColormapRules;
 interface
 
 uses
+  // first: d_delphi declares PByteArray too, and the last unit wins
+  System.SysUtils,
   d_delphi,
   d_player,
   w_wad,
-  DelphiDoom.Engine.Renderer.Rules;
+  DelphiDoom.Engine.Renderer.Rules,
+  DelphiDoom.Engine.Renderer.RuleSteps.Intf,
+  DelphiDoom.Engine.Renderer.ColormapSteps.Intf;
 
 type
   /// <summary>
@@ -27,9 +31,14 @@ type
   strict private
     // the colormap of the last frame: -2 is none yet
     FLastColormap: Integer;
+    FColormapSteps: IEngineRendererColormapSteps;
   public
-    /// <summary>No custom colormap chosen yet</summary>
-    constructor Create;
+    /// <summary>
+    ///   No custom colormap chosen yet. AColormapSteps is what the renderer does when the colormap of the
+    ///   view changes: EArgumentNilException if nil
+    /// </summary>
+    constructor Create(const ARendererSteps: IEngineRendererRuleSteps;
+      const AColormapSteps: IEngineRendererColormapSteps);
     /// <summary>Copies the COLORMAP in def_colormaps</summary>
     procedure StoreBaseColormaps(const ABytes: Pointer; const ALength: Integer); override;
     /// <summary>A custom colormap has that name</summary>
@@ -70,9 +79,13 @@ uses
 
 { TRendererCustomColormapRules }
 
-constructor TRendererCustomColormapRules.Create;
+constructor TRendererCustomColormapRules.Create(const ARendererSteps: IEngineRendererRuleSteps;
+  const AColormapSteps: IEngineRendererColormapSteps);
 begin
-  inherited Create;
+  inherited Create(ARendererSteps);
+  if not Assigned(AColormapSteps) then
+    raise EArgumentNilException.Create('AColormapSteps');
+  FColormapSteps := AColormapSteps;
   FLastColormap := -2;
 end;
 
@@ -136,9 +149,7 @@ begin
       TRendererMain.zlight := @TRendererColormapsState.customcolormap.zlight;
       TRendererMain.scalelight := @TRendererColormapsState.customcolormap.scalelight;
       TRendererData.colormaps := TRendererColormapsState.customcolormap.colormap;
-{$IFNDEF OPENGL}
-      TVideoRoutines.V_CalcColorMapPalette;
-{$ENDIF}
+      FColormapSteps.ColormapChanged;
       FLastColormap := LColormap;
       TRendererHires.recalctables32needed := true;
     end;
@@ -151,9 +162,7 @@ begin
       TRendererMain.zlight := @TRendererMain.def_zlight;
       TRendererMain.scalelight := @TRendererMain.def_scalelight;
       TRendererData.colormaps := TRendererData.def_colormaps;
-{$IFNDEF OPENGL}
-      TVideoRoutines.V_CalcColorMapPalette;
-{$ENDIF}
+      FColormapSteps.ColormapChanged;
       FLastColormap := LColormap;
       TRendererHires.recalctables32needed := true;
     end;
