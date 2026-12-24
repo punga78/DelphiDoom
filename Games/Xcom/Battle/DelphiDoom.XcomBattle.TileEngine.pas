@@ -203,13 +203,12 @@ type
 implementation
 
 uses
-  DelphiDoom.XcomBattle.ExplosionState;
+  DelphiDoom.XcomBattle.ExplosionState, DelphiDoom.XcomMod.Areas;
 
 const
   SBlockageNeedsObject = 'Xcom: the blockage of a direction needs the object of the tile';
   SVoxelOutsideLoft = 'Xcom: a voxel is outside the LOFT data (unit %d loft %d of %d)';
   HEIGHT_FROM_CENTER: array[0..10] of Integer = (0, -2, 2, -4, 4, -6, 6, -8, 8, -12, 12);
-  PI_VALUE: Double = 3.14159265358979323846;
 
 { TXcomTileEngine }
 
@@ -1415,8 +1414,8 @@ begin
     Exit(V_EMPTY);
   LFi := ArcCos(Double(ATarget.Z - AOrigin.Z) / LRo);
   LTe := ArcTan2(Double(ATarget.Y - AOrigin.Y), Double(ATarget.X - AOrigin.X));
-  LTe := LTe + (ADelta.X / LRo) / 2 * PI_VALUE;
-  LFi := LFi + ((ADelta.Z + ADelta.Y) / LRo) / 14 * PI_VALUE * ACurvature;
+  LTe := LTe + (ADelta.X / LRo) / 2 * XCOM_PI;
+  LFi := LFi + ((ADelta.Z + ADelta.Y) / LRo) / 14 * XCOM_PI * ACurvature;
   LZa := Sqrt(LRo) * ACurvature;
   LZk := 4.0 * LZa / LRo / LRo;
   LX := AOrigin.X;
@@ -2368,10 +2367,10 @@ begin
       begin
         // Deg2Rad returns a double and sin/cos take one: the angle is rounded to 53 bits before the x87 function
         // (the sine of 330 degrees is on the boundary of a tile, so the last bit decides the tile)
-        LAngle := LTe * PI_VALUE / 180.0;
+        LAngle := LTe * XCOM_PI / 180.0;
         LCosTe := Cos(LAngle);
         LSinTe := Sin(LAngle);
-        LAngle := LFi * PI_VALUE / 180.0;
+        LAngle := LFi * XCOM_PI / 180.0;
         LSinFi := Sin(LAngle);
         LCosFi := Cos(LAngle);
         LOrigin := FSave.TileAt(CenterPosition);
