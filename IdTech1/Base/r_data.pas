@@ -869,9 +869,7 @@ begin
     LTexture.width := LTexdef.Width;
     LTexture.height := LTexdef.Height;
     LTexture.patchcount := Length(LTexdef.Patches);
-{$IFNDEF OPENGL}
     LTexture.texture32 := nil;
-{$ENDIF}
     _SetTextureName(LTexture, LTexdef.Name);
 
     LPatch := @LTexture.patches[0];
@@ -918,9 +916,7 @@ begin
       LTexture.width := LTexdef.Width;
       LTexture.height := LTexdef.Height;
       LTexture.patchcount := 1;
-{$IFNDEF OPENGL}
       LTexture.texture32 := nil;
-{$ENDIF}
       _SetTextureName(LTexture, LTexdef.Name);
 
       LPatch := @LTexture.patches[0];

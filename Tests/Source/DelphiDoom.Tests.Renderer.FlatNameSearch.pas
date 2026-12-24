@@ -33,7 +33,8 @@ type
         Lump: Integer;
         Size: Integer;
       end;
-      /// <summary>Stands for flat_t of the OpenGL renderer: no pointer</summary>
+      /// <summary>Stands for a flat record with no pointer (flat_t of the OpenGL renderer before
+      ///   issue #252 declared flat32 in both renderers)</summary>
       TFakeGlFlat = packed record
         Name: array[0..7] of AnsiChar;
         Width: SmallInt;
