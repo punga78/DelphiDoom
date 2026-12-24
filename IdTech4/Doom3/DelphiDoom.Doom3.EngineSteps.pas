@@ -30,7 +30,7 @@ uses
   DelphiDoom.Console.CVar.Intf, DelphiDoom.D3Host.Intf, DelphiDoom.D3Host.Lifecycle.Intf,
   DelphiDoom.D3Host.Session, DelphiDoom.D3Game.Composition, DelphiDoom.Doom3.CVars,
   DelphiDoom.Doom3.DeclSubsystem, DelphiDoom.Doom3.EngineLinks, DelphiDoom.Doom3.EngineSound,
-  DelphiDoom.D3Game.SysCmds.Script;
+  DelphiDoom.D3Game.SysCmds.Script, DelphiDoom.D3Game.Usercmds.Intf;
 
 type
   /// <summary>
@@ -55,6 +55,7 @@ type
     FGame: TD3GameComposition;
     FSound: TD3EngineSound;
     FScriptCommand: TD3ScriptCommand;
+    FUsercmds: ID3UsercmdSource;
     procedure MapCommand(const AArgs: TIdCmdArgs);
     procedure DamageCommand(const AArgs: TIdCmdArgs);
     procedure ScriptCommand(const AArgs: TIdCmdArgs);
@@ -72,6 +73,11 @@ type
     destructor Destroy; override;
     /// <summary>The session of the <c>map</c> command and the printer of its messages</summary>
     procedure Attach(const ASession: TD3Session; const APrinter: ID3Printer);
+    /// <summary>
+    ///   The usercmds that the game built by <c>LoadGameDLL</c> gives its player (the usercmd generator of the
+    ///   session); nil (the default) leaves the synthetic ones of <c>testUsercmd</c>
+    /// </summary>
+    procedure UseUsercmds(const ASource: ID3UsercmdSource);
     /// <summary>The game (nil before <c>LoadGameDLL</c> and after <c>UnloadGameDLL</c>)</summary>
     property Game: TD3GameComposition read FGame;
     { ID3StartupSteps }
@@ -145,6 +151,11 @@ procedure TD3EngineSteps.Attach(const ASession: TD3Session; const APrinter: ID3P
 begin
   FSession := ASession;
   FPrinter := APrinter;
+end;
+
+procedure TD3EngineSteps.UseUsercmds(const ASource: ID3UsercmdSource);
+begin
+  FUsercmds := ASource;
 end;
 
 procedure TD3EngineSteps.MapCommand(const AArgs: TIdCmdArgs);
@@ -244,7 +255,7 @@ begin
   // volumes (the warnings of the silhouette edges are DWarning, printed only in developer mode: not here); the game
   // presents its entities to the render world after every frame, with the render models of its MD5 meshes
   FGame := TD3GameComposition.Create(FFiles, FLog, FDeclarations.Manager, FCVars, nil, LSoundWorld,
-    TD3RenderModelFactory.CreateSurfaceCleanup(nil), TD3Md5RenderModels.Create(nil));
+    TD3RenderModelFactory.CreateSurfaceCleanup(nil), TD3Md5RenderModels.Create(nil), FUsercmds);
   // renderModelManager->FindModel of a .prt name: the particle systems the game presents (func_emitter...); the
   // message of a table that cannot be integrated is not printed (the original prints it for every particle)
   if Supports(FGame.Game.RenderWorld, ID3RenderModelResolution, LResolution) then

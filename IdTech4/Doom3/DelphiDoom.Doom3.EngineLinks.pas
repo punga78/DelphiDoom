@@ -2,7 +2,13 @@
 {                                                                              }
 {  DelphiDoom: Doom 3 headless program - the late links of the composition     }
 {                                                                              }
-{  Licensed under the GNU General Public License, version 2 or later           }
+{  ProcessEvent and LoadMap port a few lines of framework\Session.cpp          }
+{  (idSessionLocal::ProcessEvent, ExecuteMapChange) of the Doom 3 GPL Source   }
+{  Code (id Software), Copyright (C) 1999-2011 id Software LLC, a ZeniMax      }
+{  Media company: this unit is therefore available under the GNU General       }
+{  Public License, version 3 or (at your option) any later version, with the   }
+{  additional terms of the Doom 3 Source Code License                          }
+{  (Reference\doom3\COPYING.txt). The repository as a whole is GPL v2 or later.}
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Doom3.EngineLinks;
@@ -13,14 +19,16 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.D3Host.Types, DelphiDoom.D3Host.Intf, DelphiDoom.D3Host.Session.Intf,
-  DelphiDoom.D3Host.Session, DelphiDoom.D3Host.KeyInput, DelphiDoom.D3Host.Lifecycle,
+  DelphiDoom.D3Host.Session, DelphiDoom.D3Host.KeyInput, DelphiDoom.D3Host.Lifecycle, DelphiDoom.D3Host.Input.Intf,
   DelphiDoom.D3Game.Composition;
 
 type
   /// <summary>
   ///   What <c>idCommon</c> and the session need before it exists: the shutdown of the life cycle, the key states,
-  ///   <c>session->Stop</c>, and the loader and runner of the game that is loaded. The targets are not owned and are
-  ///   set by the composition root.
+  ///   <c>session->Stop</c>, the loader and runner of the game that is loaded, and the parts of
+  ///   <c>idSessionLocal</c> that touch the input: the bindings of the keys pressed in game (<c>ProcessEvent</c>) and
+  ///   the reset of the usercmd generator around a map load (<c>ExecuteMapChange</c>). The targets are not owned and
+  ///   are set by the composition root.
   /// </summary>
   TD3EngineLinks = class(TInterfacedObject, ID3CommonLifecycle, ID3KeyTracker, ID3CommonSession, ID3MapLoader,
     ID3GameRunner, ID3SessionCommandSource)
@@ -29,10 +37,13 @@ type
     FKeys: TD3KeyInput;
     FSession: TD3Session;
     FGame: TD3GameComposition;
+    FUsercmd: ID3UsercmdGenerator;
     function LoadedGame: TD3GameComposition;
   public
     /// <summary>The life cycle, the keys and the session (nil to detach)</summary>
     procedure Attach(const ALifecycle: TD3Lifecycle; const AKeys: TD3KeyInput; const ASession: TD3Session);
+    /// <summary>The usercmd generator that a map load resets (nil to detach)</summary>
+    procedure SetUsercmd(const AUsercmd: ID3UsercmdGenerator);
     /// <summary>The game that is loaded (nil when there is none)</summary>
     procedure SetGame(const AGame: TD3GameComposition);
     { ID3CommonLifecycle }
@@ -48,10 +59,16 @@ type
     procedure UpdateScreen;
     /// <summary>Nothing: there is no screen</summary>
     procedure PacifierUpdate;
-    /// <summary>Nothing: there are no menus</summary>
+    /// <summary>
+    ///   In game, the binding of a key that goes down runs (<c>idKeyInput::ExecKeyBinding</c>); escape, which opens
+    ///   the menu, and every event out of game (the console takes them) do nothing: menus and console are not there
+    /// </summary>
     procedure ProcessEvent(const AEvent: TD3SysEvent);
     { ID3MapLoader }
-    /// <summary>With the loader of the game; raises if there is no game</summary>
+    /// <summary>
+    ///   With the loader of the game, between <c>usercmdGen->InitForNewMap</c> and <c>usercmdGen->Clear</c>; raises if
+    ///   there is no game
+    /// </summary>
     procedure LoadMap(const AMapName: AnsiString);
     /// <summary>With the loader of the game; harmless with no game</summary>
     procedure UnloadMap;
@@ -65,6 +82,9 @@ type
 
 implementation
 
+uses
+  DelphiDoom.D3Host.Input.Types;
+
 const
   SNoGame = 'no game is loaded';
 
@@ -74,6 +94,11 @@ begin
   FLifecycle := ALifecycle;
   FKeys := AKeys;
   FSession := ASession;
+end;
+
+procedure TD3EngineLinks.SetUsercmd(const AUsercmd: ID3UsercmdGenerator);
+begin
+  FUsercmd := AUsercmd;
 end;
 
 procedure TD3EngineLinks.SetGame(const AGame: TD3GameComposition);
@@ -116,12 +141,22 @@ end;
 
 procedure TD3EngineLinks.ProcessEvent(const AEvent: TD3SysEvent);
 begin
-  // there are no menus that take events
+  // hitting escape anywhere brings up the menu (not ported); if we aren't in a game the console takes the events
+  // (there is none); in game, exec bindings for all key downs
+  if Assigned(FKeys) and Assigned(FSession) and (FSession.Status = TD3SessionState.ssInGame) and
+    (AEvent.EvType = SE_KEY) and (AEvent.EvValue2 = 1) and (AEvent.EvValue <> K_ESCAPE) then
+    FKeys.ExecKeyBinding(AEvent.EvValue);
 end;
 
 procedure TD3EngineLinks.LoadMap(const AMapName: AnsiString);
 begin
+  // for the synchronous networking we needed to roll the angles over from level to level, but now we can just clear
+  // everything
+  if Assigned(FUsercmd) then
+    FUsercmd.InitForNewMap;
   LoadedGame.Loader.LoadMap(AMapName);
+  if Assigned(FUsercmd) then
+    FUsercmd.Clear;
 end;
 
 procedure TD3EngineLinks.UnloadMap;
