@@ -56,6 +56,11 @@ type
     function Delta: Single;
     /// <summary>The part of idAI::Turn without a turn animation, over a frame of the given milliseconds</summary>
     procedure Advance(const AMilliseconds: Integer);
+    /// <summary>
+    ///   The head of idAI::Think: the yaw a rotating pusher gave (<c>deltaViewAngles.yaw</c>) added to the current
+    ///   yaw and to the ideal one
+    /// </summary>
+    procedure AddPushedYaw(const AYaw: Single);
     /// <summary>idAI::Event_AnimTurn: an angle of 0 ends the animated turn</summary>
     procedure BeginAnimTurn(const AAngles: Single);
     /// <summary>The weight of the full turn animation against the one that does not turn</summary>
@@ -160,6 +165,13 @@ begin
   FCurrentYaw := TIdMath.AngleNormalize180(FCurrentYaw + LAmount);
   if Abs(TIdMath.AngleNormalize180(FIdealYaw - FCurrentYaw)) < SNAP_AFTER_TURN then
     FCurrentYaw := FIdealYaw;
+end;
+
+procedure TD3AITurn.AddPushedYaw(const AYaw: Single);
+begin
+  // idAI::Think: current_yaw += deltaViewAngles.yaw (not normalized), the ideal yaw normalized
+  FCurrentYaw := FCurrentYaw + AYaw;
+  FIdealYaw := TIdMath.AngleNormalize180(FIdealYaw + AYaw);
 end;
 
 procedure TD3AITurn.BeginAnimTurn(const AAngles: Single);

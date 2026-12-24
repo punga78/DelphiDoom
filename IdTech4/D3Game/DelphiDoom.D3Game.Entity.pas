@@ -565,6 +565,12 @@ type
     procedure SetAxis(const AAxis: TIdMat3);
     /// <summary>idEntity::SetAngles</summary>
     procedure SetAngles(const AAngles: TIdAngles);
+    /// <summary>
+    ///   idActor::GetDeltaViewAngles as idPush asks it of any entity: zero for an entity that is not an actor
+    /// </summary>
+    function GetDeltaViewAngles: TIdAngles; virtual;
+    /// <summary>idActor::SetDeltaViewAngles: ignored by an entity that is not an actor</summary>
+    procedure SetDeltaViewAngles(const AAngles: TIdAngles); virtual;
     /// <summary>idEntity::IsAtRest</summary>
     function IsAtRest: Boolean;
     /// <summary>
@@ -1506,6 +1512,16 @@ end;
 procedure TD3Entity.SetAngles(const AAngles: TIdAngles);
 begin
   SetAxis(TIdRotationConversions.AnglesToMat(AAngles));
+end;
+
+function TD3Entity.GetDeltaViewAngles: TIdAngles;
+begin
+  Result.Zero;
+end;
+
+procedure TD3Entity.SetDeltaViewAngles(const AAngles: TIdAngles);
+begin
+  // only the actors keep the turn of a rotating pusher
 end;
 
 function TD3Entity.IsAtRest: Boolean;

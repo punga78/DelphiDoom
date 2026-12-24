@@ -77,6 +77,8 @@ type
     /// </summary>
     [Test]
     procedure IlGibConFumoDovrebbeEstrarreUnNumero;
+    [Test]
+    procedure LaPortaNascostaDovrebbeNascondereEPoiMostrareLaCompagna;
   end;
 
 implementation
@@ -408,6 +410,28 @@ begin
   LAfterPlain := FRig.Game.CRandomFloat;
   Assert.AreEqual(Double(LSecond), Double(LAfterSmoke), 0.0, 'one number drawn by the smoke');
   Assert.AreEqual(Double(LFirst), Double(LAfterPlain), 0.0, 'nothing drawn without smoke_gib');
+end;
+
+procedure TTestD3GamePushedBodies.LaPortaNascostaDovrebbeNascondereEPoiMostrareLaCompagna;
+var
+  LDoor, LCompanion: TD3Door;
+begin
+  // idDoor::Hide and idDoor::Show (Mover.cpp): the companion of another team goes with the door, and so do the
+  // clip models
+  Load(DoorText('door3', '-48 300 37', SDoorKeys, 36) + DoorText('door4', '0 -300 37', SDoorKeys, 36));
+  LDoor := Door('door3');
+  LCompanion := Door('door4');
+  LDoor.SetCompanion(LCompanion);
+  LDoor.Hide;
+  Assert.IsTrue(LDoor.IsHidden, 'the door is hidden');
+  Assert.IsTrue(LCompanion.IsHidden, 'the companion is hidden');
+  Assert.IsFalse(LDoor.GetPhysics.GetClipModel.IsEnabled, 'the clip model of the door');
+  Assert.IsFalse(LCompanion.GetPhysics.GetClipModel.IsEnabled, 'the clip model of the companion');
+  LDoor.Show;
+  Assert.IsFalse(LDoor.IsHidden, 'the door is shown');
+  Assert.IsFalse(LCompanion.IsHidden, 'the companion is shown');
+  Assert.IsTrue(LDoor.GetPhysics.GetClipModel.IsEnabled, 'the clip model of the door again');
+  Assert.IsTrue(LCompanion.GetPhysics.GetClipModel.IsEnabled, 'the clip model of the companion again');
 end;
 
 initialization

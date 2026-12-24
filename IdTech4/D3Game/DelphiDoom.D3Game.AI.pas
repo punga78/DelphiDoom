@@ -276,7 +276,7 @@ implementation
 
 uses
   System.SysUtils, System.Generics.Collections, DelphiDoom.D3Game.AIAlert, DelphiDoom.Geometry.Vec3,
-  DelphiDoom.Geometry.Bounds,
+  DelphiDoom.Geometry.Bounds, DelphiDoom.MathCore.Float.Angles,
   DelphiDoom.Models.Anim.Types, DelphiDoom.Models.Anim.Blend.Types,
   DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.ClipConvert, DelphiDoom.Collision.Types,
   DelphiDoom.DoomScript.Types,
@@ -1365,6 +1365,8 @@ end;
 procedure TD3AI.Think;
 var
   LMoveType: TD3MoveType;
+  LPushedYaw: Single;
+  LNoDelta: TIdAngles;
 begin
   // if we are completely closed off from the player, don't do anything at all
   if CheckDormant then
@@ -1374,6 +1376,16 @@ begin
     // clear out the enemy when he dies or is hidden
     if Assigned(FEnemy) then
       FEnemy.CheckEnemyDead;
+    // the turn of a rotating pusher (idPush); the original rebuilds viewAxis from current_yaw at every think, the
+    // port only when the yaw changes here (the turning of AnimMove sets it otherwise)
+    LPushedYaw := DeltaViewAngles.Yaw;
+    LNoDelta.Zero;
+    DeltaViewAngles := LNoDelta;
+    if LPushedYaw <> 0 then
+    begin
+      FTurning.AddPushedYaw(LPushedYaw);
+      SetViewYaw(FTurning.CurrentYaw);
+    end;
     // a cinematic AI plays its next animation when the one on the torso is done; a hidden AI only runs its script
     if FNumCinematics <> 0 then
     begin
@@ -1452,6 +1464,7 @@ var
   LHead: TD3AFAttachment;
   LLength: Integer;
   LModelDeath: AnsiString;
+  LNoVelocity: TIdVec3;
 begin
   // make sure the monster is activated
   if Assigned(FMissile) then
@@ -1507,7 +1520,14 @@ begin
     StartSound(SDeathSound, D3_SND_CHANNEL_VOICE, 0, LLength);
     SetShaderParm(D3_SHADERPARM_TIMEOFFSET, -(Game.GetTime * D3_MS2SEC));
     SetModel(LModelDeath);
-    // the velocity, the rest and the impacts of the monster physics are not ported
+    // the lost soul stops where it died and impulses (explosions) no longer move it
+    if Assigned(FBody) then
+    begin
+      LNoVelocity.Zero;
+      FBody.SetLinearVelocity(LNoVelocity);
+      FBody.PutToRest;
+      FBody.DisableImpact;
+    end;
   end;
 
   SetState(SStateKilled);

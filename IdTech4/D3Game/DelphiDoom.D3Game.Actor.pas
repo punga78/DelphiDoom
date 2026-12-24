@@ -28,7 +28,7 @@ unit DelphiDoom.D3Game.Actor;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.MathCore.Float.Angles,
   DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.AFEntity.Gibbable, DelphiDoom.D3Game.Entity,
   DelphiDoom.D3Game.AFAttachment, DelphiDoom.D3Game.Actor.Anims, DelphiDoom.D3Game.Actor.Script,
   DelphiDoom.D3Game.ActorScripts.Intf, DelphiDoom.D3Game.Animation.Intf, DelphiDoom.D3Game.Intf,
@@ -49,6 +49,7 @@ type
     FTeam: Integer;
     FModelOffset: TIdVec3;
     FViewAxis: TIdMat3;
+    FDeltaViewAngles: TIdAngles;
     FUseCombatBounds: Boolean;
     FFovDot: Single;
     FPainDelay: Integer;
@@ -221,6 +222,15 @@ type
     property ModelOffset: TIdVec3 read FModelOffset;
     /// <summary>idActor::viewAxis: the axis of the physics at the spawn, then the one the mind turns</summary>
     property ViewAxis: TIdMat3 read FViewAxis;
+    /// <summary>
+    ///   idActor::deltaViewAngles: the turn a rotating pusher gave the actor (<c>idPush</c>), added by the mind to its
+    ///   yaw and cleared (<c>idAI::Think</c>)
+    /// </summary>
+    property DeltaViewAngles: TIdAngles read FDeltaViewAngles write FDeltaViewAngles;
+    /// <summary>idActor::GetDeltaViewAngles</summary>
+    function GetDeltaViewAngles: TIdAngles; override;
+    /// <summary>idActor::SetDeltaViewAngles</summary>
+    procedure SetDeltaViewAngles(const AAngles: TIdAngles); override;
     /// <summary>The <c>use_combat_bbox</c> key</summary>
     property UseCombatBounds: Boolean read FUseCombatBounds;
     /// <summary>idActor::fovDot: the cosine of half the <c>fov</c></summary>
@@ -236,7 +246,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.MathCore.Float.Conversions, DelphiDoom.MathCore.Float.Angles,
+  System.SysUtils, DelphiDoom.MathCore.Float.Conversions,
   DelphiDoom.Scanner.IdDict, DelphiDoom.Models.Anim.Animator,
   DelphiDoom.Models.Anim.Types, DelphiDoom.DoomScript.Types, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.AnimatedEntity,
   DelphiDoom.D3Game.AnimState, DelphiDoom.D3Game.Light, DelphiDoom.Models.Anim.Blend.Types,
@@ -1004,6 +1014,16 @@ end;
 procedure TD3Actor.SetViewYaw(const AYaw: Single);
 begin
   FViewAxis := TIdRotationConversions.AnglesToMat(TIdAngles.Create(0, AYaw, 0));
+end;
+
+function TD3Actor.GetDeltaViewAngles: TIdAngles;
+begin
+  Result := FDeltaViewAngles;
+end;
+
+procedure TD3Actor.SetDeltaViewAngles(const AAngles: TIdAngles);
+begin
+  FDeltaViewAngles := AAngles;
 end;
 
 procedure TD3Actor.ScriptError(const AText: AnsiString);

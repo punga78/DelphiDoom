@@ -264,14 +264,18 @@ function TD3GamePushWorld.GetDeltaViewAngles(const AEntity: TObject): TIdAngles;
 begin
   Result.Zero;
   if AEntity is TD3Player then
-    Result := TD3Player(AEntity).View.Angles.DeltaViewAngles;
+    Result := TD3Player(AEntity).View.Angles.DeltaViewAngles
+  else if AEntity is TD3Entity then
+    Result := TD3Entity(AEntity).GetDeltaViewAngles;
 end;
 
 procedure TD3GamePushWorld.SetDeltaViewAngles(const AEntity: TObject; const AAngles: TIdAngles);
 begin
-  // the delta view angles of idActor are only kept by the original (nothing of idAI reads them): not ported
+  // idActor::SetDeltaViewAngles: idAI::Think adds the yaw to current_yaw and ideal_yaw and clears it
   if AEntity is TD3Player then
-    TD3Player(AEntity).View.Angles.SetDeltaViewAngles(AAngles);
+    TD3Player(AEntity).View.Angles.SetDeltaViewAngles(AAngles)
+  else if AEntity is TD3Entity then
+    TD3Entity(AEntity).SetDeltaViewAngles(AAngles);
 end;
 
 procedure TD3GamePushWorld.ClipTranslation(var AResults: TCollisionTrace; const AModel: ID3PushClipModel;

@@ -192,6 +192,10 @@ type
     procedure EnableImpact;
     /// <summary>idPhysics_Monster::DisableImpact: impulses are ignored</summary>
     procedure DisableImpact;
+    /// <summary>idPhysics_Monster::SetLinearVelocity: the velocity, and the body wakes up</summary>
+    procedure SetLinearVelocity(const AVelocity: TIdVec3);
+    /// <summary>idPhysics_Monster::PutToRest: Rest (no velocity, no physics think)</summary>
+    procedure PutToRest;
     { ID3PushBody }
     /// <summary>idPhysics_Actor::IsPushable: not bound to a master</summary>
     function IsPushable: Boolean;
@@ -931,6 +935,17 @@ end;
 procedure TD3PhysicsMonster.DisableImpact;
 begin
   FNoImpact := True;
+end;
+
+procedure TD3PhysicsMonster.SetLinearVelocity(const AVelocity: TIdVec3);
+begin
+  FVelocity := AVelocity;
+  Activate;
+end;
+
+procedure TD3PhysicsMonster.PutToRest;
+begin
+  Rest;
 end;
 
 function TD3PhysicsMonster.IsPushable: Boolean;
