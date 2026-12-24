@@ -36,6 +36,7 @@ type
     FLastAddress: TQ3NetAddressEx;
     FMasterIsIpv6: Boolean;
     FResolves: Boolean;
+    FSendWorks6: Boolean;
     function Header(const AName: AnsiString): TBytes;
   public
     [Setup]
@@ -60,6 +61,8 @@ type
     procedure UnDatagrammaDiAltroTipoNonDovrebbeEssereLetto;
     [Test]
     procedure ILegamiMancantiDovrebberoDareEccezione;
+    [Test]
+    procedure UnMasterIpv6NonRaggiungibileDovrebbeRipiegareSulGetserversIpv4;
   end;
 
 implementation
@@ -71,6 +74,7 @@ begin
   FSentByAddress := TStringList.Create;
   FMasterIsIpv6 := False;
   FResolves := True;
+  FSendWorks6 := True;
   FLan := TQ3LanServers.Create(nil);
   FLanIntf := FLan;
   FIpv4 := TQ3MasterServers.Create(FLan,
@@ -108,10 +112,11 @@ begin
         AAddress.Ip[0] := 10;
       end;
     end,
-    procedure(const AAddress: TQ3NetAddressEx; const AText: AnsiString)
+    function(const AAddress: TQ3NetAddressEx; const AText: AnsiString): Boolean
     begin
       FLastAddress := AAddress;
       FSentByAddress.Add(string(AText));
+      Result := FSendWorks6;
     end, 'Quake3Arena');
 end;
 
@@ -208,6 +213,17 @@ begin
     begin
       TQ3MasterDualServers.Create(nil, nil, nil, nil, nil, nil, '').Free;
     end, EArgumentNilException);
+end;
+
+procedure TTestQ3MasterDualServers.UnMasterIpv6NonRaggiungibileDovrebbeRipiegareSulGetserversIpv4;
+begin
+  FMasterIsIpv6 := True;
+  FSendWorks6 := False;
+  FDual.GlobalServers(['globalservers', '0', '68', 'full'], False);
+  Assert.AreEqual<Integer>(1, FSentByName.Count);
+  Assert.AreEqual('master.quake3arena.com:27950 getservers 68 full', FSentByName[0]);
+  Assert.AreEqual('Requesting servers from the master...'#10, FOutput[0]);
+  Assert.AreEqual<Integer>(1, FOutput.Count, 'announced once');
 end;
 
 end.
