@@ -1435,6 +1435,8 @@ uses
   DelphiDoom.Engine.Script.DllSource in '..\Base\DelphiDoom.Engine.Script.DllSource.pas',
   psi_system in '..\ScriptEngine\psi_system.pas',
   psi_globals in '..\ScriptEngine\psi_globals.pas',
+  DelphiDoom.Ddc.LibraryApi.Intf in '..\..\Framework\Scripting\Ddc\DelphiDoom.Ddc.LibraryApi.Intf.pas',
+  DelphiDoom.Ddc.LibraryApi.Windows in '..\..\Framework\Scripting\Ddc\DelphiDoom.Ddc.LibraryApi.Windows.pas',
   ddc_base in '..\..\Framework\Scripting\Ddc\ddc_base.pas',
   dd_compiler in '..\ScriptEngine\dd_compiler.pas',
   m_smartpointerlist in '..\Base\m_smartpointerlist.pas',

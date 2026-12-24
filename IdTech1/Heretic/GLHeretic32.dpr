@@ -1411,6 +1411,8 @@ uses
   DelphiDoom.Engine.Script.DllSource in '..\Base\DelphiDoom.Engine.Script.DllSource.pas',
   uPSPreProcessor in '..\..\Framework\Scripting\PascalScript\uPSPreProcessor.pas',
   psi_system in '..\ScriptEngine\psi_system.pas',
+  DelphiDoom.Ddc.LibraryApi.Intf in '..\..\Framework\Scripting\Ddc\DelphiDoom.Ddc.LibraryApi.Intf.pas',
+  DelphiDoom.Ddc.LibraryApi.Windows in '..\..\Framework\Scripting\Ddc\DelphiDoom.Ddc.LibraryApi.Windows.pas',
   ddc_base in '..\..\Framework\Scripting\Ddc\ddc_base.pas',
   psi_globals in '..\ScriptEngine\psi_globals.pas',
   p_mobjlist in '..\Base\p_mobjlist.pas',
