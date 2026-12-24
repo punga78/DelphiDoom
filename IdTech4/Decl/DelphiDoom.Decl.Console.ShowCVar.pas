@@ -85,7 +85,7 @@ end;
 
 procedure TDeclShowCVar.Synchronize;
 begin
-  if (FVariable = nil) or not FVariable.IsModified then
+  if (not Assigned(FVariable)) or not FVariable.IsModified then
     Exit;
   FManager.SetShowLevel(FVariable.GetInteger);
   FVariable.ClearModified;

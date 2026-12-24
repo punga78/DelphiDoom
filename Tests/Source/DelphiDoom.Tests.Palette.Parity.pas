@@ -194,14 +194,14 @@ end;
 procedure TTestPaletteParity.TestTranslationBuilderSameAsOld;
 var
   LBuilder: ITranslationBuilder;
-  A: Integer;
-  B: Integer;
+  LA: Integer;
+  LB: Integer;
 begin
   LBuilder := TPaletteFactory.CreateTranslationBuilder(FMatcher);
-  for A := 0 to FIXTURE_COUNT - 1 do
-    for B := 0 to FIXTURE_COUNT - 1 do
-      Check(FGolden, 'translate.' + FixtureName(A) + '.' + FixtureName(B),
-        TPaletteDigest.OfBytes(LBuilder.Build(Fixture(A), Fixture(B))));
+  for LA := 0 to FIXTURE_COUNT - 1 do
+    for LB := 0 to FIXTURE_COUNT - 1 do
+      Check(FGolden, 'translate.' + FixtureName(LA) + '.' + FixtureName(LB),
+        TPaletteDigest.OfBytes(LBuilder.Build(Fixture(LA), Fixture(LB))));
 end;
 
 procedure TTestPaletteParity.TestBestColorSameAsOld;
@@ -210,27 +210,27 @@ const
   HIGHS: array[0..3] of Integer = (255, 239, 0, 100);
 var
   LIndex: Integer;
-  K: Integer;
-  R: Integer;
-  G: Integer;
-  B: Integer;
+  LK: Integer;
+  LR: Integer;
+  LG: Integer;
+  LB: Integer;
   LPalette: TBytes;
   LBytes: TBytes;
 begin
   for LIndex := 0 to FIXTURE_COUNT - 1 do
   begin
     LPalette := Fixture(LIndex);
-    for K := 0 to High(LOWS) do
+    for LK := 0 to High(LOWS) do
     begin
       LBytes := nil;
-      for R := 0 to 5 do
-        for G := 0 to 5 do
-          for B := 0 to 5 do
+      for LR := 0 to 5 do
+        for LG := 0 to 5 do
+          for LB := 0 to 5 do
           begin
             SetLength(LBytes, Length(LBytes) + 1);
-            LBytes[High(LBytes)] := FMatcher.BestColor(R * 51, G * 51, B * 51, LPalette, LOWS[K], HIGHS[K]);
+            LBytes[High(LBytes)] := FMatcher.BestColor(LR * 51, LG * 51, LB * 51, LPalette, LOWS[LK], HIGHS[LK]);
           end;
-      Check(FGolden, Format('best.%s.%d-%d', [FixtureName(LIndex), LOWS[K], HIGHS[K]]),
+      Check(FGolden, Format('best.%s.%d-%d', [FixtureName(LIndex), LOWS[LK], HIGHS[LK]]),
         TPaletteDigest.OfBytes(LBytes));
     end;
   end;
@@ -242,8 +242,8 @@ const
   HIGHS: array[0..2] of Integer = (255, 255, 200);
 var
   LIndex: Integer;
-  K: Integer;
-  P: Integer;
+  LK: Integer;
+  LP: Integer;
   LColors: TArray<Cardinal>;
   LProbe: TArray<Cardinal>;
   LInts: TArray<Integer>;
@@ -253,11 +253,11 @@ begin
   begin
     LColors := TPaletteFixtures.PackedColors(Fixture(LIndex));
     LInts := nil;
-    for K := 0 to High(LOWS) do
-      for P := 0 to High(LProbe) do
+    for LK := 0 to High(LOWS) do
+      for LP := 0 to High(LProbe) do
       begin
         SetLength(LInts, Length(LInts) + 1);
-        LInts[High(LInts)] := FMatcher.FindApproximateIndex(LColors, LProbe[P], LOWS[K], HIGHS[K]);
+        LInts[High(LInts)] := FMatcher.FindApproximateIndex(LColors, LProbe[LP], LOWS[LK], HIGHS[LK]);
       end;
     Check(FGolden, 'approx.' + FixtureName(LIndex), TPaletteDigest.OfIntegers(LInts));
   end;
@@ -278,16 +278,16 @@ const
   FROMS: array[0..4] of Integer = (0, 5, 0, 10, 1);
   TOS: array[0..4] of Integer = (99, 50, 0, 10, 99);
 var
-  K: Integer;
+  LK: Integer;
   LBuffer: TBytes;
   LFixer: IPaletteBufferFixer;
 begin
   LFixer := TPaletteFactory.CreateBufferFixer;
-  for K := 0 to High(FROMS) do
+  for LK := 0 to High(FROMS) do
   begin
     LBuffer := TPaletteFixtures.RandomBytes(55, 100, $FF);
-    LFixer.Fix(LBuffer, FROMS[K], TOS[K]);
-    Check(FGolden, Format('fixbuf.%d-%d', [FROMS[K], TOS[K]]), TPaletteDigest.OfBytes(LBuffer));
+    LFixer.Fix(LBuffer, FROMS[LK], TOS[LK]);
+    Check(FGolden, Format('fixbuf.%d-%d', [FROMS[LK], TOS[LK]]), TPaletteDigest.OfBytes(LBuffer));
   end;
 end;
 
@@ -299,7 +299,7 @@ var
   LPreparer: IColormapPreparer;
   LSource: TBytes;
   LColors: TArray<Cardinal>;
-  K: Integer;
+  LK: Integer;
   LName: string;
   LMap: TBytes;
   LCount: Integer;
@@ -307,10 +307,10 @@ begin
   LPreparer := TPaletteFactory.CreateColormapPreparer;
   LSource := TPaletteFixtures.Colormap(66, 40);
   LColors := TPaletteFixtures.PackedColors(Fixture(0));
-  for K := 0 to High(LENGTHS) do
+  for LK := 0 to High(LENGTHS) do
   begin
-    LName := IntToStr(LENGTHS[K]);
-    LMap := LPreparer.ReplaceZeros(Copy(LSource, 0, LENGTHS[K]), BLACK);
+    LName := IntToStr(LENGTHS[LK]);
+    LMap := LPreparer.ReplaceZeros(Copy(LSource, 0, LENGTHS[LK]), BLACK);
     Check(FGolden, 'colormap.zeros.' + LName, TPaletteDigest.OfBytes(LMap));
     LMap := LPreparer.ExpandRows(LMap, COLORMAP_MIN_ROWS, LCount);
     Check(FGolden, 'colormap.expand.' + LName, TPaletteDigest.OfBytes(LMap));
@@ -330,19 +330,19 @@ var
   LColormap: TBytes;
   LFog: TBytes;
   LData: TFogMapData;
-  F: Integer;
+  LF: Integer;
 begin
   LPreparer := TPaletteFactory.CreateColormapPreparer;
   LColors := TPaletteFixtures.PackedColors(Fixture(0));
   LColormap := LPreparer.ReplaceZeros(TPaletteFixtures.Colormap(77, 34), BLACK);
-  for F := 0 to 1 do
+  for LF := 0 to 1 do
   begin
     LFog := TPaletteFixtures.Colormap(88, 34);
-    if F = 1 then
+    if LF = 1 then
       LFog := Copy(LFog, 0, 20 * 256);
     LData := LPreparer.PrepareFog(LFog, LColormap, BLACK, LColors);
-    Check(FGolden, 'fog.' + IntToStr(F) + '.indexes', TPaletteDigest.OfBytes(LData.Indexes));
-    Check(FGolden, 'fog.' + IntToStr(F) + '.colors', TPaletteDigest.OfCardinals(LData.Colors));
+    Check(FGolden, 'fog.' + IntToStr(LF) + '.indexes', TPaletteDigest.OfBytes(LData.Indexes));
+    Check(FGolden, 'fog.' + IntToStr(LF) + '.colors', TPaletteDigest.OfCardinals(LData.Colors));
   end;
 end;
 
@@ -354,7 +354,7 @@ var
   LConfig: TLightTableConfig;
   LZ: TArray<Integer>;
   LHi: TArray<Integer>;
-  K: Integer;
+  LK: Integer;
 begin
   LCalculator := TPaletteFactory.CreateLightTableCalculator;
   LConfig := TLightTableConfig.Default;
@@ -365,19 +365,19 @@ begin
   Check(FGolden, 'light.hires', TPaletteDigest.OfIntegers(LHi));
   Check(FGolden, 'light.hires.sample',
     Format('%d,%d,%d,%d', [LHi[0], LHi[8191], LHi[15 * 8192], LHi[15 * 8192 + 8191]]));
-  for K := 0 to High(VIEWS) do
-    Check(FGolden, Format('light.scale.%d.%d', [VIEWS[K, 0], VIEWS[K, 1]]),
-      TPaletteDigest.OfIntegers(LCalculator.ScaleLight(LConfig, VIEWS[K, 0], VIEWS[K, 1])));
+  for LK := 0 to High(VIEWS) do
+    Check(FGolden, Format('light.scale.%d.%d', [VIEWS[LK, 0], VIEWS[LK, 1]]),
+      TPaletteDigest.OfIntegers(LCalculator.ScaleLight(LConfig, VIEWS[LK, 0], VIEWS[LK, 1])));
 end;
 
 procedure TTestPaletteParity.TestGammaSameAsOld;
 var
   LGamma: IGammaTables;
-  K: Integer;
+  LK: Integer;
 begin
   LGamma := TPaletteFactory.CreateGammaTables;
-  for K := 0 to 4 do
-    Check(FGolden, 'gamma.' + IntToStr(K), TPaletteDigest.OfBytes(LGamma.Table(K)));
+  for LK := 0 to 4 do
+    Check(FGolden, 'gamma.' + IntToStr(LK), TPaletteDigest.OfBytes(LGamma.Table(LK)));
 end;
 
 procedure TTestPaletteParity.TestPrecalcSameAsOld;
@@ -385,22 +385,22 @@ const
   PROBES: array[0..9] of Integer = (0, 255, 256, 65535, 65536, 70000, 1 shl 20, -1, -65536, MaxInt);
 var
   LTables: IPrecalcTables;
-  K: Integer;
+  LK: Integer;
 begin
   LTables := TPaletteFactory.CreatePrecalcTables;
-  for K := 0 to 2 do
+  for LK := 0 to 2 do
   begin
-    Check(FGolden, 'precalc.mul.' + IntToStr(K), TPaletteDigest.OfIntegers(LTables.Multiply(K)));
-    Check(FGolden, 'precalc.fog.' + IntToStr(K), TPaletteDigest.OfIntegers(LTables.Fog(K)));
+    Check(FGolden, 'precalc.mul.' + IntToStr(LK), TPaletteDigest.OfIntegers(LTables.Multiply(LK)));
+    Check(FGolden, 'precalc.fog.' + IntToStr(LK), TPaletteDigest.OfIntegers(LTables.Fog(LK)));
   end;
   Check(FGolden, 'precalc.tolong', TPaletteDigest.OfCardinals(LTables.ByteToLong));
   Check(FGolden, 'precalc.toword', TPaletteDigest.OfCardinals(LTables.ByteToWord));
   Check(FGolden, 'precalc.ic', TPaletteDigest.OfCardinals(LTables.InverseColor));
-  for K := 0 to 3 do
-    Check(FGolden, 'precalc.avg.' + IntToStr(K), TPaletteDigest.OfCardinals(LTables.Average(K)));
+  for LK := 0 to 3 do
+    Check(FGolden, 'precalc.avg.' + IntToStr(LK), TPaletteDigest.OfCardinals(LTables.Average(LK)));
   Check(FGolden, 'precalc.add', TPaletteDigest.OfBytes(LTables.AddClamp));
-  for K := 0 to High(PROBES) do
-    Check(FGolden, 'precalc.lightindex.' + IntToStr(K), IntToStr(LTables.LightIndex(PROBES[K])));
+  for LK := 0 to High(PROBES) do
+    Check(FGolden, 'precalc.lightindex.' + IntToStr(LK), IntToStr(LTables.LightIndex(PROBES[LK])));
 end;
 
 procedure TTestPaletteParity.TestPlayerTranslationsSameAsOld;
@@ -414,7 +414,7 @@ procedure TTestPaletteParity.TestTranslationNamesSameAsOld;
 var
   LNames: ITranslationNames;
   LProbe: TArray<string>;
-  K: Integer;
+  LK: Integer;
   LKey: string;
   LSlot: Integer;
   LNew: string;
@@ -423,27 +423,27 @@ var
 begin
   LNames := TPaletteFactory.CreateTranslationNames;
   LProbe := TPaletteFixtures.ProbeNames;
-  for K := 0 to High(LProbe) do
+  for LK := 0 to High(LProbe) do
   begin
-    LSlot := LNames.FindSlot(LProbe[K], LKey);
+    LSlot := LNames.FindSlot(LProbe[LK], LKey);
     LNew := '0';
     // as the harness: a name with FOO "loads" and gets a new slot
-    if (LSlot < 0) and (Pos('FOO', UpperCase(LProbe[K])) > 0) then
+    if (LSlot < 0) and (Pos('FOO', UpperCase(LProbe[LK])) > 0) then
     begin
       LSlot := LNames.AddSlot(LKey);
       LNew := '1';
     end;
-    Check(FGolden, 'names.find.' + IntToStr(K), Format('%d|%s|%s', [LSlot, LKey, LNew]));
+    Check(FGolden, 'names.find.' + IntToStr(LK), Format('%d|%s|%s', [LSlot, LKey, LNew]));
     LCandidates := '';
-    for LCandidate in LNames.LumpCandidates(LProbe[K]) do
+    for LCandidate in LNames.LumpCandidates(LProbe[LK]) do
       LCandidates := LCandidates + '|' + LCandidate;
-    Check(FGolden, 'names.cand.' + IntToStr(K), LCandidates);
-    Check(FGolden, 'names.bloodid.' + IntToStr(K), IntToStr(TTranslationBlood.IdForName(LProbe[K])));
+    Check(FGolden, 'names.cand.' + IntToStr(LK), LCandidates);
+    Check(FGolden, 'names.bloodid.' + IntToStr(LK), IntToStr(TTranslationBlood.IdForName(LProbe[LK])));
   end;
-  for K := -1 to 10 do
+  for LK := -1 to 10 do
   begin
-    Check(FGolden, 'names.bloodname.' + IntToStr(K), TTranslationBlood.NameOf(K));
-    Check(FGolden, 'names.bloodregion.' + IntToStr(K), IntToStr(TTranslationBlood.Region(K)));
+    Check(FGolden, 'names.bloodname.' + IntToStr(LK), TTranslationBlood.NameOf(LK));
+    Check(FGolden, 'names.bloodregion.' + IntToStr(LK), IntToStr(TTranslationBlood.Region(LK)));
   end;
 end;
 

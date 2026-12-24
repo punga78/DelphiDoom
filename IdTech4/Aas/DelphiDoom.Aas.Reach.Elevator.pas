@@ -235,7 +235,7 @@ begin
         if not LOutside then
           Continue;
         LReach := Context.Heap.Allocate;
-        if LReach = nil then
+        if not Assigned(LReach) then
           Continue;
         LReach^.AreaNum := LArea2Num;
         // the facenum is the model number, the edgenum is the height

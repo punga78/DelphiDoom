@@ -82,10 +82,10 @@ end;
 function TAasReachHeap.Allocate: PAasLinkedReach;
 begin
   Result := FNextFree;
-  if Result = nil then
+  if not Assigned(Result) then
     Exit;
   // the error shows up once, when the last link is given out
-  if Result^.Next = nil then
+  if not Assigned(Result^.Next) then
     TAasPrinter.Print(FImport, PRT_FATAL, 'AAS_MAX_REACHABILITYSIZE');
   FNextFree := Result^.Next;
   Inc(FCount);
@@ -104,7 +104,7 @@ var
   LLink: PAasLinkedReach;
 begin
   LLink := FAreaReach[AFromArea];
-  while LLink <> nil do
+  while Assigned(LLink) do
   begin
     if LLink^.AreaNum = AToArea then
       Exit(True);

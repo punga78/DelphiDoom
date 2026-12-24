@@ -353,7 +353,7 @@ begin
   // the UFOs that the first saved games have with no mission and no trajectory cannot fly: removed
   LUfo := 0;
   while LUfo < AGame.Ufos.Count do
-    if (AGame.Ufos[LUfo].Mission = nil) or (AGame.Ufos[LUfo].Trajectory = nil) then
+    if (not Assigned(AGame.Ufos[LUfo].Mission)) or (not Assigned(AGame.Ufos[LUfo].Trajectory)) then
       AGame.Ufos.Delete(LUfo)
     else
       Inc(LUfo);
@@ -403,7 +403,7 @@ begin
       string(TYamlConvert.FormatGeneral(AGame.Ufos[LUfo].Longitude, 17)),
       string(TYamlConvert.FormatGeneral(AGame.Ufos[LUfo].Latitude, 17)), AGame.Ufos[LUfo].Altitude,
       UIntToStr(AGame.Ufos[LUfo].SecondsRemaining), AGame.Ufos[LUfo].LandId, Ord(AGame.Ufos[LUfo].Detected),
-      AGame.Ufos[LUfo].Speed, Ord(AGame.Ufos[LUfo].Destination <> nil)]));
+      AGame.Ufos[LUfo].Speed, Ord(Assigned(AGame.Ufos[LUfo].Destination))]));
 end;
 
 procedure TTestXcomTimeScenario.RunScenario(const AGame: TXcomSavedGame; const ASimulation: TXcomGeoscapeSimulation;

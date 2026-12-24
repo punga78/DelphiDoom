@@ -21,7 +21,7 @@ type
   strict private
     FLimits: TGlDisplayModeLimits;
     // the text of the first part of GL_SetDisplayMode of gl_main.pas before IdTech1\GlContext
-    procedure OldClamp(const newwidth, newheight: Integer; out nwidth, nheight: Integer);
+    procedure OldClamp(const ANewwidth, ANewheight: Integer; out ANwidth, ANheight: Integer);
   public
     [Setup]
     procedure Setup;
@@ -52,22 +52,22 @@ begin
   FLimits.MaxHeight := 1536;
 end;
 
-procedure TTestOpenGlDisplayModeClamp.OldClamp(const newwidth, newheight: Integer; out nwidth, nheight: Integer);
+procedure TTestOpenGlDisplayModeClamp.OldClamp(const ANewwidth, ANewheight: Integer; out ANwidth, ANheight: Integer);
 begin
-  nwidth := newwidth and not 1;
-  if nwidth > FLimits.MaxWidth then
-    nwidth := FLimits.MaxWidth
-  else if nwidth < FLimits.MinWidth then
-    nwidth := FLimits.MinWidth;
+  ANwidth := ANewwidth and not 1;
+  if ANwidth > FLimits.MaxWidth then
+    ANwidth := FLimits.MaxWidth
+  else if ANwidth < FLimits.MinWidth then
+    ANwidth := FLimits.MinWidth;
 
-  nheight := newheight and not 1;
-  if nheight > FLimits.MaxHeight then
-    nwidth := FLimits.MaxHeight
-  else if nheight < FLimits.MinHeight then
-    nheight := FLimits.MinHeight;
+  ANheight := ANewheight and not 1;
+  if ANheight > FLimits.MaxHeight then
+    ANwidth := FLimits.MaxHeight
+  else if ANheight < FLimits.MinHeight then
+    ANheight := FLimits.MinHeight;
 
-  if nheight > nwidth then
-    nheight := nwidth;
+  if ANheight > ANwidth then
+    ANheight := ANwidth;
 end;
 
 procedure TTestOpenGlDisplayModeClamp.DovrebbeDareLoStessoRisultatoDelVecchioSuUnaGrigliaDiMisure;

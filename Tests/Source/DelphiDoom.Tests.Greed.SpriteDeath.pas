@@ -127,82 +127,82 @@ procedure OldKillSprite(const AHost: IGreedDeathHost; APool: TGreedLinkedPool<TG
 const
   FRACUNIT = 65536;
 var
-  sp: TGreedLinkedPool<TGreedSprite>.PItem;
-  s: Integer;
-  i: Integer;
-  x, y, z: Integer;
+  LSp: TGreedLinkedPool<TGreedSprite>.PItem;
+  LS: Integer;
+  LI: Integer;
+  LX, LY, LZ: Integer;
 begin
-  sp := APool.Item(AIndex);
-  if sp.DeathEvent <> 0 then
-    AHost.RunEvent(sp.DeathEvent);
-  case sp.Kind of
+  LSp := APool.Item(AIndex);
+  if LSp.DeathEvent <> 0 then
+    AHost.RunEvent(LSp.DeathEvent);
+  case LSp.Kind of
     605:
       begin
-        if sp.StartPic = AHost.GetFirstCharacterLump then
+        if LSp.StartPic = AHost.GetFirstCharacterLump then
         begin
-          s := AHost.SpawnSprite(137, sp.X, sp.Y, 0, AHost.GetPlayerNumber);
-          APool.Item(s).BasePic := sp.StartPic + 40;
-          APool.Item(s).Scale := 1;
-          sp.Animation := 0 + (0 shl 1) + (1 shl 5) + (0 shl 9) + 32768;
+          LS := AHost.SpawnSprite(137, LSp.X, LSp.Y, 0, AHost.GetPlayerNumber);
+          APool.Item(LS).BasePic := LSp.StartPic + 40;
+          APool.Item(LS).Scale := 1;
+          LSp.Animation := 0 + (0 shl 1) + (1 shl 5) + (0 shl 9) + 32768;
         end
         else
-          sp.Animation := 0 + (0 shl 1) + (8 shl 5) + ((4 + AHost.RandomNumber and 3) shl 9);
-        sp.BasePic := sp.StartPic + 40;
-        sp.Rotate := grOne;
-        sp.Heat := 0;
-        sp.Active := False;
-        sp.MoveSpeed := 0;
-        sp.HitPoints := 0;
+          LSp.Animation := 0 + (0 shl 1) + (8 shl 5) + ((4 + AHost.RandomNumber and 3) shl 9);
+        LSp.BasePic := LSp.StartPic + 40;
+        LSp.Rotate := grOne;
+        LSp.Heat := 0;
+        LSp.Active := False;
+        LSp.MoveSpeed := 0;
+        LSp.HitPoints := 0;
       end;
     75, 77, 98, 86, 88, 90, 92, 96, 34, 36, 38:
       begin
-        sp.BasePic := sp.StartPic + 48;
-        sp.Animation := 0 + (0 shl 1) + (8 shl 5) + ((2 + AHost.RandomNumber and 3) shl 9);
-        case sp.Kind of
-          75: AHost.PlaySound(54, 7, sp.X, sp.Y);
-          77: AHost.PlaySound(57, 7, sp.X, sp.Y);
-          98: AHost.PlaySound(66, 7, sp.X, sp.Y);
-          86: AHost.PlaySound(72, 7, sp.X, sp.Y);
-          88: AHost.PlaySound(2, 7, sp.X, sp.Y);
-          90: AHost.PlaySound(5, 7, sp.X, sp.Y);
-          92: AHost.PlaySound(8, 7, sp.X, sp.Y);
-          96: AHost.PlaySound(75, 7, sp.X, sp.Y);
-          34: AHost.PlaySound(78, 7, sp.X, sp.Y);
-          36: AHost.PlaySound(81, 7, sp.X, sp.Y);
-          38: AHost.PlaySound(84, 7, sp.X, sp.Y);
+        LSp.BasePic := LSp.StartPic + 48;
+        LSp.Animation := 0 + (0 shl 1) + (8 shl 5) + ((2 + AHost.RandomNumber and 3) shl 9);
+        case LSp.Kind of
+          75: AHost.PlaySound(54, 7, LSp.X, LSp.Y);
+          77: AHost.PlaySound(57, 7, LSp.X, LSp.Y);
+          98: AHost.PlaySound(66, 7, LSp.X, LSp.Y);
+          86: AHost.PlaySound(72, 7, LSp.X, LSp.Y);
+          88: AHost.PlaySound(2, 7, LSp.X, LSp.Y);
+          90: AHost.PlaySound(5, 7, LSp.X, LSp.Y);
+          92: AHost.PlaySound(8, 7, LSp.X, LSp.Y);
+          96: AHost.PlaySound(75, 7, LSp.X, LSp.Y);
+          34: AHost.PlaySound(78, 7, LSp.X, LSp.Y);
+          36: AHost.PlaySound(81, 7, LSp.X, LSp.Y);
+          38: AHost.PlaySound(84, 7, LSp.X, LSp.Y);
         end;
-        sp.Rotate := grOne;
-        sp.Heat := 0;
-        sp.Active := False;
-        sp.MoveSpeed := 0;
-        sp.HitPoints := 0;
+        LSp.Rotate := grOne;
+        LSp.Heat := 0;
+        LSp.Active := False;
+        LSp.MoveSpeed := 0;
+        LSp.HitPoints := 0;
       end;
     79:
       begin
-        AHost.SpawnSprite(525, sp.X, sp.Y, sp.Z, 0);
-        AHost.PlaySound(60, 7, sp.X, sp.Y);
+        AHost.SpawnSprite(525, LSp.X, LSp.Y, LSp.Z, 0);
+        AHost.PlaySound(60, 7, LSp.X, LSp.Y);
         APool.Remove(AIndex);
       end;
     81:
       begin
-        AHost.SpawnSprite(525, sp.X, sp.Y, sp.Z, 0);
-        AHost.PlaySound(63, 7, sp.X, sp.Y);
+        AHost.SpawnSprite(525, LSp.X, LSp.Y, LSp.Z, 0);
+        AHost.PlaySound(63, 7, LSp.X, LSp.Y);
         APool.Remove(AIndex);
       end;
     84, 94:
       begin
-        for i := 0 to 29 do
-          AHost.SpawnSprite(607, sp.X, sp.Y, sp.Z + 64 * FRACUNIT, 0);
-        for i := 0 to 9 do
+        for LI := 0 to 29 do
+          AHost.SpawnSprite(607, LSp.X, LSp.Y, LSp.Z + 64 * FRACUNIT, 0);
+        for LI := 0 to 9 do
         begin
-          x := sp.X + ((-64 + (AHost.RandomNumber and 127)) * FRACUNIT);
-          y := sp.Y + ((-64 + (AHost.RandomNumber and 127)) * FRACUNIT);
-          z := sp.Z + ((AHost.RandomNumber and 127) * FRACUNIT);
-          AHost.SpawnSprite(525 + (AHost.RandomNumber and 1), x, y, z, 0);
+          LX := LSp.X + ((-64 + (AHost.RandomNumber and 127)) * FRACUNIT);
+          LY := LSp.Y + ((-64 + (AHost.RandomNumber and 127)) * FRACUNIT);
+          LZ := LSp.Z + ((AHost.RandomNumber and 127) * FRACUNIT);
+          AHost.SpawnSprite(525 + (AHost.RandomNumber and 1), LX, LY, LZ, 0);
         end;
-        AHost.PlaySound(22 + (AHost.GetClock and 1), 15, x, y);
-        AHost.PlaySound(11, 7, sp.X, sp.Y);
-        AHost.PlaySound(11, 7, sp.X, sp.Y);
+        AHost.PlaySound(22 + (AHost.GetClock and 1), 15, LX, LY);
+        AHost.PlaySound(11, 7, LSp.X, LSp.Y);
+        AHost.PlaySound(11, 7, LSp.X, LSp.Y);
         APool.Remove(AIndex);
       end;
   else

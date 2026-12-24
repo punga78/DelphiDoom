@@ -649,7 +649,7 @@ var
 begin
   Result := $FFFFFFFF;
   LSource := FSource;
-  if LSource <> nil then
+  if Assigned(LSource) then
     LSource.Render(@Result, SizeOf(Result));
 end;
 

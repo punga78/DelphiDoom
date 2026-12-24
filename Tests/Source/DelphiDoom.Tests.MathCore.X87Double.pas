@@ -108,9 +108,9 @@ begin
   Result := Integer(Next mod UInt64(2 * ARange + 1)) - ARange;
 end;
 
-function SameBits(const A, B: Double): Boolean;
+function SameBits(const AA, AB: Double): Boolean;
 begin
-  Result := PUInt64(@A)^ = PUInt64(@B)^;
+  Result := PUInt64(@AA)^ = PUInt64(@AB)^;
 end;
 
 // The inputs of the tests must be the same bits at 32 and at 64 bit: they are made with integers and with
@@ -130,9 +130,9 @@ begin
   Result := Integer((PUInt64(@AValue)^ shr 52) and $7FF) - 1023;
 end;
 
-function Ratio(const A, B, C: Double): Double;
+function Ratio(const AA, AB, AC: Double): Double;
 begin
-  Result := (TSoftExtended.FromDouble(A) * TSoftExtended.FromDouble(B) / TSoftExtended.FromDouble(C)).ToDouble;
+  Result := (TSoftExtended.FromDouble(AA) * TSoftExtended.FromDouble(AB) / TSoftExtended.FromDouble(AC)).ToDouble;
 end;
 
 { TTestMathCoreX87Double }

@@ -79,11 +79,11 @@ begin
   FLines.Add(IntToStr(AClient) + ':' + string(ACommand));
 end;
 
-function Vec(const X, Y, Z: Single): TVec3;
+function Vec(const AX, AY, AZ: Single): TVec3;
 begin
-  Result[0] := X;
-  Result[1] := Y;
-  Result[2] := Z;
+  Result[0] := AX;
+  Result[1] := AY;
+  Result[2] := AZ;
 end;
 
 { TTestBotElementaryActions }

@@ -408,7 +408,7 @@ begin
     Result := nil;
     Exit;
   end;
-  if FTable.Sfx[ASfxNumber].RandomList = nil then
+  if not Assigned(FTable.Sfx[ASfxNumber].RandomList) then
     FTable.Sfx[ASfxNumber].RandomList := TList<Integer>.Create;
   Result := FTable.Sfx[ASfxNumber].RandomList;
   if Result.Count > 0 then
@@ -428,7 +428,7 @@ begin
     LNumber := FResolver.NumberForName(LMembers[LIndex].Name);
     Result.Add(LNumber);
     FTable.Sfx[LNumber].LumpNum := LMembers[LIndex].LumpNumber;
-    if FTable.Sfx[LNumber].RandomList = nil then
+    if not Assigned(FTable.Sfx[LNumber].RandomList) then
       FTable.Sfx[LNumber].RandomList := Result;
   end;
 end;

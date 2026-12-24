@@ -254,15 +254,15 @@ type
 var
   GUsedList: TScriptFunctionList;
 
-function OnUsesActorList(Sender: TPSPascalCompiler; const Name: TbtString): Boolean;
+function OnUsesActorList(ASender: TPSPascalCompiler; const AName: TbtString): Boolean;
 begin
-  Result := string(Name) = 'SYSTEM';
+  Result := string(AName) = 'SYSTEM';
   if Result then
   begin
-    Sender.AddTypeS('fixed_t', 'Integer');
-    Sender.AddTypeS('angle_t', 'LongWord');
-    Sender.AddTypeS('TActorArray', 'array of LongWord');
-    GUsedList.RegisterCompiler(Sender);
+    ASender.AddTypeS('fixed_t', 'Integer');
+    ASender.AddTypeS('angle_t', 'LongWord');
+    ASender.AddTypeS('TActorArray', 'array of LongWord');
+    GUsedList.RegisterCompiler(ASender);
   end;
 end;
 

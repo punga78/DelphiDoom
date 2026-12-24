@@ -278,7 +278,7 @@ begin
           Ord(LEngine.Mode), LUfo.Damage, LUfo.Status, LUfo.Speed, LUfo.HitFrame, LUfo.FireCountdown,
           LUfo.EscapeCountdown, LUfo.ShootingAt, ACraft.Damage, AmmoText(ACraft), LEngine.WeaponCountdown(0),
           LEngine.WeaponCountdown(1), ProjectileText(LEngine), LEngine.Timeout, Ord(LEngine.Finishing),
-          Ord(LEngine.Ended), LEngine.UfoSize, LUfo.Altitude, Ord(ACraft.Destination <> nil), Ord(ACraft.InDogfight)]));
+          Ord(LEngine.Ended), LEngine.UfoSize, LUfo.Altitude, Ord(Assigned(ACraft.Destination)), Ord(ACraft.InDogfight)]));
       Inc(LStep);
     end;
   finally

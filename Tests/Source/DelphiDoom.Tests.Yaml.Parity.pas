@@ -55,21 +55,21 @@ uses
 // Pos on byte strings (the golden holds any byte, a Delphi Pos would convert it)
 function FindBytes(const ASub, AText: TYamlText; AFrom: Integer): Integer;
 var
-  I, J, LLast: Integer;
+  LI, LJ, LLast: Integer;
   LMatch: Boolean;
 begin
   LLast := Length(AText) - Length(ASub) + 1;
-  for I := AFrom to LLast do
+  for LI := AFrom to LLast do
   begin
     LMatch := True;
-    for J := 1 to Length(ASub) do
-      if AText[I + J - 1] <> ASub[J] then
+    for LJ := 1 to Length(ASub) do
+      if AText[LI + LJ - 1] <> ASub[LJ] then
       begin
         LMatch := False;
         Break;
       end;
     if LMatch then
-      Exit(I);
+      Exit(LI);
   end;
   Result := 0;
 end;
@@ -134,7 +134,7 @@ procedure TTestYamlParity.CompareCorpus(const ACorpusName, AGoldenName: string; 
 var
   LCorpus: TArray<TYamlText>;
   LGolden: TArray<TYamlText>;
-  I, LDifferent: Integer;
+  LI, LDifferent: Integer;
   LActual: TYamlText;
   LReport: string;
 begin
@@ -143,21 +143,21 @@ begin
   Assert.AreEqual(Integer(Length(LCorpus)), Integer(Length(LGolden)), 'casi del corpus e casi del golden');
   LDifferent := 0;
   LReport := '';
-  for I := 0 to High(LCorpus) do
+  for LI := 0 to High(LCorpus) do
   begin
     try
-      LActual := ARunner(LCorpus[I]);
+      LActual := ARunner(LCorpus[LI]);
     except
       on E: Exception do
         LActual := TYamlText('EXCEPTION ' + AnsiString(E.ClassName + ': ' + E.Message));
     end;
-    if LActual <> LGolden[I] then
+    if LActual <> LGolden[LI] then
     begin
       Inc(LDifferent);
       if LDifferent <= 3 then
         LReport := LReport + Format(#13#10'--- caso %d: testo [%s]'#13#10'atteso:'#13#10'%s'#13#10'ottenuto:'#13#10'%s',
-          [I, Copy(YamlTextToString(TYamlParityDumper.Esc(LCorpus[I])), 1, 600),
-          Copy(YamlTextToString(TYamlParityDumper.Esc(LGolden[I])), 1, 1500),
+          [LI, Copy(YamlTextToString(TYamlParityDumper.Esc(LCorpus[LI])), 1, 600),
+          Copy(YamlTextToString(TYamlParityDumper.Esc(LGolden[LI])), 1, 1500),
           Copy(YamlTextToString(TYamlParityDumper.Esc(LActual)), 1, 1500)]);
     end;
   end;

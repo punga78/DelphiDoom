@@ -225,7 +225,7 @@ end;
 
 function TTestInfoTables.IsOwnedBy(const AState, AMobj: Integer): Boolean;
 begin
-  Result := (states[AState].owners <> nil) and (states[AState].owners.IndexOf(AMobj) >= 0);
+  Result := (Assigned(states[AState].owners)) and (states[AState].owners.IndexOf(AMobj) >= 0);
 end;
 
 function TTestInfoTables.SpriteCount: Integer;

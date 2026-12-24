@@ -195,14 +195,14 @@ var
 begin
   if Length(FFile.Reachability) > 0 then
   begin
-    if (FLibVars = nil) or (Trunc(FLibVars.GetValue('forcereachability')) = 0) then
+    if (not Assigned(FLibVars)) or (Trunc(FLibVars.GetValue('forcereachability')) = 0) then
     begin
       FNumReachabilityAreas := FContext.NumAreas + 2;
       Exit;
     end;
   end;
   LMode := TAasReachFloatMode.Enter;
-  if FLibVars <> nil then
+  if Assigned(FLibVars) then
     FContext.CalculateGrapple := FLibVars.GetValue('grapplereach') <> 0
   else
     FContext.CalculateGrapple := False;
@@ -277,7 +277,7 @@ begin
     LSettings[LIndex].NumReachableAreas := 0;
     LLink := FContext.Heap.Head(LIndex);
     LCount := 0;
-    while LLink <> nil do
+    while Assigned(LLink) do
     begin
       LTable[LSize + LCount].AreaNum := LLink^.AreaNum;
       LTable[LSize + LCount].FaceNum := LLink^.FaceNum;
@@ -307,7 +307,7 @@ begin
   // if the reachability is calculated for all areas
   if FNumReachabilityAreas >= LNumAreas + 2 then
     Exit;
-  if FContext.Heap = nil then
+  if not Assigned(FContext.Heap) then
     raise EAasReachException.Create(SNotInitialized);
   // if starting with area 1 (area 0 is a dummy)
   if FNumReachabilityAreas = 1 then

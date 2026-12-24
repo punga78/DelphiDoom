@@ -66,10 +66,10 @@ begin
   Result := FakeInterval;
 end;
 
-function FakeSwapInterval(interval: GLint): Boolean; stdcall;
+function FakeSwapInterval(AInterval: GLint): Boolean; stdcall;
 begin
-  TFakeGlLog.Lines.Add('wglSwapIntervalEXT ' + IntToStr(interval));
-  FakeInterval := interval;
+  TFakeGlLog.Lines.Add('wglSwapIntervalEXT ' + IntToStr(AInterval));
+  FakeInterval := AInterval;
   Result := True;
 end;
 
@@ -84,20 +84,20 @@ var
 // The text of gld_VSync of before the class (the warning flag was a global of gl_render)
 function OldVSync(ASync: Boolean): Boolean;
 var
-  i: Integer;
+  LI: Integer;
 begin
   if WGL_EXT_swap_control then
   begin
     Result := True;
-    i := wglGetSwapIntervalEXT;
+    LI := wglGetSwapIntervalEXT;
     if ASync then
     begin
-      if i <> 1 then
+      if LI <> 1 then
         wglSwapIntervalEXT(1);
     end
     else
     begin
-      if i <> 0 then
+      if LI <> 0 then
         wglSwapIntervalEXT(0);
     end;
   end
@@ -122,13 +122,13 @@ end;
 // The sync part of gld_StartDrawScene of before the class
 procedure OldStartDrawSync;
 var
-  syncret: Boolean;
+  LSyncret: Boolean;
 begin
   if (OldLastSync <> TGlDefsState.gl_screensync) or not OldDidFirstSync then
   begin
     if TGlDefsState.gl_screensync then
     begin
-      syncret := OldVSync(True);
+      LSyncret := OldVSync(True);
       if not OldDidFirstSync then
       begin
         OldVSync(False);
@@ -137,7 +137,7 @@ begin
     end
     else
     begin
-      syncret := OldVSync(False);
+      LSyncret := OldVSync(False);
       if not OldDidFirstSync then
       begin
         OldVSync(True);
@@ -145,7 +145,7 @@ begin
       end;
     end;
     OldLastSync := TGlDefsState.gl_screensync;
-    OldDidFirstSync := syncret;
+    OldDidFirstSync := LSyncret;
   end;
 end;
 

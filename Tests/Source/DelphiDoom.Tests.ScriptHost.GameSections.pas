@@ -50,7 +50,7 @@ type
     function MapNumber: Integer;
     function Episode: Integer;
     procedure GlobalEarthQuake(const ATics: Integer);
-    procedure LocalEarthQuake(const X, Y, Z: Integer; const ATics: Integer; const AIntensity: Integer;
+    procedure LocalEarthQuake(const AX, AY, AZ: Integer; const ATics: Integer; const AIntensity: Integer;
       const AMaxDistance: Integer);
   end;
 
@@ -151,13 +151,13 @@ uses
 var
   GUsedList: TScriptFunctionList;
 
-function OnUsesGameList(Sender: TPSPascalCompiler; const Name: TbtString): Boolean;
+function OnUsesGameList(ASender: TPSPascalCompiler; const AName: TbtString): Boolean;
 begin
-  Result := string(Name) = 'SYSTEM';
+  Result := string(AName) = 'SYSTEM';
   if Result then
   begin
-    Sender.AddTypeS('fixed_t', 'Integer');
-    GUsedList.RegisterCompiler(Sender);
+    ASender.AddTypeS('fixed_t', 'Integer');
+    GUsedList.RegisterCompiler(ASender);
   end;
 end;
 
@@ -225,10 +225,10 @@ begin
   Calls := Calls + Format('G(%d)', [ATics]);
 end;
 
-procedure TFakeGameInfo.LocalEarthQuake(const X, Y, Z: Integer; const ATics: Integer;
+procedure TFakeGameInfo.LocalEarthQuake(const AX, AY, AZ: Integer; const ATics: Integer;
   const AIntensity: Integer; const AMaxDistance: Integer);
 begin
-  Calls := Calls + Format('L(%d,%d,%d,%d,%d,%d)', [X, Y, Z, ATics, AIntensity, AMaxDistance]);
+  Calls := Calls + Format('L(%d,%d,%d,%d,%d,%d)', [AX, AY, AZ, ATics, AIntensity, AMaxDistance]);
 end;
 
 { TFakeTextures }

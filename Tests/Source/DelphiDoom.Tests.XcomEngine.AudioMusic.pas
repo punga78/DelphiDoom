@@ -174,7 +174,7 @@ procedure TSpySink.PlayTrack(const ATrack: IXcomMusicTrack; ALoop: Integer);
 begin
   Inc(Plays);
   LastLoop := ALoop;
-  if (Track <> nil) and (Track <> ATrack) then
+  if (Assigned(Track)) and (Track <> ATrack) then
     Track.Stop;
   Track := ATrack;
   Track.Start(ALoop);
@@ -183,7 +183,7 @@ end;
 procedure TSpySink.StopTrack;
 begin
   Inc(Stops);
-  if Track <> nil then
+  if Assigned(Track) then
     Track.Stop;
   Track := nil;
 end;

@@ -108,40 +108,40 @@ var
   Legacy_SeedValue: Integer;
 
 function Legacy_NRandom: integer;
-function Legacy_ValidThing(const doomnum: integer): boolean;
+function Legacy_ValidThing(const ADoomnum: integer): boolean;
 function Legacy_SystemRandomSeed: integer;
-procedure Legacy_Warning(const fmt: string); overload;
-procedure Legacy_Warning(const fmt: string; const args: array of const); overload;
-procedure Legacy_Error(const fmt: string); overload;
-procedure Legacy_Error(const fmt: string; const args: array of const); overload;
-function Legacy_SC_AddConst(const name: string; const value: integer): boolean;
-function Legacy_IsMonsterOf(_type: integer): boolean;
+procedure Legacy_Warning(const AFmt: string); overload;
+procedure Legacy_Warning(const AFmt: string; const AArgs: array of const); overload;
+procedure Legacy_Error(const AFmt: string); overload;
+procedure Legacy_Error(const AFmt: string; const AArgs: array of const); overload;
+function Legacy_SC_AddConst(const AName: string; const AValue: integer): boolean;
+function Legacy_IsMonsterOf(AType: integer): boolean;
 
 procedure Legacy_Info_InitDnLookUp;
 procedure Legacy_Info_ShutDownDnLookUp;
-function Legacy_Info_AddMobjNameAlias(const alias1: string; const alias2: string): boolean;
-function Legacy_Info_GetMobjNumForDoomNum(const dn: integer): integer;
+function Legacy_Info_AddMobjNameAlias(const AAlias1: string; const AAlias2: string): boolean;
+function Legacy_Info_GetMobjNumForDoomNum(const ADn: integer): integer;
 procedure Legacy_Info_CheckStates;
-function Legacy_Info_GetSpriteNumForName(const name: string): integer;
-function Legacy_Info_GetSpriteNameForNum(const id: integer): string;
-function Legacy_Info_CheckSpriteNumForName(const name: string): integer;
-function Legacy_Info_GetMobjNumForName(const name: string): integer;
-function Legacy_Info_GetMobjName(const mobj_no: integer): string;
-function Legacy_Info_GetInheritance(const imo: Pmobjinfo_t): integer;
-function Legacy_Info_GetStatesForMobjInfo(const mobjno: integer): TDNumberList;
-function Legacy_Info_InfightingGroupToString(const i: integer): string;
-function Legacy_Info_InfightingGroupToInt(const s: string): integer;
-function Legacy_Info_ProjectileGroupToString(const i: integer): string;
-function Legacy_Info_ProjectileGroupToInt(const s: string): integer;
-function Legacy_Info_SplashGroupToString(const i: integer): string;
-function Legacy_Info_SplashGroupToInt(const s: string): integer;
-function Legacy_Info_FindStatesFromSprite(const sp: string): TDNumberList;
+function Legacy_Info_GetSpriteNumForName(const AName: string): integer;
+function Legacy_Info_GetSpriteNameForNum(const AId: integer): string;
+function Legacy_Info_CheckSpriteNumForName(const AName: string): integer;
+function Legacy_Info_GetMobjNumForName(const AName: string): integer;
+function Legacy_Info_GetMobjName(const AMobj_no: integer): string;
+function Legacy_Info_GetInheritance(const AImo: Pmobjinfo_t): integer;
+function Legacy_Info_GetStatesForMobjInfo(const AMobjno: integer): TDNumberList;
+function Legacy_Info_InfightingGroupToString(const AI: integer): string;
+function Legacy_Info_InfightingGroupToInt(const AText: string): integer;
+function Legacy_Info_ProjectileGroupToString(const AI: integer): string;
+function Legacy_Info_ProjectileGroupToInt(const AText: string): integer;
+function Legacy_Info_SplashGroupToString(const AI: integer): string;
+function Legacy_Info_SplashGroupToInt(const AText: string): integer;
+function Legacy_Info_FindStatesFromSprite(const ASp: string): TDNumberList;
 procedure Legacy_Info_InitRandomMonsters;
 procedure Legacy_Info_ShutDownRandomMonsters;
-function Legacy_Info_SelectRandomMonster(_type: integer): integer;
-function Legacy_Info_IsMonster(_type: integer): boolean;
-function Legacy_P_GetStateFromName(const actor: Pmobj_t; const s1: string): integer;
-function Legacy_P_GetStateFromNameWithOffsetCheck(const actor: Pmobj_t; const s1: string): integer;
+function Legacy_Info_SelectRandomMonster(AType: integer): integer;
+function Legacy_Info_IsMonster(AType: integer): boolean;
+function Legacy_P_GetStateFromName(const AActor: Pmobj_t; const AS1: string): integer;
+function Legacy_P_GetStateFromNameWithOffsetCheck(const AActor: Pmobj_t; const AS1: string): integer;
 
 implementation
 
@@ -169,9 +169,9 @@ begin
   result := Legacy_NRandomFunc();
 end;
 
-function Legacy_ValidThing(const doomnum: integer): boolean;
+function Legacy_ValidThing(const ADoomnum: integer): boolean;
 begin
-  result := Legacy_ValidFunc(doomnum);
+  result := Legacy_ValidFunc(ADoomnum);
 end;
 
 function Legacy_SystemRandomSeed: integer;
@@ -179,43 +179,43 @@ begin
   result := Legacy_SeedValue;
 end;
 
-procedure Legacy_Warning(const fmt: string);
+procedure Legacy_Warning(const AFmt: string);
 begin
-  LegacyLog.Add('warning ' + fmt);
+  LegacyLog.Add('warning ' + AFmt);
 end;
 
-procedure Legacy_Warning(const fmt: string; const args: array of const);
+procedure Legacy_Warning(const AFmt: string; const AArgs: array of const);
 begin
-  LegacyLog.Add('warning ' + Format(fmt, args));
+  LegacyLog.Add('warning ' + Format(AFmt, AArgs));
 end;
 
-procedure Legacy_Error(const fmt: string);
+procedure Legacy_Error(const AFmt: string);
 begin
-  raise Exception.CreateFmt(SReportedError, [fmt]);
+  raise Exception.CreateFmt(SReportedError, [AFmt]);
 end;
 
-procedure Legacy_Error(const fmt: string; const args: array of const);
+procedure Legacy_Error(const AFmt: string; const AArgs: array of const);
 begin
-  raise Exception.CreateFmt(SReportedError, [Format(fmt, args)]);
+  raise Exception.CreateFmt(SReportedError, [Format(AFmt, AArgs)]);
 end;
 
-function Legacy_SC_AddConst(const name: string; const value: integer): boolean;
+function Legacy_SC_AddConst(const AName: string; const AValue: integer): boolean;
 begin
-  LegacyLog.Add('const ' + name + ' ' + IntToStr(value));
+  LegacyLog.Add('const ' + AName + ' ' + IntToStr(AValue));
   result := true;
 end;
 
-function Legacy_IsMonsterOf(_type: integer): boolean;
+function Legacy_IsMonsterOf(AType: integer): boolean;
 begin
-  result := Legacy_Info_IsMonster(_type);
+  result := Legacy_Info_IsMonster(AType);
 end;
 
 procedure Legacy_Info_InitDnLookUp;
 begin
-  if dnLookUp = nil then
+  if not Assigned(dnLookUp) then
     dnLookUp := TDelphiRoutines.mallocz(DNLOOKUPSIZE * SizeOf(integer));
 
-  if mobjinfo_aliases = nil then
+  if not Assigned(mobjinfo_aliases) then
     mobjinfo_aliases := TDStringList.Create;
 end;
 
@@ -228,39 +228,39 @@ begin
 end;
 
 
-function Legacy_Info_GetMobjNumForAlias(const name: string): integer;
+function Legacy_Info_GetMobjNumForAlias(const AName: string): integer;
 const
   DEH_ACTOR_PREFIX = 'DEH_ACTOR_';
 var
-  i: integer;
-  check: string;
-  snum: string;
+  LI: integer;
+  LCheck: string;
+  LSnum: string;
 begin
-  if mobjinfo_aliases = nil then
+  if not Assigned(mobjinfo_aliases) then
   begin
     result := -1;
     exit;
   end;
 
-  check := TDelphiRoutines.strupper(TDelphiRoutines.strremovespaces(name));
-  if TDelphiRoutines.Pos1(DEH_ACTOR_PREFIX, check) then
+  LCheck := TDelphiRoutines.strupper(TDelphiRoutines.strremovespaces(AName));
+  if TDelphiRoutines.Pos1(DEH_ACTOR_PREFIX, LCheck) then
   begin
-    snum := Copy(check, Length(DEH_ACTOR_PREFIX) + 1, Length(check) - Length(DEH_ACTOR_PREFIX));
-    if TDelphiRoutines.StrIsLongWord(snum) then
+    LSnum := Copy(LCheck, Length(DEH_ACTOR_PREFIX) + 1, Length(LCheck) - Length(DEH_ACTOR_PREFIX));
+    if TDelphiRoutines.StrIsLongWord(LSnum) then
     begin
-      result := TDelphiRoutines.atoi(snum);
+      result := TDelphiRoutines.atoi(LSnum);
       if TDelphiRoutines.IsIntegerInRange(result, 0, nummobjtypes - 1) then
         exit;
     end;
   end;
 
-  check := check + '=';
-  for i := mobjinfo_aliases.Count - 1 downto 0 do
+  LCheck := LCheck + '=';
+  for LI := mobjinfo_aliases.Count - 1 downto 0 do
   begin
-    if TDelphiRoutines.Pos1(check, mobjinfo_aliases.Strings[i]) then
+    if TDelphiRoutines.Pos1(LCheck, mobjinfo_aliases.Strings[LI]) then
     begin
-      TDelphiRoutines.splitstring_ch(mobjinfo_aliases.Strings[i], check, snum, '=');
-      result := TDelphiRoutines.atoi(snum);
+      TDelphiRoutines.splitstring_ch(mobjinfo_aliases.Strings[LI], LCheck, LSnum, '=');
+      result := TDelphiRoutines.atoi(LSnum);
       exit;
     end;
   end;
@@ -269,49 +269,49 @@ begin
 end;
 
 
-function Legacy_Info_AddMobjNameAlias(const alias1: string; const alias2: string): boolean;
+function Legacy_Info_AddMobjNameAlias(const AAlias1: string; const AAlias2: string): boolean;
 var
-  num1, num2: integer;
-  str: string;
+  LNum1, LNum2: integer;
+  LStr: string;
 begin
-  if mobjinfo_aliases = nil then
+  if not Assigned(mobjinfo_aliases) then
   begin
     result := false;
     exit;
   end;
-  num1 := Legacy_Info_GetMobjNumForName(alias1);
-  if num1 >= 0 then
+  LNum1 := Legacy_Info_GetMobjNumForName(AAlias1);
+  if LNum1 >= 0 then
   begin
-    str := TDelphiRoutines.strupper(TDelphiRoutines.strremovespaces(alias2)) + '=' + TDelphiRoutines.itoa(num1);
-    if mobjinfo_aliases.IndexOf(str) < 0 then
-      mobjinfo_aliases.Add(str);
+    LStr := TDelphiRoutines.strupper(TDelphiRoutines.strremovespaces(AAlias2)) + '=' + TDelphiRoutines.itoa(LNum1);
+    if mobjinfo_aliases.IndexOf(LStr) < 0 then
+      mobjinfo_aliases.Add(LStr);
   end;
-  num2 := Legacy_Info_GetMobjNumForName(alias2);
-  if num2 >= 0 then
+  LNum2 := Legacy_Info_GetMobjNumForName(AAlias2);
+  if LNum2 >= 0 then
   begin
-    str := TDelphiRoutines.strupper(TDelphiRoutines.strremovespaces(alias1)) + '=' + TDelphiRoutines.itoa(num2);
-    if mobjinfo_aliases.IndexOf(str) < 0 then
-      mobjinfo_aliases.Add(str);
+    LStr := TDelphiRoutines.strupper(TDelphiRoutines.strremovespaces(AAlias1)) + '=' + TDelphiRoutines.itoa(LNum2);
+    if mobjinfo_aliases.IndexOf(LStr) < 0 then
+      mobjinfo_aliases.Add(LStr);
   end;
-  result := (num1 >= 0) or (num2 >= 0);
+  result := (LNum1 >= 0) or (LNum2 >= 0);
 end;
 
 
-function Legacy_Info_GetMobjNumForDoomNum(const dn: integer): integer;
+function Legacy_Info_GetMobjNumForDoomNum(const ADn: integer): integer;
 var
-  i: integer;
-  idx: integer;
+  LI: integer;
+  LIdx: integer;
 begin
-  if dnLookUp <> nil then
+  if Assigned(dnLookUp) then
   begin
-    idx := dn mod DNLOOKUPSIZE;
-    if (idx >= 0) and (idx < DNLOOKUPSIZE) then
+    LIdx := ADn mod DNLOOKUPSIZE;
+    if (LIdx >= 0) and (LIdx < DNLOOKUPSIZE) then
     begin
-      idx := dnLookUp[idx];
-      if (idx >= 0) and (idx < nummobjtypes) then
-        if mobjinfo[idx].doomednum = dn then
+      LIdx := dnLookUp[LIdx];
+      if (LIdx >= 0) and (LIdx < nummobjtypes) then
+        if mobjinfo[LIdx].doomednum = ADn then
         begin
-          result := idx;
+          result := LIdx;
           Exit;
         end;
     end;
@@ -325,25 +325,25 @@ begin
   // forward
 
   // First Backward search for custom content
-  for i := nummobjtypes - 1 downto Ord(DO_NUMMOBJTYPES) do
+  for LI := nummobjtypes - 1 downto Ord(DO_NUMMOBJTYPES) do
   begin
-    if mobjinfo[i].doomednum = dn then
+    if mobjinfo[LI].doomednum = ADn then
     begin
-      result := i;
-      if dnLookUp <> nil then
-        dnLookUp[dn mod DNLOOKUPSIZE] := i;
+      result := LI;
+      if Assigned(dnLookUp) then
+        dnLookUp[ADn mod DNLOOKUPSIZE] := LI;
       Exit;
     end;
   end;
 
   // Forward search for build-in content
-  for i := 1 to Ord(DO_NUMMOBJTYPES) - 1 do
+  for LI := 1 to Ord(DO_NUMMOBJTYPES) - 1 do
   begin
-    if mobjinfo[i].doomednum = dn then
+    if mobjinfo[LI].doomednum = ADn then
     begin
-      result := i;
-      if dnLookUp <> nil then
-        dnLookUp[dn mod DNLOOKUPSIZE] := i;
+      result := LI;
+      if Assigned(dnLookUp) then
+        dnLookUp[ADn mod DNLOOKUPSIZE] := LI;
       Exit;
     end;
   end;
@@ -353,104 +353,104 @@ end;
 
 procedure Legacy_Info_CheckStates;
 var
-  i: integer;
-  loops: integer;
-  st: Pstate_t;
+  LI: integer;
+  LLoops: integer;
+  LSt: Pstate_t;
 begin
-  for i := 0 to numstates - 1 do
+  for LI := 0 to numstates - 1 do
   begin
-    loops := 0;
-    st := @states[i];
+    LLoops := 0;
+    LSt := @states[LI];
     repeat
-      if st.nextstate = S_NULL then
+      if LSt.nextstate = S_NULL then
         break;
-      st := @states[Ord(st.nextstate)];
-      inc(loops);
-      if loops > $FFFF then
+      LSt := @states[Ord(LSt.nextstate)];
+      inc(LLoops);
+      if LLoops > $FFFF then
       begin
-        Legacy_Warning('Legacy_Info_CheckStates(): State %d has possible infinite loop.'#13#10, [i]);
+        Legacy_Warning('Legacy_Info_CheckStates(): State %d has possible infinite loop.'#13#10, [LI]);
         break;
       end;
-    until st.tics <> 0;
+    until LSt.tics <> 0;
   end;
 end;
 
 
-function Legacy_Info_GetSpriteNumForName(const name: string): integer;
+function Legacy_Info_GetSpriteNumForName(const AName: string): integer;
 var
-  spr_name: string;
-  i: integer;
-  check: integer;
+  LSpr_name: string;
+  LI: integer;
+  LCheck: integer;
 begin
-  result := TDelphiRoutines.atoi(name, -1);
+  result := TDelphiRoutines.atoi(AName, -1);
 
-  if (result >= 0) and (result < numsprites) and (TDelphiRoutines.itoa(result) = name) then
+  if (result >= 0) and (result < numsprites) and (TDelphiRoutines.itoa(result) = AName) then
     exit;
 
-  if Length(name) <> 4 then
-    Legacy_Error('Legacy_Info_GetSpriteNumForName(): Sprite name "%s" must have 4 characters', [name]);
+  if Length(AName) <> 4 then
+    Legacy_Error('Legacy_Info_GetSpriteNumForName(): Sprite name "%s" must have 4 characters', [AName]);
 
-  spr_name := TDelphiRoutines.strupper(name);
+  LSpr_name := TDelphiRoutines.strupper(AName);
 
-  check := Ord(spr_name[1]) +
-           Ord(spr_name[2]) shl 8 +
-           Ord(spr_name[3]) shl 16 +
-           Ord(spr_name[4]) shl 24;
+  LCheck := Ord(LSpr_name[1]) +
+           Ord(LSpr_name[2]) shl 8 +
+           Ord(LSpr_name[3]) shl 16 +
+           Ord(LSpr_name[4]) shl 24;
 
-  for i := 0 to numsprites - 1 do
-    if sprnames[i] = check then
+  for LI := 0 to numsprites - 1 do
+    if sprnames[LI] = LCheck then
     begin
-      result := i;
+      result := LI;
       exit;
     end;
 
   result := numsprites;
 
-  sprnames[numsprites] := check;
+  sprnames[numsprites] := LCheck;
   inc(numsprites);
   TDelphiRoutines.realloc(pointer(sprnames), numsprites * 4, (numsprites + 1) * 4);
   sprnames[numsprites] := 0;
 end;
 
 
-function Legacy_Info_GetSpriteNameForNum(const id: integer): string;
+function Legacy_Info_GetSpriteNameForNum(const AId: integer): string;
 var
-  check: LongWord;
+  LCheck: LongWord;
 begin
   result := '';
-  if (id < 0) or (id >= numsprites) then
+  if (AId < 0) or (AId >= numsprites) then
     exit;
 
-  check := PLongWord(@sprnames[id])^;
-  result := Chr(check and $FF) + Chr((check shr 8) and $FF) + Chr((check shr 16) and $FF) + Chr((check shr 24) and $FF);
+  LCheck := PLongWord(@sprnames[AId])^;
+  result := Chr(LCheck and $FF) + Chr((LCheck shr 8) and $FF) + Chr((LCheck shr 16) and $FF) + Chr((LCheck shr 24) and $FF);
 end;
 
 
-function Legacy_Info_CheckSpriteNumForName(const name: string): integer;
+function Legacy_Info_CheckSpriteNumForName(const AName: string): integer;
 var
-  spr_name: string;
-  i: integer;
-  check: integer;
+  LSpr_name: string;
+  LI: integer;
+  LCheck: integer;
 begin
-  result := TDelphiRoutines.atoi(name, -1);
+  result := TDelphiRoutines.atoi(AName, -1);
 
-  if (result >= 0) and (result < numsprites) and (TDelphiRoutines.itoa(result) = name) then
+  if (result >= 0) and (result < numsprites) and (TDelphiRoutines.itoa(result) = AName) then
     exit;
 
-  if Length(name) <> 4 then
-    Legacy_Error('Legacy_Info_CheckSpriteNumForName(): Sprite name "%s" must have 4 characters', [name]);
+  if Length(AName) <> 4 then
+    Legacy_Error('Legacy_Info_CheckSpriteNumForName(): Sprite name "%s" must have 4 characters', [AName]);
 
-  spr_name := TDelphiRoutines.strupper(name);
+  LSpr_name := TDelphiRoutines.strupper(AName);
 
-  check := Ord(spr_name[1]) +
-           Ord(spr_name[2]) shl 8 +
-           Ord(spr_name[3]) shl 16 +
-           Ord(spr_name[4]) shl 24;
+  LCheck := Ord(LSpr_name[1]) +
+           Ord(LSpr_name[2]) shl 8 +
+           Ord(LSpr_name[3]) shl 16 +
+           Ord(LSpr_name[4]) shl 24;
 
-  for i := 0 to numsprites - 1 do
-    if sprnames[i] = check then
+  for LI := 0 to numsprites - 1 do
+    if sprnames[LI] = LCheck then
     begin
-      result := i;
+      result := LI;
       exit;
     end;
 
@@ -458,94 +458,94 @@ begin
 end;
 
 
-function Legacy_Info_GetMobjNumForName(const name: string): integer;
+function Legacy_Info_GetMobjNumForName(const AName: string): integer;
 var
-  mobj_name: string;
-  check: string;
-  i: integer;
+  LMobj_name: string;
+  LCheck: string;
+  LI: integer;
 begin
-  if (name = '') or (name = '-1') then
+  if (AName = '') or (AName = '-1') then
   begin
     result := -1;
     exit;
   end;
 
-  result := TDelphiRoutines.atoi(name, -1);
+  result := TDelphiRoutines.atoi(AName, -1);
 
-  if (result >= 0) and (result < nummobjtypes) and (TDelphiRoutines.itoa(result) = name) then
+  if (result >= 0) and (result < nummobjtypes) and (TDelphiRoutines.itoa(result) = AName) then
     exit;
 
-  mobj_name := TDelphiRoutines.strupper(TDelphiRoutines.strtrim(name));
-  if Length(mobj_name) > MOBJINFONAMESIZE then
-    SetLength(mobj_name, MOBJINFONAMESIZE);
-  for i := nummobjtypes - 1 downto 0 do
+  LMobj_name := TDelphiRoutines.strupper(TDelphiRoutines.strtrim(AName));
+  if Length(LMobj_name) > MOBJINFONAMESIZE then
+    SetLength(LMobj_name, MOBJINFONAMESIZE);
+  for LI := nummobjtypes - 1 downto 0 do
   begin
-    check := Legacy_Info_GetMobjName(i);
-    TDelphiRoutines.trimprocU(check);
-    if check = mobj_name then
+    LCheck := Legacy_Info_GetMobjName(LI);
+    TDelphiRoutines.trimprocU(LCheck);
+    if LCheck = LMobj_name then
     begin
-      result := i;
+      result := LI;
       exit;
     end;
   end;
 
-  mobj_name := TDelphiRoutines.strremovespaces(TDelphiRoutines.strupper(TDelphiRoutines.strtrim(name)));
-  if Length(mobj_name) > MOBJINFONAMESIZE then
-    SetLength(mobj_name, MOBJINFONAMESIZE);
-  for i := nummobjtypes - 1 downto 0 do
+  LMobj_name := TDelphiRoutines.strremovespaces(TDelphiRoutines.strupper(TDelphiRoutines.strtrim(AName)));
+  if Length(LMobj_name) > MOBJINFONAMESIZE then
+    SetLength(LMobj_name, MOBJINFONAMESIZE);
+  for LI := nummobjtypes - 1 downto 0 do
   begin
-    check := Legacy_Info_GetMobjName(i);
-    check := TDelphiRoutines.strremovespaces(TDelphiRoutines.strupper(TDelphiRoutines.strtrim(check)));
-    if check = mobj_name then
+    LCheck := Legacy_Info_GetMobjName(LI);
+    LCheck := TDelphiRoutines.strremovespaces(TDelphiRoutines.strupper(TDelphiRoutines.strtrim(LCheck)));
+    if LCheck = LMobj_name then
     begin
-      result := i;
+      result := LI;
       exit;
     end;
   end;
 
-  result := Legacy_Info_GetMobjNumForAlias(mobj_name);
+  result := Legacy_Info_GetMobjNumForAlias(LMobj_name);
 end;
 
 
-function Legacy_Info_GetMobjName(const mobj_no: integer): string;
+function Legacy_Info_GetMobjName(const AMobj_no: integer): string;
 var
-  i: integer;
-  p: PAnsiChar;
+  LI: integer;
+  LP: PAnsiChar;
 begin
   result := '';
-  p := @mobjinfo[mobj_no].name[0];
-  for i := 0 to MOBJINFONAMESIZE - 1 do
-    if p^ = #0 then
+  LP := @mobjinfo[AMobj_no].name[0];
+  for LI := 0 to MOBJINFONAMESIZE - 1 do
+    if LP^ = #0 then
       exit
     else
     begin
-      result := result + p^;
-      inc(p);
+      result := result + LP^;
+      inc(LP);
     end;
 end;
 
 
-function Legacy_Info_GetInheritance(const imo: Pmobjinfo_t): integer;
+function Legacy_Info_GetInheritance(const AImo: Pmobjinfo_t): integer;
 var
-  mo: Pmobjinfo_t;
-  loops: integer;
+  LMo: Pmobjinfo_t;
+  LLoops: integer;
 begin
-  mo := imo;
-  result := mo.inheritsfrom;
+  LMo := AImo;
+  result := LMo.inheritsfrom;
 
   if result <> -1 then
   begin
-    loops := 0;
+    LLoops := 0;
     while true do
     begin
-      mo := @mobjinfo[mo.inheritsfrom];
-      if mo.inheritsfrom = -1 then
+      LMo := @mobjinfo[LMo.inheritsfrom];
+      if LMo.inheritsfrom = -1 then
         exit
       else
-        result := mo.inheritsfrom;
+        result := LMo.inheritsfrom;
       // JVAL: Prevent wrong inheritances of actordef lumps
-      inc(loops);
-      if loops > nummobjtypes then
+      inc(LLoops);
+      if LLoops > nummobjtypes then
       begin
         result := -1;
         break;
@@ -554,296 +554,296 @@ begin
   end;
 
   if result = -1 then
-    result :=  (integer(imo) - integer(@mobjinfo[0])) div SizeOf(mobjinfo_t);
+    result :=  (integer(AImo) - integer(@mobjinfo[0])) div SizeOf(mobjinfo_t);
 
 end;
 
 
-function Legacy_Info_GetStatesForMobjInfo(const mobjno: integer): TDNumberList;
+function Legacy_Info_GetStatesForMobjInfo(const AMobjno: integer): TDNumberList;
 var
-  N: TDNumberList;
-  st: integer;
+  LN: TDNumberList;
+  LSt: integer;
 
-  procedure _AddStates(stnum: integer);
+  procedure _AddStates(AStnum: integer);
   var
-    i: integer;
+    LI: integer;
   begin
-    for i := 0 to numstates - 1 do
+    for LI := 0 to numstates - 1 do
     begin
-      if N.IndexOf(stnum) >= 0 then
+      if LN.IndexOf(AStnum) >= 0 then
         exit
       else
       begin
-        if stnum <= 0 then
+        if AStnum <= 0 then
           exit;
-        N.Add(stnum);
-        stnum := Ord(states[stnum].nextstate);
-        if stnum <= 0 then
+        LN.Add(AStnum);
+        AStnum := Ord(states[AStnum].nextstate);
+        if AStnum <= 0 then
           exit;
       end;
     end;
   end;
 
 begin
-  N := TDNumberList.Create;
-  if mobjno < 0 then
+  LN := TDNumberList.Create;
+  if AMobjno < 0 then
   begin
-    result := N;
+    result := LN;
     exit;
   end;
 
-  _AddStates(mobjinfo[mobjno].spawnstate);
-  _AddStates(mobjinfo[mobjno].seestate);
-  _AddStates(mobjinfo[mobjno].painstate);
-  _AddStates(mobjinfo[mobjno].meleestate);
-  _AddStates(mobjinfo[mobjno].missilestate);
-  _AddStates(mobjinfo[mobjno].deathstate);
-  _AddStates(mobjinfo[mobjno].xdeathstate);
-  _AddStates(mobjinfo[mobjno].raisestate);
-  _AddStates(mobjinfo[mobjno].healstate);
-  _AddStates(mobjinfo[mobjno].crashstate);
-  _AddStates(mobjinfo[mobjno].crushstate);
-  _AddStates(mobjinfo[mobjno].interactstate);
+  _AddStates(mobjinfo[AMobjno].spawnstate);
+  _AddStates(mobjinfo[AMobjno].seestate);
+  _AddStates(mobjinfo[AMobjno].painstate);
+  _AddStates(mobjinfo[AMobjno].meleestate);
+  _AddStates(mobjinfo[AMobjno].missilestate);
+  _AddStates(mobjinfo[AMobjno].deathstate);
+  _AddStates(mobjinfo[AMobjno].xdeathstate);
+  _AddStates(mobjinfo[AMobjno].raisestate);
+  _AddStates(mobjinfo[AMobjno].healstate);
+  _AddStates(mobjinfo[AMobjno].crashstate);
+  _AddStates(mobjinfo[AMobjno].crushstate);
+  _AddStates(mobjinfo[AMobjno].interactstate);
 
-  for st := 0 to numstates - 1 do
-    if states[st].owners <> nil then
-      if N.IndexOf(st) < 0 then
-        if states[st].owners.IndexOf(mobjno) >= 0 then
-          N.Add(st);
+  for LSt := 0 to numstates - 1 do
+    if Assigned(states[LSt].owners) then
+      if LN.IndexOf(LSt) < 0 then
+        if states[LSt].owners.IndexOf(AMobjno) >= 0 then
+          LN.Add(LSt);
 
-  result := N;
+  result := LN;
 end;
 
 
-function Legacy_Info_InfightingGroupToString(const i: integer): string;
+function Legacy_Info_InfightingGroupToString(const AI: integer): string;
 begin
-  if i = IG_DEFAULT then
+  if AI = IG_DEFAULT then
     result := 'IG_DEFAULT'
-  else if i = IG_INVALID then
+  else if AI = IG_INVALID then
     result := 'IG_INVALID'
-  else if TDelphiRoutines.IsIntegerInRange(i, 0, infighting_groups.Count - 1) then
-    result := infighting_groups.Strings[i]
+  else if TDelphiRoutines.IsIntegerInRange(AI, 0, infighting_groups.Count - 1) then
+    result := infighting_groups.Strings[AI]
   else
-    result := TDelphiRoutines.itoa(i);
+    result := TDelphiRoutines.itoa(AI);
 end;
 
 
-function Legacy_Info_InfightingGroupToInt(const s: string): integer;
+function Legacy_Info_InfightingGroupToInt(const AText: string): integer;
 var
-  check: string;
+  LCheck: string;
 begin
-  check := TDelphiRoutines.strupper(s);
-  if not TDelphiRoutines.Pos1('IG_', check) then
-    check := 'IG_' + check;
+  LCheck := TDelphiRoutines.strupper(AText);
+  if not TDelphiRoutines.Pos1('IG_', LCheck) then
+    LCheck := 'IG_' + LCheck;
 
-  if check = 'IG_DEFAULT' then
+  if LCheck = 'IG_DEFAULT' then
   begin
     result := IG_DEFAULT;
     exit;
   end;
 
-  if check = 'IG_INVALID' then
+  if LCheck = 'IG_INVALID' then
   begin
     result := IG_INVALID;
     exit;
   end;
 
-  result := infighting_groups.IndexOf(check);
+  result := infighting_groups.IndexOf(LCheck);
   if result >= 0 then
     exit;
 
-  result := TDelphiRoutines.atoi(s);
+  result := TDelphiRoutines.atoi(AText);
   if result < 0 then
     result := IG_INVALID
   else
   begin
-    check := 'IG_' + TDelphiRoutines.itoa(result);
-    result := infighting_groups.Add(check);
-    Legacy_SC_AddConst(check, result); // JVAL: 20220104 - Dynamically add const
+    LCheck := 'IG_' + TDelphiRoutines.itoa(result);
+    result := infighting_groups.Add(LCheck);
+    Legacy_SC_AddConst(LCheck, result); // JVAL: 20220104 - Dynamically add const
   end;
 end;
 
 
-function Legacy_Info_ProjectileGroupToString(const i: integer): string;
+function Legacy_Info_ProjectileGroupToString(const AI: integer): string;
 begin
-  if i = PG_GROUPLESS then
+  if AI = PG_GROUPLESS then
     result := 'PG_GROUPLESS'
-  else if i = PG_INVALID then
+  else if AI = PG_INVALID then
     result := 'PG_INVALID'
-  else if i = PG_DEFAULT then
+  else if AI = PG_DEFAULT then
     result := 'PG_DEFAULT'
 {$IFDEF DOOM}
-  else if i = PG_BARON then
+  else if AI = PG_BARON then
     result := 'PG_BARON'
 {$ENDIF}
-  else if TDelphiRoutines.IsIntegerInRange(i, 0, projectile_groups.Count - 1) then
-    result := projectile_groups.Strings[i]
+  else if TDelphiRoutines.IsIntegerInRange(AI, 0, projectile_groups.Count - 1) then
+    result := projectile_groups.Strings[AI]
   else
-    result := TDelphiRoutines.itoa(i);
+    result := TDelphiRoutines.itoa(AI);
 end;
 
 
-function Legacy_Info_ProjectileGroupToInt(const s: string): integer;
+function Legacy_Info_ProjectileGroupToInt(const AText: string): integer;
 var
-  check: string;
+  LCheck: string;
 begin
-  check := TDelphiRoutines.strupper(s);
-  if not TDelphiRoutines.Pos1('PG_', check) then
-    check := 'PG_' + check;
+  LCheck := TDelphiRoutines.strupper(AText);
+  if not TDelphiRoutines.Pos1('PG_', LCheck) then
+    LCheck := 'PG_' + LCheck;
 
-  if check = 'PG_GROUPLESS' then
+  if LCheck = 'PG_GROUPLESS' then
   begin
     result := PG_GROUPLESS;
     exit;
   end;
 
-  if check = 'PG_INVALID' then
+  if LCheck = 'PG_INVALID' then
   begin
     result := PG_INVALID;
     exit;
   end;
 
-  if check = 'PG_DEFAULT' then
+  if LCheck = 'PG_DEFAULT' then
   begin
     result := PG_DEFAULT;
     exit;
   end;
 
 {$IFDEF DOOM}
-  if check = 'PG_BARON' then
+  if LCheck = 'PG_BARON' then
   begin
     result := PG_BARON;
     exit;
   end;
 {$ENDIF}
 
-  result := projectile_groups.IndexOf(check);
+  result := projectile_groups.IndexOf(LCheck);
   if result >= 0 then
     exit;
 
-  result := TDelphiRoutines.atoi(s);
+  result := TDelphiRoutines.atoi(AText);
   if result < 0 then
     result := PG_GROUPLESS
   else
   begin
-    check := 'PG_' + TDelphiRoutines.itoa(result);
-    result := projectile_groups.Add(check);
-    Legacy_SC_AddConst(check, result); // JVAL: 20220104 - Dynamically add const
+    LCheck := 'PG_' + TDelphiRoutines.itoa(result);
+    result := projectile_groups.Add(LCheck);
+    Legacy_SC_AddConst(LCheck, result); // JVAL: 20220104 - Dynamically add const
   end;
 end;
 
 
-function Legacy_Info_SplashGroupToString(const i: integer): string;
+function Legacy_Info_SplashGroupToString(const AI: integer): string;
 begin
-  if i = SG_DEFAULT then
+  if AI = SG_DEFAULT then
     result := 'SG_DEFAULT'
-  else if i = SG_INVALID then
+  else if AI = SG_INVALID then
     result := 'SG_INVALID'
-  else if TDelphiRoutines.IsIntegerInRange(i, 0, splash_groups.Count - 1) then
-    result := splash_groups.Strings[i]
+  else if TDelphiRoutines.IsIntegerInRange(AI, 0, splash_groups.Count - 1) then
+    result := splash_groups.Strings[AI]
   else
-    result := TDelphiRoutines.itoa(i);
+    result := TDelphiRoutines.itoa(AI);
 end;
 
 
-function Legacy_Info_SplashGroupToInt(const s: string): integer;
+function Legacy_Info_SplashGroupToInt(const AText: string): integer;
 var
-  check: string;
+  LCheck: string;
 begin
-  check := TDelphiRoutines.strupper(s);
-  if not TDelphiRoutines.Pos1('SG_', check) then
-    check := 'SG_' + check;
+  LCheck := TDelphiRoutines.strupper(AText);
+  if not TDelphiRoutines.Pos1('SG_', LCheck) then
+    LCheck := 'SG_' + LCheck;
 
-  if check = 'SG_DEFAULT' then
+  if LCheck = 'SG_DEFAULT' then
   begin
     result := SG_DEFAULT;
     exit;
   end;
 
-  if check = 'SG_INVALID' then
+  if LCheck = 'SG_INVALID' then
   begin
     result := SG_INVALID;
     exit;
   end;
 
-  result := splash_groups.IndexOf(check);
+  result := splash_groups.IndexOf(LCheck);
   if result >= 0 then
     exit;
 
-  result := TDelphiRoutines.atoi(s);
+  result := TDelphiRoutines.atoi(AText);
   if result < 0 then
     result := SG_INVALID
   else
   begin
-    check := 'SG_' + TDelphiRoutines.itoa(result);
-    result := splash_groups.Add(check);
-    Legacy_SC_AddConst(check, result); // JVAL: 20220104 - Dynamically add const
+    LCheck := 'SG_' + TDelphiRoutines.itoa(result);
+    result := splash_groups.Add(LCheck);
+    Legacy_SC_AddConst(LCheck, result); // JVAL: 20220104 - Dynamically add const
   end;
 end;
 
 
-function Legacy_Info_FindStatesFromSprite(const sp: string): TDNumberList;
+function Legacy_Info_FindStatesFromSprite(const ASp: string): TDNumberList;
 var
-  spr: string;
-  spr_idx: integer;
-  frm: integer;
-  i: integer;
-  sp_idx: integer;
+  LSpr: string;
+  LSpr_idx: integer;
+  LFrm: integer;
+  LI: integer;
+  LSp_idx: integer;
 begin
   result := TDNumberList.Create;
 
-  if length(sp) = 4 then
+  if length(ASp) = 4 then
   begin
-    spr := TDelphiRoutines.strupper(sp);
-    spr_idx := Ord(spr[1]) +
-               Ord(spr[2]) shl 8 +
-               Ord(spr[3]) shl 16 +
-               Ord(spr[4]) shl 24;
+    LSpr := TDelphiRoutines.strupper(ASp);
+    LSpr_idx := Ord(LSpr[1]) +
+               Ord(LSpr[2]) shl 8 +
+               Ord(LSpr[3]) shl 16 +
+               Ord(LSpr[4]) shl 24;
 
-    sp_idx := -1;
-    for i := 0 to numsprites - 1 do
-      if sprnames[i] = spr_idx then
+    LSp_idx := -1;
+    for LI := 0 to numsprites - 1 do
+      if sprnames[LI] = LSpr_idx then
       begin
-        sp_idx := i;
+        LSp_idx := LI;
         break;
       end;
-    if sp_idx = -1 then
+    if LSp_idx = -1 then
       exit;
 
-    for i := 0 to numstates - 1 do
+    for LI := 0 to numstates - 1 do
     begin
-      if states[i].sprite = sp_idx then
-        result.Add(i)
+      if states[LI].sprite = LSp_idx then
+        result.Add(LI)
     end;
 
     exit;
   end;
 
-  if length(sp) = 5 then
+  if length(ASp) = 5 then
   begin
-    spr := TDelphiRoutines.strupper(sp[1] + sp[2] + sp[3] + sp[4]);
-    spr_idx := Ord(spr[1]) +
-               Ord(spr[2]) shl 8 +
-               Ord(spr[3]) shl 16 +
-               Ord(spr[4]) shl 24;
+    LSpr := TDelphiRoutines.strupper(ASp[1] + ASp[2] + ASp[3] + ASp[4]);
+    LSpr_idx := Ord(LSpr[1]) +
+               Ord(LSpr[2]) shl 8 +
+               Ord(LSpr[3]) shl 16 +
+               Ord(LSpr[4]) shl 24;
 
-    sp_idx := -1;
-    for i := 0 to numsprites - 1 do
-      if sprnames[i] = spr_idx then
+    LSp_idx := -1;
+    for LI := 0 to numsprites - 1 do
+      if sprnames[LI] = LSpr_idx then
       begin
-        sp_idx := i;
+        LSp_idx := LI;
         break;
       end;
-    if sp_idx = -1 then
+    if LSp_idx = -1 then
       exit;
 
-    frm := Ord(TDelphiRoutines.toupper(sp[5])) - Ord('A');
+    LFrm := Ord(TDelphiRoutines.toupper(ASp[5])) - Ord('A');
 
-    for i := 0 to numstates - 1 do
+    for LI := 0 to numstates - 1 do
     begin
-      if states[i].sprite = sp_idx then
-        if states[i].frame and FF_FRAMEMASK = frm then
-          result.Add(i)
+      if states[LI].sprite = LSp_idx then
+        if states[LI].frame and FF_FRAMEMASK = LFrm then
+          result.Add(LI)
     end;
 
     exit;
@@ -854,9 +854,9 @@ end;
 
 procedure Legacy_Info_InitRandomMonsters;
 var
-  i: integer;
-  idx: integer;
-  check: integer;
+  LI: integer;
+  LIdx: integer;
+  LCheck: integer;
 begin
   if rnd_monstersinitialized then
     exit;
@@ -893,213 +893,213 @@ begin
 {$ENDIF}
   rnd_monsters[4].check := MAXINT;
 
-  for i := 0 to NUMMONSTERSCATEGORIES - 1 do
-    rnd_monsters[i].list := TDNumberList.Create;
+  for LI := 0 to NUMMONSTERSCATEGORIES - 1 do
+    rnd_monsters[LI].list := TDNumberList.Create;
 
   rnd_monstersinitialized := true;
 
-  for i := 0 to nummobjtypes - 1 do
-    if Legacy_Info_IsMonster(i) and Legacy_ValidThing(mobjinfo[i].doomednum) then
+  for LI := 0 to nummobjtypes - 1 do
+    if Legacy_Info_IsMonster(LI) and Legacy_ValidThing(mobjinfo[LI].doomednum) then
     begin
-      check := mobjinfo[i].spawnhealth;
-      idx := 0;
-      while (idx < NUMMONSTERSCATEGORIES) and (check >= rnd_monsters[idx].check) do
-        inc(idx);
-      rnd_monsters[idx].list.Add(i);
+      LCheck := mobjinfo[LI].spawnhealth;
+      LIdx := 0;
+      while (LIdx < NUMMONSTERSCATEGORIES) and (LCheck >= rnd_monsters[LIdx].check) do
+        inc(LIdx);
+      rnd_monsters[LIdx].list.Add(LI);
     end;
 end;
 
 
 procedure Legacy_Info_ShutDownRandomMonsters;
 var
-  i: integer;
+  LI: integer;
 begin
   if not rnd_monstersinitialized then
     exit;
 
-  for i := 0 to NUMMONSTERSCATEGORIES - 1 do
-    FreeAndNil(rnd_monsters[i].list);
+  for LI := 0 to NUMMONSTERSCATEGORIES - 1 do
+    FreeAndNil(rnd_monsters[LI].list);
 
   rnd_monstersinitialized := false;
 end;
 
 
-function Legacy_Info_SelectRandomMonster(_type: integer): integer;
+function Legacy_Info_SelectRandomMonster(AType: integer): integer;
 var
-  idx: integer;
-  check: integer;
+  LIdx: integer;
+  LCheck: integer;
 {$IFNDEF HEXEN}
-  i: integer;
+  LI: integer;
 {$ENDIF}
 begin
-  check := mobjinfo[_type].spawnhealth;
-  idx := 0;
-  while (idx < NUMMONSTERSCATEGORIES) and (check >= rnd_monsters[idx].check) do
-    inc(idx);
+  LCheck := mobjinfo[AType].spawnhealth;
+  LIdx := 0;
+  while (LIdx < NUMMONSTERSCATEGORIES) and (LCheck >= rnd_monsters[LIdx].check) do
+    inc(LIdx);
 {$IFNDEF HEXEN}
 
-  for i := 0 to Legacy_SystemRandomSeed - 1 do
+  for LI := 0 to Legacy_SystemRandomSeed - 1 do
     Legacy_NRandom;
 {$ENDIF}
 
-  result := rnd_monsters[idx].list[Legacy_NRandom mod rnd_monsters[idx].list.Count];
+  result := rnd_monsters[LIdx].list[Legacy_NRandom mod rnd_monsters[LIdx].list.Count];
 end;
 
 
-function Legacy_Info_IsMonster(_type: integer): boolean;
+function Legacy_Info_IsMonster(AType: integer): boolean;
 begin
 {$IFDEF HEXEN}
-  result := (mobjinfo[_type].doomednum > MAXPLAYERS) and      // Not player
-            (mobjinfo[_type].doomednum <> 9100) and           // Not player
-            (mobjinfo[_type].doomednum <> 9101) and           // Not player
-            (mobjinfo[_type].doomednum <> 9102) and           // Not player
-            (mobjinfo[_type].doomednum <> 9103) and           // Not player
-            (mobjinfo[_type].flags and MF_SHOOTABLE <> 0) and // Shootable
-            (mobjinfo[_type].flags and MF_COUNTKILL <> 0);    // Count kill or can attack
+  result := (mobjinfo[AType].doomednum > MAXPLAYERS) and      // Not player
+            (mobjinfo[AType].doomednum <> 9100) and           // Not player
+            (mobjinfo[AType].doomednum <> 9101) and           // Not player
+            (mobjinfo[AType].doomednum <> 9102) and           // Not player
+            (mobjinfo[AType].doomednum <> 9103) and           // Not player
+            (mobjinfo[AType].flags and MF_SHOOTABLE <> 0) and // Shootable
+            (mobjinfo[AType].flags and MF_COUNTKILL <> 0);    // Count kill or can attack
 {$ELSE}
-  result := (mobjinfo[_type].doomednum > MAXPLAYERS) and // Not player
-            (mobjinfo[_type].flags and MF_SHOOTABLE <> 0) and  // Shootable
-            ((mobjinfo[_type].flags and MF_COUNTKILL <> 0) or (mobjinfo[_type].missilestate <> 0) or (mobjinfo[_type].meleestate <> 0));  // Count kill or can attack
+  result := (mobjinfo[AType].doomednum > MAXPLAYERS) and // Not player
+            (mobjinfo[AType].flags and MF_SHOOTABLE <> 0) and  // Shootable
+            ((mobjinfo[AType].flags and MF_COUNTKILL <> 0) or (mobjinfo[AType].missilestate <> 0) or (mobjinfo[AType].meleestate <> 0));  // Count kill or can attack
 {$ENDIF}
 end;
 
 
-function Legacy_P_GetStateFromName(const actor: Pmobj_t; const s1: string): integer;
+function Legacy_P_GetStateFromName(const AActor: Pmobj_t; const AS1: string): integer;
 var
-  s, st: string;
-  fw, sw: string;
-  pps, ppp, ppb: integer;
+  LS, LSt: string;
+  LFw, LSw: string;
+  LPps, LPpp, LPpb: integer;
 
-  function _stindex(const sss: string): integer;
+  function _stindex(const ASss: string): integer;
   var
-    sss1, sss2: string;
-    p, idx: integer;
-    inf: Pmobjinfo_t;
+    LSss1, LSss2: string;
+    LP, LIdx: integer;
+    LInf: Pmobjinfo_t;
   begin
-    result := legacy_statenames.IndexOfToken(sss);
+    result := legacy_statenames.IndexOfToken(ASss);
     if result >= 0 then
       exit;
 
-    sss1 := TDelphiRoutines.strupper(sss);
+    LSss1 := TDelphiRoutines.strupper(ASss);
 
-    p := Pos('::', sss1);
-    if p < 2 then // eg allow "goto ::spawn"
-      inf := actor.info
+    LP := Pos('::', LSss1);
+    if LP < 2 then // eg allow "goto ::spawn"
+      LInf := AActor.info
     else
     begin
-      sss2 := TDelphiRoutines.strtrim(Copy(sss1, 1, p - 1));
-      sss1 := Copy(sss1, p + 2, Length(sss1) - p - 3);
-      if sss2 = 'SUPER' then
-        idx := actor.info.inheritsfrom
+      LSss2 := TDelphiRoutines.strtrim(Copy(LSss1, 1, LP - 1));
+      LSss1 := Copy(LSss1, LP + 2, Length(LSss1) - LP - 3);
+      if LSss2 = 'SUPER' then
+        LIdx := AActor.info.inheritsfrom
       else
-        idx := Legacy_Info_GetMobjNumForName(sss2);
-      if (idx >= 0) and (idx < nummobjtypes) then
-        inf := @mobjinfo[idx]
-      else if sss2 = 'SELF' then // eg allow "goto self::spawn"
-        inf := actor.info
+        LIdx := Legacy_Info_GetMobjNumForName(LSss2);
+      if (LIdx >= 0) and (LIdx < nummobjtypes) then
+        LInf := @mobjinfo[LIdx]
+      else if LSss2 = 'SELF' then // eg allow "goto self::spawn"
+        LInf := AActor.info
       else
-        inf := nil;
+        LInf := nil;
     end;
 
-    if inf <> nil then
+    if Assigned(LInf) then
     begin
-      if sss1 = 'SPAWN' then
+      if LSss1 = 'SPAWN' then
       begin
-        result := inf.spawnstate;
+        result := LInf.spawnstate;
         exit;
       end
-      else if sss1 = 'SEE' then
+      else if LSss1 = 'SEE' then
       begin
-        result := inf.seestate;
+        result := LInf.seestate;
         exit;
       end
-      else if sss1 = 'MELEE' then
+      else if LSss1 = 'MELEE' then
       begin
-        result := inf.meleestate;
+        result := LInf.meleestate;
         exit;
       end
-      else if sss1 = 'MISSILE' then
+      else if LSss1 = 'MISSILE' then
       begin
-        result := inf.missilestate;
+        result := LInf.missilestate;
         exit;
       end
-      else if sss1 = 'MISSILE' then
+      else if LSss1 = 'MISSILE' then
       begin
-        result := inf.missilestate;
+        result := LInf.missilestate;
         exit;
       end
-      else if sss1 = 'PAIN' then
+      else if LSss1 = 'PAIN' then
       begin
-        result := inf.painstate;
+        result := LInf.painstate;
         exit;
       end
-      else if sss1 = 'DEATH' then
+      else if LSss1 = 'DEATH' then
       begin
-        result := inf.deathstate;
+        result := LInf.deathstate;
         exit;
       end
-      else if sss1 = 'XDEATH' then
+      else if LSss1 = 'XDEATH' then
       begin
-        result := inf.xdeathstate;
+        result := LInf.xdeathstate;
         exit;
       end
-      else if sss1 = 'RAISE' then
+      else if LSss1 = 'RAISE' then
       begin
-        result := inf.raisestate;
+        result := LInf.raisestate;
         exit;
       end
-      else if sss1 = 'CRASH' then
+      else if LSss1 = 'CRASH' then
       begin
-        result := inf.crashstate;
+        result := LInf.crashstate;
         exit;
       end
-      else if sss1 = 'CRUSH' then
+      else if LSss1 = 'CRUSH' then
       begin
-        result := inf.crushstate;
+        result := LInf.crushstate;
         exit;
       end
-      else if sss1 = 'INTERACT' then
+      else if LSss1 = 'INTERACT' then
       begin
-        result := inf.interactstate;
+        result := LInf.interactstate;
         exit;
       end
     end;
 
-    sss1 := 'S_' + TDelphiRoutines.strupper(actor.info.name) + '_' + sss;
-    result := legacy_statenames.IndexOfToken(sss1);
+    LSss1 := 'S_' + TDelphiRoutines.strupper(AActor.info.name) + '_' + ASss;
+    result := legacy_statenames.IndexOfToken(LSss1);
     if result < 0 then
-      if TDelphiRoutines.StrIsLongWord(s1) then
-        result := TDelphiRoutines.atoi(s1);
+      if TDelphiRoutines.StrIsLongWord(AS1) then
+        result := TDelphiRoutines.atoi(AS1);
   end;
 
 begin
-  s := Legacy_EvalString(s1);
-  st := TDelphiRoutines.strupper(TDelphiRoutines.strtrim(s));
-  pps := TDelphiRoutines.CharPos('+', st);
-  ppp := TDelphiRoutines.CharPos('-', st);
-  ppb := TDelphiRoutines.CharPos(' ', st);
-  if (ppb = 0) and (ppp = 0) and (pps = 0) then
+  LS := Legacy_EvalString(AS1);
+  LSt := TDelphiRoutines.strupper(TDelphiRoutines.strtrim(LS));
+  LPps := TDelphiRoutines.CharPos('+', LSt);
+  LPpp := TDelphiRoutines.CharPos('-', LSt);
+  LPpb := TDelphiRoutines.CharPos(' ', LSt);
+  if (LPpb = 0) and (LPpp = 0) and (LPps = 0) then
   begin
-    Result := _stindex(st);
+    Result := _stindex(LSt);
     Exit;
   end
   else
   // JVAL: 20170927 evaluate small expressions
   //       20191003 rewritten, fixed
   begin
-    st := TDelphiRoutines.strremovespaces(st);
-    pps := TDelphiRoutines.CharPos('+', st);
-    ppp := TDelphiRoutines.CharPos('-', st);
-    if pps > 0 then
+    LSt := TDelphiRoutines.strremovespaces(LSt);
+    LPps := TDelphiRoutines.CharPos('+', LSt);
+    LPpp := TDelphiRoutines.CharPos('-', LSt);
+    if LPps > 0 then
     begin
-      TDelphiRoutines.splitstring_ch(st, fw, sw, '+');
-      Result := _stindex(fw) + TDelphiRoutines.atoi(sw, 0);
+      TDelphiRoutines.splitstring_ch(LSt, LFw, LSw, '+');
+      Result := _stindex(LFw) + TDelphiRoutines.atoi(LSw, 0);
       Exit;
     end;
-    if ppp > 0 then
+    if LPpp > 0 then
     begin
-      TDelphiRoutines.splitstring_ch(st, fw, sw, '-');
-      Result := _stindex(fw) - TDelphiRoutines.atoi(sw, 0);
+      TDelphiRoutines.splitstring_ch(LSt, LFw, LSw, '-');
+      Result := _stindex(LFw) - TDelphiRoutines.atoi(LSw, 0);
       Exit;
     end;
   end;
@@ -1107,26 +1107,26 @@ begin
 end;
 
 
-function Legacy_P_GetStateFromNameWithOffsetCheck(const actor: Pmobj_t; const s1: string): integer;
+function Legacy_P_GetStateFromNameWithOffsetCheck(const AActor: Pmobj_t; const AS1: string): integer;
 var
-  s: string;
-  check: string;
+  LS: string;
+  LCheck: string;
 begin
-  s := Legacy_EvalString(s1);
-  check := s;
-  if check = '' then
+  LS := Legacy_EvalString(AS1);
+  LCheck := LS;
+  if LCheck = '' then
   begin
     Result := 0;
     Exit;
   end;
 
-  if check[1] in ['-', '+'] then
-    Delete(check, 1, 1);
+  if LCheck[1] in ['-', '+'] then
+    Delete(LCheck, 1, 1);
 
-  if TDelphiRoutines.StrIsLongWord(check) then
-    Result := ((integer(actor.state) - integer(states)) div SizeOf(state_t)) + TDelphiRoutines.atoi(s)
+  if TDelphiRoutines.StrIsLongWord(LCheck) then
+    Result := ((integer(AActor.state) - integer(states)) div SizeOf(state_t)) + TDelphiRoutines.atoi(LS)
   else
-    Result := Legacy_P_GetStateFromName(actor, s);
+    Result := Legacy_P_GetStateFromName(AActor, LS);
 end;
 
 

@@ -136,7 +136,7 @@ end;
 procedure TTestXcomTextOriginal.SenzaOriginaleDovrebbePassareAlFontPiccoloComeOpenXcom;
 begin
   NewText(30, 12).SetText('ABCDE');
-  Assert.IsTrue(Big.Original = nil);
+  Assert.IsTrue(not Assigned(Big.Original));
   Assert.IsTrue(FText.GetFont = Small);
   NewText(40, 12).SetText('ABCDE');
   Assert.IsTrue(FText.GetFont = Big);

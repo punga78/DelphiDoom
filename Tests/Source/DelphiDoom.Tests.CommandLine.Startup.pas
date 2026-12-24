@@ -175,47 +175,47 @@ end;
 function TTestCommandLineStartup.OldCollect(const AEnvironment: TFakeProgramEnvironment;
   const ASaveFileNames: ISaveFileNames): ICommandLine;
 var
-  i: integer;
-  defargv: string;
-  programname: string;
-  argument: string;
-  argv_builder: ICommandLineBuilder;
+  LI: integer;
+  LDefargv: string;
+  LProgramname: string;
+  LArgument: string;
+  LArgv_builder: ICommandLineBuilder;
 
-  procedure LoadFromDefaultCMD(trywrite: boolean);
+  procedure LoadFromDefaultCMD(ATrywrite: boolean);
   var
     LText: string;
   begin
-    if AEnvironment.TryReadDefaultFile(defargv, LText) then
-      argv_builder.AddDefaultFile(LText)
-    else if trywrite then
-      AEnvironment.WriteDefaultFile(defargv, TDefaultArgumentsFile.Template(APP,
-        AEnvironment.FileNameOf(programname)));
+    if AEnvironment.TryReadDefaultFile(LDefargv, LText) then
+      LArgv_builder.AddDefaultFile(LText)
+    else if ATrywrite then
+      AEnvironment.WriteDefaultFile(LDefargv, TDefaultArgumentsFile.Template(APP,
+        AEnvironment.FileNameOf(LProgramname)));
   end;
 
 begin
-  argv_builder := TCommandLineFactory.CreateBuilder;
-  for i := 0 to AEnvironment.ArgumentCount do
+  LArgv_builder := TCommandLineFactory.CreateBuilder;
+  for LI := 0 to AEnvironment.ArgumentCount do
   begin
-    argument := UpperCase(AEnvironment.Argument(i));
-    if argument <> '' then
-      if argument[1] <> '-' then
-        if AEnvironment.FileExists(argument) then
-          argument := AEnvironment.ExpandFileName(argument);
-    if i = 0 then
-      programname := argument;
-    argv_builder.Add(argument);
+    LArgument := UpperCase(AEnvironment.Argument(LI));
+    if LArgument <> '' then
+      if LArgument[1] <> '-' then
+        if AEnvironment.FileExists(LArgument) then
+          LArgument := AEnvironment.ExpandFileName(LArgument);
+    if LI = 0 then
+      LProgramname := LArgument;
+    LArgv_builder.Add(LArgument);
   end;
 
-  defargv := DEFAULT_FILE;
+  LDefargv := DEFAULT_FILE;
   LoadFromDefaultCMD(not AEnvironment.IsProgramOnCdRom);
 
   if AEnvironment.IsProgramOnCdRom then
   begin
-    defargv := ASaveFileNames.ResolveName(DEFAULT_FILE);
-    LoadFromDefaultCMD(not AEnvironment.IsCdRomDrive(defargv[1]));
+    LDefargv := ASaveFileNames.ResolveName(DEFAULT_FILE);
+    LoadFromDefaultCMD(not AEnvironment.IsCdRomDrive(LDefargv[1]));
   end;
 
-  Result := argv_builder.Build;
+  Result := LArgv_builder.Build;
 end;
 
 function TTestCommandLineStartup.NewCollect(const AEnvironment: TFakeProgramEnvironment;

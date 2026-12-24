@@ -157,57 +157,57 @@ var
   OHurtSoundTime: Integer;
   OLog: TStringList;
 
-procedure OldHeal(const n: integer);
+procedure OldHeal(const AN: integer);
 begin
-  OPlayer.Shield := OPlayer.Shield + n;
+  OPlayer.Shield := OPlayer.Shield + AN;
   if OPlayer.Shield > OPlayer.MaxShield then
     OPlayer.Shield := OPlayer.MaxShield;
   OLog.Add('border');
 end;
 
-procedure OldMedpaks(const n: integer);
+procedure OldMedpaks(const AN: integer);
 begin
   if OPlayer.Angst <= 0 then
     exit;
-  OPlayer.Angst := OPlayer.Angst + n;
+  OPlayer.Angst := OPlayer.Angst + AN;
   if OPlayer.Angst > OPlayer.MaxAngst then
     OPlayer.Angst := OPlayer.MaxAngst;
   OLog.Add('border');
 end;
 
-procedure OldSound(const n, v, x, y: Integer);
+procedure OldSound(const AN, AV, AX, AY: Integer);
 begin
-  OLog.Add(Format('sound %d %d %d %d', [n, v, x, y]));
+  OLog.Add(Format('sound %d %d %d %d', [AN, AV, AX, AY]));
 end;
 
-procedure OldNetSound(const n, v, x, y: Integer);
+procedure OldNetSound(const AN, AV, AX, AY: Integer);
 begin
-  OLog.Add(Format('net %d %d %d %d', [n, v, x, y]));
+  OLog.Add(Format('net %d %d %d %d', [AN, AV, AX, AY]));
 end;
 
-procedure OldHurt(n: integer);
+procedure OldHurt(AN: integer);
 begin
   if OGod or (OPlayer.Angst = 0) then
     exit;
   if OEffect = 4 then
-    n := n div 3;
+    AN := AN div 3;
   if OEffect = 1 then
   begin
-    OldMedpaks(n div 2);
-    OldHeal(n div 2);
+    OldMedpaks(AN div 2);
+    OldHeal(AN div 2);
     exit;
   end;
   OPlayer.Status := 1;
-  if n > OPlayer.Shield then
+  if AN > OPlayer.Shield then
   begin
-    n := n - OPlayer.Shield;
+    AN := AN - OPlayer.Shield;
     OPlayer.Shield := 0;
-    OPlayer.Angst := OPlayer.Angst - n;
+    OPlayer.Angst := OPlayer.Angst - AN;
     if OPlayer.Angst < 0 then
       OPlayer.Angst := 0;
   end
   else
-    OPlayer.Shield := OPlayer.Shield - n;
+    OPlayer.Shield := OPlayer.Shield - AN;
   OLog.Add('border');
   if OPlayer.Angst = 0 then
   begin
@@ -229,12 +229,12 @@ begin
   end;
 end;
 
-procedure OldAddScore(const n: integer);
+procedure OldAddScore(const AN: integer);
 begin
-  OPlayer.Score := OPlayer.Score + n;
+  OPlayer.Score := OPlayer.Score + AN;
   if OPlayer.Score > 2000000000 then
     OPlayer.Score := 0;
-  OPlayer.LevelScore := OPlayer.LevelScore - n;
+  OPlayer.LevelScore := OPlayer.LevelScore - AN;
   if OPlayer.LevelScore < 0 then
     OPlayer.LevelScore := 0;
 end;
@@ -251,25 +251,25 @@ const
   OLD_JUMPMOD: array[0..5] of Integer = (-65536, 0, 0, 0, -65536, 0);
 
 // newplayer, without MS_CheckParm('char'), resetengine and newmap
-procedure OldNewPlayer(const map: integer; chartype: integer; const difficulty, levelscore, windowHeight: integer);
+procedure OldNewPlayer(const AMap: integer; AChartype: integer; const ADifficulty, ALevelscore, AWindowHeight: integer);
 begin
   FillChar(OPlayer, SizeOf(OPlayer), 0);
   OPlayer.ScrollMin := 0;
-  OPlayer.ScrollMax := windowHeight;
+  OPlayer.ScrollMax := AWindowHeight;
   OPlayer.X := -1;
-  OPlayer.Map := map;
-  OPlayer.Height := OLD_HEIGHTS[chartype];
-  OPlayer.MaxAngst := OLD_MAXANGST[chartype];
-  OPlayer.MaxShield := OLD_MAXSHIELD[chartype];
-  OPlayer.WalkMod := OLD_WALKMOD[chartype];
-  OPlayer.RunMod := OLD_RUNMOD[chartype];
-  OPlayer.JumpMod := OLD_JUMPMOD[chartype];
+  OPlayer.Map := AMap;
+  OPlayer.Height := OLD_HEIGHTS[AChartype];
+  OPlayer.MaxAngst := OLD_MAXANGST[AChartype];
+  OPlayer.MaxShield := OLD_MAXSHIELD[AChartype];
+  OPlayer.WalkMod := OLD_WALKMOD[AChartype];
+  OPlayer.RunMod := OLD_RUNMOD[AChartype];
+  OPlayer.JumpMod := OLD_JUMPMOD[AChartype];
   OPlayer.Shield := OPlayer.MaxShield;
   OPlayer.Angst := OPlayer.MaxAngst;
-  OPlayer.LevelScore := levelscore;
-  OPlayer.CharType := chartype;
-  OPlayer.Difficulty := difficulty;
-  case chartype of
+  OPlayer.LevelScore := ALevelscore;
+  OPlayer.CharType := AChartype;
+  OPlayer.Difficulty := ADifficulty;
+  case AChartype of
   0:
     begin
       OPlayer.Weapons[0] := 7;
@@ -319,9 +319,9 @@ begin
   Result := ASeed shr 8;
 end;
 
-function Same(const A, B: TGreedPlayerRecord): Boolean;
+function Same(const AA, AB: TGreedPlayerRecord): Boolean;
 begin
-  Result := CompareMem(@A, @B, SizeOf(A));
+  Result := CompareMem(@AA, @AB, SizeOf(AA));
 end;
 
 { TTestGreedPlayerRules }

@@ -23,7 +23,7 @@ uses
 type
   PLegacyExceptionInfo = ^TExceptionPointers;
 
-procedure LegacyCrashFilter(ep: PLegacyExceptionInfo; const filename: AnsiString);
+procedure LegacyCrashFilter(AEp: PLegacyExceptionInfo; const AFilename: AnsiString);
 {$ENDIF}
 
 implementation
@@ -35,109 +35,109 @@ const
 var
   crashfile: THandle = INVALID_HANDLE_VALUE;
 
-procedure CL_Write(const s: PAnsiChar);
+procedure CL_Write(const AText: PAnsiChar);
 var
-  written: DWORD;
+  LWritten: DWORD;
 begin
-  WriteFile(crashfile, s^, lstrlenA(s), written, nil);
+  WriteFile(crashfile, AText^, lstrlenA(AText), LWritten, nil);
 end;
 
-procedure CL_Hex(const v: Cardinal);
+procedure CL_Hex(const AV: Cardinal);
 const
   digits: array[0..15] of AnsiChar = '0123456789ABCDEF';
 var
-  buf: array[0..9] of AnsiChar;
-  i: integer;
+  LBuf: array[0..9] of AnsiChar;
+  LI: integer;
 begin
-  for i := 0 to 7 do
-    buf[i] := digits[(v shr ((7 - i) * 4)) and $F];
-  buf[8] := ' ';
-  buf[9] := #0;
-  CL_Write(buf);
+  for LI := 0 to 7 do
+    LBuf[LI] := digits[(AV shr ((7 - LI) * 4)) and $F];
+  LBuf[8] := ' ';
+  LBuf[9] := #0;
+  CL_Write(LBuf);
 end;
 
-procedure CL_Line(const name: PAnsiChar; const v: Cardinal);
+procedure CL_Line(const AName: PAnsiChar; const AV: Cardinal);
 begin
-  CL_Write(name);
-  CL_Hex(v);
+  CL_Write(AName);
+  CL_Hex(AV);
   CL_Write(#13#10);
 end;
 
-procedure LegacyCrashFilter(ep: PLegacyExceptionInfo; const filename: AnsiString);
+procedure LegacyCrashFilter(AEp: PLegacyExceptionInfo; const AFilename: AnsiString);
 var
-  i: integer;
-  imgbase, imgsize: Cardinal;
-  ctx: PContext;
-  sp: PCardinal;
-  fp: PCardinal;
-  v: Cardinal;
-  nt: PImageNtHeaders;
+  LI: integer;
+  LImgbase, LImgsize: Cardinal;
+  LCtx: PContext;
+  LSp: PCardinal;
+  LFp: PCardinal;
+  LV: Cardinal;
+  LNt: PImageNtHeaders;
 begin
-  crashfile := CreateFileA(PAnsiChar(filename), GENERIC_WRITE, 0, nil, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
+  crashfile := CreateFileA(PAnsiChar(AFilename), GENERIC_WRITE, 0, nil, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
   if crashfile = INVALID_HANDLE_VALUE then
     Exit;
 
-  imgbase := Cardinal(GetModuleHandle(nil));
-  nt := PImageNtHeaders(imgbase + Cardinal(PImageDosHeader(imgbase)._lfanew));
-  imgsize := nt.OptionalHeader.SizeOfImage;
-  ctx := ep.ContextRecord;
+  LImgbase := Cardinal(GetModuleHandle(nil));
+  LNt := PImageNtHeaders(LImgbase + Cardinal(PImageDosHeader(LImgbase)._lfanew));
+  LImgsize := LNt.OptionalHeader.SizeOfImage;
+  LCtx := AEp.ContextRecord;
 
   CL_Write('DelphiDoom crash report'#13#10);
-  CL_Line('ExceptionCode   ', ep.ExceptionRecord.ExceptionCode);
-  CL_Line('ExceptionAddr   ', Cardinal(ep.ExceptionRecord.ExceptionAddress));
-  CL_Line('ImageBase       ', imgbase);
-  CL_Line('ImageSize       ', imgsize);
+  CL_Line('ExceptionCode   ', AEp.ExceptionRecord.ExceptionCode);
+  CL_Line('ExceptionAddr   ', Cardinal(AEp.ExceptionRecord.ExceptionAddress));
+  CL_Line('ImageBase       ', LImgbase);
+  CL_Line('ImageSize       ', LImgsize);
   CL_Line('ThreadId        ', GetCurrentThreadId);
-  v := Cardinal(ep.ExceptionRecord.ExceptionAddress);
-  if (v >= imgbase) and (v < imgbase + imgsize) then
-    CL_Line('Addr-ImageBase  ', v - imgbase)
+  LV := Cardinal(AEp.ExceptionRecord.ExceptionAddress);
+  if (LV >= LImgbase) and (LV < LImgbase + LImgsize) then
+    CL_Line('Addr-ImageBase  ', LV - LImgbase)
   else
     CL_Write('Addr is outside the executable image'#13#10);
-  if (ep.ExceptionRecord.ExceptionCode = CL_EXCEPTION_ACCESS_VIOLATION) and
-     (ep.ExceptionRecord.NumberParameters >= 2) then
+  if (AEp.ExceptionRecord.ExceptionCode = CL_EXCEPTION_ACCESS_VIOLATION) and
+     (AEp.ExceptionRecord.NumberParameters >= 2) then
   begin
-    CL_Line('AV operation    ', ep.ExceptionRecord.ExceptionInformation[0]);
-    CL_Line('AV address      ', ep.ExceptionRecord.ExceptionInformation[1]);
+    CL_Line('AV operation    ', AEp.ExceptionRecord.ExceptionInformation[0]);
+    CL_Line('AV address      ', AEp.ExceptionRecord.ExceptionInformation[1]);
   end;
 
-  CL_Line('EIP ', ctx.Eip);
-  CL_Line('ESP ', ctx.Esp);
-  CL_Line('EBP ', ctx.Ebp);
-  CL_Line('EAX ', ctx.Eax);
-  CL_Line('EBX ', ctx.Ebx);
-  CL_Line('ECX ', ctx.Ecx);
-  CL_Line('EDX ', ctx.Edx);
-  CL_Line('ESI ', ctx.Esi);
-  CL_Line('EDI ', ctx.Edi);
+  CL_Line('EIP ', LCtx.Eip);
+  CL_Line('ESP ', LCtx.Esp);
+  CL_Line('EBP ', LCtx.Ebp);
+  CL_Line('EAX ', LCtx.Eax);
+  CL_Line('EBX ', LCtx.Ebx);
+  CL_Line('ECX ', LCtx.Ecx);
+  CL_Line('EDX ', LCtx.Edx);
+  CL_Line('ESI ', LCtx.Esi);
+  CL_Line('EDI ', LCtx.Edi);
 
   // Walk the EBP chain: return addresses as offsets from the image base
   CL_Write(#13#10'EBP chain (return address - ImageBase):'#13#10);
-  fp := PCardinal(ctx.Ebp);
-  for i := 0 to 31 do
+  LFp := PCardinal(LCtx.Ebp);
+  for LI := 0 to 31 do
   begin
-    if (fp = nil) or IsBadReadPtr(fp, 8) then
+    if (not Assigned(LFp)) or IsBadReadPtr(LFp, 8) then
       Break;
-    v := PCardinal(Cardinal(fp) + 4)^;
-    if (v >= imgbase) and (v < imgbase + imgsize) then
-      CL_Line('  ', v - imgbase)
+    LV := PCardinal(Cardinal(LFp) + 4)^;
+    if (LV >= LImgbase) and (LV < LImgbase + LImgsize) then
+      CL_Line('  ', LV - LImgbase)
     else
-      CL_Line('  (outside) ', v);
-    if PCardinal(fp)^ <= Cardinal(fp) then
+      CL_Line('  (outside) ', LV);
+    if PCardinal(LFp)^ <= Cardinal(LFp) then
       Break;
-    fp := PCardinal(fp^);
+    LFp := PCardinal(LFp^);
   end;
 
   // Stack scan: any dword that looks like a code address inside the image
   CL_Write(#13#10'Stack scan (code addresses - ImageBase):'#13#10);
-  sp := PCardinal(ctx.Esp);
-  for i := 0 to 511 do
+  LSp := PCardinal(LCtx.Esp);
+  for LI := 0 to 511 do
   begin
-    if IsBadReadPtr(sp, 4) then
+    if IsBadReadPtr(LSp, 4) then
       Break;
-    v := sp^;
-    if (v >= imgbase + $1000) and (v < imgbase + imgsize) then
-      CL_Line('  ', v - imgbase);
-    Inc(sp);
+    LV := LSp^;
+    if (LV >= LImgbase + $1000) and (LV < LImgbase + LImgsize) then
+      CL_Line('  ', LV - LImgbase);
+    Inc(LSp);
   end;
 
   CloseHandle(crashfile);

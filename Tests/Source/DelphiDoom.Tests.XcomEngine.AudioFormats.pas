@@ -924,10 +924,10 @@ end;
 
 procedure TTestXcomMusicFormats.TearDown;
 begin
-  if FMusic <> nil then
+  if Assigned(FMusic) then
     FMusic.Stop;
   FMusic := nil;
-  if FDevice <> nil then
+  if Assigned(FDevice) then
     FDevice.Close;
   FDevice := nil;
   FOutputRef := nil;

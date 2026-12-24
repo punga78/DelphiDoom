@@ -34,9 +34,9 @@ const
   // g_PI and rint of the original (r_public_h.pas, r_refdef.pas), as they were
   g_PI = 3.14159265;
 
-function OldRint(const x: double): integer;
+function OldRint(const AX: double): integer;
 begin
-  Result := trunc(x + 0.5);
+  Result := trunc(AX + 0.5);
 end;
 
 { TTestGreedTrigTables }

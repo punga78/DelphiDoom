@@ -31,7 +31,7 @@ type
     FPalette: array[0..255] of TXcomColor;
     FBack: array[0..255] of TXcomColor;
     FPaletteCalls: Integer;
-    WaveBytes: TBytes;
+    FWaveBytes: TBytes;
     FRules: TArray<TXcomMusicRule>;
     FSoundFiles: TDictionary<string, TBytes>;
     function NewFont(AWidth, AHeight: Integer): TXcomFont;
@@ -46,7 +46,7 @@ type
     function HasSoundDefinitions: Boolean;
     function SoundWave(const ASet: string; AIndex: Integer): TBytes;
     /// <summary>What SoundWave gives (nothing by default)</summary>
-    property Wave: TBytes read WaveBytes write WaveBytes;
+    property Wave: TBytes read FWaveBytes write FWaveBytes;
     /// <summary>What MusicRules gives (nothing by default)</summary>
     property Rules: TArray<TXcomMusicRule> read FRules write FRules;
     /// <summary>The files of the SOUND folder that SoundFile finds, by lower case name</summary>
@@ -313,7 +313,7 @@ end;
 
 function TFakeResources.SoundWave(const ASet: string; AIndex: Integer): TBytes;
 begin
-  Result := WaveBytes;
+  Result := FWaveBytes;
 end;
 
 function TFakeResources.Constant(const AName: string; ADefault: Integer): Integer;

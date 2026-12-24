@@ -69,27 +69,27 @@ begin
 end;
 
 // V_ScaleBuffer8 before TVideoStretch
-procedure OldScale8(const ASource: TByteRow; var ADest: TByteRow; const FWidth, FHeight, AWidth, AHeight: Integer);
+procedure OldScale8(const ASource: TByteRow; var ADest: TByteRow; const AFWidth, AFHeight, AWidth, AHeight: Integer);
 var
-  xs, ys, xi, yi, x, y: Integer;
-  edi: Integer;
-  esi: Integer;
+  LXs, LYs, LXi, LYi, LX, LY: Integer;
+  LEdi: Integer;
+  LEsi: Integer;
 begin
-  xi := (FWidth shl 16) div AWidth;
-  yi := (FHeight shl 16) div AHeight;
-  edi := 0;
-  ys := 0;
-  for y := 0 to AHeight - 1 do
+  LXi := (AFWidth shl 16) div AWidth;
+  LYi := (AFHeight shl 16) div AHeight;
+  LEdi := 0;
+  LYs := 0;
+  for LY := 0 to AHeight - 1 do
   begin
-    esi := (ys shr 16) * FWidth;
-    xs := 0;
-    for x := 0 to AWidth - 1 do
+    LEsi := (LYs shr 16) * AFWidth;
+    LXs := 0;
+    for LX := 0 to AWidth - 1 do
     begin
-      ADest[edi + x] := ASource[esi + xs shr 16];
-      xs := xs + xi;
+      ADest[LEdi + LX] := ASource[LEsi + LXs shr 16];
+      LXs := LXs + LXi;
     end;
-    edi := edi + AWidth;
-    ys := ys + yi;
+    LEdi := LEdi + AWidth;
+    LYs := LYs + LYi;
   end;
 end;
 

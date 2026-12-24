@@ -62,18 +62,18 @@ type
   TOldVoxelSpriteNames = class
   strict private
     FLumps: IVoxelLumpNames;
-    class function strupper(const S: string): string; static;
-    class function firstword_ch(const inp: string; const splitter: char = ' '): string; static;
-    class function fixpathname(const s: string): string; static;
-    class function Pos1(const subs, s: string): boolean; static;
-    function IndexOf(const S: string): Integer;
-    function VX_SpriteExistsInWAD(const filename: string): boolean;
+    class function strupper(const AText: string): string; static;
+    class function firstword_ch(const AInp: string; const ASplitter: char = ' '): string; static;
+    class function fixpathname(const AText: string): string; static;
+    class function Pos1(const ASubs, AText: string): boolean; static;
+    function IndexOf(const AText: string): Integer;
+    function VX_SpriteExistsInWAD(const AFilename: string): boolean;
   public
     vx_names: TStringList;
     constructor Create(const ALumps: IVoxelLumpNames);
     destructor Destroy; override;
-    procedure VX_AddFileName(const filename: string);
-    function _vxsprname(const i: integer): string;
+    procedure VX_AddFileName(const AFilename: string);
+    function _vxsprname(const AI: integer): string;
   end;
 
 const
@@ -92,105 +92,105 @@ begin
   inherited;
 end;
 
-class function TOldVoxelSpriteNames.strupper(const S: string): string;
+class function TOldVoxelSpriteNames.strupper(const AText: string): string;
 var
-  Ch: Char;
-  L: Integer;
-  Source, Dest: PChar;
+  LCh: Char;
+  LL: Integer;
+  LSource, LDest: PChar;
 begin
-  L := Length(S);
-  SetLength(result, L);
-  Source := Pointer(S);
-  Dest := Pointer(result);
-  while L <> 0 do
+  LL := Length(AText);
+  SetLength(result, LL);
+  LSource := Pointer(AText);
+  LDest := Pointer(result);
+  while LL <> 0 do
   begin
-    Ch := Source^;
-    if (Ch >= 'a') and (Ch <= 'z') then dec(Ch, 32);
-    Dest^ := Ch;
-    inc(Source);
-    inc(Dest);
-    dec(L);
+    LCh := LSource^;
+    if (LCh >= 'a') and (LCh <= 'z') then dec(LCh, 32);
+    LDest^ := LCh;
+    inc(LSource);
+    inc(LDest);
+    dec(LL);
   end;
 end;
 
-class function TOldVoxelSpriteNames.firstword_ch(const inp: string; const splitter: char = ' '): string;
+class function TOldVoxelSpriteNames.firstword_ch(const AInp: string; const ASplitter: char = ' '): string;
 var
-  p, len: integer;
+  LP, LLen: integer;
 begin
-  p := 1;
-  len := Length(inp);
-  SetLength(result, len);
-  while p <= len do
+  LP := 1;
+  LLen := Length(AInp);
+  SetLength(result, LLen);
+  while LP <= LLen do
   begin
-    if inp[p] = splitter then
+    if AInp[LP] = ASplitter then
       break;
-    result[p] := inp[p];
-    Inc(p);
+    result[LP] := AInp[LP];
+    Inc(LP);
   end;
-  SetLength(result, p - 1);
+  SetLength(result, LP - 1);
 end;
 
-class function TOldVoxelSpriteNames.fixpathname(const s: string): string;
+class function TOldVoxelSpriteNames.fixpathname(const AText: string): string;
 var
-  i: integer;
-  tmp: string;
-  last: char;
+  LI: integer;
+  LTmp: string;
+  LLast: char;
 begin
-  tmp := s;
-  for i := 1 to Length(tmp) do
-    if tmp[i] = '/' then
-      tmp[i] := '\';
+  LTmp := AText;
+  for LI := 1 to Length(LTmp) do
+    if LTmp[LI] = '/' then
+      LTmp[LI] := '\';
 
   result := '';
-  last := Chr(0);
-  for i := 1 to Length(tmp) do
+  LLast := Chr(0);
+  for LI := 1 to Length(LTmp) do
   begin
-    if (last <> '\') or (tmp[i] <> '\') then
-      result := result + tmp[i];
-    last := tmp[i];
+    if (LLast <> '\') or (LTmp[LI] <> '\') then
+      result := result + LTmp[LI];
+    LLast := LTmp[LI];
   end;
 end;
 
-class function TOldVoxelSpriteNames.Pos1(const subs, s: string): boolean;
+class function TOldVoxelSpriteNames.Pos1(const ASubs, AText: string): boolean;
 var
-  len1: integer;
+  LLen1: integer;
 begin
-  len1 := Length(subs);
-  if Length(s) < len1 then
+  LLen1 := Length(ASubs);
+  if Length(AText) < LLen1 then
   begin
     Result := False;
     Exit;
   end;
-  Result := CompareMem(PChar(subs), PChar(s), len1 * SizeOf(Char));
+  Result := CompareMem(PChar(ASubs), PChar(AText), LLen1 * SizeOf(Char));
 end;
 
-function TOldVoxelSpriteNames.IndexOf(const S: string): Integer;
+function TOldVoxelSpriteNames.IndexOf(const AText: string): Integer;
 begin
   for result := 0 to vx_names.Count - 1 do
-    if AnsiCompareText(vx_names[result], S) = 0 then
+    if AnsiCompareText(vx_names[result], AText) = 0 then
       Exit;
   result := -1;
 end;
 
-function TOldVoxelSpriteNames.VX_SpriteExistsInWAD(const filename: string): boolean;
+function TOldVoxelSpriteNames.VX_SpriteExistsInWAD(const AFilename: string): boolean;
 var
-  check, lumpname: string;
-  i: integer;
-  in_loop: boolean;
+  LCheck, LLumpname: string;
+  LI: integer;
+  LIn_loop: boolean;
 begin
-  check := firstword_ch(filename, '.'); // Input is uppercase
-  SetLength(check, 5); // SPRITE & FRAME
-  in_loop := false;
-  for i := 0 to FLumps.LumpCount - 1 do
+  LCheck := firstword_ch(AFilename, '.'); // Input is uppercase
+  SetLength(LCheck, 5); // SPRITE & FRAME
+  LIn_loop := false;
+  for LI := 0 to FLumps.LumpCount - 1 do
   begin
-    lumpname := FLumps.LumpName(i);
-    if (lumpname = 'SS_START') or (lumpname = 'S_START') then
-      in_loop := true
-    else if (lumpname = 'SS_END') or (lumpname = 'S_END') then
-      in_loop := false
-    else if in_loop then
+    LLumpname := FLumps.LumpName(LI);
+    if (LLumpname = 'SS_START') or (LLumpname = 'S_START') then
+      LIn_loop := true
+    else if (LLumpname = 'SS_END') or (LLumpname = 'S_END') then
+      LIn_loop := false
+    else if LIn_loop then
     begin
-      if Pos1(check, lumpname) then
+      if Pos1(LCheck, LLumpname) then
       begin
         result := true;
         exit;
@@ -200,29 +200,29 @@ begin
   result := false;
 end;
 
-procedure TOldVoxelSpriteNames.VX_AddFileName(const filename: string);
+procedure TOldVoxelSpriteNames.VX_AddFileName(const AFilename: string);
 var
-  check: string;
-  name: string;
-  ext: string;
+  LCheck: string;
+  LName: string;
+  LExt: string;
 begin
-  check := strupper(filename);
-  ext := ExtractFileExt(check);
-  if (ext = '.DDVOX') or (ext = '.DDMESH') or (ext = '.KVX') or (ext = '.VOX') or
-     ((ext = '') and (Pos(FOLDER_VOXELS + '\', fixpathname(check)) > 0)) then
+  LCheck := strupper(AFilename);
+  LExt := ExtractFileExt(LCheck);
+  if (LExt = '.DDVOX') or (LExt = '.DDMESH') or (LExt = '.KVX') or (LExt = '.VOX') or
+     ((LExt = '') and (Pos(FOLDER_VOXELS + '\', fixpathname(LCheck)) > 0)) then
   begin
-    check := ExtractFileName(check);
-    name := firstword_ch(check, '.');
-    if (Length(name) = 5) or ((Length(name) = 6) and (name[6] = '0')) then
-      if IndexOf(name) < 0 then
-        if not VX_SpriteExistsInWAD(name) then
-          vx_names.Add(name + ext)
+    LCheck := ExtractFileName(LCheck);
+    LName := firstword_ch(LCheck, '.');
+    if (Length(LName) = 5) or ((Length(LName) = 6) and (LName[6] = '0')) then
+      if IndexOf(LName) < 0 then
+        if not VX_SpriteExistsInWAD(LName) then
+          vx_names.Add(LName + LExt)
   end;
 end;
 
-function TOldVoxelSpriteNames._vxsprname(const i: integer): string;
+function TOldVoxelSpriteNames._vxsprname(const AI: integer): string;
 begin
-  result := firstword_ch(vx_names.Strings[i], '.');
+  result := firstword_ch(vx_names.Strings[AI], '.');
   if Length(result) = 5 then
     result := result + '0';
 end;

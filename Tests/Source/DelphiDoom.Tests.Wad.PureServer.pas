@@ -219,7 +219,7 @@ end;
 function TTestGamePureServer.Pack(const AFileName: string; AChecksum: Cardinal; AIsAddon, AReferenced: Boolean;
   const ANames: TArray<string>): IGamePack;
 begin
-  if ANames = nil then
+  if not Assigned(ANames) then
     Result := TFakeGamePack.Create(AFileName, AChecksum, ['a.txt'], AIsAddon, AReferenced)
   else
     Result := TFakeGamePack.Create(AFileName, AChecksum, ANames, AIsAddon, AReferenced);

@@ -38,22 +38,22 @@ implementation
 
 procedure OldPrepareSectorSpecialEffects(var ASector: TOldSector);
 var
-  i: Integer;
+  LI: Integer;
 begin
   ASector.NoTopTextures := True;
   ASector.NoBottomTextures := True;
 
-  for i := 0 to Length(ASector.Lines) - 1 do
+  for LI := 0 to Length(ASector.Lines) - 1 do
   begin
-    if (ASector.Lines[i].Sidenum[0] <> -1) and (ASector.Lines[i].Sidenum[1] <> -1) then
+    if (ASector.Lines[LI].Sidenum[0] <> -1) and (ASector.Lines[LI].Sidenum[1] <> -1) then
     begin
-      if ASector.Lines[i].Textures[0, 0] <> 0 then
+      if ASector.Lines[LI].Textures[0, 0] <> 0 then
         ASector.NoTopTextures := False;
-      if ASector.Lines[i].Textures[0, 1] <> 0 then
+      if ASector.Lines[LI].Textures[0, 1] <> 0 then
         ASector.NoBottomTextures := False;
-      if ASector.Lines[i].Textures[1, 0] <> 0 then
+      if ASector.Lines[LI].Textures[1, 0] <> 0 then
         ASector.NoTopTextures := False;
-      if ASector.Lines[i].Textures[1, 1] <> 0 then
+      if ASector.Lines[LI].Textures[1, 1] <> 0 then
         ASector.NoBottomTextures := False;
     end
     else
@@ -67,56 +67,56 @@ end;
 
 procedure OldPreprocessSectors(var ALevel: TOldLevel);
 var
-  vcheck1, vcheck2: array of Integer;
-  i, j, ppl: Integer;
-  v1num, v2num: Integer;
+  LVcheck1, LVcheck2: array of Integer;
+  LI, LJ, LPpl: Integer;
+  LV1num, LV2num: Integer;
 begin
-  SetLength(vcheck1, ALevel.VertexCount);
-  SetLength(vcheck2, ALevel.VertexCount);
-  for i := 0 to Length(ALevel.Sectors) - 1 do
+  SetLength(LVcheck1, ALevel.VertexCount);
+  SetLength(LVcheck2, ALevel.VertexCount);
+  for LI := 0 to Length(ALevel.Sectors) - 1 do
   begin
-    OldPrepareSectorSpecialEffects(ALevel.Sectors[i]);
+    OldPrepareSectorSpecialEffects(ALevel.Sectors[LI]);
 
-    for j := 0 to ALevel.VertexCount - 1 do
+    for LJ := 0 to ALevel.VertexCount - 1 do
     begin
-      vcheck1[j] := 0;
-      vcheck2[j] := 0;
+      LVcheck1[LJ] := 0;
+      LVcheck2[LJ] := 0;
     end;
 
-    ppl := 0;
-    for j := 0 to Length(ALevel.Sectors[i].Lines) - 1 do
+    LPpl := 0;
+    for LJ := 0 to Length(ALevel.Sectors[LI].Lines) - 1 do
     begin
-      v1num := ALevel.Sectors[i].Lines[ppl].V1;
-      v2num := ALevel.Sectors[i].Lines[ppl].V2;
-      if (v1num >= ALevel.VertexCount) or (v2num >= ALevel.VertexCount) then
+      LV1num := ALevel.Sectors[LI].Lines[LPpl].V1;
+      LV2num := ALevel.Sectors[LI].Lines[LPpl].V2;
+      if (LV1num >= ALevel.VertexCount) or (LV2num >= ALevel.VertexCount) then
         Continue;
 
-      Inc(vcheck2[v1num]);
-      Inc(vcheck2[v2num]);
+      Inc(LVcheck2[LV1num]);
+      Inc(LVcheck2[LV2num]);
 
-      if ALevel.Sectors[i].Lines[ppl].Sidenum[0] <> -1 then
-        if ALevel.Sectors[i].Lines[ppl].SideSector[0] = i then
+      if ALevel.Sectors[LI].Lines[LPpl].Sidenum[0] <> -1 then
+        if ALevel.Sectors[LI].Lines[LPpl].SideSector[0] = LI then
         begin
-          vcheck1[v1num] := vcheck1[v1num] or 1;
-          vcheck1[v2num] := vcheck1[v2num] or 2;
+          LVcheck1[LV1num] := LVcheck1[LV1num] or 1;
+          LVcheck1[LV2num] := LVcheck1[LV2num] or 2;
         end;
-      if ALevel.Sectors[i].Lines[ppl].Sidenum[1] <> -1 then
-        if ALevel.Sectors[i].Lines[ppl].SideSector[1] = i then
+      if ALevel.Sectors[LI].Lines[LPpl].Sidenum[1] <> -1 then
+        if ALevel.Sectors[LI].Lines[LPpl].SideSector[1] = LI then
         begin
-          vcheck1[v1num] := vcheck1[v1num] or 2;
-          vcheck1[v2num] := vcheck1[v2num] or 1;
+          LVcheck1[LV1num] := LVcheck1[LV1num] or 2;
+          LVcheck1[LV2num] := LVcheck1[LV2num] or 1;
         end;
-      Inc(ppl);
+      Inc(LPpl);
     end;
 
-    ppl := 0;
-    for j := 0 to Length(ALevel.Sectors[i].Lines) - 1 do
+    LPpl := 0;
+    for LJ := 0 to Length(ALevel.Sectors[LI].Lines) - 1 do
     begin
-      v1num := ALevel.Sectors[i].Lines[ppl].V1;
-      v2num := ALevel.Sectors[i].Lines[ppl].V2;
-      if (vcheck2[v1num] < 2) and (vcheck2[v2num] < 2) then
-        ALevel.Sectors[i].Lines[ppl].Isolated := True;
-      Inc(ppl);
+      LV1num := ALevel.Sectors[LI].Lines[LPpl].V1;
+      LV2num := ALevel.Sectors[LI].Lines[LPpl].V2;
+      if (LVcheck2[LV1num] < 2) and (LVcheck2[LV2num] < 2) then
+        ALevel.Sectors[LI].Lines[LPpl].Isolated := True;
+      Inc(LPpl);
     end;
   end;
 end;

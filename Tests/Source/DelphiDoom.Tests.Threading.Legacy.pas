@@ -53,30 +53,30 @@ type
     constructor Create(const AGpThreads, AExecThreads, ATaskThreads: IWorkerPool;
       const AOps: IWorkerMemoryOps; const AMessages: IWorkerMessages; ACpus: Integer;
       AInitialized: Boolean);
-    procedure MT_ZeroMemory(const dest0: Pointer; const count0: Integer; threadsuse: Integer = 0);
-    procedure MT_memset(const dest0: Pointer; const val: Integer; const count0: Integer; threadsuse: Integer = 0);
-    procedure MT_memseti(const dest0: Pointer; const val: Integer; const count0: Integer; threadsuse: Integer = 0);
-    procedure MT_memcpy(const dest0: Pointer; const src0: Pointer; const count0: Integer; threadsuse: Integer = 0);
-    procedure MT_Execute2(const func1: TWorkerProc; const parms1: Pointer;
-      const func2: TWorkerProc; const parms2: Pointer);
-    procedure MT_Execute4(const func1: TWorkerProc; const parms1: Pointer;
-      const func2: TWorkerProc; const parms2: Pointer;
-      const func3: TWorkerProc; const parms3: Pointer;
-      const func4: TWorkerProc; const parms4: Pointer);
-    procedure MT_Execute4Fixed(const func1: TWorkerProc; const parms1: Pointer;
-      const func2: TWorkerProc; const parms2: Pointer;
-      const func3: TWorkerProc; const parms3: Pointer;
-      const func4: TWorkerProc; const parms4: Pointer);
-    procedure MT_Execute6Fixed(const func1: TWorkerProc; const parms1: Pointer;
-      const func2: TWorkerProc; const parms2: Pointer;
-      const func3: TWorkerProc; const parms3: Pointer;
-      const func4: TWorkerProc; const parms4: Pointer;
-      const func5: TWorkerProc; const parms5: Pointer;
-      const func6: TWorkerProc; const parms6: Pointer);
-    procedure MT_Iterate(const func: TWorkerProc; const data: Pointer; const nthreads: Integer = 0);
-    function MT_ScheduleTask(const proc: TWorkerTaskProc): Integer;
-    procedure MT_ExecutePendingTask(const id: Integer);
-    procedure MT_WaitTask(const id: Integer);
+    procedure MT_ZeroMemory(const ADest0: Pointer; const ACount0: Integer; AThreadsuse: Integer = 0);
+    procedure MT_memset(const ADest0: Pointer; const AVal: Integer; const ACount0: Integer; AThreadsuse: Integer = 0);
+    procedure MT_memseti(const ADest0: Pointer; const AVal: Integer; const ACount0: Integer; AThreadsuse: Integer = 0);
+    procedure MT_memcpy(const ADest0: Pointer; const ASrc0: Pointer; const ACount0: Integer; AThreadsuse: Integer = 0);
+    procedure MT_Execute2(const AFunc1: TWorkerProc; const AParms1: Pointer;
+      const AFunc2: TWorkerProc; const AParms2: Pointer);
+    procedure MT_Execute4(const AFunc1: TWorkerProc; const AParms1: Pointer;
+      const AFunc2: TWorkerProc; const AParms2: Pointer;
+      const AFunc3: TWorkerProc; const AParms3: Pointer;
+      const AFunc4: TWorkerProc; const AParms4: Pointer);
+    procedure MT_Execute4Fixed(const AFunc1: TWorkerProc; const AParms1: Pointer;
+      const AFunc2: TWorkerProc; const AParms2: Pointer;
+      const AFunc3: TWorkerProc; const AParms3: Pointer;
+      const AFunc4: TWorkerProc; const AParms4: Pointer);
+    procedure MT_Execute6Fixed(const AFunc1: TWorkerProc; const AParms1: Pointer;
+      const AFunc2: TWorkerProc; const AParms2: Pointer;
+      const AFunc3: TWorkerProc; const AParms3: Pointer;
+      const AFunc4: TWorkerProc; const AParms4: Pointer;
+      const AFunc5: TWorkerProc; const AParms5: Pointer;
+      const AFunc6: TWorkerProc; const AParms6: Pointer);
+    procedure MT_Iterate(const AFunc: TWorkerProc; const AData: Pointer; const ANthreads: Integer = 0);
+    function MT_ScheduleTask(const AProc: TWorkerTaskProc): Integer;
+    procedure MT_ExecutePendingTask(const AId: Integer);
+    procedure MT_WaitTask(const AId: Integer);
     procedure MT_WaitTasks;
   end;
 
@@ -109,39 +109,39 @@ type
 var
   GOps: IWorkerMemoryOps;
 
-function MT_ZeroMemory_thr(p: Pointer): Integer; stdcall;
+function MT_ZeroMemory_thr(AP: Pointer): Integer; stdcall;
 begin
-  GOps.Zero(zmparams_p(p).dest, zmparams_p(p).size);
+  GOps.Zero(zmparams_p(AP).dest, zmparams_p(AP).size);
   Result := 1;
 end;
 
-function MT_memset_thr(p: Pointer): Integer; stdcall;
+function MT_memset_thr(AP: Pointer): Integer; stdcall;
 begin
-  GOps.Fill(msparams_p(p).dest, msparams_p(p).value, msparams_p(p).size);
+  GOps.Fill(msparams_p(AP).dest, msparams_p(AP).value, msparams_p(AP).size);
   Result := 1;
 end;
 
-function MT_memseti_thr(p: Pointer): Integer; stdcall;
+function MT_memseti_thr(AP: Pointer): Integer; stdcall;
 begin
-  GOps.FillInteger(msparams_p(p).dest, msparams_p(p).value, msparams_p(p).size);
+  GOps.FillInteger(msparams_p(AP).dest, msparams_p(AP).value, msparams_p(AP).size);
   Result := 1;
 end;
 
-function MT_memcpy_thr(p: Pointer): Integer; stdcall;
+function MT_memcpy_thr(AP: Pointer): Integer; stdcall;
 begin
-  GOps.Copy(mcparams_p(p).dest, mcparams_p(p).src, mcparams_p(p).size);
+  GOps.Copy(mcparams_p(AP).dest, mcparams_p(AP).src, mcparams_p(AP).size);
   Result := 1;
 end;
 
-function _execute_task(p: Pointer): Integer; stdcall;
+function _execute_task(AP: Pointer): Integer; stdcall;
 var
-  pt: PLegacyTaskInfo;
+  LPt: PLegacyTaskInfo;
 begin
-  pt := p;
-  pt.proc;
-  Result := pt.id;
-  pt.id := -1;
-  pt.proc := nil;
+  LPt := AP;
+  LPt.proc;
+  Result := LPt.id;
+  LPt.id := -1;
+  LPt.proc := nil;
 end;
 
 { TLegacyThreads }
@@ -162,256 +162,256 @@ begin
   FInitialized := AInitialized;
 end;
 
-procedure TLegacyThreads.MT_ZeroMemory(const dest0: Pointer; const count0: Integer; threadsuse: Integer);
+procedure TLegacyThreads.MT_ZeroMemory(const ADest0: Pointer; const ACount0: Integer; AThreadsuse: Integer);
 var
-  parms: zmparams_a;
-  sz: Integer;
-  dst: Pointer;
-  i: Integer;
+  LParms: zmparams_a;
+  LSz: Integer;
+  LDst: Pointer;
+  LI: Integer;
 begin
-  if (FNumGpThreads < 2) or (count0 < 1024) or not FInitialized then
+  if (FNumGpThreads < 2) or (ACount0 < 1024) or not FInitialized then
   begin
-    FOps.Zero(dest0, count0);
+    FOps.Zero(ADest0, ACount0);
     Exit;
   end;
 
-  if threadsuse < 2 then
+  if AThreadsuse < 2 then
   begin
-    threadsuse := count0 div 1024;
-    if threadsuse < 2 then
-      threadsuse := 2;
+    AThreadsuse := ACount0 div 1024;
+    if AThreadsuse < 2 then
+      AThreadsuse := 2;
   end;
 
-  if threadsuse > FNumGpThreads then
-    threadsuse := FNumGpThreads;
+  if AThreadsuse > FNumGpThreads then
+    AThreadsuse := FNumGpThreads;
 
-  sz := (count0 div threadsuse) and not 7;
-  dst := dest0;
-  for i := 0 to threadsuse - 1 do
+  LSz := (ACount0 div AThreadsuse) and not 7;
+  LDst := ADest0;
+  for LI := 0 to AThreadsuse - 1 do
   begin
-    if i = threadsuse - 1 then
-      FOps.Zero(dst, count0 - i * sz)
+    if LI = AThreadsuse - 1 then
+      FOps.Zero(LDst, ACount0 - LI * LSz)
     else
     begin
-      parms[i].dest := dst;
-      parms[i].size := sz;
-      FGpThreads[i].Submit(MT_ZeroMemory_thr, @parms[i]);
-      dst := Pointer(Integer(dst) + sz);
+      LParms[LI].dest := LDst;
+      LParms[LI].size := LSz;
+      FGpThreads[LI].Submit(MT_ZeroMemory_thr, @LParms[LI]);
+      LDst := Pointer(Integer(LDst) + LSz);
     end;
   end;
-  for i := 0 to threadsuse - 2 do
-    FGpThreads[i].Wait;
+  for LI := 0 to AThreadsuse - 2 do
+    FGpThreads[LI].Wait;
 end;
 
-procedure TLegacyThreads.MT_memset(const dest0: Pointer; const val: Integer; const count0: Integer;
-  threadsuse: Integer);
+procedure TLegacyThreads.MT_memset(const ADest0: Pointer; const AVal: Integer; const ACount0: Integer;
+  AThreadsuse: Integer);
 var
-  parms: msparams_a;
-  sz: Integer;
-  dst: Pointer;
-  i: Integer;
+  LParms: msparams_a;
+  LSz: Integer;
+  LDst: Pointer;
+  LI: Integer;
 begin
-  if (FNumGpThreads < 2) or (count0 < 1024) or not FInitialized then
+  if (FNumGpThreads < 2) or (ACount0 < 1024) or not FInitialized then
   begin
-    FOps.Fill(dest0, val, count0);
+    FOps.Fill(ADest0, AVal, ACount0);
     Exit;
   end;
 
-  if threadsuse < 2 then
+  if AThreadsuse < 2 then
   begin
-    threadsuse := count0 div 1024;
-    if threadsuse < 2 then
-      threadsuse := 2;
+    AThreadsuse := ACount0 div 1024;
+    if AThreadsuse < 2 then
+      AThreadsuse := 2;
   end;
 
-  if threadsuse > FNumGpThreads then
-    threadsuse := FNumGpThreads;
+  if AThreadsuse > FNumGpThreads then
+    AThreadsuse := FNumGpThreads;
 
-  sz := (count0 div threadsuse) and not 7;
-  dst := dest0;
-  for i := 0 to threadsuse - 1 do
+  LSz := (ACount0 div AThreadsuse) and not 7;
+  LDst := ADest0;
+  for LI := 0 to AThreadsuse - 1 do
   begin
-    if i = threadsuse - 1 then
-      FOps.Fill(dst, val, count0 - i * sz)
+    if LI = AThreadsuse - 1 then
+      FOps.Fill(LDst, AVal, ACount0 - LI * LSz)
     else
     begin
-      parms[i].dest := dst;
-      parms[i].value := val;
-      parms[i].size := sz;
-      FGpThreads[i].Submit(MT_memset_thr, @parms[i]);
-      dst := Pointer(Integer(dst) + sz);
+      LParms[LI].dest := LDst;
+      LParms[LI].value := AVal;
+      LParms[LI].size := LSz;
+      FGpThreads[LI].Submit(MT_memset_thr, @LParms[LI]);
+      LDst := Pointer(Integer(LDst) + LSz);
     end;
   end;
-  for i := 0 to threadsuse - 2 do
-    FGpThreads[i].Wait;
+  for LI := 0 to AThreadsuse - 2 do
+    FGpThreads[LI].Wait;
 end;
 
-procedure TLegacyThreads.MT_memseti(const dest0: Pointer; const val: Integer; const count0: Integer;
-  threadsuse: Integer);
+procedure TLegacyThreads.MT_memseti(const ADest0: Pointer; const AVal: Integer; const ACount0: Integer;
+  AThreadsuse: Integer);
 var
-  parms: msparams_a;
-  sz, sz4: Integer;
-  dst: Pointer;
-  i: Integer;
+  LParms: msparams_a;
+  LSz, LSz4: Integer;
+  LDst: Pointer;
+  LI: Integer;
 begin
-  if (FNumGpThreads < 2) or (count0 < 1024) or not FInitialized then
+  if (FNumGpThreads < 2) or (ACount0 < 1024) or not FInitialized then
   begin
-    FOps.FillInteger(dest0, val, count0);
+    FOps.FillInteger(ADest0, AVal, ACount0);
     Exit;
   end;
 
-  if threadsuse < 2 then
+  if AThreadsuse < 2 then
   begin
-    threadsuse := count0 div 1024;
-    if threadsuse < 2 then
-      threadsuse := 2;
+    AThreadsuse := ACount0 div 1024;
+    if AThreadsuse < 2 then
+      AThreadsuse := 2;
   end;
 
-  if threadsuse > FNumGpThreads then
-    threadsuse := FNumGpThreads;
+  if AThreadsuse > FNumGpThreads then
+    AThreadsuse := FNumGpThreads;
 
-  sz := (count0 div threadsuse) and not 7;
-  sz4 := sz * 4;
-  dst := dest0;
-  for i := 0 to threadsuse - 1 do
+  LSz := (ACount0 div AThreadsuse) and not 7;
+  LSz4 := LSz * 4;
+  LDst := ADest0;
+  for LI := 0 to AThreadsuse - 1 do
   begin
-    if i = threadsuse - 1 then
-      FOps.FillInteger(dst, val, count0 - i * sz)
+    if LI = AThreadsuse - 1 then
+      FOps.FillInteger(LDst, AVal, ACount0 - LI * LSz)
     else
     begin
-      parms[i].dest := dst;
-      parms[i].value := val;
-      parms[i].size := sz;
-      FGpThreads[i].Submit(MT_memseti_thr, @parms[i]);
-      dst := Pointer(Integer(dst) + sz4);
+      LParms[LI].dest := LDst;
+      LParms[LI].value := AVal;
+      LParms[LI].size := LSz;
+      FGpThreads[LI].Submit(MT_memseti_thr, @LParms[LI]);
+      LDst := Pointer(Integer(LDst) + LSz4);
     end;
   end;
-  for i := 0 to threadsuse - 2 do
-    FGpThreads[i].Wait;
+  for LI := 0 to AThreadsuse - 2 do
+    FGpThreads[LI].Wait;
 end;
 
-procedure TLegacyThreads.MT_memcpy(const dest0: Pointer; const src0: Pointer; const count0: Integer;
-  threadsuse: Integer);
+procedure TLegacyThreads.MT_memcpy(const ADest0: Pointer; const ASrc0: Pointer; const ACount0: Integer;
+  AThreadsuse: Integer);
 var
-  parms: mcparams_a;
-  sz: Integer;
-  dst, src: Pointer;
-  i: Integer;
+  LParms: mcparams_a;
+  LSz: Integer;
+  LDst, LSrc: Pointer;
+  LI: Integer;
 begin
-  if (FNumGpThreads < 2) or (count0 < 1024) or not FInitialized then
+  if (FNumGpThreads < 2) or (ACount0 < 1024) or not FInitialized then
   begin
-    FOps.Copy(dest0, src0, count0);
+    FOps.Copy(ADest0, ASrc0, ACount0);
     Exit;
   end;
 
-  if threadsuse < 2 then
+  if AThreadsuse < 2 then
   begin
-    threadsuse := count0 div 1024;
-    if threadsuse < 2 then
-      threadsuse := 2;
+    AThreadsuse := ACount0 div 1024;
+    if AThreadsuse < 2 then
+      AThreadsuse := 2;
   end;
 
-  if threadsuse > FNumGpThreads then
-    threadsuse := FNumGpThreads;
+  if AThreadsuse > FNumGpThreads then
+    AThreadsuse := FNumGpThreads;
 
-  sz := (count0 div threadsuse) and not 7;
-  dst := dest0;
-  src := src0;
-  for i := 0 to threadsuse - 1 do
+  LSz := (ACount0 div AThreadsuse) and not 7;
+  LDst := ADest0;
+  LSrc := ASrc0;
+  for LI := 0 to AThreadsuse - 1 do
   begin
-    if i = threadsuse - 1 then
-      FOps.Copy(dst, src, count0 - i * sz)
+    if LI = AThreadsuse - 1 then
+      FOps.Copy(LDst, LSrc, ACount0 - LI * LSz)
     else
     begin
-      parms[i].dest := dst;
-      parms[i].src := src;
-      parms[i].size := sz;
-      FGpThreads[i].Submit(MT_memcpy_thr, @parms[i]);
-      dst := Pointer(Integer(dst) + sz);
-      src := Pointer(Integer(src) + sz);
+      LParms[LI].dest := LDst;
+      LParms[LI].src := LSrc;
+      LParms[LI].size := LSz;
+      FGpThreads[LI].Submit(MT_memcpy_thr, @LParms[LI]);
+      LDst := Pointer(Integer(LDst) + LSz);
+      LSrc := Pointer(Integer(LSrc) + LSz);
     end;
   end;
-  for i := 0 to threadsuse - 2 do
-    FGpThreads[i].Wait;
+  for LI := 0 to AThreadsuse - 2 do
+    FGpThreads[LI].Wait;
 end;
 
-procedure TLegacyThreads.MT_Execute2(const func1: TWorkerProc; const parms1: Pointer;
-  const func2: TWorkerProc; const parms2: Pointer);
+procedure TLegacyThreads.MT_Execute2(const AFunc1: TWorkerProc; const AParms1: Pointer;
+  const AFunc2: TWorkerProc; const AParms2: Pointer);
 begin
   if FExecuteFetched then
     FMessages.Error('MT_Execute(): Invalid recoursive call.'#13#10);
 
   FExecuteFetched := True;
 
-  if @func2 <> nil then
+  if Assigned(AFunc2) then
   begin
-    FExecThreads[0].Submit(func2, parms2);
-    if @func1 = nil then
+    FExecThreads[0].Submit(AFunc2, AParms2);
+    if not Assigned(AFunc1) then
       FMessages.Warning('MT_Execute(): Called with null application thread function.'#13#10)
     else
-      func1(parms1);
+      AFunc1(AParms1);
     FExecThreads[0].Wait;
   end
-  else if @func1 = nil then
+  else if not Assigned(AFunc1) then
     FMessages.Warning('MT_Execute(): Called with null application thread function.'#13#10)
   else
-    func1(parms1);
+    AFunc1(AParms1);
 
   FExecuteFetched := False;
 end;
 
-procedure TLegacyThreads.MT_Execute4(const func1: TWorkerProc; const parms1: Pointer;
-  const func2: TWorkerProc; const parms2: Pointer;
-  const func3: TWorkerProc; const parms3: Pointer;
-  const func4: TWorkerProc; const parms4: Pointer);
+procedure TLegacyThreads.MT_Execute4(const AFunc1: TWorkerProc; const AParms1: Pointer;
+  const AFunc2: TWorkerProc; const AParms2: Pointer;
+  const AFunc3: TWorkerProc; const AParms3: Pointer;
+  const AFunc4: TWorkerProc; const AParms4: Pointer);
 var
-  nt: Integer;
-  i: Integer;
+  LNt: Integer;
+  LI: Integer;
 begin
   if FExecuteFetched then
     FMessages.Error('MT_Execute(): Invalid recoursive call.'#13#10);
 
   FExecuteFetched := True;
 
-  nt := 0;
-  if @func2 <> nil then
+  LNt := 0;
+  if Assigned(AFunc2) then
   begin
-    FExecThreads[nt].Submit(func2, parms2);
-    Inc(nt);
+    FExecThreads[LNt].Submit(AFunc2, AParms2);
+    Inc(LNt);
   end;
-  if @func3 <> nil then
+  if Assigned(AFunc3) then
   begin
-    FExecThreads[nt].Submit(func3, parms3);
-    Inc(nt);
+    FExecThreads[LNt].Submit(AFunc3, AParms3);
+    Inc(LNt);
   end;
-  if @func4 <> nil then
+  if Assigned(AFunc4) then
   begin
-    FExecThreads[nt].Submit(func4, parms4);
-    Inc(nt);
+    FExecThreads[LNt].Submit(AFunc4, AParms4);
+    Inc(LNt);
   end;
-  if @func1 = nil then
+  if not Assigned(AFunc1) then
     FMessages.Warning('MT_Execute(): Called with null application thread function.'#13#10)
   else
-    func1(parms1);
-  for i := 0 to nt - 1 do
-    FExecThreads[i].Wait;
+    AFunc1(AParms1);
+  for LI := 0 to LNt - 1 do
+    FExecThreads[LI].Wait;
   FExecuteFetched := False;
 end;
 
-procedure TLegacyThreads.MT_Execute4Fixed(const func1: TWorkerProc; const parms1: Pointer;
-  const func2: TWorkerProc; const parms2: Pointer;
-  const func3: TWorkerProc; const parms3: Pointer;
-  const func4: TWorkerProc; const parms4: Pointer);
+procedure TLegacyThreads.MT_Execute4Fixed(const AFunc1: TWorkerProc; const AParms1: Pointer;
+  const AFunc2: TWorkerProc; const AParms2: Pointer;
+  const AFunc3: TWorkerProc; const AParms3: Pointer;
+  const AFunc4: TWorkerProc; const AParms4: Pointer);
 begin
   if FExecuteFetched then
     FMessages.Error('MT_Execute(): Invalid recoursive call.'#13#10);
 
   FExecuteFetched := True;
 
-  FExecThreads[0].Submit(func2, parms2);
-  FExecThreads[1].Submit(func3, parms3);
-  FExecThreads[2].Submit(func4, parms4);
-  func1(parms1);
+  FExecThreads[0].Submit(AFunc2, AParms2);
+  FExecThreads[1].Submit(AFunc3, AParms3);
+  FExecThreads[2].Submit(AFunc4, AParms4);
+  AFunc1(AParms1);
 
   FExecThreads[0].Wait;
   FExecThreads[1].Wait;
@@ -420,24 +420,24 @@ begin
   FExecuteFetched := False;
 end;
 
-procedure TLegacyThreads.MT_Execute6Fixed(const func1: TWorkerProc; const parms1: Pointer;
-  const func2: TWorkerProc; const parms2: Pointer;
-  const func3: TWorkerProc; const parms3: Pointer;
-  const func4: TWorkerProc; const parms4: Pointer;
-  const func5: TWorkerProc; const parms5: Pointer;
-  const func6: TWorkerProc; const parms6: Pointer);
+procedure TLegacyThreads.MT_Execute6Fixed(const AFunc1: TWorkerProc; const AParms1: Pointer;
+  const AFunc2: TWorkerProc; const AParms2: Pointer;
+  const AFunc3: TWorkerProc; const AParms3: Pointer;
+  const AFunc4: TWorkerProc; const AParms4: Pointer;
+  const AFunc5: TWorkerProc; const AParms5: Pointer;
+  const AFunc6: TWorkerProc; const AParms6: Pointer);
 begin
   if FExecuteFetched then
     FMessages.Error('MT_Execute(): Invalid recoursive call.'#13#10);
 
   FExecuteFetched := True;
 
-  FExecThreads[0].Submit(func2, parms2);
-  FExecThreads[1].Submit(func3, parms3);
-  FExecThreads[2].Submit(func4, parms4);
-  FExecThreads[3].Submit(func5, parms5);
-  FExecThreads[4].Submit(func6, parms6);
-  func1(parms1);
+  FExecThreads[0].Submit(AFunc2, AParms2);
+  FExecThreads[1].Submit(AFunc3, AParms3);
+  FExecThreads[2].Submit(AFunc4, AParms4);
+  FExecThreads[3].Submit(AFunc5, AParms5);
+  FExecThreads[4].Submit(AFunc6, AParms6);
+  AFunc1(AParms1);
   FExecThreads[0].Wait;
   FExecThreads[1].Wait;
   FExecThreads[2].Wait;
@@ -457,80 +457,80 @@ begin
   FExecuteFetched := False;
 end;
 
-procedure TLegacyThreads.MT_Iterate(const func: TWorkerProc; const data: Pointer; const nthreads: Integer);
+procedure TLegacyThreads.MT_Iterate(const AFunc: TWorkerProc; const AData: Pointer; const ANthreads: Integer);
 var
-  parms: array[0..LEGACY_NUMEXECTHREADS] of TLegacyIterator;
-  i, nt: Integer;
+  LParms: array[0..LEGACY_NUMEXECTHREADS] of TLegacyIterator;
+  LI, LNt: Integer;
 begin
   if FExecuteFetched then
     FMessages.Error('MT_Iterate(): Invalid recoursive call.'#13#10);
 
   FExecuteFetched := True;
 
-  if nthreads > 0 then
-    nt := nthreads
+  if ANthreads > 0 then
+    LNt := ANthreads
   else
-    nt := FCpus;
-  if nt < 2 then
-    nt := 2
-  else if nt > LEGACY_NUMEXECTHREADS + 1 then
-    nt := LEGACY_NUMEXECTHREADS + 1;
+    LNt := FCpus;
+  if LNt < 2 then
+    LNt := 2
+  else if LNt > LEGACY_NUMEXECTHREADS + 1 then
+    LNt := LEGACY_NUMEXECTHREADS + 1;
 
-  for i := 0 to nt - 2 do
+  for LI := 0 to LNt - 2 do
   begin
-    parms[i].idx := i;
-    parms[i].numidxs := nt;
-    parms[i].data := data;
-    FExecThreads[i].Submit(func, @parms[i]);
+    LParms[LI].idx := LI;
+    LParms[LI].numidxs := LNt;
+    LParms[LI].data := AData;
+    FExecThreads[LI].Submit(AFunc, @LParms[LI]);
   end;
-  parms[nt - 1].idx := nt - 1;
-  parms[nt - 1].numidxs := nt;
-  parms[nt - 1].data := data;
-  func(@parms[nt - 1]);
+  LParms[LNt - 1].idx := LNt - 1;
+  LParms[LNt - 1].numidxs := LNt;
+  LParms[LNt - 1].data := AData;
+  AFunc(@LParms[LNt - 1]);
 
-  for i := 0 to nt - 2 do
-    FExecThreads[i].Wait;
+  for LI := 0 to LNt - 2 do
+    FExecThreads[LI].Wait;
 
   FExecuteFetched := False;
 end;
 
-function TLegacyThreads.MT_ScheduleTask(const proc: TWorkerTaskProc): Integer;
+function TLegacyThreads.MT_ScheduleTask(const AProc: TWorkerTaskProc): Integer;
 var
-  i: Integer;
+  LI: Integer;
 begin
-  for i := 0 to LEGACY_NUMTASKTHREADS - 1 do
-    if not Assigned(FTasks[i].proc) then
+  for LI := 0 to LEGACY_NUMTASKTHREADS - 1 do
+    if not Assigned(FTasks[LI].proc) then
     begin
-      FTasks[i].id := i;
-      FTasks[i].proc := proc;
-      Result := i;
+      FTasks[LI].id := LI;
+      FTasks[LI].proc := AProc;
+      Result := LI;
       Exit;
     end;
-  proc;
+  AProc;
   Result := -1;
 end;
 
-procedure TLegacyThreads.MT_ExecutePendingTask(const id: Integer);
+procedure TLegacyThreads.MT_ExecutePendingTask(const AId: Integer);
 begin
-  if Assigned(FTasks[id].proc) then
-    FTaskThreads[id].Submit(_execute_task, @FTasks[id]);
+  if Assigned(FTasks[AId].proc) then
+    FTaskThreads[AId].Submit(_execute_task, @FTasks[AId]);
 end;
 
-procedure TLegacyThreads.MT_WaitTask(const id: Integer);
+procedure TLegacyThreads.MT_WaitTask(const AId: Integer);
 begin
-  if (id < 0) or (id >= LEGACY_NUMTASKTHREADS) then
+  if (AId < 0) or (AId >= LEGACY_NUMTASKTHREADS) then
     Exit;
-  if Assigned(FTasks[id].proc) then
-    FTaskThreads[id].Wait;
+  if Assigned(FTasks[AId].proc) then
+    FTaskThreads[AId].Wait;
 end;
 
 procedure TLegacyThreads.MT_WaitTasks;
 var
-  i: Integer;
+  LI: Integer;
 begin
-  for i := 0 to LEGACY_NUMTASKTHREADS - 1 do
-    if Assigned(FTasks[i].proc) then
-      FTaskThreads[i].Wait;
+  for LI := 0 to LEGACY_NUMTASKTHREADS - 1 do
+    if Assigned(FTasks[LI].proc) then
+      FTaskThreads[LI].Wait;
 end;
 
 end.

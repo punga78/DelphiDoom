@@ -48,46 +48,46 @@ type
   TByteArray = array[0..32767] of Byte;
   PCardinal = ^LongWord;
 
-procedure OldSetPalette(const palette: PByteArray; const curgamma: PByteArray; dest: PCardinal);
+procedure OldSetPalette(const APalette: PByteArray; const ACurgamma: PByteArray; ADest: PCardinal);
 var
-  src: PByteArray;
+  LSrc: PByteArray;
 begin
-  src := palette;
-  while NativeUInt(src) < NativeUInt(@palette[256 * 3]) do
+  LSrc := APalette;
+  while NativeUInt(LSrc) < NativeUInt(@APalette[256 * 3]) do
   begin
-    dest^ := (LongWord(curgamma[src[0]]) shl 16) or
-             (LongWord(curgamma[src[1]]) shl 8) or
-             (LongWord(curgamma[src[2]])) or $FF000000;
-    inc(dest);
-    src := PByteArray(NativeInt(src) + 3);
+    ADest^ := (LongWord(ACurgamma[LSrc[0]]) shl 16) or
+             (LongWord(ACurgamma[LSrc[1]]) shl 8) or
+             (LongWord(ACurgamma[LSrc[2]])) or $FF000000;
+    inc(ADest);
+    LSrc := PByteArray(NativeInt(LSrc) + 3);
   end;
 end;
 
-procedure OldCalcColorMapPalette(const palette: PByteArray; const colormap: PByteArray;
-  const curgamma: PByteArray; dest: PCardinal);
+procedure OldCalcColorMapPalette(const APalette: PByteArray; const AColormap: PByteArray;
+  const ACurgamma: PByteArray; ADest: PCardinal);
 var
-  src: PByteArray;
-  i: integer;
+  LSrc: PByteArray;
+  LI: integer;
 begin
-  i := 0;
-  while i < 256 do
+  LI := 0;
+  while LI < 256 do
   begin
-    src := @palette[3 * colormap[i]];
-    dest^ := (LongWord(curgamma[src[0]]) shl 16) or
-             (LongWord(curgamma[src[1]]) shl 8) or
-             (LongWord(curgamma[src[2]])) or $FF000000;
-    inc(dest);
-    inc(i);
+    LSrc := @APalette[3 * AColormap[LI]];
+    ADest^ := (LongWord(ACurgamma[LSrc[0]]) shl 16) or
+             (LongWord(ACurgamma[LSrc[1]]) shl 8) or
+             (LongWord(ACurgamma[LSrc[2]])) or $FF000000;
+    inc(ADest);
+    inc(LI);
   end;
 end;
 
-procedure OldInitDefaultPalette(const playpal: PByteArray; default_palette: PCardinal);
+procedure OldInitDefaultPalette(const APlaypal: PByteArray; ADefault_palette: PCardinal);
 var
-  i: integer;
+  LI: integer;
 begin
-  for i := 0 to 255 do
-    PCardinal(NativeInt(default_palette) + i * 4)^ :=
-      (LongWord(playpal[i * 3]) shl 16) or (LongWord(playpal[i * 3 + 1]) shl 8) or playpal[i * 3 + 2];
+  for LI := 0 to 255 do
+    PCardinal(NativeInt(ADefault_palette) + LI * 4)^ :=
+      (LongWord(APlaypal[LI * 3]) shl 16) or (LongWord(APlaypal[LI * 3 + 1]) shl 8) or APlaypal[LI * 3 + 2];
 end;
 
 { TTestPaletteScreenPalette }

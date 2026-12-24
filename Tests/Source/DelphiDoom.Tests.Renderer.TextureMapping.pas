@@ -148,66 +148,66 @@ procedure TTestRendererTextureMapping.DovrebbeFareComeIlVecchioR_InitTextureMapp
 var
   LScenario: Integer;
   LTables: TRendererTextureMapping;
-  viewwidth: Integer;
-  centerxfrac: Integer;
-  focallength: Integer;
-  viewangletox: array[0..FINEANGLES div 2 - 1] of Integer;
-  xtoviewangle: array[0..2047] of Cardinal;
-  clipangle: Cardinal;
-  i, x, t: Integer;
-  an: Cardinal;
+  LViewwidth: Integer;
+  LCenterxfrac: Integer;
+  LFocallength: Integer;
+  LViewangletox: array[0..FINEANGLES div 2 - 1] of Integer;
+  LXtoviewangle: array[0..2047] of Cardinal;
+  LClipangle: Cardinal;
+  LI, LX, LT: Integer;
+  LAn: Cardinal;
 begin
   RandSeed := 20261116;
   for LScenario := 1 to 200 do
   begin
-    viewwidth := 1 + Random(2047);
-    centerxfrac := (viewwidth div 2) * FRACUNIT + Random(2) * (FRACUNIT div 2);
-    focallength := (viewwidth div 2 + Random(viewwidth + 1)) * FRACUNIT + Random(FRACUNIT);
+    LViewwidth := 1 + Random(2047);
+    LCenterxfrac := (LViewwidth div 2) * FRACUNIT + Random(2) * (FRACUNIT div 2);
+    LFocallength := (LViewwidth div 2 + Random(LViewwidth + 1)) * FRACUNIT + Random(FRACUNIT);
     if Random(10) = 0 then
-      focallength := Random(1000) * FRACUNIT;
+      LFocallength := Random(1000) * FRACUNIT;
 
-    LTables := FBuilder.Build(focallength, centerxfrac, viewwidth, FFineTangent);
+    LTables := FBuilder.Build(LFocallength, LCenterxfrac, LViewwidth, FFineTangent);
 
     // the old code, as it was (FixedMul is TFixedMath.Mul: proved equal to the asm of 32 bit)
-    for i := 0 to FINEANGLES div 2 - 1 do
+    for LI := 0 to FINEANGLES div 2 - 1 do
     begin
-      if FFineTangent[i] > FRACUNIT * 2 then
-        t := -1
-      else if FFineTangent[i] < -FRACUNIT * 2 then
-        t := viewwidth + 1
+      if FFineTangent[LI] > FRACUNIT * 2 then
+        LT := -1
+      else if FFineTangent[LI] < -FRACUNIT * 2 then
+        LT := LViewwidth + 1
       else
       begin
-        t := TFixedMath.Mul(FFineTangent[i], focallength);
-        t := (centerxfrac - t + (FRACUNIT - 1)) div FRACUNIT;
+        LT := TFixedMath.Mul(FFineTangent[LI], LFocallength);
+        LT := (LCenterxfrac - LT + (FRACUNIT - 1)) div FRACUNIT;
 
-        if t < -1 then
-          t := -1
-        else if t > viewwidth + 1 then
-          t := viewwidth + 1;
+        if LT < -1 then
+          LT := -1
+        else if LT > LViewwidth + 1 then
+          LT := LViewwidth + 1;
       end;
-      viewangletox[i] := t;
+      LViewangletox[LI] := LT;
     end;
-    for x := 0 to viewwidth do
+    for LX := 0 to LViewwidth do
     begin
-      an := 0;
-      while viewangletox[an] > x do
-        Inc(an);
-      xtoviewangle[x] := an * ANGLETOFINEUNIT - ANG90;
+      LAn := 0;
+      while LViewangletox[LAn] > LX do
+        Inc(LAn);
+      LXtoviewangle[LX] := LAn * ANGLETOFINEUNIT - ANG90;
     end;
-    for i := 0 to FINEANGLES div 2 - 1 do
+    for LI := 0 to FINEANGLES div 2 - 1 do
     begin
-      if viewangletox[i] = -1 then
-        viewangletox[i] := 0
-      else if viewangletox[i] = viewwidth + 1 then
-        viewangletox[i] := viewwidth;
+      if LViewangletox[LI] = -1 then
+        LViewangletox[LI] := 0
+      else if LViewangletox[LI] = LViewwidth + 1 then
+        LViewangletox[LI] := LViewwidth;
     end;
-    clipangle := xtoviewangle[0];
+    LClipangle := LXtoviewangle[0];
 
-    for i := 0 to FINEANGLES div 2 - 1 do
-      Assert.AreEqual(viewangletox[i], LTables.ViewAngleToX[i], 'viewangletox ' + IntToStr(i));
-    for x := 0 to viewwidth do
-      Assert.AreEqual(xtoviewangle[x], LTables.XToViewAngle[x], 'xtoviewangle ' + IntToStr(x));
-    Assert.AreEqual(clipangle, LTables.ClipAngle);
+    for LI := 0 to FINEANGLES div 2 - 1 do
+      Assert.AreEqual(LViewangletox[LI], LTables.ViewAngleToX[LI], 'viewangletox ' + IntToStr(LI));
+    for LX := 0 to LViewwidth do
+      Assert.AreEqual(LXtoviewangle[LX], LTables.XToViewAngle[LX], 'xtoviewangle ' + IntToStr(LX));
+    Assert.AreEqual(LClipangle, LTables.ClipAngle);
   end;
 end;
 

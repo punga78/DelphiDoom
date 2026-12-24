@@ -225,10 +225,10 @@ var
   LFloors: TArray<Integer>;
   LCeilings: TArray<Integer>;
   LRange: TRendererHeightRange;
-  lowestfloor: Integer;
-  highestceiling: Integer;
-  level_needs_tall_walls: Boolean;
-  h: Int64;
+  LLowestfloor: Integer;
+  LHighestceiling: Integer;
+  LLevel_needs_tall_walls: Boolean;
+  LH: Int64;
 begin
   RandSeed := 20260712;
   for LCase := 1 to 300 do
@@ -245,23 +245,23 @@ begin
     end;
 
     // the old R_CalcSectors
-    lowestfloor := MaxInt;
-    highestceiling := Low(Integer);
+    LLowestfloor := MaxInt;
+    LHighestceiling := Low(Integer);
     for LIndex := 0 to LCount - 1 do
     begin
-      if LFloors[LIndex] < lowestfloor then
-        lowestfloor := LFloors[LIndex];
-      if LCeilings[LIndex] > highestceiling then
-        highestceiling := LCeilings[LIndex];
+      if LFloors[LIndex] < LLowestfloor then
+        LLowestfloor := LFloors[LIndex];
+      if LCeilings[LIndex] > LHighestceiling then
+        LHighestceiling := LCeilings[LIndex];
     end;
-    h := Int64(highestceiling) - Int64(lowestfloor);
-    level_needs_tall_walls := h > 2048 * FRACUNIT;
+    LH := Int64(LHighestceiling) - Int64(LLowestfloor);
+    LLevel_needs_tall_walls := LH > 2048 * FRACUNIT;
 
     LRange := FPrecalc.MeasureHeights(LFloors, LCeilings);
 
-    Assert.AreEqual(lowestfloor, LRange.LowestFloor, Format('pavimento (caso %d)', [LCase]));
-    Assert.AreEqual(highestceiling, LRange.HighestCeiling, Format('soffitto (caso %d)', [LCase]));
-    Assert.IsTrue(level_needs_tall_walls = LRange.NeedsTallWalls, Format('mura alte (caso %d)', [LCase]));
+    Assert.AreEqual(LLowestfloor, LRange.LowestFloor, Format('pavimento (caso %d)', [LCase]));
+    Assert.AreEqual(LHighestceiling, LRange.HighestCeiling, Format('soffitto (caso %d)', [LCase]));
+    Assert.IsTrue(LLevel_needs_tall_walls = LRange.NeedsTallWalls, Format('mura alte (caso %d)', [LCase]));
   end;
 end;
 
@@ -278,8 +278,8 @@ var
   LInverseLength: TArray<Double>;
   LOldMapLength: Integer;
   LOldInverse: Double;
-  dx, dy: Double;
-  len: Double;
+  LDx, LDy: Double;
+  LLen: Double;
   LFingerprint: UInt64;
 begin
   LFingerprint := UInt64($CBF29CE484222325);
@@ -306,11 +306,11 @@ begin
   for LIndex := 0 to COUNT - 1 do
   begin
     // the old R_PrecalcSegs
-    dx := LEndX[LIndex] - LStartX[LIndex];
-    dy := LEndY[LIndex] - LStartY[LIndex];
-    len := sqrt(dx * dx + dy * dy);
-    LOldMapLength := round(len / FRACUNIT);
-    LOldInverse := 1 / len;
+    LDx := LEndX[LIndex] - LStartX[LIndex];
+    LDy := LEndY[LIndex] - LStartY[LIndex];
+    LLen := sqrt(LDx * LDx + LDy * LDy);
+    LOldMapLength := round(LLen / FRACUNIT);
+    LOldInverse := 1 / LLen;
 
     Assert.AreEqual(LOldMapLength, LMapLength[LIndex], Format('lunghezza (seg %d)', [LIndex]));
 {$IFDEF CPUX86}

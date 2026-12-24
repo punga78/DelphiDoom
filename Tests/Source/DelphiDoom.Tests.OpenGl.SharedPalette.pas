@@ -64,49 +64,49 @@ end;
 
 procedure TTestOpenGlSharedPalette.OldBuild(AUseColormap: Boolean; ATransparentIndex: Integer);
 var
-  plpal: PByteArray;
-  fixedcolormap: PByteArray;
-  pal: array[0..1023] of Byte;
-  i: Integer;
-  col, pcol: Integer;
+  LPlpal: PByteArray;
+  LFixedcolormap: PByteArray;
+  LPal: array[0..1023] of Byte;
+  LI: Integer;
+  LCol, LPcol: Integer;
 begin
-  plpal := @FColors[0];
+  LPlpal := @FColors[0];
   if AUseColormap then
-    fixedcolormap := @FColormap[0]
+    LFixedcolormap := @FColormap[0]
   else
-    fixedcolormap := nil;
-  FillChar(pal, SizeOf(pal), 0);
-  if fixedcolormap <> nil then
+    LFixedcolormap := nil;
+  FillChar(LPal, SizeOf(LPal), 0);
+  if Assigned(LFixedcolormap) then
   begin
-    for i := 0 to 255 do
+    for LI := 0 to 255 do
     begin
-      col := 3 * fixedcolormap[i];
-      pcol := i * 4;
-      pal[pcol] := plpal[col];
-      pal[pcol + 1] := plpal[col + 1];
-      pal[pcol + 2] := plpal[col + 2];
-      pal[pcol + 3] := 255;
+      LCol := 3 * LFixedcolormap[LI];
+      LPcol := LI * 4;
+      LPal[LPcol] := LPlpal[LCol];
+      LPal[LPcol + 1] := LPlpal[LCol + 1];
+      LPal[LPcol + 2] := LPlpal[LCol + 2];
+      LPal[LPcol + 3] := 255;
     end;
   end
   else
   begin
-    for i := 0 to 255 do
+    for LI := 0 to 255 do
     begin
-      col := 3 * i;
-      pcol := col + i;
-      pal[pcol] := plpal[col];
-      pal[pcol + 1] := plpal[col + 1];
-      pal[pcol + 2] := plpal[col + 2];
-      pal[pcol + 3] := 255;
+      LCol := 3 * LI;
+      LPcol := LCol + LI;
+      LPal[LPcol] := LPlpal[LCol];
+      LPal[LPcol + 1] := LPlpal[LCol + 1];
+      LPal[LPcol + 2] := LPlpal[LCol + 2];
+      LPal[LPcol + 3] := 255;
     end;
   end;
 
-  pcol := ATransparentIndex * 4;
-  pal[pcol] := 0;
-  pal[pcol + 1] := 0;
-  pal[pcol + 2] := 0;
-  pal[pcol + 3] := 0;
-  Move(pal, FExpected, SizeOf(pal));
+  LPcol := ATransparentIndex * 4;
+  LPal[LPcol] := 0;
+  LPal[LPcol + 1] := 0;
+  LPal[LPcol + 2] := 0;
+  LPal[LPcol + 3] := 0;
+  Move(LPal, FExpected, SizeOf(LPal));
 end;
 
 procedure TTestOpenGlSharedPalette.CheckSameAsOld(AUseColormap: Boolean; ATransparentIndex: Integer);

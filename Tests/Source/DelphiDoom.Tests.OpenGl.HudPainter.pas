@@ -91,173 +91,173 @@ uses
 
 // The text of before the classes (gl_render.pas, commit before ondata2-177-1), only the names changed.
 
-procedure OldDrawNumPatch(x, y: integer; lump: integer; cm: integer; flags: integer;
-  const zoomx: float = 1.0; const zoomy: float = 1.0);
+procedure OldDrawNumPatch(AX, AY: integer; ALump: integer; ACm: integer; AFlags: integer;
+  const AZoomx: float = 1.0; const AZoomy: float = 1.0);
 
-  function SCALE_X(const xx: integer): float;
+  function SCALE_X(const AXx: integer): float;
   begin
-    if flags and VPT_STRETCH <> 0 then
-      result := xx * TGameDefState.SCREENWIDTH / 320.0
+    if AFlags and VPT_STRETCH <> 0 then
+      result := AXx * TGameDefState.SCREENWIDTH / 320.0
     else
-      result := xx;
+      result := AXx;
   end;
 
-  function SCALE_Y(const yy: integer): float;
+  function SCALE_Y(const AYy: integer): float;
   begin
-    if flags and VPT_STRETCH <> 0 then
-      result := yy * TGameDefState.SCREENHEIGHT / 200.0
+    if AFlags and VPT_STRETCH <> 0 then
+      result := AYy * TGameDefState.SCREENHEIGHT / 200.0
     else
-      result := yy;
+      result := AYy;
   end;
 
 var
-  gltexture: PGLTexture;
-  fU1, fU2, fV1, fV2: float;
-  width, height: float;
-  xpos, ypos: float;
-  dx, dy: float;
+  LGltexture: PGLTexture;
+  LFU1, LFU2, LFV1, LFV2: float;
+  LWidth, LHeight: float;
+  LXpos, LYpos: float;
+  LDx, LDy: float;
 begin
-  if flags and VPT_TRANS <> 0 then
+  if AFlags and VPT_TRANS <> 0 then
   begin
-    gltexture := gld_RegisterPatch(lump, cm, flags and VPT_NOUNLOAD = 0);
-    gld_BindPatch(gltexture, cm);
+    LGltexture := gld_RegisterPatch(ALump, ACm, AFlags and VPT_NOUNLOAD = 0);
+    gld_BindPatch(LGltexture, ACm);
   end
   else
   begin
-    gltexture := gld_RegisterPatch(lump, Ord(CR_DEFAULT), flags and VPT_NOUNLOAD = 0);
-    gld_BindPatch(gltexture, Ord(CR_DEFAULT));
+    LGltexture := gld_RegisterPatch(ALump, Ord(CR_DEFAULT), AFlags and VPT_NOUNLOAD = 0);
+    gld_BindPatch(LGltexture, Ord(CR_DEFAULT));
   end;
-  if gltexture = nil then
+  if not Assigned(LGltexture) then
     exit;
-  fV1 := 0.0;
-  fV2 := gltexture.height / gltexture.tex_height;
-  if flags and VPT_FLIP <> 0 then
+  LFV1 := 0.0;
+  LFV2 := LGltexture.height / LGltexture.tex_height;
+  if AFlags and VPT_FLIP <> 0 then
   begin
-    fU1 := gltexture.width / gltexture.tex_width;
-    fU2 := 0.0;
+    LFU1 := LGltexture.width / LGltexture.tex_width;
+    LFU2 := 0.0;
   end
   else
   begin
-    fU1 := 0.0;
-    fU2 := gltexture.width / gltexture.tex_width;
+    LFU1 := 0.0;
+    LFU2 := LGltexture.width / LGltexture.tex_width;
   end;
-  xpos := SCALE_X(x - gltexture.leftoffset);
-  ypos := SCALE_Y(y - gltexture.topoffset);
-  width := SCALE_X(gltexture.realtexwidth);
-  height := SCALE_Y(gltexture.realtexheight);
-  if (zoomx <> 1.0) or (zoomy <> 1.0) then
+  LXpos := SCALE_X(AX - LGltexture.leftoffset);
+  LYpos := SCALE_Y(AY - LGltexture.topoffset);
+  LWidth := SCALE_X(LGltexture.realtexwidth);
+  LHeight := SCALE_Y(LGltexture.realtexheight);
+  if (AZoomx <> 1.0) or (AZoomy <> 1.0) then
   begin
-    dx := width * zoomx - width;
-    dy := height * zoomy - height;
-    xpos := xpos - dx / 2;
-    ypos := ypos - dy / 2;
-    width := width + dx;
-    height := height + dy;
+    LDx := LWidth * AZoomx - LWidth;
+    LDy := LHeight * AZoomy - LHeight;
+    LXpos := LXpos - LDx / 2;
+    LYpos := LYpos - LDy / 2;
+    LWidth := LWidth + LDx;
+    LHeight := LHeight + LDy;
   end;
 
   glBegin(GL_TRIANGLE_STRIP);
-    glTexCoord2f(fU1, fV1);
-    glVertex2f(xpos, ypos);
-    glTexCoord2f(fU1, fV2);
-    glVertex2f(xpos, ypos + height);
-    glTexCoord2f(fU2, fV1);
-    glVertex2f(xpos + width, ypos);
-    glTexCoord2f(fU2, fV2);
-    glVertex2f(xpos + width, ypos + height);
+    glTexCoord2f(LFU1, LFV1);
+    glVertex2f(LXpos, LYpos);
+    glTexCoord2f(LFU1, LFV2);
+    glVertex2f(LXpos, LYpos + LHeight);
+    glTexCoord2f(LFU2, LFV1);
+    glVertex2f(LXpos + LWidth, LYpos);
+    glTexCoord2f(LFU2, LFV2);
+    glVertex2f(LXpos + LWidth, LYpos + LHeight);
   glEnd;
 end;
 
-procedure OldDrawBackground(const name: string);
+procedure OldDrawBackground(const AName: string);
 var
-  gltexture: PGLTexture;
-  fU1, fU2, fV1, fV2: float;
-  width, height: float;
+  LGltexture: PGLTexture;
+  LFU1, LFU2, LFV1, LFV2: float;
+  LWidth, LHeight: float;
 {$IFDEF DOOM}
-  sbar: Integer;
+  LSbar: Integer;
 {$ENDIF}
 begin
-  gltexture := gld_RegisterFlat(TWadRoutines.W_GetNumForName(name), false, -1);
-  gld_BindFlat(gltexture, -1);
-  if gltexture = nil then
+  LGltexture := gld_RegisterFlat(TWadRoutines.W_GetNumForName(AName), false, -1);
+  gld_BindFlat(LGltexture, -1);
+  if not Assigned(LGltexture) then
     exit;
-  fU1 := 0;
-  fV1 := 0;
-  fU2 := 320 / gltexture.realtexwidth;
+  LFU1 := 0;
+  LFV1 := 0;
+  LFU2 := 320 / LGltexture.realtexwidth;
 {$IFDEF DOOM}
   if TVideoRoutines.statusbarstretch then
-    sbar := 0
+    LSbar := 0
   else
-    sbar := ST_HEIGHT;
+    LSbar := ST_HEIGHT;
 {$ENDIF}
-  fV2 := (200
-{$IFDEF DOOM} - sbar
-{$ENDIF}) / gltexture.realtexheight;
-  width := TGameDefState.SCREENWIDTH;
-  height := TGameDefState.SCREENHEIGHT
-{$IFDEF DOOM} - sbar * TGameDefState.SCREENHEIGHT / 200
+  LFV2 := (200
+{$IFDEF DOOM} - LSbar
+{$ENDIF}) / LGltexture.realtexheight;
+  LWidth := TGameDefState.SCREENWIDTH;
+  LHeight := TGameDefState.SCREENHEIGHT
+{$IFDEF DOOM} - LSbar * TGameDefState.SCREENHEIGHT / 200
 {$ENDIF};
 
   glBegin(GL_TRIANGLE_STRIP);
-    glTexCoord2f(fU1, fV1);
+    glTexCoord2f(LFU1, LFV1);
     glVertex2f(0.0, 0.0);
-    glTexCoord2f(fU1, fV2);
-    glVertex2f(0.0, height);
-    glTexCoord2f(fU2, fV1);
-    glVertex2f(width, 0);
-    glTexCoord2f(fU2, fV2);
-    glVertex2f(width, height);
+    glTexCoord2f(LFU1, LFV2);
+    glVertex2f(0.0, LHeight);
+    glTexCoord2f(LFU2, LFV1);
+    glVertex2f(LWidth, 0);
+    glTexCoord2f(LFU2, LFV2);
+    glVertex2f(LWidth, LHeight);
   glEnd;
 end;
 
 procedure OldDrawBackgroundFrame;
 var
-  x1, x2, y1, y2: integer;
+  LX1, LX2, LY1, LY2: integer;
 begin
   if (TRendererDraw.viewwindowx <= 0) and (TRendererDraw.viewwindowy <= 0) then
     Exit;
 
-  x1 := TRendererDraw.viewwindowx - 1;
-  x2 := x1 + TRendererDraw.viewwidth + 2;
-  y1 := TRendererDraw.viewwindowy - 1;
-  y2 := y1 + TRendererDraw.viewheight + 2;
+  LX1 := TRendererDraw.viewwindowx - 1;
+  LX2 := LX1 + TRendererDraw.viewwidth + 2;
+  LY1 := TRendererDraw.viewwindowy - 1;
+  LY2 := LY1 + TRendererDraw.viewheight + 2;
 
   glDisable(GL_TEXTURE_2D);
 
   glColor4f(0.5, 0.5, 0.5, 1.0);
   glBegin(GL_LINE_STRIP);
-    glVertex2i(x1, y1);
-    glVertex2i(x2, y1);
-    glVertex2i(x2, y2);
-    glVertex2i(x1, y2);
-    glVertex2i(x1, y1);
+    glVertex2i(LX1, LY1);
+    glVertex2i(LX2, LY1);
+    glVertex2i(LX2, LY2);
+    glVertex2i(LX1, LY2);
+    glVertex2i(LX1, LY1);
   glEnd;
 
   glEnable(GL_TEXTURE_2D);
 end;
 
-procedure OldDrawWeapon(weaponlump: integer; vis: Pvissprite_t; lightlevel: integer);
+procedure OldDrawWeapon(AWeaponlump: integer; AVis: Pvissprite_t; ALightlevel: integer);
 var
-  gltexture: PGLTexture;
-  fU1, fU2, fV1, fV2: float;
-  x1, y1, x2, y2: integer;
-  scale: float;
-  light: float;
-  restoreblend: boolean;
+  LGltexture: PGLTexture;
+  LFU1, LFU2, LFV1, LFV2: float;
+  LX1, LY1, LX2, LY2: integer;
+  LScale: float;
+  LLight: float;
+  LRestoreblend: boolean;
 begin
-  gltexture := gld_RegisterPatch(TRendererData.firstspritelump + weaponlump, Ord(CR_DEFAULT));
-  if gltexture = nil then
+  LGltexture := gld_RegisterPatch(TRendererData.firstspritelump + AWeaponlump, Ord(CR_DEFAULT));
+  if not Assigned(LGltexture) then
     exit;
-  gld_BindPatch(gltexture, Ord(CR_DEFAULT));
-  fU1 := 0.0;
-  fV1 := 0.0;
-  fU2 := gltexture.width / gltexture.tex_width;
-  fV2 := gltexture.height / gltexture.tex_height;
-  x1 := TRendererDraw.viewwindowx + vis.x1;
-  x2 := TRendererDraw.viewwindowx + vis.x2;
-  scale := vis.scale / FRACUNIT;
-  y1 := TRendererDraw.viewwindowy + TRendererMain.centery - round((vis.texturemid / FRACUNIT) * scale);
-  y2 := y1 + round(gltexture.realtexheight * scale) + 1;
-  light := gld_CalcLightLevel(lightlevel);
+  gld_BindPatch(LGltexture, Ord(CR_DEFAULT));
+  LFU1 := 0.0;
+  LFV1 := 0.0;
+  LFU2 := LGltexture.width / LGltexture.tex_width;
+  LFV2 := LGltexture.height / LGltexture.tex_height;
+  LX1 := TRendererDraw.viewwindowx + AVis.x1;
+  LX2 := TRendererDraw.viewwindowx + AVis.x2;
+  LScale := AVis.scale / FRACUNIT;
+  LY1 := TRendererDraw.viewwindowy + TRendererMain.centery - round((AVis.texturemid / FRACUNIT) * LScale);
+  LY2 := LY1 + round(LGltexture.realtexheight * LScale) + 1;
+  LLight := gld_CalcLightLevel(ALightlevel);
 
 // JVAL??  viewplayer.mo.renderstyle = mrs_translucent
   if TRendererMain.viewplayer.mo.flags and MF_SHADOW <> 0 then
@@ -265,33 +265,33 @@ begin
     glBlendFunc(GL_DST_COLOR, GL_ONE_MINUS_SRC_ALPHA);
     glAlphaFunc(GL_GEQUAL, 0.1);
     glColor4f(0.2, 0.2, 0.2, 0.33);
-    restoreblend := true;
+    LRestoreblend := true;
   end
   else
   begin
     if (TRendererMain.viewplayer.mo.flags_ex and MF_EX_TRANSPARENT <> 0) or
        (TRendererMain.viewplayer.mo.renderstyle = mrs_translucent) then
     begin
-      gld_StaticLightAlpha(light, TGlDefsState.tran_filter_pct / 100.0);
-      restoreblend := true;
+      gld_StaticLightAlpha(LLight, TGlDefsState.tran_filter_pct / 100.0);
+      LRestoreblend := true;
     end
     else
     begin
-      gld_StaticLight(light);
-      restoreblend := false;
+      gld_StaticLight(LLight);
+      LRestoreblend := false;
     end;
   end;
   glBegin(GL_TRIANGLE_STRIP);
-    glTexCoord2f(fU1, fV1);
-    glVertex2f(x1, y1);
-    glTexCoord2f(fU1, fV2);
-    glVertex2f(x1, y2);
-    glTexCoord2f(fU2, fV1);
-    glVertex2f(x2, y1);
-    glTexCoord2f(fU2, fV2);
-    glVertex2f(x2, y2);
+    glTexCoord2f(LFU1, LFV1);
+    glVertex2f(LX1, LY1);
+    glTexCoord2f(LFU1, LFV2);
+    glVertex2f(LX1, LY2);
+    glTexCoord2f(LFU2, LFV1);
+    glVertex2f(LX2, LY1);
+    glTexCoord2f(LFU2, LFV2);
+    glVertex2f(LX2, LY2);
   glEnd;
-  if restoreblend then
+  if LRestoreblend then
   begin
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glAlphaFunc(GL_GEQUAL, 0.5);

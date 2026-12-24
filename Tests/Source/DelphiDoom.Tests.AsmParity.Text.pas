@@ -166,10 +166,10 @@ procedure TTestAsmText.DovrebbeCopiareAlMassimoIlNumeroDiCaratteriChiesto;
 var
   LBuffer: array[0..15] of Char;
   LResult: PChar;
-  I: Integer;
+  LI: Integer;
 begin
-  for I := 0 to 15 do
-    LBuffer[I] := '#';
+  for LI := 0 to 15 do
+    LBuffer[LI] := '#';
   LResult := TDelphiRoutines.StrLCopy(@LBuffer[0], PChar('hello world'), 5);
   Assert.IsTrue(LResult = @LBuffer[0], 'it returns the destination');
   Assert.AreEqual('hello', string(PChar(@LBuffer[0])));

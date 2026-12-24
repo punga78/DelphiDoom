@@ -65,9 +65,9 @@ begin
     Result := -Result;
 end;
 
-function SameBits(const A, B: Double): Boolean;
+function SameBits(const AA, AB: Double): Boolean;
 begin
-  Result := PUInt64(@A)^ = PUInt64(@B)^;
+  Result := PUInt64(@AA)^ = PUInt64(@AB)^;
 end;
 
 { TTestX87DoubleSteps }

@@ -335,12 +335,12 @@ var
   LSimple: Boolean;
 begin
   Start('windowDef Desktop { windowDef Outer { onAction { } windowDef Inner { rect 1, 1, 1, 1 } } }');
-  Assert.IsTrue(FWorld.UserInterface.Desktop.FindDrawWindow('inner', LSimple) <> nil);
+  Assert.IsTrue(Assigned(FWorld.UserInterface.Desktop.FindDrawWindow('inner', LSimple)));
   Assert.IsTrue(LSimple);
-  Assert.IsTrue(FWorld.UserInterface.Desktop.FindDrawWindow('OUTER', LSimple) <> nil);
+  Assert.IsTrue(Assigned(FWorld.UserInterface.Desktop.FindDrawWindow('OUTER', LSimple)));
   Assert.IsFalse(LSimple);
   Assert.IsTrue(FWorld.UserInterface.Desktop.FindDrawWindow('desktop', LSimple) = FWorld.UserInterface.Desktop);
-  Assert.IsTrue(FWorld.UserInterface.Desktop.FindDrawWindow('nope', LSimple) = nil);
+  Assert.IsTrue(not Assigned(FWorld.UserInterface.Desktop.FindDrawWindow('nope', LSimple)));
 end;
 
 procedure TTestGuiWindows.UnFileMancanteDaUnDesktopInvalido;
@@ -370,7 +370,7 @@ begin
   FreeAndNil(FWorld);
   FWorld := TGuiWindowWorld.Create;
   Assert.IsFalse(FWorld.UserInterface.InitFromFile(''));
-  Assert.IsTrue(FWorld.UserInterface.Desktop = nil);
+  Assert.IsTrue(not Assigned(FWorld.UserInterface.Desktop));
 end;
 
 procedure TTestGuiWindows.UnaFinestraChePrimaNonFinisceDaUnErrore;

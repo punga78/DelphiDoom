@@ -36,89 +36,89 @@ type
     fb32: array of Cardinal;
     f_w: Integer;
     videopal: array[0..255] of Cardinal;
-    procedure AM_drawFline(const fl: TAutomapFrameLine; color: Integer);
+    procedure AM_drawFline(const AFl: TAutomapFrameLine; AColor: Integer);
   end;
 
 implementation
 
 { TOldAutomapLine }
 
-procedure TOldAutomapLine.AM_drawFline(const fl: TAutomapFrameLine; color: Integer);
+procedure TOldAutomapLine.AM_drawFline(const AFl: TAutomapFrameLine; AColor: Integer);
 var
-  x, y,
-  dx, dy,
-  sx, sy,
-  ax, ay,
-  d: integer;
+  LX, LY,
+  LDx, LDy,
+  LSx, LSy,
+  LAx, LAy,
+  LD: integer;
 
-  procedure PUTDOT(xx, yy, cc: integer);
+  procedure PUTDOT(AXx, AYy, ACc: integer);
   begin
   // JVAL Clip line if in overlay mode
     if Overlay then
     begin
-      if yy <= viewwindowy then
+      if AYy <= viewwindowy then
         exit;
-      if yy >= viewwindowy + viewheight then
+      if AYy >= viewwindowy + viewheight then
         exit;
-      if xx <= viewwindowx then
+      if AXx <= viewwindowx then
         exit;
-      if xx >= viewwindowx + viewwidth then
+      if AXx >= viewwindowx + viewwidth then
         exit;
     end;
     if Is32Bit then
-      fb32[yy * f_w + xx] := videopal[cc]
+      fb32[AYy * f_w + AXx] := videopal[ACc]
     else
-      fb[yy * f_w + xx] := cc;
+      fb[AYy * f_w + AXx] := ACc;
   end;
 
 begin
-  dx := fl.b.x - fl.a.x;
-  ax := 2 * abs(dx);
-  if dx < 0 then
-    sx := -1
+  LDx := AFl.b.x - AFl.a.x;
+  LAx := 2 * abs(LDx);
+  if LDx < 0 then
+    LSx := -1
   else
-    sx := 1;
+    LSx := 1;
 
-  dy := fl.b.y - fl.a.y;
-  ay := 2 * abs(dy);
-  if dy < 0 then
-    sy := -1
+  LDy := AFl.b.y - AFl.a.y;
+  LAy := 2 * abs(LDy);
+  if LDy < 0 then
+    LSy := -1
   else
-    sy := 1;
+    LSy := 1;
 
-  x := fl.a.x;
-  y := fl.a.y;
+  LX := AFl.a.x;
+  LY := AFl.a.y;
 
-  if ax > ay then
+  if LAx > LAy then
   begin
-    d := ay - ax div 2;
+    LD := LAy - LAx div 2;
     while true do
     begin
-      PUTDOT(x, y, color);
-      if x = fl.b.x then exit;
-      if d >= 0 then
+      PUTDOT(LX, LY, AColor);
+      if LX = AFl.b.x then exit;
+      if LD >= 0 then
       begin
-        y := y + sy;
-        d := d - ax;
+        LY := LY + LSy;
+        LD := LD - LAx;
       end;
-      x := x + sx;
-      d := d + ay;
+      LX := LX + LSx;
+      LD := LD + LAy;
     end;
   end
   else
   begin
-    d := ax - ay div 2;
+    LD := LAx - LAy div 2;
     while true do
     begin
-      PUTDOT(x, y, color);
-      if y = fl.b.y then exit;
-      if d >= 0 then
+      PUTDOT(LX, LY, AColor);
+      if LY = AFl.b.y then exit;
+      if LD >= 0 then
       begin
-        x := x + sx;
-        d := d - ay;
+        LX := LX + LSx;
+        LD := LD - LAy;
       end;
-      y := y + sy;
-      d := d + ax;
+      LY := LY + LSy;
+      LD := LD + LAx;
     end;
   end;
 end;

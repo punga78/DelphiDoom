@@ -271,6 +271,7 @@ begin
     LThread := FMachine.ThreadAt(LIndex);
     LInterpreter := LThread.Interpreter;
     LWaiting := 0;
+    // stile-ok: S14 Assigned non accetta il valore di una funzione o di una property
     if LThread.WaitingOnThread <> nil then
       LWaiting := LThread.WaitingOnThread.ThreadNum;
     LText := 'THREAD ' + TOut.Num(LThread.ThreadNum) + ' name=' + TOut.Quoted(LThread.GetThreadName) + ' dying=' +

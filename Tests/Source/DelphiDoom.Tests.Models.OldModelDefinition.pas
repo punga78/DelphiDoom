@@ -20,7 +20,7 @@ uses
   DelphiDoom.Models.ModelDefinitionSink.Intf;
 
 /// <summary>The old parser; the results go to the sink and the problems to the log</summary>
-procedure OldParseModelDefinition(const in_text: string; const ASink: IModelDefinitionSink;
+procedure OldParseModelDefinition(const AIn_text: string; const ASink: IModelDefinitionSink;
   const ALookup: IModelDefinitionLookup; const ALog: ILog);
 
 implementation
@@ -35,7 +35,7 @@ type
   // shim of TTokenList (sc_tokens.pas): the same IndexOfToken on a TStringList
   TTokenList = class(TStringList)
   public
-    function IndexOfToken(const S: string): Integer;
+    function IndexOfToken(const AText: string): Integer;
   end;
 
   TDStringList = TStringList;
@@ -67,221 +67,221 @@ var
   OldLookup: IModelDefinitionLookup;
   OldLog: ILog;
 
-function TTokenList.IndexOfToken(const S: string): Integer;
+function TTokenList.IndexOfToken(const AText: string): Integer;
 var
-  i, j: integer;
-  list: TStringList;
-  stmp: string;
+  LI, LJ: integer;
+  LList: TStringList;
+  LStmp: string;
 begin
-  result := IndexOf(S);
+  result := IndexOf(AText);
   if result > -1 then
     exit;
 
-  list := TStringList.Create;
+  LList := TStringList.Create;
   try
-    for i := 0 to Count - 1 do
+    for LI := 0 to Count - 1 do
     begin
-      stmp := Strings[i];
-      if Pos(',', stmp) > 0 then
+      LStmp := Strings[LI];
+      if Pos(',', LStmp) > 0 then
       begin
-        list.Clear;
-        list.Delimiter := ',';
-        list.StrictDelimiter := True;
-        list.DelimitedText := stmp;
-        for j := 0 to list.Count - 1 do
-          list[j] := Trim(list[j]);
-        if list.IndexOf(S) > -1 then
+        LList.Clear;
+        LList.Delimiter := ',';
+        LList.StrictDelimiter := True;
+        LList.DelimitedText := LStmp;
+        for LJ := 0 to LList.Count - 1 do
+          LList[LJ] := Trim(LList[LJ]);
+        if LList.IndexOf(AText) > -1 then
         begin
-          result := i;
+          result := LI;
           exit;
         end;
       end;
     end;
   finally
-    list.Free;
+    LList.Free;
   end;
 end;
 
-procedure I_Warning(const fmt: string; const args: array of const);
+procedure I_Warning(const AFmt: string; const AArgs: array of const);
 begin
-  OldLog.Warning(Format(fmt, args));
+  OldLog.Warning(Format(AFmt, AArgs));
 end;
 
-function strupper(const s: string): string;
+function strupper(const AText: string): string;
 begin
-  result := UpperCase(s);
+  result := UpperCase(AText);
 end;
 
-function gld_AddModel(const item: modelmanageritem_t): integer;
+function gld_AddModel(const AItem: modelmanageritem_t): integer;
 var
   LItem: TModelDefinitionItem;
-  i: integer;
+  LI: integer;
 begin
-  LItem.Name := item.name;
-  LItem.Proc := item.proc;
-  LItem.XOffset := item.xoffset;
-  LItem.YOffset := item.yoffset;
-  LItem.ZOffset := item.zoffset;
-  LItem.XScale := item.xscale;
-  LItem.YScale := item.yscale;
-  LItem.ZScale := item.zscale;
-  SetLength(LItem.FrameMerge, item.framemerge.Count);
-  for i := 0 to item.framemerge.Count - 1 do
-    LItem.FrameMerge[i] := item.framemerge[i];
+  LItem.Name := AItem.name;
+  LItem.Proc := AItem.proc;
+  LItem.XOffset := AItem.xoffset;
+  LItem.YOffset := AItem.yoffset;
+  LItem.ZOffset := AItem.zoffset;
+  LItem.XScale := AItem.xscale;
+  LItem.YScale := AItem.yscale;
+  LItem.ZScale := AItem.zscale;
+  SetLength(LItem.FrameMerge, AItem.framemerge.Count);
+  for LI := 0 to AItem.framemerge.Count - 1 do
+    LItem.FrameMerge[LI] := AItem.framemerge[LI];
   Result := OldSink.AddModel(LItem);
 end;
 
-procedure gld_AddModelState(const item: modelstate_t);
+procedure gld_AddModelState(const AItem: modelstate_t);
 var
   LState: TModelDefinitionState;
 begin
-  LState.ModelIndex := item.modelidx;
-  LState.Texture := item.texture;
-  LState.StartFrame := item.startframe;
-  LState.EndFrame := item.endframe;
-  LState.NextFrame := item.nextframe;
-  LState.State := item.state;
-  LState.Transparency := item.transparency;
+  LState.ModelIndex := AItem.modelidx;
+  LState.Texture := AItem.texture;
+  LState.StartFrame := AItem.startframe;
+  LState.EndFrame := AItem.endframe;
+  LState.NextFrame := AItem.nextframe;
+  LState.State := AItem.state;
+  LState.Transparency := AItem.transparency;
   OldSink.AddState(LState);
 end;
 
-function gld_AddModelTexture(const texturename: string): integer;
+function gld_AddModelTexture(const ATexturename: string): integer;
 begin
-  Result := OldSink.AddTexture(texturename);
+  Result := OldSink.AddTexture(ATexturename);
 end;
 
 // ------------------------- the old text starts here ---------------------------
 
-procedure OldParseModelDefinition(const in_text: string; const ASink: IModelDefinitionSink;
+procedure OldParseModelDefinition(const AIn_text: string; const ASink: IModelDefinitionSink;
   const ALookup: IModelDefinitionLookup; const ALog: ILog);
 var
-  sc: TScriptScanner;
-  tokens: TTokenList;
-  token: string;
-  token_idx: integer;
-  modelstate: modelstate_t;
-  modelitem: modelmanageritem_t;
-  modelpending: boolean;
-  statepending: boolean;
+  LSc: TScriptScanner;
+  LTokens: TTokenList;
+  LToken: string;
+  LToken_idx: integer;
+  LModelstate: modelstate_t;
+  LModelitem: modelmanageritem_t;
+  LModelpending: boolean;
+  LStatepending: boolean;
 begin
   OldSink := ASink;
   OldLookup := ALookup;
   OldLog := ALog;
-  tokens := TTokenList.Create;
-  modelitem.framemerge := TDStringList.Create;
-  tokens.Add('MODELDEF, MODELDEFINITION');
-  tokens.Add('STATE');
-  tokens.Add('OFFSET, ZOFFSET, OFFSETZ');
-  tokens.Add('SCALE');
-  tokens.Add('TEXTURE');
-  tokens.Add('FRAME, FRAME1, STARTFRAME');
-  tokens.Add('FRAME2, ENDFRAME, NEXTFRAME'); // JVAL: used from version 2.0.3.706 and up
-  tokens.Add('MODEL');
-  tokens.Add('FRAMEMERGE');
-  tokens.Add('TRANSPARENCY');
-  tokens.Add('XOFFSET, OFFSETX'); // 10
-  tokens.Add('YOFFSET, OFFSETY'); // 11
-  tokens.Add('XSCALE, SCALEX');   // 12
-  tokens.Add('YSCALE, SCALEY');   // 13
-  tokens.Add('ZSCALE, SCALEZ');   // 14
-  tokens.Add('PROC');             // 15
+  LTokens := TTokenList.Create;
+  LModelitem.framemerge := TDStringList.Create;
+  LTokens.Add('MODELDEF, MODELDEFINITION');
+  LTokens.Add('STATE');
+  LTokens.Add('OFFSET, ZOFFSET, OFFSETZ');
+  LTokens.Add('SCALE');
+  LTokens.Add('TEXTURE');
+  LTokens.Add('FRAME, FRAME1, STARTFRAME');
+  LTokens.Add('FRAME2, ENDFRAME, NEXTFRAME'); // JVAL: used from version 2.0.3.706 and up
+  LTokens.Add('MODEL');
+  LTokens.Add('FRAMEMERGE');
+  LTokens.Add('TRANSPARENCY');
+  LTokens.Add('XOFFSET, OFFSETX'); // 10
+  LTokens.Add('YOFFSET, OFFSETY'); // 11
+  LTokens.Add('XSCALE, SCALEX');   // 12
+  LTokens.Add('YSCALE, SCALEY');   // 13
+  LTokens.Add('ZSCALE, SCALEZ');   // 14
+  LTokens.Add('PROC');             // 15
 
-  sc := TScriptScanner.Create(in_text, ALog);
+  LSc := TScriptScanner.Create(AIn_text, ALog);
 
-  modelpending := false;
-  statepending := false;
+  LModelpending := false;
+  LStatepending := false;
   // the old code left these fields with the content of the stack
-  modelitem.name := '';
-  modelitem.proc := '';
-  modelitem.xoffset := 0.0;
-  modelitem.yoffset := 0.0;
-  modelitem.zoffset := 0.0;
-  modelitem.xscale := 1.0;
-  modelitem.yscale := 1.0;
-  modelitem.zscale := 1.0;
-  FillChar(modelstate, SizeOf(modelstate), 0);
+  LModelitem.name := '';
+  LModelitem.proc := '';
+  LModelitem.xoffset := 0.0;
+  LModelitem.yoffset := 0.0;
+  LModelitem.zoffset := 0.0;
+  LModelitem.xscale := 1.0;
+  LModelitem.yscale := 1.0;
+  LModelitem.zscale := 1.0;
+  FillChar(LModelstate, SizeOf(LModelstate), 0);
 
-  while sc.GetString do
+  while LSc.GetString do
   begin
-    token := strupper(sc.AsString);
-    token_idx := tokens.IndexOfToken(token);
-    case token_idx of
+    LToken := strupper(LSc.AsString);
+    LToken_idx := LTokens.IndexOfToken(LToken);
+    case LToken_idx of
       0: // MODEL DEFINITION
         begin
-          modelpending := true;
-          modelitem.name := '';
-          modelitem.proc := '';
-          modelitem.xoffset := 0.0;
-          modelitem.yoffset := 0.0;
-          modelitem.zoffset := 0.0;
-          modelitem.xscale := 1.0;
-          modelitem.yscale := 1.0;
-          modelitem.zscale := 1.0;
-          modelitem.framemerge.Clear;
-          if not sc.GetString then
+          LModelpending := true;
+          LModelitem.name := '';
+          LModelitem.proc := '';
+          LModelitem.xoffset := 0.0;
+          LModelitem.yoffset := 0.0;
+          LModelitem.zoffset := 0.0;
+          LModelitem.xscale := 1.0;
+          LModelitem.yscale := 1.0;
+          LModelitem.zscale := 1.0;
+          LModelitem.framemerge.Clear;
+          if not LSc.GetString then
           begin
-            I_Warning('SC_ParseModelDefinition(): Token expected at line %d'#13#10, [sc.Line]);
+            I_Warning('SC_ParseModelDefinition(): Token expected at line %d'#13#10, [LSc.Line]);
             break;
           end;
-          modelitem.name := strupper(sc.AsString);
+          LModelitem.name := strupper(LSc.AsString);
 
-          while sc.GetString do
+          while LSc.GetString do
           begin
-            token := strupper(sc.AsString);
-            token_idx := tokens.IndexOfToken(token);
-            case token_idx of
+            LToken := strupper(LSc.AsString);
+            LToken_idx := LTokens.IndexOfToken(LToken);
+            case LToken_idx of
               2:  // Offset / zoffset
                 begin
-                  sc.MustGetFloat;
-                  modelitem.zoffset := sc.AsFloat;
+                  LSc.MustGetFloat;
+                  LModelitem.zoffset := LSc.AsFloat;
                 end;
              10:  // xoffset
                 begin
-                  sc.MustGetFloat;
-                  modelitem.xoffset := sc.AsFloat;
+                  LSc.MustGetFloat;
+                  LModelitem.xoffset := LSc.AsFloat;
                 end;
              11:  // yoffset
                 begin
-                  sc.MustGetFloat;
-                  modelitem.xoffset := sc.AsFloat;
+                  LSc.MustGetFloat;
+                  LModelitem.xoffset := LSc.AsFloat;
                 end;
               3:  // Scale
                 begin
-                  sc.MustGetFloat;
-                  modelitem.xscale := sc.AsFloat;
-                  modelitem.yscale := sc.AsFloat;
-                  modelitem.zscale := sc.AsFloat;
+                  LSc.MustGetFloat;
+                  LModelitem.xscale := LSc.AsFloat;
+                  LModelitem.yscale := LSc.AsFloat;
+                  LModelitem.zscale := LSc.AsFloat;
                 end;
              12:  // xscale
                 begin
-                  sc.MustGetFloat;
-                  modelitem.xscale := sc.AsFloat;
+                  LSc.MustGetFloat;
+                  LModelitem.xscale := LSc.AsFloat;
                 end;
              13:  // yscale
                 begin
-                  sc.MustGetFloat;
-                  modelitem.yscale := sc.AsFloat;
+                  LSc.MustGetFloat;
+                  LModelitem.yscale := LSc.AsFloat;
                 end;
              14:  // zscale
                 begin
-                  sc.MustGetFloat;
-                  modelitem.zscale := sc.AsFloat;
+                  LSc.MustGetFloat;
+                  LModelitem.zscale := LSc.AsFloat;
                 end;
               8:  // FRAMEMERGE
                 begin
-                  sc.MustGetString;
-                  modelitem.framemerge.Add(strupper(sc.AsString));
+                  LSc.MustGetString;
+                  LModelitem.framemerge.Add(strupper(LSc.AsString));
                 end;
              15:  // PROC
                 begin
-                  sc.MustGetString;
-                  modelitem.proc := sc.AsString;
+                  LSc.MustGetString;
+                  LModelitem.proc := LSc.AsString;
                 end;
             else
               begin
-                gld_AddModel(modelitem);
-                modelpending := false;
-                sc.UnGet;
+                gld_AddModel(LModelitem);
+                LModelpending := false;
+                LSc.UnGet;
                 break;
               end;
             end;
@@ -290,79 +290,79 @@ begin
 
       1: // STATE DEFINITION
         begin
-          statepending := true;
-          FillChar(modelstate, SizeOf(modelstate_t), 0);
-          modelitem.xoffset := 0.0;
-          modelitem.yoffset := 0.0;
-          modelitem.zoffset := 0.0;
-          modelitem.xscale := 1.0;
-          modelitem.yscale := 1.0;
-          modelitem.zscale := 1.0;
-          modelitem.framemerge.Clear;
+          LStatepending := true;
+          FillChar(LModelstate, SizeOf(modelstate_t), 0);
+          LModelitem.xoffset := 0.0;
+          LModelitem.yoffset := 0.0;
+          LModelitem.zoffset := 0.0;
+          LModelitem.xscale := 1.0;
+          LModelitem.yscale := 1.0;
+          LModelitem.zscale := 1.0;
+          LModelitem.framemerge.Clear;
 
-          modelstate.modelidx := -1;
-          modelstate.texture := -1;
-          modelstate.startframe := -1;
-          modelstate.endframe := -1;
-          modelstate.nextframe := -1; // JVAL: runtime only!
-          modelstate.transparency := 1.0;
-          if not sc.GetString then
+          LModelstate.modelidx := -1;
+          LModelstate.texture := -1;
+          LModelstate.startframe := -1;
+          LModelstate.endframe := -1;
+          LModelstate.nextframe := -1; // JVAL: runtime only!
+          LModelstate.transparency := 1.0;
+          if not LSc.GetString then
           begin
-            I_Warning('SC_ParseModelDefinition(): Token expected at line %d'#13#10, [sc.Line]);
+            I_Warning('SC_ParseModelDefinition(): Token expected at line %d'#13#10, [LSc.Line]);
             break;
           end;
-          modelstate.state := OldLookup.FindState(strupper(sc.AsString));
-          if modelstate.state < 0 then
+          LModelstate.state := OldLookup.FindState(strupper(LSc.AsString));
+          if LModelstate.state < 0 then
           begin
-            I_Warning('SC_ParseModelDefinition(): Unknown state "%s" at line %d'#13#10, [sc.AsString, sc.Line]);
-            modelstate.state := 0; // S_NULL
+            I_Warning('SC_ParseModelDefinition(): Unknown state "%s" at line %d'#13#10, [LSc.AsString, LSc.Line]);
+            LModelstate.state := 0; // S_NULL
           end;
 
-          while sc.GetString do
+          while LSc.GetString do
           begin
-            token := strupper(sc.AsString);
-            token_idx := tokens.IndexOfToken(token);
-            case token_idx of
+            LToken := strupper(LSc.AsString);
+            LToken_idx := LTokens.IndexOfToken(LToken);
+            case LToken_idx of
               7:  // Model
                 begin
-                  sc.MustGetString;
-                  modelitem.name := strupper(sc.AsString);
-                  modelitem.proc := '';
-                  modelitem.xoffset := 0.0;
-                  modelitem.yoffset := 0.0;
-                  modelitem.zoffset := 0.0;
-                  modelitem.xscale := 1.0;
-                  modelitem.yscale := 1.0;
-                  modelitem.zscale := 1.0;
-                  modelstate.modelidx := gld_AddModel(modelitem);
+                  LSc.MustGetString;
+                  LModelitem.name := strupper(LSc.AsString);
+                  LModelitem.proc := '';
+                  LModelitem.xoffset := 0.0;
+                  LModelitem.yoffset := 0.0;
+                  LModelitem.zoffset := 0.0;
+                  LModelitem.xscale := 1.0;
+                  LModelitem.yscale := 1.0;
+                  LModelitem.zscale := 1.0;
+                  LModelstate.modelidx := gld_AddModel(LModelitem);
                 end;
               4:  // Texture
                 begin
-                  sc.MustGetString;
-                  modelstate.texture := gld_AddModelTexture(strupper(sc.AsString));
+                  LSc.MustGetString;
+                  LModelstate.texture := gld_AddModelTexture(strupper(LSc.AsString));
                 end;
               5:  // startframe
                 begin
-                  sc.MustGetInteger;
-                  modelstate.startframe := sc.AsInteger;
-                  if modelstate.endframe < 0 then
-                    modelstate.endframe := modelstate.startframe;
+                  LSc.MustGetInteger;
+                  LModelstate.startframe := LSc.AsInteger;
+                  if LModelstate.endframe < 0 then
+                    LModelstate.endframe := LModelstate.startframe;
                 end;
               6:  // endframe
                 begin
-                  sc.MustGetInteger;
-                  modelstate.endframe := sc.AsInteger;
+                  LSc.MustGetInteger;
+                  LModelstate.endframe := LSc.AsInteger;
                 end;
               9:  // transparency
                 begin
-                  sc.MustGetFloat;
-                  modelstate.transparency := sc.AsFloat;
+                  LSc.MustGetFloat;
+                  LModelstate.transparency := LSc.AsFloat;
                 end;
             else
               begin
-                gld_AddModelState(modelstate);
-                statepending := false;
-                sc.UnGet;
+                gld_AddModelState(LModelstate);
+                LStatepending := false;
+                LSc.UnGet;
                 break;
               end;
             end;
@@ -371,19 +371,19 @@ begin
 
       else
         begin
-          I_Warning('SC_ParseModelDefinition(): Unknown token "%s" at line %d'#13#10, [token, sc.Line]);
+          I_Warning('SC_ParseModelDefinition(): Unknown token "%s" at line %d'#13#10, [LToken, LSc.Line]);
         end;
     end;
   end;
 
-  if modelpending then
-    gld_AddModel(modelitem);
-  if statepending then
-    gld_AddModelState(modelstate);
+  if LModelpending then
+    gld_AddModel(LModelitem);
+  if LStatepending then
+    gld_AddModelState(LModelstate);
 
-  sc.Free;
-  tokens.Free;
-  modelitem.framemerge.Free;
+  LSc.Free;
+  LTokens.Free;
+  LModelitem.framemerge.Free;
 end;
 
 end.

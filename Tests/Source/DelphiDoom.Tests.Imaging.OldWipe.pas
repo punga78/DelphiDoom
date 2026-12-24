@@ -25,8 +25,8 @@ type
   TOldWipe = class(TObject)
   private
     FRandom: IImagingRandom;
-    yy: TArray<Integer>;
-    vy: Integer;
+    FYy: TArray<Integer>;
+    FVy: Integer;
     function I_Random: Integer;
   public
     SCREENWIDTH: Integer;
@@ -39,7 +39,7 @@ type
     screen: PCardinal;
     constructor Create(const ARandom: IImagingRandom);
     procedure wipe_initMelt;
-    function wipe_doMelt(ticks: Integer): Integer;
+    function wipe_doMelt(ATicks: Integer): Integer;
   end;
 
 implementation
@@ -66,126 +66,126 @@ end;
 
 procedure TOldWipe.wipe_initMelt;
 var
-  i, r: integer;
-  py, py1: PInteger;
-  SHEIGHTS: TArray<Integer>;
-  RANDOMS: array[0..319] of byte;
+  LI, LR: integer;
+  LPy, LPy1: PInteger;
+  LSHEIGHTS: TArray<Integer>;
+  LRANDOMS: array[0..319] of byte;
 begin
-  SetLength(SHEIGHTS, SCREENWIDTH);
-  for i := 0 to SCREENWIDTH - 1 do
-    SHEIGHTS[i] := trunc(i * 320 / SCREENWIDTH);
-  for i := 0 to 319 do
-    RANDOMS[i] := I_Random;
+  SetLength(LSHEIGHTS, SCREENWIDTH);
+  for LI := 0 to SCREENWIDTH - 1 do
+    LSHEIGHTS[LI] := trunc(LI * 320 / SCREENWIDTH);
+  for LI := 0 to 319 do
+    LRANDOMS[LI] := I_Random;
 
   if not OpenGl then
     // copy start screen to main screen
     Move(wipe_scr_start^, screen^, SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord))
   else
-    for i := 0 to SCREENWIDTH - 1 do
-      for r := 0 to SCREENHEIGHT - 1 do
-        PCardinals(screen)[r * WIPESCREENWIDTH + i] := PCardinals(wipe_scr_start)[r * SCREENWIDTH + i];
+    for LI := 0 to SCREENWIDTH - 1 do
+      for LR := 0 to SCREENHEIGHT - 1 do
+        PCardinals(screen)[LR * WIPESCREENWIDTH + LI] := PCardinals(wipe_scr_start)[LR * SCREENWIDTH + LI];
   // setup initial column positions
   // (y<0 => not ready to scroll yet)
-  SetLength(yy, SCREENWIDTH);
-  py := @yy[0];
-  py1 := py;
+  SetLength(FYy, SCREENWIDTH);
+  LPy := @FYy[0];
+  LPy1 := LPy;
 
-  py^ := -(RANDOMS[0] mod 16);
-  for i := 1 to SCREENWIDTH - 1 do
+  LPy^ := -(LRANDOMS[0] mod 16);
+  for LI := 1 to SCREENWIDTH - 1 do
   begin
-    inc(py);
-    r := (RANDOMS[SHEIGHTS[i]] mod 3) - 1;
-    py^ := py1^ + r;
-    if py^ > 0 then
-      py^ := 0
-    else if py^ = -16 then
-      py^ := -15;
-    inc(py1);
+    inc(LPy);
+    LR := (LRANDOMS[LSHEIGHTS[LI]] mod 3) - 1;
+    LPy^ := LPy1^ + LR;
+    if LPy^ > 0 then
+      LPy^ := 0
+    else if LPy^ = -16 then
+      LPy^ := -15;
+    inc(LPy1);
   end;
 
 // JVAL change wipe timing
-  vy := FRACUNIT * SCREENHEIGHT div 200;
-  py := @yy[0];
-  for i := 0 to SCREENWIDTH - 1 do
+  FVy := FRACUNIT * SCREENHEIGHT div 200;
+  LPy := @FYy[0];
+  for LI := 0 to SCREENWIDTH - 1 do
   begin
-    py^ := py^ * vy;
-    inc(py);
+    LPy^ := LPy^ * FVy;
+    inc(LPy);
   end;
 
-  for i := 1 to SCREENWIDTH - 1 do
-    if SHEIGHTS[i - 1] = SHEIGHTS[i] then
-      yy[i] := yy[i - 1];
+  for LI := 1 to SCREENWIDTH - 1 do
+    if LSHEIGHTS[LI - 1] = LSHEIGHTS[LI] then
+      FYy[LI] := FYy[LI - 1];
 end;
 
-function TOldWipe.wipe_doMelt(ticks: Integer): Integer;
+function TOldWipe.wipe_doMelt(ATicks: Integer): Integer;
 var
-  i: integer;
-  j: integer;
-  dy: Integer;
-  sidx: PCardinal;
-  didx: PCardinal;
-  py: PInteger;
-  pos: integer;
-  alpha: Cardinal;
-  pitch: Integer;
+  LI: integer;
+  LJ: integer;
+  LDy: Integer;
+  LSidx: PCardinal;
+  LDidx: PCardinal;
+  LPy: PInteger;
+  LPos: integer;
+  LAlpha: Cardinal;
+  LPitch: Integer;
 begin
   result := 1;
   if OpenGl then
   begin
-    alpha := $FF000000;
-    pitch := WIPESCREENWIDTH;
+    LAlpha := $FF000000;
+    LPitch := WIPESCREENWIDTH;
   end
   else
   begin
-    alpha := 0;
-    pitch := SCREENWIDTH;
+    LAlpha := 0;
+    LPitch := SCREENWIDTH;
   end;
 
-  while ticks > 0 do
+  while ATicks > 0 do
   begin
-    py := @yy[0];
-    for i := 0 to SCREENWIDTH - 1 do
+    LPy := @FYy[0];
+    for LI := 0 to SCREENWIDTH - 1 do
     begin
-      if py^ < 0 then
+      if LPy^ < 0 then
       begin
-        py^ := py^ + vy;
+        LPy^ := LPy^ + FVy;
         result := 0;
       end
-      else if py^ < SCREENHEIGHT * FRACUNIT then
+      else if LPy^ < SCREENHEIGHT * FRACUNIT then
       begin
-        if py^ <= 15 * vy then
-          dy := py^ + vy
+        if LPy^ <= 15 * FVy then
+          LDy := LPy^ + FVy
         else
-          dy := 8 * vy;
-        if (py^ + dy) >= SCREENHEIGHT * FRACUNIT then
-          dy := SCREENHEIGHT * FRACUNIT - py^;
-        if ticks = 1 then
+          LDy := 8 * FVy;
+        if (LPy^ + LDy) >= SCREENHEIGHT * FRACUNIT then
+          LDy := SCREENHEIGHT * FRACUNIT - LPy^;
+        if ATicks = 1 then
         begin
-          pos := py^ div FRACUNIT;
-          sidx := @PCardinals(wipe_scr_end)[i];
-          didx := @PCardinals(screen)[i];
-          for j := 0 to pos - 1 do
+          LPos := LPy^ div FRACUNIT;
+          LSidx := @PCardinals(wipe_scr_end)[LI];
+          LDidx := @PCardinals(screen)[LI];
+          for LJ := 0 to LPos - 1 do
           begin
-            didx^ := sidx^ or alpha;
-            inc(didx, pitch);
-            inc(sidx, SCREENWIDTH);
+            LDidx^ := LSidx^ or LAlpha;
+            inc(LDidx, LPitch);
+            inc(LSidx, SCREENWIDTH);
           end;
-          sidx := @PCardinals(wipe_scr_start)[i];
-          for j := pos to SCREENHEIGHT - 1 do
+          LSidx := @PCardinals(wipe_scr_start)[LI];
+          for LJ := LPos to SCREENHEIGHT - 1 do
           begin
-            didx^ := sidx^ or alpha;
-            inc(didx, pitch);
-            inc(sidx, SCREENWIDTH);
+            LDidx^ := LSidx^ or LAlpha;
+            inc(LDidx, LPitch);
+            inc(LSidx, SCREENWIDTH);
           end;
         end;
 
-        py^ := py^ + dy;
+        LPy^ := LPy^ + LDy;
 
         result := 0;
       end;
-      inc(py);
+      inc(LPy);
     end;
-    dec(ticks);
+    dec(ATicks);
   end;
 end;
 

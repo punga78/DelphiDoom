@@ -45,25 +45,25 @@ type
   Pscalepic_t = ^scalepic_t;
 
 // the body of the loop "for l := 0 to num - 1" of DemandLoadMonster, on the lump that pic points to
-procedure OriginalFix(pic: Pscalepic_t);
+procedure OriginalFix(APic: Pscalepic_t);
 var
-  i, j, count, top, bottom: Integer;
-  collumn: PByteArray;
+  LI, LJ, LCount, LTop, LBottom: Integer;
+  LCollumn: PByteArray;
 begin
-  for i := 0 to pic.width - 1 do
-    if pic.collumnofs[i] <> 0 then
+  for LI := 0 to APic.width - 1 do
+    if APic.collumnofs[LI] <> 0 then
     begin
-      collumn := PByteArray(pic);
-      collumn := @collumn[pic.collumnofs[i]];
-      top := collumn[1];
-      bottom := collumn[0];
-      count := bottom - top + 1;
-      collumn := @collumn[2];
-      for j := 0 to count - 1 do
+      LCollumn := PByteArray(APic);
+      LCollumn := @LCollumn[APic.collumnofs[LI]];
+      LTop := LCollumn[1];
+      LBottom := LCollumn[0];
+      LCount := LBottom - LTop + 1;
+      LCollumn := @LCollumn[2];
+      for LJ := 0 to LCount - 1 do
       begin
-        if collumn[0] = 255 then
-          collumn[0] := 0;
-        collumn := @collumn[1];
+        if LCollumn[0] = 255 then
+          LCollumn[0] := 0;
+        LCollumn := @LCollumn[1];
       end;
     end;
 end;

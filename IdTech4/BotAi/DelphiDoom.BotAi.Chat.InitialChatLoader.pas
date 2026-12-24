@@ -67,7 +67,7 @@ var
 begin
   Result := nil;
   LSource := TBotChatSource.Open(FImport, FFiles, AChatFile);
-  if LSource = nil then
+  if not Assigned(LSource) then
   begin
     FImport.Print(PRT_ERROR, 'counldn''t load ' + AChatFile + #10);
     raise EBotChatParseException.Create(SCounldnLoad + string(AChatFile), string(AChatFile), 0);

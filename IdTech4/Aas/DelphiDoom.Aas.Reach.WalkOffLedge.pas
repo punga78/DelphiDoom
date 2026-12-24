@@ -155,7 +155,7 @@ begin
      (Abs(Double(LDifference)) > Double(Context.Settings.RsMaxFallHeight)) then
     Exit;
   LLink := Context.Heap.Allocate;
-  if LLink = nil then
+  if not Assigned(LLink) then
     Exit;
   LLink^.AreaNum := LReachArea;
   LLink^.FaceNum := 0;

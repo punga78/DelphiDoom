@@ -47,36 +47,36 @@ begin
   Result := 'C:\Games\DATA\SAVE\';
 end;
 
-function itoa(i: Integer): string;
+function itoa(AI: Integer): string;
 begin
-  Result := IntToStr(i);
+  Result := IntToStr(AI);
 end;
 
-function strupper(const S: string): string;
+function strupper(const AText: string): string;
 var
-  Ch: Char;
-  L: Integer;
-  Source, Dest: PChar;
+  LCh: Char;
+  LL: Integer;
+  LSource, LDest: PChar;
 begin
-  L := Length(S);
-  SetLength(Result, L);
-  Source := Pointer(S);
-  Dest := Pointer(Result);
-  while L <> 0 do
+  LL := Length(AText);
+  SetLength(Result, LL);
+  LSource := Pointer(AText);
+  LDest := Pointer(Result);
+  while LL <> 0 do
   begin
-    Ch := Source^;
-    if (Ch >= 'a') and (Ch <= 'z') then
-      Dec(Ch, 32);
-    Dest^ := Ch;
-    Inc(Source);
-    Inc(Dest);
-    Dec(L);
+    LCh := LSource^;
+    if (LCh >= 'a') and (LCh <= 'z') then
+      Dec(LCh, 32);
+    LDest^ := LCh;
+    Inc(LSource);
+    Inc(LDest);
+    Dec(LL);
   end;
 end;
 
-procedure sprintf(var Result: string; const Format: string; const Args: array of const);
+procedure sprintf(var Result: string; const AFormat: string; const AArgs: array of const);
 begin
-  Result := System.SysUtils.Format(Format, Args);
+  Result := System.SysUtils.Format(AFormat, AArgs);
 end;
 
 // The old G_GetSaveName of Doom and Heretic, copied as they were

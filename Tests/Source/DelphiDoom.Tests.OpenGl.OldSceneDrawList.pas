@@ -83,30 +83,30 @@ type
     rendermarker: byte;
   end;
 
-procedure old_InitDrawList(var old: TOldSceneDrawList);
+procedure old_InitDrawList(var AOld: TOldSceneDrawList);
 
 // the lines of gld_StartDrawScene that start a frame
-procedure old_StartFrame(var old: TOldSceneDrawList);
+procedure old_StartFrame(var AOld: TOldSceneDrawList);
 
-procedure old_AddWall(var old: TOldSceneDrawList; wall: PGLWall);
+procedure old_AddWall(var AOld: TOldSceneDrawList; AWall: PGLWall);
 
-procedure old_AddFlat(var old: TOldSceneDrawList; const flat: GLFlat);
+procedure old_AddFlat(var AOld: TOldSceneDrawList; const AFlat: GLFlat);
 
-procedure old_AddSprite(var old: TOldSceneDrawList; const sprite: GLSprite);
+procedure old_AddSprite(var AOld: TOldSceneDrawList; const ASprite: GLSprite);
 
 // the zone gave the blocks back at the end of the level and gld_PreprocessLevel cleared the record
-procedure old_NewLevel(var old: TOldSceneDrawList);
+procedure old_NewLevel(var AOld: TOldSceneDrawList);
 
 implementation
 
-procedure old_InitDrawList(var old: TOldSceneDrawList);
+procedure old_InitDrawList(var AOld: TOldSceneDrawList);
 begin
-  FillChar(old, SizeOf(old), 0);
+  FillChar(AOld, SizeOf(AOld), 0);
 end;
 
-procedure old_StartFrame(var old: TOldSceneDrawList);
+procedure old_StartFrame(var AOld: TOldSceneDrawList);
 begin
-  with old do
+  with AOld do
   begin
     inc(rendermarker);
     gld_drawinfo.num_walls := 0;
@@ -116,32 +116,32 @@ begin
   end;
 end;
 
-procedure gld_AddDrawItem(var old: TOldSceneDrawList; itemtype: GLDrawItemType; itemindex: integer);
+procedure gld_AddDrawItem(var AOld: TOldSceneDrawList; AItemType: GLDrawItemType; AItemIndex: integer);
 var
-  item: PGLDrawItem;
+  LItem: PGLDrawItem;
 begin
-  with old do
+  with AOld do
   begin
     if gld_drawinfo.num_drawitems >= gld_drawinfo.max_drawitems then
     begin
       gld_drawinfo.max_drawitems := gld_drawinfo.max_drawitems + 64;
       ReallocMem(gld_drawinfo.drawitems, gld_drawinfo.max_drawitems * SizeOf(GLDrawItem));
-      item := @gld_drawinfo.drawitems[gld_drawinfo.num_drawitems];
-      item.itemtype := itemtype;
-      item.itemcount := 1;
-      item.firstitemindex := itemindex;
-      item.rendermarker := rendermarker;
+      LItem := @gld_drawinfo.drawitems[gld_drawinfo.num_drawitems];
+      LItem.itemtype := AItemType;
+      LItem.itemcount := 1;
+      LItem.firstitemindex := AItemIndex;
+      LItem.rendermarker := rendermarker;
       exit;
     end;
-    item := @gld_drawinfo.drawitems[gld_drawinfo.num_drawitems];
-    if item.rendermarker <> rendermarker then
+    LItem := @gld_drawinfo.drawitems[gld_drawinfo.num_drawitems];
+    if LItem.rendermarker <> rendermarker then
     begin
-      item.itemtype := GLDIT_NONE;
-      item.rendermarker := rendermarker;
+      LItem.itemtype := GLDIT_NONE;
+      LItem.rendermarker := rendermarker;
     end;
-    if item.itemtype <> itemtype then
+    if LItem.itemtype <> AItemType then
     begin
-      if item.itemtype <> GLDIT_NONE then
+      if LItem.itemtype <> GLDIT_NONE then
       begin
         inc(gld_drawinfo.num_drawitems);
       end;
@@ -150,65 +150,65 @@ begin
         gld_drawinfo.max_drawitems := gld_drawinfo.max_drawitems + 64;
         ReallocMem(gld_drawinfo.drawitems, gld_drawinfo.max_drawitems * SizeOf(GLDrawItem));
       end;
-      item := @gld_drawinfo.drawitems[gld_drawinfo.num_drawitems];
-      item.itemtype := itemtype;
-      item.itemcount := 1;
-      item.firstitemindex := itemindex;
-      item.rendermarker := rendermarker;
+      LItem := @gld_drawinfo.drawitems[gld_drawinfo.num_drawitems];
+      LItem.itemtype := AItemType;
+      LItem.itemcount := 1;
+      LItem.firstitemindex := AItemIndex;
+      LItem.rendermarker := rendermarker;
       exit;
     end;
-    inc(item.itemcount);
+    inc(LItem.itemcount);
   end;
 end;
 
-procedure old_AddWall(var old: TOldSceneDrawList; wall: PGLWall);
+procedure old_AddWall(var AOld: TOldSceneDrawList; AWall: PGLWall);
 begin
-  with old do
+  with AOld do
   begin
     if gld_drawinfo.num_walls >= gld_drawinfo.max_walls then
     begin
       gld_drawinfo.max_walls := gld_drawinfo.max_walls + 128;
       ReallocMem(gld_drawinfo.walls, gld_drawinfo.max_walls * SizeOf(GLWall));
     end;
-    gld_AddDrawItem(old, GLDIT_WALL, gld_drawinfo.num_walls);
-    gld_drawinfo.walls[gld_drawinfo.num_walls] := wall^;
+    gld_AddDrawItem(AOld, GLDIT_WALL, gld_drawinfo.num_walls);
+    gld_drawinfo.walls[gld_drawinfo.num_walls] := AWall^;
     inc(gld_drawinfo.num_walls);
   end;
 end;
 
-procedure old_AddFlat(var old: TOldSceneDrawList; const flat: GLFlat);
+procedure old_AddFlat(var AOld: TOldSceneDrawList; const AFlat: GLFlat);
 begin
-  with old do
+  with AOld do
   begin
     if gld_drawinfo.num_flats >= gld_drawinfo.max_flats then
     begin
       gld_drawinfo.max_flats := gld_drawinfo.max_flats + 128;
       ReallocMem(gld_drawinfo.flats, gld_drawinfo.max_flats * SizeOf(GLFlat));
     end;
-    gld_AddDrawItem(old, GLDIT_FLAT, gld_drawinfo.num_flats);
-    gld_drawinfo.flats[gld_drawinfo.num_flats] := flat;
+    gld_AddDrawItem(AOld, GLDIT_FLAT, gld_drawinfo.num_flats);
+    gld_drawinfo.flats[gld_drawinfo.num_flats] := AFlat;
     inc(gld_drawinfo.num_flats);
   end;
 end;
 
-procedure old_AddSprite(var old: TOldSceneDrawList; const sprite: GLSprite);
+procedure old_AddSprite(var AOld: TOldSceneDrawList; const ASprite: GLSprite);
 begin
-  with old do
+  with AOld do
   begin
     if gld_drawinfo.num_sprites >= gld_drawinfo.max_sprites then
     begin
       gld_drawinfo.max_sprites := gld_drawinfo.max_sprites + 128;
       ReallocMem(gld_drawinfo.sprites, gld_drawinfo.max_sprites * SizeOf(GLSprite));
     end;
-    gld_AddDrawItem(old, GLDIT_SPRITE, gld_drawinfo.num_sprites);
-    gld_drawinfo.sprites[gld_drawinfo.num_sprites] := sprite;
+    gld_AddDrawItem(AOld, GLDIT_SPRITE, gld_drawinfo.num_sprites);
+    gld_drawinfo.sprites[gld_drawinfo.num_sprites] := ASprite;
     inc(gld_drawinfo.num_sprites);
   end;
 end;
 
-procedure old_NewLevel(var old: TOldSceneDrawList);
+procedure old_NewLevel(var AOld: TOldSceneDrawList);
 begin
-  with old do
+  with AOld do
   begin
     FreeMem(gld_drawinfo.walls);
     FreeMem(gld_drawinfo.flats);

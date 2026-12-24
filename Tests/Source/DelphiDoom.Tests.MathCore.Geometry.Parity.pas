@@ -220,7 +220,7 @@ begin
   Result := Copy(ALine, 1, Pos('|', ALine));
 end;
 
-function ComputePlane(const AName: string; var R: TReader; var ALine: string): Boolean;
+function ComputePlane(const AName: string; var AR: TReader; var ALine: string): Boolean;
 var
   LPlane, LOther, LResult: TGeoPlane;
   LA, LB, LC, LStart, LDir: TGeoVec3;
@@ -231,14 +231,14 @@ begin
   Result := True;
   if AName = 'PL_type' then
   begin
-    LPlane := R.Plane;
+    LPlane := AR.Plane;
     PutI(ALine, LPlane.PlaneType);
   end
   else if (AName = 'PL_from3') or (AName = 'PL_fromvecs') then
   begin
-    LA := R.Vec;
-    LB := R.Vec;
-    LC := R.Vec;
+    LA := AR.Vec;
+    LB := AR.Vec;
+    LC := AR.Vec;
     LResult.Zero;
     if AName = 'PL_from3' then
       LOk := LResult.FromPoints(LA, LB, LC)
@@ -249,36 +249,36 @@ begin
   end
   else if AName = 'PL_translate' then
   begin
-    LPlane := R.Plane;
-    PutPlane(ALine, LPlane.Translate(R.Vec));
+    LPlane := AR.Plane;
+    PutPlane(ALine, LPlane.Translate(AR.Vec));
   end
   else if AName = 'PL_rotate' then
   begin
-    LPlane := R.Plane;
-    LA := R.Vec;
-    LMat := R.Mat;
+    LPlane := AR.Plane;
+    LA := AR.Vec;
+    LMat := AR.Mat;
     PutPlane(ALine, LPlane.Rotate(LA, LMat));
   end
   else if AName = 'PL_line' then
   begin
-    LPlane := R.Plane;
-    LA := R.Vec;
-    LB := R.Vec;
+    LPlane := AR.Plane;
+    LA := AR.Vec;
+    LB := AR.Vec;
     PutFlag(ALine, LPlane.LineIntersection(LA, LB));
   end
   else if AName = 'PL_ray' then
   begin
-    LPlane := R.Plane;
-    LA := R.Vec;
-    LB := R.Vec;
+    LPlane := AR.Plane;
+    LA := AR.Vec;
+    LB := AR.Vec;
     LOk := LPlane.RayIntersection(LA, LB, LScale);
     PutFlag(ALine, LOk);
     PutF(ALine, LScale);
   end
   else if AName = 'PL_planeint' then
   begin
-    LPlane := R.Plane;
-    LOther := R.Plane;
+    LPlane := AR.Plane;
+    LOther := AR.Plane;
     LOk := LPlane.PlaneIntersection(LOther, LStart, LDir);
     PutFlag(ALine, LOk);
     if LOk then
@@ -289,15 +289,15 @@ begin
   end
   else if AName = 'PL_fixdeg' then
   begin
-    LPlane := R.Plane;
-    LOk := LPlane.FixDegeneracies(R.Float);
+    LPlane := AR.Plane;
+    LOk := LPlane.FixDegeneracies(AR.Float);
     PutFlag(ALine, LOk);
     PutPlane(ALine, LPlane);
   end
   else if AName = 'PL_cmp' then
   begin
-    LPlane := R.Plane;
-    LOther := R.Plane;
+    LPlane := AR.Plane;
+    LOther := AR.Plane;
     PutFlag(ALine, LPlane.Compare(LOther));
     PutFlag(ALine, LPlane.Compare(LOther, Single(0.25)));
     PutFlag(ALine, LPlane.Compare(LOther, Single(0.25), Single(0.5)));
@@ -307,7 +307,7 @@ begin
     Result := False;
 end;
 
-function ComputeBounds(const AName: string; var R: TReader; var ALine: string): Boolean;
+function ComputeBounds(const AName: string; var AR: TReader; var ALine: string): Boolean;
 var
   LBounds, LOther, LResult: TGeoBounds;
   LA, LB: TGeoVec3;
@@ -322,159 +322,159 @@ begin
   Result := True;
   if AName = 'B_radius' then
   begin
-    LBounds := R.Bounds;
+    LBounds := AR.Bounds;
     PutF(ALine, LBounds.GetRadius);
   end
   else if AName = 'B_radiusc' then
   begin
-    LBounds := R.Bounds;
-    PutF(ALine, LBounds.GetRadius(R.Vec));
+    LBounds := AR.Bounds;
+    PutF(ALine, LBounds.GetRadius(AR.Vec));
   end
   else if AName = 'B_vol' then
   begin
-    LBounds := R.Bounds;
+    LBounds := AR.Bounds;
     PutF(ALine, LBounds.GetVolume);
   end
   else if AName = 'B_intersect' then
   begin
-    LBounds := R.Bounds;
-    LOther := R.Bounds;
+    LBounds := AR.Bounds;
+    LOther := AR.Bounds;
     PutBounds(ALine, LBounds.Intersect(LOther));
   end
   else if AName = 'B_intersectself' then
   begin
-    LBounds := R.Bounds;
-    LOther := R.Bounds;
+    LBounds := AR.Bounds;
+    LOther := AR.Bounds;
     LBounds.IntersectSelf(LOther);
     PutBounds(ALine, LBounds);
   end
   else if AName = 'B_expand' then
   begin
-    LBounds := R.Bounds;
-    PutBounds(ALine, LBounds.Expand(R.Float));
+    LBounds := AR.Bounds;
+    PutBounds(ALine, LBounds.Expand(AR.Float));
   end
   else if AName = 'B_translate' then
   begin
-    LBounds := R.Bounds;
-    PutBounds(ALine, LBounds.Translate(R.Vec));
+    LBounds := AR.Bounds;
+    PutBounds(ALine, LBounds.Translate(AR.Vec));
   end
   else if AName = 'B_rotate' then
   begin
-    LBounds := R.Bounds;
-    PutBounds(ALine, LBounds.Rotate(R.Mat));
+    LBounds := AR.Bounds;
+    PutBounds(ALine, LBounds.Rotate(AR.Mat));
   end
   else if AName = 'B_planedist' then
   begin
-    LBounds := R.Bounds;
-    PutF(ALine, LBounds.PlaneDistance(R.Plane));
+    LBounds := AR.Bounds;
+    PutF(ALine, LBounds.PlaneDistance(AR.Plane));
   end
   else if AName = 'B_planeside' then
   begin
-    LBounds := R.Bounds;
-    LPlane := R.Plane;
-    LEps := R.Float;
+    LBounds := AR.Bounds;
+    LPlane := AR.Plane;
+    LEps := AR.Float;
     PutI(ALine, LBounds.PlaneSide(LPlane, LEps));
   end
   else if AName = 'B_contains' then
   begin
-    LBounds := R.Bounds;
-    PutFlag(ALine, LBounds.ContainsPoint(R.Vec));
+    LBounds := AR.Bounds;
+    PutFlag(ALine, LBounds.ContainsPoint(AR.Vec));
   end
   else if AName = 'B_intersects' then
   begin
-    LBounds := R.Bounds;
-    PutFlag(ALine, LBounds.IntersectsBounds(R.Bounds));
+    LBounds := AR.Bounds;
+    PutFlag(ALine, LBounds.IntersectsBounds(AR.Bounds));
   end
   else if AName = 'B_line' then
   begin
-    LBounds := R.Bounds;
-    LA := R.Vec;
-    LB := R.Vec;
+    LBounds := AR.Bounds;
+    LA := AR.Vec;
+    LB := AR.Vec;
     PutFlag(ALine, LBounds.LineIntersection(LA, LB));
   end
   else if AName = 'B_ray' then
   begin
-    LBounds := R.Bounds;
-    LA := R.Vec;
-    LB := R.Vec;
+    LBounds := AR.Bounds;
+    LA := AR.Vec;
+    LB := AR.Vec;
     LOk := LBounds.RayIntersection(LA, LB, LScale);
     PutFlag(ALine, LOk);
     PutF(ALine, LScale);
   end
   else if AName = 'B_transformed' then
   begin
-    LBounds := R.Bounds;
-    LA := R.Vec;
-    LMat := R.Mat;
+    LBounds := AR.Bounds;
+    LA := AR.Vec;
+    LMat := AR.Mat;
     LResult.FromTransformedBounds(LBounds, LA, LMat);
     PutBounds(ALine, LResult);
   end
   else if AName = 'B_pointtrans' then
   begin
-    LA := R.Vec;
-    LB := R.Vec;
+    LA := AR.Vec;
+    LB := AR.Vec;
     LResult.FromPointTranslation(LA, LB);
     PutBounds(ALine, LResult);
   end
   else if AName = 'B_boundstrans' then
   begin
-    LBounds := R.Bounds;
-    LA := R.Vec;
-    LMat := R.Mat;
-    LB := R.Vec;
+    LBounds := AR.Bounds;
+    LA := AR.Vec;
+    LMat := AR.Mat;
+    LB := AR.Vec;
     LResult.FromBoundsTranslation(LBounds, LA, LMat, LB);
     PutBounds(ALine, LResult);
   end
   else if AName = 'B_topoints' then
   begin
-    LBounds := R.Bounds;
+    LBounds := AR.Bounds;
     LBounds.ToPoints(LPoints);
     for LIndex := 0 to 7 do
       PutVec(ALine, LPoints[LIndex]);
   end
   else if AName = 'B_sphere' then
   begin
-    LBounds := R.Bounds;
+    LBounds := AR.Bounds;
     PutSphere(ALine, LBounds.ToSphere);
   end
   else if AName = 'B_axisproj' then
   begin
-    LBounds := R.Bounds;
-    LA := R.Vec;
+    LBounds := AR.Bounds;
+    LA := AR.Vec;
     LBounds.AxisProjection(LA, LMin, LMax);
     PutF(ALine, LMin);
     PutF(ALine, LMax);
   end
   else if AName = 'B_axisproj2' then
   begin
-    LBounds := R.Bounds;
-    LA := R.Vec;
-    LMat := R.Mat;
-    LB := R.Vec;
+    LBounds := AR.Bounds;
+    LA := AR.Vec;
+    LMat := AR.Mat;
+    LB := AR.Vec;
     LBounds.AxisProjection(LA, LMat, LB, LMin, LMax);
     PutF(ALine, LMin);
     PutF(ALine, LMax);
   end
   else if AName = 'B_frompoints' then
   begin
-    LCount := R.Int;
+    LCount := AR.Int;
     SetLength(LList, LCount);
     for LIndex := 0 to LCount - 1 do
-      LList[LIndex] := R.Vec;
+      LList[LIndex] := AR.Vec;
     LResult.FromPoints(LList);
     PutBounds(ALine, LResult);
   end
   else if AName = 'B_addpoint' then
   begin
-    LBounds := R.Bounds;
-    LOk := LBounds.AddPoint(R.Vec);
+    LBounds := AR.Bounds;
+    LOk := LBounds.AddPoint(AR.Vec);
     PutFlag(ALine, LOk);
     PutBounds(ALine, LBounds);
   end
   else if AName = 'B_addbounds' then
   begin
-    LBounds := R.Bounds;
-    LOk := LBounds.AddBounds(R.Bounds);
+    LBounds := AR.Bounds;
+    LOk := LBounds.AddBounds(AR.Bounds);
     PutFlag(ALine, LOk);
     PutBounds(ALine, LBounds);
   end
@@ -484,7 +484,7 @@ begin
   end;
 end;
 
-function ComputeBoundsRotation(const AName: string; var R: TReader; var ALine: string): Boolean;
+function ComputeBoundsRotation(const AName: string; var AR: TReader; var ALine: string): Boolean;
 var
   LBounds: TGeoBounds;
   LA, LB: TGeoVec3;
@@ -494,22 +494,22 @@ begin
   Result := True;
   if AName = 'B_ptrot_arc' then
   begin
-    LA := R.Vec;
-    LRotation := R.Rotation;
+    LA := AR.Vec;
+    LRotation := AR.Rotation;
     PutBounds(ALine, TIdBoundsRotation.ForPointRotation(LA, LRotation));
   end
   else if AName = 'B_ptrot' then
   begin
-    LA := R.Vec;
-    LRotation := R.Rotation;
+    LA := AR.Vec;
+    LRotation := AR.Rotation;
     PutBounds(ALine, TIdBoundsRotation.FromPointRotation(LA, LRotation));
   end
   else if AName = 'B_boundsrot' then
   begin
-    LBounds := R.Bounds;
-    LA := R.Vec;
-    LMat := R.Mat;
-    LRotation := R.Rotation;
+    LBounds := AR.Bounds;
+    LA := AR.Vec;
+    LMat := AR.Mat;
+    LRotation := AR.Rotation;
     LB := LA;
     PutBounds(ALine, TIdBoundsRotation.FromBoundsRotation(LBounds, LB, LMat, LRotation));
   end
@@ -517,7 +517,7 @@ begin
     Result := False;
 end;
 
-function ComputeSphere(const AName: string; var R: TReader; var ALine: string): Boolean;
+function ComputeSphere(const AName: string; var AR: TReader; var ALine: string): Boolean;
 var
   LSphere, LResult: TGeoSphere;
   LA, LB, LDir: TGeoVec3;
@@ -531,52 +531,52 @@ begin
   Result := True;
   if AName = 'S_addpoint' then
   begin
-    LSphere := R.Sphere;
-    LOk := LSphere.AddPoint(R.Vec);
+    LSphere := AR.Sphere;
+    LOk := LSphere.AddPoint(AR.Vec);
     PutFlag(ALine, LOk);
     PutSphere(ALine, LSphere);
   end
   else if AName = 'S_addsphere' then
   begin
-    LSphere := R.Sphere;
-    LOk := LSphere.AddSphere(R.Sphere);
+    LSphere := AR.Sphere;
+    LOk := LSphere.AddSphere(AR.Sphere);
     PutFlag(ALine, LOk);
     PutSphere(ALine, LSphere);
   end
   else if AName = 'S_planedist' then
   begin
-    LSphere := R.Sphere;
-    PutF(ALine, LSphere.PlaneDistance(R.Plane));
+    LSphere := AR.Sphere;
+    PutF(ALine, LSphere.PlaneDistance(AR.Plane));
   end
   else if AName = 'S_planeside' then
   begin
-    LSphere := R.Sphere;
-    LPlane := R.Plane;
-    LEps := R.Float;
+    LSphere := AR.Sphere;
+    LPlane := AR.Plane;
+    LEps := AR.Float;
     PutI(ALine, LSphere.PlaneSide(LPlane, LEps));
   end
   else if AName = 'S_contains' then
   begin
-    LSphere := R.Sphere;
-    PutFlag(ALine, LSphere.ContainsPoint(R.Vec));
+    LSphere := AR.Sphere;
+    PutFlag(ALine, LSphere.ContainsPoint(AR.Vec));
   end
   else if AName = 'S_intersects' then
   begin
-    LSphere := R.Sphere;
-    PutFlag(ALine, LSphere.IntersectsSphere(R.Sphere));
+    LSphere := AR.Sphere;
+    PutFlag(ALine, LSphere.IntersectsSphere(AR.Sphere));
   end
   else if AName = 'S_line' then
   begin
-    LSphere := R.Sphere;
-    LA := R.Vec;
-    LB := R.Vec;
+    LSphere := AR.Sphere;
+    LA := AR.Vec;
+    LB := AR.Vec;
     PutFlag(ALine, LSphere.LineIntersection(LA, LB));
   end
   else if AName = 'S_ray' then
   begin
-    LSphere := R.Sphere;
-    LA := R.Vec;
-    LDir := R.Vec;
+    LSphere := AR.Sphere;
+    LA := AR.Vec;
+    LDir := AR.Vec;
     LOk := LSphere.RayIntersection(LA, LDir, LScale1, LScale2);
     PutFlag(ALine, LOk);
     if LOk then
@@ -587,52 +587,52 @@ begin
   end
   else if AName = 'S_frompoints' then
   begin
-    LCount := R.Int;
+    LCount := AR.Int;
     SetLength(LList, LCount);
     for LIndex := 0 to LCount - 1 do
-      LList[LIndex] := R.Vec;
+      LList[LIndex] := AR.Vec;
     LResult.FromPoints(LList);
     PutSphere(ALine, LResult);
   end
   else if AName = 'S_pointtrans' then
   begin
-    LA := R.Vec;
-    LB := R.Vec;
+    LA := AR.Vec;
+    LB := AR.Vec;
     LResult.FromPointTranslation(LA, LB);
     PutSphere(ALine, LResult);
   end
   else if AName = 'S_spheretrans' then
   begin
-    LSphere := R.Sphere;
-    LA := R.Vec;
-    LB := R.Vec;
+    LSphere := AR.Sphere;
+    LA := AR.Vec;
+    LB := AR.Vec;
     LResult.FromSphereTranslation(LSphere, LA, LB);
     PutSphere(ALine, LResult);
   end
   else if AName = 'S_axisproj' then
   begin
-    LSphere := R.Sphere;
-    LA := R.Vec;
+    LSphere := AR.Sphere;
+    LA := AR.Vec;
     LSphere.AxisProjection(LA, LMin, LMax);
     PutF(ALine, LMin);
     PutF(ALine, LMax);
   end
   else if AName = 'S_expand' then
   begin
-    LSphere := R.Sphere;
-    PutSphere(ALine, LSphere.Expand(R.Float));
+    LSphere := AR.Sphere;
+    PutSphere(ALine, LSphere.Expand(AR.Float));
   end
   else if AName = 'S_ptrot' then
   begin
-    LA := R.Vec;
-    LRotation := R.Rotation;
+    LA := AR.Vec;
+    LRotation := AR.Rotation;
     PutSphere(ALine, TIdBoundsRotation.SphereFromPointRotation(LA, LRotation));
   end
   else if AName = 'S_sphrot' then
   begin
-    LSphere := R.Sphere;
-    LA := R.Vec;
-    LRotation := R.Rotation;
+    LSphere := AR.Sphere;
+    LA := AR.Vec;
+    LRotation := AR.Rotation;
     PutSphere(ALine, TIdBoundsRotation.SphereFromSphereRotation(LSphere, LA, LRotation));
   end
   else
@@ -641,7 +641,7 @@ begin
   end;
 end;
 
-function ComputeBox(const AName: string; var R: TReader; var ALine: string): Boolean;
+function ComputeBox(const AName: string; var AR: TReader; var ALine: string): Boolean;
 var
   LBox: TGeoBox;
   LA, LB: TGeoVec3;
@@ -657,57 +657,57 @@ begin
   Result := True;
   if AName = 'X_addpoint' then
   begin
-    LBox := R.Box;
-    LOk := LBox.AddPoint(R.Vec);
+    LBox := AR.Box;
+    LOk := LBox.AddPoint(AR.Vec);
     PutFlag(ALine, LOk);
     PutBox(ALine, LBox);
   end
   else if AName = 'X_addbox' then
   begin
-    LBox := R.Box;
-    LOk := LBox.AddBox(R.Box);
+    LBox := AR.Box;
+    LOk := LBox.AddBox(AR.Box);
     PutFlag(ALine, LOk);
     PutBox(ALine, LBox);
   end
   else if AName = 'X_volume' then
   begin
-    LBox := R.Box;
+    LBox := AR.Box;
     PutF(ALine, LBox.GetVolume);
   end
   else if AName = 'X_planedist' then
   begin
-    LBox := R.Box;
-    PutF(ALine, LBox.PlaneDistance(R.Plane));
+    LBox := AR.Box;
+    PutF(ALine, LBox.PlaneDistance(AR.Plane));
   end
   else if AName = 'X_planeside' then
   begin
-    LBox := R.Box;
-    LPlane := R.Plane;
-    LEps := R.Float;
+    LBox := AR.Box;
+    LPlane := AR.Plane;
+    LEps := AR.Float;
     PutI(ALine, LBox.PlaneSide(LPlane, LEps));
   end
   else if AName = 'X_contains' then
   begin
-    LBox := R.Box;
-    PutFlag(ALine, LBox.ContainsPoint(R.Vec));
+    LBox := AR.Box;
+    PutFlag(ALine, LBox.ContainsPoint(AR.Vec));
   end
   else if AName = 'X_intersects' then
   begin
-    LBox := R.Box;
-    PutFlag(ALine, LBox.IntersectsBox(R.Box));
+    LBox := AR.Box;
+    PutFlag(ALine, LBox.IntersectsBox(AR.Box));
   end
   else if AName = 'X_line' then
   begin
-    LBox := R.Box;
-    LA := R.Vec;
-    LB := R.Vec;
+    LBox := AR.Box;
+    LA := AR.Vec;
+    LB := AR.Vec;
     PutFlag(ALine, LBox.LineIntersection(LA, LB));
   end
   else if AName = 'X_ray' then
   begin
-    LBox := R.Box;
-    LA := R.Vec;
-    LB := R.Vec;
+    LBox := AR.Box;
+    LA := AR.Vec;
+    LB := AR.Vec;
     LOk := LBox.RayIntersection(LA, LB, LScale1, LScale2);
     PutFlag(ALine, LOk);
     PutF(ALine, LScale1);
@@ -715,35 +715,35 @@ begin
   end
   else if AName = 'X_topoints' then
   begin
-    LBox := R.Box;
+    LBox := AR.Box;
     LBox.ToPoints(LPoints);
     for LIndex := 0 to 7 do
       PutVec(ALine, LPoints[LIndex]);
   end
   else if AName = 'X_sphere' then
   begin
-    LBox := R.Box;
+    LBox := AR.Box;
     PutSphere(ALine, LBox.ToSphere);
   end
   else if AName = 'X_axisproj' then
   begin
-    LBox := R.Box;
-    LA := R.Vec;
+    LBox := AR.Box;
+    LA := AR.Vec;
     LBox.AxisProjection(LA, LMin, LMax);
     PutF(ALine, LMin);
     PutF(ALine, LMax);
   end
   else if AName = 'X_axisproj2' then
   begin
-    LBox := R.Box;
-    LMat := R.Mat;
+    LBox := AR.Box;
+    LMat := AR.Mat;
     LBox.AxisProjection(LMat, LResult);
     PutBounds(ALine, LResult);
   end
   else if (AName = 'X_sil') or (AName = 'X_psil') then
   begin
-    LBox := R.Box;
-    LA := R.Vec;
+    LBox := AR.Box;
+    LA := AR.Vec;
     if AName = 'X_sil' then
       LCount := LBox.GetProjectionSilhouetteVerts(LA, LSilhouette)
     else
@@ -754,20 +754,20 @@ begin
   end
   else if AName = 'X_frombounds' then
   begin
-    LBounds := R.Bounds;
-    LA := R.Vec;
-    LMat := R.Mat;
+    LBounds := AR.Bounds;
+    LA := AR.Vec;
+    LMat := AR.Mat;
     PutBox(ALine, TGeoBox.Make(LBounds, LA, LMat));
   end
   else if AName = 'X_rotate' then
   begin
-    LBox := R.Box;
-    PutBox(ALine, LBox.Rotate(R.Mat));
+    LBox := AR.Box;
+    PutBox(ALine, LBox.Rotate(AR.Mat));
   end
   else if AName = 'X_expand' then
   begin
-    LBox := R.Box;
-    PutBox(ALine, LBox.Expand(R.Float));
+    LBox := AR.Box;
+    PutBox(ALine, LBox.Expand(AR.Float));
   end
   else
   begin

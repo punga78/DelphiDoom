@@ -39,18 +39,18 @@ var
   old_ripple: POldIntegerArray;
 
 procedure Old_InitPalettedTextures;
-procedure Old_SetTexturePalette(var pal: array of byte);
-procedure Old_AddPatchToTexture_UnTranslated(gltexture: POldGLTexture; buffer: POldByteArray;
-  const patch: pointer; originx, originy: integer; paletted: boolean);
-procedure Old_AddPatchToTexture(gltexture: POldGLTexture; buffer: POldByteArray;
-  const patch: pointer; originx, originy: integer; trans: POldByteArray; paletted: boolean);
-procedure Old_RippleTransform(const buffer: pointer; const w, h: integer; const bytepp: integer);
-procedure Old_AddFlatToTexture(gltexture: POldGLTexture; buffer: POldByteArray; const flat: POldByteArray;
-  paletted: boolean; const ripple: boolean);
-procedure Old_AddPatchForTransparencyCheck(gltexture: POldGLTexture; buffer: POldByteArray;
-  const patch: pointer; originx, originy: integer);
+procedure Old_SetTexturePalette(var APal: array of byte);
+procedure Old_AddPatchToTexture_UnTranslated(AGltexture: POldGLTexture; ABuffer: POldByteArray;
+  const APatch: pointer; AOriginx, AOriginy: integer; APaletted: boolean);
+procedure Old_AddPatchToTexture(AGltexture: POldGLTexture; ABuffer: POldByteArray;
+  const APatch: pointer; AOriginx, AOriginy: integer; ATrans: POldByteArray; APaletted: boolean);
+procedure Old_RippleTransform(const ABuffer: pointer; const AW, AH: integer; const ABytepp: integer);
+procedure Old_AddFlatToTexture(AGltexture: POldGLTexture; ABuffer: POldByteArray; const AFlat: POldByteArray;
+  APaletted: boolean; const ARipple: boolean);
+procedure Old_AddPatchForTransparencyCheck(AGltexture: POldGLTexture; ABuffer: POldByteArray;
+  const APatch: pointer; AOriginx, AOriginy: integer);
 /// <summary>The scan at the end of gld_CheckTextureTransparency</summary>
-function Old_ScanTransparency(buffer: POldByteArray; bufsize: integer): boolean;
+function Old_ScanTransparency(ABuffer: POldByteArray; ABufsize: integer): boolean;
 
 implementation
 
@@ -72,31 +72,31 @@ type
     columnofs: array[0..7] of integer;
   end;
 
-function _SHL(const x: integer; const bits: integer): integer;
+function _SHL(const AX: integer; const ABits: integer): integer;
 begin
-  Result := x shl bits;
+  Result := AX shl ABits;
 end;
 
 procedure Old_InitPalettedTextures;
 var
-  playpal: POldByteArray;
-  pal: array[0..255] of LongWord;
-  i, j: integer;
+  LPlaypal: POldByteArray;
+  LPal: array[0..255] of LongWord;
+  LI, LJ: integer;
 begin
-  playpal := old_playpal;
-  for i := 0 to 255 do
+  LPlaypal := old_playpal;
+  for LI := 0 to 255 do
   begin
-    pal[i] := _SHL(playpal[i * 3], 16) or _SHL(playpal[i * 3 + 1], 8) or playpal[i * 3 + 2];
-    old_palmap[i] := i;
+    LPal[LI] := _SHL(LPlaypal[LI * 3], 16) or _SHL(LPlaypal[LI * 3 + 1], 8) or LPlaypal[LI * 3 + 2];
+    old_palmap[LI] := LI;
   end;
   old_transparent_pal_index := -1;
-  for i := 0 to 255 do
+  for LI := 0 to 255 do
   begin
-    for j := i + 1 to 255 do
-      if pal[i] = pal[j] then
+    for LJ := LI + 1 to 255 do
+      if LPal[LI] = LPal[LJ] then
       begin
-        old_transparent_pal_index := j;
-        old_palmap[j] := i;
+        old_transparent_pal_index := LJ;
+        old_palmap[LJ] := LI;
         break;
       end;
     if old_transparent_pal_index >= 0 then
@@ -105,405 +105,405 @@ begin
 end;
 
 // the old code wrote the transparent entry at index -1 when there was none: the test never asks for that
-procedure Old_SetTexturePalette(var pal: array of byte);
+procedure Old_SetTexturePalette(var APal: array of byte);
 var
-  playpal: POldByteArray;
-  pl, pp: PCardinal;
-  i: integer;
+  LPlaypal: POldByteArray;
+  LPl, LPp: PCardinal;
+  LI: integer;
 begin
-  playpal := old_playpal;
-  pl := PCardinal(playpal);
-  pp := PCardinal(@pal[0]);
-  for i := 0 to 255 do
+  LPlaypal := old_playpal;
+  LPl := PCardinal(LPlaypal);
+  LPp := PCardinal(@APal[0]);
+  for LI := 0 to 255 do
   begin
-    pp^ := pl^ or $FF000000;
-    pp := PCardinal(NativeInt(pp) + 4);
-    pl := PCardinal(NativeInt(pl) + 3);
+    LPp^ := LPl^ or $FF000000;
+    LPp := PCardinal(NativeInt(LPp) + 4);
+    LPl := PCardinal(NativeInt(LPl) + 3);
   end;
-  PLongWordArray(@pal[0])[old_transparent_pal_index] := 0;
+  PLongWordArray(@APal[0])[old_transparent_pal_index] := 0;
 end;
 
-procedure Old_AddPatchToTexture_UnTranslated(gltexture: POldGLTexture; buffer: POldByteArray;
-  const patch: pointer; originx, originy: integer; paletted: boolean);
+procedure Old_AddPatchToTexture_UnTranslated(AGltexture: POldGLTexture; ABuffer: POldByteArray;
+  const APatch: pointer; AOriginx, AOriginy: integer; APaletted: boolean);
 var
-  x, y, j: integer;
-  xs, xe: integer;
-  js,je: integer;
-  column: Pcolumn_t;
-  source: POldByteArray;
-  pos: integer;
-  playpal: POldByteArray;
-  ss: integer;
-  delta, prevdelta: integer;
-  tallpatch: boolean;
-  p: Ppatch_t;
+  LX, LY, LJ: integer;
+  LXs, LXe: integer;
+  LJs,LJe: integer;
+  LColumn: Pcolumn_t;
+  LSource: POldByteArray;
+  LPos: integer;
+  LPlaypal: POldByteArray;
+  LSs: integer;
+  LDelta, LPrevdelta: integer;
+  LTallpatch: boolean;
+  LP: Ppatch_t;
 begin
-  p := Ppatch_t(patch);
-  if (gltexture = nil) or (patch = nil) then
+  LP := Ppatch_t(APatch);
+  if (not Assigned(AGltexture)) or (not Assigned(APatch)) then
     exit;
 
-  playpal := old_playpal;
-  xs := 0;
-  xe := p.width;
-  if (xs + originx) >= gltexture.realtexwidth then
+  LPlaypal := old_playpal;
+  LXs := 0;
+  LXe := LP.width;
+  if (LXs + AOriginx) >= AGltexture.realtexwidth then
     exit;
-  if (xe + originx) <= 0 then
+  if (LXe + AOriginx) <= 0 then
     exit;
-  if (xs + originx) < 0 then
-    xs := -originx;
-  if (xe + originx) > gltexture.realtexwidth then
-    xe := xe + gltexture.realtexwidth - (xe + originx);
-  for x := xs to xe - 1 do
+  if (LXs + AOriginx) < 0 then
+    LXs := -AOriginx;
+  if (LXe + AOriginx) > AGltexture.realtexwidth then
+    LXe := LXe + AGltexture.realtexwidth - (LXe + AOriginx);
+  for LX := LXs to LXe - 1 do
   begin
-    delta := 0;
-    tallpatch := false;
-    column := Pcolumn_t(NativeInt(patch) + p.columnofs[x]);
-    while column.topdelta <> 255 do
+    LDelta := 0;
+    LTallpatch := false;
+    LColumn := Pcolumn_t(NativeInt(APatch) + LP.columnofs[LX]);
+    while LColumn.topdelta <> 255 do
     begin
-      delta := delta + column.topdelta;
-      y := (delta + originy);
-      js := 0;
-      je := column.length;
-      if (js + y >= gltexture.realtexheight) or (je + y <= 0) then
+      LDelta := LDelta + LColumn.topdelta;
+      LY := (LDelta + AOriginy);
+      LJs := 0;
+      LJe := LColumn.length;
+      if (LJs + LY >= AGltexture.realtexheight) or (LJe + LY <= 0) then
       begin
-        column := Pcolumn_t(NativeInt(column) + column.length + 4);
-        delta := 0;
+        LColumn := Pcolumn_t(NativeInt(LColumn) + LColumn.length + 4);
+        LDelta := 0;
         continue;
       end;
-      if js + y < 0 then
-        js := -y;
-      if je + y > gltexture.realtexheight then
-        je := je + gltexture.realtexheight - (je + y);
-      source := POldByteArray(NativeInt(column) + 3);
-      if paletted then
+      if LJs + LY < 0 then
+        LJs := -LY;
+      if LJe + LY > AGltexture.realtexheight then
+        LJe := LJe + AGltexture.realtexheight - (LJe + LY);
+      LSource := POldByteArray(NativeInt(LColumn) + 3);
+      if APaletted then
       begin
-        pos := (js + y) * gltexture.buffer_width + x + originx;
-        j := js;
-        while j < je do
+        LPos := (LJs + LY) * AGltexture.buffer_width + LX + AOriginx;
+        LJ := LJs;
+        while LJ < LJe do
         begin
-          buffer[pos] := old_palmap[source[j]];
-          inc(j);
-          pos := pos + gltexture.buffer_width;
+          ABuffer[LPos] := old_palmap[LSource[LJ]];
+          inc(LJ);
+          LPos := LPos + AGltexture.buffer_width;
         end;
       end
       else
       begin
-        pos := 4 * ((js + y) * gltexture.buffer_width + x + originx);
-        j := js;
-        while j < je do
+        LPos := 4 * ((LJs + LY) * AGltexture.buffer_width + LX + AOriginx);
+        LJ := LJs;
+        while LJ < LJe do
         begin
-          ss := source[j] * 3;
-          buffer[pos] := playpal[ss];
-          buffer[pos + 1] := playpal[ss + 1];
-          buffer[pos + 2] := playpal[ss + 2];
-          buffer[pos + 3] := 255;
-          inc(j);
-          pos := pos + 4 * gltexture.buffer_width;
+          LSs := LSource[LJ] * 3;
+          ABuffer[LPos] := LPlaypal[LSs];
+          ABuffer[LPos + 1] := LPlaypal[LSs + 1];
+          ABuffer[LPos + 2] := LPlaypal[LSs + 2];
+          ABuffer[LPos + 3] := 255;
+          inc(LJ);
+          LPos := LPos + 4 * AGltexture.buffer_width;
         end;
       end;
-      if not tallpatch then
+      if not LTallpatch then
       begin
-        prevdelta := column.topdelta;
-        column := Pcolumn_t(NativeInt(column) + column.length + 4);
-        if column.topdelta > prevdelta then
-          delta := 0
+        LPrevdelta := LColumn.topdelta;
+        LColumn := Pcolumn_t(NativeInt(LColumn) + LColumn.length + 4);
+        if LColumn.topdelta > LPrevdelta then
+          LDelta := 0
         else
-          tallpatch := true;
+          LTallpatch := true;
       end
       else
-        column := Pcolumn_t(NativeInt(column) + column.length + 4);
+        LColumn := Pcolumn_t(NativeInt(LColumn) + LColumn.length + 4);
     end;
   end;
 end;
 
-procedure Old_AddPatchToTexture(gltexture: POldGLTexture; buffer: POldByteArray;
-  const patch: pointer; originx, originy: integer; trans: POldByteArray; paletted: boolean);
+procedure Old_AddPatchToTexture(AGltexture: POldGLTexture; ABuffer: POldByteArray;
+  const APatch: pointer; AOriginx, AOriginy: integer; ATrans: POldByteArray; APaletted: boolean);
 var
-  x, y, j: integer;
-  xs, xe: integer;
-  js,je: integer;
-  column: Pcolumn_t;
-  source: POldByteArray;
-  pos: integer;
-  playpal: POldByteArray;
-  ss: integer;
-  delta, prevdelta: integer;
-  tallpatch: boolean;
-  p: Ppatch_t;
+  LX, LY, LJ: integer;
+  LXs, LXe: integer;
+  LJs,LJe: integer;
+  LColumn: Pcolumn_t;
+  LSource: POldByteArray;
+  LPos: integer;
+  LPlaypal: POldByteArray;
+  LSs: integer;
+  LDelta, LPrevdelta: integer;
+  LTallpatch: boolean;
+  LP: Ppatch_t;
 begin
-  p := Ppatch_t(patch);
-  if (gltexture = nil) or (patch = nil) then
+  LP := Ppatch_t(APatch);
+  if (not Assigned(AGltexture)) or (not Assigned(APatch)) then
     exit;
 
-  playpal := old_playpal;
-  xs := 0;
-  xe := p.width;
-  if xs + originx >= gltexture.realtexwidth then
+  LPlaypal := old_playpal;
+  LXs := 0;
+  LXe := LP.width;
+  if LXs + AOriginx >= AGltexture.realtexwidth then
     exit;
-  if xe + originx <= 0 then
+  if LXe + AOriginx <= 0 then
     exit;
-  if xs + originx < 0 then
-    xs := -originx;
-  if xe + originx > gltexture.realtexwidth then
-    xe := xe + gltexture.realtexwidth - (xe + originx);
-  for x := xs to xe - 1 do
+  if LXs + AOriginx < 0 then
+    LXs := -AOriginx;
+  if LXe + AOriginx > AGltexture.realtexwidth then
+    LXe := LXe + AGltexture.realtexwidth - (LXe + AOriginx);
+  for LX := LXs to LXe - 1 do
   begin
-    delta := 0;
-    tallpatch := false;
-    column := Pcolumn_t(NativeInt(patch) + p.columnofs[x]);
-    while column.topdelta <> 255 do
+    LDelta := 0;
+    LTallpatch := false;
+    LColumn := Pcolumn_t(NativeInt(APatch) + LP.columnofs[LX]);
+    while LColumn.topdelta <> 255 do
     begin
-      delta := delta + column.topdelta;
-      y := (delta + originy);
-      js := 0;
-      je := column.length;
-      if (js + y >= gltexture.realtexheight) or (je + y <= 0) then
+      LDelta := LDelta + LColumn.topdelta;
+      LY := (LDelta + AOriginy);
+      LJs := 0;
+      LJe := LColumn.length;
+      if (LJs + LY >= AGltexture.realtexheight) or (LJe + LY <= 0) then
       begin
-        column := Pcolumn_t(NativeInt(column) + column.length + 4);
-        delta := 0;
+        LColumn := Pcolumn_t(NativeInt(LColumn) + LColumn.length + 4);
+        LDelta := 0;
         continue;
       end;
-      if js + y < 0 then
-        js := -y;
-      if je + y > gltexture.realtexheight then
-        je := je + gltexture.realtexheight - (je + y);
-      source := POldByteArray(NativeInt(column) + 3);
-      if paletted then
+      if LJs + LY < 0 then
+        LJs := -LY;
+      if LJe + LY > AGltexture.realtexheight then
+        LJe := LJe + AGltexture.realtexheight - (LJe + LY);
+      LSource := POldByteArray(NativeInt(LColumn) + 3);
+      if APaletted then
       begin
-        pos := (js + y) * gltexture.buffer_width + x + originx;
-        j := js;
-        while j < je do
+        LPos := (LJs + LY) * AGltexture.buffer_width + LX + AOriginx;
+        LJ := LJs;
+        while LJ < LJe do
         begin
-          buffer[pos] := old_palmap[trans[source[j]]];
-          inc(j);
-          pos := pos + gltexture.buffer_width;
+          ABuffer[LPos] := old_palmap[ATrans[LSource[LJ]]];
+          inc(LJ);
+          LPos := LPos + AGltexture.buffer_width;
         end;
       end
       else
       begin
-        pos := 4 * ((js + y) * gltexture.buffer_width + x + originx);
-        j := js;
-        while j < je do
+        LPos := 4 * ((LJs + LY) * AGltexture.buffer_width + LX + AOriginx);
+        LJ := LJs;
+        while LJ < LJe do
         begin
-          ss := trans[source[j]] * 3;
-          buffer[pos] := playpal[ss];
-          buffer[pos + 1] := playpal[ss + 1];
-          buffer[pos + 2] := playpal[ss + 2];
-          buffer[pos + 3] := 255;
-          inc(j);
-          pos := pos + 4 * gltexture.buffer_width;
+          LSs := ATrans[LSource[LJ]] * 3;
+          ABuffer[LPos] := LPlaypal[LSs];
+          ABuffer[LPos + 1] := LPlaypal[LSs + 1];
+          ABuffer[LPos + 2] := LPlaypal[LSs + 2];
+          ABuffer[LPos + 3] := 255;
+          inc(LJ);
+          LPos := LPos + 4 * AGltexture.buffer_width;
         end;
       end;
-      if not tallpatch then
+      if not LTallpatch then
       begin
-        prevdelta := column.topdelta;
-        column := Pcolumn_t(NativeInt(column) + column.length + 4);
-        if column.topdelta > prevdelta then
-          delta := 0
+        LPrevdelta := LColumn.topdelta;
+        LColumn := Pcolumn_t(NativeInt(LColumn) + LColumn.length + 4);
+        if LColumn.topdelta > LPrevdelta then
+          LDelta := 0
         else
-          tallpatch := true;
+          LTallpatch := true;
       end
       else
-        column := Pcolumn_t(NativeInt(column) + column.length + 4);
+        LColumn := Pcolumn_t(NativeInt(LColumn) + LColumn.length + 4);
     end;
   end;
 end;
 
-procedure Old_RippleTransform(const buffer: pointer; const w, h: integer; const bytepp: integer);
+procedure Old_RippleTransform(const ABuffer: pointer; const AW, AH: integer; const ABytepp: integer);
 var
-  t: POldIntegerArray;
-  x, y, rx, ry, dx, dy: integer;
-  newbuf: POldByteArray;
-  srcbuf: POldByteArray;
+  LT: POldIntegerArray;
+  LX, LY, LRx, LRy, LDx, LDy: integer;
+  LNewbuf: POldByteArray;
+  LSrcbuf: POldByteArray;
 
   procedure _transformpixel;
   var
-    newp, srcp: integer;
+    LNewp, LSrcp: integer;
   begin
-    srcp := rx + ry * w;
-    newp := x + y * w;
-    if bytepp = 1 then
+    LSrcp := LRx + LRy * AW;
+    LNewp := LX + LY * AW;
+    if ABytepp = 1 then
     begin
-      newbuf[newp] := srcbuf[srcp];
+      LNewbuf[LNewp] := LSrcbuf[LSrcp];
     end
-    else if bytepp = 4 then
+    else if ABytepp = 4 then
     begin
-      newp := newp * 4;
-      srcp := srcp * 4;
-      PCardinal(@newbuf[newp])^ := PCardinal(@srcbuf[srcp])^;
+      LNewp := LNewp * 4;
+      LSrcp := LSrcp * 4;
+      PCardinal(@LNewbuf[LNewp])^ := PCardinal(@LSrcbuf[LSrcp])^;
     end
-    else if bytepp = 3 then
+    else if ABytepp = 3 then
     begin
-      newp := newp * 3;
-      srcp := srcp * 3;
-      newbuf[newp] := srcbuf[srcp];
-      newbuf[newp + 1] := srcbuf[srcp + 1];
-      newbuf[newp + 2] := srcbuf[srcp + 2];
+      LNewp := LNewp * 3;
+      LSrcp := LSrcp * 3;
+      LNewbuf[LNewp] := LSrcbuf[LSrcp];
+      LNewbuf[LNewp + 1] := LSrcbuf[LSrcp + 1];
+      LNewbuf[LNewp + 2] := LSrcbuf[LSrcp + 2];
     end;
   end;
 
 begin
-  t:= old_ripple;
-  GetMem(newbuf, w * h * bytepp);
-  srcbuf := buffer;
-  for x := 0 to w - 1 do
-    for y := 0 to h - 1 do
+  LT:= old_ripple;
+  GetMem(LNewbuf, AW * AH * ABytepp);
+  LSrcbuf := ABuffer;
+  for LX := 0 to AW - 1 do
+    for LY := 0 to AH - 1 do
     begin
-      dx := Round((t[Round(y * 128 / h) and 127] / $10000) * h / 64);
-      dy := Round((t[Round(x * 128 / w) and 127] / $10000) * w / 64);
-      rx := (x + dx) mod w;
-      while rx < 0 do
-        rx := rx + w;
-      while rx >= w do
-        rx := rx - w;
-      ry := (y + dy) mod h;
-      while ry < 0 do
-        ry := ry + h;
-      while ry >= h do
-        ry := ry + h;
+      LDx := Round((LT[Round(LY * 128 / AH) and 127] / $10000) * AH / 64);
+      LDy := Round((LT[Round(LX * 128 / AW) and 127] / $10000) * AW / 64);
+      LRx := (LX + LDx) mod AW;
+      while LRx < 0 do
+        LRx := LRx + AW;
+      while LRx >= AW do
+        LRx := LRx - AW;
+      LRy := (LY + LDy) mod AH;
+      while LRy < 0 do
+        LRy := LRy + AH;
+      while LRy >= AH do
+        LRy := LRy + AH;
       _transformpixel;
     end;
-  Move(newbuf^, buffer^, w * h * bytepp);
-  FreeMem(newbuf);
+  Move(LNewbuf^, ABuffer^, AW * AH * ABytepp);
+  FreeMem(LNewbuf);
 end;
 
-procedure Old_AddFlatToTexture(gltexture: POldGLTexture; buffer: POldByteArray; const flat: POldByteArray;
-  paletted: boolean; const ripple: boolean);
+procedure Old_AddFlatToTexture(AGltexture: POldGLTexture; ABuffer: POldByteArray; const AFlat: POldByteArray;
+  APaletted: boolean; const ARipple: boolean);
 var
-  x, y, pos: integer;
-  yy: integer;
-  playpal: POldByteArray;
+  LX, LY, LPos: integer;
+  LYy: integer;
+  LPlaypal: POldByteArray;
 begin
-  if (gltexture = nil) or (flat = nil) then
+  if (not Assigned(AGltexture)) or (not Assigned(AFlat)) then
     exit;
 
-  if paletted then
+  if APaletted then
   begin
-    for y := 0 to gltexture.realtexheight - 1 do
+    for LY := 0 to AGltexture.realtexheight - 1 do
     begin
-      pos := y * gltexture.buffer_width;
-      yy := y * gltexture.realtexwidth;
-      for x := 0 to gltexture.realtexwidth - 1 do
+      LPos := LY * AGltexture.buffer_width;
+      LYy := LY * AGltexture.realtexwidth;
+      for LX := 0 to AGltexture.realtexwidth - 1 do
       begin
-        buffer[pos] := old_palmap[flat[yy + x]];
-        inc(pos);
+        ABuffer[LPos] := old_palmap[AFlat[LYy + LX]];
+        inc(LPos);
       end;
     end;
-    if ripple then
-      Old_RippleTransform(buffer, gltexture.buffer_width, gltexture.buffer_height, 1);
+    if ARipple then
+      Old_RippleTransform(ABuffer, AGltexture.buffer_width, AGltexture.buffer_height, 1);
   end
   else
   begin
-    playpal := old_playpal;
-    for y := 0 to gltexture.realtexheight - 1 do
+    LPlaypal := old_playpal;
+    for LY := 0 to AGltexture.realtexheight - 1 do
     begin
-      pos := 4 * (y * gltexture.buffer_width);
-      for x := 0 to gltexture.realtexwidth - 1 do
+      LPos := 4 * (LY * AGltexture.buffer_width);
+      for LX := 0 to AGltexture.realtexwidth - 1 do
       begin
-        yy := flat[y * gltexture.realtexwidth + x] * 3;
-        buffer[pos] := playpal[yy];
-        buffer[pos + 1] := playpal[yy + 1];
-        buffer[pos + 2] := playpal[yy + 2];
-        buffer[pos + 3] := 255;
-        inc(pos, 4);
+        LYy := AFlat[LY * AGltexture.realtexwidth + LX] * 3;
+        ABuffer[LPos] := LPlaypal[LYy];
+        ABuffer[LPos + 1] := LPlaypal[LYy + 1];
+        ABuffer[LPos + 2] := LPlaypal[LYy + 2];
+        ABuffer[LPos + 3] := 255;
+        inc(LPos, 4);
       end;
     end;
-    if ripple then
-      Old_RippleTransform(buffer, gltexture.buffer_width, gltexture.buffer_height, 4);
+    if ARipple then
+      Old_RippleTransform(ABuffer, AGltexture.buffer_width, AGltexture.buffer_height, 4);
   end;
 end;
 
-procedure Old_AddPatchForTransparencyCheck(gltexture: POldGLTexture; buffer: POldByteArray;
-  const patch: pointer; originx, originy: integer);
+procedure Old_AddPatchForTransparencyCheck(AGltexture: POldGLTexture; ABuffer: POldByteArray;
+  const APatch: pointer; AOriginx, AOriginy: integer);
 var
-  x, y, j: integer;
-  xs, xe: integer;
-  js,je: integer;
-  column: Pcolumn_t;
-  pos: integer;
-  delta, prevdelta: integer;
-  tallpatch: boolean;
-  p: Ppatch_t;
+  LX, LY, LJ: integer;
+  LXs, LXe: integer;
+  LJs,LJe: integer;
+  LColumn: Pcolumn_t;
+  LPos: integer;
+  LDelta, LPrevdelta: integer;
+  LTallpatch: boolean;
+  LP: Ppatch_t;
 begin
-  p := Ppatch_t(patch);
-  xs := 0;
-  xe := p.width;
-  if xs + originx >= gltexture.realtexwidth then
+  LP := Ppatch_t(APatch);
+  LXs := 0;
+  LXe := LP.width;
+  if LXs + AOriginx >= AGltexture.realtexwidth then
     exit;
-  if xe + originx <= 0 then
+  if LXe + AOriginx <= 0 then
     exit;
-  if xs + originx < 0 then
-    xs := -originx;
-  if xe + originx > gltexture.realtexwidth then
-    xe := xe + gltexture.realtexwidth - (xe + originx);
-  for x := xs to xe - 1 do
+  if LXs + AOriginx < 0 then
+    LXs := -AOriginx;
+  if LXe + AOriginx > AGltexture.realtexwidth then
+    LXe := LXe + AGltexture.realtexwidth - (LXe + AOriginx);
+  for LX := LXs to LXe - 1 do
   begin
-    delta := 0;
-    tallpatch := false;
-    column := Pcolumn_t(NativeInt(patch) + p.columnofs[x]);
-    while column.topdelta <> 255 do
+    LDelta := 0;
+    LTallpatch := false;
+    LColumn := Pcolumn_t(NativeInt(APatch) + LP.columnofs[LX]);
+    while LColumn.topdelta <> 255 do
     begin
-      delta := delta + column.topdelta;
-      y := (delta + originy);
-      js := 0;
-      je := column.length;
-      if (js + y >= gltexture.realtexheight) or (je + y <= 0) then
+      LDelta := LDelta + LColumn.topdelta;
+      LY := (LDelta + AOriginy);
+      LJs := 0;
+      LJe := LColumn.length;
+      if (LJs + LY >= AGltexture.realtexheight) or (LJe + LY <= 0) then
       begin
-        column := Pcolumn_t(NativeInt(column) + column.length + 4);
-        delta := 0;
+        LColumn := Pcolumn_t(NativeInt(LColumn) + LColumn.length + 4);
+        LDelta := 0;
         continue;
       end;
-      if js + y < 0 then
-        js := -y;
-      if je + y > gltexture.realtexheight then
-        je := je + gltexture.realtexheight - (je + y);
-      pos := ((js + y) * gltexture.realtexwidth + x + originx);
-      j := js;
-      while j < je do
+      if LJs + LY < 0 then
+        LJs := -LY;
+      if LJe + LY > AGltexture.realtexheight then
+        LJe := LJe + AGltexture.realtexheight - (LJe + LY);
+      LPos := ((LJs + LY) * AGltexture.realtexwidth + LX + AOriginx);
+      LJ := LJs;
+      while LJ < LJe do
       begin
-        buffer[pos] := 255;
-        inc(j);
-        pos := pos + gltexture.realtexwidth;
+        ABuffer[LPos] := 255;
+        inc(LJ);
+        LPos := LPos + AGltexture.realtexwidth;
       end;
-      if not tallpatch then
+      if not LTallpatch then
       begin
-        prevdelta := column.topdelta;
-        column := Pcolumn_t(NativeInt(column) + column.length + 4);
-        if column.topdelta > prevdelta then
-          delta := 0
+        LPrevdelta := LColumn.topdelta;
+        LColumn := Pcolumn_t(NativeInt(LColumn) + LColumn.length + 4);
+        if LColumn.topdelta > LPrevdelta then
+          LDelta := 0
         else
-          tallpatch := true;
+          LTallpatch := true;
       end
       else
-        column := Pcolumn_t(NativeInt(column) + column.length + 4);
+        LColumn := Pcolumn_t(NativeInt(LColumn) + LColumn.length + 4);
     end;
   end;
 end;
 
-function Old_ScanTransparency(buffer: POldByteArray; bufsize: integer): boolean;
+function Old_ScanTransparency(ABuffer: POldByteArray; ABufsize: integer): boolean;
 var
-  pl: PCardinal;
-  spot: integer;
-  i: integer;
+  LPl: PCardinal;
+  LSpot: integer;
+  LI: integer;
 begin
   result := false;
-  if bufsize > 3 then // JVAL: prevent extra small textures, unused ?
+  if ABufsize > 3 then // JVAL: prevent extra small textures, unused ?
   begin
-    spot := (bufsize - 3) and (not 3);
-    pl := @buffer[spot];
-    for i := 0 to (spot shr 2) - 1 do
+    LSpot := (ABufsize - 3) and (not 3);
+    LPl := @ABuffer[LSpot];
+    for LI := 0 to (LSpot shr 2) - 1 do
     begin
-      if pl^ <> $FFFFFFFF then
+      if LPl^ <> $FFFFFFFF then
       begin
         result := true;
         break;
       end;
-      dec(pl);
+      dec(LPl);
     end;
 
-    for i := spot to bufsize - 1 do
+    for LI := LSpot to ABufsize - 1 do
     begin
-      if buffer[i] <> 255 then
+      if ABuffer[LI] <> 255 then
       begin
         result := true;
         break;
@@ -512,9 +512,9 @@ begin
   end
   else
   begin
-    for i := 0 to bufsize - 1 do
+    for LI := 0 to ABufsize - 1 do
     begin
-      if buffer[i] <> 255 then
+      if ABuffer[LI] <> 255 then
       begin
         result := true;
         break;

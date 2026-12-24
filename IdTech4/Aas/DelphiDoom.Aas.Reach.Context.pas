@@ -257,7 +257,7 @@ end;
 function TAasReachContext.AllocateLink: PAasLinkedReach;
 begin
   Result := FHeap.Allocate;
-  if Result = nil then
+  if not Assigned(Result) then
     raise EAasReachException.Create(SNoLink);
 end;
 

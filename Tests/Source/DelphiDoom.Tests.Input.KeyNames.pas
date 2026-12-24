@@ -69,11 +69,11 @@ const
   KEY_DELETE = $80 + $4a;
 
 // M_KeyToString of the four m_menu units, copied as it was (it was the same in the four games)
-function OldKeyToString(const k: integer): string;
+function OldKeyToString(const AK: integer): string;
 begin
-  if (k >= 33) and (k <= 126) then
+  if (AK >= 33) and (AK <= 126) then
   begin
-    result := Chr(k);
+    result := Chr(AK);
     if result = '=' then
       result := '+'
     else if result = ',' then
@@ -83,7 +83,7 @@ begin
     exit;
   end;
 
-  case k of
+  case AK of
     32: result := 'SPACE';
     KEY_RIGHTARROW: result := 'RIGHTARROW';
     KEY_LEFTARROW: result := 'LEFTARROW';

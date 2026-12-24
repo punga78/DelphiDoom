@@ -81,15 +81,15 @@ const
   MF_NOCLIP = $1000;
 
 /// <summary>T_Scroll of the old code on the world of the test</summary>
-procedure OldScroll(AWorld: POldScrollWorld; s: Pscroll_t);
+procedure OldScroll(AWorld: POldScrollWorld; AText: Pscroll_t);
 /// <summary>The arithmetic of the old P_AddWallScroller: the speeds of the new scroller</summary>
-procedure OldWallScroller(dx, dy: fixed_t; ldx, ldy: fixed_t; out x, y: fixed_t);
+procedure OldWallScroller(ADx, ADy: fixed_t; ALdx, ALdy: fixed_t; out AX, AY: fixed_t);
 /// <summary>The head of the loop of the old P_SpawnScrollers: control (0 or 1) instead of the sector</summary>
-procedure OldDecodeSpecial(var special: Integer; out accel, control: Integer);
+procedure OldDecodeSpecial(var ASpecial: Integer; out AAccel, AControl: Integer);
 /// <summary>dx of the old P_SpawnScrollers (l.dx div SCROLL_FACTOR)</summary>
-function OldLineSpeed(ldx: fixed_t): fixed_t;
+function OldLineSpeed(ALdx: fixed_t): fixed_t;
 /// <summary>FixedMul(dx, CARRYFACTOR) of the old P_SpawnScrollers</summary>
-function OldCarrySpeed(dx: fixed_t): fixed_t;
+function OldCarrySpeed(ADx: fixed_t): fixed_t;
 
 implementation
 
@@ -106,149 +106,149 @@ const
   SCROLL_FACTOR = 1 shl SCROLL_SHIFT;
   CARRYFACTOR = 6144;
 
-function FixedMul(const a, b: fixed_t): fixed_t;
+function FixedMul(const AA, AB: fixed_t): fixed_t;
 begin
-  Result := TFixedMath.Mul(a, b);
+  Result := TFixedMath.Mul(AA, AB);
 end;
 
-function FixedDiv(const a, b: fixed_t): fixed_t;
+function FixedDiv(const AA, AB: fixed_t): fixed_t;
 begin
-  Result := TFixedMath.Divide(a, b);
+  Result := TFixedMath.Divide(AA, AB);
 end;
 
-procedure OldScroll(AWorld: POldScrollWorld; s: Pscroll_t);
+procedure OldScroll(AWorld: POldScrollWorld; AText: Pscroll_t);
 var
-  dx, dy: fixed_t;
-  height: fixed_t;
-  delta: fixed_t;
-  side: Pside_t;
-  sec: Psector_t;
-  waterheight: fixed_t;
-  thing: Pmobj_t;
-  node: Pmsecnode_t;
+  LDx, LDy: fixed_t;
+  LHeight: fixed_t;
+  LDelta: fixed_t;
+  LSide: Pside_t;
+  LSec: Psector_t;
+  LWaterheight: fixed_t;
+  LThing: Pmobj_t;
+  LNode: Pmsecnode_t;
 begin
-  dx := s.dx;
-  dy := s.dy;
+  LDx := AText.dx;
+  LDy := AText.dy;
 
-  if s.control <> -1 then
+  if AText.control <> -1 then
   begin   // compute scroll amounts based on a sector's height changes
-    height := AWorld.sectors[s.control].floorheight + AWorld.sectors[s.control].ceilingheight;
-    delta := height - s.last_height;
-    s.last_height := height;
-    dx := FixedMul(dx, delta);
-    dy := FixedMul(dy, delta);
+    LHeight := AWorld.sectors[AText.control].floorheight + AWorld.sectors[AText.control].ceilingheight;
+    LDelta := LHeight - AText.last_height;
+    AText.last_height := LHeight;
+    LDx := FixedMul(LDx, LDelta);
+    LDy := FixedMul(LDy, LDelta);
   end;
 
   // killough 3/14/98: Add acceleration
-  if s.accel <> 0 then
+  if AText.accel <> 0 then
   begin
-    dx := dx + s.vdx;
-    dy := dy + s.vdy;
-    s.vdx := dx;
-    s.vdy := dy;
+    LDx := LDx + AText.vdx;
+    LDy := LDy + AText.vdy;
+    AText.vdx := LDx;
+    AText.vdy := LDy;
   end;
 
-  if dx or dy = 0 then // no-op if both (x,y) offsets
+  if LDx or LDy = 0 then // no-op if both (x,y) offsets
     exit;
 
-  case s._type of
+  case AText._type of
     sc_side:                   // killough 3/7/98: Scroll wall texture
       begin
-        side := @AWorld.sides[s.affectee];
-        side.textureoffset := side.textureoffset + dx;
-        side.rowoffset := side.rowoffset + dy;
+        LSide := @AWorld.sides[AText.affectee];
+        LSide.textureoffset := LSide.textureoffset + LDx;
+        LSide.rowoffset := LSide.rowoffset + LDy;
       end;
 
     sc_floor:                  // killough 3/7/98: Scroll floor texture
       begin
-        sec := @AWorld.sectors[s.affectee];
-        sec.floor_xoffs := sec.floor_xoffs + dx;
-        sec.floor_yoffs := sec.floor_yoffs + dy;
+        LSec := @AWorld.sectors[AText.affectee];
+        LSec.floor_xoffs := LSec.floor_xoffs + LDx;
+        LSec.floor_yoffs := LSec.floor_yoffs + LDy;
       end;
 
     sc_ceiling:               // killough 3/7/98: Scroll ceiling texture
       begin
-        sec := @AWorld.sectors[s.affectee];
-        sec.ceiling_xoffs := sec.ceiling_xoffs + dx;
-        sec.ceiling_yoffs := sec.ceiling_yoffs + dy;
+        LSec := @AWorld.sectors[AText.affectee];
+        LSec.ceiling_xoffs := LSec.ceiling_xoffs + LDx;
+        LSec.ceiling_yoffs := LSec.ceiling_yoffs + LDy;
       end;
 
     sc_carry:
       begin
-        sec := @AWorld.sectors[s.affectee];
-        height := sec.floorheight;
-        if (sec.heightsec > -1) and (AWorld.sectors[sec.heightsec].floorheight > height) then
-          waterheight := AWorld.sectors[sec.heightsec].floorheight
+        LSec := @AWorld.sectors[AText.affectee];
+        LHeight := LSec.floorheight;
+        if (LSec.heightsec > -1) and (AWorld.sectors[LSec.heightsec].floorheight > LHeight) then
+          LWaterheight := AWorld.sectors[LSec.heightsec].floorheight
         else
-          waterheight := MININT;
+          LWaterheight := MININT;
 
-        node := sec.touching_thinglist;
-        while node <> nil do
+        LNode := LSec.touching_thinglist;
+        while Assigned(LNode) do
         begin
-          thing := node.m_thing;
-          if (thing.flags and MF_NOCLIP = 0) and
-            (not ((thing.flags and MF_NOGRAVITY <> 0) or (thing.z > height)) or
-             (thing.z < waterheight)) then
+          LThing := LNode.m_thing;
+          if (LThing.flags and MF_NOCLIP = 0) and
+            (not ((LThing.flags and MF_NOGRAVITY <> 0) or (LThing.z > LHeight)) or
+             (LThing.z < LWaterheight)) then
           begin
             // Move objects only if on floor or underwater,
             // non-floating, and clipped.
-            thing.momx := thing.momx + dx;
-            thing.momy := thing.momy + dy;
+            LThing.momx := LThing.momx + LDx;
+            LThing.momy := LThing.momy + LDy;
           end;
-          node := node.m_snext;
+          LNode := LNode.m_snext;
         end;
 
       end;
   end;
 end;
 
-procedure OldWallScroller(dx, dy: fixed_t; ldx, ldy: fixed_t; out x, y: fixed_t);
+procedure OldWallScroller(ADx, ADy: fixed_t; ALdx, ALdy: fixed_t; out AX, AY: fixed_t);
 var
-  d: fixed_t;
+  LD: fixed_t;
 begin
   // proff: Changed abs to D_abs (see m_fixed.h)
-  x := abs(ldx);
-  y := abs(ldy);
-  if y > x then
+  AX := abs(ALdx);
+  AY := abs(ALdy);
+  if AY > AX then
   begin
-    d := x;
-    x := y;
-    y := d;
+    LD := AX;
+    AX := AY;
+    AY := LD;
   end;
-  d := FixedDiv(x, FINE_SINE_TABLE[LongWord(TAN_TO_ANGLE_TABLE[FixedDiv(y,x) div DRANGE] + ANG90) shr ANGLETOFINESHIFT]);
-  x := -FixedDiv(FixedMul(dy, ldy) + FixedMul(dx, ldx), d);
-  y := -FixedDiv(FixedMul(dx, ldy) - FixedMul(dy, ldx), d);
+  LD := FixedDiv(AX, FINE_SINE_TABLE[LongWord(TAN_TO_ANGLE_TABLE[FixedDiv(AY,AX) div DRANGE] + ANG90) shr ANGLETOFINESHIFT]);
+  AX := -FixedDiv(FixedMul(ADy, ALdy) + FixedMul(ADx, ALdx), LD);
+  AY := -FixedDiv(FixedMul(ADx, ALdy) - FixedMul(ADy, ALdx), LD);
 end;
 
-procedure OldDecodeSpecial(var special: Integer; out accel, control: Integer);
+procedure OldDecodeSpecial(var ASpecial: Integer; out AAccel, AControl: Integer);
 begin
-  if (special >= 245) and (special <= 249) then // displacement scrollers
+  if (ASpecial >= 245) and (ASpecial <= 249) then // displacement scrollers
   begin
-    accel := 0;
-    special := special + (250 - 245);
-    control := 1;
+    AAccel := 0;
+    ASpecial := ASpecial + (250 - 245);
+    AControl := 1;
   end
-  else if (special >= 214) and (special <= 218) then // accelerative scrollers
+  else if (ASpecial >= 214) and (ASpecial <= 218) then // accelerative scrollers
   begin
-    accel := 1;
-    special := special + (250 - 214);
-    control := 1;
+    AAccel := 1;
+    ASpecial := ASpecial + (250 - 214);
+    AControl := 1;
   end
   else
   begin
-    accel := 0;     // no acceleration
-    control := -1;  // no control sector
+    AAccel := 0;     // no acceleration
+    AControl := -1;  // no control sector
   end;
 end;
 
-function OldLineSpeed(ldx: fixed_t): fixed_t;
+function OldLineSpeed(ALdx: fixed_t): fixed_t;
 begin
-  Result := ldx div SCROLL_FACTOR;
+  Result := ALdx div SCROLL_FACTOR;
 end;
 
-function OldCarrySpeed(dx: fixed_t): fixed_t;
+function OldCarrySpeed(ADx: fixed_t): fixed_t;
 begin
-  Result := FixedMul(dx, CARRYFACTOR);
+  Result := FixedMul(ADx, CARRYFACTOR);
 end;
 
 end.

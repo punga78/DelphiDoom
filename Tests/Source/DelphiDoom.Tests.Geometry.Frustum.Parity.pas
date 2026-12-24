@@ -102,9 +102,9 @@ begin
     Result := Int64(ABits);
 end;
 
-function UlpDistance(const A, B: Cardinal): Int64;
+function UlpDistance(const AA, AB: Cardinal): Int64;
 begin
-  Result := System.Abs(OrderedBits(A) - OrderedBits(B));
+  Result := System.Abs(OrderedBits(AA) - OrderedBits(AB));
 end;
 
 function IsNaNBits(const ABits: Cardinal): Boolean;
@@ -253,7 +253,7 @@ begin
   Result := Copy(ALine, 1, Pos('|', ALine));
 end;
 
-function ComputeBasic(const AName: string; var R: TReader; var ALine: string): Boolean;
+function ComputeBasic(const AName: string; var AR: TReader; var ALine: string): Boolean;
 var
   LFrustum, LOther: TGeoFrustum;
   LPlane: TGeoPlane;
@@ -269,38 +269,38 @@ begin
   Result := True;
   if AName = 'FR_center' then
   begin
-    LFrustum := R.Frustum;
+    LFrustum := AR.Frustum;
     PutVec(ALine, LFrustum.GetCenter);
   end
   else if AName = 'FR_valid' then
   begin
-    LFrustum := R.Frustum;
+    LFrustum := AR.Frustum;
     PutFlag(ALine, LFrustum.IsValid);
   end
   else if AName = 'FR_pyramid' then
   begin
-    LFrustum := R.Frustum;
+    LFrustum := AR.Frustum;
     LFrustum.SetPyramid(LFrustum.DNear, LFrustum.DFar);
     PutFrustum(ALine, LFrustum);
   end
   else if AName = 'FR_movenear' then
   begin
-    LFrustum := R.Frustum;
-    LFloat := R.Float;
+    LFrustum := AR.Frustum;
+    LFloat := AR.Float;
     LFrustum.MoveNearDistance(LFloat);
     PutFrustum(ALine, LFrustum);
   end
   else if AName = 'FR_movefar' then
   begin
-    LFrustum := R.Frustum;
-    LFloat := R.Float;
+    LFrustum := AR.Frustum;
+    LFloat := AR.Float;
     LFrustum.MoveFarDistance(LFloat);
     PutFrustum(ALine, LFrustum);
   end
   else if AName = 'FR_expand' then
   begin
-    LFrustum := R.Frustum;
-    LFloat := R.Float;
+    LFrustum := AR.Frustum;
+    LFloat := AR.Float;
     PutFrustum(ALine, LFrustum.Expand(LFloat));
     LOther := LFrustum;
     LOther.ExpandSelf(LFloat);
@@ -308,8 +308,8 @@ begin
   end
   else if AName = 'FR_translate' then
   begin
-    LFrustum := R.Frustum;
-    LVector := R.Vec;
+    LFrustum := AR.Frustum;
+    LVector := AR.Vec;
     PutFrustum(ALine, LFrustum.Translate(LVector));
     LOther := LFrustum;
     LOther.TranslateSelf(LVector);
@@ -317,8 +317,8 @@ begin
   end
   else if AName = 'FR_rotate' then
   begin
-    LFrustum := R.Frustum;
-    LMat := R.Mat;
+    LFrustum := AR.Frustum;
+    LMat := AR.Mat;
     PutFrustum(ALine, LFrustum.Rotate(LMat));
     LOther := LFrustum;
     LOther.RotateSelf(LMat);
@@ -326,43 +326,43 @@ begin
   end
   else if AName = 'FR_pdist' then
   begin
-    LFrustum := R.Frustum;
-    LPlane := R.Plane;
+    LFrustum := AR.Frustum;
+    LPlane := AR.Plane;
     PutF(ALine, LFrustum.PlaneDistance(LPlane));
   end
   else if AName = 'FR_pside' then
   begin
-    LFrustum := R.Frustum;
-    LPlane := R.Plane;
-    LEpsilon := R.Float;
+    LFrustum := AR.Frustum;
+    LPlane := AR.Plane;
+    LEpsilon := AR.Float;
     PutI(ALine, LFrustum.PlaneSide(LPlane, LEpsilon));
   end
   else if AName = 'FR_planes' then
   begin
-    LFrustum := R.Frustum;
+    LFrustum := AR.Frustum;
     LFrustum.ToPlanes(LPlanes);
     for LIndex := 0 to 5 do
       PutPlane(ALine, LPlanes[LIndex]);
   end
   else if AName = 'FR_points' then
   begin
-    LFrustum := R.Frustum;
+    LFrustum := AR.Frustum;
     LFrustum.ToPoints(LPoints);
     for LIndex := 0 to 7 do
       PutVec(ALine, LPoints[LIndex]);
   end
   else if AName = 'FR_axisproj' then
   begin
-    LFrustum := R.Frustum;
-    LVector := R.Vec;
+    LFrustum := AR.Frustum;
+    LVector := AR.Vec;
     LFrustum.AxisProjection(LVector, LMin, LMax);
     PutF(ALine, LMin);
     PutF(ALine, LMax);
   end
   else if AName = 'FR_axisprojmat' then
   begin
-    LFrustum := R.Frustum;
-    LMat := R.Mat;
+    LFrustum := AR.Frustum;
+    LMat := AR.Mat;
     LFrustum.AxisProjection(LMat, LBounds);
     PutBounds(ALine, LBounds);
   end
@@ -370,7 +370,7 @@ begin
     Result := False;
 end;
 
-function ComputeCull(const AName: string; var R: TReader; var ALine: string): Boolean;
+function ComputeCull(const AName: string; var AR: TReader; var ALine: string): Boolean;
 var
   LFrustum, LOther: TGeoFrustum;
   LWinding: TGeoWinding;
@@ -379,36 +379,36 @@ begin
   Result := True;
   if AName = 'FR_cullpoint' then
   begin
-    LFrustum := R.Frustum;
-    LPoint := R.Vec;
+    LFrustum := AR.Frustum;
+    LPoint := AR.Vec;
     PutFlag(ALine, LFrustum.CullPoint(LPoint));
     PutFlag(ALine, LFrustum.ContainsPoint(LPoint));
   end
   else if AName = 'FR_cullbounds' then
   begin
-    LFrustum := R.Frustum;
-    PutFlag(ALine, LFrustum.CullBounds(R.Bounds));
+    LFrustum := AR.Frustum;
+    PutFlag(ALine, LFrustum.CullBounds(AR.Bounds));
   end
   else if AName = 'FR_cullbox' then
   begin
-    LFrustum := R.Frustum;
-    PutFlag(ALine, LFrustum.CullBox(R.Box));
+    LFrustum := AR.Frustum;
+    PutFlag(ALine, LFrustum.CullBox(AR.Box));
   end
   else if AName = 'FR_cullsphere' then
   begin
-    LFrustum := R.Frustum;
-    PutFlag(ALine, LFrustum.CullSphere(R.Sphere));
+    LFrustum := AR.Frustum;
+    PutFlag(ALine, LFrustum.CullSphere(AR.Sphere));
   end
   else if AName = 'FR_cullfrustum' then
   begin
-    LFrustum := R.Frustum;
-    LOther := R.Frustum;
+    LFrustum := AR.Frustum;
+    LOther := AR.Frustum;
     PutFlag(ALine, LFrustum.CullFrustum(LOther));
   end
   else if AName = 'FR_cullwinding' then
   begin
-    LFrustum := R.Frustum;
-    LWinding := R.Winding;
+    LFrustum := AR.Frustum;
+    LWinding := AR.Winding;
     try
       PutFlag(ALine, LFrustum.CullWinding(LWinding));
     finally
@@ -419,7 +419,7 @@ begin
     Result := False;
 end;
 
-function ComputeIntersection(const AName: string; var R: TReader; var ALine: string): Boolean;
+function ComputeIntersection(const AName: string; var AR: TReader; var ALine: string): Boolean;
 var
   LFrustum, LOther: TGeoFrustum;
   LWinding: TGeoWinding;
@@ -430,29 +430,29 @@ begin
   Result := True;
   if AName = 'FR_ibounds' then
   begin
-    LFrustum := R.Frustum;
-    PutFlag(ALine, LFrustum.IntersectsBounds(R.Bounds));
+    LFrustum := AR.Frustum;
+    PutFlag(ALine, LFrustum.IntersectsBounds(AR.Bounds));
   end
   else if AName = 'FR_ibox' then
   begin
-    LFrustum := R.Frustum;
-    PutFlag(ALine, LFrustum.IntersectsBox(R.Box));
+    LFrustum := AR.Frustum;
+    PutFlag(ALine, LFrustum.IntersectsBox(AR.Box));
   end
   else if AName = 'FR_isphere' then
   begin
-    LFrustum := R.Frustum;
-    PutFlag(ALine, LFrustum.IntersectsSphere(R.Sphere));
+    LFrustum := AR.Frustum;
+    PutFlag(ALine, LFrustum.IntersectsSphere(AR.Sphere));
   end
   else if AName = 'FR_ifrustum' then
   begin
-    LFrustum := R.Frustum;
-    LOther := R.Frustum;
+    LFrustum := AR.Frustum;
+    LOther := AR.Frustum;
     PutFlag(ALine, LFrustum.IntersectsFrustum(LOther));
   end
   else if AName = 'FR_iwinding' then
   begin
-    LFrustum := R.Frustum;
-    LWinding := R.Winding;
+    LFrustum := AR.Frustum;
+    LWinding := AR.Winding;
     try
       PutFlag(ALine, LFrustum.IntersectsWinding(LWinding));
     finally
@@ -461,16 +461,16 @@ begin
   end
   else if AName = 'FR_line' then
   begin
-    LFrustum := R.Frustum;
-    LStart := R.Vec;
-    LEnd := R.Vec;
+    LFrustum := AR.Frustum;
+    LStart := AR.Vec;
+    LEnd := AR.Vec;
     PutFlag(ALine, LFrustum.LineIntersection(LStart, LEnd));
   end
   else if AName = 'FR_ray' then
   begin
-    LFrustum := R.Frustum;
-    LStart := R.Vec;
-    LEnd := R.Vec;
+    LFrustum := AR.Frustum;
+    LStart := AR.Vec;
+    LEnd := AR.Vec;
     LScale1 := -7;
     LScale2 := -7;
     LHit := LFrustum.RayIntersection(LStart, LEnd, LScale1, LScale2);
@@ -482,7 +482,7 @@ begin
     Result := False;
 end;
 
-function ComputeProjection(const AName: string; var R: TReader; var ALine: string): Boolean;
+function ComputeProjection(const AName: string; var AR: TReader; var ALine: string): Boolean;
 var
   LFrustum, LOther: TGeoFrustum;
   LWinding: TGeoWinding;
@@ -494,29 +494,29 @@ begin
   LBounds.Zero;
   if AName = 'FR_pb_bounds' then
   begin
-    LFrustum := R.Frustum;
-    LHit := LFrustum.ProjectionBounds(R.Bounds, LBounds);
+    LFrustum := AR.Frustum;
+    LHit := LFrustum.ProjectionBounds(AR.Bounds, LBounds);
   end
   else if AName = 'FR_pb_box' then
   begin
-    LFrustum := R.Frustum;
-    LHit := LFrustum.ProjectionBounds(R.Box, LBounds);
+    LFrustum := AR.Frustum;
+    LHit := LFrustum.ProjectionBounds(AR.Box, LBounds);
   end
   else if AName = 'FR_pb_sphere' then
   begin
-    LFrustum := R.Frustum;
-    LHit := LFrustum.ProjectionBounds(R.Sphere, LBounds);
+    LFrustum := AR.Frustum;
+    LHit := LFrustum.ProjectionBounds(AR.Sphere, LBounds);
   end
   else if AName = 'FR_pb_frustum' then
   begin
-    LFrustum := R.Frustum;
-    LOther := R.Frustum;
+    LFrustum := AR.Frustum;
+    LOther := AR.Frustum;
     LHit := LFrustum.ProjectionBounds(LOther, LBounds);
   end
   else if AName = 'FR_pb_winding' then
   begin
-    LFrustum := R.Frustum;
-    LWinding := R.Winding;
+    LFrustum := AR.Frustum;
+    LWinding := AR.Winding;
     try
       LHit := LFrustum.ProjectionBounds(LWinding, LBounds);
     finally
@@ -525,9 +525,9 @@ begin
   end
   else if AName = 'FR_cpb' then
   begin
-    LFrustum := R.Frustum;
-    LOther := R.Frustum;
-    LBox := R.Box;
+    LFrustum := AR.Frustum;
+    LOther := AR.Frustum;
+    LBox := AR.Box;
     LHit := LFrustum.ClippedProjectionBounds(LOther, LBox, LBounds);
   end
   else
@@ -539,7 +539,7 @@ begin
   PutBounds(ALine, LBounds);
 end;
 
-function ComputeBuild(const AName: string; var R: TReader; var ALine: string): Boolean;
+function ComputeBuild(const AName: string; var AR: TReader; var ALine: string): Boolean;
 var
   LFrustum, LOther: TGeoFrustum;
   LBounds: TGeoBounds;
@@ -551,37 +551,37 @@ var
 begin
   Result := True;
   // the reader is called in separate statements: the order of the arguments of a call is not defined
-  LFrustum := R.Frustum;
+  LFrustum := AR.Frustum;
   if AName = 'FR_fromproj_bounds' then
   begin
-    LBounds := R.Bounds;
-    LOrigin := R.Vec;
-    LFar := R.Float;
+    LBounds := AR.Bounds;
+    LOrigin := AR.Vec;
+    LFar := AR.Float;
     LHit := LFrustum.FromProjection(LBounds, LOrigin, LFar);
   end
   else if AName = 'FR_fromproj_box' then
   begin
-    LBox := R.Box;
-    LOrigin := R.Vec;
-    LFar := R.Float;
+    LBox := AR.Box;
+    LOrigin := AR.Vec;
+    LFar := AR.Float;
     LHit := LFrustum.FromProjection(LBox, LOrigin, LFar);
   end
   else if AName = 'FR_fromproj_sphere' then
   begin
-    LSphere := R.Sphere;
-    LOrigin := R.Vec;
-    LFar := R.Float;
+    LSphere := AR.Sphere;
+    LOrigin := AR.Vec;
+    LFar := AR.Float;
     LHit := LFrustum.FromProjection(LSphere, LOrigin, LFar);
   end
   else if AName = 'FR_constrain_bounds' then
-    LHit := LFrustum.ConstrainToBounds(R.Bounds)
+    LHit := LFrustum.ConstrainToBounds(AR.Bounds)
   else if AName = 'FR_constrain_box' then
-    LHit := LFrustum.ConstrainToBox(R.Box)
+    LHit := LFrustum.ConstrainToBox(AR.Box)
   else if AName = 'FR_constrain_sphere' then
-    LHit := LFrustum.ConstrainToSphere(R.Sphere)
+    LHit := LFrustum.ConstrainToSphere(AR.Sphere)
   else if AName = 'FR_constrain_frustum' then
   begin
-    LOther := R.Frustum;
+    LOther := AR.Frustum;
     LHit := LFrustum.ConstrainToFrustum(LOther);
   end
   else

@@ -103,97 +103,97 @@ type
 procedure OldGenerateLookup(const ATexture: TRendererTextureInfo;
   const APatches: TArray<TBytes>; var AOld: TOldLookup; const AWarnings: TList<string>);
 var
-  patchcount: TArray<Integer>;
-  postcount: TArray<Integer>;
-  x, x1, x2, i, csize, pat, col: Integer;
-  bytes: TBytes;
-  texturecompositesize: Integer;
-  patchwidth: Integer;
+  LPatchcount: TArray<Integer>;
+  LPostcount: TArray<Integer>;
+  LX, LX1, LX2, LI, LCsize, LPat, LCol: Integer;
+  LBytes: TBytes;
+  LTexturecompositesize: Integer;
+  LPatchwidth: Integer;
 begin
-  texturecompositesize := 0;
-  SetLength(patchcount, ATexture.Width);
-  SetLength(postcount, ATexture.Width);
+  LTexturecompositesize := 0;
+  SetLength(LPatchcount, ATexture.Width);
+  SetLength(LPostcount, ATexture.Width);
 
-  for i := 0 to High(ATexture.Patches) do
+  for LI := 0 to High(ATexture.Patches) do
   begin
-    pat := ATexture.Patches[i].Lump;
-    if (pat < 0) or (pat > High(APatches)) or (Length(APatches[pat]) = 0) then
+    LPat := ATexture.Patches[LI].Lump;
+    if (LPat < 0) or (LPat > High(APatches)) or (Length(APatches[LPat]) = 0) then
       Continue;
-    bytes := APatches[pat];
-    patchwidth := TFakePatchBytes.ReadSmall(bytes, 0);
-    x1 := ATexture.Patches[i].OriginX;
-    x2 := x1 + patchwidth;
+    LBytes := APatches[LPat];
+    LPatchwidth := TFakePatchBytes.ReadSmall(LBytes, 0);
+    LX1 := ATexture.Patches[LI].OriginX;
+    LX2 := LX1 + LPatchwidth;
 
-    if x1 < 0 then
-      x := 0
+    if LX1 < 0 then
+      LX := 0
     else
-      x := x1;
+      LX := LX1;
 
-    if x2 > ATexture.Width then
-      x2 := ATexture.Width;
+    if LX2 > ATexture.Width then
+      LX2 := ATexture.Width;
 
-    while x < x2 do
+    while LX < LX2 do
     begin
-      col := TFakePatchBytes.ReadInt(bytes, 8 + 4 * (x - x1));
-      while bytes[col] <> $FF do
+      LCol := TFakePatchBytes.ReadInt(LBytes, 8 + 4 * (LX - LX1));
+      while LBytes[LCol] <> $FF do
       begin
-        postcount[x] := postcount[x] + 1;
-        col := col + bytes[col + 1] + 4;
+        LPostcount[LX] := LPostcount[LX] + 1;
+        LCol := LCol + LBytes[LCol + 1] + 4;
       end;
-      patchcount[x] := patchcount[x] + 1;
-      AOld.Lump[x] := pat;
-      AOld.Offset[x] := TFakePatchBytes.ReadInt(bytes, 8 + 4 * (x - x1)) + 3;
-      Inc(x);
+      LPatchcount[LX] := LPatchcount[LX] + 1;
+      AOld.Lump[LX] := LPat;
+      AOld.Offset[LX] := TFakePatchBytes.ReadInt(LBytes, 8 + 4 * (LX - LX1)) + 3;
+      Inc(LX);
     end;
   end;
 
   if Length(ATexture.Patches) > 1 then
   begin
-    csize := 0;
-    for x := 0 to ATexture.Width - 1 do
+    LCsize := 0;
+    for LX := 0 to ATexture.Width - 1 do
     begin
-      if patchcount[x] <= 0 then
+      if LPatchcount[LX] <= 0 then
       begin
         AWarnings.Add(Format('R_GenerateLookup(): column (%d) without a patch (%s, column=%d)'#13#10,
-          [x, ATexture.Name, x]));
-        AOld.Lump[x] := -2;
+          [LX, ATexture.Name, LX]));
+        AOld.Lump[LX] := -2;
       end
       else
       begin
-        AOld.Lump[x] := -1;
-        AOld.Offset[x] := csize + 3;
-        csize := csize + 4 * postcount[x] + 1;
+        AOld.Lump[LX] := -1;
+        AOld.Offset[LX] := LCsize + 3;
+        LCsize := LCsize + 4 * LPostcount[LX] + 1;
       end;
-      csize := csize + ATexture.Height;
+      LCsize := LCsize + ATexture.Height;
     end;
-    texturecompositesize := csize;
+    LTexturecompositesize := LCsize;
   end
   else
   begin
-    for x := 0 to ATexture.Width - 1 do
+    for LX := 0 to ATexture.Width - 1 do
     begin
-      if patchcount[x] = 0 then
+      if LPatchcount[LX] = 0 then
       begin
         AWarnings.Add(Format('R_GenerateLookup(): column (%d) without a patch (%s)'#13#10,
-          [x, ATexture.Name]));
-        AOld.Lump[x] := -2;
+          [LX, ATexture.Name]));
+        AOld.Lump[LX] := -2;
       end
-      else if patchcount[x] > 1 then
+      else if LPatchcount[LX] > 1 then
       begin
-        AOld.Lump[x] := -1;
-        AOld.Offset[x] := texturecompositesize;
+        AOld.Lump[LX] := -1;
+        AOld.Offset[LX] := LTexturecompositesize;
 
-        if texturecompositesize > $10000 - ATexture.Height then
+        if LTexturecompositesize > $10000 - ATexture.Height then
           AWarnings.Add(Format('R_GenerateLookup(): texture %d is > 64k'#13#10, [ATexture.Number]));
 
-        texturecompositesize := texturecompositesize + ATexture.Height;
+        LTexturecompositesize := LTexturecompositesize + ATexture.Height;
       end;
     end;
   end;
 
-  if texturecompositesize > $10000 - ATexture.Height then
+  if LTexturecompositesize > $10000 - ATexture.Height then
     AWarnings.Add(Format('R_GenerateLookup(): texture %d is > 64k'#13#10, [ATexture.Number]));
-  AOld.CompositeSize := texturecompositesize;
+  AOld.CompositeSize := LTexturecompositesize;
 end;
 
 { TTestRendererTextureLookup }

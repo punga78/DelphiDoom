@@ -21,16 +21,16 @@ uses
 type
   TLegacyTokenList = class(TDStringList)
   public
-    function IndexOfToken(const S: string): Integer; virtual;
+    function IndexOfToken(const AText: string): Integer; virtual;
     function AllTokensWithIndex: TDStringList;
   end;
 
-function Legacy_EvalueateIntToken(const token: string; const A: array of string): integer;
+function Legacy_EvalueateIntToken(const AToken: string; const AA: array of string): integer;
 
 procedure Legacy_InitConsts;
 procedure Legacy_ShutDownConsts;
-function Legacy_AddConst(const name: string; const value: integer): boolean;
-function Legacy_GetConst(const name: string; var value: integer): boolean;
+function Legacy_AddConst(const AName: string; const AValue: integer): boolean;
+function Legacy_GetConst(const AName: string; var AValue: integer): boolean;
 
 var
   LegacyConstWarnings: TDStringList;
@@ -43,173 +43,173 @@ const
 var
   constshashtable: array[0..CONSTSHASHSIZE - 1] of TDStringList;
 
-function TLegacyTokenList.IndexOfToken(const S: string): Integer;
+function TLegacyTokenList.IndexOfToken(const AText: string): Integer;
 var
-  i, j: integer;
-  list: TDStringList;
-  stmp, stmp2: string;
+  LI, LJ: integer;
+  LList: TDStringList;
+  LStmp, LStmp2: string;
 begin
-  result := IndexOf(S);
+  result := IndexOf(AText);
   if result > -1 then
     exit;
 
-  list := TDStringList.Create;
+  LList := TDStringList.Create;
 
-  for i := 0 to Count - 1 do
+  for LI := 0 to Count - 1 do
   begin
-    stmp := Strings[i];
-    if TDelphiRoutines.CharPos(',', stmp) > 0 then
+    LStmp := Strings[LI];
+    if TDelphiRoutines.CharPos(',', LStmp) > 0 then
     begin
-      stmp2 := '';
-      for j := 1 to Length(stmp) do
-        if stmp[j] = ',' then
-          stmp2 := stmp2 + #13#10
+      LStmp2 := '';
+      for LJ := 1 to Length(LStmp) do
+        if LStmp[LJ] = ',' then
+          LStmp2 := LStmp2 + #13#10
         else
-          stmp2 := stmp2 + stmp[j];
-      stmp := TDelphiRoutines.strtrim(stmp2);
-      if stmp <> '' then
+          LStmp2 := LStmp2 + LStmp[LJ];
+      LStmp := TDelphiRoutines.strtrim(LStmp2);
+      if LStmp <> '' then
       begin
-        list.Text := stmp;
-        for j := 0 to list.Count - 1 do
-          list.Strings[j] := TDelphiRoutines.strtrim(list.Strings[j]);
-        if list.IndexOf(S) > -1 then
+        LList.Text := LStmp;
+        for LJ := 0 to LList.Count - 1 do
+          LList.Strings[LJ] := TDelphiRoutines.strtrim(LList.Strings[LJ]);
+        if LList.IndexOf(AText) > -1 then
         begin
-          list.Free;
-          result := i;
+          LList.Free;
+          result := LI;
           exit;
         end;
       end;
     end;
   end;
-  list.Free;
+  LList.Free;
 end;
 
 function TLegacyTokenList.AllTokensWithIndex: TDStringList;
 var
-  i, j: integer;
-  list: TDStringList;
-  stmp, stmp2: string;
+  LI, LJ: integer;
+  LList: TDStringList;
+  LStmp, LStmp2: string;
 begin
   Result := TDStringList.Create;
 
-  list := TDStringList.Create;
-  for i := 0 to Count - 1 do
+  LList := TDStringList.Create;
+  for LI := 0 to Count - 1 do
   begin
-    stmp := Strings[i];
-    if TDelphiRoutines.CharPos(',', stmp) = 0 then
-      Result.AddObject(TDelphiRoutines.strtrim(stmp), TInteger.Create(i))
+    LStmp := Strings[LI];
+    if TDelphiRoutines.CharPos(',', LStmp) = 0 then
+      Result.AddObject(TDelphiRoutines.strtrim(LStmp), TInteger.Create(LI))
     else
     begin
-      stmp2 := '';
-      for j := 1 to Length(stmp) do
-        if stmp[j] = ',' then
-          stmp2 := stmp2 + #13#10
+      LStmp2 := '';
+      for LJ := 1 to Length(LStmp) do
+        if LStmp[LJ] = ',' then
+          LStmp2 := LStmp2 + #13#10
         else
-          stmp2 := stmp2 + stmp[j];
-      stmp := TDelphiRoutines.strtrim(stmp2);
-      if stmp <> '' then
+          LStmp2 := LStmp2 + LStmp[LJ];
+      LStmp := TDelphiRoutines.strtrim(LStmp2);
+      if LStmp <> '' then
       begin
-        list.Text := stmp;
-        for j := 0 to list.Count - 1 do
-          Result.AddObject(TDelphiRoutines.strtrim(list.Strings[j]), TInteger.Create(i));
+        LList.Text := LStmp;
+        for LJ := 0 to LList.Count - 1 do
+          Result.AddObject(TDelphiRoutines.strtrim(LList.Strings[LJ]), TInteger.Create(LI));
       end;
     end;
   end;
-  list.Free;
+  LList.Free;
 end;
 
-function Legacy_EvalueateIntToken(const token: string; const A: array of string): integer;
+function Legacy_EvalueateIntToken(const AToken: string; const AA: array of string): integer;
 var
-  i: integer;
-  tt: TLegacyTokenList;
+  LI: integer;
+  LTt: TLegacyTokenList;
 begin
-  i := TDelphiRoutines.atoi(token);
-  if TDelphiRoutines.itoa(i) = token then
+  LI := TDelphiRoutines.atoi(AToken);
+  if TDelphiRoutines.itoa(LI) = AToken then
   begin
-    result := i;
+    result := LI;
     exit;
   end;
 
-  tt := TLegacyTokenList.Create;
-  for i := Low(A) to High(A) do
-    tt.Add(A[i]);
-  result := tt.IndexOfToken(token);
-  tt.Free;
+  LTt := TLegacyTokenList.Create;
+  for LI := Low(AA) to High(AA) do
+    LTt.Add(AA[LI]);
+  result := LTt.IndexOfToken(AToken);
+  LTt.Free;
 end;
 
-function _hash(const s: string): integer;
+function _hash(const AText: string): integer;
 var
-  len: integer;
+  LLen: integer;
 begin
-  len := Length(s);
-  result := (len + Ord(s[1]) + Ord(s[len])) and (CONSTSHASHSIZE - 1);
+  LLen := Length(AText);
+  result := (LLen + Ord(AText[1]) + Ord(AText[LLen])) and (CONSTSHASHSIZE - 1);
 end;
 
 procedure Legacy_InitConsts;
 var
-  i: integer;
+  LI: integer;
 begin
-  for i := 0 to CONSTSHASHSIZE - 1 do
-    constshashtable[i] := TDStringList.Create;
+  for LI := 0 to CONSTSHASHSIZE - 1 do
+    constshashtable[LI] := TDStringList.Create;
   LegacyConstWarnings := TDStringList.Create;
 end;
 
 procedure Legacy_ShutDownConsts;
 var
-  i, j: integer;
+  LI, LJ: integer;
 begin
-  for i := 0 to CONSTSHASHSIZE - 1 do
+  for LI := 0 to CONSTSHASHSIZE - 1 do
   begin
-    for j := 0 to constshashtable[i].Count - 1 do
-      constshashtable[i].Objects[j].Free;
-    constshashtable[i].Free;
+    for LJ := 0 to constshashtable[LI].Count - 1 do
+      constshashtable[LI].Objects[LJ].Free;
+    constshashtable[LI].Free;
   end;
   LegacyConstWarnings.Free;
 end;
 
-function Legacy_AddConst(const name: string; const value: integer): boolean;
+function Legacy_AddConst(const AName: string; const AValue: integer): boolean;
 var
-  uToken: string;
-  hash: integer;
+  LUToken: string;
+  LHash: integer;
 begin
-  uToken := TDelphiRoutines.strupper(TDelphiRoutines.strtrim(name));
-  if uToken = '' then
+  LUToken := TDelphiRoutines.strupper(TDelphiRoutines.strtrim(AName));
+  if LUToken = '' then
   begin
-    LegacyConstWarnings.Add('empty ' + TDelphiRoutines.itoa(value));
+    LegacyConstWarnings.Add('empty ' + TDelphiRoutines.itoa(AValue));
     result := false;
     exit;
   end;
 
-  hash := _hash(uToken);
-  if constshashtable[hash].IndexOf(uToken) >= 0 then
+  LHash := _hash(LUToken);
+  if constshashtable[LHash].IndexOf(LUToken) >= 0 then
   begin
-    LegacyConstWarnings.Add('twice ' + name + ' ' + TDelphiRoutines.itoa(value));
+    LegacyConstWarnings.Add('twice ' + AName + ' ' + TDelphiRoutines.itoa(AValue));
     result := false;
     exit;
   end;
 
-  constshashtable[hash].AddObject(uToken, TInteger.Create(value));
+  constshashtable[LHash].AddObject(LUToken, TInteger.Create(AValue));
   result := true;
 end;
 
-function Legacy_GetConst(const name: string; var value: integer): boolean;
+function Legacy_GetConst(const AName: string; var AValue: integer): boolean;
 var
-  uToken: string;
-  hash: integer;
-  idx: integer;
+  LUToken: string;
+  LHash: integer;
+  LIdx: integer;
 begin
-  uToken := TDelphiRoutines.strupper(TDelphiRoutines.strtrim(name));
-  if uToken = '' then
+  LUToken := TDelphiRoutines.strupper(TDelphiRoutines.strtrim(AName));
+  if LUToken = '' then
   begin
     result := false;
     exit;
   end;
 
-  hash := _hash(uToken);
-  idx := constshashtable[hash].IndexOf(uToken);
-  if idx >= 0 then
+  LHash := _hash(LUToken);
+  LIdx := constshashtable[LHash].IndexOf(LUToken);
+  if LIdx >= 0 then
   begin
-    value := (constshashtable[hash].Objects[idx] as TInteger).intnum;
+    AValue := (constshashtable[LHash].Objects[LIdx] as TInteger).intnum;
     result := true;
     exit;
   end;

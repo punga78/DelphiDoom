@@ -63,7 +63,7 @@ var
     ATravelTime: Integer; const AFromArea: Integer): PAasLinkedReach;
   begin
     Result := Context.Heap.Allocate;
-    if Result = nil then
+    if not Assigned(Result) then
       Exit;
     Result^.AreaNum := AToArea;
     Result^.FaceNum := AFaceNum;
@@ -182,12 +182,12 @@ begin
     begin
       TAasReachVectors.MultiplyAdd(LArea2Point, -3, LPlane1.Normal, LEnd);
       LLink := NewLink(AArea2, LLadderFace1Num, Abs(LSharedEdgeNum), LArea1Point, LEnd, TRAVEL_LADDER, 10, AArea1);
-      if LLink = nil then
+      if not Assigned(LLink) then
         Exit(False);
       Inc(Context.Counters^.Ladder);
       TAasReachVectors.MultiplyAdd(LArea1Point, -3, LPlane1.Normal, LEnd);
       LLink := NewLink(AArea1, LLadderFace2Num, Abs(LSharedEdgeNum), LArea2Point, LEnd, TRAVEL_LADDER, 10, AArea2);
-      if LLink = nil then
+      if not Assigned(LLink) then
         Exit(False);
       Inc(Context.Counters^.Ladder);
       Exit(True);
@@ -200,12 +200,12 @@ begin
     LEnd[2] := LEnd[2] + 16;
     TAasReachVectors.MultiplyAdd(LEnd, -15, LPlane1.Normal, LEnd);
     LLink := NewLink(AArea2, LLadderFace1Num, Abs(LSharedEdgeNum), LArea1Point, LEnd, TRAVEL_LADDER, 10, AArea1);
-    if LLink = nil then
+    if not Assigned(LLink) then
       Exit(False);
     Inc(Context.Counters^.Ladder);
     LLink := NewLink(AArea1, LLadderFace2Num, Abs(LSharedEdgeNum), LArea2Point, LArea1Point, TRAVEL_WALKOFFLEDGE, 10,
       AArea2);
-    if LLink = nil then
+    if not Assigned(LLink) then
       Exit(False);
     Inc(Context.Counters^.WalkOffLedge);
     Exit(True);
@@ -269,14 +269,14 @@ begin
       begin
         LLink := NewLink(LArea2Num, LLadderFace1Num, LLowestEdgeNum, LLowestPoint, LTrace.EndPos, TRAVEL_LADDER, 10,
           AArea1);
-        if LLink = nil then
+        if not Assigned(LLink) then
           Exit(False);
         Inc(Context.Counters^.Ladder);
         // the end point a little bit into the ladder and a little higher
         TAasReachVectors.MultiplyAdd(LLowestPoint, -5, LPlane1.Normal, LEnd);
         LEnd[2] := LEnd[2] + 10;
         LLink := NewLink(AArea1, LLadderFace1Num, LLowestEdgeNum, LTrace.EndPos, LEnd, TRAVEL_JUMP, 10, LArea2Num);
-        if LLink = nil then
+        if not Assigned(LLink) then
           Exit(False);
         Inc(Context.Counters^.Jump);
         Exit(True);

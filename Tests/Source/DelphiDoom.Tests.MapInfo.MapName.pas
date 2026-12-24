@@ -45,71 +45,71 @@ uses
   System.SysUtils;
 
 // The routines of d_delphi the old code calls, copied as they were
-function isdigit(const c: Char): Boolean;
+function isdigit(const AC: Char): Boolean;
 begin
-  Result := CharInSet(c, ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0']);
+  Result := CharInSet(AC, ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0']);
 end;
 
-function IsIntegerInRange(const test, i1, i2: Integer): Boolean;
+function IsIntegerInRange(const ATest, AI1, AI2: Integer): Boolean;
 begin
-  if i1 < i2 then
-    Result := (test >= i1) and (test <= i2)
+  if AI1 < AI2 then
+    Result := (ATest >= AI1) and (ATest <= AI2)
   else
-    Result := (test >= i2) and (test <= i1);
+    Result := (ATest >= AI2) and (ATest <= AI1);
 end;
 
-function strupper(const S: string): string;
+function strupper(const AText: string): string;
 var
-  Ch: Char;
-  L: Integer;
-  Source, Dest: PChar;
+  LCh: Char;
+  LL: Integer;
+  LSource, LDest: PChar;
 begin
-  L := Length(S);
-  SetLength(Result, L);
-  Source := Pointer(S);
-  Dest := Pointer(Result);
-  while L <> 0 do
+  LL := Length(AText);
+  SetLength(Result, LL);
+  LSource := Pointer(AText);
+  LDest := Pointer(Result);
+  while LL <> 0 do
   begin
-    Ch := Source^;
-    if (Ch >= 'a') and (Ch <= 'z') then
-      Dec(Ch, 32);
-    Dest^ := Ch;
-    Inc(Source);
-    Inc(Dest);
-    Dec(L);
+    LCh := LSource^;
+    if (LCh >= 'a') and (LCh <= 'z') then
+      Dec(LCh, 32);
+    LDest^ := LCh;
+    Inc(LSource);
+    Inc(LDest);
+    Dec(LL);
   end;
 end;
 
-function Pos1(const subs, s: string): Boolean;
+function Pos1(const ASubs, AText: string): Boolean;
 begin
-  Result := Copy(s, 1, Length(subs)) = subs;
+  Result := Copy(AText, 1, Length(ASubs)) = ASubs;
 end;
 
-function CharPos(const ch: Char; const s: string): Integer;
+function CharPos(const ACh: Char; const AText: string): Integer;
 begin
-  Result := Pos(ch, s);
+  Result := Pos(ACh, AText);
 end;
 
-function atoi(const s: string): Integer;
+function atoi(const AText: string): Integer;
 var
-  code: Integer;
-  ret2: Integer;
+  LCode: Integer;
+  LRet2: Integer;
 begin
-  Val(s, Result, code);
-  if code <> 0 then
+  Val(AText, Result, LCode);
+  if LCode <> 0 then
   begin
-    ret2 := 0;
-    if Pos1('0x', s) then
-      Val('$' + Copy(s, 3, Length(s) - 2), ret2, code)
-    else if Pos1('-0x', s) then
+    LRet2 := 0;
+    if Pos1('0x', AText) then
+      Val('$' + Copy(AText, 3, Length(AText) - 2), LRet2, LCode)
+    else if Pos1('-0x', AText) then
     begin
-      Val('$' + Copy(s, 4, Length(s) - 3), ret2, code);
-      ret2 := -ret2;
+      Val('$' + Copy(AText, 4, Length(AText) - 3), LRet2, LCode);
+      LRet2 := -LRet2;
     end
-    else if CharPos('#', s) = 1 then
-      Val(Copy(s, 2, Length(s) - 1), ret2, code);
-    if code = 0 then
-      Result := ret2
+    else if CharPos('#', AText) = 1 then
+      Val(Copy(AText, 2, Length(AText) - 1), LRet2, LCode);
+    if LCode = 0 then
+      Result := LRet2
     else
       Result := 0;
   end;

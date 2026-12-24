@@ -69,31 +69,31 @@ end;
 
 {$IFDEF CPUX86}
 // R_PointToScreenBufferEx of r_utils.pas as it was
-function NativeScreenPoint(ADeltaX, ADeltaY, ADeltaZ, viewcos, viewsin, projection, projectiony, centerx, centery,
-  viewwidth, viewheight: Integer; var x, y: Integer): Boolean;
+function NativeScreenPoint(ADeltaX, ADeltaY, ADeltaZ, AViewcos, AViewsin, AProjection, AProjectiony, ACenterx, ACentery,
+  AViewwidth, AViewheight: Integer; var AX, AY: Integer): Boolean;
 var
-  x1, y1: Single;
-  tr_x, tr_y, tr_z: Single;
-  tx, tz: Single;
-  xscale, yscale: Single;
-  dcos, dsin: Single;
+  LX1, LY1: Single;
+  LTr_x, LTr_y, LTr_z: Single;
+  LTx, LTz: Single;
+  LXscale, LYscale: Single;
+  LDcos, LDsin: Single;
 begin
   Result := True;
-  tr_x := ADeltaX / FRACUNIT;
-  tr_y := ADeltaY / FRACUNIT;
-  tr_z := ADeltaZ / FRACUNIT;
-  dcos := viewcos / FRACUNIT;
-  dsin := viewsin / FRACUNIT;
-  tz := tr_x * dcos + tr_y * dsin;
-  xscale := projection / FRACUNIT / tz;
-  tx := tr_x * dsin - tr_y * dcos;
-  x1 := centerx + tx * xscale;
-  Result := Result and (x1 < viewwidth) and (x1 >= 0);
-  yscale := projectiony / FRACUNIT / tz;
-  y1 := centery - tr_z * yscale;
-  Result := Result and (y1 < viewheight) and (y1 >= 0);
-  x := Trunc(x1);
-  y := Trunc(y1);
+  LTr_x := ADeltaX / FRACUNIT;
+  LTr_y := ADeltaY / FRACUNIT;
+  LTr_z := ADeltaZ / FRACUNIT;
+  LDcos := AViewcos / FRACUNIT;
+  LDsin := AViewsin / FRACUNIT;
+  LTz := LTr_x * LDcos + LTr_y * LDsin;
+  LXscale := AProjection / FRACUNIT / LTz;
+  LTx := LTr_x * LDsin - LTr_y * LDcos;
+  LX1 := ACenterx + LTx * LXscale;
+  Result := Result and (LX1 < AViewwidth) and (LX1 >= 0);
+  LYscale := AProjectiony / FRACUNIT / LTz;
+  LY1 := ACentery - LTr_z * LYscale;
+  Result := Result and (LY1 < AViewheight) and (LY1 >= 0);
+  AX := Trunc(LX1);
+  AY := Trunc(LY1);
 end;
 {$ENDIF}
 
@@ -108,7 +108,7 @@ var
   LIndex: Integer;
   LDeltaX, LDeltaY, LResult, LShift: Integer;
 {$IFDEF CPUX86}
-  A, B: Single;
+  LA, LB: Single;
 {$ENDIF}
 begin
   LRandom.State := 77;
@@ -123,9 +123,9 @@ begin
       LDeltaY := Integer(LRandom.Next) div (1 shl LShift);
       LResult := TRendererX87.WallOffset(LDeltaX, LDeltaY);
 {$IFDEF CPUX86}
-      A := LDeltaX / FRACUNIT;
-      B := LDeltaY / FRACUNIT;
-      Assert.AreEqual(Integer(Round(Sqrt(A * A + B * B) * FRACUNIT)), LResult, Format('%d %d', [LDeltaX, LDeltaY]));
+      LA := LDeltaX / FRACUNIT;
+      LB := LDeltaY / FRACUNIT;
+      Assert.AreEqual(Integer(Round(Sqrt(LA * LA + LB * LB) * FRACUNIT)), LResult, Format('%d %d', [LDeltaX, LDeltaY]));
 {$ENDIF}
       LFingerprint.AddInteger(LResult);
     end;

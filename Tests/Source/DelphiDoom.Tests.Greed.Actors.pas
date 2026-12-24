@@ -126,7 +126,7 @@ end;
 
 procedure OldClear;
 var
-  i: Integer;
+  LI: Integer;
 begin
   OFirstItem.prev := nil;
   OFirstItem.next := @OLastItem;
@@ -134,16 +134,16 @@ begin
   OLastItem.next := nil;
   OFreeItem := @OItems[0];
   FillChar(OItems, SizeOf(OItems), 0);
-  for i := 0 to GREED_MAX_SPRITES - 2 do
-    OItems[i].next := @OItems[i + 1];
+  for LI := 0 to GREED_MAX_SPRITES - 2 do
+    OItems[LI].next := @OItems[LI + 1];
   OFirstElev.prev := nil;
   OFirstElev.next := @OLastElev;
   OLastElev.prev := @OFirstElev;
   OLastElev.next := nil;
   OFreeElev := @OElevs[0];
   FillChar(OElevs, SizeOf(OElevs), 0);
-  for i := 0 to GREED_MAX_ELEVATORS - 2 do
-    OElevs[i].next := @OElevs[i + 1];
+  for LI := 0 to GREED_MAX_ELEVATORS - 2 do
+    OElevs[LI].next := @OElevs[LI + 1];
 end;
 
 function OldGetItem: POldItem;
@@ -157,12 +157,12 @@ begin
   Result.prev.next := Result;
 end;
 
-procedure OldRemoveItem(const spr: POldItem);
+procedure OldRemoveItem(const ASpr: POldItem);
 begin
-  spr.next.prev := spr.prev;
-  spr.prev.next := spr.next;
-  spr.next := OFreeItem;
-  OFreeItem := spr;
+  ASpr.next.prev := ASpr.prev;
+  ASpr.prev.next := ASpr.next;
+  ASpr.next := OFreeItem;
+  OFreeItem := ASpr;
 end;
 
 function OldGetElevator: POldElev;
@@ -176,12 +176,12 @@ begin
   Result.prev.next := Result;
 end;
 
-procedure OldRemoveElevator(const e: POldElev);
+procedure OldRemoveElevator(const AE: POldElev);
 begin
-  e.next.prev := e.prev;
-  e.prev.next := e.next;
-  e.next := OFreeElev;
-  OFreeElev := e;
+  AE.next.prev := AE.prev;
+  AE.prev.next := AE.next;
+  AE.next := OFreeElev;
+  OFreeElev := AE;
 end;
 
 { a host that writes down what is asked }
@@ -226,14 +226,14 @@ end;
 procedure OldCheckElevators(const AWorld: IGreedWorld; var APlayer: TGreedPlayerRecord; var AFall: Integer;
   const ALog: TStringBuilder; ATime: Integer);
 var
-  elev_p: POldElev;
-  time: Integer;
-  floorz, newfloorz: Integer;
-  pwasonground: Boolean;
+  LElev_p: POldElev;
+  LTime: Integer;
+  LFloorz, LNewfloorz: Integer;
+  LPwasonground: Boolean;
 
-  function RFGetFloorZ(x, y: Integer): Integer;
+  function RFGetFloorZ(AX, AY: Integer): Integer;
   begin
-    Result := TGreedTerrain.FloorZ(AWorld, x, y);
+    Result := TGreedTerrain.FloorZ(AWorld, AX, AY);
   end;
 
   procedure Sound(ASpot: Integer);
@@ -242,16 +242,16 @@ var
       .Append((ASpot div 64) * GREED_FRACTILEUNIT).Append(';');
   end;
 
-  function CAddI(var a: Integer; const b: Integer): Integer;
+  function CAddI(var AA: Integer; const AB: Integer): Integer;
   begin
-    a := a + b;
-    Result := a;
+    AA := AA + AB;
+    Result := AA;
   end;
 
-  function CSubI(var a: Integer; const b: Integer): Integer;
+  function CSubI(var AA: Integer; const AB: Integer): Integer;
   begin
-    a := a - b;
-    Result := a;
+    AA := AA - AB;
+    Result := AA;
   end;
 
 const
@@ -260,91 +260,91 @@ const
   TICRATE = 70;
   FALLUNIT = FRACUNIT;
 begin
-  floorz := RFGetFloorZ(APlayer.X, APlayer.Y) + APlayer.Height;
-  pwasonground := floorz >= APlayer.Z;
-  time := ATime;
-  elev_p := OFirstElev.next;
-  while elev_p <> @OLastElev do
+  LFloorz := RFGetFloorZ(APlayer.X, APlayer.Y) + APlayer.Height;
+  LPwasonground := LFloorz >= APlayer.Z;
+  LTime := ATime;
+  LElev_p := OFirstElev.next;
+  while LElev_p <> @OLastElev do
   begin
-    while time >= elev_p.elevTimer do
+    while LTime >= LElev_p.elevTimer do
     begin
-      if elev_p.elevUp and (CAddI(elev_p.position64, FRACUNIT * elev_p.speed div MOVEDELAY) >= elev_p.ceiling * FRACUNIT) then
+      if LElev_p.elevUp and (CAddI(LElev_p.position64, FRACUNIT * LElev_p.speed div MOVEDELAY) >= LElev_p.ceiling * FRACUNIT) then
       begin
-        Sound(elev_p.mapspot);
-        elev_p.position := elev_p.ceiling;
-        elev_p.position64 := elev_p.position * FRACUNIT;
-        if elev_p.typ = getNormal then
-          elev_p.elevDown := true
-        else if (elev_p.typ <> getSwap) and (elev_p.typ <> getSecret) then
+        Sound(LElev_p.mapspot);
+        LElev_p.position := LElev_p.ceiling;
+        LElev_p.position64 := LElev_p.position * FRACUNIT;
+        if LElev_p.typ = getNormal then
+          LElev_p.elevDown := true
+        else if (LElev_p.typ <> getSwap) and (LElev_p.typ <> getSecret) then
         begin
-          if elev_p.endeval <> 0 then
-            ALog.Append('E').Append(elev_p.endeval).Append(';');
-          AWorld.SetValue(gpFloorHeight, elev_p.mapspot, Byte(elev_p.position));
-          if AWorld.GetValue(gpMapSprites, elev_p.mapspot) = 127 then
-            AWorld.SetValue(gpMapSprites, elev_p.mapspot, 0);
-          elev_p := elev_p.prev;
-          OldRemoveElevator(elev_p.next);
+          if LElev_p.endeval <> 0 then
+            ALog.Append('E').Append(LElev_p.endeval).Append(';');
+          AWorld.SetValue(gpFloorHeight, LElev_p.mapspot, Byte(LElev_p.position));
+          if AWorld.GetValue(gpMapSprites, LElev_p.mapspot) = 127 then
+            AWorld.SetValue(gpMapSprites, LElev_p.mapspot, 0);
+          LElev_p := LElev_p.prev;
+          OldRemoveElevator(LElev_p.next);
           break;
         end;
-        elev_p.elevUp := false;
-        elev_p.elevTimer := elev_p.elevTimer + 4 * TICRATE;
+        LElev_p.elevUp := false;
+        LElev_p.elevTimer := LElev_p.elevTimer + 4 * TICRATE;
       end
-      else if elev_p.elevDown and (CSubI(elev_p.position64, FRACUNIT * elev_p.speed div MOVEDELAY) <= elev_p.floor * FRACUNIT) then
+      else if LElev_p.elevDown and (CSubI(LElev_p.position64, FRACUNIT * LElev_p.speed div MOVEDELAY) <= LElev_p.floor * FRACUNIT) then
       begin
-        Sound(elev_p.mapspot);
-        elev_p.position := elev_p.floor;
-        elev_p.position64 := elev_p.position * FRACUNIT;
-        if (elev_p.typ = getNormal) or (elev_p.typ = getSecret) then
-          elev_p.elevUp := true
-        else if elev_p.typ <> getSwap then
+        Sound(LElev_p.mapspot);
+        LElev_p.position := LElev_p.floor;
+        LElev_p.position64 := LElev_p.position * FRACUNIT;
+        if (LElev_p.typ = getNormal) or (LElev_p.typ = getSecret) then
+          LElev_p.elevUp := true
+        else if LElev_p.typ <> getSwap then
         begin
-          if elev_p.endeval <> 0 then
-            ALog.Append('E').Append(elev_p.endeval).Append(';');
-          AWorld.SetValue(gpFloorHeight, elev_p.mapspot, Byte(elev_p.position));
-          if AWorld.GetValue(gpMapSprites, elev_p.mapspot) = 127 then
-            AWorld.SetValue(gpMapSprites, elev_p.mapspot, 0);
-          elev_p := elev_p.prev;
-          OldRemoveElevator(elev_p.next);
+          if LElev_p.endeval <> 0 then
+            ALog.Append('E').Append(LElev_p.endeval).Append(';');
+          AWorld.SetValue(gpFloorHeight, LElev_p.mapspot, Byte(LElev_p.position));
+          if AWorld.GetValue(gpMapSprites, LElev_p.mapspot) = 127 then
+            AWorld.SetValue(gpMapSprites, LElev_p.mapspot, 0);
+          LElev_p := LElev_p.prev;
+          OldRemoveElevator(LElev_p.next);
           break;
         end;
-        elev_p.elevDown := false;
-        elev_p.elevTimer := elev_p.elevTimer + 4 * TICRATE;
+        LElev_p.elevDown := false;
+        LElev_p.elevTimer := LElev_p.elevTimer + 4 * TICRATE;
       end
       else
-        elev_p.position := elev_p.position64 div FRACUNIT;
-      if (elev_p.typ = getSecret) and elev_p.elevUp then
+        LElev_p.position := LElev_p.position64 div FRACUNIT;
+      if (LElev_p.typ = getSecret) and LElev_p.elevUp then
       begin
-        if (APlayer.MapSpot = elev_p.mapspot) or (AWorld.GetValue(gpMapSprites, elev_p.mapspot) <> 0) then
+        if (APlayer.MapSpot = LElev_p.mapspot) or (AWorld.GetValue(gpMapSprites, LElev_p.mapspot) <> 0) then
         begin
-          elev_p.position := elev_p.floor;
-          elev_p.position64 := elev_p.position * FRACUNIT;
+          LElev_p.position := LElev_p.floor;
+          LElev_p.position64 := LElev_p.position * FRACUNIT;
         end;
       end;
-      if AWorld.GetValue(gpMapSprites, elev_p.mapspot) = 127 then
-        AWorld.SetValue(gpMapSprites, elev_p.mapspot, 0);
-      AWorld.SetValue(gpFloorHeight, elev_p.mapspot, Byte(elev_p.position));
-      elev_p.elevTimer := elev_p.elevTimer + 1;
+      if AWorld.GetValue(gpMapSprites, LElev_p.mapspot) = 127 then
+        AWorld.SetValue(gpMapSprites, LElev_p.mapspot, 0);
+      AWorld.SetValue(gpFloorHeight, LElev_p.mapspot, Byte(LElev_p.position));
+      LElev_p.elevTimer := LElev_p.elevTimer + 1;
     end;
-    elev_p := elev_p.next;
+    LElev_p := LElev_p.next;
   end;
-  if pwasonground then
+  if LPwasonground then
   begin
-    newfloorz := RFGetFloorZ(APlayer.X, APlayer.Y) + APlayer.Height;
-    if (newfloorz <> floorz) then
+    LNewfloorz := RFGetFloorZ(APlayer.X, APlayer.Y) + APlayer.Height;
+    if (LNewfloorz <> LFloorz) then
     begin
-      if APlayer.Z > newfloorz then
+      if APlayer.Z > LNewfloorz then
       begin
         if AFall >= 0 then
         begin
-          APlayer.Z := newfloorz;
+          APlayer.Z := LNewfloorz;
           AFall := 0;
         end
         else
           AFall := AFall - FALLUNIT;
       end
-      else if APlayer.Z < newfloorz then
+      else if APlayer.Z < LNewfloorz then
       begin
-        APlayer.Z := newfloorz;
+        APlayer.Z := LNewfloorz;
         AFall := 0;
       end;
     end;

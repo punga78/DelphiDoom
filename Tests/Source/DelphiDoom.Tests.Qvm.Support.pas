@@ -267,7 +267,7 @@ begin
         Exit(AMachine.Call(AArguments[1], [AArguments[2], AArguments[3]]));
       201:
         begin
-          if LMemory.ArgPtr(AArguments[1], 0) = nil then
+          if not Assigned(LMemory.ArgPtr(AArguments[1], 0)) then
             Exit(-1);
           Exit(PInteger(HostPtr(LMemory, AArguments[1], 4))^);
         end;

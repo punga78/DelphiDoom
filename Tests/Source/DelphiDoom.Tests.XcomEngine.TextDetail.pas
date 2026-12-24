@@ -243,7 +243,7 @@ begin
   NewText(100, 20, 30, 40).SetText('AB');
   FText.Blit(FBase);
   Assert.AreEqual(0, FLayers.Asked);
-  Assert.IsTrue(FText.Ink = nil);
+  Assert.IsNull(FText.Ink);
   Assert.AreEqual(0, FText.DetailScale);
   Assert.IsFalse(FText.IsInkStale);
 end;
@@ -425,7 +425,7 @@ begin
     Assert.AreEqual(0, FLayers.Layers.Count);
     Assert.AreNotEqual(0, Integer(LOther.GetPixel(1, 1)));
     // the owner of that surface can still take the characters
-    Assert.IsTrue(FText.Ink <> nil);
+    Assert.IsNotNull(FText.Ink);
     Assert.AreEqual(1, FText.Ink.Count);
   finally
     LOther.Free;
@@ -454,7 +454,7 @@ begin
   SetScale(1);
   FText.Blit(FBase);
   Assert.AreEqual(1, FLayers.Layers.Count);
-  Assert.IsTrue(FText.Ink = nil);
+  Assert.IsNull(FText.Ink);
   Assert.AreNotEqual(0, Integer(FBase.GetPixel(1, 1)));
 end;
 

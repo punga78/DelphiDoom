@@ -63,148 +63,148 @@ type
     realnumamitems: integer;
   end;
 
-procedure old_InitAutomap(var buf: TOldAutomapBuffer);
+procedure old_InitAutomap(var ABuf: TOldAutomapBuffer);
 
-procedure old_ShutDownAutomap(var buf: TOldAutomapBuffer);
+procedure old_ShutDownAutomap(var ABuf: TOldAutomapBuffer);
 
-procedure old_ClearAMBuffer(var buf: TOldAutomapBuffer; const fw, fh: integer; const cc: LongWord);
+procedure old_ClearAMBuffer(var ABuf: TOldAutomapBuffer; const AFw, AFh: integer; const ACc: LongWord);
 
-procedure old_AddAutomapLine(var buf: TOldAutomapBuffer; const x1, y1, x2, y2: integer; const cc: LongWord);
+procedure old_AddAutomapLine(var ABuf: TOldAutomapBuffer; const AX1, AY1, AX2, AY2: integer; const ACc: LongWord);
 
-procedure old_AddAutomapPatch(var buf: TOldAutomapBuffer; const x, y: integer; const lump: integer);
+procedure old_AddAutomapPatch(var ABuf: TOldAutomapBuffer; const AX, AY: integer; const ALump: integer);
 
-procedure old_AddAutomapTriangle(var buf: TOldAutomapBuffer;
-  const x1, y1, u1, v1: integer;
-  const x2, y2, u2, v2: integer;
-  const x3, y3, u3, v3: integer;
-  const cc: LongWord; const lump: integer; const sec: Pold_sector_t);
+procedure old_AddAutomapTriangle(var ABuf: TOldAutomapBuffer;
+  const AX1, AY1, AU1, AV1: integer;
+  const AX2, AY2, AU2, AV2: integer;
+  const AX3, AY3, AU3, AV3: integer;
+  const ACc: LongWord; const ALump: integer; const ASec: Pold_sector_t);
 
 implementation
 
-procedure old_InitAutomap(var buf: TOldAutomapBuffer);
+procedure old_InitAutomap(var ABuf: TOldAutomapBuffer);
 begin
-  buf.amrenderitems := nil;
-  buf.numamitems := 0;
-  buf.realnumamitems := 0;
+  ABuf.amrenderitems := nil;
+  ABuf.numamitems := 0;
+  ABuf.realnumamitems := 0;
 end;
 
-procedure old_ShutDownAutomap(var buf: TOldAutomapBuffer);
+procedure old_ShutDownAutomap(var ABuf: TOldAutomapBuffer);
 begin
-  FreeMem(buf.amrenderitems);
-  buf.amrenderitems := nil;
-  buf.numamitems := 0;
-  buf.realnumamitems := 0;
+  FreeMem(ABuf.amrenderitems);
+  ABuf.amrenderitems := nil;
+  ABuf.numamitems := 0;
+  ABuf.realnumamitems := 0;
 end;
 
-procedure old_GrowAutomapLines(var buf: TOldAutomapBuffer);
+procedure old_GrowAutomapLines(var ABuf: TOldAutomapBuffer);
 const
   GROWSTEP = 64;
 begin
-  if buf.numamitems >= buf.realnumamitems then
+  if ABuf.numamitems >= ABuf.realnumamitems then
   begin
-    ReallocMem(buf.amrenderitems, (buf.realnumamitems + GROWSTEP) * SizeOf(glamrenderitem_t));
-    buf.realnumamitems := buf.realnumamitems + GROWSTEP;
+    ReallocMem(ABuf.amrenderitems, (ABuf.realnumamitems + GROWSTEP) * SizeOf(glamrenderitem_t));
+    ABuf.realnumamitems := ABuf.realnumamitems + GROWSTEP;
   end;
 end;
 
-procedure old_ClearAMBuffer(var buf: TOldAutomapBuffer; const fw, fh: integer; const cc: LongWord);
+procedure old_ClearAMBuffer(var ABuf: TOldAutomapBuffer; const AFw, AFh: integer; const ACc: LongWord);
 var
-  l: Pglamrenderitem_t;
+  LL: Pglamrenderitem_t;
 begin
-  old_GrowAutomapLines(buf);
+  old_GrowAutomapLines(ABuf);
 
-  l := @buf.amrenderitems[buf.numamitems];
-  l.itemtype := GL_AM_QUAD;
-  l.x1 := 0;
-  l.y1 := 0;
-  l.x2 := fw;
-  l.y2 := fh;
-  l.r := ((cc shr 16) and $FF) / 255;
-  l.g := ((cc shr 8) and $FF) / 255;
-  l.b := (cc and $FF) / 255;
+  LL := @ABuf.amrenderitems[ABuf.numamitems];
+  LL.itemtype := GL_AM_QUAD;
+  LL.x1 := 0;
+  LL.y1 := 0;
+  LL.x2 := AFw;
+  LL.y2 := AFh;
+  LL.r := ((ACc shr 16) and $FF) / 255;
+  LL.g := ((ACc shr 8) and $FF) / 255;
+  LL.b := (ACc and $FF) / 255;
 
-  inc(buf.numamitems);
+  inc(ABuf.numamitems);
 end;
 
-procedure old_AddAutomapLine(var buf: TOldAutomapBuffer; const x1, y1, x2, y2: integer; const cc: LongWord);
+procedure old_AddAutomapLine(var ABuf: TOldAutomapBuffer; const AX1, AY1, AX2, AY2: integer; const ACc: LongWord);
 var
-  l: Pglamrenderitem_t;
+  LL: Pglamrenderitem_t;
 begin
-  old_GrowAutomapLines(buf);
+  old_GrowAutomapLines(ABuf);
 
-  l := @buf.amrenderitems[buf.numamitems];
-  l.itemtype := GL_AM_LINE;
-  l.x1 := x1;
-  l.y1 := y1;
-  l.x2 := x2;
-  l.y2 := y2;
-  l.r := ((cc shr 16) and $FF) / 255;
-  l.g := ((cc shr 8) and $FF) / 255;
-  l.b := (cc and $FF) / 255;
+  LL := @ABuf.amrenderitems[ABuf.numamitems];
+  LL.itemtype := GL_AM_LINE;
+  LL.x1 := AX1;
+  LL.y1 := AY1;
+  LL.x2 := AX2;
+  LL.y2 := AY2;
+  LL.r := ((ACc shr 16) and $FF) / 255;
+  LL.g := ((ACc shr 8) and $FF) / 255;
+  LL.b := (ACc and $FF) / 255;
 
-  inc(buf.numamitems);
+  inc(ABuf.numamitems);
 end;
 
-procedure old_AddAutomapPatch(var buf: TOldAutomapBuffer; const x, y: integer; const lump: integer);
+procedure old_AddAutomapPatch(var ABuf: TOldAutomapBuffer; const AX, AY: integer; const ALump: integer);
 var
-  l: Pglamrenderitem_t;
+  LL: Pglamrenderitem_t;
 begin
-  old_GrowAutomapLines(buf);
+  old_GrowAutomapLines(ABuf);
 
-  l := @buf.amrenderitems[buf.numamitems];
-  l.itemtype := GL_AM_PATCH;
-  l.x1 := x;
-  l.y1 := y;
-  l.lump := lump;
+  LL := @ABuf.amrenderitems[ABuf.numamitems];
+  LL.itemtype := GL_AM_PATCH;
+  LL.x1 := AX;
+  LL.y1 := AY;
+  LL.lump := ALump;
 
-  inc(buf.numamitems);
+  inc(ABuf.numamitems);
 end;
 
-procedure old_AddAutomapTriangle(var buf: TOldAutomapBuffer;
-  const x1, y1, u1, v1: integer;
-  const x2, y2, u2, v2: integer;
-  const x3, y3, u3, v3: integer;
-  const cc: LongWord; const lump: integer; const sec: Pold_sector_t);
+procedure old_AddAutomapTriangle(var ABuf: TOldAutomapBuffer;
+  const AX1, AY1, AU1, AV1: integer;
+  const AX2, AY2, AU2, AV2: integer;
+  const AX3, AY3, AU3, AV3: integer;
+  const ACc: LongWord; const ALump: integer; const ASec: Pold_sector_t);
 var
-  l: Pglamrenderitem_t;
+  LL: Pglamrenderitem_t;
 begin
-  old_GrowAutomapLines(buf);
+  old_GrowAutomapLines(ABuf);
 
-  l := @buf.amrenderitems[buf.numamitems];
-  l.itemtype := GL_AM_TRIANGLE;
+  LL := @ABuf.amrenderitems[ABuf.numamitems];
+  LL.itemtype := GL_AM_TRIANGLE;
 
-  l.x1 := x1;
-  l.y1 := y1;
-  l.u1 := u1 / FRACUNIT / 64;
-  l.v1 := v1 / FRACUNIT / 64;
+  LL.x1 := AX1;
+  LL.y1 := AY1;
+  LL.u1 := AU1 / FRACUNIT / 64;
+  LL.v1 := AV1 / FRACUNIT / 64;
 
-  l.x2 := x2;
-  l.y2 := y2;
-  l.u2 := u2 / FRACUNIT / 64;
-  l.v2 := v2 / FRACUNIT / 64;
+  LL.x2 := AX2;
+  LL.y2 := AY2;
+  LL.u2 := AU2 / FRACUNIT / 64;
+  LL.v2 := AV2 / FRACUNIT / 64;
 
-  l.x3 := x3;
-  l.y3 := y3;
-  l.u3 := u3 / FRACUNIT / 64;
-  l.v3 := v3 / FRACUNIT / 64;
+  LL.x3 := AX3;
+  LL.y3 := AY3;
+  LL.u3 := AU3 / FRACUNIT / 64;
+  LL.v3 := AV3 / FRACUNIT / 64;
 
-  l.r := ((cc shr 16) and $FF) / 255;
-  l.g := ((cc shr 8) and $FF) / 255;
-  l.b := (cc and $FF) / 255;
+  LL.r := ((ACc shr 16) and $FF) / 255;
+  LL.g := ((ACc shr 8) and $FF) / 255;
+  LL.b := (ACc and $FF) / 255;
 
-  l.lump := lump;
-  l.flat := sec.floorpic;
-  l.sec := sec;
+  LL.lump := ALump;
+  LL.flat := ASec.floorpic;
+  LL.sec := ASec;
 
-  l.hasangle := sec.floorangle <> 0;
-  if l.hasangle then
+  LL.hasangle := ASec.floorangle <> 0;
+  if LL.hasangle then
   begin
-    l.angle := (sec.floorangle / ANGLE_MAX) * 360.0;
-    l.anglex := sec.flooranglex / FLATUVSCALE;
-    l.angley := sec.floorangley / FLATUVSCALE;
+    LL.angle := (ASec.floorangle / ANGLE_MAX) * 360.0;
+    LL.anglex := ASec.flooranglex / FLATUVSCALE;
+    LL.angley := ASec.floorangley / FLATUVSCALE;
   end;
 
-  inc(buf.numamitems);
+  inc(ABuf.numamitems);
 end;
 
 end.

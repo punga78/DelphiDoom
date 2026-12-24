@@ -100,39 +100,39 @@ type
     procedure FastClear;
   end;
 
-function OldFindAproxColorIndex(const pal: TImagingPixels; const c: LongWord;
-  const start: integer = 0; const finish: integer = 255): integer;
+function OldFindAproxColorIndex(const APal: TImagingPixels; const AC: LongWord;
+  const AStart: integer = 0; const AFinish: integer = 255): integer;
 var
-  r, g, b: integer;
-  rc, gc, bc: integer;
-  dr, dg, db: integer;
-  i: integer;
-  cc: LongWord;
-  dist: LongWord;
-  mindist: LongWord;
+  LR, LG, LB: integer;
+  LRc, LGc, LBc: integer;
+  LDr, LDg, LDb: integer;
+  LI: integer;
+  LCc: LongWord;
+  LDist: LongWord;
+  LMindist: LongWord;
 begin
-  r := c and $FF;
-  g := (c shr 8) and $FF;
-  b := (c shr 16) and $FF;
-  result := start;
-  mindist := LongWord($ffffffff);
-  for i := start to finish do
+  LR := AC and $FF;
+  LG := (AC shr 8) and $FF;
+  LB := (AC shr 16) and $FF;
+  result := AStart;
+  LMindist := LongWord($ffffffff);
+  for LI := AStart to AFinish do
   begin
-    cc := pal[i];
-    rc := cc and $FF;
-    gc := (cc shr 8) and $FF;
-    bc := (cc shr 16) and $FF;
-    dr := r - rc;
-    dg := g - gc;
-    db := b - bc;
-    dist := dr * dr + dg * dg + db * db;
-    if dist < mindist then
+    LCc := APal[LI];
+    LRc := LCc and $FF;
+    LGc := (LCc shr 8) and $FF;
+    LBc := (LCc shr 16) and $FF;
+    LDr := LR - LRc;
+    LDg := LG - LGc;
+    LDb := LB - LBc;
+    LDist := LDr * LDr + LDg * LDg + LDb * LDb;
+    if LDist < LMindist then
     begin
-      result := i;
-      if dist = 0 then
+      result := LI;
+      if LDist = 0 then
         exit
       else
-        mindist := dist;
+        LMindist := LDist;
     end;
   end;
 end;
@@ -169,125 +169,125 @@ end;
 // W_TextureAsPatch of w_sprite.pas before issue #242, as it was: the texture is the picture colors (rows of w), the
 // default palette is pal, Z_Malloc gives a byte array and V_FindAproxColorIndex is the copy above.
 // The variable y of the for is read after the loop by flashcolumndata, as the original does.
-function OldTextureAsPatch(const colors: TImagingPixels; w, h: Integer; const pal: TImagingPixels): TBytes;
+function OldTextureAsPatch(const AColors: TImagingPixels; AW, AH: Integer; const APal: TImagingPixels): TBytes;
 var
-  m, fs: TMemoryStream;
-  patch: patchheader_t;
-  column: column_t;
-  columnofs: TList;
-  columndata: TOldByteList;
-  x, y: integer;
-  c: LongWord;
-  i: integer;
-  col: array of LongWord;
-  lastdelta: integer;
+  LM, LFs: TMemoryStream;
+  LPatch: patchheader_t;
+  LColumn: column_t;
+  LColumnofs: TList;
+  LColumndata: TOldByteList;
+  LX, LY: integer;
+  LC: LongWord;
+  LI: integer;
+  LCol: array of LongWord;
+  LLastdelta: integer;
 
   procedure flashcolumnend;
   begin
-    column.topdelta := 255;
-    column.length := 0;
-    m.Write(column, SizeOf(column_t));
+    LColumn.topdelta := 255;
+    LColumn.length := 0;
+    LM.Write(LColumn, SizeOf(column_t));
   end;
 
   procedure flashcolumndata;
   var
-    bb: byte;
-    realdelta: integer;
-    restdelta: integer;
+    LBb: byte;
+    LRealdelta: integer;
+    LRestdelta: integer;
   begin
-    if columndata.Count > 0 then
+    if LColumndata.Count > 0 then
     begin
-      realdelta := y - columndata.Count;
-      if realdelta >= 254 then
+      LRealdelta := LY - LColumndata.Count;
+      if LRealdelta >= 254 then
       begin
-        if lastdelta < 254 then
+        if LLastdelta < 254 then
         begin
-          restdelta := realdelta - 254;
-          column.topdelta := 254;
-          column.length := 0;
-          m.Write(column, SizeOf(column_t));
-          bb := 0;
-          m.Write(bb, SizeOf(bb));
-          m.Write(bb, SizeOf(bb));
+          LRestdelta := LRealdelta - 254;
+          LColumn.topdelta := 254;
+          LColumn.length := 0;
+          LM.Write(LColumn, SizeOf(column_t));
+          LBb := 0;
+          LM.Write(LBb, SizeOf(LBb));
+          LM.Write(LBb, SizeOf(LBb));
         end
         else
-          restdelta := realdelta - lastdelta;
-        while restdelta >= 255 do
+          LRestdelta := LRealdelta - LLastdelta;
+        while LRestdelta >= 255 do
         begin
-          restdelta := restdelta - 254;
-          column.topdelta := 254;
-          column.length := 0;
-          m.Write(column, SizeOf(column_t));
-          bb := 0;
-          m.Write(bb, SizeOf(bb));
-          m.Write(bb, SizeOf(bb));
+          LRestdelta := LRestdelta - 254;
+          LColumn.topdelta := 254;
+          LColumn.length := 0;
+          LM.Write(LColumn, SizeOf(column_t));
+          LBb := 0;
+          LM.Write(LBb, SizeOf(LBb));
+          LM.Write(LBb, SizeOf(LBb));
         end;
-        column.topdelta := restdelta;
+        LColumn.topdelta := LRestdelta;
       end
       else
-        column.topdelta := y - columndata.Count;
-      lastdelta := realdelta;
-      column.length := columndata.Count;
-      m.Write(column, SizeOf(column_t));
-      bb := 0;
-      m.Write(bb, SizeOf(bb));
-      m.Write(columndata.List[0], columndata.Count);
-      m.Write(bb, SizeOf(bb));
-      columndata.FastClear;
+        LColumn.topdelta := LY - LColumndata.Count;
+      LLastdelta := LRealdelta;
+      LColumn.length := LColumndata.Count;
+      LM.Write(LColumn, SizeOf(column_t));
+      LBb := 0;
+      LM.Write(LBb, SizeOf(LBb));
+      LM.Write(LColumndata.List[0], LColumndata.Count);
+      LM.Write(LBb, SizeOf(LBb));
+      LColumndata.FastClear;
     end;
   end;
 
 begin
-  m := TMemoryStream.Create;
-  fs := TMemoryStream.Create;
-  columnofs := TList.Create;
-  columndata := TOldByteList.Create;
+  LM := TMemoryStream.Create;
+  LFs := TMemoryStream.Create;
+  LColumnofs := TList.Create;
+  LColumndata := TOldByteList.Create;
   try
-    patch.width := w;
-    patch.height := h;
-    patch.leftoffset := 7;
-    patch.topoffset := 9;
-    fs.Write(patch, SizeOf(patchheader_t));
+    LPatch.width := AW;
+    LPatch.height := AH;
+    LPatch.leftoffset := 7;
+    LPatch.topoffset := 9;
+    LFs.Write(LPatch, SizeOf(patchheader_t));
 
-    SetLength(col, h);
-    for x := 0 to w - 1 do
+    SetLength(LCol, AH);
+    for LX := 0 to AW - 1 do
     begin
-      columnofs.Add(Pointer(m.Position + SizeOf(patchheader_t) + w * SizeOf(integer)));
-      columndata.FastClear;
-      for y := 0 to h - 1 do
-        col[y] := colors[y * w + x];
-      lastdelta := -1;
-      for y := 0 to h - 1 do
+      LColumnofs.Add(Pointer(LM.Position + SizeOf(patchheader_t) + AW * SizeOf(integer)));
+      LColumndata.FastClear;
+      for LY := 0 to AH - 1 do
+        LCol[LY] := AColors[LY * AW + LX];
+      LLastdelta := -1;
+      for LY := 0 to AH - 1 do
       begin
-        c := col[y];
-        if c and $FFFFFF = 0 then
+        LC := LCol[LY];
+        if LC and $FFFFFF = 0 then
         begin
           flashcolumndata;
           continue;
         end;
-        if columndata.Count = 128 then
+        if LColumndata.Count = 128 then
           flashcolumndata;
-        columndata.Add(OldFindAproxColorIndex(pal, c))
+        LColumndata.Add(OldFindAproxColorIndex(APal, LC))
       end;
       flashcolumndata;
       flashcolumnend;
     end;
 
-    for i := 0 to columnofs.Count - 1 do
+    for LI := 0 to LColumnofs.Count - 1 do
     begin
-      x := Integer(columnofs[i]);
-      fs.Write(x, SizeOf(integer));
+      LX := Integer(LColumnofs[LI]);
+      LFs.Write(LX, SizeOf(integer));
     end;
 
-    SetLength(Result, fs.Size + m.Size);
-    Move(fs.Memory^, Result[0], fs.Size);
-    if m.Size > 0 then
-      Move(m.Memory^, Result[fs.Size], m.Size);
+    SetLength(Result, LFs.Size + LM.Size);
+    Move(LFs.Memory^, Result[0], LFs.Size);
+    if LM.Size > 0 then
+      Move(LM.Memory^, Result[LFs.Size], LM.Size);
   finally
-    m.Free;
-    columnofs.Free;
-    columndata.Free;
-    fs.Free;
+    LM.Free;
+    LColumnofs.Free;
+    LColumndata.Free;
+    LFs.Free;
   end;
 end;
 

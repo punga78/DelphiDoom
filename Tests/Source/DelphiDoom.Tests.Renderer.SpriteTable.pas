@@ -198,15 +198,15 @@ var
   LFirst: Integer;
   LLast: Integer;
   // the old code, as it was
-  numspritelumps: Integer;
-  spritewidth: array of Integer;
-  spriteoffset: array of Integer;
-  spritetopoffset: array of Integer;
-  spritepresent: array of Boolean;
-  in_loop: Boolean;
-  lumpname: string;
-  width, leftoffset, topoffset: Integer;
-  i: Integer;
+  LNumspritelumps: Integer;
+  LSpritewidth: array of Integer;
+  LSpriteoffset: array of Integer;
+  LSpritetopoffset: array of Integer;
+  LSpritepresent: array of Boolean;
+  LIn_loop: Boolean;
+  LLumpname: string;
+  LWidth, LLeftoffset, LTopoffset: Integer;
+  LI: Integer;
 begin
   RandSeed := 20261116;
   for LScenario := 1 to 300 do
@@ -227,44 +227,44 @@ begin
       .Build(Range(LFirst, LLast));
 
     // the old scan
-    numspritelumps := LLast - LFirst + 1;
-    SetLength(spritewidth, numspritelumps);
-    SetLength(spriteoffset, numspritelumps);
-    SetLength(spritetopoffset, numspritelumps);
-    SetLength(spritepresent, numspritelumps);
-    in_loop := True;
-    for i := 0 to numspritelumps - 1 do
+    LNumspritelumps := LLast - LFirst + 1;
+    SetLength(LSpritewidth, LNumspritelumps);
+    SetLength(LSpriteoffset, LNumspritelumps);
+    SetLength(LSpritetopoffset, LNumspritelumps);
+    SetLength(LSpritepresent, LNumspritelumps);
+    LIn_loop := True;
+    for LI := 0 to LNumspritelumps - 1 do
     begin
-      spritewidth[i] := 0;
-      spriteoffset[i] := 0;
-      spritetopoffset[i] := 0;
-      spritepresent[i] := False;
-      lumpname := TRendererLumpRanges.LumpNameAsText(LDirectory.LumpName(LFirst + i));
-      if (lumpname = 'SS_START') or (lumpname = 'S_START') then
-        in_loop := True
-      else if (lumpname = 'SS_END') or (lumpname = 'S_END') then
-        in_loop := False
-      else if in_loop then
+      LSpritewidth[LI] := 0;
+      LSpriteoffset[LI] := 0;
+      LSpritetopoffset[LI] := 0;
+      LSpritepresent[LI] := False;
+      LLumpname := TRendererLumpRanges.LumpNameAsText(LDirectory.LumpName(LFirst + LI));
+      if (LLumpname = 'SS_START') or (LLumpname = 'S_START') then
+        LIn_loop := True
+      else if (LLumpname = 'SS_END') or (LLumpname = 'S_END') then
+        LIn_loop := False
+      else if LIn_loop then
       begin
-        LOldHeaders.Header(LFirst + i, width, leftoffset, topoffset);
-        spritewidth[i] := width * 65536;
-        spriteoffset[i] := leftoffset * 65536;
-        spritetopoffset[i] := topoffset * 65536;
-        spritepresent[i] := True;
+        LOldHeaders.Header(LFirst + LI, LWidth, LLeftoffset, LTopoffset);
+        LSpritewidth[LI] := LWidth * 65536;
+        LSpriteoffset[LI] := LLeftoffset * 65536;
+        LSpritetopoffset[LI] := LTopoffset * 65536;
+        LSpritepresent[LI] := True;
       end;
     end;
 
-    Assert.AreEqual<Integer>(numspritelumps, Length(LTable.Width), 'scenario ' + IntToStr(LScenario));
-    for i := 0 to numspritelumps - 1 do
+    Assert.AreEqual<Integer>(LNumspritelumps, Length(LTable.Width), 'scenario ' + IntToStr(LScenario));
+    for LI := 0 to LNumspritelumps - 1 do
     begin
-      Assert.AreEqual(spritewidth[i], LTable.Width[i]);
-      Assert.AreEqual(spriteoffset[i], LTable.LeftOffset[i]);
-      Assert.AreEqual(spritetopoffset[i], LTable.TopOffset[i]);
-      Assert.AreEqual(spritepresent[i], LTable.Present[i]);
+      Assert.AreEqual(LSpritewidth[LI], LTable.Width[LI]);
+      Assert.AreEqual(LSpriteoffset[LI], LTable.LeftOffset[LI]);
+      Assert.AreEqual(LSpritetopoffset[LI], LTable.TopOffset[LI]);
+      Assert.AreEqual(LSpritepresent[LI], LTable.Present[LI]);
     end;
     Assert.AreEqual<Integer>(Length(LOldHeaders.Reads), Length(LHeaders.Reads));
-    for i := 0 to High(LHeaders.Reads) do
-      Assert.AreEqual(LOldHeaders.Reads[i], LHeaders.Reads[i]);
+    for LI := 0 to High(LHeaders.Reads) do
+      Assert.AreEqual(LOldHeaders.Reads[LI], LHeaders.Reads[LI]);
   end;
 end;
 initialization

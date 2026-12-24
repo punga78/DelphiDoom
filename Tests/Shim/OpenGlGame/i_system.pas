@@ -17,47 +17,47 @@ type
   /// <summary>What I_Error does here instead of closing the program</summary>
   EShimFatalError = class(Exception);
 
-procedure I_Error(const error: string); overload;
-procedure I_Error(const error: string; const Args: array of const); overload;
-procedure I_Warning(const warning: string); overload;
-procedure I_Warning(const warning: string; const Args: array of const); overload;
-procedure I_DevWarning(const warning: string); overload;
-procedure I_DevWarning(const warning: string; const Args: array of const); overload;
+procedure I_Error(const AError: string); overload;
+procedure I_Error(const AError: string; const AArgs: array of const); overload;
+procedure I_Warning(const AWarning: string); overload;
+procedure I_Warning(const AWarning: string; const AArgs: array of const); overload;
+procedure I_DevWarning(const AWarning: string); overload;
+procedure I_DevWarning(const AWarning: string; const AArgs: array of const); overload;
 
 implementation
 
 uses
   d_delphi;
 
-procedure I_Error(const error: string);
+procedure I_Error(const AError: string);
 begin
-  ShimEvent('I_Error ' + error);
-  raise EShimFatalError.Create(error);
+  ShimEvent('I_Error ' + AError);
+  raise EShimFatalError.Create(AError);
 end;
 
-procedure I_Error(const error: string; const Args: array of const);
+procedure I_Error(const AError: string; const AArgs: array of const);
 begin
-  I_Error(Format(error, Args));
+  I_Error(Format(AError, AArgs));
 end;
 
-procedure I_Warning(const warning: string);
+procedure I_Warning(const AWarning: string);
 begin
-  ShimEvent('I_Warning ' + StringReplace(warning, #13#10, '|', [rfReplaceAll]));
+  ShimEvent('I_Warning ' + StringReplace(AWarning, #13#10, '|', [rfReplaceAll]));
 end;
 
-procedure I_Warning(const warning: string; const Args: array of const);
+procedure I_Warning(const AWarning: string; const AArgs: array of const);
 begin
-  I_Warning(Format(warning, Args));
+  I_Warning(Format(AWarning, AArgs));
 end;
 
-procedure I_DevWarning(const warning: string);
+procedure I_DevWarning(const AWarning: string);
 begin
-  ShimEvent('I_DevWarning ' + StringReplace(warning, #13#10, '|', [rfReplaceAll]));
+  ShimEvent('I_DevWarning ' + StringReplace(AWarning, #13#10, '|', [rfReplaceAll]));
 end;
 
-procedure I_DevWarning(const warning: string; const Args: array of const);
+procedure I_DevWarning(const AWarning: string; const AArgs: array of const);
 begin
-  I_DevWarning(Format(warning, Args));
+  I_DevWarning(Format(AWarning, AArgs));
 end;
 
 end.

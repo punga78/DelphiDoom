@@ -28,7 +28,7 @@ type
     [Test]
     [TestCase('Jfif', 'E0')]
     [TestCase('Adobe', 'EE')]
-    procedure TestApplicationMarkerWithoutDataIsSkipped(AMarker: string);
+    procedure TestApplicationMarkerWithoutDataIsSkipped(const AMarker: string);
     [Test]
     procedure TestApplicationMarkerWithALengthBelowTwoIsSkipped;
     [Test]
@@ -53,7 +53,7 @@ begin
     Pointer(Result), Length(Result), AInfo));
 end;
 
-procedure TTestJpegRegression.TestApplicationMarkerWithoutDataIsSkipped(AMarker: string);
+procedure TTestJpegRegression.TestApplicationMarkerWithoutDataIsSkipped(const AMarker: string);
 var
   LStream: TBytes;
   LPixels: TBytes;

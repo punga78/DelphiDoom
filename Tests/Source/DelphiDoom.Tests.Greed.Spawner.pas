@@ -591,15 +591,15 @@ begin
   Assert.AreEqual(0, FSpawnerObject.MetalCount);
 end;
 
-function SpriteRow(ASlot: Integer; const S: TGreedSprite): TSpawnRow;
+function SpriteRow(ASlot: Integer; const AText: TGreedSprite): TSpawnRow;
 begin
   Result := TSpawnRow.Create(ASlot,
-    S.Animation, S.AnimationTime, S.MoveSpeed, S.ZAdjust, S.X, S.Y, S.Z, S.LastX, S.LastY, S.BasePic, Ord(S.Rotate),
-    S.Angle, S.Angle2, S.MoveSize, Ord(S.Active), Ord(S.NoFalling), S.Intelligence, S.Bullet, S.Enraged,
-    S.MoveTime, S.ModeTime, S.ActionTime, S.ScanTime, S.FireTime, S.Heat, S.StartPic, S.MoveMode, S.StartSpot,
-    S.Damage, S.HitPoints, S.Kind, S.SpawnId, S.Score, S.MaxMove, S.Regen, S.DeathEvent, S.Height,
-    Ord(S.SpecialType), S.Scale, S.OldX, S.OldY, S.OldZ, S.OldAngle, S.OldAngle2, S.OldFloorZ, S.NewX, S.NewY,
-    S.NewZ, S.NewAngle, S.NewAngle2, S.NewFloorZ, Ord(S.Grounded));
+    AText.Animation, AText.AnimationTime, AText.MoveSpeed, AText.ZAdjust, AText.X, AText.Y, AText.Z, AText.LastX, AText.LastY, AText.BasePic, Ord(AText.Rotate),
+    AText.Angle, AText.Angle2, AText.MoveSize, Ord(AText.Active), Ord(AText.NoFalling), AText.Intelligence, AText.Bullet, AText.Enraged,
+    AText.MoveTime, AText.ModeTime, AText.ActionTime, AText.ScanTime, AText.FireTime, AText.Heat, AText.StartPic, AText.MoveMode, AText.StartSpot,
+    AText.Damage, AText.HitPoints, AText.Kind, AText.SpawnId, AText.Score, AText.MaxMove, AText.Regen, AText.DeathEvent, AText.Height,
+    Ord(AText.SpecialType), AText.Scale, AText.OldX, AText.OldY, AText.OldZ, AText.OldAngle, AText.OldAngle2, AText.OldFloorZ, AText.NewX, AText.NewY,
+    AText.NewZ, AText.NewAngle, AText.NewAngle2, AText.NewFloorZ, Ord(AText.Grounded));
 end;
 
 procedure TTestGreedSpawner.PrepareCase(const ACase: TSpawnCase; const AMap: TSpawnMap);

@@ -303,6 +303,7 @@ end;
 
 function TXcomTourWorld.Top: string;
 begin
+  // stile-ok: S14 Assigned non accetta il valore di una funzione o di una property
   if FGame.TopState = nil then
     Result := ''
   else
@@ -400,6 +401,7 @@ var
   LWidgets: TArray<TXcomWidget>;
 begin
   LWidgets := nil;
+  // stile-ok: S14 Assigned non accetta il valore di una funzione o di una property
   if FGame.TopState <> nil then
     FGame.TopState.VisitSurfaces(
       procedure(AWidget: TXcomWidget)
@@ -416,6 +418,7 @@ var
   LList: TXcomTextList;
   LRow, LColumn: Integer;
 begin
+  // stile-ok: S14 Assigned non accetta il valore di una funzione o di una property
   if FGame.TopState = nil then
     Exit('(nessuno stato)');
   LBuilder := TStringBuilder.Create;
@@ -467,6 +470,7 @@ var
   LWidget: TXcomWidget;
 begin
   Result := False;
+  // stile-ok: S14 Assigned non accetta il valore di una funzione o di una property
   if FGame.TopState = nil then
     Exit;
   for LWidget in TopWidgets do
@@ -478,6 +482,7 @@ procedure TXcomTourWorld.ClickButton(const AText: string);
 var
   LWidget: TXcomWidget;
 begin
+  // stile-ok: S14 Assigned non accetta il valore di una funzione o di una property
   if FGame.TopState <> nil then
     for LWidget in TopWidgets do
       if LWidget.Visible and (LWidget is TXcomTextButton) and SameText(TXcomTextButton(LWidget).GetText, AText) then
@@ -493,6 +498,7 @@ var
   LWidget: TXcomWidget;
 begin
   Result := False;
+  // stile-ok: S14 Assigned non accetta il valore di una funzione o di una property
   if FGame.TopState = nil then
     Exit;
   for LWidget in TopWidgets do
@@ -516,6 +522,7 @@ var
 begin
   AY := 0;
   Result := -1;
+  // stile-ok: S14 Assigned non accetta il valore di una funzione o di una property
   if FGame.TopState = nil then
     Exit;
   for LWidget in TopWidgets do
@@ -615,6 +622,7 @@ var
   LList: TXcomTextList;
   LRow: Integer;
 begin
+  // stile-ok: S14 Assigned non accetta il valore di una funzione o di una property
   if FGame.TopState <> nil then
     for LWidget in TopWidgets do
       if LWidget.Visible and (LWidget is TXcomTextList) then

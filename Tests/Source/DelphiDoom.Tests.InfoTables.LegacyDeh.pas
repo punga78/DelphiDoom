@@ -19,30 +19,30 @@ uses
   System.SysUtils,
   d_delphi;
 
-function Legacy_DEH_CStringToString(const s: string): string;
-function Legacy_DEH_StringValue(const s: string): string;
-function Legacy_DEH_AmmoType(const str: string; const ammotype_tokens: TDStringList): integer;
-function Legacy_DEH_WeaponType(const str: string; const weapontype_tokens: TDStringList): integer;
-function Legacy_DEH_PlayerClass(const str: string; const playerclass_tokens: TDStringList): integer;
+function Legacy_DEH_CStringToString(const AText: string): string;
+function Legacy_DEH_StringValue(const AText: string): string;
+function Legacy_DEH_AmmoType(const AStr: string; const AAmmotype_tokens: TDStringList): integer;
+function Legacy_DEH_WeaponType(const AStr: string; const AWeapontype_tokens: TDStringList): integer;
+function Legacy_DEH_PlayerClass(const AStr: string; const APlayerclass_tokens: TDStringList): integer;
 
 implementation
 
-function Legacy_DEH_CStringToString(const s: string): string;
+function Legacy_DEH_CStringToString(const AText: string): string;
 var
-  i, len: integer;
+  LI, LLen: integer;
 begin
   result := '';
-  if s = '' then
+  if AText = '' then
   begin
     exit;
   end;
 
-  result := s[1];
+  result := AText[1];
 
-  len := Length(s);
-  for i := 2 to len do
+  LLen := Length(AText);
+  for LI := 2 to LLen do
   begin
-    if s[i] = 'N' then
+    if AText[LI] = 'N' then
     begin
       if (Length(result) > 0) and (result[Length(result)] = '\') then
       begin
@@ -52,14 +52,14 @@ begin
       else
         result := result + 'N'
     end
-    else if s[i] = 'R' then
+    else if AText[LI] = 'R' then
     begin
       if (Length(result) > 0) and (result[Length(result)] = '\') then
         SetLength(result, Length(result) - 1)
       else
         result := result + 'R';
     end
-    else if s[i] = #10 then
+    else if AText[LI] = #10 then
     begin
       if (Length(result) > 0) and (result[Length(result)] <> #13) then
         result := result + #13#10
@@ -67,89 +67,89 @@ begin
         result := result + #10;
     end
     else
-      result := result + s[i];
+      result := result + AText[LI];
   end;
 end;
 
-function Legacy_DEH_StringValue(const s: string): string;
+function Legacy_DEH_StringValue(const AText: string): string;
 var
-  i: integer;
+  LI: integer;
 begin
   result := '';
-  for i := 1 to Length(s) do
+  for LI := 1 to Length(AText) do
   begin
-    if TDelphiRoutines.toupper(s[i]) in ['A'..'Z', '1'..'9', '0'] then
-      result := result + TDelphiRoutines.toupper(s[i]);
+    if TDelphiRoutines.toupper(AText[LI]) in ['A'..'Z', '1'..'9', '0'] then
+      result := result + TDelphiRoutines.toupper(AText[LI]);
   end;
 end;
 
-function Legacy_DEH_AmmoType(const str: string; const ammotype_tokens: TDStringList): integer;
+function Legacy_DEH_AmmoType(const AStr: string; const AAmmotype_tokens: TDStringList): integer;
 var
-  stmp: string;
+  LStmp: string;
 begin
-  if ammotype_tokens = nil then
+  if not Assigned(AAmmotype_tokens) then
   begin
-    result := TDelphiRoutines.atoi(str, -1);
+    result := TDelphiRoutines.atoi(AStr, -1);
     exit;
   end;
 
-  if TDelphiRoutines.StrIsInteger(str) then
+  if TDelphiRoutines.StrIsInteger(AStr) then
   begin
-    result := TDelphiRoutines.atoi(str, -1);
+    result := TDelphiRoutines.atoi(AStr, -1);
     exit;
   end;
 
-  stmp := TDelphiRoutines.strupper(str);
-  if not TDelphiRoutines.Pos1('AM_', stmp) then
-    stmp := stmp + 'AM_';
+  LStmp := TDelphiRoutines.strupper(AStr);
+  if not TDelphiRoutines.Pos1('AM_', LStmp) then
+    LStmp := LStmp + 'AM_';
 
-  result := ammotype_tokens.IndexOf(stmp);
+  result := AAmmotype_tokens.IndexOf(LStmp);
 end;
 
-function Legacy_DEH_WeaponType(const str: string; const weapontype_tokens: TDStringList): integer;
+function Legacy_DEH_WeaponType(const AStr: string; const AWeapontype_tokens: TDStringList): integer;
 var
-  stmp: string;
+  LStmp: string;
 begin
-  if weapontype_tokens = nil then
+  if not Assigned(AWeapontype_tokens) then
   begin
-    result := TDelphiRoutines.atoi(str, -1);
+    result := TDelphiRoutines.atoi(AStr, -1);
     exit;
   end;
 
-  if TDelphiRoutines.StrIsInteger(str) then
+  if TDelphiRoutines.StrIsInteger(AStr) then
   begin
-    result := TDelphiRoutines.atoi(str, -1);
+    result := TDelphiRoutines.atoi(AStr, -1);
     exit;
   end;
 
-  stmp := TDelphiRoutines.strupper(str);
-  if not TDelphiRoutines.Pos1('WP_', stmp) then
-    stmp := stmp + 'WP_';
+  LStmp := TDelphiRoutines.strupper(AStr);
+  if not TDelphiRoutines.Pos1('WP_', LStmp) then
+    LStmp := LStmp + 'WP_';
 
-  result := weapontype_tokens.IndexOf(stmp);
+  result := AWeapontype_tokens.IndexOf(LStmp);
 end;
 
-function Legacy_DEH_PlayerClass(const str: string; const playerclass_tokens: TDStringList): integer;
+function Legacy_DEH_PlayerClass(const AStr: string; const APlayerclass_tokens: TDStringList): integer;
 var
-  stmp: string;
+  LStmp: string;
 begin
-  if playerclass_tokens = nil then
+  if not Assigned(APlayerclass_tokens) then
   begin
-    result := TDelphiRoutines.atoi(str, -1);
+    result := TDelphiRoutines.atoi(AStr, -1);
     exit;
   end;
 
-  if TDelphiRoutines.StrIsInteger(str) then
+  if TDelphiRoutines.StrIsInteger(AStr) then
   begin
-    result := TDelphiRoutines.atoi(str, -1);
+    result := TDelphiRoutines.atoi(AStr, -1);
     exit;
   end;
 
-  stmp := TDelphiRoutines.strupper(str);
-  if not TDelphiRoutines.Pos1('PCLASS_', stmp) then
-    stmp := stmp + 'PCLASS_';
+  LStmp := TDelphiRoutines.strupper(AStr);
+  if not TDelphiRoutines.Pos1('PCLASS_', LStmp) then
+    LStmp := LStmp + 'PCLASS_';
 
-  result := playerclass_tokens.IndexOf(stmp);
+  result := APlayerclass_tokens.IndexOf(LStmp);
 end;
 
 end.

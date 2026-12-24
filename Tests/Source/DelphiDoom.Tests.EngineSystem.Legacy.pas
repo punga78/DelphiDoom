@@ -38,7 +38,7 @@ type
     Asked: TStringList;
     constructor Create(const AArguments: array of string);
     destructor Destroy; override;
-    function M_CheckParm(const check: string): integer;
+    function M_CheckParm(const ACheck: string): integer;
     procedure CheckIfDrone;
     procedure I_InitNetwork;
   end;
@@ -50,9 +50,9 @@ type
     io_lastNL: boolean;
     constructor Create;
     destructor Destroy; override;
-    procedure I_IOprintf(const s: string);
-    class function Names(const basename: string; opengl, debugfile: boolean; consoleplayer: integer;
-      cdrom: boolean; const cdworkdir: string): TLogFileSet; static;
+    procedure I_IOprintf(const AText: string);
+    class function Names(const ABasename: string; AOpengl, ADebugfile: boolean; AConsoleplayer: integer;
+      ACdrom: boolean; const ACdworkdir: string): TLogFileSet; static;
   end;
 
   /// <summary>i_mikplay.pas, with the warnings in a list and the window as a number</summary>
@@ -63,14 +63,14 @@ type
     hMainWnd: NativeUInt;
     constructor Create;
     destructor Destroy; override;
-    procedure I_Warning(const warning: string; const Args: array of const);
+    procedure I_Warning(const AWarning: string; const AArgs: array of const);
     procedure I_InitMik;
     procedure I_ShutDownMik;
-    procedure I_PlayMik(const data: pointer; const size: integer);
+    procedure I_PlayMik(const AData: pointer; const ASize: integer);
     procedure I_PauseMik;
     procedure I_ResumeMik;
     procedure I_StopMik;
-    procedure I_SetMusicVolumeMik(volume: integer);
+    procedure I_SetMusicVolumeMik(AVolume: integer);
     procedure I_ProcessMik;
   end;
 
@@ -88,13 +88,13 @@ type
     NextWindow: NativeUInt;
     constructor Create(const AMci: IMciSequencer; AFirstWindow: NativeUInt);
     destructor Destroy; override;
-    function playMIDIFile(hWndNotify: NativeUInt; lpszMIDIFileName: string; doCheckMidiMapper: boolean = false): Cardinal;
-    function restartMIDIFile(hWndNotify: NativeUInt): Cardinal;
+    function playMIDIFile(AHWndNotify: NativeUInt; const ALpszMIDIFileName: string; ADoCheckMidiMapper: boolean = false): Cardinal;
+    function restartMIDIFile(AHWndNotify: NativeUInt): Cardinal;
     procedure StopPlayingMidi;
-    procedure WindowProcNotify(successful: boolean);
-    procedure AddMidiFileToPlayList_Legacy(const MidiFile: string);
+    procedure WindowProcNotify(ASuccessful: boolean);
+    procedure AddMidiFileToPlayList_Legacy(const AMidiFile: string);
     procedure ClearMidiFilePlayList_Legacy;
-    procedure I_PlayMidi_Legacy(index: integer);
+    procedure I_PlayMidi_Legacy(AIndex: integer);
     procedure I_StopMidi_Legacy;
     procedure I_ResumeMidi_Legacy;
     procedure I_PauseMidi_Legacy;
@@ -110,7 +110,7 @@ type
     snd_uselegacymidiplayer: integer;
     uselegacymidiplayer: boolean;
     constructor Create(const AArguments: array of string);
-    function M_CheckParm(const check: string): integer;
+    function M_CheckParm(const ACheck: string): integer;
     procedure I_InitMidi;
     function I_SelectDefaultMidiDevice: LongWord;
   end;
@@ -123,7 +123,7 @@ type
     usemultithread: boolean;
     numcpus: Integer;
     Output: string;
-    procedure I_DetectCPU(const cpu: ICpuInfo; confignotfound: boolean);
+    procedure I_DetectCPU(const ACpu: ICpuInfo; AConfignotfound: boolean);
   end;
 
 implementation
@@ -164,12 +164,12 @@ begin
   inherited Destroy;
 end;
 
-function TLegacyNet.M_CheckParm(const check: string): integer;
+function TLegacyNet.M_CheckParm(const ACheck: string): integer;
 var
   LName: string;
 begin
-  Asked.Add(check);
-  LName := UpperCase(check);
+  Asked.Add(ACheck);
+  LName := UpperCase(ACheck);
   for Result := 1 to myargc - 1 do
     if myargv[Result] = LName then
       Exit;
@@ -188,17 +188,17 @@ end;
 
 procedure TLegacyNet.I_InitNetwork;
 var
-  i: integer;
-  p: integer;
-  arguments: TArray<string>;
-  nodeno: integer;
+  LI: integer;
+  LP: integer;
+  LArguments: TArray<string>;
+  LNodeno: integer;
 begin
   // set up for network
   net_ticdup := 1;
-  i := M_CheckParm('-dup');
-  if (i > 0) and (i < myargc - 1) then
+  LI := M_CheckParm('-dup');
+  if (LI > 0) and (LI < myargc - 1) then
   begin
-    net_ticdup := FirstCharOf(myargv[i + 1]) - Ord('0');
+    net_ticdup := FirstCharOf(myargv[LI + 1]) - Ord('0');
     if net_ticdup < 1 then
       net_ticdup := 1
     else if net_ticdup > 9 then
@@ -210,10 +210,10 @@ begin
   else
     net_extratics := 0;
 
-  p := M_CheckParm('-port');
-  if (p > 0) and (p < myargc - 1) then
+  LP := M_CheckParm('-port');
+  if (LP > 0) and (LP < myargc - 1) then
   begin
-    net_port := TDelphiRoutines.atoi(myargv[p + 1]);
+    net_port := TDelphiRoutines.atoi(myargv[LP + 1]);
     Output := Output + Format('Using Port %d'#13#10, [net_port]);
   end;
 
@@ -221,8 +221,8 @@ begin
 
   // parse network game options,
   //  -net <consoleplayer> <host> <host> ...
-  i := M_CheckParm('-net');
-  if i = 0 then
+  LI := M_CheckParm('-net');
+  if LI = 0 then
   begin
     // single player game
     netgame := false;
@@ -235,20 +235,20 @@ begin
   netgame := true;
 
   // parse player number and host list
-  net_consoleplayer := FirstCharOf(myargv[i + 1]) - Ord('1');
+  net_consoleplayer := FirstCharOf(myargv[LI + 1]) - Ord('1');
   Output := Output + Format('console player number: %d'#13#10, [net_consoleplayer]);
 
-  SetLength(arguments, myargc);
-  for nodeno := 0 to myargc - 1 do
-    arguments[nodeno] := myargv[nodeno];
-  net_peers := TNetNodeListParser.Parse(arguments, i + 2, net_port);
+  SetLength(LArguments, myargc);
+  for LNodeno := 0 to myargc - 1 do
+    LArguments[LNodeno] := myargv[LNodeno];
+  net_peers := TNetNodeListParser.Parse(LArguments, LI + 2, net_port);
   net_numnodes := 1 + Length(net_peers);
 
-  for nodeno := 0 to Length(net_peers) - 1 do
-    if net_peers[nodeno].IsLiteral then
-      Output := Output + Format('Node number %d address %s'#13#10, [nodeno + 1, net_peers[nodeno].Host])
+  for LNodeno := 0 to Length(net_peers) - 1 do
+    if net_peers[LNodeno].IsLiteral then
+      Output := Output + Format('Node number %d address %s'#13#10, [LNodeno + 1, net_peers[LNodeno].Host])
     else
-      Output := Output + Format('Node number %d hostname %s'#13#10, [nodeno + 1, net_peers[nodeno].Host]);
+      Output := Output + Format('Node number %d hostname %s'#13#10, [LNodeno + 1, net_peers[LNodeno].Host]);
   Output := Output + Format('Total number of players : %d'#13#10, [net_numnodes]);
 end;
 
@@ -267,20 +267,20 @@ begin
   inherited Destroy;
 end;
 
-procedure TLegacyIo.I_IOprintf(const s: string);
+procedure TLegacyIo.I_IOprintf(const AText: string);
 var
-  i: integer;
-  l: TDStringList;
-  len: integer;
+  LI: integer;
+  LL: TDStringList;
+  LLen: integer;
 begin
-  len := Length(s);
-  if len = 0 then
+  LLen := Length(AText);
+  if LLen = 0 then
     exit;
 
-  l := TDStringList.Create;
-  l.Text := s;
+  LL := TDStringList.Create;
+  LL.Text := AText;
 
-  if (len = 1) and (s[1] = #13) then
+  if (LLen = 1) and (AText[1] = #13) then
   begin
     stdoutbuffer.Add('');
     io_lastNL := true;
@@ -288,57 +288,57 @@ begin
   else
   begin
     if io_lastNL or (stdoutbuffer.Count = 0) then
-      stdoutbuffer.AddStrings(l)
+      stdoutbuffer.AddStrings(LL)
     else
     begin
       stdoutbuffer.Strings[stdoutbuffer.Count - 1] :=
-        stdoutbuffer.Strings[stdoutbuffer.Count - 1] + l.Strings[0];
-      for i := 1 to l.Count - 1 do
-        stdoutbuffer.Add(l.Strings[i]);
+        stdoutbuffer.Strings[stdoutbuffer.Count - 1] + LL.Strings[0];
+      for LI := 1 to LL.Count - 1 do
+        stdoutbuffer.Add(LL.Strings[LI]);
     end;
-    io_lastNL := s[len] = #13;
+    io_lastNL := AText[LLen] = #13;
   end;
 
-  l.Free;
+  LL.Free;
 end;
 
-class function TLegacyIo.Names(const basename: string; opengl, debugfile: boolean;
-  consoleplayer: integer; cdrom: boolean; const cdworkdir: string): TLogFileSet;
+class function TLegacyIo.Names(const ABasename: string; AOpengl, ADebugfile: boolean;
+  AConsoleplayer: integer; ACdrom: boolean; const ACdworkdir: string): TLogFileSet;
 var
-  dfilename: string;
-  efilename: string;
-  sfilename: string;
+  LDfilename: string;
+  LEfilename: string;
+  LSfilename: string;
 begin
-  if debugfile then
-    if opengl then
-      TTextFormatter.Sprintf(dfilename, 'DATA\LOGS\GL%s32_debug%d.txt', [basename, consoleplayer])
+  if ADebugfile then
+    if AOpengl then
+      TTextFormatter.Sprintf(LDfilename, 'DATA\LOGS\GL%s32_debug%d.txt', [ABasename, AConsoleplayer])
     else
-      TTextFormatter.Sprintf(dfilename, 'DATA\LOGS\%s32_debug%d.txt', [basename, consoleplayer])
+      TTextFormatter.Sprintf(LDfilename, 'DATA\LOGS\%s32_debug%d.txt', [ABasename, AConsoleplayer])
   else
-    if opengl then
-      TTextFormatter.Sprintf(dfilename, 'DATA\LOGS\GL%s32_debug.txt', [basename])
+    if AOpengl then
+      TTextFormatter.Sprintf(LDfilename, 'DATA\LOGS\GL%s32_debug.txt', [ABasename])
     else
-      TTextFormatter.Sprintf(dfilename, 'DATA\LOGS\%s32_debug.txt', [basename]);
-  if opengl then
+      TTextFormatter.Sprintf(LDfilename, 'DATA\LOGS\%s32_debug.txt', [ABasename]);
+  if AOpengl then
   begin
-    TTextFormatter.Sprintf(efilename, 'DATA\LOGS\GL%s32_stderr.txt', [basename]);
-    TTextFormatter.Sprintf(sfilename, 'DATA\LOGS\GL%s32_stdout.txt', [basename]);
+    TTextFormatter.Sprintf(LEfilename, 'DATA\LOGS\GL%s32_stderr.txt', [ABasename]);
+    TTextFormatter.Sprintf(LSfilename, 'DATA\LOGS\GL%s32_stdout.txt', [ABasename]);
   end
   else
   begin
-    TTextFormatter.Sprintf(efilename, 'DATA\LOGS\%s32_stderr.txt', [basename]);
-    TTextFormatter.Sprintf(sfilename, 'DATA\LOGS\%s32_stdout.txt', [basename]);
+    TTextFormatter.Sprintf(LEfilename, 'DATA\LOGS\%s32_stderr.txt', [ABasename]);
+    TTextFormatter.Sprintf(LSfilename, 'DATA\LOGS\%s32_stdout.txt', [ABasename]);
   end;
 
-  if cdrom then
+  if ACdrom then
   begin
-    dfilename := cdworkdir + dfilename;
-    efilename := cdworkdir + efilename;
-    sfilename := cdworkdir + sfilename;
+    LDfilename := ACdworkdir + LDfilename;
+    LEfilename := ACdworkdir + LEfilename;
+    LSfilename := ACdworkdir + LSfilename;
   end;
-  Result.DebugFile := dfilename;
-  Result.ErrorFile := efilename;
-  Result.StdoutFile := sfilename;
+  Result.DebugFile := LDfilename;
+  Result.ErrorFile := LEfilename;
+  Result.StdoutFile := LSfilename;
 end;
 
 { TLegacyMik }
@@ -356,12 +356,12 @@ begin
   inherited Destroy;
 end;
 
-procedure TLegacyMik.I_Warning(const warning: string; const Args: array of const);
+procedure TLegacyMik.I_Warning(const AWarning: string; const AArgs: array of const);
 var
-  msg: string;
+  LMsg: string;
 begin
-  TTextFormatter.Sprintf(msg, warning, Args);
-  Warnings.Add(msg);
+  TTextFormatter.Sprintf(LMsg, AWarning, AArgs);
+  Warnings.Add(LMsg);
 end;
 
 const
@@ -394,14 +394,14 @@ begin
   TMikModProvider.Release;
 end;
 
-procedure TLegacyMik.I_PlayMik(const data: pointer; const size: integer);
+procedure TLegacyMik.I_PlayMik(const AData: pointer; const ASize: integer);
 begin
   if not mik_init then
     Exit;
 
   // The tracker reads the module from memory: no temporary file
   try
-    TMikModProvider.Client.LoadFromMemory(data, size);
+    TMikModProvider.Client.LoadFromMemory(AData, ASize);
     TMikModProvider.Client.Play(True);
   except
     on E: EMikModException do
@@ -450,13 +450,13 @@ begin
   end;
 end;
 
-procedure TLegacyMik.I_SetMusicVolumeMik(volume: integer);
+procedure TLegacyMik.I_SetMusicVolumeMik(AVolume: integer);
 begin
   if not mik_init then
     Exit;
 
   try
-    TMikModProvider.Client.SetVolume(MIK_VOLUME_CONTROL[TDelphiRoutines.ibetween(volume, 1, 15)]);
+    TMikModProvider.Client.SetVolume(MIK_VOLUME_CONTROL[TDelphiRoutines.ibetween(AVolume, 1, 15)]);
   except
     on EMikModException do
       ; // Nothing is loaded yet: the volume is set when the music starts
@@ -491,32 +491,32 @@ begin
   inherited Destroy;
 end;
 
-function TLegacyMidi.playMIDIFile(hWndNotify: NativeUInt; lpszMIDIFileName: string;
-  doCheckMidiMapper: boolean): Cardinal;
+function TLegacyMidi.playMIDIFile(AHWndNotify: NativeUInt; const ALpszMIDIFileName: string;
+  ADoCheckMidiMapper: boolean): Cardinal;
 var
-  mapper: boolean;
-  newdevice: Cardinal;
+  LMapper: boolean;
+  LNewdevice: Cardinal;
 begin
   // Open the device by specifying the device and filename.
   // MCI will attempt to choose the MIDI mapper as the output port.
-  result := Mci.Open(lpszMIDIFileName, newdevice);
+  result := Mci.Open(ALpszMIDIFileName, LNewdevice);
   // Failed to open device. Don't close it; just return error.
   if result <> 0 then
     exit;
 
   // The device opened successfully; get the device ID.
-  wDeviceID := newdevice;
+  wDeviceID := LNewdevice;
 
-  if doCheckMidiMapper then
+  if ADoCheckMidiMapper then
   begin
     // Check if the output port is the MIDI mapper.
-    result := Mci.QueryMapperPort(wDeviceID, mapper);
+    result := Mci.QueryMapperPort(wDeviceID, LMapper);
     if result <> 0 then
     begin
       Mci.Close(wDeviceID);
       exit;
     end
-    else if not mapper then
+    else if not LMapper then
     // The output port is not the MIDI mapper.
     begin
       Printed := Printed + 'MIDI mapper unavailable';
@@ -528,26 +528,26 @@ begin
   // window will be notified with an MM_MCINOTIFY message when
   // playback is complete. At this time, the window procedure closes
   // the device.
-  result := Mci.Play(wDeviceID, hWndNotify);
+  result := Mci.Play(wDeviceID, AHWndNotify);
   if result > 0 then
   begin
     Mci.Close(wDeviceID);
     exit;
   end;
 
-  currentmidi := TDelphiRoutines.strupper(lpszMIDIFileName);
+  currentmidi := TDelphiRoutines.strupper(ALpszMIDIFileName);
 end;
 
-function TLegacyMidi.restartMIDIFile(hWndNotify: NativeUInt): Cardinal;
+function TLegacyMidi.restartMIDIFile(AHWndNotify: NativeUInt): Cardinal;
 begin
-  result := Mci.SeekToStart(wDeviceID, hWndNotify);
+  result := Mci.SeekToStart(wDeviceID, AHWndNotify);
   if result > 0 then
   begin
     Mci.Close(wDeviceID);
     exit;
   end;
 
-  result := Mci.Play(wDeviceID, hWndNotify);
+  result := Mci.Play(wDeviceID, AHWndNotify);
   if result > 0 then
     Mci.Close(wDeviceID);
 end;
@@ -560,41 +560,41 @@ begin
 end;
 
 // WindowProc, case MM_MCINOTIFY
-procedure TLegacyMidi.WindowProcNotify(successful: boolean);
+procedure TLegacyMidi.WindowProcNotify(ASuccessful: boolean);
 var
-  newmidi: string;
+  LNewmidi: string;
 begin
-  if successful then
+  if ASuccessful then
   begin
     if MidiID >= MidiFileNames.Count - 1 then
       MidiID := 0
     else
       inc(MidiID);
-    newmidi := TDelphiRoutines.strupper(MidiFileNames[MidiID]);
-    if newmidi = currentmidi then
+    LNewmidi := TDelphiRoutines.strupper(MidiFileNames[MidiID]);
+    if LNewmidi = currentmidi then
       restartMIDIFile(Window)
     else
     begin
       StopPlayingMidi;
-      playMIDIFile(Window, newmidi);
+      playMIDIFile(Window, LNewmidi);
     end;
   end;
 end;
 
-procedure TLegacyMidi.AddMidiFileToPlayList_Legacy(const MidiFile: string);
+procedure TLegacyMidi.AddMidiFileToPlayList_Legacy(const AMidiFile: string);
 begin
-  if MidiFileNames = nil then
+  if not Assigned(MidiFileNames) then
     MidiFileNames := TDStringList.Create;
-  MidiFileNames.Add(MidiFile);
+  MidiFileNames.Add(AMidiFile);
 end;
 
 procedure TLegacyMidi.ClearMidiFilePlayList_Legacy;
 begin
-  if MidiFileNames <> nil then
+  if Assigned(MidiFileNames) then
     MidiFileNames.Clear;
 end;
 
-procedure TLegacyMidi.I_PlayMidi_Legacy(index: integer);
+procedure TLegacyMidi.I_PlayMidi_Legacy(AIndex: integer);
 begin
   I_StopMidi_Legacy;
   if Window = 0 then
@@ -603,9 +603,9 @@ begin
     Window := NextWindow;
   end;
 
-  if (index < MidiFileNames.Count) and (index > -1) then
+  if (AIndex < MidiFileNames.Count) and (AIndex > -1) then
   begin
-    MidiID := index;
+    MidiID := AIndex;
     playMIDIFile(Window, MidiFileNames[MidiID], true);
     fIsMidiPlaying := true;
   end
@@ -662,11 +662,11 @@ begin
   snd_uselegacymidiplayer := 2;
 end;
 
-function TLegacyMidiSelection.M_CheckParm(const check: string): integer;
+function TLegacyMidiSelection.M_CheckParm(const ACheck: string): integer;
 var
   LName: string;
 begin
-  LName := UpperCase(check);
+  LName := UpperCase(ACheck);
   for Result := 1 to myargc - 1 do
     if myargv[Result] = LName then
       Exit;
@@ -686,23 +686,23 @@ end;
 
 function TLegacyMidiSelection.I_SelectDefaultMidiDevice: LongWord;
 var
-  p: integer;
+  LP: integer;
 begin
   result := $FFFFFFFF; // MIDI_MAPPER
-  p := M_CheckParm('-mididevice');
-  if (p > 0) and (p < myargc) then
-    result := TDelphiRoutines.atoui(myargv[p + 1], $FFFFFFFF);
+  LP := M_CheckParm('-mididevice');
+  if (LP > 0) and (LP < myargc) then
+    result := TDelphiRoutines.atoui(myargv[LP + 1], $FFFFFFFF);
 end;
 
 { TLegacyCpu }
 
-procedure TLegacyCpu.I_DetectCPU(const cpu: ICpuInfo; confignotfound: boolean);
+procedure TLegacyCpu.I_DetectCPU(const ACpu: ICpuInfo; AConfignotfound: boolean);
 begin
-  if cpu.HasMmx then
+  if ACpu.HasMmx then
     mmxMachine := 1
   else
     mmxMachine := 0;
-  if cpu.Has3DNow then
+  if ACpu.Has3DNow then
     AMD3DNowMachine := 1
   else
     AMD3DNowMachine := 0;
@@ -712,12 +712,12 @@ begin
   if AMD3DNowMachine <> 0 then
     Output := Output + ' AMD 3D Now! extentions detected'#13#10;
 
-  numcpus := cpu.ProcessorCount;
+  numcpus := ACpu.ProcessorCount;
 
   if numcpus > 1 then
     Output := Output + Format(' Multi-core system detected (%d CPUs)'#13#10, [numcpus]);
 
-  if confignotfound then
+  if AConfignotfound then
     usemultithread := numcpus > 1;
 
   if usemultithread then

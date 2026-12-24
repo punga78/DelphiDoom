@@ -310,7 +310,7 @@ function TDoomScriptInterpreter.VarPtr(const ADef: TDoomScriptVarDef; const ASiz
 var
   LOffset: Integer;
 begin
-  if ADef = nil then
+  if not Assigned(ADef) then
     BadOperand;
   if ADef.Initialized = diStackVariable then
   begin
@@ -338,7 +338,7 @@ end;
 function TDoomScriptInterpreter.FieldPtr(const AObject: TDoomScriptObject; const ADef: TDoomScriptVarDef;
   const ASize: Integer): PByte;
 begin
-  if ADef = nil then
+  if not Assigned(ADef) then
     BadOperand;
   Result := AObject.DataPtr(ADef.Value, ASize);
 end;
@@ -1166,7 +1166,7 @@ begin
         LeaveFunction(LStatement.A);
       OP_THREAD:
         begin
-          if (LStatement.A = nil) or (LStatement.B = nil) then
+          if (not Assigned(LStatement.A)) or (not Assigned(LStatement.B)) then
             BadOperand;
           // return the thread number to the script
           LFloat := FThread.StartThread(Self, LStatement.A.FunctionPtr, LStatement.B.Value);
@@ -1175,7 +1175,7 @@ begin
         end;
       OP_OBJTHREAD:
         begin
-          if (LStatement.B = nil) or (LStatement.C = nil) then
+          if (not Assigned(LStatement.B)) or (not Assigned(LStatement.C)) then
             BadOperand;
           LObject := GetScriptObject(LStatement.A);
           if Assigned(LObject) then
@@ -1191,19 +1191,19 @@ begin
         end;
       OP_CALL:
         begin
-          if LStatement.A = nil then
+          if not Assigned(LStatement.A) then
             BadOperand;
           EnterFunction(LStatement.A.FunctionPtr, False);
         end;
       OP_EVENTCALL:
         begin
-          if (LStatement.A = nil) or (LStatement.B = nil) then
+          if (not Assigned(LStatement.A)) or (not Assigned(LStatement.B)) then
             BadOperand;
           CallEvent(LStatement.A.FunctionPtr, LStatement.B.Value);
         end;
       OP_OBJECTCALL:
         begin
-          if (LStatement.B = nil) or (LStatement.C = nil) then
+          if (not Assigned(LStatement.B)) or (not Assigned(LStatement.C)) then
             BadOperand;
           LObject := GetScriptObject(LStatement.A);
           if Assigned(LObject) then
@@ -1218,27 +1218,27 @@ begin
         end;
       OP_SYSCALL:
         begin
-          if (LStatement.A = nil) or (LStatement.B = nil) then
+          if (not Assigned(LStatement.A)) or (not Assigned(LStatement.B)) then
             BadOperand;
           CallSysEvent(LStatement.A.FunctionPtr, LStatement.B.Value);
         end;
       OP_IFNOT:
         begin
-          if LStatement.B = nil then
+          if not Assigned(LStatement.B) then
             BadOperand;
           if PInteger(VarPtr(LStatement.A, 4))^ = 0 then
             NextInstruction(FInstructionPointer + LStatement.B.Value);
         end;
       OP_IF:
         begin
-          if LStatement.B = nil then
+          if not Assigned(LStatement.B) then
             BadOperand;
           if PInteger(VarPtr(LStatement.A, 4))^ <> 0 then
             NextInstruction(FInstructionPointer + LStatement.B.Value);
         end;
       OP_GOTO:
         begin
-          if LStatement.A = nil then
+          if not Assigned(LStatement.A) then
             BadOperand;
           NextInstruction(FInstructionPointer + LStatement.A.Value);
         end;
@@ -1455,7 +1455,7 @@ begin
       OP_NOT_ENT:
         begin
           LA := VarPtr(LStatement.A, 4);
-          PSingle(VarPtr(LStatement.C, 4))^ := Bool(FEntities.GetEntity(PInteger(LA)^) = nil);
+          PSingle(VarPtr(LStatement.C, 4))^ := Bool(not Assigned(FEntities.GetEntity(PInteger(LA)^)));
         end;
       OP_NEG_F:
         begin
@@ -1761,7 +1761,7 @@ begin
             LP := DerefPointer(LHandle, 4);
             LA := VarPtr(LStatement.A, 4);
             LObject := FEntities.GetScriptObject(PInteger(LA)^);
-            if LStatement.C = nil then
+            if not Assigned(LStatement.C) then
               BadOperand;
             // the real type of the field is in c: the type of b is a temporary of the compiler
             if (not Assigned(LObject)) or not LObject.GetTypeDef.Inherits(LStatement.C.TypeDef) then
@@ -1778,7 +1778,7 @@ begin
           LObject := FEntities.GetScriptObject(LEntity);
           if Assigned(LObject) then
           begin
-            if LStatement.B = nil then
+            if not Assigned(LStatement.B) then
               BadOperand;
             // checks the offset now, then keeps the entity and the offset as the pointer
             LObject.DataPtr(LStatement.B.Value, 0);

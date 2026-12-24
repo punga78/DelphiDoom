@@ -79,28 +79,28 @@ begin
 end;
 
 // get_cheatseq_string of m_cheat at 63a151cc (the two overloads that read an array or a string)
-function OldCheatSeqFromChars(const A: array of AnsiChar): AnsiString;
+function OldCheatSeqFromChars(const AA: array of AnsiChar): AnsiString;
 var
-  i: integer;
+  LI: integer;
 begin
   result := '';
-  i := 0;
+  LI := 0;
   repeat
-    result := result + A[i];
-    inc(i);
-  until A[i] = AnsiChar($FF);
+    result := result + AA[LI];
+    inc(LI);
+  until AA[LI] = AnsiChar($FF);
 end;
 
-function OldCheatSeqFromString(const A: AnsiString): AnsiString;
+function OldCheatSeqFromString(const AA: AnsiString): AnsiString;
 var
-  i: integer;
+  LI: integer;
 begin
   result := '';
-  i := 1;
+  LI := 1;
   repeat
-    result := result + A[i];
-    inc(i);
-  until A[i] = AnsiChar($FF);
+    result := result + AA[LI];
+    inc(LI);
+  until AA[LI] = AnsiChar($FF);
 end;
 
 // random sequences with the end mark somewhere after the first byte (what the games give)

@@ -87,51 +87,51 @@ begin
     Result := -Result;
 end;
 
-function SameBits(const A, B: Double): Boolean;
+function SameBits(const AA, AB: Double): Boolean;
 begin
-  Result := PUInt64(@A)^ = PUInt64(@B)^;
+  Result := PUInt64(@AA)^ = PUInt64(@AB)^;
 end;
 
-function SameBitsSingle(const A, B: Single): Boolean;
+function SameBitsSingle(const AA, AB: Single): Boolean;
 begin
-  Result := PCardinal(@A)^ = PCardinal(@B)^;
+  Result := PCardinal(@AA)^ = PCardinal(@AB)^;
 end;
 
 {$IFDEF CPUX86}
 // R_SlopesCalcSSPoint of r_slopes.pas, as it is for the 32 bit renderer
-procedure NativeProjectPoint(const wx, wy, wz, viewx, viewy, viewz, projection, projectiony, centerx, centery: Integer;
-  const dviewsin, dviewcos: Double; var x, y, z: Double);
+procedure NativeProjectPoint(const AWx, AWy, AWz, AViewx, AViewy, AViewz, AProjection, AProjectiony, ACenterx, ACentery: Integer;
+  const ADviewsin, ADviewcos: Double; var AX, AY, AZ: Double);
 var
-  x1, y1: Double;
-  tr_x: Double;
-  tr_y: Double;
-  tr_z: Double;
-  tx: Double;
-  tz: Double;
-  xscale: Double;
-  yscale: Double;
-  dcos, dsin: Double;
+  LX1, LY1: Double;
+  LTr_x: Double;
+  LTr_y: Double;
+  LTr_z: Double;
+  LTx: Double;
+  LTz: Double;
+  LXscale: Double;
+  LYscale: Double;
+  LDcos, LDsin: Double;
 begin
-  tr_x := (wx - viewx) / FRACUNIT;
-  tr_y := (wy - viewy) / FRACUNIT;
-  tr_z := (wz - viewz) / FRACUNIT;
-  dcos := dviewcos;
-  dsin := dviewsin;
+  LTr_x := (AWx - AViewx) / FRACUNIT;
+  LTr_y := (AWy - AViewy) / FRACUNIT;
+  LTr_z := (AWz - AViewz) / FRACUNIT;
+  LDcos := ADviewcos;
+  LDsin := ADviewsin;
 
-  tz := 1.0 / (tr_x * dcos + tr_y * dsin);
+  LTz := 1.0 / (LTr_x * LDcos + LTr_y * LDsin);
 
-  z := projection * tz;
-  xscale := z / FRACUNIT;
+  AZ := AProjection * LTz;
+  LXscale := AZ / FRACUNIT;
 
-  tx := tr_x * dsin - tr_y * dcos;
+  LTx := LTr_x * LDsin - LTr_y * LDcos;
 
-  x1 := centerx + tx * xscale;
+  LX1 := ACenterx + LTx * LXscale;
 
-  yscale := projectiony / FRACUNIT * tz;
-  y1 := centery - tr_z * yscale;
+  LYscale := AProjectiony / FRACUNIT * LTz;
+  LY1 := ACentery - LTr_z * LYscale;
 
-  x := x1;
-  y := y1;
+  AX := LX1;
+  AY := LY1;
 end;
 {$ENDIF}
 

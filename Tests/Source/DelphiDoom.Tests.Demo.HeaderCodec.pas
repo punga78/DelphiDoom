@@ -137,7 +137,7 @@ end;
 
 procedure OldDoom_ReadBody;
 var
-  i: Integer;
+  LI: Integer;
 begin
   demo_p := @demo_p[1];
 
@@ -202,16 +202,16 @@ begin
   consoleplayer := demo_p[0];
   demo_p := @demo_p[1];
 
-  for i := 0 to MAXPLAYERS - 1 do
+  for LI := 0 to MAXPLAYERS - 1 do
   begin
-    playeringame[i] := demo_p[0] <> 0;
+    playeringame[LI] := demo_p[0] <> 0;
     demo_p := @demo_p[1];
   end;
 end;
 
 procedure OldHeretic_ReadBody;
 var
-  i: Integer;
+  LI: Integer;
 begin
   demo_p := @demo_p[1];
 
@@ -250,16 +250,16 @@ begin
   consoleplayer := demo_p[0];
   demo_p := @demo_p[1];
 
-  for i := 0 to MAXPLAYERS - 1 do
+  for LI := 0 to MAXPLAYERS - 1 do
   begin
-    playeringame[i] := demo_p[0] <> 0;
+    playeringame[LI] := demo_p[0] <> 0;
     demo_p := @demo_p[1];
   end;
 end;
 
 procedure OldHexen_ReadBody;
 var
-  i: Integer;
+  LI: Integer;
 begin
   demo_p := @demo_p[1];
 
@@ -300,16 +300,16 @@ begin
   consoleplayer := demo_p[0];
   demo_p := @demo_p[1];
 
-  for i := 0 to MAXPLAYERS - 1 do
+  for LI := 0 to MAXPLAYERS - 1 do
   begin
-    playeringame[i] := demo_p[0] <> 0;
+    playeringame[LI] := demo_p[0] <> 0;
     demo_p := @demo_p[1];
   end;
 end;
 
 procedure OldStrife_ReadBody;
 var
-  i: Integer;
+  LI: Integer;
 begin
   demo_p := @demo_p[1];
 
@@ -342,16 +342,16 @@ begin
   consoleplayer := demo_p[0];
   demo_p := @demo_p[1];
 
-  for i := 0 to MAXPLAYERS - 1 do
+  for LI := 0 to MAXPLAYERS - 1 do
   begin
-    playeringame[i] := demo_p[0] <> 0;
+    playeringame[LI] := demo_p[0] <> 0;
     demo_p := @demo_p[1];
   end;
 end;
 
 procedure OldDoom_BeginRecording(const ADemoHeader: Integer);
 var
-  i: Integer;
+  LI: Integer;
 begin
   PInteger(demo_p)^ := ADemoHeader;
   demo_p := @demo_p[4];
@@ -399,9 +399,9 @@ begin
   demo_p[0] := consoleplayer;
   demo_p := @demo_p[1];
 
-  for i := 0 to MAXPLAYERS - 1 do
+  for LI := 0 to MAXPLAYERS - 1 do
   begin
-    demo_p[0] := intval(playeringame[i]);
+    demo_p[0] := intval(playeringame[LI]);
     demo_p := @demo_p[1];
   end;
 end;
@@ -409,7 +409,7 @@ end;
 // Heretic and Hexen: the same bytes, the magic is the only difference
 procedure OldHeretic_BeginRecording(const ADemoHeader: Integer);
 var
-  i: Integer;
+  LI: Integer;
 begin
   PInteger(demo_p)^ := ADemoHeader;
   demo_p := @demo_p[4];
@@ -450,16 +450,16 @@ begin
   demo_p[0] := consoleplayer;
   demo_p := @demo_p[1];
 
-  for i := 0 to MAXPLAYERS - 1 do
+  for LI := 0 to MAXPLAYERS - 1 do
   begin
-    demo_p[0] := intval(playeringame[i]);
+    demo_p[0] := intval(playeringame[LI]);
     demo_p := @demo_p[1];
   end;
 end;
 
 procedure OldStrife_BeginRecording(const ADemoHeader: Integer);
 var
-  i: Integer;
+  LI: Integer;
 begin
   PInteger(demo_p)^ := ADemoHeader;
   demo_p := @demo_p[4];
@@ -497,9 +497,9 @@ begin
   demo_p[0] := consoleplayer;
   demo_p := @demo_p[1];
 
-  for i := 0 to MAXPLAYERS - 1 do
+  for LI := 0 to MAXPLAYERS - 1 do
   begin
-    demo_p[0] := intval(playeringame[i]);
+    demo_p[0] := intval(playeringame[LI]);
     demo_p := @demo_p[1];
   end;
 end;

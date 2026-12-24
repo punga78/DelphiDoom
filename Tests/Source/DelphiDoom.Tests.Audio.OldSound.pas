@@ -72,57 +72,57 @@ type
     ConsolePlayerMo: Pointer;
     /// <summary>The channels that S_StopChannel was called for, in order</summary>
     Stopped: TArray<Integer>;
-    function FixedMul(a, b: Integer): Integer;
-    procedure S_StopChannel(cnum: Integer);
-    function S_AdjustSoundParams(listener: POldMobj; source: POldMobj; vol: PInteger;
-      sep: PInteger; pitch: PInteger): Boolean;
-    function S_GetChannel(origin: Pointer; sfxinfo: POldSfxInfo): Integer;
+    function FixedMul(AA, AB: Integer): Integer;
+    procedure S_StopChannel(ACnum: Integer);
+    function S_AdjustSoundParams(AListener: POldMobj; ASource: POldMobj; AVol: PInteger;
+      ASep: PInteger; APitch: PInteger): Boolean;
+    function S_GetChannel(AOrigin: Pointer; ASfxinfo: POldSfxInfo): Integer;
     /// <summary>pitch := pitch + 8 - (M_Random and 15) with its limits</summary>
-    function PitchSaw(pitch, random: Integer): Integer;
+    function PitchSaw(APitch, ARandom: Integer): Integer;
     /// <summary>pitch := pitch + 16 - (M_Random and 31) with its limits</summary>
-    function PitchOther(pitch, random: Integer): Integer;
+    function PitchOther(APitch, ARandom: Integer): Integer;
   end;
 
 implementation
 
 { TOldSound }
 
-function TOldSound.FixedMul(a, b: Integer): Integer;
+function TOldSound.FixedMul(AA, AB: Integer): Integer;
 var
   LProduct: Int64;
 begin
   // the asm of m_fixed (imul, shrd 16): the floor of the product divided by 65536
-  LProduct := Int64(a) * Int64(b);
+  LProduct := Int64(AA) * Int64(AB);
   if LProduct >= 0 then
     Result := Integer(LProduct div OLD_FRACUNIT)
   else
     Result := Integer(-((-LProduct + (OLD_FRACUNIT - 1)) div OLD_FRACUNIT));
 end;
 
-procedure TOldSound.S_StopChannel(cnum: Integer);
+procedure TOldSound.S_StopChannel(ACnum: Integer);
 begin
-  if channels[cnum].sfxinfo <> nil then
+  if Assigned(channels[ACnum].sfxinfo) then
   begin
     SetLength(Stopped, Length(Stopped) + 1);
-    Stopped[High(Stopped)] := cnum;
-    channels[cnum].sfxinfo.usefulness := channels[cnum].sfxinfo.usefulness - 1;
-    channels[cnum].sfxinfo := nil;
+    Stopped[High(Stopped)] := ACnum;
+    channels[ACnum].sfxinfo.usefulness := channels[ACnum].sfxinfo.usefulness - 1;
+    channels[ACnum].sfxinfo := nil;
   end;
 end;
 
-function TOldSound.S_AdjustSoundParams(listener: POldMobj; source: POldMobj; vol: PInteger;
-  sep: PInteger; pitch: PInteger): Boolean;
+function TOldSound.S_AdjustSoundParams(AListener: POldMobj; ASource: POldMobj; AVol: PInteger;
+  ASep: PInteger; APitch: PInteger): Boolean;
 var
-  approx_dist: Integer;
-  adx: Integer;
-  ady: Integer;
-  ad: Integer;
-  angle: Cardinal;
-  langle: Cardinal;
-  clipped: Boolean;
+  LApprox_dist: Integer;
+  LAdx: Integer;
+  LAdy: Integer;
+  LAd: Integer;
+  LSoundAngle: Cardinal;
+  LLangle: Cardinal;
+  LClipped: Boolean;
 begin
   // haleyjd 08/12/04: we cannot adjust a sound for a NULL listener
-  if listener = nil then
+  if not Assigned(AListener) then
   begin
     result := true;
     exit;
@@ -130,138 +130,138 @@ begin
 
   // calculate the distance to sound origin
   //  and clip it if necessary
-  adx := abs(listener.x - source.x);
-  ady := abs(listener.y - source.y);
+  LAdx := abs(AListener.x - ASource.x);
+  LAdy := abs(AListener.y - ASource.y);
 
-  if adx < ady then
-    ad := adx
+  if LAdx < LAdy then
+    LAd := LAdx
   else
-    ad := ady;
+    LAd := LAdy;
   // From _GG1_ p.428. Appox. eucledian distance fast.
-  approx_dist := adx + ady - ad div 2;
+  LApprox_dist := LAdx + LAdy - LAd div 2;
 
   // killough 11/98: handle zero-distance as special case
-  if approx_dist = 0 then
+  if LApprox_dist = 0 then
   begin
-    sep^ := OLD_NORM_SEP;
-    vol^ := snd_SfxVolume;
-    result := vol^ > 0;
+    ASep^ := OLD_NORM_SEP;
+    AVol^ := snd_SfxVolume;
+    result := AVol^ > 0;
     exit;
   end;
 
   case Game of
     osgDoom:
-      clipped := ((gamemap <> 8) or not NeedsCompatibilityMode) and
-        (approx_dist > OLD_S_CLIPPING_DIST);
+      LClipped := ((gamemap <> 8) or not NeedsCompatibilityMode) and
+        (LApprox_dist > OLD_S_CLIPPING_DIST);
     osgHeretic:
-      clipped := (gamemap <> 8) and
-        (approx_dist > OLD_S_CLIPPING_DIST);
+      LClipped := (gamemap <> 8) and
+        (LApprox_dist > OLD_S_CLIPPING_DIST);
   else
-    clipped := approx_dist > OLD_S_CLIPPING_DIST;
+    LClipped := LApprox_dist > OLD_S_CLIPPING_DIST;
   end;
-  if clipped then
+  if LClipped then
   begin
     result := false;
     exit;
   end;
 
   // angle of source to listener
-  angle := R_PointToAngle2(listener.x, listener.y, source.x, source.y);
+  LSoundAngle := R_PointToAngle2(AListener.x, AListener.y, ASource.x, ASource.y);
 
-  langle := listener.angle + listener.viewangle;
-  if angle > langle then
-    angle := angle - langle
+  LLangle := AListener.angle + AListener.viewangle;
+  if LSoundAngle > LLangle then
+    LSoundAngle := LSoundAngle - LLangle
   else
-    angle := angle + ($ffffffff - langle);
+    LSoundAngle := LSoundAngle + ($ffffffff - LLangle);
 
-  angle := angle shr OLD_ANGLETOFINESHIFT;
+  LSoundAngle := LSoundAngle shr OLD_ANGLETOFINESHIFT;
 
   // stereo separation
-  sep^ := OLD_NORM_SEP - (FixedMul(OLD_S_STEREO_SWING, finesine[angle]) div OLD_FRACUNIT);
+  ASep^ := OLD_NORM_SEP - (FixedMul(OLD_S_STEREO_SWING, finesine[LSoundAngle]) div OLD_FRACUNIT);
 
   // volume calculation
-  if approx_dist < OLD_S_CLOSE_DIST then
+  if LApprox_dist < OLD_S_CLOSE_DIST then
   begin
-    vol^ := snd_SfxVolume;
+    AVol^ := snd_SfxVolume;
   end
   else if ((Game = osgDoom) and (gamemap = 8) and NeedsCompatibilityMode) or
     ((Game = osgHeretic) and (gamemap = 8)) then
   begin
-    if approx_dist > OLD_S_CLIPPING_DIST then
-      approx_dist := OLD_S_CLIPPING_DIST;
+    if LApprox_dist > OLD_S_CLIPPING_DIST then
+      LApprox_dist := OLD_S_CLIPPING_DIST;
 
-    vol^ := 15 + ((snd_SfxVolume - 15) *
-      ((OLD_S_CLIPPING_DIST - approx_dist) div OLD_FRACUNIT)) div OLD_S_ATTENUATOR;
+    AVol^ := 15 + ((snd_SfxVolume - 15) *
+      ((OLD_S_CLIPPING_DIST - LApprox_dist) div OLD_FRACUNIT)) div OLD_S_ATTENUATOR;
   end
   else
   begin
     // distance effect
-    vol^ := (snd_SfxVolume * ((OLD_S_CLIPPING_DIST - approx_dist) div OLD_FRACUNIT)) div
+    AVol^ := (snd_SfxVolume * ((OLD_S_CLIPPING_DIST - LApprox_dist) div OLD_FRACUNIT)) div
               OLD_S_ATTENUATOR;
   end;
 
-  result := vol^ > 0;
+  result := AVol^ > 0;
 end;
 
-function TOldSound.S_GetChannel(origin: Pointer; sfxinfo: POldSfxInfo): Integer;
+function TOldSound.S_GetChannel(AOrigin: Pointer; ASfxinfo: POldSfxInfo): Integer;
 var
   // channel number to use
-  cnum: integer;
-  listener: pointer;
+  LCnum: integer;
+  LListener: pointer;
 begin
   // Find an open channel
-  cnum := 0;
-  while cnum < numChannels do
+  LCnum := 0;
+  while LCnum < numChannels do
   begin
-    if channels[cnum].sfxinfo = nil then
+    if not Assigned(channels[LCnum].sfxinfo) then
       break
-    else if (origin <> nil) and (channels[cnum].origin = origin) then
+    else if (Assigned(AOrigin)) and (channels[LCnum].origin = AOrigin) then
     begin
-      S_StopChannel(cnum);
+      S_StopChannel(LCnum);
       break;
     end;
-    inc(cnum);
+    inc(LCnum);
   end;
 
   // None available
-  if cnum = numChannels then
+  if LCnum = numChannels then
   begin
     // Look for lower priority
-    cnum := 0;
-    while cnum < numChannels do
+    LCnum := 0;
+    while LCnum < numChannels do
     begin
-      if channels[cnum].sfxinfo.priority > sfxinfo.priority then
+      if channels[LCnum].sfxinfo.priority > ASfxinfo.priority then
         break;
-      inc(cnum);
+      inc(LCnum);
     end;
 
-    if cnum = numChannels then
+    if LCnum = numChannels then
     begin
-      cnum := 0;
-      while cnum < numChannels do
+      LCnum := 0;
+      while LCnum < numChannels do
       begin
-        if channels[cnum].sfxinfo.priority = sfxinfo.priority then
+        if channels[LCnum].sfxinfo.priority = ASfxinfo.priority then
           break;
-        inc(cnum);
+        inc(LCnum);
       end;
     end;
 
-    if cnum = numChannels then
+    if LCnum = numChannels then
     begin
-      listener := ConsolePlayerMo;
-      if (origin = listener) or (origin = nil) then
+      LListener := ConsolePlayerMo;
+      if (AOrigin = LListener) or (not Assigned(AOrigin)) then
       begin
-        cnum := 0;
-        while cnum < numChannels do
+        LCnum := 0;
+        while LCnum < numChannels do
         begin
-          if (channels[cnum].origin <> nil) and (channels[cnum].origin <> listener) then
+          if (Assigned(channels[LCnum].origin)) and (channels[LCnum].origin <> LListener) then
             break;
-          inc(cnum);
+          inc(LCnum);
         end;
       end;
     end;
 
-    if cnum = numChannels then
+    if LCnum = numChannels then
     begin
       // FUCK!  No lower priority.  Sorry, Charlie.
       result := -1;
@@ -270,37 +270,37 @@ begin
     else
     begin
       // Otherwise, kick out lower priority.
-      S_StopChannel(cnum);
+      S_StopChannel(LCnum);
     end;
   end;
 
   // channel is decided to be cnum.
-  channels[cnum].sfxinfo := sfxinfo;
-  channels[cnum].origin := origin;
+  channels[LCnum].sfxinfo := ASfxinfo;
+  channels[LCnum].origin := AOrigin;
 
-  result := cnum;
+  result := LCnum;
 end;
 
-function TOldSound.PitchSaw(pitch, random: Integer): Integer;
+function TOldSound.PitchSaw(APitch, ARandom: Integer): Integer;
 begin
-  pitch := pitch + 8 - (random and 15);
+  APitch := APitch + 8 - (ARandom and 15);
 
-  if pitch < 0 then
-    pitch := 0
-  else if pitch > 255 then
-    pitch := 255;
-  Result := pitch;
+  if APitch < 0 then
+    APitch := 0
+  else if APitch > 255 then
+    APitch := 255;
+  Result := APitch;
 end;
 
-function TOldSound.PitchOther(pitch, random: Integer): Integer;
+function TOldSound.PitchOther(APitch, ARandom: Integer): Integer;
 begin
-  pitch := pitch + 16 - (random and 31);
+  APitch := APitch + 16 - (ARandom and 31);
 
-  if pitch < 0 then
-    pitch := 0
-  else if pitch > 255 then
-    pitch := 255;
-  Result := pitch;
+  if APitch < 0 then
+    APitch := 0
+  else if APitch > 255 then
+    APitch := 255;
+  Result := APitch;
 end;
 
 end.

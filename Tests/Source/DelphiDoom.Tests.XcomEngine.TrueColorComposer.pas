@@ -269,7 +269,7 @@ end;
 procedure TTestXcomTrueColorComposer.SenzaCompositoreLoSchermoNonDovrebbeAvereStratiDiDettaglio;
 begin
   FScreen := TXcomScreen.Create(FOptions, FDeviceRef);
-  Assert.IsTrue(FScreen.DetailLayers = nil);
+  Assert.IsNull(FScreen.DetailLayers);
 end;
 
 procedure TTestXcomTrueColorComposer.LaScalaDiDettaglioDovrebbeEssereInteraESenzaBande(ADisplayWidth,

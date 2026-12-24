@@ -97,38 +97,38 @@ var
   OldHighestFloorSurrounding: fixed_t;
 
 /// <summary>T_MovePlane for the old code and for the test of the new one: the library step</summary>
-function OldCeilingMovePlane(sector: Psector_t; speed: fixed_t; dest: fixed_t;
-  crush: boolean; floorOrCeiling: integer; direction: integer): result_e;
+function OldCeilingMovePlane(ASector: Psector_t; ASpeed: fixed_t; ADest: fixed_t;
+  ACrush: boolean; AFloorOrCeiling: integer; ADirection: integer): result_e;
 /// <summary>A line of the log, as S_StartSound of the old code writes it</summary>
-procedure OldCeilingLogSound(sound: Integer);
+procedure OldCeilingLogSound(ASound: Integer);
 /// <summary>A line of the log, as P_RemoveActiveCeiling of the old code writes it</summary>
 procedure OldCeilingLogRemove;
 
 /// <summary>T_MoveCeiling of Doom and of Strife</summary>
-procedure OldDoomMoveCeiling(ceiling: Pceiling_t);
+procedure OldDoomMoveCeiling(ACeiling: Pceiling_t);
 /// <summary>The case of EV_DoCeiling of Doom on a new ceiling (crush already false)</summary>
-procedure OldDoomSpawnCeiling(ceiling: Pceiling_t; sec: Psector_t; _type: ceiling_e);
+procedure OldDoomSpawnCeiling(ACeiling: Pceiling_t; ASec: Psector_t; AType: ceiling_e);
 /// <summary>The case of EV_DoCeiling of Strife on a new ceiling (crush already false)</summary>
-procedure OldStrifeSpawnCeiling(ceiling: Pceiling_t; sec: Psector_t; _type: ceiling_e);
+procedure OldStrifeSpawnCeiling(ACeiling: Pceiling_t; ASec: Psector_t; AType: ceiling_e);
 /// <summary>The head of EV_DoCeiling of Doom and of Strife: 1 if the line wakes up its stopped ceilings</summary>
-function OldDoomWakesUp(_type: ceiling_e): Boolean;
+function OldDoomWakesUp(AType: ceiling_e): Boolean;
 
 implementation
 
 uses
   System.SysUtils, DelphiDoom.Thinkers.Plane.Mover;
 
-function OldCeilingMovePlane(sector: Psector_t; speed: fixed_t; dest: fixed_t;
-  crush: boolean; floorOrCeiling: integer; direction: integer): result_e;
+function OldCeilingMovePlane(ASector: Psector_t; ASpeed: fixed_t; ADest: fixed_t;
+  ACrush: boolean; AFloorOrCeiling: integer; ADirection: integer): result_e;
 var
   LResult: TPlaneMoveResult;
 begin
-  if floorOrCeiling = 1 then
-    LResult := TPlaneMover.Move(sector.ceilingheight, sector.floorheight, speed, dest, crush,
-      TPlaneKind.Ceiling, direction, OldCeilingRules, OldCeilingHost, sector)
+  if AFloorOrCeiling = 1 then
+    LResult := TPlaneMover.Move(ASector.ceilingheight, ASector.floorheight, ASpeed, ADest, ACrush,
+      TPlaneKind.Ceiling, ADirection, OldCeilingRules, OldCeilingHost, ASector)
   else
-    LResult := TPlaneMover.Move(sector.floorheight, sector.ceilingheight, speed, dest, crush,
-      TPlaneKind.Floor, direction, OldCeilingRules, OldCeilingHost, sector);
+    LResult := TPlaneMover.Move(ASector.floorheight, ASector.ceilingheight, ASpeed, ADest, ACrush,
+      TPlaneKind.Floor, ADirection, OldCeilingRules, OldCeilingHost, ASector);
   case LResult of
     TPlaneMoveResult.Crushed:
       Result := crushed;
@@ -139,9 +139,9 @@ begin
   end;
 end;
 
-procedure OldCeilingLogSound(sound: Integer);
+procedure OldCeilingLogSound(ASound: Integer);
 begin
-  OldCeilingLog := OldCeilingLog + 'S' + IntToStr(sound) + ';';
+  OldCeilingLog := OldCeilingLog + 'S' + IntToStr(ASound) + ';';
 end;
 
 procedure OldCeilingLogRemove;
@@ -149,18 +149,18 @@ begin
   OldCeilingLog := OldCeilingLog + 'R;';
 end;
 
-function T_MovePlane(sector: Psector_t; speed: fixed_t; dest: fixed_t;
-  crush: boolean; floorOrCeiling: integer; direction: integer): result_e;
+function T_MovePlane(ASector: Psector_t; ASpeed: fixed_t; ADest: fixed_t;
+  ACrush: boolean; AFloorOrCeiling: integer; ADirection: integer): result_e;
 begin
-  Result := OldCeilingMovePlane(sector, speed, dest, crush, floorOrCeiling, direction);
+  Result := OldCeilingMovePlane(ASector, ASpeed, ADest, ACrush, AFloorOrCeiling, ADirection);
 end;
 
-procedure S_StartSound(origin: Pointer; sound: Integer);
+procedure S_StartSound(AOrigin: Pointer; ASound: Integer);
 begin
-  OldCeilingLogSound(sound);
+  OldCeilingLogSound(ASound);
 end;
 
-procedure P_RemoveActiveCeiling(c: Pceiling_t);
+procedure P_RemoveActiveCeiling(AC: Pceiling_t);
 begin
   OldCeilingLogRemove;
 end;
@@ -170,26 +170,26 @@ begin
   Result := OldCeilingLevelTime;
 end;
 
-function P_FindHighestCeilingSurrounding(sec: Psector_t): fixed_t;
+function P_FindHighestCeilingSurrounding(ASec: Psector_t): fixed_t;
 begin
   Result := OldHighestCeilingSurrounding;
 end;
 
-function P_FindLowestCeilingSurrounding(sec: Psector_t): fixed_t;
+function P_FindLowestCeilingSurrounding(ASec: Psector_t): fixed_t;
 begin
   Result := OldLowestCeilingSurrounding;
 end;
 
-function P_FindHighestFloorSurrounding(sec: Psector_t): fixed_t;
+function P_FindHighestFloorSurrounding(ASec: Psector_t): fixed_t;
 begin
   Result := OldHighestFloorSurrounding;
 end;
 
-procedure OldDoomMoveCeiling(ceiling: Pceiling_t);
+procedure OldDoomMoveCeiling(ACeiling: Pceiling_t);
 var
-  res: result_e;
+  LRes: result_e;
 begin
-  case ceiling.direction of
+  case ACeiling.direction of
     0:
     // IN STASIS
       begin
@@ -197,92 +197,92 @@ begin
     1:
     // UP
       begin
-        res := T_MovePlane(ceiling.sector,
-          ceiling.speed,
-          ceiling.topheight,
-          false, 1, ceiling.direction);
+        LRes := T_MovePlane(ACeiling.sector,
+          ACeiling.speed,
+          ACeiling.topheight,
+          false, 1, ACeiling.direction);
 
         if leveltime and 7 = 0 then
         begin
-          if (ceiling._type <> silentCrushAndRaise) and
-             (ceiling._type <> genSilentCrusher) then
-            S_StartSound(@ceiling.sector.soundorg, Ord(sfx_stnmov));
+          if (ACeiling._type <> silentCrushAndRaise) and
+             (ACeiling._type <> genSilentCrusher) then
+            S_StartSound(@ACeiling.sector.soundorg, Ord(sfx_stnmov));
         end;
 
-        if res = pastdest then
+        if LRes = pastdest then
         begin
-          case ceiling._type of
+          case ACeiling._type of
             raiseToHighest,
             genCeiling:
-              P_RemoveActiveCeiling(ceiling);
+              P_RemoveActiveCeiling(ACeiling);
             genCeilingChgT,
             genCeilingChg0,
             genCeilingChg:
               begin
-                if ceiling._type <> genCeilingChg then
+                if ACeiling._type <> genCeilingChg then
                 begin
-                  ceiling.sector.special := ceiling.newspecial;
+                  ACeiling.sector.special := ACeiling.newspecial;
                   //jff 3/14/98 transfer old special field as well
-                  ceiling.sector.oldspecial := ceiling.oldspecial;
+                  ACeiling.sector.oldspecial := ACeiling.oldspecial;
                 end;
-                ceiling.sector.ceilingpic := ceiling.texture;
-                P_RemoveActiveCeiling(ceiling);
+                ACeiling.sector.ceilingpic := ACeiling.texture;
+                P_RemoveActiveCeiling(ACeiling);
               end;
 
             silentCrushAndRaise:
               begin
-                S_StartSound(@ceiling.sector.soundorg, Ord(sfx_pstop));
-                ceiling.direction := -1;
+                S_StartSound(@ACeiling.sector.soundorg, Ord(sfx_pstop));
+                ACeiling.direction := -1;
               end;
             fastCrushAndRaise,
             crushAndRaise,
             genSilentCrusher,
             genCrusher:
-              ceiling.direction := -1;
+              ACeiling.direction := -1;
           end;
         end;
       end;
    -1:
     // DOWN
       begin
-        res := T_MovePlane(ceiling.sector,
-          ceiling.speed,
-          ceiling.bottomheight,
-          ceiling.crush, 1, ceiling.direction);
+        LRes := T_MovePlane(ACeiling.sector,
+          ACeiling.speed,
+          ACeiling.bottomheight,
+          ACeiling.crush, 1, ACeiling.direction);
 
         if leveltime and 7 = 0 then
         begin
-          if (ceiling._type <> silentCrushAndRaise) and
-             (ceiling._type <> genSilentCrusher) then
-            S_StartSound(@ceiling.sector.soundorg, Ord(sfx_stnmov));
+          if (ACeiling._type <> silentCrushAndRaise) and
+             (ACeiling._type <> genSilentCrusher) then
+            S_StartSound(@ACeiling.sector.soundorg, Ord(sfx_stnmov));
         end;
 
-        if res = pastdest then
+        if LRes = pastdest then
         begin
-          case ceiling._type of
+          case ACeiling._type of
           // 02/09/98 jff change slow crushers' speed back to normal
           // start back up
             genSilentCrusher,
             genCrusher:
               begin
-                if ceiling.oldspeed < CEILSPEED * 3 then
-                  ceiling.speed := ceiling.oldspeed;
-                ceiling.direction := 1; //jff 2/22/98 make it go back up!
+                if ACeiling.oldspeed < CEILSPEED * 3 then
+                  ACeiling.speed := ACeiling.oldspeed;
+                ACeiling.direction := 1; //jff 2/22/98 make it go back up!
               end;
             silentCrushAndRaise:
               begin
-                S_StartSound(@ceiling.sector.soundorg, Ord(sfx_pstop));
-                ceiling.speed := CEILSPEED;
-                ceiling.direction := 1;
+                S_StartSound(@ACeiling.sector.soundorg, Ord(sfx_pstop));
+                ACeiling.speed := CEILSPEED;
+                ACeiling.direction := 1;
               end;
             crushAndRaise:
               begin
-                ceiling.speed := CEILSPEED;
-                ceiling.direction := 1;
+                ACeiling.speed := CEILSPEED;
+                ACeiling.direction := 1;
               end;
             fastCrushAndRaise:
               begin
-                ceiling.direction := 1;
+                ACeiling.direction := 1;
               end;
           // in the of ceiling mover/changer, change the texture
           // then remove the active ceiling
@@ -290,37 +290,37 @@ begin
             genCeilingChg0,
             genCeilingChg:
               begin
-                if ceiling._type <> genCeilingChg then
+                if ACeiling._type <> genCeilingChg then
                 begin
-                  ceiling.sector.special := ceiling.newspecial;
+                  ACeiling.sector.special := ACeiling.newspecial;
                   //jff add to fix bug in special transfers from changes
-                  ceiling.sector.oldspecial := ceiling.oldspecial;
+                  ACeiling.sector.oldspecial := ACeiling.oldspecial;
                 end;
-                ceiling.sector.ceilingpic := ceiling.texture;
-                P_RemoveActiveCeiling(ceiling);
+                ACeiling.sector.ceilingpic := ACeiling.texture;
+                P_RemoveActiveCeiling(ACeiling);
               end;
             lowerAndCrush,
             lowerToFloor,
             lowerToLowest,
             lowerToMaxFloor,
             genCeiling:
-              P_RemoveActiveCeiling(ceiling);
+              P_RemoveActiveCeiling(ACeiling);
           end;
         end
         else // ( res <> pastdest )
         begin
-          if res = crushed then
+          if LRes = crushed then
           begin
-            case ceiling._type of
+            case ACeiling._type of
             //jff 02/08/98 slow down slow crushers on obstacle
               genCrusher,
               genSilentCrusher:
-                if ceiling.oldspeed < CEILSPEED * 3 then
-                  ceiling.speed := CEILSPEED div 8;
+                if ACeiling.oldspeed < CEILSPEED * 3 then
+                  ACeiling.speed := CEILSPEED div 8;
               silentCrushAndRaise,
               crushAndRaise,
               lowerAndCrush:
-                ceiling.speed := CEILSPEED div 8;
+                ACeiling.speed := CEILSPEED div 8;
             end;
           end;
         end;
@@ -328,72 +328,72 @@ begin
   end;
 end;
 
-procedure OldDoomSpawnCeiling(ceiling: Pceiling_t; sec: Psector_t; _type: ceiling_e);
+procedure OldDoomSpawnCeiling(ACeiling: Pceiling_t; ASec: Psector_t; AType: ceiling_e);
 begin
-    case _type of
+    case AType of
       fastCrushAndRaise:
         begin
-          ceiling.crush := true;
-          ceiling.topheight := sec.ceilingheight;
-          ceiling.bottomheight := sec.floorheight + (8 * FRACUNIT);
-          ceiling.direction := -1;
-          ceiling.speed := CEILSPEED * 2;
+          ACeiling.crush := true;
+          ACeiling.topheight := ASec.ceilingheight;
+          ACeiling.bottomheight := ASec.floorheight + (8 * FRACUNIT);
+          ACeiling.direction := -1;
+          ACeiling.speed := CEILSPEED * 2;
         end;
 
       silentCrushAndRaise,
       crushAndRaise:
         begin
-          ceiling.crush := true;
-          ceiling.topheight := sec.ceilingheight;
-          ceiling.bottomheight := sec.floorheight;
-          ceiling.bottomheight := ceiling.bottomheight + 8 * FRACUNIT;
-          ceiling.direction := -1;
-          ceiling.speed := CEILSPEED;
+          ACeiling.crush := true;
+          ACeiling.topheight := ASec.ceilingheight;
+          ACeiling.bottomheight := ASec.floorheight;
+          ACeiling.bottomheight := ACeiling.bottomheight + 8 * FRACUNIT;
+          ACeiling.direction := -1;
+          ACeiling.speed := CEILSPEED;
         end;
       lowerAndCrush,
       lowerToFloor:
         begin
-          ceiling.bottomheight := sec.floorheight;
-          if _type <> lowerToFloor then
-            ceiling.bottomheight := ceiling.bottomheight + 8 * FRACUNIT;
-          ceiling.direction := -1;
-          ceiling.speed := CEILSPEED;
+          ACeiling.bottomheight := ASec.floorheight;
+          if AType <> lowerToFloor then
+            ACeiling.bottomheight := ACeiling.bottomheight + 8 * FRACUNIT;
+          ACeiling.direction := -1;
+          ACeiling.speed := CEILSPEED;
         end;
 
       raiseToHighest:
         begin
-          ceiling.topheight := P_FindHighestCeilingSurrounding(sec);
-          ceiling.direction := 1;
-          ceiling.speed := CEILSPEED;
+          ACeiling.topheight := P_FindHighestCeilingSurrounding(ASec);
+          ACeiling.direction := 1;
+          ACeiling.speed := CEILSPEED;
         end;
 
       lowerToLowest:
         begin
-          ceiling.bottomheight := P_FindLowestCeilingSurrounding(sec);
-          ceiling.direction := -1;
-          ceiling.speed := CEILSPEED;
+          ACeiling.bottomheight := P_FindLowestCeilingSurrounding(ASec);
+          ACeiling.direction := -1;
+          ACeiling.speed := CEILSPEED;
         end;
 
       lowerToMaxFloor:
         begin
-          ceiling.bottomheight := P_FindHighestFloorSurrounding(sec);
-          ceiling.direction := -1;
-          ceiling.speed := CEILSPEED;
+          ACeiling.bottomheight := P_FindHighestFloorSurrounding(ASec);
+          ACeiling.direction := -1;
+          ACeiling.speed := CEILSPEED;
         end;
     end;
 end;
 
-procedure OldStrifeSpawnCeiling(ceiling: Pceiling_t; sec: Psector_t; _type: ceiling_e);
+procedure OldStrifeSpawnCeiling(ACeiling: Pceiling_t; ASec: Psector_t; AType: ceiling_e);
 begin
-    case _type of
+    case AType of
       fastCrushAndRaise:
         begin
           // [STRIFE]: Speed of fast crushers increased by 2x!
-          ceiling.crush := true;
-          ceiling.topheight := sec.ceilingheight;
-          ceiling.bottomheight := sec.floorheight + (8 * FRACUNIT);
-          ceiling.direction := -1;
-          ceiling.speed := CEILSPEED * 4; // [STRIFE]
+          ACeiling.crush := true;
+          ACeiling.topheight := ASec.ceilingheight;
+          ACeiling.bottomheight := ASec.floorheight + (8 * FRACUNIT);
+          ACeiling.direction := -1;
+          ACeiling.speed := CEILSPEED * 4; // [STRIFE]
         end;
 
       lowerAndCrush:
@@ -401,58 +401,58 @@ begin
           // [STRIFE] lowerAndCrush doesn't seem to have crushed in DOOM,
           // but it was certainly made to do so in Strife! It is also
           // changed to lower all the way to the floor.
-          ceiling.crush := true;
-          ceiling.direction := -1;
-          ceiling.speed := CEILSPEED;
-          ceiling.bottomheight := sec.floorheight;
+          ACeiling.crush := true;
+          ACeiling.direction := -1;
+          ACeiling.speed := CEILSPEED;
+          ACeiling.bottomheight := ASec.floorheight;
         end;
 
       silentCrushAndRaise,
       crushAndRaise:
         begin
-          ceiling.topheight := sec.ceilingheight;
-          ceiling.bottomheight := sec.floorheight;
-          if _type <> lowerToFloor then
-            ceiling.bottomheight := ceiling.bottomheight + 8 * FRACUNIT;
-          ceiling.direction := -1;
-          ceiling.speed := CEILSPEED;
+          ACeiling.topheight := ASec.ceilingheight;
+          ACeiling.bottomheight := ASec.floorheight;
+          if AType <> lowerToFloor then
+            ACeiling.bottomheight := ACeiling.bottomheight + 8 * FRACUNIT;
+          ACeiling.direction := -1;
+          ACeiling.speed := CEILSPEED;
         end;
       lowerToFloor:
         begin
-          ceiling.bottomheight := sec.floorheight;
-          if _type <> lowerToFloor then
-            ceiling.bottomheight := ceiling.bottomheight + 8 * FRACUNIT;
-          ceiling.direction := -1;
-          ceiling.speed := CEILSPEED;
+          ACeiling.bottomheight := ASec.floorheight;
+          if AType <> lowerToFloor then
+            ACeiling.bottomheight := ACeiling.bottomheight + 8 * FRACUNIT;
+          ACeiling.direction := -1;
+          ACeiling.speed := CEILSPEED;
         end;
 
       raiseToHighest:
         begin
-          ceiling.topheight := P_FindHighestCeilingSurrounding(sec);
-          ceiling.direction := 1;
-          ceiling.speed := CEILSPEED;
+          ACeiling.topheight := P_FindHighestCeilingSurrounding(ASec);
+          ACeiling.direction := 1;
+          ACeiling.speed := CEILSPEED;
         end;
 
       lowerToLowest:
         begin
-          ceiling.bottomheight := P_FindLowestCeilingSurrounding(sec);
-          ceiling.direction := -1;
-          ceiling.speed := CEILSPEED;
+          ACeiling.bottomheight := P_FindLowestCeilingSurrounding(ASec);
+          ACeiling.direction := -1;
+          ACeiling.speed := CEILSPEED;
         end;
 
       lowerToMaxFloor:
         begin
-          ceiling.bottomheight := P_FindHighestFloorSurrounding(sec);
-          ceiling.direction := -1;
-          ceiling.speed := CEILSPEED;
+          ACeiling.bottomheight := P_FindHighestFloorSurrounding(ASec);
+          ACeiling.direction := -1;
+          ACeiling.speed := CEILSPEED;
         end;
     end;
 end;
 
-function OldDoomWakesUp(_type: ceiling_e): Boolean;
+function OldDoomWakesUp(AType: ceiling_e): Boolean;
 begin
   // Reactivate in-stasis ceilings...for certain types.
-  case _type of
+  case AType of
     fastCrushAndRaise,
     silentCrushAndRaise,
     crushAndRaise:

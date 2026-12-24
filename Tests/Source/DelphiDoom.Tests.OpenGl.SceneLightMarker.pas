@@ -151,72 +151,72 @@ end;
 var
   GOldCache: IDynLightRenderCache;
 
-procedure OldMarkDShadow(sprite: PGLSprite);
+procedure OldMarkDShadow(ASprite: PGLSprite);
 var
-  olddlitems: integer;
-  dx, dy, dz: single;
-  xdist, ydist, zdist: single;
-  psl: Pdlsortitem_t;
+  LOlddlitems: integer;
+  LDx, LDy, LDz: single;
+  LXdist, LYdist, LZdist: single;
+  LPsl: Pdlsortitem_t;
 begin
-  xdist := TGlDefsState.camera.position[0] - sprite.x;
-  ydist := TGlDefsState.camera.position[1] - sprite.y;
-  zdist := TGlDefsState.camera.position[2] - sprite.z;
+  LXdist := TGlDefsState.camera.position[0] - ASprite.x;
+  LYdist := TGlDefsState.camera.position[1] - ASprite.y;
+  LZdist := TGlDefsState.camera.position[2] - ASprite.z;
 
   if TRendererDynLights.numdlitems >= TRendererDynLights.realdlitems then
   begin
-    olddlitems := TRendererDynLights.realdlitems;
+    LOlddlitems := TRendererDynLights.realdlitems;
     TRendererDynLights.realdlitems := TRendererDynLights.numdlitems + 32;
-    realloc(pointer(TRendererDynLights.dlbuffer), olddlitems * SizeOf(dlsortitem_t), TRendererDynLights.realdlitems * SizeOf(dlsortitem_t));
+    realloc(pointer(TRendererDynLights.dlbuffer), LOlddlitems * SizeOf(dlsortitem_t), TRendererDynLights.realdlitems * SizeOf(dlsortitem_t));
   end;
 
-  psl := @TRendererDynLights.dlbuffer[TRendererDynLights.numdlitems];
-  psl.l := gld_GetDynamicShadow(sprite.mo.info.radius div FRACUNIT);
-  dx := xdist;
-  dy := ydist;
-  dz := zdist;
-  psl.squaredist := dx * dx + dy * dy + dz * dz;
-  psl.x := sprite.x;
-  psl.y := sprite.mo.floorz / MAP_SCALE;
-  psl.z := sprite.z;
+  LPsl := @TRendererDynLights.dlbuffer[TRendererDynLights.numdlitems];
+  LPsl.l := gld_GetDynamicShadow(ASprite.mo.info.radius div FRACUNIT);
+  LDx := LXdist;
+  LDy := LYdist;
+  LDz := LZdist;
+  LPsl.squaredist := LDx * LDx + LDy * LDy + LDz * LDz;
+  LPsl.x := ASprite.x;
+  LPsl.y := ASprite.mo.floorz / MAP_SCALE;
+  LPsl.z := ASprite.z;
   inc(TRendererDynLights.numdlitems);
 end;
 
-procedure OldMarkDLights(sprite: PGLSprite);
+procedure OldMarkDLights(ASprite: PGLSprite);
 var
-  olddlitems: integer;
-  l: PGLDRenderLight;
-  i: integer;
-  dx, dy, dz: single;
-  xdist, ydist, zdist: single;
-  psl: Pdlsortitem_t;
+  LOlddlitems: integer;
+  LL: PGLDRenderLight;
+  LI: integer;
+  LDx, LDy, LDz: single;
+  LXdist, LYdist, LZdist: single;
+  LPsl: Pdlsortitem_t;
 begin
-  if sprite.dlights = nil then
+  if not Assigned(ASprite.dlights) then
     exit;
 
-  xdist := TGlDefsState.camera.position[0] - sprite.x;
-  ydist := TGlDefsState.camera.position[1] - sprite.y;
-  zdist := TGlDefsState.camera.position[2] - sprite.z;
+  LXdist := TGlDefsState.camera.position[0] - ASprite.x;
+  LYdist := TGlDefsState.camera.position[1] - ASprite.y;
+  LZdist := TGlDefsState.camera.position[2] - ASprite.z;
 
-  for i := 0 to sprite.dlights.Count - 1 do
-    if sprite.dlights[i].num1 = sprite.mo._type then
+  for LI := 0 to ASprite.dlights.Count - 1 do
+    if ASprite.dlights[LI].num1 = ASprite.mo._type then
     begin
-      l := GOldCache.GetLight(sprite.dlights[i].num2, TTickState.LevelTime);
+      LL := GOldCache.GetLight(ASprite.dlights[LI].num2, TTickState.LevelTime);
       if TRendererDynLights.numdlitems >= TRendererDynLights.realdlitems then
       begin
-        olddlitems := TRendererDynLights.realdlitems;
+        LOlddlitems := TRendererDynLights.realdlitems;
         TRendererDynLights.realdlitems := TRendererDynLights.numdlitems + 32;
-        realloc(pointer(TRendererDynLights.dlbuffer), olddlitems * SizeOf(dlsortitem_t), TRendererDynLights.realdlitems * SizeOf(dlsortitem_t));
+        realloc(pointer(TRendererDynLights.dlbuffer), LOlddlitems * SizeOf(dlsortitem_t), TRendererDynLights.realdlitems * SizeOf(dlsortitem_t));
       end;
 
-      psl := @TRendererDynLights.dlbuffer[TRendererDynLights.numdlitems];
-      psl.l := l;
-      dx := xdist - l.x;
-      dy := ydist - l.y;
-      dz := zdist - l.z;
-      psl.squaredist := dx * dx + dy * dy + dz * dz;
-      psl.x := sprite.x + l.x;
-      psl.y := sprite.y + l.y;
-      psl.z := sprite.z + l.z;
+      LPsl := @TRendererDynLights.dlbuffer[TRendererDynLights.numdlitems];
+      LPsl.l := LL;
+      LDx := LXdist - LL.x;
+      LDy := LYdist - LL.y;
+      LDz := LZdist - LL.z;
+      LPsl.squaredist := LDx * LDx + LDy * LDy + LDz * LDz;
+      LPsl.x := ASprite.x + LL.x;
+      LPsl.y := ASprite.y + LL.y;
+      LPsl.z := ASprite.z + LL.z;
       inc(TRendererDynLights.numdlitems);
     end;
 end;
@@ -256,7 +256,7 @@ end;
 
 procedure TTestOpenGlSceneLightMarker.ResetBuffer;
 begin
-  if TRendererDynLights.dlbuffer <> nil then
+  if Assigned(TRendererDynLights.dlbuffer) then
     FreeMem(TRendererDynLights.dlbuffer);
   TRendererDynLights.dlbuffer := nil;
   TRendererDynLights.numdlitems := 0;

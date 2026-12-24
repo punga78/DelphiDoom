@@ -33,22 +33,22 @@ uses
   DelphiDoom.Udmf.Apply.PlaneMath;
 
 // the code of calc_slope_plane of the engine, as it was before the port
-procedure OldCalcSlopePlane(const x1, y1, z1, x2, y2, z2, x3, y3, z3: Single;
-  out fa, fb, fc, fd: Single);
+procedure OldCalcSlopePlane(const AX1, AY1, AZ1, AX2, AY2, AZ2, AX3, AY3, AZ3: Single;
+  out AFa, AFb, AFc, AFd: Single);
 var
-  a1, b1, c1: Single;
-  a2, b2, c2: Single;
+  LA1, LB1, LC1: Single;
+  LA2, LB2, LC2: Single;
 begin
-  a1 := x2 - x1;
-  b1 := y2 - y1;
-  c1 := z2 - z1;
-  a2 := x3 - x1;
-  b2 := y3 - y1;
-  c2 := z3 - z1;
-  fa := b1 * c2 - b2 * c1;
-  fb := a2 * c1 - a1 * c2;
-  fc := a1 * b2 - b1 * a2;
-  fd := (- fa * x1 - fb * y1 - fc * z1);
+  LA1 := AX2 - AX1;
+  LB1 := AY2 - AY1;
+  LC1 := AZ2 - AZ1;
+  LA2 := AX3 - AX1;
+  LB2 := AY3 - AY1;
+  LC2 := AZ3 - AZ1;
+  AFa := LB1 * LC2 - LB2 * LC1;
+  AFb := LA2 * LC1 - LA1 * LC2;
+  AFc := LA1 * LB2 - LB1 * LA2;
+  AFd := (- AFa * AX1 - AFb * AY1 - AFc * AZ1);
 end;
 
 { TTestUdmfPlaneMath }

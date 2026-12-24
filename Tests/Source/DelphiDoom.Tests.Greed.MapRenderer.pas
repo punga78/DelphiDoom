@@ -19,7 +19,7 @@ type
   private
     FRenderer: IGreedMapRenderer;
     FImage: TGreedImage;
-    function Pixel(X, Y: Integer): Integer;
+    function Pixel(AX, AY: Integer): Integer;
     function MapWith(const AEdit: TProc<TBytes, TBytes, TBytes>): IGreedMap;
   public
     [Setup]
@@ -76,9 +76,9 @@ begin
   Result := TGreedMap.Create(LBytes);
 end;
 
-function TTestGreedMapRenderer.Pixel(X, Y: Integer): Integer;
+function TTestGreedMapRenderer.Pixel(AX, AY: Integer): Integer;
 begin
-  Result := FImage.Pixels[Y * FImage.Width + X];
+  Result := FImage.Pixels[AY * FImage.Width + AX];
 end;
 
 procedure TTestGreedMapRenderer.Setup;

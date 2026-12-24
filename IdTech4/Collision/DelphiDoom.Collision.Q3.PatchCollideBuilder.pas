@@ -48,7 +48,7 @@ type
     FGrid: TQ3PatchGrid;
     FGridPlanes: TGridPlanes;
     function GridPlaneAt(AColumn, ARow, ATriangle: Integer): Integer; inline;
-    class function PlaneFromPoints(out APlane: TQ3PatchPlane; const A, B, C: TQ3Vec3): Boolean; static;
+    class function PlaneFromPoints(out APlane: TQ3PatchPlane; const AA, AB, AC: TQ3Vec3): Boolean; static;
     class function PlaneEqual(const AExisting: TQ3PatchPlane; const APlane: TQ3PatchPlaneValue;
       out AFlipped: Boolean): Boolean; static;
     class procedure SnapVector(var ANormal: TQ3Vec3); static;
@@ -148,22 +148,22 @@ begin
   Result := FGridPlanes[(AColumn * Q3_MAX_GRID_SIZE + ARow) * 2 + ATriangle];
 end;
 
-class function TQ3PatchCollideBuilder.PlaneFromPoints(out APlane: TQ3PatchPlane; const A, B, C: TQ3Vec3): Boolean;
+class function TQ3PatchCollideBuilder.PlaneFromPoints(out APlane: TQ3PatchPlane; const AA, AB, AC: TQ3Vec3): Boolean;
 var
   LD1: TQ3Vec3;
   LD2: TQ3Vec3;
   LNormal: TQ3Vec3;
 begin
   APlane := Default(TQ3PatchPlane);
-  LD1 := TQ3VectorMath.Subtract(B, A);
-  LD2 := TQ3VectorMath.Subtract(C, A);
+  LD1 := TQ3VectorMath.Subtract(AB, AA);
+  LD2 := TQ3VectorMath.Subtract(AC, AA);
   LNormal := TQ3VectorMath.Cross(LD2, LD1);
   if TQ3VectorMath.Normalize(LNormal) = 0 then
     Exit(False);
   APlane.Plane[0] := LNormal[0];
   APlane.Plane[1] := LNormal[1];
   APlane.Plane[2] := LNormal[2];
-  APlane.Plane[3] := TQ3Math.Dot(A, LNormal);
+  APlane.Plane[3] := TQ3Math.Dot(AA, LNormal);
   Result := True;
 end;
 

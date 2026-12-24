@@ -230,19 +230,19 @@ var
   LIntf: IRendererSubsectorLocator;
   LGrid: TRendererSubsectorGrid;
   // the old code, as it was
-  i, j: Integer;
-  pvx, pvy: Integer;
-  minx, miny, maxx, maxy: Int64;
-  width, height: Int64;
-  size: Integer;
-  map_max_bound: Integer;
-  tmp: Integer;
-  hitcnt: Integer;
-  ss1, ss2: Integer;
-  oldcells: array of Integer;
-  function Incl(const x, y: Integer): Integer;
+  LI, LJ: Integer;
+  LPvx, LPvy: Integer;
+  LMinx, LMiny, LMaxx, LMaxy: Int64;
+  LWidth, LHeight: Int64;
+  LSize: Integer;
+  LMap_max_bound: Integer;
+  LTmp: Integer;
+  LHitcnt: Integer;
+  LSs1, LSs2: Integer;
+  LOldcells: array of Integer;
+  function Incl(const AX, AY: Integer): Integer;
   begin
-    Result := LLocator.Locate(x, y);
+    Result := LLocator.Locate(AX, AY);
   end;
 begin
   RandSeed := 20261116;
@@ -264,71 +264,71 @@ begin
     LGrid := FBuilder.Build(LVertexX, LVertexY, LIntf);
 
     // old R_PrecalcPointInSubSector
-    pvx := LVertexX[0];
-    pvy := LVertexY[0];
-    minx := pvx;
-    miny := pvy;
-    maxx := pvx;
-    maxy := pvy;
-    for i := 1 to LVertexCount - 1 do
+    LPvx := LVertexX[0];
+    LPvy := LVertexY[0];
+    LMinx := LPvx;
+    LMiny := LPvy;
+    LMaxx := LPvx;
+    LMaxy := LPvy;
+    for LI := 1 to LVertexCount - 1 do
     begin
-      pvx := LVertexX[i];
-      pvy := LVertexY[i];
-      if pvx < minx then
-        minx := pvx
-      else if pvx > maxx then
-        maxx := pvx;
-      if pvy < miny then
-        miny := pvy
-      else if pvy > maxy then
-        maxy := pvy;
+      LPvx := LVertexX[LI];
+      LPvy := LVertexY[LI];
+      if LPvx < LMinx then
+        LMinx := LPvx
+      else if LPvx > LMaxx then
+        LMaxx := LPvx;
+      if LPvy < LMiny then
+        LMiny := LPvy
+      else if LPvy > LMaxy then
+        LMaxy := LPvy;
     end;
-    map_max_bound := Abs(Integer(minx div FRACUNIT));
-    tmp := Abs(Integer(maxx div FRACUNIT));
-    if tmp > map_max_bound then
-      map_max_bound := tmp;
-    tmp := Abs(Integer(miny div FRACUNIT));
-    if tmp > map_max_bound then
-      map_max_bound := tmp;
-    tmp := Abs(Integer(maxy div FRACUNIT));
-    if tmp > map_max_bound then
-      map_max_bound := tmp;
-    width := (maxx - minx) div CELL + 1;
-    height := (maxy - miny) div CELL + 1;
-    size := width * height;
-    SetLength(oldcells, size);
-    for i := 0 to size - 1 do
-      oldcells[i] := -1;
-    hitcnt := 0;
-    for i := 0 to width - 1 do
-      for j := 0 to height - 1 do
+    LMap_max_bound := Abs(Integer(LMinx div FRACUNIT));
+    LTmp := Abs(Integer(LMaxx div FRACUNIT));
+    if LTmp > LMap_max_bound then
+      LMap_max_bound := LTmp;
+    LTmp := Abs(Integer(LMiny div FRACUNIT));
+    if LTmp > LMap_max_bound then
+      LMap_max_bound := LTmp;
+    LTmp := Abs(Integer(LMaxy div FRACUNIT));
+    if LTmp > LMap_max_bound then
+      LMap_max_bound := LTmp;
+    LWidth := (LMaxx - LMinx) div CELL + 1;
+    LHeight := (LMaxy - LMiny) div CELL + 1;
+    LSize := LWidth * LHeight;
+    SetLength(LOldcells, LSize);
+    for LI := 0 to LSize - 1 do
+      LOldcells[LI] := -1;
+    LHitcnt := 0;
+    for LI := 0 to LWidth - 1 do
+      for LJ := 0 to LHeight - 1 do
       begin
-        ss1 := Incl(minx + i * CELL, miny + j * CELL);
-        ss2 := Incl(minx + i * CELL + CELL - 1, miny + j * CELL);
-        if (ss1 >= 0) and (ss1 = ss2) then
+        LSs1 := Incl(LMinx + LI * CELL, LMiny + LJ * CELL);
+        LSs2 := Incl(LMinx + LI * CELL + CELL - 1, LMiny + LJ * CELL);
+        if (LSs1 >= 0) and (LSs1 = LSs2) then
         begin
-          ss2 := Incl(minx + i * CELL + CELL - 1, miny + j * CELL + CELL - 1);
-          if (ss2 >= 0) and (ss1 = ss2) then
+          LSs2 := Incl(LMinx + LI * CELL + CELL - 1, LMiny + LJ * CELL + CELL - 1);
+          if (LSs2 >= 0) and (LSs1 = LSs2) then
           begin
-            ss2 := Incl(minx + i * CELL, miny + j * CELL + CELL - 1);
-            if (ss2 >= 0) and (ss1 = ss2) then
+            LSs2 := Incl(LMinx + LI * CELL, LMiny + LJ * CELL + CELL - 1);
+            if (LSs2 >= 0) and (LSs1 = LSs2) then
             begin
-              oldcells[j * width + i] := ss2;
-              Inc(hitcnt);
+              LOldcells[LJ * LWidth + LI] := LSs2;
+              Inc(LHitcnt);
             end;
           end;
         end;
       end;
 
-    Assert.AreEqual(minx, LGrid.MinX);
-    Assert.AreEqual(miny, LGrid.MinY);
-    Assert.AreEqual(width, LGrid.Width);
-    Assert.AreEqual(height, LGrid.Height);
-    Assert.AreEqual(map_max_bound, LGrid.MaxBound);
-    Assert.AreEqual(hitcnt, LGrid.HitCount);
-    Assert.AreEqual<Integer>(size, Length(LGrid.Cells));
-    for i := 0 to size - 1 do
-      Assert.AreEqual(oldcells[i], LGrid.Cells[i], 'cell ' + IntToStr(i));
+    Assert.AreEqual(LMinx, LGrid.MinX);
+    Assert.AreEqual(LMiny, LGrid.MinY);
+    Assert.AreEqual(LWidth, LGrid.Width);
+    Assert.AreEqual(LHeight, LGrid.Height);
+    Assert.AreEqual(LMap_max_bound, LGrid.MaxBound);
+    Assert.AreEqual(LHitcnt, LGrid.HitCount);
+    Assert.AreEqual<Integer>(LSize, Length(LGrid.Cells));
+    for LI := 0 to LSize - 1 do
+      Assert.AreEqual(LOldcells[LI], LGrid.Cells[LI], 'cell ' + IntToStr(LI));
   end;
 end;
 

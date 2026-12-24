@@ -180,12 +180,12 @@ end;
 procedure TTestThinkersCoopReborn.OldReborn(const AWorld: TCoopRebornWorld;
   const APlayer: Integer; const ANetGame: Boolean; const ADeathMatch: Integer);
 var
-  i: Integer;
-  oldWeaponowned: array[0..3] of Boolean;
-  oldKeys: Integer;
-  oldPieces: Integer;
-  foundSpot: Boolean;
-  bestWeapon: Integer;
+  LI: Integer;
+  LOldWeaponowned: array[0..3] of Boolean;
+  LOldKeys: Integer;
+  LOldPieces: Integer;
+  LFoundSpot: Boolean;
+  LBestWeapon: Integer;
 begin
   // G_DoReborn of Hexen (g_game), copied; the globals are the world
   if not ANetGame then
@@ -205,49 +205,49 @@ begin
       Exit;
     end;
 
-    oldKeys := AWorld.Keys;
-    oldPieces := AWorld.Pieces;
-    for i := 0 to 3 do
-      oldWeaponowned[i] := AWorld.WeaponOwned[i];
+    LOldKeys := AWorld.Keys;
+    LOldPieces := AWorld.Pieces;
+    for LI := 0 to 3 do
+      LOldWeaponowned[LI] := AWorld.WeaponOwned[LI];
 
-    foundSpot := False;
+    LFoundSpot := False;
     if AWorld.Check(APlayer, APlayer) then
     begin
       AWorld.Add('spawn' + IntToStr(APlayer));
-      foundSpot := True;
+      LFoundSpot := True;
     end
     else
     begin
-      for i := 0 to 7 do
+      for LI := 0 to 7 do
       begin
-        if AWorld.Check(APlayer, i) then
+        if AWorld.Check(APlayer, LI) then
         begin
-          AWorld.Add('type' + IntToStr(i) + '=' + IntToStr(APlayer + 1));
-          AWorld.Add('spawn' + IntToStr(i));
-          AWorld.Add('type' + IntToStr(i) + '=' + IntToStr(i + 1));
-          foundSpot := True;
+          AWorld.Add('type' + IntToStr(LI) + '=' + IntToStr(APlayer + 1));
+          AWorld.Add('spawn' + IntToStr(LI));
+          AWorld.Add('type' + IntToStr(LI) + '=' + IntToStr(LI + 1));
+          LFoundSpot := True;
           Break;
         end;
       end;
     end;
 
-    if not foundSpot then
+    if not LFoundSpot then
       AWorld.Add('spawn' + IntToStr(APlayer));
 
-    AWorld.Add('keys' + IntToStr(oldKeys));
-    AWorld.Add('pieces' + IntToStr(oldPieces));
-    bestWeapon := 0;
-    for i := 0 to 3 do
+    AWorld.Add('keys' + IntToStr(LOldKeys));
+    AWorld.Add('pieces' + IntToStr(LOldPieces));
+    LBestWeapon := 0;
+    for LI := 0 to 3 do
     begin
-      if oldWeaponowned[i] then
+      if LOldWeaponowned[LI] then
       begin
-        bestWeapon := i;
-        AWorld.Add('give' + IntToStr(i));
+        LBestWeapon := LI;
+        AWorld.Add('give' + IntToStr(LI));
       end;
     end;
     AWorld.Add('mana25');
-    if bestWeapon <> 0 then
-      AWorld.Add('pending' + IntToStr(bestWeapon));
+    if LBestWeapon <> 0 then
+      AWorld.Add('pending' + IntToStr(LBestWeapon));
   end;
 end;
 

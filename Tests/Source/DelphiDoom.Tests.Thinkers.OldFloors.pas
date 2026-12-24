@@ -118,15 +118,15 @@ var
   textureheight: array[0..7] of fixed_t;
 
 /// <summary>The case of EV_DoFloor of Doom on a new floor (kind set, crush false)</summary>
-procedure OldDoomSpawnFloor(floor: Pfloormove_t; sec: Psector_t; line: Pline_t; floortype: floor_e);
+procedure OldDoomSpawnFloor(AFloor: Pfloormove_t; ASec: Psector_t; ALine: Pline_t; AFloortype: floor_e);
 /// <summary>The case of EV_DoFloor of Strife on a new floor (kind set, crush false)</summary>
-procedure OldStrifeSpawnFloor(floor: Pfloormove_t; sec: Psector_t; line: Pline_t; floortype: floor_e);
+procedure OldStrifeSpawnFloor(AFloor: Pfloormove_t; ASec: Psector_t; ALine: Pline_t; AFloortype: floor_e);
 /// <summary>What T_MoveFloor of Doom and of Strife does to the sector of a floor that arrived</summary>
-procedure OldFloorArrival(floor: Pfloormove_t);
+procedure OldFloorArrival(AFloor: Pfloormove_t);
 /// <summary>The values of EV_BuildStairs of Doom: first and next are two zeroed floors</summary>
-procedure OldDoomStairs(_type: stair_e; first, next: Pfloormove_t; out speed, stairsize: fixed_t);
+procedure OldDoomStairs(AType: stair_e; AFirst, ANext: Pfloormove_t; out ASpeed, AStairsize: fixed_t);
 /// <summary>The values of EV_BuildStairs of Strife: first and next are two zeroed floors</summary>
-procedure OldStrifeStairs(_type: stair_e; first, next: Pfloormove_t; out speed, stairsize: fixed_t);
+procedure OldStrifeStairs(AType: stair_e; AFirst, ANext: Pfloormove_t; out ASpeed, AStairsize: fixed_t);
 
 implementation
 
@@ -141,549 +141,549 @@ begin
   Result := OldFloorEngineVersion;
 end;
 
-function FixedInt(const x: integer): integer;
+function FixedInt(const AX: integer): integer;
 begin
-  Result := TFixedMath.ToInteger(x);
+  Result := TFixedMath.ToInteger(AX);
 end;
 
-function P_FindHighestFloorSurrounding(sec: Psector_t): fixed_t;
+function P_FindHighestFloorSurrounding(ASec: Psector_t): fixed_t;
 begin
   Result := OldFloorHighestFloor;
 end;
 
-function P_FindLowestFloorSurrounding(sec: Psector_t): fixed_t;
+function P_FindLowestFloorSurrounding(ASec: Psector_t): fixed_t;
 begin
   Result := OldFloorLowestFloor;
 end;
 
-function P_FindNextLowestFloor(sec: Psector_t; currentheight: fixed_t): fixed_t;
+function P_FindNextLowestFloor(ASec: Psector_t; ACurrentheight: fixed_t): fixed_t;
 begin
   Result := OldFloorNextLowestFloor;
 end;
 
-function P_FindNextHighestFloor(sec: Psector_t; currentheight: integer): fixed_t;
+function P_FindNextHighestFloor(ASec: Psector_t; ACurrentheight: integer): fixed_t;
 begin
   Result := OldFloorNextHighestFloor;
 end;
 
-function P_FindLowestCeilingSurrounding(sec: Psector_t): fixed_t;
+function P_FindLowestCeilingSurrounding(ASec: Psector_t): fixed_t;
 begin
   Result := OldFloorLowestCeiling;
 end;
 
-function P_FindModelFloorSector(floordestheight: fixed_t; secnum: integer): Psector_t;
+function P_FindModelFloorSector(AFloordestheight: fixed_t; ASecnum: integer): Psector_t;
 begin
   Result := OldFloorModelSector;
 end;
 
-function pDiff(const p1, p2: Pointer; const size: Integer): Integer;
+function pDiff(const AP1, AP2: Pointer; const ASize: Integer): Integer;
 begin
   Result := 0;
 end;
 
-function twoSided(sector: integer; line: integer): boolean;
+function twoSided(ASector: integer; ALine: integer): boolean;
 begin
-  Result := OldFloorTwoSided[line];
+  Result := OldFloorTwoSided[ALine];
 end;
 
-function getSide(currentSector: integer; line: integer; side: integer): Pside_t;
+function getSide(ACurrentSector: integer; ALine: integer; ASide: integer): Pside_t;
 begin
-  Result := @OldFloorSides[line, side];
+  Result := @OldFloorSides[ALine, ASide];
 end;
-procedure OldDoomSpawnFloor(floor: Pfloormove_t; sec: Psector_t; line: Pline_t; floortype: floor_e);
+procedure OldDoomSpawnFloor(AFloor: Pfloormove_t; ASec: Psector_t; ALine: Pline_t; AFloortype: floor_e);
 var
-  i: integer;
-  minsize: integer;
-  side: Pside_t;
-  secnum: integer;
+  LI: integer;
+  LMinsize: integer;
+  LSide: Pside_t;
+  LSecnum: integer;
 begin
-  secnum := 0;
-    case floortype of
+  LSecnum := 0;
+    case AFloortype of
       lowerFloor:
         begin
-          floor.direction := -1;
-          floor.sector := sec;
-          floor.speed := FLOORSPEED;
-          floor.floordestheight := P_FindHighestFloorSurrounding(sec);
+          AFloor.direction := -1;
+          AFloor.sector := ASec;
+          AFloor.speed := FLOORSPEED;
+          AFloor.floordestheight := P_FindHighestFloorSurrounding(ASec);
         end;
       //jff 02/03/30 support lowering floor by 24 absolute
       lowerFloor24:
         begin
-          floor.direction := -1;
-          floor.sector := sec;
-          floor.speed := FLOORSPEED;
-          floor.floordestheight := floor.sector.floorheight + 24 * FRACUNIT;
+          AFloor.direction := -1;
+          AFloor.sector := ASec;
+          AFloor.speed := FLOORSPEED;
+          AFloor.floordestheight := AFloor.sector.floorheight + 24 * FRACUNIT;
         end;
       //jff 02/03/30 support lowering floor by 32 absolute (fast)
       lowerFloor32Turbo:
         begin
-          floor.direction := -1;
-          floor.sector := sec;
-          floor.speed := FLOORSPEED * 4;
-          floor.floordestheight := floor.sector.floorheight + 32 * FRACUNIT;
+          AFloor.direction := -1;
+          AFloor.sector := ASec;
+          AFloor.speed := FLOORSPEED * 4;
+          AFloor.floordestheight := AFloor.sector.floorheight + 32 * FRACUNIT;
         end;
       lowerFloorToLowest:
         begin
-          floor.direction := -1;
-          floor.sector := sec;
-          floor.speed := FLOORSPEED;
-          floor.floordestheight := P_FindLowestFloorSurrounding(sec);
+          AFloor.direction := -1;
+          AFloor.sector := ASec;
+          AFloor.speed := FLOORSPEED;
+          AFloor.floordestheight := P_FindLowestFloorSurrounding(ASec);
         end;
       //jff 02/03/30 support lowering floor to next lowest floor
       lowerFloorToNearest:
         begin
-          floor.direction := -1;
-          floor.sector := sec;
-          floor.speed := FLOORSPEED;
-          floor.floordestheight := P_FindNextLowestFloor(sec, floor.sector.floorheight);
+          AFloor.direction := -1;
+          AFloor.sector := ASec;
+          AFloor.speed := FLOORSPEED;
+          AFloor.floordestheight := P_FindNextLowestFloor(ASec, AFloor.sector.floorheight);
         end;
       turboLower:
         begin
-          floor.direction := -1;
-          floor.sector := sec;
-          floor.speed := FLOORSPEED * 4;
-          floor.floordestheight := P_FindHighestFloorSurrounding(sec);
-          if floor.floordestheight <> sec.floorheight then
-            floor.floordestheight := floor.floordestheight + 8 * FRACUNIT;
+          AFloor.direction := -1;
+          AFloor.sector := ASec;
+          AFloor.speed := FLOORSPEED * 4;
+          AFloor.floordestheight := P_FindHighestFloorSurrounding(ASec);
+          if AFloor.floordestheight <> ASec.floorheight then
+            AFloor.floordestheight := AFloor.floordestheight + 8 * FRACUNIT;
         end;
       raiseFloorCrush,
       raiseFloor:
         begin
-          if floortype = raiseFloorCrush then
-            floor.crush := true;
-          floor.direction := 1;
-          floor.sector := sec;
-          floor.speed := FLOORSPEED;
-          floor.floordestheight := P_FindLowestCeilingSurrounding(sec);
-          if floor.floordestheight > sec.ceilingheight then
-            floor.floordestheight := sec.ceilingheight;
-          if floortype = raiseFloorCrush then // if floor.crush then
-            floor.floordestheight := floor.floordestheight - 8 * FRACUNIT;
+          if AFloortype = raiseFloorCrush then
+            AFloor.crush := true;
+          AFloor.direction := 1;
+          AFloor.sector := ASec;
+          AFloor.speed := FLOORSPEED;
+          AFloor.floordestheight := P_FindLowestCeilingSurrounding(ASec);
+          if AFloor.floordestheight > ASec.ceilingheight then
+            AFloor.floordestheight := ASec.ceilingheight;
+          if AFloortype = raiseFloorCrush then // if floor.crush then
+            AFloor.floordestheight := AFloor.floordestheight - 8 * FRACUNIT;
         end;
       raiseFloorTurbo:
         begin
-          floor.direction := 1;
-          floor.sector := sec;
-          floor.speed := FLOORSPEED * 4;
-          floor.floordestheight := P_FindNextHighestFloor(sec, sec.floorheight);
+          AFloor.direction := 1;
+          AFloor.sector := ASec;
+          AFloor.speed := FLOORSPEED * 4;
+          AFloor.floordestheight := P_FindNextHighestFloor(ASec, ASec.floorheight);
         end;
       raiseFloorToNearest:
         begin
-          floor.direction := 1;
-          floor.sector := sec;
-          floor.speed := FLOORSPEED;
-          floor.floordestheight := P_FindNextHighestFloor(sec, sec.floorheight);
+          AFloor.direction := 1;
+          AFloor.sector := ASec;
+          AFloor.speed := FLOORSPEED;
+          AFloor.floordestheight := P_FindNextHighestFloor(ASec, ASec.floorheight);
         end;
       raiseFloor24:
         begin
-          floor.direction := 1;
-          floor.sector := sec;
-          floor.speed := FLOORSPEED;
-          floor.floordestheight := floor.sector.floorheight + 24 * FRACUNIT;
+          AFloor.direction := 1;
+          AFloor.sector := ASec;
+          AFloor.speed := FLOORSPEED;
+          AFloor.floordestheight := AFloor.sector.floorheight + 24 * FRACUNIT;
         end;
       // jff 2/03/30 support straight raise by 32 (fast)
       raiseFloor32Turbo:
         begin
-          floor.direction := 1;
-          floor.sector := sec;
-          floor.speed := FLOORSPEED * 4;
-          floor.floordestheight := floor.sector.floorheight + 32 * FRACUNIT;
+          AFloor.direction := 1;
+          AFloor.sector := ASec;
+          AFloor.speed := FLOORSPEED * 4;
+          AFloor.floordestheight := AFloor.sector.floorheight + 32 * FRACUNIT;
         end;
       raiseFloor512:
         begin
-          floor.direction := 1;
-          floor.sector := sec;
-          floor.speed := FLOORSPEED;
-          floor.floordestheight := floor.sector.floorheight + 512 * FRACUNIT;
+          AFloor.direction := 1;
+          AFloor.sector := ASec;
+          AFloor.speed := FLOORSPEED;
+          AFloor.floordestheight := AFloor.sector.floorheight + 512 * FRACUNIT;
         end;
       raiseFloor24AndChange:
         begin
-          floor.direction := 1;
-          floor.sector := sec;
-          floor.speed := FLOORSPEED;
-          floor.floordestheight := floor.sector.floorheight + 24 * FRACUNIT;
-          sec.floorpic := line.frontsector.floorpic;
-          sec.special := line.frontsector.special;
+          AFloor.direction := 1;
+          AFloor.sector := ASec;
+          AFloor.speed := FLOORSPEED;
+          AFloor.floordestheight := AFloor.sector.floorheight + 24 * FRACUNIT;
+          ASec.floorpic := ALine.frontsector.floorpic;
+          ASec.special := ALine.frontsector.special;
           //jff 3/14/98 transfer both old and new special
-          sec.oldspecial := line.frontsector.oldspecial;
+          ASec.oldspecial := ALine.frontsector.oldspecial;
         end;
       raiseToTexture:
         begin
           if G_PlayingEngineVersion > VERSION115 then
-            minsize := 32000 * FRACUNIT // Don't overflow
+            LMinsize := 32000 * FRACUNIT // Don't overflow
           else
-            minsize := MAXINT;
-          floor.direction := 1;
-          floor.sector := sec;
-          floor.speed := FLOORSPEED;
-          for i := 0 to sec.linecount - 1 do
+            LMinsize := MAXINT;
+          AFloor.direction := 1;
+          AFloor.sector := ASec;
+          AFloor.speed := FLOORSPEED;
+          for LI := 0 to ASec.linecount - 1 do
           begin
-            if twoSided(secnum, i) then
+            if twoSided(LSecnum, LI) then
             begin
-              side := getSide(secnum, i, 0);
-              if side.bottomtexture >= 0 then
-                if textureheight[side.bottomtexture] < minsize then
-                  minsize := textureheight[side.bottomtexture];
-              side := getSide(secnum, i, 1);
-              if side.bottomtexture >= 0 then
-                if textureheight[side.bottomtexture] < minsize then
-                  minsize := textureheight[side.bottomtexture];
+              LSide := getSide(LSecnum, LI, 0);
+              if LSide.bottomtexture >= 0 then
+                if textureheight[LSide.bottomtexture] < LMinsize then
+                  LMinsize := textureheight[LSide.bottomtexture];
+              LSide := getSide(LSecnum, LI, 1);
+              if LSide.bottomtexture >= 0 then
+                if textureheight[LSide.bottomtexture] < LMinsize then
+                  LMinsize := textureheight[LSide.bottomtexture];
             end;
           end;
           if G_PlayingEngineVersion <= VERSION115 then
-            floor.floordestheight := floor.sector.floorheight + minsize
+            AFloor.floordestheight := AFloor.sector.floorheight + LMinsize
           else
           begin
-            floor.floordestheight := FixedInt(floor.sector.floorheight) + FixedInt(minsize);
-            if floor.floordestheight > 32000 then
-              floor.floordestheight := 32000 * FRACUNIT
+            AFloor.floordestheight := FixedInt(AFloor.sector.floorheight) + FixedInt(LMinsize);
+            if AFloor.floordestheight > 32000 then
+              AFloor.floordestheight := 32000 * FRACUNIT
             else
-              floor.floordestheight := floor.floordestheight * FRACUNIT;
+              AFloor.floordestheight := AFloor.floordestheight * FRACUNIT;
           end;
         end;
       lowerAndChange:
         begin
-          floor.direction := -1;
-          floor.sector := sec;
-          floor.speed := FLOORSPEED;
-          floor.floordestheight := P_FindLowestFloorSurrounding(sec);
-          floor.texture := sec.floorpic;
+          AFloor.direction := -1;
+          AFloor.sector := ASec;
+          AFloor.speed := FLOORSPEED;
+          AFloor.floordestheight := P_FindLowestFloorSurrounding(ASec);
+          AFloor.texture := ASec.floorpic;
 
           // jff 1/24/98 make sure floor.newspecial gets initialized
           // in no surrounding sector is at floordestheight
           // -. should not affect compatibility <--
-          floor.newspecial := sec.special;
+          AFloor.newspecial := ASec.special;
           //jff 3/14/98 transfer both old and new special
-          floor.oldspecial := sec.oldspecial;
+          AFloor.oldspecial := ASec.oldspecial;
 
           //jff 5/23/98 use model subroutine to unify fixes and handling
-          sec := P_FindModelFloorSector(floor.floordestheight, pDiff(sec, sectors, SizeOf(sector_t)));
-          if sec <> nil then
+          ASec := P_FindModelFloorSector(AFloor.floordestheight, pDiff(ASec, sectors, SizeOf(sector_t)));
+          if Assigned(ASec) then
           begin
-            floor.texture := sec.floorpic;
-            floor.newspecial := sec.special;
+            AFloor.texture := ASec.floorpic;
+            AFloor.newspecial := ASec.special;
             //jff 3/14/98 transfer both old and new special
-            floor.oldspecial := sec.oldspecial;
+            AFloor.oldspecial := ASec.oldspecial;
           end;
         end;
     end;
 end;
 
-procedure OldStrifeSpawnFloor(floor: Pfloormove_t; sec: Psector_t; line: Pline_t; floortype: floor_e);
+procedure OldStrifeSpawnFloor(AFloor: Pfloormove_t; ASec: Psector_t; ALine: Pline_t; AFloortype: floor_e);
 var
-  i: integer;
-  minsize: integer;
-  side: Pside_t;
-  secnum: integer;
+  LI: integer;
+  LMinsize: integer;
+  LSide: Pside_t;
+  LSecnum: integer;
 begin
-  secnum := 0;
-    case floortype of
+  LSecnum := 0;
+    case AFloortype of
       lowerFloor:
         begin
-          floor.direction := -1;
-          floor.sector := sec;
-          floor.speed := FLOORSPEED;
-          floor.floordestheight := P_FindHighestFloorSurrounding(sec);
+          AFloor.direction := -1;
+          AFloor.sector := ASec;
+          AFloor.speed := FLOORSPEED;
+          AFloor.floordestheight := P_FindHighestFloorSurrounding(ASec);
         end;
       //jff 02/03/30 support lowering floor by 24 absolute
       lowerFloor24:
         begin
-          floor.direction := -1;
-          floor.sector := sec;
-          floor.speed := FLOORSPEED;
-          floor.floordestheight := floor.sector.floorheight + 24 * FRACUNIT;
+          AFloor.direction := -1;
+          AFloor.sector := ASec;
+          AFloor.speed := FLOORSPEED;
+          AFloor.floordestheight := AFloor.sector.floorheight + 24 * FRACUNIT;
         end;
       //jff 02/03/30 support lowering floor by 32 absolute (fast)
       lowerFloor32Turbo:
         begin
-          floor.direction := -1;
-          floor.sector := sec;
-          floor.speed := FLOORSPEED * 4;
-          floor.floordestheight := floor.sector.floorheight + 32 * FRACUNIT;
+          AFloor.direction := -1;
+          AFloor.sector := ASec;
+          AFloor.speed := FLOORSPEED * 4;
+          AFloor.floordestheight := AFloor.sector.floorheight + 32 * FRACUNIT;
         end;
       lowerFloorToLowest:
         begin
-          floor.direction := -1;
-          floor.sector := sec;
-          floor.speed := FLOORSPEED;
-          floor.floordestheight := P_FindLowestFloorSurrounding(sec);
+          AFloor.direction := -1;
+          AFloor.sector := ASec;
+          AFloor.speed := FLOORSPEED;
+          AFloor.floordestheight := P_FindLowestFloorSurrounding(ASec);
         end;
       //jff 02/03/30 support lowering floor to next lowest floor
       lowerFloorToNearest:
         begin
-          floor.direction := -1;
-          floor.sector := sec;
-          floor.speed := FLOORSPEED;
-          floor.floordestheight := P_FindNextLowestFloor(sec, floor.sector.floorheight);
+          AFloor.direction := -1;
+          AFloor.sector := ASec;
+          AFloor.speed := FLOORSPEED;
+          AFloor.floordestheight := P_FindNextLowestFloor(ASec, AFloor.sector.floorheight);
         end;
       turboLower:
         begin
-          floor.direction := -1;
-          floor.sector := sec;
-          floor.speed := FLOORSPEED * 4;
-          floor.floordestheight := P_FindHighestFloorSurrounding(sec);
+          AFloor.direction := -1;
+          AFloor.sector := ASec;
+          AFloor.speed := FLOORSPEED * 4;
+          AFloor.floordestheight := P_FindHighestFloorSurrounding(ASec);
         end;
       raiseFloorCrush,
       raiseFloor:
         begin
-          if floortype = raiseFloorCrush then
-            floor.crush := true;
-          floor.direction := 1;
-          floor.sector := sec;
-          floor.speed := FLOORSPEED;
-          floor.floordestheight := P_FindLowestCeilingSurrounding(sec);
-          if floor.floordestheight > sec.ceilingheight then
-            floor.floordestheight := sec.ceilingheight;
-          if floortype = raiseFloorCrush then // if floor.crush then
-            floor.floordestheight := floor.floordestheight - 8 * FRACUNIT;
+          if AFloortype = raiseFloorCrush then
+            AFloor.crush := true;
+          AFloor.direction := 1;
+          AFloor.sector := ASec;
+          AFloor.speed := FLOORSPEED;
+          AFloor.floordestheight := P_FindLowestCeilingSurrounding(ASec);
+          if AFloor.floordestheight > ASec.ceilingheight then
+            AFloor.floordestheight := ASec.ceilingheight;
+          if AFloortype = raiseFloorCrush then // if floor.crush then
+            AFloor.floordestheight := AFloor.floordestheight - 8 * FRACUNIT;
         end;
       raiseFloorTurbo:
         begin
-          floor.direction := 1;
-          floor.sector := sec;
-          floor.speed := FLOORSPEED * 4;
-          floor.floordestheight := P_FindNextHighestFloor(sec, sec.floorheight);
+          AFloor.direction := 1;
+          AFloor.sector := ASec;
+          AFloor.speed := FLOORSPEED * 4;
+          AFloor.floordestheight := P_FindNextHighestFloor(ASec, ASec.floorheight);
         end;
       raiseFloorToNearest:
         begin
-          floor.direction := 1;
-          floor.sector := sec;
-          floor.speed := FLOORSPEED;
-          floor.floordestheight := P_FindNextHighestFloor(sec, sec.floorheight);
+          AFloor.direction := 1;
+          AFloor.sector := ASec;
+          AFloor.speed := FLOORSPEED;
+          AFloor.floordestheight := P_FindNextHighestFloor(ASec, ASec.floorheight);
         end;
       raiseFloor64:
         begin
-          floor.direction := 1;
-          floor.sector := sec;
-          floor.speed := FLOORSPEED;
-          floor.floordestheight := floor.sector.floorheight + 64 * FRACUNIT;
+          AFloor.direction := 1;
+          AFloor.sector := ASec;
+          AFloor.speed := FLOORSPEED;
+          AFloor.floordestheight := AFloor.sector.floorheight + 64 * FRACUNIT;
         end;
       raiseFloor24:
         begin
-          floor.direction := 1;
-          floor.sector := sec;
-          floor.speed := FLOORSPEED;
-          floor.floordestheight := floor.sector.floorheight + 24 * FRACUNIT;
+          AFloor.direction := 1;
+          AFloor.sector := ASec;
+          AFloor.speed := FLOORSPEED;
+          AFloor.floordestheight := AFloor.sector.floorheight + 24 * FRACUNIT;
         end;
       // jff 2/03/30 support straight raise by 32 (fast)
       raiseFloor32Turbo:
         begin
-          floor.direction := 1;
-          floor.sector := sec;
-          floor.speed := FLOORSPEED * 4;
-          floor.floordestheight := floor.sector.floorheight + 32 * FRACUNIT;
+          AFloor.direction := 1;
+          AFloor.sector := ASec;
+          AFloor.speed := FLOORSPEED * 4;
+          AFloor.floordestheight := AFloor.sector.floorheight + 32 * FRACUNIT;
         end;
       raiseFloor512:
         begin
-          floor.direction := 1;
-          floor.sector := sec;
-          floor.speed := FLOORSPEED;
-          floor.floordestheight := floor.sector.floorheight + 512 * FRACUNIT;
+          AFloor.direction := 1;
+          AFloor.sector := ASec;
+          AFloor.speed := FLOORSPEED;
+          AFloor.floordestheight := AFloor.sector.floorheight + 512 * FRACUNIT;
         end;
       raiseFloor24AndChange:
         begin
-          floor.direction := 1;
-          floor.sector := sec;
-          floor.speed := FLOORSPEED;
-          floor.floordestheight := floor.sector.floorheight + 24 * FRACUNIT;
-          sec.floorpic := line.frontsector.floorpic;
-          sec.special := line.frontsector.special;
+          AFloor.direction := 1;
+          AFloor.sector := ASec;
+          AFloor.speed := FLOORSPEED;
+          AFloor.floordestheight := AFloor.sector.floorheight + 24 * FRACUNIT;
+          ASec.floorpic := ALine.frontsector.floorpic;
+          ASec.special := ALine.frontsector.special;
           //jff 3/14/98 transfer both old and new special
-          sec.oldspecial := line.frontsector.oldspecial;
+          ASec.oldspecial := ALine.frontsector.oldspecial;
         end;
       raiseFloor512AndChange: // [STRIFE] New floor type
         begin
-          floor.direction := 1;
-          floor.sector := sec;
-          floor.speed := FLOORSPEED;
-          floor.floordestheight := floor.sector.floorheight + 512 * FRACUNIT;
-          sec.floorpic := line.frontsector.floorpic;
-          sec.special := line.frontsector.special;
+          AFloor.direction := 1;
+          AFloor.sector := ASec;
+          AFloor.speed := FLOORSPEED;
+          AFloor.floordestheight := AFloor.sector.floorheight + 512 * FRACUNIT;
+          ASec.floorpic := ALine.frontsector.floorpic;
+          ASec.special := ALine.frontsector.special;
         end;
       raiseToTexture:
         begin
-          minsize := 32000 * FRACUNIT; // Don't overflow
-          floor.direction := 1;
-          floor.sector := sec;
-          floor.speed := FLOORSPEED;
-          for i := 0 to sec.linecount - 1 do
+          LMinsize := 32000 * FRACUNIT; // Don't overflow
+          AFloor.direction := 1;
+          AFloor.sector := ASec;
+          AFloor.speed := FLOORSPEED;
+          for LI := 0 to ASec.linecount - 1 do
           begin
-            if twoSided(secnum, i) then
+            if twoSided(LSecnum, LI) then
             begin
-              side := getSide(secnum, i, 0);
-              if side.bottomtexture >= 0 then
-                if textureheight[side.bottomtexture] < minsize then
-                  minsize := textureheight[side.bottomtexture];
-              side := getSide(secnum, i, 1);
-              if side.bottomtexture >= 0 then
-                if textureheight[side.bottomtexture] < minsize then
-                  minsize := textureheight[side.bottomtexture];
+              LSide := getSide(LSecnum, LI, 0);
+              if LSide.bottomtexture >= 0 then
+                if textureheight[LSide.bottomtexture] < LMinsize then
+                  LMinsize := textureheight[LSide.bottomtexture];
+              LSide := getSide(LSecnum, LI, 1);
+              if LSide.bottomtexture >= 0 then
+                if textureheight[LSide.bottomtexture] < LMinsize then
+                  LMinsize := textureheight[LSide.bottomtexture];
             end;
           end;
-          floor.floordestheight := FixedInt(floor.sector.floorheight) + FixedInt(minsize);
-          if floor.floordestheight > 32000 then
-            floor.floordestheight := 32000 * FRACUNIT
+          AFloor.floordestheight := FixedInt(AFloor.sector.floorheight) + FixedInt(LMinsize);
+          if AFloor.floordestheight > 32000 then
+            AFloor.floordestheight := 32000 * FRACUNIT
           else
-            floor.floordestheight := floor.floordestheight * FRACUNIT;
+            AFloor.floordestheight := AFloor.floordestheight * FRACUNIT;
         end;
       lowerAndChange:
         begin
-          floor.direction := -1;
-          floor.sector := sec;
-          floor.speed := FLOORSPEED;
-          floor.floordestheight := P_FindLowestFloorSurrounding(sec);
-          floor.texture := sec.floorpic;
+          AFloor.direction := -1;
+          AFloor.sector := ASec;
+          AFloor.speed := FLOORSPEED;
+          AFloor.floordestheight := P_FindLowestFloorSurrounding(ASec);
+          AFloor.texture := ASec.floorpic;
 
           // jff 1/24/98 make sure floor.newspecial gets initialized
           // in no surrounding sector is at floordestheight
           // -. should not affect compatibility <--
-          floor.newspecial := sec.special;
+          AFloor.newspecial := ASec.special;
           //jff 3/14/98 transfer both old and new special
-          floor.oldspecial := sec.oldspecial;
+          AFloor.oldspecial := ASec.oldspecial;
 
           //jff 5/23/98 use model subroutine to unify fixes and handling
-          sec := P_FindModelFloorSector(floor.floordestheight, pDiff(sec, sectors, SizeOf(sector_t)));
-          if sec <> nil then
+          ASec := P_FindModelFloorSector(AFloor.floordestheight, pDiff(ASec, sectors, SizeOf(sector_t)));
+          if Assigned(ASec) then
           begin
-            floor.texture := sec.floorpic;
-            floor.newspecial := sec.special;
+            AFloor.texture := ASec.floorpic;
+            AFloor.newspecial := ASec.special;
             //jff 3/14/98 transfer both old and new special
-            floor.oldspecial := sec.oldspecial;
+            AFloor.oldspecial := ASec.oldspecial;
           end;
         end;
     end;
 end;
 
-procedure OldFloorArrival(floor: Pfloormove_t);
+procedure OldFloorArrival(AFloor: Pfloormove_t);
 begin
-    if floor.direction = 1 then
+    if AFloor.direction = 1 then
     begin
-      case floor._type of
+      case AFloor._type of
         donutRaise:
           begin
-            floor.sector.special := floor.newspecial;
-            floor.sector.floorpic := floor.texture;
+            AFloor.sector.special := AFloor.newspecial;
+            AFloor.sector.floorpic := AFloor.texture;
           end;
         genFloorChgT,
         genFloorChg0,
         genFloorChg:
           begin
-            if floor._type <> genFloorChg then
+            if AFloor._type <> genFloorChg then
             begin
-              floor.sector.special := floor.newspecial;
+              AFloor.sector.special := AFloor.newspecial;
               //jff add to fix bug in special transfers from changes
-              floor.sector.oldspecial := floor.oldspecial;
+              AFloor.sector.oldspecial := AFloor.oldspecial;
             end;
             //fall thru
-            floor.sector.floorpic := floor.texture;
+            AFloor.sector.floorpic := AFloor.texture;
           end;
       end;
     end
-    else if floor.direction = -1 then
+    else if AFloor.direction = -1 then
     begin
-      case floor._type of
+      case AFloor._type of
         lowerAndChange:
           begin
-            floor.sector.special := floor.newspecial;
-            floor.sector.floorpic := floor.texture;
+            AFloor.sector.special := AFloor.newspecial;
+            AFloor.sector.floorpic := AFloor.texture;
           end;
         genFloorChgT,
         genFloorChg0,
         genFloorChg:
           begin
-            if floor._type <> genFloorChg then
+            if AFloor._type <> genFloorChg then
             begin
-              floor.sector.special := floor.newspecial;
+              AFloor.sector.special := AFloor.newspecial;
               //jff add to fix bug in special transfers from changes
-              floor.sector.oldspecial := floor.oldspecial;
+              AFloor.sector.oldspecial := AFloor.oldspecial;
             end;
             //fall thru
-            floor.sector.floorpic := floor.texture;
+            AFloor.sector.floorpic := AFloor.texture;
           end;
       end;
     end;
 
 end;
 
-procedure OldDoomStairs(_type: stair_e; first, next: Pfloormove_t; out speed, stairsize: fixed_t);
+procedure OldDoomStairs(AType: stair_e; AFirst, ANext: Pfloormove_t; out ASpeed, AStairsize: fixed_t);
 var
-  floor: Pfloormove_t;
+  LFloor: Pfloormove_t;
 begin
-  floor := first;
-    floor.direction := 1;
-    floor._type := buildStair;
-    case _type of
+  LFloor := AFirst;
+    LFloor.direction := 1;
+    LFloor._type := buildStair;
+    case AType of
       build8:
         begin
-          speed := FLOORSPEED div 4;
-          stairsize := 8 * FRACUNIT;
+          ASpeed := FLOORSPEED div 4;
+          AStairsize := 8 * FRACUNIT;
           if G_PlayingEngineVersion > VERSION115 then
-            floor.crush := false;
+            LFloor.crush := false;
         end;
       turbo16:
         begin
-          speed := FLOORSPEED * 4;
-          stairsize := 16 * FRACUNIT;
+          ASpeed := FLOORSPEED * 4;
+          AStairsize := 16 * FRACUNIT;
           if G_PlayingEngineVersion > VERSION115 then
-            floor.crush := true;
+            LFloor.crush := true;
         end;
       else
       begin
-        speed := 0;
-        stairsize := 0;
+        ASpeed := 0;
+        AStairsize := 0;
       end;
     end;
-    floor.speed := speed;
+    LFloor.speed := ASpeed;
 
-  floor := next;
-        floor.direction := 1;
-        floor.speed := speed;
-        floor._type := buildStair;
+  LFloor := ANext;
+        LFloor.direction := 1;
+        LFloor.speed := ASpeed;
+        LFloor._type := buildStair;
         if G_PlayingEngineVersion > VERSION115 then
-          floor.crush := _type <> build8;
+          LFloor.crush := AType <> build8;
 end;
 
-procedure OldStrifeStairs(_type: stair_e; first, next: Pfloormove_t; out speed, stairsize: fixed_t);
+procedure OldStrifeStairs(AType: stair_e; AFirst, ANext: Pfloormove_t; out ASpeed, AStairsize: fixed_t);
 var
-  floor: Pfloormove_t;
-  direction: integer;
+  LFloor: Pfloormove_t;
+  LDirection: integer;
 begin
-  case _type of
+  case AType of
     build8:
       begin
-        speed := FLOORSPEED div 4;
-        stairsize := 8 * FRACUNIT;
-        direction := 1;
+        ASpeed := FLOORSPEED div 4;
+        AStairsize := 8 * FRACUNIT;
+        LDirection := 1;
       end;
     turbo16:
       begin
-        speed := FLOORSPEED * 4;
-        stairsize := 16 * FRACUNIT;
-        direction := 1;
+        ASpeed := FLOORSPEED * 4;
+        AStairsize := 16 * FRACUNIT;
+        LDirection := 1;
       end;
     buildDown16: // [STRIFE] New stair type
       begin
-        speed := FLOORSPEED;
-        stairsize := -16 * FRACUNIT;
-        direction := -1;
+        ASpeed := FLOORSPEED;
+        AStairsize := -16 * FRACUNIT;
+        LDirection := -1;
       end;
   else
     begin
-      speed := 0;
-      stairsize := 0;
-      direction := 0;
+      ASpeed := 0;
+      AStairsize := 0;
+      LDirection := 0;
     end;
   end;
 
-  floor := first;
-    floor.direction := direction;
-    floor.speed := speed;
+  LFloor := AFirst;
+    LFloor.direction := LDirection;
+    LFloor.speed := ASpeed;
 
-  floor := next;
-        floor.direction := direction;
-        floor.speed := speed;
-        floor._type := buildStair;
-        floor.crush := _type <> build8;
+  LFloor := ANext;
+        LFloor.direction := LDirection;
+        LFloor.speed := ASpeed;
+        LFloor._type := buildStair;
+        LFloor.crush := AType <> build8;
 end;
 
 end.

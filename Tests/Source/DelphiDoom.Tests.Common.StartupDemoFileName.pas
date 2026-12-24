@@ -37,13 +37,13 @@ uses
 // Copy of the block of D_DoomMain of the four games before the extraction
 function TTestStartupDemoFileName.OldFileName(const AArgument: string): string;
 var
-  filename: string;
+  LFilename: string;
 begin
   if TDelphiRoutines.CharPos('.', AArgument) > 0 then
-    filename := AArgument
+    LFilename := AArgument
   else
-    TTextFormatter.Sprintf(filename, '%s.lmp', [AArgument]);
-  Result := filename;
+    TTextFormatter.Sprintf(LFilename, '%s.lmp', [AArgument]);
+  Result := LFilename;
 end;
 
 procedure TTestStartupDemoFileName.DovrebbeDareIlNomeAtteso(const AArgument, AExpected: string);

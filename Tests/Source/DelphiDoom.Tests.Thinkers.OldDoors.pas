@@ -33,29 +33,29 @@ type
     LightsOn: Boolean;
   end;
 
-procedure OldDoomTick(var door: TDoorState; AFloorHeight: Integer; const host: TFakeDoorHost;
-  var outcome: TOldDoorOutcome);
-procedure OldHereticTick(var door: TDoorState; AFloorHeight: Integer; const host: TFakeDoorHost;
-  var outcome: TOldDoorOutcome);
-procedure OldStrifeTick(var door: TDoorState; AFloorHeight: Integer; const host: TFakeDoorHost;
-  var outcome: TOldDoorOutcome);
-procedure OldUdmfTick(var door: TDoorState; AFloorHeight: Integer; const host: TFakeDoorHost;
-  var outcome: TOldDoorOutcome);
+procedure OldDoomTick(var ADoor: TDoorState; AFloorHeight: Integer; const AHost: TFakeDoorHost;
+  var AOutcome: TOldDoorOutcome);
+procedure OldHereticTick(var ADoor: TDoorState; AFloorHeight: Integer; const AHost: TFakeDoorHost;
+  var AOutcome: TOldDoorOutcome);
+procedure OldStrifeTick(var ADoor: TDoorState; AFloorHeight: Integer; const AHost: TFakeDoorHost;
+  var AOutcome: TOldDoorOutcome);
+procedure OldUdmfTick(var ADoor: TDoorState; AFloorHeight: Integer; const AHost: TFakeDoorHost;
+  var AOutcome: TOldDoorOutcome);
 
-procedure OldDoomDoDoor(var door: TDoorState; AKind: TDoorKind; ACeilingHeight: Integer;
-  const host: TFakeDoorHost);
-procedure OldHereticDoDoor(var door: TDoorState; AKind: TDoorKind; ASpeed, ACeilingHeight: Integer;
-  const host: TFakeDoorHost);
-procedure OldStrifeDoDoor(var door: TDoorState; AKind: TDoorKind; ACeilingHeight: Integer;
-  const host: TFakeDoorHost);
-procedure OldUdmfDoDoor(var door: TDoorState; AKind: TDoorKind; ASpeed, ATopWait,
-  ACeilingHeight: Integer; const host: TFakeDoorHost);
+procedure OldDoomDoDoor(var ADoor: TDoorState; AKind: TDoorKind; ACeilingHeight: Integer;
+  const AHost: TFakeDoorHost);
+procedure OldHereticDoDoor(var ADoor: TDoorState; AKind: TDoorKind; ASpeed, ACeilingHeight: Integer;
+  const AHost: TFakeDoorHost);
+procedure OldStrifeDoDoor(var ADoor: TDoorState; AKind: TDoorKind; ACeilingHeight: Integer;
+  const AHost: TFakeDoorHost);
+procedure OldUdmfDoDoor(var ADoor: TDoorState; AKind: TDoorKind; ASpeed, ATopWait,
+  ACeilingHeight: Integer; const AHost: TFakeDoorHost);
 
-function OldDoomManual(var door: TDoorState; ASpecial: Integer; const host: TFakeDoorHost): Boolean;
-function OldHereticManual(var door: TDoorState; ASpecial: Integer; const host: TFakeDoorHost): Boolean;
-function OldStrifeManual(var door: TDoorState; ASpecial: Integer; const host: TFakeDoorHost): Boolean;
-function OldUdmfManual(var door: TDoorState; ASpecial, ASpeed, ATopWait: Integer;
-  const host: TFakeDoorHost): Boolean;
+function OldDoomManual(var ADoor: TDoorState; ASpecial: Integer; const AHost: TFakeDoorHost): Boolean;
+function OldHereticManual(var ADoor: TDoorState; ASpecial: Integer; const AHost: TFakeDoorHost): Boolean;
+function OldStrifeManual(var ADoor: TDoorState; ASpecial: Integer; const AHost: TFakeDoorHost): Boolean;
+function OldUdmfManual(var ADoor: TDoorState; ASpecial, ASpeed, ATopWait: Integer;
+  const AHost: TFakeDoorHost): Boolean;
 
 /// <summary>A line is used on a sector with a working door: false when the old code made a new door</summary>
 function OldDoomRetrigger(ASpecial, ADirection: Integer; AThingIsPlayer: Boolean;
@@ -65,8 +65,8 @@ function OldHereticRetrigger(ASpecial, ADirection: Integer; AThingIsPlayer: Bool
 function OldStrifeRetrigger(ASpecial, ADirection: Integer; AThingIsPlayer: Boolean;
   out AAction: TDoorRetrigger): Boolean;
 
-procedure OldCloseIn30(var door: TDoorState);
-procedure OldRaiseIn5Mins(var door: TDoorState; const host: TFakeDoorHost);
+procedure OldCloseIn30(var ADoor: TDoorState);
+procedure OldRaiseIn5Mins(var ADoor: TDoorState; const AHost: TFakeDoorHost);
 
 implementation
 
@@ -79,41 +79,41 @@ const
 //==============================================================================
 // IdTech1\Doom\p_doors.pas: T_VerticalDoor
 //==============================================================================
-procedure OldDoomTick(var door: TDoorState; AFloorHeight: Integer; const host: TFakeDoorHost;
-  var outcome: TOldDoorOutcome);
+procedure OldDoomTick(var ADoor: TDoorState; AFloorHeight: Integer; const AHost: TFakeDoorHost;
+  var AOutcome: TOldDoorOutcome);
 var
-  res: TDoorPlaneResult;
+  LRes: TDoorPlaneResult;
 begin
-  case door.direction of
+  case ADoor.direction of
     0:
       begin
         // WAITING
-        dec(door.topcountdown);
-        if door.topcountdown = 0 then
+        dec(ADoor.topcountdown);
+        if ADoor.topcountdown = 0 then
         begin
-          case door.Kind of
+          case ADoor.Kind of
             TDoorKind.BlazeRaise,
             TDoorKind.GenBlazeRaise:
               begin
-                door.direction := -1; // time to go back down
-                host.OldSound('BlazeClose');
+                ADoor.direction := -1; // time to go back down
+                AHost.OldSound('BlazeClose');
               end;
             TDoorKind.Normal,
             TDoorKind.GenRaise:
               begin
-                door.direction := -1; // time to go back down
-                host.OldSound('Close');
+                ADoor.direction := -1; // time to go back down
+                AHost.OldSound('Close');
               end;
             TDoorKind.Close30ThenOpen,
             TDoorKind.GenCdO:
               begin
-                door.direction := 1;
-                host.OldSound('Open');
+                ADoor.direction := 1;
+                AHost.OldSound('Open');
               end;
             TDoorKind.GenBlazeCdO:
               begin
-                door.direction := 1;
-                host.OldSound('BlazeOpen');
+                ADoor.direction := 1;
+                AHost.OldSound('BlazeOpen');
               end;
           end;
         end;
@@ -121,15 +121,15 @@ begin
     2:
       begin
         //  INITIAL WAIT
-        dec(door.topcountdown);
-        if door.topcountdown = 0 then
+        dec(ADoor.topcountdown);
+        if ADoor.topcountdown = 0 then
         begin
-          case door.Kind of
+          case ADoor.Kind of
             TDoorKind.RaiseIn5Mins:
               begin
-                door.direction := 1;
-                door.Kind := TDoorKind.Normal;
-                host.OldSound('Open');
+                ADoor.direction := 1;
+                ADoor.Kind := TDoorKind.Normal;
+                AHost.OldSound('Open');
               end;
           end;
         end;
@@ -138,46 +138,46 @@ begin
    -1:
       begin
         // DOWN
-        res := host.OldMove(door.speed, AFloorHeight, false, 1, door.direction);
-        if res = TDoorPlaneResult.PastDest then
+        LRes := AHost.OldMove(ADoor.speed, AFloorHeight, false, 1, ADoor.direction);
+        if LRes = TDoorPlaneResult.PastDest then
         begin
-          case door.Kind of
+          case ADoor.Kind of
             TDoorKind.BlazeRaise,
             TDoorKind.BlazeClose,
             TDoorKind.GenBlazeRaise,
             TDoorKind.GenBlazeClose:
               begin
-                outcome.Removed := true;
-                if host.Compatibility then
-                  host.OldSound('BlazeClose');
+                AOutcome.Removed := true;
+                if AHost.Compatibility then
+                  AHost.OldSound('BlazeClose');
               end;
             TDoorKind.Normal,
             TDoorKind.Close,
             TDoorKind.GenRaise,
             TDoorKind.GenClose:
               begin
-                outcome.Removed := true;
+                AOutcome.Removed := true;
               end;
             TDoorKind.Close30ThenOpen:
               begin
-                door.direction := 0;
-                door.topcountdown := TICRATE * 30;
+                ADoor.direction := 0;
+                ADoor.topcountdown := TICRATE * 30;
               end;
             TDoorKind.GenCdO,
             TDoorKind.GenBlazeCdO:
               begin
-                door.direction := 0;
-                door.topcountdown := door.topwait; // jff 5/8/98 insert delay
+                ADoor.direction := 0;
+                ADoor.topcountdown := ADoor.topwait; // jff 5/8/98 insert delay
               end;
           end;
 
           // the line of the door is taken as one that switches the lights of its tag
-          if not host.Compatibility then
-            outcome.LightsOff := true;
+          if not AHost.Compatibility then
+            AOutcome.LightsOff := true;
         end
-        else if res = TDoorPlaneResult.Crushed then
+        else if LRes = TDoorPlaneResult.Crushed then
         begin
-          case door.Kind of
+          case ADoor.Kind of
             TDoorKind.BlazeClose,
             TDoorKind.Close,    // DO NOT GO BACK UP!
             TDoorKind.GenBlazeClose,
@@ -186,8 +186,8 @@ begin
               end;
           else
             begin
-              door.direction := 1;
-              host.OldSound('Open');
+              ADoor.direction := 1;
+              AHost.OldSound('Open');
             end;
           end;
         end;
@@ -195,17 +195,17 @@ begin
     1:
       begin
         // UP
-        res := host.OldMove(door.speed, door.topheight, false, 1, door.direction);
-        if res = TDoorPlaneResult.PastDest then
+        LRes := AHost.OldMove(ADoor.speed, ADoor.topheight, false, 1, ADoor.direction);
+        if LRes = TDoorPlaneResult.PastDest then
         begin
-          case door.Kind of
+          case ADoor.Kind of
             TDoorKind.BlazeRaise,
             TDoorKind.Normal,
             TDoorKind.GenRaise,
             TDoorKind.GenBlazeRaise:
               begin
-                door.direction := 0; // wait at top
-                door.topcountdown := door.topwait;
+                ADoor.direction := 0; // wait at top
+                ADoor.topcountdown := ADoor.topwait;
               end;
             TDoorKind.Close30ThenOpen,
             TDoorKind.BlazeOpen,
@@ -215,12 +215,12 @@ begin
             TDoorKind.GenCdO,
             TDoorKind.GenBlazeCdO:
               begin
-                outcome.Removed := true;
+                AOutcome.Removed := true;
               end;
           end;
 
-          if not host.Compatibility then
-            outcome.LightsOn := true;
+          if not AHost.Compatibility then
+            AOutcome.LightsOn := true;
         end;
       end;
   end;
@@ -229,28 +229,28 @@ end;
 //==============================================================================
 // IdTech1\Heretic\p_doors.pas: T_VerticalDoor
 //==============================================================================
-procedure OldHereticTick(var door: TDoorState; AFloorHeight: Integer; const host: TFakeDoorHost;
-  var outcome: TOldDoorOutcome);
+procedure OldHereticTick(var ADoor: TDoorState; AFloorHeight: Integer; const AHost: TFakeDoorHost;
+  var AOutcome: TOldDoorOutcome);
 var
-  res: TDoorPlaneResult;
+  LRes: TDoorPlaneResult;
 begin
-  case door.direction of
+  case ADoor.direction of
     0:
       begin
         // WAITING
-        dec(door.topcountdown);
-        if door.topcountdown = 0 then
+        dec(ADoor.topcountdown);
+        if ADoor.topcountdown = 0 then
         begin
-          case door.Kind of
+          case ADoor.Kind of
             TDoorKind.Normal:
               begin
-                door.direction := -1; // time to go back down
-                host.OldSound('Open');
+                ADoor.direction := -1; // time to go back down
+                AHost.OldSound('Open');
               end;
             TDoorKind.Close30ThenOpen:
               begin
-                door.direction := 1;
-                host.OldSound('Open');
+                ADoor.direction := 1;
+                AHost.OldSound('Open');
               end;
           end;
         end;
@@ -258,15 +258,15 @@ begin
     2:
       begin
         //  INITIAL WAIT
-        dec(door.topcountdown);
-        if door.topcountdown = 0 then
+        dec(ADoor.topcountdown);
+        if ADoor.topcountdown = 0 then
         begin
-          case door.Kind of
+          case ADoor.Kind of
             TDoorKind.RaiseIn5Mins:
               begin
-                door.direction := 1;
-                door.Kind := TDoorKind.Normal;
-                host.OldSound('Open');
+                ADoor.direction := 1;
+                ADoor.Kind := TDoorKind.Normal;
+                AHost.OldSound('Open');
               end;
           end;
         end;
@@ -275,33 +275,33 @@ begin
    -1:
       begin
         // DOWN
-        res := host.OldMove(door.speed, AFloorHeight, false, 1, door.direction);
-        if res = TDoorPlaneResult.PastDest then
+        LRes := AHost.OldMove(ADoor.speed, AFloorHeight, false, 1, ADoor.direction);
+        if LRes = TDoorPlaneResult.PastDest then
         begin
-          case door.Kind of
+          case ADoor.Kind of
             TDoorKind.Normal,
             TDoorKind.Close:
               begin
-                outcome.Removed := true;
-                host.OldSound('Close');
+                AOutcome.Removed := true;
+                AHost.OldSound('Close');
               end;
             TDoorKind.Close30ThenOpen:
               begin
-                door.direction := 0;
-                door.topcountdown := TICRATE * 30;
+                ADoor.direction := 0;
+                ADoor.topcountdown := TICRATE * 30;
               end;
           end;
         end
-        else if res = TDoorPlaneResult.Crushed then
+        else if LRes = TDoorPlaneResult.Crushed then
         begin
-          case door.Kind of
+          case ADoor.Kind of
             TDoorKind.Close:    // DO NOT GO BACK UP!
               begin
               end;
           else
             begin
-              door.direction := 1;
-              host.OldSound('Open');
+              ADoor.direction := 1;
+              AHost.OldSound('Open');
             end;
           end;
         end;
@@ -309,20 +309,20 @@ begin
     1:
       begin
         // UP
-        res := host.OldMove(door.speed, door.topheight, false, 1, door.direction);
-        if res = TDoorPlaneResult.PastDest then
+        LRes := AHost.OldMove(ADoor.speed, ADoor.topheight, false, 1, ADoor.direction);
+        if LRes = TDoorPlaneResult.PastDest then
         begin
-          case door.Kind of
+          case ADoor.Kind of
             TDoorKind.Normal:
               begin
-                door.direction := 0; // wait at top
-                door.topcountdown := door.topwait;
+                ADoor.direction := 0; // wait at top
+                ADoor.topcountdown := ADoor.topwait;
               end;
             TDoorKind.Close30ThenOpen,
             TDoorKind.Open:
               begin
-                outcome.Removed := true;
-                host.OldStop;
+                AOutcome.Removed := true;
+                AHost.OldStop;
               end;
           end;
         end;
@@ -333,52 +333,52 @@ end;
 //==============================================================================
 // IdTech1\Strife\p_doors.pas: T_VerticalDoor
 //==============================================================================
-procedure OldStrifeTick(var door: TDoorState; AFloorHeight: Integer; const host: TFakeDoorHost;
-  var outcome: TOldDoorOutcome);
+procedure OldStrifeTick(var ADoor: TDoorState; AFloorHeight: Integer; const AHost: TFakeDoorHost;
+  var AOutcome: TOldDoorOutcome);
 var
-  res1, res2: TDoorPlaneResult;
+  LRes1, LRes2: TDoorPlaneResult;
 begin
-  case door.direction of
+  case ADoor.direction of
     0:
       begin
         // WAITING
-        dec(door.topcountdown);
-        if door.topcountdown = 0 then
+        dec(ADoor.topcountdown);
+        if ADoor.topcountdown = 0 then
         begin
-          case door.Kind of
+          case ADoor.Kind of
             TDoorKind.BlazeRaise,
             TDoorKind.GenBlazeRaise:
               begin
-                door.direction := -1; // time to go back down
-                host.OldSound('BlazeClose');
+                ADoor.direction := -1; // time to go back down
+                AHost.OldSound('BlazeClose');
               end;
             TDoorKind.Normal,
             TDoorKind.GenRaise:
               begin
-                door.direction := -1; // time to go back down
+                ADoor.direction := -1; // time to go back down
                 // villsa [STRIFE] closesound added
-                host.OldSound('Close');
+                AHost.OldSound('Close');
               end;
 
             // villsa [STRIFE]
             TDoorKind.ShopClose:
               begin
-                door.direction := 1;
-                door.speed := 2 * FRACUNIT;
-                host.OldSound('Open');
+                ADoor.direction := 1;
+                ADoor.speed := 2 * FRACUNIT;
+                AHost.OldSound('Open');
               end;
 
             TDoorKind.Close30ThenOpen,
             TDoorKind.GenCdO:
               begin
-                door.direction := 1;
+                ADoor.direction := 1;
                 // villsa [STRIFE] opensound added
-                host.OldSound('Open');
+                AHost.OldSound('Open');
               end;
             TDoorKind.GenBlazeCdO:
               begin
-                door.direction := 1;
-                host.OldSound('BlazeOpen');
+                ADoor.direction := 1;
+                AHost.OldSound('BlazeOpen');
               end;
           end;
         end;
@@ -386,15 +386,15 @@ begin
     2:
       begin
         //  INITIAL WAIT
-        dec(door.topcountdown);
-        if door.topcountdown = 0 then
+        dec(ADoor.topcountdown);
+        if ADoor.topcountdown = 0 then
         begin
-          case door.Kind of
+          case ADoor.Kind of
             TDoorKind.RaiseIn5Mins:
               begin
-                door.direction := 1;
-                door.Kind := TDoorKind.Normal;
-                host.OldSound('Open');
+                ADoor.direction := 1;
+                ADoor.Kind := TDoorKind.Normal;
+                AHost.OldSound('Open');
               end;
           end;
         end;
@@ -404,22 +404,22 @@ begin
    -2:
       begin
         // SPLIT
-        res1 := host.OldMove(door.speed, door.topheight, false, 1, 1);
-        res2 := host.OldMove(door.speed, door.topwait, false, 0, -1);
+        LRes1 := AHost.OldMove(ADoor.speed, ADoor.topheight, false, 1, 1);
+        LRes2 := AHost.OldMove(ADoor.speed, ADoor.topwait, false, 0, -1);
 
-        if (res1 = TDoorPlaneResult.PastDest) and (res2 = TDoorPlaneResult.PastDest) then
+        if (LRes1 = TDoorPlaneResult.PastDest) and (LRes2 = TDoorPlaneResult.PastDest) then
         begin
-          outcome.Removed := true;
+          AOutcome.Removed := true;
         end;
       end;
 
    -1:
       begin
         // DOWN
-        res1 := host.OldMove(door.speed, AFloorHeight, false, 1, door.direction);
-        if res1 = TDoorPlaneResult.PastDest then
+        LRes1 := AHost.OldMove(ADoor.speed, AFloorHeight, false, 1, ADoor.direction);
+        if LRes1 = TDoorPlaneResult.PastDest then
         begin
-          case door.Kind of
+          case ADoor.Kind of
             TDoorKind.BlazeRaise,
             TDoorKind.BlazeClose,
             TDoorKind.GenBlazeRaise,
@@ -429,36 +429,36 @@ begin
             TDoorKind.GenRaise,
             TDoorKind.GenClose:
               begin
-                outcome.Removed := true;
+                AOutcome.Removed := true;
               end;
 
             TDoorKind.Close30ThenOpen:
               begin
-                door.direction := 0;
-                door.topcountdown := TICRATE * 30;
+                ADoor.direction := 0;
+                ADoor.topcountdown := TICRATE * 30;
               end;
 
             TDoorKind.GenCdO,
             TDoorKind.GenBlazeCdO:
               begin
-                door.direction := 0;
-                door.topcountdown := door.topwait; // jff 5/8/98 insert delay
+                ADoor.direction := 0;
+                ADoor.topcountdown := ADoor.topwait; // jff 5/8/98 insert delay
               end;
 
             // villsa [STRIFE]
             TDoorKind.ShopClose:
               begin
-                door.direction := 0;
-                door.topcountdown := TICRATE * 120;
+                ADoor.direction := 0;
+                ADoor.topcountdown := TICRATE * 120;
               end;
           end;
 
-          if not host.Compatibility then
-            outcome.LightsOff := true;
+          if not AHost.Compatibility then
+            AOutcome.LightsOff := true;
         end
-        else if res1 = TDoorPlaneResult.Crushed then
+        else if LRes1 = TDoorPlaneResult.Crushed then
         begin
-          case door.Kind of
+          case ADoor.Kind of
             TDoorKind.BlazeClose,
             TDoorKind.Close,      // DO NOT GO BACK UP!
             TDoorKind.ShopClose,  // villsa [STRIFE]
@@ -468,9 +468,9 @@ begin
               end;
           else
             begin
-              door.direction := 1;
+              ADoor.direction := 1;
               // villsa [STRIFE] opensound added
-              host.OldSound('Open');
+              AHost.OldSound('Open');
             end;
           end;
         end;
@@ -478,17 +478,17 @@ begin
     1:
       begin
         // UP
-        res1 := host.OldMove(door.speed, door.topheight, false, 1, door.direction);
-        if res1 = TDoorPlaneResult.PastDest then
+        LRes1 := AHost.OldMove(ADoor.speed, ADoor.topheight, false, 1, ADoor.direction);
+        if LRes1 = TDoorPlaneResult.PastDest then
         begin
-          case door.Kind of
+          case ADoor.Kind of
             TDoorKind.BlazeRaise,
             TDoorKind.Normal,
             TDoorKind.GenRaise,
             TDoorKind.GenBlazeRaise:
               begin
-                door.direction := 0; // wait at top
-                door.topcountdown := door.topwait;
+                ADoor.direction := 0; // wait at top
+                ADoor.topcountdown := ADoor.topwait;
               end;
             TDoorKind.Close30ThenOpen,
             TDoorKind.BlazeOpen,
@@ -499,12 +499,12 @@ begin
             TDoorKind.GenCdO,
             TDoorKind.GenBlazeCdO:
               begin
-                outcome.Removed := true;
+                AOutcome.Removed := true;
               end;
           end;
 
-          if not host.Compatibility then
-            outcome.LightsOn := true;
+          if not AHost.Compatibility then
+            AOutcome.LightsOn := true;
         end;
       end;
   end;
@@ -513,28 +513,28 @@ end;
 //==============================================================================
 // udmf_doors.pas: TH_VerticalDoor (the start of a sequence and of a sound are both 'Open'/'Close')
 //==============================================================================
-procedure OldUdmfTick(var door: TDoorState; AFloorHeight: Integer; const host: TFakeDoorHost;
-  var outcome: TOldDoorOutcome);
+procedure OldUdmfTick(var ADoor: TDoorState; AFloorHeight: Integer; const AHost: TFakeDoorHost;
+  var AOutcome: TOldDoorOutcome);
 var
-  res: TDoorPlaneResult;
+  LRes: TDoorPlaneResult;
 begin
-  case door.direction of
+  case ADoor.direction of
     0:
       begin
         // WAITING
-        dec(door.topcountdown);
-        if door.topcountdown = 0 then
+        dec(ADoor.topcountdown);
+        if ADoor.topcountdown = 0 then
         begin
-          case door.Kind of
+          case ADoor.Kind of
             TDoorKind.UdmfNormal:
               begin
-                door.direction := -1; // time to go back down
-                host.OldSound('Close');
+                ADoor.direction := -1; // time to go back down
+                AHost.OldSound('Close');
               end;
             TDoorKind.UdmfClose30ThenOpen,
             TDoorKind.UdmfCloseWaitThenOpen:
               begin
-                door.direction := 1;
+                ADoor.direction := 1;
               end;
           end;
         end;
@@ -542,14 +542,14 @@ begin
     2:
       begin
         //  INITIAL WAIT
-        dec(door.topcountdown);
-        if door.topcountdown = 0 then
+        dec(ADoor.topcountdown);
+        if ADoor.topcountdown = 0 then
         begin
-          case door.Kind of
+          case ADoor.Kind of
             TDoorKind.UdmfRaiseIn5Mins:
               begin
-                door.direction := 1;
-                door.Kind := TDoorKind.UdmfNormal;
+                ADoor.direction := 1;
+                ADoor.Kind := TDoorKind.UdmfNormal;
               end;
           end;
         end;
@@ -558,37 +558,37 @@ begin
    -1:
       begin
         // DOWN
-        res := host.OldMove(door.speed, AFloorHeight, false, 1, door.direction);
-        if res = TDoorPlaneResult.PastDest then
+        LRes := AHost.OldMove(ADoor.speed, AFloorHeight, false, 1, ADoor.direction);
+        if LRes = TDoorPlaneResult.PastDest then
         begin
-          host.OldStop;
-          case door.Kind of
+          AHost.OldStop;
+          case ADoor.Kind of
             TDoorKind.UdmfNormal,
             TDoorKind.UdmfClose:
               begin
-                outcome.Removed := true;
+                AOutcome.Removed := true;
               end;
             TDoorKind.UdmfClose30ThenOpen:
               begin
-                door.direction := 0;
-                door.topcountdown := TICRATE * 30;
+                ADoor.direction := 0;
+                ADoor.topcountdown := TICRATE * 30;
               end;
             TDoorKind.UdmfCloseWaitThenOpen:
               begin
-                door.direction := 0;
-                door.topcountdown := door.topwait;
+                ADoor.direction := 0;
+                ADoor.topcountdown := ADoor.topwait;
               end;
           end;
         end
-        else if res = TDoorPlaneResult.Crushed then
+        else if LRes = TDoorPlaneResult.Crushed then
         begin
-          case door.Kind of
+          case ADoor.Kind of
             TDoorKind.UdmfClose:    // DO NOT GO BACK UP!
               begin
               end;
           else
             begin
-              door.direction := 1;
+              ADoor.direction := 1;
             end;
           end;
         end;
@@ -596,21 +596,21 @@ begin
     1:
       begin
         // UP
-        res := host.OldMove(door.speed, door.topheight, false, 1, door.direction);
-        if res = TDoorPlaneResult.PastDest then
+        LRes := AHost.OldMove(ADoor.speed, ADoor.topheight, false, 1, ADoor.direction);
+        if LRes = TDoorPlaneResult.PastDest then
         begin
-          host.OldStop;
-          case door.Kind of
+          AHost.OldStop;
+          case ADoor.Kind of
             TDoorKind.UdmfNormal:
               begin
-                door.direction := 0; // wait at top
-                door.topcountdown := door.topwait;
+                ADoor.direction := 0; // wait at top
+                ADoor.topcountdown := ADoor.topwait;
               end;
             TDoorKind.UdmfClose30ThenOpen,
             TDoorKind.UdmfCloseWaitThenOpen,
             TDoorKind.UdmfOpen:
               begin
-                outcome.Removed := true;
+                AOutcome.Removed := true;
               end;
           end;
         end;
@@ -621,57 +621,57 @@ end;
 //==============================================================================
 // IdTech1\Doom\p_doors.pas: EV_DoDoor (the part for one sector)
 //==============================================================================
-procedure OldDoomDoDoor(var door: TDoorState; AKind: TDoorKind; ACeilingHeight: Integer;
-  const host: TFakeDoorHost);
+procedure OldDoomDoDoor(var ADoor: TDoorState; AKind: TDoorKind; ACeilingHeight: Integer;
+  const AHost: TFakeDoorHost);
 begin
-  door.Kind := AKind;
-  door.topwait := VDOORWAIT;
-  door.speed := VDOORSPEED;
+  ADoor.Kind := AKind;
+  ADoor.topwait := VDOORWAIT;
+  ADoor.speed := VDOORSPEED;
 
   case AKind of
     TDoorKind.BlazeClose:
       begin
-        door.topheight := host.LowestCeilingSurrounding(nil);
-        door.topheight := door.topheight - 4 * FRACUNIT;
-        door.direction := -1;
-        door.speed := VDOORSPEED * 4;
-        host.OldSound('BlazeClose');
+        ADoor.topheight := AHost.LowestCeilingSurrounding(nil);
+        ADoor.topheight := ADoor.topheight - 4 * FRACUNIT;
+        ADoor.direction := -1;
+        ADoor.speed := VDOORSPEED * 4;
+        AHost.OldSound('BlazeClose');
       end;
 
     TDoorKind.Close:
       begin
-        door.topheight := host.LowestCeilingSurrounding(nil);
-        door.topheight := door.topheight - 4 * FRACUNIT;
-        door.direction := -1;
-        host.OldSound('Close');
+        ADoor.topheight := AHost.LowestCeilingSurrounding(nil);
+        ADoor.topheight := ADoor.topheight - 4 * FRACUNIT;
+        ADoor.direction := -1;
+        AHost.OldSound('Close');
       end;
 
     TDoorKind.Close30ThenOpen:
       begin
-        door.topheight := ACeilingHeight;
-        door.direction := -1;
-        host.OldSound('Close');
+        ADoor.topheight := ACeilingHeight;
+        ADoor.direction := -1;
+        AHost.OldSound('Close');
       end;
 
     TDoorKind.BlazeRaise,
     TDoorKind.BlazeOpen:
       begin
-        door.direction := 1;
-        door.topheight := host.LowestCeilingSurrounding(nil);
-        door.topheight := door.topheight - 4 * FRACUNIT;
-        door.speed := VDOORSPEED * 4;
-        if door.topheight <> ACeilingHeight then
-          host.OldSound('BlazeOpen');
+        ADoor.direction := 1;
+        ADoor.topheight := AHost.LowestCeilingSurrounding(nil);
+        ADoor.topheight := ADoor.topheight - 4 * FRACUNIT;
+        ADoor.speed := VDOORSPEED * 4;
+        if ADoor.topheight <> ACeilingHeight then
+          AHost.OldSound('BlazeOpen');
       end;
 
     TDoorKind.Normal,
     TDoorKind.Open:
       begin
-        door.direction := 1;
-        door.topheight := host.LowestCeilingSurrounding(nil);
-        door.topheight := door.topheight - 4 * FRACUNIT;
-        if door.topheight <> ACeilingHeight then
-          host.OldSound('Open');
+        ADoor.direction := 1;
+        ADoor.topheight := AHost.LowestCeilingSurrounding(nil);
+        ADoor.topheight := ADoor.topheight - 4 * FRACUNIT;
+        if ADoor.topheight <> ACeilingHeight then
+          AHost.OldSound('Open');
       end;
   end;
 end;
@@ -679,37 +679,37 @@ end;
 //==============================================================================
 // IdTech1\Heretic\p_doors.pas: EV_DoDoor
 //==============================================================================
-procedure OldHereticDoDoor(var door: TDoorState; AKind: TDoorKind; ASpeed, ACeilingHeight: Integer;
-  const host: TFakeDoorHost);
+procedure OldHereticDoDoor(var ADoor: TDoorState; AKind: TDoorKind; ASpeed, ACeilingHeight: Integer;
+  const AHost: TFakeDoorHost);
 begin
-  door.Kind := AKind;
-  door.topwait := VDOORWAIT;
-  door.speed := ASpeed;
+  ADoor.Kind := AKind;
+  ADoor.topwait := VDOORWAIT;
+  ADoor.speed := ASpeed;
 
   case AKind of
     TDoorKind.Close:
       begin
-        door.topheight := host.LowestCeilingSurrounding(nil);
-        door.topheight := door.topheight - 4 * FRACUNIT;
-        door.direction := -1;
-        host.OldSound('Open');
+        ADoor.topheight := AHost.LowestCeilingSurrounding(nil);
+        ADoor.topheight := ADoor.topheight - 4 * FRACUNIT;
+        ADoor.direction := -1;
+        AHost.OldSound('Open');
       end;
 
     TDoorKind.Close30ThenOpen:
       begin
-        door.topheight := ACeilingHeight;
-        door.direction := -1;
-        host.OldSound('Open');
+        ADoor.topheight := ACeilingHeight;
+        ADoor.direction := -1;
+        AHost.OldSound('Open');
       end;
 
     TDoorKind.Normal,
     TDoorKind.Open:
       begin
-        door.direction := 1;
-        door.topheight := host.LowestCeilingSurrounding(nil);
-        door.topheight := door.topheight - 4 * FRACUNIT;
-        if door.topheight <> ACeilingHeight then
-          host.OldSound('Open');
+        ADoor.direction := 1;
+        ADoor.topheight := AHost.LowestCeilingSurrounding(nil);
+        ADoor.topheight := ADoor.topheight - 4 * FRACUNIT;
+        if ADoor.topheight <> ACeilingHeight then
+          AHost.OldSound('Open');
       end;
   end;
 end;
@@ -717,86 +717,86 @@ end;
 //==============================================================================
 // IdTech1\Strife\p_doors.pas: EV_DoDoor (the part for one sector)
 //==============================================================================
-procedure OldStrifeDoDoor(var door: TDoorState; AKind: TDoorKind; ACeilingHeight: Integer;
-  const host: TFakeDoorHost);
+procedure OldStrifeDoDoor(var ADoor: TDoorState; AKind: TDoorKind; ACeilingHeight: Integer;
+  const AHost: TFakeDoorHost);
 begin
-  door.Kind := AKind;
-  door.topwait := VDOORWAIT;
-  door.speed := VDOORSPEED;
+  ADoor.Kind := AKind;
+  ADoor.topwait := VDOORWAIT;
+  ADoor.speed := VDOORSPEED;
 
   case AKind of
     // villsa [STRIFE] new door type
     TDoorKind.SplitOpen:
       begin
-        door.direction := -2;
-        door.topheight := host.LowestCeilingSurrounding(nil);
-        door.topheight := door.topheight - 4 * FRACUNIT;
-        door.speed := FRACUNIT;
+        ADoor.direction := -2;
+        ADoor.topheight := AHost.LowestCeilingSurrounding(nil);
+        ADoor.topheight := ADoor.topheight - 4 * FRACUNIT;
+        ADoor.speed := FRACUNIT;
         // yes, it using topwait to get the floor height
-        door.topwait := host.LowestFloorSurrounding(nil);
-        if door.topheight <> ACeilingHeight then
-          host.OldSound('Open');
+        ADoor.topwait := AHost.LowestFloorSurrounding(nil);
+        if ADoor.topheight <> ACeilingHeight then
+          AHost.OldSound('Open');
       end;
 
     // villsa [STRIFE] new door type
     TDoorKind.SplitRaiseNearest:
       begin
-        door.direction := -2;
-        door.topheight := host.LowestCeilingSurrounding(nil);
-        door.topheight := door.topheight - 4 * FRACUNIT;
-        door.speed := FRACUNIT;
+        ADoor.direction := -2;
+        ADoor.topheight := AHost.LowestCeilingSurrounding(nil);
+        ADoor.topheight := ADoor.topheight - 4 * FRACUNIT;
+        ADoor.speed := FRACUNIT;
         // yes, it using topwait to get the floor height
-        door.topwait := host.HighestFloorSurrounding(nil);
-        if door.topheight <> ACeilingHeight then
-          host.OldSound('Open');
+        ADoor.topwait := AHost.HighestFloorSurrounding(nil);
+        if ADoor.topheight <> ACeilingHeight then
+          AHost.OldSound('Open');
       end;
 
     TDoorKind.BlazeClose,
     TDoorKind.ShopClose:     // villsa [STRIFE]
       begin
-        door.topheight := host.LowestCeilingSurrounding(nil);
-        door.topheight := door.topheight - 4 * FRACUNIT;
-        door.direction := -1;
-        door.speed := VDOORSPEED * 4;
-        host.OldSound('BlazeClose');
+        ADoor.topheight := AHost.LowestCeilingSurrounding(nil);
+        ADoor.topheight := ADoor.topheight - 4 * FRACUNIT;
+        ADoor.direction := -1;
+        ADoor.speed := VDOORSPEED * 4;
+        AHost.OldSound('BlazeClose');
       end;
 
     TDoorKind.Close:
       begin
-        door.topheight := host.LowestCeilingSurrounding(nil);
-        door.topheight := door.topheight - 4 * FRACUNIT;
-        door.direction := -1;
+        ADoor.topheight := AHost.LowestCeilingSurrounding(nil);
+        ADoor.topheight := ADoor.topheight - 4 * FRACUNIT;
+        ADoor.direction := -1;
         // villsa [STRIFE] set door sounds
-        host.OldSound('Open');
+        AHost.OldSound('Open');
       end;
 
     TDoorKind.Close30ThenOpen:
       begin
-        door.topheight := ACeilingHeight;
-        door.direction := -1;
+        ADoor.topheight := ACeilingHeight;
+        ADoor.direction := -1;
         // villsa [STRIFE] set door sounds
-        host.OldSound('Close');
+        AHost.OldSound('Close');
       end;
 
     TDoorKind.BlazeRaise,
     TDoorKind.BlazeOpen:
       begin
-        door.direction := 1;
-        door.topheight := host.LowestCeilingSurrounding(nil);
-        door.topheight := door.topheight - 4 * FRACUNIT;
-        door.speed := VDOORSPEED * 4;
-        if door.topheight <> ACeilingHeight then
-          host.OldSound('BlazeOpen');
+        ADoor.direction := 1;
+        ADoor.topheight := AHost.LowestCeilingSurrounding(nil);
+        ADoor.topheight := ADoor.topheight - 4 * FRACUNIT;
+        ADoor.speed := VDOORSPEED * 4;
+        if ADoor.topheight <> ACeilingHeight then
+          AHost.OldSound('BlazeOpen');
       end;
 
     TDoorKind.Normal,
     TDoorKind.Open:
       begin
-        door.direction := 1;
-        door.topheight := host.LowestCeilingSurrounding(nil);
-        door.topheight := door.topheight - 4 * FRACUNIT;
-        if door.topheight <> ACeilingHeight then
-          host.OldSound('Open');
+        ADoor.direction := 1;
+        ADoor.topheight := AHost.LowestCeilingSurrounding(nil);
+        ADoor.topheight := ADoor.topheight - 4 * FRACUNIT;
+        if ADoor.topheight <> ACeilingHeight then
+          AHost.OldSound('Open');
       end;
   end;
 end;
@@ -804,45 +804,45 @@ end;
 //==============================================================================
 // udmf_doors.pas: EVH_DoDoor (the part for one sector)
 //==============================================================================
-procedure OldUdmfDoDoor(var door: TDoorState; AKind: TDoorKind; ASpeed, ATopWait,
-  ACeilingHeight: Integer; const host: TFakeDoorHost);
+procedure OldUdmfDoDoor(var ADoor: TDoorState; AKind: TDoorKind; ASpeed, ATopWait,
+  ACeilingHeight: Integer; const AHost: TFakeDoorHost);
 begin
   case AKind of
     TDoorKind.UdmfClose:
       begin
-        door.topheight := host.LowestCeilingSurrounding(nil);
-        door.topheight := door.topheight - 4 * FRACUNIT;
-        door.direction := -1;
+        ADoor.topheight := AHost.LowestCeilingSurrounding(nil);
+        ADoor.topheight := ADoor.topheight - 4 * FRACUNIT;
+        ADoor.direction := -1;
       end;
 
     TDoorKind.UdmfClose30ThenOpen,
     TDoorKind.UdmfCloseWaitThenOpen:
       begin
-        door.topheight := ACeilingHeight;
-        door.direction := -1;
+        ADoor.topheight := ACeilingHeight;
+        ADoor.direction := -1;
       end;
 
     TDoorKind.UdmfNormal,
     TDoorKind.UdmfOpen:
       begin
-        door.direction := 1;
-        door.topheight := host.LowestCeilingSurrounding(nil);
-        door.topheight := door.topheight - 4 * FRACUNIT;
+        ADoor.direction := 1;
+        ADoor.topheight := AHost.LowestCeilingSurrounding(nil);
+        ADoor.topheight := ADoor.topheight - 4 * FRACUNIT;
       end;
   end;
 
-  door.Kind := AKind;
-  door.speed := ASpeed;
-  door.topwait := ATopWait;
+  ADoor.Kind := AKind;
+  ADoor.speed := ASpeed;
+  ADoor.topwait := ATopWait;
   if AKind = TDoorKind.UdmfCloseWaitThenOpen then
-    door.topwait := (door.topwait * TICRATE) div 8; // OctTics
-  host.OldSound('Open');
+    ADoor.topwait := (ADoor.topwait * TICRATE) div 8; // OctTics
+  AHost.OldSound('Open');
 end;
 
 //==============================================================================
 // IdTech1\Doom\p_doors.pas: EV_VerticalDoor, from "for proper sound" to the end
 //==============================================================================
-function OldDoomManual(var door: TDoorState; ASpecial: Integer; const host: TFakeDoorHost): Boolean;
+function OldDoomManual(var ADoor: TDoorState; ASpecial: Integer; const AHost: TFakeDoorHost): Boolean;
 begin
   Result := False;
 
@@ -850,102 +850,102 @@ begin
   case ASpecial of
    117, // BLAZING DOOR RAISE
    118: // BLAZING DOOR OPEN
-      host.OldSound('BlazeOpen');
+      AHost.OldSound('BlazeOpen');
      1, // NORMAL DOOR SOUND
     31:
-      host.OldSound('Open');
+      AHost.OldSound('Open');
   else // LOCKED DOOR SOUND
-    host.OldSound('Open');
+    AHost.OldSound('Open');
   end;
 
-  door.direction := 1;
-  door.speed := VDOORSPEED;
-  door.topwait := VDOORWAIT;
+  ADoor.direction := 1;
+  ADoor.speed := VDOORSPEED;
+  ADoor.topwait := VDOORWAIT;
 
   // a special that no case names gave the old code a door of no kind: here it is the normal one
-  door.Kind := TDoorKind.Normal;
+  ADoor.Kind := TDoorKind.Normal;
   case ASpecial of
      1,
     26,
     27,
     28:
-      door.Kind := TDoorKind.Normal;
+      ADoor.Kind := TDoorKind.Normal;
     31,
     32,
     33,
     34:
       begin
-        door.Kind := TDoorKind.Open;
+        ADoor.Kind := TDoorKind.Open;
         Result := True; // line.special := 0
       end;
    117: // blazing door raise
       begin
-        door.Kind := TDoorKind.BlazeRaise;
-        door.speed := VDOORSPEED * 4;
+        ADoor.Kind := TDoorKind.BlazeRaise;
+        ADoor.speed := VDOORSPEED * 4;
       end;
    118: // blazing door open
       begin
-        door.Kind := TDoorKind.BlazeOpen;
+        ADoor.Kind := TDoorKind.BlazeOpen;
         Result := True; // line.special := 0
-        door.speed := VDOORSPEED * 4;
+        ADoor.speed := VDOORSPEED * 4;
       end;
   end;
 
   // find the top and bottom of the movement range
-  door.topheight := host.LowestCeilingSurrounding(nil) - 4 * FRACUNIT;
+  ADoor.topheight := AHost.LowestCeilingSurrounding(nil) - 4 * FRACUNIT;
 end;
 
 //==============================================================================
 // IdTech1\Heretic\p_doors.pas: EV_VerticalDoor, from the sound to the end
 //==============================================================================
-function OldHereticManual(var door: TDoorState; ASpecial: Integer; const host: TFakeDoorHost): Boolean;
+function OldHereticManual(var ADoor: TDoorState; ASpecial: Integer; const AHost: TFakeDoorHost): Boolean;
 begin
   Result := False;
-  host.OldSound('Open');
+  AHost.OldSound('Open');
 
-  door.direction := 1;
-  door.speed := VDOORSPEED;
-  door.topwait := VDOORWAIT;
+  ADoor.direction := 1;
+  ADoor.speed := VDOORSPEED;
+  ADoor.topwait := VDOORWAIT;
 
-  door.Kind := TDoorKind.Normal;
+  ADoor.Kind := TDoorKind.Normal;
   case ASpecial of
      1,
     26,
     27,
     28:
-      door.Kind := TDoorKind.Normal;
+      ADoor.Kind := TDoorKind.Normal;
     31,
     32,
     33,
     34:
       begin
-        door.Kind := TDoorKind.Open;
+        ADoor.Kind := TDoorKind.Open;
         Result := True; // line.special := 0
       end;
   end;
 
   // find the top and bottom of the movement range
-  door.topheight := host.LowestCeilingSurrounding(nil);
-  door.topheight := door.topheight - 4 * FRACUNIT;
+  ADoor.topheight := AHost.LowestCeilingSurrounding(nil);
+  ADoor.topheight := ADoor.topheight - 4 * FRACUNIT;
 end;
 
 //==============================================================================
 // IdTech1\Strife\p_doors.pas: EV_VerticalDoor, from the new door thinker to the end
 //==============================================================================
-function OldStrifeManual(var door: TDoorState; ASpecial: Integer; const host: TFakeDoorHost): Boolean;
+function OldStrifeManual(var ADoor: TDoorState; ASpecial: Integer; const AHost: TFakeDoorHost): Boolean;
 begin
   Result := False;
-  door.direction := 1;
-  door.speed := VDOORSPEED;
-  door.topwait := VDOORWAIT;
+  ADoor.direction := 1;
+  ADoor.speed := VDOORSPEED;
+  ADoor.topwait := VDOORWAIT;
 
   // for proper sound - [STRIFE] - verified complete
   case ASpecial of
     117,  // BLAZING DOOR RAISE
     118:  // BLAZING DOOR OPEN
-        host.OldSound('BlazeOpen');
+        AHost.OldSound('BlazeOpen');
   else    // NORMAL DOOR SOUND
-    host.OldSound('Open');
+    AHost.OldSound('Open');
   end;
 
   // haleyjd: [STRIFE] - verified all.
@@ -954,7 +954,7 @@ begin
     26,
     27,
     28:
-      door.Kind := TDoorKind.Normal;
+      ADoor.Kind := TDoorKind.Normal;
 
     31,
     32,
@@ -964,64 +964,64 @@ begin
    157,   // villsa [STRIFE]
    158:   // villsa [STRIFE]
       begin
-        door.Kind := TDoorKind.Open;
+        ADoor.Kind := TDoorKind.Open;
         Result := True; // line.special := 0
       end;
 
    117: // blazing door raise
       begin
-        door.Kind := TDoorKind.BlazeRaise;
-        door.speed := VDOORSPEED * 4;
+        ADoor.Kind := TDoorKind.BlazeRaise;
+        ADoor.speed := VDOORSPEED * 4;
       end;
 
    118: // blazing door open
       begin
-        door.Kind := TDoorKind.BlazeOpen;
+        ADoor.Kind := TDoorKind.BlazeOpen;
         Result := True; // line.special := 0
-        door.speed := VDOORSPEED * 4;
+        ADoor.speed := VDOORSPEED * 4;
       end;
   else
     // haleyjd: [STRIFE] pretty important to have this here!
-    door.Kind := TDoorKind.Normal;
+    ADoor.Kind := TDoorKind.Normal;
 
   end;
 
   // find the top and bottom of the movement range
-  door.topheight := host.LowestCeilingSurrounding(nil) - 4 * FRACUNIT;
+  ADoor.topheight := AHost.LowestCeilingSurrounding(nil) - 4 * FRACUNIT;
 end;
 
 //==============================================================================
 // udmf_doors.pas: EVH_VerticalDoor, from the new door thinker to the end
 //==============================================================================
-function OldUdmfManual(var door: TDoorState; ASpecial, ASpeed, ATopWait: Integer;
-  const host: TFakeDoorHost): Boolean;
+function OldUdmfManual(var ADoor: TDoorState; ASpecial, ASpeed, ATopWait: Integer;
+  const AHost: TFakeDoorHost): Boolean;
 begin
   Result := False;
-  door.direction := 1;
+  ADoor.direction := 1;
   case ASpecial of
     11:
       begin
-        door.Kind := TDoorKind.UdmfOpen;
+        ADoor.Kind := TDoorKind.UdmfOpen;
         Result := True; // line.special := 0
       end;
     12,
     13:
       begin
-        door.Kind := TDoorKind.UdmfNormal;
+        ADoor.Kind := TDoorKind.UdmfNormal;
       end;
   else
-    door.Kind := TDoorKind.UdmfNormal;
+    ADoor.Kind := TDoorKind.UdmfNormal;
   end;
 
-  door.speed := ASpeed;
-  door.topwait := ATopWait;
+  ADoor.speed := ASpeed;
+  ADoor.topwait := ATopWait;
 
   //
   // find the top and bottom of the movement range
   //
-  door.topheight := host.LowestCeilingSurrounding(nil);
-  door.topheight := door.topheight - 4 * FRACUNIT;
-  host.OldSound('Open');
+  ADoor.topheight := AHost.LowestCeilingSurrounding(nil);
+  ADoor.topheight := ADoor.topheight - 4 * FRACUNIT;
+  AHost.OldSound('Open');
 end;
 
 //==============================================================================
@@ -1117,22 +1117,22 @@ end;
 //==============================================================================
 // the doors that a sector makes by itself
 //==============================================================================
-procedure OldCloseIn30(var door: TDoorState);
+procedure OldCloseIn30(var ADoor: TDoorState);
 begin
-  door.direction := 0;
-  door.Kind := TDoorKind.Normal;
-  door.speed := VDOORSPEED;
-  door.topcountdown := 30 * TICRATE;
+  ADoor.direction := 0;
+  ADoor.Kind := TDoorKind.Normal;
+  ADoor.speed := VDOORSPEED;
+  ADoor.topcountdown := 30 * TICRATE;
 end;
 
-procedure OldRaiseIn5Mins(var door: TDoorState; const host: TFakeDoorHost);
+procedure OldRaiseIn5Mins(var ADoor: TDoorState; const AHost: TFakeDoorHost);
 begin
-  door.direction := 2;
-  door.Kind := TDoorKind.RaiseIn5Mins;
-  door.speed := VDOORSPEED;
-  door.topheight := host.LowestCeilingSurrounding(nil) - 4 * FRACUNIT;
-  door.topwait := VDOORWAIT;
-  door.topcountdown := 5 * 60 * TICRATE;
+  ADoor.direction := 2;
+  ADoor.Kind := TDoorKind.RaiseIn5Mins;
+  ADoor.speed := VDOORSPEED;
+  ADoor.topheight := AHost.LowestCeilingSurrounding(nil) - 4 * FRACUNIT;
+  ADoor.topwait := VDOORWAIT;
+  ADoor.topcountdown := 5 * 60 * TICRATE;
 end;
 
 end.

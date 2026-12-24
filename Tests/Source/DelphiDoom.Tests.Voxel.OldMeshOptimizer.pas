@@ -45,23 +45,23 @@ type
 
   TOldVoxelMeshOptimizer = class
   private
-    fquads: voxelquad_pa;
-    fnumquads: integer;
-    frealnumquads: integer;
+    FQuads: voxelquad_pa;
+    FNumQuads: integer;
+    FRealNumQuads: integer;
     procedure Grow;
-    procedure TryMergeQuads(const q1, q2: voxelquad_p);
-    procedure SortQuadVertexes(const q: voxelquad_p);
+    procedure TryMergeQuads(const AQ1, AQ2: voxelquad_p);
+    procedure SortQuadVertexes(const AQ: voxelquad_p);
     procedure InnerOptimize;
   public
     constructor Create; virtual;
     destructor Destroy; override;
-    procedure AddQuad(const c: GLuint; const x0, y0, z0, x1, y1, z1, x2, y2, z2, x3, y3, z3: float);
+    procedure AddQuad(const AC: GLuint; const AX0, AY0, AZ0, AX1, AY1, AZ1, AX2, AY2, AZ2, AX3, AY3, AZ3: float);
     procedure Optimize;
     procedure FastOptimize;
     /// <summary>The text of the old RenderGL: AKind 0 = base, 1 = KVX, 2 = DDVOX (the old subclasses); the calls as lines</summary>
     procedure RenderLines(const ALines: TStrings; const AKind: Integer; const AMidX, AMidY, AMidZ, AStep: float);
-    property quads: voxelquad_pa read fquads;
-    property numquads: integer read fnumquads;
+    property quads: voxelquad_pa read FQuads;
+    property numquads: integer read FNumQuads;
   end;
 
 implementation
@@ -70,35 +70,35 @@ uses
   System.SysUtils,
   System.Math;
 
-function malloc(const size: integer): Pointer;
+function malloc(const ASize: integer): Pointer;
 begin
-  if size = 0 then
+  if ASize = 0 then
     Result := nil
   else
-    GetMem(Result, size);
+    GetMem(Result, ASize);
 end;
 
-procedure memfree(var p: pointer; const size: integer);
+procedure memfree(var AP: pointer; const ASize: integer);
 begin
-  FreeMem(p);
-  p := nil;
+  FreeMem(AP);
+  AP := nil;
 end;
 
-procedure realloc(var p: pointer; const oldsize, newsize: integer);
+procedure realloc(var AP: pointer; const AOldsize, ANewsize: integer);
 begin
-  if newsize = 0 then
-    memfree(p, oldsize)
-  else if newsize <> oldsize then
-    ReallocMem(p, newsize);
+  if ANewsize = 0 then
+    memfree(AP, AOldsize)
+  else if ANewsize <> AOldsize then
+    ReallocMem(AP, ANewsize);
 end;
 
 procedure printf(const AFormat: string; const AArgs: array of const);
 begin
 end;
 
-function GetIntegerInRange(const val, f1, f2: integer): integer;
+function GetIntegerInRange(const AVal, AF1, AF2: integer): integer;
 begin
-  Result := EnsureRange(val, f1, f2);
+  Result := EnsureRange(AVal, AF1, AF2);
 end;
 
 const
@@ -109,9 +109,9 @@ const
 //==============================================================================
 constructor TOldVoxelMeshOptimizer.Create;
 begin
-  fquads := nil;
-  fnumquads := 0;
-  frealnumquads := 0;
+  FQuads := nil;
+  FNumQuads := 0;
+  FRealNumQuads := 0;
 end;
 
 //==============================================================================
@@ -121,7 +121,7 @@ end;
 //==============================================================================
 destructor TOldVoxelMeshOptimizer.Destroy;
 begin
-  memfree(Pointer(fquads), frealnumquads * SizeOf(voxelquad_t));
+  memfree(Pointer(FQuads), FRealNumQuads * SizeOf(voxelquad_t));
 end;
 
 //==============================================================================
@@ -129,36 +129,36 @@ end;
 // TOldVoxelMeshOptimizer.AddQuad
 //
 //==============================================================================
-procedure TOldVoxelMeshOptimizer.AddQuad(const c: GLuint; const x0, y0, z0, x1, y1, z1, x2, y2, z2, x3, y3, z3: float);
+procedure TOldVoxelMeshOptimizer.AddQuad(const AC: GLuint; const AX0, AY0, AZ0, AX1, AY1, AZ1, AX2, AY2, AZ2, AX3, AY3, AZ3: float);
 var
-  q: voxelquad_p;
+  LQ: voxelquad_p;
 begin
   Grow;
-  q := @fquads[fnumquads - 1];
-  q.color := c;
-  q.vertexes[0].x := x0;
-  q.vertexes[0].y := y0;
-  q.vertexes[0].z := z0;
-  q.vertexes[1].x := x1;
-  q.vertexes[1].y := y1;
-  q.vertexes[1].z := z1;
-  q.vertexes[2].x := x2;
-  q.vertexes[2].y := y2;
-  q.vertexes[2].z := z2;
-  q.vertexes[3].x := x3;
-  q.vertexes[3].y := y3;
-  q.vertexes[3].z := z3;
-  q.valid := true;
-  if (x0 = x1) and (x0 = x2) and (x0 = x3) then
-    q.orientation := 'x'
-  else if (y0 = y1) and (y0 = y2) and (y0 = y3) then
-    q.orientation := 'y'
-  else if (z0 = z1) and (z0 = z2) and (z0 = z3) then
-    q.orientation := 'z'
+  LQ := @FQuads[FNumQuads - 1];
+  LQ.color := AC;
+  LQ.vertexes[0].x := AX0;
+  LQ.vertexes[0].y := AY0;
+  LQ.vertexes[0].z := AZ0;
+  LQ.vertexes[1].x := AX1;
+  LQ.vertexes[1].y := AY1;
+  LQ.vertexes[1].z := AZ1;
+  LQ.vertexes[2].x := AX2;
+  LQ.vertexes[2].y := AY2;
+  LQ.vertexes[2].z := AZ2;
+  LQ.vertexes[3].x := AX3;
+  LQ.vertexes[3].y := AY3;
+  LQ.vertexes[3].z := AZ3;
+  LQ.valid := true;
+  if (AX0 = AX1) and (AX0 = AX2) and (AX0 = AX3) then
+    LQ.orientation := 'x'
+  else if (AY0 = AY1) and (AY0 = AY2) and (AY0 = AY3) then
+    LQ.orientation := 'y'
+  else if (AZ0 = AZ1) and (AZ0 = AZ2) and (AZ0 = AZ3) then
+    LQ.orientation := 'z'
   else
   begin
-    q.orientation := ' ';
-    q.valid := false;
+    LQ.orientation := ' ';
+    LQ.valid := false;
   end;
 end;
 
@@ -172,11 +172,11 @@ const
 //==============================================================================
 procedure TOldVoxelMeshOptimizer.Grow;
 begin
-  Inc(fnumquads);
-  if fnumquads > frealnumquads then
+  Inc(FNumQuads);
+  if FNumQuads > FRealNumQuads then
   begin
-    realloc(Pointer(fquads), frealnumquads * SizeOf(voxelquad_t), (frealnumquads + VXOGROWSTEP) * SizeOf(voxelquad_t));
-    frealnumquads := frealnumquads + VXOGROWSTEP;
+    realloc(Pointer(FQuads), FRealNumQuads * SizeOf(voxelquad_t), (FRealNumQuads + VXOGROWSTEP) * SizeOf(voxelquad_t));
+    FRealNumQuads := FRealNumQuads + VXOGROWSTEP;
   end;
 end;
 
@@ -185,148 +185,148 @@ end;
 // TOldVoxelMeshOptimizer.SortQuadVertexes
 //
 //==============================================================================
-procedure TOldVoxelMeshOptimizer.SortQuadVertexes(const q: voxelquad_p);
+procedure TOldVoxelMeshOptimizer.SortQuadVertexes(const AQ: voxelquad_p);
 var
-  i, si: integer;
-  sorttbl: array[0..3] of integer;
-  mid1, mid2: float;
-  v: voxelvertex_t;
-  vp: voxelvertex_p;
-  done: boolean;
+  LI, LSi: integer;
+  LSorttbl: array[0..3] of integer;
+  LMid1, LMid2: float;
+  LV: voxelvertex_t;
+  LVp: voxelvertex_p;
+  LDone: boolean;
 begin
-  mid1 := 0;
-  mid2 := 0;
-  if q.orientation = 'x' then
+  LMid1 := 0;
+  LMid2 := 0;
+  if AQ.orientation = 'x' then
   begin
-    for i := 0 to 3 do
+    for LI := 0 to 3 do
     begin
-      mid1 := mid1 + q.vertexes[i].y;
-      mid2 := mid2 + q.vertexes[i].z;
+      LMid1 := LMid1 + AQ.vertexes[LI].y;
+      LMid2 := LMid2 + AQ.vertexes[LI].z;
     end;
-    mid1 := mid1 / 4;
-    mid2 := mid2 / 4;
-    vp := @q.vertexes[0];
-    for i := 0 to 3 do
+    LMid1 := LMid1 / 4;
+    LMid2 := LMid2 / 4;
+    LVp := @AQ.vertexes[0];
+    for LI := 0 to 3 do
     begin
-      if vp.y < mid1 then
+      if LVp.y < LMid1 then
       begin
-        if vp.z < mid2 then
-          sorttbl[i] := 0
+        if LVp.z < LMid2 then
+          LSorttbl[LI] := 0
         else
-          sorttbl[i] := 1;
+          LSorttbl[LI] := 1;
       end
       else
       begin
-        if vp.z < mid2 then
-          sorttbl[i] := 3
+        if LVp.z < LMid2 then
+          LSorttbl[LI] := 3
         else
-          sorttbl[i] := 2;
+          LSorttbl[LI] := 2;
       end;
-      inc(vp);
+      inc(LVp);
     end;
     repeat
-      done := true;
-      for i := 0 to 3 do
-        if sorttbl[i] <> i then
+      LDone := true;
+      for LI := 0 to 3 do
+        if LSorttbl[LI] <> LI then
         begin
-          v := q.vertexes[i];
-          si := sorttbl[i];
-          q.vertexes[i] := q.vertexes[si];
-          q.vertexes[si] := v;
-          sorttbl[si] := si;
-          sorttbl[i] := i;
-          done := false;
+          LV := AQ.vertexes[LI];
+          LSi := LSorttbl[LI];
+          AQ.vertexes[LI] := AQ.vertexes[LSi];
+          AQ.vertexes[LSi] := LV;
+          LSorttbl[LSi] := LSi;
+          LSorttbl[LI] := LI;
+          LDone := false;
           break;
         end;
-    until done;
+    until LDone;
   end
-  else if q.orientation = 'y' then
+  else if AQ.orientation = 'y' then
   begin
-    for i := 0 to 3 do
+    for LI := 0 to 3 do
     begin
-      mid1 := mid1 + q.vertexes[i].x;
-      mid2 := mid2 + q.vertexes[i].z;
+      LMid1 := LMid1 + AQ.vertexes[LI].x;
+      LMid2 := LMid2 + AQ.vertexes[LI].z;
     end;
-    mid1 := mid1 / 4;
-    mid2 := mid2 / 4;
-    vp := @q.vertexes[0];
-    for i := 0 to 3 do
+    LMid1 := LMid1 / 4;
+    LMid2 := LMid2 / 4;
+    LVp := @AQ.vertexes[0];
+    for LI := 0 to 3 do
     begin
-      if vp.x < mid1 then
+      if LVp.x < LMid1 then
       begin
-        if vp.z < mid2 then
-          sorttbl[i] := 0
+        if LVp.z < LMid2 then
+          LSorttbl[LI] := 0
         else
-          sorttbl[i] := 1;
+          LSorttbl[LI] := 1;
       end
       else
       begin
-        if vp.z < mid2 then
-          sorttbl[i] := 3
+        if LVp.z < LMid2 then
+          LSorttbl[LI] := 3
         else
-          sorttbl[i] := 2;
+          LSorttbl[LI] := 2;
       end;
-      inc(vp);
+      inc(LVp);
     end;
     repeat
-      done := true;
-      for i := 0 to 3 do
-        if sorttbl[i] <> i then
+      LDone := true;
+      for LI := 0 to 3 do
+        if LSorttbl[LI] <> LI then
         begin
-          v := q.vertexes[i];
-          si := sorttbl[i];
-          q.vertexes[i] := q.vertexes[si];
-          q.vertexes[si] := v;
-          sorttbl[si] := si;
-          sorttbl[i] := i;
-          done := false;
+          LV := AQ.vertexes[LI];
+          LSi := LSorttbl[LI];
+          AQ.vertexes[LI] := AQ.vertexes[LSi];
+          AQ.vertexes[LSi] := LV;
+          LSorttbl[LSi] := LSi;
+          LSorttbl[LI] := LI;
+          LDone := false;
           break;
         end;
-    until done;
+    until LDone;
   end
-  else if q.orientation = 'z' then
+  else if AQ.orientation = 'z' then
   begin
-    for i := 0 to 3 do
+    for LI := 0 to 3 do
     begin
-      mid1 := mid1 + q.vertexes[i].x;
-      mid2 := mid2 + q.vertexes[i].y;
+      LMid1 := LMid1 + AQ.vertexes[LI].x;
+      LMid2 := LMid2 + AQ.vertexes[LI].y;
     end;
-    mid1 := mid1 / 4;
-    mid2 := mid2 / 4;
-    vp := @q.vertexes[0];
-    for i := 0 to 3 do
+    LMid1 := LMid1 / 4;
+    LMid2 := LMid2 / 4;
+    LVp := @AQ.vertexes[0];
+    for LI := 0 to 3 do
     begin
-      if vp.x < mid1 then
+      if LVp.x < LMid1 then
       begin
-        if vp.y < mid2 then
-          sorttbl[i] := 0
+        if LVp.y < LMid2 then
+          LSorttbl[LI] := 0
         else
-          sorttbl[i] := 1;
+          LSorttbl[LI] := 1;
       end
       else
       begin
-        if vp.y < mid2 then
-          sorttbl[i] := 3
+        if LVp.y < LMid2 then
+          LSorttbl[LI] := 3
         else
-          sorttbl[i] := 2;
+          LSorttbl[LI] := 2;
       end;
-      inc(vp);
+      inc(LVp);
     end;
     repeat
-      done := true;
-      for i := 0 to 3 do
-        if sorttbl[i] <> i then
+      LDone := true;
+      for LI := 0 to 3 do
+        if LSorttbl[LI] <> LI then
         begin
-          v := q.vertexes[i];
-          si := sorttbl[i];
-          q.vertexes[i] := q.vertexes[si];
-          q.vertexes[si] := v;
-          sorttbl[si] := si;
-          sorttbl[i] := i;
-          done := false;
+          LV := AQ.vertexes[LI];
+          LSi := LSorttbl[LI];
+          AQ.vertexes[LI] := AQ.vertexes[LSi];
+          AQ.vertexes[LSi] := LV;
+          LSorttbl[LSi] := LSi;
+          LSorttbl[LI] := LI;
+          LDone := false;
           break;
         end;
-    until done;
+    until LDone;
   end;
 
 end;
@@ -338,9 +338,9 @@ end;
 //==============================================================================
 procedure TOldVoxelMeshOptimizer.Optimize;
 var
-  cnt: integer;
-  oldnumquads: integer;
-  passc: integer;
+  LCnt: integer;
+  LOldnumquads: integer;
+  LPassc: integer;
 begin
   vx_maxoptimizerpasscount := GetIntegerInRange(vx_maxoptimizerpasscount, 0, MAX_VX_OPTIMIZE);
 
@@ -350,19 +350,19 @@ begin
     exit;
   end;
 
-  oldnumquads := fnumquads;
-  passc := 0;
+  LOldnumquads := FNumQuads;
+  LPassc := 0;
   repeat
-    cnt := fnumquads;
+    LCnt := FNumQuads;
     InnerOptimize;
-    inc(passc);
-    if passc = vx_maxoptimizerpasscount then
+    inc(LPassc);
+    if LPassc = vx_maxoptimizerpasscount then
       break;
-  until cnt = fnumquads;
-  if oldnumquads > fnumquads then
-    printf('    TOldVoxelMeshOptimizer.Optimize(): Mesh reduced from %d to %d quads, pass count = %d.'#13#10, [oldnumquads, fnumquads, passc])
+  until LCnt = FNumQuads;
+  if LOldnumquads > FNumQuads then
+    printf('    TOldVoxelMeshOptimizer.Optimize(): Mesh reduced from %d to %d quads, pass count = %d.'#13#10, [LOldnumquads, FNumQuads, LPassc])
   else
-    printf('    TOldVoxelMeshOptimizer.Optimize(): Can not reduce mesh complexity, size is %d quads.'#13#10, [fnumquads]);
+    printf('    TOldVoxelMeshOptimizer.Optimize(): Can not reduce mesh complexity, size is %d quads.'#13#10, [FNumQuads]);
 end;
 
 const
@@ -379,81 +379,81 @@ const
 //==============================================================================
 procedure TOldVoxelMeshOptimizer.FastOptimize;
 var
-  i, j: integer;
-  q1, q2: voxelquad_p;
-  ori: Char;
-  c: GLuint;
-  fnewquads: voxelquad_pa;
-  fnewnumquads: integer;
-  fnewrealnumquads: integer;
-  oldnumquads: integer;
+  LI, LJ: integer;
+  LQ1, LQ2: voxelquad_p;
+  LOri: Char;
+  LC: GLuint;
+  LFnewquads: voxelquad_pa;
+  LFnewnumquads: integer;
+  LFnewrealnumquads: integer;
+  LOldnumquads: integer;
 begin
-  oldnumquads := fnumquads;
-  for i := 0 to fnumquads - FASTOPTIMIZEAHEAD - 1 do
+  LOldnumquads := FNumQuads;
+  for LI := 0 to FNumQuads - FASTOPTIMIZEAHEAD - 1 do
   begin
-    q1 := @fquads[i];
-    if q1.valid then
+    LQ1 := @FQuads[LI];
+    if LQ1.valid then
     begin
-      ori := q1.orientation;
-      c := q1.color;
-      for j := i + 1 to i + FASTOPTIMIZEAHEAD do
+      LOri := LQ1.orientation;
+      LC := LQ1.color;
+      for LJ := LI + 1 to LI + FASTOPTIMIZEAHEAD do
       begin
-        q2 := @fquads[j];
-        if q2.valid then
-          if (q2.orientation = ori) and (q2.color = c) then
-            TryMergeQuads(q1, q2);
+        LQ2 := @FQuads[LJ];
+        if LQ2.valid then
+          if (LQ2.orientation = LOri) and (LQ2.color = LC) then
+            TryMergeQuads(LQ1, LQ2);
       end;
     end;
   end;
 
-  fnewnumquads := 0;
-  for i := 0 to fnumquads - 1 do
-    if fquads[i].valid then
-      Inc(fnewnumquads);
+  LFnewnumquads := 0;
+  for LI := 0 to FNumQuads - 1 do
+    if FQuads[LI].valid then
+      Inc(LFnewnumquads);
 
-  fnewrealnumquads := (fnewnumquads + VXOGROWSTEP) and (not (VXOGROWSTEP - 1));
+  LFnewrealnumquads := (LFnewnumquads + VXOGROWSTEP) and (not (VXOGROWSTEP - 1));
 
-  if fnewrealnumquads = frealnumquads then
+  if LFnewrealnumquads = FRealNumQuads then
   begin
-    j := 0;
-    for i := 0 to fnumquads - 1 do
+    LJ := 0;
+    for LI := 0 to FNumQuads - 1 do
     begin
-      q1 := @fquads[i];
-      if q1.valid then
-        if i <> j then
+      LQ1 := @FQuads[LI];
+      if LQ1.valid then
+        if LI <> LJ then
         begin
-          fquads[j] := q1^;
-          SortQuadVertexes(@fquads[j]);
-          Inc(j);
+          FQuads[LJ] := LQ1^;
+          SortQuadVertexes(@FQuads[LJ]);
+          Inc(LJ);
         end;
     end;
   end
   else
   begin
-    fnewquads := malloc(fnewrealnumquads * SizeOf(voxelquad_t));
+    LFnewquads := malloc(LFnewrealnumquads * SizeOf(voxelquad_t));
 
-    q2 := @fnewquads[0];
+    LQ2 := @LFnewquads[0];
 
-    for i := 0 to fnumquads - 1 do
+    for LI := 0 to FNumQuads - 1 do
     begin
-      q1 := @fquads[i];
-      if q1.valid then
+      LQ1 := @FQuads[LI];
+      if LQ1.valid then
       begin
-        q2^ := q1^;
-        SortQuadVertexes(q2);
-        Inc(q2);
+        LQ2^ := LQ1^;
+        SortQuadVertexes(LQ2);
+        Inc(LQ2);
       end;
     end;
 
-    memfree(Pointer(fquads), frealnumquads * SizeOf(voxelquad_t));
-    fquads := fnewquads;
-    fnumquads := fnewnumquads;
-    frealnumquads := fnewrealnumquads;
+    memfree(Pointer(FQuads), FRealNumQuads * SizeOf(voxelquad_t));
+    FQuads := LFnewquads;
+    FNumQuads := LFnewnumquads;
+    FRealNumQuads := LFnewrealnumquads;
   end;
-  if oldnumquads > fnumquads then
-    printf('    TOldVoxelMeshOptimizer.FastOptimize(): Mesh reduced from %d to %d quads.'#13#10, [oldnumquads, fnumquads])
+  if LOldnumquads > FNumQuads then
+    printf('    TOldVoxelMeshOptimizer.FastOptimize(): Mesh reduced from %d to %d quads.'#13#10, [LOldnumquads, FNumQuads])
   else
-    printf('    TOldVoxelMeshOptimizer.FastOptimize(): Can not reduce mesh complexity, size is %d quads.'#13#10, [fnumquads]);
+    printf('    TOldVoxelMeshOptimizer.FastOptimize(): Can not reduce mesh complexity, size is %d quads.'#13#10, [FNumQuads]);
 end;
 
 //==============================================================================
@@ -463,74 +463,74 @@ end;
 //==============================================================================
 procedure TOldVoxelMeshOptimizer.InnerOptimize;
 var
-  i, j: integer;
-  q1, q2: voxelquad_p;
-  ori: Char;
-  c: GLuint;
-  fnewquads: voxelquad_pa;
-  fnewnumquads: integer;
-  fnewrealnumquads: integer;
+  LI, LJ: integer;
+  LQ1, LQ2: voxelquad_p;
+  LOri: Char;
+  LC: GLuint;
+  LFnewquads: voxelquad_pa;
+  LFnewnumquads: integer;
+  LFnewrealnumquads: integer;
 begin
-  for i := 0 to fnumquads - 2 do
+  for LI := 0 to FNumQuads - 2 do
   begin
-    q1 := @fquads[i];
-    if q1.valid then
+    LQ1 := @FQuads[LI];
+    if LQ1.valid then
     begin
-      ori := q1.orientation;
-      c := q1.color;
-      for j := i + 1 to fnumquads - 1 do
+      LOri := LQ1.orientation;
+      LC := LQ1.color;
+      for LJ := LI + 1 to FNumQuads - 1 do
       begin
-        q2 := @fquads[j];
-        if q2.valid then
-          if (q2.orientation = ori) and (q2.color = c) then
-            TryMergeQuads(q1, q2);
+        LQ2 := @FQuads[LJ];
+        if LQ2.valid then
+          if (LQ2.orientation = LOri) and (LQ2.color = LC) then
+            TryMergeQuads(LQ1, LQ2);
       end;
     end;
   end;
 
-  fnewnumquads := 0;
-  for i := 0 to fnumquads - 1 do
-    if fquads[i].valid then
-      Inc(fnewnumquads);
+  LFnewnumquads := 0;
+  for LI := 0 to FNumQuads - 1 do
+    if FQuads[LI].valid then
+      Inc(LFnewnumquads);
 
-  fnewrealnumquads := (fnewnumquads + VXOGROWSTEP) and (not (VXOGROWSTEP - 1));
+  LFnewrealnumquads := (LFnewnumquads + VXOGROWSTEP) and (not (VXOGROWSTEP - 1));
 
-  if fnewrealnumquads = frealnumquads then
+  if LFnewrealnumquads = FRealNumQuads then
   begin
-    j := 0;
-    for i := 0 to fnumquads - 1 do
+    LJ := 0;
+    for LI := 0 to FNumQuads - 1 do
     begin
-      q1 := @fquads[i];
-      if q1.valid then
-        if i <> j then
+      LQ1 := @FQuads[LI];
+      if LQ1.valid then
+        if LI <> LJ then
         begin
-          fquads[j] := q1^;
-          SortQuadVertexes(@fquads[j]);
-          Inc(j);
+          FQuads[LJ] := LQ1^;
+          SortQuadVertexes(@FQuads[LJ]);
+          Inc(LJ);
         end;
     end;
   end
   else
   begin
-    fnewquads := malloc(fnewrealnumquads * SizeOf(voxelquad_t));
+    LFnewquads := malloc(LFnewrealnumquads * SizeOf(voxelquad_t));
 
-    q2 := @fnewquads[0];
+    LQ2 := @LFnewquads[0];
 
-    for i := 0 to fnumquads - 1 do
+    for LI := 0 to FNumQuads - 1 do
     begin
-      q1 := @fquads[i];
-      if q1.valid then
+      LQ1 := @FQuads[LI];
+      if LQ1.valid then
       begin
-        q2^ := q1^;
-        SortQuadVertexes(q2);
-        Inc(q2);
+        LQ2^ := LQ1^;
+        SortQuadVertexes(LQ2);
+        Inc(LQ2);
       end;
     end;
 
-    memfree(Pointer(fquads), frealnumquads * SizeOf(voxelquad_t));
-    fquads := fnewquads;
-    fnumquads := fnewnumquads;
-    frealnumquads := fnewrealnumquads;
+    memfree(Pointer(FQuads), FRealNumQuads * SizeOf(voxelquad_t));
+    FQuads := LFnewquads;
+    FNumQuads := LFnewnumquads;
+    FRealNumQuads := LFnewrealnumquads;
   end;
 end;
 
@@ -542,200 +542,200 @@ end;
 // Merged quad returned to q1, q2 is flaged as invalid (we will remove it later from list)
 //
 //==============================================================================
-procedure TOldVoxelMeshOptimizer.TryMergeQuads(const q1, q2: voxelquad_p);
+procedure TOldVoxelMeshOptimizer.TryMergeQuads(const AQ1, AQ2: voxelquad_p);
 var
-  match1, match2: array[0..3] of integer; // Matching points
-  cnt: integer;
-  i, j: integer;
-  i2a, i2b: integer;
-  x, y, z: float;
-  vp: voxelvertex_p;
+  LMatch1, LMatch2: array[0..3] of integer; // Matching points
+  LCnt: integer;
+  LI, LJ: integer;
+  LI2a, LI2b: integer;
+  LX, LY, LZ: float;
+  LVp: voxelvertex_p;
 begin
-  for i := 0 to 3 do
+  for LI := 0 to 3 do
   begin
-    match1[i] := -1;
-    match2[i] := -1;
+    LMatch1[LI] := -1;
+    LMatch2[LI] := -1;
   end;
-  if q1.orientation = 'x' then
+  if AQ1.orientation = 'x' then
   begin
-    if q1.vertexes[0].x <> q2.vertexes[0].x then
+    if AQ1.vertexes[0].x <> AQ2.vertexes[0].x then
       exit;
-    for i := 0 to 3 do
+    for LI := 0 to 3 do
     begin
-      y := q1.vertexes[i].y;
-      z := q1.vertexes[i].z;
-      vp := @q2.vertexes[0];
-      for j := 0 to 3 do
+      LY := AQ1.vertexes[LI].y;
+      LZ := AQ1.vertexes[LI].z;
+      LVp := @AQ2.vertexes[0];
+      for LJ := 0 to 3 do
       begin
-        if (y = vp.y) and (z = vp.z) then
+        if (LY = LVp.y) and (LZ = LVp.z) then
         begin
-          match1[i] := j;
-          match2[j] := i;
+          LMatch1[LI] := LJ;
+          LMatch2[LJ] := LI;
         end;
-        inc(vp);
+        inc(LVp);
       end;
     end;
 
-    cnt := 0;
-    for i := 0 to 3 do
-      if match1[i] = -1 then
-        Inc(cnt);
-    if cnt = 2 then
+    LCnt := 0;
+    for LI := 0 to 3 do
+      if LMatch1[LI] = -1 then
+        Inc(LCnt);
+    if LCnt = 2 then
     begin
-      i2a := -1;
-      for i := 0 to 3 do
-        if match2[i] = -1 then
+      LI2a := -1;
+      for LI := 0 to 3 do
+        if LMatch2[LI] = -1 then
         begin
-          i2a := i;
+          LI2a := LI;
           Break;
         end;
-      i2b := -1;
-      for i := 3 downto 0 do
-        if match2[i] = -1 then
+      LI2b := -1;
+      for LI := 3 downto 0 do
+        if LMatch2[LI] = -1 then
         begin
-          i2b := i;
+          LI2b := LI;
           Break;
         end;
 
-      if (i2a <> -1) and (i2a <> i2b) then
+      if (LI2a <> -1) and (LI2a <> LI2b) then
       begin
-        for i := 0 to 3 do
-          if match1[i] <> -1 then
+        for LI := 0 to 3 do
+          if LMatch1[LI] <> -1 then
           begin
-            q1.vertexes[i].y := q2.vertexes[i2a].y;
-            q1.vertexes[i].z := q2.vertexes[i2a].z;
+            AQ1.vertexes[LI].y := AQ2.vertexes[LI2a].y;
+            AQ1.vertexes[LI].z := AQ2.vertexes[LI2a].z;
             break;
           end;
-        for i := 3 downto 0 do
-          if match1[i] <> -1 then
+        for LI := 3 downto 0 do
+          if LMatch1[LI] <> -1 then
           begin
-            q1.vertexes[i].y := q2.vertexes[i2b].y;
-            q1.vertexes[i].z := q2.vertexes[i2b].z;
+            AQ1.vertexes[LI].y := AQ2.vertexes[LI2b].y;
+            AQ1.vertexes[LI].z := AQ2.vertexes[LI2b].z;
             break;
           end;
-        q2.valid := false;
+        AQ2.valid := false;
       end;
     end;
   end
-  else if q1.orientation = 'y' then
+  else if AQ1.orientation = 'y' then
   begin
-    if q1.vertexes[0].y <> q2.vertexes[0].y then
+    if AQ1.vertexes[0].y <> AQ2.vertexes[0].y then
       exit;
-    for i := 0 to 3 do
+    for LI := 0 to 3 do
     begin
-      x := q1.vertexes[i].x;
-      z := q1.vertexes[i].z;
-      vp := @q2.vertexes[0];
-      for j := 0 to 3 do
+      LX := AQ1.vertexes[LI].x;
+      LZ := AQ1.vertexes[LI].z;
+      LVp := @AQ2.vertexes[0];
+      for LJ := 0 to 3 do
       begin
-        if (x = vp.x) and (z = vp.z) then
+        if (LX = LVp.x) and (LZ = LVp.z) then
         begin
-          match1[i] := j;
-          match2[j] := i;
+          LMatch1[LI] := LJ;
+          LMatch2[LJ] := LI;
         end;
-        inc(vp);
+        inc(LVp);
       end;
     end;
 
-    cnt := 0;
-    for i := 0 to 3 do
-      if match1[i] = -1 then
-        Inc(cnt);
-    if cnt = 2 then
+    LCnt := 0;
+    for LI := 0 to 3 do
+      if LMatch1[LI] = -1 then
+        Inc(LCnt);
+    if LCnt = 2 then
     begin
-      i2a := -1;
-      for i := 0 to 3 do
-        if match2[i] = -1 then
+      LI2a := -1;
+      for LI := 0 to 3 do
+        if LMatch2[LI] = -1 then
         begin
-          i2a := i;
+          LI2a := LI;
           Break;
         end;
-      i2b := -1;
-      for i := 3 downto 0 do
-        if match2[i] = -1 then
+      LI2b := -1;
+      for LI := 3 downto 0 do
+        if LMatch2[LI] = -1 then
         begin
-          i2b := i;
+          LI2b := LI;
           Break;
         end;
 
-      if (i2a <> -1) and (i2a <> i2b) then
+      if (LI2a <> -1) and (LI2a <> LI2b) then
       begin
-        for i := 0 to 3 do
-          if match1[i] <> -1 then
+        for LI := 0 to 3 do
+          if LMatch1[LI] <> -1 then
           begin
-            q1.vertexes[i].x := q2.vertexes[i2a].x;
-            q1.vertexes[i].z := q2.vertexes[i2a].z;
+            AQ1.vertexes[LI].x := AQ2.vertexes[LI2a].x;
+            AQ1.vertexes[LI].z := AQ2.vertexes[LI2a].z;
             break;
           end;
-        for i := 3 downto 0 do
-          if match1[i] <> -1 then
+        for LI := 3 downto 0 do
+          if LMatch1[LI] <> -1 then
           begin
-            q1.vertexes[i].x := q2.vertexes[i2b].x;
-            q1.vertexes[i].z := q2.vertexes[i2b].z;
+            AQ1.vertexes[LI].x := AQ2.vertexes[LI2b].x;
+            AQ1.vertexes[LI].z := AQ2.vertexes[LI2b].z;
             break;
           end;
-        q2.valid := false;
+        AQ2.valid := false;
       end;
     end;
   end
-  else if q1.orientation = 'z' then
+  else if AQ1.orientation = 'z' then
   begin
-    if q1.vertexes[0].z <> q2.vertexes[0].z then
+    if AQ1.vertexes[0].z <> AQ2.vertexes[0].z then
       exit;
-    for i := 0 to 3 do
+    for LI := 0 to 3 do
     begin
-      x := q1.vertexes[i].x;
-      y := q1.vertexes[i].y;
-      vp := @q2.vertexes[0];
-      for j := 0 to 3 do
+      LX := AQ1.vertexes[LI].x;
+      LY := AQ1.vertexes[LI].y;
+      LVp := @AQ2.vertexes[0];
+      for LJ := 0 to 3 do
       begin
-        if (x = vp.x) and (y = vp.y) then
+        if (LX = LVp.x) and (LY = LVp.y) then
         begin
-          match1[i] := j;
-          match2[j] := i;
+          LMatch1[LI] := LJ;
+          LMatch2[LJ] := LI;
         end;
-        inc(vp);
+        inc(LVp);
       end;
     end;
 
-    cnt := 0;
-    for i := 0 to 3 do
-      if match1[i] = -1 then
-        Inc(cnt);
-    if cnt = 2 then
+    LCnt := 0;
+    for LI := 0 to 3 do
+      if LMatch1[LI] = -1 then
+        Inc(LCnt);
+    if LCnt = 2 then
     begin
-      i2a := -1;
-      for i := 0 to 3 do
-        if match2[i] = -1 then
+      LI2a := -1;
+      for LI := 0 to 3 do
+        if LMatch2[LI] = -1 then
         begin
-          i2a := i;
+          LI2a := LI;
           Break;
         end;
-      i2b := -1;
-      for i := 3 downto 0 do
-        if match2[i] = -1 then
+      LI2b := -1;
+      for LI := 3 downto 0 do
+        if LMatch2[LI] = -1 then
         begin
-          i2b := i;
+          LI2b := LI;
           Break;
         end;
 
-      if (i2a <> -1) and (i2a <> i2b) then
+      if (LI2a <> -1) and (LI2a <> LI2b) then
       begin
-        for i := 0 to 3 do
-          if match1[i] <> -1 then
+        for LI := 0 to 3 do
+          if LMatch1[LI] <> -1 then
           begin
-            q1.vertexes[i].x := q2.vertexes[i2a].x;
-            q1.vertexes[i].y := q2.vertexes[i2a].y;
+            AQ1.vertexes[LI].x := AQ2.vertexes[LI2a].x;
+            AQ1.vertexes[LI].y := AQ2.vertexes[LI2a].y;
             break;
           end;
-        for i := 3 downto 0 do
-          if match1[i] <> -1 then
+        for LI := 3 downto 0 do
+          if LMatch1[LI] <> -1 then
           begin
-            q1.vertexes[i].x := q2.vertexes[i2b].x;
-            q1.vertexes[i].y := q2.vertexes[i2b].y;
+            AQ1.vertexes[LI].x := AQ2.vertexes[LI2b].x;
+            AQ1.vertexes[LI].y := AQ2.vertexes[LI2b].y;
             break;
           end;
-        q2.valid := false;
+        AQ2.valid := false;
       end;
     end;
   end;
@@ -745,60 +745,60 @@ end;
 procedure TOldVoxelMeshOptimizer.RenderLines(const ALines: TStrings; const AKind: Integer;
   const AMidX, AMidY, AMidZ, AStep: float);
 
-  procedure RenderVertexGL(const v: voxelvertex_p);
+  procedure RenderVertexGL(const AV: voxelvertex_p);
   var
     LX, LY, LZ: float;
   begin
     case AKind of
       1:
         begin
-          LX := v.x;
-          LY := v.z;
-          LZ := -v.y;
+          LX := AV.x;
+          LY := AV.z;
+          LZ := -AV.y;
         end;
     else
       begin
-        LX := AMidX - v.x * AStep;
-        LY := v.y * AStep - AMidY;
-        LZ := v.z * AStep - AMidZ;
+        LX := AMidX - AV.x * AStep;
+        LY := AV.y * AStep - AMidY;
+        LZ := AV.z * AStep - AMidZ;
       end;
     end;
     ALines.Add(Format('v %.9g %.9g %.9g', [LX, LY, LZ]));
   end;
 
 var
-  i: integer;
-  q: voxelquad_p;
-  c: GLuint;
-  r, g, b: LongWord;
-  idx: LongWord;
-  x, y: LongWord;
+  LI: integer;
+  LQ: voxelquad_p;
+  LC: GLuint;
+  LR, LG, LB: LongWord;
+  LIdx: LongWord;
+  LTexX, LTexY: LongWord;
 begin
   ALines.Add('begin');
 
-  for i := 0 to fnumquads - 1 do
+  for LI := 0 to FNumQuads - 1 do
   begin
-    q := @fquads[i];
-    if q.valid then
+    LQ := @FQuads[LI];
+    if LQ.valid then
     begin
-      c := q.color;
+      LC := LQ.color;
       // Get the index to the (procedurally generated) voxeltexture
-      r := (c shr 16) and $FF;
-      g := (c shr  8) and $FF;
-      b := (c       ) and $FF;
-      idx := (r div 4) + (g div 4) * 64 + (b div 4) * 64 * 64;
-      x := idx and 511;
-      y := idx shr 9;
+      LR := (LC shr 16) and $FF;
+      LG := (LC shr  8) and $FF;
+      LB := (LC       ) and $FF;
+      LIdx := (LR div 4) + (LG div 4) * 64 + (LB div 4) * 64 * 64;
+      LTexX := LIdx and 511;
+      LTexY := LIdx shr 9;
 
-      ALines.Add(Format('tex %.9g %.9g', [x / 512 + 1 / 1024, y / 512 + 1 / 1024]));
+      ALines.Add(Format('tex %.9g %.9g', [LTexX / 512 + 1 / 1024, LTexY / 512 + 1 / 1024]));
 
-      RenderVertexGL(@q.vertexes[0]);
+      RenderVertexGL(@LQ.vertexes[0]);
 
-      RenderVertexGL(@q.vertexes[1]);
+      RenderVertexGL(@LQ.vertexes[1]);
 
-      RenderVertexGL(@q.vertexes[2]);
+      RenderVertexGL(@LQ.vertexes[2]);
 
-      RenderVertexGL(@q.vertexes[3]);
+      RenderVertexGL(@LQ.vertexes[3]);
     end;
   end;
 

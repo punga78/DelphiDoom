@@ -71,34 +71,34 @@ var
   GFrameOpenAtVertex: Boolean;
   GRecorderAtVertex: IGlCallRecorder;
 
-procedure FakeVertex3f(x: GLfloat; y: GLfloat; z: GLfloat); stdcall;
+procedure FakeVertex3f(AX: GLfloat; AY: GLfloat; AZ: GLfloat); stdcall;
 begin
   Inc(GVertexCalls);
-  GVertexX := x;
-  GVertexY := y;
-  GVertexZ := z;
+  GVertexX := AX;
+  GVertexY := AY;
+  GVertexZ := AZ;
 end;
 
-procedure FakeEnable(cap: GLenum); stdcall;
+procedure FakeEnable(ACap: GLenum); stdcall;
 begin
-  GEnableCap := cap;
+  GEnableCap := ACap;
   // the thunk writes the call before it calls the original: the line is already there
   GFrameOpenAtVertex := Assigned(GRecorderAtVertex) and GRecorderAtVertex.InFrame;
 end;
 
-function FakeGetString(name: GLenum): PAnsiChar; stdcall;
+function FakeGetString(AName: GLenum): PAnsiChar; stdcall;
 begin
-  if name = GL_VENDOR then
+  if AName = GL_VENDOR then
     Result := 'fake vendor'
   else
     Result := nil;
 end;
 
-procedure FakeTexImage2D(target: GLenum; level: GLint; internalformat: GLint; width: GLsizei; height: GLsizei;
-  border: GLint; format: GLenum; _type: GLenum; const pixels: PGLvoid); stdcall;
+procedure FakeTexImage2D(ATarget: GLenum; ALevel: GLint; AInternalformat: GLint; AWidth: GLsizei; AHeight: GLsizei;
+  ABorder: GLint; AFormat: GLenum; AType: GLenum; const APixels: PGLvoid); stdcall;
 begin
   Inc(GTexImageCalls);
-  GTexImagePixels := pixels;
+  GTexImagePixels := APixels;
 end;
 
 { TTestOpenGlThunks }
@@ -191,8 +191,8 @@ begin
   LTable := CreateGlHookTable;
   for LIndex := 0 to LTable.Count - 1 do
   begin
-    Assert.IsTrue(LTable.Slot(LIndex) <> nil, LTable.Name(LIndex));
-    Assert.IsTrue(LTable.Thunk(LIndex) <> nil, LTable.Name(LIndex));
+    Assert.IsTrue(Assigned(LTable.Slot(LIndex)), LTable.Name(LIndex));
+    Assert.IsTrue(Assigned(LTable.Thunk(LIndex)), LTable.Name(LIndex));
     Assert.IsTrue(Copy(LTable.Name(LIndex), 1, 2) = 'gl', LTable.Name(LIndex));
   end;
 end;
@@ -225,7 +225,7 @@ begin
   Hook;
   LVendor := glGetString(GL_VENDOR);
   Assert.AreEqual('fake vendor', string(AnsiString(LVendor)));
-  Assert.IsTrue(glGetString(GL_RENDERER) = nil);
+  Assert.IsTrue(not Assigned(glGetString(GL_RENDERER)));
 end;
 
 procedure TTestOpenGlThunks.DovrebbeScrivereGliEnumEGliInteri;

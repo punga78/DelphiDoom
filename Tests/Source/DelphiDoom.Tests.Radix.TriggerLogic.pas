@@ -251,10 +251,10 @@ begin
   Assert.IsFalse(FLogic.RunTrigger(-1));
   Assert.IsFalse(FLogic.RunTrigger(3));
   Assert.IsTrue(FLogic.IsTriggerSuspended(3));
-  Assert.IsTrue(FLogic.Action(4) = nil);
-  Assert.IsTrue(FLogic.Action(-1) = nil);
-  Assert.IsTrue(FLogic.Trigger(3) = nil);
-  Assert.IsTrue(FLogic.Trigger(2) <> nil);
+  Assert.IsTrue(not Assigned(FLogic.Action(4)));
+  Assert.IsTrue(not Assigned(FLogic.Action(-1)));
+  Assert.IsTrue(not Assigned(FLogic.Trigger(3)));
+  Assert.IsTrue(Assigned(FLogic.Trigger(2)));
   FLogic.ActivateTrigger(7);
   FLogic.DeactivateTrigger(-3);
   FLogic.ActivateAndRunTrigger(12);

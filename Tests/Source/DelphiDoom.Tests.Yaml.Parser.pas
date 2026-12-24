@@ -106,19 +106,19 @@ end;
 
 function TTestYamlParser.Bytes(const AValues: array of Byte): TBytes;
 var
-  I: Integer;
+  LI: Integer;
 begin
   SetLength(Result, Length(AValues));
-  for I := 0 to High(AValues) do
-    Result[I] := AValues[I];
+  for LI := 0 to High(AValues) do
+    Result[LI] := AValues[LI];
 end;
 
 function TTestYamlParser.Utf16(const AText: string; ABigEndian, AWithBom: Boolean): TBytes;
 var
-  I, N: Integer;
-  C: Word;
+  LI, LN: Integer;
+  LC: Word;
 begin
-  N := 0;
+  LN := 0;
   SetLength(Result, (Length(AText) + 1) * 2);
   if AWithBom then
   begin
@@ -132,24 +132,24 @@ begin
       Result[0] := $FF;
       Result[1] := $FE;
     end;
-    N := 2;
+    LN := 2;
   end;
-  for I := 1 to Length(AText) do
+  for LI := 1 to Length(AText) do
   begin
-    C := Word(AText[I]);
+    LC := Word(AText[LI]);
     if ABigEndian then
     begin
-      Result[N] := C shr 8;
-      Result[N + 1] := C and $FF;
+      Result[LN] := LC shr 8;
+      Result[LN + 1] := LC and $FF;
     end
     else
     begin
-      Result[N] := C and $FF;
-      Result[N + 1] := C shr 8;
+      Result[LN] := LC and $FF;
+      Result[LN + 1] := LC shr 8;
     end;
-    Inc(N, 2);
+    Inc(LN, 2);
   end;
-  SetLength(Result, N);
+  SetLength(Result, LN);
 end;
 
 procedure TTestYamlParser.DovrebbeLeggereUnaMappaConSequenzeAnnidate;

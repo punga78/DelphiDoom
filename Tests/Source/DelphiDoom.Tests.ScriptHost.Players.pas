@@ -147,13 +147,13 @@ uses
 var
   GUsedList: TScriptFunctionList;
 
-function OnUsesPlayerList(Sender: TPSPascalCompiler; const Name: TbtString): Boolean;
+function OnUsesPlayerList(ASender: TPSPascalCompiler; const AName: TbtString): Boolean;
 begin
-  Result := string(Name) = 'SYSTEM';
+  Result := string(AName) = 'SYSTEM';
   if Result then
   begin
-    Sender.AddTypeS('fixed_t', 'Integer');
-    GUsedList.RegisterCompiler(Sender);
+    ASender.AddTypeS('fixed_t', 'Integer');
+    GUsedList.RegisterCompiler(ASender);
   end;
 end;
 

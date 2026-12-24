@@ -198,8 +198,8 @@ procedure TTestRendererSpriteSorters.DovrebbeFareComeIlVecchioSelectionSort;
 var
   LRound: Integer;
   LNew, LOld: TArray<TRendererSortItem>;
-  I, J: Integer;
-  T: TRendererSortItem;
+  LI, LJ: Integer;
+  LT: TRendererSortItem;
 begin
   RandSeed := 10;
   for LRound := 1 to 200 do
@@ -207,13 +207,13 @@ begin
     LNew := RandomItems(2 + Random(40), 1 + Random(30));
     LOld := Copy(LNew);
     // the old procedure
-    for I := 0 to Length(LOld) - 2 do
-      for J := Length(LOld) - 1 downto I + 1 do
-        if LOld[I].Key > LOld[J].Key then
+    for LI := 0 to Length(LOld) - 2 do
+      for LJ := Length(LOld) - 1 downto LI + 1 do
+        if LOld[LI].Key > LOld[LJ].Key then
         begin
-          T := LOld[I];
-          LOld[I] := LOld[J];
-          LOld[J] := T;
+          LT := LOld[LI];
+          LOld[LI] := LOld[LJ];
+          LOld[LJ] := LT;
         end;
     FSelection.Sort(@LNew[0], Length(LNew));
     CheckSame(LOld, LNew);
@@ -225,34 +225,34 @@ var
   LRound: Integer;
   LNew, LOld: TArray<TRendererSortItem>;
 
-  procedure QSortOld(L, R: Integer);
+  procedure QSortOld(AL, AR: Integer);
   var
-    I, J: Integer;
-    T: TRendererSortItem;
-    Scale: Integer;
+    LI, LJ: Integer;
+    LT: TRendererSortItem;
+    LScale: Integer;
   begin
     repeat
-      I := L;
-      J := R;
-      Scale := LOld[(L + R) shr 1].Key;
+      LI := AL;
+      LJ := AR;
+      LScale := LOld[(AL + AR) shr 1].Key;
       repeat
-        while LOld[I].Key < Scale do
-          Inc(I);
-        while LOld[J].Key > Scale do
-          Dec(J);
-        if I <= J then
+        while LOld[LI].Key < LScale do
+          Inc(LI);
+        while LOld[LJ].Key > LScale do
+          Dec(LJ);
+        if LI <= LJ then
         begin
-          T := LOld[I];
-          LOld[I] := LOld[J];
-          LOld[J] := T;
-          Inc(I);
-          Dec(J);
+          LT := LOld[LI];
+          LOld[LI] := LOld[LJ];
+          LOld[LJ] := LT;
+          Inc(LI);
+          Dec(LJ);
         end;
-      until I > J;
-      if L < J then
-        QSortOld(L, J);
-      L := I;
-    until I >= R;
+      until LI > LJ;
+      if AL < LJ then
+        QSortOld(AL, LJ);
+      AL := LI;
+    until LI >= AR;
   end;
 
 begin
@@ -273,66 +273,66 @@ var
   LNew, LOld: TArray<TRendererSortItem>;
   LTemp: TArray<TRendererSortItem>;
 
-  procedure InsertionOld(First, Last: Integer);
+  procedure InsertionOld(AFirst, ALast: Integer);
   var
-    I, J: Integer;
-    T: TRendererSortItem;
+    LI, LJ: Integer;
+    LT: TRendererSortItem;
   begin
-    for I := First + 1 to Last do
+    for LI := AFirst + 1 to ALast do
     begin
-      T := LOld[I];
-      J := I;
-      while (J > First) and (T.Key < LOld[J - 1].Key) do
+      LT := LOld[LI];
+      LJ := LI;
+      while (LJ > AFirst) and (LT.Key < LOld[LJ - 1].Key) do
       begin
-        LOld[J] := LOld[J - 1];
-        Dec(J);
+        LOld[LJ] := LOld[LJ - 1];
+        Dec(LJ);
       end;
-      LOld[J] := T;
+      LOld[LJ] := LT;
     end;
   end;
 
-  procedure MergeOld(First, Last: Integer);
+  procedure MergeOld(AFirst, ALast: Integer);
   const
     MIN_LIST_SIZE = 16;
   var
-    Mid, I, J, ToInx, FirstCount: Integer;
+    LMid, LI, LJ, LToInx, LFirstCount: Integer;
   begin
-    Mid := (First + Last) div 2;
-    if First < Mid then
+    LMid := (AFirst + ALast) div 2;
+    if AFirst < LMid then
     begin
-      if Mid - First <= MIN_LIST_SIZE then
-        InsertionOld(First, Mid)
+      if LMid - AFirst <= MIN_LIST_SIZE then
+        InsertionOld(AFirst, LMid)
       else
-        MergeOld(First, Mid);
+        MergeOld(AFirst, LMid);
     end;
-    if (Mid + 1) < Last then
+    if (LMid + 1) < ALast then
     begin
-      if (Last - Mid - 1) <= MIN_LIST_SIZE then
-        InsertionOld(Succ(Mid), Last)
+      if (ALast - LMid - 1) <= MIN_LIST_SIZE then
+        InsertionOld(Succ(LMid), ALast)
       else
-        MergeOld(Succ(Mid), Last);
+        MergeOld(Succ(LMid), ALast);
     end;
-    FirstCount := Mid - First + 1;
-    Move(LOld[First], LTemp[0], FirstCount * SizeOf(TRendererSortItem));
-    I := 0;
-    J := Mid + 1;
-    ToInx := First;
-    while (I < FirstCount) and (J <= Last) do
+    LFirstCount := LMid - AFirst + 1;
+    Move(LOld[AFirst], LTemp[0], LFirstCount * SizeOf(TRendererSortItem));
+    LI := 0;
+    LJ := LMid + 1;
+    LToInx := AFirst;
+    while (LI < LFirstCount) and (LJ <= ALast) do
     begin
-      if LTemp[I].Key <= LOld[J].Key then
+      if LTemp[LI].Key <= LOld[LJ].Key then
       begin
-        LOld[ToInx] := LTemp[I];
-        Inc(I);
+        LOld[LToInx] := LTemp[LI];
+        Inc(LI);
       end
       else
       begin
-        LOld[ToInx] := LOld[J];
-        Inc(J);
+        LOld[LToInx] := LOld[LJ];
+        Inc(LJ);
       end;
-      Inc(ToInx);
+      Inc(LToInx);
     end;
-    if I < FirstCount then
-      Move(LTemp[I], LOld[ToInx], (FirstCount - I) * SizeOf(TRendererSortItem));
+    if LI < LFirstCount then
+      Move(LTemp[LI], LOld[LToInx], (LFirstCount - LI) * SizeOf(TRendererSortItem));
   end;
 
 begin
@@ -356,116 +356,116 @@ var
   LRound: Integer;
   LNew, LOld, LBuf1, LBuf2: TArray<TRendererSortItem>;
   LIndexBuf: array[0..5 * RADIX_BASE div 2 - 1] of Integer;
-  I, J, N1, N2, N3, Tot, Count: Integer;
-  Idx1, Idx2, Idx3: PIntegerArray;
-  Pi: PInteger;
-  Scale: Cardinal;
-  MaxKey: Integer;
+  LI, LJ, LN1, LN2, LN3, LTot, LCount: Integer;
+  LIdx1, LIdx2, LIdx3: PIntegerArray;
+  LPi: PInteger;
+  LScale: Cardinal;
+  LMaxKey: Integer;
 begin
   RandSeed := 13;
   for LRound := 1 to 60 do
   begin
     // alternate the keys that need two passes and the ones that need three
     if LRound mod 2 = 0 then
-      MaxKey := 1 + Random(1 shl 22)
+      LMaxKey := 1 + Random(1 shl 22)
     else
-      MaxKey := MaxInt;
+      LMaxKey := MaxInt;
     if LRound mod 3 = 0 then
-      MaxKey := 1 + Random(50);
-    LNew := RandomItems(2 + Random(3000), MaxKey);
+      LMaxKey := 1 + Random(50);
+    LNew := RandomItems(2 + Random(3000), LMaxKey);
     LOld := Copy(LNew);
-    Count := Length(LOld);
-    SetLength(LBuf1, Count);
-    SetLength(LBuf2, Count);
+    LCount := Length(LOld);
+    SetLength(LBuf1, LCount);
+    SetLength(LBuf2, LCount);
 
     // the old procedure
-    Idx1 := @LIndexBuf;
-    Idx2 := @Idx1[RADIX_BASE];
-    Idx3 := @Idx2[RADIX_BASE];
-    FillChar(Idx1^, 5 * RADIX_BASE * SizeOf(Integer) div 2, 0);
-    for I := 0 to Count - 1 do
+    LIdx1 := @LIndexBuf;
+    LIdx2 := @LIdx1[RADIX_BASE];
+    LIdx3 := @LIdx2[RADIX_BASE];
+    FillChar(LIdx1^, 5 * RADIX_BASE * SizeOf(Integer) div 2, 0);
+    for LI := 0 to LCount - 1 do
     begin
-      Scale := Cardinal(LOld[I].Key);
-      Inc(Idx1[Scale and RADIX_MASK]);
-      Inc(Idx2[(Scale shr 11) and RADIX_MASK]);
-      Inc(Idx3[Scale shr 22]);
+      LScale := Cardinal(LOld[LI].Key);
+      Inc(LIdx1[LScale and RADIX_MASK]);
+      Inc(LIdx2[(LScale shr 11) and RADIX_MASK]);
+      Inc(LIdx3[LScale shr 22]);
     end;
-    if Idx3[0] = Count then
+    if LIdx3[0] = LCount then
     begin
-      N1 := 0;
-      N2 := 0;
-      for J := 0 to RADIX_BASE - 1 do
+      LN1 := 0;
+      LN2 := 0;
+      for LJ := 0 to RADIX_BASE - 1 do
       begin
-        Pi := @Idx1[J];
-        Tot := Pi^ + N1;
-        Pi^ := N1 - 1;
-        N1 := Tot;
-        Inc(Pi, RADIX_BASE);
-        Tot := Pi^ + N2;
-        Pi^ := N2 - 1;
-        N2 := Tot;
+        LPi := @LIdx1[LJ];
+        LTot := LPi^ + LN1;
+        LPi^ := LN1 - 1;
+        LN1 := LTot;
+        Inc(LPi, RADIX_BASE);
+        LTot := LPi^ + LN2;
+        LPi^ := LN2 - 1;
+        LN2 := LTot;
       end;
-      for I := 0 to Count - 1 do
+      for LI := 0 to LCount - 1 do
       begin
-        Pi := @Idx1[Cardinal(LOld[I].Key) and RADIX_MASK];
-        Inc(Pi^);
-        LBuf1[Pi^] := LOld[I];
+        LPi := @LIdx1[Cardinal(LOld[LI].Key) and RADIX_MASK];
+        Inc(LPi^);
+        LBuf1[LPi^] := LOld[LI];
       end;
-      for I := 0 to Count - 1 do
+      for LI := 0 to LCount - 1 do
       begin
-        Pi := @Idx2[(Cardinal(LBuf1[I].Key) shr 11) and RADIX_MASK];
-        Inc(Pi^);
-        LOld[Pi^] := LBuf1[I];
+        LPi := @LIdx2[(Cardinal(LBuf1[LI].Key) shr 11) and RADIX_MASK];
+        Inc(LPi^);
+        LOld[LPi^] := LBuf1[LI];
       end;
     end
     else
     begin
-      N1 := 0;
-      N2 := 0;
-      N3 := 0;
-      for J := 0 to RADIX_BASE div 2 - 1 do
+      LN1 := 0;
+      LN2 := 0;
+      LN3 := 0;
+      for LJ := 0 to RADIX_BASE div 2 - 1 do
       begin
-        Pi := @Idx1[J];
-        Tot := Pi^ + N1;
-        Pi^ := N1 - 1;
-        N1 := Tot;
-        Inc(Pi, RADIX_BASE);
-        Tot := Pi^ + N2;
-        Pi^ := N2 - 1;
-        N2 := Tot;
-        Inc(Pi, RADIX_BASE);
-        Tot := Pi^ + N3;
-        Pi^ := N3 - 1;
-        N3 := Tot;
+        LPi := @LIdx1[LJ];
+        LTot := LPi^ + LN1;
+        LPi^ := LN1 - 1;
+        LN1 := LTot;
+        Inc(LPi, RADIX_BASE);
+        LTot := LPi^ + LN2;
+        LPi^ := LN2 - 1;
+        LN2 := LTot;
+        Inc(LPi, RADIX_BASE);
+        LTot := LPi^ + LN3;
+        LPi^ := LN3 - 1;
+        LN3 := LTot;
       end;
-      for J := RADIX_BASE div 2 to RADIX_BASE - 1 do
+      for LJ := RADIX_BASE div 2 to RADIX_BASE - 1 do
       begin
-        Pi := @Idx1[J];
-        Tot := Pi^ + N1;
-        Pi^ := N1 - 1;
-        N1 := Tot;
-        Inc(Pi, RADIX_BASE);
-        Tot := Pi^ + N2;
-        Pi^ := N2 - 1;
-        N2 := Tot;
+        LPi := @LIdx1[LJ];
+        LTot := LPi^ + LN1;
+        LPi^ := LN1 - 1;
+        LN1 := LTot;
+        Inc(LPi, RADIX_BASE);
+        LTot := LPi^ + LN2;
+        LPi^ := LN2 - 1;
+        LN2 := LTot;
       end;
-      for I := 0 to Count - 1 do
+      for LI := 0 to LCount - 1 do
       begin
-        Pi := @Idx1[Cardinal(LOld[I].Key) and RADIX_MASK];
-        Inc(Pi^);
-        LBuf1[Pi^] := LOld[I];
+        LPi := @LIdx1[Cardinal(LOld[LI].Key) and RADIX_MASK];
+        Inc(LPi^);
+        LBuf1[LPi^] := LOld[LI];
       end;
-      for I := 0 to Count - 1 do
+      for LI := 0 to LCount - 1 do
       begin
-        Pi := @Idx2[(Cardinal(LBuf1[I].Key) shr 11) and RADIX_MASK];
-        Inc(Pi^);
-        LBuf2[Pi^] := LBuf1[I];
+        LPi := @LIdx2[(Cardinal(LBuf1[LI].Key) shr 11) and RADIX_MASK];
+        Inc(LPi^);
+        LBuf2[LPi^] := LBuf1[LI];
       end;
-      for I := 0 to Count - 1 do
+      for LI := 0 to LCount - 1 do
       begin
-        Pi := @Idx3[Cardinal(LBuf2[I].Key) shr 22];
-        Inc(Pi^);
-        LOld[Pi^] := LBuf2[I];
+        LPi := @LIdx3[Cardinal(LBuf2[LI].Key) shr 22];
+        Inc(LPi^);
+        LOld[LPi^] := LBuf2[LI];
       end;
     end;
 

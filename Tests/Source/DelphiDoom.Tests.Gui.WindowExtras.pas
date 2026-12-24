@@ -529,7 +529,7 @@ begin
   Assert.AreEqual('act', string(LOwner.GetName));
   // the desktop has no parent: no owner
   Assert.IsNotNull(FWorld.UserInterface.Desktop.GetWinVarByName('rect', False, LOwner));
-  Assert.IsTrue(LOwner = nil);
+  Assert.IsTrue(not Assigned(LOwner));
 end;
 
 procedure TTestGuiWindowExtras.NumTransitionsContaIFigli;

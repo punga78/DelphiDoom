@@ -49,12 +49,12 @@ const
   SPECIAL_START = 700;
   NORMAL_ADD = 300;
 
-function OldInRange(const test, f1, f2: Integer): Boolean;
+function OldInRange(const ATest, AF1, AF2: Integer): Boolean;
 begin
-  if f1 < f2 then
-    Result := (test >= f1) and (test <= f2)
+  if AF1 < AF2 then
+    Result := (ATest >= AF1) and (ATest <= AF2)
   else
-    Result := (test >= f2) and (test <= f1);
+    Result := (ATest >= AF2) and (ATest <= AF1);
 end;
 
 // the translation of UDMF_DoMakeLine as it was before the port

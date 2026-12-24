@@ -96,19 +96,19 @@ begin
   TFakeGlLog.Lines.Add('glPopMatrix');
 end;
 
-procedure FakeTranslatef(x, y, z: GLfloat); stdcall;
+procedure FakeTranslatef(AX, AY, AZ: GLfloat); stdcall;
 begin
-  TFakeGlLog.Lines.Add('glTranslatef ' + Bits(x) + ' ' + Bits(y) + ' ' + Bits(z));
+  TFakeGlLog.Lines.Add('glTranslatef ' + Bits(AX) + ' ' + Bits(AY) + ' ' + Bits(AZ));
 end;
 
-procedure FakeRotatef(angle, x, y, z: GLfloat); stdcall;
+procedure FakeRotatef(AAngle, AX, AY, AZ: GLfloat); stdcall;
 begin
-  TFakeGlLog.Lines.Add('glRotatef ' + Bits(angle) + ' ' + Bits(x) + ' ' + Bits(y) + ' ' + Bits(z));
+  TFakeGlLog.Lines.Add('glRotatef ' + Bits(AAngle) + ' ' + Bits(AX) + ' ' + Bits(AY) + ' ' + Bits(AZ));
 end;
 
-procedure FakeBegin(mode: GLenum); stdcall;
+procedure FakeBegin(AMode: GLenum); stdcall;
 begin
-  TFakeGlLog.Lines.Add('glBegin ' + IntToHex(mode, 4));
+  TFakeGlLog.Lines.Add('glBegin ' + IntToHex(AMode, 4));
 end;
 
 procedure FakeEnd; stdcall;
@@ -116,39 +116,39 @@ begin
   TFakeGlLog.Lines.Add('glEnd');
 end;
 
-procedure FakeColor4f(red, green, blue, alpha: GLfloat); stdcall;
+procedure FakeColor4f(ARed, AGreen, ABlue, AAlpha: GLfloat); stdcall;
 begin
-  TFakeGlLog.Lines.Add('glColor4f ' + Bits(red) + ' ' + Bits(green) + ' ' + Bits(blue) + ' ' + Bits(alpha));
+  TFakeGlLog.Lines.Add('glColor4f ' + Bits(ARed) + ' ' + Bits(AGreen) + ' ' + Bits(ABlue) + ' ' + Bits(AAlpha));
 end;
 
-procedure FakeVertex3f(x, y, z: GLfloat); stdcall;
+procedure FakeVertex3f(AX, AY, AZ: GLfloat); stdcall;
 begin
-  TFakeGlLog.Lines.Add('glVertex3f ' + Bits(x) + ' ' + Bits(y) + ' ' + Bits(z));
+  TFakeGlLog.Lines.Add('glVertex3f ' + Bits(AX) + ' ' + Bits(AY) + ' ' + Bits(AZ));
 end;
 
-procedure FakeMatrixMode(mode: GLenum); stdcall;
+procedure FakeMatrixMode(AMode: GLenum); stdcall;
 begin
-  TFakeGlLog.Lines.Add('glMatrixMode ' + IntToHex(mode, 4));
+  TFakeGlLog.Lines.Add('glMatrixMode ' + IntToHex(AMode, 4));
 end;
 
-procedure FakeDepthMask(flag: GLboolean); stdcall;
+procedure FakeDepthMask(AFlag: GLboolean); stdcall;
 begin
-  TFakeGlLog.Lines.Add('glDepthMask ' + IntToStr(Ord(flag <> False)));
+  TFakeGlLog.Lines.Add('glDepthMask ' + IntToStr(Ord(AFlag <> False)));
 end;
 
-procedure FakeEnable(cap: GLenum); stdcall;
+procedure FakeEnable(ACap: GLenum); stdcall;
 begin
-  TFakeGlLog.Lines.Add('glEnable ' + IntToHex(cap, 4));
+  TFakeGlLog.Lines.Add('glEnable ' + IntToHex(ACap, 4));
 end;
 
-procedure FakeDisable(cap: GLenum); stdcall;
+procedure FakeDisable(ACap: GLenum); stdcall;
 begin
-  TFakeGlLog.Lines.Add('glDisable ' + IntToHex(cap, 4));
+  TFakeGlLog.Lines.Add('glDisable ' + IntToHex(ACap, 4));
 end;
 
-procedure FakeBlendFunc(sfactor, dfactor: GLenum); stdcall;
+procedure FakeBlendFunc(ASfactor, ADfactor: GLenum); stdcall;
 begin
-  TFakeGlLog.Lines.Add('glBlendFunc ' + IntToHex(sfactor, 4) + ' ' + IntToHex(dfactor, 4));
+  TFakeGlLog.Lines.Add('glBlendFunc ' + IntToHex(ASfactor, 4) + ' ' + IntToHex(ADfactor, 4));
 end;
 
 procedure FakeLoadIdentity; stdcall;
@@ -156,27 +156,27 @@ begin
   TFakeGlLog.Lines.Add('glLoadIdentity');
 end;
 
-procedure FakeOrtho(left, right, bottom, top, zNear, zFar: GLdouble); stdcall;
+procedure FakeOrtho(ALeft, ARight, ABottom, ATop, AZNear, AZFar: GLdouble); stdcall;
 begin
-  TFakeGlLog.Lines.Add('glOrtho ' + BitsD(left) + ' ' + BitsD(right) + ' ' + BitsD(bottom) + ' ' +
-    BitsD(top) + ' ' + BitsD(zNear) + ' ' + BitsD(zFar));
+  TFakeGlLog.Lines.Add('glOrtho ' + BitsD(ALeft) + ' ' + BitsD(ARight) + ' ' + BitsD(ABottom) + ' ' +
+    BitsD(ATop) + ' ' + BitsD(AZNear) + ' ' + BitsD(AZFar));
 end;
 
-procedure FakeGetIntegerv(pname: GLenum; params: PGLint); stdcall;
+procedure FakeGetIntegerv(APname: GLenum; AParams: PGLint); stdcall;
 begin
-  TFakeGlLog.Lines.Add('glGetIntegerv ' + IntToHex(pname, 4));
-  if pname = GL_VIEWPORT then
-    Move(TFakeGlLog.Viewport, params^, SizeOf(TFakeGlLog.Viewport))
-  else if pname = GL_MAX_TEXTURE_SIZE then
-    params^ := TFakeGlLog.MaxTextureSize
-  else if pname = GL_MAX_3D_TEXTURE_SIZE then
-    params^ := TFakeGlLog.MaxTexture3DSize;
+  TFakeGlLog.Lines.Add('glGetIntegerv ' + IntToHex(APname, 4));
+  if APname = GL_VIEWPORT then
+    Move(TFakeGlLog.Viewport, AParams^, SizeOf(TFakeGlLog.Viewport))
+  else if APname = GL_MAX_TEXTURE_SIZE then
+    AParams^ := TFakeGlLog.MaxTextureSize
+  else if APname = GL_MAX_3D_TEXTURE_SIZE then
+    AParams^ := TFakeGlLog.MaxTexture3DSize;
 end;
 
-function FakeGetString(name: GLenum): PAnsiChar; stdcall;
+function FakeGetString(AName: GLenum): PAnsiChar; stdcall;
 begin
-  TFakeGlLog.Lines.Add('glGetString ' + IntToHex(name, 4));
-  case name of
+  TFakeGlLog.Lines.Add('glGetString ' + IntToHex(AName, 4));
+  case AName of
     GL_VENDOR: Result := PAnsiChar(TFakeGlLog.Vendor);
     GL_RENDERER: Result := PAnsiChar(TFakeGlLog.Renderer);
     GL_VERSION: Result := PAnsiChar(TFakeGlLog.Version);
@@ -186,126 +186,126 @@ begin
   end;
 end;
 
-function FakeGetProcAddress(ProcName: PAnsiChar): Pointer; stdcall;
+function FakeGetProcAddress(AProcName: PAnsiChar): Pointer; stdcall;
 begin
-  TFakeGlLog.Lines.Add('wglGetProcAddress ' + string(AnsiString(ProcName)));
+  TFakeGlLog.Lines.Add('wglGetProcAddress ' + string(AnsiString(AProcName)));
   Result := TFakeGlLog.ExtensionProc;
 end;
 
-procedure FakeViewport(x, y: GLint; width, height: GLsizei); stdcall;
+procedure FakeViewport(AX, AY: GLint; AWidth, AHeight: GLsizei); stdcall;
 begin
-  TFakeGlLog.Lines.Add('glViewport ' + IntToStr(x) + ' ' + IntToStr(y) + ' ' + IntToStr(width) + ' ' + IntToStr(height));
+  TFakeGlLog.Lines.Add('glViewport ' + IntToStr(AX) + ' ' + IntToStr(AY) + ' ' + IntToStr(AWidth) + ' ' + IntToStr(AHeight));
 end;
 
-procedure FakeScissor(x, y: GLint; width, height: GLsizei); stdcall;
+procedure FakeScissor(AX, AY: GLint; AWidth, AHeight: GLsizei); stdcall;
 begin
-  TFakeGlLog.Lines.Add('glScissor ' + IntToStr(x) + ' ' + IntToStr(y) + ' ' + IntToStr(width) + ' ' + IntToStr(height));
+  TFakeGlLog.Lines.Add('glScissor ' + IntToStr(AX) + ' ' + IntToStr(AY) + ' ' + IntToStr(AWidth) + ' ' + IntToStr(AHeight));
 end;
 
-procedure FakeClear(mask: GLbitfield); stdcall;
+procedure FakeClear(AMask: GLbitfield); stdcall;
 begin
-  TFakeGlLog.Lines.Add('glClear ' + IntToHex(mask, 8));
+  TFakeGlLog.Lines.Add('glClear ' + IntToHex(AMask, 8));
 end;
 
-procedure FakeClearColor(red, green, blue, alpha: GLclampf); stdcall;
+procedure FakeClearColor(ARed, AGreen, ABlue, AAlpha: GLclampf); stdcall;
 begin
-  TFakeGlLog.Lines.Add('glClearColor ' + Bits(red) + ' ' + Bits(green) + ' ' + Bits(blue) + ' ' + Bits(alpha));
+  TFakeGlLog.Lines.Add('glClearColor ' + Bits(ARed) + ' ' + Bits(AGreen) + ' ' + Bits(ABlue) + ' ' + Bits(AAlpha));
 end;
 
-procedure FakeClearDepth(depth: GLclampd); stdcall;
+procedure FakeClearDepth(ADepth: GLclampd); stdcall;
 begin
-  TFakeGlLog.Lines.Add('glClearDepth ' + BitsD(depth));
+  TFakeGlLog.Lines.Add('glClearDepth ' + BitsD(ADepth));
 end;
 
-procedure FakeHint(target, mode: GLenum); stdcall;
+procedure FakeHint(ATarget, AMode: GLenum); stdcall;
 begin
-  TFakeGlLog.Lines.Add('glHint ' + IntToHex(target, 4) + ' ' + IntToHex(mode, 4));
+  TFakeGlLog.Lines.Add('glHint ' + IntToHex(ATarget, 4) + ' ' + IntToHex(AMode, 4));
 end;
 
-procedure FakePixelStorei(pname: GLenum; param: GLint); stdcall;
+procedure FakePixelStorei(APname: GLenum; AParam: GLint); stdcall;
 begin
-  TFakeGlLog.Lines.Add('glPixelStorei ' + IntToHex(pname, 4) + ' ' + IntToStr(param));
+  TFakeGlLog.Lines.Add('glPixelStorei ' + IntToHex(APname, 4) + ' ' + IntToStr(AParam));
 end;
 
-procedure FakeDepthFunc(func: GLenum); stdcall;
+procedure FakeDepthFunc(AFunc: GLenum); stdcall;
 begin
-  TFakeGlLog.Lines.Add('glDepthFunc ' + IntToHex(func, 4));
+  TFakeGlLog.Lines.Add('glDepthFunc ' + IntToHex(AFunc, 4));
 end;
 
-procedure FakeAlphaFunc(func: GLenum; ref: GLclampf); stdcall;
+procedure FakeAlphaFunc(AFunc: GLenum; ARef: GLclampf); stdcall;
 begin
-  TFakeGlLog.Lines.Add('glAlphaFunc ' + IntToHex(func, 4) + ' ' + Bits(ref));
+  TFakeGlLog.Lines.Add('glAlphaFunc ' + IntToHex(AFunc, 4) + ' ' + Bits(ARef));
 end;
 
-procedure FakeTexEnvf(target, pname: GLenum; param: GLfloat); stdcall;
+procedure FakeTexEnvf(ATarget, APname: GLenum; AParam: GLfloat); stdcall;
 begin
-  TFakeGlLog.Lines.Add('glTexEnvf ' + IntToHex(target, 4) + ' ' + IntToHex(pname, 4) + ' ' + Bits(param));
+  TFakeGlLog.Lines.Add('glTexEnvf ' + IntToHex(ATarget, 4) + ' ' + IntToHex(APname, 4) + ' ' + Bits(AParam));
 end;
 
-procedure FakeTexGenf(coord, pname: GLenum; param: GLfloat); stdcall;
+procedure FakeTexGenf(ACoord, APname: GLenum; AParam: GLfloat); stdcall;
 begin
-  TFakeGlLog.Lines.Add('glTexGenf ' + IntToHex(coord, 4) + ' ' + IntToHex(pname, 4) + ' ' + Bits(param));
+  TFakeGlLog.Lines.Add('glTexGenf ' + IntToHex(ACoord, 4) + ' ' + IntToHex(APname, 4) + ' ' + Bits(AParam));
 end;
 
-procedure FakeTexGenfv(coord, pname: GLenum; const params: PGLfloat); stdcall;
+procedure FakeTexGenfv(ACoord, APname: GLenum; const AParams: PGLfloat); stdcall;
 var
   LValues: PFloatQuad;
 begin
   // GL_EYE_PLANE (the only vector the scene sets) has four floats
-  LValues := PFloatQuad(params);
-  TFakeGlLog.Lines.Add('glTexGenfv ' + IntToHex(coord, 4) + ' ' + IntToHex(pname, 4) + ' ' + Bits(LValues[0]) +
+  LValues := PFloatQuad(AParams);
+  TFakeGlLog.Lines.Add('glTexGenfv ' + IntToHex(ACoord, 4) + ' ' + IntToHex(APname, 4) + ' ' + Bits(LValues[0]) +
     ' ' + Bits(LValues[1]) + ' ' + Bits(LValues[2]) + ' ' + Bits(LValues[3]));
 end;
 
-procedure FakeFogi(pname: GLenum; param: GLint); stdcall;
+procedure FakeFogi(APname: GLenum; AParam: GLint); stdcall;
 begin
-  TFakeGlLog.Lines.Add('glFogi ' + IntToHex(pname, 4) + ' ' + IntToStr(param));
+  TFakeGlLog.Lines.Add('glFogi ' + IntToHex(APname, 4) + ' ' + IntToStr(AParam));
 end;
 
-procedure FakeShadeModel(mode: GLenum); stdcall;
+procedure FakeShadeModel(AMode: GLenum); stdcall;
 begin
-  TFakeGlLog.Lines.Add('glShadeModel ' + IntToHex(mode, 4));
+  TFakeGlLog.Lines.Add('glShadeModel ' + IntToHex(AMode, 4));
 end;
 
-procedure FakeMultMatrixd(const m: PGLdouble); stdcall;
+procedure FakeMultMatrixd(const AM: PGLdouble); stdcall;
 var
   LIndex: Integer;
   LLine: string;
 begin
   LLine := 'glMultMatrixd';
   for LIndex := 0 to 15 do
-    LLine := LLine + ' ' + BitsD(PDouble(PByte(m) + LIndex * SizeOf(Double))^);
+    LLine := LLine + ' ' + BitsD(PDouble(PByte(AM) + LIndex * SizeOf(Double))^);
   TFakeGlLog.Lines.Add(LLine);
 end;
 
-procedure FakePolygonMode(face, mode: GLenum); stdcall;
+procedure FakePolygonMode(AFace, AMode: GLenum); stdcall;
 begin
-  TFakeGlLog.Lines.Add('glPolygonMode ' + IntToHex(face, 4) + ' ' + IntToHex(mode, 4));
+  TFakeGlLog.Lines.Add('glPolygonMode ' + IntToHex(AFace, 4) + ' ' + IntToHex(AMode, 4));
 end;
 
-procedure FakeBindTexture(target: GLenum; texture: GLuint); stdcall;
+procedure FakeBindTexture(ATarget: GLenum; ATexture: GLuint); stdcall;
 begin
-  TFakeGlLog.Lines.Add('glBindTexture ' + IntToHex(target, 4) + ' ' + IntToStr(texture));
+  TFakeGlLog.Lines.Add('glBindTexture ' + IntToHex(ATarget, 4) + ' ' + IntToStr(ATexture));
 end;
 
-procedure FakeVertex2f(x, y: GLfloat); stdcall;
+procedure FakeVertex2f(AX, AY: GLfloat); stdcall;
 begin
-  TFakeGlLog.Lines.Add('glVertex2f ' + Bits(x) + ' ' + Bits(y));
+  TFakeGlLog.Lines.Add('glVertex2f ' + Bits(AX) + ' ' + Bits(AY));
 end;
 
-procedure FakeTexCoord2f(s, t: GLfloat); stdcall;
+procedure FakeTexCoord2f(AText, ATValue: GLfloat); stdcall;
 begin
-  TFakeGlLog.Lines.Add('glTexCoord2f ' + Bits(s) + ' ' + Bits(t));
+  TFakeGlLog.Lines.Add('glTexCoord2f ' + Bits(AText) + ' ' + Bits(ATValue));
 end;
 
-procedure FakeVertex2i(x, y: GLint); stdcall;
+procedure FakeVertex2i(AX, AY: GLint); stdcall;
 begin
-  TFakeGlLog.Lines.Add('glVertex2i ' + IntToStr(x) + ' ' + IntToStr(y));
+  TFakeGlLog.Lines.Add('glVertex2i ' + IntToStr(AX) + ' ' + IntToStr(AY));
 end;
 
-procedure FakeColor3f(red, green, blue: GLfloat); stdcall;
+procedure FakeColor3f(ARed, AGreen, ABlue: GLfloat); stdcall;
 begin
-  TFakeGlLog.Lines.Add('glColor3f ' + Bits(red) + ' ' + Bits(green) + ' ' + Bits(blue));
+  TFakeGlLog.Lines.Add('glColor3f ' + Bits(ARed) + ' ' + Bits(AGreen) + ' ' + Bits(ABlue));
 end;
 
 procedure FakeFinish; stdcall;
@@ -318,18 +318,18 @@ begin
   TFakeGlLog.Lines.Add('glFlush');
 end;
 
-procedure FakeFogf(pname: GLenum; param: GLfloat); stdcall;
+procedure FakeFogf(APname: GLenum; AParam: GLfloat); stdcall;
 begin
-  TFakeGlLog.Lines.Add('glFogf ' + IntToHex(pname, 4) + ' ' + Bits(param));
+  TFakeGlLog.Lines.Add('glFogf ' + IntToHex(APname, 4) + ' ' + Bits(AParam));
 end;
 
-procedure FakeFogfv(pname: GLenum; params: PGLfloat); stdcall;
+procedure FakeFogfv(APname: GLenum; AParams: PGLfloat); stdcall;
 var
   LValues: PFloatQuad;
 begin
   // GL_FOG_COLOR (the only vector the scene sets) has four floats
-  LValues := PFloatQuad(params);
-  TFakeGlLog.Lines.Add('glFogfv ' + IntToHex(pname, 4) + ' ' + Bits(LValues[0]) + ' ' + Bits(LValues[1]) + ' ' +
+  LValues := PFloatQuad(AParams);
+  TFakeGlLog.Lines.Add('glFogfv ' + IntToHex(APname, 4) + ' ' + Bits(LValues[0]) + ' ' + Bits(LValues[1]) + ' ' +
     Bits(LValues[2]) + ' ' + Bits(LValues[3]));
 end;
 

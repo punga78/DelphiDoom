@@ -46,16 +46,16 @@ implementation
 uses
   DelphiDoom.Aas.AasFile, DelphiDoom.Aas.Intf, DelphiDoom.Aas.HeaderCipher;
 
-function Vec(const X, Y, Z: Single): TVec3;
+function Vec(const AX, AY, AZ: Single): TVec3;
 begin
-  Result[0] := X;
-  Result[1] := Y;
-  Result[2] := Z;
+  Result[0] := AX;
+  Result[1] := AY;
+  Result[2] := AZ;
 end;
 
-function Vertex(const X, Y, Z: Integer): Integer;
+function Vertex(const AX, AY, AZ: Integer): Integer;
 begin
-  Result := 1 + X * 4 + Y * 2 + Z;
+  Result := 1 + AX * 4 + AY * 2 + AZ;
 end;
 
 { TAasSample }
