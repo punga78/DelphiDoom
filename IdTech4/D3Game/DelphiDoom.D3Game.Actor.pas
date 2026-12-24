@@ -6,10 +6,10 @@
 {  FinishSetup, SetupBody, SetupHead, Attach, Hide, Show, CheckBlink, the    }
 {  script object with its thread, the destructor, LoadAF, StartRagdoll,       }
 {  StopRagdoll, RemoveAttachments, Damage, SetState, the figure in            }
-{  GetPhysicsToVisualTransform and UpdateAnimationControllers). The joints    }
-{  copied to the head, the gibs, DropAFs, the IK and the vision are not      }
-{  ported; the damage groups are in Actor.DamageGroups, the pain in           }
-{  Actor.Pain, DropItems in DeathDrops.                                       }
+{  GetPhysicsToVisualTransform, UpdateAnimationControllers, Gib). The joints  }
+{  copied to the head, the IK and the vision are not ported; the damage       }
+{  groups are in Actor.DamageGroups, the pain in Actor.Pain, DropItems in      }
+{  DeathDrops, the gibs in AFEntity.Gibbable and DropAFs in AFEntity.Base.    }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -67,7 +67,6 @@ type
     FPainTime: Integer;
     FPain: TD3ActorPain;
     FDamageGroups: TD3ActorDamageGroups;
-    FGibWarned: Boolean;
     function AnimSource: TD3ActorAnimSource;
     procedure ConstructScript;
     procedure SetupBody;
@@ -129,8 +128,10 @@ type
     ///   the running event
     /// </summary>
     procedure ScriptDoneProcessing;
-    /// <summary>idActor::Gib: the gibs are not ported, a warning the first time</summary>
-    procedure Gib(const ADamageDefName: AnsiString); virtual;
+  public
+    /// <summary>idActor::Gib: idAFEntity_Gibbable::Gib once, then the head is hidden and the voice stops</summary>
+    procedure Gib(const ADir: TIdVec3; const ADamageDefName: AnsiString); override;
+  protected
     /// <summary>The entity with its joints and the default surface type of idActor, flesh</summary>
     function DamageEffectTarget: TD3DamageEffectTarget; override;
   public
@@ -267,7 +268,6 @@ const
   SUnknownDamageDef = 'Unknown damageDef ''%s''' + #10;
   // idSoulCubeMissile::Type: the only inflictor that hurts the final boss
   SSoulCubeClass = 'idSoulCubeMissile';
-  SGibNotPorted = 'idActor::Gib: the gibs are not ported, ''%s'' is not gibbed by ''%s''';
   SUnknownFunction = 'Unknown function ''%s'' in the script object of ''%s''';
   DEGREES_TO_RADIANS = Pi / 180;
 
@@ -799,7 +799,8 @@ begin
 
   // drop any items the actor is holding
   TD3DeathDrops.DropItems(Game, Self, SDeathDrops);
-  // idAFEntity_Base::DropAFs( this, "death" ) is not ported: no declaration of the game has def_dropDeathAF
+  // drop any articulated figures the actor is holding
+  DropAFs(Game, Self, SDeathDrops, nil);
   RemoveAttachments;
   Result := True;
 end;
@@ -895,7 +896,7 @@ begin
       NoteDamage(LDamage, LWasAlive);
       Killed(LInflictor, LAttacker, LDamage, ADir, ALocation);
       if (Health < -20) and SpawnArgs.GetBool('gib') and LDef.GetDict.GetBool('gib') then
-        Gib(ADamageDefName);
+        Gib(ADir, ADamageDefName);
     end
     else
     begin
@@ -958,12 +959,18 @@ begin
   Result := FPain.DebounceTime;
 end;
 
-procedure TD3Actor.Gib(const ADamageDefName: AnsiString);
+procedure TD3Actor.Gib(const ADir: TIdVec3; const ADamageDefName: AnsiString);
+var
+  LHead: TD3AFAttachment;
 begin
-  if FGibWarned then
+  // no gibbing in multiplayer (the port is single player); only gib once
+  if Gibbed then
     Exit;
-  FGibWarned := True;
-  Warn(Format(SGibNotPorted, [string(GetName), string(ADamageDefName)]));
+  inherited Gib(ADir, ADamageDefName);
+  LHead := GetHead;
+  if Assigned(LHead) then
+    LHead.Hide;
+  StopSound(D3_SND_CHANNEL_VOICE);
 end;
 
 procedure TD3Actor.SetState(const AName: AnsiString);

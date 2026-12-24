@@ -151,8 +151,8 @@ var
 begin
   LEntities := EntityText('ai_ragdoll', 'dead1', '0 200 40', '') + DoorText('pfdoor1', '-48 200 33') +
     EntityText('ai_ragdoll', 'dead2', '0 400 40', '') + DoorText('pfdoor2', '-48 400 33') +
-    // the wall is a door that never opens: a func_static with "solid" here was not hit by the traces of the figure
-    // (not investigated)
+    // the wall is a door that never opens: TD3SyntheticData.DECLS has no entityDef for func_static (the map rig has
+    // one), so a func_static here is not an idStaticEntity in the clip
     '{'#10'"classname" "func_door"'#10'"name" "pfwall1"'#10'"model" "pfwall1"'#10'"wait" "-1"'#10'"origin" "' +
     AnsiString(Format('%.0f 400 64', [WALL_X + 8])) + '"'#10 + BoxBrush(8, 64, 64) + '}'#10 +
     EntityText('ai_ragdoll', 'dead3', '0 -300 40', '') + DoorText('pfdoor3', '-48 -300 33') +

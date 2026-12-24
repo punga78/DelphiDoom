@@ -10,7 +10,8 @@
 {  Not ported: Save, Restore, SaveState, LoadState,                            }
 {  AddBindConstraints, GetImpactInfo/ApplyImpulse/AddForce of the entity (the  }
 {  physics answers them), the combat model (SetCombatModel, LinkCombat), the   }
-{  bouncing sounds, DropAFs, ShowEditingDialog, setConstraintPosition.         }
+{  bouncing sounds, the skin of DropAFs, ShowEditingDialog,                    }
+{  setConstraintPosition.                                                      }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -29,8 +30,8 @@ unit DelphiDoom.D3Game.AFEntity.Base;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.D3Game.ClassBase,
-  DelphiDoom.D3Game.GravityCVar.Intf, DelphiDoom.D3Game.Figures.Intf, DelphiDoom.D3Game.AF,
+  System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.D3Game.ClassBase,
+  DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.GravityCVar.Intf, DelphiDoom.D3Game.Figures.Intf, DelphiDoom.D3Game.AF,
   DelphiDoom.D3Game.AnimatedEntity;
 
 type
@@ -81,14 +82,23 @@ type
     function BodyForClipModelId(const AId: Integer): Integer;
     /// <summary>idAFEntity_Base::IsActiveAF: the figure is started</summary>
     function IsActiveAF: Boolean; override;
+    /// <summary>
+    ///   idAFEntity_Base::DropAFs: the figures of the keys <c>def_drop&lt;type&gt;AF...</c> of <c>AEntity</c> are
+    ///   spawned where it is, in the pose of its animation (<c>SetupPose( ent, time )</c>), and added to
+    ///   <c>AList</c> if given. The skin <c>skin_drop&lt;type&gt;</c> that hides them is not ported.
+    /// </summary>
+    class procedure DropAFs(const AGame: ID3EntityGame; const AEntity: TD3AnimatedEntity; const AType: AnsiString;
+      const AList: TList<TD3Entity>); static;
   end;
 
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.MathCore.Float.Conversions, DelphiDoom.MathCore.Float.Rotation, DelphiDoom.D3Game.Types;
+  System.SysUtils, DelphiDoom.MathCore.Float.Conversions, DelphiDoom.MathCore.Float.Rotation, DelphiDoom.Scanner.IdDict,
+  DelphiDoom.D3Game.Types;
 
 const
+  SDropAFPrefix = 'def_drop%sAF';
   SNoFigureServices = 'idAFEntity_Base::LoadAF: no declarations of articulated figures for entity ''%s''';
   SLoadFailed = 'idAFEntity_Base::LoadAF: Couldn''t load af file ''%s'' on entity ''%s''';
   D3_DEFAULT_GRAVITY: Single = 1066.0;
@@ -188,6 +198,50 @@ end;
 function TD3AFEntityBase.IsActiveAF: Boolean;
 begin
   Result := Assigned(FAF) and FAF.IsActive;
+end;
+
+class procedure TD3AFEntityBase.DropAFs(const AGame: ID3EntityGame; const AEntity: TD3AnimatedEntity;
+  const AType: AnsiString; const AList: TList<TD3Entity>);
+var
+  LPrefix: AnsiString;
+  LIndex: Integer;
+  LPair: TIdKeyValue;
+  LArgs: TIdDict;
+  LNew: TD3Entity;
+  LFigure: TD3AFEntityBase;
+begin
+  if not Assigned(AGame) or not Assigned(AEntity) then
+    Exit;
+  LPrefix := AnsiString(Format(SDropAFPrefix, [string(AType)]));
+  // drop the articulated figures
+  LIndex := AEntity.SpawnArgs.MatchPrefix(LPrefix);
+  while LIndex >= 0 do
+  begin
+    if AEntity.SpawnArgs.TryGetKeyVal(LIndex, LPair) then
+    begin
+      LNew := nil;
+      LArgs := TIdDict.Create;
+      try
+        LArgs.SetValue('classname', LPair.Value);
+        if not AGame.SpawnEntityDef(LArgs, LNew) then
+          LNew := nil;
+      finally
+        LArgs.Free;
+      end;
+      if LNew is TD3AFEntityBase then
+      begin
+        LFigure := TD3AFEntityBase(LNew);
+        LFigure.GetPhysics.SetOrigin(AEntity.GetPhysics.GetOrigin);
+        LFigure.GetPhysics.SetAxis(AEntity.GetPhysics.GetAxis);
+        if Assigned(LFigure.FAF) then
+          LFigure.FAF.SetupPoseFrom(AEntity, AEntity.Animator, AGame.GetTime);
+        if Assigned(AList) then
+          AList.Add(LFigure);
+      end;
+    end;
+    LIndex := AEntity.SpawnArgs.MatchPrefix(LPrefix, LIndex);
+  end;
+  // the skin skin_drop<type> that hides the dropped figures is not ported (the entity has no skin to change)
 end;
 
 function TD3AFEntityBase.BodyForClipModelId(const AId: Integer): Integer;

@@ -352,17 +352,17 @@ Piano e stato delle fette: `docs\OPENGL_PIANO.md`; dettaglio di ogni fetta e num
 
 ## #255 T27 — gruppi di danno e morte dell'IA: cosa resta aperto (2026-12-24)
 
-- **`idAFEntity_Base::DropAFs( this, "death" )`**: non portato (nessuna dichiarazione del gioco ha `def_drop*AF`; serve `TD3AF.SetupPose` con l'animator e il render entity di un'altra entita').
+- **`idAFEntity_Base::DropAFs( this, "death" )`**: non portato (nessuna dichiarazione del gioco ha `def_drop*AF`; serve `TD3AF.SetupPose` con l'animator e il render entity di un'altra entita'). *Superato il 2026-12-24 (figure spinte, gib e `DropAFs`, qui sotto), anche il punto dei gib.*
 - **`skin_drop<tipo>`** di `DropItems`/`DropAFs`: la skin che nasconde gli oggetti lasciati non si mette (il presentatore legge la chiave `skin`: cambiarla si vedrebbe dagli script; serve un `customSkin` dell'entita').
 - **Gib** (`idActor::Gib`, `SpawnGibs`, `idMoveableItem::DropItems( "gib" )`): avviso e nessun pezzo; con salute sotto -20 e `gib` nel def e nell'attore il C++ fa a pezzi il mostro.
 - **Gruppi di danno del giocatore**: `TD3Player` non e' un `TD3Actor`; con le scale 1 di `player_base` il danno e' lo stesso, ma l'animazione del dolore per zona non c'e'.
 - **`AddAIKill`**, la parte di `model_death` sulla fisica (`SetLinearVelocity`, `PutToRest`, `DisableImpact`), la stampa di `g_debugDamage`: non portati.
 - **Senza oracolo**: `TD3DeathDrops`, la morte sui dati veri (`MarsCityHeadShot`, `testDamage` in `-headless`), l'ordine allo spawn in `TD3Actor`. `testDamage` **non esiste nel C++** (aiuto di prova, come `testUsercmd`).
 
-## #255 — figure articolate spinte da `idPush`: cosa resta aperto (2026-12-24)
+## #255 — figure articolate spinte da `idPush`, gib e `DropAFs`: cosa resta aperto (2026-12-24)
 
-- **Il gib delle figure spinte**: `Push.cpp` manda `EV_Gib( "damage_Gib" )` a una figura attiva con `gib` che blocca la spinta; `IsActiveGibbingFigure` ora la riconosce, ma `idAFEntity_Gibbable` del port non dichiara l'evento `gib` (`Event_Gib` -> `Gib`, `SpawnGibs`, `skeletonModel`): l'evento non trova nessuno e il cadavere resta intero (la spinta resta bloccata, come nel C++). Insieme a `DropAFs` e ai gib di T27 (sopra).
-- **`DropAFs`**: non iniziato (vedi T27); il compito chiedeva di farlo solo dopo la spinta: la spinta e' verificata, `DropAFs` resta senza dati veri (`def_drop*AF` in nessuna dichiarazione) e senza oracolo di `SetupPose` su un'altra entita'.
+- **Gib e `DropAFs`**: portati (`IdTech4\D3Game\CLAUDE.md`, sezione "Figure articolate spinte da `idPush`, i gib e `DropAFs`"). Restano: il modello dello scheletro (`model_gib`), `noShadow`, la skin `skin_drop<tipo>`, `g_bloodEffects` spento, `Save`/`Restore` di `gibbed` e di `nextGibTime` (per chi lavora sui salvataggi).
+- **Eccezione di virgola mobile della collisione con spigoli coincidenti**: `TCollisionTranslator.TranslateTrmEdgeThroughPolygon` (probabilmente `LD1 / (LD1 - LD2)` con 0/0) solleva un'operazione non valida dove il C++ mascherato fa un NaN; vista con tre copie della stessa figura nello stesso punto. `Doom3 -headless` non maschera le eccezioni: un caso cosi' nei dati veri fermerebbe il programma. Da decidere: proteggere la divisione (scostamento dal C++) o mascherare le eccezioni come il C++.
 - **`ApplyContactForces`** di `idPhysics_AF::Evaluate` (la forza dei contatti sulle altre entita'), `forcePushable` e il corpo master: non portati.
-- **Senza oracolo**: l'uso della velocita' di spinta dentro `Evaluate` (letto dal sorgente), la spinta dei ragdoll nel gioco (`D3Game.PushedFigures`, mappa sintetica), nessuna prova sui dati veri di un cadavere spinto da una porta di `mars_city1`.
-- **`func_static` con `solid` nella mappa sintetica di `TD3GameComposition`**: la traccia della figura non lo urtava (`PushedFigures` usa come muro una porta chiusa); non indagato.
+- **Senza oracolo**: l'uso della velocita' di spinta dentro `Evaluate` (letto dal sorgente), la spinta dei ragdoll nel gioco (`D3Game.PushedFigures`, mappa sintetica), il gib e `DropAFs` (`D3Game.Gibs`, attesi dal sorgente); nessuna prova sui dati veri di un cadavere spinto da una porta di `mars_city1`.
+- **`TD3SyntheticData.DECLS` senza `func_static`**: un `func_static` delle mappe sintetiche di `TD3GameComposition` non e' un `idStaticEntity` nel clip (`PushedFigures` e `Gibs` usano come muro una porta chiusa).
