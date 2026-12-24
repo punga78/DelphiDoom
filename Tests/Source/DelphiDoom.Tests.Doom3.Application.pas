@@ -13,7 +13,7 @@ unit DelphiDoom.Tests.Doom3.Application;
 interface
 
 uses
-  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Wad.Fs.Intf, DelphiDoom.Wad.Fs.Write.Intf,
+  System.SysUtils, System.Classes, DUnitX.TestFramework, DelphiDoom.Wad.Fs.Intf, DelphiDoom.Wad.Fs.Write.Intf,
   DelphiDoom.Doom3.Types, DelphiDoom.Tests.Wad.MemoryWriteDisk;
 
 type
@@ -54,6 +54,19 @@ type
     procedure DovrebbeAndareAvantiSeLaSchedaAudioNonSiApre;
     [Test]
     procedure DovrebbeRifiutareSoundRecordSenzaFile;
+    [Test]
+    procedure DovrebbeRifiutareIlSalvataggioContandoLeClassiCheLoImpediscono;
+    [Test]
+    procedure DovrebbeUscireConErroreSeIlSalvataggioDaCaricareNonEsiste;
+    [Test]
+    [TestCase('SenzaFotogramma', '-savegame,,')]
+    [TestCase('FotogrammaNonValido', '-savegame,zero,c:\save\a.sav')]
+    [TestCase('FotogrammaZero', '-savegame,0,c:\save\a.sav')]
+    [TestCase('SenzaFile', '-savegame,5,')]
+    [TestCase('CaricareSenzaFile', '-loadgame,,')]
+    procedure DovrebbeRifiutareLeOpzioniDelSalvataggioIncomplete(const AFirst, ASecond, AThird: string);
+    [Test]
+    procedure DovrebbeStampareLImprontaDelloStatoDelGioco;
   end;
 
 implementation
@@ -196,6 +209,55 @@ begin
     end), Output);
   Assert.IsTrue(Output.Contains('the sound card could not be opened'), Output);
   Assert.IsTrue(Output.Contains('sound device: not open, 0 blocks queued, 4 dropped, 0 underruns'), Output);
+end;
+
+procedure TTestDoom3Application.DovrebbeRifiutareIlSalvataggioContandoLeClassiCheLoImpediscono;
+const
+  SFile = 'c:\save\a.sav';
+var
+  LStream: TStream;
+begin
+  // the map of the tests has a door, and the player spawns the entity of its weapon: neither can be saved yet
+  Assert.AreEqual(D3_EXIT_FAILURE, Run(['-headless', '-frames', '10', '-savegame', '5', SFile, '+map', 'a']), Output);
+  Assert.IsTrue(Output.Contains('savegame: frame 5, refused: idGameLocal::SaveGame: these classes cannot be saved:'),
+    Output);
+  Assert.IsTrue(Output.Contains('savegame: cannot be saved: idDoor 1' + sLineBreak), Output);
+  Assert.IsTrue(Output.Contains('savegame: cannot be saved: idWeapon 1' + sLineBreak), Output);
+  // the run goes on to the summary; nothing is written
+  Assert.IsTrue(Output.Contains('frames: 10' + sLineBreak), Output);
+  LStream := FDisk.OpenRead(SFile);
+  try
+    Assert.IsNull(LStream, 'the save file');
+  finally
+    LStream.Free;
+  end;
+end;
+
+procedure TTestDoom3Application.DovrebbeUscireConErroreSeIlSalvataggioDaCaricareNonEsiste;
+begin
+  Assert.AreEqual(D3_EXIT_FAILURE, Run(['-headless', '-frames', '5', '-loadgame', 'c:\save\none.sav', '+map', 'a']),
+    Output);
+  Assert.IsTrue(Output.Contains('the save file ''c:\save\none.sav'' was not found'), Output);
+  Assert.IsFalse(Output.Contains('frames: 5' + sLineBreak), Output);
+end;
+
+procedure TTestDoom3Application.DovrebbeRifiutareLeOpzioniDelSalvataggioIncomplete(const AFirst, ASecond,
+  AThird: string);
+var
+  LArguments: TArray<string>;
+begin
+  LArguments := ['-headless', AFirst];
+  if ASecond <> '' then
+    LArguments := LArguments + [ASecond];
+  if AThird <> '' then
+    LArguments := LArguments + [AThird];
+  Assert.AreEqual(D3_EXIT_USAGE, Run(LArguments + ['+map', 'a']), Output);
+end;
+
+procedure TTestDoom3Application.DovrebbeStampareLImprontaDelloStatoDelGioco;
+begin
+  Assert.AreEqual(D3_EXIT_OK, Run(['-headless', '-frames', '12', '-gamedigest', '+map', 'a']), Output);
+  Assert.IsTrue(Output.Contains('game digest: time 192, frame 12, seed '), Output);
 end;
 
 procedure TTestDoom3Application.DovrebbeRifiutareSoundRecordSenzaFile;

@@ -13,7 +13,8 @@
 {  movement of Move (TD3PlayerMovement: idPhysics_Player, AdjustSpeed,         }
 {  CrashLand), the animator and the script of the idActor part                 }
 {  (TD3PlayerAnimation, g_playerScript), Teleport and Event_ExitTeleporter,    }
-{  SavePersistantInfo and the items of RestoreInventory. No powerups or HUD.   }
+{  SavePersistantInfo and the items of RestoreInventory, Save and Restore of   }
+{  the parts ported. No powerups or HUD.                                       }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }

@@ -370,7 +370,7 @@ begin
   ASave.WriteMat3(FAxis);
   ASave.WriteVec3(FLocalOrigin);
   ASave.WriteMat3(FLocalAxis);
-  ASave.WriteBool(FClip.GetClipModel <> nil); // stile-ok: S14 Assigned() vuole una variabile, qui e' il risultato di una funzione
+  FClip.SaveTo(ASave);
   ASave.WriteBool(FHasMaster);
   ASave.WriteBool(FOrientated);
   ASave.WriteInt(FTime);
@@ -382,7 +382,7 @@ begin
   FAxis := ARestore.ReadMat3;
   FLocalOrigin := ARestore.ReadVec3;
   FLocalAxis := ARestore.ReadMat3;
-  ARestore.ReadBool;
+  FClip.RestoreFrom(ARestore);
   FHasMaster := ARestore.ReadBool;
   FOrientated := ARestore.ReadBool;
   FTime := ARestore.ReadInt;

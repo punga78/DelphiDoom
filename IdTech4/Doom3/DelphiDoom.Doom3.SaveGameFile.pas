@@ -1,4 +1,4 @@
-{******************************************************************************}
+﻿{******************************************************************************}
 {                                                                              }
 {  DelphiDoom: Doom 3 headless program - the save of the game in a file        }
 {                                                                              }
@@ -12,16 +12,21 @@ unit DelphiDoom.Doom3.SaveGameFile;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.D3Game.Composition;
+  System.SysUtils, DelphiDoom.Wad.Fs.Intf, DelphiDoom.Wad.Fs.Write.Intf, DelphiDoom.D3Game.Composition;
 
 type
   /// <summary>
   ///   The save of <c>-savegame</c> and the restore of <c>-loadgame</c>: the save of the game
-  ///   (<c>TD3GameComposition.CreateSaveGame</c>) in a file of the disk. The file is written only when the whole
-  ///   save is made (a save refused writes nothing).
+  ///   (<c>TD3GameComposition.CreateSaveGame</c>) in a file of the disk of the program. The file is written only
+  ///   when the whole save is made (a save that is refused writes nothing).
   /// </summary>
-  TD3SaveGameFile = class sealed
+  TD3SaveGameFile = class
+  strict private
+    FDisk: IGameDisk;
+    FWriter: IGameDiskWriter;
   public
+    /// <summary>Over the disk that reads the save and the one that writes it</summary>
+    constructor Create(const ADisk: IGameDisk; const AWriter: IGameDiskWriter);
     /// <summary>
     ///   The classes that keep the game from being saved, with the number of entities of each (one line each, the most
     ///   frequent first: <c>name count</c>); empty when the game can be saved
@@ -29,23 +34,36 @@ type
     class function UnsavedLines(const AGame: TD3GameComposition): TArray<string>; static;
     /// <summary>
     ///   Saves the game in the file and returns its size in bytes; raises ED3GameException when the game cannot be
-    ///   saved (the file is not touched)
+    ///   saved or the file cannot be written (nothing is written in the first case)
     /// </summary>
-    class function Save(const AGame: TD3GameComposition; const AFileName: string): Int64; static;
+    function Save(const AGame: TD3GameComposition; const AFileName: string): Int64;
     /// <summary>
     ///   Restores the save of the file into the game that has just loaded the same map and spawned its player; raises
-    ///   when the file is missing, damaged or of another map
+    ///   ED3GameException when the file is missing, damaged or of another map
     /// </summary>
-    class procedure Restore(const AGame: TD3GameComposition; const AFileName: string); static;
+    procedure Restore(const AGame: TD3GameComposition; const AFileName: string);
   end;
 
 implementation
 
 uses
-  System.Classes, System.Generics.Collections, DelphiDoom.D3Game.GameSaveGame;
+  System.Classes, System.Generics.Collections, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.GameSaveGame;
 
 const
   SUnsavedLine = '%s %d';
+  SCannotWrite = 'the save file ''%s'' cannot be written';
+  SNotFound = 'the save file ''%s'' was not found';
+
+constructor TD3SaveGameFile.Create(const ADisk: IGameDisk; const AWriter: IGameDiskWriter);
+begin
+  inherited Create;
+  if not Assigned(ADisk) then
+    raise EArgumentNilException.Create('ADisk');
+  if not Assigned(AWriter) then
+    raise EArgumentNilException.Create('AWriter');
+  FDisk := ADisk;
+  FWriter := AWriter;
+end;
 
 class function TD3SaveGameFile.UnsavedLines(const AGame: TD3GameComposition): TArray<string>;
 var
@@ -68,42 +86,59 @@ begin
   end;
 end;
 
-class function TD3SaveGameFile.Save(const AGame: TD3GameComposition; const AFileName: string): Int64;
+function TD3SaveGameFile.Save(const AGame: TD3GameComposition; const AFileName: string): Int64;
 var
   LSaver: TD3GameSaveGame;
-  LStream: TMemoryStream;
+  LBuffer: TMemoryStream;
+  LFile: TStream;
 begin
-  LStream := TMemoryStream.Create;
+  LBuffer := TMemoryStream.Create;
   try
     LSaver := AGame.CreateSaveGame;
     try
-      LSaver.Save(LStream);
+      LSaver.Save(LBuffer);
     finally
       LSaver.Free;
     end;
-    LStream.SaveToFile(AFileName);
-    Result := LStream.Size;
+    LFile := FWriter.OpenWrite(AFileName, False);
+    if not Assigned(LFile) then
+      raise ED3GameException.CreateFmt(SCannotWrite, [AFileName]);
+    try
+      LFile.CopyFrom(LBuffer, 0);
+    finally
+      LFile.Free;
+    end;
+    Result := LBuffer.Size;
   finally
-    LStream.Free;
+    LBuffer.Free;
   end;
 end;
 
-class procedure TD3SaveGameFile.Restore(const AGame: TD3GameComposition; const AFileName: string);
+procedure TD3SaveGameFile.Restore(const AGame: TD3GameComposition; const AFileName: string);
 var
   LSaver: TD3GameSaveGame;
-  LStream: TMemoryStream;
+  LBuffer: TMemoryStream;
+  LFile: TStream;
 begin
-  LStream := TMemoryStream.Create;
+  LBuffer := TMemoryStream.Create;
   try
-    LStream.LoadFromFile(AFileName);
+    LFile := FDisk.OpenRead(AFileName);
+    if not Assigned(LFile) then
+      raise ED3GameException.CreateFmt(SNotFound, [AFileName]);
+    try
+      LBuffer.CopyFrom(LFile, 0);
+    finally
+      LFile.Free;
+    end;
+    LBuffer.Position := 0;
     LSaver := AGame.CreateSaveGame;
     try
-      LSaver.Restore(LStream);
+      LSaver.Restore(LBuffer);
     finally
       LSaver.Free;
     end;
   finally
-    LStream.Free;
+    LBuffer.Free;
   end;
 end;
 

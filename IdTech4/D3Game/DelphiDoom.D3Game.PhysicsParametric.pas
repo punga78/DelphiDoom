@@ -729,7 +729,7 @@ begin
   ASave.WriteAngles(FSaved.LocalAngles);
   SaveCurves;
   ASave.WriteBool(FIsPusher);
-  ASave.WriteBool(FClip.GetClipModel <> nil); // stile-ok: S14 Assigned() vuole una variabile, qui e' il risultato di una funzione
+  FClip.SaveTo(ASave);
   ASave.WriteInt(FPushFlags);
   LPushResults := Default(TCollisionTrace);
   LPushResults.Fraction := 1;
@@ -818,7 +818,7 @@ begin
   FSaved.LocalAngles := ARestore.ReadAngles;
   RestoreCurves(False);
   FIsPusher := ARestore.ReadBool;
-  ARestore.ReadBool;
+  FClip.RestoreFrom(ARestore);
   FPushFlags := ARestore.ReadInt;
   LPushResults := ARestore.ReadTrace;
   if ARestore.ReadBool then

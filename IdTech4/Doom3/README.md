@@ -21,7 +21,13 @@ bin\Win32\Release\Tools\Doom3.exe -headless -frames 60 +set fs_basepath "<cartel
 | `-sound` | il mixaggio va anche alla scheda audio (waveOut, 44100 Hz stereo): la corsa va al passo del suono; senza scheda un avviso e si continua |
 | `-soundrecord <file.wav>` | il mixaggio va anche in un file WAV (44100 Hz, 16 bit, stereo) |
 
-Le opzioni del programma (`-headless`, `-frames`, `-sound`, `-soundrecord`) vanno prima del primo `+`.
+| `-savegame <F> <file>` | alla fine del fotogramma F salva la partita nel file; se il gioco non si puo' salvare stampa `savegame: frame F, refused: ...` e una riga `savegame: cannot be saved: <classe> <entita'>` per classe (le piu' frequenti prima), non scrive nulla e la corsa finisce con 1 dopo il riepilogo |
+| `-loadgame <file>` | carica il salvataggio nella mappa di `+map` subito dopo il caricamento e la nascita del giocatore, prima del suo primo fotogramma (riga `loadgame: <file>, game time <ms> ms, game frame <n>`); i fotogrammi di `-frames` si contano da li' |
+| `-gamedigest` | in coda al riepilogo `game digest: time <ms>, frame <n>, seed <seme>, <n> entities, <FNV-1a 64>` (tempo, generatore, numero, classe, think, salute, nascosta, origine e asse di ogni entita', e del giocatore fisica, angoli, armatura, stamina, arma e munizioni); con `-savegame`/`-loadgame` anche al salvataggio (`saved game digest: ...`) e dopo il restore (`restored game digest: ...`) |
+
+Le opzioni del programma (`-headless`, `-frames`, `-sound`, `-soundrecord`, `-savegame`, `-loadgame`, `-gamedigest`) vanno prima del primo `+`.
+
+**Salvataggi (2026-12-24, #255, T23)**: il criterio e' che una corsa `-frames M -savegame N f` e una corsa `-loadgame f -frames M-N` diano lo stesso `game digest` (e lo stesso `saved`/`restored`); il riepilogo non e' il criterio: molte righe sono contatori della corsa (chiamate al render, blocchi del suono, colpi). **Su `mars_city1` il salvataggio e' rifiutato**: a 600 fotogrammi bloccano 22 classi e 382 entita' su 2056 (`idMoveable` 61, `idItem` 56, `idAI` 55, `idAFAttachment` 52, `idDoor` 42, `idAnimated` 33, `idCameraAnim` 30, `idMover` 9, `idEntityFx` 9, `idAFEntity_Generic` 9, `idMoveablePDAItem` 7, `idTrigger_Fade` 4, `idObjectiveComplete`, `idCameraView`, `idObjective`, `idPDAItem`, `idVideoCDItem` 2, `idTrigger_Hurt`, `idSplinePath`, `idTrigger_Count`, `idWeapon`, `idAnimatedEntity` 1); prima di questa fetta erano 38 classi e 1378 entita' (`idLight` 466, `idPathCorner` 167, `idSound` 121, `idTrigger_Multi` 95, `idFuncEmitter` 72 i primi). Senza `-savegame`/`-loadgame`/`-gamedigest` il riepilogo non cambia. Dettagli in `IdTech4\D3Game\CLAUDE.md`, "I salvataggi".
 
 Comando del gioco per le prove: `damage <nome dell'entita'> <danno>` (come `Cmd_Damage_f`: `damage_moverCrush` scalato
 dal numero, dal mondo; serve il giocatore). Con `wait` si sceglie il fotogramma, per esempio

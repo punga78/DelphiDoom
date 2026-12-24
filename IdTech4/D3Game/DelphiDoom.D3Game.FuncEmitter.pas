@@ -24,7 +24,7 @@ interface
 
 uses
   DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.ClassSystem, DelphiDoom.D3Game.EntityEvents,
-  DelphiDoom.D3Game.Local, DelphiDoom.D3Game.StaticEntity;
+  DelphiDoom.D3Game.Local, DelphiDoom.D3Game.StaticEntity, DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
@@ -43,6 +43,10 @@ type
   public
     /// <summary>idFuncEmitter::Spawn (the spawns of idEntity and idStaticEntity run first)</summary>
     class procedure SpawnClass(const AInstance: TD3Class); static;
+    /// <summary>idFuncEmitter::Save: hidden (the emitter is stopped); the shader parameters are of idEntity</summary>
+    class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
+    /// <summary>idFuncEmitter::Restore</summary>
+    class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
     /// <summary>The <c>EVENT</c> lines: <c>activate</c></summary>
     class procedure DeclareEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents); static;
     /// <summary>
@@ -91,6 +95,16 @@ end;
 class procedure TD3FuncEmitter.SpawnClass(const AInstance: TD3Class);
 begin
   TD3FuncEmitter(AInstance).SpawnEmitter;
+end;
+
+class procedure TD3FuncEmitter.SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame);
+begin
+  ASave.WriteBool(TD3FuncEmitter(AInstance).FEmitterHidden);
+end;
+
+class procedure TD3FuncEmitter.RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame);
+begin
+  TD3FuncEmitter(AInstance).FEmitterHidden := ARestore.ReadBool;
 end;
 
 // MS2SEC( gameLocal.time )

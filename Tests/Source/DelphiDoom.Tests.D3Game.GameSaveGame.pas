@@ -13,33 +13,10 @@ unit DelphiDoom.Tests.D3Game.GameSaveGame;
 interface
 
 uses
-  System.SysUtils, System.Classes, DUnitX.TestFramework, DelphiDoom.D3Host.Input.Types,
-  DelphiDoom.D3Host.Session.Intf, DelphiDoom.D3Game.SaveGame.Intf, DelphiDoom.Tests.D3Game.MapRig;
+  System.SysUtils, System.Classes, DUnitX.TestFramework, DelphiDoom.D3Game.SaveGame.Intf,
+  DelphiDoom.Tests.D3Game.MapRig, DelphiDoom.Tests.D3Game.SavePlayerRig;
 
 type
-  /// <summary>The rig of the save tests with the player of client 0 spawned after the map (as the session does)</summary>
-  TD3SavePlayerRig = class
-  strict private
-    FRig: TD3MapRig;
-    FLoader: ID3MapLoader;
-    FFrame: Integer;
-  public
-    /// <summary>The map of the movers with a point where the player starts, loaded, and its player</summary>
-    constructor Create;
-    destructor Destroy; override;
-    /// <summary>
-    ///   Runs frames; before each one the player gets the usercmd of the number of the frame from the start of the map
-    ///   (the same in a run that is restored: the count goes on from the save)
-    /// </summary>
-    procedure Frames(const ACount: Integer);
-    /// <summary>The usercmd of a frame: it walks, runs, turns, jumps and crouches</summary>
-    class function UsercmdOf(const AFrame: Integer): TD3Usercmd; static;
-    /// <summary>The rig</summary>
-    property Rig: TD3MapRig read FRig;
-    /// <summary>The frames run from the start of the map</summary>
-    property Frame: Integer read FFrame write FFrame;
-  end;
-
   [TestFixture]
   [Category('D3Game')]
   TTestD3GameGameSaveGame = class
@@ -50,6 +27,9 @@ type
     class procedure SaveTo(const ARig: TD3MapRig; const AStream: TStream); static;
     class procedure RestoreFrom(const ARig: TD3MapRig; const AStream: TStream); static;
     class function PlayerDigest(const ARig: TD3MapRig): string; static;
+    class function CreateWorldRig: TD3MapRig; static;
+    class function CreatePlayerRig: TD3SavePlayerRig; static;
+    class function WorldDigest(const ARig: TD3MapRig): string; static;
   public
     [Test]
     [TestCase('AlFotogramma1', '1,40')]
@@ -74,6 +54,11 @@ type
     [Test]
     procedure ConIlGiocatoreDovrebbeRiscrivereGliStessiByteDopoIlRestore;
     [Test]
+    [TestCase('AlFotogramma20', '20,90')]
+    [TestCase('AlFotogramma71', '71,90')]
+    procedure ConLuciSuoniETriggerDovrebbeProseguireComeUnaCorsaSenzaInterruzione(const ASaveFrame,
+      AFramesAfter: Integer);
+    [Test]
     procedure DovrebbeContareLeEntitaDelleClassiCheNonSiPossonoSalvare;
     [Test]
     procedure DovrebbeRestituireLoScriptObjectDiUnaEntita;
@@ -84,9 +69,10 @@ implementation
 uses
   DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.ClassBase,
   DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.SaveClassTable, DelphiDoom.D3Game.WorldSaveClasses,
-  DelphiDoom.D3Game.GameSaveGame, DelphiDoom.D3Game.PlayerMapLoader, DelphiDoom.D3Game.Player,
+  DelphiDoom.D3Game.GameSaveGame, DelphiDoom.D3Game.Player,
   System.Generics.Collections, DelphiDoom.MathCore.Float.Angles, DelphiDoom.DoomScript.Types,
-  DelphiDoom.DoomScript.ScriptObject, DelphiDoom.Collision.Intf, DelphiDoom.Collision.Types;
+  DelphiDoom.DoomScript.ScriptObject, DelphiDoom.Collision.Intf, DelphiDoom.Collision.Types,
+  DelphiDoom.IdLib.Math.Vec4, DelphiDoom.D3Game.Light, DelphiDoom.D3Game.Sound, DelphiDoom.D3Game.Trigger.Multi;
 
 const
   SMapName = 'savetest';
@@ -400,13 +386,14 @@ var
   LRun: TD3SavePlayerRig;
   LSaver: TD3GameSaveGame;
 begin
-  LRun := TD3SavePlayerRig.Create;
+  LRun := CreatePlayerRig;
   try
     LRun.Frames(3);
     // idPlayer and its physics, inventory, view and weapons; the point where it started
     LSaver := TD3GameSaveGame.Create(LRun.Rig.Game, CreateClasses(LRun.Rig), LRun.Rig.Scripts.Machine);
     try
-      Assert.AreEqual(0, Length(LSaver.UnsavedClasses), 'classes that cannot be saved');
+      // Length is a NativeInt at 64 bit
+      Assert.AreEqual(0, Integer(Length(LSaver.UnsavedClasses)), 'classes that cannot be saved');
     finally
       LSaver.Free;
     end;
@@ -433,7 +420,7 @@ begin
   LRestored := nil;
   try
     // the run with no interruption: the player walks, runs, turns, jumps and crouches
-    LReference := TD3SavePlayerRig.Create;
+    LReference := CreatePlayerRig;
     LReference.Frames(ASaveFrame);
     for LFrame := 1 to AFramesAfter do
     begin
@@ -441,11 +428,11 @@ begin
       LExpected.Add(Digest(LReference.Rig) + PlayerDigest(LReference.Rig));
     end;
     // the same frames, saved, then restored into a game made again from nothing (map, then the player)
-    LSaved := TD3SavePlayerRig.Create;
+    LSaved := CreatePlayerRig;
     LSaved.Frames(ASaveFrame);
     SaveTo(LSaved.Rig, LStream);
     FreeAndNil(LSaved);
-    LRestored := TD3SavePlayerRig.Create;
+    LRestored := CreatePlayerRig;
     RestoreFrom(LRestored.Rig, LStream);
     LRestored.Frame := ASaveFrame;
     for LFrame := 1 to AFramesAfter do
@@ -475,10 +462,10 @@ begin
   LSaved := nil;
   LRestored := nil;
   try
-    LSaved := TD3SavePlayerRig.Create;
+    LSaved := CreatePlayerRig;
     LSaved.Frames(77);
     SaveTo(LSaved.Rig, LFirst);
-    LRestored := TD3SavePlayerRig.Create;
+    LRestored := CreatePlayerRig;
     RestoreFrom(LRestored.Rig, LFirst);
     SaveTo(LRestored.Rig, LSecond);
     Assert.AreEqual<Int64>(LFirst.Size, LSecond.Size, 'size');
@@ -488,6 +475,115 @@ begin
     LSaved.Free;
     LSecond.Free;
     LFirst.Free;
+  end;
+end;
+
+class function TTestD3GameGameSaveGame.CreateWorldRig: TD3MapRig;
+const
+  // two lights, a speaker that repeats, a trigger that toggles the first light and is disabled now and then
+  SWorld = '{'#10'"classname" "light"'#10'"name" "light1"'#10'"origin" "64 64 64"'#10 +
+    '"_color" "1 0.5 0.25"'#10'"light_radius" "100 100 100"'#10'}'#10 +
+    '{'#10'"classname" "light"'#10'"name" "light2"'#10'"origin" "-64 64 64"'#10 +
+    '"_color" "0.25 1 0.5"'#10'"light_radius" "80 80 80"'#10'}'#10 +
+    '{'#10'"classname" "speaker"'#10'"name" "speaker1"'#10'"origin" "0 64 32"'#10 +
+    '"s_shader" "rig_shot"'#10'"wait" "0.7"'#10'"random" "0.2"'#10'"s_waitfortrigger" "1"'#10'}'#10 +
+    '{'#10'"classname" "trigger_once"'#10'"name" "trigger1"'#10'"origin" "0 -64 32"'#10 +
+    '"size" "32 32 32"'#10'"wait" "0.5"'#10'"random" "0.25"'#10'"target" "light1"'#10'}'#10;
+  SWorldScript = 'scriptEvent void activate( entity activator );'#10 +
+    'scriptEvent void fadeOutLight( float time );'#10 +
+    'scriptEvent void fadeInLight( float time );'#10 +
+    'scriptEvent void enable();'#10 +
+    'scriptEvent void disable();'#10 +
+    'void main() {'#10 +
+    '  $speaker1.activate( $static1 );'#10 +
+    '  while ( 1 ) {'#10 +
+    '    sys.wait( 0.2 );'#10 +
+    '    $trigger1.activate( $static1 );'#10 +
+    '    sys.wait( 0.3 );'#10 +
+    '    $light2.fadeOutLight( 0.4 );'#10 +
+    '    $trigger1.activate( $static1 );'#10 +
+    '    sys.wait( 0.3 );'#10 +
+    '    $trigger1.disable();'#10 +
+    '    $light2.fadeInLight( 0.5 );'#10 +
+    '    sys.wait( 0.2 );'#10 +
+    '    $trigger1.enable();'#10 +
+    '  }'#10 +
+    '}'#10;
+begin
+  Result := TD3MapRig.Create;
+  Result.Scripts.Files.SetFile('maps/world.map', SMap + SWorld);
+  Result.Scripts.Files.SetFile('maps/world.script', SWorldScript);
+  Result.Runner.LoadMap('maps/world.map');
+end;
+
+class function TTestD3GameGameSaveGame.WorldDigest(const ARig: TD3MapRig): string;
+var
+  LName: AnsiString;
+  LEntity: TD3Entity;
+  LColor: TIdVec4;
+begin
+  Result := '';
+  for LName in TArray<AnsiString>.Create('light1', 'light2', 'speaker1', 'trigger1') do
+  begin
+    LEntity := ARig.Game.FindEntity(LName);
+    if not Assigned(LEntity) then
+    begin
+      Result := Result + ' | ' + string(LName) + ' gone';
+      Continue;
+    end;
+    LColor := LEntity.GetColor;
+    Result := Result + ' | ' + string(LName) + Bits(LColor.X) + Bits(LColor.Y) + Bits(LColor.Z) + Bits(LColor.W) +
+      Format(' contents %d', [LEntity.GetPhysics.GetContents]);
+    if LEntity is TD3Light then
+      Result := Result + Format(' level %d', [TD3Light(LEntity).CurrentLevel]);
+    if LEntity is TD3TriggerMulti then
+      Result := Result + Format(' next %d', [TD3TriggerMulti(LEntity).NextTriggerTime]);
+    if LEntity is TD3Sound then
+      Result := Result + Format(' timer %d', [Ord(TD3Sound(LEntity).TimerOn)]);
+  end;
+end;
+
+procedure TTestD3GameGameSaveGame.ConLuciSuoniETriggerDovrebbeProseguireComeUnaCorsaSenzaInterruzione(
+  const ASaveFrame, AFramesAfter: Integer);
+var
+  LReference: TD3MapRig;
+  LSaved: TD3MapRig;
+  LRestored: TD3MapRig;
+  LExpected: TStringList;
+  LStream: TMemoryStream;
+  LFrame: Integer;
+begin
+  LExpected := TStringList.Create;
+  LStream := TMemoryStream.Create;
+  LReference := nil;
+  LSaved := nil;
+  LRestored := nil;
+  try
+    LReference := CreateWorldRig;
+    LReference.Frames(ASaveFrame);
+    for LFrame := 1 to AFramesAfter do
+    begin
+      LReference.Frames(1);
+      LExpected.Add(Digest(LReference) + WorldDigest(LReference));
+    end;
+    LSaved := CreateWorldRig;
+    LSaved.Frames(ASaveFrame);
+    SaveTo(LSaved, LStream);
+    FreeAndNil(LSaved);
+    LRestored := CreateWorldRig;
+    RestoreFrom(LRestored, LStream);
+    for LFrame := 1 to AFramesAfter do
+    begin
+      LRestored.Frames(1);
+      Assert.AreEqual(LExpected[LFrame - 1], Digest(LRestored) + WorldDigest(LRestored),
+        Format('frame %d after the save', [LFrame]));
+    end;
+  finally
+    LRestored.Free;
+    LSaved.Free;
+    LReference.Free;
+    LStream.Free;
+    LExpected.Free;
   end;
 end;
 
@@ -512,7 +608,7 @@ begin
     finally
       LSaver.Free;
     end;
-    Assert.AreEqual(2, Length(LCounts), 'classes');
+    Assert.AreEqual(2, Integer(Length(LCounts)), 'classes');
     Assert.AreEqual('idDoor', string(LCounts[0].Key));
     Assert.AreEqual(2, LCounts[0].Value, 'doors');
     Assert.AreEqual('idMover', string(LCounts[1].Key));
@@ -570,58 +666,11 @@ begin
   end;
 end;
 
-{ TD3SavePlayerRig }
-
-constructor TD3SavePlayerRig.Create;
+class function TTestD3GameGameSaveGame.CreatePlayerRig: TD3SavePlayerRig;
 begin
-  inherited Create;
-  FRig := TD3MapRig.Create;
   // the movers, the func_static and its script, and the point where the player starts
-  FRig.Scripts.Files.SetFile('maps/player.map', SMap + '{'#10'"classname" "info_player_start"'#10 +
-    '"origin" "100 0 20"'#10'"angle" "30"'#10'}'#10);
-  FRig.Scripts.Files.SetFile('maps/player.script', SScript);
-  FLoader := TD3PlayerMapLoader.Create(FRig.Runner, FRig.Game);
-  FLoader.LoadMap('maps/player');
-end;
-
-destructor TD3SavePlayerRig.Destroy;
-begin
-  if Assigned(FLoader) then
-    FLoader.UnloadMap;
-  FLoader := nil;
-  FRig.Free;
-  inherited Destroy;
-end;
-
-class function TD3SavePlayerRig.UsercmdOf(const AFrame: Integer): TD3Usercmd;
-begin
-  Result := Default(TD3Usercmd);
-  // forward always, to the side for a while, running every other second, a jump every 50 frames, crouched now and
-  // then; the yaw turns all the time and the pitch goes up and down
-  Result.ForwardMove := 127;
-  if (AFrame div 30) mod 3 = 1 then
-    Result.RightMove := -100;
-  if (AFrame div 60) mod 2 = 0 then
-    Result.Buttons := BUTTON_RUN;
-  if AFrame mod 50 = 10 then
-    Result.UpMove := 127
-  else if (AFrame mod 90) >= 70 then
-    Result.UpMove := -127;
-  Result.Angles[1] := SmallInt((AFrame * 300) and $FFFF);
-  Result.Angles[0] := SmallInt(((AFrame mod 40) - 20) * 100);
-  Result.GameFrame := AFrame;
-end;
-
-procedure TD3SavePlayerRig.Frames(const ACount: Integer);
-var
-  LIndex: Integer;
-begin
-  for LIndex := 1 to ACount do
-  begin
-    Inc(FFrame);
-    (FRig.Game.GetLocalPlayer as TD3Player).SetUsercmd(UsercmdOf(FFrame));
-    FRig.Frames(1);
-  end;
+  Result := TD3SavePlayerRig.Create(SMap + '{'#10'"classname" "info_player_start"'#10'"origin" "100 0 20"'#10 +
+    '"angle" "30"'#10'}'#10, SScript);
 end;
 
 initialization

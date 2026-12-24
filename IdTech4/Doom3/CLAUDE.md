@@ -82,10 +82,16 @@ la causa era in `Framework\Formati\Wad` (vedi il suo `CLAUDE.md`). Quello che re
   problema: `_tracemodel` deve essere dichiarato in un `.mtr` anche nel C++ (errore fatale), ogni altro materiale non
   dichiarato prende lo stesso testo implicito di `idMaterial`; un `$nome` senza entita' compila come def nullo;
   `reloadLanguage` e `s_restart` stampano `Unknown command` e si continua.
-- Console su schermo, `quit`, `devmap`, dizionario della lingua, `Draw*`: non portati. I salvataggi esistono nella
-  libreria del gioco (`TD3GameSaveGame`, #255 T16, solo alcune classi: `IdTech4\D3Game\CLAUDE.md`) ma il programma non
-  li usa (nessuna opzione, nessun comando `savegame`/`loadgame`).
-- Test: `Tests\DelphiDoom.Tests.D3Host` (`Doom3.Application` 11, `D3Game.Composition` 6), su un disco e file in
+- Console su schermo, `quit`, `devmap`, dizionario della lingua, `Draw*`: non portati. I salvataggi della libreria del
+  gioco (`TD3GameSaveGame`, #255 T16/T23, solo alcune classi: `IdTech4\D3Game\CLAUDE.md`) sono usati dalle opzioni
+  `-savegame F file`, `-loadgame file` e `-gamedigest` (T23): `TD3SaveGameFile` (`SaveGameFile`, sul disco
+  dell'ambiente: `Disk`/`DiskWriter`), `TD3GameDigest` (`GameDigest`, FNV-1a dello stato), il restore nasce da
+  `TD3Engine.SetMapLoaded` (`TD3EngineLinks` lo chiama dopo `LoadMap`, cioe' dopo la mappa e il giocatore, prima del
+  primo fotogramma; un errore scarica la mappa). Il salvataggio di `TD3GameComposition.CreateSaveGame` registra le
+  classi di `TD3WorldSaveClasses` e trova i materiali nel catalogo della collisione. **Non ci sono** i comandi
+  `savegame`/`loadgame` della console ne' la sessione (`D3Host`) che salva: le opzioni stanno nel programma. Su
+  `mars_city1` il salvataggio e' rifiutato (classi contate nel README).
+- Test: `Tests\DelphiDoom.Tests.D3Host` (`Doom3.Application` 19, `D3Game.Composition` 6), su un disco e file in
   memoria; `-sound` si prova con un'uscita finta che non si apre (nessuna scheda audio aperta nei test).
 - **Suono (2026-12-23, T1)**: `-sound` e `-soundrecord <file.wav>` (opzioni del programma, prima del primo `+`); in coda
   al riepilogo `sound samples` (i totali di `listSounds`), `sound mix` (blocchi, valori, impronta FNV-1a 64) e, con le

@@ -204,8 +204,9 @@ begin
     end
     else if SameText(LArgument, SSaveGameOption) and not LEngineStarted then
     begin
+      // the file is not a command of the engine
       if (LIndex + 2 > High(AArguments)) or not TryStrToInt(AArguments[LIndex + 1], FSaveFrame) or
-        (FSaveFrame < 1) or (AArguments[LIndex + 2] = '') then
+        (FSaveFrame < 1) or (AArguments[LIndex + 2] = '') or AArguments[LIndex + 2].StartsWith('+') then
         Exit(False);
       FSaveFile := AArguments[LIndex + 2];
       Inc(LIndex, 2);
@@ -213,7 +214,7 @@ begin
     else if SameText(LArgument, SLoadGameOption) and not LEngineStarted then
     begin
       Inc(LIndex);
-      if (LIndex > High(AArguments)) or (AArguments[LIndex] = '') then
+      if (LIndex > High(AArguments)) or (AArguments[LIndex] = '') or AArguments[LIndex].StartsWith('+') then
         Exit(False);
       FLoadFile := AArguments[LIndex];
     end
@@ -304,19 +305,25 @@ procedure TD3HeadlessApplication.SaveGame(const AEngine: TD3Engine; const AFrame
 var
   LLine: string;
   LSize: Int64;
+  LFile: TD3SaveGameFile;
 begin
+  LFile := TD3SaveGameFile.Create(FEnvironment.Disk, FEnvironment.DiskWriter);
   try
-    LSize := TD3SaveGameFile.Save(AEngine.Game, FSaveFile);
-  except
-    on E: ED3GameException do
-    begin
-      // what keeps the game from being saved, counted, the most frequent first
-      FSaveFailed := True;
-      Print(Format(SSaveRefused, [AFrame, E.Message]));
-      for LLine in TD3SaveGameFile.UnsavedLines(AEngine.Game) do
-        Print(Format(SUnsavedClass, [LLine]));
-      Exit;
+    try
+      LSize := LFile.Save(AEngine.Game, FSaveFile);
+    except
+      on E: ED3GameException do
+      begin
+        // what keeps the game from being saved, counted, the most frequent first
+        FSaveFailed := True;
+        Print(Format(SSaveRefused, [AFrame, E.Message]));
+        for LLine in TD3SaveGameFile.UnsavedLines(AEngine.Game) do
+          Print(Format(SUnsavedClass, [LLine]));
+        Exit;
+      end;
     end;
+  finally
+    LFile.Free;
   end;
   Print(Format(SSaved, [AFrame, LSize, FSaveFile]));
   if FGameDigest then
@@ -326,13 +333,19 @@ end;
 procedure TD3HeadlessApplication.RestoreGame(const AGame: TD3GameComposition);
 var
   LFileName: string;
+  LFile: TD3SaveGameFile;
 begin
   // only the map of +map: a map that the game asks for afterwards starts as a new one
   LFileName := FLoadFile;
   FLoadFile := '';
   if LFileName = '' then
     Exit;
-  TD3SaveGameFile.Restore(AGame, LFileName);
+  LFile := TD3SaveGameFile.Create(FEnvironment.Disk, FEnvironment.DiskWriter);
+  try
+    LFile.Restore(AGame, LFileName);
+  finally
+    LFile.Free;
+  end;
   Print(Format(SLoaded, [LFileName, AGame.Game.Time, AGame.Game.FrameNum]));
   if FGameDigest then
     Print(Format(SDigestRestored, [TD3GameDigest.Line(AGame.Game)]));

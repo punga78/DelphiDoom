@@ -22,7 +22,7 @@ interface
 
 uses
   DelphiDoom.IdLib.Math.Vec3, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Entity,
-  DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Target;
+  DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Target, DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
@@ -38,6 +38,10 @@ type
   public
     /// <summary>The <c>EVENT</c> lines: <c>activate</c>, <c>&lt;TipOff&gt;</c> and <c>&lt;getplayerpos&gt;</c></summary>
     class procedure DeclareEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents); static;
+    /// <summary>idTarget_Tip::Save: playerPos</summary>
+    class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
+    /// <summary>idTarget_Tip::Restore</summary>
+    class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
   end;
 
 implementation
@@ -50,6 +54,16 @@ const
   D3_TIP_WATCH_DELAY = 2000;
   D3_TIP_WATCH_PERIOD = 100;
   D3_TIP_DISTANCE = 96.0;
+
+class procedure TD3TargetTip.SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame);
+begin
+  ASave.WriteVec3(TD3TargetTip(AInstance).FPlayerPosition);
+end;
+
+class procedure TD3TargetTip.RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame);
+begin
+  TD3TargetTip(AInstance).FPlayerPosition := ARestore.ReadVec3;
+end;
 
 class procedure TD3TargetTip.DeclareEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents);
 begin
