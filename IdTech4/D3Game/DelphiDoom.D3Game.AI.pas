@@ -135,6 +135,11 @@ type
     /// </summary>
     function Pain(const AInflictor, AAttacker: TD3Entity; const ADamage: Integer; const ADir: TIdVec3;
       const ALocation: Integer): Boolean; override;
+    /// <summary>
+    ///   idAI::ApplyImpulse: no impulse for an AI that moves <c>MOVETYPE_STATIC</c> or <c>MOVETYPE_SLIDE</c> (it would
+    ///   knock it off its path), the impulse of idActor for the others
+    /// </summary>
+    procedure ApplyImpulse(const AId: Integer; const APoint, AImpulse: TIdVec3); override;
     /// <summary>idAI::Event_RealKill (<c>kill</c> posts it): no health, the figure at rest, killed by itself</summary>
     procedure RealKill;
     /// <summary>
@@ -943,6 +948,15 @@ begin
   if TD3AIMelee.DamageFeedback(AVictim = Self, AInflictor is TD3Projectile, Assigned(AVictim) and (AVictim = EnemyOf),
     ADamage) then
     SetFlag(SHitEnemy, True);
+end;
+
+procedure TD3AI.ApplyImpulse(const AId: Integer; const APoint, AImpulse: TIdVec3);
+var
+  LMoveType: TD3MoveType;
+begin
+  LMoveType := FMovement.State.MoveType;
+  if (LMoveType <> TD3MoveType.Static) and (LMoveType <> TD3MoveType.Slide) then
+    inherited ApplyImpulse(AId, APoint, AImpulse);
 end;
 
 function TD3AI.GetMoveStatus: TD3MoveStatus;

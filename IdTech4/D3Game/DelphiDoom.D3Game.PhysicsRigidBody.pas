@@ -5,8 +5,9 @@
 {  Port of Doom 3 (id Software): game\physics\Physics_RigidBody.h and          }
 {  Physics_RigidBody.cpp, the parts of Physics_Base.cpp it uses (the contacts  }
 {  and the contact entities) and idODE_Euler. Save and Restore, the snapshots, }
-{  the debug drawing, the push velocities (SetPushed), AddForce, the clip     }
-{  queries of the push code and the clones are not ported.                     }
+{  the debug drawing, AddForce and the clones are not ported. The parts idPush  }
+{  asks for (SaveState, RestoreState, Translate, Rotate, SetPushed,            }
+{  ClipTranslation, ClipRotation) are.                                         }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -26,8 +27,9 @@ interface
 
 uses
   System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3,
-  DelphiDoom.Collision.Types, DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.Physics.Impact.Intf,
-  DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Entity;
+  DelphiDoom.MathCore.Float.Rotation, DelphiDoom.Collision.Types, DelphiDoom.D3Game.Physics.Intf,
+  DelphiDoom.D3Game.Physics.Impact.Intf, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Entity,
+  DelphiDoom.D3Game.Push.Intf;
 
 type
   /// <summary>
@@ -36,7 +38,7 @@ type
   ///   (<c>Collide</c>) and so are the entities it hits (<c>ApplyImpulse</c>). A collision uses the time up to the
   ///   impact and ignores the rest of the frame, as the original does.
   /// </summary>
-  TD3PhysicsRigidBody = class(TInterfacedObject, ID3Physics, ID3ImpactPhysics)
+  TD3PhysicsRigidBody = class(TInterfacedObject, ID3Physics, ID3ImpactPhysics, ID3PushBody)
   strict private
     type
       /// <summary>rigidBodyIState_t: what the integrator advances</summary>
@@ -53,6 +55,9 @@ type
         LastTimeStep: Single;
         LocalOrigin: TIdVec3;
         LocalAxis: TIdMat3;
+        // pushVelocity: the linear and the angular half of the idVec6
+        PushLinearVelocity: TIdVec3;
+        PushAngularVelocity: TIdVec3;
         ExternalForce: TIdVec3;
         ExternalTorque: TIdVec3;
         I: TIntegrated;
@@ -66,6 +71,7 @@ type
     FClipModel: TD3ClipModel;
     FClipMask: Integer;
     FCurrent: TState;
+    FSaved: TState;
     FLinearFriction: Single;
     FAngularFriction: Single;
     FContactFriction: Single;
@@ -101,6 +107,9 @@ type
     function EvaluateOnMaster(const ATimeStep: Single): Boolean;
     procedure Link; overload;
     procedure Warn(const AText: AnsiString);
+    function IsGroundContact(const AEntityNum: Integer; const ACheckId: Boolean; const AId: Integer): Boolean;
+    procedure PushEvaluateContacts;
+    procedure ID3PushBody.EvaluateContacts = PushEvaluateContacts;
   public
     /// <param name="AHost">the time, the think flags and the master of the entity</param>
     /// <param name="AGame">the other entities</param>
@@ -215,15 +224,45 @@ type
     procedure RemoveContactEntity(const AEntity: TObject);
     /// <summary>The number of contacts of the last evaluation</summary>
     function GetNumContacts: Integer;
+    { ID3PushBody }
+    /// <summary>idPhysics_Base::IsGroundEntity: a contact with the entity whose normal points against the gravity</summary>
+    function IsGroundEntity(const AEntityNum: Integer): Boolean;
+    /// <summary>idPhysics_Base::IsGroundClipModel: the same for one clip model of the entity</summary>
+    function IsGroundClipModel(const AEntityNum, AId: Integer): Boolean;
+    /// <summary>idPhysics_RigidBody::Translate: moves the body and wakes it</summary>
+    procedure Translate(const ATranslation: TIdVec3);
+    /// <summary>idPhysics_RigidBody::Rotate: turns the body about the rotation and wakes it</summary>
+    procedure Rotate(const ARotation: TIdRotation);
+    /// <summary>idPhysics_RigidBody::ClipTranslation</summary>
+    procedure ClipTranslation(var AResults: TCollisionTrace; const ATranslation: TIdVec3;
+      const AModel: ID3PushClipModel);
+    /// <summary>idPhysics_RigidBody::ClipRotation</summary>
+    procedure ClipRotation(var AResults: TCollisionTrace; const ARotation: TIdRotation;
+      const AModel: ID3PushClipModel);
+    /// <summary>idPhysics_RigidBody::SaveState</summary>
+    procedure SaveState;
+    /// <summary>idPhysics_RigidBody::RestoreState: back to the saved state, linked there, with its contacts</summary>
+    procedure RestoreState;
+    /// <summary>False: the body is not an idPhysics_Actor</summary>
+    function IsActorPhysics: Boolean;
+    /// <summary>idPhysics_RigidBody::SetPushed: the push velocities grow by the move since SaveState</summary>
+    procedure SetPushed(const ADeltaTime: Integer);
+    /// <summary>idPhysics_RigidBody::GetPushedLinearVelocity</summary>
+    function GetPushedLinearVelocity: TIdVec3;
+    /// <summary>idPhysics_RigidBody::GetPushedAngularVelocity</summary>
+    function GetPushedAngularVelocity: TIdVec3;
+    /// <summary>The origin relative to the master (the world origin with no master)</summary>
+    function GetLocalOrigin: TIdVec3;
+    /// <summary>The axis relative to the master</summary>
+    function GetLocalAxis: TIdMat3;
   end;
 
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.MathCore.Float.Conversions, DelphiDoom.MathCore.Float.Rotation,
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.Winding, DelphiDoom.Geometry.TraceModel.Mass,
-  DelphiDoom.D3Game.Types,
-  DelphiDoom.D3Game.ClipConvert;
+  System.SysUtils, DelphiDoom.IdLib.Math.Math, DelphiDoom.MathCore.Float.Conversions, DelphiDoom.Geometry.Vec3,
+  DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.Winding, DelphiDoom.Geometry.TraceModel.Mass, DelphiDoom.D3Game.Types,
+  DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.PushClip;
 
 const
   D3_STOP_SPEED: Single = 10.0;
@@ -271,6 +310,7 @@ begin
   FInverseInertiaTensor := TIdMat3.Identity;
   FGravity.Zero;
   FGravityNormal.Zero;
+  FSaved := FCurrent;
 end;
 
 destructor TD3PhysicsRigidBody.Destroy;
@@ -1054,6 +1094,10 @@ begin
       LOther.ApplyImpulse(LCollision.C.Id, TD3ClipConvert.ToId(LCollision.C.Point), -LImpulse);
   end;
 
+  // the original moves the momentum into the frame of a pusher and back only in lines left commented out
+  FCurrent.PushLinearVelocity.Zero;
+  FCurrent.PushAngularVelocity.Zero;
+
   FCurrent.LastTimeStep := LTimeStep;
   FCurrent.ExternalForce.Zero;
   FCurrent.ExternalTorque.Zero;
@@ -1236,6 +1280,135 @@ end;
 function TD3PhysicsRigidBody.GetNumContacts: Integer;
 begin
   Result := FContacts.Count;
+end;
+
+function TD3PhysicsRigidBody.IsGroundContact(const AEntityNum: Integer; const ACheckId: Boolean;
+  const AId: Integer): Boolean;
+var
+  LContact: TContactInfo;
+begin
+  for LContact in FContacts do
+    if (LContact.EntityNum = AEntityNum) and ((not ACheckId) or (LContact.Id = AId)) and
+      (TD3ClipConvert.ToId(LContact.Normal) * -FGravityNormal > 0.0) then
+      Exit(True);
+  Result := False;
+end;
+
+function TD3PhysicsRigidBody.IsGroundEntity(const AEntityNum: Integer): Boolean;
+begin
+  Result := IsGroundContact(AEntityNum, False, 0);
+end;
+
+function TD3PhysicsRigidBody.IsGroundClipModel(const AEntityNum, AId: Integer): Boolean;
+begin
+  Result := IsGroundContact(AEntityNum, True, AId);
+end;
+
+procedure TD3PhysicsRigidBody.Translate(const ATranslation: TIdVec3);
+begin
+  FCurrent.LocalOrigin := FCurrent.LocalOrigin + ATranslation;
+  FCurrent.I.Position := FCurrent.I.Position + ATranslation;
+  if Assigned(FClipModel) then
+    FClip.Link(FClipModel, FSelf, FClipModel.Id, TD3ClipConvert.ToGeo(FCurrent.I.Position), FClipModel.Axis);
+  Activate;
+end;
+
+procedure TD3PhysicsRigidBody.Rotate(const ARotation: TIdRotation);
+var
+  LRotation: TIdRotation;
+  LMasterOrigin: TIdVec3;
+  LMasterAxis: TIdMat3;
+begin
+  LRotation := ARotation;
+  FCurrent.I.Orientation := FCurrent.I.Orientation * LRotation.ToMat3;
+  FCurrent.I.Position := LRotation * FCurrent.I.Position;
+
+  if FHasMaster and Assigned(FHost.GetMasterPosition) then
+  begin
+    FHost.GetMasterPosition(LMasterOrigin, LMasterAxis);
+    FCurrent.LocalAxis := FCurrent.LocalAxis * LRotation.ToMat3;
+    FCurrent.LocalOrigin := (FCurrent.I.Position - LMasterOrigin) * LMasterAxis.Transpose;
+  end
+  else
+  begin
+    FCurrent.LocalAxis := FCurrent.I.Orientation;
+    FCurrent.LocalOrigin := FCurrent.I.Position;
+  end;
+
+  if Assigned(FClipModel) then
+    Link;
+  Activate;
+end;
+
+procedure TD3PhysicsRigidBody.ClipTranslation(var AResults: TCollisionTrace; const ATranslation: TIdVec3;
+  const AModel: ID3PushClipModel);
+begin
+  TD3PushClip.Translation(AResults, FClip, FClipModel, FClipMask, FSelf, ATranslation, AModel);
+end;
+
+procedure TD3PhysicsRigidBody.ClipRotation(var AResults: TCollisionTrace; const ARotation: TIdRotation;
+  const AModel: ID3PushClipModel);
+begin
+  TD3PushClip.Rotation(AResults, FClip, FClipModel, FClipMask, FSelf, ARotation, AModel);
+end;
+
+procedure TD3PhysicsRigidBody.SaveState;
+begin
+  FSaved := FCurrent;
+end;
+
+procedure TD3PhysicsRigidBody.RestoreState;
+begin
+  FCurrent := FSaved;
+  if not Assigned(FClipModel) then
+    Exit;
+  Link;
+  EvaluateContacts;
+end;
+
+procedure TD3PhysicsRigidBody.PushEvaluateContacts;
+begin
+  if Assigned(FClipModel) then
+    EvaluateContacts;
+end;
+
+function TD3PhysicsRigidBody.IsActorPhysics: Boolean;
+begin
+  Result := False;
+end;
+
+procedure TD3PhysicsRigidBody.SetPushed(const ADeltaTime: Integer);
+var
+  LRotation: TIdRotation;
+begin
+  // the original takes the rotation of the saved orientation times the current one (no transpose)
+  LRotation := TIdRotationConversions.MatToRotation(FSaved.I.Orientation * FCurrent.I.Orientation);
+
+  // velocity with which the body is pushed
+  FCurrent.PushLinearVelocity := FCurrent.PushLinearVelocity +
+    (FCurrent.I.Position - FSaved.I.Position) / (ADeltaTime * D3_MS2SEC);
+  FCurrent.PushAngularVelocity := FCurrent.PushAngularVelocity +
+    LRotation.Vector * -(LRotation.Angle * ID_DEG2RAD) / (ADeltaTime * D3_MS2SEC);
+end;
+
+function TD3PhysicsRigidBody.GetPushedLinearVelocity: TIdVec3;
+begin
+  Result := FCurrent.PushLinearVelocity;
+end;
+
+function TD3PhysicsRigidBody.GetPushedAngularVelocity: TIdVec3;
+begin
+  Result := FCurrent.PushAngularVelocity;
+end;
+
+function TD3PhysicsRigidBody.GetLocalOrigin: TIdVec3;
+begin
+  Result := FCurrent.LocalOrigin;
+end;
+
+function TD3PhysicsRigidBody.GetLocalAxis: TIdMat3;
+begin
+  Result := FCurrent.LocalAxis;
 end;
 
 end.

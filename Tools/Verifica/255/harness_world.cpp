@@ -22,6 +22,7 @@
 //   startup <0|1>                        GameState STARTUP (1) or ACTIVE (0)
 //   remove <ent>                         delete the entity
 //   find <name>
+//   companion <door> <door|-1>           idDoor::SetCompanion (the doors of an elevator tell the inner one when blocked)
 #include "../gameinc/precompiled.h"
 #pragma hdrstop
 
@@ -613,6 +614,8 @@ CLASS_DECLARATION( idMover_Binary, idDoor )
 	EVENT( EV_Door_IsOpen,				idDoor::Event_IsOpen )
 	EVENT( EV_Door_IsLocked,			idDoor::Event_Locked )
 	EVENT( EV_ReachedPos,				idDoor::Event_Reached_BinaryMover )
+	EVENT( EV_TeamBlocked,				idDoor::Event_TeamBlocked )
+	EVENT( EV_PartBlocked,				idDoor::Event_PartBlocked )
 END_CLASS
 CLASS_DECLARATION( idEntity, idMover )
 	EVENT( EV_Thread_SetCallback,	idMover::Event_SetCallback )
@@ -634,6 +637,8 @@ CLASS_DECLARATION( idEntity, idMover )
 	EVENT( EV_Rotate,				idMover::Event_Rotate )
 	EVENT( EV_RotateOnce,			idMover::Event_RotateOnce )
 	EVENT( EV_IsRotating,			idMover::Event_IsRotating )
+	EVENT( EV_TeamBlocked,			idMover::Event_TeamBlocked )
+	EVENT( EV_PartBlocked,			idMover::Event_PartBlocked )
 END_CLASS
 
 // ---------------------------------------------------------------- the real bodies
@@ -692,12 +697,9 @@ void idDoor::SetAASAreaState( bool closed ) {}
 void idDoor::GetLocalTriggerPosition( const idClipModel *trigger ) {}
 void idDoor::Event_OpenPortal( void ) {}
 void idDoor::Event_ClosePortal( void ) {}
-void idDoor::Event_TeamBlocked( idEntity *blockedEntity, idEntity *blockingEntity ) {}
-void idDoor::Event_PartBlocked( idEntity *blockingEntity ) {}
 void idDoor::Event_Touch( idEntity *other, trace_t *trace ) {}
 void idDoor::Event_SpawnSoundTrigger( void ) {}
 void idDoor::Event_SpectatorTouch( idEntity *other, trace_t *trace ) {}
-void idDoor::SetCompanion( idDoor *door ) {}
 void idDoor::Use( idEntity *other, idEntity *activator ) {}
 
 void idGameLocal::NewMap( void ) {
@@ -896,6 +898,12 @@ static void runCommand( const std::string &cmd, const std::string &rest ) {
 	else if ( cmd == "setorigin" ) { idEntity *e = entityAt( w[0] ); float a = 0, b = 0, c = 0; if ( !e ) { out( "NOTFOUND" ); return; } sscanf( w[1].c_str(), "%f,%f,%f", &a, &b, &c ); e->SetOrigin( idVec3( a, b, c ) ); out( "ORIGINSET" ); }
 	else if ( cmd == "setangles" ) { idEntity *e = entityAt( w[0] ); float a = 0, b = 0, c = 0; if ( !e ) { out( "NOTFOUND" ); return; } sscanf( w[1].c_str(), "%f,%f,%f", &a, &b, &c ); e->SetAngles( idAngles( a, b, c ) ); out( "ANGLESSET" ); }
 	else if ( cmd == "world" ) { out( "WORLD %d", entNum( gameLocal.world ) ); }
+	else if ( cmd == "companion" ) {
+		idEntity *e = entityAt( w[0] ), *c = entityAt( w[1] );
+		if ( !e || !e->IsType( idDoor::Type ) ) { out( "NOTFOUND" ); return; }
+		static_cast<idDoor *>( e )->SetCompanion( ( c && c->IsType( idDoor::Type ) ) ? static_cast<idDoor *>( c ) : NULL );
+		out( "COMPANION" );
+	}
 	else out( "UNKNOWN %s", cmd.c_str() );
 }
 

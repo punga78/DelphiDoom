@@ -1,0 +1,54 @@
+# Doom 3 world harness scenario: a blocked team (<teamblocked>, <partblocked>) of doors and movers, the companion door, the damage of a blocked part
+def info_recorder spawnclass idRecorder
+def func_door spawnclass idDoor
+def func_mover spawnclass idMover
+def worldspawn spawnclass idWorldspawn
+spawn classname func_door name a size 8\x2064\x20128 angle -1 team pair
+spawn classname func_door name b size 8\x2064\x20128 angle -1 team pair origin 50\x200\x200
+spawn classname func_door name c size 8\x2064\x20128 angle -1 origin 200\x200\x200
+spawn classname info_recorder name r origin 400\x200\x200
+spawn classname func_mover name m size 32\x2032\x2032 damage 2 origin 500\x200\x200
+spawn classname func_mover name n size 32\x2032\x2032 origin 600\x200\x200
+spawn classname func_door name d size 8\x2064\x20128 angle -1 crusher 1 damage 5 origin 700\x200\x200
+frame 1
+# the door a tells the door c when it is blocked
+companion 32 34
+event 32 activate -1
+frame 10
+dump 32
+dump 34
+event 32 <teamblocked> 33 35
+dump 32
+dump 33
+dump 34
+queue
+frame 5
+dump 32
+dump 34
+# no damage key: the blocked part hurts nobody
+event 33 <partblocked> 35
+# a crusher: blocked, it does not go back, it hurts what blocks it
+event 38 activate -1
+frame 10
+event 38 <teamblocked> 38 35
+dump 38
+event 38 <partblocked> 35
+frame 5
+dump 38
+# the func_mover: <partblocked> with damage hurts, without does nothing, <teamblocked> does nothing
+event 36 <partblocked> 35
+event 37 <partblocked> 35
+event 36 <teamblocked> 36 35
+dump 36
+# no companion any more: only the door is blocked
+frame 200
+dump 32
+dump 34
+companion 32 -1
+event 32 activate -1
+frame 10
+event 32 <teamblocked> 32 35
+dump 32
+dump 34
+frame 5
+dump 34

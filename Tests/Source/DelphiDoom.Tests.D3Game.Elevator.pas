@@ -23,7 +23,7 @@ type
     FRig: TD3MapRig;
     class function DoorText(const AName, AOrigin, AKeys: AnsiString): AnsiString; static;
     class function EntityText(const AClassName, AName, AOrigin: AnsiString): AnsiString; static;
-    procedure Load(const AElevatorKeys: AnsiString);
+    procedure Load(const AElevatorKeys: AnsiString; const AInnerDoorKeys: AnsiString = '');
     function Elevator: TD3Elevator;
     function Door(const AName: AnsiString): TD3Door;
     procedure RunToFloor(const AFloor: Integer);
@@ -84,12 +84,22 @@ type
     /// <summary>The door of a team is its move master</summary>
     [Test]
     procedure DovrebbeUsareIlMasterDellaSquadraDiPorte;
+    /// <summary>At the first think the doors of the floors get the inner door as their companion</summary>
+    [Test]
+    procedure DovrebbeDareLaPortaInternaComeCompagnaAllePorteDeiPiani;
+    /// <summary>At the first think the inner door loses <c>snd_open</c>, <c>snd_close</c> and <c>snd_opened</c></summary>
+    [Test]
+    procedure DovrebbeTogliereISuoniDiMovimentoAllaPortaInterna;
+    /// <summary>A door of a floor that is blocked tells the inner door, which is blocked too and moves back</summary>
+    [Test]
+    procedure LaPortaDelPianoBloccataDovrebbeBloccareLaPortaInterna;
   end;
 
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.DoomScript.Types, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Entity;
+  System.SysUtils, DelphiDoom.DoomScript.Types, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Entity,
+  DelphiDoom.D3Game.MoverBinary;
 
 const
   SMapName = 'e';
@@ -101,6 +111,8 @@ const
   // more than a full cycle of a door: 1 s to open, 3 s of wait, 1 s to close
   FRAMES_OF_A_DOOR_CYCLE = 600;
   MAX_FRAMES_TO_A_FLOOR = 1500;
+  // a door opens in 1 s (63 frames)
+  FRAMES_TO_OPEN_THE_DOORS = 80;
 
 class function TTestD3GameElevator.DoorText(const AName, AOrigin, AKeys: AnsiString): AnsiString;
 begin
@@ -124,14 +136,14 @@ begin
   FreeAndNil(FRig);
 end;
 
-procedure TTestD3GameElevator.Load(const AElevatorKeys: AnsiString);
+procedure TTestD3GameElevator.Load(const AElevatorKeys: AnsiString; const AInnerDoorKeys: AnsiString);
 var
   LEntities: AnsiString;
 begin
   LEntities := '{'#10'"classname" "func_elevator"'#10'"name" "elev1"'#10'"origin" "0 400 0"'#10
     + '"size" "64 64 8"'#10'"floorPos_1" "0 400 0"'#10'"floorDoor_1" "fd1"'#10'"floorPos_2" "0 400 128"'#10
     + '"floorDoor_2" "fd2"'#10'"innerdoor" "in1"'#10 + AElevatorKeys + '}'#10
-    + DoorText('in1', '0 440 0', '')
+    + DoorText('in1', '0 440 0', AInnerDoorKeys)
     + DoorText('fd1', '0 460 0', '')
     + DoorText('fd2', '0 460 128', '')
     + DoorText('ta', '300 0 0', '"team" "t1"'#10)
@@ -345,6 +357,43 @@ begin
   Assert.IsTrue(Elevator.GetDoor('ta') = Door('ta'));
   Assert.IsNull(Elevator.GetDoor('rock1'));
   Assert.IsNull(Elevator.GetDoor(''));
+end;
+
+procedure TTestD3GameElevator.DovrebbeDareLaPortaInternaComeCompagnaAllePorteDeiPiani;
+begin
+  Load('');
+  Assert.AreSame(Door('in1'), Door('fd1').GetCompanion);
+  Assert.AreSame(Door('in1'), Door('fd2').GetCompanion);
+  Assert.IsNull(Door('in1').GetCompanion);
+  Assert.IsNull(Door('ta').GetCompanion);
+end;
+
+procedure TTestD3GameElevator.DovrebbeTogliereISuoniDiMovimentoAllaPortaInterna;
+const
+  SSounds = '"snd_open" "rig_loop"'#10'"snd_close" "rig_loop"'#10'"snd_opened" "rig_loop"'#10;
+begin
+  Load('', SSounds);
+  Assert.AreEqual('', string(Door('in1').SpawnArgs.GetString('snd_open', 'missing')));
+  Assert.AreEqual('', string(Door('in1').SpawnArgs.GetString('snd_close', 'missing')));
+  Assert.AreEqual('', string(Door('in1').SpawnArgs.GetString('snd_opened', 'missing')));
+end;
+
+procedure TTestD3GameElevator.LaPortaDelPianoBloccataDovrebbeBloccareLaPortaInterna;
+var
+  LArguments: TDoomScriptEventArgs;
+begin
+  Load('');
+  // the doors of the first floor open in a second
+  FRig.Frames(FRAMES_TO_OPEN_THE_DOORS);
+  Assert.IsTrue(Door('in1').MoverState = msPos2, 'the inner door is open');
+  Assert.IsFalse(Door('in1').IsBlocked, 'the inner door is not blocked at the start');
+  LArguments := Default(TDoomScriptEventArgs);
+  LArguments[0] := TD3Entity.EntityArg(Door('fd1'));
+  LArguments[1] := TD3Entity.EntityArg(FRig.Game.FindEntity('p1'));
+  Assert.IsTrue(Door('fd1').ProcessEvent(FRig.Scripts.Machine.Events.FindEvent('<teamblocked>'), LArguments),
+    'the door answers <teamblocked>');
+  Assert.IsTrue(Door('fd1').IsBlocked, 'the door of the floor is blocked');
+  Assert.IsTrue(Door('in1').IsBlocked, 'idDoor::Event_TeamBlocked of the companion');
 end;
 
 initialization

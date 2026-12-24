@@ -1593,7 +1593,8 @@ begin
     // restore the positions of any pushed entities
     if Assigned(LPush) then
       LPush.RestorePushedEntityPositions;
-    // if the master pusher has a "blocked" function, call it (SIG_BLOCKED: the signals are not ported)
+    // if the master pusher has a "blocked" function, call it (Signal does nothing: the signals are not ported)
+    Signal(D3_SIG_BLOCKED);
     LArgs := Default(TDoomScriptEventArgs);
     LArgs[0] := EntityArg(LBlockedPart);
     LArgs[1] := EntityArg(LBlockingEntity);

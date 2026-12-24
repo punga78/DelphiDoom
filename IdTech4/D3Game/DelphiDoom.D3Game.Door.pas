@@ -49,8 +49,10 @@ type
     FSoundTrigger: TD3ClipModel;
     FNextSoundTriggerTime: Integer;
     FDamage: Single;
+    // companionDoor: a reference that does not keep the door (the original keeps a pointer)
+    FCompanion: TD3EntityPtr;
     procedure EventSpawnSoundTrigger;
-    procedure EventTeamBlocked;
+    procedure EventTeamBlocked(const ABlockedEntity, ABlockingEntity: TD3Entity);
     procedure EventPartBlocked(const ABlockingEntity: TD3Entity);
     function CreateTriggerClip(const ABounds: TGeoBounds; const AId: Integer): TD3ClipModel;
     function HasLockedSound: Boolean;
@@ -85,6 +87,13 @@ type
     function IsOpen: Boolean;
     /// <summary>idDoor::IsNoTouch: the <c>no_touch</c> flag of the spawn</summary>
     function IsNoTouch: Boolean;
+    /// <summary>
+    ///   idDoor::SetCompanion: the door that is told when this one is blocked (the inner door of an elevator for the
+    ///   doors of its floors); nil for none
+    /// </summary>
+    procedure SetCompanion(const ADoor: TD3Door);
+    /// <summary>The companion door, nil if none or if it left the game</summary>
+    function GetCompanion: TD3Door;
     /// <summary>The clip model of the trigger of the door (<c>Event_SpawnDoorTrigger</c>), nil before it exists or without a clip</summary>
     property Trigger: TD3ClipModel read FTrigger;
     /// <summary>The trigger of the sound of a locked door (<c>snd_locked</c>), nil before it exists or without a clip</summary>
@@ -228,15 +237,44 @@ begin
   LSelf.Enabled := True;
 end;
 
-procedure TD3Door.EventTeamBlocked;
+procedure TD3Door.EventTeamBlocked(const ABlockedEntity, ABlockingEntity: TD3Entity);
+var
+  LCompanion: TD3Door;
+  LArgs: TDoomScriptEventArgs;
 begin
-  // idDoor::Event_TeamBlocked (the companion door is not ported)
+  // idDoor::Event_TeamBlocked
   SetBlocked(True);
   // crushers don't reverse
   if FCrusher then
     Exit;
   // reverse direction
   UseBinaryMover(MoveMaster.GetActivator);
+
+  LCompanion := GetCompanion;
+  if Assigned(LCompanion) then
+  begin
+    LArgs := Default(TDoomScriptEventArgs);
+    LArgs[0] := EntityArg(ABlockedEntity);
+    LArgs[1] := EntityArg(ABlockingEntity);
+    LCompanion.ProcessEvent(Game.GetEvents.TeamBlocked, LArgs);
+  end;
+end;
+
+procedure TD3Door.SetCompanion(const ADoor: TD3Door);
+begin
+  FCompanion := TD3EntityPtr.Make(Game, ADoor);
+end;
+
+function TD3Door.GetCompanion: TD3Door;
+var
+  LEntity: TD3Entity;
+begin
+  Result := nil;
+  if not Assigned(Game) then
+    Exit;
+  LEntity := FCompanion.GetEntity(Game);
+  if LEntity is TD3Door then
+    Result := TD3Door(LEntity);
 end;
 
 procedure TD3Door.EventPartBlocked(const ABlockingEntity: TD3Entity);
@@ -264,7 +302,8 @@ begin
   AType.AddEvent(AEvents.TeamBlocked,
     procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
     begin
-      TD3Door(ATarget).EventTeamBlocked;
+      TD3Door(ATarget).EventTeamBlocked(TD3Door(ATarget).EntityFromArg(AArgs[0]),
+        TD3Door(ATarget).EntityFromArg(AArgs[1]));
     end);
   AType.AddEvent(AEvents.PartBlocked,
     procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
