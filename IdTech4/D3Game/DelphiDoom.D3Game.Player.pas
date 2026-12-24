@@ -13,8 +13,8 @@
 {  movement of Move (TD3PlayerMovement: idPhysics_Player, AdjustSpeed,         }
 {  CrashLand), the animator and the script of the idActor part                 }
 {  (TD3PlayerAnimation, g_playerScript), Teleport and Event_ExitTeleporter,    }
-{  SavePersistantInfo, the items of RestoreInventory and the calls of the hud  }
-{  (TD3PlayerHud). No powerups.                                                }
+{  SavePersistantInfo, the items of RestoreInventory, the calls of the hud     }
+{  (TD3PlayerHud), Save and Restore of the parts ported. No powerups.          }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -40,7 +40,8 @@ uses
   DelphiDoom.D3Host.Input.Types, DelphiDoom.D3Game.PlayerView.Types, DelphiDoom.D3Game.PlayerView,
   DelphiDoom.D3Game.PlayerAnimation.Intf, DelphiDoom.D3Game.PlayerAnimation.Types, DelphiDoom.D3Game.GravityCVar.Intf,
   DelphiDoom.D3Game.StaminaCVar.Intf, DelphiDoom.D3Game.PlayerMovement, DelphiDoom.D3Game.PlayerDamage,
-  DelphiDoom.D3Game.CombatModel, DelphiDoom.D3Game.PlayerHud, DelphiDoom.D3Game.PlayerHud.Types;
+  DelphiDoom.D3Game.CombatModel, DelphiDoom.D3Game.PlayerHud, DelphiDoom.D3Game.PlayerHud.Types,
+  DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
@@ -72,7 +73,6 @@ type
     FOldFlags: Integer;
     FUsercmdFlagsSet: Boolean;
     FAnimation: ID3PlayerAnimation;
-    FLastDamageTime: Integer;
     FTeleportEntity: TD3EntityPtr;
     FTeleportKiller: Integer;
     FDamage: TD3PlayerDamage;
@@ -132,6 +132,20 @@ type
     ///   key is missing
     /// </summary>
     class procedure SpawnClass(const AInstance: TD3Class); static;
+    /// <summary>
+    ///   idPlayer::Save (the parts ported): the flags and the limits, the usercmds, the angles of the spawn and the
+    ///   view axis, the items, the teleport, then the inventory, the journal, the view, the movement with
+    ///   idPhysics_Player, the weapons and the damage. The view of the last frame (renderView), the combat model and
+    ///   the attacker of a damage under way are not written: the next think makes them again.
+    /// </summary>
+    class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
+    /// <summary>
+    ///   The restore of <c>SaveClass</c> into the player spawned again on the map populated again (idPlayer::Restore
+    ///   reads into a player made by the restore)
+    /// </summary>
+    class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
+    /// <summary>The animator and the script of the player (<c>g_playerScript 1</c>) are not saved yet</summary>
+    function UnsavedState: AnsiString; override;
     /// <summary>
     ///   idPlayer::Think (reduced): the physics, then <c>TouchTriggers</c> for a player that is alive and is not a
     ///   spectator
@@ -331,6 +345,11 @@ const
   D3_RANDOM_RANGE = 32768;
 
   SUnknownStat = 'Unknown stat ''%s'' added to player''s inventory' + #10;
+  SSaveItems = 'idPlayer::Restore: invalid number of items (%d)';
+  SSaveDamage: AnsiString = 'idPlayer::Restore: the damage of the player is not the one of the save';
+  SUnsavedAnimation: AnsiString = 'the animator and the script of the player (g_playerScript 1)';
+  // more items than this is a damaged save
+  D3_MAX_SAVED_ITEMS = 65536;
   SAutoSwitch = 'ui_autoSwitch';
   SDied = 'died';
 
@@ -413,6 +432,98 @@ begin
   LPlayer.SpawnAnimation;
   // the damage, with the skill block at the end of idPlayer::Spawn
   LPlayer.SetupDamage;
+end;
+
+class procedure TD3Player.SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame);
+var
+  LPlayer: TD3Player;
+  LIndex: Integer;
+begin
+  LPlayer := TD3Player(AInstance);
+  ASave.WriteBool(LPlayer.FSpectating);
+  ASave.WriteInt(LPlayer.FMaxHealth);
+  ASave.WriteInt(LPlayer.FArmor);
+  ASave.WriteInt(LPlayer.FMaxArmor);
+  ASave.WriteUsercmd(LPlayer.FUsercmd);
+  ASave.WriteUsercmd(LPlayer.FNextUsercmd);
+  ASave.WriteInt(LPlayer.FOldButtons);
+  ASave.WriteInt(LPlayer.FOldFlags);
+  ASave.WriteBool(LPlayer.FUsercmdFlagsSet);
+  ASave.WriteAngles(LPlayer.FSpawnAngles);
+  ASave.WriteBool(LPlayer.FSpawnAnglesSet);
+  ASave.WriteMat3(LPlayer.FViewAxis);
+  ASave.WriteInt(LPlayer.FItemNames.Count);
+  for LIndex := 0 to LPlayer.FItemNames.Count - 1 do
+    ASave.WriteString(AnsiString(LPlayer.FItemNames[LIndex]));
+  ASave.WriteInt(LPlayer.FTeleportEntity.Value);
+  ASave.WriteInt(LPlayer.FTeleportKiller);
+  ASave.WriteInt(LPlayer.FLastSavingThrowTime);
+  LPlayer.FInventory.SaveTo(ASave);
+  LPlayer.FJournal.SaveTo(ASave);
+  LPlayer.FView.SaveTo(ASave);
+  LPlayer.FMovement.SaveTo(ASave);
+  LPlayer.FWeapons.SaveTo(ASave);
+  ASave.WriteBool(Assigned(LPlayer.FDamage));
+  if Assigned(LPlayer.FDamage) then
+    LPlayer.FDamage.SaveTo(ASave);
+end;
+
+class procedure TD3Player.RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame);
+var
+  LPlayer: TD3Player;
+  LIndex: Integer;
+  LCount: Integer;
+  LValue: Integer;
+  LNumber: Integer;
+  LTarget: TD3Entity;
+begin
+  LPlayer := TD3Player(AInstance);
+  LPlayer.FSpectating := ARestore.ReadBool;
+  LPlayer.FMaxHealth := ARestore.ReadInt;
+  LPlayer.FArmor := ARestore.ReadInt;
+  LPlayer.FMaxArmor := ARestore.ReadInt;
+  LPlayer.FUsercmd := ARestore.ReadUsercmd;
+  LPlayer.FNextUsercmd := ARestore.ReadUsercmd;
+  LPlayer.FOldButtons := ARestore.ReadInt;
+  LPlayer.FOldFlags := ARestore.ReadInt;
+  LPlayer.FUsercmdFlagsSet := ARestore.ReadBool;
+  LPlayer.FSpawnAngles := ARestore.ReadAngles;
+  LPlayer.FSpawnAnglesSet := ARestore.ReadBool;
+  LPlayer.FViewAxis := ARestore.ReadMat3;
+  LCount := ARestore.ReadInt;
+  if (LCount < 0) or (LCount > D3_MAX_SAVED_ITEMS) then
+    ARestore.Error(AnsiString(Format(SSaveItems, [LCount])));
+  LPlayer.FItemNames.Clear;
+  for LIndex := 1 to LCount do
+    LPlayer.FItemNames.Add(string(ARestore.ReadString));
+  // spawnId shl GENTITYNUM_BITS or number: an entity that is gone (another spawn id) is no entity
+  LValue := ARestore.ReadInt;
+  LNumber := LValue and (D3_MAX_GENTITIES - 1);
+  LTarget := nil;
+  if (LValue <> 0) and Assigned(LPlayer.Game) and
+    (LPlayer.Game.GetSpawnId(LNumber) = (LValue shr D3_GENTITYNUM_BITS)) then
+    LTarget := LPlayer.Game.GetEntityByNumber(LNumber);
+  LPlayer.FTeleportEntity := TD3EntityPtr.Make(LPlayer.Game, LTarget);
+  LPlayer.FTeleportKiller := ARestore.ReadInt;
+  LPlayer.FLastSavingThrowTime := ARestore.ReadInt;
+  LPlayer.FInventory.RestoreFrom(ARestore);
+  LPlayer.FJournal.RestoreFrom(ARestore);
+  LPlayer.FView.RestoreFrom(ARestore);
+  LPlayer.FMovement.RestoreFrom(ARestore);
+  LPlayer.FWeapons.RestoreFrom(ARestore);
+  if ARestore.ReadBool <> Assigned(LPlayer.FDamage) then
+    ARestore.Error(SSaveDamage);
+  if Assigned(LPlayer.FDamage) then
+    LPlayer.FDamage.RestoreFrom(ARestore);
+  // the model looks where the player looks
+  LPlayer.UpdateModelTransform;
+end;
+
+function TD3Player.UnsavedState: AnsiString;
+begin
+  Result := '';
+  if Assigned(FAnimation) then
+    Result := SUnsavedAnimation;
 end;
 
 procedure TD3Player.SpawnAnimation;

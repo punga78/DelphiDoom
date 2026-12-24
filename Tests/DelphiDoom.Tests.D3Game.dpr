@@ -120,7 +120,14 @@ uses
   DelphiDoom.Tests.D3Game.BodyParity in 'Source\DelphiDoom.Tests.D3Game.BodyParity.pas',
   DelphiDoom.Tests.D3Game.PlayerDamageScenario in 'Source\DelphiDoom.Tests.D3Game.PlayerDamageScenario.pas',
   DelphiDoom.Tests.D3Game.PlayerDamageParity in 'Source\DelphiDoom.Tests.D3Game.PlayerDamageParity.pas',
-  DelphiDoom.Tests.D3Game.AIAlert in 'Source\DelphiDoom.Tests.D3Game.AIAlert.pas';
+  DelphiDoom.Tests.D3Game.AIAlert in 'Source\DelphiDoom.Tests.D3Game.AIAlert.pas',
+  DelphiDoom.D3Game.SaveGame.Intf in '..\IdTech4\D3Game\DelphiDoom.D3Game.SaveGame.Intf.pas',
+  DelphiDoom.D3Game.SaveGame in '..\IdTech4\D3Game\DelphiDoom.D3Game.SaveGame.pas',
+  DelphiDoom.D3Game.RestoreGame in '..\IdTech4\D3Game\DelphiDoom.D3Game.RestoreGame.pas',
+  DelphiDoom.D3Game.SaveClassTable in '..\IdTech4\D3Game\DelphiDoom.D3Game.SaveClassTable.pas',
+  DelphiDoom.Tests.D3Game.SaveClasses in 'Source\DelphiDoom.Tests.D3Game.SaveClasses.pas',
+  DelphiDoom.Tests.D3Game.SaveGameParity in 'Source\DelphiDoom.Tests.D3Game.SaveGameParity.pas',
+  DelphiDoom.Tests.D3Game.SaveClassTable in 'Source\DelphiDoom.Tests.D3Game.SaveClassTable.pas';
 
 var
   Runner: ITestRunner;

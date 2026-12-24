@@ -27,7 +27,8 @@ interface
 uses
   DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Vec4, DelphiDoom.DoomScript.EventRegistry,
   DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.ClassSystem, DelphiDoom.D3Game.Entity,
-  DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.Local, DelphiDoom.D3Game.RenderLight;
+  DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.Local, DelphiDoom.D3Game.RenderLight,
+  DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
@@ -69,6 +70,13 @@ type
     constructor Create(const AWorld: ID3EntityWorld; const AEventCanceller: ID3EventCanceller = nil);
     /// <summary>idLight::Spawn (the spawn of idEntity runs first)</summary>
     class procedure SpawnClass(const AInstance: TD3Class); static;
+    /// <summary>
+    ///   idLight::Save: renderLight (place, projection, radius, shader parameters, flags, shader by name), the levels,
+    ///   the base colour, the triggers of a breakable light, the fade and soundWasPlaying
+    /// </summary>
+    class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
+    /// <summary>idLight::Restore</summary>
+    class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
     /// <summary>
     ///   Declares <c>idLight</c> (superclass <c>idEntity</c>) with its events, defined in the registry. It is not in
     ///   <c>TD3WorldClasses</c>, so that the numbers of the types of the golden files stay: call it before
@@ -237,6 +245,74 @@ end;
 class procedure TD3Light.SpawnClass(const AInstance: TD3Class);
 begin
   TD3Light(AInstance).SpawnLight;
+end;
+
+class procedure TD3Light.SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame);
+var
+  LLight: TD3Light;
+  LIndex: Integer;
+begin
+  LLight := TD3Light(AInstance);
+  ASave.WriteVec3(LLight.FRenderLight.Origin);
+  ASave.WriteBool(LLight.FRenderLight.PointLight);
+  ASave.WriteVec3(LLight.FRenderLight.Target);
+  ASave.WriteVec3(LLight.FRenderLight.Up);
+  ASave.WriteVec3(LLight.FRenderLight.Right);
+  ASave.WriteVec3(LLight.FRenderLight.StartPoint);
+  ASave.WriteVec3(LLight.FRenderLight.EndPoint);
+  ASave.WriteVec3(LLight.FRenderLight.Center);
+  ASave.WriteVec3(LLight.FRenderLight.Radius);
+  for LIndex := 0 to D3_MAX_SHADER_PARMS - 1 do
+    ASave.WriteFloat(LLight.FRenderLight.ShaderParms[LIndex]);
+  ASave.WriteBool(LLight.FRenderLight.NoShadows);
+  ASave.WriteBool(LLight.FRenderLight.NoSpecular);
+  ASave.WriteBool(LLight.FRenderLight.Parallel);
+  ASave.WriteMaterial(LLight.FRenderLight.Shader);
+  ASave.WriteInt(LLight.FLevels);
+  ASave.WriteInt(LLight.FCurrentLevel);
+  ASave.WriteVec3(LLight.FBaseColor);
+  ASave.WriteBool(LLight.FBreakOnTrigger);
+  ASave.WriteInt(LLight.FCount);
+  ASave.WriteInt(LLight.FTriggerCount);
+  ASave.WriteVec4(LLight.FFadeFrom);
+  ASave.WriteVec4(LLight.FFadeTo);
+  ASave.WriteInt(LLight.FFadeStart);
+  ASave.WriteInt(LLight.FFadeEnd);
+  ASave.WriteBool(LLight.FSoundWasPlaying);
+end;
+
+class procedure TD3Light.RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame);
+var
+  LLight: TD3Light;
+  LIndex: Integer;
+begin
+  LLight := TD3Light(AInstance);
+  LLight.FRenderLight.Origin := ARestore.ReadVec3;
+  LLight.FRenderLight.PointLight := ARestore.ReadBool;
+  LLight.FRenderLight.Target := ARestore.ReadVec3;
+  LLight.FRenderLight.Up := ARestore.ReadVec3;
+  LLight.FRenderLight.Right := ARestore.ReadVec3;
+  LLight.FRenderLight.StartPoint := ARestore.ReadVec3;
+  LLight.FRenderLight.EndPoint := ARestore.ReadVec3;
+  LLight.FRenderLight.Center := ARestore.ReadVec3;
+  LLight.FRenderLight.Radius := ARestore.ReadVec3;
+  for LIndex := 0 to D3_MAX_SHADER_PARMS - 1 do
+    LLight.FRenderLight.ShaderParms[LIndex] := ARestore.ReadFloat;
+  LLight.FRenderLight.NoShadows := ARestore.ReadBool;
+  LLight.FRenderLight.NoSpecular := ARestore.ReadBool;
+  LLight.FRenderLight.Parallel := ARestore.ReadBool;
+  LLight.FRenderLight.Shader := ARestore.ReadMaterial;
+  LLight.FLevels := ARestore.ReadInt;
+  LLight.FCurrentLevel := ARestore.ReadInt;
+  LLight.FBaseColor := ARestore.ReadVec3;
+  LLight.FBreakOnTrigger := ARestore.ReadBool;
+  LLight.FCount := ARestore.ReadInt;
+  LLight.FTriggerCount := ARestore.ReadInt;
+  LLight.FFadeFrom := ARestore.ReadVec4;
+  LLight.FFadeTo := ARestore.ReadVec4;
+  LLight.FFadeStart := ARestore.ReadInt;
+  LLight.FFadeEnd := ARestore.ReadInt;
+  LLight.FSoundWasPlaying := ARestore.ReadBool;
 end;
 
 function TD3Light.GameTime: Integer;

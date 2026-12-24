@@ -1,0 +1,74 @@
+# idSaveGame and idRestoreGame: the basic types, the strings and the build number, written and read back
+save
+buildnumber 77
+int 0
+int -1
+int 2147483647
+int -2147483648
+joint -1
+joint 42
+short -32768
+short 32767
+short -2
+byte 0
+byte 255
+schar -128
+schar 127
+float 0
+float -0.0
+float 1.5
+float 0.1
+float -123456.789
+float x7FC00001
+float x7F800000
+bool 0
+bool 1
+string
+string a
+string hello world, with spaces
+vec2 1 -2
+vec3 0.25 -0.5 1024
+vec4 1 2 3 4
+vec6 -1 -2 -3 0.125 0.0625 9999
+bounds -8 -8 0 8 8 72
+mat3 1 0 0 0 0.70710678 0.70710678 0 -0.70710678 0.70710678
+angles 10 -90.5 359.75
+winding 0
+winding 3 0 0 0 0 0 64 0 0 1 0 64 64 8 1 1
+dump
+restore
+rbuildnumber
+rint
+rint
+rint
+rint
+rjoint
+rjoint
+rshort
+rshort
+rshort
+rbyte
+rbyte
+rschar
+rschar
+rfloat
+rfloat
+rfloat
+rfloat
+rfloat
+rfloat
+rfloat
+rbool
+rbool
+rstring
+rstring
+rstring
+rvec2
+rvec3
+rvec4
+rvec6
+rbounds
+rmat3
+rangles
+rwinding
+rwinding

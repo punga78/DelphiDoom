@@ -1,0 +1,19 @@
+# The records: materials by name, usercmd_t, trace_t with its contact (the material by name) and idTraceModel (every vertex, edge and
+# polygon of the arrays, then the 3 bytes of padding)
+save
+material
+material textures/glass
+usercmd 120 2000 3 129 -127 64 0 -32768 32767 182 -5 7 -1 255 99
+trace 0.5 1 2 3 1 0 0 0 1 0 0 0 1 2 4 5 6 0 0 1 -12.5 1 textures/water 17 -3 5 9
+trace 1 0 0 0 1 0 0 0 1 0 0 0 1 0 0 0 0 0 0 0 0 0 - 0 0 1023 0
+tracemodel box -16 -16 0 16 16 68
+tracemodel octahedron -10 -12 -4 10 12 4
+dump
+restore
+rmaterial
+rmaterial
+rusercmd
+rtrace
+rtrace
+rtracemodel
+rtracemodel

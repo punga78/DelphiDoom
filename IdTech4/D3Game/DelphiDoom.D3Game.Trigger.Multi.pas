@@ -18,11 +18,14 @@
 {******************************************************************************}
 unit DelphiDoom.D3Game.Trigger.Multi;
 
+{$I DelphiDoom.D3Game.inc}
+
 interface
 
 uses
   System.SysUtils, DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.ClassBase,
-  DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Trigger, DelphiDoom.Collision.Types;
+  DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Trigger, DelphiDoom.Collision.Types,
+  DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
@@ -51,6 +54,13 @@ type
   public
     /// <summary>idTrigger_Multi::Spawn</summary>
     class procedure SpawnClass(const AInstance: TD3Class); static;
+    /// <summary>
+    ///   idTrigger_Multi::Save: wait, random, delay, random_delay, nextTriggerTime, requires, removeItem, touchClient,
+    ///   touchOther, triggerFirst, triggerWithSelf
+    /// </summary>
+    class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
+    /// <summary>idTrigger_Multi::Restore</summary>
+    class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
     /// <summary>Registers the Touch, Activate and TriggerAction handlers of the class in its event table.</summary>
     class procedure DeclareEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents); static;
     /// <summary>
@@ -79,6 +89,42 @@ uses
 const
   SRandomWait = 'idTrigger_Multi ''%s'' at (%s) has random >= wait';
   SRandomDelay = 'idTrigger_Multi ''%s'' at (%s) has random_delay >= delay';
+
+class procedure TD3TriggerMulti.SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame);
+var
+  LSelf: TD3TriggerMulti;
+begin
+  LSelf := TD3TriggerMulti(AInstance);
+  ASave.WriteFloat(LSelf.FWait);
+  ASave.WriteFloat(LSelf.FRandom);
+  ASave.WriteFloat(LSelf.FDelay);
+  ASave.WriteFloat(LSelf.FRandomDelay);
+  ASave.WriteInt(LSelf.FNextTriggerTime);
+  ASave.WriteString(LSelf.FRequires);
+  ASave.WriteInt(LSelf.FRemoveItem);
+  ASave.WriteBool(LSelf.FTouchClient);
+  ASave.WriteBool(LSelf.FTouchOther);
+  ASave.WriteBool(LSelf.FTriggerFirst);
+  ASave.WriteBool(LSelf.FTriggerWithSelf);
+end;
+
+class procedure TD3TriggerMulti.RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame);
+var
+  LSelf: TD3TriggerMulti;
+begin
+  LSelf := TD3TriggerMulti(AInstance);
+  LSelf.FWait := ARestore.ReadFloat;
+  LSelf.FRandom := ARestore.ReadFloat;
+  LSelf.FDelay := ARestore.ReadFloat;
+  LSelf.FRandomDelay := ARestore.ReadFloat;
+  LSelf.FNextTriggerTime := ARestore.ReadInt;
+  LSelf.FRequires := ARestore.ReadString;
+  LSelf.FRemoveItem := ARestore.ReadInt;
+  LSelf.FTouchClient := ARestore.ReadBool;
+  LSelf.FTouchOther := ARestore.ReadBool;
+  LSelf.FTriggerFirst := ARestore.ReadBool;
+  LSelf.FTriggerWithSelf := ARestore.ReadBool;
+end;
 
 class procedure TD3TriggerMulti.SpawnClass(const AInstance: TD3Class);
 var

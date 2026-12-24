@@ -12,8 +12,9 @@ unit DelphiDoom.Doom3.Application;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.D3Host.InputFeed.Intf, DelphiDoom.D3Host.RecordedInput, DelphiDoom.Doom3.Types,
-  DelphiDoom.Doom3.Engine, DelphiDoom.Doom3.ScriptedEvents.Types, DelphiDoom.Doom3.ScriptedEvents;
+  System.SysUtils, DelphiDoom.D3Host.InputFeed.Intf, DelphiDoom.D3Host.RecordedInput, DelphiDoom.D3Game.Composition,
+  DelphiDoom.Doom3.Types, DelphiDoom.Doom3.Engine, DelphiDoom.Doom3.ScriptedEvents.Types,
+  DelphiDoom.Doom3.ScriptedEvents;
 
 const
   /// <summary>Frames run when <c>-frames</c> is not given</summary>
@@ -22,10 +23,16 @@ const
 type
   /// <summary>
   ///   <c>Doom3 -headless [-frames N] [-events file | -guievents script] [-sound] [-soundrecord file.wav]
-  ///   +set fs_basepath folder +map name</c>: starts
-  ///   the engine, runs N frames of the
-  ///   map and prints a summary. A map may ask for another one (the run goes on there) or end the game (the run
-  ///   stops there, which is not an error). Every argument that is not an option of the program goes to the engine.
+  ///   [-savegame F file] [-loadgame file] [-gamedigest] +set fs_basepath folder +map name</c>: starts the engine,
+  ///   runs N frames of the map and prints a summary. A map may ask for another one (the run goes on there) or end
+  ///   the game (the run stops there, which is not an error). Every argument that is not an option of the program
+  ///   goes to the engine.
+  ///   <para><c>-savegame F file</c> saves the game at the end of frame F (a game that cannot be saved prints the
+  ///   classes that keep it from it, with their number of entities, and the run ends with 1 after the summary);
+  ///   <c>-loadgame file</c> restores the save into the map loaded by <c>+map</c>, before its first frame;
+  ///   <c>-gamedigest</c> prints the digest of the state of the game (<c>TD3GameDigest</c>) at the end, and at the
+  ///   save and after the restore. With <c>-guievents</c> (the menus start the game) saves and restores are not
+  ///   allowed.</para>
   /// </summary>
   TD3HeadlessApplication = class
   strict private
@@ -38,12 +45,19 @@ type
     FRecorded: TD3RecordedInput;
     FGuiEvents: TArray<TD3ScriptedEventEntry>;
     FWithGuiEvents: Boolean;
+    FSaveFrame: Integer;
+    FSaveFile: string;
+    FLoadFile: string;
+    FGameDigest: Boolean;
+    FSaveFailed: Boolean;
     function LoadEvents: ID3InputFeed;
     procedure PrintInput(const AEngine: TD3Engine);
     procedure Print(const AText: string);
     function TryParse(const AArguments: TArray<string>): Boolean;
     function Play(const AEngine: TD3Engine): Integer;
     function PlayWithGuiEvents(const AEngine: TD3Engine; const AEvents: TD3ScriptedEvents): Integer;
+    procedure SaveGame(const AEngine: TD3Engine; const AFrame: Integer);
+    procedure RestoreGame(const AGame: TD3GameComposition);
     procedure PrintSummary(const AEngine: TD3Engine);
     procedure PrintRenderSummary(const AEngine: TD3Engine);
     procedure PrintPlayerView(const AEngine: TD3Engine);
@@ -69,7 +83,8 @@ uses
   DelphiDoom.Models.Anim.Types, DelphiDoom.Audio.SoundSample.Statistics,
   DelphiDoom.Doom3.AICombatSummary, System.Classes, DelphiDoom.D3Host.Types,
   DelphiDoom.D3Host.Input.Types, DelphiDoom.D3Host.InputEventFile,
-  DelphiDoom.Doom3.HudSummary, DelphiDoom.Doom3.GuiWindowProbe.Intf, DelphiDoom.Doom3.SessionReport;
+  DelphiDoom.Doom3.HudSummary, DelphiDoom.Doom3.GuiWindowProbe.Intf, DelphiDoom.Doom3.SessionReport,
+  DelphiDoom.Doom3.GameDigest, DelphiDoom.Doom3.SaveGameFile;
 
 const
   SHeadlessOption = '-headless';
@@ -78,12 +93,22 @@ const
   SSoundRecordOption = '-soundrecord';
   SEventsOption = '-events';
   SGuiEventsOption = '-guievents';
+  SSaveGameOption = '-savegame';
+  SLoadGameOption = '-loadgame';
+  SGameDigestOption = '-gamedigest';
   SUsage = 'usage: Doom3 -headless [-frames N] [-events <file> | -guievents "frame action; ..."] [-sound] ' +
-    '[-soundrecord <file.wav>] +set fs_basepath <folder> [+map <name>]';
+    '[-soundrecord <file.wav>] [-savegame <frame> <file>] [-loadgame <file>] [-gamedigest] ' +
+    '+set fs_basepath <folder> [+map <name>]';
   SNoEventsFile = 'cannot read the events file %s';
   SSummaryInput = 'input: %d events of %d read from %s, %d keys bound';
   SBadGuiEvents = 'bad -guievents: %s';
   SMenuQuit = 'the menu quit the program in frame %d';
+  SSaved = 'savegame: frame %d, %d bytes, %s';
+  SSaveRefused = 'savegame: frame %d, refused: %s';
+  SUnsavedClass = 'savegame: cannot be saved: %s';
+  SLoaded = 'loadgame: %s, game time %d ms, game frame %d';
+  SDigestSaved = 'saved %s';
+  SDigestRestored = 'restored %s';
   SFailure = 'Fatal: %s: %s';
   SNoMap = 'no map is running: %d frames of %d';
   SSummaryMap = 'map: %s';
@@ -219,6 +244,24 @@ begin
       end;
       FWithGuiEvents := True;
     end
+    else if SameText(LArgument, SSaveGameOption) and not LEngineStarted then
+    begin
+      // the file is not a command of the engine
+      if (LIndex + 2 > High(AArguments)) or not TryStrToInt(AArguments[LIndex + 1], FSaveFrame) or
+        (FSaveFrame < 1) or (AArguments[LIndex + 2] = '') or AArguments[LIndex + 2].StartsWith('+') then
+        Exit(False);
+      FSaveFile := AArguments[LIndex + 2];
+      Inc(LIndex, 2);
+    end
+    else if SameText(LArgument, SLoadGameOption) and not LEngineStarted then
+    begin
+      Inc(LIndex);
+      if (LIndex > High(AArguments)) or (AArguments[LIndex] = '') or AArguments[LIndex].StartsWith('+') then
+        Exit(False);
+      FLoadFile := AArguments[LIndex];
+    end
+    else if SameText(LArgument, SGameDigestOption) and not LEngineStarted then
+      FGameDigest := True
     else if LEngineStarted then
       FEngineArguments := FEngineArguments + [AnsiString(LArgument)]
     else
@@ -226,8 +269,9 @@ begin
     Inc(LIndex);
   end;
   // there is no renderer: the program has only the headless mode; the events come from one source only (the
-  // recorded devices or the script of the menus)
-  Result := FHeadless and not (FWithGuiEvents and (FEventsFile <> ''));
+  // recorded devices or the script of the menus); the menus start the game when they like, so with them there is no
+  // frame to save at and no map to restore into
+  Result := FHeadless and not (FWithGuiEvents and ((FEventsFile <> '') or (FSaveFile <> '') or (FLoadFile <> '')));
 end;
 
 function TD3HeadlessApplication.LoadEvents: ID3InputFeed;
@@ -293,6 +337,12 @@ begin
       else
       begin
         LEngine.Init(FEngineArguments);
+        if FLoadFile <> '' then
+          LEngine.SetMapLoaded(
+            procedure(AGame: TD3GameComposition)
+            begin
+              RestoreGame(AGame);
+            end);
         Result := Play(LEngine);
       end;
     finally
@@ -322,6 +372,8 @@ begin
     // the first frame runs the map command; a frame that drops stops the game
     if AEngine.Session.Status <> TD3SessionState.ssInGame then
       Break;
+    if LFrame = FSaveFrame then
+      SaveGame(AEngine, LFrame);
   end;
   if AEngine.Session.GameCommand <> '' then
   begin
@@ -341,6 +393,10 @@ begin
   end;
   PrintSummary(AEngine);
   PrintInput(AEngine);
+  if FGameDigest then
+    Print(TD3GameDigest.Line(AEngine.Game.Game));
+  if FSaveFailed then
+    Exit(D3_EXIT_FAILURE);
   Result := D3_EXIT_OK;
 end;
 
@@ -392,6 +448,56 @@ begin
   if AEngine.Session.Status = TD3SessionState.ssInGame then
     PrintSummary(AEngine);
   Result := D3_EXIT_OK;
+end;
+
+procedure TD3HeadlessApplication.SaveGame(const AEngine: TD3Engine; const AFrame: Integer);
+var
+  LLine: string;
+  LSize: Int64;
+  LFile: TD3SaveGameFile;
+begin
+  LFile := TD3SaveGameFile.Create(FEnvironment.Disk, FEnvironment.DiskWriter);
+  try
+    try
+      LSize := LFile.Save(AEngine.Game, FSaveFile);
+    except
+      on E: ED3GameException do
+      begin
+        // what keeps the game from being saved, counted, the most frequent first
+        FSaveFailed := True;
+        Print(Format(SSaveRefused, [AFrame, E.Message]));
+        for LLine in TD3SaveGameFile.UnsavedLines(AEngine.Game) do
+          Print(Format(SUnsavedClass, [LLine]));
+        Exit;
+      end;
+    end;
+  finally
+    LFile.Free;
+  end;
+  Print(Format(SSaved, [AFrame, LSize, FSaveFile]));
+  if FGameDigest then
+    Print(Format(SDigestSaved, [TD3GameDigest.Line(AEngine.Game.Game)]));
+end;
+
+procedure TD3HeadlessApplication.RestoreGame(const AGame: TD3GameComposition);
+var
+  LFileName: string;
+  LFile: TD3SaveGameFile;
+begin
+  // only the map of +map: a map that the game asks for afterwards starts as a new one
+  LFileName := FLoadFile;
+  FLoadFile := '';
+  if LFileName = '' then
+    Exit;
+  LFile := TD3SaveGameFile.Create(FEnvironment.Disk, FEnvironment.DiskWriter);
+  try
+    LFile.Restore(AGame, LFileName);
+  finally
+    LFile.Free;
+  end;
+  Print(Format(SLoaded, [LFileName, AGame.Game.Time, AGame.Game.FrameNum]));
+  if FGameDigest then
+    Print(Format(SDigestRestored, [TD3GameDigest.Line(AGame.Game)]));
 end;
 
 procedure TD3HeadlessApplication.PrintSummary(const AEngine: TD3Engine);

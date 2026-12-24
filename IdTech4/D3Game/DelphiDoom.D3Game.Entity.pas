@@ -31,7 +31,8 @@ uses
   DelphiDoom.D3Game.Physics.Impact.Intf, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Types, DelphiDoom.Collision.Types,
   DelphiDoom.D3Game.Push.Intf,
   DelphiDoom.IdLib.Math.Vec4, DelphiDoom.D3Game.ActorScripts.Intf, DelphiDoom.Aas.D3.Intf, DelphiDoom.D3Sound.Intf,
-  DelphiDoom.D3Game.DamageEffect.Intf, DelphiDoom.D3Game.DamageStats.Intf, DelphiDoom.D3Game.RadiusDamage.Intf;
+  DelphiDoom.D3Game.DamageEffect.Intf, DelphiDoom.D3Game.DamageStats.Intf, DelphiDoom.D3Game.RadiusDamage.Intf,
+  DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   TD3Entity = class;
@@ -342,6 +343,20 @@ type
     ///   its health. A class that has its own spawn function calls this one first (<c>CallSpawn</c> does).
     /// </summary>
     class procedure SpawnClass(const AInstance: TD3Class); static;
+    /// <summary>
+    ///   The part of idEntity::Save that changes while the map runs: the spawn arguments, the think flags, the
+    ///   dormancy, the health, hidden, the targets, the bind and the team (as entity numbers and spawn ids), the render
+    ///   position, the shader parameters and the default physics. What the spawn function sets once (name, entityDef,
+    ///   clip model, sound) is not written: the restore of this port goes to a map populated again.
+    /// </summary>
+    class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
+    /// <summary>The restore of <c>SaveClass</c> into the entity of the same number of the populated map</summary>
+    class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
+    /// <summary>
+    ///   What of this entity the Save of its classes cannot hold yet (empty: nothing). A save of a game with such an
+    ///   entity is refused before anything is written, with this text after the class name.
+    /// </summary>
+    function UnsavedState: AnsiString; virtual;
     /// <summary>idEntity::Think: nothing here (the original runs the physics and presents the entity)</summary>
     procedure Think; virtual;
     /// <summary>idEntity::SetModel: the render model; nothing here without a renderer (idAnimatedEntity overrides)</summary>
@@ -694,6 +709,8 @@ const
   SUnknownDef = '*unknown*';
   SUnknownDamageDef = 'Unknown damageDef ''%s''' + #10;
   SShaderParmRange = 'shader parm index (%d) out of range';
+  SSaveTargetCount = 'idEntity::Restore: invalid number of targets (%d)';
+  SSavePhysics = 'idEntity::Restore: the physics of ''%s'' differ from the save';
 
 constructor TD3Entity.Create(const AWorld: ID3EntityWorld; const AEventCanceller: ID3EventCanceller);
 begin
@@ -754,6 +771,142 @@ end;
 class procedure TD3Entity.SpawnClass(const AInstance: TD3Class);
 begin
   TD3Entity(AInstance).SpawnEntity;
+end;
+
+class procedure TD3Entity.SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame);
+
+  function NumberOf(const AEntity: TD3Entity): Integer;
+  begin
+    if Assigned(AEntity) then
+      Result := AEntity.FEntityNumber
+    else
+      Result := -1;
+  end;
+
+var
+  LEntity: TD3Entity;
+  LIndex: Integer;
+  LPhysics: TObject;
+begin
+  LEntity := TD3Entity(AInstance);
+  ASave.WriteDict(LEntity.FSpawnArgs);
+  ASave.WriteInt(LEntity.FThinkFlags);
+  ASave.WriteBool(LEntity.FCinematic);
+  ASave.WriteBool(LEntity.FNeverDormant);
+  ASave.WriteBool(LEntity.FHasAwakened);
+  ASave.WriteBool(LEntity.FIsDormant);
+  ASave.WriteInt(LEntity.FDormantStart);
+  ASave.WriteInt(LEntity.FHealth);
+  ASave.WriteBool(LEntity.FTakeDamage);
+  ASave.WriteBool(LEntity.FHidden);
+  ASave.WriteInt(LEntity.FTargets.Count);
+  for LIndex := 0 to LEntity.FTargets.Count - 1 do
+    ASave.WriteInt(LEntity.FTargets[LIndex].Value);
+  ASave.WriteInt(NumberOf(LEntity.FBindMaster));
+  ASave.WriteInt(LEntity.FBindBody);
+  ASave.WriteJoint(LEntity.FBindJoint);
+  ASave.WriteBool(LEntity.FBindOrientated);
+  ASave.WriteInt(NumberOf(LEntity.FTeamMaster));
+  ASave.WriteInt(NumberOf(LEntity.FTeamChain));
+  ASave.WriteBool(LEntity.FSolidForTeam);
+  ASave.WriteBool(LEntity.FForcePhysicsUpdate);
+  ASave.WriteVec3(LEntity.FRenderOrigin);
+  ASave.WriteMat3(LEntity.FRenderAxis);
+  for LIndex := 0 to D3_MAX_SHADER_PARMS - 1 do
+    ASave.WriteFloat(LEntity.FShaderParms[LIndex]);
+  // the default physics, and whether it is the current one (a subclass saves its own)
+  ASave.WriteBool(LEntity.FPhysics = LEntity.FDefaultPhysics);
+  LPhysics := nil;
+  if Assigned(LEntity.FDefaultPhysics) then
+    LPhysics := LEntity.FDefaultPhysics as TObject;
+  ASave.WriteBool(LPhysics is TD3PhysicsStatic);
+  if LPhysics is TD3PhysicsStatic then
+    TD3PhysicsStatic(LPhysics).SaveTo(ASave);
+end;
+
+class procedure TD3Entity.RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame);
+var
+  LEntity: TD3Entity;
+
+  function EntityOf(const ANumber: Integer): TD3Entity;
+  begin
+    Result := nil;
+    if (ANumber >= 0) and Assigned(LEntity.FGame) then
+      Result := LEntity.FGame.GetEntityByNumber(ANumber);
+  end;
+
+  function PointerOf(const AValue: Integer): TD3EntityPtr;
+  var
+    LNumber: Integer;
+    LTarget: TD3Entity;
+  begin
+    // spawnId shl GENTITYNUM_BITS or number: an entity that is gone (another spawn id) is no entity
+    LNumber := AValue and (D3_MAX_GENTITIES - 1);
+    LTarget := nil;
+    if (AValue <> 0) and Assigned(LEntity.FGame) and
+      (LEntity.FGame.GetSpawnId(LNumber) = (AValue shr D3_GENTITYNUM_BITS)) then
+      LTarget := LEntity.FGame.GetEntityByNumber(LNumber);
+    Result := TD3EntityPtr.Make(LEntity.FGame, LTarget);
+  end;
+
+var
+  LIndex: Integer;
+  LCount: Integer;
+  LHidden: Boolean;
+  LCurrentDefault: Boolean;
+  LPhysics: TObject;
+begin
+  LEntity := TD3Entity(AInstance);
+  ARestore.ReadDict(LEntity.FSpawnArgs);
+  LEntity.FThinkFlags := ARestore.ReadInt;
+  LEntity.FCinematic := ARestore.ReadBool;
+  LEntity.FNeverDormant := ARestore.ReadBool;
+  LEntity.FHasAwakened := ARestore.ReadBool;
+  LEntity.FIsDormant := ARestore.ReadBool;
+  LEntity.FDormantStart := ARestore.ReadInt;
+  LEntity.FHealth := ARestore.ReadInt;
+  LEntity.FTakeDamage := ARestore.ReadBool;
+  LHidden := ARestore.ReadBool;
+  if LHidden <> LEntity.FHidden then
+    if LHidden then
+      LEntity.Hide
+    else
+      LEntity.Show;
+  LCount := ARestore.ReadInt;
+  if (LCount < 0) or (LCount > D3_MAX_GENTITIES) then
+    ARestore.Error(AnsiString(Format(SSaveTargetCount, [LCount])));
+  LEntity.FTargets.Clear;
+  for LIndex := 1 to LCount do
+    LEntity.FTargets.Add(PointerOf(ARestore.ReadInt));
+  LEntity.FBindMaster := EntityOf(ARestore.ReadInt);
+  LEntity.FBindBody := ARestore.ReadInt;
+  LEntity.FBindJoint := ARestore.ReadJoint;
+  LEntity.FBindOrientated := ARestore.ReadBool;
+  LEntity.FTeamMaster := EntityOf(ARestore.ReadInt);
+  LEntity.FTeamChain := EntityOf(ARestore.ReadInt);
+  LEntity.FSolidForTeam := ARestore.ReadBool;
+  LEntity.FForcePhysicsUpdate := ARestore.ReadBool;
+  LEntity.FRenderOrigin := ARestore.ReadVec3;
+  LEntity.FRenderAxis := ARestore.ReadMat3;
+  for LIndex := 0 to D3_MAX_SHADER_PARMS - 1 do
+    LEntity.FShaderParms[LIndex] := ARestore.ReadFloat;
+  LCurrentDefault := ARestore.ReadBool;
+  LPhysics := nil;
+  if Assigned(LEntity.FDefaultPhysics) then
+    LPhysics := LEntity.FDefaultPhysics as TObject;
+  if ARestore.ReadBool then
+  begin
+    if not (LPhysics is TD3PhysicsStatic) then
+      ARestore.Error(AnsiString(Format(SSavePhysics, [string(LEntity.FName)])));
+    TD3PhysicsStatic(LPhysics).RestoreFrom(ARestore);
+  end;
+  if LCurrentDefault and (LEntity.FPhysics <> LEntity.FDefaultPhysics) then
+    ARestore.Error(AnsiString(Format(SSavePhysics, [string(LEntity.FName)])));
+end;
+
+function TD3Entity.UnsavedState: AnsiString;
+begin
+  Result := '';
 end;
 
 procedure TD3Entity.SpawnEntity;

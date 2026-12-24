@@ -469,7 +469,18 @@ uses
   DelphiDoom.Tests.D3Host.SessionMenu in 'Source\DelphiDoom.Tests.D3Host.SessionMenu.pas',
   DelphiDoom.Tests.Doom3.ScriptedEvents in 'Source\DelphiDoom.Tests.Doom3.ScriptedEvents.pas',
   DelphiDoom.Tests.Doom3.SessionGuis in 'Source\DelphiDoom.Tests.Doom3.SessionGuis.pas',
-  DelphiDoom.Tests.D3Game.PlayerMapLoader in 'Source\DelphiDoom.Tests.D3Game.PlayerMapLoader.pas';
+  DelphiDoom.Tests.D3Game.PlayerMapLoader in 'Source\DelphiDoom.Tests.D3Game.PlayerMapLoader.pas',
+  DelphiDoom.D3Game.SaveGame.Intf in '..\IdTech4\D3Game\DelphiDoom.D3Game.SaveGame.Intf.pas',
+  DelphiDoom.D3Game.SaveGame.Types in '..\IdTech4\D3Game\DelphiDoom.D3Game.SaveGame.Types.pas',
+  DelphiDoom.D3Game.SaveGame in '..\IdTech4\D3Game\DelphiDoom.D3Game.SaveGame.pas',
+  DelphiDoom.D3Game.RestoreGame in '..\IdTech4\D3Game\DelphiDoom.D3Game.RestoreGame.pas',
+  DelphiDoom.D3Game.SaveClassTable in '..\IdTech4\D3Game\DelphiDoom.D3Game.SaveClassTable.pas',
+  DelphiDoom.D3Game.WorldSaveClasses in '..\IdTech4\D3Game\DelphiDoom.D3Game.WorldSaveClasses.pas',
+  DelphiDoom.D3Game.GameSaveGame in '..\IdTech4\D3Game\DelphiDoom.D3Game.GameSaveGame.pas',
+  DelphiDoom.Tests.D3Game.SavePlayerRig in 'Source\DelphiDoom.Tests.D3Game.SavePlayerRig.pas',
+  DelphiDoom.Tests.D3Game.GameSaveGame in 'Source\DelphiDoom.Tests.D3Game.GameSaveGame.pas',
+  DelphiDoom.Doom3.GameDigest in '..\IdTech4\Doom3\DelphiDoom.Doom3.GameDigest.pas',
+  DelphiDoom.Doom3.SaveGameFile in '..\IdTech4\Doom3\DelphiDoom.Doom3.SaveGameFile.pas';
 
 var
   Runner: ITestRunner;

@@ -34,7 +34,7 @@ uses
   DelphiDoom.D3Game.WeaponOwner.Intf, DelphiDoom.D3Game.PlayerWeapon.Intf, DelphiDoom.D3Game.PlayerView.Types,
   DelphiDoom.D3Game.WeaponView.Intf, DelphiDoom.D3Game.WeaponViewOwner.Intf,
   DelphiDoom.D3Game.Weapon.MuzzleRise, DelphiDoom.D3Game.WeaponFlashLight, DelphiDoom.D3Game.WeaponFlash.Types,
-  DelphiDoom.D3Render.Defs.Intf;
+  DelphiDoom.D3Render.Defs.Intf, DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>weaponStatus_t</summary>
@@ -111,6 +111,17 @@ type
     destructor Destroy; override;
     /// <summary>idWeapon::Spawn: the world model (an idAnimatedEntity) and the thread of the script</summary>
     class procedure SpawnClass(const AInstance: TD3Class); static;
+    /// <summary>
+    ///   idWeapon::Save of a weapon with no def (the only one that can be saved: <c>UnsavedState</c>): the world model
+    ///   (as an entity pointer), the script (its thread, isLinked, the states), the status, the hide, disabled, the
+    ///   time of the animation, allowDrop, lastAttack and the view axis of the player. The fire, the muzzle rise, the
+    ///   flash light and the view offsets are the cleared ones of a weapon with no def and are not written.
+    /// </summary>
+    class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
+    /// <summary>idWeapon::Restore over the weapon of the player spawned again</summary>
+    class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
+    /// <summary>A weapon with a def (in the hands: its script object, fire and animator) cannot be saved yet</summary>
+    function UnsavedState: AnsiString; override;
     /// <summary>idWeapon::Think: nothing, the player presents the weapon</summary>
     procedure Think; override;
     /// <summary>idWeapon::SetOwner: the weapon is <c>&lt;owner&gt;_weapon</c>, its world model <c>..._worldmodel</c></summary>
@@ -272,6 +283,9 @@ const
   SNoScriptObject = 'No ''weapon_scriptobject'' set on ''%s''.';
   SScriptObjectNotFound = 'Script object ''%s'' not found on weapon ''%s''.';
   SMissingAnim = 'missing ''%s'' animation on ''%s'' (%s)';
+  SSaveWorldModel: AnsiString = 'idWeapon::Restore: the world model is not the one of the save';
+  SSaveStatus = 'idWeapon::Restore: invalid status (%d)';
+  SUnsavedWeapon = 'the weapon in the hands (%s: its def, script object, fire and animator)';
 
   // SEC2MS is idMath::FtoiFast: round to nearest
   SEC_TO_MS: Single = 1000.0;
@@ -455,6 +469,65 @@ begin
   LWeapon.CreateFire;
   // the constructor of the original clears the weapon before the spawn: the thread did not exist then
   LWeapon.Clear;
+end;
+
+class procedure TD3Weapon.SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame);
+var
+  LWeapon: TD3Weapon;
+begin
+  LWeapon := TD3Weapon(AInstance);
+  // the world model is an entity of the save (its own state is saved by its classes)
+  ASave.WriteInt(LWeapon.FWorldModel.Value);
+  LWeapon.FScript.SaveTo(ASave);
+  ASave.WriteInt(Ord(LWeapon.FStatus));
+  ASave.WriteInt(LWeapon.FHideTime);
+  ASave.WriteFloat(LWeapon.FHideDistance);
+  ASave.WriteInt(LWeapon.FHideStartTime);
+  ASave.WriteFloat(LWeapon.FHideStart);
+  ASave.WriteFloat(LWeapon.FHideEnd);
+  ASave.WriteFloat(LWeapon.FHideOffset);
+  ASave.WriteBool(LWeapon.FHide);
+  ASave.WriteBool(LWeapon.FDisabled);
+  ASave.WriteInt(LWeapon.FAnimDoneTime);
+  ASave.WriteBool(LWeapon.FAllowDrop);
+  ASave.WriteInt(LWeapon.FLastAttack);
+  ASave.WriteMat3(LWeapon.FPlayerViewAxis);
+end;
+
+class procedure TD3Weapon.RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame);
+var
+  LWeapon: TD3Weapon;
+  LStatus: Integer;
+begin
+  LWeapon := TD3Weapon(AInstance);
+  // the player spawned again has spawned the weapon and its world model again: the same entity, or the save is not
+  // of this map
+  if ARestore.ReadInt <> LWeapon.FWorldModel.Value then
+    ARestore.Error(SSaveWorldModel);
+  LWeapon.FScript.RestoreFrom(ARestore);
+  LStatus := ARestore.ReadInt;
+  if (LStatus < Ord(Low(TD3WeaponStatus))) or (LStatus > Ord(High(TD3WeaponStatus))) then
+    ARestore.Error(AnsiString(Format(SSaveStatus, [LStatus])));
+  LWeapon.FStatus := TD3WeaponStatus(LStatus);
+  LWeapon.FHideTime := ARestore.ReadInt;
+  LWeapon.FHideDistance := ARestore.ReadFloat;
+  LWeapon.FHideStartTime := ARestore.ReadInt;
+  LWeapon.FHideStart := ARestore.ReadFloat;
+  LWeapon.FHideEnd := ARestore.ReadFloat;
+  LWeapon.FHideOffset := ARestore.ReadFloat;
+  LWeapon.FHide := ARestore.ReadBool;
+  LWeapon.FDisabled := ARestore.ReadBool;
+  LWeapon.FAnimDoneTime := ARestore.ReadInt;
+  LWeapon.FAllowDrop := ARestore.ReadBool;
+  LWeapon.FLastAttack := ARestore.ReadInt;
+  LWeapon.FPlayerViewAxis := ARestore.ReadMat3;
+end;
+
+function TD3Weapon.UnsavedState: AnsiString;
+begin
+  Result := inherited UnsavedState;
+  if (Result = '') and ((FWeaponDefName <> '') or (Assigned(FScript) and FScript.Linked)) then
+    Result := AnsiString(Format(SUnsavedWeapon, [string(FWeaponDefName)]));
 end;
 
 procedure TD3Weapon.CreateFire;

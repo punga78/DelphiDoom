@@ -108,11 +108,20 @@ la causa era in `Framework\Formati\Wad` (vedi il suo `CLAUDE.md`). Quello che re
   problema: `_tracemodel` deve essere dichiarato in un `.mtr` anche nel C++ (errore fatale), ogni altro materiale non
   dichiarato prende lo stesso testo implicito di `idMaterial`; un `$nome` senza entita' compila come def nullo;
   `reloadLanguage` e `s_restart` stampano `Unknown command` e si continua.
-- Console su schermo, il comando `quit`, `devmap`, salvataggi, dizionario della lingua, `Draw*` della console: non
-  portati (il `quit` del menu si').
-- Test: `Tests\DelphiDoom.Tests.D3Host` (`Doom3.Application` 11, `D3Game.Composition` 6, `Doom3.SessionGuis` 4,
-  `Doom3.ScriptedEvents` 11, `D3Host.SessionMenu` 17), su un disco e file in memoria; `-sound` si prova con un'uscita
-  finta che non si apre (nessuna scheda audio aperta nei test).
+- Console su schermo, il comando `quit`, `devmap`, dizionario della lingua, `Draw*` della console: non portati (il
+  `quit` del menu si'). I salvataggi della libreria del
+  gioco (`TD3GameSaveGame`, #255 T16/T23, solo alcune classi: `IdTech4\D3Game\CLAUDE.md`) sono usati dalle opzioni
+  `-savegame F file`, `-loadgame file` e `-gamedigest` (T23): `TD3SaveGameFile` (`SaveGameFile`, sul disco
+  dell'ambiente: `Disk`/`DiskWriter`), `TD3GameDigest` (`GameDigest`, FNV-1a dello stato), il restore nasce da
+  `TD3Engine.SetMapLoaded` (`TD3EngineLinks` lo chiama dopo `LoadMap`, cioe' dopo la mappa e il giocatore, prima del
+  primo fotogramma; un errore scarica la mappa). Il salvataggio di `TD3GameComposition.CreateSaveGame` registra le
+  classi di `TD3WorldSaveClasses` e trova i materiali nel catalogo della collisione. **Non ci sono** i comandi
+  `savegame`/`loadgame` della console ne' i salvataggi del menu della sessione (`D3Host`, T14: presi e ignorati): le
+  opzioni stanno nel programma. Il giro salva/carica e' provato su una mappa sintetica (`TTestDoom3Application`); su
+  `mars_city1` il salvataggio e' rifiutato (classi contate nel README).
+- Test: `Tests\DelphiDoom.Tests.D3Host` (`Doom3.Application` 20 prima dell'unione con T13/T14, `D3Game.Composition` 6,
+  `Doom3.SessionGuis` 4, `Doom3.ScriptedEvents` 11, `D3Host.SessionMenu` 17), su un disco e file in memoria; `-sound`
+  si prova con un'uscita finta che non si apre (nessuna scheda audio aperta nei test).
 - **`-events` e `-guievents` insieme** (unione di T13 e T14): non ammessi (codice 2, uso): gli eventi vengono da una
   sola sorgente. Con `-events` gli eventi passano prima dal menu della sessione (`TD3Session.ProcessEvent`: escape apre
   il menu principale, un menu attivo li prende tutti), poi, in partita, dalle associazioni dei tasti.

@@ -26,7 +26,8 @@ unit DelphiDoom.D3Game.PlayerView.Types;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Scanner.IdDict;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Scanner.IdDict,
+  DelphiDoom.D3Game.SaveGame.Intf;
 
 const
   /// <summary>LAND_DEFLECT_TIME of Player.h</summary>
@@ -153,6 +154,10 @@ type
     function GetCurrentValue(const ATime: Single): Single;
     /// <summary>idInterpolate::IsDone</summary>
     function IsDone(const ATime: Single): Boolean;
+    /// <summary>idSaveGame::WriteFloat of the six members, in the order of idInterpolate</summary>
+    procedure SaveTo(const ASave: ID3SaveGame);
+    /// <summary>The restore of <c>SaveTo</c></summary>
+    procedure RestoreFrom(const ARestore: ID3RestoreGame);
   end;
 
   /// <summary>loggedAccel_t of Player.h: a change of the moves of the usercmd and its time</summary>
@@ -295,6 +300,26 @@ end;
 function TD3ViewInterpolate.IsDone(const ATime: Single): Boolean;
 begin
   Result := ATime >= FStartTime + FDuration;
+end;
+
+procedure TD3ViewInterpolate.SaveTo(const ASave: ID3SaveGame);
+begin
+  ASave.WriteFloat(FStartTime);
+  ASave.WriteFloat(FDuration);
+  ASave.WriteFloat(FStartValue);
+  ASave.WriteFloat(FEndValue);
+  ASave.WriteFloat(FCurrentTime);
+  ASave.WriteFloat(FCurrentValue);
+end;
+
+procedure TD3ViewInterpolate.RestoreFrom(const ARestore: ID3RestoreGame);
+begin
+  FStartTime := ARestore.ReadFloat;
+  FDuration := ARestore.ReadFloat;
+  FStartValue := ARestore.ReadFloat;
+  FEndValue := ARestore.ReadFloat;
+  FCurrentTime := ARestore.ReadFloat;
+  FCurrentValue := ARestore.ReadFloat;
 end;
 
 { TD3WeaponViewOffsets }

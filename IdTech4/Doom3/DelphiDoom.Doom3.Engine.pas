@@ -22,7 +22,7 @@ unit DelphiDoom.Doom3.Engine;
 interface
 
 uses
-  DelphiDoom.Console.IdTech4.Factory, DelphiDoom.D3Host.Common, DelphiDoom.D3Host.Session,
+  System.SysUtils, DelphiDoom.Console.IdTech4.Factory, DelphiDoom.D3Host.Common, DelphiDoom.D3Host.Session,
   DelphiDoom.D3Host.KeyInput, DelphiDoom.D3Host.Lifecycle, DelphiDoom.D3Host.Input.Intf,
   DelphiDoom.D3Game.Composition, DelphiDoom.Doom3.Types, DelphiDoom.Doom3.CVars, DelphiDoom.Doom3.Files,
   DelphiDoom.Doom3.EngineLog, DelphiDoom.Doom3.EngineLinks, DelphiDoom.Doom3.EngineSteps,
@@ -96,6 +96,11 @@ type
     procedure RunFrame;
     /// <summary><c>idCommonLocal::Shutdown</c>; harmless the second time and before <c>Init</c></summary>
     procedure Shutdown;
+    /// <summary>
+    ///   What runs after every map is loaded and its player spawned, before its first frame (nil: nothing); an
+    ///   exception unloads the map and goes on to the command that loaded it
+    /// </summary>
+    procedure SetMapLoaded(const AMapLoaded: TProc<TD3GameComposition>);
     /// <summary>The session</summary>
     property Session: TD3Session read FSession;
     /// <summary>The parts of <c>idCommon</c></summary>
@@ -372,6 +377,11 @@ begin
   // a fatal error of idCommon has already done it
   if FInitialized and not FLifecycle.ShuttingDown then
     FLifecycle.Shutdown;
+end;
+
+procedure TD3Engine.SetMapLoaded(const AMapLoaded: TProc<TD3GameComposition>);
+begin
+  FLinks.SetMapLoaded(AMapLoaded);
 end;
 
 end.

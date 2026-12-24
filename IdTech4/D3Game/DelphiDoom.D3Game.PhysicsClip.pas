@@ -20,10 +20,13 @@
 {******************************************************************************}
 unit DelphiDoom.D3Game.PhysicsClip;
 
+{$I DelphiDoom.D3Game.inc}
+
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel,
+  DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
@@ -72,12 +75,25 @@ type
     function GetAbsBounds(out AMins, AMaxs: TIdVec3): Boolean;
     /// <summary>The game's clip this physics links its model into; nil when the game has no clipping.</summary>
     property Clip: TD3Clip read FClip;
+    /// <summary>
+    ///   The part of the clip model a save holds: whether there is one, its contents and whether it is enabled (the
+    ///   model itself is the one of the spawn)
+    /// </summary>
+    procedure SaveTo(const ASave: ID3SaveGame);
+    /// <summary>
+    ///   The restore of <c>SaveTo</c> over the clip model of the spawn; an error if one of the two has a model and the
+    ///   other has none. The model is linked by the physics.
+    /// </summary>
+    procedure RestoreFrom(const ARestore: ID3RestoreGame);
   end;
 
 implementation
 
 uses
   DelphiDoom.D3Game.ClipConvert;
+
+const
+  SSaveClipModel: AnsiString = 'idPhysics::Restore: the clip model of the entity is not the one of the save';
 
 constructor TD3PhysicsClip.Create(const AClip: TD3Clip; const ASelf: TObject);
 begin
@@ -173,6 +189,29 @@ begin
     AMins := TD3ClipConvert.ToId(FClipModel.AbsBounds.Mins);
     AMaxs := TD3ClipConvert.ToId(FClipModel.AbsBounds.Maxs);
   end;
+end;
+
+procedure TD3PhysicsClip.SaveTo(const ASave: ID3SaveGame);
+begin
+  // the part of idSaveGame::WriteClipModel that changes while the map runs: the model is the one of the spawn
+  ASave.WriteBool(Assigned(FClipModel));
+  if not Assigned(FClipModel) then
+    Exit;
+  ASave.WriteInt(FClipModel.Contents);
+  ASave.WriteBool(FClipModel.IsEnabled);
+end;
+
+procedure TD3PhysicsClip.RestoreFrom(const ARestore: ID3RestoreGame);
+begin
+  if ARestore.ReadBool <> Assigned(FClipModel) then
+    ARestore.Error(SSaveClipModel);
+  if not Assigned(FClipModel) then
+    Exit;
+  FClipModel.Contents := ARestore.ReadInt;
+  if ARestore.ReadBool then
+    FClipModel.Enable
+  else
+    FClipModel.Disable;
 end;
 
 end.

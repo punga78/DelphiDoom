@@ -1,0 +1,20 @@
+# idSaveGame::WriteDict and idRestoreGame::ReadDict: the order of the pairs after a key is set again and one is deleted, a NULL
+# dictionary (-1), and the read of a -1 that leaves the dictionary as it was
+save
+dict
+dictset classname func_door
+dictset name door1
+dictset origin 0 0 64
+dictset speed 100
+dictset name door2
+dictdel origin
+dictset empty
+dict
+nulldict
+dictclear
+dictset kept value
+dump
+restore
+rdict
+rdict
+rdict
