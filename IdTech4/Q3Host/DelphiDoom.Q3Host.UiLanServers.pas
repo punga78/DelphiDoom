@@ -23,33 +23,19 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.Q3Host.Client.Types, DelphiDoom.Q3Host.Client.Intf, DelphiDoom.Q3Host.UiNetAddress,
-  DelphiDoom.Q3Host.UiPingList;
+  DelphiDoom.Q3Host.UiPingList, DelphiDoom.Q3Host.UiLanServers.Types, DelphiDoom.Q3Host.ServerCache.Intf;
 
 type
-  /// <summary>serverInfo_t of client.h (the strings are 32 characters with the terminator)</summary>
-  TQ3LanServer = record
-    Address: TQ3NetAddress;
-    HostName: AnsiString;
-    MapName: AnsiString;
-    Game: AnsiString;
-    NetType: Integer;
-    GameType: Integer;
-    Clients: Integer;
-    MaxClients: Integer;
-    MinPing: Integer;
-    MaxPing: Integer;
-    Ping: Integer;
-    Visible: Boolean;
-    PunkBuster: Integer;
-  end;
+  /// <summary>serverInfo_t of client.h</summary>
+  TQ3LanServer = DelphiDoom.Q3Host.UiLanServers.Types.TQ3LanServer;
 
   /// <summary>
   ///   cls.localServers, mplayerServers, globalServers and favoriteServers with the LAN_* calls of the menus. The
   ///   servers are filled by the one that talks to the network (ClearLocalServers, AddLocalReply, StartPing,
   ///   PingAnswered) or by SetServer. Only UpdateVisiblePings sends, through the sender the network gives
   ///   (UseGetInfo); without a ping list the queue is always empty.
-  ///   No server status ever arrives; the cache file servercache.dat is not read or written (LoadCachedServers
-  ///   finds it absent: every count goes to 0)
+  ///   No server status ever arrives; the cache file servercache.dat is read and written through the store given to
+  ///   the constructor (without one LoadCachedServers finds it absent: every count goes to 0)
   /// </summary>
   // stile-ok: S05 record di una riga delle liste, usato solo da questa classe
   TQ3LanServers = class(TInterfacedObject, IQ3HostLan)
@@ -62,14 +48,18 @@ type
     FGlobalAddressCount: Integer;
     FMasterNum: Integer;
     FPingUpdateSource: Integer;
+    FStore: IQ3ServerCacheStore;
     procedure InitServerInfo(var AServer: TQ3LanServer; const AAddress: TQ3ServerAddress);
     function GetGlobalAddress(AIndex: Integer): TQ3ServerAddress;
     function Capacity(ASource: Integer): Integer;
     procedure SetInfoByAddress(const AAddress: TQ3NetAddress; const AInfo: AnsiString; APing: Integer);
     function Slot(ASource, AIndex: Integer): Integer;
   public
-    /// <summary>APings is the ping queue, which the list takes and frees (nil: no queue)</summary>
-    constructor Create(const APings: TQ3PingList = nil);
+    /// <summary>
+    ///   APings is the ping queue, which the list takes and frees (nil: no queue); AStore is the file of
+    ///   LoadCachedServers and SaveCachedServers (nil: none)
+    /// </summary>
+    constructor Create(const APings: TQ3PingList = nil; const AStore: IQ3ServerCacheStore = nil);
     destructor Destroy; override;
     /// <summary>CL_LocalServers_f: the local list is emptied (the visibility of the slots stays)</summary>
     procedure ClearLocalServers;
@@ -149,7 +139,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Net.Q3.InfoString, DelphiDoom.Q3Host.Types;
+  DelphiDoom.Net.Q3.InfoString, DelphiDoom.Q3Host.Types, DelphiDoom.Q3Host.ServerCache.Codec;
 
 resourcestring
   SBadServerSlot = 'The server slot %d of the list %d does not exist';
@@ -194,12 +184,13 @@ end;
 
 { TQ3LanServers }
 
-constructor TQ3LanServers.Create(const APings: TQ3PingList);
+constructor TQ3LanServers.Create(const APings: TQ3PingList; const AStore: IQ3ServerCacheStore);
 var
   LSource: Integer;
 begin
   inherited Create;
   FPings := APings;
+  FStore := AStore;
   for LSource := Q3_AS_LOCAL to Q3_AS_FAVORITES do
     SetLength(FLists[LSource], Capacity(LSource));
 end;
@@ -421,19 +412,39 @@ begin
   FCounts[ASource] := ACount;
 end;
 
+// LAN_LoadCachedServers: the counts go to 0 first; the local list is not touched
 procedure TQ3LanServers.LoadCachedServers;
+var
+  LData: TBytes;
+  LContent: TQ3ServerCacheContent;
 begin
-  // the cache file is not there: cls.numglobalservers = cls.nummplayerservers = cls.numfavoriteservers = 0 (the
-  // local list is not touched)
   FCounts[Q3_AS_GLOBAL] := 0;
   FCounts[Q3_AS_MPLAYER] := 0;
   FCounts[Q3_AS_FAVORITES] := 0;
   FGlobalAddressCount := 0;
+  if not Assigned(FStore) or not FStore.TryRead(LData) or not TQ3ServerCacheCodec.TryDecode(LData, LContent) then
+    Exit;
+  FLists[Q3_AS_GLOBAL] := LContent.Global;
+  FLists[Q3_AS_MPLAYER] := LContent.MPlayer;
+  FLists[Q3_AS_FAVORITES] := LContent.Favorites;
+  FCounts[Q3_AS_GLOBAL] := LContent.GlobalCount;
+  FCounts[Q3_AS_MPLAYER] := LContent.MPlayerCount;
+  FCounts[Q3_AS_FAVORITES] := LContent.FavoriteCount;
 end;
 
 procedure TQ3LanServers.SaveCachedServers;
+var
+  LContent: TQ3ServerCacheContent;
 begin
-  // nothing is written: the host has no file for the cache of the server lists
+  if not Assigned(FStore) then
+    Exit;
+  LContent.GlobalCount := FCounts[Q3_AS_GLOBAL];
+  LContent.MPlayerCount := FCounts[Q3_AS_MPLAYER];
+  LContent.FavoriteCount := FCounts[Q3_AS_FAVORITES];
+  LContent.Global := FLists[Q3_AS_GLOBAL];
+  LContent.MPlayer := FLists[Q3_AS_MPLAYER];
+  LContent.Favorites := FLists[Q3_AS_FAVORITES];
+  FStore.Write(TQ3ServerCacheCodec.Encode(LContent));
 end;
 
 function TQ3LanServers.AddServer(ASource: Integer; const AName, AAddress: AnsiString): Integer;

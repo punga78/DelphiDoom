@@ -66,6 +66,8 @@ type
     procedure AddBot;
     procedure MapRestart;
     procedure ClientKick;
+    procedure SectorList;
+    procedure KillServer;
     procedure ForwardToServer(const AName: AnsiString);
     procedure Disconnect;
     procedure StartMap(ASinglePlayer: Boolean);
@@ -127,6 +129,8 @@ begin
   ACommands.AddCommand('addbot', AddBot);
   ACommands.AddCommand('map_restart', MapRestart);
   ACommands.AddCommand('clientkick', ClientKick);
+  ACommands.AddCommand('sectorlist', SectorList);
+  ACommands.AddCommand('killserver', KillServer);
   ACommands.AddCommand('disconnect', Disconnect);
 end;
 
@@ -251,6 +255,17 @@ end;
 procedure TQ3LocalGame.ClientKick;
 begin
   ForwardToServer('clientkick');
+end;
+
+// the C has one console: these two of the server are typed in the window too
+procedure TQ3LocalGame.SectorList;
+begin
+  ForwardToServer('sectorlist');
+end;
+
+procedure TQ3LocalGame.KillServer;
+begin
+  ForwardToServer('killserver');
 end;
 
 procedure TQ3LocalGame.ForwardToServer(const AName: AnsiString);

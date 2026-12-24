@@ -1,0 +1,599 @@
+> password -
+> time 100
+> rcon rcon x status
+> time 600
+> rcon rcon x status
+print: Bad rcon from 10.0.0.9:1234:\nstatus\n
+oob 10.0.0.9:1234 print\nNo rconpassword set on the server.\n
+> time 900
+> rcon rcon x status
+> time 1100
+> rcon rcon
+print: Bad rcon from 10.0.0.9:1234:\n\n
+oob 10.0.0.9:1234 print\nNo rconpassword set on the server.\n
+> password secret
+> time 2000
+> rcon rcon wrong status
+print: Bad rcon from 10.0.0.9:1234:\nstatus\n
+oob 10.0.0.9:1234 print\nBad rconpassword.\n
+> time 3000
+> rcon rcon Secret status
+print: Bad rcon from 10.0.0.9:1234:\nstatus\n
+oob 10.0.0.9:1234 print\nBad rconpassword.\n
+> time 4000
+> output 1 hello\x5cn
+> rcon rcon secret status
+print: Rcon from 10.0.0.9:1234:\nstatus\n
+execute: status
+oob 10.0.0.9:1234 print\nhello\n
+> time 5000
+> rcon rcon secret    say   one  "two   three"  
+print: Rcon from 10.0.0.9:1234:\nsay\n
+execute: say   one  "two   three"  
+oob 10.0.0.9:1234 print\nhello\n
+> time 6000
+> output 0
+> rcon RCON secret map oa_dm1
+print: Rcon from 10.0.0.9:1234:\nmap\n
+execute: map oa_dm1
+oob 10.0.0.9:1234 print\n
+> time 7000
+> rcon rcon secret
+print: Rcon from 10.0.0.9:1234:\n\n
+execute: 
+oob 10.0.0.9:1234 print\n
+> time 8000
+> output 30 0123456789012345678901234567890123456789012345678901234567890\x5cn
+> rcon rcon secret status
+print: Rcon from 10.0.0.9:1234:\nstatus\n
+execute: status
+oob 10.0.0.9:1234 print\n0123456789012345678901234567890123456789012345678901234567890\n0123456789012345678901234567890123456789012345678901234567890\n0123456789012345678901234567890123456789012345678901234567890\n0123456789012345678901234567890123456789012345678901234567890\n0123456789012345678901234567890123456789012345678901234567890\n0123456789012345678901234567890123456789012345678901234567890\n0123456789012345678901234567890123456789012345678901234567890\n0123456789012345678901234567890123456789012345678901234567890\n0123456789012345678901234567890123456789012345678901234567890\n0123456789012345678901234567890123456789012345678901234567890\n0123456789012345678901234567890123456789012345678901234567890\n0123456789012345678901234567890123456789012345678901234567890\n0123456789012345678901234567890123456789012345678901234567890\n0123456789012345678901234567890123456789012345678901234567890\n0123456789012345678901234567890123456789012345678901234567890\n0123456789012345678901234567890123456789012345678901234567890\n
+oob 10.0.0.9:1234 print\n0123456789012345678901234567890123456789012345678901234567890\n0123456789012345678901234567890123456789012345678901234567890\n0123456789012345678901234567890123456789012345678901234567890\n0123456789012345678901234567890123456789012345678901234567890\n0123456789012345678901234567890123456789012345678901234567890\n0123456789012345678901234567890123456789012345678901234567890\n0123456789012345678901234567890123456789012345678901234567890\n0123456789012345678901234567890123456789012345678901234567890\n0123456789012345678901234567890123456789012345678901234567890\n0123456789012345678901234567890123456789012345678901234567890\n0123456789012345678901234567890123456789012345678901234567890\n0123456789012345678901234567890123456789012345678901234567890\n0123456789012345678901234567890123456789012345678901234567890\n0123456789012345678901234567890123456789012345678901234567890\n
+> time 9000
+> output 1 abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz\x5cn
+> rcon rcon secret status
+print: Rcon from 10.0.0.9:1234:\nstatus\n
+execute: status
+oob 10.0.0.9:1234 print\n
+oob 10.0.0.9:1234 print\nabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrs
+> running 0
+> cmd status
+print: Server is not running.\n
+> cmd kick a
+print: Server is not running.\n
+> cmd clientkick 0
+print: Server is not running.\n
+> cmd dumpuser a
+print: Server is not running.\n
+> cmd say hello
+print: Server is not running.\n
+> running 1
+> maxclients 8
+> mapname oa_dm1
+> cmd status
+print: map: oa_dm1\n
+print: num score ping name            lastmsg address               qport rate\n
+print: --- ----- ---- --------------- ------- --------------------- ----- -----\n
+print: \n
+> client 0 4 12 48 1111 25000 900 loopback Player
+> client 1 4 -3 12000 0 16384 100 bot ^1Red ^7Sarge
+> client 2 2 0 0 65535 3000 5000 10.1.2.3:27960 a very long name of a player 123
+> client 3 1 7 0 2 90000 -4 192.168.100.200:65535 
+> client 5 3 100000 5 3 1000 10000 1.2.3.4:5 Name With Spaces
+> client 9 4 0 0 0 0 0 bot Hidden
+> time 10000
+> cmd status
+print: map: oa_dm1\n
+print: num score ping name            lastmsg address               qport rate\n
+print: --- ----- ---- --------------- ------- --------------------- ----- -----\n
+print:   0 
+print:    12 
+print:   48 
+print: Player
+print: ^7
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:    9100 
+print: loopback
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  1111
+print:  25000
+print: \n
+print:   1 
+print:    -3 
+print: 9999 
+print: ^1Red ^7Sarge
+print: ^7
+print:  
+print:  
+print:  
+print:    9900 
+print: bot
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:     0
+print:  16384
+print: \n
+print:   2 
+print:     0 
+print: CNCT 
+print: a very long name of a player 12
+print: ^7
+print:    5000 
+print: 10.1.2.3:27960
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print: 65535
+print:   3000
+print: \n
+print:   3 
+print:     7 
+print: ZMBI 
+print: 
+print: ^7
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:   10004 
+print: 192.168.100.200:65535
+print:  
+print:     2
+print:  90000
+print: \n
+print:   5 
+print: 100000 
+print:    5 
+print: Name With Spaces
+print: ^7
+print:       0 
+print: 1.2.3.4:5
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:     3
+print:   1000
+print: \n
+print: \n
+> cmd kick
+print: Usage: kick <player name>\nkick all = kick everyone\nkick allbots = kick all bots\n
+> cmd kick a b
+print: Usage: kick <player name>\nkick all = kick everyone\nkick allbots = kick all bots\n
+> cmd kick nobody
+print: Player nobody is not on the server\n
+> cmd kick player
+command -1 print "Cannot kick host player\n"
+> cmd kick "red sarge"
+drop 1 was kicked
+> cmd kick ^1RED ^7SARGE
+print: Usage: kick <player name>\nkick all = kick everyone\nkick allbots = kick all bots\n
+> cmd kick "^1red ^7sarge"
+drop 1 was kicked
+> cmd kick "Name With Spaces"
+drop 5 was kicked
+> cmd kick all
+print: Player all is not on the server\n
+drop 1 was kicked
+drop 2 was kicked
+drop 3 was kicked
+drop 5 was kicked
+> cmd status
+print: map: oa_dm1\n
+print: num score ping name            lastmsg address               qport rate\n
+print: --- ----- ---- --------------- ------- --------------------- ----- -----\n
+print:   0 
+print:    12 
+print:   48 
+print: Player
+print: ^7
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:    9100 
+print: loopback
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  1111
+print:  25000
+print: \n
+print:   1 
+print:    -3 
+print: ZMBI 
+print: ^1Red ^7Sarge
+print: ^7
+print:  
+print:  
+print:  
+print:       0 
+print: bot
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:     0
+print:  16384
+print: \n
+print:   2 
+print:     0 
+print: ZMBI 
+print: a very long name of a player 12
+print: ^7
+print:       0 
+print: 10.1.2.3:27960
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print: 65535
+print:   3000
+print: \n
+print:   3 
+print:     7 
+print: ZMBI 
+print: 
+print: ^7
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:       0 
+print: 192.168.100.200:65535
+print:  
+print:     2
+print:  90000
+print: \n
+print:   5 
+print: 100000 
+print: ZMBI 
+print: Name With Spaces
+print: ^7
+print:       0 
+print: 1.2.3.4:5
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:     3
+print:   1000
+print: \n
+print: \n
+> client 1 4 0 0 0 16384 100 bot Sarge
+> client 2 4 0 0 5 3000 5000 10.1.2.3:27960 Human
+> cmd kick allbots
+print: Player allbots is not on the server\n
+drop 1 was kicked
+> cmd status
+print: map: oa_dm1\n
+print: num score ping name            lastmsg address               qport rate\n
+print: --- ----- ---- --------------- ------- --------------------- ----- -----\n
+print:   0 
+print:    12 
+print:   48 
+print: Player
+print: ^7
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:    9100 
+print: loopback
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  1111
+print:  25000
+print: \n
+print:   1 
+print:     0 
+print: ZMBI 
+print: Sarge
+print: ^7
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:       0 
+print: bot
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:     0
+print:  16384
+print: \n
+print:   2 
+print:     0 
+print:    0 
+print: Human
+print: ^7
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:    5000 
+print: 10.1.2.3:27960
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:     5
+print:   3000
+print: \n
+print:   3 
+print:     7 
+print: ZMBI 
+print: 
+print: ^7
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:       0 
+print: 192.168.100.200:65535
+print:  
+print:     2
+print:  90000
+print: \n
+print:   5 
+print: 100000 
+print: ZMBI 
+print: Name With Spaces
+print: ^7
+print:       0 
+print: 1.2.3.4:5
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:  
+print:     3
+print:   1000
+print: \n
+print: \n
+> client 1 4 0 0 0 16384 100 bot all
+> cmd kick all
+drop 1 was kicked
+> cmd clientkick
+print: Usage: kicknum <client number>\n
+> cmd clientkick x1
+print: Bad slot number: x1\n
+> cmd clientkick 8
+print: Bad client slot: 8\n
+> cmd clientkick 7
+print: Client 7 is not active\n
+> cmd clientkick 0
+command -1 print "Cannot kick host player\n"
+> cmd clientkick 2
+drop 2 was kicked
+> cmd say
+> cmd say hello there
+command -1 chat "console: hello there\n"
+> cmd say "quoted text"
+command -1 chat "console: quoted text\n"
+> cmd say two "words here" end
+command -1 chat "console: two words here end\n"
+> serverinfo \x5c\x5csv_hostname\x5c\x5cnoname\x5c\x5ca_key_that_is_longer_than_twenty\x5c\x5cvalue\x5c\x5cdmflags\x5c\x5c0
+> systeminfo \x5c\x5csv_serverid\x5c\x5c123\x5c\x5csv_cheats
+> cmd serverinfo
+print: Server info settings:\n
+print: sv_hostname         
+print: noname\n
+print: a_key_that_is_longer_than_twenty
+print: value\n
+print: dmflags             
+print: 0\n
+> cmd systeminfo
+print: System info settings:\n
+print: sv_serverid         
+print: 123\n
+print: sv_cheats           
+print: MISSING VALUE\n
+> userinfo 0 \x5c\x5cname\x5c\x5cPlayer\x5c\x5crate\x5c\x5c25000\x5c\x5cempty\x5c\x5c
+> cmd dumpuser
+print: Usage: info <userid>\n
+> cmd dumpuser nobody
+print: Player nobody is not on the server\n
+> cmd dumpuser Player
+print: userinfo\n
+print: --------\n
+print: name                
+print: Player\n
+print: rate                
+print: 25000\n
+print: empty               
+print: \n

@@ -10,6 +10,8 @@ program DelphiDoom.Tests.Quake3;
 
 {$APPTYPE CONSOLE}
 {$STRONGLINKTYPES ON}
+// the programs of the tests do not give all their memory back: the whole suite comes to about 2 GB
+{$SETPEFLAGS $20}  // IMAGE_FILE_LARGE_ADDRESS_AWARE
 
 uses
   DelphiDoom.Tests.Shared.GuardedMemory in 'Source\DelphiDoom.Tests.Shared.GuardedMemory.pas',
@@ -78,6 +80,7 @@ uses
   DelphiDoom.Tests.Q3Host.HttpFake in 'Source\DelphiDoom.Tests.Q3Host.HttpFake.pas',
   DelphiDoom.Tests.Quake3.NetLinks in 'Source\DelphiDoom.Tests.Quake3.NetLinks.pas',
   DelphiDoom.Tests.Quake3.MasterResolver in 'Source\DelphiDoom.Tests.Quake3.MasterResolver.pas',
+  DelphiDoom.Tests.Quake3.Operator in 'Source\DelphiDoom.Tests.Quake3.Operator.pas',
   DelphiDoom.Tests.Quake3.NetPlay in 'Source\DelphiDoom.Tests.Quake3.NetPlay.pas',
   DelphiDoom.Tests.Quake3.Udp6Fake in 'Source\DelphiDoom.Tests.Quake3.Udp6Fake.pas',
   DelphiDoom.Tests.Quake3.NetIpv6 in 'Source\DelphiDoom.Tests.Quake3.NetIpv6.pas',

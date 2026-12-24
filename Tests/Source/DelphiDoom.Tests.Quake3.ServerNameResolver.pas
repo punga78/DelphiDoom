@@ -49,6 +49,8 @@ type
     [Test]
     procedure UnNomeSconosciutoDovrebbeDareFalso;
     [Test]
+    procedure UnaPortaOltre65535NonDovrebbeEssereTroncata;
+    [Test]
     procedure IlResolverDelBattitoNonDovrebbeChiedereUnNumeroIpv6AllaReteIpv4;
     [Test]
     procedure IlResolverIpv6DelMasterDovrebbeTogliereLaPortaDalNome;
@@ -123,6 +125,19 @@ begin
   FResolver := TQ3ServerNameResolver.Create(FUdpIntf, nil);
   Assert.IsFalse(FResolver.TryResolve('six.test', LAddress));
   Assert.AreEqual<Integer>(Ord(naxBad), LAddress.AddressType);
+end;
+
+procedure TTestQ3ServerNameResolver.UnaPortaOltre65535NonDovrebbeEssereTroncata;
+var
+  LAddress: TQ3NetAddressEx;
+begin
+  FUdp.Add('server.test', 10, 0, 0, 8);
+  Assert.IsFalse(FResolver.TryResolve('server.test:65536', LAddress));
+  Assert.AreEqual<Integer>(Ord(naxBad), LAddress.AddressType);
+  Assert.IsFalse(FResolver.TryResolve('server.test:93496', LAddress));
+  Assert.IsFalse(FResolver.TryResolve('server.test:-1', LAddress));
+  Assert.IsFalse(FResolver.TryResolve('[::1]:93496', LAddress));
+  Expect('server.test:65535', '10.0.0.8:65535');
 end;
 
 procedure TTestQ3ServerNameResolver.UnNumeroIpv6NonDovrebbeChiedereNullaAllaReteIpv4;

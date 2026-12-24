@@ -74,6 +74,9 @@ begin
     LHost := Copy(AServerName, 1, LColon - 1);
     LPort := StrToIntDef(Copy(AServerName, LColon + 1, MaxInt), PORT_SERVER);
   end;
+  // the C cuts the number to 16 bits and reaches another port: here it is no address
+  if (LPort < 0) or (LPort > High(Word)) then
+    Exit(False);
   if not FUdp.Resolve(LHost, LAddress) then
     Exit(TryIp6Name(LHost, Word(LPort), AAddress));
   AAddress.AddressType := Ord(naxIp);

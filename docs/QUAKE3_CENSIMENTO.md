@@ -295,3 +295,7 @@ Le voci 5, 6 e 7 dell'elenco del par. 23 sono fatte, con il difetto della tabell
 ### Aggiornamento 2026-12-24: residui IPv6 senza rete
 
 `connect` per nome con risoluzione IPv6 (preferenza IPv4, scelta del port), heartbeat alle due famiglie di ogni master e ripiego di `globalservers` sul `getservers` IPv4; heartbeat, `getservers`/`getserversExt` e `connect` provati su socket veri di loopback (127.0.0.1 e ::1) con un master finto sulla porta 27950. Resta: `flatline`, LAN multicast IPv6, server IPv6 nei menu, master vero e rete tra macchine (M1); nessun sorgente di ioquake3 per il confronto. Dettaglio: `IdTech4\Q3Host\CLAUDE.md`.
+
+### Aggiornamento 2026-12-24: rcon e comandi dell'operatore
+
+`rcon` (server e client), `status` con la tabella, `kick` per nome/`all`/`allbots`, `serverinfo`, `systeminfo`, `dumpuser`, `say`, `devmap`, `spmap`, `spdevmap`: fatti, con parita' sul C vero (`Tools\Verifica\254\admingen.c`) e prova tra due programmi in memoria (`Tests.Quake3.Operator`). Corretti tre difetti del server: slot liberati non riusati dai bot, bot senza nome, `map` che cacciava i bot. Fatti anche `sectorlist` e `killserver` (il server si ricrea dopo il giro dei comandi), `rconAddress` IPv6, `servercache.dat` (oracolo `cachegen.c`) e il client che segue l'`fs_game` del server. Restano di `sv_ccmds.c`: `banUser`/`banClient` (server di autorizzazione spento). Non provato: rcon tra due macchine e da o verso un OpenArena vero (M1).

@@ -37,7 +37,7 @@ type
     FApi: TQ3FakeGlApi;
     function OpenArenaFolder: string;
     procedure MakeMod(const AProgram: string);
-    procedure CreateBoth;
+    procedure CreateBoth(AServerOnMod: Boolean = True);
     procedure Step(AFrames: Integer);
     procedure StepUntilPlaying;
     function Both: string;
@@ -53,6 +53,10 @@ type
     procedure UnModSenzaDefaultCfgNonDovrebbeEssereUnProblemaColGiocoDiBase;
     [Test]
     procedure IlQ3configDelModDovrebbeEssereLettoPrimaDiEssereRiscritto;
+    [Test]
+    procedure IlClientDovrebbeSeguireLaModDelServerAllaConnessione;
+    [Test]
+    procedure IlClientSuUnaModDovrebbeTornareAllaBaseColServerDiBase;
   end;
 
 implementation
@@ -119,15 +123,18 @@ begin
   TFile.WriteAllText(TPath.Combine(LFolder, 'q3config.cfg'), 'seta ddtestmod_marker 7'#10, TEncoding.ASCII);
 end;
 
-procedure TTestQ3NetGameFolder.CreateBoth;
+procedure TTestQ3NetGameFolder.CreateBoth(AServerOnMod: Boolean);
 var
-  LFolder, LError: string;
+  LFolder, LError, LGame: string;
   LOptions: TQ3ProgramOptions;
   LScreen: IQ3Screen;
 begin
   LFolder := OpenArenaFolder;
+  LGame := '';
+  if AServerOnMod then
+    LGame := MOD_NAME;
   Assert.IsTrue(TQ3CommandLine.Parse(['-fs_homepath', TPath.Combine(FHome, '1'), '-fs_basepath', LFolder,
-    '-fs_game', MOD_NAME, '-noclient', '-listen', '+set', 'g_gametype', '0', '+map', 'oa_dm1'], LOptions, LError),
+    '-fs_game', LGame, '-noclient', '-listen', '+set', 'g_gametype', '0', '+map', 'oa_dm1'], LOptions, LError),
     LError);
   FServer := TQuake3Factory.CreateDedicatedServer(LOptions, TQ3ClockAdapter.Create(FClock),
     procedure(AText: string)
@@ -288,6 +295,41 @@ begin
   LText := TFile.ReadAllText(LConfig, TEncoding.ASCII);
   Assert.Contains(LText, 'seta ddtestmod_marker "7"', LText);
   Assert.Contains(LText, 'seta cl_maxpackets "31"', LText);
+end;
+
+procedure TTestQ3NetGameFolder.IlClientDovrebbeSeguireLaModDelServerAllaConnessione;
+begin
+  MakeMod('1');
+  MakeMod('2');
+  CreateBoth;
+  Step(10);
+  Assert.IsFalse(ClientReads('ddtestmod/hello.txt'), 'the client starts on the base game');
+  FClient.Parts.ClientConsole.Buffer.AddText('connect 10.0.0.1'#10);
+  StepUntilPlaying;
+  Step(10);
+  Assert.IsFalse(FClient.Parts.RestartRequested, Both);
+  Assert.AreEqual(MOD_NAME, string(FClient.Parts.ClientConsole.CVars.VariableString('fs_game')), Both);
+  Assert.IsTrue(ClientReads('ddtestmod/hello.txt'), 'the pak of the mod: ' + Both);
+  Assert.IsTrue(FClient.Parts.ClientUi.IsRunning);
+  Assert.IsTrue(FServer.Parts.Server.ClientPhase[0] = TQ3ServerClientPhase.Active, Both);
+  // exec q3config.cfg of FS_Restart: the one of the mod
+  Assert.AreEqual<Integer>(7, FClient.Parts.ClientConsole.CVars.VariableIntegerValue('ddtestmod_marker'), Both);
+end;
+
+procedure TTestQ3NetGameFolder.IlClientSuUnaModDovrebbeTornareAllaBaseColServerDiBase;
+begin
+  MakeMod('2');
+  CreateBoth(False);
+  Step(10);
+  FClient.Parts.ClientConsole.Buffer.AddText('set fs_game ' + MOD_NAME + #10'vid_restart'#10);
+  Step(10);
+  Assert.IsTrue(ClientReads('ddtestmod/hello.txt'), Both);
+  FClient.Parts.ClientConsole.Buffer.AddText('connect 10.0.0.1'#10);
+  StepUntilPlaying;
+  Step(10);
+  Assert.AreEqual('', string(FClient.Parts.ClientConsole.CVars.VariableString('fs_game')), Both);
+  Assert.IsFalse(ClientReads('ddtestmod/hello.txt'), Both);
+  Assert.IsTrue(FServer.Parts.Server.ClientPhase[0] = TQ3ServerClientPhase.Active, Both);
 end;
 
 end.

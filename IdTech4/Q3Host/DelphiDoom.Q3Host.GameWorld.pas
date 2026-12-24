@@ -15,6 +15,7 @@
 {$Q-}
 {$R-}
 unit DelphiDoom.Q3Host.GameWorld;
+{$I DelphiDoom.Q3Host.inc}
 
 // Overflow and range checks are off: addresses and counters are 32 bit words, as in the C.
 
@@ -127,6 +128,11 @@ type
     property EntityCount: Integer read FEntityCount;
     /// <summary>SV_ClearWorld: the sector tree of the map; also done by itself when the map changed</summary>
     procedure ClearWorld;
+    /// <summary>
+    ///   SV_SectorList_f: the entities linked in each of the AREA_NODES sectors of the world tree (all zero before
+    ///   the first level)
+    /// </summary>
+    function SectorEntityCounts: TArray<Integer>;
     /// <summary>SV_LinkEntity</summary>
     procedure LinkEntity(const AMemory: IQvmMemory; AAddress: Integer);
     /// <summary>SV_UnlinkEntity</summary>
@@ -337,6 +343,22 @@ begin
   Model.ModelBounds(Model.InlineModel(0), LMins, LMaxs);
   CreateSector(0, LMins, LMaxs);
   FBuiltFor := Model;
+end;
+
+function TQ3GameWorld.SectorEntityCounts: TArray<Integer>;
+var
+  LSector, LEntity: Integer;
+begin
+  SetLength(Result, AREA_NODES);
+  for LSector := 0 to FSectorCount - 1 do
+  begin
+    LEntity := FSectors[LSector].FirstEntity;
+    while LEntity >= 0 do
+    begin
+      Inc(Result[LSector]);
+      LEntity := FSv[LEntity].NextInSector;
+    end;
+  end;
 end;
 
 procedure TQ3GameWorld.EnsureWorld;

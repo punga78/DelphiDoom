@@ -184,3 +184,11 @@ Collega `TQ3NetAddressEx` e i socket doppi **senza cambiare `TQ3NetAddress`** (2
 - **Difetti trovati e corretti** (ognuno con un test che falliva): il resolver IPv4 del battito chiedeva `fd00` per il master `fd00::9` (richiesta DNS senza senso e cvar cancellata); il resolver IPv6 passava a `getaddrinfo` il nome con la porta (`nome:27950`, `[::1]:27950`); un master con indirizzo IPv6 non raggiungibile (macchina senza IPv6) lasciava `globalservers` senza richiesta: ora ripiega sul `getservers` IPv4 (`TQ3MasterAddressSend` rende `Boolean`; tipi in `Q3Host.MasterAddress.Types`). Il ripiego non scatta se il socket si apre e la rete perde il datagramma.
 - **Prove** su socket veri, solo 127.0.0.1 e ::1: `Tests.Quake3.NetMaster` (3) con `LoopbackMaster` sulla porta 27950 (fissa nel programma: il test si ignora se e' occupata): battito, `getinfo`/`infoResponse` tra master e server, `getservers`/`getserversExt` del client, lista, `connect` al server elencato e partita, due battiti alla chiusura. In memoria: `NetIpv6` (+2), `ServerNameResolver` (11).
 - **Non fatto / non provato**: `flatline`, multicast LAN IPv6, server IPv6 nelle liste dei menu, `net_ip6`/`net_port6`, master vero, `getaddrinfo` per un nome che chieda un DNS.
+
+## rcon e comandi dell'operatore (issue #254)
+
+`PrintRedirect`, `RemoteConsole`, `ServerAdmin` (adattatore di `TQ3Server`), `OperatorCommands` (con i rispettivi `.Intf`). Le stampe dei comandi sono spezzate come le chiamate a `Com_Printf` del C (conta per i datagrammi di rcon): non riunirle. Golden `admin.golden.txt` del C vero (`build-admin.sh`, linguaggio dei casi in testa ad `admingen.c`). Difetti del C conservati: `kick all` stampa prima `Player all is not on the server`; un `rcon` nei primi 500 ms dall'avvio e' ignorato; `spdevmap` non ha i cheat. `ClientName` di un bot viene dallo userinfo.
+
+## servercache.dat (issue #254)
+
+`ServerCache.Codec` (byte), `ServerCache.Intf`, `ServerCache.DiskStore`; `TQ3LanServers` riceve il deposito dal costruttore (nil: come prima). Il record `TQ3LanServer` e' in `UiLanServers.Types`. Golden `servercache.golden.txt` del C vero: `sh Tools/Verifica/254/build-servercache.sh <cartella>`, poi `<cartella>/cachegen.exe`.
