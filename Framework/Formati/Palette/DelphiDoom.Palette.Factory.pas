@@ -21,6 +21,10 @@ type
     /// Creates the nearest-color matcher.
     /// </summary>
     class function CreateColorMatcher: IColorMatcher; static;
+    /// <summary>
+    ///   Creates the builder of PLAYPAL, COLORMAP and FOGMAP that finds colors with AMatcher and shifts the palettes as
+    ///   AProfile says.
+    /// </summary>
     /// <param name="AProfile">TPaletteProfiles.Doom (Doom, Heretic, Strife) or .Hexen</param>
     class function CreatePaletteBuilder(const AMatcher: IColorMatcher;
       const AProfile: TPaletteProfile): IPaletteBuilder; static;
@@ -64,6 +68,9 @@ type
     /// Creates the fixer of reserved palette colors in a buffer.
     /// </summary>
     class function CreateBufferFixer: IPaletteBufferFixer; static;
+    /// <summary>
+    ///   Creates the unpacker that turns palettes into 32 bit colors through AConverter.
+    /// </summary>
     /// <param name="AConverter">The converter of Framework\Sistema\Video (TVideoFactory)</param>
     class function CreatePaletteUnpacker(const AConverter: IPaletteConverter): IPaletteUnpacker; static;
   end;
