@@ -39,10 +39,11 @@ type
   ///   Not the restore of the original, which makes every object from the list of the save: the restore goes to a
   ///   game that has loaded and populated the same map (as a new map) and spawned its player, checks that the table is
   ///   the same, takes the entities that the save does not have out and then reads the state over the entities. An
-  ///   entity spawned after the map was populated and the player spawned (a projectile, an item dropped) is therefore
-  ///   not restored: the restore refuses such a save. A save of an entity whose class has no Save and Restore, or that
-  ///   has a state its classes do not hold, is refused before anything is written. The file is not the one of the
-  ///   original game.
+  ///   entity spawned after the map was populated and the player spawned (a projectile, an item dropped, a gib) would
+  ///   therefore not be found again: the save refuses it (<c>TD3GameLocal.RestorableSpawnCount</c>), as it refuses an
+  ///   entity whose class has no Save and Restore or that has a state its classes do not hold, before anything is
+  ///   written. The enemy lists are saved by the game, after its members. The file is not the one of the original
+  ///   game.
   /// </remarks>
   TD3GameSaveGame = class
   strict private
@@ -52,6 +53,8 @@ type
     FMaterials: TD3SaveMaterialFinder;
     function MapEntityCount: Integer;
     function UnsavedName(const AEntity: TD3Entity): AnsiString;
+    procedure SaveEnemyLists(const ASave: ID3SaveGame);
+    procedure RestoreEnemyLists(const ARestore: ID3RestoreGame; const AInSave: TArray<Boolean>);
     procedure SaveScriptObjects(const AStream: TStream);
     procedure RestoreScriptObjects(const ARestore: ID3RestoreGame; const AStream: TStream;
       const ANumbers: TArray<Integer>);
@@ -93,7 +96,7 @@ implementation
 uses
   DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.ScriptObject, DelphiDoom.DoomScript.SaveStream,
   DelphiDoom.D3Game.Types, DelphiDoom.D3Game.SaveGame,
-  DelphiDoom.D3Game.RestoreGame;
+  DelphiDoom.D3Game.RestoreGame, DelphiDoom.D3Game.EnemyList.Intf;
 
 const
   SUnsavedClasses = 'idGameLocal::SaveGame: these classes cannot be saved: %s';
@@ -108,6 +111,10 @@ const
   SBadFirstFreeIndex = 'idGameLocal::InitFromSaveGame: invalid firstFreeIndex (%d)';
   SBadNumEntities = 'idGameLocal::InitFromSaveGame: invalid number of entities (%d)';
   SBadSpawnCount = 'idGameLocal::InitFromSaveGame: invalid spawnCount (%d)';
+  SBornAfterTheMap: AnsiString = 'born after the map and the player';
+  SBadEnemyLists = 'idGameLocal::InitFromSaveGame: invalid enemy list (%d)';
+  SBadEnemy = 'idGameLocal::InitFromSaveGame: invalid enemy in a list (%d)';
+  SRandomDrawn: AnsiString = 'idGameLocal::InitFromSaveGame: the restore of the entities drew a random number';
   // the spawn ids fit in the bits above the entity number (idGameLocal::RegisterEntity)
   D3_MAX_SPAWN_COUNT = 1 shl (32 - D3_GENTITYNUM_BITS);
 
@@ -140,6 +147,10 @@ begin
   Result := '';
   if not FClasses.CanSave(AEntity) then
     Exit(AEntity.GetClassname);
+  // the restore populates the map again and finds the entities there: one born later (a drop, a gib, a projectile)
+  // would be refused by the restore, so it is refused here, before anything is written
+  if FGame.SpawnIds[AEntity.EntityNumber] >= FGame.RestorableSpawnCount then
+    Exit(AEntity.GetClassname + ': ' + SBornAfterTheMap);
   LState := AEntity.UnsavedState;
   if LState <> '' then
     Result := AEntity.GetClassname + ': ' + LState;
@@ -243,6 +254,80 @@ begin
   if (AState.SpawnCount < D3_INITIAL_SPAWN_COUNT) or (AState.SpawnCount > D3_MAX_SPAWN_COUNT) or
     (AState.SpawnCount <= AMaxSpawnId) then
     ARestore.Error(AnsiString(Format(SBadSpawnCount, [AState.SpawnCount])));
+end;
+
+procedure TD3GameSaveGame.SaveEnemyLists(const ASave: ID3SaveGame);
+var
+  LHeads: TList<Integer>;
+  LNumber: Integer;
+  LEntity: TD3Entity;
+  LHead: Integer;
+  LEnemies: TArray<Integer>;
+  LEnemy: Integer;
+begin
+  // idActor::Save writes its enemyList in its order: here the lists that hold an entity of the table, by the value of
+  // their target (also one that is gone: its enemies still name it), in the order the table first meets them
+  LHeads := TList<Integer>.Create;
+  try
+    for LNumber := 0 to D3_MAX_GENTITIES - 1 do
+    begin
+      LEntity := FGame.Entities[LNumber];
+      if not Assigned(LEntity) then
+        Continue;
+      LHead := FGame.EnemyLists.ListHead(TD3EntityPtr.Make(FGame, LEntity).Value);
+      if (LHead <> 0) and (LHeads.IndexOf(LHead) < 0) then
+        LHeads.Add(LHead);
+    end;
+    ASave.WriteInt(LHeads.Count);
+    for LHead in LHeads do
+    begin
+      ASave.WriteInt(LHead);
+      LEnemies := FGame.EnemyLists.GetEnemies(LHead);
+      ASave.WriteInt(Length(LEnemies));
+      for LEnemy in LEnemies do
+        ASave.WriteInt(LEnemy);
+    end;
+  finally
+    LHeads.Free;
+  end;
+end;
+
+procedure TD3GameSaveGame.RestoreEnemyLists(const ARestore: ID3RestoreGame; const AInSave: TArray<Boolean>);
+var
+  LListCount: Integer;
+  LList: Integer;
+  LHead: Integer;
+  LCount: Integer;
+  LIndex: Integer;
+  LEnemy: Integer;
+  LNumber: Integer;
+  LPlaced: TArray<Boolean>;
+begin
+  LListCount := ARestore.ReadInt;
+  if (LListCount < 0) or (LListCount > D3_MAX_GENTITIES) then
+    ARestore.Error(AnsiString(Format(SBadEnemyLists, [LListCount])));
+  SetLength(LPlaced, D3_MAX_GENTITIES);
+  // the lists of the map populated again go: the ones of the save come back in their order (idActor::Restore adds
+  // every enemy to the end of the list of the actor)
+  FGame.EnemyLists.Clear;
+  for LList := 1 to LListCount do
+  begin
+    LHead := ARestore.ReadInt;
+    LCount := ARestore.ReadInt;
+    if (LHead = 0) or (LCount <= 0) or (LCount > D3_MAX_GENTITIES) then
+      ARestore.Error(AnsiString(Format(SBadEnemyLists, [LCount])));
+    for LIndex := 1 to LCount do
+    begin
+      LEnemy := ARestore.ReadInt;
+      // an entity of the table, in one list only (an enemyNode is in one list at most)
+      LNumber := LEnemy and (D3_MAX_GENTITIES - 1);
+      if (LEnemy = 0) or (not AInSave[LNumber]) or LPlaced[LNumber] or
+        (FGame.SpawnIds[LNumber] <> (LEnemy shr D3_GENTITYNUM_BITS)) then
+        ARestore.Error(AnsiString(Format(SBadEnemy, [LEnemy])));
+      LPlaced[LNumber] := True;
+      FGame.EnemyLists.AddToEnd(LEnemy, LHead);
+    end;
+  end;
 end;
 
 procedure TD3GameSaveGame.SaveScriptObjects(const AStream: TStream);
@@ -370,6 +455,7 @@ begin
   LSave.WriteObject(LState.Camera);
   // savegame.WriteInt( nextGibTime )
   LSave.WriteInt(LState.NextGibTime);
+  SaveEnemyLists(LSave);
   // the scripts: program, threads and the events (idEvent::Save), then the spawn count of their table
   LSave.WriteBool(Assigned(FMachine));
   if Assigned(FMachine) then
@@ -388,7 +474,7 @@ var
   LCount: Integer;
   LIndex: Integer;
   LSaved: TArray<TD3SavedEntity>;
-  LInSave: array of Boolean;
+  LInSave: TArray<Boolean>;
   LNumber: Integer;
   LEntity: TD3Entity;
   LState: TD3GameSaveState;
@@ -472,6 +558,7 @@ begin
   LState.NextGibTime := LRestore.ReadInt;
   CheckSaveState(LRestore, LState, LMaxSpawnId);
   FGame.RestoreSaveState(LState);
+  RestoreEnemyLists(LRestore, LInSave);
   if LRestore.ReadBool then
   begin
     if not Assigned(FMachine) then
@@ -497,6 +584,9 @@ begin
   end;
   // idRestoreGame::RestoreObjects: the entities, by their classes, in the order of the table
   LRestore.RestoreObjects;
+  // a number of the game drawn while the entities were read would make the restored game another one
+  if FGame.GetSaveState.RandomSeed <> LState.RandomSeed then
+    LRestore.Error(SRandomDrawn);
   // last: the restore of an entity may show or hide it, which changes the list
   FGame.RestoreActiveEntities(LActive);
 end;

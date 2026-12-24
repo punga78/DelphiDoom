@@ -42,7 +42,10 @@ type
     procedure Warning(const AText: AnsiString);
     /// <summary>The place of the thread in the list of the machine; -1 if a restart freed it</summary>
     function GetThreadIndex: Integer;
-    /// <summary>The thread of that place of the list, after a restore of the machine</summary>
+    /// <summary>
+    ///   The thread of that place of the list, after a restore of the machine: EArgumentException unless it is under
+    ///   manual control and manual delete and no other owner has taken it
+    /// </summary>
     procedure RebindThread(const AIndex: Integer);
   end;
 
@@ -53,6 +56,8 @@ uses
 
 const
   SBadIndex = 'TD3ScriptThread.RebindThread: no thread at %d in the restored machine';
+  SNotManual = 'TD3ScriptThread.RebindThread: the thread at %d is not under manual control and manual delete';
+  SAlreadyBound = 'TD3ScriptThread.RebindThread: the thread at %d is already taken by another owner';
 
 constructor TD3ScriptThread.Create(const AMachine: TDoomScriptMachine; const AName: AnsiString);
 begin
@@ -61,6 +66,7 @@ begin
   FThread := AMachine.CreateThread;
   FThread.ManualDelete;
   FThread.ManualControl;
+  FThread.Holder := Self;
   if Length(AName) > 0 then
     FThread.SetThreadName(AName);
 end;
@@ -127,11 +133,21 @@ begin
 end;
 
 procedure TD3ScriptThread.RebindThread(const AIndex: Integer);
+var
+  LThread: TDoomScriptThread;
 begin
   if (AIndex < 0) or (AIndex >= FMachine.NumThreads) then
     raise EArgumentException.CreateFmt(SBadIndex, [AIndex]);
+  LThread := FMachine.ThreadAt(AIndex);
+  // a thread of the queue would also run and free itself; one taken by another owner would run twice a frame and be
+  // freed twice (the thread of the spawn is gone with the restart of the program: it is not touched)
+  if not (LThread.IsManualControl and LThread.IsManualDelete) then
+    raise EArgumentException.CreateFmt(SNotManual, [AIndex]);
+  if Assigned(LThread.Holder) and (LThread.Holder <> Self) then
+    raise EArgumentException.CreateFmt(SAlreadyBound, [AIndex]);
   // the thread of the save keeps its manual control and manual delete (idThread::Restore)
-  FThread := FMachine.ThreadAt(AIndex);
+  FThread := LThread;
+  FThread.Holder := Self;
 end;
 
 end.

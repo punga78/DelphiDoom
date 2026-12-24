@@ -163,9 +163,12 @@ type
     ///   The part of idAI::Save of the missiles (T33): the attack, the time of the last attack, the last check of a
     ///   hit and its result, the height to distance ratio and the count of the launched projectiles. The projectile
     ///   def, its bounds, speed and gravity are those of the spawn; a projectile made and not launched yet is an
-    ///   entity born after the map and makes the save an error.
+    ///   entity born after the map: the AI names it as a state that cannot be saved (<c>HasUnlaunchedProjectile</c>),
+    ///   and a call here anyway is an error.
     /// </summary>
     procedure SaveTo(const ASave: ID3SaveGame);
+    /// <summary>Whether a projectile is made (CreateProjectile) and not launched yet</summary>
+    function HasUnlaunchedProjectile: Boolean;
     /// <summary>The same part of idAI::Restore</summary>
     procedure RestoreFrom(const ARestore: ID3RestoreGame);
   end;
@@ -713,9 +716,15 @@ begin
   TriggerWeaponEffects(LMuzzle);
 end;
 
+function TD3AIMissile.HasUnlaunchedProjectile: Boolean;
+begin
+  Result := Assigned(FProjectile);
+end;
+
 procedure TD3AIMissile.SaveTo(const ASave: ID3SaveGame);
 begin
-  if Assigned(FProjectile) then
+  // TD3AI.UnsavedState refuses the save before anything is written: here the save is already half written
+  if HasUnlaunchedProjectile then
     raise ED3GameException.Create(string(SSaveProjectile));
   ASave.WriteString(FAttack);
   ASave.WriteInt(FLastAttackTime);

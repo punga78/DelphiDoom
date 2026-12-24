@@ -29,7 +29,8 @@ interface
 
 uses
   System.Generics.Collections, DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.HudGui.Intf,
-  DelphiDoom.D3Game.HudGuis.Intf, DelphiDoom.D3Game.HudCVars.Intf, DelphiDoom.D3Game.PlayerHud.Types;
+  DelphiDoom.D3Game.HudGuis.Intf, DelphiDoom.D3Game.HudCVars.Intf, DelphiDoom.D3Game.PlayerHud.Types,
+  DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
@@ -151,6 +152,14 @@ type
     procedure GiveEmail;
     /// <summary>inventory.pickupItemNames.Num()</summary>
     function PickupCount: Integer;
+    /// <summary>
+    ///   The part of idInventory::Save that is kept here: nextItemPickup, nextItemNum, onePickupTime, the queue of the
+    ///   pickups (icon and name), ammoPulse, weaponPulse, armorPulse and lastGiveTime. The state of the gui
+    ///   (WriteUserInterface( hud )) is not saved: the next UpdateHud and Draw write it again
+    /// </summary>
+    procedure SaveTo(const ASave: ID3SaveGame);
+    /// <summary>The restore of <c>SaveTo</c></summary>
+    procedure RestoreFrom(const ARestore: ID3RestoreGame);
     /// <summary>How many times a named event was sent to the hud (0 if never)</summary>
     function EventCount(const AEventName: AnsiString): Integer;
     /// <summary>The named events sent to the hud, sorted by name</summary>
@@ -180,6 +189,9 @@ const
   D3_HUD_PICKUP_DELAY = 400;
   D3_HUD_PICKUP_RESET = 2000;
   D3_HUD_PERCENT: Double = 100.0;
+  // more pickups than a game queues: a count of a damaged file stops before the reads
+  D3_HUD_MAX_SAVED_PICKUPS = 4096;
+  SSavePickups = 'idPlayer::Restore: invalid number of pickups (%d)';
   // STRTABLE_ID and STRTABLE_ID_LENGTH of Common.h
   SStringTableId = '#str_';
   SNoLocation = '#str_02911';
@@ -628,6 +640,50 @@ end;
 function TD3PlayerHud.PickupCount: Integer;
 begin
   Result := FPickups.Count;
+end;
+
+procedure TD3PlayerHud.SaveTo(const ASave: ID3SaveGame);
+var
+  LItem: TD3HudPickupItem;
+begin
+  ASave.WriteInt(FNextItemPickup);
+  ASave.WriteInt(FNextItemNum);
+  ASave.WriteInt(FOnePickupTime);
+  ASave.WriteInt(FPickups.Count);
+  for LItem in FPickups do
+  begin
+    ASave.WriteString(LItem.Icon);
+    ASave.WriteString(LItem.Name);
+  end;
+  ASave.WriteBool(FAmmoPulse);
+  ASave.WriteBool(FWeaponPulse);
+  ASave.WriteBool(FArmorPulse);
+  ASave.WriteInt(FLastGiveTime);
+end;
+
+procedure TD3PlayerHud.RestoreFrom(const ARestore: ID3RestoreGame);
+var
+  LCount: Integer;
+  LIndex: Integer;
+  LItem: TD3HudPickupItem;
+begin
+  FNextItemPickup := ARestore.ReadInt;
+  FNextItemNum := ARestore.ReadInt;
+  FOnePickupTime := ARestore.ReadInt;
+  LCount := ARestore.ReadInt;
+  if (LCount < 0) or (LCount > D3_HUD_MAX_SAVED_PICKUPS) then
+    ARestore.Error(AnsiString(Format(SSavePickups, [LCount])));
+  FPickups.Clear;
+  for LIndex := 1 to LCount do
+  begin
+    LItem.Icon := ARestore.ReadString;
+    LItem.Name := ARestore.ReadString;
+    FPickups.Add(LItem);
+  end;
+  FAmmoPulse := ARestore.ReadBool;
+  FWeaponPulse := ARestore.ReadBool;
+  FArmorPulse := ARestore.ReadBool;
+  FLastGiveTime := ARestore.ReadInt;
 end;
 
 function TD3PlayerHud.EventCount(const AEventName: AnsiString): Integer;

@@ -347,6 +347,7 @@ const
   SUnknownStat = 'Unknown stat ''%s'' added to player''s inventory' + #10;
   SSaveItems = 'idPlayer::Restore: invalid number of items (%d)';
   SSaveDamage: AnsiString = 'idPlayer::Restore: the damage of the player is not the one of the save';
+  SSaveHud: AnsiString = 'idPlayer::Restore: the hud of the player is not the one of the save';
   SUnsavedAnimation: AnsiString = 'the animator and the script of the player (g_playerScript 1)';
   // more items than this is a damaged save
   D3_MAX_SAVED_ITEMS = 65536;
@@ -466,6 +467,10 @@ begin
   ASave.WriteBool(Assigned(LPlayer.FDamage));
   if Assigned(LPlayer.FDamage) then
     LPlayer.FDamage.SaveTo(ASave);
+  // the pickups and the pulses of idInventory::Save (Player.cpp), kept by the hud here
+  ASave.WriteBool(Assigned(LPlayer.FHud));
+  if Assigned(LPlayer.FHud) then
+    LPlayer.FHud.SaveTo(ASave);
 end;
 
 class procedure TD3Player.RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame);
@@ -515,6 +520,10 @@ begin
     ARestore.Error(SSaveDamage);
   if Assigned(LPlayer.FDamage) then
     LPlayer.FDamage.RestoreFrom(ARestore);
+  if ARestore.ReadBool <> Assigned(LPlayer.FHud) then
+    ARestore.Error(SSaveHud);
+  if Assigned(LPlayer.FHud) then
+    LPlayer.FHud.RestoreFrom(ARestore);
   // the model looks where the player looks
   LPlayer.UpdateModelTransform;
 end;

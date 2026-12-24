@@ -26,7 +26,7 @@ interface
 
 uses
   DelphiDoom.Scanner.IdDict, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Defs.Intf,
-  DelphiDoom.D3Game.Missile.Intf, DelphiDoom.D3Game.WeaponFlash.Types;
+  DelphiDoom.D3Game.Missile.Intf, DelphiDoom.D3Game.WeaponFlash.Types, DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
@@ -73,6 +73,17 @@ type
     /// </summary>
     procedure Present(const ADefs: ID3RenderDefs; const AHidden, ALightOn: Boolean; const ATime: Integer;
       const APlacement: TD3FlashPlacement);
+    /// <summary>
+    ///   The part of idWeapon::Save of the flash that a shot changes: muzzleFlashEnd, whether the two lights are in
+    ///   the render world (muzzleFlashHandle, worldMuzzleFlashHandle) and then their place, axis and shader parms
+    ///   (WriteRenderLight). The rest of the lights, flashTime and the ids come from the weapon def again
+    /// </summary>
+    procedure SaveTo(const ASave: ID3SaveGame);
+    /// <summary>
+    ///   The restore of <c>SaveTo</c> after the weapon def was read again: the lights that were on are added to the
+    ///   render world (<c>ADefs</c> nil: there is none, the handles stay off)
+    /// </summary>
+    procedure RestoreFrom(const ARestore: ID3RestoreGame; const ADefs: ID3RenderDefs);
     /// <summary>muzzleFlashHandle (-1: off)</summary>
     property MuzzleFlashHandle: Integer read FMuzzleFlashHandle;
     /// <summary>The definitions added to the render world (a count for the summaries, not in the original)</summary>
@@ -85,7 +96,7 @@ implementation
 
 uses
   System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Math, DelphiDoom.MathCore.Float.Mat3,
-  DelphiDoom.Collision.Types,
+  DelphiDoom.Collision.Types, DelphiDoom.Geometry.Vec3,
   DelphiDoom.D3Game.Types, DelphiDoom.D3Game.ClipConvert;
 
 const
@@ -172,6 +183,54 @@ begin
   FWorldMuzzleFlash := Default(TD3RenderLightParms);
   FFlashTime := 250;
   FMuzzleFlashEnd := 0;
+end;
+
+procedure TD3WeaponFlashLight.SaveTo(const ASave: ID3SaveGame);
+
+  procedure SaveLight(const AParms: TD3RenderLightParms);
+  var
+    LParm: Integer;
+  begin
+    ASave.WriteVec3(TD3ClipConvert.ToId(AParms.Origin));
+    ASave.WriteMat3(TD3ClipConvert.ToId(AParms.Axis));
+    for LParm := Low(AParms.ShaderParms) to High(AParms.ShaderParms) do
+      ASave.WriteFloat(AParms.ShaderParms[LParm]);
+  end;
+
+begin
+  ASave.WriteInt(FMuzzleFlashEnd);
+  ASave.WriteBool(FMuzzleFlashHandle <> -1);
+  // the time offset and the diversity of the last shot, and where the lights were put
+  SaveLight(FMuzzleFlash);
+  SaveLight(FWorldMuzzleFlash);
+end;
+
+procedure TD3WeaponFlashLight.RestoreFrom(const ARestore: ID3RestoreGame; const ADefs: ID3RenderDefs);
+
+  procedure RestoreLight(var AParms: TD3RenderLightParms);
+  var
+    LParm: Integer;
+  begin
+    AParms.Origin := TD3ClipConvert.ToGeo(ARestore.ReadVec3);
+    AParms.Axis := TD3ClipConvert.ToGeo(ARestore.ReadMat3);
+    for LParm := Low(AParms.ShaderParms) to High(AParms.ShaderParms) do
+      AParms.ShaderParms[LParm] := ARestore.ReadFloat;
+  end;
+
+var
+  LOn: Boolean;
+begin
+  FMuzzleFlashEnd := ARestore.ReadInt;
+  LOn := ARestore.ReadBool;
+  RestoreLight(FMuzzleFlash);
+  RestoreLight(FWorldMuzzleFlash);
+  // the weapon of the map populated again has no light in the render world
+  if LOn and Assigned(ADefs) and (FMuzzleFlashHandle = -1) then
+  begin
+    FMuzzleFlashHandle := ADefs.AddLightDef(FMuzzleFlash);
+    FWorldMuzzleFlashHandle := ADefs.AddLightDef(FWorldMuzzleFlash);
+    Inc(FAdded, 2);
+  end;
 end;
 
 procedure TD3WeaponFlashLight.UpdateFlashPosition(const APlacement: TD3FlashPlacement);

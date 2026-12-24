@@ -196,11 +196,14 @@ type
     property Lists: ID3EnemyLists read FLists;
     /// <summary>
     ///   The part of idAI::Save of the enemy (T33): the enemy, the last reachable and visible positions, the eye
-    ///   offset, the focus and the head times, and the list of enemies the AI is in (enemyNode). Restored entities go
-    ///   back to the end of the list in the order of the table, which may differ from the order of the saved game.
+    ///   offset, the focus and the head times, and the list of enemies the AI is in (enemyNode). The lists, in their
+    ///   order, are saved by the game (as idActor::Save does with its enemyList) and restored before the entities.
     /// </summary>
     procedure SaveTo(const ASave: ID3SaveGame);
-    /// <summary>The same part of idAI::Restore</summary>
+    /// <summary>
+    ///   The same part of idAI::Restore: the list the AI is in must be the one the save names (the game has restored
+    ///   the lists already)
+    /// </summary>
     procedure RestoreFrom(const ARestore: ID3RestoreGame);
   end;
 
@@ -218,6 +221,7 @@ const
   SEnemyDead = 'AI_ENEMY_DEAD';
   SDead = 'AI_DEAD';
   SDestinationUnreachable = 'AI_DEST_UNREACHABLE';
+  SSaveEnemyList = 'idAI::Restore: the AI is not in the enemy list of the save (%d)';
   // idEntity::GetFloorPos( 64.0f ) of the enemy
   FLOOR_DISTANCE: Single = 64.0;
   // the boundsScale of PointReachableAreaNum for the enemy
@@ -868,12 +872,9 @@ begin
   FAlignHeadTime := ARestore.ReadInt;
   FForceAlignHeadTime := ARestore.ReadInt;
   LHead := ARestore.ReadInt;
-  if not Assigned(FLists) then
-    Exit;
-  if LHead <> 0 then
-    FLists.AddToEnd(SelfReference, LHead)
-  else
-    FLists.Remove(SelfReference);
+  // the lists were restored by the game in their order (adding to the end here would give the order of the table)
+  if Assigned(FLists) and (FLists.ListHead(SelfReference) <> LHead) then
+    ARestore.Error(AnsiString(Format(SSaveEnemyList, [LHead])));
 end;
 
 end.

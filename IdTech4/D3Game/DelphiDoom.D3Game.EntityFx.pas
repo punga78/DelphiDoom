@@ -542,6 +542,7 @@ var
   LFx: TD3EntityFx;
   LHasEffect: Boolean;
   LCount: Integer;
+  LExpected: Integer;
   LIndex: Integer;
   LParm: Integer;
   LParms: TD3RenderEntityParms;
@@ -560,9 +561,12 @@ begin
     if not Assigned(LFx.FEffect) then
       ARestore.Error(AnsiString(Format(SSaveNoEffect, [string(LFx.GetName)])));
   end;
+  // the actions of the spawn, grown by Setup to the events of the effect of the key fx if it has more: exactly that
+  LExpected := Length(LFx.FActions);
+  if Assigned(LFx.FEffect) and (LFx.FEffect.GetNumEvents > LExpected) then
+    LExpected := LFx.FEffect.GetNumEvents;
   LCount := ARestore.ReadInt;
-  if (LCount < 0) or (Assigned(LFx.FEffect) and (LCount < LFx.FEffect.GetNumEvents)) or
-    ((not Assigned(LFx.FEffect)) and (LCount > Length(LFx.FActions))) then
+  if LCount <> LExpected then
     ARestore.Error(AnsiString(Format(SSaveActions, [LCount, string(LFx.GetName)])));
   SetLength(LFx.FActions, LCount);
   for LIndex := 0 to LCount - 1 do

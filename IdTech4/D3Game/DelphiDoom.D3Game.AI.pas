@@ -279,6 +279,8 @@ type
     class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
     /// <summary>idAI::Restore over the AI the map spawned again</summary>
     class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
+    /// <summary>A projectile made and not launched yet (an entity born after the map) cannot be saved</summary>
+    function UnsavedState: AnsiString; override;
   end;
 
 implementation
@@ -300,6 +302,7 @@ const
   SMissingCinematicAnim = 'missing ''%s'' key on %s';
   SCinematicNoHide = 'cinematic_no_hide';
   SSaveAI = 'idAI::Restore: the AI ''%s'' differs from the save';
+  SUnsavedProjectile: AnsiString = 'a projectile made and not launched yet';
   SNoHealth = 'entity ''%s'' doesn''t have health set';
   SAmbientKey = 'snd_ambient';
   SActivated = 'AI_ACTIVATED';
@@ -1672,6 +1675,13 @@ begin
   TakeDamage := not SpawnArgs.GetBool('noDamage');
   SetChatSound;
   StartAmbientSound;
+end;
+
+function TD3AI.UnsavedState: AnsiString;
+begin
+  Result := inherited UnsavedState;
+  if (Result = '') and Assigned(FMissile) and FMissile.HasUnlaunchedProjectile then
+    Result := SUnsavedProjectile;
 end;
 
 class procedure TD3AI.SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame);

@@ -82,6 +82,10 @@ Rappresentazione della memoria (diversa dall'originale, stesso comportamento vis
   `<immediateremove>` accodato quando la funzione finisce: sparisce alla `ServiceEvents` successiva, anche nella stessa
   in cui e' finito). Dopo `ManualDelete` lo libera chi l'ha creato. `Restart` (del programma o della macchina) li
   libera tutti. Non tenere un riferimento a un thread oltre una `ServiceEvents` senza `ManualDelete`.
+  `IsManualDelete` (con `IsManualControl`) dice se un thread e' di chi l'ha creato; `Holder` (non nel C++, non
+  salvato) e' l'oggetto dell'host che lo tiene: nil per ogni thread fatto dalla macchina, quindi per tutti quelli di
+  un restore. `TD3ScriptThread` di `IdTech4\D3Game` lo usa per non prendere due volte lo stesso thread dopo un restore
+  (#255, revisione dei salvataggi).
 - **Entita'**: il `TDoomScriptEventTarget` e' dell'host (lo crea, lo registra con `Entities.Add`, lo toglie con
   `Entities.Remove` e lo libera dopo aver chiamato `Queue.CancelEvents(target)`, come `idClass::~idClass`). Lo script
   object dell'entita' e' della tabella (nasce con `Add`, muore con `Remove`).

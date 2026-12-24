@@ -54,12 +54,16 @@ type
     procedure UnSecondoColpoDovrebbeAggiornareLeLuci;
     [Test]
     procedure ClearDovrebbeLiberareLeLuci;
+    [Test]
+    procedure DopoIlRestoreDovrebbeRiaccendereLaLuceDelColpoESpegnerlaAllaStessaOra;
+    [Test]
+    procedure DopoIlRestoreDiUnaLuceSpentaNonDovrebbeAccendereNulla;
   end;
 
 implementation
 
 uses
-  DelphiDoom.Collision.Types;
+  System.Classes, DelphiDoom.Collision.Types, DelphiDoom.Tests.D3Game.FakeSaveClasses;
 
 const
   OWNER_NUMBER = 0;
@@ -193,6 +197,66 @@ begin
   FFlash.Clear(FDefsRef);
   Assert.AreEqual(0, FDefs.LiveCount);
   Assert.AreEqual(-1, FFlash.MuzzleFlashHandle);
+end;
+
+procedure TTestD3GameWeaponFlashLight.DopoIlRestoreDovrebbeRiaccendereLaLuceDelColpoESpegnerlaAllaStessaOra;
+var
+  LStream: TMemoryStream;
+  LRestored: TD3WeaponFlashLight;
+  LDefs: TD3FakeLightDefs;
+  LDefsRef: ID3RenderDefs;
+begin
+  LStream := TMemoryStream.Create;
+  LDefs := TD3FakeLightDefs.Create;
+  LDefsRef := LDefs;
+  LRestored := TD3WeaponFlashLight.Create(FTraceRef);
+  try
+    FFlash.MuzzleFlashLight(FDefsRef, True, False, FIRE_TIME, 0.25, Placement);
+    FFlash.SaveTo(TD3FakeSaveClasses.CreateSave(LStream));
+    // the weapon of the map populated again: the def read again, no light in its render world
+    LRestored.ReadWeaponDef(FDef, OWNER_NUMBER);
+    LRestored.RestoreFrom(TD3FakeSaveClasses.CreateRestore(LStream), LDefsRef);
+    Assert.AreEqual(2, LDefs.LiveCount, 'the two lights of the shot');
+    Assert.AreEqual(Single(0.25), LDefs.Lights[0].ShaderParms[5], 'SHADERPARM_DIVERSITY of the shot');
+    Assert.AreEqual(Single(-1), LDefs.Lights[1].ShaderParms[4], 'SHADERPARM_TIMEOFFSET of the shot');
+    Assert.AreEqual(Single(VIEW_ORIGIN_X), LDefs.Lights[0].Origin.X);
+    Assert.AreEqual(Single(90), LDefs.Lights[1].Origin.X);
+    // muzzleFlashEnd: on 249 ms after the shot, off at flashTime
+    LRestored.Present(LDefsRef, False, False, FIRE_TIME + 249, Placement);
+    Assert.AreEqual(2, LDefs.LiveCount);
+    LRestored.Present(LDefsRef, False, False, FIRE_TIME + 250, Placement);
+    Assert.AreEqual(0, LDefs.LiveCount);
+  finally
+    LRestored.Free;
+    LDefsRef := nil;
+    LStream.Free;
+  end;
+end;
+
+procedure TTestD3GameWeaponFlashLight.DopoIlRestoreDiUnaLuceSpentaNonDovrebbeAccendereNulla;
+var
+  LStream: TMemoryStream;
+  LRestored: TD3WeaponFlashLight;
+  LDefs: TD3FakeLightDefs;
+  LDefsRef: ID3RenderDefs;
+begin
+  LStream := TMemoryStream.Create;
+  LDefs := TD3FakeLightDefs.Create;
+  LDefsRef := LDefs;
+  LRestored := TD3WeaponFlashLight.Create(FTraceRef);
+  try
+    FFlash.MuzzleFlashLight(FDefsRef, True, False, FIRE_TIME, 0, Placement);
+    FFlash.Present(FDefsRef, False, False, FIRE_TIME + 250, Placement);
+    FFlash.SaveTo(TD3FakeSaveClasses.CreateSave(LStream));
+    LRestored.ReadWeaponDef(FDef, OWNER_NUMBER);
+    LRestored.RestoreFrom(TD3FakeSaveClasses.CreateRestore(LStream), LDefsRef);
+    Assert.AreEqual(0, LDefs.Lights.Count);
+    Assert.AreEqual(-1, LRestored.MuzzleFlashHandle);
+  finally
+    LRestored.Free;
+    LDefsRef := nil;
+    LStream.Free;
+  end;
 end;
 
 initialization

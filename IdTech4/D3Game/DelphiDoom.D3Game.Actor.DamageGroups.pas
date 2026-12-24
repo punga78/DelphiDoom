@@ -71,6 +71,7 @@ uses
   System.Math, DelphiDoom.Scanner.IdCNumbers;
 
 const
+  SSaveCount = 'idActor::Restore: %d damage zones or scales, the model has %d joints';
   SZonePrefix = 'damage_zone ';
   SScalePrefix = 'damage_scale ';
   SHeadGroup = 'head';
@@ -198,11 +199,17 @@ end;
 procedure TD3ActorDamageGroups.RestoreFrom(const ARestore: ID3RestoreGame);
 var
   LIndex: Integer;
+  LCount: Integer;
 begin
-  SetLength(FGroups, ARestore.ReadInt);
+  // one zone and one scale for every joint of the model of the spawn: the same map gives the same numbers
+  LCount := ARestore.ReadInt;
+  if LCount <> Length(FGroups) then
+    ARestore.Error(AnsiString(Format(SSaveCount, [LCount, Length(FGroups)])));
   for LIndex := 0 to Length(FGroups) - 1 do
     FGroups[LIndex] := ARestore.ReadString;
-  SetLength(FScales, ARestore.ReadInt);
+  LCount := ARestore.ReadInt;
+  if LCount <> Length(FScales) then
+    ARestore.Error(AnsiString(Format(SSaveCount, [LCount, Length(FScales)])));
   for LIndex := 0 to Length(FScales) - 1 do
     FScales[LIndex] := ARestore.ReadFloat;
 end;
