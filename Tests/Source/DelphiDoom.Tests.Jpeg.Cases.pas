@@ -69,6 +69,7 @@ uses
   DelphiDoom.Tests.Jpeg.Random, DelphiDoom.Tests.Jpeg.Synthesizer;
 
 const
+  SSegmentNotFound = 'Segment %x not found';
   // 16x16 solid red image, 4:2:0, made with an encoder other than ours
   RED_IMAGE_HEX =
     'FFD8FFE000104A46494600010100000100010000FFDB00430003020203020203' +
@@ -219,7 +220,7 @@ begin
   Result := Copy(AData);
   LStart := SegmentStart(AData, AMarker);
   if LStart < 0 then
-    raise Exception.CreateFmt('Segment %x not found', [AMarker]);
+    raise Exception.CreateFmt(SSegmentNotFound, [AMarker]);
   for LIndex := 0 to High(AValues) do
     Result[LStart + AOffset + LIndex] := AValues[LIndex];
 end;

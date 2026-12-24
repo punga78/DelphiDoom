@@ -24,7 +24,7 @@ interface
 
 uses
   DelphiDoom.IdLib.Math.Vec4, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.ClassSystem, DelphiDoom.D3Game.Entity,
-  DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.Local;
+  DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.Local, DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
@@ -59,6 +59,10 @@ type
     /// </summary>
     class procedure Declare(const AClasses: TD3ClassSystem; const AEvents: TD3EntityEvents;
       const AGame: TD3GameLocal); static;
+    /// <summary>idStaticEntity::Save: the spawn time, active, the fade and runGui</summary>
+    class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
+    /// <summary>idStaticEntity::Restore</summary>
+    class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
     /// <summary>idEntity::Think, then the fade of the colour (there is no gui to run)</summary>
     procedure Think; override;
     /// <summary>idStaticEntity::Fade: the colour goes from the current one to <c>ATo</c> in that many seconds</summary>
@@ -92,6 +96,34 @@ begin
   inherited Create(AWorld, AEventCanceller);
   FFadeFrom := TIdVec4.Create(1, 1, 1, 1);
   FFadeTo := TIdVec4.Create(1, 1, 1, 1);
+end;
+
+class procedure TD3StaticEntity.SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame);
+var
+  LStatic: TD3StaticEntity;
+begin
+  LStatic := TD3StaticEntity(AInstance);
+  ASave.WriteInt(LStatic.FSpawnTime);
+  ASave.WriteBool(LStatic.FActive);
+  ASave.WriteVec4(LStatic.FFadeFrom);
+  ASave.WriteVec4(LStatic.FFadeTo);
+  ASave.WriteInt(LStatic.FFadeStart);
+  ASave.WriteInt(LStatic.FFadeEnd);
+  ASave.WriteBool(LStatic.FRunGui);
+end;
+
+class procedure TD3StaticEntity.RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame);
+var
+  LStatic: TD3StaticEntity;
+begin
+  LStatic := TD3StaticEntity(AInstance);
+  LStatic.FSpawnTime := ARestore.ReadInt;
+  LStatic.FActive := ARestore.ReadBool;
+  LStatic.FFadeFrom := ARestore.ReadVec4;
+  LStatic.FFadeTo := ARestore.ReadVec4;
+  LStatic.FFadeStart := ARestore.ReadInt;
+  LStatic.FFadeEnd := ARestore.ReadInt;
+  LStatic.FRunGui := ARestore.ReadBool;
 end;
 
 class procedure TD3StaticEntity.Declare(const AClasses: TD3ClassSystem; const AEvents: TD3EntityEvents;

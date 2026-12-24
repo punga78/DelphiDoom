@@ -43,6 +43,13 @@ type
     procedure PreferredPass(AMachine: TWarStateMachine; ASlot: Integer; AState: PWarStateMove);
     procedure AdjustedPass(AMachine: TWarStateMachine; ASlot: Integer; AState: PWarStateMove);
     procedure GatherNeighbours(ASelfId: Word; const ACentre: TWarVec2; ARadius: Single);
+    /// <summary>
+    ///   Rule of the port (issue 253): from a tile that the field does not reach (a static one), the unit vector
+    ///   towards the center of the neighbor tile with the cheapest way to the goal. False on the goal tile and when no
+    ///   neighbor is reached
+    /// </summary>
+    class function TryLeaveTile(const AField: TWarFlowField; ATileX, ATileY: Integer; const APosition: TWarVec2;
+      out ADirection: TWarVec2): Boolean; static;
   public
     /// <summary>
     ///   The machine gives the context and the states; the grid of what is occupied is the one of the flow fields (not
@@ -76,7 +83,8 @@ type
 implementation
 
 uses
-  System.Math, DelphiDoom.War.Types, DelphiDoom.War.Map.Grid, DelphiDoom.War.Model.UnitGeometry,
+  System.Math, DelphiDoom.War.Types, DelphiDoom.War.Level.Types, DelphiDoom.War.Path.Types, DelphiDoom.War.Map.Grid,
+  DelphiDoom.War.Model.UnitGeometry,
   DelphiDoom.War.Model.Math, DelphiDoom.War.Model.State.Move;
 
 const
@@ -86,6 +94,7 @@ const
   SEARCH_RADIUS: Single = 80.0;
   // MEGA_TILE_WIDTH as a float
   TILE_WIDTH: Single = 16.0;
+  HALF_TILE_WIDTH: Single = 8.0;
   // the flow field is zero where the unit has arrived: a vector shorter than this is no direction (0.0001f)
   NO_DIRECTION_LENGTH_SQR: Single = 0.0001;
 
@@ -167,13 +176,62 @@ begin
   // the field of the tile of the next waypoint (made now if nobody asked for it before)
   LField := FFields.Ensure(Trunc(LNextTile.X), Trunc(LNextTile.Y));
   LDirection := LField.Sample(Trunc(LTile.X), Trunc(LTile.Y));
-  // a zero direction (the goal tile, or a tile that is not in the field): straight to the next waypoint
+  // a zero direction (the goal tile, or a tile that is not in the field): straight to the next waypoint; with the rule
+  // of the port, out of a tile that the field does not reach towards the neighbor with the cheapest way (issue 253)
   if TWarModelMath.LengthSqr(LDirection) < NO_DIRECTION_LENGTH_SQR then
   begin
-    LDirection := TWarModelMath.Sub(LNext, LPosition);
-    LDirection := TWarModelMath.Normalize(LDirection);
+    if not (FContext.PortMovement and TryLeaveTile(LField, Trunc(LTile.X), Trunc(LTile.Y), LPosition,
+      LDirection)) then
+    begin
+      LDirection := TWarModelMath.Sub(LNext, LPosition);
+      LDirection := TWarModelMath.Normalize(LDirection);
+    end;
   end;
   TWarMoveState.SetPreferredVelocity(FContext, LEntity, AState, LPosition, LDirection);
+end;
+
+class function TWarFlowSteering.TryLeaveTile(const AField: TWarFlowField; ATileX, ATileY: Integer;
+  const APosition: TWarVec2; out ADirection: TWarVec2): Boolean;
+var
+  LBestCost: Integer;
+  LBestX: Integer;
+  LBestY: Integer;
+  LDirectionIndex: Integer;
+  LX: Integer;
+  LY: Integer;
+  LCost: Integer;
+  LTarget: TWarVec2;
+begin
+  Result := False;
+  // the goal tile (cost 0) has no direction because the unit is there: not a tile to leave
+  if AField.Cost[ATileY * WAR_MAP_TILES_WIDTH + ATileX] <> WAR_FLOW_UNREACHED then
+    Exit;
+  LBestCost := WAR_FLOW_UNREACHED;
+  LBestX := 0;
+  LBestY := 0;
+  for LDirectionIndex := 0 to WAR_PATH_DIRECTION_COUNT - 1 do
+  begin
+    LX := ATileX + WAR_PATH_DIR_X[LDirectionIndex];
+    LY := ATileY + WAR_PATH_DIR_Y[LDirectionIndex];
+    if not TWarPathGrid.IsInside(LX, LY) then
+      Continue;
+    LCost := AField.Cost[LY * WAR_MAP_TILES_WIDTH + LX];
+    if LCost < LBestCost then
+    begin
+      LBestCost := LCost;
+      LBestX := LX;
+      LBestY := LY;
+    end;
+  end;
+  if LBestCost = WAR_FLOW_UNREACHED then
+    Exit;
+  LTarget.X := LBestX * TILE_WIDTH;
+  LTarget.X := LTarget.X + HALF_TILE_WIDTH;
+  LTarget.Y := LBestY * TILE_WIDTH;
+  LTarget.Y := LTarget.Y + HALF_TILE_WIDTH;
+  ADirection := TWarModelMath.Sub(LTarget, APosition);
+  ADirection := TWarModelMath.Normalize(ADirection);
+  Result := TWarModelMath.LengthSqr(ADirection) >= NO_DIRECTION_LENGTH_SQR;
 end;
 
 // updateAdjustedVelocity

@@ -62,6 +62,11 @@ implementation
 uses
   System.ZLib, DelphiDoom.Tests.XcomMod.DiskModFiles, DelphiDoom.XcomMod.Types, DelphiDoom.Yaml.Factory;
 
+const
+  SSoundSetNotFound = 'Sound Set %s not found';
+  SSpriteSetNotFound = 'Sprite Set %s not found';
+  SGoldenNotFound = 'Golden %s not found';
+
 { TXcomGoldenShared }
 
 constructor TXcomGoldenShared.Create(const ASprites, ASounds: TDictionary<string, Integer>);
@@ -74,13 +79,13 @@ end;
 function TXcomGoldenShared.MaxSharedSounds(const ASet: string): Integer;
 begin
   if not FSounds.TryGetValue(ASet, Result) then
-    raise EXcomModException.CreateFmt('Sound Set %s not found', [ASet]);
+    raise EXcomModException.CreateFmt(SSoundSetNotFound, [ASet]);
 end;
 
 function TXcomGoldenShared.MaxSharedFrames(const ASet: string): Integer;
 begin
   if not FSprites.TryGetValue(ASet, Result) then
-    raise EXcomModException.CreateFmt('Sprite Set %s not found', [ASet]);
+    raise EXcomModException.CreateFmt(SSpriteSetNotFound, [ASet]);
 end;
 
 { TXcomRealData }
@@ -115,7 +120,7 @@ begin
   // the golden is committed gzipped
   LPath := TTestFiles.FindUp('Tests\Data\XcomMod\' + AGoldenName + '.gz', False);
   if LPath = '' then
-    raise Exception.CreateFmt('Golden %s not found', [AGoldenName]);
+    raise Exception.CreateFmt(SGoldenNotFound, [AGoldenName]);
   LSource := TFileStream.Create(LPath, fmOpenRead or fmShareDenyWrite);
   try
     LUnzipped := TDecompressionStream.Create(LSource, 15 + 16);

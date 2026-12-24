@@ -77,6 +77,11 @@ type
     /// <summary>idAnimatedEntity::Think: physics, animation, presentation</summary>
     procedure Think; override;
     /// <summary>
+    ///   An animator with a model cannot be saved yet (idAnimator::Save is not ported); with no model there is nothing
+    ///   of its own to save
+    /// </summary>
+    function UnsavedState: AnsiString; override;
+    /// <summary>
     ///   idAnimatedEntity::AddDamageEffect: the effect follows the joint of the clip model that was hit (the network
     ///   message of the server is not ported)
     /// </summary>
@@ -117,6 +122,7 @@ uses
 
 const
   SJointRange = 'Joint # %d out of range on entity ''%s''';
+  SUnsavedAnimator: AnsiString = 'the animator of a model';
 
 constructor TD3AnimatedEntity.Create(const AWorld: ID3EntityWorld; const AEventCanceller: ID3EventCanceller;
   const AAnimation: ID3Animation);
@@ -165,7 +171,7 @@ begin
     end,
     procedure(const AAnim: IAnim; const AFrame: Integer; const ACommand: TAnimFrameCommand)
     begin
-      TD3FrameCommandRunner.Run(LSelf, LGame, LSelf.Animation, AAnim, AFrame, ACommand);
+      TD3FrameCommandRunner.Run(LSelf, LGame, LSelf.Animation, LSelf.Animator, AAnim, AFrame, ACommand);
     end);
   FAnimator := TAnimator.Create(FAnimation.GetLog, LRandom);
   FAnimator.SetEntity(FSink);
@@ -195,6 +201,14 @@ begin
   end;
   FAnimator.GetBounds(GameTime, FModelBounds);
   UpdateVisuals;
+end;
+
+function TD3AnimatedEntity.UnsavedState: AnsiString;
+begin
+  Result := inherited UnsavedState;
+  // stile-ok: S14 Assigned() vuole una variabile, qui e' il risultato di una funzione
+  if (Result = '') and (FAnimator.ModelDef <> nil) then
+    Result := SUnsavedAnimator;
 end;
 
 procedure TD3AnimatedEntity.UpdateVisuals;

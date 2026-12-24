@@ -24,7 +24,7 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Angles, DelphiDoom.Scanner.IdDict,
-  DelphiDoom.D3Game.PlayerView.Types;
+  DelphiDoom.D3Game.SaveGame.Intf, DelphiDoom.D3Game.PlayerView.Types;
 
 type
   /// <summary>
@@ -76,6 +76,13 @@ type
     property RecoilKicks: Integer read FRecoilKicks;
     /// <summary>screenBlobs</summary>
     property Blobs[const AIndex: Integer]: TD3ScreenBlob read GetBlob;
+    /// <summary>
+    ///   idPlayerView::Save for this part: dvFinishTime, kickFinishTime, kickAngles, lastDamageTime, the screen blobs
+    ///   (the material by name), then the two counts of the port
+    /// </summary>
+    procedure SaveTo(const ASave: ID3SaveGame);
+    /// <summary>The restore of <c>SaveTo</c></summary>
+    procedure RestoreFrom(const ARestore: ID3RestoreGame);
   end;
 
 implementation
@@ -101,6 +108,60 @@ end;
 function TD3PlayerViewFeedback.GetBlob(const AIndex: Integer): TD3ScreenBlob;
 begin
   Result := FScreenBlobs[AIndex];
+end;
+
+procedure TD3PlayerViewFeedback.SaveTo(const ASave: ID3SaveGame);
+var
+  LIndex: Integer;
+begin
+  ASave.WriteInt(FDvFinishTime);
+  ASave.WriteInt(FKickFinishTime);
+  ASave.WriteAngles(FKickAngles);
+  ASave.WriteFloat(FLastDamageTime);
+  for LIndex := 0 to D3_MAX_SCREEN_BLOBS - 1 do
+  begin
+    ASave.WriteMaterial(FScreenBlobs[LIndex].MaterialName);
+    ASave.WriteFloat(FScreenBlobs[LIndex].X);
+    ASave.WriteFloat(FScreenBlobs[LIndex].Y);
+    ASave.WriteFloat(FScreenBlobs[LIndex].W);
+    ASave.WriteFloat(FScreenBlobs[LIndex].H);
+    ASave.WriteFloat(FScreenBlobs[LIndex].S1);
+    ASave.WriteFloat(FScreenBlobs[LIndex].T1);
+    ASave.WriteFloat(FScreenBlobs[LIndex].S2);
+    ASave.WriteFloat(FScreenBlobs[LIndex].T2);
+    ASave.WriteInt(FScreenBlobs[LIndex].FinishTime);
+    ASave.WriteInt(FScreenBlobs[LIndex].StartFadeTime);
+    ASave.WriteFloat(FScreenBlobs[LIndex].DriftAmount);
+  end;
+  ASave.WriteInt(FDamageKicks);
+  ASave.WriteInt(FRecoilKicks);
+end;
+
+procedure TD3PlayerViewFeedback.RestoreFrom(const ARestore: ID3RestoreGame);
+var
+  LIndex: Integer;
+begin
+  FDvFinishTime := ARestore.ReadInt;
+  FKickFinishTime := ARestore.ReadInt;
+  FKickAngles := ARestore.ReadAngles;
+  FLastDamageTime := ARestore.ReadFloat;
+  for LIndex := 0 to D3_MAX_SCREEN_BLOBS - 1 do
+  begin
+    FScreenBlobs[LIndex].MaterialName := ARestore.ReadMaterial;
+    FScreenBlobs[LIndex].X := ARestore.ReadFloat;
+    FScreenBlobs[LIndex].Y := ARestore.ReadFloat;
+    FScreenBlobs[LIndex].W := ARestore.ReadFloat;
+    FScreenBlobs[LIndex].H := ARestore.ReadFloat;
+    FScreenBlobs[LIndex].S1 := ARestore.ReadFloat;
+    FScreenBlobs[LIndex].T1 := ARestore.ReadFloat;
+    FScreenBlobs[LIndex].S2 := ARestore.ReadFloat;
+    FScreenBlobs[LIndex].T2 := ARestore.ReadFloat;
+    FScreenBlobs[LIndex].FinishTime := ARestore.ReadInt;
+    FScreenBlobs[LIndex].StartFadeTime := ARestore.ReadInt;
+    FScreenBlobs[LIndex].DriftAmount := ARestore.ReadFloat;
+  end;
+  FDamageKicks := ARestore.ReadInt;
+  FRecoilKicks := ARestore.ReadInt;
 end;
 
 function TD3PlayerViewFeedback.GetScreenBlob: Integer;

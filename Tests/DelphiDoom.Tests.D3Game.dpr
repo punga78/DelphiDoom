@@ -43,6 +43,12 @@ uses
   DelphiDoom.Tests.D3Game.SmokeParity in 'Source\DelphiDoom.Tests.D3Game.SmokeParity.pas',
   DelphiDoom.Tests.D3Game.MissileScenario in 'Source\DelphiDoom.Tests.D3Game.MissileScenario.pas',
   DelphiDoom.Tests.D3Game.MissileParity in 'Source\DelphiDoom.Tests.D3Game.MissileParity.pas',
+  DelphiDoom.Tests.D3Game.AIMoveScenario in 'Source\DelphiDoom.Tests.D3Game.AIMoveScenario.pas',
+  DelphiDoom.Tests.D3Game.AIMoveParity in 'Source\DelphiDoom.Tests.D3Game.AIMoveParity.pas',
+  DelphiDoom.Tests.D3Game.EnemyLists in 'Source\DelphiDoom.Tests.D3Game.EnemyLists.pas',
+  DelphiDoom.Tests.D3Game.PushScenario in 'Source\DelphiDoom.Tests.D3Game.PushScenario.pas',
+  DelphiDoom.Tests.D3Game.PushParity in 'Source\DelphiDoom.Tests.D3Game.PushParity.pas',
+  DelphiDoom.Tests.D3Game.SightNavigator in 'Source\DelphiDoom.Tests.D3Game.SightNavigator.pas',
   DelphiDoom.Tests.D3Game.SightScenario in 'Source\DelphiDoom.Tests.D3Game.SightScenario.pas',
   DelphiDoom.Tests.D3Game.SightParity in 'Source\DelphiDoom.Tests.D3Game.SightParity.pas',
   DelphiDoom.Tests.D3Game.WeaponScenario in 'Source\DelphiDoom.Tests.D3Game.WeaponScenario.pas',
@@ -53,6 +59,7 @@ uses
   DelphiDoom.Tests.D3Game.FakePlayerPhysicsOwner in 'Source\DelphiDoom.Tests.D3Game.FakePlayerPhysicsOwner.pas',
   DelphiDoom.Tests.D3Game.PhysPlayerScenario in 'Source\DelphiDoom.Tests.D3Game.PhysPlayerScenario.pas',
   DelphiDoom.Tests.D3Game.PhysPlayerParity in 'Source\DelphiDoom.Tests.D3Game.PhysPlayerParity.pas',
+  DelphiDoom.Tests.D3Game.PhysicsPlayerMass in 'Source\DelphiDoom.Tests.D3Game.PhysicsPlayerMass.pas',
   DelphiDoom.Tests.D3Game.TestUsercmds in 'Source\DelphiDoom.Tests.D3Game.TestUsercmds.pas',
   DelphiDoom.D3Host.Session.Intf in '..\IdTech4\D3Host\DelphiDoom.D3Host.Session.Intf.pas',
   DelphiDoom.D3Game.MapChange in '..\IdTech4\D3Game\DelphiDoom.D3Game.MapChange.pas',
@@ -102,7 +109,14 @@ uses
   DelphiDoom.Tests.D3Game.BodyParity in 'Source\DelphiDoom.Tests.D3Game.BodyParity.pas',
   DelphiDoom.Tests.D3Game.PlayerDamageScenario in 'Source\DelphiDoom.Tests.D3Game.PlayerDamageScenario.pas',
   DelphiDoom.Tests.D3Game.PlayerDamageParity in 'Source\DelphiDoom.Tests.D3Game.PlayerDamageParity.pas',
-  DelphiDoom.Tests.D3Game.AIAlert in 'Source\DelphiDoom.Tests.D3Game.AIAlert.pas';
+  DelphiDoom.Tests.D3Game.AIAlert in 'Source\DelphiDoom.Tests.D3Game.AIAlert.pas',
+  DelphiDoom.D3Game.SaveGame.Intf in '..\IdTech4\D3Game\DelphiDoom.D3Game.SaveGame.Intf.pas',
+  DelphiDoom.D3Game.SaveGame in '..\IdTech4\D3Game\DelphiDoom.D3Game.SaveGame.pas',
+  DelphiDoom.D3Game.RestoreGame in '..\IdTech4\D3Game\DelphiDoom.D3Game.RestoreGame.pas',
+  DelphiDoom.D3Game.SaveClassTable in '..\IdTech4\D3Game\DelphiDoom.D3Game.SaveClassTable.pas',
+  DelphiDoom.Tests.D3Game.SaveClasses in 'Source\DelphiDoom.Tests.D3Game.SaveClasses.pas',
+  DelphiDoom.Tests.D3Game.SaveGameParity in 'Source\DelphiDoom.Tests.D3Game.SaveGameParity.pas',
+  DelphiDoom.Tests.D3Game.SaveClassTable in 'Source\DelphiDoom.Tests.D3Game.SaveClassTable.pas';
 
 var
   Runner: ITestRunner;

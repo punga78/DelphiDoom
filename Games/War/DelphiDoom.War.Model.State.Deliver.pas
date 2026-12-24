@@ -58,6 +58,7 @@ var
   LTile: TWarVec2;
   LSpawn: TPoint;
   LPlayer: PWarPlayerInfo;
+  LFollow: PWarStateFollow;
 begin
   LContext := AMachine.Context;
   LEntity := LContext.Pool.Slots[ASlot];
@@ -74,8 +75,11 @@ begin
   if not TWarTargetGeometry.UnitInRange(LEntity, LTownHallEntity, LRange) then
   begin
     LTarget := TWarTargetGeometry.PointOnTarget(LEntity, LTownHallEntity);
-    AMachine.PushState(ASlot, PWarStateBase(AMachine.CreateFollow(ASlot, LTownHallEntity^.Id, LTarget,
-      LRange * WAR_MEGA_TILE_SIZE)), WAR_CAUSE_COMPLETION);
+    LFollow := AMachine.CreateFollow(ASlot, LTownHallEntity^.Id, LTarget, LRange * WAR_MEGA_TILE_SIZE);
+    // with the rules of the port the follow may end in range by tiles after a blocked move (issue #253)
+    if Assigned(LFollow) then
+      LFollow^.EnoughInRange := LContext.PortMovement;
+    AMachine.PushState(ASlot, PWarStateBase(LFollow), WAR_CAUSE_COMPLETION);
     Exit;
   end;
   if AState^.InsideBuilding then

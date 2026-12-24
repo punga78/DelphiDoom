@@ -2,11 +2,13 @@
 {                                                                              }
 {  DelphiDoom: Doom 3 game library - the parametric physics (linear motion)    }
 {                                                                              }
-{  Reduced port of Doom 3 (id Software): game\physics\Physics_Parametric.cpp.  }
-{  Only the linear path is ported (extrapolation and acceleration/deceleration }
-{  interpolation of the position): no angles, spline, pusher, clip model or    }
-{  master. The curves are TIdExtrapolate and TIdInterpolateAccelDecelLinear of }
-{  Framework\Matematica\MathCore.                                              }
+{  Reduced port of Doom 3 (id Software): game\physics\Physics_Parametric.cpp:  }
+{  the extrapolations and interpolations of the position and of the angles,    }
+{  the master, the clip model and the push of a pusher (ClipPush through the   }
+{  host, isBlocked, GetBlockingEntity), SaveState and RestoreState of the      }
+{  position (the curves are only read). No spline. The curves are             }
+{  TIdExtrapolate and                                                          }
+{  TIdInterpolateAccelDecelLinear of Framework\Matematica\MathCore.            }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -27,18 +29,29 @@ interface
 uses
   System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Angles, DelphiDoom.MathCore.Float.Extrapolate,
   DelphiDoom.MathCore.Float.Interpolate.AccelDecelLinear, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.D3Game.Physics.Intf,
-  DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.PhysicsClip;
+  DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.PhysicsClip, DelphiDoom.D3Game.Push.Intf,
+  DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
   ///   idPhysics_Parametric: the position and the angles follow an extrapolation or an interpolation with acceleration
   ///   and deceleration over time, set by the owner (doors, movers). When the motion is over the body rests: the
   ///   entity stops thinking about physics. A body bound to a master (<c>SetMaster</c>) moves in the master's space:
-  ///   the local origin and angles are the ones that the curves give. No spline and no pushing (idPush is not ported:
-  ///   a pusher is never blocked).
+  ///   the local origin and angles are the ones that the curves give. A pusher (<c>SetPusher</c>) pushes what is in
+  ///   its way through the host (<c>ClipPush</c>, idPush); blocked, it stays where it was and says who blocked it
+  ///   (<c>ID3PushBlocking</c>). No spline.
   /// </summary>
-  TD3PhysicsParametric = class(TInterfacedObject, ID3Physics)
+  TD3PhysicsParametric = class(TInterfacedObject, ID3Physics, ID3PushBlocking, ID3PhysicsState)
   strict private
+  type
+    // the part of parametricPState_t that Evaluate changes (the curves are only read: they need no copy)
+    TSavedState = record
+      Time, AtRest: Integer;
+      Origin, LocalOrigin: TIdVec3;
+      Angles, LocalAngles: TIdAngles;
+      Axis: TIdMat3;
+    end;
+  var
     FHost: TD3PhysicsHost;
     FTime: Integer;
     FAtRest: Integer;
@@ -57,6 +70,9 @@ type
     FHasMaster: Boolean;
     FOrientated: Boolean;
     FIsPusher: Boolean;
+    FPushFlags: Integer;
+    FBlockingEntityNumber: Integer;
+    FSaved: TSavedState;
     function TestIfAtRest: Boolean;
     procedure Rest;
   public
@@ -114,8 +130,14 @@ type
     function GetLocalAngles: TIdAngles;
     /// <summary>idPhysics_Parametric::GetAngles: the world angles (those of the axis for a pusher)</summary>
     function GetAngles: TIdAngles;
-    /// <summary>idPhysics_Parametric::SetPusher: a pusher's angles are those of its axis (nothing is ever pushed here)</summary>
-    procedure SetPusher;
+    /// <summary>idPhysics_Parametric::SetPusher( flags ): the body pushes what is in its way (flags PUSHFL_)</summary>
+    procedure SetPusher(const AFlags: Integer = 0);
+    /// <summary>idPhysics_Parametric::GetBlockingEntity: the number of the entity, -1 when not blocked</summary>
+    function GetBlockingEntityNumber: Integer;
+    /// <summary>idPhysics_Parametric::SaveState</summary>
+    procedure SaveState;
+    /// <summary>idPhysics_Parametric::RestoreState: the saved position, the clip model linked there</summary>
+    procedure RestoreState;
     /// <summary>Binds the body to a master, or unbinds it</summary>
     procedure SetMaster(const AHasMaster, AOrientated: Boolean);
     /// <summary>True: this is a parametric physics</summary>
@@ -152,13 +174,24 @@ type
     /// </summary>
     class function CreateMoverPhysics(const AHost: TD3PhysicsHost; const ACurrent: ID3Physics; const AMins,
       AMaxs: TIdVec3; const AClip: TD3Clip; const ASelf: TObject): TD3PhysicsParametric; static;
+    /// <summary>
+    ///   idPhysics_Parametric::Save: the current and the saved state (their curves, no spline), the pusher, whether there
+    ///   is a clip model (the model itself is the one the spawn function made), the push results and the master
+    /// </summary>
+    procedure SaveTo(const ASave: ID3SaveGame);
+    /// <summary>
+    ///   idPhysics_Parametric::Restore into the physics the spawn function made: the curves are set again with
+    ///   <c>Init</c>, as in the original, and the clip model is linked at the restored position
+    /// </summary>
+    procedure RestoreFrom(const ARestore: ID3RestoreGame);
   end;
 
 implementation
 
 uses
   DelphiDoom.MathCore.Float.Conversions, DelphiDoom.MathCore.Float.Curve.Arithmetic.Vec3,
-  DelphiDoom.MathCore.Float.Curve.Arithmetic.Angles, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.ClipConvert;
+  DelphiDoom.MathCore.Float.Curve.Arithmetic.Angles, DelphiDoom.Collision.Types, DelphiDoom.D3Game.Types,
+  DelphiDoom.D3Game.ClipConvert;
 
 constructor TD3PhysicsParametric.Create(const AHost: TD3PhysicsHost; const AMins, AMaxs: TIdVec3;
   const AClip: TD3Clip; const ASelf: TObject);
@@ -171,6 +204,7 @@ begin
   FMaxs := AMaxs;
   FTime := FHost.GetTime();
   FAtRest := -1;
+  FBlockingEntityNumber := -1;
   FOrigin.Zero;
   FLocalOrigin.Zero;
   FLinearExtrapolation := TIdExtrapolate<TIdVec3>.Create(TIdCurveVec3Arithmetic.Create);
@@ -287,9 +321,38 @@ begin
   Result := FAngles;
 end;
 
-procedure TD3PhysicsParametric.SetPusher;
+procedure TD3PhysicsParametric.SetPusher(const AFlags: Integer);
 begin
   FIsPusher := True;
+  FPushFlags := AFlags;
+end;
+
+function TD3PhysicsParametric.GetBlockingEntityNumber: Integer;
+begin
+  Result := FBlockingEntityNumber;
+end;
+
+procedure TD3PhysicsParametric.SaveState;
+begin
+  FSaved.Time := FTime;
+  FSaved.AtRest := FAtRest;
+  FSaved.Origin := FOrigin;
+  FSaved.LocalOrigin := FLocalOrigin;
+  FSaved.Angles := FAngles;
+  FSaved.LocalAngles := FLocalAngles;
+  FSaved.Axis := FAxis;
+end;
+
+procedure TD3PhysicsParametric.RestoreState;
+begin
+  FTime := FSaved.Time;
+  FAtRest := FSaved.AtRest;
+  FOrigin := FSaved.Origin;
+  FLocalOrigin := FSaved.LocalOrigin;
+  FAngles := FSaved.Angles;
+  FLocalAngles := FSaved.LocalAngles;
+  FAxis := FSaved.Axis;
+  FClip.LinkClip(FOrigin, FAxis);
 end;
 
 function TD3PhysicsParametric.IsParametric: Boolean;
@@ -492,10 +555,18 @@ function TD3PhysicsParametric.Evaluate(const ATimeStepMSec, AEndTimeMSec: Intege
 var
   LOldOrigin: TIdVec3;
   LOldAxis: TIdMat3;
+  LOldLocalOrigin: TIdVec3;
+  LOldLocalAngles: TIdAngles;
+  LOldAngles: TIdAngles;
   LMasterOrigin: TIdVec3;
   LMasterAxis: TIdMat3;
+  LPushResults: TCollisionTrace;
 begin
+  FBlockingEntityNumber := -1;
+  LOldLocalOrigin := FLocalOrigin;
   LOldOrigin := FOrigin;
+  LOldLocalAngles := FLocalAngles;
+  LOldAngles := FAngles;
   LOldAxis := FAxis;
   FLocalOrigin.Zero;
   FLocalAngles.Zero;
@@ -526,9 +597,26 @@ begin
     else
       FOrigin := FOrigin + LMasterOrigin;
   end;
-  // a pusher would be clipped against what is in the way here (idPush::ClipPush is not ported: it never is)
   if FIsPusher then
+  begin
+    if Assigned(FHost.ClipPush) then
+    begin
+      LPushResults := Default(TCollisionTrace);
+      FHost.ClipPush(LPushResults, FPushFlags, LOldOrigin, LOldAxis, FOrigin, FAxis);
+      if LPushResults.Fraction < 1.0 then
+      begin
+        FClip.LinkClip(LOldOrigin, LOldAxis);
+        FLocalOrigin := LOldLocalOrigin;
+        FOrigin := LOldOrigin;
+        FLocalAngles := LOldLocalAngles;
+        FAngles := LOldAngles;
+        FAxis := LOldAxis;
+        FBlockingEntityNumber := LPushResults.C.EntityNum;
+        Exit(False);
+      end;
+    end;
     FAngles := TIdRotationConversions.MatToAngles(FAxis);
+  end;
   FClip.LinkClip(FOrigin, FAxis);
   FTime := AEndTimeMSec;
   if TestIfAtRest then
@@ -578,6 +666,168 @@ end;
 function TD3PhysicsParametric.GetRestStartTime: Integer;
 begin
   Result := FAtRest;
+end;
+
+procedure TD3PhysicsParametric.SaveTo(const ASave: ID3SaveGame);
+
+  procedure SaveCurves;
+  begin
+    ASave.WriteInt(FLinearExtrapolation.GetExtrapolationType);
+    ASave.WriteFloat(FLinearExtrapolation.GetStartTime);
+    ASave.WriteFloat(FLinearExtrapolation.GetDuration);
+    ASave.WriteVec3(FLinearExtrapolation.GetStartValue);
+    ASave.WriteVec3(FLinearExtrapolation.GetBaseSpeed);
+    ASave.WriteVec3(FLinearExtrapolation.GetSpeed);
+    ASave.WriteInt(FAngularExtrapolation.GetExtrapolationType);
+    ASave.WriteFloat(FAngularExtrapolation.GetStartTime);
+    ASave.WriteFloat(FAngularExtrapolation.GetDuration);
+    ASave.WriteAngles(FAngularExtrapolation.GetStartValue);
+    ASave.WriteAngles(FAngularExtrapolation.GetBaseSpeed);
+    ASave.WriteAngles(FAngularExtrapolation.GetSpeed);
+    ASave.WriteFloat(FLinearInterpolation.GetStartTime);
+    ASave.WriteFloat(FLinearInterpolation.GetAcceleration);
+    ASave.WriteFloat(FLinearInterpolation.GetDeceleration);
+    ASave.WriteFloat(FLinearInterpolation.GetDuration);
+    ASave.WriteVec3(FLinearInterpolation.GetStartValue);
+    ASave.WriteVec3(FLinearInterpolation.GetEndValue);
+    ASave.WriteFloat(FAngularInterpolation.GetStartTime);
+    ASave.WriteFloat(FAngularInterpolation.GetAcceleration);
+    ASave.WriteFloat(FAngularInterpolation.GetDeceleration);
+    ASave.WriteFloat(FAngularInterpolation.GetDuration);
+    ASave.WriteAngles(FAngularInterpolation.GetStartValue);
+    ASave.WriteAngles(FAngularInterpolation.GetEndValue);
+    // the spline interpolation: no spline in this port
+    ASave.WriteFloat(0);
+    ASave.WriteFloat(0);
+    ASave.WriteFloat(0);
+    ASave.WriteFloat(0);
+    ASave.WriteFloat(0);
+    ASave.WriteFloat(0);
+  end;
+
+var
+  LPushResults: TCollisionTrace;
+begin
+  // current: time, atRest, useSplineAngles, origin, angles, axis, localOrigin, localAngles, the curves
+  ASave.WriteInt(FTime);
+  ASave.WriteInt(FAtRest);
+  ASave.WriteBool(False);
+  ASave.WriteVec3(FOrigin);
+  ASave.WriteAngles(FAngles);
+  ASave.WriteMat3(FAxis);
+  ASave.WriteVec3(FLocalOrigin);
+  ASave.WriteAngles(FLocalAngles);
+  SaveCurves;
+  // saved: only the position part is kept by SaveState, the curves are the current ones
+  ASave.WriteInt(FSaved.Time);
+  ASave.WriteInt(FSaved.AtRest);
+  ASave.WriteBool(False);
+  ASave.WriteVec3(FSaved.Origin);
+  ASave.WriteAngles(FSaved.Angles);
+  ASave.WriteMat3(FSaved.Axis);
+  ASave.WriteVec3(FSaved.LocalOrigin);
+  ASave.WriteAngles(FSaved.LocalAngles);
+  SaveCurves;
+  ASave.WriteBool(FIsPusher);
+  FClip.SaveTo(ASave);
+  ASave.WriteInt(FPushFlags);
+  LPushResults := Default(TCollisionTrace);
+  LPushResults.Fraction := 1;
+  LPushResults.C.EntityNum := FBlockingEntityNumber;
+  ASave.WriteTrace(LPushResults);
+  ASave.WriteBool(FBlockingEntityNumber >= 0);
+  ASave.WriteBool(FHasMaster);
+  ASave.WriteBool(FOrientated);
+end;
+
+procedure TD3PhysicsParametric.RestoreFrom(const ARestore: ID3RestoreGame);
+
+  procedure RestoreCurves(const AKeep: Boolean);
+  var
+    LType: Integer;
+    LStartTime: Single;
+    LDuration: Single;
+    LAccelTime: Single;
+    LDecelTime: Single;
+    LStartVec: TIdVec3;
+    LBaseSpeedVec: TIdVec3;
+    LSpeedVec: TIdVec3;
+    LEndVec: TIdVec3;
+    LStartAngles: TIdAngles;
+    LBaseSpeedAngles: TIdAngles;
+    LSpeedAngles: TIdAngles;
+    LEndAngles: TIdAngles;
+    LIndex: Integer;
+  begin
+    LType := ARestore.ReadInt;
+    LStartTime := ARestore.ReadFloat;
+    LDuration := ARestore.ReadFloat;
+    LStartVec := ARestore.ReadVec3;
+    LBaseSpeedVec := ARestore.ReadVec3;
+    LSpeedVec := ARestore.ReadVec3;
+    if AKeep then
+      FLinearExtrapolation.Init(LStartTime, LDuration, LStartVec, LBaseSpeedVec, LSpeedVec, LType);
+    LType := ARestore.ReadInt;
+    LStartTime := ARestore.ReadFloat;
+    LDuration := ARestore.ReadFloat;
+    LStartAngles := ARestore.ReadAngles;
+    LBaseSpeedAngles := ARestore.ReadAngles;
+    LSpeedAngles := ARestore.ReadAngles;
+    if AKeep then
+      FAngularExtrapolation.Init(LStartTime, LDuration, LStartAngles, LBaseSpeedAngles, LSpeedAngles, LType);
+    LStartTime := ARestore.ReadFloat;
+    LAccelTime := ARestore.ReadFloat;
+    LDecelTime := ARestore.ReadFloat;
+    LDuration := ARestore.ReadFloat;
+    LStartVec := ARestore.ReadVec3;
+    LEndVec := ARestore.ReadVec3;
+    if AKeep then
+      FLinearInterpolation.Init(LStartTime, LAccelTime, LDecelTime, LDuration, LStartVec, LEndVec);
+    LStartTime := ARestore.ReadFloat;
+    LAccelTime := ARestore.ReadFloat;
+    LDecelTime := ARestore.ReadFloat;
+    LDuration := ARestore.ReadFloat;
+    LStartAngles := ARestore.ReadAngles;
+    LEndAngles := ARestore.ReadAngles;
+    if AKeep then
+      FAngularInterpolation.Init(LStartTime, LAccelTime, LDecelTime, LDuration, LStartAngles, LEndAngles);
+    // the spline interpolation
+    for LIndex := 1 to 6 do
+      ARestore.ReadFloat;
+  end;
+
+var
+  LPushResults: TCollisionTrace;
+begin
+  FTime := ARestore.ReadInt;
+  FAtRest := ARestore.ReadInt;
+  ARestore.ReadBool;
+  FOrigin := ARestore.ReadVec3;
+  FAngles := ARestore.ReadAngles;
+  FAxis := ARestore.ReadMat3;
+  FLocalOrigin := ARestore.ReadVec3;
+  FLocalAngles := ARestore.ReadAngles;
+  RestoreCurves(True);
+  FSaved.Time := ARestore.ReadInt;
+  FSaved.AtRest := ARestore.ReadInt;
+  ARestore.ReadBool;
+  FSaved.Origin := ARestore.ReadVec3;
+  FSaved.Angles := ARestore.ReadAngles;
+  FSaved.Axis := ARestore.ReadMat3;
+  FSaved.LocalOrigin := ARestore.ReadVec3;
+  FSaved.LocalAngles := ARestore.ReadAngles;
+  RestoreCurves(False);
+  FIsPusher := ARestore.ReadBool;
+  FClip.RestoreFrom(ARestore);
+  FPushFlags := ARestore.ReadInt;
+  LPushResults := ARestore.ReadTrace;
+  if ARestore.ReadBool then
+    FBlockingEntityNumber := LPushResults.C.EntityNum
+  else
+    FBlockingEntityNumber := -1;
+  FHasMaster := ARestore.ReadBool;
+  FOrientated := ARestore.ReadBool;
+  FClip.LinkClip(FOrigin, FAxis);
 end;
 
 end.

@@ -700,3 +700,13 @@ Lettori qualificati per parola intera nelle cartelle dei giochi (per Doom anche 
 - Stile: `-Completo` su base e nuovo, per unit e regola nessun peggioramento tranne S17, che e' informativa (+167: le qualifiche allungano le righe). Le tre S05 nuove (classe dei registri e disegnatori nella stessa unit) sono annotate `stile-ok`.
 
 **Giochi, golden, salvataggi e misura del tempo non eseguiti.**
+
+### 19.4 `savepath` di Doom e le cinque variabili di Hexen (#279, 2026-12-24, base `1b43aa558`)
+
+**Fatto** (censimento: repository da 58 a 52, `IdTech1` da 25 a 19):
+- `savepath` di `Doom\d_check` e' una variabile vera (il par. 19.1 la confondeva con il campo omonimo delle tabelle): costante tipizzata scrivibile di `TWadCheckData`, la stessa forma di Heretic.
+- `TextKeyMessages` e' membro di `TGameDefState` nei quattro giochi (Doom, Heretic e Strife: la tabella di `doomdef` che era una costante di unit; Hexen: `class var` riempita dalla stessa `initialization` di `xn_strings`): `p_acs` e `udmf_spec` di `Base` la leggono senza rami per gioco.
+- `fourthWeaponText`, `weaponPieceText`, `artifactMessages` di Hexen sono `class var` di `THexenTexts`, riempite dalla stessa `initialization`; `startmsg` e' una costante tipizzata scrivibile di cinque stringhe vuote come in Heretic (tolte le cinque assegnazioni). Le voci DEH di `deh_main` puntano agli stessi elementi, nello stesso ordine.
+- Cade il vincolo del par. 18.8 (`.itext` uguale per unita'): `TGameDefState` di Hexen ha ora un membro gestito (costruttore e distruttore di classe impliciti) e la `initialization` di `xn_strings` ha cinque istruzioni in meno.
+
+**Restano le `MT_*SPLASH*`, `MT_*CHUNK`, `MT_LAVASMOKE`** (8, `Doom\info_h`, non toccato: in lavorazione altrove). Motivo: `Base\DelphiDoom.Engine.World.HitFloor` e `udmf_things` li leggono senza rami per gioco, e negli altri giochi non sono variabili di unit. Proposta: una classe con lo stesso nome nelle quattro `info_h` (per esempio `TSplashTypes`), in Doom costanti tipizzate scrivibili con `-2`, negli altri costanti vere `Ord(mobjtype_t.MT_SPLASH)` (controllare prima per Strife quali degli otto nomi esistono); `Base` legge `TSplashTypes.MT_SPLASH`.

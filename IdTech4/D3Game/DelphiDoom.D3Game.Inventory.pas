@@ -26,7 +26,7 @@ unit DelphiDoom.D3Game.Inventory;
 interface
 
 uses
-  DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.Entity;
+  DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.SaveGame.Intf;
 
 const
   /// <summary>AMMO_NUMTYPES</summary>
@@ -121,6 +121,10 @@ type
     procedure SetAmmoCount(const AIndex, AValue: Integer);
     /// <summary>inventory.weapons: one bit for each slot</summary>
     property Weapons: Integer read FWeapons;
+    /// <summary>The ammo and weapon part of idInventory::Save: the weapon bits, every ammo, every clip</summary>
+    procedure SaveTo(const ASave: ID3SaveGame);
+    /// <summary>The restore of <c>SaveTo</c></summary>
+    procedure RestoreFrom(const ARestore: ID3RestoreGame);
   end;
 
 implementation
@@ -146,6 +150,28 @@ begin
   FPlayerArgs := APlayerArgs;
   for LSlot := 0 to D3_MAX_WEAPONS - 1 do
     FClip[LSlot] := -1;
+end;
+
+procedure TD3Inventory.SaveTo(const ASave: ID3SaveGame);
+var
+  LIndex: Integer;
+begin
+  ASave.WriteInt(FWeapons);
+  for LIndex := 0 to D3_AMMO_NUMTYPES - 1 do
+    ASave.WriteInt(FAmmo[LIndex]);
+  for LIndex := 0 to D3_MAX_WEAPONS - 1 do
+    ASave.WriteInt(FClip[LIndex]);
+end;
+
+procedure TD3Inventory.RestoreFrom(const ARestore: ID3RestoreGame);
+var
+  LIndex: Integer;
+begin
+  FWeapons := ARestore.ReadInt;
+  for LIndex := 0 to D3_AMMO_NUMTYPES - 1 do
+    FAmmo[LIndex] := ARestore.ReadInt;
+  for LIndex := 0 to D3_MAX_WEAPONS - 1 do
+    FClip[LIndex] := ARestore.ReadInt;
 end;
 
 function TD3Inventory.AmmoIndex(const AAmmoName: AnsiString): Integer;

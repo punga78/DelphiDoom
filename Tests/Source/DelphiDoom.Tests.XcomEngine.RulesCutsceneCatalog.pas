@@ -86,6 +86,9 @@ type
 
 implementation
 
+const
+  SMissingVirtualFile = 'missing %s';
+
 { TCatalogShared }
 
 function TCatalogShared.MaxSharedSounds(const ASet: string): Integer;
@@ -138,7 +141,7 @@ end;
 function TFakeModFiles.LoadBytes(const AVirtualFile: string): TBytes;
 begin
   if not FBytes.TryGetValue(AVirtualFile, Result) then
-    raise Exception.Create('missing ' + AVirtualFile);
+    raise Exception.CreateFmt(SMissingVirtualFile, [AVirtualFile]);
 end;
 
 { TFakeGameRules }

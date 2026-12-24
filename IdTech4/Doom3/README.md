@@ -1,7 +1,8 @@
 # Doom3 (senza renderer)
 
 Programma console che avvia il motore di Doom 3 portato (issue #255), carica una mappa, fa girare N fotogrammi del
-gioco e stampa un riepilogo (`-headless`): senza finestra, suono, rete ne' input. C'e' anche `-viewmap`, un
+gioco e stampa un riepilogo (`-headless`): senza finestra, rete ne' input; il suono si mescola sempre, ma va alla scheda
+audio solo con `-sound`. C'e' anche `-viewmap`, un
 visualizzatore della geometria di una mappa (sotto).
 
 ```
@@ -17,8 +18,16 @@ bin\Win32\Release\Tools\Doom3.exe -headless -frames 60 +set fs_basepath "<cartel
 | `+set fs_game <mod>` | cartella del mod |
 | `+set fs_savepath <cartella>` | dove il motore scrive `base\config.spec` (predefinita: `doom3save` accanto all'eseguibile) |
 | `+map <nome>` | mappa `maps/<nome>.map` |
+| `-sound` | il mixaggio va anche alla scheda audio (waveOut, 44100 Hz stereo): la corsa va al passo del suono; senza scheda un avviso e si continua |
+| `-soundrecord <file.wav>` | il mixaggio va anche in un file WAV (44100 Hz, 16 bit, stereo) |
 
-Le opzioni del programma (`-headless`, `-frames`) vanno prima del primo `+`.
+| `-savegame <F> <file>` | alla fine del fotogramma F salva la partita nel file; se il gioco non si puo' salvare stampa `savegame: frame F, refused: ...` e una riga `savegame: cannot be saved: <classe> <entita'>` per classe (le piu' frequenti prima), non scrive nulla e la corsa finisce con 1 dopo il riepilogo |
+| `-loadgame <file>` | carica il salvataggio nella mappa di `+map` subito dopo il caricamento e la nascita del giocatore, prima del suo primo fotogramma (riga `loadgame: <file>, game time <ms> ms, game frame <n>`); i fotogrammi di `-frames` si contano da li' |
+| `-gamedigest` | in coda al riepilogo `game digest: time <ms>, frame <n>, seed <seme>, <n> entities, <FNV-1a 64>` (tempo, generatore, numero, classe, think, salute, nascosta, origine e asse di ogni entita', e del giocatore fisica, angoli, armatura, stamina, arma e munizioni); con `-savegame`/`-loadgame` anche al salvataggio (`saved game digest: ...`) e dopo il restore (`restored game digest: ...`) |
+
+Le opzioni del programma (`-headless`, `-frames`, `-sound`, `-soundrecord`, `-savegame`, `-loadgame`, `-gamedigest`) vanno prima del primo `+`.
+
+**Salvataggi (2026-12-24, #255, T23)**: il criterio e' che una corsa `-frames M -savegame N f` e una corsa `-loadgame f -frames M-N` diano lo stesso `game digest` (e lo stesso `saved`/`restored`); il riepilogo non e' il criterio: molte righe sono contatori della corsa (chiamate al render, blocchi del suono, colpi). Il giro e' provato dai test su una mappa sintetica (pavimento, `func_rotating`, il giocatore con la sua arma vuota: `TTestDoom3Application`). **Su `mars_city1` il salvataggio e' rifiutato**: a 600 fotogrammi bloccano 21 classi e 381 entita' su 2056 (`idMoveable` 61, `idItem` 56, `idAI` 55, `idAFAttachment` 52, `idDoor` 42, `idAnimated` 33, `idCameraAnim` 30, `idMover` 9, `idEntityFx` 9, `idAFEntity_Generic` 9, `idMoveablePDAItem` 7, `idTrigger_Fade` 4, `idObjectiveComplete`, `idCameraView`, `idObjective`, `idPDAItem`, `idVideoCDItem` 2, `idTrigger_Hurt`, `idSplinePath`, `idTrigger_Count` 1, `idWeapon: the animator of a model` 1), uguale a Win32 e Win64; prima di questa fetta erano 38 classi e 1378 entita' (`idLight` 466, `idPathCorner` 167, `idSound` 121, `idTrigger_Multi` 95, `idFuncEmitter` 72 i primi). Senza `-savegame`/`-loadgame`/`-gamedigest` il riepilogo non cambia. Dettagli in `IdTech4\D3Game\CLAUDE.md`, "I salvataggi".
 
 Comando del gioco per le prove: `damage <nome dell'entita'> <danno>` (come `Cmd_Damage_f`: `damage_moverCrush` scalato
 dal numero, dal mondo; serve il giocatore). Con `wait` si sceglie il fotogramma, per esempio
@@ -53,6 +62,20 @@ render particles: <entita'> entities with a particle model; <superfici> particle
 render static models: <entita'> entities with a static model of a file (.ase, .lwo, .ma); <modelli distinti> distinct models (<cubi di default> default cubes), <superfici> surfaces, <vertici> vertexes, <indici> indexes
 render effects: the model and particle actions of the effects added <definizioni> entity definitions, updated <aggiornate>, freed <liberate>; <nomi senza modello> without a model
 ```
+
+Le ultime righe del riepilogo (suono, 2026-12-23, dopo tutte le altre):
+
+```
+sound samples: <campioni chiesti> asked for (<letti> loaded, <di default> defaulted, <stereo> stereo), <campioni a 16 bit> samples, <kB> kB, <ms come listSounds> ms as listSounds, <ms che si sentono> ms of sound
+sound mix: <blocchi> blocks, <valori> values, digest <FNV-1a 64 di tutti i blocchi>
+sound record: <file>, <byte> bytes of samples                                    (solo con -soundrecord)
+sound device: open|not open, <blocchi in coda> blocks queued, <scartati> dropped, <buchi> underruns   (solo con -sound)
+```
+
+Su `mars_city1` (600 fotogrammi, Win32 e Win64 uguali): `sound samples: 202 asked for (201 loaded, 1 defaulted, 0
+stereo), 32148268 samples, 62789 kB, 1418771 ms as listSounds, 1415360 ms of sound` e `sound mix: 104 blocks, 851968
+values, digest 8fbcb88423a9539a`. I campioni chiesti sono quelli degli shader che il gioco ha letto (ogni `.sndshd`
+letto carica i suoi, come `idSoundCache`); `ms as listSounds` conta due volte uno stereo, come il C++.
 
 L'ultima riga (settima fetta, in coda: le righe di prima non cambiano) conta nelle 8 viste le gui decise sulle superfici
 disegnate (chiavi `gui`, `gui2`, `gui3` presentate dal gioco), le sottoviste decise (non fatte) e le superfici delle
@@ -181,3 +204,7 @@ Senza comandi la riga dice 0 (nessuno spara su `mars_city1`, anche nel C++); con
 **Fisica e animazioni del giocatore insieme (2026-12-20, #255)**: `testUsercmd` ha ora un solo insieme di comandi: `attack 0|1`, `run 0|1`, `forward|right|up <-127..127>`, `yaw <short>` (16384 = 90 gradi), `impulse <n>`, `clear` (rilascia i pulsanti **e le mosse**, non lo `yaw`). Con `g_playerScript 1` le gambe camminano: `Doom3.exe -headless -frames 5870 +set fs_basepath <cartella> +set fs_savepath <cartella> +set g_playerScript 1 +map game/mars_city1 +wait 5850 +testUsercmd forward 127` finisce con `legs Legs_Walk_Forward (walk)` (18 stati delle gambe; 17 e `Legs_Idle` con gli stessi 5870 fotogrammi senza comandi), stesse cifre a Win32 e Win64. Nei primi 600 fotogrammi (intro) le righe sono le stesse con e senza lo script, salvo `player animation`.
 
 **Partenza e cambio di mappa (2026-12-20, #255, R5)**: dopo l'intro il giocatore esce dove lo mette il gioco (`info_player_teleport_1`, attivato dall'ultima camera): `-frames 6100` senza comandi finisce con `player physics: origin (1267.00 -1501.00 0.25), ...; frozen 5707 frames (last at 92832 ms)` e l'esempio di movimento qui sopra (`+wait 5850 +testUsercmd forward 127 ...`) ora da' `origin (1036.25 -1501.00 0.25) ...; travelled 302.11, 1 jumps, 1 frames stepped, 1 landings, largest fall delta 10.23` (Win32 e Win64 uguali; le cifre di 600 fotogrammi non cambiano). Il cambio di mappa porta con se' il giocatore: `Doom3.exe -headless -frames 300 +set fs_basepath <cartella> +set fs_savepath <cartella> +map game/mars_city1 +wait 10 +damage player1 2 +give weapon_pistol +wait 20 +script "$tim_target_endlevel_1.activate( $player1 )"` finisce su `map: maps/game/mc_underground` con `health 99` (il danno preso su `mars_city1`).
+
+**Le IA che combattono (2026-12-24, #255, T4)**: in coda al riepilogo una riga per ogni IA che ha un nemico alla fine, `ai <nome>: state <stato dello script>, enemy <nemico>, move <comando>, <d> from the enemy at the spawn and <d> now (origin <x> <y> <z>), <n> projectiles launched` (due decimali, conteggi del port); senza IA con un nemico nessuna riga (600 e 6100 fotogrammi senza comandi come prima). Esempi su `mars_city1`, Win32 e Win64 uguali: `Doom3.exe -headless -frames 6500 +set fs_basepath <cartella> +map game/mars_city1 +wait 5850 +spawn monster_zombie_jumpsuit name t4_zombie origin "1027 -1501 1"` da' `ai t4_zombie: state state_Combat, enemy player1, move 3, 240.00 from the enemy at the spawn and 69.94 now (origin 1202.86 -1473.10 0.25), 0 projectiles launched`; `-frames 6600 ... +wait 5850 +spawn monster_turret name t4_turret origin "1187 -1501 32.25" +spawn char_sentry name t4_sentry lead_player 1 origin "1267 -1581 1" +wait 10 +script "$t4_sentry.activate( $player1 )"` da' `ai t4_sentry: state state_Combat, enemy t4_turret, ..., 89 projectiles launched`.
+
+**Il corpo a corpo (2026-12-24, #255, T8)**: lo stesso esempio dello zombi (Win32) ora da' `damage: 4 hits, 56 health`, `4 damage kicks, largest kick 12.96 degrees`, `player physics: origin (1350.30 -1458.72 0.25), ..., travelled 132.34, ..., health 44` e `ai t4_zombie: state state_Combat, enemy player1, move 1, 326.05 from the enemy at the spawn and 49.71 now (origin 1300.90 -1464.24 0.25), 0 projectiles launched`, 4 avvisi (non c'e' piu' `testMeleeAttack`); quello della sentinella le stesse righe `ai` e `projectiles` di T4, 4 avvisi invece di 5 (`lookAt` e `canReachEntity` portati, compare `getReachableEntityPosition`). 600 e 6100 fotogrammi senza comandi come prima. Dettagli in `IdTech4\D3Game\CLAUDE.md`, sezione T8.

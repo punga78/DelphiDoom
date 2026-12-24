@@ -60,7 +60,9 @@ type
     // idEntity (binding to a joint)
     BindToJoint,
     // idMover, idMover_Binary and idDoor (the area portal)
-    OpenPortal, ClosePortal: TDoomScriptEventDef;
+    OpenPortal, ClosePortal,
+    // idEntity::RunPhysics: a pusher of the team was blocked (EV_TeamBlocked, EV_PartBlocked of Mover.cpp)
+    TeamBlocked, PartBlocked: TDoomScriptEventDef;
     /// <summary>Defines the events in the registry (or shares the ones that are there)</summary>
     constructor Create(const AEvents: TDoomScriptEventRegistry);
   end;
@@ -146,6 +148,8 @@ begin
   BindToJoint := AEvents.Define('bindToJoint', 'esf');
   OpenPortal := AEvents.Define('openPortal');
   ClosePortal := AEvents.Define('closePortal');
+  TeamBlocked := AEvents.Define('<teamblocked>', 'ee');
+  PartBlocked := AEvents.Define('<partblocked>', 'e');
 end;
 
 end.

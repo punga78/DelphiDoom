@@ -31,6 +31,9 @@ type
 
 implementation
 
+const
+  SDiskFull = 'disk full';
+
 { TFakeIdeArchive }
 
 constructor TFakeIdeArchive.Create;
@@ -60,7 +63,7 @@ end;
 procedure TFakeIdeArchive.SaveToFile(const AFileName: string);
 begin
   if FailOnSave then
-    raise EInOutError.Create('disk full');
+    raise EInOutError.Create(SDiskFull);
   SavedAs := AFileName;
 end;
 

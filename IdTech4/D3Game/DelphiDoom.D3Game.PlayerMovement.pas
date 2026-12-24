@@ -29,7 +29,7 @@ uses
   DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.GravityCVar.Intf,
   DelphiDoom.D3Game.StaminaCVar.Intf, DelphiDoom.D3Game.PlayerPhysics.Types, DelphiDoom.D3Game.Physics.Player,
   DelphiDoom.D3Game.PlayerSpeed, DelphiDoom.D3Game.PlayerLanding, DelphiDoom.D3Game.PlayerMoveRules,
-  DelphiDoom.D3Game.PlayerView.Types;
+  DelphiDoom.D3Game.PlayerView.Types, DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
@@ -104,6 +104,16 @@ type
     property FrozenFrames: Integer read FFrozenFrames;
     /// <summary>The game time of the last frame of PM_FREEZE (-1 if none)</summary>
     property LastFrozenTime: Integer read FLastFrozenTime;
+    /// <summary>
+    ///   The movement part of idPlayer::Save: the stamina and the speed, the origin and the velocities of the last
+    ///   move, the counts of the port, then idPhysics_Player (none in a game with no clip)
+    /// </summary>
+    procedure SaveTo(const ASave: ID3SaveGame);
+    /// <summary>
+    ///   The restore of <c>SaveTo</c> over the movement of the player spawned again; an error if one of the two has a
+    ///   physics and the other has none
+    /// </summary>
+    procedure RestoreFrom(const ARestore: ID3RestoreGame);
   end;
 
 implementation
@@ -119,6 +129,7 @@ const
   // the knock back of idPlayer::SpawnToPoint: don't allow full run speed for a bit
   D3_SPAWN_KNOCKBACK = 100;
   MASK_PLAYERSOLID = CONTENTS_SOLID or CONTENTS_PLAYERCLIP or CONTENTS_BODY;
+  SSavePhysics: AnsiString = 'idPlayer::Restore: the physics of the player is not the one of the save';
 
 constructor TD3PlayerMovement.Create(const ASelf: TD3Entity; const AGravity: ID3GravityCVar;
   const AStamina: ID3StaminaCVar);
@@ -283,6 +294,44 @@ begin
   Result.StepUp := FPhysics.GetStepUp;
   Result.OnLadder := FPhysics.OnLadder;
   Result.HasJumped := FPhysics.HasJumped;
+end;
+
+procedure TD3PlayerMovement.SaveTo(const ASave: ID3SaveGame);
+begin
+  FSpeed.SaveTo(ASave);
+  ASave.WriteVec3(FOldOrigin);
+  ASave.WriteVec3(FOldVelocity);
+  ASave.WriteVec3(FPushVelocity);
+  // the counts of the port go on after a restore: the summary of Doom3 is of the whole game
+  ASave.WriteInt(FJumps);
+  ASave.WriteInt(FLandings);
+  ASave.WriteInt(FSteps);
+  ASave.WriteFloat(FTravelled);
+  ASave.WriteFloat(FHighestFall);
+  ASave.WriteInt(FFrozenFrames);
+  ASave.WriteInt(FLastFrozenTime);
+  ASave.WriteBool(Assigned(FPhysics));
+  if Assigned(FPhysics) then
+    FPhysics.SaveTo(ASave);
+end;
+
+procedure TD3PlayerMovement.RestoreFrom(const ARestore: ID3RestoreGame);
+begin
+  FSpeed.RestoreFrom(ARestore);
+  FOldOrigin := ARestore.ReadVec3;
+  FOldVelocity := ARestore.ReadVec3;
+  FPushVelocity := ARestore.ReadVec3;
+  FJumps := ARestore.ReadInt;
+  FLandings := ARestore.ReadInt;
+  FSteps := ARestore.ReadInt;
+  FTravelled := ARestore.ReadFloat;
+  FHighestFall := ARestore.ReadFloat;
+  FFrozenFrames := ARestore.ReadInt;
+  FLastFrozenTime := ARestore.ReadInt;
+  if ARestore.ReadBool <> Assigned(FPhysics) then
+    ARestore.Error(SSavePhysics);
+  if Assigned(FPhysics) then
+    FPhysics.RestoreFrom(ARestore);
 end;
 
 end.

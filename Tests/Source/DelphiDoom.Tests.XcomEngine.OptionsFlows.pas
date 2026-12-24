@@ -115,13 +115,15 @@ type
 implementation
 
 const
+  SFrameBug = 'bug in the frame';
+  SDiskFull = 'disk full';
   USER_FILE = 'user\options.cfg';
 
 { TRaisingState }
 
 procedure TRaisingState.Think;
 begin
-  raise EXcomEngineException.Create('bug in the frame');
+  raise EXcomEngineException.Create(SFrameBug);
 end;
 
 { TBrokenStore }
@@ -133,7 +135,7 @@ end;
 procedure TBrokenStore.Save(AOptions: TXcomOptions; const AReason: string);
 begin
   Inc(Attempts);
-  raise EXcomEngineException.Create('disk full');
+  raise EXcomEngineException.Create(SDiskFull);
 end;
 
 { TTestXcomOptionsCancel }

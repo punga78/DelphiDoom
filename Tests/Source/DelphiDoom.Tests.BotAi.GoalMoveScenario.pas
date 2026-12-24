@@ -177,6 +177,9 @@ uses
   DelphiDoom.BotAi.Goal.Context, DelphiDoom.BotAi.Goal.LevelItems;
 
 const
+  SNoScenarioModel = 'The scenario has no model %d';
+  SNoScenarioEntity = 'The scenario has no entity %d';
+  SScenarioLineFailed = 'Scenario line "%s": %s: %s';
   /// <summary>The checksum of the world (library variable sv_mapChecksum): the header says so</summary>
   MAX_SOLIDS = 16;
   /// <summary>ET_MOVER of bg_public.h</summary>
@@ -353,7 +356,7 @@ end;
 procedure TTwinModels.SetModel(const AIndex: Integer; const AMins, AMaxs, AOrigin: TVec3);
 begin
   if (AIndex < 0) or (AIndex > High(FMins)) then
-    raise Exception.CreateFmt('The scenario has no model %d', [AIndex]);
+    raise Exception.CreateFmt(SNoScenarioModel, [AIndex]);
   FMins[AIndex] := AMins;
   FMaxs[AIndex] := AMaxs;
   FOrigins[AIndex] := AOrigin;
@@ -396,7 +399,7 @@ end;
 procedure TTwinEntities.SetEntity(const AIndex: Integer; const AInfo: TAasEntityInfo);
 begin
   if (AIndex < 0) or (AIndex > High(FInfo)) then
-    raise Exception.CreateFmt('The scenario has no entity %d', [AIndex]);
+    raise Exception.CreateFmt(SNoScenarioEntity, [AIndex]);
   FInfo[AIndex] := AInfo;
 end;
 
@@ -1234,7 +1237,7 @@ begin
         on E: Exception do
         begin
           // the line that failed is part of the message of the test
-          raise Exception.Create('Scenario line "' + LLine + '": ' + E.ClassName + ': ' + E.Message);
+          raise Exception.CreateFmt(SScenarioLineFailed, [LLine, E.ClassName, E.Message]);
         end;
       end;
     end;

@@ -95,6 +95,8 @@ uses
   constant, DelphiDoom.Tests.Greed.NetScenarios;
 
 const
+  SPacketNotForEverybody = 'harness: a packet that is not for everybody';
+  SHarnessLump = 'harness: lump %s';
   CMD_SEND = 1;
   MAX_DATA = 128;
 
@@ -154,7 +156,7 @@ begin
   if com.command = CMD_SEND then
   begin
     if com.remotenode <> MAXPLAYERS then
-      raise Exception.Create('harness: a packet that is not for everybody');
+      raise Exception.Create(SPacketNotForEverybody);
     SetLength(b, com.datalength);
     Move(com.data, b[0], com.datalength);
     HarnessSent.Add(b);
@@ -204,7 +206,7 @@ begin
       result := TNetScenarios.CharacterLump(i);
       exit;
     end;
-  raise Exception.Create('harness: lump ' + name);
+  raise Exception.CreateFmt(SHarnessLump, [name]);
 end;
 
 procedure DemandLoadMonster(const lump, num: integer);

@@ -32,6 +32,7 @@ const
   GL_UNSIGNED_BYTE = $1401;
   GL_UNSIGNED_INT = $1405;
   GL_FLOAT = $1406;
+  GL_DEPTH_COMPONENT = $1902;
   GL_FRONT = $0404;
   GL_BACK = $0405;
   GL_FRONT_AND_BACK = $0408;
@@ -112,11 +113,19 @@ type
     class function FromBytes(const AValue: TBytes): TQ3GlArg; static;
   end;
 
+  /// <summary>What a sink without a depth buffer answers to a read of the depth, at a window position</summary>
+  TQ3DepthAnswer = reference to function(AX, AY: Integer): Single;
+
   /// <summary>Where the backend sends its qgl* calls</summary>
   IQ3GlSink = interface // stile-ok: S05 contratto, argomento e sink sul registratore insieme
     ['{4C92D07E-B15A-4E38-A6F4-8D03E5C1B972}']
     /// <summary>One call: the name of the GL function and its arguments</summary>
     procedure Call(const AName: string; const AArguments: array of TQ3GlArg);
+    /// <summary>
+    ///   glReadPixels of one GL_DEPTH_COMPONENT GL_FLOAT at a window position (the flares): the one call of the
+    ///   backend that gives a value back
+    /// </summary>
+    function ReadDepth(AX, AY: Integer): Single;
   end;
 
   /// <summary>
@@ -127,12 +136,17 @@ type
   TQ3GlRecordingSink = class(TInterfacedObject, IQ3GlSink)
   strict private
     FRecorder: IGlCallRecorder;
+    FDepth: TQ3DepthAnswer;
     class function Format(const AArgument: TQ3GlArg): string; static;
   public
-    /// <summary>The recorder the lines go to</summary>
-    constructor Create(const ARecorder: IGlCallRecorder);
+    /// <summary>
+    ///   The recorder the lines go to; ADepth answers the reads of the depth (nil: 1, the cleared buffer)
+    /// </summary>
+    constructor Create(const ARecorder: IGlCallRecorder; const ADepth: TQ3DepthAnswer = nil);
     /// <inheritdoc/>
     procedure Call(const AName: string; const AArguments: array of TQ3GlArg);
+    /// <inheritdoc/>
+    function ReadDepth(AX, AY: Integer): Single;
   end;
 
 implementation
@@ -175,12 +189,23 @@ begin
   Result.Block := AValue;
 end;
 
-constructor TQ3GlRecordingSink.Create(const ARecorder: IGlCallRecorder);
+constructor TQ3GlRecordingSink.Create(const ARecorder: IGlCallRecorder; const ADepth: TQ3DepthAnswer);
 begin
   inherited Create;
   if not Assigned(ARecorder) then
     raise EArgumentNilException.Create('ARecorder');
   FRecorder := ARecorder;
+  FDepth := ADepth;
+end;
+
+function TQ3GlRecordingSink.ReadDepth(AX, AY: Integer): Single;
+begin
+  Call('glReadPixels', [TQ3GlArg.FromInt(AX), TQ3GlArg.FromInt(AY), TQ3GlArg.FromInt(1), TQ3GlArg.FromInt(1),
+    TQ3GlArg.FromEnum(GL_DEPTH_COMPONENT), TQ3GlArg.FromEnum(GL_FLOAT)]);
+  if Assigned(FDepth) then
+    Result := FDepth(AX, AY)
+  else
+    Result := 1;
 end;
 
 class function TQ3GlRecordingSink.Format(const AArgument: TQ3GlArg): string;

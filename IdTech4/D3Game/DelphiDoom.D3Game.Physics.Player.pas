@@ -7,8 +7,9 @@
 {  fly, noclip, dead, the step up and down of SlideMove, the ground checks)    }
 {  and the parts of Physics_Actor.cpp and Physics_Base.cpp it uses. Not        }
 {  ported: pushing other entities (idPush, the push branch of SlideMove is     }
-{  skipped), the cylinder of pm_usecylinder, the debug prints, Save, Restore,  }
-{  the snapshots, Rotate.                                                      }
+{  skipped), the cylinder of pm_usecylinder, the debug prints, the snapshots,  }
+{  Rotate. Save and Restore write the clip model as its place, bounds and      }
+{  contents.                                                                   }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -28,9 +29,10 @@ interface
 
 uses
   System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3,
-  DelphiDoom.MathCore.Float.Angles, DelphiDoom.Collision.Types, DelphiDoom.D3Game.ClipModel,
-  DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.Physics.Impact.Intf, DelphiDoom.D3Game.PlayerBody.Intf,
-  DelphiDoom.D3Game.PlayerPhysicsOwner.Intf, DelphiDoom.D3Game.PlayerPhysics.Types;
+  DelphiDoom.MathCore.Float.Angles, DelphiDoom.MathCore.Float.Rotation, DelphiDoom.Collision.Types,
+  DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.Physics.Impact.Intf,
+  DelphiDoom.D3Game.PlayerBody.Intf,
+  DelphiDoom.D3Game.PlayerPhysicsOwner.Intf, DelphiDoom.D3Game.PlayerPhysics.Types, DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
@@ -50,6 +52,7 @@ type
     FGravityNormal: TIdVec3;
     FClipModelAxis: TIdMat3;
     FInverseMass: Single;
+    FMass: Single;
     FContacts: TList<TContactInfo>;
     FHasMaster: Boolean;
     FMasterYaw: Single;
@@ -113,8 +116,9 @@ type
     procedure DropTimers;
     procedure MovePlayer(const AMsec: Integer);
     procedure ClearContacts;
-    function EvaluateContacts: Boolean;
     procedure LinkAt(const AOrigin: TIdVec3; const AAxis: TIdMat3);
+    class procedure SavePState(const ASave: ID3SaveGame; const AState: TD3PlayerPState); static;
+    class function RestorePState(const ARestore: ID3RestoreGame): TD3PlayerPState; static;
   public
     /// <summary>
     ///   A player physics on the body; <c>AOwner</c> is its entity. Nothing moves until <c>SetPlayerInput</c> and
@@ -199,6 +203,17 @@ type
     procedure RestoreState;
     /// <summary>idPhysics_Player::Translate</summary>
     procedure Translate(const ATranslation: TIdVec3);
+    /// <summary>
+    ///   idPhysics_Player::Rotate: the origin turns with the rotation and the clip model is linked with its axis turned
+    ///   (idPush turns it back to axial)
+    /// </summary>
+    procedure Rotate(const ARotation: TIdRotation);
+    /// <summary>idPhysics_Player::EvaluateContacts: the contacts of the box with what is under it</summary>
+    function EvaluateContacts: Boolean;
+    /// <summary>idPhysics_Actor::GetMass (100 until SetMass)</summary>
+    function GetMass: Single;
+    /// <summary>idPhysics_Actor::IsPushable: not bound to a master</summary>
+    function IsPushable: Boolean;
     /// <summary>The yaw the master turned in the last evaluation (masterDeltaYaw)</summary>
     function GetMasterDeltaYaw: Single;
     { ID3Physics }
@@ -264,16 +279,35 @@ type
     { ID3GroundContacts }
     /// <summary>idPhysics_Base::HasGroundContacts: a contact whose normal points against the gravity</summary>
     function HasGroundContacts: Boolean;
+    /// <summary>
+    ///   idPhysics_Player::Save with the parts of idPhysics_Actor and idPhysics_Base: the clip model is written as the
+    ///   place, the bounds and the contents of the box (not idSaveGame::WriteClipModel), the master as a flag (the
+    ///   entity is the bind master of the owner), groundMaterial as the material of groundTrace; no contact entities
+    ///   (not ported)
+    /// </summary>
+    procedure SaveTo(const ASave: ID3SaveGame);
+    /// <summary>
+    ///   idPhysics_Player::Restore over the physics of the player spawned again: the box goes back to its bounds,
+    ///   contents and place and is linked there; a material of the save is found by name by the restore
+    /// </summary>
+    procedure RestoreFrom(const ARestore: ID3RestoreGame);
   end;
 
 implementation
 
 uses
   System.SysUtils, DelphiDoom.IdLib.Math.Math, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds,
-  DelphiDoom.Decl.Material.Types, DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.Types;
+  DelphiDoom.Decl.Material.Types, DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Push.Intf;
 
 const
   SOutsideWorld = 'clip model outside world bounds for entity ''%s'' at (%s)';
+  SSaveContacts = 'idPhysics_Player::Restore: invalid number of contacts (%d)';
+  // the contacts of EvaluateContacts are at most MAX_GROUND_CONTACTS: a save with many more is damaged
+  MAX_SAVED_CONTACTS = 256;
+  // the velocity of SlideMove after a push: 1 - Clamp( 0, 1000, totalMass - 20 ) * ( 1 / 950 )
+  PUSH_MASS_LIMIT: Single = 1000.0;
+  PUSH_MASS_FREE: Single = 20.0;
+  PUSH_MASS_SCALE: Single = 1.0 / 950.0;
 
   // movement parameters
   PM_STOPSPEED: Single = 100.0;
@@ -327,7 +361,9 @@ begin
   FSettings := ASettings;
   FContacts := TList<TContactInfo>.Create;
   FClipModelAxis := TIdMat3.Identity;
-  FInverseMass := 1.0;
+  // idPhysics_Actor::idPhysics_Actor: mass 100 and its inverse (the port had 1 until SetMass)
+  FMass := 100.0;
+  FInverseMass := 1.0 / FMass;
   FCurrent := Default(TD3PlayerPState);
   FSaved := FCurrent;
   FCommand := Default(TD3PlayerMoveCmd);
@@ -454,6 +490,7 @@ var
   LTrace, LStepTrace, LDownTrace: TCollisionTrace;
   LNearGround, LStepped, LFixed, LSamePlane, LThirdPlane: Boolean;
   LNormal: TIdVec3;
+  LTotalMass: Single;
 begin
   if AGravity then
   begin
@@ -562,8 +599,25 @@ begin
       end;
     end;
 
-    // if we can push other entities and not blocked by the world: idPush is not ported, the branch is skipped
-    // (APush and trace.c.entityNum != ENTITYNUM_WORLD)
+    // if we can push other entities and not blocked by the world (a host without gameLocal.push pushes nothing: the
+    // branch is skipped, as before idPush was ported)
+    if APush and (LTrace.C.EntityNum <> D3_ENTITYNUM_WORLD) and Assigned(FHost.ClipTranslationalPush) then
+    begin
+      FBody.SetPosition(FCurrent.Origin, FBody.GetAxis);
+      // clip movement, only push idMoveables, don't push entities the player is standing on; apply impact to pushed
+      // objects
+      LTotalMass := FHost.ClipTranslationalPush(LTrace, D3_PUSHFL_CLIP or D3_PUSHFL_ONLYMOVEABLE or
+        D3_PUSHFL_NOGROUNDENTITIES or D3_PUSHFL_APPLYIMPULSE, LEnd, LEnd - FCurrent.Origin);
+      if LTotalMass > 0.0 then
+        // decrease velocity based on the total mass of the objects being pushed ?
+        FCurrent.Velocity := FCurrent.Velocity * (1.0 - TIdMath.ClampFloat(0.0, PUSH_MASS_LIMIT,
+          LTotalMass - PUSH_MASS_FREE) * PUSH_MASS_SCALE);
+      FCurrent.Origin := TD3ClipConvert.ToId(LTrace.EndPos);
+      LTimeLeft := LTimeLeft - LTimeLeft * LTrace.Fraction;
+      // if moved the entire distance
+      if LTrace.Fraction >= 1.0 then
+        Break;
+    end;
 
     if not LStepped then
       // let the entity know about the collision
@@ -1586,7 +1640,20 @@ end;
 procedure TD3PhysicsPlayer.SetMass(const AMass: Single);
 begin
   if AMass > 0 then
+  begin
+    FMass := AMass;
     FInverseMass := 1.0 / AMass;
+  end;
+end;
+
+function TD3PhysicsPlayer.GetMass: Single;
+begin
+  Result := FMass;
+end;
+
+function TD3PhysicsPlayer.IsPushable: Boolean;
+begin
+  Result := not FHasMaster;
 end;
 
 procedure TD3PhysicsPlayer.SetClipMask(const AMask: Integer);
@@ -1797,6 +1864,24 @@ begin
   FCurrent.LocalOrigin := FCurrent.LocalOrigin + ATranslation;
   FCurrent.Origin := FCurrent.Origin + ATranslation;
   LinkAt(FCurrent.Origin, FBody.GetAxis);
+end;
+
+procedure TD3PhysicsPlayer.Rotate(const ARotation: TIdRotation);
+var
+  LRotation: TIdRotation;
+  LMasterOrigin: TIdVec3;
+  LMasterAxis: TIdMat3;
+begin
+  LRotation := ARotation;
+  FCurrent.Origin := LRotation * FCurrent.Origin;
+  if FHasMaster and Assigned(FHost.GetMasterPosition) then
+  begin
+    FHost.GetMasterPosition(LMasterOrigin, LMasterAxis);
+    FCurrent.LocalOrigin := (FCurrent.Origin - LMasterOrigin) * LMasterAxis.Transpose;
+  end
+  else
+    FCurrent.LocalOrigin := FCurrent.Origin;
+  LinkAt(FCurrent.Origin, FBody.GetAxis * LRotation.ToMat3);
 end;
 
 function TD3PhysicsPlayer.GetMasterDeltaYaw: Single;
@@ -2026,6 +2111,135 @@ procedure TD3PhysicsPlayer.ApplyImpulse(const AId: Integer; const APoint, AImpul
 begin
   if FCurrent.MovementType <> D3_PM_NOCLIP then
     FCurrent.Velocity := MulAdd(FCurrent.Velocity, FInverseMass, AImpulse);
+end;
+
+{ the save }
+
+class procedure TD3PhysicsPlayer.SavePState(const ASave: ID3SaveGame; const AState: TD3PlayerPState);
+begin
+  ASave.WriteVec3(AState.Origin);
+  ASave.WriteVec3(AState.Velocity);
+  ASave.WriteVec3(AState.LocalOrigin);
+  ASave.WriteVec3(AState.PushVelocity);
+  ASave.WriteFloat(AState.StepUp);
+  ASave.WriteInt(AState.MovementType);
+  ASave.WriteInt(AState.MovementFlags);
+  ASave.WriteInt(AState.MovementTime);
+end;
+
+class function TD3PhysicsPlayer.RestorePState(const ARestore: ID3RestoreGame): TD3PlayerPState;
+begin
+  Result.Origin := ARestore.ReadVec3;
+  Result.Velocity := ARestore.ReadVec3;
+  Result.LocalOrigin := ARestore.ReadVec3;
+  Result.PushVelocity := ARestore.ReadVec3;
+  Result.StepUp := ARestore.ReadFloat;
+  Result.MovementType := ARestore.ReadInt;
+  Result.MovementFlags := ARestore.ReadInt;
+  Result.MovementTime := ARestore.ReadInt;
+end;
+
+procedure TD3PhysicsPlayer.SaveTo(const ASave: ID3SaveGame);
+var
+  LIndex: Integer;
+begin
+  // idPhysics_Base (the entity is the owner of the physics: not written)
+  ASave.WriteInt(FClipMask);
+  ASave.WriteVec3(FGravityVector);
+  ASave.WriteVec3(FGravityNormal);
+  ASave.WriteInt(FContacts.Count);
+  for LIndex := 0 to FContacts.Count - 1 do
+    ASave.WriteContactInfo(FContacts[LIndex]);
+  // idPhysics_Actor: the clip model as the place, the bounds and the contents of the box of the body
+  ASave.WriteVec3(FBody.GetOrigin);
+  ASave.WriteMat3(FBody.GetAxis);
+  ASave.WriteBounds(FBody.GetBounds);
+  ASave.WriteInt(FBody.GetContents);
+  ASave.WriteMat3(FClipModelAxis);
+  ASave.WriteFloat(FMass);
+  ASave.WriteFloat(FInverseMass);
+  ASave.WriteBool(FHasMaster);
+  ASave.WriteFloat(FMasterYaw);
+  ASave.WriteFloat(FMasterDeltaYaw);
+  ASave.WriteInt(FGroundEntityNumber);
+  // idPhysics_Player
+  SavePState(ASave, FCurrent);
+  SavePState(ASave, FSaved);
+  ASave.WriteFloat(FWalkSpeed);
+  ASave.WriteFloat(FCrouchSpeed);
+  ASave.WriteFloat(FMaxStepHeight);
+  ASave.WriteFloat(FMaxJumpHeight);
+  ASave.WriteInt(FCommand.ForwardMove);
+  ASave.WriteInt(FCommand.RightMove);
+  ASave.WriteInt(FCommand.UpMove);
+  ASave.WriteAngles(FViewAngles);
+  ASave.WriteInt(FFrameMsec);
+  ASave.WriteFloat(FFrameTime);
+  ASave.WriteFloat(FPlayerSpeed);
+  ASave.WriteVec3(FViewForward);
+  ASave.WriteVec3(FViewRight);
+  ASave.WriteBool(FWalking);
+  ASave.WriteBool(FGroundPlane);
+  // groundMaterial is the material of groundTrace (CheckGround): it is not written apart
+  ASave.WriteTrace(FGroundTrace);
+  ASave.WriteBool(FLadder);
+  ASave.WriteVec3(FLadderNormal);
+  ASave.WriteInt(FWaterLevel);
+  ASave.WriteInt(FWaterType);
+end;
+
+procedure TD3PhysicsPlayer.RestoreFrom(const ARestore: ID3RestoreGame);
+var
+  LIndex: Integer;
+  LCount: Integer;
+  LOrigin: TIdVec3;
+  LAxis: TIdMat3;
+begin
+  FClipMask := ARestore.ReadInt;
+  FGravityVector := ARestore.ReadVec3;
+  FGravityNormal := ARestore.ReadVec3;
+  LCount := ARestore.ReadInt;
+  if (LCount < 0) or (LCount > MAX_SAVED_CONTACTS) then
+    ARestore.Error(AnsiString(Format(SSaveContacts, [LCount])));
+  FContacts.Clear;
+  for LIndex := 1 to LCount do
+    FContacts.Add(ARestore.ReadContactInfo);
+  LOrigin := ARestore.ReadVec3;
+  LAxis := ARestore.ReadMat3;
+  FBody.SetBounds(ARestore.ReadBounds);
+  FBody.SetContents(ARestore.ReadInt);
+  // the clip model goes back where it was, linked as the physics links it
+  LinkAt(LOrigin, LAxis);
+  FClipModelAxis := ARestore.ReadMat3;
+  FMass := ARestore.ReadFloat;
+  FInverseMass := ARestore.ReadFloat;
+  FHasMaster := ARestore.ReadBool;
+  FMasterYaw := ARestore.ReadFloat;
+  FMasterDeltaYaw := ARestore.ReadFloat;
+  FGroundEntityNumber := ARestore.ReadInt;
+  FCurrent := RestorePState(ARestore);
+  FSaved := RestorePState(ARestore);
+  FWalkSpeed := ARestore.ReadFloat;
+  FCrouchSpeed := ARestore.ReadFloat;
+  FMaxStepHeight := ARestore.ReadFloat;
+  FMaxJumpHeight := ARestore.ReadFloat;
+  FCommand.ForwardMove := ARestore.ReadInt;
+  FCommand.RightMove := ARestore.ReadInt;
+  FCommand.UpMove := ARestore.ReadInt;
+  FViewAngles := ARestore.ReadAngles;
+  FFrameMsec := ARestore.ReadInt;
+  FFrameTime := ARestore.ReadFloat;
+  FPlayerSpeed := ARestore.ReadFloat;
+  FViewForward := ARestore.ReadVec3;
+  FViewRight := ARestore.ReadVec3;
+  FWalking := ARestore.ReadBool;
+  FGroundPlane := ARestore.ReadBool;
+  FGroundTrace := ARestore.ReadTrace;
+  FGroundMaterial := FGroundTrace.C.Material;
+  FLadder := ARestore.ReadBool;
+  FLadderNormal := ARestore.ReadVec3;
+  FWaterLevel := ARestore.ReadInt;
+  FWaterType := ARestore.ReadInt;
 end;
 
 end.

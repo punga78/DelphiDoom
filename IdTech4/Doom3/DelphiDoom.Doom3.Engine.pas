@@ -22,7 +22,7 @@ unit DelphiDoom.Doom3.Engine;
 interface
 
 uses
-  DelphiDoom.Console.IdTech4.Factory, DelphiDoom.D3Host.Common, DelphiDoom.D3Host.Session,
+  System.SysUtils, DelphiDoom.Console.IdTech4.Factory, DelphiDoom.D3Host.Common, DelphiDoom.D3Host.Session,
   DelphiDoom.D3Host.KeyInput, DelphiDoom.D3Host.Lifecycle, DelphiDoom.D3Host.Input.Intf,
   DelphiDoom.D3Game.Composition, DelphiDoom.Doom3.Types, DelphiDoom.Doom3.CVars, DelphiDoom.Doom3.Files,
   DelphiDoom.Doom3.EngineLog, DelphiDoom.Doom3.EngineLinks, DelphiDoom.Doom3.EngineSteps,
@@ -79,13 +79,18 @@ type
     procedure RunFrame;
     /// <summary><c>idCommonLocal::Shutdown</c>; harmless the second time and before <c>Init</c></summary>
     procedure Shutdown;
+    /// <summary>
+    ///   What runs after every map is loaded and its player spawned, before its first frame (nil: nothing); an
+    ///   exception unloads the map and goes on to the command that loaded it
+    /// </summary>
+    procedure SetMapLoaded(const AMapLoaded: TProc<TD3GameComposition>);
     /// <summary>The session</summary>
     property Session: TD3Session read FSession;
     /// <summary>The parts of <c>idCommon</c></summary>
     property Common: TD3CommonHost read FCommon;
     /// <summary>The game (nil before <c>Init</c> and after <c>Shutdown</c>)</summary>
     property Game: TD3GameComposition read GetGame;
-    /// <summary>The sound system on the null device</summary>
+    /// <summary>The sound system, its cache and its devices</summary>
     property Sound: TD3EngineSound read FSound;
     /// <summary>The file system of the game (pk4 and folders), for the guis of the summary</summary>
     property Files: IIdLibFileSystem read FFiles;
@@ -141,8 +146,10 @@ begin
   LDeclarations := TD3DeclSubsystem.Create(LFiles, FLog);
   LDeclarationsRef := LDeclarations;
   FDeclarations := LDeclarations;
-  FSound := TD3EngineSound.Create(LFiles, LDeclarations, FLog);
+  FSound := TD3EngineSound.Create(LFiles, LDeclarations, FLog, AEnvironment.Sound, AEnvironment.SoundDevice);
   FSoundRef := FSound as IInterface;
+  // the sound shaders load their samples into the cache of the sound when they are read
+  LDeclarations.UseSampleCatalog(FSound.SampleCatalog, FSound.FileProbe);
   FSteps := TD3EngineSteps.Create(LCVars, FConsole.CVars, FConsole.Commands, LFilesRef, LDeclarations, FLinks,
     FLog, AnsiString(AEnvironment.BasePath), AnsiString(AEnvironment.SavePath), FSound);
   FStepsRef := FSteps;
@@ -284,6 +291,11 @@ begin
   // a fatal error of idCommon has already done it
   if FInitialized and not FLifecycle.ShuttingDown then
     FLifecycle.Shutdown;
+end;
+
+procedure TD3Engine.SetMapLoaded(const AMapLoaded: TProc<TD3GameComposition>);
+begin
+  FLinks.SetMapLoaded(AMapLoaded);
 end;
 
 end.

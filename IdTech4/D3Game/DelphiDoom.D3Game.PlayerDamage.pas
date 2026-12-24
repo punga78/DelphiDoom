@@ -27,7 +27,8 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.MathCore.Float.Angles,
-  DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.Actor.Pain, DelphiDoom.D3Game.PlayerDamageCVars.Intf;
+  DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.Actor.Pain, DelphiDoom.D3Game.PlayerDamageCVars.Intf,
+  DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>The attacker of idPlayer::DamageFeedback: it may change the damage</summary>
@@ -229,6 +230,13 @@ type
     property LastDamageLocation: Integer read FLastDamageLocation;
     /// <summary>pain_debounce_time</summary>
     function PainDebounceTime: Integer;
+    /// <summary>
+    ///   The damage part of idPlayer::Save: the pain of idActor, the keys of the spawn, the damage scale and the armor
+    ///   protection (the cvars, or the copies kept without them), the times, the flags and the last damage
+    /// </summary>
+    procedure SaveTo(const ASave: ID3SaveGame);
+    /// <summary>The restore of <c>SaveTo</c>; the damage scale and the armor protection go back to their cvars</summary>
+    procedure RestoreFrom(const ARestore: ID3RestoreGame);
   end;
 
 implementation
@@ -304,6 +312,46 @@ end;
 function TD3PlayerDamage.PainDebounceTime: Integer;
 begin
   Result := FPain.DebounceTime;
+end;
+
+procedure TD3PlayerDamage.SaveTo(const ASave: ID3SaveGame);
+begin
+  FPain.SaveTo(ASave);
+  ASave.WriteInt(FKeys.PainDelay);
+  ASave.WriteInt(FKeys.PainThreshold);
+  ASave.WriteFloat(FKeys.RespawnDelay);
+  ASave.WriteFloat(ArmorProtection);
+  ASave.WriteFloat(DamageScale);
+  ASave.WriteInt(FLastDamageTime);
+  ASave.WriteInt(FLastArmorPulse);
+  ASave.WriteBool(FNoKnockback);
+  ASave.WriteBool(FDead);
+  ASave.WriteInt(FMinRespawnTime);
+  ASave.WriteInt(FMaxRespawnTime);
+  ASave.WriteBool(FForceRespawn);
+  ASave.WriteString(FLastDamageDef);
+  ASave.WriteVec3(FLastDamageDir);
+  ASave.WriteInt(FLastDamageLocation);
+end;
+
+procedure TD3PlayerDamage.RestoreFrom(const ARestore: ID3RestoreGame);
+begin
+  FPain.RestoreFrom(ARestore);
+  FKeys.PainDelay := ARestore.ReadInt;
+  FKeys.PainThreshold := ARestore.ReadInt;
+  FKeys.RespawnDelay := ARestore.ReadFloat;
+  SetArmorProtection(ARestore.ReadFloat);
+  SetDamageScale(ARestore.ReadFloat);
+  FLastDamageTime := ARestore.ReadInt;
+  FLastArmorPulse := ARestore.ReadInt;
+  FNoKnockback := ARestore.ReadBool;
+  FDead := ARestore.ReadBool;
+  FMinRespawnTime := ARestore.ReadInt;
+  FMaxRespawnTime := ARestore.ReadInt;
+  FForceRespawn := ARestore.ReadBool;
+  FLastDamageDef := ARestore.ReadString;
+  FLastDamageDir := ARestore.ReadVec3;
+  FLastDamageLocation := ARestore.ReadInt;
 end;
 
 function TD3PlayerDamage.ArmorProtection: Single;

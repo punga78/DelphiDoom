@@ -2,7 +2,8 @@
 {                                                                              }
 {  DelphiDoom: Doom 3 without renderer: loads a map and runs its frames        }
 {                                                                              }
-{  Doom3 -headless [-frames N] +set fs_basepath <folder> +map <name>           }
+{  Doom3 -headless [-frames N] [-sound] [-soundrecord <file.wav>]              }
+{         +set fs_basepath <folder> +map <name>                                }
 {  Doom3 -viewmap +set fs_basepath <folder> +map <name>                       }
 {                                                                              }
 {  The program links units derived from the Doom 3 GPL source code, so it is   }
@@ -22,8 +23,12 @@ uses
   DelphiDoom.Clock.Factory,
   DelphiDoom.Wad.Fs.Disk,
   DelphiDoom.Wad.Fs.DiskWriter,
+  DelphiDoom.GameHost.Audio.Intf,
+  // the sound card is named here only (-sound)
+  DelphiDoom.GameHost.Factory,
   DelphiDoom.Doom3.Types in 'DelphiDoom.Doom3.Types.pas',
   DelphiDoom.Doom3.Application in 'DelphiDoom.Doom3.Application.pas',
+  DelphiDoom.Doom3.AICombatSummary in 'DelphiDoom.Doom3.AICombatSummary.pas',
   DelphiDoom.Doom3.View.CommandLine in 'DelphiDoom.Doom3.View.CommandLine.pas',
   DelphiDoom.Doom3.View.Screen.Intf in 'DelphiDoom.Doom3.View.Screen.Intf.pas',
   DelphiDoom.Doom3.View.Application in 'DelphiDoom.Doom3.View.Application.pas',
@@ -47,6 +52,11 @@ begin
     LEnvironment.Clock := TClockFactory.CreateClock(nil);
     LEnvironment.Disk := TGameDisk.Create;
     LEnvironment.DiskWriter := TGameDiskWriter.Create;
+    LEnvironment.SoundDevice :=
+      function: IGameHostPcmOutput
+      begin
+        Result := TGameHostFactory.CreatePcmOutput;
+      end;
     LEnvironment.Output :=
       procedure(const AText: string)
       begin

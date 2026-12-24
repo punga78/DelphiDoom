@@ -27,7 +27,7 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Angles, DelphiDoom.MathCore.Float.Mat3,
-  DelphiDoom.D3Game.PlayerView.Types, DelphiDoom.D3Game.PlayerView.Angles,
+  DelphiDoom.D3Game.SaveGame.Intf, DelphiDoom.D3Game.PlayerView.Types, DelphiDoom.D3Game.PlayerView.Angles,
   DelphiDoom.D3Game.PlayerView.Bob, DelphiDoom.D3Game.PlayerView.Accels, DelphiDoom.D3Game.PlayerView.Feedback;
 
 type
@@ -104,6 +104,13 @@ type
     ///   the summaries)
     /// </summary>
     property LargestGunAngle: Single read FLargestGunAngle;
+    /// <summary>
+    ///   The view part of idPlayer::Save: the angles, the bob, the logged accelerations, the kicks (idPlayerView),
+    ///   zoomFov, the first person view and the three counts of the port
+    /// </summary>
+    procedure SaveTo(const ASave: ID3SaveGame);
+    /// <summary>The restore of <c>SaveTo</c></summary>
+    procedure RestoreFrom(const ARestore: ID3RestoreGame);
   end;
 
 implementation
@@ -141,6 +148,34 @@ begin
   FBob.Free;
   FAngles.Free;
   inherited Destroy;
+end;
+
+procedure TD3PlayerView.SaveTo(const ASave: ID3SaveGame);
+begin
+  FAngles.SaveTo(ASave);
+  FBob.SaveTo(ASave);
+  FAccels.SaveTo(ASave);
+  FFeedback.SaveTo(ASave);
+  FZoomFov.SaveTo(ASave);
+  ASave.WriteVec3(FFirstPersonViewOrigin);
+  ASave.WriteMat3(FFirstPersonViewAxis);
+  ASave.WriteFloat(FLargestKick);
+  ASave.WriteInt(FWeaponPlacements);
+  ASave.WriteFloat(FLargestGunAngle);
+end;
+
+procedure TD3PlayerView.RestoreFrom(const ARestore: ID3RestoreGame);
+begin
+  FAngles.RestoreFrom(ARestore);
+  FBob.RestoreFrom(ARestore);
+  FAccels.RestoreFrom(ARestore);
+  FFeedback.RestoreFrom(ARestore);
+  FZoomFov.RestoreFrom(ARestore);
+  FFirstPersonViewOrigin := ARestore.ReadVec3;
+  FFirstPersonViewAxis := ARestore.ReadMat3;
+  FLargestKick := ARestore.ReadFloat;
+  FWeaponPlacements := ARestore.ReadInt;
+  FLargestGunAngle := ARestore.ReadFloat;
 end;
 
 function TD3PlayerView.DefaultFov: Single;

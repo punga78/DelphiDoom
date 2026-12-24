@@ -14,6 +14,10 @@
   si rilanciano **vecchio (-RefExe) e nuovo (-Exe)** con la stessa configurazione e si confrontano tra loro (stato e
   fotogrammi). -RefExe e' obbligatorio. Serve a coprire i rami che la configurazione dei golden non esercita.
 
+  Con -GoldenIni e -GoldenArgs (issue #269) la configurazione o gli argomenti cambiano ma il confronto resta con i
+  golden: servono per le opzioni che per contratto non devono cambiare nessuna impronta (per esempio
+  -GoldenArgs '-renderparallel 4', i lavori paralleli del renderer software).
+
   Esce con 0 se tutto e' uguale, 1 se c'e' almeno una differenza o un'esecuzione fallita.
 
   Uso:
@@ -35,7 +39,9 @@ param(
   [object]$RefExe = @{},
   [string]$GoldenDir = '',
   [string]$ExtraIni = '',
-  [string]$ExtraArgs = ''
+  [string]$ExtraArgs = '',
+  [string]$GoldenIni = '',
+  [string]$GoldenArgs = ''
 )
 . (Join-Path $PSScriptRoot 'Parity-Common.ps1')
 $Exe = ConvertTo-ParityMap $Exe
@@ -65,7 +71,9 @@ foreach ($gameName in $games.Keys) {
   $refName = 'parity_ref_' + $games[$gameName].Exe
   if ($RefExe[$gameName]) { $executables[$refName] = $RefExe[$gameName] }
   $extraLines = @($ExtraIni -split ';' | Where-Object { $_ -ne '' })
-  $dir = Initialize-ParityRunDir -Game $gameName -WorkRoot $WorkRoot -DataRoot $DataRoot -Executables $executables -ExtraIni $extraLines
+  $goldenLines = @($GoldenIni -split ';' | Where-Object { $_ -ne '' })
+  $dir = Initialize-ParityRunDir -Game $gameName -WorkRoot $WorkRoot -DataRoot $DataRoot -Executables $executables `
+    -ExtraIni @($goldenLines + $extraLines)
 
   if ($extraLines.Count -gt 0 -or $ExtraArgs -ne '') {
     # vecchio contro nuovo con la stessa configurazione: niente golden
@@ -103,7 +111,8 @@ foreach ($gameName in $games.Keys) {
       $label = "{0,-8} {1,-14} modo {2,2}" -f $gameName, $entry.Name, $mode
       $stateFile = Join-Path $dir ("{0}.cmp{1}.state.txt" -f $entry.Short, $mode)
       $frameFile = Join-Path $dir ("{0}.cmp{1}.f.txt" -f $entry.Short, $mode)
-      $run = Invoke-ParityEntry -Entry $entry -Mode $mode -RunDir $dir -ExeName $exeName -StateFile $stateFile -FrameFile $frameFile
+      $run = Invoke-ParityEntry -Entry $entry -Mode $mode -RunDir $dir -ExeName $exeName -StateFile $stateFile -FrameFile $frameFile `
+        -Extra $GoldenArgs
       if ($run.Alive -or $run.Crash -or -not (Test-Path $stateFile)) {
         Write-Output "$label : ESECUZIONE FALLITA ($($run.Text))"
         $different++
@@ -118,7 +127,7 @@ foreach ($gameName in $games.Keys) {
           $tic = [int]$Matches[1]
           $first = [Math]::Max(0, $tic - 1)
           foreach ($which in @(@($refName, 'ref'), @($exeName, 'new'))) {
-            Invoke-ParityExtra -Entry $entry -Mode $mode -Dir $dir -ExeName $which[0] -Tag ("det_" + $which[1]) -Extra "-statehash-detail $first $tic"
+            Invoke-ParityExtra -Entry $entry -Mode $mode -Dir $dir -ExeName $which[0] -Tag ("det_" + $which[1]) -Extra "$GoldenArgs -statehash-detail $first $tic"
           }
           $detail = (& $tool compare (Join-Path $dir 'det_ref.state.txt') (Join-Path $dir 'det_new.state.txt')) | Out-String
           Write-Output "      localizzazione: $($detail.Trim())"
@@ -133,7 +142,7 @@ foreach ($gameName in $games.Keys) {
           if (($result -match '\(tic (\d+)\)') -and $RefExe[$gameName]) {
             $tic = [int]$Matches[1]
             foreach ($which in @(@($refName, 'ref'), @($exeName, 'new'))) {
-              Invoke-ParityExtra -Entry $entry -Mode $mode -Dir $dir -ExeName $which[0] -Tag ("dump_" + $which[1]) -Extra "-framedump $tic $(Join-Path $dir ('dump_' + $which[1] + '.bmp'))"
+              Invoke-ParityExtra -Entry $entry -Mode $mode -Dir $dir -ExeName $which[0] -Tag ("dump_" + $which[1]) -Extra "$GoldenArgs -framedump $tic $(Join-Path $dir ('dump_' + $which[1] + '.bmp'))"
             }
             $bmp = [ParityBitmapCompare]::Compare((Join-Path $dir 'dump_ref.bmp'), (Join-Path $dir 'dump_new.bmp'))
             Write-Output "      localizzazione: fotogramma del tic ${tic}: $bmp (file: $dir\dump_ref.bmp e dump_new.bmp)"

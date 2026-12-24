@@ -22,7 +22,7 @@ interface
 
 uses
   DelphiDoom.DoomScript.EventRegistry, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Entity,
-  DelphiDoom.D3Game.PhysicsParametric;
+  DelphiDoom.D3Game.PhysicsParametric, DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
@@ -50,6 +50,10 @@ type
     procedure Think; override;
     /// <summary>The <c>EVENT</c> lines: the two blocked events (nothing posts them, idPush is not ported)</summary>
     class procedure DeclareEvents(const AType: TD3TypeInfo; const ARegistry: TDoomScriptEventRegistry); static;
+    /// <summary>idMover_Periodic::Save: the crush damage and the physics object</summary>
+    class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
+    /// <summary>idMover_Periodic::Restore into the physics the spawn function made</summary>
+    class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
   end;
 
 implementation
@@ -59,6 +63,7 @@ uses
 
 const
   D3_CRUSH_DAMAGE_DEF: AnsiString = 'damage_moverCrush';
+  SPhysicsDiffer = 'idMover_Periodic::Restore: the physics object differs from the save';
 
 class procedure TD3MoverPeriodic.SpawnClass(const AInstance: TD3Class);
 begin
@@ -103,6 +108,29 @@ begin
   FPhysicsObj.SetAxis(GetPhysics.GetAxis);
   if not SpawnArgs.GetBool('nopush') then
     FPhysicsObj.SetPusher;
+end;
+
+class procedure TD3MoverPeriodic.SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame);
+var
+  LMover: TD3MoverPeriodic;
+begin
+  LMover := TD3MoverPeriodic(AInstance);
+  ASave.WriteFloat(LMover.FCrushDamage);
+  ASave.WriteBool(Assigned(LMover.FPhysicsObj));
+  if Assigned(LMover.FPhysicsObj) then
+    LMover.FPhysicsObj.SaveTo(ASave);
+end;
+
+class procedure TD3MoverPeriodic.RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame);
+var
+  LMover: TD3MoverPeriodic;
+begin
+  LMover := TD3MoverPeriodic(AInstance);
+  LMover.FCrushDamage := ARestore.ReadFloat;
+  if ARestore.ReadBool <> Assigned(LMover.FPhysicsObj) then
+    ARestore.Error(SPhysicsDiffer);
+  if Assigned(LMover.FPhysicsObj) then
+    LMover.FPhysicsObj.RestoreFrom(ARestore);
 end;
 
 procedure TD3MoverPeriodic.EventPartBlocked(const ABlockingEntity: TD3Entity);

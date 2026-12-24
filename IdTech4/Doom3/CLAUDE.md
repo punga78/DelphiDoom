@@ -15,7 +15,7 @@ Uso e codici di uscita: [README.md](README.md). Il composition root del **gioco*
 | `CVars` | `ICVarSystem` dietro i contratti dei cvar di `D3Host`; registra i cvar del motore |
 | `ProcessSystem` | le `Sys_*`: `Quit`/`Error` sollevano `ED3ProgramExit` |
 | `HeadlessStubs` | tutto cio' che non c'e' (renderer, rete, tastiera, mouse, interfacce) |
-| `EngineSound`, `SoundLog` | `soundSystem` di `IdTech4\D3Sound` su un dispositivo nullo (`ID3SoundSystem` del ciclo di vita): cache dei campioni sul file system, mondo dato al gioco in `LoadGameDLL`; il tempo del mixaggio avanza di 16 ms per tic; la cache vive fino al distruttore del motore (dopo il gioco) |
+| `EngineSound`, `SoundLog`, `SoundFiles` | `soundSystem` di `IdTech4\D3Sound` (`ID3SoundSystem` del ciclo di vita): cache dei campioni nata con il motore sui file del motore chiesti a ogni lettura (`TD3SoundFiles`), data come catalogo al gestore delle dichiarazioni (`TD3DeclSubsystem.UseSampleCatalog`: un `.sndshd` letto carica i suoi campioni come nel C++); mondo dato al gioco in `LoadGameDLL`; dispositivi: contatore (`TD3NullSoundOutput`) e impronta (`TD3DigestSoundOutput`) sempre, WAV con `-soundrecord`, scheda audio con `-sound` (`TD3EngineEnvironment.SoundDevice`, che solo `Doom3.dpr` da': `TGameHostFactory.CreatePcmOutput`); il tempo del mixaggio avanza di 16 ms per tic; la cache vive fino al distruttore del motore (dopo il gioco e le dichiarazioni) |
 | `EngineLinks`, `EngineLog`, `HostControls`, `ConsoleSubsystem`, `DeclSubsystem`, `Types` | collegamenti tardivi e adattatori piccoli |
 | `RenderSummary` (`TD3RenderSummary`), `Md5RenderModels` (`TD3Md5RenderModels`, GPL v3) | riepilogo del rendering (fase 8, quinta fetta): 8 viste dall'occhio del giocatore nel mondo di rendering del gioco, che `TD3RenderPresenter` di `D3Game` riempie a ogni fotogramma (`Present`); conteggi di superfici di luce e ombre con la geometria, luci proiettate, di nebbia e di fusione. `TD3Md5RenderModels` da' al gioco i modelli di rendering degli MD5 (`ID3RenderModels`, chiave `NativeInt` dell'indirizzo della mesh). La sonda della quarta fetta (`RenderProbe`) non c'e' piu' |
 | `GuiSystem` (`TD3GuiSystem`), `EntityGuis` (GPL v3), `GuiDrawing`, `GuiDrawing.Types`, `GuiMaterial`, `GuiMaterials`, `GuiTables`, `GuiLanguage`, `GuiLog`, `RenderGuiAdapter`, `SceneObserver` | gui disegnate nel riepilogo (2026-12-19): gestore delle gui di `IdTech4\Gui` sul file system del gioco (`TD3Engine.Files`), tabelle delle dichiarazioni (`TD3Engine.DeclManager`) e dizionario `strings/english.lang`; gui delle entita' (`AddRenderGui`, `UpdateGuiParms`); `R_RenderGuiSurf` sulle superfici gui delle 8 viste (`TD3RenderSummary.OnScene`); materiali per nome senza immagine (larghezza 0, nessuna cinematica). Riga in coda al riepilogo (README) |
@@ -82,6 +82,20 @@ la causa era in `Framework\Formati\Wad` (vedi il suo `CLAUDE.md`). Quello che re
   problema: `_tracemodel` deve essere dichiarato in un `.mtr` anche nel C++ (errore fatale), ogni altro materiale non
   dichiarato prende lo stesso testo implicito di `idMaterial`; un `$nome` senza entita' compila come def nullo;
   `reloadLanguage` e `s_restart` stampano `Unknown command` e si continua.
-- Console su schermo, `quit`, `devmap`, salvataggi, dizionario della lingua, `Draw*`: non portati.
-- Test: `Tests\DelphiDoom.Tests.D3Host` (`Doom3.Application` 5, `D3Game.Composition` 6), su un disco e file in
-  memoria.
+- Console su schermo, `quit`, `devmap`, dizionario della lingua, `Draw*`: non portati. I salvataggi della libreria del
+  gioco (`TD3GameSaveGame`, #255 T16/T23, solo alcune classi: `IdTech4\D3Game\CLAUDE.md`) sono usati dalle opzioni
+  `-savegame F file`, `-loadgame file` e `-gamedigest` (T23): `TD3SaveGameFile` (`SaveGameFile`, sul disco
+  dell'ambiente: `Disk`/`DiskWriter`), `TD3GameDigest` (`GameDigest`, FNV-1a dello stato), il restore nasce da
+  `TD3Engine.SetMapLoaded` (`TD3EngineLinks` lo chiama dopo `LoadMap`, cioe' dopo la mappa e il giocatore, prima del
+  primo fotogramma; un errore scarica la mappa). Il salvataggio di `TD3GameComposition.CreateSaveGame` registra le
+  classi di `TD3WorldSaveClasses` e trova i materiali nel catalogo della collisione. **Non ci sono** i comandi
+  `savegame`/`loadgame` della console ne' la sessione (`D3Host`) che salva: le opzioni stanno nel programma. Il giro
+  salva/carica e' provato su una mappa sintetica (`TTestDoom3Application`); su `mars_city1` il salvataggio e'
+  rifiutato (classi contate nel README).
+- Test: `Tests\DelphiDoom.Tests.D3Host` (`Doom3.Application` 20, `D3Game.Composition` 6), su un disco e file in
+  memoria; `-sound` si prova con un'uscita finta che non si apre (nessuna scheda audio aperta nei test).
+- **Suono (2026-12-23, T1)**: `-sound` e `-soundrecord <file.wav>` (opzioni del programma, prima del primo `+`); in coda
+  al riepilogo `sound samples` (i totali di `listSounds`), `sound mix` (blocchi, valori, impronta FNV-1a 64) e, con le
+  opzioni, `sound record`/`sound device`. Su `mars_city1` (600 fotogrammi) le righe di prima non cambiano (anche
+  `warnings: 1`: il campione mancante `guisounds.wav` c'era gia'); i numeri, uguali a Win32 e a Win64, sono in
+  `IdTech4\D3Sound\CLAUDE.md`. Con `-sound` la corsa va al passo della scheda (non provato: `docs\PROVE_A_MANO.md`, N1).

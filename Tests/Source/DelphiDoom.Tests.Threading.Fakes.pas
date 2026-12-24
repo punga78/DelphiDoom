@@ -61,6 +61,11 @@ implementation
 uses
   System.SysUtils;
 
+const
+  SNoMoreWorkers = 'no more workers';
+  SFakeErrorClass = 'FakeError';
+  SFakeErrorMessage = 'message ';
+
 { TFakeWorkerLog }
 
 constructor TFakeWorkerLog.Create;
@@ -101,7 +106,7 @@ procedure TFakeWorker.Wait;
 begin
   FLog.Waits.Add(FIndex);
   if FLog.FailingIndexes.Contains(FIndex) then
-    raise EWorkerJobException.Create('FakeError' + IntToStr(FIndex), 'message ' + IntToStr(FIndex));
+    raise EWorkerJobException.Create(SFakeErrorClass + IntToStr(FIndex), SFakeErrorMessage + IntToStr(FIndex));
 end;
 
 function TFakeWorker.IsIdle: Boolean;
@@ -131,7 +136,7 @@ end;
 function TFakeWorkerFactory.CreateWorker: IWorkerThread;
 begin
   if FCreated = FFailAtIndex then
-    raise EThreadingException.Create('no more workers');
+    raise EThreadingException.Create(SNoMoreWorkers);
   Result := TFakeWorker.Create(FLog, FCreated);
   Inc(FCreated);
 end;

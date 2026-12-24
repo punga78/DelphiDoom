@@ -108,6 +108,24 @@ type
     function GetLightmapCount: Integer;
   end;
 
+  /// <summary>
+  ///   A shader entered the sorted list at ASortedIndex: every shader that had that place or one after it moved one
+  ///   place up (SortNewShader)
+  /// </summary>
+  TQ3ShaderSortedEvent = reference to procedure(ASortedIndex: Integer);
+
+  /// <summary>
+  ///   The notice of SortNewShader, for whoever keeps sort keys with sorted indexes in them (FixRenderCommandList).
+  ///   Separate from IQ3ShaderTable: a table that never grows during a frame does not need it
+  /// </summary>
+  IQ3ShaderSortNotice = interface
+    ['{0E5B7C21-94D3-4A6F-B8E2-C17F3A905D46}']
+    /// <summary>AHandler is called for every shader that enters the sorted list; the answer is the ticket</summary>
+    function Subscribe(const AHandler: TQ3ShaderSortedEvent): Integer;
+    /// <summary>Forgets the handler of a ticket (a ticket that is not there is ignored)</summary>
+    procedure Unsubscribe(ATicket: Integer);
+  end;
+
   /// <summary>The surfaces of a world as the renderer keeps them: the lists, not the OpenGL objects</summary>
   IQ3RenderWorld = interface
     ['{5F08B2C4-73E1-4D96-A8C3-E1946B07D5F2}']
@@ -208,8 +226,12 @@ type
     function GetWorldLoader: IQ3WorldLoader;
     /// <summary>The skins of the system (nil if the system has none)</summary>
     function GetSkins: IQ3SkinRegistry;
+    /// <summary>The files the tables read (nil when the system was made without them: no font is read)</summary>
+    function GetFiles: IQ3RenderFiles;
     /// <summary>The skins of the system</summary>
     property Skins: IQ3SkinRegistry read GetSkins;
+    /// <summary>The files of the system (RE_RegisterFont reads fonts/fontImage_N.dat there)</summary>
+    property Files: IQ3RenderFiles read GetFiles;
     /// <summary>The images of the system</summary>
     property Images: IQ3ImageCatalog read GetImages;
     /// <summary>The shaders of the system</summary>

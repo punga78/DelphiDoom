@@ -1,0 +1,97 @@
+﻿{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: Doom 3 game library - the classes of the world that a save     }
+{  game can hold                                                               }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
+unit DelphiDoom.D3Game.WorldSaveClasses;
+
+{$I DelphiDoom.D3Game.inc}
+
+interface
+
+uses
+  DelphiDoom.D3Game.SaveClassTable;
+
+type
+  /// <summary>
+  ///   The Save and Restore of the classes of the world that are ported so far (T16, slices 2a and 2b): idEntity,
+  ///   idWorldspawn, idStaticEntity, the periodic movers (idMover_Periodic, idRotater, idBobber, idPendulum), idPlayer,
+  ///   idPlayerStart, the empty weapon of the player (idWeapon, idAnimatedEntity with no model), and the most frequent
+  ///   classes of mars_city1 that have little state: idLight, idSound, idTrigger,
+  ///   idTrigger_Multi, idFuncEmitter, idPathCorner, the location entities and the targets. Every other class of the
+  ///   game is not registered: a save of a map that has one of them is an error that names it.
+  /// </summary>
+  TD3WorldSaveClasses = class sealed
+  public
+    /// <summary>
+    ///   Registers the classes in the table; a class that is not declared in its class system is skipped (a game may
+    ///   leave a family of classes out)
+    /// </summary>
+    class procedure RegisterClasses(const ATable: TD3SaveClassTable); static;
+  end;
+
+implementation
+
+uses
+  DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.StaticEntity,
+  DelphiDoom.D3Game.Mover.Periodic, DelphiDoom.D3Game.Player, DelphiDoom.D3Game.PlayerStart, DelphiDoom.D3Game.Light,
+  DelphiDoom.D3Game.Sound, DelphiDoom.D3Game.Trigger.Multi, DelphiDoom.D3Game.FuncEmitter,
+  DelphiDoom.D3Game.Target.FadeEntity, DelphiDoom.D3Game.Target.Tip, DelphiDoom.D3Game.Weapon;
+
+class procedure TD3WorldSaveClasses.RegisterClasses(const ATable: TD3SaveClassTable);
+
+  procedure RegisterIfDeclared(const AClassName: AnsiString; const ASave: TD3SaveProc;
+    const ARestore: TD3RestoreProc);
+  begin
+    if ATable.IsDeclared(AClassName) then
+      ATable.RegisterClass(AClassName, ASave, ARestore);
+  end;
+
+begin
+  RegisterIfDeclared('idEntity', TD3Entity.SaveClass, TD3Entity.RestoreClass);
+  RegisterIfDeclared('idWorldspawn', nil, nil);
+  RegisterIfDeclared('idStaticEntity', TD3StaticEntity.SaveClass, TD3StaticEntity.RestoreClass);
+  RegisterIfDeclared('idMover_Periodic', TD3MoverPeriodic.SaveClass, TD3MoverPeriodic.RestoreClass);
+  // the curves of these three are in the physics of idMover_Periodic: nothing of their own
+  RegisterIfDeclared('idRotater', nil, nil);
+  RegisterIfDeclared('idBobber', nil, nil);
+  RegisterIfDeclared('idPendulum', nil, nil);
+  // the player and where it starts (T23, slice 2b)
+  RegisterIfDeclared('idPlayer', TD3Player.SaveClass, TD3Player.RestoreClass);
+  RegisterIfDeclared('idPlayerStart', TD3PlayerStart.SaveClass, TD3PlayerStart.RestoreClass);
+  // the weapon entity of the player and its world model, only with no weapon in the hands and no model in the
+  // animator (TD3Weapon.UnsavedState, TD3AnimatedEntity.UnsavedState refuse the rest)
+  RegisterIfDeclared('idAnimatedEntity', nil, nil);
+  RegisterIfDeclared('idWeapon', TD3Weapon.SaveClass, TD3Weapon.RestoreClass);
+  // the most frequent classes of mars_city1 (T23)
+  RegisterIfDeclared('idLight', TD3Light.SaveClass, TD3Light.RestoreClass);
+  RegisterIfDeclared('idSound', TD3Sound.SaveClass, TD3Sound.RestoreClass);
+  // the enabled flag and the contents are of the clip model of the physics (TD3PhysicsClip.SaveTo)
+  RegisterIfDeclared('idTrigger', nil, nil);
+  RegisterIfDeclared('idTrigger_Multi', TD3TriggerMulti.SaveClass, TD3TriggerMulti.RestoreClass);
+  RegisterIfDeclared('idFuncEmitter', TD3FuncEmitter.SaveClass, TD3FuncEmitter.RestoreClass);
+  // no member that changes after the spawn (none in the Save of the original either)
+  RegisterIfDeclared('idPathCorner', nil, nil);
+  RegisterIfDeclared('idLocationEntity', nil, nil);
+  RegisterIfDeclared('idLocationSeparatorEntity', nil, nil);
+  RegisterIfDeclared('idTarget', nil, nil);
+  RegisterIfDeclared('idTarget_Remove', nil, nil);
+  RegisterIfDeclared('idTarget_Show', nil, nil);
+  RegisterIfDeclared('idTarget_Damage', nil, nil);
+  RegisterIfDeclared('idTarget_SetShaderParm', nil, nil);
+  RegisterIfDeclared('idTarget_SetShaderTime', nil, nil);
+  RegisterIfDeclared('idTarget_SessionCommand', nil, nil);
+  RegisterIfDeclared('idTarget_EndLevel', nil, nil);
+  RegisterIfDeclared('idTarget_LightFadeIn', nil, nil);
+  RegisterIfDeclared('idTarget_LightFadeOut', nil, nil);
+  RegisterIfDeclared('idTarget_GiveEmail', nil, nil);
+  RegisterIfDeclared('idTarget_SetPrimaryObjective', nil, nil);
+  RegisterIfDeclared('idTarget_CallObjectFunction', nil, nil);
+  RegisterIfDeclared('idTarget_FadeEntity', TD3TargetFadeEntity.SaveClass, TD3TargetFadeEntity.RestoreClass);
+  RegisterIfDeclared('idTarget_Tip', TD3TargetTip.SaveClass, TD3TargetTip.RestoreClass);
+end;
+
+end.

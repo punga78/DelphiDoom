@@ -52,6 +52,9 @@ type
 
 implementation
 
+const
+  SEntryNotFound = 'Entry %s not found';
+
 { TTestIwadGames }
 
 function TTestIwadGames.FindEntry(const AProfile: IIwadProfile;
@@ -62,7 +65,7 @@ begin
   for LEntry in AProfile.Entries do
     if LEntry.FileName = AFileName then
       Exit(LEntry);
-  raise EIwadException.CreateFmt('Entry %s not found', [AFileName]);
+  raise EIwadException.CreateFmt(SEntryNotFound, [AFileName]);
 end;
 
 procedure TTestIwadGames.DovrebbeDareIlNomeDiOgniGioco;

@@ -606,6 +606,7 @@ uses
   i_threads,
   i_video,
   i_system,
+  DelphiDoom.Engine.Renderer.Parallel,
 {$ELSE}
   i_system,
 {$ENDIF}
@@ -750,6 +751,7 @@ type
     class procedure R_MaskedStuffMT; static;
     class procedure R_DoRenderPlayerView8_MultiThread(APlayer: Pplayer_t); static;
     class procedure R_DoRenderPlayerView32_MultiThread(APlayer: Pplayer_t); static;
+    class procedure R_DoRenderPlayerView_Parallel(APlayer: Pplayer_t); static;
 {$ENDIF}
     class procedure R_DoRenderPlayerView_SingleThread(APlayer: Pplayer_t); static;
   end;
@@ -1764,6 +1766,9 @@ end;
 class procedure TRendererMain.R_SetRenderingFunctions;
 begin
   TEngineRendererFunctionTable.Apply(TRendererHires.setdetail);
+  // issue #269: the span functions of the parallel frame follow the detail level and the flags
+  if TEngineRendererParallel.Enabled then
+    TEngineRendererParallel.CaptureSpanFunctions(TRendererHires.setdetail);
 end;
 {$ENDIF}
 
@@ -2120,6 +2125,8 @@ begin
   TRendererFlats8.R_InitFlatsCache8;
   TDelphiRoutines.printf('R_InitFlatsCache32'#13#10);
   TRendererFlats32.R_InitFlatsCache32;
+  // issue #269: -renderparallel N, off without the option (no line on stdout then)
+  TEngineRendererParallel.ConfigureFromCommandLine;
   TDelphiRoutines.printf('R_InitDepthBuffer'#13#10); // JVAL: 3d Floors
   TRendererDepthBuffer.R_InitDepthBuffer;
   TDelphiRoutines.printf('R_InitZBuffer'#13#10); // JVAL: version 205
@@ -2669,6 +2676,63 @@ begin
   task_clearplanes := TWorkerRoutines.MT_ScheduleTask(@TRendererPlane.R_InitializeVisplanes);
   TWorkerRoutines.MT_ExecutePendingTask(task_clearplanes);
 end;
+
+//==============================================================================
+//
+// R_DoRenderPlayerView_Parallel
+//
+//==============================================================================
+class procedure TRendererMainLocal.R_DoRenderPlayerView_Parallel(APlayer: Pplayer_t);
+begin
+  // issue #269: the steps of R_DoRenderPlayerView_SingleThread without OPENGL, in the same order; the spans of
+  // R_DrawPlanes are drawn by the workers, and the stage waits for them
+  R_Fake3DPrepare(APlayer);
+  R_SetupFrame(APlayer);
+
+  TRendererTrans8.R_Calc8bitTables;
+  TRendererHires.R_CalcHiResTables_SingleThread;
+
+  // Clear buffers.
+  TRendererBsp.R_ClearClipSegs;
+  TRendererBsp.R_ClearDrawSegs;
+  TRendererPlane.R_ClearPlanes;
+  TRendererFake3D.R_Fake3DAdjustPlanes(APlayer);
+  TRendererThings.R_ClearSprites;
+
+  // check for new console commands.
+  R_NetGame.Update;
+
+  // The head node is the last node output. The walls stay in the main thread: the queue of the multithread
+  // renderer keeps the wall batches in the order they were opened, not in the one they were drawn, and two
+  // batches can share a pixel (see TEngineRendererParallel)
+  TRendererBsp.R_RenderBSPNode(TSetupBaseRoutines.numnodes - 1);
+
+  TRendererThings.R_ProjectAdditionalThings;
+
+  // Check for new console commands.
+  R_NetGame.Update;
+
+  TRendererSegs2.R_SetUpDrawSegLists;
+
+  TEngineRendererParallel.DrawPlanes;
+
+  // Check for new console commands.
+  R_NetGame.Update;
+
+  TRenderer3dFloors.R_DrawFFloors;  // JVAL: 3d Floors
+
+  TRendererThings.R_DrawMasked_SingleThread;
+
+  TRendererFake3D.R_Execute3DTransform;
+
+  TRendererThings.R_DrawPlayer;
+
+  // Check for new console commands.
+  R_NetGame.Update;
+
+  task_clearplanes := TWorkerRoutines.MT_ScheduleTask(@TRendererPlane.R_InitializeVisplanes);
+  TWorkerRoutines.MT_ExecutePendingTask(task_clearplanes);
+end;
 {$ENDIF}
 
 //==============================================================================
@@ -2772,6 +2836,8 @@ begin
     else
       TRendererMainLocal.R_DoRenderPlayerView32_MultiThread(APlayer);
   end
+  else if TEngineRendererParallel.Enabled then
+    TRendererMainLocal.R_DoRenderPlayerView_Parallel(APlayer)
   else
 {$ENDIF}
     TRendererMainLocal.R_DoRenderPlayerView_SingleThread(APlayer);

@@ -136,6 +136,9 @@ type
 
 implementation
 
+const
+  SPortalFailure = 'portal';
+
 { TFakePortalWorld }
 
 constructor TFakePortalWorld.Create(AAreaWidth: Single);
@@ -197,7 +200,7 @@ begin
         Exit(LPortal);
       Inc(LCount);
     end;
-  raise Exception.Create('portal');
+  raise Exception.Create(SPortalFailure);
 end;
 
 { TTestD3PortalSpatializer }

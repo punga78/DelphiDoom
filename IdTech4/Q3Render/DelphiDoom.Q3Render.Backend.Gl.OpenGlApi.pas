@@ -128,6 +128,8 @@ type
     /// <inheritdoc/>
     procedure TexBorderColor(ARed, AGreen, ABlue, AAlpha: Single);
     /// <inheritdoc/>
+    function ReadDepth(AX, AY: Integer): Single;
+    /// <inheritdoc/>
     function MaxTextureSize: Integer;
   end;
 
@@ -418,6 +420,15 @@ begin
   LColor[2] := ABlue;
   LColor[3] := AAlpha;
   glTexParameterfv(GL_TEXTURE_2D, GL_TEXTURE_BORDER_COLOR, @LColor[0]);
+end;
+
+function TQ3OpenGlApi.ReadDepth(AX, AY: Integer): Single;
+var
+  LDepth: GLfloat;
+begin
+  LDepth := 1;
+  glReadPixels(AX, AY, 1, 1, GL_DEPTH_COMPONENT, GL_FLOAT, @LDepth);
+  Result := LDepth;
 end;
 
 function TQ3OpenGlApi.MaxTextureSize: Integer;

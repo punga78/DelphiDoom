@@ -22,7 +22,7 @@ unit DelphiDoom.D3Game.PlayerJournal;
 interface
 
 uses
-  System.Generics.Collections, DelphiDoom.D3Game.PlayerJournal.Types;
+  System.Generics.Collections, DelphiDoom.D3Game.SaveGame.Intf, DelphiDoom.D3Game.PlayerJournal.Types;
 
 type
   /// <summary>
@@ -43,6 +43,8 @@ type
     FVideos: TList<AnsiString>;
     FPdaSecurity: TList<AnsiString>;
     class procedure AddUnique(const AList: TList<AnsiString>; const AName: AnsiString); static;
+    class procedure SaveList(const ASave: ID3SaveGame; const AList: TList<AnsiString>); static;
+    class procedure RestoreList(const ARestore: ID3RestoreGame; const AList: TList<AnsiString>); static;
   public
     /// <summary>An empty journal</summary>
     constructor Create;
@@ -83,15 +85,25 @@ type
     property Videos: TList<AnsiString> read FVideos;
     /// <summary>The security clearances</summary>
     property PdaSecurity: TList<AnsiString> read FPdaSecurity;
+    /// <summary>
+    ///   The journal part of idPlayer::Save and idInventory::Save: the tip and objective windows, the primary
+    ///   objective, the objectives, the PDAs, emails, videos and security clearances
+    /// </summary>
+    procedure SaveTo(const ASave: ID3SaveGame);
+    /// <summary>The restore of <c>SaveTo</c></summary>
+    procedure RestoreFrom(const ARestore: ID3RestoreGame);
   end;
 
 implementation
 
 uses
-  System.AnsiStrings;
+  System.SysUtils, System.AnsiStrings;
 
 const
   SPersonalPda = 'personal';
+  SSaveCount = 'idPlayer::Restore: invalid number of entries in the journal (%d)';
+  // a list longer than this is a damaged save
+  MAX_SAVED_NAMES = 65536;
 
 constructor TD3PlayerJournal.Create;
 begin
@@ -182,6 +194,78 @@ end;
 procedure TD3PlayerJournal.HideObjective;
 begin
   FObjectiveVisible := False;
+end;
+
+class procedure TD3PlayerJournal.SaveList(const ASave: ID3SaveGame; const AList: TList<AnsiString>);
+var
+  LName: AnsiString;
+begin
+  ASave.WriteInt(AList.Count);
+  for LName in AList do
+    ASave.WriteString(LName);
+end;
+
+class procedure TD3PlayerJournal.RestoreList(const ARestore: ID3RestoreGame; const AList: TList<AnsiString>);
+var
+  LCount: Integer;
+  LIndex: Integer;
+begin
+  LCount := ARestore.ReadInt;
+  if (LCount < 0) or (LCount > MAX_SAVED_NAMES) then
+    ARestore.Error(AnsiString(Format(SSaveCount, [LCount])));
+  AList.Clear;
+  for LIndex := 1 to LCount do
+    AList.Add(ARestore.ReadString);
+end;
+
+procedure TD3PlayerJournal.SaveTo(const ASave: ID3SaveGame);
+var
+  LObjective: TD3ObjectiveInfo;
+begin
+  ASave.WriteBool(FTipVisible);
+  ASave.WriteString(FTipTitle);
+  ASave.WriteString(FTipText);
+  ASave.WriteBool(FObjectiveVisible);
+  ASave.WriteString(FPrimaryObjective);
+  ASave.WriteInt(FObjectives.Count);
+  for LObjective in FObjectives do
+  begin
+    ASave.WriteString(LObjective.Title);
+    ASave.WriteString(LObjective.Text);
+    ASave.WriteString(LObjective.Screenshot);
+  end;
+  SaveList(ASave, FPdas);
+  SaveList(ASave, FEmails);
+  SaveList(ASave, FVideos);
+  SaveList(ASave, FPdaSecurity);
+end;
+
+procedure TD3PlayerJournal.RestoreFrom(const ARestore: ID3RestoreGame);
+var
+  LObjective: TD3ObjectiveInfo;
+  LCount: Integer;
+  LIndex: Integer;
+begin
+  FTipVisible := ARestore.ReadBool;
+  FTipTitle := ARestore.ReadString;
+  FTipText := ARestore.ReadString;
+  FObjectiveVisible := ARestore.ReadBool;
+  FPrimaryObjective := ARestore.ReadString;
+  LCount := ARestore.ReadInt;
+  if (LCount < 0) or (LCount > MAX_SAVED_NAMES) then
+    ARestore.Error(AnsiString(Format(SSaveCount, [LCount])));
+  FObjectives.Clear;
+  for LIndex := 1 to LCount do
+  begin
+    LObjective.Title := ARestore.ReadString;
+    LObjective.Text := ARestore.ReadString;
+    LObjective.Screenshot := ARestore.ReadString;
+    FObjectives.Add(LObjective);
+  end;
+  RestoreList(ARestore, FPdas);
+  RestoreList(ARestore, FEmails);
+  RestoreList(ARestore, FVideos);
+  RestoreList(ARestore, FPdaSecurity);
 end;
 
 end.

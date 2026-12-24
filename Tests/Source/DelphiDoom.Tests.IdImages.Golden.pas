@@ -51,6 +51,9 @@ implementation
 uses
   DelphiDoom.MathCore.Crc32;
 
+const
+  SImageCaseMissing = 'The case "%s" is not in idimage.golden.txt';
+
 { TIdImagesGolden }
 
 class function TIdImagesGolden.DataDir: string;
@@ -103,7 +106,7 @@ begin
   end;
   LIndex := FLines.IndexOfName(AName);
   if LIndex < 0 then
-    raise Exception.CreateFmt('The case "%s" is not in idimage.golden.txt', [AName]);
+    raise Exception.CreateFmt(SImageCaseMissing, [AName]);
   Result := FLines.ValueFromIndex[LIndex];
 end;
 

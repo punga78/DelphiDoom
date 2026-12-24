@@ -22,7 +22,7 @@ unit DelphiDoom.D3Game.PlayerView.Accels;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.D3Game.PlayerView.Types;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.D3Game.SaveGame.Intf, DelphiDoom.D3Game.PlayerView.Types;
 
 type
   /// <summary>
@@ -42,6 +42,10 @@ type
     function GunAcceleratingOffset(const ATime: Integer; const AOffsets: TD3WeaponViewOffsets): TIdVec3;
     /// <summary>currentLoggedAccel</summary>
     property CurrentLoggedAccel: Integer read FCurrentLoggedAccel;
+    /// <summary>The part of idPlayer::Save: every loggedAccel (time and direction), then currentLoggedAccel</summary>
+    procedure SaveTo(const ASave: ID3SaveGame);
+    /// <summary>The restore of <c>SaveTo</c></summary>
+    procedure RestoreFrom(const ARestore: ID3RestoreGame);
   end;
 
 implementation
@@ -84,6 +88,30 @@ begin
   FLoggedAccel[LIndex].Dir.Z := 200;
   FLoggedAccel[LIndex].Dir.X := 0;
   FLoggedAccel[LIndex].Dir.Y := 0;
+end;
+
+procedure TD3PlayerViewAccels.SaveTo(const ASave: ID3SaveGame);
+var
+  LIndex: Integer;
+begin
+  for LIndex := 0 to D3_NUM_LOGGED_ACCELS - 1 do
+  begin
+    ASave.WriteInt(FLoggedAccel[LIndex].Time);
+    ASave.WriteVec3(FLoggedAccel[LIndex].Dir);
+  end;
+  ASave.WriteInt(FCurrentLoggedAccel);
+end;
+
+procedure TD3PlayerViewAccels.RestoreFrom(const ARestore: ID3RestoreGame);
+var
+  LIndex: Integer;
+begin
+  for LIndex := 0 to D3_NUM_LOGGED_ACCELS - 1 do
+  begin
+    FLoggedAccel[LIndex].Time := ARestore.ReadInt;
+    FLoggedAccel[LIndex].Dir := ARestore.ReadVec3;
+  end;
+  FCurrentLoggedAccel := ARestore.ReadInt;
 end;
 
 function TD3PlayerViewAccels.GunAcceleratingOffset(const ATime: Integer;

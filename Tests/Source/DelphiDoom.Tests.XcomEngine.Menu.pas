@@ -138,6 +138,9 @@ uses
   DelphiDoom.XcomEngine.ModGameLoader, DelphiDoom.XcomEngine.DiskFileSystem, DelphiDoom.XcomEngine.ModResources,
   DelphiDoom.Png.Provider;
 
+const
+  SNoXcomInstallation = 'No X-COM installation found';
+
 { TFakeLoader }
 
 constructor TFakeLoader.Create(AFail: Boolean);
@@ -152,7 +155,7 @@ var
   LFilesRef: IXcomFileSystem;
 begin
   if FFail then
-    raise EXcomEngineException.Create('No X-COM installation found');
+    raise EXcomEngineException.Create(SNoXcomInstallation);
   LFiles := TFakeFileSystem.Create;
   LFilesRef := LFiles;
   LFiles.Put('l.yml', 'en-US:'#10'  STR_NEW_GAME: "New Game"'#10'  STR_NEW_BATTLE: "New Battle"'#10 +
