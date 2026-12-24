@@ -136,7 +136,7 @@ begin
   if (not Assigned(TRendererSubsectorsData.grid_builder)) or (not Assigned(TRendererSubsectorsData.grid_locator)) then
     I_Error('R_PrecalcPointInSubSector(): R_ConfigureSubsectorGrid() was not called');
 
-  TDelphiRoutines.printf('R_PrecalcPointInSubSector: Generating matrix.'#13#10);
+  TConsolePrinter.Printf('R_PrecalcPointInSubSector: Generating matrix.'#13#10);
 
   SetLength(vertexx, TSetupBaseRoutines.numvertexes);
   SetLength(vertexy, TSetupBaseRoutines.numvertexes);
@@ -168,7 +168,7 @@ begin
     if grid.Cells[i] >= 0 then
       TRendererSubsectorsData.pointinsubsector[i] := @TSetupBaseRoutines.subsectors[grid.Cells[i]];
 
-  TDelphiRoutines.printf('  Hit rate is %2.2f%s (%d/%d)'#13#10,
+  TConsolePrinter.Printf('  Hit rate is %2.2f%s (%d/%d)'#13#10,
     [grid.HitCount / (TRendererSubsectorsData.p_in_ss_width * TRendererSubsectorsData.p_in_ss_height) * 100, '%', grid.HitCount, TRendererSubsectorsData.p_in_ss_width * TRendererSubsectorsData.p_in_ss_height]);
 end;
 

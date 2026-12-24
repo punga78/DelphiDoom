@@ -398,7 +398,7 @@ begin
   ShowWindow(TGameWindowRoutines.hMainWnd, SW_SHOW);
   UpdateWindow(TGameWindowRoutines.hMainWnd);
 
-  TDelphiRoutines.printf('I_InitGraphics: Initializing the GDI display.'#13#10);
+  TConsolePrinter.Printf('I_InitGraphics: Initializing the GDI display.'#13#10);
 
   TVideoOutputRoutines.I_DisplayModes.Refresh(MAXWIDTH, MAXHEIGHT);
 

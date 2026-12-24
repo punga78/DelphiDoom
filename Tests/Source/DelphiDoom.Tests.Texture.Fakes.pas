@@ -85,6 +85,9 @@ type
 
 implementation
 
+const
+  SDamagedJpeg = 'the JPEG is damaged';
+
 { TFakeLog }
 
 constructor TFakeLog.Create;
@@ -177,7 +180,7 @@ function TFakeJpegConverter.ToBitmap(const ASource: TBytes): TBytes;
 begin
   Inc(Calls);
   if Fails then
-    raise ETextureException.Create('the JPEG is damaged');
+    raise ETextureException.Create(SDamagedJpeg);
   Result := Bitmap;
 end;
 

@@ -60,11 +60,14 @@ type
 
 implementation
 
+const
+  SOwnFailure = 'own';
+
 { TTestOwnReader }
 
 procedure TTestOwnReader.RaiseOverrun(ACount: Integer);
 begin
-  raise ETestOwnException.Create('own');
+  raise ETestOwnException.Create(SOwnFailure);
 end;
 
 { TTestBytesReader }

@@ -112,29 +112,29 @@ begin
   begin
     if c_ctot <> 0 then
     begin
-      TDelphiRoutines.printf('Columns:'#13#10);
-      TDelphiRoutines.printf(' %10d hits'#13#10, [c_ctot - c_cmiss]);
-      TDelphiRoutines.printf(' %10d misses'#13#10, [c_cmiss]);
-      TDelphiRoutines.printf(' %10d total'#13#10, [c_ctot]);
-      TDelphiRoutines.printf(' 32 bit cache hit factor for columns = %2.2f'#13#10, [100 * (c_ctot - c_cmiss) / c_ctot]);
+      TConsolePrinter.Printf('Columns:'#13#10);
+      TConsolePrinter.Printf(' %10d hits'#13#10, [c_ctot - c_cmiss]);
+      TConsolePrinter.Printf(' %10d misses'#13#10, [c_cmiss]);
+      TConsolePrinter.Printf(' %10d total'#13#10, [c_ctot]);
+      TConsolePrinter.Printf(' 32 bit cache hit factor for columns = %2.2f'#13#10, [100 * (c_ctot - c_cmiss) / c_ctot]);
     end;
     if c_stot <> 0 then
     begin
-      TDelphiRoutines.printf('Flats:'#13#10);
-      TDelphiRoutines.printf('%10d hits'#13#10, [c_stot - c_smiss]);
-      TDelphiRoutines.printf('%10d misses'#13#10, [c_smiss]);
-      TDelphiRoutines.printf('%10d total'#13#10, [c_stot]);
-      TDelphiRoutines.printf(' 32 bit cache hit factor for flats = %2.2f'#13#10, [100 * (c_stot - c_smiss) / c_stot]);
+      TConsolePrinter.Printf('Flats:'#13#10);
+      TConsolePrinter.Printf('%10d hits'#13#10, [c_stot - c_smiss]);
+      TConsolePrinter.Printf('%10d misses'#13#10, [c_smiss]);
+      TConsolePrinter.Printf('%10d total'#13#10, [c_stot]);
+      TConsolePrinter.Printf(' 32 bit cache hit factor for flats = %2.2f'#13#10, [100 * (c_stot - c_smiss) / c_stot]);
     end;
     LC_miss := c_cmiss + c_smiss;
-    TDelphiRoutines.printf('Total:'#13#10);
-    TDelphiRoutines.printf('%10d hits'#13#10, [LC_tot - LC_miss]);
-    TDelphiRoutines.printf('%10d misses'#13#10, [LC_miss]);
-    TDelphiRoutines.printf('%10d total'#13#10, [LC_tot]);
-    TDelphiRoutines.printf(' 32 bit cache hit factor = %2.2f'#13#10, [100 * (LC_tot - LC_miss) / LC_tot]);
+    TConsolePrinter.Printf('Total:'#13#10);
+    TConsolePrinter.Printf('%10d hits'#13#10, [LC_tot - LC_miss]);
+    TConsolePrinter.Printf('%10d misses'#13#10, [LC_miss]);
+    TConsolePrinter.Printf('%10d total'#13#10, [LC_tot]);
+    TConsolePrinter.Printf(' 32 bit cache hit factor = %2.2f'#13#10, [100 * (LC_tot - LC_miss) / LC_tot]);
   end
   else
-    TDelphiRoutines.printf('32 bit cache not yet initialized'#13#10);
+    TConsolePrinter.Printf('32 bit cache not yet initialized'#13#10);
 end;
 
 //==============================================================================
@@ -144,7 +144,7 @@ end;
 //==============================================================================
 class procedure TRendererCacheMain.R_CmdResetCacheHit;
 begin
-  TDelphiRoutines.printf('32 bit cache hit factor reset. Re-initializing stats.'#13#10);
+  TConsolePrinter.Printf('32 bit cache hit factor reset. Re-initializing stats.'#13#10);
   c_ctot := 0;
   c_cmiss := 0;
   c_stot := 0;

@@ -301,7 +301,7 @@ end;
 
 procedure TEngineVideoModeHost.Print(const AMessage: string);
 begin
-  TDelphiRoutines.printf(AMessage);
+  TConsolePrinter.Printf(AMessage);
 end;
 
 end.

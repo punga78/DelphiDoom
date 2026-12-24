@@ -45,6 +45,11 @@ uses
   DelphiDoom.BotAi.Weight.Factory, DelphiDoom.BotAi.Weapon.Intf, DelphiDoom.BotAi.Weapon.Factory,
   DelphiDoom.BotAi.Weight.Evaluator, DelphiDoom.Tests.BotAi.Support, DelphiDoom.Tests.BotAi.AiScenarioRunner;
 
+const
+  SOpenArenaPakMissing =
+    'pak6-misc.pk3 di OpenArena non c''e'' (DELPHIDOOM_OPENARENA o Reference\openarena): prova ignorata';
+  SParityVariableNotSet = 'DELPHIDOOM_OA_PARITY non impostata: prova ignorata';
+
 { TTestBotOpenArenaAi }
 
 function TTestBotOpenArenaAi.Pk3Path: string;
@@ -57,7 +62,7 @@ begin
   LRelative := '..\..\..\..\Reference\openarena\openarena-0.8.8\baseoa\pak6-misc.pk3';
   Result := TPath.GetFullPath(TPath.Combine(TPath.GetDirectoryName(ParamStr(0)), LRelative));
   if not TFile.Exists(Result) then
-    raise ETestIgnored.Create('pak6-misc.pk3 di OpenArena non c''e'' (DELPHIDOOM_OPENARENA o Reference\openarena): prova ignorata');
+    raise ETestIgnored.Create(SOpenArenaPakMissing);
 end;
 
 procedure TTestBotOpenArenaAi.DovrebbeLeggereTuttiIFileDeiCaratteriConOgniSkill;
@@ -209,7 +214,7 @@ begin
   // C tool of Tools\Verifica\123 writes (see its LEGGIMI.md): nothing of OpenArena is in the repository
   LFolder := GetEnvironmentVariable('DELPHIDOOM_OA_PARITY');
   if (LFolder = '') or not TFile.Exists(TPath.Combine(LFolder, 'oa_golden.txt')) then
-    raise ETestIgnored.Create('DELPHIDOOM_OA_PARITY non impostata: prova ignorata');
+    raise ETestIgnored.Create(SParityVariableNotSet);
   LScenario := TStringList.Create;
   LGolden := TStringList.Create;
   LRunner := TBotAiScenarioRunner.Create(TFolderBotFiles.Create(LFolder));

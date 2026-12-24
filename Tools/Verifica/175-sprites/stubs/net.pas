@@ -14,12 +14,17 @@ procedure NetDeath(const bulletid: integer);
 procedure NetGetClosestPlayer(const sx, sy: integer);
 implementation
 uses SysUtils;
+
+const
+  SNetDeath = 'NetDeath';
+  SNetGetClosestPlayer = 'NetGetClosestPlayer';
+
 procedure NetDeath(const bulletid: integer);
 begin
-  raise Exception.Create('NetDeath');
+  raise Exception.Create(SNetDeath);
 end;
 procedure NetGetClosestPlayer(const sx, sy: integer);
 begin
-  raise Exception.Create('NetGetClosestPlayer');
+  raise Exception.Create(SNetGetClosestPlayer);
 end;
 end.

@@ -24,6 +24,7 @@ type
   strict private
     FLines: TStringList;
     FTextureLimit: Integer;
+    FDepth: Single;
     procedure Add(const ALine: string);
     class function Bits(AValue: Single): string; static;
     class function First(AData: Pointer): string; static;
@@ -135,6 +136,10 @@ type
     procedure TexBorderColor(ARed, AGreen, ABlue, AAlpha: Single);
     /// <inheritdoc/>
     function MaxTextureSize: Integer;
+    /// <inheritdoc/>
+    function ReadDepth(AX, AY: Integer): Single;
+    /// <summary>What ReadDepth answers (1, the cleared buffer, at the start)</summary>
+    property Depth: Single read FDepth write FDepth;
     /// <summary>What MaxTextureSize answers (2048 at the start)</summary>
     property TextureLimit: Integer read FTextureLimit write FTextureLimit;
   end;
@@ -146,6 +151,13 @@ begin
   inherited Create;
   FLines := TStringList.Create;
   FTextureLimit := 2048;
+  FDepth := 1;
+end;
+
+function TQ3FakeGlApi.ReadDepth(AX, AY: Integer): Single;
+begin
+  Add(Format('ReadDepth %d %d', [AX, AY]));
+  Result := FDepth;
 end;
 
 destructor TQ3FakeGlApi.Destroy;

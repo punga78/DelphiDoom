@@ -52,6 +52,9 @@ type
 
 implementation
 
+const
+  SUnknownOperation = 'Unknown operation %s';
+
 { TMersenneTwister }
 
 constructor TMersenneTwister.Create(ASeed: Cardinal);
@@ -380,7 +383,7 @@ begin
           Report(A);
         end;
     else
-      raise Exception.CreateFmt('Unknown operation %s', [LLine]);
+      raise Exception.CreateFmt(SUnknownOperation, [LLine]);
     end;
   end;
   Result := FOutput;

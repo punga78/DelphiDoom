@@ -56,6 +56,8 @@ type
     NextWanderTime: Integer;
     /// <summary>idMoveState::moveDir: the unit direction of the wandering</summary>
     MoveDir: TIdVec3;
+    /// <summary>idMoveState::anim: the attack animation of MOVE_TO_ATTACK_POSITION</summary>
+    Anim: Integer;
   end;
 
 implementation

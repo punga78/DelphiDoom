@@ -26,6 +26,8 @@ type
     Settings: TQ3RenderSettings;
     /// <summary>r_shadows read at every frame (TQ3RenderStartup.ShadowsOf); nil: Settings.Shadows stays</summary>
     ShadowsOf: TFunc<Integer>;
+    /// <summary>The flare cvars read at every frame; nil: Settings.Flares stays</summary>
+    FlaresOf: TFunc<TQ3FlareSettings>;
   end;
 
   /// <summary>Makes the tables again (the composition root gives it, with the cvars it reads)</summary>

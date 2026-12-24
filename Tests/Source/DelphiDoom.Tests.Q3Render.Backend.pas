@@ -17,6 +17,7 @@
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Tests.Q3Render.Backend;
+{$I DelphiDoom.Q3Render.inc}
 
 interface
 
@@ -41,6 +42,7 @@ type
   [TestFixture]
   [Category('Q3Render')]
   [Category('OpenArena')]
+  // stile-ok: S05 le fixture del backend e del suo stato stanno insieme
   TTestQ3Backend = class
   public
     [Test]
@@ -67,8 +69,15 @@ type
     constructor Create;
     destructor Destroy; override;
     procedure Call(const AName: string; const AArguments: array of TQ3GlArg);
+    function ReadDepth(AX, AY: Integer): Single;
     property Lines: TStringList read FLines;
   end;
+
+function TCapturingSink.ReadDepth(AX, AY: Integer): Single;
+begin
+  FLines.Add(Format('glReadPixels %d %d', [AX, AY]));
+  Result := 1;
+end;
 
 constructor TCapturingSink.Create;
 begin

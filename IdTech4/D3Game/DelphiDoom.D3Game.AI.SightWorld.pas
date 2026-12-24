@@ -25,20 +25,21 @@ interface
 
 uses
   DelphiDoom.IdLib.Math.Vec3, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Missile.Intf,
-  DelphiDoom.D3Game.AI.Sight.Intf;
+  DelphiDoom.D3Game.AI.Sight.Intf, DelphiDoom.D3Game.EnemyList.Intf;
 
 type
   /// <summary>
   ///   The senses of the AIs in a game. The player is an actor of team and rank of its spawn arguments (0 by
   ///   default) with the eyes of its view; the only client is the local player. Without the PVS of the map
   ///   (<c>g_dormancy 0</c>) every entity is in the PVS of the player, and the PVS between two entities is never
-  ///   asked (always true).
+  ///   asked (always true). The enemy lists are those of the game (<c>ID3EnemyLists</c> on the game; none without).
   /// </summary>
-  TD3GameSightWorld = class(TInterfacedObject, ID3SightWorld)
+  TD3GameSightWorld = class(TInterfacedObject, ID3SightWorld, ID3EnemyLists)
   strict private
     FGame: ID3EntityGame;
     FWorld: ID3EntityWorld;
     FShots: ID3ShotWorld;
+    FLists: ID3EnemyLists;
   public
     /// <summary>The senses in a game; both must be given</summary>
     constructor Create(const AGame: ID3EntityGame; const AWorld: ID3EntityWorld);
@@ -69,6 +70,8 @@ type
     procedure AlertAI(const AEntity: TObject);
     /// <inheritdoc/>
     function GetAlertEntity: TObject;
+    /// <summary>The enemy lists of the game; nil (the interface is not given) for a game without them</summary>
+    property Lists: ID3EnemyLists read FLists implements ID3EnemyLists;
   end;
 
 implementation
@@ -108,6 +111,8 @@ begin
   FGame := AGame;
   FWorld := AWorld;
   FShots := TD3GameShotWorld.Create(AGame, AWorld);
+  if not Supports(AGame, ID3EnemyLists, FLists) then
+    FLists := nil;
 end;
 
 function TD3GameSightWorld.GetTime: Integer;

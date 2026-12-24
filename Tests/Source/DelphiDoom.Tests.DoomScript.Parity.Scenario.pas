@@ -54,6 +54,9 @@ uses
   DelphiDoom.IdLib.Core.Exceptions, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Scanner.IdDict,
   DelphiDoom.Scanner.IdCNumbers, DelphiDoom.DoomScript.ScriptObject, DelphiDoom.DoomScript.ScriptProgram;
 
+const
+  SHarnessError = 'harness: %s';
+
 type
   TOut = TDoomScriptParityOutput;
 
@@ -146,7 +149,7 @@ end;
 
 procedure TDoomScriptParityScenario.Fail(const AText: string);
 begin
-  raise EDoomScriptParityHarness.Create('harness: ' + AText);
+  raise EDoomScriptParityHarness.CreateFmt(SHarnessError, [AText]);
 end;
 
 function TDoomScriptParityScenario.EntityArg(const AText: AnsiString): TDoomScriptParityEntity;

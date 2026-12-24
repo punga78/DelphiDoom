@@ -47,10 +47,15 @@ type
     class procedure realloc(var APointer: Pointer; const AOldSize, ANewSize: Integer); static;
     /// <summary>The strupper of d_delphi (issue #273: no free delegate any more in the real unit)</summary>
     class function strupper(const AText: string): string; static;
-    /// <summary>The printf of d_delphi (issue #275: no free routine any more in the real unit); writes in EventLog</summary>
-    class procedure printf(const AText: string); overload; static;
-    /// <summary>The formatted printf of d_delphi (issue #275)</summary>
-    class procedure printf(const AFmt: string; const AArgs: array of const); overload; static;
+  end;
+
+  /// <summary>The printf of the engine (TConsolePrinter, issue #275: the real unit shows it as an alias); writes in EventLog</summary>
+  TConsolePrinter = class sealed
+  public
+    /// <summary>Writes a line in EventLog (the line breaks of the text shown as "|")</summary>
+    class procedure Printf(const AText: string); overload; static;
+    /// <summary>Writes the formatted text in EventLog</summary>
+    class procedure Printf(const AFormat: string; const AArguments: array of const); overload; static;
   end;
 
 var
@@ -108,15 +113,15 @@ begin
     EventLog.Add(AText);
 end;
 
-class procedure TDelphiRoutines.printf(const AText: string);
+class procedure TConsolePrinter.Printf(const AText: string);
 begin
   if Assigned(EventLog) then
     EventLog.Add('printf ' + StringReplace(AText, #13#10, '|', [rfReplaceAll]));
 end;
 
-class procedure TDelphiRoutines.printf(const AFmt: string; const AArgs: array of const);
+class procedure TConsolePrinter.Printf(const AFormat: string; const AArguments: array of const);
 begin
-  TDelphiRoutines.printf(Format(AFmt, AArgs));
+  TConsolePrinter.Printf(Format(AFormat, AArguments));
 end;
 
 function tan(const x: extended): extended;

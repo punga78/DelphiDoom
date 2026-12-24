@@ -32,44 +32,50 @@ procedure I_DevWarning(const error: string); overload;
 
 implementation
 
+const
+  SIError = 'I_Error ';
+  SIDevError = 'I_DevError ';
+  SIWarning = 'I_Warning ';
+  SIDevWarning = 'I_DevWarning ';
+
 procedure I_Error(const error: string; const Args: array of const);
 begin
-  raise Exception.CreateFmt('I_Error ' + error, Args);
+  raise Exception.CreateFmt(SIError + error, Args);
 end;
 
 procedure I_Error(const error: string);
 begin
-  raise Exception.Create('I_Error ' + error);
+  raise Exception.Create(SIError + error);
 end;
 
 procedure I_DevError(const error: string; const Args: array of const);
 begin
-  raise Exception.CreateFmt('I_DevError ' + error, Args);
+  raise Exception.CreateFmt(SIDevError + error, Args);
 end;
 
 procedure I_DevError(const error: string);
 begin
-  raise Exception.Create('I_DevError ' + error);
+  raise Exception.Create(SIDevError + error);
 end;
 
 procedure I_Warning(const error: string; const Args: array of const);
 begin
-  raise Exception.CreateFmt('I_Warning ' + error, Args);
+  raise Exception.CreateFmt(SIWarning + error, Args);
 end;
 
 procedure I_Warning(const error: string);
 begin
-  raise Exception.Create('I_Warning ' + error);
+  raise Exception.Create(SIWarning + error);
 end;
 
 procedure I_DevWarning(const error: string; const Args: array of const);
 begin
-  raise Exception.CreateFmt('I_DevWarning ' + error, Args);
+  raise Exception.CreateFmt(SIDevWarning + error, Args);
 end;
 
 procedure I_DevWarning(const error: string);
 begin
-  raise Exception.Create('I_DevWarning ' + error);
+  raise Exception.Create(SIDevWarning + error);
 end;
 
 end.

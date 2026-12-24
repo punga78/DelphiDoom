@@ -39,6 +39,9 @@ type
 
 implementation
 
+const
+  SFakeMemoryFull = 'the fake memory is full';
+
 { TFakeZoneMemory }
 
 constructor TFakeZoneMemory.Create;
@@ -66,7 +69,7 @@ function TFakeZoneMemory.Allocate(ASize: NativeInt): Pointer;
 begin
   Inc(AllocateCalls);
   if FLive.Count = FailAtLiveBlocks then
-    raise EOutOfMemory.Create('the fake memory is full');
+    raise EOutOfMemory.Create(SFakeMemoryFull);
   GetMem(Result, ASize);
   FillChar(Result^, ASize, $CD);
   FLive.Add(Result, ASize);

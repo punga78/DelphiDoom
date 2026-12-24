@@ -44,6 +44,9 @@ type
 
 implementation
 
+const
+  SNotABlockmapCase = '%s is not a case of the blockmap tests';
+
 { TBlockmapCase }
 
 class function TBlockmapCase.DataDir: string;
@@ -87,7 +90,7 @@ begin
   try
     Result.Name := TPath.GetFileNameWithoutExtension(AFileName);
     if Next <> $31434D42 then
-      raise Exception.CreateFmt('%s is not a case of the blockmap tests', [AFileName]);
+      raise Exception.CreateFmt(SNotABlockmapCase, [AFileName]);
     LVertexCount := Next;
     LLineCount := Next;
     LSegCount := Next;

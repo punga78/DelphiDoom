@@ -204,14 +204,14 @@ var
 begin
   if TMobjGameRules.ConsoleSpawnForbidden then
   begin
-    TDelphiRoutines.printf('You can''t specify the command at this time.'#13#10);
+    TConsolePrinter.Printf('You can''t specify the command at this time.'#13#10);
     exit;
   end;
 
   LParm := TDelphiRoutines.strtrim(AParm1 + ' ' + AParm2);
   if LParm = '' then
   begin
-    TDelphiRoutines.printf('Usage:'#13#10' spawnmobj [x y z angle doomednum/doomname]'#13#10);
+    TConsolePrinter.Printf('Usage:'#13#10' spawnmobj [x y z angle doomednum/doomname]'#13#10);
     exit;
   end;
 
@@ -250,13 +250,13 @@ begin
     if Assigned(LMo) then
     begin
       LMo.angle := LAngle;
-      TDelphiRoutines.printf('spawnmobj: mobj %s spawned, key=%d'#13#10, [LTmp, LMo.key]);
+      TConsolePrinter.Printf('spawnmobj: mobj %s spawned, key=%d'#13#10, [LTmp, LMo.key]);
     end
     else
-      TDelphiRoutines.printf('spawnmobj: mobj %s can not be spawned'#13#10, [LTmp]);
+      TConsolePrinter.Printf('spawnmobj: mobj %s can not be spawned'#13#10, [LTmp]);
   end
   else
-    TDelphiRoutines.printf('Unknown mobj %s'#13#10, [LTmp]);
+    TConsolePrinter.Printf('Unknown mobj %s'#13#10, [LTmp]);
   LSc.Free;
 end;
 
@@ -276,14 +276,14 @@ var
 begin
   if TMobjGameRules.ConsoleSpawnForbidden then
   begin
-    TDelphiRoutines.printf('You can''t specify the command at this time.'#13#10);
+    TConsolePrinter.Printf('You can''t specify the command at this time.'#13#10);
     exit;
   end;
 
   LParm := TDelphiRoutines.strtrim(AParm1);
   if LParm = '' then
   begin
-    TDelphiRoutines.printf('Usage:'#13#10' summon doomednum/doomname'#13#10);
+    TConsolePrinter.Printf('Usage:'#13#10' summon doomednum/doomname'#13#10);
     exit;
   end;
 
@@ -295,7 +295,7 @@ begin
 
   if (LMobjno <= 0) or (LMobjno >= TInfoRoutines.nummobjtypes) then
   begin
-    TDelphiRoutines.printf('Unknown mobj %s'#13#10, [LParm]);
+    TConsolePrinter.Printf('Unknown mobj %s'#13#10, [LParm]);
     exit;
   end;
 
@@ -313,10 +313,10 @@ begin
   if Assigned(LMo) then
   begin
     LMo.angle := LAngle;
-    TDelphiRoutines.printf('summon: mobj %s spawned, key=%d'#13#10, [LParm, LMo.key]);
+    TConsolePrinter.Printf('summon: mobj %s spawned, key=%d'#13#10, [LParm, LMo.key]);
   end
   else
-    TDelphiRoutines.printf('summon: mobj %s can not be spawned'#13#10, [LParm]);
+    TConsolePrinter.Printf('summon: mobj %s can not be spawned'#13#10, [LParm]);
 end;
 
 //==============================================================================

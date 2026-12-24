@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.D3Host.HostParity;
 
+{$I DelphiDoom.D3Host.inc}
+
 interface
 
 uses
@@ -34,6 +36,7 @@ type
     [TestCase('UsercmdDaTastiera', 'usercmd_keys')]
     [TestCase('UsercmdDaMouse', 'usercmd_mouse')]
     [TestCase('UsercmdVari', 'usercmd_misc')]
+    [TestCase('UsercmdDaEventiRegistrati', 'usercmd_recorded')]
     [TestCase('ConsoleStampa', 'console_print')]
     [TestCase('ConsoleEventi', 'console_events')]
     [TestCase('ConsoleVarie', 'console_misc')]
@@ -59,6 +62,9 @@ begin
   LGolden := TTestFiles.Lines(TTestFiles.DataFile('D3Host', 'golden_host\' + AScenario + '.golden.txt'));
   LRunner := THostScenarioRunner.Create;
   try
+    // the files named by cfgexec and evload are relative to Tests\Data\D3Host
+    LRunner.DataFolder := ExtractFilePath(ExcludeTrailingPathDelimiter(ExtractFilePath(
+      TTestFiles.DataFile('D3Host', 'scenarios_host\' + AScenario + '.scn'))));
     LRunner.Run(LScenario);
     TTestGolden.AssertSameLines(LGolden, LRunner.Trace);
   finally

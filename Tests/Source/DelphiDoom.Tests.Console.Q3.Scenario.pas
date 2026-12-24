@@ -55,6 +55,9 @@ type
 
 implementation
 
+const
+  SUnknownOperation = 'Unknown operation %s';
+
 { TQ3ScenarioPlayer }
 
 class function TQ3ScenarioPlayer.Escape(const AText: AnsiString): string;
@@ -287,7 +290,7 @@ begin
     PrintVm('Y: ', FVmCvars[LSlot]);
   end
   else if not RunFieldOperation(LOperation, AFields) then
-    raise Exception.CreateFmt('Unknown operation %s', [LOperation]);
+    raise Exception.CreateFmt(SUnknownOperation, [LOperation]);
 end;
 
 procedure TQ3ScenarioPlayer.DumpField;

@@ -29,6 +29,7 @@ uses
   DelphiDoom.D3Game.RefSound, DelphiDoom.D3Game.SoundEmitter, DelphiDoom.D3Game.SoundShaders.Intf,
   DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Physics.Intf,
   DelphiDoom.D3Game.Physics.Impact.Intf, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Types, DelphiDoom.Collision.Types,
+  DelphiDoom.D3Game.Push.Intf,
   DelphiDoom.IdLib.Math.Vec4, DelphiDoom.D3Game.ActorScripts.Intf, DelphiDoom.Aas.D3.Intf, DelphiDoom.D3Sound.Intf,
   DelphiDoom.D3Game.DamageEffect.Intf, DelphiDoom.D3Game.DamageStats.Intf, DelphiDoom.D3Game.RadiusDamage.Intf;
 
@@ -278,6 +279,10 @@ type
     /// </summary>
     function CreatePhysicsHost: TD3PhysicsHost;
     function CreateMasterPositionFunc: TD3MasterPositionFunc;
+    // gameLocal.push.ClipPush with this entity as the pusher; nil in a game without ID3GamePush
+    function CreateClipPushFunc: TD3ClipPushFunc;
+    // gameLocal.push.ClipTranslationalPush with this entity as the pusher; nil in a game without ID3GamePush
+    function CreateClipTranslationalPushFunc: TD3ClipTranslationalPushFunc;
     /// <summary>
     ///   idEntity::GetPhysicsToVisualTransform: the model relative to the physics; false (the default) draws it at
     ///   the position and axis of the physics
@@ -529,7 +534,10 @@ type
     /// <summary>
     ///   idEntity::RunPhysics: the team master runs the physics of the whole team (the clip of the parts that are not
     ///   <c>solidForTeam</c> is off meanwhile), then posts <c>&lt;reachedpos&gt;</c> and <c>&lt;reachedang&gt;</c> at the
-    ///   end of a motion. Nothing is ever pushed or blocked (idPush is not ported).
+    ///   end of a motion. A part that pushes and is blocked (gameLocal.push, <c>ID3GamePush</c> of the game) stops the
+    ///   team: the parts before it go back, the pushed entities go back, and the team gets <c>&lt;teamblocked&gt;</c>
+    ///   and the part <c>&lt;partblocked&gt;</c> (SIG_BLOCKED is not ported). The pushed entities are told
+    ///   (<c>SetPushed</c>).
     /// </summary>
     function RunPhysics: Boolean;
     /// <summary>idEntity::GetPhysics</summary>
@@ -607,8 +615,8 @@ type
     property BindBody: Integer read FBindBody;
     /// <summary>Whether the entity turns with its master</summary>
     property BindOrientated: Boolean read FBindOrientated;
-    /// <summary>fl.solidForTeam</summary>
-    property SolidForTeam: Boolean read FSolidForTeam;
+    /// <summary>fl.solidForTeam (idDoor::Spawn sets it: every piece of a door is solid when its team mates push)</summary>
+    property SolidForTeam: Boolean read FSolidForTeam write FSolidForTeam;
     /// <summary>renderEntity.origin</summary>
     property RenderOrigin: TIdVec3 read FRenderOrigin;
     /// <summary>renderEntity.axis</summary>
@@ -672,7 +680,8 @@ implementation
 uses
   DelphiDoom.IdLib.Text.Strings, DelphiDoom.MathCore.Float.Conversions, DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.TraceModel,
   DelphiDoom.Geometry.Vec3, DelphiDoom.D3Game.PhysicsStatic, DelphiDoom.D3Game.ClipConvert,
-  DelphiDoom.D3Game.Dormancy.Intf, DelphiDoom.Decl.Material.Types;
+  DelphiDoom.D3Game.Dormancy.Intf, DelphiDoom.Decl.Material.Types, DelphiDoom.D3Game.Push,
+  DelphiDoom.D3Game.GamePush.Intf;
 
 const
   SSelfTarget = 'Entity ''%s'' is targeting itself';
@@ -1409,7 +1418,58 @@ begin
       LSelf.BecomeInactive(AFlags);
     end;
   LHost.GetMasterPosition := CreateMasterPositionFunc();
+  LHost.ClipPush := CreateClipPushFunc();
+  LHost.ClipTranslationalPush := CreateClipTranslationalPushFunc();
   Result := LHost;
+end;
+
+function TD3Entity.CreateClipTranslationalPushFunc: TD3ClipTranslationalPushFunc;
+var
+  LSelf: TD3Entity;
+  LPush: ID3GamePush;
+begin
+  Result := nil;
+  if not (Assigned(FGame) and Supports(FGame, ID3GamePush, LPush)) then
+    Exit;
+  LSelf := Self;
+  Result :=
+    function(var AResults: TCollisionTrace; const AFlags: Integer; const ANewOrigin, ATranslation: TIdVec3): Single
+    var
+      LGamePush: ID3GamePush;
+    begin
+      if Supports(LSelf.Game, ID3GamePush, LGamePush) then
+        Result := LGamePush.ClipTranslationalPush(LSelf, AResults, AFlags, ANewOrigin, ATranslation)
+      else
+        Result := 0.0;
+    end;
+end;
+
+function TD3Entity.CreateClipPushFunc: TD3ClipPushFunc;
+var
+  LSelf: TD3Entity;
+  LPush: ID3GamePush;
+begin
+  // a game without gameLocal.push (the rigs of the tests): nothing is pushed
+  Result := nil;
+  if not (Assigned(FGame) and Supports(FGame, ID3GamePush, LPush)) then
+    Exit;
+  LSelf := Self;
+  Result :=
+    function(var AResults: TCollisionTrace; const AFlags: Integer; const AOldOrigin: TIdVec3;
+      const AOldAxis: TIdMat3; var ANewOrigin: TIdVec3; var ANewAxis: TIdMat3): Single
+    var
+      LGamePush: ID3GamePush;
+    begin
+      // asked again at the call: the closure does not keep the game
+      if Supports(LSelf.Game, ID3GamePush, LGamePush) then
+        Result := LGamePush.ClipPush(LSelf, AResults, AFlags, AOldOrigin, AOldAxis, ANewOrigin, ANewAxis)
+      else
+      begin
+        AResults := Default(TCollisionTrace);
+        AResults.Fraction := 1.0;
+        Result := 0.0;
+      end;
+    end;
 end;
 
 function TD3Entity.CreateMasterPositionFunc: TD3MasterPositionFunc;
@@ -1431,6 +1491,14 @@ var
   LReachedTime: Integer;
   LPart: TD3Entity;
   LMoved: Boolean;
+  LGamePush: ID3GamePush;
+  LPush: TD3Push;
+  LState: ID3PhysicsState;
+  LBlocking: ID3PushBlocking;
+  LBlockedPart: TD3Entity;
+  LBlockingEntity: TD3Entity;
+  LIndex: Integer;
+  LArgs: TDoomScriptEventArgs;
 begin
   // don't run physics if not enabled; however do update any animation controllers
   if not Assigned(FGame) then
@@ -1449,13 +1517,23 @@ begin
   LStartTime := FGame.GetPreviousTime;
   LEndTime := FGame.GetTime;
 
-  // disable the team for collision detection (the state is saved by the original to move the parts back when one is
-  // blocked: nothing is ever blocked here)
+  LPush := nil;
+  if Supports(FGame, ID3GamePush, LGamePush) then
+    LPush := LGamePush.GetPush;
+  if Assigned(LPush) then
+    LPush.InitSavingPushedEntityPositions;
+  LBlockedPart := nil;
+  LBlockingEntity := nil;
+
+  // save the physics state of the whole team and disable the team for collision detection (a physics without
+  // ID3PhysicsState does not save its state)
   LPart := Self;
   while Assigned(LPart) do
   begin
     if not LPart.FSolidForTeam then
       LPart.FPhysics.DisableClip;
+    if Supports(LPart.FPhysics, ID3PhysicsState, LState) then
+      LState.SaveState;
     LPart := LPart.FTeamChain;
   end;
 
@@ -1465,6 +1543,16 @@ begin
   begin
     // run physics
     LMoved := LPart.FPhysics.Evaluate(LEndTime - LStartTime, LEndTime);
+    // check if the object is blocked
+    if Supports(LPart.FPhysics, ID3PushBlocking, LBlocking) and (LBlocking.GetBlockingEntityNumber >= 0) then
+    begin
+      LBlockingEntity := FGame.GetEntityByNumber(LBlocking.GetBlockingEntityNumber);
+      if Assigned(LBlockingEntity) then
+      begin
+        LBlockedPart := LPart;
+        Break;
+      end;
+    end;
     // if moved or forced to update the visual position and orientation from the physics
     if LMoved or LPart.FForcePhysicsUpdate then
       LPart.UpdateFromPhysics(False);
@@ -1482,6 +1570,46 @@ begin
       LPart.FPhysics.EnableClip;
     LPart := LPart.FTeamChain;
   end;
+
+  // if one of the team entities is a pusher and blocked
+  if Assigned(LBlockedPart) then
+  begin
+    // move the parts back to the previous position
+    LPart := Self;
+    while Assigned(LPart) and (LPart <> LBlockedPart) do
+    begin
+      if Supports(LPart.FPhysics, ID3PhysicsState, LState) then
+        LState.RestoreState;
+      LPart.UpdateFromPhysics(True);
+      LPart := LPart.FTeamChain;
+    end;
+    // update the physics time without moving
+    LPart := Self;
+    while Assigned(LPart) do
+    begin
+      LPart.FPhysics.UpdateTime(LEndTime);
+      LPart := LPart.FTeamChain;
+    end;
+    // restore the positions of any pushed entities
+    if Assigned(LPush) then
+      LPush.RestorePushedEntityPositions;
+    // if the master pusher has a "blocked" function, call it (Signal does nothing: the signals are not ported)
+    Signal(D3_SIG_BLOCKED);
+    LArgs := Default(TDoomScriptEventArgs);
+    LArgs[0] := EntityArg(LBlockedPart);
+    LArgs[1] := EntityArg(LBlockingEntity);
+    ProcessEvent(FGame.GetEvents.TeamBlocked, LArgs);
+    // call the blocked function on the blocked part
+    LArgs := Default(TDoomScriptEventArgs);
+    LArgs[0] := EntityArg(LBlockingEntity);
+    LBlockedPart.ProcessEvent(FGame.GetEvents.PartBlocked, LArgs);
+    Exit(False);
+  end;
+
+  // set pushed
+  if Assigned(LPush) then
+    for LIndex := 0 to LPush.GetNumPushedEntities - 1 do
+      LGamePush.GetBody(LPush.GetPushedEntity(LIndex)).SetPushed(LEndTime - LStartTime);
 
   // post reached event if the current time is at or past the end point of the motion
   LPart := Self;

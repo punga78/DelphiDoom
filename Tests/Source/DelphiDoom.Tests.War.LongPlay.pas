@@ -51,6 +51,8 @@ type
     FHistory: TObjectDictionary<Word, TStringList>;
     /// <summary>Where each worker that walks to a building was (the key) and since when it has not moved</summary>
     FStill: TDictionary<Word, TPair<TWarVec2, Integer>>;
+    /// <summary>How many workers were found stuck, by what is on the tile of their center</summary>
+    FStallKinds: TDictionary<string, Integer>;
     procedure Start(const ACampaign: string; AMission: Integer);
     procedure Frames(ACount: Integer);
     function Scene: TWarMapScene;
@@ -70,6 +72,11 @@ type
     procedure DumpArea(ASlot: Integer);
     /// <summary>A worker that does not get on with its work: written down and counted</summary>
     procedure Stall(ASlot: Integer; const AWhat: string);
+    /// <summary>
+    ///   What is on the tile of the center of a unit, read from the grid only (the flow fields are not touched: the
+    ///   game goes on the same): free, fixed terrain, a building, a unit that stands
+    /// </summary>
+    function TileKindOf(ASlot: Integer): string;
     class function VecText(const AVector: TWarVec2): string; static;
     function ActiveStateType(ASlot: Integer): Integer;
     function IsGatherState(AStateType: Integer): Boolean;
@@ -165,6 +172,7 @@ begin
   FHistory := TObjectDictionary<Word, TStringList>.Create([doOwnsValues]);
   FStill := TDictionary<Word, TPair<TWarVec2, Integer>>.Create;
   FStallSince := TDictionary<Word, Integer>.Create;
+  FStallKinds := TDictionary<string, Integer>.Create;
 end;
 
 procedure TTestWarLongPlay.TearDown;
@@ -176,6 +184,7 @@ begin
   LFile := GetEnvironmentVariable('DELPHIDOOM_WAR_LONGPLAY_OUT');
   if (LFile <> '') and (FLog.Count > 0) then
     TFile.AppendAllText(LFile, FLog.Text);
+  FreeAndNil(FStallKinds);
   FreeAndNil(FStallSince);
   FreeAndNil(FStill);
   FreeAndNil(FHistory);
@@ -406,15 +415,45 @@ begin
   Result := False;
 end;
 
-procedure TTestWarLongPlay.Stall(ASlot: Integer; const AWhat: string);
+function TTestWarLongPlay.TileKindOf(ASlot: Integer): string;
+var
+  LTile: TPoint;
+  LId: Word;
+  LOther: Integer;
 begin
-  // the avoidance of the original (the same as the C on the golden files of issue 195) found no velocity around units
-  // that stand still, in the cases looked at: it is counted and written, not a failure (issue 253; the explanation
-  // is inferred from a few cases, not run against the C)
+  LTile := CenterTileOf(ASlot);
+  if not Scene.Map.Grid.IsStatic(LTile.X, LTile.Y) then
+    Exit('casella libera');
+  LId := Scene.Map.Grid.GetTileEntityId(LTile.X, LTile.Y);
+  if LId = 0 then
+    Exit('terreno fisso');
+  // the grid keeps 12 bits of the id
+  for LOther in Scene.Binding.World.Context.Pool.OfType[WAR_ENTITY_UNIT].ToArray do
+    if (Entity(LOther)^.Id and $0FFF) = LId then
+    begin
+      if TWarUnitClassifier.IsBuilding(Entity(LOther)^.UnitData.UnitType) then
+        Exit('edificio')
+      else
+        Exit('unita'' ferma');
+    end;
+  Result := 'fissa (altro)';
+end;
+
+procedure TTestWarLongPlay.Stall(ASlot: Integer; const AWhat: string);
+var
+  LKind: string;
+  LCount: Integer;
+begin
+  // counted and written, not a failure (issue 253): the kind of the tile of the center says whether the worker
+  // walked into something that does not move
   Inc(FStalls);
   if not FStallSince.ContainsKey(Entity(ASlot)^.Id) then
     FStallSince.Add(Entity(ASlot)^.Id, FSecond);
-  Say(Format('  NOTA %d s: lavoratore %s: %s%s', [FSecond, AWhat, Describe(ASlot), DescribeTarget(ASlot)]));
+  LKind := TileKindOf(ASlot);
+  if not FStallKinds.TryGetValue(LKind, LCount) then
+    LCount := 0;
+  FStallKinds.AddOrSetValue(LKind, LCount + 1);
+  Say(Format('  NOTA %d s: lavoratore %s (%s): %s%s', [FSecond, AWhat, LKind, Describe(ASlot), DescribeTarget(ASlot)]));
   if GetEnvironmentVariable('DELPHIDOOM_WAR_LONGPLAY_DUMP') <> '' then
     DumpArea(ASlot);
 end;
@@ -1278,6 +1317,8 @@ begin
         LUnits := LUnits + Format(' %d:%d', [LType, LCount[LType]]);
     for LType := 0 to 4 do
       LUnits := LUnits + Format(' [giocatore %d: %d unita'']', [LType, Length(UnitsOf(LType))]);
+    for LMessage in FStallKinds do
+      LMessages := LMessages + Format(' {fermi su %s x%d}', [LMessage.Key, LMessage.Value]);
     for LStalled in FStallSince do
       Say(Format('  NOTA alla fine il lavoratore %d non ha ancora consegnato, %d s dopo la nota', [LStalled.Key,
         FSecond - LStalled.Value]));

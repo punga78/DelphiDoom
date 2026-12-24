@@ -172,7 +172,7 @@ begin
   LCompiler.GetOutput(LData); // Save the output of the compiler in the string Data.
   LCompiler.Free; // After compiling the script, there is no need for the compiler anymore.
 
-  TDelphiRoutines.printf('Compile successful'#13#10);
+  TConsolePrinter.Printf('Compile successful'#13#10);
 
   LExec := TPSExec.Create;  // Create an instance of the executer.
 
@@ -190,7 +190,7 @@ begin
     Exit;
   end;
 
-  TDelphiRoutines.printf('Running...'#13#10);
+  TConsolePrinter.Printf('Running...'#13#10);
   LExec.RunScript; // Run the script.
   LExec.Free; // Free the executer.
 
@@ -198,7 +198,7 @@ begin
 
   Result := True;
 
-  TDelphiRoutines.printf('Done'#13#10);
+  TConsolePrinter.Printf('Done'#13#10);
 end;
 
 end.

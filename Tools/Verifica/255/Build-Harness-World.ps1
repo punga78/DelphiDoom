@@ -245,11 +245,12 @@ if (-not $NoBuild) {
 		'Enable', 'Event_MatchActivateTeam', 'JoinActivateTeam', 'Event_Enable', 'Event_Disable', 'Event_ReturnToPos1', 'Event_Reached_BinaryMover', 'GotoPosition1', 'GotoPosition2',
 		'UpdateBuddies', 'SetGuiStates', 'Use_BinaryMover', 'Event_Use_BinaryMover', 'InitSpeed', 'InitTime', 'SetBlocked', 'IsBlocked', 'GetActivator', 'PreBind', 'PostBind')))
 	[void]$sb.Append((Get-Members $mv 'idDoor' @('idDoor', '~idDoor', 'Think', 'Spawn', 'Open', 'Close', 'Lock', 'IsLocked', 'IsOpen', 'IsNoTouch', 'CalcTriggerBounds', 'Event_StartOpen', 'Event_SpawnDoorTrigger',
-		'Event_Reached_BinaryMover', 'Event_Activate', 'Event_Open', 'Event_Close', 'Event_Lock', 'Event_IsOpen', 'Event_Locked', 'PreBind', 'PostBind')))
+		'Event_Reached_BinaryMover', 'Event_Activate', 'Event_Open', 'Event_Close', 'Event_Lock', 'Event_IsOpen', 'Event_Locked', 'PreBind', 'PostBind',
+		'Event_TeamBlocked', 'SetCompanion', 'Event_PartBlocked')))
 	[void]$sb.Append((Get-Members $mv 'idMover' @('idMover', 'Spawn', 'Event_SetCallback', 'Event_StopMoving', 'DoneMoving', 'UpdateMoveSound', 'Event_UpdateMove', 'BeginMove', 'Event_SetMoveSpeed',
 		'Event_SetMoveTime', 'Event_SetAccellerationTime', 'Event_SetDecelerationTime', 'Event_MoveTo', 'MoveToPos', 'Event_MoveToPos', 'VectorForDir', 'Event_MoveDir', 'Event_IsMoving',
 		'Event_StopRotating', 'DoneRotating', 'UpdateRotationSound', 'Event_UpdateRotation', 'BeginRotation', 'Event_RotateDownTo', 'Event_RotateUpTo', 'Event_RotateTo', 'Event_Rotate',
-		'Event_RotateOnce', 'Event_IsRotating')))
+		'Event_RotateOnce', 'Event_IsRotating', 'Event_TeamBlocked', 'Event_PartBlocked')))
 	Write-Text (Join-Path $w 'mover.inc') $sb.ToString()
 	$evdefs = New-Object System.Text.StringBuilder
 	foreach ($mm in [regex]::Matches($mv, '(?m)^const idEventDef \w+\(.*\);\n')) { [void]$evdefs.Append($mm.Value) }

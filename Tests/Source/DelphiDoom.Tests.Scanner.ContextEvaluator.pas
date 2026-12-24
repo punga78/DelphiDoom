@@ -75,6 +75,9 @@ type
 
 implementation
 
+const
+  SScannerFailure = 'failure';
+
 { TFakeExpressionVariables }
 
 function TFakeExpressionVariables.Contains(const AName: string): Boolean;
@@ -112,7 +115,7 @@ begin
   FRegistry.AddFunction('FAIL',
     function(AContext: Pointer; const AParams: TArray<string>): string
     begin
-      raise EInvalidOpException.Create('failure');
+      raise EInvalidOpException.Create(SScannerFailure);
     end, 0);
 end;
 

@@ -114,6 +114,9 @@ uses
   DelphiDoom.XcomBattle.SavedBattleGame, DelphiDoom.XcomBattle.SaveLink, DelphiDoom.XcomBattlescape.ModSprites,
   DelphiDoom.XcomBattleStates.Graphics, DelphiDoom.XcomBattleStates.Graphics.Intf, DelphiDoom.XcomBattleStates.Session;
 
+const
+  SBackgroundNotFound = 'Tests\Data\XcomBattle\bg not found';
+
 type
   TBenchSettings = class(TInterfacedObject, IXcomSaveSettings)
   public
@@ -334,7 +337,7 @@ begin
   while (LFolder <> '') and not DirectoryExists(LFolder + 'Tests\Data\XcomBattle\bg') do
   begin
     if ExtractFilePath(ExcludeTrailingPathDelimiter(LFolder)) = LFolder then
-      raise Exception.Create('Tests\Data\XcomBattle\bg not found');
+      raise Exception.Create(SBackgroundNotFound);
     LFolder := ExtractFilePath(ExcludeTrailingPathDelimiter(LFolder));
   end;
   LText := ReadText(LFolder + 'Tests\Data\XcomBattle\bg\' + AScenario + '\start.sav.gz');

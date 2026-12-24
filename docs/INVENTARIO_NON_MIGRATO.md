@@ -48,7 +48,7 @@ Questa sezione **prevale** sulle colonne "Stato" e sulle proposte dei par. 1, 3 
 | E10, `r_main` | vedi sotto | - | - | **chiudere CM** |
 | E14 | `{$IF}` di gioco: **fatte** quelle nei corpi di `r_data`, `r_main`, `r_hires` salvo `R_GetColormap32`, calda (#266, 2026-12-13; golden non eseguiti); restano quelle di dichiarazione (`r_defs`, `r_sky`, variabili e metodi di un solo gioco) | L | G, build dei giochi | **chiudere CM** (nomi che esistono per un solo gioco) |
 | E18 | `{$IF...OPENGL}` in 34 unit di `Base` (censimento rifatto il 2026-12-15: 86 file, 893 aperture, 36 file in `Base`; inventario e fette in `docs\EXE_UNICO.md`) | XL | G, H | **R2** (#252) |
-| E19 | renderer in parallelo: non iniziato | XL | M | **R2** |
+| E19 | renderer in parallelo (#269): **flat fatti** dietro `-renderparallel N`, spento di default (`TEngineRendererParallel`, span per righe con `MT_Iterate`); **muri non fatti** (la coda dei batch non ne conserva l'ordine, serve un numero d'ordine nelle routine per colonna); accensione di default da decidere con la misura `parallelo` del pacchetto | L | M | **R2** (#269) |
 | A1 | `i_main` (3 libere), `i_startup` (13), `gl_main` (727 righe) | L | H | **R2** (#252) |
 | A7 | `w_wad`, `w_pak` fatte; restano `z_zone` (20 libere), `i_startup`, `v_data` (1) | M | G, P | **chiudere CM** |
 | A8 | `m_fixed` ha ancora l'`asm`; patch `Fetta-1c-m_fixed-pascal.patch` presente | S | G, M | resta **MC**: solo dopo M |
@@ -57,7 +57,7 @@ Questa sezione **prevale** sulle colonne "Stato" e sulle proposte dei par. 1, 3 
 | A31 | `d_main` x4: resta libera `D_DisplayHU` in tutti e quattro; estratte solo `Startup.TurboScale`, `DemoFileName`, `ZoneSize` (con test) | L | T, H | **chiudere CM** |
 | A32 | `DEH_AddAction` (due overload) e' libera in `deh_base` con altre (52 in tutto); `deh_strings` resta un record globale; `ApplyPatch` e' gia' metodo di `TEngineDehackedApplier` (x4) | L | T, G con patch DEH | **chiudere CM** |
 | A34 | quattro progetti `Tests.Rules*`; copertura al 90% non misurata | L | T, DelphiCodeCoverage | resta aperta in #266 |
-| A35 | `d_delphi`: 6820 righe, 147 routine libere; dalla #273 restano 36 deleghe con il motivo in `docs\FACCIATE.md` ("Residuo #273") | XL | T, G | **R2** (#266, #273) |
+| A35 | `d_delphi`: 6820 righe, 147 routine libere; dalla #273 restano 36 deleghe con il motivo in `docs\FACCIATE.md` ("Residuo #273"); `printf`, `sprintf` e `fprintf` sono classi dalla #275 (S8: `TConsolePrinter`, `TTextFormatter`, `TTextFileWriter`) | XL | T, G | **R2** (#266, #273, #275) |
 | A36 | facciate ancora usate (dal testo del par. 11.35, non riverificato) | L | build di tutti i progetti | **R2** (#252) |
 
 **Freddo di `r_main`.** Tutte le routine sono gia' metodi di `TRendererMain`/`TRendererMainLocal`. `R_InitLightTables`, `R_InitTextureMapping`, `R_ExecuteSetViewSize` (tabelle della vista) e `R_MakeMenuThumbnail` chiedono i calcoli alle librerie; `R_Init`/`R_ShutDown` sono regia; `R_Cmd*` sono colla della console; `R_InitPointToAngle` e' vuota e `R_InitTables` assegna solo due puntatori; `R_GetColormapLightLevel` e `R_GetColormap32` sono nel percorso caldo. Resta **una sola regola pura fredda**: i limiti di `detailLevel` in testa a `R_SetViewSize` (`allowlowdetails`/`allowhidetails`, stessa forma di `TVideoDisplayModeClamp`). **Non fatta**: `r_main` (2971 righe) e' sotto la soglia delle unit enormi e non e' a norma (267 violazioni, S17 esclusa), quindi toccare quelle dieci righe obbliga a portare a norma tutta la unit, percorso caldo compreso. Lo stesso vale per `r_data` (174). Si fa, se mai, insieme al lotto di stile di quelle unit (#260).
@@ -210,7 +210,7 @@ Gia' fatti (non sono voci): `TRendererSpriteDefs`, `TRendererSubsectorGridBuilde
 | E16 | I 76 `.inc` che generano i corpi dei cicli (circa 28.500 righe) | 2.2, 13.5 | "Restano il modo di generare le varianti dei cicli; ridurli e' un obiettivo secondario" | C | XL | 0 | **CM** | - |
 | E17 | `TColumnContext` (stato di colonna/span `dc_*`/`ds_*` in un record per riferimento) | 3f, 13.6 | **Annullato**: +3 istruzioni ogni 3 pixel (+16%) su Win32; il metodo statico nella stessa unit costa zero | C | L | +16% su Win32 | **CM** | - |
 | E18 | `{$IFDEF OPENGL}` nei `r_*` e nelle unit di `Base` (44 unit, 419 direttive: `r_main` 60, `r_things` 42, `v_video` 32, `r_plane` 30, `Composition` 25...) | #252 | Il define decide le unit e le strutture dati dei due eseguibili | F/C | XL | 0 | **R2** | - |
-| E19 | Lavori paralleli del renderer sopra `Framework\Base\Threading` | 3i | "Dopo 3d-3g"; rischio A | C | XL | misura a coppie | **R2** | - |
+| E19 | Lavori paralleli del renderer sopra `Framework\Base\Threading` | 3i | #269: span dei flat in parallelo per righe dietro `-renderparallel N` (spento di default, golden: vedi `IdTech1\Renderer\CLAUDE.md`); muri non fatti: in coda danno pixel diversi (`a_f2_map02`) perche' la coda tiene l'ordine di apertura dei batch | C | L | misura `parallelo` del pacchetto, sull'ospite | **R2** | #269 |
 
 ### 3.5 #185 senza figlia: fase 1 residua, fase 2 residua, fase 5
 

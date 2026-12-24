@@ -75,6 +75,9 @@ implementation
 uses
   DelphiDoom.Png.ByteOrder, DelphiDoom.Png.Crc;
 
+const
+  SCompressionFailed = 'zlib failed to compress the sample';
+
 { TPngSamples }
 
 class function TPngSamples.Bytes(const AValues: array of Byte): TBytes;
@@ -157,7 +160,7 @@ begin
   SetLength(Result, LSize);
   if AZlib.Compress(Pointer(ARaw), Length(ARaw), Pointer(Result), LSize,
     ZLIB_DEFAULT_LEVEL) <> ZLIB_OK then
-    raise Exception.Create('zlib failed to compress the sample');
+    raise Exception.Create(SCompressionFailed);
   SetLength(Result, LSize);
 end;
 

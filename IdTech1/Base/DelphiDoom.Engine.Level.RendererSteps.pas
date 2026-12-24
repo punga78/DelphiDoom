@@ -93,7 +93,7 @@ end;
 procedure TEngineLevelRendererSteps.Trace(const AStep: string);
 begin
   if FRules.TracesSteps and FGame.IsDeveloperMode then
-    TDelphiRoutines.printf('  %s'#13#10, [AStep]);
+    TConsolePrinter.Printf('  %s'#13#10, [AStep]);
 end;
 
 procedure TEngineLevelRendererSteps.ReleaseLevel;
@@ -153,7 +153,7 @@ end;
 procedure TEngineLevelRendererSteps.PrepareCaches;
 begin
   if FGame.IsDeveloperMode then
-    TDelphiRoutines.printf('R_Clear32Cache()'#13#10);
+    TConsolePrinter.Printf('R_Clear32Cache()'#13#10);
   Trace('R_Clear32Cache');
   TRendererCacheMain.R_Clear32Cache;
 end;

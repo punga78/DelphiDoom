@@ -82,6 +82,7 @@ uses
   System.SysUtils;
 
 const
+  SUnknownScenario = 'unknown scenario %s';
   FRAMES: array[0..4, 0..1] of Integer = (
     (320, 168), (640, 336), (1024, 600), (800, 480), (1920, 1020)
   );
@@ -398,7 +399,7 @@ begin
       end;
     end
     else
-      raise Exception.CreateFmt('unknown scenario %s', [AName]);
+      raise Exception.CreateFmt(SUnknownScenario, [AName]);
     Result := LPrint.ToHex;
   finally
     LPrint.Free;

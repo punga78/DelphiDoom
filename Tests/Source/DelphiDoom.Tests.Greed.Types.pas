@@ -35,6 +35,9 @@ type
 
 implementation
 
+const
+  SAnyMessage = 'x';
+
 { TTestGreedTypes }
 
 procedure TTestGreedTypes.DovrebbeAvereLeDimensioniDeiRecordSuDisco;
@@ -99,11 +102,11 @@ procedure TTestGreedTypes.DovrebbeAvereEccezioniDedicate;
 begin
   Assert.WillRaiseDescendant(procedure
     begin
-      raise EGreedDataException.Create('x');
+      raise EGreedDataException.Create(SAnyMessage);
     end, EGreedException);
   Assert.WillRaiseDescendant(procedure
     begin
-      raise EGreedNotFoundException.Create('x');
+      raise EGreedNotFoundException.Create(SAnyMessage);
     end, EGreedException);
 end;
 

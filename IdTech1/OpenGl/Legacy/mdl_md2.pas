@@ -116,7 +116,7 @@ var
   LBytes: TBytes;
 begin
   Inherited;
-  TDelphiRoutines.printf('  Found external model %s'#13#10, [AName]);
+  TConsolePrinter.Printf('  Found external model %s'#13#10, [AName]);
   FName := AName;
   FNumFrames := 0;
   FNumVertexes := 0;
@@ -254,7 +254,7 @@ var
   LCoord: PGLTexcoord;
 begin
 {$IFDEF DEBUG}
-  TDelphiRoutines.printf('gametic=%d, frm1=%d, frm2=%d, offset=%2.2f'#13#10, [TGameSession.GameTic, AFrm1, AFrm2, AOffset]);
+  TConsolePrinter.Printf('gametic=%d, frm1=%d, frm2=%d, offset=%2.2f'#13#10, [TGameSession.GameTic, AFrm1, AFrm2, AOffset]);
 {$ENDIF}
   if (AFrm1 = AFrm2) or (AFrm2 < 0) or (AOffset < 0.01) then
   begin

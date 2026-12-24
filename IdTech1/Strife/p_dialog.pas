@@ -957,7 +957,7 @@ begin
       ADialogs[LIndex].dropitem := P_IdFromXlat(LOldDialogs[LIndex].dropitem);
       if LOldDialogs[LIndex].voice <> 0 then
       begin
-        TDelphiRoutines.sprintf(LVoiceName, 'VOC%d', [LOldDialogs[LIndex].voice]);
+        TTextFormatter.Sprintf(LVoiceName, 'VOC%d', [LOldDialogs[LIndex].voice]);
         for LSubIndex := 1 to length(LVoiceName) do
           ADialogs[LIndex].voice[LSubIndex - 1] := AnsiChar(LVoiceName[LSubIndex]);
         for LSubIndex := length(LVoiceName) to MDLG_LUMPLEN - 1 do
@@ -2069,7 +2069,7 @@ begin
   else
     LByeText := TDehMainRoutines.DEH_GetString('See you later!');
 
-  TDelphiRoutines.sprintf(TDialogData.dialoglastmsgbuffer, '%d) %s', [LIndex + 1, LByeText]);
+  TTextFormatter.Sprintf(TDialogData.dialoglastmsgbuffer, '%d) %s', [LIndex + 1, LByeText]);
 end;
 
 //==============================================================================

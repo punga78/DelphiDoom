@@ -113,7 +113,7 @@ var
 begin
   if AParm = '' then
   begin
-    TDelphiRoutines.printf('Current setting: widescreensupport = %s.'#13#10, [TMiscState.truefalseStrings[TRendererAspect.widescreensupport]]);
+    TConsolePrinter.Printf('Current setting: widescreensupport = %s.'#13#10, [TMiscState.truefalseStrings[TRendererAspect.widescreensupport]]);
     exit;
   end;
 
@@ -138,7 +138,7 @@ var
 begin
   if AParm = '' then
   begin
-    TDelphiRoutines.printf('Current setting: excludewidescreenplayersprites = %s.'#13#10, [TMiscState.truefalseStrings[TRendererAspect.excludewidescreenplayersprites]]);
+    TConsolePrinter.Printf('Current setting: excludewidescreenplayersprites = %s.'#13#10, [TMiscState.truefalseStrings[TRendererAspect.excludewidescreenplayersprites]]);
     exit;
   end;
 
@@ -193,7 +193,7 @@ class procedure TRendererAspect.R_CmdForcedAspect(const AParm: string);
 begin
   if AParm = '' then
   begin
-    TDelphiRoutines.printf('Current setting: forcedaspect = %s.'#13#10, [TRendererAspect.forcedaspectstr]);
+    TConsolePrinter.Printf('Current setting: forcedaspect = %s.'#13#10, [TRendererAspect.forcedaspectstr]);
     exit;
   end;
 

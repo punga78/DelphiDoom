@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Sound.Format.Wav;
 
+{$I DelphiDoom.Sound.inc}
+
 interface
 
 uses
@@ -26,6 +28,12 @@ type
     strict private
       class function DecodeAdpcm(const ASource: TBytes; const ALayout: TWavLikeLayout;
         ADataOffset, AHeaderLength, ADataEnd: Int64; out ASamples: TSoundSamples): Integer; static;
+    strict private
+      // Chunk names as read by the byte reader (four characters, most significant first)
+      class var
+        FMarkerRiff, FMarkerRifx, FMarkerWave, FMarkerFmt, FMarkerData, FMarkerWvpk,
+        FMarkerOggs: Cardinal;
+      class constructor Create;
   public
     /// <summary>
     ///   Decodes a WAV file into samples; SNDFILE_ERR_UNRECOGNISED_FORMAT, with no samples, when ASource is not of this format
@@ -48,14 +56,21 @@ const
 
   MAX_CHANNELS = 1024;
 
-var
-  MARKER_RIFF, MARKER_RIFX, MARKER_WAVE, MARKER_FMT, MARKER_DATA,
-  MARKER_WVPK, MARKER_OGGS: Cardinal;
-
 /// <summary>
 ///   MS and IMA ADPCM. The first measures the data by the header, the second
 ///   (like the PCM ones) up to the end of the file or of the data chunk
 /// </summary>
+class constructor TWavFormat.Create;
+begin
+  FMarkerRiff := TSoundByteReader.MarkerOf('RIFF');
+  FMarkerRifx := TSoundByteReader.MarkerOf('RIFX');
+  FMarkerWave := TSoundByteReader.MarkerOf('WAVE');
+  FMarkerFmt := TSoundByteReader.MarkerOf('fmt ');
+  FMarkerData := TSoundByteReader.MarkerOf('data');
+  FMarkerWvpk := TSoundByteReader.MarkerOf('wvpk');
+  FMarkerOggs := TSoundByteReader.MarkerOf('OggS');
+end;
+
 class function TWavFormat.DecodeAdpcm(const ASource: TBytes; const ALayout: TWavLikeLayout;
   ADataOffset, AHeaderLength, ADataEnd: Int64; out ASamples: TSoundSamples): Integer;
 var
@@ -103,14 +118,14 @@ begin
   LReader := TSoundByteReader.Create(ASource);
 
   LMarker := LReader.ReadMarker;
-  if (LFileLength < 12) or ((LMarker <> MARKER_RIFF) and (LMarker <> MARKER_RIFX)) then
+  if (LFileLength < 12) or ((LMarker <> FMarkerRiff) and (LMarker <> FMarkerRifx)) then
     Exit(SNDFILE_ERR_UNRECOGNISED_FORMAT);
   LReader.Position := 8;
-  if LReader.ReadMarker <> MARKER_WAVE then
+  if LReader.ReadMarker <> FMarkerWave then
     Exit(SNDFILE_ERR_UNRECOGNISED_FORMAT);
 
   LReader.Position := 0;
-  LReader.BigEndian := LMarker = MARKER_RIFX;
+  LReader.BigEndian := LMarker = FMarkerRifx;
   FillChar(LLayout, SizeOf(LLayout), 0);
 
   LStage := 0;
@@ -131,18 +146,18 @@ begin
     if LMarker = 0 then
       Break;
 
-    if (LMarker = MARKER_RIFF) or (LMarker = MARKER_RIFX) then
+    if (LMarker = FMarkerRiff) or (LMarker = FMarkerRifx) then
     begin
       if LStage <> 0 then
         Exit(SNDFILE_ERR_MALFORMED_FILE);
       LStage := LStage or HAVE_RIFF;
       LRiffSize := LChunkSize;
-      if LReader.ReadMarker <> MARKER_WAVE then
+      if LReader.ReadMarker <> FMarkerWave then
         Exit(SNDFILE_ERR_MALFORMED_FILE);
       LStage := LStage or HAVE_WAVE;
       LChunkSize := 0;
     end
-    else if LMarker = MARKER_FMT then
+    else if LMarker = FMarkerFmt then
     begin
       if (LStage and (HAVE_RIFF or HAVE_WAVE)) <> (HAVE_RIFF or HAVE_WAVE) then
         Exit(SNDFILE_ERR_MALFORMED_FILE);
@@ -155,7 +170,7 @@ begin
           Exit;
       end;
     end
-    else if LMarker = MARKER_DATA then
+    else if LMarker = FMarkerData then
     begin
       if (LStage and (HAVE_RIFF or HAVE_WAVE or HAVE_FMT)) <> (HAVE_RIFF or HAVE_WAVE or HAVE_FMT) then
         Exit(SNDFILE_ERR_MALFORMED_FILE);
@@ -212,7 +227,7 @@ begin
   // The data of a WAV is not another container
   LReader.Position := LDataOffset;
   LMarker := LReader.ReadMarker;
-  if (LMarker = MARKER_WVPK) or (LMarker = MARKER_OGGS) then
+  if (LMarker = FMarkerWvpk) or (LMarker = FMarkerOggs) then
     Exit(SNDFILE_ERR_MALFORMED_FILE);
 
   LUsable := LFileLength - LDataOffset;
@@ -270,14 +285,5 @@ begin
   Result := TSoundPcmReader.Read(ASource, LPcm, LDataOffset, LDataLength, LFileLength,
     LReader.BigEndian, ASamples);
 end;
-
-initialization
-  MARKER_RIFF := TSoundByteReader.MarkerOf('RIFF');
-  MARKER_RIFX := TSoundByteReader.MarkerOf('RIFX');
-  MARKER_WAVE := TSoundByteReader.MarkerOf('WAVE');
-  MARKER_FMT := TSoundByteReader.MarkerOf('fmt ');
-  MARKER_DATA := TSoundByteReader.MarkerOf('data');
-  MARKER_WVPK := TSoundByteReader.MarkerOf('wvpk');
-  MARKER_OGGS := TSoundByteReader.MarkerOf('OggS');
 
 end.

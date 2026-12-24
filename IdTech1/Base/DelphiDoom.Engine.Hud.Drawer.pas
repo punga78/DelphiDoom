@@ -426,9 +426,9 @@ begin
   if not Assigned(LPlayer) then
     exit;
 
-  TDelphiRoutines.sprintf(LKills, 'Kills: %d/%d', [LPlayer.killcount, TTickRoutines.P_World.Totals.Kills]);
-  TDelphiRoutines.sprintf(LItems, 'Items: %d/%d', [LPlayer.itemcount, TTickRoutines.P_World.Totals.Items]);
-  TDelphiRoutines.sprintf(LSecrets, 'Secrets: %d/%d', [LPlayer.secretcount, TTickRoutines.P_World.Totals.Secrets]);
+  TTextFormatter.Sprintf(LKills, 'Kills: %d/%d', [LPlayer.killcount, TTickRoutines.P_World.Totals.Kills]);
+  TTextFormatter.Sprintf(LItems, 'Items: %d/%d', [LPlayer.itemcount, TTickRoutines.P_World.Totals.Items]);
+  TTextFormatter.Sprintf(LSecrets, 'Secrets: %d/%d', [LPlayer.secretcount, TTickRoutines.P_World.Totals.Secrets]);
 
   LX := XOFFS - TDelphiRoutines.Max3I(TMenuRoutines.M_StringWidth(LKills), TMenuRoutines.M_StringWidth(LItems),
     TMenuRoutines.M_StringWidth(LSecrets));

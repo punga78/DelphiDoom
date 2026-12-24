@@ -752,7 +752,7 @@ begin
             1: LPlayer._message := TDoomTexts.GOTONESHELL;
           else
             begin
-              TDelphiRoutines.sprintf(LPmsg, TDoomTexts.GOTMANYSHELLS, [LPickedshells]);
+              TTextFormatter.Sprintf(LPmsg, TDoomTexts.GOTMANYSHELLS, [LPickedshells]);
               LPlayer._message := ShortString(LPmsg);
             end;
           end;

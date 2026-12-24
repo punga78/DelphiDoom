@@ -105,6 +105,8 @@ uses
   DUnitX.Exceptions, DelphiDoom.Tests.War.RealData;
 
 const
+  SNotAFlic = 'not a FLIC';
+  SAnimationFilesMissing = 'i file delle animazioni del gioco DOS non ci sono: prova ignorata';
   // the main menu button "Replay introduction"
   REPLAY_X = 150;
   REPLAY_Y = 132;
@@ -172,7 +174,7 @@ begin
   if (FMissing = '*') or SameText(AName, FMissing) then
     Result := nil
   else if SameText(AName, FBroken) then
-    raise EFlicInvalidDataException.Create('not a FLIC')
+    raise EFlicInvalidDataException.Create(SNotAFlic)
   else if SameText(AName, 'CAVE1') then
     Result := TFakeFlicScene.Create(AName, 3, FLog)
   else if SameText(AName, 'CAVE2') then
@@ -439,7 +441,7 @@ var
 begin
   LFolder := ExtractFilePath(TWarRealData.RequireDataWar);
   if not FileExists(LFolder + 'CAVE1.WAR') then
-    raise ETestIgnored.Create('i file delle animazioni del gioco DOS non ci sono: prova ignorata');
+    raise ETestIgnored.Create(SAnimationFilesMissing);
   LDirector := TWarCinematicFactory.CreateDirector(TFlicSceneFactory.CreateMaker(TFlicSceneFactory.CreateFolderSource(
     LFolder, '.WAR')), nil, TWarSoundFactory.CreatePicker(TWarSeededRandom.Create(1)));
   NewGame(LDirector, False);

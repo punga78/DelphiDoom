@@ -1066,11 +1066,11 @@ begin
   while LI < (FSI.ch[ACh].gr[AGr].big_values shl 1) do
   begin
     if LI < LRegion1Start then
-      LH := @ht[FSI.ch[ACh].gr[AGr].table_select[0]]
+      LH := @THuffmanTables.Headers[FSI.ch[ACh].gr[AGr].table_select[0]]
     else if LI < LRegion2Start then
-      LH := @ht[FSI.ch[ACh].gr[AGr].table_select[1]]
+      LH := @THuffmanTables.Headers[FSI.ch[ACh].gr[AGr].table_select[1]]
     else
-      LH := @ht[FSI.ch[ACh].gr[AGr].table_select[2]];
+      LH := @THuffmanTables.Headers[FSI.ch[ACh].gr[AGr].table_select[2]];
 
     HuffmanDecoder(LH, LX, LY, LV, LW, FBR);
 
@@ -1082,7 +1082,7 @@ begin
   end;
 
   // Read count1 area
-  LH := @ht[FSI.ch[ACh].gr[AGr].count1table_select + 32];
+  LH := @THuffmanTables.Headers[FSI.ch[ACh].gr[AGr].count1table_select + 32];
   LNumBits := FBR.hsstell;
 
   while (LNumBits < LPart23End) and (LIndex < 576) do

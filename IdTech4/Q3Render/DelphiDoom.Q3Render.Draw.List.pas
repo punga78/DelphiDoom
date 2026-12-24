@@ -13,6 +13,7 @@
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Q3Render.Draw.List;
+{$I DelphiDoom.Q3Render.inc}
 
 interface
 
@@ -46,7 +47,17 @@ type
     function Item(AIndex: Integer): TQ3DrawSurf;
     /// <summary>R_DecomposeSort: the entity number, the shader index (of the sorted list), the fog and the dlights</summary>
     class procedure Decompose(ASort: Cardinal; out AEntityNumber, ASortedShader, AFogNumber, ADlightMap: Integer);
-    /// <summary>The array: the sort works on it in place</summary>
+    /// <summary>
+    ///   The key of FixRenderCommandList: a sorted shader index from AFirstMoved on is one more, the entity, the fog
+    ///   and the dlights stay. The C puts the entity number back without its shift (into the bits of the fog and of
+    ///   the dlights): here it is shifted, see the README
+    /// </summary>
+    class function ShiftedSort(ASort: Cardinal; AFirstMoved: Integer): Cardinal; static;
+    /// <summary>
+    ///   FixRenderCommandList on the surfaces of the frame: a shader entered the sorted list at AFirstMoved while the
+    ///   list was being filled
+    /// </summary>
+    procedure ShiftSortedShaders(AFirstMoved: Integer);
     /// <summary>qsortFast of the ACount surfaces from AFirst (the range of one view, in the array)</summary>
     procedure SortRange(AFirst, ACount: Integer);
     /// <summary>Number of surfaces added; can exceed the array size because the index wraps</summary>
@@ -109,6 +120,31 @@ begin
   ASortedShader := (ASort shr Q3_QSORT_SHADERNUM_SHIFT) and (Q3_MAX_SHADERS - 1);
   AEntityNumber := (ASort shr Q3_QSORT_ENTITYNUM_SHIFT) and 1023;
   ADlightMap := ASort and 3;
+end;
+
+class function TQ3DrawList.ShiftedSort(ASort: Cardinal; AFirstMoved: Integer): Cardinal;
+var
+  LEntityNumber, LSortedShader, LFogNumber, LDlightMap: Integer;
+begin
+  Decompose(ASort, LEntityNumber, LSortedShader, LFogNumber, LDlightMap);
+  if LSortedShader < AFirstMoved then
+    Exit(ASort);
+  Inc(LSortedShader);
+  Result := (Cardinal(LSortedShader) shl Q3_QSORT_SHADERNUM_SHIFT) or
+    (Cardinal(LEntityNumber) shl Q3_QSORT_ENTITYNUM_SHIFT) or (Cardinal(LFogNumber) shl Q3_QSORT_FOGNUM_SHIFT) or
+    Cardinal(LDlightMap);
+end;
+
+procedure TQ3DrawList.ShiftSortedShaders(AFirstMoved: Integer);
+var
+  LIndex, LLast: Integer;
+begin
+  // the count can be above the size (the index wraps): every element of the array is then in use
+  LLast := FCount;
+  if LLast > Q3_MAX_DRAWSURFS then
+    LLast := Q3_MAX_DRAWSURFS;
+  for LIndex := 0 to LLast - 1 do
+    FSurfaces[LIndex].Sort := ShiftedSort(FSurfaces[LIndex].Sort, AFirstMoved);
 end;
 
 end.

@@ -79,6 +79,7 @@ type
 implementation
 
 const
+  SBlitFailed = 'blit failed';
   SCREEN_WIDTH = 320;
   SCREEN_HEIGHT = 200;
 
@@ -86,7 +87,7 @@ const
 
 procedure TFailingSurface.Blit(ATarget: TXcomSurface);
 begin
-  raise EProbeBlitError.Create('blit failed');
+  raise EProbeBlitError.Create(SBlitFailed);
 end;
 
 { TTestXcomInkLayers }

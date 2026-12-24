@@ -16,83 +16,22 @@
 {******************************************************************************}
 unit DelphiDoom.Audio.D3.ChannelGain;
 
+{$I DelphiDoom.Audio.inc}
+
 interface
 
 uses
   System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Audio.D3.Types;
 
 type
-  /// <summary>Per speaker volumes: left, right, center, sub, rear left, rear right (the first two for stereo)</summary>
-  TD3Ears = array[0..5] of Single;
-
-  /// <summary>What <c>AddChannelContribution</c> reads about one playing channel, its sample, its emitter and the listener</summary>
-  TD3ChannelInput = record
-    /// <summary>parms.soundShaderFlags</summary>
-    SoundShaderFlags: Integer;
-    /// <summary>parms.volume, in dB</summary>
-    VolumeDb: Single;
-    /// <summary>parms.minDistance, in meters</summary>
-    MinDistance: Single;
-    /// <summary>parms.maxDistance, in meters</summary>
-    MaxDistance: Single;
-    /// <summary>shader->speakerMask: 0 means every speaker</summary>
-    SpeakerMask: Integer;
-    /// <summary>shader->leadinVolume, in dB (0 = none)</summary>
-    LeadinVolumeDb: Single;
-    /// <summary>leadinSample->objectInfo.nChannels: 1 or 2</summary>
-    SampleChannels: Integer;
-    /// <summary>leadinSample->defaultSound</summary>
-    SampleIsDefault: Boolean;
-    /// <summary>leadinSample->LengthIn44kHzSamples()</summary>
-    SampleLength44kHz: Integer;
-    /// <summary>the time of the first sample of the block being mixed</summary>
-    Current44kHz: Integer;
-    /// <summary>chan->trigger44kHzTime</summary>
-    Trigger44kHzTime: Integer;
-    /// <summary>chan->channelFade.FadeDbAt44kHz(current44kHz)</summary>
-    ChannelFadeDb: Single;
-    /// <summary>soundClassFade[parms->soundClass].FadeDbAt44kHz(current44kHz)</summary>
-    ClassFadeDb: Single;
-    SlowmoActive: Boolean;
-    SlowmoSpeed: Single;
-    /// <summary>chan->disallowSlow</summary>
-    DisallowSlow: Boolean;
-    /// <summary>sound->origin, in Doom units</summary>
-    EmitterOrigin: TIdVec3;
-    /// <summary>sound->spatializedOrigin, in Doom units</summary>
-    SpatializedOrigin: TIdVec3;
-    RealDistance: Single;
-    Distance: Single;
-    /// <summary>sound->listenerId</summary>
-    EmitterListenerId: Integer;
-    /// <summary>listenerPrivateId</summary>
-    ListenerPrivateId: Integer;
-    /// <summary>listenerPos, in meters</summary>
-    ListenerPosition: TIdVec3;
-    ListenerAxis: TIdMat3;
-    /// <summary>2 or 6</summary>
-    NumSpeakers: Integer;
-  end;
-
-  /// <summary>What the mixing keeps from one block to the next on a channel: <c>lastVolume</c> and <c>lastV</c></summary>
-  TD3ChannelState = record
-    LastVolume: Single;
-    LastV: TD3Ears;
-  end;
-
-  /// <summary>The result: whether the channel adds anything, and the volumes to ramp to</summary>
-  TD3ChannelGain = record
-    Audible: Boolean;
-    Volume: Single;
-    Ears: TD3Ears;
-  end;
-
   /// <summary>
   ///   The 3D volume of a channel: decibels to scale (the table of <c>volumesDB</c>: steps of a tenth of a
   ///   decibel), distance falloff (linear, or quadratic with <c>s_quadraticFalloff</c>), the bias of the
   ///   spatialization inside the minimum distance, private and anti-private sounds, and the volume of each
   ///   speaker from the direction of the sound (<c>CalcEars</c>), with the speaker mask and the clipping.
-  ///   Every operation is rounded to single precision, as the SSE code of the original
+  ///   Every operation is rounded to single precision, with the float constants of the original; the step of the
+  ///   table is computed in double precision, as the x87 of the original does (parity with the real C++:
+  ///   <c>Tests\Data\D3Sound\mix</c>). The records it reads and gives are in <c>DelphiDoom.Audio.D3.Types</c>
   /// </summary>
   TD3ChannelGainCalculator = class
   strict private
@@ -128,6 +67,9 @@ const
     (0.0, 0.0, 0.0),
     (-0.707, 0.707, 0.0),
     (-0.707, -0.707, 0.0));
+  // 0.1f and 1.0f / 6.0f of the original: the constants of the C++ are floats, not the Extended of a Pascal literal
+  FLOAT_TENTH: Single = 0.1;
+  FLOAT_SIXTH: Single = 1.0 / 6.0;
 
 { TD3ChannelGainCalculator }
 
@@ -142,8 +84,8 @@ begin
   // volumesDB[i + 600] = pow(2.0f, pt * (1.0f / 6.0f)) with pt = i * 0.1f
   for LIndex := -600 to 599 do
   begin
-    LPoint := LIndex * 0.1;
-    LExponent := LPoint * (1.0 / 6.0);
+    LPoint := LIndex * FLOAT_TENTH;
+    LExponent := LPoint * FLOAT_SIXTH;
     FVolumesDb[LIndex + 600] := Power(2.0, LExponent);
   end;
 end;
@@ -159,12 +101,13 @@ begin
     Exit(0.0);
   if AValue >= 60 then
   begin
-    LStep := AValue * (1.0 / 6.0);
+    // powf takes a float: the product is rounded to one
+    LStep := AValue * FLOAT_SIXTH;
     Exit(Power(2.0, LStep));
   end;
-  LStep := AValue + 60.0;
-  LStep := LStep * 10.0;
-  LIndex := Trunc(LStep);
+  // ( int )( ( val + 60.0f ) * 10.0f ) without a rounding to float in between: the x87 of the original keeps the
+  // double precision of Windows there, so -0.1 dB is 598.99999 (step 598), not the 599 of two roundings to Single
+  LIndex := Trunc((Double(AValue) + 60.0) * 10.0);
   Result := FVolumesDb[LIndex];
 end;
 

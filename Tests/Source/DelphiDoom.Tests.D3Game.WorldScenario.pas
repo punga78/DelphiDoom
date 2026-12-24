@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.D3Game.WorldScenario;
 
+{$I DelphiDoom.D3Game.inc}
+
 interface
 
 uses
@@ -44,7 +46,9 @@ type
       const APost: Boolean);
     procedure RunCommand(const ACommand, ARest: string);
   public
+    /// <summary>A runner of the scenarios on the rig (not owned)</summary>
     constructor Create(const ARig: TD3WorldRig);
+    /// <summary>Runs the commands of a scenario and writes the lines of the golden format</summary>
     procedure Run(const ALines: TStrings);
   end;
 
@@ -54,7 +58,7 @@ uses
   System.Math, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.DoomScript.Types, DelphiDoom.Scanner.IdDict,
   DelphiDoom.D3Game.Types, DelphiDoom.D3Game.PhysicsParametric, DelphiDoom.D3Game.Player,
   DelphiDoom.D3Game.Trigger.Multi, DelphiDoom.D3Game.Trigger.EntityName, DelphiDoom.D3Game.Trigger.Timer, DelphiDoom.D3Game.Trigger.Count,
-  DelphiDoom.D3Game.Trigger.Hurt, DelphiDoom.D3Game.MoverBinary, DelphiDoom.D3Game.Mover,
+  DelphiDoom.D3Game.Trigger.Hurt, DelphiDoom.D3Game.MoverBinary, DelphiDoom.D3Game.Mover, DelphiDoom.D3Game.Door,
   DelphiDoom.Tests.D3Game.World;
 
 constructor TD3WorldScenarioRunner.Create(const ARig: TD3WorldRig);
@@ -552,6 +556,23 @@ begin
       Line('WORLD ' + IntToStr(LEntity.EntityNumber))
     else
       Line('WORLD -1');
+  end
+  else if ACommand = 'companion' then
+  begin
+    // idDoor::SetCompanion( door ), -1 for none
+    LEntity := EntityAt(Word(0));
+    if not (LEntity is TD3Door) then
+      Line('NOTFOUND')
+    else if (StrToIntDef(Word(1), -1) >= 0) and (EntityAt(Word(1)) is TD3Door) then
+    begin
+      TD3Door(LEntity).SetCompanion(TD3Door(EntityAt(Word(1))));
+      Line('COMPANION');
+    end
+    else
+    begin
+      TD3Door(LEntity).SetCompanion(nil);
+      Line('COMPANION');
+    end;
   end
   else
     Line('UNKNOWN ' + ACommand);

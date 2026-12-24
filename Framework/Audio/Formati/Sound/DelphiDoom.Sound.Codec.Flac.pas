@@ -10,6 +10,8 @@
 {******************************************************************************}
 unit DelphiDoom.Sound.Codec.Flac;
 
+{$I DelphiDoom.Sound.inc}
+
 interface
 
 uses
@@ -30,7 +32,11 @@ type
   ///   frames are dealt with like libFLAC does: the decoder looks for the next
   ///   frame, and a frame whose CRC does not match comes out as silence
   /// </summary>
-  TFlacDecoder = class
+  TFlacDecoder = class // stile-ok: S05 the record above describes its stream
+    strict private
+      class var
+        FCrc8Table: array[0..255] of Byte;
+        FCrc16Table: array[0..255] of Word;
     strict private
       class function Crc8Of(const ABytes: array of Byte; ACount: Integer): Byte; static;
       class function ShiftRightOne(AValue: Integer): Integer; static;
@@ -96,10 +102,6 @@ const
 type
   EFlacEndOfData = class(Exception);
 
-var
-  Crc8Table: array[0..255] of Byte;
-  Crc16Table: array[0..255] of Word;
-
 class procedure TFlacDecoder.InitCrcTables;
 var
   LIndex, LBit: Integer;
@@ -121,8 +123,8 @@ begin
       else
         LCrc16 := Word(LCrc16 shl 1);
     end;
-    Crc8Table[LIndex] := LCrc8;
-    Crc16Table[LIndex] := LCrc16;
+    FCrc8Table[LIndex] := LCrc8;
+    FCrc16Table[LIndex] := LCrc16;
   end;
 end;
 
@@ -132,7 +134,7 @@ var
 begin
   Result := 0;
   for LIndex := 0 to ACount - 1 do
-    Result := Crc8Table[Result xor ABytes[LIndex]];
+    Result := FCrc8Table[Result xor ABytes[LIndex]];
 end;
 
 /// <summary>Arithmetic shift right by one of a 32 bit number</summary>
@@ -862,7 +864,7 @@ begin
   // CRC-16 of every byte of the frame before its own CRC
   LCrc := 0;
   for LCrcCalc := LStart to FPosition - 1 do
-    LCrc := Word((LCrc shl 8) xor Crc16Table[(LCrc shr 8) xor FData[LCrcCalc]]);
+    LCrc := Word((LCrc shl 8) xor FCrc16Table[(LCrc shr 8) xor FData[LCrcCalc]]);
   LExpected := ReadBits(16);
 
   if LCrc = LExpected then
