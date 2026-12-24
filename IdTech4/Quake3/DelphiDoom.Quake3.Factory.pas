@@ -25,7 +25,8 @@ uses
   DelphiDoom.Q3Host.PacketChannel.Intf, DelphiDoom.Q3Render.Intf, DelphiDoom.Q3Host.ClientRoqCinematics,
   DelphiDoom.Quake3.Sound.Intf, DelphiDoom.Net.Q3.ProtocolProfile, DelphiDoom.Q3Host.Download.Intf,
   DelphiDoom.Net.Http.Intf, DelphiDoom.Q3Render.Texture.Types, DelphiDoom.Quake3.GameFolder.Intf,
-  DelphiDoom.Wad.Fs.GameFolder.Intf, DelphiDoom.Q3Host.MasterAddress.Types, DelphiDoom.Q3Host.DualDatagramSocket;
+  DelphiDoom.Wad.Fs.GameFolder.Intf, DelphiDoom.Q3Host.MasterAddress.Types, DelphiDoom.Q3Host.DualDatagramSocket,
+  DelphiDoom.Q3Host.ServerCache.Intf;
 
 type
   /// <summary>Assembles a dedicated server of Quake III from the command line, a clock and a place to write to</summary>
@@ -83,7 +84,8 @@ type
       const ACoder: IQ3HuffmanCoder; const APrint: IQ3HostConsole); static;
     class procedure AddRconClient(const AServer: TQ3DedicatedServer; const AArguments: IQ3CommandArguments;
       const ACVars: IQ3CVarSystem; const ACommands: IQ3CommandRegistry; const APrint: IQ3HostConsole); static;
-    class procedure AddServerBrowser(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole); static;
+    class procedure AddServerBrowser(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole;
+      const ACache: IQ3ServerCacheStore); static;
     class function MasterNameOf(const ACVars: IQ3CVarSystem): TFunc<string>; static;
     class function PeerTextOf(const APeers: TQ3PeerAddressTable): TQ3NetAddressText; static;
     class function MasterSendOf(const ASocket: TQ3DualDatagramSocket): TQ3MasterAddressSend; static;
@@ -100,6 +102,8 @@ type
     class procedure AddServerCommands(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole;
       ADedicated: Boolean); static;
     class procedure AddRemoteConsole(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole); static;
+    class procedure AddKillServer(const AServer: TQ3DedicatedServer; const ASettings: TQ3ServerSettings;
+      const ACoder: IQ3HuffmanCoder; const APrint: IQ3HostConsole); static;
     class procedure AddLocalGame(const AServer: TQ3DedicatedServer; const ASettings: TQ3ServerSettings;
       const ACoder: IQ3HuffmanCoder; const APrint: IQ3HostConsole); static;
     class procedure DisconnectGame(const AServer: TQ3DedicatedServer; const ASettings: TQ3ServerSettings;
@@ -115,6 +119,7 @@ type
     class procedure AddVideoRestart(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole;
       const AGame, ABaseGame: string; const AGameFolder: IQ3GameFolderRestarter); static;
     class function MayWriteOf(const AHomePath, ASavePath, ABasePath, AGameBase: string): TFunc<string, Boolean>; static;
+    class function FollowServerGameOf(const AServer: TQ3DedicatedServer): TProc<AnsiString>; static;
     class function GameFolderOf(const AServer: TQ3DedicatedServer; const ASelection: IGameFolderSelection;
       const AStartGame, ABaseGame: string; ASafe: Boolean; const AMayWrite: TFunc<string, Boolean>;
       const APrint: IQ3HostConsole): IQ3GameFolderRestarter; static;
@@ -178,7 +183,7 @@ uses
   DelphiDoom.Quake3.Restart.FileSystem, DelphiDoom.Quake3.Restart.Ui, DelphiDoom.Quake3.Restart.ClientGame,
   DelphiDoom.Quake3.Restart.Renderer, DelphiDoom.Quake3.Restart.Sound, DelphiDoom.Quake3.Renderer.Cvars,
   DelphiDoom.Quake3.GameFolderRestart, DelphiDoom.Quake3.Net.MasterResolver,
-  DelphiDoom.Q3Render.Backend.Gl.Api;
+  DelphiDoom.Q3Render.Backend.Gl.Api, DelphiDoom.Q3Host.ServerCache.DiskStore, DelphiDoom.Net.Q3.InfoString;
 
 resourcestring
   SNoNetwork = 'This program cannot open sockets (-listen)';
@@ -520,6 +525,7 @@ var
 begin
   LSettings := Default(TQ3RconClientSettings);
   LSettings.Udp := AServer.Parts.Udp;
+  LSettings.Udp6 := AServer.Parts.Udp6;
   LSettings.Arguments := AArguments;
   LSettings.CVars := ACVars;
   LSettings.Print := APrint;
@@ -545,7 +551,8 @@ begin
 end;
 
 // the server lists of the menus and the search of the LAN that fills them
-class procedure TQuake3Factory.AddServerBrowser(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole);
+class procedure TQuake3Factory.AddServerBrowser(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole;
+  const ACache: IQ3ServerCacheStore);
 var
   LConsole: TQ3Console;
   LProfile: TQ3ProtocolProfile;
@@ -554,7 +561,7 @@ begin
   if Assigned(AServer.Parts.ClientConsole) then
     LConsole := AServer.Parts.ClientConsole;
   AServer.Parts.LanServers := TQ3LanServers.Create(TQ3PingList.Create(MillisecondsOf(AServer.Parts.Clock),
-    MaxPingOf(LConsole.CVars)));
+    MaxPingOf(LConsole.CVars)), ACache);
   AServer.Parts.Lan := AServer.Parts.LanServers;
   AServer.Parts.Browser := TQ3ServerBrowser.Create(AServer.Parts.Udp, LConsole.Arguments, APrint,
     AServer.Parts.LanServers, AServer.Parts.Server.Protocol);
@@ -787,7 +794,9 @@ begin
   // S_StopAllSounds: the sounds and the music of the level
   if Assigned(AServer.Parts.Sound) then
     AServer.Parts.Sound.BeginLevel;
-  AServer.Parts.Dummy.Disconnect;
+  // a dedicated server with no client of its own ("-noclient") can be told to "killserver" too
+  if Assigned(AServer.Parts.Dummy) then
+    AServer.Parts.Dummy.Disconnect;
   if Assigned(AServer.Parts.ServerNetwork) then
     AServer.Parts.ServerNetwork.Farewell;
   // a server that was shut down is not used again: a new one waits for the next "map"
@@ -799,8 +808,25 @@ begin
   FreeAndNil(AServer.Parts.Server);
   FreeAndNil(AServer.Parts.Wire);
   AddServer(AServer, ASettings, ACoder);
-  AServer.Parts.Dummy.Connect(AServer.Parts.Server, AServer.Parts.Wire.Right);
+  if Assigned(AServer.Parts.Dummy) then
+    AServer.Parts.Dummy.Connect(AServer.Parts.Server, AServer.Parts.Wire.Right);
   AddServerCommands(AServer, APrint, ASettings.EchoBroadcast);
+end;
+
+// "killserver" (SV_Shutdown and CL_Disconnect): the server goes and a new one waits for the next "map". A function
+// of its own: the closure must not keep the frame of the composition
+class procedure TQuake3Factory.AddKillServer(const AServer: TQ3DedicatedServer; const ASettings: TQ3ServerSettings;
+  const ACoder: IQ3HuffmanCoder; const APrint: IQ3HostConsole);
+var
+  LSettings: TQ3ServerSettings;
+begin
+  LSettings := ASettings;
+  AServer.Parts.Loop.AddStage(
+    procedure(AMilliseconds: Integer)
+    begin
+      if Assigned(AServer.Parts.Commands) and AServer.Parts.Commands.TakeKillRequest then
+        DisconnectGame(AServer, LSettings, ACoder, APrint);
+    end);
 end;
 
 class procedure TQuake3Factory.AddLocalGame(const AServer: TQ3DedicatedServer; const ASettings: TQ3ServerSettings;
@@ -1015,6 +1041,29 @@ begin
   LSettings.GameFolder := AGameFolder;
   AServer.Parts.VideoRestart := TQ3VideoRestart.Create(LSettings);
   AServer.Parts.VideoRestart.Register(AServer.Parts.ClientConsole.Commands);
+  if Assigned(AServer.Parts.Dummy) then
+    AServer.Parts.Dummy.OnSystemInfo := FollowServerGameOf(AServer);
+end;
+
+// the fs_game of a server across the network; the server of the process shares the file system and a demo sets no
+// variable
+class function TQuake3Factory.FollowServerGameOf(const AServer: TQ3DedicatedServer): TProc<AnsiString>;
+begin
+  Result :=
+    procedure(ASystemInfo: AnsiString)
+    var
+      LMask: IInterface;
+      LStopped: Boolean;
+    begin
+      if not IsRemote(AServer) or not Assigned(AServer.Parts.VideoRestart) then
+        Exit;
+      LStopped := AServer.Parts.ClientConsole.Buffer.Pending <> '';
+      LMask := TQ3FloatMask.Enter;
+      // the "exec q3config.cfg" of FS_Restart runs before the next Com_WriteConfiguration, as with vid_restart
+      if AServer.Parts.VideoRestart.FollowServerGame(string(TQ3InfoString.ValueForKey(ASystemInfo, 'fs_game'))) and
+        not LStopped then
+        AServer.Parts.ClientConsole.Buffer.Execute;
+    end;
 end;
 
 // the registry of the services that restart, with the one file system of the program (AFiles: the one every piece
@@ -1630,7 +1679,8 @@ begin
       if Assigned(AUdp) then
       begin
         AddRemoteSession(LServer, LSettings, LCoder, LOutput);
-        AddServerBrowser(LServer, LOutput);
+        // servercache.dat: at the root of the folder that may be written, read there and then in the data
+        AddServerBrowser(LServer, LOutput, TQ3ServerCacheDiskStore.Create(LFsSettings.SavePath, LBasePath, LOutput));
       end;
       AddDemoSession(LServer, LSettings, LCoder, LOutput);
       // the main menu and "map" from the menus need the window and the console of the client
@@ -1738,6 +1788,7 @@ begin
         begin
           LServer.Parts.LocalGame.Frame;
         end);
+    AddKillServer(LServer, LSettings, LCoder, LOutput);
     // "connect" and "disconnect" asked while the commands ran
     if Assigned(LServer.Parts.Remote) then
       LServer.Parts.Loop.AddStage(

@@ -188,3 +188,7 @@ Collega `TQ3NetAddressEx` e i socket doppi **senza cambiare `TQ3NetAddress`** (2
 ## rcon e comandi dell'operatore (issue #254)
 
 `PrintRedirect`, `RemoteConsole`, `ServerAdmin` (adattatore di `TQ3Server`), `OperatorCommands` (con i rispettivi `.Intf`). Le stampe dei comandi sono spezzate come le chiamate a `Com_Printf` del C (conta per i datagrammi di rcon): non riunirle. Golden `admin.golden.txt` del C vero (`build-admin.sh`, linguaggio dei casi in testa ad `admingen.c`). Difetti del C conservati: `kick all` stampa prima `Player all is not on the server`; un `rcon` nei primi 500 ms dall'avvio e' ignorato; `spdevmap` non ha i cheat. `ClientName` di un bot viene dallo userinfo.
+
+## servercache.dat (issue #254)
+
+`ServerCache.Codec` (byte), `ServerCache.Intf`, `ServerCache.DiskStore`; `TQ3LanServers` riceve il deposito dal costruttore (nil: come prima). Il record `TQ3LanServer` e' in `UiLanServers.Types`. Golden `servercache.golden.txt` del C vero: `sh Tools/Verifica/254/build-servercache.sh <cartella>`, poi `<cartella>/cachegen.exe`.

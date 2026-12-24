@@ -10,6 +10,8 @@ program DelphiDoom.Tests.Quake3;
 
 {$APPTYPE CONSOLE}
 {$STRONGLINKTYPES ON}
+// the programs of the tests do not give all their memory back: the whole suite comes to about 2 GB
+{$SETPEFLAGS $20}  // IMAGE_FILE_LARGE_ADDRESS_AWARE
 
 uses
   DelphiDoom.Tests.Shared.GuardedMemory in 'Source\DelphiDoom.Tests.Shared.GuardedMemory.pas',

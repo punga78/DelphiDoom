@@ -65,6 +65,12 @@ type
     procedure UnaModCheNonSiPuoScrivereDovrebbeFarRipartireIlProgramma;
     [Test]
     procedure UnaModNuovaInPartitaDovrebbeAspettareAncheSulPosto;
+    [Test]
+    procedure LaModDelServerDovrebbeCambiareIlFileSystemSenzaAvviareCgame;
+    [Test]
+    procedure UnNomeDiModDelServerCheNonECartellaDovrebbeEssereRifiutato;
+    [Test]
+    procedure LaModDelServerCheNonSiPuoScrivereDovrebbeLasciareIlClientDovE;
   end;
 
 implementation
@@ -314,6 +320,41 @@ begin
   FConsole.Commands.ExecuteString('vid_restart');
   Assert.AreEqual('vid_restart: fs_game "missionpack" waits: leave the game first', Calls);
   Assert.IsFalse(FRestart.IsPending);
+end;
+
+procedure TTestQ3VideoRestart.LaModDelServerDovrebbeCambiareIlFileSystemSenzaAvviareCgame;
+begin
+  CreateRestart('', True, TQ3FakeGameFolder.Create(FCalls, '', ''));
+  // the client is in the game of the server: no "leave the game first" here
+  FInGame := True;
+  Assert.IsTrue(FRestart.FollowServerGame('missionpack'));
+  Assert.AreEqual('down ui,down cgame,down renderer,game missionpack,up renderer,up ui', Calls);
+  FCalls.Clear;
+  Assert.IsFalse(FRestart.FollowServerGame('missionpack'));
+  Assert.AreEqual('', Calls);
+  // a server on the base game has no fs_game
+  Assert.IsTrue(FRestart.FollowServerGame(''));
+  Assert.AreEqual('down ui,down cgame,down renderer,game ,up renderer,up ui', Calls);
+end;
+
+procedure TTestQ3VideoRestart.UnNomeDiModDelServerCheNonECartellaDovrebbeEssereRifiutato;
+var
+  LName: string;
+begin
+  CreateRestart('', True, TQ3FakeGameFolder.Create(FCalls, '', ''));
+  for LName in TArray<string>.Create('..', '.', 'a/b', 'a\b', 'c:', '..\x') do
+  begin
+    FCalls.Clear;
+    Assert.IsFalse(FRestart.FollowServerGame(LName), LName);
+    Assert.AreEqual(Format('fs_game "%s" of the server is not a folder name: ignored', [LName]), Calls);
+  end;
+end;
+
+procedure TTestQ3VideoRestart.LaModDelServerCheNonSiPuoScrivereDovrebbeLasciareIlClientDovE;
+begin
+  CreateRestart('', True, TQ3FakeGameFolder.Create(FCalls, 'missionpack', ''));
+  Assert.IsFalse(FRestart.FollowServerGame('missionpack'));
+  Assert.AreEqual('fs_game "missionpack" of the server: the client stays on ""', Calls);
 end;
 
 end.

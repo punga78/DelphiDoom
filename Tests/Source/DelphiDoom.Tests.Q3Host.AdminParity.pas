@@ -49,6 +49,8 @@ type
     function Client(ASlot: Integer): TQ3AdminClient;
     /// <summary>The info string of the case</summary>
     function InfoString(ABit: Integer): AnsiString;
+    /// <summary>No case asks for the sectors</summary>
+    function SectorEntityCounts: TArray<Integer>;
     /// <summary>A "drop" line; the slot becomes a zombie</summary>
     procedure Kick(ASlot: Integer);
     /// <summary>A "command -1" line</summary>
@@ -144,6 +146,11 @@ end;
 function TQ3AdminScript.Time: Integer;
 begin
   Result := Now;
+end;
+
+function TQ3AdminScript.SectorEntityCounts: TArray<Integer>;
+begin
+  Result := nil;
 end;
 
 function TQ3AdminScript.Client(ASlot: Integer): TQ3AdminClient;

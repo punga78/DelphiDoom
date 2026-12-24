@@ -75,7 +75,7 @@ Uscita 0; 300 frame in circa 15,5 s di tempo reale (frame da 50 ms come `sv_fps 
 
 ## Resta da fare
 
-Il client vero (`CG_KEY_EVENT` e `KEYCATCH_CGAME`, la rampa gamma dello schermo (`r_gamma`/`r_intensity` sui texel, overbright in finestra e `clampmap` ci sono gia': `IdTech4\Q3Render`), demo, filmati e mod vere da provare (M1; il cambio di mod riavvia il programma invece del `vid_restart` sul posto del C; `vid_restart` sul posto rifa' le tabelle del renderer ma non finestra e contesto); effetti e musica si sentono con `-glwindow`), la prova con socket veri (M1, "Rete") e contro un vero OpenArena 0.8.8 con `com_protocol 71` (M1), la prova di `globalservers` contro un master vero e del download HTTP (M1), finestra e contesto (`r_mode`) e `fs_game` nel `vid_restart` sul posto (analisi: censimento par. 11, voce "2026-12-18 (notte)") (censimento par. 11, "Aggiornamento 2026-12-18 (sera)"), `sectorlist`, `killserver`, `banUser`, rcon tra due macchine: `docs\QUAKE3_CENSIMENTO.md` par. 11.
+Il client vero (`CG_KEY_EVENT` e `KEYCATCH_CGAME`, la rampa gamma dello schermo (`r_gamma`/`r_intensity` sui texel, overbright in finestra e `clampmap` ci sono gia': `IdTech4\Q3Render`), demo, filmati e mod vere da provare (M1; il cambio di mod riavvia il programma invece del `vid_restart` sul posto del C; `vid_restart` sul posto rifa' le tabelle del renderer ma non finestra e contesto); effetti e musica si sentono con `-glwindow`), la prova con socket veri (M1, "Rete") e contro un vero OpenArena 0.8.8 con `com_protocol 71` (M1), la prova di `globalservers` contro un master vero e del download HTTP (M1), finestra e contesto (`r_mode`) e `fs_game` nel `vid_restart` sul posto (analisi: censimento par. 11, voce "2026-12-18 (notte)") (censimento par. 11, "Aggiornamento 2026-12-18 (sera)"), `banUser`, rcon tra due macchine: `docs\QUAKE3_CENSIMENTO.md` par. 11.
 
 ## Heartbeat ai master (2026-12-19, seconda parte)
 
@@ -90,3 +90,13 @@ Dettaglio in `IdTech4\Q3Host\CLAUDE.md` ("IPv6 collegato al server, al client e 
 ## rcon e comandi dell'operatore (issue #254)
 
 `ServerCommands` registra i comandi dell'operatore di `Q3Host` (`say` solo senza `-glwindow`); `TQuake3Factory.AddRemoteConsole` e' chiamata da `AddServerCommands`, quindi anche dopo `DisconnectGame` (server e rete nuovi). `TQ3ConsoleOutput` implementa `IQ3PrintRedirect`: tutto cio' che il programma stampa mentre gira un comando di rcon va al mittente. `RconClient` (`TQ3RconClient`, in `Parts.Rcon`) nasce con la sessione remota (serve la rete) e il suo `Frame` sta nello stadio di quella. Con `-noclient` la console non ha il comando `rcon`. Test: `Tests.Quake3.Operator` (due programmi in memoria; i primi 20 fotogrammi servono a passare i 500 ms di rcon).
+
+## rcon IPv6, `fs_game` del server, `sectorlist`, `killserver` (issue #254)
+
+- `killserver` non spegne dentro il comando (il comando puo' venire da un datagramma di rcon o da un buffer del server che muore): `TQ3ServerCommands.TakeKillRequest`, letto dallo stadio di `AddKillServer` che chiama `DisconnectGame` (regge `-noclient`).
+- `fs_game`: `TQ3DummyClient.OnSystemInfo` (chiamato prima di `FS_ConditionalRestart`) -> `TQ3VideoRestart.FollowServerGame`; solo un server in rete (`IsRemote`) e solo con la finestra. Nessun oracolo C (`cl_main.c` e `files.c` non si compilano da soli).
+- rcon IPv6: `TQ3RconClientSettings.Udp6` e `TQ3ServerNameResolver`; due socket, uno per famiglia.
+
+- Dalla revisione: `map`/`spmap`/`devmap` controllano il `.bsp` (`TQ3Server.CheckMap`) prima di scrivere `g_gametype`, `g_doWarmup`, `sv_maxclients`; `clientkick` con un numero che non sta in un intero non caccia nessuno; una porta fuori da 0..65535 in `connect`/`rconAddress` non e' un indirizzo (il C la taglia a 16 bit).
+- La suite `Tests.Quake3` arriva a circa 2 GB (i programmi dei test non rendono tutta la memoria, anche prima di questo lavoro): l'eseguibile dei test e' LARGEADDRESSAWARE.
+- Numeri (Win32 e Win64, con i dati di OpenArena): `Tests.Quake3` 565, `Tests.Q3Host` 578, tutti riusciti.

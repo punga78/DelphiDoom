@@ -76,6 +76,7 @@ type
     function SameGame(const AFirst, ASecond: string): Boolean;
     procedure Say(const AText: string);
     procedure Request(ASound: Boolean);
+    class function IsFolderName(const AGame: string): Boolean; static;
   public
     /// <summary>EArgumentNilException without the variables or the restart</summary>
     constructor Create(const ASettings: TQ3VideoRestartSettings);
@@ -87,6 +88,14 @@ type
     procedure ExecuteSound;
     /// <summary>A restart is waiting for Frame</summary>
     function IsPending: Boolean;
+    /// <summary>
+    ///   CL_SystemInfoChanged and FS_ConditionalRestart of a gamestate of a server across the network: the file
+    ///   system moves in place to AGame, the fs_game of its systeminfo (empty: the base game), with the renderer and
+    ///   ui started again from it; cgame is started by the gamestate. True when it moved. Not of a command: the
+    ///   caller is out of any module. Differences from the C: a name that is not a plain folder name is refused
+    ///   (the C takes any), and nothing moves without a registry and a game folder restarter
+    /// </summary>
+    function FollowServerGame(const AGame: string): Boolean;
     /// <summary>The restart that waits, if any (a stage of the loop)</summary>
     procedure Frame;
     /// <summary>
@@ -102,6 +111,8 @@ resourcestring
   SSameGame = 'vid_restart: the renderer is not started again in this program; only a new fs_game restarts';
   SInGame = 'vid_restart: fs_game "%s" waits: leave the game first';
   SRestart = 'vid_restart: fs_game "%s", the program starts again';
+  SRefusedGame = 'fs_game "%s" of the server is not a folder name: ignored';
+  SCannotFollow = 'fs_game "%s" of the server: the client stays on "%s"';
 
 const
   SGameVariable: AnsiString = 'fs_game';
@@ -191,6 +202,38 @@ end;
 function TQ3VideoRestart.IsPending: Boolean;
 begin
   Result := FPending;
+end;
+
+class function TQ3VideoRestart.IsFolderName(const AGame: string): Boolean;
+begin
+  Result := (Pos('..', AGame) = 0) and (Pos('/', AGame) = 0) and (Pos('\', AGame) = 0) and (Pos(':', AGame) = 0) and
+    (AGame <> '.');
+end;
+
+function TQ3VideoRestart.FollowServerGame(const AGame: string): Boolean;
+begin
+  Result := False;
+  if SameGame(AGame, FSettings.CurrentGame) then
+    Exit;
+  if not IsFolderName(AGame) then
+  begin
+    Say(Format(SRefusedGame, [AGame]));
+    Exit;
+  end;
+  if not Assigned(FSettings.Registry) or not Assigned(FSettings.GameFolder) or
+    not FSettings.GameFolder.CanChange(AGame) then
+  begin
+    Say(Format(SCannotFollow, [AGame, FSettings.CurrentGame]));
+    Exit;
+  end;
+  if Assigned(FSettings.Sound) then
+    FSettings.Sound.BeginLevel;
+  FSettings.Registry.Shutdown([TQ3RestartStage.Ui, TQ3RestartStage.ClientGame, TQ3RestartStage.Renderer]);
+  if Assigned(FSettings.Paks) then
+    FSettings.Paks.ClearReferences(Q3_PAK_UI_REF or Q3_PAK_CGAME_REF);
+  Result := FSettings.GameFolder.Change(AGame);
+  FSettings.CurrentGame := FSettings.GameFolder.CurrentGame;
+  FSettings.Registry.Startup([TQ3RestartStage.Renderer, TQ3RestartStage.Ui]);
 end;
 
 procedure TQ3VideoRestart.Frame;

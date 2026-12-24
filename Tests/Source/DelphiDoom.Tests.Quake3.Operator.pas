@@ -64,6 +64,22 @@ type
     procedure KickPerNomeDovrebbeCacciareIlBot;
     [Test]
     procedure StatusDovrebbeElencareIlBotColSuoNome;
+    [Test]
+    procedure SectorlistDovrebbeElencareI64SettoriConLeEntitaDelLivello;
+    [Test]
+    procedure SectorlistSenzaLivelloDovrebbeDareSettoriVuoti;
+    [Test]
+    procedure KillserverDovrebbeSpegnereIlGiocoELasciareRipartireConMap;
+    [Test]
+    procedure KillserverDaRconDovrebbeSpegnereIlServerDiUnAltroProgramma;
+    [Test]
+    procedure KillserverSenzaGiocoNonDovrebbeFareNulla;
+    [Test]
+    procedure MapDiUnLivelloCheNonCENonDovrebbeCambiareLeVariabili;
+    [Test]
+    procedure ClientkickConUnNumeroEnormeNonDovrebbeCacciareLoSlotZero;
+    [Test]
+    procedure RconConLaPortaZeroDovrebbeUsareQuellaDelServer;
   end;
 
 implementation
@@ -71,7 +87,8 @@ implementation
 uses
   System.IOUtils, DelphiDoom.Clock.ManualClock, DelphiDoom.Quake3.Clock.Adapter, DelphiDoom.Quake3.Types,
   DelphiDoom.Quake3.CommandLine, DelphiDoom.Quake3.Factory, DelphiDoom.Quake3.DummyClient,
-  DelphiDoom.Q3Host.ServerSnapshots, DelphiDoom.Tests.Shared.Files, DelphiDoom.Tests.Shared.Skip;
+  DelphiDoom.Q3Host.ServerSnapshots, DelphiDoom.Console.Q3.Intf, DelphiDoom.Tests.Shared.Files,
+  DelphiDoom.Tests.Shared.Skip;
 
 procedure TTestQ3Operator.Setup;
 begin
@@ -294,6 +311,106 @@ begin
   Console(FServer, 'status');
   Assert.Contains(FServerOutput.ToString, 'Sarge           ');
   Assert.Contains(FServerOutput.ToString, ' bot ');
+end;
+
+procedure TTestQ3Operator.SectorlistDovrebbeElencareI64SettoriConLeEntitaDelLivello;
+var
+  LCounts: TArray<Integer>;
+  LSector, LTotal: Integer;
+begin
+  CreateServer;
+  FServerOutput.Clear;
+  Console(FServer, 'sectorlist');
+  Assert.Contains(FServerOutput.ToString, 'sector 0: ');
+  Assert.Contains(FServerOutput.ToString, 'sector 63: 0 entities');
+  LCounts := FServer.Parts.Server.SectorEntityCounts;
+  Assert.AreEqual<Integer>(64, Length(LCounts));
+  LTotal := 0;
+  for LSector := 0 to High(LCounts) do
+    Inc(LTotal, LCounts[LSector]);
+  // the items and the triggers of oa_dm1 are linked
+  Assert.IsTrue(LTotal > 0);
+end;
+
+procedure TTestQ3Operator.SectorlistSenzaLivelloDovrebbeDareSettoriVuoti;
+begin
+  FServer := CreateProgram(['-noclient'], FServerOutput, 1);
+  Console(FServer, 'sectorlist');
+  Assert.Contains(FServerOutput.ToString, 'sector 0: 0 entities');
+  Assert.Contains(FServerOutput.ToString, 'sector 63: 0 entities');
+end;
+
+procedure TTestQ3Operator.KillserverDovrebbeSpegnereIlGiocoELasciareRipartireConMap;
+begin
+  CreateServer;
+  Console(FServer, 'killserver');
+  Assert.IsFalse(FServer.Parts.Server.IsRunning, FServerOutput.ToString);
+  Assert.IsFalse(FServer.Parts.Commands.QuitRequested);
+  Console(FServer, 'map oa_dm1');
+  Assert.IsTrue(FServer.Parts.Server.IsRunning, FServerOutput.ToString);
+end;
+
+procedure TTestQ3Operator.KillserverDaRconDovrebbeSpegnereIlServerDiUnAltroProgramma;
+begin
+  CreateServer;
+  CreateClient(['+set', 'rconPassword', 'segreto', '+set', 'rconAddress', '10.0.0.1']);
+  Console(FClient, 'rcon killserver');
+  Assert.IsFalse(FServer.Parts.Server.IsRunning, FServerOutput.ToString);
+  // SV_PacketEvent is called only while the server runs: no "rcon" starts it again, the console of the server does
+  Step(20);
+  Console(FClient, 'rcon map oa_dm1');
+  Assert.IsFalse(FServer.Parts.Server.IsRunning, FServerOutput.ToString);
+  Console(FServer, 'map oa_dm1');
+  Step(20);
+  Console(FClient, 'rcon status');
+  Assert.Contains(FClientOutput.ToString, 'map: oa_dm1');
+end;
+
+procedure TTestQ3Operator.KillserverSenzaGiocoNonDovrebbeFareNulla;
+var
+  LServer: TObject;
+begin
+  FServer := CreateProgram(['-noclient'], FServerOutput, 1);
+  LServer := FServer.Parts.Server;
+  Console(FServer, 'killserver');
+  Assert.IsTrue(LServer = FServer.Parts.Server);
+end;
+
+procedure TTestQ3Operator.MapDiUnLivelloCheNonCENonDovrebbeCambiareLeVariabili;
+var
+  LCVars: IQ3CVarSystem;
+begin
+  CreateServer;
+  LCVars := FServer.Parts.Console.CVars;
+  LCVars.SetValueText('g_doWarmup', '1');
+  // latched: it waits for the next level, unless "spmap" writes its 8 over it
+  Console(FServer, 'set sv_maxclients 5');
+  Console(FServer, 'spmap niente');
+  Assert.Contains(FServerOutput.ToString, 'Can''t find map maps/niente.bsp');
+  Assert.AreEqual('0', string(LCVars.VariableString('g_gametype')));
+  Assert.AreEqual('1', string(LCVars.VariableString('g_doWarmup')));
+  Console(FServer, 'map oa_dm1');
+  Assert.AreEqual('0', string(LCVars.VariableString('g_gametype')));
+  Assert.AreEqual<Integer>(5, LCVars.VariableIntegerValue('sv_maxclients'));
+end;
+
+procedure TTestQ3Operator.ClientkickConUnNumeroEnormeNonDovrebbeCacciareLoSlotZero;
+begin
+  FServer := CreateProgram(['-noclient', '+set', 'g_gametype', '0', '+map', 'oa_dm1'], FServerOutput, 1);
+  Step(5);
+  AddBot('Sarge');
+  Assert.AreEqual(0, BotSlot);
+  Console(FServer, 'clientkick 99999999999');
+  Assert.AreEqual(0, BotSlot, FServerOutput.ToString);
+  Assert.Contains(FServerOutput.ToString, 'Bad client slot: -1');
+end;
+
+procedure TTestQ3Operator.RconConLaPortaZeroDovrebbeUsareQuellaDelServer;
+begin
+  CreateServer;
+  CreateClient(['+set', 'rconPassword', 'segreto', '+set', 'rconAddress', '10.0.0.1:0']);
+  Console(FClient, 'rcon status');
+  Assert.Contains(FClientOutput.ToString, 'map: oa_dm1');
 end;
 
 end.

@@ -49,6 +49,8 @@ type
     function Client(ASlot: Integer): TQ3AdminClient;
     /// <summary>Cvar_InfoString of the variables of the server with the flag</summary>
     function InfoString(ABit: Integer): AnsiString;
+    /// <summary>The entities in each sector of the world tree (sv_worldSectors)</summary>
+    function SectorEntityCounts: TArray<Integer>;
     /// <summary>SV_DropClient with "was kicked"; the zombie times out from now</summary>
     procedure Kick(ASlot: Integer);
     /// <summary>SV_SendServerCommand to everybody</summary>

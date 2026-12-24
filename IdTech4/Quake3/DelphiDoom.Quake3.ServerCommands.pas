@@ -22,7 +22,7 @@ uses
 type
   /// <summary>
   ///   The commands a server needs: map, devmap, spmap, spdevmap, map_restart, kick, clientkick, status, serverinfo,
-  ///   systeminfo, dumpuser, heartbeat, quit and, on a dedicated server, say. "addbot" and the other commands of the
+  ///   systeminfo, dumpuser, sectorlist, killserver, heartbeat, quit and, on a dedicated server, say. "addbot" and the other commands of the
   ///   game are not here: they reach qagame as GAME_CONSOLE_COMMAND when nobody else takes the line.
   ///   The commands are methods because the registry takes a procedure of object
   /// </summary>
@@ -38,6 +38,7 @@ type
     FOnQuit: TProc;
     FOperator: TQ3OperatorCommands;
     FDedicated: Boolean;
+    FKillRequested: Boolean;
   public
     /// <summary>
     ///   The commands are registered at once; AOnQuit is called by "quit" (it may be nil). ADedicated registers "say"
@@ -61,6 +62,13 @@ type
     procedure Quit;
     /// <summary>SV_Heartbeat_f: the next frame sends a heartbeat to the masters (nothing without a resolver)</summary>
     procedure Heartbeat;
+    /// <summary>
+    ///   SV_KillServer_f: the game is shut down by the program out of this command (it may be the command of a
+    ///   datagram of "rcon", or a command of the server that goes away with it); nothing when no game runs
+    /// </summary>
+    procedure KillServer;
+    /// <summary>True, once, after a "killserver"</summary>
+    function TakeKillRequest: Boolean;
     /// <summary>True once "quit" has run</summary>
     property QuitRequested: Boolean read FQuitRequested;
     /// <summary>True when a "map" command without a running game named a level that is not in the game files</summary>
@@ -109,6 +117,8 @@ begin
     FRegistry.AddCommand('say', FOperator.Say);
   FRegistry.AddCommand('quit', Quit);
   FRegistry.AddCommand('heartbeat', Heartbeat);
+  FRegistry.AddCommand('sectorlist', FOperator.SectorList);
+  FRegistry.AddCommand('killserver', KillServer);
 end;
 
 destructor TQ3ServerCommands.Destroy;
@@ -128,6 +138,8 @@ begin
     FRegistry.RemoveCommand('say');
   FRegistry.RemoveCommand('quit');
   FRegistry.RemoveCommand('heartbeat');
+  FRegistry.RemoveCommand('sectorlist');
+  FRegistry.RemoveCommand('killserver');
   FOperator.Free;
   inherited Destroy;
 end;
@@ -144,6 +156,12 @@ begin
   end;
   LCommand := AnsiString(LowerCase(string(FArguments.Argv(0))));
   LName := FArguments.Argv(1);
+  // SV_Map_f: the level must exist before any variable changes
+  if not FServer.CheckMap(LName) then
+  begin
+    FMapFailed := FMapFailed or not FServer.IsRunning;
+    Exit;
+  end;
   // force latched values to get set
   FCVars.Get('g_gametype', '0', Q3_CVAR_SERVERINFO or Q3_CVAR_USERINFO or Q3_CVAR_LATCH);
   LSinglePlayer := Copy(LCommand, 1, 2) = 'sp';
@@ -194,6 +212,18 @@ end;
 procedure TQ3ServerCommands.Heartbeat;
 begin
   FServer.RequestHeartbeat;
+end;
+
+procedure TQ3ServerCommands.KillServer;
+begin
+  if FServer.IsRunning then
+    FKillRequested := True;
+end;
+
+function TQ3ServerCommands.TakeKillRequest: Boolean;
+begin
+  Result := FKillRequested;
+  FKillRequested := False;
 end;
 
 procedure TQ3ServerCommands.Quit;

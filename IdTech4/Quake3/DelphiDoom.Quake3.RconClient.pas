@@ -15,13 +15,16 @@ unit DelphiDoom.Quake3.RconClient;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Net.Datagram.Types, DelphiDoom.Net.Datagram.Intf, DelphiDoom.Console.Q3.Intf,
-  DelphiDoom.Q3Host.Intf;
+  System.SysUtils, DelphiDoom.Net.Datagram.Types, DelphiDoom.Net.Datagram.Intf, DelphiDoom.Net.Datagram6.Intf,
+  DelphiDoom.Console.Q3.Intf, DelphiDoom.Q3Host.Intf, DelphiDoom.Net.Q3.AddressEx.Types,
+  DelphiDoom.Quake3.Net.ServerNameResolver;
 
 type
-  /// <summary>What "rcon" works with; only SendToServer may be missing</summary>
+  /// <summary>What "rcon" works with; only Udp6 and SendToServer may be missing</summary>
   TQ3RconClientSettings = record
     Udp: INetUdp;
+    /// <summary>The IPv6 network; nil: an IPv6 "rconAddress" is a bad address</summary>
+    Udp6: INetUdp6;
     /// <summary>The arguments of the console the command is registered on</summary>
     Arguments: IQ3CommandArguments;
     /// <summary>The console that holds "rconPassword" and "rconAddress"</summary>
@@ -46,12 +49,17 @@ type
     var
       FSettings: TQ3RconClientSettings;
       FSocket: INetDatagramSocket;
+      FSocket6: INetDatagramSocket6;
+      FResolver: TQ3ServerNameResolver;
     function Message: TBytes;
     procedure SendToAddress(const AData: TBytes);
+    procedure SendTo(const AAddress: TQ3NetAddressEx; const AData: TBytes);
     procedure PrintAnswer(const AData: TBytes);
   public
     /// <summary>EArgumentNilException when something of the settings is missing</summary>
     constructor Create(const ASettings: TQ3RconClientSettings);
+    /// <summary>Frees the resolver of the address</summary>
+    destructor Destroy; override;
     /// <summary>Adds "rcon" and its variables</summary>
     procedure Register(const ACommands: IQ3CommandRegistry);
     /// <summary>The command "rcon"</summary>
@@ -63,7 +71,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Net.Transport.Types, DelphiDoom.Console.Q3.Types;
+  DelphiDoom.Net.Transport.Types, DelphiDoom.Net.Datagram6.Types, DelphiDoom.Console.Q3.Types;
 
 resourcestring
   SNoAddress = 'You must either be connected,'#10'or set the ''rconAddress'' cvar'#10'to issue rcon commands';
@@ -79,8 +87,15 @@ begin
     not Assigned(ASettings.Print) then
     raise EArgumentNilException.Create('ASettings');
   FSettings := ASettings;
+  FResolver := TQ3ServerNameResolver.Create(FSettings.Udp, FSettings.Udp6);
   FSettings.CVars.Get('rconPassword', '', Q3_CVAR_TEMP);
   FSettings.CVars.Get('rconAddress', '', 0);
+end;
+
+destructor TQ3RconClient.Destroy;
+begin
+  FResolver.Free;
+  inherited Destroy;
 end;
 
 procedure TQ3RconClient.Register(const ACommands: IQ3CommandRegistry);
@@ -116,37 +131,55 @@ end;
 
 procedure TQ3RconClient.SendToAddress(const AData: TBytes);
 var
-  LHost: string;
-  LColon, LPort: Integer;
-  LAddress: TNetDatagramAddress;
+  LText: string;
+  LAddress: TQ3NetAddressEx;
 begin
-  LHost := string(FSettings.CVars.VariableString('rconAddress'));
-  if LHost = '' then
+  LText := string(FSettings.CVars.VariableString('rconAddress'));
+  if LText = '' then
   begin
     FSettings.Print.Print(AnsiString(SNoAddress + #10));
     Exit;
   end;
-  LPort := PORT_SERVER;
-  LColon := Pos(':', LHost);
-  if LColon > 0 then
-  begin
-    LPort := StrToIntDef(Copy(LHost, LColon + 1, MaxInt), PORT_SERVER);
-    LHost := Copy(LHost, 1, LColon - 1);
-  end;
-  if not FSettings.Udp.Resolve(LHost, LAddress) then
+  // NET_StringToAdr: "host[:port]", an IPv6 number also as "[address]:port"
+  if not FResolver.TryResolve(LText, LAddress) then
   begin
     FSettings.Print.Print(AnsiString(SBadServerAddress + #10));
     Exit;
   end;
-  LAddress.Port := Word(LPort);
+  // CL_Rcon_f: a port 0 is PORT_SERVER
+  if LAddress.Port = 0 then
+    LAddress.Port := PORT_SERVER;
   try
-    if not Assigned(FSocket) then
-      FSocket := FSettings.Udp.Open(TNetDatagramAddress.AnyHost(0));
-    FSocket.Send(LAddress, AData);
+    SendTo(LAddress, AData);
   except
     on E: ENetException do
       FSettings.Print.Print(AnsiString(E.Message + #10));
   end;
+end;
+
+// one socket for each family, opened at the first command that needs it
+procedure TQ3RconClient.SendTo(const AAddress: TQ3NetAddressEx; const AData: TBytes);
+var
+  LAddress: TNetDatagramAddress;
+  LAddress6: TNetDatagramAddress6;
+begin
+  if AAddress.AddressType = Ord(naxIp6) then
+  begin
+    if not Assigned(FSocket6) then
+      FSocket6 := FSettings.Udp6.Open(TNetDatagramAddress6.AnyHost(0));
+    LAddress6 := Default(TNetDatagramAddress6);
+    Move(AAddress.Ip6[0], LAddress6.Ip[0], SizeOf(AAddress.Ip6));
+    LAddress6.ScopeId := AAddress.ScopeId;
+    LAddress6.Port := AAddress.Port;
+    FSocket6.Send(LAddress6, AData);
+    Exit;
+  end;
+  if not Assigned(FSocket) then
+    FSocket := FSettings.Udp.Open(TNetDatagramAddress.AnyHost(0));
+  LAddress := Default(TNetDatagramAddress);
+  Move(AAddress.Ip[0], LAddress.Ip[0], SizeOf(AAddress.Ip));
+  LAddress.Port := AAddress.Port;
+  FSocket.Send(LAddress, AData);
 end;
 
 // MSG_ReadString: up to the end of string; "%" and the characters over 127 become "."
@@ -174,12 +207,13 @@ end;
 procedure TQ3RconClient.Frame;
 var
   LFrom: TNetDatagramAddress;
+  LFrom6: TNetDatagramAddress6;
   LData: TBytes;
 begin
-  if not Assigned(FSocket) then
-    Exit;
   try
-    while FSocket.Receive(LFrom, LData) do
+    while Assigned(FSocket) and FSocket.Receive(LFrom, LData) do
+      PrintAnswer(LData);
+    while Assigned(FSocket6) and FSocket6.Receive(LFrom6, LData) do
       PrintAnswer(LData);
   except
     on E: ENetException do

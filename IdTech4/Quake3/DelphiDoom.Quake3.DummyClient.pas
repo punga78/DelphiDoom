@@ -98,6 +98,7 @@ type
       FPakGamestate: Integer;
       FDownloads: IQ3ClientDownloads;
       FFileSystemRestarter: IQ3FileSystemRestarter;
+      FOnSystemInfo: TProc<AnsiString>;
     procedure AddPureChecksums;
     function HasServer: Boolean;
     procedure SetDownloads(const ADownloads: IQ3ClientDownloads);
@@ -182,6 +183,11 @@ type
     ///   first
     /// </summary>
     property FileSystemRestarter: IQ3FileSystemRestarter read FFileSystemRestarter write FFileSystemRestarter;
+    /// <summary>
+    ///   CL_SystemInfoChanged, the part about the variables: called with the systeminfo of every gamestate, before
+    ///   FS_ConditionalRestart; the program follows the fs_game of a server with it. nil (the default): nothing
+    /// </summary>
+    property OnSystemInfo: TProc<AnsiString> read FOnSystemInfo write FOnSystemInfo;
     /// <summary>CL_ResetPureClientAtServer: "vdr" to the server; nothing in a demo or without a connection</summary>
     procedure ResetPureAtServer;
     /// <summary>
@@ -503,6 +509,9 @@ begin
   // CL_SystemInfoChanged: the paks of the server limit the search list from now on
   if Assigned(FPure) then
     FPure.SystemInfoChanged(AnsiString(FState.ConfigString(1)));
+  // CL_SystemInfoChanged: the variables of the server, fs_game among them
+  if Assigned(FOnSystemInfo) then
+    FOnSystemInfo(AnsiString(FState.ConfigString(1)));
   // FS_ConditionalRestart: the new feed starts the file system again, with the paks in the order of the server
   if Assigned(FFileSystemRestarter) then
     FFileSystemRestarter.ConditionalRestart(FState.ChecksumFeed)

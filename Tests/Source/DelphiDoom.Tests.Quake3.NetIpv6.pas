@@ -73,6 +73,10 @@ type
     procedure ConnectPerNomeSoloIpv6DovrebbeGiocareSulSocketIpv6;
     [Test]
     procedure UnMasterIpv6DovrebbeRicevereIlBattitoDelServer;
+    [Test]
+    procedure RconConUnIndirizzoIpv6DovrebbeEseguireIlComandoERispondere;
+    [Test]
+    procedure RconConUnIndirizzoIpv6SenzaReteIpv6DovrebbeDirloSenzaEseguire;
   end;
 
 implementation
@@ -458,6 +462,36 @@ begin
   Assert.IsTrue(LMaster.Receive(LFrom, LData));
   Assert.IsTrue(LMaster.Receive(LFrom, LData));
   Assert.IsFalse(LMaster.Receive(LFrom, LData), 'niente altro');
+end;
+
+procedure TTestQ3NetIpv6.RconConUnIndirizzoIpv6DovrebbeEseguireIlComandoERispondere;
+begin
+  CreateServer(Machine6('::1', 0));
+  FServer.Parts.Console.Buffer.AddText('set rconPassword segreto'#10);
+  FClient6 := CreateProgram(['+set', 'rconPassword', 'segreto', '+set', 'rconAddress', '[::1]:27960'], FClient6Output,
+    3, Machine6('fe80::2', 7));
+  // past the half second in which the first "rcon" is ignored
+  Step(20);
+  FClient6.Parts.Console.Buffer.AddText('rcon sv_hostname "da ipv6"'#10);
+  // a second "rcon" within half a second is ignored
+  Step(20);
+  FClient6.Parts.Console.Buffer.AddText('rcon status'#10);
+  Step(15);
+  Assert.AreEqual('da ipv6', string(FServer.Parts.Server.CVarString('sv_hostname')), FServerOutput.ToString);
+  Assert.Contains(FServerOutput.ToString, 'Rcon from [fe80::2%7]:');
+  Assert.Contains(FClient6Output.ToString, 'map: oa_dm1');
+end;
+
+procedure TTestQ3NetIpv6.RconConUnIndirizzoIpv6SenzaReteIpv6DovrebbeDirloSenzaEseguire;
+begin
+  CreateServer(Machine6('::1', 0));
+  FClient4 := CreateProgram(['+set', 'rconPassword', 'segreto', '+set', 'rconAddress', '[::1]:27960'], FClient4Output,
+    2, nil);
+  Step(20);
+  FClient4.Parts.Console.Buffer.AddText('rcon status'#10);
+  Step(5);
+  Assert.Contains(FClient4Output.ToString, 'Bad server address');
+  Assert.DoesNotContain(FServerOutput.ToString, 'Rcon from');
 end;
 
 end.

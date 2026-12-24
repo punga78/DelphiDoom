@@ -272,6 +272,8 @@ type
     ///   "devmap" drops them and turns the cheats on
     /// </summary>
     function Map(const AMapName: AnsiString; AKillBots: Boolean = False; ACheats: Boolean = False): Boolean;
+    /// <summary>False, with the line of SV_Map_f, when maps/AMapName.bsp cannot be read</summary>
+    function CheckMap(const AMapName: AnsiString): Boolean;
     /// <summary>
     ///   SV_Shutdown: the game ends (GAME_SHUTDOWN) and the server stops running. No final message goes to the
     ///   clients. A server that was shut down is freed: a new one runs the next game
@@ -316,6 +318,8 @@ type
     function FindClient(const AAddress: TQ3NetAddress; AQPort: Integer): Integer;
     /// <summary>NET_AdrToString: "a.b.c.d:port", "loopback", "bot", "[address]:port" for an IPv6 peer</summary>
     function AddressToText(const AAddress: TQ3NetAddress): AnsiString;
+    /// <summary>The entities in each sector of the world tree; all zero before the first level</summary>
+    function SectorEntityCounts: TArray<Integer>;
     /// <summary>Where the messages go (the server and its output refer to each other, so it is set after Create)</summary>
     procedure SetOutput(const AOutput: IQ3ServerOutput);
     /// <summary>The slots that are CS_CONNECTED or more (not the zombies)</summary>
@@ -606,6 +610,8 @@ begin
   LCVars.Get('sv_referencedPaks', '', Q3_CVAR_SYSTEMINFO or Q3_CVAR_ROM);
   LCVars.Get('sv_referencedPakNames', '', Q3_CVAR_SYSTEMINFO or Q3_CVAR_ROM);
   LCVars.Get('sv_privatePassword', '', Q3_CVAR_TEMP);
+  // FS_Startup (files.c): the game folder is in the systeminfo, and a client that joins moves to it
+  LCVars.Get('fs_game', '', Q3_CVAR_INIT or Q3_CVAR_SYSTEMINFO);
   // sv_rconPassword: empty, no command of "rcon" runs
   LCVars.Get('rconPassword', '', Q3_CVAR_TEMP);
   LCVars.Get('sv_fps', '20', Q3_CVAR_TEMP);
@@ -684,6 +690,13 @@ begin
   else
     Result := 'unknown';
   end;
+end;
+
+function TQ3Server.SectorEntityCounts: TArray<Integer>;
+begin
+  if Assigned(FWorld) then
+    Exit(FWorld.SectorEntityCounts);
+  SetLength(Result, TQ3GameWorld.AREA_NODES);
 end;
 
 function TQ3Server.AddressToText(const AAddress: TQ3NetAddress): AnsiString;
@@ -1050,16 +1063,20 @@ begin
 end;
 
 // SV_Map_f
-function TQ3Server.Map(const AMapName: AnsiString; AKillBots, ACheats: Boolean): Boolean;
+function TQ3Server.CheckMap(const AMapName: AnsiString): Boolean;
 var
   LBytes: TBytes;
 begin
-  // make sure the level exists before trying to change, so that a typo does not end the game
-  if not FSettings.Files.ReadFile('maps/' + string(AMapName) + '.bsp', LBytes) then
-  begin
+  Result := FSettings.Files.ReadFile('maps/' + string(AMapName) + '.bsp', LBytes);
+  if not Result then
     Print(AnsiString('Can''t find map maps/' + string(AMapName) + '.bsp'#10));
+end;
+
+function TQ3Server.Map(const AMapName: AnsiString; AKillBots, ACheats: Boolean): Boolean;
+begin
+  // make sure the level exists before trying to change, so that a typo does not end the game
+  if not CheckMap(AMapName) then
     Exit(False);
-  end;
   SpawnServer(AMapName, AKillBots);
   // set after the level is loaded, as in the C: the next frame puts it in the systeminfo
   if ACheats then

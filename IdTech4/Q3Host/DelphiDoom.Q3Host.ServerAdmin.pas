@@ -38,6 +38,8 @@ type
     function Client(ASlot: Integer): TQ3AdminClient;
     /// <summary>Cvar_InfoString</summary>
     function InfoString(ABit: Integer): AnsiString;
+    /// <summary>IQ3ServerAdmin.SectorEntityCounts</summary>
+    function SectorEntityCounts: TArray<Integer>;
     /// <summary>IQ3ServerAdmin.Kick</summary>
     procedure Kick(ASlot: Integer);
     /// <summary>IQ3ServerAdmin.Broadcast</summary>
@@ -105,6 +107,11 @@ begin
   Result.IsBot := FServer.ClientIsBot[ASlot];
   Result.IsHost := FServer.ClientIsLocal[ASlot];
   Result.Userinfo := FServer.ServerState.GetUserinfo(ASlot);
+end;
+
+function TQ3ServerAdmin.SectorEntityCounts: TArray<Integer>;
+begin
+  Result := FServer.SectorEntityCounts;
 end;
 
 procedure TQ3ServerAdmin.Kick(ASlot: Integer);

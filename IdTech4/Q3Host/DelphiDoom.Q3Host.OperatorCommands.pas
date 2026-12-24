@@ -58,6 +58,8 @@ type
     procedure ClientKick;
     /// <summary>"say text": a chat line of the console to everybody</summary>
     procedure Say;
+    /// <summary>"sectorlist": how many entities each sector of the world tree holds</summary>
+    procedure SectorList;
     /// <summary>"serverinfo"</summary>
     procedure ServerInfo;
     /// <summary>"systeminfo"</summary>
@@ -189,7 +191,10 @@ begin
       Text(AnsiString(Format(string(SBadSlotNumber), [string(LText)])));
       Exit(False);
     end;
-  ASlot := StrToIntDef(string(LText), 0);
+  // an empty argument is 0 as atoi; a number that does not fit an integer is no slot
+  ASlot := 0;
+  if LText <> '' then
+    ASlot := StrToIntDef(string(LText), -1);
   if (ASlot < 0) or (ASlot >= FServer.MaxClients) then
   begin
     Text(AnsiString(Format(string(SBadClientSlot), [ASlot])));
@@ -298,6 +303,17 @@ begin
       PrintStatusLine(LIndex, LClient);
   end;
   Text(#10);
+end;
+
+// SV_SectorList_f (sv_world.c): all the nodes, also the ones the tree of the level does not use
+procedure TQ3OperatorCommands.SectorList;
+var
+  LCounts: TArray<Integer>;
+  LSector: Integer;
+begin
+  LCounts := FServer.SectorEntityCounts;
+  for LSector := 0 to High(LCounts) do
+    Text(AnsiString(Format('sector %d: %d entities'#10, [LSector, LCounts[LSector]])));
 end;
 
 procedure TQ3OperatorCommands.Say;
