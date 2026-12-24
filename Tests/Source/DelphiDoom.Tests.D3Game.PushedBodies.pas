@@ -71,6 +71,12 @@ type
     /// <summary>A moveable item with <c>gib</c> that blocks a push gibs (EV_Gib) and goes</summary>
     [Test]
     procedure LOggettoMobileConGibDovrebbeAndarsene;
+    /// <summary>
+    ///   The gib of a moveable item with <c>smoke_gib</c> draws the number of EmitSmoke (the puff is not emitted);
+    ///   without the key it draws nothing
+    /// </summary>
+    [Test]
+    procedure IlGibConFumoDovrebbeEstrarreUnNumero;
   end;
 
 implementation
@@ -377,6 +383,31 @@ begin
   FRig.Frames(2);
   Assert.IsNull(FRig.Game.FindEntity('i1'), 'the item gibbed and went');
   Assert.IsNotNull(FRig.Game.FindEntity('i2'));
+end;
+
+procedure TTestD3GamePushedBodies.IlGibConFumoDovrebbeEstrarreUnNumero;
+const
+  SEED = 1234;
+var
+  LWorld: ID3PushWorld;
+  LFirst, LSecond, LAfterSmoke, LAfterPlain: Single;
+begin
+  Load(PointText('item_moveable', 'i1', '0 200 40', '"model" "' + SModel + '"'#10'"gib" "1"'#10 +
+    '"smoke_gib" "smoke_test"'#10) + PointText('item_moveable', 'i2', '0 260 40', '"model" "' + SModel + '"'#10 +
+    '"gib" "1"'#10));
+  LWorld := TD3GamePushWorld.Create(FRig.Game, FRig.Game);
+  FRig.Game.SetRandomSeed(SEED);
+  LFirst := FRig.Game.CRandomFloat;
+  LSecond := FRig.Game.CRandomFloat;
+
+  FRig.Game.SetRandomSeed(SEED);
+  LWorld.Gib(Find('i1'));
+  LAfterSmoke := FRig.Game.CRandomFloat;
+  FRig.Game.SetRandomSeed(SEED);
+  LWorld.Gib(Find('i2'));
+  LAfterPlain := FRig.Game.CRandomFloat;
+  Assert.AreEqual(Double(LSecond), Double(LAfterSmoke), 0.0, 'one number drawn by the smoke');
+  Assert.AreEqual(Double(LFirst), Double(LAfterPlain), 0.0, 'nothing drawn without smoke_gib');
 end;
 
 initialization

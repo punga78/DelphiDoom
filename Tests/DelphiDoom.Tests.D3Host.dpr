@@ -416,6 +416,7 @@ uses
   DelphiDoom.Tests.D3Game.PushBodyScenario in 'Source\DelphiDoom.Tests.D3Game.PushBodyScenario.pas',
   DelphiDoom.Tests.D3Game.PushBodyParity in 'Source\DelphiDoom.Tests.D3Game.PushBodyParity.pas',
   DelphiDoom.Tests.D3Game.PushedBodies in 'Source\DelphiDoom.Tests.D3Game.PushedBodies.pas',
+  DelphiDoom.Tests.D3Game.UndergroundMovers in 'Source\DelphiDoom.Tests.D3Game.UndergroundMovers.pas',
   DelphiDoom.Tests.D3Game.MarsCityPlayerHit in 'Source\DelphiDoom.Tests.D3Game.MarsCityPlayerHit.pas',
   DelphiDoom.Tests.D3Game.MarsCityModels in 'Source\DelphiDoom.Tests.D3Game.MarsCityModels.pas',
   DelphiDoom.Tests.D3Game.MarsCityWeapon in 'Source\DelphiDoom.Tests.D3Game.MarsCityWeapon.pas',

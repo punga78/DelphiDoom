@@ -4,7 +4,8 @@
 {                                                                              }
 {  Port of Doom 3 (id Software): game\Item.h, Item.cpp (idMoveableItem: Spawn, }
 {  Think, Pickup, Event_DropToFloor, Event_Gib, Gib). Not ported: the smoke    }
-{  trail and the smoke puff of the gib (no particles), DropItem and DropItems  }
+{  trail and the smoke puff of the gib (no particles; the number it draws is   }
+{  drawn), DropItem and DropItems                                              }
 {  (nothing drops items yet), Save, Restore and the snapshots.                 }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
@@ -91,6 +92,8 @@ const
   SItemClass = 'idItem';
   SDropToFloor = '<dropToFloor>';
   SGib = 'gib';
+  // the smoke puff of idMoveableItem::Gib
+  SSmokeGibKey = 'smoke_gib';
   SNoCollisionModel = 'idMoveableItem ''%s'': cannot load collision model %s' + #10;
   SNoSmoke = 'idMoveableItem ''%s'': the smoke trail ''%s'' is not ported';
 
@@ -292,9 +295,13 @@ end;
 
 procedure TD3MoveableItem.EventGib;
 begin
-  // the smoke puff is not ported
-  if Assigned(Game) then
-    PostEventMS(Game.GetEvents.Remove, 0);
+  if not Assigned(Game) then
+    Exit;
+  // the smoke puff is not emitted; the number of EmitSmoke is drawn all the same (part of the sequence of the game)
+  if Length(SpawnArgs.GetString(SSmokeGibKey)) > 0 then
+    Game.CRandomFloat;
+  // remove the entity
+  PostEventMS(Game.GetEvents.Remove, 0);
 end;
 
 end.
