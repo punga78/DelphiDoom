@@ -98,7 +98,7 @@ begin
   FList.OnMousePress(SoldiersPress);
   LElement := Default(TXcomInterfaceElement);
   LInterface := Host.Resources.GetInterface('craftArmor');
-  if LInterface <> nil then
+  if Assigned(LInterface) then
     LInterface.TryGetElement('otherCraft', LElement);
   LOtherCraftColor := Byte(LElement.Color);
   LRow := 0;
@@ -155,7 +155,7 @@ begin
   begin
     LSave := TXcomStrategy.SavedGame(Host);
     LArmor := TXcomStrategy.Ruleset(Host).Armors.Find(LSave.LastSelectedArmor);
-    if LArmor = nil then
+    if not Assigned(LArmor) then
       Exit;
     LAllowed := Length(LArmor.Units) = 0;
     for LUnit in LArmor.Units do

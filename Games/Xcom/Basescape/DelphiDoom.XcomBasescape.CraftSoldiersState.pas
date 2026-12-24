@@ -254,7 +254,7 @@ begin
   Add(FCbxSortBy, 'button', 'craftSoldiers');
   LElement := Default(TXcomInterfaceElement);
   LInterface := Host.Resources.GetInterface('craftSoldiers');
-  if LInterface <> nil then
+  if Assigned(LInterface) then
     LInterface.TryGetElement('otherCraft', LElement);
   FOtherCraftColor := Byte(LElement.Color);
   CenterAllSurfaces;

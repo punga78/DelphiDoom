@@ -103,7 +103,7 @@ end;
 function TXcomLineWidget.LayersOf(ATarget: TXcomSurface): IXcomDetailLayers;
 begin
   Result := nil;
-  if (FLineCount = 0) or (not Visible) or Hidden or (not Assigned(FHost)) or (FHost.Screen = nil)
+  if (FLineCount = 0) or (not Visible) or Hidden or (not Assigned(FHost)) or (not Assigned(FHost.Screen()))
     or (ATarget <> FHost.Screen.GetSurface) then
     Exit;
   Result := FHost.Screen.DetailLayers;

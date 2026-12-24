@@ -77,7 +77,7 @@ var
   LBytes: TBytes;
 begin
   Result := nil;
-  if (FResources = nil) or (ARule.Name = '') then
+  if (not Assigned(FResources)) or (ARule.Name = '') then
     Exit;
   LBytes := FResources.SoundFile(LowerCase(ARule.Name) + FExtension);
   if (Length(LBytes) = 0) or not FDecoder.Accepts(LBytes) then

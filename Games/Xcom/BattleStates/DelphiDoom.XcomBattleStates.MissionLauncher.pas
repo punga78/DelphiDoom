@@ -70,12 +70,15 @@ begin
 end;
 
 function TXcomMissionLauncher.Describe(const AError: Exception): string;
+var
+  LAddress: Pointer;
 begin
+  LAddress := ExceptAddr;
   Result := AError.Message;
   // a defect of the program, not a mission that the rules cannot make: the address in the terms of the .map of the
   // executable (the image can be relocated) says where
-  if (AError is EAccessViolation) and (ExceptAddr <> nil) then
-    Result := Result + ' [map ' + IntToHex(NativeUInt(ExceptAddr) - NativeUInt(HInstance) + $400000, 8) + ']';
+  if (AError is EAccessViolation) and Assigned(LAddress) then
+    Result := Result + ' [map ' + IntToHex(NativeUInt(LAddress) - NativeUInt(HInstance) + $400000, 8) + ']';
 end;
 
 procedure TXcomMissionLauncher.BeginMission(const ARequest: TXcomMissionRequest);

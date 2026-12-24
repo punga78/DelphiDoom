@@ -50,7 +50,7 @@ end;
 
 procedure TXcomOptionsAuditLog.Report(const AReason, AMessage: string);
 begin
-  if FTrace <> nil then
+  if Assigned(FTrace) then
     FTrace.Write('OPTIONS', Format('%s pid=%d [%s] %s', [FNow(), FProcessId, AReason, AMessage]));
 end;
 
@@ -59,9 +59,9 @@ var
   LLine: string;
 begin
   LLine := Format('%s pid=%d %s', [FNow(), FProcessId, AMessage]);
-  if FWarnings <> nil then
+  if Assigned(FWarnings) then
     FWarnings.Write('WARN', LLine);
-  if FTrace <> nil then
+  if Assigned(FTrace) then
     FTrace.Write('OPTIONS', LLine);
 end;
 

@@ -141,7 +141,7 @@ begin
   inherited Init;
   if FOrigin = ooBattlescape then
     TXcomBattlescapeTheme.Apply(Self);
-  if Host.SaveCatalog <> nil then
+  if Assigned(Host.SaveCatalog()) then
     FSaves := Host.SaveCatalog.List(Host.Language, FAutoQuick)
   else
     FSaves := nil;
@@ -171,27 +171,27 @@ var
   LInner: Integer;
   LItem: TXcomSaveInfo;
 
-  // A goes before B: the reserved slots first, then by the key of the order (a stable insertion sort)
-  function Before(const A, B: TXcomSaveInfo): Boolean;
+  // ALeft goes before ARight: the reserved slots first, then by the key of the order (a stable insertion sort)
+  function Before(const ALeft, ARight: TXcomSaveInfo): Boolean;
   begin
-    if A.Reserved <> B.Reserved then
-      Exit(A.Reserved);
+    if ALeft.Reserved <> ARight.Reserved then
+      Exit(ALeft.Reserved);
     case AOrder of
       SORT_NAME_ASC:
-        Result := Host.SaveCatalog.NameBefore(A.DisplayName, B.DisplayName);
+        Result := Host.SaveCatalog.NameBefore(ALeft.DisplayName, ARight.DisplayName);
       SORT_NAME_DESC:
-        Result := Host.SaveCatalog.NameBefore(B.DisplayName, A.DisplayName);
+        Result := Host.SaveCatalog.NameBefore(ARight.DisplayName, ALeft.DisplayName);
       SORT_DATE_ASC:
-        Result := A.Timestamp < B.Timestamp;
+        Result := ALeft.Timestamp < ARight.Timestamp;
       SORT_DATE_DESC:
-        Result := A.Timestamp > B.Timestamp;
+        Result := ALeft.Timestamp > ARight.Timestamp;
     else
       Result := False;
     end;
   end;
 
 begin
-  if (Host.SaveCatalog <> nil) and (Length(FSaves) > 1) then
+  if Assigned(Host.SaveCatalog()) and (Length(FSaves) > 1) then
     for LIndex := 1 to High(FSaves) do
     begin
       LItem := FSaves[LIndex];

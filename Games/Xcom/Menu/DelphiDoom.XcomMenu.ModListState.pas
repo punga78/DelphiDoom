@@ -125,7 +125,7 @@ begin
   FWindow.SetBackground(Host.Resources.GetSurface('BACK01.SCR'));
   FTxtMaster.SetText(Tr('STR_BASE_GAME'));
   // scan for masters
-  if Host.ModCatalog <> nil then
+  if Assigned(Host.ModCatalog()) then
   begin
     LMods := Host.Options.Mods;
     Host.ModCatalog.Refresh(LMods);
@@ -134,7 +134,8 @@ begin
   FCurrentMasterIndex := 0;
   for LSetting in Host.Options.Mods do
   begin
-    if (Host.ModCatalog = nil) or not Host.ModCatalog.TryGetInfo(LSetting.Id, LInfo) or not LInfo.IsMaster then
+    if (not Assigned(Host.ModCatalog())) or not Host.ModCatalog.TryGetInfo(LSetting.Id, LInfo) or
+      not LInfo.IsMaster then
       Continue;
     if LSetting.Active then
       FCurrentMasterId := LSetting.Id
@@ -260,7 +261,7 @@ begin
   // only show mods that work with the current master
   for LSetting in Host.Options.Mods do
   begin
-    if (Host.ModCatalog = nil) or not Host.ModCatalog.TryGetInfo(LSetting.Id, LInfo) then
+    if (not Assigned(Host.ModCatalog())) or not Host.ModCatalog.TryGetInfo(LSetting.Id, LInfo) then
       Continue;
     if LInfo.IsMaster or not LInfo.CanActivate(FCurrentMasterId) then
       Continue;
@@ -471,7 +472,7 @@ end;
 procedure TXcomModListState.OkClick(AAction: TXcomAction);
 begin
   // Options::save(); the game does not load its data again for the new mods (StartState): it goes back
-  if Host.OptionsStore <> nil then
+  if Assigned(Host.OptionsStore()) then
     Host.OptionsStore.Save(Host.Options, 'mods-ok');
   Host.PopState;
 end;

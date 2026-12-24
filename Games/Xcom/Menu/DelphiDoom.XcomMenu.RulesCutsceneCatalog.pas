@@ -49,7 +49,8 @@ var
   LRules: IXcomGameRules;
 begin
   Result := nil;
-  if Supports(AHost.Resources, IXcomGameRules, LRules) and (LRules.Ruleset <> nil) and (LRules.ModFiles <> nil) then
+  if Supports(AHost.Resources, IXcomGameRules, LRules) and Assigned(LRules.Ruleset()) and
+    Assigned(LRules.ModFiles()) then
     Result := TXcomRulesCutsceneCatalog.Create(LRules);
 end;
 

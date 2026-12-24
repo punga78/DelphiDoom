@@ -142,12 +142,12 @@ begin
   begin
     LTrack := nil;
     LIndex := 0;
-    while (LTrack = nil) and (LIndex <= High(LPriority)) do
+    while (not Assigned(LTrack)) and (LIndex <= High(LPriority)) do
     begin
       LTrack := LoadMusic(LPriority[LIndex], LRule);
       Inc(LIndex);
     end;
-    if LTrack <> nil then
+    if Assigned(LTrack) then
     begin
       LEntry.MusicType := LRule.MusicType;
       LEntry.Track := LTrack;
@@ -198,7 +198,7 @@ begin
   else
     // getMusic(name + id): the C++ throws when there is none; here nothing plays
     LTrack := Find(AName + IntToStr(AId));
-  if LTrack = nil then
+  if not Assigned(LTrack) then
     Exit;
   // the decoding of a file takes its time: it is done here, not while the mixer holds its lock
   if Supports(LTrack, IXcomMusicPreparation, LPreparation) then
@@ -209,7 +209,7 @@ end;
 
 procedure TXcomMusicPlayer.Stop;
 begin
-  if FSink <> nil then
+  if Assigned(FSink) then
     FSink.StopTrack;
 end;
 
@@ -228,7 +228,7 @@ var
   LTrack: IXcomMusicTrack;
 begin
   LTrack := FSink.CurrentTrack;
-  Result := (LTrack <> nil) and LTrack.IsPlaying;
+  Result := Assigned(LTrack) and LTrack.IsPlaying;
 end;
 
 function TXcomMusicPlayer.CurrentFormat: string;
@@ -236,7 +236,7 @@ var
   LTrack: IXcomMusicTrack;
 begin
   LTrack := FSink.CurrentTrack;
-  if LTrack = nil then
+  if not Assigned(LTrack) then
     Result := 'Adlib'
   else
     Result := LTrack.Format;

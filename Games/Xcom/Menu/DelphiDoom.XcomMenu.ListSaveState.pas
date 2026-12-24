@@ -56,7 +56,7 @@ begin
   inherited Create(AHost, AOrigin, 1, False);
   FPreviousSelectedRow := -1;
   FSelectedRow := -1;
-  LIronman := (Host.SavedGameSaver <> nil) and Host.SavedGameSaver.IsIronman;
+  LIronman := Assigned(Host.SavedGameSaver()) and Host.SavedGameSaver.IsIronman;
   FEdtSave := TXcomTextEdit.Create(Self, 168, 9, 0, 0);
   if LIronman then
     FBtnSaveGame := TXcomTextButton.Create(200, 16, 60, 172)
@@ -143,12 +143,12 @@ var
 
   procedure MakeUnique;
   begin
-    while (Host.SaveCatalog <> nil) and Host.SaveCatalog.SaveExists(LNewName + '.sav') do
+    while Assigned(Host.SaveCatalog()) and Host.SaveCatalog.SaveExists(LNewName + '.sav') do
       LNewName := LNewName + '_';
   end;
 
 begin
-  if Host.SavedGameSaver <> nil then
+  if Assigned(Host.SavedGameSaver()) then
     Host.SavedGameSaver.SetName(FEdtSave.GetText);
   LNewName := TXcomSaveNames.Sanitize(FEdtSave.GetText);
   if FSelectedRow > 0 then
@@ -157,7 +157,7 @@ begin
     if LOldName <> LNewName + '.sav' then
     begin
       MakeUnique;
-      if Host.SaveCatalog <> nil then
+      if Assigned(Host.SaveCatalog()) then
         Host.SaveCatalog.RenameSave(LOldName, LNewName + '.sav');
     end;
   end

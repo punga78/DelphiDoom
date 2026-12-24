@@ -243,7 +243,7 @@ begin
         end;
     end;
   end;
-  if FGroup = nil then
+  if not Assigned(FGroup) then
     LPressed := IsButtonPressed
   else
     LPressed := FGroup.Selected = Self;
@@ -285,18 +285,18 @@ procedure TXcomTextButton.MousePress(AAction: TXcomAction);
 var
   LOld: TXcomTextButton;
 begin
-  if (AAction.Details^.Button = XCOM_BUTTON_LEFT) and (FGroup <> nil) then
+  if (AAction.Details^.Button = XCOM_BUTTON_LEFT) and Assigned(FGroup) then
   begin
     LOld := FGroup.Selected;
     FGroup.Selected := Self;
-    if LOld <> nil then
+    if Assigned(LOld) then
       LOld.Draw;
     Draw;
   end;
   if IsButtonHandled(AAction.Details^.Button) then
   begin
     // TextButton::soundPress: not for the buttons of a group, nor for the wheel
-    if Assigned(FUiSounds) and (FGroup = nil) and (AAction.Details^.Button <> XCOM_BUTTON_WHEELUP) and
+    if Assigned(FUiSounds) and (not Assigned(FGroup)) and (AAction.Details^.Button <> XCOM_BUTTON_WHEELUP) and
       (AAction.Details^.Button <> XCOM_BUTTON_WHEELDOWN) then
       FUiSounds.PlayButtonPress;
     if Assigned(FToggleCombo) then

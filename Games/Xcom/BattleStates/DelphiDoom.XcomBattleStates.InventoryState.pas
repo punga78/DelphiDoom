@@ -53,6 +53,7 @@ type
     FGridColor: Byte;
     function SortedInventories: TArray<TXcomRuleInventory>;
     function ReadStyle: TXcomInventoryStyle;
+    // stile-ok: S10 firma imposta da TFunc<string, string>
     function Translate(AId: string): string;
     procedure AddButton(AButton: TXcomBattlescapeButton; const AId: string);
     procedure SetupButton(AButton: TXcomBattlescapeButton; const AHandler: TXcomActionHandler;
@@ -591,6 +592,7 @@ begin
   end;
 end;
 
+// stile-ok: S10 firma imposta da TFunc<string, string>
 function TXcomInventoryState.Translate(AId: string): string;
 begin
   Result := Tr(AId).Text;

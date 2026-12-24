@@ -306,7 +306,7 @@ var
 begin
   Result := 0;
   LInterface := Host.Resources.GetInterface('debriefing');
-  if (LInterface <> nil) and LInterface.TryGetElement(AElement, LElement) then
+  if Assigned(LInterface) and LInterface.TryGetElement(AElement, LElement) then
     Result := LElement.Color;
 end;
 

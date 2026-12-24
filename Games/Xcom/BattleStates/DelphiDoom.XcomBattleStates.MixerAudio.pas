@@ -52,7 +52,7 @@ end;
 function TXcomBattleMixerAudio.Wave(ADepth, ASound: Integer): TBytes;
 begin
   Result := nil;
-  if (ASound < 0) or FHost.Options.GetBool('mute') or (FHost.Resources = nil) then
+  if (ASound < 0) or FHost.Options.GetBool('mute') or (not Assigned(FHost.Resources())) then
     Exit;
   if ADepth = 0 then
     Result := FHost.Resources.SoundWave('BATTLE.CAT', ASound)

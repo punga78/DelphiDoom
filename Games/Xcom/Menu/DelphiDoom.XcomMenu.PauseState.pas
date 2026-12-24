@@ -108,7 +108,7 @@ begin
   FTxtTitle.SetText(Tr('STR_OPTIONS_UC'));
   if FOrigin = ooBattlescape then
     TXcomBattlescapeTheme.Apply(Self);
-  if (Host.SavedGameSaver <> nil) and Host.SavedGameSaver.IsIronman then
+  if Assigned(Host.SavedGameSaver()) and Host.SavedGameSaver.IsIronman then
   begin
     FBtnLoad.Visible := False;
     FBtnSave.Visible := False;
@@ -136,7 +136,7 @@ var
   LState: TXcomState;
   LCategory: TXcomOptionsCategory;
 begin
-  if FNavigator = nil then
+  if not Assigned(FNavigator) then
     Exit;
   // Options::backupDisplay: the new display values (the ones that OK swaps with the current ones) start from the
   // current ones (without it a video option that is not touched takes the value of the previous change back), and
@@ -152,7 +152,7 @@ begin
     LCategory := ocVideo;
   end;
   LState := FNavigator.CreateCategory(LCategory, FOrigin, Host);
-  if LState <> nil then
+  if Assigned(LState) then
     Host.PushState(LState);
 end;
 

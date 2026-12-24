@@ -91,7 +91,7 @@ begin
   inherited Create(AHost);
   FBase := ABase;
   FSoldierId := ASoldierId;
-  if FBase = nil then
+  if not Assigned(FBase) then
   begin
     FList := TXcomStrategy.SavedGame(AHost).DeadSoldiers;
     if FSoldierId >= FList.Count then
@@ -153,7 +153,7 @@ begin
   FBtnPrev.SetText('<<');
   FBtnNext.SetText('>>');
   // the dead are listed backwards: previous and next swap
-  if FBase = nil then
+  if not Assigned(FBase) then
   begin
     FBtnPrev.OnMouseClick(NextClick);
     FBtnPrev.OnKeyboardPress(NextClick, Host.Options.GetValue('keyBattlePrevUnit'));
@@ -245,13 +245,13 @@ begin
     LArmorText := Tr(LArmorType).Text;
   FBtnArmor.SetText(LArmorText);
   LCraft := nil;
-  if FSoldier.Craft <> nil then
+  if Assigned(FSoldier.Craft) then
     LCraft := TXcomCraft(FSoldier.Craft);
   FBtnSack.Visible := (LSave.MonthsPassed > -1) and not (Assigned(LCraft) and (LCraft.Status = 'STR_OUT'));
   FTxtRank.SetText(Tr('STR_RANK_').Arg(Tr(TXcomBaseNames.RankKey(FSoldier.Rank)).Text));
   FTxtMissions.SetText(Tr('STR_MISSIONS').Arg(FSoldier.Missions));
   FTxtKills.SetText(Tr('STR_KILLS').Arg(FSoldier.Kills));
-  if LCraft = nil then
+  if not Assigned(LCraft) then
     LCraftName := Tr('STR_NONE_UC').Text
   else
     LCraftName := TXcomBaseNames.CraftName(LCraft, Host.Language);
@@ -275,7 +275,7 @@ begin
   FLabels[10].Visible := LCurrent.PsiSkill > 0;
   FNumbers[10].Visible := LCurrent.PsiSkill > 0;
   FBars[10].Visible := LCurrent.PsiSkill > 0;
-  if FBase = nil then
+  if not Assigned(FBase) then
   begin
     // the dead can't talk
     FBtnArmor.Visible := False;
@@ -306,7 +306,7 @@ end;
 
 procedure TXcomSoldierInfoState.EditPress(AAction: TXcomAction);
 begin
-  if FBase = nil then
+  if not Assigned(FBase) then
     FEdtSoldier.SetFocus(False);
 end;
 
@@ -323,7 +323,7 @@ var
 begin
   Host.PopState;
   if (TXcomStrategy.SavedGame(Host).MonthsPassed > -1) and Host.Options.GetBool('storageLimitsEnforced') and
-    (FBase <> nil) then
+    Assigned(FBase) then
   begin
     LCapacity := TXcomBaseCapacity.Create(TXcomStrategy.Ruleset(Host));
     try
@@ -333,7 +333,7 @@ begin
         LPalette := Default(TXcomInterfaceElement);
         LPalette.Color := -1;
         LInterface := Host.Resources.GetInterface('soldierInfo');
-        if LInterface <> nil then
+        if Assigned(LInterface) then
         begin
           LInterface.TryGetElement('errorMessage', LMessage);
           LInterface.TryGetElement('errorPalette', LPalette);
@@ -367,7 +367,7 @@ end;
 
 procedure TXcomSoldierInfoState.ArmorClick(AAction: TXcomAction);
 begin
-  if (FSoldier.Craft = nil) or (TXcomCraft(FSoldier.Craft).Status <> 'STR_OUT') then
+  if (not Assigned(FSoldier.Craft)) or (TXcomCraft(FSoldier.Craft).Status <> 'STR_OUT') then
     Host.PushState(TXcomSoldierArmorState.Create(Host, FBase, FSoldierId));
 end;
 

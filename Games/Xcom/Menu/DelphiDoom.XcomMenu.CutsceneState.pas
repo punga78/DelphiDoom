@@ -81,12 +81,12 @@ begin
   Host.PopState;
   if ((FCutsceneId = XCOM_CUTSCENE_WIN_GAME) or (FCutsceneId = XCOM_CUTSCENE_LOSE_GAME)) and Assigned(LGameEnd) then
     LGameEnd();
-  if LCatalog = nil then
+  if not Assigned(LCatalog) then
     LCatalog := TXcomRulesCutsceneCatalog.FromHost(Host);
-  if LCatalog = nil then
+  if not Assigned(LCatalog) then
     Exit;
   LRule := LCatalog.FindCutscene(FCutsceneId);
-  if LRule = nil then
+  if not Assigned(LRule) then
     Exit;
   LVideo := (Length(LRule.Videos) > 0) and LCatalog.FileExists(LRule.Videos[0]);
   LSlide := (Length(LRule.Slides) > 0) and LCatalog.FileExists(LRule.Slides[0].ImagePath);

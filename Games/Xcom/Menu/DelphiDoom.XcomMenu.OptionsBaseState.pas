@@ -176,7 +176,7 @@ begin
   LDX := LOptions.BaseXResolution - LDX;
   LDY := LOptions.BaseYResolution - LDY;
   Recenter(LDX, LDY);
-  if (Host.OptionsStore <> nil) then
+  if Assigned(Host.OptionsStore()) then
     Host.OptionsStore.Save(LOptions, 'ok');
   // what the screens changed is kept: there is nothing left for Cancel to undo
   LOptions.EndEdit;
@@ -212,7 +212,7 @@ begin
   // OpenXcom reads options.cfg again here. That throws away everything in memory that is not written yet (the size of
   // the window, a mod, "32-bit drawing"): only what the screens changed goes back, from the copy of BeginEdit. A flow
   // that did not make the copy falls back to reading the file
-  if not Host.Options.CancelEdit and (Host.OptionsStore <> nil) then
+  if not Host.Options.CancelEdit and Assigned(Host.OptionsStore()) then
     Host.OptionsStore.Load(Host.Options, 'cancel');
   TXcomScreen.UpdateScale(Host.Options, Host.Options.BattlescapeScale, Host.Options.BaseXBattlescape,
     Host.Options.BaseYBattlescape, FOrigin = ooBattlescape);
@@ -261,7 +261,7 @@ begin
     Exit;
   // the screen is made first: a category that is not available leaves the current one
   LState := FNavigator.CreateCategory(LCategory, FOrigin, Host);
-  if LState = nil then
+  if not Assigned(LState) then
     Exit;
   Host.PopState;
   Host.PushState(LState);

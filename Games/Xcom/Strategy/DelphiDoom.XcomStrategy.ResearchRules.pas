@@ -72,7 +72,7 @@ begin
   for LName in AResearch.Unlocks do
   begin
     LUnlock := FRuleset.Research.Find(LName);
-    if (LUnlock <> nil) and (Length(LUnlock.Requirements) > 0) and not FGame.IsResearched(LUnlock.Name, False) then
+    if Assigned(LUnlock) and (Length(LUnlock.Requirements) > 0) and not FGame.IsResearched(LUnlock.Name, False) then
       Exit(True);
   end;
   Result := False;

@@ -213,7 +213,7 @@ end;
 
 procedure TXcomDogfightState.TWindowListener.StatusChanged(const AKey: string);
 begin
-  if FOwner = nil then
+  if not Assigned(FOwner) then
     Exit;
   if AKey = '' then
     FOwner.FTxtStatus.SetText('')
@@ -223,7 +223,7 @@ end;
 
 procedure TXcomDogfightState.TWindowListener.SoundPlayed(ASound: TXcomDogfightSound; AWeaponSound: Integer);
 begin
-  if FOwner = nil then
+  if not Assigned(FOwner) then
     Exit;
   with FOwner.Host do
     case ASound of
@@ -239,26 +239,26 @@ end;
 
 procedure TXcomDogfightState.TWindowListener.CraftDamaged;
 begin
-  if FOwner <> nil then
+  if Assigned(FOwner) then
     FOwner.DrawCraftDamage;
 end;
 
 procedure TXcomDogfightState.TWindowListener.AmmoChanged(AWeapon, AAmmo: Integer);
 begin
-  if FOwner <> nil then
+  if Assigned(FOwner) then
     FOwner.FAmmo[AWeapon].SetText(IntToStr(AAmmo));
 end;
 
 procedure TXcomDogfightState.TWindowListener.CannotEngage(const AReason: string);
 begin
-  if FOwner <> nil then
+  if Assigned(FOwner) then
     FOwner.FControl.Popup(TXcomDogfightErrorState.Create(FOwner.Host, FOwner.FCraft,
       TXcomTargetNames.Name(FOwner.FCraft, FOwner.Host.Language), FOwner.Tr(AReason).Text));
 end;
 
 procedure TXcomDogfightState.TWindowListener.Animating;
 begin
-  if FOwner <> nil then
+  if Assigned(FOwner) then
     FOwner.AnimateWindow;
 end;
 
@@ -451,7 +451,7 @@ begin
   LWeaponCount := FCraft.Rules.Weapons;
   for LIndex := 0 to Min(LWeaponCount, 2) - 1 do
   begin
-    if (LIndex >= FCraft.Weapons.Count) or (FCraft.Weapons[LIndex] = nil) then
+    if (LIndex >= FCraft.Weapons.Count) or (not Assigned(FCraft.Weapons[LIndex])) then
       Continue;
     LWeapon := FCraft.Weapons[LIndex];
     // the weapon icon and the ammunition
@@ -462,13 +462,13 @@ begin
     FAmmo[LIndex].SetText(IntToStr(LWeapon.Ammo));
     DrawRange(LIndex);
   end;
-  if not ((LWeaponCount > 0) and (FCraft.Weapons.Count > 0) and (FCraft.Weapons[0] <> nil)) then
+  if not ((LWeaponCount > 0) and (FCraft.Weapons.Count > 0) and Assigned(FCraft.Weapons[0])) then
   begin
     FWeapon[0].Visible := False;
     FRange[0].Visible := False;
     FAmmo[0].Visible := False;
   end;
-  if not ((LWeaponCount > 1) and (FCraft.Weapons.Count > 1) and (FCraft.Weapons[1] <> nil)) then
+  if not ((LWeaponCount > 1) and (FCraft.Weapons.Count > 1) and Assigned(FCraft.Weapons[1])) then
   begin
     FWeapon[1].Visible := False;
     FRange[1].Visible := False;
@@ -790,9 +790,9 @@ begin
   FBtnUfo.Visible := not LMinimized;
   FBtnMinimize.Visible := not LMinimized;
   FBattle.Visible := not LMinimized;
-  FWeapon[0].Visible := (not LMinimized) and (FCraft.Weapons.Count > 0) and (FCraft.Weapons[0] <> nil);
+  FWeapon[0].Visible := (not LMinimized) and (FCraft.Weapons.Count > 0) and Assigned(FCraft.Weapons[0]);
   FRange[0].Visible := FWeapon[0].Visible;
-  FWeapon[1].Visible := (not LMinimized) and (FCraft.Weapons.Count > 1) and (FCraft.Weapons[1] <> nil);
+  FWeapon[1].Visible := (not LMinimized) and (FCraft.Weapons.Count > 1) and Assigned(FCraft.Weapons[1]);
   FRange[1].Visible := FWeapon[1].Visible;
   FDamage.Visible := not LMinimized;
   FAmmo[0].Visible := FWeapon[0].Visible;

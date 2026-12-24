@@ -92,7 +92,7 @@ begin
     if LMod.Active then
     begin
       LVersion := '1.0';
-      if (FHost.ModCatalog <> nil) and FHost.ModCatalog.TryGetInfo(LMod.Id, LInfo) then
+      if Assigned(FHost.ModCatalog()) and FHost.ModCatalog.TryGetInfo(LMod.Id, LInfo) then
         LVersion := LInfo.Version;
       SetLength(Result, Length(Result) + 1);
       Result[High(Result)] := LMod.Id + ' ver: ' + LVersion;

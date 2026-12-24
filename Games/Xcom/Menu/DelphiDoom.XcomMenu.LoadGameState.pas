@@ -67,7 +67,7 @@ begin
   else
   begin
     Host.PopState;
-    if Host.SavedGameLoader = nil then
+    if not Assigned(Host.SavedGameLoader()) then
       Host.PushState(TXcomErrorMessageState.ForOrigin(Host, FOrigin,
         Tr('STR_LOAD_UNSUCCESSFUL').Text + #2 + 'The geoscape is not ported', Palette))
     else

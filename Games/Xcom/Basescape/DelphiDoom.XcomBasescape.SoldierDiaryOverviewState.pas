@@ -80,7 +80,7 @@ begin
   FBase := ABase;
   FSoldierId := ASoldierId;
   FOnSoldierChanged := AOnSoldierChanged;
-  if FBase = nil then
+  if not Assigned(FBase) then
     FList := TXcomStrategy.SavedGame(AHost).DeadSoldiers
   else
     FList := FBase.Soldiers;
@@ -124,7 +124,7 @@ begin
   FBtnPrev.SetText('<<');
   FBtnNext.SetText('>>');
   // the dead are listed backwards: previous and next swap
-  if FBase = nil then
+  if not Assigned(FBase) then
   begin
     FBtnPrev.OnMouseClick(NextClick);
     FBtnPrev.OnKeyboardPress(NextClick, Host.Options.GetValue('keyBattlePrevUnit'));

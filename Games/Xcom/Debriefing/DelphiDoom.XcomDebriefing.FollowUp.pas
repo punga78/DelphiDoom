@@ -78,7 +78,7 @@ var
 begin
   Result := 0;
   LInterface := FHost.Resources.GetInterface(DEBRIEFING_INTERFACE);
-  if (LInterface <> nil) and LInterface.TryGetElement(AElement, LElement) then
+  if Assigned(LInterface) and LInterface.TryGetElement(AElement, LElement) then
     Result := LElement.Color;
 end;
 
@@ -94,7 +94,7 @@ var
 begin
   // a host that cannot save has no autosave
   LSaver := FHost.SavedGameSaver;
-  if LSaver = nil then
+  if not Assigned(LSaver) then
     Exit;
   if LSaver.IsIronman then
     FHost.PushState(TXcomSaveGameState.Create(FHost, ooGeoscape, stIronman, APalette))

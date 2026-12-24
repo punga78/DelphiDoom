@@ -77,7 +77,7 @@ end;
 procedure TXcomOptionsDefaultsState.YesClick(AAction: TXcomAction);
 begin
   Host.Options.ResetDefaults;
-  if (Host.OptionsStore <> nil) then
+  if Assigned(Host.OptionsStore()) then
     Host.OptionsStore.Save(Host.Options, 'defaults');
   Host.PopState;
   FOnOk(AAction);

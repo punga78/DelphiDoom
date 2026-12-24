@@ -85,7 +85,7 @@ var
   LSaver: IXcomSavedGameSaver;
 begin
   LSaver := Host.SavedGameSaver;
-  if LSaver = nil then
+  if not Assigned(LSaver) then
     Exit;
   if not LSaver.IsIronman then
     LSaver.AbandonGame

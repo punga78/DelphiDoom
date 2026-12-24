@@ -76,7 +76,7 @@ begin
     stAutoBattlescape:
       FFileName := TXcomSaveNames.AUTOSAVE_BATTLESCAPE;
     stIronman, stIronmanEnd:
-      if Host.SavedGameSaver <> nil then
+      if Assigned(Host.SavedGameSaver()) then
         FFileName := TXcomSaveNames.Sanitize(Host.SavedGameSaver.GetName) + '.sav';
   end;
   BuildUi(AParentPalette);
@@ -119,14 +119,14 @@ begin
       begin
         // manual save: closes the save screen and, unless ironman, the pause menu too
         Host.PopState;
-        if (LSaver = nil) or not LSaver.IsIronman then
+        if (not Assigned(LSaver)) or not LSaver.IsIronman then
           Host.PopState;
       end;
     stQuick, stAutoGeoscape, stAutoBattlescape:
-      if LSaver <> nil then
+      if Assigned(LSaver) then
         LSaver.SetName(FFileName);
   end;
-  if LSaver = nil then
+  if not Assigned(LSaver) then
   begin
     Error(SXcomNoSaver);
     Exit;

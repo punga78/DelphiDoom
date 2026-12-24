@@ -245,7 +245,7 @@ begin
     LHitPosition := TXcomPosition.Make(FTrajectory[0].X div 16, FTrajectory[0].Y div 16, FTrajectory[0].Z div 24);
     // no unit? must be lower
     if (LTest = V_UNIT) and Assigned(FSave.TileAt(LHitPosition)) and
-      (FSave.TileAt(LHitPosition).CurrentUnit = nil) then
+      (not Assigned(FSave.TileAt(LHitPosition).CurrentUnit)) then
       LHitPosition := TXcomPosition.Make(LHitPosition.X, LHitPosition.Y, LHitPosition.Z - 1);
     if (LHitPosition <> FAction.Target) and (FAction.ResultText = '') then
     begin

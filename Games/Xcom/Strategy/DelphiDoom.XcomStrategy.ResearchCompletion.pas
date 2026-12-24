@@ -103,16 +103,16 @@ var
   LName: string;
 begin
   Result := '';
-  if ANewResearch = nil then
+  if not Assigned(ANewResearch) then
     Exit;
   LItem := FRuleset.Items.Find(ANewResearch.Name);
-  if (LItem = nil) or (LItem.BattleType <> TXcomRuleItem.BT_FIREARM) or (Length(LItem.CompatibleAmmo) = 0) then
+  if (not Assigned(LItem)) or (LItem.BattleType <> TXcomRuleItem.BT_FIREARM) or (Length(LItem.CompatibleAmmo) = 0) then
     Exit;
   LManufacture := FRuleset.Manufacture.Find(LItem.ItemType);
-  if (LManufacture = nil) or (Length(LManufacture.Requirements) = 0) then
+  if (not Assigned(LManufacture)) or (Length(LManufacture.Requirements) = 0) then
     Exit;
   LAmmo := FRuleset.Items.Find(LItem.CompatibleAmmo[0]);
-  if LAmmo = nil then
+  if not Assigned(LAmmo) then
     Exit;
   for LName in LManufacture.Requirements do
     if LName = LAmmo.ItemType then

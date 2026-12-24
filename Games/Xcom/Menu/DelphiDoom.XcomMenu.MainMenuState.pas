@@ -96,7 +96,7 @@ end;
 procedure TXcomMainMenuState.NewBattleClick(AAction: TXcomAction);
 begin
   // the mission generator is not of this library: the program opens it
-  if Host.NewBattleOpener <> nil then
+  if Assigned(Host.NewBattleOpener()) then
     Host.NewBattleOpener.OpenNewBattle;
 end;
 
@@ -117,7 +117,7 @@ end;
 procedure TXcomMainMenuState.ModsClick(AAction: TXcomAction);
 begin
   // without a catalog of the mods there is nothing to show
-  if Host.ModCatalog <> nil then
+  if Assigned(Host.ModCatalog()) then
     Host.PushState(TXcomModListState.Create(Host));
 end;
 

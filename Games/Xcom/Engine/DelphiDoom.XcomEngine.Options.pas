@@ -361,29 +361,29 @@ begin
 end;
 
 procedure TXcomOptions.SwitchDisplay;
-  procedure SwapInt(var A, B: Integer);
+  procedure SwapInt(var AFirst, ASecond: Integer);
   var
     LTemp: Integer;
   begin
-    LTemp := A;
-    A := B;
-    B := LTemp;
+    LTemp := AFirst;
+    AFirst := ASecond;
+    ASecond := LTemp;
   end;
-  procedure SwapBool(var A, B: Boolean);
+  procedure SwapBool(var AFirst, ASecond: Boolean);
   var
     LTemp: Boolean;
   begin
-    LTemp := A;
-    A := B;
-    B := LTemp;
+    LTemp := AFirst;
+    AFirst := ASecond;
+    ASecond := LTemp;
   end;
-  procedure SwapString(var A, B: string);
+  procedure SwapString(var AFirst, ASecond: string);
   var
     LTemp: string;
   begin
-    LTemp := A;
-    A := B;
-    B := LTemp;
+    LTemp := AFirst;
+    AFirst := ASecond;
+    ASecond := LTemp;
   end;
 begin
   SwapInt(DisplayWidth, NewDisplayWidth);

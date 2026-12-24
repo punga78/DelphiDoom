@@ -125,7 +125,7 @@ begin
   FLstItems := TXcomTextList.Create(Host.Options, Host.Clock, 287, 120, 8, 54);
   SetInterface('buyMenu');
   LInterface := Host.Resources.GetInterface('buyMenu');
-  if (LInterface <> nil) and LInterface.TryGetElement('ammoColor', LElement) then
+  if Assigned(LInterface) and LInterface.TryGetElement('ammoColor', LElement) then
     FAmmoColor := Byte(LElement.Color);
   Add(FWindow, 'window', 'buyMenu');
   Add(FBtnOk, 'button', 'buyMenu');
@@ -434,7 +434,7 @@ begin
   LPalette := Default(TXcomInterfaceElement);
   LPalette.Color := -1;
   LInterface := Host.Resources.GetInterface('buyMenu');
-  if LInterface <> nil then
+  if Assigned(LInterface) then
   begin
     LInterface.TryGetElement('errorMessage', LMessage);
     LInterface.TryGetElement('errorPalette', LPalette);

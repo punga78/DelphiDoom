@@ -81,7 +81,7 @@ begin
     for LItem in LNode.Items do
     begin
       LRule := ARuleset.Facilities.Find(TXcomNodeReader.ReadString(LItem, 'type', ''));
-      if (LRule <> nil) and (not LRule.IsLift) then
+      if Assigned(LRule) and (not LRule.IsLift) then
         LList.Add(LRule);
     end;
     Result := LList.ToArray;

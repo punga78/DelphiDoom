@@ -150,7 +150,7 @@ begin
   FCbxMusicFormat.Visible := FOrigin = ooMenu;
   FTxtCurrentMusic.Visible := FOrigin = ooMenu;
   // the sound formats only apply to UFO: the mods that define the sounds do not have them
-  LSoundDefined := (Host.Resources <> nil) and Host.Resources.HasSoundDefinitions;
+  LSoundDefined := Assigned(Host.Resources()) and Host.Resources.HasSoundDefinitions;
   FTxtSoundFormat.Visible := (FOrigin = ooMenu) and not LSoundDefined;
   FCbxSoundFormat.Visible := (FOrigin = ooMenu) and not LSoundDefined;
   FTxtCurrentSound.Visible := (FOrigin = ooMenu) and not LSoundDefined;

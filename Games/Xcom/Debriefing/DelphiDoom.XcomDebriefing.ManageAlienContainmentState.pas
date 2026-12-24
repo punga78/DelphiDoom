@@ -231,7 +231,7 @@ var
 begin
   Result := 0;
   LInterface := Host.Resources.GetInterface('manageContainment');
-  if (LInterface <> nil) and LInterface.TryGetElement(AId, LElement) then
+  if Assigned(LInterface) and LInterface.TryGetElement(AId, LElement) then
     Result := LElement.Color;
 end;
 

@@ -140,13 +140,13 @@ var
   LCrafts, LRaces: TList<string>;
 begin
   inherited Create(AHost);
-  if (not Supports(Host.Resources, IXcomGameRules, LRules)) or (LRules.Ruleset = nil) then
+  if (not Supports(Host.Resources, IXcomGameRules, LRules)) or (not Assigned(LRules.Ruleset())) then
     raise EArgumentException.Create(SNoRules);
   FRuleset := LRules.Ruleset;
   FNavigator := ANavigator;
   FStore := AStore;
   FRandom := ARandom;
-  if FRandom = nil then
+  if not Assigned(FRandom) then
     FRandom := TXcomRandom.Create(UInt64(TStopwatch.GetTimeStamp));
   FSettings := TXcomDefaultSaveSettings.Create;
   FWindow := TXcomWindow.Create(Self, 320, 200, 0, 0, wpBoth);
@@ -265,7 +265,7 @@ end;
 procedure TXcomNewBattleState.Init;
 begin
   inherited Init;
-  if FCraft = nil then
+  if not Assigned(FCraft) then
     LoadChoices;
 end;
 
@@ -389,7 +389,7 @@ begin
   LDocument := nil;
   if Assigned(FStore) then
     LDocument := FStore.Load;
-  if (LDocument = nil) or (not LDocument.IsMap) then
+  if (not Assigned(LDocument)) or (not LDocument.IsMap) then
   begin
     InitSave;
     Exit;
@@ -442,7 +442,7 @@ begin
     FCraft := LBase.Crafts.First;
     LContents := FCraft.Items.Contents;
     for LIndex := 0 to LContents.Count - 1 do
-      if FRuleset.Items.Find(LContents.Key(LIndex)) = nil then
+      if not Assigned(FRuleset.Items.Find(LContents.Key(LIndex))) then
         LContents.SetValue(LContents.Key(LIndex), 0);
   end;
 end;
@@ -451,7 +451,7 @@ procedure TXcomNewBattleState.SaveChoices;
 var
   LNode: IYamlNode;
 begin
-  if (not Assigned(FStore)) or (FSave = nil) or (FSave.Bases.Count = 0) then
+  if (not Assigned(FStore)) or (not Assigned(FSave)) or (FSave.Bases.Count = 0) then
     Exit;
   LNode := TXcomNodeWriter.NewMap;
   TXcomNodeWriter.SetInteger(LNode, 'mission', FCbxMission.GetSelected);
@@ -492,7 +492,7 @@ begin
     LChoice.AlienBase.AlienRace := LChoice.AlienRace;
     FCraft.SetDestination(LChoice.AlienBase);
   end
-  else if FRuleset.Ufos.Find(SelectedMission) <> nil then
+  else if Assigned(FRuleset.Ufos.Find(SelectedMission)) then
   begin
     // ufo assault
     LChoice.Ufo := TXcomUfo.Create(FRuleset.Ufos.Find(SelectedMission));
@@ -521,7 +521,7 @@ begin
     LChoice.Site.AlienRace := LChoice.AlienRace;
     FCraft.SetDestination(LChoice.Site);
   end;
-  if LChoice.Base = nil then
+  if not Assigned(LChoice.Base) then
   begin
     FCraft.SetSpeed(0);
     LChoice.Craft := FCraft;
@@ -565,7 +565,7 @@ end;
 
 procedure TXcomNewBattleState.EquipClick(AAction: TXcomAction);
 begin
-  if Assigned(FNavigator) and (FSave <> nil) then
+  if Assigned(FNavigator) and Assigned(FSave) then
     FNavigator.EquipCraft(FSave.Bases.First);
 end;
 
@@ -649,12 +649,12 @@ begin
   if (not LUnderwater) and (Length(FTerrainTypes) > 0) then
   begin
     LTerrain := FRuleset.Terrains.Find(FTerrainTypes[FCbxTerrain.GetSelected]);
-    LUnderwater := (LTerrain <> nil) and (LTerrain.MaxDepth > 0);
+    LUnderwater := Assigned(LTerrain) and (LTerrain.MaxDepth > 0);
   end;
   if (not LUnderwater) and (Length(LDeployment.Terrains) > 0) then
   begin
     LTerrain := FRuleset.Terrains.Find(LDeployment.Terrains[0]);
-    LUnderwater := (LTerrain <> nil) and (LTerrain.MaxDepth > 0);
+    LUnderwater := Assigned(LTerrain) and (LTerrain.MaxDepth > 0);
   end;
   if LUnderwater then
   begin

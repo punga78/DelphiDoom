@@ -112,7 +112,7 @@ begin
   end;
   LInterface := AHost.Resources.GetInterface('errorMessages');
   // a ruleset without the interface gives the plain colors
-  if LInterface <> nil then
+  if Assigned(LInterface) then
   begin
     LInterface.TryGetElement(LPrefix + 'Color', LColor);
     LInterface.TryGetElement(LPrefix + 'Palette', LPalette);

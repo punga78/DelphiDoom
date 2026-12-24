@@ -137,7 +137,7 @@ end;
 procedure TXcomWindow.DoPopup;
 begin
   // Window::popup: one of the three sounds when the animation starts
-  if (FPopupStep = 0.0) and (FState.Host.UiSounds <> nil) then
+  if (FPopupStep = 0.0) and Assigned(FState.Host.UiSounds()) then
     FState.Host.UiSounds.PlayWindowPopup;
   if FPopupStep < 1.0 then
     FPopupStep := FPopupStep + POPUP_SPEED
@@ -244,7 +244,7 @@ begin
         LH := 1;
     end;
   end;
-  if FBackground <> nil then
+  if Assigned(FBackground) then
   begin
     FBackground.Crop := TXcomRect.Make(LX - FDX, LY - FDY, LW, LH);
     FBackground.X := LX;

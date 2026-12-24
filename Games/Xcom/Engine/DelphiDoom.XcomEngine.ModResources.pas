@@ -491,7 +491,7 @@ begin
   else
     Exit;
   LCatalog := SoundCatalog(LSet.CatFile);
-  if (LCatalog = nil) or (LEntry < 0) or (LEntry >= LCatalog.Count) then
+  if (not Assigned(LCatalog)) or (LEntry < 0) or (LEntry >= LCatalog.Count) then
     Exit;
   case LSet.Format of
     // the sets of soundDefs are loaded with SoundSet::loadCatbyIndex (signed samples at 11025 Hz)
