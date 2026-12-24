@@ -262,9 +262,10 @@ type
     /// <summary>SV_SpawnServer: a new level; the clients that are connected get the new gamestate on their next packet</summary>
     procedure SpawnServer(const AMapName: AnsiString; AKillBots: Boolean);
     /// <summary>
-    ///   SV_Map_f: False (and a message) if the level is not there; the bots are dropped
+    ///   SV_Map_f: False (and a message) if the level is not there. "map" keeps the bots and turns the cheats off;
+    ///   "devmap" drops them and turns the cheats on
     /// </summary>
-    function Map(const AMapName: AnsiString): Boolean;
+    function Map(const AMapName: AnsiString; AKillBots: Boolean = False; ACheats: Boolean = False): Boolean;
     /// <summary>
     ///   SV_Shutdown: the game ends (GAME_SHUTDOWN) and the server stops running. No final message goes to the
     ///   clients. A server that was shut down is freed: a new one runs the next game
@@ -327,6 +328,16 @@ type
     function CVarInteger(const AName: AnsiString): Integer;
     /// <summary>client->name</summary>
     function ClientName(AClient: Integer): AnsiString;
+    /// <summary>client->rate</summary>
+    function ClientRate(AClient: Integer): Integer;
+    /// <summary>client->lastPacketTime</summary>
+    function ClientLastPacketTime(AClient: Integer): Integer;
+    /// <summary>NET_AdrToString of client->netchan.remoteAddress</summary>
+    function ClientAddressText(AClient: Integer): AnsiString;
+    /// <summary>SV_Kick_f on one client: dropped with "was kicked", a zombie from now</summary>
+    procedure Kick(AClient: Integer);
+    /// <summary>SV_SendServerCommand to everybody</summary>
+    procedure Broadcast(const AText: AnsiString);
     /// <summary>ps->persistant[PERS_SCORE] of the player of a slot; 0 without a game</summary>
     function ClientScore(AClient: Integer): Integer;
     /// <summary>com_sv_running: a level runs</summary>
@@ -368,6 +379,11 @@ resourcestring
   SNoMap = 'Could not find map maps/%s.bsp';
   SServerFull = 'server is full on local connect';
   SBadClientNumber = 'SV: bad client number %d';
+
+const
+  SWasKicked: AnsiString = 'was kicked';
+  // sizeof( client->name )
+  MAX_NAME_LENGTH = 32;
 
 const
   // MAX_RELIABLE_COMMANDS
@@ -582,6 +598,8 @@ begin
   LCVars.Get('sv_referencedPaks', '', Q3_CVAR_SYSTEMINFO or Q3_CVAR_ROM);
   LCVars.Get('sv_referencedPakNames', '', Q3_CVAR_SYSTEMINFO or Q3_CVAR_ROM);
   LCVars.Get('sv_privatePassword', '', Q3_CVAR_TEMP);
+  // sv_rconPassword: empty, no command of "rcon" runs
+  LCVars.Get('rconPassword', '', Q3_CVAR_TEMP);
   LCVars.Get('sv_fps', '20', Q3_CVAR_TEMP);
   LCVars.Get('sv_timeout', '200', Q3_CVAR_TEMP);
   LCVars.Get('sv_zombietime', '2', Q3_CVAR_TEMP);
@@ -723,7 +741,38 @@ end;
 
 function TQ3Server.ClientName(AClient: Integer): AnsiString;
 begin
-  Result := FClients[AClient].Name;
+  // SV_SetUserinfo sets the name too, and it is the only one that does it for a bot
+  if FClients[AClient].IsBot then
+    Result := Copy(TQ3InfoString.ValueForKey(FState.GetUserinfo(AClient), 'name'), 1, MAX_NAME_LENGTH - 1)
+  else
+    Result := FClients[AClient].Name;
+end;
+
+function TQ3Server.ClientRate(AClient: Integer): Integer;
+begin
+  Result := FClients[AClient].Rate;
+end;
+
+function TQ3Server.ClientLastPacketTime(AClient: Integer): Integer;
+begin
+  Result := FClients[AClient].LastPacketTime;
+end;
+
+function TQ3Server.ClientAddressText(AClient: Integer): AnsiString;
+begin
+  Result := AddressText(FClients[AClient].Address);
+end;
+
+procedure TQ3Server.Kick(AClient: Integer);
+begin
+  DropClient(AClient, SWasKicked);
+  // in case there is a funny zombie
+  FClients[AClient].LastPacketTime := FTime;
+end;
+
+procedure TQ3Server.Broadcast(const AText: AnsiString);
+begin
+  SendServerCommand(-1, AText);
 end;
 
 function TQ3Server.ClientScore(AClient: Integer): Integer;
@@ -993,7 +1042,7 @@ begin
 end;
 
 // SV_Map_f
-function TQ3Server.Map(const AMapName: AnsiString): Boolean;
+function TQ3Server.Map(const AMapName: AnsiString; AKillBots, ACheats: Boolean): Boolean;
 var
   LBytes: TBytes;
 begin
@@ -1003,8 +1052,12 @@ begin
     Print(AnsiString('Can''t find map maps/' + string(AMapName) + '.bsp'#10));
     Exit(False);
   end;
-  SetCVar('sv_cheats', '0');
-  SpawnServer(AMapName, True);
+  SpawnServer(AMapName, AKillBots);
+  // set after the level is loaded, as in the C: the next frame puts it in the systeminfo
+  if ACheats then
+    SetCVar('sv_cheats', '1')
+  else
+    SetCVar('sv_cheats', '0');
   Result := True;
 end;
 
@@ -1143,7 +1196,7 @@ var
 begin
   LInfo := FState.GetUserinfo(AClient);
   // name for C code
-  FClients[AClient].Name := TQ3InfoString.ValueForKey(LInfo, 'name');
+  FClients[AClient].Name := Copy(TQ3InfoString.ValueForKey(LInfo, 'name'), 1, MAX_NAME_LENGTH - 1);
   // rate command: a loopback client is on the LAN and is not choked
   if (FClients[AClient].Address.AddressType = Ord(natLoopback)) and (IntegerCVar('sv_lanForceRate') = 1) then
     FClients[AClient].Rate := 99999
@@ -1348,7 +1401,7 @@ begin
   if Assigned(FDownloads) then
     FDownloads.Close(AClient);
   // tell everyone why they got dropped
-  SendServerCommand(-1, AnsiString(Format('print "%s^7 %s'#10'"', [string(FClients[AClient].Name), string(AReason)])));
+  SendServerCommand(-1, AnsiString(Format('print "%s^7 %s'#10'"', [string(ClientName(AClient)), string(AReason)])));
   FSnaps.Drop(AClient, AReason);
   // call the prog function for removing a client: this will remove the body, among other things
   if Assigned(FGame) then
@@ -1907,7 +1960,9 @@ var
 begin
   for LIndex := 0 to MaxClients - 1 do
   begin
-    if FState.IsClientActive(LIndex) and not FClients[LIndex].Used then
+    // a slot that was freed (a kicked bot, a zombie that timed out) still says Used
+    if FState.IsClientActive(LIndex) and
+      (not FClients[LIndex].Used or (FSnaps.Phase(LIndex) = TQ3ServerClientPhase.Free)) then
     begin
       FClients[LIndex] := Default(TClientInfo);
       FClients[LIndex].Used := True;

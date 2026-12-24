@@ -292,3 +292,7 @@ Le voci 5, 6 e 7 dell'elenco del par. 23 sono fatte, con il difetto della tabell
 - **Numeri**: `Tests.Q3Render` 297 (+30) verdi a Win32 e Win64; `Tests.Quake3` 522 verdi a Win32 e Win64 (invariato); `Quake3Server` compila a Win32 e Win64; con i dati di OpenArena.
 - **Flare (`r_flares`), fatti il 2026-12-24**: `tr_flares.c` in `Backend.Flares` con parita' sul C vero (`glReadPixels` simulato); `ReadDepth` in `IQ3GlSink`/`IQ3GlApi`; cvar collegate. **Nel C nessuno chiama `RB_AddFlare`** (`RB_SurfaceFlare` vuota, `RB_AddDlightFlares` commentata): con `r_flares 1` non si disegna nulla, qui come li'. `Tests.Q3Render` 303 a Win32 e Win64.
 - **Non provato**: font, remap e luce in una finestra vera (M1); una partita con il `cgame` di Team Arena (`missionpack`) nel programma.
+
+### Aggiornamento 2026-12-24: rcon e comandi dell'operatore
+
+`rcon` (server e client), `status` con la tabella, `kick` per nome/`all`/`allbots`, `serverinfo`, `systeminfo`, `dumpuser`, `say`, `devmap`, `spmap`, `spdevmap`: fatti, con parita' sul C vero (`Tools\Verifica\254\admingen.c`) e prova tra due programmi in memoria (`Tests.Quake3.Operator`). Corretti tre difetti del server: slot liberati non riusati dai bot, bot senza nome, `map` che cacciava i bot. Restano di `sv_ccmds.c`: `sectorlist` (diagnostica), `killserver` (il server andrebbe ricreato da dentro un comando), `banUser`/`banClient` (server di autorizzazione spento). Non provato: rcon tra due macchine e da o verso un OpenArena vero (M1).

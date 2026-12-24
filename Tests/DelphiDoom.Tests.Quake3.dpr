@@ -78,6 +78,7 @@ uses
   DelphiDoom.Tests.Q3Host.HttpFake in 'Source\DelphiDoom.Tests.Q3Host.HttpFake.pas',
   DelphiDoom.Tests.Quake3.NetLinks in 'Source\DelphiDoom.Tests.Quake3.NetLinks.pas',
   DelphiDoom.Tests.Quake3.MasterResolver in 'Source\DelphiDoom.Tests.Quake3.MasterResolver.pas',
+  DelphiDoom.Tests.Quake3.Operator in 'Source\DelphiDoom.Tests.Quake3.Operator.pas',
   DelphiDoom.Tests.Quake3.NetPlay in 'Source\DelphiDoom.Tests.Quake3.NetPlay.pas',
   DelphiDoom.Tests.Quake3.Udp6Fake in 'Source\DelphiDoom.Tests.Quake3.Udp6Fake.pas',
   DelphiDoom.Tests.Quake3.NetIpv6 in 'Source\DelphiDoom.Tests.Quake3.NetIpv6.pas',

@@ -22,7 +22,7 @@ uses
   DelphiDoom.Quake3.Sound.Intf, DelphiDoom.Quake3.Menu.Intf, DelphiDoom.Q3Host.ClientUi.Intf,
   DelphiDoom.Q3Host.ClientCdKey, DelphiDoom.Quake3.LocalGame.Intf, DelphiDoom.Net.Datagram.Intf,
   DelphiDoom.Net.Datagram6.Intf, DelphiDoom.Q3Host.DualDatagramSocket, DelphiDoom.Q3Host.PeerAddressTable,
-  DelphiDoom.Quake3.Remote.Session, DelphiDoom.Quake3.Net.Browser, DelphiDoom.Q3Host.UiLanServers,
+  DelphiDoom.Quake3.Remote.Session, DelphiDoom.Quake3.RconClient, DelphiDoom.Quake3.Net.Browser, DelphiDoom.Q3Host.UiLanServers,
   DelphiDoom.Quake3.DemoSession, DelphiDoom.Quake3.Cinematic.Intf, DelphiDoom.Q3Host.ModList.Intf,
   DelphiDoom.Quake3.VideoRestart, DelphiDoom.Q3Host.Pak.Intf,
   DelphiDoom.Q3Host.PureClient.Intf, DelphiDoom.Net.Http.Intf, DelphiDoom.Quake3.Restart.Intf;
@@ -69,6 +69,8 @@ type
     Peers: TQ3PeerAddressTable;
     /// <summary>With a client and a network: "connect" to a server elsewhere</summary>
     Remote: TQ3RemoteSession;
+    /// <summary>The "rcon" command of the client; nil without a network or a client</summary>
+    Rcon: TQ3RconClient;
     /// <summary>With a client and a network: the search of the servers of the LAN and the list it fills</summary>
     Browser: TQ3ServerBrowser;
     LanServers: TQ3LanServers;
@@ -249,6 +251,7 @@ begin
   Parts.Screen := nil;
   // it speaks through the client
   Parts.Remote.Free;
+  Parts.Rcon.Free;
   // the closures of the factory ask whether it is there
   FreeAndNil(Parts.Demo);
   // before the list it fills

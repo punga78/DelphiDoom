@@ -139,3 +139,20 @@ Parita' sul vero C: `Com_HashKey`, `CL_WritePacket` e i quattro codificatori (`n
 `TQ3ServerNetwork.CreateOnChannel` ragiona per indirizzi (`SV_PacketEvent`: base address e qport, porta corretta se un router la cambia), butta i datagrammi mentre nessuna mappa gira e saluta i client remoti con `Farewell`. La coda dei ping di `TQ3LanServers` e' vuota solo senza una `TQ3PingList`; `UpdateVisiblePings` (`CL_UpdateVisiblePings_f`, il menu di Team Arena) manda `getinfo` con chi gli si da' (`UseGetInfo`: il programma da' il suo socket; senza, False come prima). `SetInfoByAddress` aggiorna tutte le liste, come `CL_SetServerInfoByAddress`. Un indirizzo che non e' IP non si chiede (nel C un `NA_BAD` occupa uno slot e scade a ping 0; qui resta -1).
 
 I ping dei client sono `SV_CalcPings` (`PingHistory`, `TQ3ServerSettings.CalcPings`, spento per default: i golden non cambiano; acceso dal programma): `ClientPing` per `getstatus`, `ps.ping` nella memoria del gioco per il tabellone. Il socket vero sta in `Framework\Sistema\NetTransport`.
+
+## Comandi dell'operatore e rcon (issue #254)
+
+| C | Pascal |
+|---|---|
+| `SVC_RemoteCommand`, `SV_FlushRedirect` (`sv_main.c`) | `TQ3RemoteConsole` |
+| `Com_BeginRedirect`, `Com_EndRedirect`, `Com_Printf` rediretta (`common.c`) | `TQ3PrintRedirect` |
+| `SV_Status_f`, `SV_Kick_f`, `SV_KickNum_f`, `SV_ConSay_f`, `SV_Serverinfo_f`, `SV_Systeminfo_f`, `SV_DumpUser_f`, `SV_GetPlayerByName/Num`, `Info_Print` | `TQ3OperatorCommands` sopra `IQ3ServerAdmin` (`TQ3ServerAdmin` sul `TQ3Server`) |
+
+`TQ3ServerNetwork.RemoteConsole` (nil di default: i datagrammi "rcon" sono ignorati, i golden non cambiano). La parola d'ordine e' la cvar `rconPassword` del server.
+
+**Parita' sul C vero**: `sh Tools/Verifica/254/build-admin.sh <cartella>`, poi `<cartella>/admingen.exe Tests/Data/Q3Host/admin.cases.txt > Tests/Data/Q3Host/admin.golden.txt`; il test `TTestQ3AdminParity` rifa' i casi (limite dei 500 ms, password assente, sbagliata e giusta, comando con virgolette e spazi, spezzatura della risposta a 1007 caratteri, tabella di `status`, `kick` per nome, `all`, `allbots`, rifiuti di `clientkick`, `say`, info e `dumpuser`) e confronta riga per riga, stampa per stampa.
+
+**Corretti nel server** (ognuno con un test che prima falliva, `Tests.Quake3.Operator`):
+- uno slot liberato (bot cacciato, zombie scaduto) restava `Used` e un bot aggiunto dopo in quello slot non entrava mai negli snapshot;
+- i bot non avevano il nome lato server (`SV_SetUserinfo` del C lo copia in `client->name`): `status`, `kick` per nome e "was kicked" lo leggono ora dallo userinfo;
+- `map` cacciava i bot (nel C li tiene: li tolgono solo `devmap` e `sp*`) e metteva `sv_cheats` prima di caricare la mappa.

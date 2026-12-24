@@ -3,8 +3,8 @@
 {  DelphiDoom: Quake III program - the console commands of the server          }
 {                                                                              }
 {  Based on the Quake III Arena GPL Source Code (id Software): SV_Map_f,       }
-{  SV_MapRestart_f, SV_Status_f, SV_Heartbeat_f (sv_ccmds.c) and Com_Quit_f    }
-{  (common.c).                                                                 }
+{  SV_MapRestart_f, SV_Heartbeat_f (sv_ccmds.c) and Com_Quit_f (common.c).    }
+{  "status", "kick", "say" and the info commands are TQ3OperatorCommands.      }
 {  Copyright (C) 1999-2005 Id Software, Inc. This unit is derived from the     }
 {  Quake III Arena source code and is therefore available under the GNU        }
 {  General Public License, version 2 or (at your option) any later version.    }
@@ -16,12 +16,14 @@ unit DelphiDoom.Quake3.ServerCommands;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Console.Q3.Intf, DelphiDoom.Q3Host.Intf, DelphiDoom.Q3Host.Server;
+  System.SysUtils, DelphiDoom.Console.Q3.Intf, DelphiDoom.Q3Host.Intf, DelphiDoom.Q3Host.Server,
+  DelphiDoom.Q3Host.OperatorCommands;
 
 type
   /// <summary>
-  ///   The commands a dedicated server needs: map, map_restart, clientkick, status, heartbeat and quit. "addbot" and the other
-  ///   commands of the game are not here: they reach qagame as GAME_CONSOLE_COMMAND when nobody else takes the line.
+  ///   The commands a server needs: map, devmap, spmap, spdevmap, map_restart, kick, clientkick, status, serverinfo,
+  ///   systeminfo, dumpuser, heartbeat, quit and, on a dedicated server, say. "addbot" and the other commands of the
+  ///   game are not here: they reach qagame as GAME_CONSOLE_COMMAND when nobody else takes the line.
   ///   The commands are methods because the registry takes a procedure of object
   /// </summary>
   TQ3ServerCommands = class
@@ -34,19 +36,25 @@ type
     FQuitRequested: Boolean;
     FMapFailed: Boolean;
     FOnQuit: TProc;
+    FOperator: TQ3OperatorCommands;
+    FDedicated: Boolean;
   public
-    /// <summary>The commands are registered at once; AOnQuit is called by "quit" (it may be nil)</summary>
+    /// <summary>
+    ///   The commands are registered at once; AOnQuit is called by "quit" (it may be nil). ADedicated registers "say"
+    ///   (com_dedicated)
+    /// </summary>
     constructor Create(const ARegistry: IQ3CommandRegistry; const AArguments: IQ3CommandArguments;
-      const ACVars: IQ3CVarSystem; const AServer: TQ3Server; const APrint: IQ3HostConsole; const AOnQuit: TProc);
+      const ACVars: IQ3CVarSystem; const AServer: TQ3Server; const APrint: IQ3HostConsole; const AOnQuit: TProc;
+      ADedicated: Boolean);
     destructor Destroy; override;
-    /// <summary>SV_Map_f: the server loads the level (the bots go); a level that is not there is a failure</summary>
+    /// <summary>
+    ///   SV_Map_f for "map", "devmap", "spmap" and "spdevmap": a level that is not there is a failure of the program
+    ///   when no game runs
+    /// </summary>
     procedure Map;
     /// <summary>SV_MapRestart_f: with the delay in seconds that is the first argument (default 5)</summary>
     procedure MapRestart;
-    /// <summary>SV_KickNum_f: the client of the slot goes; the one of the process cannot be kicked</summary>
-    procedure ClientKick;
-    /// <summary>SV_Status_f: the level and how many players and bots are in</summary>
-    procedure Status;
+
     /// <summary>How many players and how many bots are connected (zombies and free slots are not counted)</summary>
     procedure CountClients(out APlayers, ABots: Integer);
     /// <summary>Com_Quit_f</summary>
@@ -55,32 +63,31 @@ type
     procedure Heartbeat;
     /// <summary>True once "quit" has run</summary>
     property QuitRequested: Boolean read FQuitRequested;
-    /// <summary>True when a "map" command named a level that is not in the game files</summary>
+    /// <summary>True when a "map" command without a running game named a level that is not in the game files</summary>
     property MapFailed: Boolean read FMapFailed;
   end;
 
 implementation
 
 uses
-  System.Math, DelphiDoom.Q3Host.ServerSnapshots;
+  System.Math, DelphiDoom.Console.Q3.Types, DelphiDoom.Q3Host.ServerSnapshots, DelphiDoom.Q3Host.ServerAdmin;
 
 const
   // MAX_CLIENTS of the server
   MAX_CLIENTS = 64;
-  SServerNotRunning: AnsiString = 'Server is not running.'#10;
-  SKickUsage: AnsiString = 'Usage: kicknum <client number>'#10;
-  SBadSlotNumber: AnsiString = 'Bad slot number: ';
-  SBadClientSlot: AnsiString = 'Bad client slot: ';
-  SClientNotActive: AnsiString = 'Client %d is not active'#10;
-  SCannotKickHost: AnsiString = 'Cannot kick host player'#10;
-  SWasKicked: AnsiString = 'was kicked';
+  // gametype_t
+  GAMETYPE_FREE_FOR_ALL = 0;
+  GAMETYPE_SINGLE_PLAYER = 2;
 
 { TQ3ServerCommands }
 
 constructor TQ3ServerCommands.Create(const ARegistry: IQ3CommandRegistry; const AArguments: IQ3CommandArguments;
-  const ACVars: IQ3CVarSystem; const AServer: TQ3Server; const APrint: IQ3HostConsole; const AOnQuit: TProc);
+  const ACVars: IQ3CVarSystem; const AServer: TQ3Server; const APrint: IQ3HostConsole; const AOnQuit: TProc;
+  ADedicated: Boolean);
 begin
   inherited Create;
+  FOperator := TQ3OperatorCommands.Create(TQ3ServerAdmin.Create(AServer, ACVars), AArguments, APrint);
+  FDedicated := ADedicated;
   FRegistry := ARegistry;
   FArguments := AArguments;
   FCVars := ACVars;
@@ -88,9 +95,18 @@ begin
   FPrint := APrint;
   FOnQuit := AOnQuit;
   FRegistry.AddCommand('map', Map);
+  FRegistry.AddCommand('devmap', Map);
+  FRegistry.AddCommand('spmap', Map);
+  FRegistry.AddCommand('spdevmap', Map);
   FRegistry.AddCommand('map_restart', MapRestart);
-  FRegistry.AddCommand('clientkick', ClientKick);
-  FRegistry.AddCommand('status', Status);
+  FRegistry.AddCommand('kick', FOperator.Kick);
+  FRegistry.AddCommand('clientkick', FOperator.ClientKick);
+  FRegistry.AddCommand('status', FOperator.Status);
+  FRegistry.AddCommand('serverinfo', FOperator.ServerInfo);
+  FRegistry.AddCommand('systeminfo', FOperator.SystemInfo);
+  FRegistry.AddCommand('dumpuser', FOperator.DumpUser);
+  if FDedicated then
+    FRegistry.AddCommand('say', FOperator.Say);
   FRegistry.AddCommand('quit', Quit);
   FRegistry.AddCommand('heartbeat', Heartbeat);
 end;
@@ -98,22 +114,50 @@ end;
 destructor TQ3ServerCommands.Destroy;
 begin
   FRegistry.RemoveCommand('map');
+  FRegistry.RemoveCommand('devmap');
+  FRegistry.RemoveCommand('spmap');
+  FRegistry.RemoveCommand('spdevmap');
   FRegistry.RemoveCommand('map_restart');
+  FRegistry.RemoveCommand('kick');
   FRegistry.RemoveCommand('clientkick');
   FRegistry.RemoveCommand('status');
+  FRegistry.RemoveCommand('serverinfo');
+  FRegistry.RemoveCommand('systeminfo');
+  FRegistry.RemoveCommand('dumpuser');
+  if FDedicated then
+    FRegistry.RemoveCommand('say');
   FRegistry.RemoveCommand('quit');
   FRegistry.RemoveCommand('heartbeat');
+  FOperator.Free;
   inherited Destroy;
 end;
 
 procedure TQ3ServerCommands.Map;
+var
+  LCommand, LName: AnsiString;
+  LSinglePlayer, LCheats: Boolean;
 begin
   if FArguments.Count < 2 then
   begin
     FPrint.Print('map <mapname> : start a new map'#10);
     Exit;
   end;
-  if not FServer.Map(FArguments.Argv(1)) then
+  LCommand := AnsiString(LowerCase(string(FArguments.Argv(0))));
+  LName := FArguments.Argv(1);
+  // force latched values to get set
+  FCVars.Get('g_gametype', '0', Q3_CVAR_SERVERINFO or Q3_CVAR_USERINFO or Q3_CVAR_LATCH);
+  LSinglePlayer := Copy(LCommand, 1, 2) = 'sp';
+  // as in the C "spdevmap" takes the single player branch and has no cheats
+  LCheats := LCommand = 'devmap';
+  if LSinglePlayer then
+  begin
+    FCVars.SetNumber('g_gametype', GAMETYPE_SINGLE_PLAYER);
+    FCVars.SetNumber('g_doWarmup', 0);
+    FCVars.SetLatched('sv_maxclients', '8');
+  end
+  else if FCVars.VariableIntegerValue('g_gametype') = GAMETYPE_SINGLE_PLAYER then
+    FCVars.SetNumber('g_gametype', GAMETYPE_FREE_FOR_ALL);
+  if not FServer.Map(LName, LSinglePlayer or LCheats, LCheats) and not FServer.IsRunning then
     FMapFailed := True;
 end;
 
@@ -127,48 +171,7 @@ begin
   FServer.MapRestart(LDelay);
 end;
 
-// SV_KickNum_f with the checks of SV_GetPlayerByNum
-procedure TQ3ServerCommands.ClientKick;
-var
-  LText: AnsiString;
-  LSlot, LIndex: Integer;
-begin
-  if not FServer.IsRunning then
-  begin
-    FPrint.Print(SServerNotRunning);
-    Exit;
-  end;
-  if FArguments.Count <> 2 then
-  begin
-    FPrint.Print(SKickUsage);
-    Exit;
-  end;
-  LText := FArguments.Argv(1);
-  for LIndex := 1 to Length(LText) do
-    if not (LText[LIndex] in ['0'..'9']) then
-    begin
-      FPrint.Print(SBadSlotNumber + LText + #10);
-      Exit;
-    end;
-  LSlot := StrToIntDef(string(LText), -1);
-  if (LSlot < 0) or (LSlot >= Min(MAX_CLIENTS, FCVars.VariableIntegerValue('sv_maxclients'))) then
-  begin
-    FPrint.Print(SBadClientSlot + LText + #10);
-    Exit;
-  end;
-  if FServer.ClientPhase[LSlot] = TQ3ServerClientPhase.Free then
-  begin
-    FPrint.Print(AnsiString(Format(string(SClientNotActive), [LSlot])));
-    Exit;
-  end;
-  // NA_LOOPBACK: the player of the process
-  if FServer.ClientIsLocal[LSlot] then
-  begin
-    FPrint.Print(SCannotKickHost);
-    Exit;
-  end;
-  FServer.DropClient(LSlot, SWasKicked);
-end;
+
 
 procedure TQ3ServerCommands.CountClients(out APlayers, ABots: Integer);
 var
@@ -186,19 +189,7 @@ begin
         Inc(APlayers);
 end;
 
-procedure TQ3ServerCommands.Status;
-var
-  LPlayers, LBots: Integer;
-begin
-  if not FServer.IsRunning then
-  begin
-    FPrint.Print(SServerNotRunning);
-    Exit;
-  end;
-  CountClients(LPlayers, LBots);
-  FPrint.Print(AnsiString(Format('map: %s'#10'players: %d, bots: %d'#10, [string(FServer.MapName), LPlayers,
-    LBots])));
-end;
+
 
 procedure TQ3ServerCommands.Heartbeat;
 begin

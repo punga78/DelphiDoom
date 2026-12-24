@@ -62,6 +62,7 @@ type
       FJoined: Boolean;
       FLeaveRequested: Boolean;
       FPrinted: Integer;
+      FTransport: INetTransport;
     procedure Print(const AText: string);
     procedure Join(const AServerName: string);
     procedure Enter(const AServerName, AResolved: string; const ATransport: INetTransport);
@@ -100,6 +101,8 @@ type
     procedure Quit;
     /// <summary>True from the request of a server until it is left</summary>
     function IsActive: Boolean;
+    /// <summary>A datagram as it is to the server that was joined ("rcon"); False when there is none</summary>
+    function SendToServer(const AData: TBytes): Boolean;
     /// <summary>The server as it was asked for, "" when none was</summary>
     property ServerName: string read FServerName;
   end;
@@ -202,6 +205,14 @@ begin
   Result := FJoined or (FRequest <> '');
 end;
 
+function TQ3RemoteSession.SendToServer(const AData: TBytes): Boolean;
+begin
+  Result := FJoined;
+  // node 1 of the peer transport is the server
+  if Result then
+    FTransport.Send(1, AData);
+end;
+
 // NET_StringToAdr with the default port
 function TQ3RemoteSession.ParseAddress(const AServerName: string; out AAddress: TNetDatagramAddress): Boolean;
 var
@@ -286,6 +297,7 @@ begin
   LLink := TQ3RemoteServerLink.Create(FSettings.Client.State, Userinfo, FSettings.Milliseconds() and $FFFF,
     TimeNudgeOf(FSettings.CVars));
   FSettings.Client.ConnectLink(LLink, ATransport, False);
+  FTransport := ATransport;
   FJoined := True;
   FPrinted := 0;
 end;
@@ -327,6 +339,7 @@ begin
     FSettings.Client.LeaveServer;
   FJoined := False;
   FSettings.Leave();
+  FTransport := nil;
   FSocket := nil;
   FSocket6 := nil;
 end;
