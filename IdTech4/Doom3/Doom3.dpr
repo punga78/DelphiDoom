@@ -28,6 +28,7 @@ uses
   DelphiDoom.GameHost.Factory,
   DelphiDoom.Doom3.Types in 'DelphiDoom.Doom3.Types.pas',
   DelphiDoom.Doom3.Application in 'DelphiDoom.Doom3.Application.pas',
+  DelphiDoom.Doom3.AICombatSummary in 'DelphiDoom.Doom3.AICombatSummary.pas',
   DelphiDoom.Doom3.View.CommandLine in 'DelphiDoom.Doom3.View.CommandLine.pas',
   DelphiDoom.Doom3.View.Screen.Intf in 'DelphiDoom.Doom3.View.Screen.Intf.pas',
   DelphiDoom.Doom3.View.Application in 'DelphiDoom.Doom3.View.Application.pas',

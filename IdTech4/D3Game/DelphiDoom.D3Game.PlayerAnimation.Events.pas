@@ -29,8 +29,9 @@ type
   ///   The events of idActor on the type <c>idPlayer</c>, which is not an idActor here: <c>animState</c>,
   ///   <c>getAnimState</c>, <c>inAnimState</c>, <c>playAnim</c>, <c>playCycle</c>, <c>idleAnim</c>, <c>animDone</c>,
   ///   <c>hasAnim</c>, <c>stopAnim</c>, <c>overrideAnim</c>, <c>enableAnim</c>, <c>setBlendFrames</c>,
-  ///   <c>getBlendFrames</c>, <c>setAnimPrefix</c>, <c>finishAction</c>, <c>getPainAnim</c>. A player without
-  ///   animations (<c>g_playerScript 0</c>) answers the neutral value and does nothing.
+  ///   <c>getBlendFrames</c>, <c>setAnimPrefix</c>, <c>finishAction</c>, <c>getPainAnim</c>, and the enemy list
+  ///   (<c>hasEnemies</c>, <c>nextEnemy</c>, <c>closestEnemyToPoint</c>, with or without the script). A player
+  ///   without animations (<c>g_playerScript 0</c>) answers the neutral value and does nothing.
   /// </summary>
   TD3PlayerAnimationEvents = class sealed
   public
@@ -43,7 +44,7 @@ implementation
 
 uses
   DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.Player,
-  DelphiDoom.D3Game.PlayerAnimation, DelphiDoom.D3Game.AnimState;
+  DelphiDoom.D3Game.PlayerAnimation, DelphiDoom.D3Game.AnimState, DelphiDoom.D3Game.EnemyList.Events;
 
 function AnimationOf(const ATarget: TD3Class; out AAnimation: TD3PlayerAnimation): Boolean;
 begin
@@ -242,6 +243,8 @@ begin
       if Assigned(LThreads) then
         LThreads.ReturnString('pain');
     end);
+  // the player is an idActor in the original: the AIs that attack it are in its enemy list
+  TD3EnemyListEvents.Declare(AType, ARegistry, AGame);
 end;
 
 end.

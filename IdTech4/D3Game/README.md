@@ -18,6 +18,14 @@ LGame.MapSource := TD3MapFileSource.Create(LMapFile);
 LGame.MapPopulate;                                   // worldspawn nel numero 4094, le altre da 32
 LGame.RunFrameThink;                                 // fa pensare le entita' attive
 LEntity := LGame.FindEntity('door1');
+
+// la chiusura: i gestori degli eventi catturano gioco e ponte, che non sono contati, e la macchina li libera per ultima
+LBridge.UnbindClasses;
+LClasses.ReleaseHandlers;
+LGame.Free;
+LClasses.Free;
+LBridge.Free;
+LMachine.Free;
 ```
 
 | C++ | Pascal |
@@ -111,3 +119,9 @@ Cosa non c'e' ancora: `idPush`/`Contacts`, `idTrigger_Touch`, il giocatore inter
 
 **Partenza, teletrasporto e cambio di mappa (2026-12-20, R5)**: `idPlayerStart` (`TD3PlayerStart`) teletrasporta il giocatore quando e' attivato (`idPlayer::Teleport`: abbassa l'arma, origine piu' l'epsilon del clip, pavimento entro 16 unita' se non ha contatti, angoli del punto, gambe dritte, `KillBox` che in giocatore singolo avvisa soltanto), con `exitTeleporter` e le tre fasi di `visualFx` (la vista privata di `visualEffect` non e' portata). Su `mars_city1` l'ultima camera dell'intro attiva `info_player_teleport_1`: dopo i 92832 ms dell'intro il giocatore e' a 1267 -1501 0,25 e cammina da li' (prima restava alla partenza; il `info_player_teleport_2` citato prima non esiste nella mappa). Il cambio di mappa di `idTarget_EndLevel` porta salute, armatura, munizioni, armi, arma corrente e oggetti alla mappa successiva (`TD3MapChange` tra sessione e gioco, `SavePersistantInfo`/`RestorePersistantInfo`); provato anche su dati veri, `mars_city1` -> `mc_underground`. Dettagli in `CLAUDE.md`, sezione "Partenza, teletrasporto e cambio di mappa".
 **Il giocatore come bersaglio e l'udito (2026-12-20, R4)**: `idPlayer::Damage`, `CalcDamagePoints`, `Killed` e il respawn (`TD3PlayerDamage`, con la parita' bit per bit sul C++ vero: `Tools\Verifica\255\Build-Harness-PlayerDamage.ps1`), le cvar `g_knockback`, `g_damageScale`, `g_armorProtection`, `g_useDynamicProtection`; con `g_playerScript 1` il corpo del giocatore e' presentato e ha il modello di combattimento (i proiettili lo colpiscono; con 0 no). L'udito dell'IA: `gameLocal.AlertAI` (`TD3AIAlert`), `heardSound`, il nemico che nasce dal danno, con lo scenario `alert` del harness della vista. Su `mars_city1` una `monster_turret` uccide il giocatore (20 colpi) e la sessione riceve `died`. Non fatti: la lista dei nemici degli attori e `moveToEnemy`. Dettagli in `CLAUDE.md`.
+
+**La spinta geometrica (2026-12-23, S5)**: `idPush` (`TD3Push`, parita' bit per bit con `Tools\Verifica\255\Build-Harness-Push.ps1`, tre scenari), `gameLocal.push` (`TD3GamePush`), la fisica parametrica che spinge, si blocca e salva lo stato, `RunPhysics` con `<teamblocked>`/`<partblocked>`, il ramo del push di `SlideMove`, i gestori della porta e il suo `solidForTeam`. Solo il giocatore e' spingibile (mostri, moveable, figure no). Su `mars_city1` la porta `level2left` che si chiude spinge il giocatore di 33 unita' contro l'altra meta', e' bloccata da lui e si riapre. Dettagli in `CLAUDE.md`.
+
+**La lista dei nemici (2026-12-23, S5)**: `idActor::enemyList` (`TD3EnemyLists` del gioco, `SetEnemy`/`ClearEnemy`/dormienza), `hasEnemies`, `nextEnemy`, `closestEnemyToPoint` (anche sul giocatore), `closestReachableEnemyOfEntity`; parita' bit per bit con due scenari nuovi del harness della vista. Su `mars_city1` una `char_sentry` con `lead_player 1`, attivata, sceglie come nemico la `monster_turret` che attacca il giocatore ed entra in `state_Combat` (non combatte: gli eventi d'attacco del suo script non sono portati). Dettagli in `CLAUDE.md`.
+
+**L'IA che combatte (2026-12-24, T4)**: `canHitEnemy`, `canHitEnemyFromAnim` (con `CalculateAttackOffsets` in un fotogramma proprio), `canReachEnemy`, `locateEnemy`, `moveToEnemy`, `moveToAttackPosition` (`idAASFindAttackPosition` su `FindNearestGoal`) e i frame command `begin_attack`, `end_attack`, `muzzle_flash`, `create_missile`, `launch_missile`; parita' bit per bit con lo scenario nuovo `canhitanim` del harness dei missili e con il harness nuovo del movimento sul vero `idAASLocal` (`Tools\Verifica\255\Build-Harness-AIMove.ps1`, due scenari). Su `mars_city1` la sentinella resta in `state_Combat` e spara alla torretta, uno zombi si avvicina al giocatore sull'AAS da 240 a 70 unita' (`Doom3 -headless`, riga `ai ...`, Win32 e Win64 uguali). Non fatti: il corpo a corpo, `fire_missile_at_target`, `idPlayer::GetAASLocation`, il PVS della ricerca della posizione d'attacco. Dettagli in `CLAUDE.md`.

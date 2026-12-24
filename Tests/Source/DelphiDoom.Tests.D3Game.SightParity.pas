@@ -34,6 +34,8 @@ type
     [TestCase('SceltaDelNemicoTraClientEAttori', 'findenemy')]
     [TestCase('PosizioneDelNemicoSenzaAas', 'enemy')]
     [TestCase('UditoAllarmeENemicoDelDolore', 'alert')]
+    [TestCase('ListaDeiNemiciOrdineNascostiEDormienza', 'enemylist')]
+    [TestCase('NemicoRaggiungibilePiuVicinoDiUnCompagno', 'reachable')]
     procedure LoScenarioDovrebbeDareLeRigheDelC(const AScenario: string);
   end;
 

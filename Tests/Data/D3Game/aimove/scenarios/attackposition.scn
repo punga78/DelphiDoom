@@ -1,0 +1,67 @@
+# the move to a place from which the attack animation reaches the target (#255, T4): idAASFindAttackPosition on the
+# real FindNearestGoal (the areas it tests in order, the aim and the PVS of every one), on aas_grid.aas
+aas aas_grid.aas 2882400110
+time 2000
+bounds -16 -16 0 16 16 72
+origin 224 96 0.25
+actor 1 416 160 0 0 0 64 100
+floor 1 416 160 0 1
+abs 1 400 144 0 432 176 72
+actor 2 160 96 0 0 0 64 100
+floor 2 160 96 0 1
+abs 2 144 80 0 176 112 72
+anim range_attack 12 0.5 30
+anim melee 0 0 0
+setenemy 1
+visible 1
+# the first area that is not next to the AI and from which it can aim
+movetoattack 1 range_attack
+movepos
+# the aim fails from the first areas
+time 2100
+aim 0
+aim 0
+aim 0
+movetoattack 1 range_attack
+# the PVS of the target does not see the first areas
+time 2200
+pvs 0
+pvs 0
+movetoattack 1 range_attack
+# another entity than the enemy: its origin is the target
+time 2300
+movetoattack 2 melee
+movepos
+# no entity
+movetoattack 0 melee
+# nowhere: every area fails the aim
+aim 0
+aim 0
+aim 0
+aim 0
+aim 0
+aim 0
+aim 0
+aim 0
+aim 0
+aim 0
+aim 0
+aim 0
+aim 0
+aim 0
+aim 0
+aim 0
+aim 0
+aim 0
+aim 0
+aim 0
+aim 0
+aim 0
+aim 0
+aim 0
+movetoattack 1 melee
+# without navigation
+aas none
+movetoattack 1 range_attack
+# an animation the legs have not: an error of the game
+movetoattack 1 walk
