@@ -183,7 +183,7 @@ uses
   DelphiDoom.D3Game.FuncEmitter, DelphiDoom.D3Game.FuncSplat,
   DelphiDoom.D3Game.Moveable, DelphiDoom.D3Game.Item.Moveable, DelphiDoom.D3Game.Item.MoveablePda,
   DelphiDoom.D3Game.Projectile, DelphiDoom.D3Game.DamageEffects, DelphiDoom.D3Game.ProjectileStats, DelphiDoom.D3Game.Projectile.Classes,
-  DelphiDoom.D3Game.HeadStats, DelphiDoom.D3Game.RadiusDamage, DelphiDoom.D3Game.RenderModelTrace,
+  DelphiDoom.D3Game.DamageZoneStats, DelphiDoom.D3Game.RadiusDamage, DelphiDoom.D3Game.RenderModelTrace,
   DelphiDoom.D3Game.CombatLinkRunner,
   DelphiDoom.D3Game.CollisionModels, DelphiDoom.D3Game.RenderModelCollision,
   DelphiDoom.D3Game.StaticMaterialInfo, DelphiDoom.D3Game.Camera.Classes,
@@ -475,8 +475,8 @@ begin
   TD3ProjectileClasses.Declare(FClasses, FMachine.Events, FGame, FGravity, FProjectileStats, FSmokeEmitter);
   // the damage effects of the projectiles and the hits, over the game
   FGame.DamageEffects := TD3DamageEffects.Create(FGame);
-  // with the counts of the heads (ID3HeadStats on the same object)
-  FDamageStats := TD3HeadStats.Create;
+  // with the counts of the heads and of the damage zones (ID3HeadStats, ID3DamageZoneStats on the same object)
+  FDamageStats := TD3DamageZoneStats.Create;
   FGame.DamageStats := FDamageStats;
   // the splash damage; no idRenderWorld::FastWorldTrace is ported: nothing blocks its push
   FGame.RadiusDamage := TD3RadiusDamage.Create(FGame, FGame);

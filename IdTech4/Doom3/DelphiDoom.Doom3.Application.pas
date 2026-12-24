@@ -76,12 +76,13 @@ uses
   DelphiDoom.D3Host.Session, DelphiDoom.D3Host.SessionCommand, DelphiDoom.D3Game.Types, DelphiDoom.D3Sound.Types,
   DelphiDoom.D3Game.RenderPresentation.Types, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Frontend.Types,
   DelphiDoom.Doom3.RenderSummary, DelphiDoom.Doom3.RenderSummary.Types, DelphiDoom.Doom3.GuiSystem,
-  DelphiDoom.Doom3.GuiDrawing.Types, DelphiDoom.D3Game.HeadStats.Intf, DelphiDoom.D3Game.SmokeParticles,
+  DelphiDoom.Doom3.GuiDrawing.Types, DelphiDoom.D3Game.HeadStats.Intf, DelphiDoom.D3Game.DamageZoneStats.Intf,
+  DelphiDoom.D3Game.SmokeParticles,
   DelphiDoom.D3Game.SmokeRunner, DelphiDoom.D3Game.SmokeRenderModel,
   DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Player, DelphiDoom.D3Game.Weapon,
   DelphiDoom.D3Game.PlayerWeapon.Intf, DelphiDoom.D3Game.PlayerAnimation, DelphiDoom.D3Game.PlayerAnimation.Types,
   DelphiDoom.Models.Anim.Types, DelphiDoom.Audio.SoundSample.Statistics,
-  DelphiDoom.Doom3.AICombatSummary, System.Classes, DelphiDoom.D3Host.Types,
+  DelphiDoom.Doom3.AICombatSummary, DelphiDoom.Doom3.DeadActorsSummary, System.Classes, DelphiDoom.D3Host.Types,
   DelphiDoom.D3Host.Input.Types, DelphiDoom.D3Host.InputEventFile,
   DelphiDoom.Doom3.HudSummary, DelphiDoom.Doom3.GuiWindowProbe.Intf, DelphiDoom.Doom3.SessionReport,
   DelphiDoom.Doom3.GameDigest, DelphiDoom.Doom3.SaveGameFile;
@@ -150,6 +151,8 @@ const
   SSummaryDamage = 'damage: %d hits, %d health, %d killed, %d splash, %d splash victims';
   SSummaryHeads = 'heads: %d of shown actors, %d presented, %d with the combat model linked (last frame); ' +
     '%d damages passed to the body';
+  SSummaryZones = 'damage zones: %d hits on a zone of an actor, %d on the head; %d damage before the scales of the ' +
+    'zones, %d after';
   SSummarySmoke = 'smoke: %d particles emitted, %d alive in %d stages; the last view that made the smoke drew %d ' +
     'particles in %d surfaces';
   SSummaryPlayerView = 'player view: eye %s, fov %s x %s, %d recoil kicks, %d damage kicks, largest kick %s ' +
@@ -542,6 +545,7 @@ var
   LGuiLine, LWarning: string;
   LGuiWarnings: TArray<string>;
   LHeads: ID3HeadStats;
+  LZones: ID3DamageZoneStats;
 begin
   // after the warnings: the definitions the game presented and what the frontend makes of them, with their geometry
   if not Assigned(AEngine.Game.Presenter) then
@@ -613,9 +617,16 @@ begin
   if Supports(AEngine.Game.DamageStats, ID3HeadStats, LHeads) then
     Print(Format(SSummaryHeads, [LHeads.GetHeads, LHeads.GetPresented, LHeads.GetLinked,
       LHeads.GetAttachmentDamages]));
+  // only when a hit fell on a zone: the summary without fights stays as it was
+  if Supports(AEngine.Game.DamageStats, ID3DamageZoneStats, LZones) and (LZones.GetZoneHits > 0) then
+    Print(Format(SSummaryZones, [LZones.GetZoneHits, LZones.GetHeadHits, LZones.GetDamageBefore,
+      LZones.GetDamageAfter]));
   PrintPlayerView(AEngine);
   // one line for every AI that has an enemy (none on a map where nobody fights)
   for LWarning in TD3AICombatSummary.Lines(AEngine.Game.Game) do
+    Print(LWarning);
+  // one line for every AI that is dead (none on a map where nobody dies)
+  for LWarning in TD3DeadActorsSummary.Lines(AEngine.Game.Game) do
     Print(LWarning);
 end;
 
