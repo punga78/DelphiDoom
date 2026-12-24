@@ -821,12 +821,12 @@ su file sintetici.
   `select`, `bind`, `bindnull`, `vplocal` con i bit, `texsub` con FNV-1a 32 dei pixel, `generate`); `ImageFromFunction` genera
   subito (`image_preload` 1, il default). Scenari in `Tests\Data\D3Backend\megatexture\scenarios` (grammatica in
   `DelphiDoom.Tests.D3Backend.MegaTextureScenario`; i `.mega` li sintetizzano i due lati con la stessa formula):
-  `header` (file mancante, `tileSize` 32/64, lati 0 e negativi, estensione e punto nella cartella, stessa base due volte),
+  `header` (file mancante, `tileSize` 32/64, lati 0 e negativi, estensione e punto nella cartella; immagini dei livelli condivise tra mega texture con lo stesso nome dopo la regola di `ImageFromFunction`, `.tga` tolto e maiuscole ignorate, che i due finti delle immagini seguono come `TD3ImageManager`),
   `single` (un livello 4 x 4, stessa origine), `odd` (9 x 5: livelli 9 x 5, 5 x 3, 3 x 2; spostamento di un tile, angolo, centro
   negativo troncato verso zero, oltre la texture), `cvars` (etichette modificate all'avvio, `r_showMegaTexture`,
   `r_skipMegaTexture`, `r_terrainScale`), `deep` (512 x 32 con la sola intestazione: 8 livelli, i 7 piu' sfocati legati, letture
   corte a 128), `mapping` (pareggi al vertice successivo, lunghezze non quadrate, griglia inclinata e traslata, valori non
-  diadici). `TTestD3BackendMegaTextureParity`: **6 scenari uguali riga per riga (3916 righe) a Win32 e Win64**, compreso il
+  diadici). `TTestD3BackendMegaTextureParity`: **6 scenari uguali riga per riga (3917 righe) a Win32 e Win64**, compreso il
   non diadico; le eccezioni in virgola mobile sono mascherate come nel renderer.
 - **Difetti e comportamenti conservati** (nei golden): le cvar nascono modificate, quindi il primo `SetViewOrigin` invalida tutti
   i livelli e sposta l'origine di 0.1 (in `double`); la stessa origine non aggiorna nulla (`==` esatto); `r_skipMegaTexture`

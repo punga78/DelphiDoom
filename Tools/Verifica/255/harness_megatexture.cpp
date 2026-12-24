@@ -79,9 +79,13 @@ public:
 		whiteImage = Make( "_white" );
 		blackImage = Make( "_black" );
 	}
-	idImage *			ImageFromFunction( const char *name, void (*generatorFunction)( idImage *image ) ) {
+	// the naming of idImageManager::ImageFromFunction: ".tga" taken out, backslashes made slashes, case ignored
+	idImage *			ImageFromFunction( const char *_name, void (*generatorFunction)( idImage *image ) ) {
+		idStr name = _name;
+		name.Replace( ".tga", "" );
+		name.BackSlashesToSlashes();
 		for ( int i = 0 ; i < levels.Num() ; i++ ) {
-			if ( levels[i]->name == name ) {
+			if ( name.Icmp( levels[i]->name ) == 0 ) {
 				return levels[i];
 			}
 		}

@@ -14,7 +14,10 @@ init sixtyfour.tga
 # StripFileExtension takes the last dot of the whole path, even in a folder
 file megaTextures/dir.mega 128 1 1 0 1
 init dir.v2/terrain
-# the same file under another base: other level images (the name keeps the base as written)
+# the same file under the base without ".tga": ImageFromFunction takes ".tga" out of MEGA_sixtyfour.tga_0, so the two
+# mega textures share their level images (nothing is generated); the same base again shares them too
 init sixtyfour
-# the same base again: the level images exist, nothing is generated
 init sixtyfour.tga
+# another case of the same name is the same image (case ignored; the file is the same one on the disk of the harness)
+file megaTextures/SixtyFour.mega 64 2 3 0 1
+init SixtyFour

@@ -62,13 +62,14 @@ type
     function WhiteImage: ID3BackendImage;
     /// <summary>_black</summary>
     function BlackImage: ID3BackendImage;
-    /// <summary>The image of the name, made and generated the first time</summary>
+    /// <summary>The image of the name as ImageFromFunction names it, made and generated the first time</summary>
     function LevelImage(const AName: AnsiString; const AGenerator: TD3ImageGenerator): ID3BackendImage;
   end;
 
 implementation
 
 uses
+  System.AnsiStrings,
   DelphiDoom.Tests.D3Backend.FakeMegaTextureGl;
 
 const
@@ -159,13 +160,20 @@ end;
 function TTestD3FakeMegaTextureImages.LevelImage(const AName: AnsiString;
   const AGenerator: TD3ImageGenerator): ID3BackendImage;
 var
+  LName: AnsiString;
+  LKey: AnsiString;
   LImage: TImage;
 begin
-  if FLevels.TryGetValue(AName, Result) then
+  // the naming of idImageManager::ImageFromFunction (and of TD3ImageManager): ".tga" taken out, backslashes made
+  // slashes, case ignored
+  LName := System.AnsiStrings.StringReplace(AName, '.tga', '', [rfReplaceAll]);
+  LName := System.AnsiStrings.StringReplace(LName, '\', '/', [rfReplaceAll]);
+  LKey := System.AnsiStrings.LowerCase(LName);
+  if FLevels.TryGetValue(LKey, Result) then
     Exit;
-  LImage := TImage.Create(FLines, AName);
+  LImage := TImage.Create(FLines, LName);
   Result := LImage;
-  FLevels.Add(AName, Result);
+  FLevels.Add(LKey, Result);
   AGenerator(LImage);
 end;
 

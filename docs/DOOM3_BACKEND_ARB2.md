@@ -330,7 +330,7 @@ maschere coprono, le misure.
 programma); `TD3BackendRenderer` le riceve con `ID3MegaTextureFiles`, `Doom3` sul file system del gioco. L'eccezione della
 fetta 6 non c'e' piu'; resta per uno stadio la cui mega texture non si e' caricata (il C++ tiene un puntatore liberato).
 Oracolo: `Tools\Verifica\255\Build-Harness-MegaTexture.ps1` (il vero `MegaTexture.cpp` sulla idlib vera di
-`Tools\Verifica\108`, bcc32c), 6 scenari con `.mega` sintetici, 3916 righe uguali a Win32 e Win64 (anche una mappatura non
+`Tools\Verifica\108`, bcc32c), 6 scenari con `.mega` sintetici, 3917 righe uguali a Win32 e Win64 (anche una mappatura non
 diadica). Non portato: lo strumento `MakeMegaTexture_f` (con `GenerateMegaMipMaps` e `GenerateMegaPreview`). Non provato:
 nessun `.mega` vero (nessun dato di Doom 3 ne ha), il programma `megaTexture.vfp`, un contesto GL vero. Dettagli in
 `IdTech4\D3Backend\CLAUDE.md` (sezione "Mega texture").
