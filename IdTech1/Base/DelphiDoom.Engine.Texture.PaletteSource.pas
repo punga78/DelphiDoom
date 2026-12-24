@@ -12,9 +12,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit DelphiDoom.Engine.Texture.PaletteSource;
+
+{$I Doom32.inc}
 
 interface
 
@@ -51,7 +51,7 @@ var
 begin
   SetLength(Result, TEXTURE_PALETTE_SIZE);
   for LIndex := 0 to TEXTURE_PALETTE_SIZE - 1 do
-    if TVideoRoutines.default_palette <> nil then
+    if Assigned(TVideoRoutines.default_palette) then
       Result[LIndex] := TVideoRoutines.default_palette[LIndex]
     else
       Result[LIndex] := 0;

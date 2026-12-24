@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit udmf_ceilng;
+
+{$I Doom32.inc}
 
 interface
 
@@ -58,7 +58,7 @@ type
     ///   down toward bottomheight (crushing if set). At the destination it stops the sound; crushers reverse
     ///   direction and change speed, other types remove the ceiling from the active list.
     /// </summary>
-    class procedure TH_MoveCeiling(ceiling: Pceiling_t); static;
+    class procedure TH_MoveCeiling(ACeiling: Pceiling_t); static;
 
     //==============================================================================
     //
@@ -70,7 +70,7 @@ type
     ///   from args[1], crush flag and heights from the other args according to the type. Registers it in the active
     ///   ceilings, starts the sound and updates dynamic slopes. Returns True if a ceiling was started.
     /// </summary>
-    class function EVH_DoCeiling(line: Pline_t; args: PByteArray; _type: ceiling_e): boolean; static;
+    class function EVH_DoCeiling(ALine: Pline_t; AArgs: PByteArray; AType: ceiling_e): boolean; static;
 
     //==============================================================================
     //
@@ -81,7 +81,7 @@ type
     ///   Adds ceiling c to the list of active ceilings in the world (used to find them for crush stop and saves);
     ///   only a warning is printed if the list is full.
     /// </summary>
-    class procedure PH_AddActiveCeiling(c: Pceiling_t); static;
+    class procedure PH_AddActiveCeiling(AC: Pceiling_t); static;
 
     //==============================================================================
     //
@@ -93,7 +93,7 @@ type
     ///   removes the thinker, notifies ACS that the tag finished and releases it from the list. Returns True if one
     ///   was found.
     /// </summary>
-    class function EVH_CeilingCrushStop(line: Pline_t; args: PByteArray): boolean; static;
+    class function EVH_CeilingCrushStop(ALine: Pline_t; AArgs: PByteArray): boolean; static;
   end;
 
 implementation
@@ -121,7 +121,7 @@ type
   /// </summary>
   TUdmfCeilingLocalRoutines = class sealed
   public
-    class procedure PH_RemoveActiveCeiling(c: Pceiling_t); static;
+    class procedure PH_RemoveActiveCeiling(AC: Pceiling_t); static;
   end;
 
 //==============================================================================
@@ -130,14 +130,14 @@ type
 // Add an active ceiling
 //
 //==============================================================================
-class procedure TUdmfCeilingRoutines.PH_AddActiveCeiling(c: Pceiling_t);
+class procedure TUdmfCeilingRoutines.PH_AddActiveCeiling(AC: Pceiling_t);
 var
-  i: integer;
+  LI: integer;
 begin
-  for i := 0 to TTickRoutines.P_World.UdmfCeilings.Capacity - 1 do
-    if Pceiling_t(TTickRoutines.P_World.UdmfCeilings[i]) = nil then
+  for LI := 0 to TTickRoutines.P_World.UdmfCeilings.Capacity - 1 do
+    if not Assigned(Pceiling_t(TTickRoutines.P_World.UdmfCeilings[LI])) then
     begin
-      TTickRoutines.P_World.UdmfCeilings.Add(c);
+      TTickRoutines.P_World.UdmfCeilings.Add(AC);
       exit;
     end;
   I_Warning('PH_AddActiveCeiling(): Can not add ceiling, limit %d reached'#13#10, [MAXCEILINGS]);
@@ -149,17 +149,17 @@ end;
 // Remove a ceiling's thinker
 //
 //==============================================================================
-class procedure TUdmfCeilingLocalRoutines.PH_RemoveActiveCeiling(c: Pceiling_t);
+class procedure TUdmfCeilingLocalRoutines.PH_RemoveActiveCeiling(AC: Pceiling_t);
 var
-  i: integer;
+  LI: integer;
 begin
-  for i := 0 to TTickRoutines.P_World.UdmfCeilings.Capacity - 1 do
-    if Pceiling_t(TTickRoutines.P_World.UdmfCeilings[i]) = c then
+  for LI := 0 to TTickRoutines.P_World.UdmfCeilings.Capacity - 1 do
+    if Pceiling_t(TTickRoutines.P_World.UdmfCeilings[LI]) = AC then
     begin
-      Pceiling_t(TTickRoutines.P_World.UdmfCeilings[i]).sector.specialdata := nil;
-      TTickRoutines.P_RemoveThinker(@Pceiling_t(TTickRoutines.P_World.UdmfCeilings[i]).thinker);
-      TAcsScriptRoutines.P_TagFinished(Pceiling_t(TTickRoutines.P_World.UdmfCeilings[i]).sector.tag);
-      TTickRoutines.P_World.UdmfCeilings.Release(i);
+      Pceiling_t(TTickRoutines.P_World.UdmfCeilings[LI]).sector.specialdata := nil;
+      TTickRoutines.P_RemoveThinker(@Pceiling_t(TTickRoutines.P_World.UdmfCeilings[LI]).thinker);
+      TAcsScriptRoutines.P_TagFinished(Pceiling_t(TTickRoutines.P_World.UdmfCeilings[LI]).sector.tag);
+      TTickRoutines.P_World.UdmfCeilings.Release(LI);
       exit;
     end;
 end;
@@ -169,11 +169,11 @@ end;
 // TH_MoveCeiling
 //
 //==============================================================================
-class procedure TUdmfCeilingRoutines.TH_MoveCeiling(ceiling: Pceiling_t);
+class procedure TUdmfCeilingRoutines.TH_MoveCeiling(ACeiling: Pceiling_t);
 var
-  res: result_e;
+  LRes: result_e;
 begin
-  case ceiling.direction of
+  case ACeiling.direction of
     0:
     // IN STASIS
       begin
@@ -181,51 +181,51 @@ begin
     1:
     // UP
       begin
-        res := TUdmfFloorRoutines.TH_MovePlane(ceiling.sector,
-          ceiling.speed,
-          ceiling.topheight,
-          false, 1, ceiling.direction);
+        LRes := TUdmfFloorRoutines.TH_MovePlane(ACeiling.sector,
+          ACeiling.speed,
+          ACeiling.topheight,
+          false, 1, ACeiling.direction);
 
-        if res = RES_PASTDEST then
+        if LRes = RES_PASTDEST then
         begin
 {$IFDEF HEXEN}
-          TSoundSequenceRoutines.S_StopSequence(Pmobj_t(@ceiling.sector.soundorg));
+          TSoundSequenceRoutines.S_StopSequence(Pmobj_t(@ACeiling.sector.soundorg));
 {$ELSE}
-          TSoundRoutines.S_StopSound(@ceiling.sector.soundorg);
+          TSoundRoutines.S_StopSound(@ACeiling.sector.soundorg);
 {$ENDIF}
-          if ceiling._type = CLEV_CRUSHANDRAISE then
+          if ACeiling._type = CLEV_CRUSHANDRAISE then
           begin
-            ceiling.direction := -1;
-            ceiling.speed := ceiling.speed * 2;
+            ACeiling.direction := -1;
+            ACeiling.speed := ACeiling.speed * 2;
           end
           else
-            TUdmfCeilingLocalRoutines.PH_RemoveActiveCeiling(ceiling);
+            TUdmfCeilingLocalRoutines.PH_RemoveActiveCeiling(ACeiling);
         end;
       end;
    -1:
     // DOWN
       begin
-        res := TUdmfFloorRoutines.TH_MovePlane(ceiling.sector,
-          ceiling.speed,
-          ceiling.bottomheight,
-          ceiling.crush, 1, ceiling.direction);
+        LRes := TUdmfFloorRoutines.TH_MovePlane(ACeiling.sector,
+          ACeiling.speed,
+          ACeiling.bottomheight,
+          ACeiling.crush, 1, ACeiling.direction);
 
-        if res = RES_PASTDEST then
+        if LRes = RES_PASTDEST then
         begin
 {$IFDEF HEXEN}
-          TSoundSequenceRoutines.S_StopSequence(Pmobj_t(@ceiling.sector.soundorg));
+          TSoundSequenceRoutines.S_StopSequence(Pmobj_t(@ACeiling.sector.soundorg));
 {$ELSE}
-          TSoundRoutines.S_StopSound(@ceiling.sector.soundorg);
+          TSoundRoutines.S_StopSound(@ACeiling.sector.soundorg);
 {$ENDIF}
-          case ceiling._type of
+          case ACeiling._type of
             CLEV_CRUSHANDRAISE,
             CLEV_CRUSHRAISEANDSTAY:
               begin
-                ceiling.direction := 1;
-                ceiling.speed := ceiling.speed div 2;
+                ACeiling.direction := 1;
+                ACeiling.speed := ACeiling.speed div 2;
               end;
           else
-            TUdmfCeilingLocalRoutines.PH_RemoveActiveCeiling(ceiling);
+            TUdmfCeilingLocalRoutines.PH_RemoveActiveCeiling(ACeiling);
           end;
         end;
       end;
@@ -238,178 +238,178 @@ end;
 // Move a ceiling up/down and all around!
 //
 //==============================================================================
-class function TUdmfCeilingRoutines.EVH_DoCeiling(line: Pline_t; args: PByteArray; _type: ceiling_e): boolean;
+class function TUdmfCeilingRoutines.EVH_DoCeiling(ALine: Pline_t; AArgs: PByteArray; AType: ceiling_e): boolean;
 var
-  initial: boolean;
-  secnum: integer;
-  sec: Psector_t;
-  ceiling: Pceiling_t;
-  destHeight: integer;
+  LInitial: boolean;
+  LSecnum: integer;
+  LSec: Psector_t;
+  LCeiling: Pceiling_t;
+  LDestHeight: integer;
 begin
-  secnum := -1;
+  LSecnum := -1;
   result := false;
 
-  initial := true;
-  while (secnum >= 0) or initial do
+  LInitial := true;
+  while (LSecnum >= 0) or LInitial do
   begin
-    initial := false;
-    secnum :=
+    LInitial := false;
+    LSecnum :=
 {$IFNDEF HEXEN}TUdmfSpecRoutines.
-{$ENDIF}P_FindSectorFromTag(args[0], secnum);
-    if secnum < 0 then
+{$ENDIF}P_FindSectorFromTag(AArgs[0], LSecnum);
+    if LSecnum < 0 then
       break;
 
-    sec := @TSetupBaseRoutines.sectors[secnum];
-    if sec.specialdata <> nil then
+    LSec := @TSetupBaseRoutines.sectors[LSecnum];
+    if Assigned(LSec.specialdata) then
       continue;
 
     // new door thinker
     result := true;
-    ceiling := TZoneRoutines.Z_Malloc(SizeOf(ceiling_t), PU_LEVSPEC, nil);
-    TTickRoutines.P_AddThinker(@ceiling.thinker);
-    sec.specialdata := ceiling;
-    ceiling.thinker._function.acp1 := @TH_MoveCeiling;
-    ceiling.sector := sec;
-    ceiling.crush := false;
-    ceiling.speed := args[1] * (FRACUNIT div 8);
+    LCeiling := TZoneRoutines.Z_Malloc(SizeOf(ceiling_t), PU_LEVSPEC, nil);
+    TTickRoutines.P_AddThinker(@LCeiling.thinker);
+    LSec.specialdata := LCeiling;
+    LCeiling.thinker._function.acp1 := @TH_MoveCeiling;
+    LCeiling.sector := LSec;
+    LCeiling.crush := false;
+    LCeiling.speed := AArgs[1] * (FRACUNIT div 8);
 
-    case _type of
+    case AType of
       CLEV_CRUSHRAISEANDSTAY:
         begin
-          ceiling.crush := args[2] <> 0; // arg[2] := crushing value
-          ceiling.topheight := sec.ceilingheight;
-          ceiling.bottomheight := sec.floorheight + (8 * FRACUNIT);
-          ceiling.direction := -1;
+          LCeiling.crush := AArgs[2] <> 0; // arg[2] := crushing value
+          LCeiling.topheight := LSec.ceilingheight;
+          LCeiling.bottomheight := LSec.floorheight + (8 * FRACUNIT);
+          LCeiling.direction := -1;
         end;
       CLEV_CRUSHANDRAISE,
       CLEV_LOWERANDCRUSH,
       CLEV_LOWERTOFLOOR:
         begin
-          if _type = CLEV_CRUSHANDRAISE then
-            ceiling.topheight := sec.ceilingheight
-          else if _type = CLEV_LOWERANDCRUSH then
+          if AType = CLEV_CRUSHANDRAISE then
+            LCeiling.topheight := LSec.ceilingheight
+          else if AType = CLEV_LOWERANDCRUSH then
           begin
-            ceiling.topheight := sec.ceilingheight;
-            if args[2] <> 0 then
-              ceiling.crush := true // arg[2] := crushing value
+            LCeiling.topheight := LSec.ceilingheight;
+            if AArgs[2] <> 0 then
+              LCeiling.crush := true // arg[2] := crushing value
             else
-              ceiling.crush := false;
+              LCeiling.crush := false;
           end;
-          ceiling.bottomheight := sec.floorheight;
-          if _type <> CLEV_LOWERTOFLOOR then
-            ceiling.bottomheight := ceiling.bottomheight + 8 * FRACUNIT;
-          ceiling.direction := -1;
+          LCeiling.bottomheight := LSec.floorheight;
+          if AType <> CLEV_LOWERTOFLOOR then
+            LCeiling.bottomheight := LCeiling.bottomheight + 8 * FRACUNIT;
+          LCeiling.direction := -1;
         end;
       CLEV_RAISETOHIGHEST:
         begin
-          ceiling.topheight := TSpecBaseRoutines.P_FindHighestCeilingSurrounding(sec);
-          ceiling.direction := 1;
+          LCeiling.topheight := TSpecBaseRoutines.P_FindHighestCeilingSurrounding(LSec);
+          LCeiling.direction := 1;
         end;
       CLEV_LOWERBYVALUE:
         begin
-          ceiling.bottomheight := sec.ceilingheight - args[2] * FRACUNIT;
-          ceiling.direction := -1;
+          LCeiling.bottomheight := LSec.ceilingheight - AArgs[2] * FRACUNIT;
+          LCeiling.direction := -1;
         end;
       CLEV_LOWERBYVALUETIMES8:
         begin
-          ceiling.bottomheight := sec.ceilingheight - 8 * args[2] * FRACUNIT;
-          ceiling.direction := -1;
+          LCeiling.bottomheight := LSec.ceilingheight - 8 * AArgs[2] * FRACUNIT;
+          LCeiling.direction := -1;
         end;
       CLEV_LOWERTOMAXFLOOR:
         begin
-          ceiling.bottomheight := TSpecBaseRoutines.P_FindHighestFloorSurrounding(sec);
-          ceiling.direction := -1;
+          LCeiling.bottomheight := TSpecBaseRoutines.P_FindHighestFloorSurrounding(LSec);
+          LCeiling.direction := -1;
         end;
       CLEV_LOWERTOLOWEST:
         begin
-          ceiling.bottomheight := TSpecBaseRoutines.P_FindLowestCeilingSurrounding(sec);
-          ceiling.direction := -1;
+          LCeiling.bottomheight := TSpecBaseRoutines.P_FindLowestCeilingSurrounding(LSec);
+          LCeiling.direction := -1;
         end;
       CLEV_RAISEBYVALUE:
         begin
-          ceiling.topheight := sec.ceilingheight + args[2] * FRACUNIT;
-          ceiling.direction := 1;
+          LCeiling.topheight := LSec.ceilingheight + AArgs[2] * FRACUNIT;
+          LCeiling.direction := 1;
         end;
       CLEV_RAISEBYVALUETIMES8:
         begin
-          ceiling.topheight := sec.ceilingheight + 8 * args[2] * FRACUNIT;
-          ceiling.direction := 1;
+          LCeiling.topheight := LSec.ceilingheight + 8 * AArgs[2] * FRACUNIT;
+          LCeiling.direction := 1;
         end;
       CLEV_MOVETOVALUETIMES8:
         begin
-          destHeight := args[2] * FRACUNIT * 8;
-          if args[3] <> 0 then
-            destHeight := -destHeight;
-          if sec.ceilingheight <= destHeight then
+          LDestHeight := AArgs[2] * FRACUNIT * 8;
+          if AArgs[3] <> 0 then
+            LDestHeight := -LDestHeight;
+          if LSec.ceilingheight <= LDestHeight then
           begin
-            ceiling.direction := 1;
-            ceiling.topheight := destHeight;
-            if sec.ceilingheight = destHeight then
+            LCeiling.direction := 1;
+            LCeiling.topheight := LDestHeight;
+            if LSec.ceilingheight = LDestHeight then
               result := false;
           end
-          else if sec.ceilingheight > destHeight then
+          else if LSec.ceilingheight > LDestHeight then
           begin
-            ceiling.direction := -1;
-            ceiling.bottomheight := destHeight;
+            LCeiling.direction := -1;
+            LCeiling.bottomheight := LDestHeight;
           end;
         end;
       CLEV_MOVETOVALUEANDCRUSH:
         begin
-          destHeight := PSmallInt(@args[2])^ * FRACUNIT;
-          if sec.ceilingheight <= destHeight then
+          LDestHeight := PSmallInt(@AArgs[2])^ * FRACUNIT;
+          if LSec.ceilingheight <= LDestHeight then
           begin
-            ceiling.direction := 1;
-            ceiling.topheight := destHeight;
-            if sec.ceilingheight = destHeight then
+            LCeiling.direction := 1;
+            LCeiling.topheight := LDestHeight;
+            if LSec.ceilingheight = LDestHeight then
               result := false;
           end
-          else if sec.ceilingheight > destHeight then
+          else if LSec.ceilingheight > LDestHeight then
           begin
-            ceiling.direction := -1;
-            ceiling.bottomheight := destHeight;
+            LCeiling.direction := -1;
+            LCeiling.bottomheight := LDestHeight;
           end;
-          if args[4] <> 0 then
-            ceiling.crush := true // arg[4] := crushing value
+          if AArgs[4] <> 0 then
+            LCeiling.crush := true // arg[4] := crushing value
           else
-            ceiling.crush := false;
+            LCeiling.crush := false;
         end;
       CLEV_MOVETOVALUE:
         begin
-          destHeight := PSmallInt(@args[2])^ * FRACUNIT;
-          if args[4] <> 0 then
-            destHeight := -destHeight;
-          if sec.ceilingheight <= destHeight then
+          LDestHeight := PSmallInt(@AArgs[2])^ * FRACUNIT;
+          if AArgs[4] <> 0 then
+            LDestHeight := -LDestHeight;
+          if LSec.ceilingheight <= LDestHeight then
           begin
-            ceiling.direction := 1;
-            ceiling.topheight := destHeight;
-            if sec.ceilingheight = destHeight then
+            LCeiling.direction := 1;
+            LCeiling.topheight := LDestHeight;
+            if LSec.ceilingheight = LDestHeight then
               result := false;
           end
-          else if sec.ceilingheight > destHeight then
+          else if LSec.ceilingheight > LDestHeight then
           begin
-            ceiling.direction := -1;
-            ceiling.bottomheight := destHeight;
+            LCeiling.direction := -1;
+            LCeiling.bottomheight := LDestHeight;
           end;
         end;
       CLEV_RAISETOHIGHESTFLOOR:
         begin
-          ceiling.topheight := TSpecBaseRoutines.P_FindHighestFloorSurrounding(sec);
-          ceiling.direction := 1;
+          LCeiling.topheight := TSpecBaseRoutines.P_FindHighestFloorSurrounding(LSec);
+          LCeiling.direction := 1;
         end;
       else
         result := false;
     end;
 
-    ceiling.tag := sec.tag;
-    ceiling._type := _type;
-    PH_AddActiveCeiling(ceiling);
+    LCeiling.tag := LSec.tag;
+    LCeiling._type := AType;
+    PH_AddActiveCeiling(LCeiling);
     if result then
 {$IFDEF HEXEN}
-      TSoundSequenceRoutines.S_StartSequence(Pmobj_t(@ceiling.sector.soundorg), Ord(SEQ_PLATFORM) + Ord(ceiling.sector.seqType));
+      TSoundSequenceRoutines.S_StartSequence(Pmobj_t(@LCeiling.sector.soundorg), Ord(SEQ_PLATFORM) + Ord(LCeiling.sector.seqType));
 {$ELSE}
-      TSoundRoutines.S_StartSound(@ceiling.sector.soundorg, ceiling.sector.seqType);
+      TSoundRoutines.S_StartSound(@LCeiling.sector.soundorg, LCeiling.sector.seqType);
 {$ENDIF}
-    TSlopeRoutines.P_DynamicSlope(sec);  // JVAL: Slopes
+    TSlopeRoutines.P_DynamicSlope(LSec);  // JVAL: Slopes
   end;
 end;
 
@@ -419,24 +419,24 @@ end;
 // Stop a ceiling from crushing!
 //
 //==============================================================================
-class function TUdmfCeilingRoutines.EVH_CeilingCrushStop(line: Pline_t; args: PByteArray): boolean;
+class function TUdmfCeilingRoutines.EVH_CeilingCrushStop(ALine: Pline_t; AArgs: PByteArray): boolean;
 var
-  i: integer;
+  LI: integer;
 begin
   result := false;
-  for i := 0 to TTickRoutines.P_World.UdmfCeilings.Capacity - 1 do
-    if (Pceiling_t(TTickRoutines.P_World.UdmfCeilings[i]) <> nil) and
-       (Pceiling_t(TTickRoutines.P_World.UdmfCeilings[i]).tag = args[0]) then
+  for LI := 0 to TTickRoutines.P_World.UdmfCeilings.Capacity - 1 do
+    if (Assigned(Pceiling_t(TTickRoutines.P_World.UdmfCeilings[LI]))) and
+       (Pceiling_t(TTickRoutines.P_World.UdmfCeilings[LI]).tag = AArgs[0]) then
     begin
 {$IFDEF HEXEN}
-      TSoundSequenceRoutines.S_StopSequence(Pmobj_t(@Pceiling_t(TTickRoutines.P_World.UdmfCeilings[i]).sector.soundorg));
+      TSoundSequenceRoutines.S_StopSequence(Pmobj_t(@Pceiling_t(TTickRoutines.P_World.UdmfCeilings[LI]).sector.soundorg));
 {$ELSE}
-      TSoundRoutines.S_StopSound(@Pceiling_t(TTickRoutines.P_World.UdmfCeilings[i]).sector.soundorg);
+      TSoundRoutines.S_StopSound(@Pceiling_t(TTickRoutines.P_World.UdmfCeilings[LI]).sector.soundorg);
 {$ENDIF}
-      Pceiling_t(TTickRoutines.P_World.UdmfCeilings[i]).sector.specialdata := nil;
-      TTickRoutines.P_RemoveThinker(@Pceiling_t(TTickRoutines.P_World.UdmfCeilings[i]).thinker);
-      TAcsScriptRoutines.P_TagFinished(Pceiling_t(TTickRoutines.P_World.UdmfCeilings[i]).sector.tag);
-      TTickRoutines.P_World.UdmfCeilings.Release(i);
+      Pceiling_t(TTickRoutines.P_World.UdmfCeilings[LI]).sector.specialdata := nil;
+      TTickRoutines.P_RemoveThinker(@Pceiling_t(TTickRoutines.P_World.UdmfCeilings[LI]).thinker);
+      TAcsScriptRoutines.P_TagFinished(Pceiling_t(TTickRoutines.P_World.UdmfCeilings[LI]).sector.tag);
+      TTickRoutines.P_World.UdmfCeilings.Release(LI);
       result := true;
       exit;
     end;

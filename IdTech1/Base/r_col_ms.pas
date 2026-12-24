@@ -24,9 +24,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit r_col_ms;
+
+{$I Doom32.inc}
 
 interface
 
@@ -114,46 +114,46 @@ uses
 //==============================================================================
 class procedure TRendererColMsDrawers.R_DrawMaskedColumnNormal;
 var
-  count: integer;
-  destl: PLongWord;
-  spot: integer;
-  frac: fixed_t;
-  fracstep: fixed_t;
-  fraclimit: fixed_t;
-  swidth: integer;
-  r1, g1, b1: byte;
-  c: Cardinal;
-  lfactor: integer;
-  bf_r: PIntegerArray;
-  bf_g: PIntegerArray;
-  bf_b: PIntegerArray;
+  LCount: integer;
+  LDestl: PLongWord;
+  LSpot: integer;
+  LFrac: fixed_t;
+  LFracstep: fixed_t;
+  LFraclimit: fixed_t;
+  LSwidth: integer;
+  LR1, LG1, LB1: byte;
+  LC: Cardinal;
+  LFactor: integer;
+  LBfR: PIntegerArray;
+  LBfG: PIntegerArray;
+  LBfB: PIntegerArray;
 begin
-  count := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
+  LCount := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
 
-  if count < 0 then
+  if LCount < 0 then
     exit;
 
-  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
+  LDestl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
 
-  fracstep := TRendererColumnDrawers.dc_iscale;
-  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * fracstep;
+  LFracstep := TRendererColumnDrawers.dc_iscale;
+  LFrac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * LFracstep;
 
-  swidth := TGameDefState.SCREENWIDTH32PITCH;
-  lfactor := TRendererColumnDrawers.dc_lightlevel;
+  LSwidth := TGameDefState.SCREENWIDTH32PITCH;
+  LFactor := TRendererColumnDrawers.dc_lightlevel;
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-  if lfactor >= 0 then
+  if LFactor >= 0 then
 {$ELSE}
-  if TRendererColormapsState.customcolormap = nil then
+  if not Assigned(TRendererColormapsState.customcolormap) then
 {$ENDIF}
   begin
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-    TRendererPrecalc.R_GetPrecalc32Tables(lfactor, bf_r, bf_g, bf_b, TRendererColumnDrawers.dc_fog);  // JVAL: Mars fog sectors
+    TRendererPrecalc.R_GetPrecalc32Tables(LFactor, LBfR, LBfG, LBfB, TRendererColumnDrawers.dc_fog);  // JVAL: Mars fog sectors
     {$UNDEF INVERSECOLORMAPS}
     {$I R_DrawMaskedColumnNormal.inc}
 {$ELSE}
-    if lfactor >= 0 then
+    if LFactor >= 0 then
     begin
-      TRendererPrecalc.R_GetPrecalc32Tables(lfactor, bf_r, bf_g, bf_b, TRendererColumnDrawers.dc_fog);  // JVAL: Mars fog sectors
+      TRendererPrecalc.R_GetPrecalc32Tables(LFactor, LBfR, LBfG, LBfB, TRendererColumnDrawers.dc_fog);  // JVAL: Mars fog sectors
       {$UNDEF INVERSECOLORMAPS}
       {$UNDEF CUSTOMCOLORMAP}
       {$I R_DrawMaskedColumnNormal.inc}
@@ -172,9 +172,9 @@ begin
     {$DEFINE INVERSECOLORMAPS}
     {$I R_DrawMaskedColumnNormal.inc}
 {$ELSE}
-    if lfactor >= 0 then
+    if LFactor >= 0 then
     begin
-      TRendererPrecalc.R_GetPrecalc32Tables(lfactor, bf_r, bf_g, bf_b, TRendererColumnDrawers.dc_fog);  // JVAL: Mars fog sectors
+      TRendererPrecalc.R_GetPrecalc32Tables(LFactor, LBfR, LBfG, LBfB, TRendererColumnDrawers.dc_fog);  // JVAL: Mars fog sectors
       {$UNDEF INVERSECOLORMAPS}
       {$DEFINE CUSTOMCOLORMAP}
       {$I R_DrawMaskedColumnNormal.inc}
@@ -196,41 +196,41 @@ end;
 //==============================================================================
 class procedure TRendererColMsDrawers.R_DrawMaskedColumnHi;
 var
-  count: integer;
-  destl: PLongWord;
-  spot: integer;
-  spot2: integer;
-  fmod: fixed_t;
-  frac: fixed_t;
-  fracstep: fixed_t;
-  fraclimit: fixed_t;
-  swidth: integer;
-  r1, g1, b1: byte;
+  LCount: integer;
+  LDestl: PLongWord;
+  LSpot: integer;
+  LSpot2: integer;
+  LFmod: fixed_t;
+  LFrac: fixed_t;
+  LFracstep: fixed_t;
+  LFraclimit: fixed_t;
+  LSwidth: integer;
+  LR1, LG1, LB1: byte;
 {$IFDEF DOOM}
-  c: Cardinal;
+  LC: Cardinal;
 {$ELSE}
-  c, c1, r, g, b: Cardinal;
+  LC, LC1, LR, LG, LB: Cardinal;
 {$ENDIF}
-  lfactor: integer;
-  bf_r: PIntegerArray;
-  bf_g: PIntegerArray;
-  bf_b: PIntegerArray;
+  LFactor: integer;
+  LBfR: PIntegerArray;
+  LBfG: PIntegerArray;
+  LBfB: PIntegerArray;
 begin
-  count := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
+  LCount := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
 
-  if count < 0 then
+  if LCount < 0 then
     exit;
 
-  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
+  LDestl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
 
-  fracstep := TRendererColumnDrawers.dc_iscale;
-  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * fracstep;
+  LFracstep := TRendererColumnDrawers.dc_iscale;
+  LFrac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * LFracstep;
 
-  swidth := TGameDefState.SCREENWIDTH32PITCH;
-  lfactor := TRendererColumnDrawers.dc_lightlevel;
-  if lfactor >= 0 then
+  LSwidth := TGameDefState.SCREENWIDTH32PITCH;
+  LFactor := TRendererColumnDrawers.dc_lightlevel;
+  if LFactor >= 0 then
   begin
-    TRendererPrecalc.R_GetPrecalc32Tables(lfactor, bf_r, bf_g, bf_b, TRendererColumnDrawers.dc_fog);  // JVAL: Mars fog sectors
+    TRendererPrecalc.R_GetPrecalc32Tables(LFactor, LBfR, LBfG, LBfB, TRendererColumnDrawers.dc_fog);  // JVAL: Mars fog sectors
     {$UNDEF INVERSECOLORMAPS}
     {$I R_DrawMaskedColumnHi.inc}
   end
@@ -248,40 +248,40 @@ end;
 //==============================================================================
 class procedure TRendererColMsDrawers.R_DrawMaskedColumnHi32;
 var
-  count: integer;
-  destl: PLongWord;
-  frac: fixed_t;
-  fracstep: fixed_t;
-  fraclimit: fixed_t;
-  spot: integer;
-  swidth: integer;
-  r1, g1, b1: byte;
-  c: Cardinal;
-  lfactor: integer;
-  and_mask: integer;
-  bf_r: PIntegerArray;
-  bf_g: PIntegerArray;
-  bf_b: PIntegerArray;
+  LCount: integer;
+  LDestl: PLongWord;
+  LFrac: fixed_t;
+  LFracstep: fixed_t;
+  LFraclimit: fixed_t;
+  LSpot: integer;
+  LSwidth: integer;
+  LR1, LG1, LB1: byte;
+  LC: Cardinal;
+  LFactor: integer;
+  LAndMask: integer;
+  LBfR: PIntegerArray;
+  LBfG: PIntegerArray;
+  LBfB: PIntegerArray;
 begin
-  count := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
+  LCount := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
 
-  if count < 0 then
+  if LCount < 0 then
     exit;
 
-  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
+  LDestl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
 
-  fracstep := TRendererColumnDrawers.dc_iscale;
-  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * fracstep;
+  LFracstep := TRendererColumnDrawers.dc_iscale;
+  LFrac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * LFracstep;
 
-  fracstep := fracstep * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
-  frac := frac * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
-  and_mask := 128 * (1 shl TRendererColumnDrawers.dc_texturefactorbits) - 1;
+  LFracstep := LFracstep * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
+  LFrac := LFrac * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
+  LAndMask := 128 * (1 shl TRendererColumnDrawers.dc_texturefactorbits) - 1;
 
-  swidth := TGameDefState.SCREENWIDTH32PITCH;
-  lfactor := TRendererColumnDrawers.dc_lightlevel;
-  if lfactor >= 0 then
+  LSwidth := TGameDefState.SCREENWIDTH32PITCH;
+  LFactor := TRendererColumnDrawers.dc_lightlevel;
+  if LFactor >= 0 then
   begin
-    TRendererPrecalc.R_GetPrecalc32Tables(lfactor, bf_r, bf_g, bf_b, TRendererColumnDrawers.dc_fog);  // JVAL: Mars fog sectors
+    TRendererPrecalc.R_GetPrecalc32Tables(LFactor, LBfR, LBfG, LBfB, TRendererColumnDrawers.dc_fog);  // JVAL: Mars fog sectors
     {$UNDEF INVERSECOLORMAPS}
     {$DEFINE MASKEDCOLUMN}
     {$UNDEF SMALLSTEPOPTIMIZER}
@@ -303,45 +303,45 @@ end;
 //==============================================================================
 class procedure TRendererColMsDrawers.R_DrawMaskedColumnUltra32;
 var
-  count: integer;
-  destl: PLongWord;
-  frac: fixed_t;
-  fracstep: fixed_t;
-  fraclimit: fixed_t;
-  cfrac2: fixed_t;
-  spot: integer;
-  swidth: integer;
+  LCount: integer;
+  LDestl: PLongWord;
+  LFrac: fixed_t;
+  LFracstep: fixed_t;
+  LFraclimit: fixed_t;
+  LCfrac2: fixed_t;
+  LSpot: integer;
+  LSwidth: integer;
 // For inline color averaging
-  r1, g1, b1: byte;
-  r2, g2, b2: byte;
-  c, c1, c2, r, g, b: Cardinal;
-  factor1: fixed_t;
-  factor2: fixed_t;
-  lfactor: integer;
-  and_mask: integer;
-  bf_r: PIntegerArray;
-  bf_g: PIntegerArray;
-  bf_b: PIntegerArray;
+  LR1, LG1, LB1: byte;
+  LR2, LG2, LB2: byte;
+  LC, LC1, LC2, LR, LG, LB: Cardinal;
+  LFactor1: fixed_t;
+  LFactor2: fixed_t;
+  LFactor: integer;
+  LAndMask: integer;
+  LBfR: PIntegerArray;
+  LBfG: PIntegerArray;
+  LBfB: PIntegerArray;
 begin
-  count := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
+  LCount := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
 
-  if count < 0 then
+  if LCount < 0 then
     exit;
 
-  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
+  LDestl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
 
-  fracstep := TRendererColumnDrawers.dc_iscale;
-  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * fracstep - FRACUNIT div 2;
+  LFracstep := TRendererColumnDrawers.dc_iscale;
+  LFrac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * LFracstep - FRACUNIT div 2;
 
-  fracstep := fracstep * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
-  frac := frac * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
-  and_mask := 128 * (1 shl TRendererColumnDrawers.dc_texturefactorbits) - 1;
+  LFracstep := LFracstep * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
+  LFrac := LFrac * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
+  LAndMask := 128 * (1 shl TRendererColumnDrawers.dc_texturefactorbits) - 1;
 
-  swidth := TGameDefState.SCREENWIDTH32PITCH;
-  lfactor := TRendererColumnDrawers.dc_lightlevel;
-  if lfactor >= 0 then
+  LSwidth := TGameDefState.SCREENWIDTH32PITCH;
+  LFactor := TRendererColumnDrawers.dc_lightlevel;
+  if LFactor >= 0 then
   begin
-    TRendererPrecalc.R_GetPrecalc32Tables(lfactor, bf_r, bf_g, bf_b, TRendererColumnDrawers.dc_fog);  // JVAL: Mars fog sectors
+    TRendererPrecalc.R_GetPrecalc32Tables(LFactor, LBfR, LBfG, LBfB, TRendererColumnDrawers.dc_fog);  // JVAL: Mars fog sectors
     {$UNDEF INVERSECOLORMAPS}
     {$DEFINE MASKEDCOLUMN}
     {$I R_DrawColumnUltra.inc}

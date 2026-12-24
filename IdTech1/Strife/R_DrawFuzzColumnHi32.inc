@@ -1,77 +1,77 @@
 var
-  count: integer;
-  destl: PCardinal;
-  frac: fixed_t;
-  fracstep: fixed_t;
-  fraclimit: fixed_t;
-  spot: integer;
-  swidth: integer;
+  LCount: integer;
+  LDestl: PCardinal;
+  LFrac: fixed_t;
+  LFracstep: fixed_t;
+  LFraclimit: fixed_t;
+  LSpot: integer;
+  LSwidth: integer;
 
-  r1, g1, b1: byte;
-  r2, g2, b2: byte;
-  c, c1, r, g, b: Cardinal;
-  lfactor: integer;
-  and_mask: integer;
-  bf_r: PIntegerArray;
-  bf_g: PIntegerArray;
-  bf_b: PIntegerArray;
+  LR1, LG1, LB1: byte;
+  LR2, LG2, LB2: byte;
+  LC, LC1, LR, LG, LB: Cardinal;
+  LFactor: integer;
+  LAndMask: integer;
+  LBfR: PIntegerArray;
+  LBfG: PIntegerArray;
+  LBfB: PIntegerArray;
 begin
-  count := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
+  LCount := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
 
-  if count < 0 then
+  if LCount < 0 then
     exit;
 
-  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
+  LDestl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
 
-  fracstep := TRendererColumnDrawers.dc_iscale;
-  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * fracstep;
+  LFracstep := TRendererColumnDrawers.dc_iscale;
+  LFrac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * LFracstep;
 
   if TRendererColumnDrawers.dc_texturefactorbits > 0 then
   begin
-    fracstep := fracstep * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
-    frac := frac * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
-    and_mask := 128 * (1 shl TRendererColumnDrawers.dc_texturefactorbits) - 1;
+    LFracstep := LFracstep * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
+    LFrac := LFrac * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
+    LAndMask := 128 * (1 shl TRendererColumnDrawers.dc_texturefactorbits) - 1;
   end
   else
-    and_mask := 127;
+    LAndMask := 127;
 
-  swidth := TGameDefState.SCREENWIDTH32PITCH;
-  lfactor := TRendererColumnDrawers.dc_lightlevel;
+  LSwidth := TGameDefState.SCREENWIDTH32PITCH;
+  LFactor := TRendererColumnDrawers.dc_lightlevel;
 
-  if lfactor >= 0 then
+  if LFactor >= 0 then
   begin
-    TRendererPrecalc.R_GetPrecalc32Tables(lfactor, bf_r, bf_g, bf_b, TRendererColumnDrawers.dc_fog);  // JVAL: Mars fog sectors
-    while count > 0 do
+    TRendererPrecalc.R_GetPrecalc32Tables(LFactor, LBfR, LBfG, LBfB, TRendererColumnDrawers.dc_fog);  // JVAL: Mars fog sectors
+    while LCount > 0 do
     begin
-      spot := (Cardinal(frac) shr FRACBITS) and and_mask;
-      c1 := destl^;
+      LSpot := (Cardinal(LFrac) shr FRACBITS) and LAndMask;
+      LC1 := LDestl^;
 
       // Color averaging
-      r1 := c1;
-      g1 := c1 shr 8;
-      b1 := c1 shr 16;
+      LR1 := LC1;
+      LG1 := LC1 shr 8;
+      LB1 := LC1 shr 16;
 
-      c := TRendererColumnDrawers.dc_source32[spot];
-      r2 := bf_r[c and $FF];
-      g2 := bf_r[(c shr 8) and $FF];
-      b2 := bf_r[(c shr 16) and $FF];
+      LC := TRendererColumnDrawers.dc_source32[LSpot];
+      LR2 := LBfR[LC and $FF];
+      LG2 := LBfR[(LC shr 8) and $FF];
+      LB2 := LBfR[(LC shr 16) and $FF];
 
 {$IFDEF ONE}
-      r := ((r2 * (FRACUNIT div 4 - 1)) + (r1 * (3 * (FRACUNIT div 4)))) shr FRACBITS;
-      g := ((g2 * (FRACUNIT div 4 - 1)) + (g1 * (3 * (FRACUNIT div 4)))) shr FRACBITS;
-      b := ((b2 * (FRACUNIT div 4 - 1)) + (b1 * (3 * (FRACUNIT div 4)))) and $FF0000;
+      LR := ((LR2 * (FRACUNIT div 4 - 1)) + (LR1 * (3 * (FRACUNIT div 4)))) shr FRACBITS;
+      LG := ((LG2 * (FRACUNIT div 4 - 1)) + (LG1 * (3 * (FRACUNIT div 4)))) shr FRACBITS;
+      LB := ((LB2 * (FRACUNIT div 4 - 1)) + (LB1 * (3 * (FRACUNIT div 4)))) and $FF0000;
 {$ELSE}
-      r := ((r2 * (3 * (FRACUNIT div 4))) + (r1 * (FRACUNIT div 4 - 1))) shr FRACBITS;
-      g := ((g2 * (3 * (FRACUNIT div 4))) + (g1 * (FRACUNIT div 4 - 1))) shr FRACBITS;
-      b := ((b2 * (3 * (FRACUNIT div 4))) + (b1 * (FRACUNIT div 4 - 1))) and $FF0000;
+      LR := ((LR2 * (3 * (FRACUNIT div 4))) + (LR1 * (FRACUNIT div 4 - 1))) shr FRACBITS;
+      LG := ((LG2 * (3 * (FRACUNIT div 4))) + (LG1 * (FRACUNIT div 4 - 1))) shr FRACBITS;
+      LB := ((LB2 * (3 * (FRACUNIT div 4))) + (LB1 * (FRACUNIT div 4 - 1))) and $FF0000;
 {$ENDIF}
 
-      destl^ := r + g shl 8 + b;
+      LDestl^ := LR + LG shl 8 + LB;
 
-      destl := PCardinal(NativeInt(destl) + swidth);
-      inc(frac, fracstep);
+      LDestl := PCardinal(NativeInt(LDestl) + LSwidth);
+      inc(LFrac, LFracstep);
 
-      dec(count);
+      dec(LCount);
     end;
 
   end

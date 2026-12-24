@@ -6,8 +6,9 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
 unit DelphiDoom.Engine.Definitions.AnimDefsLoader;
+
+{$I Doom32.inc}
 
 interface
 
@@ -92,9 +93,9 @@ var
   LInner: Integer;
 begin
   // the lists exist even when the game has no ANIMDEFS (r_data reads them)
-  if TAnimDefsRoutines.animatedflatslist = nil then
+  if not Assigned(TAnimDefsRoutines.animatedflatslist) then
     TAnimDefsRoutines.animatedflatslist := TDNumberList.Create;
-  if TAnimDefsRoutines.animatedtextureslist = nil then
+  if not Assigned(TAnimDefsRoutines.animatedtextureslist) then
     TAnimDefsRoutines.animatedtextureslist := TDNumberList.Create;
   LLump := FLumps.CheckNumForName(ANIM_SCRIPT_NAME);
   if LLump < 0 then

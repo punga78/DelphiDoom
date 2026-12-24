@@ -12,9 +12,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit DelphiDoom.Engine.Texture.Files;
+
+{$I Doom32.inc}
 
 interface
 
@@ -110,7 +110,7 @@ var
 begin
   // the folders and the option are read at each call: d_main and the .ini set them after the start
   Result := nil;
-  if TGameDefState.gamedirectories = nil then
+  if not Assigned(TGameDefState.gamedirectories) then
     Exit;
   SetLength(Result, TGameDefState.gamedirectories.Count);
   for LIndex := 0 to TGameDefState.gamedirectories.Count - 1 do
@@ -127,7 +127,7 @@ begin
   Result := nil;
   for LExtension in FFormats.Extensions do
   begin
-    if FFormats.FindDecoder(LExtension) = nil then
+    if not Assigned(FFormats.FindDecoder(LExtension)) then
       Continue;
     LName := TDelphiRoutines.strupper(AFileName);
     if Copy(LName, Length(LName) - Length(LExtension) + 1, Length(LExtension)) <> LExtension then
@@ -161,7 +161,7 @@ var
   LImage: TTextureImage;
 begin
   LImage := LoadImage(AFileName, ASilent);
-  if LImage = nil then
+  if not Assigned(LImage) then
     Exit(nil);
   Result := New(PTexture, Create);
   Result.SetImage(LImage);

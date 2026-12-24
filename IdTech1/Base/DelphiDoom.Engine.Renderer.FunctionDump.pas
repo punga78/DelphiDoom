@@ -11,8 +11,9 @@
 {  text of R_SetRenderingFunctions (R_SetRenderingFunctions.historic.pas):       }
 {  do not edit, change the generator and run it again                            }
 {******************************************************************************}
-{$I Doom32.inc}
 unit DelphiDoom.Engine.Renderer.FunctionDump;
+
+{$I Doom32.inc}
 
 interface
 
@@ -1378,7 +1379,7 @@ begin
         for LSlot := 0 to SlotCount - 1 do
         begin
           LValue := SlotAddress(LSlot)^;
-          if LValue <> nil then
+          if Assigned(LValue) then
             LLine := LLine + ' ' + SlotNames[LSlot] + '=' + ValueName(LValue);
         end;
         LText.Append(LLine).Append(#10);

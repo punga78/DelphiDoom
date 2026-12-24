@@ -6,8 +6,9 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
 unit DelphiDoom.Engine.Script.DllSource;
+
+{$I Doom32.inc}
 
 interface
 
@@ -74,7 +75,7 @@ var
 begin
   // read at each call: d_main sets the folders after the start
   Result := nil;
-  if TGameDefState.gamedirectories = nil then
+  if not Assigned(TGameDefState.gamedirectories) then
     Exit;
   SetLength(Result, TGameDefState.gamedirectories.Count);
   for LIndex := 0 to TGameDefState.gamedirectories.Count - 1 do

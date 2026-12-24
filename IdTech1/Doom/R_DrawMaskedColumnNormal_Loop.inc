@@ -1,17 +1,17 @@
-    spot := (Cardinal(frac) shr FRACBITS) and 127;
+    LSpot := (Cardinal(LFrac) shr FRACBITS) and 127;
 {$IFDEF CUSTOMCOLORMAP}
-    c := TVideoRoutines.cvideopal[TRendererColumnDrawers.dc_source[spot]];
+    LC := TVideoRoutines.cvideopal[TRendererColumnDrawers.dc_source[LSpot]];
 {$ELSE}
-    c := TVideoRoutines.curpal[TRendererColumnDrawers.dc_source[spot]];
+    LC := TVideoRoutines.curpal[TRendererColumnDrawers.dc_source[LSpot]];
 {$ENDIF}
 {$IFDEF INVERSECOLORMAPS}
-    r1 := c;
-    g1 := c shr 8;
-    b1 := c shr 16;
-    destl^ := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
+    LR1 := LC;
+    LG1 := LC shr 8;
+    LB1 := LC shr 16;
+    LDestl^ := TRendererPrecalc.precal32_ic[LR1 + LG1 + LB1];
 {$ELSE}
-    destl^ := bf_r[c and $FF] + bf_g[(c shr 8) and $FF] + bf_b[(c shr 16) and $FF];
+    LDestl^ := LBfR[LC and $FF] + LBfG[(LC shr 8) and $FF] + LBfB[(LC shr 16) and $FF];
 {$ENDIF}
 
-    destl := PCardinal(NativeInt(destl) + swidth);
-    inc(frac, fracstep);
+    LDestl := PCardinal(NativeInt(LDestl) + LSwidth);
+    inc(LFrac, LFracstep);

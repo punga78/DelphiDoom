@@ -24,9 +24,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit udmf_mobj;
+
+{$I Doom32.inc}
 
 interface
 
@@ -51,7 +51,7 @@ type
     ///   searchPosition, or returns nil and clears searchPosition when there is none. Start with searchPosition
     ///   pointing to the thinker cap.
     /// </summary>
-    class function P_FindMobjFromTID(tid: integer; var searchPosition: pointer): Pmobj_t; overload; static;
+    class function P_FindMobjFromTID(ATid: integer; var ASearchPosition: pointer): Pmobj_t; overload; static;
 
     //==============================================================================
     //
@@ -62,7 +62,7 @@ type
     ///   Same search as the first overload, and also stores the result in ret, which is nil when no more objects with
     ///   the tag tid exist.
     /// </summary>
-    class function P_FindMobjFromTID(tid: integer; var searchPosition: pointer; var ret: Pmobj_t): Pmobj_t; overload; static;
+    class function P_FindMobjFromTID(ATid: integer; var ASearchPosition: pointer; var ARet: Pmobj_t): Pmobj_t; overload; static;
   end;
 
 implementation
@@ -78,28 +78,28 @@ uses
 // P_FindMobjFromTID
 //
 //==============================================================================
-class function TUdmfMobjRoutines.P_FindMobjFromTID(tid: integer; var searchPosition: pointer): Pmobj_t;
+class function TUdmfMobjRoutines.P_FindMobjFromTID(ATid: integer; var ASearchPosition: pointer): Pmobj_t;
 var
-  th: Pthinker_t;
-  mo: Pmobj_t;
+  LTh: Pthinker_t;
+  LMo: Pmobj_t;
 begin
-  th := searchPosition;
-  th := th.next;
-  while th <> @TTickState.ThinkerCap do
+  LTh := ASearchPosition;
+  LTh := LTh.next;
+  while LTh <> @TTickState.ThinkerCap do
   begin
-    if @th._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
+    if @LTh._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
     begin
-      mo := Pmobj_t(th);
-      if mo.tid = tid then
+      LMo := Pmobj_t(LTh);
+      if LMo.tid = ATid then
       begin
-        searchPosition := mo;
-        result := mo;
+        ASearchPosition := LMo;
+        result := LMo;
         exit;
       end;
     end;
-    th := th.next;
+    LTh := LTh.next;
   end;
-  searchPosition := nil;
+  ASearchPosition := nil;
   result := nil;
 end;
 
@@ -108,10 +108,10 @@ end;
 // P_FindMobjFromTID
 //
 //==============================================================================
-class function TUdmfMobjRoutines.P_FindMobjFromTID(tid: integer; var searchPosition: pointer; var ret: Pmobj_t): Pmobj_t;
+class function TUdmfMobjRoutines.P_FindMobjFromTID(ATid: integer; var ASearchPosition: pointer; var ARet: Pmobj_t): Pmobj_t;
 begin
-  result := P_FindMobjFromTID(tid, searchPosition);
-  ret := result;
+  result := P_FindMobjFromTID(ATid, ASearchPosition);
+  ARet := result;
 end;
 
 end.

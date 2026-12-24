@@ -6,8 +6,9 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
 unit DelphiDoom.Engine.Script.World;
+
+{$I Doom32.inc}
 
 interface
 
@@ -514,7 +515,7 @@ begin
     LSector := TSetupBaseRoutines.lines[AIndex].backsector
   else
     LSector := TSetupBaseRoutines.lines[AIndex].frontsector;
-  if LSector <> nil then
+  if Assigned(LSector) then
     Result := LSector.iSectorID
   else
     Result := SCRIPT_WORLD_NO_SECTOR;
@@ -598,7 +599,7 @@ var
 begin
   Result := 0;
   LThing := TSetupBaseRoutines.sectors[AIndex].thinglist;
-  while LThing <> nil do
+  while Assigned(LThing) do
   begin
     Inc(Result);
     LThing := LThing.snext;
@@ -750,7 +751,7 @@ end;
 
 function TEngineScriptWorld.SectorSlopeSectorId(const AIndex: Integer): Integer;
 begin
-  if TSetupBaseRoutines.sectors[AIndex].slopesec <> nil then
+  if Assigned(TSetupBaseRoutines.sectors[AIndex].slopesec) then
     Result := TSetupBaseRoutines.sectors[AIndex].slopesec.iSectorID
   else
     Result := SCRIPT_WORLD_NO_SECTOR;

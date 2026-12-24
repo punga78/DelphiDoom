@@ -7,8 +7,9 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
 unit DelphiDoom.Engine.World.PlayerSpawner;
+
+{$I Doom32.inc}
 
 interface
 
@@ -79,7 +80,7 @@ begin
   if LP.playerstate = PST_REBORN then
     TGameRoutines.G_PlayerReborn(LPlnum);
 
-  if AUthing <> nil then
+  if Assigned(AUthing) then
   begin
     LX := AUthing.x;
     LY := AUthing.y;
@@ -143,7 +144,7 @@ begin
   LP.nextfire := 0;
 
   // JVAL: 20220123 - Gravity & Health from UDMF
-  if AUthing <> nil then
+  if Assigned(AUthing) then
   begin
     if AUthing.extraflags and UDMF_TF_HASGRAVITY <> 0 then
     begin

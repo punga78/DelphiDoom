@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit nd_main;
+
+{$I Doom32.inc}
 
 interface
 
@@ -344,7 +344,7 @@ type
 // gld_GetGLVertexes
 //
 //==============================================================================
-procedure gld_GetGLVertexes(v: Pvertex_t; lump: integer; count: integer; ver: integer);
+procedure gld_GetGLVertexes(AV: Pvertex_t; ALump: integer; ACount: integer; AVer: integer);
 
 implementation
 
@@ -358,26 +358,26 @@ uses
 // gld_GetGLVertexes
 //
 //==============================================================================
-procedure gld_GetGLVertexes(v: Pvertex_t; lump: integer; count: integer; ver: integer);
+procedure gld_GetGLVertexes(AV: Pvertex_t; ALump: integer; ACount: integer; AVer: integer);
 var
-  i: integer;
-  bytes: TBytes;
-  glverts: TArray<TNodesGlVertex>;
+  LI: integer;
+  LBytes: TBytes;
+  LGlverts: TArray<TNodesGlVertex>;
 begin
-  if (count = 0) or (ver = 0) then
+  if (ACount = 0) or (AVer = 0) then
     exit;
 
-  SetLength(bytes, TWadRoutines.W_LumpLength(lump));
-  if Length(bytes) > 0 then
-    TWadRoutines.W_ReadLump(lump, @bytes[0]);
-  glverts := TNodesGlParser.ParseVertexes(bytes, ver);
-  if count > Length(glverts) then
-    count := Length(glverts);
-  for i := 0 to count - 1 do
+  SetLength(LBytes, TWadRoutines.W_LumpLength(ALump));
+  if Length(LBytes) > 0 then
+    TWadRoutines.W_ReadLump(ALump, @LBytes[0]);
+  LGlverts := TNodesGlParser.ParseVertexes(LBytes, AVer);
+  if ACount > Length(LGlverts) then
+    ACount := Length(LGlverts);
+  for LI := 0 to ACount - 1 do
   begin
-    v.x := glverts[i].X;
-    v.y := glverts[i].Y;
-    inc(v);
+    AV.x := LGlverts[LI].X;
+    AV.y := LGlverts[LI].Y;
+    inc(AV);
   end;
 end;
 

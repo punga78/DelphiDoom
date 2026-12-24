@@ -1,42 +1,42 @@
       //  Average with the next column of 32 bit dc_source
-      spot := (Cardinal(frac) shr FRACBITS) and and_mask;
-      cfrac2 := Cardinal(frac) and (FRACUNIT - 1);
-      c1 := TRendererColumnDrawers.dc_source32[spot];
+      LSpot := (Cardinal(LFrac) shr FRACBITS) and LAndMask;
+      LCfrac2 := Cardinal(LFrac) and (FRACUNIT - 1);
+      LC1 := TRendererColumnDrawers.dc_source32[LSpot];
 {$IFDEF MASKEDCOLUMN}
-      if c1 <> 0 then
+      if LC1 <> 0 then
       begin
 {$ENDIF}
-        r1 := c1;
-        g1 := c1 shr 8;
-        b1 := c1 shr 16;
-        c2 := TRendererColumnDrawers.dc_source32[spot + 1];
-        r2 := c2;
-        g2 := c2 shr 8;
-        b2 := c2 shr 16;
+        LR1 := LC1;
+        LG1 := LC1 shr 8;
+        LB1 := LC1 shr 16;
+        LC2 := TRendererColumnDrawers.dc_source32[LSpot + 1];
+        LR2 := LC2;
+        LG2 := LC2 shr 8;
+        LB2 := LC2 shr 16;
 
 {$IFDEF INVERSECOLORMAPS}
-        factor1 := FRACUNIT - 1 - cfrac2;
+        LFactor1 := FRACUNIT - 1 - LCfrac2;
 
-        r := ((r2 * cfrac2) + (r1 * factor1));
-        g := ((g2 * cfrac2) + (g1 * factor1));
-        b := ((b2 * cfrac2) + (b1 * factor1));
-        r := 255 - (r + g + b) div (FRACUNIT * 3);
-        destl^ := r + r shl 8 + r shl 16;
+        LR := ((LR2 * LCfrac2) + (LR1 * LFactor1));
+        LG := ((LG2 * LCfrac2) + (LG1 * LFactor1));
+        LB := ((LB2 * LCfrac2) + (LB1 * LFactor1));
+        LR := 255 - (LR + LG + LB) div (FRACUNIT * 3);
+        LDestl^ := LR + LR shl 8 + LR shl 16;
 
 {$ELSE}
-        factor1 := ((FRACUNIT - 1 - cfrac2) * lfactor) shr FRACBITS;
-        factor2 := (cfrac2 * lfactor) shr FRACBITS;
+        LFactor1 := ((FRACUNIT - 1 - LCfrac2) * LFactor) shr FRACBITS;
+        LFactor2 := (LCfrac2 * LFactor) shr FRACBITS;
 
 {$IFDEF FOG}
-        r := ((r2 * factor2) + (r1 * factor1)) shr FRACBITS;
-        g := ((g2 * factor2) + (g1 * factor1)) shr FRACBITS;
-        b := ((b2 * factor2) + (b1 * factor1)) shr FRACBITS;
-        destl^ := bf_r[r] + bf_g[g] + bf_b[b];
+        LR := ((LR2 * LFactor2) + (LR1 * LFactor1)) shr FRACBITS;
+        LG := ((LG2 * LFactor2) + (LG1 * LFactor1)) shr FRACBITS;
+        LB := ((LB2 * LFactor2) + (LB1 * LFactor1)) shr FRACBITS;
+        LDestl^ := LBfR[LR] + LBfG[LG] + LBfB[LB];
 {$ELSE}
-        r := ((r2 * factor2) + (r1 * factor1)) shr FRACBITS;
-        g := ((g2 * factor2) + (g1 * factor1)) shr FRACBITS;
-        b := ((b2 * factor2) + (b1 * factor1)) shr FRACBITS;
-        destl^ := r + g shl 8 + b shl 16;
+        LR := ((LR2 * LFactor2) + (LR1 * LFactor1)) shr FRACBITS;
+        LG := ((LG2 * LFactor2) + (LG1 * LFactor1)) shr FRACBITS;
+        LB := ((LB2 * LFactor2) + (LB1 * LFactor1)) shr FRACBITS;
+        LDestl^ := LR + LG shl 8 + LB shl 16;
 {$ENDIF}
 
 {$ENDIF}
@@ -45,5 +45,5 @@
       end;
 {$ENDIF}
 
-      destl := PCardinal(NativeInt(destl) + swidth);
-      inc(frac, fracstep);
+      LDestl := PCardinal(NativeInt(LDestl) + LSwidth);
+      inc(LFrac, LFracstep);

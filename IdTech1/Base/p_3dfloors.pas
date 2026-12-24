@@ -24,9 +24,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit p_3dfloors;
+
+{$I Doom32.inc}
 
 interface
 
@@ -54,7 +54,7 @@ type
     ///   returns 0 when the sector has no middle sector (midsec) or M.z is at or below the middle sector floor,
     ///   otherwise 1.
     /// </summary>
-    class function P_3dFloorNumber(const m: Pmobj_t): integer; overload; static;
+    class function P_3dFloorNumber(const AM: Pmobj_t): integer; overload; static;
     //==============================================================================
     //
     // P_3dFloorNumber
@@ -64,7 +64,7 @@ type
     ///   Same as the mobj version but for sector S and height Z: returns 0 if S has no middle sector (midsec) or Z is
     ///   at or below the middle sector floorheight, else 1 (above the 3D floor).
     /// </summary>
-    class function P_3dFloorNumber(const s: Psector_t; const z: fixed_t): integer; overload; static;
+    class function P_3dFloorNumber(const ASector: Psector_t; const AZ: fixed_t): integer; overload; static;
     //==============================================================================
     //
     // P_3dFloorFindMapthingFloorZ
@@ -75,7 +75,7 @@ type
     ///   gets the (sloped) floor of its sector; with the flag it stands on the top of the 3D floor, the ceilingheight
     ///   of the middle sector, when one exists.
     /// </summary>
-    class function P_3dFloorFindMapthingFloorZ(const m: Pmapthing_t): fixed_t; static;
+    class function P_3dFloorFindMapthingFloorZ(const AM: Pmapthing_t): fixed_t; static;
     //==============================================================================
     //
     // P_3dFloorFindMapthingCeilingZ
@@ -86,7 +86,7 @@ type
     ///   ceiling of its sector; otherwise the ceiling is the underside of the 3D floor (the floorheight of the middle
     ///   sector) when one exists.
     /// </summary>
-    class function P_3dFloorFindMapthingCeilingZ(const m: Pmapthing_t): fixed_t; static;
+    class function P_3dFloorFindMapthingCeilingZ(const AM: Pmapthing_t): fixed_t; static;
     //==============================================================================
     //
     // P_3dFloorHeight
@@ -97,7 +97,7 @@ type
     ///   below the middle sector floor or there is no 3D floor, otherwise the top of the middle sector (its
     ///   ceilingheight).
     /// </summary>
-    class function P_3dFloorHeight(const x, y, z: fixed_t): fixed_t; overload; static;
+    class function P_3dFloorHeight(const AX, AY, AZ: fixed_t): fixed_t; overload; static;
     //==============================================================================
     //
     // P_3dCeilingHeight
@@ -108,7 +108,7 @@ type
     ///   the middle sector floor or there is no 3D floor, otherwise the underside of the middle sector (its
     ///   floorheight).
     /// </summary>
-    class function P_3dCeilingHeight(const x, y, z: fixed_t): fixed_t; overload; static;
+    class function P_3dCeilingHeight(const AX, AY, AZ: fixed_t): fixed_t; overload; static;
     //==============================================================================
     //
     // P_3dFloorHeight
@@ -117,7 +117,7 @@ type
     /// <summary>
     ///   Convenience version for a mobj: calls the x, y, z version with the position of M.
     /// </summary>
-    class function P_3dFloorHeight(const m: Pmobj_t): fixed_t; overload; static;
+    class function P_3dFloorHeight(const AM: Pmobj_t): fixed_t; overload; static;
     //==============================================================================
     //
     // P_3dCeilingHeight
@@ -126,7 +126,7 @@ type
     /// <summary>
     ///   Convenience version for a mobj: calls the x, y, z version with the position of M.
     /// </summary>
-    class function P_3dCeilingHeight(const m: Pmobj_t): fixed_t; overload; static;
+    class function P_3dCeilingHeight(const AM: Pmobj_t): fixed_t; overload; static;
     //==============================================================================
     //
     // P_3dFloorHeight
@@ -136,7 +136,7 @@ type
     ///   Like the x, y, z version but for a known sector S, skipping the subsector search: returns the sloped floor
     ///   of S, or the top of its middle sector when Z is above the middle sector floor.
     /// </summary>
-    class function P_3dFloorHeight(const s: Psector_t; const x, y, z: fixed_t): fixed_t; overload; static;
+    class function P_3dFloorHeight(const ASector: Psector_t; const AX, AY, AZ: fixed_t): fixed_t; overload; static;
     //==============================================================================
     //
     // P_3dCeilingHeight
@@ -146,7 +146,7 @@ type
     ///   Like the x, y, z version but for a known sector S: returns the sloped ceiling of S, or the underside of its
     ///   middle sector when Z is at or below the middle sector floor.
     /// </summary>
-    class function P_3dCeilingHeight(const s: Psector_t; const x, y, z: fixed_t): fixed_t; overload; static;
+    class function P_3dCeilingHeight(const ASector: Psector_t; const AX, AY, AZ: fixed_t): fixed_t; overload; static;
     //==============================================================================
     //
     // P_PtInSolidFloor2
@@ -157,7 +157,7 @@ type
     ///   ceiling heights of the middle sector of the sector at (X, Y), widened by Radious on both sides. False when
     ///   there is no middle sector.
     /// </summary>
-    class function P_PtInSolidFloor2(const x, y, z: fixed_t; const radious: fixed_t): boolean; static;
+    class function P_PtInSolidFloor2(const AX, AY, AZ: fixed_t; const ARadious: fixed_t): boolean; static;
     //==============================================================================
     //
     // P_3dFloorSetupSegs
@@ -187,16 +187,16 @@ uses
 // Which floor?
 //
 //==============================================================================
-class function T3dFloorRoutines.P_3dFloorNumber(const m: Pmobj_t): integer;
+class function T3dFloorRoutines.P_3dFloorNumber(const AM: Pmobj_t): integer;
 var
-  ss: Psubsector_t;
-  msec: Psector_t;
+  LSs: Psubsector_t;
+  LMsec: Psector_t;
 begin
-  ss := TRendererMain.R_PointInSubsector(m.x, m.y);
-  if ss.sector.midsec >= 0 then
+  LSs := TRendererMain.R_PointInSubsector(AM.x, AM.y);
+  if LSs.sector.midsec >= 0 then
   begin
-    msec := @TSetupBaseRoutines.sectors[ss.sector.midsec];
-    if m.z <= msec.floorheight then
+    LMsec := @TSetupBaseRoutines.sectors[LSs.sector.midsec];
+    if AM.z <= LMsec.floorheight then
       result := 0
     else
       result := 1;
@@ -210,14 +210,14 @@ end;
 // P_3dFloorNumber
 //
 //==============================================================================
-class function T3dFloorRoutines.P_3dFloorNumber(const s: Psector_t; const z: fixed_t): integer;
+class function T3dFloorRoutines.P_3dFloorNumber(const ASector: Psector_t; const AZ: fixed_t): integer;
 var
-  msec: Psector_t;
+  LMsec: Psector_t;
 begin
-  if s.midsec >= 0 then
+  if ASector.midsec >= 0 then
   begin
-    msec := @TSetupBaseRoutines.sectors[s.midsec];
-    if z <= msec.floorheight then
+    LMsec := @TSetupBaseRoutines.sectors[ASector.midsec];
+    if AZ <= LMsec.floorheight then
       result := 0
     else
       result := 1;
@@ -231,28 +231,28 @@ end;
 // P_3dFloorFindMapthingFloorZ
 //
 //==============================================================================
-class function T3dFloorRoutines.P_3dFloorFindMapthingFloorZ(const m: Pmapthing_t): fixed_t;
+class function T3dFloorRoutines.P_3dFloorFindMapthingFloorZ(const AM: Pmapthing_t): fixed_t;
 var
-  ss: Psubsector_t;
-  msec: Psector_t;
-  x, y: fixed_t;
+  LSs: Psubsector_t;
+  LMsec: Psector_t;
+  LX, LY: fixed_t;
 begin
-  x := m.x * FRACUNIT;
-  y := m.y * FRACUNIT;
-  ss := TRendererMain.R_PointInSubsector(x, y);
-  if m.options and MTF_ONMIDSECTOR = 0 then
+  LX := AM.x * FRACUNIT;
+  LY := AM.y * FRACUNIT;
+  LSs := TRendererMain.R_PointInSubsector(LX, LY);
+  if AM.options and MTF_ONMIDSECTOR = 0 then
   begin
-    result := TSlopeRoutines.P_FloorHeight(ss.sector, x, y);
+    result := TSlopeRoutines.P_FloorHeight(LSs.sector, LX, LY);
     exit;
   end;
 
-  if ss.sector.midsec >= 0 then
+  if LSs.sector.midsec >= 0 then
   begin
-    msec := @TSetupBaseRoutines.sectors[ss.sector.midsec];
-    result := msec.ceilingheight;
+    LMsec := @TSetupBaseRoutines.sectors[LSs.sector.midsec];
+    result := LMsec.ceilingheight;
   end
   else
-    result := TSlopeRoutines.P_FloorHeight(ss.sector, x, y);
+    result := TSlopeRoutines.P_FloorHeight(LSs.sector, LX, LY);
 end;
 
 //==============================================================================
@@ -260,28 +260,28 @@ end;
 // P_3dFloorFindMapthingCeilingZ
 //
 //==============================================================================
-class function T3dFloorRoutines.P_3dFloorFindMapthingCeilingZ(const m: Pmapthing_t): fixed_t;
+class function T3dFloorRoutines.P_3dFloorFindMapthingCeilingZ(const AM: Pmapthing_t): fixed_t;
 var
-  ss: Psubsector_t;
-  msec: Psector_t;
-  x, y: fixed_t;
+  LSs: Psubsector_t;
+  LMsec: Psector_t;
+  LX, LY: fixed_t;
 begin
-  x := m.x * FRACUNIT;
-  y := m.y * FRACUNIT;
-  ss := TRendererMain.R_PointInSubsector(x, y);
-  if m.options and MTF_ONMIDSECTOR <> 0 then
+  LX := AM.x * FRACUNIT;
+  LY := AM.y * FRACUNIT;
+  LSs := TRendererMain.R_PointInSubsector(LX, LY);
+  if AM.options and MTF_ONMIDSECTOR <> 0 then
   begin
-    result := TSlopeRoutines.P_CeilingHeight(ss.sector, x, y);
+    result := TSlopeRoutines.P_CeilingHeight(LSs.sector, LX, LY);
     exit;
   end;
 
-  if ss.sector.midsec >= 0 then
+  if LSs.sector.midsec >= 0 then
   begin
-    msec := @TSetupBaseRoutines.sectors[ss.sector.midsec];
-    result := msec.floorheight;
+    LMsec := @TSetupBaseRoutines.sectors[LSs.sector.midsec];
+    result := LMsec.floorheight;
   end
   else
-    result := TSlopeRoutines.P_CeilingHeight(ss.sector, x, y);
+    result := TSlopeRoutines.P_CeilingHeight(LSs.sector, LX, LY);
 end;
 
 //==============================================================================
@@ -289,22 +289,22 @@ end;
 // P_3dFloorHeight
 //
 //==============================================================================
-class function T3dFloorRoutines.P_3dFloorHeight(const x, y, z: fixed_t): fixed_t;
+class function T3dFloorRoutines.P_3dFloorHeight(const AX, AY, AZ: fixed_t): fixed_t;
 var
-  ss: Psubsector_t;
-  msec: Psector_t;
+  LSs: Psubsector_t;
+  LMsec: Psector_t;
 begin
-  ss := TRendererMain.R_PointInSubsector(x, y);
-  if ss.sector.midsec >= 0 then
+  LSs := TRendererMain.R_PointInSubsector(AX, AY);
+  if LSs.sector.midsec >= 0 then
   begin
-    msec := @TSetupBaseRoutines.sectors[ss.sector.midsec];
-    if z <= msec.floorheight then
-      result := TSlopeRoutines.P_FloorHeight(ss.sector, x, y)
+    LMsec := @TSetupBaseRoutines.sectors[LSs.sector.midsec];
+    if AZ <= LMsec.floorheight then
+      result := TSlopeRoutines.P_FloorHeight(LSs.sector, AX, AY)
     else
-      result := msec.ceilingheight;
+      result := LMsec.ceilingheight;
   end
   else
-    result := TSlopeRoutines.P_FloorHeight(ss.sector, x, y);
+    result := TSlopeRoutines.P_FloorHeight(LSs.sector, AX, AY);
 end;
 
 //==============================================================================
@@ -312,22 +312,22 @@ end;
 // P_3dCeilingHeight
 //
 //==============================================================================
-class function T3dFloorRoutines.P_3dCeilingHeight(const x, y, z: fixed_t): fixed_t;
+class function T3dFloorRoutines.P_3dCeilingHeight(const AX, AY, AZ: fixed_t): fixed_t;
 var
-  ss: Psubsector_t;
-  msec: Psector_t;
+  LSs: Psubsector_t;
+  LMsec: Psector_t;
 begin
-  ss := TRendererMain.R_PointInSubsector(x, y);
-  if ss.sector.midsec >= 0 then
+  LSs := TRendererMain.R_PointInSubsector(AX, AY);
+  if LSs.sector.midsec >= 0 then
   begin
-    msec := @TSetupBaseRoutines.sectors[ss.sector.midsec];
-    if z > msec.floorheight then
-      result := TSlopeRoutines.P_CeilingHeight(ss.sector, x, y)
+    LMsec := @TSetupBaseRoutines.sectors[LSs.sector.midsec];
+    if AZ > LMsec.floorheight then
+      result := TSlopeRoutines.P_CeilingHeight(LSs.sector, AX, AY)
     else
-      result := msec.floorheight;
+      result := LMsec.floorheight;
   end
   else
-    result := TSlopeRoutines.P_CeilingHeight(ss.sector, x, y);
+    result := TSlopeRoutines.P_CeilingHeight(LSs.sector, AX, AY);
 end;
 
 //==============================================================================
@@ -335,9 +335,9 @@ end;
 // P_3dFloorHeight
 //
 //==============================================================================
-class function T3dFloorRoutines.P_3dFloorHeight(const m: Pmobj_t): fixed_t;
+class function T3dFloorRoutines.P_3dFloorHeight(const AM: Pmobj_t): fixed_t;
 begin
-  result := P_3dFloorHeight(m.x, m.y, m.z);
+  result := P_3dFloorHeight(AM.x, AM.y, AM.z);
 end;
 
 //==============================================================================
@@ -345,9 +345,9 @@ end;
 // P_3dCeilingHeight
 //
 //==============================================================================
-class function T3dFloorRoutines.P_3dCeilingHeight(const m: Pmobj_t): fixed_t;
+class function T3dFloorRoutines.P_3dCeilingHeight(const AM: Pmobj_t): fixed_t;
 begin
-  result := P_3dCeilingHeight(m.x, m.y, m.z);
+  result := P_3dCeilingHeight(AM.x, AM.y, AM.z);
 end;
 
 //==============================================================================
@@ -355,20 +355,20 @@ end;
 // P_3dFloorHeight
 //
 //==============================================================================
-class function T3dFloorRoutines.P_3dFloorHeight(const s: Psector_t; const x, y, z: fixed_t): fixed_t;
+class function T3dFloorRoutines.P_3dFloorHeight(const ASector: Psector_t; const AX, AY, AZ: fixed_t): fixed_t;
 var
-  msec: Psector_t;
+  LMsec: Psector_t;
 begin
-  if s.midsec >= 0 then
+  if ASector.midsec >= 0 then
   begin
-    msec := @TSetupBaseRoutines.sectors[s.midsec];
-    if z <= msec.floorheight then
-      result := TSlopeRoutines.P_FloorHeight(s, x, y)
+    LMsec := @TSetupBaseRoutines.sectors[ASector.midsec];
+    if AZ <= LMsec.floorheight then
+      result := TSlopeRoutines.P_FloorHeight(ASector, AX, AY)
     else
-      result := msec.ceilingheight;
+      result := LMsec.ceilingheight;
   end
   else
-    result := TSlopeRoutines.P_FloorHeight(s, x, y);
+    result := TSlopeRoutines.P_FloorHeight(ASector, AX, AY);
 end;
 
 //==============================================================================
@@ -376,20 +376,20 @@ end;
 // P_3dCeilingHeight
 //
 //==============================================================================
-class function T3dFloorRoutines.P_3dCeilingHeight(const s: Psector_t; const x, y, z: fixed_t): fixed_t;
+class function T3dFloorRoutines.P_3dCeilingHeight(const ASector: Psector_t; const AX, AY, AZ: fixed_t): fixed_t;
 var
-  msec: Psector_t;
+  LMsec: Psector_t;
 begin
-  if s.midsec >= 0 then
+  if ASector.midsec >= 0 then
   begin
-    msec := @TSetupBaseRoutines.sectors[s.midsec];
-    if z > msec.floorheight then
-      result := TSlopeRoutines.P_CeilingHeight(s, x, y)
+    LMsec := @TSetupBaseRoutines.sectors[ASector.midsec];
+    if AZ > LMsec.floorheight then
+      result := TSlopeRoutines.P_CeilingHeight(ASector, AX, AY)
     else
-      result := msec.floorheight;
+      result := LMsec.floorheight;
   end
   else
-    result := TSlopeRoutines.P_CeilingHeight(s, x, y);
+    result := TSlopeRoutines.P_CeilingHeight(ASector, AX, AY);
 end;
 
 //==============================================================================
@@ -397,16 +397,16 @@ end;
 // P_PtInSolidFloor2
 //
 //==============================================================================
-class function T3dFloorRoutines.P_PtInSolidFloor2(const x, y, z: fixed_t; const radious: fixed_t): boolean;
+class function T3dFloorRoutines.P_PtInSolidFloor2(const AX, AY, AZ: fixed_t; const ARadious: fixed_t): boolean;
 var
-  s: Psubsector_t;
-  sec: Psector_t;
+  LS: Psubsector_t;
+  LSec: Psector_t;
 begin
-  s := TRendererMain.R_PointInSubsector(x, y);
-  if s.sector.midsec >= 0 then
+  LS := TRendererMain.R_PointInSubsector(AX, AY);
+  if LS.sector.midsec >= 0 then
   begin
-    sec := @TSetupBaseRoutines.sectors[s.sector.midsec];
-    result := (z >= sec.floorheight - radious) and (z <= sec.ceilingheight + radious);
+    LSec := @TSetupBaseRoutines.sectors[LS.sector.midsec];
+    result := (AZ >= LSec.floorheight - ARadious) and (AZ <= LSec.ceilingheight + ARadious);
   end
   else
     result := false;
@@ -419,12 +419,12 @@ end;
 //==============================================================================
 class procedure T3dFloorRoutines.P_3dFloorSetupSegs;
 var
-  i: integer;
-  s, sec: integer;
+  LI: integer;
+  LS, LSec: integer;
 begin
-  for i := 0 to TSetupBaseRoutines.numlines - 1 do
+  for LI := 0 to TSetupBaseRoutines.numlines - 1 do
   begin
-    case TSetupBaseRoutines.lines[i].special of
+    case TSetupBaseRoutines.lines[LI].special of
       // JVAL: Middle sector (3d floor)
 {$IFDEF HEXEN}
       253:
@@ -432,12 +432,12 @@ begin
       281:
 {$ENDIF}
         begin
-          sec := TDelphiRoutines.pDiff(TSetupBaseRoutines.sides[TSetupBaseRoutines.lines[i].sidenum[0]].sector, TSetupBaseRoutines.sectors, SizeOf(sector_t));
-          s := -1;
-          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@TSetupBaseRoutines.lines[i], s) >= 0 do
+          LSec := TDelphiRoutines.pDiff(TSetupBaseRoutines.sides[TSetupBaseRoutines.lines[LI].sidenum[0]].sector, TSetupBaseRoutines.sectors, SizeOf(sector_t));
+          LS := -1;
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@TSetupBaseRoutines.lines[LI], LS) >= 0 do
           begin
-            TSetupBaseRoutines.sectors[s].midsec := sec;
-            TSetupBaseRoutines.sectors[s].midline := i;
+            TSetupBaseRoutines.sectors[LS].midsec := LSec;
+            TSetupBaseRoutines.sectors[LS].midline := LI;
           end;
         end;
     end;

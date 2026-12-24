@@ -7,9 +7,9 @@
 {                                                                              }
 {******************************************************************************}
 
-{$I Doom32.inc}
-
 unit DelphiDoom.Engine.Acs.Host;
+
+{$I Doom32.inc}
 
 interface
 
@@ -298,7 +298,7 @@ begin
 {$IFNDEF HEXEN}TUdmfSpecRoutines.
 {$ENDIF}P_FindSectorFromTag2(ATag, LSectorIndex) >= 0 do
   begin
-    if TSetupBaseRoutines.sectors[LSectorIndex].specialdata <> nil then
+    if Assigned(TSetupBaseRoutines.sectors[LSectorIndex].specialdata) then
     begin
       Result := True;
       Exit;
@@ -365,7 +365,7 @@ begin
 {$IFDEF HEXEN}@LSearcher
 {$ELSE}LSearcher
 {$ENDIF});
-      if LMobj = nil then
+      if not Assigned(LMobj) then
         Break;
       if AThingType = 0 then
         Inc(Result) // just count the tid
@@ -406,7 +406,7 @@ begin
   LLine :=
 {$IFNDEF HEXEN}TUdmfSpecRoutines.
 {$ENDIF}P_FindLine(ALineTag, @LSearcher);
-  while LLine <> nil do
+  while Assigned(LLine) do
   begin
     if APosition = ACS_TEXTURE_MIDDLE then
       TSetupBaseRoutines.sides[LLine.sidenum[ASide]].midtexture := LTexture
@@ -434,7 +434,7 @@ begin
   LLine :=
 {$IFNDEF HEXEN}TUdmfSpecRoutines.
 {$ENDIF}P_FindLine(ALineTag, @LSearcher);
-  while LLine <> nil do
+  while Assigned(LLine) do
   begin
     LLine.flags := (LLine.flags and not ML_BLOCKING) or LBlocking;
     LLine :=
@@ -453,7 +453,7 @@ begin
   LLine :=
 {$IFNDEF HEXEN}TUdmfSpecRoutines.
 {$ENDIF}P_FindLine(ALineTag, @LSearcher);
-  while LLine <> nil do
+  while Assigned(LLine) do
   begin
     LLine.special := ASpecial;
 {$IFNDEF HEXEN}
@@ -475,7 +475,7 @@ end;
 
 procedure TEngineAcsHost.ClearLineSpecial(ALine: Pointer);
 begin
-  if ALine <> nil then
+  if Assigned(ALine) then
     Pline_t(ALine).special := 0;
 end;
 
@@ -485,7 +485,7 @@ var
   LOrigin: Pmobj_t;
 begin
   LOrigin := nil;
-  if ALine <> nil then
+  if Assigned(ALine) then
     LOrigin := Pmobj_t(@Pline_t(ALine).frontsector.soundorg);
   TSoundRoutines.S_StartSoundAtVolume(LOrigin, TSoundsRoutines.S_GetSoundNumForName(ASoundName), AVolume);
 end;
@@ -513,7 +513,7 @@ begin
 {$IFDEF HEXEN}@LSearcher
 {$ELSE}LSearcher
 {$ENDIF});
-  while LMobj <> nil do
+  while Assigned(LMobj) do
   begin
     TSoundRoutines.S_StartSoundAtVolume(LMobj, LSound, AVolume);
     LMobj :=
@@ -535,7 +535,7 @@ var
   LOrigin: Pmobj_t;
 begin
   LOrigin := nil;
-  if ALine <> nil then
+  if Assigned(ALine) then
     LOrigin := Pmobj_t(@Pline_t(ALine).frontsector.soundorg);
 {$IFDEF HEXEN}
   TSoundSequenceRoutines.S_StartSequenceName(LOrigin, ASequenceName);
@@ -548,7 +548,7 @@ procedure TEngineAcsHost.ShowMessage(AActivator: Pointer; const AText: string);
 var
   LPlayer: Pplayer_t;
 begin
-  if (AActivator <> nil) and (Pmobj_t(AActivator).player <> nil) then
+  if (Assigned(AActivator)) and (Assigned(Pmobj_t(AActivator).player)) then
     LPlayer := Pmobj_t(AActivator).player
   else
     LPlayer := @TGameSession.Players[TGameSession.ConsolePlayer];
