@@ -100,6 +100,13 @@ begin
   end;
 end;
 
+// the physics is an interface: read in the test routine, its temporary would live until the end of the routine,
+// after the engine, and release the physics of a player already freed
+function OriginOf(const AEntity: TD3Entity): TIdVec3;
+begin
+  Result := AEntity.GetPhysics.GetOrigin;
+end;
+
 function NameOf(const AEntity: TObject): string;
 begin
   if AEntity is TD3Entity then
@@ -171,10 +178,10 @@ begin
       LEnemies := TD3EnemyListRules.Enemies(LWorld, LLists, LPlayer);
       Assert.AreEqual<Integer>(1, Length(LEnemies), 'the enemy list of the player');
       Assert.IsTrue(LEnemies[0] = LTurret, 'the turret in the enemy list of the player');
-      Assert.IsTrue(TD3EnemyListRules.ClosestEnemyToPoint(LWorld, LLists, LPlayer, LPlayer.GetPhysics.GetOrigin) =
+      Assert.IsTrue(TD3EnemyListRules.ClosestEnemyToPoint(LWorld, LLists, LPlayer, OriginOf(LPlayer)) =
         LTurret, 'the closest enemy of the player');
 
-      LOrigin := LPlayer.GetPhysics.GetOrigin;
+      LOrigin := OriginOf(LPlayer);
       SpawnEntity(LEngine, Format('spawn char_sentry name %s lead_player 1 origin "%.2f %.2f %.2f"',
         [SSentry, LOrigin.X, LOrigin.Y + SENTRY_SIDE, LOrigin.Z + 1], TFormatSettings.Invariant));
       LEntity := LEngine.Game.Game.FindEntity(SSentry);
