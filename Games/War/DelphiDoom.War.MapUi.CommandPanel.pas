@@ -34,6 +34,12 @@ type
   TWarMapCommandPanel = class
   strict private
     FContext: TWarModelContext;
+    FPortRules: Boolean;
+    /// <summary>
+    ///   The building of the menu at AIndex: always as the C, only if the level allows it with the rules of the port
+    /// </summary>
+    procedure Offer(var ACommands: array of Integer; AIndex: Integer; APlayer: PWarPlayerInfo;
+      AFeature, ACommand: Integer);
     procedure GetCommands(ASlot, APending: Integer; out ACommands: array of Integer);
     procedure GetWorkerCommands(ASlot, APending: Integer; var ACommands: array of Integer);
     procedure GetCasterCommands(ASlot, APending: Integer; var ACommands: array of Integer);
@@ -54,6 +60,13 @@ type
     procedure Update(var APanel: TWarCommandPanel; APendingCommand: Integer); overload;
     /// <summary>updateCommandButtons when no command waits</summary>
     procedure Update(var APanel: TWarCommandPanel); overload;
+    /// <summary>
+    ///   Rules of the port (issue 253), False by default as the C: the menus of the buildings of a worker offer only
+    ///   what the level allows (the mask of the features, as War1gus does: the C checks it only for the lumber mill
+    ///   and offered blacksmith, church and stable on levels that do not have them), and the advanced menu of the
+    ///   orcs has their blacksmith where the C lists the barracks a second time
+    /// </summary>
+    property PortRules: Boolean read FPortRules write FPortRules;
   end;
 
 implementation
@@ -111,6 +124,13 @@ begin
   Result := APlayer^.Upgrades[AUpgrade div 2].Level;
 end;
 
+procedure TWarMapCommandPanel.Offer(var ACommands: array of Integer; AIndex: Integer; APlayer: PWarPlayerInfo;
+  AFeature, ACommand: Integer);
+begin
+  if not FPortRules or FeatureAllowed(APlayer, AFeature) then
+    ACommands[AIndex] := ACommand;
+end;
+
 procedure TWarMapCommandPanel.GetWorkerCommands(ASlot, APending: Integer; var ACommands: array of Integer);
 var
   LUnit: PWarUnitComponent;
@@ -126,37 +146,41 @@ begin
     begin
       if LHumans then
       begin
-        ACommands[0] := WAR_CMD_BUILD_FARM_HUMANS;
+        Offer(ACommands, 0, LPlayer, WAR_FEATURE_UNIT_FARM_HUMANS, WAR_CMD_BUILD_FARM_HUMANS);
         if FeatureAllowed(LPlayer, WAR_FEATURE_UNIT_LUMBER_MILL_HUMANS) then
           ACommands[1] := WAR_CMD_BUILD_LUMBERMILL_HUMANS;
-        ACommands[2] := WAR_CMD_BUILD_BARRACKS_HUMANS;
+        Offer(ACommands, 2, LPlayer, WAR_FEATURE_UNIT_BARRACKS_HUMANS, WAR_CMD_BUILD_BARRACKS_HUMANS);
       end
       else
       begin
-        ACommands[0] := WAR_CMD_BUILD_FARM_ORCS;
+        Offer(ACommands, 0, LPlayer, WAR_FEATURE_UNIT_FARM_ORCS, WAR_CMD_BUILD_FARM_ORCS);
         if FeatureAllowed(LPlayer, WAR_FEATURE_UNIT_LUMBER_MILL_ORCS) then
           ACommands[1] := WAR_CMD_BUILD_LUMBERMILL_ORCS;
-        ACommands[2] := WAR_CMD_BUILD_BARRACKS_ORCS;
+        Offer(ACommands, 2, LPlayer, WAR_FEATURE_UNIT_BARRACKS_ORCS, WAR_CMD_BUILD_BARRACKS_ORCS);
       end;
     end
     else if APending = WAR_CMD_BUILD_ADVANCED then
     begin
       if LHumans then
       begin
-        ACommands[0] := WAR_CMD_BUILD_BLACKSMITH_HUMANS;
-        ACommands[1] := WAR_CMD_BUILD_CHURCH;
-        ACommands[2] := WAR_CMD_BUILD_STABLE;
+        Offer(ACommands, 0, LPlayer, WAR_FEATURE_UNIT_BLACKSMITH_HUMANS, WAR_CMD_BUILD_BLACKSMITH_HUMANS);
+        Offer(ACommands, 1, LPlayer, WAR_FEATURE_UNIT_CHURCH, WAR_CMD_BUILD_CHURCH);
+        Offer(ACommands, 2, LPlayer, WAR_FEATURE_UNIT_STABLE, WAR_CMD_BUILD_STABLE);
         if PlayerHasBuilding(LUnit^.Player, WAR_UNIT_BLACKSMITH_HUMANS) then
-          ACommands[3] := WAR_CMD_BUILD_TOWER_HUMANS;
+          Offer(ACommands, 3, LPlayer, WAR_FEATURE_UNIT_TOWER_HUMANS, WAR_CMD_BUILD_TOWER_HUMANS);
       end
       else
       begin
-        // the original lists the barracks first for the orcs too (and not the blacksmith: a defect that is kept)
-        ACommands[0] := WAR_CMD_BUILD_BARRACKS_ORCS;
-        ACommands[1] := WAR_CMD_BUILD_TEMPLE;
-        ACommands[2] := WAR_CMD_BUILD_KENNEL;
+        // the original lists the barracks first for the orcs too (and not the blacksmith: a defect that is kept
+        // without the rules of the port; with them the orcs can build their blacksmith, as War1gus lets them)
+        if FPortRules then
+          Offer(ACommands, 0, LPlayer, WAR_FEATURE_UNIT_BLACKSMITH_ORCS, WAR_CMD_BUILD_BLACKSMITH_ORCS)
+        else
+          ACommands[0] := WAR_CMD_BUILD_BARRACKS_ORCS;
+        Offer(ACommands, 1, LPlayer, WAR_FEATURE_UNIT_TEMPLE, WAR_CMD_BUILD_TEMPLE);
+        Offer(ACommands, 2, LPlayer, WAR_FEATURE_UNIT_KENNEL, WAR_CMD_BUILD_KENNEL);
         if PlayerHasBuilding(LUnit^.Player, WAR_UNIT_BLACKSMITH_ORCS) then
-          ACommands[3] := WAR_CMD_BUILD_TOWER_ORCS;
+          Offer(ACommands, 3, LPlayer, WAR_FEATURE_UNIT_TOWER_ORCS, WAR_CMD_BUILD_TOWER_ORCS);
       end;
     end;
     ACommands[5] := WAR_CMD_CANCEL;
