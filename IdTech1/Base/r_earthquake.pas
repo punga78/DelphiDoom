@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit r_earthquake;
+
+{$I Doom32.inc}
 
 interface
 
@@ -54,7 +54,7 @@ type
     ///   quaketics and the next one, and sets TRendererMain.viewx and viewy to their interpolation by the fractional
     ///   part, with offsets scaled by quakeintensity. Called from R_SetupFrame of r_main.
     /// </summary>
-    class procedure R_AdjustGlobalEarthQuake(const player: Pplayer_t); static;
+    class procedure R_AdjustGlobalEarthQuake(const APlayer: Pplayer_t); static;
   end;
 
 
@@ -70,33 +70,33 @@ uses
 // R_AdjustGlobalEarthQuake
 //
 //==============================================================================
-class procedure TRendererEarthquake.R_AdjustGlobalEarthQuake(const player: Pplayer_t);
+class procedure TRendererEarthquake.R_AdjustGlobalEarthQuake(const APlayer: Pplayer_t);
 var
-  seed1, seed2: integer;
-  rnd1a, rnd1b, rnd2a, rnd2b: integer;
-  vx1, vx2: integer;
-  vy1, vy2: integer;
-  frac1, frac2: integer;
+  LSeed1, LSeed2: integer;
+  LRnd1a, LRnd1b, LRnd2a, LRnd2b: integer;
+  LVx1, LVx2: integer;
+  LVy1, LVy2: integer;
+  LFrac1, LFrac2: integer;
 begin
-  if player.quaketics = 0 then
+  if APlayer.quaketics = 0 then
   begin
-    player.quakeintensity := 0;
+    APlayer.quakeintensity := 0;
     exit;
   end;
-  seed1 := player.quaketics div FRACUNIT;
-  seed2 := seed1 + 1;
-  frac1 := player.quaketics mod FRACUNIT;
-  frac2 := FRACUNIT - frac1;
-  rnd1a := TEngineRandomRoutines.C_Random(seed1);
-  rnd1b := TEngineRandomRoutines.C_Random(seed1);
-  rnd2a := TEngineRandomRoutines.C_Random(seed2);
-  rnd2b := TEngineRandomRoutines.C_Random(seed2);
-  vx1 := TRendererMain.viewx + (4 - (rnd1a mod 8)) * player.quakeintensity;
-  vy1 := TRendererMain.viewy + (4 - (rnd1b mod 8)) * player.quakeintensity;
-  vx2 := TRendererMain.viewx + (4 - (rnd2a mod 8)) * player.quakeintensity;
-  vy2 := TRendererMain.viewy + (4 - (rnd2b mod 8)) * player.quakeintensity;
-  TRendererMain.viewx := Round(vx1 / FRACUNIT * frac1 + vx2 / FRACUNIT * frac2);
-  TRendererMain.viewy := Round(vy1 / FRACUNIT * frac1 + vy2 / FRACUNIT * frac2);
+  LSeed1 := APlayer.quaketics div FRACUNIT;
+  LSeed2 := LSeed1 + 1;
+  LFrac1 := APlayer.quaketics mod FRACUNIT;
+  LFrac2 := FRACUNIT - LFrac1;
+  LRnd1a := TEngineRandomRoutines.C_Random(LSeed1);
+  LRnd1b := TEngineRandomRoutines.C_Random(LSeed1);
+  LRnd2a := TEngineRandomRoutines.C_Random(LSeed2);
+  LRnd2b := TEngineRandomRoutines.C_Random(LSeed2);
+  LVx1 := TRendererMain.viewx + (4 - (LRnd1a mod 8)) * APlayer.quakeintensity;
+  LVy1 := TRendererMain.viewy + (4 - (LRnd1b mod 8)) * APlayer.quakeintensity;
+  LVx2 := TRendererMain.viewx + (4 - (LRnd2a mod 8)) * APlayer.quakeintensity;
+  LVy2 := TRendererMain.viewy + (4 - (LRnd2b mod 8)) * APlayer.quakeintensity;
+  TRendererMain.viewx := Round(LVx1 / FRACUNIT * LFrac1 + LVx2 / FRACUNIT * LFrac2);
+  TRendererMain.viewy := Round(LVy1 / FRACUNIT * LFrac1 + LVy2 / FRACUNIT * LFrac2);
 end;
 
 end.

@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit r_voxels;
+
+{$I Doom32.inc}
 
 interface
 
@@ -57,6 +57,7 @@ type
     fradius: fixed_t;
   public
     /// <summary>The columns of the voxel file name, read by ALoader and put in a cube by ACubes</summary>
+    // stile-ok: S08 the parameter names are in the RTTI of the class (see the implementation)
     constructor Create(const name: string; const offset, scale: fixed_t; flags: Cardinal;
       const ALoader: IVoxelLoader; const ACubes: IVoxelCubeBuilder);
     destructor Destroy; override;
@@ -121,7 +122,7 @@ type
     ///   obscure the screen range vx1 to vx2 and against the floor and ceiling clips, then draws the voxel models of
     ///   the thing.
     /// </summary>
-    class procedure R_DrawVoxel(const vis: Pvissprite_t); static;
+    class procedure R_DrawVoxel(const AVis: Pvissprite_t); static;
   end;
 
 implementation
@@ -249,22 +250,22 @@ type
       vx_ceilingclip: fixed_t;
       vx_floorclip: fixed_t;
   public
-    class function R_VoxelColumnFromBuffer(const buf: voxelbuffer2D_p; const size: integer; const mip: integer): voxelcolumn_p; static;
-    class procedure R_ClearVoxelBuffer(const voxelbuffer: voxelbuffer_p; const voxelsize: integer); static;
-    class function _mt_prepare_optimize_voxel_buffer(r: mt_struct1_p): integer; stdcall; static;
-    class procedure R_OptimizeVoxelBuffer(const voxelbuffer: voxelbuffer_p; const voxelsize: integer); static;
-    class function _mt_prepare_voxel_columns(r: mt_struct1_p): integer; stdcall; static;
-    class procedure R_PrepareVoxelColumns(const voxelbuffer: voxelbuffer_p; const voxelsize: integer); static;
-    class procedure R_QSortDistanceTable(const A: distancetable_p; const len: Integer); static;
-    class function R_CreateVoxelMipSortOrderAngle(const mip: voxelmip_p; const an: integer): boolean; static;
-    class procedure R_CreateVoxelMipSortOrder(const mip: voxelmip_p); static;
-    class function R_VoxelColumnsFromBuffer(const voxelbuffer: voxelbuffer_p; const voxelsize: integer; const offset, scale: fixed_t): voxelcolumns_p; static;
-    class function R_LoadVoxelColumns(const name: string; const offset, scale: fixed_t;
-      const loader: IVoxelLoader; const cubes: IVoxelCubeBuilder): voxelcolumns_p; static;
-    class procedure R_DrawThingVoxel(const thing: Pmobj_t; const vidx: integer; const depth: Cardinal;
-      const renderflags: Cardinal); static;
-    class procedure R_DrawThingVoxels(const thing: Pmobj_t; const depth: Cardinal;
-      const renderflags: Cardinal); static;
+    class function R_VoxelColumnFromBuffer(const ABuf: voxelbuffer2D_p; const ASize: integer; const AMip: integer): voxelcolumn_p; static;
+    class procedure R_ClearVoxelBuffer(const AVoxelbuffer: voxelbuffer_p; const AVoxelsize: integer); static;
+    class function _mt_prepare_optimize_voxel_buffer(AR: mt_struct1_p): integer; stdcall; static;
+    class procedure R_OptimizeVoxelBuffer(const AVoxelbuffer: voxelbuffer_p; const AVoxelsize: integer); static;
+    class function _mt_prepare_voxel_columns(AR: mt_struct1_p): integer; stdcall; static;
+    class procedure R_PrepareVoxelColumns(const AVoxelbuffer: voxelbuffer_p; const AVoxelsize: integer); static;
+    class procedure R_QSortDistanceTable(const AA: distancetable_p; const ALen: Integer); static;
+    class function R_CreateVoxelMipSortOrderAngle(const AMip: voxelmip_p; const AAn: integer): boolean; static;
+    class procedure R_CreateVoxelMipSortOrder(const AMip: voxelmip_p); static;
+    class function R_VoxelColumnsFromBuffer(const AVoxelbuffer: voxelbuffer_p; const AVoxelsize: integer; const AOffset, AScale: fixed_t): voxelcolumns_p; static;
+    class function R_LoadVoxelColumns(const AName: string; const AOffset, AScale: fixed_t;
+      const ALoader: IVoxelLoader; const ACubes: IVoxelCubeBuilder): voxelcolumns_p; static;
+    class procedure R_DrawThingVoxel(const AThing: Pmobj_t; const AVidx: integer; const ADepth: Cardinal;
+      const ARenderflags: Cardinal); static;
+    class procedure R_DrawThingVoxels(const AThing: Pmobj_t; const ADepth: Cardinal;
+      const ARenderflags: Cardinal); static;
   end;
 
 //==============================================================================
@@ -284,171 +285,171 @@ end;
 // Create a vertical column from a voxelbuffer
 //
 //==============================================================================
-class function TRendererVoxelsLocal.R_VoxelColumnFromBuffer(const buf: voxelbuffer2D_p; const size: integer; const mip: integer): voxelcolumn_p;
+class function TRendererVoxelsLocal.R_VoxelColumnFromBuffer(const ABuf: voxelbuffer2D_p; const ASize: integer; const AMip: integer): voxelcolumn_p;
 var
-  i, j: integer;
-  rover: voxelcolumn_p;
-  r1, parent: voxelcolumn_p;
-  pal: PEnginePalette;
-  source: array[0..MAXMIP * MAXVOXELSIZE] of byte;
-  source32: array[0..MAXMIP * MAXVOXELSIZE] of Cardinal;
-  lastc: byte;
-  col, last: voxelcolumn_p;
-  buf2: voxelbuffer2D_p;
-  size2: integer;
-  rgb: array[0..15] of rgb_t;
-  clrs: integer;
-  _lo, _hi: integer;
-  _r, _g, _b: Cardinal;
-  c: Cardinal;
-  maxlistsize: integer;
+  LI, LJ: integer;
+  LRover: voxelcolumn_p;
+  LR1, LParent: voxelcolumn_p;
+  LPal: PEnginePalette;
+  LSource: array[0..MAXMIP * MAXVOXELSIZE] of byte;
+  LSource32: array[0..MAXMIP * MAXVOXELSIZE] of Cardinal;
+  LLastc: byte;
+  LCol, LLast: voxelcolumn_p;
+  LBuf2: voxelbuffer2D_p;
+  LSize2: integer;
+  LRgb: array[0..15] of rgb_t;
+  LClrs: integer;
+  L_lo, L_hi: integer;
+  L_r, L_g, L_b: Cardinal;
+  LC: Cardinal;
+  LMaxlistsize: integer;
 begin
-  if voxel_palette = nil then
+  if not Assigned(voxel_palette) then
     I_Error('R_VoxelColumnFromBuffer(): R_ConfigureVoxelPalette() was not called');
-  pal := voxel_palette.Colors;
+  LPal := voxel_palette.Colors;
 
-  if mip <> 1 then
+  if AMip <> 1 then
   begin
-    size2 := size div mip;
-    buf2 := TDelphiRoutines.malloc(size2 * SizeOf(voxelitem_t));
-    i := 0;
-    while i < size2 do
+    LSize2 := ASize div AMip;
+    LBuf2 := TDelphiRoutines.malloc(LSize2 * SizeOf(voxelitem_t));
+    LI := 0;
+    while LI < LSize2 do
     begin
-      clrs := 0;
-      _lo := i * mip;
-      if i = size2 - 1 then
-        _hi := size - 1
+      LClrs := 0;
+      L_lo := LI * AMip;
+      if LI = LSize2 - 1 then
+        L_hi := ASize - 1
       else
-        _hi := _lo + mip - 1;
-      for j := _lo to _hi do
+        L_hi := L_lo + AMip - 1;
+      for LJ := L_lo to L_hi do
       begin
-        c := buf[j].color;
-        if c <> 0 then
+        LC := ABuf[LJ].color;
+        if LC <> 0 then
         begin
-          rgb[clrs].r := c shr 16;
-          rgb[clrs].g := c shr 8;
-          rgb[clrs].b := c;
-          inc(clrs);
+          LRgb[LClrs].r := LC shr 16;
+          LRgb[LClrs].g := LC shr 8;
+          LRgb[LClrs].b := LC;
+          inc(LClrs);
         end;
       end;
-      if clrs > 0 then
+      if LClrs > 0 then
       begin
-        _r := 0;
-        _g := 0;
-        _b := 0;
-        for j := 0 to clrs - 1 do
+        L_r := 0;
+        L_g := 0;
+        L_b := 0;
+        for LJ := 0 to LClrs - 1 do
         begin
-          _r := _r + rgb[j].r;
-          _g := _g + rgb[j].g;
-          _b := _b + rgb[j].b;
+          L_r := L_r + LRgb[LJ].r;
+          L_g := L_g + LRgb[LJ].g;
+          L_b := L_b + LRgb[LJ].b;
         end;
-        _r := Round(_r / clrs);
-        _g := Round(_g / clrs);
-        _b := Round(_b / clrs);
-        if _r > 255 then
-          _r := 255;
-        if _g > 255 then
-          _g := 255;
-        if _b > 255 then
-          _b := 255;
-        buf2[i].color := _r shl 16 + _g shl 8 + _b;
+        L_r := Round(L_r / LClrs);
+        L_g := Round(L_g / LClrs);
+        L_b := Round(L_b / LClrs);
+        if L_r > 255 then
+          L_r := 255;
+        if L_g > 255 then
+          L_g := 255;
+        if L_b > 255 then
+          L_b := 255;
+        LBuf2[LI].color := L_r shl 16 + L_g shl 8 + L_b;
       end
       else
-        buf2[i].color := 0;
+        LBuf2[LI].color := 0;
 
-      Inc(i);
+      Inc(LI);
     end;
   end
   else
   begin
-    size2 := size;
-    buf2 := buf;
+    LSize2 := ASize;
+    LBuf2 := ABuf;
   end;
 
-  i := 0;
+  LI := 0;
   result := nil;
-  while i < size2 do
+  while LI < LSize2 do
   begin
-    if buf2[i].color <> 0 then
+    if LBuf2[LI].color <> 0 then
     begin
-      rover := TZoneRoutines.Z_Malloc(SizeOf(voxelcolumn_t), PU_STATIC, nil);
-      rover.topdelta := i * mip;
-      rover.fixeddelta := rover.topdelta * FRACUNIT;
-      rover.next := nil;
-      if result = nil then
-        result := rover
+      LRover := TZoneRoutines.Z_Malloc(SizeOf(voxelcolumn_t), PU_STATIC, nil);
+      LRover.topdelta := LI * AMip;
+      LRover.fixeddelta := LRover.topdelta * FRACUNIT;
+      LRover.next := nil;
+      if not Assigned(result) then
+        result := LRover
       else
       begin
-        r1 := result;
-        parent := nil;
-        while r1 <> nil do
+        LR1 := result;
+        LParent := nil;
+        while Assigned(LR1) do
         begin
-          parent := r1;
-          r1 := r1.next;
+          LParent := LR1;
+          LR1 := LR1.next;
         end;
-        parent.next := rover;
+        LParent.next := LRover;
       end;
-      j := 0;
-      lastc := 0;
-      while (buf2[i].color <> 0) and (i < size2) do
+      LJ := 0;
+      LLastc := 0;
+      while (LBuf2[LI].color <> 0) and (LI < LSize2) do
       begin
-        source32[j] := buf2[i].color;
-        source[j] := TVideoRoutines.V_FindAproxColorIndex(PLongWordArray(pal), source32[j], 1, 255);
-        if source[j] <> lastc then
-          if j <> 0 then
+        LSource32[LJ] := LBuf2[LI].color;
+        LSource[LJ] := TVideoRoutines.V_FindAproxColorIndex(PLongWordArray(LPal), LSource32[LJ], 1, 255);
+        if LSource[LJ] <> LLastc then
+          if LJ <> 0 then
             Break;
-        lastc := source[j];
-        inc(i);
-        inc(j);
+        LLastc := LSource[LJ];
+        inc(LI);
+        inc(LJ);
       end;
-      rover.length := j * mip;
-      rover.fixedlength := rover.length * FRACUNIT;
-      rover.fixedheight := size * FRACUNIT;
-      rover.fixedoffset := rover.fixedheight - rover.fixeddelta;
-      rover.dc_color := source[0];
-      rover.dc_color32 := source32[0];
+      LRover.length := LJ * AMip;
+      LRover.fixedlength := LRover.length * FRACUNIT;
+      LRover.fixedheight := ASize * FRACUNIT;
+      LRover.fixedoffset := LRover.fixedheight - LRover.fixeddelta;
+      LRover.dc_color := LSource[0];
+      LRover.dc_color32 := LSource32[0];
     end
     else
-      inc(i);
+      inc(LI);
   end;
 
-  if mip <> 1 then
-    TDelphiRoutines.memfree(Pointer(buf2), size2 * SizeOf(voxelitem_t));
+  if AMip <> 1 then
+    TDelphiRoutines.memfree(Pointer(LBuf2), LSize2 * SizeOf(voxelitem_t));
 
-  col := result;
-  last := nil;
-  while col <> nil do
+  LCol := result;
+  LLast := nil;
+  while Assigned(LCol) do
   begin
-    col.drawtop := false;
-    col.drawbottom := false;
-    if last = nil then
-      col.drawtop := true
-    else if last.topdelta + last.length < col.topdelta then
+    LCol.drawtop := false;
+    LCol.drawbottom := false;
+    if not Assigned(LLast) then
+      LCol.drawtop := true
+    else if LLast.topdelta + LLast.length < LCol.topdelta then
     begin
-      col.drawtop := true;
-      last.drawbottom := true;
+      LCol.drawtop := true;
+      LLast.drawbottom := true;
     end;
-    last := col;
-    col := col.next;
+    LLast := LCol;
+    LCol := LCol.next;
   end;
 
-  if last <> nil then
-    last.drawbottom := true;
+  if Assigned(LLast) then
+    LLast.drawbottom := true;
 
-  maxlistsize := 0;
-  rover := result;
-  while rover <> nil do
+  LMaxlistsize := 0;
+  LRover := result;
+  while Assigned(LRover) do
   begin
-    if rover.length > maxlistsize then
-      maxlistsize := rover.length;
-    rover := rover.next;
+    if LRover.length > LMaxlistsize then
+      LMaxlistsize := LRover.length;
+    LRover := LRover.next;
   end;
 
-  rover := result;
-  while rover <> nil do
+  LRover := result;
+  while Assigned(LRover) do
   begin
-    rover.maxlistsize := maxlistsize;
-    rover := rover.next;
+    LRover.maxlistsize := LMaxlistsize;
+    LRover := LRover.next;
   end;
 
 end;
@@ -458,26 +459,26 @@ end;
 // R_ClearVoxelBuffer
 //
 //==============================================================================
-class procedure TRendererVoxelsLocal.R_ClearVoxelBuffer(const voxelbuffer: voxelbuffer_p; const voxelsize: integer);
+class procedure TRendererVoxelsLocal.R_ClearVoxelBuffer(const AVoxelbuffer: voxelbuffer_p; const AVoxelsize: integer);
 var
-  xx, yy, zz: integer;
-  vp: voxelitem_p;
+  LXx, LYy, LZz: integer;
+  LVp: voxelitem_p;
 begin
-  if voxelsize = MAXVOXELSIZE then
+  if AVoxelsize = MAXVOXELSIZE then
   begin
-    TWorkerRoutines.MT_ZeroMemory(voxelbuffer, SizeOf(voxelbuffer_t))
+    TWorkerRoutines.MT_ZeroMemory(AVoxelbuffer, SizeOf(voxelbuffer_t))
   end
   else
   begin
-    for xx := 0 to voxelsize - 1 do
-      for yy := -1 to voxelsize - 1 do
+    for LXx := 0 to AVoxelsize - 1 do
+      for LYy := -1 to AVoxelsize - 1 do
       begin
-        vp := @voxelbuffer[xx, yy, 0];
-        for zz := 0 to voxelsize - 1 do
+        LVp := @AVoxelbuffer[LXx, LYy, 0];
+        for LZz := 0 to AVoxelsize - 1 do
         begin
-          vp.color := 0;
-          vp.skip := false;
-          Inc(vp);
+          LVp.color := 0;
+          LVp.skip := false;
+          Inc(LVp);
         end;
       end;
   end;
@@ -488,26 +489,26 @@ end;
 // _mt_prepare_optimize_voxel_buffer
 //
 //==============================================================================
-class function TRendererVoxelsLocal._mt_prepare_optimize_voxel_buffer(r: mt_struct1_p): integer; stdcall;
+class function TRendererVoxelsLocal._mt_prepare_optimize_voxel_buffer(AR: mt_struct1_p): integer; stdcall;
 var
-  xx, yy, zz: integer;
-  voxelsize: integer;
-  voxelbuffer: voxelbuffer_p;
+  LXx, LYy, LZz: integer;
+  LVoxelsize: integer;
+  LVoxelbuffer: voxelbuffer_p;
 begin
-  voxelsize := r.voxelsize;
-  voxelbuffer := r.voxelbuffer;
-  for xx := 1 to voxelsize - 2 do
-    for yy := 1 to voxelsize - 2 do
-      for zz := r.start to r.finish do
+  LVoxelsize := AR.voxelsize;
+  LVoxelbuffer := AR.voxelbuffer;
+  for LXx := 1 to LVoxelsize - 2 do
+    for LYy := 1 to LVoxelsize - 2 do
+      for LZz := AR.start to AR.finish do
       begin
-        if voxelbuffer[xx, yy, zz].color <> 0 then
-          if (voxelbuffer[xx - 1, yy, zz].color <> 0) and
-             (voxelbuffer[xx + 1, yy, zz].color <> 0) and
-             (voxelbuffer[xx, yy - 1, zz].color <> 0) and
-             (voxelbuffer[xx, yy + 1, zz].color <> 0) and
-             (voxelbuffer[xx, yy, zz - 1].color <> 0) and
-             (voxelbuffer[xx, yy, zz + 1].color <> 0) then
-          voxelbuffer[xx, yy, zz].skip := true;
+        if LVoxelbuffer[LXx, LYy, LZz].color <> 0 then
+          if (LVoxelbuffer[LXx - 1, LYy, LZz].color <> 0) and
+             (LVoxelbuffer[LXx + 1, LYy, LZz].color <> 0) and
+             (LVoxelbuffer[LXx, LYy - 1, LZz].color <> 0) and
+             (LVoxelbuffer[LXx, LYy + 1, LZz].color <> 0) and
+             (LVoxelbuffer[LXx, LYy, LZz - 1].color <> 0) and
+             (LVoxelbuffer[LXx, LYy, LZz + 1].color <> 0) then
+          LVoxelbuffer[LXx, LYy, LZz].skip := true;
       end;
   result := 0;
 end;
@@ -517,57 +518,57 @@ end;
 // R_OptimizeVoxelBuffer
 //
 //==============================================================================
-class procedure TRendererVoxelsLocal.R_OptimizeVoxelBuffer(const voxelbuffer: voxelbuffer_p; const voxelsize: integer);
+class procedure TRendererVoxelsLocal.R_OptimizeVoxelBuffer(const AVoxelbuffer: voxelbuffer_p; const AVoxelsize: integer);
 var
-  xx, yy, zz: integer;
-  r1, r2, r3, r4: mt_struct1_t;
+  LXx, LYy, LZz: integer;
+  LR1, LR2, LR3, LR4: mt_struct1_t;
 begin
-  if not TSystemRoutines.usemultithread or (voxelsize < 32) then
+  if not TSystemRoutines.usemultithread or (AVoxelsize < 32) then
   begin
-    for xx := 1 to voxelsize - 2 do
-      for yy := 1 to voxelsize - 2 do
-        for zz := 1 to voxelsize - 2 do
+    for LXx := 1 to AVoxelsize - 2 do
+      for LYy := 1 to AVoxelsize - 2 do
+        for LZz := 1 to AVoxelsize - 2 do
         begin
-          if voxelbuffer[xx, yy, zz].color <> 0 then
-            if (voxelbuffer[xx - 1, yy, zz].color <> 0) and
-               (voxelbuffer[xx + 1, yy, zz].color <> 0) and
-               (voxelbuffer[xx, yy - 1, zz].color <> 0) and
-               (voxelbuffer[xx, yy + 1, zz].color <> 0) and
-               (voxelbuffer[xx, yy, zz - 1].color <> 0) and
-               (voxelbuffer[xx, yy, zz + 1].color <> 0) then
-            voxelbuffer[xx, yy, zz].skip := true;
+          if AVoxelbuffer[LXx, LYy, LZz].color <> 0 then
+            if (AVoxelbuffer[LXx - 1, LYy, LZz].color <> 0) and
+               (AVoxelbuffer[LXx + 1, LYy, LZz].color <> 0) and
+               (AVoxelbuffer[LXx, LYy - 1, LZz].color <> 0) and
+               (AVoxelbuffer[LXx, LYy + 1, LZz].color <> 0) and
+               (AVoxelbuffer[LXx, LYy, LZz - 1].color <> 0) and
+               (AVoxelbuffer[LXx, LYy, LZz + 1].color <> 0) then
+            AVoxelbuffer[LXx, LYy, LZz].skip := true;
         end;
   end
   else
   begin
-    r1.voxelbuffer := voxelbuffer;
-    r1.voxelsize := voxelsize;
-    r1.start := 1;
-    r1.finish := voxelsize div 4;
-    r2.voxelbuffer := voxelbuffer;
-    r2.voxelsize := voxelsize;
-    r2.start := r1.finish + 1;
-    r2.finish := voxelsize div 2;
-    r3.voxelbuffer := voxelbuffer;
-    r3.voxelsize := voxelsize;
-    r3.start := r2.finish + 1;
-    r3.finish := voxelsize div 2 + voxelsize div 4;
-    r4.voxelbuffer := voxelbuffer;
-    r4.voxelsize := voxelsize;
-    r4.start := r3.finish + 1;
-    r4.finish := voxelsize - 2;
+    LR1.voxelbuffer := AVoxelbuffer;
+    LR1.voxelsize := AVoxelsize;
+    LR1.start := 1;
+    LR1.finish := AVoxelsize div 4;
+    LR2.voxelbuffer := AVoxelbuffer;
+    LR2.voxelsize := AVoxelsize;
+    LR2.start := LR1.finish + 1;
+    LR2.finish := AVoxelsize div 2;
+    LR3.voxelbuffer := AVoxelbuffer;
+    LR3.voxelsize := AVoxelsize;
+    LR3.start := LR2.finish + 1;
+    LR3.finish := AVoxelsize div 2 + AVoxelsize div 4;
+    LR4.voxelbuffer := AVoxelbuffer;
+    LR4.voxelsize := AVoxelsize;
+    LR4.start := LR3.finish + 1;
+    LR4.finish := AVoxelsize - 2;
     TWorkerRoutines.MT_Execute4(
-      @_mt_prepare_optimize_voxel_buffer, @r1,
-      @_mt_prepare_optimize_voxel_buffer, @r2,
-      @_mt_prepare_optimize_voxel_buffer, @r3,
-      @_mt_prepare_optimize_voxel_buffer, @r4);
+      @_mt_prepare_optimize_voxel_buffer, @LR1,
+      @_mt_prepare_optimize_voxel_buffer, @LR2,
+      @_mt_prepare_optimize_voxel_buffer, @LR3,
+      @_mt_prepare_optimize_voxel_buffer, @LR4);
   end;
 
-  for xx := 1 to voxelsize - 2 do
-    for yy := 1 to voxelsize - 2 do
-      for zz := 1 to voxelsize - 2 do
-        if voxelbuffer[xx, yy, zz].skip then
-          voxelbuffer[xx, yy, zz].color := 0;
+  for LXx := 1 to AVoxelsize - 2 do
+    for LYy := 1 to AVoxelsize - 2 do
+      for LZz := 1 to AVoxelsize - 2 do
+        if AVoxelbuffer[LXx, LYy, LZz].skip then
+          AVoxelbuffer[LXx, LYy, LZz].color := 0;
 
 end;
 
@@ -576,26 +577,26 @@ end;
 // _mt_prepare_voxel_columns
 //
 //==============================================================================
-class function TRendererVoxelsLocal._mt_prepare_voxel_columns(r: mt_struct1_p): integer; stdcall;
+class function TRendererVoxelsLocal._mt_prepare_voxel_columns(AR: mt_struct1_p): integer; stdcall;
 var
-  xx, yy, zz: integer;
-  skip: boolean;
-  voxelsize: integer;
-  voxelbuffer: voxelbuffer_p;
+  LXx, LYy, LZz: integer;
+  LSkip: boolean;
+  LVoxelsize: integer;
+  LVoxelbuffer: voxelbuffer_p;
 begin
-  voxelsize := r.voxelsize;
-  voxelbuffer := r.voxelbuffer;
-  for xx := r.start to r.finish - 1 do
-    for zz := 0 to voxelsize - 1 do
+  LVoxelsize := AR.voxelsize;
+  LVoxelbuffer := AR.voxelbuffer;
+  for LXx := AR.start to AR.finish - 1 do
+    for LZz := 0 to LVoxelsize - 1 do
     begin
-      skip := true;
-      for yy := 0 to voxelsize - 1 do
-        if voxelbuffer[xx, yy, zz].color <> 0 then
+      LSkip := true;
+      for LYy := 0 to LVoxelsize - 1 do
+        if LVoxelbuffer[LXx, LYy, LZz].color <> 0 then
         begin
-          skip := False;
+          LSkip := False;
           break;
         end;
-      voxelbuffer[xx, -1, zz].skip := skip;
+      LVoxelbuffer[LXx, -1, LZz].skip := LSkip;
     end;
   result := 0;
 end;
@@ -605,50 +606,50 @@ end;
 // R_PrepareVoxelColumns
 //
 //==============================================================================
-class procedure TRendererVoxelsLocal.R_PrepareVoxelColumns(const voxelbuffer: voxelbuffer_p; const voxelsize: integer);
+class procedure TRendererVoxelsLocal.R_PrepareVoxelColumns(const AVoxelbuffer: voxelbuffer_p; const AVoxelsize: integer);
 var
-  xx, yy, zz: integer;
-  skip: boolean;
-  r1, r2, r3, r4: mt_struct1_t;
+  LXx, LYy, LZz: integer;
+  LSkip: boolean;
+  LR1, LR2, LR3, LR4: mt_struct1_t;
 begin
-  if not TSystemRoutines.usemultithread or (voxelsize < 32) then
+  if not TSystemRoutines.usemultithread or (AVoxelsize < 32) then
   begin
-    for xx := 0 to voxelsize - 1 do
-      for zz := 0 to voxelsize - 1 do
+    for LXx := 0 to AVoxelsize - 1 do
+      for LZz := 0 to AVoxelsize - 1 do
       begin
-        skip := true;
-        for yy := 0 to voxelsize - 1 do
-          if voxelbuffer[xx, yy, zz].color <> 0 then
+        LSkip := true;
+        for LYy := 0 to AVoxelsize - 1 do
+          if AVoxelbuffer[LXx, LYy, LZz].color <> 0 then
           begin
-            skip := False;
+            LSkip := False;
             break;
           end;
-        voxelbuffer[xx, -1, zz].skip := skip;
+        AVoxelbuffer[LXx, -1, LZz].skip := LSkip;
       end;
   end
   else
   begin
-    r1.voxelbuffer := voxelbuffer;
-    r1.voxelsize := voxelsize;
-    r1.start := 0;
-    r1.finish := voxelsize div 4;
-    r2.voxelbuffer := voxelbuffer;
-    r2.voxelsize := voxelsize;
-    r2.start := r1.finish + 1;
-    r2.finish := voxelsize div 2;
-    r3.voxelbuffer := voxelbuffer;
-    r3.voxelsize := voxelsize;
-    r3.start := r2.finish + 1;
-    r3.finish := voxelsize div 2 + voxelsize div 4;
-    r4.voxelbuffer := voxelbuffer;
-    r4.voxelsize := voxelsize;
-    r4.start := r3.finish + 1;
-    r4.finish := voxelsize - 1;
+    LR1.voxelbuffer := AVoxelbuffer;
+    LR1.voxelsize := AVoxelsize;
+    LR1.start := 0;
+    LR1.finish := AVoxelsize div 4;
+    LR2.voxelbuffer := AVoxelbuffer;
+    LR2.voxelsize := AVoxelsize;
+    LR2.start := LR1.finish + 1;
+    LR2.finish := AVoxelsize div 2;
+    LR3.voxelbuffer := AVoxelbuffer;
+    LR3.voxelsize := AVoxelsize;
+    LR3.start := LR2.finish + 1;
+    LR3.finish := AVoxelsize div 2 + AVoxelsize div 4;
+    LR4.voxelbuffer := AVoxelbuffer;
+    LR4.voxelsize := AVoxelsize;
+    LR4.start := LR3.finish + 1;
+    LR4.finish := AVoxelsize - 1;
     TWorkerRoutines.MT_Execute4(
-      @_mt_prepare_voxel_columns, @r1,
-      @_mt_prepare_voxel_columns, @r2,
-      @_mt_prepare_voxel_columns, @r3,
-      @_mt_prepare_voxel_columns, @r4);
+      @_mt_prepare_voxel_columns, @LR1,
+      @_mt_prepare_voxel_columns, @LR2,
+      @_mt_prepare_voxel_columns, @LR3,
+      @_mt_prepare_voxel_columns, @LR4);
   end;
 end;
 
@@ -657,41 +658,41 @@ end;
 // R_QSortDistanceTable
 //
 //==============================================================================
-class procedure TRendererVoxelsLocal.R_QSortDistanceTable(const A: distancetable_p; const len: Integer);
+class procedure TRendererVoxelsLocal.R_QSortDistanceTable(const AA: distancetable_p; const ALen: Integer);
 
-  procedure qsorttbl(l, r: Integer);
+  procedure qsorttbl(AL, AR: Integer);
   var
-    i, j: Integer;
-    t: distancetableitem_t;
-    dist: Cardinal;
+    LI, LJ: Integer;
+    LT: distancetableitem_t;
+    LDist: Cardinal;
   begin
     repeat
-      i := l;
-      j := r;
-      dist := A[(l + r) shr 1].dist;
+      LI := AL;
+      LJ := AR;
+      LDist := AA[(AL + AR) shr 1].dist;
       repeat
-        while A[i].dist < dist do
-          inc(i);
-        while A[j].dist > dist do
-          dec(j);
-        if i <= j then
+        while AA[LI].dist < LDist do
+          inc(LI);
+        while AA[LJ].dist > LDist do
+          dec(LJ);
+        if LI <= LJ then
         begin
-          t := A[i];
-          A[i] := A[j];
-          A[j] := t;
-          inc(i);
-          dec(j);
+          LT := AA[LI];
+          AA[LI] := AA[LJ];
+          AA[LJ] := LT;
+          inc(LI);
+          dec(LJ);
         end;
-      until i > j;
-      if l < j then
-        qsorttbl(l, j);
-      l := i;
-    until i >= r;
+      until LI > LJ;
+      if AL < LJ then
+        qsorttbl(AL, LJ);
+      AL := LI;
+    until LI >= AR;
   end;
 
 begin
-  if len > 1 then
-    qsorttbl(0, len - 1);
+  if ALen > 1 then
+    qsorttbl(0, ALen - 1);
 end;
 
 //==============================================================================
@@ -699,53 +700,53 @@ end;
 // R_CreateVoxelMipSortOrderAngle
 //
 //==============================================================================
-class function TRendererVoxelsLocal.R_CreateVoxelMipSortOrderAngle(const mip: voxelmip_p; const an: integer): boolean;
+class function TRendererVoxelsLocal.R_CreateVoxelMipSortOrderAngle(const AMip: voxelmip_p; const AAn: integer): boolean;
 var
-  i: integer;
-  distancetable: distancetable_p;  // Holds square distance
-  rx, ry: integer;
-  dx, dy: integer;
+  LI: integer;
+  LDistancetable: distancetable_p;  // Holds square distance
+  LRx, LRy: integer;
+  LDx, LDy: integer;
 begin
-  case an of
+  case AAn of
     0:
       begin
-        rx := 0;
-        ry := MAXVOXELSIZE;
+        LRx := 0;
+        LRy := MAXVOXELSIZE;
       end;
     1:
       begin
-        rx := -MAXVOXELSIZE;
-        ry := MAXVOXELSIZE;
+        LRx := -MAXVOXELSIZE;
+        LRy := MAXVOXELSIZE;
       end;
     2:
       begin
-        rx := -MAXVOXELSIZE;
-        ry := 0;
+        LRx := -MAXVOXELSIZE;
+        LRy := 0;
       end;
     3:
       begin
-        rx := -MAXVOXELSIZE;
-        ry := -MAXVOXELSIZE;
+        LRx := -MAXVOXELSIZE;
+        LRy := -MAXVOXELSIZE;
       end;
     4:
       begin
-        rx := 0;
-        ry := -MAXVOXELSIZE;
+        LRx := 0;
+        LRy := -MAXVOXELSIZE;
       end;
     5:
       begin
-        rx := MAXVOXELSIZE;
-        ry := -MAXVOXELSIZE;
+        LRx := MAXVOXELSIZE;
+        LRy := -MAXVOXELSIZE;
       end;
     6:
       begin
-        rx := MAXVOXELSIZE;
-        ry := 0;
+        LRx := MAXVOXELSIZE;
+        LRy := 0;
       end;
     7:
       begin
-        rx := MAXVOXELSIZE;
-        ry := MAXVOXELSIZE;
+        LRx := MAXVOXELSIZE;
+        LRy := MAXVOXELSIZE;
       end;
     else
       begin
@@ -754,27 +755,27 @@ begin
       end;
   end;
 
-  mip.anglesortorder[an] := TZoneRoutines.Z_Malloc(mip.numcolumns * SizeOf(word), PU_STATIC, nil);
-  distancetable := TDelphiRoutines.malloc(mip.numcolumns * SizeOf(distancetableitem_t));
+  AMip.anglesortorder[AAn] := TZoneRoutines.Z_Malloc(AMip.numcolumns * SizeOf(word), PU_STATIC, nil);
+  LDistancetable := TDelphiRoutines.malloc(AMip.numcolumns * SizeOf(distancetableitem_t));
 
-  for i := 0 to mip.numcolumns - 1 do
+  for LI := 0 to AMip.numcolumns - 1 do
   begin
-    dx := rx - mip.columns[i].ix;
-    dy := ry - mip.columns[i].iy;
-    distancetable[i].dist := dx * dx + dy * dy;
-    distancetable[i].idx := i;
+    LDx := LRx - AMip.columns[LI].ix;
+    LDy := LRy - AMip.columns[LI].iy;
+    LDistancetable[LI].dist := LDx * LDx + LDy * LDy;
+    LDistancetable[LI].idx := LI;
   end;
 
-  R_QSortDistanceTable(distancetable, mip.numcolumns);
+  R_QSortDistanceTable(LDistancetable, AMip.numcolumns);
 
-  for i := mip.numcolumns - 1 downto 0 do
-    mip.anglesortorder[an][i] := distancetable[i].idx;
+  for LI := AMip.numcolumns - 1 downto 0 do
+    AMip.anglesortorder[AAn][LI] := LDistancetable[LI].idx;
 
-  mip.columnssortorder[an] := TZoneRoutines.Z_Malloc(mip.numcolumns * SizeOf(voxelcolumn_p), PU_STATIC, nil);
-  for i := 0 to mip.numcolumns - 1 do
-    mip.columnssortorder[an][i] := mip.columns[mip.anglesortorder[an][i]];
+  AMip.columnssortorder[AAn] := TZoneRoutines.Z_Malloc(AMip.numcolumns * SizeOf(voxelcolumn_p), PU_STATIC, nil);
+  for LI := 0 to AMip.numcolumns - 1 do
+    AMip.columnssortorder[AAn][LI] := AMip.columns[AMip.anglesortorder[AAn][LI]];
 
-  TDelphiRoutines.memfree(pointer(distancetable), mip.numcolumns * SizeOf(distancetableitem_t));
+  TDelphiRoutines.memfree(pointer(LDistancetable), AMip.numcolumns * SizeOf(distancetableitem_t));
 
   result := true;
 end;
@@ -784,15 +785,15 @@ end;
 // R_CreateVoxelMipSortOrder
 //
 //==============================================================================
-class procedure TRendererVoxelsLocal.R_CreateVoxelMipSortOrder(const mip: voxelmip_p);
+class procedure TRendererVoxelsLocal.R_CreateVoxelMipSortOrder(const AMip: voxelmip_p);
 var
-  i: integer;
+  LI: integer;
 begin
-  if mip.numcolumns = 0 then
+  if AMip.numcolumns = 0 then
     Exit;
 
-  for i := 0 to 7 do
-    R_CreateVoxelMipSortOrderAngle(mip, i);
+  for LI := 0 to 7 do
+    R_CreateVoxelMipSortOrderAngle(AMip, LI);
 end;
 
 //==============================================================================
@@ -800,289 +801,289 @@ end;
 // R_VoxelColumnsFromBuffer
 //
 //==============================================================================
-class function TRendererVoxelsLocal.R_VoxelColumnsFromBuffer(const voxelbuffer: voxelbuffer_p; const voxelsize: integer; const offset, scale: fixed_t): voxelcolumns_p;
+class function TRendererVoxelsLocal.R_VoxelColumnsFromBuffer(const AVoxelbuffer: voxelbuffer_p; const AVoxelsize: integer; const AOffset, AScale: fixed_t): voxelcolumns_p;
 var
-  xx, yy, zz: integer;
-  i, j: integer;
-  vbuf: voxelbuffer2D_p;
-  mid: integer;
-  col: voxelcolumn_p;
-  buf: TDPointerList;
-  rgb: array[0..9] of rgb_t;
-  c: Cardinal;
-  blacks: integer;
-  dist, maxdist: extended;
-  skip: boolean;
-  sz: integer;
+  LXx, LYy, LZz: integer;
+  LI, LJ: integer;
+  LVbuf: voxelbuffer2D_p;
+  LMid: integer;
+  LCol: voxelcolumn_p;
+  LBuf: TDPointerList;
+  LRgb: array[0..9] of rgb_t;
+  LC: Cardinal;
+  LBlacks: integer;
+  LDist, LMaxdist: extended;
+  LSkip: boolean;
+  LSz: integer;
 begin
   result := TZoneRoutines.Z_Malloc(SizeOf(voxelcolumns_t), PU_STATIC, nil);
-  vbuf := TDelphiRoutines.malloc(SizeOf(voxelbuffer2D_t));
-  buf := TDPointerList.Create;
-  mid := voxelsize div 2;
+  LVbuf := TDelphiRoutines.malloc(SizeOf(voxelbuffer2D_t));
+  LBuf := TDPointerList.Create;
+  LMid := AVoxelsize div 2;
 
-  maxdist := 0;
-  for xx := 0 to voxelsize - 1 do
-    for zz := 0 to voxelsize - 1 do
-      if not voxelbuffer[xx, -1, zz].skip then
+  LMaxdist := 0;
+  for LXx := 0 to AVoxelsize - 1 do
+    for LZz := 0 to AVoxelsize - 1 do
+      if not AVoxelbuffer[LXx, -1, LZz].skip then
       begin
-        for yy := 0 to voxelsize - 1 do
-          vbuf[yy] := voxelbuffer[xx, yy, zz];
-        col := R_VoxelColumnFromBuffer(vbuf, voxelsize, 1);
-        if col <> nil then
+        for LYy := 0 to AVoxelsize - 1 do
+          LVbuf[LYy] := AVoxelbuffer[LXx, LYy, LZz];
+        LCol := R_VoxelColumnFromBuffer(LVbuf, AVoxelsize, 1);
+        if Assigned(LCol) then
         begin
-          col.ix := xx - mid;
-          col.iy := zz - mid;
-          col.x := (xx - mid) * scale;
-          col.y := (zz - mid) * scale;
-          dist := Sqr(col.x / FRACUNIT) + Sqr(col.y / FRACUNIT);
-          if dist > maxdist then
-            maxdist := dist;
+          LCol.ix := LXx - LMid;
+          LCol.iy := LZz - LMid;
+          LCol.x := (LXx - LMid) * AScale;
+          LCol.y := (LZz - LMid) * AScale;
+          LDist := Sqr(LCol.x / FRACUNIT) + Sqr(LCol.y / FRACUNIT);
+          if LDist > LMaxdist then
+            LMaxdist := LDist;
 {$IFDEF CPUX86}
-          col.angle := Round(arctan2(col.y, col.x) * (ANG180 / D_PI));
+          LCol.angle := Round(arctan2(LCol.y, LCol.x) * (ANG180 / D_PI));
 {$ELSE}
           // issue #40: ArcTan2 and the product have the 64 bits of mantissa of the 32 bit FPU
-          col.angle := TRendererX87.VoxelColumnAngle(col.y, col.x);
+          LCol.angle := TRendererX87.VoxelColumnAngle(LCol.y, LCol.x);
 {$ENDIF}
-          col.scale := scale;
-          buf.Add(col)
+          LCol.scale := AScale;
+          LBuf.Add(LCol)
         end;
       end;
-  result.mips[0].numcolumns := buf.Count;
+  result.mips[0].numcolumns := LBuf.Count;
   result.mips[0].mipscale := 1;
-  result.range := Round(Sqrt(maxdist) + 1) * FRACUNIT;
-  if buf.Count > 0 then
+  result.range := Round(Sqrt(LMaxdist) + 1) * FRACUNIT;
+  if LBuf.Count > 0 then
   begin
-    sz := result.mips[0].numcolumns * SizeOf(voxelcolumn_p);
-    result.mips[0].columns := TZoneRoutines.Z_Malloc(sz, PU_STATIC, nil);
-    TDelphiRoutines.memcpy(@result.mips[0].columns[0], buf.List, sz);
+    LSz := result.mips[0].numcolumns * SizeOf(voxelcolumn_p);
+    result.mips[0].columns := TZoneRoutines.Z_Malloc(LSz, PU_STATIC, nil);
+    TDelphiRoutines.memcpy(@result.mips[0].columns[0], LBuf.List, LSz);
 {    for i := 0 to buf.Count - 1 do
       result.mips[0].columns[i] := voxelcolumn_p(buf.Numbers[i]);}
   end
   else
     result.mips[0].columns := nil;
 
-  buf.Clear;
+  LBuf.Clear;
 
-  for xx := 0 to voxelsize - 1 do
-    for zz := 0 to voxelsize - 1 do
+  for LXx := 0 to AVoxelsize - 1 do
+    for LZz := 0 to AVoxelsize - 1 do
     begin
-      if Odd(xx) and Odd(zz) then
+      if Odd(LXx) and Odd(LZz) then
       begin
-        skip := voxelbuffer[xx - 1, -1, zz - 1].skip and
-                voxelbuffer[xx - 1, -1, zz].skip and
-                voxelbuffer[xx, -1, zz - 1].skip and
-                voxelbuffer[xx, -1, zz].skip;
-        if not skip then
+        LSkip := AVoxelbuffer[LXx - 1, -1, LZz - 1].skip and
+                AVoxelbuffer[LXx - 1, -1, LZz].skip and
+                AVoxelbuffer[LXx, -1, LZz - 1].skip and
+                AVoxelbuffer[LXx, -1, LZz].skip;
+        if not LSkip then
         begin
-          for yy := 0 to voxelsize - 1 do
+          for LYy := 0 to AVoxelsize - 1 do
           begin
-            blacks := 0;
-            c := voxelbuffer[xx - 1, yy, zz - 1].color;
-            if c = 0 then
+            LBlacks := 0;
+            LC := AVoxelbuffer[LXx - 1, LYy, LZz - 1].color;
+            if LC = 0 then
             begin
-              inc(blacks);
-              rgb[0].r := 0;
-              rgb[0].g := 0;
-              rgb[0].b := 0;
+              inc(LBlacks);
+              LRgb[0].r := 0;
+              LRgb[0].g := 0;
+              LRgb[0].b := 0;
             end
             else
             begin
-              rgb[0].r := c shr 16;
-              rgb[0].g := c shr 8;
-              rgb[0].b := c;
+              LRgb[0].r := LC shr 16;
+              LRgb[0].g := LC shr 8;
+              LRgb[0].b := LC;
             end;
-            c := voxelbuffer[xx - 1, yy, zz].color;
-            if c = 0 then
+            LC := AVoxelbuffer[LXx - 1, LYy, LZz].color;
+            if LC = 0 then
             begin
-              inc(blacks);
-              rgb[1].r := 0;
-              rgb[1].g := 0;
-              rgb[1].b := 0;
+              inc(LBlacks);
+              LRgb[1].r := 0;
+              LRgb[1].g := 0;
+              LRgb[1].b := 0;
             end
             else
             begin
-              rgb[1].r := c shr 16;
-              rgb[1].g := c shr 8;
-              rgb[1].b := c;
+              LRgb[1].r := LC shr 16;
+              LRgb[1].g := LC shr 8;
+              LRgb[1].b := LC;
             end;
-            c := voxelbuffer[xx, yy, zz - 1].color;
-            if c = 0 then
+            LC := AVoxelbuffer[LXx, LYy, LZz - 1].color;
+            if LC = 0 then
             begin
-              inc(blacks);
-              rgb[2].r := 0;
-              rgb[2].g := 0;
-              rgb[2].b := 0;
+              inc(LBlacks);
+              LRgb[2].r := 0;
+              LRgb[2].g := 0;
+              LRgb[2].b := 0;
             end
             else
             begin
-              rgb[2].r := c shr 16;
-              rgb[2].g := c shr 8;
-              rgb[2].b := c;
+              LRgb[2].r := LC shr 16;
+              LRgb[2].g := LC shr 8;
+              LRgb[2].b := LC;
             end;
-            c := voxelbuffer[xx, yy, zz].color;
-            if c = 0 then
+            LC := AVoxelbuffer[LXx, LYy, LZz].color;
+            if LC = 0 then
             begin
-              inc(blacks);
-              rgb[3].r := 0;
-              rgb[3].g := 0;
-              rgb[3].b := 0;
+              inc(LBlacks);
+              LRgb[3].r := 0;
+              LRgb[3].g := 0;
+              LRgb[3].b := 0;
             end
             else
             begin
-              rgb[3].r := c shr 16;
-              rgb[3].g := c shr 8;
-              rgb[3].b := c;
+              LRgb[3].r := LC shr 16;
+              LRgb[3].g := LC shr 8;
+              LRgb[3].b := LC;
             end;
-            if blacks < 4 then
+            if LBlacks < 4 then
             begin
-              c := Round((rgb[0].r + rgb[1].r + rgb[2].r + rgb[3].r) / (4 - blacks));
-              if c > 255 then
-                c := 255;
-              rgb[4].r := c;
-              c := Round((rgb[0].g + rgb[1].g + rgb[2].g + rgb[3].g) / (4 - blacks));
-              if c > 255 then
-                c := 255;
-              rgb[4].g := c;
-              c := Round((rgb[0].b + rgb[1].b + rgb[2].b + rgb[3].b) / (4 - blacks));
-              if c > 255 then
-                c := 255;
-              rgb[4].b := c;
-              vbuf[yy].color := rgb[4].r shl 16 + rgb[4].g shl 8 + rgb[4].b;
+              LC := Round((LRgb[0].r + LRgb[1].r + LRgb[2].r + LRgb[3].r) / (4 - LBlacks));
+              if LC > 255 then
+                LC := 255;
+              LRgb[4].r := LC;
+              LC := Round((LRgb[0].g + LRgb[1].g + LRgb[2].g + LRgb[3].g) / (4 - LBlacks));
+              if LC > 255 then
+                LC := 255;
+              LRgb[4].g := LC;
+              LC := Round((LRgb[0].b + LRgb[1].b + LRgb[2].b + LRgb[3].b) / (4 - LBlacks));
+              if LC > 255 then
+                LC := 255;
+              LRgb[4].b := LC;
+              LVbuf[LYy].color := LRgb[4].r shl 16 + LRgb[4].g shl 8 + LRgb[4].b;
             end
             else
             begin
-              vbuf[yy].color := 0;
+              LVbuf[LYy].color := 0;
             end;
           end;
 
-          col := R_VoxelColumnFromBuffer(vbuf, voxelsize, 2);
-          if col <> nil then
+          LCol := R_VoxelColumnFromBuffer(LVbuf, AVoxelsize, 2);
+          if Assigned(LCol) then
           begin
-            col.ix := xx - mid;
-            col.iy := zz - mid;
-            col.x := (xx - mid) * scale;
-            col.y := (zz - mid) * scale;
+            LCol.ix := LXx - LMid;
+            LCol.iy := LZz - LMid;
+            LCol.x := (LXx - LMid) * AScale;
+            LCol.y := (LZz - LMid) * AScale;
 {$IFDEF CPUX86}
-            col.angle := Round(arctan2(col.y, col.x) * (ANG180 / D_PI));
+            LCol.angle := Round(arctan2(LCol.y, LCol.x) * (ANG180 / D_PI));
 {$ELSE}
             // issue #40: ArcTan2 and the product have the 64 bits of mantissa of the 32 bit FPU
-            col.angle := TRendererX87.VoxelColumnAngle(col.y, col.x);
+            LCol.angle := TRendererX87.VoxelColumnAngle(LCol.y, LCol.x);
 {$ENDIF}
-            col.scale := scale;
-            buf.Add(col);
+            LCol.scale := AScale;
+            LBuf.Add(LCol);
           end;
         end;
       end;
     end;
-  result.mips[1].numcolumns := buf.Count;
+  result.mips[1].numcolumns := LBuf.Count;
   result.mips[1].mipscale := 2;
-  if buf.Count > 0 then
+  if LBuf.Count > 0 then
   begin
-    sz := result.mips[1].numcolumns * SizeOf(voxelcolumn_p);
-    result.mips[1].columns := TZoneRoutines.Z_Malloc(sz, PU_STATIC, nil);
-    TDelphiRoutines.memcpy(@result.mips[1].columns[0], buf.List, sz);
+    LSz := result.mips[1].numcolumns * SizeOf(voxelcolumn_p);
+    result.mips[1].columns := TZoneRoutines.Z_Malloc(LSz, PU_STATIC, nil);
+    TDelphiRoutines.memcpy(@result.mips[1].columns[0], LBuf.List, LSz);
 {    for i := 0 to buf.Count - 1 do
       result.mips[1].columns[i] := voxelcolumn_p(buf.Numbers[i]);}
   end
   else
     result.mips[1].columns := nil;
 
-  buf.Clear;
+  LBuf.Clear;
 
-  for xx := 0 to voxelsize - 1 do
-    for zz := 0 to voxelsize - 1 do
+  for LXx := 0 to AVoxelsize - 1 do
+    for LZz := 0 to AVoxelsize - 1 do
     begin
-      if ((xx mod 3) = 2) and ((zz mod 3) = 2) then
+      if ((LXx mod 3) = 2) and ((LZz mod 3) = 2) then
       begin
 
-        skip := true;
+        LSkip := true;
 
-        for j := 0 to 8 do
+        for LJ := 0 to 8 do
         begin
-          skip := skip and voxelbuffer[xx - (j div 3), -1, zz - (j mod 3)].skip;
-          if not skip then
+          LSkip := LSkip and AVoxelbuffer[LXx - (LJ div 3), -1, LZz - (LJ mod 3)].skip;
+          if not LSkip then
             break;
         end;
 
-        if not skip then
+        if not LSkip then
         begin
-          for yy := 0 to voxelsize - 1 do
+          for LYy := 0 to AVoxelsize - 1 do
           begin
-            blacks := 0;
-            for j := 0 to 8 do
+            LBlacks := 0;
+            for LJ := 0 to 8 do
             begin
-              c := voxelbuffer[xx - (j div 3), yy, zz - (j mod 3)].color;
-              if c = 0 then
+              LC := AVoxelbuffer[LXx - (LJ div 3), LYy, LZz - (LJ mod 3)].color;
+              if LC = 0 then
               begin
-                inc(blacks);
-                rgb[j].r := 0;
-                rgb[j].g := 0;
-                rgb[j].b := 0;
+                inc(LBlacks);
+                LRgb[LJ].r := 0;
+                LRgb[LJ].g := 0;
+                LRgb[LJ].b := 0;
               end
               else
               begin
-                rgb[j].r := c shr 16;
-                rgb[j].g := c shr 8;
-                rgb[j].b := c;
+                LRgb[LJ].r := LC shr 16;
+                LRgb[LJ].g := LC shr 8;
+                LRgb[LJ].b := LC;
               end;
             end;
-            if blacks < 9 then
+            if LBlacks < 9 then
             begin
-              c := 0;
-              for j := 0 to 8 do
-                c := c + rgb[j].r;
-              c := Round(c / (9 - blacks));
-              if c > 255 then
-                c := 255;
-              rgb[9].r := c;
-              c := 0;
-              for j := 0 to 8 do
-                c := c + rgb[j].g;
-              c := Round(c / (9 - blacks));
-              if c > 255 then
-                c := 255;
-              rgb[9].g := c;
-              c := 0;
-              for j := 0 to 8 do
-                c := c + rgb[j].b;
-              c := Round(c / (9 - blacks));
-              if c > 255 then
-                c := 255;
-              rgb[9].b := c;
-              vbuf[yy].color := rgb[9].r shl 16 + rgb[9].g shl 8 + rgb[9].b;
+              LC := 0;
+              for LJ := 0 to 8 do
+                LC := LC + LRgb[LJ].r;
+              LC := Round(LC / (9 - LBlacks));
+              if LC > 255 then
+                LC := 255;
+              LRgb[9].r := LC;
+              LC := 0;
+              for LJ := 0 to 8 do
+                LC := LC + LRgb[LJ].g;
+              LC := Round(LC / (9 - LBlacks));
+              if LC > 255 then
+                LC := 255;
+              LRgb[9].g := LC;
+              LC := 0;
+              for LJ := 0 to 8 do
+                LC := LC + LRgb[LJ].b;
+              LC := Round(LC / (9 - LBlacks));
+              if LC > 255 then
+                LC := 255;
+              LRgb[9].b := LC;
+              LVbuf[LYy].color := LRgb[9].r shl 16 + LRgb[9].g shl 8 + LRgb[9].b;
             end
             else
             begin
-              vbuf[yy].color := 0;
+              LVbuf[LYy].color := 0;
             end;
           end;
 
-          col := R_VoxelColumnFromBuffer(vbuf, voxelsize, 3);
-          if col <> nil then
+          LCol := R_VoxelColumnFromBuffer(LVbuf, AVoxelsize, 3);
+          if Assigned(LCol) then
           begin
-            col.ix := xx - mid;
-            col.iy := zz - mid;
-            col.x := (xx - mid) * scale;
-            col.y := (zz - mid) * scale;
+            LCol.ix := LXx - LMid;
+            LCol.iy := LZz - LMid;
+            LCol.x := (LXx - LMid) * AScale;
+            LCol.y := (LZz - LMid) * AScale;
 {$IFDEF CPUX86}
-            col.angle := Round(arctan2(col.y, col.x) * (ANG180 / D_PI));
+            LCol.angle := Round(arctan2(LCol.y, LCol.x) * (ANG180 / D_PI));
 {$ELSE}
             // issue #40: ArcTan2 and the product have the 64 bits of mantissa of the 32 bit FPU
-            col.angle := TRendererX87.VoxelColumnAngle(col.y, col.x);
+            LCol.angle := TRendererX87.VoxelColumnAngle(LCol.y, LCol.x);
 {$ENDIF}
-            col.scale := scale;
-            buf.Add(col);
+            LCol.scale := AScale;
+            LBuf.Add(LCol);
           end;
         end;
       end;
     end;
-  result.mips[2].numcolumns := buf.Count;
+  result.mips[2].numcolumns := LBuf.Count;
   result.mips[2].mipscale := 3;
-  if buf.Count > 0 then
+  if LBuf.Count > 0 then
   begin
-    sz := result.mips[2].numcolumns * SizeOf(voxelcolumn_p);
-    result.mips[2].columns := TZoneRoutines.Z_Malloc(sz, PU_STATIC, nil);
-    TDelphiRoutines.memcpy(@result.mips[2].columns[0], buf.List, sz);
+    LSz := result.mips[2].numcolumns * SizeOf(voxelcolumn_p);
+    result.mips[2].columns := TZoneRoutines.Z_Malloc(LSz, PU_STATIC, nil);
+    TDelphiRoutines.memcpy(@result.mips[2].columns[0], LBuf.List, LSz);
 {    result.mips[2].columns := Z_Malloc(result.mips[2].numcolumns * SizeOf(voxelcolumn_p), PU_STATIC, nil);
     for i := 0 to buf.Count - 1 do
       result.mips[2].columns[i] := voxelcolumn_p(buf.Numbers[i]);}
@@ -1090,11 +1091,11 @@ begin
   else
     result.mips[2].columns := nil;
 
-  for i := 0 to 2 do
-    R_CreateVoxelMipSortOrder(@result.mips[i]);
+  for LI := 0 to 2 do
+    R_CreateVoxelMipSortOrder(@result.mips[LI]);
 
-  buf.Free;
-  TDelphiRoutines.memfree(Pointer(vbuf), SizeOf(voxelbuffer2D_t));
+  LBuf.Free;
+  TDelphiRoutines.memfree(Pointer(LVbuf), SizeOf(voxelbuffer2D_t));
 end;
 
 //==============================================================================
@@ -1104,47 +1105,47 @@ end;
 // in the buffer of the renderer
 //
 //==============================================================================
-class function TRendererVoxelsLocal.R_LoadVoxelColumns(const name: string; const offset, scale: fixed_t;
-  const loader: IVoxelLoader; const cubes: IVoxelCubeBuilder): voxelcolumns_p;
+class function TRendererVoxelsLocal.R_LoadVoxelColumns(const AName: string; const AOffset, AScale: fixed_t;
+  const ALoader: IVoxelLoader; const ACubes: IVoxelCubeBuilder): voxelcolumns_p;
 var
-  model: IVoxelModel;
-  cube: IVoxelCube;
-  cells: TArray<Cardinal>;
-  voxelbuffer: voxelbuffer_p;
-  voxelsize: integer;
-  xx, yy, zz: integer;
-  vp: voxelitem_p;
-  idx: integer;
+  LModel: IVoxelModel;
+  LCube: IVoxelCube;
+  LCells: TArray<Cardinal>;
+  LVoxelbuffer: voxelbuffer_p;
+  LVoxelsize: integer;
+  LXx, LYy, LZz: integer;
+  LVp: voxelitem_p;
+  LIdx: integer;
 begin
   result := nil;
-  model := loader.Load(name);
-  if model = nil then
+  LModel := ALoader.Load(AName);
+  if not Assigned(LModel) then
     Exit;
 
-  cube := cubes.Build(model, cfRenderer);
-  voxelsize := cube.Size;
-  cells := cube.Cells;
+  LCube := ACubes.Build(LModel, cfRenderer);
+  LVoxelsize := LCube.Size;
+  LCells := LCube.Cells;
 
-  voxelbuffer := @vx_membuffer[0];
-  R_ClearVoxelBuffer(voxelbuffer, voxelsize);
-  idx := 0;
-  for xx := 0 to voxelsize - 1 do
-    for yy := 0 to voxelsize - 1 do
+  LVoxelbuffer := @vx_membuffer[0];
+  R_ClearVoxelBuffer(LVoxelbuffer, LVoxelsize);
+  LIdx := 0;
+  for LXx := 0 to LVoxelsize - 1 do
+    for LYy := 0 to LVoxelsize - 1 do
     begin
-      vp := @voxelbuffer[xx, yy, 0];
-      for zz := 0 to voxelsize - 1 do
+      LVp := @LVoxelbuffer[LXx, LYy, 0];
+      for LZz := 0 to LVoxelsize - 1 do
       begin
-        vp.color := cells[idx];
-        Inc(idx);
-        Inc(vp);
+        LVp.color := LCells[LIdx];
+        Inc(LIdx);
+        Inc(LVp);
       end;
     end;
 
   // a DDMESH is already optimized
-  if model.Format <> vfDdmesh then
-    R_OptimizeVoxelBuffer(voxelbuffer, voxelsize);
-  R_PrepareVoxelColumns(voxelbuffer, voxelsize);
-  result := R_VoxelColumnsFromBuffer(voxelbuffer, voxelsize, offset, scale);
+  if LModel.Format <> vfDdmesh then
+    R_OptimizeVoxelBuffer(LVoxelbuffer, LVoxelsize);
+  R_PrepareVoxelColumns(LVoxelbuffer, LVoxelsize);
+  result := R_VoxelColumnsFromBuffer(LVoxelbuffer, LVoxelsize, AOffset, AScale);
 end;
 
 //==============================================================================
@@ -1152,15 +1153,16 @@ end;
 // TVoxelModel.Create
 //
 //==============================================================================
+// stile-ok: S08 the parameter names of a public method are in the RTTI of the class: renamed, they move the code of the renderer after it
 constructor TVoxelModel.Create(const name: string; const offset, scale: fixed_t; flags: Cardinal;
   const ALoader: IVoxelLoader; const ACubes: IVoxelCubeBuilder);
 var
-  ext: string;
-  i: integer;
+  LExt: string;
+  LI: integer;
 begin
   TDelphiRoutines.printf('  Found external voxel %s'#13#10, [name]);
 
-  ext := TDelphiRoutines.strupper(TDelphiRoutines.fext(name));
+  LExt := TDelphiRoutines.strupper(TDelphiRoutines.fext(name));
   frames := TDPointerList.Create;
   foffset := offset;
   fscale := scale;
@@ -1175,10 +1177,10 @@ begin
     I_Error('TVoxelModel.Create(): Can not identify voxel type "%s"', [name]);
 
   fradius := 0;
-  for i := 0 to frames.Count - 1 do
-    if frames.Pointers[i] <> nil then // a voxel file that is not there has no columns
-      if voxelcolumns_p(frames.Pointers[i]).range > fradius then
-      fradius := voxelcolumns_p(frames.Pointers[i]).range;
+  for LI := 0 to frames.Count - 1 do
+    if Assigned(frames.Pointers[LI]) then // a voxel file that is not there has no columns
+      if voxelcolumns_p(frames.Pointers[LI]).range > fradius then
+      fradius := voxelcolumns_p(frames.Pointers[LI]).range;
 end;
 
 //==============================================================================
@@ -1198,12 +1200,12 @@ end;
 //==============================================================================
 class procedure TRendererVoxels.R_InitVoxels;
 var
-  size: integer;
+  LSize: integer;
 begin
-  size := SizeOf(voxelbuffer_t);
-  TRendererVoxelsLocal.vx_membuffer := TDelphiRoutines.malloc(size);
+  LSize := SizeOf(voxelbuffer_t);
+  TRendererVoxelsLocal.vx_membuffer := TDelphiRoutines.malloc(LSize);
   TVoxelRoutines.VX_InitVoxels;
-  TDelphiRoutines.memfree(pointer(TRendererVoxelsLocal.vx_membuffer), size);
+  TDelphiRoutines.memfree(pointer(TRendererVoxelsLocal.vx_membuffer), LSize);
 end;
 
 //==============================================================================
@@ -1221,304 +1223,304 @@ end;
 // R_DrawThingVoxel
 //
 //==============================================================================
-class procedure TRendererVoxelsLocal.R_DrawThingVoxel(const thing: Pmobj_t; const vidx: integer; const depth: Cardinal;
-  const renderflags: Cardinal);
+class procedure TRendererVoxelsLocal.R_DrawThingVoxel(const AThing: Pmobj_t; const AVidx: integer; const ADepth: Cardinal;
+  const ARenderflags: Cardinal);
 var
-  info: Pvoxelstate_t;
-  voxelinf: Pvoxelmanageritem_t;
-  clms: voxelcolumns_p;
-  i: integer;
-  tr_x: fixed_t;
-  tr_y: fixed_t;
-  tz: fixed_t;
-  vscale: fixed_t;
-  rot: Cardinal;
-  mip: voxelmip_p;
-  mscale: integer;
-  footclip: fixed_t;
-  mipcols: voxelcolumn_pa;
-  angleadd: angle_t;
-  spinang: angle_t;
-  left, right, top, bottom: integer;
-  Xup: integer;
-  a_x, a_y: array[0..3] of fixed_t;
-  tx: fixed_t;
-  col: voxelcolumn_p;
-  scale: fixed_t;
-  scaley0: fixed_t;
-  scaley1: fixed_t;
-  scaley2: fixed_t;
-  scaley3: fixed_t;
-  scaleyz: fixed_t;
-  scaleymax: fixed_t;
-  scaleymin: fixed_t;
-  mipscale: fixed_t;
-  mipscale2: fixed_t;
-  tmpx: fixed_t;
-  asin, acos: fixed_t;
-  c_x_asin,
-  c_x_acos: fixed_t;
-  c_y_asin,
-  c_y_acos: fixed_t;
-  c_x_asin2,
-  c_x_acos2: fixed_t;
-  c_y_asin2,
-  c_y_acos2: fixed_t;
-  x, y1, y2: integer;
-  ang: angle_t;
-  c_x, c_y: fixed_t;
-  c_x2, c_y2: fixed_t;
-  dist: fixed_t;
-  dx, dy: fixed_t;
-  floorz: fixed_t;
-  ceilz: fixed_t;
-  diffz: fixed_t;
-  last_dc_x: integer;
-  last_top: smallint;
-  last_bot: smallint;
-  cur_top: smallint;
-  cur_bot: smallint;
-  save_dc_x: integer;
-  topz, bottomz: fixed_t;
-  tr_topz, tr_bottomz: fixed_t;
-  gxt: fixed_t;
-  gyt: fixed_t;
-  xscale: fixed_t;
-  t_x, t_y, t_z: fixed_t;
-  t_ang: angle_t;
-  vprojection, vprojectiony: fixed_t;
-  voxelinfscale: fixed_t;
-  needsscale: boolean;
-  vx: integer;
-  vx_localsimpleclip: boolean;
-  vx_localceilingclip: fixed_t;
-  vx_localfloorclip: fixed_t;
-  dovoxelzbuffer: boolean;
+  LInfo: Pvoxelstate_t;
+  LVoxelinf: Pvoxelmanageritem_t;
+  LClms: voxelcolumns_p;
+  LI: integer;
+  LTr_x: fixed_t;
+  LTr_y: fixed_t;
+  LTz: fixed_t;
+  LVscale: fixed_t;
+  LRot: Cardinal;
+  LMip: voxelmip_p;
+  LMscale: integer;
+  LFootclip: fixed_t;
+  LMipcols: voxelcolumn_pa;
+  LAngleadd: angle_t;
+  LSpinang: angle_t;
+  LLeft, LRight, LTop, LBottom: integer;
+  LXup: integer;
+  LA_x, LA_y: array[0..3] of fixed_t;
+  LTx: fixed_t;
+  LCol: voxelcolumn_p;
+  LScale: fixed_t;
+  LScaley0: fixed_t;
+  LScaley1: fixed_t;
+  LScaley2: fixed_t;
+  LScaley3: fixed_t;
+  LScaleyz: fixed_t;
+  LScaleymax: fixed_t;
+  LScaleymin: fixed_t;
+  LMipscale: fixed_t;
+  LMipscale2: fixed_t;
+  LTmpx: fixed_t;
+  LAsin, LAcos: fixed_t;
+  LC_x_asin,
+  LC_x_acos: fixed_t;
+  LC_y_asin,
+  LC_y_acos: fixed_t;
+  LC_x_asin2,
+  LC_x_acos2: fixed_t;
+  LC_y_asin2,
+  LC_y_acos2: fixed_t;
+  LX, LY1, LY2: integer;
+  LAng: angle_t;
+  LC_x, LC_y: fixed_t;
+  LC_x2, LC_y2: fixed_t;
+  LDist: fixed_t;
+  LDx, LDy: fixed_t;
+  LFloorz: fixed_t;
+  LCeilz: fixed_t;
+  LDiffz: fixed_t;
+  LLast_dc_x: integer;
+  LLast_top: smallint;
+  LLast_bot: smallint;
+  LCur_top: smallint;
+  LCur_bot: smallint;
+  LSave_dc_x: integer;
+  LTopz, LBottomz: fixed_t;
+  LTr_topz, LTr_bottomz: fixed_t;
+  LGxt: fixed_t;
+  LGyt: fixed_t;
+  LXscale: fixed_t;
+  LT_x, LT_y, LT_z: fixed_t;
+  LT_ang: angle_t;
+  LVprojection, LVprojectiony: fixed_t;
+  LVoxelinfscale: fixed_t;
+  LNeedsscale: boolean;
+  LVx: integer;
+  LVx_localsimpleclip: boolean;
+  LVx_localceilingclip: fixed_t;
+  LVx_localfloorclip: fixed_t;
+  LDovoxelzbuffer: boolean;
 begin
-  info := @TVoxelRoutines.voxelstates[vidx];
-  voxelinf := @TVoxelRoutines.voxelmanager.items[info.voxelidx];
+  LInfo := @TVoxelRoutines.voxelstates[AVidx];
+  LVoxelinf := @TVoxelRoutines.voxelmanager.items[LInfo.voxelidx];
 
   // the model is made with the voxel (VX_AddVoxel): it is nil only after VX_VoxelsDone
-  if voxelinf.voxel = nil then
+  if not Assigned(LVoxelinf.voxel) then
   begin
-    I_Warning('R_DrawThingVoxel(): Can not load voxel %s'#13#10, [voxelinf.name]);
+    I_Warning('R_DrawThingVoxel(): Can not load voxel %s'#13#10, [LVoxelinf.name]);
     exit;
   end;
 
-  clms := voxelcolumns_p(voxelinf.voxel.frames.Pointers[info.frame]);
-  if clms <> nil then
+  LClms := voxelcolumns_p(LVoxelinf.voxel.frames.Pointers[LInfo.frame]);
+  if Assigned(LClms) then
   begin
-    angleadd := voxelinf.angleoffset * ANG1;
+    LAngleadd := LVoxelinf.angleoffset * ANG1;
 {$IFDEF HEXEN}
-    if thing.flags2 and MF2_DROPPED <> 0 then
+    if AThing.flags2 and MF2_DROPPED <> 0 then
 {$ELSE}
-    if thing.flags and MF_DROPPED <> 0 then
+    if AThing.flags and MF_DROPPED <> 0 then
 {$ENDIF}
-      spinang := voxelinf.droppedspin
+      LSpinang := LVoxelinf.droppedspin
     else
-      spinang := voxelinf.placedspin;
-    if spinang <> 0 then
+      LSpinang := LVoxelinf.placedspin;
+    if LSpinang <> 0 then
     begin
       if not TTickState.isgamesuspended then
 {$IFDEF CPUX86}
-        spinang := Round(((TTickState.LevelTime + TRendererInterpolation.ticfrac / FRACUNIT) / TICRATE * spinang) * (ANGLE_MAX / 360))
+        LSpinang := Round(((TTickState.LevelTime + TRendererInterpolation.ticfrac / FRACUNIT) / TICRATE * LSpinang) * (ANGLE_MAX / 360))
 {$ELSE}
-        spinang := TRendererX87.VoxelSpinAngle(TTickState.LevelTime, TRendererInterpolation.ticfrac, TICRATE, spinang, True)
+        LSpinang := TRendererX87.VoxelSpinAngle(TTickState.LevelTime, TRendererInterpolation.ticfrac, TICRATE, LSpinang, True)
 {$ENDIF}
       else
 {$IFDEF CPUX86}
-        spinang := Round((TTickState.LevelTime / TICRATE * spinang) * (ANGLE_MAX / 360));
+        LSpinang := Round((TTickState.LevelTime / TICRATE * LSpinang) * (ANGLE_MAX / 360));
 {$ELSE}
-        spinang := TRendererX87.VoxelSpinAngle(TTickState.LevelTime, TRendererInterpolation.ticfrac, TICRATE, spinang, False);
+        LSpinang := TRendererX87.VoxelSpinAngle(TTickState.LevelTime, TRendererInterpolation.ticfrac, TICRATE, LSpinang, False);
 {$ENDIF}
     end;
-    angleadd := spinang - angleadd;
+    LAngleadd := LSpinang - LAngleadd;
 
-    rot := (TRendererMain.R_PointToAngleEx(thing.x, thing.y) - thing.angle + angleadd + Cardinal(ANG45 div 2) * 9) shr 29;
+    LRot := (TRendererMain.R_PointToAngleEx(AThing.x, AThing.y) - AThing.angle + LAngleadd + Cardinal(ANG45 div 2) * 9) shr 29;
 
-    tr_x := thing.x - TRendererMain.viewx;
-    tr_y := thing.y - TRendererMain.viewy;
+    LTr_x := AThing.x - TRendererMain.viewx;
+    LTr_y := AThing.y - TRendererMain.viewy;
 
-    tz := TEngineFixedRoutines.FixedMul(tr_x, TRendererMain.viewcos) + TEngineFixedRoutines.FixedMul(tr_y, TRendererMain.viewsin);
+    LTz := TEngineFixedRoutines.FixedMul(LTr_x, TRendererMain.viewcos) + TEngineFixedRoutines.FixedMul(LTr_y, TRendererMain.viewsin);
 
     // thing is behind view plane?
-    if tz < MINZ{ - 2 * clms.range} then
+    if LTz < MINZ{ - 2 * clms.range} then
       exit;
 
     // scale y
-    voxelinfscale := voxelinf.voxel.fscale;
-    needsscale := voxelinfscale <> FRACUNIT;
-    vprojection := TRendererMain.projection;
-    vprojectiony := TRendererMain.projectiony;
+    LVoxelinfscale := LVoxelinf.voxel.fscale;
+    LNeedsscale := LVoxelinfscale <> FRACUNIT;
+    LVprojection := TRendererMain.projection;
+    LVprojectiony := TRendererMain.projectiony;
 
     // scale: small at large distances
-    vscale := TEngineFixedRoutines.FixedDiv(vprojection, tz);
+    LVscale := TEngineFixedRoutines.FixedDiv(LVprojection, LTz);
     if TRendererHires.detailLevel <= DL_LOW then
     begin
-      if vscale >= FRACUNIT then
-        mip := @clms.mips[1]
+      if LVscale >= FRACUNIT then
+        LMip := @LClms.mips[1]
       else
-        mip := @clms.mips[2];
+        LMip := @LClms.mips[2];
     end
     else
     begin
-      if vscale >= FRACUNIT then
-        mip := @clms.mips[0]
-      else if vscale >= FRACUNIT div 2 then
-        mip := @clms.mips[1]
+      if LVscale >= FRACUNIT then
+        LMip := @LClms.mips[0]
+      else if LVscale >= FRACUNIT div 2 then
+        LMip := @LClms.mips[1]
       else
-        mip := @clms.mips[2];
+        LMip := @LClms.mips[2];
     end;
 
 {$IFDEF HERETIC}
-    if (thing.flags2 and MF2_FEETARECLIPPED <> 0) and (thing.z <= Psubsector_t(thing.subsector).sector.floorheight) then
-      footclip := 10 * FRACUNIT
+    if (AThing.flags2 and MF2_FEETARECLIPPED <> 0) and (AThing.z <= Psubsector_t(AThing.subsector).sector.floorheight) then
+      LFootclip := 10 * FRACUNIT
     else
-      footclip := 0;
+      LFootclip := 0;
 {$ELSE}
-      footclip := thing.floorclip;
+      LFootclip := AThing.floorclip;
 {$ENDIF}
 
-    mscale := mip.mipscale;
+    LMscale := LMip.mipscale;
 
     if TRendererDepthBuffer.depthbufferactive then
       // Obtain sorted front to back column list
-      mipcols := mip.columnssortorder[(rot + 4) and 7]
+      LMipcols := LMip.columnssortorder[(LRot + 4) and 7]
     else
       // Obtain sorted back to front column list
-      mipcols := mip.columnssortorder[rot];
+      LMipcols := LMip.columnssortorder[LRot];
 
-    floorz := thing.floorz;
-    ceilz := thing.ceilingz;
-    t_z := thing.z - footclip;
-    t_ang := (thing.angle + ANG90 - angleadd) shr ANGLETOFINESHIFT;
-    acos := TEngineTableRoutines.finecosine[t_ang];
-    asin := TEngineTableRoutines.finesine[t_ang];
+    LFloorz := AThing.floorz;
+    LCeilz := AThing.ceilingz;
+    LT_z := AThing.z - LFootclip;
+    LT_ang := (AThing.angle + ANG90 - LAngleadd) shr ANGLETOFINESHIFT;
+    LAcos := TEngineTableRoutines.finecosine[LT_ang];
+    LAsin := TEngineTableRoutines.finesine[LT_ang];
 
-    mipscale := mscale * voxelinf.voxel.fscale;
-    mipscale2 := mipscale div 2;
+    LMipscale := LMscale * LVoxelinf.voxel.fscale;
+    LMipscale2 := LMipscale div 2;
 
-    vx_localsimpleclip := vx_simpleclip;
-    vx_localceilingclip := vx_ceilingclip;
-    vx_localfloorclip := vx_floorclip;
+    LVx_localsimpleclip := vx_simpleclip;
+    LVx_localceilingclip := vx_ceilingclip;
+    LVx_localfloorclip := vx_floorclip;
 
-    dovoxelzbuffer := TRendererThings.domaskedzbuffer and (renderflags and VSF_TRANSPARENCY = 0);
-    scaleyz := depth;
+    LDovoxelzbuffer := TRendererThings.domaskedzbuffer and (ARenderflags and VSF_TRANSPARENCY = 0);
+    LScaleyz := ADepth;
 
     // For each voxel column
-    for i := 0 to mip.numcolumns - 1 do
+    for LI := 0 to LMip.numcolumns - 1 do
     begin
-      col := mipcols[i];
-      mipscale := mscale * col.scale;
-      mipscale2 := mipscale div 2;
-      c_x := col.x - mipscale2;
-      c_y := col.y - mipscale2;
+      LCol := LMipcols[LI];
+      LMipscale := LMscale * LCol.scale;
+      LMipscale2 := LMipscale div 2;
+      LC_x := LCol.x - LMipscale2;
+      LC_y := LCol.y - LMipscale2;
 
-      t_x := thing.x;
-      t_y := thing.y;
+      LT_x := AThing.x;
+      LT_y := AThing.y;
 
       // Precalc some variables
-      c_x_asin := TEngineFixedRoutines.FixedMul(c_x, asin);
-      c_x_acos := TEngineFixedRoutines.FixedMul(c_x, acos);
-      c_y_asin := TEngineFixedRoutines.FixedMul(c_y, asin);
-      c_y_acos := TEngineFixedRoutines.FixedMul(c_y, acos);
+      LC_x_asin := TEngineFixedRoutines.FixedMul(LC_x, LAsin);
+      LC_x_acos := TEngineFixedRoutines.FixedMul(LC_x, LAcos);
+      LC_y_asin := TEngineFixedRoutines.FixedMul(LC_y, LAsin);
+      LC_y_acos := TEngineFixedRoutines.FixedMul(LC_y, LAcos);
 
-      a_x[0] := c_x_acos - c_y_asin + t_x;
-      a_y[0] := c_x_asin + c_y_acos + t_y;
+      LA_x[0] := LC_x_acos - LC_y_asin + LT_x;
+      LA_y[0] := LC_x_asin + LC_y_acos + LT_y;
 
       // Too far away? Draw a single pixel!
-      if col.maxlistsize * vscale < FRACUNIT then
+      if LCol.maxlistsize * LVscale < FRACUNIT then
       begin
-        while col <> nil do
+        while Assigned(LCol) do
         begin
-          if TRendererProjections.R_PointToScreenBuffer(a_x[0], a_y[0], t_z + col.fixedoffset, left, top) then
-            if top > TRendererThings.mceilingclip[left] then
-              if top < TRendererThings.mfloorclip[left] then
+          if TRendererProjections.R_PointToScreenBuffer(LA_x[0], LA_y[0], LT_z + LCol.fixedoffset, LLeft, LTop) then
+            if LTop > TRendererThings.mceilingclip[LLeft] then
+              if LTop < TRendererThings.mfloorclip[LLeft] then
               begin
-                TRendererColorColumns.dc_color := col.dc_color;
+                TRendererColorColumns.dc_color := LCol.dc_color;
                 if TRendererDepthBuffer.depthbufferactive then
                 begin
-                  if depth >= TRendererDepthBuffer.R_DepthBufferAt(left, top) then
-                    TRendererColorColumns.putpixelfunc(left, top);
+                  if ADepth >= TRendererDepthBuffer.R_DepthBufferAt(LLeft, LTop) then
+                    TRendererColorColumns.putpixelfunc(LLeft, LTop);
                 end
                 else
-                  TRendererColorColumns.putpixelfunc(left, top);
+                  TRendererColorColumns.putpixelfunc(LLeft, LTop);
 
-                if dovoxelzbuffer then
-                  TRendererZBuffer.R_DrawVoxelPixelToZBuffer(scaleyz, left, top, thing);
+                if LDovoxelzbuffer then
+                  TRendererZBuffer.R_DrawVoxelPixelToZBuffer(LScaleyz, LLeft, LTop, AThing);
               end;
 
-          col := col.next;
+          LCol := LCol.next;
         end;
         Continue;
       end;
 
-      a_x[0] := a_x[0] - TRendererMain.viewx;
-      a_y[0] := a_y[0] - TRendererMain.viewy;
-      t_x := t_x - TRendererMain.viewx;
-      t_y := t_y - TRendererMain.viewy;
+      LA_x[0] := LA_x[0] - TRendererMain.viewx;
+      LA_y[0] := LA_y[0] - TRendererMain.viewy;
+      LT_x := LT_x - TRendererMain.viewx;
+      LT_y := LT_y - TRendererMain.viewy;
 
-      c_y2 := c_y + mipscale;
-      c_y_asin2 := TEngineFixedRoutines.FixedMul(c_y2, asin);
-      c_y_acos2 := TEngineFixedRoutines.FixedMul(c_y2, acos);
+      LC_y2 := LC_y + LMipscale;
+      LC_y_asin2 := TEngineFixedRoutines.FixedMul(LC_y2, LAsin);
+      LC_y_acos2 := TEngineFixedRoutines.FixedMul(LC_y2, LAcos);
 
-      a_x[1] := c_x_acos - c_y_asin2 + t_x;
-      a_y[1] := c_x_asin + c_y_acos2 + t_y;
+      LA_x[1] := LC_x_acos - LC_y_asin2 + LT_x;
+      LA_y[1] := LC_x_asin + LC_y_acos2 + LT_y;
 
-      c_x2 := c_x + mipscale;
-      c_x_asin2 := TEngineFixedRoutines.FixedMul(c_x2, asin);
-      c_x_acos2 := TEngineFixedRoutines.FixedMul(c_x2, acos);
+      LC_x2 := LC_x + LMipscale;
+      LC_x_asin2 := TEngineFixedRoutines.FixedMul(LC_x2, LAsin);
+      LC_x_acos2 := TEngineFixedRoutines.FixedMul(LC_x2, LAcos);
 
-      a_x[2] := c_x_acos2 - c_y_asin + t_x;
-      a_y[2] := c_x_asin2 + c_y_acos + t_y;
+      LA_x[2] := LC_x_acos2 - LC_y_asin + LT_x;
+      LA_y[2] := LC_x_asin2 + LC_y_acos + LT_y;
 
-      a_x[3] := c_x_acos2 - c_y_asin2 + t_x;
-      a_y[3] := c_x_asin2 + c_y_acos2 + t_y;
+      LA_x[3] := LC_x_acos2 - LC_y_asin2 + LT_x;
+      LA_y[3] := LC_x_asin2 + LC_y_acos2 + LT_y;
 
-      tz := TEngineFixedRoutines.FixedMul(a_x[0], TRendererMain.viewcos) + TEngineFixedRoutines.FixedMul(a_y[0], TRendererMain.viewsin);
-      if tz < MINZ then
+      LTz := TEngineFixedRoutines.FixedMul(LA_x[0], TRendererMain.viewcos) + TEngineFixedRoutines.FixedMul(LA_y[0], TRendererMain.viewsin);
+      if LTz < MINZ then
         Continue;
-      scale := TEngineFixedRoutines.FixedDiv2(vprojection, tz);
-      tx := TEngineFixedRoutines.FixedMul(a_x[0], TRendererMain.viewsin) - TEngineFixedRoutines.FixedMul(a_y[0], TRendererMain.viewcos);
-      left := TEngineFixedRoutines.FixedInt_FixedMul(tx, scale);
-      right := left;
-      scaley0 := TEngineFixedRoutines.FixedDiv2(vprojectiony, tz);
+      LScale := TEngineFixedRoutines.FixedDiv2(LVprojection, LTz);
+      LTx := TEngineFixedRoutines.FixedMul(LA_x[0], TRendererMain.viewsin) - TEngineFixedRoutines.FixedMul(LA_y[0], TRendererMain.viewcos);
+      LLeft := TEngineFixedRoutines.FixedInt_FixedMul(LTx, LScale);
+      LRight := LLeft;
+      LScaley0 := TEngineFixedRoutines.FixedDiv2(LVprojectiony, LTz);
 
-      tz := TEngineFixedRoutines.FixedMul(a_x[1], TRendererMain.viewcos) + TEngineFixedRoutines.FixedMul(a_y[1], TRendererMain.viewsin);
-      if tz < MINZ then
+      LTz := TEngineFixedRoutines.FixedMul(LA_x[1], TRendererMain.viewcos) + TEngineFixedRoutines.FixedMul(LA_y[1], TRendererMain.viewsin);
+      if LTz < MINZ then
         Continue;
-      scale := TEngineFixedRoutines.FixedDiv2(vprojection, tz);
-      tx := TEngineFixedRoutines.FixedMul(a_x[1], TRendererMain.viewsin) - TEngineFixedRoutines.FixedMul(a_y[1], TRendererMain.viewcos);
-      Xup := TEngineFixedRoutines.FixedInt_FixedMul(tx, scale);
-      if left > Xup then
-        left := Xup
-      else if right < Xup then
-        right := Xup;
-      scaley1 := TEngineFixedRoutines.FixedDiv2(vprojectiony, tz);
+      LScale := TEngineFixedRoutines.FixedDiv2(LVprojection, LTz);
+      LTx := TEngineFixedRoutines.FixedMul(LA_x[1], TRendererMain.viewsin) - TEngineFixedRoutines.FixedMul(LA_y[1], TRendererMain.viewcos);
+      LXup := TEngineFixedRoutines.FixedInt_FixedMul(LTx, LScale);
+      if LLeft > LXup then
+        LLeft := LXup
+      else if LRight < LXup then
+        LRight := LXup;
+      LScaley1 := TEngineFixedRoutines.FixedDiv2(LVprojectiony, LTz);
 
-      tz := TEngineFixedRoutines.FixedMul(a_x[2], TRendererMain.viewcos) + TEngineFixedRoutines.FixedMul(a_y[2], TRendererMain.viewsin);
-      if tz < MINZ then
+      LTz := TEngineFixedRoutines.FixedMul(LA_x[2], TRendererMain.viewcos) + TEngineFixedRoutines.FixedMul(LA_y[2], TRendererMain.viewsin);
+      if LTz < MINZ then
         Continue;
-      scale := TEngineFixedRoutines.FixedDiv2(vprojection, tz);
-      tx := TEngineFixedRoutines.FixedMul(a_x[2], TRendererMain.viewsin) - TEngineFixedRoutines.FixedMul(a_y[2], TRendererMain.viewcos);
-      Xup := TEngineFixedRoutines.FixedInt_FixedMul(tx, scale);
-      if left > Xup then
-        left := Xup
-      else if right < Xup then
-        right := Xup;
-      scaley2 := TEngineFixedRoutines.FixedDiv2(vprojectiony, tz);
+      LScale := TEngineFixedRoutines.FixedDiv2(LVprojection, LTz);
+      LTx := TEngineFixedRoutines.FixedMul(LA_x[2], TRendererMain.viewsin) - TEngineFixedRoutines.FixedMul(LA_y[2], TRendererMain.viewcos);
+      LXup := TEngineFixedRoutines.FixedInt_FixedMul(LTx, LScale);
+      if LLeft > LXup then
+        LLeft := LXup
+      else if LRight < LXup then
+        LRight := LXup;
+      LScaley2 := TEngineFixedRoutines.FixedDiv2(LVprojectiony, LTz);
 
-      tz := TEngineFixedRoutines.FixedMul(a_x[3], TRendererMain.viewcos) + TEngineFixedRoutines.FixedMul(a_y[3], TRendererMain.viewsin);
-      if tz < MINZ then
+      LTz := TEngineFixedRoutines.FixedMul(LA_x[3], TRendererMain.viewcos) + TEngineFixedRoutines.FixedMul(LA_y[3], TRendererMain.viewsin);
+      if LTz < MINZ then
         Continue;
-      scale := TEngineFixedRoutines.FixedDiv2(vprojection, tz);
-      tx := TEngineFixedRoutines.FixedMul(a_x[3], TRendererMain.viewsin) - TEngineFixedRoutines.FixedMul(a_y[3], TRendererMain.viewcos);
-      Xup := TEngineFixedRoutines.FixedInt_FixedMul(tx, scale);
-      if left > Xup then
-        left := Xup
-      else if right < Xup then
-        right := Xup;
-      scaley3 := TEngineFixedRoutines.FixedDiv2(vprojectiony, tz);
+      LScale := TEngineFixedRoutines.FixedDiv2(LVprojection, LTz);
+      LTx := TEngineFixedRoutines.FixedMul(LA_x[3], TRendererMain.viewsin) - TEngineFixedRoutines.FixedMul(LA_y[3], TRendererMain.viewcos);
+      LXup := TEngineFixedRoutines.FixedInt_FixedMul(LTx, LScale);
+      if LLeft > LXup then
+        LLeft := LXup
+      else if LRight < LXup then
+        LRight := LXup;
+      LScaley3 := TEngineFixedRoutines.FixedDiv2(LVprojectiony, LTz);
 
 //--------------------------------------------------------
 {      left := left + centerx;
@@ -1539,251 +1541,251 @@ begin
         right := aleftx;}
 //------------------------------------------------------
 
-      if right < left then
+      if LRight < LLeft then
         Continue;
 
-      left := left + TRendererMain.centerx;
-      right := right + TRendererMain.centerx;
-      if left < 0 then
-        left := 0
-      else if left >= TRendererDraw.viewwidth then
+      LLeft := LLeft + TRendererMain.centerx;
+      LRight := LRight + TRendererMain.centerx;
+      if LLeft < 0 then
+        LLeft := 0
+      else if LLeft >= TRendererDraw.viewwidth then
         Continue;
 
-      if right >= TRendererDraw.viewwidth then
-        right := TRendererDraw.viewwidth - 1
-      else if right < 0 then
+      if LRight >= TRendererDraw.viewwidth then
+        LRight := TRendererDraw.viewwidth - 1
+      else if LRight < 0 then
         Continue;
 
-      scaleymax := scaley0;
-      if scaley1 > scaleymax then
-        scaleymax := scaley1;
-      if scaley2 > scaleymax then
-        scaleymax := scaley2;
-      if scaley3 > scaleymax then
-        scaleymax := scaley3;
+      LScaleymax := LScaley0;
+      if LScaley1 > LScaleymax then
+        LScaleymax := LScaley1;
+      if LScaley2 > LScaleymax then
+        LScaleymax := LScaley2;
+      if LScaley3 > LScaleymax then
+        LScaleymax := LScaley3;
 
-      scaleymin := scaley0;
-      if scaley1 < scaleymin then
-        scaleymin := scaley1;
-      if scaley2 < scaleymin then
-        scaleymin := scaley2;
-      if scaley3 < scaleymin then
-        scaleymin := scaley3;
+      LScaleymin := LScaley0;
+      if LScaley1 < LScaleymin then
+        LScaleymin := LScaley1;
+      if LScaley2 < LScaleymin then
+        LScaleymin := LScaley2;
+      if LScaley3 < LScaleymin then
+        LScaleymin := LScaley3;
 
       if vx_simpleclip then
       begin
-        TRendererBatchColumnDrawers.num_batch_columns := right - left;
-        TRendererColumnDrawers.dc_x := left;
+        TRendererBatchColumnDrawers.num_batch_columns := LRight - LLeft;
+        TRendererColumnDrawers.dc_x := LLeft;
       end
       else
       begin
-        vx_localsimpleclip := true;
-        vx_localceilingclip := TRendererThings.mceilingclip[left];
-        vx_localfloorclip := TRendererThings.mfloorclip[left];
-        for vx := left + 1 to right do
+        LVx_localsimpleclip := true;
+        LVx_localceilingclip := TRendererThings.mceilingclip[LLeft];
+        LVx_localfloorclip := TRendererThings.mfloorclip[LLeft];
+        for LVx := LLeft + 1 to LRight do
         begin
-          if TRendererThings.mceilingclip[vx] <> vx_localceilingclip then
+          if TRendererThings.mceilingclip[LVx] <> LVx_localceilingclip then
           begin
-            vx_localsimpleclip := False;
+            LVx_localsimpleclip := False;
             break;
           end;
-          if TRendererThings.mfloorclip[vx] <> vx_localfloorclip then
+          if TRendererThings.mfloorclip[LVx] <> LVx_localfloorclip then
           begin
-            vx_localsimpleclip := False;
+            LVx_localsimpleclip := False;
             break;
           end;
         end;
-        if vx_localsimpleclip then
+        if LVx_localsimpleclip then
         begin
-          TRendererBatchColumnDrawers.num_batch_columns := right - left;
-          TRendererColumnDrawers.dc_x := left;
+          TRendererBatchColumnDrawers.num_batch_columns := LRight - LLeft;
+          TRendererColumnDrawers.dc_x := LLeft;
         end;
       end;
 
-      if dovoxelzbuffer then
+      if LDovoxelzbuffer then
       begin
         if TRendererVoxels.r_voxellightmapaccuracy = 0 then
-          scaleyz := scaley0 or 4095
+          LScaleyz := LScaley0 or 4095
         else if TRendererVoxels.r_voxellightmapaccuracy = 1 then
         begin
-          if scaley0 > 4 * FRACUNIT then
-            scaleyz := scaley0 or 4095 - 2048
-          else if scaley0 > 2 * FRACUNIT then
-            scaleyz := scaley0 or 1023 - 512
+          if LScaley0 > 4 * FRACUNIT then
+            LScaleyz := LScaley0 or 4095 - 2048
+          else if LScaley0 > 2 * FRACUNIT then
+            LScaleyz := LScaley0 or 1023 - 512
           else
-            scaleyz := scaley0 or 255 - 128
+            LScaleyz := LScaley0 or 255 - 128
         end
         else
-          scaleyz := scaley0 or 63 - 32;
+          LScaleyz := LScaley0 or 63 - 32;
       end;
 
       // Proccess all fractions of the column
-      while col <> nil do
+      while Assigned(LCol) do
       begin
       // Any optimization inside here will give good fps boost
-        if needsscale then
+        if LNeedsscale then
         begin
-          topz := t_z + TEngineFixedRoutines.FixedMul(col.fixedoffset, voxelinfscale);
-          bottomz := topz - TEngineFixedRoutines.FixedMul(col.fixedlength, voxelinfscale);
+          LTopz := LT_z + TEngineFixedRoutines.FixedMul(LCol.fixedoffset, LVoxelinfscale);
+          LBottomz := LTopz - TEngineFixedRoutines.FixedMul(LCol.fixedlength, LVoxelinfscale);
         end
         else
         begin
-          topz := t_z + col.fixedoffset;
-          bottomz := topz - col.fixedlength;
+          LTopz := LT_z + LCol.fixedoffset;
+          LBottomz := LTopz - LCol.fixedlength;
         end;
-        if topz > ceilz then
-          topz := ceilz;
-        if bottomz < floorz then
-          bottomz := floorz;
-        tr_topz := topz - TRendererMain.viewz;
-        tr_bottomz := bottomz - TRendererMain.viewz;
+        if LTopz > LCeilz then
+          LTopz := LCeilz;
+        if LBottomz < LFloorz then
+          LBottomz := LFloorz;
+        LTr_topz := LTopz - TRendererMain.viewz;
+        LTr_bottomz := LBottomz - TRendererMain.viewz;
 
-        if tr_topz > 0 then
-          top := TEngineFixedRoutines.FixedInt_FixedMul(tr_topz, scaleymax)
+        if LTr_topz > 0 then
+          LTop := TEngineFixedRoutines.FixedInt_FixedMul(LTr_topz, LScaleymax)
         else
-          top := TEngineFixedRoutines.FixedInt_FixedMul(tr_topz, scaleymin);
+          LTop := TEngineFixedRoutines.FixedInt_FixedMul(LTr_topz, LScaleymin);
 
-        if tr_bottomz > 0 then
-          bottom := TEngineFixedRoutines.FixedInt_FixedMul(tr_bottomz, scaleymin)
+        if LTr_bottomz > 0 then
+          LBottom := TEngineFixedRoutines.FixedInt_FixedMul(LTr_bottomz, LScaleymin)
         else
-          bottom := TEngineFixedRoutines.FixedInt_FixedMul(tr_bottomz, scaleymax);
+          LBottom := TEngineFixedRoutines.FixedInt_FixedMul(LTr_bottomz, LScaleymax);
 
-        top := TRendererMain.centery - top;
-        bottom := TRendererMain.centery - bottom;
+        LTop := TRendererMain.centery - LTop;
+        LBottom := TRendererMain.centery - LBottom;
 
-        if top < 0 then
-          top := 0
-        else if top >= TRendererDraw.viewheight then
+        if LTop < 0 then
+          LTop := 0
+        else if LTop >= TRendererDraw.viewheight then
         begin
-          col := nil; // All columns ahead are below viewheight, set col = nil to advance
+          LCol := nil; // All columns ahead are below viewheight, set col = nil to advance
           Continue;
         end;
 
-        if bottom >= TRendererDraw.viewheight then
-          bottom := TRendererDraw.viewheight - 1
-        else if bottom < 0 then
+        if LBottom >= TRendererDraw.viewheight then
+          LBottom := TRendererDraw.viewheight - 1
+        else if LBottom < 0 then
         begin
-          col := col.next;
+          LCol := LCol.next;
           Continue;
         end;
 
-        if (bottom < TRendererFake3D.fake3dtopclip) or (top > TRendererFake3D.fake3dbottomclip) then
+        if (LBottom < TRendererFake3D.fake3dtopclip) or (LTop > TRendererFake3D.fake3dbottomclip) then
         begin
-          col := col.next;
+          LCol := LCol.next;
           Continue;
         end;
 
-        TRendererColorColumns.dc_color := col.dc_color;
+        TRendererColorColumns.dc_color := LCol.dc_color;
         TRendererColumnDrawers.dc_source := @TRendererColorColumns.dc_color;
         TRendererColumnDrawers.dc_source32 := @TRendererColorColumns.dc_color32;
 
-        if vx_localsimpleclip then
+        if LVx_localsimpleclip then
         begin
-          if top <= vx_localceilingclip then
-            TRendererColumnDrawers.dc_yl := vx_localceilingclip + 1
+          if LTop <= LVx_localceilingclip then
+            TRendererColumnDrawers.dc_yl := LVx_localceilingclip + 1
           else
-            TRendererColumnDrawers.dc_yl := top;
-          if bottom >= vx_localfloorclip then
-            TRendererColumnDrawers.dc_yh := vx_localfloorclip - 1
+            TRendererColumnDrawers.dc_yl := LTop;
+          if LBottom >= LVx_localfloorclip then
+            TRendererColumnDrawers.dc_yh := LVx_localfloorclip - 1
           else
-            TRendererColumnDrawers.dc_yh := bottom;
+            TRendererColumnDrawers.dc_yh := LBottom;
 
           if TRendererColumnDrawers.dc_yl <= TRendererColumnDrawers.dc_yh then
           begin
             if TRendererDepthBuffer.depthbufferactive then
             begin
-              if renderflags and VSF_TRANSPARENCY <> 0 then
-                TRendererDepthBuffer.R_DrawBatchColumnWithDepthBufferCheckOnly(TRendererMain.batchcolfunc, scaley0)
+              if ARenderflags and VSF_TRANSPARENCY <> 0 then
+                TRendererDepthBuffer.R_DrawBatchColumnWithDepthBufferCheckOnly(TRendererMain.batchcolfunc, LScaley0)
               else
-                TRendererDepthBuffer.R_DrawBatchColumnWithDepthBufferCheckWrite(TRendererMain.batchcolfunc, scaley0)
+                TRendererDepthBuffer.R_DrawBatchColumnWithDepthBufferCheckWrite(TRendererMain.batchcolfunc, LScaley0)
             end
             else
               TRendererMain.batchcolfunc();
 
-            if dovoxelzbuffer then
-              TRendererZBuffer.R_DrawBatchVoxelColumnToZBuffer(scaleyz, thing);  // Use scaleyz instead of depth for better accuracy
+            if LDovoxelzbuffer then
+              TRendererZBuffer.R_DrawBatchVoxelColumnToZBuffer(LScaleyz, AThing);  // Use scaleyz instead of depth for better accuracy
           end;
 
-          col := col.next;
+          LCol := LCol.next;
 
           Continue;
         end;
 
-        TRendererColumnDrawers.dc_x := left;
-        last_dc_x := left;
-        last_top := top;
-        if last_top <= TRendererThings.mceilingclip[left] then
-          last_top := TRendererThings.mceilingclip[left] + 1;
-        last_bot := bottom;
-        if last_bot >= TRendererThings.mfloorclip[left] then
-          last_bot := TRendererThings.mfloorclip[left] - 1;
-        while TRendererColumnDrawers.dc_x <= right do
+        TRendererColumnDrawers.dc_x := LLeft;
+        LLast_dc_x := LLeft;
+        LLast_top := LTop;
+        if LLast_top <= TRendererThings.mceilingclip[LLeft] then
+          LLast_top := TRendererThings.mceilingclip[LLeft] + 1;
+        LLast_bot := LBottom;
+        if LLast_bot >= TRendererThings.mfloorclip[LLeft] then
+          LLast_bot := TRendererThings.mfloorclip[LLeft] - 1;
+        while TRendererColumnDrawers.dc_x <= LRight do
         begin
-          cur_top := top;
-          if cur_top <= TRendererThings.mceilingclip[TRendererColumnDrawers.dc_x] then
-            cur_top := TRendererThings.mceilingclip[TRendererColumnDrawers.dc_x] + 1;
-          cur_bot := bottom;
-          if cur_bot >= TRendererThings.mfloorclip[TRendererColumnDrawers.dc_x] then
-            cur_bot := TRendererThings.mfloorclip[TRendererColumnDrawers.dc_x] - 1;
+          LCur_top := LTop;
+          if LCur_top <= TRendererThings.mceilingclip[TRendererColumnDrawers.dc_x] then
+            LCur_top := TRendererThings.mceilingclip[TRendererColumnDrawers.dc_x] + 1;
+          LCur_bot := LBottom;
+          if LCur_bot >= TRendererThings.mfloorclip[TRendererColumnDrawers.dc_x] then
+            LCur_bot := TRendererThings.mfloorclip[TRendererColumnDrawers.dc_x] - 1;
 
-          if (last_top <> cur_top) or
-             (last_bot <> cur_bot) then
+          if (LLast_top <> LCur_top) or
+             (LLast_bot <> LCur_bot) then
           begin
-            TRendererBatchColumnDrawers.num_batch_columns := TRendererColumnDrawers.dc_x - last_dc_x;
-            save_dc_x := last_dc_x;
-            last_dc_x := TRendererColumnDrawers.dc_x;
-            TRendererColumnDrawers.dc_x := save_dc_x;
-            TRendererColumnDrawers.dc_yl := last_top;
-            TRendererColumnDrawers.dc_yh := last_bot;
+            TRendererBatchColumnDrawers.num_batch_columns := TRendererColumnDrawers.dc_x - LLast_dc_x;
+            LSave_dc_x := LLast_dc_x;
+            LLast_dc_x := TRendererColumnDrawers.dc_x;
+            TRendererColumnDrawers.dc_x := LSave_dc_x;
+            TRendererColumnDrawers.dc_yl := LLast_top;
+            TRendererColumnDrawers.dc_yh := LLast_bot;
 
             if TRendererColumnDrawers.dc_yl <= TRendererColumnDrawers.dc_yh then
             begin
               if TRendererDepthBuffer.depthbufferactive then
               begin
-                if renderflags and VSF_TRANSPARENCY <> 0 then
-                  TRendererDepthBuffer.R_DrawBatchColumnWithDepthBufferCheckOnly(TRendererMain.batchcolfunc, scaley0)
+                if ARenderflags and VSF_TRANSPARENCY <> 0 then
+                  TRendererDepthBuffer.R_DrawBatchColumnWithDepthBufferCheckOnly(TRendererMain.batchcolfunc, LScaley0)
                 else
-                  TRendererDepthBuffer.R_DrawBatchColumnWithDepthBufferCheckWrite(TRendererMain.batchcolfunc, scaley0)
+                  TRendererDepthBuffer.R_DrawBatchColumnWithDepthBufferCheckWrite(TRendererMain.batchcolfunc, LScaley0)
               end
               else
                 TRendererMain.batchcolfunc();
 
-              if dovoxelzbuffer then
-                TRendererZBuffer.R_DrawBatchVoxelColumnToZBuffer(scaleyz, thing);  // Use scaleyz instead of depth for better accuracy
+              if LDovoxelzbuffer then
+                TRendererZBuffer.R_DrawBatchVoxelColumnToZBuffer(LScaleyz, AThing);  // Use scaleyz instead of depth for better accuracy
             end;
 
-            last_top := cur_top;
-            last_bot := cur_bot;
-            TRendererColumnDrawers.dc_x := last_dc_x;
+            LLast_top := LCur_top;
+            LLast_bot := LCur_bot;
+            TRendererColumnDrawers.dc_x := LLast_dc_x;
           end;
           inc(TRendererColumnDrawers.dc_x);
         end;
 
-        TRendererBatchColumnDrawers.num_batch_columns := TRendererColumnDrawers.dc_x - last_dc_x - 1;
+        TRendererBatchColumnDrawers.num_batch_columns := TRendererColumnDrawers.dc_x - LLast_dc_x - 1;
         if TRendererBatchColumnDrawers.num_batch_columns > 0 then
         begin
-          TRendererColumnDrawers.dc_x := last_dc_x;
-          TRendererColumnDrawers.dc_yl := last_top;
-          TRendererColumnDrawers.dc_yh := last_bot;
+          TRendererColumnDrawers.dc_x := LLast_dc_x;
+          TRendererColumnDrawers.dc_yl := LLast_top;
+          TRendererColumnDrawers.dc_yh := LLast_bot;
 
           if TRendererColumnDrawers.dc_yl <= TRendererColumnDrawers.dc_yh then
           begin
             if TRendererDepthBuffer.depthbufferactive then
             begin
-              if renderflags and VSF_TRANSPARENCY <> 0 then
-                TRendererDepthBuffer.R_DrawBatchColumnWithDepthBufferCheckOnly(TRendererMain.batchcolfunc, scaley0)
+              if ARenderflags and VSF_TRANSPARENCY <> 0 then
+                TRendererDepthBuffer.R_DrawBatchColumnWithDepthBufferCheckOnly(TRendererMain.batchcolfunc, LScaley0)
               else
-                TRendererDepthBuffer.R_DrawBatchColumnWithDepthBufferCheckWrite(TRendererMain.batchcolfunc, scaley0)
+                TRendererDepthBuffer.R_DrawBatchColumnWithDepthBufferCheckWrite(TRendererMain.batchcolfunc, LScaley0)
             end
             else
               TRendererMain.batchcolfunc();
 
-            if dovoxelzbuffer then
-              TRendererZBuffer.R_DrawBatchVoxelColumnToZBuffer(scaleyz, thing);  // Use scaleyz instead of depth for better accuracy
+            if LDovoxelzbuffer then
+              TRendererZBuffer.R_DrawBatchVoxelColumnToZBuffer(LScaleyz, AThing);  // Use scaleyz instead of depth for better accuracy
           end;
         end;
 
-        col := col.next;
+        LCol := LCol.next;
       end;
 
     end;
@@ -1796,13 +1798,13 @@ end;
 // R_DrawThingVoxels
 //
 //==============================================================================
-class procedure TRendererVoxelsLocal.R_DrawThingVoxels(const thing: Pmobj_t; const depth: Cardinal;
-  const renderflags: Cardinal);
+class procedure TRendererVoxelsLocal.R_DrawThingVoxels(const AThing: Pmobj_t; const ADepth: Cardinal;
+  const ARenderflags: Cardinal);
 var
-  i: integer;
+  LI: integer;
 begin
-  for i := 0 to thing.state.voxels.Count - 1 do
-    R_DrawThingVoxel(thing, thing.state.voxels.Numbers[i], depth, renderflags);
+  for LI := 0 to AThing.state.voxels.Count - 1 do
+    R_DrawThingVoxel(AThing, AThing.state.voxels.Numbers[LI], ADepth, ARenderflags);
 end;
 
 //==============================================================================
@@ -1810,129 +1812,129 @@ end;
 // R_DrawVoxel
 //
 //==============================================================================
-class procedure TRendererVoxels.R_DrawVoxel(const vis: Pvissprite_t);
+class procedure TRendererVoxels.R_DrawVoxel(const AVis: Pvissprite_t);
 var
-  i: integer;
-  ds: Pdrawseg_t;
-  x: integer;
-  r1: integer;
-  r2: integer;
-  cache: Pvisspritecache_t;
-  scale: fixed_t;
-  lowscale: fixed_t;
-  silhouette: integer;
+  LI: integer;
+  LDs: Pdrawseg_t;
+  LX: integer;
+  LR1: integer;
+  LR2: integer;
+  LCache: Pvisspritecache_t;
+  LScale: fixed_t;
+  LLowscale: fixed_t;
+  LSilhouette: integer;
 {$IFDEF DOOM_OR_STRIFE}
-  h, mh: fixed_t;
-  plheightsec: integer;
+  LH, LMh: fixed_t;
+  LPlheightsec: integer;
 {$ENDIF}
-  flag: boolean;
-  depth: Cardinal;
-  size: integer;
-  fds_p: integer;
-  fdrawsegs: Pdrawsegsbuffer_t;
+  LFlag: boolean;
+  LDepth: Cardinal;
+  LSize: integer;
+  LFds_p: integer;
+  LFdrawsegs: Pdrawsegsbuffer_t;
 begin
-  size := vis.vx2 - vis.vx1 + 1;
-  if size <= 0 then
+  LSize := AVis.vx2 - AVis.vx1 + 1;
+  if LSize <= 0 then
     exit;
-  TDelphiRoutines.memsetsi(@TRendererThings.clipbot[vis.vx1], -2, size);
-  TDelphiRoutines.memsetsi(@TRendererThings.cliptop[vis.vx1], -2, size);
+  TDelphiRoutines.memsetsi(@TRendererThings.clipbot[AVis.vx1], -2, LSize);
+  TDelphiRoutines.memsetsi(@TRendererThings.cliptop[AVis.vx1], -2, LSize);
 
-  if vis.cache <> nil then
+  if Assigned(AVis.cache) then
   begin
-    cache := vis.cache;
-    TRendererThings.R_ExecuteSpriteCache(cache);
-    fdrawsegs := cache.fdrawsegs;
-    fds_p := cache.fds_p;
+    LCache := AVis.cache;
+    TRendererThings.R_ExecuteSpriteCache(LCache);
+    LFdrawsegs := LCache.fdrawsegs;
+    LFds_p := LCache.fds_p;
   end
   else
-    TRendererSegs2.R_GetDrawsegsForRange(vis.vx1, vis.vx2, fdrawsegs, fds_p);
+    TRendererSegs2.R_GetDrawsegsForRange(AVis.vx1, AVis.vx2, LFdrawsegs, LFds_p);
 
   // Scan drawsegs from end to start for obscuring segs.
   // The first drawseg that has a greater scale
   //  is the clip seg.
-  for i := fds_p - 1 downto 0 do
+  for LI := LFds_p - 1 downto 0 do
   begin
-    ds := fdrawsegs[i];
+    LDs := LFdrawsegs[LI];
     // determine if the drawseg obscures the sprite
-    if (ds.x1 > vis.vx2) or (ds.x2 < vis.vx1) or ds.maskedquery then
+    if (LDs.x1 > AVis.vx2) or (LDs.x2 < AVis.vx1) or LDs.maskedquery then
     begin
       // does not cover sprite
       continue;
     end;
 
-    if ds.scale1 > ds.scale2 then
+    if LDs.scale1 > LDs.scale2 then
     begin
-      lowscale := ds.scale2;
-      scale := ds.scale1;
+      LLowscale := LDs.scale2;
+      LScale := LDs.scale1;
     end
     else
     begin
-      lowscale := ds.scale1;
-      scale := ds.scale2;
+      LLowscale := LDs.scale1;
+      LScale := LDs.scale2;
     end;
 
-    if (scale < vis.scale) or
-       ((lowscale < vis.scale) and not TRendererMain.R_PointOnSegSide(vis.gx, vis.gy, ds.curline)) then
+    if (LScale < AVis.scale) or
+       ((LLowscale < AVis.scale) and not TRendererMain.R_PointOnSegSide(AVis.gx, AVis.gy, LDs.curline)) then
     begin
-      if ds.x1 < vis.vx1 then
-        r1 := vis.vx1
+      if LDs.x1 < AVis.vx1 then
+        LR1 := AVis.vx1
       else
-        r1 := ds.x1;
-      if ds.x2 > vis.vx2 then
-        r2 := vis.vx2
+        LR1 := LDs.x1;
+      if LDs.x2 > AVis.vx2 then
+        LR2 := AVis.vx2
       else
-        r2 := ds.x2;
+        LR2 := LDs.x2;
 
       // masked mid texture?
-      if ds.thicksidecol <> nil then        // JVAL: 3d Floors
-        TRenderer3dFloors.R_RenderThickSideRange(ds, r1, r2); // JVAL: 3d Floors
-      if ds.maskedtexturecol <> nil then
-        TRendererSegs.R_RenderMaskedSegRange(ds, r1, r2);
+      if Assigned(LDs.thicksidecol) then        // JVAL: 3d Floors
+        TRenderer3dFloors.R_RenderThickSideRange(LDs, LR1, LR2); // JVAL: 3d Floors
+      if Assigned(LDs.maskedtexturecol) then
+        TRendererSegs.R_RenderMaskedSegRange(LDs, LR1, LR2);
       // seg is behind sprite
       continue;
     end;
 
-    if ds.x1 < vis.vx1 then
-      r1 := vis.vx1
+    if LDs.x1 < AVis.vx1 then
+      LR1 := AVis.vx1
     else
-      r1 := ds.x1;
-    if ds.x2 > vis.vx2 then
-      r2 := vis.vx2
+      LR1 := LDs.x1;
+    if LDs.x2 > AVis.vx2 then
+      LR2 := AVis.vx2
     else
-      r2 := ds.x2;
+      LR2 := LDs.x2;
 
     // clip this piece of the sprite
-    silhouette := ds.silhouette;
+    LSilhouette := LDs.silhouette;
 
-    if vis.gz >= ds.bsilheight then
-      silhouette := silhouette and not SIL_BOTTOM;
+    if AVis.gz >= LDs.bsilheight then
+      LSilhouette := LSilhouette and not SIL_BOTTOM;
 
-    if vis.gzt <= ds.tsilheight then
-      silhouette := silhouette and not SIL_TOP;
+    if AVis.gzt <= LDs.tsilheight then
+      LSilhouette := LSilhouette and not SIL_TOP;
 
-    if silhouette = 1 then
+    if LSilhouette = 1 then
     begin
       // bottom sil
-      for x := r1 to r2 do
-        if TRendererThings.clipbot[x] = -2 then
-          TRendererThings.clipbot[x] := ds.sprbottomclip[x];
+      for LX := LR1 to LR2 do
+        if TRendererThings.clipbot[LX] = -2 then
+          TRendererThings.clipbot[LX] := LDs.sprbottomclip[LX];
     end
-    else if silhouette = 2 then
+    else if LSilhouette = 2 then
     begin
       // top sil
-      for x := r1 to r2 do
-        if TRendererThings.cliptop[x] = -2 then
-          TRendererThings.cliptop[x] := ds.sprtopclip[x];
+      for LX := LR1 to LR2 do
+        if TRendererThings.cliptop[LX] = -2 then
+          TRendererThings.cliptop[LX] := LDs.sprtopclip[LX];
     end
-    else if silhouette = 3 then
+    else if LSilhouette = 3 then
     begin
       // both
-      for x := r1 to r2 do
+      for LX := LR1 to LR2 do
       begin
-        if TRendererThings.clipbot[x] = -2 then
-          TRendererThings.clipbot[x] := ds.sprbottomclip[x];
-        if TRendererThings.cliptop[x] = -2 then
-          TRendererThings.cliptop[x] := ds.sprtopclip[x];
+        if TRendererThings.clipbot[LX] = -2 then
+          TRendererThings.clipbot[LX] := LDs.sprbottomclip[LX];
+        if TRendererThings.cliptop[LX] = -2 then
+          TRendererThings.cliptop[LX] := LDs.sprtopclip[LX];
       end;
     end;
   end;
@@ -1943,55 +1945,55 @@ begin
   // killough 4/9/98: optimize by adding mh
   // killough 4/11/98: improve sprite clipping for underwater/fake ceilings
 
-  if vis.heightsec <> -1 then  // only things in specially marked sectors
+  if AVis.heightsec <> -1 then  // only things in specially marked sectors
   begin
-    plheightsec := Psubsector_t(TRendererMain.viewplayer.mo.subsector).sector.heightsec;
-    mh := TSetupBaseRoutines.sectors[vis.heightsec].floorheight;
-    if mh > vis.gz then
+    LPlheightsec := Psubsector_t(TRendererMain.viewplayer.mo.subsector).sector.heightsec;
+    LMh := TSetupBaseRoutines.sectors[AVis.heightsec].floorheight;
+    if LMh > AVis.gz then
     begin
-      mh := mh - TRendererMain.viewz;
-      h := TRendererMain.centeryfrac - TEngineFixedRoutines.FixedMul(mh, vis.scale);
-      if h >= 0 then
+      LMh := LMh - TRendererMain.viewz;
+      LH := TRendererMain.centeryfrac - TEngineFixedRoutines.FixedMul(LMh, AVis.scale);
+      if LH >= 0 then
       begin
-        h := h div FRACUNIT;
-        if h < TRendererDraw.viewheight then
+        LH := LH div FRACUNIT;
+        if LH < TRendererDraw.viewheight then
         begin
-          if (mh <= 0) or ((plheightsec <> -1) and (TRendererMain.viewz > TSetupBaseRoutines.sectors[plheightsec].floorheight)) then
+          if (LMh <= 0) or ((LPlheightsec <> -1) and (TRendererMain.viewz > TSetupBaseRoutines.sectors[LPlheightsec].floorheight)) then
           begin
-            for x := vis.vx1 to vis.vx2 do
-              if (TRendererThings.clipbot[x] = -2) or (h < TRendererThings.clipbot[x]) then
-                TRendererThings.clipbot[x] := h;
+            for LX := AVis.vx1 to AVis.vx2 do
+              if (TRendererThings.clipbot[LX] = -2) or (LH < TRendererThings.clipbot[LX]) then
+                TRendererThings.clipbot[LX] := LH;
           end
-          else if (plheightsec <> -1) and (TRendererMain.viewz <= TSetupBaseRoutines.sectors[plheightsec].floorheight) then
+          else if (LPlheightsec <> -1) and (TRendererMain.viewz <= TSetupBaseRoutines.sectors[LPlheightsec].floorheight) then
           begin
-            for x := vis.vx1 to vis.vx2 do
-              if (TRendererThings.cliptop[x] = -2) or (h > TRendererThings.cliptop[x]) then
-                TRendererThings.cliptop[x] := h;
+            for LX := AVis.vx1 to AVis.vx2 do
+              if (TRendererThings.cliptop[LX] = -2) or (LH > TRendererThings.cliptop[LX]) then
+                TRendererThings.cliptop[LX] := LH;
           end;
         end;
       end;
     end;
 
-    mh := TSetupBaseRoutines.sectors[vis.heightsec].ceilingheight;
-    if mh < vis.gzt then
+    LMh := TSetupBaseRoutines.sectors[AVis.heightsec].ceilingheight;
+    if LMh < AVis.gzt then
     begin
-      h := TRendererMain.centeryfrac - TEngineFixedRoutines.FixedMul(mh - TRendererMain.viewz, vis.scale);
-      if h >= 0 then
+      LH := TRendererMain.centeryfrac - TEngineFixedRoutines.FixedMul(LMh - TRendererMain.viewz, AVis.scale);
+      if LH >= 0 then
       begin
-        h := h div FRACUNIT;
-        if h < TRendererDraw.viewheight then
+        LH := LH div FRACUNIT;
+        if LH < TRendererDraw.viewheight then
         begin
-          if (plheightsec <> -1) and (TRendererMain.viewz >= TSetupBaseRoutines.sectors[plheightsec].ceilingheight) then
+          if (LPlheightsec <> -1) and (TRendererMain.viewz >= TSetupBaseRoutines.sectors[LPlheightsec].ceilingheight) then
           begin
-            for x := vis.vx1 to vis.vx2 do
-              if (TRendererThings.clipbot[x] = -2) or (h < TRendererThings.clipbot[x]) then
-                TRendererThings.clipbot[x] := h;
+            for LX := AVis.vx1 to AVis.vx2 do
+              if (TRendererThings.clipbot[LX] = -2) or (LH < TRendererThings.clipbot[LX]) then
+                TRendererThings.clipbot[LX] := LH;
           end
           else
           begin
-            for x := vis.vx1 to vis.vx2 do
-              if (TRendererThings.cliptop[x] = -2) or (h > TRendererThings.cliptop[x]) then
-                TRendererThings.cliptop[x] := h;
+            for LX := AVis.vx1 to AVis.vx2 do
+              if (TRendererThings.cliptop[LX] = -2) or (LH > TRendererThings.cliptop[LX]) then
+                TRendererThings.cliptop[LX] := LH;
           end;
         end;
       end;
@@ -2004,23 +2006,23 @@ begin
   // all clipping has been performed, so draw the sprite
 
   // check for unclipped columns
-  for x := vis.vx1 to vis.vx2 do
+  for LX := AVis.vx1 to AVis.vx2 do
   begin
-    if TRendererThings.clipbot[x] = -2 then
-      TRendererThings.clipbot[x] := TRendererFake3D.fake3dbottomclip
-    else if TRendererThings.clipbot[x] > TRendererFake3D.fake3dbottomclip then
-      TRendererThings.clipbot[x] := TRendererFake3D.fake3dbottomclip;
+    if TRendererThings.clipbot[LX] = -2 then
+      TRendererThings.clipbot[LX] := TRendererFake3D.fake3dbottomclip
+    else if TRendererThings.clipbot[LX] > TRendererFake3D.fake3dbottomclip then
+      TRendererThings.clipbot[LX] := TRendererFake3D.fake3dbottomclip;
 
-    if TRendererThings.cliptop[x] = -2 then
-      TRendererThings.cliptop[x] := TRendererFake3D.fake3dtopclip
-    else if TRendererThings.cliptop[x] < TRendererFake3D.fake3dtopclip then
-      TRendererThings.cliptop[x] := TRendererFake3D.fake3dtopclip;
+    if TRendererThings.cliptop[LX] = -2 then
+      TRendererThings.cliptop[LX] := TRendererFake3D.fake3dtopclip
+    else if TRendererThings.cliptop[LX] < TRendererFake3D.fake3dtopclip then
+      TRendererThings.cliptop[LX] := TRendererFake3D.fake3dtopclip;
   end;
 
   TRendererThings.mfloorclip := @TRendererThings.clipbot;
   TRendererThings.mceilingclip := @TRendererThings.cliptop;
 
-  TRendererColumnDrawers.dc_colormap := vis.colormap;
+  TRendererColumnDrawers.dc_colormap := AVis.colormap;
 
   if TRendererHires.videomode = vm32bit then
   begin
@@ -2034,8 +2036,8 @@ begin
   else
     TRendererColorColumns.putpixelfunc := @TRendererColorColumns.R_PutPixel8;
 
-  flag := false;
-  if TRendererColumnDrawers.dc_colormap = nil then
+  LFlag := false;
+  if not Assigned(TRendererColumnDrawers.dc_colormap) then
   begin
     // NULL colormap = shadow draw
     TRendererMain.batchcolfunc :=
@@ -2047,11 +2049,11 @@ begin
 {$ENDIF};
   end
 {$IFDEF STRIFE}
-  else if vis.mobjflags and MF_SHADOW <> 0 then
+  else if AVis.mobjflags and MF_SHADOW <> 0 then
   begin
-    if vis.mobjflags and MF_TRANSLATION = 0 then
+    if AVis.mobjflags and MF_TRANSLATION = 0 then
     begin
-      if vis.mobjflags and MF_MVIS <> 0 then
+      if AVis.mobjflags and MF_MVIS <> 0 then
       begin
         TRendererMain.batchcolfunc := TRendererMain.batchfuzzcolfunc2;
       end
@@ -2063,42 +2065,42 @@ begin
     else
     begin
       TRendererDraw.dc_translation := PByteArray(NativeInt(TRendererDraw.translationtables) - 256 +
-        (TDelphiRoutines._SHR((vis.mobjflags and MF_TRANSLATION), (MF_TRANSSHIFT - 8))));
+        (TDelphiRoutines._SHR((AVis.mobjflags and MF_TRANSLATION), (MF_TRANSSHIFT - 8))));
       TRendererMain.batchcolfunc := TRendererMain.batchfuzztranscolfunc;
     end;
   end
-  else if vis.mobjflags and MF_MVIS <> 0 then
+  else if AVis.mobjflags and MF_MVIS <> 0 then
   begin
     TRendererMain.batchcolfunc := TRendererMain.batchfuzzcolfunc2;
   end
 {$ENDIF}
-  else if vis.mobjflags and MF_TRANSLATION <> 0 then
+  else if AVis.mobjflags and MF_TRANSLATION <> 0 then
   begin
     TRendererMain.batchcolfunc := TRendererMain.batchtranscolfunc;
     TRendererDraw.dc_translation := PByteArray(NativeInt(TRendererDraw.translationtables) - 256 +
-{$IFDEF HEXEN}vis._class * ((MAXPLAYERS - 1) * 256) +
+{$IFDEF HEXEN}AVis._class * ((MAXPLAYERS - 1) * 256) +
 {$ENDIF}
-      (TDelphiRoutines._SHR((vis.mobjflags and MF_TRANSLATION), (MF_TRANSSHIFT - 8))));
+      (TDelphiRoutines._SHR((AVis.mobjflags and MF_TRANSLATION), (MF_TRANSSHIFT - 8))));
   end
-  else if TRendererHires.usetransparentsprites and (vis.mo <> nil) and (vis.mo.renderstyle = mrs_translucent) then
+  else if TRendererHires.usetransparentsprites and (Assigned(AVis.mo)) and (AVis.mo.renderstyle = mrs_translucent) then
   begin
-    TRendererColumnDrawers.dc_alpha := vis.mo.alpha;
+    TRendererColumnDrawers.dc_alpha := AVis.mo.alpha;
     TRendererTrans8.curtrans8table := TRendererTrans8.R_GetTransparency8table(TRendererColumnDrawers.dc_alpha);
     TRendererMain.batchcolfunc := TRendererMain.batchtalphacolfunc;
   end
-  else if TRendererHires.usetransparentsprites and (vis.mo <> nil) and (vis.mo.renderstyle = mrs_add) then
+  else if TRendererHires.usetransparentsprites and (Assigned(AVis.mo)) and (AVis.mo.renderstyle = mrs_add) then
   begin
-    TRendererColumnDrawers.dc_alpha := vis.mo.alpha;
+    TRendererColumnDrawers.dc_alpha := AVis.mo.alpha;
     TRendererTrans8.curadd8table := TRendererTrans8.R_GetAdditive8table(TRendererColumnDrawers.dc_alpha);
     TRendererMain.batchcolfunc := TRendererMain.batchaddcolfunc;
   end
-  else if TRendererHires.usetransparentsprites and (vis.mo <> nil) and (vis.mo.renderstyle = mrs_subtract) then
+  else if TRendererHires.usetransparentsprites and (Assigned(AVis.mo)) and (AVis.mo.renderstyle = mrs_subtract) then
   begin
-    TRendererColumnDrawers.dc_alpha := vis.mo.alpha;
+    TRendererColumnDrawers.dc_alpha := AVis.mo.alpha;
     TRendererTrans8.cursubtract8table := TRendererTrans8.R_GetSubtractive8table(TRendererColumnDrawers.dc_alpha);
     TRendererMain.batchcolfunc := TRendererMain.batchsubtractcolfunc;
   end
-  else if TRendererHires.usetransparentsprites and (vis.mobjflags_ex and MF_EX_TRANSPARENT <> 0) then
+  else if TRendererHires.usetransparentsprites and (AVis.mobjflags_ex and MF_EX_TRANSPARENT <> 0) then
   begin
     TRendererMain.batchcolfunc := TRendererMain.batchtaveragecolfunc;
   end
@@ -2108,7 +2110,7 @@ begin
       TRendererMain.batchcolfunc := @TRendererColorColumns.R_DrawColorColumnHi
     else
       TRendererMain.batchcolfunc := @TRendererColorColumns.R_DrawColorColumnMedium;
-    flag := true;
+    LFlag := true;
   end;
 
   if not Assigned(TRendererMain.batchcolfunc) then
@@ -2117,34 +2119,34 @@ begin
       TRendererMain.batchcolfunc := @TRendererColorColumns.R_DrawColorColumnHi
     else
       TRendererMain.batchcolfunc := @TRendererColorColumns.R_DrawColorColumnMedium;
-    flag := true;
+    LFlag := true;
   end;
 
-  depth := vis.scale;
-  if not flag then
+  LDepth := AVis.scale;
+  if not LFlag then
   begin
     TRendererColumnDrawers.dc_texturemid := 0;
     TRendererColumnDrawers.dc_iscale := 1;
   end;
 
   TRendererVoxelsLocal.vx_simpleclip := true;
-  TRendererVoxelsLocal.vx_ceilingclip := TRendererThings.mceilingclip[vis.vx1];
-  TRendererVoxelsLocal.vx_floorclip := TRendererThings.mfloorclip[vis.vx1];
-  for x := vis.vx1 + 1 to vis.vx2 do
+  TRendererVoxelsLocal.vx_ceilingclip := TRendererThings.mceilingclip[AVis.vx1];
+  TRendererVoxelsLocal.vx_floorclip := TRendererThings.mfloorclip[AVis.vx1];
+  for LX := AVis.vx1 + 1 to AVis.vx2 do
   begin
-    if TRendererThings.mceilingclip[x] <> TRendererVoxelsLocal.vx_ceilingclip then
+    if TRendererThings.mceilingclip[LX] <> TRendererVoxelsLocal.vx_ceilingclip then
     begin
       TRendererVoxelsLocal.vx_simpleclip := False;
       break;
     end;
-    if TRendererThings.mfloorclip[x] <> TRendererVoxelsLocal.vx_floorclip then
+    if TRendererThings.mfloorclip[LX] <> TRendererVoxelsLocal.vx_floorclip then
     begin
       TRendererVoxelsLocal.vx_simpleclip := False;
       break;
     end;
   end;
 
-  TRendererVoxelsLocal.R_DrawThingVoxels(vis.mo, depth, vis.renderflags);
+  TRendererVoxelsLocal.R_DrawThingVoxels(AVis.mo, LDepth, AVis.renderflags);
 end;
 
 end.

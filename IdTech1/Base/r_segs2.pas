@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit r_segs2;
+
+{$I Doom32.inc}
 
 interface
 
@@ -4746,7 +4746,7 @@ end;
 //==============================================================================
 class function TRendererSegs2Local.R_LevelPrecalc: IRendererLevelPrecalc;
 begin
-  if level_precalc = nil then
+  if not Assigned(level_precalc) then
     I_Error('R_LevelPrecalc(): R_ConfigureLevelPrecalc() was not called');
   result := level_precalc;
 end;
@@ -4892,7 +4892,7 @@ var
   i: integer;
 begin
   // JVAL: 20220306 - New field, precalculates (::silhouette = 0) and (::maskedtexturecol = nil) and (::thicksidecol = nil)
-  pds.maskedquery := (pds.silhouette = 0) and (pds.maskedtexturecol = nil) and (pds.thicksidecol = nil);
+  pds.maskedquery := (pds.silhouette = 0) and (pds.maskedtexturecol = nil) and (not Assigned(pds.thicksidecol)); // stile-ok: S14 with Assigned() the compiler emits more code
   if pds.maskedquery then
     exit; // JVAL: nothing to do
 

@@ -30,9 +30,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit p_maputl;
+
+{$I Doom32.inc}
 
 interface
 
@@ -82,7 +82,7 @@ type
     ///   Approximate distance between the origin and (dx, dy) in fixed point, the usual Doom estimate from the larger
     ///   and smaller offsets. Uses 64 bit arithmetic on large maps (largemap) and 32 bit otherwise.
     /// </summary>
-    class function P_AproxDistance(dx: fixed_t; dy: fixed_t): fixed_t; static;
+    class function P_AproxDistance(ADx: fixed_t; ADy: fixed_t): fixed_t; static;
     //==============================================================================
     //
     // P_PointOnLineSide
@@ -92,7 +92,7 @@ type
     ///   Returns 0 when the point (x, y) is on the front side of line, 1 when on the back side. Handles vertical and
     ///   horizontal lines directly and uses a fixed point cross product otherwise.
     /// </summary>
-    class function P_PointOnLineSide(x: fixed_t; y: fixed_t; line: Pline_t): integer; static;
+    class function P_PointOnLineSide(AX: fixed_t; AY: fixed_t; ALine: Pline_t): integer; static;
     //==============================================================================
     //
     // P_BoxOnLineSide
@@ -102,7 +102,7 @@ type
     ///   Considers the line infinite and tests the box tmbox (BOX_TOP, BOTTOM, LEFT, RIGHT) against it. Returns side
     ///   0 or 1, or -1 when the box crosses the line. Stops the game on an unknown slope type.
     /// </summary>
-    class function P_BoxOnLineSide(tmbox: Pfixed_tArray; ld: Pline_t): integer; static;
+    class function P_BoxOnLineSide(ATmbox: Pfixed_tArray; ALd: Pline_t): integer; static;
     //==============================================================================
     //
     // P_InterceptVector
@@ -112,7 +112,7 @@ type
     ///   Returns the fractional position along the divline v1 where it meets v2 (fixed point), or 0 when they are
     ///   parallel. Used by the traversers that add lines and things to the intercept list.
     /// </summary>
-    class function P_InterceptVector(v2: Pdivline_t; v1: Pdivline_t): fixed_t; static;
+    class function P_InterceptVector(AV2: Pdivline_t; AV1: Pdivline_t): fixed_t; static;
     //==============================================================================
     //
     // P_LineOpening
@@ -123,7 +123,7 @@ type
     ///   floor picture of the check. A one sided line gives openrange 0. When check3dfloor is True the 3D floor
     ///   control sectors of both sides are taken into account using the thing in the move check.
     /// </summary>
-    class procedure P_LineOpening(linedef: Pline_t; check3dfloor: boolean); static;
+    class procedure P_LineOpening(ALinedef: Pline_t; ACheck3dfloor: boolean); static;
     //==============================================================================
     //
     // P_LineOpeningTM
@@ -134,7 +134,7 @@ type
     ///   thing position, on the side it is on. Sets opentop, openbottom, openrange, lowfloor and the floor picture,
     ///   optionally with 3D floors.
     /// </summary>
-    class procedure P_LineOpeningTM(linedef: Pline_t; check3dfloor: boolean); static;
+    class procedure P_LineOpeningTM(ALinedef: Pline_t; ACheck3dfloor: boolean); static;
     //==============================================================================
     //
     // P_UnsetThingPosition
@@ -144,7 +144,7 @@ type
     ///   Unlinks thing from the sector thing list of its subsector and from the blockmap (and from the secnode lists
     ///   where the game uses them). Must be called before the position of the thing changes.
     /// </summary>
-    class procedure P_UnsetThingPosition(thing: Pmobj_t); static;
+    class procedure P_UnsetThingPosition(AThing: Pmobj_t); static;
     //==============================================================================
     //
     // P_SetThingPosition
@@ -155,7 +155,7 @@ type
     ///   MF_NOSECTOR or MF_NOBLOCKMAP). A thing off the map is left unlinked from the blockmap. Doom also keeps the
     ///   vanilla block links for old demos.
     /// </summary>
-    class procedure P_SetThingPosition(thing: Pmobj_t); static;
+    class procedure P_SetThingPosition(AThing: Pmobj_t); static;
     //==============================================================================
     //
     // P_BlockLinesIterator
@@ -166,7 +166,7 @@ type
     ///   validcount pass. Returns False as soon as func returns False, True when all were checked or the block is
     ///   outside the map.
     /// </summary>
-    class function P_BlockLinesIterator(x, y: integer; func: ltraverser_t): boolean; static;
+    class function P_BlockLinesIterator(AX, AY: integer; AFunc: ltraverser_t): boolean; static;
     //==============================================================================
     //
     // P_BlockThingsIterator
@@ -188,8 +188,8 @@ type
     ///   (according to flags such as PT_ADDLINES, PT_ADDTHINGS, PT_EARLYOUT) and calls trav on them in order of
     ///   distance. Returns False if trav stopped it.
     /// </summary>
-    class function P_PathTraverse(x1, y1, x2, y2: fixed_t; flags: integer;
-      trav: traverser_t): boolean; static;
+    class function P_PathTraverse(AX1, AY1, AX2, AY2: fixed_t; AFlags: integer;
+      ATrav: traverser_t): boolean; static;
     //==============================================================================
     //
     // P_PointOnDivlineSide
@@ -199,7 +199,7 @@ type
     ///   Returns 0 for the front and 1 for the back side of the divline for the point (x, y). Uses 64 bit arithmetic
     ///   on large maps, 32 bit otherwise.
     /// </summary>
-    class function P_PointOnDivlineSide(x: fixed_t; y: fixed_t; line: Pdivline_t): integer; static;
+    class function P_PointOnDivlineSide(AX: fixed_t; AY: fixed_t; ALine: Pdivline_t): integer; static;
     //==============================================================================
     //
     // P_MakeDivline
@@ -208,7 +208,7 @@ type
     /// <summary>
     ///   Fills the divline dl from the linedef li: start point is v1 and the deltas are the dx and dy of the line.
     /// </summary>
-    class procedure P_MakeDivline(li: Pline_t; dl: Pdivline_t); static;
+    class procedure P_MakeDivline(ALi: Pline_t; ADl: Pdivline_t); static;
 {$IFDEF HEXEN}
     //==============================================================================
     //
@@ -219,7 +219,7 @@ type
     ///   Hexen only. Searches the blockmap blocks around mo, in rings up to distance blocks, for a monster or player
     ///   it can target, and returns the first found or nil.
     /// </summary>
-    class function P_RoughMonsterSearch(mo: Pmobj_t; distance: integer): Pmobj_t; static;
+    class function P_RoughMonsterSearch(AMo: Pmobj_t; ADistance: integer): Pmobj_t; static;
 {$ENDIF}
     //==============================================================================
     //
@@ -251,7 +251,7 @@ type
     ///   the point where the path is stopped by the nearest one sided line, or the end point if none; newz is limited
     ///   to the 3D floor and ceiling height there.
     /// </summary>
-    class procedure P_LineTrace(const fromx, fromy, fromz: fixed_t; const tox, toy, toz: fixed_t; out newx, newy, newz: fixed_t); static;
+    class procedure P_LineTrace(const AFromx, AFromy, AFromz: fixed_t; const ATox, AToy, AToz: fixed_t; out ANewx, ANewy, ANewz: fixed_t); static;
   end;
 
 
@@ -304,20 +304,20 @@ type
       LTbbox: array[0..3] of fixed_t;
       LTline: Pline_t;
   public
-    class function P_AproxDistance32(dx: fixed_t; dy: fixed_t): fixed_t; static;
-    class function P_AproxDistance64(dx: fixed_t; dy: fixed_t): fixed_t; static;
-    class function P_PointOnDivlineSide32(x: fixed_t; y: fixed_t; line: Pdivline_t): integer; static;
-    class function P_PointOnDivlineSide64(x: fixed_t; y: fixed_t; line: Pdivline_t): integer; static;
-    class function PIT_AddLineIntercepts(ld: Pline_t): boolean; static;
-    class function PIT_AddThingIntercepts(thing: Pmobj_t): boolean; static;
-    class function P_TraverseIntercepts(func: traverser_t; maxfrac: fixed_t): boolean; static;
-    class function P_PathTraverse32(x1, y1, x2, y2: fixed_t; flags: integer;
-      trav: traverser_t): boolean; static;
-    class function P_PathTraverse64(x1, y1, x2, y2: fixed_t; flags: integer;
-      trav: traverser_t): boolean; static;
-    class function PIT_LineTrace(ld: Pline_t): boolean; static;
+    class function P_AproxDistance32(ADx: fixed_t; ADy: fixed_t): fixed_t; static;
+    class function P_AproxDistance64(ADx: fixed_t; ADy: fixed_t): fixed_t; static;
+    class function P_PointOnDivlineSide32(AX: fixed_t; AY: fixed_t; ALine: Pdivline_t): integer; static;
+    class function P_PointOnDivlineSide64(AX: fixed_t; AY: fixed_t; ALine: Pdivline_t): integer; static;
+    class function PIT_AddLineIntercepts(ALd: Pline_t): boolean; static;
+    class function PIT_AddThingIntercepts(AThing: Pmobj_t): boolean; static;
+    class function P_TraverseIntercepts(AFunc: traverser_t; AMaxfrac: fixed_t): boolean; static;
+    class function P_PathTraverse32(AX1, AY1, AX2, AY2: fixed_t; AFlags: integer;
+      ATrav: traverser_t): boolean; static;
+    class function P_PathTraverse64(AX1, AY1, AX2, AY2: fixed_t; AFlags: integer;
+      ATrav: traverser_t): boolean; static;
+    class function PIT_LineTrace(ALd: Pline_t): boolean; static;
 {$IFDEF HEXEN}
-    class function P_RoughBlockCheck(mo: Pmobj_t; index: integer): Pmobj_t; static;
+    class function P_RoughBlockCheck(AMo: Pmobj_t; AIndex: integer): Pmobj_t; static;
 {$ENDIF}
   end;
 
@@ -328,14 +328,14 @@ type
 // Gives an estimation of distance (not exact)
 //
 //==============================================================================
-class function TMapUtilLocalRoutines.P_AproxDistance32(dx: fixed_t; dy: fixed_t): fixed_t;
+class function TMapUtilLocalRoutines.P_AproxDistance32(ADx: fixed_t; ADy: fixed_t): fixed_t;
 begin
-  dx := abs(dx);
-  dy := abs(dy);
-  if dx < dy then
-    result := dx + dy - TDelphiRoutines._SHR1(dx)
+  ADx := abs(ADx);
+  ADy := abs(ADy);
+  if ADx < ADy then
+    result := ADx + ADy - TDelphiRoutines._SHR1(ADx)
   else
-    result := dx + dy - TDelphiRoutines._SHR1(dy);
+    result := ADx + ADy - TDelphiRoutines._SHR1(ADy);
 end;
 
 //==============================================================================
@@ -343,21 +343,21 @@ end;
 // P_AproxDistance64
 //
 //==============================================================================
-class function TMapUtilLocalRoutines.P_AproxDistance64(dx: fixed_t; dy: fixed_t): fixed_t;
+class function TMapUtilLocalRoutines.P_AproxDistance64(ADx: fixed_t; ADy: fixed_t): fixed_t;
 var
-  dx64, dy64: int64;
-  dist: int64;
+  LDx64, LDy64: int64;
+  LDist: int64;
 begin
-  dx64 := abs(dx);
-  dy64 := abs(dy);
-  if dx64 < dy64 then
-    dist := dy64 + dx64 div 2
+  LDx64 := abs(ADx);
+  LDy64 := abs(ADy);
+  if LDx64 < LDy64 then
+    LDist := LDy64 + LDx64 div 2
   else
-    dist := dx64 + dy64 div 2;
-  if dist > MAXINT then
+    LDist := LDx64 + LDy64 div 2;
+  if LDist > MAXINT then
     result := MAXINT
   else
-    result := dist;
+    result := LDist;
 end;
 
 //==============================================================================
@@ -365,12 +365,12 @@ end;
 // P_AproxDistance
 //
 //==============================================================================
-class function TMapUtilRoutines.P_AproxDistance(dx: fixed_t; dy: fixed_t): fixed_t;
+class function TMapUtilRoutines.P_AproxDistance(ADx: fixed_t; ADy: fixed_t): fixed_t;
 begin
   if TSetupBaseRoutines.largemap then
-    result := TMapUtilLocalRoutines.P_AproxDistance64(dx, dy)
+    result := TMapUtilLocalRoutines.P_AproxDistance64(ADx, ADy)
   else
-    result := TMapUtilLocalRoutines.P_AproxDistance32(dx, dy);
+    result := TMapUtilLocalRoutines.P_AproxDistance32(ADx, ADy);
 end;
 
 //==============================================================================
@@ -379,38 +379,38 @@ end;
 // Returns 0 or 1
 //
 //==============================================================================
-class function TMapUtilRoutines.P_PointOnLineSide(x: fixed_t; y: fixed_t; line: Pline_t): integer;
+class function TMapUtilRoutines.P_PointOnLineSide(AX: fixed_t; AY: fixed_t; ALine: Pline_t): integer;
 var
-  dx: fixed_t;
-  dy: fixed_t;
-  left: fixed_t;
-  right: fixed_t;
+  LDx: fixed_t;
+  LDy: fixed_t;
+  LLeft: fixed_t;
+  LRight: fixed_t;
 begin
-  if line.dx = 0 then
+  if ALine.dx = 0 then
   begin
-    if x <= line.v1.x then
-      result := TDelphiRoutines.intval(line.dy > 0)
+    if AX <= ALine.v1.x then
+      result := TDelphiRoutines.intval(ALine.dy > 0)
     else
-      result := TDelphiRoutines.intval(line.dy < 0);
+      result := TDelphiRoutines.intval(ALine.dy < 0);
     exit;
   end;
 
-  if line.dy = 0 then
+  if ALine.dy = 0 then
   begin
-    if y <= line.v1.y then
-      result := TDelphiRoutines.intval(line.dx < 0)
+    if AY <= ALine.v1.y then
+      result := TDelphiRoutines.intval(ALine.dx < 0)
     else
-      result := TDelphiRoutines.intval(line.dx > 0);
+      result := TDelphiRoutines.intval(ALine.dx > 0);
     exit;
   end;
 
-  dx := x - line.v1.x;
-  dy := y - line.v1.y;
+  LDx := AX - ALine.v1.x;
+  LDy := AY - ALine.v1.y;
 
-  left := TEngineFixedRoutines.IntFixedMul(line.dy, dx);
-  right := TEngineFixedRoutines.FixedIntMul(dy, line.dx);
+  LLeft := TEngineFixedRoutines.IntFixedMul(ALine.dy, LDx);
+  LRight := TEngineFixedRoutines.FixedIntMul(LDy, ALine.dx);
 
-  if right < left then
+  if LRight < LLeft then
     result := 0  // front side
   else
     result := 1; // back side
@@ -423,51 +423,51 @@ end;
 // Returns side 0 or 1, -1 if box crosses the line.
 //
 //==============================================================================
-class function TMapUtilRoutines.P_BoxOnLineSide(tmbox: Pfixed_tArray; ld: Pline_t): integer;
+class function TMapUtilRoutines.P_BoxOnLineSide(ATmbox: Pfixed_tArray; ALd: Pline_t): integer;
 var
-  p1: integer;
-  p2: integer;
+  LP1: integer;
+  LP2: integer;
 begin
-  case ld.slopetype of
+  case ALd.slopetype of
     ST_HORIZONTAL:
       begin
-        p1 := TDelphiRoutines.intval(tmbox[BOX_TOP] > ld.v1.y);
-        p2 := TDelphiRoutines.intval(tmbox[BOX_BOTTOM] > ld.v1.y);
-        if ld.dx < 0 then
+        LP1 := TDelphiRoutines.intval(ATmbox[BOX_TOP] > ALd.v1.y);
+        LP2 := TDelphiRoutines.intval(ATmbox[BOX_BOTTOM] > ALd.v1.y);
+        if ALd.dx < 0 then
         begin
-          p1 := p1 xor 1;
-          p2 := p2 xor 1;
+          LP1 := LP1 xor 1;
+          LP2 := LP2 xor 1;
         end;
       end;
     ST_VERTICAL:
       begin
-        p1 := TDelphiRoutines.intval(tmbox[BOX_RIGHT] < ld.v1.x);
-        p2 := TDelphiRoutines.intval(tmbox[BOX_LEFT] < ld.v1.x);
-        if ld.dy < 0 then
+        LP1 := TDelphiRoutines.intval(ATmbox[BOX_RIGHT] < ALd.v1.x);
+        LP2 := TDelphiRoutines.intval(ATmbox[BOX_LEFT] < ALd.v1.x);
+        if ALd.dy < 0 then
         begin
-          p1 := p1 xor 1;
-          p2 := p2 xor 1;
+          LP1 := LP1 xor 1;
+          LP2 := LP2 xor 1;
         end;
       end;
     ST_POSITIVE:
       begin
-        p1 := P_PointOnLineSide(tmbox[BOX_LEFT], tmbox[BOX_TOP], ld);
-        p2 := P_PointOnLineSide(tmbox[BOX_RIGHT], tmbox[BOX_BOTTOM], ld);
+        LP1 := P_PointOnLineSide(ATmbox[BOX_LEFT], ATmbox[BOX_TOP], ALd);
+        LP2 := P_PointOnLineSide(ATmbox[BOX_RIGHT], ATmbox[BOX_BOTTOM], ALd);
       end;
     ST_NEGATIVE:
       begin
-        p1 := P_PointOnLineSide(tmbox[BOX_RIGHT], tmbox[BOX_TOP], ld);
-        p2 := P_PointOnLineSide(tmbox[BOX_LEFT], tmbox[BOX_BOTTOM], ld);
+        LP1 := P_PointOnLineSide(ATmbox[BOX_RIGHT], ATmbox[BOX_TOP], ALd);
+        LP2 := P_PointOnLineSide(ATmbox[BOX_LEFT], ATmbox[BOX_BOTTOM], ALd);
       end;
   else
     begin
-      p1 := 0;
-      p2 := 0;
-      I_Error('P_BoxOnLineSide(): wierd slopetype %d', [Ord(ld.slopetype)]);
+      LP1 := 0;
+      LP2 := 0;
+      I_Error('P_BoxOnLineSide(): wierd slopetype %d', [Ord(ALd.slopetype)]);
     end;
   end;
-  if p1 = p2 then
-    result := p1
+  if LP1 = LP2 then
+    result := LP1
   else
     result := -1;
 end;
@@ -479,25 +479,25 @@ end;
 // Returns 0 or 1.
 //
 //==============================================================================
-class function TMapUtilLocalRoutines.P_PointOnDivlineSide32(x: fixed_t; y: fixed_t; line: Pdivline_t): integer;
+class function TMapUtilLocalRoutines.P_PointOnDivlineSide32(AX: fixed_t; AY: fixed_t; ALine: Pdivline_t): integer;
 var
-  dx: fixed_t;
-  dy: fixed_t;
-  left: fixed_t;
-  right: fixed_t;
+  LDx: fixed_t;
+  LDy: fixed_t;
+  LLeft: fixed_t;
+  LRight: fixed_t;
 begin
-  if line.dx = 0 then
+  if ALine.dx = 0 then
   begin
-    if x <= line.x then
+    if AX <= ALine.x then
     begin
-      if line.dy > 0 then
+      if ALine.dy > 0 then
         result := 1
       else
         result := 0;
     end
     else
     begin
-      if line.dy < 0 then
+      if ALine.dy < 0 then
         result := 1
       else
         result := 0;
@@ -505,18 +505,18 @@ begin
     exit;
   end;
 
-  if line.dy = 0 then
+  if ALine.dy = 0 then
   begin
-    if y <= line.y then
+    if AY <= ALine.y then
     begin
-      if line.dx < 0 then
+      if ALine.dx < 0 then
         result := 1
       else
         result := 0;
     end
     else
     begin
-      if line.dx > 0 then
+      if ALine.dx > 0 then
         result := 1
       else
         result := 0;
@@ -524,22 +524,22 @@ begin
     exit;
   end;
 
-  dx := x - line.x;
-  dy := y - line.y;
+  LDx := AX - ALine.x;
+  LDy := AY - ALine.y;
 
   // try to quickly decide by looking at sign bits
-  if ((line.dy xor line.dx xor dx xor dy) and $80000000) <> 0 then
+  if ((ALine.dy xor ALine.dx xor LDx xor LDy) and $80000000) <> 0 then
   begin                                                              //(left is negative)
-    result := (line.dy xor dx) and $80000000;
+    result := (ALine.dy xor LDx) and $80000000;
     if result <> 0 then
       result := 1;
     exit;
   end;
 
-  left := TEngineFixedRoutines.FixedMul88(line.dy, dx);
-  right := TEngineFixedRoutines.FixedMul88(dy, line.dx);
+  LLeft := TEngineFixedRoutines.FixedMul88(ALine.dy, LDx);
+  LRight := TEngineFixedRoutines.FixedMul88(LDy, ALine.dx);
 
-  if right < left then
+  if LRight < LLeft then
     result := 0  // front side
   else
     result := 1; // back side
@@ -550,25 +550,25 @@ end;
 // P_PointOnDivlineSide64
 //
 //==============================================================================
-class function TMapUtilLocalRoutines.P_PointOnDivlineSide64(x: fixed_t; y: fixed_t; line: Pdivline_t): integer;
+class function TMapUtilLocalRoutines.P_PointOnDivlineSide64(AX: fixed_t; AY: fixed_t; ALine: Pdivline_t): integer;
 var
-  dx64: int64;
-  dy64: int64;
-  left64: int64;
-  right64: int64;
+  LDx64: int64;
+  LDy64: int64;
+  LLeft64: int64;
+  LRight64: int64;
 begin
-  if line.dx = 0 then
+  if ALine.dx = 0 then
   begin
-    if x <= line.x then
+    if AX <= ALine.x then
     begin
-      if line.dy > 0 then
+      if ALine.dy > 0 then
         result := 1
       else
         result := 0;
     end
     else
     begin
-      if line.dy < 0 then
+      if ALine.dy < 0 then
         result := 1
       else
         result := 0;
@@ -576,18 +576,18 @@ begin
     exit;
   end;
 
-  if line.dy = 0 then
+  if ALine.dy = 0 then
   begin
-    if y <= line.y then
+    if AY <= ALine.y then
     begin
-      if line.dx < 0 then
+      if ALine.dx < 0 then
         result := 1
       else
         result := 0;
     end
     else
     begin
-      if line.dx > 0 then
+      if ALine.dx > 0 then
         result := 1
       else
         result := 0;
@@ -595,13 +595,13 @@ begin
     exit;
   end;
 
-  dx64 := int64(x) - int64(line.x);
-  dy64 := int64(y) - int64(line.y);
+  LDx64 := int64(AX) - int64(ALine.x);
+  LDy64 := int64(AY) - int64(ALine.y);
 
-  left64 := int64(line.dy) * (dx64 div 256);
-  right64 := (dy64 div 256) * int64(line.dx);
+  LLeft64 := int64(ALine.dy) * (LDx64 div 256);
+  LRight64 := (LDy64 div 256) * int64(ALine.dx);
 
-  if right64 < left64 then
+  if LRight64 < LLeft64 then
     result := 0  // front side
   else
     result := 1; // back side
@@ -612,12 +612,12 @@ end;
 // P_PointOnDivlineSide
 //
 //==============================================================================
-class function TMapUtilRoutines.P_PointOnDivlineSide(x: fixed_t; y: fixed_t; line: Pdivline_t): integer;
+class function TMapUtilRoutines.P_PointOnDivlineSide(AX: fixed_t; AY: fixed_t; ALine: Pdivline_t): integer;
 begin
   if TSetupBaseRoutines.largemap then
-    result := TMapUtilLocalRoutines.P_PointOnDivlineSide64(x, y, line)
+    result := TMapUtilLocalRoutines.P_PointOnDivlineSide64(AX, AY, ALine)
   else
-    result := TMapUtilLocalRoutines.P_PointOnDivlineSide32(x, y, line);
+    result := TMapUtilLocalRoutines.P_PointOnDivlineSide32(AX, AY, ALine);
 end;
 
 //==============================================================================
@@ -625,12 +625,12 @@ end;
 // P_MakeDivline
 //
 //==============================================================================
-class procedure TMapUtilRoutines.P_MakeDivline(li: Pline_t; dl: Pdivline_t);
+class procedure TMapUtilRoutines.P_MakeDivline(ALi: Pline_t; ADl: Pdivline_t);
 begin
-  dl.x := li.v1.x;
-  dl.y := li.v1.y;
-  dl.dx := li.dx;
-  dl.dy := li.dy;
+  ADl.x := ALi.v1.x;
+  ADl.y := ALi.v1.y;
+  ADl.dx := ALi.dx;
+  ADl.dy := ALi.dy;
 end;
 
 //==============================================================================
@@ -642,21 +642,21 @@ end;
 // and addlines traversers.
 //
 //==============================================================================
-class function TMapUtilRoutines.P_InterceptVector(v2: Pdivline_t; v1: Pdivline_t): fixed_t;
+class function TMapUtilRoutines.P_InterceptVector(AV2: Pdivline_t; AV1: Pdivline_t): fixed_t;
 var
-  num: fixed_t;
-  den: fixed_t;
+  LNum: fixed_t;
+  LDen: fixed_t;
 begin
-  den := TEngineFixedRoutines.FixedMul8(v1.dy, v2.dx) -
-         TEngineFixedRoutines.FixedMul8(v1.dx, v2.dy);
+  LDen := TEngineFixedRoutines.FixedMul8(AV1.dy, AV2.dx) -
+         TEngineFixedRoutines.FixedMul8(AV1.dx, AV2.dy);
 
-  if den = 0 then
+  if LDen = 0 then
     result := 0 // Parallel
   else
   begin
-    num := TEngineFixedRoutines.FixedMul8(v1.x - v2.x, v1.dy) +
-           TEngineFixedRoutines.FixedMul8(v2.y - v1.y, v1.dx);
-    result := TEngineFixedRoutines.FixedDiv(num, den);
+    LNum := TEngineFixedRoutines.FixedMul8(AV1.x - AV2.x, AV1.dy) +
+           TEngineFixedRoutines.FixedMul8(AV2.y - AV1.y, AV1.dx);
+    result := TEngineFixedRoutines.FixedDiv(LNum, LDen);
   end;
 end;
 
@@ -668,84 +668,84 @@ end;
 // OPTIMIZE: keep this precalculated
 //
 //==============================================================================
-class procedure TMapUtilRoutines.P_LineOpening(linedef: Pline_t; check3dfloor: boolean);
+class procedure TMapUtilRoutines.P_LineOpening(ALinedef: Pline_t; ACheck3dfloor: boolean);
 var
-  front: Psector_t;
-  back: Psector_t;
-  mid: Psector_t;
-  lowestceiling: fixed_t;
-  highestfloor: fixed_t;
-  lowestfloor: fixed_t;
-  delta1, delta2, rr: fixed_t;
-  thingtop: fixed_t;
+  LFront: Psector_t;
+  LBack: Psector_t;
+  LMid: Psector_t;
+  LLowestceiling: fixed_t;
+  LHighestfloor: fixed_t;
+  LLowestfloor: fixed_t;
+  LDelta1, LDelta2, LRr: fixed_t;
+  LThingtop: fixed_t;
 begin
-  if linedef.sidenum[1] = -1 then
+  if ALinedef.sidenum[1] = -1 then
   begin
     // single sided line
     TMapUtilRoutines.openrange := 0;
     exit;
   end;
 
-  front := linedef.frontsector;
-  back := linedef.backsector;
+  LFront := ALinedef.frontsector;
+  LBack := ALinedef.backsector;
 
-  if front.ceilingheight < back.ceilingheight then
-    TMapUtilRoutines.opentop := front.ceilingheight + TMapBaseRoutines.P_SectorJumpOverhead(front)
+  if LFront.ceilingheight < LBack.ceilingheight then
+    TMapUtilRoutines.opentop := LFront.ceilingheight + TMapBaseRoutines.P_SectorJumpOverhead(LFront)
   else
-    TMapUtilRoutines.opentop := back.ceilingheight + TMapBaseRoutines.P_SectorJumpOverhead(back);
+    TMapUtilRoutines.opentop := LBack.ceilingheight + TMapBaseRoutines.P_SectorJumpOverhead(LBack);
 
-  if front.floorheight > back.floorheight then
+  if LFront.floorheight > LBack.floorheight then
   begin
-    TMapUtilRoutines.openbottom := front.floorheight;
-    TMapUtilRoutines.lowfloor := back.floorheight;
-    TMapCheck.FloorPic := front.floorpic;
+    TMapUtilRoutines.openbottom := LFront.floorheight;
+    TMapUtilRoutines.lowfloor := LBack.floorheight;
+    TMapCheck.FloorPic := LFront.floorpic;
   end
   else
   begin
-    TMapUtilRoutines.openbottom := back.floorheight;
-    TMapUtilRoutines.lowfloor := front.floorheight;
-    TMapCheck.FloorPic := back.floorpic;
+    TMapUtilRoutines.openbottom := LBack.floorheight;
+    TMapUtilRoutines.lowfloor := LFront.floorheight;
+    TMapCheck.FloorPic := LBack.floorpic;
   end;
 
   // JVAL: 3d Floors
-  if check3dfloor then
+  if ACheck3dfloor then
   begin
-    lowestceiling := TMapUtilRoutines.opentop;
-    highestfloor := TMapUtilRoutines.openbottom;
-    lowestfloor := TMapUtilRoutines.lowfloor;
-    thingtop := TMapCheck.Thing.z + TMapCheck.Thing.height;
-    if front.midsec >= 0 then
+    LLowestceiling := TMapUtilRoutines.opentop;
+    LHighestfloor := TMapUtilRoutines.openbottom;
+    LLowestfloor := TMapUtilRoutines.lowfloor;
+    LThingtop := TMapCheck.Thing.z + TMapCheck.Thing.height;
+    if LFront.midsec >= 0 then
     begin
-      mid := @TSetupBaseRoutines.sectors[front.midsec];
-      rr := (mid.ceilingheight + mid.floorheight) div 2;
-      delta1 := abs(TMapCheck.Thing.z - rr);
-      delta2 := abs(thingtop - rr);
-      if (mid.floorheight < lowestceiling) and (delta1 >= delta2) then
-        lowestceiling := mid.floorheight;
-      if (mid.ceilingheight > highestfloor) and (delta1 < delta2) then
-        highestfloor := mid.ceilingheight
-      else if (mid.ceilingheight > lowestfloor) and (delta1 < delta2) then
-        lowestfloor := mid.ceilingheight;
+      LMid := @TSetupBaseRoutines.sectors[LFront.midsec];
+      LRr := (LMid.ceilingheight + LMid.floorheight) div 2;
+      LDelta1 := abs(TMapCheck.Thing.z - LRr);
+      LDelta2 := abs(LThingtop - LRr);
+      if (LMid.floorheight < LLowestceiling) and (LDelta1 >= LDelta2) then
+        LLowestceiling := LMid.floorheight;
+      if (LMid.ceilingheight > LHighestfloor) and (LDelta1 < LDelta2) then
+        LHighestfloor := LMid.ceilingheight
+      else if (LMid.ceilingheight > LLowestfloor) and (LDelta1 < LDelta2) then
+        LLowestfloor := LMid.ceilingheight;
     end;
-    if back.midsec >= 0 then
+    if LBack.midsec >= 0 then
     begin
-      mid := @TSetupBaseRoutines.sectors[back.midsec];
-      rr := (mid.ceilingheight + mid.floorheight) div 2;
-      delta1 := abs(TMapCheck.Thing.z - rr);
-      delta2 := abs(thingtop - rr);
-      if (mid.floorheight < lowestceiling) and (delta1 >= delta2) then
-        lowestceiling := mid.floorheight;
-      if (mid.ceilingheight > highestfloor) and (delta1 < delta2) then
-        highestfloor := mid.ceilingheight
-      else if (mid.ceilingheight > lowestfloor) and (delta1 < delta2) then
-        lowestfloor := mid.ceilingheight;
+      LMid := @TSetupBaseRoutines.sectors[LBack.midsec];
+      LRr := (LMid.ceilingheight + LMid.floorheight) div 2;
+      LDelta1 := abs(TMapCheck.Thing.z - LRr);
+      LDelta2 := abs(LThingtop - LRr);
+      if (LMid.floorheight < LLowestceiling) and (LDelta1 >= LDelta2) then
+        LLowestceiling := LMid.floorheight;
+      if (LMid.ceilingheight > LHighestfloor) and (LDelta1 < LDelta2) then
+        LHighestfloor := LMid.ceilingheight
+      else if (LMid.ceilingheight > LLowestfloor) and (LDelta1 < LDelta2) then
+        LLowestfloor := LMid.ceilingheight;
     end;
-    if highestfloor > TMapUtilRoutines.openbottom then
-      TMapUtilRoutines.openbottom := highestfloor;
-    if lowestceiling < TMapUtilRoutines.opentop then
-      TMapUtilRoutines.opentop := lowestceiling;
-    if lowestfloor > TMapUtilRoutines.lowfloor then
-      TMapUtilRoutines.lowfloor := lowestfloor;
+    if LHighestfloor > TMapUtilRoutines.openbottom then
+      TMapUtilRoutines.openbottom := LHighestfloor;
+    if LLowestceiling < TMapUtilRoutines.opentop then
+      TMapUtilRoutines.opentop := LLowestceiling;
+    if LLowestfloor > TMapUtilRoutines.lowfloor then
+      TMapUtilRoutines.lowfloor := LLowestfloor;
   end;
 
   TMapUtilRoutines.openrange := TMapUtilRoutines.opentop - TMapUtilRoutines.openbottom;
@@ -757,122 +757,122 @@ end;
 // JVAL: Slopes
 //
 //==============================================================================
-class procedure TMapUtilRoutines.P_LineOpeningTM(linedef: Pline_t; check3dfloor: boolean);
+class procedure TMapUtilRoutines.P_LineOpeningTM(ALinedef: Pline_t; ACheck3dfloor: boolean);
 var
-  front: Psector_t;
-  back: Psector_t;
-  mid: Psector_t;
-  lowestceiling: fixed_t;
-  highestfloor: fixed_t;
-  lowestfloor: fixed_t;
-  delta1, delta2, rr: fixed_t;
-  thingtop: fixed_t;
+  LFront: Psector_t;
+  LBack: Psector_t;
+  LMid: Psector_t;
+  LLowestceiling: fixed_t;
+  LHighestfloor: fixed_t;
+  LLowestfloor: fixed_t;
+  LDelta1, LDelta2, LRr: fixed_t;
+  LThingtop: fixed_t;
   // JVAL: Slopes
-  frontfloorheight: fixed_t;
-  frontceilingheight: fixed_t;
-  backfloorheight: fixed_t;
-  backceilingheight: fixed_t;
-  x, y: fixed_t;  // JVAL: Slopes
-  moside: integer;
-  picfloor3d: integer;
+  LFrontfloorheight: fixed_t;
+  LFrontceilingheight: fixed_t;
+  LBackfloorheight: fixed_t;
+  LBackceilingheight: fixed_t;
+  LX, LY: fixed_t;  // JVAL: Slopes
+  LMoside: integer;
+  LPicfloor3d: integer;
 begin
-  if linedef.sidenum[1] = -1 then
+  if ALinedef.sidenum[1] = -1 then
   begin
     // single sided line
     TMapUtilRoutines.openrange := 0;
     exit;
   end;
 
-  front := linedef.frontsector;
-  back := linedef.backsector;
+  LFront := ALinedef.frontsector;
+  LBack := ALinedef.backsector;
 
   // JVAL: Slopes
-  moside := P_PointOnLineSide(TMapCheck.Thing.x, TMapCheck.Thing.y, linedef);
+  LMoside := P_PointOnLineSide(TMapCheck.Thing.x, TMapCheck.Thing.y, ALinedef);
 
-  x := TMapCheck.Thing.x;
-  y := TMapCheck.Thing.y;
-  if moside = 0 then
+  LX := TMapCheck.Thing.x;
+  LY := TMapCheck.Thing.y;
+  if LMoside = 0 then
   begin
-    frontfloorheight := TSlopeRoutines.P_FloorHeight(front, x, y);
-    frontceilingheight := TSlopeRoutines.P_CeilingHeight(front, x, y);
-    backfloorheight := TSlopeRoutines.P_FloorHeight(back, TMapCheck.X, TMapCheck.Y);
-    backceilingheight := TSlopeRoutines.P_CeilingHeight(back, TMapCheck.X, TMapCheck.Y);
+    LFrontfloorheight := TSlopeRoutines.P_FloorHeight(LFront, LX, LY);
+    LFrontceilingheight := TSlopeRoutines.P_CeilingHeight(LFront, LX, LY);
+    LBackfloorheight := TSlopeRoutines.P_FloorHeight(LBack, TMapCheck.X, TMapCheck.Y);
+    LBackceilingheight := TSlopeRoutines.P_CeilingHeight(LBack, TMapCheck.X, TMapCheck.Y);
   end
   else
   begin
-    frontfloorheight := TSlopeRoutines.P_FloorHeight(front, TMapCheck.X, TMapCheck.Y);
-    frontceilingheight := TSlopeRoutines.P_CeilingHeight(front, TMapCheck.X, TMapCheck.Y);
-    backfloorheight := TSlopeRoutines.P_FloorHeight(back, x, y);
-    backceilingheight := TSlopeRoutines.P_CeilingHeight(back, x, y);
+    LFrontfloorheight := TSlopeRoutines.P_FloorHeight(LFront, TMapCheck.X, TMapCheck.Y);
+    LFrontceilingheight := TSlopeRoutines.P_CeilingHeight(LFront, TMapCheck.X, TMapCheck.Y);
+    LBackfloorheight := TSlopeRoutines.P_FloorHeight(LBack, LX, LY);
+    LBackceilingheight := TSlopeRoutines.P_CeilingHeight(LBack, LX, LY);
   end;
 
-  if frontceilingheight < backceilingheight then
-    TMapUtilRoutines.opentop := frontceilingheight + TMapBaseRoutines.P_SectorJumpOverhead(front)
+  if LFrontceilingheight < LBackceilingheight then
+    TMapUtilRoutines.opentop := LFrontceilingheight + TMapBaseRoutines.P_SectorJumpOverhead(LFront)
   else
-    TMapUtilRoutines.opentop := backceilingheight + TMapBaseRoutines.P_SectorJumpOverhead(back);
+    TMapUtilRoutines.opentop := LBackceilingheight + TMapBaseRoutines.P_SectorJumpOverhead(LBack);
 
-  if frontfloorheight > backfloorheight then
+  if LFrontfloorheight > LBackfloorheight then
   begin
-    TMapUtilRoutines.openbottom := frontfloorheight;
-    TMapUtilRoutines.lowfloor := backfloorheight;
-    TMapCheck.FloorPic := front.floorpic;
+    TMapUtilRoutines.openbottom := LFrontfloorheight;
+    TMapUtilRoutines.lowfloor := LBackfloorheight;
+    TMapCheck.FloorPic := LFront.floorpic;
   end
   else
   begin
-    TMapUtilRoutines.openbottom := backfloorheight;
-    TMapUtilRoutines.lowfloor := frontfloorheight;
-    TMapCheck.FloorPic := back.floorpic;
+    TMapUtilRoutines.openbottom := LBackfloorheight;
+    TMapUtilRoutines.lowfloor := LFrontfloorheight;
+    TMapCheck.FloorPic := LBack.floorpic;
   end;
 
   // JVAL: 3d Floors
-  if check3dfloor then
+  if ACheck3dfloor then
   begin
-    lowestceiling := TMapUtilRoutines.opentop;
-    highestfloor := TMapUtilRoutines.openbottom;
-    lowestfloor := TMapUtilRoutines.lowfloor;
-    thingtop := TMapCheck.Thing.z + TMapCheck.Thing.height;
-    picfloor3d := TMapCheck.FloorPic;
-    if front.midsec >= 0 then
+    LLowestceiling := TMapUtilRoutines.opentop;
+    LHighestfloor := TMapUtilRoutines.openbottom;
+    LLowestfloor := TMapUtilRoutines.lowfloor;
+    LThingtop := TMapCheck.Thing.z + TMapCheck.Thing.height;
+    LPicfloor3d := TMapCheck.FloorPic;
+    if LFront.midsec >= 0 then
     begin
-      mid := @TSetupBaseRoutines.sectors[front.midsec];
-      rr := (mid.ceilingheight + mid.floorheight) div 2;
-      delta1 := abs(TMapCheck.Thing.z - rr);
-      delta2 := abs(thingtop - rr);
-      if (mid.floorheight < lowestceiling) and (delta1 >= delta2) then
-        lowestceiling := mid.floorheight;
-      if (mid.ceilingheight > highestfloor) and (delta1 < delta2) then
+      LMid := @TSetupBaseRoutines.sectors[LFront.midsec];
+      LRr := (LMid.ceilingheight + LMid.floorheight) div 2;
+      LDelta1 := abs(TMapCheck.Thing.z - LRr);
+      LDelta2 := abs(LThingtop - LRr);
+      if (LMid.floorheight < LLowestceiling) and (LDelta1 >= LDelta2) then
+        LLowestceiling := LMid.floorheight;
+      if (LMid.ceilingheight > LHighestfloor) and (LDelta1 < LDelta2) then
       begin
-        highestfloor := mid.ceilingheight;
-        picfloor3d := mid.ceilingpic;
+        LHighestfloor := LMid.ceilingheight;
+        LPicfloor3d := LMid.ceilingpic;
       end
-      else if (mid.ceilingheight > lowestfloor) and (delta1 < delta2) then
-        lowestfloor := mid.ceilingheight;
+      else if (LMid.ceilingheight > LLowestfloor) and (LDelta1 < LDelta2) then
+        LLowestfloor := LMid.ceilingheight;
     end;
-    if back.midsec >= 0 then
+    if LBack.midsec >= 0 then
     begin
-      mid := @TSetupBaseRoutines.sectors[back.midsec];
-      rr := (mid.ceilingheight + mid.floorheight) div 2;
-      delta1 := abs(TMapCheck.Thing.z - rr);
-      delta2 := abs(thingtop - rr);
-      if (mid.floorheight < lowestceiling) and (delta1 >= delta2) then
-        lowestceiling := mid.floorheight;
-      if (mid.ceilingheight > highestfloor) and (delta1 < delta2) then
+      LMid := @TSetupBaseRoutines.sectors[LBack.midsec];
+      LRr := (LMid.ceilingheight + LMid.floorheight) div 2;
+      LDelta1 := abs(TMapCheck.Thing.z - LRr);
+      LDelta2 := abs(LThingtop - LRr);
+      if (LMid.floorheight < LLowestceiling) and (LDelta1 >= LDelta2) then
+        LLowestceiling := LMid.floorheight;
+      if (LMid.ceilingheight > LHighestfloor) and (LDelta1 < LDelta2) then
       begin
-        highestfloor := mid.ceilingheight;
-        picfloor3d := mid.ceilingpic;
+        LHighestfloor := LMid.ceilingheight;
+        LPicfloor3d := LMid.ceilingpic;
       end
-      else if (mid.ceilingheight > lowestfloor) and (delta1 < delta2) then
-        lowestfloor := mid.ceilingheight;
+      else if (LMid.ceilingheight > LLowestfloor) and (LDelta1 < LDelta2) then
+        LLowestfloor := LMid.ceilingheight;
     end;
-    if highestfloor > TMapUtilRoutines.openbottom then
+    if LHighestfloor > TMapUtilRoutines.openbottom then
     begin
-      TMapUtilRoutines.openbottom := highestfloor;
-      TMapCheck.FloorPic := picfloor3d;
+      TMapUtilRoutines.openbottom := LHighestfloor;
+      TMapCheck.FloorPic := LPicfloor3d;
     end;
-    if lowestceiling < TMapUtilRoutines.opentop then
-      TMapUtilRoutines.opentop := lowestceiling;
-    if lowestfloor > TMapUtilRoutines.lowfloor then
-      TMapUtilRoutines.lowfloor := lowestfloor;
+    if LLowestceiling < TMapUtilRoutines.opentop then
+      TMapUtilRoutines.opentop := LLowestceiling;
+    if LLowestfloor > TMapUtilRoutines.lowfloor then
+      TMapUtilRoutines.lowfloor := LLowestfloor;
   end;
 
   TMapUtilRoutines.openrange := TMapUtilRoutines.opentop - TMapUtilRoutines.openbottom;
@@ -889,26 +889,26 @@ end;
 // these structures need to be updated.
 //
 //==============================================================================
-class procedure TMapUtilRoutines.P_UnsetThingPosition(thing: Pmobj_t);
+class procedure TMapUtilRoutines.P_UnsetThingPosition(AThing: Pmobj_t);
 var
-  link: Pblocklinkitem_t;
+  LLink: Pblocklinkitem_t;
 {$IFDEF DOOM}
 //  i: integer;
-  blockx: integer;
-  blocky: integer;
+  LBlockx: integer;
+  LBlocky: integer;
 {$ENDIF}
 begin
-  if thing.flags and MF_NOSECTOR = 0 then
+  if AThing.flags and MF_NOSECTOR = 0 then
   begin
     // inert things don't need to be in blockmap?
     // unlink from subsector
-    if thing.snext <> nil then
-      thing.snext.sprev := thing.sprev;
+    if Assigned(AThing.snext) then
+      AThing.snext.sprev := AThing.sprev;
 
-    if thing.sprev <> nil then
-      thing.sprev.snext := thing.snext
+    if Assigned(AThing.sprev) then
+      AThing.sprev.snext := AThing.snext
     else
-      Psubsector_t(thing.subsector).sector.thinglist := thing.snext;
+      Psubsector_t(AThing.subsector).sector.thinglist := AThing.snext;
 {$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
 
     // phares 3/14/98
@@ -924,62 +924,62 @@ begin
     // If this Thing is being removed entirely, then the calling
     // routine will clear out the nodes in sector_list.
 
-    TSecnodeRoutines.sector_list := thing.touching_sectorlist;
-    thing.touching_sectorlist := nil; //to be restored by P_SetThingPosition
+    TSecnodeRoutines.sector_list := AThing.touching_sectorlist;
+    AThing.touching_sectorlist := nil; //to be restored by P_SetThingPosition
 
 {$ENDIF}
   end;
 
-  if thing.flags and MF_NOBLOCKMAP = 0 then
+  if AThing.flags and MF_NOBLOCKMAP = 0 then
   begin
     // inert things don't need to be in blockmap
     // unlink from block map
 {$IFDEF DOOM}
     if TGameRoutines.G_PlayingEngineVersion < VERSION110 then // JVAL: 20210130 - Vanilla demo compatibility
     begin
-      if thing.bnext <> nil then
-        thing.bnext.bprev := thing.bprev;
+      if Assigned(AThing.bnext) then
+        AThing.bnext.bprev := AThing.bprev;
 
-      if thing.bprev <> nil then
-        thing.bprev.bnext := thing.bnext
+      if Assigned(AThing.bprev) then
+        AThing.bprev.bnext := AThing.bnext
       else
       begin
         if TSetupBaseRoutines.internalblockmapformat then
         begin
-          blockx := TEngineMapBlockRoutines.MapBlockIntX(int64(thing.x) - int64(TSetupBaseRoutines.bmaporgx));
-          blocky := TEngineMapBlockRoutines.MapBlockIntY(int64(thing.y) - int64(TSetupBaseRoutines.bmaporgy));
+          LBlockx := TEngineMapBlockRoutines.MapBlockIntX(int64(AThing.x) - int64(TSetupBaseRoutines.bmaporgx));
+          LBlocky := TEngineMapBlockRoutines.MapBlockIntY(int64(AThing.y) - int64(TSetupBaseRoutines.bmaporgy));
         end
         else
         begin
-          blockx := TEngineMapBlockRoutines.MapBlockInt(thing.x - TSetupBaseRoutines.bmaporgx);
-          blocky := TEngineMapBlockRoutines.MapBlockInt(thing.y - TSetupBaseRoutines.bmaporgy);
+          LBlockx := TEngineMapBlockRoutines.MapBlockInt(AThing.x - TSetupBaseRoutines.bmaporgx);
+          LBlocky := TEngineMapBlockRoutines.MapBlockInt(AThing.y - TSetupBaseRoutines.bmaporgy);
         end;
 
-        if (blockx >= 0) and (blockx < TSetupBaseRoutines.bmapwidth) and (blocky >= 0) and
-          (blocky < TSetupBaseRoutines.bmapheight) then
-          TSetupBaseRoutines.vanillablocklinks[blocky * TSetupBaseRoutines.bmapwidth + blockx] := thing.bnext;
+        if (LBlockx >= 0) and (LBlockx < TSetupBaseRoutines.bmapwidth) and (LBlocky >= 0) and
+          (LBlocky < TSetupBaseRoutines.bmapheight) then
+          TSetupBaseRoutines.vanillablocklinks[LBlocky * TSetupBaseRoutines.bmapwidth + LBlockx] := AThing.bnext;
       end;
 
     end;
 
 {$ENDIF}
-    if (thing.bpos >= 0) and (thing.bpos < TSetupBaseRoutines.bmapsize) then
+    if (AThing.bpos >= 0) and (AThing.bpos < TSetupBaseRoutines.bmapsize) then
     begin
-      link := @TSetupBaseRoutines.blocklinks[thing.bpos];
-      dec(link.size);
-      if link.size = 0 then
+      LLink := @TSetupBaseRoutines.blocklinks[AThing.bpos];
+      dec(LLink.size);
+      if LLink.size = 0 then
       begin
-        TZoneRoutines.Z_Free(link.links);
-        link.links := nil;
-        link.realsize := 0;
+        TZoneRoutines.Z_Free(LLink.links);
+        LLink.links := nil;
+        LLink.realsize := 0;
       end
       else
       begin
-        link.links[thing.bidx] := link.links[link.size];
-        link.links[thing.bidx].bidx := thing.bidx;
+        LLink.links[AThing.bidx] := LLink.links[LLink.size];
+        LLink.links[AThing.bidx].bidx := AThing.bidx;
       end;
-      thing.bpos := -1;
-      thing.bidx := -1;
+      AThing.bpos := -1;
+      AThing.bidx := -1;
     end;
   end;
 end;
@@ -992,33 +992,33 @@ end;
 // Sets thing->subsector properly
 //
 //==============================================================================
-class procedure TMapUtilRoutines.P_SetThingPosition(thing: Pmobj_t);
+class procedure TMapUtilRoutines.P_SetThingPosition(AThing: Pmobj_t);
 var
-  ss: Psubsector_t;
-  sec: Psector_t;
-  blockx: integer;
-  blocky: integer;
-  link: Pblocklinkitem_t;
+  LSs: Psubsector_t;
+  LSec: Psector_t;
+  LBlockx: integer;
+  LBlocky: integer;
+  LLink: Pblocklinkitem_t;
 {$IFDEF DOOM}
-  mlink: ^Pmobj_t;
+  LMlink: ^Pmobj_t;
 {$ENDIF}
 begin
   // link into subsector
-  ss := TRendererMain.R_PointInSubsector(thing.x, thing.y);
-  thing.subsector := ss;
+  LSs := TRendererMain.R_PointInSubsector(AThing.x, AThing.y);
+  AThing.subsector := LSs;
 
-  if thing.flags and MF_NOSECTOR = 0 then
+  if AThing.flags and MF_NOSECTOR = 0 then
   begin
     // invisible things don't go into the sector links
-    sec := ss.sector;
+    LSec := LSs.sector;
 
-    thing.sprev := nil;
-    thing.snext := sec.thinglist;
+    AThing.sprev := nil;
+    AThing.snext := LSec.thinglist;
 
-    if sec.thinglist <> nil then
-      sec.thinglist.sprev := thing;
+    if Assigned(LSec.thinglist) then
+      LSec.thinglist.sprev := AThing;
 
-    sec.thinglist := thing;
+    LSec.thinglist := AThing;
 {$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
 
     // phares 3/16/98
@@ -1034,26 +1034,26 @@ begin
     // at sector_t->touching_thinglist) are broken. When a node is
     // added, new sector links are created.
 
-    TSecnodeRoutines.P_CreateSecNodeList(thing, thing.x, thing.y);
-    thing.touching_sectorlist := TSecnodeRoutines.sector_list; // Attach to Thing's mobj_t
+    TSecnodeRoutines.P_CreateSecNodeList(AThing, AThing.x, AThing.y);
+    AThing.touching_sectorlist := TSecnodeRoutines.sector_list; // Attach to Thing's mobj_t
     TSecnodeRoutines.sector_list := nil; // clear for next time
 
 {$ENDIF}
   end;
 
   // link into blockmap
-  if thing.flags and MF_NOBLOCKMAP = 0 then
+  if AThing.flags and MF_NOBLOCKMAP = 0 then
   begin
     // inert things don't need to be in blockmap
     if TSetupBaseRoutines.internalblockmapformat then
     begin
-      blockx := TEngineMapBlockRoutines.MapBlockIntX(int64(thing.x) - int64(TSetupBaseRoutines.bmaporgx));
-      blocky := TEngineMapBlockRoutines.MapBlockIntY(int64(thing.y) - int64(TSetupBaseRoutines.bmaporgy));
+      LBlockx := TEngineMapBlockRoutines.MapBlockIntX(int64(AThing.x) - int64(TSetupBaseRoutines.bmaporgx));
+      LBlocky := TEngineMapBlockRoutines.MapBlockIntY(int64(AThing.y) - int64(TSetupBaseRoutines.bmaporgy));
     end
     else
     begin
-      blockx := TEngineMapBlockRoutines.MapBlockInt(thing.x - TSetupBaseRoutines.bmaporgx);
-      blocky := TEngineMapBlockRoutines.MapBlockInt(thing.y - TSetupBaseRoutines.bmaporgy);
+      LBlockx := TEngineMapBlockRoutines.MapBlockInt(AThing.x - TSetupBaseRoutines.bmaporgx);
+      LBlocky := TEngineMapBlockRoutines.MapBlockInt(AThing.y - TSetupBaseRoutines.bmaporgy);
     end;
 {$IFDEF DOOM}
 
@@ -1061,50 +1061,50 @@ begin
     if TGameRoutines.G_PlayingEngineVersion < VERSION110 then // JVAL: 20210130 - Vanilla demo compatibility
     begin
       // inert things don't need to be in blockmap
-      if (blockx >= 0) and (blockx < TSetupBaseRoutines.bmapwidth) and (blocky >= 0) and
-        (blocky < TSetupBaseRoutines.bmapheight) then
+      if (LBlockx >= 0) and (LBlockx < TSetupBaseRoutines.bmapwidth) and (LBlocky >= 0) and
+        (LBlocky < TSetupBaseRoutines.bmapheight) then
       begin
-        mlink := @TSetupBaseRoutines.vanillablocklinks[blocky * TSetupBaseRoutines.bmapwidth + blockx];
-        thing.bprev := nil;
-        thing.bnext := mlink^;
-        if mlink^ <> nil then
-          (mlink^).bprev := thing;
+        LMlink := @TSetupBaseRoutines.vanillablocklinks[LBlocky * TSetupBaseRoutines.bmapwidth + LBlockx];
+        AThing.bprev := nil;
+        AThing.bnext := LMlink^;
+        if Assigned(LMlink^) then
+          (LMlink^).bprev := AThing;
 
-        mlink^ := thing;
+        LMlink^ := AThing;
       end
       else
       begin
         // thing is off the map
-        thing.bnext := nil;
-        thing.bprev := nil;
+        AThing.bnext := nil;
+        AThing.bprev := nil;
       end;
     end;
 
 {$ENDIF}
-    if (blockx >= 0) and (blockx < TSetupBaseRoutines.bmapwidth) and
-       (blocky >= 0) and (blocky < TSetupBaseRoutines.bmapheight) then
+    if (LBlockx >= 0) and (LBlockx < TSetupBaseRoutines.bmapwidth) and
+       (LBlocky >= 0) and (LBlocky < TSetupBaseRoutines.bmapheight) then
     begin
-      thing.bpos := blocky * TSetupBaseRoutines.bmapwidth + blockx;
-      link := @TSetupBaseRoutines.blocklinks[thing.bpos];
-      if link.size >= link.realsize then
+      AThing.bpos := LBlocky * TSetupBaseRoutines.bmapwidth + LBlockx;
+      LLink := @TSetupBaseRoutines.blocklinks[AThing.bpos];
+      if LLink.size >= LLink.realsize then
       begin
-        link.links := TZoneRoutines.Z_Realloc(link.links, SizeOf(Pmobj_t) * (link.size + 8), PU_LEVEL, nil);
-        link.realsize := link.size + 8;
+        LLink.links := TZoneRoutines.Z_Realloc(LLink.links, SizeOf(Pmobj_t) * (LLink.size + 8), PU_LEVEL, nil);
+        LLink.realsize := LLink.size + 8;
       end;
-      link.links[link.size] := thing;
-      thing.bidx := link.size;
-      inc(link.size);
+      LLink.links[LLink.size] := AThing;
+      AThing.bidx := LLink.size;
+      inc(LLink.size);
     end
     else
     begin
-      thing.bpos := -1;
-      thing.bidx := -1;
+      AThing.bpos := -1;
+      AThing.bidx := -1;
     end;
   end
   else
   begin
-    thing.bpos := -1;
-    thing.bidx := -1;
+    AThing.bpos := -1;
+    AThing.bidx := -1;
   end;
 end;
 
@@ -1129,69 +1129,69 @@ end;
 {$ENDIF}
 //
 //==============================================================================
-class function TMapUtilRoutines.P_BlockLinesIterator(x, y: integer; func: ltraverser_t): boolean;
+class function TMapUtilRoutines.P_BlockLinesIterator(AX, AY: integer; AFunc: ltraverser_t): boolean;
 var
-  offset: PInteger;
-  ld: Pline_t;
-  polyLink: Ppolyblock_t;
-  tempSeg: PPseg_t;
-  i: integer;
+  LOffset: PInteger;
+  LLd: Pline_t;
+  LPolyLink: Ppolyblock_t;
+  LTempSeg: PPseg_t;
+  LI: integer;
 begin
-  if (x < 0) or (y < 0) or (x >= TSetupBaseRoutines.bmapwidth) or (y >= TSetupBaseRoutines.bmapheight) then
+  if (AX < 0) or (AY < 0) or (AX >= TSetupBaseRoutines.bmapwidth) or (AY >= TSetupBaseRoutines.bmapheight) then
   begin
     result := true;
     exit;
   end;
 
-  if TPolyobjRoutines.PolyBlockMap <> nil then
+  if Assigned(TPolyobjRoutines.PolyBlockMap) then
   begin
-    polyLink := TPolyobjRoutines.PolyBlockMap[y * TSetupBaseRoutines.bmapwidth + x];
-    while polyLink <> nil do
+    LPolyLink := TPolyobjRoutines.PolyBlockMap[AY * TSetupBaseRoutines.bmapwidth + AX];
+    while Assigned(LPolyLink) do
     begin
-      if polyLink.polyobj <> nil then
+      if Assigned(LPolyLink.polyobj) then
       begin
-        if polyLink.polyobj.validcount <> TRendererMain.validcount then
+        if LPolyLink.polyobj.validcount <> TRendererMain.validcount then
         begin
-          polyLink.polyobj.validcount := TRendererMain.validcount;
-          tempSeg := polyLink.polyobj.segs;
-          for i := 0 to polyLink.polyobj.numsegs - 1 do
+          LPolyLink.polyobj.validcount := TRendererMain.validcount;
+          LTempSeg := LPolyLink.polyobj.segs;
+          for LI := 0 to LPolyLink.polyobj.numsegs - 1 do
           begin
-            if not tempSeg^.miniseg then
-            if tempSeg^.linedef.validcount <> TRendererMain.validcount then
+            if not LTempSeg^.miniseg then
+            if LTempSeg^.linedef.validcount <> TRendererMain.validcount then
             begin
-              tempSeg^.linedef.validcount := TRendererMain.validcount;
-              if not func(tempSeg^.linedef) then
+              LTempSeg^.linedef.validcount := TRendererMain.validcount;
+              if not AFunc(LTempSeg^.linedef) then
               begin
                 result := false;
                 exit;
               end;
             end;
-            inc(tempSeg);
+            inc(LTempSeg);
           end;
         end;
       end;
-      polyLink := polyLink.next;
+      LPolyLink := LPolyLink.next;
     end;
   end;
 
-  offset := @TSetupBaseRoutines.blockmaplump[TSetupBaseRoutines.blockmap[y * TSetupBaseRoutines.bmapwidth + x]];
+  LOffset := @TSetupBaseRoutines.blockmaplump[TSetupBaseRoutines.blockmap[AY * TSetupBaseRoutines.bmapwidth + AX]];
 
-  while offset^ <> - 1 do
+  while LOffset^ <> - 1 do
   begin
-    ld := @TSetupBaseRoutines.lines[offset^];
-    inc(offset);
+    LLd := @TSetupBaseRoutines.lines[LOffset^];
+    inc(LOffset);
 {$IFDEF STRIFE}
 
     // [STRIFE]: set blockingline (see P_XYMovement @ p_mobj.c)
-    TMapRoutines.blockingline := ld;
+    TMapRoutines.blockingline := LLd;
 
 {$ENDIF}
-    if ld.validcount = TRendererMain.validcount then
+    if LLd.validcount = TRendererMain.validcount then
       continue; // line has already been checked
 
-    ld.validcount := TRendererMain.validcount;
+    LLd.validcount := TRendererMain.validcount;
 
-    if not func(ld) then
+    if not AFunc(LLd) then
     begin
       result := false;
       exit;
@@ -1225,7 +1225,7 @@ begin
   begin
     mobj := TSetupBaseRoutines.vanillablocklinks[y * TSetupBaseRoutines.bmapwidth + x];
 
-    while mobj <> nil do
+    while Assigned(mobj) do
 {$ELSE}
   link := @TSetupBaseRoutines.blocklinks[y * TSetupBaseRoutines.bmapwidth + x];
   for i := 0 to link.size - 1 do
@@ -1302,55 +1302,55 @@ end;
 // Returns true if earlyout and a solid line hit.
 //
 //==============================================================================
-class function TMapUtilLocalRoutines.PIT_AddLineIntercepts(ld: Pline_t): boolean;
+class function TMapUtilLocalRoutines.PIT_AddLineIntercepts(ALd: Pline_t): boolean;
 var
-  s1: integer;
-  s2: integer;
-  frac: fixed_t;
-  dl: divline_t;
-  pinrc: Pintercept_t;
+  LS1: integer;
+  LS2: integer;
+  LFrac: fixed_t;
+  LDl: divline_t;
+  LPinrc: Pintercept_t;
 begin
   // avoid precision problems with two routines
   if (TMapUtilRoutines.trace.dx > FRACUNIT * 16) or (TMapUtilRoutines.trace.dy > FRACUNIT * 16) or
      (TMapUtilRoutines.trace.dx < -FRACUNIT * 16) or (TMapUtilRoutines.trace.dy < -FRACUNIT * 16) then
   begin
-    s1 := TMapUtilRoutines.P_PointOnDivlineSide(ld.v1.x, ld.v1.y, @TMapUtilRoutines.trace);
-    s2 := TMapUtilRoutines.P_PointOnDivlineSide(ld.v2.x, ld.v2.y, @TMapUtilRoutines.trace);
+    LS1 := TMapUtilRoutines.P_PointOnDivlineSide(ALd.v1.x, ALd.v1.y, @TMapUtilRoutines.trace);
+    LS2 := TMapUtilRoutines.P_PointOnDivlineSide(ALd.v2.x, ALd.v2.y, @TMapUtilRoutines.trace);
   end
   else
   begin
-    s1 := TMapUtilRoutines.P_PointOnLineSide(TMapUtilRoutines.trace.x, TMapUtilRoutines.trace.y, ld);
-    s2 := TMapUtilRoutines.P_PointOnLineSide(TMapUtilRoutines.trace.x + TMapUtilRoutines.trace.dx, TMapUtilRoutines.trace.y + TMapUtilRoutines.trace.dy, ld);
+    LS1 := TMapUtilRoutines.P_PointOnLineSide(TMapUtilRoutines.trace.x, TMapUtilRoutines.trace.y, ALd);
+    LS2 := TMapUtilRoutines.P_PointOnLineSide(TMapUtilRoutines.trace.x + TMapUtilRoutines.trace.dx, TMapUtilRoutines.trace.y + TMapUtilRoutines.trace.dy, ALd);
   end;
 
-  if s1 = s2 then
+  if LS1 = LS2 then
   begin
     result := true; // line isn't crossed
     exit;
   end;
 
   // hit the line
-  TMapUtilRoutines.P_MakeDivline(ld, @dl);
-  frac := TMapUtilRoutines.P_InterceptVector(@TMapUtilRoutines.trace, @dl);
+  TMapUtilRoutines.P_MakeDivline(ALd, @LDl);
+  LFrac := TMapUtilRoutines.P_InterceptVector(@TMapUtilRoutines.trace, @LDl);
 
-  if frac < 0 then
+  if LFrac < 0 then
   begin
     result := true; // behind source
     exit;
   end;
 
   // try to early out the check
-  if TMapUtilLocalRoutines.earlyout and (frac < FRACUNIT) and (ld.backsector = nil) then
+  if TMapUtilLocalRoutines.earlyout and (LFrac < FRACUNIT) and (not Assigned(ALd.backsector)) then
   begin
     result := false; // stop checking
     exit;
   end;
 
   TMapUtilRoutines.P_GrowIntercepts;
-  pinrc := @TMapUtilRoutines.intercepts[TMapUtilRoutines.intercept_p];
-  pinrc.frac := frac;
-  pinrc.isaline := true;
-  pinrc.d.line := ld;
+  LPinrc := @TMapUtilRoutines.intercepts[TMapUtilRoutines.intercept_p];
+  LPinrc.frac := LFrac;
+  LPinrc.isaline := true;
+  LPinrc.d.line := ALd;
   inc(TMapUtilRoutines.intercept_p);
 
   result := true; // continue
@@ -1361,66 +1361,66 @@ end;
 // PIT_AddThingIntercepts
 //
 //==============================================================================
-class function TMapUtilLocalRoutines.PIT_AddThingIntercepts(thing: Pmobj_t): boolean;
+class function TMapUtilLocalRoutines.PIT_AddThingIntercepts(AThing: Pmobj_t): boolean;
 var
-  x1: fixed_t;
-  y1: fixed_t;
-  x2: fixed_t;
-  y2: fixed_t;
-  s1: integer;
-  s2: integer;
-  tracepositive: boolean;
-  dl: divline_t;
-  frac: fixed_t;
-  pinrc: Pintercept_t;
-  r: integer;
+  LX1: fixed_t;
+  LY1: fixed_t;
+  LX2: fixed_t;
+  LY2: fixed_t;
+  LS1: integer;
+  LS2: integer;
+  LTracepositive: boolean;
+  LDl: divline_t;
+  LFrac: fixed_t;
+  LPinrc: Pintercept_t;
+  LR: integer;
 begin
-  tracepositive := (TMapUtilRoutines.trace.dx xor TMapUtilRoutines.trace.dy) > 0;
+  LTracepositive := (TMapUtilRoutines.trace.dx xor TMapUtilRoutines.trace.dy) > 0;
 
   // check a corner to corner crossection for hit
-  r := thing.radius;
-  if tracepositive then
+  LR := AThing.radius;
+  if LTracepositive then
   begin
-    x1 := thing.x - r;
-    y1 := thing.y + r;
-    x2 := thing.x + r;
-    y2 := thing.y - r;
+    LX1 := AThing.x - LR;
+    LY1 := AThing.y + LR;
+    LX2 := AThing.x + LR;
+    LY2 := AThing.y - LR;
   end
   else
   begin
-    x1 := thing.x - r;
-    y1 := thing.y - r;
-    x2 := thing.x + r;
-    y2 := thing.y + r;
+    LX1 := AThing.x - LR;
+    LY1 := AThing.y - LR;
+    LX2 := AThing.x + LR;
+    LY2 := AThing.y + LR;
   end;
 
-  s1 := TMapUtilRoutines.P_PointOnDivlineSide(x1, y1, @TMapUtilRoutines.trace);
-  s2 := TMapUtilRoutines.P_PointOnDivlineSide(x2, y2, @TMapUtilRoutines.trace);
+  LS1 := TMapUtilRoutines.P_PointOnDivlineSide(LX1, LY1, @TMapUtilRoutines.trace);
+  LS2 := TMapUtilRoutines.P_PointOnDivlineSide(LX2, LY2, @TMapUtilRoutines.trace);
 
-  if s1 = s2 then
+  if LS1 = LS2 then
   begin
     result := true; // line isn't crossed
     exit;
   end;
 
-  dl.x := x1;
-  dl.y := y1;
-  dl.dx := x2 - x1;
-  dl.dy := y2 - y1;
+  LDl.x := LX1;
+  LDl.y := LY1;
+  LDl.dx := LX2 - LX1;
+  LDl.dy := LY2 - LY1;
 
-  frac := TMapUtilRoutines.P_InterceptVector(@TMapUtilRoutines.trace, @dl);
+  LFrac := TMapUtilRoutines.P_InterceptVector(@TMapUtilRoutines.trace, @LDl);
 
-  if frac < 0 then
+  if LFrac < 0 then
   begin
     result := true; // behind source
     exit;
   end;
 
   TMapUtilRoutines.P_GrowIntercepts;
-  pinrc := @TMapUtilRoutines.intercepts[TMapUtilRoutines.intercept_p];
-  pinrc.frac := frac;
-  pinrc.isaline := false;
-  pinrc.d.thing := thing;
+  LPinrc := @TMapUtilRoutines.intercepts[TMapUtilRoutines.intercept_p];
+  LPinrc.frac := LFrac;
+  LPinrc.isaline := false;
+  LPinrc.d.thing := AThing;
   inc(TMapUtilRoutines.intercept_p);
 
   result := true; // keep going
@@ -1433,40 +1433,40 @@ end;
 // for all lines.
 //
 //==============================================================================
-class function TMapUtilLocalRoutines.P_TraverseIntercepts(func: traverser_t; maxfrac: fixed_t): boolean;
+class function TMapUtilLocalRoutines.P_TraverseIntercepts(AFunc: traverser_t; AMaxfrac: fixed_t): boolean;
 var
-  i: integer;
-  dist: fixed_t;
-  scan: integer;
-  _in: Pintercept_t;
+  LI: integer;
+  LDist: fixed_t;
+  LScan: integer;
+  L_in: Pintercept_t;
 begin
-  _in := nil; // shut up compiler warning
+  L_in := nil; // shut up compiler warning
 
-  for i := 0 to TMapUtilRoutines.intercept_p - 1 do
+  for LI := 0 to TMapUtilRoutines.intercept_p - 1 do
   begin
-    dist := MAXINT;
+    LDist := MAXINT;
 
-    for scan := 0 to TMapUtilRoutines.intercept_p - 1 do
+    for LScan := 0 to TMapUtilRoutines.intercept_p - 1 do
     begin
-      if TMapUtilRoutines.intercepts[scan].frac < dist then
+      if TMapUtilRoutines.intercepts[LScan].frac < LDist then
       begin
-        dist := TMapUtilRoutines.intercepts[scan].frac;
-        _in := @TMapUtilRoutines.intercepts[scan];
+        LDist := TMapUtilRoutines.intercepts[LScan].frac;
+        L_in := @TMapUtilRoutines.intercepts[LScan];
       end;
     end;
 
-    if dist > maxfrac then
+    if LDist > AMaxfrac then
     begin
       result := true; // checked everything in range
       exit;
     end;
 
-    if not func(_in) then
+    if not AFunc(L_in) then
     begin
       result := false; // don't bother going farther
       exit;
     end;
-    _in.frac := MAXINT;
+    L_in.frac := MAXINT;
   end;
 
   result := true; // everything was traversed
@@ -1482,135 +1482,135 @@ end;
 // for all lines.
 //
 //==============================================================================
-class function TMapUtilLocalRoutines.P_PathTraverse32(x1, y1, x2, y2: fixed_t; flags: integer;
-  trav: traverser_t): boolean;
+class function TMapUtilLocalRoutines.P_PathTraverse32(AX1, AY1, AX2, AY2: fixed_t; AFlags: integer;
+  ATrav: traverser_t): boolean;
 var
-  xt1: fixed_t;
-  yt1: fixed_t;
-  xt2: fixed_t;
-  yt2: fixed_t;
-  xstep: fixed_t;
-  ystep: fixed_t;
-  partial: fixed_t;
-  xintercept: fixed_t;
-  yintercept: fixed_t;
-  mapx: integer;
-  mapy: integer;
-  mapxstep: integer;
-  mapystep: integer;
-  count: integer;
+  LXt1: fixed_t;
+  LYt1: fixed_t;
+  LXt2: fixed_t;
+  LYt2: fixed_t;
+  LXstep: fixed_t;
+  LYstep: fixed_t;
+  LPartial: fixed_t;
+  LXintercept: fixed_t;
+  LYintercept: fixed_t;
+  LMapx: integer;
+  LMapy: integer;
+  LMapxstep: integer;
+  LMapystep: integer;
+  LCount: integer;
 begin
-  TMapUtilLocalRoutines.earlyout := flags and PT_EARLYOUT <> 0;
+  TMapUtilLocalRoutines.earlyout := AFlags and PT_EARLYOUT <> 0;
 
   inc(TRendererMain.validcount);
   TMapUtilRoutines.intercept_p := 0;
 
-  if (x1 - TSetupBaseRoutines.bmaporgx) and (MAPBLOCKSIZE - 1) = 0 then
-    x1 := x1 + FRACUNIT; // don't side exactly on a line
+  if (AX1 - TSetupBaseRoutines.bmaporgx) and (MAPBLOCKSIZE - 1) = 0 then
+    AX1 := AX1 + FRACUNIT; // don't side exactly on a line
 
-  if (y1 - TSetupBaseRoutines.bmaporgy) and (MAPBLOCKSIZE - 1) = 0 then
-    y1 := y1 + FRACUNIT; // don't side exactly on a line
+  if (AY1 - TSetupBaseRoutines.bmaporgy) and (MAPBLOCKSIZE - 1) = 0 then
+    AY1 := AY1 + FRACUNIT; // don't side exactly on a line
 
-  TMapUtilRoutines.trace.x := x1;
-  TMapUtilRoutines.trace.y := y1;
-  TMapUtilRoutines.trace.dx := x2 - x1;
-  TMapUtilRoutines.trace.dy := y2 - y1;
+  TMapUtilRoutines.trace.x := AX1;
+  TMapUtilRoutines.trace.y := AY1;
+  TMapUtilRoutines.trace.dx := AX2 - AX1;
+  TMapUtilRoutines.trace.dy := AY2 - AY1;
 
-  x1 := x1 - TSetupBaseRoutines.bmaporgx;
-  y1 := y1 - TSetupBaseRoutines.bmaporgy;
-  xt1 := TEngineMapBlockRoutines.MapBlockInt(x1);
-  yt1 := TEngineMapBlockRoutines.MapBlockInt(y1);
+  AX1 := AX1 - TSetupBaseRoutines.bmaporgx;
+  AY1 := AY1 - TSetupBaseRoutines.bmaporgy;
+  LXt1 := TEngineMapBlockRoutines.MapBlockInt(AX1);
+  LYt1 := TEngineMapBlockRoutines.MapBlockInt(AY1);
 
-  x2 := x2 - TSetupBaseRoutines.bmaporgx;
-  y2 := y2 - TSetupBaseRoutines.bmaporgy;
-  xt2 := TEngineMapBlockRoutines.MapBlockInt(x2);
-  yt2 := TEngineMapBlockRoutines.MapBlockInt(y2);
+  AX2 := AX2 - TSetupBaseRoutines.bmaporgx;
+  AY2 := AY2 - TSetupBaseRoutines.bmaporgy;
+  LXt2 := TEngineMapBlockRoutines.MapBlockInt(AX2);
+  LYt2 := TEngineMapBlockRoutines.MapBlockInt(AY2);
 
-  if xt2 > xt1 then
+  if LXt2 > LXt1 then
   begin
-    mapxstep := 1;
-    partial := FRACUNIT - (TEngineMapBlockRoutines.MapToFrac(x1) and (FRACUNIT - 1));
-    ystep := TEngineFixedRoutines.FixedDiv(y2 - y1, abs(x2 - x1));
+    LMapxstep := 1;
+    LPartial := FRACUNIT - (TEngineMapBlockRoutines.MapToFrac(AX1) and (FRACUNIT - 1));
+    LYstep := TEngineFixedRoutines.FixedDiv(AY2 - AY1, abs(AX2 - AX1));
   end
-  else if xt2 < xt1 then
+  else if LXt2 < LXt1 then
   begin
-    mapxstep := -1;
-    partial := TEngineMapBlockRoutines.MapToFrac(x1) and (FRACUNIT - 1);
-    ystep := TEngineFixedRoutines.FixedDiv(y2 - y1, abs(x2 - x1));
-  end
-  else
-  begin
-    mapxstep := 0;
-    partial := FRACUNIT;
-    ystep := 256 * FRACUNIT;
-  end;
-
-  yintercept := TEngineMapBlockRoutines.MapToFrac(y1) + TEngineFixedRoutines.FixedMul(partial, ystep);
-
-  if yt2 > yt1 then
-  begin
-    mapystep := 1;
-    partial := FRACUNIT - (TEngineMapBlockRoutines.MapToFrac(y1) and (FRACUNIT - 1));
-    xstep := TEngineFixedRoutines.FixedDiv(x2 - x1, abs(y2 - y1));
-  end
-  else if yt2 < yt1 then
-  begin
-    mapystep := -1;
-    partial := TEngineMapBlockRoutines.MapToFrac(y1) and (FRACUNIT - 1);
-    xstep := TEngineFixedRoutines.FixedDiv(x2 - x1, abs(y2 - y1));
+    LMapxstep := -1;
+    LPartial := TEngineMapBlockRoutines.MapToFrac(AX1) and (FRACUNIT - 1);
+    LYstep := TEngineFixedRoutines.FixedDiv(AY2 - AY1, abs(AX2 - AX1));
   end
   else
   begin
-    mapystep := 0;
-    partial := FRACUNIT;
-    xstep := 256 * FRACUNIT;
+    LMapxstep := 0;
+    LPartial := FRACUNIT;
+    LYstep := 256 * FRACUNIT;
   end;
 
-  xintercept := TEngineMapBlockRoutines.MapToFrac(x1) + TEngineFixedRoutines.FixedMul(partial, xstep);
+  LYintercept := TEngineMapBlockRoutines.MapToFrac(AY1) + TEngineFixedRoutines.FixedMul(LPartial, LYstep);
+
+  if LYt2 > LYt1 then
+  begin
+    LMapystep := 1;
+    LPartial := FRACUNIT - (TEngineMapBlockRoutines.MapToFrac(AY1) and (FRACUNIT - 1));
+    LXstep := TEngineFixedRoutines.FixedDiv(AX2 - AX1, abs(AY2 - AY1));
+  end
+  else if LYt2 < LYt1 then
+  begin
+    LMapystep := -1;
+    LPartial := TEngineMapBlockRoutines.MapToFrac(AY1) and (FRACUNIT - 1);
+    LXstep := TEngineFixedRoutines.FixedDiv(AX2 - AX1, abs(AY2 - AY1));
+  end
+  else
+  begin
+    LMapystep := 0;
+    LPartial := FRACUNIT;
+    LXstep := 256 * FRACUNIT;
+  end;
+
+  LXintercept := TEngineMapBlockRoutines.MapToFrac(AX1) + TEngineFixedRoutines.FixedMul(LPartial, LXstep);
 
   // Step through map blocks.
   // Count is present to prevent a round off error
   // from skipping the break.
-  mapx := xt1;
-  mapy := yt1;
+  LMapx := LXt1;
+  LMapy := LYt1;
 
-  for count := 0 to 63 do
+  for LCount := 0 to 63 do
   begin
-    if flags and PT_ADDLINES <> 0 then
+    if AFlags and PT_ADDLINES <> 0 then
     begin
-      if not TMapUtilRoutines.P_BlockLinesIterator(mapx, mapy, PIT_AddLineIntercepts) then
+      if not TMapUtilRoutines.P_BlockLinesIterator(LMapx, LMapy, PIT_AddLineIntercepts) then
       begin
         result := false; // early out
         exit;
       end;
     end;
 
-    if flags and PT_ADDTHINGS <> 0 then
+    if AFlags and PT_ADDTHINGS <> 0 then
     begin
-      if not TMapUtilRoutines.P_BlockThingsIterator(mapx, mapy, PIT_AddThingIntercepts) then
+      if not TMapUtilRoutines.P_BlockThingsIterator(LMapx, LMapy, PIT_AddThingIntercepts) then
       begin
         result := false;// early out
         exit;
       end;
     end;
 
-    if (mapx = xt2) and (mapy = yt2) then
+    if (LMapx = LXt2) and (LMapy = LYt2) then
       break;
 
-    if TEngineFixedRoutines.FixedInt(yintercept) = mapy then
+    if TEngineFixedRoutines.FixedInt(LYintercept) = LMapy then
     begin
-      yintercept := yintercept + ystep;
-      mapx := mapx + mapxstep;
+      LYintercept := LYintercept + LYstep;
+      LMapx := LMapx + LMapxstep;
     end
-    else if TEngineFixedRoutines.FixedInt(xintercept) = mapx then
+    else if TEngineFixedRoutines.FixedInt(LXintercept) = LMapx then
     begin
-      xintercept := xintercept + xstep;
-      mapy := mapy + mapystep;
+      LXintercept := LXintercept + LXstep;
+      LMapy := LMapy + LMapystep;
     end;
   end;
 
   // go through the sorted list
-  result := P_TraverseIntercepts(trav, FRACUNIT);
+  result := P_TraverseIntercepts(ATrav, FRACUNIT);
 end;
 
 //==============================================================================
@@ -1618,146 +1618,146 @@ end;
 // P_PathTraverse64
 //
 //==============================================================================
-class function TMapUtilLocalRoutines.P_PathTraverse64(x1, y1, x2, y2: fixed_t; flags: integer;
-  trav: traverser_t): boolean;
+class function TMapUtilLocalRoutines.P_PathTraverse64(AX1, AY1, AX2, AY2: fixed_t; AFlags: integer;
+  ATrav: traverser_t): boolean;
 var
-  _x1, _x2, _y1, _y2: int64;
-  xt1: fixed_t;
-  yt1: fixed_t;
-  xt2: fixed_t;
-  yt2: fixed_t;
-  xstep: fixed_t;
-  ystep: fixed_t;
-  partial: fixed_t;
-  xintercept: fixed_t;
-  yintercept: fixed_t;
-  mapx: integer;
-  mapx1: integer;
-  mapy: integer;
-  mapy1: integer;
-  mapxstep: integer;
-  mapystep: integer;
-  count: integer;
+  L_x1, L_x2, L_y1, L_y2: int64;
+  LXt1: fixed_t;
+  LYt1: fixed_t;
+  LXt2: fixed_t;
+  LYt2: fixed_t;
+  LXstep: fixed_t;
+  LYstep: fixed_t;
+  LPartial: fixed_t;
+  LXintercept: fixed_t;
+  LYintercept: fixed_t;
+  LMapx: integer;
+  LMapx1: integer;
+  LMapy: integer;
+  LMapy1: integer;
+  LMapxstep: integer;
+  LMapystep: integer;
+  LCount: integer;
 begin
-  TMapUtilLocalRoutines.earlyout := flags and PT_EARLYOUT <> 0;
+  TMapUtilLocalRoutines.earlyout := AFlags and PT_EARLYOUT <> 0;
 
   inc(TRendererMain.validcount);
   TMapUtilRoutines.intercept_p := 0;
 
-  if (x1 - TSetupBaseRoutines.bmaporgx) and (MAPBLOCKSIZE - 1) = 0 then
-    x1 := x1 + FRACUNIT; // don't side exactly on a line
+  if (AX1 - TSetupBaseRoutines.bmaporgx) and (MAPBLOCKSIZE - 1) = 0 then
+    AX1 := AX1 + FRACUNIT; // don't side exactly on a line
 
-  if (y1 - TSetupBaseRoutines.bmaporgy) and (MAPBLOCKSIZE - 1) = 0 then
-    y1 := y1 + FRACUNIT; // don't side exactly on a line
+  if (AY1 - TSetupBaseRoutines.bmaporgy) and (MAPBLOCKSIZE - 1) = 0 then
+    AY1 := AY1 + FRACUNIT; // don't side exactly on a line
 
-  TMapUtilRoutines.trace.x := x1;
-  TMapUtilRoutines.trace.y := y1;
-  TMapUtilRoutines.trace.dx := x2 - x1;
-  TMapUtilRoutines.trace.dy := y2 - y1;
+  TMapUtilRoutines.trace.x := AX1;
+  TMapUtilRoutines.trace.y := AY1;
+  TMapUtilRoutines.trace.dx := AX2 - AX1;
+  TMapUtilRoutines.trace.dy := AY2 - AY1;
 
-  _x1 := int64(x1) - TSetupBaseRoutines.bmaporgx;
-  _y1 := int64(y1) - TSetupBaseRoutines.bmaporgy;
-  xt1 := _x1 shr MAPBLOCKSHIFT;
-  yt1 := _y1 shr MAPBLOCKSHIFT;
+  L_x1 := int64(AX1) - TSetupBaseRoutines.bmaporgx;
+  L_y1 := int64(AY1) - TSetupBaseRoutines.bmaporgy;
+  LXt1 := L_x1 shr MAPBLOCKSHIFT;
+  LYt1 := L_y1 shr MAPBLOCKSHIFT;
 
-  mapx1 := _x1 shr MAPBTOFRAC;
-  mapy1 := _y1 shr MAPBTOFRAC;
+  LMapx1 := L_x1 shr MAPBTOFRAC;
+  LMapy1 := L_y1 shr MAPBTOFRAC;
 
-  _x2 := int64(x2) - TSetupBaseRoutines.bmaporgx;
-  _y2 := int64(y2) - TSetupBaseRoutines.bmaporgy;
-  xt2 := _x2 shr MAPBLOCKSHIFT;
-  yt2 := _y2 shr MAPBLOCKSHIFT;
+  L_x2 := int64(AX2) - TSetupBaseRoutines.bmaporgx;
+  L_y2 := int64(AY2) - TSetupBaseRoutines.bmaporgy;
+  LXt2 := L_x2 shr MAPBLOCKSHIFT;
+  LYt2 := L_y2 shr MAPBLOCKSHIFT;
 
-  x1 := x1 - TSetupBaseRoutines.bmaporgx;
-  y1 := y1 - TSetupBaseRoutines.bmaporgy;
-  x2 := x2 - TSetupBaseRoutines.bmaporgx;
-  y2 := y2 - TSetupBaseRoutines.bmaporgy;
+  AX1 := AX1 - TSetupBaseRoutines.bmaporgx;
+  AY1 := AY1 - TSetupBaseRoutines.bmaporgy;
+  AX2 := AX2 - TSetupBaseRoutines.bmaporgx;
+  AY2 := AY2 - TSetupBaseRoutines.bmaporgy;
 
-  if xt2 > xt1 then
+  if LXt2 > LXt1 then
   begin
-    mapxstep := 1;
-    partial := FRACUNIT - (mapx1 and (FRACUNIT - 1));
-    ystep := TEngineFixedRoutines.FixedDiv(y2 - y1, abs(x2 - x1));
+    LMapxstep := 1;
+    LPartial := FRACUNIT - (LMapx1 and (FRACUNIT - 1));
+    LYstep := TEngineFixedRoutines.FixedDiv(AY2 - AY1, abs(AX2 - AX1));
   end
-  else if xt2 < xt1 then
+  else if LXt2 < LXt1 then
   begin
-    mapxstep := -1;
-    partial := mapx1 and (FRACUNIT - 1);
-    ystep := TEngineFixedRoutines.FixedDiv(y2 - y1, abs(x2 - x1));
-  end
-  else
-  begin
-    mapxstep := 0;
-    partial := FRACUNIT;
-    ystep := 256 * FRACUNIT;
-  end;
-
-  yintercept := TEngineMapBlockRoutines.MapToFrac(y1) + TEngineFixedRoutines.FixedMul(partial, ystep);
-
-  if yt2 > yt1 then
-  begin
-    mapystep := 1;
-    partial := FRACUNIT - (mapy1 and (FRACUNIT - 1));
-    xstep := TEngineFixedRoutines.FixedDiv(x2 - x1, abs(y2 - y1));
-  end
-  else if yt2 < yt1 then
-  begin
-    mapystep := -1;
-    partial := mapy1 and (FRACUNIT - 1);
-    xstep := TEngineFixedRoutines.FixedDiv(x2 - x1, abs(y2 - y1));
+    LMapxstep := -1;
+    LPartial := LMapx1 and (FRACUNIT - 1);
+    LYstep := TEngineFixedRoutines.FixedDiv(AY2 - AY1, abs(AX2 - AX1));
   end
   else
   begin
-    mapystep := 0;
-    partial := FRACUNIT;
-    xstep := 256 * FRACUNIT;
+    LMapxstep := 0;
+    LPartial := FRACUNIT;
+    LYstep := 256 * FRACUNIT;
   end;
 
-  xintercept := TEngineMapBlockRoutines.MapToFrac(x1) + TEngineFixedRoutines.FixedMul(partial, xstep);
+  LYintercept := TEngineMapBlockRoutines.MapToFrac(AY1) + TEngineFixedRoutines.FixedMul(LPartial, LYstep);
+
+  if LYt2 > LYt1 then
+  begin
+    LMapystep := 1;
+    LPartial := FRACUNIT - (LMapy1 and (FRACUNIT - 1));
+    LXstep := TEngineFixedRoutines.FixedDiv(AX2 - AX1, abs(AY2 - AY1));
+  end
+  else if LYt2 < LYt1 then
+  begin
+    LMapystep := -1;
+    LPartial := LMapy1 and (FRACUNIT - 1);
+    LXstep := TEngineFixedRoutines.FixedDiv(AX2 - AX1, abs(AY2 - AY1));
+  end
+  else
+  begin
+    LMapystep := 0;
+    LPartial := FRACUNIT;
+    LXstep := 256 * FRACUNIT;
+  end;
+
+  LXintercept := TEngineMapBlockRoutines.MapToFrac(AX1) + TEngineFixedRoutines.FixedMul(LPartial, LXstep);
 
   // Step through map blocks.
   // Count is present to prevent a round off error
   // from skipping the break.
-  mapx := xt1;
-  mapy := yt1;
+  LMapx := LXt1;
+  LMapy := LYt1;
 
-  for count := 0 to 63 do
+  for LCount := 0 to 63 do
   begin
-    if flags and PT_ADDLINES <> 0 then
+    if AFlags and PT_ADDLINES <> 0 then
     begin
-      if not TMapUtilRoutines.P_BlockLinesIterator(mapx, mapy, PIT_AddLineIntercepts) then
+      if not TMapUtilRoutines.P_BlockLinesIterator(LMapx, LMapy, PIT_AddLineIntercepts) then
       begin
         result := false; // early out
         exit;
       end;
     end;
 
-    if flags and PT_ADDTHINGS <> 0 then
+    if AFlags and PT_ADDTHINGS <> 0 then
     begin
-      if not TMapUtilRoutines.P_BlockThingsIterator(mapx, mapy, PIT_AddThingIntercepts) then
+      if not TMapUtilRoutines.P_BlockThingsIterator(LMapx, LMapy, PIT_AddThingIntercepts) then
       begin
         result := false;// early out
         exit;
       end;
     end;
 
-    if (mapx = xt2) and (mapy = yt2) then
+    if (LMapx = LXt2) and (LMapy = LYt2) then
       break;
 
-    if TEngineFixedRoutines.FixedInt(yintercept) = mapy then
+    if TEngineFixedRoutines.FixedInt(LYintercept) = LMapy then
     begin
-      yintercept := yintercept + ystep;
-      mapx := mapx + mapxstep;
+      LYintercept := LYintercept + LYstep;
+      LMapx := LMapx + LMapxstep;
     end
-    else if TEngineFixedRoutines.FixedInt(xintercept) = mapx then
+    else if TEngineFixedRoutines.FixedInt(LXintercept) = LMapx then
     begin
-      xintercept := xintercept + xstep;
-      mapy := mapy + mapystep;
+      LXintercept := LXintercept + LXstep;
+      LMapy := LMapy + LMapystep;
     end;
   end;
 
   // go through the sorted list
-  result := P_TraverseIntercepts(trav, FRACUNIT);
+  result := P_TraverseIntercepts(ATrav, FRACUNIT);
 end;
 
 //==============================================================================
@@ -1765,13 +1765,13 @@ end;
 // P_PathTraverse
 //
 //==============================================================================
-class function TMapUtilRoutines.P_PathTraverse(x1, y1, x2, y2: fixed_t; flags: integer;
-  trav: traverser_t): boolean;
+class function TMapUtilRoutines.P_PathTraverse(AX1, AY1, AX2, AY2: fixed_t; AFlags: integer;
+  ATrav: traverser_t): boolean;
 begin
   if TSetupBaseRoutines.largemap or TSetupBaseRoutines.internalblockmapformat then
-    result := TMapUtilLocalRoutines.P_PathTraverse64(x1, y1, x2, y2, flags, trav)
+    result := TMapUtilLocalRoutines.P_PathTraverse64(AX1, AY1, AX2, AY2, AFlags, ATrav)
   else
-    result := TMapUtilLocalRoutines.P_PathTraverse32(x1, y1, x2, y2, flags, trav)
+    result := TMapUtilLocalRoutines.P_PathTraverse32(AX1, AY1, AX2, AY2, AFlags, ATrav)
 end;
 
 //==============================================================================
@@ -1779,55 +1779,55 @@ end;
 // PIT_LineTrace
 //
 //==============================================================================
-class function TMapUtilLocalRoutines.PIT_LineTrace(ld: Pline_t): boolean;
+class function TMapUtilLocalRoutines.PIT_LineTrace(ALd: Pline_t): boolean;
 var
-  A1, B1, C1: int64;
-  A2, B2, C2: int64;
-  det: int64;
-  x, y: int64;
-  dist1, dist2: int64;
+  LA1, LB1, LC1: int64;
+  LA2, LB2, LC2: int64;
+  LDet: int64;
+  LX, LY: int64;
+  LDist1, LDist2: int64;
 begin
-  if ld.backsector <> nil then
+  if Assigned(ALd.backsector) then
   begin
     result := true;
     exit;
   end;
 
-  if (TMapUtilLocalRoutines.LTbbox[BOX_RIGHT] <= ld.bbox[BOX_LEFT]) or
-     (TMapUtilLocalRoutines.LTbbox[BOX_LEFT] >= ld.bbox[BOX_RIGHT]) or
-     (TMapUtilLocalRoutines.LTbbox[BOX_TOP] <= ld.bbox[BOX_BOTTOM]) or
-     (TMapUtilLocalRoutines.LTbbox[BOX_BOTTOM] >= ld.bbox[BOX_TOP]) then
+  if (TMapUtilLocalRoutines.LTbbox[BOX_RIGHT] <= ALd.bbox[BOX_LEFT]) or
+     (TMapUtilLocalRoutines.LTbbox[BOX_LEFT] >= ALd.bbox[BOX_RIGHT]) or
+     (TMapUtilLocalRoutines.LTbbox[BOX_TOP] <= ALd.bbox[BOX_BOTTOM]) or
+     (TMapUtilLocalRoutines.LTbbox[BOX_BOTTOM] >= ALd.bbox[BOX_TOP]) then
   begin
     result := true;
     exit;
   end;
 
-  if TMapUtilRoutines.P_BoxOnLineSide(@TMapUtilLocalRoutines.LTbbox, ld) <> -1 then
+  if TMapUtilRoutines.P_BoxOnLineSide(@TMapUtilLocalRoutines.LTbbox, ALd) <> -1 then
   begin
     result := true;
     exit;
   end;
 
-  A1 := TMapUtilLocalRoutines.LTtoy - TMapUtilLocalRoutines.LTfromy;
-  B1 := TMapUtilLocalRoutines.LTfromx - TMapUtilLocalRoutines.LTtox;
-  C1 := (A1 * TMapUtilLocalRoutines.LTfromx) div FRACUNIT + (B1 * TMapUtilLocalRoutines.LTfromy) div FRACUNIT;
+  LA1 := TMapUtilLocalRoutines.LTtoy - TMapUtilLocalRoutines.LTfromy;
+  LB1 := TMapUtilLocalRoutines.LTfromx - TMapUtilLocalRoutines.LTtox;
+  LC1 := (LA1 * TMapUtilLocalRoutines.LTfromx) div FRACUNIT + (LB1 * TMapUtilLocalRoutines.LTfromy) div FRACUNIT;
 
-  A2 := ld.v2.y - ld.v1.y;
-  B2 := ld.v1.x - ld.v2.x;
-  C2 := (A2 * ld.v1.x) div FRACUNIT + (B2 * ld.v1.y) div FRACUNIT;
+  LA2 := ALd.v2.y - ALd.v1.y;
+  LB2 := ALd.v1.x - ALd.v2.x;
+  LC2 := (LA2 * ALd.v1.x) div FRACUNIT + (LB2 * ALd.v1.y) div FRACUNIT;
 
-  det := (A1 * B2) div FRACUNIT - (A2 * B1) div FRACUNIT;
-  if det <> 0 then
+  LDet := (LA1 * LB2) div FRACUNIT - (LA2 * LB1) div FRACUNIT;
+  if LDet <> 0 then
   begin
-    x := (B2 * C1 - B1 * C2) div det;
-    y := (A1 * C2 - A2 * C1) div det;
-    dist1 := ((TMapUtilLocalRoutines.LTfromx - x) div FRACUNIT) * (TMapUtilLocalRoutines.LTfromx - x) + ((TMapUtilLocalRoutines.LTfromy - y) div FRACUNIT) * (TMapUtilLocalRoutines.LTfromy - y);
-    dist2 := ((TMapUtilLocalRoutines.LTfromx - TMapUtilLocalRoutines.LTtox) div FRACUNIT) * (TMapUtilLocalRoutines.LTfromx - TMapUtilLocalRoutines.LTtox) + ((TMapUtilLocalRoutines.LTfromy - TMapUtilLocalRoutines.LTtoy) div FRACUNIT) * (TMapUtilLocalRoutines.LTfromy - TMapUtilLocalRoutines.LTtoy);
-    if dist1 < dist2 then
+    LX := (LB2 * LC1 - LB1 * LC2) div LDet;
+    LY := (LA1 * LC2 - LA2 * LC1) div LDet;
+    LDist1 := ((TMapUtilLocalRoutines.LTfromx - LX) div FRACUNIT) * (TMapUtilLocalRoutines.LTfromx - LX) + ((TMapUtilLocalRoutines.LTfromy - LY) div FRACUNIT) * (TMapUtilLocalRoutines.LTfromy - LY);
+    LDist2 := ((TMapUtilLocalRoutines.LTfromx - TMapUtilLocalRoutines.LTtox) div FRACUNIT) * (TMapUtilLocalRoutines.LTfromx - TMapUtilLocalRoutines.LTtox) + ((TMapUtilLocalRoutines.LTfromy - TMapUtilLocalRoutines.LTtoy) div FRACUNIT) * (TMapUtilLocalRoutines.LTfromy - TMapUtilLocalRoutines.LTtoy);
+    if LDist1 < LDist2 then
     begin
-      TMapUtilLocalRoutines.LTtox := x;
-      TMapUtilLocalRoutines.LTtoy := y;
-      TMapUtilLocalRoutines.LTline := ld;
+      TMapUtilLocalRoutines.LTtox := LX;
+      TMapUtilLocalRoutines.LTtoy := LY;
+      TMapUtilLocalRoutines.LTline := ALd;
     end;
   end;
 
@@ -1839,52 +1839,52 @@ end;
 // P_LineTrace
 //
 //==============================================================================
-class procedure TMapUtilRoutines.P_LineTrace(const fromx, fromy, fromz: fixed_t; const tox, toy, toz: fixed_t; out newx, newy, newz: fixed_t);
+class procedure TMapUtilRoutines.P_LineTrace(const AFromx, AFromy, AFromz: fixed_t; const ATox, AToy, AToz: fixed_t; out ANewx, ANewy, ANewz: fixed_t);
 var
-  xl: integer;
-  xh: integer;
-  yl: integer;
-  yh: integer;
-  bx: integer;
-  by: integer;
-  floor, ceiling: fixed_t;
+  LXl: integer;
+  LXh: integer;
+  LYl: integer;
+  LYh: integer;
+  LBx: integer;
+  LBy: integer;
+  LFloor, LCeiling: fixed_t;
 begin
-  TMapUtilLocalRoutines.LTbbox[BOX_LEFT] := TDelphiRoutines.MinI(fromx, tox);
-  TMapUtilLocalRoutines.LTbbox[BOX_RIGHT] := TDelphiRoutines.MaxI(fromx, tox);
-  TMapUtilLocalRoutines.LTbbox[BOX_BOTTOM] := TDelphiRoutines.MinI(fromy, toy);
-  TMapUtilLocalRoutines.LTbbox[BOX_TOP] := TDelphiRoutines.MaxI(fromy, toy);
+  TMapUtilLocalRoutines.LTbbox[BOX_LEFT] := TDelphiRoutines.MinI(AFromx, ATox);
+  TMapUtilLocalRoutines.LTbbox[BOX_RIGHT] := TDelphiRoutines.MaxI(AFromx, ATox);
+  TMapUtilLocalRoutines.LTbbox[BOX_BOTTOM] := TDelphiRoutines.MinI(AFromy, AToy);
+  TMapUtilLocalRoutines.LTbbox[BOX_TOP] := TDelphiRoutines.MaxI(AFromy, AToy);
 
-  xl := TEngineMapBlockRoutines.MapBlockIntX(int64(TMapUtilLocalRoutines.LTbbox[BOX_LEFT]) - int64(TSetupBaseRoutines.bmaporgx) - MAXRADIUS);
-  xh := TEngineMapBlockRoutines.MapBlockIntX(int64(TMapUtilLocalRoutines.LTbbox[BOX_RIGHT]) - int64(TSetupBaseRoutines.bmaporgx) + MAXRADIUS);
-  yl := TEngineMapBlockRoutines.MapBlockIntY(int64(TMapUtilLocalRoutines.LTbbox[BOX_BOTTOM]) - int64(TSetupBaseRoutines.bmaporgy) - MAXRADIUS);
-  yh := TEngineMapBlockRoutines.MapBlockIntY(int64(TMapUtilLocalRoutines.LTbbox[BOX_TOP]) - int64(TSetupBaseRoutines.bmaporgy) + MAXRADIUS);
+  LXl := TEngineMapBlockRoutines.MapBlockIntX(int64(TMapUtilLocalRoutines.LTbbox[BOX_LEFT]) - int64(TSetupBaseRoutines.bmaporgx) - MAXRADIUS);
+  LXh := TEngineMapBlockRoutines.MapBlockIntX(int64(TMapUtilLocalRoutines.LTbbox[BOX_RIGHT]) - int64(TSetupBaseRoutines.bmaporgx) + MAXRADIUS);
+  LYl := TEngineMapBlockRoutines.MapBlockIntY(int64(TMapUtilLocalRoutines.LTbbox[BOX_BOTTOM]) - int64(TSetupBaseRoutines.bmaporgy) - MAXRADIUS);
+  LYh := TEngineMapBlockRoutines.MapBlockIntY(int64(TMapUtilLocalRoutines.LTbbox[BOX_TOP]) - int64(TSetupBaseRoutines.bmaporgy) + MAXRADIUS);
 
-  TMapUtilLocalRoutines.LTfromx := fromx;
-  TMapUtilLocalRoutines.LTfromy := fromy;
-  TMapUtilLocalRoutines.LTfromz := fromz;
+  TMapUtilLocalRoutines.LTfromx := AFromx;
+  TMapUtilLocalRoutines.LTfromy := AFromy;
+  TMapUtilLocalRoutines.LTfromz := AFromz;
 
-  TMapUtilLocalRoutines.LTtox := tox;
-  TMapUtilLocalRoutines.LTtoy := toy;
-  TMapUtilLocalRoutines.LTtoz := toz;
+  TMapUtilLocalRoutines.LTtox := ATox;
+  TMapUtilLocalRoutines.LTtoy := AToy;
+  TMapUtilLocalRoutines.LTtoz := AToz;
 
   TMapUtilLocalRoutines.LTline := nil;
-  for bx := xl to xh do
-    for by := yl to yh do
-      P_BlockLinesIterator(bx, by, TMapUtilLocalRoutines.PIT_LineTrace);
+  for LBx := LXl to LXh do
+    for LBy := LYl to LYh do
+      P_BlockLinesIterator(LBx, LBy, TMapUtilLocalRoutines.PIT_LineTrace);
 
-  newx := TMapUtilLocalRoutines.LTtox;
-  newy := TMapUtilLocalRoutines.LTtoy;
-  if TMapUtilLocalRoutines.LTline = nil then
+  ANewx := TMapUtilLocalRoutines.LTtox;
+  ANewy := TMapUtilLocalRoutines.LTtoy;
+  if not Assigned(TMapUtilLocalRoutines.LTline) then
   begin
-    floor := T3dFloorRoutines.P_3dFloorHeight(newx, newy, TMapUtilLocalRoutines.LTfromz);
-    ceiling := T3dFloorRoutines.P_3dCeilingHeight(newx, newy, TMapUtilLocalRoutines.LTfromz);
-    newz := TDelphiRoutines.GetIntegerInRange(TMapUtilLocalRoutines.LTtoz, floor, ceiling);
+    LFloor := T3dFloorRoutines.P_3dFloorHeight(ANewx, ANewy, TMapUtilLocalRoutines.LTfromz);
+    LCeiling := T3dFloorRoutines.P_3dCeilingHeight(ANewx, ANewy, TMapUtilLocalRoutines.LTfromz);
+    ANewz := TDelphiRoutines.GetIntegerInRange(TMapUtilLocalRoutines.LTtoz, LFloor, LCeiling);
   end
   else
   begin
-    floor := T3dFloorRoutines.P_3dFloorHeight(TMapUtilLocalRoutines.LTline.frontsector, newx, newy, TMapUtilLocalRoutines.LTfromz);
-    ceiling := T3dFloorRoutines.P_3dCeilingHeight(TMapUtilLocalRoutines.LTline.frontsector, newx, newy, TMapUtilLocalRoutines.LTfromz);
-    newz := TDelphiRoutines.GetIntegerInRange(TMapUtilLocalRoutines.LTtoz, floor, ceiling);
+    LFloor := T3dFloorRoutines.P_3dFloorHeight(TMapUtilLocalRoutines.LTline.frontsector, ANewx, ANewy, TMapUtilLocalRoutines.LTfromz);
+    LCeiling := T3dFloorRoutines.P_3dCeilingHeight(TMapUtilLocalRoutines.LTline.frontsector, ANewx, ANewy, TMapUtilLocalRoutines.LTfromz);
+    ANewz := TDelphiRoutines.GetIntegerInRange(TMapUtilLocalRoutines.LTtoz, LFloor, LCeiling);
   end;
 end;
 
@@ -1894,113 +1894,113 @@ end;
 // P_RoughBlockCheck
 //
 //==============================================================================
-class function TMapUtilLocalRoutines.P_RoughBlockCheck(mo: Pmobj_t; index: integer): Pmobj_t;
+class function TMapUtilLocalRoutines.P_RoughBlockCheck(AMo: Pmobj_t; AIndex: integer): Pmobj_t;
 var
-  mobj: Pmobj_t;
-  master: Pmobj_t;
-  angle: angle_t;
-  link: Pblocklinkitem_t;
-  i: integer;
+  LMobj: Pmobj_t;
+  LMaster: Pmobj_t;
+  LAngle: angle_t;
+  LLink: Pblocklinkitem_t;
+  LI: integer;
 begin
-  link := @TSetupBaseRoutines.blocklinks[index];
+  LLink := @TSetupBaseRoutines.blocklinks[AIndex];
 
-  for i := 0 to link.size - 1 do
+  for LI := 0 to LLink.size - 1 do
   begin
-    mobj := link.links[i];
-    if mo.player <> nil then  // Minotaur looking around player
+    LMobj := LLink.links[LI];
+    if Assigned(AMo.player) then  // Minotaur looking around player
     begin
-      if (mobj.flags and MF_COUNTKILL <> 0) or
-         ((mobj.player <> nil) and (mobj <> mo)) then
+      if (LMobj.flags and MF_COUNTKILL <> 0) or
+         ((Assigned(LMobj.player)) and (LMobj <> AMo)) then
       begin
-        if mobj.flags and MF_SHOOTABLE = 0 then
+        if LMobj.flags and MF_SHOOTABLE = 0 then
         begin
           continue;
         end;
 
-        if mobj.flags2 and MF2_DORMANT <> 0 then
+        if LMobj.flags2 and MF2_DORMANT <> 0 then
         begin
           continue;
         end;
 
-        if (mobj._type = Ord(MT_MINOTAUR)) and
-           (Pmobj_t(mobj.special1) = mo) then
+        if (LMobj._type = Ord(MT_MINOTAUR)) and
+           (Pmobj_t(LMobj.special1) = AMo) then
         begin
           continue;
         end;
 
-        if TGameSession.NetGame and (TGameSession.DeathMatch = 0) and (mobj.player <> nil) then
+        if TGameSession.NetGame and (TGameSession.DeathMatch = 0) and (Assigned(LMobj.player)) then
         begin
           continue;
         end;
 
-        if TSightRoutines.P_CheckSight(mo, mobj) then
+        if TSightRoutines.P_CheckSight(AMo, LMobj) then
         begin
-          result := mobj;
+          result := LMobj;
           exit;
         end;
 
       end;
     end
 
-    else if mo._type = Ord(MT_MINOTAUR) then  // looking around minotaur
+    else if AMo._type = Ord(MT_MINOTAUR) then  // looking around minotaur
     begin
-      master := Pmobj_t(mo.special1);
-      if (mobj.flags and MF_COUNTKILL <> 0) or
-         ((mobj.player <> nil) and (mobj <> master)) then
+      LMaster := Pmobj_t(AMo.special1);
+      if (LMobj.flags and MF_COUNTKILL <> 0) or
+         ((Assigned(LMobj.player)) and (LMobj <> LMaster)) then
       begin
-        if mobj.flags and MF_SHOOTABLE = 0 then
+        if LMobj.flags and MF_SHOOTABLE = 0 then
         begin
           continue;
         end;
 
-        if mobj.flags2 and MF2_DORMANT <> 0 then
+        if LMobj.flags2 and MF2_DORMANT <> 0 then
         begin
           continue;
         end;
 
-        if (mobj._type = Ord(MT_MINOTAUR)) and
-           (mobj.special1 = mo.special1) then
+        if (LMobj._type = Ord(MT_MINOTAUR)) and
+           (LMobj.special1 = AMo.special1) then
         begin
           continue;
         end;
 
-        if TGameSession.NetGame and (TGameSession.DeathMatch = 0) and (mobj.player <> nil) then
+        if TGameSession.NetGame and (TGameSession.DeathMatch = 0) and (Assigned(LMobj.player)) then
         begin
           continue;
         end;
 
-        if TSightRoutines.P_CheckSight(mo, mobj) then
+        if TSightRoutines.P_CheckSight(AMo, LMobj) then
         begin
-          result := mobj;
+          result := LMobj;
           exit;
         end;
       end;
     end
 
-    else if mo._type = Ord(MT_MSTAFF_FX2) then  // bloodscourge
+    else if AMo._type = Ord(MT_MSTAFF_FX2) then  // bloodscourge
     begin
-      if (mobj.flags and MF_COUNTKILL <> 0) or
-         ((mobj.player <> nil) and (mobj <> mo.target)) and
-         (mobj.flags2 and MF2_DORMANT = 0) then
+      if (LMobj.flags and MF_COUNTKILL <> 0) or
+         ((Assigned(LMobj.player)) and (LMobj <> AMo.target)) and
+         (LMobj.flags2 and MF2_DORMANT = 0) then
       begin
-        if mobj.flags and MF_SHOOTABLE = 0 then
+        if LMobj.flags and MF_SHOOTABLE = 0 then
         begin
           continue;
         end;
 
-        if TGameSession.NetGame and (TGameSession.DeathMatch = 0) and (mobj.player <> nil) then
+        if TGameSession.NetGame and (TGameSession.DeathMatch = 0) and (Assigned(LMobj.player)) then
         begin
           continue;
         end;
 
-        if TSightRoutines.P_CheckSight(mo, mobj) then
+        if TSightRoutines.P_CheckSight(AMo, LMobj) then
         begin
-          master := mo.target;
-          angle := TRendererMain.R_PointToAngle2(master.x, master.y, mobj.x, mobj.y) - master.angle;
-          angle := angle shr 24;
-          if (angle > 226) or (angle < 30) then
+          LMaster := AMo.target;
+          LAngle := TRendererMain.R_PointToAngle2(LMaster.x, LMaster.y, LMobj.x, LMobj.y) - LMaster.angle;
+          LAngle := LAngle shr 24;
+          if (LAngle > 226) or (LAngle < 30) then
           begin
-            result := mobj;
+            result := LMobj;
             exit;
           end;
         end;
@@ -2009,28 +2009,28 @@ begin
 
     else  // spirits
     begin
-      if ((mobj.flags and MF_COUNTKILL <> 0) or
-          ((mobj.player <> nil) and (mobj <> mo.target))) and
-         (mobj.flags2 and MF2_DORMANT = 0) then
+      if ((LMobj.flags and MF_COUNTKILL <> 0) or
+          ((Assigned(LMobj.player)) and (LMobj <> AMo.target))) and
+         (LMobj.flags2 and MF2_DORMANT = 0) then
       begin
-        if mobj.flags and MF_SHOOTABLE = 0 then
+        if LMobj.flags and MF_SHOOTABLE = 0 then
         begin
           continue;
         end;
 
-        if TGameSession.NetGame and (TGameSession.DeathMatch = 0) and (mobj.player = nil) then
+        if TGameSession.NetGame and (TGameSession.DeathMatch = 0) and (not Assigned(LMobj.player)) then
         begin
           continue;
         end;
 
-        if mobj = mo.target then
+        if LMobj = AMo.target then
         begin
           continue;
         end;
 
-        if TSightRoutines.P_CheckSight(mo, mobj) then
+        if TSightRoutines.P_CheckSight(AMo, LMobj) then
         begin
-          result := mobj;
+          result := LMobj;
           exit;
         end;
       end;
@@ -2048,118 +2048,118 @@ end;
 //    distance is in MAPBLOCKUNITS
 //
 //==============================================================================
-class function TMapUtilRoutines.P_RoughMonsterSearch(mo: Pmobj_t; distance: integer): Pmobj_t;
+class function TMapUtilRoutines.P_RoughMonsterSearch(AMo: Pmobj_t; ADistance: integer): Pmobj_t;
 var
-  blockX: integer;
-  blockY: integer;
-  startX, startY: integer;
-  blockIndex: integer;
-  firstStop: integer;
-  secondStop: integer;
-  thirdStop: integer;
-  finalStop: integer;
-  count: integer;
+  LBlockX: integer;
+  LBlockY: integer;
+  LStartX, LStartY: integer;
+  LBlockIndex: integer;
+  LFirstStop: integer;
+  LSecondStop: integer;
+  LThirdStop: integer;
+  LFinalStop: integer;
+  LCount: integer;
 begin
   if TSetupBaseRoutines.internalblockmapformat then
   begin
-    startX := TEngineMapBlockRoutines.MapBlockIntX(int64(mo.x) - int64(TSetupBaseRoutines.bmaporgx));
-    startY := TEngineMapBlockRoutines.MapBlockIntY(int64(mo.y) - int64(TSetupBaseRoutines.bmaporgy));
+    LStartX := TEngineMapBlockRoutines.MapBlockIntX(int64(AMo.x) - int64(TSetupBaseRoutines.bmaporgx));
+    LStartY := TEngineMapBlockRoutines.MapBlockIntY(int64(AMo.y) - int64(TSetupBaseRoutines.bmaporgy));
   end
   else
   begin
-    startX := TEngineMapBlockRoutines.MapBlockInt(mo.x - TSetupBaseRoutines.bmaporgx);
-    startY := TEngineMapBlockRoutines.MapBlockInt(mo.y - TSetupBaseRoutines.bmaporgy);
+    LStartX := TEngineMapBlockRoutines.MapBlockInt(AMo.x - TSetupBaseRoutines.bmaporgx);
+    LStartY := TEngineMapBlockRoutines.MapBlockInt(AMo.y - TSetupBaseRoutines.bmaporgy);
   end;
 
-  if (startX >= 0) and (startX < TSetupBaseRoutines.bmapwidth) and (startY >= 0) and (startY < TSetupBaseRoutines.bmapheight) then
+  if (LStartX >= 0) and (LStartX < TSetupBaseRoutines.bmapwidth) and (LStartY >= 0) and (LStartY < TSetupBaseRoutines.bmapheight) then
   begin
-    result := TMapUtilLocalRoutines.P_RoughBlockCheck(mo, startY * TSetupBaseRoutines.bmapwidth + startX);
-    if result <> nil then
+    result := TMapUtilLocalRoutines.P_RoughBlockCheck(AMo, LStartY * TSetupBaseRoutines.bmapwidth + LStartX);
+    if Assigned(result) then
     begin // found a target right away
       exit;
     end;
   end;
 
-  for count := 1 to distance do
+  for LCount := 1 to ADistance do
   begin
-    blockX := startX - count;
-    blockY := startY - count;
+    LBlockX := LStartX - LCount;
+    LBlockY := LStartY - LCount;
 
-    if blockY < 0 then
-      blockY := 0
-    else if blockY >= TSetupBaseRoutines.bmapheight then
-      blockY := TSetupBaseRoutines.bmapheight - 1;
+    if LBlockY < 0 then
+      LBlockY := 0
+    else if LBlockY >= TSetupBaseRoutines.bmapheight then
+      LBlockY := TSetupBaseRoutines.bmapheight - 1;
 
-    if blockX < 0 then
-      blockX := 0
-    else if blockX >= TSetupBaseRoutines.bmapwidth then
-      blockX := TSetupBaseRoutines.bmapwidth - 1;
+    if LBlockX < 0 then
+      LBlockX := 0
+    else if LBlockX >= TSetupBaseRoutines.bmapwidth then
+      LBlockX := TSetupBaseRoutines.bmapwidth - 1;
 
-    blockIndex := blockY * TSetupBaseRoutines.bmapwidth + blockX;
-    firstStop := startX + count;
-    if firstStop < 0 then
+    LBlockIndex := LBlockY * TSetupBaseRoutines.bmapwidth + LBlockX;
+    LFirstStop := LStartX + LCount;
+    if LFirstStop < 0 then
       continue;
 
-    if firstStop >= TSetupBaseRoutines.bmapwidth then
-      firstStop := TSetupBaseRoutines.bmapwidth - 1;
+    if LFirstStop >= TSetupBaseRoutines.bmapwidth then
+      LFirstStop := TSetupBaseRoutines.bmapwidth - 1;
 
-    secondStop := startY + count;
-    if secondStop < 0 then
+    LSecondStop := LStartY + LCount;
+    if LSecondStop < 0 then
       continue;
 
-    if secondStop >= TSetupBaseRoutines.bmapheight then
-      secondStop := TSetupBaseRoutines.bmapheight - 1;
+    if LSecondStop >= TSetupBaseRoutines.bmapheight then
+      LSecondStop := TSetupBaseRoutines.bmapheight - 1;
 
-    thirdStop := secondStop * TSetupBaseRoutines.bmapwidth + blockX;
-    secondStop := secondStop * TSetupBaseRoutines.bmapwidth + firstStop;
-    firstStop := firstStop + blockY * TSetupBaseRoutines.bmapwidth;
-    finalStop := blockIndex;
+    LThirdStop := LSecondStop * TSetupBaseRoutines.bmapwidth + LBlockX;
+    LSecondStop := LSecondStop * TSetupBaseRoutines.bmapwidth + LFirstStop;
+    LFirstStop := LFirstStop + LBlockY * TSetupBaseRoutines.bmapwidth;
+    LFinalStop := LBlockIndex;
 
     // Trace the first block section (along the top)
-    while blockIndex <= firstStop do
+    while LBlockIndex <= LFirstStop do
     begin
-      result := TMapUtilLocalRoutines.P_RoughBlockCheck(mo, blockIndex);
-      if result <> nil then
+      result := TMapUtilLocalRoutines.P_RoughBlockCheck(AMo, LBlockIndex);
+      if Assigned(result) then
       begin
         exit;
       end;
-      inc(blockIndex);
+      inc(LBlockIndex);
     end;
 
     // Trace the second block section (right edge)
-    dec(blockIndex);
-    while blockIndex <= secondStop do
+    dec(LBlockIndex);
+    while LBlockIndex <= LSecondStop do
     begin
-      result := TMapUtilLocalRoutines.P_RoughBlockCheck(mo, blockIndex);
-      if result <> nil then
+      result := TMapUtilLocalRoutines.P_RoughBlockCheck(AMo, LBlockIndex);
+      if Assigned(result) then
       begin
         exit;
       end;
-      blockIndex := blockIndex + TSetupBaseRoutines.bmapwidth;
+      LBlockIndex := LBlockIndex + TSetupBaseRoutines.bmapwidth;
     end;
 
     // Trace the third block section (bottom edge)
-    blockIndex := blockIndex - TSetupBaseRoutines.bmapwidth;
-    while blockIndex >= thirdStop do
+    LBlockIndex := LBlockIndex - TSetupBaseRoutines.bmapwidth;
+    while LBlockIndex >= LThirdStop do
     begin
-      result := TMapUtilLocalRoutines.P_RoughBlockCheck(mo, blockIndex);
-      if result <> nil then
+      result := TMapUtilLocalRoutines.P_RoughBlockCheck(AMo, LBlockIndex);
+      if Assigned(result) then
       begin
         exit;
       end;
-      dec(blockIndex);
+      dec(LBlockIndex);
     end;
 
     // Trace the final block section (left edge)
-    inc(blockindex);
-    while blockIndex > finalStop do
+    inc(LBlockIndex);
+    while LBlockIndex > LFinalStop do
     begin
-      result := TMapUtilLocalRoutines.P_RoughBlockCheck(mo, blockIndex);
-      if result <> nil then
+      result := TMapUtilLocalRoutines.P_RoughBlockCheck(AMo, LBlockIndex);
+      if Assigned(result) then
       begin
         exit;
       end;
-      blockIndex := blockIndex - TSetupBaseRoutines.bmapwidth;
+      LBlockIndex := LBlockIndex - TSetupBaseRoutines.bmapwidth;
     end;
   end;
   result := nil;

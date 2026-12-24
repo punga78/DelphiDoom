@@ -24,9 +24,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit r_col_sk;
+
+{$I Doom32.inc}
 
 interface
 
@@ -107,80 +107,80 @@ uses
 //==============================================================================
 class procedure TRendererColSkDrawers.R_DrawSkyColumnLow;
 var
-  count: integer;
-  i: integer;
-  bdest: byte;
-  dest: PByte;
-  frac: fixed_t;
-  fracstep: fixed_t;
-  spot: integer;
-  swidth: integer;
+  LCount: integer;
+  LI: integer;
+  LBdest: byte;
+  LDest: PByte;
+  LFrac: fixed_t;
+  LFracstep: fixed_t;
+  LSpot: integer;
+  LSwidth: integer;
 begin
-  count := (TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl) div 3;
+  LCount := (TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl) div 3;
 
-  if count < 0 then
+  if LCount < 0 then
     exit;
 
-  dest := @((TRendererDraw.ylookup[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
+  LDest := @((TRendererDraw.ylookup[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
 
-  fracstep := 3 * TRendererColumnDrawers.dc_iscale;
+  LFracstep := 3 * TRendererColumnDrawers.dc_iscale;
 {$IFDEF HEXEN}
-  frac := TRendererColumnDrawers.dc_yl * TRendererColumnDrawers.dc_iscale + TRendererMain.skytopy * FRACUNIT;
+  LFrac := TRendererColumnDrawers.dc_yl * TRendererColumnDrawers.dc_iscale + TRendererMain.skytopy * FRACUNIT;
 {$ELSE}
-  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * TRendererColumnDrawers.dc_iscale;
+  LFrac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * TRendererColumnDrawers.dc_iscale;
 {$ENDIF}
-  swidth := TGameDefState.SCREENWIDTH;
+  LSwidth := TGameDefState.SCREENWIDTH;
 
-  for i := 0 to count - 1 do
+  for LI := 0 to LCount - 1 do
   begin
   // Invert Sky Texture if below horizont level
 {$IF DEFINED(HEXEN)}
-    spot := Cardinal(frac) shr FRACBITS;
-    if spot > 199 then
-      spot := 399 - spot;
+    LSpot := Cardinal(LFrac) shr FRACBITS;
+    if LSpot > 199 then
+      LSpot := 399 - LSpot;
 {$ELSEIF DEFINED(STRIFE)}
-    spot := (Cardinal(frac) shr FRACBITS) and 127;
+    LSpot := (Cardinal(LFrac) shr FRACBITS) and 127;
 {$ELSE}
-    spot := Cardinal(frac) shr FRACBITS;
-    if spot > 127 then
-      spot := 127 - (spot and 127);
+    LSpot := Cardinal(LFrac) shr FRACBITS;
+    if LSpot > 127 then
+      LSpot := 127 - (LSpot and 127);
 {$ENDIF}
 
-    bdest := TRendererColumnDrawers.dc_source[spot];
-    dest^ := bdest;
-    inc(dest, swidth);
+    LBdest := TRendererColumnDrawers.dc_source[LSpot];
+    LDest^ := LBdest;
+    inc(LDest, LSwidth);
 
-    dest^ := bdest;
-    inc(dest, swidth);
+    LDest^ := LBdest;
+    inc(LDest, LSwidth);
 
-    dest^ := bdest;
-    inc(dest, swidth);
+    LDest^ := LBdest;
+    inc(LDest, LSwidth);
 
-    inc(frac, fracstep);
+    inc(LFrac, LFracstep);
   end;
 
-  count := (TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl) mod 3;
-  fracstep := TRendererColumnDrawers.dc_iscale;
-  for i := 0 to count do
+  LCount := (TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl) mod 3;
+  LFracstep := TRendererColumnDrawers.dc_iscale;
+  for LI := 0 to LCount do
   begin
 {$IF DEFINED(HEXEN)}
   // Invert Sky Texture if below horizont level
-    spot := Cardinal(frac) shr FRACBITS;
-    if spot > 199 then
-      spot := 399 - spot;
+    LSpot := Cardinal(LFrac) shr FRACBITS;
+    if LSpot > 199 then
+      LSpot := 399 - LSpot;
 
 {$ELSEIF DEFINED(STRIFE)}
-    spot := (Cardinal(frac) shr FRACBITS) and 127;
+    LSpot := (Cardinal(LFrac) shr FRACBITS) and 127;
 {$ELSE}
   // Invert Sky Texture if below horizont level
-    spot := Cardinal(frac) shr FRACBITS;
-    if spot > 127 then
-      spot := 127 - (spot and 127);
+    LSpot := Cardinal(LFrac) shr FRACBITS;
+    if LSpot > 127 then
+      LSpot := 127 - (LSpot and 127);
 
 {$ENDIF}
-    dest^ := TRendererColumnDrawers.dc_source[spot];
-    inc(dest, swidth);
-    inc(frac, fracstep);
+    LDest^ := TRendererColumnDrawers.dc_source[LSpot];
+    inc(LDest, LSwidth);
+    inc(LFrac, LFracstep);
   end;
 
 end;

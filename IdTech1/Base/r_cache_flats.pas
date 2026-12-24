@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit r_cache_flats;
+
+{$I Doom32.inc}
 
 interface
 
@@ -107,7 +107,7 @@ type
     ///   Returns the pixel buffer of cache item P for its current scale or size, allocating it the first time it is
     ///   needed.
     /// </summary>
-    class function R_Get_ds32(p: Pds32cacheinfo_t): Pds32_t; static;
+    class function R_Get_ds32(AP: Pds32cacheinfo_t): Pds32_t; static;
     //==============================================================================
     //
     // R_FlatScaleFromSize
@@ -117,7 +117,7 @@ type
     ///   Determines the scale of a flat lump of SIZE bytes: if the lump size matches one of the hires flat sizes of
     ///   the table (and the flat has no size set yet) that scale is returned, otherwise the normal 64x64 scale.
     /// </summary>
-    class function R_FlatScaleFromSize(const flat, size: integer): dsscale_t; static;
+    class function R_FlatScaleFromSize(const AFlat, ASize: integer): dsscale_t; static;
     //==============================================================================
     //
     // R_ClearDS32Cache
@@ -196,7 +196,7 @@ type
     class var
       ds32cache: ds32cacheinfo_tPArray;
   public
-    class procedure R_GrowSpan(const p: Pds32cacheinfo_t; const newscale: dsscale_t); static;
+    class procedure R_GrowSpan(const AP: Pds32cacheinfo_t; const ANewscale: dsscale_t); static;
   end;
 
 //==============================================================================
@@ -226,29 +226,29 @@ end;
 // bigger flat comes back in the same cache item (it was r_grow.pas)
 //
 //==============================================================================
-class procedure TRendererCacheFlatsLocal.R_GrowSpan(const p: Pds32cacheinfo_t; const newscale: dsscale_t);
+class procedure TRendererCacheFlatsLocal.R_GrowSpan(const AP: Pds32cacheinfo_t; const ANewscale: dsscale_t);
 var
-  source: TImagingPixels;
-  grown: TImagingPixels;
+  LSource: TImagingPixels;
+  LGrown: TImagingPixels;
 begin
-  if span_grower = nil then
+  if not Assigned(span_grower) then
     I_Error('R_GrowSpan(): the images are not configured (ComposeEngine was not called)');
 
-  if p.scale <> ds64x64 then
+  if AP.scale <> ds64x64 then
     exit;
 
-  SetLength(source, 4096);
-  Move(TRendererCacheFlats.R_Get_ds32(p)[0], source[0], 4096 * SizeOf(Cardinal));
+  SetLength(LSource, 4096);
+  Move(TRendererCacheFlats.R_Get_ds32(AP)[0], LSource[0], 4096 * SizeOf(Cardinal));
 
-  case newscale of
-    ds128x128: grown := span_grower.Grow64to128(source);
-    ds256x256: grown := span_grower.Grow64to256(source);
+  case ANewscale of
+    ds128x128: LGrown := span_grower.Grow64to128(LSource);
+    ds256x256: LGrown := span_grower.Grow64to256(LSource);
   else
-    grown := span_grower.Grow64to512(source);
+    LGrown := span_grower.Grow64to512(LSource);
   end;
 
-  p.scale := newscale;
-  Move(grown[0], TRendererCacheFlats.R_Get_ds32(p)[0], Length(grown) * SizeOf(Cardinal));
+  AP.scale := ANewscale;
+  Move(LGrown[0], TRendererCacheFlats.R_Get_ds32(AP)[0], Length(LGrown) * SizeOf(Cardinal));
 end;
 
 //==============================================================================
@@ -287,7 +287,7 @@ begin
   TRendererSpanDrawers.ds_source := nil;
   cachemiss := false;
   hash := flat and CACHEFLATMASK;
-  if TRendererCacheFlatsLocal.ds32cache[hash] = nil then
+  if not Assigned(TRendererCacheFlatsLocal.ds32cache[hash]) then
   begin
     TRendererCacheFlatsLocal.ds32cache[hash] := TDelphiRoutines.mallocz(SizeOf(ds32cacheinfo_t));
     cachemiss := true;
@@ -309,13 +309,13 @@ begin
     inc(TRendererCacheMain.c_smiss);
     pds.lump := lump;
     t := TRendererData.flats[TRendererData.flats[flat].translation].flat32;
-    if TRendererHires.useexternaltextures and (t = nil) then
+    if TRendererHires.useexternaltextures and (not Assigned(t)) then
     begin
       flatname := TWadRoutines.W_GetNameForNum(lump);
       t := TRendererCacheFlatsLocal.flat_texturefiles.LoadTexture(flatname);
-      if t = nil then // JVAL: This allow to use Doomsday resource pack
+      if not Assigned(t) then // JVAL: This allow to use Doomsday resource pack
         t := TRendererCacheFlatsLocal.flat_texturefiles.LoadTexture('flat-' + flatname);
-      if t = nil then
+      if not Assigned(t) then
         TRendererData.flats[TRendererData.flats[flat].translation].flat32 := pointer($1) // Mark as missing
       else
       begin
@@ -359,7 +359,7 @@ begin
       curgamma := @TVideoRoutines.gammatable[TVideoRoutines.usegamma]; // To Adjust gamma
 
       if (t.GetBytesPerPixel = 1)
-{$IFDEF DOOM_OR_STRIFE} and (TRendererColormapsState.customcolormap = nil)
+{$IFDEF DOOM_OR_STRIFE} and (not Assigned(TRendererColormapsState.customcolormap))
 {$ENDIF} then
       begin
         r1 := TRendererHires.pal_color;
@@ -400,7 +400,7 @@ begin
           end;
           dec(plw, numpixels);
         end;}
-        if TRendererColormapsState.customcolormap <> nil then
+        if Assigned(TRendererColormapsState.customcolormap) then
         begin
           dihertable := @TRendererColormapsState.customcolormap.dihertable;
           for i := 0 to numpixels - 1 do
@@ -600,13 +600,13 @@ end;
 // R_Get_ds32
 //
 //==============================================================================
-class function TRendererCacheFlats.R_Get_ds32(p: Pds32cacheinfo_t): Pds32_t;
+class function TRendererCacheFlats.R_Get_ds32(AP: Pds32cacheinfo_t): Pds32_t;
 begin
-  result := p.ds32[TDelphiRoutines.MaxI(Ord(p.scale), p.size)];
-  if result = nil then
+  result := AP.ds32[TDelphiRoutines.MaxI(Ord(AP.scale), AP.size)];
+  if not Assigned(result) then
   begin
-    result := TDelphiRoutines.malloc(dsscalesize[TDelphiRoutines.MaxI(Ord(p.scale), p.size)].memsize * SizeOf(Cardinal));
-    p.ds32[TDelphiRoutines.MaxI(Ord(p.scale), p.size)] := result;
+    result := TDelphiRoutines.malloc(dsscalesize[TDelphiRoutines.MaxI(Ord(AP.scale), AP.size)].memsize * SizeOf(Cardinal));
+    AP.ds32[TDelphiRoutines.MaxI(Ord(AP.scale), AP.size)] := result;
   end;
 end;
 
@@ -617,11 +617,11 @@ end;
 //==============================================================================
 class procedure TRendererCacheFlats.R_ResetDS32Cache;
 var
-  i: integer;
+  LI: integer;
 begin
-  for i := 0 to FLAT32CACHESIZE - 1 do
-    if TRendererCacheFlatsLocal.ds32cache[i] <> nil then
-      TRendererCacheFlatsLocal.ds32cache[i].lump := -1;
+  for LI := 0 to FLAT32CACHESIZE - 1 do
+    if Assigned(TRendererCacheFlatsLocal.ds32cache[LI]) then
+      TRendererCacheFlatsLocal.ds32cache[LI].lump := -1;
 end;
 
 //==============================================================================
@@ -631,22 +631,22 @@ end;
 //==============================================================================
 class procedure TRendererCacheFlats.R_ClearDS32Cache;
 var
-  i, j: integer;
+  LI, LJ: integer;
 begin
-  for i := 0 to TRendererData.numflats - 1 do
+  for LI := 0 to TRendererData.numflats - 1 do
   begin
-    if Cardinal(TRendererData.flats[i].flat32) > 1 then
-      dispose(TRendererData.flats[i].flat32, destroy);
-    TRendererData.flats[i].flat32 := nil;
+    if Cardinal(TRendererData.flats[LI].flat32) > 1 then
+      dispose(TRendererData.flats[LI].flat32, destroy);
+    TRendererData.flats[LI].flat32 := nil;
   end;
 
-  for i := 0 to FLAT32CACHESIZE - 1 do
-    if TRendererCacheFlatsLocal.ds32cache[i] <> nil then
+  for LI := 0 to FLAT32CACHESIZE - 1 do
+    if Assigned(TRendererCacheFlatsLocal.ds32cache[LI]) then
     begin
-      for j := FS64x64 to FS4096x4096 do
-        if TRendererCacheFlatsLocal.ds32cache[i].ds32[j] <> nil then
-          TDelphiRoutines.memfree(pointer(TRendererCacheFlatsLocal.ds32cache[i].ds32[j]), dsscalesize[j].memsize * SizeOf(Cardinal));
-      TDelphiRoutines.memfree(pointer(TRendererCacheFlatsLocal.ds32cache[i]), SizeOf(ds32cacheinfo_t));
+      for LJ := FS64x64 to FS4096x4096 do
+        if Assigned(TRendererCacheFlatsLocal.ds32cache[LI].ds32[LJ]) then
+          TDelphiRoutines.memfree(pointer(TRendererCacheFlatsLocal.ds32cache[LI].ds32[LJ]), dsscalesize[LJ].memsize * SizeOf(Cardinal));
+      TDelphiRoutines.memfree(pointer(TRendererCacheFlatsLocal.ds32cache[LI]), SizeOf(ds32cacheinfo_t));
     end
 end;
 
@@ -655,18 +655,18 @@ end;
 // R_FlatScaleFromSize
 //
 //==============================================================================
-class function TRendererCacheFlats.R_FlatScaleFromSize(const flat, size: integer): dsscale_t;
+class function TRendererCacheFlats.R_FlatScaleFromSize(const AFlat, ASize: integer): dsscale_t;
 var
-  i: integer;
+  LI: integer;
 begin
   // JVAL
   // Determine hi-resolution flats inside wad
   // The lump size of a hi resolution flat must fit dsscalesize
-  if TRendererData.flats[TRendererData.flats[flat].translation].size = 0 then
-    for i := FS64x64 to FS4096x4096 do
-      if size = dsscalesize[i].memsize then
+  if TRendererData.flats[TRendererData.flats[AFlat].translation].size = 0 then
+    for LI := FS64x64 to FS4096x4096 do
+      if ASize = dsscalesize[LI].memsize then
       begin
-        result := dsscale_t(i);
+        result := dsscale_t(LI);
         exit;
       end;
   result := ds64x64;
@@ -679,10 +679,10 @@ end;
 //==============================================================================
 class procedure TRendererCacheFlats.R_InitDS32Cache;
 var
-  i: integer;
+  LI: integer;
 begin
-  for i := 0 to FLAT32CACHESIZE - 1 do
-    TRendererCacheFlatsLocal.ds32cache[i] := nil;
+  for LI := 0 to FLAT32CACHESIZE - 1 do
+    TRendererCacheFlatsLocal.ds32cache[LI] := nil;
 end;
 
 //==============================================================================
@@ -692,12 +692,12 @@ end;
 //==============================================================================
 class procedure TRendererCacheFlats.R_ShutDownDS32Cache;
 var
-  i: integer;
+  LI: integer;
 begin
   R_ClearDS32Cache;
-  for i := 0 to FLAT32CACHESIZE - 1 do
-    if TRendererCacheFlatsLocal.ds32cache[i] <> nil then
-      TDelphiRoutines.memfree(pointer(TRendererCacheFlatsLocal.ds32cache[i]), SizeOf(ds32cacheinfo_t));
+  for LI := 0 to FLAT32CACHESIZE - 1 do
+    if Assigned(TRendererCacheFlatsLocal.ds32cache[LI]) then
+      TDelphiRoutines.memfree(pointer(TRendererCacheFlatsLocal.ds32cache[LI]), SizeOf(ds32cacheinfo_t));
 end;
 
 end.

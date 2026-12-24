@@ -28,9 +28,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit r_bsp;
+
+{$I Doom32.inc}
 
 interface
 
@@ -138,8 +138,8 @@ type
     ///   is shown in tempsec and returns it, otherwise returns sec unchanged. back says the sector is the back side
     ///   of a line.
     /// </summary>
-    class function R_FakeFlat(sec: Psector_t; tempsec: Psector_t;
-      floorlightlevel, ceilinglightlevel: PSmallInt; back: boolean): Psector_t; static;
+    class function R_FakeFlat(ASec: Psector_t; ATempsec: Psector_t;
+      AFloorlightlevel, ACeilinglightlevel: PSmallInt; ABack: boolean): Psector_t; static;
 {$ENDIF}
   end;
 
@@ -224,8 +224,8 @@ type
 {$ENDIF}
   public
 {$IFNDEF OPENGL}
-    class procedure R_ClipSolidWallSegment(first, last: integer); static;
-    class procedure R_ClipPassWallSegment(first, last: integer); static;
+    class procedure R_ClipSolidWallSegment(AFirst, ALast: integer); static;
+    class procedure R_ClipPassWallSegment(AFirst, ALast: integer); static;
 {$ENDIF}
 {$IFDEF OPENGL}
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
@@ -263,159 +263,159 @@ type
 // killough 4/11/98, 4/13/98: fix bugs, add 'back' parameter
 //
 //==============================================================================
-class function TRendererBsp.R_FakeFlat(sec: Psector_t; tempsec: Psector_t;
-  floorlightlevel, ceilinglightlevel: PSmallInt; back: boolean): Psector_t;
+class function TRendererBsp.R_FakeFlat(ASec: Psector_t; ATempsec: Psector_t;
+  AFloorlightlevel, ACeilinglightlevel: PSmallInt; ABack: boolean): Psector_t;
 var
-  ss: Psector_t;
-  heightsec: integer;
-  underwater: boolean;
+  LSs: Psector_t;
+  LHeightsec: integer;
+  LUnderwater: boolean;
 
   function notback1: boolean;
   begin
-    tempsec.floorheight := sec.floorheight;
-    tempsec.ceilingheight := ss.floorheight - 1;
-    result := not back;
+    ATempsec.floorheight := ASec.floorheight;
+    ATempsec.ceilingheight := LSs.floorheight - 1;
+    result := not ABack;
   end;
 
 begin
-  if floorlightlevel <> nil then
+  if Assigned(AFloorlightlevel) then
   begin
-    if sec.floorlightsec = -1 then
-      floorlightlevel^ := sec.lightlevel
+    if ASec.floorlightsec = -1 then
+      AFloorlightlevel^ := ASec.lightlevel
     else
-      floorlightlevel^ := TSetupBaseRoutines.sectors[sec.floorlightsec].lightlevel;
+      AFloorlightlevel^ := TSetupBaseRoutines.sectors[ASec.floorlightsec].lightlevel;
   end;
 
-  if ceilinglightlevel <> nil then
+  if Assigned(ACeilinglightlevel) then
   begin
-    if sec.ceilinglightsec = -1 then
-      ceilinglightlevel^ := sec.lightlevel
+    if ASec.ceilinglightsec = -1 then
+      ACeilinglightlevel^ := ASec.lightlevel
     else
-      ceilinglightlevel^ := TSetupBaseRoutines.sectors[sec.ceilinglightsec].lightlevel;
+      ACeilinglightlevel^ := TSetupBaseRoutines.sectors[ASec.ceilinglightsec].lightlevel;
   end;
 
-  if sec.heightsec <> -1 then
+  if ASec.heightsec <> -1 then
   begin
-    ss := @TSetupBaseRoutines.sectors[sec.heightsec];
-    heightsec := Psubsector_t(TRendererMain.viewplayer.mo.subsector).sector.heightsec;
-    underwater := (heightsec <> -1) and (TRendererMain.viewz <= TSetupBaseRoutines.sectors[heightsec].floorheight);
+    LSs := @TSetupBaseRoutines.sectors[ASec.heightsec];
+    LHeightsec := Psubsector_t(TRendererMain.viewplayer.mo.subsector).sector.heightsec;
+    LUnderwater := (LHeightsec <> -1) and (TRendererMain.viewz <= TSetupBaseRoutines.sectors[LHeightsec].floorheight);
 
     // Replace sector being drawn, with a copy to be hacked
-    tempsec^ := sec^;
+    ATempsec^ := ASec^;
 
-    tempsec.floorheight := ss.floorheight;
-    tempsec.ceilingheight := ss.ceilingheight;
+    ATempsec.floorheight := LSs.floorheight;
+    ATempsec.ceilingheight := LSs.ceilingheight;
 
     // Replace floor and ceiling height with other sector's heights.
-    if (underwater and notback1) or (TRendererMain.viewz <= ss.floorheight) then
+    if (LUnderwater and notback1) or (TRendererMain.viewz <= LSs.floorheight) then
     begin                   // head-below-floor hack
-      tempsec.floorpic := ss.floorpic;
-      tempsec.floor_xoffs := ss.floor_xoffs;
-      tempsec.floor_yoffs := ss.floor_yoffs;
-      tempsec.floorangle := ss.floorangle; // JVAL: 20201229 - Texture angle
-      tempsec.flooranglex := ss.flooranglex; // JVAL: 20201229 - Texture angle rover
-      tempsec.floorangley := ss.floorangley; // JVAL: 20201229 - Texture angle rover
+      ATempsec.floorpic := LSs.floorpic;
+      ATempsec.floor_xoffs := LSs.floor_xoffs;
+      ATempsec.floor_yoffs := LSs.floor_yoffs;
+      ATempsec.floorangle := LSs.floorangle; // JVAL: 20201229 - Texture angle
+      ATempsec.flooranglex := LSs.flooranglex; // JVAL: 20201229 - Texture angle rover
+      ATempsec.floorangley := LSs.floorangley; // JVAL: 20201229 - Texture angle rover
 
-      if underwater then
+      if LUnderwater then
       begin
-        if ss.ceilingpic = TRendererSky.skyflatnum then
+        if LSs.ceilingpic = TRendererSky.skyflatnum then
         begin
-          tempsec.floorheight := tempsec.ceilingheight + 1;
-          tempsec.ceilingpic := tempsec.floorpic;
-          tempsec.ceiling_xoffs := tempsec.floor_xoffs;
-          tempsec.ceiling_yoffs := tempsec.floor_yoffs;
-          tempsec.ceilingangle := ss.floorangle; // JVAL: 20201229 - Texture angle
-          tempsec.ceilinganglex := ss.flooranglex; // JVAL: 20201229 - Texture angle rover
-          tempsec.ceilingangley := ss.floorangley; // JVAL: 20201229 - Texture angle rover
+          ATempsec.floorheight := ATempsec.ceilingheight + 1;
+          ATempsec.ceilingpic := ATempsec.floorpic;
+          ATempsec.ceiling_xoffs := ATempsec.floor_xoffs;
+          ATempsec.ceiling_yoffs := ATempsec.floor_yoffs;
+          ATempsec.ceilingangle := LSs.floorangle; // JVAL: 20201229 - Texture angle
+          ATempsec.ceilinganglex := LSs.flooranglex; // JVAL: 20201229 - Texture angle rover
+          ATempsec.ceilingangley := LSs.floorangley; // JVAL: 20201229 - Texture angle rover
         end
         else
         begin
-          tempsec.ceilingpic := ss.ceilingpic;
-          tempsec.ceiling_xoffs := ss.ceiling_xoffs;
-          tempsec.ceiling_yoffs := ss.ceiling_yoffs;
-          tempsec.ceilingangle := ss.ceilingangle; // JVAL: 20201229 - Texture angle
-          tempsec.ceilinganglex := ss.flooranglex; // JVAL: 20201229 - Texture angle rover
-          tempsec.ceilingangley := ss.floorangley; // JVAL: 20201229 - Texture angle rover
+          ATempsec.ceilingpic := LSs.ceilingpic;
+          ATempsec.ceiling_xoffs := LSs.ceiling_xoffs;
+          ATempsec.ceiling_yoffs := LSs.ceiling_yoffs;
+          ATempsec.ceilingangle := LSs.ceilingangle; // JVAL: 20201229 - Texture angle
+          ATempsec.ceilinganglex := LSs.flooranglex; // JVAL: 20201229 - Texture angle rover
+          ATempsec.ceilingangley := LSs.floorangley; // JVAL: 20201229 - Texture angle rover
         end;
       end;
 
-      tempsec.lightlevel := ss.lightlevel;
+      ATempsec.lightlevel := LSs.lightlevel;
 
-      if floorlightlevel <> nil then
+      if Assigned(AFloorlightlevel) then
       begin
-        if ss.floorlightsec = -1 then
-          floorlightlevel^ := ss.lightlevel
+        if LSs.floorlightsec = -1 then
+          AFloorlightlevel^ := LSs.lightlevel
         else
-          floorlightlevel^ := TSetupBaseRoutines.sectors[ss.floorlightsec].lightlevel; // killough 3/16/98
+          AFloorlightlevel^ := TSetupBaseRoutines.sectors[LSs.floorlightsec].lightlevel; // killough 3/16/98
       end;
 
-      if ceilinglightlevel <> nil then
+      if Assigned(ACeilinglightlevel) then
       begin
-        if ss.ceilinglightsec = -1 then
-          ceilinglightlevel^ := ss.lightlevel
+        if LSs.ceilinglightsec = -1 then
+          ACeilinglightlevel^ := LSs.lightlevel
         else
-          ceilinglightlevel^ := TSetupBaseRoutines.sectors[ss.ceilinglightsec].lightlevel; // killough 4/11/98
+          ACeilinglightlevel^ := TSetupBaseRoutines.sectors[LSs.ceilinglightsec].lightlevel; // killough 4/11/98
       end;
 
     end
     else
     begin
-      if (heightsec <> -1) and (TRendererMain.viewz >= TSetupBaseRoutines.sectors[heightsec].ceilingheight) and
-         (sec.ceilingheight > ss.ceilingheight) then
+      if (LHeightsec <> -1) and (TRendererMain.viewz >= TSetupBaseRoutines.sectors[LHeightsec].ceilingheight) and
+         (ASec.ceilingheight > LSs.ceilingheight) then
       begin   // Above-ceiling hack
-        tempsec.ceilingheight := ss.ceilingheight;
-        tempsec.floorheight := ss.ceilingheight + 1;
+        ATempsec.ceilingheight := LSs.ceilingheight;
+        ATempsec.floorheight := LSs.ceilingheight + 1;
 
-        tempsec.ceilingpic := ss.ceilingpic;
-        tempsec.ceiling_xoffs := ss.ceiling_xoffs;
-        tempsec.ceiling_yoffs := ss.ceiling_yoffs;
-        tempsec.ceilingangle := ss.ceilingangle; // JVAL: 20201229 - Texture angle
-        tempsec.ceilinganglex := ss.ceilinganglex; // JVAL: 20201229 - Texture angle rover
-        tempsec.ceilingangley := ss.ceilingangley; // JVAL: 20201229 - Texture angle rover
+        ATempsec.ceilingpic := LSs.ceilingpic;
+        ATempsec.ceiling_xoffs := LSs.ceiling_xoffs;
+        ATempsec.ceiling_yoffs := LSs.ceiling_yoffs;
+        ATempsec.ceilingangle := LSs.ceilingangle; // JVAL: 20201229 - Texture angle
+        ATempsec.ceilinganglex := LSs.ceilinganglex; // JVAL: 20201229 - Texture angle rover
+        ATempsec.ceilingangley := LSs.ceilingangley; // JVAL: 20201229 - Texture angle rover
 
-        if ss.floorpic <> TRendererSky.skyflatnum then
+        if LSs.floorpic <> TRendererSky.skyflatnum then
         begin
-          tempsec.ceilingheight := sec.ceilingheight;
-          tempsec.floorpic := ss.floorpic;
-          tempsec.floor_xoffs := ss.floor_xoffs;
-          tempsec.floor_yoffs := ss.floor_yoffs;
-          tempsec.floorangle := ss.floorangle; // JVAL: 20201229 - Texture angle
-          tempsec.flooranglex := ss.flooranglex; // JVAL: 20201229 - Texture angle rover
-          tempsec.floorangley := ss.floorangley; // JVAL: 20201229 - Texture angle rover
+          ATempsec.ceilingheight := ASec.ceilingheight;
+          ATempsec.floorpic := LSs.floorpic;
+          ATempsec.floor_xoffs := LSs.floor_xoffs;
+          ATempsec.floor_yoffs := LSs.floor_yoffs;
+          ATempsec.floorangle := LSs.floorangle; // JVAL: 20201229 - Texture angle
+          ATempsec.flooranglex := LSs.flooranglex; // JVAL: 20201229 - Texture angle rover
+          ATempsec.floorangley := LSs.floorangley; // JVAL: 20201229 - Texture angle rover
         end
         else
         begin
-          tempsec.floorpic := ss.ceilingpic;
-          tempsec.floor_xoffs := ss.ceiling_xoffs;
-          tempsec.floor_yoffs := ss.ceiling_yoffs;
-          tempsec.floorangle := ss.ceilingangle; // JVAL: 20201229 - Texture angle
-          tempsec.flooranglex := ss.ceilinganglex; // JVAL: 20201229 - Texture angle rover
-          tempsec.floorangley := ss.ceilingangley; // JVAL: 20201229 - Texture angle rover
+          ATempsec.floorpic := LSs.ceilingpic;
+          ATempsec.floor_xoffs := LSs.ceiling_xoffs;
+          ATempsec.floor_yoffs := LSs.ceiling_yoffs;
+          ATempsec.floorangle := LSs.ceilingangle; // JVAL: 20201229 - Texture angle
+          ATempsec.flooranglex := LSs.ceilinganglex; // JVAL: 20201229 - Texture angle rover
+          ATempsec.floorangley := LSs.ceilingangley; // JVAL: 20201229 - Texture angle rover
         end;
 
-        tempsec.lightlevel := ss.lightlevel;
+        ATempsec.lightlevel := LSs.lightlevel;
 
-        if floorlightlevel <> nil then
+        if Assigned(AFloorlightlevel) then
         begin
-          if ss.floorlightsec = -1 then
-            floorlightlevel^ := ss.lightlevel
+          if LSs.floorlightsec = -1 then
+            AFloorlightlevel^ := LSs.lightlevel
           else
-            floorlightlevel^ := TSetupBaseRoutines.sectors[ss.floorlightsec].lightlevel; // killough 3/16/98
+            AFloorlightlevel^ := TSetupBaseRoutines.sectors[LSs.floorlightsec].lightlevel; // killough 3/16/98
         end;
 
-        if ceilinglightlevel <> nil then
+        if Assigned(ACeilinglightlevel) then
         begin
-          if ss.ceilinglightsec = -1 then
-            ceilinglightlevel^ := ss.lightlevel
+          if LSs.ceilinglightsec = -1 then
+            ACeilinglightlevel^ := LSs.lightlevel
           else
-            ceilinglightlevel^ := TSetupBaseRoutines.sectors[ss.ceilinglightsec].lightlevel; // killough 4/11/98
+            ACeilinglightlevel^ := TSetupBaseRoutines.sectors[LSs.ceilinglightsec].lightlevel; // killough 4/11/98
         end;
 
       end;
     end;
-    sec := tempsec;               // Use other sector
+    ASec := ATempsec;               // Use other sector
   end;
-  result := sec;
+  result := ASec;
 end;
 
 {$ENDIF}
@@ -461,91 +461,91 @@ end;
 //  that entirely block the view.
 //
 //==============================================================================
-class procedure TRendererBspLocal.R_ClipSolidWallSegment(first, last: integer);
+class procedure TRendererBspLocal.R_ClipSolidWallSegment(AFirst, ALast: integer);
 var
-  next: Pcliprange_t;
-  start: Pcliprange_t;
-  tmp: Pcliprange_t;
+  LNext: Pcliprange_t;
+  LStart: Pcliprange_t;
+  LTmp: Pcliprange_t;
 
   procedure crunch;
   begin
-    if next = start then
+    if LNext = LStart then
     // Post just extended past the bottom of one post.
       exit;
-    while next <> newend do
+    while LNext <> newend do
     begin
       // Remove a post.
-      inc(start);
-      inc(next);
-      start^ := next^;
+      inc(LStart);
+      inc(LNext);
+      LStart^ := LNext^;
     end;
-    newend := start;
+    newend := LStart;
     inc(newend);
   end;
 
 begin
   // Find the first range that touches the range
   //  (adjacent pixels are touching).
-  start := @solidsegs[0];
-  while start.last < first - 1 do
-    inc(start);
+  LStart := @solidsegs[0];
+  while LStart.last < AFirst - 1 do
+    inc(LStart);
 
-  if first < start.first then
+  if AFirst < LStart.first then
   begin
-    if last < start.first - 1 then
+    if ALast < LStart.first - 1 then
     begin
       // Post is entirely visible (above start),
       //  so insert a new clippost.
-      TRendererSegs.R_StoreWallRange(first, last);
-      next := newend;
+      TRendererSegs.R_StoreWallRange(AFirst, ALast);
+      LNext := newend;
       inc(newend);
 
-      while next <> start do
+      while LNext <> LStart do
       begin
-        tmp := next;
-        dec(tmp);
-        next^ := tmp^;
-        dec(next);
+        LTmp := LNext;
+        dec(LTmp);
+        LNext^ := LTmp^;
+        dec(LNext);
       end;
-      next.first := first;
-      next.last := last;
+      LNext.first := AFirst;
+      LNext.last := ALast;
       exit;
     end;
 
     // There is a fragment above *start.
-    TRendererSegs.R_StoreWallRange(first, start.first - 1);
+    TRendererSegs.R_StoreWallRange(AFirst, LStart.first - 1);
     // Now adjust the clip size.
-    start.first := first;
+    LStart.first := AFirst;
   end;
 
   // Bottom contained in start?
-  if last <= start.last then
+  if ALast <= LStart.last then
     exit;
 
-  next := start;
-  tmp := next;
-  inc(tmp);
-  while last >= tmp.first - 1 do
+  LNext := LStart;
+  LTmp := LNext;
+  inc(LTmp);
+  while ALast >= LTmp.first - 1 do
   begin
     // There is a fragment between two posts.
-    TRendererSegs.R_StoreWallRange(next.last + 1, tmp.first - 1);
-    inc(next);
-    inc(tmp);
+    TRendererSegs.R_StoreWallRange(LNext.last + 1, LTmp.first - 1);
+    inc(LNext);
+    inc(LTmp);
 
-    if last <= next.last then
+    if ALast <= LNext.last then
     begin
       // Bottom is contained in next.
       // Adjust the clip size.
-      start.last := next.last;
+      LStart.last := LNext.last;
       crunch;
       exit;
     end;
   end;
 
   // There is a fragment after *next.
-  TRendererSegs.R_StoreWallRange(next.last + 1, last);
+  TRendererSegs.R_StoreWallRange(LNext.last + 1, ALast);
   // Adjust the clip size.
-  start.last := last;
+  LStart.last := ALast;
 
   // Remove start+1 to next from the clip list,
   // because start now covers their area.
@@ -562,48 +562,48 @@ end;
 //  e.g. LineDefs with upper and lower texture.
 //
 //==============================================================================
-class procedure TRendererBspLocal.R_ClipPassWallSegment(first, last: integer);
+class procedure TRendererBspLocal.R_ClipPassWallSegment(AFirst, ALast: integer);
 var
-  start: Pcliprange_t;
-  tmp: Pcliprange_t;
+  LStart: Pcliprange_t;
+  LTmp: Pcliprange_t;
 begin
   // Find the first range that touches the range
   //  (adjacent pixels are touching).
-  start := @solidsegs[0];
-  while start.last < first - 1 do
-    inc(start);
+  LStart := @solidsegs[0];
+  while LStart.last < AFirst - 1 do
+    inc(LStart);
 
-  if first < start.first then
+  if AFirst < LStart.first then
   begin
-    if last < start.first - 1 then
+    if ALast < LStart.first - 1 then
     begin
       // Post is entirely visible (above start).
-      TRendererSegs.R_StoreWallRange(first, last);
+      TRendererSegs.R_StoreWallRange(AFirst, ALast);
       exit;
     end;
     // There is a fragment above *start.
-    TRendererSegs.R_StoreWallRange(first, start.first - 1);
+    TRendererSegs.R_StoreWallRange(AFirst, LStart.first - 1);
   end;
 
   // Bottom contained in start?
-  if last <= start.last then
+  if ALast <= LStart.last then
     exit;
 
-  tmp := start;
-  inc(tmp);
-  while last >= tmp.first - 1 do
+  LTmp := LStart;
+  inc(LTmp);
+  while ALast >= LTmp.first - 1 do
   begin
     // There is a fragment between two posts.
-    TRendererSegs.R_StoreWallRange(start.last + 1, tmp.first - 1);
-    inc(start);
-    inc(tmp);
+    TRendererSegs.R_StoreWallRange(LStart.last + 1, LTmp.first - 1);
+    inc(LStart);
+    inc(LTmp);
 
-    if last <= start.last then
+    if ALast <= LStart.last then
       exit;
   end;
 
   // There is a fragment after *next.
-  TRendererSegs.R_StoreWallRange(start.last + 1, last);
+  TRendererSegs.R_StoreWallRange(LStart.last + 1, ALast);
 end;
 
 //==============================================================================
@@ -817,7 +817,7 @@ begin
   if not TGlClipperRoutines.gld_clipper_SafeCheckRange(angle2, angle1) then
     exit;
 
-  if line.backsector = nil then
+  if not Assigned(line.backsector) then
     TGlClipperRoutines.gld_clipper_SafeAddClipRange(angle2, angle1)
   else
   begin
@@ -894,7 +894,7 @@ begin
   TRendererBsp.backsector := line.backsector;
 
   // Single sided line?
-  if TRendererBsp.backsector = nil then
+  if not Assigned(TRendererBsp.backsector) then
   begin
     R_ClipSolidWallSegment(x1, x2 - 1);
     exit;
@@ -1356,7 +1356,7 @@ begin
     dummyfloorplane.angley := 0;
     // if the sector has bottomtextures, then the floorheight will be set to the
     // highest surounding floorheight
-    if TRendererBsp.frontsector.no_bottomtextures or (TRendererPlane.floorplane = nil) then
+    if TRendererBsp.frontsector.no_bottomtextures or (not Assigned(TRendererPlane.floorplane)) then
     begin
       dummyfloorplane.picnum := TRendererBsp.frontsector.floorpic;
 
@@ -1376,14 +1376,14 @@ begin
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
         dec(i);
         tmpline := TRendererBsp.frontsector.lines[i];
-        if tmpline.backsector <> nil then
+        if Assigned(tmpline.backsector) then
           if tmpline.backsector <> TRendererBsp.frontsector then
             if tmpline.backsector.floorheight > dummyfloorplane.height then
             begin
               dummyfloorplane.height := tmpline.backsector.floorheight;
               dummyfloorplane.lightlevel := tmpline.backsector.lightlevel;
             end;
-        if tmpline.frontsector <> nil then
+        if Assigned(tmpline.frontsector) then
           if tmpline.frontsector <> TRendererBsp.frontsector then
             if tmpline.frontsector.floorheight > dummyfloorplane.height then
             begin
@@ -1404,7 +1404,7 @@ begin
           dec(i);
           tmpline := TRendererBsp.frontsector.lines[i];
           tmpsec := tmpline.backsector;
-          if tmpsec <> nil then
+          if Assigned(tmpsec) then
             if tmpsec <> TRendererBsp.frontsector then
               if tmpsec.floorheight > dummyfloorplane.height then
               begin
@@ -1413,7 +1413,7 @@ begin
                 dummyfloorplane.picnum := tmpsec.floorpic;
               end;
           tmpsec := tmpline.frontsector;
-          if tmpsec <> nil then
+          if Assigned(tmpsec) then
             if tmpsec <> TRendererBsp.frontsector then
               if tmpsec.floorheight > dummyfloorplane.height then
               begin
@@ -1432,7 +1432,7 @@ begin
         TRendererPlane.floorplane := @dummyfloorplane;
     end;
     // the same for ceilings. they will be set to the lowest ceilingheight
-    if TRendererBsp.frontsector.no_toptextures or (TRendererPlane.ceilingplane = nil) then
+    if TRendererBsp.frontsector.no_toptextures or (not Assigned(TRendererPlane.ceilingplane)) then
     begin
 {$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
       dummyfloorplane.picnum := TRendererBsp.frontsector.ceilingpic;
@@ -1454,14 +1454,14 @@ begin
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
         dec(i);
         tmpline := TRendererBsp.frontsector.lines[i];
-        if tmpline.backsector <> nil then
+        if Assigned(tmpline.backsector) then
           if tmpline.backsector <> TRendererBsp.frontsector then
             if tmpline.backsector.ceilingheight < dummyceilingplane.height then
             begin
               dummyceilingplane.height := tmpline.backsector.ceilingheight;
               dummyceilingplane.lightlevel := tmpline.backsector.lightlevel;
             end;
-        if tmpline.frontsector <> nil then
+        if Assigned(tmpline.frontsector) then
           if tmpline.frontsector <> TRendererBsp.frontsector then
             if tmpline.frontsector.ceilingheight < dummyceilingplane.height then
             begin
@@ -1482,7 +1482,7 @@ begin
           dec(i);
           tmpline := TRendererBsp.frontsector.lines[i];
           tmpsec := tmpline.backsector;
-          if tmpsec <> nil then
+          if Assigned(tmpsec) then
             if tmpsec <> TRendererBsp.frontsector then
               if tmpsec.ceilingheight < dummyceilingplane.height then
               begin
@@ -1491,7 +1491,7 @@ begin
                 dummyceilingplane.picnum := tmpsec.ceilingpic;
               end;
           tmpsec := tmpline.frontsector;
-          if tmpsec <> nil then
+          if Assigned(tmpsec) then
             if tmpsec <> TRendererBsp.frontsector then
               if tmpsec.ceilingheight < dummyceilingplane.height then
               begin
@@ -1520,7 +1520,7 @@ begin
                             //causing the underwater fireball medusa problem
                             //when R_FakeFlat substituted a fake sector
 {$ENDIF}
-  if sub.poly <> nil then
+  if Assigned(sub.poly) then
   begin // Render the polyobj in the subsector first
     polyCount := Ppolyobj_t(sub.poly).numsegs;
     polySeg := Ppolyobj_t(sub.poly).segs;
@@ -1571,9 +1571,9 @@ begin
     end;
   end;
 {$IFDEF HEXEN}
-  if TRendererPlane.floorplane <> nil then
+  if Assigned(TRendererPlane.floorplane) then
     TRendererPlane.R_CalcPlaneOffsets(TRendererPlane.floorplane);
-  if TRendererPlane.ceilingplane <> nil then
+  if Assigned(TRendererPlane.ceilingplane) then
     TRendererPlane.R_CalcPlaneOffsets(TRendererPlane.ceilingplane);
 {$ENDIF}
   TGlRenderRoutines.gld_AddPlane(num, TRendererPlane.floorplane, TRendererPlane.ceilingplane); // JVAL OPENGL

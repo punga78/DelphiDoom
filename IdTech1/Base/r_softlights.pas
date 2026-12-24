@@ -28,9 +28,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit r_softlights;
+
+{$I Doom32.inc}
 
 interface
 
@@ -96,7 +96,7 @@ type
     ///   light that its current state defines and that matches its type. A light is kept only if its squared distance
     ///   to the view is under MAXSQRLIGHTDISTANCE; world position, radius and distance are stored in the sort item.
     /// </summary>
-    class procedure R_MarkDLights(const mo: Pmobj_t); static;
+    class procedure R_MarkDLights(const AMo: Pmobj_t); static;
     //==============================================================================
     //
     // R_AddAdditionalLights
@@ -117,7 +117,7 @@ type
     ///   effects and the column drawer for the video mode, sorts the lights, computes their projections and draws
     ///   each one on the frame buffer.
     /// </summary>
-    class procedure R_DrawLightsSingleThread(const pass: lightmappass_t); static;
+    class procedure R_DrawLightsSingleThread(const APass: lightmappass_t); static;
     //==============================================================================
     //
     // R_DrawLightsMultiThread
@@ -127,7 +127,7 @@ type
     ///   Same as R_DrawLightsSingleThread for the given PASS but draws the lights with the worker threads
     ///   (MT_Iterate): every thread draws its own share of the columns of each light.
     /// </summary>
-    class procedure R_DrawLightsMultiThread(const pass: lightmappass_t); static;
+    class procedure R_DrawLightsMultiThread(const APass: lightmappass_t); static;
     //==============================================================================
     //
     // R_InitLightTexture
@@ -268,12 +268,12 @@ type
       precalc32op1A: array[0..255] of precalc32op1_p;
       precalc32op1_calced: boolean;
   public
-    class function RIT_AddAdditionalLights(mo: Pmobj_t): boolean; static;
-    class function R_GetVisLightProjection(const x, y, z: fixed_t; const radius: fixed_t;
-      const color: Cardinal; mo: Pmobj_t): Pvislight_t; static;
+    class function RIT_AddAdditionalLights(AMo: Pmobj_t): boolean; static;
+    class function R_GetVisLightProjection(const AX, AY, AZ: fixed_t; const ARadius: fixed_t;
+      const AColor: Cardinal; AMo: Pmobj_t): Pvislight_t; static;
     class procedure R_SortDlights; static;
     class procedure calc_precalc32op1; static;
-    class function R_FastZBufferAt(const x, y: integer; const pfdb: Pfastzbuf_t): Pzbufferitem_t; static;
+    class function R_FastZBufferAt(const AX, AY: integer; const APfdb: Pfastzbuf_t): Pzbufferitem_t; static;
     class function ASM_CalcFactor(const ADividend, ADivisor: Cardinal): Cardinal; static;
 {$IF DEFINED(CPUX86) AND DEFINED(DD_PASCAL_FIXED)}
       inline;
@@ -285,12 +285,12 @@ type
     class procedure R_DrawColumnLightmap32FF(const parms: Plightparams_t); static;
     class procedure R_DrawColumnLightmap32Masked(const parms: Plightparams_t); static;
     class procedure R_DrawVisLight(const psl: Pdlsortitem_t; const threadid, numlthreads: integer); static;
-    class procedure R_SetUpLightEffects(const pass: lightmappass_t); static;
-    class function f2b(const ff: float): byte; static;
+    class procedure R_SetUpLightEffects(const APass: lightmappass_t); static;
+    class function f2b(const AFf: float): byte; static;
     class procedure R_GetVisLightProjections; static;
-    class procedure R_DrawLightSingleThread(const psl: Pdlsortitem_t); static;
-    class procedure R_DrawLightMultiThread(const psl: Pdlsortitem_t; const threadid, numlthreads: integer); static;
-    class function _DrawLightsMultiThread_thr(p: iterator_p): integer; stdcall; static;
+    class procedure R_DrawLightSingleThread(const APsl: Pdlsortitem_t); static;
+    class procedure R_DrawLightMultiThread(const APsl: Pdlsortitem_t; const AThreadid, ANumlthreads: integer); static;
+    class function _DrawLightsMultiThread_thr(AP: iterator_p): integer; stdcall; static;
   end;
 
 //==============================================================================
@@ -310,56 +310,56 @@ end;
 //==============================================================================
 class procedure TRendererSoftLights.R_InitLightTexture;
 var
-  i, j: integer;
-  dist: double;
-  c: integer;
+  LI, LJ: integer;
+  LDist: double;
+  LC: integer;
 
-  function _sigmoid(const x: integer): integer;
+  function _sigmoid(const AX: integer): integer;
   var
-    f: single;
+    LF: single;
   begin
-    if x <= 75 then
-      result := round(100 * x / 75)
+    if AX <= 75 then
+      result := round(100 * AX / 75)
     else
     begin
-      f := (x - 128) / 128 * 4.9065;
-      result := TDelphiRoutines.ibetween(127 + trunc(164 * arctan(tanh(f / 2)) + 0.778), -255, 255);
+      LF := (AX - 128) / 128 * 4.9065;
+      result := TDelphiRoutines.ibetween(127 + trunc(164 * arctan(tanh(LF / 2)) + 0.778), -255, 255);
       result := TDelphiRoutines.ibetween(round(sqrt(255 * 255 - sqr(255 - result))), 0, 255);
     end;
   end;
 
 begin
-  if TRendererSoftLightsLocal.lighttexture = nil then
+  if not Assigned(TRendererSoftLightsLocal.lighttexture) then
     TRendererSoftLightsLocal.lighttexture := PLongWordArray(TDelphiRoutines.malloc(LIGHTTEXTURESIZE * LIGHTTEXTURESIZE * SizeOf(Cardinal)));
-  for i := 0 to LIGHTTEXTURESIZE - 1 do
+  for LI := 0 to LIGHTTEXTURESIZE - 1 do
   begin
-    TRendererSoftLightsLocal.lightexturelookup[i].topdelta := MAXINT;
-    TRendererSoftLightsLocal.lightexturelookup[i].length := 0;
-    for j := 0 to LIGHTTEXTURESIZE - 1 do
+    TRendererSoftLightsLocal.lightexturelookup[LI].topdelta := MAXINT;
+    TRendererSoftLightsLocal.lightexturelookup[LI].length := 0;
+    for LJ := 0 to LIGHTTEXTURESIZE - 1 do
     begin
-      dist := sqrt(sqr(i - (LIGHTTEXTURESIZE shr 1)) + sqr(j - (LIGHTTEXTURESIZE shr 1)));
-      if dist <= (LIGHTTEXTURESIZE shr 1) then
+      LDist := sqrt(sqr(LI - (LIGHTTEXTURESIZE shr 1)) + sqr(LJ - (LIGHTTEXTURESIZE shr 1)));
+      if LDist <= (LIGHTTEXTURESIZE shr 1) then
       begin
-        inc(TRendererSoftLightsLocal.lightexturelookup[i].length);
-        c := round(dist * 512 / LIGHTTEXTURESIZE);
-        if c > 255 then
-          c := 0
+        inc(TRendererSoftLightsLocal.lightexturelookup[LI].length);
+        LC := round(LDist * 512 / LIGHTTEXTURESIZE);
+        if LC > 255 then
+          LC := 0
         else if TRendererSoftLights.r_lightmapfadeoutfunc = LIGHTMAPFADEOUT_LINEAR then
-          c := 255 - c
+          LC := 255 - LC
         else if TRendererSoftLights.r_lightmapfadeoutfunc = LIGHTMAPFADEOUT_CURVED then
-          c := TDelphiRoutines.ibetween(round(255 - c * sqrt(c) / 16), 0, 255)
+          LC := TDelphiRoutines.ibetween(round(255 - LC * sqrt(LC) / 16), 0, 255)
         else if TRendererSoftLights.r_lightmapfadeoutfunc = LIGHTMAPFADEOUT_PERSIST then
-          c := TDelphiRoutines.ibetween(round(255 - c * c / 256), 0, 255)
+          LC := TDelphiRoutines.ibetween(round(255 - LC * LC / 256), 0, 255)
         else if TRendererSoftLights.r_lightmapfadeoutfunc = LIGHTMAPFADEOUT_SIGMOID then
-          c := _sigmoid(255 - c)
+          LC := _sigmoid(255 - LC)
         else
-          c := TDelphiRoutines.ibetween(round(255 * cos(c / 256 * pi / 2)), 0, 255);
-        TRendererSoftLightsLocal.lighttexture[i * LIGHTTEXTURESIZE + j] := c * TRendererSoftLights.lightmapcolorintensity;
-        if j < TRendererSoftLightsLocal.lightexturelookup[i].topdelta then
-          TRendererSoftLightsLocal.lightexturelookup[i].topdelta := j;
+          LC := TDelphiRoutines.ibetween(round(255 * cos(LC / 256 * pi / 2)), 0, 255);
+        TRendererSoftLightsLocal.lighttexture[LI * LIGHTTEXTURESIZE + LJ] := LC * TRendererSoftLights.lightmapcolorintensity;
+        if LJ < TRendererSoftLightsLocal.lightexturelookup[LI].topdelta then
+          TRendererSoftLightsLocal.lightexturelookup[LI].topdelta := LJ;
       end
       else
-        TRendererSoftLightsLocal.lighttexture[i * LIGHTTEXTURESIZE + j] := 0;
+        TRendererSoftLightsLocal.lighttexture[LI * LIGHTTEXTURESIZE + LJ] := 0;
     end;
   end;
 end;
@@ -371,7 +371,7 @@ end;
 //==============================================================================
 class procedure TRendererSoftLights.R_ShutDownLightTexture;
 begin
-  if TRendererSoftLightsLocal.lighttexture <> nil then
+  if Assigned(TRendererSoftLightsLocal.lighttexture) then
     TDelphiRoutines.memfree(pointer(TRendererSoftLightsLocal.lighttexture), LIGHTTEXTURESIZE * LIGHTTEXTURESIZE * SizeOf(Cardinal));
 end;
 
@@ -380,55 +380,55 @@ end;
 // R_MarkDLights
 //
 //==============================================================================
-class procedure TRendererSoftLights.R_MarkDLights(const mo: Pmobj_t);
+class procedure TRendererSoftLights.R_MarkDLights(const AMo: Pmobj_t);
 var
-  l: PGLDRenderLight;
-  i: integer;
-  dx, dy, dz: single;
-  xdist, ydist, zdist: single;
-  psl: Pdlsortitem_t;
-  dlights: T2DNumberList;
+  LL: PGLDRenderLight;
+  LI: integer;
+  LDx, LDy, LDz: single;
+  LXdist, LYdist, LZdist: single;
+  LPsl: Pdlsortitem_t;
+  LDlights: T2DNumberList;
 begin
-  if mo.lightvalidcount = TRendererMain.rendervalidcount then
+  if AMo.lightvalidcount = TRendererMain.rendervalidcount then
     exit;
-  dlights := mo.state.dlights;
-  if dlights = nil then
+  LDlights := AMo.state.dlights;
+  if not Assigned(LDlights) then
     exit;
-  mo.lightvalidcount := TRendererMain.rendervalidcount;
+  AMo.lightvalidcount := TRendererMain.rendervalidcount;
 
-  xdist := (TRendererMain.viewx - mo.x) / FRACUNIT;
-  ydist := (TRendererMain.viewy - mo.y) / FRACUNIT;
-  zdist := (TRendererMain.viewz - mo.z) / FRACUNIT;
+  LXdist := (TRendererMain.viewx - AMo.x) / FRACUNIT;
+  LYdist := (TRendererMain.viewy - AMo.y) / FRACUNIT;
+  LZdist := (TRendererMain.viewz - AMo.z) / FRACUNIT;
 
-  for i := 0 to dlights.Count - 1 do
-    if (dlights.Numbers[i].num1 = mo._type) or (dlights.Numbers[i].num1 = -1) then
+  for LI := 0 to LDlights.Count - 1 do
+    if (LDlights.Numbers[LI].num1 = AMo._type) or (LDlights.Numbers[LI].num1 = -1) then
     begin
-      l := TRendererSoftLightsLocal.soft_dynlights.GetLight(dlights.Numbers[i].num2, TTickState.LevelTime);
+      LL := TRendererSoftLightsLocal.soft_dynlights.GetLight(LDlights.Numbers[LI].num2, TTickState.LevelTime);
       if TRendererDynLights.numdlitems >= TRendererDynLights.realdlitems then
       begin
         TDelphiRoutines.realloc(pointer(TRendererDynLights.dlbuffer), TRendererDynLights.realdlitems * SizeOf(dlsortitem_t), (TRendererDynLights.realdlitems + 32) * SizeOf(dlsortitem_t));
         TRendererDynLights.realdlitems := TRendererDynLights.realdlitems + 32;
       end;
 
-      psl := @TRendererDynLights.dlbuffer[TRendererDynLights.numdlitems];
-      psl.l := l;
+      LPsl := @TRendererDynLights.dlbuffer[TRendererDynLights.numdlitems];
+      LPsl.l := LL;
       // Convert offset coordinates from LIGHTDEF lump
 {$IFDEF CPUX86}
-      dx := xdist - l.x;
-      dy := ydist - l.z;
-      dz := zdist - l.y;
-      psl.squaredist := dx * dx + dy * dy + dz * dz;
+      LDx := LXdist - LL.x;
+      LDy := LYdist - LL.z;
+      LDz := LZdist - LL.y;
+      LPsl.squaredist := LDx * LDx + LDy * LDy + LDz * LDz;
 {$ELSE}
       // the same number as the 32 bit FPU (issue #40): it decides the order in which the lights are drawn
-      psl.squaredist := TRendererX87.LightSquareDistance(xdist, ydist, zdist, l.x, l.z, l.y);
+      LPsl.squaredist := TRendererX87.LightSquareDistance(LXdist, LYdist, LZdist, LL.x, LL.z, LL.y);
 {$ENDIF}
-      if psl.squaredist < MAXSQRLIGHTDISTANCE then
+      if LPsl.squaredist < MAXSQRLIGHTDISTANCE then
       begin
-        psl.x := mo.x + trunc(FRACUNIT * l.x);
-        psl.y := mo.y + trunc(FRACUNIT * l.z);
-        psl.z := mo.z + trunc(FRACUNIT * l.y);
-        psl.radius := trunc(l.radius * FRACUNIT);
-        psl.mo := mo;
+        LPsl.x := AMo.x + trunc(FRACUNIT * LL.x);
+        LPsl.y := AMo.y + trunc(FRACUNIT * LL.z);
+        LPsl.z := AMo.z + trunc(FRACUNIT * LL.y);
+        LPsl.radius := trunc(LL.radius * FRACUNIT);
+        LPsl.mo := AMo;
         inc(TRendererDynLights.numdlitems);
       end;
     end;
@@ -439,9 +439,9 @@ end;
 // RIT_AddAdditionalLights
 //
 //==============================================================================
-class function TRendererSoftLightsLocal.RIT_AddAdditionalLights(mo: Pmobj_t): boolean;
+class function TRendererSoftLightsLocal.RIT_AddAdditionalLights(AMo: Pmobj_t): boolean;
 begin
-  TRendererSoftLights.R_MarkDLights(mo);
+  TRendererSoftLights.R_MarkDLights(AMo);
   // keep checking
   result := true;
 end;
@@ -453,31 +453,31 @@ end;
 //==============================================================================
 class procedure TRendererSoftLights.R_AddAdditionalLights;
 var
-  x: integer;
-  y: integer;
-  xl: integer;
-  xh: integer;
-  yl: integer;
-  yh: integer;
+  LX: integer;
+  LY: integer;
+  LXl: integer;
+  LXh: integer;
+  LYl: integer;
+  LYh: integer;
 begin
   if TSetupBaseRoutines.internalblockmapformat then
   begin
-    yh := TEngineMapBlockRoutines.MapBlockIntY(int64(TRendererMain.viewy) + MAXLIGHTRADIUS - int64(TSetupBaseRoutines.bmaporgy));
-    yl := TEngineMapBlockRoutines.MapBlockIntY(int64(TRendererMain.viewy) - MAXLIGHTRADIUS - int64(TSetupBaseRoutines.bmaporgy));
-    xh := TEngineMapBlockRoutines.MapBlockIntX(int64(TRendererMain.viewx) + MAXLIGHTRADIUS - int64(TSetupBaseRoutines.bmaporgx));
-    xl := TEngineMapBlockRoutines.MapBlockIntX(int64(TRendererMain.viewx) - MAXLIGHTRADIUS - int64(TSetupBaseRoutines.bmaporgx));
+    LYh := TEngineMapBlockRoutines.MapBlockIntY(int64(TRendererMain.viewy) + MAXLIGHTRADIUS - int64(TSetupBaseRoutines.bmaporgy));
+    LYl := TEngineMapBlockRoutines.MapBlockIntY(int64(TRendererMain.viewy) - MAXLIGHTRADIUS - int64(TSetupBaseRoutines.bmaporgy));
+    LXh := TEngineMapBlockRoutines.MapBlockIntX(int64(TRendererMain.viewx) + MAXLIGHTRADIUS - int64(TSetupBaseRoutines.bmaporgx));
+    LXl := TEngineMapBlockRoutines.MapBlockIntX(int64(TRendererMain.viewx) - MAXLIGHTRADIUS - int64(TSetupBaseRoutines.bmaporgx));
   end
   else
   begin
-    yh := TEngineMapBlockRoutines.MapBlockInt(TRendererMain.viewy + MAXLIGHTRADIUS - TSetupBaseRoutines.bmaporgy);
-    yl := TEngineMapBlockRoutines.MapBlockInt(TRendererMain.viewy - MAXLIGHTRADIUS - TSetupBaseRoutines.bmaporgy);
-    xh := TEngineMapBlockRoutines.MapBlockInt(TRendererMain.viewx + MAXLIGHTRADIUS - TSetupBaseRoutines.bmaporgx);
-    xl := TEngineMapBlockRoutines.MapBlockInt(TRendererMain.viewx - MAXLIGHTRADIUS - TSetupBaseRoutines.bmaporgx);
+    LYh := TEngineMapBlockRoutines.MapBlockInt(TRendererMain.viewy + MAXLIGHTRADIUS - TSetupBaseRoutines.bmaporgy);
+    LYl := TEngineMapBlockRoutines.MapBlockInt(TRendererMain.viewy - MAXLIGHTRADIUS - TSetupBaseRoutines.bmaporgy);
+    LXh := TEngineMapBlockRoutines.MapBlockInt(TRendererMain.viewx + MAXLIGHTRADIUS - TSetupBaseRoutines.bmaporgx);
+    LXl := TEngineMapBlockRoutines.MapBlockInt(TRendererMain.viewx - MAXLIGHTRADIUS - TSetupBaseRoutines.bmaporgx);
   end;
 
-  for y := yl to yh do
-    for x := xl to xh do
-      TMapUtilRoutines.P_BlockThingsIterator(x, y, TRendererSoftLightsLocal.RIT_AddAdditionalLights);
+  for LY := LYl to LYh do
+    for LX := LXl to LXh do
+      TMapUtilRoutines.P_BlockThingsIterator(LX, LY, TRendererSoftLightsLocal.RIT_AddAdditionalLights);
 end;
 
 //==============================================================================
@@ -485,128 +485,128 @@ end;
 // R_GetVisLightProjection
 //
 //==============================================================================
-class function TRendererSoftLightsLocal.R_GetVisLightProjection(const x, y, z: fixed_t; const radius: fixed_t;
-  const color: Cardinal; mo: Pmobj_t): Pvislight_t;
+class function TRendererSoftLightsLocal.R_GetVisLightProjection(const AX, AY, AZ: fixed_t; const ARadius: fixed_t;
+  const AColor: Cardinal; AMo: Pmobj_t): Pvislight_t;
 var
-  tr_x: fixed_t;
-  tr_y: fixed_t;
-  gxt: fixed_t;
-  gyt: fixed_t;
-  tx: fixed_t;
-  tz: fixed_t;
-  xscale: fixed_t;
-  x1: integer;
-  x2: integer;
-  an: angle_t;
-  dx, dy: fixed_t;
+  LTr_x: fixed_t;
+  LTr_y: fixed_t;
+  LGxt: fixed_t;
+  LGyt: fixed_t;
+  LTx: fixed_t;
+  LTz: fixed_t;
+  LXscale: fixed_t;
+  LX1: integer;
+  LX2: integer;
+  LAn: angle_t;
+  LDx, LDy: fixed_t;
 begin
   result := nil;
 
   // transform the origin point
-  tr_x := x - TRendererMain.viewx;
-  tr_y := y - TRendererMain.viewy;
+  LTr_x := AX - TRendererMain.viewx;
+  LTr_y := AY - TRendererMain.viewy;
 
-  gxt := TEngineFixedRoutines.FixedMul(tr_x, TRendererMain.viewcos);
-  gyt := -TEngineFixedRoutines.FixedMul(tr_y, TRendererMain.viewsin);
+  LGxt := TEngineFixedRoutines.FixedMul(LTr_x, TRendererMain.viewcos);
+  LGyt := -TEngineFixedRoutines.FixedMul(LTr_y, TRendererMain.viewsin);
 
-  tz := gxt - gyt;
+  LTz := LGxt - LGyt;
 
   // thing is behind view plane?
-  if tz <= 4 * FRACUNIT then
+  if LTz <= 4 * FRACUNIT then
     exit;
 
-  xscale := TEngineFixedRoutines.FixedDiv(TRendererMain.projection, tz);
-  if xscale > DEPTHBUFFER_NEAR then
-    xscale := DEPTHBUFFER_NEAR;
+  LXscale := TEngineFixedRoutines.FixedDiv(TRendererMain.projection, LTz);
+  if LXscale > DEPTHBUFFER_NEAR then
+    LXscale := DEPTHBUFFER_NEAR;
 
-  gxt := -TEngineFixedRoutines.FixedMul(tr_x, TRendererMain.viewsin);
-  gyt := TEngineFixedRoutines.FixedMul(tr_y, TRendererMain.viewcos);
-  tx := -(gyt + gxt);
+  LGxt := -TEngineFixedRoutines.FixedMul(LTr_x, TRendererMain.viewsin);
+  LGyt := TEngineFixedRoutines.FixedMul(LTr_y, TRendererMain.viewcos);
+  LTx := -(LGyt + LGxt);
 
   // too far off the side?
-  if abs(tx) > 4 * tz then
+  if abs(LTx) > 4 * LTz then
     exit;
 
   // calculate edges of the shape
-  tx := tx - radius;
-  x1 := TEngineFixedRoutines.FixedInt(TRendererMain.centerxfrac + TEngineFixedRoutines.FixedMul(tx, xscale));
+  LTx := LTx - ARadius;
+  LX1 := TEngineFixedRoutines.FixedInt(TRendererMain.centerxfrac + TEngineFixedRoutines.FixedMul(LTx, LXscale));
 
   // off the right side?
-  if x1 > TRendererDraw.viewwidth then
+  if LX1 > TRendererDraw.viewwidth then
     exit;
 
-  tx := tx + 2 * radius;
-  x2 := TEngineFixedRoutines.FixedInt(TRendererMain.centerxfrac + TEngineFixedRoutines.FixedMul(tx, xscale)) - 1;
+  LTx := LTx + 2 * ARadius;
+  LX2 := TEngineFixedRoutines.FixedInt(TRendererMain.centerxfrac + TEngineFixedRoutines.FixedMul(LTx, LXscale)) - 1;
 
   // off the left side
-  if x2 < 0 then
+  if LX2 < 0 then
     exit;
 
   // OK, we have a valid vislight
   result := TRendererVisLight.R_NewVisLight;
 
   // store information in a vissprite
-  result.scale := TEngineFixedRoutines.FixedDiv(TRendererMain.projectiony, tz); // JVAL For correct aspect
-  result.gx := x;
-  result.gy := y;
-  result.gz := z;
-  result.mo := mo;
-  result.texturemid := z + radius - TRendererMain.viewz;
-  result.xiscale := TEngineFixedRoutines.FixedDiv(FRACUNIT, xscale);
+  result.scale := TEngineFixedRoutines.FixedDiv(TRendererMain.projectiony, LTz); // JVAL For correct aspect
+  result.gx := AX;
+  result.gy := AY;
+  result.gz := AZ;
+  result.mo := AMo;
+  result.texturemid := AZ + ARadius - TRendererMain.viewz;
+  result.xiscale := TEngineFixedRoutines.FixedDiv(FRACUNIT, LXscale);
 
-  if x1 <= 0 then
+  if LX1 <= 0 then
   begin
     result.x1 := 0;
-    result.startfrac := result.xiscale * (result.x1 - x1);
+    result.startfrac := result.xiscale * (result.x1 - LX1);
   end
   else
   begin
-    result.x1 := x1;
+    result.x1 := LX1;
     result.startfrac := 0;
   end;
-  if x2 >= TRendererDraw.viewwidth then
+  if LX2 >= TRendererDraw.viewwidth then
     result.x2 := TRendererDraw.viewwidth - 1
   else
-    result.x2 := x2;
+    result.x2 := LX2;
 
   // get depthbuffer range
-  an := TRendererMain.R_PointToAngle(x, y);
-  an := an shr ANGLETOFINESHIFT;
-  dx := TEngineFixedRoutines.FixedMul(radius, TEngineTableRoutines.finecosine[an]);
-  dy := TEngineFixedRoutines.FixedMul(radius, TEngineTableRoutines.finesine[an]);
+  LAn := TRendererMain.R_PointToAngle(AX, AY);
+  LAn := LAn shr ANGLETOFINESHIFT;
+  LDx := TEngineFixedRoutines.FixedMul(ARadius, TEngineTableRoutines.finecosine[LAn]);
+  LDy := TEngineFixedRoutines.FixedMul(ARadius, TEngineTableRoutines.finesine[LAn]);
 
-  tr_x := x - TRendererMain.viewx + dx;
-  tr_y := y - TRendererMain.viewy + dy;
+  LTr_x := AX - TRendererMain.viewx + LDx;
+  LTr_y := AY - TRendererMain.viewy + LDy;
 
-  gxt := TEngineFixedRoutines.FixedMul(tr_x, TRendererMain.viewcos);
-  gyt := -TEngineFixedRoutines.FixedMul(tr_y, TRendererMain.viewsin);
+  LGxt := TEngineFixedRoutines.FixedMul(LTr_x, TRendererMain.viewcos);
+  LGyt := -TEngineFixedRoutines.FixedMul(LTr_y, TRendererMain.viewsin);
 
-  tz := gxt - gyt;
+  LTz := LGxt - LGyt;
 
-  if tz <= 4 * FRACUNIT then
+  if LTz <= 4 * FRACUNIT then
     result.dbmin := DEPTHBUFFER_NEAR
   else
   begin
-    result.dbmin := TEngineFixedRoutines.FixedDiv(TRendererMain.projectiony, tz);
+    result.dbmin := TEngineFixedRoutines.FixedDiv(TRendererMain.projectiony, LTz);
     if result.dbmin > DEPTHBUFFER_NEAR then
       result.dbmin := DEPTHBUFFER_NEAR
     else if result.dbmin < 256 then
       result.dbmin := 256;
   end;
 
-  tr_x := x - TRendererMain.viewx - dx;
-  tr_y := y - TRendererMain.viewy - dy;
+  LTr_x := AX - TRendererMain.viewx - LDx;
+  LTr_y := AY - TRendererMain.viewy - LDy;
 
-  gxt := TEngineFixedRoutines.FixedMul(tr_x, TRendererMain.viewcos);
-  gyt := -TEngineFixedRoutines.FixedMul(tr_y, TRendererMain.viewsin);
+  LGxt := TEngineFixedRoutines.FixedMul(LTr_x, TRendererMain.viewcos);
+  LGyt := -TEngineFixedRoutines.FixedMul(LTr_y, TRendererMain.viewsin);
 
-  tz := gxt - gyt;
+  LTz := LGxt - LGyt;
 
-  if tz <= 4 * FRACUNIT then
+  if LTz <= 4 * FRACUNIT then
     result.dbmax := DEPTHBUFFER_NEAR
   else
   begin
-    result.dbmax := TEngineFixedRoutines.FixedDiv(TRendererMain.projectiony, tz);
+    result.dbmax := TEngineFixedRoutines.FixedDiv(TRendererMain.projectiony, LTz);
     if result.dbmax > DEPTHBUFFER_NEAR then
       result.dbmax := DEPTHBUFFER_NEAR
     else if result.dbmax < DEPTHBUFFER_FAR then
@@ -628,7 +628,7 @@ begin
     result.dbdmax := result.dbmax - result.scale;
   end;
 
-  result.color32 := color;
+  result.color32 := AColor;
 end;
 
 //==============================================================================
@@ -640,34 +640,34 @@ end;
 //==============================================================================
 class procedure TRendererSoftLightsLocal.R_SortDlights;
 
-  procedure qsort(l, r: Integer);
+  procedure qsort(AL, AR: Integer);
   var
-    i, j: Integer;
-    tmp: dlsortitem_t;
-    squaredist: float;
+    LI, LJ: Integer;
+    LTmp: dlsortitem_t;
+    LSquaredist: float;
   begin
     repeat
-      i := l;
-      j := r;
-      squaredist := TRendererDynLights.dlbuffer[(l + r) shr 1].squaredist;
+      LI := AL;
+      LJ := AR;
+      LSquaredist := TRendererDynLights.dlbuffer[(AL + AR) shr 1].squaredist;
       repeat
-        while TRendererDynLights.dlbuffer[i].squaredist < squaredist do
-          inc(i);
-        while TRendererDynLights.dlbuffer[j].squaredist > squaredist do
-          dec(j);
-        if i <= j then
+        while TRendererDynLights.dlbuffer[LI].squaredist < LSquaredist do
+          inc(LI);
+        while TRendererDynLights.dlbuffer[LJ].squaredist > LSquaredist do
+          dec(LJ);
+        if LI <= LJ then
         begin
-          tmp := TRendererDynLights.dlbuffer[i];
-          TRendererDynLights.dlbuffer[i] := TRendererDynLights.dlbuffer[j];
-          TRendererDynLights.dlbuffer[j] := tmp;
-          inc(i);
-          dec(j);
+          LTmp := TRendererDynLights.dlbuffer[LI];
+          TRendererDynLights.dlbuffer[LI] := TRendererDynLights.dlbuffer[LJ];
+          TRendererDynLights.dlbuffer[LJ] := LTmp;
+          inc(LI);
+          dec(LJ);
         end;
-      until i > j;
-      if l < j then
-        qsort(l, j);
-      l := i;
-    until i >= r;
+      until LI > LJ;
+      if AL < LJ then
+        qsort(AL, LJ);
+      AL := LI;
+    until LI >= AR;
   end;
 
 begin
@@ -682,17 +682,17 @@ end;
 //==============================================================================
 class procedure TRendererSoftLightsLocal.calc_precalc32op1;
 var
-  i, j: integer;
+  LI, LJ: integer;
 begin
   if precalc32op1_calced then
     exit;
 
   precalc32op1A[0] := nil;
-  for j := 1 to 255 do
+  for LJ := 1 to 255 do
   begin
-    precalc32op1A[j] := TZoneRoutines.Z_Malloc(SizeOf(precalc32op1_t), PU_STATIC, nil);
-    for i := 0 to 255 do
-      precalc32op1A[j][i] := (255 - i) * j;
+    precalc32op1A[LJ] := TZoneRoutines.Z_Malloc(SizeOf(precalc32op1_t), PU_STATIC, nil);
+    for LI := 0 to 255 do
+      precalc32op1A[LJ][LI] := (255 - LI) * LJ;
   end;
 
   precalc32op1_calced := true;
@@ -703,19 +703,19 @@ end;
 // R_FastZBufferAt
 //
 //==============================================================================
-class function TRendererSoftLightsLocal.R_FastZBufferAt(const x, y: integer; const pfdb: Pfastzbuf_t): Pzbufferitem_t;
+class function TRendererSoftLightsLocal.R_FastZBufferAt(const AX, AY: integer; const APfdb: Pfastzbuf_t): Pzbufferitem_t;
 begin
-  if pfdb.next >= y then
+  if APfdb.next >= AY then
   begin
-    result := pfdb.db;
+    result := APfdb.db;
     exit;
   end;
-  result := TRendererZBuffer.R_ZBufferAt(x, y);
-  pfdb.db := result;
-  if result.seg <> nil then
-    pfdb.next := result.stop
+  result := TRendererZBuffer.R_ZBufferAt(AX, AY);
+  APfdb.db := result;
+  if Assigned(result.seg) then
+    APfdb.next := result.stop
   else
-    pfdb.next := y;
+    APfdb.next := AY;
 end;
 
 //==============================================================================
@@ -817,13 +817,13 @@ begin
   tbl_g := precalc32op1A[parms.g];
   tbl_b := precalc32op1A[parms.b];
 
-  if tbl_r <> nil then
+  if Assigned(tbl_r) then
     tblflags := 1
   else
     tblflags := 0;
-  if tbl_g <> nil then
+  if Assigned(tbl_g) then
     tblflags := tblflags or 2;
-  if tbl_b <> nil then
+  if Assigned(tbl_b) then
     tblflags := tblflags or 4;
 
   case tblflags of
@@ -935,13 +935,13 @@ begin
   tbl_g := precalc32op1A[parms.g];
   tbl_b := precalc32op1A[parms.b];
 
-  if tbl_r <> nil then
+  if Assigned(tbl_r) then
     tblflags := 1
   else
     tblflags := 0;
-  if tbl_g <> nil then
+  if Assigned(tbl_g) then
     tblflags := tblflags or 2;
-  if tbl_b <> nil then
+  if Assigned(tbl_b) then
     tblflags := tblflags or 4;
 
   case tblflags of
@@ -1051,7 +1051,7 @@ begin
 
   if TRendererSoftLights.r_lightmaponemitters then
     okself := True
-  else if parms.lightsourcemo <> nil then
+  else if Assigned(parms.lightsourcemo) then
     okself := parms.lightsourcemo.flags4_ex and MF4_EX_SELFAPPLYINGLIGHT <> 0
   else
     okself := False;
@@ -1089,13 +1089,13 @@ begin
   tbl_g := precalc32op1A[parms.g];
   tbl_b := precalc32op1A[parms.b];
 
-  if tbl_r <> nil then
+  if Assigned(tbl_r) then
     tblflags := 1
   else
     tblflags := 0;
-  if tbl_g <> nil then
+  if Assigned(tbl_g) then
     tblflags := tblflags or 2;
-  if tbl_b <> nil then
+  if Assigned(tbl_b) then
     tblflags := tblflags or 4;
 
   case tblflags of
@@ -1204,13 +1204,13 @@ begin
   tbl_g := precalc32op1A[parms.g];
   tbl_b := precalc32op1A[parms.b];
 
-  if tbl_r <> nil then
+  if Assigned(tbl_r) then
     tblflags := 1
   else
     tblflags := 0;
-  if tbl_g <> nil then
+  if Assigned(tbl_g) then
     tblflags := tblflags or 2;
-  if tbl_b <> nil then
+  if Assigned(tbl_b) then
     tblflags := tblflags or 4;
 
   case tblflags of
@@ -1320,13 +1320,13 @@ begin
   tbl_g := precalc32op1A[parms.g];
   tbl_b := precalc32op1A[parms.b];
 
-  if tbl_r <> nil then
+  if Assigned(tbl_r) then
     tblflags := 1
   else
     tblflags := 0;
-  if tbl_g <> nil then
+  if Assigned(tbl_g) then
     tblflags := tblflags or 2;
-  if tbl_b <> nil then
+  if Assigned(tbl_b) then
     tblflags := tblflags or 4;
 
   case tblflags of
@@ -1434,7 +1434,7 @@ begin
 
   if TRendererSoftLights.r_lightmaponemitters then
     okself := True
-  else if parms.lightsourcemo <> nil then
+  else if Assigned(parms.lightsourcemo) then
     okself := parms.lightsourcemo.flags4_ex and MF4_EX_SELFAPPLYINGLIGHT <> 0
   else
     okself := False;
@@ -1474,13 +1474,13 @@ begin
   tbl_g := precalc32op1A[parms.g];
   tbl_b := precalc32op1A[parms.b];
 
-  if tbl_r <> nil then
+  if Assigned(tbl_r) then
     tblflags := 1
   else
     tblflags := 0;
-  if tbl_g <> nil then
+  if Assigned(tbl_g) then
     tblflags := tblflags or 2;
-  if tbl_b <> nil then
+  if Assigned(tbl_b) then
     tblflags := tblflags or 4;
 
   case tblflags of
@@ -1622,7 +1622,7 @@ end;
 // R_SetUpLightEffects
 //
 //==============================================================================
-class procedure TRendererSoftLightsLocal.R_SetUpLightEffects(const pass: lightmappass_t);
+class procedure TRendererSoftLightsLocal.R_SetUpLightEffects(const APass: lightmappass_t);
 begin
   TRendererSoftLights.lightmapcolorintensity := TDelphiRoutines.ibetween(TRendererSoftLights.lightmapcolorintensity, MINLMCOLORSENSITIVITY, MAXLMCOLORSENSITIVITY);
   TRendererSoftLights.lightwidthfactor := TDelphiRoutines.ibetween(TRendererSoftLights.lightwidthfactor, MINLIGHTWIDTHFACTOR, MAXLIGHTWIDTHFACTOR);
@@ -1634,7 +1634,7 @@ begin
     TRendererSoftLights.R_InitLightTexture;
   end;
   calc_precalc32op1;
-  if pass = lp_masked then
+  if APass = lp_masked then
   begin
     if TRendererHires.videomode = vm32bit then
       drawcolumnlightmap := R_DrawColumnLightmap32Masked
@@ -1665,17 +1665,17 @@ end;
 // f2b
 //
 //==============================================================================
-class function TRendererSoftLightsLocal.f2b(const ff: float): byte;
+class function TRendererSoftLightsLocal.f2b(const AFf: float): byte;
 var
-  ii: integer;
+  LIi: integer;
 begin
-  ii := trunc(ff * 256);
-  if ii <= 0 then
+  LIi := trunc(AFf * 256);
+  if LIi <= 0 then
     result := 0
-  else if ii >= 255 then
+  else if LIi >= 255 then
     result := 255
   else
-    result := ii;
+    result := LIi;
 end;
 
 //==============================================================================
@@ -1685,25 +1685,25 @@ end;
 //==============================================================================
 class procedure TRendererSoftLightsLocal.R_GetVisLightProjections;
 var
-  i: integer;
-  psl: Pdlsortitem_t;
-  c: Cardinal;
+  LI: integer;
+  LPsl: Pdlsortitem_t;
+  LC: Cardinal;
 begin
   if TRendererMain.fixedcolormapnum = INVERSECOLORMAP then
   begin
-    for i := TRendererDynLights.numdlitems - 1 downto 0 do
+    for LI := TRendererDynLights.numdlitems - 1 downto 0 do
     begin
-      psl := @TRendererDynLights.dlbuffer[i];
-      psl.vis := R_GetVisLightProjection(psl.x, psl.y, psl.z, psl.radius * TRendererSoftLights.lightwidthfactor div DEFLIGHTWIDTHFACTOR, $FFFFFF, psl.mo);
+      LPsl := @TRendererDynLights.dlbuffer[LI];
+      LPsl.vis := R_GetVisLightProjection(LPsl.x, LPsl.y, LPsl.z, LPsl.radius * TRendererSoftLights.lightwidthfactor div DEFLIGHTWIDTHFACTOR, $FFFFFF, LPsl.mo);
     end;
   end
   else
   begin
-    for i := TRendererDynLights.numdlitems - 1 downto 0 do
+    for LI := TRendererDynLights.numdlitems - 1 downto 0 do
     begin
-      psl := @TRendererDynLights.dlbuffer[i];
-      c := f2b(psl.l.b) + f2b(psl.l.g) shl 8 + f2b(psl.l.r) shl 16;
-      psl.vis := R_GetVisLightProjection(psl.x, psl.y, psl.z, psl.radius * TRendererSoftLights.lightwidthfactor div DEFLIGHTWIDTHFACTOR, c, psl.mo);
+      LPsl := @TRendererDynLights.dlbuffer[LI];
+      LC := f2b(LPsl.l.b) + f2b(LPsl.l.g) shl 8 + f2b(LPsl.l.r) shl 16;
+      LPsl.vis := R_GetVisLightProjection(LPsl.x, LPsl.y, LPsl.z, LPsl.radius * TRendererSoftLights.lightwidthfactor div DEFLIGHTWIDTHFACTOR, LC, LPsl.mo);
     end;
   end;
 end;
@@ -1713,10 +1713,10 @@ end;
 // R_DrawLightSingleThread
 //
 //==============================================================================
-class procedure TRendererSoftLightsLocal.R_DrawLightSingleThread(const psl: Pdlsortitem_t);
+class procedure TRendererSoftLightsLocal.R_DrawLightSingleThread(const APsl: Pdlsortitem_t);
 begin
-  if psl.vis <> nil then
-    R_DrawVisLight(psl, 0, 1);
+  if Assigned(APsl.vis) then
+    R_DrawVisLight(APsl, 0, 1);
 end;
 
 //==============================================================================
@@ -1724,15 +1724,15 @@ end;
 // R_DrawLightsSingleThread
 //
 //==============================================================================
-class procedure TRendererSoftLights.R_DrawLightsSingleThread(const pass: lightmappass_t);
+class procedure TRendererSoftLights.R_DrawLightsSingleThread(const APass: lightmappass_t);
 var
-  i: integer;
+  LI: integer;
 begin
-  TRendererSoftLightsLocal.R_SetUpLightEffects(pass);
+  TRendererSoftLightsLocal.R_SetUpLightEffects(APass);
   TRendererSoftLightsLocal.R_SortDlights;
   TRendererSoftLightsLocal.R_GetVisLightProjections;
-  for i := 0 to TRendererDynLights.numdlitems - 1 do
-    TRendererSoftLightsLocal.R_DrawLightSingleThread(@TRendererDynLights.dlbuffer[i]);
+  for LI := 0 to TRendererDynLights.numdlitems - 1 do
+    TRendererSoftLightsLocal.R_DrawLightSingleThread(@TRendererDynLights.dlbuffer[LI]);
 end;
 
 //==============================================================================
@@ -1740,10 +1740,10 @@ end;
 // R_DrawLightMultiThread
 //
 //==============================================================================
-class procedure TRendererSoftLightsLocal.R_DrawLightMultiThread(const psl: Pdlsortitem_t; const threadid, numlthreads: integer);
+class procedure TRendererSoftLightsLocal.R_DrawLightMultiThread(const APsl: Pdlsortitem_t; const AThreadid, ANumlthreads: integer);
 begin
-  if psl.vis <> nil then
-    R_DrawVisLight(psl, threadid, numlthreads);
+  if Assigned(APsl.vis) then
+    R_DrawVisLight(APsl, AThreadid, ANumlthreads);
 end;
 
 //==============================================================================
@@ -1751,12 +1751,12 @@ end;
 // _DrawLightsMultiThread_thr
 //
 //==============================================================================
-class function TRendererSoftLightsLocal._DrawLightsMultiThread_thr(p: iterator_p): integer; stdcall;
+class function TRendererSoftLightsLocal._DrawLightsMultiThread_thr(AP: iterator_p): integer; stdcall;
 var
-  i: integer;
+  LI: integer;
 begin
-  for i := 0 to TRendererDynLights.numdlitems - 1 do
-    R_DrawLightMultiThread(@TRendererDynLights.dlbuffer[i], p.idx, p.numidxs);
+  for LI := 0 to TRendererDynLights.numdlitems - 1 do
+    R_DrawLightMultiThread(@TRendererDynLights.dlbuffer[LI], AP.idx, AP.numidxs);
   result := 0;
 end;
 
@@ -1765,9 +1765,9 @@ end;
 // R_DrawLightsMultiThread
 //
 //==============================================================================
-class procedure TRendererSoftLights.R_DrawLightsMultiThread(const pass: lightmappass_t);
+class procedure TRendererSoftLights.R_DrawLightsMultiThread(const APass: lightmappass_t);
 begin
-  TRendererSoftLightsLocal.R_SetUpLightEffects(pass);
+  TRendererSoftLightsLocal.R_SetUpLightEffects(APass);
   TRendererSoftLightsLocal.R_SortDlights;
   TRendererSoftLightsLocal.R_GetVisLightProjections;
   TWorkerRoutines.MT_Iterate(@TRendererSoftLightsLocal._DrawLightsMultiThread_thr, nil);

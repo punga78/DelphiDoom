@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit r_flat8;
+
+{$I Doom32.inc}
 
 interface
 
@@ -978,7 +978,7 @@ begin
     end;
   end;
 
-  if TRendererRipple.ds_ripple <> nil then
+  if Assigned(TRendererRipple.ds_ripple) then
   begin
     LRpl := TRendererRipple.ds_ripple;
 
