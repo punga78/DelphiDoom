@@ -1,0 +1,106 @@
+# idPush::ClipTranslationalPush (#255, 2026-12-23): a mover (entity 0) moves 8 units along +x; the queues answer the traces
+pbounds -16 -16 0 16 16 64
+origin 0 0 0 0
+contents 0 1
+mask 0 1
+entity 1 player
+actorphys 1 1
+origin 1 40 0 0
+mass 1 100
+mask 1 1
+entity 2 moveable
+origin 2 -40 0 0
+mass 2 25.5
+mask 2 1
+entity 3 entity
+pushable 3 0
+entity 4 entity
+mask 4 2
+# no translation: nothing at all
+init
+translate 0 0 0 0 0 0 0
+# nothing touches
+translate 0 8 0 0 8 0 0
+# the player is in the way: the reverse trace with the pusher hits at 0.25, the forward trace is free
+touch 1 2 3 4
+trace 0.25 -1 0 0 16 24 0 32 0 0
+trace 1 0 0 0 0 0 0 0 -1 0
+translate 0 8 0 0 8 0 0
+pushed
+# the impulse and the mass of a moveable that rides on the pusher
+ground 2 0 0
+touch 2
+trace 1 0 0 0 0 0 0 0 -1 0
+translate 16 8 0 0 8 0 0
+# riding on the pusher, stopped by a wall at half the way: the reverse trace with the pusher is free, so it is pushed half
+touch 2
+trace 0.5 1 0 0 -32 -48 0 0 1000 0
+trace 1 0 0 0 0 0 0 0 -1 0
+translate 16 8 0 0 8 0 0
+# riding on the pusher, stopped by a wall, and the pusher is in the way: crushed between them (blocked)
+touch 2
+trace 0.5 1 0 0 -32 -48 0 0 1000 0
+trace 0.3 -1 0 0 8 -16 0 0 0 0
+translate 0 8 0 0 8 0 0
+# a player pushed into a wall: blocked, the result is the pusher's position and the player
+touch 1
+trace 0.5 -1 0 0 16 24 0 32 0 0
+trace 0.75 1 0 0 64 48 0 0 1000 0
+translate 0 8 0 0 8 0 0
+# the same with PUSHFL_CRUSH: damage_crush, the move goes on
+touch 1
+trace 0.5 -1 0 0 16 24 0 32 0 3
+trace 0.75 1 0 0 64 48 0 0 1000 0
+translate 8 8 0 0 8 0 0
+# a projectile in the way explodes
+entity 5 projectile
+origin 5 30 0 0
+touch 5
+trace 0.5 -1 0 0 16 24 0 32 0 0
+trace 0.5 1 0 0 64 48 0 0 1000 0
+translate 0 8 0 0 8 0 0
+# a moveable item that gibs, and an active figure that gibs, block after the gib
+entity 6 moveableitem
+gib 6 1
+touch 6
+trace 0.5 -1 0 0 16 24 0 32 0 0
+trace 0.5 1 0 0 64 48 0 0 1000 0
+translate 0 8 0 0 8 0 0
+entity 7 af
+gib 7 1
+activeaf 7 1
+touch 7
+trace 0.5 -1 0 0 16 24 0 32 0 0
+trace 0.5 1 0 0 64 48 0 0 1000 0
+translate 0 8 0 0 8 0 0
+# the flags that discard: only moveables, not the ones the pusher stands on, a player in noclip
+ground 0 2 0
+touch 1 2
+translate 3 8 0 0 8 0 0
+noclip 1 1
+touch 1
+translate 0 8 0 0 8 0 0
+noclip 1 0
+# PUSHFL_CLIP: the pusher is clipped first; at 0 nothing moves
+touch 1
+trace 0 -1 0 0 8 16 0 32 1000 0
+translate 4 8 0 0 8 0 0
+touch 1
+trace 0.5 -1 0 0 8 16 0 32 1000 0
+trace 0.5 -1 0 0 16 24 0 32 0 0
+trace 1 0 0 0 0 0 0 0 -1 0
+translate 4 8 0 0 8 0 0
+# a disabled pusher stays disabled
+penabled 0
+touch 1
+trace 1 0 0 0 0 0 0 0 -1 0
+translate 0 8 0 0 8 0 0
+penabled 1
+# the bounds of the pusher are empty: nothing
+pbounds 16 -16 0 -16 16 64
+translate 0 8 0 0 8 0 0
+pbounds -16 -16 0 16 16 64
+pushed
+restore
+init
+pushed
