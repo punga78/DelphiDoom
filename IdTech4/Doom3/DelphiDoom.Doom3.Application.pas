@@ -64,7 +64,8 @@ uses
   DelphiDoom.D3Game.PlayerWeapon.Intf, DelphiDoom.D3Game.PlayerAnimation, DelphiDoom.D3Game.PlayerAnimation.Types,
   DelphiDoom.Models.Anim.Types, DelphiDoom.Audio.SoundSample.Statistics,
   DelphiDoom.Doom3.AICombatSummary, System.Classes, DelphiDoom.D3Host.Types,
-  DelphiDoom.D3Host.Input.Types, DelphiDoom.D3Host.InputEventFile;
+  DelphiDoom.D3Host.Input.Types, DelphiDoom.D3Host.InputEventFile,
+  DelphiDoom.Doom3.HudSummary;
 
 const
   SHeadlessOption = '-headless';
@@ -313,6 +314,7 @@ var
   LNumber: Integer;
   LEntities: Integer;
   LSound: TD3SoundWorldStatistics;
+  LLine: string;
 begin
   LEntities := 0;
   for LNumber := 0 to D3_MAX_GENTITIES - 1 do
@@ -334,6 +336,9 @@ begin
   end;
   PrintRenderSummary(AEngine);
   PrintSoundSummary(AEngine);
+  // the hud of the player, last: the lines before do not move
+  for LLine in TD3HudSummary.Lines(AEngine.Game.Game) do
+    Print(LLine);
 end;
 
 procedure TD3HeadlessApplication.PrintRenderSummary(const AEngine: TD3Engine);

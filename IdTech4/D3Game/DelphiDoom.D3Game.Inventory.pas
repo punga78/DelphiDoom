@@ -6,8 +6,8 @@
 {  and weapon stats of idInventory::Give, WeaponIndexForAmmoClass, HasAmmo,    }
 {  UseAmmo, HasAmmo( weapon ), MaxAmmoForAmmoClass, the ammo and weapon part   }
 {  of RestoreInventory) and Weapon.cpp (idWeapon::GetAmmoNumForName,           }
-{  GetAmmoNameForNum). Health, armor and the items by                          }
-{  name stay in TD3Player.                                                     }
+{  GetAmmoNameForNum, GetAmmoPickupNameForNum). Health, armor and the items by }
+{  name stay in TD3Player; the pickups and pulses of the hud in TD3PlayerHud.  }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -46,6 +46,7 @@ type
     FAmmo: array[0..D3_AMMO_NUMTYPES - 1] of Integer;
     FClip: array[0..D3_MAX_WEAPONS - 1] of Integer;
     FWeapons: Integer;
+    FFirstNewWeapon: Integer;
     function WeaponName(const ASlot: Integer): AnsiString;
     function WeaponIndexForAmmoClass(const AAmmoName: AnsiString): Integer;
     function GiveWeapon(const AWeaponName: AnsiString; out ASlot: Integer): Boolean;
@@ -93,6 +94,11 @@ type
     procedure GetPersistantAmmoAndWeapons(const ADict: TIdDict);
     /// <summary>idWeapon::GetAmmoNameForNum: the name of a kind of ammo in <c>ammo_types</c>; empty if none</summary>
     function AmmoName(const AIndex: Integer): AnsiString;
+    /// <summary>
+    ///   idWeapon::GetAmmoPickupNameForNum: the value of the key of the name of that kind of ammo in the entityDef
+    ///   <c>ammo_names</c> (case-insensitive); empty if none. An error if the def is missing
+    /// </summary>
+    function AmmoPickupName(const AIndex: Integer): AnsiString;
     /// <summary>idInventory::MaxAmmoForAmmoClass: <c>max_(name)</c> of the player, 0 without the key</summary>
     function MaxAmmoForAmmoClass(const AAmmoName: AnsiString): Integer;
     /// <summary>
@@ -121,6 +127,11 @@ type
     procedure SetAmmoCount(const AIndex, AValue: Integer);
     /// <summary>inventory.weapons: one bit for each slot</summary>
     property Weapons: Integer read FWeapons;
+    /// <summary>
+    ///   The slot of the first weapon of the list that the last <c>GiveWeapons</c> gave (the newWeapon of the hud in
+    ///   idInventory::Give); -1 if it gave none
+    /// </summary>
+    property FirstNewWeapon: Integer read FFirstNewWeapon;
   end;
 
 implementation
@@ -130,8 +141,10 @@ uses
 
 const
   D3_AMMO_TYPES_DEF = 'ammo_types';
+  D3_AMMO_NAMES_DEF = 'ammo_names';
 
   SNoAmmoTypes = 'Could not find entity definition for ''ammo_types''' + #10;
+  SNoAmmoNames = 'Could not find entity definition for ''ammo_names''' + #10;
   SUnknownAmmo = 'Unknown ammo type ''%s''';
   SAmmoOutOfRange = 'Ammo type ''%s'' value out of range.  Maximum ammo types is %d.' + #10;
   SUnknownWeapon = 'Unknown weapon ''%s''';
@@ -144,6 +157,7 @@ begin
   inherited Create;
   FWorld := AWorld;
   FPlayerArgs := APlayerArgs;
+  FFirstNewWeapon := -1;
   for LSlot := 0 to D3_MAX_WEAPONS - 1 do
     FClip[LSlot] := -1;
 end;
@@ -252,6 +266,7 @@ var
   LSlot: Integer;
 begin
   Result := False;
+  FFirstNewWeapon := -1;
   LStart := 1;
   // the strchr loop of the original: an empty value and a trailing comma give an empty name
   repeat
@@ -263,6 +278,8 @@ begin
     if GiveWeapon(Copy(AValue, LStart, LLength), LSlot) then
     begin
       Result := True;
+      if FFirstNewWeapon < 0 then
+        FFirstNewWeapon := LSlot;
       // ui_autoSwitch of the user info is on by default
       if Assigned(AIdealWeapon) then
         AIdealWeapon^ := LSlot;
@@ -330,6 +347,26 @@ begin
   for LIndex := 0 to LDict.GetNumKeyVals - 1 do
     if LDict.TryGetKeyVal(LIndex, LKeyValue) and (LKeyValue.Value = LText) then
       Exit(LKeyValue.Key);
+  Result := '';
+end;
+
+function TD3Inventory.AmmoPickupName(const AIndex: Integer): AnsiString;
+var
+  LDef: ID3EntityDef;
+  LDict: TIdDict;
+  LKeyValue: TIdKeyValue;
+  LName: AnsiString;
+  LIndex: Integer;
+begin
+  LDef := FWorld.FindEntityDef(D3_AMMO_NAMES_DEF);
+  if not Assigned(LDef) then
+    FWorld.Error(SNoAmmoNames);
+  LDict := LDef.GetDict;
+  LName := AmmoName(AIndex);
+  if LName <> '' then
+    for LIndex := 0 to LDict.GetNumKeyVals - 1 do
+      if LDict.TryGetKeyVal(LIndex, LKeyValue) and (TIdStrings.Icmp(LKeyValue.Key, LName) = 0) then
+        Exit(LKeyValue.Value);
   Result := '';
 end;
 

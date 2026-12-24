@@ -1,0 +1,188 @@
+CMD lang #str_00101 Bullets
+STATE pickups 0
+CMD lang #str_00102 Shells
+STATE pickups 0
+CMD time 1000
+STATE pickups 0
+CMD pickup #str_00101
+STATE pickups 1
+CMD pickup #str_00101
+STATE pickups 2
+CMD pickup bullets
+STATE pickups 2
+CMD pickup Bullets
+STATE pickups 2
+CMD pickup #str_00102 icon2
+STATE pickups 3
+CMD pickup item3 icon3
+STATE pickups 4
+CMD pickup item4
+STATE pickups 5
+CMD pickup item5
+STATE pickups 6
+CMD pickup item6
+STATE pickups 7
+CMD pickup item7
+STATE pickups 8
+CMD updatehud
+guis/hud.gui STR itemtext1 "Bullets"
+guis/hud.gui STR itemicon1 ""
+guis/hud.gui EVENT itemPickup1
+guis/hud.gui STR itemtext2 "Bullets"
+guis/hud.gui STR itemicon2 ""
+guis/hud.gui EVENT itemPickup2
+guis/hud.gui STR itemtext3 "Shells"
+guis/hud.gui STR itemicon3 "icon2"
+guis/hud.gui EVENT itemPickup3
+guis/hud.gui STR itemtext4 "item3"
+guis/hud.gui STR itemicon4 "icon3"
+guis/hud.gui EVENT itemPickup4
+guis/hud.gui STR itemtext5 "item4"
+guis/hud.gui STR itemicon5 ""
+guis/hud.gui EVENT itemPickup5
+guis/hud.gui STR itemtext1 "item5"
+guis/hud.gui STR itemicon1 ""
+guis/hud.gui EVENT itemPickup1
+guis/hud.gui STR itemtext2 "item6"
+guis/hud.gui STR itemicon2 ""
+guis/hud.gui EVENT itemPickup2
+guis/hud.gui STR itemtext3 "item7"
+guis/hud.gui STR itemicon3 ""
+guis/hud.gui EVENT itemPickup3
+guis/hud.gui INT g_showProjectilePct 0
+guis/hud.gui STR projectilepct "Hit % 0.0"
+guis/hud.gui STR hudLag "0"
+STATE pickups 0
+CMD updatehud
+guis/hud.gui INT g_showProjectilePct 0
+guis/hud.gui STR projectilepct "Hit % 0.0"
+guis/hud.gui STR hudLag "0"
+STATE pickups 0
+CMD time 1400
+STATE pickups 0
+CMD pickup a
+STATE pickups 1
+CMD updatehud
+guis/hud.gui INT g_showProjectilePct 0
+guis/hud.gui STR projectilepct "Hit % 0.0"
+guis/hud.gui STR hudLag "0"
+STATE pickups 1
+CMD time 1416
+STATE pickups 1
+CMD updatehud
+guis/hud.gui STR itemtext4 "a"
+guis/hud.gui STR itemicon4 ""
+guis/hud.gui EVENT itemPickup4
+guis/hud.gui INT g_showProjectilePct 0
+guis/hud.gui STR projectilepct "Hit % 0.0"
+guis/hud.gui STR hudLag "0"
+STATE pickups 0
+CMD pickup b
+STATE pickups 1
+CMD time 1500
+STATE pickups 1
+CMD updatehud
+guis/hud.gui INT g_showProjectilePct 0
+guis/hud.gui STR projectilepct "Hit % 0.0"
+guis/hud.gui STR hudLag "0"
+STATE pickups 1
+CMD time 2000
+STATE pickups 1
+CMD updatehud
+guis/hud.gui STR itemtext5 "b"
+guis/hud.gui STR itemicon5 ""
+guis/hud.gui EVENT itemPickup5
+guis/hud.gui INT g_showProjectilePct 0
+guis/hud.gui STR projectilepct "Hit % 0.0"
+guis/hud.gui STR hudLag "0"
+STATE pickups 0
+CMD time 5000
+STATE pickups 0
+CMD pickup c
+STATE pickups 1
+CMD updatehud
+guis/hud.gui STR itemtext1 "c"
+guis/hud.gui STR itemicon1 ""
+guis/hud.gui EVENT itemPickup1
+guis/hud.gui INT g_showProjectilePct 0
+guis/hud.gui STR projectilepct "Hit % 0.0"
+guis/hud.gui STR hudLag "0"
+STATE pickups 0
+CMD pickup d
+STATE pickups 1
+CMD pickup e
+STATE pickups 2
+CMD pickup f
+STATE pickups 3
+CMD pickup g
+STATE pickups 4
+CMD pickup h
+STATE pickups 5
+CMD time 5016
+STATE pickups 5
+CMD updatehud
+guis/hud.gui INT g_showProjectilePct 0
+guis/hud.gui STR projectilepct "Hit % 0.0"
+guis/hud.gui STR hudLag "0"
+STATE pickups 5
+CMD time 7000
+STATE pickups 5
+CMD updatehud
+guis/hud.gui STR itemtext2 "d"
+guis/hud.gui STR itemicon2 ""
+guis/hud.gui EVENT itemPickup2
+guis/hud.gui STR itemtext3 "e"
+guis/hud.gui STR itemicon3 ""
+guis/hud.gui EVENT itemPickup3
+guis/hud.gui STR itemtext4 "f"
+guis/hud.gui STR itemicon4 ""
+guis/hud.gui EVENT itemPickup4
+guis/hud.gui STR itemtext5 "g"
+guis/hud.gui STR itemicon5 ""
+guis/hud.gui EVENT itemPickup5
+guis/hud.gui STR itemtext1 "h"
+guis/hud.gui STR itemicon1 ""
+guis/hud.gui EVENT itemPickup1
+guis/hud.gui INT g_showProjectilePct 0
+guis/hud.gui STR projectilepct "Hit % 0.0"
+guis/hud.gui STR hudLag "0"
+STATE pickups 0
+CMD time 7001
+STATE pickups 0
+CMD pickup i
+STATE pickups 1
+CMD updatehud
+guis/hud.gui INT g_showProjectilePct 0
+guis/hud.gui STR projectilepct "Hit % 0.0"
+guis/hud.gui STR hudLag "0"
+STATE pickups 1
+CMD showpct 1
+STATE pickups 1
+CMD projectiles 3 1
+STATE pickups 1
+CMD updatehud
+guis/hud.gui INT g_showProjectilePct 1
+guis/hud.gui STR projectilepct "Hit % 33.3"
+guis/hud.gui STR hudLag "0"
+STATE pickups 1
+CMD projectiles 7 2
+STATE pickups 1
+CMD updatehud
+guis/hud.gui INT g_showProjectilePct 1
+guis/hud.gui STR projectilepct "Hit % 28.6"
+guis/hud.gui STR hudLag "0"
+STATE pickups 1
+CMD projectiles 8 1
+STATE pickups 1
+CMD updatehud
+guis/hud.gui INT g_showProjectilePct 1
+guis/hud.gui STR projectilepct "Hit % 12.5"
+guis/hud.gui STR hudLag "0"
+STATE pickups 1
+CMD projectiles 0 0
+STATE pickups 1
+CMD updatehud
+guis/hud.gui INT g_showProjectilePct 1
+guis/hud.gui STR projectilepct "Hit % 0.0"
+guis/hud.gui STR hudLag "0"
+STATE pickups 1

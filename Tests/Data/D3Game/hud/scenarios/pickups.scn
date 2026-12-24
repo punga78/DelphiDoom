@@ -1,0 +1,50 @@
+# the queue of the pickups (idInventory::AddPickupName, idPlayer::UpdateHud) and the hit percentage
+lang #str_00101 Bullets
+lang #str_00102 Shells
+time 1000
+pickup #str_00101
+pickup #str_00101
+pickup bullets
+pickup Bullets
+pickup #str_00102 icon2
+pickup item3 icon3
+pickup item4
+pickup item5
+pickup item6
+pickup item7
+updatehud
+updatehud
+time 1400
+pickup a
+updatehud
+time 1416
+updatehud
+pickup b
+time 1500
+updatehud
+time 2000
+updatehud
+time 5000
+pickup c
+updatehud
+pickup d
+pickup e
+pickup f
+pickup g
+pickup h
+time 5016
+updatehud
+time 7000
+updatehud
+time 7001
+pickup i
+updatehud
+showpct 1
+projectiles 3 1
+updatehud
+projectiles 7 2
+updatehud
+projectiles 8 1
+updatehud
+projectiles 0 0
+updatehud

@@ -326,7 +326,7 @@ begin
   LAttributes := TIdDict.Create;
   try
     GetAttributes(LAttributes);
-    Result := APlayer.GiveItem(LAttributes);
+    Result := APlayer.GiveItem(LAttributes, SpawnArgs);
   finally
     LAttributes.Free;
   end;

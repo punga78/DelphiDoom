@@ -97,7 +97,7 @@ begin
   RemoveItem(LPlayer);
   if SpawnArgs.GetString('inv_objective', '', LFound) then
   begin
-    LPlayer.Journal.CompleteObjective(SpawnArgs.GetString('objectivetitle'));
+    LPlayer.CompleteObjective(SpawnArgs.GetString('objectivetitle'));
     PostEventMS(Game.GetEvents.GetPlayerPos, D3_PLAYER_POSITION_DELAY);
   end;
 end;

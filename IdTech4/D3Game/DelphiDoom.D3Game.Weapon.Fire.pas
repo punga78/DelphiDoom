@@ -103,6 +103,8 @@ type
     function TotalAmmoCount: Integer;
     /// <summary>idWeapon::ClipSize</summary>
     function ClipSize: Integer;
+    /// <summary>idWeapon::LowAmmo</summary>
+    function LowAmmo: Integer;
     /// <summary>idWeapon::SetPushVelocity</summary>
     procedure SetPushVelocity(const APushVelocity: TIdVec3);
     /// <summary>playerViewOrigin and playerViewAxis (idPlayer::UpdateWeapon gives them before the script runs)</summary>
@@ -403,6 +405,11 @@ end;
 function TD3WeaponFire.ClipSize: Integer;
 begin
   Result := FClipSize;
+end;
+
+function TD3WeaponFire.LowAmmo: Integer;
+begin
+  Result := FLowAmmo;
 end;
 
 procedure TD3WeaponFire.SetPushVelocity(const APushVelocity: TIdVec3);
