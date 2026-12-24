@@ -292,16 +292,6 @@ const
   DEN_PLAYER7 = 4003;
   DEN_PLAYER8 = 4004;
 
-const
-  TextKeyMessages: array[0..Ord(NUMCARDS) - 1] of string = (
-    'BLUE KEY',
-    'YELLOW KEY',
-    'RED KEY',
-    'BLUE SKULL KEY',
-    'YELLOW SKULL KEY',
-    'RED SKULL KEY'
-  );
-
 type
   /// <summary>Global state of the unit (issue #266, wave 9)</summary>
   TGameDefState = class sealed
@@ -342,6 +332,16 @@ type
       zaxisshift: boolean = true;
       // the end screen (ENDOOM): the lump that is shown (DEHACKED can change it) and whether it is shown
       EndLumpName: string = 'ENDOOM';
+    const
+      // the names of the keys in the message of a locked line: the same member in the four games (issue #279)
+      TextKeyMessages: array[0..Ord(NUMCARDS) - 1] of string = (
+        'BLUE KEY',
+        'YELLOW KEY',
+        'RED KEY',
+        'BLUE SKULL KEY',
+        'YELLOW SKULL KEY',
+        'RED SKULL KEY'
+      );
   end;
 
 implementation

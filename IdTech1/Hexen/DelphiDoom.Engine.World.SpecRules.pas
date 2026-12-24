@@ -344,7 +344,7 @@ begin
 
   if Pplayer_t(mo.player).keys and TDelphiRoutines._SHL(1, lock - 1) = 0 then
   begin
-    TDelphiRoutines.sprintf(LockedBuffer, 'YOU NEED THE %s', [TextKeyMessages[lock - 1]]);
+    TDelphiRoutines.sprintf(LockedBuffer, 'YOU NEED THE %s', [TGameDefState.TextKeyMessages[lock - 1]]);
     TInterRoutines.P_SetMessage(mo.player, LockedBuffer, true);
     TSoundRoutines.S_StartSound(mo, Ord(SFX_DOOR_LOCKED));
     result := false;

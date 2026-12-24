@@ -369,37 +369,6 @@ const
 
   KEY_LALT = KEY_RALT;
 
-const
-  TextKeyMessages: array[0..Ord(NUMCARDS) - 1] of string = (
-    'BASE KEY',
-    'GOVERNOR''S KEY',
-    'PASS CARD',
-    'ID CARD',
-    'PRISON KEY',
-    'SEVERED HAND',
-    'POWER KEY #1',
-    'POWER KEY #2',
-    'POWER KEY #3',
-    'GOLD KEY',
-    'ID BADGE',
-    'SILVER KEY',
-    'ORACLE KEY',
-    'MILITARY ID',
-    'ORDER KEY',
-    'WAREHOUSE KEY',
-    'BRASS KEY',
-    'RED CRYSTAL KEY',
-    'BLUE CRYSTAL KEY',
-    'CHAPEL KEY',
-    'CATACOMB KEY',
-    'SECURITY KEY',
-    'CORE KEY',
-    'MAULER KEY',
-    'FACTORY KEY',
-    'MINE KEY',
-    'NEW KEY 5'
-  );
-
 type
   /// <summary>Global state of the unit (issue #266, wave 9)</summary>
   TGameDefState = class sealed
@@ -433,6 +402,37 @@ type
       zaxisshift: boolean = true;
       // the end screen (ENDSTRF): the lump that is shown (DEHACKED can change it) and whether it is shown
       EndLumpName: string = 'ENDSTRF';
+    const
+      // the names of the keys in the message of a locked line: the same member in the four games (issue #279)
+      TextKeyMessages: array[0..Ord(NUMCARDS) - 1] of string = (
+        'BASE KEY',
+        'GOVERNOR''S KEY',
+        'PASS CARD',
+        'ID CARD',
+        'PRISON KEY',
+        'SEVERED HAND',
+        'POWER KEY #1',
+        'POWER KEY #2',
+        'POWER KEY #3',
+        'GOLD KEY',
+        'ID BADGE',
+        'SILVER KEY',
+        'ORACLE KEY',
+        'MILITARY ID',
+        'ORDER KEY',
+        'WAREHOUSE KEY',
+        'BRASS KEY',
+        'RED CRYSTAL KEY',
+        'BLUE CRYSTAL KEY',
+        'CHAPEL KEY',
+        'CATACOMB KEY',
+        'SECURITY KEY',
+        'CORE KEY',
+        'MAULER KEY',
+        'FACTORY KEY',
+        'MINE KEY',
+        'NEW KEY 5'
+      );
   end;
 
 implementation

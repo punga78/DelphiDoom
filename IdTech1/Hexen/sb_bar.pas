@@ -703,7 +703,7 @@ begin
     howmany := 1;
 
   SB_GiveArtifacts(arti, howmany);
-  TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, artifactMessages[Ord(arti)]);
+  TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, THexenTexts.artifactMessages[Ord(arti)]);
 end;
 
 const

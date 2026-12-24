@@ -340,13 +340,6 @@ const
 const
   TELEFOGHEIGHT = 32 * FRACUNIT;
 
-const
-  TextKeyMessages: array[0..Ord(NUMKEYCARDS) - 1] of string = (
-    'YELLOW KEY',
-    'GREEN KEY',
-    'BLUE KEY'
-  );
-
 type
   /// <summary>Global state of the unit (issue #266, wave 9)</summary>
   TGameDefState = class sealed
@@ -376,6 +369,13 @@ type
       WINDOWHEIGHT: integer;
       SCREENWIDTH32PITCH: integer;
       gamedirectories: TDStringList;
+    const
+      // the names of the keys in the message of a locked line: the same member in the four games (issue #279)
+      TextKeyMessages: array[0..Ord(NUMKEYCARDS) - 1] of string = (
+        'YELLOW KEY',
+        'GREEN KEY',
+        'BLUE KEY'
+      );
   end;
 
 implementation
