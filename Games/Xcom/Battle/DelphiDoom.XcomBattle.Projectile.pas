@@ -7,6 +7,7 @@
 {  Games\Xcom\Formats\README.md for the license of this unit                   }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 the Games\Xcom libraries have no shared include file
 unit DelphiDoom.XcomBattle.Projectile;
 
 interface
@@ -34,7 +35,7 @@ type
   end;
 
   /// <summary>Receives the vapor that a projectile leaves under water (the drawing adds particles to the tile)</summary>
-  IXcomProjectileVapor = interface
+  IXcomProjectileVapor = interface // stile-ok: S05 port of the constructor of TXcomProjectile, kept beside it
     /// <summary>Adds a vapor cloud at the voxel.</summary>
     ['{6E2B9A47-1D83-4C05-B7F6-90A3D5C18E42}']
     procedure AddVaporCloud(const AVoxel: TXcomPosition; ADensity, AColor: Integer);
@@ -122,8 +123,10 @@ type
 
 implementation
 
+uses
+  DelphiDoom.XcomMod.Areas;
+
 const
-  PI_VALUE: Double = 3.14159265358979323846;
   SNoWeapon = 'The action of the projectile has no weapon';
 
 class function TXcomProjectileOptions.Default: TXcomProjectileOptions;
@@ -245,7 +248,7 @@ begin
     LHitPosition := TXcomPosition.Make(FTrajectory[0].X div 16, FTrajectory[0].Y div 16, FTrajectory[0].Z div 24);
     // no unit? must be lower
     if (LTest = V_UNIT) and Assigned(FSave.TileAt(LHitPosition)) and
-      (FSave.TileAt(LHitPosition).CurrentUnit = nil) then
+      not Assigned(FSave.TileAt(LHitPosition).CurrentUnit) then
       LHitPosition := TXcomPosition.Make(LHitPosition.X, LHitPosition.Y, LHitPosition.Z - 1);
     if (LHitPosition <> FAction.Target) and (FAction.ResultText = '') then
     begin
@@ -518,14 +521,14 @@ begin
     LAngleY := ATarget.Y - AOrigin.Y;
     LAngleX := ATarget.X - AOrigin.X;
     LAngleZ := ATarget.Z - AOrigin.Z;
-    LRotation := ArcTan2(LAngleY, LAngleX) * 180 / PI_VALUE;
+    LRotation := ArcTan2(LAngleY, LAngleX) * 180 / XCOM_PI;
     LHorizontal := Sqrt(LAngleX * LAngleX + LAngleY * LAngleY);
-    LTilt := ArcTan2(LAngleZ, LHorizontal) * 180 / PI_VALUE;
+    LTilt := ArcTan2(LAngleZ, LHorizontal) * 180 / XCOM_PI;
     // the new target can be very far out of the map, but we do not care about that right now
-    LTemp := LTilt * PI_VALUE / 180.0;
+    LTemp := LTilt * XCOM_PI / 180.0;
     LCosFi := Cos(LTemp);
     LSinFi := Sin(LTemp);
-    LTemp := LRotation * PI_VALUE / 180.0;
+    LTemp := LRotation * XCOM_PI / 180.0;
     LCosTe := Cos(LTemp);
     LSinTe := Sin(LTemp);
     LProduct := LMaxRange * LCosTe;
