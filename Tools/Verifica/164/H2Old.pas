@@ -19,14 +19,38 @@ type
     bkcolor, fgcolor: LongWord;
     lmousedownx, lmousedowny: Integer;
     lcursorx, lcursory: Integer;
+    /// <summary>
+    /// Flood fills with bkcolor the 4-connected cells that have the background color found at (X, Y).
+    /// </summary>
     procedure EditActionFloodFill(const X, Y: integer);
+    /// <summary>Draws with bkcolor the outline of the rectangle between the mouse down cell and (X, Y).</summary>
     procedure EditActionRect(const X, Y: integer);
+    /// <summary>Fills with bkcolor the background of the rectangle between the mouse down cell and (X, Y).</summary>
     procedure EditActionFillRect(const X, Y: integer);
+    /// <summary>
+    /// Sets the background of the single cell (X, Y) to bkcolor; the line tool calls it for every cell of the line.
+    /// </summary>
     procedure EditActionLine(const X, Y: integer);
+    /// <summary>
+    /// Draws with the midpoint algorithm the ellipse centred on the mouse down cell with radii up to (X, Y); filled
+    /// also paints the inner cells.
+    /// </summary>
     procedure midpointellipse(const X, Y: integer; const filled: boolean);
+    /// <summary>
+    /// Draws a frame of characters between the mouse down cell and (X, Y) with the given corner, horizontal and
+    /// vertical character codes, in fgcolor.
+    /// </summary>
     procedure EditActionCharRectChange(const X, Y: integer;
       const atopleft, atopright, abottomleft, abottomright, ahorz, avert: integer);
+    /// <summary>
+    /// Applies the tool at (X, Y); for the line tool it walks the Bresenham line from the mouse down cell and paints
+    /// every cell.
+    /// </summary>
     procedure LLeftMousePaintTo(const X, Y: integer; const tool: Integer);
+    /// <summary>
+    /// Writes the text from the cursor position, one screen row per text line, clipped to the screen, and leaves the
+    /// cursor after the last character.
+    /// </summary>
     procedure PasteText(const text: string);
   end;
 

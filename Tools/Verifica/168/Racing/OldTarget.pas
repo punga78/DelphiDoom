@@ -24,30 +24,67 @@ type
     procedure FlushEffects;
     procedure ClearWorld;
   public
+    /// <summary>Creates the effect log, hooks the random generator of the old code and resets the world.</summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>
+    /// Clears the old globals and initialises race, game, random seed and clocks from the scenario setup.
+    /// </summary>
     procedure Reset(const ASetup: TRacingScenarioSetup);
+    /// <summary>Points the ground type map of the old code to the caller's buffer.</summary>
     procedure SetGround(AMap: PByte; ASize: Integer);
+    /// <summary>Sets the race time and level time globals.</summary>
     procedure SetClocks(ARaceTime, ALevelTime: Integer);
+    /// <summary>Sets the race status global.</summary>
     procedure SetStatus(AStatus: TRacingStatus);
+    /// <summary>Sets the view position globals.</summary>
     procedure SetView(AX, AY: Integer);
+    /// <summary>
+    /// Builds the rtlpaths array from the points and groups the path sequence; False when there are no points.
+    /// </summary>
     function LoadTrack(const APoints: array of TRacingPathPoint): Boolean;
+    /// <summary>
+    /// Appends one line per path node with its links, distances and the sum of the recorded visit data.
+    /// </summary>
     procedure DescribeTrack(ALines: TStrings);
+    /// <summary>Index of the path node that the old code picks as next for a car at (AX, AY).</summary>
     function NextPath(AX, AY: Integer): Integer;
+    /// <summary>
+    /// Runs one tic of the old car movement, player or computer, and copies the car and player state back.
+    /// </summary>
     procedure MoveCar(var ACar: TRacingCarState; var APlayer: TRacingPlayerState;
       const AInput: TRacingPlayerInput; AKind: TRacingDriverKind);
+    /// <summary>
+    /// Links one map object per car in the thinker list and returns the race positions computed by the old code.
+    /// </summary>
     function Positions(const ACars: array of TRacingPositionInput): TArray<TRacingPositionItem>;
+    /// <summary>Copies the lap times that the old code reports for the car.</summary>
     procedure LapTimes(const ACar: TRacingCarState; out ATimes: TRacingLapTimes);
+    /// <summary>The current score of the player, as left by the last MoveCar of a person.</summary>
     function PlayerScore: TRacingScore;
+    /// <summary>The sounds and particles produced so far, one line each.</summary>
     function EffectLog: TStrings;
+    /// <summary>Ground type number at (AX, AY).</summary>
     function GroundType(AX, AY: Integer): Integer;
+    /// <summary>Slipperiness factor of the ground at (AX, AY).</summary>
     function Slip(AX, AY: Integer): Integer;
+    /// <summary>Result of the old slip calculation for the given force and slip factor.</summary>
     function SlipCalculation(AForce: Integer; ASlip: Byte): Integer;
+    /// <summary>Zeroes the record table.</summary>
     procedure ScoreClear;
+    /// <summary>
+    /// Enters the score in the record table of the episode and map under the given player name and skill.
+    /// </summary>
     procedure ScoreUpdate(const AScore: TRacingScore; const AName: string; ASkill: TRacingSkill);
+    /// <summary>True when the lap time enters the lap record table of the episode, map and car type.</summary>
     function ScoreCheck(AEpisode, AMap: Integer; ACarType: TRacingCarType; ATime: Integer): Boolean;
+    /// <summary>The raw bytes of the record table.</summary>
     function ScoreBytes: TBytes;
+    /// <summary>Size in bytes of one record table entry.</summary>
     function ScoreItemSize: Integer;
+    /// <summary>
+    /// Places the cars on the start positions of a test circuit and returns the car assigned to each start position.
+    /// </summary>
     function Grid(AStartCount: Integer; ACarType: TRacingCarType; const APlayerCars: array of Integer): TArray<Integer>;
   end;
 
