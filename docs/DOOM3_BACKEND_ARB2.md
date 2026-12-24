@@ -313,8 +313,9 @@ dei vertici dei volumi d'ombra, presumibilmente l'ultimo bit di modelli animati 
 `TD3VertexCache` mette le copie di un fotogramma in blocchi contigui azzerati, come la memoria del fotogramma dell'originale:
 le interazioni disegnano con l'array delle coordinate di una superficie precedente lasciato acceso da `RB_StencilShadowPass`
 (come l'originale) e il registratore lo legge oltre la copia, prima nella memoria del heap. **Oracolo** `Tools\Verifica\255\Build-Harness-ImageFiles.ps1` (vero `ImageFromFile`
-e vero caricamento con il vero `idLexer`): 978 righe uguali, salvo i pixel di 23 normal map di `addnormals` (1442450 byte
-diversi di 1 al piu': x87). Dettagli, difetti conservati, differenze e cose non provate in `IdTech4\D3Backend\CLAUDE.md`
+e vero caricamento con il vero `idLexer`): 978 righe uguali, salvo i pixel di 23 normal map di `addnormals` (39835 byte
+su 15171584 diversi di 1 al piu', in pari numero sopra e sotto: precisione x87; un arrotondamento a `Single` di
+`AddNormalMaps` che dava 1442450 byte quasi tutti uno sopra e' stato trovato cosi' e corretto in `Framework\Formati\Imaging`). Dettagli, difetti conservati, differenze e cose non provate in `IdTech4\D3Backend\CLAUDE.md`
 (fetta 9) e `IdTech4\Doom3\README.md`. **Resta**: la prova con la finestra e un driver veri, le DDS precompresse
 (`glCompressedTexImage2DARB`), le gui (`R_RenderGuiSurf` nel backend), `soundMap`, il punto della divisione per zero che le
 maschere coprono, le misure.

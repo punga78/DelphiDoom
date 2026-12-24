@@ -38,6 +38,11 @@ type
     EngineArguments: TArray<AnsiString>;
     /// <summary>True when the arguments ask for -record or -glwindow</summary>
     class function IsRequested(const AArguments: TArray<string>): Boolean; static;
+    /// <summary>
+    ///   The mode the arguments name first before the first + command (None without one): the program chooses its
+    ///   application by it, so that wrong options of a mode print the usage of that mode
+    /// </summary>
+    class function RequestedMode(const AArguments: TArray<string>): TD3RenderMode; static;
     /// <summary>False when the options are wrong (an unknown option, a missing or bad value, no mode)</summary>
     class function TryParse(const AArguments: TArray<string>; out ACommandLine: TD3RenderCommandLine): Boolean; static;
   end;
@@ -65,16 +70,24 @@ const
 { TD3RenderCommandLine }
 
 class function TD3RenderCommandLine.IsRequested(const AArguments: TArray<string>): Boolean;
+begin
+  Result := RequestedMode(AArguments) <> TD3RenderMode.None;
+end;
+
+class function TD3RenderCommandLine.RequestedMode(const AArguments: TArray<string>): TD3RenderMode;
 var
   LArgument: string;
 begin
-  Result := False;
+  // the first mode named before the first + command, whatever the other options are
+  Result := TD3RenderMode.None;
   for LArgument in AArguments do
   begin
     if LArgument.StartsWith('+') then
       Exit;
-    if SameText(LArgument, SRecordOption) or SameText(LArgument, SGlWindowOption) then
-      Exit(True);
+    if SameText(LArgument, SRecordOption) then
+      Exit(TD3RenderMode.Recording);
+    if SameText(LArgument, SGlWindowOption) then
+      Exit(TD3RenderMode.GlWindow);
   end;
 end;
 

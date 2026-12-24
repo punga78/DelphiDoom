@@ -159,8 +159,8 @@ per confrontare con un flusso in cui quel puntatore vale altro.
 Su `mars_city1` (2026-12-23, `-frames 160 -from 101`, Win32 due volte e Win64): **60 fotogrammi, 122360 chiamate (da
 2021 a 3075 per fotogramma), 8040 `glDrawElements` (134 per fotogramma), 0 fallimenti, 331 immagini (309 di file: 290
 caricate, 0 non caricate; le altre 19 non sono mai state legate), 22 programmi caricati**; il file delle chiamate dei 60
-fotogrammi e' **uguale byte per byte nelle due esecuzioni a Win32 e a Win64** (somma delle somme `58b96d8c023321fc`, delle
-somme stabili `335a771bbcb50d2c`, dei nomi `4d2234818ed22d16`). Le 8 viste del riepilogo: 43921 chiamate, 2307 disegni,
+fotogrammi e' **uguale byte per byte nelle due esecuzioni a Win32 e a Win64** (somma delle somme `7e3d9887ab7bcafd`, delle
+somme stabili `82b331f20d2c1765`, dei nomi `4d2234818ed22d16`). Le 8 viste del riepilogo: 43921 chiamate, 2307 disegni,
 uguali a Win32 e Win64; `sum` uguale tra due esecuzioni a Win32 ma non tra Win32 e Win64: 18 righe `glDrawElements` dei
 volumi d'ombra (vertici di 16 byte della cache delle ombre) hanno l'impronta dei vertici diversa, **presumibilmente**
 l'ultimo bit dei vertici di modelli animati tra x87 e SSE (la stessa causa delle 21232 e 21215 `entities updated` del

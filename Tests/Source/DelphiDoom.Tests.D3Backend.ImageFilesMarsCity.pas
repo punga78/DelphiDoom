@@ -38,7 +38,7 @@ type
   strict private
     class function Base: string; static;
     class function AddNormalsBytes(const AFolder, AHeader: string; const APixels: TDictionary<Integer, TBytes>;
-      out ABytes, ALargest: Integer): Boolean; static;
+      out ABytes, AAbove, ATotal, ALargest: Integer): Boolean; static;
   public
     /// <summary>
     ///   The table and the files of the images of the views of the start of mars_city1, and the comparison with the
@@ -104,6 +104,8 @@ const
   SPixels = 'pixels';
   // the largest distance of a byte of a normal map of addnormals from the one of the C++ (measured: see the test)
   MAX_ADDNORMALS_DELTA = 1;
+  MAX_ADDNORMALS_MAPS = 23;
+  MAX_ADDNORMALS_BYTES = 39835;
 
 { TTestD3BackendImageFilesMarsCity }
 
@@ -128,7 +130,7 @@ begin
 end;
 
 class function TTestD3BackendImageFilesMarsCity.AddNormalsBytes(const AFolder, AHeader: string;
-  const APixels: TDictionary<Integer, TBytes>; out ABytes, ALargest: Integer): Boolean;
+  const APixels: TDictionary<Integer, TBytes>; out ABytes, AAbove, ATotal, ALargest: Integer): Boolean;
 var
   LParts: TArray<string>;
   LIndex, LByte: Integer;
@@ -137,6 +139,8 @@ var
 begin
   // the header: image <index> addnormals( ... ) <filter> <repeat> <allowDownSize> <depth> <cube>
   ABytes := 0;
+  AAbove := 0;
+  ATotal := 0;
   ALargest := 0;
   LParts := AHeader.Split([' ']);
   if (Length(LParts) < 3) or not LParts[2].StartsWith('addnormals') or not TryStrToInt(LParts[1], LIndex) or
@@ -152,8 +156,11 @@ begin
     if LMine[LByte] <> LTheirs[LByte] then
     begin
       Inc(ABytes);
+      if LMine[LByte] > LTheirs[LByte] then
+        Inc(AAbove);
       ALargest := Max(ALargest, Abs(Integer(LMine[LByte]) - Integer(LTheirs[LByte])));
     end;
+  ATotal := Integer(Length(LMine));
   Result := True;
 end;
 
@@ -190,7 +197,7 @@ var
   LDepth: TMaterialTextureDepth;
   LFaces: TArray<TBytes>;
   LSize, LIndex, LFace, LFailed, LDifferent: Integer;
-  LNear, LNearBytes, LLargest, LBytes, LLargestHere: Integer;
+  LNear, LNearBytes, LLargest, LBytes, LLargestHere, LAbove, LAboveHere, LTotal, LTotalHere: Integer;
   LAddNormals: TDictionary<Integer, TBytes>;
   LLine: string;
 begin
@@ -323,15 +330,19 @@ begin
     LNear := 0;
     LNearBytes := 0;
     LLargest := 0;
+    LAbove := 0;
+    LTotal := 0;
     for LIndex := 0 to Min(LCpp.Count, LLines.Count) - 1 do
       if LCpp[LIndex] <> LLines[LIndex] then
       begin
         // a normal map of addnormals: the bytes against the pixels the C++ wrote (sums of products in x87)
         if (LIndex > 0) and LCpp[LIndex].StartsWith('load ') and LLines[LIndex].StartsWith('load ') and
-          AddNormalsBytes(LFolder, LLines[LIndex - 1], LAddNormals, LBytes, LLargestHere) then
+          AddNormalsBytes(LFolder, LLines[LIndex - 1], LAddNormals, LBytes, LAboveHere, LTotalHere, LLargestHere) then
         begin
           Inc(LNear);
           Inc(LNearBytes, LBytes);
+          Inc(LAbove, LAboveHere);
+          Inc(LTotal, LTotalHere);
           LLargest := Max(LLargest, LLargestHere);
           Continue;
         end;
@@ -341,10 +352,13 @@ begin
         Inc(LDifferent);
       end;
     System.Writeln(Format('images against the real C++: %d and %d lines, %d different; %d normal maps of addnormals ' +
-      'with %d bytes of other value (at most %d apart)', [LCpp.Count, LLines.Count, LDifferent, LNear, LNearBytes,
-      LLargest]));
+      '(%d bytes) with %d bytes of other value (%d above the C++, %d below; at most %d apart)', [LCpp.Count,
+      LLines.Count, LDifferent, LNear, LTotal, LNearBytes, LAbove, LNearBytes - LAbove, LLargest]));
     Assert.AreEqual(0, LDifferent);
-    // measured on these data (2026-12-23, Win32 and Win64): the bytes are one apart at most
+    // measured on these data (2026-12-23, Win32 and Win64): the data are fixed, no more maps and bytes than these, and
+    // the bytes are one apart at most
+    Assert.IsTrue(LNear <= MAX_ADDNORMALS_MAPS, 'more normal maps of addnormals with other bytes');
+    Assert.IsTrue(LNearBytes <= MAX_ADDNORMALS_BYTES, 'more bytes of the normal maps of addnormals with other values');
     Assert.IsTrue(LLargest <= MAX_ADDNORMALS_DELTA, 'a byte of a normal map more than one apart');
   finally
     // everything that holds a surface, a material or a declaration of the engine goes before the engine

@@ -42,6 +42,10 @@ begin
   Assert.IsTrue(TD3RenderCommandLine.IsRequested(['-GLWINDOW']));
   Assert.IsFalse(TD3RenderCommandLine.IsRequested(['-headless', '+set', 'x', '-record']));
   Assert.IsFalse(TD3RenderCommandLine.IsRequested([]));
+  // the mode is chosen by its name even when the other options are wrong (the usage of that mode is printed)
+  Assert.AreEqual(Ord(TD3RenderMode.GlWindow), Ord(TD3RenderCommandLine.RequestedMode(['-glwindow', '-frames', 'x'])));
+  Assert.AreEqual(Ord(TD3RenderMode.Recording), Ord(TD3RenderCommandLine.RequestedMode(['-frames', '3', '-record'])));
+  Assert.AreEqual(Ord(TD3RenderMode.None), Ord(TD3RenderCommandLine.RequestedMode(['+map', '-glwindow'])));
 end;
 
 procedure TTestDoom3RenderCommandLine.DovrebbeLeggereLeOpzioniDiRecord;

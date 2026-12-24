@@ -727,9 +727,11 @@ Backend ARB2 di Doom 3 (issue #255, fase 8; progetto e fette in `docs\DOOM3_BACK
   e a Win64** (a quale immagine va ogni riferimento, nome, filtro, ripetizione, `allowDownSize` e profondita' finali di ogni
   immagine, misura, profondita' e impronta FNV-1a dei pixel di ogni caricamento, cubi compresi) **salvo i pixel di 23
   normal map `addnormals( _local, heightmap( _bmp, n ) )` su 90**: misurati con i pixel scritti dal C++ (`pixels\`),
-  **1442450 byte diversi, al piu' di 1** (somme di prodotti della normalizzazione in x87: la differenza gia' nota in
-  `Framework\Formati\Imaging\CLAUDE.md`, 1 byte su 1024 per `addnormals` 16x16); il test le conta a parte e fallisce su ogni
-  altra riga o con uno scarto oltre 1. Cancellare la cartella dopo.
+  **39835 byte diversi su 15171584 (0,26%), al piu' di 1, 19917 sopra e 19918 sotto** (la normalizzazione: precisione
+  x87 contro `Double`). **Difetto trovato e corretto** in `Framework\Formati\Imaging` (`AddNormalMaps`): prima erano
+  1442450 byte (9,5%), **1441025 sopra e 1425 sotto**, perche' `(byte)(n * 127 + 128)` arrotondava a `Single` prodotto e
+  somma prima di troncare (dettagli nel `CLAUDE.md` di Imaging). Il test conta queste righe a parte con un tetto (23 mappe,
+  39835 byte, scarto 1) e fallisce su ogni altra riga. Cancellare la cartella dopo.
 - **Prova del programma** (`Doom3 -record`, dati commerciali, `Tests.D3BackendScene` `Doom3.RecordMarsCity` due volte):
   0 fallimenti, 0 immagini non caricate, 22 programmi caricati; numeri e impronte in `IdTech4\Doom3\README.md`.
 - **Difetti conservati**: una cinematica di un file che non si apre non ha immagine (lo stadio lega `_black`, come

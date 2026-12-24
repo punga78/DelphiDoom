@@ -41,7 +41,6 @@ var
   LArguments: TArray<string>;
   LIndex: Integer;
   LEnvironment: TD3EngineEnvironment;
-  LRender: TD3RenderCommandLine;
 
 begin
 {$IFDEF DEBUG}
@@ -69,14 +68,13 @@ begin
         begin
           Result := TD3ViewGlScreen.Create(ATitle, AWidth, AHeight);
         end)
-    else if TD3RenderCommandLine.IsRequested(LArguments) and
-      (TD3RenderCommandLine.TryParse(LArguments, LRender) and (LRender.Mode = TD3RenderMode.GlWindow)) then
+    else if TD3RenderCommandLine.RequestedMode(LArguments) = TD3RenderMode.GlWindow then
       ExitCode := TD3GlWindowApplication.Run(LArguments, LEnvironment,
         function(const ATitle: string; const AWidth, AHeight: Integer): ID3GlContext
         begin
           Result := TD3RenderGlWindow.Create(ATitle, AWidth, AHeight);
         end)
-    else if TD3RenderCommandLine.IsRequested(LArguments) then
+    else if TD3RenderCommandLine.RequestedMode(LArguments) = TD3RenderMode.Recording then
       ExitCode := TD3RecordApplication.Run(LArguments, LEnvironment)
     else
       ExitCode := TD3HeadlessApplication.Run(LArguments, LEnvironment);
