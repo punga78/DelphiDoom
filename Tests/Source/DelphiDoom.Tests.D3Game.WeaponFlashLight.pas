@@ -16,7 +16,7 @@ uses
   DUnitX.TestFramework, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3,
   DelphiDoom.Scanner.IdDict, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Defs.Intf,
   DelphiDoom.D3Game.Missile.Intf, DelphiDoom.D3Game.WeaponFlash.Types, DelphiDoom.D3Game.WeaponFlashLight,
-  DelphiDoom.Tests.D3Game.FakeLightDefs, DelphiDoom.Tests.D3Game.FakeFlashTrace;
+  DelphiDoom.Tests.D3Game.FakeLightDefs, DelphiDoom.Tests.D3Game.FakeFlashTrace, DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>TD3WeaponFlashLight; the expected values are read from Weapon.cpp</summary>
@@ -69,12 +69,36 @@ type
     /// </summary>
     [Test]
     procedure SpegnereLaTorciaDovrebbeTogliereLaLuceESetLightParmScrivereEntrambe;
+    /// <summary>
+    ///   idWeapon::Save and Restore of the lights: a flashlight that is on comes back in the render world with its
+    ///   place, its parms and muzzleFlashEnd (the light of a shot stays until flashTime)
+    /// </summary>
+    [Test]
+    procedure DovrebbeRimettereLaLuceAccesaDalSalvataggio;
+  end;
+
+  /// <summary>The classes of a save that holds no object: only the members of the flash are written</summary>
+  // stile-ok: S05 il finto della sola fixture
+  TFakeFlashSaveClasses = class(TInterfacedObject, ID3SaveClasses)
+  public
+    /// <summary>Empty</summary>
+    function GetClassname(const AObject: TObject): AnsiString;
+    /// <summary>False</summary>
+    function CanSave(const AObject: TObject): Boolean;
+    /// <summary>Nothing</summary>
+    procedure SaveObject(const AObject: TObject; const ASave: ID3SaveGame);
+    /// <summary>Nothing</summary>
+    procedure RestoreObject(const AObject: TObject; const ARestore: ID3RestoreGame);
+    /// <summary>nil</summary>
+    function CreateInstance(const AClassName: AnsiString): TObject;
+    /// <summary>Nothing</summary>
+    procedure Regenerate(const AObject: TObject);
   end;
 
 implementation
 
 uses
-  DelphiDoom.Collision.Types;
+  System.Classes, DelphiDoom.Collision.Types, DelphiDoom.D3Game.SaveGame, DelphiDoom.D3Game.RestoreGame;
 
 const
   OWNER_NUMBER = 0;
@@ -277,6 +301,83 @@ begin
   FFlash.Present(FDefsRef, False, False, FIRE_TIME + 1016, Placement);
   Assert.AreEqual(0, FDefs.LiveCount, 'off');
   Assert.AreEqual(-1, FFlash.MuzzleFlashHandle);
+end;
+
+function TFakeFlashSaveClasses.GetClassname(const AObject: TObject): AnsiString;
+begin
+  Result := '';
+end;
+
+function TFakeFlashSaveClasses.CanSave(const AObject: TObject): Boolean;
+begin
+  Result := False;
+end;
+
+procedure TFakeFlashSaveClasses.SaveObject(const AObject: TObject; const ASave: ID3SaveGame);
+begin
+end;
+
+procedure TFakeFlashSaveClasses.RestoreObject(const AObject: TObject; const ARestore: ID3RestoreGame);
+begin
+end;
+
+function TFakeFlashSaveClasses.CreateInstance(const AClassName: AnsiString): TObject;
+begin
+  Result := nil;
+end;
+
+procedure TFakeFlashSaveClasses.Regenerate(const AObject: TObject);
+begin
+end;
+
+procedure TTestD3GameWeaponFlashLight.DovrebbeRimettereLaLuceAccesaDalSalvataggio;
+var
+  LStream: TMemoryStream;
+  LClasses: ID3SaveClasses;
+  LSave: ID3SaveGame;
+  LRestore: ID3RestoreGame;
+  LDefs: TD3FakeLightDefs;
+  LDefsRef: ID3RenderDefs;
+  LCopy: TD3WeaponFlashLight;
+  LIndex: Integer;
+begin
+  FlashlightDef(FDef);
+  FFlash.ReadWeaponDef(FDef, OWNER_NUMBER);
+  FFlash.SetLightParm(3, 0.5);
+  FFlash.MuzzleFlashLight(FDefsRef, True, False, FIRE_TIME, 0.25, Placement);
+  LStream := TMemoryStream.Create;
+  LCopy := TD3WeaponFlashLight.Create(FTraceRef);
+  try
+    LClasses := TFakeFlashSaveClasses.Create;
+    LSave := TD3SaveGame.Create(LStream, LClasses, nil, nil);
+    FFlash.SaveTo(LSave);
+    LSave := nil;
+    LStream.Position := 0;
+    LRestore := TD3RestoreGame.Create(LStream, LClasses, nil, nil, nil);
+    LDefs := TD3FakeLightDefs.Create;
+    LDefsRef := LDefs;
+    // the def gives the lights again (RestoreWeaponDef), then the save their state
+    LCopy.ReadWeaponDef(FDef, OWNER_NUMBER);
+    LCopy.RestoreFrom(LRestore, LDefsRef);
+    Assert.AreEqual(2, LDefs.LiveCount, 'the two lights in the render world again');
+    Assert.AreNotEqual(-1, LCopy.MuzzleFlashHandle);
+    for LIndex := 0 to 1 do
+    begin
+      Assert.AreEqual(Double(FDefs.Lights[LIndex].Origin.X), Double(LDefs.Lights[LIndex].Origin.X), 0, 'origin');
+      Assert.AreEqual(Single(0.5), LDefs.Lights[LIndex].ShaderParms[3], 'the parm set before the save');
+      Assert.AreEqual(Single(-1), LDefs.Lights[LIndex].ShaderParms[4], 'SHADERPARM_TIMEOFFSET of the shot');
+      Assert.AreEqual(Single(0.25), LDefs.Lights[LIndex].ShaderParms[5], 'SHADERPARM_DIVERSITY of the shot');
+    end;
+    // muzzleFlashEnd came back: the light of the shot stays 100 ms later, goes after flashTime
+    LCopy.Present(LDefsRef, False, False, FIRE_TIME + 100, Placement);
+    Assert.AreEqual(2, LDefs.LiveCount, 'still on before flashTime');
+    LCopy.Present(LDefsRef, False, False, FIRE_TIME + 250, Placement);
+    Assert.AreEqual(0, LDefs.LiveCount, 'off at muzzleFlashEnd');
+  finally
+    LRestore := nil;
+    LCopy.Free;
+    LStream.Free;
+  end;
 end;
 
 initialization
