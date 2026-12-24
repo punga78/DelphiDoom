@@ -227,10 +227,13 @@ end;
 procedure TTestD3GameComposition.DovrebbeChiudersiSenzaToccareOggettiGiaLiberati;
 var
   LComposition: TD3GameComposition;
+  LWasEnabled: Boolean;
 begin
   Assert.IsTrue(TGuardedMemory.Available, 'guarded memory not reserved');
   // with the guard on from the creation, an interface released after its object (the game and the script bridge are
-  // not reference counted, the handlers of the events capture them) is an access violation in the destructor
+  // not reference counted, the handlers of the events capture them) is an access violation in the destructor; a guard
+  // turned on by DELPHIDOOM_GUARDED_MEMORY stays on for the tests that follow
+  LWasEnabled := TGuardedMemory.Enabled;
   TGuardedMemory.Enable;
   try
     Compose;
@@ -245,7 +248,8 @@ begin
         Assert.Fail('the composition released an interface of an object already freed: ' + E.Message);
     end;
   finally
-    TGuardedMemory.Disable;
+    if not LWasEnabled then
+      TGuardedMemory.Disable;
   end;
   Assert.Pass;
 end;
@@ -253,9 +257,11 @@ end;
 procedure TTestD3GameComposition.DovrebbeRilasciareLaSpintaDopoIlGioco;
 var
   LPush: ID3GamePush;
+  LWasEnabled: Boolean;
 begin
   Assert.IsTrue(TGuardedMemory.Available, 'guarded memory not reserved');
   // gameLocal.push holds the game, which is not counted: a holder that outlives the game must not call it
+  LWasEnabled := TGuardedMemory.Enabled;
   TGuardedMemory.Enable;
   try
     Compose;
@@ -268,7 +274,8 @@ begin
         Assert.Fail('the push released an interface of the game already freed: ' + E.Message);
     end;
   finally
-    TGuardedMemory.Disable;
+    if not LWasEnabled then
+      TGuardedMemory.Disable;
   end;
   Assert.Pass;
 end;

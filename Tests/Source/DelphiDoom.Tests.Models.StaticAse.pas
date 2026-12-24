@@ -269,9 +269,12 @@ const
 var
   LModel: IStaticModel;
   LVertex: TStaticDrawVert;
+  LWasEnabled: Boolean;
 begin
   Assert.IsTrue(TGuardedMemory.Available, 'guarded memory not reserved');
-  // with the guard a read of the freed token is an access violation, whatever the heap would give back
+  // with the guard a read of the freed token is an access violation, whatever the heap would give back; a guard
+  // turned on by DELPHIDOOM_GUARDED_MEMORY stays on for the tests that follow
+  LWasEnabled := TGuardedMemory.Enabled;
   TGuardedMemory.Enable;
   try
     try
@@ -281,7 +284,8 @@ begin
         Assert.Fail('the parser read a freed token: ' + E.Message);
     end;
   finally
-    TGuardedMemory.Disable;
+    if not LWasEnabled then
+      TGuardedMemory.Disable;
   end;
   LVertex := LModel.Surfaces[0].Triangles.Verts[0];
   Assert.AreEqual(2 / Sqrt(13), LVertex.Normal.X, 1e-4);
