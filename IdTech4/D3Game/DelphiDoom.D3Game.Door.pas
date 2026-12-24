@@ -26,7 +26,8 @@ interface
 uses
   System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef,
   DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Entity,
-  DelphiDoom.D3Game.MoverBinary, DelphiDoom.Geometry.Bounds, DelphiDoom.D3Game.ClipModel;
+  DelphiDoom.D3Game.MoverBinary, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.D3Game.ClipModel,
+  DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
@@ -53,6 +54,10 @@ type
     procedure EventTeamBlocked;
     procedure EventPartBlocked(const ABlockingEntity: TD3Entity);
     function CreateTriggerClip(const ABounds: TGeoBounds; const AId: Integer): TD3ClipModel;
+    function CreateTriggerClipAt(const ABounds: TGeoBounds; const AId: Integer;
+      const AOrigin: TGeoVec3): TD3ClipModel;
+    class procedure SaveTrigger(const ATrigger: TD3ClipModel; const ASave: ID3SaveGame); static;
+    function RestoreTrigger(const AId: Integer; const ARestore: ID3RestoreGame): TD3ClipModel;
     function HasLockedSound: Boolean;
     procedure CalcTriggerBounds(const ASize: Single; out ABounds: TGeoBounds);
     procedure EventTouch(const AOther: TD3Entity);
@@ -91,12 +96,24 @@ type
     property SoundTrigger: TD3ClipModel read FSoundTrigger;
     /// <summary>The axis the trigger was expanded along (the thinnest of the team's bounds)</summary>
     property NormalAxisIndex: Integer read FNormalAxisIndex;
+    /// <summary>
+    ///   idDoor::Save (T33): triggersize, crusher, noTouch, buddy, the time of the next locked sound, requires,
+    ///   removeItem, syncLock, normalAxisIndex and the two triggers (whether they exist, their box, where they are
+    ///   linked and their contents: WriteClipModel). The AAS area state, the companion door and the local trigger
+    ///   transform are not members of the port; damage is written too (the port keeps it in the door).
+    /// </summary>
+    class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
+    /// <summary>
+    ///   idDoor::Restore: a trigger of the save is made again where it was (the event that made it has already run in
+    ///   the saved game), one the save does not have is freed
+    /// </summary>
+    class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
   end;
 
 implementation
 
 uses
-  DelphiDoom.Scanner.IdDict, DelphiDoom.MathCore.Float.Angles, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.TraceModel,
+  DelphiDoom.Scanner.IdDict, DelphiDoom.MathCore.Float.Angles, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.TraceModel,
   DelphiDoom.Collision.Types, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipConvert,
   DelphiDoom.D3Game.Player, DelphiDoom.Decl.Sound.Types, DelphiDoom.D3Game.Portals.Intf;
 
@@ -458,6 +475,12 @@ begin
 end;
 
 function TD3Door.CreateTriggerClip(const ABounds: TGeoBounds; const AId: Integer): TD3ClipModel;
+begin
+  Result := CreateTriggerClipAt(ABounds, AId, TD3ClipConvert.ToGeo(GetPhysics.GetOrigin));
+end;
+
+function TD3Door.CreateTriggerClipAt(const ABounds: TGeoBounds; const AId: Integer;
+  const AOrigin: TGeoVec3): TD3ClipModel;
 var
   LTraceModel: TTraceModel;
   LClip: TD3Clip;
@@ -469,7 +492,7 @@ begin
   finally
     LTraceModel.Free;
   end;
-  LClip.Link(Result, Self, AId, TD3ClipConvert.ToGeo(GetPhysics.GetOrigin), TGeoMat3.Identity);
+  LClip.Link(Result, Self, AId, AOrigin, TGeoMat3.Identity);
   Result.Contents := CONTENTS_TRIGGER;
 end;
 
@@ -649,6 +672,88 @@ begin
   else if MoverState = ms1To2 then
     NotifyEntities('triggerOpened');
   inherited EventReachedBinaryMover;
+end;
+
+class procedure TD3Door.SaveTrigger(const ATrigger: TD3ClipModel; const ASave: ID3SaveGame);
+var
+  LOrigin: TGeoVec3;
+begin
+  // the parts of WriteClipModel that a trigger of a door has: a box linked once, with no rotation
+  ASave.WriteBool(Assigned(ATrigger));
+  if not Assigned(ATrigger) then
+    Exit;
+  ASave.WriteBounds(ATrigger.Bounds);
+  LOrigin := ATrigger.Origin;
+  ASave.WriteFloat(LOrigin.X);
+  ASave.WriteFloat(LOrigin.Y);
+  ASave.WriteFloat(LOrigin.Z);
+  ASave.WriteInt(ATrigger.Contents);
+  ASave.WriteBool(ATrigger.IsEnabled);
+end;
+
+function TD3Door.RestoreTrigger(const AId: Integer; const ARestore: ID3RestoreGame): TD3ClipModel;
+var
+  LBounds: TGeoBounds;
+  LOrigin: TGeoVec3;
+  LContents: Integer;
+  LEnabled: Boolean;
+begin
+  Result := nil;
+  if not ARestore.ReadBool then
+    Exit;
+  LBounds := ARestore.ReadBounds;
+  LOrigin.X := ARestore.ReadFloat;
+  LOrigin.Y := ARestore.ReadFloat;
+  LOrigin.Z := ARestore.ReadFloat;
+  LContents := ARestore.ReadInt;
+  LEnabled := ARestore.ReadBool;
+  if not Assigned(Game.GetClip) then
+    Exit;
+  Result := CreateTriggerClipAt(LBounds, AId, LOrigin);
+  Result.Contents := LContents;
+  if not LEnabled then
+    Result.Disable;
+end;
+
+class procedure TD3Door.SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame);
+var
+  LDoor: TD3Door;
+begin
+  LDoor := TD3Door(AInstance);
+  ASave.WriteFloat(LDoor.FTriggerSize);
+  ASave.WriteBool(LDoor.FCrusher);
+  ASave.WriteBool(LDoor.FNoTouch);
+  ASave.WriteString(LDoor.FBuddy);
+  ASave.WriteInt(LDoor.FNextSoundTriggerTime);
+  ASave.WriteString(LDoor.FRequires);
+  ASave.WriteInt(LDoor.FRemoveItem);
+  ASave.WriteString(LDoor.FSyncLock);
+  ASave.WriteInt(LDoor.FNormalAxisIndex);
+  SaveTrigger(LDoor.FTrigger, ASave);
+  SaveTrigger(LDoor.FSoundTrigger, ASave);
+  ASave.WriteFloat(LDoor.FDamage);
+end;
+
+class procedure TD3Door.RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame);
+var
+  LDoor: TD3Door;
+begin
+  LDoor := TD3Door(AInstance);
+  LDoor.FTriggerSize := ARestore.ReadFloat;
+  LDoor.FCrusher := ARestore.ReadBool;
+  LDoor.FNoTouch := ARestore.ReadBool;
+  LDoor.FBuddy := ARestore.ReadString;
+  LDoor.FNextSoundTriggerTime := ARestore.ReadInt;
+  LDoor.FRequires := ARestore.ReadString;
+  LDoor.FRemoveItem := ARestore.ReadInt;
+  LDoor.FSyncLock := ARestore.ReadString;
+  LDoor.FNormalAxisIndex := ARestore.ReadInt;
+  // a trigger the restored map may have made already goes: the one of the save takes its place
+  FreeAndNil(LDoor.FTrigger);
+  LDoor.FTrigger := LDoor.RestoreTrigger(DOOR_TRIGGER_ID, ARestore);
+  FreeAndNil(LDoor.FSoundTrigger);
+  LDoor.FSoundTrigger := LDoor.RestoreTrigger(SOUND_TRIGGER_ID, ARestore);
+  LDoor.FDamage := ARestore.ReadFloat;
 end;
 
 end.

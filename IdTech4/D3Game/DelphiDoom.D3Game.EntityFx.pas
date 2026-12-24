@@ -23,7 +23,8 @@ interface
 uses
   DelphiDoom.Decl.Fx.Types, DelphiDoom.Decl.Fx.Intf, DelphiDoom.D3Render.Types, DelphiDoom.D3Game.FxDecls.Intf,
   DelphiDoom.D3Game.FxRenderModels.Intf, DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.ClassBase,
-  DelphiDoom.D3Game.ClassSystem, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Local;
+  DelphiDoom.D3Game.ClassSystem, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Local,
+  DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
@@ -92,6 +93,18 @@ type
     procedure Think; override;
     /// <summary>The time the effect started; -1 when it is not set up, 0 when it is set up and not started</summary>
     property Started: Integer read FStarted;
+    /// <summary>
+    ///   idEntityFx::Save (T33): started, nextTriggerTime, whether there is an effect (the one of the <c>fx</c> key)
+    ///   and, for every action, delay, start, soundStarted, decalDropped, the missing model, and the place and the
+    ///   shader parameters of the entity definition of a model action. The lights, the shake and the launch are not
+    ///   ported.
+    /// </summary>
+    class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
+    /// <summary>
+    ///   idEntityFx::Restore: the definitions the restored map made go, those of the save are added again (no random
+    ///   number is drawn)
+    /// </summary>
+    class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
   end;
 
 implementation
@@ -113,6 +126,8 @@ const
   D3_SEC2MS = 1000;
   // MS2SEC( t ) is ( t ) * 0.001f: a float factor
   D3_MS2SEC: Single = 0.001;
+  SSaveNoEffect = 'idEntityFx::Restore: the effect of ''%s'' is not found';
+  SSaveActions = 'idEntityFx::Restore: %d actions do not fit the effect of ''%s''';
 
 constructor TD3EntityFx.Create(const AWorld: ID3EntityWorld; const AEventCanceller: ID3EventCanceller;
   const ADecls: ID3FxDecls; const ARenderModels: ID3FxRenderModels);
@@ -488,6 +503,96 @@ begin
   begin
     LRest := LRest * Game.RandomFloat;
     PostEventSec(Game.GetEvents.Activate, LRest, [EntityArg(Self)]);
+  end;
+end;
+
+class procedure TD3EntityFx.SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame);
+var
+  LFx: TD3EntityFx;
+  LIndex: Integer;
+  LParm: Integer;
+  LState: TActionState;
+begin
+  LFx := TD3EntityFx(AInstance);
+  ASave.WriteInt(LFx.FStarted);
+  ASave.WriteInt(LFx.FNextTriggerTime);
+  ASave.WriteBool(Assigned(LFx.FEffect));
+  ASave.WriteInt(Length(LFx.FActions));
+  for LIndex := 0 to Length(LFx.FActions) - 1 do
+  begin
+    LState := LFx.FActions[LIndex];
+    ASave.WriteFloat(LState.Delay);
+    ASave.WriteInt(LState.Start);
+    ASave.WriteBool(LState.SoundStarted);
+    ASave.WriteBool(LState.DecalDropped);
+    ASave.WriteBool(LState.ModelMissing);
+    ASave.WriteBool(LState.ModelHandle <> -1);
+    if LState.ModelHandle <> -1 then
+    begin
+      ASave.WriteVec3(TD3ClipConvert.ToId(LState.ModelParms.Origin));
+      ASave.WriteMat3(TD3ClipConvert.ToId(LState.ModelParms.Axis));
+      for LParm := Low(LState.ModelParms.ShaderParms) to High(LState.ModelParms.ShaderParms) do
+        ASave.WriteFloat(LState.ModelParms.ShaderParms[LParm]);
+    end;
+  end;
+end;
+
+class procedure TD3EntityFx.RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame);
+var
+  LFx: TD3EntityFx;
+  LHasEffect: Boolean;
+  LCount: Integer;
+  LIndex: Integer;
+  LParm: Integer;
+  LParms: TD3RenderEntityParms;
+  LAction: TFxAction;
+begin
+  LFx := TD3EntityFx(AInstance);
+  // the definitions of the restored map go first (CleanUp of the effect it set up)
+  LFx.CleanUp;
+  LFx.FStarted := ARestore.ReadInt;
+  LFx.FNextTriggerTime := ARestore.ReadInt;
+  LHasEffect := ARestore.ReadBool;
+  LFx.FEffect := nil;
+  if LHasEffect then
+  begin
+    LFx.FEffect := LFx.FDecls.FindFx(LFx.SpawnArgs.GetString(SFxKey));
+    if not Assigned(LFx.FEffect) then
+      ARestore.Error(AnsiString(Format(SSaveNoEffect, [string(LFx.GetName)])));
+  end;
+  LCount := ARestore.ReadInt;
+  if (LCount < 0) or (Assigned(LFx.FEffect) and (LCount < LFx.FEffect.GetNumEvents)) or
+    ((not Assigned(LFx.FEffect)) and (LCount > Length(LFx.FActions))) then
+    ARestore.Error(AnsiString(Format(SSaveActions, [LCount, string(LFx.GetName)])));
+  SetLength(LFx.FActions, LCount);
+  for LIndex := 0 to LCount - 1 do
+  begin
+    LFx.FActions[LIndex].Delay := ARestore.ReadFloat;
+    LFx.FActions[LIndex].Start := ARestore.ReadInt;
+    LFx.FActions[LIndex].SoundStarted := ARestore.ReadBool;
+    LFx.FActions[LIndex].DecalDropped := ARestore.ReadBool;
+    LFx.FActions[LIndex].ModelMissing := ARestore.ReadBool;
+    LFx.FActions[LIndex].ModelHandle := -1;
+    if not ARestore.ReadBool then
+      Continue;
+    LParms := Default(TD3RenderEntityParms);
+    LParms.Origin := TD3ClipConvert.ToGeo(ARestore.ReadVec3);
+    LParms.Axis := TD3ClipConvert.ToGeo(ARestore.ReadMat3);
+    for LParm := Low(LParms.ShaderParms) to High(LParms.ShaderParms) do
+      LParms.ShaderParms[LParm] := ARestore.ReadFloat;
+    // the definition of a model action: the model is found again by the name of the action
+    if (not Assigned(LFx.FEffect)) or (LIndex >= LFx.FEffect.GetNumEvents) then
+      ARestore.Error(AnsiString(Format(SSaveActions, [LCount, string(LFx.GetName)])));
+    LAction := LFx.FEffect.GetEvent(LIndex);
+    if Assigned(LFx.FRenderModels) then
+      LParms.Model := LFx.FRenderModels.FindModel(LAction.Data);
+    LFx.FActions[LIndex].ModelParms := LParms;
+    if Assigned(LParms.Model) then
+    begin
+      LParms.Bounds := LParms.Model.Bounds;
+      LFx.FActions[LIndex].ModelParms := LParms;
+      LFx.FActions[LIndex].ModelHandle := LFx.FRenderModels.AddEntityDef(LParms);
+    end;
   end;
 end;
 

@@ -24,7 +24,8 @@ uses
   DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Core.Intf,
   DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.IdLib.IdLibFileData, DelphiDoom.DoomScript.EventDef, DelphiDoom.DoomScript.EventRegistry,
   DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.ClassSystem, DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.Entity,
-  DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Camera, DelphiDoom.D3Game.Camera.Types;
+  DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Camera, DelphiDoom.D3Game.Camera.Types,
+  DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
@@ -73,6 +74,13 @@ type
     property StartTime: Integer read FStartTime;
     /// <summary>The thread that waits for the camera; 0 none</summary>
     property ThreadNum: Integer read FThreadNum;
+    /// <summary>
+    ///   idCameraAnim::Save (T33): threadNum, offset, starttime, cycle and the activator. The animation is the one the
+    ///   spawn read from the same file (the original reads it again in Restore), and its frame rate with it.
+    /// </summary>
+    class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
+    /// <summary>idCameraAnim::Restore</summary>
+    class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
   end;
 
 implementation
@@ -92,6 +100,7 @@ const
   SUnableToLoad = 'Unable to load ''%s'' on ''%s''';
   // only a broken animation (as many cuts as frames) loops without moving on
   SEmptyLoop = 'Camera ''%s'' cannot loop: its animation has no time';
+  SSaveFrameRate = 'idCameraAnim::Restore: the animation of ''%s'' differs from the save';
 
 constructor TD3CameraAnim.Create(const AWorld: ID3EntityWorld; const AFiles: IIdLibFileSystem;
   const AEventCanceller: ID3EventCanceller);
@@ -368,6 +377,34 @@ begin
   end
   else
     LThreads.ReturnInteger(0);
+end;
+
+class procedure TD3CameraAnim.SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame);
+var
+  LCamera: TD3CameraAnim;
+begin
+  LCamera := TD3CameraAnim(AInstance);
+  ASave.WriteInt(LCamera.FThreadNum);
+  ASave.WriteVec3(LCamera.FOffset);
+  ASave.WriteInt(LCamera.FAnim.FrameRate);
+  ASave.WriteInt(LCamera.FStartTime);
+  ASave.WriteInt(LCamera.FCycle);
+  ASave.WriteInt(LCamera.FActivator.Value);
+end;
+
+class procedure TD3CameraAnim.RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame);
+var
+  LCamera: TD3CameraAnim;
+begin
+  LCamera := TD3CameraAnim(AInstance);
+  LCamera.FThreadNum := ARestore.ReadInt;
+  LCamera.FOffset := ARestore.ReadVec3;
+  // the animation is the one of the spawn: the rate of the save must be its rate
+  if ARestore.ReadInt <> LCamera.FAnim.FrameRate then
+    ARestore.Error(AnsiString(Format(SSaveFrameRate, [string(LCamera.GetName)])));
+  LCamera.FStartTime := ARestore.ReadInt;
+  LCamera.FCycle := ARestore.ReadInt;
+  LCamera.FActivator := TD3EntityPtr.FromValue(ARestore.ReadInt);
 end;
 
 end.

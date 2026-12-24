@@ -17,11 +17,14 @@
 {******************************************************************************}
 unit DelphiDoom.D3Game.Trigger.Count;
 
+{$I DelphiDoom.D3Game.inc}
+
 interface
 
 uses
   System.SysUtils, DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.ClassBase,
-  DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Trigger;
+  DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Trigger,
+  DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
@@ -46,6 +49,10 @@ type
     property Delay: Single read FDelay;
     /// <summary>Number of activations counted so far.</summary>
     property Count: Integer read FCount;
+    /// <summary>idTrigger_Count::Save (T33): goal, count, delay</summary>
+    class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
+    /// <summary>idTrigger_Count::Restore</summary>
+    class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
   end;
 
 implementation
@@ -97,6 +104,26 @@ begin
   CallScript;
   if FGoal = -1 then
     PostEventMS(Game.GetEvents.Remove, 0);
+end;
+
+class procedure TD3TriggerCount.SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame);
+var
+  LTrigger: TD3TriggerCount;
+begin
+  LTrigger := TD3TriggerCount(AInstance);
+  ASave.WriteInt(LTrigger.FGoal);
+  ASave.WriteInt(LTrigger.FCount);
+  ASave.WriteFloat(LTrigger.FDelay);
+end;
+
+class procedure TD3TriggerCount.RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame);
+var
+  LTrigger: TD3TriggerCount;
+begin
+  LTrigger := TD3TriggerCount(AInstance);
+  LTrigger.FGoal := ARestore.ReadInt;
+  LTrigger.FCount := ARestore.ReadInt;
+  LTrigger.FDelay := ARestore.ReadFloat;
 end;
 
 end.

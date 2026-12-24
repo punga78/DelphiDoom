@@ -221,11 +221,16 @@ const
 var
   LStream: TStream;
 begin
-  // the map of the tests has a door, which cannot be saved yet (the empty weapon of the player can)
-  Assert.AreEqual(D3_EXIT_FAILURE, Run(['-headless', '-frames', '10', '-savegame', '5', SFile, '+map', 'a']), Output);
+  // the map of the tests with a plat, which cannot be saved yet (the door and the empty weapon of the player can, T33;
+  // the keys of the map win over the entityDef of func_door)
+  FDisk.AddText(SGameFolder + 'maps\p.map', string(TD3MapRig.MapText(True) +
+    '{'#10'"classname" "func_door"'#10'"spawnclass" "idPlat"'#10'"name" "plat1"'#10'"origin" "0 200 64"'#10 +
+    '"size" "32 32 8"'#10'}'#10));
+  FDisk.AddText(SGameFolder + 'maps\p.script', string(TD3MapRig.DoorScript('P')));
+  Assert.AreEqual(D3_EXIT_FAILURE, Run(['-headless', '-frames', '10', '-savegame', '5', SFile, '+map', 'p']), Output);
   Assert.IsTrue(Output.Contains('savegame: frame 5, refused: idGameLocal::SaveGame: these classes cannot be saved: ' +
-    'idDoor' + sLineBreak), Output);
-  Assert.IsTrue(Output.Contains('savegame: cannot be saved: idDoor 1' + sLineBreak), Output);
+    'idPlat' + sLineBreak), Output);
+  Assert.IsTrue(Output.Contains('savegame: cannot be saved: idPlat 1' + sLineBreak), Output);
   // the run goes on to the summary; nothing is written
   Assert.IsTrue(Output.Contains('frames: 10' + sLineBreak), Output);
   LStream := FDisk.OpenRead(SFile);

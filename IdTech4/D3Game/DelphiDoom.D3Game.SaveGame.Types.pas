@@ -44,6 +44,8 @@ type
     Time: Integer;
     VacuumAreaNum: Integer;
     SpawnCount: Integer;
+    // T33: gameLocal.camera, an entity of the save (nil: the view of the player)
+    Camera: TObject;
   end;
 
 implementation
