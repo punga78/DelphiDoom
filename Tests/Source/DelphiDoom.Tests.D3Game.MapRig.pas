@@ -73,6 +73,8 @@ type
     property Catalog: ICollisionMaterialCatalog read FCatalog;
     /// <summary>The game</summary>
     property Game: TD3GameLocal read FGame;
+    /// <summary>The classes of the game</summary>
+    property Classes: TD3ClassSystem read FClasses;
     /// <summary>The runner under test</summary>
     property Runner: TD3MapRunner read FRunner;
     /// <summary>The cvar of the nightmare mode</summary>

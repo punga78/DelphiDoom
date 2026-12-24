@@ -1,4 +1,4 @@
-{******************************************************************************}
+﻿{******************************************************************************}
 {                                                                              }
 {  DelphiDoom: Doom 3 game library - the contract of the save games           }
 {                                                                              }
@@ -191,6 +191,11 @@ type
     procedure RestoreObjects;
     /// <summary>idRestoreGame::DeleteObjects: frees the objects made by <c>CreateObjects</c></summary>
     procedure DeleteObjects;
+    /// <summary>
+    ///   In place of <c>CreateObjects</c>, for a restore over objects that exist: the list of the objects is nil and
+    ///   these objects, in the order the save added them (they stay of the caller: an error does not free them)
+    /// </summary>
+    procedure UseObjects(const AObjects: TArray<TObject>);
     /// <summary>The number of entries of the list of the objects, the nil at index 0 included (0 before CreateObjects)</summary>
     function ObjectCount: Integer;
     /// <summary>An object of the list by its index (index 0 is nil)</summary>
@@ -205,6 +210,8 @@ type
     ['{F05A3D72-91C4-4B8E-A6D3-2E7B4C19580A}']
     /// <summary>idClass::GetClassname of an object of the save</summary>
     function GetClassname(const AObject: TObject): AnsiString;
+    /// <summary>Whether every class of the object has its Save and Restore (a save of it would not fail)</summary>
+    function CanSave(const AObject: TObject): Boolean;
     /// <summary>idSaveGame::CallSave_r: the Save of every class of the object, from the first one down</summary>
     procedure SaveObject(const AObject: TObject; const ASave: ID3SaveGame);
     /// <summary>idRestoreGame::CallRestore_r</summary>

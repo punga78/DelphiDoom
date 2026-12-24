@@ -1,4 +1,4 @@
-{******************************************************************************}
+﻿{******************************************************************************}
 {                                                                              }
 {  DelphiDoom: Doom 3 game library - idRestoreGame                             }
 {                                                                              }
@@ -47,6 +47,7 @@ type
     FPrinter: ID3GamePrinter;
     FMaterialFinder: TD3SaveMaterialFinder;
     FObjects: TList<TObject>;
+    FOwnsObjects: Boolean;
     FBuildNumber: Integer;
     procedure FreeObjects;
     function ReadGeoVec3: TGeoVec3;
@@ -123,6 +124,8 @@ type
     procedure RestoreObjects;
     /// <summary>idRestoreGame::DeleteObjects</summary>
     procedure DeleteObjects;
+    /// <summary>The list of the objects over objects of the caller (not freed by an error)</summary>
+    procedure UseObjects(const AObjects: TArray<TObject>);
     /// <summary>The number of entries of the list of the objects, the nil at index 0 included (0 before CreateObjects)</summary>
     function ObjectCount: Integer;
     /// <summary>An object of the list by its index (index 0 is nil)</summary>
@@ -157,6 +160,7 @@ begin
   FPrinter := APrinter;
   FMaterialFinder := AMaterialFinder;
   FObjects := TList<TObject>.Create;
+  FOwnsObjects := True;
 end;
 
 destructor TD3RestoreGame.Destroy;
@@ -170,8 +174,9 @@ procedure TD3RestoreGame.FreeObjects;
 var
   LIndex: Integer;
 begin
-  for LIndex := 0 to FObjects.Count - 1 do
-    FObjects[LIndex].Free;
+  if FOwnsObjects then
+    for LIndex := 0 to FObjects.Count - 1 do
+      FObjects[LIndex].Free;
   FObjects.Clear;
 end;
 
@@ -479,6 +484,7 @@ begin
     Error(AnsiString(Format(SInvalidObjectCount, [LCount])));
   // objects.SetNum: what an earlier list held is not freed here (it may belong to the caller)
   FObjects.Clear;
+  FOwnsObjects := True;
   FObjects.Count := LCount + 1;
   for LIndex := 1 to LCount do
   begin
@@ -506,6 +512,14 @@ end;
 procedure TD3RestoreGame.DeleteObjects;
 begin
   FreeObjects;
+end;
+
+procedure TD3RestoreGame.UseObjects(const AObjects: TArray<TObject>);
+begin
+  FObjects.Clear;
+  FObjects.Add(nil);
+  FObjects.AddRange(AObjects);
+  FOwnsObjects := False;
 end;
 
 function TD3RestoreGame.ObjectCount: Integer;

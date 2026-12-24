@@ -18,11 +18,13 @@
 {******************************************************************************}
 unit DelphiDoom.D3Game.PhysicsStatic;
 
+{$I DelphiDoom.D3Game.inc}
+
 interface
 
 uses
   DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.D3Game.Physics.Intf,
-  DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.PhysicsClip;
+  DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.PhysicsClip, DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
@@ -125,6 +127,13 @@ type
     /// Returns the contents of the body's clip model inside the given clip model, or in the world when it is nil; 0 without clip.
     /// </summary>
     function ClipContents(const AModel: TD3ClipModel): Integer;
+    /// <summary>
+    ///   idPhysics_Static::Save without the self object: origin, axis, local origin and axis, whether there is a clip
+    ///   model (the model is the one the spawn function made), the master; then the time of this port
+    /// </summary>
+    procedure SaveTo(const ASave: ID3SaveGame);
+    /// <summary>idPhysics_Static::Restore into the physics the spawn function made; the clip model is linked again</summary>
+    procedure RestoreFrom(const ARestore: ID3RestoreGame);
   end;
 
 implementation
@@ -353,6 +362,31 @@ end;
 function TD3PhysicsStatic.ClipContents(const AModel: TD3ClipModel): Integer;
 begin
   Result := FClip.ClipContents(AModel);
+end;
+
+procedure TD3PhysicsStatic.SaveTo(const ASave: ID3SaveGame);
+begin
+  ASave.WriteVec3(FOrigin);
+  ASave.WriteMat3(FAxis);
+  ASave.WriteVec3(FLocalOrigin);
+  ASave.WriteMat3(FLocalAxis);
+  ASave.WriteBool(FClip.GetClipModel <> nil); // stile-ok: S14 Assigned() vuole una variabile, qui e' il risultato di una funzione
+  ASave.WriteBool(FHasMaster);
+  ASave.WriteBool(FOrientated);
+  ASave.WriteInt(FTime);
+end;
+
+procedure TD3PhysicsStatic.RestoreFrom(const ARestore: ID3RestoreGame);
+begin
+  FOrigin := ARestore.ReadVec3;
+  FAxis := ARestore.ReadMat3;
+  FLocalOrigin := ARestore.ReadVec3;
+  FLocalAxis := ARestore.ReadMat3;
+  ARestore.ReadBool;
+  FHasMaster := ARestore.ReadBool;
+  FOrientated := ARestore.ReadBool;
+  FTime := ARestore.ReadInt;
+  FClip.LinkClip(FOrigin, FAxis);
 end;
 
 end.

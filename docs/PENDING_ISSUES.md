@@ -342,3 +342,9 @@ Piano e stato delle fette: `docs\OPENGL_PIANO.md`; dettaglio di ogni fetta e num
 - **PVS di `idAASFindAttackPosition`**: nel gioco ogni area e' nel PVS del bersaglio (il PVS della mappa si fa solo con `g_dormancy 1`).
 - **Ramo dei volanti di `SetEnemyPosition`** (`PredictPath` all'altezza degli occhi del nemico): non portato.
 - **Senza oracolo**: `CalculateAttackOffsets`, l'orchestrazione di `TD3AI` (`RestoreMove`), `LocateEnemy`, i frame command degli attacchi e il momento in cui girano rispetto allo script; nessun eseguibile del C++ per le cifre di `mars_city1`.
+
+## #255 T16 — i salvataggi di Doom 3: cosa resta aperto (2026-12-24)
+
+- Fatto: `idSaveGame`/`idRestoreGame` con parita' di byte sul C++ vero (fetta 1) e il mondo minimo (fetta 2a: tempo, generatore, tabella, `idEntity`, `idStaticEntity`, mover periodici, fisica statica e parametrica, programma, thread e coda degli script), provato su una mappa sintetica (`IdTech4\D3Game\CLAUDE.md`, "I salvataggi").
+- Aperto: `Save`/`Restore` di tutte le altre classi (porte, mover, trigger, target, luci, suoni, oggetti, moveable, proiettili, camere, effetti), del **giocatore** (con la fisica del giocatore, inventario, armi, animatore) e dell'IA; gli script object delle entita'; il mondo del suono (`ID3SaveSharedState`); le entita' nate dopo il popolamento (il restore e' sopra una mappa popolata di nuovo, non da `CreateObjects` come il C++).
+- Aperto: un'opzione di `Doom3 -headless` che salvi al fotogramma N e ricarichi (oggi su `mars_city1` sarebbe rifiutata per le classi non salvate) e i comandi `savegame`/`loadgame` della sessione.

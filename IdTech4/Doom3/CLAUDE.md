@@ -82,7 +82,9 @@ la causa era in `Framework\Formati\Wad` (vedi il suo `CLAUDE.md`). Quello che re
   problema: `_tracemodel` deve essere dichiarato in un `.mtr` anche nel C++ (errore fatale), ogni altro materiale non
   dichiarato prende lo stesso testo implicito di `idMaterial`; un `$nome` senza entita' compila come def nullo;
   `reloadLanguage` e `s_restart` stampano `Unknown command` e si continua.
-- Console su schermo, `quit`, `devmap`, salvataggi, dizionario della lingua, `Draw*`: non portati.
+- Console su schermo, `quit`, `devmap`, dizionario della lingua, `Draw*`: non portati. I salvataggi esistono nella
+  libreria del gioco (`TD3GameSaveGame`, #255 T16, solo alcune classi: `IdTech4\D3Game\CLAUDE.md`) ma il programma non
+  li usa (nessuna opzione, nessun comando `savegame`/`loadgame`).
 - Test: `Tests\DelphiDoom.Tests.D3Host` (`Doom3.Application` 11, `D3Game.Composition` 6), su un disco e file in
   memoria; `-sound` si prova con un'uscita finta che non si apre (nessuna scheda audio aperta nei test).
 - **Suono (2026-12-23, T1)**: `-sound` e `-soundrecord <file.wav>` (opzioni del programma, prima del primo `+`); in coda

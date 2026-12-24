@@ -80,10 +80,14 @@ type
     ///   one decides); the class must be registered first
     /// </summary>
     procedure RegisterRegenerate(const AClassName: AnsiString; const ARegenerate: TD3RegenerateProc);
+    /// <summary>Whether the class system declares a class of that name</summary>
+    function IsDeclared(const AClassName: AnsiString): Boolean;
     /// <summary>True when the class and every superclass of it are registered (idClass always is)</summary>
     function IsSaveable(const AType: TD3TypeInfo): Boolean;
     /// <summary>idClass::GetClassname</summary>
     function GetClassname(const AObject: TObject): AnsiString;
+    /// <summary>Whether the class of the object and its superclasses are registered (or the external classes say so)</summary>
+    function CanSave(const AObject: TObject): Boolean;
     /// <summary>idSaveGame::CallSave_r</summary>
     procedure SaveObject(const AObject: TObject; const ASave: ID3SaveGame);
     /// <summary>idRestoreGame::CallRestore_r</summary>
@@ -147,6 +151,11 @@ begin
     raise EArgumentException.CreateFmt(SNotRegistered, [string(AClassName)]);
   LEntry.Regenerate := ARegenerate;
   FEntries[LType] := LEntry;
+end;
+
+function TD3SaveClassTable.IsDeclared(const AClassName: AnsiString): Boolean;
+begin
+  Result := Assigned(FClassSystem.GetClass(AClassName));
 end;
 
 function TD3SaveClassTable.FindEntry(const AType: TD3TypeInfo; out AEntry: TEntry): Boolean;
@@ -273,6 +282,17 @@ begin
   if not Assigned(FExternal) then
     raise ED3GameException.CreateFmt(SNoClass, [AObject.ClassName]);
   Result := FExternal.GetClassname(AObject);
+end;
+
+function TD3SaveClassTable.CanSave(const AObject: TObject): Boolean;
+var
+  LType: TD3TypeInfo;
+begin
+  LType := TypeOf(AObject);
+  if Assigned(LType) then
+    Result := IsSaveable(LType)
+  else
+    Result := Assigned(FExternal) and FExternal.CanSave(AObject);
 end;
 
 procedure TD3SaveClassTable.SaveObject(const AObject: TObject; const ASave: ID3SaveGame);
