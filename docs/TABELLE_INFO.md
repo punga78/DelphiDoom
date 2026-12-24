@@ -522,7 +522,8 @@ il cambio di valore di un flag usato dai dati (scritti come numeri) compilavano 
   flag che i dati non usano non sono controllati (un numero dei dati non li puo' contraddire). Il controllo e' scritto
   a mano (generato una volta da uno script di lavoro, non nel repository): `{$IF Declared(...)}` non evita l'errore di
   un nome inesistente dentro un `{$IF}` annidato (provato), quindi il generatore non poteva scriverlo per nomi DEHACKED
-  che non sono costanti Pascal.
+  che non sono costanti Pascal. **Limite**: il controllo dei flag e' statico; se un file di dati rigenerato accende
+  bit nuovi, la guardia non li segue da sola (va riscritta, come i nomi DEHACKED dei bit).
 - **Prova che la guardia ferma la compilazione** (Doom32, ogni file ripristinato byte per byte dopo la prova):
   `S_PUNCH`/`S_PUNCHDOWN` scambiati in `info_h` -> `F1054 statenum_t is not the enumeration of Doom.ddtables`;
   `MT_PLAYER`/`MT_POSSESSED` -> `mobjtype_t`; `SPR_TROO`/`SPR_SHTG` -> `spritenum_t`; `sfx_pistol`/`sfx_shotgn` in
@@ -545,9 +546,14 @@ Verifiche (2026-12-23, Release, build `clean`):
   Win32 e Win64;
 - dopo: `Confronta-Tabelle.ps1` (`-exporttables` byte per byte uguale a `Tests\Data\InfoTables`, `-checktables` senza
   differenze, link compresi) e `Confronta-InfoData.ps1` (costanti generate = tabelle compilate = sorgente dei dati)
-  **UGUALI** nei quattro giochi a Win32 e a Win64;
-- golden di `Confronta-Golden.ps1` (Win32): **88/88** (44 voci per modo, 8 e 32 bit); Radix e Speed **10/10**; automap `Confronta-Automap.ps1 -RefExe`
-  con gli eseguibili della base: **18/18** (lo script poi cerca un copione di Radix che non esiste e lo segnala: non e' una voce del confronto);
+  **UGUALI** nei quattro giochi a Win32 e a Win64. Nota per chi rilancia: a macchina carica (altri agenti che compilano)
+  `Esegui-gioco.ps1` avvia i giochi a priorita' `BelowNormal` e due giri sono finiti per timeout (gioco vivo dopo 125 s,
+  senza file scritto; succedeva gia' con il solo cambio delle sezioni `NAMES`, che `-exporttables` non usa); con
+  `DD_GAME_PRIORITY=Normal` tutti i giri sono passati e l'avvio a mano dello stesso eseguibile esce subito con il file
+  giusto. Che la causa sia il carico e' una deduzione, non una prova;
+- golden di `Confronta-Golden.ps1` (Win32): **88/88** (44 voci per modo, 8 e 32 bit); Radix e Speed **10/10**; automap
+  `Confronta-Automap.ps1 -RefExe` con gli eseguibili della base: **18/18** (lo script poi cerca un copione di Radix che
+  non esiste e lo segnala: non e' una voce del confronto); cartelle di lavoro sotto il worktree, non `C:\ddparity`;
 - `DelphiDoom.Tests.TableExport` 208/208 (19 nuovi in `DelphiDoom.Tests.TableExport.DataNames`) e
   `DelphiDoom.Tests.InfoTables` 83/83, a Win32 e a Win64;
 - dimensione degli exe Win32: Doom 10.888.192 -> 10.788.352 (-99.840), Heretic 10.735.616 -> 10.662.400 (-73.216), Hexen
@@ -560,13 +566,26 @@ Verifiche (2026-12-23, Release, build `clean`):
   e `Name` (+8, +24: `eeMusic`), metodi e tabelle di classe di `DataReader`, `DataTables`, `DataTool`, `DataWriter` e
   `Factory`, piu' le RTTI di `EObituaryException` e `ETableExportException` (misura "fino al simbolo seguente", che e'
   cambiato); 8 routine nuove (`LoadTables`, `ReadNames`, `WriteNames`, `EnumKindName`, `TryEnumKind` e tre di
-  `TExportDataTables`). Nessuna routine calda cambia dimensione; i byte diversi delle routine calde (1.613 tra `r_*`,
-  `p_*`, `m_fixed`, `tables`) **non** sono stati confrontati operando per operando in questo passo (la fetta 5 l'aveva
-  fatto con uno script di lavoro: erano indirizzi di dati spostati).
+  `TExportDataTables`). Nessuna routine calda cambia dimensione. **Operandi delle routine calde** (script di lavoro,
+  non nel repository, come nella fetta 5): delle 1.613 routine di `r_*`, `p_*`, `m_fixed`, `tables` e `d_think` con byte
+  diversi, in 1.610 ogni byte diverso sta in un operando di 4 byte che nel vecchio e nel nuovo exe nomina lo stesso
+  posto (simbolo pubblico e scostamento, oppure unit e scostamento nel suo pezzo del `.map`, oppure, per 27 operandi, un
+  posto della tabella senza nome in fondo a `.data` che contiene un puntatore allo stesso posto; indirizzi assoluti e
+  `rel32` di chiamate e salti). Le altre 3 (`TClipper.SimplifyPolygon`, `TClipper.SimplifyPolygons`,
+  `TRendererSlopesLocal.R_VisSlopeFromSubsector`) hanno due istruzioni indipendenti in ordine scambiato,
+  `mov eax, esi` e `mov edx, [...]` che carica lo stesso puntatore (unit `r_clipper`, `.text` + 804: l'informazione di
+  tipo di un array), stessa dimensione: il compilatore ha scelto un altro ordine per un'unit che non e' cambiata; la
+  causa non e' stata cercata.
 
 **Non verificato**: misura dei tempi a coppie (`Misura-Coppie.ps1`, regola della tabella del piano: nella VM le misure non
 sono affidabili, non eseguita); salvataggi di prova; giochi OpenGL, `ddc_*`/DD_IDE avviati (solo compilati); golden a
-Win64. **Non fatto**: la fetta 6 (azioni per nome dal registro: decisione sull'ordine di `Info_Init` e `DEH_Init`) e gli
+Win64; le patch di `Tests\Data\Dehacked` applicate con lo stesso risultato (regola della sezione 3: i blocchi `Sound` di
+DEHACKED scrivono in `S_sfx`, che ora e' riempita all'avvio; l'harness `-exportdump` della #86 non c'e' piu' e
+`-exporttables` gira prima delle patch, quindi non c'e' un confronto pronto). Nessun programma compila `sounddata` senza
+`info` (i 14 `.dpr` che la elencano elencano anche `info`; nessun progetto di test la collega: i quattro
+`DelphiDoom.Tests.Rules*`, gli unici con la cartella di un gioco nel percorso, non hanno `sounddata` ne' `info` nel
+`.map`). **Scelte diverse dalla richiesta**: i nomi degli enum stanno in sezioni `NAMES` e non in una colonna (motivo
+sopra); gli enum sono confrontati con i dati, non generati. **Non fatto**: la fetta 6 (azioni per nome dal registro: decisione sull'ordine di `Info_Init` e `DEH_Init`) e gli
 enum di `info_h`/`sounddata` scritti dal generatore al posto di quelli a mano: ora il generatore li **confronta** valore
 per valore; scriverli richiederebbe un `{$I}` generato dentro `info_h` e `sounddata` (l'unit generata usa `info_h`, quindi
 non puo' dichiararli lei) e cancellerebbe i commenti storici degli enum.
