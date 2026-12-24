@@ -4,7 +4,7 @@
 {                                                                              }
 {  Port of Doom 3 (id Software): game\Entity.cpp (Event_SetKey, Event_GetKey,  }
 {  Event_GetIntKey, Event_GetFloatKey, Event_GetVectorKey,                     }
-{  Event_GetEntityKey).                                                        }
+{  Event_GetEntityKey, Event_GetNextKey).                                      }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -29,7 +29,7 @@ uses
 type
   /// <summary>
   ///   The events of <c>idEntity</c> that read and write its spawn arguments: <c>setKey</c>, <c>getKey</c>,
-  ///   <c>getIntKey</c>, <c>getFloatKey</c>, <c>getVectorKey</c> and <c>getEntityKey</c>.
+  ///   <c>getIntKey</c>, <c>getFloatKey</c>, <c>getVectorKey</c>, <c>getEntityKey</c> and <c>getNextKey</c>.
   /// </summary>
   TD3EntityKeyEvents = class sealed
   strict private
@@ -38,6 +38,11 @@ type
     class procedure ReturnEntityOfKey(const AGame: TD3GameLocal; const AEntity: TD3Entity;
       const AKey: AnsiString); static;
   public
+    /// <summary>
+    ///   idEntity::Event_GetNextKey: the first key with the prefix after the key <c>ALastMatch</c> (from the start
+    ///   if it is empty or not a key of the entity); '' if there is none
+    /// </summary>
+    class function NextKey(const AEntity: TD3Entity; const APrefix, ALastMatch: AnsiString): AnsiString; static;
     /// <summary>The handlers on the type <c>idEntity</c>; call it before <c>TD3ClassSystem.Init</c></summary>
     class procedure Declare(const AType: TD3TypeInfo; const ARegistry: TDoomScriptEventRegistry;
       const AGame: TD3GameLocal); static;
@@ -46,7 +51,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef;
+  System.SysUtils, DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef, DelphiDoom.Scanner.IdDict;
 
 const
   SMissingEntity = 'Couldn''t find entity ''%s'' specified in ''%s'' key in entity ''%s''';
@@ -70,6 +75,15 @@ begin
       LThreads := LGame.GetScriptThreads;
       if Assigned(LThreads) then
         LThreads.ReturnString(TD3Entity(ATarget).SpawnArgs.GetString(AArgs[0].StringValue, ''));
+    end);
+  AType.AddEvent(ARegistry.Define('getNextKey', 'ss', 's'),
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    var
+      LThreads: ID3ScriptThreads;
+    begin
+      LThreads := LGame.GetScriptThreads;
+      if Assigned(LThreads) then
+        LThreads.ReturnString(NextKey(TD3Entity(ATarget), AArgs[0].StringValue, AArgs[1].StringValue));
     end);
   DeclareNumbers(AType, ARegistry, AGame);
   AType.AddEvent(ARegistry.Define('getEntityKey', 's', 'e'),
@@ -113,6 +127,21 @@ begin
       if Assigned(LThreads) then
         LThreads.ReturnVector(TD3Entity(ATarget).SpawnArgs.GetVector(AArgs[0].StringValue, '0 0 0'));
     end);
+end;
+
+class function TD3EntityKeyEvents.NextKey(const AEntity: TD3Entity; const APrefix,
+  ALastMatch: AnsiString): AnsiString;
+var
+  LPrevious, LIndex: Integer;
+  LKeyValue: TIdKeyValue;
+begin
+  LPrevious := -1;
+  if Length(ALastMatch) > 0 then
+    LPrevious := AEntity.SpawnArgs.FindKeyIndex(ALastMatch);
+  LIndex := AEntity.SpawnArgs.MatchPrefix(APrefix, LPrevious);
+  Result := '';
+  if (LIndex >= 0) and AEntity.SpawnArgs.TryGetKeyVal(LIndex, LKeyValue) then
+    Result := LKeyValue.Key;
 end;
 
 class procedure TD3EntityKeyEvents.ReturnEntityOfKey(const AGame: TD3GameLocal; const AEntity: TD3Entity;

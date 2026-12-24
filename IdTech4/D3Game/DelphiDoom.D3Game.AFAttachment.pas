@@ -43,6 +43,11 @@ type
     procedure ClearBody;
     /// <summary>idAFAttachment::GetBody: nil if the body is gone</summary>
     function GetBody: TD3Entity;
+    /// <summary>
+    ///   The part updated at once after the body changed its animation (idAI::PlayCinematic): the animator makes a
+    ///   new frame, the bounds and the transform follow, the part is presented
+    /// </summary>
+    procedure UpdateAtOnce;
     /// <summary>idAFAttachment::Damage: the body takes it, at the joint the part is on</summary>
     procedure Damage(const AInflictor, AAttacker: TD3Entity; const ADir: TIdVec3; const ADamageDefName: AnsiString;
       const AScale: Single; const ALocation: Integer); override;
@@ -74,6 +79,14 @@ begin
   SetModel(AModelName);
   TakeDamage := True;
   SpawnArgs.SetBool('bleed', ABody.SpawnArgs.GetBool('bleed'));
+end;
+
+procedure TD3AFAttachment.UpdateAtOnce;
+begin
+  Animator.ForceUpdate;
+  UpdateAnimation;
+  UpdateVisuals;
+  Present;
 end;
 
 procedure TD3AFAttachment.ClearBody;

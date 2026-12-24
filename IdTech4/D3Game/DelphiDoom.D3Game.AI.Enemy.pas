@@ -137,6 +137,12 @@ type
     /// </summary>
     function CanReachEntity(const AEntity: TObject): Boolean;
     /// <summary>
+    ///   idAI::Event_GetReachableEntityPosition: the floor of the entity within 64 units (for a flying AI its
+    ///   origin) pushed into its reachable area; zero if there is no floor or the entity is an actor on a ladder.
+    ///   Without navigation the floor is not pushed
+    /// </summary>
+    function ReachableEntityPosition(const AEntity: TObject): TIdVec3;
+    /// <summary>
     ///   idAI::Event_HeardSound: the actor heard in the last frame (gameLocal.GetAlertEntity) within AI_HEARING_RANGE,
     ///   while the AI is in the PVS of the player; with <c>AIgnoreTeam</c> only an actor it attacks on sight
     /// </summary>
@@ -756,6 +762,30 @@ begin
   LOrigin := FOwner.GetEye().Origin;
   LAreaNum := PointReachableAreaNum(LOrigin, DEFAULT_BOUNDS_SCALE);
   Result := FMovement.PathToGoal(LPath, LAreaNum, LOrigin, LToAreaNum, LPosition);
+end;
+
+function TD3AIEnemy.ReachableEntityPosition(const AEntity: TObject): TIdVec3;
+var
+  LToAreaNum: Integer;
+begin
+  // the original reads a null entity; here it is the zero vector
+  if not Assigned(AEntity) then
+    Exit(TIdVec3.Create(0, 0, 0));
+  if not IsFlying then
+  begin
+    // the original tells 'false' with the zero vector
+    if not FWorld.GetFloorPos(AEntity, FLOOR_DISTANCE, Result) then
+      Exit(TIdVec3.Create(0, 0, 0));
+    if FWorld.Describe(AEntity).IsActor and FWorld.OnLadder(AEntity) then
+      Exit(TIdVec3.Create(0, 0, 0));
+  end
+  else
+    Result := FWorld.Describe(AEntity).Origin;
+  if Assigned(FMovement.Aas) then
+  begin
+    LToAreaNum := PointReachableAreaNum(Result, DEFAULT_BOUNDS_SCALE);
+    PushIntoArea(LToAreaNum, Result);
+  end;
 end;
 
 // the focus of Event_LookAtEnemy and Event_LookAtEntity
