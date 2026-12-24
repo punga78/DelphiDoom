@@ -49,12 +49,12 @@ type
   public
     [Test]
     procedure DovrebbePoterSalvareLeEntitaAnimateEDelleFigureArticolate;
-    // the figure hits the floor at about frame 41 and comes to rest: saved before (5, 12) the runs go through the
-    // landing in bits; saved at the frame before the landing (40) or at rest (90) the axis differs in the last bits
-    // after the restore (cause not isolated, docs\PENDING_ISSUES.md, T33)
+    // the figure falls, hits the floor at about frame 41 and comes to rest: 40 is the frame before the landing
     [Test]
     [TestCase('AlFotogramma5', '5,60')]
     [TestCase('AlFotogramma12', '12,60')]
+    [TestCase('AlFotogramma40', '40,60')]
+    [TestCase('AlFotogramma90', '90,40')]
     procedure DovrebbeProseguireComeUnaCorsaSenzaInterruzione(const ASaveFrame, AFramesAfter: Integer);
     [Test]
     [TestCase('AlFotogramma12', '12')]
@@ -95,6 +95,8 @@ const
     '{'#10'"classname" "anim_thing"'#10'"name" "thing1"'#10'"anim" "idle"'#10'"origin" "-100 0 0"'#10'}'#10 +
     '{'#10'"classname" "anim_thing"'#10'"name" "thing2"'#10'"num_anims" "2"'#10'"anim1" "idle"'#10 +
     '"anim2" "af_pose"'#10'"origin" "-150 0 0"'#10'}'#10 +
+    // an animation in a cycle from the spawn: every run plays it, whatever the frame of the save
+    '{'#10'"classname" "anim_thing"'#10'"name" "thing3"'#10'"start_anim" "idle"'#10'"origin" "-200 0 0"'#10'}'#10 +
     '{'#10'"classname" "ragdoll_thing"'#10'"name" "body1"'#10'"articulatedFigure" "test_figure"'#10 +
     '"origin" "0 100 96"'#10'"angles" "30 45 10"'#10'}'#10;
 

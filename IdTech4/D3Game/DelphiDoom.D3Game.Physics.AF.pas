@@ -331,7 +331,8 @@ type
     { the save game }
     /// <summary>
     ///   idPhysics_AF::Save (T33): the state of the figure (atRest, noMoveTime, activateTime, lastTimeStep), the
-    ///   bodies, the number and names of the constraints and the parameters of the figure (frictions, masses, the
+    ///   bodies, the number, names and multipliers of the constraints (the original does not save the multipliers,
+    ///   that the joint friction of the next step reads) and the parameters of the figure (frictions, masses, the
     ///   rest and move thresholds, the time and friction scales, the flags). The structure (bodies, constraints,
     ///   trees) is the one of the figure loaded again with the map; the contacts and collisions are made again by the
     ///   next step. The master body and the pushed velocity are not ported.
@@ -2283,6 +2284,7 @@ procedure TD3PhysicsAF.SaveTo(const ASave: ID3SaveGame);
 var
   LBody: TD3AFBody;
   LConstraint: TD3AFConstraint;
+  LIndex: Integer;
 begin
   // current: atRest, noMoveTime, activateTime, lastTimeStep (pushVelocity is not ported)
   ASave.WriteInt(FAtRest);
@@ -2294,7 +2296,14 @@ begin
     LBody.SaveTo(ASave);
   ASave.WriteInt(FConstraints.Count);
   for LConstraint in FConstraints do
+  begin
     ASave.WriteString(LConstraint.Name);
+    // lm: the joint friction of the next step is the friction times the length of these (the original does not
+    // save them, so a restored figure moves differently from the next step)
+    ASave.WriteInt(LConstraint.Multipliers.Size);
+    for LIndex := 0 to LConstraint.Multipliers.Size - 1 do
+      ASave.WriteFloat(LConstraint.Multipliers[LIndex]);
+  end;
   ASave.WriteBool(FChangedAF);
   ASave.WriteVec3(FGravity);
   ASave.WriteInt(FClipMask);
@@ -2339,6 +2348,8 @@ var
   LBody: TD3AFBody;
   LConstraint: TD3AFConstraint;
   LName: AnsiString;
+  LCount: Integer;
+  LIndex: Integer;
 begin
   LName := '';
   if Assigned(FSelf) then
@@ -2361,8 +2372,17 @@ begin
   if ARestore.ReadInt <> FConstraints.Count then
     ARestore.Error(AnsiString(Format(SSaveStructure, [string(LName)])));
   for LConstraint in FConstraints do
+  begin
     if ARestore.ReadString <> LConstraint.Name then
       ARestore.Error(AnsiString(Format(SSaveStructure, [string(LName)])));
+    LCount := ARestore.ReadInt;
+    // the rows of a constraint are at most 6
+    if (LCount < 0) or (LCount > 6) then
+      ARestore.Error(AnsiString(Format(SSaveStructure, [string(LName)])));
+    LConstraint.Multipliers.SetSize(LCount);
+    for LIndex := 0 to LCount - 1 do
+      LConstraint.Multipliers[LIndex] := ARestore.ReadFloat;
+  end;
   FChangedAF := ARestore.ReadBool;
   FGravity := ARestore.ReadVec3;
   FClipMask := ARestore.ReadInt;
