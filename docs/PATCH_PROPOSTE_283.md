@@ -1,14 +1,15 @@
-# Correzioni proposte per i quattro possibili difetti della #283 (non applicate)
+# Correzioni proposte per i quattro possibili difetti della #283
 
-Le correzioni qui sotto NON sono nel codice: cambiano il comportamento di gioco o di disegno e non e' stato possibile
-eseguire i golden (`Tools\Verifica\185\Confronta-Golden.ps1`) in questa sessione. Servono una decisione esplicita
-e, dove indicato, una nuova registrazione dei golden. I test di caratterizzazione di
-`Tests\DelphiDoom.Tests.Base` documentano il comportamento attuale e il comportamento proposto (test `LaProposta_*`).
+Decisione dell'utente del 2026-12-24: **applicate la 2 (A_WeaponSound) e la 4 (W_InitMultipleFiles)**; la 1
+(A_ChangeSpriteFlip) e la 3 (R_CreateZColumnCache) **non sono approvate per ora** e non sono nel codice. I golden
+(`Tools\Verifica\185\Confronta-Golden.ps1`) non sono stati eseguiti. Per le due non applicate i test di
+caratterizzazione di `Tests\DelphiDoom.Tests.Base` documentano il comportamento attuale e quello proposto
+(test `LaProposta_*`).
 
 Tutti e quattro i punti sono identici al codice originale di jval1972 (storia di git: `7d5aa61fe`, `8b36da2ab`,
 `a3544c974`, `f1578fcd2`; le copie in `Reference\Mars3D` e `Reference\Rad-X` hanno la stessa riga dove la funzione c'e').
 
-## 1. A_ChangeSpriteFlip (IdTech1\Base\p_common.pas)
+## 1. A_ChangeSpriteFlip (IdTech1\Base\p_common.pas) - non approvata per ora
 
 ```diff
 -  if actor.flags3_ex or MF3_EX_FLIPSPRITE <> 0 then
@@ -19,7 +20,10 @@ Effetto: l'azione alterna davvero il flag (oggi lo spegne soltanto, come `A_Rand
 Golden: nessun dato dei corpus la richiama (`Doom32.swd`, `Heretic32.swd`, `Hexen32.swd`, `Strife32.swd`,
 `DOOM1.WAD` non contengono il nome). Non provato eseguendo i golden. Cambia i mod che la usano.
 
-## 2. A_WeaponSound (IdTech1\Base\p_common.pas)
+## 2. A_WeaponSound (IdTech1\Base\p_common.pas) - applicata
+
+Nessun test di regressione: `p_common` non si linka in un progetto di test (dipende da tutto il motore) e il test di
+caratterizzazione, che copiava la logica invece di chiamarla, e' stato tolto. Non ascoltata in gioco.
 
 ```diff
 -    fullsound := psp.state.params.IntVal[0] <> 0;
@@ -32,7 +36,7 @@ Effetto: il secondo argomento (MBF21 `args[1]`) decide se il suono parte senza o
 Golden: nessun dato dei corpus la richiama (vedi sopra); l'unica differenza e' l'origine passata a `S_StartSound`
 (audio), non lo stato. Non provato eseguendo i golden.
 
-## 3. R_CreateZColumnCache (IdTech1\Base\r_zbuffer.pas)
+## 3. R_CreateZColumnCache (IdTech1\Base\r_zbuffer.pas) - non approvata per ora
 
 ```diff
 -  for i := yh to yl do
@@ -45,9 +49,15 @@ oggi li considera solo se la colonna e' alta una riga (i due chiamanti di `r_sof
 masked (golden dei fotogrammi da rifare, per decisione esplicita) e aggiunge un ciclo per colonna in un percorso caldo:
 da misurare con `Tools\Misura-Coppie.ps1` (budget 5%) prima di adottarlo.
 
-## 4. W_InitMultipleFiles (IdTech1\Base\w_wad.pas)
+## 4. W_InitMultipleFiles (IdTech1\Base\w_wad.pas) - applicata
 
-Il test non va semplicemente invertito: `if not Assigned(rtllist)` non azzera piu' le voci della chiamata precedente,
+`TWadLocalRoutines.W_FreeRuntimeList` libera oggetti e lista e azzera il puntatore; la chiamano
+`W_InitMultipleFiles` e `W_ShutDown`. Test di regressione in `Tests\DelphiDoom.Tests.Base`
+(`TTestBaseWadRuntimeList`, la `w_wad` vera con gli shim di `Tests\Shim\Wad`): sul codice precedente il file caricato a
+runtime restava aperto dopo il secondo init e un secondo `W_ShutDown` andava in violazione di accesso. Non provato
+con un retry reale di `d_main`.
+
+Analisi fatta prima della correzione. Il test non va semplicemente invertito: `if not Assigned(rtllist)` non azzera piu' le voci della chiamata precedente,
 e `d_main` richiama `W_InitMultipleFiles` fino a tre volte (retry di CHEX/HACX/FREEDOOM e dei `*.wad` trovati) con una
 directory nuova a ogni chiamata, mentre le voci (`startlump`, `sourceindex`) sono della directory vecchia:
 `W_RuntimeLoad` dello stesso file le riuserebbe. Oggi la lista viene sostituita (effetto voluto, per caso) ma quella

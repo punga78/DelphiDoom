@@ -17,9 +17,19 @@ uses
   DUnitX.Loggers.Xml.NUnit,
   DUnitX.TestFramework,
   DelphiDoom.Tests.Base.ChangeSpriteFlip in 'Source\DelphiDoom.Tests.Base.ChangeSpriteFlip.pas',
-  DelphiDoom.Tests.Base.WeaponSound in 'Source\DelphiDoom.Tests.Base.WeaponSound.pas',
   DelphiDoom.Tests.Base.ZColumnCache in 'Source\DelphiDoom.Tests.Base.ZColumnCache.pas',
-  DelphiDoom.Tests.Base.WadRuntimeList in 'Source\DelphiDoom.Tests.Base.WadRuntimeList.pas';
+  DelphiDoom.Tests.Base.WadRuntimeList in 'Source\DelphiDoom.Tests.Base.WadRuntimeList.pas',
+  i_system in 'Shim\Wad\i_system.pas',
+  z_zone in 'Shim\Wad\z_zone.pas',
+  w_pak in 'Shim\Wad\w_pak.pas',
+  d_delphi in '..\IdTech1\Common\d_delphi.pas',
+  w_wad in '..\IdTech1\Base\w_wad.pas',
+  DelphiDoom.Engine.Wad.Intf in '..\IdTech1\Base\DelphiDoom.Engine.Wad.Intf.pas',
+  DelphiDoom.Engine.Wad.Converter.Intf in '..\IdTech1\Base\DelphiDoom.Engine.Wad.Converter.Intf.pas',
+  DelphiDoom.Engine.Wad.Aliases.Intf in '..\IdTech1\Base\DelphiDoom.Engine.Wad.Aliases.Intf.pas',
+  DelphiDoom.Engine.Wad.Services in '..\IdTech1\Base\DelphiDoom.Engine.Wad.Services.pas',
+  DelphiDoom.Wad.DStreamAdapter in '..\IdTech1\Base\DelphiDoom.Wad.DStreamAdapter.pas',
+  DelphiDoom.Wad.ReloadableSource in '..\IdTech1\Base\DelphiDoom.Wad.ReloadableSource.pas';
 
 var
   Runner: ITestRunner;

@@ -1,7 +1,6 @@
 {******************************************************************************}
 {                                                                              }
-{  DelphiDoom: characterization of the runtime list of W_InitMultipleFiles     }
-{  (issue #283)                                                                }
+{  DelphiDoom: tests of the runtime list of w_wad (issue #283)                 }
 {                                                                              }
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
@@ -13,144 +12,161 @@ unit DelphiDoom.Tests.Base.WadRuntimeList;
 interface
 
 uses
-  System.SysUtils, System.Classes, DUnitX.TestFramework;
+  System.SysUtils,
+  System.Classes,
+  System.IOUtils,
+  DUnitX.TestFramework;
 
 type
   /// <summary>
-  ///   Documents the test on rtllist at the start of W_InitMultipleFiles (IdTech1\Base\w_wad.pas). The engine unit
-  ///   cannot be linked in a test project: the list is modelled with a string list and the three statements
-  ///   (the test of W_InitMultipleFiles, the creation of W_RuntimeLoad, the release of W_ShutDown) are copied as
-  ///   they are. It proves what the statements do together, not the loading of real WAD files.
+  ///   The WADs loaded at run time across two calls of W_InitMultipleFiles (the retry of d_main). The real w_wad is
+  ///   compiled with the shims of Tests\Shim\Wad and reads small WAD files made in a temporary folder. A file whose
+  ///   stream was not freed cannot be deleted: that is how the tests see the release.
   /// </summary>
   [TestFixture]
   [Category('base')]
   TTestBaseWadRuntimeList = class
   strict private
-    var
-      FList: TStringList;
-      FCreated: Integer;
-      FFreedWithShutDown: Integer;
-    procedure CreateList;
-    /// <summary>The first lines of W_InitMultipleFiles as they are: the list is recreated only if it exists</summary>
-    procedure CurrentInit;
-    /// <summary>The same with the test the name suggests ("not Assigned"): proposal, not engine code</summary>
-    procedure ProposedInit;
-    /// <summary>The creation at the start of W_RuntimeLoad and the entry it adds</summary>
-    procedure RuntimeLoad(const AFileName: string);
-    /// <summary>The end of W_ShutDown: frees the list the variable points to</summary>
-    procedure ShutDown;
+    FFolder: string;
+    FBaseFile: string;
+    FRuntimeFile: string;
+    FStreams: TList;
+    procedure WriteWad(const AFileName: string; const ALumpName: AnsiString);
+    procedure InitFiles;
   public
     [Setup]
     procedure Setup;
     [TearDown]
     procedure TearDown;
     [Test]
-    procedure DovrebbeLasciareNilLaListaAlPrimoInit;
+    procedure DovrebbeLiberareIFileCaricatiARuntimeAlSecondoInit;
     [Test]
-    procedure DovrebbeSostituireLaListaAlSecondoInit;
+    procedure DovrebbeRicaricareLoStessoFileDopoUnSecondoInit;
     [Test]
-    procedure DovrebbeSvuotareLeVociDelPrimoCaricamentoAlSecondoInit;
+    procedure DovrebbeLiberareIFileCaricatiARuntimeConLoShutDown;
     [Test]
-    procedure DovrebbeNonLiberareLaListaSostituita;
-    [Test]
-    procedure LaProposta_DovrebbeConservareLeVociVecchieAlSecondoInit;
+    procedure DovrebbeRipartireDopoLoShutDown;
   end;
 
 implementation
 
-procedure TTestBaseWadRuntimeList.Setup;
-begin
-  FList := nil;
-  FCreated := 0;
-  FFreedWithShutDown := 0;
-end;
+uses
+  d_delphi,
+  w_wad,
+  DelphiDoom.Engine.Wad.Services;
 
-procedure TTestBaseWadRuntimeList.TearDown;
-begin
-  // The lists the engine leaks are not freed here either: the test counts them
-  FList.Free;
-end;
+const
+  SBaseLump = 'BASELUMP';
+  SRuntimeLump = 'EXTRA';
 
-procedure TTestBaseWadRuntimeList.CreateList;
+procedure TTestBaseWadRuntimeList.WriteWad(const AFileName: string; const ALumpName: AnsiString);
+var
+  LStream: TFileStream;
+  LHeader: wadinfo_t;
+  LEntry: filelump_t;
+  LData: integer;
 begin
-  FList := TStringList.Create;
-  Inc(FCreated);
-end;
+  LData := $01020304;
+  LHeader.identification := PWAD;
+  LHeader.numlumps := 1;
+  LHeader.infotableofs := SizeOf(LHeader) + SizeOf(LData);
+  LEntry.filepos := SizeOf(LHeader);
+  LEntry.size := SizeOf(LData);
+  FillChar(LEntry.name, SizeOf(LEntry.name), 0);
+  Move(ALumpName[1], LEntry.name, Length(ALumpName));
 
-procedure TTestBaseWadRuntimeList.CurrentInit;
-begin
-  if Assigned(FList) then
-    CreateList;
-end;
-
-procedure TTestBaseWadRuntimeList.ProposedInit;
-begin
-  if not Assigned(FList) then
-    CreateList;
-end;
-
-procedure TTestBaseWadRuntimeList.RuntimeLoad(const AFileName: string);
-begin
-  if not Assigned(FList) then
-    CreateList;
-  if FList.IndexOf(AFileName) < 0 then
-    FList.Add(AFileName);
-end;
-
-procedure TTestBaseWadRuntimeList.ShutDown;
-begin
-  if Assigned(FList) then
-  begin
-    FList.Free;
-    FList := nil;
-    Inc(FFreedWithShutDown);
+  LStream := TFileStream.Create(AFileName, fmCreate);
+  try
+    LStream.WriteBuffer(LHeader, SizeOf(LHeader));
+    LStream.WriteBuffer(LData, SizeOf(LData));
+    LStream.WriteBuffer(LEntry, SizeOf(LEntry));
+  finally
+    LStream.Free;
   end;
 end;
 
-procedure TTestBaseWadRuntimeList.DovrebbeLasciareNilLaListaAlPrimoInit;
+procedure TTestBaseWadRuntimeList.InitFiles;
+var
+  LFiles: TDStringList;
 begin
-  CurrentInit;
-  Assert.IsFalse(Assigned(FList));
-  Assert.AreEqual(0, FCreated);
+  LFiles := TDStringList.Create;
+  try
+    LFiles.Add(FBaseFile);
+    TWadRoutines.W_InitMultipleFiles(LFiles);
+    // the engine never frees the streams of the files of the list: the test does, to delete them
+    FStreams.Add(LFiles.Objects[0]);
+  finally
+    LFiles.Free;
+  end;
 end;
 
-procedure TTestBaseWadRuntimeList.DovrebbeSostituireLaListaAlSecondoInit;
+procedure TTestBaseWadRuntimeList.Setup;
 begin
-  CurrentInit;
-  RuntimeLoad('A.WAD');
-  CurrentInit;
-  Assert.AreEqual(2, FCreated);
+  FFolder := TPath.Combine(TPath.GetTempPath, 'dd283-' + TGUID.NewGuid.ToString);
+  TDirectory.CreateDirectory(FFolder);
+  FBaseFile := TPath.Combine(FFolder, 'base.wad');
+  // W_RuntimeLoad turns the name to upper case
+  FRuntimeFile := TPath.Combine(FFolder, 'extra.wad');
+  WriteWad(FBaseFile, SBaseLump);
+  WriteWad(FRuntimeFile, SRuntimeLump);
+  FStreams := TList.Create;
+  TWadRoutines.W_Configure(TEngineWadServices.Create);
 end;
 
-procedure TTestBaseWadRuntimeList.DovrebbeSvuotareLeVociDelPrimoCaricamentoAlSecondoInit;
+procedure TTestBaseWadRuntimeList.TearDown;
+var
+  LI: integer;
 begin
-  CurrentInit;
-  RuntimeLoad('A.WAD');
-  Assert.AreEqual(1, FList.Count);
-  CurrentInit;
-  // The directory of the second call is new: the entries of the first call (start lump, source index) are gone with it
-  Assert.AreEqual(0, FList.Count);
+  TWadRoutines.W_ShutDown;
+  for LI := 0 to FStreams.Count - 1 do
+    TObject(FStreams[LI]).Free;
+  FStreams.Free;
+  TDirectory.Delete(FFolder, True);
 end;
 
-procedure TTestBaseWadRuntimeList.DovrebbeNonLiberareLaListaSostituita;
+procedure TTestBaseWadRuntimeList.DovrebbeLiberareIFileCaricatiARuntimeAlSecondoInit;
 begin
-  CurrentInit;
-  RuntimeLoad('A.WAD');
-  CurrentInit;
-  ShutDown;
-  // Two lists were created, the shut down frees one: the first one stays allocated
-  Assert.AreEqual(2, FCreated);
-  Assert.AreEqual(1, FFreedWithShutDown);
+  InitFiles;
+  TWadRoutines.W_RuntimeLoad(FRuntimeFile, F_ORIGIN_WAD);
+
+  InitFiles;
+
+  Assert.IsTrue(System.SysUtils.DeleteFile(FRuntimeFile), 'il file caricato a runtime e'' ancora aperto');
 end;
 
-procedure TTestBaseWadRuntimeList.LaProposta_DovrebbeConservareLeVociVecchieAlSecondoInit;
+procedure TTestBaseWadRuntimeList.DovrebbeRicaricareLoStessoFileDopoUnSecondoInit;
 begin
-  ProposedInit;
-  RuntimeLoad('A.WAD');
-  ProposedInit;
-  // Stale entries would be reused by the next W_RuntimeLoad of the same file in the new directory
-  Assert.AreEqual(1, FList.Count);
-  Assert.AreEqual(1, FCreated);
+  InitFiles;
+  TWadRoutines.W_RuntimeLoad(FRuntimeFile, F_ORIGIN_WAD);
+  InitFiles;
+
+  Assert.AreEqual(-1, TWadRoutines.W_CheckNumForName(SRuntimeLump));
+  TWadRoutines.W_RuntimeLoad(FRuntimeFile, F_ORIGIN_WAD);
+
+  Assert.AreEqual(2, TWadRoutines.W_NumLumps);
+  Assert.AreEqual(1, TWadRoutines.W_CheckNumForName(SRuntimeLump));
+end;
+
+procedure TTestBaseWadRuntimeList.DovrebbeLiberareIFileCaricatiARuntimeConLoShutDown;
+begin
+  InitFiles;
+  TWadRoutines.W_RuntimeLoad(FRuntimeFile, F_ORIGIN_WAD);
+
+  TWadRoutines.W_ShutDown;
+
+  Assert.IsTrue(System.SysUtils.DeleteFile(FRuntimeFile));
+end;
+
+procedure TTestBaseWadRuntimeList.DovrebbeRipartireDopoLoShutDown;
+begin
+  InitFiles;
+  TWadRoutines.W_RuntimeLoad(FRuntimeFile, F_ORIGIN_WAD);
+  TWadRoutines.W_ShutDown;
+
+  InitFiles;
+  TWadRoutines.W_RuntimeLoad(FRuntimeFile, F_ORIGIN_WAD);
+
+  Assert.AreEqual(1, TWadRoutines.W_CheckNumForName(SRuntimeLump));
 end;
 
 initialization

@@ -9,6 +9,11 @@ Regola decisa il 2026-12-09: **tutto il codice toccato si porta a norma nello st
 
 Il riferimento dello stile e' `D:\Progetti\Skema\SupervisioneNats\lib\delphi-neon` (CLAUDE.md, "Stile del codice"). Lo strumento e' `Tools\Verifica\Controlla-Stile.ps1` (PowerShell 5.1, **sola lettura**: non modifica mai i sorgenti). Il lessico e le regole girano in un motore C# compilato al volo con `Add-Type` (C# 5), per scandire circa 7000 unit in una decina di secondi.
 
+Decisioni dell'utente del 2026-12-24 (#265, #283):
+
+- le regole **S03, S05, S06 e S16** si correggono **solo nel codice che si tocca**: nessun lotto di pulizia;
+- `uPSC_dll.pas`, `uPSR_dll.pas` e `uPSDisassembly.pas` (`Framework\Scripting\ScriptHost`) **restano originali** perche' di terzi e sono in `docs\StileEsclusi.txt`.
+
 ## Modi
 
 ```

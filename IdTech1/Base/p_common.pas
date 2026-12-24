@@ -1016,8 +1016,7 @@ type
     //
     //==============================================================================
     /// <summary>
-    ///   MBF21 weapon sound: arg 0 is the sound and arg 1 is meant to select full volume. As written, the volume flag
-    ///   is read from the same argument as the sound id, so any valid sound plays with no emitter (full volume).
+    ///   MBF21 weapon sound: arg 0 is the sound and arg 1, when not zero, plays it with no emitter (full volume).
     /// </summary>
     class procedure A_WeaponSound(APlayer: Pplayer_t; APsp: Ppspdef_t); static;
   end;
@@ -13341,8 +13340,8 @@ end;
 //==============================================================================
 class procedure TCommonSoundActions.A_WeaponSound(APlayer: Pplayer_t; APsp: Ppspdef_t);
 var
-  LSndid: integer;
-  LFullsound: boolean;
+  LSoundId: integer;
+  LFullVolume: boolean;
 begin
   if not Assigned(APsp) then
     exit;
@@ -13351,20 +13350,20 @@ begin
     exit;
 
   if APsp.state.params.IsComputed[0] then
-    LSndid := APsp.state.params.IntVal[0]
+    LSoundId := APsp.state.params.IntVal[0]
   else
   begin
-    LSndid := TSoundsRoutines.S_GetSoundNumForName(APsp.state.params.StrVal[0]);
-    APsp.state.params.IntVal[0] := LSndid;
+    LSoundId := TSoundsRoutines.S_GetSoundNumForName(APsp.state.params.StrVal[0]);
+    APsp.state.params.IntVal[0] := LSoundId;
   end;
 
-  if LSndid > 0 then
+  if LSoundId > 0 then
   begin
-    LFullsound := APsp.state.params.IntVal[0] <> 0;
-    if LFullsound then
-      TSoundRoutines.S_StartSound(nil, LSndid)
+    LFullVolume := APsp.state.params.IntVal[1] <> 0;
+    if LFullVolume then
+      TSoundRoutines.S_StartSound(nil, LSoundId)
     else
-      TSoundRoutines.S_StartSound(APlayer.mo, LSndid);
+      TSoundRoutines.S_StartSound(APlayer.mo, LSoundId);
   end;
 end;
 
