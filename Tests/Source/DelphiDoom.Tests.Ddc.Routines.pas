@@ -73,7 +73,11 @@ type
     [Test]
     procedure DovrebbeNonLiberareNullaSeNienteECaricato;
     [Test]
-    procedure DovrebbeRiusareLHandleGiaLiberatoAllaSecondaLetturaSenzaApertura;
+    procedure DovrebbeRicaricareLaDllAllaSecondaLetturaSenzaApertura;
+    [Test]
+    procedure DovrebbeRicaricareLaDllTraLettureDiGiochiDiversi;
+    [Test]
+    procedure DovrebbeRicaricareLaDllDopoUnaFunzioneMancante;
   end;
 
 implementation
@@ -318,15 +322,41 @@ begin
   Assert.AreEqual(0, FFake.CountCalls('free '));
 end;
 
-// comportamento attuale, difetto noto (refs #270): la lettura senza dll_loadlibrary libera la DLL ma ne conserva
-// l'handle, e la lettura seguente lo riusa senza ricaricare
-procedure TTestDdcLibraryRoutines.DovrebbeRiusareLHandleGiaLiberatoAllaSecondaLetturaSenzaApertura;
+// refs #270: chi carica la DLL per una sola lettura deve anche dimenticarne l'handle
+procedure TTestDdcLibraryRoutines.DovrebbeRicaricareLaDllAllaSecondaLetturaSenzaApertura;
 begin
-  TDdcLibraryRoutines.dll_getdisassembly('doom', 'x');
+  FakeExports.Disassembly := 'PUSH';
+
   TDdcLibraryRoutines.dll_getdisassembly('doom', 'x');
 
-  Assert.AreEqual(1, FFake.CountCalls('load '));
-  Assert.AreEqual(1, FFake.CountCalls('free '));
+  Assert.AreEqual('PUSH', TDdcLibraryRoutines.dll_getdisassembly('doom', 'x'));
+  Assert.AreEqual(2, FFake.CountCalls('load '));
+  Assert.AreEqual(2, FFake.CountCalls('free '));
+end;
+
+procedure TTestDdcLibraryRoutines.DovrebbeRicaricareLaDllTraLettureDiGiochiDiversi;
+var
+  LUnits, LLines: TStringList;
+begin
+  LUnits := TDdcLibraryRoutines.dll_getuntisfuncdeclarations('doom');
+  FreeUnits(LUnits);
+  LLines := TDdcLibraryRoutines.dll_getpcharfunc('hexen', 'dd_gettypes_');
+  LLines.Free;
+
+  Assert.AreEqual(1, FFake.CountCalls('load ddc_doom.dll'));
+  Assert.AreEqual(1, FFake.CountCalls('load ddc_hexen.dll'));
+  Assert.AreEqual(2, FFake.CountCalls('free '));
+end;
+
+procedure TTestDdcLibraryRoutines.DovrebbeRicaricareLaDllDopoUnaFunzioneMancante;
+begin
+  FFake.MissingExports.Add('dd_gettypes_doom');
+
+  Assert.IsNull(TDdcLibraryRoutines.dll_getpcharfunc('doom', 'dd_gettypes_'));
+  Assert.IsNull(TDdcLibraryRoutines.dll_getpcharfunc('doom', 'dd_gettypes_'));
+
+  Assert.AreEqual(2, FFake.CountCalls('load '));
+  Assert.AreEqual(2, FFake.CountCalls('free '));
 end;
 
 initialization

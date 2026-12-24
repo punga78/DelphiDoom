@@ -179,6 +179,8 @@ begin
   if FLocalLoad then
   begin
     Result := Api.FreeLibrary(AModule);
+    // AModule is often a copy of the handle: the next read must load the dll again
+    FInstance := 0;
     FLocalLoad := False;
     AModule := 0;
   end
