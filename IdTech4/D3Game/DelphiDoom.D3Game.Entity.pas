@@ -868,7 +868,6 @@ var
 var
   LIndex: Integer;
   LCount: Integer;
-  LHidden: Boolean;
   LCurrentDefault: Boolean;
   LPhysics: TObject;
 begin
@@ -882,12 +881,9 @@ begin
   LEntity.FDormantStart := ARestore.ReadInt;
   LEntity.FHealth := ARestore.ReadInt;
   LEntity.FTakeDamage := ARestore.ReadBool;
-  LHidden := ARestore.ReadBool;
-  if LHidden <> LEntity.FHidden then
-    if LHidden then
-      LEntity.Hide
-    else
-      LEntity.Show;
+  // idEntity::Restore reads fl as it is: Hide and Show of a subclass would give takedamage, the contents and the
+  // chat time again and draw numbers of the game after its seed was restored (what they change is in the save)
+  LEntity.FHidden := ARestore.ReadBool;
   LCount := ARestore.ReadInt;
   if (LCount < 0) or (LCount > D3_MAX_GENTITIES) then
     ARestore.Error(AnsiString(Format(SSaveTargetCount, [LCount])));

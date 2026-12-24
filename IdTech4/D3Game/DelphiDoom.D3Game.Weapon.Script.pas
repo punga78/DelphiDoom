@@ -126,10 +126,9 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Text.Strings, DelphiDoom.D3Game.SavedScriptThread.Intf;
+  System.SysUtils, DelphiDoom.IdLib.Text.Strings, DelphiDoom.D3Game.SaveScriptThread;
 
 const
-  SSaveThread: AnsiString = 'idWeapon::Restore: the thread of the weapon is not the one of the save';
   SConstructor = 'init';
   SDestructor = 'destroy';
   SFireState = 'Fire';
@@ -270,15 +269,9 @@ begin
 end;
 
 procedure TD3WeaponScript.SaveTo(const ASave: ID3SaveGame);
-var
-  LSaved: ID3SavedScriptThread;
-  LIndex: Integer;
 begin
   // idSaveGame::WriteObject( thread ): its place in the list of the threads that the machine saves
-  LIndex := -1;
-  if Supports(FThread, ID3SavedScriptThread, LSaved) then
-    LIndex := LSaved.GetThreadIndex;
-  ASave.WriteInt(LIndex);
+  TD3SaveScriptThread.WriteThread(ASave, FThread);
   ASave.WriteBool(FLinked);
   ASave.WriteString(FState);
   ASave.WriteString(FIdealState);
@@ -287,23 +280,9 @@ begin
 end;
 
 procedure TD3WeaponScript.RestoreFrom(const ARestore: ID3RestoreGame);
-var
-  LSaved: ID3SavedScriptThread;
-  LIndex: Integer;
 begin
   // the restore of the machine freed the thread of the spawn: the weapon takes the one of the save
-  LIndex := ARestore.ReadInt;
-  if Supports(FThread, ID3SavedScriptThread, LSaved) <> (LIndex >= 0) then
-    ARestore.Error(SSaveThread);
-  if Assigned(LSaved) then
-  begin
-    try
-      LSaved.RebindThread(LIndex);
-    except
-      on E: EArgumentException do
-        ARestore.Error(AnsiString(E.Message));
-    end;
-  end;
+  TD3SaveScriptThread.ReadThread(ARestore, FThread);
   FLinked := ARestore.ReadBool;
   FState := ARestore.ReadString;
   FIdealState := ARestore.ReadString;

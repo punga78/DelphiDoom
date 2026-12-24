@@ -44,6 +44,13 @@ type
     [TestCase('AlFotogramma75', '75')]
     [TestCase('AlFotogramma150', '150')]
     procedure DovrebbeRiscrivereGliStessiByteDopoIlRestore(const ASaveFrame: Integer);
+    [Test]
+    [TestCase('ZeroLivelli', '0,0')]
+    [TestCase('LivelloNegativo', '3,-1')]
+    [TestCase('LivelloOltreILivelli', '3,4')]
+    procedure DovrebbeRifiutareUnaLuceConLivelliFuoriDaiLimiti(const ALevels, ACurrentLevel: Integer);
+    [Test]
+    procedure DovrebbeRifiutareUnEffettoConPiuAzioniDiQuelleDelloSpawn;
   end;
 
 implementation
@@ -56,7 +63,7 @@ uses
   DelphiDoom.D3Game.Trigger.Count, DelphiDoom.D3Game.Item, DelphiDoom.D3Game.Light, DelphiDoom.D3Game.EntityFx,
   DelphiDoom.D3Game.Camera.Anim, DelphiDoom.D3Game.Moveable, DelphiDoom.Collision.Model, DelphiDoom.Collision.Builder,
   DelphiDoom.Collision.Factory, DelphiDoom.Collision.CmFile.Writer, DelphiDoom.MapFile.Intf, DelphiDoom.MapFile.Map,
-  DelphiDoom.MapFile.Factory;
+  DelphiDoom.MapFile.Factory, DelphiDoom.D3Game.SaveGame, DelphiDoom.D3Game.RestoreGame;
 
 const
   SRoom = 'Version 2'#10 +
@@ -430,6 +437,120 @@ begin
     LSaved.Free;
     LSecond.Free;
     LFirst.Free;
+  end;
+end;
+
+procedure TTestD3GameSaveWorldClasses.DovrebbeRifiutareUnaLuceConLivelliFuoriDaiLimiti(const ALevels,
+  ACurrentLevel: Integer);
+var
+  LRig: TD3SavePlayerRig;
+  LLight: TD3Entity;
+  LStream: TMemoryStream;
+  LSave: ID3SaveGame;
+  LWalk: ID3RestoreGame;
+  LIndex: Integer;
+  LPosition: Int64;
+  LValue: Integer;
+  LMessage: string;
+begin
+  LStream := TMemoryStream.Create;
+  LRig := CreateRig;
+  try
+    LRig.Frames(3);
+    LLight := LRig.Rig.Game.FindEntity('light1');
+    Assert.IsTrue(LLight is TD3Light, 'light1');
+    LSave := TD3SaveGame.Create(LStream, CreateClasses(LRig.Rig), nil, nil);
+    TD3Light.SaveClass(LLight, LSave);
+    LSave := nil;
+    // the place of levels and currentLevel, walked as idLight::Restore reads them
+    LStream.Position := 0;
+    LWalk := TD3RestoreGame.Create(LStream, CreateClasses(LRig.Rig), nil, nil, nil);
+    LWalk.ReadVec3;
+    LWalk.ReadBool;
+    for LIndex := 1 to 7 do
+      LWalk.ReadVec3;
+    for LIndex := 0 to D3_MAX_SHADER_PARMS - 1 do
+      LWalk.ReadFloat;
+    LWalk.ReadBool;
+    LWalk.ReadBool;
+    LWalk.ReadBool;
+    LWalk.ReadMaterial;
+    LPosition := LStream.Position;
+    Assert.AreEqual(3, LWalk.ReadInt, 'the levels of the map');
+    LWalk := nil;
+    LStream.Position := LPosition;
+    LValue := ALevels;
+    LStream.WriteBuffer(LValue, SizeOf(LValue));
+    LValue := ACurrentLevel;
+    LStream.WriteBuffer(LValue, SizeOf(LValue));
+    LStream.Position := 0;
+    LMessage := '';
+    try
+      LWalk := TD3RestoreGame.Create(LStream, CreateClasses(LRig.Rig), nil, nil, nil);
+      TD3Light.RestoreClass(LLight, LWalk);
+    except
+      on E: ED3GameException do
+        LMessage := E.Message;
+    end;
+    Assert.Contains(LMessage, 'invalid level');
+  finally
+    LRig.Free;
+    LStream.Free;
+  end;
+end;
+
+procedure TTestD3GameSaveWorldClasses.DovrebbeRifiutareUnEffettoConPiuAzioniDiQuelleDelloSpawn;
+const
+  // started, nextTriggerTime and the flag of the effect come before the number of the actions
+  COUNT_POSITION = 9;
+var
+  LRig: TD3SavePlayerRig;
+  LFx: TD3Entity;
+  LStream: TMemoryStream;
+  LSave: ID3SaveGame;
+  LRestore: ID3RestoreGame;
+  LCount: Integer;
+  LDelay: Single;
+  LStart: Integer;
+  LFlags: Cardinal;
+  LMessage: string;
+begin
+  LStream := TMemoryStream.Create;
+  LRig := CreateRig;
+  try
+    LRig.Frames(3);
+    LFx := LRig.Rig.Game.FindEntity('fx1');
+    Assert.IsTrue(LFx is TD3EntityFx, 'fx1');
+    LSave := TD3SaveGame.Create(LStream, CreateClasses(LRig.Rig), nil, nil);
+    TD3EntityFx.SaveClass(LFx, LSave);
+    LSave := nil;
+    // one action more than the effect has, at the end of the save (delay, start, four flags without a model)
+    LStream.Position := COUNT_POSITION;
+    LStream.ReadBuffer(LCount, SizeOf(LCount));
+    Assert.IsTrue(LCount > 0, 'the actions of the effect');
+    Inc(LCount);
+    LStream.Position := COUNT_POSITION;
+    LStream.WriteBuffer(LCount, SizeOf(LCount));
+    LStream.Position := LStream.Size;
+    LDelay := 0;
+    LStart := -1;
+    LFlags := 0;
+    LStream.WriteBuffer(LDelay, SizeOf(LDelay));
+    LStream.WriteBuffer(LStart, SizeOf(LStart));
+    LStream.WriteBuffer(LFlags, SizeOf(LFlags));
+    LStream.Position := 0;
+    LMessage := '';
+    try
+      LRestore := TD3RestoreGame.Create(LStream, CreateClasses(LRig.Rig), nil, nil, nil);
+      TD3EntityFx.RestoreClass(LFx, LRestore);
+    except
+      on E: ED3GameException do
+        LMessage := E.Message;
+    end;
+    Assert.Contains(LMessage, 'actions do not fit');
+  finally
+    LRig.Free;
+    LStream.Free;
   end;
 end;
 

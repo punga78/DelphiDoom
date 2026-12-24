@@ -83,12 +83,15 @@ type
     procedure SenzaLuogoDovrebbeMostrareIlTestoDelDizionario;
     [Test]
     procedure IlRaccoltoDiUnOggettoDovrebbeMandareInvPickup;
+    [Test]
+    procedure DopoIlRestoreDovrebbeRiprendereCodaTempiEPulsi;
   end;
 
 implementation
 
 uses
-  System.SysUtils, System.Classes, DelphiDoom.D3Game.HudGuis.Intf, DelphiDoom.D3Game.HudCVars.Intf;
+  System.SysUtils, System.Classes, DelphiDoom.D3Game.HudGuis.Intf, DelphiDoom.D3Game.HudCVars.Intf,
+  DelphiDoom.Tests.D3Game.FakeSaveClasses;
 
 const
   SHud = 'guis/hud.gui';
@@ -467,6 +470,45 @@ begin
   FHud.GiveVideo(nil);
   Assert.AreEqual(3, FHud.PickupCount);
   Assert.AreEqual(2, FHud.EventCount('videoPickup'));
+end;
+
+procedure TTestD3GamePlayerHud.DopoIlRestoreDovrebbeRiprendereCodaTempiEPulsi;
+var
+  LFirst: TMemoryStream;
+  LSecond: TMemoryStream;
+  LRestored: TD3PlayerHud;
+begin
+  LFirst := TMemoryStream.Create;
+  LSecond := TMemoryStream.Create;
+  LRestored := TD3PlayerHud.Create(FGuis, FCVars);
+  try
+    LoadHud;
+    FHud.AddPickupName('a', 'icon_a');
+    FHud.UpdateHud(1000, 0, 0);
+    FHud.AddPickupName('b', 'icon_b');
+    FHud.AmmoPulse;
+    FHud.SaveTo(TD3FakeSaveClasses.CreateSave(LFirst));
+    LRestored.Load(FArgs, 0);
+    LRestored.RestoreFrom(TD3FakeSaveClasses.CreateRestore(LFirst));
+    LRestored.SaveTo(TD3FakeSaveClasses.CreateSave(LSecond));
+    Assert.AreEqual<Int64>(LFirst.Size, LSecond.Size, 'size');
+    Assert.IsTrue(CompareMem(LFirst.Memory, LSecond.Memory, LFirst.Size), 'the bytes of the two saves');
+    // nextItemPickup (1400) and nextItemNum (the second slot) of the save
+    Assert.AreEqual(1, LRestored.PickupCount);
+    LRestored.UpdateHud(1400, 0, 0);
+    Assert.AreEqual(1, LRestored.PickupCount, 'not before 1400');
+    LRestored.UpdateHud(1416, 0, 0);
+    Assert.AreEqual(0, LRestored.PickupCount);
+    Assert.AreEqual(1, LRestored.EventCount('itemPickup2'), 'the second slot');
+    // the pulse of the save goes once
+    LRestored.UpdateHudStats(Stats, Weapon, Slots);
+    LRestored.UpdateHudStats(Stats, Weapon, Slots);
+    Assert.AreEqual(1, LRestored.EventCount('ammoPulse'));
+  finally
+    LRestored.Free;
+    LSecond.Free;
+    LFirst.Free;
+  end;
 end;
 
 initialization

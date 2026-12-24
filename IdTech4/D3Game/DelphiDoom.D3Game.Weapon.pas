@@ -288,6 +288,7 @@ const
   SSaveWorldModel: AnsiString = 'idWeapon::Restore: the world model is not the one of the save';
   SSaveStatus = 'idWeapon::Restore: invalid status (%d)';
   SSaveWeaponDef: AnsiString = 'idWeapon::Restore: the weapon of the restored map has a def, the save has none';
+  SSaveFlash: AnsiString = 'idWeapon::Restore: the muzzle flash of the weapon is not the one of the save';
 
   // SEC2MS is idMath::FtoiFast: round to nearest
   SEC_TO_MS: Single = 1000.0;
@@ -504,6 +505,11 @@ begin
   ASave.WriteJoint(LWeapon.FBarrelJointWorld);
   ASave.WriteJoint(LWeapon.FEjectJointWorld);
   LWeapon.FFire.SaveTo(ASave);
+  // the muzzle flash of the last shot (the kick is kick_endtime of the fire; its time, angles and offset are of the
+  // def and are read again with it)
+  ASave.WriteBool(Assigned(LWeapon.FFlashLight));
+  if Assigned(LWeapon.FFlashLight) then
+    LWeapon.FFlashLight.SaveTo(ASave);
 end;
 
 class procedure TD3Weapon.RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame);
@@ -548,6 +554,10 @@ begin
   LWeapon.FEjectJointWorld := ARestore.ReadJoint;
   LWeapon.RestoreWeaponDef(LName);
   LWeapon.FFire.RestoreFrom(ARestore);
+  if ARestore.ReadBool <> Assigned(LWeapon.FFlashLight) then
+    ARestore.Error(SSaveFlash);
+  if Assigned(LWeapon.FFlashLight) then
+    LWeapon.FFlashLight.RestoreFrom(ARestore, LWeapon.RenderDefs);
 end;
 
 procedure TD3Weapon.RestoreWeaponDef(const AObjectName: AnsiString);

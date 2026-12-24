@@ -68,9 +68,8 @@ begin
   // the player and where it starts (T23, slice 2b)
   RegisterIfDeclared('idPlayer', TD3Player.SaveClass, TD3Player.RestoreClass);
   RegisterIfDeclared('idPlayerStart', TD3PlayerStart.SaveClass, TD3PlayerStart.RestoreClass);
-  // the weapon entity of the player and its world model, only with no weapon in the hands and no model in the
-  // animator (TD3Weapon.UnsavedState, TD3AnimatedEntity.UnsavedState refuse the rest)
-  // the animator of the model (idAnimator::Save) since T33
+  // the weapon entity of the player and its world model: since T33 also a weapon in the hands (its def, joints and
+  // fire) and the animator of the model (idAnimator::Save, TD3AnimatorSave)
   RegisterIfDeclared('idAnimatedEntity', TD3AnimatedEntity.SaveClass, TD3AnimatedEntity.RestoreClass);
   RegisterIfDeclared('idWeapon', TD3Weapon.SaveClass, TD3Weapon.RestoreClass);
   // the most frequent classes of mars_city1 (T23)

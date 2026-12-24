@@ -153,6 +153,7 @@ type
     FFirstFreeIndex: Integer;
     FSpawnCount: Integer;
     FMapSpawnCount: Integer;
+    FRestorableSpawnCount: Integer;
     FInCinematic: Boolean;
     FSkipCinematic: Boolean;
     FCamera: TD3Camera;
@@ -542,6 +543,12 @@ type
     property SpawnCount: Integer read FSpawnCount write FSpawnCount;
     /// <summary>gameLocal.mapSpawnCount</summary>
     property MapSpawnCount: Integer read FMapSpawnCount;
+    /// <summary>
+    ///   The spawn count when the map was populated (its events served) and the player spawned: an entity with a
+    ///   spawn id from this on was born later and is not in the map that a restore populates again (not in the
+    ///   original, whose restore makes every object of the save)
+    /// </summary>
+    property RestorableSpawnCount: Integer read FRestorableSpawnCount;
     /// <summary>gameLocal.spawnedEntities</summary>
     property SpawnedEntities: TIdLinkList<TD3Entity> read FSpawnedEntities;
     /// <summary>gameLocal.activeEntities</summary>
@@ -676,6 +683,7 @@ begin
   FillChar(FSpawnIds, SizeOf(FSpawnIds), $FF);
   FEntityHash.Clear(1024, D3_MAX_GENTITIES);
   FSpawnCount := D3_INITIAL_SPAWN_COUNT;
+  FRestorableSpawnCount := D3_INITIAL_SPAWN_COUNT;
 end;
 
 destructor TD3GameLocal.Destroy;
@@ -1209,6 +1217,7 @@ begin
   // move up to make sure the player is at least an epsilon above the floor
   LOrigin.Z := LOrigin.Z + 4.0 + D3_CM_BOX_EPSILON;
   TD3Player(Result).SpawnToPoint(LOrigin, TIdRotationConversions.MatToAngles(LSpot.GetPhysics.GetAxis));
+  FRestorableSpawnCount := FSpawnCount;
 end;
 
 function TD3GameLocal.GetPersistentPlayerInfo(const AClientNum: Integer): TIdDict;
@@ -1263,6 +1272,7 @@ begin
   FillChar(FEntities, SizeOf(FEntities), 0);
   FillChar(FSpawnIds, SizeOf(FSpawnIds), $FF);
   FSpawnCount := D3_INITIAL_SPAWN_COUNT;
+  FRestorableSpawnCount := D3_INITIAL_SPAWN_COUNT;
 
   FSpawnedEntities.Clear;
   FActiveEntities.Clear;
@@ -1675,6 +1685,8 @@ begin
   // before the physics are run so entities can bind correctly
   Printf(SProcessingEvents);
   FServices.MapSteps.ServiceEvents;
+  // the entities that a restore over this map finds again (SpawnPlayer adds the player and what it spawns)
+  FRestorableSpawnCount := FSpawnCount;
   // InitFromNewMap: the map is up, gamestate = GAMESTATE_ACTIVE
   FStartup := False;
 end;

@@ -250,6 +250,7 @@ const
 
   SInvalidWeapon = 'Invalid weapon' + #10;
   SSaveWeapon: AnsiString = 'idPlayer::Restore: the weapon entity is not the one of the save';
+  SSaveSlot = 'idPlayer::Restore: invalid weapon slot (%d)';
   SNotCarrying = '%s is not carrying weapon ''%s''';
 
   // WEAPON_SWITCH_DELAY of Player.h
@@ -405,21 +406,30 @@ begin
 end;
 
 procedure TD3PlayerWeapons.RestoreFrom(const ARestore: ID3RestoreGame);
+
+  // a slot of the inventory or none: the slots index the clips and the def_weaponN keys
+  function ReadSlot: Integer;
+  begin
+    Result := ARestore.ReadInt;
+    if (Result < -1) or (Result >= D3_MAX_WEAPONS) then
+      ARestore.Error(AnsiString(Format(SSaveSlot, [Result])));
+  end;
+
 begin
   // the player spawned again has spawned its weapon again: the same entity (number and spawn id) or the save is not
   // of this map
   if ARestore.ReadInt <> FWeapon.Value then
     ARestore.Error(SSaveWeapon);
-  FCurrentWeapon := ARestore.ReadInt;
-  FIdealWeapon := ARestore.ReadInt;
-  FPreviousWeapon := ARestore.ReadInt;
+  FCurrentWeapon := ReadSlot;
+  FIdealWeapon := ReadSlot;
+  FPreviousWeapon := ReadSlot;
   FWeaponSwitchTime := ARestore.ReadInt;
   FWeaponEnabled := ARestore.ReadBool;
   FHiddenWeapon := ARestore.ReadBool;
   FWeaponGone := ARestore.ReadBool;
-  FWeaponSoulcube := ARestore.ReadInt;
-  FWeaponPda := ARestore.ReadInt;
-  FWeaponFists := ARestore.ReadInt;
+  FWeaponSoulcube := ReadSlot;
+  FWeaponPda := ReadSlot;
+  FWeaponFists := ReadSlot;
   FProjectilesFired := ARestore.ReadInt;
 end;
 
