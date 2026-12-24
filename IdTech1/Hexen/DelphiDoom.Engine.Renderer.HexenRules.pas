@@ -69,7 +69,7 @@ var
 begin
   if AParm = '' then
   begin
-    TDelphiRoutines.printf('Current setting: useclassicfuzzeffect = %s.'#13#10, [TMiscState.truefalseStrings[TRendererMain.useclassicfuzzeffect]]);
+    TConsolePrinter.Printf('Current setting: useclassicfuzzeffect = %s.'#13#10, [TMiscState.truefalseStrings[TRendererMain.useclassicfuzzeffect]]);
     exit;
   end;
 

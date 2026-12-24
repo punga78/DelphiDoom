@@ -1,0 +1,124 @@
+# the melee of idAI (#255, T8): TestMelee (the boxes grown by melee_range, the ray between the eyes), AttackMelee (the
+# saving throw of the player under skill 2, the sounds of the hit and of the miss, the kick in the axis of the view and
+# of the gravity), DirectDamage (no damage taken: the miss sound, also with no snd_miss), Event_MeleeAttackToJoint and
+# DamageFeedback
+seed 23
+time 5000
+entnum 7
+name zombie
+view 1 0 0 0 1 0 0 0 1
+origin 100 200 0
+bounds -16 -16 0 16 16 72
+abs 84 184 0 116 216 72
+aieye 0 0 64
+def melee_right snd_hit fist_impact snd_miss fist_whoosh kickDir 0_1_0 damage 15
+def melee_silent damage 5
+def melee_dir snd_hit thud kickDir 1_0.5_-0.25 damage 8
+# no enemy, then no melee range
+testmelee
+target actor
+targetorigin 100 250 0
+targeteye 0 0 68 -16 -16 0 16 16 72
+meleeenemy actor
+testmelee
+melee 32
+# the boxes apart by 2 units in y, touching, overlapping
+testmelee
+targetorigin 100 248 0
+testmelee
+targetorigin 100 240 0
+testmelee
+# the ray between the eyes: blocked by the world, stopped on the enemy, on another AI
+trace 0.5 world
+testmelee
+trace 0.5 target
+testmelee
+other 1
+trace 0.25 ai
+testmelee
+# above the box grown by 4 units
+targetorigin 100 240 80
+testmelee
+targetorigin 100 240 76
+testmelee
+targetorigin 100 240 0
+# an actor that is not a player: no saving throw
+attackmelee melee_right
+attackmelee melee_silent
+trace 0.5 world
+attackmelee melee_right
+trace 0.5 world
+attackmelee melee_silent
+meleeenemy none
+attackmelee melee_right
+attackmelee melee_silent
+meleeenemy actor
+# the player: the saving throw of a lethal blow under skill 2
+targetplayer 1
+victim 10 1
+calc 15
+skill 1
+savingthrow 0
+attackmelee melee_right
+time 5001
+savingthrow 0
+attackmelee melee_right
+time 5500
+attackmelee melee_right
+time 6001
+attackmelee melee_right
+time 7000
+calc 5
+attackmelee melee_right
+calc 10
+time 12500
+attackmelee melee_right
+skill 2
+time 20000
+calc 50
+attackmelee melee_right
+skill 0
+time 30000
+calc 10
+attackmelee melee_silent
+# the kick in the axis of the view and of the gravity
+targetplayer 0
+view 0 1 0 -1 0 0 0 0 1
+gravaxis 1 0 0 0 0 1 0 -1 0
+attackmelee melee_dir
+gravaxis 1 0 0 0 1 0 0 0 1
+view 0.6 0.8 0 -0.8 0.6 0 0 0 1
+attackmelee melee_dir
+# DirectDamage: the hit ends the attack; no damage taken is the miss sound, an empty snd_miss is still a shader
+attackname melee_attack
+directdamage melee_right actor
+victim 10 0
+attackname melee_attack
+directdamage melee_right actor
+directdamage melee_silent actor
+victim 10 1
+directdamage melee_dir world
+# Event_MeleeAttackToJoint: the joint in the model, moved by the model offset and turned as the AI looks
+view 1 0 0 0 1 0 0 0 1
+joint tip 10 30 40 1 0 0 0 1 0 0 0 1
+modeloffset 0 0 -2
+trace 0.5 target
+meleejoint tip melee_right
+meleejoint tip melee_right
+trace 0.5 world
+meleejoint tip melee_right
+trace 0.5 ai
+meleejoint tip melee_dir
+view 0 1 0 -1 0 0 0 0 1
+gravaxis 1 0 0 0 0 1 0 -1 0
+trace 0.5 target
+meleejoint tip melee_dir
+gravaxis 1 0 0 0 1 0 0 0 1
+# DamageFeedback: half of the damage of its own projectile, rounded up; the enemy hit
+feedback self projectile 9
+feedback self projectile 1
+feedback self entity 9
+feedback other projectile 3
+feedback enemy entity 7
+# an unknown melee is an error of the game
+attackmelee melee_nothing

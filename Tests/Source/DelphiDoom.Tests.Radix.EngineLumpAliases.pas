@@ -78,6 +78,13 @@ implementation
 uses
   DelphiDoom.Radix.Factory, DelphiDoom.Engine.Radix.LumpAliases;
 
+const
+  SLumpNotFound = 'lump not found: %s';
+  SReadCall = 'Read';
+  SCacheCall = 'Cache';
+  SRuntimeLoadFileCall = 'RuntimeLoadFile';
+  SReloadCall = 'Reload';
+
 { TFakeEngineLumps }
 
 constructor TFakeEngineLumps.Create;
@@ -120,7 +127,7 @@ function TFakeEngineLumps.GetNumForName(const AName: string; AFlags: LongWord): 
 begin
   Result := CheckNumForName(AName, AFlags);
   if Result < 0 then
-    raise Exception.Create('lump not found: ' + AName);
+    raise Exception.CreateFmt(SLumpNotFound, [AName]);
 end;
 
 function TFakeEngineLumps.NameOf(ALump: Integer): string;
@@ -146,22 +153,22 @@ end;
 
 procedure TFakeEngineLumps.Read(ALump: Integer; ADestination: Pointer);
 begin
-  raise ENotSupportedException.Create('Read');
+  raise ENotSupportedException.Create(SReadCall);
 end;
 
 function TFakeEngineLumps.Cache(ALump: Integer; ATag: Integer): Pointer;
 begin
-  raise ENotSupportedException.Create('Cache');
+  raise ENotSupportedException.Create(SCacheCall);
 end;
 
 procedure TFakeEngineLumps.RuntimeLoadFile(const AFileName: string);
 begin
-  raise ENotSupportedException.Create('RuntimeLoadFile');
+  raise ENotSupportedException.Create(SRuntimeLoadFileCall);
 end;
 
 procedure TFakeEngineLumps.Reload;
 begin
-  raise ENotSupportedException.Create('Reload');
+  raise ENotSupportedException.Create(SReloadCall);
 end;
 
 { TTestRadixEngineLumpAliases }

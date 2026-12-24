@@ -125,8 +125,13 @@ Add ''
 Add 'const'
 Add "  FUNCTION_COUNT = $($functions.Count);"
 Add ''
-Add 'var'
-Add '  GOriginals: array[0..FUNCTION_COUNT - 1] of Pointer;'
+Add 'type'
+Add '  // the functions of the driver that the thunks call, by index'
+Add '  TGlOriginals = class sealed'
+Add '  public'
+Add '    class var'
+Add '      Functions: array[0..FUNCTION_COUNT - 1] of Pointer;'
+Add '  end;'
 Add ''
 
 $index = 0
@@ -155,7 +160,7 @@ foreach ($f in $functions) {
   Add "$head; stdcall;"
   Add 'begin'
   Add "  GlSessionRecord('$($f.Name)', [$values]);"
-  $call = "T$($f.Name)(GOriginals[$index])"
+  $call = "T$($f.Name)(TGlOriginals.Functions[$index])"
   if ($args -ne '') { $call += "($args)" } elseif ($f.Kind -eq 'function') { $call += '()' }  # glGetError: a call, not a cast
   if ($f.Kind -eq 'function') { Add "  Result := $call;" } else { Add "  $call;" }
   Add 'end;'
@@ -167,7 +172,7 @@ Add 'function CreateGlHookTable: IGlHookTable;'
 Add 'var'
 Add '  LTable: TGlHookTable;'
 Add 'begin'
-Add '  LTable := TGlHookTable.Create(@GOriginals[0]);'
+Add '  LTable := TGlHookTable.Create(@TGlOriginals.Functions[0]);'
 foreach ($f in $functions) {
   Add "  LTable.Add('$($f.Name)', @@$($f.Name), @Hook_$($f.Name));"
 }

@@ -77,7 +77,8 @@ uses
   DelphiDoom.Tests.Xcom.ExportArguments in 'Source\DelphiDoom.Tests.Xcom.ExportArguments.pas',
   DelphiDoom.Tests.Xcom.RealData in'Source\DelphiDoom.Tests.Xcom.RealData.pas',
   DelphiDoom.Tests.Xcom.Golden in 'Source\DelphiDoom.Tests.Xcom.Golden.pas',
-  DelphiDoom.Tests.Xcom.ByteReaderParity in 'Source\DelphiDoom.Tests.Xcom.ByteReaderParity.pas';
+  DelphiDoom.Tests.Xcom.ByteReaderParity in 'Source\DelphiDoom.Tests.Xcom.ByteReaderParity.pas',
+  DelphiDoom.Tests.Xcom.LbmCursorParity in 'Source\DelphiDoom.Tests.Xcom.LbmCursorParity.pas';
 
 var
   Runner: ITestRunner;

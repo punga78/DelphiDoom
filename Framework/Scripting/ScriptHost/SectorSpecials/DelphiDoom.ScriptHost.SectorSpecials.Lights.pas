@@ -23,21 +23,60 @@ type
     function Start(const AKind: TScriptLightKind; const ATag, AFirst, ASecond, AThird,
       AFourth: Integer): Boolean;
   public
+    /// <summary>
+    ///   Sets the light of the sectors tagged ATag to AValue (one byte). True if the engine started something.
+    /// </summary>
     function ChangeToValue(const ATag, AValue: Integer): Boolean;
+    /// <summary>
+    ///   Fades the light of the sectors tagged ATag to AValue over ATics tics. True if the engine started something.
+    /// </summary>
     function Fade(const ATag, AValue, ATics: Integer): Boolean;
+    /// <summary>
+    ///   Makes the sectors tagged ATag flicker between AUpper and ALower. True if the engine started something.
+    /// </summary>
     function Flicker(const ATag, AUpper, ALower: Integer): Boolean;
+    /// <summary>
+    ///   Starts a flash of lightning with 0 tics (Hexen). Always True.
+    /// </summary>
     function ForceLightning: Boolean;
+    /// <summary>
+    ///   Starts a flash of lightning of ATics tics (Hexen). Always True.
+    /// </summary>
     function ForceLightningTics(const ATics: Integer): Boolean;
+    /// <summary>
+    ///   Makes the light of the sectors tagged ATag glow between AUpper and ALower, with the timing given by ATics. True
+    ///   if the engine started something.
+    /// </summary>
     function Glow(const ATag, AUpper, ALower, ATics: Integer): Boolean;
+    /// <summary>
+    ///   Lowers the light of the sectors tagged ATag by AValue. True if the engine started something.
+    /// </summary>
     function LowerByValue(const ATag, AValue: Integer): Boolean;
+    /// <summary>
+    ///   Sets the sectors tagged ATag to the highest light of their neighbours. True if the engine started something.
+    /// </summary>
     function MaxNeighbor(const ATag: Integer): Boolean;
+    /// <summary>
+    ///   Sets the sectors tagged ATag to the lowest light of their neighbours. True if the engine started something.
+    /// </summary>
     function MinNeighbor(const ATag: Integer): Boolean;
+    /// <summary>
+    ///   Raise the light of the sectors tagged ATag. See the remarks: AValue has no effect.
+    /// </summary>
     /// <remarks>
     ///   The value is not passed to the special (it was never written to the arguments by
     ///   PS_Light_RaiseByValue): the light is raised by 0. The behaviour is kept as it was
     /// </remarks>
     function RaiseByValue(const ATag, AValue: Integer): Boolean;
+    /// <summary>
+    ///   Makes the sectors tagged ATag strobe between AUpper and ALower, staying AUpperTics and ALowerTics at each. True
+    ///   if the engine started something.
+    /// </summary>
     function Strobe(const ATag, AUpper, ALower, AUpperTics, ALowerTics: Integer): Boolean;
+    /// <summary>
+    ///   Doom strobe of the sectors tagged ATag, with the times of the bright and dark phases. True if the engine started
+    ///   something.
+    /// </summary>
     function StrobeDoom(const ATag, AUpperTics, ALowerTics: Integer): Boolean;
   end;
 

@@ -1493,8 +1493,8 @@ begin
   begin
     TGlTextureRoutines.use_mipmapping := true;
     TGlDefsState.gl_shared_texture_palette := false;
-    TDelphiRoutines.printf('Using GL_NEAREST for normal textures.'#13#10);
-    TDelphiRoutines.printf('Using GL_NEAREST_MIPMAP_NEAREST for mipmap textures.'#13#10);
+    TConsolePrinter.Printf('Using GL_NEAREST for normal textures.'#13#10);
+    TConsolePrinter.Printf('Using GL_NEAREST_MIPMAP_NEAREST for mipmap textures.'#13#10);
     TGlDefsState.gl_tex_filter := GL_NEAREST;
     TGlDefsState.gl_mipmap_filter := GL_NEAREST_MIPMAP_NEAREST;
     TGlDefsState.gl_tex_filter_string := gl_tex_filters[Ord(FLT_NEAREST_MIPMAP_NEAREST)];
@@ -1503,8 +1503,8 @@ begin
   begin
     TGlTextureRoutines.use_mipmapping := true;
     TGlDefsState.gl_shared_texture_palette := false;
-    TDelphiRoutines.printf('Using GL_LINEAR for normal textures.'#13#10);
-    TDelphiRoutines.printf('Using GL_LINEAR_MIPMAP_NEAREST for mipmap textures.'#13#10);
+    TConsolePrinter.Printf('Using GL_LINEAR for normal textures.'#13#10);
+    TConsolePrinter.Printf('Using GL_LINEAR_MIPMAP_NEAREST for mipmap textures.'#13#10);
     TGlDefsState.gl_tex_filter := GL_LINEAR;
     TGlDefsState.gl_mipmap_filter := GL_LINEAR_MIPMAP_NEAREST;
     TGlDefsState.gl_tex_filter_string := gl_tex_filters[Ord(FLT_LINEAR_MIPMAP_NEAREST)];
@@ -1513,8 +1513,8 @@ begin
   begin
     TGlTextureRoutines.use_mipmapping := true;
     TGlDefsState.gl_shared_texture_palette := false;
-    TDelphiRoutines.printf('Using GL_NEAREST for normal textures.'#13#10);
-    TDelphiRoutines.printf('Using GL_NEAREST_MIPMAP_LINEAR for mipmap textures.'#13#10);
+    TConsolePrinter.Printf('Using GL_NEAREST for normal textures.'#13#10);
+    TConsolePrinter.Printf('Using GL_NEAREST_MIPMAP_LINEAR for mipmap textures.'#13#10);
     TGlDefsState.gl_tex_filter := GL_NEAREST;
     TGlDefsState.gl_mipmap_filter := GL_NEAREST_MIPMAP_LINEAR;
     TGlDefsState.gl_tex_filter_string := gl_tex_filters[Ord(FLT_NEAREST_MIPMAP_LINEAR)];
@@ -1523,8 +1523,8 @@ begin
   begin
     TGlTextureRoutines.use_mipmapping := true;
     TGlDefsState.gl_shared_texture_palette := false;
-    TDelphiRoutines.printf('Using GL_LINEAR for normal textures.'#13#10);
-    TDelphiRoutines.printf('Using GL_LINEAR_MIPMAP_LINEAR for mipmap textures.'#13#10);
+    TConsolePrinter.Printf('Using GL_LINEAR for normal textures.'#13#10);
+    TConsolePrinter.Printf('Using GL_LINEAR_MIPMAP_LINEAR for mipmap textures.'#13#10);
     TGlDefsState.gl_tex_filter := GL_LINEAR;
     TGlDefsState.gl_mipmap_filter := GL_LINEAR_MIPMAP_LINEAR;
     TGlDefsState.gl_tex_filter_string := gl_tex_filters[Ord(FLT_LINEAR_MIPMAP_LINEAR)];
@@ -1532,7 +1532,7 @@ begin
   else if AFlt = FLT_NEAREST then
   begin
     TGlTextureRoutines.use_mipmapping := false;
-    TDelphiRoutines.printf('Using GL_NEAREST for textures.'#13#10);
+    TConsolePrinter.Printf('Using GL_NEAREST for textures.'#13#10);
     TGlDefsState.gl_tex_filter := GL_NEAREST;
     TGlDefsState.gl_mipmap_filter := GL_NEAREST;
     TGlDefsState.gl_tex_filter_string := gl_tex_filters[Ord(FLT_NEAREST)];
@@ -1540,7 +1540,7 @@ begin
   else // Default
   begin
     TGlTextureRoutines.use_mipmapping := false;
-    TDelphiRoutines.printf('Using GL_LINEAR for textures.'#13#10);
+    TConsolePrinter.Printf('Using GL_LINEAR for textures.'#13#10);
     TGlDefsState.gl_tex_filter := GL_LINEAR;
     TGlDefsState.gl_mipmap_filter := GL_LINEAR;
     TGlDefsState.gl_tex_filter_string := gl_tex_filters[Ord(FLT_LINEAR)];

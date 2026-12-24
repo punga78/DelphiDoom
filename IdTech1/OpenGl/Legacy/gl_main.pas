@@ -497,7 +497,7 @@ end;
 //==============================================================================
 class procedure TGlMainRoutines.GL_InitGraphics;
 begin
-  TDelphiRoutines.printf('GL_InitGraphics: Initializing OpenGL.'#13#10);
+  TConsolePrinter.Printf('GL_InitGraphics: Initializing OpenGL.'#13#10);
 
   if not Assigned(TGlMainData.gl_windowmessages) then
     I_Error(SMissingWindowMessages);

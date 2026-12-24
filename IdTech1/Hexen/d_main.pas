@@ -397,6 +397,7 @@ uses
   DelphiDoom.Engine.Startup.ZoneSize,
   DelphiDoom.Engine.Parity.Hooks,
   d_delphi,
+  DelphiDoom.Text.FileWriter,
   DelphiDoom.CommandLine.FileList,
   DelphiDoom.Wad.Pak.GameDirectories,
   deh_base,
@@ -1194,7 +1195,7 @@ begin
 {$IFDEF DEBUG}
     except
       inc(internalerrors);
-      TDelphiRoutines.fprintf(TIoRoutines.debugfile, 'Internal Error No %d'#13#10, [internalerrors]);
+      TTextFileWriter.Fprintf(TIoRoutines.debugfile, 'Internal Error No %d'#13#10, [internalerrors]);
     end;
 {$ENDIF}
   end;
@@ -1383,7 +1384,7 @@ begin
       if LGlNodesFile <> '' then
         TMainLocalRoutines.wadfiles.Add(LGlNodesFile);
     except
-      TDelphiRoutines.printf('D_AddFile(): Can not add %s'#13#10, [AFileName]);
+      TConsolePrinter.Printf('D_AddFile(): Can not add %s'#13#10, [AFileName]);
     end;
   end;
 end;
@@ -1493,7 +1494,7 @@ begin
     for LI := 0 to High(LIdent.Files) do
     begin
       if LI = High(LIdent.Files) then
-        TDelphiRoutines.printf(' External main wad in use: %s'#13#10, [LIdent.CustomPath]);
+        TConsolePrinter.Printf(' External main wad in use: %s'#13#10, [LIdent.CustomPath]);
       TMainRoutines.D_AddFile(LIdent.Files[LI]);
     end;
     exit;
@@ -1501,7 +1502,7 @@ begin
   LIdent := TMainLocalData.iwad_identifier.IdentifyKnown;
   if not LIdent.Found then
   begin
-    TDelphiRoutines.printf('Game mode indeterminate.'#13#10);
+    TConsolePrinter.Printf('Game mode indeterminate.'#13#10);
     TGameStatState.gamemode := indetermined;
     exit;
   end;
@@ -1546,9 +1547,9 @@ class procedure TMainLocalRoutines.D_CmdHOM;
 begin
   hom := not hom;
   if hom then
-    TDelphiRoutines.printf('HOM detection enabled'#13#10)
+    TConsolePrinter.Printf('HOM detection enabled'#13#10)
   else
-    TDelphiRoutines.printf('HOM detection disabled'#13#10);
+    TConsolePrinter.Printf('HOM detection disabled'#13#10);
 end;
 {$ENDIF}
 
@@ -1582,7 +1583,7 @@ end;
 //==============================================================================
 class function TMainRoutines.D_Version: string;
 begin
-  TDelphiRoutines.sprintf(result, Apptitle + ' version %d.%.*d', [D_EngineVersion div 100, 2, D_EngineVersion mod 100]);
+  TTextFormatter.Sprintf(result, Apptitle + ' version %d.%.*d', [D_EngineVersion div 100, 2, D_EngineVersion mod 100]);
 end;
 
 //==============================================================================
@@ -1592,7 +1593,7 @@ end;
 //==============================================================================
 class function TMainRoutines.D_VersionBuilt: string;
 begin
-  TDelphiRoutines.sprintf(result, ' built %s', [TSystemRoutines.I_VersionBuilt]);
+  TTextFormatter.Sprintf(result, ' built %s', [TSystemRoutines.I_VersionBuilt]);
 end;
 
 //==============================================================================
@@ -1602,7 +1603,7 @@ end;
 //==============================================================================
 class procedure TMainLocalRoutines.D_CmdVersion;
 begin
-  TDelphiRoutines.printf('%s,%s'#13#10, [TMainRoutines.D_Version, TMainRoutines.D_VersionBuilt]);
+  TConsolePrinter.Printf('%s,%s'#13#10, [TMainRoutines.D_Version, TMainRoutines.D_VersionBuilt]);
 end;
 
 //==============================================================================
@@ -1617,7 +1618,7 @@ var
 begin
   if AParm = '' then
   begin
-    TDelphiRoutines.printf('Please specify the pak file or directory to load'#13#10);
+    TConsolePrinter.Printf('Please specify the pak file or directory to load'#13#10);
     exit;
   end;
 
@@ -1657,7 +1658,7 @@ end;
 class procedure TMainLocalRoutines.D_StartThinkers;
 begin
   TInfoRoutines.Info_Init(true);
-  TDelphiRoutines.printf('Thinkers initialized'#13#10);
+  TConsolePrinter.Printf('Thinkers initialized'#13#10);
 end;
 
 //==============================================================================
@@ -1680,7 +1681,7 @@ begin
   end;
 
   TInfoRoutines.Info_Init(false);
-  TDelphiRoutines.printf('Thinkers disabled'#13#10);
+  TConsolePrinter.Printf('Thinkers disabled'#13#10);
 end;
 
 //==============================================================================
@@ -1780,7 +1781,7 @@ begin
     LWad := TGameDefState.gamedirectories[LI];
     if LWad <> '' then
       if LWad[length(LWad)] = '\' then
-        TDelphiRoutines.printf(' %s'#13#10, [LWad]);
+        TConsolePrinter.Printf(' %s'#13#10, [LWad]);
   end;
   TDelphiRoutines.MakeDir(THexenSaveRoutines.SAVEPATH);
 end;
@@ -1973,7 +1974,7 @@ class procedure TMainLocalRoutines.M_FindDefaultFile;
 begin
   if TArgvRoutines.M_CheckParmCDROM then
   begin
-    TDelphiRoutines.printf(THexenTexts.D_CDROM);
+    TConsolePrinter.Printf(THexenTexts.D_CDROM);
     TMainRoutines.basedefault := CD_WORKDIR + 'Hexen32.ini';
   end
   else
@@ -2028,7 +2029,7 @@ begin
   TDelphiRoutines.outproc := @TStartupConsoleRoutines.SUC_Outproc;
   TMainLocalRoutines.wadfiles := TDSTringList.Create;
 
-  TDelphiRoutines.printf('Starting %s, %s'#13#10, [D_Version, D_VersionBuilt]);
+  TConsolePrinter.Printf('Starting %s, %s'#13#10, [D_Version, D_VersionBuilt]);
 {$IFNDEF OPENGL}
   TConsoleCommandRoutines.C_AddCmd('tnthom, hom', @TMainLocalRoutines.D_CmdHOM);
 {$ENDIF}
@@ -2039,19 +2040,19 @@ begin
 
   TStartupConsoleRoutines.SUC_Progress(1);
 
-  TDelphiRoutines.printf('M_InitArgv: Initializing command line parameters.'#13#10);
+  TConsolePrinter.Printf('M_InitArgv: Initializing command line parameters.'#13#10);
   TArgvRoutines.M_InitArgv;
 
   TStartupConsoleRoutines.SUC_Progress(2);
 
   TMainLocalRoutines.FindResponseFile;
 
-  TDelphiRoutines.printf('I_InitializeIO: Initializing input/output streams.'#13#10);
+  TConsolePrinter.Printf('I_InitializeIO: Initializing input/output streams.'#13#10);
   TIoRoutines.I_InitializeIO;
 
   TStartupConsoleRoutines.SUC_Progress(3);
 
-  TDelphiRoutines.printf('M_LoadDefaults: Load system defaults.'#13#10);
+  TConsolePrinter.Printf('M_LoadDefaults: Load system defaults.'#13#10);
   TMainLocalRoutines.M_FindDefaultFile;
   TMainLocalRoutines.D_Defaults.Load;              // load before initing other systems
 
@@ -2079,20 +2080,20 @@ begin
     TGameSession.DeathMatch := 1;
 
   if TGameStatState.gamemode = shareware then
-    TDelphiRoutines.printf(
+    TConsolePrinter.Printf(
            '                           ' +
            'Hexen Shareware Startup v%d.%.*d' +
            '                         '#13#10,
             [D_EngineVersion div 100, 2, D_EngineVersion mod 100])
   else
-    TDelphiRoutines.printf(
+    TConsolePrinter.Printf(
            '                            ' +
            '   Hexen Startup v%d.%.*d' +
            '                           '#13#10,
             [D_EngineVersion div 100, 2, D_EngineVersion mod 100]);
 
   if devparm then
-    TDelphiRoutines.printf(THexenTexts.D_DEVSTR);
+    TConsolePrinter.Printf(THexenTexts.D_DEVSTR);
 
   // turbo option
   LP := TArgvRoutines.M_CheckParm('-turbo');
@@ -2102,7 +2103,7 @@ begin
       LScale := TStartupTurboScale.FromArgument(TArgvRoutines.myargv[LP + 1])
     else
       LScale := TStartupTurboScale.DefaultScale;
-    TDelphiRoutines.printf(' turbo scale: %d'#13#10, [LScale]);
+    TConsolePrinter.Printf(' turbo scale: %d'#13#10, [LScale]);
     for LI := 0 to Ord(NUMCLASSES) - 1 do
     begin
       TGameRoutines.forwardmove[LI, 0] := TGameRoutines.forwardmove[LI, 0] * LScale div 100;
@@ -2127,9 +2128,9 @@ begin
   // Map name handling.
     if LP < TArgvRoutines.myargc - 2 then
     begin
-      TDelphiRoutines.sprintf(LFilename, '~' + DEVMAPS + 'E%sM%s.wad',
+      TTextFormatter.Sprintf(LFilename, '~' + DEVMAPS + 'E%sM%s.wad',
         [TArgvRoutines.myargv[LP + 1][1], TArgvRoutines.myargv[LP + 2][1]]);
-      TDelphiRoutines.printf('Warping to Episode %s, Map %s.'#13#10,
+      TConsolePrinter.Printf('Warping to Episode %s, Map %s.'#13#10,
       [TArgvRoutines.myargv[LP + 1], TArgvRoutines.myargv[LP + 2]]);
     end;
 
@@ -2145,7 +2146,7 @@ begin
 
   TStartupConsoleRoutines.SUC_Progress(9);
 
-  TDelphiRoutines.printf('PAK_InitFileSystem: Init PAK/ZIP/PK3/PK4 files.'#13#10);
+  TConsolePrinter.Printf('PAK_InitFileSystem: Init PAK/ZIP/PK3/PK4 files.'#13#10);
   TPakRoutines.PAK_InitFileSystem;
 
   TStartupConsoleRoutines.SUC_Progress(10);
@@ -2174,7 +2175,7 @@ begin
     inc(LP);
     LFilename := TStartupDemoFileName.FromArgument(TArgvRoutines.myargv[LP]);
     D_AddFile(LFilename);
-    TDelphiRoutines.printf('Playing demo %s.'#13#10, [LFilename]);
+    TConsolePrinter.Printf('Playing demo %s.'#13#10, [LFilename]);
   end;
 
   // get skill / episode / map from parms
@@ -2194,12 +2195,12 @@ begin
   if (LP <> 0) and (LP < TArgvRoutines.myargc - 1) and (TGameSession.DeathMatch <> 0) then
   begin
     L_time := TDelphiRoutines.atoi(TArgvRoutines.myargv[LP + 1]);
-    TDelphiRoutines.printf('Levels will end after %d minute' + TDelphiRoutines.decide(L_time > 1, 's', '') + #13#10, [L_time]);
+    TConsolePrinter.Printf('Levels will end after %d minute' + TDelphiRoutines.decide(L_time > 1, 's', '') + #13#10, [L_time]);
   end;
 
   LP := TArgvRoutines.M_CheckParm('-avg');
   if (LP <> 0) and (LP <= TArgvRoutines.myargc - 1) and (TGameSession.DeathMatch <> 0) then
-    TDelphiRoutines.printf('Austin Virtual Gaming: Levels will end after 20 minutes'#13#10);
+    TConsolePrinter.Printf('Austin Virtual Gaming: Levels will end after 20 minutes'#13#10);
 
   TMainLocalRoutines.D_WadsAutoLoad(TMainRoutines.wads_autoload);
   TMainLocalRoutines.D_PaksAutoload(TMainRoutines.paks_autoload);
@@ -2222,14 +2223,14 @@ begin
     TSystemRoutines.mb_used := TDelphiRoutines.atoi(TArgvRoutines.myargv[LP + 1]);
     if TSystemRoutines.mb_used < LMb_min then
     begin
-      TDelphiRoutines.printf('Zone memory allocation needs at least %d MB (%d).'#13#10, [LMb_min, TSystemRoutines.mb_used]);
+      TConsolePrinter.Printf('Zone memory allocation needs at least %d MB (%d).'#13#10, [LMb_min, TSystemRoutines.mb_used]);
       TSystemRoutines.mb_used := LMb_min;
     end;
     TSystemRoutines.zonesize := TSystemRoutines.mb_used;
   end;
 
   // init subsystems
-  TDelphiRoutines.printf('Z_Init: Init zone memory allocation daemon, allocation %d MB.'#13#10, [TSystemRoutines.mb_used]);
+  TConsolePrinter.Printf('Z_Init: Init zone memory allocation daemon, allocation %d MB.'#13#10, [TSystemRoutines.mb_used]);
   TZoneRoutines.Z_Init;
 
   TStartupConsoleRoutines.SUC_Progress(30);
@@ -2237,7 +2238,7 @@ begin
   LP := TArgvRoutines.M_CheckParm('-nothinkers');
   if LP = 0 then
   begin
-    TDelphiRoutines.printf('I_InitInfo: Initialize information tables.'#13#10);
+    TConsolePrinter.Printf('I_InitInfo: Initialize information tables.'#13#10);
     TInfoRoutines.Info_Init(true);
   end
   else
@@ -2248,7 +2249,7 @@ begin
 
   TStartupConsoleRoutines.SUC_Progress(31);
 
-  TDelphiRoutines.printf('Info_InitStateOwners(): Initialize State Owners.'#13#10);
+  TConsolePrinter.Printf('Info_InitStateOwners(): Initialize State Owners.'#13#10);
   TInfoCommonRoutines.Info_InitStateOwners;
 
   TStartupConsoleRoutines.SUC_Progress(32);
@@ -2269,7 +2270,7 @@ begin
     end;
   end;
 
-  TDelphiRoutines.printf('W_Init: Init WADfiles.'#13#10);
+  TConsolePrinter.Printf('W_Init: Init WADfiles.'#13#10);
   if TWadRoutines.W_InitMultipleFiles(TMainLocalRoutines.wadfiles) = 0 then
   begin
     // JVAL
@@ -2299,23 +2300,23 @@ begin
 
   TStartupConsoleRoutines.SUC_Progress(38);
 
-  TDelphiRoutines.printf('SC_InitGameDefines: Determine global defines.'#13#10);
+  TConsolePrinter.Printf('SC_InitGameDefines: Determine global defines.'#13#10);
   TMainLocalRoutines.D_GameDefines.Clear;
   TMainLocalRoutines.D_FillGameDefines;
 
   TStartupConsoleRoutines.SUC_Progress(39);
 
-  TDelphiRoutines.printf('W_AutoLoadPakFiles: Autoload required pak files.'#13#10);
+  TConsolePrinter.Printf('W_AutoLoadPakFiles: Autoload required pak files.'#13#10);
   TMainLocalRoutines.D_AutoLoad.Load;
 
   TStartupConsoleRoutines.SUC_Progress(40);
 
-  TDelphiRoutines.printf('SC_Init: Initializing script engine.'#13#10);
+  TConsolePrinter.Printf('SC_Init: Initializing script engine.'#13#10);
   TMainLocalRoutines.D_ActorDef.Initialize;
 
   TStartupConsoleRoutines.SUC_Progress(41);
 
-  TDelphiRoutines.printf('DEH_Init: Initializing dehacked subsystem.'#13#10);
+  TConsolePrinter.Printf('DEH_Init: Initializing dehacked subsystem.'#13#10);
   TStateNamesRoutines.SC_DefaultStatedefLump;
   TDehMainRoutines.DEH_Init;
   // -exporttables and -checktables (issue #272): the built in tables, before GAMEDEF and any patch
@@ -2336,12 +2337,12 @@ begin
   TStartupConsoleRoutines.SUC_Progress(42);
 
   // JVAL: PascalScript
-  TDelphiRoutines.printf('PS_Init: Initializing pascal script compiler.'#13#10);
+  TConsolePrinter.Printf('PS_Init: Initializing pascal script compiler.'#13#10);
   TScriptMainRoutines.PS_Init;
 
   TStartupConsoleRoutines.SUC_Progress(43);
 
-  TDelphiRoutines.printf('SC_ParseSndInfoLumps: Parsing SNDINFO lumps.'#13#10);
+  TConsolePrinter.Printf('SC_ParseSndInfoLumps: Parsing SNDINFO lumps.'#13#10);
   TMainLocalRoutines.D_ActorDef.ParseSoundInfoLumps;
 
   TStartupConsoleRoutines.SUC_Progress(44);
@@ -2349,7 +2350,7 @@ begin
   LP := TArgvRoutines.M_CheckParm('-noactordef');
   if LP <= 0 then
   begin
-    TDelphiRoutines.printf('SC_ParseActordefLumps: Parsing ACTORDEF lumps.'#13#10);
+    TConsolePrinter.Printf('SC_ParseActordefLumps: Parsing ACTORDEF lumps.'#13#10);
     TMainLocalRoutines.D_ActorDef.ParseActorDefLumps;
   end;
 
@@ -2357,53 +2358,53 @@ begin
 
   if TArgvRoutines.M_CheckParm('-nowaddehacked') = 0 then
     if not TDehBaseRoutines.DEH_ParseLumpNames('DEHACKED') then
-      TDelphiRoutines.printf('DEH_ParseLumpName: DEHACKED lump(s) not found.'#13#10);
+      TConsolePrinter.Printf('DEH_ParseLumpName: DEHACKED lump(s) not found.'#13#10);
 
   // JVAL Adding dehached files
   TMainLocalRoutines.D_AddDEHFiles('-deh');
   TMainLocalRoutines.D_AddDEHFiles('-bex');
 
-  TDelphiRoutines.printf('Info_CheckStates: Check states tables'#13#10);
+  TConsolePrinter.Printf('Info_CheckStates: Check states tables'#13#10);
   TInfoCommonRoutines.Info_CheckStates;
 
-  TDelphiRoutines.printf('Info_CheckStatesArgs: Checking states arguments'#13#10);
+  TConsolePrinter.Printf('Info_CheckStatesArgs: Checking states arguments'#13#10);
   TInfoCommonRoutines.Info_CheckStatesArgs;
 
-  TDelphiRoutines.printf('Info_SaveActions: Saving state actions'#13#10);
+  TConsolePrinter.Printf('Info_SaveActions: Saving state actions'#13#10);
   TInfoCommonRoutines.Info_SaveActions;
 
   TStartupConsoleRoutines.SUC_Progress(50);
 
   for LI := 0 to NUM_STARTUPMESSAGES - 1 do
-    if startmsg[LI] <> '' then
-      TDelphiRoutines.printf('%s'#13#10, [startmsg[LI]]);
+    if THexenTexts.startmsg[LI] <> '' then
+      TConsolePrinter.Printf('%s'#13#10, [THexenTexts.startmsg[LI]]);
 
   TStartupConsoleRoutines.SUC_Progress(51);
 
-  TDelphiRoutines.printf('P_ACSInit: Initializing ACS script.'#13#10);
+  TConsolePrinter.Printf('P_ACSInit: Initializing ACS script.'#13#10);
   TAcsScriptRoutines.P_ACSInit;
 
   TStartupConsoleRoutines.SUC_Progress(52);
 
-  TDelphiRoutines.printf('SV_Init: Initializing load/save game subsystem.'#13#10);
+  TConsolePrinter.Printf('SV_Init: Initializing load/save game subsystem.'#13#10);
   THexenSaveRoutines.SV_Init;
 
   TStartupConsoleRoutines.SUC_Progress(53);
 
-  TDelphiRoutines.printf('T_Init: Initializing texture manager.'#13#10);
+  TConsolePrinter.Printf('T_Init: Initializing texture manager.'#13#10);
   TVideoRoutines.V_InitDrawTextures;
 
   TStartupConsoleRoutines.SUC_Progress(55);
 
-  TDelphiRoutines.printf('V_Init: allocate screens.'#13#10);
+  TConsolePrinter.Printf('V_Init: allocate screens.'#13#10);
   TVideoRoutines.V_Init;
 
   TStartupConsoleRoutines.SUC_Progress(56);
 
-  TDelphiRoutines.printf('AM_Init: initializing automap.'#13#10);
+  TConsolePrinter.Printf('AM_Init: initializing automap.'#13#10);
   TAutomapRoutines.AM_Init;
 
-  TDelphiRoutines.printf('MObj_Init: initializing mobj commands.'#13#10);
+  TConsolePrinter.Printf('MObj_Init: initializing mobj commands.'#13#10);
   TMobjBaseRoutines.MObj_Init;
 
   TStartupConsoleRoutines.SUC_Progress(57);
@@ -2414,17 +2415,17 @@ begin
   else
     TConsoleOptionState.autoexecfile := DEFAUTOEXEC;
 
-  TDelphiRoutines.printf('M_InitMenus: Initializing menus.'#13#10);
+  TConsolePrinter.Printf('M_InitMenus: Initializing menus.'#13#10);
   TMenuRoutines.M_InitMenus;
 
   TStartupConsoleRoutines.SUC_Progress(58);
 
   LSharewaremsg := '';
-  TDelphiRoutines.sprintf(LSharewaremsg, THexenTexts.MSG_SHAREWARE, [TMainLocalRoutines.numwadmaps]);
+  TTextFormatter.Sprintf(LSharewaremsg, THexenTexts.MSG_SHAREWARE, [TMainLocalRoutines.numwadmaps]);
 
   TStartupConsoleRoutines.SUC_Progress(59);
 
-  TDelphiRoutines.printf('D_IdentifyGameDirectories: Identify game directories.'#13#10);
+  TConsolePrinter.Printf('D_IdentifyGameDirectories: Identify game directories.'#13#10);
   TMainLocalRoutines.D_IdentifyGameDirectories;
 
   TStartupConsoleRoutines.SUC_Progress(60);
@@ -2447,13 +2448,13 @@ begin
       I_DevError(#13#10 + 'D_DoomMain(): You cannot use external files with the shareware version. Register!');
 
   // If additonal PWAD files are used, print modified banner
-    TDelphiRoutines.printf(THexenTexts.MSG_MODIFIEDGAME);
+    TConsolePrinter.Printf(THexenTexts.MSG_MODIFIEDGAME);
     if TMainRoutines.showmessageboxonmodified then
     begin
       LOldoutproc := TDelphiRoutines.outproc;
       TIoRoutines.I_IOSetWindowHandle(TStartupConsoleRoutines.SUC_GetHandle);
       TDelphiRoutines.outproc := @TIoRoutines.I_IOMessageBox; // Print the message again to messagebox
-      TDelphiRoutines.printf(THexenTexts.MSG_MODIFIEDGAME);
+      TConsolePrinter.Printf(THexenTexts.MSG_MODIFIEDGAME);
       TDelphiRoutines.outproc := LOldoutproc;
     end;
   end;
@@ -2462,7 +2463,7 @@ begin
 
   if hexdd_pack then
   begin
-    TDelphiRoutines.printf(THexenTexts.MSG_HEXDD);
+    TConsolePrinter.Printf(THexenTexts.MSG_HEXDD);
     TStartupConsoleRoutines.SUC_SetGameMode('Hexen: Death Kings of the Dark Citadel');
   end
   else if TGameStatState.gamemode = registered then
@@ -2472,23 +2473,23 @@ begin
 
   case TGameStatState.gamemode of
     shareware:
-      TDelphiRoutines.printf(LSharewaremsg);
+      TConsolePrinter.Printf(LSharewaremsg);
     registered:
-      TDelphiRoutines.printf(THexenTexts.MSG_COMMERCIAL);
+      TConsolePrinter.Printf(THexenTexts.MSG_COMMERCIAL);
   else
     begin
-      TDelphiRoutines.printf(THexenTexts.MSG_UNDETERMINED);
+      TConsolePrinter.Printf(THexenTexts.MSG_UNDETERMINED);
     end;
   end;
 
   TStartupConsoleRoutines.SUC_Progress(66);
 
-  TDelphiRoutines.printf('Info_InitRandom: Initializing randomizers.'#13#10);
+  TConsolePrinter.Printf('Info_InitRandom: Initializing randomizers.'#13#10);
   TInfoRandomRoutines.Info_InitRandom;
 
   TStartupConsoleRoutines.SUC_Progress(67);
 
-  TDelphiRoutines.printf('M_Init: Init miscellaneous info.'#13#10);
+  TConsolePrinter.Printf('M_Init: Init miscellaneous info.'#13#10);
   TMenuRoutines.M_Init;
 
   TStartupConsoleRoutines.SUC_Progress(68);
@@ -2503,53 +2504,53 @@ begin
 
   if TSystemRoutines.usemmx then
   begin
-    TDelphiRoutines.printf('I_DetectCPU: Detecting CPU extensions.'#13#10);
+    TConsolePrinter.Printf('I_DetectCPU: Detecting CPU extensions.'#13#10);
     TSystemRoutines.I_DetectCPU;
   end;
-  TDelphiRoutines.printf('MT_Init: Initializing multithreading utilities.'#13#10);
+  TConsolePrinter.Printf('MT_Init: Initializing multithreading utilities.'#13#10);
   TWorkerRoutines.MT_Init;
 
   TStartupConsoleRoutines.SUC_Progress(69);
 
-  TDelphiRoutines.printf('W_InitPK3Sounds: Initializing sound files in pk3 filesystem'#13#10);
+  TConsolePrinter.Printf('W_InitPK3Sounds: Initializing sound files in pk3 filesystem'#13#10);
   TPk3SoundRoutines.W_InitPK3Sounds;
 
   TStartupConsoleRoutines.SUC_Progress(70);
 
-  TDelphiRoutines.printf('R_Init: Init %s refresh daemon.'#13#10, [TDelphiRoutines.strupper(_GAME)]);
+  TConsolePrinter.Printf('R_Init: Init %s refresh daemon.'#13#10, [TDelphiRoutines.strupper(_GAME)]);
   TRendererMain.R_Init;
 
   TStartupConsoleRoutines.SUC_Progress(80);
 
-  TDelphiRoutines.printf('P_Init: Init Playloop state.'#13#10);
+  TConsolePrinter.Printf('P_Init: Init Playloop state.'#13#10);
   TMainLocalRoutines.D_LevelLoader.Initialize;
 
   TStartupConsoleRoutines.SUC_Progress(81);
 
-  TDelphiRoutines.printf('D_CheckNetGame: Checking network game status.'#13#10);
+  TConsolePrinter.Printf('D_CheckNetGame: Checking network game status.'#13#10);
   TMainLocalRoutines.D_NetGame.Start;
 
   TStartupConsoleRoutines.SUC_Progress(85);
 
-  TDelphiRoutines.printf('S_Init: Setting up sound.'#13#10);
+  TConsolePrinter.Printf('S_Init: Setting up sound.'#13#10);
   TSoundRoutines.S_Init(TSoundRoutines.snd_SfxVolume, TSoundRoutines.snd_MusicVolume);
 
   TStartupConsoleRoutines.SUC_Progress(89);
 
-  TDelphiRoutines.printf('SV_InitializeSerializers: Setting up serializers.'#13#10);
+  TConsolePrinter.Printf('SV_InitializeSerializers: Setting up serializers.'#13#10);
   TWorldSerializerRoutines.SV_InitializeSerializers;
 
   TStartupConsoleRoutines.SUC_Progress(90);
 
-  TDelphiRoutines.printf('S_InitSequenceScript: Registering sound sequences.'#13#10);
+  TConsolePrinter.Printf('S_InitSequenceScript: Registering sound sequences.'#13#10);
   TSoundSequenceRoutines.S_InitSequenceScript;
 
-  TDelphiRoutines.printf('HU_Init: Setting up heads up display.'#13#10);
+  TConsolePrinter.Printf('HU_Init: Setting up heads up display.'#13#10);
   THudRoutines.HU_Init;
 
   TStartupConsoleRoutines.SUC_Progress(91);
 
-  TDelphiRoutines.printf('SB_Init: Init status bar.'#13#10);
+  TConsolePrinter.Printf('SB_Init: Init status bar.'#13#10);
   TStatusBarRoutines.SB_Init;
 
   TStartupConsoleRoutines.SUC_Progress(92);
@@ -2560,7 +2561,7 @@ begin
   begin
     // for statistics driver
     TGameSession.statcopy := pointer(TDelphiRoutines.atoi(TArgvRoutines.myargv[LP + 1]));
-    TDelphiRoutines.printf('External statistics registered.'#13#10);
+    TConsolePrinter.Printf('External statistics registered.'#13#10);
   end;
 
   // start the apropriate game based on parms
@@ -2578,12 +2579,12 @@ begin
 
   TStartupConsoleRoutines.SUC_Progress(96);
 
-  TDelphiRoutines.printf('I_Init: Setting up machine state.'#13#10);
+  TConsolePrinter.Printf('I_Init: Setting up machine state.'#13#10);
   TSystemRoutines.I_Init;
 
   TStartupConsoleRoutines.SUC_Progress(97);
 
-  TDelphiRoutines.printf('C_Init: Initializing console.'#13#10);
+  TConsolePrinter.Printf('C_Init: Initializing console.'#13#10);
   TMainLocalRoutines.D_Console.Initialize;
 
   LP := TArgvRoutines.M_CheckParm('-keyboardmode');
@@ -2602,16 +2603,16 @@ begin
   TStartupConsoleRoutines.SUC_Progress(98);
 
   // JVAL: PascalScript
-  TDelphiRoutines.printf('PS_CompileAllScripts: Compiling all scripts.'#13#10);
+  TConsolePrinter.Printf('PS_CompileAllScripts: Compiling all scripts.'#13#10);
   TScriptMainRoutines.PS_CompileAllScripts;
 
   TStartupConsoleRoutines.SUC_Progress(100);
 
   TStartupConsoleRoutines.SUC_Close;
 
-  TDelphiRoutines.printf(StringOfChar('-', 21) + #13#10);
-  TDelphiRoutines.printf('Load time: %2.3f secs'#13#10, [(TSystemRoutines.I_GetTickCount - LStartloadingtime) / 1000]);
-  TDelphiRoutines.printf(StringOfChar('-', 21) + #13#10);
+  TConsolePrinter.Printf(StringOfChar('-', 21) + #13#10);
+  TConsolePrinter.Printf('Load time: %2.3f secs'#13#10, [(TSystemRoutines.I_GetTickCount - LStartloadingtime) / 1000]);
+  TConsolePrinter.Printf(StringOfChar('-', 21) + #13#10);
 
   LP := TArgvRoutines.M_CheckParm('-playdemo');
   if (LP <> 0) and (LP < TArgvRoutines.myargc - 1) then
@@ -2657,47 +2658,47 @@ class procedure TMainRoutines.D_ShutDown;
 var
   LIndex: integer;
 begin
-  TDelphiRoutines.printf('M_ShutDownMenus: Shut down menus.'#13#10);
+  TConsolePrinter.Printf('M_ShutDownMenus: Shut down menus.'#13#10);
   TMenuRoutines.M_ShutDownMenus;
-  TDelphiRoutines.printf('C_ShutDown: Shut down console.'#13#10);
+  TConsolePrinter.Printf('C_ShutDown: Shut down console.'#13#10);
   if Assigned(TMainLocalData.main_console) then
     TMainLocalData.main_console.Shutdown;
-  TDelphiRoutines.printf('P_ShutDown: Shut down Playloop state.'#13#10);
+  TConsolePrinter.Printf('P_ShutDown: Shut down Playloop state.'#13#10);
   TMainLocalRoutines.D_LevelLoader.ShutDown;
-  TDelphiRoutines.printf('R_ShutDown: Shut down %s refresh daemon.', [TDelphiRoutines.strupper(_GAME)]);
+  TConsolePrinter.Printf('R_ShutDown: Shut down %s refresh daemon.', [TDelphiRoutines.strupper(_GAME)]);
   TRendererMain.R_ShutDown;
-  TDelphiRoutines.printf('Info_ShutDownRandom: Shut down randomizers.'#13#10);
+  TConsolePrinter.Printf('Info_ShutDownRandom: Shut down randomizers.'#13#10);
   TInfoRandomRoutines.Info_ShutDownRandom;
-  TDelphiRoutines.printf('P_ACSShutDown: Shut down ACS script.'#13#10);
+  TConsolePrinter.Printf('P_ACSShutDown: Shut down ACS script.'#13#10);
   TAcsScriptRoutines.P_ACSShutDown;
-  TDelphiRoutines.printf('T_ShutDown: Shut down texture manager.'#13#10);
+  TConsolePrinter.Printf('T_ShutDown: Shut down texture manager.'#13#10);
   TVideoRoutines.V_ShutDownDrawTextures;
-  TDelphiRoutines.printf('SC_ShutDown: Shut down script engine.'#13#10);
+  TConsolePrinter.Printf('SC_ShutDown: Shut down script engine.'#13#10);
   TMainLocalRoutines.D_ActorDef.ShutDown;
-  TDelphiRoutines.printf('SC_ShutDownGameDefines: Shut down global defines.'#13#10);
+  TConsolePrinter.Printf('SC_ShutDownGameDefines: Shut down global defines.'#13#10);
   TMainLocalRoutines.D_GameDefines.Clear;
   // JVAL: PascalScript
-  TDelphiRoutines.printf('PS_ShutDown: Shut down pascal script compiler.'#13#10);
+  TConsolePrinter.Printf('PS_ShutDown: Shut down pascal script compiler.'#13#10);
   TScriptMainRoutines.PS_ShutDown;
-  TDelphiRoutines.printf('DEH_ShutDown: Shut down dehacked subsystem.'#13#10);
+  TConsolePrinter.Printf('DEH_ShutDown: Shut down dehacked subsystem.'#13#10);
   TDehMainRoutines.DEH_ShutDown;
-  TDelphiRoutines.printf('Info_ShutDown: Shut down game definition.'#13#10);
+  TConsolePrinter.Printf('Info_ShutDown: Shut down game definition.'#13#10);
   TInfoCommonRoutines.Info_ShutDown;
-  TDelphiRoutines.printf('PAK_ShutDown: Shut down PAK/ZIP/PK3/PK4 file system.'#13#10);
+  TConsolePrinter.Printf('PAK_ShutDown: Shut down PAK/ZIP/PK3/PK4 file system.'#13#10);
   TPakRoutines.PAK_ShutDown;
-  TDelphiRoutines.printf('Z_ShutDown: Shut down zone memory allocation daemon.'#13#10);
+  TConsolePrinter.Printf('Z_ShutDown: Shut down zone memory allocation daemon.'#13#10);
   TZoneRoutines.Z_ShutDown;
-  TDelphiRoutines.printf('W_ShutDown: Shut down WAD file system.'#13#10);
+  TConsolePrinter.Printf('W_ShutDown: Shut down WAD file system.'#13#10);
   TWadRoutines.W_ShutDown;
-  TDelphiRoutines.printf('V_ShutDown: Shut down screens.'#13#10);
+  TConsolePrinter.Printf('V_ShutDown: Shut down screens.'#13#10);
   TVideoRoutines.V_ShutDown;
-  TDelphiRoutines.printf('MT_ShutDown: Shut down multithreading utilities.'#13#10);
+  TConsolePrinter.Printf('MT_ShutDown: Shut down multithreading utilities.'#13#10);
   TWorkerRoutines.MT_ShutDown;
-  TDelphiRoutines.printf('AM_ShutDown: Shut down automap.'#13#10);
+  TConsolePrinter.Printf('AM_ShutDown: Shut down automap.'#13#10);
   TAutomapRoutines.AM_ShutDown;
-  TDelphiRoutines.printf('MObj_ShutDown: Shut down mobjs.'#13#10);
+  TConsolePrinter.Printf('MObj_ShutDown: Shut down mobjs.'#13#10);
   TMobjBaseRoutines.MObj_ShutDown;
-  TDelphiRoutines.printf('SV_ShutDownSerializers: Shut down serializers.'#13#10);
+  TConsolePrinter.Printf('SV_ShutDownSerializers: Shut down serializers.'#13#10);
   TWorldSerializerRoutines.SV_ShutDownSerializers;
 
   TGameDefState.gamedirectories.Free;

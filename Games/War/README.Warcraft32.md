@@ -62,9 +62,9 @@ disegna solo l'ultimo, quello che si vede): logica del gioco, scene e bottoni gi
 
 - Formato: `DelphiDoom.War.Save.Types` (intestazione di 32 byte, un'intestazione di 6 byte per fotogramma, 12 byte per evento,
   poi lo snapshot facoltativo, checksum FNV-1a alla fine; **senza puntatori**, `SizeOf` coperto da un test); **versionato**
-  due volte: la versione del formato (2) e la versione delle regole (`WAR_SAVE_MODEL_VERSION`, 7, da alzare quando una
+  due volte: la versione del formato (2) e la versione delle regole (`WAR_SAVE_MODEL_VERSION`, 8, da alzare quando una
   modifica del modello fa giocare un vecchio salvataggio in un altro modo); il `DATA.WAR` con cui si e' giocato (la
-  dimensione) deve essere lo stesso. **I salvataggi delle versioni precedenti (anche 5 e 6) sono rifiutati.**
+  dimensione) deve essere lo stesso. **I salvataggi delle versioni precedenti (anche 5, 6 e 7) sono rifiutati.**
 - Costo: un fotogramma (cinque byte e gli eventi) per ogni 1/60 di secondo giocato e uno snapshot di circa 200 KB. Caricare
   dallo snapshot costa circa 0,2 s qualunque sia la lunghezza della partita (quasi tutto e' fare il gioco nuovo);
   rigiocare costa il tempo per calcolare la partita senza schermo (8 minuti e 20 secondi di partita: 12-17 s). Misure in

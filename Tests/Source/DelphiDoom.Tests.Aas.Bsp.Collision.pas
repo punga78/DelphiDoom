@@ -49,6 +49,9 @@ uses
   DelphiDoom.MapFile.Bsp.Factory, DelphiDoom.Collision.Q3.Factory, DelphiDoom.Aas.Move.Types,
   DelphiDoom.Aas.Move.CollisionWorld, DelphiDoom.Aas.Bsp.CollisionModels;
 
+const
+  SQ3World0Missing = 'q3world0.bsp non c''e'': prova ignorata';
+
 function V(const AX, AY, AZ: Single): TVec3;
 begin
   Result[0] := AX;
@@ -65,7 +68,7 @@ var
 begin
   LPath := ExpandFileName(ExtractFilePath(ParamStr(0)) + '..\..\..\..\Tests\Data\Collision\q3world0.bsp');
   if not TFile.Exists(LPath) then
-    raise ETestIgnored.Create('q3world0.bsp non c''e'': prova ignorata');
+    raise ETestIgnored.Create(SQ3World0Missing);
   FModel := TQ3CollisionFactory.CreateFromBytes(TBspFactory.CreateReader, TFile.ReadAllBytes(LPath), 'test.bsp',
     TQ3CollisionFactory.CreatePatchBuilder);
   FWorld := TAasCollisionWorld.Create(FModel);

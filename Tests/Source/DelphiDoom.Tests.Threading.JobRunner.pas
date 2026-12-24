@@ -75,6 +75,9 @@ implementation
 uses
   System.SysUtils, DelphiDoom.Threading.Types, DelphiDoom.Tests.Threading.Recording;
 
+const
+  SBoom = 'boom';
+
 var
   GRunner: TWorkerJobRunner;
 
@@ -92,7 +95,7 @@ end;
 
 function RaisingJob(AParameter: Pointer): Integer; stdcall;
 begin
-  raise EThreadingException.Create('boom');
+  raise EThreadingException.Create(SBoom);
 end;
 
 procedure TTestThreadingJobRunner.Setup;

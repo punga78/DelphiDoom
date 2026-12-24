@@ -31,19 +31,31 @@ type
     FEntries: TList<TEntry>;
     FNextHandle: Integer;
   public
+    /// <summary>
+    ///   Creates an empty list with its own lock; the first handle is 1.
+    /// </summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>Adds a voice at the end; returns its handle (1, 2, 3...). EArgumentNilException when nil</summary>
     function Add(const AVoice: IPcmVoice): Integer;
     /// <summary>Takes out the voice with the handle (nothing happens if it is not there)</summary>
     procedure Remove(AHandle: Integer);
+    /// <summary>
+    ///   Removes every voice under the lock. Handles are not reused.
+    /// </summary>
     procedure Clear;
+    /// <summary>
+    ///   Number of voices in the list, read under the lock.
+    /// </summary>
     function Count: Integer;
     /// <summary>
     ///   Calls Mix of every voice, in order, with the same destination and count (one interface call per voice and
     ///   per block); the voices that answer True are removed. Returns how many were removed
     /// </summary>
     function MixAll(ADestination: Pointer; ACount: Integer): Integer;
+    /// <summary>
+    ///   The critical section of the list, owned by it; the caller may enter it to protect its own state.
+    /// </summary>
     property Lock: TCriticalSection read FLock;
   end;
 

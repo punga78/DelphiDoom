@@ -118,6 +118,9 @@ implementation
 uses
   DelphiDoom.War.Types, DelphiDoom.War.Ui.GameSettings;
 
+const
+  SNotAudio = 'not audio';
+
 { TAppFakeLibrary }
 
 function TAppFakeLibrary.KindOf(AIndex: Integer): TWarAudioKind;
@@ -126,7 +129,7 @@ begin
     0, 1: Result := wakMidi;
     10, 11, 20: Result := wakWave;
   else
-    raise EWarException.Create('not audio');
+    raise EWarException.Create(SNotAudio);
   end;
 end;
 

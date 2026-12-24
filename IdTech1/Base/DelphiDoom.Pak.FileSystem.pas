@@ -255,7 +255,7 @@ begin
 
   if TSystemRoutines.I_DirectoryExists(AFileName) then
   begin
-    TDelphiRoutines.printf(' adding directory %s'#13#10, [AFileName]);
+    TConsolePrinter.Printf(' adding directory %s'#13#10, [AFileName]);
     AddDirectory(AFileName);
     Result := True;
   end
@@ -352,7 +352,7 @@ begin
     end;
 
     Result := True;
-    TDelphiRoutines.printf(' adding %s'#13#10, [AFileName]);
+    TConsolePrinter.Printf(' adding %s'#13#10, [AFileName]);
 
     if Assigned(LWads) then
       for LIndex := 0 to LWads.Count - 1 do

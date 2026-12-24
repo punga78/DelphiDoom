@@ -28,8 +28,9 @@ interface
 
 uses
   System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3,
-  DelphiDoom.MathCore.Float.Angles, DelphiDoom.Collision.Types, DelphiDoom.D3Game.ClipModel,
-  DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.Physics.Impact.Intf, DelphiDoom.D3Game.PlayerBody.Intf,
+  DelphiDoom.MathCore.Float.Angles, DelphiDoom.MathCore.Float.Rotation, DelphiDoom.Collision.Types,
+  DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.Physics.Impact.Intf,
+  DelphiDoom.D3Game.PlayerBody.Intf,
   DelphiDoom.D3Game.PlayerPhysicsOwner.Intf, DelphiDoom.D3Game.PlayerPhysics.Types;
 
 type
@@ -50,6 +51,7 @@ type
     FGravityNormal: TIdVec3;
     FClipModelAxis: TIdMat3;
     FInverseMass: Single;
+    FMass: Single;
     FContacts: TList<TContactInfo>;
     FHasMaster: Boolean;
     FMasterYaw: Single;
@@ -113,7 +115,6 @@ type
     procedure DropTimers;
     procedure MovePlayer(const AMsec: Integer);
     procedure ClearContacts;
-    function EvaluateContacts: Boolean;
     procedure LinkAt(const AOrigin: TIdVec3; const AAxis: TIdMat3);
   public
     /// <summary>
@@ -199,6 +200,17 @@ type
     procedure RestoreState;
     /// <summary>idPhysics_Player::Translate</summary>
     procedure Translate(const ATranslation: TIdVec3);
+    /// <summary>
+    ///   idPhysics_Player::Rotate: the origin turns with the rotation and the clip model is linked with its axis turned
+    ///   (idPush turns it back to axial)
+    /// </summary>
+    procedure Rotate(const ARotation: TIdRotation);
+    /// <summary>idPhysics_Player::EvaluateContacts: the contacts of the box with what is under it</summary>
+    function EvaluateContacts: Boolean;
+    /// <summary>idPhysics_Actor::GetMass (100 until SetMass)</summary>
+    function GetMass: Single;
+    /// <summary>idPhysics_Actor::IsPushable: not bound to a master</summary>
+    function IsPushable: Boolean;
     /// <summary>The yaw the master turned in the last evaluation (masterDeltaYaw)</summary>
     function GetMasterDeltaYaw: Single;
     { ID3Physics }
@@ -270,10 +282,14 @@ implementation
 
 uses
   System.SysUtils, DelphiDoom.IdLib.Math.Math, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds,
-  DelphiDoom.Decl.Material.Types, DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.Types;
+  DelphiDoom.Decl.Material.Types, DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Push.Intf;
 
 const
   SOutsideWorld = 'clip model outside world bounds for entity ''%s'' at (%s)';
+  // the velocity of SlideMove after a push: 1 - Clamp( 0, 1000, totalMass - 20 ) * ( 1 / 950 )
+  PUSH_MASS_LIMIT: Single = 1000.0;
+  PUSH_MASS_FREE: Single = 20.0;
+  PUSH_MASS_SCALE: Single = 1.0 / 950.0;
 
   // movement parameters
   PM_STOPSPEED: Single = 100.0;
@@ -327,7 +343,9 @@ begin
   FSettings := ASettings;
   FContacts := TList<TContactInfo>.Create;
   FClipModelAxis := TIdMat3.Identity;
-  FInverseMass := 1.0;
+  // idPhysics_Actor::idPhysics_Actor: mass 100 and its inverse (the port had 1 until SetMass)
+  FMass := 100.0;
+  FInverseMass := 1.0 / FMass;
   FCurrent := Default(TD3PlayerPState);
   FSaved := FCurrent;
   FCommand := Default(TD3PlayerMoveCmd);
@@ -454,6 +472,7 @@ var
   LTrace, LStepTrace, LDownTrace: TCollisionTrace;
   LNearGround, LStepped, LFixed, LSamePlane, LThirdPlane: Boolean;
   LNormal: TIdVec3;
+  LTotalMass: Single;
 begin
   if AGravity then
   begin
@@ -562,8 +581,25 @@ begin
       end;
     end;
 
-    // if we can push other entities and not blocked by the world: idPush is not ported, the branch is skipped
-    // (APush and trace.c.entityNum != ENTITYNUM_WORLD)
+    // if we can push other entities and not blocked by the world (a host without gameLocal.push pushes nothing: the
+    // branch is skipped, as before idPush was ported)
+    if APush and (LTrace.C.EntityNum <> D3_ENTITYNUM_WORLD) and Assigned(FHost.ClipTranslationalPush) then
+    begin
+      FBody.SetPosition(FCurrent.Origin, FBody.GetAxis);
+      // clip movement, only push idMoveables, don't push entities the player is standing on; apply impact to pushed
+      // objects
+      LTotalMass := FHost.ClipTranslationalPush(LTrace, D3_PUSHFL_CLIP or D3_PUSHFL_ONLYMOVEABLE or
+        D3_PUSHFL_NOGROUNDENTITIES or D3_PUSHFL_APPLYIMPULSE, LEnd, LEnd - FCurrent.Origin);
+      if LTotalMass > 0.0 then
+        // decrease velocity based on the total mass of the objects being pushed ?
+        FCurrent.Velocity := FCurrent.Velocity * (1.0 - TIdMath.ClampFloat(0.0, PUSH_MASS_LIMIT,
+          LTotalMass - PUSH_MASS_FREE) * PUSH_MASS_SCALE);
+      FCurrent.Origin := TD3ClipConvert.ToId(LTrace.EndPos);
+      LTimeLeft := LTimeLeft - LTimeLeft * LTrace.Fraction;
+      // if moved the entire distance
+      if LTrace.Fraction >= 1.0 then
+        Break;
+    end;
 
     if not LStepped then
       // let the entity know about the collision
@@ -1586,7 +1622,20 @@ end;
 procedure TD3PhysicsPlayer.SetMass(const AMass: Single);
 begin
   if AMass > 0 then
+  begin
+    FMass := AMass;
     FInverseMass := 1.0 / AMass;
+  end;
+end;
+
+function TD3PhysicsPlayer.GetMass: Single;
+begin
+  Result := FMass;
+end;
+
+function TD3PhysicsPlayer.IsPushable: Boolean;
+begin
+  Result := not FHasMaster;
 end;
 
 procedure TD3PhysicsPlayer.SetClipMask(const AMask: Integer);
@@ -1797,6 +1846,24 @@ begin
   FCurrent.LocalOrigin := FCurrent.LocalOrigin + ATranslation;
   FCurrent.Origin := FCurrent.Origin + ATranslation;
   LinkAt(FCurrent.Origin, FBody.GetAxis);
+end;
+
+procedure TD3PhysicsPlayer.Rotate(const ARotation: TIdRotation);
+var
+  LRotation: TIdRotation;
+  LMasterOrigin: TIdVec3;
+  LMasterAxis: TIdMat3;
+begin
+  LRotation := ARotation;
+  FCurrent.Origin := LRotation * FCurrent.Origin;
+  if FHasMaster and Assigned(FHost.GetMasterPosition) then
+  begin
+    FHost.GetMasterPosition(LMasterOrigin, LMasterAxis);
+    FCurrent.LocalOrigin := (FCurrent.Origin - LMasterOrigin) * LMasterAxis.Transpose;
+  end
+  else
+    FCurrent.LocalOrigin := FCurrent.Origin;
+  LinkAt(FCurrent.Origin, FBody.GetAxis * LRotation.ToMat3);
 end;
 
 function TD3PhysicsPlayer.GetMasterDeltaYaw: Single;

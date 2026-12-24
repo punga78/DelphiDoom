@@ -131,6 +131,9 @@ implementation
 uses
   DelphiDoom.Scanner.Text;
 
+const
+  SNoEvaluator = 'no evaluator';
+
 function Legacy_NRandom: integer;
 begin
   result := Legacy_NRandomSource();
@@ -186,7 +189,7 @@ end;
 function TLegacyParamList.Evaluator: IContextExpressionEvaluator;
 begin
   if fEvaluator = nil then
-    raise Exception.Create('no evaluator');
+    raise Exception.Create(SNoEvaluator);
   result := fEvaluator;
 end;
 

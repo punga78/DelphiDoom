@@ -183,9 +183,9 @@ begin
   end;
 
   if FDevice = MIDI_MAPPER then
-    TDelphiRoutines.printf(' Using midi mapper'#13#10)
+    TConsolePrinter.Printf(' Using midi mapper'#13#10)
   else
-    TDelphiRoutines.printf(' Using midi device %d'#13#10, [FDevice]);
+    TConsolePrinter.Printf(' Using midi device %d'#13#10, [FDevice]);
 
   LRc := midiStreamOpen(@FStream, @FDevice, 1, 0, 0, CALLBACK_NULL);
   if LRc <> MMSYSERR_NOERROR then

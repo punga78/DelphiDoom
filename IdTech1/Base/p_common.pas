@@ -9120,7 +9120,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  TDelphiRoutines.sprintf(LArr, '%s[%d]', [AActor.state.params.StrVal[0], AActor.state.params.IntVal[1]]);
+  TTextFormatter.Sprintf(LArr, '%s[%d]', [AActor.state.params.StrVal[0], AActor.state.params.IntVal[1]]);
   TMobjParamRoutines.P_SetMobjCustomParam(AActor, LArr, AActor.state.params.IntVal[2]);
 end;
 

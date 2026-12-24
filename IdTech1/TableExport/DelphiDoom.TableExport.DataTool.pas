@@ -26,13 +26,22 @@ type
     FSounds: IExportSoundSource;
     FActions: IExportActionCheck;
     FFiles: IExportDataFiles;
+    FEnums: IExportEnumNames;
     function FindUnnamedAction: Integer;
     function FindUnresolvedAction(out AResolved: string): Integer;
   public
     /// <summary>A tool of the tables of the engine</summary>
     /// <exception cref="EArgumentNilException">A parameter is nil</exception>
     constructor Create(const AThings: IExportThingSource; const AStates: IExportStateSource;
-      const ASounds: IExportSoundSource; const AActions: IExportActionCheck; const AFiles: IExportDataFiles);
+      const ASounds: IExportSoundSource; const AActions: IExportActionCheck; const AFiles: IExportDataFiles); overload;
+    /// <summary>
+    ///   A tool that writes the names of the enumerations of AEnums too, in the sections NAMES (issue #272,
+    ///   slice 7: the tables that the generator of the unit of the data reads); the check does not compare them
+    /// </summary>
+    /// <exception cref="EArgumentNilException">A parameter is nil</exception>
+    constructor Create(const AThings: IExportThingSource; const AStates: IExportStateSource;
+      const ASounds: IExportSoundSource; const AActions: IExportActionCheck; const AFiles: IExportDataFiles;
+      const AEnums: IExportEnumNames); overload;
     /// <summary>Writes the tables to the file; the answer says what was written</summary>
     function SaveTables(const AFileName: string): string;
     /// <summary>True if the tables are the ones of the file; otherwise ADifference says why</summary>
@@ -76,6 +85,16 @@ begin
   FFiles := AFiles;
 end;
 
+constructor TExportDataTool.Create(const AThings: IExportThingSource; const AStates: IExportStateSource;
+  const ASounds: IExportSoundSource; const AActions: IExportActionCheck; const AFiles: IExportDataFiles;
+  const AEnums: IExportEnumNames);
+begin
+  Create(AThings, AStates, ASounds, AActions, AFiles);
+  if not Assigned(AEnums) then
+    raise EArgumentNilException.Create('AEnums');
+  FEnums := AEnums;
+end;
+
 function TExportDataTool.FindUnnamedAction: Integer;
 var
   LState: TExportState;
@@ -116,7 +135,10 @@ var
   LState: TExportState;
   LFirst: Integer;
 begin
-  LWriter := TExportDataWriter.Create(FThings, FStates, FSounds);
+  if Assigned(FEnums) then
+    LWriter := TExportDataWriter.Create(FThings, FStates, FSounds, FEnums)
+  else
+    LWriter := TExportDataWriter.Create(FThings, FStates, FSounds);
   try
     FFiles.WriteText(AFileName, LWriter.Write);
   finally

@@ -28,6 +28,10 @@ uses
   spawn,
   DelphiDoom.Tests.Greed.SpawnScenarios;
 
+const
+  SDemandLoadLumpsNotInRow = 'DemandLoadMonster: the lumps are not in a row';
+  SSpawnGoldenUsage = 'SpawnGolden <golden file> [<file of the full descriptions>]';
+
 var
   Maps: array[1..6] of TSpawnMap;
   Demands: TArray<TSpawnRow>;
@@ -42,7 +46,7 @@ begin
     exit;
   for i := 1 to numcachedlumps - 1 do
     if cachedlumps[i] <> cachedlumps[0] + i then
-      raise Exception.Create('DemandLoadMonster: the lumps are not in a row');
+      raise Exception.Create(SDemandLoadLumpsNotInRow);
   n := Length(Demands);
   SetLength(Demands, n + 1);
   Demands[n] := TSpawnRow.Create(SPAWN_CALL_DEMAND, cachedlumps[0], numcachedlumps, 0, 0);
@@ -205,7 +209,7 @@ var
 begin
   try
     if ParamCount < 1 then
-      raise Exception.Create('SpawnGolden <golden file> [<file of the full descriptions>]');
+      raise Exception.Create(SSpawnGoldenUsage);
     for i := 1 to 6 do
       TSpawnScenarios.BuildMap(i, Maps[i]);
     for i := 0 to S_END - S_START do

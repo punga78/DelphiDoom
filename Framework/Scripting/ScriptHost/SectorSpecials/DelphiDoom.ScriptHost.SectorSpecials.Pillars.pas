@@ -19,8 +19,20 @@ type
   /// <summary>The pillars that a script can build or open</summary>
   TScriptPillarSpecials = class(TScriptSectorSpecialsBase)
   public
+    /// <summary>
+    ///   Closes a crushing pillar between the floor and the ceiling of the sectors tagged ATag, meeting at AHeight. True
+    ///   if the engine started something.
+    /// </summary>
     function BuildAndCrush(const ATag, ASpeed, AHeight: Integer): Boolean;
+    /// <summary>
+    ///   Closes a pillar between the floor and the ceiling of the sectors tagged ATag, meeting at AHeight. True if the
+    ///   engine started something.
+    /// </summary>
     function Build(const ATag, ASpeed, AHeight: Integer): Boolean;
+    /// <summary>
+    ///   Opens the pillars tagged ATag, moving the floor by AFloorDistance and the ceiling by ACeilingDistance. True if
+    ///   the engine started something.
+    /// </summary>
     function Open(const ATag, ASpeed, AFloorDistance, ACeilingDistance: Integer): Boolean;
   end;
 

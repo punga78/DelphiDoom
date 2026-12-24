@@ -61,7 +61,7 @@ uses
 
 procedure TEngineExportOutput.Print(const AText: string);
 begin
-  TDelphiRoutines.printf('%s', [AText]);
+  TConsolePrinter.Printf('%s', [AText]);
 end;
 
 function TEngineExportOutput.SaveFileName(const AName: string): string;

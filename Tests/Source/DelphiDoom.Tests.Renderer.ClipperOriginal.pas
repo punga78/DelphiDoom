@@ -679,6 +679,8 @@ uses
 //A.Y would be considered BELOW B.Y to correctly understand the comments.
 
 const
+  SPolyNodeRangeError = 'TPolyNode range error: %s';
+  SInt128DivideByZero = 'int128Div error: divide by zero';
   Horizontal: Double = -3.4e+38;
 
   Unassigned: Integer = -1;
@@ -709,7 +711,7 @@ resourcestring
 function TPolyNode.GetChild(Index: Integer): TPolyNode;
 begin
   if (Index < 0) or (Index >= FCount) then
-    raise Exception.Create('TPolyNode range error: ' + inttostr(Index));
+    raise Exception.CreateFmt(SPolyNodeRangeError, [inttostr(Index)]);
   Result := FChilds[Index];
 end;
 
@@ -1084,7 +1086,7 @@ var
   Negate: Boolean;
 begin
   if (Divisor.Lo = 0) and (Divisor.Hi = 0) then
-    raise Exception.create('int128Div error: divide by zero');
+    raise Exception.create(SInt128DivideByZero);
 
   Negate := (Divisor.Hi < 0) <> (Dividend.Hi < 0);
   if Dividend.Hi < 0 then

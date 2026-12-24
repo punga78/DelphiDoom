@@ -117,6 +117,9 @@ uses
   DelphiDoom.EngineSystem.ShutdownSequence, DelphiDoom.EngineSystem.FatalErrorHandler,
   DelphiDoom.Tests.EngineSystem.Legacy;
 
+const
+  SStepFailed = 'step failed';
+
 { TFakePlan }
 
 function TFakePlan.Steps(ACode: Integer): TArray<TShutdownStep>;
@@ -363,7 +366,7 @@ begin
   FPlan.Items[0] := TShutdownStep.Make('x',
     procedure
     begin
-      raise Exception.Create('step failed');
+      raise Exception.Create(SStepFailed);
     end);
   Assert.WillRaise(
     procedure

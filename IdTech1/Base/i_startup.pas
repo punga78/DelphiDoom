@@ -362,7 +362,7 @@ end;
 //==============================================================================
 class procedure TStartupConsoleRoutines.SUC_StartingNetwork(const AMessage: string);
 begin
-  TDelphiRoutines.printf(AMessage + #13#10);
+  TConsolePrinter.Printf(AMessage + #13#10);
   TStartupData.StartUpConsoleForm.NetMsgLabel.Caption := AMessage;
   TStartupData.StartUpConsoleForm.NetPanel.Visible := True;
 end;

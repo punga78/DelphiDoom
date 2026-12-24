@@ -42,7 +42,7 @@ begin
   if TDelphiRoutines.CharPos('.', AArgument) > 0 then
     filename := AArgument
   else
-    TDelphiRoutines.sprintf(filename, '%s.lmp', [AArgument]);
+    TTextFormatter.Sprintf(filename, '%s.lmp', [AArgument]);
   Result := filename;
 end;
 

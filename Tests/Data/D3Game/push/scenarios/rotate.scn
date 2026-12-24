@@ -1,0 +1,78 @@
+# idPush::ClipRotationalPush and RotateEntityToAxial (#255, 2026-12-23): a door (entity 0) turns 10 degrees about z
+pbounds 0 -2 0 64 2 96
+origin 0 0 0 0
+contents 0 1
+mask 0 1
+entity 1 player
+actorphys 1 1
+origin 1 32 24 0
+mass 1 100
+mask 1 1
+delta 1 0 15 0
+entity 2 moveable
+origin 2 48 -24 0
+mass 2 40
+mask 2 1
+# no angle: nothing
+rotate 0 1 0 0 0 1 0 0 0 1 0 0 0 0 0 1 0
+# the player is in the way: the reverse rotation hits the pusher at 0.4; the forward rotation is free; the actor physics
+# turns back to axial (its axis is still the identity: nothing to do)
+init
+touch 1
+rtrace 0.4 32 24 0 1 0 0 0 1 0 0 0 1 0 -1 0 12 30 20 0 0 0
+rtrace 1 0 0 0 1 0 0 0 1 0 0 0 1 0 0 0 0 0 0 0 -1 0
+rotate 0 0.9848077 0.17364818 0 -0.17364818 0.9848077 0 0 0 1 0 0 0 0 0 1 10
+pushed
+# the player rides on the door: always pushed, the view turns with the door
+ground 1 0 0
+touch 1
+rtrace 1 0 0 0 1 0 0 0 1 0 0 0 1 0 0 0 0 0 0 0 -1 0
+rotate 0 0.9848077 0.17364818 0 -0.17364818 0.9848077 0 0 0 1 0 0 0 0 0 1 10
+# riding, stopped at half the way, the pusher not in the way back
+touch 1
+rtrace 0.5 32 24 0 1 0 0 0 1 0 0 0 1 1 0 0 32 40 30 0 1000 0
+rtrace 1 0 0 0 1 0 0 0 1 0 0 0 1 0 0 0 0 0 0 0 -1 0
+rotate 0 0.9848077 0.17364818 0 -0.17364818 0.9848077 0 0 0 1 0 0 0 0 0 1 10
+# riding, stopped, and the pusher in the way back: blocked
+touch 1
+rtrace 0.5 32 24 0 1 0 0 0 1 0 0 0 1 1 0 0 32 40 30 0 1000 0
+rtrace 0.2 32 24 0 1 0 0 0 1 0 0 0 1 0 1 0 5 30 20 0 0 0
+rotate 0 0.9848077 0.17364818 0 -0.17364818 0.9848077 0 0 0 1 0 0 0 0 0 1 10
+ground 1 -1 0
+# a moveable pushed into a wall: blocked; with PUSHFL_CRUSH it is crushed
+touch 2
+rtrace 0.25 48 -24 0 1 0 0 0 1 0 0 0 1 0 1 0 8 40 -20 0 0 0
+rtrace 0.5 48 -24 0 1 0 0 0 1 0 0 0 1 0 -1 0 30 50 -30 0 1000 0
+rotate 0 0.9848077 0.17364818 0 -0.17364818 0.9848077 0 0 0 1 0 0 0 0 0 1 10
+touch 2
+rtrace 0.25 48 -24 0 1 0 0 0 1 0 0 0 1 0 1 0 8 40 -20 0 0 5
+rtrace 0.5 48 -24 0 1 0 0 0 1 0 0 0 1 0 -1 0 30 50 -30 0 1000 0
+rotate 8 0.9848077 0.17364818 0 -0.17364818 0.9848077 0 0 0 1 0 0 0 0 0 1 10
+# the player pushed off axial: its physics turns back with at most four rotations (the first full)
+axis 1 0.9848077 0.17364818 0 -0.17364818 0.9848077 0 0 0 1
+touch 1
+rtrace 0.4 32 24 0 1 0 0 0 1 0 0 0 1 0 -1 0 12 30 20 0 0 0
+rtrace 1 0 0 0 1 0 0 0 1 0 0 0 1 0 0 0 0 0 0 0 -1 0
+rtrace 1 31 25 0 1 0 0 0 1 0 0 0 1 0 0 0 0 0 0 0 -1 0
+rotate 0 0.9848077 0.17364818 0 -0.17364818 0.9848077 0 0 0 1 0 0 0 0 0 1 10
+# off axial again: the rotations back are stopped four times (partly, then not at all): blocked
+axis 1 0.9848077 0.17364818 0 -0.17364818 0.9848077 0 0 0 1
+touch 1
+rtrace 0.4 32 24 0 1 0 0 0 1 0 0 0 1 0 -1 0 12 30 20 0 0 0
+rtrace 1 0 0 0 1 0 0 0 1 0 0 0 1 0 0 0 0 0 0 0 -1 0
+rtrace 0.5 31 25 0 0.9961947 0.08715574 0 -0.08715574 0.9961947 0 0 0 1 1 0 0 3 33 26 0 1000 0
+rtrace 0 31 25 0 1 0 0 0 1 0 0 0 1 1 0 0 3 34 27 0 1000 0
+rtrace 0 31 25 0 1 0 0 0 1 0 0 0 1 1 0 0 3 35 28 0 1000 0
+rtrace 0 31 25 0 1 0 0 0 1 0 0 0 1 1 0 0 3 36 29 0 1000 0
+rotate 0 0.9848077 0.17364818 0 -0.17364818 0.9848077 0 0 0 1 0 0 0 0 0 1 10
+axis 1 1 0 0 0 1 0 0 0 1
+# PUSHFL_CLIP: the door is clipped first at 0.5
+touch 2
+rtrace 0.5 0 0 0 0.9961947 0.08715574 0 -0.08715574 0.9961947 0 0 0 1 0 1 0 0 60 2 0 1000 0
+rtrace 1 0 0 0 1 0 0 0 1 0 0 0 1 0 0 0 0 0 0 0 -1 0
+rotate 4 0.9848077 0.17364818 0 -0.17364818 0.9848077 0 0 0 1 0 0 0 0 0 1 10
+touch 2
+rtrace 0 0 0 0 1 0 0 0 1 0 0 0 1 0 1 0 0 60 2 0 1000 0
+rotate 4 0.9848077 0.17364818 0 -0.17364818 0.9848077 0 0 0 1 0 0 0 0 0 1 10
+pushed
+restore

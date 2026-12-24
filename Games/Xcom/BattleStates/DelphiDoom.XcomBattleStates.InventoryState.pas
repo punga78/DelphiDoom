@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBattleStates.InventoryState;
 
+{$I DelphiDoom.XcomBattleStates.inc}
+
 interface
 
 uses
@@ -53,6 +55,7 @@ type
     FGridColor: Byte;
     function SortedInventories: TArray<TXcomRuleInventory>;
     function ReadStyle: TXcomInventoryStyle;
+    // stile-ok: S10 signature imposed by the translate callback of TXcomInventory
     function Translate(AId: string): string;
     procedure AddButton(AButton: TXcomBattlescapeButton; const AId: string);
     procedure SetupButton(AButton: TXcomBattlescapeButton; const AHandler: TXcomActionHandler;
@@ -67,9 +70,6 @@ type
     procedure UpdateTemplateButtons(AVisible: Boolean);
     /// <summary>_clearInventory: everything but the fixed weapons goes to the ground</summary>
     procedure ClearInventory(const AUnit: TXcomBattleUnit; const AGroundTile: TXcomTile);
-    /// <summary>Inventory::overlapItems</summary>
-    function OverlapItems(const AUnit: TXcomBattleUnit; const AItem: TXcomBattleItem;
-      const ASlot: TXcomRuleInventory; AX, AY: Integer): Boolean;
     procedure RefreshAfterChange;
     // handlers
     procedure BtnOkClick(AAction: TXcomAction);
@@ -122,7 +122,8 @@ uses
   System.Generics.Defaults, DelphiDoom.XcomSurface.SurfaceSet,
   DelphiDoom.XcomSurface.Shade, DelphiDoom.XcomEngine.RuleInterface, DelphiDoom.XcomUi.Types,
   DelphiDoom.XcomMod.MapBlock, DelphiDoom.XcomMod.RuleItem, DelphiDoom.XcomSave.Soldier,
-  DelphiDoom.XcomBattle.Types, DelphiDoom.XcomBattle.ItemEquipper;
+  DelphiDoom.XcomBattle.Types, DelphiDoom.XcomBattle.ItemEquipper,
+  DelphiDoom.XcomBattle.InventoryRules;
 
 const
   HAND_PIXELS_W = INV_HAND_WIDTH * INV_SLOT_WIDTH;
@@ -330,24 +331,6 @@ begin
   end;
 end;
 
-function TXcomInventoryState.OverlapItems(const AUnit: TXcomBattleUnit; const AItem: TXcomBattleItem;
-  const ASlot: TXcomRuleInventory; AX, AY: Integer): Boolean;
-var
-  LItem: TXcomBattleItem;
-begin
-  Result := False;
-  if ASlot.InventoryType <> INV_GROUND then
-  begin
-    for LItem in AUnit.Inventory do
-      if (LItem.Slot = ASlot) and LItem.OccupiesSlot(AX, AY, AItem) then
-        Exit(True);
-  end
-  else if Assigned(AUnit.Tile) then
-    for LItem in AUnit.Tile.Inventory do
-      if LItem.OccupiesSlot(AX, AY, AItem) then
-        Exit(True);
-end;
-
 procedure TXcomInventoryState.RefreshAfterChange;
 begin
   // refresh ui
@@ -451,7 +434,7 @@ begin
           Continue;
         // if the template item would overlap with an existing item (i.e. a fixed weapon that didn't get cleared
         // in ClearInventory above), skip it; don't display 'item not found' warning message
-        if OverlapItems(LUnit, LGroundItem, LSlot, LTemplateItem.SlotX, LTemplateItem.SlotY) then
+        if TXcomInventoryRules.OverlapItems(LUnit, LGroundItem, LSlot, LTemplateItem.SlotX, LTemplateItem.SlotY) then
         begin
           LFound := True;
           Break;
@@ -591,6 +574,7 @@ begin
   end;
 end;
 
+// stile-ok: S10 signature imposed by the translate callback of TXcomInventory
 function TXcomInventoryState.Translate(AId: string): string;
 begin
   Result := Tr(AId).Text;

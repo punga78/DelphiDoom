@@ -47,6 +47,10 @@ type
     function ReadVectors(const AData: TBytes; ATwo: Integer): Integer;
     procedure WriteBlocks(const AData: TBytes; AInput, AFour: Integer);
   public
+    /// <summary>
+    ///   Creates an empty codebook for one display mode. Raises ERoqInvalidDataException if the mode is gray and AGray
+    ///   does not have 256 entries; the converter is then not freed.
+    /// </summary>
     /// <param name="AConverter">The colors of the 32 bit and 16 bit pixels (not owned)</param>
     /// <param name="AGray">
     ///   The 256 gray levels for <c>rpfGray8</c> (<c>cinTable.gray</c>, which the original never fills

@@ -79,6 +79,7 @@ implementation
 uses
   DelphiDoom.Engine.Parity.Hooks,
   d_delphi,
+  DelphiDoom.Text.FileWriter,
   d_event,
   d_main,
   d_player,
@@ -146,7 +147,7 @@ end;
 procedure TEngineNetServices.Trace(const AText: string);
 begin
   if TMainRoutines.devparm and (Assigned(TIoRoutines.debugfile)) then
-    TDelphiRoutines.fprintf(TIoRoutines.debugfile, '%s', [AText]);
+    TTextFileWriter.Fprintf(TIoRoutines.debugfile, '%s', [AText]);
 end;
 
 // Called while the game waits for the other players: the key ESC aborts

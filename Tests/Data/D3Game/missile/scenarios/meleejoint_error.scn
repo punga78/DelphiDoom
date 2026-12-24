@@ -1,0 +1,9 @@
+# Event_MeleeAttackToJoint with a joint the model has not: an error of the game (#255, T8)
+seed 5
+time 1000
+name zombie
+origin 0 0 0
+bounds -16 -16 0 16 16 72
+aieye 0 0 64
+def melee_right damage 15
+meleejoint nothing melee_right

@@ -563,7 +563,7 @@ var
 begin
   if AParm = '' then
   begin
-    TDelphiRoutines.printf('Current setting: usemmx = %s.'#13#10, [TMiscState.truefalseStrings[TSystemRoutines.usemmx]]);
+    TConsolePrinter.Printf('Current setting: usemmx = %s.'#13#10, [TMiscState.truefalseStrings[TSystemRoutines.usemmx]]);
     Exit;
   end;
 
@@ -589,13 +589,13 @@ end;
 //==============================================================================
 class procedure TSystemRoutines.I_Init;
 begin
-  TDelphiRoutines.printf('I_DetectOS: Detecting operating system.'#13#10);
+  TConsolePrinter.Printf('I_DetectOS: Detecting operating system.'#13#10);
   I_DetectOS;
-  TDelphiRoutines.printf('I_InitSound: Initializing the sound output.'#13#10);
+  TConsolePrinter.Printf('I_InitSound: Initializing the sound output.'#13#10);
   TSoundRoutines.S_InitSoundDevice;
-  TDelphiRoutines.printf('I_InitMusic: Initializing music.'#13#10);
+  TConsolePrinter.Printf('I_InitMusic: Initializing music.'#13#10);
   TSoundRoutines.S_InitMusicDevice;
-  TDelphiRoutines.printf('I_InitInput: Initializing Input Devices.'#13#10);
+  TConsolePrinter.Printf('I_InitInput: Initializing Input Devices.'#13#10);
   if not Assigned(TSystemData.system_input) then
     I_Error('I_InitInput(): the input was not configured');
   try
@@ -679,7 +679,7 @@ begin
   if TSystemRoutines.in_i_error then
     Exit;
 
-  TDelphiRoutines.sprintf(LMessage, AError, AArgs);
+  TTextFormatter.Sprintf(LMessage, AError, AArgs);
 
   // the order of the steps is TFatalErrorHandler of IdTech1\EngineSystem; without it (an error before
   // ComposeEngine) the message goes to the output and the game stops
@@ -688,7 +688,7 @@ begin
   else
   begin
     TSystemRoutines.in_i_error := true;
-    TDelphiRoutines.printf('I_Error: ' + LMessage + #13#10);
+    TConsolePrinter.Printf('I_Error: ' + LMessage + #13#10);
     I_Destroy(1);
   end;
 end;
@@ -735,7 +735,7 @@ class procedure TSystemRoutines.I_Warning(const AWarning: string; const AArgs: a
 var
   LMessage: string;
 begin
-  TDelphiRoutines.sprintf(LMessage, AWarning, AArgs);
+  TTextFormatter.Sprintf(LMessage, AWarning, AArgs);
   I_Warning(LMessage);
 end;
 
@@ -749,7 +749,7 @@ begin
   if Assigned(TSystemData.engine_log) then
     TSystemData.engine_log.Warning(AWarning)
   else
-    TDelphiRoutines.printf('I_Warning: ' + AWarning);
+    TConsolePrinter.Printf('I_Warning: ' + AWarning);
 end;
 
 //==============================================================================
@@ -932,7 +932,7 @@ begin
   end;
   win_vista_or_newer := LDescription.IsVistaOrNewer;
   for LIndex := 0 to Length(LDescription.Lines) - 1 do
-    TDelphiRoutines.printf('%s'#13#10, [LDescription.Lines[LIndex]]);
+    TConsolePrinter.Printf('%s'#13#10, [LDescription.Lines[LIndex]]);
 end;
 
 //==============================================================================
@@ -958,7 +958,7 @@ begin
   TSystemData.numcpus := LProfile.ProcessorCount;
   TSystemRoutines.usemultithread := LProfile.UseMultithread;
   for LIndex := 0 to Length(LProfile.Lines) - 1 do
-    TDelphiRoutines.printf('%s', [LProfile.Lines[LIndex]]);
+    TConsolePrinter.Printf('%s', [LProfile.Lines[LIndex]]);
 end;
 
 //==============================================================================

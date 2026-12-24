@@ -145,7 +145,7 @@ begin
         if FFormats.Decode(LExtension, ReadAll(LStream), LImage) then
         begin
           if not ASilent then
-            TDelphiRoutines.printf('  Found external texture %s'#13#10, [LName]);
+            TConsolePrinter.Printf('  Found external texture %s'#13#10, [LName]);
           Exit(LImage);
         end;
         LImage.Free;

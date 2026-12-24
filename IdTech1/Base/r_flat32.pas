@@ -39,7 +39,7 @@ uses
   r_flatinfo;
 
 type
-  flatrenderinfo32_t = record
+  flatrenderinfo32_t = record // stile-ok: S06 nome storico
     ds_source32: PLongWordArray;
     ds_lightlevel: fixed_t;
     ds_y, ds_x1, ds_x2: integer;
@@ -69,10 +69,10 @@ type
   ///   The drawing routines of this unit as static methods with the text and the names of the old procedures. They
   ///   stay in the unit of the registers they read: a routine in another unit is compiled worse (Tools\Verifica\247)
   /// </summary>
-  TRendererFlat32Drawers = class sealed
+  TRendererFlat32Drawers = class sealed // stile-ok: S05 i record storici della cache stanno accanto ai disegnatori che li leggono
   public
     /// <summary>
-    ///   Draws one horizontal span of a flat on the 32 bit screen from a parameter record (fi, Pflatrenderinfo32_t:
+    ///   Draws one horizontal span of a flat on the 32 bit screen from a parameter record (AFi, Pflatrenderinfo32_t:
     ///   source, row, x1 and x2, texture fractions and steps, light level, fog), used by the flat worker threads.
     ///   With a light level of 0 or more it uses the precalculated light tables, otherwise the inverse colormap.
     /// </summary>
@@ -81,7 +81,7 @@ type
 
 type
   Pflatthreadparams32_t = ^flatthreadparams32_t;
-  flatthreadparams32_t = record
+  flatthreadparams32_t = record // stile-ok: S06 nome storico
     start, stop: integer;
     next: Pflatthreadparams32_t;
   end;
@@ -99,6 +99,7 @@ type
     class procedure R_GrowFlatsCache32; static;
     class function _flat_thread_worker32(AParms: Pflatthreadparams32_t): integer; stdcall; static;
     class function _flat3D_thread_worker32(AParms: Pflatthreadparams32_t): integer; stdcall; static;
+    class function R_FlatRowsWorker32(AParms: Pointer): integer; stdcall; static;
   public
     //==============================================================================
     //
@@ -142,6 +143,17 @@ type
     //==============================================================================
     /// <summary>Draws the cached 32 bit spans of the 3D floors with the worker threads.</summary>
     class procedure R_RenderMultiThreadFFloors32; static;
+    //==============================================================================
+    //
+    // R_RenderRowsParallelFlats32
+    //
+    //==============================================================================
+    /// <summary>
+    ///   Draws the cached 32 bit spans with AThreadCount threads of MT_Iterate and empties the cache (issue #269):
+    ///   a thread draws the spans of the rows y mod AThreadCount = its index, in the order of the cache, so a
+    ///   pixel that two planes share gets them in the order R_DrawPlanes stored them, as in the single thread frame
+    /// </summary>
+    class procedure R_RenderRowsParallelFlats32(const AThreadCount: integer); static;
   end;
 
 implementation
@@ -150,6 +162,7 @@ uses
   i_system,
   i_threads,
   mt_utils,
+  DelphiDoom.Threading.Types,
   r_draw,
   r_main,
   r_precalc,
@@ -904,4 +917,37 @@ begin
   end
 end;
 
+//==============================================================================
+//
+// R_FlatRowsWorker32
+//
+//==============================================================================
+class function TRendererFlats32.R_FlatRowsWorker32(AParms: Pointer): integer; stdcall;
+var
+  LIterator: PWorkerIterator;
+  LItem: Pflatrenderinfo32_t;
+  LIndex: integer;
+begin
+  LIterator := PWorkerIterator(AParms);
+  for LIndex := 0 to TRendererFlats32Data.flatcachesize32 - 1 do
+  begin
+    LItem := @TRendererFlats32Data.flatcache32[LIndex];
+    if LItem.ds_y mod LIterator.Count = LIterator.Index then
+      LItem.func(LItem);
+  end;
+  Result := 0;
+end;
+
+//==============================================================================
+//
+// R_RenderRowsParallelFlats32
+//
+//==============================================================================
+class procedure TRendererFlats32.R_RenderRowsParallelFlats32(const AThreadCount: integer);
+begin
+  if TRendererFlats32Data.flatcachesize32 = 0 then
+    exit;
+  TWorkerRoutines.MT_Iterate(@R_FlatRowsWorker32, nil, AThreadCount);
+  TRendererFlats32Data.flatcachesize32 := 0;
+end;
 end.

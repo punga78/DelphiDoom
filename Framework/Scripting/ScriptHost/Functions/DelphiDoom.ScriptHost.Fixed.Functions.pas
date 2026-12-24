@@ -40,6 +40,9 @@ type
   strict private
     FRoutines: TScriptFixedRoutines;
   public
+    /// <summary>
+    ///   Keeps the addresses of the routines; they are not checked for nil.
+    /// </summary>
     /// <param name="ARoutines">What the interpreter calls for every function</param>
     constructor Create(const ARoutines: TScriptFixedRoutines);
     /// <summary>

@@ -50,6 +50,10 @@ type
     FUnitNames: TStringList;
     FServices: IScriptHostServices;
   public
+    /// <summary>
+    ///   Creates the Pascal Script compiler with its preprocessor, resolving units and external functions through
+    ///   AServices. The slot of the active compiler is taken here.
+    /// </summary>
     /// <exception cref="EScriptHostException">If another compiler is active: there can be only one</exception>
     constructor CreateDoomCompiler(const AServices: IScriptHostServices); virtual;
     /// <summary>

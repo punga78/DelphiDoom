@@ -47,6 +47,10 @@ type
     procedure BlitVector(const AVectors: TArray<Cardinal>; AVector, ASide, ADestination: Integer);
     procedure MoveBlock(ASide, ADestination, ADisplacement: Integer);
   public
+    /// <summary>
+    ///   Allocates the two frames of the video. Raises ERoqInvalidDataException if a side is not a positive multiple of
+    ///   16.
+    /// </summary>
     /// <param name="AWidth">Pixels per row; a multiple of 16</param>
     /// <param name="AHeight">Rows; a multiple of 16</param>
     /// <param name="ACodebook">The vectors; they stay the property of the caller</param>

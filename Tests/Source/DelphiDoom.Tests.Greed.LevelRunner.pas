@@ -218,6 +218,9 @@ implementation
 uses
   DelphiDoom.Greed.World, DelphiDoom.Greed.Game.Constants;
 
+const
+  SNetOpenDoor = 'NetOpenDoor';
+
 { TFakeLevelGame }
 
 constructor TFakeLevelGame.Create(AState: TGreedGameState; ATrace: TLevelTrace);
@@ -476,7 +479,7 @@ end;
 
 procedure TFakeLevelGame.NetOpenDoor(AX, AY: TGreedFixed);
 begin
-  raise Exception.Create('NetOpenDoor');
+  raise Exception.Create(SNetOpenDoor);
 end;
 
 procedure TFakeLevelGame.SetGameEpisode(AEpisode: Integer);

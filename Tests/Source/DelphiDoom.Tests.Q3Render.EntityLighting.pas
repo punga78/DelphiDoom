@@ -61,8 +61,14 @@ type
     constructor Create;
     destructor Destroy; override;
     procedure Call(const AName: string; const AArguments: array of TQ3GlArg);
+    function ReadDepth(AX, AY: Integer): Single;
     property Colors: TList<TBytes> read FColors;
   end;
+
+function TColorSink.ReadDepth(AX, AY: Integer): Single;
+begin
+  Result := 1;
+end;
 
 constructor TColorSink.Create;
 begin

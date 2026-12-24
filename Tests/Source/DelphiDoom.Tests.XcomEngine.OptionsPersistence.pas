@@ -126,6 +126,8 @@ type
 implementation
 
 const
+  SNoFile = 'no file %s';
+  SDiskFullWhileWriting = 'disk full while writing %s';
   USER_FILE = 'user\options.cfg';
 
 { TPersistFiles }
@@ -165,7 +167,7 @@ end;
 function TPersistFiles.ReadAll(const APath: string): TBytes;
 begin
   if not FFiles.TryGetValue(LowerCase(APath), Result) then
-    raise EXcomEngineException.Create('no file ' + APath);
+    raise EXcomEngineException.CreateFmt(SNoFile, [APath]);
 end;
 
 procedure TPersistFiles.WriteAll(const APath: string; const ABytes: TBytes);
@@ -173,7 +175,7 @@ begin
   if (FailSuffix <> '') and LowerCase(APath).EndsWith(LowerCase(FailSuffix)) then
   begin
     FFiles.AddOrSetValue(LowerCase(APath), Copy(ABytes, 0, Length(ABytes) div 2));
-    raise EXcomEngineException.Create('disk full while writing ' + APath);
+    raise EXcomEngineException.CreateFmt(SDiskFullWhileWriting, [APath]);
   end;
   FFiles.AddOrSetValue(LowerCase(APath), ABytes);
 end;

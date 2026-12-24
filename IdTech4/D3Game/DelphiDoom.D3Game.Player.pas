@@ -78,6 +78,7 @@ type
     FDamageInflictor: TD3Entity;
     FDamageAttacker: TD3Entity;
     FCombatModel: TD3CombatModel;
+    FLastSavingThrowTime: Integer;
     procedure SpawnAnimation;
     procedure RestorePersistantItems;
     procedure UpdateAnimation;
@@ -133,6 +134,15 @@ type
     /// </summary>
     procedure Damage(const AInflictor, AAttacker: TD3Entity; const ADir: TIdVec3; const ADamageDefName: AnsiString;
       const AScale: Single; const ALocation: Integer); override;
+    /// <summary>
+    ///   idPlayer::CalcDamagePoints( inflictor, attacker, damageDef, 1.0f, INVALID_JOINT ) of the saving throw of
+    ///   idAI::AttackMelee: the health and the armor the damage would take; the attacker is told
+    ///   (<c>DamageFeedback</c>) as in the original. Before the spawn, the <c>damage</c> of the def and no armor.
+    /// </summary>
+    procedure CalcDamagePoints(const AInflictor, AAttacker: TD3Entity; const ADamageDef: TIdDict; out AHealth,
+      AArmor: Integer);
+    /// <summary>idPlayer::lastSavingThrowTime: the time of the last "free miss" of a melee (0 at the spawn)</summary>
+    property LastSavingThrowTime: Integer read FLastSavingThrowTime write FLastSavingThrowTime;
     /// <summary>idPlayer::EnterCinematic (reduced): the player hides</summary>
     procedure EnterCinematic;
     /// <summary>idPlayer::ExitCinematic (reduced): the player shows again</summary>
@@ -750,6 +760,33 @@ begin
   FDamageAttacker := AAttacker;
   try
     FDamage.Damage(LInput);
+  finally
+    FDamageInflictor := nil;
+    FDamageAttacker := nil;
+  end;
+end;
+
+procedure TD3Player.CalcDamagePoints(const AInflictor, AAttacker: TD3Entity; const ADamageDef: TIdDict;
+  out AHealth, AArmor: Integer);
+var
+  LInput: TD3PlayerDamageInput;
+begin
+  AArmor := 0;
+  if not Assigned(FDamage) then
+  begin
+    AHealth := ADamageDef.GetInt('damage', '20');
+    Exit;
+  end;
+  LInput := Default(TD3PlayerDamageInput);
+  LInput.Inflictor := DamageParty(AInflictor);
+  LInput.Attacker := DamageParty(AAttacker);
+  LInput.DamageScale := 1;
+  LInput.Location := D3_INVALID_JOINT;
+  // the attacker of DamageFeedback, as in Damage
+  FDamageInflictor := AInflictor;
+  FDamageAttacker := AAttacker;
+  try
+    FDamage.CalcDamagePoints(LInput, ADamageDef, AHealth, AArmor);
   finally
     FDamageInflictor := nil;
     FDamageAttacker := nil;

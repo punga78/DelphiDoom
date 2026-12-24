@@ -42,6 +42,9 @@ type
     FVq8: TArray<Cardinal>;
     FLoaded: Boolean;
   public
+    /// <summary>
+    ///   Creates an empty codebook: Loaded stays False until a chunk is decoded.
+    /// </summary>
     /// <param name="AConverter">Gives the colors; it stays the property of the caller</param>
     constructor Create(const AConverter: TRoqYuvConverter);
     /// <summary>Decodes a chunk of ROQ_CODEBOOK: AFlags is the number of 2x2 vectors (high byte, 0 = 256) and 4x4 vectors (low byte)</summary>

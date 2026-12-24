@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Q3Player.FloatMath;
 
+{$I DelphiDoom.Models.inc}
+
 {$Q-}
 {$R-}
 
@@ -30,6 +32,15 @@ type
   ///   precision, so each step is stored in a Single. Overflow is not checked (as in C).
   /// </summary>
   TQ3FloatMath = class
+  strict private
+    class var
+      // 65536 / 360.0 as the C compiler folds it: the double nearest to the quotient
+      FAngleToUnits: Double;
+      // (360.0 / 65536) is exact in a double
+      FUnitsToAngle: Double;
+      // (M_PI * 2 / 360) with M_PI a float constant: the float operations in order
+      FDegreesToRadians: Single;
+    class constructor Create;
   public
     /// <summary>(int)x of C: a value that does not fit gives $80000000 (the x86 "integer indefinite")</summary>
     class function ToInt(const AValue: Double): Integer; static;
@@ -69,13 +80,14 @@ begin
   Result := LValue.Value;
 end;
 
-var
-  // 65536 / 360.0 as the C compiler folds it: the double nearest to the quotient
-  GAngleToUnits: Double;
-  // (360.0 / 65536) is exact in a double
-  GUnitsToAngle: Double;
-  // (M_PI * 2 / 360) with M_PI a float constant: the float operations in order
-  GDegreesToRadians: Single;
+class constructor TQ3FloatMath.Create;
+begin
+  FAngleToUnits := DoubleFromBits($4066C16C16C16C17);
+  FUnitsToAngle := 360.0 / 65536;
+  FDegreesToRadians := Single(3.14159265358979323846);
+  FDegreesToRadians := FDegreesToRadians * 2;
+  FDegreesToRadians := FDegreesToRadians / 360;
+end;
 
 class function TQ3FloatMath.ToInt(const AValue: Double): Integer;
 begin
@@ -91,9 +103,9 @@ var
   LUnits: Integer;
 begin
   LScaled := Double(AAngle);
-  LScaled := LScaled * GAngleToUnits;
+  LScaled := LScaled * FAngleToUnits;
   LUnits := ToInt(LScaled) and 65535;
-  LScaled := GUnitsToAngle * LUnits;
+  LScaled := FUnitsToAngle * LUnits;
   Result := Single(LScaled);
 end;
 
@@ -128,13 +140,13 @@ var
   LRight: TIdVec3;
 begin
   // AngleVectors
-  LAngle := AAngles.Y * GDegreesToRadians;
+  LAngle := AAngles.Y * FDegreesToRadians;
   LSinYaw := Single(Sin(Double(LAngle)));
   LCosYaw := Single(Cos(Double(LAngle)));
-  LAngle := AAngles.X * GDegreesToRadians;
+  LAngle := AAngles.X * FDegreesToRadians;
   LSinPitch := Single(Sin(Double(LAngle)));
   LCosPitch := Single(Cos(Double(LAngle)));
-  LAngle := AAngles.Z * GDegreesToRadians;
+  LAngle := AAngles.Z * FDegreesToRadians;
   LSinRoll := Single(Sin(Double(LAngle)));
   LCosRoll := Single(Cos(Double(LAngle)));
 
@@ -207,12 +219,5 @@ begin
   LX := LX + LY;
   Result := LX + LZ;
 end;
-
-initialization
-  GAngleToUnits := DoubleFromBits($4066C16C16C16C17);
-  GUnitsToAngle := 360.0 / 65536;
-  GDegreesToRadians := Single(3.14159265358979323846);
-  GDegreesToRadians := GDegreesToRadians * 2;
-  GDegreesToRadians := GDegreesToRadians / 360;
 
 end.

@@ -27,7 +27,8 @@ uses
   DelphiDoom.D3Game.Composition, DelphiDoom.Doom3.Types, DelphiDoom.Doom3.CVars, DelphiDoom.Doom3.Files,
   DelphiDoom.Doom3.EngineLog, DelphiDoom.Doom3.EngineLinks, DelphiDoom.Doom3.EngineSteps,
   DelphiDoom.Doom3.ProcessSystem, DelphiDoom.Doom3.HeadlessStubs, DelphiDoom.Doom3.DeclSubsystem,
-  DelphiDoom.Doom3.EngineSound, DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.Decl.Intf;
+  DelphiDoom.Doom3.EngineSound, DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.Decl.Intf,
+  DelphiDoom.D3Host.Intf, DelphiDoom.D3Host.InputFeed.Intf, DelphiDoom.D3Host.SystemInput;
 
 type
   /// <summary>
@@ -59,6 +60,10 @@ type
     // not counted: the steps, the sound and the life cycle keep it alive
     FDeclarations: TD3DeclSubsystem;
     FInitialized: Boolean;
+    // the input of the system on the injected source (nil: no devices, no events)
+    FInput: TD3SystemInput;
+    FInputDevices: ID3InputDevices;
+    FEventSource: ID3EventSource;
     procedure BuildCommon(const AEnvironment: TD3EngineEnvironment; const AFiles: TD3EngineFiles;
       const ACVars: TD3EngineCVars; const ASystem: TD3ProcessSystem; const AStubs: TD3HeadlessStubs);
     procedure BuildInput(const ACVars: TD3EngineCVars; const AStubs: TD3HeadlessStubs);
@@ -67,8 +72,13 @@ type
     function GetGame: TD3GameComposition;
     function GetDeclManager: IDeclManager;
   public
-    /// <summary>Builds every object of the engine; nothing is started</summary>
-    constructor Create(const AEnvironment: TD3EngineEnvironment);
+    /// <summary>
+    ///   Builds every object of the engine; nothing is started. With a source of input events (<c>AInput</c>: a file
+    ///   of recorded events, a window) the keyboard and the mouse reach the event loop (the bindings) and the usercmd
+    ///   generator, whose commands the player reads; without one (nil) there are no events and the player reads the
+    ///   synthetic usercmds of <c>testUsercmd</c>.
+    /// </summary>
+    constructor Create(const AEnvironment: TD3EngineEnvironment; const AInput: ID3InputFeed = nil);
     destructor Destroy; override;
     /// <summary>
     ///   <c>idCommonLocal::Init</c> with the arguments without the program name (<c>+set</c>, <c>+map</c>...). The
@@ -85,26 +95,31 @@ type
     property Common: TD3CommonHost read FCommon;
     /// <summary>The game (nil before <c>Init</c> and after <c>Shutdown</c>)</summary>
     property Game: TD3GameComposition read GetGame;
-    /// <summary>The sound system on the null device</summary>
+    /// <summary>The sound system, its cache and its devices</summary>
     property Sound: TD3EngineSound read FSound;
     /// <summary>The file system of the game (pk4 and folders), for the guis of the summary</summary>
     property Files: IIdLibFileSystem read FFiles;
     /// <summary>The manager of the declarations (raises before Init), for the guis of the summary</summary>
     property DeclManager: IDeclManager read GetDeclManager;
+    /// <summary>The input of the system (nil without a source of events)</summary>
+    property Input: TD3SystemInput read FInput;
+    /// <summary>The keys and their bindings</summary>
+    property Keys: TD3KeyInput read FKeys;
   end;
 
 implementation
 
 uses
   DelphiDoom.IdLib.Core.Intf,
-  DelphiDoom.D3Host.Intf, DelphiDoom.D3Host.Factory, DelphiDoom.D3Host.UsercmdGen,
-  DelphiDoom.D3Host.Lifecycle.Intf, DelphiDoom.Doom3.ConsoleSubsystem, DelphiDoom.Doom3.HostControls;
+  DelphiDoom.D3Host.Factory, DelphiDoom.D3Host.UsercmdGen,
+  DelphiDoom.D3Host.Lifecycle.Intf, DelphiDoom.Doom3.ConsoleSubsystem, DelphiDoom.Doom3.HostControls,
+  DelphiDoom.Doom3.SessionUsercmds;
 
 const
   SGameName = 'DOOM 3';
   SVersion = 'DOOM 3 headless (DelphiDoom)';
 
-constructor TD3Engine.Create(const AEnvironment: TD3EngineEnvironment);
+constructor TD3Engine.Create(const AEnvironment: TD3EngineEnvironment; const AInput: ID3InputFeed);
 var
   LFiles: TD3EngineFiles;
   LFilesRef: IIdLibFileSystem;
@@ -130,7 +145,15 @@ begin
   LCVarsRef := LCVars;
   LStubs := TD3HeadlessStubs.Create;
   LStubsRef := LStubs;
-  LSystem := TD3ProcessSystem.Create(AEnvironment.Clock, AEnvironment.Output);
+  FInputDevices := LStubs;
+  FEventSource := LStubs;
+  if Assigned(AInput) then
+  begin
+    FInput := TD3SystemInput.Create(AInput);
+    FInputDevices := FInput;
+    FEventSource := FInput;
+  end;
+  LSystem := TD3ProcessSystem.Create(AEnvironment.Clock, AEnvironment.Output, FInput);
   LSystemRef := LSystem;
   FLinks := TD3EngineLinks.Create;
   FLinksRef := FLinks;
@@ -141,8 +164,10 @@ begin
   LDeclarations := TD3DeclSubsystem.Create(LFiles, FLog);
   LDeclarationsRef := LDeclarations;
   FDeclarations := LDeclarations;
-  FSound := TD3EngineSound.Create(LFiles, LDeclarations, FLog);
+  FSound := TD3EngineSound.Create(LFiles, LDeclarations, FLog, AEnvironment.Sound, AEnvironment.SoundDevice);
   FSoundRef := FSound as IInterface;
+  // the sound shaders load their samples into the cache of the sound when they are read
+  LDeclarations.UseSampleCatalog(FSound.SampleCatalog, FSound.FileProbe);
   FSteps := TD3EngineSteps.Create(LCVars, FConsole.CVars, FConsole.Commands, LFilesRef, LDeclarations, FLinks,
     FLog, AnsiString(AEnvironment.BasePath), AnsiString(AEnvironment.SavePath), FSound);
   FStepsRef := FSteps;
@@ -152,6 +177,12 @@ begin
 
   BuildLifecycle(LFiles, LCVars, LSystem, LStubs, LDeclarations);
   FLinks.Attach(FLifecycle, FKeys, FSession);
+  FLinks.SetUsercmd(FUsercmdRef);
+  if Assigned(FInput) then
+  begin
+    FInput.Attach(FCommon.State, FCommon.Printer);
+    FSteps.UseUsercmds(TD3SessionUsercmds.Create(FUsercmdRef, LCVars));
+  end;
 end;
 
 procedure TD3Engine.BuildCommon(const AEnvironment: TD3EngineEnvironment; const AFiles: TD3EngineFiles;
@@ -171,7 +202,7 @@ begin
   LServices.Lifecycle := FLinks;
   LServices.Buffer := FConsole.Buffer;
   LServices.Keys := FLinks;
-  LServices.Events := AStubs;
+  LServices.Events := FEventSource;
   LServices.Journal := ACVars;
   FCommon := TD3HostFactory.CreateCommon(LServices);
   FLog.Attach(FCommon.Printer, FCommon.Diagnostics);
@@ -183,7 +214,7 @@ var
 begin
   FKeys := TD3KeyInput.Create(FConsole.Commands, FConsole.Buffer, FCommon.Printer, AStubs, ACVars);
   FKeysRef := FKeys as IInterface;
-  LUsercmd := TD3UsercmdGen.Create(FCommon.State, ACVars, FKeys, AStubs, AStubs, FCommon.Errors, AStubs);
+  LUsercmd := TD3UsercmdGen.Create(FCommon.State, ACVars, FKeys, FInputDevices, AStubs, FCommon.Errors, AStubs);
   FUsercmdRef := LUsercmd;
   FKeys.SetUsercmd(LUsercmd);
 end;
@@ -236,8 +267,11 @@ begin
   if Assigned(FLinks) then
   begin
     FLinks.Attach(nil, nil, nil);
+    FLinks.SetUsercmd(nil);
     FLinks.SetGame(nil);
   end;
+  if Assigned(FInput) then
+    FInput.Attach(nil, nil);
   // the life cycle holds the services; the game goes with the steps
   FLifecycleRef := nil;
   FStepsRef := nil;

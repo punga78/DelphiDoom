@@ -427,6 +427,10 @@ type
       gl_fullscreen: boolean = true;
 {$ENDIF}
       zaxisshift: boolean = true;
+    class var
+      // the names of the keys in the message of a locked line, the same member in the four games (issue #279):
+      // the copies of THexenTexts.TXT_KEY_* that DEH changes, filled by the initialization of xn_strings
+      TextKeyMessages: array[0..Ord(NUMKEYCARDS) - 1] of string;
   end;
 
 implementation

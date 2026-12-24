@@ -59,6 +59,14 @@ type
   // This class does a fast downsampling from 32, 44.1 or 48 kHz to 8 kHz, if ULAW is defined.
   // Frequencies above 4 kHz are removed by ignoring higher subbands.
   TSynthesisFilter = class
+  strict private
+    // 1 / (2 * cos(n * PI / m)): the factors of the fast cosine transform, FCos<n>_<m>
+    class var
+      FCos1_64, FCos3_64, FCos5_64, FCos7_64, FCos9_64, FCos11_64, FCos13_64, FCos15_64,
+      FCos17_64, FCos19_64, FCos21_64, FCos23_64, FCos25_64, FCos27_64, FCos29_64, FCos31_64,
+      FCos1_32, FCos3_32, FCos5_32, FCos7_32, FCos9_32, FCos11_32, FCos13_32, FCos15_32,
+      FCos1_16, FCos3_16, FCos5_16, FCos7_16, FCos1_8, FCos3_8, FCos1_4: Single;
+    class constructor Create;
   private
     FV1: array[0..511] of Single;
     FV2: array[0..511] of Single;
@@ -100,12 +108,6 @@ implementation
 
 const
   MY_PI    = 3.14159265358979323846;
-
-var
-  cos1_64, cos3_64, cos5_64, cos7_64, cos9_64, cos11_64, cos13_64, cos15_64,
-  cos17_64, cos19_64, cos21_64, cos23_64, cos25_64, cos27_64, cos29_64,
-  cos31_64, cos1_32, cos3_32, cos5_32, cos7_32, cos9_32, cos11_32, cos13_32,
-  cos15_32, cos1_16, cos3_16, cos5_16, cos7_16, cos1_8, cos3_8, cos1_4: Single;
 
 const
   d: array[0..511] of Single = (
@@ -242,6 +244,41 @@ const
 
 { TSynthesisFilter }
 
+class constructor TSynthesisFilter.Create;
+begin
+  FCos1_64  := 1.0 / (2.0 * cos(MY_PI        / 64.0));
+  FCos3_64  := 1.0 / (2.0 * cos(MY_PI * 3.0  / 64.0));
+  FCos5_64  := 1.0 / (2.0 * cos(MY_PI * 5.0  / 64.0));
+  FCos7_64  := 1.0 / (2.0 * cos(MY_PI * 7.0  / 64.0));
+  FCos9_64  := 1.0 / (2.0 * cos(MY_PI * 9.0  / 64.0));
+  FCos11_64 := 1.0 / (2.0 * cos(MY_PI * 11.0 / 64.0));
+  FCos13_64 := 1.0 / (2.0 * cos(MY_PI * 13.0 / 64.0));
+  FCos15_64 := 1.0 / (2.0 * cos(MY_PI * 15.0 / 64.0));
+  FCos17_64 := 1.0 / (2.0 * cos(MY_PI * 17.0 / 64.0));
+  FCos19_64 := 1.0 / (2.0 * cos(MY_PI * 19.0 / 64.0));
+  FCos21_64 := 1.0 / (2.0 * cos(MY_PI * 21.0 / 64.0));
+  FCos23_64 := 1.0 / (2.0 * cos(MY_PI * 23.0 / 64.0));
+  FCos25_64 := 1.0 / (2.0 * cos(MY_PI * 25.0 / 64.0));
+  FCos27_64 := 1.0 / (2.0 * cos(MY_PI * 27.0 / 64.0));
+  FCos29_64 := 1.0 / (2.0 * cos(MY_PI * 29.0 / 64.0));
+  FCos31_64 := 1.0 / (2.0 * cos(MY_PI * 31.0 / 64.0));
+  FCos1_32  := 1.0 / (2.0 * cos(MY_PI        / 32.0));
+  FCos3_32  := 1.0 / (2.0 * cos(MY_PI * 3.0  / 32.0));
+  FCos5_32  := 1.0 / (2.0 * cos(MY_PI * 5.0  / 32.0));
+  FCos7_32  := 1.0 / (2.0 * cos(MY_PI * 7.0  / 32.0));
+  FCos9_32  := 1.0 / (2.0 * cos(MY_PI * 9.0  / 32.0));
+  FCos11_32 := 1.0 / (2.0 * cos(MY_PI * 11.0 / 32.0));
+  FCos13_32 := 1.0 / (2.0 * cos(MY_PI * 13.0 / 32.0));
+  FCos15_32 := 1.0 / (2.0 * cos(MY_PI * 15.0 / 32.0));
+  FCos1_16  := 1.0 / (2.0 * cos(MY_PI        / 16.0));
+  FCos3_16  := 1.0 / (2.0 * cos(MY_PI * 3.0  / 16.0));
+  FCos5_16  := 1.0 / (2.0 * cos(MY_PI * 5.0  / 16.0));
+  FCos7_16  := 1.0 / (2.0 * cos(MY_PI * 7.0  / 16.0));
+  FCos1_8   := 1.0 / (2.0 * cos(MY_PI        / 8.0));
+  FCos3_8   := 1.0 / (2.0 * cos(MY_PI * 3.0  / 8.0));
+  FCos1_4   := 1.0 / (2.0 * cos(MY_PI / 4.0));
+end;
+
 //==============================================================================
 //
 // TSynthesisFilter.CalculatePCMSamples
@@ -320,65 +357,65 @@ begin
   LPp[5] := LP[5] + LP[10];
   LPp[6] := LP[6] + LP[9];
   LPp[7] := LP[7] + LP[8];
-  LPp[8] := (LP[0] - LP[15]) * cos1_32;
-  LPp[9] := (LP[1] - LP[14]) * cos3_32;
-  LPp[10] := (LP[2] - LP[13]) * cos5_32;
-  LPp[11] := (LP[3] - LP[12]) * cos7_32;
-  LPp[12] := (LP[4] - LP[11]) * cos9_32;
-  LPp[13] := (LP[5] - LP[10]) * cos11_32;
-  LPp[14] := (LP[6] - LP[9]) * cos13_32;
-  LPp[15] := (LP[7] - LP[8]) * cos15_32;
+  LPp[8] := (LP[0] - LP[15]) * FCos1_32;
+  LPp[9] := (LP[1] - LP[14]) * FCos3_32;
+  LPp[10] := (LP[2] - LP[13]) * FCos5_32;
+  LPp[11] := (LP[3] - LP[12]) * FCos7_32;
+  LPp[12] := (LP[4] - LP[11]) * FCos9_32;
+  LPp[13] := (LP[5] - LP[10]) * FCos11_32;
+  LPp[14] := (LP[6] - LP[9]) * FCos13_32;
+  LPp[15] := (LP[7] - LP[8]) * FCos15_32;
 
   LP[0] := LPp[0] + LPp[7];
   LP[1] := LPp[1] + LPp[6];
   LP[2] := LPp[2] + LPp[5];
   LP[3] := LPp[3] + LPp[4];
-  LP[4] := (LPp[0] - LPp[7]) * cos1_16;
-  LP[5] := (LPp[1] - LPp[6]) * cos3_16;
-  LP[6] := (LPp[2] - LPp[5]) * cos5_16;
-  LP[7] := (LPp[3] - LPp[4]) * cos7_16;
+  LP[4] := (LPp[0] - LPp[7]) * FCos1_16;
+  LP[5] := (LPp[1] - LPp[6]) * FCos3_16;
+  LP[6] := (LPp[2] - LPp[5]) * FCos5_16;
+  LP[7] := (LPp[3] - LPp[4]) * FCos7_16;
   LP[8] := LPp[8] + LPp[15];
   LP[9] := LPp[9] + LPp[14];
   LP[10] := LPp[10] + LPp[13];
   LP[11] := LPp[11] + LPp[12];
-  LP[12] := (LPp[8] - LPp[15]) * cos1_16;
-  LP[13] := (LPp[9] - LPp[14]) * cos3_16;
-  LP[14] := (LPp[10] - LPp[13]) * cos5_16;
-  LP[15] := (LPp[11] - LPp[12]) * cos7_16;
+  LP[12] := (LPp[8] - LPp[15]) * FCos1_16;
+  LP[13] := (LPp[9] - LPp[14]) * FCos3_16;
+  LP[14] := (LPp[10] - LPp[13]) * FCos5_16;
+  LP[15] := (LPp[11] - LPp[12]) * FCos7_16;
 
   LPp[0] := LP[0] + LP[3];
   LPp[1] := LP[1] + LP[2];
-  LPp[2] := (LP[0] - LP[3]) * cos1_8;
-  LPp[3] := (LP[1] - LP[2]) * cos3_8;
+  LPp[2] := (LP[0] - LP[3]) * FCos1_8;
+  LPp[3] := (LP[1] - LP[2]) * FCos3_8;
   LPp[4] := LP[4] + LP[7];
   LPp[5] := LP[5] + LP[6];
-  LPp[6] := (LP[4] - LP[7]) * cos1_8;
-  LPp[7] := (LP[5] - LP[6]) * cos3_8;
+  LPp[6] := (LP[4] - LP[7]) * FCos1_8;
+  LPp[7] := (LP[5] - LP[6]) * FCos3_8;
   LPp[8] := LP[8] + LP[11];
   LPp[9] := LP[9] + LP[10];
-  LPp[10] := (LP[8] - LP[11]) * cos1_8;
-  LPp[11] := (LP[9] - LP[10]) * cos3_8;
+  LPp[10] := (LP[8] - LP[11]) * FCos1_8;
+  LPp[11] := (LP[9] - LP[10]) * FCos3_8;
   LPp[12] := LP[12] + LP[15];
   LPp[13] := LP[13] + LP[14];
-  LPp[14] := (LP[12] - LP[15]) * cos1_8;
-  LPp[15] := (LP[13] - LP[14]) * cos3_8;
+  LPp[14] := (LP[12] - LP[15]) * FCos1_8;
+  LPp[15] := (LP[13] - LP[14]) * FCos3_8;
 
   LP[0] := LPp[0] + LPp[1];
-  LP[1] := (LPp[0] - LPp[1]) * cos1_4;
+  LP[1] := (LPp[0] - LPp[1]) * FCos1_4;
   LP[2] := LPp[2] + LPp[3];
-  LP[3] := (LPp[2] - LPp[3]) * cos1_4;
+  LP[3] := (LPp[2] - LPp[3]) * FCos1_4;
   LP[4] := LPp[4] + LPp[5];
-  LP[5] := (LPp[4] - LPp[5]) * cos1_4;
+  LP[5] := (LPp[4] - LPp[5]) * FCos1_4;
   LP[6] := LPp[6] + LPp[7];
-  LP[7] := (LPp[6] - LPp[7]) * cos1_4;
+  LP[7] := (LPp[6] - LPp[7]) * FCos1_4;
   LP[8] := LPp[8] + LPp[9];
-  LP[9] := (LPp[8] - LPp[9]) * cos1_4;
+  LP[9] := (LPp[8] - LPp[9]) * FCos1_4;
   LP[10] := LPp[10] + LPp[11];
-  LP[11] := (LPp[10] - LPp[11]) * cos1_4;
+  LP[11] := (LPp[10] - LPp[11]) * FCos1_4;
   LP[12] := LPp[12] + LPp[13];
-  LP[13] := (LPp[12] - LPp[13]) * cos1_4;
+  LP[13] := (LPp[12] - LPp[13]) * FCos1_4;
   LP[14] := LPp[14] + LPp[15];
-  LP[15] := (LPp[14] - LPp[15]) * cos1_4;
+  LP[15] := (LPp[14] - LPp[15]) * FCos1_4;
 
   LNewV[12] := LP[7];
   LNewV[4] := LNewV[12] + LP[5];
@@ -398,22 +435,22 @@ begin
   LNewV[8] := LP[3];
   LNewV[40-17] := -LNewV[8] - LP[2];
 
-  LP[0] := (LX1[0] - LX1[31]) * cos1_64;
-  LP[1] := (LX1[1] - LX1[30]) * cos3_64;
-  LP[2] := (LX1[2] - LX1[29]) * cos5_64;
-  LP[3] := (LX1[3] - LX1[28]) * cos7_64;
-  LP[4] := (LX1[4] - LX1[27]) * cos9_64;
-  LP[5] := (LX1[5] - LX1[26]) * cos11_64;
-  LP[6] := (LX1[6] - LX1[25]) * cos13_64;
-  LP[7] := (LX1[7] - LX1[24]) * cos15_64;
-  LP[8] := (LX1[8] - LX1[23]) * cos17_64;
-  LP[9] := (LX1[9] - LX1[22]) * cos19_64;
-  LP[10] := (LX1[10] - LX1[21]) * cos21_64;
-  LP[11] := (LX1[11] - LX1[20]) * cos23_64;
-  LP[12] := (LX1[12] - LX1[19]) * cos25_64;
-  LP[13] := (LX1[13] - LX1[18]) * cos27_64;
-  LP[14] := (LX1[14] - LX1[17]) * cos29_64;
-  LP[15] := (LX1[15] - LX1[16]) * cos31_64;
+  LP[0] := (LX1[0] - LX1[31]) * FCos1_64;
+  LP[1] := (LX1[1] - LX1[30]) * FCos3_64;
+  LP[2] := (LX1[2] - LX1[29]) * FCos5_64;
+  LP[3] := (LX1[3] - LX1[28]) * FCos7_64;
+  LP[4] := (LX1[4] - LX1[27]) * FCos9_64;
+  LP[5] := (LX1[5] - LX1[26]) * FCos11_64;
+  LP[6] := (LX1[6] - LX1[25]) * FCos13_64;
+  LP[7] := (LX1[7] - LX1[24]) * FCos15_64;
+  LP[8] := (LX1[8] - LX1[23]) * FCos17_64;
+  LP[9] := (LX1[9] - LX1[22]) * FCos19_64;
+  LP[10] := (LX1[10] - LX1[21]) * FCos21_64;
+  LP[11] := (LX1[11] - LX1[20]) * FCos23_64;
+  LP[12] := (LX1[12] - LX1[19]) * FCos25_64;
+  LP[13] := (LX1[13] - LX1[18]) * FCos27_64;
+  LP[14] := (LX1[14] - LX1[17]) * FCos29_64;
+  LP[15] := (LX1[15] - LX1[16]) * FCos31_64;
 
   LPp[0] := LP[0] + LP[15];
   LPp[1] := LP[1] + LP[14];
@@ -423,65 +460,65 @@ begin
   LPp[5] := LP[5] + LP[10];
   LPp[6] := LP[6] + LP[9];
   LPp[7] := LP[7] + LP[8];
-  LPp[8] := (LP[0] - LP[15]) * cos1_32;
-  LPp[9] := (LP[1] - LP[14]) * cos3_32;
-  LPp[10] := (LP[2] - LP[13]) * cos5_32;
-  LPp[11] := (LP[3] - LP[12]) * cos7_32;
-  LPp[12] := (LP[4] - LP[11]) * cos9_32;
-  LPp[13] := (LP[5] - LP[10]) * cos11_32;
-  LPp[14] := (LP[6] - LP[9]) * cos13_32;
-  LPp[15] := (LP[7] - LP[8]) * cos15_32;
+  LPp[8] := (LP[0] - LP[15]) * FCos1_32;
+  LPp[9] := (LP[1] - LP[14]) * FCos3_32;
+  LPp[10] := (LP[2] - LP[13]) * FCos5_32;
+  LPp[11] := (LP[3] - LP[12]) * FCos7_32;
+  LPp[12] := (LP[4] - LP[11]) * FCos9_32;
+  LPp[13] := (LP[5] - LP[10]) * FCos11_32;
+  LPp[14] := (LP[6] - LP[9]) * FCos13_32;
+  LPp[15] := (LP[7] - LP[8]) * FCos15_32;
 
   LP[0] := LPp[0] + LPp[7];
   LP[1] := LPp[1] + LPp[6];
   LP[2] := LPp[2] + LPp[5];
   LP[3] := LPp[3] + LPp[4];
-  LP[4] := (LPp[0] - LPp[7]) * cos1_16;
-  LP[5] := (LPp[1] - LPp[6]) * cos3_16;
-  LP[6] := (LPp[2] - LPp[5]) * cos5_16;
-  LP[7] := (LPp[3] - LPp[4]) * cos7_16;
+  LP[4] := (LPp[0] - LPp[7]) * FCos1_16;
+  LP[5] := (LPp[1] - LPp[6]) * FCos3_16;
+  LP[6] := (LPp[2] - LPp[5]) * FCos5_16;
+  LP[7] := (LPp[3] - LPp[4]) * FCos7_16;
   LP[8] := LPp[8] + LPp[15];
   LP[9] := LPp[9] + LPp[14];
   LP[10] := LPp[10] + LPp[13];
   LP[11] := LPp[11] + LPp[12];
-  LP[12] := (LPp[8] - LPp[15]) * cos1_16;
-  LP[13] := (LPp[9] - LPp[14]) * cos3_16;
-  LP[14] := (LPp[10] - LPp[13]) * cos5_16;
-  LP[15] := (LPp[11] - LPp[12]) * cos7_16;
+  LP[12] := (LPp[8] - LPp[15]) * FCos1_16;
+  LP[13] := (LPp[9] - LPp[14]) * FCos3_16;
+  LP[14] := (LPp[10] - LPp[13]) * FCos5_16;
+  LP[15] := (LPp[11] - LPp[12]) * FCos7_16;
 
   LPp[0] := LP[0] + LP[3];
   LPp[1] := LP[1] + LP[2];
-  LPp[2] := (LP[0] - LP[3]) * cos1_8;
-  LPp[3] := (LP[1] - LP[2]) * cos3_8;
+  LPp[2] := (LP[0] - LP[3]) * FCos1_8;
+  LPp[3] := (LP[1] - LP[2]) * FCos3_8;
   LPp[4] := LP[4] + LP[7];
   LPp[5] := LP[5] + LP[6];
-  LPp[6] := (LP[4] - LP[7]) * cos1_8;
-  LPp[7] := (LP[5] - LP[6]) * cos3_8;
+  LPp[6] := (LP[4] - LP[7]) * FCos1_8;
+  LPp[7] := (LP[5] - LP[6]) * FCos3_8;
   LPp[8] := LP[8] + LP[11];
   LPp[9] := LP[9] + LP[10];
-  LPp[10] := (LP[8] - LP[11]) * cos1_8;
-  LPp[11] := (LP[9] - LP[10]) * cos3_8;
+  LPp[10] := (LP[8] - LP[11]) * FCos1_8;
+  LPp[11] := (LP[9] - LP[10]) * FCos3_8;
   LPp[12] := LP[12] + LP[15];
   LPp[13] := LP[13] + LP[14];
-  LPp[14] := (LP[12] - LP[15]) * cos1_8;
-  LPp[15] := (LP[13] - LP[14]) * cos3_8;
+  LPp[14] := (LP[12] - LP[15]) * FCos1_8;
+  LPp[15] := (LP[13] - LP[14]) * FCos3_8;
 
   LP[0] := LPp[0] + LPp[1];
-  LP[1] := (LPp[0] - LPp[1]) * cos1_4;
+  LP[1] := (LPp[0] - LPp[1]) * FCos1_4;
   LP[2] := LPp[2] + LPp[3];
-  LP[3] := (LPp[2] - LPp[3]) * cos1_4;
+  LP[3] := (LPp[2] - LPp[3]) * FCos1_4;
   LP[4] := LPp[4] + LPp[5];
-  LP[5] := (LPp[4] - LPp[5]) * cos1_4;
+  LP[5] := (LPp[4] - LPp[5]) * FCos1_4;
   LP[6] := LPp[6] + LPp[7];
-  LP[7] := (LPp[6] - LPp[7]) * cos1_4;
+  LP[7] := (LPp[6] - LPp[7]) * FCos1_4;
   LP[8] := LPp[8] + LPp[9];
-  LP[9] := (LPp[8] - LPp[9]) * cos1_4;
+  LP[9] := (LPp[8] - LPp[9]) * FCos1_4;
   LP[10] := LPp[10] + LPp[11];
-  LP[11] := (LPp[10] - LPp[11]) * cos1_4;
+  LP[11] := (LPp[10] - LPp[11]) * FCos1_4;
   LP[12] := LPp[12] + LPp[13];
-  LP[13] := (LPp[12] - LPp[13]) * cos1_4;
+  LP[13] := (LPp[12] - LPp[13]) * FCos1_4;
   LP[14] := LPp[14] + LPp[15];
-  LP[15] := (LPp[14] - LPp[15]) * cos1_4;
+  LP[15] := (LPp[14] - LPp[15]) * FCos1_4;
 
   LNewV[15] := LP[15];
   LNewV[13] := LNewV[15] + LP[7];
@@ -1125,36 +1162,4 @@ begin
   FActualWritePos := 15;
 end;
 
-begin
-  cos1_64  := 1.0 / (2.0 * cos(MY_PI        / 64.0));
-  cos3_64  := 1.0 / (2.0 * cos(MY_PI * 3.0  / 64.0));
-  cos5_64  := 1.0 / (2.0 * cos(MY_PI * 5.0  / 64.0));
-  cos7_64  := 1.0 / (2.0 * cos(MY_PI * 7.0  / 64.0));
-  cos9_64  := 1.0 / (2.0 * cos(MY_PI * 9.0  / 64.0));
-  cos11_64 := 1.0 / (2.0 * cos(MY_PI * 11.0 / 64.0));
-  cos13_64 := 1.0 / (2.0 * cos(MY_PI * 13.0 / 64.0));
-  cos15_64 := 1.0 / (2.0 * cos(MY_PI * 15.0 / 64.0));
-  cos17_64 := 1.0 / (2.0 * cos(MY_PI * 17.0 / 64.0));
-  cos19_64 := 1.0 / (2.0 * cos(MY_PI * 19.0 / 64.0));
-  cos21_64 := 1.0 / (2.0 * cos(MY_PI * 21.0 / 64.0));
-  cos23_64 := 1.0 / (2.0 * cos(MY_PI * 23.0 / 64.0));
-  cos25_64 := 1.0 / (2.0 * cos(MY_PI * 25.0 / 64.0));
-  cos27_64 := 1.0 / (2.0 * cos(MY_PI * 27.0 / 64.0));
-  cos29_64 := 1.0 / (2.0 * cos(MY_PI * 29.0 / 64.0));
-  cos31_64 := 1.0 / (2.0 * cos(MY_PI * 31.0 / 64.0));
-  cos1_32  := 1.0 / (2.0 * cos(MY_PI        / 32.0));
-  cos3_32  := 1.0 / (2.0 * cos(MY_PI * 3.0  / 32.0));
-  cos5_32  := 1.0 / (2.0 * cos(MY_PI * 5.0  / 32.0));
-  cos7_32  := 1.0 / (2.0 * cos(MY_PI * 7.0  / 32.0));
-  cos9_32  := 1.0 / (2.0 * cos(MY_PI * 9.0  / 32.0));
-  cos11_32 := 1.0 / (2.0 * cos(MY_PI * 11.0 / 32.0));
-  cos13_32 := 1.0 / (2.0 * cos(MY_PI * 13.0 / 32.0));
-  cos15_32 := 1.0 / (2.0 * cos(MY_PI * 15.0 / 32.0));
-  cos1_16  := 1.0 / (2.0 * cos(MY_PI        / 16.0));
-  cos3_16  := 1.0 / (2.0 * cos(MY_PI * 3.0  / 16.0));
-  cos5_16  := 1.0 / (2.0 * cos(MY_PI * 5.0  / 16.0));
-  cos7_16  := 1.0 / (2.0 * cos(MY_PI * 7.0  / 16.0));
-  cos1_8   := 1.0 / (2.0 * cos(MY_PI        / 8.0));
-  cos3_8   := 1.0 / (2.0 * cos(MY_PI * 3.0  / 8.0));
-  cos1_4   := 1.0 / (2.0 * cos(MY_PI / 4.0));
 end.

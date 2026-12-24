@@ -17,6 +17,8 @@
 {******************************************************************************}
 unit DelphiDoom.D3Game.ClassBase;
 
+{$I DelphiDoom.D3Game.inc}
+
 interface
 
 uses
@@ -54,6 +56,7 @@ type
   ///   The table of fast lookups of a class (<c>eventMap</c>): a handler for every event number, or none. A class
   ///   that adds no events shares the table of its superclass, so the table is not owned by every class that uses it.
   /// </summary>
+  // stile-ok: S05 idClass e idTypeInfo si usano a vicenda (Class.h li dichiara insieme), con la riga EVENT e la tabella
   TD3EventMap = class
   strict private
     FHandlers: TArray<TD3EventHandler>;
@@ -66,6 +69,8 @@ type
     /// Stores the handler for an event number; the number must be within the table size given to the constructor.
     /// </summary>
     procedure SetHandler(const AEventNum: Integer; const AHandler: TD3EventHandler);
+    /// <summary>Drops every handler (the table keeps its size, every slot is nil)</summary>
+    procedure Clear;
   end;
 
   /// <summary>
@@ -112,6 +117,16 @@ type
     ///   they are (as in the original), so a second <c>Init</c> starts from the old tree.
     /// </summary>
     procedure Shutdown;
+    /// <summary>
+    ///   Drops the code of the declaration: the handlers of the <c>EVENT</c> lines (in the lines and in the event
+    ///   table) and the factory. What they captured is released now. The class stays declared and numbered, but it
+    ///   responds to no event and makes no object any more.
+    /// </summary>
+    /// <remarks>
+    ///   Not in the original. The handlers capture interfaces of objects that are not reference counted (the game, the
+    ///   script bridge): they must go while those objects are alive, that is before the owner frees them.
+    /// </remarks>
+    procedure ReleaseHandlers;
     /// <summary>idTypeInfo::IsType: the number of this class is in the range that the other class covers</summary>
     function IsType(const AOther: TD3TypeInfo): Boolean;
     /// <summary>idTypeInfo::RespondsTo</summary>
@@ -225,6 +240,14 @@ begin
   FHandlers[AEventNum] := AHandler;
 end;
 
+procedure TD3EventMap.Clear;
+var
+  LIndex: Integer;
+begin
+  for LIndex := 0 to Length(FHandlers) - 1 do
+    FHandlers[LIndex] := nil;
+end;
+
 { TD3TypeInfo }
 
 constructor TD3TypeInfo.Create(const AClassName, ASuperclassName: AnsiString; const AFactory: TD3InstanceFactory;
@@ -330,6 +353,18 @@ begin
   end;
   FTypeNum := 0;
   FLastChild := 0;
+end;
+
+procedure TD3TypeInfo.ReleaseHandlers;
+var
+  LIndex: Integer;
+begin
+  for LIndex := 0 to Length(FEventCallbacks) - 1 do
+    FEventCallbacks[LIndex].Handler := nil;
+  // a shared table is cleared by the class that made it
+  if Assigned(FEventMap) and FFreeEventMap then
+    FEventMap.Clear;
+  FFactory := nil;
 end;
 
 function TD3TypeInfo.IsType(const AOther: TD3TypeInfo): Boolean;

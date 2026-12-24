@@ -606,6 +606,7 @@ uses
   i_threads,
   i_video,
   i_system,
+  DelphiDoom.Engine.Renderer.Parallel,
 {$ELSE}
   i_system,
 {$ENDIF}
@@ -750,6 +751,7 @@ type
     class procedure R_MaskedStuffMT; static;
     class procedure R_DoRenderPlayerView8_MultiThread(APlayer: Pplayer_t); static;
     class procedure R_DoRenderPlayerView32_MultiThread(APlayer: Pplayer_t); static;
+    class procedure R_DoRenderPlayerView_Parallel(APlayer: Pplayer_t); static;
 {$ENDIF}
     class procedure R_DoRenderPlayerView_SingleThread(APlayer: Pplayer_t); static;
   end;
@@ -1764,6 +1766,9 @@ end;
 class procedure TRendererMain.R_SetRenderingFunctions;
 begin
   TEngineRendererFunctionTable.Apply(TRendererHires.setdetail);
+  // issue #269: the span functions of the parallel frame follow the detail level and the flags
+  if TEngineRendererParallel.Enabled then
+    TEngineRendererParallel.CaptureSpanFunctions(TRendererHires.setdetail);
 end;
 {$ENDIF}
 
@@ -1926,7 +1931,7 @@ var
 begin
   if AParm1 = '' then
   begin
-    TDelphiRoutines.printf('Current setting: zaxisshift = %s.'#13#10, [TMiscState.truefalseStrings[TGameDefState.zaxisshift]]);
+    TConsolePrinter.Printf('Current setting: zaxisshift = %s.'#13#10, [TMiscState.truefalseStrings[TGameDefState.zaxisshift]]);
     exit;
   end;
 
@@ -1952,7 +1957,7 @@ var
 begin
   if AParm1 = '' then
   begin
-    TDelphiRoutines.printf('Current setting: usefake3d = %s.'#13#10, [TMiscState.truefalseStrings[TRendererFake3D.usefake3d]]);
+    TConsolePrinter.Printf('Current setting: usefake3d = %s.'#13#10, [TMiscState.truefalseStrings[TRendererFake3D.usefake3d]]);
     exit;
   end;
 
@@ -1978,7 +1983,7 @@ var
 begin
   if AParm1 = '' then
   begin
-    TDelphiRoutines.printf('Current setting: diher8bittransparency = %s.'#13#10, [TMiscState.truefalseStrings[TRendererMain.diher8bittransparency]]);
+    TConsolePrinter.Printf('Current setting: diher8bittransparency = %s.'#13#10, [TMiscState.truefalseStrings[TRendererMain.diher8bittransparency]]);
     exit;
   end;
 
@@ -2001,9 +2006,9 @@ end;
 class procedure TRendererMainLocal.R_CmdScreenWidth;
 begin
 {$IFDEF OPENGL}
-  TDelphiRoutines.printf('ScreenWidth = %d.'#13#10, [TGameDefState.SCREENWIDTH]);
+  TConsolePrinter.Printf('ScreenWidth = %d.'#13#10, [TGameDefState.SCREENWIDTH]);
 {$ELSE}
-  TDelphiRoutines.printf('ScreenWidth = %d.'#13#10, [TGameDefState.WINDOWWIDTH]);
+  TConsolePrinter.Printf('ScreenWidth = %d.'#13#10, [TGameDefState.WINDOWWIDTH]);
 {$ENDIF}
 end;
 
@@ -2015,9 +2020,9 @@ end;
 class procedure TRendererMainLocal.R_CmdScreenHeight;
 begin
 {$IFDEF OPENGL}
-  TDelphiRoutines.printf('ScreenHeight = %d.'#13#10, [TGameDefState.SCREENHEIGHT]);
+  TConsolePrinter.Printf('ScreenHeight = %d.'#13#10, [TGameDefState.SCREENHEIGHT]);
 {$ELSE}
-  TDelphiRoutines.printf('ScreenHeight = %d.'#13#10, [TGameDefState.WINDOWHEIGHT]);
+  TConsolePrinter.Printf('ScreenHeight = %d.'#13#10, [TGameDefState.WINDOWHEIGHT]);
 {$ENDIF}
 end;
 
@@ -2034,7 +2039,7 @@ begin
   TRendererCacheMain.R_Clear32Cache;
 {$ENDIF}
   TZoneRoutines.Z_FreeTags(PU_CACHE, PU_CACHE);
-  TDelphiRoutines.printf('Texture cache clear'#13#10);
+  TConsolePrinter.Printf('Texture cache clear'#13#10);
 end;
 
 //==============================================================================
@@ -2048,7 +2053,7 @@ begin
   TRendererCacheMain.R_Reset32Cache;
 {$ENDIF}
   TZoneRoutines.Z_FreeTags(PU_CACHE, PU_CACHE);
-  TDelphiRoutines.printf('Texture cache reset'#13#10);
+  TConsolePrinter.Printf('Texture cache reset'#13#10);
 end;
 
 {$IFNDEF OPENGL}
@@ -2072,59 +2077,61 @@ end;
 class procedure TRendererMain.R_Init;
 begin
 {$IFNDEF OPENGL}
-  TDelphiRoutines.printf('R_Init32Cache'#13#10);
+  TConsolePrinter.Printf('R_Init32Cache'#13#10);
   TRendererCacheMain.R_Init32Cache;
-  TDelphiRoutines.printf('R_InitFake3D'#13#10);
+  TConsolePrinter.Printf('R_InitFake3D'#13#10);
   TRendererFake3D.R_InitFake3D;
 {$ENDIF}
-  TDelphiRoutines.printf('R_InitAspect'#13#10);
+  TConsolePrinter.Printf('R_InitAspect'#13#10);
   TRendererAspect.R_InitAspect;
-  TDelphiRoutines.printf('R_InitData'#13#10);
+  TConsolePrinter.Printf('R_InitData'#13#10);
   TRendererData.R_InitData;
   TRendererData.R_GameRules.InitCustomColormaps;
-  TDelphiRoutines.printf('R_InitRippleEffects'#13#10);
+  TConsolePrinter.Printf('R_InitRippleEffects'#13#10);
   TRendererRipple.R_InitRippleEffects;
-  TDelphiRoutines.printf('R_InitInterpolations'#13#10);
+  TConsolePrinter.Printf('R_InitInterpolations'#13#10);
   TRendererInterpolation.R_InitInterpolations;
-  TDelphiRoutines.printf('R_InitPointToAngle'#13#10);
+  TConsolePrinter.Printf('R_InitPointToAngle'#13#10);
   TRendererMainLocal.R_InitPointToAngle;
-  TDelphiRoutines.printf('R_InitTables'#13#10);
+  TConsolePrinter.Printf('R_InitTables'#13#10);
   TRendererMainLocal.R_InitTables;
-  TDelphiRoutines.printf('R_SetViewSize'#13#10);
+  TConsolePrinter.Printf('R_SetViewSize'#13#10);
   // viewwidth / viewheight / detailLevel are set by the defaults
   R_SetViewSize;
-  TDelphiRoutines.printf('R_InitPlanes'#13#10);
+  TConsolePrinter.Printf('R_InitPlanes'#13#10);
   TRendererPlane.R_InitPlanes;
-  TDelphiRoutines.printf('R_InitLightTables'#13#10);
+  TConsolePrinter.Printf('R_InitLightTables'#13#10);
   TRendererMainLocal.R_InitLightTables;
-  TDelphiRoutines.printf('R_InitSkyMap'#13#10);
+  TConsolePrinter.Printf('R_InitSkyMap'#13#10);
   TRendererSky.R_InitSkyMap;
-  TDelphiRoutines.printf('R_InitTranslationsTables'#13#10);
+  TConsolePrinter.Printf('R_InitTranslationsTables'#13#10);
   TRendererDraw.R_InitTranslationTables;
-  TDelphiRoutines.printf('R_InitTranslations'#13#10);
+  TConsolePrinter.Printf('R_InitTranslations'#13#10);
   TRendererTranslations.R_InitTranslations;
 {$IFNDEF OPENGL}
-  TDelphiRoutines.printf('R_InitTransparency8Tables'#13#10);
+  TConsolePrinter.Printf('R_InitTransparency8Tables'#13#10);
   TRendererTrans8.R_InitTransparency8Tables;
 {$ENDIF}
-  TDelphiRoutines.printf('R_InitPrecalc'#13#10);
+  TConsolePrinter.Printf('R_InitPrecalc'#13#10);
   TRendererPrecalc.R_InitPrecalc;
 {$IFNDEF OPENGL}
-  TDelphiRoutines.printf('R_InitVoxels'#13#10);
+  TConsolePrinter.Printf('R_InitVoxels'#13#10);
   TRendererVoxels.R_InitVoxels;
-  TDelphiRoutines.printf('R_InitWallsCache8'#13#10);
+  TConsolePrinter.Printf('R_InitWallsCache8'#13#10);
   TRendererWall8.R_InitWallsCache8;
-  TDelphiRoutines.printf('R_InitWallsCache32'#13#10);
+  TConsolePrinter.Printf('R_InitWallsCache32'#13#10);
   TRendererWall32.R_InitWallsCache32;
-  TDelphiRoutines.printf('R_InitFlatsCache8'#13#10);
+  TConsolePrinter.Printf('R_InitFlatsCache8'#13#10);
   TRendererFlats8.R_InitFlatsCache8;
-  TDelphiRoutines.printf('R_InitFlatsCache32'#13#10);
+  TConsolePrinter.Printf('R_InitFlatsCache32'#13#10);
   TRendererFlats32.R_InitFlatsCache32;
-  TDelphiRoutines.printf('R_InitDepthBuffer'#13#10); // JVAL: 3d Floors
+  // issue #269: -renderparallel N, off without the option (no line on stdout then)
+  TEngineRendererParallel.ConfigureFromCommandLine;
+  TConsolePrinter.Printf('R_InitDepthBuffer'#13#10); // JVAL: 3d Floors
   TRendererDepthBuffer.R_InitDepthBuffer;
-  TDelphiRoutines.printf('R_InitZBuffer'#13#10); // JVAL: version 205
+  TConsolePrinter.Printf('R_InitZBuffer'#13#10); // JVAL: version 205
   TRendererZBuffer.R_InitZBuffer;
-  TDelphiRoutines.printf('R_InitDynamicLights'#13#10);
+  TConsolePrinter.Printf('R_InitDynamicLights'#13#10);
   if not Assigned(TRendererMainLocal.main_dynlights) then
     I_Error('R_InitDynamicLights(): the dynamic lights are not configured (ComposeEngine was not called)');
   if TRendererMainLocal.main_dynlights.Load(TRendererDynLights.gldefs_as_lightdef) then
@@ -2164,58 +2171,58 @@ end;
 //==============================================================================
 class procedure TRendererMain.R_ShutDown;
 begin
-  TDelphiRoutines.printf(#13#10 + 'R_ShutDownLightBoost');
+  TConsolePrinter.Printf(#13#10 + 'R_ShutDownLightBoost');
   TRendererLights.R_ShutDownLightBoost;
 {$IFNDEF OPENGL}
-  TDelphiRoutines.printf(#13#10 + 'R_ShutDownLightTexture');
+  TConsolePrinter.Printf(#13#10 + 'R_ShutDownLightTexture');
   TRendererSoftLights.R_ShutDownLightTexture;
-  TDelphiRoutines.printf(#13#10 + 'R_ShutDownFake3D');
+  TConsolePrinter.Printf(#13#10 + 'R_ShutDownFake3D');
   TRendererFake3D.R_ShutDownFake3D;
-  TDelphiRoutines.printf(#13#10 + 'R_ShutDown32Cache');
+  TConsolePrinter.Printf(#13#10 + 'R_ShutDown32Cache');
   TRendererCacheMain.R_ShutDown32Cache;
 {$ENDIF}
-  TDelphiRoutines.printf(#13#10 + 'R_ShutDownInterpolation');
+  TConsolePrinter.Printf(#13#10 + 'R_ShutDownInterpolation');
   TRendererInterpolation.R_ResetInterpolationBuffer;
 {$IFNDEF OPENGL}
-  TDelphiRoutines.printf(#13#10 + 'R_FreeTransparency8Tables');
+  TConsolePrinter.Printf(#13#10 + 'R_FreeTransparency8Tables');
   TRendererTrans8.R_FreeTransparency8Tables;
 {$ENDIF}
-  TDelphiRoutines.printf('R_ShutDownTranslations'#13#10);
+  TConsolePrinter.Printf('R_ShutDownTranslations'#13#10);
   TRendererTranslations.R_ShutDownTranslations;
-  TDelphiRoutines.printf(#13#10 + 'R_ShutDownPrecalc');
+  TConsolePrinter.Printf(#13#10 + 'R_ShutDownPrecalc');
   TRendererPrecalc.R_ShutDownPrecalc;
 {$IFNDEF OPENGL}
-  TDelphiRoutines.printf(#13#10 + 'R_ShutDownWallsCache8');
+  TConsolePrinter.Printf(#13#10 + 'R_ShutDownWallsCache8');
   TRendererWall8.R_ShutDownWallsCache8;
-  TDelphiRoutines.printf(#13#10 + 'R_ShutDownWallsCache32');
+  TConsolePrinter.Printf(#13#10 + 'R_ShutDownWallsCache32');
   TRendererWall32.R_ShutDownWallsCache32;
-  TDelphiRoutines.printf(#13#10 + 'R_ShutDownFlatsCache8');
+  TConsolePrinter.Printf(#13#10 + 'R_ShutDownFlatsCache8');
   TRendererFlats8.R_ShutDownFlatsCache8;
-  TDelphiRoutines.printf(#13#10 + 'R_ShutDownFlatsCache32');
+  TConsolePrinter.Printf(#13#10 + 'R_ShutDownFlatsCache32');
   TRendererFlats32.R_ShutDownFlatsCache32;
 {$ENDIF}
   TRendererData.R_GameRules.ShutDownCustomColormaps;
-  TDelphiRoutines.printf(#13#10 + 'R_ShutDownSprites');
+  TConsolePrinter.Printf(#13#10 + 'R_ShutDownSprites');
   TRendererThings.R_ShutDownSprites;
-  TDelphiRoutines.printf(#13#10 + 'R_FreeMemory');
+  TConsolePrinter.Printf(#13#10 + 'R_FreeMemory');
   TRendererData.R_FreeMemory;
 {$IFNDEF OPENGL}
-  TDelphiRoutines.printf(#13#10 + 'R_VoxelsDone');
+  TConsolePrinter.Printf(#13#10 + 'R_VoxelsDone');
   TRendererVoxels.R_VoxelsDone;
-  TDelphiRoutines.printf(#13#10 + 'R_ShutDownDepthBuffer'); // JVAL: 3d Floors
+  TConsolePrinter.Printf(#13#10 + 'R_ShutDownDepthBuffer'); // JVAL: 3d Floors
   TRendererDepthBuffer.R_ShutDownDepthBuffer;
-  TDelphiRoutines.printf(#13#10 + 'R_ShutDownZBuffer'); // JVAL: version 205
+  TConsolePrinter.Printf(#13#10 + 'R_ShutDownZBuffer'); // JVAL: version 205
   TRendererZBuffer.R_ShutDownZBuffer;
-  TDelphiRoutines.printf(#13#10 + 'R_DynamicLightsDone');
+  TConsolePrinter.Printf(#13#10 + 'R_DynamicLightsDone');
   if Assigned(TRendererMainLocal.main_dynlights) then
     TRendererMainLocal.main_dynlights.Clear;
   TRendererDynLights.R_FreeDynamicLightItems;
 {$ENDIF}
 {$IFDEF OPENGL}
-  TDelphiRoutines.printf(#13#10 + 'R_ShutDownOpenGL');
+  TConsolePrinter.Printf(#13#10 + 'R_ShutDownOpenGL');
   TGlRenderRoutines.R_ShutDownOpenGL;
 {$ENDIF}
-  TDelphiRoutines.printf(#13#10);
+  TConsolePrinter.Printf(#13#10);
 end;
 
 //==============================================================================
@@ -2669,6 +2676,63 @@ begin
   task_clearplanes := TWorkerRoutines.MT_ScheduleTask(@TRendererPlane.R_InitializeVisplanes);
   TWorkerRoutines.MT_ExecutePendingTask(task_clearplanes);
 end;
+
+//==============================================================================
+//
+// R_DoRenderPlayerView_Parallel
+//
+//==============================================================================
+class procedure TRendererMainLocal.R_DoRenderPlayerView_Parallel(APlayer: Pplayer_t);
+begin
+  // issue #269: the steps of R_DoRenderPlayerView_SingleThread without OPENGL, in the same order; the spans of
+  // R_DrawPlanes are drawn by the workers, and the stage waits for them
+  R_Fake3DPrepare(APlayer);
+  R_SetupFrame(APlayer);
+
+  TRendererTrans8.R_Calc8bitTables;
+  TRendererHires.R_CalcHiResTables_SingleThread;
+
+  // Clear buffers.
+  TRendererBsp.R_ClearClipSegs;
+  TRendererBsp.R_ClearDrawSegs;
+  TRendererPlane.R_ClearPlanes;
+  TRendererFake3D.R_Fake3DAdjustPlanes(APlayer);
+  TRendererThings.R_ClearSprites;
+
+  // check for new console commands.
+  R_NetGame.Update;
+
+  // The head node is the last node output. The walls stay in the main thread: the queue of the multithread
+  // renderer keeps the wall batches in the order they were opened, not in the one they were drawn, and two
+  // batches can share a pixel (see TEngineRendererParallel)
+  TRendererBsp.R_RenderBSPNode(TSetupBaseRoutines.numnodes - 1);
+
+  TRendererThings.R_ProjectAdditionalThings;
+
+  // Check for new console commands.
+  R_NetGame.Update;
+
+  TRendererSegs2.R_SetUpDrawSegLists;
+
+  TEngineRendererParallel.DrawPlanes;
+
+  // Check for new console commands.
+  R_NetGame.Update;
+
+  TRenderer3dFloors.R_DrawFFloors;  // JVAL: 3d Floors
+
+  TRendererThings.R_DrawMasked_SingleThread;
+
+  TRendererFake3D.R_Execute3DTransform;
+
+  TRendererThings.R_DrawPlayer;
+
+  // Check for new console commands.
+  R_NetGame.Update;
+
+  task_clearplanes := TWorkerRoutines.MT_ScheduleTask(@TRendererPlane.R_InitializeVisplanes);
+  TWorkerRoutines.MT_ExecutePendingTask(task_clearplanes);
+end;
 {$ENDIF}
 
 //==============================================================================
@@ -2772,6 +2836,8 @@ begin
     else
       TRendererMainLocal.R_DoRenderPlayerView32_MultiThread(APlayer);
   end
+  else if TEngineRendererParallel.Enabled then
+    TRendererMainLocal.R_DoRenderPlayerView_Parallel(APlayer)
   else
 {$ENDIF}
     TRendererMainLocal.R_DoRenderPlayerView_SingleThread(APlayer);

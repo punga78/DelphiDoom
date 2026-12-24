@@ -82,7 +82,7 @@ const
 
 var
   // stays a variable: absolute has no class form (issue #277)
-  videopal: array[0..255] of Cardinal absolute DelphiDoom.Video.PatchZoomer.VideoZoomPalette;
+  videopal: array[0..255] of Cardinal absolute DelphiDoom.Video.PatchZoomer.TVideoPatchZoomer.VideoZoomPalette[0];
 
 type
   /// <summary>

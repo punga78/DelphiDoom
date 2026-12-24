@@ -228,7 +228,7 @@ end;
 
 procedure TEngineHudEnvironment.Echo(const AText: string);
 begin
-  TDelphiRoutines.printf('%s'#13#10, [AText]);
+  TConsolePrinter.Printf('%s'#13#10, [AText]);
 end;
 
 end.

@@ -715,7 +715,7 @@ class procedure TRendererZBufferLocal.CmdExportZBuffer(const AFname: string);
 begin
   if AFname = '' then
   begin
-    TDelphiRoutines.printf('Please specify the PNG filename to save zbuffer'#13#10);
+    TConsolePrinter.Printf('Please specify the PNG filename to save zbuffer'#13#10);
     exit;
   end;
 

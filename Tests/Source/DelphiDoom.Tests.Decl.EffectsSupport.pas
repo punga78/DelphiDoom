@@ -106,6 +106,9 @@ type
 
 implementation
 
+const
+  SRecursion = 'recursion';
+
 { TFakeDeclBase }
 
 constructor TFakeDeclBase.Create(const AType: Integer; const AName: AnsiString; const ASelf: TDecl;
@@ -202,7 +205,7 @@ begin
   Inc(FRecursion);
   try
     if FRecursion > 100 then
-      raise EDeclException.Create('recursion');
+      raise EDeclException.Create(SRecursion);
     FSelf.FreeData;
     FSelf.Parse(FSelf.DefaultDefinition);
   finally

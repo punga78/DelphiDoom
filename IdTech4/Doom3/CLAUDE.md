@@ -15,7 +15,7 @@ Uso e codici di uscita: [README.md](README.md). Il composition root del **gioco*
 | `CVars` | `ICVarSystem` dietro i contratti dei cvar di `D3Host`; registra i cvar del motore |
 | `ProcessSystem` | le `Sys_*`: `Quit`/`Error` sollevano `ED3ProgramExit` |
 | `HeadlessStubs` | tutto cio' che non c'e' (renderer, rete, tastiera, mouse, interfacce) |
-| `EngineSound`, `SoundLog` | `soundSystem` di `IdTech4\D3Sound` su un dispositivo nullo (`ID3SoundSystem` del ciclo di vita): cache dei campioni sul file system, mondo dato al gioco in `LoadGameDLL`; il tempo del mixaggio avanza di 16 ms per tic; la cache vive fino al distruttore del motore (dopo il gioco) |
+| `EngineSound`, `SoundLog`, `SoundFiles` | `soundSystem` di `IdTech4\D3Sound` (`ID3SoundSystem` del ciclo di vita): cache dei campioni nata con il motore sui file del motore chiesti a ogni lettura (`TD3SoundFiles`), data come catalogo al gestore delle dichiarazioni (`TD3DeclSubsystem.UseSampleCatalog`: un `.sndshd` letto carica i suoi campioni come nel C++); mondo dato al gioco in `LoadGameDLL`; dispositivi: contatore (`TD3NullSoundOutput`) e impronta (`TD3DigestSoundOutput`) sempre, WAV con `-soundrecord`, scheda audio con `-sound` (`TD3EngineEnvironment.SoundDevice`, che solo `Doom3.dpr` da': `TGameHostFactory.CreatePcmOutput`); il tempo del mixaggio avanza di 16 ms per tic; la cache vive fino al distruttore del motore (dopo il gioco e le dichiarazioni) |
 | `EngineLinks`, `EngineLog`, `HostControls`, `ConsoleSubsystem`, `DeclSubsystem`, `Types` | collegamenti tardivi e adattatori piccoli |
 | `RenderSummary` (`TD3RenderSummary`), `Md5RenderModels` (`TD3Md5RenderModels`, GPL v3) | riepilogo del rendering (fase 8, quinta fetta): 8 viste dall'occhio del giocatore nel mondo di rendering del gioco, che `TD3RenderPresenter` di `D3Game` riempie a ogni fotogramma (`Present`); conteggi di superfici di luce e ombre con la geometria, luci proiettate, di nebbia e di fusione. `TD3Md5RenderModels` da' al gioco i modelli di rendering degli MD5 (`ID3RenderModels`, chiave `NativeInt` dell'indirizzo della mesh). La sonda della quarta fetta (`RenderProbe`) non c'e' piu' |
 | `GuiSystem` (`TD3GuiSystem`), `EntityGuis` (GPL v3), `GuiDrawing`, `GuiDrawing.Types`, `GuiMaterial`, `GuiMaterials`, `GuiTables`, `GuiLanguage`, `GuiLog`, `RenderGuiAdapter`, `SceneObserver` | gui disegnate nel riepilogo (2026-12-19): gestore delle gui di `IdTech4\Gui` sul file system del gioco (`TD3Engine.Files`), tabelle delle dichiarazioni (`TD3Engine.DeclManager`) e dizionario `strings/english.lang`; gui delle entita' (`AddRenderGui`, `UpdateGuiParms`); `R_RenderGuiSurf` sulle superfici gui delle 8 viste (`TD3RenderSummary.OnScene`); materiali per nome senza immagine (larghezza 0, nessuna cinematica). Riga in coda al riepilogo (README) |
@@ -31,6 +31,18 @@ Uso e codici di uscita: [README.md](README.md). Il composition root del **gioco*
   `TD3StaticFileFactory`) al mondo del gioco dopo quello delle particelle. Il riepilogo conta i modelli statici e le
   definizioni degli effetti (`render static models`, `render effects`, README) e salta le maniglie liberate
   (`ID3RenderEntityHandles`).
+
+## Ingresso: eventi, associazioni dei tasti, usercmd del giocatore (T13, 2026-12-24)
+
+| Unit | Ruolo |
+|---|---|
+| `SessionUsercmds` (`TD3SessionUsercmds`, GPL v3) | la scelta di `idSessionLocal::RunGameTic`: con `com_asyncInput` il comando del tic (`TicCmd`), senza (predefinito) i dispositivi letti al tic (`GetDirectUsercmd`); e' l'`ID3UsercmdSource` del gioco |
+| `WindowsKeyMap` (`TD3WindowsKeyMap`), `WindowsInputFeed` (`TD3WindowsInputFeed`) | adattatore di Windows **preparato e non collegato**: tastiera, cursore e pulsanti di `Framework\Sistema\Input` letti a ogni fotogramma e trasformati negli eventi di `TD3SystemInput` (come il ramo `#else` di `Sys_PollKeyboardInputEvents`, per differenza di due stati); tasti virtuali (US) -> `K_*`, scritto per il repository. Niente rotella ne' caratteri (non sono nello stato). Provato solo con dispositivi finti (`Tests.Doom3.WindowsInputFeed`, `Tests.Doom3.WindowsKeyMap`), **mai con tastiera e mouse veri**; nessun programma lo usa (`Doom3.dpr` non lo nomina) |
+
+- **`-events <file>`** (opzione del programma, prima del primo `+`): `TD3HeadlessApplication` legge il file dal disco dell'ambiente, `TD3Engine.Create(ambiente, sorgente)` mette `TD3SystemInput` al posto dei finti come sorgente degli eventi del ciclo (`TD3HostServices.Events`), dispositivi del generatore e pompa di `Sys_GenerateEvents` (`TD3ProcessSystem`, parametro facoltativo), e da' al gioco `TD3SessionUsercmds` (`TD3EngineSteps.UseUsercmds` -> ultimo parametro facoltativo di `TD3GameComposition.Create`). **Senza `-events` nulla cambia**: il giocatore legge gli usercmd sintetici di `testUsercmd` e il riepilogo e' uguale byte per byte a quello di prima (mars_city1 600 fotogrammi e l'esempio di movimento di 6100 del README, Win32; 600 fotogrammi Win64). Con `-events` `testUsercmd` non tocca piu' il giocatore. **Stesse posizioni a Win32 e Win64**: su `mars_city1` con l'esempio del README (6100 fotogrammi) le righe `player physics`, `player view` e `input` sono identiche; il riepilogo differisce solo nei byte della memoria degli script (puntatori) e negli aggiornamenti del mondo di rendering (406422/406405, la differenza x87/SSE gia' nota).
+- **Associazioni**: gia' prima `idCommonLocal::Init` faceva `exec default.cfg`; con i dati veri `default.cfg` di `pak000.pk4` da' 54 tasti associati (riga `input:` del riepilogo). `TD3EngineLinks.ProcessEvent` fa ora la coda di `idSessionLocal::ProcessEvent`: in gioco un tasto che scende esegue la sua associazione (`ExecKeyBinding`; i `_comandi` dello usercmd non scrivono testo); escape (menu) e gli eventi fuori dal gioco (console) non fanno nulla. `LoadMap` chiama `usercmdGen->InitForNewMap` prima e `Clear` dopo il caricamento (`ExecuteMapChange`), anche senza `-events`.
+- **Ordine nel fotogramma**: `SingleAsyncTic` (`UsercmdInterrupt` solo con `com_asyncInput`), poi `Frame`: `GenerateEvents` (eventi del fotogramma), ciclo degli eventi (associazioni), sessione -> gioco (`GetDirectUsercmd` legge i dati del fotogramma). Con `com_asyncInput 1` gli eventi del fotogramma N arrivano al comando del fotogramma N+1 (l'interruzione gira prima della pompa).
+- **Ordine di distruzione**: il motore stacca generatore e input dai collegamenti (`SetUsercmd(nil)`, `Input.Attach(nil, nil)`) prima di liberare `idCommon`; il gioco (che tiene `TD3SessionUsercmds`) muore con i passi, prima del generatore.
 
 ## Regole che costano
 
@@ -83,5 +95,10 @@ la causa era in `Framework\Formati\Wad` (vedi il suo `CLAUDE.md`). Quello che re
   dichiarato prende lo stesso testo implicito di `idMaterial`; un `$nome` senza entita' compila come def nullo;
   `reloadLanguage` e `s_restart` stampano `Unknown command` e si continua.
 - Console su schermo, `quit`, `devmap`, salvataggi, dizionario della lingua, `Draw*`: non portati.
-- Test: `Tests\DelphiDoom.Tests.D3Host` (`Doom3.Application` 5, `D3Game.Composition` 6), su un disco e file in
-  memoria.
+- Test: `Tests\DelphiDoom.Tests.D3Host` (`Doom3.Application` 11, `D3Game.Composition` 6), su un disco e file in
+  memoria; `-sound` si prova con un'uscita finta che non si apre (nessuna scheda audio aperta nei test).
+- **Suono (2026-12-23, T1)**: `-sound` e `-soundrecord <file.wav>` (opzioni del programma, prima del primo `+`); in coda
+  al riepilogo `sound samples` (i totali di `listSounds`), `sound mix` (blocchi, valori, impronta FNV-1a 64) e, con le
+  opzioni, `sound record`/`sound device`. Su `mars_city1` (600 fotogrammi) le righe di prima non cambiano (anche
+  `warnings: 1`: il campione mancante `guisounds.wav` c'era gia'); i numeri, uguali a Win32 e a Win64, sono in
+  `IdTech4\D3Sound\CLAUDE.md`. Con `-sound` la corsa va al passo della scheda (non provato: `docs\PROVE_A_MANO.md`, N1).

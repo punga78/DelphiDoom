@@ -1160,7 +1160,7 @@ var
   LExt: string;
   LI: integer;
 begin
-  TDelphiRoutines.printf('  Found external voxel %s'#13#10, [name]);
+  TConsolePrinter.Printf('  Found external voxel %s'#13#10, [name]);
 
   LExt := TDelphiRoutines.strupper(TDelphiRoutines.fext(name));
   frames := TDPointerList.Create;

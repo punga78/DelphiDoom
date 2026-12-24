@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.Video.PatchKernels;
 
+{$I ..\..\Framework\Sistema\Video\DelphiDoom.Video.inc}
+
 // The oracle is not the old text of v_video (the kernels are that text, moved): it is a list of
 // writes worked out from the format of a patch (posts, tall patches) and from the arithmetic
 // of the stretch, to which the operation on the pixel is applied in order
@@ -587,7 +589,7 @@ var
   LIndex, LPreserve: Integer;
 begin
   LPalette := Palette32;
-  Move(LPalette[0], VideoZoomPalette[0], SizeOf(VideoZoomPalette));
+  Move(LPalette[0], TVideoPatchZoomer.VideoZoomPalette[0], SizeOf(TVideoPatchZoomer.VideoZoomPalette));
   LPatch := SamplePatch;
   for LPreserve := 0 to 1 do
   begin

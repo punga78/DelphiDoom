@@ -331,27 +331,27 @@ class function TSetupBaseRoutines.P_GetMapName(const AEpisode, AMap: integer): s
 begin
   // find map name
 {$IF DEFINED(HERETIC)}
-  TDelphiRoutines.sprintf(result, 'E%dM%d', [AEpisode, AMap]);
+  TTextFormatter.Sprintf(result, 'E%dM%d', [AEpisode, AMap]);
 {$ELSEIF DEFINED(HEXEN)}
   if AMap < 10 then
-    TDelphiRoutines.sprintf(result,'MAP0%d', [AMap])
+    TTextFormatter.Sprintf(result,'MAP0%d', [AMap])
   else
-    TDelphiRoutines.sprintf(result,'MAP%d', [AMap]);
+    TTextFormatter.Sprintf(result,'MAP%d', [AMap]);
 {$ELSEIF DEFINED(STRIFE)}
   if AMap < 10 then
-    TDelphiRoutines.sprintf(result,'map0%d', [AMap])
+    TTextFormatter.Sprintf(result,'map0%d', [AMap])
   else
-    TDelphiRoutines.sprintf(result,'map%d', [AMap]);
+    TTextFormatter.Sprintf(result,'map%d', [AMap]);
 {$ELSE}
   if TGameStatState.gamemode = commercial then
   begin
     if AMap < 10 then
-      TDelphiRoutines.sprintf(result,'map0%d', [AMap])
+      TTextFormatter.Sprintf(result,'map0%d', [AMap])
     else
-      TDelphiRoutines.sprintf(result,'map%d', [AMap]);
+      TTextFormatter.Sprintf(result,'map%d', [AMap]);
   end
   else
-    TDelphiRoutines.sprintf(result, 'E%dM%d', [AEpisode, AMap]);
+    TTextFormatter.Sprintf(result, 'E%dM%d', [AEpisode, AMap]);
 {$ENDIF}
 end;
 

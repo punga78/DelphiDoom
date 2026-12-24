@@ -142,7 +142,7 @@ begin
   AStreamOut.OnBeginBusy := TSystemRoutines.I_BeginDiskBusy;
   AStreamOut.Write(LWav[0], Length(LWav));
   AStreamOut.Seek(0, sFromBeginning);
-  TDelphiRoutines.printf('Audiolib_SearchSoundPAK(): Found external sound %s'#13#10, [LFileName]);
+  TConsolePrinter.Printf('Audiolib_SearchSoundPAK(): Found external sound %s'#13#10, [LFileName]);
 end;
 
 //==============================================================================

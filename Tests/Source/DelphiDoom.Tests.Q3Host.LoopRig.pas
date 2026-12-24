@@ -225,6 +225,9 @@ uses
   DelphiDoom.Q3Host.ClientScriptFiles, DelphiDoom.Q3Host.Client.Services, DelphiDoom.Q3Host.Opcodes,
   DelphiDoom.Scanner.Q3.ScriptLoader, DelphiDoom.Tests.Q3Host.Services, DelphiDoom.Tests.Q3Host.ClientSupport;
 
+const
+  SCGameMissing = 'vm/cgame.qvm is not there';
+
 { TQ3SteppingTime }
 
 constructor TQ3SteppingTime.Create(AStart: Integer);
@@ -756,7 +759,7 @@ begin
   FCgameFingerprint := TQ3FingerprintHost.Create(FCgameHost);
   FCgameKeeper := FCgameFingerprint;
   if not FFiles.ReadFile('vm/cgame.qvm', LData) then
-    raise Exception.Create('vm/cgame.qvm is not there');
+    raise Exception.Create(SCGameMissing);
   FStage := 'machine';
   FCgame := TQvmFactory.CreateMachine('cgame', LData, FCgameKeeper, FLimits);
   FStage := 'CG_INIT';

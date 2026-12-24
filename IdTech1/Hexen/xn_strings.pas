@@ -80,9 +80,10 @@ type
   ///   PString. The DEH name of a text is in a table (EntryCount, Entry) compiled with typed addresses, so an entry
   ///   that does not point to a string does not compile; TryCheckEntries checks the names at the start.
   ///   Not in the table, as before: TXT_KEY_* and the artifacts but TXT_ARTIALL and TXT_ARTIALLPUZZLE (their DEH
-  ///   names TXT_GOTKEY_n and TXT_ARTI* point to the copies in TextKeyMessages and artifactMessages, registered by
-  ///   deh_main), TXT_MANA_*, TXT_ARMOR*, TXT_USEPUZZLEFAILED, HUSTR_KEY* (their DEH names change destination_keys
-  ///   of hu_stuff) and STSTR_WLEV. TXT_WEAPON_F4/C4/M4 and the three pieces are in the table with their own names,
+  ///   names TXT_GOTKEY_n and TXT_ARTI* point to the copies in TGameDefState.TextKeyMessages and artifactMessages,
+  ///   registered by deh_main), TXT_MANA_*, TXT_ARMOR*, TXT_USEPUZZLEFAILED, HUSTR_KEY* (their DEH
+  ///   names change destination_keys of hu_stuff) and STSTR_WLEV. TXT_WEAPON_F4/C4/M4 and the three pieces are in
+  ///   the table with their own names,
   ///   and their copies have the names FOURTHWEAPONTEXT_n and WEAPONPIECETEXT_n: the game reads only the copies, so
   ///   a [STRINGS] replacement of TXT_WEAPON_F4 changes a text nobody reads after the start, and a [Text]
   ///   replacement changes the copy, registered first (old behaviour, kept).
@@ -393,7 +394,20 @@ type
             '===========================================================================' + #13#10 +
             '                       Undetermined version! (Ouch)' + #13#10 +
             '===========================================================================' + #13#10;
+
+      /// <summary>The start-up messages: empty, DEH gives them by the names STARTUP&lt;n&gt;</summary>
+      startmsg: array[0..NUM_STARTUPMESSAGES - 1] of string = ('', '', '', '', '');
 {$WRITEABLECONST OFF}
+
+  public
+    // The copies of the texts that the game reads and DEH changes by the names TXT_ARTI*, FOURTHWEAPONTEXT_<n> and
+    // WEAPONPIECETEXT_<n> (deh_main points to these elements, not to the texts above): they are filled by the
+    // initialization of this unit, as before issue #278. The copies of the keys are
+    // TGameDefState.TextKeyMessages of doomdef
+    class var
+      fourthWeaponText: array[0..2] of string;
+      weaponPieceText: array[0..2] of string;
+      artifactMessages: array[0..Ord(NUMARTIFACTS) - 1] of string;
 
   public
     /// <summary>Number of the entries of the table of the DEH names</summary>
@@ -409,20 +423,6 @@ type
     /// </summary>
     class function TryCheckEntries(out AMessage: string): Boolean; static;
   end;
-
-// The copies of the texts that the game reads and DEH changes by the names TXT_GOTKEY_<n>, TXT_ARTI*,
-// FOURTHWEAPONTEXT_<n> and WEAPONPIECETEXT_<n> (deh_main points to these elements, not to the texts of
-// THexenTexts): they are filled by the initialization of this unit, as before issue #278.
-var
-  TextKeyMessages: array[0..Ord(NUMKEYCARDS) - 1] of string;
-
-var
-  startmsg: array[0..NUM_STARTUPMESSAGES - 1] of string;
-
-var
-  fourthWeaponText: array[0..2] of string;
-  weaponPieceText: array[0..2] of string;
-  artifactMessages: array[0..Ord(NUMARTIFACTS) - 1] of string;
 
 implementation
 
@@ -615,64 +615,58 @@ end;
 
 initialization
 
-  startmsg[0] := '';
-  startmsg[1] := '';
-  startmsg[2] := '';
-  startmsg[3] := '';
-  startmsg[4] := '';
+  TGameDefState.TextKeyMessages[0] := THexenTexts.TXT_KEY_STEEL;
+  TGameDefState.TextKeyMessages[1] := THexenTexts.TXT_KEY_CAVE;
+  TGameDefState.TextKeyMessages[2] := THexenTexts.TXT_KEY_AXE;
+  TGameDefState.TextKeyMessages[3] := THexenTexts.TXT_KEY_FIRE;
+  TGameDefState.TextKeyMessages[4] := THexenTexts.TXT_KEY_EMERALD;
+  TGameDefState.TextKeyMessages[5] := THexenTexts.TXT_KEY_DUNGEON;
+  TGameDefState.TextKeyMessages[6] := THexenTexts.TXT_KEY_SILVER;
+  TGameDefState.TextKeyMessages[7] := THexenTexts.TXT_KEY_RUSTED;
+  TGameDefState.TextKeyMessages[8] := THexenTexts.TXT_KEY_HORN;
+  TGameDefState.TextKeyMessages[9] := THexenTexts.TXT_KEY_SWAMP;
+  TGameDefState.TextKeyMessages[10] := THexenTexts.TXT_KEY_CASTLE;
 
-  TextKeyMessages[0] := THexenTexts.TXT_KEY_STEEL;
-  TextKeyMessages[1] := THexenTexts.TXT_KEY_CAVE;
-  TextKeyMessages[2] := THexenTexts.TXT_KEY_AXE;
-  TextKeyMessages[3] := THexenTexts.TXT_KEY_FIRE;
-  TextKeyMessages[4] := THexenTexts.TXT_KEY_EMERALD;
-  TextKeyMessages[5] := THexenTexts.TXT_KEY_DUNGEON;
-  TextKeyMessages[6] := THexenTexts.TXT_KEY_SILVER;
-  TextKeyMessages[7] := THexenTexts.TXT_KEY_RUSTED;
-  TextKeyMessages[8] := THexenTexts.TXT_KEY_HORN;
-  TextKeyMessages[9] := THexenTexts.TXT_KEY_SWAMP;
-  TextKeyMessages[10] := THexenTexts.TXT_KEY_CASTLE;
+  THexenTexts.fourthWeaponText[0] := THexenTexts.TXT_WEAPON_F4;
+  THexenTexts.fourthWeaponText[1] := THexenTexts.TXT_WEAPON_C4;
+  THexenTexts.fourthWeaponText[2] := THexenTexts.TXT_WEAPON_M4;
 
-  fourthWeaponText[0] := THexenTexts.TXT_WEAPON_F4;
-  fourthWeaponText[1] := THexenTexts.TXT_WEAPON_C4;
-  fourthWeaponText[2] := THexenTexts.TXT_WEAPON_M4;
+  THexenTexts.weaponPieceText[0] := THexenTexts.TXT_QUIETUS_PIECE;
+  THexenTexts.weaponPieceText[1] := THexenTexts.TXT_WRAITHVERGE_PIECE;
+  THexenTexts.weaponPieceText[2] := THexenTexts.TXT_BLOODSCOURGE_PIECE;
 
-  weaponPieceText[0] := THexenTexts.TXT_QUIETUS_PIECE;
-  weaponPieceText[1] := THexenTexts.TXT_WRAITHVERGE_PIECE;
-  weaponPieceText[2] := THexenTexts.TXT_BLOODSCOURGE_PIECE;
-
-  artifactMessages[0] := '';
-  artifactMessages[1] := THexenTexts.TXT_ARTIINVULNERABILITY;
-  artifactMessages[2] := THexenTexts.TXT_ARTIHEALTH;
-  artifactMessages[3] := THexenTexts.TXT_ARTISUPERHEALTH;
-  artifactMessages[4] := THexenTexts.TXT_ARTIHEALINGRADIUS;
-  artifactMessages[5] := THexenTexts.TXT_ARTISUMMON;
-  artifactMessages[6] := THexenTexts.TXT_ARTITORCH;
-  artifactMessages[7] := THexenTexts.TXT_ARTIEGG;
-  artifactMessages[8] := THexenTexts.TXT_ARTIFLY;
-  artifactMessages[9] := THexenTexts.TXT_ARTIBLASTRADIUS;
-  artifactMessages[10] := THexenTexts.TXT_ARTIPOISONBAG;
-  artifactMessages[11] := THexenTexts.TXT_ARTITELEPORTOTHER;
-  artifactMessages[12] := THexenTexts.TXT_ARTISPEED;
-  artifactMessages[13] := THexenTexts.TXT_ARTIBOOSTMANA;
-  artifactMessages[14] := THexenTexts.TXT_ARTIBOOSTARMOR;
-  artifactMessages[15] := THexenTexts.TXT_ARTITELEPORT;
-  artifactMessages[16] := THexenTexts.TXT_ARTIPUZZSKULL;
-  artifactMessages[17] := THexenTexts.TXT_ARTIPUZZGEMBIG;
-  artifactMessages[18] := THexenTexts.TXT_ARTIPUZZGEMRED;
-  artifactMessages[19] := THexenTexts.TXT_ARTIPUZZGEMGREEN1;
-  artifactMessages[20] := THexenTexts.TXT_ARTIPUZZGEMGREEN2;
-  artifactMessages[21] := THexenTexts.TXT_ARTIPUZZGEMBLUE1;
-  artifactMessages[22] := THexenTexts.TXT_ARTIPUZZGEMBLUE2;
-  artifactMessages[23] := THexenTexts.TXT_ARTIPUZZBOOK1;
-  artifactMessages[24] := THexenTexts.TXT_ARTIPUZZBOOK2;
-  artifactMessages[25] := THexenTexts.TXT_ARTIPUZZSKULL2;
-  artifactMessages[26] := THexenTexts.TXT_ARTIPUZZFWEAPON;
-  artifactMessages[27] := THexenTexts.TXT_ARTIPUZZCWEAPON;
-  artifactMessages[28] := THexenTexts.TXT_ARTIPUZZMWEAPON;
-  artifactMessages[29] := THexenTexts.TXT_ARTIPUZZGEAR;  // All gear pickups use the same text
-  artifactMessages[30] := THexenTexts.TXT_ARTIPUZZGEAR;
-  artifactMessages[31] := THexenTexts.TXT_ARTIPUZZGEAR;
-  artifactMessages[32] := THexenTexts.TXT_ARTIPUZZGEAR;
+  THexenTexts.artifactMessages[0] := '';
+  THexenTexts.artifactMessages[1] := THexenTexts.TXT_ARTIINVULNERABILITY;
+  THexenTexts.artifactMessages[2] := THexenTexts.TXT_ARTIHEALTH;
+  THexenTexts.artifactMessages[3] := THexenTexts.TXT_ARTISUPERHEALTH;
+  THexenTexts.artifactMessages[4] := THexenTexts.TXT_ARTIHEALINGRADIUS;
+  THexenTexts.artifactMessages[5] := THexenTexts.TXT_ARTISUMMON;
+  THexenTexts.artifactMessages[6] := THexenTexts.TXT_ARTITORCH;
+  THexenTexts.artifactMessages[7] := THexenTexts.TXT_ARTIEGG;
+  THexenTexts.artifactMessages[8] := THexenTexts.TXT_ARTIFLY;
+  THexenTexts.artifactMessages[9] := THexenTexts.TXT_ARTIBLASTRADIUS;
+  THexenTexts.artifactMessages[10] := THexenTexts.TXT_ARTIPOISONBAG;
+  THexenTexts.artifactMessages[11] := THexenTexts.TXT_ARTITELEPORTOTHER;
+  THexenTexts.artifactMessages[12] := THexenTexts.TXT_ARTISPEED;
+  THexenTexts.artifactMessages[13] := THexenTexts.TXT_ARTIBOOSTMANA;
+  THexenTexts.artifactMessages[14] := THexenTexts.TXT_ARTIBOOSTARMOR;
+  THexenTexts.artifactMessages[15] := THexenTexts.TXT_ARTITELEPORT;
+  THexenTexts.artifactMessages[16] := THexenTexts.TXT_ARTIPUZZSKULL;
+  THexenTexts.artifactMessages[17] := THexenTexts.TXT_ARTIPUZZGEMBIG;
+  THexenTexts.artifactMessages[18] := THexenTexts.TXT_ARTIPUZZGEMRED;
+  THexenTexts.artifactMessages[19] := THexenTexts.TXT_ARTIPUZZGEMGREEN1;
+  THexenTexts.artifactMessages[20] := THexenTexts.TXT_ARTIPUZZGEMGREEN2;
+  THexenTexts.artifactMessages[21] := THexenTexts.TXT_ARTIPUZZGEMBLUE1;
+  THexenTexts.artifactMessages[22] := THexenTexts.TXT_ARTIPUZZGEMBLUE2;
+  THexenTexts.artifactMessages[23] := THexenTexts.TXT_ARTIPUZZBOOK1;
+  THexenTexts.artifactMessages[24] := THexenTexts.TXT_ARTIPUZZBOOK2;
+  THexenTexts.artifactMessages[25] := THexenTexts.TXT_ARTIPUZZSKULL2;
+  THexenTexts.artifactMessages[26] := THexenTexts.TXT_ARTIPUZZFWEAPON;
+  THexenTexts.artifactMessages[27] := THexenTexts.TXT_ARTIPUZZCWEAPON;
+  THexenTexts.artifactMessages[28] := THexenTexts.TXT_ARTIPUZZMWEAPON;
+  THexenTexts.artifactMessages[29] := THexenTexts.TXT_ARTIPUZZGEAR;  // All gear pickups use the same text
+  THexenTexts.artifactMessages[30] := THexenTexts.TXT_ARTIPUZZGEAR;
+  THexenTexts.artifactMessages[31] := THexenTexts.TXT_ARTIPUZZGEAR;
+  THexenTexts.artifactMessages[32] := THexenTexts.TXT_ARTIPUZZGEAR;
 
 end.

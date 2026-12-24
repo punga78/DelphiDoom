@@ -44,9 +44,21 @@ type
   /// <summary>An open file for writing (idFile_Permanent opened with "wb" or "ab")</summary>
   IGameWriteFile = interface
     ['{B2E86D03-5F4A-4719-9C0B-E6A1D8723F55}']
+    /// <summary>
+    ///   Getter of Name: the relative path asked for.
+    /// </summary>
     function GetName: string;
+    /// <summary>
+    ///   Getter of FullPath: the OS path of the file.
+    /// </summary>
     function GetFullPath: string;
+    /// <summary>
+    ///   Getter of Length: the bytes the file holds.
+    /// </summary>
     function GetLength: Int64;
+    /// <summary>
+    ///   Getter of IsAppend: the file was opened for appending.
+    /// </summary>
     function GetIsAppend: Boolean;
     /// <summary>Appends the bytes at the current end; returns how many were written</summary>
     function Write(const ABytes: TBytes): Integer;

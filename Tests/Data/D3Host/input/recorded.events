@@ -1,0 +1,32 @@
+# Recorded input events of the parity scenario usercmd_recorded (issue #255, T13): <frame> <event> <values>
+1 key w down
+1 mouse 12 -3
+2 mouse 7 0
+3 key SHIFT down
+3 button 1 down
+4 mouse -20 5
+5 button 1 up
+6 wheel 2
+6 key 1 down
+7 key 1 up
+7 key d down
+8 key a down
+9 key d up
+9 char 97
+10 wheel -1
+10 key w up
+11 key c down
+12 key c up
+12 key space down
+13 key space up
+13 button 2 down
+14 key shift up       # names ignore the case
+14 button 2 up
+16 key leftarrow down
+20 key leftarrow up
+20 mouse 3 3
+21 key q down
+21 mouse 40 40
+22 key q up
+25 key F12 down       # not bound
+25 key F12 up

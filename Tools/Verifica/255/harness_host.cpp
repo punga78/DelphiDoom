@@ -14,6 +14,8 @@
 //               fpuempty soundworld specfile net)  dedicated <n>  clipboard <text|none>  consolekey <a> <b>
 //               cmds <names...>  cvarnames <names...>  argcomp <cmd> <values...>  cvarargcomp <cmd> <values...>
 //               keyq <key> <0|1>   mouseq <action> <value>   (the system queues that usercmd reads)
+//   recorded:   cfgexec <file.cfg> (every line as exec)  evload <file.events>  evtic <frame> (queues the events up to
+//               the frame and prints them as SEV lines)
 //   keys:       keyinit keyshutdown s2k <str> k2s <n> <0|1> exec <command line> getbinding <n> action <n> execbinding <n>
 //               keysfrom <str> bindfrom <str> writebinds numbinds <str> unbindb <str> isbound <n> <str> prelim <n> <0|1>
 //               isdown <n> clearstates overstrike [<0|1>] argkeyname <cmd>
@@ -328,6 +330,83 @@ static void printUsercmd( const char *tag, const usercmd_t &c ) {
 	out( "%s frame=%d time=%d dup=%d buttons=%d fwd=%d right=%d up=%d angles=%d,%d,%d mx=%d my=%d impulse=%d flags=%d seq=%d", tag, c.gameFrame, c.gameTime,
 		c.duplicateCount, c.buttons, c.forwardmove, c.rightmove, c.upmove, c.angles[0], c.angles[1], c.angles[2], c.mx, c.my, c.impulse, c.flags, c.sequence );
 }
+// ---- recorded input (T13): a .cfg run line by line and a file of recorded events (format in the header of
+// IdTech4\D3Host\DelphiDoom.D3Host.InputEventFile.pas), expanded as the Win32 layer of Doom 3 does: a key is a
+// keyboard datum and SE_KEY, a move a datum per axis and SE_MOUSE per axis, a mouse button M_ACTIONn and
+// SE_KEY K_MOUSEn, the wheel M_DELTAZ and a down/up SE_KEY per notch, a character SE_CHAR only.
+// Paths are relative to the parent folder of the scenario (Tests\Data\D3Host).
+static std::string g_dataDir;
+struct recEvent { int frame, kind, value, value2; };
+static std::vector<recEvent> g_rec; static size_t g_recNext = 0;
+static void runExec( const std::string &text ) {
+	idCmdArgs a; a.TokenizeString( text.c_str(), false ); bool found = false;
+	if ( a.Argc() == 0 ) return;
+	for ( size_t i = 0; i < g_cmds.size(); i++ ) if ( g_cmds[i].name == a.Argv( 0 ) ) { g_cmds[i].fn( a ); found = true; break; }
+	if ( !found ) outs( "NOCMD", a.Argv( 0 ) );
+}
+static std::vector<std::string> recWords( const std::string &line ) {
+	std::vector<std::string> w; size_t i = 0;
+	while ( i < line.size() ) {
+		while ( i < line.size() && ( line[i] == ' ' || line[i] == '\t' ) ) i++;
+		if ( i >= line.size() || line[i] == '#' ) break;
+		size_t j = i; while ( j < line.size() && line[j] != ' ' && line[j] != '\t' && line[j] != '#' ) j++;
+		w.push_back( line.substr( i, j - i ) ); i = j;
+	}
+	return w;
+}
+static void cfgExec( const std::string &path ) {
+	FILE *f = fopen( ( g_dataDir + path ).c_str(), "rb" ); if ( !f ) { outs( "NOFILE", path ); return; }
+	char line[4096];
+	while ( fgets( line, sizeof( line ), f ) ) {
+		std::string l = line; while ( !l.empty() && ( l[l.size() - 1] == '\n' || l[l.size() - 1] == '\r' ) ) l.erase( l.size() - 1 );
+		runExec( l );
+	}
+	fclose( f );
+}
+static void evLoad( const std::string &path ) {
+	g_rec.clear(); g_recNext = 0;
+	FILE *f = fopen( ( g_dataDir + path ).c_str(), "rb" ); if ( !f ) { outs( "NOFILE", path ); return; }
+	char line[4096];
+	while ( fgets( line, sizeof( line ), f ) ) {
+		std::string l = line; while ( !l.empty() && ( l[l.size() - 1] == '\n' || l[l.size() - 1] == '\r' ) ) l.erase( l.size() - 1 );
+		std::vector<std::string> w = recWords( l );
+		if ( w.empty() ) continue;
+		recEvent e; e.frame = atoi( w[0].c_str() ); e.value = 0; e.value2 = 0;
+		if ( w[1] == "key" ) { e.kind = 0; e.value = idKeyInput::StringToKeyNum( w[2].c_str() ); e.value2 = w[3] == "down" ? 1 : 0; }
+		else if ( w[1] == "char" ) { e.kind = 1; e.value = atoi( w[2].c_str() ); }
+		else if ( w[1] == "mouse" ) { e.kind = 2; e.value = atoi( w[2].c_str() ); e.value2 = atoi( w[3].c_str() ); }
+		else if ( w[1] == "button" ) { e.kind = 3; e.value = atoi( w[2].c_str() ); e.value2 = w[3] == "down" ? 1 : 0; }
+		else if ( w[1] == "wheel" ) { e.kind = 4; e.value = atoi( w[2].c_str() ); }
+		else { outs( "BADEVENT", l ); continue; }
+		g_rec.push_back( e );
+	}
+	fclose( f );
+	out( "EVLOAD %d", (int)g_rec.size() );
+}
+static void sev( int type, int value, int value2 ) { out( "SEV %d %d %d", type, value, value2 ); }
+static void evTic( int frame ) {
+	int n = 0;
+	while ( g_recNext < g_rec.size() && g_rec[g_recNext].frame <= frame ) {
+		const recEvent &e = g_rec[g_recNext++]; n++;
+		switch ( e.kind ) {
+			case 0: g_keyQueue.push_back( std::make_pair( e.value, e.value2 != 0 ) ); sev( SE_KEY, e.value, e.value2 != 0 ); break;
+			case 1: sev( SE_CHAR, e.value, 0 ); break;
+			case 2:
+				if ( e.value ) { g_mouseQueue.push_back( std::make_pair( (int)M_DELTAX, e.value ) ); sev( SE_MOUSE, e.value, 0 ); }
+				if ( e.value2 ) { g_mouseQueue.push_back( std::make_pair( (int)M_DELTAY, e.value2 ) ); sev( SE_MOUSE, 0, e.value2 ); }
+				break;
+			case 3: g_mouseQueue.push_back( std::make_pair( (int)M_ACTION1 + e.value - 1, e.value2 != 0 ? 1 : 0 ) ); sev( SE_KEY, K_MOUSE1 + e.value - 1, e.value2 != 0 ); break;
+			case 4:
+				if ( e.value ) {
+					g_mouseQueue.push_back( std::make_pair( (int)M_DELTAZ, e.value ) );
+					int key = e.value < 0 ? K_MWHEELDOWN : K_MWHEELUP;
+					for ( int k = abs( e.value ); k > 0; k-- ) { sev( SE_KEY, key, 1 ); sev( SE_KEY, key, 0 ); }
+				}
+				break;
+		}
+	}
+	out( "EVTIC %d %d", frame, n );
+}
 static idEditField g_field;
 static void showField() {
 	char t[512]; std::string ac;
@@ -357,6 +436,10 @@ static void runCommand( const std::string &cmd, const std::string &rest ) {
 	else if ( cmd == "cvarargcomp" ) g_cvarArgComp[w[0]] = std::vector<std::string>( w.begin() + 1, w.end() );
 	else if ( cmd == "keyq" ) g_keyQueue.push_back( std::make_pair( atoi( w[0].c_str() ), atoi( w[1].c_str() ) != 0 ) );
 	else if ( cmd == "mouseq" ) g_mouseQueue.push_back( std::make_pair( atoi( w[0].c_str() ), atoi( w[1].c_str() ) ) );
+	// ---- recorded input
+	else if ( cmd == "cfgexec" ) cfgExec( w[0] );
+	else if ( cmd == "evload" ) evLoad( w[0] );
+	else if ( cmd == "evtic" ) evTic( atoi( w[0].c_str() ) );
 	// ---- keys
 	else if ( cmd == "keyinit" ) idKeyInput::Init();
 	else if ( cmd == "keyshutdown" ) idKeyInput::Shutdown();
@@ -479,6 +562,7 @@ int main( int argc, char **argv ) {
 	if ( argc < 3 ) { fprintf( stderr, "usage: harness_host <scenario> <golden>\n" ); return 2; }
 	idLib::common = common = &commonLocal;
 	g_golden = fopen( argv[2], "wb" );
+	{ std::string d = argv[1]; size_t p = d.find_last_of( "\\/" ); d = p == std::string::npos ? std::string( "" ) : d.substr( 0, p + 1 ); g_dataDir = d + "../"; }
 	FILE *scn = fopen( argv[1], "rb" );
 	if ( !scn || !g_golden ) { fprintf( stderr, "cannot open files\n" ); return 2; }
 	char line[8192];
