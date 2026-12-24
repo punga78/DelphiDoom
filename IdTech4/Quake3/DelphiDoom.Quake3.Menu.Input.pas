@@ -48,6 +48,7 @@ type
       FSetDown: TProc<Integer, Boolean>;
       FDemoPlaying: TFunc<Boolean>;
       FStopDemo: TProc;
+      FCgame: IQ3CgameCatcher;
       FQueue: TQueue<TGameHostEvent>;
       // the keys that are down, by their number of keycodes.h
       FDown: TKeys;
@@ -68,11 +69,12 @@ type
     ///   ANext takes what the menus do not; AUi gives the ui (nil while there is none) and APhase how far the client
     ///   is; ASetDown (optional) keeps the state of the keys the modules ask with Key_IsDown. EArgumentNilException
     ///   if one of the others is missing. With ADemoPlaying and AStopDemo a key or the first button ends a demo
-    ///   (CL_KeyEvent) when no menu is up
+    ///   (CL_KeyEvent) when no menu is up. While ACgame (optional) catches, Esc goes on to it and the mouse is
+    ///   its own
     /// </summary>
     constructor Create(const ANext: IGameHostEventSink; const AUi: TFunc<IQ3ClientUi>;
       const APhase: TFunc<TQ3DummyClientPhase>; const ASetDown: TProc<Integer, Boolean> = nil;
-      const ADemoPlaying: TFunc<Boolean> = nil; const AStopDemo: TProc = nil);
+      const ADemoPlaying: TFunc<Boolean> = nil; const AStopDemo: TProc = nil; const ACgame: IQ3CgameCatcher = nil);
     destructor Destroy; override;
     /// <inheritdoc/>
     procedure Post(const AEvent: TGameHostEvent);
@@ -91,7 +93,7 @@ uses
 
 constructor TQ3MenuInput.Create(const ANext: IGameHostEventSink; const AUi: TFunc<IQ3ClientUi>;
   const APhase: TFunc<TQ3DummyClientPhase>; const ASetDown: TProc<Integer, Boolean>;
-  const ADemoPlaying: TFunc<Boolean>; const AStopDemo: TProc);
+  const ADemoPlaying: TFunc<Boolean>; const AStopDemo: TProc; const ACgame: IQ3CgameCatcher);
 begin
   inherited Create;
   if not Assigned(ANext) then
@@ -106,6 +108,7 @@ begin
   FSetDown := ASetDown;
   FDemoPlaying := ADemoPlaying;
   FStopDemo := AStopDemo;
+  FCgame := ACgame;
   FQueue := TQueue<TGameHostEvent>.Create;
 end;
 
@@ -180,7 +183,9 @@ begin
     // IN_MouseMove: no motion, no event
     if (LDeltaX <> 0) or (LDeltaY <> 0) then
       LUi.MouseEvent(LDeltaX, LDeltaY);
-  end;
+  end
+  else if Assigned(FCgame) and FCgame.IsCatching then
+    FCgame.MoveMouse(AMouse);
   while FQueue.Count > 0 do
     Route(FQueue.Dequeue);
 end;
@@ -253,6 +258,12 @@ begin
   end;
   if EndsDemo(LKey) then
     Exit;
+  // "escape always gets out of CGAME stuff"
+  if (AEvent.VirtualKey = VK_ESCAPE) and Assigned(FCgame) and FCgame.IsCatching then
+  begin
+    FNext.Post(AEvent);
+    Exit;
+  end;
   LUi := RunningUi;
   // "escape is always handled special": in a game it opens the menu
   if (AEvent.VirtualKey = VK_ESCAPE) and Assigned(LUi) and (FPhase() = TQ3DummyClientPhase.Playing) then

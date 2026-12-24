@@ -104,6 +104,7 @@ begin
   Result.Rate := FServer.ClientRate(ASlot);
   Result.LastPacketTime := FServer.ClientLastPacketTime(ASlot);
   Result.AddressText := FServer.ClientAddressText(ASlot);
+  Result.Address := FServer.ClientAddress(ASlot);
   Result.IsBot := FServer.ClientIsBot[ASlot];
   Result.IsHost := FServer.ClientIsLocal[ASlot];
   Result.Userinfo := FServer.ServerState.GetUserinfo(ASlot);

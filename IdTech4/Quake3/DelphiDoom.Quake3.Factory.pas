@@ -26,7 +26,7 @@ uses
   DelphiDoom.Quake3.Sound.Intf, DelphiDoom.Net.Q3.ProtocolProfile, DelphiDoom.Q3Host.Download.Intf,
   DelphiDoom.Net.Http.Intf, DelphiDoom.Q3Render.Texture.Types, DelphiDoom.Quake3.GameFolder.Intf,
   DelphiDoom.Wad.Fs.GameFolder.Intf, DelphiDoom.Q3Host.MasterAddress.Types, DelphiDoom.Q3Host.DualDatagramSocket,
-  DelphiDoom.Q3Host.ServerCache.Intf;
+  DelphiDoom.Q3Host.ServerCache.Intf, DelphiDoom.Q3Host.ClientGame.Intf, DelphiDoom.Q3Host.MasterHeartbeat.Intf;
 
 type
   /// <summary>Assembles a dedicated server of Quake III from the command line, a clock and a place to write to</summary>
@@ -69,6 +69,7 @@ type
     class function CrosshairPlayerOf(const AServer: TQ3DedicatedServer): TFunc<Integer>; static;
     class function LastAttackerOf(const AServer: TQ3DedicatedServer): TFunc<Integer>; static;
     class function ClientUiOf(const AServer: TQ3DedicatedServer): TFunc<IQ3ClientUi>; static;
+    class function ClientGameInputOf(const AServer: TQ3DedicatedServer): TFunc<IQ3ClientGameInput>; static;
     class function KeyStateOf(const AServer: TQ3DedicatedServer): TProc<Integer, Boolean>; static;
     class function IsPaused(const AServer: TQ3DedicatedServer): Boolean; static;
     class function IsRemote(const AServer: TQ3DedicatedServer): Boolean; static;
@@ -100,7 +101,8 @@ type
     class procedure AddServer(const AServer: TQ3DedicatedServer; const ASettings: TQ3ServerSettings;
       const ACoder: IQ3HuffmanCoder); static;
     class procedure AddServerCommands(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole;
-      ADedicated: Boolean); static;
+      const ASettings: TQ3ServerSettings); static;
+    class function BanSendOf(const AServer: TQ3DedicatedServer): TQ3HeartbeatSend; static;
     class procedure AddRemoteConsole(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole); static;
     class procedure AddKillServer(const AServer: TQ3DedicatedServer; const ASettings: TQ3ServerSettings;
       const ACoder: IQ3HuffmanCoder; const APrint: IQ3HostConsole); static;
@@ -139,7 +141,7 @@ uses
   DelphiDoom.Scanner.Q3.GlobalDefines, DelphiDoom.Scanner.Q3.SourceHandles,
   DelphiDoom.Scanner.Q3.ScriptLoader, DelphiDoom.Net.Q3.Factory,
   DelphiDoom.Net.Q3.ConsoleInfoWriter, DelphiDoom.Qvm.Intf, DelphiDoom.Qvm.Factory, DelphiDoom.Q3Host.Opcodes,
-  DelphiDoom.Q3Host.ClientGame, DelphiDoom.Q3Host.ClientGame.Intf, DelphiDoom.Q3Host.ClientRecordingRenderer,
+  DelphiDoom.Q3Host.ClientGame, DelphiDoom.Q3Host.ClientRecordingRenderer,
   DelphiDoom.Q3Host.ClientNullSound, DelphiDoom.Q3Host.ClientNullCinematics, DelphiDoom.Q3Host.ClientNullSystem,
   DelphiDoom.Q3Host.ClientKeys, DelphiDoom.Q3Host.GameFiles, DelphiDoom.Q3Host.ClipMap,
   DelphiDoom.Q3Host.MapLoader, DelphiDoom.Quake3.ClientGameDriver,
@@ -182,7 +184,8 @@ uses
   DelphiDoom.Quake3.Restart.Registry, DelphiDoom.Quake3.Restart.Client, DelphiDoom.Quake3.Restart.Condition,
   DelphiDoom.Quake3.Restart.FileSystem, DelphiDoom.Quake3.Restart.Ui, DelphiDoom.Quake3.Restart.ClientGame,
   DelphiDoom.Quake3.Restart.Renderer, DelphiDoom.Quake3.Restart.Sound, DelphiDoom.Quake3.Renderer.Cvars,
-  DelphiDoom.Quake3.GameFolderRestart, DelphiDoom.Quake3.Net.MasterResolver,
+  DelphiDoom.Quake3.GameFolderRestart, DelphiDoom.Quake3.Net.MasterResolver, DelphiDoom.Quake3.Cgame.Input,
+  DelphiDoom.Q3Host.AuthorizeBan,
   DelphiDoom.Q3Render.Backend.Gl.Api, DelphiDoom.Q3Host.ServerCache.DiskStore, DelphiDoom.Net.Q3.InfoString;
 
 resourcestring
@@ -391,6 +394,29 @@ begin
     function: IQ3ClientUi
     begin
       Result := AServer.Parts.ClientUi;
+    end;
+end;
+
+// NET_OutOfBandPrint( NS_SERVER, ... ) through the network the server has when the command runs
+class function TQuake3Factory.BanSendOf(const AServer: TQ3DedicatedServer): TQ3HeartbeatSend;
+begin
+  Result :=
+    procedure(const AAddress: TQ3NetAddress; const AText: AnsiString)
+    begin
+      if Assigned(AServer.Parts.ServerNetworkIntf) then
+        AServer.Parts.ServerNetworkIntf.SendOutOfBand(AAddress, AText);
+    end;
+end;
+
+// cgame is made after the input chain: it is looked for when an event comes
+class function TQuake3Factory.ClientGameInputOf(const AServer: TQ3DedicatedServer): TFunc<IQ3ClientGameInput>;
+begin
+  Result :=
+    function: IQ3ClientGameInput
+    begin
+      if not Supports(AServer.Parts.ClientGame, IQ3ClientGameInput, Result) or
+        not AServer.Parts.ClientGame.IsRunning then
+        Result := nil;
     end;
 end;
 
@@ -740,11 +766,12 @@ end;
 
 // "say" is a command of a dedicated server only (com_dedicated)
 class procedure TQuake3Factory.AddServerCommands(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole;
-  ADedicated: Boolean);
+  const ASettings: TQ3ServerSettings);
 begin
+  // "banUser" reaches the authorize server as the heartbeat reaches the masters: only with "-listen"
   AServer.Parts.Commands := TQ3ServerCommands.Create(AServer.Parts.Console.Commands,
     AServer.Parts.Console.Arguments, AServer.Parts.Console.CVars, AServer.Parts.Server, APrint, QuitOf(AServer),
-    ADedicated);
+    ASettings.EchoBroadcast, TQ3AuthorizeBan.Create(ASettings.MasterResolver, BanSendOf(AServer), APrint));
   AddRemoteConsole(AServer, APrint);
 end;
 
@@ -810,7 +837,7 @@ begin
   AddServer(AServer, ASettings, ACoder);
   if Assigned(AServer.Parts.Dummy) then
     AServer.Parts.Dummy.Connect(AServer.Parts.Server, AServer.Parts.Wire.Right);
-  AddServerCommands(AServer, APrint, ASettings.EchoBroadcast);
+  AddServerCommands(AServer, APrint, ASettings);
 end;
 
 // "killserver" (SV_Shutdown and CL_Disconnect): the server goes and a new one waits for the next "map". A function
@@ -1390,6 +1417,8 @@ var
   LChatInput: TQ3ChatInput;
   LMenuInput: TQ3MenuInput;
   LMenuState: IQ3MenuState;
+  LCgameInput: TQ3CgameInput;
+  LCgameCatcher: IQ3CgameCatcher;
   LScrollBuffer: TQ3ConsoleScrollBuffer;
   LScrolling: IQ3ConsoleScrolling;
   LTranscript: IQ3ConsoleTranscript;
@@ -1587,8 +1616,12 @@ begin
           LEvents := TGameHostEventFanOut.Create([LEvents,
             TQ3KeyBindings.Create(LServer.Parts.ClientConsole.Buffer, LServer.Parts.ClientKeys)]);
           // CL_KeyEvent: the menus come after the console and before the game
+          // CL_KeyEvent: cgame comes after ui and before the bindings
+          LCgameInput := TQ3CgameInput.Create(LEvents, ClientGameInputOf(LServer), LServer.Parts.ClientKeys);
+          LCgameCatcher := LCgameInput;
+          LEvents := LCgameInput;
           LMenuInput := TQ3MenuInput.Create(LEvents, ClientUiOf(LServer), PhaseOf(LServer), KeyStateOf(LServer),
-            DemoPlayingOf(LServer), StopDemoOf(LServer));
+            DemoPlayingOf(LServer), StopDemoOf(LServer), LCgameCatcher);
           LServer.Parts.Menu := LMenuInput;
           LMenuState := LMenuInput;
           LEvents := LMenuInput;
@@ -1621,7 +1654,8 @@ begin
         LServer.Parts.ClientConsole.Commands.AddCommand('centerview', LCenterView.CenterView);
         LCommandSource := TQ3UserCmdBuilder.Create(LServer.Parts.Input, LServer.Parts.Buttons,
           LServer.Parts.Screen.GetMouseLook, LServer.Parts.ConsoleLine, LServer.Parts.ChatLine,
-          TQ3InputCvars.Create(LServer.Parts.ClientConsole.CVars), LServer.Parts.CenterView, LMenuState);
+          TQ3InputCvars.Create(LServer.Parts.ClientConsole.CVars), LServer.Parts.CenterView, LMenuState,
+          LCgameCatcher);
         LOutput.Print(AnsiString(Format(SScreenOpened, [Q3_SCREEN_WIDTH, Q3_SCREEN_HEIGHT,
           LServer.Parts.Screen.GetContext.Describe]) + #10));
         LOutput.Print(AnsiString(SControls + #10));
@@ -1692,7 +1726,7 @@ begin
       AddRestartServices(LServer);
     end;
 
-    AddServerCommands(LServer, LOutput, LSettings.EchoBroadcast);
+    AddServerCommands(LServer, LOutput, LSettings);
 
     // Com_Frame: the network of the client, the packets of the server, SV_Frame, the packets for the client
     LServer.Parts.Loop := TQ3DedicatedLoop.Create(AClock, LServer.Parts.Console.Buffer, LOutput,

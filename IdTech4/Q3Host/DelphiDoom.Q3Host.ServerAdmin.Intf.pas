@@ -15,7 +15,7 @@ unit DelphiDoom.Q3Host.ServerAdmin.Intf;
 interface
 
 uses
-  DelphiDoom.Q3Host.ServerSnapshots;
+  DelphiDoom.Net.Q3.Types, DelphiDoom.Q3Host.ServerSnapshots;
 
 type
   /// <summary>A slot of the server as the operator commands see it</summary>
@@ -28,6 +28,8 @@ type
     Rate: Integer;
     LastPacketTime: Integer;
     AddressText: AnsiString;
+    /// <summary>netchan.remoteAddress, what "banUser" sends</summary>
+    Address: TQ3NetAddress;
     IsBot: Boolean;
     /// <summary>NA_LOOPBACK: the player of the process, who cannot be kicked</summary>
     IsHost: Boolean;

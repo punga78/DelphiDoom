@@ -51,7 +51,7 @@ type
   ///   a frame is the time of the snapshot that came last (the interpolation of cl.serverTime is not made)
   /// </summary>
   // stile-ok: S05 record dei parametri usato solo da questa classe
-  TQ3ClientGame = class(TInterfacedObject, IQ3ClientGame)
+  TQ3ClientGame = class(TInterfacedObject, IQ3ClientGame, IQ3ClientGameInput)
   strict private
     const
       KEYCATCH_CGAME = 8;
@@ -78,6 +78,12 @@ type
     function LastAttacker: Integer;
     /// <inheritdoc/>
     function IsRunning: Boolean;
+    /// <inheritdoc/>
+    procedure KeyEvent(AKey: Integer; ADown: Boolean);
+    /// <inheritdoc/>
+    procedure MouseEvent(ADeltaX, ADeltaY: Integer);
+    /// <inheritdoc/>
+    procedure StopEventHandling;
   end;
 
 implementation
@@ -204,6 +210,27 @@ end;
 function TQ3ClientGame.IsRunning: Boolean;
 begin
   Result := Assigned(FMachine);
+end;
+
+procedure TQ3ClientGame.KeyEvent(AKey: Integer; ADown: Boolean);
+begin
+  if Assigned(FMachine) then
+    FMachine.Call(CG_KEY_EVENT, [AKey, Ord(ADown)]);
+end;
+
+procedure TQ3ClientGame.MouseEvent(ADeltaX, ADeltaY: Integer);
+begin
+  if Assigned(FMachine) then
+    FMachine.Call(CG_MOUSE_EVENT, [ADeltaX, ADeltaY]);
+end;
+
+procedure TQ3ClientGame.StopEventHandling;
+const
+  // cgEvent_t of cg_public.h
+  CGAME_EVENT_NONE = 0;
+begin
+  if Assigned(FMachine) then
+    FMachine.Call(CG_EVENT_HANDLING, [CGAME_EVENT_NONE]);
 end;
 
 end.

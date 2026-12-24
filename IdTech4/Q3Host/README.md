@@ -146,7 +146,7 @@ I ping dei client sono `SV_CalcPings` (`PingHistory`, `TQ3ServerSettings.CalcPin
 |---|---|
 | `SVC_RemoteCommand`, `SV_FlushRedirect` (`sv_main.c`) | `TQ3RemoteConsole` |
 | `Com_BeginRedirect`, `Com_EndRedirect`, `Com_Printf` rediretta (`common.c`) | `TQ3PrintRedirect` |
-| `SV_Status_f`, `SV_Kick_f`, `SV_KickNum_f`, `SV_ConSay_f`, `SV_Serverinfo_f`, `SV_Systeminfo_f`, `SV_DumpUser_f`, `SV_GetPlayerByName/Num`, `Info_Print` | `TQ3OperatorCommands` sopra `IQ3ServerAdmin` (`TQ3ServerAdmin` sul `TQ3Server`) |
+| `SV_Status_f`, `SV_Kick_f`, `SV_KickNum_f`, `SV_ConSay_f`, `SV_Serverinfo_f`, `SV_Systeminfo_f`, `SV_DumpUser_f`, `SV_Ban_f`, `SV_BanNum_f` (con `TQ3AuthorizeBan`), `SV_GetPlayerByName/Num`, `Info_Print` | `TQ3OperatorCommands` sopra `IQ3ServerAdmin` (`TQ3ServerAdmin` sul `TQ3Server`) |
 
 `TQ3ServerNetwork.RemoteConsole` (nil di default: i datagrammi "rcon" sono ignorati, i golden non cambiano). La parola d'ordine e' la cvar `rconPassword` del server.
 

@@ -240,7 +240,7 @@ Elenco per impatto (cosa manca; come e' stato verificato; se si prova senza fine
 7. **Fatta il 2026-12-23** (sezione in fondo). **`RE_RegisterFont`**: risponde neutro (il formato dei `.dat` c'e' in `IdTech4\Gui`). Lo chiamano solo la `ui` e il `cgame` di Team Arena (`ui_main.c` 724-743, `cg_main.c` 1779); la `ui` di `baseoa` (q3_ui) usa `menu/art/font1_prop.tga` e `font2_prop.tga` con `StretchPic` (stringhe di `ui.qvm` di `pak6-patch088`: nessun `fontImage`). Solo `missionpack`.
 
    **Misura delle voci 5-7** (`Tests.Quake3.MarkReach`, contatori del registratore: `cgame` di `baseoa`, `oa_dm1`, due bot, 300 frame): `RemapShader` 0, `LightForPoint` 0, `RegisterFont` 0 chiamate, a Win32 e Win64. Per la `ui` resta la prova delle stringhe di `ui.qvm`; `missionpack` non e' stato misurato.
-8. **`CG_KEY_EVENT`/`CG_MOUSE_EVENT`** (`KEYCATCH_CGAME`): solo il `cgame` di Team Arena (gia' scritto nei par. 17 e 19).
+8. **Fatta il 2026-12-24** (`TQ3CgameInput`, solo eventi e macchina finti). **`CG_KEY_EVENT`/`CG_MOUSE_EVENT`** (`KEYCATCH_CGAME`): solo il `cgame` di Team Arena (gia' scritto nei par. 17 e 19). Nello stesso giro `banUser`/`banClient` (`TQ3AuthorizeBan`, come 1.32: datagramma al server di autorizzazione, nessun file di ban).
 9. **Schermo intero, `r_mode`, rampa gamma, joystick**: non ci sono (differenze dichiarate in `IdTech4\Quake3\README.md`); solo con la finestra.
 10. **Rete vera contro un vero OpenArena** (`com_protocol 71`, socket, master, download HTTP): codice e test in memoria ci sono, la prova e' M1.
 
