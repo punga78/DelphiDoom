@@ -50,9 +50,13 @@ type
     procedure SetWood(AForest: Word; AX, AY, AWood: Integer);
     /// <summary>The center of a tile, in pixels</summary>
     function TileCenter(AX, AY: Integer): TWarVec2;
+    /// <summary>The model rig underneath.</summary>
     property Rig: TModelRig read FRig;
+    /// <summary>The forests of the map.</summary>
     property Forests: TWarMapForests read FForests;
+    /// <summary>The painter that records the tiles written.</summary>
     property Painter: TRecordingPainter read FPainter;
+    /// <summary>The gathering services of the world.</summary>
     property Gather: TWarGatherWorld read FGather;
   end;
 

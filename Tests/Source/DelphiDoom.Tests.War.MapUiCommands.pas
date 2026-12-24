@@ -20,12 +20,18 @@ type
   TRecordingAudio = class(TInterfacedObject, IWarMapAudio)
   public
     Events: TStringList;
+    /// <summary>Creates the empty list of events.</summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>Records "S" and the sound id.</summary>
     procedure PlaySound(AAudioId: Integer);
+    /// <summary>Records "R" and the range of the sound.</summary>
     procedure PlayRandomSound(AFromId, AToId: Integer);
+    /// <summary>Records "A".</summary>
     procedure Acknowledge(APlayer: Integer);
+    /// <summary>Records "D".</summary>
     procedure DudeSelected(ASlot: Integer);
+    /// <summary>Records "B".</summary>
     procedure BuildingSelected(ASlot: Integer);
   end;
 

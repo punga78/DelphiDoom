@@ -21,10 +21,14 @@ type
   TTraceCollector = class(TInterfacedObject, IWarRenderTrace)
   public
     Lines: TStringList;
+    /// <summary>Creates the empty list of lines.</summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>Adds a "T" line with source, destination and alpha.</summary>
     procedure TraceBlit(const ABlit: TWarBlit);
+    /// <summary>Adds an "S" line for an outline or an "F" line for a fill, with the color.</summary>
     procedure TraceRect(const ARect: TWarRectF; const AColor: TWarRgba; AStroke: Boolean);
+    /// <summary>Adds an "L" line with the color.</summary>
     procedure TraceLine(AX1, AY1, AX2, AY2: Single; const AColor: TWarRgba);
   end;
 
@@ -37,13 +41,21 @@ type
     Pressed: Boolean;
     Released: Boolean;
     CtrlHeld: Boolean;
+    /// <summary>True for the left button while Held is set.</summary>
     function IsButtonHeld(AButton: TWarMouseButton): Boolean;
+    /// <summary>True for the left button while Pressed is set.</summary>
     function IsButtonJustPressed(AButton: TWarMouseButton): Boolean;
+    /// <summary>True for the left button while Released is set.</summary>
     function IsButtonJustReleased(AButton: TWarMouseButton): Boolean;
+    /// <summary>True for Control while CtrlHeld is set.</summary>
     function IsKeyHeld(AKey: TWarKey): Boolean;
+    /// <summary>No key is pressed.</summary>
     function IsKeyJustPressed(AKey: TWarKey): Boolean;
+    /// <summary>No key is released.</summary>
     function IsKeyJustReleased(AKey: TWarKey): Boolean;
+    /// <summary>The X set by the test.</summary>
     function GetPositionX: Single;
+    /// <summary>The Y set by the test.</summary>
     function GetPositionY: Single;
   end;
 
@@ -53,10 +65,15 @@ type
     Dudes: Integer;
     Buildings: Integer;
     Clicks: Integer;
+    /// <summary>Counts only the click sound of the interface.</summary>
     procedure PlaySound(AAudioId: Integer);
+    /// <summary>Does nothing.</summary>
     procedure PlayRandomSound(AFromId, AToId: Integer);
+    /// <summary>Does nothing.</summary>
     procedure Acknowledge(APlayer: Integer);
+    /// <summary>Counts the selection of a unit.</summary>
     procedure DudeSelected(ASlot: Integer);
+    /// <summary>Counts the selection of a building.</summary>
     procedure BuildingSelected(ASlot: Integer);
   end;
 

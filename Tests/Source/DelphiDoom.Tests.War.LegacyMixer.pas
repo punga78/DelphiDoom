@@ -42,16 +42,26 @@ type
     function Start(ASoundIndex: Integer; ALoop, APositional: Boolean; AX, AY: Single): Integer;
     function VolumeOf(AVoice: TVoice): Single;
   public
+    /// <summary>Mixer that takes its sounds from ALibrary; raises EWarException when it is nil.</summary>
     constructor Create(const ALibrary: IWarAudioLibrary);
     destructor Destroy; override;
+    /// <summary>Starts a voice heard at full volume and returns its handle.</summary>
     function Play(ASoundIndex: Integer; ALoop: Boolean): Integer;
+    /// <summary>Starts a voice placed at (AX, AY), attenuated outside the viewport, and returns its handle.</summary>
     function PlayAt(ASoundIndex: Integer; AX, AY: Single; ALoop: Boolean): Integer;
+    /// <summary>Removes the voice with that handle.</summary>
     procedure Stop(AHandle: Integer);
+    /// <summary>Removes every voice.</summary>
     procedure StopAll;
+    /// <summary>Sets the visible area used for the volume of the placed voices.</summary>
     procedure SetViewport(AX, AY, AWidth, AHeight: Single);
+    /// <summary>Sets the volume, clamped to 0..1, and whether sounds are enabled.</summary>
     procedure SetVolume(AVolume: Single; AEnabled: Boolean);
+    /// <summary>While silenced Mix adds nothing.</summary>
     procedure SetSilenced(ASilenced: Boolean);
+    /// <summary>Adds the voices to the buffer in the order they were started, saturating.</summary>
     procedure Mix(ABuffer: PSmallInt; ASampleCount: Integer);
+    /// <summary>Number of voices that are playing.</summary>
     function ActiveVoices: Integer;
   end;
 

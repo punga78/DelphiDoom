@@ -44,6 +44,7 @@ type
     function GetContext: TWarModelContext;
     function GetMachine: TWarStateMachine;
   public
+    /// <summary>Builds the world, its services and the commands of the human and of the computer player.</summary>
     constructor Create(ASeed: Cardinal = 1; AWithFog: Boolean = False);
     destructor Destroy; override;
     /// <summary>A unit that moves with its idle state entered (one tic goes by); the slot</summary>
@@ -63,33 +64,55 @@ type
     ///   rectangle is the 3 x 3 around the tile: the tile and its four neighbours change
     /// </summary>
     procedure Reveal(AX, AY: Integer; AState: TWarMapTileState = wtsVisible);
+    /// <summary>Runs ACount whole tics of ADelta seconds.</summary>
     procedure Tick(ACount: Integer = 1; ADelta: Single = 0.016666668);
+    /// <summary>Tics until the game time has advanced by ASeconds.</summary>
     procedure Run(ASeconds: Single; ADelta: Single = 0.016666668);
     /// <summary>Tics until the condition is true; False if the seconds went by before</summary>
     function RunUntil(const ACondition: TFunc<Boolean>; AMaxSeconds: Single = 30; ADelta: Single = 0.016666668): Boolean;
     /// <summary>The selection of the player becomes the entities of the slots</summary>
     procedure Select(const ASlots: array of Integer);
+    /// <summary>The entity of the slot.</summary>
     function Entity(ASlot: Integer): PWarEntity;
+    /// <summary>The unit component of the entity of the slot.</summary>
     function UnitOf(ASlot: Integer): PWarUnitComponent;
+    /// <summary>The entity id of the slot.</summary>
     function IdOf(ASlot: Integer): Word;
+    /// <summary>The type of the active state of the slot, WAR_STATE_NONE if it has none.</summary>
     function ActiveType(ASlot: Integer): Integer;
+    /// <summary>The centre of the unit of the slot, in map pixels.</summary>
     function Center(ASlot: Integer): TWarVec2;
     /// <summary>The centre of a tile, in pixels of the map</summary>
     function TilePoint(AX, AY: Integer): TWarVec2;
+    /// <summary>How many units of that type are in the world.</summary>
     function CountOfType(AUnitType: Integer): Integer;
+    /// <summary>How many live entities of that entity type are in the world.</summary>
     function CountEntities(AEntityType: Integer): Integer;
+    /// <summary>The world of the model.</summary>
     property World: TWarModelWorld read FWorld;
+    /// <summary>The context of the world.</summary>
     property Context: TWarModelContext read GetContext;
+    /// <summary>The state machine of the world.</summary>
     property Machine: TWarStateMachine read GetMachine;
+    /// <summary>The path and occupation grid.</summary>
     property Grid: TWarPathGrid read FGrid;
+    /// <summary>The fog of war of the map.</summary>
     property Fog: TWarFogOfWar read FFog;
+    /// <summary>All the forests of the map.</summary>
     property Forests: TWarMapForests read FForests;
+    /// <summary>The forest of the trees added by the rig; nil until the first tree.</summary>
     property Forest: TWarMapForest read FForest;
+    /// <summary>The observer that records events, sounds and random draws.</summary>
     property Observer: TConstructionObserver read FObserver;
+    /// <summary>The map as the commands see it.</summary>
     property Map: IWarCommandMap read FMap;
+    /// <summary>The commands of the player 0.</summary>
     property Commands: TWarCommands read FCommands;
+    /// <summary>The selection of the computer player.</summary>
     property AiSelection: TWarSelection read FAiSelection;
+    /// <summary>The commands of the computer player.</summary>
     property AiCommands: TWarCommands read FAiCommands;
+    /// <summary>The slot of the wall entity, 0 until the first piece of wall.</summary>
     property WallSlot: Integer read FWallSlot;
   end;
 

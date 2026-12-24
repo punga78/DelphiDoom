@@ -21,7 +21,9 @@ type
     FNext: Integer;
   public
     Limits: TArray<Integer>;
+    /// <summary>A generator that gives AValues in order.</summary>
     constructor Create(const AValues: array of Integer);
+    /// <summary>Records the limit and gives the next value, 0 when they are over.</summary>
     function Below(ALimit: Integer): Integer;
   end;
 

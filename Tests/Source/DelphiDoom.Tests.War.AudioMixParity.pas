@@ -19,8 +19,11 @@ type
   /// <summary>Sounds made from the index: the same bytes every time, loops short and long</summary>
   TParityAudioLibrary = class(TInterfacedObject, IWarAudioLibrary)
   public
+    /// <summary>Every record is a sound.</summary>
     function KindOf(AIndex: Integer): TWarAudioKind;
+    /// <summary>A pseudo random 8 bit mono sound that depends only on the index: tiny, short, long or empty.</summary>
     function GetSound(AIndex: Integer): TWarPcmBuffer;
+    /// <summary>There is no music: nil.</summary>
     function GetMusic(AIndex: Integer): TBytes;
   end;
 

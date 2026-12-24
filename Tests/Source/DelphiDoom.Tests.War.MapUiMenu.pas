@@ -21,9 +21,13 @@ type
     Continues: Integer;
     MainMenus: Integer;
     Quits: Integer;
+    /// <summary>Counts the request.</summary>
     procedure RestartMap;
+    /// <summary>Counts the request.</summary>
     procedure ContinueAfterGameOver;
+    /// <summary>Counts the request.</summary>
     procedure ReturnToMainMenu;
+    /// <summary>Counts the request.</summary>
     procedure QuitGame;
   end;
 
@@ -32,7 +36,9 @@ type
   public
     Saves: Integer;
     Loads: Integer;
+    /// <summary>Counts the save.</summary>
     procedure SaveGame;
+    /// <summary>Counts the load.</summary>
     procedure LoadGame;
   end;
 

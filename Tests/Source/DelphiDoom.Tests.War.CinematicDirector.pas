@@ -28,7 +28,11 @@ type
     LastOptions: TFlicSceneOptions;
     LastAudio: IFlicSceneAudio;
     Asked: Integer;
+    /// <summary>Knows only the scenes with the names given.</summary>
     constructor Create(const AAvailable: array of string);
+    /// <summary>
+    /// Writes down name, options and audio; gives a scene for a known name (any case), nil otherwise.
+    /// </summary>
     function TryCreateScene(const AName: string; const AOptions: TFlicSceneOptions;
       const AAudio: IFlicSceneAudio): IFlicScene;
   end;

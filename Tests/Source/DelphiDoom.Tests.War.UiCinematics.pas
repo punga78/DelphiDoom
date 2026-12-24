@@ -25,9 +25,13 @@ type
     FUpdates: Integer;
     FState: TFlicSceneState;
   public
+    /// <summary>An animation that ends after ALength updates, 0 for one that only a skip stops.</summary>
     constructor Create(const AName: string; ALength: Integer; const ALog: TStrings);
+    /// <summary>The name given to the constructor.</summary>
     function GetName: string;
+    /// <summary>The state reached by the last update.</summary>
     function GetState: TFlicSceneState;
+    /// <summary>Advances the fake animation by one step, or skips it when asked.</summary>
     function Update(AMilliseconds: Integer; ASkipRequested: Boolean): TFlicSceneFrame;
   end;
 
@@ -38,9 +42,13 @@ type
     FMissing: string;
     FBroken: string;
   public
+    /// <summary>A director that writes what it opens in ALog.</summary>
     /// <param name="AMissing">The name of an animation the game has not got ('*' for all of them)</param>
     /// <param name="ABroken">The name of a file that is there and is not an animation</param>
     constructor Create(const ALog: TStrings; const AMissing: string = ''; const ABroken: string = '');
+    /// <summary>
+    /// Logs the name; nil for the missing animation, an exception for the broken one, else a fake scene.
+    /// </summary>
     function TryOpen(const AName: string; APlayerRace: TWarRace): IFlicScene;
   end;
 

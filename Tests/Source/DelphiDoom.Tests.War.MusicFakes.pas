@@ -23,17 +23,26 @@ type
     FRendered: Integer;
     FLevel: SmallInt;
   public
+    /// <summary>A synth that adds ALevel to every sample it renders.</summary>
     constructor Create(ALevel: SmallInt = 0);
     destructor Destroy; override;
+    /// <summary>Records the call as "PC".</summary>
     procedure ProgramChange(AChannel, AProgram: Integer; AIsDrums: Boolean);
+    /// <summary>Records the call as "ON" with the bits of the velocity.</summary>
     procedure NoteOn(AChannel, AKey: Integer; AVelocity: Single);
+    /// <summary>Records the call as "OF".</summary>
     procedure NoteOff(AChannel, AKey: Integer);
+    /// <summary>Records the call as "PB".</summary>
     procedure PitchBend(AChannel, AValue: Integer);
+    /// <summary>Records the call as "CC".</summary>
     procedure ControlChange(AChannel, AController, AValue: Integer);
+    /// <summary>Records the call as "AO".</summary>
     procedure AllNotesOff;
+    /// <summary>Adds the level to the samples and counts them.</summary>
     procedure Render(ABuffer: PSmallInt; ASampleCount: Integer);
     /// <summary>One line for each call, with the number of samples rendered until then: "pos ON ch key bits"</summary>
     property Calls: TStringList read FCalls;
+    /// <summary>Number of samples rendered.</summary>
     property Rendered: Integer read FRendered;
   end;
 
@@ -42,7 +51,9 @@ type
   public
     Gains: TArray<Integer>;
     Resets: Integer;
+    /// <summary>Records the gain.</summary>
     procedure SetGain(AGain: Integer);
+    /// <summary>Counts the reset.</summary>
     procedure ResetChannels;
   end;
 
@@ -55,9 +66,13 @@ type
   public
     LoadCount: Integer;
     RewindCount: Integer;
+    /// <summary>A timeline that gives AEvents; AAccepts is what Load answers.</summary>
     constructor Create(const AEvents: TArray<TWarMusicEvent>; AAccepts: Boolean = True);
+    /// <summary>Counts the load, goes back to the first event and returns the answer chosen.</summary>
     function Load(const AMidi: TBytes): Boolean;
+    /// <summary>The next event; False with an empty event when they are over.</summary>
     function TryNext(out AEvent: TWarMusicEvent): Boolean;
+    /// <summary>Goes back to the first event and counts it.</summary>
     procedure Rewind;
   end;
 
@@ -68,7 +83,9 @@ type
     FIndex: Integer;
   public
     Limits: TArray<Integer>;
+    /// <summary>A generator that gives AValues in order.</summary>
     constructor Create(const AValues: array of Integer);
+    /// <summary>Records the limit and gives the next value, 0 when they are over.</summary>
     function Below(ALimit: Integer): Integer;
   end;
 
@@ -81,16 +98,27 @@ type
   public
     /// <summary>What Mix adds to every sample</summary>
     Level: SmallInt;
+    /// <summary>Records the sound and returns a new handle; nothing is played.</summary>
     function Play(ASoundIndex: Integer; ALoop: Boolean): Integer;
+    /// <summary>Same as Play: the position is ignored.</summary>
     function PlayAt(ASoundIndex: Integer; AX, AY: Single; ALoop: Boolean): Integer;
+    /// <summary>Records the handle stopped.</summary>
     procedure Stop(AHandle: Integer);
+    /// <summary>Does nothing.</summary>
     procedure StopAll;
+    /// <summary>Does nothing.</summary>
     procedure SetViewport(AX, AY, AWidth, AHeight: Single);
+    /// <summary>Does nothing.</summary>
     procedure SetVolume(AVolume: Single; AEnabled: Boolean);
+    /// <summary>Does nothing.</summary>
     procedure SetSilenced(ASilenced: Boolean);
+    /// <summary>Adds Level to every sample.</summary>
     procedure Mix(ABuffer: PSmallInt; ASampleCount: Integer);
+    /// <summary>Sounds played minus handles stopped.</summary>
     function ActiveVoices: Integer;
+    /// <summary>The sounds played, in order.</summary>
     property Played: TArray<Integer> read FPlayed;
+    /// <summary>The handles stopped, in order.</summary>
     property Stopped: TArray<Integer> read FStopped;
   end;
 

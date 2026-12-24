@@ -20,7 +20,9 @@ type
     FValues: TArray<Integer>;
     FNext: Integer;
   public
+    /// <summary>A generator that gives AValues in order.</summary>
     constructor Create(const AValues: array of Integer);
+    /// <summary>The next value of the list, 0 when they are over; the limit is ignored.</summary>
     function Below(ALimit: Integer): Integer;
     /// <summary>How many numbers were asked</summary>
     property Draws: Integer read FNext;
@@ -36,6 +38,7 @@ type
     FGrid: TWarPathGrid;
     FObserver: TModelObserver;
   public
+    /// <summary>A rig whose model draws from the seeded generator of the game.</summary>
     constructor Create(ASeed: Cardinal = 1); overload;
     /// <summary>A rig whose model draws the numbers of the random given (the observer then counts nothing)</summary>
     constructor Create(const ARandom: IWarRandom); overload;
@@ -50,13 +53,19 @@ type
     procedure Run(ASeconds: Single);
     /// <summary>A whole tic: the states and then the grid, the actions and the projectiles (wmap_updateMap)</summary>
     procedure TickAll(ACount: Integer = 1);
+    /// <summary>Whole tics until the game time has advanced by ASeconds.</summary>
     procedure RunAll(ASeconds: Single);
     /// <summary>The type of the active state of the entity (WAR_STATE_NONE if it has none)</summary>
     function ActiveType(ASlot: Integer): Integer;
+    /// <summary>The entity of the slot.</summary>
     function Entity(ASlot: Integer): PWarEntity;
+    /// <summary>Orders the unit to move through APositions; True when the move state was accepted.</summary>
     function Move(ASlot: Integer; const APositions: array of TWarVec2; ACheckForAttacks: Boolean = False): Boolean;
+    /// <summary>The world of the model.</summary>
     property World: TWarModelWorld read FWorld;
+    /// <summary>The occupation grid.</summary>
     property Grid: TWarPathGrid read FGrid;
+    /// <summary>The observer of the model events.</summary>
     property Observer: TModelObserver read FObserver;
   end;
 

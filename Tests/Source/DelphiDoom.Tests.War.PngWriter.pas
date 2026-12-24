@@ -20,6 +20,7 @@ type
     class procedure WriteChunk(AStream: TStream; const AType: AnsiString; const AData: TBytes); static;
     class function BigEndian(AValue: Cardinal): TBytes; static;
   public
+    /// <summary>Writes the RGBA pixels as an 8 bit PNG file.</summary>
     class procedure Save(const APath: string; AWidth, AHeight: Integer; const ARgba: TBytes); static;
   end;
 

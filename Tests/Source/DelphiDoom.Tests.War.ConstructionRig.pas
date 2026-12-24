@@ -30,6 +30,7 @@ type
     function GetContext: TWarModelContext;
     function GetMachine: TWarStateMachine;
   public
+    /// <summary>Builds the world with grid, observer, construction commands and the five players.</summary>
     constructor Create(ASeed: Cardinal = 1);
     destructor Destroy; override;
     /// <summary>A unit that moves with its idle state entered (one tic goes by); the slot</summary>
@@ -40,16 +41,25 @@ type
     procedure Tick(ACount: Integer = 1; ADelta: Single = 0.016666668);
     /// <summary>Tics until the game time has gone forward by the seconds</summary>
     procedure Run(ASeconds: Single; ADelta: Single = 0.016666668);
+    /// <summary>The entity of the slot.</summary>
     function Entity(ASlot: Integer): PWarEntity;
+    /// <summary>The type of the active state of the slot, WAR_STATE_NONE if it has none.</summary>
     function ActiveType(ASlot: Integer): Integer;
+    /// <summary>The build state of the slot, nil if it has none.</summary>
     function BuildState(ASlot: Integer): PWarStateBuild;
     /// <summary>The slot of the first unit of the type in the map, 0 if there is none</summary>
     function FirstOfType(AUnitType: Integer): Integer;
+    /// <summary>The world of the model.</summary>
     property World: TWarModelWorld read FWorld;
+    /// <summary>The context of the world.</summary>
     property Context: TWarModelContext read GetContext;
+    /// <summary>The state machine of the world.</summary>
     property Machine: TWarStateMachine read GetMachine;
+    /// <summary>The occupation grid.</summary>
     property Grid: TWarPathGrid read FGrid;
+    /// <summary>The observer and host of building and training.</summary>
     property Observer: TConstructionObserver read FObserver;
+    /// <summary>The orders of building and training.</summary>
     property Commands: TWarConstructionCommands read FCommands;
   end;
 

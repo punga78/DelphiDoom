@@ -26,12 +26,19 @@ type
     FHash: Cardinal;
     FLastTile: Integer;
   public
+    /// <summary>Starts the fingerprint from the FNV-1a offset basis.</summary>
     constructor Create;
+    /// <summary>Counts the write, keeps the tile and adds (X, Y, tile) to the fingerprint.</summary>
     procedure SetTileIndex(AX, AY, ATile: Integer);
+    /// <summary>Always 0.</summary>
     function GetTileIndex(AX, AY: Integer): Integer;
+    /// <summary>There is no visual map: empty.</summary>
     function GetVisual: TArray<Word>;
+    /// <summary>Number of tiles written.</summary>
     property Writes: Cardinal read FWrites;
+    /// <summary>FNV-1a of all the writes, in order.</summary>
     property Hash: Cardinal read FHash;
+    /// <summary>The last tile written.</summary>
     property LastTile: Integer read FLastTile;
   end;
 
