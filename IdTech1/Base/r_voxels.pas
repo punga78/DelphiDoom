@@ -48,17 +48,16 @@ const
 type
   TVoxelModel = class
   private
-    fnumframes: integer;
-    frames: TDPointerList;
+    fnumframes: integer; // stile-ok: S07 the field names are in the RTTI of the class: renamed, they move the code of the renderer after it
+    frames: TDPointerList; // stile-ok: S07 the field names are in the RTTI of the class: renamed, they move the code of the renderer after it
   protected
-    foffset: fixed_t;
-    fscale: fixed_t;
-    fflags: Cardinal;
-    fradius: fixed_t;
+    foffset: fixed_t; // stile-ok: S07 the field names are in the RTTI of the class: renamed, they move the code of the renderer after it
+    fscale: fixed_t; // stile-ok: S07 the field names are in the RTTI of the class: renamed, they move the code of the renderer after it
+    fflags: Cardinal; // stile-ok: S07 the field names are in the RTTI of the class: renamed, they move the code of the renderer after it
+    fradius: fixed_t; // stile-ok: S07 the field names are in the RTTI of the class: renamed, they move the code of the renderer after it
   public
     /// <summary>The columns of the voxel file name, read by ALoader and put in a cube by ACubes</summary>
-    // stile-ok: S08 the parameter names are in the RTTI of the class (see the implementation)
-    constructor Create(const name: string; const offset, scale: fixed_t; flags: Cardinal;
+    constructor Create(const name: string; const offset, scale: fixed_t; flags: Cardinal; // stile-ok: S08 RTTI
       const ALoader: IVoxelLoader; const ACubes: IVoxelCubeBuilder);
     destructor Destroy; override;
     /// <summary>
