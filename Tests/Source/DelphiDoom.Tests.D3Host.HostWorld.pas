@@ -150,6 +150,10 @@ type
 implementation
 
 const
+  SExitReason = 'exit';
+  SFatalReason = 'fatal';
+  SQuitReason = 'quit';
+  SErrorReason = 'error';
   SInjectedFailure = 'injected failure';
 
 type
@@ -451,7 +455,7 @@ begin
   if FFailAt = AName then
     raise ED3HostException.Create(SInjectedFailure);
   if FFailAt = AName + '!' then
-    raise ETestExit.CreateWhy('exit');
+    raise ETestExit.CreateWhy(SExitReason);
 end;
 
 procedure THostWorld.SetFailAt(const AName: string);
@@ -686,7 +690,7 @@ end;
 procedure TFakeReporter.FatalError(const AText: AnsiString);
 begin
   FWorld.Outs('FATALERROR', AText);
-  raise ETestExit.CreateWhy('fatal');
+  raise ETestExit.CreateWhy(SFatalReason);
 end;
 
 procedure TFakeReporter.Warning(const AText: AnsiString);
@@ -1290,13 +1294,13 @@ end;
 procedure TFakeSystem.Quit;
 begin
   FWorld.Line('SYSQUIT');
-  raise ETestExit.CreateWhy('quit');
+  raise ETestExit.CreateWhy(SQuitReason);
 end;
 
 procedure TFakeSystem.Error(const AText: AnsiString);
 begin
   FWorld.Outs('SYSERR', AText);
-  raise ETestExit.CreateWhy('error');
+  raise ETestExit.CreateWhy(SErrorReason);
 end;
 
 { TFakeCommandLine }

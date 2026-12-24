@@ -247,6 +247,13 @@ begin
     FScriptWorld.Attach(nil);
   FSmokeRunner := nil;
   FSmokeEmitter := nil;
+  // the handlers of the events and the factories of the classes capture interfaces of the game and of the bridge,
+  // which are not reference counted, and the machine (freed last) holds the handlers too: all of them go here, while
+  // the game and the bridge are alive
+  if Assigned(FBridge) then
+    FBridge.UnbindClasses;
+  if Assigned(FClasses) then
+    FClasses.ReleaseHandlers;
   FGame.Free;
   FClasses.Free;
   // the projectiles and their factories held the emitter, which reads the smoke

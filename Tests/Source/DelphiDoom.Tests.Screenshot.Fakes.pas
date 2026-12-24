@@ -53,6 +53,9 @@ type
 
 implementation
 
+const
+  SFailingSink = 'fails';
+
 { TFakeEncoder }
 
 constructor TFakeEncoder.Create(AFormat: TScreenshotFormat; AFails: Boolean);
@@ -73,7 +76,7 @@ begin
   Inc(FCalls);
   FLastBottomUp := ABottomUp;
   if FFails then
-    raise EScreenshotException.Create('fails');
+    raise EScreenshotException.Create(SFailingSink);
   Result := TBytes.Create(Byte(Ord(FFormat) + 1), Byte(AWidth), Byte(AHeight));
 end;
 

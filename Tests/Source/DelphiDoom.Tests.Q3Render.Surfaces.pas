@@ -17,6 +17,7 @@
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Tests.Q3Render.Surfaces;
+{$I DelphiDoom.Q3Render.inc}
 
 interface
 
@@ -73,6 +74,7 @@ type
     procedure StartQuiet;
     procedure StopQuiet;
     procedure Call(const AName: string; const AArguments: array of TQ3GlArg);
+    function ReadDepth(AX, AY: Integer): Single;
     property Hash: Cardinal read FHash;
     property Count: Integer read FCount;
   end;
@@ -131,6 +133,11 @@ type
   end;
 
 { TLineSink }
+
+function TLineSink.ReadDepth(AX, AY: Integer): Single;
+begin
+  Result := 1;
+end;
 
 constructor TLineSink.Create(const ALines: TStringList);
 begin

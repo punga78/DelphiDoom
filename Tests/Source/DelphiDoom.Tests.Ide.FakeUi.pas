@@ -99,6 +99,9 @@ type
 
 implementation
 
+const
+  SPanelsFailed = 'the panels failed';
+
 { TFakeIdeMessageDialogs }
 
 constructor TFakeIdeMessageDialogs.Create;
@@ -253,7 +256,7 @@ procedure TFakeIdeMainView.UpdateLibraryGame(const AGame: string);
 begin
   Calls.Add('UpdateLibraryGame ' + AGame);
   if FailOnUpdateLibrary then
-    raise Exception.Create('the panels failed');
+    raise Exception.Create(SPanelsFailed);
 end;
 
 { TFakeIdeScriptEditorView }

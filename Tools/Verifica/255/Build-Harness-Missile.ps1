@@ -5,7 +5,8 @@
 # Build-Harness-World.ps1, and idMath::Sin, idMath::Cos and the atan2 and cos of Ballistics as the long double functions rounded to
 # float: the x87 instructions fsin, fcos and fpatan, which the original compiler emits for them) and adds, cut out of the source at build time (see the header of harness_missile.cpp): jointHandle_t of
 # Model.h, the projectile block of idAI::Spawn, idAI::CreateProjectileClipModel, GetAimDir, CreateProjectile, LaunchProjectile,
-# GetMuzzle, TriggerWeaponEffects, Event_LaunchMissile, Event_CanHitEnemyFromJoint, idActor::GetAIAimTargets (renamed
+# GetMuzzle, TriggerWeaponEffects, Event_LaunchMissile, Event_CanHitEnemyFromJoint, Event_CanHitEnemy,
+# Event_CanHitEnemyFromAnim, idActor::GetAIAimTargets (renamed
 # RealAIAimTargets), ballistics_t, Ballistics, HeightForTrajectory, idAI::TestTrajectory,
 # idAI::PredictTrajectory, idProjectile::GetVelocity and GetGravity. Every scenario Tests\Data\D3Game\missile\scenarios\<name>.scn
 # gives Tests\Data\D3Game\missile\golden\<name>.golden.txt.
@@ -61,6 +62,8 @@ if (-not $NoBuild) {
 		(Get-Function $ai 'idAI::TriggerWeaponEffects') + "`n" +
 		(Get-Function $events 'idAI::Event_LaunchMissile') + "`n" +
 		(Get-Function $events 'idAI::Event_CanHitEnemyFromJoint') + "`n" +
+		(Get-Function $events 'idAI::Event_CanHitEnemy') + "`n" +
+		(Get-Function $events 'idAI::Event_CanHitEnemyFromAnim') + "`n" +
 		(Get-Function $actor 'idActor::GetAIAimTargets').Replace('idActor::GetAIAimTargets', 'idActor::RealAIAimTargets') + "`n" +
 		(Get-Match $pathing '(?s)typedef struct ballistics_s \{.*?\} ballistics_t;' 'ballistics_t') + "`n" +
 		(Get-Function $pathing 'Ballistics').Replace('atan2( ', '(float)atan2l( ').Replace('cos( bal', '(float)cosl( bal') + "`n" +
@@ -68,10 +71,25 @@ if (-not $NoBuild) {
 		(Get-Function $pathing 'idAI::TestTrajectory') + "`n" +
 		(Get-Function $pathing 'idAI::PredictTrajectory') + "`n" +
 		(Get-Function $projectile 'idProjectile::GetVelocity') + "`n" +
-		(Get-Function $projectile 'idProjectile::GetGravity')
+		(Get-Function $projectile 'idProjectile::GetGravity') + "`n" +
+		(Get-Function $ai 'idAI::DamageFeedback') + "`n" +
+		(Get-Function $ai 'idAI::DirectDamage') + "`n" +
+		(Get-Function $ai 'idAI::TestMelee') + "`n" +
+		(Get-Function $ai 'idAI::AttackMelee') + "`n" +
+		(Get-Function $ai 'idAI::EndAttack') + "`n" +
+		(Get-Function $events 'idAI::Event_AttackMelee') + "`n" +
+		(Get-Function $events 'idAI::Event_DirectDamage') + "`n" +
+		(Get-Function $events 'idAI::Event_MeleeAttackToJoint') + "`n" +
+		(Get-Function $events 'idAI::Event_TestMeleeAttack')
+
+	$gameLocalH = Read-Text (Join-Path $neo 'game\Game_local.h')
+	$channels = Get-Match $gameLocalH '(?s)typedef enum \{\s*SND_CHANNEL_ANY.*?\} gameSoundChannel_t;' 'gameSoundChannel_t'
+	$playerH = Read-Text (Join-Path $neo 'game\Player.h')
+	$savingThrow = Get-Match $playerH 'const int SAVING_THROW_TIME = \d+;' 'SAVING_THROW_TIME'
 
 	$driver = Read-Text (Join-Path $here 'harness_missile.cpp')
 	$driver = $driver.Replace('@@MODEL_ENUMS@@', $modelEnums).Replace('@@BODIES@@', $bodies)
+	$driver = $driver.Replace('@@SOUND_CHANNELS@@', $channels).Replace('@@SAVING_THROW@@', $savingThrow)
 	Write-Text (Join-Path $src 'main_missile_full.cpp') $driver
 
 	# the options of the decal harness: the C++ library headers of bcc32c need the define; SinCos as the world harness

@@ -48,6 +48,8 @@ uses
   DelphiDoom.Aas.D3.Factory, DelphiDoom.Aas.D3.Navigator, DelphiDoom.Tests.Aas.D3.Support;
 
 const
+  SSmallRouteFailed = 'small %d -> %d: %s';
+  SBigRouteFailed = 'big %d -> %d: %s';
   EVERYTHING = TFL_WALK or TFL_CROUCH or TFL_WALKOFFLEDGE or TFL_BARRIERJUMP or TFL_JUMP or TFL_LADDER or
     TFL_SWIM or TFL_WATERJUMP or TFL_TELEPORT or TFL_ELEVATOR or TFL_FLY or TFL_WATER or TFL_AIR;
 
@@ -151,13 +153,13 @@ begin
         LSmall.RouteToGoalArea(LFrom, LSmall.AreaCenter(LFrom), LTo, EVERYTHING, LTime, LReach);
       except
         on E: Exception do
-          raise Exception.CreateFmt('small %d -> %d: %s', [LFrom, LTo, E.Message]);
+          raise Exception.CreateFmt(SSmallRouteFailed, [LFrom, LTo, E.Message]);
       end;
       try
         LBig.RouteToGoalArea(LFrom, LBig.AreaCenter(LFrom), LTo, EVERYTHING, LTime, LReach);
       except
         on E: Exception do
-          raise Exception.CreateFmt('big %d -> %d: %s', [LFrom, LTo, E.Message]);
+          raise Exception.CreateFmt(SBigRouteFailed, [LFrom, LTo, E.Message]);
       end;
     end;
   TAasNavigator(LSmall as TObject).CacheCounts(LSmallAreas, LSmallPortals);

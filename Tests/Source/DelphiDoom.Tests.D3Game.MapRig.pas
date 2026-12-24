@@ -73,6 +73,8 @@ type
     property Catalog: ICollisionMaterialCatalog read FCatalog;
     /// <summary>The game</summary>
     property Game: TD3GameLocal read FGame;
+    /// <summary>The classes of the game</summary>
+    property Classes: TD3ClassSystem read FClasses;
     /// <summary>The runner under test</summary>
     property Runner: TD3MapRunner read FRunner;
     /// <summary>The cvar of the nightmare mode</summary>
@@ -322,6 +324,12 @@ begin
   FFrames := nil;
   FLoader := nil;
   FRunner := nil;
+  // as TD3GameComposition.Destroy: the handlers capture the game and the bridge (not counted) and the machine of the
+  // scripts, freed last, holds them too
+  if Assigned(FBridge) then
+    FBridge.UnbindClasses;
+  if Assigned(FClasses) then
+    FClasses.ReleaseHandlers;
   FGame.Free;
   FClasses.Free;
   FBridge.Free;

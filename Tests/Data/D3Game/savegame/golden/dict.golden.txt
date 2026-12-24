@@ -1,0 +1,33 @@
+CMD save
+CMD dict
+CMD dictset classname func_door
+CMD dictset name door1
+CMD dictset origin 0 0 64
+CMD dictset speed 100
+CMD dictset name door2
+CMD dictdel origin
+CMD dictset empty
+CMD dict
+CMD nulldict
+CMD dictclear
+CMD dictset kept value
+CMD dump
+BYTES 84
+HEX 00 00 00 00 04 00 00 00 09 00 00 00 63 6C 61 73 73 6E 61 6D 65 09 00 00 00 66 75 6E 63 5F 64 6F
+HEX 6F 72 04 00 00 00 6E 61 6D 65 05 00 00 00 64 6F 6F 72 32 05 00 00 00 73 70 65 65 64 03 00 00 00
+HEX 31 30 30 05 00 00 00 65 6D 70 74 79 00 00 00 00 FF FF FF FF
+CMD restore
+CMD rdict
+DICT 0
+CMD rdict
+DICT 4
+KV 'classname' 'func_door'
+KV 'name' 'door2'
+KV 'speed' '100'
+KV 'empty' ''
+CMD rdict
+DICT 4
+KV 'classname' 'func_door'
+KV 'name' 'door2'
+KV 'speed' '100'
+KV 'empty' ''

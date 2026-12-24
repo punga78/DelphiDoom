@@ -38,7 +38,8 @@ uses
   DelphiDoom.D3Game.DamageStats.Intf, DelphiDoom.D3Game.RadiusDamage.Intf, DelphiDoom.D3Game.UserInfo.Intf,
   DelphiDoom.D3Game.PlayerGame.Intf, DelphiDoom.D3Game.PlayerAnimations.Intf,
   DelphiDoom.D3Game.PersistentPlayerInfo.Intf,
-  DelphiDoom.D3Game.PlayerDamageCVars.Intf, DelphiDoom.D3Game.AIAlert.Intf, DelphiDoom.D3Game.AIAlert;
+  DelphiDoom.D3Game.PlayerDamageCVars.Intf, DelphiDoom.D3Game.AIAlert.Intf, DelphiDoom.D3Game.AIAlert,
+  DelphiDoom.D3Game.EnemyList.Intf, DelphiDoom.D3Game.GamePush.Intf, DelphiDoom.D3Game.SaveGame.Types;
 
 type
   /// <summary>The services a game needs (every one is an interface; none is owned by the game)</summary>
@@ -119,7 +120,7 @@ type
   /// </summary>
   TD3GameLocal = class(TObject, ID3EntityWorld, ID3EventCanceller, ID3EntityGame, ID3ClipEntities, // stile-ok: S05 record dei parametri
     ID3GamePortals, ID3GameDormancy, ID3DamageEffectGame, ID3PlayerGame, ID3PlayerAnimationSource,
-    ID3PersistentPlayerInfo, ID3PlayerDamageSource, ID3AIAlerts)
+    ID3PersistentPlayerInfo, ID3PlayerDamageSource, ID3AIAlerts, ID3EnemyLists, ID3GamePush)
   strict private
     FRandom: TIdRandom;
     FStartup: Boolean;
@@ -172,6 +173,8 @@ type
     FPlayerAnimations: ID3PlayerAnimations;
     FPlayerDamageCVars: ID3PlayerDamageCVars;
     FAIAlert: TD3AIAlert;
+    FEnemyLists: ID3EnemyLists;
+    FGamePush: ID3GamePush;
     procedure SetupPlayerPVS;
     procedure FreePlayerPVS;
     function GetEntity(const ANumber: Integer): TD3Entity;
@@ -284,6 +287,19 @@ type
     ///   number has no entity
     /// </summary>
     function RemoveEntity(const ANumber: Integer): Boolean;
+    { the save games (TD3GameSaveGame) }
+    /// <summary>The members of the game that idGameLocal::SaveGame writes besides the objects</summary>
+    function GetSaveState: TD3GameSaveState;
+    /// <summary>
+    ///   The members of the game that InitFromSaveGame reads back besides the objects (the random generator takes the
+    ///   seed of the save)
+    /// </summary>
+    procedure RestoreSaveState(const AState: TD3GameSaveState);
+    /// <summary>
+    ///   The active list of a save: the entities of these numbers, in this order (the entities that are not in the
+    ///   list leave it); a number with no entity is an error
+    /// </summary>
+    procedure RestoreActiveEntities(const ANumbers: TArray<Integer>);
     { ID3EntityGame }
     /// <summary>gameLocal.time</summary>
     function GetTime: Integer;
@@ -348,6 +364,10 @@ type
     procedure AlertAI(const AEntity: TD3Entity);
     /// <summary>idGameLocal::GetAlertEntity (ID3AIAlerts)</summary>
     function GetAlertEntity: TD3Entity;
+    /// <summary>The enemy lists of the actors (idActor::enemyList), emptied with the map</summary>
+    property EnemyLists: ID3EnemyLists read FEnemyLists implements ID3EnemyLists;
+    /// <summary>gameLocal.push (idPush) on the entities of the game</summary>
+    property GamePush: ID3GamePush read FGamePush implements ID3GamePush;
     { ID3DamageEffectGame }
     /// <summary>gameLocal.FindEntityDef( name, false )->dict: <c>FindEntityDefDict</c></summary>
     function FindDamageDef(const AName: AnsiString): TIdDict;
@@ -578,11 +598,13 @@ uses
   DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.Mat3, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Decal.Types,
   DelphiDoom.D3Render.Decals.Intf, DelphiDoom.IdLib.Math.Math, DelphiDoom.D3Game.Player, DelphiDoom.D3Game.ViewFov,
   DelphiDoom.D3Game.DecalWinding, DelphiDoom.Geometry.TraceModel,
-  DelphiDoom.Collision.Types, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.ClipConvert;
+  DelphiDoom.Collision.Types, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.ClipConvert,
+  DelphiDoom.D3Game.EnemyLists, DelphiDoom.D3Game.GamePush;
 
 const
   SSpawnCountOverflow = 'idGameLocal::RegisterEntity: spawn count overflow';
   SNoFreeEntities = 'no free entities';
+  SSaveNoActiveEntity = 'idGameLocal::InitFromSaveGame: no entity %d for the active list';
   SAIClassName = 'idAI';
   SNonEntityClass = 'Attempted to spawn non-entity class ''%s''';
   SUnknownClassname = 'Unknown classname ''%s''%s.';
@@ -624,6 +646,8 @@ begin
   FActiveEntities := TIdLinkList<TD3Entity>.Create;
   FObjects := TObjectList<TD3Class>.Create(True);
   FAIAlert := TD3AIAlert.Create;
+  FEnemyLists := TD3EnemyLists.Create;
+  FGamePush := TD3GamePush.Create(Self, Self);
   FMsec := 16;
   FCinematicMaxSkipSeconds := D3_CINEMATIC_MAX_SKIP_SECONDS;
   // idGameLocal::Clear
@@ -639,6 +663,10 @@ begin
   // the entities take themselves out of the table as they are freed: nobody is listening any more
   FDisposing := True;
   FObjects.Free;
+  // the push holds this game by its interfaces (not counted): it goes here, with the entities gone, not in the
+  // finalization of the fields; the enemy lists go with it
+  FGamePush := nil;
+  FEnemyLists := nil;
   FDamageEffects := nil;
   FRadiusDamage := nil;
   FPlayerAnimations := nil;
@@ -1197,6 +1225,7 @@ begin
   FStartup := True;
   FRandom.SetSeed(0);
   FAIAlert.Clear;
+  FEnemyLists.Clear;
   FillChar(FEntities, SizeOf(FEntities), 0);
   FillChar(FSpawnIds, SizeOf(FSpawnIds), $FF);
   FSpawnCount := D3_INITIAL_SPAWN_COUNT;
@@ -1238,6 +1267,7 @@ begin
   // no script destructor runs when the map goes
   FClearing := True;
   FAIAlert.Clear;
+  FEnemyLists.Clear;
   FLocationEntities := nil;
   for LNumber := 0 to D3_MAX_GENTITIES - 1 do
   begin
@@ -1907,6 +1937,65 @@ begin
   Result := Assigned(LEntity);
   if Result then
     FObjects.Remove(LEntity);
+end;
+
+function TD3GameLocal.GetSaveState: TD3GameSaveState;
+begin
+  Result := Default(TD3GameSaveState);
+  Result.FirstFreeIndex := FFirstFreeIndex;
+  Result.NumEntities := FNumEntities;
+  Result.NumEntitiesToDeactivate := FNumEntitiesToDeactivate;
+  Result.SortPushers := FSortPushers;
+  Result.SortTeamMasters := FSortTeamMasters;
+  Result.RandomSeed := FRandom.GetSeed;
+  Result.SessionCommand := FSessionCommand;
+  Result.CinematicSkipTime := FCinematicSkipTime;
+  Result.CinematicStopTime := FCinematicStopTime;
+  Result.CinematicMaxSkipTime := FCinematicMaxSkipTime;
+  Result.InCinematic := FInCinematic;
+  Result.SkipCinematic := FSkipCinematic;
+  Result.FrameNum := FFrameNum;
+  Result.PreviousTime := FPreviousTime;
+  Result.Time := FTime;
+  Result.VacuumAreaNum := FVacuumAreaNum;
+  Result.SpawnCount := FSpawnCount;
+end;
+
+procedure TD3GameLocal.RestoreSaveState(const AState: TD3GameSaveState);
+begin
+  FFirstFreeIndex := AState.FirstFreeIndex;
+  FNumEntities := AState.NumEntities;
+  FNumEntitiesToDeactivate := AState.NumEntitiesToDeactivate;
+  FSortPushers := AState.SortPushers;
+  FSortTeamMasters := AState.SortTeamMasters;
+  FRandom.SetSeed(AState.RandomSeed);
+  FSessionCommand := AState.SessionCommand;
+  FCinematicSkipTime := AState.CinematicSkipTime;
+  FCinematicStopTime := AState.CinematicStopTime;
+  FCinematicMaxSkipTime := AState.CinematicMaxSkipTime;
+  FInCinematic := AState.InCinematic;
+  FSkipCinematic := AState.SkipCinematic;
+  FFrameNum := AState.FrameNum;
+  FPreviousTime := AState.PreviousTime;
+  FTime := AState.Time;
+  FVacuumAreaNum := AState.VacuumAreaNum;
+  FSpawnCount := AState.SpawnCount;
+end;
+
+procedure TD3GameLocal.RestoreActiveEntities(const ANumbers: TArray<Integer>);
+var
+  LEntity: TD3Entity;
+  LNumber: Integer;
+begin
+  while not FActiveEntities.IsListEmpty do
+    FActiveEntities.Next.ActiveNode.Remove;
+  for LNumber in ANumbers do
+  begin
+    LEntity := GetEntity(LNumber);
+    if not Assigned(LEntity) then
+      Error(AnsiString(Format(SSaveNoActiveEntity, [LNumber])));
+    LEntity.ActiveNode.AddToEnd(FActiveEntities);
+  end;
 end;
 
 function TD3GameLocal.FindEntityDefByIndex(const AIndex: Integer): ID3EntityDef;

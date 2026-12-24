@@ -56,6 +56,7 @@ procedure HarnessResetMouse(installed, usedbymenus: boolean);
 implementation
 uses i_video, harness_menu, DelphiDoom.Tests.Greed.MenuScenarios;
 const
+  SStopReason = 'stop';
   ASCIINames: array[0..127] of char = ( // Unshifted ASCII for scan codes
     #0, #27, '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=', #8, #9,
     'q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p', '[', ']', #13, #0, 'a', 's',
@@ -157,7 +158,7 @@ end;
 procedure HarnessTic;
 begin
   if HTics = HScenario.MaxTics then
-    raise EHarnessStop.Create('stop');
+    raise EHarnessStop.Create(SStopReason);
   if Assigned(HCapture) then
     HCapture;
   while (HNextKey < Length(HScenario.Keys)) and (HScenario.Keys[HNextKey].Tic <= HTics + 1) do

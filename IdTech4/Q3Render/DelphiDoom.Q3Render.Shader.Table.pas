@@ -29,7 +29,7 @@ type
   ///   white image). Every shader goes through the multitexture collapse (the graphics card of the renderer has two
   ///   texture units and the add environment)
   /// </summary>
-  TQ3ShaderTable = class(TInterfacedObject, IQ3ShaderTable)
+  TQ3ShaderTable = class(TInterfacedObject, IQ3ShaderTable, IQ3ShaderSortNotice)
   strict private
     FRegistry: IQ3ShaderRegistry;
     FOptions: TQ3ShaderOptions;
@@ -37,13 +37,18 @@ type
     FSorted: TList<Integer>;
     FIndex: TDictionary<string, Integer>;
     FLightmapCount: Integer;
-    class function Key(const AName: AnsiString): string; static;
+    FSortHandlers: TDictionary<Integer, TQ3ShaderSortedEvent>;
+    FNextTicket: Integer;
     procedure AddEntry(var AEntry: TQ3ShaderEntry);
     function MakeFromScript(const ABase: TQ3ShaderData; ALightmapIndex: Integer): TQ3ShaderData;
     function MakeFromImage(const ABase: TQ3ShaderData; ALightmapIndex: Integer;
       AMipRawImage: Boolean): TQ3ShaderData;
     procedure CreateInternalShaders;
   public
+    /// <summary>
+    ///   The name a shader is kept under (TQ3ShaderEntry.Name): lowercase, '/' for '\', without the extension
+    /// </summary>
+    class function Key(const AName: AnsiString): string; static;
     /// <summary>A table with the default shader and the shadow marker</summary>
     constructor Create(const ARegistry: IQ3ShaderRegistry);
     destructor Destroy; override;
@@ -65,6 +70,10 @@ type
     function GetLightmapCount: Integer;
     /// <summary>The shaders the renderer asks for at the start (projectionShadow, flareShader, sun)</summary>
     procedure RegisterExternalShaders;
+    /// <inheritdoc/>
+    function Subscribe(const AHandler: TQ3ShaderSortedEvent): Integer;
+    /// <inheritdoc/>
+    procedure Unsubscribe(ATicket: Integer);
   end;
 
 implementation
@@ -85,11 +94,13 @@ begin
   FEntries := TList<TQ3ShaderEntry>.Create;
   FSorted := TList<Integer>.Create;
   FIndex := TDictionary<string, Integer>.Create;
+  FSortHandlers := TDictionary<Integer, TQ3ShaderSortedEvent>.Create;
   CreateInternalShaders;
 end;
 
 destructor TQ3ShaderTable.Destroy;
 begin
+  FSortHandlers.Free;
   FIndex.Free;
   FSorted.Free;
   FEntries.Free;
@@ -109,10 +120,25 @@ begin
   Result := LText;
 end;
 
+function TQ3ShaderTable.Subscribe(const AHandler: TQ3ShaderSortedEvent): Integer;
+begin
+  if not Assigned(AHandler) then
+    raise EArgumentNilException.Create('AHandler');
+  Inc(FNextTicket);
+  FSortHandlers.Add(FNextTicket, AHandler);
+  Result := FNextTicket;
+end;
+
+procedure TQ3ShaderTable.Unsubscribe(ATicket: Integer);
+begin
+  FSortHandlers.Remove(ATicket);
+end;
+
 procedure TQ3ShaderTable.AddEntry(var AEntry: TQ3ShaderEntry);
 var
   LPosition, LIndex: Integer;
   LEntry: TQ3ShaderEntry;
+  LHandler: TQ3ShaderSortedEvent;
 begin
   FEntries.Add(AEntry);
   // SortNewShader: from the end, the shaders that sort after the new one move up; it goes after the ones that
@@ -127,6 +153,9 @@ begin
     LEntry.SortedIndex := LIndex;
     FEntries[FSorted[LIndex]] := LEntry;
   end;
+  // FixRenderCommandList(i + 1): the sort keys made before this shader still hold the old sorted indexes
+  for LHandler in FSortHandlers.Values do
+    LHandler(LPosition + 1);
   AEntry := FEntries[FEntries.Count - 1];
 end;
 

@@ -1,0 +1,57 @@
+# The object list: AddObject keeps the first index of an object added twice, WriteObjectList writes the class names, WriteObject
+# writes the index (0 for NULL and, with a debug line, for an object that is not in the list), Close calls CallSave_r on every object
+# from the superclass down (hB has no Save of its own: the level is skipped), WriteStaticObject saves an object in place; then
+# CreateObjects makes the objects of the classes, ReadObject gives them back, RestoreObjects restores them and regenerates the
+# entities
+save
+buildnumber 0
+new a1 hA
+new b1 hB
+new c1 hC
+new e1 hEntity
+new z1 hA
+new s1 hC
+seta a1 11
+seta b1 22
+seta c1 33
+setc c1 2.5
+setname c1 the third one
+seta e1 44
+seta z1 99
+seta s1 55
+setc s1 -1
+setname s1 static
+link a1 c1
+link b1 -
+link c1 a1
+link z1 a1
+add a1
+add b1
+add c1
+add a1
+add e1
+objectlist
+object -
+object c1
+object a1
+object e1
+object z1
+static s1
+close
+dump
+restore
+rbuildnumber
+createobjects
+robject
+robject
+robject
+robject
+robject
+seta s1 0
+setc s1 0
+setname s1 changed
+rstatic s1
+restoreobjects
+state
+deleteobjects
+free

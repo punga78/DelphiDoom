@@ -121,6 +121,9 @@ implementation
 uses
   DelphiDoom.IdLib.Core.Exceptions, DelphiDoom.DoomScript.Factory;
 
+const
+  SNoFunction = 'no function %s';
+
 constructor TDoomScriptTestRig.Create(const AWithWorld: Boolean);
 var
   LWorld: IDoomScriptWorld;
@@ -196,7 +199,7 @@ function TDoomScriptTestRig.FindFunction(const AName: AnsiString): TDoomScriptFu
 begin
   Result := FMachine.ScriptProgram.FindFunction(AName);
   if not Assigned(Result) then
-    raise EArgumentException.Create('no function ' + string(AName));
+    raise EArgumentException.CreateFmt(SNoFunction, [string(AName)]);
 end;
 
 function TDoomScriptTestRig.Run(const AFunction: AnsiString): Boolean;

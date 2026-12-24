@@ -51,6 +51,9 @@ type
 
 implementation
 
+const
+  SDataFileNotFound = 'Data file %s not found';
+
 {$Q-}
 {$R-}
 
@@ -81,7 +84,7 @@ begin
       Exit;
     LFolder := ExtractFilePath(ExcludeTrailingPathDelimiter(LFolder));
   end;
-  raise Exception.CreateFmt('Data file %s not found', [AName]);
+  raise Exception.CreateFmt(SDataFileNotFound, [AName]);
 end;
 
 function TTestOplGolden.Lines(const AName: string): TStringList;

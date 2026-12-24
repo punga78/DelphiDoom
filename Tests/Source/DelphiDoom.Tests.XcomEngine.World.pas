@@ -114,6 +114,11 @@ implementation
 uses
   DelphiDoom.Yaml.Types, DelphiDoom.XcomUi.Cursor, DelphiDoom.XcomUi.FpsCounter;
 
+const
+  SNoFile = 'no file %s';
+  SNoSurface = 'no surface %s';
+  SNoFont = 'no font %s';
+
 { TFakeFileSystem }
 
 constructor TFakeFileSystem.Create;
@@ -153,7 +158,7 @@ end;
 function TFakeFileSystem.ReadAll(const APath: string): TBytes;
 begin
   if not FFiles.TryGetValue(LowerCase(APath), Result) then
-    raise EXcomEngineException.Create('no file ' + APath);
+    raise EXcomEngineException.CreateFmt(SNoFile, [APath]);
 end;
 
 procedure TFakeFileSystem.WriteAll(const APath: string; const ABytes: TBytes);
@@ -270,7 +275,7 @@ begin
     Exit;
   // every background picture of the game (BACKnn.SCR) exists: the screens of the strategy use many
   if not (AName.StartsWith('BACK') and AName.EndsWith('.SCR')) then
-    raise EXcomEngineException.Create('no surface ' + AName);
+    raise EXcomEngineException.CreateFmt(SNoSurface, [AName]);
   Result := TXcomSurface.Create(320, 200);
   for LY := 0 to 199 do
     for LX := 0 to 319 do
@@ -281,7 +286,7 @@ end;
 function TFakeResources.GetFont(const AName: string): TXcomFont;
 begin
   if not FFonts.TryGetValue(AName, Result) then
-    raise EXcomEngineException.Create('no font ' + AName);
+    raise EXcomEngineException.CreateFmt(SNoFont, [AName]);
 end;
 
 function TFakeResources.GetInterface(const AId: string): TXcomRuleInterface;

@@ -1,0 +1,80 @@
+CMD save
+CMD buildnumber 0
+CMD new a1 hA
+CMD new b1 hB
+CMD new c1 hC
+CMD new e1 hEntity
+CMD new z1 hA
+CMD new s1 hC
+CMD seta a1 11
+CMD seta b1 22
+CMD seta c1 33
+CMD setc c1 2.5
+CMD setname c1 the third one
+CMD seta e1 44
+CMD seta z1 99
+CMD seta s1 55
+CMD setc s1 -1
+CMD setname s1 static
+CMD link a1 c1
+CMD link b1 -
+CMD link c1 a1
+CMD link z1 a1
+CMD add a1
+CMD add b1
+CMD add c1
+CMD add a1
+CMD add e1
+CMD objectlist
+CMD object -
+CMD object c1
+CMD object a1
+CMD object e1
+CMD object z1
+DPRINT idSaveGame::WriteObject - WriteObject FindIndex failed
+CMD static s1
+CMD close
+CMD dump
+BYTES 128
+HEX 18 05 00 00 04 00 00 00 02 00 00 00 68 41 02 00 00 00 68 42 02 00 00 00 68 43 07 00 00 00 68 45
+HEX 6E 74 69 74 79 00 00 00 00 03 00 00 00 01 00 00 00 04 00 00 00 00 00 00 00 37 00 00 00 00 00 00
+HEX 00 00 00 80 BF 06 00 00 00 73 74 61 74 69 63 0B 00 00 00 03 00 00 00 16 00 00 00 00 00 00 00 21
+HEX 00 00 00 01 00 00 00 00 00 20 40 0D 00 00 00 74 68 65 20 74 68 69 72 64 20 6F 6E 65 2C 00 00 00
+CMD restore
+CMD rbuildnumber
+BUILD 1304
+CMD createobjects
+CREATED 1 hA
+CREATED 2 hB
+CREATED 3 hC
+CREATED 4 hEntity
+CMD robject
+OBJECT NULL
+CMD robject
+OBJECT restored 3 hC
+CMD robject
+OBJECT restored 1 hA
+CMD robject
+OBJECT restored 4 hEntity
+CMD robject
+OBJECT NULL
+CMD seta s1 0
+CMD setc s1 0
+CMD setname s1 changed
+CMD rstatic s1
+CMD restoreobjects
+PRESENT UpdateVisuals 44
+PRESENT Present 44
+CMD state
+STATE a1 1 hA a 11 link scenario c1
+STATE b1 2 hB a 22 link NULL
+STATE c1 3 hC a 33 link scenario a1 c 40200000 name 'the third one'
+STATE e1 4 hEntity a 44
+STATE z1 5 hA a 99 link scenario a1
+STATE s1 6 hC a 55 link NULL c BF800000 name 'static'
+STATE restored 1 hA a 11 link restored 3
+STATE restored 2 hB a 22 link NULL
+STATE restored 3 hC a 33 link restored 1 c 40200000 name 'the third one'
+STATE restored 4 hEntity a 44
+CMD deleteobjects
+CMD free

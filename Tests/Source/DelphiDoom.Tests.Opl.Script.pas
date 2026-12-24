@@ -65,6 +65,9 @@ type
 
 implementation
 
+const
+  SUnknownCommandName = 'Unknown command "%s"';
+
 {$Q-}
 {$R-}
 
@@ -327,7 +330,7 @@ begin
   else if LCommand = 'PEND' then
     Emit('PEND')
   else
-    raise Exception.CreateFmt('Unknown command "%s"', [LCommand]);
+    raise Exception.CreateFmt(SUnknownCommandName, [LCommand]);
 end;
 
 function TOplScriptRunner.Run(const AScript: TStrings): TStringList;

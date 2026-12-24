@@ -17,6 +17,10 @@ procedure I_SetPalette(const palette: pointer);
 function MS_CheckParm(const check: string): integer;
 implementation
 uses SysUtils, harness_level;
+
+const
+  SCheckParmCall = 'MS_CheckParm';
+
 procedure R_ClearRenderBuffer;
 begin
   HarnessTrace.Call('R_ClearRenderBuffer', []);
@@ -28,6 +32,6 @@ end;
 // asked only in a net game
 function MS_CheckParm(const check: string): integer;
 begin
-  raise Exception.Create('MS_CheckParm');
+  raise Exception.Create(SCheckParmCall);
 end;
 end.

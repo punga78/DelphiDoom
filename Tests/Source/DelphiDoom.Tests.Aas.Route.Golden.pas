@@ -69,6 +69,7 @@ uses
   DelphiDoom.Tests.Aas.Move.Scenario;
 
 const
+  SAasFileMissing = '%s.aas non c''e'': prova ignorata';
   SMapFailed = 'Map ';
   SOpenArenaMissing = 'OpenArena non c''e'': prova ignorata';
   SRouteGoldensMissing = 'DELPHIDOOM_ROUTE_GOLDENS non c''e'': prova ignorata';
@@ -121,7 +122,7 @@ begin
   end;
   if Length(Result) > 0 then
     Exit;
-  raise ETestIgnored.Create(AName + '.aas non c''e'': prova ignorata');
+  raise ETestIgnored.CreateFmt(SAasFileMissing, [AName]);
 end;
 
 procedure TTestAasRouteGolden.Compare(const AName: string; const ABytes: TBytes; const AGolden: string;

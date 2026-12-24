@@ -95,6 +95,9 @@ uses
   DelphiDoom.Renderer.Factory;
 
 const
+  SSpecifyDevParm = '%s'#13#10#13#10'Specify -devparm from the command line if you want this error to be ignored';
+  SUnreachable = 'unreachable';
+  SMissingRotations = 'R_InitSprites(): Sprite %s frame %s is missing rotations';
   MAXFRAMES = 29;
 
 type
@@ -139,7 +142,7 @@ begin
   if Source.Developer then
     I_Warning(S)
   else
-    raise EOldFatal.Create(S + #13#10#13#10'Specify -devparm from the command line if you want this error to be ignored');
+    raise EOldFatal.CreateFmt(SSpecifyDevParm, [S]);
 end;
 
 procedure TOldSpriteDefs.R_InstallSpriteLump(lump: Integer; frame: LongWord;
@@ -152,7 +155,7 @@ begin
     I_DevError(Format('R_InstallSpriteLump(): Bad frame characters in lump %d (frame = %d, rotation = %d)'#13#10,
       [lump, Integer(frame), Integer(rotation)]));
     // the old code went on out of the table: the comparison is only for valid lumps
-    raise EOldFatal.Create('unreachable');
+    raise EOldFatal.Create(SUnreachable);
   end;
 
   if Integer(frame) > maxframe then
@@ -304,18 +307,15 @@ begin
         1:
           for rotation := 0 to 7 do
             if sprtemp[frame].lump[rotation] = -1 then
-              raise EOldFatal.Create(Format('R_InitSprites(): Sprite %s frame %s is missing rotations',
-                [spritename, Chr(frame + Ord('A'))]));
+              raise EOldFatal.CreateFmt(SMissingRotations, [spritename, Chr(frame + Ord('A'))]);
         2:
           for rotation := 0 to 15 do
             if sprtemp[frame].lump[rotation] = -1 then
-              raise EOldFatal.Create(Format('R_InitSprites(): Sprite %s frame %s is missing rotations',
-                [spritename, Chr(frame + Ord('A'))]));
+              raise EOldFatal.CreateFmt(SMissingRotations, [spritename, Chr(frame + Ord('A'))]);
         3:
           for rotation := 0 to 31 do
             if sprtemp[frame].lump[rotation] = -1 then
-              raise EOldFatal.Create(Format('R_InitSprites(): Sprite %s frame %s is missing rotations',
-                [spritename, Chr(frame + Ord('A'))]));
+              raise EOldFatal.CreateFmt(SMissingRotations, [spritename, Chr(frame + Ord('A'))]);
       end;
     end;
 

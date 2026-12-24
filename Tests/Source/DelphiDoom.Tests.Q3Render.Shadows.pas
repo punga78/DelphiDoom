@@ -61,7 +61,13 @@ type
   public
     constructor Create(ALines: TStringList);
     procedure Call(const AName: string; const AArguments: array of TQ3GlArg);
+    function ReadDepth(AX, AY: Integer): Single;
   end;
+
+function TNameSink.ReadDepth(AX, AY: Integer): Single;
+begin
+  Result := 1;
+end;
 
 constructor TNameSink.Create(ALines: TStringList);
 begin

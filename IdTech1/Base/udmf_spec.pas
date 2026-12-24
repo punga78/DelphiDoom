@@ -634,7 +634,7 @@ begin
         LockedBuffer := 'YOU NEED A KEY'
       else
 {$ENDIF}
-      TDelphiRoutines.sprintf(LockedBuffer, 'YOU NEED THE %s', [TextKeyMessages[lock - 1]]);
+      TDelphiRoutines.sprintf(LockedBuffer, 'YOU NEED THE %s', [TGameDefState.TextKeyMessages[lock - 1]]);
       Pplayer_t(mo.player)._message := LockedBuffer;
 {$IFDEF DOOM_OR_STRIFE}
       TSoundRoutines.S_StartSound(mo, Ord(sfx_oof));

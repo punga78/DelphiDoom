@@ -77,6 +77,11 @@ type
 
 implementation
 
+const
+  SBrokenDevice = 'The device is broken';
+  SPlaybackNeverEnds = 'The playback never ends';
+  SBrokenWorker = 'The worker is broken';
+
 { TFakeTrackerAudioDevice }
 
 constructor TFakeTrackerAudioDevice.Create;
@@ -90,7 +95,7 @@ function TFakeTrackerAudioDevice.Open(ASampleRate, ABufferCount: Integer): Boole
 begin
   Inc(OpenCalls);
   if OpenRaises then
-    raise EFakeTrackerOutputException.Create('The device is broken');
+    raise EFakeTrackerOutputException.Create(SBrokenDevice);
   OpenedRate := ASampleRate;
   OpenedBuffers := ABufferCount;
   Result := OpenResult;
@@ -106,7 +111,7 @@ function TFakeTrackerAudioDevice.IsDone(ABuffer: Integer): Boolean;
 begin
   Inc(IsDoneCalls);
   if IsDoneCalls > MaxIsDoneCalls then
-    raise EFakeTrackerOutputException.Create('The playback never ends');
+    raise EFakeTrackerOutputException.Create(SPlaybackNeverEnds);
   Result := (BusyChecks = 0) or (IsDoneCalls mod (BusyChecks + 1) = 0);
 end;
 
@@ -149,7 +154,7 @@ procedure TFakeTrackerWorker.WaitFor;
 begin
   Inc(WaitForCalls);
   if WaitForRaises then
-    raise EFakeTrackerOutputException.Create('The worker is broken');
+    raise EFakeTrackerOutputException.Create(SBrokenWorker);
 end;
 
 function TFakeTrackerWorker.IsRunning: Boolean;

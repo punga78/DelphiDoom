@@ -14,12 +14,15 @@ altoparlanti) e le dichiarazioni `sound` di `IdTech4\Decl`.
 | `EmitterHost.Intf`, `Emitter` | `idSoundEmitterLocal` |
 | `Clock.Intf`, `World` | `idSoundWorldLocal` |
 | `Output.Intf`, `NullOutput`, `System` | il dispositivo, quello nullo, `idSoundSystemLocal::AsyncUpdateWrite` |
+| `PcmDeviceOutput`, `DigestOutput`, `WaveFileOutput`, `WaveFileHeader`, `SplitOutput` | la scheda audio (sopra `IGameHostPcmOutput`), l'impronta del mixaggio, un file WAV, lo stesso blocco a piu' dispositivi |
 | `Factory` | il solo punto che conosce le classi concrete |
 
 Uso: `TD3SoundFactory.CreateSystem(dispositivo, dichiarazioni, cache, cvar)`, `AllocSoundWorld(nil)`,
 `SetPlayingSoundWorld`, poi a ogni fotogramma `PlaceListener` e `AsyncUpdateWrite(ms)`. Il programma `Doom3 -headless`
-lo fa con `TD3EngineSound` (`IdTech4\Doom3`) su un dispositivo nullo.
+lo fa con `TD3EngineSound` (`IdTech4\Doom3`): sempre il contatore e l'impronta, con `-soundrecord` un WAV, con `-sound`
+la scheda audio.
 
 Licenza: le unit derivate dal sorgente di Doom 3 sono GPL v3 o successiva con gli Additional Terms
 (`Reference\doom3\COPYING.txt`); `ShaderSource.Intf`, `DeclShaderSource`, `Clock.Intf`, `Output.Intf`, `NullOutput`,
-`Factory` e i test sono GPL v2 o successiva. Dettagli e limiti: `CLAUDE.md`.
+`Factory`, `PcmDeviceOutput`, `DigestOutput`, `WaveFileOutput`, `WaveFileHeader`, `SplitOutput` e i test sono GPL v2 o
+successiva. Dettagli e limiti: `CLAUDE.md`.
