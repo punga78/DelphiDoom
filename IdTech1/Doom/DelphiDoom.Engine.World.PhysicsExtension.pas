@@ -7,8 +7,9 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
 unit DelphiDoom.Engine.World.PhysicsExtension;
+
+{$I Doom32.inc}
 
 interface
 
@@ -43,74 +44,74 @@ type
     ///   TInterGameRules.DamageMobj: what is left of a hit to a player (the damage of the hit, before
     ///   the armor); replaces the halving of the baby skill
     /// </summary>
-    class function PlayerDamage(target, inflictor: Pmobj_t; damage: integer): integer; static; inline;
+    class function PlayerDamage(ATarget, AInflictor: Pmobj_t; ADamage: integer): integer; static; inline;
     /// <summary>
     ///   TMapGameRules.CheckThingContact: a thing that moves (toucher) overlaps another one, after
     ///   the push and before the pickup
     /// </summary>
-    class procedure ThingContact(thing, toucher: Pmobj_t); static; inline;
+    class procedure ThingContact(AThing, AToucher: Pmobj_t); static; inline;
     /// <summary>
     ///   TMobjGameRules.BlockedMove: the move of a player is blocked and the player slides along
     ///   the wall (the place tried is tryx, tryy)
     /// </summary>
-    class procedure PlayerHitWall(mo: Pmobj_t; tryx, tryy: fixed_t); static; inline;
+    class procedure PlayerHitWall(AMo: Pmobj_t; ATryx, ATryy: fixed_t); static; inline;
     /// <summary>
     ///   TMobjGameRules.BlockedMove, before the explosion: a missile was stopped; true when what
     ///   stopped it is a wall that can be shot (a target is not a mirror for the missiles that bounce).
     ///   The line is remembered for MissileExploded
     /// </summary>
-    class function MissileBlocked(mo: Pmobj_t): boolean; static; inline;
+    class function MissileBlocked(AMo: Pmobj_t): boolean; static; inline;
     /// <summary>
     ///   TMobjGameRules.BlockedMove, after the explosion: the line that MissileBlocked remembered takes
     ///   the damage of the missile
     /// </summary>
-    class procedure MissileExploded(mo: Pmobj_t); static; inline;
+    class procedure MissileExploded(AMo: Pmobj_t); static; inline;
     /// <summary>TMobjGameRules.AfterZAdjust: a new vertical movement starts</summary>
     class procedure BeginZMovement; static; inline;
     /// <summary>TMobjGameRules.ZHitFloor: the bounce on the floor; false when the missile exploded</summary>
-    class function FloorBounce(mo: Pmobj_t): boolean; static; inline;
+    class function FloorBounce(AMo: Pmobj_t): boolean; static; inline;
     /// <summary>TMobjGameRules.ZHitCeiling: the bounce on the ceiling; false when the missile exploded</summary>
-    class function CeilingBounce(mo: Pmobj_t): boolean; static; inline;
+    class function CeilingBounce(AMo: Pmobj_t): boolean; static; inline;
     /// <summary>
     ///   TMapGameRules.IgnoresCeilingFit, IgnoresStepHeight, IgnoresDropoff in P_TryMove: a player
     ///   that slides on floors and ceilings does not check the heights of the place it goes to
     /// </summary>
-    class function SlidesOnPlanes(thing: Pmobj_t): boolean; static; inline;
+    class function SlidesOnPlanes(AThing: Pmobj_t): boolean; static; inline;
     /// <summary>TMapGameRules.CheckThingContact: the damage of a missile or of a skull (the alternate one for some)</summary>
-    class function ThingDamage(th: Pmobj_t): integer; static; inline;
+    class function ThingDamage(ATh: Pmobj_t): integer; static; inline;
     /// <summary>TMapGameRules.NoClipSkipsThings, in P_CheckPosition: the base planes of the sector may be moved (a sky)</summary>
     class procedure AdjustCheckedPlanes; static; inline;
     /// <summary>TMobjGameRules.CeilingLimit, in P_ZMovement: how far a thing can rise past the ceiling of its sector</summary>
-    class function CeilingOffset(mo: Pmobj_t): fixed_t; static; inline;
+    class function CeilingOffset(AMo: Pmobj_t): fixed_t; static; inline;
     /// <summary>
     ///   TMobjGameRules.BlockedMove: a thing with MF3_EX_WALLBOUNCE was blocked; true when the game
     ///   has done all of it (the bounce, or the explosion of the missile), Removed tells that the
     ///   missile has been removed and the movement is over
     /// </summary>
-    class function WallBounce(mo: Pmobj_t; var xmove, ymove: fixed_t): boolean; static; inline;
+    class function WallBounce(AMo: Pmobj_t; var AXmove, AYmove: fixed_t): boolean; static; inline;
   end;
 
 implementation
 
-class function TPhysicsExtension.PlayerDamage(target, inflictor: Pmobj_t; damage: integer): integer;
+class function TPhysicsExtension.PlayerDamage(ATarget, AInflictor: Pmobj_t; ADamage: integer): integer;
 begin
-  result := damage;
+  result := ADamage;
 end;
 
-class procedure TPhysicsExtension.ThingContact(thing, toucher: Pmobj_t);
-begin
-end;
-
-class procedure TPhysicsExtension.PlayerHitWall(mo: Pmobj_t; tryx, tryy: fixed_t);
+class procedure TPhysicsExtension.ThingContact(AThing, AToucher: Pmobj_t);
 begin
 end;
 
-class function TPhysicsExtension.MissileBlocked(mo: Pmobj_t): boolean;
+class procedure TPhysicsExtension.PlayerHitWall(AMo: Pmobj_t; ATryx, ATryy: fixed_t);
+begin
+end;
+
+class function TPhysicsExtension.MissileBlocked(AMo: Pmobj_t): boolean;
 begin
   result := false;
 end;
 
-class procedure TPhysicsExtension.MissileExploded(mo: Pmobj_t);
+class procedure TPhysicsExtension.MissileExploded(AMo: Pmobj_t);
 begin
 end;
 
@@ -118,36 +119,36 @@ class procedure TPhysicsExtension.BeginZMovement;
 begin
 end;
 
-class function TPhysicsExtension.FloorBounce(mo: Pmobj_t): boolean;
+class function TPhysicsExtension.FloorBounce(AMo: Pmobj_t): boolean;
 begin
   result := true;
 end;
 
-class function TPhysicsExtension.CeilingBounce(mo: Pmobj_t): boolean;
+class function TPhysicsExtension.CeilingBounce(AMo: Pmobj_t): boolean;
 begin
   result := true;
 end;
 
-class function TPhysicsExtension.SlidesOnPlanes(thing: Pmobj_t): boolean;
+class function TPhysicsExtension.SlidesOnPlanes(AThing: Pmobj_t): boolean;
 begin
   result := false;
 end;
 
-class function TPhysicsExtension.ThingDamage(th: Pmobj_t): integer;
+class function TPhysicsExtension.ThingDamage(ATh: Pmobj_t): integer;
 begin
-  result := th.info.damage;
+  result := ATh.info.damage;
 end;
 
 class procedure TPhysicsExtension.AdjustCheckedPlanes;
 begin
 end;
 
-class function TPhysicsExtension.CeilingOffset(mo: Pmobj_t): fixed_t;
+class function TPhysicsExtension.CeilingOffset(AMo: Pmobj_t): fixed_t;
 begin
   result := 0;
 end;
 
-class function TPhysicsExtension.WallBounce(mo: Pmobj_t; var xmove, ymove: fixed_t): boolean;
+class function TPhysicsExtension.WallBounce(AMo: Pmobj_t; var AXmove, AYmove: fixed_t): boolean;
 begin
   result := false;
 end;

@@ -25,9 +25,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit p_spec_h;
+
+{$I Doom32.inc}
 
 interface
 
@@ -44,7 +44,7 @@ uses
 // P_LIGHTS
 //
 type
-  fireflicker_t = record
+  fireflicker_t = record // stile-ok: S06 nome storico condiviso con il progetto originale
     thinker: thinker_t;
     sector: Psector_t;
     count: integer;
@@ -52,7 +52,7 @@ type
     minlight: integer;
   end;
 
-  lightflash_t = record
+  lightflash_t = record // stile-ok: S05, S06 nome storico condiviso con il progetto originale
     thinker: thinker_t;
     sector: Psector_t;
     count: integer;
@@ -62,7 +62,7 @@ type
     mintime: integer;
   end;
 
-  strobe_t = record
+  strobe_t = record // stile-ok: S06 nome storico condiviso con il progetto originale
     thinker: thinker_t;
     sector: Psector_t;
     count: integer;
@@ -72,7 +72,7 @@ type
     brighttime: integer;
   end;
 
-  glow_t = record
+  glow_t = record // stile-ok: S06 nome storico condiviso con il progetto originale
     thinker: thinker_t;
     sector: Psector_t;
     minlight: integer;
@@ -87,7 +87,7 @@ type
     SWTCH_BOTTOM
   );
 
-  button_t = record
+  button_t = record // stile-ok: S06 nome storico condiviso con il progetto originale
     line: Pline_t;
     where: bwhere_e;
     btexture: integer;
@@ -127,7 +127,7 @@ type
     PLAT_UPNEARESTWAITDOWNSTAY
   );
 
-  plat_t = record
+  plat_t = record // stile-ok: S06 nome storico condiviso con il progetto originale
     thinker: thinker_t;
     sector: Psector_t;
     speed: fixed_t;
@@ -160,7 +160,7 @@ type
     DREV_CLOSEWAITTHENOPEN
   );
 
-  vldoor_t = record
+  vldoor_t = record // stile-ok: S06 nome storico condiviso con il progetto originale
     thinker: thinker_t;
     sector: Psector_t;
     _type: vldoor_e;
@@ -201,7 +201,7 @@ type
     CLEV_RAISETOHIGHESTFLOOR
   );
 
-  ceiling_t = record
+  ceiling_t = record // stile-ok: S06 nome storico condiviso con il progetto originale
     thinker: thinker_t;
     sector: Psector_t;
     _type: ceiling_e;
@@ -252,7 +252,7 @@ type
     FLEV_FLOORTOCEILINGINSTANT
   );
 
-  floormove_t = record
+  floormove_t = record // stile-ok: S06 nome storico condiviso con il progetto originale
     thinker: thinker_t;
     sector: Psector_t;
     _type: floor_e;
@@ -273,7 +273,7 @@ type
   end;
   Pfloormove_t = ^floormove_t;
 
-  pillar_t = record
+  pillar_t = record // stile-ok: S06 nome storico condiviso con il progetto originale
     thinker: thinker_t;
     sector: Psector_t;
     ceilingSpeed: integer;
@@ -285,7 +285,7 @@ type
   end;
   Ppillar_t = ^pillar_t;
 
-  floorWaggle_t = record
+  floorWaggle_t = record // stile-ok: S06 nome storico condiviso con il progetto originale
     thinker: thinker_t;
     sector: Psector_t;
     originalHeight: fixed_t;

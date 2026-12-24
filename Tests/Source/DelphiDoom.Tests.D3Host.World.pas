@@ -137,6 +137,8 @@ uses
   System.Math;
 
 const
+  SQuitReason = 'quit';
+  SErrorReason = 'error';
   SExecutionName: array[TCmdExecution] of string = ('now', 'insert', 'append');
   SFixedTime = 'Thu Jan 01 00:00:00 1970' + #10;
 
@@ -470,13 +472,13 @@ end;
 procedure TD3FakeWorld.Quit;
 begin
   Line('SYSQUIT');
-  raise ETestExit.CreateWhy('quit');
+  raise ETestExit.CreateWhy(SQuitReason);
 end;
 
 procedure TD3FakeWorld.Error(const AText: AnsiString);
 begin
   LineText('SYSERR', AText);
-  raise ETestExit.CreateWhy('error');
+  raise ETestExit.CreateWhy(SErrorReason);
 end;
 
 procedure TD3FakeWorld.Print(const AText: AnsiString);

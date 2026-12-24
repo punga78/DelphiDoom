@@ -29,6 +29,12 @@ type
     FRig: TConstructionRig;
     /// <summary>A peasant centered on the pixel, the order to build barracks at the tile 10, 10; the worker</summary>
     function OrderBarracks(ACenterX, ACenterY: Single; out ABuilding: Integer): Integer;
+    /// <summary>
+    ///   A peasant beside the corner of a farm at the tile 10, 10, in range by tiles and 16.6 pixels from it, follows
+    ///   the farm with a steering that gives no velocity and the rules of the port for the movement; AEnoughInRange
+    ///   as the delivery and the gathering of gold set it with those rules (an attack or an order does not); the worker
+    /// </summary>
+    function FollowFarm(AEnoughInRange: Boolean): Integer;
   public
     [Setup]
     procedure Setup;
@@ -40,6 +46,10 @@ type
     procedure DovrebbeContinuareASeguireSeBloccatoFuoriPortata;
     [Test]
     procedure DovrebbeCostruireAncoraSeNonEBloccato;
+    [Test]
+    procedure DovrebbeFinireLInseguimentoDellaConsegnaBloccatoInPortata;
+    [Test]
+    procedure DovrebbeContinuareLInseguimentoDiUnAttaccoAncheConLeRegoleDelPort;
   end;
 
 implementation
@@ -55,6 +65,9 @@ const
   // the center of a peasant on the tile 9, 13 (diagonal to the corner 10, 12), pushed to the left of the middle
   CORNER_X = 146;
   CORNER_Y = 216;
+  // the center of a peasant on the tile 9, 12, diagonal to the corner 10, 11 of a farm: 16.6 pixels from it
+  FARM_CORNER_X = 146;
+  FARM_CORNER_Y = 200;
 
 { TTestWarFollowBlocked }
 
@@ -123,6 +136,48 @@ begin
   LWorker := OrderBarracks(CORNER_X, CORNER_Y, LBuilding);
   FRig.Run(3);
   Assert.AreEqual(WAR_STATE_REPAIRING, FRig.ActiveType(LWorker));
+end;
+
+function TTestWarFollowBlocked.FollowFarm(AEnoughInRange: Boolean): Integer;
+var
+  LFarm: Integer;
+  LFollow: PWarStateFollow;
+  LPoint: TWarVec2;
+begin
+  FRig.World.Context.Steering := TPushingSteering.Create(FRig.Machine, TWarModelMath.Vec(0, 0));
+  FRig.World.Context.PortMovement := True;
+  // the farm covers the pixels 160..191 x 160..191; the peasant is on the tile 9, 12, diagonal to its corner
+  LFarm := FRig.AddBuilding(WAR_UNIT_FARM_HUMANS, SITE_TILE, SITE_TILE);
+  Result := FRig.AddDude(WAR_UNIT_PEASANT, SITE_TILE - 1, SITE_TILE + 2);
+  TWarUnitGeometry.SetCenterPosition(FRig.Entity(Result), TWarModelMath.Vec(FARM_CORNER_X, FARM_CORNER_Y));
+  Assert.IsTrue(TWarTargetGeometry.UnitInRange(FRig.Entity(Result), FRig.Entity(LFarm), 1));
+  LPoint := TWarTargetGeometry.PointOnTarget(FRig.Entity(Result), FRig.Entity(LFarm));
+  Assert.IsTrue(TWarModelMath.DistanceSqr(TWarUnitGeometry.CenterPosition(FRig.Entity(Result)), LPoint) >
+    Sqr(WAR_MODEL_MEGA_TILE));
+  LFollow := FRig.Machine.CreateFollow(Result, FRig.Entity(LFarm)^.Id, FRig.Entity(LFarm)^.Position,
+    WAR_MODEL_MEGA_TILE);
+  LFollow^.EnoughInRange := AEnoughInRange;
+  Assert.IsTrue(FRig.Machine.PushState(Result, PWarStateBase(LFollow), WAR_CAUSE_PLAYER_ORDER));
+  // a blocked move lasts 3 seconds: several of them
+  FRig.Run(12);
+end;
+
+procedure TTestWarFollowBlocked.DovrebbeFinireLInseguimentoDellaConsegnaBloccatoInPortata;
+var
+  LWorker: Integer;
+begin
+  // issue 253, the long games: a worker a pixel out of the distance from the hall stood for minutes
+  LWorker := FollowFarm(True);
+  Assert.IsFalse(FRig.Machine.Contains(LWorker, WAR_STATE_FOLLOW), 'l''inseguimento e'' finito');
+end;
+
+procedure TTestWarFollowBlocked.DovrebbeContinuareLInseguimentoDiUnAttaccoAncheConLeRegoleDelPort;
+var
+  LWorker: Integer;
+begin
+  // the follow of an attack or of an order stays the C's: the rule is only for the repair, the delivery and the gold
+  LWorker := FollowFarm(False);
+  Assert.IsTrue(FRig.Machine.Contains(LWorker, WAR_STATE_FOLLOW), 'come nel C l''inseguimento continua');
 end;
 
 end.

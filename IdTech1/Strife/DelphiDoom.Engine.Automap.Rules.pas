@@ -6,8 +6,9 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
 unit DelphiDoom.Engine.Automap.Rules;
+
+{$I Doom32.inc}
 
 // What differs from game to game in the drawing of the automap (the colors, the color of a wall, the
 // figure of a thing, the colors of the other players) is here; the loops over the lines, the things
@@ -105,7 +106,7 @@ begin
   Result := True;
   if (ALine.special = 145) or (ALine.special = 186) then
     AColor := SPWALLCOLORS
-  else if ALine.backsector = nil then
+  else if not Assigned(ALine.backsector) then
     AColor := WALLCOLORS
   else if ALine.special = 39 then
     AColor := WALLCOLORS + WALLRANGE div 2 // teleporters

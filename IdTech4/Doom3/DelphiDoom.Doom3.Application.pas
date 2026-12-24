@@ -20,7 +20,8 @@ const
 
 type
   /// <summary>
-  ///   <c>Doom3 -headless [-frames N] +set fs_basepath folder +map name</c>: starts the engine, runs N frames of the
+  ///   <c>Doom3 -headless [-frames N] [-sound] [-soundrecord file.wav] +set fs_basepath folder +map name</c>: starts
+  ///   the engine, runs N frames of the
   ///   map and prints a summary. A map may ask for another one (the run goes on there) or end the game (the run
   ///   stops there, which is not an error). Every argument that is not an option of the program goes to the engine.
   /// </summary>
@@ -36,6 +37,7 @@ type
     procedure PrintSummary(const AEngine: TD3Engine);
     procedure PrintRenderSummary(const AEngine: TD3Engine);
     procedure PrintPlayerView(const AEngine: TD3Engine);
+    procedure PrintSoundSummary(const AEngine: TD3Engine);
     function Execute(const AArguments: TArray<string>): Integer;
   public
     /// <summary>A program on the given environment</summary>
@@ -54,12 +56,15 @@ uses
   DelphiDoom.D3Game.SmokeRunner, DelphiDoom.D3Game.SmokeRenderModel,
   DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Player, DelphiDoom.D3Game.Weapon,
   DelphiDoom.D3Game.PlayerWeapon.Intf, DelphiDoom.D3Game.PlayerAnimation, DelphiDoom.D3Game.PlayerAnimation.Types,
-  DelphiDoom.Models.Anim.Types;
+  DelphiDoom.Models.Anim.Types, DelphiDoom.Audio.SoundSample.Statistics;
 
 const
   SHeadlessOption = '-headless';
   SFramesOption = '-frames';
-  SUsage = 'usage: Doom3 -headless [-frames N] +set fs_basepath <folder> +map <name>';
+  SSoundOption = '-sound';
+  SSoundRecordOption = '-soundrecord';
+  SUsage = 'usage: Doom3 -headless [-frames N] [-sound] [-soundrecord <file.wav>] +set fs_basepath <folder> ' +
+    '+map <name>';
   SFailure = 'Fatal: %s: %s';
   SNoMap = 'no map is running: %d frames of %d';
   SSummaryMap = 'map: %s';
@@ -112,6 +117,13 @@ const
     'travelled %s, %d jumps, %d frames stepped, %d landings, largest fall delta %s, stamina %s, health %d; ' +
     'frozen %d frames (last at %d ms)';
   SGameEnded = 'the game ended the session after %d frames';
+  SSummarySoundSamples = 'sound samples: %d asked for (%d loaded, %d defaulted, %d stereo), %d samples, %d kB, ' +
+    '%d ms as listSounds, %d ms of sound';
+  SSummarySoundMix = 'sound mix: %d blocks, %d values, digest %s';
+  SSummarySoundRecord = 'sound record: %s, %d bytes of samples';
+  SSummarySoundDevice = 'sound device: %s, %d blocks queued, %d dropped, %d underruns';
+  SDeviceOpen = 'open';
+  SDeviceClosed = 'not open';
 
 constructor TD3HeadlessApplication.Create(const AEnvironment: TD3EngineEnvironment);
 begin
@@ -158,6 +170,15 @@ begin
       Inc(LIndex);
       if (LIndex > High(AArguments)) or not TryStrToInt(AArguments[LIndex], FFrames) or (FFrames < 1) then
         Exit(False);
+    end
+    else if SameText(LArgument, SSoundOption) and not LEngineStarted then
+      FEnvironment.Sound.Device := True
+    else if SameText(LArgument, SSoundRecordOption) and not LEngineStarted then
+    begin
+      Inc(LIndex);
+      if (LIndex > High(AArguments)) or (AArguments[LIndex] = '') then
+        Exit(False);
+      FEnvironment.Sound.RecordPath := AArguments[LIndex];
     end
     else if LEngineStarted then
       FEngineArguments := FEngineArguments + [AnsiString(LArgument)]
@@ -253,6 +274,7 @@ begin
       AEngine.Sound.Output.Peak, AEngine.Sound.System.MostActiveSounds]));
   end;
   PrintRenderSummary(AEngine);
+  PrintSoundSummary(AEngine);
 end;
 
 procedure TD3HeadlessApplication.PrintRenderSummary(const AEngine: TD3Engine);
@@ -405,6 +427,32 @@ begin
       LPlayer.Health, LPlayer.Movement.FrozenFrames, LPlayer.Movement.LastFrozenTime]));
   if TryPlayerAnimationLine(LPlayer, LLine) then
     Print(LLine);
+end;
+
+procedure TD3HeadlessApplication.PrintSoundSummary(const AEngine: TD3Engine);
+var
+  LSamples: TSoundSampleStatistics;
+  LDeviceState: string;
+begin
+  // the last lines: the samples of the cache (as listSounds sums them) and what the devices of the mixing got
+  if not Assigned(AEngine.Sound) or not Assigned(AEngine.Sound.Digest) then
+    Exit;
+  LSamples := AEngine.Sound.SampleStatistics;
+  Print(Format(SSummarySoundSamples, [LSamples.Sounds, LSamples.Loaded, LSamples.Defaulted, LSamples.Stereo,
+    LSamples.TotalSamples, LSamples.MemoryBytes shr 10, LSamples.ListedMilliseconds, LSamples.LoadedMilliseconds]));
+  Print(Format(SSummarySoundMix, [AEngine.Sound.Digest.Blocks, AEngine.Sound.Digest.Values,
+    AEngine.Sound.Digest.DigestText]));
+  if Assigned(AEngine.Sound.Recorder) then
+    Print(Format(SSummarySoundRecord, [FEnvironment.Sound.RecordPath, AEngine.Sound.Recorder.DataBytes]));
+  if Assigned(AEngine.Sound.Device) then
+  begin
+    if AEngine.Sound.Device.IsOpen then
+      LDeviceState := SDeviceOpen
+    else
+      LDeviceState := SDeviceClosed;
+    Print(Format(SSummarySoundDevice, [LDeviceState, AEngine.Sound.Device.QueuedBlocks,
+      AEngine.Sound.Device.DroppedBlocks, AEngine.Sound.Device.Underruns]));
+  end;
 end;
 
 end.

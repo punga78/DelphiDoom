@@ -55,6 +55,9 @@ uses
   DelphiDoom.DoomScript.ScriptObject, DelphiDoom.DoomScript.Interpreter, DelphiDoom.DoomScript.Thread,
   DelphiDoom.DoomScript.SaveStream, DelphiDoom.Tests.DoomScript.Parity.Entity;
 
+const
+  SSavedEntityMissing = 'harness: entity of the save is missing';
+
 type
   TOut = TDoomScriptParityOutput;
 
@@ -496,7 +499,7 @@ begin
       if LIndex < 0 then
         Break;
       if not Assigned(FGame.EntityAt(LIndex)) then
-        raise EDoomScriptParityHarness.Create('harness: entity of the save is missing');
+        raise EDoomScriptParityHarness.Create(SSavedEntityMissing);
       FGame.ScriptObjectOf(FGame.EntityAt(LIndex)).Restore(LStream);
     end;
   finally

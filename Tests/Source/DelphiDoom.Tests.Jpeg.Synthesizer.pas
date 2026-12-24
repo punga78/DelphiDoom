@@ -172,6 +172,7 @@ implementation
 {$R-}
 
 const
+  SSymbolNotInTable = 'The symbol %d is not in the table';
   NATURAL_ORDER: array[0..63] of Integer = (
     0, 1, 8, 16, 9, 2, 3, 10,
     17, 24, 32, 25, 18, 11, 4, 5,
@@ -831,7 +832,7 @@ end;
 procedure TJpegSynthesizer.EmitSymbol(const ATable: TJpegCodeTable; ASymbol: Integer);
 begin
   if ATable.Sizes[ASymbol] = 0 then
-    raise Exception.CreateFmt('The symbol %d is not in the table', [ASymbol]);
+    raise Exception.CreateFmt(SSymbolNotInTable, [ASymbol]);
   WriteBits(ATable.Codes[ASymbol], ATable.Sizes[ASymbol]);
 end;
 

@@ -32,6 +32,9 @@ type
 
 implementation
 
+const
+  SNoFixedAnswer = 'no fixed answer for "%s" in %s';
+
 { TSoundGolden }
 
 constructor TSoundGolden.Create;
@@ -64,7 +67,7 @@ end;
 function TSoundGolden.Get(const AKey: string): UInt64;
 begin
   if not FValues.TryGetValue(AKey, Result) then
-    raise Exception.CreateFmt('no fixed answer for "%s" in %s', [AKey, FilePath]);
+    raise Exception.CreateFmt(SNoFixedAnswer, [AKey, FilePath]);
 end;
 
 end.

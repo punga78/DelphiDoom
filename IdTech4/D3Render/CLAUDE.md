@@ -507,3 +507,7 @@ mover), creato da `TD3GameComposition`.
 - **Test**: `Tests.D3Render` 209 (9 nuovi: `D3Render.DrawVertTriSurface` 6, confronto con
   `TStaticSurfaceFinisher.Cleanup`; `D3Render.ProcAreaModelDrawVerts` 3, che a Win64 fallisce con lo zero letterale), Win32
   e Win64; i 200 di prima invariati.
+
+## Parametri globali della vista a 12 (2026-12-23, #255)
+
+- `D3_MAX_GLOBAL_SHADER_PARMS` = 12 come `MAX_GLOBAL_SHADER_PARMS` (era 8). `TD3RenderView.ShaderParms` ha 12 voci; le espressioni dei materiali leggono solo `global0..7` (`Material.cpp`: `EXP_REG_GLOBAL0..7`), quindi `TD3DeclMaterial.Evaluate` copia solo le prime 8 (`MAX_GLOBAL_SHADER_PARMS` di `IdTech4\Decl` vale 8 e resta: e il numero dei registri). `shaderParms[11]` (`D3_SHADERPARM_CINEMATIC_TIME`) lo legge ladattatore del backend (`CinematicTimeOffset`). Entita e luci avevano gia 12. `MAX_RENDERENTITY_GUI`, `MAX_RENDER_CROPS`, `MAX_PORTAL_PLANES`, `MAX_LIGHT_VERTS`, `MAX_DECAL_VERTS/INDEXES`, `MAX_OVERLAY_SURFACES`, `MAX_CLIP_SIL_EDGES`, `NUM_PORTAL_ATTRIBUTES`, `MAX_GLPROGS`, `MAX_MULTITEXTURE_UNITS` controllati: uguali al C++. Non portato: una vista remota non copia gli `shaderParms` della camera.

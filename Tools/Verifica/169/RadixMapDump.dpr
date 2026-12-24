@@ -12,6 +12,10 @@ uses
   DelphiDoom.GameData.Intf, DelphiDoom.Radix.Intf, DelphiDoom.Radix.Factory, DelphiDoom.Radix.Types,
   DelphiDoom.Radix.Level.Types;
 
+const
+  SNoLevelLump = 'The level has no lump %s';
+  SNoLevel = 'No level %s';
+
 var
   Wad: IGameWadComposer;
   Output: TStringList;
@@ -25,7 +29,7 @@ begin
   for LIndex := First + 1 to First + 20 do
     if (LIndex < Wad.Count) and SameText(Wad.LumpNames[LIndex], AName) then
       Exit(Wad.LumpData[LIndex]);
-  raise Exception.CreateFmt('The level has no lump %s', [AName]);
+  raise Exception.CreateFmt(SNoLevelLump, [AName]);
 end;
 
 function Name8(const AName: TRadixName8): string;
@@ -182,7 +186,7 @@ begin
     Wad := TRadixFactory.CreateTranslator(TRadixLumpNames.Doom).Translate(TRadixFactory.OpenContainer(ParamStr(1)));
     First := Wad.IndexOf(ParamStr(2));
     if First < 0 then
-      raise Exception.CreateFmt('No level %s', [ParamStr(2)]);
+      raise Exception.CreateFmt(SNoLevel, [ParamStr(2)]);
     Output := TStringList.Create;
     try
       DumpLevel;

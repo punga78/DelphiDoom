@@ -17,7 +17,8 @@ unit DelphiDoom.Quake3.Renderer.Cvars;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Console.Q3.Intf, DelphiDoom.Q3Host.Intf, DelphiDoom.Q3Render.Texture.Types;
+  System.SysUtils, DelphiDoom.Console.Q3.Intf, DelphiDoom.Q3Host.Intf, DelphiDoom.Q3Render.Texture.Types,
+  DelphiDoom.Q3Render.Scene.Types;
 
 type
   /// <summary>
@@ -32,6 +33,7 @@ type
       AMinimum, AMaximum: Single); static;
     class procedure Warn(const APrint: IQ3HostConsole; const AText: string); static;
     class function ShadowsOf(const ACVars: IQ3CVarSystem): TFunc<Integer>; static;
+    class function FlaresOf(const ACVars: IQ3CVarSystem): TFunc<TQ3FlareSettings>; static;
   public
     /// <summary>R_Register: the cvars with their defaults and flags; a cvar the files already set keeps its value</summary>
     class procedure Register(const ACVars: IQ3CVarSystem); static;
@@ -74,6 +76,24 @@ begin
   ACVars.Get('r_gamma', '1', Q3_CVAR_ARCHIVE);
   // r_shadows is the cvar of cgame: 0 none, 1 blobs (marks of cgame), 2 stencil, 3 projection
   ACVars.Get('cg_shadows', '1', 0);
+  // the light flares
+  ACVars.Get('r_flares', '0', Q3_CVAR_ARCHIVE);
+  ACVars.Get('r_flareSize', '40', Q3_CVAR_CHEAT);
+  ACVars.Get('r_flareFade', '7', Q3_CVAR_CHEAT);
+end;
+
+class function TQ3RendererCvars.FlaresOf(const ACVars: IQ3CVarSystem): TFunc<TQ3FlareSettings>;
+var
+  LCVars: IQ3CVarSystem;
+begin
+  LCVars := ACVars;
+  Result :=
+    function: TQ3FlareSettings
+    begin
+      Result.Enabled := LCVars.VariableIntegerValue('r_flares') <> 0;
+      Result.Size := LCVars.VariableValue('r_flareSize');
+      Result.Fade := LCVars.VariableValue('r_flareFade');
+    end;
 end;
 
 class function TQ3RendererCvars.ShadowsOf(const ACVars: IQ3CVarSystem): TFunc<Integer>;
@@ -149,6 +169,7 @@ begin
   Result.PicMip := ACVars.VariableIntegerValue('r_picmip');
   // read at every frame, as the C reads r_shadows where it needs it
   Result.ShadowsOf := ShadowsOf(ACVars);
+  Result.FlaresOf := FlaresOf(ACVars);
 end;
 
 end.

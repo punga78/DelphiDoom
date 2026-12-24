@@ -66,6 +66,7 @@ uses
   DelphiDoom.Tests.Aas.Reach.Worlds;
 
 const
+  SGoldenFileMissing = '%s%s non c''e'': prova ignorata';
   SOpenArenaMissing = 'OpenArena non c''e'': prova ignorata';
   SReachGoldensMissing = 'DELPHIDOOM_REACH_GOLDENS non c''e'': prova ignorata';
   SWriteWorldsMissing = 'DELPHIDOOM_WRITE_WORLDS non c''e'': prova ignorata';
@@ -116,7 +117,7 @@ begin
     end;
   end;
   if Length(Result) = 0 then
-    raise ETestIgnored.Create(AName + AExtension + ' non c''e'': prova ignorata');
+    raise ETestIgnored.CreateFmt(SGoldenFileMissing, [AName, AExtension]);
 end;
 
 procedure TTestAasReachGolden.Compare(const AName: string; const AFull: Boolean; const AGolden: string);

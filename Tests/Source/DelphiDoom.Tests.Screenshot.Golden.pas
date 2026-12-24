@@ -26,6 +26,9 @@ type
 
 implementation
 
+const
+  SCaseMissing = 'The case "%s" is not in %s';
+
 { TScreenshotGolden }
 
 class function TScreenshotGolden.DataDir: string;
@@ -45,7 +48,7 @@ begin
     LLines.LoadFromFile(TPath.Combine(DataDir, AFile));
     LIndex := LLines.IndexOfName(AName);
     if LIndex < 0 then
-      raise Exception.CreateFmt('The case "%s" is not in %s', [AName, AFile]);
+      raise Exception.CreateFmt(SCaseMissing, [AName, AFile]);
     Result := LLines.ValueFromIndex[LIndex];
   finally
     LLines.Free;

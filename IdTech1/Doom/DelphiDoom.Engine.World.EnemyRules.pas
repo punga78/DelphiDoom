@@ -7,9 +7,9 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
-
 unit DelphiDoom.Engine.World.EnemyRules;
+
+{$I Doom32.inc}
 
 interface
 
@@ -42,19 +42,19 @@ type
       WeirdMoveDirMessage = 'P_Move(): Weird actor->movedir = %d';
 
     /// <summary>The special lines that the move bumped into are used (Doom, Heretic, Strife: scripts and use of the line)</summary>
-    class function UseSpecialLines(actor: Pmobj_t): boolean; static;
+    class function UseSpecialLines(AActor: Pmobj_t): boolean; static;
     /// <summary>The aim of a monster that turns to its target is blurred by an invisible target (A_FaceTarget)</summary>
-    class procedure BlurAim(actor: Pmobj_t); static;
+    class procedure BlurAim(AActor: Pmobj_t); static;
     /// <summary>The move of the monster (only when OwnsMove)</summary>
-    class function Move(actor: Pmobj_t): boolean; static;
+    class function Move(AActor: Pmobj_t): boolean; static;
     /// <summary>What P_Move does when the monster did not float and moved (Strife: the feet clip with the terrain)</summary>
-    class procedure ClearFloating(actor: Pmobj_t); static;
+    class procedure ClearFloating(AActor: Pmobj_t); static;
     /// <summary>P_NewChaseDir was called with no target (Strife: back to the spawn state, the others stop with an error)</summary>
-    class procedure NoTarget(actor: Pmobj_t); static;
+    class procedure NoTarget(AActor: Pmobj_t); static;
     /// <summary>The monster with a missile attack may back away from the melee attacker (Doom: not the skull and its heirs)</summary>
-    class function CanBackAway(actor: Pmobj_t): boolean; static;
+    class function CanBackAway(AActor: Pmobj_t): boolean; static;
     /// <summary>The weapon in the hand of the player makes the monsters flee from the melee (WPF_FLEEMELEE)</summary>
-    class function FleesMeleeWeapon(player: Pplayer_t): boolean; static;
+    class function FleesMeleeWeapon(APlayer: Pplayer_t): boolean; static;
   end;
 
 type
@@ -73,7 +73,7 @@ type
     //
     //==============================================================================
     /// <summary>Death action: clears MF_SOLID so the corpse no longer blocks movement or projectiles.</summary>
-    class procedure A_Fall(actor: Pmobj_t); static;
+    class procedure A_Fall(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -84,7 +84,7 @@ type
     ///   Death action of a Commander Keen: applies A_Fall, then opens the tagged doors (tag 666) once no other Keen of
     ///   the same type is still alive.
     /// </summary>
-    class procedure A_KeenDie(mo: Pmobj_t); static;
+    class procedure A_KeenDie(AMo: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -95,7 +95,7 @@ type
     ///   Idle monster action: wakes up when the sector sound target or a player in sight is found, plays the see sound
     ///   and switches to the chase state; also handles the dog follow-player handler.
     /// </summary>
-    class procedure A_Look(actor: Pmobj_t); static;
+    class procedure A_Look(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -106,7 +106,7 @@ type
     ///   Former human (zombieman) attack: faces the target and fires a single hitscan pistol bullet with random spread
     ///   and 1d5 times 3 damage.
     /// </summary>
-    class procedure A_PosAttack(actor: Pmobj_t); static;
+    class procedure A_PosAttack(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -117,7 +117,7 @@ type
     ///   Shotgun guy attack: plays the shotgun sound, faces the target and fires three hitscan pellets with random
     ///   spread.
     /// </summary>
-    class procedure A_SPosAttack(actor: Pmobj_t); static;
+    class procedure A_SPosAttack(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -128,7 +128,7 @@ type
     ///   Chaingunner attack: plays the shotgun sound, faces the target and fires one hitscan bullet with random spread
     ///   per call.
     /// </summary>
-    class procedure A_CPosAttack(actor: Pmobj_t); static;
+    class procedure A_CPosAttack(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -139,7 +139,7 @@ type
     ///   Chaingunner refire check: keeps firing with a random chance, otherwise returns to the see state when the
     ///   target is gone, dead or out of sight.
     /// </summary>
-    class procedure A_CPosRefire(actor: Pmobj_t); static;
+    class procedure A_CPosRefire(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -150,7 +150,7 @@ type
     ///   Spider mastermind refire check: keeps firing with a low random exit chance, otherwise returns to the see state
     ///   when the target is gone, dead or out of sight.
     /// </summary>
-    class procedure A_SpidRefire(actor: Pmobj_t); static;
+    class procedure A_SpidRefire(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -158,7 +158,7 @@ type
     //
     //==============================================================================
     /// <summary>Arachnotron attack: faces the target and launches an MT_ARACHPLAZ plasma missile.</summary>
-    class procedure A_BspiAttack(actor: Pmobj_t); static;
+    class procedure A_BspiAttack(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -168,7 +168,7 @@ type
     /// <summary>
     ///   Imp attack: claws the target for 1d8 times 3 damage in melee range, otherwise throws an MT_TROOPSHOT fireball.
     /// </summary>
-    class procedure A_TroopAttack(actor: Pmobj_t); static;
+    class procedure A_TroopAttack(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -176,7 +176,7 @@ type
     //
     //==============================================================================
     /// <summary>Demon (pinky) bite: in melee range damages the target for 1d10 times 4.</summary>
-    class procedure A_SargAttack(actor: Pmobj_t); static;
+    class procedure A_SargAttack(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -186,7 +186,7 @@ type
     /// <summary>
     ///   Cacodemon attack: bites for 1d6 times 10 in melee range, otherwise fires an MT_HEADSHOT lightning ball.
     /// </summary>
-    class procedure A_HeadAttack(actor: Pmobj_t); static;
+    class procedure A_HeadAttack(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -194,7 +194,7 @@ type
     //
     //==============================================================================
     /// <summary>Cyberdemon attack: faces the target and launches an MT_ROCKET.</summary>
-    class procedure A_CyberAttack(actor: Pmobj_t); static;
+    class procedure A_CyberAttack(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -205,7 +205,7 @@ type
     ///   Baron of Hell and Hell Knight attack: claws for 1d8 times 10 in melee range, otherwise throws an
     ///   MT_BRUISERSHOT fireball.
     /// </summary>
-    class procedure A_BruisAttack(actor: Pmobj_t); static;
+    class procedure A_BruisAttack(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -216,7 +216,7 @@ type
     ///   Revenant missile attack: launches a homing MT_TRACER from slightly above the monster and sets the missile
     ///   target to track the victim.
     /// </summary>
-    class procedure A_SkelMissile(actor: Pmobj_t); static;
+    class procedure A_SkelMissile(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -227,7 +227,7 @@ type
     ///   Homing logic of the revenant missile: every few tics spawns a puff and smoke, then steers the missile toward
     ///   its target and adjusts its vertical speed.
     /// </summary>
-    class procedure A_Tracer(actor: Pmobj_t); static;
+    class procedure A_Tracer(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -235,7 +235,7 @@ type
     //
     //==============================================================================
     /// <summary>Revenant wind-up before the punch: faces the target and plays the swing sound.</summary>
-    class procedure A_SkelWhoosh(actor: Pmobj_t); static;
+    class procedure A_SkelWhoosh(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -243,7 +243,7 @@ type
     //
     //==============================================================================
     /// <summary>Revenant punch: in melee range damages the target for 1d10 times 6 and plays the punch sound.</summary>
-    class procedure A_SkelFist(actor: Pmobj_t); static;
+    class procedure A_SkelFist(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -254,7 +254,7 @@ type
     ///   Arch-vile chase action: scans the blockmap near the next step for a corpse that can be revived, resurrects it
     ///   with its raise state and full health, otherwise continues with the normal chase.
     /// </summary>
-    class procedure A_VileChase(actor: Pmobj_t); static;
+    class procedure A_VileChase(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -262,7 +262,7 @@ type
     //
     //==============================================================================
     /// <summary>Arch-vile attack start: plays the attack sound.</summary>
-    class procedure A_VileStart(actor: Pmobj_t); static;
+    class procedure A_VileStart(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -273,7 +273,7 @@ type
     ///   Keeps the arch-vile fire object glued to the position of its tracer target, moved in front of the target along
     ///   its angle, if the vile still sees the target.
     /// </summary>
-    class procedure A_Fire(actor: Pmobj_t); static;
+    class procedure A_Fire(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -281,7 +281,7 @@ type
     //
     //==============================================================================
     /// <summary>Arch-vile fire spawn: plays the flame start sound and positions the fire with A_Fire.</summary>
-    class procedure A_StartFire(actor: Pmobj_t); static;
+    class procedure A_StartFire(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -289,7 +289,7 @@ type
     //
     //==============================================================================
     /// <summary>Arch-vile fire flicker: plays the crackle sound and repositions the fire with A_Fire.</summary>
-    class procedure A_FireCrackle(actor: Pmobj_t); static;
+    class procedure A_FireCrackle(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -300,7 +300,7 @@ type
     ///   Arch-vile aiming: spawns the fire object at the target position and binds it as the tracer of the vile and of
     ///   the fire.
     /// </summary>
-    class procedure A_VileTarget(actor: Pmobj_t); static;
+    class procedure A_VileTarget(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -311,7 +311,7 @@ type
     ///   Arch-vile blast: if the target is still visible damages it for 20 and applies the upward thrust, then
     ///   radius-damages around the fire object.
     /// </summary>
-    class procedure A_VileAttack(actor: Pmobj_t); static;
+    class procedure A_VileAttack(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -319,7 +319,7 @@ type
     //
     //==============================================================================
     /// <summary>Mancubus wind-up before firing: faces the target and plays the attack sound.</summary>
-    class procedure A_FatRaise(actor: Pmobj_t); static;
+    class procedure A_FatRaise(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -330,7 +330,7 @@ type
     ///   Mancubus first volley: fires two MT_FATSHOT fireballs, the actor turned a fixed spread to one side and the
     ///   second fireball diverging further.
     /// </summary>
-    class procedure A_FatAttack1(actor: Pmobj_t); static;
+    class procedure A_FatAttack1(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -338,7 +338,7 @@ type
     //
     //==============================================================================
     /// <summary>Mancubus second volley: same as the first but with the spread mirrored to the opposite side.</summary>
-    class procedure A_FatAttack2(actor: Pmobj_t); static;
+    class procedure A_FatAttack2(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -348,7 +348,7 @@ type
     /// <summary>
     ///   Mancubus third volley: fires two MT_FATSHOT fireballs spread in both directions around the aim direction.
     /// </summary>
-    class procedure A_FatAttack3(actor: Pmobj_t); static;
+    class procedure A_FatAttack3(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -359,7 +359,7 @@ type
     ///   Lost soul charge: sets MF_SKULLFLY, plays the attack sound and launches the skull at its target at speed 20
     ///   along the aim direction.
     /// </summary>
-    class procedure A_SkullAttack(actor: Pmobj_t); static;
+    class procedure A_SkullAttack(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -367,7 +367,7 @@ type
     //
     //==============================================================================
     /// <summary>Pain elemental attack: faces the target and shoots a lost soul along the actor angle.</summary>
-    class procedure A_PainAttack(actor: Pmobj_t); static;
+    class procedure A_PainAttack(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -378,7 +378,7 @@ type
     ///   Pain elemental death: applies A_Fall and releases three lost souls at 90, 180 and 270 degrees from the actor
     ///   angle.
     /// </summary>
-    class procedure A_PainDie(actor: Pmobj_t); static;
+    class procedure A_PainDie(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -386,7 +386,7 @@ type
     //
     //==============================================================================
     /// <summary>Gib scream: plays the slop sound used when a monster or player is gibbed.</summary>
-    class procedure A_XScream(actor: Pmobj_t); static;
+    class procedure A_XScream(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -394,7 +394,7 @@ type
     //
     //==============================================================================
     /// <summary>Pain action: plays the pain sound of the actor info.</summary>
-    class procedure A_Pain(actor: Pmobj_t); static;
+    class procedure A_Pain(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -405,7 +405,7 @@ type
     ///   Explosion action (barrels, rockets): radius damage around the thing, using the custom explosion damage and
     ///   radius when the thing defines them, otherwise the default 128.
     /// </summary>
-    class procedure A_Explode(thingy: Pmobj_t); static;
+    class procedure A_Explode(AThingy: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -416,7 +416,7 @@ type
     ///   Boss death trigger: when every boss of the map is dead, runs the map boss actions (UMAPINFO) or the vanilla
     ///   per-episode special (floor lowering, door opening, level exit).
     /// </summary>
-    class procedure A_BossDeath(mo: Pmobj_t); static;
+    class procedure A_BossDeath(AMo: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -424,7 +424,7 @@ type
     //
     //==============================================================================
     /// <summary>Cyberdemon step: plays the hoof sound and continues with A_Chase.</summary>
-    class procedure A_Hoof(mo: Pmobj_t); static;
+    class procedure A_Hoof(AMo: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -434,7 +434,7 @@ type
     /// <summary>
     ///   Mechanical step of the spider mastermind and cyberdemon: plays the metal sound and continues with A_Chase.
     /// </summary>
-    class procedure A_Metal(mo: Pmobj_t); static;
+    class procedure A_Metal(AMo: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -442,7 +442,7 @@ type
     //
     //==============================================================================
     /// <summary>Arachnotron step: plays the baby spider walk sound and continues with A_Chase.</summary>
-    class procedure A_BabyMetal(mo: Pmobj_t); static;
+    class procedure A_BabyMetal(AMo: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -450,7 +450,7 @@ type
     //
     //==============================================================================
     /// <summary>Super shotgun reload, first phase: plays the barrel-open sound for the player.</summary>
-    class procedure A_OpenShotgun2(player: Pplayer_t; psp: Pplayer_t); static;
+    class procedure A_OpenShotgun2(APlayer: Pplayer_t; APsp: Pplayer_t); static;
 
     //==============================================================================
     //
@@ -458,7 +458,7 @@ type
     //
     //==============================================================================
     /// <summary>Super shotgun reload, second phase: plays the shell-load sound for the player.</summary>
-    class procedure A_LoadShotgun2(player: Pplayer_t; psp: Ppspdef_t); static;
+    class procedure A_LoadShotgun2(APlayer: Pplayer_t; APsp: Ppspdef_t); static;
 
     //==============================================================================
     //
@@ -466,7 +466,7 @@ type
     //
     //==============================================================================
     /// <summary>Super shotgun reload, last phase: plays the barrel-close sound and then runs A_ReFire.</summary>
-    class procedure A_CloseShotgun2(player: Pplayer_t; psp: Ppspdef_t); static;
+    class procedure A_CloseShotgun2(APlayer: Pplayer_t; APsp: Ppspdef_t); static;
 
     //==============================================================================
     //
@@ -477,7 +477,7 @@ type
     ///   Vanilla version of the Icon of Sin awakening: scans all thinkers and collects the MT_BOSSTARGET things as
     ///   spawn targets.
     /// </summary>
-    class procedure A_BrainAwakeVanilla(mo: Pmobj_t); static;
+    class procedure A_BrainAwakeVanilla(AMo: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -488,7 +488,7 @@ type
     ///   Icon of Sin awakening: in compatibility mode uses the vanilla routine, otherwise collects the boss targets of
     ///   the map and plays the awake sound.
     /// </summary>
-    class procedure A_BrainAwake(mo: Pmobj_t); static;
+    class procedure A_BrainAwake(AMo: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -496,7 +496,7 @@ type
     //
     //==============================================================================
     /// <summary>Icon of Sin pain: plays the boss pain sound at full volume.</summary>
-    class procedure A_BrainPain(mo: Pmobj_t); static;
+    class procedure A_BrainPain(AMo: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -506,7 +506,7 @@ type
     /// <summary>
     ///   Icon of Sin death scream: spawns rows of rockets exploding along the boss body and plays the explosion sound.
     /// </summary>
-    class procedure A_BrainScream(mo: Pmobj_t); static;
+    class procedure A_BrainScream(AMo: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -514,7 +514,7 @@ type
     //
     //==============================================================================
     /// <summary>Icon of Sin death explosion: spawns one exploding rocket at a random position over the boss.</summary>
-    class procedure A_BrainExplode(mo: Pmobj_t); static;
+    class procedure A_BrainExplode(AMo: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -522,7 +522,7 @@ type
     //
     //==============================================================================
     /// <summary>Icon of Sin death: exits the level.</summary>
-    class procedure A_BrainDie(mo: Pmobj_t); static;
+    class procedure A_BrainDie(AMo: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -533,7 +533,7 @@ type
     ///   Vanilla Icon of Sin cube spit: alternates targets, spawns an MT_SPAWNSHOT toward the next boss target and sets
     ///   its reaction time from the distance.
     /// </summary>
-    class procedure A_BrainSpitVanilla(mo: Pmobj_t); static;
+    class procedure A_BrainSpitVanilla(AMo: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -544,7 +544,7 @@ type
     ///   Icon of Sin cube spit: in compatibility mode uses the vanilla routine, otherwise spits towards the next boss
     ///   target honouring the easy-skill rule and the map variables.
     /// </summary>
-    class procedure A_BrainSpit(mo: Pmobj_t); static;
+    class procedure A_BrainSpit(AMo: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -555,7 +555,7 @@ type
     ///   Spawn cube flight: counts down the reaction time, then spawns a fire and a random monster at the target and
     ///   removes the cube.
     /// </summary>
-    class procedure A_SpawnFly(mo: Pmobj_t); static;
+    class procedure A_SpawnFly(AMo: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -563,7 +563,7 @@ type
     //
     //==============================================================================
     /// <summary>Spawn cube sound: plays the cube sound and continues with A_SpawnFly.</summary>
-    class procedure A_SpawnSound(mo: Pmobj_t); static;
+    class procedure A_SpawnSound(AMo: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -574,7 +574,7 @@ type
     ///   Player death scream: picks the hard-death sound when health is very low in commercial games, otherwise the
     ///   normal one.
     /// </summary>
-    class procedure A_PlayerScream(mo: Pmobj_t); static;
+    class procedure A_PlayerScream(AMo: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -585,7 +585,7 @@ type
     ///   Shared body of A_Chase and A_FastChase: counts down reaction time, turns toward the move direction, handles
     ///   melee and missile attacks and moves, with the faster variant for fast monsters.
     /// </summary>
-    class procedure P_DoChase(actor: Pmobj_t; const fast: boolean); static;
+    class procedure P_DoChase(AActor: Pmobj_t; const AFast: boolean); static;
 
     //==============================================================================
     //
@@ -607,7 +607,7 @@ type
     ///   Chase action for turrets: like A_Chase but the actor never moves, only turns toward the target and fires its
     ///   attacks.
     /// </summary>
-    class procedure A_TurretChase(actor: Pmobj_t); static;
+    class procedure A_TurretChase(AActor: Pmobj_t); static;
   end;
 
 type
@@ -626,7 +626,7 @@ type
     ///   Standard monster chase action: faces the target, attacks in melee or with missiles when allowed, otherwise
     ///   moves toward the target and plays the active sound.
     /// </summary>
-    class procedure A_Chase(actor: Pmobj_t); static;
+    class procedure A_Chase(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -637,7 +637,7 @@ type
     ///   Death scream: plays the death sound of the actor, randomised among the variants for zombies and imps, at full
     ///   volume for bosses.
     /// </summary>
-    class procedure A_Scream(actor: Pmobj_t); static;
+    class procedure A_Scream(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -648,7 +648,7 @@ type
     ///   Tells whether the actor target is within melee range (scaled by factor), alive, visible and reachable without
     ///   a height step that blocks the attack.
     /// </summary>
-    class function P_CheckMeleeRange(actor: Pmobj_t; const factor: Integer = 1): boolean; static;
+    class function P_CheckMeleeRange(AActor: Pmobj_t; const AFactor: Integer = 1): boolean; static;
 
     //==============================================================================
     //
@@ -659,7 +659,7 @@ type
     ///   Looks for a visible player to target, starting from the last looked-at one; with allaround false only players
     ///   in front are considered; falls back to monsters when the player died and the continue option is on.
     /// </summary>
-    class function P_LookForPlayers(actor: Pmobj_t; allaround: boolean): boolean; static;
+    class function P_LookForPlayers(AActor: Pmobj_t; AAllaround: boolean): boolean; static;
   end;
 
 
@@ -705,10 +705,10 @@ uses
 // A_Fall
 //
 //==============================================================================
-class procedure TDoomMonsterActions.A_Fall(actor: Pmobj_t);
+class procedure TDoomMonsterActions.A_Fall(AActor: Pmobj_t);
 begin
   // actor is on ground, it can be walked over
-  actor.flags := actor.flags and not MF_SOLID;
+  AActor.flags := AActor.flags and not MF_SOLID;
 
   // So change this if corpse objects
   // are meant to be obstacles.
@@ -727,53 +727,53 @@ end;
 // P_CheckMeleeRange
 //
 //==============================================================================
-class function TMonsterBaseActions.P_CheckMeleeRange(actor: Pmobj_t; const factor: Integer = 1): boolean;
+class function TMonsterBaseActions.P_CheckMeleeRange(AActor: Pmobj_t; const AFactor: Integer = 1): boolean;
 var
-  mo: Pmobj_t;
-  dist: fixed_t;
-  mrange: integer;
+  LMo: Pmobj_t;
+  LDist: fixed_t;
+  LMrange: integer;
 begin
-  mo := actor.target;
-  if mo = nil then
+  LMo := AActor.target;
+  if not Assigned(LMo) then
   begin
     result := false;
     exit;
   end;
 
   // Friendly monsters do not attack each other
-  if TFriendRoutines.P_BothFriends(mo, actor) then
+  if TFriendRoutines.P_BothFriends(LMo, AActor) then
   begin
     result := false;
     exit;
   end;
 
-  dist := TMapUtilRoutines.P_AproxDistance(mo.x - actor.x, mo.y - actor.y);
+  LDist := TMapUtilRoutines.P_AproxDistance(LMo.x - AActor.x, LMo.y - AActor.y);
 
-  mrange := TEnemyBaseRoutines.P_MeleeRange(actor) * factor;
+  LMrange := TEnemyBaseRoutines.P_MeleeRange(AActor) * AFactor;
 
-  if dist >= mrange - 20 * FRACUNIT + mo.info.radius then
+  if LDist >= LMrange - 20 * FRACUNIT + LMo.info.radius then
   begin
     result := false;
     exit;
   end;
 
   // JVAL: 20210207 - Added MF3_EX_MELEECHECKZ
-  if actor.flags3_ex and MF3_EX_MELEECHECKZ <> 0 then
+  if AActor.flags3_ex and MF3_EX_MELEECHECKZ <> 0 then
   begin
-    if mo.z > actor.z + actor.height then
+    if LMo.z > AActor.z + AActor.height then
     begin // Target is higher than the attacker
       result := false;
       exit;
     end;
 
-    if actor.z > mo.z + mo.height then
+    if AActor.z > LMo.z + LMo.height then
     begin // Attacker is higher
       result := false;
       exit;
     end;
   end;
 
-  result := TSightRoutines.P_CheckSight(actor, actor.target);
+  result := TSightRoutines.P_CheckSight(AActor, AActor.target);
 end;
 
 type
@@ -783,11 +783,11 @@ type
   /// </summary>
   TMonsterLocalActions = class sealed
   public
-    class function P_CheckMissileRange(actor: Pmobj_t): boolean; static;
-    class function P_DogFollowPlayerHandler(actor: Pmobj_t): boolean; static;
-    class procedure P_DoChaseVanilla(actor: Pmobj_t); static;
-    class function PIT_VileCheck(thing: Pmobj_t): boolean; static;
-    class procedure A_PainShootSkull(actor: Pmobj_t; angle: angle_t); static;
+    class function P_CheckMissileRange(AActor: Pmobj_t): boolean; static;
+    class function P_DogFollowPlayerHandler(AActor: Pmobj_t): boolean; static;
+    class procedure P_DoChaseVanilla(AActor: Pmobj_t); static;
+    class function PIT_VileCheck(AThing: Pmobj_t): boolean; static;
+    class procedure A_PainShootSkull(AActor: Pmobj_t; AAngle: angle_t); static;
   end;
 
 //==============================================================================
@@ -795,87 +795,87 @@ type
 // P_CheckMissileRange
 //
 //==============================================================================
-class function TMonsterLocalActions.P_CheckMissileRange(actor: Pmobj_t): boolean;
+class function TMonsterLocalActions.P_CheckMissileRange(AActor: Pmobj_t): boolean;
 var
-  dist: fixed_t;
+  LDist: fixed_t;
 begin
-  if not TSightRoutines.P_CheckSight(actor, actor.target) then
+  if not TSightRoutines.P_CheckSight(AActor, AActor.target) then
   begin
     result := false;
     exit;
   end;
 
-  if actor.flags and MF_JUSTHIT <> 0 then
+  if AActor.flags and MF_JUSTHIT <> 0 then
   begin
     // The target just hit the enemy,
     // so fight back!
-    actor.flags := actor.flags and not MF_JUSTHIT;
+    AActor.flags := AActor.flags and not MF_JUSTHIT;
     result := true;
     exit;
   end;
 
-  if actor.reactiontime <> 0 then
+  if AActor.reactiontime <> 0 then
   begin
     result := false; // Don't attack yet
     exit;
   end;
 
   // Friendly monsters do not attack each other
-  if TFriendRoutines.P_BothFriends(actor, actor.target) then
+  if TFriendRoutines.P_BothFriends(AActor, AActor.target) then
   begin
     result := false;
     exit;
   end;
 
   // OPTIMIZE: get this from a global checksight
-  dist := TMapUtilRoutines.P_AproxDistance(actor.x - actor.target.x, actor.y - actor.target.y) -
+  LDist := TMapUtilRoutines.P_AproxDistance(AActor.x - AActor.target.x, AActor.y - AActor.target.y) -
             64 * FRACUNIT;
 
-  if actor.info.meleestate = 0 then
-    dist := dist - 128 * FRACUNIT;  // no melee attack, so fire more
+  if AActor.info.meleestate = 0 then
+    LDist := LDist - 128 * FRACUNIT;  // no melee attack, so fire more
 
-  dist := TEngineFixedRoutines.FixedInt(dist);
+  LDist := TEngineFixedRoutines.FixedInt(LDist);
 
-  if actor.flags4_ex and MF4_EX_SHORTMRANGE <> 0 then  // MT_VILE
-    if dist > 14 * 64 then
+  if AActor.flags4_ex and MF4_EX_SHORTMRANGE <> 0 then  // MT_VILE
+    if LDist > 14 * 64 then
     begin
       result := false; // too far away
       exit;
     end;
 
-  if actor.info.meleethreshold > 0 then
-    if dist < actor.info.meleethreshold then
+  if AActor.info.meleethreshold > 0 then
+    if LDist < AActor.info.meleethreshold then
     begin
       result := false; // close for fist attack
       exit;
     end;
 
-  if actor.flags4_ex and MF4_EX_LONGMELEERANGE <> 0 then
-    if dist < 196 then
+  if AActor.flags4_ex and MF4_EX_LONGMELEERANGE <> 0 then
+    if LDist < 196 then
     begin
       result := false; // close for fist attack
       exit;
     end;
 
-  if actor.flags4_ex and MF4_EX_RANGEHALF <> 0 then
-    dist := TDelphiRoutines._SHR1(dist);
+  if AActor.flags4_ex and MF4_EX_RANGEHALF <> 0 then
+    LDist := TDelphiRoutines._SHR1(LDist);
 
-  if dist > 200 then
-    dist := 200;
+  if LDist > 200 then
+    LDist := 200;
 
-  if (actor.flags4_ex and MF4_EX_HIGHERMPROB <> 0) and (dist > 160) then
-    dist := 160;
+  if (AActor.flags4_ex and MF4_EX_HIGHERMPROB <> 0) and (LDist > 160) then
+    LDist := 160;
 
-  if actor.flags3_ex and MF3_EX_MISSILEMORE <> 0 then
-    dist := dist div 2;
-  if actor.flags3_ex and MF3_EX_MISSILEEVENMORE <> 0 then
-    dist := dist div 8;
+  if AActor.flags3_ex and MF3_EX_MISSILEMORE <> 0 then
+    LDist := LDist div 2;
+  if AActor.flags3_ex and MF3_EX_MISSILEEVENMORE <> 0 then
+    LDist := LDist div 8;
 
-  if actor.info.minmissilechance > 0 then
-    if actor.info.minmissilechance < dist then
-      dist := actor.info.minmissilechance;
+  if AActor.info.minmissilechance > 0 then
+    if AActor.info.minmissilechance < LDist then
+      LDist := AActor.info.minmissilechance;
 
-  if TEngineRandomRoutines.P_Random < dist then
+  if TEngineRandomRoutines.P_Random < LDist then
     result := false
   else
     result := true;
@@ -888,70 +888,70 @@ end;
 // Returns true if a player is targeted.
 //
 //==============================================================================
-class function TMonsterBaseActions.P_LookForPlayers(actor: Pmobj_t; allaround: boolean): boolean;
+class function TMonsterBaseActions.P_LookForPlayers(AActor: Pmobj_t; AAllaround: boolean): boolean;
 var
-  c: integer;
-  stop: integer;
-  player: Pplayer_t;
-  an: angle_t;
-  dist: fixed_t;
-  initial: boolean;
+  LC: integer;
+  LStop: integer;
+  LPlayer: Pplayer_t;
+  LAn: angle_t;
+  LDist: fixed_t;
+  LInitial: boolean;
 begin
   if TDoomMonsterActions.continueafterplayerdeath then
     if not TGameSession.NetGame and (TGameSession.Players[0].health <= 0) then
     begin
-      result := TFriendRoutines.P_LookForMonsters(actor);
+      result := TFriendRoutines.P_LookForMonsters(AActor);
       exit;
     end;
 
-  c := 0;
-  stop := (actor.lastlook - 1) and 3;
+  LC := 0;
+  LStop := (AActor.lastlook - 1) and 3;
 
-  initial := true;
+  LInitial := true;
   while true do
   begin
-    if initial then
-      initial := false
+    if LInitial then
+      LInitial := false
     else
-      actor.lastlook := (actor.lastlook + 1) and 3;
+      AActor.lastlook := (AActor.lastlook + 1) and 3;
 
-    if not TGameSession.PlayerInGame[actor.lastlook] then
+    if not TGameSession.PlayerInGame[AActor.lastlook] then
       continue;
 
-    if (c = 2) or (actor.lastlook = stop) then
+    if (LC = 2) or (AActor.lastlook = LStop) then
     begin
       // done looking
       result := false;
       exit;
     end;
-    inc(c);
+    inc(LC);
 
-    player := @TGameSession.Players[actor.lastlook];
+    LPlayer := @TGameSession.Players[AActor.lastlook];
 
-    if player.health <= 0 then
+    if LPlayer.health <= 0 then
       continue;   // dead
 
-    if actor.info.maxtargetrange > 0 then
-      if TMapUtilRoutines.P_AproxDistance(actor.x - player.mo.x, actor.y - player.mo.y) > actor.info.maxtargetrange * FRACUNIT then
+    if AActor.info.maxtargetrange > 0 then
+      if TMapUtilRoutines.P_AproxDistance(AActor.x - LPlayer.mo.x, AActor.y - LPlayer.mo.y) > AActor.info.maxtargetrange * FRACUNIT then
         continue; // JVAL: 20210211 - Out of range
 
-    if not TSightRoutines.P_CheckSight(actor, player.mo) then
+    if not TSightRoutines.P_CheckSight(AActor, LPlayer.mo) then
       continue;   // out of sight
 
-    if not allaround then
+    if not AAllaround then
     begin
-      an := TRendererMain.R_PointToAngle2(actor.x, actor.y, player.mo.x, player.mo.y) - actor.angle;
+      LAn := TRendererMain.R_PointToAngle2(AActor.x, AActor.y, LPlayer.mo.x, LPlayer.mo.y) - AActor.angle;
 
-      if (an > ANG90) and (an < ANG270) then
+      if (LAn > ANG90) and (LAn < ANG270) then
       begin
-        dist := TMapUtilRoutines.P_AproxDistance(player.mo.x - actor.x, player.mo.y - actor.y);
+        LDist := TMapUtilRoutines.P_AproxDistance(LPlayer.mo.x - AActor.x, LPlayer.mo.y - AActor.y);
         // if real close, react anyway
-        if dist > MELEERANGE then
+        if LDist > MELEERANGE then
           continue; // behind back
       end;
     end;
 
-    actor.target := player.mo;
+    AActor.target := LPlayer.mo;
     result := true;
     exit;
   end;
@@ -966,31 +966,31 @@ end;
 // Uses special tag 666.
 //
 //==============================================================================
-class procedure TDoomMonsterActions.A_KeenDie(mo: Pmobj_t);
+class procedure TDoomMonsterActions.A_KeenDie(AMo: Pmobj_t);
 var
-  th: Pthinker_t;
-  mo2: Pmobj_t;
-  junk: line_t;
+  LTh: Pthinker_t;
+  LMo2: Pmobj_t;
+  LJunk: line_t;
 begin
-  A_Fall(mo);
+  A_Fall(AMo);
 
   // scan the remaining thinkers
   // to see if all Keens are dead
 
-  th := TTickState.ThinkerCap.next;
-  while th <> @TTickState.ThinkerCap do
+  LTh := TTickState.ThinkerCap.next;
+  while LTh <> @TTickState.ThinkerCap do
   begin
-    if @th._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
+    if @LTh._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
     begin
-      mo2 := Pmobj_t(th);
-      if (mo2 <> mo) and (mo2._type = mo._type) and (mo2.health > 0) then
+      LMo2 := Pmobj_t(LTh);
+      if (LMo2 <> AMo) and (LMo2._type = AMo._type) and (LMo2.health > 0) then
         exit; // other Keen not dead
     end;
-    th := th.next;
+    LTh := LTh.next;
   end;
 
-  junk.tag := 666;
-  TDoorRoutines.EV_DoDoor(@junk, open);
+  LJunk.tag := 666;
+  TDoorRoutines.EV_DoDoor(@LJunk, open);
 end;
 
 //==============================================================================
@@ -999,22 +999,22 @@ end;
 // ACTION ROUTINES
 //
 //==============================================================================
-class function TMonsterLocalActions.P_DogFollowPlayerHandler(actor: Pmobj_t): boolean;
+class function TMonsterLocalActions.P_DogFollowPlayerHandler(AActor: Pmobj_t): boolean;
 begin
   // JVAL: 20200512 - Drones follow player 's trace
-  if actor.info.doomednum = 888 then
-    if TTickState.LevelTime > actor.playerfollowtime then
-      if actor.flags2_ex and MF2_EX_FRIEND <> 0 then
+  if AActor.info.doomednum = 888 then
+    if TTickState.LevelTime > AActor.playerfollowtime then
+      if AActor.flags2_ex and MF2_EX_FRIEND <> 0 then
       begin
-        if TPlayerTraceRoutines.P_FollowPlayer(actor, TCommonSearchActions.P_NearestPlayer(actor)) then
+        if TPlayerTraceRoutines.P_FollowPlayer(AActor, TCommonSearchActions.P_NearestPlayer(AActor)) then
         begin
           result := true;
           exit;
         end;
         if TEngineRandomRoutines.P_Random < 24 then
         begin
-          actor.target := nil;
-          TCommonMovementActions.A_Wander(actor);
+          AActor.target := nil;
+          TCommonMovementActions.A_Wander(AActor);
           result := true;
           exit;
         end;
@@ -1028,72 +1028,72 @@ end;
 // Stay in state until a player is sighted.
 //
 //==============================================================================
-class procedure TDoomMonsterActions.A_Look(actor: Pmobj_t);
+class procedure TDoomMonsterActions.A_Look(AActor: Pmobj_t);
 var
-  targ: Pmobj_t;
-  seeyou: boolean;
-  sound: integer;
+  LTarg: Pmobj_t;
+  LSeeyou: boolean;
+  LSound: integer;
 begin
-  if TMonsterLocalActions.P_DogFollowPlayerHandler(actor) then
+  if TMonsterLocalActions.P_DogFollowPlayerHandler(AActor) then
     exit;
 
-  actor.threshold := 0; // any shot will wake up
-  targ := Psubsector_t(actor.subsector).sector.soundtarget;
-  seeyou := false;
-  if (targ <> nil) and (targ.flags and MF_SHOOTABLE <> 0) then
+  AActor.threshold := 0; // any shot will wake up
+  LTarg := Psubsector_t(AActor.subsector).sector.soundtarget;
+  LSeeyou := false;
+  if (Assigned(LTarg)) and (LTarg.flags and MF_SHOOTABLE <> 0) then
   begin
-    actor.target := targ;
+    AActor.target := LTarg;
 
-    if actor.flags and MF_AMBUSH <> 0 then
+    if AActor.flags and MF_AMBUSH <> 0 then
     begin
-      if TSightRoutines.P_CheckSight(actor, targ) then
-        seeyou := true;
+      if TSightRoutines.P_CheckSight(AActor, LTarg) then
+        LSeeyou := true;
     end
     else
-      seeyou := true;
+      LSeeyou := true;
   end;
 
-  if not seeyou then
+  if not LSeeyou then
   begin
-    if not TEnemyBaseRoutines.P_LookForTargets(actor, actor.flags_ex and MF_EX_LOOKALLAROUND <> 0) then
+    if not TEnemyBaseRoutines.P_LookForTargets(AActor, AActor.flags_ex and MF_EX_LOOKALLAROUND <> 0) then
       exit;
   end;
 
   // go into chase state
-  if actor.info.seesound <> 0 then
+  if AActor.info.seesound <> 0 then
   begin
-    case sfxenum_t(actor.info.seesound) of
+    case sfxenum_t(AActor.info.seesound) of
       sfx_posit1,
       sfx_posit2,
       sfx_posit3:
-        sound := Ord(sfx_posit1) + TEngineRandomRoutines.P_Random mod 3;
+        LSound := Ord(sfx_posit1) + TEngineRandomRoutines.P_Random mod 3;
 
       sfx_bgsit1,
       sfx_bgsit2:
-        sound := Ord(sfx_bgsit1) + TEngineRandomRoutines.P_Random mod 2;
+        LSound := Ord(sfx_bgsit1) + TEngineRandomRoutines.P_Random mod 2;
     else
-      sound := actor.info.seesound;
+      LSound := AActor.info.seesound;
     end;
 
-    if actor.flags_ex and MF_EX_RANDOMSEESOUND <> 0 then
+    if AActor.flags_ex and MF_EX_RANDOMSEESOUND <> 0 then
     begin
-      if (actor._type = Ord(MT_SPIDER)) or (actor._type = Ord(MT_CYBORG)) or (actor.flags_ex and MF_EX_BOSS <> 0) then
+      if (AActor._type = Ord(MT_SPIDER)) or (AActor._type = Ord(MT_CYBORG)) or (AActor.flags_ex and MF_EX_BOSS <> 0) then
         // full volume
-        TCommonSoundActions.P_RandomSound(nil, sound)
+        TCommonSoundActions.P_RandomSound(nil, LSound)
       else
-        TCommonSoundActions.P_RandomSound(actor, sound)
+        TCommonSoundActions.P_RandomSound(AActor, LSound)
     end
     else
     begin
-      if (actor._type = Ord(MT_SPIDER)) or (actor._type = Ord(MT_CYBORG)) or (actor.flags_ex and MF_EX_BOSS <> 0) then
+      if (AActor._type = Ord(MT_SPIDER)) or (AActor._type = Ord(MT_CYBORG)) or (AActor.flags_ex and MF_EX_BOSS <> 0) then
         // full volume
-        TSoundRoutines.S_StartSound(nil, sound)
+        TSoundRoutines.S_StartSound(nil, LSound)
       else
-        TSoundRoutines.S_StartSound(actor, sound);
+        TSoundRoutines.S_StartSound(AActor, LSound);
     end;
   end;
 
-  TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(actor.info.seestate));
+  TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(AActor.info.seestate));
 end;
 
 //==============================================================================
@@ -1104,134 +1104,134 @@ end;
 // so it tries to close as fast as possible
 //
 //==============================================================================
-class procedure TDoomMonsterActions.P_DoChase(actor: Pmobj_t; const fast: boolean);
+class procedure TDoomMonsterActions.P_DoChase(AActor: Pmobj_t; const AFast: boolean);
 var
-  delta: integer;
-  nomissile: boolean;
-  dist: fixed_t;
-  ang: angle_t;
+  LDelta: integer;
+  LNomissile: boolean;
+  LDist: fixed_t;
+  LAng: angle_t;
 begin
-  if actor.reactiontime <> 0 then
-    actor.reactiontime := actor.reactiontime - 1;
+  if AActor.reactiontime <> 0 then
+    AActor.reactiontime := AActor.reactiontime - 1;
 
-  if TMonsterLocalActions.P_DogFollowPlayerHandler(actor) then
+  if TMonsterLocalActions.P_DogFollowPlayerHandler(AActor) then
     exit;
 
   // modify target threshold
-  if actor.threshold <> 0 then
+  if AActor.threshold <> 0 then
   begin
-    if (actor.target = nil) or (actor.target.health <= 0) then
-      actor.threshold := 0
+    if (AActor.target = nil) or (AActor.target.health <= 0) then // stile-ok: S14 with Assigned() the compiler emits more code
+      AActor.threshold := 0
     else
-      actor.threshold := actor.threshold - 1;
+      AActor.threshold := AActor.threshold - 1;
   end;
 
   // turn towards movement direction if not there yet
   // killough 9/7/98: keep facing towards target if strafing or backing out
-  if actor.strafecount > 0 then
-    TEnemyBaseRoutines.A_FaceTarget(actor)
-  else if actor.movedir < 8 then
+  if AActor.strafecount > 0 then
+    TEnemyBaseRoutines.A_FaceTarget(AActor)
+  else if AActor.movedir < 8 then
   begin
-    actor.angle := actor.angle and $E0000000;
-    delta := actor.angle - TDelphiRoutines._SHLW(actor.movedir, 29);
+    AActor.angle := AActor.angle and $E0000000;
+    LDelta := AActor.angle - TDelphiRoutines._SHLW(AActor.movedir, 29);
 
-    if delta > 0 then
-      actor.angle := actor.angle - ANG90 div 2
-    else if delta < 0 then
-      actor.angle := actor.angle + ANG90 div 2;
+    if LDelta > 0 then
+      AActor.angle := AActor.angle - ANG90 div 2
+    else if LDelta < 0 then
+      AActor.angle := AActor.angle + ANG90 div 2;
   end;
 
-  if (actor.target = nil) or
-     (actor.target.flags and MF_SHOOTABLE = 0) then
+  if (AActor.target = nil) or // stile-ok: S14 with Assigned() the compiler emits more code
+     (AActor.target.flags and MF_SHOOTABLE = 0) then
   begin
     // look for a new target
-    if TEnemyBaseRoutines.P_LookForTargets(actor, true) then
+    if TEnemyBaseRoutines.P_LookForTargets(AActor, true) then
       exit; // got a new target
 
-    if actor.state <> @TInfoRoutines.states[actor.info.spawnstate] then
-      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(actor.info.spawnstate));
+    if AActor.state <> @TInfoRoutines.states[AActor.info.spawnstate] then
+      TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(AActor.info.spawnstate));
     exit;
   end;
 
   // do not attack twice in a row
-  if actor.flags and MF_JUSTATTACKED <> 0 then
+  if AActor.flags and MF_JUSTATTACKED <> 0 then
   begin
-    actor.flags := actor.flags and not MF_JUSTATTACKED;
+    AActor.flags := AActor.flags and not MF_JUSTATTACKED;
     if (TGameSession.GameSkill <> sk_nightmare) and not TGameSession.FastParm then
-      TEnemyBaseRoutines.P_NewChaseDir(actor);
+      TEnemyBaseRoutines.P_NewChaseDir(AActor);
     exit;
   end;
 
   // check for melee attack
-  if (actor.info.meleestate <> 0) and TMonsterBaseActions.P_CheckMeleeRange(actor) then
+  if (AActor.info.meleestate <> 0) and TMonsterBaseActions.P_CheckMeleeRange(AActor) then
   begin
-    TMobjSoundRoutines.A_AttackSound(actor, actor);
-    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(actor.info.meleestate));
+    TMobjSoundRoutines.A_AttackSound(AActor, AActor);
+    TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(AActor.info.meleestate));
     exit;
   end;
 
   // check for missile attack
-  if actor.info.missilestate <> 0 then
+  if AActor.info.missilestate <> 0 then
   begin
-    nomissile := false;
-    if (TGameSession.GameSkill < sk_nightmare) and not TGameSession.FastParm and (actor.movecount <> 0) then
-      nomissile := true
-    else if not TMonsterLocalActions.P_CheckMissileRange(actor) then
-      nomissile := true;
-    if not nomissile then
+    LNomissile := false;
+    if (TGameSession.GameSkill < sk_nightmare) and not TGameSession.FastParm and (AActor.movecount <> 0) then
+      LNomissile := true
+    else if not TMonsterLocalActions.P_CheckMissileRange(AActor) then
+      LNomissile := true;
+    if not LNomissile then
     begin
-      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(actor.info.missilestate));
-      actor.flags := actor.flags or MF_JUSTATTACKED;
+      TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(AActor.info.missilestate));
+      AActor.flags := AActor.flags or MF_JUSTATTACKED;
       exit;
     end;
   end;
 
   // possibly choose another target
   if TGameSession.NetGame and
-    (actor.threshold = 0) and
-    not TSightRoutines.P_CheckSight(actor, actor.target) then
+    (AActor.threshold = 0) and
+    not TSightRoutines.P_CheckSight(AActor, AActor.target) then
   begin
-    if TEnemyBaseRoutines.P_LookForTargets(actor, true) then
+    if TEnemyBaseRoutines.P_LookForTargets(AActor, true) then
       exit;  // got a new target
   end;
 
   // chase towards player
-  actor.movecount := actor.movecount - 1;
-  if (actor.movecount < 0) or not TEnemyBaseRoutines.P_Move(actor) then
-    TEnemyBaseRoutines.P_NewChaseDir(actor);
+  AActor.movecount := AActor.movecount - 1;
+  if (AActor.movecount < 0) or not TEnemyBaseRoutines.P_Move(AActor) then
+    TEnemyBaseRoutines.P_NewChaseDir(AActor);
 
-  if fast then
+  if AFast then
   begin
-    if actor.fastchasetics > 0 then
-      dec(actor.fastchasetics)
+    if AActor.fastchasetics > 0 then
+      dec(AActor.fastchasetics)
     else
     begin
-      actor.fastchasetics := 0;
-      actor.momx := 0;
-      actor.momy := 0;
-      dist := TMapUtilRoutines.P_AproxDistance(actor.x - actor.target.x, actor.y - actor.target.y);
-      if dist < 64 * 10 * FRACUNIT then
+      AActor.fastchasetics := 0;
+      AActor.momx := 0;
+      AActor.momy := 0;
+      LDist := TMapUtilRoutines.P_AproxDistance(AActor.x - AActor.target.x, AActor.y - AActor.target.y);
+      if LDist < 64 * 10 * FRACUNIT then
         if TEngineRandomRoutines.P_Random < 100 then
         begin
-          ang := TRendererMain.R_PointToAngle2(actor.x, actor.y, actor.target.x, actor.target.y);
+          LAng := TRendererMain.R_PointToAngle2(AActor.x, AActor.y, AActor.target.x, AActor.target.y);
           if TEngineRandomRoutines.P_Random < 128 then
-            ang := ang + ANG90
+            LAng := LAng + ANG90
           else
-            ang := ang - ANG90;
-          ang := ang shr ANGLETOFINESHIFT;
-          actor.momx := 2 * actor.info.speed * TEngineTableRoutines.finecosine[ang];
-          actor.momy := 2 * actor.info.speed * TEngineTableRoutines.finesine[ang];
-          actor.fastchasetics := 3;
+            LAng := LAng - ANG90;
+          LAng := LAng shr ANGLETOFINESHIFT;
+          AActor.momx := 2 * AActor.info.speed * TEngineTableRoutines.finecosine[LAng];
+          AActor.momy := 2 * AActor.info.speed * TEngineTableRoutines.finesine[LAng];
+          AActor.fastchasetics := 3;
         end;
     end;
   end;
 
-  if actor.strafecount > 0 then
-    Dec(actor.strafecount);
+  if AActor.strafecount > 0 then
+    Dec(AActor.strafecount);
 
   // make active sound
-  if (actor.info.activesound <> 0) and (TEngineRandomRoutines.P_Random < 3) then
-    TMobjSoundRoutines.A_ActiveSound(actor, actor);
+  if (AActor.info.activesound <> 0) and (TEngineRandomRoutines.P_Random < 3) then
+    TMobjSoundRoutines.A_ActiveSound(AActor, AActor);
 end;
 
 //==============================================================================
@@ -1239,108 +1239,108 @@ end;
 // P_DoChaseVanilla
 //
 //==============================================================================
-class procedure TMonsterLocalActions.P_DoChaseVanilla(actor: Pmobj_t);
+class procedure TMonsterLocalActions.P_DoChaseVanilla(AActor: Pmobj_t);
 var
-  delta: integer;
-  nomissile: boolean;
+  LDelta: integer;
+  LNomissile: boolean;
 begin
-  if actor.reactiontime <> 0 then
-    actor.reactiontime := actor.reactiontime - 1;
+  if AActor.reactiontime <> 0 then
+    AActor.reactiontime := AActor.reactiontime - 1;
 
   // modify target threshold
-  if actor.threshold <> 0 then
+  if AActor.threshold <> 0 then
   begin
-    if (actor.target = nil) or (actor.target.health <= 0) then
-      actor.threshold := 0
+    if (AActor.target = nil) or (AActor.target.health <= 0) then // stile-ok: S14 with Assigned() the compiler emits more code
+      AActor.threshold := 0
     else
-      actor.threshold := actor.threshold - 1;
+      AActor.threshold := AActor.threshold - 1;
   end;
 
   // turn towards movement direction if not there yet
-  if actor.movedir < 8 then
+  if AActor.movedir < 8 then
   begin
-    actor.angle := actor.angle and $E0000000;
-    delta := actor.angle - TDelphiRoutines._SHLW(actor.movedir, 29);
+    AActor.angle := AActor.angle and $E0000000;
+    LDelta := AActor.angle - TDelphiRoutines._SHLW(AActor.movedir, 29);
 
-    if delta > 0 then
-      actor.angle := actor.angle - ANG90 div 2
-    else if delta < 0 then
-      actor.angle := actor.angle + ANG90 div 2;
+    if LDelta > 0 then
+      AActor.angle := AActor.angle - ANG90 div 2
+    else if LDelta < 0 then
+      AActor.angle := AActor.angle + ANG90 div 2;
   end;
 
-  if (actor.target = nil) or (actor.target.flags and MF_SHOOTABLE = 0) then
+  if (AActor.target = nil) or (AActor.target.flags and MF_SHOOTABLE = 0) then // stile-ok: S14 with Assigned() the compiler emits more code
   begin
     // look for a new target
-    if TMonsterBaseActions.P_LookForPlayers(actor, True) then
+    if TMonsterBaseActions.P_LookForPlayers(AActor, True) then
       exit; // got a new target
 
-    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(actor.info.spawnstate));
+    TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(AActor.info.spawnstate));
     exit;
   end;
 
   // do not attack twice in a row
-  if actor.flags and MF_JUSTATTACKED <> 0 then
+  if AActor.flags and MF_JUSTATTACKED <> 0 then
   begin
-    actor.flags := actor.flags and not MF_JUSTATTACKED;
+    AActor.flags := AActor.flags and not MF_JUSTATTACKED;
     if (TGameSession.GameSkill <> sk_nightmare) and not TGameSession.FastParm then
-      TEnemyBaseRoutines.P_NewChaseDir(actor);
+      TEnemyBaseRoutines.P_NewChaseDir(AActor);
     exit;
   end;
 
   // check for melee attack
-  if (actor.info.meleestate <> 0) and TMonsterBaseActions.P_CheckMeleeRange(actor) then
+  if (AActor.info.meleestate <> 0) and TMonsterBaseActions.P_CheckMeleeRange(AActor) then
   begin
-    if actor.info.attacksound <> 0 then
-      TSoundRoutines.S_StartSound(actor, actor.info.attacksound);
+    if AActor.info.attacksound <> 0 then
+      TSoundRoutines.S_StartSound(AActor, AActor.info.attacksound);
 
-    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(actor.info.meleestate));
+    TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(AActor.info.meleestate));
     exit;
   end;
 
   // check for missile attack
-  if actor.info.missilestate <> 0 then
+  if AActor.info.missilestate <> 0 then
   begin
     if (TGameRoutines.G_PlayingEngineVersion <= VERSION110) or (TGameRoutines.G_PlayingEngineVersion > VERSION205) then
     begin
-      if not ((TGameSession.GameSkill < sk_nightmare) and not TGameSession.FastParm and (actor.movecount <> 0)) then
-        if P_CheckMissileRange(actor) then
+      if not ((TGameSession.GameSkill < sk_nightmare) and not TGameSession.FastParm and (AActor.movecount <> 0)) then
+        if P_CheckMissileRange(AActor) then
         begin
-          TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(actor.info.missilestate));
-          actor.flags := actor.flags or MF_JUSTATTACKED;
+          TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(AActor.info.missilestate));
+          AActor.flags := AActor.flags or MF_JUSTATTACKED;
           exit;
         end;
     end
     else
     begin
-      nomissile := False;
-      if (TGameSession.GameSkill < sk_nightmare) and not TGameSession.FastParm and (actor.movecount <> 0) then
-        nomissile := True
-      else if not P_CheckMissileRange(actor) then
-        nomissile := True;
-      if not nomissile then
+      LNomissile := False;
+      if (TGameSession.GameSkill < sk_nightmare) and not TGameSession.FastParm and (AActor.movecount <> 0) then
+        LNomissile := True
+      else if not P_CheckMissileRange(AActor) then
+        LNomissile := True;
+      if not LNomissile then
       begin
-        TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(actor.info.missilestate));
-        actor.flags := actor.flags or MF_JUSTATTACKED;
+        TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(AActor.info.missilestate));
+        AActor.flags := AActor.flags or MF_JUSTATTACKED;
         exit;
       end;
     end;
   end;
 
   // possibly choose another target
-  if TGameSession.NetGame and (actor.threshold = 0) and not TSightRoutines.P_CheckSight(actor, actor.target) then
+  if TGameSession.NetGame and (AActor.threshold = 0) and not TSightRoutines.P_CheckSight(AActor, AActor.target) then
   begin
-    if TMonsterBaseActions.P_LookForPlayers(actor, True) then
+    if TMonsterBaseActions.P_LookForPlayers(AActor, True) then
       exit;  // got a new target
   end;
 
   // chase towards player
-  actor.movecount := actor.movecount - 1;
-  if (actor.movecount < 0) or not TEnemyBaseRoutines.P_Move(actor) then
-    TEnemyBaseRoutines.P_NewChaseDir(actor);
+  AActor.movecount := AActor.movecount - 1;
+  if (AActor.movecount < 0) or not TEnemyBaseRoutines.P_Move(AActor) then
+    TEnemyBaseRoutines.P_NewChaseDir(AActor);
 
   // make active sound
-  if (actor.info.activesound <> 0) and (TEngineRandomRoutines.P_Random < 3) then
-    TSoundRoutines.S_StartSound(actor, actor.info.activesound);
+  if (AActor.info.activesound <> 0) and (TEngineRandomRoutines.P_Random < 3) then
+    TSoundRoutines.S_StartSound(AActor, AActor.info.activesound);
 end;
 
 //==============================================================================
@@ -1348,12 +1348,12 @@ end;
 // A_Chase
 //
 //==============================================================================
-class procedure TMonsterBaseActions.A_Chase(actor: Pmobj_t);
+class procedure TMonsterBaseActions.A_Chase(AActor: Pmobj_t);
 begin
   if TGameRoutines.G_PlayingEngineVersion <= VERSION110 then // JVAL: 20210103 - Vanilla demo
-    TMonsterLocalActions.P_DoChaseVanilla(actor)
+    TMonsterLocalActions.P_DoChaseVanilla(AActor)
   else
-    TDoomMonsterActions.P_DoChase(actor, false);
+    TDoomMonsterActions.P_DoChase(AActor, false);
 end;
 
 //==============================================================================
@@ -1361,23 +1361,23 @@ end;
 // A_PosAttack
 //
 //==============================================================================
-class procedure TDoomMonsterActions.A_PosAttack(actor: Pmobj_t);
+class procedure TDoomMonsterActions.A_PosAttack(AActor: Pmobj_t);
 var
-  angle: angle_t;
-  damage: integer;
-  slope: integer;
+  LAngle: angle_t;
+  LDamage: integer;
+  LSlope: integer;
 begin
-  if actor.target = nil then
+  if not Assigned(AActor.target) then
     exit;
 
-  TEnemyBaseRoutines.A_FaceTarget(actor);
-  angle := actor.angle;
-  slope := TMapBaseRoutines.P_AimLineAttack(actor, angle, MISSILERANGE);
+  TEnemyBaseRoutines.A_FaceTarget(AActor);
+  LAngle := AActor.angle;
+  LSlope := TMapBaseRoutines.P_AimLineAttack(AActor, LAngle, MISSILERANGE);
 
-  TSoundRoutines.S_StartSound(actor, Ord(sfx_pistol));
-  angle := angle + TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 20);
-  damage := ((TEngineRandomRoutines.P_Random mod 5) + 1) * 3;
-  TMapBaseRoutines.P_LineAttack(actor, angle, MISSILERANGE, slope, damage);
+  TSoundRoutines.S_StartSound(AActor, Ord(sfx_pistol));
+  LAngle := LAngle + TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 20);
+  LDamage := ((TEngineRandomRoutines.P_Random mod 5) + 1) * 3;
+  TMapBaseRoutines.P_LineAttack(AActor, LAngle, MISSILERANGE, LSlope, LDamage);
 end;
 
 //==============================================================================
@@ -1385,27 +1385,27 @@ end;
 // A_SPosAttack
 //
 //==============================================================================
-class procedure TDoomMonsterActions.A_SPosAttack(actor: Pmobj_t);
+class procedure TDoomMonsterActions.A_SPosAttack(AActor: Pmobj_t);
 var
-  i: integer;
-  angle: angle_t;
-  bangle: angle_t;
-  damage: integer;
-  slope: integer;
+  LI: integer;
+  LAngle: angle_t;
+  LBangle: angle_t;
+  LDamage: integer;
+  LSlope: integer;
 begin
-  if actor.target = nil then
+  if not Assigned(AActor.target) then
     exit;
 
-  TSoundRoutines.S_StartSound(actor, Ord(sfx_shotgn));
-  TEnemyBaseRoutines.A_FaceTarget(actor);
-  bangle := actor.angle;
-  slope := TMapBaseRoutines.P_AimLineAttack(actor, bangle, MISSILERANGE);
+  TSoundRoutines.S_StartSound(AActor, Ord(sfx_shotgn));
+  TEnemyBaseRoutines.A_FaceTarget(AActor);
+  LBangle := AActor.angle;
+  LSlope := TMapBaseRoutines.P_AimLineAttack(AActor, LBangle, MISSILERANGE);
 
-  for i := 0 to 2 do
+  for LI := 0 to 2 do
   begin
-    angle := bangle + TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 20);
-    damage := ((TEngineRandomRoutines.P_Random mod 5) + 1) * 3;
-    TMapBaseRoutines.P_LineAttack(actor, angle, MISSILERANGE, slope, damage);
+    LAngle := LBangle + TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 20);
+    LDamage := ((TEngineRandomRoutines.P_Random mod 5) + 1) * 3;
+    TMapBaseRoutines.P_LineAttack(AActor, LAngle, MISSILERANGE, LSlope, LDamage);
   end;
 end;
 
@@ -1414,25 +1414,25 @@ end;
 // A_CPosAttack
 //
 //==============================================================================
-class procedure TDoomMonsterActions.A_CPosAttack(actor: Pmobj_t);
+class procedure TDoomMonsterActions.A_CPosAttack(AActor: Pmobj_t);
 var
-  angle: angle_t;
-  bangle: angle_t;
-  damage: integer;
-  slope: integer;
+  LAngle: angle_t;
+  LBangle: angle_t;
+  LDamage: integer;
+  LSlope: integer;
 begin
-  if actor.target = nil then
+  if not Assigned(AActor.target) then
     exit;
 
-  TSoundRoutines.S_StartSound(actor, Ord(sfx_shotgn));
-  TEnemyBaseRoutines.A_FaceTarget(actor);
-  bangle := actor.angle;
+  TSoundRoutines.S_StartSound(AActor, Ord(sfx_shotgn));
+  TEnemyBaseRoutines.A_FaceTarget(AActor);
+  LBangle := AActor.angle;
 
-  slope := TMapBaseRoutines.P_AimLineAttack(actor, bangle, MISSILERANGE);
+  LSlope := TMapBaseRoutines.P_AimLineAttack(AActor, LBangle, MISSILERANGE);
 
-  angle := bangle + TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 20);
-  damage := ((TEngineRandomRoutines.P_Random mod 5) + 1) * 3;
-  TMapBaseRoutines.P_LineAttack(actor, angle, MISSILERANGE, slope, damage);
+  LAngle := LBangle + TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 20);
+  LDamage := ((TEngineRandomRoutines.P_Random mod 5) + 1) * 3;
+  TMapBaseRoutines.P_LineAttack(AActor, LAngle, MISSILERANGE, LSlope, LDamage);
 end;
 
 //==============================================================================
@@ -1440,17 +1440,17 @@ end;
 // A_CPosRefire
 //
 //==============================================================================
-class procedure TDoomMonsterActions.A_CPosRefire(actor: Pmobj_t);
+class procedure TDoomMonsterActions.A_CPosRefire(AActor: Pmobj_t);
 begin
   // keep firing unless target got out of sight
-  TEnemyBaseRoutines.A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(AActor);
 
   if TEngineRandomRoutines.P_Random < 40 then
     exit;
 
-  if (actor.target = nil) or (actor.target.health <= 0) or
-     not TSightRoutines.P_CheckSight(actor, actor.target) then
-    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(actor.info.seestate));
+  if (AActor.target = nil) or (AActor.target.health <= 0) or // stile-ok: S14 with Assigned() the compiler emits more code
+     not TSightRoutines.P_CheckSight(AActor, AActor.target) then
+    TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(AActor.info.seestate));
 end;
 
 //==============================================================================
@@ -1458,17 +1458,17 @@ end;
 // A_SpidRefire
 //
 //==============================================================================
-class procedure TDoomMonsterActions.A_SpidRefire(actor: Pmobj_t);
+class procedure TDoomMonsterActions.A_SpidRefire(AActor: Pmobj_t);
 begin
   // keep firing unless target got out of sight
-  TEnemyBaseRoutines.A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(AActor);
 
   if TEngineRandomRoutines.P_Random < 10 then
     exit;
 
-  if (actor.target = nil) or (actor.target.health <= 0) or
-     not TSightRoutines.P_CheckSight(actor, actor.target) then
-    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(actor.info.seestate));
+  if (AActor.target = nil) or (AActor.target.health <= 0) or // stile-ok: S14 with Assigned() the compiler emits more code
+     not TSightRoutines.P_CheckSight(AActor, AActor.target) then
+    TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(AActor.info.seestate));
 end;
 
 //==============================================================================
@@ -1476,15 +1476,15 @@ end;
 // A_BspiAttack
 //
 //==============================================================================
-class procedure TDoomMonsterActions.A_BspiAttack(actor: Pmobj_t);
+class procedure TDoomMonsterActions.A_BspiAttack(AActor: Pmobj_t);
 begin
-  if actor.target = nil then
+  if not Assigned(AActor.target) then
     exit;
 
-  TEnemyBaseRoutines.A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(AActor);
 
   // launch a missile
-  TMobjBaseRoutines.P_SpawnMissile(actor, actor.target, Ord(MT_ARACHPLAZ));
+  TMobjBaseRoutines.P_SpawnMissile(AActor, AActor.target, Ord(MT_ARACHPLAZ));
 end;
 
 //==============================================================================
@@ -1492,24 +1492,24 @@ end;
 // A_TroopAttack
 //
 //==============================================================================
-class procedure TDoomMonsterActions.A_TroopAttack(actor: Pmobj_t);
+class procedure TDoomMonsterActions.A_TroopAttack(AActor: Pmobj_t);
 var
-  damage: integer;
+  LDamage: integer;
 begin
-  if actor.target = nil then
+  if not Assigned(AActor.target) then
     exit;
 
-  TEnemyBaseRoutines.A_FaceTarget(actor);
-  if TMonsterBaseActions.P_CheckMeleeRange(actor) then
+  TEnemyBaseRoutines.A_FaceTarget(AActor);
+  if TMonsterBaseActions.P_CheckMeleeRange(AActor) then
   begin
-    TSoundRoutines.S_StartSound(actor, Ord(sfx_claw));
-    damage := (TEngineRandomRoutines.P_Random mod 8 + 1) * 3;
-    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, damage);
+    TSoundRoutines.S_StartSound(AActor, Ord(sfx_claw));
+    LDamage := (TEngineRandomRoutines.P_Random mod 8 + 1) * 3;
+    TInteractionRoutines.P_DamageMobj(AActor.target, AActor, AActor, LDamage);
     exit;
   end;
 
   // launch a missile
-  TMobjBaseRoutines.P_SpawnMissile(actor, actor.target, Ord(MT_TROOPSHOT));
+  TMobjBaseRoutines.P_SpawnMissile(AActor, AActor.target, Ord(MT_TROOPSHOT));
 end;
 
 //==============================================================================
@@ -1517,18 +1517,18 @@ end;
 // A_SargAttack
 //
 //==============================================================================
-class procedure TDoomMonsterActions.A_SargAttack(actor: Pmobj_t);
+class procedure TDoomMonsterActions.A_SargAttack(AActor: Pmobj_t);
 var
-  damage: integer;
+  LDamage: integer;
 begin
-  if actor.target = nil then
+  if not Assigned(AActor.target) then
     exit;
 
-  TEnemyBaseRoutines.A_FaceTarget(actor);
-  if TMonsterBaseActions.P_CheckMeleeRange(actor) then
+  TEnemyBaseRoutines.A_FaceTarget(AActor);
+  if TMonsterBaseActions.P_CheckMeleeRange(AActor) then
   begin
-    damage := ((TEngineRandomRoutines.P_Random mod 10) + 1) * 4;
-    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, damage);
+    LDamage := ((TEngineRandomRoutines.P_Random mod 10) + 1) * 4;
+    TInteractionRoutines.P_DamageMobj(AActor.target, AActor, AActor, LDamage);
   end;
 end;
 
@@ -1537,23 +1537,23 @@ end;
 // A_HeadAttack
 //
 //==============================================================================
-class procedure TDoomMonsterActions.A_HeadAttack(actor: Pmobj_t);
+class procedure TDoomMonsterActions.A_HeadAttack(AActor: Pmobj_t);
 var
-  damage: integer;
+  LDamage: integer;
 begin
-  if actor.target = nil then
+  if not Assigned(AActor.target) then
     exit;
 
-  TEnemyBaseRoutines.A_FaceTarget(actor);
-  if TMonsterBaseActions.P_CheckMeleeRange(actor) then
+  TEnemyBaseRoutines.A_FaceTarget(AActor);
+  if TMonsterBaseActions.P_CheckMeleeRange(AActor) then
   begin
-    damage := (TEngineRandomRoutines.P_Random mod 6 + 1) * 10;
-    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, damage);
+    LDamage := (TEngineRandomRoutines.P_Random mod 6 + 1) * 10;
+    TInteractionRoutines.P_DamageMobj(AActor.target, AActor, AActor, LDamage);
     exit;
   end;
 
   // launch a missile
-  TMobjBaseRoutines.P_SpawnMissile(actor, actor.target, Ord(MT_HEADSHOT));
+  TMobjBaseRoutines.P_SpawnMissile(AActor, AActor.target, Ord(MT_HEADSHOT));
 end;
 
 //==============================================================================
@@ -1561,13 +1561,13 @@ end;
 // A_CyberAttack
 //
 //==============================================================================
-class procedure TDoomMonsterActions.A_CyberAttack(actor: Pmobj_t);
+class procedure TDoomMonsterActions.A_CyberAttack(AActor: Pmobj_t);
 begin
-  if actor.target = nil then
+  if not Assigned(AActor.target) then
     exit;
 
-  TEnemyBaseRoutines.A_FaceTarget(actor);
-  TMobjBaseRoutines.P_SpawnMissile(actor, actor.target, Ord(MT_ROCKET));
+  TEnemyBaseRoutines.A_FaceTarget(AActor);
+  TMobjBaseRoutines.P_SpawnMissile(AActor, AActor.target, Ord(MT_ROCKET));
 end;
 
 //==============================================================================
@@ -1575,23 +1575,23 @@ end;
 // A_BruisAttack
 //
 //==============================================================================
-class procedure TDoomMonsterActions.A_BruisAttack(actor: Pmobj_t);
+class procedure TDoomMonsterActions.A_BruisAttack(AActor: Pmobj_t);
 var
-  damage: integer;
+  LDamage: integer;
 begin
-  if actor.target = nil then
+  if not Assigned(AActor.target) then
     exit;
 
-  if TMonsterBaseActions.P_CheckMeleeRange(actor) then
+  if TMonsterBaseActions.P_CheckMeleeRange(AActor) then
   begin
-    TSoundRoutines.S_StartSound(actor, Ord(sfx_claw));
-    damage := (TEngineRandomRoutines.P_Random mod 8 + 1) * 10;
-    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, damage);
+    TSoundRoutines.S_StartSound(AActor, Ord(sfx_claw));
+    LDamage := (TEngineRandomRoutines.P_Random mod 8 + 1) * 10;
+    TInteractionRoutines.P_DamageMobj(AActor.target, AActor, AActor, LDamage);
     exit;
   end;
 
   // launch a missile
-  TMobjBaseRoutines.P_SpawnMissile(actor, actor.target, Ord(MT_BRUISERSHOT));
+  TMobjBaseRoutines.P_SpawnMissile(AActor, AActor.target, Ord(MT_BRUISERSHOT));
 end;
 
 //==============================================================================
@@ -1599,25 +1599,25 @@ end;
 // A_SkelMissile
 //
 //==============================================================================
-class procedure TDoomMonsterActions.A_SkelMissile(actor: Pmobj_t);
+class procedure TDoomMonsterActions.A_SkelMissile(AActor: Pmobj_t);
 var
-  mo: Pmobj_t;
+  LMo: Pmobj_t;
 begin
-  if actor.target = nil then
+  if not Assigned(AActor.target) then
     exit;
 
-  TEnemyBaseRoutines.A_FaceTarget(actor);
-  actor.z := actor.z + 16 * FRACUNIT; // so missile spawns higher
+  TEnemyBaseRoutines.A_FaceTarget(AActor);
+  AActor.z := AActor.z + 16 * FRACUNIT; // so missile spawns higher
 
-  mo := TMobjBaseRoutines.P_SpawnMissile(actor, actor.target, Ord(MT_TRACER));
+  LMo := TMobjBaseRoutines.P_SpawnMissile(AActor, AActor.target, Ord(MT_TRACER));
 
-  actor.z := actor.z - 16 * FRACUNIT; // back to normal
+  AActor.z := AActor.z - 16 * FRACUNIT; // back to normal
 
-  if mo <> nil then
+  if Assigned(LMo) then
   begin
-    mo.x := mo.x + mo.momx;
-    mo.y := mo.y + mo.momy;
-    mo.tracer := actor.target;
+    LMo.x := LMo.x + LMo.momx;
+    LMo.y := LMo.y + LMo.momy;
+    LMo.tracer := AActor.target;
   end;
 end;
 
@@ -1629,75 +1629,75 @@ const
 // A_Tracer
 //
 //==============================================================================
-class procedure TDoomMonsterActions.A_Tracer(actor: Pmobj_t);
+class procedure TDoomMonsterActions.A_Tracer(AActor: Pmobj_t);
 var
-  exact: angle_t;
-  dist: fixed_t;
-  slope: fixed_t;
-  dest: Pmobj_t;
-  th: Pmobj_t;
+  LExact: angle_t;
+  LDist: fixed_t;
+  LSlope: fixed_t;
+  LDest: Pmobj_t;
+  LTh: Pmobj_t;
 begin
   if (TGameSession.GameTic - TGameSession.DemoStartTic) and 3 <> 0 then // [crispy] fix revenant internal demo bug
     exit;
 
   // spawn a puff of smoke behind the rocket
-  TMobjBaseRoutines.P_SpawnPuff(actor.x, actor.y, actor.z);
+  TMobjBaseRoutines.P_SpawnPuff(AActor.x, AActor.y, AActor.z);
 
-  th := TMobjBaseRoutines.P_SpawnMobj(actor.x - actor.momx,
-                    actor.y - actor.momy,
-                    actor.z, Ord(MT_SMOKE));
+  LTh := TMobjBaseRoutines.P_SpawnMobj(AActor.x - AActor.momx,
+                    AActor.y - AActor.momy,
+                    AActor.z, Ord(MT_SMOKE));
 
-  th.momz := FRACUNIT;
-  th.tics := th.tics - TEngineRandomRoutines.P_Random and 3;
-  if th.tics < 1 then
-    th.tics := 1;
+  LTh.momz := FRACUNIT;
+  LTh.tics := LTh.tics - TEngineRandomRoutines.P_Random and 3;
+  if LTh.tics < 1 then
+    LTh.tics := 1;
 
   // adjust direction
-  dest := actor.tracer;
+  LDest := AActor.tracer;
 
-  if (dest = nil) or (dest.health <= 0) then
+  if (LDest = nil) or (LDest.health <= 0) then // stile-ok: S14 with Assigned() the compiler emits more code
     exit;
 
   // change angle
-  exact := TRendererMain.R_PointToAngle2(actor.x, actor.y, dest.x, dest.y);
+  LExact := TRendererMain.R_PointToAngle2(AActor.x, AActor.y, LDest.x, LDest.y);
 
-  if exact <> actor.angle then
+  if LExact <> AActor.angle then
   begin
-    if exact - actor.angle > ANG180 then
+    if LExact - AActor.angle > ANG180 then
     begin
-      actor.angle := actor.angle - TRACEANGLE;
-      if exact - actor.angle < ANG180 then
-        actor.angle := exact;
+      AActor.angle := AActor.angle - TRACEANGLE;
+      if LExact - AActor.angle < ANG180 then
+        AActor.angle := LExact;
     end
     else
     begin
-      actor.angle := actor.angle + TRACEANGLE;
-      if exact - actor.angle > ANG180 then
-        actor.angle := exact;
+      AActor.angle := AActor.angle + TRACEANGLE;
+      if LExact - AActor.angle > ANG180 then
+        AActor.angle := LExact;
     end;
   end;
 
 {$IFDEF FPC}
-  exact := TDelphiRoutines._SHRW(actor.angle, ANGLETOFINESHIFT);
+  LExact := TDelphiRoutines._SHRW(AActor.angle, ANGLETOFINESHIFT);
 {$ELSE}
-  exact := actor.angle shr ANGLETOFINESHIFT;
+  LExact := AActor.angle shr ANGLETOFINESHIFT;
 {$ENDIF}
-  actor.momx := TEngineFixedRoutines.FixedMul(actor.info.speed, TEngineTableRoutines.finecosine[exact]);
-  actor.momy := TEngineFixedRoutines.FixedMul(actor.info.speed, TEngineTableRoutines.finesine[exact]);
+  AActor.momx := TEngineFixedRoutines.FixedMul(AActor.info.speed, TEngineTableRoutines.finecosine[LExact]);
+  AActor.momy := TEngineFixedRoutines.FixedMul(AActor.info.speed, TEngineTableRoutines.finesine[LExact]);
 
   // change slope
-  dist := TMapUtilRoutines.P_AproxDistance(dest.x - actor.x, dest.y - actor.y);
+  LDist := TMapUtilRoutines.P_AproxDistance(LDest.x - AActor.x, LDest.y - AActor.y);
 
-  dist := dist div actor.info.speed;
+  LDist := LDist div AActor.info.speed;
 
-  if dist < 1 then
-    dist := 1;
-  slope := (dest.z + 40 * FRACUNIT - actor.z) div dist;
+  if LDist < 1 then
+    LDist := 1;
+  LSlope := (LDest.z + 40 * FRACUNIT - AActor.z) div LDist;
 
-  if slope < actor.momz then
-    actor.momz := actor.momz - FRACUNIT div 8
+  if LSlope < AActor.momz then
+    AActor.momz := AActor.momz - FRACUNIT div 8
   else
-    actor.momz := actor.momz + FRACUNIT div 8;
+    AActor.momz := AActor.momz + FRACUNIT div 8;
 end;
 
 //==============================================================================
@@ -1705,13 +1705,13 @@ end;
 // A_SkelWhoosh
 //
 //==============================================================================
-class procedure TDoomMonsterActions.A_SkelWhoosh(actor: Pmobj_t);
+class procedure TDoomMonsterActions.A_SkelWhoosh(AActor: Pmobj_t);
 begin
-  if actor.target = nil then
+  if not Assigned(AActor.target) then
     exit;
 
-  TEnemyBaseRoutines.A_FaceTarget(actor);
-  TSoundRoutines.S_StartSound(actor, Ord(sfx_skeswg));
+  TEnemyBaseRoutines.A_FaceTarget(AActor);
+  TSoundRoutines.S_StartSound(AActor, Ord(sfx_skeswg));
 end;
 
 //==============================================================================
@@ -1719,20 +1719,20 @@ end;
 // A_SkelFist
 //
 //==============================================================================
-class procedure TDoomMonsterActions.A_SkelFist(actor: Pmobj_t);
+class procedure TDoomMonsterActions.A_SkelFist(AActor: Pmobj_t);
 var
-  damage: integer;
+  LDamage: integer;
 begin
-  if actor.target = nil then
+  if not Assigned(AActor.target) then
     exit;
 
-  TEnemyBaseRoutines.A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(AActor);
 
-  if TMonsterBaseActions.P_CheckMeleeRange(actor) then
+  if TMonsterBaseActions.P_CheckMeleeRange(AActor) then
   begin
-    damage := ((TEngineRandomRoutines.P_Random mod 10) + 1) * 6;
-    TSoundRoutines.S_StartSound(actor, Ord(sfx_skepch));
-    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, damage);
+    LDamage := ((TEngineRandomRoutines.P_Random mod 10) + 1) * 6;
+    TSoundRoutines.S_StartSound(AActor, Ord(sfx_skepch));
+    TInteractionRoutines.P_DamageMobj(AActor.target, AActor, AActor, LDamage);
   end;
 end;
 
@@ -1762,46 +1762,46 @@ type
 // PIT_VileCheck
 //
 //==============================================================================
-class function TMonsterLocalActions.PIT_VileCheck(thing: Pmobj_t): boolean;
+class function TMonsterLocalActions.PIT_VileCheck(AThing: Pmobj_t): boolean;
 var
-  maxdist: integer;
-  check: boolean;
+  LMaxdist: integer;
+  LCheck: boolean;
 begin
-  if thing.flags and MF_CORPSE = 0 then
+  if AThing.flags and MF_CORPSE = 0 then
   begin
     result := true; // not a monster
     exit;
   end;
 
-  if thing.tics <> -1 then
+  if AThing.tics <> -1 then
   begin
     result := true; // not lying still yet
     exit;
   end;
 
-  if thing.info.raisestate = Ord(S_NULL) then
+  if AThing.info.raisestate = Ord(S_NULL) then
   begin
     result := true; // monster doesn't have a raise state
     exit;
   end;
 
-  maxdist := thing.info.radius + TInfoRoutines.mobjinfo[Ord(MT_VILE)].radius;
+  LMaxdist := AThing.info.radius + TInfoRoutines.mobjinfo[Ord(MT_VILE)].radius;
 
-  if (abs(thing.x - TEnemyRulesData.viletryx) > maxdist) or
-     (abs(thing.y - TEnemyRulesData.viletryy) > maxdist) then
+  if (abs(AThing.x - TEnemyRulesData.viletryx) > LMaxdist) or
+     (abs(AThing.y - TEnemyRulesData.viletryy) > LMaxdist) then
   begin
     result := true; // not actually touching
     exit;
   end;
 
-  TEnemyRulesData.corpsehit := thing;
+  TEnemyRulesData.corpsehit := AThing;
   TEnemyRulesData.corpsehit.momx := 0;
   TEnemyRulesData.corpsehit.momy := 0;
   TEnemyRulesData.corpsehit.height := TDelphiRoutines._SHL(TEnemyRulesData.corpsehit.height, 2);
-  check := TMapBaseRoutines.P_CheckPosition(TEnemyRulesData.corpsehit, TEnemyRulesData.corpsehit.x, TEnemyRulesData.corpsehit.y);
+  LCheck := TMapBaseRoutines.P_CheckPosition(TEnemyRulesData.corpsehit, TEnemyRulesData.corpsehit.x, TEnemyRulesData.corpsehit.y);
   TEnemyRulesData.corpsehit.height := TDelphiRoutines._SHR2(TEnemyRulesData.corpsehit.height);
 
-  if not check then
+  if not LCheck then
     result := true    // doesn't fit here
   else
     result := false;  // got one, so stop checking
@@ -1813,85 +1813,85 @@ end;
 // Check for ressurecting a body
 //
 //==============================================================================
-class procedure TDoomMonsterActions.A_VileChase(actor: Pmobj_t);
+class procedure TDoomMonsterActions.A_VileChase(AActor: Pmobj_t);
 var
-  xl: integer;
-  xh: integer;
-  yl: integer;
-  yh: integer;
+  LXl: integer;
+  LXh: integer;
+  LYl: integer;
+  LYh: integer;
 
-  bx: integer;
-  by: integer;
+  LBx: integer;
+  LBy: integer;
 
-  info: Pmobjinfo_t;
-  temp: Pmobj_t;
+  LInfo: Pmobjinfo_t;
+  LTemp: Pmobj_t;
 begin
-  if actor.movedir <> Ord(DI_NODIR) then
+  if AActor.movedir <> Ord(DI_NODIR) then
   begin
     // check for corpses to raise
-    TEnemyRulesData.viletryx := actor.x + actor.info.speed * xspeed[actor.movedir];
-    TEnemyRulesData.viletryy := actor.y + actor.info.speed * yspeed[actor.movedir];
+    TEnemyRulesData.viletryx := AActor.x + AActor.info.speed * xspeed[AActor.movedir];
+    TEnemyRulesData.viletryy := AActor.y + AActor.info.speed * yspeed[AActor.movedir];
 
     if TSetupBaseRoutines.internalblockmapformat then
     begin
-      xl := TEngineMapBlockRoutines.MapBlockIntX(int64(TEnemyRulesData.viletryx) - int64(TSetupBaseRoutines.bmaporgx) - MAXRADIUS * 2);
-      xh := TEngineMapBlockRoutines.MapBlockIntX(int64(TEnemyRulesData.viletryx) - int64(TSetupBaseRoutines.bmaporgx) + MAXRADIUS * 2);
-      yl := TEngineMapBlockRoutines.MapBlockIntY(int64(TEnemyRulesData.viletryy) - int64(TSetupBaseRoutines.bmaporgy) - MAXRADIUS * 2);
-      yh := TEngineMapBlockRoutines.MapBlockIntY(int64(TEnemyRulesData.viletryy) - int64(TSetupBaseRoutines.bmaporgy) + MAXRADIUS * 2);
+      LXl := TEngineMapBlockRoutines.MapBlockIntX(int64(TEnemyRulesData.viletryx) - int64(TSetupBaseRoutines.bmaporgx) - MAXRADIUS * 2);
+      LXh := TEngineMapBlockRoutines.MapBlockIntX(int64(TEnemyRulesData.viletryx) - int64(TSetupBaseRoutines.bmaporgx) + MAXRADIUS * 2);
+      LYl := TEngineMapBlockRoutines.MapBlockIntY(int64(TEnemyRulesData.viletryy) - int64(TSetupBaseRoutines.bmaporgy) - MAXRADIUS * 2);
+      LYh := TEngineMapBlockRoutines.MapBlockIntY(int64(TEnemyRulesData.viletryy) - int64(TSetupBaseRoutines.bmaporgy) + MAXRADIUS * 2);
     end
     else
     begin
-      xl := TEngineMapBlockRoutines.MapBlockInt(TEnemyRulesData.viletryx - TSetupBaseRoutines.bmaporgx - MAXRADIUS * 2);
-      xh := TEngineMapBlockRoutines.MapBlockInt(TEnemyRulesData.viletryx - TSetupBaseRoutines.bmaporgx + MAXRADIUS * 2);
-      yl := TEngineMapBlockRoutines.MapBlockInt(TEnemyRulesData.viletryy - TSetupBaseRoutines.bmaporgy - MAXRADIUS * 2);
-      yh := TEngineMapBlockRoutines.MapBlockInt(TEnemyRulesData.viletryy - TSetupBaseRoutines.bmaporgy + MAXRADIUS * 2);
+      LXl := TEngineMapBlockRoutines.MapBlockInt(TEnemyRulesData.viletryx - TSetupBaseRoutines.bmaporgx - MAXRADIUS * 2);
+      LXh := TEngineMapBlockRoutines.MapBlockInt(TEnemyRulesData.viletryx - TSetupBaseRoutines.bmaporgx + MAXRADIUS * 2);
+      LYl := TEngineMapBlockRoutines.MapBlockInt(TEnemyRulesData.viletryy - TSetupBaseRoutines.bmaporgy - MAXRADIUS * 2);
+      LYh := TEngineMapBlockRoutines.MapBlockInt(TEnemyRulesData.viletryy - TSetupBaseRoutines.bmaporgy + MAXRADIUS * 2);
     end;
 
-    for bx := xl to xh do
+    for LBx := LXl to LXh do
     begin
-      for by := yl to yh do
+      for LBy := LYl to LYh do
       begin
       // Call PIT_VileCheck to check
       // whether object is a corpse
       // that canbe raised.
-        if not TMapUtilRoutines.P_BlockThingsIterator(bx, by, TMonsterLocalActions.PIT_VileCheck) then
+        if not TMapUtilRoutines.P_BlockThingsIterator(LBx, LBy, TMonsterLocalActions.PIT_VileCheck) then
         begin
         // got one!
-          temp := actor.target;
-          actor.target := TEnemyRulesData.corpsehit;
-          TEnemyBaseRoutines.A_FaceTarget(actor);
-          actor.target := temp;
+          LTemp := AActor.target;
+          AActor.target := TEnemyRulesData.corpsehit;
+          TEnemyBaseRoutines.A_FaceTarget(AActor);
+          AActor.target := LTemp;
 
-          if actor.info.healstate <> Ord(S_NULL) then
-            TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(actor.info.healstate))
+          if AActor.info.healstate <> Ord(S_NULL) then
+            TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(AActor.info.healstate))
           else
-            TMobjBaseRoutines.P_SetMobjState(actor, S_VILE_HEAL1);
+            TMobjBaseRoutines.P_SetMobjState(AActor, S_VILE_HEAL1);
 
           TSoundRoutines.S_StartSound(TEnemyRulesData.corpsehit, Ord(sfx_slop));
-          info := TEnemyRulesData.corpsehit.info;
+          LInfo := TEnemyRulesData.corpsehit.info;
 
-          TMobjBaseRoutines.P_SetMobjState(TEnemyRulesData.corpsehit, statenum_t(info.raisestate));
+          TMobjBaseRoutines.P_SetMobjState(TEnemyRulesData.corpsehit, statenum_t(LInfo.raisestate));
 
           if TGameRoutines.G_PlayingEngineVersion >= VERSION205 then
           begin
-            TEnemyRulesData.corpsehit.height := info.height; // fix Ghost bug
-            TEnemyRulesData.corpsehit.radius := info.radius; // fix Ghost bug
+            TEnemyRulesData.corpsehit.height := LInfo.height; // fix Ghost bug
+            TEnemyRulesData.corpsehit.radius := LInfo.radius; // fix Ghost bug
           end
           else
             TEnemyRulesData.corpsehit.height := TDelphiRoutines._SHL(TEnemyRulesData.corpsehit.height, 2);
-          TEnemyRulesData.corpsehit.flags := info.flags;
-          TEnemyRulesData.corpsehit.flags_ex := info.flags_ex;
-          TEnemyRulesData.corpsehit.flags2_ex := info.flags2_ex;
+          TEnemyRulesData.corpsehit.flags := LInfo.flags;
+          TEnemyRulesData.corpsehit.flags_ex := LInfo.flags_ex;
+          TEnemyRulesData.corpsehit.flags2_ex := LInfo.flags2_ex;
           // Inherit friend flag
-          if actor.flags2_ex and MF2_EX_FRIEND = 0 then
+          if AActor.flags2_ex and MF2_EX_FRIEND = 0 then
             TEnemyRulesData.corpsehit.flags2_ex := TEnemyRulesData.corpsehit.flags2_ex and not MF2_EX_FRIEND
           else
             TEnemyRulesData.corpsehit.flags2_ex := TEnemyRulesData.corpsehit.flags2_ex or MF2_EX_FRIEND;
-          TEnemyRulesData.corpsehit.flags3_ex := info.flags3_ex;
-          TEnemyRulesData.corpsehit.flags4_ex := info.flags4_ex;
-          TEnemyRulesData.corpsehit.flags5_ex := info.flags5_ex;
-          TEnemyRulesData.corpsehit.flags6_ex := info.flags6_ex;
-          TEnemyRulesData.corpsehit.health := info.spawnhealth;
+          TEnemyRulesData.corpsehit.flags3_ex := LInfo.flags3_ex;
+          TEnemyRulesData.corpsehit.flags4_ex := LInfo.flags4_ex;
+          TEnemyRulesData.corpsehit.flags5_ex := LInfo.flags5_ex;
+          TEnemyRulesData.corpsehit.flags6_ex := LInfo.flags6_ex;
+          TEnemyRulesData.corpsehit.health := LInfo.spawnhealth;
           TEnemyRulesData.corpsehit.target := nil;
           exit;
         end;
@@ -1900,7 +1900,7 @@ begin
   end;
 
   // Return to normal attack.
-  TMonsterBaseActions.A_Chase(actor);
+  TMonsterBaseActions.A_Chase(AActor);
 end;
 
 //==============================================================================
@@ -1908,9 +1908,9 @@ end;
 // A_VileStart
 //
 //==============================================================================
-class procedure TDoomMonsterActions.A_VileStart(actor: Pmobj_t);
+class procedure TDoomMonsterActions.A_VileStart(AActor: Pmobj_t);
 begin
-  TSoundRoutines.S_StartSound(actor, Ord(sfx_vilatk));
+  TSoundRoutines.S_StartSound(AActor, Ord(sfx_vilatk));
 end;
 
 //==============================================================================
@@ -1919,30 +1919,30 @@ end;
 // Keep fire in front of player unless out of sight
 //
 //==============================================================================
-class procedure TDoomMonsterActions.A_Fire(actor: Pmobj_t);
+class procedure TDoomMonsterActions.A_Fire(AActor: Pmobj_t);
 var
-  dest: Pmobj_t;
-  an: Cardinal;
+  LDest: Pmobj_t;
+  LAn: Cardinal;
 begin
-  dest := actor.tracer;
-  if dest = nil then
+  LDest := AActor.tracer;
+  if not Assigned(LDest) then
     exit;
 
   // don't move it if the vile lost sight
-  if not TSightRoutines.P_CheckSight(actor.target, dest) then
+  if not TSightRoutines.P_CheckSight(AActor.target, LDest) then
     exit;
 
 {$IFDEF FPC}
-  an := TDelphiRoutines._SHRW(dest.angle, ANGLETOFINESHIFT);
+  LAn := TDelphiRoutines._SHRW(LDest.angle, ANGLETOFINESHIFT);
 {$ELSE}
-  an := dest.angle shr ANGLETOFINESHIFT;
+  LAn := LDest.angle shr ANGLETOFINESHIFT;
 {$ENDIF}
 
-  TMapUtilRoutines.P_UnsetThingPosition(actor);
-  actor.x := dest.x + TEngineFixedRoutines.FixedMul(24 * FRACUNIT, TEngineTableRoutines.finecosine[an]);
-  actor.y := dest.y + TEngineFixedRoutines.FixedMul(24 * FRACUNIT, TEngineTableRoutines.finesine[an]);
-  actor.z := dest.z;
-  TMapUtilRoutines.P_SetThingPosition(actor);
+  TMapUtilRoutines.P_UnsetThingPosition(AActor);
+  AActor.x := LDest.x + TEngineFixedRoutines.FixedMul(24 * FRACUNIT, TEngineTableRoutines.finecosine[LAn]);
+  AActor.y := LDest.y + TEngineFixedRoutines.FixedMul(24 * FRACUNIT, TEngineTableRoutines.finesine[LAn]);
+  AActor.z := LDest.z;
+  TMapUtilRoutines.P_SetThingPosition(AActor);
 end;
 
 //==============================================================================
@@ -1950,10 +1950,10 @@ end;
 // A_StartFire
 //
 //==============================================================================
-class procedure TDoomMonsterActions.A_StartFire(actor: Pmobj_t);
+class procedure TDoomMonsterActions.A_StartFire(AActor: Pmobj_t);
 begin
-  TSoundRoutines.S_StartSound(actor, Ord(sfx_flamst));
-  A_Fire(actor);
+  TSoundRoutines.S_StartSound(AActor, Ord(sfx_flamst));
+  A_Fire(AActor);
 end;
 
 //==============================================================================
@@ -1961,10 +1961,10 @@ end;
 // A_FireCrackle
 //
 //==============================================================================
-class procedure TDoomMonsterActions.A_FireCrackle(actor: Pmobj_t);
+class procedure TDoomMonsterActions.A_FireCrackle(AActor: Pmobj_t);
 begin
-  TSoundRoutines.S_StartSound(actor, Ord(sfx_flame));
-  A_Fire(actor);
+  TSoundRoutines.S_StartSound(AActor, Ord(sfx_flame));
+  A_Fire(AActor);
 end;
 
 //==============================================================================
@@ -1973,26 +1973,26 @@ end;
 // Spawn the hellfire
 //
 //==============================================================================
-class procedure TDoomMonsterActions.A_VileTarget(actor: Pmobj_t);
+class procedure TDoomMonsterActions.A_VileTarget(AActor: Pmobj_t);
 var
-  fog: Pmobj_t;
+  LFog: Pmobj_t;
 begin
-  if actor.target = nil then
+  if not Assigned(AActor.target) then
     exit;
 
-  TEnemyBaseRoutines.A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(AActor);
 
   // JVAL: Correct the Arch-Vile fire spawned at the wrong location bug
   //       https://doomwiki.org/wiki/Arch-Vile_fire_spawned_at_the_wrong_location
   if TGameRoutines.G_PlayingEngineVersion <= VERSION203 then
-    fog := TMobjBaseRoutines.P_SpawnMobj(actor.target.x, actor.target.x, actor.target.z, Ord(MT_FIRE))
+    LFog := TMobjBaseRoutines.P_SpawnMobj(AActor.target.x, AActor.target.x, AActor.target.z, Ord(MT_FIRE))
   else
-    fog := TMobjBaseRoutines.P_SpawnMobj(actor.target.x, actor.target.y, actor.target.z, Ord(MT_FIRE));
+    LFog := TMobjBaseRoutines.P_SpawnMobj(AActor.target.x, AActor.target.y, AActor.target.z, Ord(MT_FIRE));
 
-  actor.tracer := fog;
-  fog.target := actor;
-  fog.tracer := actor.target;
-  A_Fire(fog);
+  AActor.tracer := LFog;
+  LFog.target := AActor;
+  LFog.tracer := AActor.target;
+  A_Fire(LFog);
 end;
 
 //==============================================================================
@@ -2000,38 +2000,38 @@ end;
 // A_VileAttack
 //
 //==============================================================================
-class procedure TDoomMonsterActions.A_VileAttack(actor: Pmobj_t);
+class procedure TDoomMonsterActions.A_VileAttack(AActor: Pmobj_t);
 var
-  fire: Pmobj_t;
-  an: angle_t;
+  LFire: Pmobj_t;
+  LAn: angle_t;
 begin
-  if actor.target = nil then
+  if AActor.target = nil then // stile-ok: S14 with Assigned() the compiler allocates other registers
     exit;
 
-  TEnemyBaseRoutines.A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(AActor);
 
-  if not TSightRoutines.P_CheckSight(actor, actor.target) then
+  if not TSightRoutines.P_CheckSight(AActor, AActor.target) then
     exit;
 
-  TSoundRoutines.S_StartSound(actor, Ord(sfx_barexp));
-  TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, 20);
-  actor.target.momz := 1000 * FRACUNIT div actor.target.mass;
+  TSoundRoutines.S_StartSound(AActor, Ord(sfx_barexp));
+  TInteractionRoutines.P_DamageMobj(AActor.target, AActor, AActor, 20);
+  AActor.target.momz := 1000 * FRACUNIT div AActor.target.mass;
 
 {$IFDEF FPC}
-  an := TDelphiRoutines._SHRW(actor.angle, ANGLETOFINESHIFT);
+  LAn := TDelphiRoutines._SHRW(AActor.angle, ANGLETOFINESHIFT);
 {$ELSE}
-  an := actor.angle shr ANGLETOFINESHIFT;
+  LAn := AActor.angle shr ANGLETOFINESHIFT;
 {$ENDIF}
 
-  fire := actor.tracer;
+  LFire := AActor.tracer;
 
-  if fire = nil then
+  if LFire = nil then // stile-ok: S14 with Assigned() the compiler allocates other registers
     exit;
 
   // move the fire between the vile and the player
-  fire.x := actor.target.x - TEngineFixedRoutines.FixedMul(24 * FRACUNIT, TEngineTableRoutines.finecosine[an]);
-  fire.y := actor.target.y - TEngineFixedRoutines.FixedMul(24 * FRACUNIT, TEngineTableRoutines.finesine[an]);
-  TMapBaseRoutines.P_RadiusAttack(fire, actor, 70);
+  LFire.x := AActor.target.x - TEngineFixedRoutines.FixedMul(24 * FRACUNIT, TEngineTableRoutines.finecosine[LAn]);
+  LFire.y := AActor.target.y - TEngineFixedRoutines.FixedMul(24 * FRACUNIT, TEngineTableRoutines.finesine[LAn]);
+  TMapBaseRoutines.P_RadiusAttack(LFire, AActor, 70);
 end;
 
 //
@@ -2048,10 +2048,10 @@ const
 // A_FatRaise
 //
 //==============================================================================
-class procedure TDoomMonsterActions.A_FatRaise(actor: Pmobj_t);
+class procedure TDoomMonsterActions.A_FatRaise(AActor: Pmobj_t);
 begin
-  TEnemyBaseRoutines.A_FaceTarget(actor);
-  TSoundRoutines.S_StartSound(actor, Ord(sfx_manatk));
+  TEnemyBaseRoutines.A_FaceTarget(AActor);
+  TSoundRoutines.S_StartSound(AActor, Ord(sfx_manatk));
 end;
 
 //==============================================================================
@@ -2059,28 +2059,28 @@ end;
 // A_FatAttack1
 //
 //==============================================================================
-class procedure TDoomMonsterActions.A_FatAttack1(actor: Pmobj_t);
+class procedure TDoomMonsterActions.A_FatAttack1(AActor: Pmobj_t);
 var
-  mo: Pmobj_t;
-  an: angle_t;
+  LMo: Pmobj_t;
+  LAn: angle_t;
 begin
-  TEnemyBaseRoutines.A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(AActor);
   // Change direction  to ...
-  actor.angle := actor.angle + FATSPREAD;
-  TMobjBaseRoutines.P_SpawnMissile(actor, actor.target, Ord(MT_FATSHOT));
+  AActor.angle := AActor.angle + FATSPREAD;
+  TMobjBaseRoutines.P_SpawnMissile(AActor, AActor.target, Ord(MT_FATSHOT));
 
-  mo := TMobjBaseRoutines.P_SpawnMissile(actor, actor.target, Ord(MT_FATSHOT));
-  if mo = nil then // JVAL: Prevent savegame bug
+  LMo := TMobjBaseRoutines.P_SpawnMissile(AActor, AActor.target, Ord(MT_FATSHOT));
+  if not Assigned(LMo) then // JVAL: Prevent savegame bug
     exit;
 
-  mo.angle := mo.angle + FATSPREAD;
+  LMo.angle := LMo.angle + FATSPREAD;
 {$IFDEF FPC}
-  an := TDelphiRoutines._SHRW(mo.angle, ANGLETOFINESHIFT);
+  LAn := TDelphiRoutines._SHRW(LMo.angle, ANGLETOFINESHIFT);
 {$ELSE}
-  an := mo.angle shr ANGLETOFINESHIFT;
+  LAn := LMo.angle shr ANGLETOFINESHIFT;
 {$ENDIF}
-  mo.momx := TEngineFixedRoutines.FixedMul(mo.info.speed, TEngineTableRoutines.finecosine[an]);
-  mo.momy := TEngineFixedRoutines.FixedMul(mo.info.speed, TEngineTableRoutines.finesine[an]);
+  LMo.momx := TEngineFixedRoutines.FixedMul(LMo.info.speed, TEngineTableRoutines.finecosine[LAn]);
+  LMo.momy := TEngineFixedRoutines.FixedMul(LMo.info.speed, TEngineTableRoutines.finesine[LAn]);
 end;
 
 //==============================================================================
@@ -2088,28 +2088,28 @@ end;
 // A_FatAttack2
 //
 //==============================================================================
-class procedure TDoomMonsterActions.A_FatAttack2(actor: Pmobj_t);
+class procedure TDoomMonsterActions.A_FatAttack2(AActor: Pmobj_t);
 var
-  mo: Pmobj_t;
-  an: angle_t;
+  LMo: Pmobj_t;
+  LAn: angle_t;
 begin
-  TEnemyBaseRoutines.A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(AActor);
   // Now here choose opposite deviation.
-  actor.angle := actor.angle - FATSPREAD;
-  TMobjBaseRoutines.P_SpawnMissile(actor, actor.target, Ord(MT_FATSHOT));
+  AActor.angle := AActor.angle - FATSPREAD;
+  TMobjBaseRoutines.P_SpawnMissile(AActor, AActor.target, Ord(MT_FATSHOT));
 
-  mo := TMobjBaseRoutines.P_SpawnMissile(actor, actor.target, Ord(MT_FATSHOT));
-  if mo = nil then  // JVAL: Prevent savegame bug
+  LMo := TMobjBaseRoutines.P_SpawnMissile(AActor, AActor.target, Ord(MT_FATSHOT));
+  if not Assigned(LMo) then  // JVAL: Prevent savegame bug
     exit;
 
-  mo.angle := mo.angle - FATSPREAD * 2;
+  LMo.angle := LMo.angle - FATSPREAD * 2;
 {$IFDEF FPC}
-  an := TDelphiRoutines._SHRW(mo.angle, ANGLETOFINESHIFT);
+  LAn := TDelphiRoutines._SHRW(LMo.angle, ANGLETOFINESHIFT);
 {$ELSE}
-  an := mo.angle shr ANGLETOFINESHIFT;
+  LAn := LMo.angle shr ANGLETOFINESHIFT;
 {$ENDIF}
-  mo.momx := TEngineFixedRoutines.FixedMul(mo.info.speed, TEngineTableRoutines.finecosine[an]);
-  mo.momy := TEngineFixedRoutines.FixedMul(mo.info.speed, TEngineTableRoutines.finesine[an]);
+  LMo.momx := TEngineFixedRoutines.FixedMul(LMo.info.speed, TEngineTableRoutines.finecosine[LAn]);
+  LMo.momy := TEngineFixedRoutines.FixedMul(LMo.info.speed, TEngineTableRoutines.finesine[LAn]);
 end;
 
 //==============================================================================
@@ -2117,38 +2117,38 @@ end;
 // A_FatAttack3
 //
 //==============================================================================
-class procedure TDoomMonsterActions.A_FatAttack3(actor: Pmobj_t);
+class procedure TDoomMonsterActions.A_FatAttack3(AActor: Pmobj_t);
 var
-  mo: Pmobj_t;
-  an: angle_t;
+  LMo: Pmobj_t;
+  LAn: angle_t;
 begin
-  TEnemyBaseRoutines.A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(AActor);
 
-  mo := TMobjBaseRoutines.P_SpawnMissile(actor, actor.target, Ord(MT_FATSHOT));
-  if mo = nil then  // JVAL: Prevent savegame bug
+  LMo := TMobjBaseRoutines.P_SpawnMissile(AActor, AActor.target, Ord(MT_FATSHOT));
+  if not Assigned(LMo) then  // JVAL: Prevent savegame bug
     exit;
 
-  mo.angle := mo.angle - FATSPREAD div 2;
+  LMo.angle := LMo.angle - FATSPREAD div 2;
 {$IFDEF FPC}
-  an := TDelphiRoutines._SHRW(mo.angle, ANGLETOFINESHIFT);
+  LAn := TDelphiRoutines._SHRW(LMo.angle, ANGLETOFINESHIFT);
 {$ELSE}
-  an := mo.angle shr ANGLETOFINESHIFT;
+  LAn := LMo.angle shr ANGLETOFINESHIFT;
 {$ENDIF}
-  mo.momx := TEngineFixedRoutines.FixedMul(mo.info.speed, TEngineTableRoutines.finecosine[an]);
-  mo.momy := TEngineFixedRoutines.FixedMul(mo.info.speed, TEngineTableRoutines.finesine[an]);
+  LMo.momx := TEngineFixedRoutines.FixedMul(LMo.info.speed, TEngineTableRoutines.finecosine[LAn]);
+  LMo.momy := TEngineFixedRoutines.FixedMul(LMo.info.speed, TEngineTableRoutines.finesine[LAn]);
 
-  mo := TMobjBaseRoutines.P_SpawnMissile(actor, actor.target, Ord(MT_FATSHOT));
-  if mo = nil then
+  LMo := TMobjBaseRoutines.P_SpawnMissile(AActor, AActor.target, Ord(MT_FATSHOT));
+  if not Assigned(LMo) then
     exit;
 
-  mo.angle := mo.angle + FATSPREAD div 2;
+  LMo.angle := LMo.angle + FATSPREAD div 2;
 {$IFDEF FPC}
-  an := TDelphiRoutines._SHRW(mo.angle, ANGLETOFINESHIFT);
+  LAn := TDelphiRoutines._SHRW(LMo.angle, ANGLETOFINESHIFT);
 {$ELSE}
-  an := mo.angle shr ANGLETOFINESHIFT;
+  LAn := LMo.angle shr ANGLETOFINESHIFT;
 {$ENDIF}
-  mo.momx := TEngineFixedRoutines.FixedMul(mo.info.speed, TEngineTableRoutines.finecosine[an]);
-  mo.momy := TEngineFixedRoutines.FixedMul(mo.info.speed, TEngineTableRoutines.finesine[an]);
+  LMo.momx := TEngineFixedRoutines.FixedMul(LMo.info.speed, TEngineTableRoutines.finecosine[LAn]);
+  LMo.momy := TEngineFixedRoutines.FixedMul(LMo.info.speed, TEngineTableRoutines.finesine[LAn]);
 end;
 
 //
@@ -2163,33 +2163,33 @@ const
 // A_SkullAttack
 //
 //==============================================================================
-class procedure TDoomMonsterActions.A_SkullAttack(actor: Pmobj_t);
+class procedure TDoomMonsterActions.A_SkullAttack(AActor: Pmobj_t);
 var
-  dest: Pmobj_t;
-  an: angle_t;
-  dist: integer;
+  LDest: Pmobj_t;
+  LAn: angle_t;
+  LDist: integer;
 begin
-  if actor.target = nil then
+  if not Assigned(AActor.target) then
     exit;
 
-  dest := actor.target;
-  actor.flags := actor.flags or MF_SKULLFLY;
+  LDest := AActor.target;
+  AActor.flags := AActor.flags or MF_SKULLFLY;
 
-  TMobjSoundRoutines.A_AttackSound(actor, actor);
-  TEnemyBaseRoutines.A_FaceTarget(actor);
+  TMobjSoundRoutines.A_AttackSound(AActor, AActor);
+  TEnemyBaseRoutines.A_FaceTarget(AActor);
 {$IFDEF FPC}
-  an := TDelphiRoutines._SHRW(actor.angle, ANGLETOFINESHIFT);
+  LAn := TDelphiRoutines._SHRW(AActor.angle, ANGLETOFINESHIFT);
 {$ELSE}
-  an := actor.angle shr ANGLETOFINESHIFT;
+  LAn := AActor.angle shr ANGLETOFINESHIFT;
 {$ENDIF}
-  actor.momx := TEngineFixedRoutines.FixedMul(SKULLSPEED, TEngineTableRoutines.finecosine[an]);
-  actor.momy := TEngineFixedRoutines.FixedMul(SKULLSPEED, TEngineTableRoutines.finesine[an]);
-  dist := TMapUtilRoutines.P_AproxDistance(dest.x - actor.x, dest.y - actor.y);
-  dist := dist div SKULLSPEED;
+  AActor.momx := TEngineFixedRoutines.FixedMul(SKULLSPEED, TEngineTableRoutines.finecosine[LAn]);
+  AActor.momy := TEngineFixedRoutines.FixedMul(SKULLSPEED, TEngineTableRoutines.finesine[LAn]);
+  LDist := TMapUtilRoutines.P_AproxDistance(LDest.x - AActor.x, LDest.y - AActor.y);
+  LDist := LDist div SKULLSPEED;
 
-  if dist < 1 then
-    dist := 1;
-  actor.momz := (dest.z + TDelphiRoutines._SHR1(dest.height) - actor.z) div dist;
+  if LDist < 1 then
+    LDist := 1;
+  AActor.momz := (LDest.z + TDelphiRoutines._SHR1(LDest.height) - AActor.z) div LDist;
 end;
 
 //==============================================================================
@@ -2198,67 +2198,67 @@ end;
 // Spawn a lost soul and launch it at the target
 //
 //==============================================================================
-class procedure TMonsterLocalActions.A_PainShootSkull(actor: Pmobj_t; angle: angle_t);
+class procedure TMonsterLocalActions.A_PainShootSkull(AActor: Pmobj_t; AAngle: angle_t);
 var
-  x: fixed_t;
-  y: fixed_t;
-  z: fixed_t;
+  LX: fixed_t;
+  LY: fixed_t;
+  LZ: fixed_t;
 
-  newmobj: Pmobj_t;
-  an: angle_t;
-  prestep: integer;
-  count: integer;
-  currentthinker: Pthinker_t;
+  LNewmobj: Pmobj_t;
+  LAn: angle_t;
+  LPrestep: integer;
+  LCount: integer;
+  LCurrentthinker: Pthinker_t;
 begin
   // count total number of skull currently on the level
-  count := 0;
+  LCount := 0;
 
-  currentthinker := TTickState.ThinkerCap.next;
-  while currentthinker <> @TTickState.ThinkerCap do
+  LCurrentthinker := TTickState.ThinkerCap.next;
+  while LCurrentthinker <> @TTickState.ThinkerCap do
   begin
-    if (@currentthinker._function.acp1 = @TMobjBaseRoutines.P_MobjThinker) and
-       (Pmobj_t(currentthinker)._type = Ord(MT_SKULL)) then
-      inc(count);
-    currentthinker := currentthinker.next;
+    if (@LCurrentthinker._function.acp1 = @TMobjBaseRoutines.P_MobjThinker) and
+       (Pmobj_t(LCurrentthinker)._type = Ord(MT_SKULL)) then
+      inc(LCount);
+    LCurrentthinker := LCurrentthinker.next;
   end;
 
   // if there are allready 20 skulls on the level,
   // don't spit another one
-  if count > 20 then
+  if LCount > 20 then
     exit;
 
   // okay, there's playe for another one
 {$IFDEF FPC}
-  an := TDelphiRoutines._SHRW(angle, ANGLETOFINESHIFT);
+  LAn := TDelphiRoutines._SHRW(AAngle, ANGLETOFINESHIFT);
 {$ELSE}
-  an := angle shr ANGLETOFINESHIFT;
+  LAn := AAngle shr ANGLETOFINESHIFT;
 {$ENDIF}
 
-  prestep := 4 * FRACUNIT +
-             3 * (actor.info.radius + TInfoRoutines.mobjinfo[Ord(MT_SKULL)].radius) div 2;
+  LPrestep := 4 * FRACUNIT +
+             3 * (AActor.info.radius + TInfoRoutines.mobjinfo[Ord(MT_SKULL)].radius) div 2;
 
-  x := actor.x + TEngineFixedRoutines.FixedMul(prestep, TEngineTableRoutines.finecosine[an]);
-  y := actor.y + TEngineFixedRoutines.FixedMul(prestep, TEngineTableRoutines.finesine[an]);
-  z := actor.z + 8 * FRACUNIT;
+  LX := AActor.x + TEngineFixedRoutines.FixedMul(LPrestep, TEngineTableRoutines.finecosine[LAn]);
+  LY := AActor.y + TEngineFixedRoutines.FixedMul(LPrestep, TEngineTableRoutines.finesine[LAn]);
+  LZ := AActor.z + 8 * FRACUNIT;
 
-  newmobj := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_SKULL));
+  LNewmobj := TMobjBaseRoutines.P_SpawnMobj(LX, LY, LZ, Ord(MT_SKULL));
 
   // Check for movements.
-  if not TMapBaseRoutines.P_TryMove(newmobj, newmobj.x, newmobj.y) then
+  if not TMapBaseRoutines.P_TryMove(LNewmobj, LNewmobj.x, LNewmobj.y) then
   begin
     // kill it immediately
-    TInteractionRoutines.P_DamageMobj(newmobj, actor, actor, 10000);
+    TInteractionRoutines.P_DamageMobj(LNewmobj, AActor, AActor, 10000);
     exit;
   end;
 
   // killough 7/20/98: PEs shoot lost souls with the same friendliness
-  if actor.flags2_ex and MF2_EX_FRIEND = 0 then
-    newmobj.flags2_ex := newmobj.flags2_ex and not MF2_EX_FRIEND
+  if AActor.flags2_ex and MF2_EX_FRIEND = 0 then
+    LNewmobj.flags2_ex := LNewmobj.flags2_ex and not MF2_EX_FRIEND
   else
-    newmobj.flags2_ex := newmobj.flags2_ex or MF2_EX_FRIEND;
+    LNewmobj.flags2_ex := LNewmobj.flags2_ex or MF2_EX_FRIEND;
 
-  newmobj.target := actor.target;
-  TDoomMonsterActions.A_SkullAttack(newmobj);
+  LNewmobj.target := AActor.target;
+  TDoomMonsterActions.A_SkullAttack(LNewmobj);
 end;
 
 //==============================================================================
@@ -2267,13 +2267,13 @@ end;
 // Spawn a lost soul and launch it at the target
 //
 //==============================================================================
-class procedure TDoomMonsterActions.A_PainAttack(actor: Pmobj_t);
+class procedure TDoomMonsterActions.A_PainAttack(AActor: Pmobj_t);
 begin
-  if actor.target = nil then
+  if not Assigned(AActor.target) then
     exit;
 
-  TEnemyBaseRoutines.A_FaceTarget(actor);
-  TMonsterLocalActions.A_PainShootSkull(actor, actor.angle);
+  TEnemyBaseRoutines.A_FaceTarget(AActor);
+  TMonsterLocalActions.A_PainShootSkull(AActor, AActor.angle);
 end;
 
 //==============================================================================
@@ -2281,12 +2281,12 @@ end;
 // A_PainDie
 //
 //==============================================================================
-class procedure TDoomMonsterActions.A_PainDie(actor: Pmobj_t);
+class procedure TDoomMonsterActions.A_PainDie(AActor: Pmobj_t);
 begin
-  A_Fall(actor);
-  TMonsterLocalActions.A_PainShootSkull(actor, actor.angle + ANG90);
-  TMonsterLocalActions.A_PainShootSkull(actor, actor.angle + ANG180);
-  TMonsterLocalActions.A_PainShootSkull(actor, actor.angle + ANG270);
+  A_Fall(AActor);
+  TMonsterLocalActions.A_PainShootSkull(AActor, AActor.angle + ANG90);
+  TMonsterLocalActions.A_PainShootSkull(AActor, AActor.angle + ANG180);
+  TMonsterLocalActions.A_PainShootSkull(AActor, AActor.angle + ANG270);
 end;
 
 //==============================================================================
@@ -2294,33 +2294,33 @@ end;
 // A_Scream
 //
 //==============================================================================
-class procedure TMonsterBaseActions.A_Scream(actor: Pmobj_t);
+class procedure TMonsterBaseActions.A_Scream(AActor: Pmobj_t);
 var
-  sound: integer;
+  LSound: integer;
 begin
-  case actor.info.deathsound of
+  case AActor.info.deathsound of
     0: exit;
     Ord(sfx_podth1),
     Ord(sfx_podth2),
     Ord(sfx_podth3):
-      sound := Ord(sfx_podth1) + TEngineRandomRoutines.P_Random mod 3;
+      LSound := Ord(sfx_podth1) + TEngineRandomRoutines.P_Random mod 3;
 
     Ord(sfx_bgdth1),
     Ord(sfx_bgdth2):
-      sound := Ord(sfx_bgdth1) + TEngineRandomRoutines.P_Random mod 2;
+      LSound := Ord(sfx_bgdth1) + TEngineRandomRoutines.P_Random mod 2;
   else
-    sound := actor.info.deathsound;
+    LSound := AActor.info.deathsound;
   end;
 
   // Check for bosses.
-  if (actor._type = Ord(MT_SPIDER)) or
-     (actor._type = Ord(MT_CYBORG)) or
-     (actor.flags_ex and MF_EX_BOSS <> 0) or
-     (actor.flags2_ex and MF2_EX_FULLVOLDEATH <> 0) then
+  if (AActor._type = Ord(MT_SPIDER)) or
+     (AActor._type = Ord(MT_CYBORG)) or
+     (AActor.flags_ex and MF_EX_BOSS <> 0) or
+     (AActor.flags2_ex and MF2_EX_FULLVOLDEATH <> 0) then
     // full volume
-    TSoundRoutines.S_StartSound(nil, sound)
+    TSoundRoutines.S_StartSound(nil, LSound)
   else
-    TSoundRoutines.S_StartSound(actor, sound);
+    TSoundRoutines.S_StartSound(AActor, LSound);
 end;
 
 //==============================================================================
@@ -2328,9 +2328,9 @@ end;
 // A_XScream
 //
 //==============================================================================
-class procedure TDoomMonsterActions.A_XScream(actor: Pmobj_t);
+class procedure TDoomMonsterActions.A_XScream(AActor: Pmobj_t);
 begin
-  TSoundRoutines.S_StartSound(actor, Ord(sfx_slop));
+  TSoundRoutines.S_StartSound(AActor, Ord(sfx_slop));
 end;
 
 //==============================================================================
@@ -2338,9 +2338,9 @@ end;
 // A_Pain
 //
 //==============================================================================
-class procedure TDoomMonsterActions.A_Pain(actor: Pmobj_t);
+class procedure TDoomMonsterActions.A_Pain(AActor: Pmobj_t);
 begin
-  TMobjSoundRoutines.A_PainSound1(actor);
+  TMobjSoundRoutines.A_PainSound1(AActor);
 end;
 
 //==============================================================================
@@ -2348,29 +2348,29 @@ end;
 // A_Explode
 //
 //==============================================================================
-class procedure TDoomMonsterActions.A_Explode(thingy: Pmobj_t);
+class procedure TDoomMonsterActions.A_Explode(AThingy: Pmobj_t);
 begin
   if TGameRoutines.G_PlayingEngineVersion >= VERSION205 then
   begin
-    if thingy.flags_ex and MF_EX_CUSTOMEXPLODE <> 0 then
-      TMapBaseRoutines.P_RadiusAttackEx(thingy, thingy.target, thingy.info.explosiondamage, thingy.info.explosionradius)
-    else if thingy.state.params <> nil then
-      TMapBaseRoutines.P_RadiusAttackEx(thingy, thingy.target, thingy.state.params.IntVal[0], thingy.state.params.IntVal[1])
+    if AThingy.flags_ex and MF_EX_CUSTOMEXPLODE <> 0 then
+      TMapBaseRoutines.P_RadiusAttackEx(AThingy, AThingy.target, AThingy.info.explosiondamage, AThingy.info.explosionradius)
+    else if Assigned(AThingy.state.params) then
+      TMapBaseRoutines.P_RadiusAttackEx(AThingy, AThingy.target, AThingy.state.params.IntVal[0], AThingy.state.params.IntVal[1])
     else
-      TMapBaseRoutines.P_RadiusAttack(thingy, thingy.target, 128);
-    if thingy.z <= thingy.floorz then
-      TMobjBaseRoutines.P_HitFloor(thingy);
+      TMapBaseRoutines.P_RadiusAttack(AThingy, AThingy.target, 128);
+    if AThingy.z <= AThingy.floorz then
+      TMobjBaseRoutines.P_HitFloor(AThingy);
   end
   else
   begin
-    if thingy.flags_ex and MF_EX_CUSTOMEXPLODE <> 0 then
-      TMapBaseRoutines.P_RadiusAttackEx(thingy, thingy.target, thingy.info.explosiondamage, thingy.info.explosionradius)
-    else if thingy.state.params <> nil then
-      TMapBaseRoutines.P_RadiusAttackEx(thingy, thingy.target, thingy.state.params.IntVal[0], thingy.state.params.IntVal[1])
+    if AThingy.flags_ex and MF_EX_CUSTOMEXPLODE <> 0 then
+      TMapBaseRoutines.P_RadiusAttackEx(AThingy, AThingy.target, AThingy.info.explosiondamage, AThingy.info.explosionradius)
+    else if Assigned(AThingy.state.params) then
+      TMapBaseRoutines.P_RadiusAttackEx(AThingy, AThingy.target, AThingy.state.params.IntVal[0], AThingy.state.params.IntVal[1])
     else
     begin
-      TMapBaseRoutines.P_RadiusAttack(thingy, thingy.target, 128);
-      TMobjBaseRoutines.P_HitFloor(thingy);
+      TMapBaseRoutines.P_RadiusAttack(AThingy, AThingy.target, 128);
+      TMobjBaseRoutines.P_HitFloor(AThingy);
     end;
   end;
 end;
@@ -2382,70 +2382,70 @@ end;
 // if on first boss level
 //
 //==============================================================================
-class procedure TDoomMonsterActions.A_BossDeath(mo: Pmobj_t);
+class procedure TDoomMonsterActions.A_BossDeath(AMo: Pmobj_t);
 var
-  th: Pthinker_t;
-  mo2: Pmobj_t;
-  junk: line_t;
-  i: integer;
+  LTh: Pthinker_t;
+  LMo2: Pmobj_t;
+  LJunk: line_t;
+  LI: integer;
 begin
   // numbossactions == 0 means to use the defaults.
   // numbossactions == -1 means to do nothing.
   // positive values mean to check the list of boss actions and run all that apply.
-  if (TGameSession.GameMapInfo <> nil) and (TGameSession.GameMapInfo.numbossactions <> 0) then
+  if (Assigned(TGameSession.GameMapInfo)) and (TGameSession.GameMapInfo.numbossactions <> 0) then
   begin
     if TGameSession.GameMapInfo.numbossactions < 0 then
       exit;
 
     // make sure there is a player alive for victory
-    i := 0;
-    while i < MAXPLAYERS do
+    LI := 0;
+    while LI < MAXPLAYERS do
     begin
-      if TGameSession.PlayerInGame[i] and (TGameSession.Players[i].health > 0) then
+      if TGameSession.PlayerInGame[LI] and (TGameSession.Players[LI].health > 0) then
         break;
-      Inc(i);
+      Inc(LI);
     end;
 
-    if i = MAXPLAYERS then
+    if LI = MAXPLAYERS then
       exit; // no one left alive, so do not end game
 
-    i := 0;
-    while i < TGameSession.GameMapInfo.numbossactions do
+    LI := 0;
+    while LI < TGameSession.GameMapInfo.numbossactions do
     begin
-      if TGameSession.GameMapInfo.bossactions[i].typ = mo._type then
+      if TGameSession.GameMapInfo.bossactions[LI].typ = AMo._type then
         break;
-      Inc(i);
+      Inc(LI);
     end;
 
-    if i >= TGameSession.GameMapInfo.numbossactions then
+    if LI >= TGameSession.GameMapInfo.numbossactions then
       exit; // no matches found
 
     // scan the remaining thinkers to see
     // if all bosses are dead
-    th := TTickState.ThinkerCap.next;
-    while th <> @TTickState.ThinkerCap do
+    LTh := TTickState.ThinkerCap.next;
+    while LTh <> @TTickState.ThinkerCap do
     begin
-      if @th._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
+      if @LTh._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
       begin
-        mo2 := Pmobj_t(th);
-        if (mo2 <> mo) and (mo2._type = mo._type) and (mo2.health > 0) then
+        LMo2 := Pmobj_t(LTh);
+        if (LMo2 <> AMo) and (LMo2._type = AMo._type) and (LMo2.health > 0) then
         begin
           // other boss not dead
           exit;
         end;
       end;
-      th := th.next;
+      LTh := LTh.next;
     end;
 
-    for i := 0 to TGameSession.GameMapInfo.numbossactions - 1 do
-      if TGameSession.GameMapInfo.bossactions[i].typ = mo._type then
+    for LI := 0 to TGameSession.GameMapInfo.numbossactions - 1 do
+      if TGameSession.GameMapInfo.bossactions[LI].typ = AMo._type then
       begin
-        junk := TSetupBaseRoutines.lines[0];
-        junk.special := TGameSession.GameMapInfo.bossactions[i].special;
-        junk.tag := TGameSession.GameMapInfo.bossactions[i].tag;
+        LJunk := TSetupBaseRoutines.lines[0];
+        LJunk.special := TGameSession.GameMapInfo.bossactions[LI].special;
+        LJunk.tag := TGameSession.GameMapInfo.bossactions[LI].tag;
         // use special semantics for line activation to block problem types.
-        if not TSwitchRoutines.P_UseSpecialLine(mo, @junk, 0, true) then
-          TSpecRoutines.P_CrossSpecialLinePtr(@junk, 0, mo, true);
+        if not TSwitchRoutines.P_UseSpecialLine(AMo, @LJunk, 0, true) then
+          TSpecRoutines.P_CrossSpecialLinePtr(@LJunk, 0, AMo, true);
       end;
 
     exit;
@@ -2456,7 +2456,7 @@ begin
     if TGameSession.GameMap <> 7 then
       exit;
 
-    if mo.flags4_ex and MF4_EX_MAP07BOSS = 0 then
+    if AMo.flags4_ex and MF4_EX_MAP07BOSS = 0 then
       exit;
   end
   else
@@ -2466,29 +2466,29 @@ begin
         begin
           if TGameSession.GameMap <> 8 then
             exit;
-          if mo.flags4_ex and MF4_EX_E1M8BOSS = 0 then
+          if AMo.flags4_ex and MF4_EX_E1M8BOSS = 0 then
             exit;
         end;
       2:
         begin
           if TGameSession.GameMap <> 8 then
             exit;
-          if mo.flags4_ex and MF4_EX_E2M8BOSS = 0 then
+          if AMo.flags4_ex and MF4_EX_E2M8BOSS = 0 then
             exit;
         end;
       3:
         begin
           if TGameSession.GameMap <> 8 then
             exit;
-          if mo.flags4_ex and MF4_EX_E3M8BOSS = 0 then
+          if AMo.flags4_ex and MF4_EX_E3M8BOSS = 0 then
             exit;
         end;
       4:
         begin
           case TGameSession.GameMap of
-            6: if mo.flags4_ex and MF4_EX_E4M6BOSS = 0 then
+            6: if AMo.flags4_ex and MF4_EX_E4M6BOSS = 0 then
                  exit;
-            8: if mo.flags4_ex and MF4_EX_E4M8BOSS = 0 then
+            8: if AMo.flags4_ex and MF4_EX_E4M8BOSS = 0 then
                  exit;
           else  // JVAL 21/9/2007 Fixed bug that ended E4M2 after cyberdeamon death
             begin
@@ -2506,32 +2506,32 @@ begin
   end;
 
   // make sure there is a player alive for victory
-  i := 0;
-  while i < MAXPLAYERS do
+  LI := 0;
+  while LI < MAXPLAYERS do
   begin
-    if TGameSession.PlayerInGame[i] and (TGameSession.Players[i].health > 0) then
+    if TGameSession.PlayerInGame[LI] and (TGameSession.Players[LI].health > 0) then
       break;
-    inc(i);
+    inc(LI);
   end;
 
-  if i = MAXPLAYERS then
+  if LI = MAXPLAYERS then
     exit;  // no one left alive, so do not end game
 
   // scan the remaining thinkers to see
   // if all bosses are dead
-  th := TTickState.ThinkerCap.next;
-  while th <> @TTickState.ThinkerCap do
+  LTh := TTickState.ThinkerCap.next;
+  while LTh <> @TTickState.ThinkerCap do
   begin
-    if @th._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
+    if @LTh._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
     begin
-      mo2 := Pmobj_t(th);
-      if (mo2 <> mo) and (mo2._type = mo._type) and (mo2.health > 0) then
+      LMo2 := Pmobj_t(LTh);
+      if (LMo2 <> AMo) and (LMo2._type = AMo._type) and (LMo2.health > 0) then
       begin
         // other boss not dead
         exit;
       end;
     end;
-    th := th.next;
+    LTh := LTh.next;
   end;
 
   // victory!
@@ -2539,16 +2539,16 @@ begin
   begin
     if TGameSession.GameMap = 7 then
     begin
-      if mo.flags4_ex and MF4_EX_MAP07BOSS1 <> 0 then
+      if AMo.flags4_ex and MF4_EX_MAP07BOSS1 <> 0 then
       begin
-        junk.tag := 666;
-        TFloorRoutines.EV_DoFloor(@junk, lowerFloorToLowest);
+        LJunk.tag := 666;
+        TFloorRoutines.EV_DoFloor(@LJunk, lowerFloorToLowest);
         exit;
       end;
-      if mo.flags4_ex and MF4_EX_MAP07BOSS2 <> 0 then
+      if AMo.flags4_ex and MF4_EX_MAP07BOSS2 <> 0 then
       begin
-        junk.tag := 667;
-        TFloorRoutines.EV_DoFloor(@junk, raiseToTexture);
+        LJunk.tag := 667;
+        TFloorRoutines.EV_DoFloor(@LJunk, raiseToTexture);
         exit;
       end;
     end;
@@ -2558,22 +2558,22 @@ begin
     case TGameSession.GameEpisode of
       1:
         begin
-          junk.tag := 666;
-          TFloorRoutines.EV_DoFloor(@junk, lowerFloorToLowest);
+          LJunk.tag := 666;
+          TFloorRoutines.EV_DoFloor(@LJunk, lowerFloorToLowest);
           exit;
         end;
       4:
         begin
           if TGameSession.GameMap = 6 then
           begin
-            junk.tag := 666;
-            TDoorRoutines.EV_DoDoor(@junk, blazeOpen);
+            LJunk.tag := 666;
+            TDoorRoutines.EV_DoDoor(@LJunk, blazeOpen);
             exit;
           end
           else if TGameSession.GameMap = 8 then
           begin
-            junk.tag := 666;
-            TFloorRoutines.EV_DoFloor(@junk, lowerFloorToLowest);
+            LJunk.tag := 666;
+            TFloorRoutines.EV_DoFloor(@LJunk, lowerFloorToLowest);
             exit;
           end;
         end;
@@ -2587,10 +2587,10 @@ end;
 // A_Hoof
 //
 //==============================================================================
-class procedure TDoomMonsterActions.A_Hoof(mo: Pmobj_t);
+class procedure TDoomMonsterActions.A_Hoof(AMo: Pmobj_t);
 begin
-  TSoundRoutines.S_StartSound(mo, Ord(sfx_hoof));
-  TMonsterBaseActions.A_Chase(mo);
+  TSoundRoutines.S_StartSound(AMo, Ord(sfx_hoof));
+  TMonsterBaseActions.A_Chase(AMo);
 end;
 
 //==============================================================================
@@ -2598,10 +2598,10 @@ end;
 // A_Metal
 //
 //==============================================================================
-class procedure TDoomMonsterActions.A_Metal(mo: Pmobj_t);
+class procedure TDoomMonsterActions.A_Metal(AMo: Pmobj_t);
 begin
-  TSoundRoutines.S_StartSound(mo, Ord(sfx_metal));
-  TMonsterBaseActions.A_Chase(mo);
+  TSoundRoutines.S_StartSound(AMo, Ord(sfx_metal));
+  TMonsterBaseActions.A_Chase(AMo);
 end;
 
 //==============================================================================
@@ -2609,10 +2609,10 @@ end;
 // A_BabyMetal
 //
 //==============================================================================
-class procedure TDoomMonsterActions.A_BabyMetal(mo: Pmobj_t);
+class procedure TDoomMonsterActions.A_BabyMetal(AMo: Pmobj_t);
 begin
-  TSoundRoutines.S_StartSound(mo, Ord(sfx_bspwlk));
-  TMonsterBaseActions.A_Chase(mo);
+  TSoundRoutines.S_StartSound(AMo, Ord(sfx_bspwlk));
+  TMonsterBaseActions.A_Chase(AMo);
 end;
 
 //==============================================================================
@@ -2620,9 +2620,9 @@ end;
 // A_OpenShotgun2
 //
 //==============================================================================
-class procedure TDoomMonsterActions.A_OpenShotgun2(player: Pplayer_t; psp: Pplayer_t);
+class procedure TDoomMonsterActions.A_OpenShotgun2(APlayer: Pplayer_t; APsp: Pplayer_t);
 begin
-  TSoundRoutines.S_StartSound(player.mo, Ord(sfx_dbopn));
+  TSoundRoutines.S_StartSound(APlayer.mo, Ord(sfx_dbopn));
 end;
 
 //==============================================================================
@@ -2630,9 +2630,9 @@ end;
 // A_LoadShotgun2
 //
 //==============================================================================
-class procedure TDoomMonsterActions.A_LoadShotgun2(player: Pplayer_t; psp: Ppspdef_t);
+class procedure TDoomMonsterActions.A_LoadShotgun2(APlayer: Pplayer_t; APsp: Ppspdef_t);
 begin
-  TSoundRoutines.S_StartSound(player.mo, Ord(sfx_dbload));
+  TSoundRoutines.S_StartSound(APlayer.mo, Ord(sfx_dbload));
 end;
 
 //==============================================================================
@@ -2640,10 +2640,10 @@ end;
 // A_CloseShotgun2
 //
 //==============================================================================
-class procedure TDoomMonsterActions.A_CloseShotgun2(player: Pplayer_t; psp: Ppspdef_t);
+class procedure TDoomMonsterActions.A_CloseShotgun2(APlayer: Pplayer_t; APsp: Ppspdef_t);
 begin
-  TSoundRoutines.S_StartSound(player.mo, Ord(sfx_dbcls));
-  TPspriteRoutines.A_ReFire(player, psp);
+  TSoundRoutines.S_StartSound(APlayer.mo, Ord(sfx_dbcls));
+  TPspriteRoutines.A_ReFire(APlayer, APsp);
 end;
 
 //==============================================================================
@@ -2651,30 +2651,30 @@ end;
 // A_BrainAwakeVanilla
 //
 //==============================================================================
-class procedure TDoomMonsterActions.A_BrainAwakeVanilla(mo: Pmobj_t);
+class procedure TDoomMonsterActions.A_BrainAwakeVanilla(AMo: Pmobj_t);
 var
-  thinker: Pthinker_t;
-  m: Pmobj_t;
+  LThinker: Pthinker_t;
+  LM: Pmobj_t;
 begin
   // find all the target spots
   TEnemyRulesData.numbraintargets := 0;
   TEnemyRulesData.braintargeton := 0;
 
-  thinker := TTickState.ThinkerCap.next;
-  while Pointer(thinker) <> Pointer(@TTickState.ThinkerCap) do
+  LThinker := TTickState.ThinkerCap.next;
+  while Pointer(LThinker) <> Pointer(@TTickState.ThinkerCap) do
   begin
-    if @thinker._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then // is a mobj
+    if @LThinker._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then // is a mobj
     begin
-      m := Pmobj_t(thinker);
-      if m._type = Ord(MT_BOSSTARGET) then
+      LM := Pmobj_t(LThinker);
+      if LM._type = Ord(MT_BOSSTARGET) then
       begin
         if TEnemyRulesData.numbraintargets >= MAXBRAINTARGETS then
           I_Error('A_BrainAwakeVanilla(): numbraintargets = %d >= MAXBRAINTARGETS', [TEnemyRulesData.numbraintargets]);
-        TEnemyRulesData.braintargets[TEnemyRulesData.numbraintargets] := m;
+        TEnemyRulesData.braintargets[TEnemyRulesData.numbraintargets] := LM;
         inc(TEnemyRulesData.numbraintargets);
       end;
     end;
-    thinker := thinker.next;
+    LThinker := LThinker.next;
   end;
 
   TSoundRoutines.S_StartSound(nil, Ord(sfx_bossit));
@@ -2690,38 +2690,38 @@ const
 // A_BrainAwake
 //
 //==============================================================================
-class procedure TDoomMonsterActions.A_BrainAwake(mo: Pmobj_t);
+class procedure TDoomMonsterActions.A_BrainAwake(AMo: Pmobj_t);
 var
-  thinker: Pthinker_t;
-  m: Pmobj_t;
-  fnumbraintargets: integer;
+  LThinker: Pthinker_t;
+  LM: Pmobj_t;
+  LFnumbraintargets: integer;
 begin
   if TGameRoutines.G_NeedsCompatibilityMode then
   begin
-    A_BrainAwakeVanilla(mo);
+    A_BrainAwakeVanilla(AMo);
     Exit;
   end;
 
   // find all the target spots
-  fnumbraintargets := 0;
+  LFnumbraintargets := 0;
   TScriptGlobalImports.mapvars.IntVal[S_BRAINTARGETON] := 0;
 
-  thinker := TTickState.ThinkerCap.next;
-  while Pointer(thinker) <> Pointer(@TTickState.ThinkerCap) do
+  LThinker := TTickState.ThinkerCap.next;
+  while Pointer(LThinker) <> Pointer(@TTickState.ThinkerCap) do
   begin
-    if @thinker._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then // is a mobj
+    if @LThinker._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then // is a mobj
     begin
-      m := Pmobj_t(thinker);
-      if m._type = Ord(MT_BOSSTARGET) then
+      LM := Pmobj_t(LThinker);
+      if LM._type = Ord(MT_BOSSTARGET) then
       begin
-        TScriptGlobalImports.mapvars.IntValArray[S_BRAINTARGETS, fnumbraintargets] := m.key;
-        inc(fnumbraintargets);
+        TScriptGlobalImports.mapvars.IntValArray[S_BRAINTARGETS, LFnumbraintargets] := LM.key;
+        inc(LFnumbraintargets);
       end;
     end;
-    thinker := thinker.next;
+    LThinker := LThinker.next;
   end;
 
-  TScriptGlobalImports.mapvars.IntVal[S_NUMBRAINSTARGETS] := fnumbraintargets;
+  TScriptGlobalImports.mapvars.IntVal[S_NUMBRAINSTARGETS] := LFnumbraintargets;
 
   TSoundRoutines.S_StartSound(nil, Ord(sfx_bossit));
 end;
@@ -2731,7 +2731,7 @@ end;
 // A_BrainPain
 //
 //==============================================================================
-class procedure TDoomMonsterActions.A_BrainPain(mo: Pmobj_t);
+class procedure TDoomMonsterActions.A_BrainPain(AMo: Pmobj_t);
 begin
   TSoundRoutines.S_StartSound(nil, Ord(sfx_bospn));
 end;
@@ -2741,27 +2741,27 @@ end;
 // A_BrainScream
 //
 //==============================================================================
-class procedure TDoomMonsterActions.A_BrainScream(mo: Pmobj_t);
+class procedure TDoomMonsterActions.A_BrainScream(AMo: Pmobj_t);
 var
-  x: integer;
-  y: integer;
-  z: integer;
-  th: Pmobj_t;
+  LX: integer;
+  LY: integer;
+  LZ: integer;
+  LTh: Pmobj_t;
 begin
-  x := mo.x - 196 * FRACUNIT;
-  while x < mo.x + 320 * FRACUNIT do
+  LX := AMo.x - 196 * FRACUNIT;
+  while LX < AMo.x + 320 * FRACUNIT do
   begin
-    y := mo.y - 320 * FRACUNIT;
-    z := 128 + TEngineRandomRoutines.P_Random * 2 * FRACUNIT;
-    th := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_ROCKET));
-    th.momz := TEngineRandomRoutines.P_Random * 512;
+    LY := AMo.y - 320 * FRACUNIT;
+    LZ := 128 + TEngineRandomRoutines.P_Random * 2 * FRACUNIT;
+    LTh := TMobjBaseRoutines.P_SpawnMobj(LX, LY, LZ, Ord(MT_ROCKET));
+    LTh.momz := TEngineRandomRoutines.P_Random * 512;
 
-    TMobjBaseRoutines.P_SetMobjState(th, S_BRAINEXPLODE1);
+    TMobjBaseRoutines.P_SetMobjState(LTh, S_BRAINEXPLODE1);
 
-    th.tics := th.tics - (TEngineRandomRoutines.P_Random and 7);
-    if th.tics < 1 then
-      th.tics := 1;
-    x := x + FRACUNIT * 8;
+    LTh.tics := LTh.tics - (TEngineRandomRoutines.P_Random and 7);
+    if LTh.tics < 1 then
+      LTh.tics := 1;
+    LX := LX + FRACUNIT * 8;
   end;
 
   TSoundRoutines.S_StartSound(nil, Ord(sfx_bosdth));
@@ -2772,24 +2772,24 @@ end;
 // A_BrainExplode
 //
 //==============================================================================
-class procedure TDoomMonsterActions.A_BrainExplode(mo: Pmobj_t);
+class procedure TDoomMonsterActions.A_BrainExplode(AMo: Pmobj_t);
 var
-  x: integer;
-  y: integer;
-  z: integer;
-  th: Pmobj_t;
+  LX: integer;
+  LY: integer;
+  LZ: integer;
+  LTh: Pmobj_t;
 begin
-  x := mo.x + (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 2048;
-  y := mo.y;
-  z := 128 + TEngineRandomRoutines.P_Random * 2 * FRACUNIT;
-  th := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_ROCKET));
-  th.momz := TEngineRandomRoutines.P_Random * 512;
+  LX := AMo.x + (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 2048;
+  LY := AMo.y;
+  LZ := 128 + TEngineRandomRoutines.P_Random * 2 * FRACUNIT;
+  LTh := TMobjBaseRoutines.P_SpawnMobj(LX, LY, LZ, Ord(MT_ROCKET));
+  LTh.momz := TEngineRandomRoutines.P_Random * 512;
 
-  TMobjBaseRoutines.P_SetMobjState(th, S_BRAINEXPLODE1);
+  TMobjBaseRoutines.P_SetMobjState(LTh, S_BRAINEXPLODE1);
 
-  th.tics := th.tics - (TEngineRandomRoutines.P_Random and 7);
-  if th.tics < 1 then
-    th.tics := 1;
+  LTh.tics := LTh.tics - (TEngineRandomRoutines.P_Random and 7);
+  if LTh.tics < 1 then
+    LTh.tics := 1;
 end;
 
 //==============================================================================
@@ -2797,7 +2797,7 @@ end;
 // A_BrainDie
 //
 //==============================================================================
-class procedure TDoomMonsterActions.A_BrainDie(mo: Pmobj_t);
+class procedure TDoomMonsterActions.A_BrainDie(AMo: Pmobj_t);
 begin
   TGameRoutines.G_ExitLevel;
 end;
@@ -2807,10 +2807,10 @@ end;
 // A_BrainSpitVanilla
 //
 //==============================================================================
-class procedure TDoomMonsterActions.A_BrainSpitVanilla(mo: Pmobj_t);
+class procedure TDoomMonsterActions.A_BrainSpitVanilla(AMo: Pmobj_t);
 var
-  targ: Pmobj_t;
-  newmobj: Pmobj_t;
+  LTarg: Pmobj_t;
+  LNewmobj: Pmobj_t;
 begin
   TEnemyRulesData.easy := TEnemyRulesData.easy xor 1;
   if (TGameSession.GameSkill <= sk_easy) and (TEnemyRulesData.easy = 0) then
@@ -2818,21 +2818,21 @@ begin
 
   if TEnemyRulesData.numbraintargets = 0 then // JVAL
   begin
-    A_BrainAwakeVanilla(mo);
+    A_BrainAwakeVanilla(AMo);
     exit;
   end;
 
   // shoot a cube at current target
-  targ := TEnemyRulesData.braintargets[TEnemyRulesData.braintargeton];
+  LTarg := TEnemyRulesData.braintargets[TEnemyRulesData.braintargeton];
   TEnemyRulesData.braintargeton := (TEnemyRulesData.braintargeton + 1) mod TEnemyRulesData.numbraintargets;
 
   // spawn brain missile
-  newmobj := TMobjBaseRoutines.P_SpawnMissile(mo, targ, Ord(MT_SPAWNSHOT));
-  if newmobj = nil then
+  LNewmobj := TMobjBaseRoutines.P_SpawnMissile(AMo, LTarg, Ord(MT_SPAWNSHOT));
+  if not Assigned(LNewmobj) then
     exit;
 
-  newmobj.target := targ;
-  newmobj.reactiontime := ((targ.y - mo.y) div newmobj.momy) div newmobj.state.tics;
+  LNewmobj.target := LTarg;
+  LNewmobj.reactiontime := ((LTarg.y - AMo.y) div LNewmobj.momy) div LNewmobj.state.tics;
 
   TSoundRoutines.S_StartSound(nil, Ord(sfx_bospit));
 end;
@@ -2842,62 +2842,62 @@ end;
 // A_BrainSpit
 //
 //==============================================================================
-class procedure TDoomMonsterActions.A_BrainSpit(mo: Pmobj_t);
+class procedure TDoomMonsterActions.A_BrainSpit(AMo: Pmobj_t);
 const
   S_EASY = 'user_braineasy';
 var
-  targ: Pmobj_t;
-  newmobj: Pmobj_t;
-  fbraineasy: integer;
-  fbraintargeton: integer;
-  fnumbraintargets: integer;
+  LTarg: Pmobj_t;
+  LNewmobj: Pmobj_t;
+  LFbraineasy: integer;
+  LFbraintargeton: integer;
+  LFnumbraintargets: integer;
 begin
   if TGameRoutines.G_NeedsCompatibilityMode then
   begin
-    A_BrainSpitVanilla(mo);
+    A_BrainSpitVanilla(AMo);
     Exit;
   end;
 
-  fbraineasy := TScriptGlobalImports.mapvars.IntVal[S_EASY];
-  fbraineasy := fbraineasy xor 1;
-  TScriptGlobalImports.mapvars.IntVal[S_EASY] := fbraineasy;
-  if (TGameSession.GameSkill <= sk_easy) and (fbraineasy = 0) then
+  LFbraineasy := TScriptGlobalImports.mapvars.IntVal[S_EASY];
+  LFbraineasy := LFbraineasy xor 1;
+  TScriptGlobalImports.mapvars.IntVal[S_EASY] := LFbraineasy;
+  if (TGameSession.GameSkill <= sk_easy) and (LFbraineasy = 0) then
     exit;
 
-  fnumbraintargets := TScriptGlobalImports.mapvars.IntVal[S_NUMBRAINSTARGETS];
+  LFnumbraintargets := TScriptGlobalImports.mapvars.IntVal[S_NUMBRAINSTARGETS];
 
-  if fnumbraintargets = 0 then // JVAL
+  if LFnumbraintargets = 0 then // JVAL
   begin
-    A_BrainAwake(mo);
+    A_BrainAwake(AMo);
     exit;
   end;
 
   // shoot a cube at current target
-  fbraintargeton := TScriptGlobalImports.mapvars.IntVal[S_BRAINTARGETON];
-  fbraintargeton := TDelphiRoutines.GetIntegerInRange(fbraintargeton, 0, fnumbraintargets - 1);
-  targ := TMobjBaseRoutines.P_FindMobjFromKey(TScriptGlobalImports.mapvars.IntValArray[S_BRAINTARGETS, fbraintargeton]);
-  if targ = nil then
+  LFbraintargeton := TScriptGlobalImports.mapvars.IntVal[S_BRAINTARGETON];
+  LFbraintargeton := TDelphiRoutines.GetIntegerInRange(LFbraintargeton, 0, LFnumbraintargets - 1);
+  LTarg := TMobjBaseRoutines.P_FindMobjFromKey(TScriptGlobalImports.mapvars.IntValArray[S_BRAINTARGETS, LFbraintargeton]);
+  if not Assigned(LTarg) then
   begin
-    A_BrainAwake(mo);
+    A_BrainAwake(AMo);
     exit;
   end;
 
-  fbraintargeton := (fbraintargeton + 1) mod fnumbraintargets;
-  TScriptGlobalImports.mapvars.IntVal[S_BRAINTARGETON] := fbraintargeton;
+  LFbraintargeton := (LFbraintargeton + 1) mod LFnumbraintargets;
+  TScriptGlobalImports.mapvars.IntVal[S_BRAINTARGETON] := LFbraintargeton;
 
   // spawn brain missile
-  newmobj := TMobjBaseRoutines.P_SpawnMissile(mo, targ, Ord(MT_SPAWNSHOT));
-  if newmobj = nil then
+  LNewmobj := TMobjBaseRoutines.P_SpawnMissile(AMo, LTarg, Ord(MT_SPAWNSHOT));
+  if not Assigned(LNewmobj) then
     exit;
 
   // killough 7/18/98: brain friendliness is transferred
-  if mo.flags2_ex and MF2_EX_FRIEND = 0 then
-    newmobj.flags2_ex := newmobj.flags2_ex and not MF2_EX_FRIEND
+  if AMo.flags2_ex and MF2_EX_FRIEND = 0 then
+    LNewmobj.flags2_ex := LNewmobj.flags2_ex and not MF2_EX_FRIEND
   else
-    newmobj.flags2_ex := newmobj.flags2_ex or MF2_EX_FRIEND;
+    LNewmobj.flags2_ex := LNewmobj.flags2_ex or MF2_EX_FRIEND;
 
-  newmobj.target := targ;
-  newmobj.reactiontime := ((targ.y - mo.y) div newmobj.momy) div newmobj.state.tics;
+  LNewmobj.target := LTarg;
+  LNewmobj.reactiontime := ((LTarg.y - AMo.y) div LNewmobj.momy) div LNewmobj.state.tics;
 
   TSoundRoutines.S_StartSound(nil, Ord(sfx_bospit));
 end;
@@ -2907,76 +2907,76 @@ end;
 // A_SpawnFly
 //
 //==============================================================================
-class procedure TDoomMonsterActions.A_SpawnFly(mo: Pmobj_t);
+class procedure TDoomMonsterActions.A_SpawnFly(AMo: Pmobj_t);
 var
-  newmobj: Pmobj_t;
-  fog: Pmobj_t;
-  targ: Pmobj_t;
-  r: integer;
-  _type: mobjtype_t;
+  LNewmobj: Pmobj_t;
+  LFog: Pmobj_t;
+  LTarg: Pmobj_t;
+  LR: integer;
+  L_type: mobjtype_t;
 begin
-  mo.reactiontime := mo.reactiontime - 1;
-  if mo.reactiontime > 0 then
+  AMo.reactiontime := AMo.reactiontime - 1;
+  if AMo.reactiontime > 0 then
     exit; // still flying
 
-  targ := mo.target;
+  LTarg := AMo.target;
 
-  if targ = nil then  // JVAL
+  if not Assigned(LTarg) then  // JVAL
   begin
-    TMobjBaseRoutines.P_RemoveMobj(mo);
+    TMobjBaseRoutines.P_RemoveMobj(AMo);
     exit;
   end;
 
   // First spawn teleport fog.
-  fog := TMobjBaseRoutines.P_SpawnMobj(targ.x, targ.y, targ.z, Ord(MT_SPAWNFIRE));
-  TSoundRoutines.S_StartSound(fog, Ord(sfx_telept));
+  LFog := TMobjBaseRoutines.P_SpawnMobj(LTarg.x, LTarg.y, LTarg.z, Ord(MT_SPAWNFIRE));
+  TSoundRoutines.S_StartSound(LFog, Ord(sfx_telept));
 
   // Randomly select monster to spawn.
-  r := TEngineRandomRoutines.P_Random;
+  LR := TEngineRandomRoutines.P_Random;
 
   // Probability distribution (kind of :),
   // decreasing likelihood.
-  if r < 50 then
-    _type := MT_TROOP
-  else if r < 90 then
-    _type := MT_SERGEANT
-  else if r < 120 then
-    _type := MT_SHADOWS
-  else if r < 130 then
-    _type := MT_PAIN
-  else if r < 160 then
-    _type := MT_HEAD
-  else if r < 162 then
-    _type := MT_VILE
-  else if r < 172 then
-    _type := MT_UNDEAD
-  else if r < 192 then
-    _type := MT_BABY
-  else if r < 222 then
-    _type := MT_FATSO
-  else if r < 246 then
-    _type := MT_KNIGHT
+  if LR < 50 then
+    L_type := MT_TROOP
+  else if LR < 90 then
+    L_type := MT_SERGEANT
+  else if LR < 120 then
+    L_type := MT_SHADOWS
+  else if LR < 130 then
+    L_type := MT_PAIN
+  else if LR < 160 then
+    L_type := MT_HEAD
+  else if LR < 162 then
+    L_type := MT_VILE
+  else if LR < 172 then
+    L_type := MT_UNDEAD
+  else if LR < 192 then
+    L_type := MT_BABY
+  else if LR < 222 then
+    L_type := MT_FATSO
+  else if LR < 246 then
+    L_type := MT_KNIGHT
   else
-    _type := MT_BRUISER;
+    L_type := MT_BRUISER;
 
-  newmobj := TMobjBaseRoutines.P_SpawnMobj(targ.x, targ.y, targ.z, Ord(_type));
-  if newmobj = nil then
+  LNewmobj := TMobjBaseRoutines.P_SpawnMobj(LTarg.x, LTarg.y, LTarg.z, Ord(L_type));
+  if not Assigned(LNewmobj) then
     exit;
 
   // killough 7/18/98: brain friendliness is transferred
-  if mo.flags2_ex and MF2_EX_FRIEND = 0 then
-    newmobj.flags2_ex := newmobj.flags2_ex and not MF2_EX_FRIEND
+  if AMo.flags2_ex and MF2_EX_FRIEND = 0 then
+    LNewmobj.flags2_ex := LNewmobj.flags2_ex and not MF2_EX_FRIEND
   else
-    newmobj.flags2_ex := newmobj.flags2_ex or MF2_EX_FRIEND;
+    LNewmobj.flags2_ex := LNewmobj.flags2_ex or MF2_EX_FRIEND;
 
-  if TEnemyBaseRoutines.P_LookForTargets(newmobj, true) then
-    TMobjBaseRoutines.P_SetMobjState(newmobj, statenum_t(newmobj.info.seestate));
+  if TEnemyBaseRoutines.P_LookForTargets(LNewmobj, true) then
+    TMobjBaseRoutines.P_SetMobjState(LNewmobj, statenum_t(LNewmobj.info.seestate));
 
   // telefrag anything in this spot
-  TMapBaseRoutines.P_TeleportMove(newmobj, newmobj.x, newmobj.y);
+  TMapBaseRoutines.P_TeleportMove(LNewmobj, LNewmobj.x, LNewmobj.y);
 
   // remove self (i.e., cube).
-  TMobjBaseRoutines.P_RemoveMobj(mo);
+  TMobjBaseRoutines.P_RemoveMobj(AMo);
 end;
 
 //==============================================================================
@@ -2985,10 +2985,10 @@ end;
 // travelling cube sound
 //
 //==============================================================================
-class procedure TDoomMonsterActions.A_SpawnSound(mo: Pmobj_t);
+class procedure TDoomMonsterActions.A_SpawnSound(AMo: Pmobj_t);
 begin
-  TSoundRoutines.S_StartSound(mo, Ord(sfx_boscub));
-  A_SpawnFly(mo);
+  TSoundRoutines.S_StartSound(AMo, Ord(sfx_boscub));
+  A_SpawnFly(AMo);
 end;
 
 //==============================================================================
@@ -2996,23 +2996,23 @@ end;
 // A_PlayerScream
 //
 //==============================================================================
-class procedure TDoomMonsterActions.A_PlayerScream(mo: Pmobj_t);
+class procedure TDoomMonsterActions.A_PlayerScream(AMo: Pmobj_t);
 var
-  sound: integer;
+  LSound: integer;
 begin
-  if (TGameStatState.gamemode = commercial) and (mo.health < -50) then
+  if (TGameStatState.gamemode = commercial) and (AMo.health < -50) then
   begin
     // IF THE PLAYER DIES
     // LESS THAN -50% WITHOUT GIBBING
-    sound := Ord(sfx_pdiehi);
+    LSound := Ord(sfx_pdiehi);
   end
   else
   begin
     // Default death sound.
-    sound := Ord(sfx_pldeth);
+    LSound := Ord(sfx_pldeth);
   end;
 
-  TSoundRoutines.S_StartSound(mo, sound);
+  TSoundRoutines.S_StartSound(AMo, LSound);
 end;
 
 //----------------------------------------------------------------------------
@@ -3026,23 +3026,23 @@ end;
 //==============================================================================
 class procedure TDoomMonsterActions.P_Massacre;
 var
-  mo: Pmobj_t;
-  think: Pthinker_t;
+  LMo: Pmobj_t;
+  LThink: Pthinker_t;
 begin
-  think := TTickState.ThinkerCap.next;
-  while think <> @TTickState.ThinkerCap do
+  LThink := TTickState.ThinkerCap.next;
+  while LThink <> @TTickState.ThinkerCap do
   begin
-    if @think._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
+    if @LThink._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
     begin
-      mo := Pmobj_t(think);
-      if ((mo._type = Ord(MT_SKULL)) or (mo.flags and MF_COUNTKILL <> 0)) and (mo.health > 0) then
+      LMo := Pmobj_t(LThink);
+      if ((LMo._type = Ord(MT_SKULL)) or (LMo.flags and MF_COUNTKILL <> 0)) and (LMo.health > 0) then
       begin
-        mo.flags_ex := mo.flags_ex and not MF_EX_INVULNERABLE;
-        mo.flags := mo.flags or MF_SHOOTABLE;
-        TInteractionRoutines.P_DamageMobj(mo, nil, nil, 10000);
+        LMo.flags_ex := LMo.flags_ex and not MF_EX_INVULNERABLE;
+        LMo.flags := LMo.flags or MF_SHOOTABLE;
+        TInteractionRoutines.P_DamageMobj(LMo, nil, nil, 10000);
       end;
     end;
-    think := think.next;
+    LThink := LThink.next;
   end;
 end;
 
@@ -3051,101 +3051,101 @@ end;
 // A_TurretChase
 //
 //==============================================================================
-class procedure TDoomMonsterActions.A_TurretChase(actor: Pmobj_t);
+class procedure TDoomMonsterActions.A_TurretChase(AActor: Pmobj_t);
 var
-  delta: integer;
-  nomissile: boolean;
+  LDelta: integer;
+  LNomissile: boolean;
 begin
-  if actor.reactiontime <> 0 then
-    actor.reactiontime := actor.reactiontime - 1;
+  if AActor.reactiontime <> 0 then
+    AActor.reactiontime := AActor.reactiontime - 1;
 
   // modify target threshold
-  if actor.threshold <> 0 then
+  if AActor.threshold <> 0 then
   begin
-    if (actor.target = nil) or (actor.target.health <= 0) then
-      actor.threshold := 0
+    if (AActor.target = nil) or (AActor.target.health <= 0) then // stile-ok: S14 with Assigned() the compiler emits more code
+      AActor.threshold := 0
     else
-      actor.threshold := actor.threshold - 1;
+      AActor.threshold := AActor.threshold - 1;
   end;
 
   // turn towards movement direction if not there yet
-  if actor.movedir < 8 then
+  if AActor.movedir < 8 then
   begin
-    actor.angle := actor.angle and $E0000000;
-    delta := actor.angle - TDelphiRoutines._SHLW(actor.movedir, 29);
+    AActor.angle := AActor.angle and $E0000000;
+    LDelta := AActor.angle - TDelphiRoutines._SHLW(AActor.movedir, 29);
 
-    if delta > 0 then
-      actor.angle := actor.angle - ANG90 div 2
-    else if delta < 0 then
-      actor.angle := actor.angle + ANG90 div 2;
+    if LDelta > 0 then
+      AActor.angle := AActor.angle - ANG90 div 2
+    else if LDelta < 0 then
+      AActor.angle := AActor.angle + ANG90 div 2;
   end;
 
-  if TFriendRoutines.P_BothFriends(actor, actor.target) then
+  if TFriendRoutines.P_BothFriends(AActor, AActor.target) then
   begin
-    if TEnemyBaseRoutines.P_LookForTargets(actor, actor.flags_ex and MF_EX_LOOKALLAROUND <> 0) then
+    if TEnemyBaseRoutines.P_LookForTargets(AActor, AActor.flags_ex and MF_EX_LOOKALLAROUND <> 0) then
       exit; // got a new target
-    if actor.state <> @TInfoRoutines.states[actor.info.spawnstate] then
-      TMobjBaseRoutines.P_SetMobjStateNF(actor, statenum_t(actor.info.spawnstate));
+    if AActor.state <> @TInfoRoutines.states[AActor.info.spawnstate] then
+      TMobjBaseRoutines.P_SetMobjStateNF(AActor, statenum_t(AActor.info.spawnstate));
     exit;
   end;
 
-  if (actor.target = nil) or
-     (actor.target.flags and MF_SHOOTABLE = 0) then
+  if (AActor.target = nil) or // stile-ok: S14 with Assigned() the compiler emits more code
+     (AActor.target.flags and MF_SHOOTABLE = 0) then
   begin
     // look for a new target
-    if TEnemyBaseRoutines.P_LookForTargets(actor, true) then
+    if TEnemyBaseRoutines.P_LookForTargets(AActor, true) then
       exit; // got a new target
 
-    if actor.state <> @TInfoRoutines.states[actor.info.spawnstate] then
-      TMobjBaseRoutines.P_SetMobjStateNF(actor, statenum_t(actor.info.spawnstate));
+    if AActor.state <> @TInfoRoutines.states[AActor.info.spawnstate] then
+      TMobjBaseRoutines.P_SetMobjStateNF(AActor, statenum_t(AActor.info.spawnstate));
     exit;
   end;
 
   // do not attack twice in a row
-  if actor.flags and MF_JUSTATTACKED <> 0 then
+  if AActor.flags and MF_JUSTATTACKED <> 0 then
   begin
-    actor.flags := actor.flags and not MF_JUSTATTACKED;
+    AActor.flags := AActor.flags and not MF_JUSTATTACKED;
     exit;
   end;
 
   // check for melee attack
-  if (actor.info.meleestate <> 0) and TMonsterBaseActions.P_CheckMeleeRange(actor) then
+  if (AActor.info.meleestate <> 0) and TMonsterBaseActions.P_CheckMeleeRange(AActor) then
   begin
-    TMobjSoundRoutines.A_MeleeSound(actor, actor);
-    if actor.state <> @TInfoRoutines.states[actor.info.meleestate] then
-      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(actor.info.meleestate));
+    TMobjSoundRoutines.A_MeleeSound(AActor, AActor);
+    if AActor.state <> @TInfoRoutines.states[AActor.info.meleestate] then
+      TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(AActor.info.meleestate));
     exit;
   end;
 
-  nomissile := false;
+  LNomissile := false;
   // check for missile attack
-  if actor.info.missilestate <> 0 then
+  if AActor.info.missilestate <> 0 then
   begin
-    if (TGameSession.GameSkill < sk_nightmare) and not TGameSession.FastParm and (actor.movecount <> 0) then
-      nomissile := true
-    else if not TMonsterLocalActions.P_CheckMissileRange(actor) then
-      nomissile := true;
-    if not nomissile then
+    if (TGameSession.GameSkill < sk_nightmare) and not TGameSession.FastParm and (AActor.movecount <> 0) then
+      LNomissile := true
+    else if not TMonsterLocalActions.P_CheckMissileRange(AActor) then
+      LNomissile := true;
+    if not LNomissile then
     begin
-      if actor.state <> @TInfoRoutines.states[actor.info.missilestate] then
-        TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(actor.info.missilestate));
-      actor.flags := actor.flags or MF_JUSTATTACKED;
+      if AActor.state <> @TInfoRoutines.states[AActor.info.missilestate] then
+        TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(AActor.info.missilestate));
+      AActor.flags := AActor.flags or MF_JUSTATTACKED;
       exit;
     end;
   end;
 
   // possibly choose another target
   if TGameSession.NetGame and
-    (actor.threshold = 0) and
-    not TSightRoutines.P_CheckSight(actor, actor.target) then
+    (AActor.threshold = 0) and
+    not TSightRoutines.P_CheckSight(AActor, AActor.target) then
   begin
-    if TEnemyBaseRoutines.P_LookForTargets(actor, true) then
+    if TEnemyBaseRoutines.P_LookForTargets(AActor, true) then
       exit;  // got a new target
   end;
 
   // make active sound
-  if (actor.info.activesound <> 0) and (TEngineRandomRoutines.P_Random < 3) then
-    TMobjSoundRoutines.A_ActiveSound(actor, actor);
+  if (AActor.info.activesound <> 0) and (TEngineRandomRoutines.P_Random < 3) then
+    TMobjSoundRoutines.A_ActiveSound(AActor, AActor);
 end;
 
 //==============================================================================
@@ -3153,7 +3153,7 @@ end;
 // TEnemyGameRules.Move
 //
 //==============================================================================
-class function TEnemyGameRules.Move(actor: Pmobj_t): boolean;
+class function TEnemyGameRules.Move(AActor: Pmobj_t): boolean;
 begin
   result := false; // not used: P_Move of p_enemy does the move
 end;
@@ -3163,11 +3163,11 @@ end;
 // TEnemyGameRules.BlurAim
 //
 //==============================================================================
-class procedure TEnemyGameRules.BlurAim(actor: Pmobj_t);
+class procedure TEnemyGameRules.BlurAim(AActor: Pmobj_t);
 begin
-  if actor.target.flags and MF_SHADOW <> 0 then
-    if actor.flags2_ex and MF2_EX_SEEINVISIBLE = 0 then
-      actor.angle := actor.angle + TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 21);
+  if AActor.target.flags and MF_SHADOW <> 0 then
+    if AActor.flags2_ex and MF2_EX_SEEINVISIBLE = 0 then
+      AActor.angle := AActor.angle + TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 21);
 end;
 
 //==============================================================================
@@ -3175,9 +3175,9 @@ end;
 // TEnemyGameRules.UseSpecialLines
 //
 //==============================================================================
-class function TEnemyGameRules.UseSpecialLines(actor: Pmobj_t): boolean;
+class function TEnemyGameRules.UseSpecialLines(AActor: Pmobj_t): boolean;
 begin
-  result := TEnemyMoveSpecials.UseHitLines(actor);
+  result := TEnemyMoveSpecials.UseHitLines(AActor);
 end;
 
 //==============================================================================
@@ -3185,9 +3185,9 @@ end;
 // TEnemyGameRules.ClearFloating
 //
 //==============================================================================
-class procedure TEnemyGameRules.ClearFloating(actor: Pmobj_t);
+class procedure TEnemyGameRules.ClearFloating(AActor: Pmobj_t);
 begin
-  actor.flags := actor.flags and not MF_INFLOAT;
+  AActor.flags := AActor.flags and not MF_INFLOAT;
 end;
 
 //==============================================================================
@@ -3195,7 +3195,7 @@ end;
 // TEnemyGameRules.NoTarget
 //
 //==============================================================================
-class procedure TEnemyGameRules.NoTarget(actor: Pmobj_t);
+class procedure TEnemyGameRules.NoTarget(AActor: Pmobj_t);
 begin
   I_Error('P_NewChaseDir(): called with no target');
 end;
@@ -3205,9 +3205,9 @@ end;
 // TEnemyGameRules.CanBackAway
 //
 //==============================================================================
-class function TEnemyGameRules.CanBackAway(actor: Pmobj_t): boolean;
+class function TEnemyGameRules.CanBackAway(AActor: Pmobj_t): boolean;
 begin
-  result := (actor._type <> Ord(MT_SKULL)) or (TInfoCommonRoutines.Info_GetInheritance(actor.info) <> Ord(MT_SKULL));
+  result := (AActor._type <> Ord(MT_SKULL)) or (TInfoCommonRoutines.Info_GetInheritance(AActor.info) <> Ord(MT_SKULL));
 end;
 
 //==============================================================================
@@ -3215,9 +3215,9 @@ end;
 // TEnemyGameRules.FleesMeleeWeapon
 //
 //==============================================================================
-class function TEnemyGameRules.FleesMeleeWeapon(player: Pplayer_t): boolean;
+class function TEnemyGameRules.FleesMeleeWeapon(APlayer: Pplayer_t): boolean;
 begin
-  result := TItemsState.weaponinfo[Ord(player.readyweapon)].mbf21bits and WPF_FLEEMELEE <> 0;
+  result := TItemsState.weaponinfo[Ord(APlayer.readyweapon)].mbf21bits and WPF_FLEEMELEE <> 0;
 end;
 
 end.

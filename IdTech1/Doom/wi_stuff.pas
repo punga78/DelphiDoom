@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit wi_stuff;
+
+{$I Doom32.inc}
 
 interface
 
@@ -90,7 +90,7 @@ type
     ///   Starts the intermission with the given end of level data: calls the replacement start if installed, otherwise
     ///   initialises the variables, loads the data and starts the stats.
     /// </summary>
-    class procedure WI_Start(wbstartstruct: Pwbstartstruct_t); static;
+    class procedure WI_Start(AWbstartstruct: Pwbstartstruct_t); static;
 
     //==============================================================================
     // WI_ConfigureReplacement
@@ -105,8 +105,8 @@ type
     /// <summary>
     ///   Installs the replacement start, ticker and drawer of the intermission used by the derived games.
     /// </summary>
-    class procedure WI_ConfigureReplacement(const start: wi_replacementstart_t;
-      const ticker, drawer: wi_replacement_t); static;
+    class procedure WI_ConfigureReplacement(const AStart: wi_replacementstart_t;
+      const ATicker, ADrawer: wi_replacement_t); static;
   end;
 
 
@@ -451,17 +451,17 @@ type
   /// </summary>
   TIntermissionLocalRoutines = class sealed
   public
-    class procedure WI_DrawPatch(const x, y: Integer; const p: Ppatch_t); static;
+    class procedure WI_DrawPatch(const AX, AY: Integer; const AP: Ppatch_t); static;
     class procedure WI_SlamBackground; static;
     class procedure WI_DrawLF; static;
     class procedure WI_DrawEL; static;
-    class procedure WI_DrawOnLnode(n: integer; c: Ppatch_tPArray); static;
+    class procedure WI_DrawOnLnode(AN: integer; AC: Ppatch_tPArray); static;
     class procedure WI_InitAnimatedBack; static;
     class procedure WI_UpdateAnimatedBack; static;
     class procedure WI_DrawAnimatedBack; static;
-    class function WI_DrawNum(x, y: integer; n: integer; digits: integer): integer; static;
-    class procedure WI_DrawPercent(x, y: integer; p: integer); static;
-    class procedure WI_DrawTime(x, y: integer; t: integer); static;
+    class function WI_DrawNum(AX, AY: integer; AN: integer; ADigits: integer): integer; static;
+    class procedure WI_DrawPercent(AX, AY: integer; AP: integer); static;
+    class procedure WI_DrawTime(AX, AY: integer; AT: integer); static;
     class procedure WI_End; static;
     class procedure WI_InitNoState; static;
     class procedure WI_UpdateNoState; static;
@@ -469,7 +469,7 @@ type
     class procedure WI_UpdateShowNextLoc; static;
     class procedure WI_DrawShowNextLoc; static;
     class procedure WI_DrawNoState; static;
-    class function WI_FragSum(playernum: integer): integer; static;
+    class function WI_FragSum(APlayernum: integer): integer; static;
     class procedure WI_InitDeathmatchStats; static;
     class procedure WI_UpdateDeathmatchStats; static;
     class procedure WI_DrawDeathmatchStats; static;
@@ -483,7 +483,7 @@ type
     class procedure WI_checkForAccelerate; static;
     class procedure WI_LoadData; static;
     class procedure WI_UnloadData; static;
-    class procedure WI_InitVariables(wbstartstruct: Pwbstartstruct_t); static;
+    class procedure WI_InitVariables(AWbstartstruct: Pwbstartstruct_t); static;
   end;
 
 //==============================================================================
@@ -492,12 +492,12 @@ type
 //  Draws intermission patches, depending on 426x200 or 320x200 background
 //
 //==============================================================================
-class procedure TIntermissionLocalRoutines.WI_DrawPatch(const x, y: Integer; const p: Ppatch_t);
+class procedure TIntermissionLocalRoutines.WI_DrawPatch(const AX, AY: Integer; const AP: Ppatch_t);
 begin
   if TIntermissionData.wide_inter = 426 then
-    TVideoRoutines.V_DrawPatch(x + (426 - 320) div 2, y, SCN_TMP426, p, false)
+    TVideoRoutines.V_DrawPatch(AX + (426 - 320) div 2, AY, SCN_TMP426, AP, false)
   else
-    TVideoRoutines.V_DrawPatch(x, y, SCN_TMP, p, false);
+    TVideoRoutines.V_DrawPatch(AX, AY, SCN_TMP, AP, false);
 end;
 
 //
@@ -513,27 +513,27 @@ end;
 //==============================================================================
 class procedure TIntermissionLocalRoutines.WI_SlamBackground;
 var
-  name: string;
+  LName: string;
 begin
-  if (TGameSession.GameMapInfo <> nil) or (TUMapInfoState.u_mapinfo.mapcount > 0) then
+  if (Assigned(TGameSession.GameMapInfo)) or (TUMapInfoState.u_mapinfo.mapcount > 0) then
   begin
     if (TIntermissionData.state <> StatCount) and (TIntermissionData.enterpic <> '') then
-      name := TIntermissionData.enterpic
+      LName := TIntermissionData.enterpic
     else if TIntermissionData.exitpic <> '' then
-      name := TIntermissionData.exitpic
+      LName := TIntermissionData.exitpic
     // with UMAPINFO it is possible that wbs->epsd > 3
     else if (TGameStatState.gamemode = commercial) or (TIntermissionData.wbs.epsd >= 3) then
-      name := 'INTERPIC'
+      LName := 'INTERPIC'
     else
-      TTextFormatter.Sprintf(name, 'WIMAP%d', [TIntermissionData.wbs.epsd]);
+      TTextFormatter.Sprintf(LName, 'WIMAP%d', [TIntermissionData.wbs.epsd]);
   end
   else
-    name := TIntermissionData.wibackground;
+    LName := TIntermissionData.wibackground;
 
   if TIntermissionData.wide_inter = 426 then
-    TVideoRoutines.V_DrawPatchFullScreenTMP426x200(name)
+    TVideoRoutines.V_DrawPatchFullScreenTMP426x200(LName)
   else
-    TVideoRoutines.V_DrawPatchFullScreenTMP320x200(name);
+    TVideoRoutines.V_DrawPatchFullScreenTMP320x200(LName);
 end;
 
 //==============================================================================
@@ -544,37 +544,37 @@ end;
 //==============================================================================
 class procedure TIntermissionLocalRoutines.WI_DrawLF;
 var
-  y: integer;
-  lpic: Ppatch_t;
+  LY: integer;
+  LLpic: Ppatch_t;
 begin
-  y := WI_TITLEY;
+  LY := WI_TITLEY;
 
   // The level defines a new name but no texture for the name.
-  if (TIntermissionData.wbs.lastmapinfo <> nil) and (TIntermissionData.wbs.lastmapinfo.levelname <> '') and (TIntermissionData.wbs.lastmapinfo.levelpic = '') then
+  if (Assigned(TIntermissionData.wbs.lastmapinfo)) and (TIntermissionData.wbs.lastmapinfo.levelname <> '') and (TIntermissionData.wbs.lastmapinfo.levelpic = '') then
   begin
-    TMenuRoutines.M_WriteText(160 - TMenuRoutines.M_StringWidth(TIntermissionData.wbs.lastmapinfo.levelname), y, TIntermissionData.wbs.lastmapinfo.levelname);
+    TMenuRoutines.M_WriteText(160 - TMenuRoutines.M_StringWidth(TIntermissionData.wbs.lastmapinfo.levelname), LY, TIntermissionData.wbs.lastmapinfo.levelname);
 
-    y := y + (5 * TMenuRoutines.M_StringHeight(TIntermissionData.wbs.lastmapinfo.levelname) div 4);
+    LY := LY + (5 * TMenuRoutines.M_StringHeight(TIntermissionData.wbs.lastmapinfo.levelname) div 4);
   end
-  else if (TIntermissionData.wbs.lastmapinfo <> nil) and (TIntermissionData.wbs.lastmapinfo.levelpic <> '') then
+  else if (Assigned(TIntermissionData.wbs.lastmapinfo)) and (TIntermissionData.wbs.lastmapinfo.levelpic <> '') then
   begin
-    lpic := TWadRoutines.W_CacheLumpName(string(TIntermissionData.wbs.lastmapinfo.levelpic), PU_CACHE);
+    LLpic := TWadRoutines.W_CacheLumpName(string(TIntermissionData.wbs.lastmapinfo.levelpic), PU_CACHE);
 
-    WI_DrawPatch((320 - lpic.width) div 2, y, lpic);
+    WI_DrawPatch((320 - LLpic.width) div 2, LY, LLpic);
 
-    y := y + (5 * lpic.height) div 4;
+    LY := LY + (5 * LLpic.height) div 4;
   end
   else
   // draw <LevelName>
   if TIntermissionData.wbs.last < TIntermissionData.lnamessize then // JVAL: 20170826 Avoid crash when missing levelname patches
   begin
-    WI_DrawPatch((320 - TIntermissionData.lnames[TIntermissionData.wbs.last].width) div 2, y, TIntermissionData.lnames[TIntermissionData.wbs.last]);
-    y := y + (5 * TIntermissionData.lnames[TIntermissionData.wbs.last].height) div 4;
-    if y + TIntermissionData.finished.height > 200 then
-      y := 200 - TIntermissionData.finished.height;
+    WI_DrawPatch((320 - TIntermissionData.lnames[TIntermissionData.wbs.last].width) div 2, LY, TIntermissionData.lnames[TIntermissionData.wbs.last]);
+    LY := LY + (5 * TIntermissionData.lnames[TIntermissionData.wbs.last].height) div 4;
+    if LY + TIntermissionData.finished.height > 200 then
+      LY := 200 - TIntermissionData.finished.height;
   end;
 
-  WI_DrawPatch((320 - TIntermissionData.finished.width) div 2, y, TIntermissionData.finished);
+  WI_DrawPatch((320 - TIntermissionData.finished.width) div 2, LY, TIntermissionData.finished);
 end;
 
 //==============================================================================
@@ -585,38 +585,38 @@ end;
 //==============================================================================
 class procedure TIntermissionLocalRoutines.WI_DrawEL;
 var
-  y: integer;
-  lpic: Ppatch_t;
+  LY: integer;
+  LLpic: Ppatch_t;
 begin
-  y := WI_TITLEY;
+  LY := WI_TITLEY;
 
   // draw "Entering"
-  WI_DrawPatch((320 - TIntermissionData.entering.width) div 2, y, TIntermissionData.entering);
+  WI_DrawPatch((320 - TIntermissionData.entering.width) div 2, LY, TIntermissionData.entering);
 
   // The level defines a new name but no texture for the name
-  if (TIntermissionData.wbs.nextmapinfo <> nil) and (TIntermissionData.wbs.nextmapinfo.levelname <> '') and (TIntermissionData.wbs.nextmapinfo.levelpic = '') then
+  if (Assigned(TIntermissionData.wbs.nextmapinfo)) and (TIntermissionData.wbs.nextmapinfo.levelname <> '') and (TIntermissionData.wbs.nextmapinfo.levelpic = '') then
   begin
-    y := y + (5 * TIntermissionData.entering.height) div 4;
+    LY := LY + (5 * TIntermissionData.entering.height) div 4;
 
-    TMenuRoutines.M_WriteText(160 - TMenuRoutines.M_StringWidth(TIntermissionData.wbs.nextmapinfo.levelname), y, TIntermissionData.wbs.nextmapinfo.levelname);
+    TMenuRoutines.M_WriteText(160 - TMenuRoutines.M_StringWidth(TIntermissionData.wbs.nextmapinfo.levelname), LY, TIntermissionData.wbs.nextmapinfo.levelname);
   end
-  else if (TIntermissionData.wbs.nextmapinfo <> nil) and (TIntermissionData.wbs.nextmapinfo.levelpic <> '') then
+  else if (Assigned(TIntermissionData.wbs.nextmapinfo)) and (TIntermissionData.wbs.nextmapinfo.levelpic <> '') then
   begin
-    lpic := TWadRoutines.W_CacheLumpName(string(TIntermissionData.wbs.nextmapinfo.levelpic), PU_CACHE);
+    LLpic := TWadRoutines.W_CacheLumpName(string(TIntermissionData.wbs.nextmapinfo.levelpic), PU_CACHE);
 
-    y := y + (5 * lpic.height) div 4;
+    LY := LY + (5 * LLpic.height) div 4;
 
-    WI_DrawPatch((320 - lpic.width) div 2, y, lpic);
+    WI_DrawPatch((320 - LLpic.width) div 2, LY, LLpic);
   end
   else
   // draw level
   if TIntermissionData.wbs.next < TIntermissionData.lnamessize then // JVAL: 20170826 Avoid crash when missing levelname patches
   begin
-    y := y + (5 * TIntermissionData.lnames[TIntermissionData.wbs.next].height) div 4;
-    if y + TIntermissionData.lnames[TIntermissionData.wbs.next].height > 200 then
-      y := 200 - TIntermissionData.lnames[TIntermissionData.wbs.next].height;
+    LY := LY + (5 * TIntermissionData.lnames[TIntermissionData.wbs.next].height) div 4;
+    if LY + TIntermissionData.lnames[TIntermissionData.wbs.next].height > 200 then
+      LY := 200 - TIntermissionData.lnames[TIntermissionData.wbs.next].height;
 
-    WI_DrawPatch((320 - TIntermissionData.lnames[TIntermissionData.wbs.next].width) div 2, y, TIntermissionData.lnames[TIntermissionData.wbs.next]);
+    WI_DrawPatch((320 - TIntermissionData.lnames[TIntermissionData.wbs.next].width) div 2, LY, TIntermissionData.lnames[TIntermissionData.wbs.next]);
   end;
 end;
 
@@ -625,38 +625,38 @@ end;
 // WI_DrawOnLnode
 //
 //==============================================================================
-class procedure TIntermissionLocalRoutines.WI_DrawOnLnode(n: integer; c: Ppatch_tPArray);
+class procedure TIntermissionLocalRoutines.WI_DrawOnLnode(AN: integer; AC: Ppatch_tPArray);
 var
-  i: integer;
-  left: integer;
-  top: integer;
-  right: integer;
-  bottom: integer;
-  fits: boolean;
+  LI: integer;
+  LLeft: integer;
+  LTop: integer;
+  LRight: integer;
+  LBottom: integer;
+  LFits: boolean;
 begin
-  fits := false;
+  LFits := false;
 
-  i := 0;
+  LI := 0;
   repeat
-    left := TIntermissionData.lnodes[TIntermissionData.wbs.epsd][n].x - c[i].leftoffset;
-    top := TIntermissionData.lnodes[TIntermissionData.wbs.epsd][n].y - c[i].topoffset;
-    right := left + c[i].width;
-    bottom := top + c[i].height;
+    LLeft := TIntermissionData.lnodes[TIntermissionData.wbs.epsd][AN].x - AC[LI].leftoffset;
+    LTop := TIntermissionData.lnodes[TIntermissionData.wbs.epsd][AN].y - AC[LI].topoffset;
+    LRight := LLeft + AC[LI].width;
+    LBottom := LTop + AC[LI].height;
 
-    if (left >= 0) and
-       (right < 320) and
-       (top >= 0) and
-       (bottom < 200) then
-      fits := true
+    if (LLeft >= 0) and
+       (LRight < 320) and
+       (LTop >= 0) and
+       (LBottom < 200) then
+      LFits := true
     else
-      inc(i);
-  until not ((not fits) and (i <> 2));
+      inc(LI);
+  until not ((not LFits) and (LI <> 2));
 
-  if fits and (i < 2) then
-    WI_DrawPatch(TIntermissionData.lnodes[TIntermissionData.wbs.epsd][n].x, TIntermissionData.lnodes[TIntermissionData.wbs.epsd][n].y, c[i])
+  if LFits and (LI < 2) then
+    WI_DrawPatch(TIntermissionData.lnodes[TIntermissionData.wbs.epsd][AN].x, TIntermissionData.lnodes[TIntermissionData.wbs.epsd][AN].y, AC[LI])
   else
     // DEBUG
-    I_Warning('WI_DrawOnLnode(): Could not place patch on level %d'#13#10, [n + 1]);
+    I_Warning('WI_DrawOnLnode(): Could not place patch on level %d'#13#10, [AN + 1]);
 end;
 
 //==============================================================================
@@ -666,13 +666,13 @@ end;
 //==============================================================================
 class procedure TIntermissionLocalRoutines.WI_InitAnimatedBack;
 var
-  i: integer;
-  a: Pwianim_t;
+  LI: integer;
+  LA: Pwianim_t;
 begin
   if TIntermissionData.exitpic <> '' then
     exit;
 
-  if (TIntermissionData.enterpic <> '') and (TIntermissionData.entering <> nil) then
+  if (TIntermissionData.enterpic <> '') and (Assigned(TIntermissionData.entering)) then
     exit;
 
   if TGameStatState.gamemode = commercial then
@@ -681,20 +681,20 @@ begin
   if TIntermissionData.wbs.epsd > 2 then
     exit;
 
-  for i := 0 to NUMANIMS[TIntermissionData.wbs.epsd] - 1 do
+  for LI := 0 to NUMANIMS[TIntermissionData.wbs.epsd] - 1 do
   begin
-    a := @TIntermissionData.anims[TIntermissionData.wbs.epsd, i];
+    LA := @TIntermissionData.anims[TIntermissionData.wbs.epsd, LI];
 
     // init variables
-    a.ctr := -1;
+    LA.ctr := -1;
 
     // specify the next time to draw it
-    if a._type = ANIM_ALWAYS then
-      a.nexttic := TIntermissionData.bcnt + 1 + (TEngineRandomRoutines.M_Random mod a.period)
-    else if a._type = ANIM_RANDOM then
-      a.nexttic := TIntermissionData.bcnt + 1 + a.data2 + (TEngineRandomRoutines.M_Random mod a.data1)
-    else if a._type = ANIM_LEVEL then
-      a.nexttic := TIntermissionData.bcnt + 1;
+    if LA._type = ANIM_ALWAYS then
+      LA.nexttic := TIntermissionData.bcnt + 1 + (TEngineRandomRoutines.M_Random mod LA.period)
+    else if LA._type = ANIM_RANDOM then
+      LA.nexttic := TIntermissionData.bcnt + 1 + LA.data2 + (TEngineRandomRoutines.M_Random mod LA.data1)
+    else if LA._type = ANIM_LEVEL then
+      LA.nexttic := TIntermissionData.bcnt + 1;
   end;
 end;
 
@@ -705,8 +705,8 @@ end;
 //==============================================================================
 class procedure TIntermissionLocalRoutines.WI_UpdateAnimatedBack;
 var
-  i: integer;
-  a: Pwianim_t;
+  LI: integer;
+  LA: Pwianim_t;
 begin
   if TIntermissionData.exitpic <> '' then
     exit;
@@ -720,41 +720,41 @@ begin
   if TIntermissionData.wbs.epsd > 2 then
     exit;
 
-  for i := 0 to NUMANIMS[TIntermissionData.wbs.epsd] - 1 do
+  for LI := 0 to NUMANIMS[TIntermissionData.wbs.epsd] - 1 do
   begin
-    a := @TIntermissionData.anims[TIntermissionData.wbs.epsd, i];
+    LA := @TIntermissionData.anims[TIntermissionData.wbs.epsd, LI];
 
-    if TIntermissionData.bcnt = a.nexttic then
+    if TIntermissionData.bcnt = LA.nexttic then
     begin
-      case a._type of
+      case LA._type of
         ANIM_ALWAYS:
           begin
-            a.ctr := a.ctr + 1;
-            if a.ctr >= a.nanims then
-              a.ctr := 0;
-            a.nexttic := TIntermissionData.bcnt + a.period;
+            LA.ctr := LA.ctr + 1;
+            if LA.ctr >= LA.nanims then
+              LA.ctr := 0;
+            LA.nexttic := TIntermissionData.bcnt + LA.period;
           end;
         ANIM_RANDOM:
           begin
-            a.ctr := a.ctr + 1;
-            if a.ctr = a.nanims then
+            LA.ctr := LA.ctr + 1;
+            if LA.ctr = LA.nanims then
             begin
-              a.ctr := -1;
-              a.nexttic := TIntermissionData.bcnt + a.data2 + (TEngineRandomRoutines.M_Random mod a.data1);
+              LA.ctr := -1;
+              LA.nexttic := TIntermissionData.bcnt + LA.data2 + (TEngineRandomRoutines.M_Random mod LA.data1);
             end
             else
-              a.nexttic := TIntermissionData.bcnt + a.period;
+              LA.nexttic := TIntermissionData.bcnt + LA.period;
           end;
         ANIM_LEVEL:
           begin
             // gawd-awful hack for level anims
-            if (not ((TIntermissionData.state = StatCount) and (i = 7))) and
-               (TIntermissionData.wbs.next = a.data1) then
+            if (not ((TIntermissionData.state = StatCount) and (LI = 7))) and
+               (TIntermissionData.wbs.next = LA.data1) then
             begin
-              a.ctr := a.ctr + 1;
-              if a.ctr = a.nanims then
-                a.ctr := a.ctr - 1;
-              a.nexttic := TIntermissionData.bcnt + a.period;
+              LA.ctr := LA.ctr + 1;
+              if LA.ctr = LA.nanims then
+                LA.ctr := LA.ctr - 1;
+              LA.nexttic := TIntermissionData.bcnt + LA.period;
             end;
           end;
       end;
@@ -769,8 +769,8 @@ end;
 //==============================================================================
 class procedure TIntermissionLocalRoutines.WI_DrawAnimatedBack;
 var
-  i: integer;
-  a: Pwianim_t;
+  LI: integer;
+  LA: Pwianim_t;
 begin
   if TIntermissionData.exitpic <> '' then
     exit;
@@ -784,12 +784,12 @@ begin
   if TIntermissionData.wbs.epsd > 2 then
     exit;
 
-  for i := 0 to NUMANIMS[TIntermissionData.wbs.epsd] - 1 do
+  for LI := 0 to NUMANIMS[TIntermissionData.wbs.epsd] - 1 do
   begin
-    a := @TIntermissionData.anims[TIntermissionData.wbs.epsd, i];
+    LA := @TIntermissionData.anims[TIntermissionData.wbs.epsd, LI];
 
-    if a.ctr >= 0 then
-      WI_DrawPatch(a.loc.x, a.loc.y, a.p[a.ctr]);
+    if LA.ctr >= 0 then
+      WI_DrawPatch(LA.loc.x, LA.loc.y, LA.p[LA.ctr]);
   end;
 end;
 
@@ -802,61 +802,61 @@ end;
 // Returns new x position.
 //
 //==============================================================================
-class function TIntermissionLocalRoutines.WI_DrawNum(x, y: integer; n: integer; digits: integer): integer;
+class function TIntermissionLocalRoutines.WI_DrawNum(AX, AY: integer; AN: integer; ADigits: integer): integer;
 var
-  fontwidth: integer;
-  neg: boolean;
-  temp: integer;
+  LFontwidth: integer;
+  LNeg: boolean;
+  LTemp: integer;
 begin
-  fontwidth := TIntermissionData.num[0].width;
-  if digits < 0 then
+  LFontwidth := TIntermissionData.num[0].width;
+  if ADigits < 0 then
   begin
-    if n = 0 then
+    if AN = 0 then
       // make variable-length zeros 1 digit long
-      digits := 1
+      ADigits := 1
     else
     begin
       // figure out # of digits in #
-      digits := 0;
-      temp := n;
+      ADigits := 0;
+      LTemp := AN;
 
-      while temp <> 0 do
+      while LTemp <> 0 do
       begin
-        temp := temp div 10;
-        inc(digits);
+        LTemp := LTemp div 10;
+        inc(ADigits);
       end;
 
     end;
   end;
 
-  neg := n < 0;
-  if neg then
-    n := -n;
+  LNeg := AN < 0;
+  if LNeg then
+    AN := -AN;
 
   // if non-number, do not draw it
-  if n = 1994 then
+  if AN = 1994 then
   begin
     result := 0;
     exit;
   end;
 
   // draw the new number
-  while digits > 0 do
+  while ADigits > 0 do
   begin
-    x := x - fontwidth;
-    WI_DrawPatch(x, y, TIntermissionData.num[n mod 10]);
-    n := n div 10;
-    dec(digits);
+    AX := AX - LFontwidth;
+    WI_DrawPatch(AX, AY, TIntermissionData.num[AN mod 10]);
+    AN := AN div 10;
+    dec(ADigits);
   end;
 
   // draw a minus sign if necessary
-  if neg then
+  if LNeg then
   begin
-    x := x - 8;
-    WI_DrawPatch(x, y, TIntermissionData.wiminus);
+    AX := AX - 8;
+    WI_DrawPatch(AX, AY, TIntermissionData.wiminus);
   end;
 
-  result := x;
+  result := AX;
 end;
 
 //==============================================================================
@@ -864,13 +864,13 @@ end;
 // WI_DrawPercent
 //
 //==============================================================================
-class procedure TIntermissionLocalRoutines.WI_DrawPercent(x, y: integer; p: integer);
+class procedure TIntermissionLocalRoutines.WI_DrawPercent(AX, AY: integer; AP: integer);
 begin
-  if p < 0 then
+  if AP < 0 then
     exit;
 
-  WI_DrawPatch(x, y, TIntermissionData.percent);
-  WI_DrawNum(x, y, p, -1);
+  WI_DrawPatch(AX, AY, TIntermissionData.percent);
+  WI_DrawNum(AX, AY, AP, -1);
 end;
 
 //==============================================================================
@@ -880,31 +880,31 @@ end;
 //  or "sucks" message if overflow.
 //
 //==============================================================================
-class procedure TIntermissionLocalRoutines.WI_DrawTime(x, y: integer; t: integer);
+class procedure TIntermissionLocalRoutines.WI_DrawTime(AX, AY: integer; AT: integer);
 var
-  _div: integer;
-  n: integer;
+  L_div: integer;
+  LN: integer;
 begin
-  if t < 0 then
+  if AT < 0 then
     exit;
 
-  if t <= 61 * 59 then
+  if AT <= 61 * 59 then
   begin
-    _div := 1;
+    L_div := 1;
 
     repeat
-      n := (t div _div) mod 60;
-      x := WI_DrawNum(x, y, n, 2) - TIntermissionData.colon.width;
-      _div := _div * 60;
+      LN := (AT div L_div) mod 60;
+      AX := WI_DrawNum(AX, AY, LN, 2) - TIntermissionData.colon.width;
+      L_div := L_div * 60;
 
       // draw
-      if (_div = 60) or (t div _div <> 0) then
-        WI_DrawPatch(x, y, TIntermissionData.colon);
-    until t div _div = 0;
+      if (L_div = 60) or (AT div L_div <> 0) then
+        WI_DrawPatch(AX, AY, TIntermissionData.colon);
+    until AT div L_div = 0;
   end
   else
     // "sucks"
-    WI_DrawPatch(x - TIntermissionData.sucks.width, y, TIntermissionData.sucks);
+    WI_DrawPatch(AX - TIntermissionData.sucks.width, AY, TIntermissionData.sucks);
 end;
 
 //==============================================================================
@@ -965,7 +965,7 @@ end;
 //==============================================================================
 class procedure TIntermissionLocalRoutines.WI_InitShowNextLoc;
 begin
-  if TGameSession.GameMapInfo <> nil then
+  if Assigned(TGameSession.GameMapInfo) then
   begin
     if TGameSession.GameMapInfo.endpic[0] <> '' then
     begin
@@ -1013,10 +1013,10 @@ end;
 //==============================================================================
 class procedure TIntermissionLocalRoutines.WI_DrawShowNextLoc;
 var
-  i: integer;
-  last: integer;
+  LI: integer;
+  LLast: integer;
 begin
-  if (TGameSession.GameMapInfo <> nil) and
+  if (Assigned(TGameSession.GameMapInfo)) and
      (TGameSession.GameMapInfo.endpic <> '') and
      (TGameSession.GameMapInfo.endpic <> '-') then
     exit;
@@ -1042,13 +1042,13 @@ begin
     end;
 
     if TIntermissionData.wbs.last = 8 then
-      last := TIntermissionData.wbs.next - 1
+      LLast := TIntermissionData.wbs.next - 1
     else
-      last := TIntermissionData.wbs.last;
+      LLast := TIntermissionData.wbs.last;
 
     // draw a splat on taken cities.
-    for i := 0 to last do
-      WI_DrawOnLnode(i, @TIntermissionData.splat);
+    for LI := 0 to LLast do
+      WI_DrawOnLnode(LI, @TIntermissionData.splat);
 
     // splat the secret level?
     if TIntermissionData.wbs.didsecret then
@@ -1081,20 +1081,20 @@ end;
 // WI_FragSum
 //
 //==============================================================================
-class function TIntermissionLocalRoutines.WI_FragSum(playernum: integer): integer;
+class function TIntermissionLocalRoutines.WI_FragSum(APlayernum: integer): integer;
 var
-  i: integer;
+  LI: integer;
 begin
   result := 0;
 
-  for i := 0 to MAXPLAYERS - 1 do
+  for LI := 0 to MAXPLAYERS - 1 do
   begin
-    if TGameSession.PlayerInGame[i] and (i <> playernum) then
-      result := result + TIntermissionData.plrs[playernum].frags[i];
+    if TGameSession.PlayerInGame[LI] and (LI <> APlayernum) then
+      result := result + TIntermissionData.plrs[APlayernum].frags[LI];
   end;
 
   // JDC hack - negative frags.
-  result := result - TIntermissionData.plrs[playernum].frags[playernum];
+  result := result - TIntermissionData.plrs[APlayernum].frags[APlayernum];
     // UNUSED if (result < 0)
     //   result = 0;
 end;
@@ -1106,8 +1106,8 @@ end;
 //==============================================================================
 class procedure TIntermissionLocalRoutines.WI_InitDeathmatchStats;
 var
-  i: integer;
-  j: integer;
+  LI: integer;
+  LJ: integer;
 begin
   TIntermissionData.state := StatCount;
   TIntermissionData.acceleratestage := 0;
@@ -1115,15 +1115,15 @@ begin
 
   TIntermissionData.cnt_pause := TICRATE;
 
-  for i := 0 to MAXPLAYERS - 1 do
+  for LI := 0 to MAXPLAYERS - 1 do
   begin
-    if TGameSession.PlayerInGame[i] then
+    if TGameSession.PlayerInGame[LI] then
     begin
-      for j := 0 to MAXPLAYERS - 1 do
-        if TGameSession.PlayerInGame[j] then
-          TIntermissionData.dm_frags[i, j] := 0;
+      for LJ := 0 to MAXPLAYERS - 1 do
+        if TGameSession.PlayerInGame[LJ] then
+          TIntermissionData.dm_frags[LI, LJ] := 0;
 
-      TIntermissionData.dm_totals[i] := 0;
+      TIntermissionData.dm_totals[LI] := 0;
     end;
   end;
 
@@ -1137,9 +1137,9 @@ end;
 //==============================================================================
 class procedure TIntermissionLocalRoutines.WI_UpdateDeathmatchStats;
 var
-  i: integer;
-  j: integer;
-  stillticking: boolean;
+  LI: integer;
+  LJ: integer;
+  LStillticking: boolean;
 begin
   WI_UpdateAnimatedBack;
 
@@ -1147,15 +1147,15 @@ begin
   begin
     TIntermissionData.acceleratestage := 0;
 
-    for i := 0 to MAXPLAYERS - 1 do
+    for LI := 0 to MAXPLAYERS - 1 do
     begin
-      if TGameSession.PlayerInGame[i] then
+      if TGameSession.PlayerInGame[LI] then
       begin
-        for j := 0 to MAXPLAYERS - 1 do
-          if TGameSession.PlayerInGame[j] then
-            TIntermissionData.dm_frags[i, j] := TIntermissionData.plrs[i].frags[j];
+        for LJ := 0 to MAXPLAYERS - 1 do
+          if TGameSession.PlayerInGame[LJ] then
+            TIntermissionData.dm_frags[LI, LJ] := TIntermissionData.plrs[LI].frags[LJ];
 
-        TIntermissionData.dm_totals[i] := WI_FragSum(i);
+        TIntermissionData.dm_totals[LI] := WI_FragSum(LI);
       end;
     end;
 
@@ -1168,37 +1168,37 @@ begin
     if TIntermissionData.bcnt and 3 = 0 then
       TSoundRoutines.S_StartSound(nil, Ord(sfx_pistol));
 
-    stillticking := false;
+    LStillticking := false;
 
-    for i := 0 to MAXPLAYERS - 1 do
+    for LI := 0 to MAXPLAYERS - 1 do
     begin
-      if TGameSession.PlayerInGame[i] then
+      if TGameSession.PlayerInGame[LI] then
       begin
-        for j := 0 to MAXPLAYERS - 1 do
+        for LJ := 0 to MAXPLAYERS - 1 do
         begin
-          if TGameSession.PlayerInGame[j] and (TIntermissionData.dm_frags[i, j] <> TIntermissionData.plrs[i].frags[j]) then
+          if TGameSession.PlayerInGame[LJ] and (TIntermissionData.dm_frags[LI, LJ] <> TIntermissionData.plrs[LI].frags[LJ]) then
           begin
-            if TIntermissionData.plrs[i].frags[j] < 0 then
-              TIntermissionData.dm_frags[i, j] := TIntermissionData.dm_frags[i, j] - 1
+            if TIntermissionData.plrs[LI].frags[LJ] < 0 then
+              TIntermissionData.dm_frags[LI, LJ] := TIntermissionData.dm_frags[LI, LJ] - 1
             else
-              TIntermissionData.dm_frags[i, j] := TIntermissionData.dm_frags[i, j] + 1;
+              TIntermissionData.dm_frags[LI, LJ] := TIntermissionData.dm_frags[LI, LJ] + 1;
 
-            if TIntermissionData.dm_frags[i, j] > 99 then
-              TIntermissionData.dm_frags[i, j] := 99
-            else if TIntermissionData.dm_frags[i, j] < -99 then
-              TIntermissionData.dm_frags[i, j] := -99;
-            stillticking := true;
+            if TIntermissionData.dm_frags[LI, LJ] > 99 then
+              TIntermissionData.dm_frags[LI, LJ] := 99
+            else if TIntermissionData.dm_frags[LI, LJ] < -99 then
+              TIntermissionData.dm_frags[LI, LJ] := -99;
+            LStillticking := true;
           end;
         end;
-        TIntermissionData.dm_totals[i] := WI_FragSum(i);
+        TIntermissionData.dm_totals[LI] := WI_FragSum(LI);
 
-        if TIntermissionData.dm_totals[i] > 99 then
-          TIntermissionData.dm_totals[i] := 99
-        else if TIntermissionData.dm_totals[i] < -99 then
-          TIntermissionData.dm_totals[i] := -99;
+        if TIntermissionData.dm_totals[LI] > 99 then
+          TIntermissionData.dm_totals[LI] := 99
+        else if TIntermissionData.dm_totals[LI] < -99 then
+          TIntermissionData.dm_totals[LI] := -99;
       end;
     end;
-    if not stillticking then
+    if not LStillticking then
     begin
       TSoundRoutines.S_StartSound(nil, Ord(sfx_barexp));
       inc(TIntermissionData.dm_state);
@@ -1234,11 +1234,11 @@ end;
 //==============================================================================
 class procedure TIntermissionLocalRoutines.WI_DrawDeathmatchStats;
 var
-  i: integer;
-  j: integer;
-  x: integer;
-  y: integer;
-  w: integer;
+  LI: integer;
+  LJ: integer;
+  LX: integer;
+  LY: integer;
+  LW: integer;
 begin
 
   WI_DrawLF;
@@ -1250,20 +1250,20 @@ begin
   WI_DrawPatch(DM_VICTIMSX, DM_VICTIMSY, TIntermissionData.victims);
 
   // draw P?
-  x := DM_MATRIXX + DM_SPACINGX;
-  y := DM_MATRIXY;
+  LX := DM_MATRIXX + DM_SPACINGX;
+  LY := DM_MATRIXY;
 
-  for i := 0 to MAXPLAYERS - 1 do
+  for LI := 0 to MAXPLAYERS - 1 do
   begin
-    if TGameSession.PlayerInGame[i] then
+    if TGameSession.PlayerInGame[LI] then
     begin
-      WI_DrawPatch(x - TIntermissionData.p[i].width div 2, DM_MATRIXY - WI_SPACINGY, TIntermissionData.p[i]);
-      WI_DrawPatch(DM_MATRIXX - TIntermissionData.p[i].width div 2, y, TIntermissionData.p[i]);
+      WI_DrawPatch(LX - TIntermissionData.p[LI].width div 2, DM_MATRIXY - WI_SPACINGY, TIntermissionData.p[LI]);
+      WI_DrawPatch(DM_MATRIXX - TIntermissionData.p[LI].width div 2, LY, TIntermissionData.p[LI]);
 
-      if i = TIntermissionData.me then
+      if LI = TIntermissionData.me then
       begin
-        WI_DrawPatch(x - TIntermissionData.p[i].width div 2, DM_MATRIXY - WI_SPACINGY, TIntermissionData.bstar);
-        WI_DrawPatch(DM_MATRIXX - TIntermissionData.p[i].width div 2, y, TIntermissionData.star);
+        WI_DrawPatch(LX - TIntermissionData.p[LI].width div 2, DM_MATRIXY - WI_SPACINGY, TIntermissionData.bstar);
+        WI_DrawPatch(DM_MATRIXX - TIntermissionData.p[LI].width div 2, LY, TIntermissionData.star);
       end;
     end
     else
@@ -1273,29 +1273,29 @@ begin
       // V_DrawPatch(DM_MATRIXX-SHORT(bp[i]->width)/2,
       //   y, FB, bp[i]);
     end;
-    x := x + DM_SPACINGX;
-    y := y + WI_SPACINGY;
+    LX := LX + DM_SPACINGX;
+    LY := LY + WI_SPACINGY;
   end;
 
   // draw stats
-  y := DM_MATRIXY + 10;
-  w := TIntermissionData.num[0].width;
+  LY := DM_MATRIXY + 10;
+  LW := TIntermissionData.num[0].width;
 
-  for i := 0 to MAXPLAYERS - 1 do
+  for LI := 0 to MAXPLAYERS - 1 do
   begin
-    x := DM_MATRIXX + DM_SPACINGX;
+    LX := DM_MATRIXX + DM_SPACINGX;
 
-    if TGameSession.PlayerInGame[i] then
+    if TGameSession.PlayerInGame[LI] then
     begin
-      for j := 0 to MAXPLAYERS - 1 do
+      for LJ := 0 to MAXPLAYERS - 1 do
       begin
-        if TGameSession.PlayerInGame[j] then
-          WI_DrawNum(x + w, y, TIntermissionData.dm_frags[i, j], 2);
-        x := x + DM_SPACINGX;
+        if TGameSession.PlayerInGame[LJ] then
+          WI_DrawNum(LX + LW, LY, TIntermissionData.dm_frags[LI, LJ], 2);
+        LX := LX + DM_SPACINGX;
       end;
-      WI_DrawNum(DM_TOTALSX + w, y, TIntermissionData.dm_totals[i], 2);
+      WI_DrawNum(DM_TOTALSX + LW, LY, TIntermissionData.dm_totals[LI], 2);
     end;
-    y := y + WI_SPACINGY;
+    LY := LY + WI_SPACINGY;
   end;
 end;
 
@@ -1316,7 +1316,7 @@ end;
 //==============================================================================
 class procedure TIntermissionLocalRoutines.WI_InitNetgameStats;
 var
-  i: integer;
+  LI: integer;
 begin
   TIntermissionData.state := StatCount;
   TIntermissionData.acceleratestage := 0;
@@ -1324,17 +1324,17 @@ begin
 
   TIntermissionData.cnt_pause := TICRATE;
 
-  for i := 0 to MAXPLAYERS - 1 do
+  for LI := 0 to MAXPLAYERS - 1 do
   begin
-    if not TGameSession.PlayerInGame[i] then
+    if not TGameSession.PlayerInGame[LI] then
       continue;
 
-    TIntermissionData.cnt_kills[i] := 0;
-    TIntermissionData.cnt_items[i] := 0;
-    TIntermissionData.cnt_secret[i] := 0;
-    TIntermissionData.cnt_frags[i] := 0;
+    TIntermissionData.cnt_kills[LI] := 0;
+    TIntermissionData.cnt_items[LI] := 0;
+    TIntermissionData.cnt_secret[LI] := 0;
+    TIntermissionData.cnt_frags[LI] := 0;
 
-    TIntermissionData.dofrags := TIntermissionData.dofrags + WI_FragSum(i);
+    TIntermissionData.dofrags := TIntermissionData.dofrags + WI_FragSum(LI);
   end;
 
   TIntermissionData.dofrags := TDelphiRoutines.intval(TIntermissionData.dofrags <> 0);
@@ -1349,9 +1349,9 @@ end;
 //==============================================================================
 class procedure TIntermissionLocalRoutines.WI_UpdateNetgameStats;
 var
-  i: integer;
-  fsum: integer;
-  stillticking: boolean;
+  LI: integer;
+  LFsum: integer;
+  LStillticking: boolean;
 begin
   WI_UpdateAnimatedBack;
 
@@ -1359,17 +1359,17 @@ begin
   begin
     TIntermissionData.acceleratestage := 0;
 
-    for i := 0 to MAXPLAYERS - 1 do
+    for LI := 0 to MAXPLAYERS - 1 do
     begin
-      if not TGameSession.PlayerInGame[i] then
+      if not TGameSession.PlayerInGame[LI] then
         continue;
 
-      TIntermissionData.cnt_kills[i] := (TIntermissionData.plrs[i].skills * 100) div TIntermissionData.wbs.maxkills;
-      TIntermissionData.cnt_items[i] := (TIntermissionData.plrs[i].sitems * 100) div TIntermissionData.wbs.maxitems;
-      TIntermissionData.cnt_secret[i] := (TIntermissionData.plrs[i].ssecret * 100) div TIntermissionData.wbs.maxsecret;
+      TIntermissionData.cnt_kills[LI] := (TIntermissionData.plrs[LI].skills * 100) div TIntermissionData.wbs.maxkills;
+      TIntermissionData.cnt_items[LI] := (TIntermissionData.plrs[LI].sitems * 100) div TIntermissionData.wbs.maxitems;
+      TIntermissionData.cnt_secret[LI] := (TIntermissionData.plrs[LI].ssecret * 100) div TIntermissionData.wbs.maxsecret;
 
       if TIntermissionData.dofrags <> 0 then
-        TIntermissionData.cnt_frags[i] := WI_FragSum(i);
+        TIntermissionData.cnt_frags[LI] := WI_FragSum(LI);
     end;
     TSoundRoutines.S_StartSound(nil, Ord(sfx_barexp));
     TIntermissionData.ng_state := 10;
@@ -1380,22 +1380,22 @@ begin
     if TIntermissionData.bcnt and 3 = 0 then
       TSoundRoutines.S_StartSound(nil, Ord(sfx_pistol));
 
-    stillticking := false;
+    LStillticking := false;
 
-    for i := 0 to MAXPLAYERS - 1 do
+    for LI := 0 to MAXPLAYERS - 1 do
     begin
-      if not TGameSession.PlayerInGame[i] then
+      if not TGameSession.PlayerInGame[LI] then
         continue;
 
-      TIntermissionData.cnt_kills[i] := TIntermissionData.cnt_kills[i] + 2;
+      TIntermissionData.cnt_kills[LI] := TIntermissionData.cnt_kills[LI] + 2;
 
-      if TIntermissionData.cnt_kills[i] >= (TIntermissionData.plrs[i].skills * 100) div TIntermissionData.wbs.maxkills then
-        TIntermissionData.cnt_kills[i] := (TIntermissionData.plrs[i].skills * 100) div TIntermissionData.wbs.maxkills
+      if TIntermissionData.cnt_kills[LI] >= (TIntermissionData.plrs[LI].skills * 100) div TIntermissionData.wbs.maxkills then
+        TIntermissionData.cnt_kills[LI] := (TIntermissionData.plrs[LI].skills * 100) div TIntermissionData.wbs.maxkills
       else
-        stillticking := true;
+        LStillticking := true;
     end;
 
-    if not stillticking then
+    if not LStillticking then
     begin
       TSoundRoutines.S_StartSound(nil, Ord(sfx_barexp));
       inc(TIntermissionData.ng_state);
@@ -1406,20 +1406,20 @@ begin
     if TIntermissionData.bcnt and 3 = 0 then
       TSoundRoutines.S_StartSound(nil, Ord(sfx_pistol));
 
-    stillticking := false;
+    LStillticking := false;
 
-    for i := 0 to MAXPLAYERS - 1 do
+    for LI := 0 to MAXPLAYERS - 1 do
     begin
-      if not TGameSession.PlayerInGame[i] then
+      if not TGameSession.PlayerInGame[LI] then
         continue;
 
-      TIntermissionData.cnt_items[i] := TIntermissionData.cnt_items[i] + 2;
-      if TIntermissionData.cnt_items[i] >= (TIntermissionData.plrs[i].sitems * 100) div TIntermissionData.wbs.maxitems then
-        TIntermissionData.cnt_items[i] := (TIntermissionData.plrs[i].sitems * 100) div TIntermissionData.wbs.maxitems
+      TIntermissionData.cnt_items[LI] := TIntermissionData.cnt_items[LI] + 2;
+      if TIntermissionData.cnt_items[LI] >= (TIntermissionData.plrs[LI].sitems * 100) div TIntermissionData.wbs.maxitems then
+        TIntermissionData.cnt_items[LI] := (TIntermissionData.plrs[LI].sitems * 100) div TIntermissionData.wbs.maxitems
       else
-        stillticking := true;
+        LStillticking := true;
     end;
-    if not stillticking then
+    if not LStillticking then
     begin
       TSoundRoutines.S_StartSound(nil, Ord(sfx_barexp));
       inc(TIntermissionData.ng_state);
@@ -1430,21 +1430,21 @@ begin
     if TIntermissionData.bcnt and 3 = 0 then
       TSoundRoutines.S_StartSound(nil, Ord(sfx_pistol));
 
-    stillticking := false;
+    LStillticking := false;
 
-    for i := 0 to MAXPLAYERS - 1 do
+    for LI := 0 to MAXPLAYERS - 1 do
     begin
-      if not TGameSession.PlayerInGame[i] then
+      if not TGameSession.PlayerInGame[LI] then
         continue;
 
-      TIntermissionData.cnt_secret[i] := TIntermissionData.cnt_secret[i] + 2;
+      TIntermissionData.cnt_secret[LI] := TIntermissionData.cnt_secret[LI] + 2;
 
-      if TIntermissionData.cnt_secret[i] >= (TIntermissionData.plrs[i].ssecret * 100) div TIntermissionData.wbs.maxsecret then
-        TIntermissionData.cnt_secret[i] := (TIntermissionData.plrs[i].ssecret * 100) div TIntermissionData.wbs.maxsecret
+      if TIntermissionData.cnt_secret[LI] >= (TIntermissionData.plrs[LI].ssecret * 100) div TIntermissionData.wbs.maxsecret then
+        TIntermissionData.cnt_secret[LI] := (TIntermissionData.plrs[LI].ssecret * 100) div TIntermissionData.wbs.maxsecret
       else
-        stillticking := true;
+        LStillticking := true;
     end;
-    if not stillticking then
+    if not LStillticking then
     begin
       TSoundRoutines.S_StartSound(nil, Ord(sfx_barexp));
       TIntermissionData.ng_state := TIntermissionData.ng_state + 1 + 2 * TDelphiRoutines.intval(TIntermissionData.dofrags <> 0);
@@ -1455,22 +1455,22 @@ begin
     if TIntermissionData.bcnt and 3 = 0 then
       TSoundRoutines.S_StartSound(nil, Ord(sfx_pistol));
 
-    stillticking := false;
+    LStillticking := false;
 
-    for i := 0 to MAXPLAYERS - 1 do
+    for LI := 0 to MAXPLAYERS - 1 do
     begin
-      if not TGameSession.PlayerInGame[i] then
+      if not TGameSession.PlayerInGame[LI] then
         continue;
 
-      TIntermissionData.cnt_frags[i] := TIntermissionData.cnt_frags[i] + 1;
+      TIntermissionData.cnt_frags[LI] := TIntermissionData.cnt_frags[LI] + 1;
 
-      fsum := WI_FragSum(i);
-      if TIntermissionData.cnt_frags[i] >= fsum then
-        TIntermissionData.cnt_frags[i] := fsum
+      LFsum := WI_FragSum(LI);
+      if TIntermissionData.cnt_frags[LI] >= LFsum then
+        TIntermissionData.cnt_frags[LI] := LFsum
       else
-        stillticking := true;
+        LStillticking := true;
     end;
-    if not stillticking then
+    if not LStillticking then
     begin
       TSoundRoutines.S_StartSound(nil, Ord(sfx_pldeth));
       inc(TIntermissionData.ng_state);
@@ -1505,12 +1505,12 @@ end;
 //==============================================================================
 class procedure TIntermissionLocalRoutines.WI_DrawNetgameStats;
 var
-  i: integer;
-  x: integer;
-  y: integer;
-  pwidth: integer;
+  LI: integer;
+  LX: integer;
+  LY: integer;
+  LPwidth: integer;
 begin
-  pwidth := TIntermissionData.percent.width;
+  LPwidth := TIntermissionData.percent.width;
 
   WI_DrawLF;
 
@@ -1525,31 +1525,31 @@ begin
     WI_DrawPatch(NG_STATSX + 4 * NG_SPACINGX - TIntermissionData.frags.width, NG_STATSY, TIntermissionData.frags);
 
   // draw stats
-  y := NG_STATSY + TIntermissionData.kills.height;
+  LY := NG_STATSY + TIntermissionData.kills.height;
 
-  for i := 0 to MAXPLAYERS - 1 do
+  for LI := 0 to MAXPLAYERS - 1 do
   begin
-    if not TGameSession.PlayerInGame[i] then
+    if not TGameSession.PlayerInGame[LI] then
       continue;
 
-    x := NG_STATSX;
-    WI_DrawPatch(x - TIntermissionData.p[i].width, y, TIntermissionData.p[i]);
+    LX := NG_STATSX;
+    WI_DrawPatch(LX - TIntermissionData.p[LI].width, LY, TIntermissionData.p[LI]);
 
-    if i = TIntermissionData.me then
-      WI_DrawPatch(x - TIntermissionData.p[i].width, y, TIntermissionData.star);
+    if LI = TIntermissionData.me then
+      WI_DrawPatch(LX - TIntermissionData.p[LI].width, LY, TIntermissionData.star);
 
-    x := x + NG_SPACINGX;
-    WI_DrawPercent(x - pwidth, y + 10, TIntermissionData.cnt_kills[i]);
-    x := x + NG_SPACINGX;
-    WI_DrawPercent(x - pwidth, y + 10, TIntermissionData.cnt_items[i]);
-    x := x + NG_SPACINGX;
-    WI_DrawPercent(x - pwidth, y + 10, TIntermissionData.cnt_secret[i]);
-    x := x + NG_SPACINGX;
+    LX := LX + NG_SPACINGX;
+    WI_DrawPercent(LX - LPwidth, LY + 10, TIntermissionData.cnt_kills[LI]);
+    LX := LX + NG_SPACINGX;
+    WI_DrawPercent(LX - LPwidth, LY + 10, TIntermissionData.cnt_items[LI]);
+    LX := LX + NG_SPACINGX;
+    WI_DrawPercent(LX - LPwidth, LY + 10, TIntermissionData.cnt_secret[LI]);
+    LX := LX + NG_SPACINGX;
 
     if TIntermissionData.dofrags <> 0 then
-      WI_DrawNum(x, y + 10, TIntermissionData.cnt_frags[i], -1);
+      WI_DrawNum(LX, LY + 10, TIntermissionData.cnt_frags[LI], -1);
 
-    y := y + WI_SPACINGY;
+    LY := LY + WI_SPACINGY;
   end;
 end;
 
@@ -1690,20 +1690,20 @@ end;
 class procedure TIntermissionLocalRoutines.WI_DrawStats;
 var
   // line height
-  lh: integer;
+  LLh: integer;
 begin
-  lh := (3 * TIntermissionData.num[0].height) div 2;
+  LLh := (3 * TIntermissionData.num[0].height) div 2;
 
   WI_DrawLF;
 
   WI_DrawPatch(SP_STATSX, SP_STATSY, TIntermissionData.kills);
   WI_DrawPercent(320 - SP_STATSX, SP_STATSY, TIntermissionData.cnt_kills[0]);
 
-  WI_DrawPatch(SP_STATSX, SP_STATSY + lh, TIntermissionData.items);
-  WI_DrawPercent(320 - SP_STATSX, SP_STATSY + lh, TIntermissionData.cnt_items[0]);
+  WI_DrawPatch(SP_STATSX, SP_STATSY + LLh, TIntermissionData.items);
+  WI_DrawPercent(320 - SP_STATSX, SP_STATSY + LLh, TIntermissionData.cnt_items[0]);
 
-  WI_DrawPatch(SP_STATSX, SP_STATSY + 2 * lh, TIntermissionData.sp_secret);
-  WI_DrawPercent(320 - SP_STATSX, SP_STATSY + 2 * lh, TIntermissionData.cnt_secret[0]);
+  WI_DrawPatch(SP_STATSX, SP_STATSY + 2 * LLh, TIntermissionData.sp_secret);
+  WI_DrawPercent(320 - SP_STATSX, SP_STATSY + 2 * LLh, TIntermissionData.cnt_secret[0]);
 
   WI_DrawPatch(SP_TIMEX, SP_TIMEY, TIntermissionData.time);
   WI_DrawTime(160 - SP_TIMEX, SP_TIMEY, TIntermissionData.cnt_time);
@@ -1722,34 +1722,34 @@ end;
 //==============================================================================
 class procedure TIntermissionLocalRoutines.WI_checkForAccelerate;
 var
-  i: integer;
-  player: Pplayer_t;
+  LI: integer;
+  LPlayer: Pplayer_t;
 begin
   // check for button presses to skip delays
-  for i := 0 to MAXPLAYERS - 1 do
+  for LI := 0 to MAXPLAYERS - 1 do
   begin
-    player := @TGameSession.Players[i];
+    LPlayer := @TGameSession.Players[LI];
 
-    if TGameSession.PlayerInGame[i] then
+    if TGameSession.PlayerInGame[LI] then
     begin
 
-      if player.cmd.buttons and BT_ATTACK <> 0 then
+      if LPlayer.cmd.buttons and BT_ATTACK <> 0 then
       begin
-        if not player.attackdown then
+        if not LPlayer.attackdown then
           TIntermissionData.acceleratestage := 1;
-        player.attackdown := true;
+        LPlayer.attackdown := true;
       end
       else
-        player.attackdown := false;
+        LPlayer.attackdown := false;
 
-      if player.cmd.buttons and BT_USE <> 0 then
+      if LPlayer.cmd.buttons and BT_USE <> 0 then
       begin
-        if not player.usedown then
+        if not LPlayer.usedown then
           TIntermissionData.acceleratestage := 1;
-        player.usedown := true;
+        LPlayer.usedown := true;
       end
       else
-        player.usedown := false;
+        LPlayer.usedown := false;
     end;
   end;
 end;
@@ -1812,11 +1812,11 @@ end;
 //==============================================================================
 class procedure TIntermissionLocalRoutines.WI_LoadData;
 var
-  i: integer;
-  j: integer;
-  a: Pwianim_t;
-  name: string;
-  ptc: Ppatch_t;
+  LI: integer;
+  LJ: integer;
+  LA: Pwianim_t;
+  LName: string;
+  LPtc: Ppatch_t;
 begin
   if TIntermissionData.wi_loaded then
     exit;
@@ -1830,9 +1830,9 @@ begin
     if TIntermissionData.wbs.epsd = 3 then
       TIntermissionData.wibackground := 'INTERPIC';
 
-  ptc := TWadRoutines.W_CacheLumpName(TIntermissionData.wibackground, PU_STATIC);
-  TIntermissionData.wide_inter := ptc.width;
-  TZoneRoutines.Z_ChangeTag(ptc, PU_CACHE);
+  LPtc := TWadRoutines.W_CacheLumpName(TIntermissionData.wibackground, PU_STATIC);
+  TIntermissionData.wide_inter := LPtc.width;
+  TZoneRoutines.Z_ChangeTag(LPtc, PU_CACHE);
 
   if TGameStatState.gamemode = commercial then
   begin
@@ -1841,10 +1841,10 @@ begin
     TIntermissionData.lnames :=
       Ppatch_tPArray(
         TZoneRoutines.Z_Malloc(SizeOf(Ppatch_t) * TIntermissionData.NUMCMAPS, PU_STATIC, nil));
-    for i := 0 to TIntermissionData.NUMCMAPS - 1 do
+    for LI := 0 to TIntermissionData.NUMCMAPS - 1 do
     begin
-      name := 'CWILV' + TDelphiRoutines.IntToStrZfill(2, i); // JVAL: was sprintf(name, 'CWILV%2.2d', i);
-      TIntermissionData.lnames[i] := TWadRoutines.W_CacheLumpName(name, PU_STATIC);
+      LName := 'CWILV' + TDelphiRoutines.IntToStrZfill(2, LI); // JVAL: was sprintf(name, 'CWILV%2.2d', i);
+      TIntermissionData.lnames[LI] := TWadRoutines.W_CacheLumpName(LName, PU_STATIC);
     end;
   end
   else
@@ -1853,10 +1853,10 @@ begin
     TIntermissionData.lnames :=
       Ppatch_tPArray(
         TZoneRoutines.Z_Malloc(SizeOf(Ppatch_t) * NUMMAPS, PU_STATIC, nil));
-    for i := 0 to NUMMAPS - 1 do
+    for LI := 0 to NUMMAPS - 1 do
     begin
-      TTextFormatter.Sprintf(name, 'WILV%d%d', [TIntermissionData.wbs.epsd, i]);
-      TIntermissionData.lnames[i] := TWadRoutines.W_CacheLumpName(name, PU_STATIC);
+      TTextFormatter.Sprintf(LName, 'WILV%d%d', [TIntermissionData.wbs.epsd, LI]);
+      TIntermissionData.lnames[LI] := TWadRoutines.W_CacheLumpName(LName, PU_STATIC);
     end;
 
     // you are here
@@ -1870,22 +1870,22 @@ begin
 
     if TIntermissionData.wbs.epsd < 3 then
     begin
-      for j := 0 to NUMANIMS[TIntermissionData.wbs.epsd] - 1 do
+      for LJ := 0 to NUMANIMS[TIntermissionData.wbs.epsd] - 1 do
       begin
-        a := @TIntermissionData.anims[TIntermissionData.wbs.epsd, j];
-        for i := 0 to a.nanims - 1 do
+        LA := @TIntermissionData.anims[TIntermissionData.wbs.epsd, LJ];
+        for LI := 0 to LA.nanims - 1 do
         begin
           // MONDO HACK!
-          if (TIntermissionData.wbs.epsd <> 1) or (j <> 8) then
+          if (TIntermissionData.wbs.epsd <> 1) or (LJ <> 8) then
           begin
             // animations
-            TTextFormatter.Sprintf(name, 'WIA%d%.2d%.2d', [TIntermissionData.wbs.epsd, j, i]); // JVAL ????
-            a.p[i] := TWadRoutines.W_CacheLumpName(name, PU_STATIC);
+            TTextFormatter.Sprintf(LName, 'WIA%d%.2d%.2d', [TIntermissionData.wbs.epsd, LJ, LI]); // JVAL ????
+            LA.p[LI] := TWadRoutines.W_CacheLumpName(LName, PU_STATIC);
           end
           else
           begin
           // HACK ALERT!
-            a.p[i] := TIntermissionData.anims[1, 4].p[i];
+            LA.p[LI] := TIntermissionData.anims[1, 4].p[LI];
           end;
         end;
       end;
@@ -1898,11 +1898,11 @@ begin
   else
     TIntermissionData.wiminus := TWadRoutines.W_CacheLumpName('WIMINUS', PU_STATIC);
 
-  for i := 0 to 9 do
+  for LI := 0 to 9 do
   begin
     // numbers 0-9
-    TTextFormatter.Sprintf(name, 'WINUM%d', [i]);
-    TIntermissionData.num[i] := TWadRoutines.W_CacheLumpName(name, PU_STATIC);
+    TTextFormatter.Sprintf(LName, 'WINUM%d', [LI]);
+    TIntermissionData.num[LI] := TWadRoutines.W_CacheLumpName(LName, PU_STATIC);
   end;
 
   // percent sign
@@ -1965,15 +1965,15 @@ begin
   // dead face
   TIntermissionData.bstar := TWadRoutines.W_CacheLumpName('STFDEAD0', PU_STATIC);
 
-  for i := 0 to MAXPLAYERS - 1 do
+  for LI := 0 to MAXPLAYERS - 1 do
   begin
     // "1,2,3,4"
-    TTextFormatter.Sprintf(name, 'STPB%d', [i]);
-    TIntermissionData.p[i] := TWadRoutines.W_CacheLumpName(name, PU_STATIC);
+    TTextFormatter.Sprintf(LName, 'STPB%d', [LI]);
+    TIntermissionData.p[LI] := TWadRoutines.W_CacheLumpName(LName, PU_STATIC);
 
     // "1,2,3,4"
-    TTextFormatter.Sprintf(name, 'WIBP%d', [i + 1]);
-    TIntermissionData.bp[i] := TWadRoutines.W_CacheLumpName(name, PU_STATIC);
+    TTextFormatter.Sprintf(LName, 'WIBP%d', [LI + 1]);
+    TIntermissionData.bp[LI] := TWadRoutines.W_CacheLumpName(LName, PU_STATIC);
   end;
 
   TIntermissionData.wi_loaded := true;
@@ -1986,18 +1986,18 @@ end;
 //==============================================================================
 class procedure TIntermissionLocalRoutines.WI_UnloadData;
 var
-  i: integer;
-  j: integer;
+  LI: integer;
+  LJ: integer;
 begin
   TZoneRoutines.Z_ChangeTag(TIntermissionData.wiminus, PU_CACHE);
 
-  for i := 0 to 9 do
-    TZoneRoutines.Z_ChangeTag(TIntermissionData.num[i], PU_CACHE);
+  for LI := 0 to 9 do
+    TZoneRoutines.Z_ChangeTag(TIntermissionData.num[LI], PU_CACHE);
 
   if TGameStatState.gamemode = commercial then
   begin
-    for i := 0 to TIntermissionData.NUMCMAPS - 1 do
-      TZoneRoutines.Z_ChangeTag(TIntermissionData.lnames[i], PU_CACHE);
+    for LI := 0 to TIntermissionData.NUMCMAPS - 1 do
+      TZoneRoutines.Z_ChangeTag(TIntermissionData.lnames[LI], PU_CACHE);
   end
   else
   begin
@@ -2006,16 +2006,16 @@ begin
 
     TZoneRoutines.Z_ChangeTag(TIntermissionData.splat, PU_CACHE);
 
-    for i := 0 to NUMMAPS - 1 do
-      TZoneRoutines.Z_ChangeTag(TIntermissionData.lnames[i], PU_CACHE);
+    for LI := 0 to NUMMAPS - 1 do
+      TZoneRoutines.Z_ChangeTag(TIntermissionData.lnames[LI], PU_CACHE);
 
     if TIntermissionData.wbs.epsd < 3 then
     begin
-      for j := 0 to NUMANIMS[TIntermissionData.wbs.epsd] - 1 do
+      for LJ := 0 to NUMANIMS[TIntermissionData.wbs.epsd] - 1 do
       begin
-        if (TIntermissionData.wbs.epsd <> 1) or (j <> 8) then
-          for i := 0 to TIntermissionData.anims[TIntermissionData.wbs.epsd, j].nanims - 1 do
-            TZoneRoutines.Z_ChangeTag(TIntermissionData.anims[TIntermissionData.wbs.epsd, j].p[i], PU_CACHE);
+        if (TIntermissionData.wbs.epsd <> 1) or (LJ <> 8) then
+          for LI := 0 to TIntermissionData.anims[TIntermissionData.wbs.epsd, LJ].nanims - 1 do
+            TZoneRoutines.Z_ChangeTag(TIntermissionData.anims[TIntermissionData.wbs.epsd, LJ].p[LI], PU_CACHE);
       end;
     end;
   end;
@@ -2041,11 +2041,11 @@ begin
   TZoneRoutines.Z_ChangeTag(TIntermissionData.star, PU_CACHE);
   TZoneRoutines.Z_ChangeTag(TIntermissionData.bstar, PU_CACHE);
 
-  for i := 0 to MAXPLAYERS - 1 do
-    TZoneRoutines.Z_ChangeTag(TIntermissionData.p[i], PU_CACHE);
+  for LI := 0 to MAXPLAYERS - 1 do
+    TZoneRoutines.Z_ChangeTag(TIntermissionData.p[LI], PU_CACHE);
 
-  for i := 0 to MAXPLAYERS - 1 do
-    TZoneRoutines.Z_ChangeTag(TIntermissionData.bp[i], PU_CACHE);
+  for LI := 0 to MAXPLAYERS - 1 do
+    TZoneRoutines.Z_ChangeTag(TIntermissionData.bp[LI], PU_CACHE);
 
   TIntermissionData.wi_loaded := false;
 end;
@@ -2107,9 +2107,9 @@ end;
 // WI_InitVariables
 //
 //==============================================================================
-class procedure TIntermissionLocalRoutines.WI_InitVariables(wbstartstruct: Pwbstartstruct_t);
+class procedure TIntermissionLocalRoutines.WI_InitVariables(AWbstartstruct: Pwbstartstruct_t);
 begin
-  TIntermissionData.wbs := wbstartstruct;
+  TIntermissionData.wbs := AWbstartstruct;
 
   TIntermissionData.acceleratestage := 0;
   TIntermissionData.cnt := 0;
@@ -2137,22 +2137,22 @@ end;
 // WI_Start
 //
 //==============================================================================
-class procedure TIntermissionRoutines.WI_Start(wbstartstruct: Pwbstartstruct_t);
+class procedure TIntermissionRoutines.WI_Start(AWbstartstruct: Pwbstartstruct_t);
 begin
   if Assigned(TIntermissionData.wi_replacementstart) then
   begin
-    TIntermissionData.wi_replacementstart(wbstartstruct);
+    TIntermissionData.wi_replacementstart(AWbstartstruct);
     exit;
   end;
 
-  TIntermissionLocalRoutines.WI_InitVariables(wbstartstruct);
+  TIntermissionLocalRoutines.WI_InitVariables(AWbstartstruct);
 
-  if (TIntermissionData.wbs.lastmapinfo <> nil) and (TIntermissionData.wbs.lastmapinfo.exitpic <> '') then
+  if (Assigned(TIntermissionData.wbs.lastmapinfo)) and (TIntermissionData.wbs.lastmapinfo.exitpic <> '') then
     TIntermissionData.exitpic := TIntermissionData.wbs.lastmapinfo.exitpic
   else
     TIntermissionData.exitpic := '';
 
-  if (TIntermissionData.wbs.nextmapinfo <> nil) and (TIntermissionData.wbs.nextmapinfo.enterpic <> '') then
+  if (Assigned(TIntermissionData.wbs.nextmapinfo)) and (TIntermissionData.wbs.nextmapinfo.enterpic <> '') then
     TIntermissionData.enterpic := TIntermissionData.wbs.nextmapinfo.enterpic
   else
     TIntermissionData.enterpic := '';
@@ -2172,12 +2172,12 @@ end;
 // WI_ConfigureReplacement
 //
 //==============================================================================
-class procedure TIntermissionRoutines.WI_ConfigureReplacement(const start: wi_replacementstart_t;
-  const ticker, drawer: wi_replacement_t);
+class procedure TIntermissionRoutines.WI_ConfigureReplacement(const AStart: wi_replacementstart_t;
+  const ATicker, ADrawer: wi_replacement_t);
 begin
-  TIntermissionData.wi_replacementstart := start;
-  TIntermissionData.wi_replacementticker := ticker;
-  TIntermissionData.wi_replacementdrawer := drawer;
+  TIntermissionData.wi_replacementstart := AStart;
+  TIntermissionData.wi_replacementticker := ATicker;
+  TIntermissionData.wi_replacementdrawer := ADrawer;
 end;
 
 initialization

@@ -14,7 +14,7 @@ interface
 
 uses
   System.SysUtils, DUnitX.TestFramework, DelphiDoom.Wad.Fs.Intf, DelphiDoom.Wad.Fs.Write.Intf,
-  DelphiDoom.Tests.Wad.MemoryWriteDisk;
+  DelphiDoom.Doom3.Types, DelphiDoom.Tests.Wad.MemoryWriteDisk;
 
 type
   [TestFixture]
@@ -24,7 +24,8 @@ type
     FDisk: TMemoryWriteDisk;
     FDiskRef: IGameDisk;
     FOutput: TStringBuilder;
-    function Run(const AArguments: TArray<string>): Integer;
+    function Run(const AArguments: TArray<string>): Integer; overload;
+    function Run(const AArguments: TArray<string>; const ASoundDevice: TD3SoundDeviceFactory): Integer; overload;
     function Output: string;
   public
     [Setup]
@@ -45,12 +46,21 @@ type
     procedure DovrebbeFermarsiSenzaErroreQuandoIlGiocoFinisce;
     [Test]
     procedure DovrebbeUscireConErroreSeLaMappaSuccessivaNonEsiste;
+    [Test]
+    procedure DovrebbeStampareICampioniEIlMixaggioDelSuono;
+    [Test]
+    procedure DovrebbeUscireConErroreConSoundSenzaSchedaAudioNelProgramma;
+    [Test]
+    procedure DovrebbeAndareAvantiSeLaSchedaAudioNonSiApre;
+    [Test]
+    procedure DovrebbeRifiutareSoundRecordSenzaFile;
   end;
 
 implementation
 
 uses
-  DelphiDoom.Clock.ManualClock, DelphiDoom.Doom3.Types, DelphiDoom.Doom3.Application,
+  DelphiDoom.Clock.ManualClock, DelphiDoom.GameHost.Audio.Intf, DelphiDoom.Doom3.Application,
+  DelphiDoom.Tests.D3Sound.FakePcmOutput,
   DelphiDoom.Tests.D3Game.MapRig, DelphiDoom.Tests.D3Game.SyntheticData;
 
 const
@@ -77,6 +87,11 @@ begin
 end;
 
 function TTestDoom3Application.Run(const AArguments: TArray<string>): Integer;
+begin
+  Result := Run(AArguments, nil);
+end;
+
+function TTestDoom3Application.Run(const AArguments: TArray<string>; const ASoundDevice: TD3SoundDeviceFactory): Integer;
 var
   LEnvironment: TD3EngineEnvironment;
   LOutput: TStringBuilder;
@@ -93,6 +108,7 @@ begin
     end;
   LEnvironment.BasePath := SBase;
   LEnvironment.SavePath := 'c:\save';
+  LEnvironment.SoundDevice := ASoundDevice;
   Result := TD3HeadlessApplication.Run(AArguments, LEnvironment);
 end;
 
@@ -155,4 +171,36 @@ begin
   Assert.IsTrue(Output.Contains('Couldn''t load maps/missing'), Output);
 end;
 
+procedure TTestDoom3Application.DovrebbeStampareICampioniEIlMixaggioDelSuono;
+begin
+  Assert.AreEqual(D3_EXIT_OK, Run(['-headless', '-frames', '20', '+map', 'a']), Output);
+  // the last lines: the cache of the samples and the digest of the blocks (20 frames are 320 ms: 4 blocks)
+  Assert.IsTrue(Output.Contains('sound samples: '), Output);
+  Assert.IsTrue(Output.Contains('sound mix: 4 blocks, 32768 values, digest '), Output);
+  Assert.IsFalse(Output.Contains('sound device: '), Output);
+end;
+
+procedure TTestDoom3Application.DovrebbeUscireConErroreConSoundSenzaSchedaAudioNelProgramma;
+begin
+  Assert.AreEqual(D3_EXIT_FAILURE, Run(['-headless', '-sound', '-frames', '5', '+map', 'a']), Output);
+  Assert.IsTrue(Output.Contains('no sound card'), Output);
+end;
+
+procedure TTestDoom3Application.DovrebbeAndareAvantiSeLaSchedaAudioNonSiApre;
+begin
+  // a machine without a sound card: a warning, the blocks are dropped, the run goes on
+  Assert.AreEqual(D3_EXIT_OK, Run(['-headless', '-sound', '-frames', '20', '+map', 'a'],
+    function: IGameHostPcmOutput
+    begin
+      Result := TFakePcmOutput.Create(False);
+    end), Output);
+  Assert.IsTrue(Output.Contains('the sound card could not be opened'), Output);
+  Assert.IsTrue(Output.Contains('sound device: not open, 0 blocks queued, 4 dropped, 0 underruns'), Output);
+end;
+
+procedure TTestDoom3Application.DovrebbeRifiutareSoundRecordSenzaFile;
+begin
+  Assert.AreEqual(D3_EXIT_USAGE, Run(['-headless', '-soundrecord']));
+  Assert.IsTrue(Output.Contains('usage:'), Output);
+end;
 end.

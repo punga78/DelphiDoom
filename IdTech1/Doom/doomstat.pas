@@ -26,9 +26,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit doomstat;
+
+{$I Doom32.inc}
 
 interface
 

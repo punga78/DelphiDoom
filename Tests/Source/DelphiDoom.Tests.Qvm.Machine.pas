@@ -194,6 +194,7 @@ uses
   System.Math, DelphiDoom.Qvm.Opcodes, DelphiDoom.Qvm.Factory, DelphiDoom.Tests.Qvm.Programs;
 
 const
+  SFineFailure = 'fine';
   FRAME = 16;
   IMAGE = 8192;
 
@@ -1020,7 +1021,7 @@ begin
     function(const AMachine: IQvmMachine; const AArguments: TQvmSystemCallArguments): Integer
     begin
       if AArguments[0] = 1 then
-        raise EQvmFakeHostError.Create('fine');
+        raise EQvmFakeHostError.Create(SFineFailure);
       if AArguments[0] = 2 then
         Exit(AMachine.Call(0, [1]));
       Result := 5;

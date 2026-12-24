@@ -46,6 +46,12 @@ type
 
 implementation
 
+const
+  SCompileFailedWith = 'compile: %s';
+  SCompileFailed = 'compile';
+  SLoadFailed = 'load';
+  SRunFailed = 'run';
+
 function OnUsesOnlySystem(Sender: TPSPascalCompiler; const Name: TbtString): Boolean;
 begin
   Result := string(Name) = 'SYSTEM';
@@ -71,8 +77,8 @@ begin
     if not LCompiler.Compile(TbtString(ASource)) then
     begin
       if LCompiler.MsgCount > 0 then
-        raise Exception.Create('compile: ' + string(LCompiler.Msg[0].MessageToString));
-      raise Exception.Create('compile');
+        raise Exception.CreateFmt(SCompileFailedWith, [string(LCompiler.Msg[0].MessageToString)]);
+      raise Exception.Create(SCompileFailed);
     end;
     LCompiler.GetOutput(LBytes);
   finally
@@ -82,11 +88,11 @@ begin
   if Assigned(ABeforeLoad) then
     ABeforeLoad(FExec);
   if not FExec.LoadData(LBytes) then
-    raise Exception.Create('load');
+    raise Exception.Create(SLoadFailed);
   if Assigned(AAfterLoad) then
     AAfterLoad(FExec);
   if ARun and not FExec.RunScript then
-    raise Exception.Create('run');
+    raise Exception.Create(SRunFailed);
 end;
 
 destructor TTestInterpreter.Destroy;

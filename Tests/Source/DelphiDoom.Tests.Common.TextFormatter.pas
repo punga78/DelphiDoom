@@ -19,7 +19,7 @@ uses
 type
   /// <summary>
   ///   The text that sprintf makes of a corpus of formats and arguments is the same as the text of the old code
-  ///   (golden file made with TDelphiRoutines.sprintf before it was moved): flags, width, precision, the
+  ///   (golden file made with TTextFormatter.Sprintf before it was moved): flags, width, precision, the
   ///   specifiers of Delphi, the ones of C that Delphi does not have (they raise), missing arguments, long texts
   /// </summary>
   [TestFixture]

@@ -40,6 +40,8 @@ uses
   DelphiDoom.BotAi.LibVars.Table, DelphiDoom.BotAi.Random.MsvcRand, DelphiDoom.Tests.BotAi.Support;
 
 const
+  SOpenArenaPakMissing =
+    'pak6-misc.pk3 di OpenArena non c''e'' (DELPHIDOOM_OPENARENA o Reference\openarena): prova ignorata';
   MESSAGES: array[0..3] of AnsiString = ('no', 'why', 'ha funny', 'politicians');
 
 { TTestBotOpenArena }
@@ -54,7 +56,7 @@ begin
   LRelative := '..\..\..\..\Reference\openarena\openarena-0.8.8\baseoa\pak6-misc.pk3';
   Result := TPath.GetFullPath(TPath.Combine(TPath.GetDirectoryName(ParamStr(0)), LRelative));
   if not TFile.Exists(Result) then
-    raise ETestIgnored.Create('pak6-misc.pk3 di OpenArena non c''e'' (DELPHIDOOM_OPENARENA o Reference\openarena): prova ignorata');
+    raise ETestIgnored.Create(SOpenArenaPakMissing);
 end;
 
 procedure TTestBotOpenArena.DovrebbeLeggereISeiFileDelSetupSenzaErrori;

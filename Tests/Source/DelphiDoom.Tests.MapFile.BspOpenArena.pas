@@ -44,6 +44,8 @@ uses
   DelphiDoom.MapFile.Bsp.GridSizeReader;
 
 const
+  SOpenArenaMissing = 'OpenArena non c''e'' (DELPHIDOOM_OPENARENA o Reference\openarena): prova ignorata';
+  SNoOpenArenaMaps = 'nessuna mappa nei pk3 di OpenArena: prova ignorata';
   PAKS: array[0..2] of string = ('pak1-maps.pk3', 'pak6-patch085.pk3', 'pak6-patch088.pk3');
 
 function TTestBspOpenArena.BaseFolder: string;
@@ -58,7 +60,7 @@ begin
   LRelative := '..\..\..\..\Reference\openarena\openarena-0.8.8\baseoa';
   Result := TPath.GetFullPath(TPath.Combine(TPath.GetDirectoryName(ParamStr(0)), LRelative));
   if not TDirectory.Exists(Result) then
-    raise ETestIgnored.Create('OpenArena non c''e'' (DELPHIDOOM_OPENARENA o Reference\openarena): prova ignorata');
+    raise ETestIgnored.Create(SOpenArenaMissing);
 end;
 
 procedure TTestBspOpenArena.Visit(const AVisit: TProc<string, TBytes>);
@@ -89,7 +91,7 @@ begin
     end;
   end;
   if LCount = 0 then
-    raise ETestIgnored.Create('nessuna mappa nei pk3 di OpenArena: prova ignorata');
+    raise ETestIgnored.Create(SNoOpenArenaMaps);
 end;
 
 procedure TTestBspOpenArena.DovrebbeRiscrivereOgniMappaERileggerlaUguale;

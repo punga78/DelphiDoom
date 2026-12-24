@@ -7,8 +7,9 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
 unit DelphiDoom.Hexen.PlayerReborn;
+
+{$I Doom32.inc}
 
 interface
 
@@ -55,7 +56,7 @@ type
   /// <remarks>
   ///   The class works on the record and on the pointers it is given; the globals are read by the caller
   /// </remarks>
-  THexenPlayerReborn = class
+  THexenPlayerReborn = class // stile-ok: S05 nome storico condiviso con il progetto originale
   strict private
     FSettings: THexenPlayerRebornSettings;
   public

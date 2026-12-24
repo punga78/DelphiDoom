@@ -49,6 +49,7 @@ var
   LMine: Integer;
   LRange: Integer;
   LZero: TWarVec2;
+  LFollow: PWarStateFollow;
 begin
   LContext := AMachine.Context;
   LEntity := LContext.Pool.Slots[ASlot];
@@ -65,8 +66,11 @@ begin
   begin
     LZero.X := 0;
     LZero.Y := 0;
-    AMachine.PushState(ASlot, PWarStateBase(AMachine.CreateFollow(ASlot, LContext.Pool.Slots[LMine]^.Id, LZero,
-      LRange * WAR_MEGA_TILE_SIZE)), WAR_CAUSE_COMPLETION);
+    LFollow := AMachine.CreateFollow(ASlot, LContext.Pool.Slots[LMine]^.Id, LZero, LRange * WAR_MEGA_TILE_SIZE);
+    // with the rules of the port the follow may end in range by tiles after a blocked move (issue #253)
+    if Assigned(LFollow) then
+      LFollow^.EnoughInRange := LContext.PortMovement;
+    AMachine.PushState(ASlot, PWarStateBase(LFollow), WAR_CAUSE_COMPLETION);
     Exit;
   end;
   // the unit arrive to the goldmine, go mining

@@ -59,6 +59,9 @@ implementation
 uses
   DelphiDoom.Tests.XcomBattle.GameData;
 
+const
+  SUnitNotInBattle = 'Unit %d not in the battle';
+
 { TTestXcomRealPathfindingUfo }
 
 function TTestXcomRealPathfindingUfo.IsUfo: Boolean;
@@ -124,7 +127,7 @@ begin
   for LUnit in ABattle.Units do
     if LUnit.Id = AId then
       Exit(LUnit);
-  raise Exception.CreateFmt('Unit %d not in the battle', [AId]);
+  raise Exception.CreateFmt(SUnitNotInBattle, [AId]);
 end;
 
 function TTestXcomRealPathfinding.Answer(const ABattle: TXcomSavedBattleGame;

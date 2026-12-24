@@ -15,6 +15,9 @@ uses
   protos_h, r_public_h, constant, net, harness_net_game,
   DelphiDoom.Tests.Greed.NetScenarios, DelphiDoom.Tests.Greed.NetRunner;
 
+const
+  SCancelled = 'cancelled';
+
 type
   ECancelled = class(Exception);
 
@@ -52,7 +55,7 @@ end;
 procedure TOriginalNetRunner.TurnOfTheWait;
 begin
   if not WaitTurnBegin(FTurn) then
-    raise ECancelled.Create('cancelled');
+    raise ECancelled.Create(SCancelled);
   Inc(FTurn);
 end;
 

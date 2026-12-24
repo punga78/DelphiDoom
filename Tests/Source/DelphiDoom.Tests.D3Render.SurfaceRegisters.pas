@@ -73,6 +73,8 @@ type
     [Test]
     procedure IRegistriDelMaterialeDovrebberoValutareLeEspressioni;
     [Test]
+    procedure IlMaterialeDovrebbeLeggereSoloGlobal0Global7DaiDodiciParametri;
+    [Test]
     procedure IlRiferimentoDovrebbePrendereIColoriDelPrimoStadio;
     [Test]
     procedure UnaLuceDovrebbeAzzerareIColoriSottoUnMillesimo;
@@ -91,6 +93,7 @@ uses
 const
   VIEW_TIME = 1500;
   GLOBAL0 = 7.0;
+  CINEMATIC_OFFSET = 2.5;
   REFERENCE_PARM = 42.0;
   TOLERANCE = 1E-6;
 
@@ -115,7 +118,8 @@ end;
 function TD3RecordingRegisterMaterial.EvaluateRegisters(const AShaderParms: TD3ShaderParms;
   const AGlobalParms: TD3GlobalShaderParms; const ATime: Single): TArray<Single>;
 begin
-  Result := [ATime, AShaderParms[0], AShaderParms[1], AShaderParms[2], AShaderParms[3], AGlobalParms[0]];
+  Result := [ATime, AShaderParms[0], AShaderParms[1], AShaderParms[2], AShaderParms[3], AGlobalParms[0],
+    AGlobalParms[D3_SHADERPARM_CINEMATIC_TIME]];
 end;
 
 function TD3RecordingRegisterMaterial.ReferenceShaderParms(const AShaderParms: TD3ShaderParms;
@@ -163,6 +167,7 @@ begin
   LView := TD3RenderSample.View(TGeoVec3.Make(64, 64, 32), 0);
   LView.Time := VIEW_TIME;
   LView.ShaderParms[0] := GLOBAL0;
+  LView.ShaderParms[D3_SHADERPARM_CINEMATIC_TIME] := CINEMATIC_OFFSET;
   Result := LScenes.RenderScene(LView);
 end;
 
@@ -175,11 +180,12 @@ begin
   Assert.IsTrue(Length(LScene.DrawSurfs) > 0);
   for LSurface in LScene.DrawSurfs do
   begin
-    Assert.AreEqual(6, Integer(Length(LSurface.ShaderRegisters)));
+    Assert.AreEqual(7, Integer(Length(LSurface.ShaderRegisters)));
     Assert.AreEqual(1.5, Double(LSurface.ShaderRegisters[0]), TOLERANCE, 'time');
     Assert.AreEqual(1.0, Double(LSurface.ShaderRegisters[1]), TOLERANCE, 'parm0');
     Assert.AreEqual(0.25, Double(LSurface.ShaderRegisters[2]), TOLERANCE, 'parm1');
     Assert.AreEqual(GLOBAL0, Double(LSurface.ShaderRegisters[5]), TOLERANCE, 'global0');
+    Assert.AreEqual(CINEMATIC_OFFSET, Double(LSurface.ShaderRegisters[6]), TOLERANCE, 'shaderParms[11] of the view');
   end;
 end;
 
@@ -260,6 +266,28 @@ begin
   Assert.AreEqual(6.0, Double(LRegisters[StageColor(LManager, 'textures/pulse', 0, 0)]), TOLERANCE);
   Assert.AreEqual(2.25, Double(LRegisters[StageColor(LManager, 'textures/pulse', 0, 1)]), TOLERANCE);
   Assert.AreEqual(0.5, Double(LRegisters[StageColor(LManager, 'textures/pulse', 0, 2)]), TOLERANCE);
+end;
+
+procedure TTestD3RenderSurfaceRegisters.IlMaterialeDovrebbeLeggereSoloGlobal0Global7DaiDodiciParametri;
+var
+  LManager: IDeclManager;
+  LMaterial: ID3RenderMaterialRegisters;
+  LGlobals: TD3GlobalShaderParms;
+  LRegisters: TArray<Single>;
+begin
+  LMaterial := DeclMaterial('textures/g7 { { blend add map _white red global7 green global0 blue parm11 } }'#10,
+    'textures/g7', LManager);
+  Assert.AreEqual(12, Integer(Length(LGlobals)));
+  LGlobals := Default(TD3GlobalShaderParms);
+  LGlobals[0] := 1;
+  LGlobals[7] := 3;
+  // shaderParms[8..11] of the view are not registers: they must not shift or overwrite global0..7
+  LGlobals[8] := 8;
+  LGlobals[11] := 99;
+  LRegisters := LMaterial.EvaluateRegisters(Default(TD3ShaderParms), LGlobals, 0);
+  Assert.AreEqual(3.0, Double(LRegisters[StageColor(LManager, 'textures/g7', 0, 0)]), TOLERANCE);
+  Assert.AreEqual(1.0, Double(LRegisters[StageColor(LManager, 'textures/g7', 0, 1)]), TOLERANCE);
+  Assert.AreEqual(0.0, Double(LRegisters[StageColor(LManager, 'textures/g7', 0, 2)]), TOLERANCE);
 end;
 
 procedure TTestD3RenderSurfaceRegisters.IlRiferimentoDovrebbePrendereIColoriDelPrimoStadio;

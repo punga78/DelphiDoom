@@ -7,9 +7,9 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
-
 unit DelphiDoom.Engine.World.InterRules;
+
+{$I Doom32.inc}
 
 interface
 
@@ -91,17 +91,17 @@ type
       MinotaurSlamDice = 6;
 
     /// <summary>The player touches a special thing (pickup); the body of P_TouchSpecialThing</summary>
-    class procedure TouchSpecialThing(special: Pmobj_t; toucher: Pmobj_t); static;
+    class procedure TouchSpecialThing(ASpecial: Pmobj_t; AToucher: Pmobj_t); static;
     /// <summary>Damages both enemies and players; the body of P_DamageMobj</summary>
-    class procedure DamageMobj(target, inflictor, source: Pmobj_t; damage: integer); static;
+    class procedure DamageMobj(ATarget, AInflictor, ASource: Pmobj_t; ADamage: integer); static;
     /// <summary>What a pickup does when it comes back, before it is drawn again (the mace of Heretic goes to a new place)</summary>
-    class procedure RepositionSpecial(thing: Pmobj_t); static;
+    class procedure RepositionSpecial(AThing: Pmobj_t); static;
     /// <summary>The highest health a player can be given by P_GiveBody</summary>
-    class function MaxPlayerHealth(player: Pplayer_t): integer; static;
+    class function MaxPlayerHealth(APlayer: Pplayer_t): integer; static;
     /// <summary>The game is in the compatibility mode: the dropped things do not fall</summary>
     class function NeedsCompatibility: boolean; static;
     /// <summary>The body of P_GiveBody when OwnsGiveBody</summary>
-    class function GiveBody(player: Pplayer_t; num: integer): boolean; static;
+    class function GiveBody(APlayer: Pplayer_t; ANum: integer): boolean; static;
   end;
 
 type
@@ -133,7 +133,7 @@ type
     ///   Gives a power-up to the player for its Heretic duration; invulnerability is refused while the player still has
     ///   more than BLINKTHRESHOLD tics left.
     /// </summary>
-    class function P_GivePower(player: Pplayer_t; power: integer): boolean; static;
+    class function P_GivePower(APlayer: Pplayer_t; APower: integer): boolean; static;
 
     //==============================================================================
     //
@@ -144,7 +144,7 @@ type
     ///   Sets the player's on-screen message unless messages are off or an ultimate message is showing; an ultimate
     ///   message locks out later ones.
     /// </summary>
-    class procedure P_SetMessage(player: Pplayer_t; const msg: string; ultmsg: boolean = false); static;
+    class procedure P_SetMessage(APlayer: Pplayer_t; const AMsg: string; AUltmsg: boolean = false); static;
 
     //==============================================================================
     //
@@ -155,7 +155,7 @@ type
     ///   Adds an artifact to the player's inventory, creating a new slot or increasing the count, and handles removal
     ///   of the pickup thing.
     /// </summary>
-    class function P_GiveArtifact(player: Pplayer_t; arti: artitype_t; mo: Pmobj_t): boolean; static;
+    class function P_GiveArtifact(APlayer: Pplayer_t; AArti: artitype_t; AMo: Pmobj_t): boolean; static;
   end;
 
 
@@ -207,15 +207,15 @@ type
     class var
       ultimatemsg: boolean;
   public
-    class function P_GiveAmmo(player: Pplayer_t; ammo: ammotype_t; num: integer): boolean; static;
-    class function P_GiveWeapon(player: Pplayer_t; weapon: weapontype_t): boolean; static;
-    class procedure P_GiveKey(player: Pplayer_t; key: keytype_t); static;
-    class procedure P_SetDormantArtifact(arti: Pmobj_t); static;
-    class procedure P_TouchWhirlwind(target: Pmobj_t); static;
-    class function P_ChickenMorphPlayer(player: Pplayer_t): boolean; static;
-    class function P_ChickenMorph(actor: Pmobj_t): boolean; static;
-    class function P_AutoUseChaosDevice(player: Pplayer_t): boolean; static;
-    class procedure P_KillMobj(source: Pmobj_t; target: Pmobj_t); static;
+    class function P_GiveAmmo(APlayer: Pplayer_t; AAmmo: ammotype_t; ANum: integer): boolean; static;
+    class function P_GiveWeapon(APlayer: Pplayer_t; AWeapon: weapontype_t): boolean; static;
+    class procedure P_GiveKey(APlayer: Pplayer_t; AKey: keytype_t); static;
+    class procedure P_SetDormantArtifact(AArti: Pmobj_t); static;
+    class procedure P_TouchWhirlwind(ATarget: Pmobj_t); static;
+    class function P_ChickenMorphPlayer(APlayer: Pplayer_t): boolean; static;
+    class function P_ChickenMorph(AActor: Pmobj_t): boolean; static;
+    class function P_AutoUseChaosDevice(APlayer: Pplayer_t): boolean; static;
+    class procedure P_KillMobj(ASource: Pmobj_t; ATarget: Pmobj_t); static;
   end;
 
 //==============================================================================
@@ -228,20 +228,20 @@ type
 // Returns false if the ammo can't be picked up at all
 //
 //==============================================================================
-class function TInterLocalRoutines.P_GiveAmmo(player: Pplayer_t; ammo: ammotype_t; num: integer): boolean;
+class function TInterLocalRoutines.P_GiveAmmo(APlayer: Pplayer_t; AAmmo: ammotype_t; ANum: integer): boolean;
 var
-  oldammo: integer;
+  LOldammo: integer;
 begin
-  if ammo = am_noammo then
+  if AAmmo = am_noammo then
   begin
     result := false;
     exit;
   end;
 
-  if (Ord(ammo) < 0) or (Ord(ammo) > Ord(NUMAMMO)) then
-    I_Error('P_GiveAmmo(): bad type %d', [Ord(ammo)]);
+  if (Ord(AAmmo) < 0) or (Ord(AAmmo) > Ord(NUMAMMO)) then
+    I_Error('P_GiveAmmo(): bad type %d', [Ord(AAmmo)]);
 
-  if player.ammo[Ord(ammo)] = player.maxammo[Ord(ammo)] then
+  if APlayer.ammo[Ord(AAmmo)] = APlayer.maxammo[Ord(AAmmo)] then
   begin
     result := false;
     exit;
@@ -250,19 +250,19 @@ begin
   if (TGameSession.GameSkill = sk_baby) or (TGameSession.GameSkill = sk_nightmare) then
   begin
     // extra ammo in baby mode and nightmare mode
-    num := num  + num div 2
+    ANum := ANum  + ANum div 2
   end;
 
-  oldammo := player.ammo[Ord(ammo)];
-  player.ammo[Ord(ammo)] := player.ammo[Ord(ammo)] + num;
+  LOldammo := APlayer.ammo[Ord(AAmmo)];
+  APlayer.ammo[Ord(AAmmo)] := APlayer.ammo[Ord(AAmmo)] + ANum;
 
-  if player.ammo[Ord(ammo)] > player.maxammo[Ord(ammo)] then
-    player.ammo[Ord(ammo)] := player.maxammo[Ord(ammo)];
+  if APlayer.ammo[Ord(AAmmo)] > APlayer.maxammo[Ord(AAmmo)] then
+    APlayer.ammo[Ord(AAmmo)] := APlayer.maxammo[Ord(AAmmo)];
 
   // If non zero ammo,
   // don't change up weapons,
   // player was lower on purpose.
-  if oldammo <> 0 then
+  if LOldammo <> 0 then
   begin
     result := true;
     exit;
@@ -271,10 +271,10 @@ begin
   // We were down to zero,
   // so select a new weapon.
   // Preferences are not user selectable.
-  if (player.readyweapon = wp_staff) or
-     (player.readyweapon = wp_gauntlets) then
-    if player.weaponowned[Ord(GetAmmoChange[Ord(ammo)])] <> 0 then
-      player.pendingweapon := GetAmmoChange[Ord(ammo)];
+  if (APlayer.readyweapon = wp_staff) or
+     (APlayer.readyweapon = wp_gauntlets) then
+    if APlayer.weaponowned[Ord(GetAmmoChange[Ord(AAmmo)])] <> 0 then
+      APlayer.pendingweapon := GetAmmoChange[Ord(AAmmo)];
 
   result := true;
 end;
@@ -285,55 +285,55 @@ end;
 // The weapon name may have a MF_DROPPED flag ored in.
 //
 //==============================================================================
-class function TInterLocalRoutines.P_GiveWeapon(player: Pplayer_t; weapon: weapontype_t): boolean;
+class function TInterLocalRoutines.P_GiveWeapon(APlayer: Pplayer_t; AWeapon: weapontype_t): boolean;
 var
-  gaveammo: boolean;
-  gaveweapon: boolean;
-  ammo: ammotype_t;
+  LGaveammo: boolean;
+  LGaveweapon: boolean;
+  LAmmo: ammotype_t;
 begin
-  ammo := TPspriteHState.wpnlev1info[Ord(weapon)].ammo;
+  LAmmo := TPspriteHState.wpnlev1info[Ord(AWeapon)].ammo;
   if TGameSession.NetGame and (TGameSession.DeathMatch <> 2) then
   begin
   // leave placed weapons forever on net games
-    if player.weaponowned[Ord(weapon)] <> 0 then
+    if APlayer.weaponowned[Ord(AWeapon)] <> 0 then
     begin
       result := false;
       exit;
     end;
 
-    player.bonuscount := player.bonuscount + BONUSADD;
-    player.weaponowned[Ord(weapon)] := 1;
+    APlayer.bonuscount := APlayer.bonuscount + BONUSADD;
+    APlayer.weaponowned[Ord(AWeapon)] := 1;
 
-    P_GiveAmmo(player, ammo, Ord(GetWeaponAmmo[Ord(weapon)]));
-    player.pendingweapon := weapon;
+    P_GiveAmmo(APlayer, LAmmo, Ord(GetWeaponAmmo[Ord(AWeapon)]));
+    APlayer.pendingweapon := AWeapon;
 
-    if (player = @TGameSession.Players[TGameSession.ConsolePlayer]) then
+    if (APlayer = @TGameSession.Players[TGameSession.ConsolePlayer]) then
       TSoundRoutines.S_StartSound(nil, Ord(sfx_wpnup));
     result := false;
     exit;
   end;
 
-  if ammo <> am_noammo then
+  if LAmmo <> am_noammo then
   begin
   // give one clip with a dropped weapon,
   // two clips with a found weapon
-    gaveammo := P_GiveAmmo(player, ammo, GetWeaponAmmo[Ord(weapon)])
+    LGaveammo := P_GiveAmmo(APlayer, LAmmo, GetWeaponAmmo[Ord(AWeapon)])
   end
   else
-    gaveammo := false;
+    LGaveammo := false;
 
-  if player.weaponowned[Ord(weapon)] <> 0 then
-    gaveweapon := false
+  if APlayer.weaponowned[Ord(AWeapon)] <> 0 then
+    LGaveweapon := false
   else
   begin
-    gaveweapon := true;
-    player.weaponowned[Ord(weapon)] := 1;
+    LGaveweapon := true;
+    APlayer.weaponowned[Ord(AWeapon)] := 1;
     // Only switch to more powerful weapons
-    if WeaponValue[Ord(weapon)] > WeaponValue[Ord(player.readyweapon)] then
-      player.pendingweapon := weapon;
+    if WeaponValue[Ord(AWeapon)] > WeaponValue[Ord(APlayer.readyweapon)] then
+      APlayer.pendingweapon := AWeapon;
   end;
 
-  result := gaveweapon or gaveammo;
+  result := LGaveweapon or LGaveammo;
 end;
 
 //==============================================================================
@@ -342,16 +342,16 @@ end;
 // P_GiveCard
 //
 //==============================================================================
-class procedure TInterLocalRoutines.P_GiveKey(player: Pplayer_t; key: keytype_t);
+class procedure TInterLocalRoutines.P_GiveKey(APlayer: Pplayer_t; AKey: keytype_t);
 begin
-  if player.keys[Ord(key)] then
+  if APlayer.keys[Ord(AKey)] then
     exit;
 
-  if player = @TGameSession.Players[TGameSession.ConsolePlayer] then
-    TStatusBarRoutines.playerkeys := TStatusBarRoutines.playerkeys or TDelphiRoutines._SHL(1, Ord(key));
+  if APlayer = @TGameSession.Players[TGameSession.ConsolePlayer] then
+    TStatusBarRoutines.playerkeys := TStatusBarRoutines.playerkeys or TDelphiRoutines._SHL(1, Ord(AKey));
 
-  player.bonuscount := BONUSADD;
-  player.keys[Ord(key)] := true;
+  APlayer.bonuscount := BONUSADD;
+  APlayer.keys[Ord(AKey)] := true;
 end;
 
 //==============================================================================
@@ -359,78 +359,78 @@ end;
 // P_GivePower
 //
 //==============================================================================
-class function TInterRoutines.P_GivePower(player: Pplayer_t; power: integer): boolean;
+class function TInterRoutines.P_GivePower(APlayer: Pplayer_t; APower: integer): boolean;
 begin
-  if power = Ord(pw_invulnerability) then
+  if APower = Ord(pw_invulnerability) then
   begin
-    if player.powers[power] > BLINKTHRESHOLD then
+    if APlayer.powers[APower] > BLINKTHRESHOLD then
     begin // Already have it
       result := false;
       exit;
     end;
-    player.powers[power] := INVULNTICS;
+    APlayer.powers[APower] := INVULNTICS;
     result := true;
     exit;
   end;
 
-  if power = Ord(pw_weaponlevel2) then
+  if APower = Ord(pw_weaponlevel2) then
   begin
-    if player.powers[power] > BLINKTHRESHOLD then
+    if APlayer.powers[APower] > BLINKTHRESHOLD then
     begin // Already have it
       result := false;
       exit;
     end;
-    player.powers[power] := WPNLEV2TICS;
+    APlayer.powers[APower] := WPNLEV2TICS;
     result := true;
     exit;
   end;
 
-  if power = Ord(pw_invisibility) then
+  if APower = Ord(pw_invisibility) then
   begin
-    if player.powers[power] > BLINKTHRESHOLD then
+    if APlayer.powers[APower] > BLINKTHRESHOLD then
     begin // Already have it
       result := false;
       exit;
     end;
-    player.powers[power] := INVISTICS;
-    player.mo.flags := player.mo.flags or MF_SHADOW;
+    APlayer.powers[APower] := INVISTICS;
+    APlayer.mo.flags := APlayer.mo.flags or MF_SHADOW;
     result := true;
     exit;
   end;
 
-  if power = Ord(pw_flight) then
+  if APower = Ord(pw_flight) then
   begin
-    if player.powers[power] > BLINKTHRESHOLD then
+    if APlayer.powers[APower] > BLINKTHRESHOLD then
     begin // Already have it
       result := false;
       exit;
     end;
-    player.powers[power] := FLIGHTTICS;
-    player.mo.flags2 := player.mo.flags2 or MF2_FLY;
-    player.mo.flags := player.mo.flags or MF_NOGRAVITY;
-    if player.mo.z <= player.mo.floorz then
-      player.flyheight := 10; // thrust the player in the air a bit
+    APlayer.powers[APower] := FLIGHTTICS;
+    APlayer.mo.flags2 := APlayer.mo.flags2 or MF2_FLY;
+    APlayer.mo.flags := APlayer.mo.flags or MF_NOGRAVITY;
+    if APlayer.mo.z <= APlayer.mo.floorz then
+      APlayer.flyheight := 10; // thrust the player in the air a bit
     result := true;
     exit;
   end;
 
-  if power = Ord(pw_infrared) then
+  if APower = Ord(pw_infrared) then
   begin
-    if player.powers[power] > BLINKTHRESHOLD then
+    if APlayer.powers[APower] > BLINKTHRESHOLD then
     begin // Already have it
       result := false;
       exit;
     end;
-    player.powers[power] := INFRATICS;
+    APlayer.powers[APower] := INFRATICS;
     result := true;
     exit;
   end;
 
-  if player.powers[power] <> 0 then
+  if APlayer.powers[APower] <> 0 then
     result := false // already got it
   else
   begin
-    player.powers[power] := 1;
+    APlayer.powers[APower] := 1;
     result := true;
   end;
 end;
@@ -444,37 +444,37 @@ end;
 //---------------------------------------------------------------------------
 //
 //==============================================================================
-class function TInterRoutines.P_GiveArtifact(player: Pplayer_t; arti: artitype_t; mo: Pmobj_t): boolean;
+class function TInterRoutines.P_GiveArtifact(APlayer: Pplayer_t; AArti: artitype_t; AMo: Pmobj_t): boolean;
 var
-  i: integer;
+  LI: integer;
 begin
 
-  i := 0;
-  while (player.inventory[i]._type <> Ord(arti)) and (i < player.inventorySlotNum) do
-    inc(i);
+  LI := 0;
+  while (APlayer.inventory[LI]._type <> Ord(AArti)) and (LI < APlayer.inventorySlotNum) do
+    inc(LI);
 
-  if i = player.inventorySlotNum then
+  if LI = APlayer.inventorySlotNum then
   begin
-    player.inventory[i].count := 1;
-    player.inventory[i]._type := Ord(arti);
-    inc(player.inventorySlotNum);
+    APlayer.inventory[LI].count := 1;
+    APlayer.inventory[LI]._type := Ord(AArti);
+    inc(APlayer.inventorySlotNum);
   end
   else
   begin
-    if player.inventory[i].count >= TInterRoutines.p_maxartifacts then
+    if APlayer.inventory[LI].count >= TInterRoutines.p_maxartifacts then
     begin // Player already has 16 of this item
       result := false;
       exit;
     end;
-    inc(player.inventory[i].count);
+    inc(APlayer.inventory[LI].count);
   end;
 
-  if player.artifactCount = 0 then
-    player.readyArtifact := arti;
+  if APlayer.artifactCount = 0 then
+    APlayer.readyArtifact := AArti;
 
-  inc(player.artifactCount);
-  if (mo <> nil) and (mo.flags and MF_COUNTITEM <> 0) then
-    inc(player.itemcount);
+  inc(APlayer.artifactCount);
+  if (Assigned(AMo)) and (AMo.flags and MF_COUNTITEM <> 0) then
+    inc(APlayer.itemcount);
 
   result := true;
 end;
@@ -489,16 +489,16 @@ end;
 //---------------------------------------------------------------------------
 //
 //==============================================================================
-class procedure TInterLocalRoutines.P_SetDormantArtifact(arti: Pmobj_t);
+class procedure TInterLocalRoutines.P_SetDormantArtifact(AArti: Pmobj_t);
 begin
-  arti.flags := arti.flags and not MF_SPECIAL;
+  AArti.flags := AArti.flags and not MF_SPECIAL;
 
-  if (TGameSession.DeathMatch <> 0) and (arti._type <> Ord(MT_ARTIINVULNERABILITY)) and (arti._type <> Ord(MT_ARTIINVISIBILITY)) then
-    TMobjBaseRoutines.P_SetMobjState(arti, S_DORMANTARTI1)
+  if (TGameSession.DeathMatch <> 0) and (AArti._type <> Ord(MT_ARTIINVULNERABILITY)) and (AArti._type <> Ord(MT_ARTIINVISIBILITY)) then
+    TMobjBaseRoutines.P_SetMobjState(AArti, S_DORMANTARTI1)
   else // Don't respawn
-    TMobjBaseRoutines.P_SetMobjState(arti, S_DEADARTI1);
+    TMobjBaseRoutines.P_SetMobjState(AArti, S_DEADARTI1);
 
-  TSoundRoutines.S_StartSound(arti, Ord(sfx_artiup));
+  TSoundRoutines.S_StartSound(AArti, Ord(sfx_artiup));
 end;
 
 //---------------------------------------------------------------------------
@@ -508,24 +508,24 @@ end;
 //---------------------------------------------------------------------------
 //
 //==============================================================================
-class procedure TInterLocalRoutines.P_TouchWhirlwind(target: Pmobj_t);
+class procedure TInterLocalRoutines.P_TouchWhirlwind(ATarget: Pmobj_t);
 var
-  randVal: integer;
+  LRandVal: integer;
 begin
-  target.angle := target.angle + Cardinal((TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * $100000);
-  target.momx := target.momx + (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 1024;
-  target.momy := target.momy + (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 1024;
-  if (TTickState.LevelTime and 16 <> 0) and (target.flags2 and MF2_BOSS = 0) then
+  ATarget.angle := ATarget.angle + Cardinal((TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * $100000);
+  ATarget.momx := ATarget.momx + (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 1024;
+  ATarget.momy := ATarget.momy + (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 1024;
+  if (TTickState.LevelTime and 16 <> 0) and (ATarget.flags2 and MF2_BOSS = 0) then
   begin
-    randVal := TEngineRandomRoutines.P_Random;
-    if randVal > 160 then
-      randVal := 160;
-    target.momz := target.momz + randVal * 1024;
-    if target.momz > 12 * FRACUNIT then
-      target.momz := 12 * FRACUNIT;
+    LRandVal := TEngineRandomRoutines.P_Random;
+    if LRandVal > 160 then
+      LRandVal := 160;
+    ATarget.momz := ATarget.momz + LRandVal * 1024;
+    if ATarget.momz > 12 * FRACUNIT then
+      ATarget.momz := 12 * FRACUNIT;
   end;
   if TTickState.LevelTime and 7 = 0 then
-    TInteractionRoutines.P_DamageMobj(target, nil, nil, 3);
+    TInteractionRoutines.P_DamageMobj(ATarget, nil, nil, 3);
 end;
 
 //---------------------------------------------------------------------------
@@ -537,56 +537,56 @@ end;
 //---------------------------------------------------------------------------
 //
 //==============================================================================
-class function TInterLocalRoutines.P_ChickenMorphPlayer(player: Pplayer_t): boolean;
+class function TInterLocalRoutines.P_ChickenMorphPlayer(APlayer: Pplayer_t): boolean;
 var
-  pmo: Pmobj_t;
-  fog: Pmobj_t;
-  chicken: Pmobj_t;
-  x, y, z: fixed_t;
-  angle: angle_t;
-  oldFlags2: integer;
+  LPmo: Pmobj_t;
+  LFog: Pmobj_t;
+  LChicken: Pmobj_t;
+  LX, LY, LZ: fixed_t;
+  LAngle: angle_t;
+  LOldFlags2: integer;
 begin
-  if player.chickenTics <> 0 then
+  if APlayer.chickenTics <> 0 then
   begin
-    if (player.chickenTics < CHICKENTICS - TICRATE) and
-       (player.powers[Ord(pw_weaponlevel2)] = 0) then
+    if (APlayer.chickenTics < CHICKENTICS - TICRATE) and
+       (APlayer.powers[Ord(pw_weaponlevel2)] = 0) then
     begin // Make a super chicken
-      TInterRoutines.P_GivePower(player, Ord(pw_weaponlevel2));
+      TInterRoutines.P_GivePower(APlayer, Ord(pw_weaponlevel2));
     end;
     result := false;
     exit;
   end;
 
-  if player.powers[Ord(pw_invulnerability)] <> 0 then
+  if APlayer.powers[Ord(pw_invulnerability)] <> 0 then
   begin // Immune when invulnerable
     result := false;
     exit;
   end;
 
-  pmo := player.mo;
-  x := pmo.x;
-  y := pmo.y;
-  z := pmo.z;
-  angle := pmo.angle;
-  oldFlags2 := pmo.flags2;
-  TMobjBaseRoutines.P_SetMobjState(pmo, S_FREETARGMOBJ);
-  fog := TMobjBaseRoutines.P_SpawnMobj(x, y, z + TELEFOGHEIGHT, Ord(MT_TFOG));
-  TSoundRoutines.S_StartSound(fog, Ord(sfx_telept));
-  chicken := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_CHICPLAYER));
-  chicken.special1 := Ord(player.readyweapon);
-  chicken.angle := angle;
-  chicken.player := player;
-  player.health := TInterRoutines.p_maxchickenhealth;
-  chicken.health := TInterRoutines.p_maxchickenhealth;
-  player.mo := chicken;
-  player.armorpoints := 0;
-  player.armortype := 0;
-  player.powers[Ord(pw_invisibility)] := 0;
-  player.powers[Ord(pw_weaponlevel2)] := 0;
-  if oldFlags2 and MF2_FLY <> 0 then
-    chicken.flags2 := chicken.flags2 or MF2_FLY;
-  player.chickenTics := CHICKENTICS;
-  THereticWeaponActions.P_ActivateBeak(player);
+  LPmo := APlayer.mo;
+  LX := LPmo.x;
+  LY := LPmo.y;
+  LZ := LPmo.z;
+  LAngle := LPmo.angle;
+  LOldFlags2 := LPmo.flags2;
+  TMobjBaseRoutines.P_SetMobjState(LPmo, S_FREETARGMOBJ);
+  LFog := TMobjBaseRoutines.P_SpawnMobj(LX, LY, LZ + TELEFOGHEIGHT, Ord(MT_TFOG));
+  TSoundRoutines.S_StartSound(LFog, Ord(sfx_telept));
+  LChicken := TMobjBaseRoutines.P_SpawnMobj(LX, LY, LZ, Ord(MT_CHICPLAYER));
+  LChicken.special1 := Ord(APlayer.readyweapon);
+  LChicken.angle := LAngle;
+  LChicken.player := APlayer;
+  APlayer.health := TInterRoutines.p_maxchickenhealth;
+  LChicken.health := TInterRoutines.p_maxchickenhealth;
+  APlayer.mo := LChicken;
+  APlayer.armorpoints := 0;
+  APlayer.armortype := 0;
+  APlayer.powers[Ord(pw_invisibility)] := 0;
+  APlayer.powers[Ord(pw_weaponlevel2)] := 0;
+  if LOldFlags2 and MF2_FLY <> 0 then
+    LChicken.flags2 := LChicken.flags2 or MF2_FLY;
+  APlayer.chickenTics := CHICKENTICS;
+  THereticWeaponActions.P_ActivateBeak(APlayer);
   result := true;
 end;
 
@@ -597,24 +597,24 @@ end;
 //---------------------------------------------------------------------------
 //
 //==============================================================================
-class function TInterLocalRoutines.P_ChickenMorph(actor: Pmobj_t): boolean;
+class function TInterLocalRoutines.P_ChickenMorph(AActor: Pmobj_t): boolean;
 var
-  fog: Pmobj_t;
-  chicken: Pmobj_t;
-  target: Pmobj_t;
-  moType: integer;
-  x, y, z: fixed_t;
-  angle: angle_t;
-  ghost: integer;
+  LFog: Pmobj_t;
+  LChicken: Pmobj_t;
+  LTarget: Pmobj_t;
+  LMoType: integer;
+  LX, LY, LZ: fixed_t;
+  LAngle: angle_t;
+  LGhost: integer;
 begin
-  if actor.player <> nil then
+  if Assigned(AActor.player) then
   begin
     result := false;
     exit;
   end;
 
-  moType := actor._type;
-  case moType of
+  LMoType := AActor._type;
+  case LMoType of
     Ord(MT_POD),
     Ord(MT_CHICKEN),
     Ord(MT_HEAD),
@@ -627,21 +627,21 @@ begin
       end;
   end;
 
-  x := actor.x;
-  y := actor.y;
-  z := actor.z;
-  angle := actor.angle;
-  ghost := actor.flags and MF_SHADOW;
-  target := actor.target;
-  TMobjBaseRoutines.P_SetMobjState(actor, S_FREETARGMOBJ);
-  fog := TMobjBaseRoutines.P_SpawnMobj(x, y, z + TELEFOGHEIGHT, Ord(MT_TFOG));
-  TSoundRoutines.S_StartSound(fog, Ord(sfx_telept));
-  chicken := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_CHICKEN));
-  chicken.special2 := moType;
-  chicken.special1 := CHICKENTICS + TEngineRandomRoutines.P_Random;
-  chicken.flags := chicken.flags or ghost;
-  chicken.target := target;
-  chicken.angle := angle;
+  LX := AActor.x;
+  LY := AActor.y;
+  LZ := AActor.z;
+  LAngle := AActor.angle;
+  LGhost := AActor.flags and MF_SHADOW;
+  LTarget := AActor.target;
+  TMobjBaseRoutines.P_SetMobjState(AActor, S_FREETARGMOBJ);
+  LFog := TMobjBaseRoutines.P_SpawnMobj(LX, LY, LZ + TELEFOGHEIGHT, Ord(MT_TFOG));
+  TSoundRoutines.S_StartSound(LFog, Ord(sfx_telept));
+  LChicken := TMobjBaseRoutines.P_SpawnMobj(LX, LY, LZ, Ord(MT_CHICKEN));
+  LChicken.special2 := LMoType;
+  LChicken.special1 := CHICKENTICS + TEngineRandomRoutines.P_Random;
+  LChicken.flags := LChicken.flags or LGhost;
+  LChicken.target := LTarget;
+  LChicken.angle := LAngle;
   result := true;
 end;
 
@@ -652,17 +652,17 @@ end;
 //---------------------------------------------------------------------------
 //
 //==============================================================================
-class function TInterLocalRoutines.P_AutoUseChaosDevice(player: Pplayer_t): boolean;
+class function TInterLocalRoutines.P_AutoUseChaosDevice(APlayer: Pplayer_t): boolean;
 var
-  i: integer;
+  LI: integer;
 begin
-  for i := 0 to player.inventorySlotNum - 1 do
+  for LI := 0 to APlayer.inventorySlotNum - 1 do
   begin
-    if player.inventory[i]._type = Ord(arti_teleport) then
+    if APlayer.inventory[LI]._type = Ord(arti_teleport) then
     begin
-      TUserRoutines.P_PlayerUseArtifact(player, arti_teleport);
-      player.health := (player.health + 1) div 2;
-      player.mo.health := player.health;
+      TUserRoutines.P_PlayerUseArtifact(APlayer, arti_teleport);
+      APlayer.health := (APlayer.health + 1) div 2;
+      APlayer.mo.health := APlayer.health;
       result := true;
       exit;
     end;
@@ -675,279 +675,279 @@ end;
 // P_TouchSpecialThing
 //
 //==============================================================================
-class procedure TInterGameRules.TouchSpecialThing(special: Pmobj_t; toucher: Pmobj_t);
+class procedure TInterGameRules.TouchSpecialThing(ASpecial: Pmobj_t; AToucher: Pmobj_t);
 var
-  player: Pplayer_t;
-  i: integer;
-  delta: fixed_t;
-  sound: integer;
-  respawn: boolean;
+  LPlayer: Pplayer_t;
+  LI: integer;
+  LDelta: fixed_t;
+  LSound: integer;
+  LRespawn: boolean;
 begin
-  delta := special.z - toucher.z;
+  LDelta := ASpecial.z - AToucher.z;
 
-  if (delta > toucher.height) or (delta < - 32 * FRACUNIT) then
+  if (LDelta > AToucher.height) or (LDelta < - 32 * FRACUNIT) then
   // out of reach
     exit;
 
   // Dead thing touching.
   // Can happen with a sliding player corpse.
-  if toucher.health <= 0 then
+  if AToucher.health <= 0 then
     exit;
 
-  sound := Ord(sfx_itemup);
-  player := toucher.player;
+  LSound := Ord(sfx_itemup);
+  LPlayer := AToucher.player;
 
-  respawn := true;
+  LRespawn := true;
   // Identify by sprite.
-  case special.sprite of
+  case ASpecial.sprite of
   // armor
     Ord(SPR_PTN1): // Item_HealingPotion
       begin
-        if not TInteractionRoutines.P_GiveBody(player, 10) then
+        if not TInteractionRoutines.P_GiveBody(LPlayer, 10) then
           exit;
 
-        TInterRoutines.P_SetMessage(player, THereticTexts.TXT_ITEMHEALTH);
+        TInterRoutines.P_SetMessage(LPlayer, THereticTexts.TXT_ITEMHEALTH);
       end;
 
     Ord(SPR_SHLD): // Item_Shield1
       begin
-        if not P_GiveArmor(player, 1) then
+        if not P_GiveArmor(LPlayer, 1) then
           exit;
 
-        TInterRoutines.P_SetMessage(player, THereticTexts.TXT_ITEMSHIELD1);
+        TInterRoutines.P_SetMessage(LPlayer, THereticTexts.TXT_ITEMSHIELD1);
       end;
 
     Ord(SPR_SHD2): // Item_Shield2
       begin
-        if not P_GiveArmor(player, 2) then
+        if not P_GiveArmor(LPlayer, 2) then
           exit;
 
-        TInterRoutines.P_SetMessage(player, THereticTexts.TXT_ITEMSHIELD2);
+        TInterRoutines.P_SetMessage(LPlayer, THereticTexts.TXT_ITEMSHIELD2);
       end;
 
     Ord(SPR_BAGH): // Item_BagOfHolding
       begin
-        if not player.backpack then
+        if not LPlayer.backpack then
         begin
-          for i := 0 to Ord(NUMAMMO) - 1 do
-            player.maxammo[i] := player.maxammo[i] * 2;
-          player.backpack := true;
+          for LI := 0 to Ord(NUMAMMO) - 1 do
+            LPlayer.maxammo[LI] := LPlayer.maxammo[LI] * 2;
+          LPlayer.backpack := true;
         end;
-        TInterLocalRoutines.P_GiveAmmo(player, am_goldwand, AMMO_GWND_WIMPY);
-        TInterLocalRoutines.P_GiveAmmo(player, am_blaster, AMMO_BLSR_WIMPY);
-        TInterLocalRoutines.P_GiveAmmo(player, am_crossbow, AMMO_CBOW_WIMPY);
-        TInterLocalRoutines.P_GiveAmmo(player, am_skullrod, AMMO_SKRD_WIMPY);
-        TInterLocalRoutines.P_GiveAmmo(player, am_phoenixrod, AMMO_PHRD_WIMPY);
-        TInterRoutines.P_SetMessage(player, THereticTexts.TXT_ITEMBAGOFHOLDING);
+        TInterLocalRoutines.P_GiveAmmo(LPlayer, am_goldwand, AMMO_GWND_WIMPY);
+        TInterLocalRoutines.P_GiveAmmo(LPlayer, am_blaster, AMMO_BLSR_WIMPY);
+        TInterLocalRoutines.P_GiveAmmo(LPlayer, am_crossbow, AMMO_CBOW_WIMPY);
+        TInterLocalRoutines.P_GiveAmmo(LPlayer, am_skullrod, AMMO_SKRD_WIMPY);
+        TInterLocalRoutines.P_GiveAmmo(LPlayer, am_phoenixrod, AMMO_PHRD_WIMPY);
+        TInterRoutines.P_SetMessage(LPlayer, THereticTexts.TXT_ITEMBAGOFHOLDING);
       end;
 
     Ord(SPR_SPMP): // Item_SuperMap
       begin
-        if not TInterRoutines.P_GivePower(player, Ord(pw_allmap)) then
+        if not TInterRoutines.P_GivePower(LPlayer, Ord(pw_allmap)) then
           exit;
 
-        TInterRoutines.P_SetMessage(player, THereticTexts.TXT_ITEMSUPERMAP);
+        TInterRoutines.P_SetMessage(LPlayer, THereticTexts.TXT_ITEMSUPERMAP);
       end;
 
     // Keys
     Ord(SPR_BKYY): // Key_Blue
       begin
-        if not player.keys[Ord(key_blue)] then
-          TInterRoutines.P_SetMessage(player, THereticTexts.TXT_GOTBLUEKEY);
-        TInterLocalRoutines.P_GiveKey(player, key_blue);
+        if not LPlayer.keys[Ord(key_blue)] then
+          TInterRoutines.P_SetMessage(LPlayer, THereticTexts.TXT_GOTBLUEKEY);
+        TInterLocalRoutines.P_GiveKey(LPlayer, key_blue);
         if TGameSession.NetGame then
         begin
-          if special.special <> 0 then
+          if ASpecial.special <> 0 then
           begin
-            TUdmfSpecRoutines.P_ExecuteActorSpecial(special.special, @special.args, toucher);
-            special.special := 0;
+            TUdmfSpecRoutines.P_ExecuteActorSpecial(ASpecial.special, @ASpecial.args, AToucher);
+            ASpecial.special := 0;
           end;
           exit;
         end;
-        sound := Ord(sfx_keyup);
+        LSound := Ord(sfx_keyup);
       end;
 
     Ord(SPR_CKYY): // Key_Yellow
       begin
-        if not player.keys[Ord(key_yellow)] then
-          TInterRoutines.P_SetMessage(player, THereticTexts.TXT_GOTYELLOWKEY);
-        TInterLocalRoutines.P_GiveKey(player, key_yellow);
+        if not LPlayer.keys[Ord(key_yellow)] then
+          TInterRoutines.P_SetMessage(LPlayer, THereticTexts.TXT_GOTYELLOWKEY);
+        TInterLocalRoutines.P_GiveKey(LPlayer, key_yellow);
         if TGameSession.NetGame then
         begin
-          if special.special <> 0 then
+          if ASpecial.special <> 0 then
           begin
-            TUdmfSpecRoutines.P_ExecuteActorSpecial(special.special, @special.args, toucher);
-            special.special := 0;
+            TUdmfSpecRoutines.P_ExecuteActorSpecial(ASpecial.special, @ASpecial.args, AToucher);
+            ASpecial.special := 0;
           end;
           exit;
         end;
-        sound := Ord(sfx_keyup);
+        LSound := Ord(sfx_keyup);
       end;
 
     Ord(SPR_AKYY): // Key_Green
       begin
-      if not player.keys[Ord(key_green)] then
-        TInterRoutines.P_SetMessage(player, THereticTexts.TXT_GOTGREENKEY);
-        TInterLocalRoutines.P_GiveKey(player, key_green);
+      if not LPlayer.keys[Ord(key_green)] then
+        TInterRoutines.P_SetMessage(LPlayer, THereticTexts.TXT_GOTGREENKEY);
+        TInterLocalRoutines.P_GiveKey(LPlayer, key_green);
         if TGameSession.NetGame then
         begin
-          if special.special <> 0 then
+          if ASpecial.special <> 0 then
           begin
-            TUdmfSpecRoutines.P_ExecuteActorSpecial(special.special, @special.args, toucher);
-            special.special := 0;
+            TUdmfSpecRoutines.P_ExecuteActorSpecial(ASpecial.special, @ASpecial.args, AToucher);
+            ASpecial.special := 0;
           end;
           exit;
         end;
-        sound := Ord(sfx_keyup);
+        LSound := Ord(sfx_keyup);
       end;
 
     // Artifacts
     Ord(SPR_PTN2): // Arti_HealingPotion
       begin
-        if TInterRoutines.P_GiveArtifact(player, arti_health, special) then
+        if TInterRoutines.P_GiveArtifact(LPlayer, arti_health, ASpecial) then
         begin
-          TInterRoutines.P_SetMessage(player, THereticTexts.TXT_ARTIHEALTH);
-          if special.special <> 0 then
+          TInterRoutines.P_SetMessage(LPlayer, THereticTexts.TXT_ARTIHEALTH);
+          if ASpecial.special <> 0 then
           begin
-            TUdmfSpecRoutines.P_ExecuteActorSpecial(special.special, @special.args, toucher);
-            special.special := 0;
+            TUdmfSpecRoutines.P_ExecuteActorSpecial(ASpecial.special, @ASpecial.args, AToucher);
+            ASpecial.special := 0;
           end;
-          TInterLocalRoutines.P_SetDormantArtifact(special);
+          TInterLocalRoutines.P_SetDormantArtifact(ASpecial);
         end;
         exit;
       end;
 
     Ord(SPR_SOAR): // Arti_Fly
       begin
-        if TInterRoutines.P_GiveArtifact(player, arti_fly, special) then
+        if TInterRoutines.P_GiveArtifact(LPlayer, arti_fly, ASpecial) then
         begin
-          TInterRoutines.P_SetMessage(player, THereticTexts.TXT_ARTIFLY);
-          if special.special <> 0 then
+          TInterRoutines.P_SetMessage(LPlayer, THereticTexts.TXT_ARTIFLY);
+          if ASpecial.special <> 0 then
           begin
-            TUdmfSpecRoutines.P_ExecuteActorSpecial(special.special, @special.args, toucher);
-            special.special := 0;
+            TUdmfSpecRoutines.P_ExecuteActorSpecial(ASpecial.special, @ASpecial.args, AToucher);
+            ASpecial.special := 0;
           end;
-          TInterLocalRoutines.P_SetDormantArtifact(special);
+          TInterLocalRoutines.P_SetDormantArtifact(ASpecial);
         end;
         exit;
       end;
 
     Ord(SPR_INVU): // Arti_Invulnerability
       begin
-        if TInterRoutines.P_GiveArtifact(player, arti_invulnerability, special) then
+        if TInterRoutines.P_GiveArtifact(LPlayer, arti_invulnerability, ASpecial) then
         begin
-          TInterRoutines.P_SetMessage(player, THereticTexts.TXT_ARTIINVULNERABILITY);
-          if special.special <> 0 then
+          TInterRoutines.P_SetMessage(LPlayer, THereticTexts.TXT_ARTIINVULNERABILITY);
+          if ASpecial.special <> 0 then
           begin
-            TUdmfSpecRoutines.P_ExecuteActorSpecial(special.special, @special.args, toucher);
-            special.special := 0;
+            TUdmfSpecRoutines.P_ExecuteActorSpecial(ASpecial.special, @ASpecial.args, AToucher);
+            ASpecial.special := 0;
           end;
-          TInterLocalRoutines.P_SetDormantArtifact(special);
+          TInterLocalRoutines.P_SetDormantArtifact(ASpecial);
         end;
         exit;
       end;
 
     Ord(SPR_PWBK): // Arti_TomeOfPower
       begin
-        if TInterRoutines.P_GiveArtifact(player, arti_tomeofpower, special) then
+        if TInterRoutines.P_GiveArtifact(LPlayer, arti_tomeofpower, ASpecial) then
         begin
-          TInterRoutines.P_SetMessage(player, THereticTexts.TXT_ARTITOMEOFPOWER);
-          if special.special <> 0 then
+          TInterRoutines.P_SetMessage(LPlayer, THereticTexts.TXT_ARTITOMEOFPOWER);
+          if ASpecial.special <> 0 then
           begin
-            TUdmfSpecRoutines.P_ExecuteActorSpecial(special.special, @special.args, toucher);
-            special.special := 0;
+            TUdmfSpecRoutines.P_ExecuteActorSpecial(ASpecial.special, @ASpecial.args, AToucher);
+            ASpecial.special := 0;
           end;
-          TInterLocalRoutines.P_SetDormantArtifact(special);
+          TInterLocalRoutines.P_SetDormantArtifact(ASpecial);
         end;
         exit;
       end;
 
     Ord(SPR_INVS): // Arti_Invisibility
       begin
-        if TInterRoutines.P_GiveArtifact(player, arti_invisibility, special) then
+        if TInterRoutines.P_GiveArtifact(LPlayer, arti_invisibility, ASpecial) then
         begin
-          TInterRoutines.P_SetMessage(player, THereticTexts.TXT_ARTIINVISIBILITY, false);
-          if special.special <> 0 then
+          TInterRoutines.P_SetMessage(LPlayer, THereticTexts.TXT_ARTIINVISIBILITY, false);
+          if ASpecial.special <> 0 then
           begin
-            TUdmfSpecRoutines.P_ExecuteActorSpecial(special.special, @special.args, toucher);
-            special.special := 0;
+            TUdmfSpecRoutines.P_ExecuteActorSpecial(ASpecial.special, @ASpecial.args, AToucher);
+            ASpecial.special := 0;
           end;
-          TInterLocalRoutines.P_SetDormantArtifact(special);
+          TInterLocalRoutines.P_SetDormantArtifact(ASpecial);
         end;
         exit;
       end;
 
     Ord(SPR_EGGC): // Arti_Egg
       begin
-        if TInterRoutines.P_GiveArtifact(player, arti_egg, special) then
+        if TInterRoutines.P_GiveArtifact(LPlayer, arti_egg, ASpecial) then
         begin
-          TInterRoutines.P_SetMessage(player, THereticTexts.TXT_ARTIEGG, false);
-          if special.special <> 0 then
+          TInterRoutines.P_SetMessage(LPlayer, THereticTexts.TXT_ARTIEGG, false);
+          if ASpecial.special <> 0 then
           begin
-            TUdmfSpecRoutines.P_ExecuteActorSpecial(special.special, @special.args, toucher);
-            special.special := 0;
+            TUdmfSpecRoutines.P_ExecuteActorSpecial(ASpecial.special, @ASpecial.args, AToucher);
+            ASpecial.special := 0;
           end;
-          TInterLocalRoutines.P_SetDormantArtifact(special);
+          TInterLocalRoutines.P_SetDormantArtifact(ASpecial);
         end;
         exit;
       end;
 
     Ord(SPR_SPHL): // Arti_SuperHealth
       begin
-        if TInterRoutines.P_GiveArtifact(player, arti_superhealth, special) then
+        if TInterRoutines.P_GiveArtifact(LPlayer, arti_superhealth, ASpecial) then
         begin
-          TInterRoutines.P_SetMessage(player, THereticTexts.TXT_ARTISUPERHEALTH, false);
-          if special.special <> 0 then
+          TInterRoutines.P_SetMessage(LPlayer, THereticTexts.TXT_ARTISUPERHEALTH, false);
+          if ASpecial.special <> 0 then
           begin
-            TUdmfSpecRoutines.P_ExecuteActorSpecial(special.special, @special.args, toucher);
-            special.special := 0;
+            TUdmfSpecRoutines.P_ExecuteActorSpecial(ASpecial.special, @ASpecial.args, AToucher);
+            ASpecial.special := 0;
           end;
-          TInterLocalRoutines.P_SetDormantArtifact(special);
+          TInterLocalRoutines.P_SetDormantArtifact(ASpecial);
         end;
         exit;
       end;
 
     Ord(SPR_TRCH): // Arti_Torch
       begin
-        if TInterRoutines.P_GiveArtifact(player, arti_torch, special) then
+        if TInterRoutines.P_GiveArtifact(LPlayer, arti_torch, ASpecial) then
         begin
-          TInterRoutines.P_SetMessage(player, THereticTexts.TXT_ARTITORCH);
-          if special.special <> 0 then
+          TInterRoutines.P_SetMessage(LPlayer, THereticTexts.TXT_ARTITORCH);
+          if ASpecial.special <> 0 then
           begin
-            TUdmfSpecRoutines.P_ExecuteActorSpecial(special.special, @special.args, toucher);
-            special.special := 0;
+            TUdmfSpecRoutines.P_ExecuteActorSpecial(ASpecial.special, @ASpecial.args, AToucher);
+            ASpecial.special := 0;
           end;
-          TInterLocalRoutines.P_SetDormantArtifact(special);
+          TInterLocalRoutines.P_SetDormantArtifact(ASpecial);
         end;
         exit;
       end;
 
     Ord(SPR_FBMB): // Arti_FireBomb
       begin
-        if TInterRoutines.P_GiveArtifact(player, arti_firebomb, special) then
+        if TInterRoutines.P_GiveArtifact(LPlayer, arti_firebomb, ASpecial) then
         begin
-          TInterRoutines.P_SetMessage(player, THereticTexts.TXT_ARTIFIREBOMB);
-          if special.special <> 0 then
+          TInterRoutines.P_SetMessage(LPlayer, THereticTexts.TXT_ARTIFIREBOMB);
+          if ASpecial.special <> 0 then
           begin
-            TUdmfSpecRoutines.P_ExecuteActorSpecial(special.special, @special.args, toucher);
-            special.special := 0;
+            TUdmfSpecRoutines.P_ExecuteActorSpecial(ASpecial.special, @ASpecial.args, AToucher);
+            ASpecial.special := 0;
           end;
-          TInterLocalRoutines.P_SetDormantArtifact(special);
+          TInterLocalRoutines.P_SetDormantArtifact(ASpecial);
         end;
         exit;
       end;
 
     Ord(SPR_ATLP): // Arti_Teleport
       begin
-        if TInterRoutines.P_GiveArtifact(player, arti_teleport, special) then
+        if TInterRoutines.P_GiveArtifact(LPlayer, arti_teleport, ASpecial) then
         begin
-          TInterRoutines.P_SetMessage(player, THereticTexts.TXT_ARTITELEPORT);
-          if special.special <> 0 then
+          TInterRoutines.P_SetMessage(LPlayer, THereticTexts.TXT_ARTITELEPORT);
+          if ASpecial.special <> 0 then
           begin
-            TUdmfSpecRoutines.P_ExecuteActorSpecial(special.special, @special.args, toucher);
-            special.special := 0;
+            TUdmfSpecRoutines.P_ExecuteActorSpecial(ASpecial.special, @ASpecial.args, AToucher);
+            ASpecial.special := 0;
           end;
-          TInterLocalRoutines.P_SetDormantArtifact(special);
+          TInterLocalRoutines.P_SetDormantArtifact(ASpecial);
         end;
         exit;
       end;
@@ -955,177 +955,177 @@ begin
     // Ammo
     Ord(SPR_AMG1): // Ammo_GoldWandWimpy
       begin
-        if not TInterLocalRoutines.P_GiveAmmo(player, am_goldwand, special.health) then
+        if not TInterLocalRoutines.P_GiveAmmo(LPlayer, am_goldwand, ASpecial.health) then
           exit;
 
-        TInterRoutines.P_SetMessage(player, THereticTexts.TXT_AMMOGOLDWAND1);
+        TInterRoutines.P_SetMessage(LPlayer, THereticTexts.TXT_AMMOGOLDWAND1);
       end;
 
     Ord(SPR_AMG2): // Ammo_GoldWandHefty
       begin
-        if not TInterLocalRoutines.P_GiveAmmo(player, am_goldwand, special.health) then
+        if not TInterLocalRoutines.P_GiveAmmo(LPlayer, am_goldwand, ASpecial.health) then
           exit;
 
-        TInterRoutines.P_SetMessage(player, THereticTexts.TXT_AMMOGOLDWAND2);
+        TInterRoutines.P_SetMessage(LPlayer, THereticTexts.TXT_AMMOGOLDWAND2);
       end;
 
     Ord(SPR_AMM1): // Ammo_MaceWimpy
       begin
-        if not TInterLocalRoutines.P_GiveAmmo(player, am_mace, special.health) then
+        if not TInterLocalRoutines.P_GiveAmmo(LPlayer, am_mace, ASpecial.health) then
           exit;
 
-        TInterRoutines.P_SetMessage(player, THereticTexts.TXT_AMMOMACE1);
+        TInterRoutines.P_SetMessage(LPlayer, THereticTexts.TXT_AMMOMACE1);
       end;
 
     Ord(SPR_AMM2): // Ammo_MaceHefty
       begin
-        if not TInterLocalRoutines.P_GiveAmmo(player, am_mace, special.health) then
+        if not TInterLocalRoutines.P_GiveAmmo(LPlayer, am_mace, ASpecial.health) then
           exit;
 
-        TInterRoutines.P_SetMessage(player, THereticTexts.TXT_AMMOMACE2);
+        TInterRoutines.P_SetMessage(LPlayer, THereticTexts.TXT_AMMOMACE2);
       end;
 
     Ord(SPR_AMC1): // Ammo_CrossbowWimpy
       begin
-        if not TInterLocalRoutines.P_GiveAmmo(player, am_crossbow, special.health) then
+        if not TInterLocalRoutines.P_GiveAmmo(LPlayer, am_crossbow, ASpecial.health) then
           exit;
 
-        TInterRoutines.P_SetMessage(player, THereticTexts.TXT_AMMOCROSSBOW1);
+        TInterRoutines.P_SetMessage(LPlayer, THereticTexts.TXT_AMMOCROSSBOW1);
       end;
 
     Ord(SPR_AMC2): // Ammo_CrossbowHefty
       begin
-        if not TInterLocalRoutines.P_GiveAmmo(player, am_crossbow, special.health) then
+        if not TInterLocalRoutines.P_GiveAmmo(LPlayer, am_crossbow, ASpecial.health) then
           exit;
 
-        TInterRoutines.P_SetMessage(player, THereticTexts.TXT_AMMOCROSSBOW2);
+        TInterRoutines.P_SetMessage(LPlayer, THereticTexts.TXT_AMMOCROSSBOW2);
       end;
 
     Ord(SPR_AMB1): // Ammo_BlasterWimpy
       begin
-        if not TInterLocalRoutines.P_GiveAmmo(player, am_blaster, special.health) then
+        if not TInterLocalRoutines.P_GiveAmmo(LPlayer, am_blaster, ASpecial.health) then
           exit;
 
-        TInterRoutines.P_SetMessage(player, THereticTexts.TXT_AMMOBLASTER1);
+        TInterRoutines.P_SetMessage(LPlayer, THereticTexts.TXT_AMMOBLASTER1);
       end;
 
     Ord(SPR_AMB2): // Ammo_BlasterHefty
       begin
-        if not TInterLocalRoutines.P_GiveAmmo(player, am_blaster, special.health) then
+        if not TInterLocalRoutines.P_GiveAmmo(LPlayer, am_blaster, ASpecial.health) then
           exit;
 
-        TInterRoutines.P_SetMessage(player, THereticTexts.TXT_AMMOBLASTER2);
+        TInterRoutines.P_SetMessage(LPlayer, THereticTexts.TXT_AMMOBLASTER2);
       end;
 
     Ord(SPR_AMS1): // Ammo_SkullRodWimpy
       begin
-        if not TInterLocalRoutines.P_GiveAmmo(player, am_skullrod, special.health) then
+        if not TInterLocalRoutines.P_GiveAmmo(LPlayer, am_skullrod, ASpecial.health) then
           exit;
 
-        TInterRoutines.P_SetMessage(player, THereticTexts.TXT_AMMOSKULLROD1);
+        TInterRoutines.P_SetMessage(LPlayer, THereticTexts.TXT_AMMOSKULLROD1);
       end;
 
     Ord(SPR_AMS2): // Ammo_SkullRodHefty
       begin
-        if not TInterLocalRoutines.P_GiveAmmo(player, am_skullrod, special.health) then
+        if not TInterLocalRoutines.P_GiveAmmo(LPlayer, am_skullrod, ASpecial.health) then
           exit;
 
-        TInterRoutines.P_SetMessage(player, THereticTexts.TXT_AMMOSKULLROD2);
+        TInterRoutines.P_SetMessage(LPlayer, THereticTexts.TXT_AMMOSKULLROD2);
       end;
 
     Ord(SPR_AMP1): // Ammo_PhoenixRodWimpy
       begin
-        if not TInterLocalRoutines.P_GiveAmmo(player, am_phoenixrod, special.health) then
+        if not TInterLocalRoutines.P_GiveAmmo(LPlayer, am_phoenixrod, ASpecial.health) then
           exit;
 
-        TInterRoutines.P_SetMessage(player, THereticTexts.TXT_AMMOPHOENIXROD1);
+        TInterRoutines.P_SetMessage(LPlayer, THereticTexts.TXT_AMMOPHOENIXROD1);
       end;
 
     Ord(SPR_AMP2): // Ammo_PhoenixRodHefty
       begin
-        if not TInterLocalRoutines.P_GiveAmmo(player, am_phoenixrod, special.health) then
+        if not TInterLocalRoutines.P_GiveAmmo(LPlayer, am_phoenixrod, ASpecial.health) then
           exit;
 
-        TInterRoutines.P_SetMessage(player, THereticTexts.TXT_AMMOPHOENIXROD2);
+        TInterRoutines.P_SetMessage(LPlayer, THereticTexts.TXT_AMMOPHOENIXROD2);
       end;
 
     // Weapons
     Ord(SPR_WMCE): // Weapon_Mace
       begin
-        if not TInterLocalRoutines.P_GiveWeapon(player, wp_mace) then
+        if not TInterLocalRoutines.P_GiveWeapon(LPlayer, wp_mace) then
           exit;
 
-        TInterRoutines.P_SetMessage(player, THereticTexts.TXT_WPNMACE);
-        sound := Ord(sfx_wpnup);
+        TInterRoutines.P_SetMessage(LPlayer, THereticTexts.TXT_WPNMACE);
+        LSound := Ord(sfx_wpnup);
       end;
 
     Ord(SPR_WBOW): // Weapon_Crossbow
       begin
-        if not TInterLocalRoutines.P_GiveWeapon(player, wp_crossbow) then
+        if not TInterLocalRoutines.P_GiveWeapon(LPlayer, wp_crossbow) then
           exit;
 
-        TInterRoutines.P_SetMessage(player, THereticTexts.TXT_WPNCROSSBOW);
-        sound := Ord(sfx_wpnup);
+        TInterRoutines.P_SetMessage(LPlayer, THereticTexts.TXT_WPNCROSSBOW);
+        LSound := Ord(sfx_wpnup);
       end;
 
     Ord(SPR_WBLS): // Weapon_Blaster
       begin
-        if not TInterLocalRoutines.P_GiveWeapon(player, wp_blaster) then
+        if not TInterLocalRoutines.P_GiveWeapon(LPlayer, wp_blaster) then
           exit;
 
-        TInterRoutines.P_SetMessage(player, THereticTexts.TXT_WPNBLASTER);
-        sound := Ord(sfx_wpnup);
+        TInterRoutines.P_SetMessage(LPlayer, THereticTexts.TXT_WPNBLASTER);
+        LSound := Ord(sfx_wpnup);
       end;
 
     Ord(SPR_WSKL): // Weapon_SkullRod
       begin
-        if not TInterLocalRoutines.P_GiveWeapon(player, wp_skullrod) then
+        if not TInterLocalRoutines.P_GiveWeapon(LPlayer, wp_skullrod) then
           exit;
 
-        TInterRoutines.P_SetMessage(player, THereticTexts.TXT_WPNSKULLROD);
-        sound := Ord(sfx_wpnup);
+        TInterRoutines.P_SetMessage(LPlayer, THereticTexts.TXT_WPNSKULLROD);
+        LSound := Ord(sfx_wpnup);
       end;
 
     Ord(SPR_WPHX): // Weapon_PhoenixRod
       begin
-        if not TInterLocalRoutines.P_GiveWeapon(player, wp_phoenixrod) then
+        if not TInterLocalRoutines.P_GiveWeapon(LPlayer, wp_phoenixrod) then
           exit;
 
-        TInterRoutines.P_SetMessage(player, THereticTexts.TXT_WPNPHOENIXROD);
-        sound := Ord(sfx_wpnup);
+        TInterRoutines.P_SetMessage(LPlayer, THereticTexts.TXT_WPNPHOENIXROD);
+        LSound := Ord(sfx_wpnup);
       end;
 
     Ord(SPR_WGNT): // Weapon_Gauntlets
       begin
-        if not TInterLocalRoutines.P_GiveWeapon(player, wp_gauntlets) then
+        if not TInterLocalRoutines.P_GiveWeapon(LPlayer, wp_gauntlets) then
           exit;
 
-        TInterRoutines.P_SetMessage(player, THereticTexts.TXT_WPNGAUNTLETS);
-        sound := Ord(sfx_wpnup);
+        TInterRoutines.P_SetMessage(LPlayer, THereticTexts.TXT_WPNGAUNTLETS);
+        LSound := Ord(sfx_wpnup);
       end;
     else
       I_Error('P_SpecialThing(): Unknown gettable thing');
   end;
 
-  if special.flags and MF_COUNTITEM <> 0 then
-    inc(player.itemcount);
+  if ASpecial.flags and MF_COUNTITEM <> 0 then
+    inc(LPlayer.itemcount);
 
-  if special.special <> 0 then
+  if ASpecial.special <> 0 then
   begin
-    TUdmfSpecRoutines.P_ExecuteActorSpecial(special.special, @special.args, toucher);
-    special.special := 0;
+    TUdmfSpecRoutines.P_ExecuteActorSpecial(ASpecial.special, @ASpecial.args, AToucher);
+    ASpecial.special := 0;
   end;
 
-  if (TGameSession.DeathMatch <> 0) and respawn and (special.flags and MF_DROPPED = 0) then
-    TSpecialRespawnRoutines.P_HideSpecialThing(special)
+  if (TGameSession.DeathMatch <> 0) and LRespawn and (ASpecial.flags and MF_DROPPED = 0) then
+    TSpecialRespawnRoutines.P_HideSpecialThing(ASpecial)
   else
-    TMobjBaseRoutines.P_RemoveMobj(special);
+    TMobjBaseRoutines.P_RemoveMobj(ASpecial);
 
-  player.bonuscount := player.bonuscount + BONUSADD;
+  LPlayer.bonuscount := LPlayer.bonuscount + BONUSADD;
 
-  if player = @TGameSession.Players[TGameSession.ConsolePlayer] then
+  if LPlayer = @TGameSession.Players[TGameSession.ConsolePlayer] then
   begin
-    TSoundRoutines.S_StartSound(nil, sound);
+    TSoundRoutines.S_StartSound(nil, LSound);
     //SB_PaletteFlash; // JVAL Check
   end;
 end;
@@ -1135,79 +1135,79 @@ end;
 // P_KillMobj
 //
 //==============================================================================
-class procedure TInterLocalRoutines.P_KillMobj(source: Pmobj_t; target: Pmobj_t);
+class procedure TInterLocalRoutines.P_KillMobj(ASource: Pmobj_t; ATarget: Pmobj_t);
 var
-  item: integer;
-  gibhealth: integer;
-  zpos: integer;
+  LItem: integer;
+  LGibhealth: integer;
+  LZpos: integer;
 begin
-  target.flags := target.flags and not (MF_SHOOTABLE or MF_FLOAT or MF_SKULLFLY);
-  if target.flags3_ex and MF3_EX_NOGRAVITYDEATH = 0 then
-    target.flags := target.flags and not MF_NOGRAVITY;
+  ATarget.flags := ATarget.flags and not (MF_SHOOTABLE or MF_FLOAT or MF_SKULLFLY);
+  if ATarget.flags3_ex and MF3_EX_NOGRAVITYDEATH = 0 then
+    ATarget.flags := ATarget.flags and not MF_NOGRAVITY;
 
-  target.flags3_ex := target.flags3_ex and not MF3_EX_BOUNCE;
+  ATarget.flags3_ex := ATarget.flags3_ex and not MF3_EX_BOUNCE;
 
-  target.flags := target.flags or (MF_CORPSE or MF_DROPOFF);
-  target.flags2 := target.flags2 and not MF2_PASSMOBJ;
-  target.height := TDelphiRoutines._SHR(target.height, 2);
+  ATarget.flags := ATarget.flags or (MF_CORPSE or MF_DROPOFF);
+  ATarget.flags2 := ATarget.flags2 and not MF2_PASSMOBJ;
+  ATarget.height := TDelphiRoutines._SHR(ATarget.height, 2);
 
-  TUdmfSpecRoutines.P_ExecuteActorSpecial(target.special, @target.args, target);
+  TUdmfSpecRoutines.P_ExecuteActorSpecial(ATarget.special, @ATarget.args, ATarget);
 
-  if (source <> nil) and (source.player <> nil) then
+  if (Assigned(ASource)) and (Assigned(ASource.player)) then
   begin
     // count for intermission
-    if target.flags and MF_COUNTKILL <> 0 then
-      Pplayer_t(source.player).killcount := Pplayer_t(source.player).killcount + 1;
+    if ATarget.flags and MF_COUNTKILL <> 0 then
+      Pplayer_t(ASource.player).killcount := Pplayer_t(ASource.player).killcount + 1;
 
-    if target.player <> nil then
+    if Assigned(ATarget.player) then
     begin // Frag stuff
-      if target = source then // Self-frag
-        Pplayer_t(source.player).frags[TDelphiRoutines.pDiff(target.player, @TGameSession.Players[0], SizeOf(TGameSession.Players[0]))] :=
-          Pplayer_t(source.player).frags[TDelphiRoutines.pDiff(target.player, @TGameSession.Players[0], SizeOf(TGameSession.Players[0]))] - 1
+      if ATarget = ASource then // Self-frag
+        Pplayer_t(ASource.player).frags[TDelphiRoutines.pDiff(ATarget.player, @TGameSession.Players[0], SizeOf(TGameSession.Players[0]))] :=
+          Pplayer_t(ASource.player).frags[TDelphiRoutines.pDiff(ATarget.player, @TGameSession.Players[0], SizeOf(TGameSession.Players[0]))] - 1
       else
       begin
-        Pplayer_t(source.player).frags[TDelphiRoutines.pDiff(target.player, @TGameSession.Players[0], SizeOf(TGameSession.Players[0]))] :=
-          Pplayer_t(source.player).frags[TDelphiRoutines.pDiff(target.player, @TGameSession.Players[0], SizeOf(TGameSession.Players[0]))] + 1;
-        if source.player = @TGameSession.Players[TGameSession.ConsolePlayer] then
+        Pplayer_t(ASource.player).frags[TDelphiRoutines.pDiff(ATarget.player, @TGameSession.Players[0], SizeOf(TGameSession.Players[0]))] :=
+          Pplayer_t(ASource.player).frags[TDelphiRoutines.pDiff(ATarget.player, @TGameSession.Players[0], SizeOf(TGameSession.Players[0]))] + 1;
+        if ASource.player = @TGameSession.Players[TGameSession.ConsolePlayer] then
           TSoundRoutines.S_StartSound(nil, Ord(sfx_gfrag));
-        if Pplayer_t(source.player).chickenTics <> 0 then // Make a super chicken
-          TInterRoutines.P_GivePower(source.player, Ord(pw_weaponlevel2));
+        if Pplayer_t(ASource.player).chickenTics <> 0 then // Make a super chicken
+          TInterRoutines.P_GivePower(ASource.player, Ord(pw_weaponlevel2));
       end;
     end;
   end
-  else if not TGameSession.NetGame and (target.flags and MF_COUNTKILL <> 0) then
+  else if not TGameSession.NetGame and (ATarget.flags and MF_COUNTKILL <> 0) then
   begin
     // count all monster deaths,
     // even those caused by other monsters
     TGameSession.Players[0].killcount := TGameSession.Players[0].killcount + 1;
   end;
 
-  if target.player <> nil then
+  if Assigned(ATarget.player) then
   begin
     // count environment kills against you
-    if source = nil then
-      Pplayer_t(target.player).frags[TDelphiRoutines.pDiff(target.player, @TGameSession.Players[0], SizeOf(TGameSession.Players[0]))] :=
-        Pplayer_t(target.player).frags[TDelphiRoutines.pDiff(target.player, @TGameSession.Players[0], SizeOf(TGameSession.Players[0]))] - 1;
+    if not Assigned(ASource) then
+      Pplayer_t(ATarget.player).frags[TDelphiRoutines.pDiff(ATarget.player, @TGameSession.Players[0], SizeOf(TGameSession.Players[0]))] :=
+        Pplayer_t(ATarget.player).frags[TDelphiRoutines.pDiff(ATarget.player, @TGameSession.Players[0], SizeOf(TGameSession.Players[0]))] - 1;
 
-    target.flags := target.flags and not MF_SOLID;
-    target.flags2 := target.flags2 and not MF2_FLY;
-    Pplayer_t(target.player).powers[Ord(pw_flight)] := 0;
-    Pplayer_t(target.player).powers[Ord(pw_weaponlevel2)] := 0;
-    Pplayer_t(target.player).playerstate := PST_DEAD;
-    if Pplayer_t(target.player).attacker <> nil then
+    ATarget.flags := ATarget.flags and not MF_SOLID;
+    ATarget.flags2 := ATarget.flags2 and not MF2_FLY;
+    Pplayer_t(ATarget.player).powers[Ord(pw_flight)] := 0;
+    Pplayer_t(ATarget.player).powers[Ord(pw_weaponlevel2)] := 0;
+    Pplayer_t(ATarget.player).playerstate := PST_DEAD;
+    if Assigned(Pplayer_t(ATarget.player).attacker) then
     begin
-      Pplayer_t(target.player).attackerx := Pplayer_t(target.player).attacker.x;
-      Pplayer_t(target.player).attackery := Pplayer_t(target.player).attacker.y;
+      Pplayer_t(ATarget.player).attackerx := Pplayer_t(ATarget.player).attacker.x;
+      Pplayer_t(ATarget.player).attackery := Pplayer_t(ATarget.player).attacker.y;
     end;
-    TPspriteRoutines.P_DropWeapon(target.player);
-    if target.flags2 and MF2_FIREDAMAGE <> 0 then
+    TPspriteRoutines.P_DropWeapon(ATarget.player);
+    if ATarget.flags2 and MF2_FIREDAMAGE <> 0 then
     begin // Player flame death
-      TMobjBaseRoutines.P_SetMobjState(target, S_PLAY_FDTH1);
+      TMobjBaseRoutines.P_SetMobjState(ATarget, S_PLAY_FDTH1);
       //S_StartSound(target, sfx_hedat1); // Burn sound
       exit;
     end;
 
-    if (target.player = @TGameSession.Players[TGameSession.ConsolePlayer]) and (TAutomapRoutines.amstate = am_only) then
+    if (ATarget.player = @TGameSession.Players[TGameSession.ConsolePlayer]) and (TAutomapRoutines.amstate = am_only) then
     begin
       // don't die in auto map,
       // switch view prior to dying
@@ -1217,48 +1217,48 @@ begin
 
   end;
 
-  gibhealth := target.info.gibhealth;
-  if gibhealth >= 0 then
-    gibhealth := -(target.info.spawnhealth div 2);
+  LGibhealth := ATarget.info.gibhealth;
+  if LGibhealth >= 0 then
+    LGibhealth := -(ATarget.info.spawnhealth div 2);
 
-  if (target.health < gibhealth) and (target.info.xdeathstate <> 0) then
-    TMobjBaseRoutines.P_SetMobjState(target, statenum_t(target.info.xdeathstate))
+  if (ATarget.health < LGibhealth) and (ATarget.info.xdeathstate <> 0) then
+    TMobjBaseRoutines.P_SetMobjState(ATarget, statenum_t(ATarget.info.xdeathstate))
   else
-    TMobjBaseRoutines.P_SetMobjState(target, statenum_t(target.info.deathstate));
-  target.tics := target.tics - (TEngineRandomRoutines.P_Random and 3);
+    TMobjBaseRoutines.P_SetMobjState(ATarget, statenum_t(ATarget.info.deathstate));
+  ATarget.tics := ATarget.tics - (TEngineRandomRoutines.P_Random and 3);
 
 //  if target.tics < 1 then
 //    target.tics := 1;
-  if target.player <> nil then    // JVAL: Script Events
-    TScriptMainRoutines.PS_EventPlayerDied(TDelphiRoutines.pDiff(@TGameSession.Players[0], target.player, SizeOf(player_t)), source);
-  TScriptMainRoutines.PS_EventActorDied(target, source); // JVAL: Script Events
+  if Assigned(ATarget.player) then    // JVAL: Script Events
+    TScriptMainRoutines.PS_EventPlayerDied(TDelphiRoutines.pDiff(@TGameSession.Players[0], ATarget.player, SizeOf(player_t)), ASource);
+  TScriptMainRoutines.PS_EventActorDied(ATarget, ASource); // JVAL: Script Events
 
   // Drop stuff.
   // This determines the kind of object spawned
   // during the death frame of a thing.
 
-  if target.info.dropitem > 0 then
-    item := target.info.dropitem
+  if ATarget.info.dropitem > 0 then
+    LItem := ATarget.info.dropitem
   else
-    item := 0;
+    LItem := 0;
 
 // JVAL: Check if dropitem is set to drop a custom item.
-  if target.flags2_ex and MF2_EX_CUSTOMDROPITEM <> 0 then
-    item := target.dropitem;
+  if ATarget.flags2_ex and MF2_EX_CUSTOMDROPITEM <> 0 then
+    LItem := ATarget.dropitem;
 
 // JVAL: 20200301 - Fix P_SpawnDroppedMobj() bug
-  if item <= 0 then
+  if LItem <= 0 then
     Exit;
 
-  if target.flags4_ex and MF4_EX_ABSOLUTEDROPITEMPOS <> 0 then
-    P_SpawnDroppedMobj(target.x, target.y, target.z, item)
-  else if Psubsector_t(target.subsector).sector.midsec >= 0 then // JVAL: 3d Floors
+  if ATarget.flags4_ex and MF4_EX_ABSOLUTEDROPITEMPOS <> 0 then
+    P_SpawnDroppedMobj(ATarget.x, ATarget.y, ATarget.z, LItem)
+  else if Psubsector_t(ATarget.subsector).sector.midsec >= 0 then // JVAL: 3d Floors
   begin
-    zpos := T3dFloorRoutines.P_3dFloorHeight(target);
-    P_SpawnDroppedMobj(target.x, target.y, zpos, item)
+    LZpos := T3dFloorRoutines.P_3dFloorHeight(ATarget);
+    P_SpawnDroppedMobj(ATarget.x, ATarget.y, LZpos, LItem)
   end
   else
-    P_SpawnDroppedMobj(target.x, target.y, ONFLOORZ, item);
+    P_SpawnDroppedMobj(ATarget.x, ATarget.y, ONFLOORZ, LItem);
 end;
 
 //==============================================================================
@@ -1274,283 +1274,283 @@ end;
 // and other environmental stuff.
 //
 //==============================================================================
-class procedure TInterGameRules.DamageMobj(target, inflictor, source: Pmobj_t; damage: integer);
+class procedure TInterGameRules.DamageMobj(ATarget, AInflictor, ASource: Pmobj_t; ADamage: integer);
 var
-  ang: angle_t;
-  saved: integer;
-  player: Pplayer_t;
-  thrust: fixed_t;
-  mass: integer;
-  ignore: boolean;
+  LAng: angle_t;
+  LSaved: integer;
+  LPlayer: Pplayer_t;
+  LThrust: fixed_t;
+  LMass: integer;
+  LIgnore: boolean;
 begin
-  if target.flags and MF_SHOOTABLE = 0 then
+  if ATarget.flags and MF_SHOOTABLE = 0 then
   begin
   // 29/9/2009 JVAL: Display a warning message for debugging
-    I_DevWarning('P_DamageMobj(): Trying to damage unshootable mobj "%s"'#13#10, [target.info.name]);
+    I_DevWarning('P_DamageMobj(): Trying to damage unshootable mobj "%s"'#13#10, [ATarget.info.name]);
     exit; // shouldn't happen...
   end;
 
   // JVAL: Invulnerable monsters
-  if target.flags_ex and MF_EX_INVULNERABLE <> 0 then
+  if ATarget.flags_ex and MF_EX_INVULNERABLE <> 0 then
     exit;
 
-  if target.flags2_ex and MF2_EX_NODAMAGE <> 0 then
+  if ATarget.flags2_ex and MF2_EX_NODAMAGE <> 0 then
     exit;
 
-  if target.health <= 0 then
+  if ATarget.health <= 0 then
     exit;
 
-  if target.flags and MF_SKULLFLY <> 0 then
+  if ATarget.flags and MF_SKULLFLY <> 0 then
   begin
    // Minotaur is invulnerable during charge attack
-    if target._type = Ord(MT_MINOTAUR) then
+    if ATarget._type = Ord(MT_MINOTAUR) then
       exit;
 
-    target.momx := 0;
-    target.momy := 0;
-    target.momz := 0;
+    ATarget.momx := 0;
+    ATarget.momy := 0;
+    ATarget.momz := 0;
   end;
 
-  if not TInteractionRoutines.P_DamageFlagFilter(target, inflictor, damage) then
+  if not TInteractionRoutines.P_DamageFlagFilter(ATarget, AInflictor, ADamage) then
     exit;
 
-  player := target.player;
-  if (player <> nil) and (TGameSession.GameSkill = sk_baby) then
-    damage := TDelphiRoutines._SHR1(damage); // take half damage in trainer mode
+  LPlayer := ATarget.player;
+  if (Assigned(LPlayer)) and (TGameSession.GameSkill = sk_baby) then
+    ADamage := TDelphiRoutines._SHR1(ADamage); // take half damage in trainer mode
 
   // Special damage types
-  if inflictor <> nil then
+  if Assigned(AInflictor) then
   begin
-    case inflictor._type of
+    case AInflictor._type of
       Ord(MT_EGGFX):
         begin
-          if player <> nil then
-            TInterLocalRoutines.P_ChickenMorphPlayer(player)
+          if Assigned(LPlayer) then
+            TInterLocalRoutines.P_ChickenMorphPlayer(LPlayer)
           else
-            TInterLocalRoutines.P_ChickenMorph(target);
+            TInterLocalRoutines.P_ChickenMorph(ATarget);
           exit; // Always return
         end;
       Ord(MT_WHIRLWIND):
         begin
-          TInterLocalRoutines.P_TouchWhirlwind(target);
+          TInterLocalRoutines.P_TouchWhirlwind(ATarget);
           exit;
         end;
       Ord(MT_MINOTAUR):
         begin
-          if inflictor.flags and MF_SKULLFLY <> 0 then
+          if AInflictor.flags and MF_SKULLFLY <> 0 then
           begin // Slam only when in charge mode
-            TMinotaurSlamRoutines.P_MinotaurSlam(inflictor, target);
+            TMinotaurSlamRoutines.P_MinotaurSlam(AInflictor, ATarget);
             exit;
           end;
         end;
       Ord(MT_MACEFX4): // Death ball
         begin
-          if (target.flags2 and MF2_BOSS = 0) and (target._type <> Ord(MT_HEAD)) then
+          if (ATarget.flags2 and MF2_BOSS = 0) and (ATarget._type <> Ord(MT_HEAD)) then
           begin // Don't allow cheap boss kills
-            if target.player <> nil then
+            if Assigned(ATarget.player) then
             begin // Player specific checks
               // Can't hurt invulnerable players
-              if Pplayer_t(target.player).powers[Ord(pw_invulnerability)] = 0 then
+              if Pplayer_t(ATarget.player).powers[Ord(pw_invulnerability)] = 0 then
               begin
-                if TInterLocalRoutines.P_AutoUseChaosDevice(target.player) then
+                if TInterLocalRoutines.P_AutoUseChaosDevice(ATarget.player) then
                 begin // Player was saved using chaos device
                   exit;
                 end;
-                damage := 10000; // Something's gonna die
+                ADamage := 10000; // Something's gonna die
               end;
             end;
           end;
         end;
       Ord(MT_PHOENIXFX2): // Flame thrower
         begin
-          if (target.player <> nil) and (TEngineRandomRoutines.P_Random < 128) then
+          if (Assigned(ATarget.player)) and (TEngineRandomRoutines.P_Random < 128) then
           // Freeze player for a bit
-            target.reactiontime := target.reactiontime + 4;
+            ATarget.reactiontime := ATarget.reactiontime + 4;
         end;
       Ord(MT_RAINPLR1), // Rain missiles
       Ord(MT_RAINPLR2),
       Ord(MT_RAINPLR3),
       Ord(MT_RAINPLR4):
         begin
-          if target.flags2 and MF2_BOSS <> 0 then
+          if ATarget.flags2 and MF2_BOSS <> 0 then
           // Decrease damage for bosses
-            damage := (TEngineRandomRoutines.P_Random and 7) + 1;
+            ADamage := (TEngineRandomRoutines.P_Random and 7) + 1;
         end;
       Ord(MT_HORNRODFX2),
       Ord(MT_PHOENIXFX1):
         begin
-          if (target._type = Ord(MT_SORCERER2)) and (TEngineRandomRoutines.P_Random < 96) then
+          if (ATarget._type = Ord(MT_SORCERER2)) and (TEngineRandomRoutines.P_Random < 96) then
           begin // D'Sparil teleports away
-            THereticMonsterActions.P_DSparilTeleport(target);
+            THereticMonsterActions.P_DSparilTeleport(ATarget);
             exit;
           end;
         end;
       Ord(MT_BLASTERFX1),
       Ord(MT_RIPPER):
         begin
-          if target._type = Ord(MT_HEAD) then
+          if ATarget._type = Ord(MT_HEAD) then
           begin // Less damage to Ironlich bosses
-            damage := TEngineRandomRoutines.P_Random and 1;
-            if damage = 0 then
+            ADamage := TEngineRandomRoutines.P_Random and 1;
+            if ADamage = 0 then
               exit;
           end;
         end;
     end;
 
-    if target.flags_ex and MF_EX_FIRERESIST <> 0 then
+    if ATarget.flags_ex and MF_EX_FIRERESIST <> 0 then
     begin
-      if damage > 1 then
-        damage := TDelphiRoutines._SHR1(damage);
+      if ADamage > 1 then
+        ADamage := TDelphiRoutines._SHR1(ADamage);
     end;
   end;
 
   // Some close combat weapons should not
   // inflict thrust and push the victim out of reach,
   // thus kick away unless using the chainsaw.
-  if (inflictor <> nil) and (target.flags and MF_NOCLIP = 0) and
-    ((source = nil) or (source.player = nil) or (Pplayer_t(source.player).readyweapon <> wp_gauntlets)) and
-    (inflictor.flags2 and MF2_NODMGTHRUST = 0) then
+  if (Assigned(AInflictor)) and (ATarget.flags and MF_NOCLIP = 0) and
+    ((ASource = nil) or (ASource.player = nil) or (Pplayer_t(ASource.player).readyweapon <> wp_gauntlets)) and // stile-ok: S14 with Assigned() the compiler emits more code
+    (AInflictor.flags2 and MF2_NODMGTHRUST = 0) then
   begin
-    ang := TRendererMain.R_PointToAngle2(inflictor.x, inflictor.y, target.x, target.y);
+    LAng := TRendererMain.R_PointToAngle2(AInflictor.x, AInflictor.y, ATarget.x, ATarget.y);
 
-    mass := target.mass;
-    if mass = 0 then
+    LMass := ATarget.mass;
+    if LMass = 0 then
     begin
-      I_DevWarning('P_DamageMobj(): Target (%s) mass is zero'#13#10, [target.info.name]);
-      thrust := 0;
+      I_DevWarning('P_DamageMobj(): Target (%s) mass is zero'#13#10, [ATarget.info.name]);
+      LThrust := 0;
     end
     else
-      thrust := (damage * (FRACUNIT shr 3) * 150) div mass;
+      LThrust := (ADamage * (FRACUNIT shr 3) * 150) div LMass;
 
     // make fall forwards sometimes
-    if (damage < 40) and (damage > target.health) and
-       (target.z - inflictor.z > 64 * FRACUNIT) and ((TEngineRandomRoutines.P_Random and 1) <> 0) then
+    if (ADamage < 40) and (ADamage > ATarget.health) and
+       (ATarget.z - AInflictor.z > 64 * FRACUNIT) and ((TEngineRandomRoutines.P_Random and 1) <> 0) then
     begin
-      ang := ang + ANG180;
-      thrust := thrust * 4;
+      LAng := LAng + ANG180;
+      LThrust := LThrust * 4;
     end;
 
 {$IFDEF FPC}
-    ang := TDelphiRoutines._SHRW(ang, ANGLETOFINESHIFT);
+    LAng := TDelphiRoutines._SHRW(LAng, ANGLETOFINESHIFT);
 {$ELSE}
-    ang := ang shr ANGLETOFINESHIFT;
+    LAng := LAng shr ANGLETOFINESHIFT;
 {$ENDIF}
-    if (source <> nil) and (source.player <> nil) and (source = inflictor) and
-       (Pplayer_t(source.player).powers[Ord(pw_weaponlevel2)] <> 0) and
-       (Pplayer_t(source.player).readyweapon = wp_staff) then
+    if (Assigned(ASource)) and (Assigned(ASource.player)) and (ASource = AInflictor) and
+       (Pplayer_t(ASource.player).powers[Ord(pw_weaponlevel2)] <> 0) and
+       (Pplayer_t(ASource.player).readyweapon = wp_staff) then
     begin
       // Staff power level 2
-      target.momx := target.momx + TEngineFixedRoutines.FixedMul(10 * FRACUNIT, TEngineTableRoutines.finecosine[ang]);
-      target.momy := target.momy + TEngineFixedRoutines.FixedMul(10 * FRACUNIT, TEngineTableRoutines.finesine[ang]);
-      if target.flags and MF_NOGRAVITY = 0 then
-        target.momz := target.momz + 5 * FRACUNIT;
+      ATarget.momx := ATarget.momx + TEngineFixedRoutines.FixedMul(10 * FRACUNIT, TEngineTableRoutines.finecosine[LAng]);
+      ATarget.momy := ATarget.momy + TEngineFixedRoutines.FixedMul(10 * FRACUNIT, TEngineTableRoutines.finesine[LAng]);
+      if ATarget.flags and MF_NOGRAVITY = 0 then
+        ATarget.momz := ATarget.momz + 5 * FRACUNIT;
     end
     else
     begin
-      target.momx := target.momx + TEngineFixedRoutines.FixedMul(thrust, TEngineTableRoutines.finecosine[ang]);
-      target.momy := target.momy + TEngineFixedRoutines.FixedMul(thrust, TEngineTableRoutines.finesine[ang]);
+      ATarget.momx := ATarget.momx + TEngineFixedRoutines.FixedMul(LThrust, TEngineTableRoutines.finecosine[LAng]);
+      ATarget.momy := ATarget.momy + TEngineFixedRoutines.FixedMul(LThrust, TEngineTableRoutines.finesine[LAng]);
     end;
   end;
 
   // player specific
-  if player <> nil then
+  if Assigned(LPlayer) then
   begin
     // Below certain threshold,
     // ignore damage in GOD mode, or with INVUL power.
-    if (damage < 1000) and
-       ((player.cheats and CF_GODMODE <> 0) or (player.powers[Ord(pw_invulnerability)] <> 0)) then
+    if (ADamage < 1000) and
+       ((LPlayer.cheats and CF_GODMODE <> 0) or (LPlayer.powers[Ord(pw_invulnerability)] <> 0)) then
       exit;
 
-    if player.armortype <> 0 then
+    if LPlayer.armortype <> 0 then
     begin
-      if player.armortype = 1 then
-        saved := damage div 2
+      if LPlayer.armortype = 1 then
+        LSaved := ADamage div 2
       else
-        saved := damage div 2 + damage div 4;
+        LSaved := ADamage div 2 + ADamage div 4;
 
-      if player.armorpoints <= saved then
+      if LPlayer.armorpoints <= LSaved then
       begin
         // armor is used up
-        saved := player.armorpoints;
-        player.armortype := 0;
+        LSaved := LPlayer.armorpoints;
+        LPlayer.armortype := 0;
       end;
-      player.armorpoints := player.armorpoints - saved;
-      damage := damage - saved;
+      LPlayer.armorpoints := LPlayer.armorpoints - LSaved;
+      ADamage := ADamage - LSaved;
     end;
 
-    if (damage >= player.health) and
+    if (ADamage >= LPlayer.health) and
        ((TGameSession.GameSkill = sk_baby) or (TGameSession.DeathMatch <> 0)) and
-       (player.chickenTics = 0) then
+       (LPlayer.chickenTics = 0) then
      // Try to use some inventory health
-      TPlayerArtifactRoutines.P_AutoUseHealth(player, damage - player.health + 1);
+      TPlayerArtifactRoutines.P_AutoUseHealth(LPlayer, ADamage - LPlayer.health + 1);
 
-    player.health := player.health - damage;  // mirror mobj health here for Dave
-    if player.health < 0 then
-      player.health := 0;
+    LPlayer.health := LPlayer.health - ADamage;  // mirror mobj health here for Dave
+    if LPlayer.health < 0 then
+      LPlayer.health := 0;
 
-    player.attacker := source;
-    player.damagecount := player.damagecount + damage;  // add damage after armor / invuln
+    LPlayer.attacker := ASource;
+    LPlayer.damagecount := LPlayer.damagecount + ADamage;  // add damage after armor / invuln
 
-    if player.damagecount > 100 then
-      player.damagecount := 100;  // teleport stomp does 10k points...
+    if LPlayer.damagecount > 100 then
+      LPlayer.damagecount := 100;  // teleport stomp does 10k points...
 
-    if player = @TGameSession.Players[TGameSession.ConsolePlayer] then
+    if LPlayer = @TGameSession.Players[TGameSession.ConsolePlayer] then
     begin
       // SB_PaletteFlash; // JVAL: check
     end;
   end;
 
   // do the damage
-  target.health := target.health - damage;
-  if target.health <= 0 then
+  ATarget.health := ATarget.health - ADamage;
+  if ATarget.health <= 0 then
   begin
-    target.special1 := damage;
+    ATarget.special1 := ADamage;
 
     // Make sure players get frags for chain-reaction kills
-    if (target._type = Ord(MT_POD)) and (source <> nil) and (source._type <> Ord(MT_POD)) then
-      target.target := source;
+    if (ATarget._type = Ord(MT_POD)) and (Assigned(ASource)) and (ASource._type <> Ord(MT_POD)) then
+      ATarget.target := ASource;
 
-    if (player <> nil) and (inflictor <> nil) and (player.chickenTics = 0) then
+    if (Assigned(LPlayer)) and (Assigned(AInflictor)) and (LPlayer.chickenTics = 0) then
     begin // Check for flame death
-      if (inflictor.flags2 and MF2_FIREDAMAGE <> 0) or
-         ((inflictor._type = Ord(MT_PHOENIXFX1)) and (target.health > -50) and (damage > 25)) then
-        target.flags2 := target.flags2 or MF2_FIREDAMAGE;
+      if (AInflictor.flags2 and MF2_FIREDAMAGE <> 0) or
+         ((AInflictor._type = Ord(MT_PHOENIXFX1)) and (ATarget.health > -50) and (ADamage > 25)) then
+        ATarget.flags2 := ATarget.flags2 or MF2_FIREDAMAGE;
     end;
 
-    TInterLocalRoutines.P_KillMobj(source, target);
-    TObituaryRoutines.P_Obituary(target, inflictor, source);
+    TInterLocalRoutines.P_KillMobj(ASource, ATarget);
+    TObituaryRoutines.P_Obituary(ATarget, AInflictor, ASource);
     exit;
   end;
 
-  if (TEngineRandomRoutines.P_Random < target.painchance) and
-     ((target.flags and MF_SKULLFLY) = 0) then
+  if (TEngineRandomRoutines.P_Random < ATarget.painchance) and
+     ((ATarget.flags and MF_SKULLFLY) = 0) then
   begin
-    target.flags := target.flags or MF_JUSTHIT; // fight back!
-    TMobjBaseRoutines.P_SetMobjState(target, statenum_t(target.info.painstate));
+    ATarget.flags := ATarget.flags or MF_JUSTHIT; // fight back!
+    TMobjBaseRoutines.P_SetMobjState(ATarget, statenum_t(ATarget.info.painstate));
   end;
 
-  target.reactiontime := 0; // we're awake now...
+  ATarget.reactiontime := 0; // we're awake now...
 
-  if ((target.threshold = 0) or (target.flags4_ex and MF4_EX_NOTHRESHOLD <> 0)) and
-     (source <> nil) and
-     (source.flags2 and MF2_BOSS = 0) and
-     (source.flags4_ex and MF4_EX_DMGIGNORED = 0) and
-     not ((target._type = Ord(MT_SORCERER2)) and (source._type = Ord(MT_WIZARD))) then
+  if ((ATarget.threshold = 0) or (ATarget.flags4_ex and MF4_EX_NOTHRESHOLD <> 0)) and
+     (Assigned(ASource)) and
+     (ASource.flags2 and MF2_BOSS = 0) and
+     (ASource.flags4_ex and MF4_EX_DMGIGNORED = 0) and
+     not ((ATarget._type = Ord(MT_SORCERER2)) and (ASource._type = Ord(MT_WIZARD))) then
   begin
     // if not intent on another player,
     // chase after this one
     if TGameRoutines.G_PlayingEngineVersion >= VERSION207 then
-      ignore := TFriendRoutines.P_BothFriends(target, source) or TCommonFriendActions.P_InfightingImmune(target, source)
+      LIgnore := TFriendRoutines.P_BothFriends(ATarget, ASource) or TCommonFriendActions.P_InfightingImmune(ATarget, ASource)
     else
-      ignore := false;
+      LIgnore := false;
 
-    if (target.flags2_ex and MF2_EX_DONTINFIGHTMONSTERS = 0) and not ignore then
+    if (ATarget.flags2_ex and MF2_EX_DONTINFIGHTMONSTERS = 0) and not LIgnore then
     begin
-      target.target := source;
-      target.threshold := BASETHRESHOLD;
-      if (target.state = @TInfoRoutines.states[target.info.spawnstate]) and
-         (target.info.seestate <> Ord(S_NULL)) then
-        TMobjBaseRoutines.P_SetMobjState(target, statenum_t(target.info.seestate));
+      ATarget.target := ASource;
+      ATarget.threshold := BASETHRESHOLD;
+      if (ATarget.state = @TInfoRoutines.states[ATarget.info.spawnstate]) and
+         (ATarget.info.seestate <> Ord(S_NULL)) then
+        TMobjBaseRoutines.P_SetMobjState(ATarget, statenum_t(ATarget.info.seestate));
     end;
   end;
 end;
@@ -1560,15 +1560,15 @@ end;
 // P_SetMessage
 //
 //==============================================================================
-class procedure TInterRoutines.P_SetMessage(player: Pplayer_t; const msg: string; ultmsg: boolean = false);
+class procedure TInterRoutines.P_SetMessage(APlayer: Pplayer_t; const AMsg: string; AUltmsg: boolean = false);
 begin
-  if (TInterLocalRoutines.ultimatemsg or (TMenuRoutines.showMessages = 0)) and not ultmsg then
+  if (TInterLocalRoutines.ultimatemsg or (TMenuRoutines.showMessages = 0)) and not AUltmsg then
     exit;
 
-  player._message := ShortString(msg);
+  APlayer._message := ShortString(AMsg);
 //  player.messageTics := MESSAGETICS;
 //  BorderTopRefresh = true;
-  if ultmsg then
+  if AUltmsg then
     TInterLocalRoutines.ultimatemsg := true;
 end;
 
@@ -1577,11 +1577,11 @@ end;
 // TInterGameRules.RepositionSpecial
 //
 //==============================================================================
-class procedure TInterGameRules.RepositionSpecial(thing: Pmobj_t);
+class procedure TInterGameRules.RepositionSpecial(AThing: Pmobj_t);
 begin
-  if thing._type = Ord(MT_WMACE) then
+  if AThing._type = Ord(MT_WMACE) then
   begin // Do random mace placement
-    THereticWeaponActions.P_RepositionMace(thing);
+    THereticWeaponActions.P_RepositionMace(AThing);
   end;
 end;
 
@@ -1590,9 +1590,9 @@ end;
 // TInterGameRules.MaxPlayerHealth
 //
 //==============================================================================
-class function TInterGameRules.MaxPlayerHealth(player: Pplayer_t): integer;
+class function TInterGameRules.MaxPlayerHealth(APlayer: Pplayer_t): integer;
 begin
-  if player.chickenTics <> 0 then
+  if APlayer.chickenTics <> 0 then
     result := TInterRoutines.p_maxchickenhealth
   else
     result := TInfoRoutines.mobjinfo[Ord(MT_PLAYER)].spawnhealth;
@@ -1613,7 +1613,7 @@ end;
 // TInterGameRules.GiveBody
 //
 //==============================================================================
-class function TInterGameRules.GiveBody(player: Pplayer_t; num: integer): boolean;
+class function TInterGameRules.GiveBody(APlayer: Pplayer_t; ANum: integer): boolean;
 begin
   result := false;
 end;

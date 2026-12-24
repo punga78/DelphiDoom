@@ -77,6 +77,10 @@ uses
   DelphiDoom.MathCore.Float.Curve.Arithmetic.Vec3, DelphiDoom.MathCore.Float.Curve.Arithmetic.Vec4,
   DelphiDoom.Tests.IdLib.Golden, DelphiDoom.Tests.MathCore.GoldenLines;
 
+const
+  SUnknownCurve = 'curva sconosciuta %s';
+  SUnknownOperationName = 'operazione sconosciuta %s';
+
 type
   /// <summary>Computes the answers of a line for one value type</summary>
   TCurveLineRunner<T> = class
@@ -155,7 +159,7 @@ begin
   else if FKind = 'nurbs' then
     Result := TIdCurveNURBS<T>.Create(FArithmetic)
   else
-    raise Exception.Create('curva sconosciuta ' + FKind);
+    raise Exception.CreateFmt(SUnknownCurve, [FKind]);
 
   for LIndex := 0 to LCount - 1 do
   begin
@@ -306,7 +310,7 @@ begin
         TGoldenLines.PutFloat(Result, LCurve.GetTime(LIndex));
     end
     else
-      raise Exception.Create('operazione sconosciuta ' + LName);
+      raise Exception.CreateFmt(SUnknownOperationName, [LName]);
   finally
     LCurve.Free;
   end;

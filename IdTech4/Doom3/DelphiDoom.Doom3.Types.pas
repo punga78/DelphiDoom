@@ -12,7 +12,8 @@ unit DelphiDoom.Doom3.Types;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Clock.Intf, DelphiDoom.Wad.Fs.Intf, DelphiDoom.Wad.Fs.Write.Intf;
+  System.SysUtils, DelphiDoom.Clock.Intf, DelphiDoom.Wad.Fs.Intf, DelphiDoom.Wad.Fs.Write.Intf,
+  DelphiDoom.GameHost.Audio.Intf;
 
 const
   /// <summary>The program ran what it was asked</summary>
@@ -26,6 +27,17 @@ type
   /// <summary>Where the program writes what the engine prints</summary>
   TD3OutputProc = reference to procedure(const AText: string);
 
+  /// <summary>The PCM output of the machine (the sound card), made only when the program is asked to play</summary>
+  TD3SoundDeviceFactory = reference to function: IGameHostPcmOutput;
+
+  /// <summary>Where the mixing of the sound goes besides the counters of the summary</summary>
+  TD3SoundOptions = record
+    /// <summary>-sound: the sound card (the run goes at the pace of the sound)</summary>
+    Device: Boolean;
+    /// <summary>-soundrecord: a WAV file of the mixing (empty: none)</summary>
+    RecordPath: string;
+  end;
+
   /// <summary>What the program gives to the engine: the machine it runs on</summary>
   TD3EngineEnvironment = record
     Clock: IClock;
@@ -36,6 +48,10 @@ type
     BasePath: string;
     /// <summary>Default of <c>fs_savepath</c></summary>
     SavePath: string;
+    /// <summary>The sound card; nil in a program (or a test) that never plays</summary>
+    SoundDevice: TD3SoundDeviceFactory;
+    /// <summary>The devices of the mixing</summary>
+    Sound: TD3SoundOptions;
   end;
 
   /// <summary>

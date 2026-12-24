@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit f_finale;
+
+{$I Doom32.inc}
 
 interface
 
@@ -92,7 +92,7 @@ type
     /// <summary>
     ///   Finale input handler: only the cast call screen takes input (the cast responder); returns False otherwise.
     /// </summary>
-    class function F_Responder(ev: Pevent_t): boolean; static;
+    class function F_Responder(AEv: Pevent_t): boolean; static;
 
     //==============================================================================
     //
@@ -137,7 +137,7 @@ type
     //
     //==============================================================================
     /// <summary>Installs the replacement start, ticker and drawer of the finale used by the derived games.</summary>
-    class procedure F_ConfigureReplacement(const start, ticker, drawer: f_replacement_t); static;
+    class procedure F_ConfigureReplacement(const AStart, ATicker, ADrawer: f_replacement_t); static;
   end;
 
 
@@ -209,10 +209,10 @@ type
     class procedure F_TextWrite; static;
     class procedure F_StartCast; static;
     class procedure F_CastTicker; static;
-    class function F_CastResponder(ev: Pevent_t): boolean; static;
-    class procedure F_CastPrint(const text: string); static;
+    class function F_CastResponder(AEv: Pevent_t): boolean; static;
+    class procedure F_CastPrint(const AText: string); static;
     class procedure F_CastDrawer; static;
-    class procedure F_DrawPatchCol(x: integer; patch: Ppatch_t; col: integer); static;
+    class procedure F_DrawPatchCol(AX: integer; APatch: Ppatch_t; ACol: integer); static;
     class procedure F_BunnyScroll; static;
   end;
 
@@ -221,11 +221,11 @@ type
 // F_ConfigureReplacement
 //
 //==============================================================================
-class procedure TFinaleRoutines.F_ConfigureReplacement(const start, ticker, drawer: f_replacement_t);
+class procedure TFinaleRoutines.F_ConfigureReplacement(const AStart, ATicker, ADrawer: f_replacement_t);
 begin
-  TFinaleData.f_replacementstart := start;
-  TFinaleData.f_replacementticker := ticker;
-  TFinaleData.f_replacementdrawer := drawer;
+  TFinaleData.f_replacementstart := AStart;
+  TFinaleData.f_replacementticker := ATicker;
+  TFinaleData.f_replacementdrawer := ADrawer;
 end;
 
 //==============================================================================
@@ -259,13 +259,13 @@ end;
 //==============================================================================
 class procedure TFinaleRoutines.F_StartFinale;
 var
-  mus_changed: boolean;
+  LMus_changed: boolean;
 begin
   TGameSession.GameAction := ga_nothing;
   TGameSession.GameState := GS_FINALE;
   TGameSession.viewactive := false;
   TAutomapRoutines.amstate := am_inactive;
-  mus_changed := false;
+  LMus_changed := false;
 
   if Assigned(TFinaleData.f_replacementstart) then
   begin
@@ -276,10 +276,10 @@ begin
   TFinaleData.finaletext := '';
   TFinaleData.finaleflat := '';
 
-  if (TGameSession.GameMapInfo <> nil) and (TGameSession.GameMapInfo.intermusicnum > 0) then
+  if (Assigned(TGameSession.GameMapInfo)) and (TGameSession.GameMapInfo.intermusicnum > 0) then
   begin
     TSoundRoutines.S_ChangeMusic(TGameSession.GameMapInfo.intermusicnum, true);
-    mus_changed := true;
+    LMus_changed := true;
   end;
 
   // Okay - IWAD dependend stuff.
@@ -291,7 +291,7 @@ begin
     registered,
     retail:
       begin
-        if not mus_changed then
+        if not LMus_changed then
           TSoundRoutines.S_ChangeMusic(Ord(mus_victor), true);
         case TGameSession.GameEpisode of
           1:
@@ -321,7 +321,7 @@ begin
     // DOOM II and missions packs with E1, M34
     commercial:
       begin
-        if not mus_changed then
+        if not LMus_changed then
           TSoundRoutines.S_ChangeMusic(Ord(mus_read_m), true);
         case TGameSession.GameMap of
           6:
@@ -390,7 +390,7 @@ begin
       end;
   else
     begin
-      if not mus_changed then
+      if not LMus_changed then
         TSoundRoutines.S_ChangeMusic(Ord(mus_read_m), true);
       TFinaleData.finaleflat := 'F_SKY1'; // Not used anywhere else.
       TFinaleData.finaletext := TDoomTexts.C1TEXT;   // FIXME - other text, music?
@@ -399,7 +399,7 @@ begin
 
   TFinaleData.using_FMI := false;
 
-  if TGameSession.GameMapInfo <> nil then
+  if Assigned(TGameSession.GameMapInfo) then
   begin
     if (TGameSession.GameMapInfo.intertextsecret[0] <> #0) and TGameSession.SecretExit and (TGameSession.GameMapInfo.intertextsecret[0] <> '-') then // '-' means that any default intermission was cleared.
       TFinaleData.finaletext := TEngineMapInfoRecords.BigStringToString(TGameSession.GameMapInfo.intertextsecret)
@@ -427,10 +427,10 @@ end;
 // F_Responder
 //
 //==============================================================================
-class function TFinaleRoutines.F_Responder(ev: Pevent_t): boolean;
+class function TFinaleRoutines.F_Responder(AEv: Pevent_t): boolean;
 begin
   if TFinaleData.finalestage = 2 then
-    result := TFinaleLocalRoutines.F_CastResponder(ev)
+    result := TFinaleLocalRoutines.F_CastResponder(AEv)
   else
     result := false;
 end;
@@ -471,7 +471,7 @@ end;
 //==============================================================================
 class procedure TFinaleRoutines.F_Ticker;
 var
-  i: integer;
+  LI: integer;
 begin
   if Assigned(TFinaleData.f_replacementticker) then
   begin
@@ -483,15 +483,15 @@ begin
   if (TGameStatState.gamemode = commercial) and (TFinaleData.finalecount > 50) then
   begin
     // go on to the next level
-    i := 0;
-    while i < MAXPLAYERS do
+    LI := 0;
+    while LI < MAXPLAYERS do
     begin
-      if TGameSession.Players[i].cmd.buttons <> 0 then
+      if TGameSession.Players[LI].cmd.buttons <> 0 then
         break;
-      inc(i);
+      inc(LI);
     end;
 
-    if i < MAXPLAYERS then
+    if LI < MAXPLAYERS then
     begin
       if TFinaleData.using_FMI then
         TFinaleLocalRoutines.FMI_Ticker
@@ -533,66 +533,66 @@ end;
 //==============================================================================
 class procedure TFinaleLocalRoutines.F_TextWrite;
 var
-  bkok: boolean;
-  w: integer;
-  count: integer;
-  ch: string;
-  c: char;
-  c1: integer;
-  i: integer;
-  len: integer;
-  cx: integer;
-  cy: integer;
+  LBkok: boolean;
+  LW: integer;
+  LCount: integer;
+  LCh: string;
+  LC: char;
+  LC1: integer;
+  LI: integer;
+  LLen: integer;
+  LCx: integer;
+  LCy: integer;
 begin
   // erase the entire screen to a tiled background
-  bkok := TVideoRoutines.V_TileScreen8(TFinaleData.finaleflat, SCN_TMP);
+  LBkok := TVideoRoutines.V_TileScreen8(TFinaleData.finaleflat, SCN_TMP);
 
-  if not bkok then
+  if not LBkok then
     TDelphiRoutines.ZeroMemory(@TVideoDataRoutines.screens[SCN_TMP, 0], TVideoRoutines.V_ScreensSize(SCN_TMP));
 
   // draw some of the text onto the screen
-  cx := 10;
-  cy := 10;
-  ch := TFinaleData.finaletext;
-  len := Length(ch);
+  LCx := 10;
+  LCy := 10;
+  LCh := TFinaleData.finaletext;
+  LLen := Length(LCh);
 
-  count := (TFinaleData.finalecount - 10) div TEXTSPEED;
-  if count < 0 then
-    count := 0;
+  LCount := (TFinaleData.finalecount - 10) div TEXTSPEED;
+  if LCount < 0 then
+    LCount := 0;
 
-  i := 1;
-  while count > 0 do
+  LI := 1;
+  while LCount > 0 do
   begin
 
-    if i > len then
+    if LI > LLen then
       break;
 
-    c := ch[i];
-    inc(i);
-    if c = #13 then
+    LC := LCh[LI];
+    inc(LI);
+    if LC = #13 then
     begin
-      cy := cy + 11;
+      LCy := LCy + 11;
       continue;
     end;
-    if c = #10 then
+    if LC = #10 then
     begin
-      cx := 10;
-      continue;
-    end;
-
-    c1 := Ord(TDelphiRoutines.toupper(c)) - Ord(HU_FONTSTART);
-    if (c1 < 0) or (c1 > HU_FONTSIZE) then
-    begin
-      cx := cx + 4;
+      LCx := 10;
       continue;
     end;
 
-    w := THudRoutines.hu_font[c1].width;
-    if cx + w > 320 then
+    LC1 := Ord(TDelphiRoutines.toupper(LC)) - Ord(HU_FONTSTART);
+    if (LC1 < 0) or (LC1 > HU_FONTSIZE) then
+    begin
+      LCx := LCx + 4;
+      continue;
+    end;
+
+    LW := THudRoutines.hu_font[LC1].width;
+    if LCx + LW > 320 then
       break;
-    TVideoRoutines.V_DrawPatch(cx, cy, SCN_TMP, THudRoutines.hu_font[c1], false);
-    cx := cx + w;
-    dec(count);
+    TVideoRoutines.V_DrawPatch(LCx, LCy, SCN_TMP, THudRoutines.hu_font[LC1], false);
+    LCx := LCx + LW;
+    dec(LCount);
   end;
   TVideoRoutines.V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
 
@@ -627,8 +627,8 @@ end;
 //==============================================================================
 class procedure TFinaleLocalRoutines.F_CastTicker;
 var
-  st: integer;
-  sfx: integer;
+  LSt: integer;
+  LSfx: integer;
 begin
   dec(TFinaleData.casttics);
   if TFinaleData.casttics > 0 then
@@ -659,43 +659,43 @@ begin
         TFinaleData.casttics := 15;
       exit;
     end;
-    st := Ord(TFinaleData.caststate.nextstate);
-    TFinaleData.caststate := @TInfoRoutines.states[st];
+    LSt := Ord(TFinaleData.caststate.nextstate);
+    TFinaleData.caststate := @TInfoRoutines.states[LSt];
     inc(TFinaleData.castframes);
 
     // sound hacks....
-    case statenum_t(st) of
-      S_PLAY_ATK1:  sfx := Ord(sfx_dshtgn);
-      S_POSS_ATK2:  sfx := Ord(sfx_pistol);
-      S_SPOS_ATK2:  sfx := Ord(sfx_shotgn);
-      S_VILE_ATK2:  sfx := Ord(sfx_vilatk);
-      S_SKEL_FIST2: sfx := Ord(sfx_skeswg);
-      S_SKEL_FIST4: sfx := Ord(sfx_skepch);
-      S_SKEL_MISS2: sfx := Ord(sfx_skeatk);
+    case statenum_t(LSt) of
+      S_PLAY_ATK1:  LSfx := Ord(sfx_dshtgn);
+      S_POSS_ATK2:  LSfx := Ord(sfx_pistol);
+      S_SPOS_ATK2:  LSfx := Ord(sfx_shotgn);
+      S_VILE_ATK2:  LSfx := Ord(sfx_vilatk);
+      S_SKEL_FIST2: LSfx := Ord(sfx_skeswg);
+      S_SKEL_FIST4: LSfx := Ord(sfx_skepch);
+      S_SKEL_MISS2: LSfx := Ord(sfx_skeatk);
       S_FATT_ATK8,
       S_FATT_ATK5,
-      S_FATT_ATK2:  sfx := Ord(sfx_firsht);
+      S_FATT_ATK2:  LSfx := Ord(sfx_firsht);
       S_CPOS_ATK2,
       S_CPOS_ATK3,
-      S_CPOS_ATK4:  sfx := Ord(sfx_shotgn);
-      S_TROO_ATK3:  sfx := Ord(sfx_claw);
-      S_SARG_ATK2:  sfx := Ord(sfx_sgtatk);
+      S_CPOS_ATK4:  LSfx := Ord(sfx_shotgn);
+      S_TROO_ATK3:  LSfx := Ord(sfx_claw);
+      S_SARG_ATK2:  LSfx := Ord(sfx_sgtatk);
       S_BOSS_ATK2,
       S_BOS2_ATK2,
-      S_HEAD_ATK2:  sfx := Ord(sfx_firsht);
-      S_SKULL_ATK2: sfx := Ord(sfx_sklatk);
+      S_HEAD_ATK2:  LSfx := Ord(sfx_firsht);
+      S_SKULL_ATK2: LSfx := Ord(sfx_sklatk);
       S_SPID_ATK2,
-      S_SPID_ATK3:  sfx := Ord(sfx_shotgn);
-      S_BSPI_ATK2:  sfx := Ord(sfx_plasma);
+      S_SPID_ATK3:  LSfx := Ord(sfx_shotgn);
+      S_BSPI_ATK2:  LSfx := Ord(sfx_plasma);
       S_CYBER_ATK2,
       S_CYBER_ATK4,
-      S_CYBER_ATK6: sfx := Ord(sfx_rlaunc);
-      S_PAIN_ATK3:  sfx := Ord(sfx_sklatk);
+      S_CYBER_ATK6: LSfx := Ord(sfx_rlaunc);
+      S_PAIN_ATK3:  LSfx := Ord(sfx_sklatk);
     else
-      sfx := 0;
+      LSfx := 0;
     end;
-    if sfx <> 0 then
-      TSoundRoutines.S_StartSound(nil, sfx);
+    if LSfx <> 0 then
+      TSoundRoutines.S_StartSound(nil, LSfx);
   end;
 
   if TFinaleData.castframes = 12 then
@@ -737,9 +737,9 @@ end;
 // F_CastResponder
 //
 //==============================================================================
-class function TFinaleLocalRoutines.F_CastResponder(ev: Pevent_t): boolean;
+class function TFinaleLocalRoutines.F_CastResponder(AEv: Pevent_t): boolean;
 begin
-  if ev._type <> ev_keydown then
+  if AEv._type <> ev_keydown then
   begin
     result := false;
     exit;
@@ -768,52 +768,52 @@ end;
 // F_CastPrint
 //
 //==============================================================================
-class procedure TFinaleLocalRoutines.F_CastPrint(const text: string);
+class procedure TFinaleLocalRoutines.F_CastPrint(const AText: string);
 var
-  ch: string;
-  i: integer;
-  c: char;
-  c1: integer;
-  len: integer;
-  cx: integer;
-  w: integer;
-  width: integer;
+  LCh: string;
+  LI: integer;
+  LC: char;
+  LC1: integer;
+  LLen: integer;
+  LCx: integer;
+  LW: integer;
+  LWidth: integer;
 begin
   // find width
-  ch := text;
-  width := 0;
+  LCh := AText;
+  LWidth := 0;
 
-  len := Length(ch);
-  for i := 1 to len do
+  LLen := Length(LCh);
+  for LI := 1 to LLen do
   begin
-    c := ch[i];
-    if c = #0 then
+    LC := LCh[LI];
+    if LC = #0 then
       break;
-    c1 := Ord(TDelphiRoutines.toupper(c)) - Ord(HU_FONTSTART);
-    if (c1 < 0) or (c1 > HU_FONTSIZE) then
-      width := width + 4
+    LC1 := Ord(TDelphiRoutines.toupper(LC)) - Ord(HU_FONTSTART);
+    if (LC1 < 0) or (LC1 > HU_FONTSIZE) then
+      LWidth := LWidth + 4
     else
     begin
-      w := THudRoutines.hu_font[c1].width;
-      width := width + w;
+      LW := THudRoutines.hu_font[LC1].width;
+      LWidth := LWidth + LW;
     end;
   end;
 
   // draw it
-  cx := (320 - width) div 2;
-  for i := 1 to len do
+  LCx := (320 - LWidth) div 2;
+  for LI := 1 to LLen do
   begin
-    c := ch[i];
-    if c = #0 then
+    LC := LCh[LI];
+    if LC = #0 then
       break;
-    c1 := Ord(TDelphiRoutines.toupper(c)) - Ord(HU_FONTSTART);
-    if (c1 < 0) or (c1 > HU_FONTSIZE) then
-      cx := cx + 4
+    LC1 := Ord(TDelphiRoutines.toupper(LC)) - Ord(HU_FONTSTART);
+    if (LC1 < 0) or (LC1 > HU_FONTSIZE) then
+      LCx := LCx + 4
     else
     begin
-      w := THudRoutines.hu_font[c1].width;
-      TVideoRoutines.V_DrawPatch(cx, 180, SCN_TMP, THudRoutines.hu_font[c1], false);
-      cx := cx + w;
+      LW := THudRoutines.hu_font[LC1].width;
+      TVideoRoutines.V_DrawPatch(LCx, 180, SCN_TMP, THudRoutines.hu_font[LC1], false);
+      LCx := LCx + LW;
     end;
   end;
 end;
@@ -825,11 +825,11 @@ end;
 //==============================================================================
 class procedure TFinaleLocalRoutines.F_CastDrawer;
 var
-  sprdef: Pspritedef_t;
-  sprframe: Pspriteframe_t;
-  lump: integer;
-  flip: boolean;
-  patch: Ppatch_t;
+  LSprdef: Pspritedef_t;
+  LSprframe: Pspriteframe_t;
+  LLump: integer;
+  LFlip: boolean;
+  LPatch: Ppatch_t;
 begin
   // erase the entire screen to a background
   TVideoRoutines.V_DrawPatchFullScreenTMP320x200(TFinaleRoutines.bgcastcall);
@@ -837,17 +837,17 @@ begin
   F_CastPrint(TFinaleRoutines.castorder[TFinaleData.castnum].name);
 
   // draw the current frame in the middle of the screen
-  sprdef := @TRendererThings.sprites[TFinaleData.caststate.sprite];
-  sprframe := @sprdef.spriteframes[TFinaleData.caststate.frame and FF_FRAMEMASK];
-  lump := sprframe.lump[0];
-  flip := sprframe.flip[0];
+  LSprdef := @TRendererThings.sprites[TFinaleData.caststate.sprite];
+  LSprframe := @LSprdef.spriteframes[TFinaleData.caststate.frame and FF_FRAMEMASK];
+  LLump := LSprframe.lump[0];
+  LFlip := LSprframe.flip[0];
 
-  patch := TWadRoutines.W_CacheLumpNum(lump + TRendererData.firstspritelump, PU_STATIC);
-  if flip then
-    TVideoRoutines.V_DrawPatchFlipped(160, 170, SCN_TMP, patch)
+  LPatch := TWadRoutines.W_CacheLumpNum(LLump + TRendererData.firstspritelump, PU_STATIC);
+  if LFlip then
+    TVideoRoutines.V_DrawPatchFlipped(160, 170, SCN_TMP, LPatch)
   else
-    TVideoRoutines.V_DrawPatch(160, 170, SCN_TMP, patch, false);
-  TZoneRoutines.Z_ChangeTag(patch, PU_CACHE);
+    TVideoRoutines.V_DrawPatch(160, 170, SCN_TMP, LPatch, false);
+  TZoneRoutines.Z_ChangeTag(LPatch, PU_CACHE);
 
   TVideoRoutines.V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
 
@@ -859,46 +859,46 @@ end;
 // F_DrawPatchCol
 //
 //==============================================================================
-class procedure TFinaleLocalRoutines.F_DrawPatchCol(x: integer; patch: Ppatch_t; col: integer);
+class procedure TFinaleLocalRoutines.F_DrawPatchCol(AX: integer; APatch: Ppatch_t; ACol: integer);
 var
-  column: Pcolumn_t;
-  source: PByte;
-  dest: PByte;
-  desttop: PByte;
-  count: integer;
-  delta, prevdelta: integer;
-  tallpatch: boolean;
+  LColumn: Pcolumn_t;
+  LSource: PByte;
+  LDest: PByte;
+  LDesttop: PByte;
+  LCount: integer;
+  LDelta, LPrevdelta: integer;
+  LTallpatch: boolean;
 begin
-  column := Pcolumn_t(NativeInt(patch) + patch.columnofs[col]);
-  delta := 0;
-  tallpatch := false;
-  desttop := PByte(NativeInt(TVideoDataRoutines.screens[SCN_TMP]) + x);
+  LColumn := Pcolumn_t(NativeInt(APatch) + APatch.columnofs[ACol]);
+  LDelta := 0;
+  LTallpatch := false;
+  LDesttop := PByte(NativeInt(TVideoDataRoutines.screens[SCN_TMP]) + AX);
   // step through the posts in a column
-  while column.topdelta <> $ff do
+  while LColumn.topdelta <> $ff do
   begin
-    source := PByte(NativeInt(column) + 3);
-    delta := delta + column.topdelta;
-    dest := PByte(NativeInt(desttop) + delta * 320);
-    count := column.length;
+    LSource := PByte(NativeInt(LColumn) + 3);
+    LDelta := LDelta + LColumn.topdelta;
+    LDest := PByte(NativeInt(LDesttop) + LDelta * 320);
+    LCount := LColumn.length;
 
-    while count > 0 do
+    while LCount > 0 do
     begin
-      dest^ := source^;
-      inc(source);
-      inc(dest, 320);
-      dec(count);
+      LDest^ := LSource^;
+      inc(LSource);
+      inc(LDest, 320);
+      dec(LCount);
     end;
-    if not tallpatch then
+    if not LTallpatch then
     begin
-      prevdelta := column.topdelta;
-      column := Pcolumn_t(NativeInt(column) + column.length + 4);
-      if column.topdelta > prevdelta then
-        delta := 0
+      LPrevdelta := LColumn.topdelta;
+      LColumn := Pcolumn_t(NativeInt(LColumn) + LColumn.length + 4);
+      if LColumn.topdelta > LPrevdelta then
+        LDelta := 0
       else
-        tallpatch := true;
+        LTallpatch := true;
     end
     else
-      column := Pcolumn_t(NativeInt(column) + column.length + 4);
+      LColumn := Pcolumn_t(NativeInt(LColumn) + LColumn.length + 4);
   end;
 end;
 
@@ -913,33 +913,33 @@ end;
 //==============================================================================
 class procedure TFinaleLocalRoutines.F_BunnyScroll;
 var
-  scrolled: integer;
-  x: integer;
-  p1: Ppatch_t;
-  p2: Ppatch_t;
-  name: string;
-  stage: integer;
+  LScrolled: integer;
+  LX: integer;
+  LP1: Ppatch_t;
+  LP2: Ppatch_t;
+  LName: string;
+  LStage: integer;
 begin
-  p1 := TWadRoutines.W_CacheLumpName('PFUB2', PU_LEVEL);
-  p2 := TWadRoutines.W_CacheLumpName('PFUB1', PU_LEVEL);
+  LP1 := TWadRoutines.W_CacheLumpName('PFUB2', PU_LEVEL);
+  LP2 := TWadRoutines.W_CacheLumpName('PFUB1', PU_LEVEL);
 
-  scrolled := 320 - (TFinaleData.finalecount - 230) div 2;
-  if scrolled > p1.width then
-    scrolled := p1.width
-  else if scrolled < 0 then
-    scrolled := 0;
+  LScrolled := 320 - (TFinaleData.finalecount - 230) div 2;
+  if LScrolled > LP1.width then
+    LScrolled := LP1.width
+  else if LScrolled < 0 then
+    LScrolled := 0;
 
-  for x := 0 to 320 - 1 do
+  for LX := 0 to 320 - 1 do
   begin
-    if x + scrolled < p1.width then
-      F_DrawPatchCol(x, p1, x + scrolled)
+    if LX + LScrolled < LP1.width then
+      F_DrawPatchCol(LX, LP1, LX + LScrolled)
     else
-      F_DrawPatchCol(x, p2, x + scrolled - p1.width);
+      F_DrawPatchCol(LX, LP2, LX + LScrolled - LP1.width);
   end;
 
-  if TFinaleData.finalecount >= 1130 + p1.width - 320 then
+  if TFinaleData.finalecount >= 1130 + LP1.width - 320 then
   begin
-    if TFinaleData.finalecount < 1180 + p1.width - 320 then
+    if TFinaleData.finalecount < 1180 + LP1.width - 320 then
     begin
       TVideoRoutines.V_DrawPatch((320 - 13 * 8) div 2,
                   (200 - 8 * 8) div 2,
@@ -948,19 +948,19 @@ begin
     end
     else
     begin
-      stage := (TFinaleData.finalecount - (1180 + p1.width - 320)) div 5;
-      if stage > 6 then
-        stage := 6;
-      if stage > TFinaleData.laststage then
+      LStage := (TFinaleData.finalecount - (1180 + LP1.width - 320)) div 5;
+      if LStage > 6 then
+        LStage := 6;
+      if LStage > TFinaleData.laststage then
       begin
         TSoundRoutines.S_StartSound(nil, Ord(sfx_pistol));
-        TFinaleData.laststage := stage;
+        TFinaleData.laststage := LStage;
       end;
 
-      TTextFormatter.Sprintf(name,'END%d', [stage]);
+      TTextFormatter.Sprintf(LName,'END%d', [LStage]);
       TVideoRoutines.V_DrawPatch((320 - 13 * 8) div 2,
                   (200 - 8 * 8) div 2,
-                   SCN_TMP, name, false);
+                   SCN_TMP, LName, false);
     end;
   end;
 

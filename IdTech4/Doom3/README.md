@@ -1,7 +1,8 @@
 # Doom3 (senza renderer)
 
 Programma console che avvia il motore di Doom 3 portato (issue #255), carica una mappa, fa girare N fotogrammi del
-gioco e stampa un riepilogo (`-headless`): senza finestra, suono, rete ne' input. C'e' anche `-viewmap`, un
+gioco e stampa un riepilogo (`-headless`): senza finestra, rete ne' input; il suono si mescola sempre, ma va alla scheda
+audio solo con `-sound`. C'e' anche `-viewmap`, un
 visualizzatore della geometria di una mappa (sotto).
 
 ```
@@ -17,8 +18,10 @@ bin\Win32\Release\Tools\Doom3.exe -headless -frames 60 +set fs_basepath "<cartel
 | `+set fs_game <mod>` | cartella del mod |
 | `+set fs_savepath <cartella>` | dove il motore scrive `base\config.spec` (predefinita: `doom3save` accanto all'eseguibile) |
 | `+map <nome>` | mappa `maps/<nome>.map` |
+| `-sound` | il mixaggio va anche alla scheda audio (waveOut, 44100 Hz stereo): la corsa va al passo del suono; senza scheda un avviso e si continua |
+| `-soundrecord <file.wav>` | il mixaggio va anche in un file WAV (44100 Hz, 16 bit, stereo) |
 
-Le opzioni del programma (`-headless`, `-frames`) vanno prima del primo `+`.
+Le opzioni del programma (`-headless`, `-frames`, `-sound`, `-soundrecord`) vanno prima del primo `+`.
 
 Comando del gioco per le prove: `damage <nome dell'entita'> <danno>` (come `Cmd_Damage_f`: `damage_moverCrush` scalato
 dal numero, dal mondo; serve il giocatore). Con `wait` si sceglie il fotogramma, per esempio
@@ -53,6 +56,20 @@ render particles: <entita'> entities with a particle model; <superfici> particle
 render static models: <entita'> entities with a static model of a file (.ase, .lwo, .ma); <modelli distinti> distinct models (<cubi di default> default cubes), <superfici> surfaces, <vertici> vertexes, <indici> indexes
 render effects: the model and particle actions of the effects added <definizioni> entity definitions, updated <aggiornate>, freed <liberate>; <nomi senza modello> without a model
 ```
+
+Le ultime righe del riepilogo (suono, 2026-12-23, dopo tutte le altre):
+
+```
+sound samples: <campioni chiesti> asked for (<letti> loaded, <di default> defaulted, <stereo> stereo), <campioni a 16 bit> samples, <kB> kB, <ms come listSounds> ms as listSounds, <ms che si sentono> ms of sound
+sound mix: <blocchi> blocks, <valori> values, digest <FNV-1a 64 di tutti i blocchi>
+sound record: <file>, <byte> bytes of samples                                    (solo con -soundrecord)
+sound device: open|not open, <blocchi in coda> blocks queued, <scartati> dropped, <buchi> underruns   (solo con -sound)
+```
+
+Su `mars_city1` (600 fotogrammi, Win32 e Win64 uguali): `sound samples: 202 asked for (201 loaded, 1 defaulted, 0
+stereo), 32148268 samples, 62789 kB, 1418771 ms as listSounds, 1415360 ms of sound` e `sound mix: 104 blocks, 851968
+values, digest 8fbcb88423a9539a`. I campioni chiesti sono quelli degli shader che il gioco ha letto (ogni `.sndshd`
+letto carica i suoi, come `idSoundCache`); `ms as listSounds` conta due volte uno stereo, come il C++.
 
 L'ultima riga (settima fetta, in coda: le righe di prima non cambiano) conta nelle 8 viste le gui decise sulle superfici
 disegnate (chiavi `gui`, `gui2`, `gui3` presentate dal gioco), le sottoviste decise (non fatte) e le superfici delle

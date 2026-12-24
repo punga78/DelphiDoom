@@ -1,16 +1,16 @@
 {$IFDEF DOUBLESKY}
-        plw^ := TVideoRoutines.skvideopal[src1^];
+        LPlw^ := TVideoRoutines.skvideopal[LSrc1^];
 {$ELSE}
-        plw^ := videopal[src1^];
+        LPlw^ := videopal[LSrc1^];
 {$ENDIF}
-        inc(plw);
+        inc(LPlw);
 {$IFNDEF LASTLOOP}
-        inc(frac, fracstep);
-        if frac > FRACUNIT then
+        inc(LFrac, LFracstep);
+        if LFrac > FRACUNIT then
         begin
-          inc(src1);
+          inc(LSrc1);
 {$IFNDEF PRELASTLOOP}
-          frac := frac and $FFFF;
+          LFrac := LFrac and $FFFF;
 {$ENDIF}
         end;
 {$ENDIF}

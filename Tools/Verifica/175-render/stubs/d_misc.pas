@@ -15,6 +15,7 @@ procedure MS_Error(const error: string); overload;
 implementation
 uses SysUtils;
 const
+  SMsError = 'MS_Error: ';
     rndtable: array[0..511] of byte = (
       0,   8, 109, 220, 222, 241, 149, 107,  75, 248, 254, 140,  16,  66,
      74,  21, 211,  47,  80, 242, 154,  27, 205, 128, 161,  89,  77,  36,
@@ -62,10 +63,10 @@ begin
 end;
 procedure MS_Error(const error: string; const Args: array of const);
 begin
-  raise Exception.CreateFmt('MS_Error: ' + error, Args);
+  raise Exception.CreateFmt(SMsError + error, Args);
 end;
 procedure MS_Error(const error: string);
 begin
-  raise Exception.Create('MS_Error: ' + error);
+  raise Exception.Create(SMsError + error);
 end;
 end.

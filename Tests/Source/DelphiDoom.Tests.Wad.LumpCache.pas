@@ -40,6 +40,9 @@ implementation
 uses
   DelphiDoom.Wad.Factory, DelphiDoom.Tests.Wad.Helpers;
 
+const
+  SNoSuchLump = 'no such lump';
+
 type
   /// <summary>A reader that counts the reads and gives the lump number as data</summary>
   TFakeReader = class(TInterfacedObject, ILumpReader)
@@ -54,7 +57,7 @@ function TFakeReader.ReadLump(ALump: Integer): TBytes;
 begin
   Inc(Reads);
   if ALump < 0 then
-    raise EWadException.Create('no such lump');
+    raise EWadException.Create(SNoSuchLump);
   Result := TBytes.Create(Byte(ALump));
 end;
 
