@@ -1,4 +1,4 @@
-﻿{******************************************************************************}
+{******************************************************************************}
 {                                                                              }
 {  DelphiDoom: Doom 3 host library - the commands of the game to the session   }
 {                                                                              }
@@ -37,6 +37,8 @@ type
     ///   and a map command with no name, does nothing (<c>endOfDemo</c> is only of the demo build).
     /// </summary>
     class function Parse(const ACommand: AnsiString): TD3SessionCommand; static;
+    /// <summary>True if the command is <c>disconnect</c> (the session goes back to the main menu)</summary>
+    class function IsDisconnect(const ACommand: AnsiString): Boolean; static;
   end;
 
 implementation
@@ -69,6 +71,19 @@ begin
       Result.Action := saLoadMap;
       Result.MapName := SMapFolder + AnsiString(ChangeFileExt(string(LArgs.Argv(1)), ''));
     end;
+  finally
+    LArgs.Free;
+  end;
+end;
+
+class function TD3SessionCommand.IsDisconnect(const ACommand: AnsiString): Boolean;
+var
+  LArgs: TIdCmdArgs;
+begin
+  LArgs := TIdCmdArgs.Create;
+  try
+    LArgs.TokenizeString(ACommand, False);
+    Result := SameText(string(LArgs.Argv(0)), SDisconnectCommand);
   finally
     LArgs.Free;
   end;

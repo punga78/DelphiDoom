@@ -1,4 +1,4 @@
-﻿{******************************************************************************}
+{******************************************************************************}
 {                                                                              }
 {  DelphiDoom: Doom 3 headless program - shared types                          }
 {                                                                              }
@@ -12,7 +12,8 @@ unit DelphiDoom.Doom3.Types;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Clock.Intf, DelphiDoom.Wad.Fs.Intf, DelphiDoom.Wad.Fs.Write.Intf;
+  System.SysUtils, DelphiDoom.Clock.Intf, DelphiDoom.Wad.Fs.Intf, DelphiDoom.Wad.Fs.Write.Intf,
+  DelphiDoom.D3Host.Intf;
 
 const
   /// <summary>The program ran what it was asked</summary>
@@ -36,6 +37,8 @@ type
     BasePath: string;
     /// <summary>Default of <c>fs_savepath</c></summary>
     SavePath: string;
+    /// <summary>Sys_GetEvent of the engine; nil: the program has no devices (no events)</summary>
+    Events: ID3EventSource;
   end;
 
   /// <summary>

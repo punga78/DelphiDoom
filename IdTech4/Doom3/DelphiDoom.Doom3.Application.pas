@@ -1,4 +1,4 @@
-﻿{******************************************************************************}
+{******************************************************************************}
 {                                                                              }
 {  DelphiDoom: Doom 3 headless program - options, frames and summary           }
 {                                                                              }
@@ -12,7 +12,8 @@ unit DelphiDoom.Doom3.Application;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Doom3.Types, DelphiDoom.Doom3.Engine;
+  System.SysUtils, DelphiDoom.Doom3.Types, DelphiDoom.Doom3.Engine, DelphiDoom.Doom3.ScriptedEvents.Types,
+  DelphiDoom.Doom3.ScriptedEvents;
 
 const
   /// <summary>Frames run when <c>-frames</c> is not given</summary>
@@ -30,9 +31,12 @@ type
     FFrames: Integer;
     FHeadless: Boolean;
     FEngineArguments: TArray<AnsiString>;
+    FGuiEvents: TArray<TD3ScriptedEventEntry>;
+    FWithGuiEvents: Boolean;
     procedure Print(const AText: string);
     function TryParse(const AArguments: TArray<string>): Boolean;
     function Play(const AEngine: TD3Engine): Integer;
+    function PlayWithGuiEvents(const AEngine: TD3Engine; const AEvents: TD3ScriptedEvents): Integer;
     procedure PrintSummary(const AEngine: TD3Engine);
     procedure PrintRenderSummary(const AEngine: TD3Engine);
     procedure PrintPlayerView(const AEngine: TD3Engine);
@@ -54,12 +58,16 @@ uses
   DelphiDoom.D3Game.SmokeRunner, DelphiDoom.D3Game.SmokeRenderModel,
   DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Player, DelphiDoom.D3Game.Weapon,
   DelphiDoom.D3Game.PlayerWeapon.Intf, DelphiDoom.D3Game.PlayerAnimation, DelphiDoom.D3Game.PlayerAnimation.Types,
-  DelphiDoom.Models.Anim.Types;
+  DelphiDoom.Models.Anim.Types, DelphiDoom.Doom3.GuiWindowProbe.Intf, DelphiDoom.Doom3.SessionReport;
 
 const
   SHeadlessOption = '-headless';
   SFramesOption = '-frames';
-  SUsage = 'usage: Doom3 -headless [-frames N] +set fs_basepath <folder> +map <name>';
+  SGuiEventsOption = '-guievents';
+  SBadGuiEvents = 'bad -guievents: %s';
+  SMenuQuit = 'the menu quit the program in frame %d';
+  SUsage = 'usage: Doom3 -headless [-frames N] [-guievents "frame action; ..."] +set fs_basepath <folder> ' +
+    '[+map <name>]';
   SFailure = 'Fatal: %s: %s';
   SNoMap = 'no map is running: %d frames of %d';
   SSummaryMap = 'map: %s';
@@ -143,6 +151,7 @@ var
   LIndex: Integer;
   LEngineStarted: Boolean;
   LArgument: string;
+  LError: string;
 begin
   LEngineStarted := False;
   LIndex := 0;
@@ -159,6 +168,18 @@ begin
       if (LIndex > High(AArguments)) or not TryStrToInt(AArguments[LIndex], FFrames) or (FFrames < 1) then
         Exit(False);
     end
+    else if SameText(LArgument, SGuiEventsOption) and not LEngineStarted then
+    begin
+      Inc(LIndex);
+      if LIndex > High(AArguments) then
+        Exit(False);
+      if not TD3ScriptedEvents.TryParse(AArguments[LIndex], FGuiEvents, LError) then
+      begin
+        Print(Format(SBadGuiEvents, [LError]));
+        Exit(False);
+      end;
+      FWithGuiEvents := True;
+    end
     else if LEngineStarted then
       FEngineArguments := FEngineArguments + [AnsiString(LArgument)]
     else
@@ -172,18 +193,47 @@ end;
 function TD3HeadlessApplication.Execute(const AArguments: TArray<string>): Integer;
 var
   LEngine: TD3Engine;
+  LEnvironment: TD3EngineEnvironment;
+  LEvents: TD3ScriptedEvents;
+  LEventsRef: IInterface;
 begin
   if not TryParse(AArguments) then
   begin
     Print(SUsage);
     Exit(D3_EXIT_USAGE);
   end;
+  LEvents := nil;
+  LEnvironment := FEnvironment;
+  if FWithGuiEvents then
+  begin
+    LEvents := TD3ScriptedEvents.Create(FGuiEvents);
+    LEventsRef := LEvents;
+    LEnvironment.Events := LEvents;
+  end;
   try
-    LEngine := TD3Engine.Create(FEnvironment);
+    LEngine := TD3Engine.Create(LEnvironment);
     try
-      LEngine.Init(FEngineArguments);
-      Result := Play(LEngine);
+      if Assigned(LEvents) then
+      begin
+        // a click looks for its window in the active gui of the session
+        LEvents.AttachProbe(
+          function: ID3GuiWindowProbe
+          begin
+            if not Supports(LEngine.SessionMenu.ActiveGui, ID3GuiWindowProbe, Result) then
+              Result := nil;
+          end);
+        LEngine.Init(FEngineArguments);
+        Result := PlayWithGuiEvents(LEngine, LEvents);
+      end
+      else
+      begin
+        LEngine.Init(FEngineArguments);
+        Result := Play(LEngine);
+      end;
     finally
+      // the probe reads the engine
+      if Assigned(LEvents) then
+        LEvents.AttachProbe(nil);
       LEngine.Free;
     end;
   except
@@ -225,6 +275,41 @@ begin
     Exit(D3_EXIT_FAILURE);
   end;
   PrintSummary(AEngine);
+  Result := D3_EXIT_OK;
+end;
+
+function TD3HeadlessApplication.PlayWithGuiEvents(const AEngine: TD3Engine;
+  const AEvents: TD3ScriptedEvents): Integer;
+var
+  LFrame: Integer;
+  LLine: TD3ReportLine;
+begin
+  // every frame runs, whatever the session does: the menus are up when no map is
+  LLine := procedure(const AText: string)
+    begin
+      Print(AText);
+    end;
+  try
+    for LFrame := 1 to FFrames do
+    begin
+      AEvents.AdvanceFrame;
+      AEngine.RunFrame;
+    end;
+  except
+    // the quit of a menu: common->Quit shut the engine down
+    on E: ED3ProgramExit do
+    begin
+      TD3SessionReport.Write(AEngine, AEvents, LLine);
+      if E.ExitCode = D3_EXIT_OK then
+        Print(Format(SMenuQuit, [AEvents.Frame]))
+      else
+        Print(Format(SFailure, [E.ClassName, E.Message]));
+      Exit(E.ExitCode);
+    end;
+  end;
+  TD3SessionReport.Write(AEngine, AEvents, LLine);
+  if AEngine.Session.Status = TD3SessionState.ssInGame then
+    PrintSummary(AEngine);
   Result := D3_EXIT_OK;
 end;
 

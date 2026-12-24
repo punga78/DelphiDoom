@@ -48,7 +48,7 @@ type
     procedure UpdateScreen;
     /// <summary>Nothing: there is no screen</summary>
     procedure PacifierUpdate;
-    /// <summary>Nothing: there are no menus</summary>
+    /// <summary>To the menus of the session</summary>
     procedure ProcessEvent(const AEvent: TD3SysEvent);
     { ID3MapLoader }
     /// <summary>With the loader of the game; raises if there is no game</summary>
@@ -116,7 +116,9 @@ end;
 
 procedure TD3EngineLinks.ProcessEvent(const AEvent: TD3SysEvent);
 begin
-  // there are no menus that take events
+  // the menus of the session; the console and the key bindings of the game are not here
+  if Assigned(FSession) then
+    FSession.ProcessEvent(AEvent);
 end;
 
 procedure TD3EngineLinks.LoadMap(const AMapName: AnsiString);

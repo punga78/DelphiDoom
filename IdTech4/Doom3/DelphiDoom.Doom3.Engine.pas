@@ -1,4 +1,4 @@
-﻿{******************************************************************************}
+{******************************************************************************}
 {                                                                              }
 {  DelphiDoom: Doom 3 headless program - composition root of the engine        }
 {                                                                              }
@@ -27,7 +27,8 @@ uses
   DelphiDoom.D3Game.Composition, DelphiDoom.Doom3.Types, DelphiDoom.Doom3.CVars, DelphiDoom.Doom3.Files,
   DelphiDoom.Doom3.EngineLog, DelphiDoom.Doom3.EngineLinks, DelphiDoom.Doom3.EngineSteps,
   DelphiDoom.Doom3.ProcessSystem, DelphiDoom.Doom3.HeadlessStubs, DelphiDoom.Doom3.DeclSubsystem,
-  DelphiDoom.Doom3.EngineSound, DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.Decl.Intf;
+  DelphiDoom.Doom3.EngineSound, DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.Decl.Intf,
+  DelphiDoom.D3Host.SessionMenu, DelphiDoom.Doom3.SessionGuis, DelphiDoom.Doom3.SessionSounds;
 
 type
   /// <summary>
@@ -58,7 +59,13 @@ type
     FFiles: IIdLibFileSystem;
     // not counted: the steps, the sound and the life cycle keep it alive
     FDeclarations: TD3DeclSubsystem;
+    // the menus of the session: the session keeps them alive
+    FSessionMenu: TD3SessionMenu;
+    FSessionGuis: TD3SessionGuis;
+    FSessionSounds: TD3SessionSounds;
+    FSessionSoundsRef: IInterface;
     FInitialized: Boolean;
+    procedure BuildSessionMenu(const ACVars: TD3EngineCVars);
     procedure BuildCommon(const AEnvironment: TD3EngineEnvironment; const AFiles: TD3EngineFiles;
       const ACVars: TD3EngineCVars; const ASystem: TD3ProcessSystem; const AStubs: TD3HeadlessStubs);
     procedure BuildInput(const ACVars: TD3EngineCVars; const AStubs: TD3HeadlessStubs);
@@ -91,6 +98,12 @@ type
     property Files: IIdLibFileSystem read FFiles;
     /// <summary>The manager of the declarations (raises before Init), for the guis of the summary</summary>
     property DeclManager: IDeclManager read GetDeclManager;
+    /// <summary>The menus of the session (main menu, intro, loading guis)</summary>
+    property SessionMenu: TD3SessionMenu read FSessionMenu;
+    /// <summary>The guis of the session and what they drew on the screen</summary>
+    property SessionGuis: TD3SessionGuis read FSessionGuis;
+    /// <summary>The sounds the menus asked</summary>
+    property SessionSounds: TD3SessionSounds read FSessionSounds;
   end;
 
 implementation
@@ -98,7 +111,8 @@ implementation
 uses
   DelphiDoom.IdLib.Core.Intf,
   DelphiDoom.D3Host.Intf, DelphiDoom.D3Host.Factory, DelphiDoom.D3Host.UsercmdGen,
-  DelphiDoom.D3Host.Lifecycle.Intf, DelphiDoom.Doom3.ConsoleSubsystem, DelphiDoom.Doom3.HostControls;
+  DelphiDoom.D3Host.Lifecycle.Intf, DelphiDoom.Doom3.ConsoleSubsystem, DelphiDoom.Doom3.HostControls,
+  DelphiDoom.D3Game.Local, DelphiDoom.D3Host.SessionMenu.Types, DelphiDoom.Doom3.SessionMenuHost;
 
 const
   SGameName = 'DOOM 3';
@@ -152,6 +166,41 @@ begin
 
   BuildLifecycle(LFiles, LCVars, LSystem, LStubs, LDeclarations);
   FLinks.Attach(FLifecycle, FKeys, FSession);
+  BuildSessionMenu(LCVars);
+end;
+
+procedure TD3Engine.BuildSessionMenu(const ACVars: TD3EngineCVars);
+var
+  LServices: TD3SessionMenuServices;
+  LGuisRef: IInterface;
+begin
+  FSessionGuis := TD3SessionGuis.Create(FFiles,
+    function: IDeclFinder
+    begin
+      Result := FDeclarations.Manager;
+    end);
+  LGuisRef := FSessionGuis;
+  FSessionSounds := TD3SessionSounds.Create;
+  FSessionSoundsRef := FSessionSounds;
+  LServices := Default(TD3SessionMenuServices);
+  LServices.Guis := FSessionGuis;
+  LServices.Screen := FSessionGuis;
+  LServices.Host := TD3SessionMenuHost.Create(FSession, FLifecycle, FSessionGuis,
+    function: TD3GameLocal
+    begin
+      Result := nil;
+      if Assigned(FStepsRef) and Assigned(FSteps.Game) then
+        Result := FSteps.Game.Game;
+    end);
+  LServices.Sounds := FSessionSounds;
+  LServices.CVars := ACVars;
+  LServices.Values := ACVars;
+  LServices.Buffer := FConsole.Buffer;
+  LServices.Printer := FCommon.Printer;
+  LServices.Usercmd := FUsercmdRef;
+  LServices.Bindings := FKeys;
+  FSessionMenu := TD3SessionMenu.Create(FCommon.State, LServices);
+  FSession.AttachMenu(FSessionMenu);
 end;
 
 procedure TD3Engine.BuildCommon(const AEnvironment: TD3EngineEnvironment; const AFiles: TD3EngineFiles;
@@ -171,7 +220,11 @@ begin
   LServices.Lifecycle := FLinks;
   LServices.Buffer := FConsole.Buffer;
   LServices.Keys := FLinks;
-  LServices.Events := AStubs;
+  // the events of a script (-guievents) or none: there are no devices
+  if Assigned(AEnvironment.Events) then
+    LServices.Events := AEnvironment.Events
+  else
+    LServices.Events := AStubs;
   LServices.Journal := ACVars;
   FCommon := TD3HostFactory.CreateCommon(LServices);
   FLog.Attach(FCommon.Printer, FCommon.Diagnostics);
@@ -244,6 +297,7 @@ begin
   FSessionRef := nil;
   FUsercmdRef := nil;
   FKeysRef := nil;
+  FSessionSoundsRef := nil;
   // after the game: the samples of the cache are those of its emitters
   FSoundRef := nil;
   if Assigned(FLog) then

@@ -13,6 +13,7 @@ bin\Win32\Release\Tools\Doom3.exe -headless -frames 60 +set fs_basepath "<cartel
 |---|---|
 | `-headless` | obbligatorio |
 | `-frames N` | fotogrammi da eseguire (60) |
+| `-guievents "<script>"` | eventi di sistema scritti (tasti, mouse, clic sulle finestre della gui): sezione "Menu principale e sessione" |
 | `+set fs_basepath <cartella>` | cartella che contiene `base\` (predefinita: quella dell'eseguibile) |
 | `+set fs_game <mod>` | cartella del mod |
 | `+set fs_savepath <cartella>` | dove il motore scrive `base\config.spec` (predefinita: `doom3save` accanto all'eseguibile) |
@@ -181,3 +182,42 @@ Senza comandi la riga dice 0 (nessuno spara su `mars_city1`, anche nel C++); con
 **Fisica e animazioni del giocatore insieme (2026-12-20, #255)**: `testUsercmd` ha ora un solo insieme di comandi: `attack 0|1`, `run 0|1`, `forward|right|up <-127..127>`, `yaw <short>` (16384 = 90 gradi), `impulse <n>`, `clear` (rilascia i pulsanti **e le mosse**, non lo `yaw`). Con `g_playerScript 1` le gambe camminano: `Doom3.exe -headless -frames 5870 +set fs_basepath <cartella> +set fs_savepath <cartella> +set g_playerScript 1 +map game/mars_city1 +wait 5850 +testUsercmd forward 127` finisce con `legs Legs_Walk_Forward (walk)` (18 stati delle gambe; 17 e `Legs_Idle` con gli stessi 5870 fotogrammi senza comandi), stesse cifre a Win32 e Win64. Nei primi 600 fotogrammi (intro) le righe sono le stesse con e senza lo script, salvo `player animation`.
 
 **Partenza e cambio di mappa (2026-12-20, #255, R5)**: dopo l'intro il giocatore esce dove lo mette il gioco (`info_player_teleport_1`, attivato dall'ultima camera): `-frames 6100` senza comandi finisce con `player physics: origin (1267.00 -1501.00 0.25), ...; frozen 5707 frames (last at 92832 ms)` e l'esempio di movimento qui sopra (`+wait 5850 +testUsercmd forward 127 ...`) ora da' `origin (1036.25 -1501.00 0.25) ...; travelled 302.11, 1 jumps, 1 frames stepped, 1 landings, largest fall delta 10.23` (Win32 e Win64 uguali; le cifre di 600 fotogrammi non cambiano). Il cambio di mappa porta con se' il giocatore: `Doom3.exe -headless -frames 300 +set fs_basepath <cartella> +set fs_savepath <cartella> +map game/mars_city1 +wait 10 +damage player1 2 +give weapon_pistol +wait 20 +script "$tim_target_endlevel_1.activate( $player1 )"` finisce su `map: maps/game/mc_underground` con `health 99` (il danno preso su `mars_city1`).
+
+## Menu principale e sessione (`-guievents`, T14, 2026-12-24, #255)
+
+Senza comandi `+` diversi da `+set` il motore apre il menu principale (`StartMenu( true )`, come il gioco vero): `guis/mainmenu.gui` e' letto, disegnato a ogni fotogramma sul gui model 2D del renderer (senza OpenGL) e riceve gli eventi. In `-headless` gli eventi vengono da uno script:
+
+```
+Doom3.exe -headless -frames 700 -guievents "30 press ESCAPE; 60 click NewGameBtnText; 120 click NGBtnText3; 400 press ESCAPE" +set fs_basepath <cartella> +set fs_savepath <cartella>
+```
+
+| Azione (dopo il numero del fotogramma, da 1) | Eventi |
+|---|---|
+| `press <tasto>` | tasto giu' e su (nomi di `bind`: `ESCAPE`, `ENTER`, `MOUSE1`... o il numero) |
+| `key <tasto> 0\|1` | un tasto su o giu' |
+| `mouse <dx> <dy>` | movimento relativo del cursore della gui |
+| `char <codice>` | un carattere |
+| `click <finestra>` | il cursore al centro della finestra della gui attiva, poi `MOUSE1` giu' e su; una finestra che non c'e' e' contata e non fa nulla |
+
+Con `-guievents` girano sempre tutti i fotogrammi; alla fine (o al `quit` del menu) il programma stampa il resoconto della sessione e, se c'e' una partita, il riepilogo di sempre:
+
+```
+session: <idle|loading|in game>, map <mappa|none>, active gui <gui|none>, <n> game frames, <n> screen updates
+session skill: g_skill <n>                      (solo con il gioco caricato)
+session events: <n> events from the script at frame <n>, <n> clicks on windows not found[: <finestre>]
+session command of a gui: <com_frameNumber> <gui>: <comando>          (uno per comando dato alla sessione)
+session sounds: <n> menu sounds asked (last <shader>), the menu sound world is playing|is not playing
+session screen: <cosa>: <n> updates, <n> quads; the last: <n> quads, <n> surfaces, <n> vertexes, <n> indexes, <n> materials, digest <fnv>
+session gui warnings: <n> (<distinti>)          (poi i primi 5)
+the menu quit the program in frame <n>          (solo dopo un quit)
+```
+
+`<cosa>` e' `gui <file>` (gui attiva), `loading <file>` (gui di caricamento della mappa: 20 disegni con `map_loading` da 0 a 0,95; nel C++ `PacifierUpdate` la fa avanzare con i byte letti durante il caricamento, qui no, quindi sono sempre 20), `game` (partita: la vista del gioco non e' del menu), `console`. L'impronta e' FNV-1a del gui model dell'ultimo disegno (materiale, colore, posizioni e coordinate di texture in centesimi, colori dei vertici, indici).
+
+Su `mars_city1` (Win32 e Win64 uguali, righe `session` identiche, impronte comprese):
+
+- **Nuova partita a difficolta' 2**: l'esempio qui sopra con in coda `; 450 press ESCAPE; 480 press ESCAPE; 540 press ESCAPE` da' `startgame game/mars_city1` al fotogramma 268 (2400 ms dopo il clic, l'animazione `AnimNewGame`), `session skill: g_skill 2`, 20 disegni di `guis/map/mars_city1.gui`, l'intro (`guis/intro.gui`) fino all'ESC del fotogramma 400 (`startgame` dell'intro), poi la partita. L'ESC del fotogramma 450 apre il menu in partita (`inGame 1`, musica `guisounds_menuingame`), quello del 480 lo chiude (`close` dell'`onESC` del menu) e la partita riprende; quello del 540, durante la cinematica d'apertura, la salta (`idPlayer::HandleESC`: `game time` 95408 ms dopo 271 fotogrammi di gioco su 700). Il salto attiva i personaggi delle cinematiche: `warnings: 2` (in piu' `idAI: the cinematics ('num_cinematics') are not ported`, del gioco). Con la difficolta' 1 (`NGBtnText2`) e senza ESC in partita il riepilogo ha `entities: 2056` come con `+map`.
+- **Esci**: `-frames 300 -guievents "30 press ESCAPE; 60 click ExitBtnText; 120 click QOSYesBtnText"` da' `quit` al fotogramma 143 (400 ms dopo il clic) e `the menu quit the program in frame 144`, codice 0.
+- `NGBtnText4` (incubo) e' bloccato come nel gioco (`g_nightmare 0`: `play guisounds_error`).
+
+Gli avvisi delle gui della sessione (48 distinti su `mainmenu.gui`: finestre legate a cvar del motore che le gui non vedono, `references undefined cvar`) vanno nel loro log, non nella riga `warnings:`. **Non portati**: salvataggi e caricamenti, opzioni, multigiocatore, CD key, finestre di messaggio, menu di riavvio dopo la morte, il suono dei menu (solo contato), la console. Una corsa con `+map` ha l'uscita di prima (provato riga per riga contro l'eseguibile di `1b43aa558`).
