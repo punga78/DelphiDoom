@@ -120,6 +120,8 @@ uses
   frm_ConfirmReplace in 'frm_ConfirmReplace.pas' {ConfirmReplaceDialog},
   frm_message in 'frm_message.pas' {frmMessage},
   DelphiDoom.ScriptHost.Compiled in '..\..\Framework\Scripting\ScriptHost\DelphiDoom.ScriptHost.Compiled.pas',
+  DelphiDoom.Ddc.LibraryApi.Intf in '..\..\Framework\Scripting\Ddc\DelphiDoom.Ddc.LibraryApi.Intf.pas',
+  DelphiDoom.Ddc.LibraryApi.Windows in '..\..\Framework\Scripting\Ddc\DelphiDoom.Ddc.LibraryApi.Windows.pas',
   ddc_base in '..\..\Framework\Scripting\Ddc\ddc_base.pas',
   frm_unitfunctions in 'frm_unitfunctions.pas' {Frame_UnitFunctions: TFrame},
   frm_PageSetup in 'SynEdit\frm_PageSetup.pas' {PageSetupDlg},
