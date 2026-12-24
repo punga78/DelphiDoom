@@ -42,6 +42,9 @@ type
 
 implementation
 
+const
+  SIllegalFailure = 'illegal';
+
 type
   // One generator for the game and the oracle: both start from the same seed
   TLogHost = class(TInterfacedObject, IGreedDeathHost)
@@ -203,7 +206,7 @@ begin
         APool.Remove(AIndex);
       end;
   else
-    raise EGreedException.Create('illegal');
+    raise EGreedException.Create(SIllegalFailure);
   end;
 end;
 

@@ -210,6 +210,7 @@ uses
   DelphiDoom.Tests.Q3Host.PeerPins in 'Source\DelphiDoom.Tests.Q3Host.PeerPins.pas',
   DelphiDoom.Q3Host.PacketChannel.Dual in '..\IdTech4\Q3Host\DelphiDoom.Q3Host.PacketChannel.Dual.pas',
   DelphiDoom.Tests.Q3Host.PacketChannelDual in 'Source\DelphiDoom.Tests.Q3Host.PacketChannelDual.pas',
+  DelphiDoom.Q3Host.MasterAddress.Types in '..\IdTech4\Q3Host\DelphiDoom.Q3Host.MasterAddress.Types.pas',
   DelphiDoom.Q3Host.MasterDualServers in '..\IdTech4\Q3Host\DelphiDoom.Q3Host.MasterDualServers.pas',
   DelphiDoom.Tests.Q3Host.MasterDualServers in 'Source\DelphiDoom.Tests.Q3Host.MasterDualServers.pas',
   DelphiDoom.Tests.Q3Host.PakChecksums in 'Source\DelphiDoom.Tests.Q3Host.PakChecksums.pas',

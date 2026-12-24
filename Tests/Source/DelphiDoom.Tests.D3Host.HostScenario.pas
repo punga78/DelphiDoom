@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.D3Host.HostScenario;
 
+{$I DelphiDoom.D3Host.inc}
+
 interface
 
 uses
@@ -15,7 +17,8 @@ uses
   DelphiDoom.D3Host.Intf, DelphiDoom.D3Host.Input.Types, DelphiDoom.D3Host.Input.Intf,
   DelphiDoom.D3Host.Lifecycle.Intf, DelphiDoom.D3Host.KeyInput, DelphiDoom.D3Host.KeyNames,
   DelphiDoom.D3Host.EditField, DelphiDoom.D3Host.UsercmdGen, DelphiDoom.D3Host.Console, DelphiDoom.D3Host.Lifecycle,
-  DelphiDoom.Tests.D3Host.World, DelphiDoom.Tests.D3Host.HostWorld;
+  DelphiDoom.D3Host.SystemInput, DelphiDoom.D3Host.RecordedInput, DelphiDoom.Tests.D3Host.World,
+  DelphiDoom.Tests.D3Host.HostWorld;
 
 type
   /// <summary>
@@ -36,7 +39,16 @@ type
     FField: TD3EditField;
     FLifecycle: TD3Lifecycle;
     FLifecycleRef: IInterface;
+    FDataFolder: string;
+    // the recorded input: its own frame number, the system input over the file of the scenario
+    FInputState: TD3CommonState;
+    FRecorded: TD3RecordedInput;
+    FSystemInput: TD3SystemInput;
+    FSystemInputRef: IInterface;
     procedure Command(const ACommand, ARest: string);
+    procedure ExecLine(const AText: AnsiString; const ASkipEmpty: Boolean);
+    procedure GiveFrame(const AFrame: Integer);
+    function RunInput(const ACommand: string; const AWords: TArray<string>): Boolean;
     procedure PrintUsercmd(const ATag: string; const ACmd: TD3Usercmd);
     procedure ShowField;
     procedure ShowConsole(const ACount: Integer);
@@ -51,21 +63,29 @@ type
     function RunLife(const ACommand: string; const AWords: TArray<string>; const AText: string): Boolean;
     function ToInt(const AText: string): Integer;
   public
+    /// <summary>The world of fakes and the classes under test, built as a program builds them</summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>Builds the life cycle on the fakes; with a session, that one replaces the fake session</summary>
     procedure Prepare(const ASession: ID3SessionLifecycle = nil; const AScreen: ID3ScreenUpdater = nil);
+    /// <summary>Runs every command of the scenario and writes its trace</summary>
     procedure Run(const AScenario: TStrings);
+    /// <summary>The lines written so far, as harness_host.cpp writes them</summary>
     function Trace: TStringList;
+    /// <summary>The fakes</summary>
     property World: THostWorld read FWorld;
+    /// <summary>The state of idCommon</summary>
     property State: TD3CommonState read FState;
+    /// <summary>The life cycle (nil before Prepare)</summary>
     property Lifecycle: TD3Lifecycle read FLifecycle;
+    /// <summary>The folder of the files that cfgexec and evload name (Tests\Data\D3Host)</summary>
+    property DataFolder: string read FDataFolder write FDataFolder;
   end;
 
 implementation
 
 uses
-  DelphiDoom.Console.CmdSystem.Types;
+  System.IOUtils, DelphiDoom.Console.CmdSystem.Types, DelphiDoom.D3Host.InputEventFile;
 
 function Words(const AText: string): TArray<string>;
 var
@@ -152,6 +172,8 @@ end;
 
 destructor THostScenarioRunner.Destroy;
 begin
+  FSystemInputRef := nil;
+  FInputState.Free;
   FLifecycleRef := nil;
   FConsoleRef := nil;
   FField.Free;
@@ -225,8 +247,9 @@ var
 begin
   LWords := Words(ARest);
   LText := string(TD3Escape.Unescape(ARest));
-  if RunFakes(ACommand, LWords, LText) or RunKeys(ACommand, LWords, ARest, LText) or RunField(ACommand, LWords, LText) or
-    RunUsercmd(ACommand, LWords, LText) or RunConsole(ACommand, LWords, LText) or RunLife(ACommand, LWords, LText) then
+  if RunFakes(ACommand, LWords, LText) or RunInput(ACommand, LWords) or RunKeys(ACommand, LWords, ARest, LText) or
+    RunField(ACommand, LWords, LText) or RunUsercmd(ACommand, LWords, LText) or
+    RunConsole(ACommand, LWords, LText) or RunLife(ACommand, LWords, LText) then
     Exit;
   FWorld.Line('UNKNOWN ' + ACommand);
 end;
@@ -310,11 +333,106 @@ begin
     Result := False;
 end;
 
+procedure THostScenarioRunner.ExecLine(const AText: AnsiString; const ASkipEmpty: Boolean);
+var
+  LArgs: TIdCmdArgs;
+  LIndex: Integer;
+  LFound: Boolean;
+begin
+  LArgs := TIdCmdArgs.Create;
+  try
+    LArgs.TokenizeString(AText, False);
+    // a line of a .cfg without a command (empty, a comment) runs nothing
+    if ASkipEmpty and (LArgs.Argc = 0) then
+      Exit;
+    LFound := False;
+    for LIndex := 0 to FWorld.Commands.Count - 1 do
+      if FWorld.Commands[LIndex].Key = string(LArgs.Argv(0)) then
+      begin
+        FWorld.Commands[LIndex].Value(LArgs);
+        LFound := True;
+        Break;
+      end;
+    if not LFound then
+      FWorld.Outs('NOCMD', LArgs.Argv(0));
+  finally
+    LArgs.Free;
+  end;
+end;
+
+procedure THostScenarioRunner.GiveFrame(const AFrame: Integer);
+var
+  LCount: Integer;
+  LIndex: Integer;
+  LKey: Integer;
+  LValue: Integer;
+  LDown: Boolean;
+  LEvent: TD3SysEvent;
+  LBefore: Integer;
+begin
+  // the frame that the system input reads is com_frameNumber + 1
+  FInputState.FrameNumber := AFrame - 1;
+  LBefore := FRecorded.Delivered;
+  FSystemInput.GenerateEvents;
+  // the queue of the event loop, then the buffered data into the queues of the fake devices
+  LEvent := FSystemInput.GetEvent;
+  while LEvent.EvType <> SE_NONE do
+  begin
+    FWorld.Line(Format('SEV %d %d %d', [LEvent.EvType, LEvent.EvValue, LEvent.EvValue2]));
+    LEvent := FSystemInput.GetEvent;
+  end;
+  LCount := FSystemInput.PollKeyboardEvents;
+  for LIndex := 0 to LCount - 1 do
+    if FSystemInput.ReturnKeyboardEvent(LIndex, LKey, LDown) then
+      FWorld.KeyQueue.Add(TPair<Integer, Boolean>.Create(LKey, LDown));
+  FSystemInput.EndKeyboardEvents;
+  LCount := FSystemInput.PollMouseEvents;
+  for LIndex := 0 to LCount - 1 do
+    if FSystemInput.ReturnMouseEvent(LIndex, LKey, LValue) then
+      FWorld.MouseQueue.Add(TPair<Integer, Integer>.Create(LKey, LValue));
+  FSystemInput.EndMouseEvents;
+  FWorld.Line(Format('EVTIC %d %d', [AFrame, FRecorded.Delivered - LBefore]));
+end;
+
+function THostScenarioRunner.RunInput(const ACommand: string; const AWords: TArray<string>): Boolean;
+var
+  LLines: TStringList;
+  LIndex: Integer;
+begin
+  Result := True;
+  if ACommand = 'cfgexec' then
+  begin
+    LLines := TStringList.Create;
+    try
+      LLines.LoadFromFile(TPath.Combine(FDataFolder, AWords[0]));
+      for LIndex := 0 to LLines.Count - 1 do
+        ExecLine(AnsiString(LLines[LIndex]), True);
+    finally
+      LLines.Free;
+    end;
+  end
+  else if ACommand = 'evload' then
+  begin
+    FSystemInputRef := nil;
+    FreeAndNil(FInputState);
+    FInputState := TD3CommonState.Create;
+    FRecorded := TD3RecordedInput.Create(TD3InputEventFile.Parse(AnsiString(TFile.ReadAllText(
+      TPath.Combine(FDataFolder, AWords[0]), TEncoding.ANSI))));
+    FSystemInput := TD3SystemInput.Create(FRecorded);
+    FSystemInputRef := FSystemInput as IInterface;
+    FSystemInput.Attach(FInputState, nil);
+    FWorld.Line('EVLOAD ' + IntToStr(FRecorded.Count));
+  end
+  else if ACommand = 'evtic' then
+    GiveFrame(ToInt(AWords[0]))
+  else
+    Result := False;
+end;
+
 function THostScenarioRunner.RunKeys(const ACommand: string; const AWords: TArray<string>;
   const ARest, AText: string): Boolean;
 var
   LArgs: TIdCmdArgs;
-  LIndex: Integer;
   LFound: Boolean;
   LBinding: AnsiString;
   LFile: ID3CommonFile;
@@ -329,24 +447,7 @@ begin
   else if ACommand = 'k2s' then
     FWorld.Outs('RETS', TD3KeyNames.KeyNumToString(ToInt(AWords[0]), ToInt(AWords[1]) <> 0, FWorld.KeyText))
   else if ACommand = 'exec' then
-  begin
-    LArgs := TIdCmdArgs.Create;
-    try
-      LArgs.TokenizeString(AnsiString(AText), False);
-      LFound := False;
-      for LIndex := 0 to FWorld.Commands.Count - 1 do
-        if FWorld.Commands[LIndex].Key = string(LArgs.Argv(0)) then
-        begin
-          FWorld.Commands[LIndex].Value(LArgs);
-          LFound := True;
-          Break;
-        end;
-      if not LFound then
-        FWorld.Outs('NOCMD', LArgs.Argv(0));
-    finally
-      LArgs.Free;
-    end;
-  end
+    ExecLine(AnsiString(AText), False)
   else if ACommand = 'getbinding' then
     FWorld.Outs('RETS', FKeyInput.GetBinding(ToInt(AWords[0])))
   else if ACommand = 'action' then

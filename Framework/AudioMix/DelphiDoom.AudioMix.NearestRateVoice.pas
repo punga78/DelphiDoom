@@ -42,6 +42,10 @@ type
     FEnded: Boolean;
     function SampleAt(AFrame, AChannel: Integer): Integer; inline;
   public
+    /// <summary>
+    ///   Prepares a voice at the start of the wave with full volume and centred pan. The arguments are not validated:
+    ///   AMixerRate must not be zero.
+    /// </summary>
     /// <param name="AWave">The bytes that hold the wave (the voice keeps the array alive)</param>
     /// <param name="ADataOffset">Where the samples start in AWave</param>
     /// <param name="AFrameCount">How many frames (a sample for each channel) there are</param>
@@ -52,7 +56,13 @@ type
     procedure SetPan(APan: Single);
     /// <summary>0 to 1, limited to that range</summary>
     procedure SetVolume(AVolume: Single);
+    /// <summary>
+    ///   False once the wave has been played to the end or Stop has been called.
+    /// </summary>
     function IsActive: Boolean;
+    /// <summary>
+    ///   Ends the voice: Mix adds nothing more and returns True.
+    /// </summary>
     procedure Stop;
     /// <summary>Adds ACount frames to ADestination (PInteger, two integers per frame); True when it has ended</summary>
     function Mix(ADestination: Pointer; ACount: Integer): Boolean;

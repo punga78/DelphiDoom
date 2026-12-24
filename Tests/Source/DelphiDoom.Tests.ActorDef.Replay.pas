@@ -99,6 +99,17 @@ type
 
 implementation
 
+const
+  SUnknownField = 'unknown field %s';
+  SOldEngineNotAsked = 'the old engine was not asked %s';
+  SOldEngineAskedFewerTimes = 'the old engine was asked %s fewer times';
+  SUnexpectedCall = '%s expected for "%s" but asked for "%s"';
+  SFindAskedFewerTimes = 'the old engine was asked FIND fewer times (%s)';
+  SUnexpectedFind = 'FIND expected for "%s" but asked for "%s"';
+  SUnexpectedMobjName = 'MOBJNAME expected for %s but asked for %s';
+  SUnexpectedAlias = 'ALIAS expected for "%s" and "%s" but asked for "%s" and "%s"';
+  SUnexpectedStateAdd = 'STATEADD expected for "%s" but asked for "%s"';
+
 { TReplayText }
 
 class function TReplayText.Encode(const AText: string): string;
@@ -330,7 +341,7 @@ begin
   else if AKey = 'interactstate' then AActor.InteractState := Int
   else if AKey = 'statesdefined' then AActor.StatesDefined := Cardinal(Int)
   else
-    raise EReplayMismatch.Create('unknown field ' + AKey);
+    raise EReplayMismatch.CreateFmt(SUnknownField, [AKey]);
 end;
 
 procedure TReplayEngine.LoadEngine(const AFileName: string);
@@ -393,11 +404,11 @@ var
   LPosition: Integer;
 begin
   if not FEvents.TryGetValue(AKind, LList) then
-    raise EReplayMismatch.Create('the old engine was not asked ' + AKind);
+    raise EReplayMismatch.CreateFmt(SOldEngineNotAsked, [AKind]);
   if not FPositions.TryGetValue(AKind, LPosition) then
     LPosition := 0;
   if LPosition >= LList.Count then
-    raise EReplayMismatch.Create('the old engine was asked ' + AKind + ' fewer times');
+    raise EReplayMismatch.CreateFmt(SOldEngineAskedFewerTimes, [AKind]);
   FPositions.AddOrSetValue(AKind, LPosition + 1);
   Result := LList[LPosition];
 end;
@@ -408,8 +419,7 @@ var
 begin
   LEntry := Next(AKind);
   if TReplayText.Decode(LEntry[0]) <> AArgument then
-    raise EReplayMismatch.Create(AKind + ' expected for "' + TReplayText.Decode(LEntry[0]) +
-      '" but asked for "' + AArgument + '"');
+    raise EReplayMismatch.CreateFmt(SUnexpectedCall, [AKind, TReplayText.Decode(LEntry[0]), AArgument]);
   Result := LEntry[1];
 end;
 
@@ -465,11 +475,11 @@ var
   LFind: TFind;
 begin
   if FFindPosition >= FFinds.Count then
-    raise EReplayMismatch.Create('the old engine was asked FIND fewer times (' + AName + ')');
+    raise EReplayMismatch.CreateFmt(SFindAskedFewerTimes, [AName]);
   LFind := FFinds[FFindPosition];
   Inc(FFindPosition);
   if LFind.Name <> AName then
-    raise EReplayMismatch.Create('FIND expected for "' + LFind.Name + '" but asked for "' + AName + '"');
+    raise EReplayMismatch.CreateFmt(SUnexpectedFind, [LFind.Name, AName]);
   AIndex := LFind.Index;
   AActor := LFind.Actor;
   Result := LFind.Index >= 0;
@@ -481,7 +491,7 @@ var
 begin
   LEntry := Next('MOBJNAME');
   if StrToInt(LEntry[0]) <> AIndex then
-    raise EReplayMismatch.Create('MOBJNAME expected for ' + LEntry[0] + ' but asked for ' + IntToStr(AIndex));
+    raise EReplayMismatch.CreateFmt(SUnexpectedMobjName, [LEntry[0], IntToStr(AIndex)]);
   Result := TReplayText.Decode(LEntry[1]);
 end;
 
@@ -491,8 +501,8 @@ var
 begin
   LEntry := Next('ALIAS');
   if (TReplayText.Decode(LEntry[0]) <> AName) or (TReplayText.Decode(LEntry[1]) <> AOtherName) then
-    raise EReplayMismatch.Create('ALIAS expected for "' + TReplayText.Decode(LEntry[0]) + '" and "' +
-      TReplayText.Decode(LEntry[1]) + '" but asked for "' + AName + '" and "' + AOtherName + '"');
+    raise EReplayMismatch.CreateFmt(SUnexpectedAlias,
+      [TReplayText.Decode(LEntry[0]), TReplayText.Decode(LEntry[1]), AName, AOtherName]);
   Result := LEntry[2] = '1';
 end;
 
@@ -507,8 +517,7 @@ var
 begin
   LEntry := Next('STATEADD');
   if TReplayText.Decode(LEntry[0]) <> AEntry then
-    raise EReplayMismatch.Create('STATEADD expected for "' + TReplayText.Decode(LEntry[0]) +
-      '" but asked for "' + AEntry + '"');
+    raise EReplayMismatch.CreateFmt(SUnexpectedStateAdd, [TReplayText.Decode(LEntry[0]), AEntry]);
 end;
 
 { TEventRecorder }

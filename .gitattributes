@@ -46,3 +46,4 @@ Tests/Data/Delega/** -text
 *.sh text eol=lf
 # the ARB programs written for the tests of the Doom 3 backend: their bytes are in the golden hashes (#255)
 Tests/Data/D3Backend/programs/glprogs/** -text
+Tests/Data/Q3Render/md4/** -text

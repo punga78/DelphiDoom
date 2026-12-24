@@ -354,8 +354,13 @@ const
     (crc32: 'bd4c8385'; numlumps:  640; size:  43126602; nummaps1:  0; nummaps2: 32; savepath: 'ZOF'),
     (crc32: 'e4be5db7'; numlumps:  460; size:   3052784; nummaps1:  0; nummaps2: 33; savepath: 'zone300')
   );
-var
-  savepath: string = 'doom';
+type
+  /// <summary>Global state of the unit (issue #279)</summary>
+  TWadCheckData = class sealed
+  public
+    const
+      savepath: string = 'doom';
+  end;
 
 //==============================================================================
 //
@@ -421,7 +426,7 @@ begin
       begin
         TGameStatState.gameversion := iwadtbl[LIndex].version;
         TGameStatState.customgame := iwadtbl[LIndex].customgame;
-        savepath := string(iwadtbl[LIndex].savepath);
+        TWadCheckData.savepath := string(iwadtbl[LIndex].savepath);
         Exit;
       end;
     end;
@@ -433,14 +438,14 @@ begin
     begin
       TGameStatState.gameversion := exe_chex;
       TGameStatState.customgame := cg_chex;
-      savepath := 'chex';
+      TWadCheckData.savepath := 'chex';
       Exit;
     end;
   if LName = 'CHEX2.WAD' then
   begin
     TGameStatState.gameversion := exe_chex;
     TGameStatState.customgame := cg_chex2;
-    savepath := 'chex2';
+    TWadCheckData.savepath := 'chex2';
     Exit;
   end;
   // JVAL: Hacx Support
@@ -448,7 +453,7 @@ begin
   begin
     TGameStatState.gameversion := exe_hacx;
     TGameStatState.customgame := cg_hacx;
-    savepath := 'hacx';
+    TWadCheckData.savepath := 'hacx';
     Exit;
   end;
   // JVAL: FreeDoom Support
@@ -456,71 +461,71 @@ begin
   if LName = 'FREEDOOM.WAD' then
   begin
     TGameStatState.customgame := cg_freedoom;
-    savepath := 'freedoom';
+    TWadCheckData.savepath := 'freedoom';
     Exit;
   end;
   if LName = 'FREEDOOM1.WAD' then
   begin
     TGameStatState.customgame := cg_freedoom;
-    savepath := 'freedoom1';
+    TWadCheckData.savepath := 'freedoom1';
     Exit;
   end;
   if LName = 'FREEDOOM2.WAD' then
   begin
     TGameStatState.customgame := cg_freedoom;
-    savepath := 'freedoom2';
+    TWadCheckData.savepath := 'freedoom2';
     Exit;
   end;
   if LName = 'FREEDM.WAD' then
   begin
     TGameStatState.customgame := cg_freedoom;
-    savepath := 'freedm';
+    TWadCheckData.savepath := 'freedm';
     Exit;
   end;
   // JVAL: FINAL DOOM
   if LName = 'TNT.WAD' then
   begin
     TGameStatState.gameversion := exe_final2;
-    savepath := 'tnt';
+    TWadCheckData.savepath := 'tnt';
     Exit;
   end;
   if LName = 'PLUTONIA.WAD' then
   begin
     TGameStatState.gameversion := exe_final2;
-    savepath := 'plutonia';
+    TWadCheckData.savepath := 'plutonia';
     Exit;
   end;
   // JVAL: DOOM2F
   if LName = 'DOOM2F.WAD' then
   begin
     TGameStatState.gameversion := exe_doom_1_8;
-    savepath := 'doom2f';
+    TWadCheckData.savepath := 'doom2f';
     Exit;
   end;
   // JVAL: DOOM2
   if LName = 'DOOM2.WAD' then
   begin
     TGameStatState.gameversion := exe_doom_1_9;
-    savepath := 'doom2';
+    TWadCheckData.savepath := 'doom2';
     Exit;
   end;
   // JVAL: ULTIMATE DOOM
   if LName = 'DOOM.WAD' then
   begin
     TGameStatState.gameversion := exe_ultimate;
-    savepath := 'doom';
+    TWadCheckData.savepath := 'doom';
     Exit;
   end;
   if LName = 'DOOM1.WAD' then
   begin
     TGameStatState.gameversion := exe_ultimate;
-    savepath := 'doom1';
+    TWadCheckData.savepath := 'doom1';
     Exit;
   end;
   if LName = 'DOOMU.WAD' then
   begin
     TGameStatState.gameversion := exe_ultimate;
-    savepath := 'doomu';
+    TWadCheckData.savepath := 'doomu';
     Exit;
   end;
 
@@ -563,7 +568,7 @@ begin
         LCrc := ShortString(D_FileCRC32(AFileName));
       if pwadtbl[LIndex].crc32 = LCrc then
       begin
-        savepath := string(pwadtbl[LIndex].savepath);
+        TWadCheckData.savepath := string(pwadtbl[LIndex].savepath);
         Exit;
       end;
     end;
@@ -621,7 +626,7 @@ begin
 
   Result := LNumMaps1 + LNumMaps2 > 0;
   if Result then
-    savepath := LName + '_' + LCrc;
+    TWadCheckData.savepath := LName + '_' + LCrc;
 end;
 
 //==============================================================================
@@ -649,9 +654,9 @@ begin
   TDelphiRoutines.MkDir(TArgvRoutines.M_SaveFileName(LPath));
   LPath := LPath + '\SAVES';
   TDelphiRoutines.MkDir(TArgvRoutines.M_SaveFileName(LPath));
-  LPath := LPath + '\' + savepath;
+  LPath := LPath + '\' + TWadCheckData.savepath;
   TDelphiRoutines.MkDir(TArgvRoutines.M_SaveFileName(LPath));
-  Result := 'DATA\SAVES\' + savepath + '\';
+  Result := 'DATA\SAVES\' + TWadCheckData.savepath + '\';
 end;
 
 end.

@@ -64,6 +64,10 @@ type
     procedure HandleSound(const AData: TBytes; AHeader: TRoqChunkHeader);
     function HandleJpeg(const AData: TBytes): Boolean;
   public
+    /// <summary>
+    ///   Creates the decoder and reads the file header at once: ERoqTruncatedException or ERoqInvalidDataException if the
+    ///   source is not a RoQ file.
+    /// </summary>
     /// <param name="ASource">The file; its position must be the start of it</param>
     /// <param name="ASink">Receives the audio; nil to ignore it (the silent cinematics)</param>
     /// <param name="AAlpha">Alpha byte of the pixels: $FF as Quake III, 0 as Doom 3</param>

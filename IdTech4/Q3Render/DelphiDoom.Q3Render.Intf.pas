@@ -17,7 +17,7 @@ uses
   DelphiDoom.MapFile.Bsp.Types, DelphiDoom.MapFile.Bsp.RenderTypes, DelphiDoom.MathCore.Patch.Intf,
   DelphiDoom.Q3Render.Types, DelphiDoom.Q3Render.Scene.Types, DelphiDoom.OpenGl.Recorder.Intf,
   DelphiDoom.Models.Q3Player.Skin.Intf,
-  DelphiDoom.Models.Q3SkinRegistry.Intf;
+  DelphiDoom.Models.Q3SkinRegistry.Intf, DelphiDoom.Models.Md4.Intf;
 
 type
   /// <summary>Where the renderer reads its files from: ri.FS_ReadFile (a path with '/' relative to the paks)</summary>
@@ -108,6 +108,24 @@ type
     function GetLightmapCount: Integer;
   end;
 
+  /// <summary>
+  ///   A shader entered the sorted list at ASortedIndex: every shader that had that place or one after it moved one
+  ///   place up (SortNewShader)
+  /// </summary>
+  TQ3ShaderSortedEvent = reference to procedure(ASortedIndex: Integer);
+
+  /// <summary>
+  ///   The notice of SortNewShader, for whoever keeps sort keys with sorted indexes in them (FixRenderCommandList).
+  ///   Separate from IQ3ShaderTable: a table that never grows during a frame does not need it
+  /// </summary>
+  IQ3ShaderSortNotice = interface
+    ['{0E5B7C21-94D3-4A6F-B8E2-C17F3A905D46}']
+    /// <summary>AHandler is called for every shader that enters the sorted list; the answer is the ticket</summary>
+    function Subscribe(const AHandler: TQ3ShaderSortedEvent): Integer;
+    /// <summary>Forgets the handler of a ticket (a ticket that is not there is ignored)</summary>
+    procedure Unsubscribe(ATicket: Integer);
+  end;
+
   /// <summary>The surfaces of a world as the renderer keeps them: the lists, not the OpenGL objects</summary>
   IQ3RenderWorld = interface
     ['{5F08B2C4-73E1-4D96-A8C3-E1946B07D5F2}']
@@ -163,7 +181,7 @@ type
     function Load(const AName: AnsiString): IQ3RenderWorld;
   end;
 
-  /// <summary>R_LoadMD3 and the model table: models as data</summary>
+  /// <summary>R_LoadMD3, R_LoadMD4 and the model table: models as data</summary>
   IQ3ModelRegistry = interface
     ['{B6C03E71-5A28-4F94-83D1-0E7A9C42F5B6}']
     /// <summary>
@@ -175,6 +193,8 @@ type
     procedure SetWorld(const AWorld: IQ3RenderWorld);
     /// <summary>The md3 of a handle (lod 0), nil for a brush model or a missing one</summary>
     function GetModel(AHandle: Integer): IMd3Model;
+    /// <summary>The md4 (skeletal model) of a handle, nil for every other handle</summary>
+    function GetMd4(AHandle: Integer): IMd4Model;
     /// <summary>The levels of detail of a model that were loaded (mod->numLods): 1 to 3, 0 for a handle without an md3</summary>
     function LodCount(AHandle: Integer): Integer;
     /// <summary>
@@ -208,8 +228,12 @@ type
     function GetWorldLoader: IQ3WorldLoader;
     /// <summary>The skins of the system (nil if the system has none)</summary>
     function GetSkins: IQ3SkinRegistry;
+    /// <summary>The files the tables read (nil when the system was made without them: no font is read)</summary>
+    function GetFiles: IQ3RenderFiles;
     /// <summary>The skins of the system</summary>
     property Skins: IQ3SkinRegistry read GetSkins;
+    /// <summary>The files of the system (RE_RegisterFont reads fonts/fontImage_N.dat there)</summary>
+    property Files: IQ3RenderFiles read GetFiles;
     /// <summary>The images of the system</summary>
     property Images: IQ3ImageCatalog read GetImages;
     /// <summary>The shaders of the system</summary>

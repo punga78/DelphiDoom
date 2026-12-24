@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit r_sky;
+
+{$I Doom32.inc}
 
 interface
 
@@ -105,7 +105,7 @@ type
     ///   Hexen only: loads the sky settings of map from the map info (the two sky textures, their scroll speeds, the
     ///   double sky flag) and resets both sky column offsets to zero.
     /// </summary>
-    class procedure R_InitSky(map: integer); static;
+    class procedure R_InitSky(AMap: integer); static;
 {$ENDIF}
   end;
 
@@ -148,15 +148,15 @@ end;
 // Called at level load.
 //
 //==============================================================================
-class procedure TRendererSky.R_InitSky(map: integer);
+class procedure TRendererSky.R_InitSky(AMap: integer);
 begin
-  SkyTexture := TMapInfoRoutines.P_GetMapSky1Texture(map);
-  Sky2Texture := TMapInfoRoutines.P_GetMapSky2Texture(map);
-  Sky1ScrollDelta := TMapInfoRoutines.P_GetMapSky1ScrollDelta(map);
-  Sky2ScrollDelta := TMapInfoRoutines.P_GetMapSky2ScrollDelta(map);
+  SkyTexture := TMapInfoRoutines.P_GetMapSky1Texture(AMap);
+  Sky2Texture := TMapInfoRoutines.P_GetMapSky2Texture(AMap);
+  Sky1ScrollDelta := TMapInfoRoutines.P_GetMapSky1ScrollDelta(AMap);
+  Sky2ScrollDelta := TMapInfoRoutines.P_GetMapSky2ScrollDelta(AMap);
   Sky1ColumnOffset := 0;
   Sky2ColumnOffset := 0;
-  DoubleSky := TMapInfoRoutines.P_GetMapDoubleSky(map);
+  DoubleSky := TMapInfoRoutines.P_GetMapDoubleSky(AMap);
 end;
 {$ENDIF}
 

@@ -15,6 +15,7 @@ interface
 uses
   System.SysUtils,
   d_delphi,
+  DelphiDoom.Text.FileWriter,
   d_event,
   DelphiDoom.CommandLine.Intf,
   DelphiDoom.CommandLine.QueriedCommandLine.Intf,
@@ -278,7 +279,7 @@ end;
 
 class procedure TEngineConsoleScreen.WriteOutput(const AText: string);
 begin
-  if FOutputConsole <> nil then
+  if Assigned(FOutputConsole) then
     FOutputConsole.AddText(AText);
 end;
 
@@ -306,9 +307,9 @@ begin
   else
     LMask := AMask;
   LNames := TConsoleMaskMatcher.Filter(FCommandLine.QueriedNames, LMask);
-  TDelphiRoutines.printf('Command line parameters: '#13#10);
+  TConsolePrinter.Printf('Command line parameters: '#13#10);
   for LIndex := 0 to Length(LNames) - 1 do
-    TDelphiRoutines.printf(' %s'#13#10, [LNames[LIndex]]);
+    TConsolePrinter.Printf(' %s'#13#10, [LNames[LIndex]]);
 end;
 
 // The arguments without the name of the program, as M_CmdShowCmdline did
@@ -317,8 +318,8 @@ var
   LIndex: Integer;
 begin
   for LIndex := 1 to FCommandLine.Count - 1 do
-    TDelphiRoutines.printf('%s ', [FCommandLine[LIndex]]);
-  TDelphiRoutines.printf(#13#10);
+    TConsolePrinter.Printf('%s ', [FCommandLine[LIndex]]);
+  TConsolePrinter.Printf(#13#10);
 end;
 
 procedure TEngineConsoleScreen.CloseConsole(const ATicks: string);
@@ -350,8 +351,8 @@ begin
   LColormap := TDelphiRoutines.atoi(AColormap);
   if (AColormap = '') or (LColormap < 0) or (LColormap >= NUMCOLORMAPS) then
   begin
-    TDelphiRoutines.printf('Please specify a parameter in range [0..%d]'#13#10, [NUMCOLORMAPS - 1]);
-    TDelphiRoutines.printf('Current console colormap: %d'#13#10, [TConsoleOptionState.ConsoleColormap]);
+    TConsolePrinter.Printf('Please specify a parameter in range [0..%d]'#13#10, [NUMCOLORMAPS - 1]);
+    TConsolePrinter.Printf('Current console colormap: %d'#13#10, [TConsoleOptionState.ConsoleColormap]);
   end
   else
     TConsoleOptionState.ConsoleColormap := LColormap;
@@ -376,23 +377,23 @@ begin
 
   // the old text, without arguments: the %s is printed as it is
   if not FInterpreter.Execute('use' + AName, AParameter) then
-    TDelphiRoutines.printf('%s mnemonic not found!'#13#10);
+    TConsolePrinter.Printf('%s mnemonic not found!'#13#10);
 end;
 
 procedure TEngineConsoleScreen.ToggleFreeze;
 begin
   if TGameSession.DemoPlayback or TGameSession.DemoRecording then
   begin
-    TDelphiRoutines.printf('Can not freeze game while demo playback/recording'#13#10);
+    TConsolePrinter.Printf('Can not freeze game while demo playback/recording'#13#10);
     Exit;
   end;
 
   TTickState.isgamefreezed := not TTickState.isgamefreezed;
 
   if TTickState.isgamefreezed then
-    TDelphiRoutines.printf('Game is freezed'#13#10)
+    TConsolePrinter.Printf('Game is freezed'#13#10)
   else
-    TDelphiRoutines.printf('Game is not freezed'#13#10);
+    TConsolePrinter.Printf('Game is not freezed'#13#10);
 end;
 
 procedure TEngineConsoleScreen.RegisterCommands;
@@ -502,7 +503,7 @@ end;
 procedure TEngineConsoleScreen.Shutdown;
 begin
   FInitialized := False;
-  if FQueue <> nil then
+  if Assigned(FQueue) then
     FQueue.Enabled := False;
   FreeOwned;
 end;
@@ -654,7 +655,7 @@ var
   LChar: Char;
 begin
   if TConsoleOptionState.mirror_stdout then
-    TDelphiRoutines.fprintf(TIoRoutines.stdout, AText);
+    TTextFileWriter.Fprintf(TIoRoutines.stdout, AText);
 
   if not FInitialized then
     Exit;

@@ -32,6 +32,7 @@ type
 implementation
 
 uses
+  DelphiDoom.Text.FileWriter,
   i_io;
 
 { TEngineLogSink }
@@ -40,9 +41,9 @@ procedure TEngineLogSink.Write(AChannel: TLogChannel; const AText: string);
 begin
   case AChannel of
     TLogChannel.Output:
-      TDelphiRoutines.printf(AText);
+      TConsolePrinter.Printf(AText);
     TLogChannel.ErrorFile:
-      TDelphiRoutines.fprintf(TIoRoutines.stderr, AText);
+      TTextFileWriter.Fprintf(TIoRoutines.stderr, AText);
     TLogChannel.Dialog:
       TIoRoutines.I_IOErrorMessageBox(AText);
   end;

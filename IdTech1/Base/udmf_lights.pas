@@ -29,9 +29,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit udmf_lights;
+
+{$I Doom32.inc}
 
 interface
 
@@ -112,7 +112,7 @@ type
     ///   zone and adds it with TH_Light as its function. Returns True if the last sector accepted the parameters;
     ///   line is unused here.
     /// </summary>
-    class function EVH_SpawnLight(line: Pline_t; arg: PByteArray; _type: lighttype_t): boolean; static;
+    class function EVH_SpawnLight(ALine: Pline_t; AArg: PByteArray; AType: lighttype_t): boolean; static;
 
     //==============================================================================
     //
@@ -124,7 +124,7 @@ type
     ///   rules from base and index. Called for each sector of a light sequence and from the engine light phase
     ///   spawner.
     /// </summary>
-    class procedure P_SpawnPhasedLight(sector: Psector_t; base: integer; index: integer); static;
+    class procedure P_SpawnPhasedLight(ASector: Psector_t; ABase: integer; AIndex: integer); static;
 
     //==============================================================================
     //
@@ -135,7 +135,7 @@ type
     ///   Spawns the phased lights of the sequence of sectors that starts at sector, advancing the phase index by
     ///   indexStep for each next sector, through the light sequence rules and the phase spawner.
     /// </summary>
-    class procedure P_SpawnLightSequence(sector: Psector_t; indexStep: integer); static;
+    class procedure P_SpawnLightSequence(ASector: Psector_t; AIndexStep: integer); static;
 
     //==============================================================================
     //
@@ -146,7 +146,7 @@ type
     ///   Thinker function of a scripted light: advances the effect (raise, lower, change, fade, glow, flicker) on the
     ///   sector light level from the values kept in light, and removes the thinker when the effect has ended.
     /// </summary>
-    class procedure TH_Light(light: Plight_t); static;
+    class procedure TH_Light(ALight: Plight_t); static;
 
     //==============================================================================
     //
@@ -157,7 +157,7 @@ type
     ///   Thinker function of a phased light: sets the light level of its sector from its phase index and base,
     ///   advancing the phase each tic.
     /// </summary>
-    class procedure TH_Phase(phase: Pphase_t); static;
+    class procedure TH_Phase(APhase: Pphase_t); static;
   end;
 
 implementation
@@ -184,11 +184,11 @@ uses
 //  TH_Light
 //
 //==============================================================================
-class procedure TUdmfLightRoutines.TH_Light(light: Plight_t);
+class procedure TUdmfLightRoutines.TH_Light(ALight: Plight_t);
 begin
-  if TLightScripted.Tick(TLightKind(Ord(light._type)), light.value1, light.value2,
-    light.tics1, light.tics2, light.count, light.sector.lightlevel, LightRandom) then
-    TTickRoutines.P_RemoveThinker(@light.thinker);
+  if TLightScripted.Tick(TLightKind(Ord(ALight._type)), ALight.value1, ALight.value2,
+    ALight.tics1, ALight.tics2, ALight.count, ALight.sector.lightlevel, LightRandom) then
+    TTickRoutines.P_RemoveThinker(@ALight.thinker);
 end;
 
 //==============================================================================
@@ -196,42 +196,42 @@ end;
 //  EVH_SpawnLight
 //
 //==============================================================================
-class function TUdmfLightRoutines.EVH_SpawnLight(line: Pline_t; arg: PByteArray; _type: lighttype_t): boolean;
+class function TUdmfLightRoutines.EVH_SpawnLight(ALine: Pline_t; AArg: PByteArray; AType: lighttype_t): boolean;
 var
-  light: Plight_t;
-  secNum: integer;
-  arguments: TLightArguments;
-  state: TLightScriptedState;
-  outcome: TLightScriptedOutcome;
+  LLight: Plight_t;
+  LSecNum: integer;
+  LArguments: TLightArguments;
+  LState: TLightScriptedState;
+  LOutcome: TLightScriptedOutcome;
 begin
   result := false;
 
-  arguments.Arg1 := arg[1];
-  arguments.Arg2 := arg[2];
-  arguments.Arg3 := arg[3];
-  arguments.Arg4 := arg[4];
+  LArguments.Arg1 := AArg[1];
+  LArguments.Arg2 := AArg[2];
+  LArguments.Arg3 := AArg[3];
+  LArguments.Arg4 := AArg[4];
 
-  secNum := -1;
+  LSecNum := -1;
   while
 {$IFNDEF HEXEN}TUdmfSpecRoutines.
-{$ENDIF}P_FindSectorFromTag2(arg[0], secNum) >= 0 do
+{$ENDIF}P_FindSectorFromTag2(AArg[0], LSecNum) >= 0 do
   begin
-    outcome := TLightScripted.Spawn(TLightKind(Ord(_type)),
-      TEngineLightSector.Wrap(@TSetupBaseRoutines.sectors[secNum]), arguments, LightRandom, state);
-    result := outcome <> TLightScriptedOutcome.Invalid;
+    LOutcome := TLightScripted.Spawn(TLightKind(Ord(AType)),
+      TEngineLightSector.Wrap(@TSetupBaseRoutines.sectors[LSecNum]), LArguments, LightRandom, LState);
+    result := LOutcome <> TLightScriptedOutcome.Invalid;
 
-    if outcome = TLightScriptedOutcome.Thinker then
+    if LOutcome = TLightScriptedOutcome.Thinker then
     begin
-      light := TZoneRoutines.Z_Malloc(sizeof(light_t), PU_LEVSPEC, nil);
-      light._type := _type;
-      light.sector := @TSetupBaseRoutines.sectors[secNum];
-      light.value1 := state.Value1;
-      light.value2 := state.Value2;
-      light.tics1 := state.Tics1;
-      light.tics2 := state.Tics2;
-      light.count := state.Count;
-      TTickRoutines.P_AddThinker(@light.thinker);
-      light.thinker._function.acp1 := @TH_Light;
+      LLight := TZoneRoutines.Z_Malloc(sizeof(light_t), PU_LEVSPEC, nil);
+      LLight._type := AType;
+      LLight.sector := @TSetupBaseRoutines.sectors[LSecNum];
+      LLight.value1 := LState.Value1;
+      LLight.value2 := LState.Value2;
+      LLight.tics1 := LState.Tics1;
+      LLight.tics2 := LState.Tics2;
+      LLight.count := LState.Count;
+      TTickRoutines.P_AddThinker(@LLight.thinker);
+      LLight.thinker._function.acp1 := @TH_Light;
     end;
   end;
 end;
@@ -241,9 +241,9 @@ end;
 // TH_Phase
 //
 //==============================================================================
-class procedure TUdmfLightRoutines.TH_Phase(phase: Pphase_t);
+class procedure TUdmfLightRoutines.TH_Phase(APhase: Pphase_t);
 begin
-  TLightPhase.Tick(phase.index, phase.base, phase.sector.lightlevel);
+  TLightPhase.Tick(APhase.index, APhase.base, APhase.sector.lightlevel);
 end;
 
 //==============================================================================
@@ -251,20 +251,20 @@ end;
 // P_SpawnPhasedLight
 //
 //==============================================================================
-class procedure TUdmfLightRoutines.P_SpawnPhasedLight(sector: Psector_t; base: integer; index: integer);
+class procedure TUdmfLightRoutines.P_SpawnPhasedLight(ASector: Psector_t; ABase: integer; AIndex: integer);
 var
-  phase: Pphase_t;
-  phaseindex: integer;
-  phasebase: integer;
+  LPhase: Pphase_t;
+  LPhaseindex: integer;
+  LPhasebase: integer;
 begin
-  phase := TZoneRoutines.Z_Malloc(SizeOf(phase_t), PU_LEVSPEC, nil);
-  TTickRoutines.P_AddThinker(@phase.thinker);
-  phase.sector := sector;
-  TLightPhase.Initialize(TEngineLightSector.Wrap(sector), base, index, LightSequenceProfile,
-    phaseindex, phasebase);
-  phase.index := phaseindex;
-  phase.base := phasebase;
-  phase.thinker._function.acp1 := @TH_Phase;
+  LPhase := TZoneRoutines.Z_Malloc(SizeOf(phase_t), PU_LEVSPEC, nil);
+  TTickRoutines.P_AddThinker(@LPhase.thinker);
+  LPhase.sector := ASector;
+  TLightPhase.Initialize(TEngineLightSector.Wrap(ASector), ABase, AIndex, LightSequenceProfile,
+    LPhaseindex, LPhasebase);
+  LPhase.index := LPhaseindex;
+  LPhase.base := LPhasebase;
+  LPhase.thinker._function.acp1 := @TH_Phase;
 end;
 
 //==============================================================================
@@ -272,9 +272,9 @@ end;
 // P_SpawnLightSequence
 //
 //==============================================================================
-class procedure TUdmfLightRoutines.P_SpawnLightSequence(sector: Psector_t; indexStep: integer);
+class procedure TUdmfLightRoutines.P_SpawnLightSequence(ASector: Psector_t; AIndexStep: integer);
 begin
-  TLightSequence.Spawn(TEngineLightSector.Wrap(sector), indexStep, LightSequenceProfile,
+  TLightSequence.Spawn(TEngineLightSector.Wrap(ASector), AIndexStep, LightSequenceProfile,
     LightPhaseSpawner);
 end;
 

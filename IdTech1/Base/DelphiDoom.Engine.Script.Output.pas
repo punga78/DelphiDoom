@@ -6,8 +6,9 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
 unit DelphiDoom.Engine.Script.Output;
+
+{$I Doom32.inc}
 
 interface
 
@@ -42,6 +43,7 @@ implementation
 
 uses
   d_delphi,
+  DelphiDoom.Text.FileWriter,
   i_io,
   i_system;
 
@@ -49,20 +51,20 @@ uses
 
 procedure TEngineScriptOutput.WriteText(const AText: string);
 begin
-  TDelphiRoutines.printf(AText);
+  TConsolePrinter.Printf(AText);
 end;
 
 procedure TEngineScriptOutput.WriteDebug(const AText: string);
 begin
-  if TIoRoutines.debugfile <> nil then
-    TDelphiRoutines.fprintf(TIoRoutines.debugfile, AText);
+  if Assigned(TIoRoutines.debugfile) then
+    TTextFileWriter.Fprintf(TIoRoutines.debugfile, AText);
 end;
 
 function TEngineScriptOutput.FormatText(const AFormat: string;
   const AArguments: array of const): string;
 begin
   try
-    TDelphiRoutines.sprintf(Result, AFormat, AArguments);
+    TTextFormatter.Sprintf(Result, AFormat, AArguments);
   except
     I_Warning('Script Runtime Error: Invalid Format Parameters (%s)'#13#10, [AFormat]);
     Result := AFormat;

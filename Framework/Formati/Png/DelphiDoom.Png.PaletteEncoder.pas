@@ -24,6 +24,9 @@ type
     class procedure AppendChunk(var AFile: TBytes; const AType: AnsiString; const AData: TBytes); static;
     class procedure PutLong(var ABytes: TBytes; AOffset: Integer; AValue: Cardinal); static;
   public
+    /// <summary>
+    ///   Creates the encoder over a zlib client, which is not owned; raises EArgumentNilException if it is nil.
+    /// </summary>
     /// <param name="AZlib">The compressor; not owned</param>
     constructor Create(AZlib: TZlibClient);
     /// <summary>

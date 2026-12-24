@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Sound.Format.Svx;
 
+{$I DelphiDoom.Sound.inc}
+
 interface
 
 uses
@@ -21,6 +23,12 @@ type
   ///   only what the size of the BODY chunk says
   /// </summary>
   TSvxFormat = class(TInterfacedObject, ISoundFormat)
+    strict private
+      // Chunk names as read by the byte reader (four characters, most significant first)
+      class var
+        FMarkerForm, FMarkerSvx8, FMarkerSv16, FMarkerVhdr, FMarkerBody, FMarkerCopyright, FMarkerName,
+        FMarkerAuth, FMarkerAnno, FMarkerChan: Cardinal;
+      class constructor Create;
   public
     /// <summary>
     ///   Decodes a IFF 8SVX or 16SV file into samples; SNDFILE_ERR_UNRECOGNISED_FORMAT, with no samples, when ASource is not of this format
@@ -42,9 +50,19 @@ const
   // Size of the buffer libsndfile keeps the name of the file in
   MAX_NAME_LENGTH = 255;
 
-var
-  MARKER_FORM, MARKER_SVX8, MARKER_SV16, MARKER_VHDR, MARKER_BODY, MARKER_COPYRIGHT,
-  MARKER_NAME, MARKER_AUTH, MARKER_ANNO, MARKER_CHAN: Cardinal;
+class constructor TSvxFormat.Create;
+begin
+  FMarkerForm := TSoundByteReader.MarkerOf('FORM');
+  FMarkerSvx8 := TSoundByteReader.MarkerOf('8SVX');
+  FMarkerSv16 := TSoundByteReader.MarkerOf('16SV');
+  FMarkerVhdr := TSoundByteReader.MarkerOf('VHDR');
+  FMarkerBody := TSoundByteReader.MarkerOf('BODY');
+  FMarkerCopyright := TSoundByteReader.MarkerOf('{c} ');
+  FMarkerName := TSoundByteReader.MarkerOf('NAME');
+  FMarkerAuth := TSoundByteReader.MarkerOf('AUTH');
+  FMarkerAnno := TSoundByteReader.MarkerOf('ANNO');
+  FMarkerChan := TSoundByteReader.MarkerOf('CHAN');
+end;
 
 { TSvxFormat }
 
@@ -70,11 +88,11 @@ begin
   // What libsndfile looks for to pick this format
   if LFileLength < 12 then
     Exit(SNDFILE_ERR_UNRECOGNISED_FORMAT);
-  if LReader.ReadMarker <> MARKER_FORM then
+  if LReader.ReadMarker <> FMarkerForm then
     Exit(SNDFILE_ERR_UNRECOGNISED_FORMAT);
   LReader.Position := 8;
   LMarker := LReader.ReadMarker;
-  if (LMarker <> MARKER_SVX8) and (LMarker <> MARKER_SV16) then
+  if (LMarker <> FMarkerSvx8) and (LMarker <> FMarkerSv16) then
     Exit(SNDFILE_ERR_UNRECOGNISED_FORMAT);
   LReader.Position := 0;
 
@@ -95,7 +113,7 @@ begin
     LMarker := LReader.ReadMarker;
     LChunkSize := LReader.ReadUInt32;
 
-    if LMarker = MARKER_FORM then
+    if LMarker = FMarkerForm then
     begin
       if LStage <> 0 then
         Exit(SNDFILE_ERR_MALFORMED_FILE);
@@ -103,7 +121,7 @@ begin
       LFileType := LReader.ReadMarker;
       LStage := LStage or HAVE_SVX;
     end
-    else if LMarker = MARKER_VHDR then
+    else if LMarker = FMarkerVhdr then
     begin
       if (LStage and (HAVE_FORM or HAVE_SVX)) = 0 then
         Exit(SNDFILE_ERR_MALFORMED_FILE);
@@ -113,19 +131,19 @@ begin
       LReader.ReadByte;                  // octave
       LCompression := LReader.ReadByte;
       LReader.ReadUInt32;                // volume
-      if LFileType = MARKER_SVX8 then
+      if LFileType = FMarkerSvx8 then
       begin
         LCodec := SNDFILE_FORMAT_PCM_S8;
         LByteWidth := 1;
       end
-      else if LFileType = MARKER_SV16 then
+      else if LFileType = FMarkerSv16 then
       begin
         LCodec := SNDFILE_FORMAT_PCM_16;
         LByteWidth := 2;
       end;
       LStage := LStage or HAVE_VHDR;
     end
-    else if LMarker = MARKER_BODY then
+    else if LMarker = FMarkerBody then
     begin
       if (LStage and HAVE_VHDR) = 0 then
         Exit(SNDFILE_ERR_MALFORMED_FILE);
@@ -136,7 +154,7 @@ begin
       LStage := LStage or HAVE_BODY;
       LReader.Skip(LDataLength);
     end
-    else if LMarker = MARKER_NAME then
+    else if LMarker = FMarkerName then
     begin
       if (LStage and HAVE_SVX) = 0 then
         Exit(SNDFILE_ERR_MALFORMED_FILE);
@@ -149,7 +167,7 @@ begin
       end;
       LReader.Skip(LChunkSize);
     end
-    else if LMarker = MARKER_CHAN then
+    else if LMarker = FMarkerChan then
     begin
       if (LStage and HAVE_SVX) = 0 then
         Exit(SNDFILE_ERR_MALFORMED_FILE);
@@ -159,7 +177,7 @@ begin
       // The count carries over from one CHAN chunk to the next
       LReader.Skip(Integer(LChunkSize) - LByteCount);
     end
-    else if (LMarker = MARKER_ANNO) or (LMarker = MARKER_AUTH) or (LMarker = MARKER_COPYRIGHT) then
+    else if (LMarker = FMarkerAnno) or (LMarker = FMarkerAuth) or (LMarker = FMarkerCopyright) then
     begin
       if (LStage and HAVE_SVX) = 0 then
         Exit(SNDFILE_ERR_MALFORMED_FILE);
@@ -208,17 +226,5 @@ begin
   Result := TSoundPcmReader.Read(ASource, LLayout, LDataOffset, LDataLength,
     LFileLength, True, ASamples);
 end;
-
-initialization
-  MARKER_FORM := TSoundByteReader.MarkerOf('FORM');
-  MARKER_SVX8 := TSoundByteReader.MarkerOf('8SVX');
-  MARKER_SV16 := TSoundByteReader.MarkerOf('16SV');
-  MARKER_VHDR := TSoundByteReader.MarkerOf('VHDR');
-  MARKER_BODY := TSoundByteReader.MarkerOf('BODY');
-  MARKER_COPYRIGHT := TSoundByteReader.MarkerOf('{c} ');
-  MARKER_NAME := TSoundByteReader.MarkerOf('NAME');
-  MARKER_AUTH := TSoundByteReader.MarkerOf('AUTH');
-  MARKER_ANNO := TSoundByteReader.MarkerOf('ANNO');
-  MARKER_CHAN := TSoundByteReader.MarkerOf('CHAN');
 
 end.

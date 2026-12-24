@@ -95,10 +95,8 @@ begin
   FTableKeeper := LTable;
   LTable.RegisterExternalShaders;
   FPoly := LTable.FindShader('textures/test/poly', LIGHTMAP_NONE);
-  // the shader of the model now, as R_LoadMD3 does: a shader made while the scene is sorted moves the sorted index of
-  // the ones after it, and the drawSurfs already in the list would point at another shader (the C fixes them with
-  // FixRenderCommandList, this library does not)
-  LTable.FindShader('textures/test/surf', LIGHTMAP_NONE);
+  // the shader of the model is found by the front end during the scene, after the polygon is in the list: the
+  // renderer fixes the sorted index of its drawSurf (FixRenderCommandList, TTestQ3ShaderSort)
   FStream := TMemoryStream.Create;
   FRecorder := TGlCallRecorder.Create(FStream);
   LIdentity :=

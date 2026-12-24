@@ -75,6 +75,15 @@ begin
   Assert.IsTrue((FCVars.Find('r_picmip').Flags and Q3_CVAR_LATCH) <> 0);
   Assert.IsTrue((FCVars.Find('r_intensity').Flags and Q3_CVAR_LATCH) <> 0, 'r_intensity e'' CVAR_LATCH');
   Assert.IsTrue((FCVars.Find('r_gamma').Flags and Q3_CVAR_ARCHIVE) <> 0);
+  Assert.IsFalse(LStartup.FlaresOf().Enabled, 'r_flares 0');
+  Assert.AreEqual(Single(40), LStartup.FlaresOf().Size);
+  Assert.AreEqual(Single(7), LStartup.FlaresOf().Fade);
+  Assert.IsTrue((FCVars.Find('r_flares').Flags and Q3_CVAR_ARCHIVE) <> 0);
+  Assert.IsTrue((FCVars.Find('r_flareSize').Flags and Q3_CVAR_CHEAT) <> 0);
+  Assert.IsTrue((FCVars.Find('r_flareFade').Flags and Q3_CVAR_CHEAT) <> 0);
+  // read at every frame
+  FCVars.Set2('r_flares', '1', True);
+  Assert.IsTrue(LStartup.FlaresOf().Enabled);
   Assert.AreEqual('', FPrinted.Texts.Text);
 end;
 

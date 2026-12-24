@@ -1,10 +1,10 @@
-    cfrac2 := frac and (FRACUNIT - 1);
-    factor1 := FRACUNIT - 1 - cfrac2;
-    spot := (Cardinal(frac) shr FRACBITS) and and_mask;
-    c1 := TRendererColumnDrawers.dc_source32[spot];
-    c2 := TRendererColumnDrawers.dc_source32[spot + 1];
+    LCfrac2 := LFrac and (FRACUNIT - 1);
+    LFactor1 := FRACUNIT - 1 - LCfrac2;
+    LSpot := (Cardinal(LFrac) shr FRACBITS) and LAnd_mask;
+    LC1 := TRendererColumnDrawers.dc_source32[LSpot];
+    LC2 := TRendererColumnDrawers.dc_source32[LSpot + 1];
     {$I ..\Base\R_ColorAverage.inc}
-    destl^ := r + g shl 8 + b;
+    LDestl^ := LR + LG shl 8 + LB;
 
-    destl := PCardinal(NativeInt(destl) + swidth);
-    inc(frac, fracstep);
+    LDestl := PCardinal(NativeInt(LDestl) + LSwidth);
+    inc(LFrac, LFracstep);

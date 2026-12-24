@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit r_flat8;
+
+{$I Doom32.inc}
 
 interface
 
@@ -39,7 +39,7 @@ uses
   r_flatinfo;
 
 type
-  flatrenderinfo8_t = record
+  flatrenderinfo8_t = record // stile-ok: S06 nome storico
     ds_source: PByteArray;
     ds_colormap: PByteArray;
     ds_y, ds_x1, ds_x2: integer;
@@ -80,7 +80,7 @@ type
   ///   The drawing routines of this unit as static methods with the text and the names of the old procedures. They
   ///   stay in the unit of the registers they read: a routine in another unit is compiled worse (Tools\Verifica\247)
   /// </summary>
-  TRendererFlat8Drawers = class sealed
+  TRendererFlat8Drawers = class sealed // stile-ok: S05 i record storici della cache stanno accanto ai disegnatori che li leggono
   public
     /// <summary>
     ///   Draws one floor or ceiling span in the 8 bit screen at low resolution, for the worker threads of the span
@@ -91,20 +91,20 @@ type
     class procedure R_DrawSpanLowMT(const AFi: pointer); static;
     /// <summary>
     ///   Draws one floor or ceiling span in the 8 bit screen at medium resolution for the worker threads of the span
-    ///   cache. The parameters come from the flatrenderinfo8_t record pointed to by fi; it copies the registers
+    ///   cache. The parameters come from the flatrenderinfo8_t record pointed to by AFi; it copies the registers
     ///   locally and runs the shared span loop from the include file without the ripple effect.
     /// </summary>
-    class procedure R_DrawSpanMediumMT(const fi: pointer); static;
+    class procedure R_DrawSpanMediumMT(const AFi: pointer); static;
     /// <summary>
     ///   Same as R_DrawSpanMediumMT but also applies the ripple (water) distortion table ds_ripple stored in the
-    ///   flatrenderinfo8_t record pointed to by fi when reading the flat.
+    ///   flatrenderinfo8_t record pointed to by AFi when reading the flat.
     /// </summary>
-    class procedure R_DrawSpanMedium_RippleMT(const fi: pointer); static;
+    class procedure R_DrawSpanMedium_RippleMT(const AFi: pointer); static;
   end;
 
 type
   Pflatthreadparams8_t = ^flatthreadparams8_t;
-  flatthreadparams8_t = record
+  flatthreadparams8_t = record // stile-ok: S06 nome storico
     start, stop: integer;
     next: Pflatthreadparams8_t;
   end;
@@ -122,6 +122,7 @@ type
     class procedure R_GrowFlatsCache8; static;
     class function _flat_thread_worker8(AParms: Pflatthreadparams8_t): integer; stdcall; static;
     class function _flat3D_thread_worker8(AParms: Pflatthreadparams8_t): integer; stdcall; static;
+    class function R_FlatRowsWorker8(AParms: Pointer): integer; stdcall; static;
   public
     //==============================================================================
     //
@@ -158,6 +159,17 @@ type
     //==============================================================================
     /// <summary>Draws the cached 8 bit spans of the 3D floors with the worker threads.</summary>
     class procedure R_RenderMultiThreadFFloors8; static;
+    //==============================================================================
+    //
+    // R_RenderRowsParallelFlats8
+    //
+    //==============================================================================
+    /// <summary>
+    ///   Draws the cached 8 bit spans with AThreadCount threads of MT_Iterate and empties the cache (issue #269):
+    ///   a thread draws the spans of the rows y mod AThreadCount = its index, in the order of the cache, so a
+    ///   pixel that two planes share gets them in the order R_DrawPlanes stored them, as in the single thread frame
+    /// </summary>
+    class procedure R_RenderRowsParallelFlats8(const AThreadCount: integer); static;
   end;
 
 implementation
@@ -166,6 +178,7 @@ uses
   i_system,
   i_threads,
   mt_utils,
+  DelphiDoom.Threading.Types,
   r_draw,
   r_main,
   r_span,
@@ -978,7 +991,7 @@ begin
     end;
   end;
 
-  if TRendererRipple.ds_ripple <> nil then
+  if Assigned(TRendererRipple.ds_ripple) then
   begin
     LRpl := TRendererRipple.ds_ripple;
 
@@ -1095,42 +1108,42 @@ end;
 // Draws the actual span (Medium resolution).
 //
 //==============================================================================
-class procedure TRendererFlat8Drawers.R_DrawSpanMediumMT(const fi: pointer);
+class procedure TRendererFlat8Drawers.R_DrawSpanMediumMT(const AFi: pointer);
 var
-  ds_source: PByteArray;
-  ds_colormap: PByteArray;
-  ds_y, ds_x1, ds_x2: integer;
-  ds_xfrac: fixed_t;
-  ds_yfrac: fixed_t;
-  ds_xstep: fixed_t;
-  ds_ystep: fixed_t;
-  ds_scale: dsscale_t;
-  ds_size: integer;
-  xfrac: fixed_t;
-  yfrac: fixed_t;
-  xstep: fixed_t;
-  ystep: fixed_t;
-  dest: PByte;
-  count: integer;
-  i: integer;
-  spot: integer;
+  ds_source: PByteArray; // stile-ok: S09 the name of the span register: the .inc shared with the single-thread drawer reads it
+  ds_colormap: PByteArray; // stile-ok: S09 the name of the span register: the .inc shared with the single-thread drawer reads it
+  ds_y, ds_x1, ds_x2: integer; // stile-ok: S09 the name of the span register: the .inc shared with the single-thread drawer reads it
+  ds_xfrac: fixed_t; // stile-ok: S09 the name of the span register: the .inc shared with the single-thread drawer reads it
+  ds_yfrac: fixed_t; // stile-ok: S09 the name of the span register: the .inc shared with the single-thread drawer reads it
+  ds_xstep: fixed_t; // stile-ok: S09 the name of the span register: the .inc shared with the single-thread drawer reads it
+  ds_ystep: fixed_t; // stile-ok: S09 the name of the span register: the .inc shared with the single-thread drawer reads it
+  ds_scale: dsscale_t; // stile-ok: S09 the name of the span register: the .inc shared with the single-thread drawer reads it
+  ds_size: integer; // stile-ok: S09 the name of the span register: the .inc shared with the single-thread drawer reads it
+  LXfrac: fixed_t;
+  LYfrac: fixed_t;
+  LXstep: fixed_t;
+  LYstep: fixed_t;
+  LDest: PByte;
+  LCount: integer;
+  LI: integer;
+  LSpot: integer;
 begin
-  ds_source := Pflatrenderinfo8_t(fi).ds_source;
-  ds_colormap := Pflatrenderinfo8_t(fi).ds_colormap;
-  ds_y := Pflatrenderinfo8_t(fi).ds_y;
-  ds_x1 := Pflatrenderinfo8_t(fi).ds_x1;
-  ds_x2 := Pflatrenderinfo8_t(fi).ds_x2;
-  ds_xfrac := Pflatrenderinfo8_t(fi).ds_xfrac;
-  ds_yfrac := Pflatrenderinfo8_t(fi).ds_yfrac;
-  ds_xstep := Pflatrenderinfo8_t(fi).ds_xstep;
-  ds_ystep := Pflatrenderinfo8_t(fi).ds_ystep;
-  ds_scale := Pflatrenderinfo8_t(fi).ds_scale;
-  ds_size := Pflatrenderinfo8_t(fi).ds_size;
+  ds_source := Pflatrenderinfo8_t(AFi).ds_source;
+  ds_colormap := Pflatrenderinfo8_t(AFi).ds_colormap;
+  ds_y := Pflatrenderinfo8_t(AFi).ds_y;
+  ds_x1 := Pflatrenderinfo8_t(AFi).ds_x1;
+  ds_x2 := Pflatrenderinfo8_t(AFi).ds_x2;
+  ds_xfrac := Pflatrenderinfo8_t(AFi).ds_xfrac;
+  ds_yfrac := Pflatrenderinfo8_t(AFi).ds_yfrac;
+  ds_xstep := Pflatrenderinfo8_t(AFi).ds_xstep;
+  ds_ystep := Pflatrenderinfo8_t(AFi).ds_ystep;
+  ds_scale := Pflatrenderinfo8_t(AFi).ds_scale;
+  ds_size := Pflatrenderinfo8_t(AFi).ds_size;
 
-  dest := @((TRendererDraw.ylookup[ds_y]^)[TRendererDraw.columnofs[ds_x1]]);
+  LDest := @((TRendererDraw.ylookup[ds_y]^)[TRendererDraw.columnofs[ds_x1]]);
 
   // We do not check for zero spans here?
-  count := ds_x2 - ds_x1;
+  LCount := ds_x2 - ds_x1;
   {$UNDEF RIPPLE}
   {$I R_DrawSpanMedium.inc}
 end;
@@ -1140,47 +1153,80 @@ end;
 // R_DrawSpanMedium_RippleMT
 //
 //==============================================================================
-class procedure TRendererFlat8Drawers.R_DrawSpanMedium_RippleMT(const fi: pointer);
+class procedure TRendererFlat8Drawers.R_DrawSpanMedium_RippleMT(const AFi: pointer);
 var
-  ds_source: PByteArray;
-  ds_colormap: PByteArray;
-  ds_y, ds_x1, ds_x2: integer;
-  ds_xfrac: fixed_t;
-  ds_yfrac: fixed_t;
-  ds_xstep: fixed_t;
-  ds_ystep: fixed_t;
-  ds_scale: dsscale_t;
-  ds_size: integer;
-  xfrac: fixed_t;
-  yfrac: fixed_t;
-  xstep: fixed_t;
-  ystep: fixed_t;
-  dest: PByte;
-  count: integer;
-  i: integer;
-  spot: integer;
-  rpl: PIntegerArray;
+  ds_source: PByteArray; // stile-ok: S09 the name of the span register: the .inc shared with the single-thread drawer reads it
+  ds_colormap: PByteArray; // stile-ok: S09 the name of the span register: the .inc shared with the single-thread drawer reads it
+  ds_y, ds_x1, ds_x2: integer; // stile-ok: S09 the name of the span register: the .inc shared with the single-thread drawer reads it
+  ds_xfrac: fixed_t; // stile-ok: S09 the name of the span register: the .inc shared with the single-thread drawer reads it
+  ds_yfrac: fixed_t; // stile-ok: S09 the name of the span register: the .inc shared with the single-thread drawer reads it
+  ds_xstep: fixed_t; // stile-ok: S09 the name of the span register: the .inc shared with the single-thread drawer reads it
+  ds_ystep: fixed_t; // stile-ok: S09 the name of the span register: the .inc shared with the single-thread drawer reads it
+  ds_scale: dsscale_t; // stile-ok: S09 the name of the span register: the .inc shared with the single-thread drawer reads it
+  ds_size: integer; // stile-ok: S09 the name of the span register: the .inc shared with the single-thread drawer reads it
+  LXfrac: fixed_t;
+  LYfrac: fixed_t;
+  LXstep: fixed_t;
+  LYstep: fixed_t;
+  LDest: PByte;
+  LCount: integer;
+  LI: integer;
+  LSpot: integer;
+  LRpl: PIntegerArray;
 begin
-  ds_source := Pflatrenderinfo8_t(fi).ds_source;
-  ds_colormap := Pflatrenderinfo8_t(fi).ds_colormap;
-  ds_y := Pflatrenderinfo8_t(fi).ds_y;
-  ds_x1 := Pflatrenderinfo8_t(fi).ds_x1;
-  ds_x2 := Pflatrenderinfo8_t(fi).ds_x2;
-  ds_xfrac := Pflatrenderinfo8_t(fi).ds_xfrac;
-  ds_yfrac := Pflatrenderinfo8_t(fi).ds_yfrac;
-  ds_xstep := Pflatrenderinfo8_t(fi).ds_xstep;
-  ds_ystep := Pflatrenderinfo8_t(fi).ds_ystep;
-  rpl := Pflatrenderinfo8_t(fi).ds_ripple;
-  ds_scale := Pflatrenderinfo8_t(fi).ds_scale;
-  ds_size := Pflatrenderinfo8_t(fi).ds_size;
+  ds_source := Pflatrenderinfo8_t(AFi).ds_source;
+  ds_colormap := Pflatrenderinfo8_t(AFi).ds_colormap;
+  ds_y := Pflatrenderinfo8_t(AFi).ds_y;
+  ds_x1 := Pflatrenderinfo8_t(AFi).ds_x1;
+  ds_x2 := Pflatrenderinfo8_t(AFi).ds_x2;
+  ds_xfrac := Pflatrenderinfo8_t(AFi).ds_xfrac;
+  ds_yfrac := Pflatrenderinfo8_t(AFi).ds_yfrac;
+  ds_xstep := Pflatrenderinfo8_t(AFi).ds_xstep;
+  ds_ystep := Pflatrenderinfo8_t(AFi).ds_ystep;
+  LRpl := Pflatrenderinfo8_t(AFi).ds_ripple;
+  ds_scale := Pflatrenderinfo8_t(AFi).ds_scale;
+  ds_size := Pflatrenderinfo8_t(AFi).ds_size;
 
-  dest := @((TRendererDraw.ylookup[ds_y]^)[TRendererDraw.columnofs[ds_x1]]);
+  LDest := @((TRendererDraw.ylookup[ds_y]^)[TRendererDraw.columnofs[ds_x1]]);
 
   // We do not check for zero spans here?
-  count := ds_x2 - ds_x1;
+  LCount := ds_x2 - ds_x1;
 
   {$DEFINE RIPPLE}
   {$I R_DrawSpanMedium.inc}
 end;
 
+//==============================================================================
+//
+// R_FlatRowsWorker8
+//
+//==============================================================================
+class function TRendererFlats8.R_FlatRowsWorker8(AParms: Pointer): integer; stdcall;
+var
+  LIterator: PWorkerIterator;
+  LItem: Pflatrenderinfo8_t;
+  LIndex: integer;
+begin
+  LIterator := PWorkerIterator(AParms);
+  for LIndex := 0 to TRendererFlats8Data.flatcachesize8 - 1 do
+  begin
+    LItem := @TRendererFlats8Data.flatcache8[LIndex];
+    if LItem.ds_y mod LIterator.Count = LIterator.Index then
+      LItem.func(LItem);
+  end;
+  Result := 0;
+end;
+
+//==============================================================================
+//
+// R_RenderRowsParallelFlats8
+//
+//==============================================================================
+class procedure TRendererFlats8.R_RenderRowsParallelFlats8(const AThreadCount: integer);
+begin
+  if TRendererFlats8Data.flatcachesize8 = 0 then
+    exit;
+  TWorkerRoutines.MT_Iterate(@R_FlatRowsWorker8, nil, AThreadCount);
+  TRendererFlats8Data.flatcachesize8 := 0;
+end;
 end.

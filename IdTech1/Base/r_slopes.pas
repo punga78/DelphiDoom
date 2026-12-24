@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit r_slopes;
+
+{$I Doom32.inc}
 
 interface
 
@@ -68,7 +68,7 @@ type
     ///   walk. It creates a drawseg for the current line, sets the wall scale, texture and height values for the
     ///   range and marks the line as mapped for the automap; it does nothing if no drawseg is available.
     /// </summary>
-    class procedure R_StoreSlopeRange(const start: integer; const stop: integer); static;
+    class procedure R_StoreSlopeRange(const AStart: integer; const AStop: integer); static;
     //==============================================================================
     //
     // R_VisSlopesFromSubsector
@@ -78,7 +78,7 @@ type
     ///   Sets floorslope and ceilingslope for the subsector ssector: the vis slope of its sector if the sector has a
     ///   sloped floor or ceiling (render flags), otherwise nil. Called by the BSP code when a subsector is drawn.
     /// </summary>
-    class procedure R_VisSlopesFromSubsector(const ssector: Psubsector_t); static;
+    class procedure R_VisSlopesFromSubsector(const ASsector: Psubsector_t); static;
     //==============================================================================
     //
     // R_DoDrawSlope
@@ -89,7 +89,7 @@ type
     ///   plane drawer if none), picks the flat, light level and fog table, sets the span registers and draws each
     ///   column range as sloped spans.
     /// </summary>
-    class procedure R_DoDrawSlope(const pl: Pvisplane_t); static;
+    class procedure R_DoDrawSlope(const APl: Pvisplane_t); static;
     //==============================================================================
     //
     // R_DrawSlopeMedium
@@ -191,14 +191,14 @@ type
       sspoints: sspoint_tArray;
   public
     class function R_NewVisSlope: Pvisslope_t; static;
-    class function R_FindExistingVisSlope(const sectorID: Integer; const virtualfloor: Boolean): Pvisslope_t; static;
-    class function R_FindVisSlope(const sectorID: Integer; const virtualfloor: Boolean): Pvisslope_t; static;
-    class procedure R_MapSlopePerPixelLight(const y: integer; const x1, x2: integer); static;
-    class procedure R_MapSlope(const y: integer; const x1, x2: integer); static;
-    class procedure R_MapSlopeAngle(const y: integer; const x1, x2: integer); static;
-    class procedure R_SlopesCalcSSPoint(const wx, wy, wz: fixed_t; var x, y, z: Double); static;
-    class function R_VisSlopeFromSubsector(const ssector: Psubsector_t;
-      const virtualfloor: boolean): Pvisslope_t; static;
+    class function R_FindExistingVisSlope(const ASectorID: Integer; const AVirtualfloor: Boolean): Pvisslope_t; static;
+    class function R_FindVisSlope(const ASectorID: Integer; const AVirtualfloor: Boolean): Pvisslope_t; static;
+    class procedure R_MapSlopePerPixelLight(const AY: integer; const AX1, AX2: integer); static;
+    class procedure R_MapSlope(const AY: integer; const AX1, AX2: integer); static;
+    class procedure R_MapSlopeAngle(const AY: integer; const AX1, AX2: integer); static;
+    class procedure R_SlopesCalcSSPoint(const AWx, AWy, AWz: fixed_t; var AX, AY, AZ: Double); static;
+    class function R_VisSlopeFromSubsector(const ASsector: Psubsector_t;
+      const AVirtualfloor: boolean): Pvisslope_t; static;
   end;
 
 //==============================================================================
@@ -209,18 +209,18 @@ type
 //==============================================================================
 class procedure TRendererSlopes.R_DrawSlopeMedium;
 var
-  xfrac: fixed_t;
-  yfrac: fixed_t;
-  xstep: fixed_t;
-  ystep: fixed_t;
-  dest: PByte;
-  count: integer;
-  i: integer;
-  spot: integer;
+  LXfrac: fixed_t;
+  LYfrac: fixed_t;
+  LXstep: fixed_t;
+  LYstep: fixed_t;
+  LDest: PByte;
+  LCount: integer;
+  LI: integer;
+  LSpot: integer;
 begin
-  dest := @((TRendererDraw.ylookup[TRendererSpanDrawers.ds_y]^)[TRendererDraw.columnofs[TRendererSpanDrawers.ds_x1]]);
+  LDest := @((TRendererDraw.ylookup[TRendererSpanDrawers.ds_y]^)[TRendererDraw.columnofs[TRendererSpanDrawers.ds_x1]]);
 
-  count := TRendererSpanDrawers.ds_x2 - TRendererSpanDrawers.ds_x1;
+  LCount := TRendererSpanDrawers.ds_x2 - TRendererSpanDrawers.ds_x1;
 
   {$UNDEF RIPPLE}
   {$I R_DrawSlopeMedium.inc}
@@ -233,21 +233,21 @@ end;
 //==============================================================================
 class procedure TRendererSlopes.R_DrawSlopeMedium_Ripple;
 var
-  xfrac: fixed_t;
-  yfrac: fixed_t;
-  xstep: fixed_t;
-  ystep: fixed_t;
-  dest: PByte;
-  count: integer;
-  i: integer;
-  spot: integer;
-  rpl: PIntegerArray;
+  LXfrac: fixed_t;
+  LYfrac: fixed_t;
+  LXstep: fixed_t;
+  LYstep: fixed_t;
+  LDest: PByte;
+  LCount: integer;
+  LI: integer;
+  LSpot: integer;
+  LRpl: PIntegerArray;
 begin
-  dest := @((TRendererDraw.ylookup[TRendererSpanDrawers.ds_y]^)[TRendererDraw.columnofs[TRendererSpanDrawers.ds_x1]]);
+  LDest := @((TRendererDraw.ylookup[TRendererSpanDrawers.ds_y]^)[TRendererDraw.columnofs[TRendererSpanDrawers.ds_x1]]);
 
-  count := TRendererSpanDrawers.ds_x2 - TRendererSpanDrawers.ds_x1;
+  LCount := TRendererSpanDrawers.ds_x2 - TRendererSpanDrawers.ds_x1;
 
-  rpl := TRendererRipple.ds_ripple;
+  LRpl := TRendererRipple.ds_ripple;
 
   {$DEFINE RIPPLE}
   {$I R_DrawSlopeMedium.inc}
@@ -302,14 +302,14 @@ end;
 //==============================================================================
 class procedure TRendererSlopes.R_ClearVisSlopes;
 var
-  i: integer;
+  LI: integer;
 begin
-  for i := 0 to maxvisslope do
+  for LI := 0 to maxvisslope do
   begin
-    TZoneRoutines.Z_Free(visslopes[i].screenleft);
-    TZoneRoutines.Z_Free(visslopes[i].screenright);
-    TZoneRoutines.Z_Free(visslopes[i].ds_zleft);
-    TZoneRoutines.Z_Free(visslopes[i].ds_zright);
+    TZoneRoutines.Z_Free(visslopes[LI].screenleft);
+    TZoneRoutines.Z_Free(visslopes[LI].screenright);
+    TZoneRoutines.Z_Free(visslopes[LI].ds_zleft);
+    TZoneRoutines.Z_Free(visslopes[LI].ds_zright);
   end;
   maxvisslope := -1;
 end;
@@ -319,26 +319,26 @@ end;
 // R_FindExistingVisSlope
 //
 //==============================================================================
-class function TRendererSlopesLocal.R_FindExistingVisSlope(const sectorID: Integer; const virtualfloor: Boolean): Pvisslope_t;
+class function TRendererSlopesLocal.R_FindExistingVisSlope(const ASectorID: Integer; const AVirtualfloor: Boolean): Pvisslope_t;
 var
-  sec: Psector_t;
+  LSec: Psector_t;
 begin
-  sec := @TSetupBaseRoutines.sectors[sectorID];
-  if virtualfloor then
+  LSec := @TSetupBaseRoutines.sectors[ASectorID];
+  if AVirtualfloor then
   begin
-    if (sec.floorvisslope >= 0) and (sec.floorvisslope < TRendererSlopes.lastvisslope) then
-      if (TRendererSlopes.visslopes[sec.floorvisslope].sectorID = sectorID) and TRendererSlopes.visslopes[sec.floorvisslope].virtualfloor then
+    if (LSec.floorvisslope >= 0) and (LSec.floorvisslope < TRendererSlopes.lastvisslope) then
+      if (TRendererSlopes.visslopes[LSec.floorvisslope].sectorID = ASectorID) and TRendererSlopes.visslopes[LSec.floorvisslope].virtualfloor then
       begin
-        Result := @TRendererSlopes.visslopes[sec.floorvisslope];
+        Result := @TRendererSlopes.visslopes[LSec.floorvisslope];
         Exit;
       end;
   end
   else
   begin
-    if (sec.ceilingvisslope >= 0) and (sec.ceilingvisslope < TRendererSlopes.lastvisslope) then
-      if (TRendererSlopes.visslopes[sec.ceilingvisslope].sectorID = sectorID) and not TRendererSlopes.visslopes[sec.ceilingvisslope].virtualfloor then
+    if (LSec.ceilingvisslope >= 0) and (LSec.ceilingvisslope < TRendererSlopes.lastvisslope) then
+      if (TRendererSlopes.visslopes[LSec.ceilingvisslope].sectorID = ASectorID) and not TRendererSlopes.visslopes[LSec.ceilingvisslope].virtualfloor then
       begin
-        Result := @TRendererSlopes.visslopes[sec.ceilingvisslope];
+        Result := @TRendererSlopes.visslopes[LSec.ceilingvisslope];
         Exit;
       end;
   end;
@@ -351,21 +351,21 @@ end;
 // R_FindVisSlope
 //
 //==============================================================================
-class function TRendererSlopesLocal.R_FindVisSlope(const sectorID: Integer; const virtualfloor: Boolean): Pvisslope_t;
+class function TRendererSlopesLocal.R_FindVisSlope(const ASectorID: Integer; const AVirtualfloor: Boolean): Pvisslope_t;
 begin
-  Result := R_FindExistingVisSlope(sectorID, virtualfloor);
+  Result := R_FindExistingVisSlope(ASectorID, AVirtualfloor);
 
-  if Result = nil then
+  if not Assigned(Result) then
   begin
     Result := R_NewVisSlope;
-    Result.sectorID := sectorID;
-    Result.virtualfloor := virtualfloor;
+    Result.sectorID := ASectorID;
+    Result.virtualfloor := AVirtualfloor;
 
     // JVAL: 20201225 - Save vislope information in sector structure
-    if virtualfloor then
-      TSetupBaseRoutines.sectors[sectorID].floorvisslope := TRendererSlopes.lastvisslope - 1
+    if AVirtualfloor then
+      TSetupBaseRoutines.sectors[ASectorID].floorvisslope := TRendererSlopes.lastvisslope - 1
     else
-      TSetupBaseRoutines.sectors[sectorID].ceilingvisslope := TRendererSlopes.lastvisslope - 1;
+      TSetupBaseRoutines.sectors[ASectorID].ceilingvisslope := TRendererSlopes.lastvisslope - 1;
   end;
 end;
 
@@ -376,63 +376,63 @@ end;
 //  Light calculated in every pixel
 //
 //==============================================================================
-class procedure TRendererSlopesLocal.R_MapSlopePerPixelLight(const y: integer; const x1, x2: integer);
+class procedure TRendererSlopesLocal.R_MapSlopePerPixelLight(const AY: integer; const AX1, AX2: integer);
 var
-  angle: angle_t;
-  distance: fixed_t;
-  yslopey: fixed_t;
-  len: fixed_t;
-  index: Cardinal;
-  ncolornum: integer;
-  x: integer;
-  Theta, rTheta: integer;
-  yidx: integer;
-  screenDX: integer;
-  zleft, zright: float;
-  inv_zleft, inv_zright: float;
-  xleft, xright: fixed_t;
+  LAngle: angle_t;
+  LDistance: fixed_t;
+  LYslopey: fixed_t;
+  LLen: fixed_t;
+  LIndex: Cardinal;
+  LNcolornum: integer;
+  LX: integer;
+  LTheta, LRTheta: integer;
+  LYidx: integer;
+  LScreenDX: integer;
+  LZleft, LZright: float;
+  LInv_zleft, LInv_zright: float;
+  LXleft, LXright: fixed_t;
 begin
-  if y >= TRendererDraw.viewheight then
+  if AY >= TRendererDraw.viewheight then
     exit;
 
-  if x2 - x1 < 0 then
+  if AX2 - AX1 < 0 then
     exit;
 
   if TRendererPlane.checkfake3dspanpresent then
-    if not TRendererFake3D.fake3dspanpresent[y] then
+    if not TRendererFake3D.fake3dspanpresent[AY] then
       Exit;
 
-  if y < visslope.miny then
-    yidx := visslope.miny
-  else if y > visslope.maxy then
-    yidx := visslope.maxy
+  if AY < visslope.miny then
+    LYidx := visslope.miny
+  else if AY > visslope.maxy then
+    LYidx := visslope.maxy
   else
-    yidx := y;
+    LYidx := AY;
 
-  zleft := visslope.ds_zleft[yidx];
-  zright := visslope.ds_zright[yidx];
+  LZleft := visslope.ds_zleft[LYidx];
+  LZright := visslope.ds_zright[LYidx];
 
-  xleft := visslope.screenleft[yidx];
-  xright := visslope.screenright[yidx];
+  LXleft := visslope.screenleft[LYidx];
+  LXright := visslope.screenright[LYidx];
 
-  screenDX := xright - xleft + 1;
+  LScreenDX := LXright - LXleft + 1;
 
-  zleft := zleft * screenDX;
+  LZleft := LZleft * LScreenDX;
 {$IFDEF CPUX86}
-  inv_zleft := 1.0 / zleft;
+  LInv_zleft := 1.0 / LZleft;
 {$ELSE}
-  inv_zleft := TRendererSlopesX87.SingleReciprocal(zleft);
+  LInv_zleft := TRendererSlopesX87.SingleReciprocal(LZleft);
 {$ENDIF}
-  zright := zright * screenDX;
+  LZright := LZright * LScreenDX;
 {$IFDEF CPUX86}
-  inv_zright := 1.0 / zright;
+  LInv_zright := 1.0 / LZright;
 {$ELSE}
-  inv_zright := TRendererSlopesX87.SingleReciprocal(zright);
+  LInv_zright := TRendererSlopesX87.SingleReciprocal(LZright);
 {$ENDIF}
 
-  TRendererSpanDrawers.ds_y := y;
+  TRendererSpanDrawers.ds_y := AY;
 
-  if TRendererMain.fixedcolormap <> nil then
+  if Assigned(TRendererMain.fixedcolormap) then
   begin
     TRendererSpanDrawers.ds_colormap := TRendererMain.fixedcolormap;
     if TRendererHires.videomode = vm32bit then
@@ -448,63 +448,63 @@ begin
   TRendererSpanRegisters.ds_ystep := 0;
 
   // JVAL: 20200430 - For slope lightmap
-  yslopey := TRendererPlane.slyslope[y];
+  LYslopey := TRendererPlane.slyslope[AY];
 
-  for x := x1 to x2 do
+  for LX := AX1 to AX2 do
   begin
-    if x = xleft then
+    if LX = LXleft then
 {$IFDEF CPUX86}
-      distance := Abs(Round(zleft / screenDX))
+      LDistance := Abs(Round(LZleft / LScreenDX))
 {$ELSE}
-      distance := Abs(TX87Double.RoundQuotient(zleft, screenDX))
+      LDistance := Abs(TX87Double.RoundQuotient(LZleft, LScreenDX))
 {$ENDIF}
-    else if x = xright then
+    else if LX = LXright then
 {$IFDEF CPUX86}
-      distance := Abs(Round(zright / screenDX))
+      LDistance := Abs(Round(LZright / LScreenDX))
 {$ELSE}
-      distance := Abs(TX87Double.RoundQuotient(zright, screenDX))
+      LDistance := Abs(TX87Double.RoundQuotient(LZright, LScreenDX))
 {$ENDIF}
     else
     begin
-      Theta := x - xleft;
-      rTheta := screenDX - Theta;
+      LTheta := LX - LXleft;
+      LRTheta := LScreenDX - LTheta;
 
 {$IFDEF CPUX86}
-      distance := Abs(Round(1.0 / (rTheta * inv_zleft + Theta * inv_zright)));
+      LDistance := Abs(Round(1.0 / (LRTheta * LInv_zleft + LTheta * LInv_zright)));
 {$ELSE}
-      distance := Abs(TRendererX87.SlopeInverseDistance(rTheta, Theta, inv_zleft, inv_zright));
+      LDistance := Abs(TRendererX87.SlopeInverseDistance(LRTheta, LTheta, LInv_zleft, LInv_zright));
 {$ENDIF}
     end;
 
-    len := TEngineFixedRoutines.FixedMul(distance, TRendererPlane.distscale[x]);
+    LLen := TEngineFixedRoutines.FixedMul(LDistance, TRendererPlane.distscale[LX]);
 
-    angle := (TRendererMain.viewangle + TRendererMain.xtoviewangle[x]) shr FRACBITS;
+    LAngle := (TRendererMain.viewangle + TRendererMain.xtoviewangle[LX]) shr FRACBITS;
 
-    TRendererSpanRegisters.ds_xfrac := TRendererMain.viewx + TEngineFixedRoutines.FixedMul(TEngineTableRoutines.fixedcosine[angle], len)
+    TRendererSpanRegisters.ds_xfrac := TRendererMain.viewx + TEngineFixedRoutines.FixedMul(TEngineTableRoutines.fixedcosine[LAngle], LLen)
 {$IFDEF DOOM_OR_STRIFE} + TRendererPlane.xoffs
 {$ENDIF}
 {$IFDEF HEXEN} + TRendererPlane.ds_xoffset
 {$ENDIF};
-    TRendererSpanRegisters.ds_yfrac := -TRendererMain.viewy - TEngineFixedRoutines.FixedMul(TEngineTableRoutines.fixedsine[angle], len)
+    TRendererSpanRegisters.ds_yfrac := -TRendererMain.viewy - TEngineFixedRoutines.FixedMul(TEngineTableRoutines.fixedsine[LAngle], LLen)
 {$IFDEF DOOM_OR_STRIFE} + TRendererPlane.yoffs
 {$ENDIF}
 {$IFDEF HEXEN} + TRendererPlane.ds_yoffset
 {$ENDIF};
 
-    if TRendererMain.fixedcolormap = nil then
+    if not Assigned(TRendererMain.fixedcolormap) then
     begin
-      index := TDelphiRoutines._SHR(distance, LIGHTZSHIFT);
+      LIndex := TDelphiRoutines._SHR(LDistance, LIGHTZSHIFT);
 
-      if index >= MAXLIGHTZ then
-        index := MAXLIGHTZ - 1;
+      if LIndex >= MAXLIGHTZ then
+        LIndex := MAXLIGHTZ - 1;
 
-      TRendererSpanDrawers.ds_colormap := TRendererPlane.planezlight[index];
+      TRendererSpanDrawers.ds_colormap := TRendererPlane.planezlight[LIndex];
       if TRendererHires.videomode = vm32bit then
       begin
         if not TRendererMain.forcecolormaps then
         begin
-          ncolornum := TRendererLightIndex.Clamp(TDelphiRoutines._SHR(distance, HLL_ZDISTANCESHIFT), HLL_MAXLIGHTZ);
-          TRendererSpan32Drawers.ds_lightlevel := TRendererMain.zlightlevels[TRendererSpan32Drawers.ds_llzindex, ncolornum];
+          LNcolornum := TRendererLightIndex.Clamp(TDelphiRoutines._SHR(LDistance, HLL_ZDISTANCESHIFT), HLL_MAXLIGHTZ);
+          TRendererSpan32Drawers.ds_lightlevel := TRendererMain.zlightlevels[TRendererSpan32Drawers.ds_llzindex, LNcolornum];
         end
         else
         begin
@@ -513,8 +513,8 @@ begin
       end;
     end;
 
-    TRendererSpanDrawers.ds_x1 := x;
-    TRendererSpanDrawers.ds_x2 := x;
+    TRendererSpanDrawers.ds_x1 := LX;
+    TRendererSpanDrawers.ds_x2 := LX;
 
     // high or low detail
     TRendererMain.slopefunc();
@@ -522,7 +522,7 @@ begin
     // JVAL: 20200430 - Cast lightmap to slopes
     if TRendererZBuffer.zbufferactive then
     begin
-      TRendererPlane.planeheight := TEngineFixedRoutines.FixedDivEx(distance, yslopey);
+      TRendererPlane.planeheight := TEngineFixedRoutines.FixedDivEx(LDistance, LYslopey);
       TRendererZBuffer.R_DrawSlopeToZBuffer;
     end;
 
@@ -537,68 +537,68 @@ end;
 //  Light calculated after SLOPESRECALCSTEP pixels and in start and stop pixels
 //
 //==============================================================================
-class procedure TRendererSlopesLocal.R_MapSlope(const y: integer; const x1, x2: integer);
+class procedure TRendererSlopesLocal.R_MapSlope(const AY: integer; const AX1, AX2: integer);
 var
-  angle: angle_t;
-  distance: fixed_t;
-  yslopey: fixed_t;
-  len: fixed_t;
-  index: Cardinal;
-  ncolornum: integer;
-  x: integer;
-  Theta, rTheta: integer;
-  yidx: integer;
-  screenDX: integer;
-  zleft, zright: float;
-  inv_zleft, inv_zright: float;
-  xleft, xright: fixed_t;
-  xfrac1: fixed_t;
-  xfrac2: fixed_t;
-  yfrac1: fixed_t;
-  yfrac2: fixed_t;
-  cnt: integer;
+  LAngle: angle_t;
+  LDistance: fixed_t;
+  LYslopey: fixed_t;
+  LLen: fixed_t;
+  LIndex: Cardinal;
+  LNcolornum: integer;
+  LX: integer;
+  LTheta, LRTheta: integer;
+  LYidx: integer;
+  LScreenDX: integer;
+  LZleft, LZright: float;
+  LInv_zleft, LInv_zright: float;
+  LXleft, LXright: fixed_t;
+  LXfrac1: fixed_t;
+  LXfrac2: fixed_t;
+  LYfrac1: fixed_t;
+  LYfrac2: fixed_t;
+  LCnt: integer;
 begin
-  if y >= TRendererDraw.viewheight then
+  if AY >= TRendererDraw.viewheight then
     exit;
 
-  if x2 - x1 < 0 then
+  if AX2 - AX1 < 0 then
     exit;
 
   if TRendererPlane.checkfake3dspanpresent then
-    if not TRendererFake3D.fake3dspanpresent[y] then
+    if not TRendererFake3D.fake3dspanpresent[AY] then
       Exit;
 
-  if y < visslope.miny then
-    yidx := visslope.miny
-  else if y > visslope.maxy then
-    yidx := visslope.maxy
+  if AY < visslope.miny then
+    LYidx := visslope.miny
+  else if AY > visslope.maxy then
+    LYidx := visslope.maxy
   else
-    yidx := y;
+    LYidx := AY;
 
-  zleft := visslope.ds_zleft[yidx];
-  zright := visslope.ds_zright[yidx];
+  LZleft := visslope.ds_zleft[LYidx];
+  LZright := visslope.ds_zright[LYidx];
 
-  xleft := visslope.screenleft[yidx];
-  xright := visslope.screenright[yidx];
+  LXleft := visslope.screenleft[LYidx];
+  LXright := visslope.screenright[LYidx];
 
-  screenDX := xright - xleft + 1;
+  LScreenDX := LXright - LXleft + 1;
 
-  zleft := zleft * screenDX;
+  LZleft := LZleft * LScreenDX;
 {$IFDEF CPUX86}
-  inv_zleft := 1.0 / zleft;
+  LInv_zleft := 1.0 / LZleft;
 {$ELSE}
-  inv_zleft := TRendererSlopesX87.SingleReciprocal(zleft);
+  LInv_zleft := TRendererSlopesX87.SingleReciprocal(LZleft);
 {$ENDIF}
-  zright := zright * screenDX;
+  LZright := LZright * LScreenDX;
 {$IFDEF CPUX86}
-  inv_zright := 1.0 / zright;
+  LInv_zright := 1.0 / LZright;
 {$ELSE}
-  inv_zright := TRendererSlopesX87.SingleReciprocal(zright);
+  LInv_zright := TRendererSlopesX87.SingleReciprocal(LZright);
 {$ENDIF}
 
-  TRendererSpanDrawers.ds_y := y;
+  TRendererSpanDrawers.ds_y := AY;
 
-  if TRendererMain.fixedcolormap <> nil then
+  if Assigned(TRendererMain.fixedcolormap) then
   begin
     TRendererSpanDrawers.ds_colormap := TRendererMain.fixedcolormap;
     if TRendererHires.videomode = vm32bit then
@@ -610,91 +610,91 @@ begin
     end;
   end;
 
-  xfrac2 := 0;
-  yfrac2 := 0;
+  LXfrac2 := 0;
+  LYfrac2 := 0;
 
-  TRendererSpanDrawers.ds_x1 := x1;
-  cnt := 0;
+  TRendererSpanDrawers.ds_x1 := AX1;
+  LCnt := 0;
 
   // JVAL: 20200430 - For slope lightmap
-  yslopey := TRendererPlane.slyslope[y];
+  LYslopey := TRendererPlane.slyslope[AY];
 
-  for x := x1 to x2 do
+  for LX := AX1 to AX2 do
   begin
-    Inc(cnt);
-    if (x = x1) or (x = x2) or (x mod SLOPESRECALCSTEP = 0) then
+    Inc(LCnt);
+    if (LX = AX1) or (LX = AX2) or (LX mod SLOPESRECALCSTEP = 0) then
     begin
-      if x = xleft then
+      if LX = LXleft then
 {$IFDEF CPUX86}
-        distance := Abs(Round(zleft / ScreenDX))
+        LDistance := Abs(Round(LZleft / LScreenDX))
 {$ELSE}
-        distance := Abs(TX87Double.RoundQuotient(zleft, ScreenDX))
+        LDistance := Abs(TX87Double.RoundQuotient(LZleft, LScreenDX))
 {$ENDIF}
-      else if x = xright then
+      else if LX = LXright then
 {$IFDEF CPUX86}
-        distance := Abs(Round(zright / ScreenDX))
+        LDistance := Abs(Round(LZright / LScreenDX))
 {$ELSE}
-        distance := Abs(TX87Double.RoundQuotient(zright, ScreenDX))
+        LDistance := Abs(TX87Double.RoundQuotient(LZright, LScreenDX))
 {$ENDIF}
       else
       begin
-        Theta := x - xleft;
-        rTheta := screenDX - Theta;
+        LTheta := LX - LXleft;
+        LRTheta := LScreenDX - LTheta;
 
 {$IFDEF CPUX86}
-        distance := Abs(Round(1.0 / (rTheta * inv_zleft + Theta * inv_zright)));
+        LDistance := Abs(Round(1.0 / (LRTheta * LInv_zleft + LTheta * LInv_zright)));
 {$ELSE}
-        distance := Abs(TRendererX87.SlopeInverseDistance(rTheta, Theta, inv_zleft, inv_zright));
+        LDistance := Abs(TRendererX87.SlopeInverseDistance(LRTheta, LTheta, LInv_zleft, LInv_zright));
 {$ENDIF}
       end;
 
-      len := TEngineFixedRoutines.FixedMul(distance, TRendererPlane.distscale[x]);
+      LLen := TEngineFixedRoutines.FixedMul(LDistance, TRendererPlane.distscale[LX]);
 
-      angle := (TRendererMain.viewangle + TRendererMain.xtoviewangle[x]) shr FRACBITS;
+      LAngle := (TRendererMain.viewangle + TRendererMain.xtoviewangle[LX]) shr FRACBITS;
 
-      xfrac1 := TRendererMain.viewx + TEngineFixedRoutines.FixedMul(TEngineTableRoutines.fixedcosine[angle], len)
+      LXfrac1 := TRendererMain.viewx + TEngineFixedRoutines.FixedMul(TEngineTableRoutines.fixedcosine[LAngle], LLen)
 {$IFDEF DOOM_OR_STRIFE} + TRendererPlane.xoffs
 {$ENDIF}
 {$IFDEF HEXEN} + TRendererPlane.ds_xoffset
 {$ENDIF};
-      yfrac1 := -TRendererMain.viewy - TEngineFixedRoutines.FixedMul(TEngineTableRoutines.fixedsine[angle], len)
+      LYfrac1 := -TRendererMain.viewy - TEngineFixedRoutines.FixedMul(TEngineTableRoutines.fixedsine[LAngle], LLen)
 {$IFDEF DOOM_OR_STRIFE} + TRendererPlane.yoffs
 {$ENDIF}
 {$IFDEF HEXEN} + TRendererPlane.ds_yoffset
 {$ENDIF};
 
-      if x = x1 then
+      if LX = AX1 then
       begin
-        xfrac2 := xfrac1;
-        yfrac2 := yfrac1;
+        LXfrac2 := LXfrac1;
+        LYfrac2 := LYfrac1;
         TRendererSpanRegisters.ds_xstep := 0;
         TRendererSpanRegisters.ds_ystep := 0;
       end
-      else if cnt = SLOPESRECALCSTEP then
+      else if LCnt = SLOPESRECALCSTEP then
       begin
-        TRendererSpanRegisters.ds_xstep := (xfrac1 - xfrac2) div SLOPESRECALCSTEP;
-        TRendererSpanRegisters.ds_ystep := (yfrac1 - yfrac2) div SLOPESRECALCSTEP;
+        TRendererSpanRegisters.ds_xstep := (LXfrac1 - LXfrac2) div SLOPESRECALCSTEP;
+        TRendererSpanRegisters.ds_ystep := (LYfrac1 - LYfrac2) div SLOPESRECALCSTEP;
       end
       else
       begin
-        TRendererSpanRegisters.ds_xstep := (xfrac1 - xfrac2) div cnt;
-        TRendererSpanRegisters.ds_ystep := (yfrac1 - yfrac2) div cnt;
+        TRendererSpanRegisters.ds_xstep := (LXfrac1 - LXfrac2) div LCnt;
+        TRendererSpanRegisters.ds_ystep := (LYfrac1 - LYfrac2) div LCnt;
       end;
 
-      if TRendererMain.fixedcolormap = nil then
+      if not Assigned(TRendererMain.fixedcolormap) then
       begin
-        index := TDelphiRoutines._SHR(distance, LIGHTZSHIFT);
+        LIndex := TDelphiRoutines._SHR(LDistance, LIGHTZSHIFT);
 
-        if index >= MAXLIGHTZ then
-          index := MAXLIGHTZ - 1;
+        if LIndex >= MAXLIGHTZ then
+          LIndex := MAXLIGHTZ - 1;
 
-        TRendererSpanDrawers.ds_colormap := TRendererPlane.planezlight[index];
+        TRendererSpanDrawers.ds_colormap := TRendererPlane.planezlight[LIndex];
         if TRendererHires.videomode = vm32bit then
         begin
           if not TRendererMain.forcecolormaps then
           begin
-            ncolornum := TRendererLightIndex.Clamp(TDelphiRoutines._SHR(distance, HLL_ZDISTANCESHIFT), HLL_MAXLIGHTZ);
-            TRendererSpan32Drawers.ds_lightlevel := TRendererMain.zlightlevels[TRendererSpan32Drawers.ds_llzindex, ncolornum];
+            LNcolornum := TRendererLightIndex.Clamp(TDelphiRoutines._SHR(LDistance, HLL_ZDISTANCESHIFT), HLL_MAXLIGHTZ);
+            TRendererSpan32Drawers.ds_lightlevel := TRendererMain.zlightlevels[TRendererSpan32Drawers.ds_llzindex, LNcolornum];
           end
           else
           begin
@@ -703,9 +703,9 @@ begin
         end;
       end;
 
-      TRendererSpanDrawers.ds_x2 := x;
-      TRendererSpanRegisters.ds_xfrac := xfrac2;
-      TRendererSpanRegisters.ds_yfrac := yfrac2;
+      TRendererSpanDrawers.ds_x2 := LX;
+      TRendererSpanRegisters.ds_xfrac := LXfrac2;
+      TRendererSpanRegisters.ds_yfrac := LYfrac2;
 
       // high or low detail
       TRendererMain.slopefunc();
@@ -713,16 +713,16 @@ begin
       // JVAL: 20200430 - Cast lightmap to slopes
       if TRendererZBuffer.zbufferactive then
       begin
-        TRendererPlane.planeheight := TEngineFixedRoutines.FixedDivEx(distance, yslopey);
+        TRendererPlane.planeheight := TEngineFixedRoutines.FixedDivEx(LDistance, LYslopey);
         TRendererZBuffer.R_DrawSlopeToZBuffer;
       end;
 
-      cnt := 0;
+      LCnt := 0;
 
-      TRendererSpanDrawers.ds_x1 := x + 1;
+      TRendererSpanDrawers.ds_x1 := LX + 1;
 
-      xfrac2 := xfrac1;
-      yfrac2 := yfrac1;
+      LXfrac2 := LXfrac1;
+      LYfrac2 := LYfrac1;
     end;
   end;
 
@@ -733,69 +733,69 @@ end;
 // R_MapSlopeAngle
 //
 //==============================================================================
-class procedure TRendererSlopesLocal.R_MapSlopeAngle(const y: integer; const x1, x2: integer);
+class procedure TRendererSlopesLocal.R_MapSlopeAngle(const AY: integer; const AX1, AX2: integer);
 var
-  angle: fixed_t;
-  distance: fixed_t;
-  yslopey: fixed_t;
-  len: fixed_t;
-  index: Cardinal;
-  ncolornum: integer;
-  x: integer;
-  Theta, rTheta: integer;
-  yidx: integer;
-  screenDX: integer;
-  zleft, zright: float;
-  inv_zleft, inv_zright: float;
-  xleft, xright: fixed_t;
-  xfrac1: fixed_t;
-  xfrac2: fixed_t;
-  yfrac1: fixed_t;
-  yfrac2: fixed_t;
-  cnt: integer;
-  pviewsin, pviewcos: float;
+  LAngle: fixed_t;
+  LDistance: fixed_t;
+  LYslopey: fixed_t;
+  LLen: fixed_t;
+  LIndex: Cardinal;
+  LNcolornum: integer;
+  LX: integer;
+  LTheta, LRTheta: integer;
+  LYidx: integer;
+  LScreenDX: integer;
+  LZleft, LZright: float;
+  LInv_zleft, LInv_zright: float;
+  LXleft, LXright: fixed_t;
+  LXfrac1: fixed_t;
+  LXfrac2: fixed_t;
+  LYfrac1: fixed_t;
+  LYfrac2: fixed_t;
+  LCnt: integer;
+  LPviewsin, LPviewcos: float;
 begin
-  if y >= TRendererDraw.viewheight then
+  if AY >= TRendererDraw.viewheight then
     exit;
 
-  if x2 - x1 < 0 then
+  if AX2 - AX1 < 0 then
     exit;
 
   if TRendererPlane.checkfake3dspanpresent then
-    if not TRendererFake3D.fake3dspanpresent[y] then
+    if not TRendererFake3D.fake3dspanpresent[AY] then
       Exit;
 
-  if y < visslope.miny then
-    yidx := visslope.miny
-  else if y > visslope.maxy then
-    yidx := visslope.maxy
+  if AY < visslope.miny then
+    LYidx := visslope.miny
+  else if AY > visslope.maxy then
+    LYidx := visslope.maxy
   else
-    yidx := y;
+    LYidx := AY;
 
-  zleft := visslope.ds_zleft[yidx];
-  zright := visslope.ds_zright[yidx];
+  LZleft := visslope.ds_zleft[LYidx];
+  LZright := visslope.ds_zright[LYidx];
 
-  xleft := visslope.screenleft[yidx];
-  xright := visslope.screenright[yidx];
+  LXleft := visslope.screenleft[LYidx];
+  LXright := visslope.screenright[LYidx];
 
-  screenDX := xright - xleft + 1;
+  LScreenDX := LXright - LXleft + 1;
 
-  zleft := zleft * screenDX;
+  LZleft := LZleft * LScreenDX;
 {$IFDEF CPUX86}
-  inv_zleft := 1.0 / zleft;
+  LInv_zleft := 1.0 / LZleft;
 {$ELSE}
-  inv_zleft := TRendererSlopesX87.SingleReciprocal(zleft);
+  LInv_zleft := TRendererSlopesX87.SingleReciprocal(LZleft);
 {$ENDIF}
-  zright := zright * screenDX;
+  LZright := LZright * LScreenDX;
 {$IFDEF CPUX86}
-  inv_zright := 1.0 / zright;
+  LInv_zright := 1.0 / LZright;
 {$ELSE}
-  inv_zright := TRendererSlopesX87.SingleReciprocal(zright);
+  LInv_zright := TRendererSlopesX87.SingleReciprocal(LZright);
 {$ENDIF}
 
-  TRendererSpanDrawers.ds_y := y;
+  TRendererSpanDrawers.ds_y := AY;
 
-  if TRendererMain.fixedcolormap <> nil then
+  if Assigned(TRendererMain.fixedcolormap) then
   begin
     TRendererSpanDrawers.ds_colormap := TRendererMain.fixedcolormap;
     if TRendererHires.videomode = vm32bit then
@@ -807,90 +807,90 @@ begin
     end;
   end;
 
-  xfrac2 := 0;
-  yfrac2 := 0;
+  LXfrac2 := 0;
+  LYfrac2 := 0;
 
-  TRendererSpanDrawers.ds_x1 := x1;
-  cnt := 0;
+  TRendererSpanDrawers.ds_x1 := AX1;
+  LCnt := 0;
 
   // JVAL: 20200430 - For slope lightmap
-  yslopey := TRendererPlane.slyslope[y];
+  LYslopey := TRendererPlane.slyslope[AY];
 
-  for x := x1 to x2 do
+  for LX := AX1 to AX2 do
   begin
-    Inc(cnt);
-    if (x = x1) or (x = x2) or (x mod ANGLESLOPESRECALCSTEP = 0) then
+    Inc(LCnt);
+    if (LX = AX1) or (LX = AX2) or (LX mod ANGLESLOPESRECALCSTEP = 0) then
     begin
-      if x = xleft then
+      if LX = LXleft then
 {$IFDEF CPUX86}
-        distance := Abs(Round(zleft / screenDX))
+        LDistance := Abs(Round(LZleft / LScreenDX))
 {$ELSE}
-        distance := Abs(TX87Double.RoundQuotient(zleft, screenDX))
+        LDistance := Abs(TX87Double.RoundQuotient(LZleft, LScreenDX))
 {$ENDIF}
-      else if x = xright then
+      else if LX = LXright then
 {$IFDEF CPUX86}
-        distance := Abs(Round(zright / screenDX))
+        LDistance := Abs(Round(LZright / LScreenDX))
 {$ELSE}
-        distance := Abs(TX87Double.RoundQuotient(zright, screenDX))
+        LDistance := Abs(TX87Double.RoundQuotient(LZright, LScreenDX))
 {$ENDIF}
       else
       begin
-        Theta := x - xleft;
-        rTheta := screenDX - Theta;
+        LTheta := LX - LXleft;
+        LRTheta := LScreenDX - LTheta;
 
 {$IFDEF CPUX86}
-        distance := Abs(Round(1.0 / (rTheta * inv_zleft + Theta * inv_zright)));
+        LDistance := Abs(Round(1.0 / (LRTheta * LInv_zleft + LTheta * LInv_zright)));
 {$ELSE}
-        distance := Abs(TRendererX87.SlopeInverseDistance(rTheta, Theta, inv_zleft, inv_zright));
+        LDistance := Abs(TRendererX87.SlopeInverseDistance(LRTheta, LTheta, LInv_zleft, LInv_zright));
 {$ENDIF}
       end;
 
-      len := TEngineFixedRoutines.FixedMul(distance, TRendererPlane.distscale[x]);
-      angle := (TRendererMain.viewangle + TRendererMain.xtoviewangle[x] - TRendererSpanDrawers.ds_angle) shr FRACBITS;
+      LLen := TEngineFixedRoutines.FixedMul(LDistance, TRendererPlane.distscale[LX]);
+      LAngle := (TRendererMain.viewangle + TRendererMain.xtoviewangle[LX] - TRendererSpanDrawers.ds_angle) shr FRACBITS;
 
-      xfrac1 := TRendererSpanDrawers.ds_tviewx + TEngineFixedRoutines.FixedMul(TEngineTableRoutines.fixedcosine[angle], len)
+      LXfrac1 := TRendererSpanDrawers.ds_tviewx + TEngineFixedRoutines.FixedMul(TEngineTableRoutines.fixedcosine[LAngle], LLen)
 {$IFDEF DOOM_OR_STRIFE} + TRendererPlane.xoffs
 {$ENDIF}
 {$IFDEF HEXEN} + TRendererPlane.ds_xoffset
 {$ENDIF};
-      yfrac1 := -TRendererSpanDrawers.ds_tviewy - TEngineFixedRoutines.FixedMul(TEngineTableRoutines.fixedsine[angle], len)
+      LYfrac1 := -TRendererSpanDrawers.ds_tviewy - TEngineFixedRoutines.FixedMul(TEngineTableRoutines.fixedsine[LAngle], LLen)
 {$IFDEF DOOM_OR_STRIFE} + TRendererPlane.yoffs
 {$ENDIF}
 {$IFDEF HEXEN} + TRendererPlane.ds_yoffset
 {$ENDIF};
 
-      if x = x1 then
+      if LX = AX1 then
       begin
-        xfrac2 := xfrac1;
-        yfrac2 := yfrac1;
+        LXfrac2 := LXfrac1;
+        LYfrac2 := LYfrac1;
         TRendererSpanRegisters.ds_xstep := 0;
         TRendererSpanRegisters.ds_ystep := 0;
       end
-      else if cnt = SLOPESRECALCSTEP then
+      else if LCnt = SLOPESRECALCSTEP then
       begin
-        TRendererSpanRegisters.ds_xstep := (xfrac1 - xfrac2) div SLOPESRECALCSTEP;
-        TRendererSpanRegisters.ds_ystep := (yfrac1 - yfrac2) div SLOPESRECALCSTEP;
+        TRendererSpanRegisters.ds_xstep := (LXfrac1 - LXfrac2) div SLOPESRECALCSTEP;
+        TRendererSpanRegisters.ds_ystep := (LYfrac1 - LYfrac2) div SLOPESRECALCSTEP;
       end
       else
       begin
-        TRendererSpanRegisters.ds_xstep := (xfrac1 - xfrac2) div cnt;
-        TRendererSpanRegisters.ds_ystep := (yfrac1 - yfrac2) div cnt;
+        TRendererSpanRegisters.ds_xstep := (LXfrac1 - LXfrac2) div LCnt;
+        TRendererSpanRegisters.ds_ystep := (LYfrac1 - LYfrac2) div LCnt;
       end;
 
-      if TRendererMain.fixedcolormap = nil then
+      if not Assigned(TRendererMain.fixedcolormap) then
       begin
-        index := TDelphiRoutines._SHR(distance, LIGHTZSHIFT);
+        LIndex := TDelphiRoutines._SHR(LDistance, LIGHTZSHIFT);
 
-        if index >= MAXLIGHTZ then
-          index := MAXLIGHTZ - 1;
+        if LIndex >= MAXLIGHTZ then
+          LIndex := MAXLIGHTZ - 1;
 
-        TRendererSpanDrawers.ds_colormap := TRendererPlane.planezlight[index];
+        TRendererSpanDrawers.ds_colormap := TRendererPlane.planezlight[LIndex];
         if TRendererHires.videomode = vm32bit then
         begin
           if not TRendererMain.forcecolormaps then
           begin
-            ncolornum := TRendererLightIndex.Clamp(TDelphiRoutines._SHR(distance, HLL_ZDISTANCESHIFT), HLL_MAXLIGHTZ);
-            TRendererSpan32Drawers.ds_lightlevel := TRendererMain.zlightlevels[TRendererSpan32Drawers.ds_llzindex, ncolornum];
+            LNcolornum := TRendererLightIndex.Clamp(TDelphiRoutines._SHR(LDistance, HLL_ZDISTANCESHIFT), HLL_MAXLIGHTZ);
+            TRendererSpan32Drawers.ds_lightlevel := TRendererMain.zlightlevels[TRendererSpan32Drawers.ds_llzindex, LNcolornum];
           end
           else
           begin
@@ -899,9 +899,9 @@ begin
         end;
       end;
 
-      TRendererSpanDrawers.ds_x2 := x;
-      TRendererSpanRegisters.ds_xfrac := xfrac2;
-      TRendererSpanRegisters.ds_yfrac := yfrac2;
+      TRendererSpanDrawers.ds_x2 := LX;
+      TRendererSpanRegisters.ds_xfrac := LXfrac2;
+      TRendererSpanRegisters.ds_yfrac := LYfrac2;
 
       // high or low detail
       TRendererMain.slopefunc();
@@ -909,16 +909,16 @@ begin
       // JVAL: 20200430 - Cast lightmap to slopes
       if TRendererZBuffer.zbufferactive then
       begin
-        TRendererPlane.planeheight := TEngineFixedRoutines.FixedDivEx(distance, yslopey);
+        TRendererPlane.planeheight := TEngineFixedRoutines.FixedDivEx(LDistance, LYslopey);
         TRendererZBuffer.R_DrawSlopeToZBuffer;
       end;
 
-      cnt := 0;
+      LCnt := 0;
 
-      TRendererSpanDrawers.ds_x1 := x + 1;
+      TRendererSpanDrawers.ds_x1 := LX + 1;
 
-      xfrac2 := xfrac1;
-      yfrac2 := yfrac1;
+      LXfrac2 := LXfrac1;
+      LYfrac2 := LYfrac1;
     end;
   end;
 
@@ -929,56 +929,56 @@ end;
 // R_DoDrawSlope
 //
 //==============================================================================
-class procedure TRendererSlopes.R_DoDrawSlope(const pl: Pvisplane_t);
+class procedure TRendererSlopes.R_DoDrawSlope(const APl: Pvisplane_t);
 var
-  light: integer;
-  x: integer;
-  stop: integer;
+  LLight: integer;
+  LX: integer;
+  LStop: integer;
 begin
-  TRendererSlopesLocal.visslope := pl.slope;
-  if TRendererSlopesLocal.visslope = nil then
+  TRendererSlopesLocal.visslope := APl.slope;
+  if not Assigned(TRendererSlopesLocal.visslope) then
   begin
-    TRendererSlopesLocal.visslope := TRendererSlopesLocal.R_FindExistingVisSlope(pl.slopeSID, pl.renderflags and SRF_SLOPEFLOOR <> 0);
-    if TRendererSlopesLocal.visslope = nil then
+    TRendererSlopesLocal.visslope := TRendererSlopesLocal.R_FindExistingVisSlope(APl.slopeSID, APl.renderflags and SRF_SLOPEFLOOR <> 0);
+    if not Assigned(TRendererSlopesLocal.visslope) then
     begin
       // JVAL: Render a small fraction, possible 1-2 pixels
       // This could happen because the clipper does not
       // return a solution (due to round errors)
-      TRendererPlane.R_DoDrawPlane(pl);
+      TRendererPlane.R_DoDrawPlane(APl);
       Exit;
     end;
   end;
 
-  TRendererData.R_GetDSs(pl.picnum);
+  TRendererData.R_GetDSs(APl.picnum);
 
-  light := TDelphiRoutines._SHR(pl.lightlevel, LIGHTSEGSHIFT) + TRendererMain.extralight;
+  LLight := TDelphiRoutines._SHR(APl.lightlevel, LIGHTSEGSHIFT) + TRendererMain.extralight;
 
-  if light >= LIGHTLEVELS then
-    light := LIGHTLEVELS - 1;
+  if LLight >= LIGHTLEVELS then
+    LLight := LIGHTLEVELS - 1;
 
-  if light < 0 then
-    light := 0;
+  if LLight < 0 then
+    LLight := 0;
 
-  if pl.renderflags and SRF_FOG <> 0 then // JVAL: Mars fog sectors
+  if APl.renderflags and SRF_FOG <> 0 then // JVAL: Mars fog sectors
   begin
-    TRendererPlane.planezlight := @TRendererMain.fog_zlight[light];
+    TRendererPlane.planezlight := @TRendererMain.fog_zlight[LLight];
     TRendererSpan32Drawers.ds_fog := true;
   end
   else
   begin
-    TRendererPlane.planezlight := @TRendererMain.zlight[light];
+    TRendererPlane.planezlight := @TRendererMain.zlight[LLight];
     TRendererSpan32Drawers.ds_fog := false;
   end;
-  TRendererSpan32Drawers.ds_llzindex := light;
+  TRendererSpan32Drawers.ds_llzindex := LLight;
 {$IFDEF DOOM_OR_STRIFE}
-  TRendererPlane.xoffs := pl.xoffs;
-  TRendererPlane.yoffs := pl.yoffs;
+  TRendererPlane.xoffs := APl.xoffs;
+  TRendererPlane.yoffs := APl.yoffs;
 {$ENDIF}
 {$IFDEF HEXEN}
-  TRendererPlane.R_CalcPlaneOffsets(pl);
+  TRendererPlane.R_CalcPlaneOffsets(APl);
 {$ENDIF}
 
-  if pl.renderflags and SRF_RIPPLE <> 0 then
+  if APl.renderflags and SRF_RIPPLE <> 0 then
   begin
     TRendererMain.slopefunc := TRendererMain.rippleslopefunc;
     TRendererRipple.ds_ripple := TRendererRipple.curripple;
@@ -991,16 +991,16 @@ begin
     TRendererMain.spanfuncMT := TRendererMain.baseslopefuncMT;
   end;
 
-  stop := pl.maxx + 1;
+  LStop := APl.maxx + 1;
 
-  pl.top[pl.maxx + 1] := VISEND;
-  pl.top[pl.minx - 1] := VISEND;
+  APl.top[APl.maxx + 1] := VISEND;
+  APl.top[APl.minx - 1] := VISEND;
 
-  TRendererSpanDrawers.ds_angle := pl.angle;
+  TRendererSpanDrawers.ds_angle := APl.angle;
   if TRendererSpanDrawers.ds_angle <> 0 then
   begin
-    TRendererSpanDrawers.ds_anglex := pl.anglex;
-    TRendererSpanDrawers.ds_angley := pl.angley;
+    TRendererSpanDrawers.ds_anglex := APl.anglex;
+    TRendererSpanDrawers.ds_angley := APl.angley;
 {$IFDEF CPUX86}
     TRendererSpanDrawers.ds_sine := sin(-TRendererSpanDrawers.ds_angle * ANGLE_T_TO_RAD);   // JVAL: 20200225 - Texture angle
     TRendererSpanDrawers.ds_cosine := cos(TRendererSpanDrawers.ds_angle * ANGLE_T_TO_RAD);  // JVAL: 20200225 - Texture angle
@@ -1018,29 +1018,29 @@ begin
     TRendererSpanDrawers.ds_tviewy := TX87Double.RoundCrossProducts(TRendererMain.viewx - TRendererSpanDrawers.ds_anglex, TRendererSpanDrawers.ds_sine, TRendererMain.viewy - TRendererSpanDrawers.ds_angley, TRendererSpanDrawers.ds_cosine) + TRendererSpanDrawers.ds_angley;
 {$ENDIF}
     // Slope with angle
-    for x := pl.minx to stop do
+    for LX := APl.minx to LStop do
     begin
-      TRendererPlane.R_MakeSpans(x, pl.top[x - 1], pl.bottom[x - 1], pl.top[x], pl.bottom[x], @TRendererSlopesLocal.R_MapSlopeAngle);
+      TRendererPlane.R_MakeSpans(LX, APl.top[LX - 1], APl.bottom[LX - 1], APl.top[LX], APl.bottom[LX], @TRendererSlopesLocal.R_MapSlopeAngle);
     end;
   end
   else if TRendererSlopes.preciseslopedrawing then
   begin
     // Slow but accurate lighting
-    for x := pl.minx to stop do
+    for LX := APl.minx to LStop do
     begin
-      TRendererPlane.R_MakeSpans(x, pl.top[x - 1], pl.bottom[x - 1], pl.top[x], pl.bottom[x], @TRendererSlopesLocal.R_MapSlopePerPixelLight);
+      TRendererPlane.R_MakeSpans(LX, APl.top[LX - 1], APl.bottom[LX - 1], APl.top[LX], APl.bottom[LX], @TRendererSlopesLocal.R_MapSlopePerPixelLight);
     end;
   end
   else
   begin
     // Fast but the lighting is not that accurate
-    for x := pl.minx to stop do
+    for LX := APl.minx to LStop do
     begin
-      TRendererPlane.R_MakeSpans(x, pl.top[x - 1], pl.bottom[x - 1], pl.top[x], pl.bottom[x], @TRendererSlopesLocal.R_MapSlope);
+      TRendererPlane.R_MakeSpans(LX, APl.top[LX - 1], APl.bottom[LX - 1], APl.top[LX], APl.bottom[LX], @TRendererSlopesLocal.R_MapSlope);
     end;
   end;
 
-  if TRendererSpanDrawers.ds_source <> nil then
+  if Assigned(TRendererSpanDrawers.ds_source) then
     TZoneRoutines.Z_ChangeTag(TRendererSpanDrawers.ds_source, PU_CACHE);
 end;
 
@@ -1051,29 +1051,29 @@ end;
 //  between start and stop pixels (inclusive).
 //
 //==============================================================================
-class procedure TRendererSlopes.R_StoreSlopeRange(const start: integer; const stop: integer);
+class procedure TRendererSlopes.R_StoreSlopeRange(const AStart: integer; const AStop: integer);
 var
-  lightnum: integer;
-  lightnum2: integer; // JVAL: 3d Floors
-  pds: Pdrawseg_t;
-  overflow: boolean;
-  sc1, sc2, sf1, sf2: integer;
-  sc11, sc22, sf11, sf22: integer;
-  s11, s22: integer;
-  side: integer;
-  texturecolumn: integer;
-  texturecolumn2: Integer;
-  rw_scale_dbl2: Double;
-  sec2: Psector_t;
+  LLightnum: integer;
+  LLightnum2: integer; // JVAL: 3d Floors
+  LPds: Pdrawseg_t;
+  LOverflow: boolean;
+  LSc1, LSc2, LSf1, LSf2: integer;
+  LSc11, LSc22, LSf11, LSf22: integer;
+  LS11, LS22: integer;
+  LSide: integer;
+  LTexturecolumn: integer;
+  LTexturecolumn2: Integer;
+  LRw_scale_dbl2: Double;
+  LSec2: Psector_t;
 begin
-  pds := TRendererSegs.R_NewDrawSeg;
-  if pds = nil then
+  LPds := TRendererSegs.R_NewDrawSeg;
+  if not Assigned(LPds) then
     exit;
-  pds.curline := TRendererBsp.curline;
-  pds.midvis := TRenderer3dFloors.curmidvis;  // JVAL: 3d Floors
-  pds.maskedtexturecol := nil;
-  pds.thicksidecol := nil;  // JVAL: 3d Floors
-  pds.midsec := nil;        // JVAL: 3d Floors
+  LPds.curline := TRendererBsp.curline;
+  LPds.midvis := TRenderer3dFloors.curmidvis;  // JVAL: 3d Floors
+  LPds.maskedtexturecol := nil;
+  LPds.thicksidecol := nil;  // JVAL: 3d Floors
+  LPds.midsec := nil;        // JVAL: 3d Floors
 
   TRendererSegs.markfloor := true;
   TRendererSegs.markceiling := true;
@@ -1089,40 +1089,40 @@ begin
 
   TRendererSegs.rw_distance := TRendererSegs2.R_DistToSeg(TRendererBsp.curline);
 
-  TRendererSegs.rw_x := start;
-  pds.x1 := TRendererSegs.rw_x;
-  pds.x2 := stop;
-  TRendererSegs.rw_stopx := stop + 1;
+  TRendererSegs.rw_x := AStart;
+  LPds.x1 := TRendererSegs.rw_x;
+  LPds.x2 := AStop;
+  TRendererSegs.rw_stopx := AStop + 1;
 
-  TRendererSegs2.rw_scale_dbl := TRendererScales.R_ScaleFromGlobalAngle_DBL(TRendererMain.viewangle + TRendererMain.xtoviewangle[start]);
+  TRendererSegs2.rw_scale_dbl := TRendererScales.R_ScaleFromGlobalAngle_DBL(TRendererMain.viewangle + TRendererMain.xtoviewangle[AStart]);
   TRendererSegs.rw_scale := Round(TRendererSegs2.rw_scale_dbl);
 
-  pds.scale1 := TRendererSegs.rw_scale;
-  pds.scale_dbl := TRendererSegs2.rw_scale_dbl;
+  LPds.scale1 := TRendererSegs.rw_scale;
+  LPds.scale_dbl := TRendererSegs2.rw_scale_dbl;
 
-  if stop > start then
+  if AStop > AStart then
   begin
-    rw_scale_dbl2 := TRendererScales.R_ScaleFromGlobalAngle_DBL(TRendererMain.viewangle + TRendererMain.xtoviewangle[stop]);
+    LRw_scale_dbl2 := TRendererScales.R_ScaleFromGlobalAngle_DBL(TRendererMain.viewangle + TRendererMain.xtoviewangle[AStop]);
 {$IFDEF CPUX86}
-    TRendererSegs2.rw_scalestep_dbl := (rw_scale_dbl2 - TRendererSegs2.rw_scale_dbl) / (stop - start);
+    TRendererSegs2.rw_scalestep_dbl := (LRw_scale_dbl2 - TRendererSegs2.rw_scale_dbl) / (AStop - AStart);
 {$ELSE}
-    TRendererSegs2.rw_scalestep_dbl := TX87Double.DifferenceQuotient(rw_scale_dbl2, TRendererSegs2.rw_scale_dbl, stop - start);
+    TRendererSegs2.rw_scalestep_dbl := TX87Double.DifferenceQuotient(LRw_scale_dbl2, TRendererSegs2.rw_scale_dbl, AStop - AStart);
 {$ENDIF}
-    pds.scale2 := Round(rw_scale_dbl2);
+    LPds.scale2 := Round(LRw_scale_dbl2);
     TRendererSegs.rw_scalestep := Round(TRendererSegs2.rw_scalestep_dbl);
-    pds.scalestep := TRendererSegs.rw_scalestep;
-    pds.scalestep_dbl := TRendererSegs2.rw_scalestep_dbl;
+    LPds.scalestep := TRendererSegs.rw_scalestep;
+    LPds.scalestep_dbl := TRendererSegs2.rw_scalestep_dbl;
   end
   else
   begin
-    pds.scale2 := pds.scale1;
-    pds.scalestep_dbl := 0.0;
+    LPds.scale2 := LPds.scale1;
+    LPds.scalestep_dbl := 0.0;
   end;
 
-  TRendererScales.R_ScaleFromGlobalAngle(TRendererMain.viewangle + TRendererMain.xtoviewangle[start], overflow);
-  if not overflow then
-    TRendererScales.R_ScaleFromGlobalAngle(TRendererMain.viewangle + TRendererMain.xtoviewangle[stop], overflow);
-  pds.use_double := overflow;
+  TRendererScales.R_ScaleFromGlobalAngle(TRendererMain.viewangle + TRendererMain.xtoviewangle[AStart], LOverflow);
+  if not LOverflow then
+    TRendererScales.R_ScaleFromGlobalAngle(TRendererMain.viewangle + TRendererMain.xtoviewangle[AStop], LOverflow);
+  LPds.use_double := LOverflow;
 
   TRendererSegs.R_WiggleFix(TRendererBsp.frontsector);
 
@@ -1137,322 +1137,322 @@ begin
   //  use different light tables
   //  for horizontal / vertical / diagonal
   // OPTIMIZE: get rid of LIGHTSEGSHIFT globally
-  if TRendererMain.fixedcolormap = nil then
+  if not Assigned(TRendererMain.fixedcolormap) then
   begin
-    lightnum := TDelphiRoutines._SHR(TRendererBsp.frontsector.lightlevel, LIGHTSEGSHIFT) + TRendererMain.extralight;
+    LLightnum := TDelphiRoutines._SHR(TRendererBsp.frontsector.lightlevel, LIGHTSEGSHIFT) + TRendererMain.extralight;
 
     if TRendererSegs.r_fakecontrast then
-      inc(lightnum, TRendererBsp.curline.fakecontrastlight);
+      inc(LLightnum, TRendererBsp.curline.fakecontrastlight);
 
-    if lightnum < 0 then
-      lightnum := 0
-    else if lightnum >= LIGHTLEVELS then
-      lightnum := LIGHTLEVELS - 1;
-    TRendererSegs.walllights := @TRendererMain.scalelight[lightnum];
+    if LLightnum < 0 then
+      LLightnum := 0
+    else if LLightnum >= LIGHTLEVELS then
+      LLightnum := LIGHTLEVELS - 1;
+    TRendererSegs.walllights := @TRendererMain.scalelight[LLightnum];
 
-    TRendererColumnDrawers.dc_llindex := lightnum;
+    TRendererColumnDrawers.dc_llindex := LLightnum;
 
     if TRendererBsp.frontsector.midsec >= 0 then
     begin
-      sec2 := @TSetupBaseRoutines.sectors[TRendererBsp.frontsector.midsec];
-      lightnum2 := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + TRendererMain.extralight;
+      LSec2 := @TSetupBaseRoutines.sectors[TRendererBsp.frontsector.midsec];
+      LLightnum2 := TDelphiRoutines._SHR(LSec2.lightlevel, LIGHTSEGSHIFT) + TRendererMain.extralight;
 
       if TRendererSegs.r_fakecontrast then
-        inc(lightnum2, TRendererBsp.curline.fakecontrastlight);
+        inc(LLightnum2, TRendererBsp.curline.fakecontrastlight);
 
-      if lightnum2 < 0 then
-        lightnum2 := 0
-      else if lightnum2 >= LIGHTLEVELS then
-        lightnum2 := LIGHTLEVELS - 1;
+      if LLightnum2 < 0 then
+        LLightnum2 := 0
+      else if LLightnum2 >= LIGHTLEVELS then
+        LLightnum2 := LIGHTLEVELS - 1;
 
-      if sec2.renderflags and SRF_FOG <> 0 then // JVAL: Mars fog sectors
+      if LSec2.renderflags and SRF_FOG <> 0 then // JVAL: Mars fog sectors
       begin
-        TRenderer3dFloors.walllights2 := @TRendererMain.fog_scalelight[lightnum2];
+        TRenderer3dFloors.walllights2 := @TRendererMain.fog_scalelight[LLightnum2];
         TRendererColumnDrawers.dc_fog2 := true;
       end
       else
       begin
-        TRenderer3dFloors.walllights2 := @TRendererMain.scalelight[lightnum2];
+        TRenderer3dFloors.walllights2 := @TRendererMain.scalelight[LLightnum2];
         TRendererColumnDrawers.dc_fog2 := false;
       end;
 
-      TRenderer3dFloors.dc_llindex2 := lightnum2;
+      TRenderer3dFloors.dc_llindex2 := LLightnum2;
     end
     else
 
     // JVAL: 3d Floors
-    if pds.midsec <> nil then
+    if Assigned(LPds.midsec) then
     begin
-      sec2 := pds.midsec;
-      lightnum2 := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + TRendererMain.extralight;
+      LSec2 := LPds.midsec;
+      LLightnum2 := TDelphiRoutines._SHR(LSec2.lightlevel, LIGHTSEGSHIFT) + TRendererMain.extralight;
 
       if TRendererSegs.r_fakecontrast then
-        inc(lightnum2, TRendererBsp.curline.fakecontrastlight);
+        inc(LLightnum2, TRendererBsp.curline.fakecontrastlight);
 
-      if lightnum2 < 0 then
-        lightnum2 := 0
-      else if lightnum2 >= LIGHTLEVELS then
-        lightnum2 := LIGHTLEVELS - 1;
+      if LLightnum2 < 0 then
+        LLightnum2 := 0
+      else if LLightnum2 >= LIGHTLEVELS then
+        LLightnum2 := LIGHTLEVELS - 1;
 
-      if sec2.renderflags and SRF_FOG <> 0 then // JVAL: Mars fog sectors
+      if LSec2.renderflags and SRF_FOG <> 0 then // JVAL: Mars fog sectors
       begin
-        TRenderer3dFloors.walllights2 := @TRendererMain.fog_scalelight[lightnum2];
+        TRenderer3dFloors.walllights2 := @TRendererMain.fog_scalelight[LLightnum2];
         TRendererColumnDrawers.dc_fog2 := true;
       end
       else
       begin
-        TRenderer3dFloors.walllights2 := @TRendererMain.scalelight[lightnum2];
+        TRenderer3dFloors.walllights2 := @TRendererMain.scalelight[LLightnum2];
         TRendererColumnDrawers.dc_fog2 := false;
       end;
 
-      TRenderer3dFloors.dc_llindex2 := lightnum2;
+      TRenderer3dFloors.dc_llindex2 := LLightnum2;
     end
-    else if pds.midvis <> nil then // SOS DEBUG!
+    else if Assigned(LPds.midvis) then // SOS DEBUG!
     begin
-      if TRendererBsp.backsector <> nil then
+      if Assigned(TRendererBsp.backsector) then
       begin
         if TRendererBsp.backsector.midsec >= 0 then
         begin
-          sec2 := @TSetupBaseRoutines.sectors[TRendererBsp.backsector.midsec];
-          lightnum2 := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + TRendererMain.extralight
+          LSec2 := @TSetupBaseRoutines.sectors[TRendererBsp.backsector.midsec];
+          LLightnum2 := TDelphiRoutines._SHR(LSec2.lightlevel, LIGHTSEGSHIFT) + TRendererMain.extralight
         end
         else
         begin
-          sec2 := TRendererBsp.backsector;
-          lightnum2 := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + TRendererMain.extralight;
+          LSec2 := TRendererBsp.backsector;
+          LLightnum2 := TDelphiRoutines._SHR(LSec2.lightlevel, LIGHTSEGSHIFT) + TRendererMain.extralight;
         end;
       end
       else
       begin
-        sec2 := PSubsector_t(pds.midvis.ssector).sector; // JVAL: 20211112 - Fix lightlevel
-        lightnum2 := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + TRendererMain.extralight;
+        LSec2 := PSubsector_t(LPds.midvis.ssector).sector; // JVAL: 20211112 - Fix lightlevel
+        LLightnum2 := TDelphiRoutines._SHR(LSec2.lightlevel, LIGHTSEGSHIFT) + TRendererMain.extralight;
       end;
 
       if TRendererSegs.r_fakecontrast then
-        inc(lightnum2, TRendererBsp.curline.fakecontrastlight);
+        inc(LLightnum2, TRendererBsp.curline.fakecontrastlight);
 
-      if lightnum2 < 0 then
-        lightnum2 := 0
-      else if lightnum2 >= LIGHTLEVELS then
-        lightnum2 := LIGHTLEVELS - 1;
+      if LLightnum2 < 0 then
+        LLightnum2 := 0
+      else if LLightnum2 >= LIGHTLEVELS then
+        LLightnum2 := LIGHTLEVELS - 1;
 
-      if sec2.renderflags and SRF_FOG <> 0 then // JVAL: Mars fog sectors
+      if LSec2.renderflags and SRF_FOG <> 0 then // JVAL: Mars fog sectors
       begin
-        TRenderer3dFloors.walllights2 := @TRendererMain.fog_scalelight[lightnum2];
+        TRenderer3dFloors.walllights2 := @TRendererMain.fog_scalelight[LLightnum2];
         TRendererColumnDrawers.dc_fog2 := true;
       end
       else
       begin
-        TRenderer3dFloors.walllights2 := @TRendererMain.scalelight[lightnum2];
+        TRenderer3dFloors.walllights2 := @TRendererMain.scalelight[LLightnum2];
         TRendererColumnDrawers.dc_fog2 := false;
       end;
 
-      TRenderer3dFloors.dc_llindex2 := lightnum2;
+      TRenderer3dFloors.dc_llindex2 := LLightnum2;
     end;
 
   end;
 
-  texturecolumn := TRendererSegs.rw_offset -
+  LTexturecolumn := TRendererSegs.rw_offset -
     TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finetangent[(TRendererSegs.rw_centerangle + TRendererMain.xtoviewangle[TRendererSegs.rw_x]) div ANGLETOFINEUNIT],
       TRendererSegs.rw_distance);
-  texturecolumn2 := TRendererSegs.rw_offset -
-    TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finetangent[(TRendererSegs.rw_centerangle + TRendererMain.xtoviewangle[stop]) div ANGLETOFINEUNIT],
+  LTexturecolumn2 := TRendererSegs.rw_offset -
+    TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finetangent[(TRendererSegs.rw_centerangle + TRendererMain.xtoviewangle[AStop]) div ANGLETOFINEUNIT],
       TRendererSegs.rw_distance);
 
-  sc11 := TSlopeRoutines.P_CeilingHeight(TRendererBsp.frontsector, TRendererBsp.curline.v1.x, TRendererBsp.curline.v1.y) - TRendererMain.viewz;
-  sc22 := sc11;
-  sf11 := TSlopeRoutines.P_FloorHeight(TRendererBsp.frontsector, TRendererBsp.curline.v1.x, TRendererBsp.curline.v1.y) - TRendererMain.viewz;
-  sf22 := sf11;
+  LSc11 := TSlopeRoutines.P_CeilingHeight(TRendererBsp.frontsector, TRendererBsp.curline.v1.x, TRendererBsp.curline.v1.y) - TRendererMain.viewz;
+  LSc22 := LSc11;
+  LSf11 := TSlopeRoutines.P_FloorHeight(TRendererBsp.frontsector, TRendererBsp.curline.v1.x, TRendererBsp.curline.v1.y) - TRendererMain.viewz;
+  LSf22 := LSf11;
 
   // JVAL: Shut up compiler warning
-  sc1 := 0;
-  sc2 := 0;
-  sf1 := 0;
-  sf2 := 0;
+  LSc1 := 0;
+  LSc2 := 0;
+  LSf1 := 0;
+  LSf2 := 0;
 
-  if TRendererBsp.backsector <> nil then
+  if Assigned(TRendererBsp.backsector) then
   begin
-    sc1 := TSlopeRoutines.P_CeilingHeight(TRendererBsp.backsector, TRendererBsp.curline.v1.x, TRendererBsp.curline.v1.y) - TRendererMain.viewz;
-    sc2 := sc1;
-    sf1 := TSlopeRoutines.P_FloorHeight(TRendererBsp.backsector, TRendererBsp.curline.v1.x, TRendererBsp.curline.v1.y) - TRendererMain.viewz;
-    sf2 := sf1;
+    LSc1 := TSlopeRoutines.P_CeilingHeight(TRendererBsp.backsector, TRendererBsp.curline.v1.x, TRendererBsp.curline.v1.y) - TRendererMain.viewz;
+    LSc2 := LSc1;
+    LSf1 := TSlopeRoutines.P_FloorHeight(TRendererBsp.backsector, TRendererBsp.curline.v1.x, TRendererBsp.curline.v1.y) - TRendererMain.viewz;
+    LSf2 := LSf1;
     if (TRendererBsp.frontsector.ceilingpic = TRendererSky.skyflatnum) and (TRendererBsp.backsector.ceilingpic = TRendererSky.skyflatnum) then  // JVAL: SOS check floorpic = skyflatnum
     begin
-      sc11 := sc1;
-      sc22 := sc2;
+      LSc11 := LSc1;
+      LSc22 := LSc2;
     end;
-    side := TDelphiRoutines.intval(@TSetupBaseRoutines.sides[TRendererBsp.linedef.sidenum[0]] = TRendererBsp.sidedef);
-    if TRendererBsp.linedef.clslopestep[side] <> 0.0 then
+    LSide := TDelphiRoutines.intval(@TSetupBaseRoutines.sides[TRendererBsp.linedef.sidenum[0]] = TRendererBsp.sidedef);
+    if TRendererBsp.linedef.clslopestep[LSide] <> 0.0 then
     begin
 {$IFDEF CPUX86}
-      s11 := Round(texturecolumn * TRendererBsp.linedef.clslopestep[side]);
+      LS11 := Round(LTexturecolumn * TRendererBsp.linedef.clslopestep[LSide]);
 {$ELSE}
-      s11 := TRendererSlopesX87.RoundColumnStep(texturecolumn, TRendererBsp.linedef.clslopestep[side]);
+      LS11 := TRendererSlopesX87.RoundColumnStep(LTexturecolumn, TRendererBsp.linedef.clslopestep[LSide]);
 {$ENDIF}
 {$IFDEF CPUX86}
-      s22 := Round(texturecolumn2 * TRendererBsp.linedef.clslopestep[side]);
+      LS22 := Round(LTexturecolumn2 * TRendererBsp.linedef.clslopestep[LSide]);
 {$ELSE}
-      s22 := TRendererSlopesX87.RoundColumnStep(texturecolumn2, TRendererBsp.linedef.clslopestep[side]);
+      LS22 := TRendererSlopesX87.RoundColumnStep(LTexturecolumn2, TRendererBsp.linedef.clslopestep[LSide]);
 {$ENDIF}
-      if side <> 0 then
+      if LSide <> 0 then
       begin
-        s11 := -s11;
-        s22 := -s22;
+        LS11 := -LS11;
+        LS22 := -LS22;
       end;
-      sc2 := sc2 + s22;
-      sc1 := sc1 + s11;
+      LSc2 := LSc2 + LS22;
+      LSc1 := LSc1 + LS11;
     end;
 
 {$IFDEF CPUX86}
-    TRendererSegs2.pixhigh_dbl := (TRendererMain.centeryfrac / TRendererSegs.WORLDUNIT) - (TRendererSegs2.rw_scale_dbl / FRACUNIT) * (sc1 / TRendererSegs.WORLDUNIT);
+    TRendererSegs2.pixhigh_dbl := (TRendererMain.centeryfrac / TRendererSegs.WORLDUNIT) - (TRendererSegs2.rw_scale_dbl / FRACUNIT) * (LSc1 / TRendererSegs.WORLDUNIT);
 {$ELSE}
-    TRendererSegs2.pixhigh_dbl := TRendererSlopesX87.WallEdge(TRendererMain.centeryfrac / TRendererSegs.WORLDUNIT, TRendererSegs2.rw_scale_dbl / FRACUNIT, sc1 / TRendererSegs.WORLDUNIT);
+    TRendererSegs2.pixhigh_dbl := TRendererSlopesX87.WallEdge(TRendererMain.centeryfrac / TRendererSegs.WORLDUNIT, TRendererSegs2.rw_scale_dbl / FRACUNIT, LSc1 / TRendererSegs.WORLDUNIT);
 {$ENDIF}
 {$IFDEF CPUX86}
-    TRendererSegs2.pixhighstep_dbl := - (TRendererSegs2.rw_scalestep_dbl / FRACUNIT) * (sc2 / TRendererSegs.WORLDUNIT) +
-        (TRendererSegs2.rw_scale_dbl / FRACUNIT) * ((sc1 - sc2) / TRendererSegs.WORLDUNIT) / (TRendererSegs.rw_stopx - TRendererSegs.rw_x);
+    TRendererSegs2.pixhighstep_dbl := - (TRendererSegs2.rw_scalestep_dbl / FRACUNIT) * (LSc2 / TRendererSegs.WORLDUNIT) +
+        (TRendererSegs2.rw_scale_dbl / FRACUNIT) * ((LSc1 - LSc2) / TRendererSegs.WORLDUNIT) / (TRendererSegs.rw_stopx - TRendererSegs.rw_x);
 {$ELSE}
-    TRendererSegs2.pixhighstep_dbl := TRendererSlopesX87.WallEdgeStep(TRendererSegs2.rw_scalestep_dbl / FRACUNIT, sc2 / TRendererSegs.WORLDUNIT,
-      TRendererSegs2.rw_scale_dbl / FRACUNIT, (sc1 - sc2) / TRendererSegs.WORLDUNIT, TRendererSegs.rw_stopx - TRendererSegs.rw_x);
+    TRendererSegs2.pixhighstep_dbl := TRendererSlopesX87.WallEdgeStep(TRendererSegs2.rw_scalestep_dbl / FRACUNIT, LSc2 / TRendererSegs.WORLDUNIT,
+      TRendererSegs2.rw_scale_dbl / FRACUNIT, (LSc1 - LSc2) / TRendererSegs.WORLDUNIT, TRendererSegs.rw_stopx - TRendererSegs.rw_x);
 {$ENDIF}
 
-    TRendererSegs.pixhigh := (int64(TRendererMain.centeryfrac) div TRendererSegs.WORLDUNIT) - int64(sc1 div TRendererSegs.WORLDUNIT) * int64(TRendererSegs.rw_scale) div FRACUNIT;
+    TRendererSegs.pixhigh := (int64(TRendererMain.centeryfrac) div TRendererSegs.WORLDUNIT) - int64(LSc1 div TRendererSegs.WORLDUNIT) * int64(TRendererSegs.rw_scale) div FRACUNIT;
 {$IFDEF CPUX86}
-    TRendererSegs.pixhighstep := -TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scalestep, sc2 div TRendererSegs.WORLDUNIT) +
-        Round(TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scale, (sc1 - sc2) div TRendererSegs.WORLDUNIT) / (TRendererSegs.rw_stopx - TRendererSegs.rw_x));
+    TRendererSegs.pixhighstep := -TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scalestep, LSc2 div TRendererSegs.WORLDUNIT) +
+        Round(TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scale, (LSc1 - LSc2) div TRendererSegs.WORLDUNIT) / (TRendererSegs.rw_stopx - TRendererSegs.rw_x));
 {$ELSE}
-    TRendererSegs.pixhighstep := -TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scalestep, sc2 div TRendererSegs.WORLDUNIT) +
-        TX87Double.RoundQuotient(TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scale, (sc1 - sc2) div TRendererSegs.WORLDUNIT), TRendererSegs.rw_stopx - TRendererSegs.rw_x);
+    TRendererSegs.pixhighstep := -TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scalestep, LSc2 div TRendererSegs.WORLDUNIT) +
+        TX87Double.RoundQuotient(TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scale, (LSc1 - LSc2) div TRendererSegs.WORLDUNIT), TRendererSegs.rw_stopx - TRendererSegs.rw_x);
 {$ENDIF}
 
-    if TRendererBsp.linedef.flslopestep[side] <> 0.0 then
+    if TRendererBsp.linedef.flslopestep[LSide] <> 0.0 then
     begin
 {$IFDEF CPUX86}
-      s11 := Round(texturecolumn * TRendererBsp.linedef.flslopestep[side]);
+      LS11 := Round(LTexturecolumn * TRendererBsp.linedef.flslopestep[LSide]);
 {$ELSE}
-      s11 := TRendererSlopesX87.RoundColumnStep(texturecolumn, TRendererBsp.linedef.flslopestep[side]);
+      LS11 := TRendererSlopesX87.RoundColumnStep(LTexturecolumn, TRendererBsp.linedef.flslopestep[LSide]);
 {$ENDIF}
 {$IFDEF CPUX86}
-      s22 := Round(texturecolumn2 * TRendererBsp.linedef.flslopestep[side]);
+      LS22 := Round(LTexturecolumn2 * TRendererBsp.linedef.flslopestep[LSide]);
 {$ELSE}
-      s22 := TRendererSlopesX87.RoundColumnStep(texturecolumn2, TRendererBsp.linedef.flslopestep[side]);
+      LS22 := TRendererSlopesX87.RoundColumnStep(LTexturecolumn2, TRendererBsp.linedef.flslopestep[LSide]);
 {$ENDIF}
-      if side <> 0 then
+      if LSide <> 0 then
       begin
-        s11 := -s11;
-        s22 := -s22;
+        LS11 := -LS11;
+        LS22 := -LS22;
       end;
-      sf2 := sf2 + s22;
-      sf1 := sf1 + s11;
+      LSf2 := LSf2 + LS22;
+      LSf1 := LSf1 + LS11;
     end;
 
 {$IFDEF CPUX86}
-    TRendererSegs2.pixlow_dbl := (TRendererMain.centeryfrac / TRendererSegs.WORLDUNIT) - (TRendererSegs.rw_scale / FRACUNIT) * (sf1 / TRendererSegs.WORLDUNIT);
+    TRendererSegs2.pixlow_dbl := (TRendererMain.centeryfrac / TRendererSegs.WORLDUNIT) - (TRendererSegs.rw_scale / FRACUNIT) * (LSf1 / TRendererSegs.WORLDUNIT);
 {$ELSE}
-    TRendererSegs2.pixlow_dbl := TRendererSlopesX87.WallEdge(TRendererMain.centeryfrac / TRendererSegs.WORLDUNIT, TRendererSegs.rw_scale / FRACUNIT, sf1 / TRendererSegs.WORLDUNIT);
+    TRendererSegs2.pixlow_dbl := TRendererSlopesX87.WallEdge(TRendererMain.centeryfrac / TRendererSegs.WORLDUNIT, TRendererSegs.rw_scale / FRACUNIT, LSf1 / TRendererSegs.WORLDUNIT);
 {$ENDIF}
 {$IFDEF CPUX86}
-    TRendererSegs2.pixlowstep_dbl := -(TRendererSegs2.rw_scalestep_dbl / FRACUNIT) * (sf2 / TRendererSegs.WORLDUNIT) +
-        (TRendererSegs2.rw_scale_dbl / FRACUNIT) * ((sf1 - sf2) / TRendererSegs.WORLDUNIT) / (TRendererSegs.rw_stopx - TRendererSegs.rw_x);
+    TRendererSegs2.pixlowstep_dbl := -(TRendererSegs2.rw_scalestep_dbl / FRACUNIT) * (LSf2 / TRendererSegs.WORLDUNIT) +
+        (TRendererSegs2.rw_scale_dbl / FRACUNIT) * ((LSf1 - LSf2) / TRendererSegs.WORLDUNIT) / (TRendererSegs.rw_stopx - TRendererSegs.rw_x);
 {$ELSE}
-    TRendererSegs2.pixlowstep_dbl := TRendererSlopesX87.WallEdgeStep(TRendererSegs2.rw_scalestep_dbl / FRACUNIT, sf2 / TRendererSegs.WORLDUNIT,
-      TRendererSegs2.rw_scale_dbl / FRACUNIT, (sf1 - sf2) / TRendererSegs.WORLDUNIT, TRendererSegs.rw_stopx - TRendererSegs.rw_x);
+    TRendererSegs2.pixlowstep_dbl := TRendererSlopesX87.WallEdgeStep(TRendererSegs2.rw_scalestep_dbl / FRACUNIT, LSf2 / TRendererSegs.WORLDUNIT,
+      TRendererSegs2.rw_scale_dbl / FRACUNIT, (LSf1 - LSf2) / TRendererSegs.WORLDUNIT, TRendererSegs.rw_stopx - TRendererSegs.rw_x);
 {$ENDIF}
 
-    TRendererSegs.pixlow := (int64(TRendererMain.centeryfrac) div TRendererSegs.WORLDUNIT) - int64(sf1 div TRendererSegs.WORLDUNIT) * int64(TRendererSegs.rw_scale) div FRACUNIT;
+    TRendererSegs.pixlow := (int64(TRendererMain.centeryfrac) div TRendererSegs.WORLDUNIT) - int64(LSf1 div TRendererSegs.WORLDUNIT) * int64(TRendererSegs.rw_scale) div FRACUNIT;
 {$IFDEF CPUX86}
-    TRendererSegs.pixlowstep := -TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scalestep, sf2 div TRendererSegs.WORLDUNIT) +
-        Round(TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scale, (sf1 - sf2) div TRendererSegs.WORLDUNIT) / (TRendererSegs.rw_stopx - TRendererSegs.rw_x));
+    TRendererSegs.pixlowstep := -TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scalestep, LSf2 div TRendererSegs.WORLDUNIT) +
+        Round(TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scale, (LSf1 - LSf2) div TRendererSegs.WORLDUNIT) / (TRendererSegs.rw_stopx - TRendererSegs.rw_x));
 {$ELSE}
-    TRendererSegs.pixlowstep := -TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scalestep, sf2 div TRendererSegs.WORLDUNIT) +
-        TX87Double.RoundQuotient(TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scale, (sf1 - sf2) div TRendererSegs.WORLDUNIT), TRendererSegs.rw_stopx - TRendererSegs.rw_x);
+    TRendererSegs.pixlowstep := -TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scalestep, LSf2 div TRendererSegs.WORLDUNIT) +
+        TX87Double.RoundQuotient(TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scale, (LSf1 - LSf2) div TRendererSegs.WORLDUNIT), TRendererSegs.rw_stopx - TRendererSegs.rw_x);
 {$ENDIF}
   end;
 
-  side := TDelphiRoutines.intval(@TSetupBaseRoutines.sides[TRendererBsp.linedef.sidenum[0]] <> TRendererBsp.sidedef);
+  LSide := TDelphiRoutines.intval(@TSetupBaseRoutines.sides[TRendererBsp.linedef.sidenum[0]] <> TRendererBsp.sidedef);
 
-  if TRendererBsp.linedef.clslopestep[side] <> 0.0 then
+  if TRendererBsp.linedef.clslopestep[LSide] <> 0.0 then
   begin
 {$IFDEF CPUX86}
-    s11 := Round(texturecolumn * TRendererBsp.linedef.clslopestep[side]);
+    LS11 := Round(LTexturecolumn * TRendererBsp.linedef.clslopestep[LSide]);
 {$ELSE}
-    s11 := TRendererSlopesX87.RoundColumnStep(texturecolumn, TRendererBsp.linedef.clslopestep[side]);
+    LS11 := TRendererSlopesX87.RoundColumnStep(LTexturecolumn, TRendererBsp.linedef.clslopestep[LSide]);
 {$ENDIF}
 {$IFDEF CPUX86}
-    s22 := Round(texturecolumn2 * TRendererBsp.linedef.clslopestep[side]);
+    LS22 := Round(LTexturecolumn2 * TRendererBsp.linedef.clslopestep[LSide]);
 {$ELSE}
-    s22 := TRendererSlopesX87.RoundColumnStep(texturecolumn2, TRendererBsp.linedef.clslopestep[side]);
+    LS22 := TRendererSlopesX87.RoundColumnStep(LTexturecolumn2, TRendererBsp.linedef.clslopestep[LSide]);
 {$ENDIF}
-    if side <> 0 then
+    if LSide <> 0 then
     begin
-      s11 := -s11;
-      s22 := -s22;
+      LS11 := -LS11;
+      LS22 := -LS22;
     end;
-    sc22 := sc22 - s22;
-    sc11 := sc11 - s11;
+    LSc22 := LSc22 - LS22;
+    LSc11 := LSc11 - LS11;
   end;
 {$IFDEF CPUX86}
-  TRendererSegs2.topfrac_dbl := (TRendererMain.centeryfrac / TRendererSegs.WORLDUNIT) - (TRendererSegs2.rw_scale_dbl / FRACUNIT) * (sc11 / TRendererSegs.WORLDUNIT);
+  TRendererSegs2.topfrac_dbl := (TRendererMain.centeryfrac / TRendererSegs.WORLDUNIT) - (TRendererSegs2.rw_scale_dbl / FRACUNIT) * (LSc11 / TRendererSegs.WORLDUNIT);
 {$ELSE}
-  TRendererSegs2.topfrac_dbl := TRendererSlopesX87.WallEdge(TRendererMain.centeryfrac / TRendererSegs.WORLDUNIT, TRendererSegs2.rw_scale_dbl / FRACUNIT, sc11 / TRendererSegs.WORLDUNIT);
+  TRendererSegs2.topfrac_dbl := TRendererSlopesX87.WallEdge(TRendererMain.centeryfrac / TRendererSegs.WORLDUNIT, TRendererSegs2.rw_scale_dbl / FRACUNIT, LSc11 / TRendererSegs.WORLDUNIT);
 {$ENDIF}
 {$IFDEF CPUX86}
-  TRendererSegs2.topstep_dbl := -(TRendererSegs2.rw_scalestep_dbl / FRACUNIT) * (sc22 / TRendererSegs.WORLDUNIT) +
-      (TRendererSegs2.rw_scale_dbl / FRACUNIT) * ((sc11 - sc22) / TRendererSegs.WORLDUNIT) / (TRendererSegs.rw_stopx - TRendererSegs.rw_x);
+  TRendererSegs2.topstep_dbl := -(TRendererSegs2.rw_scalestep_dbl / FRACUNIT) * (LSc22 / TRendererSegs.WORLDUNIT) +
+      (TRendererSegs2.rw_scale_dbl / FRACUNIT) * ((LSc11 - LSc22) / TRendererSegs.WORLDUNIT) / (TRendererSegs.rw_stopx - TRendererSegs.rw_x);
 {$ELSE}
-  TRendererSegs2.topstep_dbl := TRendererSlopesX87.WallEdgeStep(TRendererSegs2.rw_scalestep_dbl / FRACUNIT, sc22 / TRendererSegs.WORLDUNIT,
-    TRendererSegs2.rw_scale_dbl / FRACUNIT, (sc11 - sc22) / TRendererSegs.WORLDUNIT, TRendererSegs.rw_stopx - TRendererSegs.rw_x);
+  TRendererSegs2.topstep_dbl := TRendererSlopesX87.WallEdgeStep(TRendererSegs2.rw_scalestep_dbl / FRACUNIT, LSc22 / TRendererSegs.WORLDUNIT,
+    TRendererSegs2.rw_scale_dbl / FRACUNIT, (LSc11 - LSc22) / TRendererSegs.WORLDUNIT, TRendererSegs.rw_stopx - TRendererSegs.rw_x);
 {$ENDIF}
 
-  TRendererSegs.topfrac := (int64(TRendererMain.centeryfrac) div TRendererSegs.WORLDUNIT) - int64(sc11 div TRendererSegs.WORLDUNIT) * int64(TRendererSegs.rw_scale) div FRACUNIT;
+  TRendererSegs.topfrac := (int64(TRendererMain.centeryfrac) div TRendererSegs.WORLDUNIT) - int64(LSc11 div TRendererSegs.WORLDUNIT) * int64(TRendererSegs.rw_scale) div FRACUNIT;
 {$IFDEF CPUX86}
-  TRendererSegs.topstep := -TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scalestep, sc22 div TRendererSegs.WORLDUNIT) +
-      Round(TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scale, (sc11 - sc22) div TRendererSegs.WORLDUNIT) / (TRendererSegs.rw_stopx - TRendererSegs.rw_x));
+  TRendererSegs.topstep := -TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scalestep, LSc22 div TRendererSegs.WORLDUNIT) +
+      Round(TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scale, (LSc11 - LSc22) div TRendererSegs.WORLDUNIT) / (TRendererSegs.rw_stopx - TRendererSegs.rw_x));
 {$ELSE}
-  TRendererSegs.topstep := -TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scalestep, sc22 div TRendererSegs.WORLDUNIT) +
-      TX87Double.RoundQuotient(TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scale, (sc11 - sc22) div TRendererSegs.WORLDUNIT), TRendererSegs.rw_stopx - TRendererSegs.rw_x);
+  TRendererSegs.topstep := -TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scalestep, LSc22 div TRendererSegs.WORLDUNIT) +
+      TX87Double.RoundQuotient(TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scale, (LSc11 - LSc22) div TRendererSegs.WORLDUNIT), TRendererSegs.rw_stopx - TRendererSegs.rw_x);
 {$ENDIF}
 
-  if TRendererBsp.linedef.flslopestep[side] <> 0.0 then
+  if TRendererBsp.linedef.flslopestep[LSide] <> 0.0 then
   begin
 {$IFDEF CPUX86}
-    s11 := Round(texturecolumn * TRendererBsp.linedef.flslopestep[side]);
+    LS11 := Round(LTexturecolumn * TRendererBsp.linedef.flslopestep[LSide]);
 {$ELSE}
-    s11 := TRendererSlopesX87.RoundColumnStep(texturecolumn, TRendererBsp.linedef.flslopestep[side]);
+    LS11 := TRendererSlopesX87.RoundColumnStep(LTexturecolumn, TRendererBsp.linedef.flslopestep[LSide]);
 {$ENDIF}
 {$IFDEF CPUX86}
-    s22 := Round(texturecolumn2 * TRendererBsp.linedef.flslopestep[side]);
+    LS22 := Round(LTexturecolumn2 * TRendererBsp.linedef.flslopestep[LSide]);
 {$ELSE}
-    s22 := TRendererSlopesX87.RoundColumnStep(texturecolumn2, TRendererBsp.linedef.flslopestep[side]);
+    LS22 := TRendererSlopesX87.RoundColumnStep(LTexturecolumn2, TRendererBsp.linedef.flslopestep[LSide]);
 {$ENDIF}
-    if side <> 0 then
+    if LSide <> 0 then
     begin
-      s11 := -s11;
-      s22 := -s22;
+      LS11 := -LS11;
+      LS22 := -LS22;
     end;
-    sf22 := sf22 - s22;
-    sf11 := sf11 - s11;
+    LSf22 := LSf22 - LS22;
+    LSf11 := LSf11 - LS11;
   end;
 {$IFDEF CPUX86}
-  TRendererSegs2.bottomfrac_dbl := (TRendererMain.centeryfrac / TRendererSegs.WORLDUNIT) - (TRendererSegs2.rw_scale_dbl / FRACUNIT) * (sf11 / TRendererSegs.WORLDUNIT);
+  TRendererSegs2.bottomfrac_dbl := (TRendererMain.centeryfrac / TRendererSegs.WORLDUNIT) - (TRendererSegs2.rw_scale_dbl / FRACUNIT) * (LSf11 / TRendererSegs.WORLDUNIT);
 {$ELSE}
-  TRendererSegs2.bottomfrac_dbl := TRendererSlopesX87.WallEdge(TRendererMain.centeryfrac / TRendererSegs.WORLDUNIT, TRendererSegs2.rw_scale_dbl / FRACUNIT, sf11 / TRendererSegs.WORLDUNIT);
+  TRendererSegs2.bottomfrac_dbl := TRendererSlopesX87.WallEdge(TRendererMain.centeryfrac / TRendererSegs.WORLDUNIT, TRendererSegs2.rw_scale_dbl / FRACUNIT, LSf11 / TRendererSegs.WORLDUNIT);
 {$ENDIF}
 {$IFDEF CPUX86}
-  TRendererSegs2.bottomstep_dbl := -(TRendererSegs2.rw_scalestep_dbl / FRACUNIT) * (sf22 / TRendererSegs.WORLDUNIT) +
-      (TRendererSegs2.rw_scale_dbl / FRACUNIT) * ((sf11 - sf22) / TRendererSegs.WORLDUNIT) / (TRendererSegs.rw_stopx - TRendererSegs.rw_x);
+  TRendererSegs2.bottomstep_dbl := -(TRendererSegs2.rw_scalestep_dbl / FRACUNIT) * (LSf22 / TRendererSegs.WORLDUNIT) +
+      (TRendererSegs2.rw_scale_dbl / FRACUNIT) * ((LSf11 - LSf22) / TRendererSegs.WORLDUNIT) / (TRendererSegs.rw_stopx - TRendererSegs.rw_x);
 {$ELSE}
-  TRendererSegs2.bottomstep_dbl := TRendererSlopesX87.WallEdgeStep(TRendererSegs2.rw_scalestep_dbl / FRACUNIT, sf22 / TRendererSegs.WORLDUNIT,
-    TRendererSegs2.rw_scale_dbl / FRACUNIT, (sf11 - sf22) / TRendererSegs.WORLDUNIT, TRendererSegs.rw_stopx - TRendererSegs.rw_x);
+  TRendererSegs2.bottomstep_dbl := TRendererSlopesX87.WallEdgeStep(TRendererSegs2.rw_scalestep_dbl / FRACUNIT, LSf22 / TRendererSegs.WORLDUNIT,
+    TRendererSegs2.rw_scale_dbl / FRACUNIT, (LSf11 - LSf22) / TRendererSegs.WORLDUNIT, TRendererSegs.rw_stopx - TRendererSegs.rw_x);
 {$ENDIF}
 
-  TRendererSegs.bottomfrac := (int64(TRendererMain.centeryfrac) div TRendererSegs.WORLDUNIT) - int64(sf11 div TRendererSegs.WORLDUNIT) * int64(TRendererSegs.rw_scale) div FRACUNIT;
+  TRendererSegs.bottomfrac := (int64(TRendererMain.centeryfrac) div TRendererSegs.WORLDUNIT) - int64(LSf11 div TRendererSegs.WORLDUNIT) * int64(TRendererSegs.rw_scale) div FRACUNIT;
 {$IFDEF CPUX86}
-  TRendererSegs.bottomstep := -TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scalestep, sf22 div TRendererSegs.WORLDUNIT) +
-      Round(TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scale, (sf11 - sf22) div TRendererSegs.WORLDUNIT) / (TRendererSegs.rw_stopx - TRendererSegs.rw_x));
+  TRendererSegs.bottomstep := -TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scalestep, LSf22 div TRendererSegs.WORLDUNIT) +
+      Round(TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scale, (LSf11 - LSf22) div TRendererSegs.WORLDUNIT) / (TRendererSegs.rw_stopx - TRendererSegs.rw_x));
 {$ELSE}
-  TRendererSegs.bottomstep := -TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scalestep, sf22 div TRendererSegs.WORLDUNIT) +
-      TX87Double.RoundQuotient(TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scale, (sf11 - sf22) div TRendererSegs.WORLDUNIT), TRendererSegs.rw_stopx - TRendererSegs.rw_x);
+  TRendererSegs.bottomstep := -TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scalestep, LSf22 div TRendererSegs.WORLDUNIT) +
+      TX87Double.RoundQuotient(TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scale, (LSf11 - LSf22) div TRendererSegs.WORLDUNIT), TRendererSegs.rw_stopx - TRendererSegs.rw_x);
 {$ENDIF}
 
   TRendererSegs.midtexture := 0;
@@ -1460,11 +1460,11 @@ begin
   TRendererSegs.bottomtexture := 0;
   TRendererSegs.maskedtexture := false;
 
-  pds.silhouette := SIL_BOTH;
-  pds.bsilheight := MAXINT;
-  pds.tsilheight := MININT;
+  LPds.silhouette := SIL_BOTH;
+  LPds.bsilheight := MAXINT;
+  LPds.tsilheight := MININT;
 
-  if TRendererBsp.backsector = nil then
+  if not Assigned(TRendererBsp.backsector) then
   begin
     // single sided line
     TRendererSegs.midtexture := TRendererData.texturetranslation[TRendererBsp.sidedef.midtexture];
@@ -1473,22 +1473,22 @@ begin
 
     TRendererSegs.rw_midtexturemid := TRendererSegs.rw_midtexturemid + TRendererBsp.sidedef.rowoffset + TRendererBsp.sidedef.midrowoffset;
 
-    pds.sprtopclip := @TRendererThings.screenheightarray;
-    pds.sprbottomclip := @TRendererThings.negonearray;
+    LPds.sprtopclip := @TRendererThings.screenheightarray;
+    LPds.sprbottomclip := @TRendererThings.negonearray;
   end
   else
   begin
     // two sided line
-    pds.sprtopclip := nil;
-    pds.sprbottomclip := nil;
+    LPds.sprtopclip := nil;
+    LPds.sprbottomclip := nil;
 
-    if (sc11 > sc1) or (sc22 > sc2) then
+    if (LSc11 > LSc1) or (LSc22 > LSc2) then
     begin
       TRendererSegs.toptexture := TRendererData.texturetranslation[TRendererBsp.sidedef.toptexture];
       TRendererSegs.rw_toptexturemid := TRendererBsp.frontsector.ceilingheight - TRendererMain.viewz;
     end;
 
-    if (sf11 < sf1) or (sf22 < sf2) then
+    if (LSf11 < LSf1) or (LSf22 < LSf2) then
     begin
       TRendererSegs.bottomtexture := TRendererData.texturetranslation[TRendererBsp.sidedef.bottomtexture];
       TRendererSegs.rw_bottomtexturemid := TRendererBsp.frontsector.floorheight - TRendererMain.viewz;
@@ -1498,19 +1498,19 @@ begin
     TRendererSegs.rw_bottomtexturemid := TRendererSegs.rw_bottomtexturemid + TRendererBsp.sidedef.rowoffset + TRendererBsp.sidedef.bottomrowoffset;
 
     // JVAL: 3d Floors
-    TRenderer3dFloors.R_StoreThickSideRange(pds, TRendererBsp.frontsector, TRendererBsp.backsector);
+    TRenderer3dFloors.R_StoreThickSideRange(LPds, TRendererBsp.frontsector, TRendererBsp.backsector);
 
-    if sf1 < sf2 then
-      sf1 := sf2;
-    if sc1 > sc2 then
-      sc1 := sc2;
+    if LSf1 < LSf2 then
+      LSf1 := LSf2;
+    if LSc1 > LSc2 then
+      LSc1 := LSc2;
     // allocate space for masked texture tables
     if TRendererBsp.sidedef.midtexture <> 0 then
     begin
       // masked midtexture
       TRendererSegs.maskedtexture := true;
       TRendererSegs.maskedtexturecol := PSmallIntArray(@TRendererPlane.openings[TRendererPlane.lastopening - TRendererSegs.rw_x]);
-      pds.maskedtexturecol := TRendererSegs.maskedtexturecol;
+      LPds.maskedtexturecol := TRendererSegs.maskedtexturecol;
       TRendererPlane.lastopening := TRendererPlane.lastopening + TRendererSegs.rw_stopx - TRendererSegs.rw_x;
     end;
   end;
@@ -1547,15 +1547,15 @@ begin
     end;
   end;
 
-  if sc11 > sc22 then
-    sc11 := sc22;
-  if sf11 < sf22 then
-    sf11 := sf22;
+  if LSc11 > LSc22 then
+    LSc11 := LSc22;
+  if LSf11 < LSf22 then
+    LSf11 := LSf22;
 
   // render it
   if TRendererSegs.markceiling then
   begin
-    if TRendererPlane.ceilingplane <> nil then
+    if Assigned(TRendererPlane.ceilingplane) then
       TRendererPlane.ceilingplane := TRendererPlane.R_CheckPlane(TRendererPlane.ceilingplane, TRendererSegs.rw_x, TRendererSegs.rw_stopx - 1)
     else
       TRendererSegs.markceiling := false;
@@ -1563,7 +1563,7 @@ begin
 
   if TRendererSegs.markfloor then
   begin
-    if TRendererPlane.floorplane <> nil then
+    if Assigned(TRendererPlane.floorplane) then
     begin
       // cph 2003/04/18  - ceilingplane and floorplane might be the same
       // visplane (e.g. if both skies); R_CheckPlane doesn't know about
@@ -1582,24 +1582,24 @@ begin
 
   if TRendererBsp.curline.specialoffsets then
   begin
-    if pds.use_double then
+    if LPds.use_double then
     begin
-      if pds.midvis <> nil then
+      if Assigned(LPds.midvis) then
       begin
-        if (pds.midsec <> nil) then
+        if (Assigned(LPds.midsec)) then
         begin
-          TRendererSegs2.f_RenderSegLoop_dbl_3dFloors_Vis_SO(pds);
+          TRendererSegs2.f_RenderSegLoop_dbl_3dFloors_Vis_SO(LPds);
         end
         else
         begin
-          TRendererSegs2.f_RenderSegLoop_dbl_Vis_SO(pds);
+          TRendererSegs2.f_RenderSegLoop_dbl_Vis_SO(LPds);
         end;
       end
       else
       begin
-        if (pds.midsec <> nil) then
+        if (Assigned(LPds.midsec)) then
         begin
-          TRendererSegs2.f_RenderSegLoop_dbl_3dFloors_SO(pds);
+          TRendererSegs2.f_RenderSegLoop_dbl_3dFloors_SO(LPds);
         end
         else
         begin
@@ -1609,22 +1609,22 @@ begin
     end
     else
     begin
-      if pds.midvis <> nil then
+      if Assigned(LPds.midvis) then
       begin
-        if (pds.midsec <> nil) then
+        if (Assigned(LPds.midsec)) then
         begin
-          TRendererSegs2.f_RenderSegLoop_3dFloors_Vis_SO(pds);
+          TRendererSegs2.f_RenderSegLoop_3dFloors_Vis_SO(LPds);
         end
         else
         begin
-          TRendererSegs2.f_RenderSegLoop_Vis_SO(pds);
+          TRendererSegs2.f_RenderSegLoop_Vis_SO(LPds);
         end;
       end
       else
       begin
-        if (pds.midsec <> nil) then
+        if (Assigned(LPds.midsec)) then
         begin
-          TRendererSegs2.f_RenderSegLoop_3dFloors_SO(pds);
+          TRendererSegs2.f_RenderSegLoop_3dFloors_SO(LPds);
         end
         else
         begin
@@ -1635,24 +1635,24 @@ begin
   end
   else
   begin
-    if pds.use_double then
+    if LPds.use_double then
     begin
-      if pds.midvis <> nil then
+      if Assigned(LPds.midvis) then
       begin
-        if (pds.midsec <> nil) then
+        if (Assigned(LPds.midsec)) then
         begin
-          TRendererSegs2.f_RenderSegLoop_dbl_3dFloors_Vis(pds);
+          TRendererSegs2.f_RenderSegLoop_dbl_3dFloors_Vis(LPds);
         end
         else
         begin
-          TRendererSegs2.f_RenderSegLoop_dbl_Vis(pds);
+          TRendererSegs2.f_RenderSegLoop_dbl_Vis(LPds);
         end;
       end
       else
       begin
-        if (pds.midsec <> nil) then
+        if (Assigned(LPds.midsec)) then
         begin
-          TRendererSegs2.f_RenderSegLoop_dbl_3dFloors(pds);
+          TRendererSegs2.f_RenderSegLoop_dbl_3dFloors(LPds);
         end
         else
         begin
@@ -1662,22 +1662,22 @@ begin
     end
     else
     begin
-      if pds.midvis <> nil then
+      if Assigned(LPds.midvis) then
       begin
-        if (pds.midsec <> nil) then
+        if (Assigned(LPds.midsec)) then
         begin
-          TRendererSegs2.f_RenderSegLoop_3dFloors_Vis(pds);
+          TRendererSegs2.f_RenderSegLoop_3dFloors_Vis(LPds);
         end
         else
         begin
-          TRendererSegs2.f_RenderSegLoop_Vis(pds);
+          TRendererSegs2.f_RenderSegLoop_Vis(LPds);
         end;
       end
       else
       begin
-        if (pds.midsec <> nil) then
+        if (Assigned(LPds.midsec)) then
         begin
-          TRendererSegs2.f_RenderSegLoop_3dFloors(pds);
+          TRendererSegs2.f_RenderSegLoop_3dFloors(LPds);
         end
         else
         begin
@@ -1687,24 +1687,24 @@ begin
     end;
   end;
 
-  if (sf11 > sf1) and (sf1 < 0) and (pds.bsilheight < sf11) then
-    pds.bsilheight := sf11;
-  if (sc11 < sc1) and (sc1 > 0) and (pds.tsilheight > sc11) then
-    pds.tsilheight := sc11;
+  if (LSf11 > LSf1) and (LSf1 < 0) and (LPds.bsilheight < LSf11) then
+    LPds.bsilheight := LSf11;
+  if (LSc11 < LSc1) and (LSc1 > 0) and (LPds.tsilheight > LSc11) then
+    LPds.tsilheight := LSc11;
 
   // save sprite clipping info
-  if pds.sprtopclip = nil then
+  if not Assigned(LPds.sprtopclip) then
   begin
-    TDelphiRoutines.memcpy(@TRendererPlane.openings[TRendererPlane.lastopening], @TRendererPlane.ceilingclip[start], SizeOf(TRendererPlane.ceilingclip[0]) * (TRendererSegs.rw_stopx - start));
-    pds.sprtopclip := PSmallIntArray(@TRendererPlane.openings[TRendererPlane.lastopening - start]);
-    TRendererPlane.lastopening := TRendererPlane.lastopening + TRendererSegs.rw_stopx - start;
+    TDelphiRoutines.memcpy(@TRendererPlane.openings[TRendererPlane.lastopening], @TRendererPlane.ceilingclip[AStart], SizeOf(TRendererPlane.ceilingclip[0]) * (TRendererSegs.rw_stopx - AStart));
+    LPds.sprtopclip := PSmallIntArray(@TRendererPlane.openings[TRendererPlane.lastopening - AStart]);
+    TRendererPlane.lastopening := TRendererPlane.lastopening + TRendererSegs.rw_stopx - AStart;
   end;
 
-  if pds.sprbottomclip = nil then
+  if not Assigned(LPds.sprbottomclip) then
   begin
-    TDelphiRoutines.memcpy(@TRendererPlane.openings[TRendererPlane.lastopening], @TRendererPlane.floorclip[start], SizeOf(TRendererPlane.floorclip[0]) * (TRendererSegs.rw_stopx - start));
-    pds.sprbottomclip := PSmallIntArray(@TRendererPlane.openings[TRendererPlane.lastopening - start]);
-    TRendererPlane.lastopening := TRendererPlane.lastopening + TRendererSegs.rw_stopx - start;
+    TDelphiRoutines.memcpy(@TRendererPlane.openings[TRendererPlane.lastopening], @TRendererPlane.floorclip[AStart], SizeOf(TRendererPlane.floorclip[0]) * (TRendererSegs.rw_stopx - AStart));
+    LPds.sprbottomclip := PSmallIntArray(@TRendererPlane.openings[TRendererPlane.lastopening - AStart]);
+    TRendererPlane.lastopening := TRendererPlane.lastopening + TRendererSegs.rw_stopx - AStart;
   end;
 
   inc(TRendererBsp.ds_p);
@@ -1717,45 +1717,45 @@ end;
 // output: x, y, z -> Screen coordinates
 //
 //==============================================================================
-class procedure TRendererSlopesLocal.R_SlopesCalcSSPoint(const wx, wy, wz: fixed_t; var x, y, z: Double);
+class procedure TRendererSlopesLocal.R_SlopesCalcSSPoint(const AWx, AWy, AWz: fixed_t; var AX, AY, AZ: Double);
 {$IFDEF CPUX86}
 var
-  x1, y1: Double;
-  tr_x: Double;
-  tr_y: Double;
-  tr_z: Double;
-  tx: Double;
-  tz: Double;
-  xscale: Double;
-  yscale: Double;
-  dcos, dsin: Double;
+  LX1, LY1: Double;
+  LTr_x: Double;
+  LTr_y: Double;
+  LTr_z: Double;
+  LTx: Double;
+  LTz: Double;
+  LXscale: Double;
+  LYscale: Double;
+  LDcos, LDsin: Double;
 {$ENDIF}
 begin
 {$IFDEF CPUX86}
-  tr_x := (wx - TRendererMain.viewx) / FRACUNIT;
-  tr_y := (wy - TRendererMain.viewy) / FRACUNIT;
-  tr_z := (wz - TRendererMain.viewz) / FRACUNIT;
-  dcos := TRendererMain.dviewcos;
-  dsin := TRendererMain.dviewsin;
+  LTr_x := (AWx - TRendererMain.viewx) / FRACUNIT;
+  LTr_y := (AWy - TRendererMain.viewy) / FRACUNIT;
+  LTr_z := (AWz - TRendererMain.viewz) / FRACUNIT;
+  LDcos := TRendererMain.dviewcos;
+  LDsin := TRendererMain.dviewsin;
 
-  tz := 1.0 / (tr_x * dcos + tr_y * dsin);
+  LTz := 1.0 / (LTr_x * LDcos + LTr_y * LDsin);
 
-  z := TRendererMain.projection * tz;
-  xscale := z / FRACUNIT;
+  AZ := TRendererMain.projection * LTz;
+  LXscale := AZ / FRACUNIT;
 
-  tx := tr_x * dsin - tr_y * dcos;
+  LTx := LTr_x * LDsin - LTr_y * LDcos;
 
-  x1 := TRendererMain.centerx + tx * xscale;
+  LX1 := TRendererMain.centerx + LTx * LXscale;
 
-  yscale := TRendererMain.projectiony / FRACUNIT * tz;
-  y1 := TRendererMain.centery - tr_z * yscale;
+  LYscale := TRendererMain.projectiony / FRACUNIT * LTz;
+  LY1 := TRendererMain.centery - LTr_z * LYscale;
 
-  x := x1;
-  y := y1;
+  AX := LX1;
+  AY := LY1;
 {$ELSE}
   // the same numbers as the 32 bit FPU (issue #40)
-  TRendererSlopesX87.ProjectPoint(wx, wy, wz, TRendererMain.viewx, TRendererMain.viewy, TRendererMain.viewz, TRendererMain.projection, TRendererMain.projectiony, TRendererMain.centerx, TRendererMain.centery,
-    TRendererMain.dviewsin, TRendererMain.dviewcos, x, y, z);
+  TRendererSlopesX87.ProjectPoint(AWx, AWy, AWz, TRendererMain.viewx, TRendererMain.viewy, TRendererMain.viewz, TRendererMain.projection, TRendererMain.projectiony, TRendererMain.centerx, TRendererMain.centery,
+    TRendererMain.dviewsin, TRendererMain.dviewcos, AX, AY, AZ);
 {$ENDIF}
 end;
 
@@ -1764,433 +1764,433 @@ end;
 // R_VisSlopeFromSubsector
 //
 //==============================================================================
-class function TRendererSlopesLocal.R_VisSlopeFromSubsector(const ssector: Psubsector_t;
-  const virtualfloor: boolean): Pvisslope_t;
+class function TRendererSlopesLocal.R_VisSlopeFromSubsector(const ASsector: Psubsector_t;
+  const AVirtualfloor: boolean): Pvisslope_t;
 var
-  i, j, k, l: integer;
-  seg: Pseg_t;
-  h: fixed_t;
-  p, p1, p2: Psspoint_t;
-  numsspoints: integer;
-  plane: Pvisslope_t;
-  y1, y2, x: integer;
-  xpos: Double;
-  xfrac: Double;
-  tpos: Double;
-  tfrac: Double;
-  top, bottom: integer;
-  pic: integer;
-  subjI: TPaths;
-  clipI: TPaths;
-  solutionI: TPaths;
-  cnt: integer;
-  ret: boolean;
-  fovhangle: angle_t;
-  y2stop: integer;
-  sX, sY: integer;
-  sec: Psector_t;
-  Theta, rTheta: Double;
-  xscale, yscale: fixed_t;
+  LI, LJ, LK, LL: integer;
+  LSeg: Pseg_t;
+  LH: fixed_t;
+  LP, LP1, LP2: Psspoint_t;
+  LNumsspoints: integer;
+  LPlane: Pvisslope_t;
+  LY1, LY2, LX: integer;
+  LXpos: Double;
+  LXfrac: Double;
+  LTpos: Double;
+  LTfrac: Double;
+  LTop, LBottom: integer;
+  LPic: integer;
+  LSubjI: TPaths;
+  LClipI: TPaths;
+  LSolutionI: TPaths;
+  LCnt: integer;
+  LRet: boolean;
+  LFovhangle: angle_t;
+  LY2stop: integer;
+  LSX, LSY: integer;
+  LSec: Psector_t;
+  LTheta, LRTheta: Double;
+  LXscale, LYscale: fixed_t;
 {$IFDEF DEBUG}
-  slopeheight: fixed_t;
+  LSlopeheight: fixed_t;
 {$ENDIF}
-  tX, tY, tZ: Double;
-  splitfactor: integer;
+  LTX, LTY, LTZ: Double;
+  LSplitfactor: integer;
 begin
   if TRendererSubsectors.map_max_bound > 4096 then
-    splitfactor := 1
+    LSplitfactor := 1
   else
-    splitfactor := SLOPESPLITFACTOR;
+    LSplitfactor := SLOPESPLITFACTOR;
   // JVAL: Get Points from segs
   // SPEEDUP -> TO BE MOVED IN P_SETUP, ALONG WITH TClipper contruction ?
-  SetLength(subjI, 1);
-  SetLength(subjI[0], ssector.numlines * splitfactor);
-  k := 0;
-  seg := @TSetupBaseRoutines.segs[ssector.firstline];
-  for j := 0 to ssector.numlines - 1 do
+  SetLength(LSubjI, 1);
+  SetLength(LSubjI[0], ASsector.numlines * LSplitfactor);
+  LK := 0;
+  LSeg := @TSetupBaseRoutines.segs[ASsector.firstline];
+  for LJ := 0 to ASsector.numlines - 1 do
   begin
-    subjI[0][k] := TClipperUtils.R_MakeClipperPoint(seg.v1);
-    Inc(k);
-    for l := 1 to splitfactor - 1 do
+    LSubjI[0][LK] := TClipperUtils.R_MakeClipperPoint(LSeg.v1);
+    Inc(LK);
+    for LL := 1 to LSplitfactor - 1 do
     begin
-      subjI[0][k] := TClipperUtils.R_MakeClipperPoint(
-        (seg.v1.x * (splitfactor - l) + seg.v2.x * l) div splitfactor,
-        (seg.v1.y * (splitfactor - l) + seg.v2.y * l) div splitfactor
+      LSubjI[0][LK] := TClipperUtils.R_MakeClipperPoint(
+        (LSeg.v1.x * (LSplitfactor - LL) + LSeg.v2.x * LL) div LSplitfactor,
+        (LSeg.v1.y * (LSplitfactor - LL) + LSeg.v2.y * LL) div LSplitfactor
        );
-      Inc(k);
+      Inc(LK);
     end;
-    Inc(seg);
+    Inc(LSeg);
   end;
 
-  fovhangle := TRendererMain.fov * ANGLETOFINEUNIT div 2;
+  LFovhangle := TRendererMain.fov * ANGLETOFINEUNIT div 2;
   // MOVE THIS TO R_RenderPlayerView ?
-  SetLength(clipI, 1);
-  SetLength(clipI[0], 4);
+  SetLength(LClipI, 1);
+  SetLength(LClipI[0], 4);
 {$IFDEF CPUX86}
-  clipI[0][0] := TClipperUtils.R_MakeClipperPoint(
-    TRendererMain.viewx + Round(cos((TRendererMain.viewangle + fovhangle) * ANGLE_T_TO_RAD) * MINZ),
-    TRendererMain.viewy + Round(sin((TRendererMain.viewangle + fovhangle) * ANGLE_T_TO_RAD) * MINZ));
-  clipI[0][1] := TClipperUtils.R_MakeClipperPoint(
-    TRendererMain.viewx + Round(cos((TRendererMain.viewangle - fovhangle) * ANGLE_T_TO_RAD) * MINZ),
-    TRendererMain.viewy + Round(sin((TRendererMain.viewangle - fovhangle) * ANGLE_T_TO_RAD) * MINZ));
-  clipI[0][2] := TClipperUtils.R_MakeClipperPoint(
-    TRendererMain.viewx + Round(cos((TRendererMain.viewangle - fovhangle) * ANGLE_T_TO_RAD) * MAXZ),
-    TRendererMain.viewy + Round(sin((TRendererMain.viewangle - fovhangle) * ANGLE_T_TO_RAD) * MAXZ));
-  clipI[0][3] := TClipperUtils.R_MakeClipperPoint(
-    TRendererMain.viewx + Round(cos((TRendererMain.viewangle + fovhangle) * ANGLE_T_TO_RAD) * MAXZ),
-    TRendererMain.viewy + Round(sin((TRendererMain.viewangle + fovhangle) * ANGLE_T_TO_RAD) * MAXZ));
+  LClipI[0][0] := TClipperUtils.R_MakeClipperPoint(
+    TRendererMain.viewx + Round(cos((TRendererMain.viewangle + LFovhangle) * ANGLE_T_TO_RAD) * MINZ),
+    TRendererMain.viewy + Round(sin((TRendererMain.viewangle + LFovhangle) * ANGLE_T_TO_RAD) * MINZ));
+  LClipI[0][1] := TClipperUtils.R_MakeClipperPoint(
+    TRendererMain.viewx + Round(cos((TRendererMain.viewangle - LFovhangle) * ANGLE_T_TO_RAD) * MINZ),
+    TRendererMain.viewy + Round(sin((TRendererMain.viewangle - LFovhangle) * ANGLE_T_TO_RAD) * MINZ));
+  LClipI[0][2] := TClipperUtils.R_MakeClipperPoint(
+    TRendererMain.viewx + Round(cos((TRendererMain.viewangle - LFovhangle) * ANGLE_T_TO_RAD) * MAXZ),
+    TRendererMain.viewy + Round(sin((TRendererMain.viewangle - LFovhangle) * ANGLE_T_TO_RAD) * MAXZ));
+  LClipI[0][3] := TClipperUtils.R_MakeClipperPoint(
+    TRendererMain.viewx + Round(cos((TRendererMain.viewangle + LFovhangle) * ANGLE_T_TO_RAD) * MAXZ),
+    TRendererMain.viewy + Round(sin((TRendererMain.viewangle + LFovhangle) * ANGLE_T_TO_RAD) * MAXZ));
 
 {$ELSE}
   // the same numbers as the 32 bit FPU (issue #40)
-  clipI[0][0] := TClipperUtils.R_MakeClipperPoint(
-    TRendererMain.viewx + TRendererX87.RoundAngleProduct(angle_t(TRendererMain.viewangle + fovhangle), MINZ, true),
-    TRendererMain.viewy + TRendererX87.RoundAngleProduct(angle_t(TRendererMain.viewangle + fovhangle), MINZ, false));
-  clipI[0][1] := TClipperUtils.R_MakeClipperPoint(
-    TRendererMain.viewx + TRendererX87.RoundAngleProduct(angle_t(TRendererMain.viewangle - fovhangle), MINZ, true),
-    TRendererMain.viewy + TRendererX87.RoundAngleProduct(angle_t(TRendererMain.viewangle - fovhangle), MINZ, false));
-  clipI[0][2] := TClipperUtils.R_MakeClipperPoint(
-    TRendererMain.viewx + TRendererX87.RoundAngleProduct(angle_t(TRendererMain.viewangle - fovhangle), MAXZ, true),
-    TRendererMain.viewy + TRendererX87.RoundAngleProduct(angle_t(TRendererMain.viewangle - fovhangle), MAXZ, false));
-  clipI[0][3] := TClipperUtils.R_MakeClipperPoint(
-    TRendererMain.viewx + TRendererX87.RoundAngleProduct(angle_t(TRendererMain.viewangle + fovhangle), MAXZ, true),
-    TRendererMain.viewy + TRendererX87.RoundAngleProduct(angle_t(TRendererMain.viewangle + fovhangle), MAXZ, false));
+  LClipI[0][0] := TClipperUtils.R_MakeClipperPoint(
+    TRendererMain.viewx + TRendererX87.RoundAngleProduct(angle_t(TRendererMain.viewangle + LFovhangle), MINZ, true),
+    TRendererMain.viewy + TRendererX87.RoundAngleProduct(angle_t(TRendererMain.viewangle + LFovhangle), MINZ, false));
+  LClipI[0][1] := TClipperUtils.R_MakeClipperPoint(
+    TRendererMain.viewx + TRendererX87.RoundAngleProduct(angle_t(TRendererMain.viewangle - LFovhangle), MINZ, true),
+    TRendererMain.viewy + TRendererX87.RoundAngleProduct(angle_t(TRendererMain.viewangle - LFovhangle), MINZ, false));
+  LClipI[0][2] := TClipperUtils.R_MakeClipperPoint(
+    TRendererMain.viewx + TRendererX87.RoundAngleProduct(angle_t(TRendererMain.viewangle - LFovhangle), MAXZ, true),
+    TRendererMain.viewy + TRendererX87.RoundAngleProduct(angle_t(TRendererMain.viewangle - LFovhangle), MAXZ, false));
+  LClipI[0][3] := TClipperUtils.R_MakeClipperPoint(
+    TRendererMain.viewx + TRendererX87.RoundAngleProduct(angle_t(TRendererMain.viewangle + LFovhangle), MAXZ, true),
+    TRendererMain.viewy + TRendererX87.RoundAngleProduct(angle_t(TRendererMain.viewangle + LFovhangle), MAXZ, false));
 {$ENDIF}
 
   with TClipper.Create([ioPreserveCollinear]) do
   try
-    AddPaths(subjI, ptSubject, true);
-    AddPaths(clipI, ptClip, true);
-    ret := Execute(ctIntersection, solutionI, pftNonZero, pftNonZero);
+    AddPaths(LSubjI, ptSubject, true);
+    AddPaths(LClipI, ptClip, true);
+    LRet := Execute(ctIntersection, LSolutionI, pftNonZero, pftNonZero);
   finally
     Free;
   end;
 
-  SetLength(subjI[0], 0);
-  SetLength(subjI, 0);
-  SetLength(clipI[0], 0);
-  SetLength(clipI, 0);
+  SetLength(LSubjI[0], 0);
+  SetLength(LSubjI, 0);
+  SetLength(LClipI[0], 0);
+  SetLength(LClipI, 0);
 
-  sec := ssector.sector;
+  LSec := ASsector.sector;
 
-  if length(solutionI) = 0 then
+  if length(LSolutionI) = 0 then
   begin
-    Result := R_FindExistingVisSlope(sec.iSectorID, virtualfloor);
+    Result := R_FindExistingVisSlope(LSec.iSectorID, AVirtualfloor);
     exit;
   end;
 
-  if not ret then
+  if not LRet then
   begin
-    SetLength(solutionI[0], 0);
-    SetLength(solutionI, 0);
-    Result := R_FindExistingVisSlope(sec.iSectorID, virtualfloor);
+    SetLength(LSolutionI[0], 0);
+    SetLength(LSolutionI, 0);
+    Result := R_FindExistingVisSlope(LSec.iSectorID, AVirtualfloor);
     exit;
   end;
 
   // JVAL: Rebuild point list
-  numsspoints := 0;
+  LNumsspoints := 0;
 
-  cnt := Length(solutionI[0]);
-  if cnt >= MAXSUBSECTORPOINTS then
-    cnt := MAXSUBSECTORPOINTS - 1;  // JVAL: Do not overflow and crash
-  if virtualfloor then
+  LCnt := Length(LSolutionI[0]);
+  if LCnt >= MAXSUBSECTORPOINTS then
+    LCnt := MAXSUBSECTORPOINTS - 1;  // JVAL: Do not overflow and crash
+  if AVirtualfloor then
   begin
 {$IFDEF DEBUG}
-    slopeheight := TSlopeRoutines.P_FloorHeight(sec, TRendererMain.viewx, TRendererMain.viewy);
+    LSlopeheight := TSlopeRoutines.P_FloorHeight(LSec, TRendererMain.viewx, TRendererMain.viewy);
 {$ENDIF}
-    for j := 0 to cnt - 1 do
+    for LJ := 0 to LCnt - 1 do
     begin
-      sX := solutionI[0][j].x * POINTUNIT + TRendererMain.viewx;
-      sY := solutionI[0][j].y * POINTUNIT + TRendererMain.viewy;
-      h := TSlopeRoutines.P_FloorHeight(sec, sX, sY);
+      LSX := LSolutionI[0][LJ].x * POINTUNIT + TRendererMain.viewx;
+      LSY := LSolutionI[0][LJ].y * POINTUNIT + TRendererMain.viewy;
+      LH := TSlopeRoutines.P_FloorHeight(LSec, LSX, LSY);
       R_SlopesCalcSSPoint(
-        sX,
-        sY,
-        h,
-        sspoints[numsspoints].screenX,
-        sspoints[numsspoints].screenY,
-        sspoints[numsspoints].screenZ
+        LSX,
+        LSY,
+        LH,
+        sspoints[LNumsspoints].screenX,
+        sspoints[LNumsspoints].screenY,
+        sspoints[LNumsspoints].screenZ
       );
 
-      sspoints[numsspoints].worldX := sX;
-      sspoints[numsspoints].worldY := sY;
+      sspoints[LNumsspoints].worldX := LSX;
+      sspoints[LNumsspoints].worldY := LSY;
 
       R_SlopesCalcSSPoint(
-        sX,
-        sY,
-        h + SLOPECOEFF,
-        tX,
-        tY,
-        tZ
+        LSX,
+        LSY,
+        LH + SLOPECOEFF,
+        LTX,
+        LTY,
+        LTZ
       );
 
       // Find best spot
 {$IFDEF CPUX86}
-      if Abs(TRendererMain.centery - tY) > Abs(TRendererMain.centery - sspoints[numsspoints].screenY) then
-        sspoints[numsspoints].worldZ := (h - TRendererMain.viewz + SLOPECOEFF) /
-                           (-TRendererMain.centeryfrac - FRACUNIT div 2 + tY * FRACUNIT) *
+      if Abs(TRendererMain.centery - LTY) > Abs(TRendererMain.centery - sspoints[LNumsspoints].screenY) then
+        sspoints[LNumsspoints].worldZ := (LH - TRendererMain.viewz + SLOPECOEFF) /
+                           (-TRendererMain.centeryfrac - FRACUNIT div 2 + LTY * FRACUNIT) *
                             TRendererMain.projectiony
       else
-        sspoints[numsspoints].worldZ := (h - TRendererMain.viewz) /
-                           (-TRendererMain.centeryfrac - FRACUNIT div 2 + sspoints[numsspoints].screenY * FRACUNIT) *
+        sspoints[LNumsspoints].worldZ := (LH - TRendererMain.viewz) /
+                           (-TRendererMain.centeryfrac - FRACUNIT div 2 + sspoints[LNumsspoints].screenY * FRACUNIT) *
                             TRendererMain.projectiony;
 {$ELSE}
       // the same numbers as the 32 bit FPU (issue #40)
-      if Abs(TRendererMain.centery - tY) > Abs(TRendererMain.centery - sspoints[numsspoints].screenY) then
-        sspoints[numsspoints].worldZ := TRendererSlopesX87.WorldDepth(h - TRendererMain.viewz + SLOPECOEFF,
-          -TRendererMain.centeryfrac - FRACUNIT div 2, tY, TRendererMain.projectiony)
+      if Abs(TRendererMain.centery - LTY) > Abs(TRendererMain.centery - sspoints[LNumsspoints].screenY) then
+        sspoints[LNumsspoints].worldZ := TRendererSlopesX87.WorldDepth(LH - TRendererMain.viewz + SLOPECOEFF,
+          -TRendererMain.centeryfrac - FRACUNIT div 2, LTY, TRendererMain.projectiony)
       else
-        sspoints[numsspoints].worldZ := TRendererSlopesX87.WorldDepth(h - TRendererMain.viewz,
-          -TRendererMain.centeryfrac - FRACUNIT div 2, sspoints[numsspoints].screenY, TRendererMain.projectiony);
+        sspoints[LNumsspoints].worldZ := TRendererSlopesX87.WorldDepth(LH - TRendererMain.viewz,
+          -TRendererMain.centeryfrac - FRACUNIT div 2, sspoints[LNumsspoints].screenY, TRendererMain.projectiony);
 {$ENDIF}
 
-      Inc(numsspoints);
+      Inc(LNumsspoints);
     end;
   end
   else
   begin
 {$IFDEF DEBUG}
-    slopeheight := TSlopeRoutines.P_CeilingHeight(sec, TRendererMain.viewx, TRendererMain.viewy);
+    LSlopeheight := TSlopeRoutines.P_CeilingHeight(LSec, TRendererMain.viewx, TRendererMain.viewy);
 {$ENDIF}
-    for j := 0 to cnt - 1 do
+    for LJ := 0 to LCnt - 1 do
     begin
-      sX := solutionI[0][j].x * POINTUNIT + TRendererMain.viewx;
-      sY := solutionI[0][j].y * POINTUNIT + TRendererMain.viewy;
-      h := TSlopeRoutines.P_CeilingHeight(sec, sX, sY);
+      LSX := LSolutionI[0][LJ].x * POINTUNIT + TRendererMain.viewx;
+      LSY := LSolutionI[0][LJ].y * POINTUNIT + TRendererMain.viewy;
+      LH := TSlopeRoutines.P_CeilingHeight(LSec, LSX, LSY);
       R_SlopesCalcSSPoint(
-        sX,
-        sY,
-        h,
-        sspoints[numsspoints].screenX,
-        sspoints[numsspoints].screenY,
-        sspoints[numsspoints].screenZ
+        LSX,
+        LSY,
+        LH,
+        sspoints[LNumsspoints].screenX,
+        sspoints[LNumsspoints].screenY,
+        sspoints[LNumsspoints].screenZ
       );
 
-      sspoints[numsspoints].worldX := sX;
-      sspoints[numsspoints].worldY := sY;
+      sspoints[LNumsspoints].worldX := LSX;
+      sspoints[LNumsspoints].worldY := LSY;
 
       R_SlopesCalcSSPoint(
-        sX,
-        sY,
-        h + SLOPECOEFF,
-        tX,
-        tY,
-        tZ
+        LSX,
+        LSY,
+        LH + SLOPECOEFF,
+        LTX,
+        LTY,
+        LTZ
       );
 
       // Find best spot
 {$IFDEF CPUX86}
-      if Abs(TRendererMain.centery - tY) > Abs(TRendererMain.centery - sspoints[numsspoints].screenY) then
-        sspoints[numsspoints].worldZ := (h - TRendererMain.viewz + SLOPECOEFF) /
-                           (-TRendererMain.centeryfrac - FRACUNIT div 2 + tY * FRACUNIT) *
+      if Abs(TRendererMain.centery - LTY) > Abs(TRendererMain.centery - sspoints[LNumsspoints].screenY) then
+        sspoints[LNumsspoints].worldZ := (LH - TRendererMain.viewz + SLOPECOEFF) /
+                           (-TRendererMain.centeryfrac - FRACUNIT div 2 + LTY * FRACUNIT) *
                             TRendererMain.projectiony
       else
-        sspoints[numsspoints].worldZ := (h - TRendererMain.viewz) /
-                           (-TRendererMain.centeryfrac - FRACUNIT div 2 + sspoints[numsspoints].screenY * FRACUNIT) *
+        sspoints[LNumsspoints].worldZ := (LH - TRendererMain.viewz) /
+                           (-TRendererMain.centeryfrac - FRACUNIT div 2 + sspoints[LNumsspoints].screenY * FRACUNIT) *
                             TRendererMain.projectiony;
 {$ELSE}
       // the same numbers as the 32 bit FPU (issue #40)
-      if Abs(TRendererMain.centery - tY) > Abs(TRendererMain.centery - sspoints[numsspoints].screenY) then
-        sspoints[numsspoints].worldZ := TRendererSlopesX87.WorldDepth(h - TRendererMain.viewz + SLOPECOEFF,
-          -TRendererMain.centeryfrac - FRACUNIT div 2, tY, TRendererMain.projectiony)
+      if Abs(TRendererMain.centery - LTY) > Abs(TRendererMain.centery - sspoints[LNumsspoints].screenY) then
+        sspoints[LNumsspoints].worldZ := TRendererSlopesX87.WorldDepth(LH - TRendererMain.viewz + SLOPECOEFF,
+          -TRendererMain.centeryfrac - FRACUNIT div 2, LTY, TRendererMain.projectiony)
       else
-        sspoints[numsspoints].worldZ := TRendererSlopesX87.WorldDepth(h - TRendererMain.viewz,
-          -TRendererMain.centeryfrac - FRACUNIT div 2, sspoints[numsspoints].screenY, TRendererMain.projectiony);
+        sspoints[LNumsspoints].worldZ := TRendererSlopesX87.WorldDepth(LH - TRendererMain.viewz,
+          -TRendererMain.centeryfrac - FRACUNIT div 2, sspoints[LNumsspoints].screenY, TRendererMain.projectiony);
 {$ENDIF}
 
-      Inc(numsspoints);
+      Inc(LNumsspoints);
 
     end;
   end;
-  sspoints[numsspoints] := sspoints[0];
-  Inc(numsspoints);
+  sspoints[LNumsspoints] := sspoints[0];
+  Inc(LNumsspoints);
 
-  plane := R_FindVisSlope(sec.iSectorID, virtualfloor);
-  if plane = nil then
+  LPlane := R_FindVisSlope(LSec.iSectorID, AVirtualfloor);
+  if not Assigned(LPlane) then
   begin
-    SetLength(solutionI[0], 0);
-    SetLength(solutionI, 0);
+    SetLength(LSolutionI[0], 0);
+    SetLength(LSolutionI, 0);
     exit; // Ouch!
   end;
 
 {$IFDEF DEBUG}
-  plane.slopeviewheight := TRendererMain.viewz - slopeheight;
-  plane.slopeviewZ := slopeheight;
+  LPlane.slopeviewheight := TRendererMain.viewz - LSlopeheight;
+  LPlane.slopeviewZ := LSlopeheight;
 {$ENDIF}
 
-  for i := 0 to numsspoints - 2 do
+  for LI := 0 to LNumsspoints - 2 do
   begin
-    p1 := @sspoints[i];
-    p2 := @sspoints[i + 1];
-    if p1.screenY > p2.screenY then
+    LP1 := @sspoints[LI];
+    LP2 := @sspoints[LI + 1];
+    if LP1.screenY > LP2.screenY then
     begin
-      p := p1;
-      p1 := p2;
-      p2 := p;
+      LP := LP1;
+      LP1 := LP2;
+      LP2 := LP;
     end;
 
-    y1 := Round(p1.screenY);
-    if y1 < 0 then
-      y1 := 0
-    else if y1 >= TRendererDraw.viewheight then
-      y1 := TRendererDraw.viewheight - 1;
+    LY1 := Round(LP1.screenY);
+    if LY1 < 0 then
+      LY1 := 0
+    else if LY1 >= TRendererDraw.viewheight then
+      LY1 := TRendererDraw.viewheight - 1;
 
-    y2 := Round(p2.screenY);
-    if y2 < 0 then
+    LY2 := Round(LP2.screenY);
+    if LY2 < 0 then
     begin
-      y2 := 0;
-      y2stop := 0;
+      LY2 := 0;
+      LY2stop := 0;
     end
-    else if y2 >= TRendererDraw.viewheight then
+    else if LY2 >= TRendererDraw.viewheight then
     begin
-      y2 := TRendererDraw.viewheight;
-      y2stop := y2;
+      LY2 := TRendererDraw.viewheight;
+      LY2stop := LY2;
     end
     else
-      y2stop := y2 + 1;
+      LY2stop := LY2 + 1;
 
-    if y1 < plane.miny then
-      plane.miny := y1;
-    if y2 > plane.maxy then
-      plane.maxy := y2;
+    if LY1 < LPlane.miny then
+      LPlane.miny := LY1;
+    if LY2 > LPlane.maxy then
+      LPlane.maxy := LY2;
 
-    if y1 = y2 then
+    if LY1 = LY2 then
     begin
-      xfrac := 0.0;
-      tfrac := 0.0;
+      LXfrac := 0.0;
+      LTfrac := 0.0;
     end
     else
     begin
 {$IFDEF CPUX86}
-      xfrac := (p1.screenX - p2.screenX) / (p1.screenY - p2.screenY);
-      tfrac := (p1.screenZ - p2.screenZ) / (p1.screenY - p2.screenY);
+      LXfrac := (LP1.screenX - LP2.screenX) / (LP1.screenY - LP2.screenY);
+      LTfrac := (LP1.screenZ - LP2.screenZ) / (LP1.screenY - LP2.screenY);
 {$ELSE}
       // the same numbers as the 32 bit FPU (issue #40)
-      xfrac := TRendererSlopesX87.EdgeStep(p1.screenX, p2.screenX, p1.screenY, p2.screenY);
-      tfrac := TRendererSlopesX87.EdgeStep(p1.screenZ, p2.screenZ, p1.screenY, p2.screenY);
+      LXfrac := TRendererSlopesX87.EdgeStep(LP1.screenX, LP2.screenX, LP1.screenY, LP2.screenY);
+      LTfrac := TRendererSlopesX87.EdgeStep(LP1.screenZ, LP2.screenZ, LP1.screenY, LP2.screenY);
 {$ENDIF}
     end;
 
 {$IFDEF CPUX86}
-    xpos := p1.screenX + xfrac * (y1 - p1.screenY);
-    tpos := p1.screenZ + tfrac * (y1 - p1.screenY);
+    LXpos := LP1.screenX + LXfrac * (LY1 - LP1.screenY);
+    LTpos := LP1.screenZ + LTfrac * (LY1 - LP1.screenY);
 {$ELSE}
-    xpos := TRendererSlopesX87.EdgeStart(p1.screenX, xfrac, y1, p1.screenY);
-    tpos := TRendererSlopesX87.EdgeStart(p1.screenZ, tfrac, y1, p1.screenY);
+    LXpos := TRendererSlopesX87.EdgeStart(LP1.screenX, LXfrac, LY1, LP1.screenY);
+    LTpos := TRendererSlopesX87.EdgeStart(LP1.screenZ, LTfrac, LY1, LP1.screenY);
 {$ENDIF}
 
     // For all columns in span
     repeat
-      x := Round(xpos);
-      if x < plane.screenleft[y1] then
+      LX := Round(LXpos);
+      if LX < LPlane.screenleft[LY1] then
       begin
-        plane.screenleft[y1] := x;
-        if (y1 = p1.screenY) then
+        LPlane.screenleft[LY1] := LX;
+        if (LY1 = LP1.screenY) then
         begin
-          plane.ds_zleft[y1] := Round(p1.worldZ);
+          LPlane.ds_zleft[LY1] := Round(LP1.worldZ);
         end
-        else if (y1 = p2.screenY) then
+        else if (LY1 = LP2.screenY) then
         begin
-          plane.ds_zleft[y1] := Round(p2.worldZ);
+          LPlane.ds_zleft[LY1] := Round(LP2.worldZ);
         end
-        else if (p1.worldZ = p2.worldZ) then
+        else if (LP1.worldZ = LP2.worldZ) then
         begin
-          plane.ds_zleft[y1] := Round(p2.worldZ);
+          LPlane.ds_zleft[LY1] := Round(LP2.worldZ);
         end
-        else if (p1.screenZ = p2.screenZ) then
+        else if (LP1.screenZ = LP2.screenZ) then
         begin
-          plane.ds_zleft[y1] := Round(p2.worldZ);
+          LPlane.ds_zleft[LY1] := Round(LP2.worldZ);
         end
         else
         begin
 {$IFDEF CPUX86}
-          Theta := (1.0 / tpos - 1.0 / p1.screenZ) / (1.0 / p2.screenZ - 1.0 / p1.screenZ);
-          rTheta := 1.0 - Theta;
+          LTheta := (1.0 / LTpos - 1.0 / LP1.screenZ) / (1.0 / LP2.screenZ - 1.0 / LP1.screenZ);
+          LRTheta := 1.0 - LTheta;
 
-          plane.ds_zleft[y1] :=
-            Round(rTheta * p1.worldZ + Theta * p2.worldZ);
+          LPlane.ds_zleft[LY1] :=
+            Round(LRTheta * LP1.worldZ + LTheta * LP2.worldZ);
 {$ELSE}
           // the same numbers as the 32 bit FPU (issue #40)
-          Theta := TRendererSlopesX87.Theta(tpos, p1.screenZ, p2.screenZ);
-          rTheta := TRendererSlopesX87.ThetaComplement(Theta);
+          LTheta := TRendererSlopesX87.Theta(LTpos, LP1.screenZ, LP2.screenZ);
+          LRTheta := TRendererSlopesX87.ThetaComplement(LTheta);
 
-          plane.ds_zleft[y1] :=
-            TRendererSlopesX87.RoundInterpolated(rTheta, Theta, p1.worldZ, p2.worldZ);
+          LPlane.ds_zleft[LY1] :=
+            TRendererSlopesX87.RoundInterpolated(LRTheta, LTheta, LP1.worldZ, LP2.worldZ);
 {$ENDIF}
         end;
       end;
-      if x > plane.screenright[y1] then
+      if LX > LPlane.screenright[LY1] then
       begin
-        plane.screenright[y1] := x;
-        if (y1 = p1.screenY) then
+        LPlane.screenright[LY1] := LX;
+        if (LY1 = LP1.screenY) then
         begin
-          plane.ds_zright[y1] := Round(p1.worldZ);
+          LPlane.ds_zright[LY1] := Round(LP1.worldZ);
         end
-        else if (y1 = p2.screenY) then
+        else if (LY1 = LP2.screenY) then
         begin
-          plane.ds_zright[y1] := Round(p2.worldZ);
+          LPlane.ds_zright[LY1] := Round(LP2.worldZ);
         end
-        else if (p1.worldZ = p2.worldZ) then
+        else if (LP1.worldZ = LP2.worldZ) then
         begin
-          plane.ds_zright[y1] := Round(p2.worldZ);
+          LPlane.ds_zright[LY1] := Round(LP2.worldZ);
         end
-        else if (p1.screenZ = p2.screenZ) then
+        else if (LP1.screenZ = LP2.screenZ) then
         begin
-          plane.ds_zright[y1] := Round(p2.worldZ);
+          LPlane.ds_zright[LY1] := Round(LP2.worldZ);
         end
         else
         begin
 {$IFDEF CPUX86}
-          Theta := (1.0 / tpos - 1.0 / p1.screenZ) / (1.0 / p2.screenZ - 1.0 / p1.screenZ);
-          rTheta := 1.0 - Theta;
+          LTheta := (1.0 / LTpos - 1.0 / LP1.screenZ) / (1.0 / LP2.screenZ - 1.0 / LP1.screenZ);
+          LRTheta := 1.0 - LTheta;
 
-          plane.ds_zright[y1] :=
-            Round(rTheta * p1.worldZ + Theta * p2.worldZ);
+          LPlane.ds_zright[LY1] :=
+            Round(LRTheta * LP1.worldZ + LTheta * LP2.worldZ);
 {$ELSE}
           // the same numbers as the 32 bit FPU (issue #40)
-          Theta := TRendererSlopesX87.Theta(tpos, p1.screenZ, p2.screenZ);
-          rTheta := TRendererSlopesX87.ThetaComplement(Theta);
+          LTheta := TRendererSlopesX87.Theta(LTpos, LP1.screenZ, LP2.screenZ);
+          LRTheta := TRendererSlopesX87.ThetaComplement(LTheta);
 
-          plane.ds_zright[y1] :=
-            TRendererSlopesX87.RoundInterpolated(rTheta, Theta, p1.worldZ, p2.worldZ);
+          LPlane.ds_zright[LY1] :=
+            TRendererSlopesX87.RoundInterpolated(LRTheta, LTheta, LP1.worldZ, LP2.worldZ);
 {$ENDIF}
         end;
       end;
 
 {$IFDEF CPUX86}
-      xpos := xpos + xfrac;
-      tpos := tpos + tfrac;
+      LXpos := LXpos + LXfrac;
+      LTpos := LTpos + LTfrac;
 {$ELSE}
-      xpos := TX87Double.Add(xpos, xfrac);
-      tpos := TX87Double.Add(tpos, tfrac);
+      LXpos := TX87Double.Add(LXpos, LXfrac);
+      LTpos := TX87Double.Add(LTpos, LTfrac);
 {$ENDIF}
 
-      Inc(y1);
-    until y1 >= y2stop;
+      Inc(LY1);
+    until LY1 >= LY2stop;
   end;
 
   // JVAL: MINZ correction
-  if plane.maxy = TRendererDraw.viewheight then
-    if plane.miny < TRendererDraw.viewheight - 2 then
+  if LPlane.maxy = TRendererDraw.viewheight then
+    if LPlane.miny < TRendererDraw.viewheight - 2 then
     begin
-      plane.screenleft[TRendererDraw.viewheight - 1] := 2 * plane.screenleft[TRendererDraw.viewheight - 2] - plane.screenleft[TRendererDraw.viewheight - 3];
-      plane.screenright[TRendererDraw.viewheight - 1] := 2 * plane.screenright[TRendererDraw.viewheight - 2] - plane.screenright[TRendererDraw.viewheight - 3];
-      plane.ds_zleft[TRendererDraw.viewheight - 1] := 2 * plane.ds_zleft[TRendererDraw.viewheight - 2] - plane.ds_zleft[TRendererDraw.viewheight - 3];
-      plane.ds_zright[TRendererDraw.viewheight - 1] := 2 * plane.ds_zright[TRendererDraw.viewheight - 2] - plane.ds_zright[TRendererDraw.viewheight - 3];
+      LPlane.screenleft[TRendererDraw.viewheight - 1] := 2 * LPlane.screenleft[TRendererDraw.viewheight - 2] - LPlane.screenleft[TRendererDraw.viewheight - 3];
+      LPlane.screenright[TRendererDraw.viewheight - 1] := 2 * LPlane.screenright[TRendererDraw.viewheight - 2] - LPlane.screenright[TRendererDraw.viewheight - 3];
+      LPlane.ds_zleft[TRendererDraw.viewheight - 1] := 2 * LPlane.ds_zleft[TRendererDraw.viewheight - 2] - LPlane.ds_zleft[TRendererDraw.viewheight - 3];
+      LPlane.ds_zright[TRendererDraw.viewheight - 1] := 2 * LPlane.ds_zright[TRendererDraw.viewheight - 2] - LPlane.ds_zright[TRendererDraw.viewheight - 3];
     end;
 
-  if plane.miny = 0 then
-    if plane.maxy > 1 then
+  if LPlane.miny = 0 then
+    if LPlane.maxy > 1 then
     begin
-      plane.screenleft[0] := 2 * plane.screenleft[1] - plane.screenleft[2];
-      plane.screenright[0] := 2 * plane.screenright[1] - plane.screenright[2];
-      plane.ds_zleft[0] := 2 * plane.ds_zleft[1] - plane.ds_zleft[2];
-      plane.ds_zright[0] := 2 * plane.ds_zright[1] - plane.ds_zright[2];
+      LPlane.screenleft[0] := 2 * LPlane.screenleft[1] - LPlane.screenleft[2];
+      LPlane.screenright[0] := 2 * LPlane.screenright[1] - LPlane.screenright[2];
+      LPlane.ds_zleft[0] := 2 * LPlane.ds_zleft[1] - LPlane.ds_zleft[2];
+      LPlane.ds_zright[0] := 2 * LPlane.ds_zright[1] - LPlane.ds_zright[2];
     end;
 
-  SetLength(solutionI[0], 0);
-  SetLength(solutionI, 0);
+  SetLength(LSolutionI[0], 0);
+  SetLength(LSolutionI, 0);
 
-  result := plane;
+  result := LPlane;
 end;
 
 //==============================================================================
@@ -2198,17 +2198,17 @@ end;
 // R_VisSlopesFromSubsector
 //
 //==============================================================================
-class procedure TRendererSlopes.R_VisSlopesFromSubsector(const ssector: Psubsector_t);
+class procedure TRendererSlopes.R_VisSlopesFromSubsector(const ASsector: Psubsector_t);
 var
-  sec: Psector_t;
+  LSec: Psector_t;
 begin
-  sec := ssector.sector;
-  if sec.renderflags and SRF_SLOPEFLOOR <> 0 then
-    floorslope := TRendererSlopesLocal.R_VisSlopeFromSubsector(ssector, True)
+  LSec := ASsector.sector;
+  if LSec.renderflags and SRF_SLOPEFLOOR <> 0 then
+    floorslope := TRendererSlopesLocal.R_VisSlopeFromSubsector(ASsector, True)
   else
     floorslope := nil;
-  if sec.renderflags and SRF_SLOPECEILING <> 0 then
-    ceilingslope := TRendererSlopesLocal.R_VisSlopeFromSubsector(ssector, False)
+  if LSec.renderflags and SRF_SLOPECEILING <> 0 then
+    ceilingslope := TRendererSlopesLocal.R_VisSlopeFromSubsector(ASsector, False)
   else
     ceilingslope := nil;
 end;

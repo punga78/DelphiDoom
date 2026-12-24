@@ -193,7 +193,7 @@ end;
 
 procedure TEngineNetGame.CheckStarted;
 begin
-  if FSync = nil then
+  if not Assigned(FSync) then
     FShutdown.Fail(SNotStarted);
 end;
 
@@ -368,7 +368,7 @@ begin
       Fail(E);
   end;
 
-  TDelphiRoutines.printf(' startskill %d  deathmatch: %d  startmap: %d'
+  TConsolePrinter.Printf(' startskill %d  deathmatch: %d  startmap: %d'
 {$IFNDEF STRIFE} + '  startepisode: %d'
 {$ENDIF} +#13#10,
     [Ord(TMainRoutines.startskill), TGameSession.DeathMatch, TMainRoutines.startmap
@@ -378,7 +378,7 @@ begin
   for LIndex := 0 to TNetOptionRoutines.net_numnodes - 1 do
     TGameSession.PlayerInGame[LIndex] := true;
 
-  TDelphiRoutines.printf(' player %d of %d (%d nodes)'#13#10,
+  TConsolePrinter.Printf(' player %d of %d (%d nodes)'#13#10,
     [TGameSession.ConsolePlayer + 1, TNetOptionRoutines.net_numnodes, TNetOptionRoutines.net_numnodes]);
 end;
 

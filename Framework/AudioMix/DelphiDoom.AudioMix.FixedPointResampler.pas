@@ -46,6 +46,10 @@ type
     ///   a division by zero or leave unwritten
     /// </summary>
     class function Convert(const ASource: TPcmBuffer; ATargetRate: Cardinal): TPcmBuffer; static;
+    /// <summary>
+    ///   IPcmResampler: same as Convert, returns a new buffer at ATargetRate and raises EAudioMixException in the same
+    ///   cases.
+    /// </summary>
     function Resample(const ASource: TPcmBuffer; ATargetRate: Cardinal): TPcmBuffer;
   end;
 

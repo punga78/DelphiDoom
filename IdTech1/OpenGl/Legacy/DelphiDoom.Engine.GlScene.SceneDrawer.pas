@@ -347,7 +347,7 @@ begin
   end;
 
 {$IFDEF DEBUG}
-  TDelphiRoutines.printf('rendered_visplanes := %d'#13#10'rendered_segs := %d'#13#10'rendered_vissprites := %d'#13#10#13#10,
+  TConsolePrinter.Printf('rendered_visplanes := %d'#13#10'rendered_segs := %d'#13#10'rendered_vissprites := %d'#13#10#13#10,
         [FRenderedVisplanes, FRenderedSegs, FRenderedVissprites]);
 {$ENDIF}
 end;

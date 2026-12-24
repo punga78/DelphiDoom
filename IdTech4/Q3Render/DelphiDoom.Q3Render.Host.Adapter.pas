@@ -20,13 +20,16 @@ uses
   System.SysUtils, System.Generics.Collections, DelphiDoom.Logging.Intf, DelphiDoom.Qvm.Intf,
   DelphiDoom.Q3Host.Client.Types, DelphiDoom.Q3Host.Client.Intf, DelphiDoom.Q3Render.Types,
   DelphiDoom.Q3Render.Intf, DelphiDoom.Q3Render.Frame.Renderer, DelphiDoom.Models.Q3Player.Skin.Intf,
-  DelphiDoom.Q3Render.Host.Tables, DelphiDoom.Models.Q3SkinRegistry.Intf, DelphiDoom.Q3Render.Mark.Fragments;
+  DelphiDoom.Q3Render.Host.Tables, DelphiDoom.Models.Q3SkinRegistry.Intf, DelphiDoom.Q3Render.Mark.Fragments,
+  DelphiDoom.Q3Render.Font.Registrar, DelphiDoom.Q3Render.Font.Assets;
 
 type
   /// <summary>
   ///   A decorator: every call goes to the inner IQ3HostRenderer (the recording renderer of Q3Host, which keeps its
   ///   numbers and its counters: the handles cgame and ui get are the recorder's, and the number of system calls a
-  ///   module makes is the same as with the recorder alone), and the registrations also load the real thing:
+  ///   module makes is the same as with the recorder alone; the counters of the recorder also count the shaders of the
+  ///   glyphs that RegisterFont registers through RegisterShaderNoMip, which the module did not ask for itself), and
+  ///   the registrations also load the real thing:
   ///   RegisterShader and RegisterShaderNoMip read the script and the images of the stages, RegisterModel reads the
   ///   md3 (with its shaders), RegisterSkin reads the .skin file (with the shaders of its surfaces), LoadWorld loads
   ///   the BSP into surface lists. **Some answers change**, where the loaded data give a real one in place of the
@@ -35,11 +38,12 @@ type
   ///   no model, drawn as the three axes), RegisterSkin of a skin without surfaces is 0 as in RE_RegisterSkin (only
   ///   with a skin registry), RegisterShader and RegisterShaderNoMip of a defective shader are 0 as in
   ///   RE_RegisterShader, ModelBounds of a model that loaded and of handle 0 (zero), LerpTag of a tag that exists (the
-  ///   result is then 1), and InPVS once a world is loaded. Everything else (the scene, the 2D calls, fonts,
-  ///   LightForPoint, the glconfig) is the recorder's. **R1 (AttachRenderer):** the scene and the 2D calls also go to a
-  ///   TQ3Renderer (front end and backend over a recorder of GL calls), with the frames opened by BeginFrame and
-  ///   closed by EndFrame; the renderer changes no answer but one: with a world loaded, MarkFragments answers as
-  ///   RE_MarkFragments (TQ3MarkFragments: the fragments and their points are written in the memory of the module)
+  ///   result is then 1), InPVS once a world is loaded, and RegisterFont when the system has its files (the fontInfo_t
+  ///   of a .dat is written in the memory of the module). Everything else (the scene, the 2D calls, the glconfig) is
+  ///   the recorder's. **R1 (AttachRenderer):** the scene and the 2D calls also go to a TQ3Renderer (front end and
+  ///   backend over a recorder of GL calls), with the frames opened by BeginFrame and closed by EndFrame; RemapShader
+  ///   goes to it too, and with a world loaded MarkFragments answers as RE_MarkFragments (TQ3MarkFragments) and
+  ///   LightForPoint as R_LightForPoint: what they find is written in the memory of the module
   /// </summary>
   TQ3HostRendererAdapter = class(TInterfacedObject, IQ3HostRenderer, IQ3RenderFrames,
     IQ3Render2DColor, IQ3RenderRawImage, IQ3RenderRestart)
@@ -62,7 +66,9 @@ type
     FMarks: TQ3MarkFragments;
     FMarkCalls: Integer;
     FMarkFragments: Integer;
+    FFonts: TQ3FontRegistrar;
     procedure Warn(const AText: string);
+    function FontsOfSystem: TQ3FontRegistrar;
     procedure RegisterSkinShaders(const ASkin: IQ3Skin);
     function MarksOfWorld: TQ3MarkFragments;
   public
@@ -165,13 +171,16 @@ type
     property MarkCalls: Integer read FMarkCalls;
     /// <summary>The fragments those calls wrote in the memory of the modules</summary>
     property MarkFragmentCount: Integer read FMarkFragments;
+    /// <summary>The RegisterFont calls that wrote a fontInfo_t in the memory of a module</summary>
+    function FontCount: Integer;
   end;
 
 implementation
 
 uses
   DelphiDoom.Collision.Q3.Types, DelphiDoom.Models.Static.Md3.Intf, DelphiDoom.Q3Host.Arguments,
-  DelphiDoom.Q3Render.Scene.Types, DelphiDoom.Q3Render.Scene.Reader, DelphiDoom.Q3Render.Mark.Types;
+  DelphiDoom.Q3Render.Scene.Types, DelphiDoom.Q3Render.Scene.Reader, DelphiDoom.Q3Render.Mark.Types,
+  DelphiDoom.Models.Md4.Intf, DelphiDoom.Models.Md4.Types;
 
 resourcestring
   SNoSystem = 'The maker of the tables gave no system';
@@ -203,6 +212,7 @@ end;
 
 destructor TQ3HostRendererAdapter.Destroy;
 begin
+  FFonts.Free;
   FMarks.Free;
   FRenderer.Free;
   FHostSkins.Free;
@@ -230,12 +240,38 @@ procedure TQ3HostRendererAdapter.AttachTables(const AMaker: TQ3RenderTablesMaker
 begin
   FTablesMaker := AMaker;
   FSystem := ASystem;
+  FreeAndNil(FFonts);
 end;
 
 procedure TQ3HostRendererAdapter.Shutdown;
 begin
   if Assigned(FRenderer) then
     FRenderer.Shutdown;
+  // R_DoneFreeType: registeredFontCount = 0
+  if Assigned(FFonts) then
+    FFonts.Clear;
+end;
+
+function TQ3HostRendererAdapter.FontsOfSystem: TQ3FontRegistrar;
+var
+  LRegister: TQ3FontShaderRegistration;
+begin
+  // the files of the fonts are the ones of the system of the tables; a system without files reads no font
+  if not Assigned(FFonts) and Assigned(FSystem) and Assigned(FSystem.Files) then
+  begin
+    // the handles of the glyphs are the ones the module gets from RE_RegisterShaderNoMip
+    LRegister := RegisterShaderNoMip;
+    FFonts := TQ3FontRegistrar.Create(FSystem.Files, LRegister, FLog);
+  end;
+  Result := FFonts;
+end;
+
+function TQ3HostRendererAdapter.FontCount: Integer;
+begin
+  if Assigned(FFonts) then
+    Result := FFonts.Count
+  else
+    Result := 0;
 end;
 
 procedure TQ3HostRendererAdapter.Startup;
@@ -245,6 +281,7 @@ begin
   // tr is cleared: no world, and no handle of a module means anything until it registers again
   FWorld := nil;
   FreeAndNil(FMarks);
+  FreeAndNil(FFonts);
   FModelHandles.Clear;
   FHostShaders.Clear;
   FHostSkins.Clear;
@@ -349,8 +386,10 @@ end;
 
 function TQ3HostRendererAdapter.RegisterModel(const AName: AnsiString): Integer;
 var
-  LHandle, LSurface: Integer;
+  LHandle, LSurface, LLod: Integer;
   LModel: IMd3Model;
+  LSkeletal: IMd4Model;
+  LLevel: TMd4Lod;
   LName: AnsiString;
 begin
   // the inner renderer counts the call, whatever the answer
@@ -370,6 +409,16 @@ begin
         for LName in LModel.Surfaces[LSurface].Shaders do
           if LName <> '' then
             FTable.FindShader(LName, LIGHTMAP_NONE);
+    // R_LoadMD4: the shader of every surface of every level of detail
+    LSkeletal := FModels.GetMd4(LHandle);
+    if Assigned(LSkeletal) then
+      for LLod := 0 to LSkeletal.NumLods - 1 do
+      begin
+        LLevel := LSkeletal.Lods[LLod];
+        for LSurface := 0 to High(LLevel.Surfaces) do
+          if LLevel.Surfaces[LSurface].Shader <> '' then
+            FTable.FindShader(LLevel.Surfaces[LSurface].Shader, LIGHTMAP_NONE);
+      end;
   end;
 end;
 
@@ -436,8 +485,14 @@ end;
 
 procedure TQ3HostRendererAdapter.RegisterFont(const AMemory: IQvmMemory; const AName: AnsiString;
   APointSize, AFontAddress: Integer);
+var
+  LFonts: TQ3FontRegistrar;
 begin
+  // the inner renderer counts the call (and writes nothing)
   FInner.RegisterFont(AMemory, AName, APointSize, AFontAddress);
+  LFonts := FontsOfSystem;
+  if Assigned(LFonts) then
+    LFonts.Register(AMemory, AName, APointSize, AFontAddress);
 end;
 
 procedure TQ3HostRendererAdapter.ClearScene;
@@ -585,13 +640,33 @@ end;
 
 function TQ3HostRendererAdapter.LightForPoint(const AMemory: IQvmMemory; const APoint: TQ3HostVec3;
   AAmbientAddress, ADirectedAddress, ALightDirAddress: Integer): Integer;
+var
+  LPoint, LAmbient, LDirected, LDirection: TQ3Vec3;
+  LAxis: Integer;
 begin
+  // the inner renderer counts the call (and answers no light)
   Result := FInner.LightForPoint(AMemory, APoint, AAmbientAddress, ADirectedAddress, ALightDirAddress);
+  // the C reads tr.world->lightGridData: without a world it would crash, here the answer stays qfalse
+  if not Assigned(FRenderer) or not Assigned(FWorld) then
+    Exit;
+  for LAxis := 0 to 2 do
+    LPoint[LAxis] := APoint[LAxis];
+  if not FRenderer.LightForPoint(LPoint, LAmbient, LDirected, LDirection) then
+    Exit(0);
+  for LAxis := 0 to 2 do
+  begin
+    AMemory.WriteInt32(AAmbientAddress + 4 * LAxis, TQ3SyscallArguments.FromSingle(LAmbient[LAxis]));
+    AMemory.WriteInt32(ADirectedAddress + 4 * LAxis, TQ3SyscallArguments.FromSingle(LDirected[LAxis]));
+    AMemory.WriteInt32(ALightDirAddress + 4 * LAxis, TQ3SyscallArguments.FromSingle(LDirection[LAxis]));
+  end;
+  Result := 1;
 end;
 
 procedure TQ3HostRendererAdapter.RemapShader(const AOldShader, ANewShader, ATimeOffset: AnsiString);
 begin
   FInner.RemapShader(AOldShader, ANewShader, ATimeOffset);
+  if Assigned(FRenderer) then
+    FRenderer.RemapShader(AOldShader, ANewShader, ATimeOffset);
 end;
 
 function TQ3HostRendererAdapter.MarksOfWorld: TQ3MarkFragments;

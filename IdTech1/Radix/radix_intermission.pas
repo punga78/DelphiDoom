@@ -135,7 +135,7 @@ begin
   TRadixIntermissionData.in_input.ParTics := TRadixIntermissionData.in_struct.partime;
   TRadixIntermissionData.in_input.WallHitTics := TRadixPilotRoutines.radixwallhits[TGameSession.ConsolePlayer];
   TRadixIntermissionData.in_score := TRadixDebriefing.Score(TRadixIntermissionData.in_input);
-  TDelphiRoutines.printf('RX_Intermission_Start(): %d tics of hits (%d from floors, ceilings and landings), par %d tics'#13#10,
+  TConsolePrinter.Printf('RX_Intermission_Start(): %d tics of hits (%d from floors, ceilings and landings), par %d tics'#13#10,
     [TRadixIntermissionData.in_input.WallHitTics, TRadixPhysicsRoutines.radiximpacttics[TGameSession.ConsolePlayer], TRadixIntermissionData.in_input.ParTics]);
 
   // RX_StorePlayerScore of Rad-X: the place is asked before the level enters the table
@@ -206,7 +206,7 @@ begin
   if not Assigned(TRadixIntermissionData.in_struct) then
     exit;
 
-  TDelphiRoutines.sprintf(LBackscreen, 'DebriefScreen%d', [TGameSession.GameEpisode]);
+  TTextFormatter.Sprintf(LBackscreen, 'DebriefScreen%d', [TGameSession.GameEpisode]);
   if TWadRoutines.W_CheckNumForName(LBackscreen) >= 0 then
     TVideoRoutines.V_DrawPatchFullScreenTMP320x200(LBackscreen);
 

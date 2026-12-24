@@ -24,6 +24,9 @@ type
   strict private
     FWorld: IScriptWorld;
   public
+    /// <summary>
+    ///   Creates the vertex functions over the level of AWorld.
+    /// </summary>
     /// <exception cref="EArgumentNilException">If the world is nil</exception>
     constructor Create(const AWorld: IScriptWorld);
     /// <summary>

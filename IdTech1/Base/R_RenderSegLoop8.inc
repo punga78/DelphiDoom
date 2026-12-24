@@ -193,10 +193,10 @@ begin
 
       TRendererColumnDrawers.dc_source := TRendererData.R_GetColumn(TRendererSegs.midtexture, texturecolumn);
 {$IFDEF FLOORS3DVIS}
-      if pds.midvis <> nil then
+      if APds.midvis <> nil then
       begin
         TRendererRanges.R_SubtractRange(yh, yl, NativeInt(TRenderer3dFloors.segloopcolormap1),
-                        pds.midvis.realbottom[rwx], pds.midvis.realtop[rwx], NativeInt(TRenderer3dFloors.segloopcolormap2),
+                        APds.midvis.realbottom[rwx], APds.midvis.realtop[rwx], NativeInt(TRenderer3dFloors.segloopcolormap2),
                         @r, totalclip);
 
         if r.count <> 0 then
@@ -302,10 +302,10 @@ begin
           {$ENDIF}
 
     {$IFDEF FLOORS3DVIS}
-          if pds.midvis <> nil then
+          if APds.midvis <> nil then
           begin
             TRendererRanges.R_SubtractRange(mid, yl, NativeInt(TRenderer3dFloors.segloopcolormap1),
-                            pds.midvis.realbottom[rwx], pds.midvis.realtop[rwx], NativeInt(TRenderer3dFloors.segloopcolormap2),
+                            APds.midvis.realbottom[rwx], APds.midvis.realtop[rwx], NativeInt(TRenderer3dFloors.segloopcolormap2),
                             @r, totalclip);
 
             if r.count <> 0 then
@@ -448,10 +448,10 @@ begin
           {$ENDIF}
 
     {$IFDEF FLOORS3DVIS}
-          if pds.midvis <> nil then
+          if APds.midvis <> nil then
           begin
             TRendererRanges.R_SubtractRange(yh, mid, NativeInt(TRenderer3dFloors.segloopcolormap1),
-                            pds.midvis.realbottom[rwx], pds.midvis.realtop[rwx], NativeInt(TRenderer3dFloors.segloopcolormap2),
+                            APds.midvis.realbottom[rwx], APds.midvis.realtop[rwx], NativeInt(TRenderer3dFloors.segloopcolormap2),
                             @r, totalclip);
 
             if r.count <> 0 then
@@ -565,8 +565,8 @@ begin
         // for backdrawing of masked mid texture
         TRendererSegs.maskedtexturecol[rwx] := texturecolumnhi;
 {$IFDEF FLOORS3D}
-        if pds.thicksidecol <> nil then            // JVAL: 3d Floors
-          pds.thicksidecol[rwx] := texturecolumnhi;// JVAL: 3d Floors
+        if APds.thicksidecol <> nil then            // JVAL: 3d Floors
+          APds.thicksidecol[rwx] := texturecolumnhi;// JVAL: 3d Floors
 {$ENDIF}
       end;
     end;

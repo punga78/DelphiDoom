@@ -1,13 +1,13 @@
   // Color averaging
-  r1 := c1;
-  g1 := c1 shr 8;
-  b1 := c1 shr 16;
-  r2 := c2;
-  g2 := c2 shr 8;
-  b2 := c2 shr 16;
+  LR1 := LC1;
+  LG1 := LC1 shr 8;
+  LB1 := LC1 shr 16;
+  LR2 := LC2;
+  LG2 := LC2 shr 8;
+  LB2 := LC2 shr 16;
 
-  factor1 := FRACUNIT - 1 - cfrac2;
-  r := ((r2 * cfrac2) + (r1 * factor1)) shr FRACBITS;
-  g := ((g2 * cfrac2) + (g1 * factor1)) shr FRACBITS;
-  b := ((b2 * cfrac2) + (b1 * factor1)) and $FF0000;
+  LFactor1 := FRACUNIT - 1 - LCfrac2;
+  LR := ((LR2 * LCfrac2) + (LR1 * LFactor1)) shr FRACBITS;
+  LG := ((LG2 * LCfrac2) + (LG1 * LFactor1)) shr FRACBITS;
+  LB := ((LB2 * LCfrac2) + (LB1 * LFactor1)) and $FF0000;
 

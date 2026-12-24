@@ -15,13 +15,16 @@ uses
   OldRacing,
   OldTarget;
 
+const
+  SRacingGoldenUsage = 'usage: RacingGolden <output file>';
+
 var
   LLines: TStringList;
   LTarget: IRacingScenarioTarget;
 begin
   try
     if ParamCount < 1 then
-      raise Exception.Create('usage: RacingGolden <output file>');
+      raise Exception.Create(SRacingGoldenUsage);
     LLines := TStringList.Create;
     try
       LTarget := TOldRacingTarget.Create;

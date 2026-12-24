@@ -1,0 +1,648 @@
+CMD keyinit
+ADDCMD bind 2
+ADDCMD bindunbindtwo 2
+ADDCMD unbind 2
+ADDCMD unbindall 2
+ADDCMD listBinds 2
+CMD ucinit
+CMD cfgexec input/bindings.cfg
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+MODFLAGS set 64
+NOCMD seta
+CMD getbinding 119
+RETS _forward
+CMD action 119
+RET 5
+CMD getbinding 153
+RETS savegame quick
+CMD action 153
+RET 0
+CMD execbinding 153
+BUFTEXT append savegame quick
+BUFTEXT append \n
+RET 1
+CMD execbinding 119
+RET 0
+CMD evload input/recorded.events
+EVLOAD 31
+CMD ticnum 0
+CMD evtic 1
+SEV 1 119 1
+SEV 3 12 0
+SEV 3 0 -3
+EVTIC 1 2
+CMD ucint
+CMD uctic 1
+UCTIC frame=0 time=0 dup=0 buttons=16 fwd=127 right=0 up=0 angles=-60,-240,0 mx=12 my=-3 impulse=0 flags=0 seq=1
+CMD ticnum 1
+CMD evtic 2
+SEV 3 7 0
+EVTIC 2 1
+CMD ucint
+CMD uctic 2
+UCTIC frame=0 time=0 dup=0 buttons=16 fwd=127 right=0 up=0 angles=-60,-380,0 mx=19 my=-3 impulse=0 flags=0 seq=2
+CMD ticnum 2
+CMD evtic 3
+SEV 1 142 1
+SEV 1 187 1
+EVTIC 3 2
+CMD ucint
+CMD uctic 3
+UCTIC frame=0 time=0 dup=0 buttons=19 fwd=127 right=0 up=0 angles=-60,-380,0 mx=19 my=-3 impulse=0 flags=0 seq=3
+CMD ticnum 3
+CMD evtic 4
+SEV 3 -20 0
+SEV 3 0 5
+EVTIC 4 1
+CMD ucint
+CMD uctic 4
+UCTIC frame=0 time=0 dup=0 buttons=19 fwd=127 right=0 up=0 angles=40,20,0 mx=-1 my=2 impulse=0 flags=0 seq=4
+CMD ticnum 4
+CMD evtic 5
+SEV 1 187 0
+EVTIC 5 1
+CMD ucint
+CMD uctic 5
+UCTIC frame=0 time=0 dup=0 buttons=18 fwd=127 right=0 up=0 angles=40,20,0 mx=-1 my=2 impulse=0 flags=0 seq=5
+CMD ticnum 5
+CMD evtic 6
+SEV 1 196 1
+SEV 1 196 0
+SEV 1 196 1
+SEV 1 196 0
+SEV 1 49 1
+EVTIC 6 2
+CMD ucint
+CMD uctic 6
+UCTIC frame=0 time=0 dup=0 buttons=18 fwd=127 right=0 up=0 angles=40,20,0 mx=-1 my=2 impulse=0 flags=1 seq=6
+CMD ticnum 6
+CMD evtic 7
+SEV 1 49 0
+SEV 1 100 1
+EVTIC 7 2
+CMD ucint
+CMD uctic 7
+UCTIC frame=0 time=0 dup=0 buttons=18 fwd=127 right=127 up=0 angles=40,20,0 mx=-1 my=2 impulse=0 flags=1 seq=7
+CMD ticnum 7
+CMD evtic 8
+SEV 1 97 1
+EVTIC 8 1
+CMD ucint
+CMD uctic 8
+UCTIC frame=0 time=0 dup=0 buttons=18 fwd=127 right=0 up=0 angles=40,20,0 mx=-1 my=2 impulse=0 flags=1 seq=8
+CMD ticnum 8
+CMD evtic 9
+SEV 1 100 0
+SEV 2 97 0
+EVTIC 9 2
+CMD ucint
+CMD uctic 9
+UCTIC frame=0 time=0 dup=0 buttons=18 fwd=127 right=-127 up=0 angles=40,20,0 mx=-1 my=2 impulse=0 flags=1 seq=9
+CMD ticnum 9
+CMD evtic 10
+SEV 1 195 1
+SEV 1 195 0
+SEV 1 119 0
+EVTIC 10 2
+CMD ucint
+CMD uctic 10
+UCTIC frame=0 time=0 dup=0 buttons=18 fwd=0 right=-127 up=0 angles=40,20,0 mx=-1 my=2 impulse=14 flags=0 seq=10
+CMD ticnum 10
+CMD evtic 11
+SEV 1 99 1
+EVTIC 11 1
+CMD ucint
+CMD uctic 11
+UCTIC frame=0 time=0 dup=0 buttons=18 fwd=0 right=-127 up=-127 angles=40,20,0 mx=-1 my=2 impulse=14 flags=0 seq=11
+CMD ticnum 11
+CMD evtic 12
+SEV 1 99 0
+SEV 1 32 1
+EVTIC 12 2
+CMD ucint
+CMD uctic 12
+UCTIC frame=0 time=0 dup=0 buttons=18 fwd=0 right=-127 up=127 angles=40,20,0 mx=-1 my=2 impulse=14 flags=0 seq=12
+CMD ticnum 12
+CMD evtic 13
+SEV 1 32 0
+SEV 1 188 1
+EVTIC 13 2
+CMD ucint
+CMD uctic 13
+UCTIC frame=0 time=0 dup=0 buttons=22 fwd=0 right=-127 up=0 angles=40,20,0 mx=-1 my=2 impulse=14 flags=0 seq=13
+CMD ticnum 13
+CMD evtic 14
+SEV 1 142 0
+SEV 1 188 0
+EVTIC 14 2
+CMD ucint
+CMD uctic 14
+UCTIC frame=0 time=0 dup=0 buttons=16 fwd=0 right=-127 up=0 angles=40,20,0 mx=-1 my=2 impulse=14 flags=0 seq=14
+CMD ticnum 14
+CMD evtic 15
+EVTIC 15 0
+CMD ucint
+CMD uctic 15
+UCTIC frame=0 time=0 dup=0 buttons=16 fwd=0 right=-127 up=0 angles=40,20,0 mx=-1 my=2 impulse=14 flags=0 seq=15
+CMD ticnum 15
+CMD evtic 16
+SEV 1 135 1
+EVTIC 16 1
+CMD ucint
+CMD uctic 16
+UCTIC frame=0 time=0 dup=0 buttons=16 fwd=0 right=-127 up=0 angles=40,428,0 mx=-1 my=2 impulse=14 flags=0 seq=16
+CMD ticnum 16
+CMD evtic 17
+EVTIC 17 0
+CMD ucint
+CMD uctic 17
+UCTIC frame=0 time=0 dup=0 buttons=16 fwd=0 right=-127 up=0 angles=40,836,0 mx=-1 my=2 impulse=14 flags=0 seq=17
+CMD ticnum 17
+CMD evtic 18
+EVTIC 18 0
+CMD ucint
+CMD uctic 18
+UCTIC frame=0 time=0 dup=0 buttons=16 fwd=0 right=-127 up=0 angles=40,1243,0 mx=-1 my=2 impulse=14 flags=0 seq=18
+CMD ticnum 18
+CMD evtic 19
+EVTIC 19 0
+CMD ucint
+CMD uctic 19
+UCTIC frame=0 time=0 dup=0 buttons=16 fwd=0 right=-127 up=0 angles=40,1651,0 mx=-1 my=2 impulse=14 flags=0 seq=19
+CMD ticnum 19
+CMD evtic 20
+SEV 1 135 0
+SEV 3 3 0
+SEV 3 0 3
+EVTIC 20 2
+CMD ucint
+CMD uctic 20
+UCTIC frame=0 time=0 dup=0 buttons=16 fwd=0 right=-127 up=0 angles=100,1591,0 mx=2 my=5 impulse=14 flags=0 seq=20
+CMD ticnum 20
+CMD evtic 21
+SEV 1 113 1
+SEV 3 40 0
+SEV 3 0 40
+EVTIC 21 2
+CMD ucint
+CMD uctic 21
+UCTIC frame=0 time=0 dup=0 buttons=0 fwd=-67 right=-127 up=0 angles=100,790,0 mx=42 my=45 impulse=14 flags=0 seq=21
+CMD ticnum 21
+CMD evtic 22
+SEV 1 113 0
+EVTIC 22 1
+CMD ucint
+CMD uctic 22
+UCTIC frame=0 time=0 dup=0 buttons=16 fwd=0 right=-127 up=0 angles=100,790,0 mx=42 my=45 impulse=14 flags=0 seq=22
+CMD ticnum 22
+CMD evtic 23
+EVTIC 23 0
+CMD ucint
+CMD uctic 23
+UCTIC frame=0 time=0 dup=0 buttons=16 fwd=0 right=-127 up=0 angles=100,790,0 mx=42 my=45 impulse=14 flags=0 seq=23
+CMD ticnum 23
+CMD evtic 24
+EVTIC 24 0
+CMD ucint
+CMD uctic 24
+UCTIC frame=0 time=0 dup=0 buttons=16 fwd=0 right=-127 up=0 angles=100,790,0 mx=42 my=45 impulse=14 flags=0 seq=24
+CMD ticnum 24
+CMD evtic 25
+SEV 1 160 1
+SEV 1 160 0
+EVTIC 25 2
+CMD ucint
+CMD uctic 25
+UCTIC frame=0 time=0 dup=0 buttons=16 fwd=0 right=-127 up=0 angles=100,790,0 mx=42 my=45 impulse=14 flags=0 seq=25
+CMD ticnum 25
+CMD evtic 26
+EVTIC 26 0
+CMD ucint
+CMD uctic 26
+UCTIC frame=0 time=0 dup=0 buttons=16 fwd=0 right=-127 up=0 angles=100,790,0 mx=42 my=45 impulse=14 flags=0 seq=26
+CMD ucstate
+UCSTATE view=0.5500,4.3400,0.0000 flags=0 impulse=14 inhibit=0 init=1 run=0,0 crouch=0,0 zoom=0,0
+UCSTATE mouse=42,45 down=0 button=188 dx=0 dy=0
+CMD ucmouse
+MOUSE 42 45 188 0
+CMD ucclear
+CMD ucangles
+CMD evload input/recorded.events
+EVLOAD 31
+CMD evtic 1
+SEV 1 119 1
+SEV 3 12 0
+SEV 3 0 -3
+EVTIC 1 2
+CMD ucdirect
+UCDIRECT frame=0 time=0 dup=0 buttons=16 fwd=127 right=0 up=0 angles=-60,-240,0 mx=54 my=42 impulse=14 flags=0 seq=0
+CMD evtic 2
+SEV 3 7 0
+EVTIC 2 1
+CMD ucdirect
+UCDIRECT frame=0 time=0 dup=0 buttons=16 fwd=127 right=0 up=0 angles=-60,-380,0 mx=61 my=42 impulse=14 flags=0 seq=0
+CMD evtic 3
+SEV 1 142 1
+SEV 1 187 1
+EVTIC 3 2
+CMD ucdirect
+UCDIRECT frame=0 time=0 dup=0 buttons=19 fwd=127 right=0 up=0 angles=-60,-380,0 mx=61 my=42 impulse=14 flags=0 seq=0
+CMD evtic 4
+SEV 3 -20 0
+SEV 3 0 5
+EVTIC 4 1
+CMD ucdirect
+UCDIRECT frame=0 time=0 dup=0 buttons=19 fwd=127 right=0 up=0 angles=40,20,0 mx=41 my=47 impulse=14 flags=0 seq=0
+CMD evtic 5
+SEV 1 187 0
+EVTIC 5 1
+CMD ucdirect
+UCDIRECT frame=0 time=0 dup=0 buttons=18 fwd=127 right=0 up=0 angles=40,20,0 mx=41 my=47 impulse=14 flags=0 seq=0
+CMD evtic 6
+SEV 1 196 1
+SEV 1 196 0
+SEV 1 196 1
+SEV 1 196 0
+SEV 1 49 1
+EVTIC 6 2
+CMD ucdirect
+UCDIRECT frame=0 time=0 dup=0 buttons=18 fwd=127 right=0 up=0 angles=40,20,0 mx=41 my=47 impulse=0 flags=1 seq=0
+CMD evtic 7
+SEV 1 49 0
+SEV 1 100 1
+EVTIC 7 2
+CMD ucdirect
+UCDIRECT frame=0 time=0 dup=0 buttons=18 fwd=127 right=127 up=0 angles=40,20,0 mx=41 my=47 impulse=0 flags=1 seq=0
+CMD evtic 8
+SEV 1 97 1
+EVTIC 8 1
+CMD ucdirect
+UCDIRECT frame=0 time=0 dup=0 buttons=18 fwd=127 right=0 up=0 angles=40,20,0 mx=41 my=47 impulse=0 flags=1 seq=0
+CMD evtic 9
+SEV 1 100 0
+SEV 2 97 0
+EVTIC 9 2
+CMD ucdirect
+UCDIRECT frame=0 time=0 dup=0 buttons=18 fwd=127 right=-127 up=0 angles=40,20,0 mx=41 my=47 impulse=0 flags=1 seq=0
+CMD evtic 10
+SEV 1 195 1
+SEV 1 195 0
+SEV 1 119 0
+EVTIC 10 2
+CMD ucdirect
+UCDIRECT frame=0 time=0 dup=0 buttons=18 fwd=0 right=-127 up=0 angles=40,20,0 mx=41 my=47 impulse=14 flags=0 seq=0
+CMD evtic 11
+SEV 1 99 1
+EVTIC 11 1
+CMD ucdirect
+UCDIRECT frame=0 time=0 dup=0 buttons=18 fwd=0 right=-127 up=-127 angles=40,20,0 mx=41 my=47 impulse=14 flags=0 seq=0
+CMD evtic 12
+SEV 1 99 0
+SEV 1 32 1
+EVTIC 12 2
+CMD ucdirect
+UCDIRECT frame=0 time=0 dup=0 buttons=18 fwd=0 right=-127 up=127 angles=40,20,0 mx=41 my=47 impulse=14 flags=0 seq=0
+CMD evtic 13
+SEV 1 32 0
+SEV 1 188 1
+EVTIC 13 2
+CMD ucdirect
+UCDIRECT frame=0 time=0 dup=0 buttons=22 fwd=0 right=-127 up=0 angles=40,20,0 mx=41 my=47 impulse=14 flags=0 seq=0
+CMD evtic 14
+SEV 1 142 0
+SEV 1 188 0
+EVTIC 14 2
+CMD ucdirect
+UCDIRECT frame=0 time=0 dup=0 buttons=16 fwd=0 right=-127 up=0 angles=40,20,0 mx=41 my=47 impulse=14 flags=0 seq=0
+CMD evtic 15
+EVTIC 15 0
+CMD ucdirect
+UCDIRECT frame=0 time=0 dup=0 buttons=16 fwd=0 right=-127 up=0 angles=40,20,0 mx=41 my=47 impulse=14 flags=0 seq=0
+CMD evtic 16
+SEV 1 135 1
+EVTIC 16 1
+CMD ucdirect
+UCDIRECT frame=0 time=0 dup=0 buttons=16 fwd=0 right=-127 up=0 angles=40,428,0 mx=41 my=47 impulse=14 flags=0 seq=0
+CMD evtic 17
+EVTIC 17 0
+CMD ucdirect
+UCDIRECT frame=0 time=0 dup=0 buttons=16 fwd=0 right=-127 up=0 angles=40,836,0 mx=41 my=47 impulse=14 flags=0 seq=0
+CMD evtic 18
+EVTIC 18 0
+CMD ucdirect
+UCDIRECT frame=0 time=0 dup=0 buttons=16 fwd=0 right=-127 up=0 angles=40,1243,0 mx=41 my=47 impulse=14 flags=0 seq=0
+CMD evtic 19
+EVTIC 19 0
+CMD ucdirect
+UCDIRECT frame=0 time=0 dup=0 buttons=16 fwd=0 right=-127 up=0 angles=40,1651,0 mx=41 my=47 impulse=14 flags=0 seq=0
+CMD evtic 20
+SEV 1 135 0
+SEV 3 3 0
+SEV 3 0 3
+EVTIC 20 2
+CMD ucdirect
+UCDIRECT frame=0 time=0 dup=0 buttons=16 fwd=0 right=-127 up=0 angles=100,1591,0 mx=44 my=50 impulse=14 flags=0 seq=0
+CMD evtic 21
+SEV 1 113 1
+SEV 3 40 0
+SEV 3 0 40
+EVTIC 21 2
+CMD ucdirect
+UCDIRECT frame=0 time=0 dup=0 buttons=0 fwd=-67 right=-127 up=0 angles=100,790,0 mx=84 my=90 impulse=14 flags=0 seq=0
+CMD evtic 22
+SEV 1 113 0
+EVTIC 22 1
+CMD ucdirect
+UCDIRECT frame=0 time=0 dup=0 buttons=16 fwd=0 right=-127 up=0 angles=100,790,0 mx=84 my=90 impulse=14 flags=0 seq=0
+CMD evtic 23
+EVTIC 23 0
+CMD ucdirect
+UCDIRECT frame=0 time=0 dup=0 buttons=16 fwd=0 right=-127 up=0 angles=100,790,0 mx=84 my=90 impulse=14 flags=0 seq=0
+CMD evtic 24
+EVTIC 24 0
+CMD ucdirect
+UCDIRECT frame=0 time=0 dup=0 buttons=16 fwd=0 right=-127 up=0 angles=100,790,0 mx=84 my=90 impulse=14 flags=0 seq=0
+CMD evtic 25
+SEV 1 160 1
+SEV 1 160 0
+EVTIC 25 2
+CMD ucdirect
+UCDIRECT frame=0 time=0 dup=0 buttons=16 fwd=0 right=-127 up=0 angles=100,790,0 mx=84 my=90 impulse=14 flags=0 seq=0
+CMD evtic 26
+EVTIC 26 0
+CMD ucdirect
+UCDIRECT frame=0 time=0 dup=0 buttons=16 fwd=0 right=-127 up=0 angles=100,790,0 mx=84 my=90 impulse=14 flags=0 seq=0
+CMD ucstate
+UCSTATE view=0.5500,4.3400,0.0000 flags=0 impulse=14 inhibit=0 init=1 run=0,0 crouch=0,0 zoom=0,0
+UCSTATE mouse=84,90 down=0 button=188 dx=0 dy=0
+CMD ucmouse
+MOUSE 84 90 188 0

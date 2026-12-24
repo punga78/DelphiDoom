@@ -26,8 +26,8 @@ uses
 
 type
   /// <summary>
-  ///   The <c>EVENT</c> lines of idActor and their bodies: animations, states, pain, eyes, enemies (the list is always
-  ///   empty here), footsteps and leg IK (nothing to do without the sound of the floor and the IK).
+  ///   The <c>EVENT</c> lines of idActor and their bodies: animations, states, pain, eyes, footsteps and leg IK
+  ///   (nothing to do without the sound of the floor and the IK). The enemy list is in <c>TD3EnemyListEvents</c>.
   /// </summary>
   TD3ActorEvents = class sealed
   strict private
@@ -349,7 +349,7 @@ end;
 class procedure TD3ActorEvents.DeclareOthers(const AType: TD3TypeInfo;
   const ADefinitions: TDoomScriptEventRegistry);
 var
-  LNothing, LNoEnemy: TD3EventHandler;
+  LNothing: TD3EventHandler;
 begin
   AType.AddEvent(ADefinitions.Define('getHead', '', 'e'),
     procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
@@ -410,20 +410,6 @@ begin
     begin
       TD3Actor(ATarget).DisableEyeFocus;
     end);
-  AType.AddEvent(ADefinitions.Define('hasEnemies', '', 'd'),
-    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
-    begin
-      if Assigned(Threads(TD3Actor(ATarget))) then
-        Threads(TD3Actor(ATarget)).ReturnInteger(0);
-    end);
-  LNoEnemy :=
-    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
-    begin
-      if Assigned(Threads(TD3Actor(ATarget))) then
-        Threads(TD3Actor(ATarget)).ReturnEntity(TD3Entity.EntityArg(nil).IntValue);
-    end;
-  AType.AddEvent(ADefinitions.Define('nextEnemy', 'E', 'e'), LNoEnemy);
-  AType.AddEvent(ADefinitions.Define('closestEnemyToPoint', 'v', 'e'), LNoEnemy);
   // no sound of the floor and no IK: the events are answered and do nothing
   LNothing :=
     procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)

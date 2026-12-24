@@ -198,7 +198,7 @@ end;
 
 function TEngineDynLightServices.HasLights(AState: Integer): Boolean;
 begin
-  Result := TInfoRoutines.states[AState].dlights <> nil;
+  Result := Assigned(TInfoRoutines.states[AState].dlights);
 end;
 
 procedure TEngineDynLightServices.CreateLights(AState: Integer);

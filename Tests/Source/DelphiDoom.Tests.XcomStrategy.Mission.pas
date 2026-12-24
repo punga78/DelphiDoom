@@ -53,6 +53,7 @@ type
 implementation
 
 const
+  SVariantFailed = '%s (variant %d, after: %s)';
   // the positions of the UFOs are a sum of trigonometric terms: the C++ build is x87 with extended intermediates and
   // the 64 bit build is SSE, so they differ in the last bit or two (radians)
   POSITION_TOLERANCE = 1E-12;
@@ -245,7 +246,7 @@ begin
           Run(LGame, LVariant);
         except
           on E: Exception do
-            raise Exception.CreateFmt('%s (variant %d, after: %s)', [E.Message, LVariant,
+            raise Exception.CreateFmt(SVariantFailed, [E.Message, LVariant,
               FLines[FLines.Count - 1]]);
         end;
         FLines.Add(Format('rng|%d|%s', [LVariant, UIntToStr(FRandom.Seed)]));

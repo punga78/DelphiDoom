@@ -20,10 +20,21 @@ type
   /// </summary>
   IIdTokenSource = interface
     ['{6B1C8E52-7D3A-4F0B-9C21-5A8E4D7F1B01}']
+    /// <summary>
+    ///   Reads the next token, after directives, macro expansion and string concatenation. False at the end of the source
+    ///   or if a directive or macro fails.
+    /// </summary>
     function ReadToken(var AToken: TIdToken): Boolean;
+    /// <summary>
+    ///   Reads the next token and checks that it is AText; if not, or at the end of the source, reports it through Error
+    ///   and returns False.
+    /// </summary>
     function ExpectTokenString(const AText: AnsiString): Boolean;
     /// <summary>idParser::Error: raises, or logs a warning when the flags say so</summary>
     procedure Error(const AText: string);
+    /// <summary>
+    ///   idParser::Warning: logs a message with the position in the source; nothing with no script loaded.
+    /// </summary>
     procedure Warning(const AText: string);
   end;
 

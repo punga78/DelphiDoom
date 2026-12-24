@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Engine.Music.ExternalSource;
 
+{$I Doom32.inc}
+
 interface
 
 uses
@@ -89,7 +91,7 @@ end;
 
 destructor TEngineExternalMusicClip.Destroy;
 begin
-  if FData <> nil then
+  if Assigned(FData) then
     FZone.FreeBlock(FData);
   inherited Destroy;
 end;
@@ -106,7 +108,7 @@ end;
 
 function TEngineExternalMusicClip.GetIsLoaded: Boolean;
 begin
-  Result := FData <> nil;
+  Result := Assigned(FData);
 end;
 
 { TEngineExternalMusicSource }

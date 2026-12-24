@@ -147,7 +147,7 @@ var
 begin
   if AParm1 = '' then
   begin
-    TDelphiRoutines.printf('Current setting: lightboostfactor = %d'#13#10, [TRendererLights.lightboostfactor]);
+    TConsolePrinter.Printf('Current setting: lightboostfactor = %d'#13#10, [TRendererLights.lightboostfactor]);
     exit;
   end;
 
@@ -161,7 +161,7 @@ begin
     end
     else
     begin
-      TDelphiRoutines.printf('Please specify a value in range [%d..%d]'#13#10, [LFACTORMIN, LFACTORMAX]);
+      TConsolePrinter.Printf('Please specify a value in range [%d..%d]'#13#10, [LFACTORMIN, LFACTORMAX]);
       exit;
     end;
   end;

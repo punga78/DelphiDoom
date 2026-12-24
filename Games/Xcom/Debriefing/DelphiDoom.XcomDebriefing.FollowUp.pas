@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomDebriefing.FollowUp;
 
+{$I DelphiDoom.XcomDebriefing.inc}
+
 interface
 
 uses
@@ -31,7 +33,6 @@ type
     FRuleset: TXcomRuleset;
     FStorageLimitsEnforced: Boolean;
     FMainMenu: TFunc<TXcomState>;
-    function InterfaceColor(const AElement: string): Integer;
     procedure PushError(const AMessageId, ABaseName: string; APalette: PXcomColors);
     procedure PushSave(APalette: PXcomColors);
   public
@@ -48,11 +49,12 @@ type
 implementation
 
 uses
-  DelphiDoom.XcomEngine.RuleInterface, DelphiDoom.XcomEngine.Session.Intf, DelphiDoom.XcomSave.BaseCapacity,
+  DelphiDoom.XcomEngine.Session.Intf, DelphiDoom.XcomSave.BaseCapacity,
   DelphiDoom.XcomMenu.OptionsTypes, DelphiDoom.XcomMenu.ErrorMessageState, DelphiDoom.XcomMenu.SaveGameState,
   DelphiDoom.XcomBasescape.SellState, DelphiDoom.XcomDebriefing.CannotReequipState,
   DelphiDoom.XcomDebriefing.CommendationState, DelphiDoom.XcomDebriefing.CommendationLateState,
-  DelphiDoom.XcomDebriefing.PromotionsState, DelphiDoom.XcomDebriefing.ManageAlienContainmentState;
+  DelphiDoom.XcomDebriefing.PromotionsState, DelphiDoom.XcomDebriefing.ManageAlienContainmentState,
+  DelphiDoom.XcomDebriefing.InterfaceColors;
 
 const
   DEBRIEFING_INTERFACE = 'debriefing';
@@ -71,21 +73,10 @@ begin
   FMainMenu := AMainMenu;
 end;
 
-function TXcomDebriefingFollowUp.InterfaceColor(const AElement: string): Integer;
-var
-  LInterface: TXcomRuleInterface;
-  LElement: TXcomInterfaceElement;
-begin
-  Result := 0;
-  LInterface := FHost.Resources.GetInterface(DEBRIEFING_INTERFACE);
-  if Assigned(LInterface) and LInterface.TryGetElement(AElement, LElement) then
-    Result := LElement.Color;
-end;
-
 procedure TXcomDebriefingFollowUp.PushError(const AMessageId, ABaseName: string; APalette: PXcomColors);
 begin
   FHost.PushState(TXcomErrorMessageState.Create(FHost, FHost.Language.GetString(AMessageId).Arg(ABaseName).Text,
-    APalette, Byte(InterfaceColor('errorMessage')), ERROR_BACKGROUND, InterfaceColor('errorPalette')));
+    APalette, Byte(TXcomInterfaceColors.ColorOf(FHost.Resources, DEBRIEFING_INTERFACE, 'errorMessage')), ERROR_BACKGROUND, TXcomInterfaceColors.ColorOf(FHost.Resources, DEBRIEFING_INTERFACE, 'errorPalette')));
 end;
 
 procedure TXcomDebriefingFollowUp.PushSave(APalette: PXcomColors);

@@ -29,9 +29,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit p_plats;
+
+{$I Doom32.inc}
 
 interface
 
@@ -57,7 +57,7 @@ type
     ///   move the sector floor for the platform kind, and stores the state back. The thinker stays the plat_t record
     ///   that savegames know.
     /// </summary>
-    class procedure T_PlatRaise(plat: Pplat_t); static;
+    class procedure T_PlatRaise(APlat: Pplat_t); static;
 
     //==============================================================================
     //
@@ -71,7 +71,7 @@ type
     ///   picture of the line side for the change types and amount where the type needs it. Returns 1 if anything was
     ///   started or woken, else 0.
     /// </summary>
-    class function EV_DoPlat(line: Pline_t; _type: plattype_e; amount: integer): integer; static;
+    class function EV_DoPlat(ALine: Pline_t; AType: plattype_e; AAmount: integer): integer; static;
 
     //==============================================================================
     //
@@ -83,7 +83,7 @@ type
     ///   PlatMachine.WakeUpStatus gives (the toggle goes the other way, the others resume what they were doing) and
     ///   the thinker function is set back to T_PlatRaise.
     /// </summary>
-    class procedure P_ActivateInStasis(tag: integer); static;
+    class procedure P_ActivateInStasis(ATag: integer); static;
 
     //==============================================================================
     //
@@ -95,7 +95,7 @@ type
     ///   status, the status changes to in stasis and the thinker function is cleared so it stops running. Returns 1
     ///   if at least one platform was stopped, else 0.
     /// </summary>
-    class function EV_StopPlat(line: Pline_t): integer; static;
+    class function EV_StopPlat(ALine: Pline_t): integer; static;
 
     //==============================================================================
     //
@@ -106,7 +106,7 @@ type
     ///   Stores plat in the first free slot of the world list of active platforms (ActivePlats); stops the game with
     ///   I_Error when the list is full.
     /// </summary>
-    class procedure P_AddActivePlat(plat: Pplat_t); static;
+    class procedure P_AddActivePlat(APlat: Pplat_t); static;
 
     //==============================================================================
     //
@@ -117,7 +117,7 @@ type
     ///   Removes plat from the active platforms list: detaches it from its sector, removes its thinker with
     ///   P_RemoveThinker and releases the slot. Stops the game with I_Error when the platform is not in the list.
     /// </summary>
-    class procedure P_RemoveActivePlat(plat: Pplat_t); static;
+    class procedure P_RemoveActivePlat(APlat: Pplat_t); static;
   end;
 
 implementation
@@ -139,13 +139,13 @@ uses
 // thinker stays the record that the savegames know
 //
 //==============================================================================
-class procedure TPlatRoutines.T_PlatRaise(plat: Pplat_t);
+class procedure TPlatRoutines.T_PlatRaise(APlat: Pplat_t);
 var
-  state: TPlatState;
+  LState: TPlatState;
 begin
-  TPlatThinkerRoutines.PlatLoadState(plat, state);
-  PlatMachine.Tick(plat, plat.sector, TPlatThinkerRoutines.PlatKindOf(plat._type), state);
-  TPlatThinkerRoutines.PlatStoreState(plat, state);
+  TPlatThinkerRoutines.PlatLoadState(APlat, LState);
+  PlatMachine.Tick(APlat, APlat.sector, TPlatThinkerRoutines.PlatKindOf(APlat._type), LState);
+  TPlatThinkerRoutines.PlatStoreState(APlat, LState);
 end;
 
 //==============================================================================
@@ -155,61 +155,61 @@ end;
 //  "amount" is only used for SOME platforms.
 //
 //==============================================================================
-class function TPlatRoutines.EV_DoPlat(line: Pline_t; _type: plattype_e; amount: integer): integer;
+class function TPlatRoutines.EV_DoPlat(ALine: Pline_t; AType: plattype_e; AAmount: integer): integer;
 var
-  plat: Pplat_t;
-  secnum: integer;
-  sec: Psector_t;
-  kind: TPlatKind;
-  picture: integer;
-  state: TPlatState;
+  LPlat: Pplat_t;
+  LSecnum: integer;
+  LSec: Psector_t;
+  LKind: TPlatKind;
+  LPicture: integer;
+  LState: TPlatState;
 begin
   // Activate all <type> plats that are in_stasis
-  if TSpecGameRules.PlatIsToggle(_type) then
+  if TSpecGameRules.PlatIsToggle(AType) then
   begin
-    P_ActivateInStasis(line.tag);
+    P_ActivateInStasis(ALine.tag);
     result := 1;
   end
   else
   begin
-    if _type = perpetualRaise then
-      P_ActivateInStasis(line.tag);
+    if AType = perpetualRaise then
+      P_ActivateInStasis(ALine.tag);
     result := 0;
   end;
 
-  kind := TPlatThinkerRoutines.PlatKindOf(_type);
+  LKind := TPlatThinkerRoutines.PlatKindOf(AType);
 
-  secnum := -1;
-  while TSpecGameRules.PlatNextSector(line, secnum) do
+  LSecnum := -1;
+  while TSpecGameRules.PlatNextSector(ALine, LSecnum) do
   begin
-    sec := @TSetupBaseRoutines.sectors[secnum];
+    LSec := @TSetupBaseRoutines.sectors[LSecnum];
 
     // don't start a second floor function if already moving
-    if TSpecGameRules.PlatSectorBusy(sec) then
+    if TSpecGameRules.PlatSectorBusy(LSec) then
       continue;
 
     // Find lowest & highest floors around sector
     result := 1;
-    plat := TZoneRoutines.Z_Malloc(SizeOf(plat_t), PU_LEVSPEC, nil);
-    TTickRoutines.P_AddThinker(@plat.thinker);
+    LPlat := TZoneRoutines.Z_Malloc(SizeOf(plat_t), PU_LEVSPEC, nil);
+    TTickRoutines.P_AddThinker(@LPlat.thinker);
 
-    plat._type := _type;
-    plat.sector := sec;
-    TSpecGameRules.PlatAttach(plat.sector, plat);
-    plat.thinker._function.acp1 := @T_PlatRaise;
-    plat.crush := false;
-    plat.tag := line.tag;
+    LPlat._type := AType;
+    LPlat.sector := LSec;
+    TSpecGameRules.PlatAttach(LPlat.sector, LPlat);
+    LPlat.thinker._function.acp1 := @T_PlatRaise;
+    LPlat.crush := false;
+    LPlat.tag := ALine.tag;
 
     // only the two kinds that change the floor look at the side of the line
-    if (kind = TPlatKind.RaiseToNearestAndChange) or (kind = TPlatKind.RaiseAndChange) then
-      picture := TSetupBaseRoutines.sides[line.sidenum[0]].sector.floorpic
+    if (LKind = TPlatKind.RaiseToNearestAndChange) or (LKind = TPlatKind.RaiseAndChange) then
+      LPicture := TSetupBaseRoutines.sides[ALine.sidenum[0]].sector.floorpic
     else
-      picture := 0;
+      LPicture := 0;
 
-    TPlatThinkerRoutines.PlatLoadState(plat, state);
-    PlatMachine.Configure(sec, kind, picture, amount, state);
-    TPlatThinkerRoutines.PlatStoreState(plat, state);
-    P_AddActivePlat(plat);
+    TPlatThinkerRoutines.PlatLoadState(LPlat, LState);
+    PlatMachine.Configure(LSec, LKind, LPicture, AAmount, LState);
+    TPlatThinkerRoutines.PlatStoreState(LPlat, LState);
+    P_AddActivePlat(LPlat);
   end;
 end;
 
@@ -218,22 +218,22 @@ end;
 // P_ActivateInStasis
 //
 //==============================================================================
-class procedure TPlatRoutines.P_ActivateInStasis(tag: integer);
+class procedure TPlatRoutines.P_ActivateInStasis(ATag: integer);
 var
-  i: integer;
-  plt: Pplat_t;
+  LI: integer;
+  LPlt: Pplat_t;
 begin
-  for i := 0 to TTickRoutines.P_World.ActivePlats.Capacity - 1 do
+  for LI := 0 to TTickRoutines.P_World.ActivePlats.Capacity - 1 do
   begin
-    plt := Pplat_t(TTickRoutines.P_World.ActivePlats[i]);
-    if (plt <> nil) and
-      (plt.tag = tag) and
-      (plt.status = in_stasis) then
+    LPlt := Pplat_t(TTickRoutines.P_World.ActivePlats[LI]);
+    if (Assigned(LPlt)) and
+      (LPlt.tag = ATag) and
+      (LPlt.status = in_stasis) then
     begin
       // the toggle goes the other way, the others do what they were doing
-      plt.status := TPlatThinkerRoutines.PlatEngineStatusOf(
-        PlatMachine.WakeUpStatus(TPlatThinkerRoutines.PlatKindOf(plt._type), TPlatThinkerRoutines.PlatStatusOf(plt.oldstatus)));
-      plt.thinker._function.acp1 := @T_PlatRaise;
+      LPlt.status := TPlatThinkerRoutines.PlatEngineStatusOf(
+        PlatMachine.WakeUpStatus(TPlatThinkerRoutines.PlatKindOf(LPlt._type), TPlatThinkerRoutines.PlatStatusOf(LPlt.oldstatus)));
+      LPlt.thinker._function.acp1 := @T_PlatRaise;
     end;
   end;
 end;
@@ -243,26 +243,26 @@ end;
 // EV_StopPlat
 //
 //==============================================================================
-class function TPlatRoutines.EV_StopPlat(line: Pline_t): integer;
+class function TPlatRoutines.EV_StopPlat(ALine: Pline_t): integer;
 var
-  i: integer;
-  plt: Pplat_t;
-  state: TPlatState;
+  LI: integer;
+  LPlt: Pplat_t;
+  LState: TPlatState;
 begin
   result := 0;
-  for i := 0 to TTickRoutines.P_World.ActivePlats.Capacity - 1 do
+  for LI := 0 to TTickRoutines.P_World.ActivePlats.Capacity - 1 do
   begin
-    plt := Pplat_t(TTickRoutines.P_World.ActivePlats[i]);
-    if (plt <> nil) and
-      (plt.status <> in_stasis) and
-      (plt.tag = line.tag) then
+    LPlt := Pplat_t(TTickRoutines.P_World.ActivePlats[LI]);
+    if (Assigned(LPlt)) and
+      (LPlt.status <> in_stasis) and
+      (LPlt.tag = ALine.tag) then
     begin
       result := 1;
-      TPlatThinkerRoutines.PlatLoadState(plt, state);
-      PlatMachine.Pause(state);
-      plt.oldstatus := TPlatThinkerRoutines.PlatEngineStatusOf(state.OldStatus);
-      plt.status := TPlatThinkerRoutines.PlatEngineStatusOf(state.Status);
-      plt.thinker._function.acv := nil;
+      TPlatThinkerRoutines.PlatLoadState(LPlt, LState);
+      PlatMachine.Pause(LState);
+      LPlt.oldstatus := TPlatThinkerRoutines.PlatEngineStatusOf(LState.OldStatus);
+      LPlt.status := TPlatThinkerRoutines.PlatEngineStatusOf(LState.Status);
+      LPlt.thinker._function.acv := nil;
     end;
   end;
 end;
@@ -272,14 +272,14 @@ end;
 // P_AddActivePlat
 //
 //==============================================================================
-class procedure TPlatRoutines.P_AddActivePlat(plat: Pplat_t);
+class procedure TPlatRoutines.P_AddActivePlat(APlat: Pplat_t);
 var
-  i: integer;
+  LI: integer;
 begin
-  for i := 0 to TTickRoutines.P_World.ActivePlats.Capacity - 1 do
-    if Pplat_t(TTickRoutines.P_World.ActivePlats[i]) = nil then
+  for LI := 0 to TTickRoutines.P_World.ActivePlats.Capacity - 1 do
+    if not Assigned(Pplat_t(TTickRoutines.P_World.ActivePlats[LI])) then
     begin
-      TTickRoutines.P_World.ActivePlats.Add(plat);
+      TTickRoutines.P_World.ActivePlats.Add(APlat);
       exit;
     end;
 
@@ -291,16 +291,16 @@ end;
 // P_RemoveActivePlat
 //
 //==============================================================================
-class procedure TPlatRoutines.P_RemoveActivePlat(plat: Pplat_t);
+class procedure TPlatRoutines.P_RemoveActivePlat(APlat: Pplat_t);
 var
-  i: integer;
+  LI: integer;
 begin
-  for i := 0 to TTickRoutines.P_World.ActivePlats.Capacity - 1 do
-    if plat = Pplat_t(TTickRoutines.P_World.ActivePlats[i]) then
+  for LI := 0 to TTickRoutines.P_World.ActivePlats.Capacity - 1 do
+    if APlat = Pplat_t(TTickRoutines.P_World.ActivePlats[LI]) then
     begin
-      TSpecGameRules.PlatDetach(Pplat_t(TTickRoutines.P_World.ActivePlats[i]).sector);
-      TTickRoutines.P_RemoveThinker(@Pplat_t(TTickRoutines.P_World.ActivePlats[i]).thinker);
-      TTickRoutines.P_World.ActivePlats.Release(i);
+      TSpecGameRules.PlatDetach(Pplat_t(TTickRoutines.P_World.ActivePlats[LI]).sector);
+      TTickRoutines.P_RemoveThinker(@Pplat_t(TTickRoutines.P_World.ActivePlats[LI]).thinker);
+      TTickRoutines.P_World.ActivePlats.Release(LI);
       exit;
     end;
 

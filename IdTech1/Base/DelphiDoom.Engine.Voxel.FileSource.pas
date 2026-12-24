@@ -12,9 +12,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit DelphiDoom.Engine.Voxel.FileSource;
+
+{$I Doom32.inc}
 
 interface
 
@@ -87,7 +87,7 @@ var
 begin
   // the folders of the game are read at each call: d_main sets them after the composition
   Result := nil;
-  if TGameDefState.gamedirectories = nil then
+  if not Assigned(TGameDefState.gamedirectories) then
     Exit;
   SetLength(Result, TGameDefState.gamedirectories.Count);
   for LIndex := 0 to TGameDefState.gamedirectories.Count - 1 do

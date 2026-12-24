@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit r_ripple;
+
+{$I Doom32.inc}
 
 interface
 
@@ -86,15 +86,15 @@ type
 //==============================================================================
 class procedure TRendererRippleLocal.R_InitDefaultRipple;
 var
-  i: integer;
-  tic: integer;
-  factor: Double;
+  LI: integer;
+  LTic: integer;
+  LFactor: Double;
 begin
-  factor := 4.0 * FRACUNIT;
-  for i := 0 to 127 do
-    for tic := 0 to 31 do
+  LFactor := 4.0 * FRACUNIT;
+  for LI := 0 to 127 do
+    for LTic := 0 to 31 do
     begin
-      TRendererRipple.r_defripple[tic, i] := Cardinal(round(factor * sin(2 * pi * (i / 128 + tic / 32))));
+      TRendererRipple.r_defripple[LTic, LI] := Cardinal(round(LFactor * sin(2 * pi * (LI / 128 + LTic / 32))));
     end;
 end;
 

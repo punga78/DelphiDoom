@@ -22,13 +22,37 @@ type
   strict private
     function Start(const AKind: TScriptPlatKind; const ATag, ASpeed, ADelay, AFourth: Integer): Boolean;
   public
+    /// <summary>
+    ///   Platform of tag ATag that goes down by the amount AHeight, waits ADelay and comes back. True if one started.
+    /// </summary>
     function DownByValue(const ATag, ASpeed, ADelay, AHeight: Integer): Boolean;
+    /// <summary>
+    ///   Platform of tag ATag that goes down, waits ADelay and comes back up. True if one started.
+    /// </summary>
     function DownWaitUpStay(const ATag, ASpeed, ADelay: Integer): Boolean;
+    /// <summary>
+    ///   As DownWaitUpStay, stopping ALip short of the lowest position. True if one started.
+    /// </summary>
     function DownWaitUpStayLip(const ATag, ASpeed, ADelay, ALip: Integer): Boolean;
+    /// <summary>
+    ///   Platform of tag ATag that keeps going up and down, waiting ADelay at each end. True if one started.
+    /// </summary>
     function PerpetualRaise(const ATag, ASpeed, ADelay: Integer): Boolean;
+    /// <summary>
+    ///   As PerpetualRaise, stopping ALip short at the bottom. True if one started.
+    /// </summary>
     function PerpetualRaiseLip(const ATag, ASpeed, ADelay, ALip: Integer): Boolean;
+    /// <summary>
+    ///   Platform of tag ATag that goes up by the amount AHeight, waits ADelay and comes back. True if one started.
+    /// </summary>
     function UpByValue(const ATag, ASpeed, ADelay, AHeight: Integer): Boolean;
+    /// <summary>
+    ///   Platform of tag ATag that goes up to the next floor, waits ADelay and comes back. True if one started.
+    /// </summary>
     function UpNearestWaitDownStay(const ATag, ASpeed, ADelay: Integer): Boolean;
+    /// <summary>
+    ///   Platform of tag ATag that goes up, waits ADelay and comes back down. True if one started.
+    /// </summary>
     function UpWaitDownStay(const ATag, ASpeed, ADelay: Integer): Boolean;
   end;
 

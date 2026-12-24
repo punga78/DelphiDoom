@@ -98,6 +98,10 @@ type
     procedure RegisterDeclaration(ACompiler: TPSPascalCompiler;
       const ADeclaration: TScriptNativeDeclaration);
   public
+    /// <summary>
+    ///   Creates a compiler with an empty system unit, using the keyword table of model scripts for SCRIPT_KEYWORDS_MODEL
+    ///   and the standard one for any other value.
+    /// </summary>
     /// <param name="AKeywords">SCRIPT_KEYWORDS_*</param>
     constructor Create(AKeywords: Integer = SCRIPT_KEYWORDS_STANDARD);
     destructor Destroy; override;

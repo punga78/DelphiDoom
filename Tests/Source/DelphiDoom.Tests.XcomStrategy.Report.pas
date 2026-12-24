@@ -39,6 +39,9 @@ type
 
 implementation
 
+const
+  SSaveGameFailed = 'salvataggio %d: %s';
+
 { TTestXcomMonthlyReport }
 
 procedure TTestXcomMonthlyReport.SetupFixture;
@@ -103,7 +106,7 @@ begin
         LGame := FSim.LoadSave(LVariant, FRandom);
       except
         on E: Exception do
-          raise Exception.CreateFmt('salvataggio %d: %s', [LVariant, E.Message]);
+          raise Exception.CreateFmt(SSaveGameFailed, [LVariant, E.Message]);
       end;
       try
         FRandom.SetSeed(5000 + LVariant);

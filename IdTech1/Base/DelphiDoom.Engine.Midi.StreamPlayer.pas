@@ -7,8 +7,9 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
 unit DelphiDoom.Engine.Midi.StreamPlayer;
+
+{$I Doom32.inc}
 
 {$WARN SYMBOL_DEPRECATED OFF}
 
@@ -136,20 +137,20 @@ var
   LHeader: PMidiHdr;
 begin
   LPlayer := TEngineMidiStreamPlayer(Pointer(AInstance));
-  if LPlayer = nil then
+  if not Assigned(LPlayer) then
     I_Error(SCallbackWithoutPlayer);
   LHeader := PMidiHdr(AParam1);
 
   case AMessage of
     MOM_DONE:
       begin
-        if LHeader = nil then
+        if not Assigned(LHeader) then
           I_Error(SCallbackWithoutHeader);
         LPlayer.OnMidiOutDone;
       end;
     MOM_POSITIONCB:
       begin
-        if LHeader = nil then
+        if not Assigned(LHeader) then
           I_Error(SCallbackWithoutHeader);
         LPlayer.OnMidiOutPositionCB(PMidiEvent(LHeader^.lpData + LHeader^.dwOffset)^);
       end;
@@ -221,7 +222,7 @@ begin
   end;
 
   for LIndex := 0 to NUM_STREAM_BUFFERS - 1 do
-    if FBuffers[LIndex].lpData <> nil then
+    if Assigned(FBuffers[LIndex].lpData) then
     begin
       FreeMem(FBuffers[LIndex].lpData);
       FBuffers[LIndex].lpData := nil;

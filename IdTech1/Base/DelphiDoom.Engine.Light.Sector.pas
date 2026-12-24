@@ -6,8 +6,9 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
 unit DelphiDoom.Engine.Light.Sector;
+
+{$I Doom32.inc}
 
 interface
 
@@ -81,7 +82,7 @@ end;
 
 class function TEngineLightSector.Wrap(ASector: Psector_t): ILightSector;
 begin
-  if ASector = nil then
+  if not Assigned(ASector) then
     Result := nil
   else
     Result := TEngineLightSector.Create(ASector);

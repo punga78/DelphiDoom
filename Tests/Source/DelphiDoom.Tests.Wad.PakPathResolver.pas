@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.Wad.PakPathResolver;
 
+{$I DelphiDoom.Wad.inc}
+
 interface
 
 uses
@@ -56,6 +58,10 @@ type
     procedure DovrebbeNonProvareUnNomeVuoto;
     [Test]
     procedure DovrebbeDareFalsoSeNonTrovaNulla;
+    [Test]
+    procedure DovrebbeIgnorareLeCartelleDelNomeNellaSecondaProva;
+    [Test]
+    procedure DovrebbeSaltareIlModoQuandoLaCartellaEDataAParte;
   end;
 
 implementation
@@ -207,6 +213,22 @@ begin
   Assert.IsFalse(Resolve('c.txt', TPakLookupMode.Preferred, ['A\'], ''));
   Assert.AreEqual('disk:c.txt disk:c.txt', Calls);
   Assert.AreEqual('', FOpened);
+end;
+
+procedure TTestWadPakPathResolver.DovrebbeIgnorareLeCartelleDelNomeNellaSecondaProva;
+begin
+  FIndex.Add('docs\readme.txt', 'P', 0, 0, 1);
+  // the second try asks the index by short name, whatever the folders of the name are
+  Assert.IsTrue(Resolve('zzz\readme.txt', TPakLookupMode.Full, nil, ''));
+  Assert.AreEqual('disk:zzz\readme.txt disk:zzz\readme.txt entry:0', Calls);
+end;
+
+procedure TTestWadPakPathResolver.DovrebbeSaltareIlModoQuandoLaCartellaEDataAParte;
+begin
+  FIndex.Add('sprites\bar.tga', 'P', 0, 0, 1);
+  // the preferred folders are not asked: the first try is the folder given apart
+  Assert.IsTrue(Resolve('bar.tga', TPakLookupMode.Preferred, ['SPRITES\'], 'voxels'));
+  Assert.AreEqual('disk:voxels\bar.tga entry:0', Calls);
 end;
 
 initialization

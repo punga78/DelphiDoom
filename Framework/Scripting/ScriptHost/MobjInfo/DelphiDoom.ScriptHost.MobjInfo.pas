@@ -34,6 +34,10 @@ type
     FNumberBindings: array[TScriptMobjInfoField] of TObject;
     FTextBindings: array[TScriptMobjInfoField] of TObject;
   public
+    /// <summary>
+    ///   Creates the mobjinfo functions over the table of ASource, for the game AGame; the field bindings it makes are
+    ///   owned by this object.
+    /// </summary>
     /// <exception cref="EArgumentNilException">If the source is nil</exception>
     constructor Create(const ASource: IScriptMobjInfoSource; const AGame: TScriptGame);
     destructor Destroy; override;

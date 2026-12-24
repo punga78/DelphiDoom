@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit udmf_telept;
+
+{$I Doom32.inc}
 
 interface
 
@@ -63,7 +63,7 @@ type
     ///   if blocked), sets its height, optionally spawns fog at both ends, freezes a player for a moment, fixes foot
     ///   clipping and sets the momentum. The result is False if the destination is blocked.
     /// </summary>
-    class function PH_Teleport(thing: Pmobj_t; x, y: fixed_t; angle: angle_t; useFog: boolean; floorz, ceilingz: fixed_t): boolean; static;
+    class function PH_Teleport(AThing: Pmobj_t; AX, AY: fixed_t; AAngle: angle_t; AUseFog: boolean; AFloorz, ACeilingz: fixed_t): boolean; static;
 
     //==============================================================================
     //
@@ -75,7 +75,7 @@ type
     ///   of momentum are used. Returns False for a nil thing, a thing that cannot teleport or when no spot exists;
     ///   stops the game if the chosen spot cannot be found.
     /// </summary>
-    class function EVH_Teleport(tid: integer; thing: Pmobj_t; fog: boolean): boolean; static;
+    class function EVH_Teleport(ATid: integer; AThing: Pmobj_t; AFog: boolean): boolean; static;
   end;
 
 implementation
@@ -106,120 +106,120 @@ uses
 // PH_Teleport
 //
 //==============================================================================
-class function TUdmfTeleportRoutines.PH_Teleport(thing: Pmobj_t; x, y: fixed_t; angle: angle_t; useFog: boolean; floorz, ceilingz: fixed_t): boolean;
+class function TUdmfTeleportRoutines.PH_Teleport(AThing: Pmobj_t; AX, AY: fixed_t; AAngle: angle_t; AUseFog: boolean; AFloorz, ACeilingz: fixed_t): boolean;
 var
-  oldx: fixed_t;
-  oldy: fixed_t;
-  oldz: fixed_t;
-  aboveFloor: fixed_t;
-  fogDelta: fixed_t;
-  player: Pplayer_t;
-  settleinput: TTeleportSettleInput;
-  settleoutput: TTeleportSettleOutput;
+  LOldx: fixed_t;
+  LOldy: fixed_t;
+  LOldz: fixed_t;
+  LAboveFloor: fixed_t;
+  LFogDelta: fixed_t;
+  LPlayer: Pplayer_t;
+  LSettleinput: TTeleportSettleInput;
+  LSettleoutput: TTeleportSettleOutput;
 begin
-  oldx := thing.x;
-  oldy := thing.y;
-  oldz := thing.z;
-  aboveFloor := thing.z - thing.floorz;
-  if not TMapBaseRoutines.P_TeleportMove(thing, x, y) then
+  LOldx := AThing.x;
+  LOldy := AThing.y;
+  LOldz := AThing.z;
+  LAboveFloor := AThing.z - AThing.floorz;
+  if not TMapBaseRoutines.P_TeleportMove(AThing, AX, AY) then
   begin
     result := false;
     exit;
   end;
 
-  thing.floorz := floorz;
-  thing.ceilingz := ceilingz;
+  AThing.floorz := AFloorz;
+  AThing.ceilingz := ACeilingz;
 
   // The height of the thing at the destination (TTeleportPlacement, IdTech1\Thinkers): on the
   // floor, except a flying player (Heretic and Hexen) and a missile, which keep their
   // height above it
-  player := thing.player;
-  settleinput.IsPlayer := player <> nil;
-  settleinput.IsMissile := thing.flags and MF_MISSILE <> 0;
-  settleinput.IsFlying := false;
+  LPlayer := AThing.player;
+  LSettleinput.IsPlayer := Assigned(LPlayer);
+  LSettleinput.IsMissile := AThing.flags and MF_MISSILE <> 0;
+  LSettleinput.IsFlying := false;
 {$IFDEF HERETIC_OR_HEXEN}
-  settleinput.IsFlying := (player <> nil) and (player.powers[Ord(pw_flight)] <> 0);
+  LSettleinput.IsFlying := (Assigned(LPlayer)) and (LPlayer.powers[Ord(pw_flight)] <> 0);
 {$ENDIF}
-  settleinput.AboveFloor := aboveFloor;
-  settleinput.FloorZ := thing.floorz;
-  settleinput.CeilingZ := thing.ceilingz;
-  settleinput.Height := thing.height;
-  settleinput.UseFog := useFog;
-  TTeleportPlacement.Settle(settleinput, settleoutput);
-  thing.z := settleoutput.Z;
-  if settleoutput.UpdatesViewHeight then
-    player.viewz := thing.z + player.viewheight;
-  if settleoutput.ResetsLook then
+  LSettleinput.AboveFloor := LAboveFloor;
+  LSettleinput.FloorZ := AThing.floorz;
+  LSettleinput.CeilingZ := AThing.ceilingz;
+  LSettleinput.Height := AThing.height;
+  LSettleinput.UseFog := AUseFog;
+  TTeleportPlacement.Settle(LSettleinput, LSettleoutput);
+  AThing.z := LSettleoutput.Z;
+  if LSettleoutput.UpdatesViewHeight then
+    LPlayer.viewz := AThing.z + LPlayer.viewheight;
+  if LSettleoutput.ResetsLook then
   begin
-    player.lookdir := 0;
-    player.lookdir16 := 0; // JVAL Smooth Look Up/Down
+    LPlayer.lookdir := 0;
+    LPlayer.lookdir16 := 0; // JVAL Smooth Look Up/Down
   end;
 
   // Spawn teleport fog at source and destination
-  if useFog then
+  if AUseFog then
   begin
-    fogDelta := TTeleportGeometry.FogHeight(thing.flags and MF_MISSILE <> 0);
-    TeleportFogSpawner.SpawnFog(oldx, oldy, oldz + fogDelta, true);
-    TeleportFogSpawner.SpawnFog(TTeleportGeometry.FogX(x, angle), TTeleportGeometry.FogY(y, angle),
-      thing.z + fogDelta, true);
-    if (thing.player <> nil)
-{$IFDEF HEXEN}and (Pplayer_t(thing.player).powers[Ord(pw_speed)] = 0)
+    LFogDelta := TTeleportGeometry.FogHeight(AThing.flags and MF_MISSILE <> 0);
+    TeleportFogSpawner.SpawnFog(LOldx, LOldy, LOldz + LFogDelta, true);
+    TeleportFogSpawner.SpawnFog(TTeleportGeometry.FogX(AX, AAngle), TTeleportGeometry.FogY(AY, AAngle),
+      AThing.z + LFogDelta, true);
+    if (Assigned(AThing.player))
+{$IFDEF HEXEN}and (Pplayer_t(AThing.player).powers[Ord(pw_speed)] = 0)
 {$ENDIF} then
     begin // Freeze player for about .5 sec
-      thing.reactiontime := 18;
+      AThing.reactiontime := 18;
     end;
-    if thing.player <> nil then
-      Pplayer_t(thing.player).teleporttics := TELEPORTZOOM;
-    thing.angle := angle;
+    if Assigned(AThing.player) then
+      Pplayer_t(AThing.player).teleporttics := TELEPORTZOOM;
+    AThing.angle := AAngle;
   end;
 
 {$IFDEF DOOM}
-  if thing.flags2_ex and  MF2_EX_FLOORCLIP <> 0 then
+  if AThing.flags2_ex and  MF2_EX_FLOORCLIP <> 0 then
   begin
-    if (thing.z = thing.floorz) and
-       (TMobjBaseRoutines.P_GetThingFloorType(thing) > FLOOR_SOLID) then
-      thing.floorclip := FOOTCLIPSIZE
+    if (AThing.z = AThing.floorz) and
+       (TMobjBaseRoutines.P_GetThingFloorType(AThing) > FLOOR_SOLID) then
+      AThing.floorclip := FOOTCLIPSIZE
     else
-      thing.floorclip := 0;
+      AThing.floorclip := 0;
   end;
 {$ENDIF}
 {$IFDEF HERETIC}
-  if (thing.flags2 and MF2_FOOTCLIP <> 0) and (TMobjBaseRoutines.P_GetThingFloorType(thing) <> FLOOR_SOLID) then
-    thing.flags2 := thing.flags2 or MF2_FEETARECLIPPED
-  else if thing.flags2 and MF2_FEETARECLIPPED <> 0 then
-    thing.flags2 := thing.flags2 and not MF2_FEETARECLIPPED;
+  if (AThing.flags2 and MF2_FOOTCLIP <> 0) and (TMobjBaseRoutines.P_GetThingFloorType(AThing) <> FLOOR_SOLID) then
+    AThing.flags2 := AThing.flags2 or MF2_FEETARECLIPPED
+  else if AThing.flags2 and MF2_FEETARECLIPPED <> 0 then
+    AThing.flags2 := AThing.flags2 and not MF2_FEETARECLIPPED;
 {$ENDIF}
 {$IFDEF HEXEN}
-  if thing.flags2 and MF2_FLOORCLIP <> 0 then
+  if AThing.flags2 and MF2_FLOORCLIP <> 0 then
   begin
-    if (thing.z = thing.floorz) and
-       (TMobjBaseRoutines.P_GetThingFloorType(thing) > FLOOR_SOLID) then
-      thing.floorclip := FOOTCLIPSIZE
+    if (AThing.z = AThing.floorz) and
+       (TMobjBaseRoutines.P_GetThingFloorType(AThing) > FLOOR_SOLID) then
+      AThing.floorclip := FOOTCLIPSIZE
     else
-      thing.floorclip := 0;
+      AThing.floorclip := 0;
   end;
 {$ENDIF}
 {$IFDEF STRIFE}
-  if thing.flags and  MF_FEETCLIPPED <> 0 then
+  if AThing.flags and  MF_FEETCLIPPED <> 0 then
   begin
-    if (thing.z = thing.floorz) and
-       (TMobjBaseRoutines.P_GetThingFloorType(thing) > FLOOR_SOLID) then
-      thing.floorclip := FOOTCLIPSIZE
+    if (AThing.z = AThing.floorz) and
+       (TMobjBaseRoutines.P_GetThingFloorType(AThing) > FLOOR_SOLID) then
+      AThing.floorclip := FOOTCLIPSIZE
     else
-      thing.floorclip := 0;
+      AThing.floorclip := 0;
   end;
 {$ENDIF}
 
-  if thing.flags and MF_MISSILE <> 0 then
+  if AThing.flags and MF_MISSILE <> 0 then
   begin
-    thing.momx := TTeleportGeometry.MissileMomentumX(thing.info.speed, angle);
-    thing.momy := TTeleportGeometry.MissileMomentumY(thing.info.speed, angle);
+    AThing.momx := TTeleportGeometry.MissileMomentumX(AThing.info.speed, AAngle);
+    AThing.momy := TTeleportGeometry.MissileMomentumY(AThing.info.speed, AAngle);
   end
-  else if useFog then // no fog doesn't alter the player's momentums
+  else if AUseFog then // no fog doesn't alter the player's momentums
   begin
-    thing.momx := 0;
-    thing.momy := 0;
-    thing.momz := 0;
+    AThing.momx := 0;
+    AThing.momy := 0;
+    AThing.momz := 0;
   end;
   result := true;
 end;
@@ -229,70 +229,71 @@ end;
 // EVH_Teleport
 //
 //==============================================================================
-class function TUdmfTeleportRoutines.EVH_Teleport(tid: integer; thing: Pmobj_t; fog: boolean): boolean;
+class function TUdmfTeleportRoutines.EVH_Teleport(ATid: integer; AThing: Pmobj_t; AFog: boolean): boolean;
 var
-  i: integer;
-  count: integer;
-  mo: Pmobj_t;
-  searcher:
+  LI: integer;
+  LCount: integer;
+  LMo: Pmobj_t;
+  LSearcher:
 {$IFDEF HEXEN}integer
 {$ELSE}Pthinker_t
 {$ENDIF};
 begin
-  if thing = nil then
+  if not Assigned(AThing) then
   begin // Teleport function called with an invalid mobj
     result := false;
     exit;
   end;
 
 {$IFDEF DOOM_OR_STRIFE}
-  if thing.flags2_ex and MF2_EX_NOTELEPORT <> 0 then
+  if AThing.flags2_ex and MF2_EX_NOTELEPORT <> 0 then
 {$ELSE}
-  if thing.flags2 and MF2_NOTELEPORT <> 0 then
+  if AThing.flags2 and MF2_NOTELEPORT <> 0 then
 {$ENDIF}
   begin
     result := false;
     exit;
   end;
 
-  count := 0;
-  searcher :=
+  LCount := 0;
+  LSearcher :=
 {$IFDEF HEXEN}-1
 {$ELSE}@TTickState.ThinkerCap
 {$ENDIF};
   while
 {$IFNDEF HEXEN}TUdmfMobjRoutines.
-{$ENDIF}P_FindMobjFromTID(tid,
-{$IFDEF HEXEN}@searcher
-{$ELSE}Pointer(searcher)
+{$ENDIF}P_FindMobjFromTID(ATid,
+{$IFDEF HEXEN}@LSearcher
+{$ELSE}Pointer(LSearcher)
+// stile-ok: S14 chiamata di funzione: Assigned() vuole una variabile
 {$ENDIF}) <> nil do
-    inc(count);
+    inc(LCount);
 
-  if count = 0 then
+  if LCount = 0 then
   begin
     result := false;
     exit;
   end;
 
-  count := TTeleportGeometry.PickDestination(count, TeleportRandom);
-  searcher :=
+  LCount := TTeleportGeometry.PickDestination(LCount, TeleportRandom);
+  LSearcher :=
 {$IFDEF HEXEN}-1
 {$ELSE}@TTickState.ThinkerCap
 {$ENDIF};
-  mo := nil;
-  for i := 0 to count - 1 do
+  LMo := nil;
+  for LI := 0 to LCount - 1 do
   begin
-    mo :=
+    LMo :=
 {$IFNDEF HEXEN}TUdmfMobjRoutines.
-{$ENDIF}P_FindMobjFromTID(tid,
-{$IFDEF HEXEN}@searcher
-{$ELSE}Pointer(searcher)
+{$ENDIF}P_FindMobjFromTID(ATid,
+{$IFDEF HEXEN}@LSearcher
+{$ELSE}Pointer(LSearcher)
 {$ENDIF});
   end;
-  if mo = nil then
+  if not Assigned(LMo) then
     I_Error('EV_Teleport(): Can''t find teleport mapspot');
 
-  result := PH_Teleport(thing, mo.x, mo.y, mo.angle, fog, mo.floorz, mo.ceilingz);
+  result := PH_Teleport(AThing, LMo.x, LMo.y, LMo.angle, AFog, LMo.floorz, LMo.ceilingz);
 end;
 
 end.

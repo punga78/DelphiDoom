@@ -176,7 +176,7 @@ type
     ///   Sets MF2_EX_FRIGHTENED in the actor's flags2_ex, which the monster AI uses to make the monster run away from
     ///   its target. Used as a state action in ACTORDEF/DECORATE states; the opposite is A_UnSetFrightened.
     /// </summary>
-    class procedure A_SetFrightened(actor: Pmobj_t); static;
+    class procedure A_SetFrightened(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -186,7 +186,7 @@ type
     /// <summary>
     ///   Clears MF2_EX_FRIGHTENED from the actor's flags2_ex, ending the frightened condition set by A_SetFrightened.
     /// </summary>
-    class procedure A_UnSetFrightened(actor: Pmobj_t); static;
+    class procedure A_UnSetFrightened(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -197,7 +197,7 @@ type
     ///   Sets MF2_EX_NODAMAGE in the actor's flags2_ex, making it ignore damage until A_UnSetNoDamage clears the
     ///   flag.
     /// </summary>
-    class procedure A_SetNoDamage(actor: Pmobj_t); static;
+    class procedure A_SetNoDamage(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -207,7 +207,7 @@ type
     /// <summary>
     ///   Clears MF2_EX_NODAMAGE from the actor's flags2_ex so the actor can be damaged again.
     /// </summary>
-    class procedure A_UnSetNoDamage(actor: Pmobj_t); static;
+    class procedure A_UnSetNoDamage(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -218,7 +218,7 @@ type
     ///   Sets MF_MISSILE in the actor's flags, so it starts to behave as a projectile for collisions and damage.
     ///   Takes no parameters; the opposite is A_NoMissile.
     /// </summary>
-    class procedure A_Missile(actor: Pmobj_t); static;
+    class procedure A_Missile(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -228,7 +228,7 @@ type
     /// <summary>
     ///   Clears MF_MISSILE from the actor's flags so it stops being treated as a projectile.
     /// </summary>
-    class procedure A_NoMissile(actor: Pmobj_t); static;
+    class procedure A_NoMissile(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -239,7 +239,7 @@ type
     ///   Sets MF_SOLID in the actor's flags so that it blocks movement again. Takes no parameters; same effect as
     ///   A_SetSolid.
     /// </summary>
-    class procedure A_Blocking(actor: Pmobj_t); static;
+    class procedure A_Blocking(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -251,7 +251,7 @@ type
     ///   actor when it crosses, shoots or uses lines (the flag is tested in the line-crossing, shoot and use code).
     ///   Undone by A_DoRunScripts.
     /// </summary>
-    class procedure A_DoNotRunScripts(actor: Pmobj_t); static;
+    class procedure A_DoNotRunScripts(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -262,7 +262,7 @@ type
     ///   Clears MF2_EX_DONTRUNSCRIPTS from the actor's flags2_ex, so the actor can again trigger line specials when
     ///   it crosses, shoots or uses lines.
     /// </summary>
-    class procedure A_DoRunScripts(actor: Pmobj_t); static;
+    class procedure A_DoRunScripts(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -272,7 +272,7 @@ type
     /// <summary>
     ///   Sets MF_SOLID in the actor's flags so that other things can no longer walk through it.
     /// </summary>
-    class procedure A_SetSolid(actor: Pmobj_t); static;
+    class procedure A_SetSolid(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -282,7 +282,7 @@ type
     /// <summary>
     ///   Clears MF_SOLID from the actor's flags so that other things can walk through it.
     /// </summary>
-    class procedure A_UnSetSolid(actor: Pmobj_t); static;
+    class procedure A_UnSetSolid(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -293,7 +293,7 @@ type
     ///   Sets MF_FLOAT in the actor's flags, making it a floating monster that moves freely in the vertical
     ///   direction.
     /// </summary>
-    class procedure A_SetFloat(actor: Pmobj_t); static;
+    class procedure A_SetFloat(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -303,7 +303,7 @@ type
     /// <summary>
     ///   Clears both MF_FLOAT and MF_INFLOAT from the actor's flags, so it stops floating and falls under gravity.
     /// </summary>
-    class procedure A_UnSetFloat(actor: Pmobj_t); static;
+    class procedure A_UnSetFloat(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -314,7 +314,7 @@ type
     ///   Sets the actor's pushfactor (fixed point) to parameter 0 of the state, the multiplier applied when something
     ///   pushes the actor. Needs one parameter.
     /// </summary>
-    class procedure A_SetPushFactor(actor: Pmobj_t); static;
+    class procedure A_SetPushFactor(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -324,7 +324,7 @@ type
     /// <summary>
     ///   Sets the actor's gravity multiplier (fixed point) to parameter 0 of the state. Needs one parameter.
     /// </summary>
-    class procedure A_SetGravity(actor: Pmobj_t); static;
+    class procedure A_SetGravity(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -334,7 +334,7 @@ type
     /// <summary>
     ///   Sets MF3_EX_FLOORBOUNCE in the actor's flags3_ex so it bounces when it hits a floor.
     /// </summary>
-    class procedure A_SetFloorBounce(actor: Pmobj_t); static;
+    class procedure A_SetFloorBounce(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -344,7 +344,7 @@ type
     /// <summary>
     ///   Clears MF3_EX_FLOORBOUNCE from the actor's flags3_ex.
     /// </summary>
-    class procedure A_UnSetFloorBounce(actor: Pmobj_t); static;
+    class procedure A_UnSetFloorBounce(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -354,7 +354,7 @@ type
     /// <summary>
     ///   Sets MF3_EX_CEILINGBOUNCE in the actor's flags3_ex so it bounces when it hits a ceiling.
     /// </summary>
-    class procedure A_SetCeilingBounce(actor: Pmobj_t); static;
+    class procedure A_SetCeilingBounce(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -364,7 +364,7 @@ type
     /// <summary>
     ///   Clears MF3_EX_CEILINGBOUNCE from the actor's flags3_ex.
     /// </summary>
-    class procedure A_UnSetCeilingBounce(actor: Pmobj_t); static;
+    class procedure A_UnSetCeilingBounce(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -374,7 +374,7 @@ type
     /// <summary>
     ///   Sets MF3_EX_WALLBOUNCE in the actor's flags3_ex so it bounces off walls.
     /// </summary>
-    class procedure A_SetWallBounce(actor: Pmobj_t); static;
+    class procedure A_SetWallBounce(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -384,7 +384,7 @@ type
     /// <summary>
     ///   Clears MF3_EX_WALLBOUNCE from the actor's flags3_ex.
     /// </summary>
-    class procedure A_UnSetWallBounce(actor: Pmobj_t); static;
+    class procedure A_UnSetWallBounce(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -394,7 +394,7 @@ type
     /// <summary>
     ///   Sets the actor's mass to the integer in parameter 0 of the state. Needs one parameter.
     /// </summary>
-    class procedure A_SetMass(actor: Pmobj_t); static;
+    class procedure A_SetMass(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -405,7 +405,7 @@ type
     ///   Sets the mass of the actor's target to the integer in parameter 0; does nothing without a target or
     ///   parameters.
     /// </summary>
-    class procedure A_SetTargetMass(actor: Pmobj_t); static;
+    class procedure A_SetTargetMass(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -416,7 +416,7 @@ type
     ///   Sets the mass of the actor's tracer to the integer in parameter 0; does nothing without a tracer or
     ///   parameters.
     /// </summary>
-    class procedure A_SetTracerMass(actor: Pmobj_t); static;
+    class procedure A_SetTracerMass(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -427,7 +427,7 @@ type
     ///   Sets the mass of the actor's master to the integer in parameter 0; does nothing without a master or
     ///   parameters.
     /// </summary>
-    class procedure A_SetMasterMass(actor: Pmobj_t); static;
+    class procedure A_SetMasterMass(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -438,7 +438,7 @@ type
     ///   Sets the actor's bob phase to parameter 0, used as the starting index in the float-bob table; values outside
     ///   0 to FLOATBOBSIZE-1 are ignored.
     /// </summary>
-    class procedure A_SetFloatBobPhase(actor: Pmobj_t); static;
+    class procedure A_SetFloatBobPhase(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -450,7 +450,7 @@ type
     ///   unchanged. When the optional third parameter is true the new size is tested with P_TestMobjLocation and the
     ///   old size is restored if it does not fit.
     /// </summary>
-    class procedure A_SetSize(actor: Pmobj_t); static;
+    class procedure A_SetSize(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -461,7 +461,7 @@ type
     ///   Sets the actor's height (fixed point) to parameter 0 of the state without testing whether it fits. Needs one
     ///   parameter.
     /// </summary>
-    class procedure A_SetHeight(actor: Pmobj_t); static;
+    class procedure A_SetHeight(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -471,7 +471,7 @@ type
     /// <summary>
     ///   Sets the actor's friction (fixed point) to parameter 0 of the state. Needs one parameter.
     /// </summary>
-    class procedure A_SetFriction(actor: Pmobj_t); static;
+    class procedure A_SetFriction(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -481,7 +481,7 @@ type
     /// <summary>
     ///   Sets the actor's painchance to the integer in parameter 0 of the state (0-255 scale).
     /// </summary>
-    class procedure A_SetPainChance(actor: Pmobj_t); static;
+    class procedure A_SetPainChance(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -492,7 +492,7 @@ type
     ///   Sets MF2_EX_INTERACTIVE in the actor's flags2_ex so the player's use action can activate it (a living actor
     ///   whose mobjinfo has an interact state enters that state when used).
     /// </summary>
-    class procedure A_SetInteractive(actor: Pmobj_t); static;
+    class procedure A_SetInteractive(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -503,7 +503,7 @@ type
     ///   Clears MF2_EX_INTERACTIVE from the actor's flags2_ex so the use action no longer triggers its interact
     ///   state.
     /// </summary>
-    class procedure A_UnSetInteractive(actor: Pmobj_t); static;
+    class procedure A_UnSetInteractive(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -514,7 +514,7 @@ type
     ///   Sets MF2_EX_DONTINFIGHTMONSTERS in the actor's flags2_ex so the actor does not fight other monsters. Undone
     ///   by A_UnSetMonsterInfight.
     /// </summary>
-    class procedure A_SetMonsterInfight(actor: Pmobj_t); static;
+    class procedure A_SetMonsterInfight(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -524,7 +524,7 @@ type
     /// <summary>
     ///   Clears MF2_EX_DONTINFIGHTMONSTERS from the actor's flags2_ex so the actor may infight again.
     /// </summary>
-    class procedure A_UnSetMonsterInfight(actor: Pmobj_t); static;
+    class procedure A_UnSetMonsterInfight(AActor: Pmobj_t); static;
   end;
 
 type
@@ -544,7 +544,7 @@ type
     ///   or below zero gives a shadow, alpha at or above one gives a normal opaque sprite, in between a translucent
     ///   style. An optional parameter 1 names the render style (normal, translucent, add, subtract).
     /// </summary>
-    class procedure A_SetTranslucent(actor: Pmobj_t); static;
+    class procedure A_SetTranslucent(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -555,7 +555,7 @@ type
     ///   Reduces the actor's alpha by parameter 0 (fixed point, default 10 percent), switching a normal render style
     ///   to translucent first. When alpha reaches zero the actor is removed with P_RemoveMobj.
     /// </summary>
-    class procedure A_FadeOut(actor: Pmobj_t); static;
+    class procedure A_FadeOut(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -566,7 +566,7 @@ type
     ///   Fades the actor out by 10 percent of full alpha through the shared Do_FadeOut helper; the actor is removed
     ///   when it becomes fully transparent.
     /// </summary>
-    class procedure A_FadeOut10(actor: Pmobj_t); static;
+    class procedure A_FadeOut10(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -577,7 +577,7 @@ type
     ///   Fades the actor out by 20 percent of full alpha through the shared Do_FadeOut helper; the actor is removed
     ///   when it becomes fully transparent.
     /// </summary>
-    class procedure A_FadeOut20(actor: Pmobj_t); static;
+    class procedure A_FadeOut20(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -588,7 +588,7 @@ type
     ///   Fades the actor out by 30 percent of full alpha through the shared Do_FadeOut helper; the actor is removed
     ///   when it becomes fully transparent.
     /// </summary>
-    class procedure A_FadeOut30(actor: Pmobj_t); static;
+    class procedure A_FadeOut30(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -599,7 +599,7 @@ type
     ///   Increases the actor's alpha by parameter 0 (fixed point, default 10 percent); does nothing for a normal
     ///   render style. When alpha reaches full it is clamped and the style returns to normal.
     /// </summary>
-    class procedure A_FadeIn(actor: Pmobj_t); static;
+    class procedure A_FadeIn(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -609,7 +609,7 @@ type
     /// <summary>
     ///   Fades the actor in by 10 percent of full alpha through the shared Do_FadeIn helper.
     /// </summary>
-    class procedure A_FadeIn10(actor: Pmobj_t); static;
+    class procedure A_FadeIn10(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -619,7 +619,7 @@ type
     /// <summary>
     ///   Fades the actor in by 20 percent of full alpha through the shared Do_FadeIn helper.
     /// </summary>
-    class procedure A_FadeIn20(actor: Pmobj_t); static;
+    class procedure A_FadeIn20(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -629,7 +629,7 @@ type
     /// <summary>
     ///   Fades the actor in by 30 percent of full alpha through the shared Do_FadeIn helper.
     /// </summary>
-    class procedure A_FadeIn30(actor: Pmobj_t); static;
+    class procedure A_FadeIn30(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -639,7 +639,7 @@ type
     /// <summary>
     ///   Sets MF_SHADOW in the actor's flags so it is drawn with the fuzz (partial invisibility) effect.
     /// </summary>
-    class procedure A_GhostOn(actor: Pmobj_t); static;
+    class procedure A_GhostOn(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -649,7 +649,7 @@ type
     /// <summary>
     ///   Clears MF_SHADOW from the actor's flags so it is drawn normally again.
     /// </summary>
-    class procedure A_GhostOff(actor: Pmobj_t); static;
+    class procedure A_GhostOff(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -659,7 +659,7 @@ type
     /// <summary>
     ///   Sets the actor's sprite scale (fixed point) to parameter 0 of the state. Needs one parameter.
     /// </summary>
-    class procedure A_SetScale(actor: Pmobj_t); static;
+    class procedure A_SetScale(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -671,7 +671,7 @@ type
     ///   anything else means none). Clears MF_EX_LIGHT and sets the matching MF_EX light flag in flags_ex; the colour
     ///   name is resolved once and cached.
     /// </summary>
-    class procedure A_GlowLight(actor: Pmobj_t); static;
+    class procedure A_GlowLight(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -681,7 +681,7 @@ type
     /// <summary>
     ///   Sets MF3_EX_FLIPSPRITE in the actor's flags3_ex so its sprite is drawn mirrored.
     /// </summary>
-    class procedure A_FlipSprite(actor: Pmobj_t); static;
+    class procedure A_FlipSprite(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -692,7 +692,7 @@ type
     ///   Sets MF3_EX_FLIPSPRITE when a random byte is above parameter 0 (so parameter 0 is the chance of not
     ///   flipping, 0-255).
     /// </summary>
-    class procedure A_RandomFlipSprite(actor: Pmobj_t); static;
+    class procedure A_RandomFlipSprite(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -702,7 +702,7 @@ type
     /// <summary>
     ///   Clears MF3_EX_FLIPSPRITE from the actor's flags3_ex so the sprite is drawn unmirrored.
     /// </summary>
-    class procedure A_NoFlipSprite(actor: Pmobj_t); static;
+    class procedure A_NoFlipSprite(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -712,7 +712,7 @@ type
     /// <summary>
     ///   Clears MF3_EX_FLIPSPRITE when a random byte is above parameter 0 of the state.
     /// </summary>
-    class procedure A_RandomNoFlipSprite(actor: Pmobj_t); static;
+    class procedure A_RandomNoFlipSprite(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -724,7 +724,7 @@ type
     ///   otherwise with a probability given by parameter 0 (compared with a random byte). Note that the test uses the
     ///   expression flags3_ex or MF3_EX_FLIPSPRITE which is always non zero, so as written it always clears the flag.
     /// </summary>
-    class procedure A_ChangeSpriteFlip(actor: Pmobj_t); static;
+    class procedure A_ChangeSpriteFlip(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -735,7 +735,7 @@ type
     ///   Sets the actor's render style from the style name in parameter 0 and, if given, its alpha from parameter 1
     ///   (fixed point, clamped to 0..FRACUNIT).
     /// </summary>
-    class procedure A_SetRenderStyle(actor: Pmobj_t); static;
+    class procedure A_SetRenderStyle(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -747,7 +747,7 @@ type
     ///   overshooting. Optional parameter 2 holds FTF flags (or true meaning FTF_REMOVE): FTF_CLAMP clamps alpha to
     ///   0..1, FTF_REMOVE removes the actor once the target alpha is reached.
     /// </summary>
-    class procedure A_FadeTo(actor: Pmobj_t); static;
+    class procedure A_FadeTo(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -758,7 +758,7 @@ type
     ///   Sets the horizontal sprite offset (spriteDX, fixed point) of the actor to parameter 0 of the state; the
     ///   renderer shifts the drawn sprite by this amount. Needs one parameter.
     /// </summary>
-    class procedure A_SetSpriteDX(actor: Pmobj_t); static;
+    class procedure A_SetSpriteDX(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -769,7 +769,7 @@ type
     ///   Sets the vertical sprite offset (spriteDY, fixed point) of the actor to parameter 0 of the state; the
     ///   renderer shifts the drawn sprite by this amount. Needs one parameter.
     /// </summary>
-    class procedure A_SetSpriteDY(actor: Pmobj_t); static;
+    class procedure A_SetSpriteDY(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -780,7 +780,7 @@ type
     ///   Sets the actor's translationname from the string in parameter 0 and rebuilds its colour translation with
     ///   R_InitMobjTranslation. Uses the MBF21-style argument check.
     /// </summary>
-    class procedure A_SetTranslation(actor: Pmobj_t); static;
+    class procedure A_SetTranslation(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -791,7 +791,7 @@ type
     ///   Sets the actor's bloodcolor to the id of the blood colour named in parameter 0 of the state. Uses the
     ///   MBF21-style argument check.
     /// </summary>
-    class procedure A_SetBloodColor(actor: Pmobj_t); static;
+    class procedure A_SetBloodColor(AActor: Pmobj_t); static;
   end;
 
 type
@@ -810,7 +810,7 @@ type
     ///   Plays the actor's customsound1 from the mobjinfo, if it is not zero. When MF_EX_RANDOMCUSTOMSOUND1 is set
     ///   the sound is a random list and A_RandomCustomSound1 picks one entry instead.
     /// </summary>
-    class procedure A_CustomSound1(mo: Pmobj_t); static;
+    class procedure A_CustomSound1(AMo: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -821,7 +821,7 @@ type
     ///   Plays the actor's customsound2 from the mobjinfo, if it is not zero. When MF_EX_RANDOMCUSTOMSOUND2 is set a
     ///   random entry of the sound list is played via A_RandomCustomSound2.
     /// </summary>
-    class procedure A_CustomSound2(mo: Pmobj_t); static;
+    class procedure A_CustomSound2(AMo: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -832,7 +832,7 @@ type
     ///   Plays the actor's customsound3 from the mobjinfo, if it is not zero. When MF_EX_RANDOMCUSTOMSOUND3 is set a
     ///   random entry of the sound list is played via A_RandomCustomSound3.
     /// </summary>
-    class procedure A_CustomSound3(mo: Pmobj_t); static;
+    class procedure A_CustomSound3(AMo: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -844,7 +844,7 @@ type
     ///   nothing when ASoundNum is zero or has no list; passing nil as AActor plays it at full volume with no
     ///   position. Raises an engine error if the list is empty.
     /// </summary>
-    class procedure P_RandomSound(const actor: Pmobj_t; const soundnum: integer); static;
+    class procedure P_RandomSound(const AActor: Pmobj_t; const ASoundnum: integer); static;
 
     //==============================================================================
     //
@@ -855,7 +855,7 @@ type
     ///   Plays a random sound of the actor's painsound list through P_RandomSound. The sound is played at full volume
     ///   (no emitter) when MF2_EX_FULLVOLPAIN is set.
     /// </summary>
-    class procedure A_RandomPainSound(actor: Pmobj_t); static;
+    class procedure A_RandomPainSound(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -866,7 +866,7 @@ type
     ///   Plays a random sound of the actor's seesound list through P_RandomSound; at full volume with no emitter when
     ///   MF2_EX_FULLVOLSEE is set.
     /// </summary>
-    class procedure A_RandomSeeSound(actor: Pmobj_t); static;
+    class procedure A_RandomSeeSound(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -877,7 +877,7 @@ type
     ///   Plays a random sound of the actor's attacksound list through P_RandomSound; at full volume with no emitter
     ///   when MF2_EX_FULLVOLATTACK is set.
     /// </summary>
-    class procedure A_RandomAttackSound(actor: Pmobj_t); static;
+    class procedure A_RandomAttackSound(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -888,7 +888,7 @@ type
     ///   Plays a random sound of the actor's deathsound list through P_RandomSound; at full volume with no emitter
     ///   when MF2_EX_FULLVOLDEATH is set.
     /// </summary>
-    class procedure A_RandomDeathSound(actor: Pmobj_t); static;
+    class procedure A_RandomDeathSound(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -899,7 +899,7 @@ type
     ///   Plays a random sound of the actor's activesound list through P_RandomSound; at full volume with no emitter
     ///   when MF2_EX_FULLVOLACTIVE is set.
     /// </summary>
-    class procedure A_RandomActiveSound(actor: Pmobj_t); static;
+    class procedure A_RandomActiveSound(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -910,7 +910,7 @@ type
     ///   Plays a random sound of the actor's ripsound list through P_RandomSound; at full volume with no emitter when
     ///   MF4_EX_FULLVOLRIP is set in flags4_ex.
     /// </summary>
-    class procedure A_RandomRipSound(actor: Pmobj_t); static;
+    class procedure A_RandomRipSound(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -921,7 +921,7 @@ type
     ///   Plays a random sound of the actor's customsound1 list through P_RandomSound, emitted by the actor. Called by
     ///   A_CustomSound1 when MF_EX_RANDOMCUSTOMSOUND1 is set.
     /// </summary>
-    class procedure A_RandomCustomSound1(actor: Pmobj_t); static;
+    class procedure A_RandomCustomSound1(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -932,7 +932,7 @@ type
     ///   Plays a random sound of the actor's customsound2 list through P_RandomSound, emitted by the actor. Called by
     ///   A_CustomSound2 when MF_EX_RANDOMCUSTOMSOUND2 is set.
     /// </summary>
-    class procedure A_RandomCustomSound2(actor: Pmobj_t); static;
+    class procedure A_RandomCustomSound2(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -943,7 +943,7 @@ type
     ///   Plays a random sound of the actor's customsound3 list through P_RandomSound, emitted by the actor. Called by
     ///   A_CustomSound3 when MF_EX_RANDOMCUSTOMSOUND3 is set.
     /// </summary>
-    class procedure A_RandomCustomSound3(actor: Pmobj_t); static;
+    class procedure A_RandomCustomSound3(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -954,7 +954,7 @@ type
     ///   Picks at random one of the actor's defined custom sounds (customsound1, 2 and 3 greater than zero) and plays
     ///   it through P_RandomSound. Does nothing if none is defined.
     /// </summary>
-    class procedure A_RandomCustomSound(actor: Pmobj_t); static;
+    class procedure A_RandomCustomSound(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -964,7 +964,7 @@ type
     /// <summary>
     ///   Plays a random sound of the actor's meleesound list through P_RandomSound, emitted by the actor.
     /// </summary>
-    class procedure A_RandomMeleeSound(actor: Pmobj_t); static;
+    class procedure A_RandomMeleeSound(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -976,7 +976,7 @@ type
     ///   parameter list) from the actor. States without parameters follow the DEHEXTRA convention: misc1 is the sound
     ///   number, played with no emitter (full volume) when misc2 is not zero.
     /// </summary>
-    class procedure A_Playsound(actor: Pmobj_t); static;
+    class procedure A_Playsound(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -987,7 +987,7 @@ type
     ///   Plays a sound like A_Playsound: it simply forwards to A_Playsound with the same actor and the same state
     ///   parameters.
     /// </summary>
-    class procedure A_PlayWeaponsound(actor: Pmobj_t); static;
+    class procedure A_PlayWeaponsound(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -998,7 +998,7 @@ type
     ///   Plays one sound chosen at random among all the sound names listed in the state parameters (each resolved
     ///   once and cached). Does nothing if the parameters are missing or the chosen sound is not valid.
     /// </summary>
-    class procedure A_RandomSound(actor: Pmobj_t); static;
+    class procedure A_RandomSound(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1008,7 +1008,7 @@ type
     /// <summary>
     ///   Stops any sound currently playing from the actor.
     /// </summary>
-    class procedure A_StopSound(actor: Pmobj_t); static;
+    class procedure A_StopSound(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1019,7 +1019,7 @@ type
     ///   MBF21 weapon sound: arg 0 is the sound and arg 1 is meant to select full volume. As written, the volume flag
     ///   is read from the same argument as the sound id, so any valid sound plays with no emitter (full volume).
     /// </summary>
-    class procedure A_WeaponSound(player: Pplayer_t; psp: Ppspdef_t); static;
+    class procedure A_WeaponSound(APlayer: Pplayer_t; APsp: Ppspdef_t); static;
   end;
 
 type
@@ -1038,7 +1038,7 @@ type
     ///   Sets the actor's custom parameter named by string parameter 0 to the integer in parameter 1 (creating it if
     ///   missing).
     /// </summary>
-    class procedure A_SetCustomParam(actor: Pmobj_t); static;
+    class procedure A_SetCustomParam(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1049,7 +1049,7 @@ type
     ///   Adds the integer in parameter 1 to the actor's custom parameter named by parameter 0; if the parameter does
     ///   not exist yet it is created with that value.
     /// </summary>
-    class procedure A_AddCustomParam(actor: Pmobj_t); static;
+    class procedure A_AddCustomParam(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1060,7 +1060,7 @@ type
     ///   Subtracts the integer in parameter 1 from the actor's custom parameter named by parameter 0; if missing it
     ///   is created as the negated value.
     /// </summary>
-    class procedure A_SubtractCustomParam(actor: Pmobj_t); static;
+    class procedure A_SubtractCustomParam(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1071,7 +1071,7 @@ type
     ///   Like A_SetCustomParam but acts on the actor's target (parameter 0 name, parameter 1 value); does nothing
     ///   when there is no target.
     /// </summary>
-    class procedure A_SetTargetCustomParam(actor: Pmobj_t); static;
+    class procedure A_SetTargetCustomParam(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1081,7 +1081,7 @@ type
     /// <summary>
     ///   Like A_AddCustomParam but acts on the actor's target; does nothing when there is no target.
     /// </summary>
-    class procedure A_AddTargetCustomParam(actor: Pmobj_t); static;
+    class procedure A_AddTargetCustomParam(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1091,7 +1091,7 @@ type
     /// <summary>
     ///   Like A_SubtractCustomParam but acts on the actor's target; does nothing when there is no target.
     /// </summary>
-    class procedure A_SubtractTargetCustomParam(actor: Pmobj_t); static;
+    class procedure A_SubtractTargetCustomParam(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1101,7 +1101,7 @@ type
     /// <summary>
     ///   Like A_SetCustomParam but acts on the actor's master; does nothing when there is no master.
     /// </summary>
-    class procedure A_SetMasterCustomParam(actor: Pmobj_t); static;
+    class procedure A_SetMasterCustomParam(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1111,7 +1111,7 @@ type
     /// <summary>
     ///   Like A_AddCustomParam but acts on the actor's master; does nothing when there is no master.
     /// </summary>
-    class procedure A_AddMasterCustomParam(actor: Pmobj_t); static;
+    class procedure A_AddMasterCustomParam(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1121,7 +1121,7 @@ type
     /// <summary>
     ///   Like A_SubtractCustomParam but acts on the actor's master; does nothing when there is no master.
     /// </summary>
-    class procedure A_SubtractMasterCustomParam(actor: Pmobj_t); static;
+    class procedure A_SubtractMasterCustomParam(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1131,7 +1131,7 @@ type
     /// <summary>
     ///   Like A_SetCustomParam but acts on the actor's tracer; does nothing when there is no tracer.
     /// </summary>
-    class procedure A_SetTracerCustomParam(actor: Pmobj_t); static;
+    class procedure A_SetTracerCustomParam(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1141,7 +1141,7 @@ type
     /// <summary>
     ///   Like A_AddCustomParam but acts on the actor's tracer; does nothing when there is no tracer.
     /// </summary>
-    class procedure A_AddTracerCustomParam(actor: Pmobj_t); static;
+    class procedure A_AddTracerCustomParam(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1151,7 +1151,7 @@ type
     /// <summary>
     ///   Like A_SubtractCustomParam but acts on the actor's tracer; does nothing when there is no tracer.
     /// </summary>
-    class procedure A_SubtractTracerCustomParam(actor: Pmobj_t); static;
+    class procedure A_SubtractTracerCustomParam(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1162,7 +1162,7 @@ type
     ///   Sets the map-wide script string variable named in parameter 0 to the remaining string parameters joined with
     ///   spaces. The variable is shared with the scripts of the current map.
     /// </summary>
-    class procedure A_SetMapStr(actor: Pmobj_t); static;
+    class procedure A_SetMapStr(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1173,7 +1173,7 @@ type
     ///   Sets the world-wide script string variable named in parameter 0 to the remaining string parameters joined
     ///   with spaces. World variables persist across maps.
     /// </summary>
-    class procedure A_SetWorldStr(actor: Pmobj_t); static;
+    class procedure A_SetWorldStr(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1183,7 +1183,7 @@ type
     /// <summary>
     ///   Sets the map script integer variable named in parameter 0 to the integer in parameter 1.
     /// </summary>
-    class procedure A_SetMapInt(actor: Pmobj_t); static;
+    class procedure A_SetMapInt(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1193,7 +1193,7 @@ type
     /// <summary>
     ///   Sets the world script integer variable named in parameter 0 to the integer in parameter 1.
     /// </summary>
-    class procedure A_SetWorldInt(actor: Pmobj_t); static;
+    class procedure A_SetWorldInt(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1203,7 +1203,7 @@ type
     /// <summary>
     ///   Sets the map script float variable named in parameter 0 to the float in parameter 1.
     /// </summary>
-    class procedure A_SetMapFloat(actor: Pmobj_t); static;
+    class procedure A_SetMapFloat(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1213,7 +1213,7 @@ type
     /// <summary>
     ///   Sets the world script float variable named in parameter 0 to the float in parameter 1.
     /// </summary>
-    class procedure A_SetWorldFloat(actor: Pmobj_t); static;
+    class procedure A_SetWorldFloat(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1224,7 +1224,7 @@ type
     ///   Sets the actor's custom (user) variable named in parameter 0 to the integer in parameter 1, creating it if
     ///   missing (ZDoom would give an error instead). Same as A_SetCustomParam.
     /// </summary>
-    class procedure A_SetUserVar(actor: Pmobj_t); static;
+    class procedure A_SetUserVar(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1235,7 +1235,7 @@ type
     ///   Sets one element of an actor's user array: it stores parameter 2 in the custom parameter named name[index]
     ///   built from parameters 0 and 1. No bounds check; the array is sparse.
     /// </summary>
-    class procedure A_SetUserArray(actor: Pmobj_t); static;
+    class procedure A_SetUserArray(AActor: Pmobj_t); static;
   end;
 
 type
@@ -1255,7 +1255,7 @@ type
     ///   0-255), parameter 1 the target state name. The state number is resolved once and cached in the parameter
     ///   list. Needs two parameters.
     /// </summary>
-    class procedure A_GoTo(actor: Pmobj_t); static;
+    class procedure A_GoTo(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1266,7 +1266,7 @@ type
     ///   Jumps to the state named by parameter 1 when the distance to the target is less than parameter 0 (fixed
     ///   point). For a player the target is the autoaim target found with P_BulletSlope; no target means no jump.
     /// </summary>
-    class procedure A_GoToIfCloser(actor: Pmobj_t); static;
+    class procedure A_GoToIfCloser(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1277,7 +1277,7 @@ type
     ///   Jumps to the state named by parameter 1 when the actor's health is lower than the integer in parameter 0.
     ///   State number is resolved once and cached.
     /// </summary>
-    class procedure A_GoToIfHealthLower(actor: Pmobj_t); static;
+    class procedure A_GoToIfHealthLower(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1289,7 +1289,7 @@ type
     ///   parameters 1 and following, chosen at random. Needs at least two parameters; skips the change if the picked
     ///   state is the current one.
     /// </summary>
-    class procedure A_JumpIf(actor: Pmobj_t); static;
+    class procedure A_JumpIf(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1300,7 +1300,7 @@ type
     ///   Jumps by the state offset in parameter 2 when the actor's custom parameter named in parameter 0 equals the
     ///   integer in parameter 1. No jump if the target state is the current one.
     /// </summary>
-    class procedure A_JumpIfCustomParam(actor: Pmobj_t); static;
+    class procedure A_JumpIfCustomParam(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1311,7 +1311,7 @@ type
     ///   Jumps by the state offset in parameter 2 when the actor's custom parameter named in parameter 0 is less than
     ///   the integer in parameter 1.
     /// </summary>
-    class procedure A_JumpIfCustomParamLess(actor: Pmobj_t); static;
+    class procedure A_JumpIfCustomParamLess(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1322,7 +1322,7 @@ type
     ///   Jumps by the state offset in parameter 2 when the actor's custom parameter named in parameter 0 is greater
     ///   than the integer in parameter 1.
     /// </summary>
-    class procedure A_JumpIfCustomParamGreater(actor: Pmobj_t); static;
+    class procedure A_JumpIfCustomParamGreater(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1333,7 +1333,7 @@ type
     ///   Like A_JumpIfCustomParam but reads the custom parameter of the actor's target; does nothing when there is no
     ///   target.
     /// </summary>
-    class procedure A_JumpIfTargetCustomParam(actor: Pmobj_t); static;
+    class procedure A_JumpIfTargetCustomParam(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1344,7 +1344,7 @@ type
     ///   Like A_JumpIfCustomParamLess but reads the custom parameter of the actor's target; does nothing when there
     ///   is no target.
     /// </summary>
-    class procedure A_JumpIfTargetCustomParamLess(actor: Pmobj_t); static;
+    class procedure A_JumpIfTargetCustomParamLess(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1355,7 +1355,7 @@ type
     ///   Like A_JumpIfCustomParamGreater but reads the custom parameter of the actor's target; does nothing when
     ///   there is no target.
     /// </summary>
-    class procedure A_JumpIfTargetCustomParamGreater(actor: Pmobj_t); static;
+    class procedure A_JumpIfTargetCustomParamGreater(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1366,7 +1366,7 @@ type
     ///   Like A_JumpIfCustomParam but reads the custom parameter of the actor's master; does nothing when there is no
     ///   master.
     /// </summary>
-    class procedure A_JumpIfMasterCustomParam(actor: Pmobj_t); static;
+    class procedure A_JumpIfMasterCustomParam(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1377,7 +1377,7 @@ type
     ///   Like A_JumpIfCustomParamLess but reads the custom parameter of the actor's master; does nothing when there
     ///   is no master.
     /// </summary>
-    class procedure A_JumpIfMasterCustomParamLess(actor: Pmobj_t); static;
+    class procedure A_JumpIfMasterCustomParamLess(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1388,7 +1388,7 @@ type
     ///   Like A_JumpIfCustomParamGreater but reads the custom parameter of the actor's master; does nothing when
     ///   there is no master.
     /// </summary>
-    class procedure A_JumpIfMasterCustomParamGreater(actor: Pmobj_t); static;
+    class procedure A_JumpIfMasterCustomParamGreater(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1399,7 +1399,7 @@ type
     ///   Like A_JumpIfCustomParam but reads the custom parameter of the actor's tracer; does nothing when there is no
     ///   tracer.
     /// </summary>
-    class procedure A_JumpIfTracerCustomParam(actor: Pmobj_t); static;
+    class procedure A_JumpIfTracerCustomParam(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1410,7 +1410,7 @@ type
     ///   Like A_JumpIfCustomParamLess but reads the custom parameter of the actor's tracer; does nothing when there
     ///   is no tracer.
     /// </summary>
-    class procedure A_JumpIfTracerCustomParamLess(actor: Pmobj_t); static;
+    class procedure A_JumpIfTracerCustomParamLess(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1421,7 +1421,7 @@ type
     ///   Like A_JumpIfCustomParamGreater but reads the custom parameter of the actor's tracer; does nothing when
     ///   there is no tracer.
     /// </summary>
-    class procedure A_JumpIfTracerCustomParamGreater(actor: Pmobj_t); static;
+    class procedure A_JumpIfTracerCustomParamGreater(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1433,7 +1433,7 @@ type
     ///   string in parameter 1. No jump if the target state is the current one. Needs three parameters. Quirk: it
     ///   also does nothing when the actor has no target.
     /// </summary>
-    class procedure A_JumpIfMapStringEqual(actor: Pmobj_t); static;
+    class procedure A_JumpIfMapStringEqual(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1444,7 +1444,7 @@ type
     ///   Jumps by the state offset in parameter 2 when the Map script string variable named in parameter 0 is less
     ///   than the string in parameter 1. No jump if the target state is the current one. Needs three parameters.
     /// </summary>
-    class procedure A_JumpIfMapStringLess(actor: Pmobj_t); static;
+    class procedure A_JumpIfMapStringLess(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1455,7 +1455,7 @@ type
     ///   Jumps by the state offset in parameter 2 when the Map script string variable named in parameter 0 is greater
     ///   than the string in parameter 1. No jump if the target state is the current one. Needs three parameters.
     /// </summary>
-    class procedure A_JumpIfMapStringGreater(actor: Pmobj_t); static;
+    class procedure A_JumpIfMapStringGreater(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1466,7 +1466,7 @@ type
     ///   Jumps by the state offset in parameter 2 when the Map script integer variable named in parameter 0 equals
     ///   the integer in parameter 1. No jump if the target state is the current one. Needs three parameters.
     /// </summary>
-    class procedure A_JumpIfMapIntegerEqual(actor: Pmobj_t); static;
+    class procedure A_JumpIfMapIntegerEqual(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1477,7 +1477,7 @@ type
     ///   Jumps by the state offset in parameter 2 when the Map script integer variable named in parameter 0 is less
     ///   than the integer in parameter 1. No jump if the target state is the current one. Needs three parameters.
     /// </summary>
-    class procedure A_JumpIfMapIntegerLess(actor: Pmobj_t); static;
+    class procedure A_JumpIfMapIntegerLess(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1489,7 +1489,7 @@ type
     ///   greater than the integer in parameter 1. No jump if the target state is the current one. Needs three
     ///   parameters.
     /// </summary>
-    class procedure A_JumpIfMapIntegerGreater(actor: Pmobj_t); static;
+    class procedure A_JumpIfMapIntegerGreater(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1500,7 +1500,7 @@ type
     ///   Jumps by the state offset in parameter 2 when the Map script float variable named in parameter 0 equals the
     ///   float in parameter 1. No jump if the target state is the current one. Needs three parameters.
     /// </summary>
-    class procedure A_JumpIfMapFloatEqual(actor: Pmobj_t); static;
+    class procedure A_JumpIfMapFloatEqual(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1511,7 +1511,7 @@ type
     ///   Jumps by the state offset in parameter 2 when the Map script float variable named in parameter 0 is less
     ///   than the float in parameter 1. No jump if the target state is the current one. Needs three parameters.
     /// </summary>
-    class procedure A_JumpIfMapFloatLess(actor: Pmobj_t); static;
+    class procedure A_JumpIfMapFloatLess(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1522,7 +1522,7 @@ type
     ///   Jumps by the state offset in parameter 2 when the Map script float variable named in parameter 0 is greater
     ///   than the float in parameter 1. No jump if the target state is the current one. Needs three parameters.
     /// </summary>
-    class procedure A_JumpIfMapFloatGreater(actor: Pmobj_t); static;
+    class procedure A_JumpIfMapFloatGreater(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1533,7 +1533,7 @@ type
     ///   Jumps by the state offset in parameter 2 when the World script string variable named in parameter 0 equals
     ///   the string in parameter 1. No jump if the target state is the current one. Needs three parameters.
     /// </summary>
-    class procedure A_JumpIfWorldStringEqual(actor: Pmobj_t); static;
+    class procedure A_JumpIfWorldStringEqual(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1544,7 +1544,7 @@ type
     ///   Jumps by the state offset in parameter 2 when the World script string variable named in parameter 0 is less
     ///   than the string in parameter 1. No jump if the target state is the current one. Needs three parameters.
     /// </summary>
-    class procedure A_JumpIfWorldStringLess(actor: Pmobj_t); static;
+    class procedure A_JumpIfWorldStringLess(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1556,7 +1556,7 @@ type
     ///   greater than the string in parameter 1. No jump if the target state is the current one. Needs three
     ///   parameters.
     /// </summary>
-    class procedure A_JumpIfWorldStringGreater(actor: Pmobj_t); static;
+    class procedure A_JumpIfWorldStringGreater(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1567,7 +1567,7 @@ type
     ///   Jumps by the state offset in parameter 2 when the World script integer variable named in parameter 0 equals
     ///   the integer in parameter 1. No jump if the target state is the current one. Needs three parameters.
     /// </summary>
-    class procedure A_JumpIfWorldIntegerEqual(actor: Pmobj_t); static;
+    class procedure A_JumpIfWorldIntegerEqual(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1578,7 +1578,7 @@ type
     ///   Jumps by the state offset in parameter 2 when the World script integer variable named in parameter 0 is less
     ///   than the integer in parameter 1. No jump if the target state is the current one. Needs three parameters.
     /// </summary>
-    class procedure A_JumpIfWorldIntegerLess(actor: Pmobj_t); static;
+    class procedure A_JumpIfWorldIntegerLess(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1590,7 +1590,7 @@ type
     ///   greater than the integer in parameter 1. No jump if the target state is the current one. Needs three
     ///   parameters.
     /// </summary>
-    class procedure A_JumpIfWorldIntegerGreater(actor: Pmobj_t); static;
+    class procedure A_JumpIfWorldIntegerGreater(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1601,7 +1601,7 @@ type
     ///   Jumps by the state offset in parameter 2 when the World script float variable named in parameter 0 equals
     ///   the float in parameter 1. No jump if the target state is the current one. Needs three parameters.
     /// </summary>
-    class procedure A_JumpIfWorldFloatEqual(actor: Pmobj_t); static;
+    class procedure A_JumpIfWorldFloatEqual(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1612,7 +1612,7 @@ type
     ///   Jumps by the state offset in parameter 2 when the World script float variable named in parameter 0 is less
     ///   than the float in parameter 1. No jump if the target state is the current one. Needs three parameters.
     /// </summary>
-    class procedure A_JumpIfWorldFloatLess(actor: Pmobj_t); static;
+    class procedure A_JumpIfWorldFloatLess(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1624,7 +1624,7 @@ type
     ///   greater than the float in parameter 1. No jump if the target state is the current one. Needs three
     ///   parameters.
     /// </summary>
-    class procedure A_JumpIfWorldFloatGreater(actor: Pmobj_t); static;
+    class procedure A_JumpIfWorldFloatGreater(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1635,7 +1635,7 @@ type
     ///   Jumps to the state named by parameter 2 when the actor's custom parameter named in parameter 0 equals the
     ///   integer in parameter 1. State resolved once and cached. Needs three parameters.
     /// </summary>
-    class procedure A_GoToIfCustomParam(actor: Pmobj_t); static;
+    class procedure A_GoToIfCustomParam(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1646,7 +1646,7 @@ type
     ///   Jumps to the state named by parameter 2 when the actor's custom parameter named in parameter 0 is less than
     ///   the integer in parameter 1.
     /// </summary>
-    class procedure A_GoToIfCustomParamLess(actor: Pmobj_t); static;
+    class procedure A_GoToIfCustomParamLess(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1657,7 +1657,7 @@ type
     ///   Jumps to the state named by parameter 2 when the actor's custom parameter named in parameter 0 is greater
     ///   than the integer in parameter 1.
     /// </summary>
-    class procedure A_GoToIfCustomParamGreater(actor: Pmobj_t); static;
+    class procedure A_GoToIfCustomParamGreater(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1668,7 +1668,7 @@ type
     ///   Like A_GoToIfCustomParam but reads the custom parameter of the actor's target; does nothing when there is no
     ///   target.
     /// </summary>
-    class procedure A_GoToIfTargetCustomParam(actor: Pmobj_t); static;
+    class procedure A_GoToIfTargetCustomParam(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1679,7 +1679,7 @@ type
     ///   Like A_GoToIfCustomParamLess but reads the custom parameter of the actor's target; does nothing when there
     ///   is no target.
     /// </summary>
-    class procedure A_GoToIfTargetCustomParamLess(actor: Pmobj_t); static;
+    class procedure A_GoToIfTargetCustomParamLess(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1690,7 +1690,7 @@ type
     ///   Like A_GoToIfCustomParamGreater but reads the custom parameter of the actor's target; does nothing when
     ///   there is no target.
     /// </summary>
-    class procedure A_GoToIfTargetCustomParamGreater(actor: Pmobj_t); static;
+    class procedure A_GoToIfTargetCustomParamGreater(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1701,7 +1701,7 @@ type
     ///   Like A_GoToIfCustomParam but reads the custom parameter of the actor's master; does nothing when there is no
     ///   master.
     /// </summary>
-    class procedure A_GoToIfMasterCustomParam(actor: Pmobj_t); static;
+    class procedure A_GoToIfMasterCustomParam(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1712,7 +1712,7 @@ type
     ///   Like A_GoToIfCustomParamLess but reads the custom parameter of the actor's master; does nothing when there
     ///   is no master.
     /// </summary>
-    class procedure A_GoToIfMasterCustomParamLess(actor: Pmobj_t); static;
+    class procedure A_GoToIfMasterCustomParamLess(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1723,7 +1723,7 @@ type
     ///   Like A_GoToIfCustomParamGreater but reads the custom parameter of the actor's master; does nothing when
     ///   there is no master.
     /// </summary>
-    class procedure A_GoToIfMasterCustomParamGreater(actor: Pmobj_t); static;
+    class procedure A_GoToIfMasterCustomParamGreater(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1734,7 +1734,7 @@ type
     ///   Like A_GoToIfCustomParam but reads the custom parameter of the actor's tracer; does nothing when there is no
     ///   tracer.
     /// </summary>
-    class procedure A_GoToIfTracerCustomParam(actor: Pmobj_t); static;
+    class procedure A_GoToIfTracerCustomParam(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1745,7 +1745,7 @@ type
     ///   Like A_GoToIfCustomParamLess but reads the custom parameter of the actor's tracer; does nothing when there
     ///   is no tracer.
     /// </summary>
-    class procedure A_GoToIfTracerCustomParamLess(actor: Pmobj_t); static;
+    class procedure A_GoToIfTracerCustomParamLess(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1756,7 +1756,7 @@ type
     ///   Like A_GoToIfCustomParamGreater but reads the custom parameter of the actor's tracer; does nothing when
     ///   there is no tracer.
     /// </summary>
-    class procedure A_GoToIfTracerCustomParamGreater(actor: Pmobj_t); static;
+    class procedure A_GoToIfTracerCustomParamGreater(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1767,7 +1767,7 @@ type
     ///   Jumps to the state named by parameter 2 when the Map script string variable named in parameter 0 equals the
     ///   string in parameter 1. State number resolved once and cached. Needs three parameters.
     /// </summary>
-    class procedure A_GoToIfMapStringEqual(actor: Pmobj_t); static;
+    class procedure A_GoToIfMapStringEqual(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1778,7 +1778,7 @@ type
     ///   Jumps to the state named by parameter 2 when the Map script string variable named in parameter 0 is less
     ///   than the string in parameter 1. State number resolved once and cached. Needs three parameters.
     /// </summary>
-    class procedure A_GoToIfMapStringLess(actor: Pmobj_t); static;
+    class procedure A_GoToIfMapStringLess(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1789,7 +1789,7 @@ type
     ///   Jumps to the state named by parameter 2 when the Map script string variable named in parameter 0 is greater
     ///   than the string in parameter 1. State number resolved once and cached. Needs three parameters.
     /// </summary>
-    class procedure A_GoToIfMapStringGreater(actor: Pmobj_t); static;
+    class procedure A_GoToIfMapStringGreater(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1800,7 +1800,7 @@ type
     ///   Jumps to the state named by parameter 2 when the Map script integer variable named in parameter 0 equals the
     ///   integer in parameter 1. State number resolved once and cached. Needs three parameters.
     /// </summary>
-    class procedure A_GoToIfMapIntegerEqual(actor: Pmobj_t); static;
+    class procedure A_GoToIfMapIntegerEqual(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1811,7 +1811,7 @@ type
     ///   Jumps to the state named by parameter 2 when the Map script integer variable named in parameter 0 is less
     ///   than the integer in parameter 1. State number resolved once and cached. Needs three parameters.
     /// </summary>
-    class procedure A_GoToIfMapIntegerLess(actor: Pmobj_t); static;
+    class procedure A_GoToIfMapIntegerLess(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1822,7 +1822,7 @@ type
     ///   Jumps to the state named by parameter 2 when the Map script integer variable named in parameter 0 is greater
     ///   than the integer in parameter 1. State number resolved once and cached. Needs three parameters.
     /// </summary>
-    class procedure A_GoToIfMapIntegerGreater(actor: Pmobj_t); static;
+    class procedure A_GoToIfMapIntegerGreater(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1833,7 +1833,7 @@ type
     ///   Jumps to the state named by parameter 2 when the Map script float variable named in parameter 0 equals the
     ///   float in parameter 1. State number resolved once and cached. Needs three parameters.
     /// </summary>
-    class procedure A_GoToIfMapFloatEqual(actor: Pmobj_t); static;
+    class procedure A_GoToIfMapFloatEqual(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1844,7 +1844,7 @@ type
     ///   Jumps to the state named by parameter 2 when the Map script float variable named in parameter 0 is less than
     ///   the float in parameter 1. State number resolved once and cached. Needs three parameters.
     /// </summary>
-    class procedure A_GoToIfMapFloatLess(actor: Pmobj_t); static;
+    class procedure A_GoToIfMapFloatLess(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1855,7 +1855,7 @@ type
     ///   Jumps to the state named by parameter 2 when the Map script float variable named in parameter 0 is greater
     ///   than the float in parameter 1. State number resolved once and cached. Needs three parameters.
     /// </summary>
-    class procedure A_GoToIfMapFloatGreater(actor: Pmobj_t); static;
+    class procedure A_GoToIfMapFloatGreater(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1866,7 +1866,7 @@ type
     ///   Jumps to the state named by parameter 2 when the World script string variable named in parameter 0 equals
     ///   the string in parameter 1. State number resolved once and cached. Needs three parameters.
     /// </summary>
-    class procedure A_GoToIfWorldStringEqual(actor: Pmobj_t); static;
+    class procedure A_GoToIfWorldStringEqual(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1877,7 +1877,7 @@ type
     ///   Jumps to the state named by parameter 2 when the World script string variable named in parameter 0 is less
     ///   than the string in parameter 1. State number resolved once and cached. Needs three parameters.
     /// </summary>
-    class procedure A_GoToIfWorldStringLess(actor: Pmobj_t); static;
+    class procedure A_GoToIfWorldStringLess(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1888,7 +1888,7 @@ type
     ///   Jumps to the state named by parameter 2 when the World script string variable named in parameter 0 is
     ///   greater than the string in parameter 1. State number resolved once and cached. Needs three parameters.
     /// </summary>
-    class procedure A_GoToIfWorldStringGreater(actor: Pmobj_t); static;
+    class procedure A_GoToIfWorldStringGreater(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1899,7 +1899,7 @@ type
     ///   Jumps to the state named by parameter 2 when the World script integer variable named in parameter 0 equals
     ///   the integer in parameter 1. State number resolved once and cached. Needs three parameters.
     /// </summary>
-    class procedure A_GoToIfWorldIntegerEqual(actor: Pmobj_t); static;
+    class procedure A_GoToIfWorldIntegerEqual(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1910,7 +1910,7 @@ type
     ///   Jumps to the state named by parameter 2 when the World script integer variable named in parameter 0 is less
     ///   than the integer in parameter 1. State number resolved once and cached. Needs three parameters.
     /// </summary>
-    class procedure A_GoToIfWorldIntegerLess(actor: Pmobj_t); static;
+    class procedure A_GoToIfWorldIntegerLess(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1921,7 +1921,7 @@ type
     ///   Jumps to the state named by parameter 2 when the World script integer variable named in parameter 0 is
     ///   greater than the integer in parameter 1. State number resolved once and cached. Needs three parameters.
     /// </summary>
-    class procedure A_GoToIfWorldIntegerGreater(actor: Pmobj_t); static;
+    class procedure A_GoToIfWorldIntegerGreater(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1932,7 +1932,7 @@ type
     ///   Jumps to the state named by parameter 2 when the World script float variable named in parameter 0 equals the
     ///   float in parameter 1. State number resolved once and cached. Needs three parameters.
     /// </summary>
-    class procedure A_GoToIfWorldFloatEqual(actor: Pmobj_t); static;
+    class procedure A_GoToIfWorldFloatEqual(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1943,7 +1943,7 @@ type
     ///   Jumps to the state named by parameter 2 when the World script float variable named in parameter 0 is less
     ///   than the float in parameter 1. State number resolved once and cached. Needs three parameters.
     /// </summary>
-    class procedure A_GoToIfWorldFloatLess(actor: Pmobj_t); static;
+    class procedure A_GoToIfWorldFloatLess(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1954,7 +1954,7 @@ type
     ///   Jumps to the state named by parameter 2 when the World script float variable named in parameter 0 is greater
     ///   than the float in parameter 1. State number resolved once and cached. Needs three parameters.
     /// </summary>
-    class procedure A_GoToIfWorldFloatGreater(actor: Pmobj_t); static;
+    class procedure A_GoToIfWorldFloatGreater(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1966,7 +1966,7 @@ type
     ///   it picks one of the state offsets in parameters 1 and following and switches the actor to it. Needs at least
     ///   two parameters.
     /// </summary>
-    class procedure A_Jump(actor: Pmobj_t); static;
+    class procedure A_Jump(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1977,7 +1977,7 @@ type
     ///   Jumps by a state offset (parameter 1) when the distance to the target is less than parameter 0 (fixed
     ///   point). For a player the target comes from the autoaim (P_BulletSlope); with no target it does nothing.
     /// </summary>
-    class procedure A_JumpIfCloser(actor: Pmobj_t); static;
+    class procedure A_JumpIfCloser(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1987,7 +1987,7 @@ type
     /// <summary>
     ///   Jumps by the state offset in parameter 1 when the actor's health is lower than the integer in parameter 0.
     /// </summary>
-    class procedure A_JumpIfHealthLower(actor: Pmobj_t); static;
+    class procedure A_JumpIfHealthLower(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -1998,7 +1998,7 @@ type
     ///   Switches to a state chosen at random among the state names given as parameters (resolved once and cached).
     ///   Needs at least one parameter.
     /// </summary>
-    class procedure A_RandomGoto(actor: Pmobj_t); static;
+    class procedure A_RandomGoto(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2009,7 +2009,7 @@ type
     ///   Jumps to the state offset in parameter 0 when the actor's target is NOT within melee range
     ///   (P_CheckMeleeRange false).
     /// </summary>
-    class procedure A_JumpIfTargetOutsideMeleeRange(actor: Pmobj_t); static;
+    class procedure A_JumpIfTargetOutsideMeleeRange(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2020,7 +2020,7 @@ type
     ///   Jumps to the state offset in parameter 0 when the actor's target is within melee range (P_CheckMeleeRange
     ///   true).
     /// </summary>
-    class procedure A_JumpIfTargetInsideMeleeRange(actor: Pmobj_t); static;
+    class procedure A_JumpIfTargetInsideMeleeRange(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2031,7 +2031,7 @@ type
     ///   Jumps by the state offset in parameter 1 when the tracer is closer than parameter 0 (fixed point). In MBF21
     ///   mode it forwards to A_JumpIfTracerCloserMBF21; does nothing without a tracer.
     /// </summary>
-    class procedure A_JumpIfTracerCloser(actor: Pmobj_t); static;
+    class procedure A_JumpIfTracerCloser(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2042,7 +2042,7 @@ type
     ///   Jumps to state misc1 with a probability of misc2 in 256. Works for weapon sprite states (when called with a
     ///   player and its sprite) and for mobj states (checks that the object is a thing thinker).
     /// </summary>
-    class procedure A_RandomJump(obj: pointer; psp: Ppspdef_t); static;
+    class procedure A_RandomJump(AObj: pointer; APsp: Ppspdef_t); static;
 
     //==============================================================================
     //
@@ -2053,7 +2053,7 @@ type
     ///   MBF21: arg 0 is the state to jump to and arg 1 the threshold. Jumps when the actor's health is below the
     ///   threshold.
     /// </summary>
-    class procedure A_JumpIfHealthBelow(actor: Pmobj_t); static;
+    class procedure A_JumpIfHealthBelow(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2064,7 +2064,7 @@ type
     ///   MBF21: arg 0 is the state, arg 1 the field of view (0 means all directions). Jumps if the target is within
     ///   the field of view and line of sight.
     /// </summary>
-    class procedure A_JumpIfTargetInSight(actor: Pmobj_t); static;
+    class procedure A_JumpIfTargetInSight(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2075,7 +2075,7 @@ type
     ///   MBF21: arg 0 is the state, arg 1 the distance (fixed point). Jumps when the target is closer than that
     ///   distance.
     /// </summary>
-    class procedure A_JumpIfTargetCloser(actor: Pmobj_t); static;
+    class procedure A_JumpIfTargetCloser(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2086,7 +2086,7 @@ type
     ///   MBF21: arg 0 is the state, arg 1 the field of view (0 means all directions). Jumps if the tracer is within
     ///   the field of view and line of sight.
     /// </summary>
-    class procedure A_JumpIfTracerInSight(actor: Pmobj_t); static;
+    class procedure A_JumpIfTracerInSight(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2097,7 +2097,7 @@ type
     ///   MBF21: arg 0 is the state, arg 1 the distance (fixed point). Jumps when the tracer is closer than that
     ///   distance. Called by A_JumpIfTracerCloser in MBF21 mode.
     /// </summary>
-    class procedure A_JumpIfTracerCloserMBF21(actor: Pmobj_t); static;
+    class procedure A_JumpIfTracerCloserMBF21(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2108,7 +2108,7 @@ type
     ///   MBF21: arg 0 is the state, arg 1 standard flags and arg 2 MBF21 flags to test. Jumps when the actor has the
     ///   flags set.
     /// </summary>
-    class procedure A_JumpIfFlagsSet(actor: Pmobj_t); static;
+    class procedure A_JumpIfFlagsSet(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2119,7 +2119,7 @@ type
     ///   MBF21 weapon state jump: arg 0 is the state and arg 1 the chance out of 255. Jumps the weapon sprite when a
     ///   random byte is below the chance.
     /// </summary>
-    class procedure A_WeaponJump(player: Pplayer_t; psp: Ppspdef_t); static;
+    class procedure A_WeaponJump(APlayer: Pplayer_t; APsp: Ppspdef_t); static;
   end;
 
 type
@@ -2137,7 +2137,7 @@ type
     /// <summary>
     ///   Sets momx, momy and momz of the actor to zero, stopping it completely.
     /// </summary>
-    class procedure A_Stop(actor: Pmobj_t); static;
+    class procedure A_Stop(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2148,7 +2148,7 @@ type
     ///   Moves the actor sideways: adds the fixed point offset in parameter 0 along the direction of its angle to x
     ///   and y (no collision check). Needs one parameter.
     /// </summary>
-    class procedure A_AdjustSideSpot(actor: Pmobj_t); static;
+    class procedure A_AdjustSideSpot(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2158,7 +2158,7 @@ type
     /// <summary>
     ///   Adds parameter 0 (fixed point) to the actor's vertical momentum.
     /// </summary>
-    class procedure A_ThrustZ(actor: Pmobj_t); static;
+    class procedure A_ThrustZ(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2169,7 +2169,7 @@ type
     ///   Adds to the actor's x/y momentum the force in parameter 0 (fixed point) in the direction of its angle plus
     ///   the degrees in parameter 1.
     /// </summary>
-    class procedure A_ThrustXY(actor: Pmobj_t); static;
+    class procedure A_ThrustXY(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2180,7 +2180,7 @@ type
     ///   Turns the actor by the degrees in parameter 0 (float). Without a parameter list it uses misc1 as degrees
     ///   (DEHEXTRA).
     /// </summary>
-    class procedure A_Turn(actor: Pmobj_t); static;
+    class procedure A_Turn(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2191,7 +2191,7 @@ type
     ///   Random wandering step: decrements the threshold, steers the angle toward the move direction, then moves;
     ///   when it cannot move or the count expires it picks a new random direction and adds 5 to movecount.
     /// </summary>
-    class procedure A_Wander(actor: Pmobj_t); static;
+    class procedure A_Wander(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2201,7 +2201,7 @@ type
     /// <summary>
     ///   Turns the actor by 5 degrees by adding 5 times ANG1 to its angle.
     /// </summary>
-    class procedure A_Turn5(actor: Pmobj_t); static;
+    class procedure A_Turn5(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2211,7 +2211,7 @@ type
     /// <summary>
     ///   Turns the actor by 10 degrees by adding 10 times ANG1 to its angle.
     /// </summary>
-    class procedure A_Turn10(actor: Pmobj_t); static;
+    class procedure A_Turn10(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2222,7 +2222,7 @@ type
     ///   Pushes the actor backwards: adds to its x/y momentum parameter 0 (fixed point) in the direction opposite to
     ///   its facing angle. Needs one parameter.
     /// </summary>
-    class procedure A_Recoil(actor: Pmobj_t); static;
+    class procedure A_Recoil(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2232,7 +2232,7 @@ type
     /// <summary>
     ///   Multiplies the actor's momx, momy and momz by parameter 0 (fixed point), for ZDoom compatibility.
     /// </summary>
-    class procedure A_ScaleVelocity(actor: Pmobj_t); static;
+    class procedure A_ScaleVelocity(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2244,7 +2244,7 @@ type
     ///   CVF_REPLACE flag (2) is set; with CVF_RELATIVE (1) the x/y part is first rotated by the actor's angle. Flags
     ///   are given as a name list and cached.
     /// </summary>
-    class procedure A_ChangeVelocity(actor: Pmobj_t); static;
+    class procedure A_ChangeVelocity(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2257,7 +2257,7 @@ type
     ///   default DEFTRACEANGLE), then sets the momentum from the new angle and nudges momz toward the player's
     ///   height.
     /// </summary>
-    class procedure A_TraceNearestPlayer(actor: Pmobj_t); static;
+    class procedure A_TraceNearestPlayer(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2268,7 +2268,7 @@ type
     ///   Sets the angle of the actor selected by an optional pointer (parameter 2) to parameter 0 degrees. Flag
     ///   parameter 1 chooses whether the render interpolation is suppressed or kept.
     /// </summary>
-    class procedure A_SetAngle(actor: Pmobj_t); static;
+    class procedure A_SetAngle(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2278,7 +2278,7 @@ type
     /// <summary>
     ///   Turns the actor by misc1 degrees: adds misc1 times ANG1 to the actor's angle.
     /// </summary>
-    class procedure A_Face(actor: Pmobj_t); static;
+    class procedure A_Face(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2290,7 +2290,7 @@ type
     ///   angle and, unless the actor hugs floors or ceilings, nudges momz toward the tracer's height. Does nothing
     ///   without a live tracer.
     /// </summary>
-    class procedure A_Tracer2(actor: Pmobj_t); static;
+    class procedure A_Tracer2(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2302,7 +2302,7 @@ type
     ///   sinusoidally by moving the actor along FloatBobOffsets with its two weave indices, tracking the position
     ///   with P_TryMove.
     /// </summary>
-    class procedure A_Weave(actor: Pmobj_t); static;
+    class procedure A_Weave(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2313,7 +2313,7 @@ type
     ///   Sets the actor's horizontal weave index to parameter 0 masked to the float-bob table size. Used with
     ///   A_Weave.
     /// </summary>
-    class procedure A_SetWeaveIndexXY(actor: Pmobj_t); static;
+    class procedure A_SetWeaveIndexXY(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2323,7 +2323,7 @@ type
     /// <summary>
     ///   Sets the actor's vertical weave index to parameter 0 masked to the float-bob table size. Used with A_Weave.
     /// </summary>
-    class procedure A_SetWeaveIndexZ(actor: Pmobj_t); static;
+    class procedure A_SetWeaveIndexZ(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2333,7 +2333,7 @@ type
     /// <summary>
     ///   Sets both weave indices of the actor from parameters 0 (xy) and 1 (z), masked to the float-bob table size.
     /// </summary>
-    class procedure A_SetWeaveIndexes(actor: Pmobj_t); static;
+    class procedure A_SetWeaveIndexes(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2344,7 +2344,7 @@ type
     ///   Parameters: zspeed, threshold, optional max momz. Accelerates the actor's vertical momentum toward the
     ///   target's height so it follows the target vertically. Does nothing without a target.
     /// </summary>
-    class procedure A_MatchTargetZ(actor: Pmobj_t); static;
+    class procedure A_MatchTargetZ(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2355,7 +2355,7 @@ type
     ///   Computes how the source must turn to face the target: sets ADelta to the angle to turn and returns 1 for
     ///   clockwise or 0 for counter clockwise.
     /// </summary>
-    class function P_FaceMobj(source: Pmobj_t; target: Pmobj_t; var delta: angle_t): integer; static;
+    class function P_FaceMobj(ASource: Pmobj_t; ATarget: Pmobj_t; var ADelta: angle_t): integer; static;
 
     //==============================================================================
     //
@@ -2366,7 +2366,7 @@ type
     ///   Returns the actor's vertical float speed in fixed point: the mobjinfo floatspeed (scaled by FRACUNIT when it
     ///   is below 256) or the default FLOATSPEED when none is set.
     /// </summary>
-    class function P_FloatSpeed(const actor: Pmobj_t): fixed_t; static;
+    class function P_FloatSpeed(const AActor: Pmobj_t): fixed_t; static;
 
     //==============================================================================
     //
@@ -2376,7 +2376,7 @@ type
     /// <summary>
     ///   Adds AForce along direction AAngle to the actor's x and y momentum.
     /// </summary>
-    class procedure P_ThrustMobj(actor: Pmobj_t; angle: angle_t; force: fixed_t); static;
+    class procedure P_ThrustMobj(AActor: Pmobj_t; AAngle: angle_t; AForce: fixed_t); static;
   end;
 
 type
@@ -2395,7 +2395,7 @@ type
     ///   Starts an earthquake on every player in the game: quaketics is parameter 0 and quakeintensity is set to
     ///   FRACUNIT. Needs one parameter.
     /// </summary>
-    class procedure A_GlobalEarthQuake(actor: Pmobj_t); static;
+    class procedure A_GlobalEarthQuake(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2406,7 +2406,7 @@ type
     ///   When the actor is on the floor jumps to the state named by the first parameter (default: its death state,
     ///   calling A_Gravity in that case). Does nothing while airborne.
     /// </summary>
-    class procedure A_CheckFloor(actor: Pmobj_t); static;
+    class procedure A_CheckFloor(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2416,7 +2416,7 @@ type
     /// <summary>
     ///   Jumps to the state offset named by parameter 0 when the actor's z reaches its ceiling. Needs one parameter.
     /// </summary>
-    class procedure A_CheckCeiling(actor: Pmobj_t); static;
+    class procedure A_CheckCeiling(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2427,7 +2427,7 @@ type
     ///   Jumps to the state offset in parameter 0 when no player can see the actor; returns without jumping as soon
     ///   as any player (other than the actor itself) has line of sight.
     /// </summary>
-    class procedure A_CheckSight(actor: Pmobj_t); static;
+    class procedure A_CheckSight(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2438,7 +2438,7 @@ type
     ///   Parameters: distance, offset, optional 3D flag. Jumps to the offset only when no player is within distance
     ///   of the actor (3D if requested) and none has line of sight to it.
     /// </summary>
-    class procedure A_CheckSightOrRange(actor: Pmobj_t); static;
+    class procedure A_CheckSightOrRange(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2449,7 +2449,7 @@ type
     ///   Parameters: distance, offset, optional 3D flag. Jumps to the offset when no player is within distance of the
     ///   actor (3D if the third parameter is true).
     /// </summary>
-    class procedure A_CheckRange(actor: Pmobj_t); static;
+    class procedure A_CheckRange(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2460,7 +2460,7 @@ type
     ///   Parameters: probability, state offset. Faces the target and, unless a random byte is below the probability,
     ///   jumps to the state when the target is missing, dead or not visible.
     /// </summary>
-    class procedure A_MonsterRefire(actor: Pmobj_t); static;
+    class procedure A_MonsterRefire(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2471,7 +2471,7 @@ type
     ///   Parameters: max distance, flags. Chooses the target (the actor or its target, depending on the AMF flags)
     ///   and the emitter, then alerts monsters via P_NoiseAlertEx.
     /// </summary>
-    class procedure A_AlertMonsters(actor: Pmobj_t); static;
+    class procedure A_AlertMonsters(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2482,7 +2482,7 @@ type
     ///   Parameters: tics, optional intensity (default 1.0), optional max distance (default unlimited). Starts a
     ///   local quake through P_LocalEarthQuake.
     /// </summary>
-    class procedure A_LocalEarthQuake(actor: Pmobj_t); static;
+    class procedure A_LocalEarthQuake(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2492,7 +2492,7 @@ type
     /// <summary>
     ///   Returns true when AT2 lies within the field of view AFfov centered on AT1's facing angle.
     /// </summary>
-    class function P_CheckFov(t1, t2: Pmobj_t; ffov: angle_t): boolean; static;
+    class function P_CheckFov(AT1, AT2: Pmobj_t; AFfov: angle_t): boolean; static;
 
     //==============================================================================
     //
@@ -2503,7 +2503,7 @@ type
     ///   Searches the blockmap blocks around AMo, up to ADistance blocks, for a monster or player inside the field of
     ///   view AFfov, returning the first found or nil.
     /// </summary>
-    class function P_RoughTargetSearch(mo: Pmobj_t; ffov: angle_t; distance: integer): Pmobj_t; static;
+    class function P_RoughTargetSearch(AMo: Pmobj_t; AFfov: angle_t; ADistance: integer): Pmobj_t; static;
 
     //==============================================================================
     //
@@ -2514,7 +2514,7 @@ type
     ///   Alerts nearby monsters, through sound propagation, to the presence of the actor's target. Does nothing
     ///   without a target.
     /// </summary>
-    class procedure A_NoiseAlert(actor: Pmobj_t); static;
+    class procedure A_NoiseAlert(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2525,7 +2525,7 @@ type
     ///   MBF21 seeker missile: arg 0 is the direct homing threshold and arg 1 the maximum turn angle (degrees in
     ///   fixed point); steers toward the tracer with P_SeekerMissileEx.
     /// </summary>
-    class procedure A_SeekTracer(actor: Pmobj_t); static;
+    class procedure A_SeekTracer(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2536,7 +2536,7 @@ type
     ///   MBF21: if the actor has no tracer it searches for one with arg 0 as field of view (0 means all directions)
     ///   and arg 1 as distance in map blocks.
     /// </summary>
-    class procedure A_FindTracer(actor: Pmobj_t); static;
+    class procedure A_FindTracer(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2546,7 +2546,7 @@ type
     /// <summary>
     ///   Clears the actor's tracer pointer (sets it to nil).
     /// </summary>
-    class procedure A_ClearTracer(actor: Pmobj_t); static;
+    class procedure A_ClearTracer(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2556,7 +2556,7 @@ type
     /// <summary>
     ///   MBF21: alerts monsters to the player's presence with P_NoiseAlert, handy with silent weapons.
     /// </summary>
-    class procedure A_WeaponAlert(player: Pplayer_t; psp: Ppspdef_t); static;
+    class procedure A_WeaponAlert(APlayer: Pplayer_t; APsp: Ppspdef_t); static;
 
     //==============================================================================
     //
@@ -2567,7 +2567,7 @@ type
     ///   Wakes monsters within AMaxDist of AEmmiter by propagating the noise through sectors, setting ATarget as the
     ///   sound target.
     /// </summary>
-    class procedure P_NoiseAlertEx(target: Pmobj_t; emmiter: Pmobj_t; const maxdist: fixed_t); static;
+    class procedure P_NoiseAlertEx(ATarget: Pmobj_t; AEmmiter: Pmobj_t; const AMaxdist: fixed_t); static;
 
     //==============================================================================
     //
@@ -2578,7 +2578,7 @@ type
     ///   Shakes players within AMaxDist (3D distance) of AActor: raises their quaketics to ATics and quakeintensity
     ///   to AIntensity scaled by a cosine falloff with distance.
     /// </summary>
-    class procedure P_LocalEarthQuake(const actor: Pmobj_t; const tics: integer; const intensity: fixed_t; const maxdist: fixed_t); static;
+    class procedure P_LocalEarthQuake(const AActor: Pmobj_t; const ATics: integer; const AIntensity: fixed_t; const AMaxdist: fixed_t); static;
 
     //==============================================================================
     //
@@ -2588,7 +2588,7 @@ type
     /// <summary>
     ///   Returns the nearest living player (other than AMo) by horizontal distance, or nil when there is none.
     /// </summary>
-    class function P_NearestPlayer(const mo: Pmobj_t): Pplayer_t; static;
+    class function P_NearestPlayer(const AMo: Pmobj_t): Pplayer_t; static;
   end;
 
 type
@@ -2608,7 +2608,7 @@ type
     ///   AFlags CSP_AT_LEAST or CSP_AT_MOST relax the test). On failure it warns once per state
     ///   (MF_EX_STATE_PARAMS_ERROR) and returns false.
     /// </summary>
-    class function P_CheckStateParams(actor: Pmobj_t; const numparms: integer = -1; const flags: Cardinal = 0): boolean; static;
+    class function P_CheckStateParams(AActor: Pmobj_t; const ANumparms: integer = -1; const AFlags: Cardinal = 0): boolean; static;
 
     //==============================================================================
     //
@@ -2619,7 +2619,7 @@ type
     ///   Builds a console command line from all the string parameters of the state (separated by spaces) and queues
     ///   it on the engine console. Does nothing when the state has no parameters.
     /// </summary>
-    class procedure A_ConsoleCommand(actor: Pmobj_t); static;
+    class procedure A_ConsoleCommand(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2630,7 +2630,7 @@ type
     ///   Overrides the item dropped on death: sets the actor's dropitem to the thing type named in parameter 0 and
     ///   sets MF2_EX_CUSTOMDROPITEM.
     /// </summary>
-    class procedure A_SetDropItem(actor: Pmobj_t); static;
+    class procedure A_SetDropItem(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2640,7 +2640,7 @@ type
     /// <summary>
     ///   Restores the default death drop: clears dropitem and MF2_EX_CUSTOMDROPITEM on the actor.
     /// </summary>
-    class procedure A_SetDefaultDropItem(actor: Pmobj_t); static;
+    class procedure A_SetDefaultDropItem(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2650,7 +2650,7 @@ type
     /// <summary>
     ///   Like A_SetDropItem but applied to the actor's target; does nothing without a target.
     /// </summary>
-    class procedure A_TargetDropItem(actor: Pmobj_t); static;
+    class procedure A_TargetDropItem(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2661,7 +2661,7 @@ type
     ///   Restores the default death drop of the actor's target: clears its dropitem and MF2_EX_CUSTOMDROPITEM; does
     ///   nothing without a target.
     /// </summary>
-    class procedure A_DefaultTargetDropItem(actor: Pmobj_t); static;
+    class procedure A_DefaultTargetDropItem(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2672,7 +2672,7 @@ type
     ///   Returns the thing AActor is attacking: its target for monsters, or the autoaim target found with
     ///   P_BulletSlope for players. Returns nil when AActor is nil.
     /// </summary>
-    class function P_ActorTarget(const actor: Pmobj_t): Pmobj_t; static;
+    class function P_ActorTarget(const AActor: Pmobj_t): Pmobj_t; static;
 
     //==============================================================================
     //
@@ -2683,7 +2683,7 @@ type
     ///   Decrements the actor's arg (parameter 0, an index 0-4 or C_ARG1 to C_ARG5). When it reaches zero it jumps to
     ///   the state in parameter 1; without that state the actor explodes if a missile or is killed if shootable.
     /// </summary>
-    class procedure A_CountdownArg(actor: Pmobj_t); static;
+    class procedure A_CountdownArg(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2694,7 +2694,7 @@ type
     ///   Sets one of the actor's five args (parameter 0 is an index 0-4 or a name C_ARG1 to C_ARG5) to the integer in
     ///   parameter 1.
     /// </summary>
-    class procedure A_SetArg(actor: Pmobj_t); static;
+    class procedure A_SetArg(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2704,7 +2704,7 @@ type
     /// <summary>
     ///   Like A_SetArg but sets the arg on the actor's master; does nothing without a master.
     /// </summary>
-    class procedure A_SetMasterArg(actor: Pmobj_t); static;
+    class procedure A_SetMasterArg(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2714,7 +2714,7 @@ type
     /// <summary>
     ///   Like A_SetArg but sets the arg on the actor's target; does nothing without a target.
     /// </summary>
-    class procedure A_SetTargetArg(actor: Pmobj_t); static;
+    class procedure A_SetTargetArg(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2724,7 +2724,7 @@ type
     /// <summary>
     ///   Like A_SetArg but sets the arg on the actor's tracer; does nothing without a tracer.
     /// </summary>
-    class procedure A_SetTracerArg(actor: Pmobj_t); static;
+    class procedure A_SetTracerArg(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2734,7 +2734,7 @@ type
     /// <summary>
     ///   Sets the actor's special to parameter 0 and optionally its five args from the parameters that follow.
     /// </summary>
-    class procedure A_SetSpecial(actor: Pmobj_t); static;
+    class procedure A_SetSpecial(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2744,7 +2744,7 @@ type
     /// <summary>
     ///   Sets the remaining tics of the actor's current state to parameter 0.
     /// </summary>
-    class procedure A_SetTics(actor: Pmobj_t); static;
+    class procedure A_SetTics(AActor: Pmobj_t); static;
 
 {$IFNDEF HEXEN}
     //==============================================================================
@@ -2757,7 +2757,7 @@ type
     ///   cross it on the actor with a temporary fake player. Once the special is cleared MF3_EX_LINEDONE is set so it
     ///   fires only once.
     /// </summary>
-    class procedure A_LineEffect(actor: Pmobj_t); static;
+    class procedure A_LineEffect(AActor: Pmobj_t); static;
 {$ENDIF}
 
     //==============================================================================
@@ -2769,7 +2769,7 @@ type
     ///   Rewires the actor's target, master and tracer pointers from parameters 0-2 (AAPTR selectors) with optional
     ///   PTROP flags in parameter 3, verifying the pointer chains unless unsafe flags are given.
     /// </summary>
-    class procedure A_RearrangePointers(actor: Pmobj_t); static;
+    class procedure A_RearrangePointers(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2781,7 +2781,7 @@ type
     ///   source to read and optionally which field of the recipient to write, plus flags. The recipient never
     ///   receives a pointer to itself.
     /// </summary>
-    class procedure A_TransferPointer(actor: Pmobj_t); static;
+    class procedure A_TransferPointer(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2793,7 +2793,7 @@ type
     ///   unregistered actions or wrong counts and caches the outcome in the state's flags_ex. Returns true when the
     ///   arguments are usable.
     /// </summary>
-    class function P_CheckStateArgs(state: Pstate_t): boolean; static;
+    class function P_CheckStateArgs(AState: Pstate_t): boolean; static;
 
     //==============================================================================
     //
@@ -2804,7 +2804,7 @@ type
     ///   Returns the tics to use for state ASt: its tics, or one of tics and tics2 at random
     ///   (MF_EX_STATE_RANDOM_SELECT), or a random value between them (MF_EX_STATE_RANDOM_RANGE).
     /// </summary>
-    class function P_TicsFromState(const st: Pstate_t): integer; static;
+    class function P_TicsFromState(const ASt: Pstate_t): integer; static;
 
     //==============================================================================
     //
@@ -2815,7 +2815,7 @@ type
     ///   Sets the state of AMo to the state whose index is the current state index plus AOffset, so a state can jump
     ///   to a nearby state by offset. Goes through P_SetMobjState.
     /// </summary>
-    class procedure P_SetMobjRelativeState(const mo: Pmobj_t; const offset: integer); static;
+    class procedure P_SetMobjRelativeState(const AMo: Pmobj_t; const AOffset: integer); static;
   end;
 
 type
@@ -2834,7 +2834,7 @@ type
     ///   Plays the death scream with A_Scream and then clears the solid flag with A_NoBlocking (Heretic version for
     ///   Heretic), so a dying monster screams and stops blocking in one action.
     /// </summary>
-    class procedure A_ScreamAndUnblock(actor: Pmobj_t); static;
+    class procedure A_ScreamAndUnblock(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2845,7 +2845,7 @@ type
     ///   Resets the actor's health to the spawn health of its mobjinfo, mirroring it into the player's health; does
     ///   nothing if the actor is already dead.
     /// </summary>
-    class procedure A_ResetHealth(actor: Pmobj_t); static;
+    class procedure A_ResetHealth(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2856,7 +2856,7 @@ type
     ///   Sets the actor's health to parameter 0, mirrored into the player's health. A value of zero or less kills the
     ///   actor with a huge damage; ignored when it is already dead.
     /// </summary>
-    class procedure A_SetHealth(actor: Pmobj_t); static;
+    class procedure A_SetHealth(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2866,7 +2866,7 @@ type
     /// <summary>
     ///   Resets the actor's target health to its mobjinfo spawn health; does nothing without a target.
     /// </summary>
-    class procedure A_ResetTargetHealth(actor: Pmobj_t); static;
+    class procedure A_ResetTargetHealth(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2877,7 +2877,7 @@ type
     ///   Sets the target's health to parameter 0 as A_SetHealth does; zero or less kills it. Does nothing without a
     ///   target.
     /// </summary>
-    class procedure A_SetTargetHealth(actor: Pmobj_t); static;
+    class procedure A_SetTargetHealth(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2887,7 +2887,7 @@ type
     /// <summary>
     ///   Damages the actor itself by parameter 0 through the shared damage helper.
     /// </summary>
-    class procedure A_DamageSelf(actor: Pmobj_t); static;
+    class procedure A_DamageSelf(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2897,7 +2897,7 @@ type
     /// <summary>
     ///   Damages the actor's target by parameter 0 through the shared damage helper; does nothing without a target.
     /// </summary>
-    class procedure A_DamageTarget(actor: Pmobj_t); static;
+    class procedure A_DamageTarget(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2907,7 +2907,7 @@ type
     /// <summary>
     ///   Damages the actor's tracer by parameter 0 through the shared damage helper; does nothing without a tracer.
     /// </summary>
-    class procedure A_DamageTracer(actor: Pmobj_t); static;
+    class procedure A_DamageTracer(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2917,7 +2917,7 @@ type
     /// <summary>
     ///   Damages the actor's master by parameter 0 through the shared damage helper; does nothing without a master.
     /// </summary>
-    class procedure A_DamageMaster(actor: Pmobj_t); static;
+    class procedure A_DamageMaster(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2928,7 +2928,7 @@ type
     ///   Kills the actor's target by inflicting its whole health as damage, with the actor as inflictor and source;
     ///   does nothing without a target.
     /// </summary>
-    class procedure A_KillTarget(actor: Pmobj_t); static;
+    class procedure A_KillTarget(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2938,7 +2938,7 @@ type
     /// <summary>
     ///   Kills the actor's tracer by inflicting its whole health as damage; does nothing without a tracer.
     /// </summary>
-    class procedure A_KillTracer(actor: Pmobj_t); static;
+    class procedure A_KillTracer(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2948,7 +2948,7 @@ type
     /// <summary>
     ///   Kills the actor's master by inflicting its whole health as damage; does nothing without a master.
     /// </summary>
-    class procedure A_KillMaster(actor: Pmobj_t); static;
+    class procedure A_KillMaster(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2958,7 +2958,7 @@ type
     /// <summary>
     ///   Removes the actor's target from the game using the remove flags in parameter 0; players are never removed.
     /// </summary>
-    class procedure A_RemoveTarget(actor: Pmobj_t); static;
+    class procedure A_RemoveTarget(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2968,7 +2968,7 @@ type
     /// <summary>
     ///   Removes the actor's tracer from the game using the remove flags in parameter 0; players are never removed.
     /// </summary>
-    class procedure A_RemoveTracer(actor: Pmobj_t); static;
+    class procedure A_RemoveTracer(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2978,7 +2978,7 @@ type
     /// <summary>
     ///   Removes the actor's master from the game using the remove flags in parameter 0; players are never removed.
     /// </summary>
-    class procedure A_RemoveMaster(actor: Pmobj_t); static;
+    class procedure A_RemoveMaster(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2988,7 +2988,7 @@ type
     /// <summary>
     ///   Removes the thing selected by the actor pointer in parameter 0 using the RMVF flags in parameter 1.
     /// </summary>
-    class procedure A_Remove(actor: Pmobj_t); static;
+    class procedure A_Remove(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -2999,7 +2999,7 @@ type
     ///   Resurrects the actor's master through P_RaiseActor. Optional parameter 0 says whether to copy friendliness
     ///   to it; default true. Does nothing without a master.
     /// </summary>
-    class procedure A_RaiseMaster(actor: Pmobj_t); static;
+    class procedure A_RaiseMaster(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -3010,7 +3010,7 @@ type
     ///   Resurrects every corpse whose master is the actor through P_RaiseActor, optionally copying the actor's
     ///   friendliness (parameter 0, default true).
     /// </summary>
-    class procedure A_RaiseChildren(actor: Pmobj_t); static;
+    class procedure A_RaiseChildren(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -3021,7 +3021,7 @@ type
     ///   Resurrects every corpse that shares the actor's master (except the actor), optionally copying friendliness
     ///   (parameter 0, default true).
     /// </summary>
-    class procedure A_RaiseSiblings(actor: Pmobj_t); static;
+    class procedure A_RaiseSiblings(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -3031,7 +3031,7 @@ type
     /// <summary>
     ///   Removes every thing whose master is the actor, applying the RMVF flags in parameter 0 (default 0).
     /// </summary>
-    class procedure A_RemoveChildren(actor: Pmobj_t); static;
+    class procedure A_RemoveChildren(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -3042,7 +3042,7 @@ type
     ///   Removes every other thing that shares the actor's master, applying the RMVF flags in parameter 0; does
     ///   nothing without a master.
     /// </summary>
-    class procedure A_RemoveSiblings(actor: Pmobj_t); static;
+    class procedure A_RemoveSiblings(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -3052,7 +3052,7 @@ type
     /// <summary>
     ///   Kills every thing whose master is the actor by inflicting its whole health as damage.
     /// </summary>
-    class procedure A_KillChildren(actor: Pmobj_t); static;
+    class procedure A_KillChildren(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -3062,7 +3062,7 @@ type
     /// <summary>
     ///   Kills every other thing sharing the actor's master; does nothing when the actor has no master.
     /// </summary>
-    class procedure A_KillSiblings(actor: Pmobj_t); static;
+    class procedure A_KillSiblings(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -3074,7 +3074,7 @@ type
     ///   attributed to the actor's target through P_RadiusAttackPlayer. If the actor is on the floor it also calls
     ///   P_HitFloor.
     /// </summary>
-    class procedure A_PlayerHurtExplode(actor: Pmobj_t); static;
+    class procedure A_PlayerHurtExplode(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -3085,7 +3085,7 @@ type
     ///   MBF21 parameterized A_Explode: arg 0 is the damage and arg 1 the radius, applied around the actor on behalf
     ///   of its target. Does nothing without a target.
     /// </summary>
-    class procedure A_RadiusDamage(actor: Pmobj_t); static;
+    class procedure A_RadiusDamage(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -3096,7 +3096,7 @@ type
     ///   Looks for a raisable corpse in the blocks around the actor's move direction within ARadius. If found it
     ///   faces the corpse, switches to AHealState, plays AHealSound on the corpse and returns true.
     /// </summary>
-    class function P_HealCorpse(actor: Pmobj_t; radius: integer; healstate: integer; healsound: integer): boolean; static;
+    class function P_HealCorpse(AActor: Pmobj_t; ARadius: integer; AHealstate: integer; AHealsound: integer): boolean; static;
 
     //==============================================================================
     //
@@ -3107,7 +3107,7 @@ type
     ///   MBF21 version of A_VileChase: arg 0 is the state to enter and arg 1 the sound. Tries to resurrect a corpse
     ///   through P_HealCorpse and otherwise does a normal A_Chase.
     /// </summary>
-    class procedure A_HealChase(actor: Pmobj_t); static;
+    class procedure A_HealChase(AActor: Pmobj_t); static;
   end;
 
 type
@@ -3127,7 +3127,7 @@ type
     ///   Warns and does nothing for an unknown type; otherwise spawns it through P_CustomMissile, which aims at the
     ///   target or along the pitch.
     /// </summary>
-    class procedure A_CustomMissile(actor: Pmobj_t); static;
+    class procedure A_CustomMissile(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -3138,7 +3138,7 @@ type
     ///   Fires one missile type chosen at random from the type names in the state parameters, aimed at the target.
     ///   The missile owner is traced back to the original shooter and a seeker missile receives the actor's tracer.
     /// </summary>
-    class procedure A_RandomMissile(actor: Pmobj_t); static;
+    class procedure A_RandomMissile(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -3149,7 +3149,7 @@ type
     ///   ZDoom A_SpawnItem. Parameters: type, distance, z height, angle. Spawns the thing in front of the actor
     ///   (distance plus the radii) with the actor's facing angle. Warns for an unknown type.
     /// </summary>
-    class procedure A_SpawnItem(actor: Pmobj_t); static;
+    class procedure A_SpawnItem(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -3161,7 +3161,7 @@ type
     ///   thing relative to the actor, optionally with transferred pointers, translation and friendliness; skipped
     ///   with the given chance.
     /// </summary>
-    class procedure A_SpawnItemEx(actor: Pmobj_t); static;
+    class procedure A_SpawnItemEx(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -3172,7 +3172,7 @@ type
     ///   Homing missile action: turns the actor toward its tracer using P_SeekerMissile with a direction threshold
     ///   and a maximum turn angle, both given in degrees in parameters 0 and 1.
     /// </summary>
-    class procedure A_SeekerMissile(actor: Pmobj_t); static;
+    class procedure A_SeekerMissile(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -3183,7 +3183,7 @@ type
     ///   MBF spawn action: when misc1 of the state is positive it spawns the thing of type misc1 minus one at the
     ///   actor's x,y and at z plus misc2 map units, then copies the actor's friendliness to it.
     /// </summary>
-    class procedure A_Spawn(actor: Pmobj_t); static;
+    class procedure A_Spawn(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -3194,7 +3194,7 @@ type
     ///   MBF21 spawn: args are type, angle, x/y/z offsets and x/y/z velocity (relative to the caller's angle). Spawns
     ///   the thing, sets its angle and velocity. Does nothing when the type is not valid or the arguments fail.
     /// </summary>
-    class procedure A_SpawnObject(actor: Pmobj_t); static;
+    class procedure A_SpawnObject(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -3205,7 +3205,7 @@ type
     ///   MBF21 monster missile: args are type, angle, pitch, xy offset and z offset. Faces the target, spawns the
     ///   missile, then adjusts its angle, vertical speed and position and sets its tracer to the actor's target.
     /// </summary>
-    class procedure A_MonsterProjectile(actor: Pmobj_t); static;
+    class procedure A_MonsterProjectile(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -3216,8 +3216,8 @@ type
     ///   Steers a seeker projectile toward ATracer: turns by the angle (limited to ATurnMax once beyond AThresh) and
     ///   updates momentum, and vertical seeking when needed. Clears ATracer and returns false if the target died.
     /// </summary>
-    class function P_SeekerMissileEx(actor: Pmobj_t; var tracer: Pmobj_t; const thresh, turnMax: angle_t;
-      const centerseek: boolean): boolean; static;
+    class function P_SeekerMissileEx(AActor: Pmobj_t; var ATracer: Pmobj_t; const AThresh, ATurnMax: angle_t;
+      const ACenterseek: boolean): boolean; static;
 
     //==============================================================================
     //
@@ -3228,7 +3228,7 @@ type
     ///   MBF21 player weapon projectile: args are type, angle, pitch, xy offset and z offset. Spawns the missile from
     ///   the player, adjusts it, and sets its tracer to the autoaim target. No ammo is consumed.
     /// </summary>
-    class procedure A_WeaponProjectile(player: Pplayer_t; psp: Ppspdef_t); static;
+    class procedure A_WeaponProjectile(APlayer: Pplayer_t; APsp: Ppspdef_t); static;
   end;
 
 type
@@ -3251,7 +3251,7 @@ type
     ///   mobjinfo missiletype. Scales a small speed to fixed point and, for seeker missiles, sets the tracer to the
     ///   target.
     /// </summary>
-    class procedure A_MissileAttack(actor: Pmobj_t); static;
+    class procedure A_MissileAttack(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -3262,7 +3262,7 @@ type
     ///   MBF melee attack: faces the target and, if it is within melee range, plays the sound in misc2 (when
     ///   positive) and damages the target by misc1. Does nothing without a target.
     /// </summary>
-    class procedure A_Scratch(actor: Pmobj_t); static;
+    class procedure A_Scratch(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -3274,7 +3274,7 @@ type
     ///   damages the target, otherwise plays the miss sound. Sound names are resolved once and cached; does nothing
     ///   without a target.
     /// </summary>
-    class procedure A_CustomMeleeAttack(actor: Pmobj_t); static;
+    class procedure A_CustomMeleeAttack(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -3285,7 +3285,7 @@ type
     ///   Parameters: missile type, spawn height, damage, melee sound. Faces the target; in melee range it plays the
     ///   sound and damages the target, otherwise it fires the missile from the given height.
     /// </summary>
-    class procedure A_CustomComboAttack(actor: Pmobj_t); static;
+    class procedure A_CustomComboAttack(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -3296,7 +3296,7 @@ type
     ///   Parameters: melee damage, melee sound, missile type, missile height. Performs a melee attack when damage is
     ///   non zero and fires the missile when the type is valid, via P_DoAttack. Needs four parameters.
     /// </summary>
-    class procedure A_BasicAttack(actor: Pmobj_t); static;
+    class procedure A_BasicAttack(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -3307,7 +3307,7 @@ type
     ///   MBF21 hitscan attack: args are horizontal spread, vertical spread, bullet count, damage base and modulus.
     ///   Faces the target, plays the attack sound and fires the bullets with random spread.
     /// </summary>
-    class procedure A_MonsterBulletAttack(actor: Pmobj_t); static;
+    class procedure A_MonsterBulletAttack(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -3318,7 +3318,7 @@ type
     ///   MBF21 melee attack: args are damage base, modulus, hit sound and range. Faces the target and if within range
     ///   plays the sound and damages the target.
     /// </summary>
-    class procedure A_MonsterMeleeAttack(actor: Pmobj_t); static;
+    class procedure A_MonsterMeleeAttack(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -3329,7 +3329,7 @@ type
     ///   MBF21 player hitscan: args are horizontal spread, vertical spread, bullet count, damage base and modulus.
     ///   Fires bullets using the autoaim slope from P_BulletSlope. No ammo is consumed.
     /// </summary>
-    class procedure A_WeaponBulletAttack(player: Pplayer_t; psp: Ppspdef_t); static;
+    class procedure A_WeaponBulletAttack(APlayer: Pplayer_t; APsp: Ppspdef_t); static;
 
     //==============================================================================
     //
@@ -3341,7 +3341,7 @@ type
     ///   facing angle and then 5.6 degrees to each side. From engine version 207 it first prefers non friendly
     ///   targets (MF2_EX_FRIEND flag).
     /// </summary>
-    class procedure P_BulletSlope(mo: Pmobj_t); static;
+    class procedure P_BulletSlope(AMo: Pmobj_t); static;
   end;
 
 type
@@ -3360,7 +3360,7 @@ type
     ///   Returns true when the target has a non default infighting group equal to the source's group, i.e. it does
     ///   not fight things of the same group (MBF21).
     /// </summary>
-    class function P_InfightingImmune(target, source: Pmobj_t): boolean; static;
+    class function P_InfightingImmune(ATarget, ASource: Pmobj_t): boolean; static;
 
     //==============================================================================
     //
@@ -3372,7 +3372,7 @@ type
     ///   type when default group, same group otherwise, and no immunity at all for the groupless unless the same
     ///   thing.
     /// </summary>
-    class function P_ProjectileImmune(target, source: Pmobj_t): boolean; static;
+    class function P_ProjectileImmune(ATarget, ASource: Pmobj_t): boolean; static;
 
     //==============================================================================
     //
@@ -3383,7 +3383,7 @@ type
     ///   Returns true when the target is immune to splash damage from ASpot because both have the same non default
     ///   splash group (MBF21).
     /// </summary>
-    class function P_SplashImmune(target, spot: Pmobj_t): boolean; static;
+    class function P_SplashImmune(ATarget, ASpot: Pmobj_t): boolean; static;
 
     //==============================================================================
     // A_SetProjectileGroup
@@ -3394,7 +3394,7 @@ type
     /// <summary>
     ///   Sets the actor's projectile group from the group name in parameter 0; unknown names are ignored.
     /// </summary>
-    class procedure A_SetProjectileGroup(actor: Pmobj_t); static;
+    class procedure A_SetProjectileGroup(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -3404,7 +3404,7 @@ type
     /// <summary>
     ///   Sets the actor's infighting group from the group name in parameter 0; unknown names are ignored.
     /// </summary>
-    class procedure A_SetInfightingGroup(actor: Pmobj_t); static;
+    class procedure A_SetInfightingGroup(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -3414,7 +3414,7 @@ type
     /// <summary>
     ///   Sets the actor's splash group from the group name in parameter 0; unknown names are ignored.
     /// </summary>
-    class procedure A_SetSplashGroup(actor: Pmobj_t); static;
+    class procedure A_SetSplashGroup(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -3425,7 +3425,7 @@ type
     ///   Returns the index of player AP in the players array, or -1 when the pointer is not one of the game's player
     ///   slots. Used to tell a player_t from a mobj_t passed in the same untyped pointer.
     /// </summary>
-    class function PlayerToId(const p: Pplayer_t): integer; static;
+    class function PlayerToId(const AP: Pplayer_t): integer; static;
   end;
 
 type
@@ -3443,7 +3443,7 @@ type
     /// <summary>
     ///   MBF21: adds to the actor the standard flags in arg 0 and the MBF21 flags in arg 1.
     /// </summary>
-    class procedure A_AddFlags(actor: Pmobj_t); static;
+    class procedure A_AddFlags(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -3453,7 +3453,7 @@ type
     /// <summary>
     ///   MBF21: removes from the actor the standard flags in arg 0 and the MBF21 flags in arg 1.
     /// </summary>
-    class procedure A_RemoveFlags(actor: Pmobj_t); static;
+    class procedure A_RemoveFlags(AActor: Pmobj_t); static;
   end;
 
 type
@@ -3472,7 +3472,7 @@ type
     ///   MBF21: arg 0 is the state, arg 1 nonzero to skip the ammo check. Jumps the weapon sprite when the player
     ///   still holds fire with no weapon change pending and is alive.
     /// </summary>
-    class procedure A_RefireTo(player: Pplayer_t; psp: Ppspdef_t); static;
+    class procedure A_RefireTo(APlayer: Pplayer_t; APsp: Ppspdef_t); static;
 
     //==============================================================================
     //
@@ -3483,7 +3483,7 @@ type
     ///   Sets the player's nextfire to the current level time plus parameter 0 tics (default TICRATE). Accepts a
     ///   player or a mobj.
     /// </summary>
-    class procedure A_Delayfire(player: Pplayer_t; psp: Ppspdef_t); static;
+    class procedure A_Delayfire(APlayer: Pplayer_t; APsp: Ppspdef_t); static;
   end;
 
 type
@@ -3502,7 +3502,7 @@ type
     ///   Cleric staff missile wobble: moves the actor sideways by the difference of two successive FloatBobOffsets
     ///   entries (stored in special2 on Hexen and bob elsewhere) with P_TryMove, then advances the weave index by 3.
     /// </summary>
-    class procedure A_CStaffMissileSlither(actor: Pmobj_t); static;
+    class procedure A_CStaffMissileSlither(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -3513,7 +3513,7 @@ type
     ///   Sets or clears the named thing flag on the actor: parameter 0 is the flag name (with or without prefix),
     ///   parameter 1 true to set or false to clear. The name is looked up in the flag tables in turn.
     /// </summary>
-    class procedure A_ChangeFlag(actor: Pmobj_t); static;
+    class procedure A_ChangeFlag(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -3525,7 +3525,7 @@ type
     ///   tables (flags, flags2 on Heretic/Hexen, flags_ex and the further ex words) of the selected actor and jumps
     ///   to the offset when it is set.
     /// </summary>
-    class procedure A_CheckFlag(actor: Pmobj_t); static;
+    class procedure A_CheckFlag(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -3537,7 +3537,7 @@ type
     ///   horizontal speed. Parameter 2 is the drop chance compared with a random byte; parameter 1 (amount) is not
     ///   used.
     /// </summary>
-    class procedure A_DropItem(actor: Pmobj_t); static;
+    class procedure A_DropItem(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -3548,7 +3548,7 @@ type
     ///   Radius explosion centered on the actor with the actor's mobjinfo damage as both damage and radius (Hexen
     ///   adds the extra flag), attributed to its target. Like A_Explode but the damage is variable (killough 8/9/98).
     /// </summary>
-    class procedure A_Detonate(actor: Pmobj_t); static;
+    class procedure A_Detonate(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -3560,7 +3560,7 @@ type
     ///   is limited to the actor's spawn health, where 0 (or a non player actor) means spawn health and 1 means the
     ///   soulsphere limit in Doom (100 elsewhere); health already at or above max is left alone.
     /// </summary>
-    class procedure A_HealThing(actor: Pmobj_t); static;
+    class procedure A_HealThing(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -3571,7 +3571,7 @@ type
     ///   Marks the actor as pushable: sets MF2_EX_PUSHABLE in flags2_ex (Doom and Strife) or MF2_PUSHABLE in flags2
     ///   (Heretic and Hexen).
     /// </summary>
-    class procedure A_SetPushable(actor: Pmobj_t); static;
+    class procedure A_SetPushable(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -3582,7 +3582,7 @@ type
     ///   Clears the pushable flag: MF2_EX_PUSHABLE in flags2_ex (Doom and Strife) or MF2_PUSHABLE in flags2 (Heretic
     ///   and Hexen).
     /// </summary>
-    class procedure A_UnSetPushable(actor: Pmobj_t); static;
+    class procedure A_UnSetPushable(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -3593,7 +3593,7 @@ type
     ///   Returns true if the actor's target is within AMRange horizontally, not a friend, and visible; in Doom and
     ///   Strife with MF3_EX_MELEECHECKZ the vertical overlap is also required.
     /// </summary>
-    class function P_CheckCustomMeleeRange(actor: Pmobj_t; mrange: integer): boolean; static;
+    class function P_CheckCustomMeleeRange(AActor: Pmobj_t; AMrange: integer): boolean; static;
 
     //==============================================================================
     // P_ResolveMBF21Flags
@@ -3605,7 +3605,7 @@ type
     ///   Converts the MBF21 flag bits stored in the mobjinfo into the engine's normal flag words (flags, flags2,
     ///   flags_ex, flags2_ex, flags4_ex) using the MBF21 mask table.
     /// </summary>
-    class procedure P_ResolveMBF21Flags(const m: Pmobjinfo_t); static;
+    class procedure P_ResolveMBF21Flags(const AM: Pmobjinfo_t); static;
 
     //==============================================================================
     //
@@ -3616,7 +3616,7 @@ type
     ///   MBF21 player melee: args are damage base, modulus, berserk factor, hit sound and range. Attacks with a
     ///   slightly random angle and plays the hit sound when it connects.
     /// </summary>
-    class procedure A_WeaponMeleeAttack(player: Pplayer_t; psp: Ppspdef_t); static;
+    class procedure A_WeaponMeleeAttack(APlayer: Pplayer_t; APsp: Ppspdef_t); static;
 
     //==============================================================================
     //
@@ -3627,7 +3627,7 @@ type
     ///   MBF21: removes from the player's ammo for the ready weapon the amount in arg 0 (zero means the weapon's ammo
     ///   per shot). Per game it uses weaponinfo, the Heretic level 1 or 2 info or Hexen mana.
     /// </summary>
-    class procedure A_ConsumeAmmo(player: Pplayer_t; psp: Ppspdef_t); static;
+    class procedure A_ConsumeAmmo(APlayer: Pplayer_t; APsp: Ppspdef_t); static;
 
     //==============================================================================
     //
@@ -3638,7 +3638,7 @@ type
     ///   MBF21: arg 0 is the state, arg 1 the minimum ammo. Jumps when the ready weapon's ammo is lower than the
     ///   amount (zero means the ammo per shot).
     /// </summary>
-    class procedure A_CheckAmmo(player: Pplayer_t; psp: Ppspdef_t); static;
+    class procedure A_CheckAmmo(APlayer: Pplayer_t; APsp: Ppspdef_t); static;
 
     //==============================================================================
     //
@@ -3649,7 +3649,7 @@ type
     ///   MBF21: arg 0 is the flash state, arg 1 nonzero to leave the player's mobj state alone. Otherwise it puts the
     ///   player in its attack state; then sets the flash layer to the state.
     /// </summary>
-    class procedure A_GunFlashTo(player: Pplayer_t; psp: Ppspdef_t); static;
+    class procedure A_GunFlashTo(APlayer: Pplayer_t; APsp: Ppspdef_t); static;
 
     //==============================================================================
     //
@@ -3660,7 +3660,7 @@ type
     ///   Transfers friendliness: if AOriginator is a monster, AMo copies its friend flag (and the ally flag in
     ///   Strife); if AOriginator is a player, AMo becomes friendly to it.
     /// </summary>
-    class procedure P_CopyFriendliness(const originator, mo: Pmobj_t); static;
+    class procedure P_CopyFriendliness(const AOriginator, AMo: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -3672,7 +3672,7 @@ type
     ///   its mobjinfo): plays the raise sound, enters the raise state, restores flags and health and clears the
     ///   target. Optionally copies friendliness from ARaiser. Returns true on success.
     /// </summary>
-    class function P_RaiseActor(const thing, raiser: Pmobj_t): boolean; static;
+    class function P_RaiseActor(const AThing, ARaiser: Pmobj_t): boolean; static;
 
     //==============================================================================
     //
@@ -3683,7 +3683,7 @@ type
     ///   Returns true when the thing has the flag named AFlag set. The name (optional plus prefix, case insensitive)
     ///   is looked up in the flag tables; false for nil thing or empty name.
     /// </summary>
-    class function P_CheckFlag(const mo: Pmobj_t; const aflag: string): boolean; static;
+    class function P_CheckFlag(const AMo: Pmobj_t; const AAflag: string): boolean; static;
 
     //==============================================================================
     //
@@ -3694,7 +3694,7 @@ type
     ///   Returns the melee range of player AP in fixed point: the vanilla MELEERANGE (PLAYERMELEERANGE in Strife) in
     ///   compatibility mode, otherwise the mobjinfo meleerange of the player thing.
     /// </summary>
-    class function P_GetPlayerMeleeRange(const p: Pplayer_t): fixed_t; static;
+    class function P_GetPlayerMeleeRange(const AP: Pplayer_t): fixed_t; static;
   end;
 
 
@@ -3813,10 +3813,10 @@ type
       healcorpsehit: Pmobj_t;
       healtryradius: integer;
   public
-    class procedure P_DoBulletSlope(mo: Pmobj_t; const igflags: integer); static;
-    class procedure P_DoAttack(const actor: Pmobj_t; const domelee, domissile: boolean;
-      const meleedamage: integer; const meleesound: integer; const missiletype: integer;
-      const missileheight: integer); static;
+    class procedure P_DoBulletSlope(AMo: Pmobj_t; const AIgflags: integer); static;
+    class procedure P_DoAttack(const AActor: Pmobj_t; const ADomelee, ADomissile: boolean;
+      const AMeleedamage: integer; const AMeleesound: integer; const AMissiletype: integer;
+      const AMissileheight: integer); static;
   end;
 
 //==============================================================================
@@ -3827,25 +3827,25 @@ type
 // the height of the intended target
 //
 //==============================================================================
-class procedure TCommonAttackActionsLocal.P_DoBulletSlope(mo: Pmobj_t; const igflags: integer);
+class procedure TCommonAttackActionsLocal.P_DoBulletSlope(AMo: Pmobj_t; const AIgflags: integer);
 var
-  an: angle_t;
+  LAn: angle_t;
 begin
   // see which target is to be aimed at
-  an := mo.angle;
-  TCommonAttackActions.bulletslope := TMapBaseRoutines.P_AimLineAttack(mo, an, 16 * 64 * FRACUNIT, igflags);
+  LAn := AMo.angle;
+  TCommonAttackActions.bulletslope := TMapBaseRoutines.P_AimLineAttack(AMo, LAn, 16 * 64 * FRACUNIT, AIgflags);
 
-  if TMapAim.LineTarget = nil then
+  if not Assigned(TMapAim.LineTarget) then
   begin
-    an := an + $4000000;
-    TCommonAttackActions.bulletslope := TMapBaseRoutines.P_AimLineAttack(mo, an, 16 * 64 * FRACUNIT, igflags);
-    if TMapAim.LineTarget = nil then
+    LAn := LAn + $4000000;
+    TCommonAttackActions.bulletslope := TMapBaseRoutines.P_AimLineAttack(AMo, LAn, 16 * 64 * FRACUNIT, AIgflags);
+    if not Assigned(TMapAim.LineTarget) then
     begin
-      an := an - $8000000;
-      TCommonAttackActions.bulletslope := TMapBaseRoutines.P_AimLineAttack(mo, an, 16 * 64 * FRACUNIT, igflags);
-      if mo.player <> nil then
-        if TGameDefState.zaxisshift and (TMapAim.LineTarget = nil) then
-          TCommonAttackActions.bulletslope := (Pplayer_t(mo.player).lookdir * FRACUNIT) div 173;
+      LAn := LAn - $8000000;
+      TCommonAttackActions.bulletslope := TMapBaseRoutines.P_AimLineAttack(AMo, LAn, 16 * 64 * FRACUNIT, AIgflags);
+      if Assigned(AMo.player) then
+        if TGameDefState.zaxisshift and (not Assigned(TMapAim.LineTarget)) then
+          TCommonAttackActions.bulletslope := (Pplayer_t(AMo.player).lookdir * FRACUNIT) div 173;
     end;
   end;
 end;
@@ -3855,16 +3855,16 @@ end;
 // P_BulletSlope
 //
 //==============================================================================
-class procedure TCommonAttackActions.P_BulletSlope(mo: Pmobj_t);
+class procedure TCommonAttackActions.P_BulletSlope(AMo: Pmobj_t);
 begin
   if TGameRoutines.G_PlayingEngineVersion >= 207 then
   begin
-    TCommonAttackActionsLocal.P_DoBulletSlope(mo, MF2_EX_FRIEND);
-    if TMapAim.LineTarget = nil then
-      TCommonAttackActionsLocal.P_DoBulletSlope(mo, 0);
+    TCommonAttackActionsLocal.P_DoBulletSlope(AMo, MF2_EX_FRIEND);
+    if not Assigned(TMapAim.LineTarget) then
+      TCommonAttackActionsLocal.P_DoBulletSlope(AMo, 0);
   end
   else
-    TCommonAttackActionsLocal.P_DoBulletSlope(mo, 0);
+    TCommonAttackActionsLocal.P_DoBulletSlope(AMo, 0);
 end;
 
 //==============================================================================
@@ -3872,61 +3872,61 @@ end;
 // P_CheckStateParams
 //
 //==============================================================================
-class function TCommonStateParamActions.P_CheckStateParams(actor: Pmobj_t; const numparms: integer = -1; const flags: Cardinal = 0): boolean;
+class function TCommonStateParamActions.P_CheckStateParams(AActor: Pmobj_t; const ANumparms: integer = -1; const AFlags: Cardinal = 0): boolean;
 begin
-  if numparms = 0 then
+  if ANumparms = 0 then
   begin
-    if actor.state.flags_ex and MF_EX_STATE_PARAMS_ERROR = 0 then
+    if AActor.state.flags_ex and MF_EX_STATE_PARAMS_ERROR = 0 then
     begin
-      I_Warning('P_CheckStateParams(): Expected params can not be 0 in actor "%s"'#13#10, [TInfoCommonRoutines.Info_GetMobjName(actor.info)]);
-      actor.state.flags_ex := actor.state.flags_ex or MF_EX_STATE_PARAMS_ERROR;
+      I_Warning('P_CheckStateParams(): Expected params can not be 0 in actor "%s"'#13#10, [TInfoCommonRoutines.Info_GetMobjName(AActor.info)]);
+      AActor.state.flags_ex := AActor.state.flags_ex or MF_EX_STATE_PARAMS_ERROR;
     end;
     result := false;
     exit;
   end;
 
-  if actor.state.params = nil then
+  if not Assigned(AActor.state.params) then
   begin
-    if actor.state.flags_ex and MF_EX_STATE_PARAMS_ERROR = 0 then
+    if AActor.state.flags_ex and MF_EX_STATE_PARAMS_ERROR = 0 then
     begin
-      I_Warning('P_CheckStateParams(): Parameter list is null in actor "%s"', [TInfoCommonRoutines.Info_GetMobjName(actor.info)]);
-      if numparms > 0 then
-        I_Warning(', %d parameters expected', [numparms]);
+      I_Warning('P_CheckStateParams(): Parameter list is null in actor "%s"', [TInfoCommonRoutines.Info_GetMobjName(AActor.info)]);
+      if ANumparms > 0 then
+        I_Warning(', %d parameters expected', [ANumparms]);
       I_Warning(#13#10);
-      actor.state.flags_ex := actor.state.flags_ex or MF_EX_STATE_PARAMS_ERROR;
+      AActor.state.flags_ex := AActor.state.flags_ex or MF_EX_STATE_PARAMS_ERROR;
     end;
     result := false;
     exit;
   end;
 
-  if numparms <> -1 then
+  if ANumparms <> -1 then
   begin
-    if (flags = 0) and (actor.state.params.Count <> numparms) then
+    if (AFlags = 0) and (AActor.state.params.Count <> ANumparms) then
     begin
-      if actor.state.flags_ex and MF_EX_STATE_PARAMS_ERROR = 0 then
+      if AActor.state.flags_ex and MF_EX_STATE_PARAMS_ERROR = 0 then
       begin
-        I_Warning('P_CheckStateParams(): Parameter list has %d parameters, but %d parameters expected in actor "%s"'#13#10, [actor.state.params.Count, numparms, TInfoCommonRoutines.Info_GetMobjName(actor.info)]);
-        actor.state.flags_ex := actor.state.flags_ex or MF_EX_STATE_PARAMS_ERROR;
+        I_Warning('P_CheckStateParams(): Parameter list has %d parameters, but %d parameters expected in actor "%s"'#13#10, [AActor.state.params.Count, ANumparms, TInfoCommonRoutines.Info_GetMobjName(AActor.info)]);
+        AActor.state.flags_ex := AActor.state.flags_ex or MF_EX_STATE_PARAMS_ERROR;
       end;
       result := false;
       exit;
     end
-    else if (flags and CSP_AT_LEAST <> 0) and (actor.state.params.Count < numparms) then
+    else if (AFlags and CSP_AT_LEAST <> 0) and (AActor.state.params.Count < ANumparms) then
     begin
-      if actor.state.flags_ex and MF_EX_STATE_PARAMS_ERROR = 0 then
+      if AActor.state.flags_ex and MF_EX_STATE_PARAMS_ERROR = 0 then
       begin
-        I_Warning('P_CheckStateParams(): Parameter list has %d parameters, but at least %d parameters expected in actor "%s"'#13#10, [actor.state.params.Count, numparms, TInfoCommonRoutines.Info_GetMobjName(actor.info)]);
-        actor.state.flags_ex := actor.state.flags_ex or MF_EX_STATE_PARAMS_ERROR;
+        I_Warning('P_CheckStateParams(): Parameter list has %d parameters, but at least %d parameters expected in actor "%s"'#13#10, [AActor.state.params.Count, ANumparms, TInfoCommonRoutines.Info_GetMobjName(AActor.info)]);
+        AActor.state.flags_ex := AActor.state.flags_ex or MF_EX_STATE_PARAMS_ERROR;
       end;
       result := false;
       exit;
     end
-    else if (flags and CSP_AT_MOST <> 0) and (actor.state.params.Count > numparms) then
+    else if (AFlags and CSP_AT_MOST <> 0) and (AActor.state.params.Count > ANumparms) then
     begin
-      if actor.state.flags_ex and MF_EX_STATE_PARAMS_ERROR = 0 then
+      if AActor.state.flags_ex and MF_EX_STATE_PARAMS_ERROR = 0 then
       begin
-        I_Warning('P_CheckStateParams(): Parameter list has %d parameters, but at most %d parameters expected in actor "%s"'#13#10, [actor.state.params.Count, numparms, TInfoCommonRoutines.Info_GetMobjName(actor.info)]);
-        actor.state.flags_ex := actor.state.flags_ex or MF_EX_STATE_PARAMS_ERROR;
+        I_Warning('P_CheckStateParams(): Parameter list has %d parameters, but at most %d parameters expected in actor "%s"'#13#10, [AActor.state.params.Count, ANumparms, TInfoCommonRoutines.Info_GetMobjName(AActor.info)]);
+        AActor.state.flags_ex := AActor.state.flags_ex or MF_EX_STATE_PARAMS_ERROR;
       end;
       result := false;
       exit;
@@ -3943,27 +3943,27 @@ end;
 // A_GoTo(propability, newstate)
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_GoTo(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_GoTo(AActor: Pmobj_t);
 var
-  propability: integer;
-  newstate: integer;
+  LPropability: integer;
+  LNewstate: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 2) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 2) then
     exit;
 
-  propability := actor.state.params.IntVal[0];  // JVAL simple integer values are precalculated
+  LPropability := AActor.state.params.IntVal[0];  // JVAL simple integer values are precalculated
 
-  if TEngineRandomRoutines.N_Random < propability then
+  if TEngineRandomRoutines.N_Random < LPropability then
   begin
-    if not actor.state.params.IsComputed[1] then
+    if not AActor.state.params.IsComputed[1] then
     begin
-      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[1]);
-      actor.state.params.IntVal[1] := newstate;
+      LNewstate := TStateNamesRoutines.P_GetStateFromName(AActor, AActor.state.params.StrVal[1]);
+      AActor.state.params.IntVal[1] := LNewstate;
     end
     else
-      newstate := actor.state.params.IntVal[1];
+      LNewstate := AActor.state.params.IntVal[1];
 
-    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LNewstate));
   end;
 end;
 
@@ -3974,40 +3974,40 @@ end;
 // Jump conditionally to another state if distance to target is closer to first parameter
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_GoToIfCloser(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_GoToIfCloser(AActor: Pmobj_t);
 var
-  dist: fixed_t;
-  target: Pmobj_t;
-  newstate: integer;
+  LDist: fixed_t;
+  LTarget: Pmobj_t;
+  LNewstate: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 2) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 2) then
     exit;
 
-  if actor.player = nil then
-    target := actor.target
+  if not Assigned(AActor.player) then
+    LTarget := AActor.target
   else
   begin
     // Does the player aim at something that can be shot?
-    TCommonAttackActions.P_BulletSlope(actor);
-    target := TMapAim.LineTarget;
+    TCommonAttackActions.P_BulletSlope(AActor);
+    LTarget := TMapAim.LineTarget;
   end;
 
   // No target - no jump
-  if target = nil then
+  if not Assigned(LTarget) then
     exit;
 
-  dist := actor.state.params.FixedVal[0];
-  if TMapUtilRoutines.P_AproxDistance(actor.x - target.x, actor.y - target.y) < dist then
+  LDist := AActor.state.params.FixedVal[0];
+  if TMapUtilRoutines.P_AproxDistance(AActor.x - LTarget.x, AActor.y - LTarget.y) < LDist then
   begin
-    if not actor.state.params.IsComputed[1] then
+    if not AActor.state.params.IsComputed[1] then
     begin
-      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[1]);
-      actor.state.params.IntVal[1] := newstate;
+      LNewstate := TStateNamesRoutines.P_GetStateFromName(AActor, AActor.state.params.StrVal[1]);
+      AActor.state.params.IntVal[1] := LNewstate;
     end
     else
-      newstate := actor.state.params.IntVal[1];
+      LNewstate := AActor.state.params.IntVal[1];
 
-    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LNewstate));
   end;
 end;
 
@@ -4018,24 +4018,24 @@ end;
 // Jump conditionally to another state if health is lower to first parameter
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_GoToIfHealthLower(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_GoToIfHealthLower(AActor: Pmobj_t);
 var
-  newstate: integer;
+  LNewstate: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 2) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 2) then
     exit;
 
-  if actor.health < actor.state.params.IntVal[0] then
+  if AActor.health < AActor.state.params.IntVal[0] then
   begin
-    if not actor.state.params.IsComputed[1] then
+    if not AActor.state.params.IsComputed[1] then
     begin
-      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[1]);
-      actor.state.params.IntVal[1] := newstate;
+      LNewstate := TStateNamesRoutines.P_GetStateFromName(AActor, AActor.state.params.StrVal[1]);
+      AActor.state.params.IntVal[1] := LNewstate;
     end
     else
-      newstate := actor.state.params.IntVal[1];
+      LNewstate := AActor.state.params.IntVal[1];
 
-    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LNewstate));
   end;
 end;
 
@@ -4044,19 +4044,19 @@ end;
 // A_ConsoleCommand
 //
 //==============================================================================
-class procedure TCommonStateParamActions.A_ConsoleCommand(actor: Pmobj_t);
+class procedure TCommonStateParamActions.A_ConsoleCommand(AActor: Pmobj_t);
 var
-  cmd: string;
-  i: integer;
+  LCmd: string;
+  LI: integer;
 begin
-  if not P_CheckStateParams(actor) then
+  if not P_CheckStateParams(AActor) then
     exit;
 
-  cmd := actor.state.params.StrVal[0];
-  for i := 1 to actor.state.params.Count - 1 do
-    cmd := cmd + ' ' + actor.state.params.StrVal[i];
+  LCmd := AActor.state.params.StrVal[0];
+  for LI := 1 to AActor.state.params.Count - 1 do
+    LCmd := LCmd + ' ' + AActor.state.params.StrVal[LI];
 
-  P_Console.AddCommand(cmd);
+  P_Console.AddCommand(LCmd);
 end;
 
 //==============================================================================
@@ -4064,9 +4064,9 @@ end;
 // A_SetFrightened
 //
 //==============================================================================
-class procedure TCommonStateBitActions.A_SetFrightened(actor: Pmobj_t);
+class procedure TCommonStateBitActions.A_SetFrightened(AActor: Pmobj_t);
 begin
-  actor.flags2_ex := actor.flags2_ex or MF2_EX_FRIGHTENED;
+  AActor.flags2_ex := AActor.flags2_ex or MF2_EX_FRIGHTENED;
 end;
 
 //==============================================================================
@@ -4074,9 +4074,9 @@ end;
 // A_UnSetFrightened
 //
 //==============================================================================
-class procedure TCommonStateBitActions.A_UnSetFrightened(actor: Pmobj_t);
+class procedure TCommonStateBitActions.A_UnSetFrightened(AActor: Pmobj_t);
 begin
-  actor.flags2_ex := actor.flags2_ex and not MF2_EX_FRIGHTENED;
+  AActor.flags2_ex := AActor.flags2_ex and not MF2_EX_FRIGHTENED;
 end;
 
 //==============================================================================
@@ -4084,9 +4084,9 @@ end;
 // A_SetNoDamage
 //
 //==============================================================================
-class procedure TCommonStateBitActions.A_SetNoDamage(actor: Pmobj_t);
+class procedure TCommonStateBitActions.A_SetNoDamage(AActor: Pmobj_t);
 begin
-  actor.flags2_ex := actor.flags2_ex or MF2_EX_NODAMAGE;
+  AActor.flags2_ex := AActor.flags2_ex or MF2_EX_NODAMAGE;
 end;
 
 //==============================================================================
@@ -4094,9 +4094,9 @@ end;
 // A_UnSetNoDamage
 //
 //==============================================================================
-class procedure TCommonStateBitActions.A_UnSetNoDamage(actor: Pmobj_t);
+class procedure TCommonStateBitActions.A_UnSetNoDamage(AActor: Pmobj_t);
 begin
-  actor.flags2_ex := actor.flags2_ex and not MF2_EX_NODAMAGE;
+  AActor.flags2_ex := AActor.flags2_ex and not MF2_EX_NODAMAGE;
 end;
 
 //==============================================================================
@@ -4104,12 +4104,12 @@ end;
 // A_SetCustomParam
 //
 //==============================================================================
-class procedure TCommonCustomParamActions.A_SetCustomParam(actor: Pmobj_t);
+class procedure TCommonCustomParamActions.A_SetCustomParam(AActor: Pmobj_t);
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 2) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 2) then
     exit;
 
-  TMobjParamRoutines.P_SetMobjCustomParam(actor, actor.state.params.StrVal[0], actor.state.params.IntVal[1]);
+  TMobjParamRoutines.P_SetMobjCustomParam(AActor, AActor.state.params.StrVal[0], AActor.state.params.IntVal[1]);
 end;
 
 //==============================================================================
@@ -4117,20 +4117,20 @@ end;
 // A_AddCustomParam
 //
 //==============================================================================
-class procedure TCommonCustomParamActions.A_AddCustomParam(actor: Pmobj_t);
+class procedure TCommonCustomParamActions.A_AddCustomParam(AActor: Pmobj_t);
 var
-  parm: Pmobjcustomparam_t;
-  sparm: string;
+  LParm: Pmobjcustomparam_t;
+  LSparm: string;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 2) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 2) then
     exit;
 
-  sparm := actor.state.params.StrVal[0];
-  parm := TMobjParamRoutines.P_GetMobjCustomParam(actor, sparm);
-  if parm = nil then
-    TMobjParamRoutines.P_SetMobjCustomParam(actor, sparm, actor.state.params.IntVal[1])
+  LSparm := AActor.state.params.StrVal[0];
+  LParm := TMobjParamRoutines.P_GetMobjCustomParam(AActor, LSparm);
+  if not Assigned(LParm) then
+    TMobjParamRoutines.P_SetMobjCustomParam(AActor, LSparm, AActor.state.params.IntVal[1])
   else
-    TMobjParamRoutines.P_SetMobjCustomParam(actor, sparm, parm.value + actor.state.params.IntVal[1])
+    TMobjParamRoutines.P_SetMobjCustomParam(AActor, LSparm, LParm.value + AActor.state.params.IntVal[1])
 end;
 
 //==============================================================================
@@ -4138,20 +4138,20 @@ end;
 // A_SubtractCustomParam
 //
 //==============================================================================
-class procedure TCommonCustomParamActions.A_SubtractCustomParam(actor: Pmobj_t);
+class procedure TCommonCustomParamActions.A_SubtractCustomParam(AActor: Pmobj_t);
 var
-  parm: Pmobjcustomparam_t;
-  sparm: string;
+  LParm: Pmobjcustomparam_t;
+  LSparm: string;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 2) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 2) then
     exit;
 
-  sparm := actor.state.params.StrVal[0];
-  parm := TMobjParamRoutines.P_GetMobjCustomParam(actor, sparm);
-  if parm <> nil then
-    TMobjParamRoutines.P_SetMobjCustomParam(actor, sparm, parm.value - actor.state.params.IntVal[1])
+  LSparm := AActor.state.params.StrVal[0];
+  LParm := TMobjParamRoutines.P_GetMobjCustomParam(AActor, LSparm);
+  if Assigned(LParm) then
+    TMobjParamRoutines.P_SetMobjCustomParam(AActor, LSparm, LParm.value - AActor.state.params.IntVal[1])
   else
-    TMobjParamRoutines.P_SetMobjCustomParam(actor, sparm, - actor.state.params.IntVal[1])
+    TMobjParamRoutines.P_SetMobjCustomParam(AActor, LSparm, - AActor.state.params.IntVal[1])
 end;
 
 //==============================================================================
@@ -4159,15 +4159,15 @@ end;
 // A_SetTargetCustomParam
 //
 //==============================================================================
-class procedure TCommonCustomParamActions.A_SetTargetCustomParam(actor: Pmobj_t);
+class procedure TCommonCustomParamActions.A_SetTargetCustomParam(AActor: Pmobj_t);
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 2) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 2) then
     exit;
 
-  if actor.target = nil then
+  if not Assigned(AActor.target) then
     exit;
 
-  TMobjParamRoutines.P_SetMobjCustomParam(actor.target, actor.state.params.StrVal[0], actor.state.params.IntVal[1]);
+  TMobjParamRoutines.P_SetMobjCustomParam(AActor.target, AActor.state.params.StrVal[0], AActor.state.params.IntVal[1]);
 end;
 
 //==============================================================================
@@ -4175,23 +4175,23 @@ end;
 // A_AddTargetCustomParam
 //
 //==============================================================================
-class procedure TCommonCustomParamActions.A_AddTargetCustomParam(actor: Pmobj_t);
+class procedure TCommonCustomParamActions.A_AddTargetCustomParam(AActor: Pmobj_t);
 var
-  parm: Pmobjcustomparam_t;
-  sparm: string;
+  LParm: Pmobjcustomparam_t;
+  LSparm: string;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 2) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 2) then
     exit;
 
-  if actor.target = nil then
+  if not Assigned(AActor.target) then
     exit;
 
-  sparm := actor.state.params.StrVal[0];
-  parm := TMobjParamRoutines.P_GetMobjCustomParam(actor.target, sparm);
-  if parm = nil then
-    TMobjParamRoutines.P_SetMobjCustomParam(actor.target, sparm, actor.state.params.IntVal[1])
+  LSparm := AActor.state.params.StrVal[0];
+  LParm := TMobjParamRoutines.P_GetMobjCustomParam(AActor.target, LSparm);
+  if not Assigned(LParm) then
+    TMobjParamRoutines.P_SetMobjCustomParam(AActor.target, LSparm, AActor.state.params.IntVal[1])
   else
-    TMobjParamRoutines.P_SetMobjCustomParam(actor.target, sparm, parm.value + actor.state.params.IntVal[1])
+    TMobjParamRoutines.P_SetMobjCustomParam(AActor.target, LSparm, LParm.value + AActor.state.params.IntVal[1])
 end;
 
 //==============================================================================
@@ -4199,23 +4199,23 @@ end;
 // A_SubtractTargetCustomParam
 //
 //==============================================================================
-class procedure TCommonCustomParamActions.A_SubtractTargetCustomParam(actor: Pmobj_t);
+class procedure TCommonCustomParamActions.A_SubtractTargetCustomParam(AActor: Pmobj_t);
 var
-  parm: Pmobjcustomparam_t;
-  sparm: string;
+  LParm: Pmobjcustomparam_t;
+  LSparm: string;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 2) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 2) then
     exit;
 
-  if actor.target = nil then
+  if not Assigned(AActor.target) then
     exit;
 
-  sparm := actor.state.params.StrVal[0];
-  parm := TMobjParamRoutines.P_GetMobjCustomParam(actor.target, sparm);
-  if parm <> nil then
-    TMobjParamRoutines.P_SetMobjCustomParam(actor.target, sparm, parm.value - actor.state.params.IntVal[1])
+  LSparm := AActor.state.params.StrVal[0];
+  LParm := TMobjParamRoutines.P_GetMobjCustomParam(AActor.target, LSparm);
+  if Assigned(LParm) then
+    TMobjParamRoutines.P_SetMobjCustomParam(AActor.target, LSparm, LParm.value - AActor.state.params.IntVal[1])
   else
-    TMobjParamRoutines.P_SetMobjCustomParam(actor.target, sparm, - actor.state.params.IntVal[1])
+    TMobjParamRoutines.P_SetMobjCustomParam(AActor.target, LSparm, - AActor.state.params.IntVal[1])
 end;
 
 //==============================================================================
@@ -4223,15 +4223,15 @@ end;
 // A_SetMasterCustomParam
 //
 //==============================================================================
-class procedure TCommonCustomParamActions.A_SetMasterCustomParam(actor: Pmobj_t);
+class procedure TCommonCustomParamActions.A_SetMasterCustomParam(AActor: Pmobj_t);
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 2) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 2) then
     exit;
 
-  if actor.master = nil then
+  if not Assigned(AActor.master) then
     exit;
 
-  TMobjParamRoutines.P_SetMobjCustomParam(actor.master, actor.state.params.StrVal[0], actor.state.params.IntVal[1]);
+  TMobjParamRoutines.P_SetMobjCustomParam(AActor.master, AActor.state.params.StrVal[0], AActor.state.params.IntVal[1]);
 end;
 
 //==============================================================================
@@ -4239,23 +4239,23 @@ end;
 // A_AddMasterCustomParam
 //
 //==============================================================================
-class procedure TCommonCustomParamActions.A_AddMasterCustomParam(actor: Pmobj_t);
+class procedure TCommonCustomParamActions.A_AddMasterCustomParam(AActor: Pmobj_t);
 var
-  parm: Pmobjcustomparam_t;
-  sparm: string;
+  LParm: Pmobjcustomparam_t;
+  LSparm: string;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 2) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 2) then
     exit;
 
-  if actor.master = nil then
+  if not Assigned(AActor.master) then
     exit;
 
-  sparm := actor.state.params.StrVal[0];
-  parm := TMobjParamRoutines.P_GetMobjCustomParam(actor.master, sparm);
-  if parm = nil then
-    TMobjParamRoutines.P_SetMobjCustomParam(actor.master, sparm, actor.state.params.IntVal[1])
+  LSparm := AActor.state.params.StrVal[0];
+  LParm := TMobjParamRoutines.P_GetMobjCustomParam(AActor.master, LSparm);
+  if not Assigned(LParm) then
+    TMobjParamRoutines.P_SetMobjCustomParam(AActor.master, LSparm, AActor.state.params.IntVal[1])
   else
-    TMobjParamRoutines.P_SetMobjCustomParam(actor.master, sparm, parm.value + actor.state.params.IntVal[1])
+    TMobjParamRoutines.P_SetMobjCustomParam(AActor.master, LSparm, LParm.value + AActor.state.params.IntVal[1])
 end;
 
 //==============================================================================
@@ -4263,23 +4263,23 @@ end;
 // A_SubtractMasterCustomParam
 //
 //==============================================================================
-class procedure TCommonCustomParamActions.A_SubtractMasterCustomParam(actor: Pmobj_t);
+class procedure TCommonCustomParamActions.A_SubtractMasterCustomParam(AActor: Pmobj_t);
 var
-  parm: Pmobjcustomparam_t;
-  sparm: string;
+  LParm: Pmobjcustomparam_t;
+  LSparm: string;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 2) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 2) then
     exit;
 
-  if actor.master = nil then
+  if not Assigned(AActor.master) then
     exit;
 
-  sparm := actor.state.params.StrVal[0];
-  parm := TMobjParamRoutines.P_GetMobjCustomParam(actor.master, sparm);
-  if parm <> nil then
-    TMobjParamRoutines.P_SetMobjCustomParam(actor.master, sparm, parm.value - actor.state.params.IntVal[1])
+  LSparm := AActor.state.params.StrVal[0];
+  LParm := TMobjParamRoutines.P_GetMobjCustomParam(AActor.master, LSparm);
+  if Assigned(LParm) then
+    TMobjParamRoutines.P_SetMobjCustomParam(AActor.master, LSparm, LParm.value - AActor.state.params.IntVal[1])
   else
-    TMobjParamRoutines.P_SetMobjCustomParam(actor.master, sparm, - actor.state.params.IntVal[1])
+    TMobjParamRoutines.P_SetMobjCustomParam(AActor.master, LSparm, - AActor.state.params.IntVal[1])
 end;
 
 //==============================================================================
@@ -4287,15 +4287,15 @@ end;
 // A_SetTracerCustomParam
 //
 //==============================================================================
-class procedure TCommonCustomParamActions.A_SetTracerCustomParam(actor: Pmobj_t);
+class procedure TCommonCustomParamActions.A_SetTracerCustomParam(AActor: Pmobj_t);
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 2) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 2) then
     exit;
 
-  if actor.tracer = nil then
+  if not Assigned(AActor.tracer) then
     exit;
 
-  TMobjParamRoutines.P_SetMobjCustomParam(actor.tracer, actor.state.params.StrVal[0], actor.state.params.IntVal[1]);
+  TMobjParamRoutines.P_SetMobjCustomParam(AActor.tracer, AActor.state.params.StrVal[0], AActor.state.params.IntVal[1]);
 end;
 
 //==============================================================================
@@ -4303,23 +4303,23 @@ end;
 // A_AddTracerCustomParam
 //
 //==============================================================================
-class procedure TCommonCustomParamActions.A_AddTracerCustomParam(actor: Pmobj_t);
+class procedure TCommonCustomParamActions.A_AddTracerCustomParam(AActor: Pmobj_t);
 var
-  parm: Pmobjcustomparam_t;
-  sparm: string;
+  LParm: Pmobjcustomparam_t;
+  LSparm: string;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 2) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 2) then
     exit;
 
-  if actor.tracer = nil then
+  if not Assigned(AActor.tracer) then
     exit;
 
-  sparm := actor.state.params.StrVal[0];
-  parm := TMobjParamRoutines.P_GetMobjCustomParam(actor.tracer, sparm);
-  if parm = nil then
-    TMobjParamRoutines.P_SetMobjCustomParam(actor.tracer, sparm, actor.state.params.IntVal[1])
+  LSparm := AActor.state.params.StrVal[0];
+  LParm := TMobjParamRoutines.P_GetMobjCustomParam(AActor.tracer, LSparm);
+  if not Assigned(LParm) then
+    TMobjParamRoutines.P_SetMobjCustomParam(AActor.tracer, LSparm, AActor.state.params.IntVal[1])
   else
-    TMobjParamRoutines.P_SetMobjCustomParam(actor.tracer, sparm, parm.value + actor.state.params.IntVal[1])
+    TMobjParamRoutines.P_SetMobjCustomParam(AActor.tracer, LSparm, LParm.value + AActor.state.params.IntVal[1])
 end;
 
 //==============================================================================
@@ -4327,23 +4327,23 @@ end;
 // A_SubtractTracerCustomParam
 //
 //==============================================================================
-class procedure TCommonCustomParamActions.A_SubtractTracerCustomParam(actor: Pmobj_t);
+class procedure TCommonCustomParamActions.A_SubtractTracerCustomParam(AActor: Pmobj_t);
 var
-  parm: Pmobjcustomparam_t;
-  sparm: string;
+  LParm: Pmobjcustomparam_t;
+  LSparm: string;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 2) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 2) then
     exit;
 
-  if actor.tracer = nil then
+  if not Assigned(AActor.tracer) then
     exit;
 
-  sparm := actor.state.params.StrVal[0];
-  parm := TMobjParamRoutines.P_GetMobjCustomParam(actor.tracer, sparm);
-  if parm <> nil then
-    TMobjParamRoutines.P_SetMobjCustomParam(actor.tracer, sparm, parm.value - actor.state.params.IntVal[1])
+  LSparm := AActor.state.params.StrVal[0];
+  LParm := TMobjParamRoutines.P_GetMobjCustomParam(AActor.tracer, LSparm);
+  if Assigned(LParm) then
+    TMobjParamRoutines.P_SetMobjCustomParam(AActor.tracer, LSparm, LParm.value - AActor.state.params.IntVal[1])
   else
-    TMobjParamRoutines.P_SetMobjCustomParam(actor.tracer, sparm, - actor.state.params.IntVal[1])
+    TMobjParamRoutines.P_SetMobjCustomParam(AActor.tracer, LSparm, - AActor.state.params.IntVal[1])
 end;
 
 //==============================================================================
@@ -4353,32 +4353,32 @@ end;
 // A_JumpIf(logical expression, offset to jump when true)
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_JumpIf(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_JumpIf(AActor: Pmobj_t);
 var
-  offset: integer;
-  boolret: boolean;
-  N: TDNumberList;
-  i: integer;
+  LOffset: integer;
+  LBoolret: boolean;
+  LN: TDNumberList;
+  LI: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 2, CSP_AT_LEAST) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 2, CSP_AT_LEAST) then
     exit;
 
-  boolret := actor.state.params.BoolVal[0];
-  if boolret then
+  LBoolret := AActor.state.params.BoolVal[0];
+  if LBoolret then
   begin
-    N := TDNumberList.Create;
-    for i := 1 to actor.state.params.Count - 1 do
+    LN := TDNumberList.Create;
+    for LI := 1 to AActor.state.params.Count - 1 do
     begin
-      offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[i]);
-      N.Add(offset);
+      LOffset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(AActor, AActor.state.params.StrVal[LI]);
+      LN.Add(LOffset);
     end;
-    if N.Count > 0 then
+    if LN.Count > 0 then
     begin
-      offset := N.Numbers[TEngineRandomRoutines.N_Random mod N.Count];
-      if @TInfoRoutines.states[offset] <> actor.state then
-        TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
+      LOffset := LN.Numbers[TEngineRandomRoutines.N_Random mod LN.Count];
+      if @TInfoRoutines.states[LOffset] <> AActor.state then
+        TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LOffset));
     end;
-    N.Free;
+    LN.Free;
   end;
 end;
 
@@ -4389,18 +4389,18 @@ end;
 // A_JumpIfCustomParam(customparam, value of customparam, offset)
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_JumpIfCustomParam(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_JumpIfCustomParam(AActor: Pmobj_t);
 var
-  offset: integer;
+  LOffset: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  if TMobjParamRoutines.P_GetMobjCustomParamValue(actor, actor.state.params.StrVal[0]) = actor.state.params.IntVal[1] then
+  if TMobjParamRoutines.P_GetMobjCustomParamValue(AActor, AActor.state.params.StrVal[0]) = AActor.state.params.IntVal[1] then
   begin
-    offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
-    if @TInfoRoutines.states[offset] <> actor.state then
-      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
+    LOffset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(AActor, AActor.state.params.StrVal[2]);
+    if @TInfoRoutines.states[LOffset] <> AActor.state then
+      TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LOffset));
   end;
 end;
 
@@ -4411,18 +4411,18 @@ end;
 // A_JumpIfCustomParamLess(customparam, value of customparam, offset)
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_JumpIfCustomParamLess(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_JumpIfCustomParamLess(AActor: Pmobj_t);
 var
-  offset: integer;
+  LOffset: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  if TMobjParamRoutines.P_GetMobjCustomParamValue(actor, actor.state.params.StrVal[0]) < actor.state.params.IntVal[1] then
+  if TMobjParamRoutines.P_GetMobjCustomParamValue(AActor, AActor.state.params.StrVal[0]) < AActor.state.params.IntVal[1] then
   begin
-    offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
-    if @TInfoRoutines.states[offset] <> actor.state then
-      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
+    LOffset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(AActor, AActor.state.params.StrVal[2]);
+    if @TInfoRoutines.states[LOffset] <> AActor.state then
+      TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LOffset));
   end;
 end;
 
@@ -4433,18 +4433,18 @@ end;
 // A_JumpIfCustomParamGreater(customparam, value of customparam, offset)
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_JumpIfCustomParamGreater(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_JumpIfCustomParamGreater(AActor: Pmobj_t);
 var
-  offset: integer;
+  LOffset: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  if TMobjParamRoutines.P_GetMobjCustomParamValue(actor, actor.state.params.StrVal[0]) > actor.state.params.IntVal[1] then
+  if TMobjParamRoutines.P_GetMobjCustomParamValue(AActor, AActor.state.params.StrVal[0]) > AActor.state.params.IntVal[1] then
   begin
-    offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
-    if @TInfoRoutines.states[offset] <> actor.state then
-      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
+    LOffset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(AActor, AActor.state.params.StrVal[2]);
+    if @TInfoRoutines.states[LOffset] <> AActor.state then
+      TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LOffset));
   end;
 end;
 
@@ -4455,21 +4455,21 @@ end;
 // A_JumpIfTargetCustomParam(customparam, value of customparam, offset)
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_JumpIfTargetCustomParam(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_JumpIfTargetCustomParam(AActor: Pmobj_t);
 var
-  offset: integer;
+  LOffset: integer;
 begin
-  if actor.target = nil then
+  if not Assigned(AActor.target) then
     exit;
 
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  if TMobjParamRoutines.P_GetMobjCustomParamValue(actor.target, actor.state.params.StrVal[0]) = actor.state.params.IntVal[1] then
+  if TMobjParamRoutines.P_GetMobjCustomParamValue(AActor.target, AActor.state.params.StrVal[0]) = AActor.state.params.IntVal[1] then
   begin
-    offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
-    if @TInfoRoutines.states[offset] <> actor.state then
-      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
+    LOffset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(AActor, AActor.state.params.StrVal[2]);
+    if @TInfoRoutines.states[LOffset] <> AActor.state then
+      TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LOffset));
   end;
 end;
 
@@ -4480,21 +4480,21 @@ end;
 // A_JumpIfTargetCustomParamLess(customparam, value of customparam, offset)
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_JumpIfTargetCustomParamLess(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_JumpIfTargetCustomParamLess(AActor: Pmobj_t);
 var
-  offset: integer;
+  LOffset: integer;
 begin
-  if actor.target = nil then
+  if not Assigned(AActor.target) then
     exit;
 
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  if TMobjParamRoutines.P_GetMobjCustomParamValue(actor.target, actor.state.params.StrVal[0]) < actor.state.params.IntVal[1] then
+  if TMobjParamRoutines.P_GetMobjCustomParamValue(AActor.target, AActor.state.params.StrVal[0]) < AActor.state.params.IntVal[1] then
   begin
-    offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
-    if @TInfoRoutines.states[offset] <> actor.state then
-      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
+    LOffset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(AActor, AActor.state.params.StrVal[2]);
+    if @TInfoRoutines.states[LOffset] <> AActor.state then
+      TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LOffset));
   end;
 end;
 
@@ -4505,21 +4505,21 @@ end;
 // A_JumpIfTargetCustomParamGreater(customparam, value of customparam, offset)
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_JumpIfTargetCustomParamGreater(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_JumpIfTargetCustomParamGreater(AActor: Pmobj_t);
 var
-  offset: integer;
+  LOffset: integer;
 begin
-  if actor.target = nil then
+  if not Assigned(AActor.target) then
     exit;
 
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  if TMobjParamRoutines.P_GetMobjCustomParamValue(actor.target, actor.state.params.StrVal[0]) > actor.state.params.IntVal[1] then
+  if TMobjParamRoutines.P_GetMobjCustomParamValue(AActor.target, AActor.state.params.StrVal[0]) > AActor.state.params.IntVal[1] then
   begin
-    offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
-    if @TInfoRoutines.states[offset] <> actor.state then
-      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
+    LOffset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(AActor, AActor.state.params.StrVal[2]);
+    if @TInfoRoutines.states[LOffset] <> AActor.state then
+      TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LOffset));
   end;
 end;
 
@@ -4530,21 +4530,21 @@ end;
 // A_JumpIfMasterCustomParam(customparam, value of customparam, offset)
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_JumpIfMasterCustomParam(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_JumpIfMasterCustomParam(AActor: Pmobj_t);
 var
-  offset: integer;
+  LOffset: integer;
 begin
-  if actor.master = nil then
+  if not Assigned(AActor.master) then
     exit;
 
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  if TMobjParamRoutines.P_GetMobjCustomParamValue(actor.master, actor.state.params.StrVal[0]) = actor.state.params.IntVal[1] then
+  if TMobjParamRoutines.P_GetMobjCustomParamValue(AActor.master, AActor.state.params.StrVal[0]) = AActor.state.params.IntVal[1] then
   begin
-    offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
-    if @TInfoRoutines.states[offset] <> actor.state then
-      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
+    LOffset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(AActor, AActor.state.params.StrVal[2]);
+    if @TInfoRoutines.states[LOffset] <> AActor.state then
+      TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LOffset));
   end;
 end;
 
@@ -4555,21 +4555,21 @@ end;
 // A_JumpIfMasterCustomParamLess(customparam, value of customparam, offset)
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_JumpIfMasterCustomParamLess(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_JumpIfMasterCustomParamLess(AActor: Pmobj_t);
 var
-  offset: integer;
+  LOffset: integer;
 begin
-  if actor.master = nil then
+  if not Assigned(AActor.master) then
     exit;
 
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  if TMobjParamRoutines.P_GetMobjCustomParamValue(actor.master, actor.state.params.StrVal[0]) < actor.state.params.IntVal[1] then
+  if TMobjParamRoutines.P_GetMobjCustomParamValue(AActor.master, AActor.state.params.StrVal[0]) < AActor.state.params.IntVal[1] then
   begin
-    offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
-    if @TInfoRoutines.states[offset] <> actor.state then
-      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
+    LOffset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(AActor, AActor.state.params.StrVal[2]);
+    if @TInfoRoutines.states[LOffset] <> AActor.state then
+      TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LOffset));
   end;
 end;
 
@@ -4580,21 +4580,21 @@ end;
 // A_JumpIfMasterCustomParamGreater(customparam, value of customparam, offset)
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_JumpIfMasterCustomParamGreater(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_JumpIfMasterCustomParamGreater(AActor: Pmobj_t);
 var
-  offset: integer;
+  LOffset: integer;
 begin
-  if actor.master = nil then
+  if not Assigned(AActor.master) then
     exit;
 
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  if TMobjParamRoutines.P_GetMobjCustomParamValue(actor.master, actor.state.params.StrVal[0]) > actor.state.params.IntVal[1] then
+  if TMobjParamRoutines.P_GetMobjCustomParamValue(AActor.master, AActor.state.params.StrVal[0]) > AActor.state.params.IntVal[1] then
   begin
-    offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
-    if @TInfoRoutines.states[offset] <> actor.state then
-      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
+    LOffset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(AActor, AActor.state.params.StrVal[2]);
+    if @TInfoRoutines.states[LOffset] <> AActor.state then
+      TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LOffset));
   end;
 end;
 
@@ -4605,21 +4605,21 @@ end;
 // A_JumpIfTracerCustomParam(customparam, value of customparam, offset)
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_JumpIfTracerCustomParam(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_JumpIfTracerCustomParam(AActor: Pmobj_t);
 var
-  offset: integer;
+  LOffset: integer;
 begin
-  if actor.tracer = nil then
+  if not Assigned(AActor.tracer) then
     exit;
 
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  if TMobjParamRoutines.P_GetMobjCustomParamValue(actor.tracer, actor.state.params.StrVal[0]) = actor.state.params.IntVal[1] then
+  if TMobjParamRoutines.P_GetMobjCustomParamValue(AActor.tracer, AActor.state.params.StrVal[0]) = AActor.state.params.IntVal[1] then
   begin
-    offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
-    if @TInfoRoutines.states[offset] <> actor.state then
-      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
+    LOffset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(AActor, AActor.state.params.StrVal[2]);
+    if @TInfoRoutines.states[LOffset] <> AActor.state then
+      TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LOffset));
   end;
 end;
 
@@ -4630,21 +4630,21 @@ end;
 // A_JumpIfTracerCustomParamLess(customparam, value of customparam, offset)
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_JumpIfTracerCustomParamLess(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_JumpIfTracerCustomParamLess(AActor: Pmobj_t);
 var
-  offset: integer;
+  LOffset: integer;
 begin
-  if actor.tracer = nil then
+  if not Assigned(AActor.tracer) then
     exit;
 
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  if TMobjParamRoutines.P_GetMobjCustomParamValue(actor.tracer, actor.state.params.StrVal[0]) < actor.state.params.IntVal[1] then
+  if TMobjParamRoutines.P_GetMobjCustomParamValue(AActor.tracer, AActor.state.params.StrVal[0]) < AActor.state.params.IntVal[1] then
   begin
-    offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
-    if @TInfoRoutines.states[offset] <> actor.state then
-      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
+    LOffset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(AActor, AActor.state.params.StrVal[2]);
+    if @TInfoRoutines.states[LOffset] <> AActor.state then
+      TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LOffset));
   end;
 end;
 
@@ -4655,21 +4655,21 @@ end;
 // A_JumpIfTracerCustomParamGreater(customparam, value of customparam, offset)
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_JumpIfTracerCustomParamGreater(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_JumpIfTracerCustomParamGreater(AActor: Pmobj_t);
 var
-  offset: integer;
+  LOffset: integer;
 begin
-  if actor.tracer = nil then
+  if not Assigned(AActor.tracer) then
     exit;
 
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  if TMobjParamRoutines.P_GetMobjCustomParamValue(actor.tracer, actor.state.params.StrVal[0]) > actor.state.params.IntVal[1] then
+  if TMobjParamRoutines.P_GetMobjCustomParamValue(AActor.tracer, AActor.state.params.StrVal[0]) > AActor.state.params.IntVal[1] then
   begin
-    offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
-    if @TInfoRoutines.states[offset] <> actor.state then
-      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
+    LOffset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(AActor, AActor.state.params.StrVal[2]);
+    if @TInfoRoutines.states[LOffset] <> AActor.state then
+      TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LOffset));
   end;
 end;
 
@@ -4678,21 +4678,21 @@ end;
 // A_JumpIfMapStringEqual
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_JumpIfMapStringEqual(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_JumpIfMapStringEqual(AActor: Pmobj_t);
 var
-  offset: integer;
+  LOffset: integer;
 begin
-  if actor.target = nil then
+  if not Assigned(AActor.target) then
     exit;
 
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  if TScriptGlobalImports.mapvars.StrVal[actor.state.params.StrVal[0]] = actor.state.params.StrVal[1] then
+  if TScriptGlobalImports.mapvars.StrVal[AActor.state.params.StrVal[0]] = AActor.state.params.StrVal[1] then
   begin
-    offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
-    if @TInfoRoutines.states[offset] <> actor.state then
-      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
+    LOffset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(AActor, AActor.state.params.StrVal[2]);
+    if @TInfoRoutines.states[LOffset] <> AActor.state then
+      TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LOffset));
   end;
 end;
 
@@ -4701,18 +4701,18 @@ end;
 // A_JumpIfMapStringLess
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_JumpIfMapStringLess(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_JumpIfMapStringLess(AActor: Pmobj_t);
 var
-  offset: integer;
+  LOffset: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  if TScriptGlobalImports.mapvars.StrVal[actor.state.params.StrVal[0]] < actor.state.params.StrVal[1] then
+  if TScriptGlobalImports.mapvars.StrVal[AActor.state.params.StrVal[0]] < AActor.state.params.StrVal[1] then
   begin
-    offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
-    if @TInfoRoutines.states[offset] <> actor.state then
-      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
+    LOffset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(AActor, AActor.state.params.StrVal[2]);
+    if @TInfoRoutines.states[LOffset] <> AActor.state then
+      TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LOffset));
   end;
 end;
 
@@ -4721,18 +4721,18 @@ end;
 // A_JumpIfMapStringGreater
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_JumpIfMapStringGreater(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_JumpIfMapStringGreater(AActor: Pmobj_t);
 var
-  offset: integer;
+  LOffset: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  if TScriptGlobalImports.mapvars.StrVal[actor.state.params.StrVal[0]] > actor.state.params.StrVal[1] then
+  if TScriptGlobalImports.mapvars.StrVal[AActor.state.params.StrVal[0]] > AActor.state.params.StrVal[1] then
   begin
-    offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
-    if @TInfoRoutines.states[offset] <> actor.state then
-      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
+    LOffset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(AActor, AActor.state.params.StrVal[2]);
+    if @TInfoRoutines.states[LOffset] <> AActor.state then
+      TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LOffset));
   end;
 end;
 
@@ -4741,18 +4741,18 @@ end;
 // A_JumpIfMapIntegerEqual
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_JumpIfMapIntegerEqual(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_JumpIfMapIntegerEqual(AActor: Pmobj_t);
 var
-  offset: integer;
+  LOffset: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  if TScriptGlobalImports.mapvars.IntVal[actor.state.params.StrVal[0]] = actor.state.params.IntVal[1] then
+  if TScriptGlobalImports.mapvars.IntVal[AActor.state.params.StrVal[0]] = AActor.state.params.IntVal[1] then
   begin
-    offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
-    if @TInfoRoutines.states[offset] <> actor.state then
-      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
+    LOffset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(AActor, AActor.state.params.StrVal[2]);
+    if @TInfoRoutines.states[LOffset] <> AActor.state then
+      TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LOffset));
   end;
 end;
 
@@ -4761,18 +4761,18 @@ end;
 // A_JumpIfMapIntegerLess
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_JumpIfMapIntegerLess(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_JumpIfMapIntegerLess(AActor: Pmobj_t);
 var
-  offset: integer;
+  LOffset: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  if TScriptGlobalImports.mapvars.IntVal[actor.state.params.StrVal[0]] < actor.state.params.IntVal[1] then
+  if TScriptGlobalImports.mapvars.IntVal[AActor.state.params.StrVal[0]] < AActor.state.params.IntVal[1] then
   begin
-    offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
-    if @TInfoRoutines.states[offset] <> actor.state then
-      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
+    LOffset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(AActor, AActor.state.params.StrVal[2]);
+    if @TInfoRoutines.states[LOffset] <> AActor.state then
+      TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LOffset));
   end;
 end;
 
@@ -4781,18 +4781,18 @@ end;
 // A_JumpIfMapIntegerGreater
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_JumpIfMapIntegerGreater(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_JumpIfMapIntegerGreater(AActor: Pmobj_t);
 var
-  offset: integer;
+  LOffset: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  if TScriptGlobalImports.mapvars.IntVal[actor.state.params.StrVal[0]] > actor.state.params.IntVal[1] then
+  if TScriptGlobalImports.mapvars.IntVal[AActor.state.params.StrVal[0]] > AActor.state.params.IntVal[1] then
   begin
-    offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
-    if @TInfoRoutines.states[offset] <> actor.state then
-      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
+    LOffset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(AActor, AActor.state.params.StrVal[2]);
+    if @TInfoRoutines.states[LOffset] <> AActor.state then
+      TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LOffset));
   end;
 end;
 
@@ -4801,18 +4801,18 @@ end;
 // A_JumpIfMapFloatEqual
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_JumpIfMapFloatEqual(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_JumpIfMapFloatEqual(AActor: Pmobj_t);
 var
-  offset: integer;
+  LOffset: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  if TScriptGlobalImports.mapvars.FloatVal[actor.state.params.StrVal[0]] = actor.state.params.FloatVal[1] then
+  if TScriptGlobalImports.mapvars.FloatVal[AActor.state.params.StrVal[0]] = AActor.state.params.FloatVal[1] then
   begin
-    offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
-    if @TInfoRoutines.states[offset] <> actor.state then
-      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
+    LOffset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(AActor, AActor.state.params.StrVal[2]);
+    if @TInfoRoutines.states[LOffset] <> AActor.state then
+      TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LOffset));
   end;
 end;
 
@@ -4821,18 +4821,18 @@ end;
 // A_JumpIfMapFloatLess
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_JumpIfMapFloatLess(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_JumpIfMapFloatLess(AActor: Pmobj_t);
 var
-  offset: integer;
+  LOffset: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  if TScriptGlobalImports.mapvars.FloatVal[actor.state.params.StrVal[0]] < actor.state.params.FloatVal[1] then
+  if TScriptGlobalImports.mapvars.FloatVal[AActor.state.params.StrVal[0]] < AActor.state.params.FloatVal[1] then
   begin
-    offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
-    if @TInfoRoutines.states[offset] <> actor.state then
-      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
+    LOffset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(AActor, AActor.state.params.StrVal[2]);
+    if @TInfoRoutines.states[LOffset] <> AActor.state then
+      TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LOffset));
   end;
 end;
 
@@ -4841,18 +4841,18 @@ end;
 // A_JumpIfMapFloatGreater
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_JumpIfMapFloatGreater(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_JumpIfMapFloatGreater(AActor: Pmobj_t);
 var
-  offset: integer;
+  LOffset: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  if TScriptGlobalImports.mapvars.FloatVal[actor.state.params.StrVal[0]] > actor.state.params.FloatVal[1] then
+  if TScriptGlobalImports.mapvars.FloatVal[AActor.state.params.StrVal[0]] > AActor.state.params.FloatVal[1] then
   begin
-    offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
-    if @TInfoRoutines.states[offset] <> actor.state then
-      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
+    LOffset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(AActor, AActor.state.params.StrVal[2]);
+    if @TInfoRoutines.states[LOffset] <> AActor.state then
+      TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LOffset));
   end;
 end;
 
@@ -4861,18 +4861,18 @@ end;
 // A_JumpIfWorldStringEqual
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_JumpIfWorldStringEqual(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_JumpIfWorldStringEqual(AActor: Pmobj_t);
 var
-  offset: integer;
+  LOffset: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  if TScriptGlobalImports.worldvars.StrVal[actor.state.params.StrVal[0]] = actor.state.params.StrVal[1] then
+  if TScriptGlobalImports.worldvars.StrVal[AActor.state.params.StrVal[0]] = AActor.state.params.StrVal[1] then
   begin
-    offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
-    if @TInfoRoutines.states[offset] <> actor.state then
-      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
+    LOffset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(AActor, AActor.state.params.StrVal[2]);
+    if @TInfoRoutines.states[LOffset] <> AActor.state then
+      TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LOffset));
   end;
 end;
 
@@ -4881,18 +4881,18 @@ end;
 // A_JumpIfWorldStringLess
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_JumpIfWorldStringLess(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_JumpIfWorldStringLess(AActor: Pmobj_t);
 var
-  offset: integer;
+  LOffset: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  if TScriptGlobalImports.worldvars.StrVal[actor.state.params.StrVal[0]] < actor.state.params.StrVal[1] then
+  if TScriptGlobalImports.worldvars.StrVal[AActor.state.params.StrVal[0]] < AActor.state.params.StrVal[1] then
   begin
-    offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
-    if @TInfoRoutines.states[offset] <> actor.state then
-      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
+    LOffset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(AActor, AActor.state.params.StrVal[2]);
+    if @TInfoRoutines.states[LOffset] <> AActor.state then
+      TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LOffset));
   end;
 end;
 
@@ -4901,18 +4901,18 @@ end;
 // A_JumpIfWorldStringGreater
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_JumpIfWorldStringGreater(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_JumpIfWorldStringGreater(AActor: Pmobj_t);
 var
-  offset: integer;
+  LOffset: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  if TScriptGlobalImports.worldvars.StrVal[actor.state.params.StrVal[0]] > actor.state.params.StrVal[1] then
+  if TScriptGlobalImports.worldvars.StrVal[AActor.state.params.StrVal[0]] > AActor.state.params.StrVal[1] then
   begin
-    offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
-    if @TInfoRoutines.states[offset] <> actor.state then
-      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
+    LOffset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(AActor, AActor.state.params.StrVal[2]);
+    if @TInfoRoutines.states[LOffset] <> AActor.state then
+      TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LOffset));
   end;
 end;
 
@@ -4921,18 +4921,18 @@ end;
 // A_JumpIfWorldIntegerEqual
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_JumpIfWorldIntegerEqual(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_JumpIfWorldIntegerEqual(AActor: Pmobj_t);
 var
-  offset: integer;
+  LOffset: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  if TScriptGlobalImports.worldvars.IntVal[actor.state.params.StrVal[0]] = actor.state.params.IntVal[1] then
+  if TScriptGlobalImports.worldvars.IntVal[AActor.state.params.StrVal[0]] = AActor.state.params.IntVal[1] then
   begin
-    offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
-    if @TInfoRoutines.states[offset] <> actor.state then
-      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
+    LOffset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(AActor, AActor.state.params.StrVal[2]);
+    if @TInfoRoutines.states[LOffset] <> AActor.state then
+      TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LOffset));
   end;
 end;
 
@@ -4941,18 +4941,18 @@ end;
 // A_JumpIfWorldIntegerLess
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_JumpIfWorldIntegerLess(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_JumpIfWorldIntegerLess(AActor: Pmobj_t);
 var
-  offset: integer;
+  LOffset: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  if TScriptGlobalImports.worldvars.IntVal[actor.state.params.StrVal[0]] < actor.state.params.IntVal[1] then
+  if TScriptGlobalImports.worldvars.IntVal[AActor.state.params.StrVal[0]] < AActor.state.params.IntVal[1] then
   begin
-    offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
-    if @TInfoRoutines.states[offset] <> actor.state then
-      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
+    LOffset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(AActor, AActor.state.params.StrVal[2]);
+    if @TInfoRoutines.states[LOffset] <> AActor.state then
+      TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LOffset));
   end;
 end;
 
@@ -4961,18 +4961,18 @@ end;
 // A_JumpIfWorldIntegerGreater
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_JumpIfWorldIntegerGreater(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_JumpIfWorldIntegerGreater(AActor: Pmobj_t);
 var
-  offset: integer;
+  LOffset: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  if TScriptGlobalImports.worldvars.IntVal[actor.state.params.StrVal[0]] > actor.state.params.IntVal[1] then
+  if TScriptGlobalImports.worldvars.IntVal[AActor.state.params.StrVal[0]] > AActor.state.params.IntVal[1] then
   begin
-    offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
-    if @TInfoRoutines.states[offset] <> actor.state then
-      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
+    LOffset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(AActor, AActor.state.params.StrVal[2]);
+    if @TInfoRoutines.states[LOffset] <> AActor.state then
+      TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LOffset));
   end;
 end;
 
@@ -4981,18 +4981,18 @@ end;
 // A_JumpIfWorldFloatEqual
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_JumpIfWorldFloatEqual(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_JumpIfWorldFloatEqual(AActor: Pmobj_t);
 var
-  offset: integer;
+  LOffset: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  if TScriptGlobalImports.worldvars.FloatVal[actor.state.params.StrVal[0]] = actor.state.params.FloatVal[1] then
+  if TScriptGlobalImports.worldvars.FloatVal[AActor.state.params.StrVal[0]] = AActor.state.params.FloatVal[1] then
   begin
-    offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
-    if @TInfoRoutines.states[offset] <> actor.state then
-      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
+    LOffset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(AActor, AActor.state.params.StrVal[2]);
+    if @TInfoRoutines.states[LOffset] <> AActor.state then
+      TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LOffset));
   end;
 end;
 
@@ -5001,18 +5001,18 @@ end;
 // A_JumpIfWorldFloatLess
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_JumpIfWorldFloatLess(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_JumpIfWorldFloatLess(AActor: Pmobj_t);
 var
-  offset: integer;
+  LOffset: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  if TScriptGlobalImports.worldvars.FloatVal[actor.state.params.StrVal[0]] < actor.state.params.FloatVal[1] then
+  if TScriptGlobalImports.worldvars.FloatVal[AActor.state.params.StrVal[0]] < AActor.state.params.FloatVal[1] then
   begin
-    offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
-    if @TInfoRoutines.states[offset] <> actor.state then
-      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
+    LOffset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(AActor, AActor.state.params.StrVal[2]);
+    if @TInfoRoutines.states[LOffset] <> AActor.state then
+      TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LOffset));
   end;
 end;
 
@@ -5021,18 +5021,18 @@ end;
 // A_JumpIfWorldFloatGreater
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_JumpIfWorldFloatGreater(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_JumpIfWorldFloatGreater(AActor: Pmobj_t);
 var
-  offset: integer;
+  LOffset: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  if TScriptGlobalImports.worldvars.FloatVal[actor.state.params.StrVal[0]] > actor.state.params.FloatVal[1] then
+  if TScriptGlobalImports.worldvars.FloatVal[AActor.state.params.StrVal[0]] > AActor.state.params.FloatVal[1] then
   begin
-    offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
-    if @TInfoRoutines.states[offset] <> actor.state then
-      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
+    LOffset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(AActor, AActor.state.params.StrVal[2]);
+    if @TInfoRoutines.states[LOffset] <> AActor.state then
+      TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LOffset));
   end;
 end;
 
@@ -5043,24 +5043,24 @@ end;
 // A_GoToIfCustomParam(customparam, value of customparam, newstate)
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_GoToIfCustomParam(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_GoToIfCustomParam(AActor: Pmobj_t);
 var
-  newstate: integer;
+  LNewstate: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  if TMobjParamRoutines.P_GetMobjCustomParamValue(actor, actor.state.params.StrVal[0]) = actor.state.params.IntVal[1] then
+  if TMobjParamRoutines.P_GetMobjCustomParamValue(AActor, AActor.state.params.StrVal[0]) = AActor.state.params.IntVal[1] then
   begin
-    if not actor.state.params.IsComputed[2] then
+    if not AActor.state.params.IsComputed[2] then
     begin
-      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[2]);
-      actor.state.params.IntVal[2] := newstate;
+      LNewstate := TStateNamesRoutines.P_GetStateFromName(AActor, AActor.state.params.StrVal[2]);
+      AActor.state.params.IntVal[2] := LNewstate;
     end
     else
-      newstate := actor.state.params.IntVal[2];
+      LNewstate := AActor.state.params.IntVal[2];
 
-    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LNewstate));
   end;
 end;
 
@@ -5071,24 +5071,24 @@ end;
 // A_GoToIfCustomParamLess(customparam, value of customparam, newstate)
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_GoToIfCustomParamLess(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_GoToIfCustomParamLess(AActor: Pmobj_t);
 var
-  newstate: integer;
+  LNewstate: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  if TMobjParamRoutines.P_GetMobjCustomParamValue(actor, actor.state.params.StrVal[0]) < actor.state.params.IntVal[1] then
+  if TMobjParamRoutines.P_GetMobjCustomParamValue(AActor, AActor.state.params.StrVal[0]) < AActor.state.params.IntVal[1] then
   begin
-    if not actor.state.params.IsComputed[2] then
+    if not AActor.state.params.IsComputed[2] then
     begin
-      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[2]);
-      actor.state.params.IntVal[2] := newstate;
+      LNewstate := TStateNamesRoutines.P_GetStateFromName(AActor, AActor.state.params.StrVal[2]);
+      AActor.state.params.IntVal[2] := LNewstate;
     end
     else
-      newstate := actor.state.params.IntVal[2];
+      LNewstate := AActor.state.params.IntVal[2];
 
-    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LNewstate));
   end;
 end;
 
@@ -5099,24 +5099,24 @@ end;
 // A_GoToIfCustomParamGreater(customparam, value of customparam, newstate)
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_GoToIfCustomParamGreater(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_GoToIfCustomParamGreater(AActor: Pmobj_t);
 var
-  newstate: integer;
+  LNewstate: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  if TMobjParamRoutines.P_GetMobjCustomParamValue(actor, actor.state.params.StrVal[0]) > actor.state.params.IntVal[1] then
+  if TMobjParamRoutines.P_GetMobjCustomParamValue(AActor, AActor.state.params.StrVal[0]) > AActor.state.params.IntVal[1] then
   begin
-    if not actor.state.params.IsComputed[2] then
+    if not AActor.state.params.IsComputed[2] then
     begin
-      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[2]);
-      actor.state.params.IntVal[2] := newstate;
+      LNewstate := TStateNamesRoutines.P_GetStateFromName(AActor, AActor.state.params.StrVal[2]);
+      AActor.state.params.IntVal[2] := LNewstate;
     end
     else
-      newstate := actor.state.params.IntVal[2];
+      LNewstate := AActor.state.params.IntVal[2];
 
-    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LNewstate));
   end;
 end;
 
@@ -5127,27 +5127,27 @@ end;
 // A_GoToIfTargetCustomParam(customparam, value of customparam, newstate)
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_GoToIfTargetCustomParam(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_GoToIfTargetCustomParam(AActor: Pmobj_t);
 var
-  newstate: integer;
+  LNewstate: integer;
 begin
-  if actor.target = nil then
+  if not Assigned(AActor.target) then
     exit;
 
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  if TMobjParamRoutines.P_GetMobjCustomParamValue(actor.target, actor.state.params.StrVal[0]) = actor.state.params.IntVal[1] then
+  if TMobjParamRoutines.P_GetMobjCustomParamValue(AActor.target, AActor.state.params.StrVal[0]) = AActor.state.params.IntVal[1] then
   begin
-    if not actor.state.params.IsComputed[2] then
+    if not AActor.state.params.IsComputed[2] then
     begin
-      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[2]);
-      actor.state.params.IntVal[2] := newstate;
+      LNewstate := TStateNamesRoutines.P_GetStateFromName(AActor, AActor.state.params.StrVal[2]);
+      AActor.state.params.IntVal[2] := LNewstate;
     end
     else
-      newstate := actor.state.params.IntVal[2];
+      LNewstate := AActor.state.params.IntVal[2];
 
-    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LNewstate));
   end;
 end;
 
@@ -5158,27 +5158,27 @@ end;
 // A_GoToIfTargetCustomParamLess(customparam, value of customparam, newstate)
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_GoToIfTargetCustomParamLess(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_GoToIfTargetCustomParamLess(AActor: Pmobj_t);
 var
-  newstate: integer;
+  LNewstate: integer;
 begin
-  if actor.target = nil then
+  if not Assigned(AActor.target) then
     exit;
 
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  if TMobjParamRoutines.P_GetMobjCustomParamValue(actor.target, actor.state.params.StrVal[0]) < actor.state.params.IntVal[1] then
+  if TMobjParamRoutines.P_GetMobjCustomParamValue(AActor.target, AActor.state.params.StrVal[0]) < AActor.state.params.IntVal[1] then
   begin
-    if not actor.state.params.IsComputed[2] then
+    if not AActor.state.params.IsComputed[2] then
     begin
-      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[2]);
-      actor.state.params.IntVal[2] := newstate;
+      LNewstate := TStateNamesRoutines.P_GetStateFromName(AActor, AActor.state.params.StrVal[2]);
+      AActor.state.params.IntVal[2] := LNewstate;
     end
     else
-      newstate := actor.state.params.IntVal[2];
+      LNewstate := AActor.state.params.IntVal[2];
 
-    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LNewstate));
   end;
 end;
 
@@ -5189,27 +5189,27 @@ end;
 // A_GoToIfTargetCustomParamGreater(customparam, value of customparam, newstate)
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_GoToIfTargetCustomParamGreater(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_GoToIfTargetCustomParamGreater(AActor: Pmobj_t);
 var
-  newstate: integer;
+  LNewstate: integer;
 begin
-  if actor.target = nil then
+  if not Assigned(AActor.target) then
     exit;
 
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  if TMobjParamRoutines.P_GetMobjCustomParamValue(actor.target, actor.state.params.StrVal[0]) > actor.state.params.IntVal[1] then
+  if TMobjParamRoutines.P_GetMobjCustomParamValue(AActor.target, AActor.state.params.StrVal[0]) > AActor.state.params.IntVal[1] then
   begin
-    if not actor.state.params.IsComputed[2] then
+    if not AActor.state.params.IsComputed[2] then
     begin
-      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[2]);
-      actor.state.params.IntVal[2] := newstate;
+      LNewstate := TStateNamesRoutines.P_GetStateFromName(AActor, AActor.state.params.StrVal[2]);
+      AActor.state.params.IntVal[2] := LNewstate;
     end
     else
-      newstate := actor.state.params.IntVal[2];
+      LNewstate := AActor.state.params.IntVal[2];
 
-    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LNewstate));
   end;
 end;
 
@@ -5220,27 +5220,27 @@ end;
 // A_GoToIfMasterCustomParam(customparam, value of customparam, newstate)
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_GoToIfMasterCustomParam(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_GoToIfMasterCustomParam(AActor: Pmobj_t);
 var
-  newstate: integer;
+  LNewstate: integer;
 begin
-  if actor.master = nil then
+  if not Assigned(AActor.master) then
     exit;
 
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  if TMobjParamRoutines.P_GetMobjCustomParamValue(actor.master, actor.state.params.StrVal[0]) = actor.state.params.IntVal[1] then
+  if TMobjParamRoutines.P_GetMobjCustomParamValue(AActor.master, AActor.state.params.StrVal[0]) = AActor.state.params.IntVal[1] then
   begin
-    if not actor.state.params.IsComputed[2] then
+    if not AActor.state.params.IsComputed[2] then
     begin
-      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[2]);
-      actor.state.params.IntVal[2] := newstate;
+      LNewstate := TStateNamesRoutines.P_GetStateFromName(AActor, AActor.state.params.StrVal[2]);
+      AActor.state.params.IntVal[2] := LNewstate;
     end
     else
-      newstate := actor.state.params.IntVal[2];
+      LNewstate := AActor.state.params.IntVal[2];
 
-    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LNewstate));
   end;
 end;
 
@@ -5251,27 +5251,27 @@ end;
 // A_GoToIfMasterCustomParamLess(customparam, value of customparam, newstate)
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_GoToIfMasterCustomParamLess(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_GoToIfMasterCustomParamLess(AActor: Pmobj_t);
 var
-  newstate: integer;
+  LNewstate: integer;
 begin
-  if actor.master = nil then
+  if not Assigned(AActor.master) then
     exit;
 
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  if TMobjParamRoutines.P_GetMobjCustomParamValue(actor.master, actor.state.params.StrVal[0]) < actor.state.params.IntVal[1] then
+  if TMobjParamRoutines.P_GetMobjCustomParamValue(AActor.master, AActor.state.params.StrVal[0]) < AActor.state.params.IntVal[1] then
   begin
-    if not actor.state.params.IsComputed[2] then
+    if not AActor.state.params.IsComputed[2] then
     begin
-      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[2]);
-      actor.state.params.IntVal[2] := newstate;
+      LNewstate := TStateNamesRoutines.P_GetStateFromName(AActor, AActor.state.params.StrVal[2]);
+      AActor.state.params.IntVal[2] := LNewstate;
     end
     else
-      newstate := actor.state.params.IntVal[2];
+      LNewstate := AActor.state.params.IntVal[2];
 
-    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LNewstate));
   end;
 end;
 
@@ -5282,27 +5282,27 @@ end;
 // A_GoToIfMasterCustomParamGreater(customparam, value of customparam, newstate)
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_GoToIfMasterCustomParamGreater(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_GoToIfMasterCustomParamGreater(AActor: Pmobj_t);
 var
-  newstate: integer;
+  LNewstate: integer;
 begin
-  if actor.master = nil then
+  if not Assigned(AActor.master) then
     exit;
 
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  if TMobjParamRoutines.P_GetMobjCustomParamValue(actor.master, actor.state.params.StrVal[0]) > actor.state.params.IntVal[1] then
+  if TMobjParamRoutines.P_GetMobjCustomParamValue(AActor.master, AActor.state.params.StrVal[0]) > AActor.state.params.IntVal[1] then
   begin
-    if not actor.state.params.IsComputed[2] then
+    if not AActor.state.params.IsComputed[2] then
     begin
-      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[2]);
-      actor.state.params.IntVal[2] := newstate;
+      LNewstate := TStateNamesRoutines.P_GetStateFromName(AActor, AActor.state.params.StrVal[2]);
+      AActor.state.params.IntVal[2] := LNewstate;
     end
     else
-      newstate := actor.state.params.IntVal[2];
+      LNewstate := AActor.state.params.IntVal[2];
 
-    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LNewstate));
   end;
 end;
 
@@ -5313,27 +5313,27 @@ end;
 // A_GoToIfTracerCustomParam(customparam, value of customparam, newstate)
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_GoToIfTracerCustomParam(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_GoToIfTracerCustomParam(AActor: Pmobj_t);
 var
-  newstate: integer;
+  LNewstate: integer;
 begin
-  if actor.tracer = nil then
+  if not Assigned(AActor.tracer) then
     exit;
 
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  if TMobjParamRoutines.P_GetMobjCustomParamValue(actor.tracer, actor.state.params.StrVal[0]) = actor.state.params.IntVal[1] then
+  if TMobjParamRoutines.P_GetMobjCustomParamValue(AActor.tracer, AActor.state.params.StrVal[0]) = AActor.state.params.IntVal[1] then
   begin
-    if not actor.state.params.IsComputed[2] then
+    if not AActor.state.params.IsComputed[2] then
     begin
-      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[2]);
-      actor.state.params.IntVal[2] := newstate;
+      LNewstate := TStateNamesRoutines.P_GetStateFromName(AActor, AActor.state.params.StrVal[2]);
+      AActor.state.params.IntVal[2] := LNewstate;
     end
     else
-      newstate := actor.state.params.IntVal[2];
+      LNewstate := AActor.state.params.IntVal[2];
 
-    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LNewstate));
   end;
 end;
 
@@ -5344,27 +5344,27 @@ end;
 // A_GoToIfTracerCustomParamLess(customparam, value of customparam, newstate)
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_GoToIfTracerCustomParamLess(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_GoToIfTracerCustomParamLess(AActor: Pmobj_t);
 var
-  newstate: integer;
+  LNewstate: integer;
 begin
-  if actor.tracer = nil then
+  if not Assigned(AActor.tracer) then
     exit;
 
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  if TMobjParamRoutines.P_GetMobjCustomParamValue(actor.tracer, actor.state.params.StrVal[0]) < actor.state.params.IntVal[1] then
+  if TMobjParamRoutines.P_GetMobjCustomParamValue(AActor.tracer, AActor.state.params.StrVal[0]) < AActor.state.params.IntVal[1] then
   begin
-    if not actor.state.params.IsComputed[2] then
+    if not AActor.state.params.IsComputed[2] then
     begin
-      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[2]);
-      actor.state.params.IntVal[2] := newstate;
+      LNewstate := TStateNamesRoutines.P_GetStateFromName(AActor, AActor.state.params.StrVal[2]);
+      AActor.state.params.IntVal[2] := LNewstate;
     end
     else
-      newstate := actor.state.params.IntVal[2];
+      LNewstate := AActor.state.params.IntVal[2];
 
-    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LNewstate));
   end;
 end;
 
@@ -5375,27 +5375,27 @@ end;
 // A_GoToIfTracerCustomParamGreater(customparam, value of customparam, newstate)
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_GoToIfTracerCustomParamGreater(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_GoToIfTracerCustomParamGreater(AActor: Pmobj_t);
 var
-  newstate: integer;
+  LNewstate: integer;
 begin
-  if actor.tracer = nil then
+  if not Assigned(AActor.tracer) then
     exit;
 
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  if TMobjParamRoutines.P_GetMobjCustomParamValue(actor.tracer, actor.state.params.StrVal[0]) > actor.state.params.IntVal[1] then
+  if TMobjParamRoutines.P_GetMobjCustomParamValue(AActor.tracer, AActor.state.params.StrVal[0]) > AActor.state.params.IntVal[1] then
   begin
-    if not actor.state.params.IsComputed[2] then
+    if not AActor.state.params.IsComputed[2] then
     begin
-      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[2]);
-      actor.state.params.IntVal[2] := newstate;
+      LNewstate := TStateNamesRoutines.P_GetStateFromName(AActor, AActor.state.params.StrVal[2]);
+      AActor.state.params.IntVal[2] := LNewstate;
     end
     else
-      newstate := actor.state.params.IntVal[2];
+      LNewstate := AActor.state.params.IntVal[2];
 
-    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LNewstate));
   end;
 end;
 
@@ -5406,24 +5406,24 @@ end;
 // A_GoToIfMapStringEqual(map variable, value of map variable, newstate)
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_GoToIfMapStringEqual(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_GoToIfMapStringEqual(AActor: Pmobj_t);
 var
-  newstate: integer;
+  LNewstate: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  if TScriptGlobalImports.mapvars.StrVal[actor.state.params.StrVal[0]] = actor.state.params.StrVal[1] then
+  if TScriptGlobalImports.mapvars.StrVal[AActor.state.params.StrVal[0]] = AActor.state.params.StrVal[1] then
   begin
-    if not actor.state.params.IsComputed[2] then
+    if not AActor.state.params.IsComputed[2] then
     begin
-      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[2]);
-      actor.state.params.IntVal[2] := newstate;
+      LNewstate := TStateNamesRoutines.P_GetStateFromName(AActor, AActor.state.params.StrVal[2]);
+      AActor.state.params.IntVal[2] := LNewstate;
     end
     else
-      newstate := actor.state.params.IntVal[2];
+      LNewstate := AActor.state.params.IntVal[2];
 
-    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LNewstate));
   end;
 end;
 
@@ -5434,24 +5434,24 @@ end;
 // A_GoToIfMapStringLess(map variable, value of map variable, newstate)
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_GoToIfMapStringLess(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_GoToIfMapStringLess(AActor: Pmobj_t);
 var
-  newstate: integer;
+  LNewstate: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  if TScriptGlobalImports.mapvars.StrVal[actor.state.params.StrVal[0]] < actor.state.params.StrVal[1] then
+  if TScriptGlobalImports.mapvars.StrVal[AActor.state.params.StrVal[0]] < AActor.state.params.StrVal[1] then
   begin
-    if not actor.state.params.IsComputed[2] then
+    if not AActor.state.params.IsComputed[2] then
     begin
-      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[2]);
-      actor.state.params.IntVal[2] := newstate;
+      LNewstate := TStateNamesRoutines.P_GetStateFromName(AActor, AActor.state.params.StrVal[2]);
+      AActor.state.params.IntVal[2] := LNewstate;
     end
     else
-      newstate := actor.state.params.IntVal[2];
+      LNewstate := AActor.state.params.IntVal[2];
 
-    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LNewstate));
   end;
 end;
 
@@ -5462,24 +5462,24 @@ end;
 // A_GoToIfMapStringGreater(map variable, value of map variable, newstate)
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_GoToIfMapStringGreater(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_GoToIfMapStringGreater(AActor: Pmobj_t);
 var
-  newstate: integer;
+  LNewstate: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  if TScriptGlobalImports.mapvars.StrVal[actor.state.params.StrVal[0]] > actor.state.params.StrVal[1] then
+  if TScriptGlobalImports.mapvars.StrVal[AActor.state.params.StrVal[0]] > AActor.state.params.StrVal[1] then
   begin
-    if not actor.state.params.IsComputed[2] then
+    if not AActor.state.params.IsComputed[2] then
     begin
-      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[2]);
-      actor.state.params.IntVal[2] := newstate;
+      LNewstate := TStateNamesRoutines.P_GetStateFromName(AActor, AActor.state.params.StrVal[2]);
+      AActor.state.params.IntVal[2] := LNewstate;
     end
     else
-      newstate := actor.state.params.IntVal[2];
+      LNewstate := AActor.state.params.IntVal[2];
 
-    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LNewstate));
   end;
 end;
 
@@ -5488,24 +5488,24 @@ end;
 // A_GoToIfMapIntegerEqual
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_GoToIfMapIntegerEqual(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_GoToIfMapIntegerEqual(AActor: Pmobj_t);
 var
-  newstate: integer;
+  LNewstate: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  if TScriptGlobalImports.mapvars.IntVal[actor.state.params.StrVal[0]] = actor.state.params.IntVal[1] then
+  if TScriptGlobalImports.mapvars.IntVal[AActor.state.params.StrVal[0]] = AActor.state.params.IntVal[1] then
   begin
-    if not actor.state.params.IsComputed[2] then
+    if not AActor.state.params.IsComputed[2] then
     begin
-      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[2]);
-      actor.state.params.IntVal[2] := newstate;
+      LNewstate := TStateNamesRoutines.P_GetStateFromName(AActor, AActor.state.params.StrVal[2]);
+      AActor.state.params.IntVal[2] := LNewstate;
     end
     else
-      newstate := actor.state.params.IntVal[2];
+      LNewstate := AActor.state.params.IntVal[2];
 
-    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LNewstate));
   end;
 end;
 
@@ -5514,24 +5514,24 @@ end;
 // A_GoToIfMapIntegerLess
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_GoToIfMapIntegerLess(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_GoToIfMapIntegerLess(AActor: Pmobj_t);
 var
-  newstate: integer;
+  LNewstate: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  if TScriptGlobalImports.mapvars.IntVal[actor.state.params.StrVal[0]] < actor.state.params.IntVal[1] then
+  if TScriptGlobalImports.mapvars.IntVal[AActor.state.params.StrVal[0]] < AActor.state.params.IntVal[1] then
   begin
-    if not actor.state.params.IsComputed[2] then
+    if not AActor.state.params.IsComputed[2] then
     begin
-      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[2]);
-      actor.state.params.IntVal[2] := newstate;
+      LNewstate := TStateNamesRoutines.P_GetStateFromName(AActor, AActor.state.params.StrVal[2]);
+      AActor.state.params.IntVal[2] := LNewstate;
     end
     else
-      newstate := actor.state.params.IntVal[2];
+      LNewstate := AActor.state.params.IntVal[2];
 
-    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LNewstate));
   end;
 end;
 
@@ -5540,24 +5540,24 @@ end;
 // A_GoToIfMapIntegerGreater
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_GoToIfMapIntegerGreater(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_GoToIfMapIntegerGreater(AActor: Pmobj_t);
 var
-  newstate: integer;
+  LNewstate: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  if TScriptGlobalImports.mapvars.IntVal[actor.state.params.StrVal[0]] > actor.state.params.IntVal[1] then
+  if TScriptGlobalImports.mapvars.IntVal[AActor.state.params.StrVal[0]] > AActor.state.params.IntVal[1] then
   begin
-    if not actor.state.params.IsComputed[2] then
+    if not AActor.state.params.IsComputed[2] then
     begin
-      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[2]);
-      actor.state.params.IntVal[2] := newstate;
+      LNewstate := TStateNamesRoutines.P_GetStateFromName(AActor, AActor.state.params.StrVal[2]);
+      AActor.state.params.IntVal[2] := LNewstate;
     end
     else
-      newstate := actor.state.params.IntVal[2];
+      LNewstate := AActor.state.params.IntVal[2];
 
-    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LNewstate));
   end;
 end;
 
@@ -5566,24 +5566,24 @@ end;
 // A_GoToIfMapFloatEqual
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_GoToIfMapFloatEqual(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_GoToIfMapFloatEqual(AActor: Pmobj_t);
 var
-  newstate: integer;
+  LNewstate: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  if TScriptGlobalImports.mapvars.FloatVal[actor.state.params.StrVal[0]] = actor.state.params.FloatVal[1] then
+  if TScriptGlobalImports.mapvars.FloatVal[AActor.state.params.StrVal[0]] = AActor.state.params.FloatVal[1] then
   begin
-    if not actor.state.params.IsComputed[2] then
+    if not AActor.state.params.IsComputed[2] then
     begin
-      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[2]);
-      actor.state.params.IntVal[2] := newstate;
+      LNewstate := TStateNamesRoutines.P_GetStateFromName(AActor, AActor.state.params.StrVal[2]);
+      AActor.state.params.IntVal[2] := LNewstate;
     end
     else
-      newstate := actor.state.params.IntVal[2];
+      LNewstate := AActor.state.params.IntVal[2];
 
-    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LNewstate));
   end;
 end;
 
@@ -5592,24 +5592,24 @@ end;
 // A_GoToIfMapFloatLess
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_GoToIfMapFloatLess(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_GoToIfMapFloatLess(AActor: Pmobj_t);
 var
-  newstate: integer;
+  LNewstate: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  if TScriptGlobalImports.mapvars.FloatVal[actor.state.params.StrVal[0]] < actor.state.params.FloatVal[1] then
+  if TScriptGlobalImports.mapvars.FloatVal[AActor.state.params.StrVal[0]] < AActor.state.params.FloatVal[1] then
   begin
-    if not actor.state.params.IsComputed[2] then
+    if not AActor.state.params.IsComputed[2] then
     begin
-      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[2]);
-      actor.state.params.IntVal[2] := newstate;
+      LNewstate := TStateNamesRoutines.P_GetStateFromName(AActor, AActor.state.params.StrVal[2]);
+      AActor.state.params.IntVal[2] := LNewstate;
     end
     else
-      newstate := actor.state.params.IntVal[2];
+      LNewstate := AActor.state.params.IntVal[2];
 
-    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LNewstate));
   end;
 end;
 
@@ -5618,24 +5618,24 @@ end;
 // A_GoToIfMapFloatGreater
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_GoToIfMapFloatGreater(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_GoToIfMapFloatGreater(AActor: Pmobj_t);
 var
-  newstate: integer;
+  LNewstate: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  if TScriptGlobalImports.mapvars.FloatVal[actor.state.params.StrVal[0]] > actor.state.params.FloatVal[1] then
+  if TScriptGlobalImports.mapvars.FloatVal[AActor.state.params.StrVal[0]] > AActor.state.params.FloatVal[1] then
   begin
-    if not actor.state.params.IsComputed[2] then
+    if not AActor.state.params.IsComputed[2] then
     begin
-      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[2]);
-      actor.state.params.IntVal[2] := newstate;
+      LNewstate := TStateNamesRoutines.P_GetStateFromName(AActor, AActor.state.params.StrVal[2]);
+      AActor.state.params.IntVal[2] := LNewstate;
     end
     else
-      newstate := actor.state.params.IntVal[2];
+      LNewstate := AActor.state.params.IntVal[2];
 
-    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LNewstate));
   end;
 end;
 
@@ -5646,24 +5646,24 @@ end;
 // A_GoToIfWorldStringEqual(World variable, value of World variable, newstate)
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_GoToIfWorldStringEqual(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_GoToIfWorldStringEqual(AActor: Pmobj_t);
 var
-  newstate: integer;
+  LNewstate: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  if TScriptGlobalImports.worldvars.StrVal[actor.state.params.StrVal[0]] = actor.state.params.StrVal[1] then
+  if TScriptGlobalImports.worldvars.StrVal[AActor.state.params.StrVal[0]] = AActor.state.params.StrVal[1] then
   begin
-    if not actor.state.params.IsComputed[2] then
+    if not AActor.state.params.IsComputed[2] then
     begin
-      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[2]);
-      actor.state.params.IntVal[2] := newstate;
+      LNewstate := TStateNamesRoutines.P_GetStateFromName(AActor, AActor.state.params.StrVal[2]);
+      AActor.state.params.IntVal[2] := LNewstate;
     end
     else
-      newstate := actor.state.params.IntVal[2];
+      LNewstate := AActor.state.params.IntVal[2];
 
-    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LNewstate));
   end;
 end;
 
@@ -5674,24 +5674,24 @@ end;
 // A_GoToIfWorldStringLess(World variable, value of World variable, newstate)
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_GoToIfWorldStringLess(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_GoToIfWorldStringLess(AActor: Pmobj_t);
 var
-  newstate: integer;
+  LNewstate: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  if TScriptGlobalImports.worldvars.StrVal[actor.state.params.StrVal[0]] < actor.state.params.StrVal[1] then
+  if TScriptGlobalImports.worldvars.StrVal[AActor.state.params.StrVal[0]] < AActor.state.params.StrVal[1] then
   begin
-    if not actor.state.params.IsComputed[2] then
+    if not AActor.state.params.IsComputed[2] then
     begin
-      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[2]);
-      actor.state.params.IntVal[2] := newstate;
+      LNewstate := TStateNamesRoutines.P_GetStateFromName(AActor, AActor.state.params.StrVal[2]);
+      AActor.state.params.IntVal[2] := LNewstate;
     end
     else
-      newstate := actor.state.params.IntVal[2];
+      LNewstate := AActor.state.params.IntVal[2];
 
-    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LNewstate));
   end;
 end;
 
@@ -5702,24 +5702,24 @@ end;
 // A_GoToIfWorldStringGreater(World variable, value of World variable, newstate)
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_GoToIfWorldStringGreater(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_GoToIfWorldStringGreater(AActor: Pmobj_t);
 var
-  newstate: integer;
+  LNewstate: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  if TScriptGlobalImports.worldvars.StrVal[actor.state.params.StrVal[0]] > actor.state.params.StrVal[1] then
+  if TScriptGlobalImports.worldvars.StrVal[AActor.state.params.StrVal[0]] > AActor.state.params.StrVal[1] then
   begin
-    if not actor.state.params.IsComputed[2] then
+    if not AActor.state.params.IsComputed[2] then
     begin
-      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[2]);
-      actor.state.params.IntVal[2] := newstate;
+      LNewstate := TStateNamesRoutines.P_GetStateFromName(AActor, AActor.state.params.StrVal[2]);
+      AActor.state.params.IntVal[2] := LNewstate;
     end
     else
-      newstate := actor.state.params.IntVal[2];
+      LNewstate := AActor.state.params.IntVal[2];
 
-    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LNewstate));
   end;
 end;
 
@@ -5728,24 +5728,24 @@ end;
 // A_GoToIfWorldIntegerEqual
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_GoToIfWorldIntegerEqual(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_GoToIfWorldIntegerEqual(AActor: Pmobj_t);
 var
-  newstate: integer;
+  LNewstate: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  if TScriptGlobalImports.worldvars.IntVal[actor.state.params.StrVal[0]] = actor.state.params.IntVal[1] then
+  if TScriptGlobalImports.worldvars.IntVal[AActor.state.params.StrVal[0]] = AActor.state.params.IntVal[1] then
   begin
-    if not actor.state.params.IsComputed[2] then
+    if not AActor.state.params.IsComputed[2] then
     begin
-      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[2]);
-      actor.state.params.IntVal[2] := newstate;
+      LNewstate := TStateNamesRoutines.P_GetStateFromName(AActor, AActor.state.params.StrVal[2]);
+      AActor.state.params.IntVal[2] := LNewstate;
     end
     else
-      newstate := actor.state.params.IntVal[2];
+      LNewstate := AActor.state.params.IntVal[2];
 
-    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LNewstate));
   end;
 end;
 
@@ -5754,24 +5754,24 @@ end;
 // A_GoToIfWorldIntegerLess
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_GoToIfWorldIntegerLess(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_GoToIfWorldIntegerLess(AActor: Pmobj_t);
 var
-  newstate: integer;
+  LNewstate: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  if TScriptGlobalImports.worldvars.IntVal[actor.state.params.StrVal[0]] < actor.state.params.IntVal[1] then
+  if TScriptGlobalImports.worldvars.IntVal[AActor.state.params.StrVal[0]] < AActor.state.params.IntVal[1] then
   begin
-    if not actor.state.params.IsComputed[2] then
+    if not AActor.state.params.IsComputed[2] then
     begin
-      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[2]);
-      actor.state.params.IntVal[2] := newstate;
+      LNewstate := TStateNamesRoutines.P_GetStateFromName(AActor, AActor.state.params.StrVal[2]);
+      AActor.state.params.IntVal[2] := LNewstate;
     end
     else
-      newstate := actor.state.params.IntVal[2];
+      LNewstate := AActor.state.params.IntVal[2];
 
-    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LNewstate));
   end;
 end;
 
@@ -5780,24 +5780,24 @@ end;
 // A_GoToIfWorldIntegerGreater
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_GoToIfWorldIntegerGreater(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_GoToIfWorldIntegerGreater(AActor: Pmobj_t);
 var
-  newstate: integer;
+  LNewstate: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  if TScriptGlobalImports.worldvars.IntVal[actor.state.params.StrVal[0]] > actor.state.params.IntVal[1] then
+  if TScriptGlobalImports.worldvars.IntVal[AActor.state.params.StrVal[0]] > AActor.state.params.IntVal[1] then
   begin
-    if not actor.state.params.IsComputed[2] then
+    if not AActor.state.params.IsComputed[2] then
     begin
-      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[2]);
-      actor.state.params.IntVal[2] := newstate;
+      LNewstate := TStateNamesRoutines.P_GetStateFromName(AActor, AActor.state.params.StrVal[2]);
+      AActor.state.params.IntVal[2] := LNewstate;
     end
     else
-      newstate := actor.state.params.IntVal[2];
+      LNewstate := AActor.state.params.IntVal[2];
 
-    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LNewstate));
   end;
 end;
 
@@ -5806,24 +5806,24 @@ end;
 // A_GoToIfWorldFloatEqual
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_GoToIfWorldFloatEqual(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_GoToIfWorldFloatEqual(AActor: Pmobj_t);
 var
-  newstate: integer;
+  LNewstate: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  if TScriptGlobalImports.worldvars.FloatVal[actor.state.params.StrVal[0]] = actor.state.params.FloatVal[1] then
+  if TScriptGlobalImports.worldvars.FloatVal[AActor.state.params.StrVal[0]] = AActor.state.params.FloatVal[1] then
   begin
-    if not actor.state.params.IsComputed[2] then
+    if not AActor.state.params.IsComputed[2] then
     begin
-      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[2]);
-      actor.state.params.IntVal[2] := newstate;
+      LNewstate := TStateNamesRoutines.P_GetStateFromName(AActor, AActor.state.params.StrVal[2]);
+      AActor.state.params.IntVal[2] := LNewstate;
     end
     else
-      newstate := actor.state.params.IntVal[2];
+      LNewstate := AActor.state.params.IntVal[2];
 
-    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LNewstate));
   end;
 end;
 
@@ -5832,24 +5832,24 @@ end;
 // A_GoToIfWorldFloatLess
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_GoToIfWorldFloatLess(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_GoToIfWorldFloatLess(AActor: Pmobj_t);
 var
-  newstate: integer;
+  LNewstate: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  if TScriptGlobalImports.worldvars.FloatVal[actor.state.params.StrVal[0]] < actor.state.params.FloatVal[1] then
+  if TScriptGlobalImports.worldvars.FloatVal[AActor.state.params.StrVal[0]] < AActor.state.params.FloatVal[1] then
   begin
-    if not actor.state.params.IsComputed[2] then
+    if not AActor.state.params.IsComputed[2] then
     begin
-      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[2]);
-      actor.state.params.IntVal[2] := newstate;
+      LNewstate := TStateNamesRoutines.P_GetStateFromName(AActor, AActor.state.params.StrVal[2]);
+      AActor.state.params.IntVal[2] := LNewstate;
     end
     else
-      newstate := actor.state.params.IntVal[2];
+      LNewstate := AActor.state.params.IntVal[2];
 
-    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LNewstate));
   end;
 end;
 
@@ -5858,24 +5858,24 @@ end;
 // A_GoToIfWorldFloatGreater
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_GoToIfWorldFloatGreater(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_GoToIfWorldFloatGreater(AActor: Pmobj_t);
 var
-  newstate: integer;
+  LNewstate: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  if TScriptGlobalImports.worldvars.FloatVal[actor.state.params.StrVal[0]] > actor.state.params.FloatVal[1] then
+  if TScriptGlobalImports.worldvars.FloatVal[AActor.state.params.StrVal[0]] > AActor.state.params.FloatVal[1] then
   begin
-    if not actor.state.params.IsComputed[2] then
+    if not AActor.state.params.IsComputed[2] then
     begin
-      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[2]);
-      actor.state.params.IntVal[2] := newstate;
+      LNewstate := TStateNamesRoutines.P_GetStateFromName(AActor, AActor.state.params.StrVal[2]);
+      AActor.state.params.IntVal[2] := LNewstate;
     end
     else
-      newstate := actor.state.params.IntVal[2];
+      LNewstate := AActor.state.params.IntVal[2];
 
-    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LNewstate));
   end;
 end;
 
@@ -5884,14 +5884,14 @@ end;
 // A_CustomSound1
 //
 //==============================================================================
-class procedure TCommonSoundActions.A_CustomSound1(mo: Pmobj_t);
+class procedure TCommonSoundActions.A_CustomSound1(AMo: Pmobj_t);
 begin
-  if mo.info.customsound1 <> 0 then
+  if AMo.info.customsound1 <> 0 then
   begin
-    if mo.flags_ex and MF_EX_RANDOMCUSTOMSOUND1 <> 0 then
-      A_RandomCustomSound1(mo)
+    if AMo.flags_ex and MF_EX_RANDOMCUSTOMSOUND1 <> 0 then
+      A_RandomCustomSound1(AMo)
     else
-      TSoundRoutines.S_StartSound(mo, mo.info.customsound1);
+      TSoundRoutines.S_StartSound(AMo, AMo.info.customsound1);
   end;
 end;
 
@@ -5900,14 +5900,14 @@ end;
 // A_CustomSound2
 //
 //==============================================================================
-class procedure TCommonSoundActions.A_CustomSound2(mo: Pmobj_t);
+class procedure TCommonSoundActions.A_CustomSound2(AMo: Pmobj_t);
 begin
-  if mo.info.customsound2 <> 0 then
+  if AMo.info.customsound2 <> 0 then
   begin
-    if mo.flags_ex and MF_EX_RANDOMCUSTOMSOUND2 <> 0 then
-      A_RandomCustomSound2(mo)
+    if AMo.flags_ex and MF_EX_RANDOMCUSTOMSOUND2 <> 0 then
+      A_RandomCustomSound2(AMo)
     else
-      TSoundRoutines.S_StartSound(mo, mo.info.customsound2);
+      TSoundRoutines.S_StartSound(AMo, AMo.info.customsound2);
   end;
 end;
 
@@ -5916,14 +5916,14 @@ end;
 // A_CustomSound3
 //
 //==============================================================================
-class procedure TCommonSoundActions.A_CustomSound3(mo: Pmobj_t);
+class procedure TCommonSoundActions.A_CustomSound3(AMo: Pmobj_t);
 begin
-  if mo.info.customsound3 <> 0 then
+  if AMo.info.customsound3 <> 0 then
   begin
-    if mo.flags_ex and MF_EX_RANDOMCUSTOMSOUND3 <> 0 then
-      A_RandomCustomSound3(mo)
+    if AMo.flags_ex and MF_EX_RANDOMCUSTOMSOUND3 <> 0 then
+      A_RandomCustomSound3(AMo)
     else
-      TSoundRoutines.S_StartSound(mo, mo.info.customsound3);
+      TSoundRoutines.S_StartSound(AMo, AMo.info.customsound3);
   end;
 end;
 
@@ -5932,24 +5932,24 @@ end;
 // P_RandomSound
 //
 //==============================================================================
-class procedure TCommonSoundActions.P_RandomSound(const actor: Pmobj_t; const soundnum: integer);
+class procedure TCommonSoundActions.P_RandomSound(const AActor: Pmobj_t; const ASoundnum: integer);
 var
-  randomlist: TDNumberList;
-  rndidx: integer;
+  LRandomlist: TDNumberList;
+  LRndidx: integer;
 begin
-  if soundnum <> 0 then
+  if ASoundnum <> 0 then
   begin
-    randomlist := TSoundsRoutines.S_GetRandomSoundList(soundnum);
-    if randomlist <> nil then
+    LRandomlist := TSoundsRoutines.S_GetRandomSoundList(ASoundnum);
+    if Assigned(LRandomlist) then
     begin
-      if randomlist.Count > 0 then
+      if LRandomlist.Count > 0 then
       begin
-        rndidx := TEngineRandomRoutines.N_Random mod randomlist.Count;
-        TSoundRoutines.S_StartSound(actor, randomlist[rndidx]);
+        LRndidx := TEngineRandomRoutines.N_Random mod LRandomlist.Count;
+        TSoundRoutines.S_StartSound(AActor, LRandomlist[LRndidx]);
       end
       else
       // JVAL: This should never happen, see S_GetRandomSoundList() in sounds.pas
-        I_Error('P_RandomSound(): Random list is empty for sound no %d', [soundnum]);
+        I_Error('P_RandomSound(): Random list is empty for sound no %d', [ASoundnum]);
     end;
   end;
 end;
@@ -5959,12 +5959,12 @@ end;
 // A_RandomPainSound
 //
 //==============================================================================
-class procedure TCommonSoundActions.A_RandomPainSound(actor: Pmobj_t);
+class procedure TCommonSoundActions.A_RandomPainSound(AActor: Pmobj_t);
 begin
-  if actor.flags2_ex and MF2_EX_FULLVOLPAIN <> 0 then
-    P_RandomSound(nil, actor.info.painsound)
+  if AActor.flags2_ex and MF2_EX_FULLVOLPAIN <> 0 then
+    P_RandomSound(nil, AActor.info.painsound)
   else
-    P_RandomSound(actor, actor.info.painsound);
+    P_RandomSound(AActor, AActor.info.painsound);
 end;
 
 //==============================================================================
@@ -5972,12 +5972,12 @@ end;
 // A_RandomSeeSound
 //
 //==============================================================================
-class procedure TCommonSoundActions.A_RandomSeeSound(actor: Pmobj_t);
+class procedure TCommonSoundActions.A_RandomSeeSound(AActor: Pmobj_t);
 begin
-  if actor.flags2_ex and MF2_EX_FULLVOLSEE <> 0 then
-    P_RandomSound(nil, actor.info.seesound)
+  if AActor.flags2_ex and MF2_EX_FULLVOLSEE <> 0 then
+    P_RandomSound(nil, AActor.info.seesound)
   else
-    P_RandomSound(actor, actor.info.seesound);
+    P_RandomSound(AActor, AActor.info.seesound);
 end;
 
 //==============================================================================
@@ -5985,12 +5985,12 @@ end;
 // A_RandomAttackSound
 //
 //==============================================================================
-class procedure TCommonSoundActions.A_RandomAttackSound(actor: Pmobj_t);
+class procedure TCommonSoundActions.A_RandomAttackSound(AActor: Pmobj_t);
 begin
-  if actor.flags2_ex and MF2_EX_FULLVOLATTACK <> 0 then
-    P_RandomSound(nil, actor.info.attacksound)
+  if AActor.flags2_ex and MF2_EX_FULLVOLATTACK <> 0 then
+    P_RandomSound(nil, AActor.info.attacksound)
   else
-    P_RandomSound(actor, actor.info.attacksound);
+    P_RandomSound(AActor, AActor.info.attacksound);
 end;
 
 //==============================================================================
@@ -5998,12 +5998,12 @@ end;
 // A_RandomDeathSound
 //
 //==============================================================================
-class procedure TCommonSoundActions.A_RandomDeathSound(actor: Pmobj_t);
+class procedure TCommonSoundActions.A_RandomDeathSound(AActor: Pmobj_t);
 begin
-  if actor.flags2_ex and MF2_EX_FULLVOLDEATH <> 0 then
-    P_RandomSound(nil, actor.info.deathsound)
+  if AActor.flags2_ex and MF2_EX_FULLVOLDEATH <> 0 then
+    P_RandomSound(nil, AActor.info.deathsound)
   else
-    P_RandomSound(actor, actor.info.deathsound);
+    P_RandomSound(AActor, AActor.info.deathsound);
 end;
 
 //==============================================================================
@@ -6011,12 +6011,12 @@ end;
 // A_RandomActiveSound
 //
 //==============================================================================
-class procedure TCommonSoundActions.A_RandomActiveSound(actor: Pmobj_t);
+class procedure TCommonSoundActions.A_RandomActiveSound(AActor: Pmobj_t);
 begin
-  if actor.flags2_ex and MF2_EX_FULLVOLACTIVE <> 0 then
-    P_RandomSound(nil, actor.info.activesound)
+  if AActor.flags2_ex and MF2_EX_FULLVOLACTIVE <> 0 then
+    P_RandomSound(nil, AActor.info.activesound)
   else
-    P_RandomSound(actor, actor.info.activesound);
+    P_RandomSound(AActor, AActor.info.activesound);
 end;
 
 //==============================================================================
@@ -6024,12 +6024,12 @@ end;
 // A_RandomRipSound
 //
 //==============================================================================
-class procedure TCommonSoundActions.A_RandomRipSound(actor: Pmobj_t);
+class procedure TCommonSoundActions.A_RandomRipSound(AActor: Pmobj_t);
 begin
-  if actor.flags4_ex and MF4_EX_FULLVOLRIP <> 0 then
-    P_RandomSound(nil, actor.info.ripsound)
+  if AActor.flags4_ex and MF4_EX_FULLVOLRIP <> 0 then
+    P_RandomSound(nil, AActor.info.ripsound)
   else
-    P_RandomSound(actor, actor.info.ripsound);
+    P_RandomSound(AActor, AActor.info.ripsound);
 end;
 
 //==============================================================================
@@ -6037,9 +6037,9 @@ end;
 // A_RandomCustomSound1
 //
 //==============================================================================
-class procedure TCommonSoundActions.A_RandomCustomSound1(actor: Pmobj_t);
+class procedure TCommonSoundActions.A_RandomCustomSound1(AActor: Pmobj_t);
 begin
-  P_RandomSound(actor, actor.info.customsound1);
+  P_RandomSound(AActor, AActor.info.customsound1);
 end;
 
 //==============================================================================
@@ -6047,9 +6047,9 @@ end;
 // A_RandomCustomSound2
 //
 //==============================================================================
-class procedure TCommonSoundActions.A_RandomCustomSound2(actor: Pmobj_t);
+class procedure TCommonSoundActions.A_RandomCustomSound2(AActor: Pmobj_t);
 begin
-  P_RandomSound(actor, actor.info.customsound2);
+  P_RandomSound(AActor, AActor.info.customsound2);
 end;
 
 //==============================================================================
@@ -6057,9 +6057,9 @@ end;
 // A_RandomCustomSound3
 //
 //==============================================================================
-class procedure TCommonSoundActions.A_RandomCustomSound3(actor: Pmobj_t);
+class procedure TCommonSoundActions.A_RandomCustomSound3(AActor: Pmobj_t);
 begin
-  P_RandomSound(actor, actor.info.customsound3);
+  P_RandomSound(AActor, AActor.info.customsound3);
 end;
 
 //==============================================================================
@@ -6067,26 +6067,26 @@ end;
 // A_RandomCustomSound
 //
 //==============================================================================
-class procedure TCommonSoundActions.A_RandomCustomSound(actor: Pmobj_t);
+class procedure TCommonSoundActions.A_RandomCustomSound(AActor: Pmobj_t);
 var
-  list: TDNumberList;
-  rndidx: integer;
+  LList: TDNumberList;
+  LRndidx: integer;
 begin
-  list := TDNumberList.Create;
+  LList := TDNumberList.Create;
   try
-    if actor.info.customsound1 > 0 then
-      list.Add(actor.info.customsound1);
-    if actor.info.customsound2 > 0 then
-      list.Add(actor.info.customsound2);
-    if actor.info.customsound3 > 0 then
-      list.Add(actor.info.customsound3);
-    if list.Count > 0 then
+    if AActor.info.customsound1 > 0 then
+      LList.Add(AActor.info.customsound1);
+    if AActor.info.customsound2 > 0 then
+      LList.Add(AActor.info.customsound2);
+    if AActor.info.customsound3 > 0 then
+      LList.Add(AActor.info.customsound3);
+    if LList.Count > 0 then
     begin
-      rndidx := TEngineRandomRoutines.N_Random mod list.Count;
-      P_RandomSound(actor, list[rndidx]);
+      LRndidx := TEngineRandomRoutines.N_Random mod LList.Count;
+      P_RandomSound(AActor, LList[LRndidx]);
     end;
   finally
-    list.Free;
+    LList.Free;
   end;
 end;
 
@@ -6095,9 +6095,9 @@ end;
 // A_RandomMeleeSound
 //
 //==============================================================================
-class procedure TCommonSoundActions.A_RandomMeleeSound(actor: Pmobj_t);
+class procedure TCommonSoundActions.A_RandomMeleeSound(AActor: Pmobj_t);
 begin
-  P_RandomSound(actor, actor.info.meleesound);
+  P_RandomSound(AActor, AActor.info.meleesound);
 end;
 
 //==============================================================================
@@ -6107,33 +6107,33 @@ end;
 // A_Playsound(soundname)
 //
 //==============================================================================
-class procedure TCommonSoundActions.A_Playsound(actor: Pmobj_t);
+class procedure TCommonSoundActions.A_Playsound(AActor: Pmobj_t);
 var
-  sndidx: integer;
+  LSndidx: integer;
 begin
   // JVAL: 20210109 - DEHEXTRA support
-  if actor.state.params = nil then
+  if not Assigned(AActor.state.params) then
   begin
-    if actor.state.misc2 <> 0 then
-      TSoundRoutines.S_StartSound(nil, actor.state.misc1)
+    if AActor.state.misc2 <> 0 then
+      TSoundRoutines.S_StartSound(nil, AActor.state.misc1)
     else
-      TSoundRoutines.S_StartSound(actor, actor.state.misc1);
+      TSoundRoutines.S_StartSound(AActor, AActor.state.misc1);
     exit;
   end;
 
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 1) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 1) then
     exit;
 
-  if actor.state.params.IsComputed[0] then
-    sndidx := actor.state.params.IntVal[0]
+  if AActor.state.params.IsComputed[0] then
+    LSndidx := AActor.state.params.IntVal[0]
   else
   begin
-    sndidx := TSoundsRoutines.S_GetSoundNumForName(actor.state.params.StrVal[0]);
-    actor.state.params.IntVal[0] := sndidx;
+    LSndidx := TSoundsRoutines.S_GetSoundNumForName(AActor.state.params.StrVal[0]);
+    AActor.state.params.IntVal[0] := LSndidx;
   end;
 
-  if sndidx > 0 then
-    TSoundRoutines.S_StartSound(actor, sndidx);
+  if LSndidx > 0 then
+    TSoundRoutines.S_StartSound(AActor, LSndidx);
 end;
 
 //==============================================================================
@@ -6141,9 +6141,9 @@ end;
 // A_PlayWeaponsound
 //
 //==============================================================================
-class procedure TCommonSoundActions.A_PlayWeaponsound(actor: Pmobj_t);
+class procedure TCommonSoundActions.A_PlayWeaponsound(AActor: Pmobj_t);
 begin
-  A_Playsound(actor);
+  A_Playsound(AActor);
 end;
 
 //==============================================================================
@@ -6153,36 +6153,36 @@ end;
 // A_RandomSound(sound1, sound2, ...)
 //
 //==============================================================================
-class procedure TCommonSoundActions.A_RandomSound(actor: Pmobj_t);
+class procedure TCommonSoundActions.A_RandomSound(AActor: Pmobj_t);
 var
-  sidxs: TDNumberList;
-  sndidx: integer;
-  i: integer;
+  LSidxs: TDNumberList;
+  LSndidx: integer;
+  LI: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor) then
     exit;
 
-  if actor.state.params.Count = 0 then // Should never happen
+  if AActor.state.params.Count = 0 then // Should never happen
     exit;
 
-  sidxs := TDNumberList.Create;
+  LSidxs := TDNumberList.Create;
   try
-    for i := 0 to actor.state.params.Count - 1 do
+    for LI := 0 to AActor.state.params.Count - 1 do
     begin
-      if actor.state.params.IsComputed[i] then
-        sndidx := actor.state.params.IntVal[i]
+      if AActor.state.params.IsComputed[LI] then
+        LSndidx := AActor.state.params.IntVal[LI]
       else
       begin
-        sndidx := TSoundsRoutines.S_GetSoundNumForName(actor.state.params.StrVal[i]);
-        actor.state.params.IntVal[i] := sndidx;
+        LSndidx := TSoundsRoutines.S_GetSoundNumForName(AActor.state.params.StrVal[LI]);
+        AActor.state.params.IntVal[LI] := LSndidx;
       end;
-      sidxs.Add(sndidx);
+      LSidxs.Add(LSndidx);
     end;
-    sndidx := TEngineRandomRoutines.N_Random mod sidxs.Count;
-    if sidxs[sndidx] > 0 then
-      TSoundRoutines.S_StartSound(actor, sidxs[sndidx]);
+    LSndidx := TEngineRandomRoutines.N_Random mod LSidxs.Count;
+    if LSidxs[LSndidx] > 0 then
+      TSoundRoutines.S_StartSound(AActor, LSidxs[LSndidx]);
   finally
-    sidxs.Free;
+    LSidxs.Free;
   end;
 end;
 
@@ -6193,11 +6193,11 @@ end;
 // Set all momentum to zero
 //
 //==============================================================================
-class procedure TCommonMovementActions.A_Stop(actor: Pmobj_t);
+class procedure TCommonMovementActions.A_Stop(AActor: Pmobj_t);
 begin
-  actor.momx := 0;
-  actor.momy := 0;
-  actor.momz := 0;
+  AActor.momx := 0;
+  AActor.momy := 0;
+  AActor.momz := 0;
 end;
 
 //==============================================================================
@@ -6207,33 +6207,33 @@ end;
 // A_Jump(propability, offset1, offset2, ....)
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_Jump(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_Jump(AActor: Pmobj_t);
 var
-  propability: integer;
-  offset: integer;
-  N: TDNumberList;
-  i: integer;
+  LPropability: integer;
+  LOffset: integer;
+  LN: TDNumberList;
+  LI: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 2, CSP_AT_LEAST) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 2, CSP_AT_LEAST) then
     exit;
 
-  propability := actor.state.params.IntVal[0];  // JVAL simple integer values are precalculated
+  LPropability := AActor.state.params.IntVal[0];  // JVAL simple integer values are precalculated
 
-  if TEngineRandomRoutines.N_Random < propability then
+  if TEngineRandomRoutines.N_Random < LPropability then
   begin
-    N := TDNumberList.Create;
-    for i := 1 to actor.state.params.Count - 1 do
+    LN := TDNumberList.Create;
+    for LI := 1 to AActor.state.params.Count - 1 do
     begin
-      offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[i]);
-      N.Add(offset);
+      LOffset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(AActor, AActor.state.params.StrVal[LI]);
+      LN.Add(LOffset);
     end;
-    if N.Count > 0 then
+    if LN.Count > 0 then
     begin
-      offset := N.Numbers[TEngineRandomRoutines.N_Random mod N.Count];
-      if @TInfoRoutines.states[offset] <> actor.state then
-        TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
+      LOffset := LN.Numbers[TEngineRandomRoutines.N_Random mod LN.Count];
+      if @TInfoRoutines.states[LOffset] <> AActor.state then
+        TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LOffset));
     end;
-    N.Free;
+    LN.Free;
   end;
 end;
 
@@ -6244,9 +6244,9 @@ type
   /// </summary>
   TCommonSpawnActionsLocal = class sealed
   public
-    class procedure P_CustomMissile(const actor: Pmobj_t; const missiletype: integer;
-      const spawnheight: fixed_t; const spawnoffs: fixed_t; const angle: angle_t;
-      const aimmode: integer; const pitch: angle_t); static;
+    class procedure P_CustomMissile(const AActor: Pmobj_t; const AMissiletype: integer;
+      const ASpawnheight: fixed_t; const ASpawnoffs: fixed_t; const AAngle: angle_t;
+      const AAimmode: integer; const APitch: angle_t); static;
   end;
 
 //==============================================================================
@@ -6254,100 +6254,100 @@ type
 // P_CustomMissile
 //
 //==============================================================================
-class procedure TCommonSpawnActionsLocal.P_CustomMissile(const actor: Pmobj_t; const missiletype: integer;
-  const spawnheight: fixed_t; const spawnoffs: fixed_t; const angle: angle_t;
-  const aimmode: integer; const pitch: angle_t);
+class procedure TCommonSpawnActionsLocal.P_CustomMissile(const AActor: Pmobj_t; const AMissiletype: integer;
+  const ASpawnheight: fixed_t; const ASpawnoffs: fixed_t; const AAngle: angle_t;
+  const AAimmode: integer; const APitch: angle_t);
 var
-  missile: Pmobj_t;
-  ang: angle_t;
-  x, y, z: fixed_t;
-  vx, vz: fixed_t;
-  velocity: TVec3;
-  missilespeed: fixed_t;
-  owner: Pmobj_t;
-  pitchang: angle_t;
+  LMissile: Pmobj_t;
+  LAng: angle_t;
+  LX, LY, LZ: fixed_t;
+  LVx, LVz: fixed_t;
+  LVelocity: TVec3;
+  LMissilespeed: fixed_t;
+  LOwner: Pmobj_t;
+  LPitchang: angle_t;
 begin
-  if missiletype < 0 then
+  if AMissiletype < 0 then
     exit;
 
-  if TInfoRoutines.mobjinfo[missiletype].speed < 2048 then
-    TInfoRoutines.mobjinfo[missiletype].speed := TInfoRoutines.mobjinfo[missiletype].speed * FRACUNIT;  // JVAL fix me!!!
-  if (actor.target <> nil) or (aimmode = 2) then
+  if TInfoRoutines.mobjinfo[AMissiletype].speed < 2048 then
+    TInfoRoutines.mobjinfo[AMissiletype].speed := TInfoRoutines.mobjinfo[AMissiletype].speed * FRACUNIT;  // JVAL fix me!!!
+  if (Assigned(AActor.target)) or (AAimmode = 2) then
   begin
-    ang := (actor.angle - ANG90) shr ANGLETOFINESHIFT;
-    x := TEngineFixedRoutines.FixedMul(spawnoffs, TEngineTableRoutines.finecosine[ang]);
-    y := TEngineFixedRoutines.FixedMul(spawnoffs, TEngineTableRoutines.finesine[ang]);
-    if aimmode <> 0 then
-      z := spawnheight
+    LAng := (AActor.angle - ANG90) shr ANGLETOFINESHIFT;
+    LX := TEngineFixedRoutines.FixedMul(ASpawnoffs, TEngineTableRoutines.finecosine[LAng]);
+    LY := TEngineFixedRoutines.FixedMul(ASpawnoffs, TEngineTableRoutines.finesine[LAng]);
+    if AAimmode <> 0 then
+      LZ := ASpawnheight
     else
-      z := spawnheight - 32 * FRACUNIT;
-    case aimmode of
+      LZ := ASpawnheight - 32 * FRACUNIT;
+    case AAimmode of
       1:
         begin
-          missile := TMobjBaseRoutines.P_SpawnMissileXYZ(actor.x + x, actor.y + y, actor.z + z, actor, actor.target, missiletype);
+          LMissile := TMobjBaseRoutines.P_SpawnMissileXYZ(AActor.x + LX, AActor.y + LY, AActor.z + LZ, AActor, AActor.target, AMissiletype);
         end;
       2:
         begin
-          missile := TMobjBaseRoutines.P_SpawnMissileAngleZ(actor, actor.z + z, missiletype, actor.angle, 0, 0);
+          LMissile := TMobjBaseRoutines.P_SpawnMissileAngleZ(AActor, AActor.z + LZ, AMissiletype, AActor.angle, 0, 0);
 
           // It is not necessary to use the correct angle here.
           // The only important thing is that the horizontal momentum is correct.
           // Therefore use 0 as the missile's angle and simplify the calculations accordingly.
           // The actual momentum vector is set below.
-          if missile <> nil then
+          if Assigned(LMissile) then
           begin
-            pitchang := pitch shr ANGLETOFINESHIFT;
-            vx := TEngineTableRoutines.finecosine[pitchang];
-            vz := TEngineTableRoutines.finesine[pitchang];
-            missile.momx := TEngineFixedRoutines.FixedMul(vx, missile.info.speed);
-            missile.momy := 0;
-            missile.momz := TEngineFixedRoutines.FixedMul(vz, missile.info.speed);
+            LPitchang := APitch shr ANGLETOFINESHIFT;
+            LVx := TEngineTableRoutines.finecosine[LPitchang];
+            LVz := TEngineTableRoutines.finesine[LPitchang];
+            LMissile.momx := TEngineFixedRoutines.FixedMul(LVx, LMissile.info.speed);
+            LMissile.momy := 0;
+            LMissile.momz := TEngineFixedRoutines.FixedMul(LVz, LMissile.info.speed);
           end;
         end;
       else
       begin
-        inc(actor.x, x);
-        inc(actor.y, y);
-        inc(actor.z, z);
-        missile := TMobjBaseRoutines.P_SpawnMissile(actor, actor.target, missiletype);
-        dec(actor.x, x);
-        dec(actor.y, y);
-        dec(actor.z, z);
+        inc(AActor.x, LX);
+        inc(AActor.y, LY);
+        inc(AActor.z, LZ);
+        LMissile := TMobjBaseRoutines.P_SpawnMissile(AActor, AActor.target, AMissiletype);
+        dec(AActor.x, LX);
+        dec(AActor.y, LY);
+        dec(AActor.z, LZ);
 
       end;
     end;  // case
 
-    if missile <> nil then
+    if Assigned(LMissile) then
     begin
       // Use the actual momentum instead of the missile's Speed property
       // so that this can handle missiles with a high vertical velocity
       // component properly.
-      velocity[0] := missile.momx;
-      velocity[1] := missile.momy;
-      velocity[2] := 0.0;
+      LVelocity[0] := LMissile.momx;
+      LVelocity[1] := LMissile.momy;
+      LVelocity[2] := 0.0;
 
-      missilespeed := round(TVectorMath.Length3(velocity));
+      LMissilespeed := round(TVectorMath.Length3(LVelocity));
 
-      missile.angle := missile.angle + angle;
-      ang := missile.angle shr ANGLETOFINESHIFT;
-      missile.momx := TEngineFixedRoutines.FixedMul(missilespeed, TEngineTableRoutines.finecosine[ang]);
-      missile.momy := TEngineFixedRoutines.FixedMul(missilespeed, TEngineTableRoutines.finesine[ang]);
+      LMissile.angle := LMissile.angle + AAngle;
+      LAng := LMissile.angle shr ANGLETOFINESHIFT;
+      LMissile.momx := TEngineFixedRoutines.FixedMul(LMissilespeed, TEngineTableRoutines.finecosine[LAng]);
+      LMissile.momy := TEngineFixedRoutines.FixedMul(LMissilespeed, TEngineTableRoutines.finesine[LAng]);
 
       // handle projectile shooting projectiles - track the
       // links back to a real owner
-      if (actor.flags and MF_MISSILE <> 0) or (aimmode and 4 <> 0) then
+      if (AActor.flags and MF_MISSILE <> 0) or (AAimmode and 4 <> 0) then
       begin
-        owner := actor;
-        while (owner.flags and MF_MISSILE <> 0) and (owner.target <> nil) do
-          owner := owner.target;
-         missile.target := owner;
+        LOwner := AActor;
+        while (LOwner.flags and MF_MISSILE <> 0) and (Assigned(LOwner.target)) do
+          LOwner := LOwner.target;
+         LMissile.target := LOwner;
         // automatic handling of seeker missiles
-        if actor.flags_ex and missile.flags_ex and MF_EX_SEEKERMISSILE <> 0 then
-          missile.tracer := actor.tracer;
+        if AActor.flags_ex and LMissile.flags_ex and MF_EX_SEEKERMISSILE <> 0 then
+          LMissile.tracer := AActor.tracer;
       end
-      else if missile.flags_ex and MF_EX_SEEKERMISSILE <> 0 then
+      else if LMissile.flags_ex and MF_EX_SEEKERMISSILE <> 0 then
       // automatic handling of seeker missiles
-        missile.tracer := actor.target;
+        LMissile.tracer := AActor.target;
 
     end;
   end;
@@ -6360,38 +6360,38 @@ end;
 // A_CustomMissile(type, height, offset, angle, aimmode, pitch)
 //
 //==============================================================================
-class procedure TCommonSpawnActions.A_CustomMissile(actor: Pmobj_t);
+class procedure TCommonSpawnActions.A_CustomMissile(AActor: Pmobj_t);
 var
-  mobj_no: integer;
-  spawnheight: fixed_t;
-  spawnoffs: fixed_t;
-  angle: angle_t;
-  aimmode: integer;
-  pitch: angle_t;
+  LMobjNo: integer;
+  LSpawnheight: fixed_t;
+  LSpawnoffs: fixed_t;
+  LAngle: angle_t;
+  LAimmode: integer;
+  LPitch: angle_t;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor) then
     exit;
 
-  if actor.state.params.IsComputed[0] then
-    mobj_no := actor.state.params.IntVal[0]
+  if AActor.state.params.IsComputed[0] then
+    LMobjNo := AActor.state.params.IntVal[0]
   else
   begin
-    mobj_no := TInfoCommonRoutines.Info_GetMobjNumForName(actor.state.params.EvaluateStrVal[0]);
-    actor.state.params.IntVal[0] := mobj_no;
+    LMobjNo := TInfoCommonRoutines.Info_GetMobjNumForName(AActor.state.params.EvaluateStrVal[0]);
+    AActor.state.params.IntVal[0] := LMobjNo;
   end;
-  if mobj_no = -1 then
+  if LMobjNo = -1 then
   begin
-    I_Warning('A_CustomMissile(): Unknown missile %s'#13#10, [actor.state.params.StrVal[0]]);
+    I_Warning('A_CustomMissile(): Unknown missile %s'#13#10, [AActor.state.params.StrVal[0]]);
     exit;
   end;
 
-  spawnheight := actor.state.params.FixedVal[1];
-  spawnoffs := actor.state.params.FixedVal[2];
-  angle := ANG1 * actor.state.params.IntVal[3];
-  aimmode := actor.state.params.IntVal[4] and 3;
-  pitch := ANG1 * actor.state.params.IntVal[5];
+  LSpawnheight := AActor.state.params.FixedVal[1];
+  LSpawnoffs := AActor.state.params.FixedVal[2];
+  LAngle := ANG1 * AActor.state.params.IntVal[3];
+  LAimmode := AActor.state.params.IntVal[4] and 3;
+  LPitch := ANG1 * AActor.state.params.IntVal[5];
 
-  TCommonSpawnActionsLocal.P_CustomMissile(actor, mobj_no, spawnheight, spawnoffs, angle, aimmode, pitch);
+  TCommonSpawnActionsLocal.P_CustomMissile(AActor, LMobjNo, LSpawnheight, LSpawnoffs, LAngle, LAimmode, LPitch);
 end;
 
 //==============================================================================
@@ -6401,82 +6401,82 @@ end;
 // A_RandomMissile(type1, type2, type3, ...)
 //
 //==============================================================================
-class procedure TCommonSpawnActions.A_RandomMissile(actor: Pmobj_t);
+class procedure TCommonSpawnActions.A_RandomMissile(AActor: Pmobj_t);
 var
-  ridx: integer;
-  mobj_no: integer;
-  spawnheight: fixed_t;
-  spawnoffs: integer;
-  angle: angle_t;
-  missile: Pmobj_t;
-  ang: angle_t;
-  x, y, z: fixed_t;
-  velocity: TVec3;
-  missilespeed: fixed_t;
-  owner: Pmobj_t;
+  LRidx: integer;
+  LMobjNo: integer;
+  LSpawnheight: fixed_t;
+  LSpawnoffs: integer;
+  LAngle: angle_t;
+  LMissile: Pmobj_t;
+  LAng: angle_t;
+  LX, LY, LZ: fixed_t;
+  LVelocity: TVec3;
+  LMissilespeed: fixed_t;
+  LOwner: Pmobj_t;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor) then
     exit;
 
   // Random index
-  ridx := TEngineRandomRoutines.N_Random mod actor.state.params.Count;
+  LRidx := TEngineRandomRoutines.N_Random mod AActor.state.params.Count;
 
-  if actor.state.params.IsComputed[ridx] then
-    mobj_no := actor.state.params.IntVal[ridx]
+  if AActor.state.params.IsComputed[LRidx] then
+    LMobjNo := AActor.state.params.IntVal[LRidx]
   else
   begin
-    mobj_no := TInfoCommonRoutines.Info_GetMobjNumForName(actor.state.params.EvaluateStrVal[ridx]);
-    actor.state.params.IntVal[ridx] := mobj_no;
+    LMobjNo := TInfoCommonRoutines.Info_GetMobjNumForName(AActor.state.params.EvaluateStrVal[LRidx]);
+    AActor.state.params.IntVal[LRidx] := LMobjNo;
   end;
-  if mobj_no = -1 then
+  if LMobjNo = -1 then
   begin
-    I_Warning('A_RandomMissile(): Unknown missile %s'#13#10, [actor.state.params.StrVal[ridx]]);
+    I_Warning('A_RandomMissile(): Unknown missile %s'#13#10, [AActor.state.params.StrVal[LRidx]]);
     exit;
   end;
 
-  if TInfoRoutines.mobjinfo[mobj_no].speed < 2048 then
-    TInfoRoutines.mobjinfo[mobj_no].speed := TInfoRoutines.mobjinfo[mobj_no].speed * FRACUNIT;  // JVAL fix me!!!
-  spawnheight := 0;
-  spawnoffs := 0;
-  angle := 0;
+  if TInfoRoutines.mobjinfo[LMobjNo].speed < 2048 then
+    TInfoRoutines.mobjinfo[LMobjNo].speed := TInfoRoutines.mobjinfo[LMobjNo].speed * FRACUNIT;  // JVAL fix me!!!
+  LSpawnheight := 0;
+  LSpawnoffs := 0;
+  LAngle := 0;
 
-  if actor.target <> nil then
+  if Assigned(AActor.target) then
   begin
-    ang := (actor.angle - ANG90) shr ANGLETOFINESHIFT;
-    x := spawnoffs * TEngineTableRoutines.finecosine[ang];
-    y := spawnoffs * TEngineTableRoutines.finesine[ang];
-    z := (spawnheight - 32) * FRACUNIT;
-    inc(actor.x, x);
-    inc(actor.y, y);
-    inc(actor.z, z);
-    missile := TMobjBaseRoutines.P_SpawnMissile(actor, actor.target, mobj_no);
-    dec(actor.x, x);
-    dec(actor.y, y);
-    dec(actor.z, z);
+    LAng := (AActor.angle - ANG90) shr ANGLETOFINESHIFT;
+    LX := LSpawnoffs * TEngineTableRoutines.finecosine[LAng];
+    LY := LSpawnoffs * TEngineTableRoutines.finesine[LAng];
+    LZ := (LSpawnheight - 32) * FRACUNIT;
+    inc(AActor.x, LX);
+    inc(AActor.y, LY);
+    inc(AActor.z, LZ);
+    LMissile := TMobjBaseRoutines.P_SpawnMissile(AActor, AActor.target, LMobjNo);
+    dec(AActor.x, LX);
+    dec(AActor.y, LY);
+    dec(AActor.z, LZ);
 
-    if missile <> nil then
+    if Assigned(LMissile) then
     begin
       // Use the actual momentum instead of the missile's Speed property
       // so that this can handle missiles with a high vertical velocity
       // component properly.
-      velocity[0] := missile.momx;
-      velocity[1] := missile.momy;
-      velocity[2] := 0.0;
+      LVelocity[0] := LMissile.momx;
+      LVelocity[1] := LMissile.momy;
+      LVelocity[2] := 0.0;
 
-      missilespeed := round(TVectorMath.Length3(velocity));
+      LMissilespeed := round(TVectorMath.Length3(LVelocity));
 
-      missile.angle := missile.angle + angle;
-      ang := missile.angle shr ANGLETOFINESHIFT;
-      missile.momx := TEngineFixedRoutines.FixedMul(missilespeed, TEngineTableRoutines.finecosine[ang]);
-      missile.momy := TEngineFixedRoutines.FixedMul(missilespeed, TEngineTableRoutines.finesine[ang]);
+      LMissile.angle := LMissile.angle + LAngle;
+      LAng := LMissile.angle shr ANGLETOFINESHIFT;
+      LMissile.momx := TEngineFixedRoutines.FixedMul(LMissilespeed, TEngineTableRoutines.finecosine[LAng]);
+      LMissile.momy := TEngineFixedRoutines.FixedMul(LMissilespeed, TEngineTableRoutines.finesine[LAng]);
 
-      owner := actor;
-      while (owner.flags and MF_MISSILE <> 0) and (owner.target <> nil) do
-        owner := owner.target;
-       missile.target := owner;
+      LOwner := AActor;
+      while (LOwner.flags and MF_MISSILE <> 0) and (Assigned(LOwner.target)) do
+        LOwner := LOwner.target;
+       LMissile.target := LOwner;
       // automatic handling of seeker missiles
-      if actor.flags_ex and missile.flags_ex and MF_EX_SEEKERMISSILE <> 0 then
-        missile.tracer := actor.tracer;
+      if AActor.flags_ex and LMissile.flags_ex and MF_EX_SEEKERMISSILE <> 0 then
+        LMissile.tracer := AActor.tracer;
 
     end;
   end;
@@ -6487,41 +6487,41 @@ end;
 // A_SpawnItem(type, distance, zheight, angle)
 //
 //==============================================================================
-class procedure TCommonSpawnActions.A_SpawnItem(actor: Pmobj_t);
+class procedure TCommonSpawnActions.A_SpawnItem(AActor: Pmobj_t);
 var
-  mobj_no: integer;
-  distance: fixed_t;
-  zheight: fixed_t;
-  mo: Pmobj_t;
-  ang: angle_t;
+  LMobjNo: integer;
+  LDistance: fixed_t;
+  LZheight: fixed_t;
+  LMo: Pmobj_t;
+  LAng: angle_t;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor) then
     exit;
 
-  if actor.state.params.IsComputed[0] then
-    mobj_no := actor.state.params.IntVal[0]
+  if AActor.state.params.IsComputed[0] then
+    LMobjNo := AActor.state.params.IntVal[0]
   else
   begin
-    mobj_no := TInfoCommonRoutines.Info_GetMobjNumForName(actor.state.params.EvaluateStrVal[0]);
-    actor.state.params.IntVal[0] := mobj_no;
+    LMobjNo := TInfoCommonRoutines.Info_GetMobjNumForName(AActor.state.params.EvaluateStrVal[0]);
+    AActor.state.params.IntVal[0] := LMobjNo;
   end;
-  if mobj_no = -1 then
+  if LMobjNo = -1 then
   begin
-    I_Warning('A_SpawnItem(): Unknown item %s'#13#10, [actor.state.params.StrVal[0]]);
+    I_Warning('A_SpawnItem(): Unknown item %s'#13#10, [AActor.state.params.StrVal[0]]);
     exit;
   end;
 
-  distance := actor.state.params.FixedVal[1] + actor.radius + TInfoRoutines.mobjinfo[mobj_no].radius;
+  LDistance := AActor.state.params.FixedVal[1] + AActor.radius + TInfoRoutines.mobjinfo[LMobjNo].radius;
 
-  zheight := actor.state.params.FixedVal[2];
-  ang := ANG1 * actor.state.params.IntVal[3];
+  LZheight := AActor.state.params.FixedVal[2];
+  LAng := ANG1 * AActor.state.params.IntVal[3];
 
-  ang := (ang + actor.angle) shr ANGLETOFINESHIFT;
-  mo := TMobjBaseRoutines.P_SpawnMobj(actor.x + TEngineFixedRoutines.FixedMul(distance, TEngineTableRoutines.finecosine[ang]),
-                    actor.y + TEngineFixedRoutines.FixedMul(distance, TEngineTableRoutines.finesine[ang]),
-                    actor.z{ - actor.floorz }+ zheight, mobj_no);
-  if mo <> nil then
-    mo.angle := actor.angle;
+  LAng := (LAng + AActor.angle) shr ANGLETOFINESHIFT;
+  LMo := TMobjBaseRoutines.P_SpawnMobj(AActor.x + TEngineFixedRoutines.FixedMul(LDistance, TEngineTableRoutines.finecosine[LAng]),
+                    AActor.y + TEngineFixedRoutines.FixedMul(LDistance, TEngineTableRoutines.finesine[LAng]),
+                    AActor.z{ - actor.floorz }+ LZheight, LMobjNo);
+  if Assigned(LMo) then
+    LMo.angle := AActor.angle;
 end;
 
 type
@@ -6531,11 +6531,11 @@ type
   /// </summary>
   TCommonGameDependentActionsLocal = class sealed
   public
-    class function InitSpawnedItem(const self, mo: Pmobj_t; flags: integer): boolean; static;
-    class procedure P_TransferFriendliness(const src, dest: Pmobj_t); static;
-    class procedure P_SetMBF21Flags(const m: Pmobj_t; const bits, mbf21bits: integer); static;
-    class procedure P_UnSetMBF21Flags(const m: Pmobj_t; const bits, mbf21bits: integer); static;
-    class function P_CheckMBF21Flags(const m: Pmobj_t; const bits, mbf21bits: integer): boolean; static;
+    class function InitSpawnedItem(const self, AMo: Pmobj_t; AFlags: integer): boolean; static;
+    class procedure P_TransferFriendliness(const ASrc, ADest: Pmobj_t); static;
+    class procedure P_SetMBF21Flags(const AM: Pmobj_t; const ABits, AMbf21bits: integer); static;
+    class procedure P_UnSetMBF21Flags(const AM: Pmobj_t; const ABits, AMbf21bits: integer); static;
+    class function P_CheckMBF21Flags(const AM: Pmobj_t; const ABits, AMbf21bits: integer): boolean; static;
   end;
 
 //==============================================================================
@@ -6543,118 +6543,118 @@ type
 // InitSpawnedItem
 //
 //==============================================================================
-class function TCommonGameDependentActionsLocal.InitSpawnedItem(const self, mo: Pmobj_t; flags: integer): boolean;
+class function TCommonGameDependentActionsLocal.InitSpawnedItem(const self, AMo: Pmobj_t; AFlags: integer): boolean;
 const
   MAXLOOP = 64;
 var
-  originator: Pmobj_t;
-  loop: integer;
+  LOriginator: Pmobj_t;
+  LLoop: integer;
 begin
-  if mo = nil then
+  if not Assigned(AMo) then
   begin
     result := false;
     exit;
   end;
 
   // JVAL: 20211118 - Dropped flag
-  if flags and SIXF_DROPPED <> 0 then
+  if AFlags and SIXF_DROPPED <> 0 then
 {$IFDEF HEXEN}
-    mo.flags2 := mo.flags2 or MF2_DROPPED;
+    AMo.flags2 := AMo.flags2 or MF2_DROPPED;
 {$ELSE}
-    mo.flags := mo.flags or MF_DROPPED;
+    AMo.flags := AMo.flags or MF_DROPPED;
 {$ENDIF}
 
-  if flags and SIXF_TRANSFERTRANSLATION <> 0 then
-    mo.flags := (mo.flags and not MF_TRANSLATION) or (self.flags and MF_TRANSLATION);
+  if AFlags and SIXF_TRANSFERTRANSLATION <> 0 then
+    AMo.flags := (AMo.flags and not MF_TRANSLATION) or (self.flags and MF_TRANSLATION);
 
-  if flags and SIXF_TRANSFERPOINTERS <> 0 then
+  if AFlags and SIXF_TRANSFERPOINTERS <> 0 then
   begin
-    mo.target := self.target;
-    mo.master := self.master; // This will be overridden later if SIXF_SETMASTER is set
-    mo.tracer := self.tracer;
+    AMo.target := self.target;
+    AMo.master := self.master; // This will be overridden later if SIXF_SETMASTER is set
+    AMo.tracer := self.tracer;
   end;
 
-  originator := self;
+  LOriginator := self;
 
-  if flags and SIXF_ORIGINATOR = 0 then
+  if AFlags and SIXF_ORIGINATOR = 0 then
   begin
-    loop := 0;
-    while originator <> nil do
+    LLoop := 0;
+    while Assigned(LOriginator) do
     begin
-      if originator.flags and MF_MISSILE = 0 then
+      if LOriginator.flags and MF_MISSILE = 0 then
         break;
-      if loop = MAXLOOP then
+      if LLoop = MAXLOOP then
         break;
-      originator := originator.target;
-      inc(loop);
+      LOriginator := LOriginator.target;
+      inc(LLoop);
     end;
   end;
 
-  if flags and SIXF_TELEFRAG <> 0 then
+  if AFlags and SIXF_TELEFRAG <> 0 then
   begin
-    TMapBaseRoutines.P_TeleportMove(mo, mo.x, mo.y);
+    TMapBaseRoutines.P_TeleportMove(AMo, AMo.x, AMo.y);
     // This is needed to ensure consistent behavior.
     // Otherwise it will only spawn if nothing gets telefragged
-    flags := flags or SIXF_NOCHECKPOSITION;
+    AFlags := AFlags or SIXF_NOCHECKPOSITION;
   end;
 
-  if TInfoRandomRoutines.Info_IsMonster(mo._type) then
+  if TInfoRandomRoutines.Info_IsMonster(AMo._type) then
   begin
-    if (flags and SIXF_NOCHECKPOSITION = 0) and not TMapBaseRoutines.P_TestMobjLocation(mo) then
+    if (AFlags and SIXF_NOCHECKPOSITION = 0) and not TMapBaseRoutines.P_TestMobjLocation(AMo) then
     begin
       // The monster is blocked so don't spawn it at all!
-      TMobjBaseRoutines.P_RemoveMobj(mo);
+      TMobjBaseRoutines.P_RemoveMobj(AMo);
       result := false;
       exit;
     end
-    else if (originator <> nil) and (flags and SIXF_NOPOINTERS = 0) then
-      TCommonGameDependentActions.P_CopyFriendliness(originator, mo);
+    else if (Assigned(LOriginator)) and (AFlags and SIXF_NOPOINTERS = 0) then
+      TCommonGameDependentActions.P_CopyFriendliness(LOriginator, AMo);
   end
-  else if flags and SIXF_TRANSFERPOINTERS <> 0 then
+  else if AFlags and SIXF_TRANSFERPOINTERS <> 0 then
   begin
     // If this is a missile or something else set the target to the originator
-    if originator <> nil then
-      mo.target := originator
+    if Assigned(LOriginator) then
+      AMo.target := LOriginator
     else
-      mo.target := self;
+      AMo.target := self;
   end;
 
-  if flags and SIXF_NOPOINTERS <> 0 then
+  if AFlags and SIXF_NOPOINTERS <> 0 then
   begin
     //[MC]Intentionally eliminate pointers. Overrides TRANSFERPOINTERS, but is overridden by SETMASTER/TARGET/TRACER.
-    mo.target := nil;
-    mo.master := nil;
-    mo.tracer := nil;
+    AMo.target := nil;
+    AMo.master := nil;
+    AMo.tracer := nil;
   end;
 
-  if flags and SIXF_SETMASTER <> 0 then
+  if AFlags and SIXF_SETMASTER <> 0 then
   begin
     // don't let it attack you (optional)!
-    mo.master := originator;
+    AMo.master := LOriginator;
   end;
 
-  if flags and SIXF_SETTARGET <> 0 then
+  if AFlags and SIXF_SETTARGET <> 0 then
   begin
-    mo.target := originator;
+    AMo.target := LOriginator;
   end;
 
-  if flags and SIXF_SETTRACER <> 0 then
+  if AFlags and SIXF_SETTRACER <> 0 then
   begin
-    mo.tracer := originator;
+    AMo.tracer := LOriginator;
   end;
 
-  if flags and SIXF_TRANSFERSCALE <> 0 then
+  if AFlags and SIXF_TRANSFERSCALE <> 0 then
   begin
-    mo.scale := self.scale;
+    AMo.scale := self.scale;
   end;
 
-  if flags and SIXF_TRANSFERAMBUSHFLAG <> 0 then
+  if AFlags and SIXF_TRANSFERAMBUSHFLAG <> 0 then
   begin
-    mo.flags := (mo.flags and not MF_AMBUSH) or (self.flags and MF_AMBUSH);
+    AMo.flags := (AMo.flags and not MF_AMBUSH) or (self.flags and MF_AMBUSH);
   end;
 
 {$IFDEF HEXEN}
-  if flags and SIXF_CLEARCALLERTID <> 0 then
+  if AFlags and SIXF_CLEARCALLERTID <> 0 then
   begin
     TMobjRoutines.P_RemoveMobjFromTIDList(self);
     self.tid := 0;
@@ -6662,47 +6662,47 @@ begin
   end;
 {$ENDIF}
 
-  if flags and SIXF_TRANSFERSPECIAL <> 0 then
+  if AFlags and SIXF_TRANSFERSPECIAL <> 0 then
   begin
-    mo.special := self.special;
-    mo.args := self.args;
+    AMo.special := self.special;
+    AMo.args := self.args;
   end;
 
-  if flags and SIXF_CLEARCALLERSPECIAL <> 0 then
+  if AFlags and SIXF_CLEARCALLERSPECIAL <> 0 then
   begin
     self.special := 0;
     FillChar(self.args, SizeOf(self.args), Chr(0));
   end;
 
-  if flags and SIXF_TRANSFERALPHA <> 0 then
+  if AFlags and SIXF_TRANSFERALPHA <> 0 then
   begin
-    mo.alpha := self.alpha;
+    AMo.alpha := self.alpha;
   end;
 
-  if flags and SIXF_TRANSFERRENDERSTYLE <> 0 then
+  if AFlags and SIXF_TRANSFERRENDERSTYLE <> 0 then
   begin
-    mo.RenderStyle := self.RenderStyle;
+    AMo.RenderStyle := self.RenderStyle;
   end;
 
-  if flags and SIXF_TRANSFERSPRITEFRAME <> 0 then
+  if AFlags and SIXF_TRANSFERSPRITEFRAME <> 0 then
   begin
-    mo.sprite := self.sprite;
-    mo.frame := self.frame;
+    AMo.sprite := self.sprite;
+    AMo.frame := self.frame;
   end;
 
-  if flags and SIXF_ISTARGET <> 0 then
+  if AFlags and SIXF_ISTARGET <> 0 then
   begin
-    self.target := mo;
+    self.target := AMo;
   end;
 
-  if flags and SIXF_ISMASTER <> 0 then
+  if AFlags and SIXF_ISMASTER <> 0 then
   begin
-    self.master := mo;
+    self.master := AMo;
   end;
 
-  if flags and SIXF_ISTRACER <> 0 then
+  if AFlags and SIXF_ISTRACER <> 0 then
   begin
-    self.tracer := mo;
+    self.tracer := AMo;
   end;
 
   result := true;
@@ -6724,101 +6724,101 @@ end;
 // chance -> parm9
 //
 //==============================================================================
-class procedure TCommonSpawnActions.A_SpawnItemEx(actor: Pmobj_t);
+class procedure TCommonSpawnActions.A_SpawnItemEx(AActor: Pmobj_t);
 var
-  mobj_no: integer;
-  x, y: fixed_t;
-  xofs, yofs, zofs: fixed_t;
-  momx, momy, momz: fixed_t;
-  newxmom: fixed_t;
-  mo: Pmobj_t;
-  ang, pang1: angle_t;
-  flags: integer;
-  chance: integer;
+  LMobjNo: integer;
+  LX, LY: fixed_t;
+  LXofs, LYofs, LZofs: fixed_t;
+  LMomx, LMomy, LMomz: fixed_t;
+  LNewxmom: fixed_t;
+  LMo: Pmobj_t;
+  LAng, LPang1: angle_t;
+  LFlags: integer;
+  LChance: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor) then
     exit;
 
-  chance := actor.state.params.IntVal[9];
+  LChance := AActor.state.params.IntVal[9];
 
-  if (chance > 0) and (chance < TEngineRandomRoutines.N_Random) then
+  if (LChance > 0) and (LChance < TEngineRandomRoutines.N_Random) then
     exit;
 
-  if actor.state.params.IsComputed[0] then
-    mobj_no := actor.state.params.IntVal[0]
+  if AActor.state.params.IsComputed[0] then
+    LMobjNo := AActor.state.params.IntVal[0]
   else
   begin
-    mobj_no := TInfoCommonRoutines.Info_GetMobjNumForName(actor.state.params.EvaluateStrVal[0]);
-    actor.state.params.IntVal[0] := mobj_no;
+    LMobjNo := TInfoCommonRoutines.Info_GetMobjNumForName(AActor.state.params.EvaluateStrVal[0]);
+    AActor.state.params.IntVal[0] := LMobjNo;
   end;
-  if mobj_no = -1 then
+  if LMobjNo = -1 then
   begin
-    I_Warning('A_SpawnItemEx(): Unknown item %s'#13#10, [actor.state.params.StrVal[0]]);
+    I_Warning('A_SpawnItemEx(): Unknown item %s'#13#10, [AActor.state.params.StrVal[0]]);
     exit;
   end;
 
   // JVAL 20180222 -> IntVal changed to FixedVal
-  xofs := actor.state.params.FixedVal[1];
-  yofs := actor.state.params.FixedVal[2];
-  zofs := actor.state.params.FixedVal[3];
-  momx := actor.state.params.FixedVal[4];
-  momy := actor.state.params.FixedVal[5];
-  momz := actor.state.params.FixedVal[6];
-  pang1 := round(actor.state.params.FloatVal[7] * ANG1);
-  flags := actor.state.params.IntVal[8];
+  LXofs := AActor.state.params.FixedVal[1];
+  LYofs := AActor.state.params.FixedVal[2];
+  LZofs := AActor.state.params.FixedVal[3];
+  LMomx := AActor.state.params.FixedVal[4];
+  LMomy := AActor.state.params.FixedVal[5];
+  LMomz := AActor.state.params.FixedVal[6];
+  LPang1 := round(AActor.state.params.FloatVal[7] * ANG1);
+  LFlags := AActor.state.params.IntVal[8];
 
-  if flags and SIXF_ABSOLUTEANGLE = 0 then
-    pang1 := pang1 + actor.angle;
+  if LFlags and SIXF_ABSOLUTEANGLE = 0 then
+    LPang1 := LPang1 + AActor.angle;
 
-  ang := pang1 shr ANGLETOFINESHIFT;
+  LAng := LPang1 shr ANGLETOFINESHIFT;
 
-  if flags and SIXF_ABSOLUTEPOSITION <> 0 then
+  if LFlags and SIXF_ABSOLUTEPOSITION <> 0 then
   begin
-    x := actor.x + xofs;
-    y := actor.y + yofs;
+    LX := AActor.x + LXofs;
+    LY := AActor.y + LYofs;
   end
   else
   begin
     // in relative mode negative y values mean 'left' and positive ones mean 'right'
     // This is the inverse orientation of the absolute mode!
-    x := actor.x + TEngineFixedRoutines.FixedMul(xofs, TEngineTableRoutines.finecosine[ang]) + TEngineFixedRoutines.FixedMul(yofs, TEngineTableRoutines.finesine[ang]);
-    y := actor.y + TEngineFixedRoutines.FixedMul(xofs, TEngineTableRoutines.finesine[ang]) - TEngineFixedRoutines.FixedMul(yofs, TEngineTableRoutines.finecosine[ang]);
+    LX := AActor.x + TEngineFixedRoutines.FixedMul(LXofs, TEngineTableRoutines.finecosine[LAng]) + TEngineFixedRoutines.FixedMul(LYofs, TEngineTableRoutines.finesine[LAng]);
+    LY := AActor.y + TEngineFixedRoutines.FixedMul(LXofs, TEngineTableRoutines.finesine[LAng]) - TEngineFixedRoutines.FixedMul(LYofs, TEngineTableRoutines.finecosine[LAng]);
   end;
 
-  if flags and SIXF_ABSOLUTEMOMENTUM = 0 then
+  if LFlags and SIXF_ABSOLUTEMOMENTUM = 0 then
   begin
     // Same orientation issue here!
-    newxmom := TEngineFixedRoutines.FixedMul(momx, TEngineTableRoutines.finecosine[ang]) + TEngineFixedRoutines.FixedMul(momy, TEngineTableRoutines.finesine[ang]);
-    momy := TEngineFixedRoutines.FixedMul(momx, TEngineTableRoutines.finesine[ang]) - TEngineFixedRoutines.FixedMul(momy, TEngineTableRoutines.finecosine[ang]);
-    momx := newxmom;
+    LNewxmom := TEngineFixedRoutines.FixedMul(LMomx, TEngineTableRoutines.finecosine[LAng]) + TEngineFixedRoutines.FixedMul(LMomy, TEngineTableRoutines.finesine[LAng]);
+    LMomy := TEngineFixedRoutines.FixedMul(LMomx, TEngineTableRoutines.finesine[LAng]) - TEngineFixedRoutines.FixedMul(LMomy, TEngineTableRoutines.finecosine[LAng]);
+    LMomx := LNewxmom;
   end;
 
-  mo := TMobjBaseRoutines.P_SpawnMobj(x, y, actor.z + zofs, mobj_no);
+  LMo := TMobjBaseRoutines.P_SpawnMobj(LX, LY, AActor.z + LZofs, LMobjNo);
 
-  if mo <> nil then
+  if Assigned(LMo) then
   begin
-    mo.angle := ang1;
-    TCommonGameDependentActionsLocal.InitSpawnedItem(actor, mo, flags);
-    if flags and SIXF_MULTIPLYSPEED <> 0 then
+    LMo.angle := ang1;
+    TCommonGameDependentActionsLocal.InitSpawnedItem(AActor, LMo, LFlags);
+    if LFlags and SIXF_MULTIPLYSPEED <> 0 then
     begin
-      if mo.info.speed < 64 then
+      if LMo.info.speed < 64 then
       begin
-        mo.momx := momx * mo.info.speed;
-        mo.momy := momy * mo.info.speed;
-        mo.momz := momz * mo.info.speed;
+        LMo.momx := LMomx * LMo.info.speed;
+        LMo.momy := LMomy * LMo.info.speed;
+        LMo.momz := LMomz * LMo.info.speed;
       end
       else
       begin
-        mo.momx := TEngineFixedRoutines.FixedMul(momx, mo.info.speed);
-        mo.momy := TEngineFixedRoutines.FixedMul(momy, mo.info.speed);
-        mo.momz := TEngineFixedRoutines.FixedMul(momz, mo.info.speed);
+        LMo.momx := TEngineFixedRoutines.FixedMul(LMomx, LMo.info.speed);
+        LMo.momy := TEngineFixedRoutines.FixedMul(LMomy, LMo.info.speed);
+        LMo.momz := TEngineFixedRoutines.FixedMul(LMomz, LMo.info.speed);
       end;
     end
     else
     begin
-      mo.momx := momx;
-      mo.momy := momy;
-      mo.momz := momz;
+      LMo.momx := LMomx;
+      LMo.momy := LMomy;
+      LMo.momz := LMomz;
     end;
   end;
 end;
@@ -6830,12 +6830,12 @@ end;
 // A_SeekerMissile(threshold: angle; turnMax: angle)
 //
 //==============================================================================
-class procedure TCommonSpawnActions.A_SeekerMissile(actor: Pmobj_t);
+class procedure TCommonSpawnActions.A_SeekerMissile(AActor: Pmobj_t);
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor) then
     exit;
 
-  TMobjBaseRoutines.P_SeekerMissile(actor, actor.state.params.IntVal[0] * ANG1, actor.state.params.IntVal[1] * ANG1);
+  TMobjBaseRoutines.P_SeekerMissile(AActor, AActor.state.params.IntVal[0] * ANG1, AActor.state.params.IntVal[1] * ANG1);
 end;
 
 //==============================================================================
@@ -6843,26 +6843,26 @@ end;
 // A_CStaffMissileSlither
 //
 //==============================================================================
-class procedure TCommonGameDependentActions.A_CStaffMissileSlither(actor: Pmobj_t);
+class procedure TCommonGameDependentActions.A_CStaffMissileSlither(AActor: Pmobj_t);
 var
-  newX, newY: fixed_t;
-  weaveXY: integer;
-  angle: angle_t;
+  LNewX, LNewY: fixed_t;
+  LWeaveXY: integer;
+  LAngle: angle_t;
 begin
-  weaveXY :=
-{$IFDEF HEXEN}actor.special2
-{$ELSE}actor.bob
+  LWeaveXY :=
+{$IFDEF HEXEN}AActor.special2
+{$ELSE}AActor.bob
 {$ENDIF};
-  angle := (actor.angle + ANG90) shr ANGLETOFINESHIFT;
-  newX := actor.x - TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finecosine[angle], FloatBobOffsets[weaveXY]);
-  newY := actor.y - TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finesine[angle], FloatBobOffsets[weaveXY]);
-  weaveXY := (weaveXY + 3) and 63;
-  newX := newX + TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finecosine[angle], FloatBobOffsets[weaveXY]);
-  newY := newY + TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finesine[angle], FloatBobOffsets[weaveXY]);
-  TMapBaseRoutines.P_TryMove(actor, newX, newY);
-{$IFDEF HEXEN}actor.special2
-{$ELSE}actor.bob
-{$ENDIF} := weaveXY;
+  LAngle := (AActor.angle + ANG90) shr ANGLETOFINESHIFT;
+  LNewX := AActor.x - TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finecosine[LAngle], FloatBobOffsets[LWeaveXY]);
+  LNewY := AActor.y - TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finesine[LAngle], FloatBobOffsets[LWeaveXY]);
+  LWeaveXY := (LWeaveXY + 3) and 63;
+  LNewX := LNewX + TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finecosine[LAngle], FloatBobOffsets[LWeaveXY]);
+  LNewY := LNewY + TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finesine[LAngle], FloatBobOffsets[LWeaveXY]);
+  TMapBaseRoutines.P_TryMove(AActor, LNewX, LNewY);
+{$IFDEF HEXEN}AActor.special2
+{$ELSE}AActor.bob
+{$ENDIF} := LWeaveXY;
 end;
 
 //==============================================================================
@@ -6870,59 +6870,59 @@ end;
 // A_SetTranslucent
 //
 //==============================================================================
-class procedure TCommonAppearanceActions.A_SetTranslucent(actor: Pmobj_t);
+class procedure TCommonAppearanceActions.A_SetTranslucent(AActor: Pmobj_t);
 var
-  newstyle: integer;
+  LNewstyle: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor) then
     exit;
 
-  actor.alpha := actor.state.params.FixedVal[0];
+  AActor.alpha := AActor.state.params.FixedVal[0];
 
-  if actor.alpha <= 0 then
+  if AActor.alpha <= 0 then
   begin
-    actor.renderstyle := mrs_normal;
-    actor.flags := actor.flags or MF_SHADOW;
-    actor.alpha := 0;
+    AActor.renderstyle := mrs_normal;
+    AActor.flags := AActor.flags or MF_SHADOW;
+    AActor.alpha := 0;
   end
-  else if actor.alpha >= FRACUNIT then
+  else if AActor.alpha >= FRACUNIT then
   begin
-    actor.renderstyle := mrs_normal;
-    actor.flags := actor.flags and not MF_SHADOW;
-    actor.alpha := FRACUNIT;
+    AActor.renderstyle := mrs_normal;
+    AActor.flags := AActor.flags and not MF_SHADOW;
+    AActor.alpha := FRACUNIT;
   end
   else
   begin
-    if actor.renderstyle = mrs_normal then
-      actor.renderstyle := mrs_translucent;
+    if AActor.renderstyle = mrs_normal then
+      AActor.renderstyle := mrs_translucent;
   end;
 
-  if actor.state.params.Count = 1 then
+  if AActor.state.params.Count = 1 then
     Exit;
 
-  if not actor.state.params.IsComputed[1] then
-    actor.state.params.IntVal[1] := Ord(TRendererRenderStyles.R_GetRenderstyleForName(actor.state.params.StrVal[1]));
+  if not AActor.state.params.IsComputed[1] then
+    AActor.state.params.IntVal[1] := Ord(TRendererRenderStyles.R_GetRenderstyleForName(AActor.state.params.StrVal[1]));
 
-  newstyle := actor.state.params.IntVal[1];
-  if newstyle = Ord(mrs_translucent) then
+  LNewstyle := AActor.state.params.IntVal[1];
+  if LNewstyle = Ord(mrs_translucent) then
   begin
-    actor.renderstyle := mrs_translucent;
-    actor.flags := actor.flags and not MF_SHADOW;
+    AActor.renderstyle := mrs_translucent;
+    AActor.flags := AActor.flags and not MF_SHADOW;
   end
-  else if newstyle = Ord(mrs_add) then
+  else if LNewstyle = Ord(mrs_add) then
   begin
-    actor.renderstyle := mrs_add;
-    actor.flags := actor.flags and not MF_SHADOW;
+    AActor.renderstyle := mrs_add;
+    AActor.flags := AActor.flags and not MF_SHADOW;
   end
-  else if newstyle = Ord(mrs_subtract) then
+  else if LNewstyle = Ord(mrs_subtract) then
   begin
-    actor.renderstyle := mrs_subtract;
-    actor.flags := actor.flags and not MF_SHADOW;
+    AActor.renderstyle := mrs_subtract;
+    AActor.flags := AActor.flags and not MF_SHADOW;
   end
-  else if newstyle = Ord(mrs_normal) then
+  else if LNewstyle = Ord(mrs_normal) then
   begin
-    actor.renderstyle := mrs_normal;
-    actor.flags := actor.flags and not MF_SHADOW;
+    AActor.renderstyle := mrs_normal;
+    AActor.flags := AActor.flags and not MF_SHADOW;
   end;
 
 end;
@@ -6933,25 +6933,25 @@ end;
 // FadeOut(reduce = 10%)
 //
 //==============================================================================
-class procedure TCommonAppearanceActions.A_FadeOut(actor: Pmobj_t);
+class procedure TCommonAppearanceActions.A_FadeOut(AActor: Pmobj_t);
 var
-  reduce: fixed_t;
+  LReduce: fixed_t;
 begin
-  reduce := FRACUNIT div 10;
+  LReduce := FRACUNIT div 10;
 
-  if actor.state.params <> nil then
-    if actor.state.params.Count > 0 then
-      reduce := actor.state.params.FixedVal[0];
+  if Assigned(AActor.state.params) then
+    if AActor.state.params.Count > 0 then
+      LReduce := AActor.state.params.FixedVal[0];
 
-  if actor.renderstyle = mrs_normal then
+  if AActor.renderstyle = mrs_normal then
   begin
-    actor.renderstyle := mrs_translucent;
-    actor.alpha := FRACUNIT;
+    AActor.renderstyle := mrs_translucent;
+    AActor.alpha := FRACUNIT;
   end;
 
-  actor.alpha := actor.alpha - reduce;
-  if actor.alpha <= 0 then
-    TMobjBaseRoutines.P_RemoveMobj(actor);
+  AActor.alpha := AActor.alpha - LReduce;
+  if AActor.alpha <= 0 then
+    TMobjBaseRoutines.P_RemoveMobj(AActor);
 end;
 
 type
@@ -6961,8 +6961,8 @@ type
   /// </summary>
   TCommonAppearanceActionsLocal = class sealed
   public
-    class procedure Do_FadeOut(actor: Pmobj_t; const reduce: integer); static;
-    class procedure Do_FadeIn(actor: Pmobj_t; const incriment: integer); static;
+    class procedure Do_FadeOut(AActor: Pmobj_t; const AReduce: integer); static;
+    class procedure Do_FadeIn(AActor: Pmobj_t; const AIncriment: integer); static;
   end;
 
 //==============================================================================
@@ -6971,17 +6971,17 @@ type
 // reduce -> percentage to reduce fading
 //
 //==============================================================================
-class procedure TCommonAppearanceActionsLocal.Do_FadeOut(actor: Pmobj_t; const reduce: integer);
+class procedure TCommonAppearanceActionsLocal.Do_FadeOut(AActor: Pmobj_t; const AReduce: integer);
 begin
-  if actor.renderstyle = mrs_normal then
+  if AActor.renderstyle = mrs_normal then
   begin
-    actor.renderstyle := mrs_translucent;
-    actor.alpha := FRACUNIT;
+    AActor.renderstyle := mrs_translucent;
+    AActor.alpha := FRACUNIT;
   end;
 
-  actor.alpha := actor.alpha - (reduce * FRACUNIT) div 100;
-  if actor.alpha <= 0 then
-    TMobjBaseRoutines.P_RemoveMobj(actor);
+  AActor.alpha := AActor.alpha - (AReduce * FRACUNIT) div 100;
+  if AActor.alpha <= 0 then
+    TMobjBaseRoutines.P_RemoveMobj(AActor);
 end;
 
 //==============================================================================
@@ -6989,9 +6989,9 @@ end;
 // A_FadeOut10
 //
 //==============================================================================
-class procedure TCommonAppearanceActions.A_FadeOut10(actor: Pmobj_t);
+class procedure TCommonAppearanceActions.A_FadeOut10(AActor: Pmobj_t);
 begin
-  TCommonAppearanceActionsLocal.Do_FadeOut(actor, 10);
+  TCommonAppearanceActionsLocal.Do_FadeOut(AActor, 10);
 end;
 
 //==============================================================================
@@ -6999,9 +6999,9 @@ end;
 // A_FadeOut20
 //
 //==============================================================================
-class procedure TCommonAppearanceActions.A_FadeOut20(actor: Pmobj_t);
+class procedure TCommonAppearanceActions.A_FadeOut20(AActor: Pmobj_t);
 begin
-  TCommonAppearanceActionsLocal.Do_FadeOut(actor, 20);
+  TCommonAppearanceActionsLocal.Do_FadeOut(AActor, 20);
 end;
 
 //==============================================================================
@@ -7009,9 +7009,9 @@ end;
 // A_FadeOut30
 //
 //==============================================================================
-class procedure TCommonAppearanceActions.A_FadeOut30(actor: Pmobj_t);
+class procedure TCommonAppearanceActions.A_FadeOut30(AActor: Pmobj_t);
 begin
-  TCommonAppearanceActionsLocal.Do_FadeOut(actor, 30);
+  TCommonAppearanceActionsLocal.Do_FadeOut(AActor, 30);
 end;
 
 //==============================================================================
@@ -7020,24 +7020,24 @@ end;
 // FadeIn(incriment = 10%)
 //
 //==============================================================================
-class procedure TCommonAppearanceActions.A_FadeIn(actor: Pmobj_t);
+class procedure TCommonAppearanceActions.A_FadeIn(AActor: Pmobj_t);
 var
-  incriment: fixed_t;
+  LIncriment: fixed_t;
 begin
-  if actor.renderstyle = mrs_normal then
+  if AActor.renderstyle = mrs_normal then
     exit;
 
-  incriment := FRACUNIT div 10;
+  LIncriment := FRACUNIT div 10;
 
-  if actor.state.params <> nil then
-    if actor.state.params.Count > 0 then
-      incriment := actor.state.params.FixedVal[0];
+  if Assigned(AActor.state.params) then
+    if AActor.state.params.Count > 0 then
+      LIncriment := AActor.state.params.FixedVal[0];
 
-  actor.alpha := actor.alpha + incriment;
-  if actor.alpha >= FRACUNIT then
+  AActor.alpha := AActor.alpha + LIncriment;
+  if AActor.alpha >= FRACUNIT then
   begin
-    actor.renderstyle := mrs_normal;
-    actor.alpha := FRACUNIT;
+    AActor.renderstyle := mrs_normal;
+    AActor.alpha := FRACUNIT;
   end;
 end;
 
@@ -7047,14 +7047,14 @@ end;
 // incriment -> percentage to inscrease fading
 //
 //==============================================================================
-class procedure TCommonAppearanceActionsLocal.Do_FadeIn(actor: Pmobj_t; const incriment: integer);
+class procedure TCommonAppearanceActionsLocal.Do_FadeIn(AActor: Pmobj_t; const AIncriment: integer);
 begin
-  actor.renderstyle := mrs_translucent;
-  actor.alpha := actor.alpha + (incriment * FRACUNIT) div 100;
-  if actor.alpha > FRACUNIT then
+  AActor.renderstyle := mrs_translucent;
+  AActor.alpha := AActor.alpha + (AIncriment * FRACUNIT) div 100;
+  if AActor.alpha > FRACUNIT then
   begin
-    actor.alpha := FRACUNIT;
-    actor.renderstyle := mrs_normal
+    AActor.alpha := FRACUNIT;
+    AActor.renderstyle := mrs_normal
   end;
 end;
 
@@ -7063,9 +7063,9 @@ end;
 // A_FadeIn10
 //
 //==============================================================================
-class procedure TCommonAppearanceActions.A_FadeIn10(actor: Pmobj_t);
+class procedure TCommonAppearanceActions.A_FadeIn10(AActor: Pmobj_t);
 begin
-  TCommonAppearanceActionsLocal.Do_FadeIn(actor, 10);
+  TCommonAppearanceActionsLocal.Do_FadeIn(AActor, 10);
 end;
 
 //==============================================================================
@@ -7073,9 +7073,9 @@ end;
 // A_FadeIn20
 //
 //==============================================================================
-class procedure TCommonAppearanceActions.A_FadeIn20(actor: Pmobj_t);
+class procedure TCommonAppearanceActions.A_FadeIn20(AActor: Pmobj_t);
 begin
-  TCommonAppearanceActionsLocal.Do_FadeIn(actor, 20);
+  TCommonAppearanceActionsLocal.Do_FadeIn(AActor, 20);
 end;
 
 //==============================================================================
@@ -7083,9 +7083,9 @@ end;
 // A_FadeIn30
 //
 //==============================================================================
-class procedure TCommonAppearanceActions.A_FadeIn30(actor: Pmobj_t);
+class procedure TCommonAppearanceActions.A_FadeIn30(AActor: Pmobj_t);
 begin
-  TCommonAppearanceActionsLocal.Do_FadeIn(actor, 30);
+  TCommonAppearanceActionsLocal.Do_FadeIn(AActor, 30);
 end;
 
 //==============================================================================
@@ -7093,43 +7093,43 @@ end;
 // A_MissileAttack(missilename = actor.info.missiletype)
 //
 //==============================================================================
-class procedure TCommonAttackActions.A_MissileAttack(actor: Pmobj_t);
+class procedure TCommonAttackActions.A_MissileAttack(AActor: Pmobj_t);
 var
-  missile: Pmobj_t;
-  mobj_no: integer;
+  LMissile: Pmobj_t;
+  LMobjNo: integer;
 begin
-  mobj_no := actor.info.missiletype;
+  LMobjNo := AActor.info.missiletype;
 
-  if actor.state.params <> nil then
+  if Assigned(AActor.state.params) then
   begin
-    if actor.state.params.IsComputed[0] then
-      mobj_no := actor.state.params.IntVal[0]
+    if AActor.state.params.IsComputed[0] then
+      LMobjNo := AActor.state.params.IntVal[0]
     else
     begin
-      mobj_no := TInfoCommonRoutines.Info_GetMobjNumForName(actor.state.params.EvaluateStrVal[0]);
-      actor.state.params.IntVal[0] := mobj_no;
+      LMobjNo := TInfoCommonRoutines.Info_GetMobjNumForName(AActor.state.params.EvaluateStrVal[0]);
+      AActor.state.params.IntVal[0] := LMobjNo;
     end;
-    if mobj_no = -1 then
+    if LMobjNo = -1 then
     begin
-      I_Warning('A_MissileAttack(): Unknown missile %s'#13#10, [actor.state.params.StrVal[0]]);
+      I_Warning('A_MissileAttack(): Unknown missile %s'#13#10, [AActor.state.params.StrVal[0]]);
       exit;
     end;
   end
-  else if mobj_no <= 0 then
+  else if LMobjNo <= 0 then
   begin
     I_Warning('A_MissileAttack(): Unknown missile'#13#10);
     exit;
   end;
 
-  if TInfoRoutines.mobjinfo[mobj_no].speed < 256 then
-    TInfoRoutines.mobjinfo[mobj_no].speed := TInfoRoutines.mobjinfo[mobj_no].speed * FRACUNIT;  // JVAL fix me!!!
+  if TInfoRoutines.mobjinfo[LMobjNo].speed < 256 then
+    TInfoRoutines.mobjinfo[LMobjNo].speed := TInfoRoutines.mobjinfo[LMobjNo].speed * FRACUNIT;  // JVAL fix me!!!
 
-  missile := TMobjBaseRoutines.P_SpawnMissile(actor, actor.target, mobj_no);
+  LMissile := TMobjBaseRoutines.P_SpawnMissile(AActor, AActor.target, LMobjNo);
 
-  if missile <> nil then
+  if Assigned(LMissile) then
   begin
-    if missile.flags_ex and MF_EX_SEEKERMISSILE <> 0 then
-      missile.tracer := actor.target;
+    if LMissile.flags_ex and MF_EX_SEEKERMISSILE <> 0 then
+      LMissile.tracer := AActor.target;
   end;
 
 end;
@@ -7139,24 +7139,24 @@ end;
 // A_AdjustSideSpot(sideoffset: float)
 //
 //==============================================================================
-class procedure TCommonMovementActions.A_AdjustSideSpot(actor: Pmobj_t);
+class procedure TCommonMovementActions.A_AdjustSideSpot(AActor: Pmobj_t);
 var
-  offs: fixed_t;
-  ang: angle_t;
-  x, y: fixed_t;
+  LOffs: fixed_t;
+  LAng: angle_t;
+  LX, LY: fixed_t;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 1) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 1) then
     exit;
 
-  offs := actor.state.params.Fixedval[0];
+  LOffs := AActor.state.params.Fixedval[0];
 
-  ang := actor.angle shr ANGLETOFINESHIFT;
+  LAng := AActor.angle shr ANGLETOFINESHIFT;
 
-  x := TEngineFixedRoutines.FixedMul(offs, TEngineTableRoutines.finecosine[ang]);
-  y := TEngineFixedRoutines.FixedMul(offs, TEngineTableRoutines.finesine[ang]);
+  LX := TEngineFixedRoutines.FixedMul(LOffs, TEngineTableRoutines.finecosine[LAng]);
+  LY := TEngineFixedRoutines.FixedMul(LOffs, TEngineTableRoutines.finesine[LAng]);
 
-  actor.x := actor.x + x;
-  actor.y := actor.y + y;
+  AActor.x := AActor.x + LX;
+  AActor.y := AActor.y + LY;
 end;
 
 //==============================================================================
@@ -7166,12 +7166,12 @@ end;
 // Changes z momentum
 //
 //==============================================================================
-class procedure TCommonMovementActions.A_ThrustZ(actor: Pmobj_t);
+class procedure TCommonMovementActions.A_ThrustZ(AActor: Pmobj_t);
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 1) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 1) then
     exit;
 
-  actor.momz := actor.momz + actor.state.params.FixedVal[0];
+  AActor.momz := AActor.momz + AActor.state.params.FixedVal[0];
 end;
 
 //==============================================================================
@@ -7181,21 +7181,21 @@ end;
 // Changes x, y momentum
 //
 //==============================================================================
-class procedure TCommonMovementActions.A_ThrustXY(actor: Pmobj_t);
+class procedure TCommonMovementActions.A_ThrustXY(AActor: Pmobj_t);
 var
-  ang: angle_t;
-  thrust: fixed_t;
+  LAng: angle_t;
+  LThrust: fixed_t;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor) then
     exit;
 
-  thrust := actor.state.params.FixedVal[0];
+  LThrust := AActor.state.params.FixedVal[0];
 
-  ang := actor.angle + round(actor.state.params.FloatVal[1] * ANG1);
-  ang := ang shr ANGLETOFINESHIFT;
+  LAng := AActor.angle + round(AActor.state.params.FloatVal[1] * ANG1);
+  LAng := LAng shr ANGLETOFINESHIFT;
 
-  actor.momx := actor.momx + TEngineFixedRoutines.FixedMul(thrust, TEngineTableRoutines.finecosine[ang]);
-  actor.momy := actor.momy + TEngineFixedRoutines.FixedMul(thrust, TEngineTableRoutines.finesine[ang]);
+  AActor.momx := AActor.momx + TEngineFixedRoutines.FixedMul(LThrust, TEngineTableRoutines.finecosine[LAng]);
+  AActor.momy := AActor.momy + TEngineFixedRoutines.FixedMul(LThrust, TEngineTableRoutines.finesine[LAng]);
 end;
 
 //==============================================================================
@@ -7205,22 +7205,22 @@ end;
 // Changes the actor's angle
 //
 //==============================================================================
-class procedure TCommonMovementActions.A_Turn(actor: Pmobj_t);
+class procedure TCommonMovementActions.A_Turn(AActor: Pmobj_t);
 var
-  ang: angle_t;
+  LAng: angle_t;
 begin
   // JVAL: 20210109 - DEHEXTRA support
-  if actor.state.params = nil then
+  if not Assigned(AActor.state.params) then
   begin
-    actor.angle := actor.angle + actor.state.misc1 * ANG1;
+    AActor.angle := AActor.angle + AActor.state.misc1 * ANG1;
     exit;
   end;
 
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 1) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 1) then
     exit;
 
-  ang := round(actor.state.params.FloatVal[0] * ANG1);
-  actor.angle := actor.angle + ang;
+  LAng := round(AActor.state.params.FloatVal[0] * ANG1);
+  AActor.angle := AActor.angle + LAng;
 end;
 
 //==============================================================================
@@ -7230,34 +7230,34 @@ end;
 // Jump conditionally to another state if distance to target is closer to first parameter
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_JumpIfCloser(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_JumpIfCloser(AActor: Pmobj_t);
 var
-  dist: fixed_t;
-  target: Pmobj_t;
-  offset: integer;
+  LDist: fixed_t;
+  LTarget: Pmobj_t;
+  LOffset: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 2) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 2) then
     exit;
 
-  if actor.player = nil then
-    target := actor.target
+  if not Assigned(AActor.player) then
+    LTarget := AActor.target
   else
   begin
     // Does the player aim at something that can be shot?
-    TCommonAttackActions.P_BulletSlope(actor);
-    target := TMapAim.LineTarget;
+    TCommonAttackActions.P_BulletSlope(AActor);
+    LTarget := TMapAim.LineTarget;
   end;
 
   // No target - no jump
-  if target = nil then
+  if not Assigned(LTarget) then
     exit;
 
-  dist := actor.state.params.FixedVal[0];
-  if TMapUtilRoutines.P_AproxDistance(actor.x - target.x, actor.y - target.y) < dist then
+  LDist := AActor.state.params.FixedVal[0];
+  if TMapUtilRoutines.P_AproxDistance(AActor.x - LTarget.x, AActor.y - LTarget.y) < LDist then
   begin
-    offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[1]);
-    if @TInfoRoutines.states[offset] <> actor.state then
-      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
+    LOffset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(AActor, AActor.state.params.StrVal[1]);
+    if @TInfoRoutines.states[LOffset] <> AActor.state then
+      TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LOffset));
   end;
 end;
 
@@ -7268,18 +7268,18 @@ end;
 // Jump conditionally to another state if health is lower to first parameter
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_JumpIfHealthLower(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_JumpIfHealthLower(AActor: Pmobj_t);
 var
-  offset: integer;
+  LOffset: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 2) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 2) then
     exit;
 
-  if actor.health < actor.state.params.IntVal[0] then
+  if AActor.health < AActor.state.params.IntVal[0] then
   begin
-    offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[1]);
-    if @TInfoRoutines.states[offset] <> actor.state then
-      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
+    LOffset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(AActor, AActor.state.params.StrVal[1]);
+    if @TInfoRoutines.states[LOffset] <> AActor.state then
+      TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LOffset));
   end;
 end;
 
@@ -7288,13 +7288,13 @@ end;
 // A_ScreamAndUnblock
 //
 //==============================================================================
-class procedure TCommonDamageActions.A_ScreamAndUnblock(actor: Pmobj_t);
+class procedure TCommonDamageActions.A_ScreamAndUnblock(AActor: Pmobj_t);
 begin
-  TMonsterBaseActions.A_Scream(actor);
+  TMonsterBaseActions.A_Scream(AActor);
 {$IFDEF HERETIC}
-  THereticMonsterActions.A_NoBlocking(actor);
+  THereticMonsterActions.A_NoBlocking(AActor);
 {$ELSE}
-  TExtraRoutines.A_NoBlocking(actor);
+  TExtraRoutines.A_NoBlocking(AActor);
 {$ENDIF}
 end;
 
@@ -7303,9 +7303,9 @@ end;
 // A_Missile
 //
 //==============================================================================
-class procedure TCommonStateBitActions.A_Missile(actor: Pmobj_t);
+class procedure TCommonStateBitActions.A_Missile(AActor: Pmobj_t);
 begin
-  actor.flags := actor.flags or MF_MISSILE;
+  AActor.flags := AActor.flags or MF_MISSILE;
 end;
 
 //==============================================================================
@@ -7313,9 +7313,9 @@ end;
 // A_NoMissile
 //
 //==============================================================================
-class procedure TCommonStateBitActions.A_NoMissile(actor: Pmobj_t);
+class procedure TCommonStateBitActions.A_NoMissile(AActor: Pmobj_t);
 begin
-  actor.flags := actor.flags and not MF_MISSILE;
+  AActor.flags := AActor.flags and not MF_MISSILE;
 end;
 
 //
@@ -7343,7 +7343,7 @@ type
   /// </summary>
   TCommonMovementActionsLocal = class sealed
   public
-    class procedure P_RandomChaseDir(actor: Pmobj_t); static;
+    class procedure P_RandomChaseDir(AActor: Pmobj_t); static;
   end;
 
 //==============================================================================
@@ -7351,51 +7351,51 @@ type
 // P_RandomChaseDir
 //
 //==============================================================================
-class procedure TCommonMovementActionsLocal.P_RandomChaseDir(actor: Pmobj_t);
+class procedure TCommonMovementActionsLocal.P_RandomChaseDir(AActor: Pmobj_t);
 var
-  turndir, tdir: integer;
-  olddir: integer;
-  turnaround: dirtype_t;
+  LTurndir, LTdir: integer;
+  LOlddir: integer;
+  LTurnaround: dirtype_t;
 begin
-  olddir := actor.movedir;
-  turnaround := opposite[olddir];
+  LOlddir := AActor.movedir;
+  LTurnaround := opposite[LOlddir];
 
   // If the actor elects to continue in its current direction, let it do
   // so unless the way is blocked. Then it must turn.
   if TEngineRandomRoutines.N_Random < 150 then
   begin
-    if TEnemyBaseRoutines.P_TryWalk(actor) then
+    if TEnemyBaseRoutines.P_TryWalk(AActor) then
       exit;
   end;
 
-  turndir := 1 - 2 * (TEngineRandomRoutines.N_Random and 1);
+  LTurndir := 1 - 2 * (TEngineRandomRoutines.N_Random and 1);
 
-  if olddir = Ord(DI_NODIR) then
-    olddir := TEngineRandomRoutines.N_Random and 7;
+  if LOlddir = Ord(DI_NODIR) then
+    LOlddir := TEngineRandomRoutines.N_Random and 7;
 
-  tdir := (Ord(olddir) + turndir) and 7;
-  while tdir <> olddir do
+  LTdir := (Ord(LOlddir) + LTurndir) and 7;
+  while LTdir <> LOlddir do
   begin
-    if tdir <> Ord(turnaround) then
+    if LTdir <> Ord(LTurnaround) then
     begin
-      actor.movedir := tdir;
-      if TEnemyBaseRoutines.P_TryWalk(actor) then
+      AActor.movedir := LTdir;
+      if TEnemyBaseRoutines.P_TryWalk(AActor) then
         exit;
     end;
-    tdir := (tdir + turndir) and 7;
+    LTdir := (LTdir + LTurndir) and 7;
   end;
 
-  if turnaround <> DI_NODIR then
+  if LTurnaround <> DI_NODIR then
   begin
-    actor.movedir := Ord(turnaround);
-    if TEnemyBaseRoutines.P_TryWalk(actor) then
+    AActor.movedir := Ord(LTurnaround);
+    if TEnemyBaseRoutines.P_TryWalk(AActor) then
     begin
-      actor.movecount := TEngineRandomRoutines.N_Random and 15;
+      AActor.movecount := TEngineRandomRoutines.N_Random and 15;
       exit;
     end;
   end;
 
-  actor.movedir := Ord(DI_NODIR);  // cannot move
+  AActor.movedir := Ord(DI_NODIR);  // cannot move
 end;
 
 //==============================================================================
@@ -7403,31 +7403,31 @@ end;
 // A_Wander
 //
 //==============================================================================
-class procedure TCommonMovementActions.A_Wander(actor: Pmobj_t);
+class procedure TCommonMovementActions.A_Wander(AActor: Pmobj_t);
 var
-  delta: integer;
+  LDelta: integer;
 begin
   // modify target threshold
-  if actor.threshold <> 0 then
-    actor.threshold := actor.threshold - 1;
+  if AActor.threshold <> 0 then
+    AActor.threshold := AActor.threshold - 1;
 
   // turn towards movement direction if not there yet
-  if actor.movedir < 8 then
+  if AActor.movedir < 8 then
   begin
-    actor.angle := actor.angle and $E0000000;
-    delta := actor.angle - TDelphiRoutines._SHLW(actor.movedir, 29);
+    AActor.angle := AActor.angle and $E0000000;
+    LDelta := AActor.angle - TDelphiRoutines._SHLW(AActor.movedir, 29);
 
-    if delta > 0 then
-      actor.angle := actor.angle - ANG45
-    else if delta < 0 then
-      actor.angle := actor.angle + ANG45;
+    if LDelta > 0 then
+      AActor.angle := AActor.angle - ANG45
+    else if LDelta < 0 then
+      AActor.angle := AActor.angle + ANG45;
   end;
 
-  dec(actor.movecount);
-  if (actor.movecount < 0) or TEnemyBaseRoutines.P_Move(actor) then
+  dec(AActor.movecount);
+  if (AActor.movecount < 0) or TEnemyBaseRoutines.P_Move(AActor) then
   begin
-    TCommonMovementActionsLocal.P_RandomChaseDir(actor);
-    actor.movecount := actor.movecount + 5;
+    TCommonMovementActionsLocal.P_RandomChaseDir(AActor);
+    AActor.movecount := AActor.movecount + 5;
   end;
 end;
 
@@ -7436,9 +7436,9 @@ end;
 // A_GhostOn
 //
 //==============================================================================
-class procedure TCommonAppearanceActions.A_GhostOn(actor: Pmobj_t);
+class procedure TCommonAppearanceActions.A_GhostOn(AActor: Pmobj_t);
 begin
-  actor.flags := actor.flags or MF_SHADOW;
+  AActor.flags := AActor.flags or MF_SHADOW;
 end;
 
 //==============================================================================
@@ -7446,9 +7446,9 @@ end;
 // A_GhostOff
 //
 //==============================================================================
-class procedure TCommonAppearanceActions.A_GhostOff(actor: Pmobj_t);
+class procedure TCommonAppearanceActions.A_GhostOff(AActor: Pmobj_t);
 begin
-  actor.flags := actor.flags and not MF_SHADOW;
+  AActor.flags := AActor.flags and not MF_SHADOW;
 end;
 
 //==============================================================================
@@ -7456,12 +7456,12 @@ end;
 // A_Turn5
 //
 //==============================================================================
-class procedure TCommonMovementActions.A_Turn5(actor: Pmobj_t);
+class procedure TCommonMovementActions.A_Turn5(AActor: Pmobj_t);
 var
-  ang: angle_t;
+  LAng: angle_t;
 begin
-  ang := 5 * ANG1;
-  actor.angle := actor.angle + ang;
+  LAng := 5 * ANG1;
+  AActor.angle := AActor.angle + LAng;
 end;
 
 //==============================================================================
@@ -7469,12 +7469,12 @@ end;
 // A_Turn10
 //
 //==============================================================================
-class procedure TCommonMovementActions.A_Turn10(actor: Pmobj_t);
+class procedure TCommonMovementActions.A_Turn10(AActor: Pmobj_t);
 var
-  ang: angle_t;
+  LAng: angle_t;
 begin
-  ang := 10 * ANG1;
-  actor.angle := actor.angle + ang;
+  LAng := 10 * ANG1;
+  AActor.angle := AActor.angle + LAng;
 end;
 
 //==============================================================================
@@ -7484,9 +7484,9 @@ end;
 // Set blocking flag
 //
 //==============================================================================
-class procedure TCommonStateBitActions.A_Blocking(actor: Pmobj_t);
+class procedure TCommonStateBitActions.A_Blocking(AActor: Pmobj_t);
 begin
-  actor.flags := actor.flags or MF_SOLID;
+  AActor.flags := AActor.flags or MF_SOLID;
 end;
 
 //==============================================================================
@@ -7494,9 +7494,9 @@ end;
 // A_DoNotRunScripts
 //
 //==============================================================================
-class procedure TCommonStateBitActions.A_DoNotRunScripts(actor: Pmobj_t);
+class procedure TCommonStateBitActions.A_DoNotRunScripts(AActor: Pmobj_t);
 begin
-  actor.flags2_ex := actor.flags2_ex or MF2_EX_DONTRUNSCRIPTS;
+  AActor.flags2_ex := AActor.flags2_ex or MF2_EX_DONTRUNSCRIPTS;
 end;
 
 //==============================================================================
@@ -7504,9 +7504,9 @@ end;
 // A_DoRunScripts
 //
 //==============================================================================
-class procedure TCommonStateBitActions.A_DoRunScripts(actor: Pmobj_t);
+class procedure TCommonStateBitActions.A_DoRunScripts(AActor: Pmobj_t);
 begin
-  actor.flags2_ex := actor.flags2_ex and not MF2_EX_DONTRUNSCRIPTS;
+  AActor.flags2_ex := AActor.flags2_ex and not MF2_EX_DONTRUNSCRIPTS;
 end;
 
 //==============================================================================
@@ -7514,28 +7514,28 @@ end;
 // A_SetDropItem
 //
 //==============================================================================
-class procedure TCommonStateParamActions.A_SetDropItem(actor: Pmobj_t);
+class procedure TCommonStateParamActions.A_SetDropItem(AActor: Pmobj_t);
 var
-  mobj_no: integer;
+  LMobjNo: integer;
 begin
-  if not P_CheckStateParams(actor, 1) then
+  if not P_CheckStateParams(AActor, 1) then
     exit;
 
-  if actor.state.params.IsComputed[0] then
-    mobj_no := actor.state.params.IntVal[0]
+  if AActor.state.params.IsComputed[0] then
+    LMobjNo := AActor.state.params.IntVal[0]
   else
   begin
-    mobj_no := TInfoCommonRoutines.Info_GetMobjNumForName(actor.state.params.EvaluateStrVal[0]);
-    actor.state.params.IntVal[0] := mobj_no;
+    LMobjNo := TInfoCommonRoutines.Info_GetMobjNumForName(AActor.state.params.EvaluateStrVal[0]);
+    AActor.state.params.IntVal[0] := LMobjNo;
   end;
-  if mobj_no = -1 then
+  if LMobjNo = -1 then
   begin
-    I_Warning('A_SetDropItem(): Unknown item %s'#13#10, [actor.state.params.StrVal[0]]);
+    I_Warning('A_SetDropItem(): Unknown item %s'#13#10, [AActor.state.params.StrVal[0]]);
     exit;
   end;
 
-  actor.dropitem := mobj_no;
-  actor.flags2_ex := actor.flags2_ex or MF2_EX_CUSTOMDROPITEM;
+  AActor.dropitem := LMobjNo;
+  AActor.flags2_ex := AActor.flags2_ex or MF2_EX_CUSTOMDROPITEM;
 end;
 
 //==============================================================================
@@ -7543,10 +7543,10 @@ end;
 // A_SetDefaultDropItem
 //
 //==============================================================================
-class procedure TCommonStateParamActions.A_SetDefaultDropItem(actor: Pmobj_t);
+class procedure TCommonStateParamActions.A_SetDefaultDropItem(AActor: Pmobj_t);
 begin
-  actor.dropitem := 0;
-  actor.flags2_ex := actor.flags2_ex and not MF2_EX_CUSTOMDROPITEM;
+  AActor.dropitem := 0;
+  AActor.flags2_ex := AActor.flags2_ex and not MF2_EX_CUSTOMDROPITEM;
 end;
 
 //==============================================================================
@@ -7554,31 +7554,31 @@ end;
 // A_TargetDropItem
 //
 //==============================================================================
-class procedure TCommonStateParamActions.A_TargetDropItem(actor: Pmobj_t);
+class procedure TCommonStateParamActions.A_TargetDropItem(AActor: Pmobj_t);
 var
-  mobj_no: integer;
+  LMobjNo: integer;
 begin
-  if not P_CheckStateParams(actor, 1) then
+  if not P_CheckStateParams(AActor, 1) then
     exit;
 
-  if actor.target = nil then
+  if not Assigned(AActor.target) then
     exit;
 
-  if actor.state.params.IsComputed[0] then
-    mobj_no := actor.state.params.IntVal[0]
+  if AActor.state.params.IsComputed[0] then
+    LMobjNo := AActor.state.params.IntVal[0]
   else
   begin
-    mobj_no := TInfoCommonRoutines.Info_GetMobjNumForName(actor.state.params.EvaluateStrVal[0]);
-    actor.state.params.IntVal[0] := mobj_no;
+    LMobjNo := TInfoCommonRoutines.Info_GetMobjNumForName(AActor.state.params.EvaluateStrVal[0]);
+    AActor.state.params.IntVal[0] := LMobjNo;
   end;
-  if mobj_no = -1 then
+  if LMobjNo = -1 then
   begin
-    I_Warning('A_TargetDropItem(): Unknown item %s'#13#10, [actor.state.params.StrVal[0]]);
+    I_Warning('A_TargetDropItem(): Unknown item %s'#13#10, [AActor.state.params.StrVal[0]]);
     exit;
   end;
 
-  actor.target.dropitem := mobj_no;
-  actor.target.flags2_ex := actor.target.flags2_ex or MF2_EX_CUSTOMDROPITEM;
+  AActor.target.dropitem := LMobjNo;
+  AActor.target.flags2_ex := AActor.target.flags2_ex or MF2_EX_CUSTOMDROPITEM;
 end;
 
 //==============================================================================
@@ -7586,13 +7586,13 @@ end;
 // A_DefaultTargetDropItem
 //
 //==============================================================================
-class procedure TCommonStateParamActions.A_DefaultTargetDropItem(actor: Pmobj_t);
+class procedure TCommonStateParamActions.A_DefaultTargetDropItem(AActor: Pmobj_t);
 begin
-  if actor.target = nil then
+  if not Assigned(AActor.target) then
     exit;
 
-  actor.target.dropitem := 0;
-  actor.target.flags2_ex := actor.target.flags2_ex and not MF2_EX_CUSTOMDROPITEM;
+  AActor.target.dropitem := 0;
+  AActor.target.flags2_ex := AActor.target.flags2_ex and not MF2_EX_CUSTOMDROPITEM;
 end;
 
 //==============================================================================
@@ -7600,20 +7600,20 @@ end;
 // P_ActorTarget
 //
 //==============================================================================
-class function TCommonStateParamActions.P_ActorTarget(const actor: Pmobj_t): Pmobj_t;
+class function TCommonStateParamActions.P_ActorTarget(const AActor: Pmobj_t): Pmobj_t;
 begin
-  if actor = nil then
+  if not Assigned(AActor) then
   begin
     result := nil;
     exit;
   end;
 
-  if actor.player = nil then
-    result := actor.target
+  if not Assigned(AActor.player) then
+    result := AActor.target
   else
   begin
     // Does the player aim at something that can be shot?
-    TCommonAttackActions.P_BulletSlope(actor);
+    TCommonAttackActions.P_BulletSlope(AActor);
     result := TMapAim.LineTarget;
   end;
 end;
@@ -7623,109 +7623,109 @@ end;
 // A_GlobalEarthQuake (tics: integer);
 //
 //==============================================================================
-class procedure TCommonSearchActions.A_GlobalEarthQuake(actor: Pmobj_t);
+class procedure TCommonSearchActions.A_GlobalEarthQuake(AActor: Pmobj_t);
 var
-  qtics: integer;
-  i: integer;
+  LQtics: integer;
+  LI: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 1) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 1) then
     exit;
 
-  qtics := actor.state.params.IntVal[0] * FRACUNIT;
-  for i := 0 to MAXPLAYERS - 1 do
-    if TGameSession.PlayerInGame[i] then
+  LQtics := AActor.state.params.IntVal[0] * FRACUNIT;
+  for LI := 0 to MAXPLAYERS - 1 do
+    if TGameSession.PlayerInGame[LI] then
     begin
-      TGameSession.Players[i].quaketics := qtics;
-      TGameSession.Players[i].quakeintensity := FRACUNIT;
+      TGameSession.Players[LI].quaketics := LQtics;
+      TGameSession.Players[LI].quakeintensity := FRACUNIT;
     end;
 end;
 
 // A_SetMapStr(var: string; value1: string; [value2: string],...)
 //
 //==============================================================================
-class procedure TCommonCustomParamActions.A_SetMapStr(actor: Pmobj_t);
+class procedure TCommonCustomParamActions.A_SetMapStr(AActor: Pmobj_t);
 var
-  s: string;
-  i: integer;
+  LS: string;
+  LI: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor) then
     exit;
 
-  s := '';
-  for i := 1 to actor.state.params.Count - 1 do
+  LS := '';
+  for LI := 1 to AActor.state.params.Count - 1 do
   begin
-    s := s + actor.state.params.StrVal[i];
-    if i < actor.state.params.Count - 1 then
-      s := s + ' ';
+    LS := LS + AActor.state.params.StrVal[LI];
+    if LI < AActor.state.params.Count - 1 then
+      LS := LS + ' ';
   end;
 
-  TScriptGlobalImports.PS_SetMapStr(actor.state.params.StrVal[0], s);
+  TScriptGlobalImports.PS_SetMapStr(AActor.state.params.StrVal[0], LS);
 end;
 
 // A_SetWorldStr(var: string; value1: string; [value2: string],...)
 //
 //==============================================================================
-class procedure TCommonCustomParamActions.A_SetWorldStr(actor: Pmobj_t);
+class procedure TCommonCustomParamActions.A_SetWorldStr(AActor: Pmobj_t);
 var
-  s: string;
-  i: integer;
+  LS: string;
+  LI: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor) then
     exit;
 
-  s := '';
-  for i := 1 to actor.state.params.Count - 1 do
+  LS := '';
+  for LI := 1 to AActor.state.params.Count - 1 do
   begin
-    s := s + actor.state.params.StrVal[i];
-    if i < actor.state.params.Count - 1 then
-      s := s + ' ';
+    LS := LS + AActor.state.params.StrVal[LI];
+    if LI < AActor.state.params.Count - 1 then
+      LS := LS + ' ';
   end;
 
-  TScriptGlobalImports.PS_SetWorldStr(actor.state.params.StrVal[0], s);
+  TScriptGlobalImports.PS_SetWorldStr(AActor.state.params.StrVal[0], LS);
 end;
 
 // A_SetMapInt(var: string; value: integer);
 //
 //==============================================================================
-class procedure TCommonCustomParamActions.A_SetMapInt(actor: Pmobj_t);
+class procedure TCommonCustomParamActions.A_SetMapInt(AActor: Pmobj_t);
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 2) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 2) then
     exit;
 
-  TScriptGlobalImports.PS_SetMapInt(actor.state.params.StrVal[0], actor.state.params.IntVal[1]);
+  TScriptGlobalImports.PS_SetMapInt(AActor.state.params.StrVal[0], AActor.state.params.IntVal[1]);
 end;
 
 // A_SetWorldInt(var: string; value: integer);
 //
 //==============================================================================
-class procedure TCommonCustomParamActions.A_SetWorldInt(actor: Pmobj_t);
+class procedure TCommonCustomParamActions.A_SetWorldInt(AActor: Pmobj_t);
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 2) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 2) then
     exit;
 
-  TScriptGlobalImports.PS_SetWorldInt(actor.state.params.StrVal[0], actor.state.params.IntVal[1]);
+  TScriptGlobalImports.PS_SetWorldInt(AActor.state.params.StrVal[0], AActor.state.params.IntVal[1]);
 end;
 
 // A_SetMapFloat(var: string; value: float);
 //
 //==============================================================================
-class procedure TCommonCustomParamActions.A_SetMapFloat(actor: Pmobj_t);
+class procedure TCommonCustomParamActions.A_SetMapFloat(AActor: Pmobj_t);
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 2) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 2) then
     exit;
 
-  TScriptGlobalImports.PS_SetMapFloat(actor.state.params.StrVal[0], actor.state.params.FloatVal[1]);
+  TScriptGlobalImports.PS_SetMapFloat(AActor.state.params.StrVal[0], AActor.state.params.FloatVal[1]);
 end;
 
 // A_SetWorldFloat(var: string; value: float);
 //
 //==============================================================================
-class procedure TCommonCustomParamActions.A_SetWorldFloat(actor: Pmobj_t);
+class procedure TCommonCustomParamActions.A_SetWorldFloat(AActor: Pmobj_t);
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 2) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 2) then
     exit;
 
-  TScriptGlobalImports.PS_SetWorldFloat(actor.state.params.StrVal[0], actor.state.params.FloatVal[1]);
+  TScriptGlobalImports.PS_SetWorldFloat(AActor.state.params.StrVal[0], AActor.state.params.FloatVal[1]);
 end;
 
 //==============================================================================
@@ -7733,25 +7733,25 @@ end;
 // A_RandomGoto(state1, state2, ....)
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_RandomGoto(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_RandomGoto(AActor: Pmobj_t);
 var
-  newstate: integer;
-  idx: integer;
+  LNewstate: integer;
+  LIdx: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor) then
     exit;
 
-  idx := TEngineRandomRoutines.N_Random mod actor.state.params.Count;
+  LIdx := TEngineRandomRoutines.N_Random mod AActor.state.params.Count;
 
-  if not actor.state.params.IsComputed[idx] then
+  if not AActor.state.params.IsComputed[LIdx] then
   begin
-    newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[idx]);
-    actor.state.params.IntVal[idx] := newstate;
+    LNewstate := TStateNamesRoutines.P_GetStateFromName(AActor, AActor.state.params.StrVal[LIdx]);
+    AActor.state.params.IntVal[LIdx] := LNewstate;
   end
   else
-    newstate := actor.state.params.IntVal[idx];
+    LNewstate := AActor.state.params.IntVal[LIdx];
 
-  TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
+  TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LNewstate));
 end;
 
 type
@@ -7761,10 +7761,10 @@ type
   /// </summary>
   TCommonDamageActionsLocal = class sealed
   public
-    class procedure P_SetHealth(const mo: Pmobj_t; const h: integer); static;
-    class procedure P_DoDamage(const mo: Pmobj_t; const damage: integer); static;
-    class function P_DoRemoveThing(const mo: Pmobj_t; const flags: integer): boolean; static;
-    class function PIT_HealCheck(thing: Pmobj_t): boolean; static;
+    class procedure P_SetHealth(const AMo: Pmobj_t; const AH: integer); static;
+    class procedure P_DoDamage(const AMo: Pmobj_t; const ADamage: integer); static;
+    class function P_DoRemoveThing(const AMo: Pmobj_t; const AFlags: integer): boolean; static;
+    class function PIT_HealCheck(AThing: Pmobj_t): boolean; static;
   end;
 
 //==============================================================================
@@ -7772,23 +7772,23 @@ type
 // P_SetHealth
 //
 //==============================================================================
-class procedure TCommonDamageActionsLocal.P_SetHealth(const mo: Pmobj_t; const h: integer);
+class procedure TCommonDamageActionsLocal.P_SetHealth(const AMo: Pmobj_t; const AH: integer);
 var
-  p: Pplayer_t;
+  LP: Pplayer_t;
 begin
-  if mo.health <= 0 then
+  if AMo.health <= 0 then
     exit;
 
-  if h <= 0 then
+  if AH <= 0 then
   begin
-    TInteractionRoutines.P_DamageMobj(mo, nil, nil, 10000);
+    TInteractionRoutines.P_DamageMobj(AMo, nil, nil, 10000);
     exit;
   end;
 
-  mo.health := h;
-  p := mo.player;
-  if p <> nil then
-    p.health := h;
+  AMo.health := AH;
+  LP := AMo.player;
+  if Assigned(LP) then
+    LP.health := AH;
 end;
 
 //==============================================================================
@@ -7796,9 +7796,9 @@ end;
 // A_ResetHealth
 //
 //==============================================================================
-class procedure TCommonDamageActions.A_ResetHealth(actor: Pmobj_t);
+class procedure TCommonDamageActions.A_ResetHealth(AActor: Pmobj_t);
 begin
-  TCommonDamageActionsLocal.P_SetHealth(actor, actor.info.spawnhealth);
+  TCommonDamageActionsLocal.P_SetHealth(AActor, AActor.info.spawnhealth);
 end;
 
 //==============================================================================
@@ -7806,12 +7806,12 @@ end;
 // A_SetHealth
 //
 //==============================================================================
-class procedure TCommonDamageActions.A_SetHealth(actor: Pmobj_t);
+class procedure TCommonDamageActions.A_SetHealth(AActor: Pmobj_t);
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 1) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 1) then
     exit;
 
-  TCommonDamageActionsLocal.P_SetHealth(actor, actor.state.params.IntVal[0]);
+  TCommonDamageActionsLocal.P_SetHealth(AActor, AActor.state.params.IntVal[0]);
 end;
 
 //==============================================================================
@@ -7819,10 +7819,10 @@ end;
 // A_ResetTargetHealth
 //
 //==============================================================================
-class procedure TCommonDamageActions.A_ResetTargetHealth(actor: Pmobj_t);
+class procedure TCommonDamageActions.A_ResetTargetHealth(AActor: Pmobj_t);
 begin
-  if actor.target <> nil then
-    TCommonDamageActionsLocal.P_SetHealth(actor.target, actor.target.info.spawnhealth);
+  if Assigned(AActor.target) then
+    TCommonDamageActionsLocal.P_SetHealth(AActor.target, AActor.target.info.spawnhealth);
 end;
 
 //==============================================================================
@@ -7830,15 +7830,15 @@ end;
 // A_SetTargetHealth
 //
 //==============================================================================
-class procedure TCommonDamageActions.A_SetTargetHealth(actor: Pmobj_t);
+class procedure TCommonDamageActions.A_SetTargetHealth(AActor: Pmobj_t);
 begin
-  if actor.target = nil then
+  if not Assigned(AActor.target) then
     exit;
 
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 1) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 1) then
     exit;
 
-  TCommonDamageActionsLocal.P_SetHealth(actor.target, actor.state.params.IntVal[0]);
+  TCommonDamageActionsLocal.P_SetHealth(AActor.target, AActor.state.params.IntVal[0]);
 end;
 
 //==============================================================================
@@ -7846,19 +7846,19 @@ end;
 // A_Recoil
 //
 //==============================================================================
-class procedure TCommonMovementActions.A_Recoil(actor: Pmobj_t);
+class procedure TCommonMovementActions.A_Recoil(AActor: Pmobj_t);
 var
-  xymom: fixed_t;
-  angle: angle_t;
+  LXymom: fixed_t;
+  LAngle: angle_t;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 1) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 1) then
     exit;
 
-  xymom := actor.state.params.FixedVal[0];
+  LXymom := AActor.state.params.FixedVal[0];
 
-  angle := (actor.angle + ANG180) shr ANGLETOFINESHIFT;
-  actor.momx := actor.momx + TEngineFixedRoutines.FixedMul(xymom, TEngineTableRoutines.finecosine[angle]);
-  actor.momy := actor.momy + TEngineFixedRoutines.FixedMul(xymom, TEngineTableRoutines.finesine[angle]);
+  LAngle := (AActor.angle + ANG180) shr ANGLETOFINESHIFT;
+  AActor.momx := AActor.momx + TEngineFixedRoutines.FixedMul(LXymom, TEngineTableRoutines.finecosine[LAngle]);
+  AActor.momy := AActor.momy + TEngineFixedRoutines.FixedMul(LXymom, TEngineTableRoutines.finesine[LAngle]);
 end;
 
 //==============================================================================
@@ -7866,9 +7866,9 @@ end;
 // A_SetSolid
 //
 //==============================================================================
-class procedure TCommonStateBitActions.A_SetSolid(actor: Pmobj_t);
+class procedure TCommonStateBitActions.A_SetSolid(AActor: Pmobj_t);
 begin
-  actor.flags := actor.flags or MF_SOLID;
+  AActor.flags := AActor.flags or MF_SOLID;
 end;
 
 //==============================================================================
@@ -7876,9 +7876,9 @@ end;
 // A_UnSetSolid
 //
 //==============================================================================
-class procedure TCommonStateBitActions.A_UnSetSolid(actor: Pmobj_t);
+class procedure TCommonStateBitActions.A_UnSetSolid(AActor: Pmobj_t);
 begin
-  actor.flags := actor.flags and not MF_SOLID;
+  AActor.flags := AActor.flags and not MF_SOLID;
 end;
 
 //==============================================================================
@@ -7886,9 +7886,9 @@ end;
 // A_SetFloat
 //
 //==============================================================================
-class procedure TCommonStateBitActions.A_SetFloat(actor: Pmobj_t);
+class procedure TCommonStateBitActions.A_SetFloat(AActor: Pmobj_t);
 begin
-  actor.flags := actor.flags or MF_FLOAT;
+  AActor.flags := AActor.flags or MF_FLOAT;
 end;
 
 //==============================================================================
@@ -7896,9 +7896,9 @@ end;
 // A_UnSetFloat
 //
 //==============================================================================
-class procedure TCommonStateBitActions.A_UnSetFloat(actor: Pmobj_t);
+class procedure TCommonStateBitActions.A_UnSetFloat(AActor: Pmobj_t);
 begin
-  actor.flags := actor.flags and not (MF_FLOAT or MF_INFLOAT);
+  AActor.flags := AActor.flags and not (MF_FLOAT or MF_INFLOAT);
 end;
 
 //==============================================================================
@@ -7907,18 +7907,18 @@ end;
 // zDoom compatibility
 //
 //==============================================================================
-class procedure TCommonMovementActions.A_ScaleVelocity(actor: Pmobj_t);
+class procedure TCommonMovementActions.A_ScaleVelocity(AActor: Pmobj_t);
 var
-  scale: fixed_t;
+  LScale: fixed_t;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor) then
     exit;
 
-  scale := actor.state.params.FixedVal[0];
+  LScale := AActor.state.params.FixedVal[0];
 
-  actor.momx := TEngineFixedRoutines.FixedMul(actor.momx, scale);
-  actor.momy := TEngineFixedRoutines.FixedMul(actor.momy, scale);
-  actor.momz := TEngineFixedRoutines.FixedMul(actor.momz, scale);
+  AActor.momx := TEngineFixedRoutines.FixedMul(AActor.momx, LScale);
+  AActor.momy := TEngineFixedRoutines.FixedMul(AActor.momy, LScale);
+  AActor.momz := TEngineFixedRoutines.FixedMul(AActor.momz, LScale);
 end;
 
 //==============================================================================
@@ -7927,62 +7927,62 @@ end;
 // zDoom compatibility
 //
 //==============================================================================
-class procedure TCommonMovementActions.A_ChangeVelocity(actor: Pmobj_t);
+class procedure TCommonMovementActions.A_ChangeVelocity(AActor: Pmobj_t);
 var
-  vx, vy, vz: fixed_t;
-  vx1, vy1: fixed_t;
-  an: angle_t;
-  sina, cosa: fixed_t;
-  flags: integer;
-  stmp: string;
-  sc: TScriptScanner;
-  i: integer;
+  LVx, LVy, LVz: fixed_t;
+  LVx1, LVy1: fixed_t;
+  LAn: angle_t;
+  LSina, LCosa: fixed_t;
+  LFlags: integer;
+  LStmp: string;
+  LSc: TScriptScanner;
+  LI: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 1, CSP_AT_LEAST) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 1, CSP_AT_LEAST) then
     exit;
 
-  vx := actor.state.params.FixedVal[0];
-  vy := actor.state.params.FixedVal[1];
-  vz := actor.state.params.FixedVal[2];
+  LVx := AActor.state.params.FixedVal[0];
+  LVy := AActor.state.params.FixedVal[1];
+  LVz := AActor.state.params.FixedVal[2];
 
-  if not actor.state.params.IsComputed[3] then
+  if not AActor.state.params.IsComputed[3] then
   begin
-    stmp := actor.state.params.StrVal[3];
-    for i := 1 to Length(stmp) do
-      if stmp[i] = '|' then
-        stmp[i] := ' ';
-    flags := 0;
-    sc := TScriptScanner.Create(stmp, TEngineScannerLog.Create);
-    while sc.GetString do
-      flags := flags or (TTokenList.SC_EvalueateIntToken(sc.AsString, ['CVF_RELATIVE', 'CVF_REPLACE']) + 1);
-    sc.Free;
-    actor.state.params.IntVal[3] := flags;
+    LStmp := AActor.state.params.StrVal[3];
+    for LI := 1 to Length(LStmp) do
+      if LStmp[LI] = '|' then
+        LStmp[LI] := ' ';
+    LFlags := 0;
+    LSc := TScriptScanner.Create(LStmp, TEngineScannerLog.Create);
+    while LSc.GetString do
+      LFlags := LFlags or (TTokenList.SC_EvalueateIntToken(LSc.AsString, ['CVF_RELATIVE', 'CVF_REPLACE']) + 1);
+    LSc.Free;
+    AActor.state.params.IntVal[3] := LFlags;
   end
   else
-    flags := actor.state.params.IntVal[3];
+    LFlags := AActor.state.params.IntVal[3];
 
-  if flags and 1 <> 0 then
+  if LFlags and 1 <> 0 then
   begin
-    an := actor.angle shr ANGLETOFINESHIFT;
-    sina := TEngineTableRoutines.finesine[an];
-    cosa := TEngineTableRoutines.finecosine[an];
-    vx1 := vx;
-    vy1 := vy;
-    vx := TEngineFixedRoutines.FixedMul(vx1, cosa) - TEngineFixedRoutines.FixedMul(vy1, sina);
-    vy := TEngineFixedRoutines.FixedMul(vx1, sina) + TEngineFixedRoutines.FixedMul(vy1, cosa);
+    LAn := AActor.angle shr ANGLETOFINESHIFT;
+    LSina := TEngineTableRoutines.finesine[LAn];
+    LCosa := TEngineTableRoutines.finecosine[LAn];
+    LVx1 := LVx;
+    LVy1 := LVy;
+    LVx := TEngineFixedRoutines.FixedMul(LVx1, LCosa) - TEngineFixedRoutines.FixedMul(LVy1, LSina);
+    LVy := TEngineFixedRoutines.FixedMul(LVx1, LSina) + TEngineFixedRoutines.FixedMul(LVy1, LCosa);
   end;
 
-  if flags and 2 <> 0 then
+  if LFlags and 2 <> 0 then
   begin
-    actor.momx := vx;
-    actor.momy := vy;
-    actor.momz := vz;
+    AActor.momx := LVx;
+    AActor.momy := LVy;
+    AActor.momz := LVz;
   end
   else
   begin
-    actor.momx := actor.momx + vx;
-    actor.momy := actor.momy + vy;
-    actor.momz := actor.momz + vz;
+    AActor.momx := AActor.momx + LVx;
+    AActor.momy := AActor.momy + LVy;
+    AActor.momz := AActor.momz + LVz;
   end;
 end;
 
@@ -7991,12 +7991,12 @@ end;
 // A_SetPushFactor
 //
 //==============================================================================
-class procedure TCommonStateBitActions.A_SetPushFactor(actor: Pmobj_t);
+class procedure TCommonStateBitActions.A_SetPushFactor(AActor: Pmobj_t);
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 1) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 1) then
     exit;
 
-  actor.pushfactor := actor.state.params.FixedVal[0];
+  AActor.pushfactor := AActor.state.params.FixedVal[0];
 end;
 
 //==============================================================================
@@ -8004,12 +8004,12 @@ end;
 // A_SetScale
 //
 //==============================================================================
-class procedure TCommonAppearanceActions.A_SetScale(actor: Pmobj_t);
+class procedure TCommonAppearanceActions.A_SetScale(AActor: Pmobj_t);
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 1) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 1) then
     exit;
 
-  actor.scale := actor.state.params.FixedVal[0];
+  AActor.scale := AActor.state.params.FixedVal[0];
 end;
 
 //==============================================================================
@@ -8017,12 +8017,12 @@ end;
 // A_SetGravity
 //
 //==============================================================================
-class procedure TCommonStateBitActions.A_SetGravity(actor: Pmobj_t);
+class procedure TCommonStateBitActions.A_SetGravity(AActor: Pmobj_t);
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 1) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 1) then
     exit;
 
-  actor.gravity := actor.state.params.FixedVal[0];
+  AActor.gravity := AActor.state.params.FixedVal[0];
 end;
 
 //==============================================================================
@@ -8030,9 +8030,9 @@ end;
 // A_SetFloorBounce
 //
 //==============================================================================
-class procedure TCommonStateBitActions.A_SetFloorBounce(actor: Pmobj_t);
+class procedure TCommonStateBitActions.A_SetFloorBounce(AActor: Pmobj_t);
 begin
-  actor.flags3_ex := actor.flags3_ex or MF3_EX_FLOORBOUNCE;
+  AActor.flags3_ex := AActor.flags3_ex or MF3_EX_FLOORBOUNCE;
 end;
 
 //==============================================================================
@@ -8040,9 +8040,9 @@ end;
 // A_UnSetFloorBounce
 //
 //==============================================================================
-class procedure TCommonStateBitActions.A_UnSetFloorBounce(actor: Pmobj_t);
+class procedure TCommonStateBitActions.A_UnSetFloorBounce(AActor: Pmobj_t);
 begin
-  actor.flags3_ex := actor.flags3_ex and not MF3_EX_FLOORBOUNCE;
+  AActor.flags3_ex := AActor.flags3_ex and not MF3_EX_FLOORBOUNCE;
 end;
 
 //==============================================================================
@@ -8050,9 +8050,9 @@ end;
 // A_SetCeilingBounce
 //
 //==============================================================================
-class procedure TCommonStateBitActions.A_SetCeilingBounce(actor: Pmobj_t);
+class procedure TCommonStateBitActions.A_SetCeilingBounce(AActor: Pmobj_t);
 begin
-  actor.flags3_ex := actor.flags3_ex or MF3_EX_CEILINGBOUNCE;
+  AActor.flags3_ex := AActor.flags3_ex or MF3_EX_CEILINGBOUNCE;
 end;
 
 //==============================================================================
@@ -8060,9 +8060,9 @@ end;
 // A_UnSetCeilingBounce
 //
 //==============================================================================
-class procedure TCommonStateBitActions.A_UnSetCeilingBounce(actor: Pmobj_t);
+class procedure TCommonStateBitActions.A_UnSetCeilingBounce(AActor: Pmobj_t);
 begin
-  actor.flags3_ex := actor.flags3_ex and not MF3_EX_CEILINGBOUNCE;
+  AActor.flags3_ex := AActor.flags3_ex and not MF3_EX_CEILINGBOUNCE;
 end;
 
 //==============================================================================
@@ -8070,9 +8070,9 @@ end;
 // A_SetWallBounce
 //
 //==============================================================================
-class procedure TCommonStateBitActions.A_SetWallBounce(actor: Pmobj_t);
+class procedure TCommonStateBitActions.A_SetWallBounce(AActor: Pmobj_t);
 begin
-  actor.flags3_ex := actor.flags3_ex or MF3_EX_WALLBOUNCE;
+  AActor.flags3_ex := AActor.flags3_ex or MF3_EX_WALLBOUNCE;
 end;
 
 //==============================================================================
@@ -8080,9 +8080,9 @@ end;
 // A_UnSetWallBounce
 //
 //==============================================================================
-class procedure TCommonStateBitActions.A_UnSetWallBounce(actor: Pmobj_t);
+class procedure TCommonStateBitActions.A_UnSetWallBounce(AActor: Pmobj_t);
 begin
-  actor.flags3_ex := actor.flags3_ex and not MF3_EX_WALLBOUNCE;
+  AActor.flags3_ex := AActor.flags3_ex and not MF3_EX_WALLBOUNCE;
 end;
 
 //==============================================================================
@@ -8090,7 +8090,7 @@ end;
 // A_GlowLight
 //
 //==============================================================================
-class procedure TCommonAppearanceActions.A_GlowLight(actor: Pmobj_t);
+class procedure TCommonAppearanceActions.A_GlowLight(AActor: Pmobj_t);
 const
   ACL_NONE = 0;
   ACL_WHITE = 1;
@@ -8099,35 +8099,35 @@ const
   ACL_BLUE = 4;
   ACL_YELLOW = 5;
 var
-  scolor: string;
+  LScolor: string;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 1, CSP_AT_LEAST) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 1, CSP_AT_LEAST) then
     exit;
 
-  if not actor.state.params.IsComputed[0] then
+  if not AActor.state.params.IsComputed[0] then
   begin
-    scolor := TDelphiRoutines.strupper(TDelphiRoutines.strtrim(actor.state.params.StrVal[0]));
-    if scolor = 'WHITE' then
-      actor.state.params.IntVal[0] := ACL_WHITE
-    else if scolor = 'RED' then
-      actor.state.params.IntVal[0] := ACL_RED
-    else if scolor = 'GREEN' then
-      actor.state.params.IntVal[0] := ACL_GREEN
-    else if scolor = 'BLUE' then
-      actor.state.params.IntVal[0] := ACL_BLUE
-    else if scolor = 'YELLOW' then
-      actor.state.params.IntVal[0] := ACL_YELLOW
+    LScolor := TDelphiRoutines.strupper(TDelphiRoutines.strtrim(AActor.state.params.StrVal[0]));
+    if LScolor = 'WHITE' then
+      AActor.state.params.IntVal[0] := ACL_WHITE
+    else if LScolor = 'RED' then
+      AActor.state.params.IntVal[0] := ACL_RED
+    else if LScolor = 'GREEN' then
+      AActor.state.params.IntVal[0] := ACL_GREEN
+    else if LScolor = 'BLUE' then
+      AActor.state.params.IntVal[0] := ACL_BLUE
+    else if LScolor = 'YELLOW' then
+      AActor.state.params.IntVal[0] := ACL_YELLOW
     else
-      actor.state.params.IntVal[0] := ACL_NONE;
+      AActor.state.params.IntVal[0] := ACL_NONE;
   end;
 
-  actor.flags_ex := actor.flags_ex and not MF_EX_LIGHT;
-  case actor.state.params.IntVal[0] of
-    ACL_WHITE: actor.flags_ex := actor.flags_ex or MF_EX_WHITELIGHT;
-    ACL_RED: actor.flags_ex := actor.flags_ex or MF_EX_REDLIGHT;
-    ACL_GREEN: actor.flags_ex := actor.flags_ex or MF_EX_GREENLIGHT;
-    ACL_BLUE: actor.flags_ex := actor.flags_ex or MF_EX_BLUELIGHT;
-    ACL_YELLOW: actor.flags_ex := actor.flags_ex or MF_EX_YELLOWLIGHT;
+  AActor.flags_ex := AActor.flags_ex and not MF_EX_LIGHT;
+  case AActor.state.params.IntVal[0] of
+    ACL_WHITE: AActor.flags_ex := AActor.flags_ex or MF_EX_WHITELIGHT;
+    ACL_RED: AActor.flags_ex := AActor.flags_ex or MF_EX_REDLIGHT;
+    ACL_GREEN: AActor.flags_ex := AActor.flags_ex or MF_EX_GREENLIGHT;
+    ACL_BLUE: AActor.flags_ex := AActor.flags_ex or MF_EX_BLUELIGHT;
+    ACL_YELLOW: AActor.flags_ex := AActor.flags_ex or MF_EX_YELLOWLIGHT;
   end;
 end;
 
@@ -8136,26 +8136,26 @@ end;
 // P_TicsFromState
 //
 //==============================================================================
-class function TCommonStateParamActions.P_TicsFromState(const st: Pstate_t): integer;
+class function TCommonStateParamActions.P_TicsFromState(const ASt: Pstate_t): integer;
 begin
-  if st.flags_ex and MF_EX_STATE_RANDOM_SELECT <> 0 then
+  if ASt.flags_ex and MF_EX_STATE_RANDOM_SELECT <> 0 then
   begin
     if TEngineRandomRoutines.P_Random < 128 then
-      result := st.tics
+      result := ASt.tics
     else
-      result := st.tics2;
+      result := ASt.tics2;
   end
-  else if st.flags_ex and MF_EX_STATE_RANDOM_RANGE <> 0 then
+  else if ASt.flags_ex and MF_EX_STATE_RANDOM_RANGE <> 0 then
   begin
-    if st.tics2 > st.tics then
-      result := st.tics + TEngineRandomRoutines.P_Random mod (st.tics2 - st.tics + 1)
-    else if st.tics2 < st.tics then
-      result := st.tics + TEngineRandomRoutines.P_Random mod (st.tics - st.tics2 + 1)
+    if ASt.tics2 > ASt.tics then
+      result := ASt.tics + TEngineRandomRoutines.P_Random mod (ASt.tics2 - ASt.tics + 1)
+    else if ASt.tics2 < ASt.tics then
+      result := ASt.tics + TEngineRandomRoutines.P_Random mod (ASt.tics - ASt.tics2 + 1)
     else
-      result := st.tics;
+      result := ASt.tics;
   end
   else
-    result := st.tics;
+    result := ASt.tics;
 end;
 
 const
@@ -8167,89 +8167,89 @@ const
 // pct -> propability
 //
 //==============================================================================
-class procedure TCommonMovementActions.A_TraceNearestPlayer(actor: Pmobj_t);
+class procedure TCommonMovementActions.A_TraceNearestPlayer(AActor: Pmobj_t);
 var
-  pct: integer;
-  exact: angle_t;
-  dist: fixed_t;
-  slope: fixed_t;
-  dest: Pmobj_t;
-  i: integer;
-  nearest: integer;
-  mindist: integer;
-  maxturn: angle_t;
+  LPct: integer;
+  LExact: angle_t;
+  LDist: fixed_t;
+  LSlope: fixed_t;
+  LDest: Pmobj_t;
+  LI: integer;
+  LNearest: integer;
+  LMindist: integer;
+  LMaxturn: angle_t;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 1, CSP_AT_LEAST) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 1, CSP_AT_LEAST) then
     exit;
 
-  pct := actor.state.params.IntVal[0];
-  if pct < TEngineRandomRoutines.P_Random then
+  LPct := AActor.state.params.IntVal[0];
+  if LPct < TEngineRandomRoutines.P_Random then
     exit;
 
-  dest := nil;
-  nearest := MAXINT;
+  LDest := nil;
+  LNearest := MAXINT;
 
-  for i := 0 to MAXPLAYERS - 1 do
-    if TGameSession.PlayerInGame[i] then
-      if TGameSession.Players[i].mo <> nil then
-        if TGameSession.Players[i].mo.health >= 0 then
+  for LI := 0 to MAXPLAYERS - 1 do
+    if TGameSession.PlayerInGame[LI] then
+      if Assigned(TGameSession.Players[LI].mo) then
+        if TGameSession.Players[LI].mo.health >= 0 then
         begin
-          mindist := TMapUtilRoutines.P_AproxDistance(TGameSession.Players[i].mo.x - actor.x, TGameSession.Players[i].mo.y - actor.y);
-          if mindist < nearest then
+          LMindist := TMapUtilRoutines.P_AproxDistance(TGameSession.Players[LI].mo.x - AActor.x, TGameSession.Players[LI].mo.y - AActor.y);
+          if LMindist < LNearest then
           begin
-            nearest := mindist;
-            dest := TGameSession.Players[i].mo;
+            LNearest := LMindist;
+            LDest := TGameSession.Players[LI].mo;
           end;
         end;
 
-  if dest = nil then
+  if not Assigned(LDest) then
     exit;
 
   // change angle
-  exact := TRendererMain.R_PointToAngle2(actor.x, actor.y, dest.x, dest.y);
+  LExact := TRendererMain.R_PointToAngle2(AActor.x, AActor.y, LDest.x, LDest.y);
 
-  if actor.state.params.Count >= 2 then
-    maxturn := actor.state.params.IntVal[1] * ANG1
+  if AActor.state.params.Count >= 2 then
+    LMaxturn := AActor.state.params.IntVal[1] * ANG1
   else
-    maxturn := DEFTRACEANGLE;
+    LMaxturn := DEFTRACEANGLE;
 
-  if exact <> actor.angle then
+  if LExact <> AActor.angle then
   begin
-    if exact - actor.angle > ANG180 then
+    if LExact - AActor.angle > ANG180 then
     begin
-      actor.angle := actor.angle - maxturn;
-      if exact - actor.angle < ANG180 then
-        actor.angle := exact;
+      AActor.angle := AActor.angle - LMaxturn;
+      if LExact - AActor.angle < ANG180 then
+        AActor.angle := LExact;
     end
     else
     begin
-      actor.angle := actor.angle + maxturn;
-      if exact - actor.angle > ANG180 then
-        actor.angle := exact;
+      AActor.angle := AActor.angle + LMaxturn;
+      if LExact - AActor.angle > ANG180 then
+        AActor.angle := LExact;
     end;
   end;
 
 {$IFDEF FPC}
-  exact := TDelphiRoutines._SHRW(actor.angle, ANGLETOFINESHIFT);
+  LExact := TDelphiRoutines._SHRW(AActor.angle, ANGLETOFINESHIFT);
 {$ELSE}
-  exact := actor.angle shr ANGLETOFINESHIFT;
+  LExact := AActor.angle shr ANGLETOFINESHIFT;
 {$ENDIF}
-  actor.momx := TEngineFixedRoutines.FixedMul(actor.info.speed, TEngineTableRoutines.finecosine[exact]);
-  actor.momy := TEngineFixedRoutines.FixedMul(actor.info.speed, TEngineTableRoutines.finesine[exact]);
+  AActor.momx := TEngineFixedRoutines.FixedMul(AActor.info.speed, TEngineTableRoutines.finecosine[LExact]);
+  AActor.momy := TEngineFixedRoutines.FixedMul(AActor.info.speed, TEngineTableRoutines.finesine[LExact]);
 
   // change slope
-  dist := TMapUtilRoutines.P_AproxDistance(dest.x - actor.x, dest.y - actor.y);
+  LDist := TMapUtilRoutines.P_AproxDistance(LDest.x - AActor.x, LDest.y - AActor.y);
 
-  dist := dist div actor.info.speed;
+  LDist := LDist div AActor.info.speed;
 
-  if dist < 1 then
-    dist := 1;
-  slope := (dest.z + 40 * FRACUNIT - actor.z) div dist;
+  if LDist < 1 then
+    LDist := 1;
+  LSlope := (LDest.z + 40 * FRACUNIT - AActor.z) div LDist;
 
-  if slope < actor.momz then
-    actor.momz := actor.momz - FRACUNIT div 8
+  if LSlope < AActor.momz then
+    AActor.momz := AActor.momz - FRACUNIT div 8
   else
-    actor.momz := actor.momz + FRACUNIT div 8;
+    AActor.momz := AActor.momz + FRACUNIT div 8;
 end;
 
 //==============================================================================
@@ -8257,122 +8257,122 @@ end;
 // A_ChangeFlag
 //
 //==============================================================================
-class procedure TCommonGameDependentActions.A_ChangeFlag(actor: Pmobj_t);
+class procedure TCommonGameDependentActions.A_ChangeFlag(AActor: Pmobj_t);
 var
-  sflag: string;
-  change: boolean;
-  flg: Cardinal;
-  idx: integer;
+  LSflag: string;
+  LChange: boolean;
+  LFlg: Cardinal;
+  LIdx: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 2, CSP_AT_LEAST) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 2, CSP_AT_LEAST) then
     exit;
 
-  sflag := TDelphiRoutines.strupper(actor.state.params.StrVal[0]);
-  change := actor.state.params.BoolVal[1];
+  LSflag := TDelphiRoutines.strupper(AActor.state.params.StrVal[0]);
+  LChange := AActor.state.params.BoolVal[1];
 
-  idx := TDehMainRoutines.mobj_flags.IndexOf(sflag);
-  if idx < 0 then
-    idx := TDehMainRoutines.mobj_flags.IndexOf('MF_' + sflag);
-  if idx >= 0 then
+  LIdx := TDehMainRoutines.mobj_flags.IndexOf(LSflag);
+  if LIdx < 0 then
+    LIdx := TDehMainRoutines.mobj_flags.IndexOf('MF_' + LSflag);
+  if LIdx >= 0 then
   begin
-    flg := 1 shl idx;
-    if change then
-      actor.flags := actor.flags or flg
+    LFlg := 1 shl LIdx;
+    if LChange then
+      AActor.flags := AActor.flags or LFlg
     else
-      actor.flags := actor.flags and not flg;
+      AActor.flags := AActor.flags and not LFlg;
     exit;
   end;
 
 {$IFDEF HERETIC_OR_HEXEN}
-  idx := TDehMainRoutines.mobj_flags2.IndexOf(sflag);
-  if idx < 0 then
-    idx := TDehMainRoutines.mobj_flags2.IndexOf('MF2_' + sflag);
-  if idx >= 0 then
+  LIdx := TDehMainRoutines.mobj_flags2.IndexOf(LSflag);
+  if LIdx < 0 then
+    LIdx := TDehMainRoutines.mobj_flags2.IndexOf('MF2_' + LSflag);
+  if LIdx >= 0 then
   begin
-    flg := 1 shl idx;
-    if change then
-      actor.flags2 := actor.flags2 or flg
+    LFlg := 1 shl LIdx;
+    if LChange then
+      AActor.flags2 := AActor.flags2 or LFlg
     else
-      actor.flags2 := actor.flags2 and not flg;
+      AActor.flags2 := AActor.flags2 and not LFlg;
     exit;
   end;
 {$ENDIF}
 
-  idx := TDehMainRoutines.mobj_flags_ex.IndexOf(sflag);
-  if idx < 0 then
-    idx := TDehMainRoutines.mobj_flags_ex.IndexOf('MF_EX_' + sflag);
-  if idx >= 0 then
+  LIdx := TDehMainRoutines.mobj_flags_ex.IndexOf(LSflag);
+  if LIdx < 0 then
+    LIdx := TDehMainRoutines.mobj_flags_ex.IndexOf('MF_EX_' + LSflag);
+  if LIdx >= 0 then
   begin
-    flg := 1 shl idx;
-    if change then
-      actor.flags_ex := actor.flags_ex or flg
+    LFlg := 1 shl LIdx;
+    if LChange then
+      AActor.flags_ex := AActor.flags_ex or LFlg
     else
-      actor.flags_ex := actor.flags_ex and not flg;
+      AActor.flags_ex := AActor.flags_ex and not LFlg;
     exit;
   end;
 
-  idx := TDehMainRoutines.mobj_flags2_ex.IndexOf(sflag);
-  if idx < 0 then
-    idx := TDehMainRoutines.mobj_flags2_ex.IndexOf('MF2_EX_' + sflag);
-  if idx >= 0 then
+  LIdx := TDehMainRoutines.mobj_flags2_ex.IndexOf(LSflag);
+  if LIdx < 0 then
+    LIdx := TDehMainRoutines.mobj_flags2_ex.IndexOf('MF2_EX_' + LSflag);
+  if LIdx >= 0 then
   begin
-    flg := 1 shl idx;
-    if change then
-      actor.flags2_ex := actor.flags2_ex or flg
+    LFlg := 1 shl LIdx;
+    if LChange then
+      AActor.flags2_ex := AActor.flags2_ex or LFlg
     else
-      actor.flags2_ex := actor.flags2_ex and not flg;
+      AActor.flags2_ex := AActor.flags2_ex and not LFlg;
     exit;
   end;
 
-  idx := TDehMainRoutines.mobj_flags3_ex.IndexOf(sflag);
-  if idx < 0 then
-    idx := TDehMainRoutines.mobj_flags3_ex.IndexOf('MF3_EX_' + sflag);
-  if idx >= 0 then
+  LIdx := TDehMainRoutines.mobj_flags3_ex.IndexOf(LSflag);
+  if LIdx < 0 then
+    LIdx := TDehMainRoutines.mobj_flags3_ex.IndexOf('MF3_EX_' + LSflag);
+  if LIdx >= 0 then
   begin
-    flg := 1 shl idx;
-    if change then
-      actor.flags3_ex := actor.flags3_ex or flg
+    LFlg := 1 shl LIdx;
+    if LChange then
+      AActor.flags3_ex := AActor.flags3_ex or LFlg
     else
-      actor.flags3_ex := actor.flags3_ex and not flg;
+      AActor.flags3_ex := AActor.flags3_ex and not LFlg;
     exit;
   end;
 
-  idx := TDehMainRoutines.mobj_flags4_ex.IndexOf(sflag);
-  if idx < 0 then
-    idx := TDehMainRoutines.mobj_flags4_ex.IndexOf('MF4_EX_' + sflag);
-  if idx >= 0 then
+  LIdx := TDehMainRoutines.mobj_flags4_ex.IndexOf(LSflag);
+  if LIdx < 0 then
+    LIdx := TDehMainRoutines.mobj_flags4_ex.IndexOf('MF4_EX_' + LSflag);
+  if LIdx >= 0 then
   begin
-    flg := 1 shl idx;
-    if change then
-      actor.flags4_ex := actor.flags4_ex or flg
+    LFlg := 1 shl LIdx;
+    if LChange then
+      AActor.flags4_ex := AActor.flags4_ex or LFlg
     else
-      actor.flags4_ex := actor.flags4_ex and not flg;
+      AActor.flags4_ex := AActor.flags4_ex and not LFlg;
     exit;
   end;
 
-  idx := TDehMainRoutines.mobj_flags5_ex.IndexOf(sflag);
-  if idx < 0 then
-    idx := TDehMainRoutines.mobj_flags5_ex.IndexOf('MF5_EX_' + sflag);
-  if idx >= 0 then
+  LIdx := TDehMainRoutines.mobj_flags5_ex.IndexOf(LSflag);
+  if LIdx < 0 then
+    LIdx := TDehMainRoutines.mobj_flags5_ex.IndexOf('MF5_EX_' + LSflag);
+  if LIdx >= 0 then
   begin
-    flg := 1 shl idx;
-    if change then
-      actor.flags5_ex := actor.flags5_ex or flg
+    LFlg := 1 shl LIdx;
+    if LChange then
+      AActor.flags5_ex := AActor.flags5_ex or LFlg
     else
-      actor.flags5_ex := actor.flags5_ex and not flg;
+      AActor.flags5_ex := AActor.flags5_ex and not LFlg;
     exit;
   end;
 
-  idx := TDehMainRoutines.mobj_flags6_ex.IndexOf(sflag);
-  if idx < 0 then
-    idx := TDehMainRoutines.mobj_flags6_ex.IndexOf('MF6_EX_' + sflag);
-  if idx >= 0 then
+  LIdx := TDehMainRoutines.mobj_flags6_ex.IndexOf(LSflag);
+  if LIdx < 0 then
+    LIdx := TDehMainRoutines.mobj_flags6_ex.IndexOf('MF6_EX_' + LSflag);
+  if LIdx >= 0 then
   begin
-    flg := 1 shl idx;
-    if change then
-      actor.flags6_ex := actor.flags6_ex or flg
+    LFlg := 1 shl LIdx;
+    if LChange then
+      AActor.flags6_ex := AActor.flags6_ex or LFlg
     else
-      actor.flags6_ex := actor.flags6_ex and not flg;
+      AActor.flags6_ex := AActor.flags6_ex and not LFlg;
     exit;
   end;
 end;
@@ -8382,23 +8382,23 @@ end;
 // A_CheckFloor
 //
 //==============================================================================
-class procedure TCommonSearchActions.A_CheckFloor(actor: Pmobj_t);
+class procedure TCommonSearchActions.A_CheckFloor(AActor: Pmobj_t);
 var
-  offset: integer;
+  LOffset: integer;
 begin
-  if actor.z <= actor.floorz then
+  if AActor.z <= AActor.floorz then
   begin
-    offset := actor.info.deathstate;
+    LOffset := AActor.info.deathstate;
 
-    if actor.state.params <> nil then
-      if actor.state.params.Count > 0 then
-        offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[0]);
+    if Assigned(AActor.state.params) then
+      if AActor.state.params.Count > 0 then
+        LOffset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(AActor, AActor.state.params.StrVal[0]);
 
-    if offset = actor.info.deathstate then
-      TExtraRoutines.A_Gravity(actor); // JVAL SOS
+    if LOffset = AActor.info.deathstate then
+      TExtraRoutines.A_Gravity(AActor); // JVAL SOS
 
-    if @TInfoRoutines.states[offset] <> actor.state then
-      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
+    if @TInfoRoutines.states[LOffset] <> AActor.state then
+      TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LOffset));
   end;
 end;
 
@@ -8407,18 +8407,18 @@ end;
 // A_CheckCeiling
 //
 //==============================================================================
-class procedure TCommonSearchActions.A_CheckCeiling(actor: Pmobj_t);
+class procedure TCommonSearchActions.A_CheckCeiling(AActor: Pmobj_t);
 var
-  offset: integer;
+  LOffset: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 1) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 1) then
     exit;
 
-  if actor.z >= actor.ceilingz then
+  if AActor.z >= AActor.ceilingz then
   begin
-    offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[0]);
-    if @TInfoRoutines.states[offset] <> actor.state then
-      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
+    LOffset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(AActor, AActor.state.params.StrVal[0]);
+    if @TInfoRoutines.states[LOffset] <> AActor.state then
+      TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LOffset));
   end;
 end;
 
@@ -8427,9 +8427,9 @@ end;
 // A_StopSound
 //
 //==============================================================================
-class procedure TCommonSoundActions.A_StopSound(actor: Pmobj_t);
+class procedure TCommonSoundActions.A_StopSound(AActor: Pmobj_t);
 begin
-  TSoundRoutines.S_StopSound(actor);
+  TSoundRoutines.S_StopSound(AActor);
 end;
 
 //==============================================================================
@@ -8437,18 +8437,18 @@ end;
 // A_JumpIfTargetOutsideMeleeRange
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_JumpIfTargetOutsideMeleeRange(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_JumpIfTargetOutsideMeleeRange(AActor: Pmobj_t);
 var
-  offset: integer;
+  LOffset: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 1) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 1) then
     exit;
 
-  if not TMonsterBaseActions.P_CheckMeleeRange(actor) then
+  if not TMonsterBaseActions.P_CheckMeleeRange(AActor) then
   begin
-    offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[0]);
-    if @TInfoRoutines.states[offset] <> actor.state then
-      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
+    LOffset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(AActor, AActor.state.params.StrVal[0]);
+    if @TInfoRoutines.states[LOffset] <> AActor.state then
+      TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LOffset));
   end;
 end;
 
@@ -8457,18 +8457,18 @@ end;
 // A_JumpIfTargetInsideMeleeRange
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_JumpIfTargetInsideMeleeRange(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_JumpIfTargetInsideMeleeRange(AActor: Pmobj_t);
 var
-  offset: integer;
+  LOffset: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 1) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 1) then
     exit;
 
-  if TMonsterBaseActions.P_CheckMeleeRange(actor) then
+  if TMonsterBaseActions.P_CheckMeleeRange(AActor) then
   begin
-    offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[0]);
-    if @TInfoRoutines.states[offset] <> actor.state then
-      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
+    LOffset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(AActor, AActor.state.params.StrVal[0]);
+    if @TInfoRoutines.states[LOffset] <> AActor.state then
+      TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LOffset));
   end;
 end;
 
@@ -8477,30 +8477,30 @@ end;
 // A_JumpIfTracerCloser(distancetotarget: float, offset: integer)
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_JumpIfTracerCloser(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_JumpIfTracerCloser(AActor: Pmobj_t);
 var
-  dist: fixed_t;
-  offset: integer;
+  LDist: fixed_t;
+  LOffset: integer;
 begin
   if TDehMainRoutines.ismbf21 then
   begin
-    A_JumpIfTracerCloserMBF21(actor);
+    A_JumpIfTracerCloserMBF21(AActor);
     exit;
   end;
 
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 2) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 2) then
     exit;
 
   // No tracer - no jump
-  if actor.tracer = nil then
+  if not Assigned(AActor.tracer) then
     exit;
 
-  dist := actor.state.params.FixedVal[0];
-  if TMapUtilRoutines.P_AproxDistance(actor.x - actor.tracer.x, actor.y - actor.tracer.y) < dist then
+  LDist := AActor.state.params.FixedVal[0];
+  if TMapUtilRoutines.P_AproxDistance(AActor.x - AActor.tracer.x, AActor.y - AActor.tracer.y) < LDist then
   begin
-    offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[1]);
-    if @TInfoRoutines.states[offset] <> actor.state then
-      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
+    LOffset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(AActor, AActor.state.params.StrVal[1]);
+    if @TInfoRoutines.states[LOffset] <> AActor.state then
+      TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LOffset));
   end;
 end;
 
@@ -8509,12 +8509,12 @@ end;
 // A_SetMass(mass: integer)
 //
 //==============================================================================
-class procedure TCommonStateBitActions.A_SetMass(actor: Pmobj_t);
+class procedure TCommonStateBitActions.A_SetMass(AActor: Pmobj_t);
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 1) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 1) then
     exit;
 
-  actor.mass := actor.state.params.IntVal[0];
+  AActor.mass := AActor.state.params.IntVal[0];
 end;
 
 //==============================================================================
@@ -8522,15 +8522,15 @@ end;
 // A_SetTargetMass(mass: integer)
 //
 //==============================================================================
-class procedure TCommonStateBitActions.A_SetTargetMass(actor: Pmobj_t);
+class procedure TCommonStateBitActions.A_SetTargetMass(AActor: Pmobj_t);
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 1) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 1) then
     exit;
 
-  if actor.target = nil then
+  if not Assigned(AActor.target) then
     exit;
 
-  actor.target.mass := actor.state.params.IntVal[0];
+  AActor.target.mass := AActor.state.params.IntVal[0];
 end;
 
 //==============================================================================
@@ -8538,15 +8538,15 @@ end;
 // A_SetTracerMass(mass: integer)
 //
 //==============================================================================
-class procedure TCommonStateBitActions.A_SetTracerMass(actor: Pmobj_t);
+class procedure TCommonStateBitActions.A_SetTracerMass(AActor: Pmobj_t);
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 1) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 1) then
     exit;
 
-  if actor.tracer = nil then
+  if not Assigned(AActor.tracer) then
     exit;
 
-  actor.tracer.mass := actor.state.params.IntVal[0];
+  AActor.tracer.mass := AActor.state.params.IntVal[0];
 end;
 
 //==============================================================================
@@ -8554,15 +8554,15 @@ end;
 // A_SetMasterMass(mass: integer)
 //
 //==============================================================================
-class procedure TCommonStateBitActions.A_SetMasterMass(actor: Pmobj_t);
+class procedure TCommonStateBitActions.A_SetMasterMass(AActor: Pmobj_t);
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 1) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 1) then
     exit;
 
-  if actor.master = nil then
+  if not Assigned(AActor.master) then
     exit;
 
-  actor.master.mass := actor.state.params.IntVal[0];
+  AActor.master.mass := AActor.state.params.IntVal[0];
 end;
 
 //==============================================================================
@@ -8571,23 +8571,23 @@ end;
 // Jumps to offset if no player can see this actor
 //
 //==============================================================================
-class procedure TCommonSearchActions.A_CheckSight(actor: Pmobj_t);
+class procedure TCommonSearchActions.A_CheckSight(AActor: Pmobj_t);
 var
-  i: integer;
-  offset: integer;
+  LI: integer;
+  LOffset: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 1) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 1) then
     exit;
 
-  for i := 0 to MAXPLAYERS - 1 do
-    if TGameSession.PlayerInGame[i] then
-      if TGameSession.Players[i].mo <> actor then
-        if TSightRoutines.P_CheckSight(TGameSession.Players[i].mo, actor) then
+  for LI := 0 to MAXPLAYERS - 1 do
+    if TGameSession.PlayerInGame[LI] then
+      if TGameSession.Players[LI].mo <> AActor then
+        if TSightRoutines.P_CheckSight(TGameSession.Players[LI].mo, AActor) then
           exit;
 
-  offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[0]);
-  if @TInfoRoutines.states[offset] <> actor.state then
-    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
+  LOffset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(AActor, AActor.state.params.StrVal[0]);
+  if @TInfoRoutines.states[LOffset] <> AActor.state then
+    TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LOffset));
 end;
 
 //==============================================================================
@@ -8596,48 +8596,48 @@ end;
 // Jumps to offset if no player can see this actor or out of player range
 //
 //==============================================================================
-class procedure TCommonSearchActions.A_CheckSightOrRange(actor: Pmobj_t);
+class procedure TCommonSearchActions.A_CheckSightOrRange(AActor: Pmobj_t);
 var
-  i: integer;
-  offset: integer;
-  distance: fixed64_t;
-  range: fixed64_t;
-  twodi: boolean;
-  dx, dy, dz: fixed64_t;
+  LI: integer;
+  LOffset: integer;
+  LDistance: fixed64_t;
+  LRange: fixed64_t;
+  LTwodi: boolean;
+  LDx, LDy, LDz: fixed64_t;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 2, CSP_AT_LEAST) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 2, CSP_AT_LEAST) then
     exit;
 
-  distance := actor.state.params.FixedVal[0];
-  distance := TEngineFixedRoutines.FixedMul64(distance, distance);
-  twodi := actor.state.params.BoolVal[2];
+  LDistance := AActor.state.params.FixedVal[0];
+  LDistance := TEngineFixedRoutines.FixedMul64(LDistance, LDistance);
+  LTwodi := AActor.state.params.BoolVal[2];
 
-  for i := 0 to MAXPLAYERS - 1 do
-    if TGameSession.PlayerInGame[i] then
-      if TGameSession.Players[i].mo <> actor then
+  for LI := 0 to MAXPLAYERS - 1 do
+    if TGameSession.PlayerInGame[LI] then
+      if TGameSession.Players[LI].mo <> AActor then
       begin
-        dx := TGameSession.Players[i].mo.x - actor.x;
-        dy := TGameSession.Players[i].mo.y - actor.y;
-        if twodi then
+        LDx := TGameSession.Players[LI].mo.x - AActor.x;
+        LDy := TGameSession.Players[LI].mo.y - AActor.y;
+        if LTwodi then
         begin
-          dz := TGameSession.Players[i].mo.z - actor.z;
-          range := TEngineFixedRoutines.FixedMul64(dx, dx) + TEngineFixedRoutines.FixedMul64(dy, dy) + TEngineFixedRoutines.FixedMul64(dz, dz);
+          LDz := TGameSession.Players[LI].mo.z - AActor.z;
+          LRange := TEngineFixedRoutines.FixedMul64(LDx, LDx) + TEngineFixedRoutines.FixedMul64(LDy, LDy) + TEngineFixedRoutines.FixedMul64(LDz, LDz);
         end
         else
-          range := TEngineFixedRoutines.FixedMul64(dx, dx) + TEngineFixedRoutines.FixedMul64(dy, dy);
-        if distance <= range then
+          LRange := TEngineFixedRoutines.FixedMul64(LDx, LDx) + TEngineFixedRoutines.FixedMul64(LDy, LDy);
+        if LDistance <= LRange then
           exit;
       end;
 
-  for i := 0 to MAXPLAYERS - 1 do
-    if TGameSession.PlayerInGame[i] then
-      if TGameSession.Players[i].mo <> actor then
-        if TSightRoutines.P_CheckSight(TGameSession.Players[i].mo, actor) then
+  for LI := 0 to MAXPLAYERS - 1 do
+    if TGameSession.PlayerInGame[LI] then
+      if TGameSession.Players[LI].mo <> AActor then
+        if TSightRoutines.P_CheckSight(TGameSession.Players[LI].mo, AActor) then
           exit;
 
-  offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[1]);
-  if @TInfoRoutines.states[offset] <> actor.state then
-    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
+  LOffset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(AActor, AActor.state.params.StrVal[1]);
+  if @TInfoRoutines.states[LOffset] <> AActor.state then
+    TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LOffset));
 end;
 
 //==============================================================================
@@ -8646,42 +8646,42 @@ end;
 // Jumps to offset if out of player range
 //
 //==============================================================================
-class procedure TCommonSearchActions.A_CheckRange(actor: Pmobj_t);
+class procedure TCommonSearchActions.A_CheckRange(AActor: Pmobj_t);
 var
-  i: integer;
-  offset: integer;
-  distance: fixed64_t;
-  range: fixed64_t;
-  twodi: boolean;
-  dx, dy, dz: fixed64_t;
+  LI: integer;
+  LOffset: integer;
+  LDistance: fixed64_t;
+  LRange: fixed64_t;
+  LTwodi: boolean;
+  LDx, LDy, LDz: fixed64_t;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 2, CSP_AT_LEAST) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 2, CSP_AT_LEAST) then
     exit;
 
-  distance := actor.state.params.FixedVal[0];
-  distance := TEngineFixedRoutines.FixedMul64(distance, distance);
-  twodi := actor.state.params.BoolVal[2];
+  LDistance := AActor.state.params.FixedVal[0];
+  LDistance := TEngineFixedRoutines.FixedMul64(LDistance, LDistance);
+  LTwodi := AActor.state.params.BoolVal[2];
 
-  for i := 0 to MAXPLAYERS - 1 do
-    if TGameSession.PlayerInGame[i] then
-      if TGameSession.Players[i].mo <> actor then
+  for LI := 0 to MAXPLAYERS - 1 do
+    if TGameSession.PlayerInGame[LI] then
+      if TGameSession.Players[LI].mo <> AActor then
       begin
-        dx := TGameSession.Players[i].mo.x - actor.x;
-        dy := TGameSession.Players[i].mo.y - actor.y;
-        if twodi then
+        LDx := TGameSession.Players[LI].mo.x - AActor.x;
+        LDy := TGameSession.Players[LI].mo.y - AActor.y;
+        if LTwodi then
         begin
-          dz := TGameSession.Players[i].mo.z - actor.z;
-          range := TEngineFixedRoutines.FixedMul64(dx, dx) + TEngineFixedRoutines.FixedMul64(dy, dy) + TEngineFixedRoutines.FixedMul64(dz, dz);
+          LDz := TGameSession.Players[LI].mo.z - AActor.z;
+          LRange := TEngineFixedRoutines.FixedMul64(LDx, LDx) + TEngineFixedRoutines.FixedMul64(LDy, LDy) + TEngineFixedRoutines.FixedMul64(LDz, LDz);
         end
         else
-          range := TEngineFixedRoutines.FixedMul64(dx, dx) + TEngineFixedRoutines.FixedMul64(dy, dy);
-        if distance <= range then
+          LRange := TEngineFixedRoutines.FixedMul64(LDx, LDx) + TEngineFixedRoutines.FixedMul64(LDy, LDy);
+        if LDistance <= LRange then
           exit;
       end;
 
-  offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[1]);
-  if @TInfoRoutines.states[offset] <> actor.state then
-    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
+  LOffset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(AActor, AActor.state.params.StrVal[1]);
+  if @TInfoRoutines.states[LOffset] <> AActor.state then
+    TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LOffset));
 end;
 
 //==============================================================================
@@ -8689,65 +8689,65 @@ end;
 // A_CountdownArg(arg: integer; offset: integer);
 //
 //==============================================================================
-class procedure TCommonStateParamActions.A_CountdownArg(actor: Pmobj_t);
+class procedure TCommonStateParamActions.A_CountdownArg(AActor: Pmobj_t);
 var
-  arg: integer;
-  sarg: string;
-  offset: integer;
+  LArg: integer;
+  LSarg: string;
+  LOffset: integer;
 begin
-  if not P_CheckStateParams(actor, 2) then
+  if not P_CheckStateParams(AActor, 2) then
     exit;
 
-  if not actor.state.params.IsComputed[0] then
+  if not AActor.state.params.IsComputed[0] then
   begin
-    sarg := TDelphiRoutines.strupper(actor.state.params.StrVal[0]);
-    if sarg = 'C_ARG1' then
-      actor.state.params.IntVal[0] := 0
-    else if sarg = 'C_ARG2' then
-      actor.state.params.IntVal[0] := 1
-    else if sarg = 'C_ARG3' then
-      actor.state.params.IntVal[0] := 2
-    else if sarg = 'C_ARG4' then
-      actor.state.params.IntVal[0] := 3
-    else if sarg = 'C_ARG5' then
-      actor.state.params.IntVal[0] := 4;
+    LSarg := TDelphiRoutines.strupper(AActor.state.params.StrVal[0]);
+    if LSarg = 'C_ARG1' then
+      AActor.state.params.IntVal[0] := 0
+    else if LSarg = 'C_ARG2' then
+      AActor.state.params.IntVal[0] := 1
+    else if LSarg = 'C_ARG3' then
+      AActor.state.params.IntVal[0] := 2
+    else if LSarg = 'C_ARG4' then
+      AActor.state.params.IntVal[0] := 3
+    else if LSarg = 'C_ARG5' then
+      AActor.state.params.IntVal[0] := 4;
   end;
 
-  arg := actor.state.params.IntVal[0];
-  if not TDelphiRoutines.IsIntegerInRange(arg, 0, 4) then
+  LArg := AActor.state.params.IntVal[0];
+  if not TDelphiRoutines.IsIntegerInRange(LArg, 0, 4) then
     exit;
 
-  if actor.args[arg] = 0 then
+  if AActor.args[LArg] = 0 then
     Exit;
 
-  Dec(actor.args[arg]);
-  if actor.args[arg] = 0 then
+  Dec(AActor.args[LArg]);
+  if AActor.args[LArg] = 0 then
   begin
-    if actor.state.params.Count = 1 then
-      offset := -1
+    if AActor.state.params.Count = 1 then
+      LOffset := -1
     else
-      offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[1]);
-    if offset = -1 then
+      LOffset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(AActor, AActor.state.params.StrVal[1]);
+    if LOffset = -1 then
     begin
-      if actor.flags and MF_MISSILE <> 0 then
+      if AActor.flags and MF_MISSILE <> 0 then
       begin
-        TMobjBaseRoutines.P_ExplodeMissile(actor);
+        TMobjBaseRoutines.P_ExplodeMissile(AActor);
         Exit;
       end
-      else if actor.flags and MF_SHOOTABLE <> 0 then
+      else if AActor.flags and MF_SHOOTABLE <> 0 then
       begin
-        TInteractionRoutines.P_DamageMobj(actor, nil, nil, 10000);
+        TInteractionRoutines.P_DamageMobj(AActor, nil, nil, 10000);
         Exit;
       end
       else
       begin
-        offset := actor.info.deathstate;
-        if offset < 0 then
-          offset := Ord(S_NULL);
+        LOffset := AActor.info.deathstate;
+        if LOffset < 0 then
+          LOffset := Ord(S_NULL);
       end;
     end;
-    if @TInfoRoutines.states[offset] <> actor.state then
-      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
+    if @TInfoRoutines.states[LOffset] <> AActor.state then
+      TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LOffset));
   end;
 end;
 
@@ -8756,34 +8756,34 @@ end;
 // A_SetArg(arg: integer; value: integer)
 //
 //==============================================================================
-class procedure TCommonStateParamActions.A_SetArg(actor: Pmobj_t);
+class procedure TCommonStateParamActions.A_SetArg(AActor: Pmobj_t);
 var
-  arg: integer;
-  sarg: string;
+  LArg: integer;
+  LSarg: string;
 begin
-  if not P_CheckStateParams(actor, 2) then
+  if not P_CheckStateParams(AActor, 2) then
     exit;
 
-  if not actor.state.params.IsComputed[0] then
+  if not AActor.state.params.IsComputed[0] then
   begin
-    sarg := TDelphiRoutines.strupper(actor.state.params.StrVal[0]);
-    if sarg = 'C_ARG1' then
-      actor.state.params.IntVal[0] := 0
-    else if sarg = 'C_ARG2' then
-      actor.state.params.IntVal[0] := 1
-    else if sarg = 'C_ARG3' then
-      actor.state.params.IntVal[0] := 2
-    else if sarg = 'C_ARG4' then
-      actor.state.params.IntVal[0] := 3
-    else if sarg = 'C_ARG5' then
-      actor.state.params.IntVal[0] := 4;
+    LSarg := TDelphiRoutines.strupper(AActor.state.params.StrVal[0]);
+    if LSarg = 'C_ARG1' then
+      AActor.state.params.IntVal[0] := 0
+    else if LSarg = 'C_ARG2' then
+      AActor.state.params.IntVal[0] := 1
+    else if LSarg = 'C_ARG3' then
+      AActor.state.params.IntVal[0] := 2
+    else if LSarg = 'C_ARG4' then
+      AActor.state.params.IntVal[0] := 3
+    else if LSarg = 'C_ARG5' then
+      AActor.state.params.IntVal[0] := 4;
   end;
 
-  arg := actor.state.params.IntVal[0];
-  if not TDelphiRoutines.IsIntegerInRange(arg, 0, 4) then
+  LArg := AActor.state.params.IntVal[0];
+  if not TDelphiRoutines.IsIntegerInRange(LArg, 0, 4) then
     exit;
 
-  actor.args[arg] := actor.state.params.IntVal[1];
+  AActor.args[LArg] := AActor.state.params.IntVal[1];
 end;
 
 //==============================================================================
@@ -8791,36 +8791,36 @@ end;
 // A_SetMasterArg(arg: integer; value: integer)
 //
 //==============================================================================
-class procedure TCommonStateParamActions.A_SetMasterArg(actor: Pmobj_t);
+class procedure TCommonStateParamActions.A_SetMasterArg(AActor: Pmobj_t);
 var
-  arg: integer;
-  sarg: string;
+  LArg: integer;
+  LSarg: string;
 begin
-  if actor.master = nil then
+  if not Assigned(AActor.master) then
     exit;
-  if not P_CheckStateParams(actor, 2) then
+  if not P_CheckStateParams(AActor, 2) then
     exit;
 
-  if not actor.state.params.IsComputed[0] then
+  if not AActor.state.params.IsComputed[0] then
   begin
-    sarg := TDelphiRoutines.strupper(actor.state.params.StrVal[0]);
-    if sarg = 'C_ARG1' then
-      actor.state.params.IntVal[0] := 0
-    else if sarg = 'C_ARG2' then
-      actor.state.params.IntVal[0] := 1
-    else if sarg = 'C_ARG3' then
-      actor.state.params.IntVal[0] := 2
-    else if sarg = 'C_ARG4' then
-      actor.state.params.IntVal[0] := 3
-    else if sarg = 'C_ARG5' then
-      actor.state.params.IntVal[0] := 4;
+    LSarg := TDelphiRoutines.strupper(AActor.state.params.StrVal[0]);
+    if LSarg = 'C_ARG1' then
+      AActor.state.params.IntVal[0] := 0
+    else if LSarg = 'C_ARG2' then
+      AActor.state.params.IntVal[0] := 1
+    else if LSarg = 'C_ARG3' then
+      AActor.state.params.IntVal[0] := 2
+    else if LSarg = 'C_ARG4' then
+      AActor.state.params.IntVal[0] := 3
+    else if LSarg = 'C_ARG5' then
+      AActor.state.params.IntVal[0] := 4;
   end;
 
-  arg := actor.state.params.IntVal[0];
-  if not TDelphiRoutines.IsIntegerInRange(arg, 0, 4) then
+  LArg := AActor.state.params.IntVal[0];
+  if not TDelphiRoutines.IsIntegerInRange(LArg, 0, 4) then
     exit;
 
-  actor.master.args[arg] := actor.state.params.IntVal[1];
+  AActor.master.args[LArg] := AActor.state.params.IntVal[1];
 end;
 
 //==============================================================================
@@ -8828,36 +8828,36 @@ end;
 // A_SetTargetArg(arg: integer; value: integer)
 //
 //==============================================================================
-class procedure TCommonStateParamActions.A_SetTargetArg(actor: Pmobj_t);
+class procedure TCommonStateParamActions.A_SetTargetArg(AActor: Pmobj_t);
 var
-  arg: integer;
-  sarg: string;
+  LArg: integer;
+  LSarg: string;
 begin
-  if actor.target = nil then
+  if not Assigned(AActor.target) then
     exit;
-  if not P_CheckStateParams(actor, 2) then
+  if not P_CheckStateParams(AActor, 2) then
     exit;
 
-  if not actor.state.params.IsComputed[0] then
+  if not AActor.state.params.IsComputed[0] then
   begin
-    sarg := TDelphiRoutines.strupper(actor.state.params.StrVal[0]);
-    if sarg = 'C_ARG1' then
-      actor.state.params.IntVal[0] := 0
-    else if sarg = 'C_ARG2' then
-      actor.state.params.IntVal[0] := 1
-    else if sarg = 'C_ARG3' then
-      actor.state.params.IntVal[0] := 2
-    else if sarg = 'C_ARG4' then
-      actor.state.params.IntVal[0] := 3
-    else if sarg = 'C_ARG5' then
-      actor.state.params.IntVal[0] := 4;
+    LSarg := TDelphiRoutines.strupper(AActor.state.params.StrVal[0]);
+    if LSarg = 'C_ARG1' then
+      AActor.state.params.IntVal[0] := 0
+    else if LSarg = 'C_ARG2' then
+      AActor.state.params.IntVal[0] := 1
+    else if LSarg = 'C_ARG3' then
+      AActor.state.params.IntVal[0] := 2
+    else if LSarg = 'C_ARG4' then
+      AActor.state.params.IntVal[0] := 3
+    else if LSarg = 'C_ARG5' then
+      AActor.state.params.IntVal[0] := 4;
   end;
 
-  arg := actor.state.params.IntVal[0];
-  if not TDelphiRoutines.IsIntegerInRange(arg, 0, 4) then
+  LArg := AActor.state.params.IntVal[0];
+  if not TDelphiRoutines.IsIntegerInRange(LArg, 0, 4) then
     exit;
 
-  actor.target.args[arg] := actor.state.params.IntVal[1];
+  AActor.target.args[LArg] := AActor.state.params.IntVal[1];
 end;
 
 //==============================================================================
@@ -8865,36 +8865,36 @@ end;
 // A_SetTracerArg(arg: integer; value: integer)
 //
 //==============================================================================
-class procedure TCommonStateParamActions.A_SetTracerArg(actor: Pmobj_t);
+class procedure TCommonStateParamActions.A_SetTracerArg(AActor: Pmobj_t);
 var
-  arg: integer;
-  sarg: string;
+  LArg: integer;
+  LSarg: string;
 begin
-  if actor.tracer = nil then
+  if not Assigned(AActor.tracer) then
     exit;
-  if not P_CheckStateParams(actor, 2) then
+  if not P_CheckStateParams(AActor, 2) then
     exit;
 
-  if not actor.state.params.IsComputed[0] then
+  if not AActor.state.params.IsComputed[0] then
   begin
-    sarg := TDelphiRoutines.strupper(actor.state.params.StrVal[0]);
-    if sarg = 'C_ARG1' then
-      actor.state.params.IntVal[0] := 0
-    else if sarg = 'C_ARG2' then
-      actor.state.params.IntVal[0] := 1
-    else if sarg = 'C_ARG3' then
-      actor.state.params.IntVal[0] := 2
-    else if sarg = 'C_ARG4' then
-      actor.state.params.IntVal[0] := 3
-    else if sarg = 'C_ARG5' then
-      actor.state.params.IntVal[0] := 4;
+    LSarg := TDelphiRoutines.strupper(AActor.state.params.StrVal[0]);
+    if LSarg = 'C_ARG1' then
+      AActor.state.params.IntVal[0] := 0
+    else if LSarg = 'C_ARG2' then
+      AActor.state.params.IntVal[0] := 1
+    else if LSarg = 'C_ARG3' then
+      AActor.state.params.IntVal[0] := 2
+    else if LSarg = 'C_ARG4' then
+      AActor.state.params.IntVal[0] := 3
+    else if LSarg = 'C_ARG5' then
+      AActor.state.params.IntVal[0] := 4;
   end;
 
-  arg := actor.state.params.IntVal[0];
-  if not TDelphiRoutines.IsIntegerInRange(arg, 0, 4) then
+  LArg := AActor.state.params.IntVal[0];
+  if not TDelphiRoutines.IsIntegerInRange(LArg, 0, 4) then
     exit;
 
-  actor.tracer.args[arg] := actor.state.params.IntVal[1];
+  AActor.tracer.args[LArg] := AActor.state.params.IntVal[1];
 end;
 
 //==============================================================================
@@ -8902,30 +8902,30 @@ end;
 // A_SetSpecial(special: integer; [arg1, arg2, arg3, arg4, arg5: integer]);
 //
 //==============================================================================
-class procedure TCommonStateParamActions.A_SetSpecial(actor: Pmobj_t);
+class procedure TCommonStateParamActions.A_SetSpecial(AActor: Pmobj_t);
 var
-  cnt: integer;
+  LCnt: integer;
 begin
-  if not P_CheckStateParams(actor, 1, CSP_AT_LEAST) then
+  if not P_CheckStateParams(AActor, 1, CSP_AT_LEAST) then
     exit;
 
-  actor.special := actor.state.params.IntVal[0];
+  AActor.special := AActor.state.params.IntVal[0];
 
-  cnt := actor.state.params.Count;
-  if cnt > 1 then
+  LCnt := AActor.state.params.Count;
+  if LCnt > 1 then
   begin
-    actor.args[0] := actor.state.params.IntVal[1];
-    if cnt > 2 then
+    AActor.args[0] := AActor.state.params.IntVal[1];
+    if LCnt > 2 then
     begin
-      actor.args[1] := actor.state.params.IntVal[2];
-      if cnt > 3 then
+      AActor.args[1] := AActor.state.params.IntVal[2];
+      if LCnt > 3 then
       begin
-        actor.args[2] := actor.state.params.IntVal[3];
-        if cnt > 4 then
+        AActor.args[2] := AActor.state.params.IntVal[3];
+        if LCnt > 4 then
         begin
-          actor.args[3] := actor.state.params.IntVal[4];
-          if cnt > 5 then
-            actor.args[4] := actor.state.params.IntVal[5];
+          AActor.args[3] := AActor.state.params.IntVal[4];
+          if LCnt > 5 then
+            AActor.args[4] := AActor.state.params.IntVal[5];
         end;
       end;
     end;
@@ -8937,127 +8937,127 @@ end;
 // A_CheckFlag(flag: string; offset: integer; [aaprt: AAPTR]);
 //
 //==============================================================================
-class procedure TCommonGameDependentActions.A_CheckFlag(actor: Pmobj_t);
+class procedure TCommonGameDependentActions.A_CheckFlag(AActor: Pmobj_t);
 var
-  sflag: string;
-  dojump: boolean;
-  flg: Cardinal;
-  idx: integer;
-  offset: integer;
-  mo: Pmobj_t;
+  LSflag: string;
+  LDojump: boolean;
+  LFlg: Cardinal;
+  LIdx: integer;
+  LOffset: integer;
+  LMo: Pmobj_t;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 2, CSP_AT_LEAST) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 2, CSP_AT_LEAST) then
     exit;
 
-  sflag := TDelphiRoutines.strupper(actor.state.params.StrVal[0]);
+  LSflag := TDelphiRoutines.strupper(AActor.state.params.StrVal[0]);
 
-  dojump := false;
+  LDojump := false;
 
-  mo := TActorPointerRoutines.COPY_AAPTR(actor, actor.state.params.IntVal[2]);
-  if mo = nil then
+  LMo := TActorPointerRoutines.COPY_AAPTR(AActor, AActor.state.params.IntVal[2]);
+  if not Assigned(LMo) then
     exit;
 
-  idx := TDehMainRoutines.mobj_flags.IndexOf(sflag);
-  if idx < 0 then
-    idx := TDehMainRoutines.mobj_flags.IndexOf('MF_' + sflag);
-  if idx >= 0 then
+  LIdx := TDehMainRoutines.mobj_flags.IndexOf(LSflag);
+  if LIdx < 0 then
+    LIdx := TDehMainRoutines.mobj_flags.IndexOf('MF_' + LSflag);
+  if LIdx >= 0 then
   begin
-    flg := 1 shl idx;
-    dojump := mo.flags and flg <> 0;
+    LFlg := 1 shl LIdx;
+    LDojump := LMo.flags and LFlg <> 0;
   end;
 
 {$IFDEF HERETIC_OR_HEXEN}
-  if not dojump then
+  if not LDojump then
   begin
-    idx := TDehMainRoutines.mobj_flags2.IndexOf(sflag);
-    if idx < 0 then
-      idx := TDehMainRoutines.mobj_flags2.IndexOf('MF2_' + sflag);
-    if idx >= 0 then
+    LIdx := TDehMainRoutines.mobj_flags2.IndexOf(LSflag);
+    if LIdx < 0 then
+      LIdx := TDehMainRoutines.mobj_flags2.IndexOf('MF2_' + LSflag);
+    if LIdx >= 0 then
     begin
-      flg := 1 shl idx;
-      dojump := mo.flags2 and flg <> 0;
+      LFlg := 1 shl LIdx;
+      LDojump := LMo.flags2 and LFlg <> 0;
     end;
   end;
 {$ENDIF}
 
-  if not dojump then
+  if not LDojump then
   begin
-    idx := TDehMainRoutines.mobj_flags_ex.IndexOf(sflag);
-    if idx < 0 then
-      idx := TDehMainRoutines.mobj_flags_ex.IndexOf('MF_EX_' + sflag);
-    if idx >= 0 then
+    LIdx := TDehMainRoutines.mobj_flags_ex.IndexOf(LSflag);
+    if LIdx < 0 then
+      LIdx := TDehMainRoutines.mobj_flags_ex.IndexOf('MF_EX_' + LSflag);
+    if LIdx >= 0 then
     begin
-      flg := 1 shl idx;
-      dojump := mo.flags_ex and flg <> 0;
+      LFlg := 1 shl LIdx;
+      LDojump := LMo.flags_ex and LFlg <> 0;
     end;
   end;
 
-  if not dojump then
+  if not LDojump then
   begin
-    idx := TDehMainRoutines.mobj_flags2_ex.IndexOf(sflag);
-    if idx < 0 then
-      idx := TDehMainRoutines.mobj_flags2_ex.IndexOf('MF2_EX_' + sflag);
-    if idx >= 0 then
+    LIdx := TDehMainRoutines.mobj_flags2_ex.IndexOf(LSflag);
+    if LIdx < 0 then
+      LIdx := TDehMainRoutines.mobj_flags2_ex.IndexOf('MF2_EX_' + LSflag);
+    if LIdx >= 0 then
     begin
-      flg := 1 shl idx;
-      dojump := mo.flags2_ex and flg <> 0;
+      LFlg := 1 shl LIdx;
+      LDojump := LMo.flags2_ex and LFlg <> 0;
     end;
   end;
 
-  if not dojump then
+  if not LDojump then
   begin
-    idx := TDehMainRoutines.mobj_flags3_ex.IndexOf(sflag);
-    if idx < 0 then
-      idx := TDehMainRoutines.mobj_flags3_ex.IndexOf('MF3_EX_' + sflag);
-    if idx >= 0 then
+    LIdx := TDehMainRoutines.mobj_flags3_ex.IndexOf(LSflag);
+    if LIdx < 0 then
+      LIdx := TDehMainRoutines.mobj_flags3_ex.IndexOf('MF3_EX_' + LSflag);
+    if LIdx >= 0 then
     begin
-      flg := 1 shl idx;
-      dojump := mo.flags3_ex and flg <> 0;
+      LFlg := 1 shl LIdx;
+      LDojump := LMo.flags3_ex and LFlg <> 0;
     end;
   end;
 
-  if not dojump then
+  if not LDojump then
   begin
-    idx := TDehMainRoutines.mobj_flags4_ex.IndexOf(sflag);
-    if idx < 0 then
-      idx := TDehMainRoutines.mobj_flags4_ex.IndexOf('MF4_EX_' + sflag);
-    if idx >= 0 then
+    LIdx := TDehMainRoutines.mobj_flags4_ex.IndexOf(LSflag);
+    if LIdx < 0 then
+      LIdx := TDehMainRoutines.mobj_flags4_ex.IndexOf('MF4_EX_' + LSflag);
+    if LIdx >= 0 then
     begin
-      flg := 1 shl idx;
-      dojump := mo.flags4_ex and flg <> 0;
+      LFlg := 1 shl LIdx;
+      LDojump := LMo.flags4_ex and LFlg <> 0;
     end;
   end;
 
-  if not dojump then
+  if not LDojump then
   begin
-    idx := TDehMainRoutines.mobj_flags5_ex.IndexOf(sflag);
-    if idx < 0 then
-      idx := TDehMainRoutines.mobj_flags5_ex.IndexOf('MF5_EX_' + sflag);
-    if idx >= 0 then
+    LIdx := TDehMainRoutines.mobj_flags5_ex.IndexOf(LSflag);
+    if LIdx < 0 then
+      LIdx := TDehMainRoutines.mobj_flags5_ex.IndexOf('MF5_EX_' + LSflag);
+    if LIdx >= 0 then
     begin
-      flg := 1 shl idx;
-      dojump := mo.flags5_ex and flg <> 0;
+      LFlg := 1 shl LIdx;
+      LDojump := LMo.flags5_ex and LFlg <> 0;
     end;
   end;
 
-  if not dojump then
+  if not LDojump then
   begin
-    idx := TDehMainRoutines.mobj_flags6_ex.IndexOf(sflag);
-    if idx < 0 then
-      idx := TDehMainRoutines.mobj_flags6_ex.IndexOf('MF6_EX_' + sflag);
-    if idx >= 0 then
+    LIdx := TDehMainRoutines.mobj_flags6_ex.IndexOf(LSflag);
+    if LIdx < 0 then
+      LIdx := TDehMainRoutines.mobj_flags6_ex.IndexOf('MF6_EX_' + LSflag);
+    if LIdx >= 0 then
     begin
-      flg := 1 shl idx;
-      dojump := mo.flags6_ex and flg <> 0;
+      LFlg := 1 shl LIdx;
+      LDojump := LMo.flags6_ex and LFlg <> 0;
     end;
   end;
 
-  if not dojump then
+  if not LDojump then
     exit;
 
-  offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[1]);
-  if @TInfoRoutines.states[offset] <> actor.state then
-      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
+  LOffset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(AActor, AActor.state.params.StrVal[1]);
+  if @TInfoRoutines.states[LOffset] <> AActor.state then
+      TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LOffset));
 end;
 
 //==============================================================================
@@ -9065,27 +9065,27 @@ end;
 // A_SetAngle(angle: integer: [flags: integer]; [aaprt: AAPTR]);
 //
 //==============================================================================
-class procedure TCommonMovementActions.A_SetAngle(actor: Pmobj_t);
+class procedure TCommonMovementActions.A_SetAngle(AActor: Pmobj_t);
 var
-  mo: Pmobj_t;
-  ang: angle_t;
-  flags: integer;
+  LMo: Pmobj_t;
+  LAng: angle_t;
+  LFlags: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 1, CSP_AT_LEAST) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 1, CSP_AT_LEAST) then
     exit;
 
-  mo := TActorPointerRoutines.COPY_AAPTR(actor, actor.state.params.IntVal[2]);
-  if mo = nil then
+  LMo := TActorPointerRoutines.COPY_AAPTR(AActor, AActor.state.params.IntVal[2]);
+  if not Assigned(LMo) then
     exit;
 
-  ang := ANG1 * actor.state.params.IntVal[0];
-  flags := actor.state.params.IntVal[1];
-  if flags = SPF_FORCECLAMP then
-    mo.flags3_ex := mo.flags3_ex or MF3_EX_NORENDERINTERPOLATION
-  else if flags = SPF_INTERPOLATE then
-    mo.flags3_ex := mo.flags3_ex and not MF3_EX_NORENDERINTERPOLATION;
+  LAng := ANG1 * AActor.state.params.IntVal[0];
+  LFlags := AActor.state.params.IntVal[1];
+  if LFlags = SPF_FORCECLAMP then
+    LMo.flags3_ex := LMo.flags3_ex or MF3_EX_NORENDERINTERPOLATION
+  else if LFlags = SPF_INTERPOLATE then
+    LMo.flags3_ex := LMo.flags3_ex and not MF3_EX_NORENDERINTERPOLATION;
 
-  mo.angle := ang;
+  LMo.angle := LAng;
 end;
 
 //==============================================================================
@@ -9095,12 +9095,12 @@ end;
 // In ZDoom displays an error message.
 //
 //==============================================================================
-class procedure TCommonCustomParamActions.A_SetUserVar(actor: Pmobj_t);
+class procedure TCommonCustomParamActions.A_SetUserVar(AActor: Pmobj_t);
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 2) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 2) then
     exit;
 
-  TMobjParamRoutines.P_SetMobjCustomParam(actor, actor.state.params.StrVal[0], actor.state.params.IntVal[1]);
+  TMobjParamRoutines.P_SetMobjCustomParam(AActor, AActor.state.params.StrVal[0], AActor.state.params.IntVal[1]);
 end;
 
 //==============================================================================
@@ -9113,15 +9113,15 @@ end;
 // In ZDoom displays an error message.
 //
 //==============================================================================
-class procedure TCommonCustomParamActions.A_SetUserArray(actor: Pmobj_t);
+class procedure TCommonCustomParamActions.A_SetUserArray(AActor: Pmobj_t);
 var
-  arr: string;
+  LArr: string;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  TDelphiRoutines.sprintf(arr, '%s[%d]', [actor.state.params.StrVal[0], actor.state.params.IntVal[1]]);
-  TMobjParamRoutines.P_SetMobjCustomParam(actor, arr, actor.state.params.IntVal[2]);
+  TTextFormatter.Sprintf(LArr, '%s[%d]', [AActor.state.params.StrVal[0], AActor.state.params.IntVal[1]]);
+  TMobjParamRoutines.P_SetMobjCustomParam(AActor, LArr, AActor.state.params.IntVal[2]);
 end;
 
 //==============================================================================
@@ -9129,12 +9129,12 @@ end;
 // A_SetTics(tics: integer)
 //
 //==============================================================================
-class procedure TCommonStateParamActions.A_SetTics(actor: Pmobj_t);
+class procedure TCommonStateParamActions.A_SetTics(AActor: Pmobj_t);
 begin
-  if not P_CheckStateParams(actor, 1) then
+  if not P_CheckStateParams(AActor, 1) then
     exit;
 
-  actor.tics := actor.state.params.IntVal[0];
+  AActor.tics := AActor.state.params.IntVal[0];
 end;
 
 //==============================================================================
@@ -9142,44 +9142,44 @@ end;
 // A_DropItem(spawntype: string; amount: integer; chance: integer);
 //
 //==============================================================================
-class procedure TCommonGameDependentActions.A_DropItem(actor: Pmobj_t);
+class procedure TCommonGameDependentActions.A_DropItem(AActor: Pmobj_t);
 var
-  mobj_no: integer;
-  mo: Pmobj_t;
-  propability: integer;
+  LMobjNo: integer;
+  LMo: Pmobj_t;
+  LPropability: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  propability := actor.state.params.IntVal[0];
-  if TEngineRandomRoutines.N_Random >= propability then
+  LPropability := AActor.state.params.IntVal[0];
+  if TEngineRandomRoutines.N_Random >= LPropability then
     exit;
 
-  if actor.state.params.IsComputed[0] then
-    mobj_no := actor.state.params.IntVal[0]
+  if AActor.state.params.IsComputed[0] then
+    LMobjNo := AActor.state.params.IntVal[0]
   else
   begin
-    mobj_no := TInfoCommonRoutines.Info_GetMobjNumForName(actor.state.params.EvaluateStrVal[0]);
-    actor.state.params.IntVal[0] := mobj_no;
+    LMobjNo := TInfoCommonRoutines.Info_GetMobjNumForName(AActor.state.params.EvaluateStrVal[0]);
+    AActor.state.params.IntVal[0] := LMobjNo;
   end;
-  if mobj_no = -1 then
+  if LMobjNo = -1 then
   begin
-    I_Warning('A_DropItem(): Unknown item %s'#13#10, [actor.state.params.StrVal[0]]);
+    I_Warning('A_DropItem(): Unknown item %s'#13#10, [AActor.state.params.StrVal[0]]);
     exit;
   end;
 
-  mo := TMobjBaseRoutines.P_SpawnMobj(actor.x, actor.y, actor.z, mobj_no);
+  LMo := TMobjBaseRoutines.P_SpawnMobj(AActor.x, AActor.y, AActor.z, LMobjNo);
 {$IFDEF HEXEN}
-  mo.flags2 := mo.flags2 or MF2_DROPPED; // special versions of items
+  LMo.flags2 := LMo.flags2 or MF2_DROPPED; // special versions of items
 {$ELSE}
-  mo.flags := mo.flags or MF_DROPPED; // special versions of items
+  LMo.flags := LMo.flags or MF_DROPPED; // special versions of items
 {$ENDIF}
   // JVAL Dropped items fall down to floor.
-  mo.z := mo.z + 32 * FRACUNIT;
-  mo.momz := 4 * FRACUNIT;
-  mo.momx := 64 * TEngineRandomRoutines.N_Random;
-  mo.momy := 64 * TEngineRandomRoutines.N_Random;
-  mo.angle := actor.angle;
+  LMo.z := LMo.z + 32 * FRACUNIT;
+  LMo.momz := 4 * FRACUNIT;
+  LMo.momx := 64 * TEngineRandomRoutines.N_Random;
+  LMo.momy := 64 * TEngineRandomRoutines.N_Random;
+  LMo.angle := AActor.angle;
 end;
 
 //==============================================================================
@@ -9187,12 +9187,12 @@ end;
 // P_DoDamage
 //
 //==============================================================================
-class procedure TCommonDamageActionsLocal.P_DoDamage(const mo: Pmobj_t; const damage: integer);
+class procedure TCommonDamageActionsLocal.P_DoDamage(const AMo: Pmobj_t; const ADamage: integer);
 begin
-  if damage > 0 then
-    TInteractionRoutines.P_DamageMobj(mo, nil, nil, damage)
-  else if damage < 0 then
-    P_SetHealth(mo, mo.health - damage);
+  if ADamage > 0 then
+    TInteractionRoutines.P_DamageMobj(AMo, nil, nil, ADamage)
+  else if ADamage < 0 then
+    P_SetHealth(AMo, AMo.health - ADamage);
 end;
 
 //==============================================================================
@@ -9201,15 +9201,15 @@ end;
 // JVAL: incomplete
 //
 //==============================================================================
-class procedure TCommonDamageActions.A_DamageSelf(actor: Pmobj_t);
+class procedure TCommonDamageActions.A_DamageSelf(AActor: Pmobj_t);
 var
-  damage: integer;
+  LDamage: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 1, CSP_AT_LEAST) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 1, CSP_AT_LEAST) then
     exit;
 
-  damage := actor.state.params.IntVal[0];
-  TCommonDamageActionsLocal.P_DoDamage(actor, damage);
+  LDamage := AActor.state.params.IntVal[0];
+  TCommonDamageActionsLocal.P_DoDamage(AActor, LDamage);
 end;
 
 //==============================================================================
@@ -9218,18 +9218,18 @@ end;
 // JVAL: incomplete
 //
 //==============================================================================
-class procedure TCommonDamageActions.A_DamageTarget(actor: Pmobj_t);
+class procedure TCommonDamageActions.A_DamageTarget(AActor: Pmobj_t);
 var
-  damage: integer;
+  LDamage: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 1, CSP_AT_LEAST) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 1, CSP_AT_LEAST) then
     exit;
 
-  if actor.target = nil then
+  if not Assigned(AActor.target) then
     exit;
 
-  damage := actor.state.params.IntVal[0];
-  TCommonDamageActionsLocal.P_DoDamage(actor.target, damage);
+  LDamage := AActor.state.params.IntVal[0];
+  TCommonDamageActionsLocal.P_DoDamage(AActor.target, LDamage);
 end;
 
 //==============================================================================
@@ -9238,18 +9238,18 @@ end;
 // JVAL: incomplete
 //
 //==============================================================================
-class procedure TCommonDamageActions.A_DamageTracer(actor: Pmobj_t);
+class procedure TCommonDamageActions.A_DamageTracer(AActor: Pmobj_t);
 var
-  damage: integer;
+  LDamage: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 1, CSP_AT_LEAST) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 1, CSP_AT_LEAST) then
     exit;
 
-  if actor.tracer = nil then
+  if not Assigned(AActor.tracer) then
     exit;
 
-  damage := actor.state.params.IntVal[0];
-  TCommonDamageActionsLocal.P_DoDamage(actor.tracer, damage);
+  LDamage := AActor.state.params.IntVal[0];
+  TCommonDamageActionsLocal.P_DoDamage(AActor.tracer, LDamage);
 end;
 
 //==============================================================================
@@ -9257,18 +9257,18 @@ end;
 // A_DamageMaster(const damage: integer);
 //
 //==============================================================================
-class procedure TCommonDamageActions.A_DamageMaster(actor: Pmobj_t);
+class procedure TCommonDamageActions.A_DamageMaster(AActor: Pmobj_t);
 var
-  damage: integer;
+  LDamage: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 1, CSP_AT_LEAST) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 1, CSP_AT_LEAST) then
     exit;
 
-  if actor.master = nil then
+  if not Assigned(AActor.master) then
     exit;
 
-  damage := actor.state.params.IntVal[0];
-  TCommonDamageActionsLocal.P_DoDamage(actor.master, damage);
+  LDamage := AActor.state.params.IntVal[0];
+  TCommonDamageActionsLocal.P_DoDamage(AActor.master, LDamage);
 end;
 
 //==============================================================================
@@ -9277,12 +9277,12 @@ end;
 // JVAL: incomplete
 //
 //==============================================================================
-class procedure TCommonDamageActions.A_KillTarget(actor: Pmobj_t);
+class procedure TCommonDamageActions.A_KillTarget(AActor: Pmobj_t);
 begin
-  if actor.target = nil then
+  if not Assigned(AActor.target) then
     exit;
 
-  TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, actor.target.health);
+  TInteractionRoutines.P_DamageMobj(AActor.target, AActor, AActor, AActor.target.health);
 end;
 
 //==============================================================================
@@ -9291,12 +9291,12 @@ end;
 // JVAL: incomplete
 //
 //==============================================================================
-class procedure TCommonDamageActions.A_KillTracer(actor: Pmobj_t);
+class procedure TCommonDamageActions.A_KillTracer(AActor: Pmobj_t);
 begin
-  if actor.tracer = nil then
+  if not Assigned(AActor.tracer) then
     exit;
 
-  TInteractionRoutines.P_DamageMobj(actor.tracer, actor, actor, actor.tracer.health);
+  TInteractionRoutines.P_DamageMobj(AActor.tracer, AActor, AActor, AActor.tracer.health);
 end;
 
 //==============================================================================
@@ -9304,12 +9304,12 @@ end;
 // A_KillMaster
 //
 //==============================================================================
-class procedure TCommonDamageActions.A_KillMaster(actor: Pmobj_t);
+class procedure TCommonDamageActions.A_KillMaster(AActor: Pmobj_t);
 begin
-  if actor.master = nil then
+  if not Assigned(AActor.master) then
     exit;
 
-  TInteractionRoutines.P_DamageMobj(actor.master, actor, actor, actor.master.health);
+  TInteractionRoutines.P_DamageMobj(AActor.master, AActor, AActor, AActor.master.health);
 end;
 
 //==============================================================================
@@ -9317,17 +9317,17 @@ end;
 // P_DoRemoveThing
 //
 //==============================================================================
-class function TCommonDamageActionsLocal.P_DoRemoveThing(const mo: Pmobj_t; const flags: integer): boolean;
+class function TCommonDamageActionsLocal.P_DoRemoveThing(const AMo: Pmobj_t; const AFlags: integer): boolean;
 begin
   result := true;
-  if flags and RMVF_EVERYTHING <> 0 then
-    TMobjBaseRoutines.P_RemoveMobj(mo)
-  else if (flags and RMVF_MISC <> 0) and not (TInfoRandomRoutines.Info_IsMonster(mo._type) and (mo.flags and MF_MISSILE <> 0)) then
-    TMobjBaseRoutines.P_RemoveMobj(mo)
-  else if TInfoRandomRoutines.Info_IsMonster(mo._type) and (flags and RMVF_NOMONSTERS = 0) then
-    TMobjBaseRoutines.P_RemoveMobj(mo)
-  else if (mo.flags and MF_MISSILE <> 0) and (flags and RMVF_MISSILES <> 0) then
-    TMobjBaseRoutines.P_RemoveMobj(mo)
+  if AFlags and RMVF_EVERYTHING <> 0 then
+    TMobjBaseRoutines.P_RemoveMobj(AMo)
+  else if (AFlags and RMVF_MISC <> 0) and not (TInfoRandomRoutines.Info_IsMonster(AMo._type) and (AMo.flags and MF_MISSILE <> 0)) then
+    TMobjBaseRoutines.P_RemoveMobj(AMo)
+  else if TInfoRandomRoutines.Info_IsMonster(AMo._type) and (AFlags and RMVF_NOMONSTERS = 0) then
+    TMobjBaseRoutines.P_RemoveMobj(AMo)
+  else if (AMo.flags and MF_MISSILE <> 0) and (AFlags and RMVF_MISSILES <> 0) then
+    TMobjBaseRoutines.P_RemoveMobj(AMo)
   else
     result := false;
 end;
@@ -9338,15 +9338,15 @@ end;
 // JVAL: incomplete
 //
 //==============================================================================
-class procedure TCommonDamageActions.A_RemoveTarget(actor: Pmobj_t);
+class procedure TCommonDamageActions.A_RemoveTarget(AActor: Pmobj_t);
 begin
-  if actor.target = nil then
+  if not Assigned(AActor.target) then
     exit;
 
-  if actor.target.player <> nil then // No players
+  if Assigned(AActor.target.player) then // No players
     exit;
 
-  TCommonDamageActionsLocal.P_DoRemoveThing(actor.target, actor.state.params.IntVal[0]);
+  TCommonDamageActionsLocal.P_DoRemoveThing(AActor.target, AActor.state.params.IntVal[0]);
 end;
 
 //==============================================================================
@@ -9355,15 +9355,15 @@ end;
 // JVAL: incomplete
 //
 //==============================================================================
-class procedure TCommonDamageActions.A_RemoveTracer(actor: Pmobj_t);
+class procedure TCommonDamageActions.A_RemoveTracer(AActor: Pmobj_t);
 begin
-  if actor.tracer = nil then
+  if not Assigned(AActor.tracer) then
     exit;
 
-  if actor.tracer.player <> nil then // No players
+  if Assigned(AActor.tracer.player) then // No players
     exit;
 
-  TCommonDamageActionsLocal.P_DoRemoveThing(actor.tracer, actor.state.params.IntVal[0]);
+  TCommonDamageActionsLocal.P_DoRemoveThing(AActor.tracer, AActor.state.params.IntVal[0]);
 end;
 
 //==============================================================================
@@ -9372,15 +9372,15 @@ end;
 // JVAL: incomplete
 //
 //==============================================================================
-class procedure TCommonDamageActions.A_RemoveMaster(actor: Pmobj_t);
+class procedure TCommonDamageActions.A_RemoveMaster(AActor: Pmobj_t);
 begin
-  if actor.master = nil then
+  if not Assigned(AActor.master) then
     exit;
 
-  if actor.master.player <> nil then // No players
+  if Assigned(AActor.master.player) then // No players
     exit;
 
-  TCommonDamageActionsLocal.P_DoRemoveThing(actor.master, actor.state.params.IntVal[0]);
+  TCommonDamageActionsLocal.P_DoRemoveThing(AActor.master, AActor.state.params.IntVal[0]);
 end;
 
 //==============================================================================
@@ -9389,15 +9389,15 @@ end;
 // JVAL: incomplete
 //
 //==============================================================================
-class procedure TCommonDamageActions.A_Remove(actor: Pmobj_t);
+class procedure TCommonDamageActions.A_Remove(AActor: Pmobj_t);
 var
-  mo: Pmobj_t;
+  LMo: Pmobj_t;
 begin
-  mo := TActorPointerRoutines.COPY_AAPTR(actor, actor.state.params.IntVal[0]);
-  if mo = nil then
+  LMo := TActorPointerRoutines.COPY_AAPTR(AActor, AActor.state.params.IntVal[0]);
+  if not Assigned(LMo) then
     exit;
 
-  TCommonDamageActionsLocal.P_DoRemoveThing(mo, actor.state.params.IntVal[1]);
+  TCommonDamageActionsLocal.P_DoRemoveThing(LMo, AActor.state.params.IntVal[1]);
 end;
 
 //==============================================================================
@@ -9405,16 +9405,16 @@ end;
 // A_SetFloatBobPhase(bob: integer)
 //
 //==============================================================================
-class procedure TCommonStateBitActions.A_SetFloatBobPhase(actor: Pmobj_t);
+class procedure TCommonStateBitActions.A_SetFloatBobPhase(AActor: Pmobj_t);
 var
-  bob: integer;
+  LBob: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 1, CSP_AT_LEAST) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 1, CSP_AT_LEAST) then
     exit;
 
-  bob := actor.state.params.IntVal[0];
-  if TDelphiRoutines.IsIntegerInRange(bob, 0, FLOATBOBSIZE - 1) then
-    actor.bob := bob;
+  LBob := AActor.state.params.IntVal[0];
+  if TDelphiRoutines.IsIntegerInRange(LBob, 0, FLOATBOBSIZE - 1) then
+    AActor.bob := LBob;
 end;
 
 //==============================================================================
@@ -9423,10 +9423,10 @@ end;
 // killough 8/9/98: same as A_Explode, except that the damage is variable
 //
 //==============================================================================
-class procedure TCommonGameDependentActions.A_Detonate(actor: Pmobj_t);
+class procedure TCommonGameDependentActions.A_Detonate(AActor: Pmobj_t);
 begin
-  TMapBaseRoutines.P_RadiusAttack(actor, actor.target, actor.info.damage
-{$IFDEF HEXEN}, actor.info.damage, true
+  TMapBaseRoutines.P_RadiusAttack(AActor, AActor.target, AActor.info.damage
+{$IFDEF HEXEN}, AActor.info.damage, true
 {$ENDIF});
 end;
 
@@ -9435,12 +9435,12 @@ end;
 // P_SetMobjRelativeState
 //
 //==============================================================================
-class procedure TCommonStateParamActions.P_SetMobjRelativeState(const mo: Pmobj_t; const offset: integer);
+class procedure TCommonStateParamActions.P_SetMobjRelativeState(const AMo: Pmobj_t; const AOffset: integer);
 var
-  cur: integer;
+  LCur: integer;
 begin
-  cur := (NativeInt(mo.state) - NativeInt(TInfoRoutines.states)) div SizeOf(state_t);
-  TMobjBaseRoutines.P_SetMobjState(mo, statenum_t(cur + offset));
+  LCur := (NativeInt(AMo.state) - NativeInt(TInfoRoutines.states)) div SizeOf(state_t);
+  TMobjBaseRoutines.P_SetMobjState(AMo, statenum_t(LCur + AOffset));
 end;
 
 //==============================================================================
@@ -9448,18 +9448,18 @@ end;
 // P_TransferFriendliness
 //
 //==============================================================================
-class procedure TCommonGameDependentActionsLocal.P_TransferFriendliness(const src, dest: Pmobj_t);
+class procedure TCommonGameDependentActionsLocal.P_TransferFriendliness(const ASrc, ADest: Pmobj_t);
 begin
 {$IFDEF STRIFE}
-  if src.flags and MF_ALLY <> 0 then
-    dest.flags := dest.flags or MF_ALLY
+  if ASrc.flags and MF_ALLY <> 0 then
+    ADest.flags := ADest.flags or MF_ALLY
   else
-    dest.flags := dest.flags and not MF_ALLY;
+    ADest.flags := ADest.flags and not MF_ALLY;
 {$ENDIF}
-  if src.flags2_ex and MF2_EX_FRIEND <> 0 then
-    dest.flags2_ex := dest.flags2_ex or MF2_EX_FRIEND
+  if ASrc.flags2_ex and MF2_EX_FRIEND <> 0 then
+    ADest.flags2_ex := ADest.flags2_ex or MF2_EX_FRIEND
   else
-    dest.flags2_ex := dest.flags2_ex and not MF2_EX_FRIEND;
+    ADest.flags2_ex := ADest.flags2_ex and not MF2_EX_FRIEND;
 end;
 
 //==============================================================================
@@ -9472,15 +9472,15 @@ end;
 // A small set of highly-sought-after code pointers
 //
 //==============================================================================
-class procedure TCommonSpawnActions.A_Spawn(actor: Pmobj_t);
+class procedure TCommonSpawnActions.A_Spawn(AActor: Pmobj_t);
 var
-  mo: Pmobj_t;
+  LMo: Pmobj_t;
 begin
-  if actor.state.misc1 > 0 then
+  if AActor.state.misc1 > 0 then
   begin
-    mo := TMobjBaseRoutines.P_SpawnMobj(actor.x, actor.y, actor.state.misc2 * FRACUNIT + actor.z, actor.state.misc1 - 1);
-    if mo <> nil then
-      TCommonGameDependentActionsLocal.P_TransferFriendliness(actor, mo);
+    LMo := TMobjBaseRoutines.P_SpawnMobj(AActor.x, AActor.y, AActor.state.misc2 * FRACUNIT + AActor.z, AActor.state.misc1 - 1);
+    if Assigned(LMo) then
+      TCommonGameDependentActionsLocal.P_TransferFriendliness(AActor, LMo);
   end;
 end;
 
@@ -9489,9 +9489,9 @@ end;
 // A_Face
 //
 //==============================================================================
-class procedure TCommonMovementActions.A_Face(actor: Pmobj_t);
+class procedure TCommonMovementActions.A_Face(AActor: Pmobj_t);
 begin
-  actor.angle := actor.angle + actor.state.misc1 * ANG1;
+  AActor.angle := AActor.angle + AActor.state.misc1 * ANG1;
 end;
 
 //==============================================================================
@@ -9499,16 +9499,16 @@ end;
 // A_Scratch
 //
 //==============================================================================
-class procedure TCommonAttackActions.A_Scratch(actor: Pmobj_t);
+class procedure TCommonAttackActions.A_Scratch(AActor: Pmobj_t);
 begin
-  if actor.target <> nil then
+  if Assigned(AActor.target) then
   begin
-    TEnemyBaseRoutines.A_FaceTarget(actor);
-    if TMonsterBaseActions.P_CheckMeleeRange(actor) then
+    TEnemyBaseRoutines.A_FaceTarget(AActor);
+    if TMonsterBaseActions.P_CheckMeleeRange(AActor) then
     begin
-      if actor.state.misc2 > 0 then
-        TSoundRoutines.S_StartSound(actor, actor.state.misc2);
-      TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, actor.state.misc1);
+      if AActor.state.misc2 > 0 then
+        TSoundRoutines.S_StartSound(AActor, AActor.state.misc2);
+      TInteractionRoutines.P_DamageMobj(AActor.target, AActor, AActor, AActor.state.misc1);
     end;
   end;
 end;
@@ -9518,14 +9518,14 @@ end;
 // PlayerToId
 //
 //==============================================================================
-class function TCommonFriendActions.PlayerToId(const p: Pplayer_t): integer;
+class function TCommonFriendActions.PlayerToId(const AP: Pplayer_t): integer;
 var
-  i: integer;
+  LI: integer;
 begin
-  for i := 0 to MAXPLAYERS - 1 do
-    if p = @TGameSession.Players[i] then
+  for LI := 0 to MAXPLAYERS - 1 do
+    if AP = @TGameSession.Players[LI] then
     begin
-      result := i;
+      result := LI;
       exit;
     end;
 
@@ -9540,33 +9540,33 @@ end;
 // JVAL: modified to hold both a player_t and a mobj_t in first parameter
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_RandomJump(obj: pointer; psp: Ppspdef_t);
+class procedure TCommonJumpActions.A_RandomJump(AObj: pointer; APsp: Ppspdef_t);
 var
-  player: Pplayer_t;
-  mo: Pmobj_t;
-  id: integer;
+  LPlayer: Pplayer_t;
+  LMo: Pmobj_t;
+  LId: integer;
 begin
-  if obj = nil then
+  if not Assigned(AObj) then
     exit;
 
   // [crispy] first, try to apply to pspr states
   // JVAL: Check if obj is a player_t
-  player := obj;
-  id := TCommonFriendActions.PlayerToId(player);
-  if (psp <> nil) and (id >= 0) then
+  LPlayer := AObj;
+  LId := TCommonFriendActions.PlayerToId(LPlayer);
+  if (Assigned(APsp)) and (LId >= 0) then
   begin
-    if TEngineRandomRoutines.N_Random < psp.state.misc2 then
-      TPspriteRoutines.P_SetPSprite(player, TDelphiRoutines.pdiff(psp, @player.psprites[0], SizeOf(pspdef_t)), statenum_t(psp.state.misc1));
+    if TEngineRandomRoutines.N_Random < APsp.state.misc2 then
+      TPspriteRoutines.P_SetPSprite(LPlayer, TDelphiRoutines.pdiff(APsp, @LPlayer.psprites[0], SizeOf(pspdef_t)), statenum_t(APsp.state.misc1));
     exit;
   end;
 
   // [crispy] second, apply to mobj states
   // JVAL: Check if obj is a mobj_t
-  mo := obj;
-  if @mo.thinker._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
+  LMo := AObj;
+  if @LMo.thinker._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
   begin
-    if TEngineRandomRoutines.N_Random < mo.state.misc2 then
-      TMobjBaseRoutines.P_SetMobjState(mo, statenum_t(mo.state.misc1));
+    if TEngineRandomRoutines.N_Random < LMo.state.misc2 then
+      TMobjBaseRoutines.P_SetMobjState(LMo, statenum_t(LMo.state.misc1));
   end;
 end;
 
@@ -9577,28 +9577,28 @@ end;
 // A_LineEffect
 //
 //==============================================================================
-class procedure TCommonStateParamActions.A_LineEffect(actor: Pmobj_t);
+class procedure TCommonStateParamActions.A_LineEffect(AActor: Pmobj_t);
 var
-  player: player_t;
-  oldplayer: Pplayer_t;
-  junk: line_t;
+  LPlayer: player_t;
+  LOldplayer: Pplayer_t;
+  LJunk: line_t;
 begin
-  if actor.flags3_ex and MF3_EX_LINEDONE <> 0 then            // Unless already used up
+  if AActor.flags3_ex and MF3_EX_LINEDONE <> 0 then            // Unless already used up
     exit;
 
-  junk := TSetupBaseRoutines.lines[0];                                           // Fake linedef set to 1st
-  junk.special := actor.state.misc1;                          // Linedef type
-  if junk.special <> 0 then
+  LJunk := TSetupBaseRoutines.lines[0];                                           // Fake linedef set to 1st
+  LJunk.special := AActor.state.misc1;                          // Linedef type
+  if LJunk.special <> 0 then
   begin
-    oldplayer := actor.player;                                // Remember player status
-    player.health := 100;                                     // Alive player
-    actor.player := @player;                                  // Fake player
-    junk.tag := actor.state.misc2;                            // Sector tag for linedef
-    if not TSwitchRoutines.P_UseSpecialLine(actor, @junk, 0) then             // Try using it
-      TSpecRoutines.P_CrossSpecialLinePtr(@junk, 0, actor);                 // Try crossing it
-    if junk.special = 0 then                                  // If type cleared,
-      actor.flags3_ex := actor.flags3_ex or MF3_EX_LINEDONE;  // no more for this thing
-    actor.player := oldplayer;
+    LOldplayer := AActor.player;                                // Remember player status
+    LPlayer.health := 100;                                     // Alive player
+    AActor.player := @LPlayer;                                  // Fake player
+    LJunk.tag := AActor.state.misc2;                            // Sector tag for linedef
+    if not TSwitchRoutines.P_UseSpecialLine(AActor, @LJunk, 0) then             // Try using it
+      TSpecRoutines.P_CrossSpecialLinePtr(@LJunk, 0, AActor);                 // Try crossing it
+    if LJunk.special = 0 then                                  // If type cleared,
+      AActor.flags3_ex := AActor.flags3_ex or MF3_EX_LINEDONE;  // no more for this thing
+    AActor.player := LOldplayer;
   end;
 end;
 {$ENDIF}
@@ -9608,9 +9608,9 @@ end;
 // A_FlipSprite
 //
 //==============================================================================
-class procedure TCommonAppearanceActions.A_FlipSprite(actor: Pmobj_t);
+class procedure TCommonAppearanceActions.A_FlipSprite(AActor: Pmobj_t);
 begin
-  actor.flags3_ex := actor.flags3_ex or MF3_EX_FLIPSPRITE;
+  AActor.flags3_ex := AActor.flags3_ex or MF3_EX_FLIPSPRITE;
 end;
 
 //==============================================================================
@@ -9618,16 +9618,16 @@ end;
 // A_RandomFlipSprite
 //
 //==============================================================================
-class procedure TCommonAppearanceActions.A_RandomFlipSprite(actor: Pmobj_t);
+class procedure TCommonAppearanceActions.A_RandomFlipSprite(AActor: Pmobj_t);
 var
-  chance: integer;
+  LChance: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 1, CSP_AT_LEAST) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 1, CSP_AT_LEAST) then
     exit;
 
-  chance := actor.state.params.IntVal[0];
-  if chance < TEngineRandomRoutines.P_Random then
-    actor.flags3_ex := actor.flags3_ex or MF3_EX_FLIPSPRITE;
+  LChance := AActor.state.params.IntVal[0];
+  if LChance < TEngineRandomRoutines.P_Random then
+    AActor.flags3_ex := AActor.flags3_ex or MF3_EX_FLIPSPRITE;
 end;
 
 //==============================================================================
@@ -9635,9 +9635,9 @@ end;
 // A_NoFlipSprite
 //
 //==============================================================================
-class procedure TCommonAppearanceActions.A_NoFlipSprite(actor: Pmobj_t);
+class procedure TCommonAppearanceActions.A_NoFlipSprite(AActor: Pmobj_t);
 begin
-  actor.flags3_ex := actor.flags3_ex and not MF3_EX_FLIPSPRITE;
+  AActor.flags3_ex := AActor.flags3_ex and not MF3_EX_FLIPSPRITE;
 end;
 
 //==============================================================================
@@ -9645,16 +9645,16 @@ end;
 // A_RandomNoFlipSprite
 //
 //==============================================================================
-class procedure TCommonAppearanceActions.A_RandomNoFlipSprite(actor: Pmobj_t);
+class procedure TCommonAppearanceActions.A_RandomNoFlipSprite(AActor: Pmobj_t);
 var
-  chance: integer;
+  LChance: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 1, CSP_AT_LEAST) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 1, CSP_AT_LEAST) then
     exit;
 
-  chance := actor.state.params.IntVal[0];
-  if chance < TEngineRandomRoutines.P_Random then
-    actor.flags3_ex := actor.flags3_ex and not MF3_EX_FLIPSPRITE;
+  LChance := AActor.state.params.IntVal[0];
+  if LChance < TEngineRandomRoutines.P_Random then
+    AActor.flags3_ex := AActor.flags3_ex and not MF3_EX_FLIPSPRITE;
 end;
 
 //==============================================================================
@@ -9662,26 +9662,26 @@ end;
 // A_ChangeSpriteFlip(propability: integer)
 //
 //==============================================================================
-class procedure TCommonAppearanceActions.A_ChangeSpriteFlip(actor: Pmobj_t);
+class procedure TCommonAppearanceActions.A_ChangeSpriteFlip(AActor: Pmobj_t);
 var
-  ok: Boolean;
+  LOk: Boolean;
 begin
-  if actor.state.params = nil then
-    ok := True
-  else if actor.state.params.Count = 0 then
-    ok := True
-  else if actor.state.params.EvaluateStrVal[0] = 'TRUE' then
-    ok := True
+  if not Assigned(AActor.state.params) then
+    LOk := True
+  else if AActor.state.params.Count = 0 then
+    LOk := True
+  else if AActor.state.params.EvaluateStrVal[0] = 'TRUE' then
+    LOk := True
   else
-    ok := TEngineRandomRoutines.N_Random < actor.state.params.IntVal[0];
+    LOk := TEngineRandomRoutines.N_Random < AActor.state.params.IntVal[0];
 
-  if not ok then
+  if not LOk then
     Exit;
 
-  if actor.flags3_ex or MF3_EX_FLIPSPRITE <> 0 then
-    actor.flags3_ex := actor.flags3_ex and not MF3_EX_FLIPSPRITE
+  if AActor.flags3_ex or MF3_EX_FLIPSPRITE <> 0 then
+    AActor.flags3_ex := AActor.flags3_ex and not MF3_EX_FLIPSPRITE
   else
-    actor.flags3_ex := actor.flags3_ex or MF3_EX_FLIPSPRITE;
+    AActor.flags3_ex := AActor.flags3_ex or MF3_EX_FLIPSPRITE;
 end;
 
 //==============================================================================
@@ -9689,43 +9689,43 @@ end;
 //  A_CustomMeleeAttack(damage: integer, meleesound: string, misssound: string)
 //
 //==============================================================================
-class procedure TCommonAttackActions.A_CustomMeleeAttack(actor: Pmobj_t);
+class procedure TCommonAttackActions.A_CustomMeleeAttack(AActor: Pmobj_t);
 var
-  damage: integer;
-  sndidx: integer;
+  LDamage: integer;
+  LSndidx: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 1, CSP_AT_LEAST) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 1, CSP_AT_LEAST) then
     exit;
 
-  if actor.target = nil then
+  if not Assigned(AActor.target) then
     exit;
 
-  TEnemyBaseRoutines.A_FaceTarget(actor);
-  if TMonsterBaseActions.P_CheckMeleeRange(actor) then
+  TEnemyBaseRoutines.A_FaceTarget(AActor);
+  if TMonsterBaseActions.P_CheckMeleeRange(AActor) then
   begin
-    if actor.state.params.IsComputed[1] then
-      sndidx := actor.state.params.IntVal[1]
+    if AActor.state.params.IsComputed[1] then
+      LSndidx := AActor.state.params.IntVal[1]
     else
     begin
-      sndidx := TSoundsRoutines.S_GetSoundNumForName(actor.state.params.StrVal[1]);
-      actor.state.params.IntVal[1] := sndidx;
+      LSndidx := TSoundsRoutines.S_GetSoundNumForName(AActor.state.params.StrVal[1]);
+      AActor.state.params.IntVal[1] := LSndidx;
     end;
-    if sndidx > 0 then
-      TSoundRoutines.S_StartSound(actor, sndidx);
-    damage := actor.state.params.IntVal[0];
-    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, damage);
+    if LSndidx > 0 then
+      TSoundRoutines.S_StartSound(AActor, LSndidx);
+    LDamage := AActor.state.params.IntVal[0];
+    TInteractionRoutines.P_DamageMobj(AActor.target, AActor, AActor, LDamage);
   end
   else
   begin
-    if actor.state.params.IsComputed[2] then
-      sndidx := actor.state.params.IntVal[2]
+    if AActor.state.params.IsComputed[2] then
+      LSndidx := AActor.state.params.IntVal[2]
     else
     begin
-      sndidx := TSoundsRoutines.S_GetSoundNumForName(actor.state.params.StrVal[2]);
-      actor.state.params.IntVal[2] := sndidx;
+      LSndidx := TSoundsRoutines.S_GetSoundNumForName(AActor.state.params.StrVal[2]);
+      AActor.state.params.IntVal[2] := LSndidx;
     end;
-    if sndidx > 0 then
-      TSoundRoutines.S_StartSound(actor, sndidx);
+    if LSndidx > 0 then
+      TSoundRoutines.S_StartSound(AActor, LSndidx);
   end;
 end;
 
@@ -9734,57 +9734,57 @@ end;
 //  A_CustomComboAttack(missiletype: string, spawnheight: integer, damage: integer, meleesound: string)
 //
 //==============================================================================
-class procedure TCommonAttackActions.A_CustomComboAttack(actor: Pmobj_t);
+class procedure TCommonAttackActions.A_CustomComboAttack(AActor: Pmobj_t);
 var
-  damage: integer;
-  sndidx: integer;
-  mobj_no: integer;
-  ang: angle_t;
-  x, y, z: fixed_t;
-  missile: Pmobj_t;
+  LDamage: integer;
+  LSndidx: integer;
+  LMobjNo: integer;
+  LAng: angle_t;
+  LX, LY, LZ: fixed_t;
+  LMissile: Pmobj_t;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 2, CSP_AT_LEAST) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 2, CSP_AT_LEAST) then
     exit;
 
-  if actor.target = nil then
+  if not Assigned(AActor.target) then
     exit;
 
-  TEnemyBaseRoutines.A_FaceTarget(actor);
-  if TMonsterBaseActions.P_CheckMeleeRange(actor) then
+  TEnemyBaseRoutines.A_FaceTarget(AActor);
+  if TMonsterBaseActions.P_CheckMeleeRange(AActor) then
   begin
-    if actor.state.params.IsComputed[3] then
-      sndidx := actor.state.params.IntVal[3]
+    if AActor.state.params.IsComputed[3] then
+      LSndidx := AActor.state.params.IntVal[3]
     else
     begin
-      sndidx := TSoundsRoutines.S_GetSoundNumForName(actor.state.params.StrVal[3]);
-      actor.state.params.IntVal[3] := sndidx;
+      LSndidx := TSoundsRoutines.S_GetSoundNumForName(AActor.state.params.StrVal[3]);
+      AActor.state.params.IntVal[3] := LSndidx;
     end;
-    if sndidx > 0 then
-      TSoundRoutines.S_StartSound(actor, sndidx);
-    damage := actor.state.params.IntVal[2];
-    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, damage);
+    if LSndidx > 0 then
+      TSoundRoutines.S_StartSound(AActor, LSndidx);
+    LDamage := AActor.state.params.IntVal[2];
+    TInteractionRoutines.P_DamageMobj(AActor.target, AActor, AActor, LDamage);
   end
   else
   begin
-    if actor.state.params.IsComputed[0] then
-      mobj_no := actor.state.params.IntVal[0]
+    if AActor.state.params.IsComputed[0] then
+      LMobjNo := AActor.state.params.IntVal[0]
     else
     begin
-      mobj_no := TInfoCommonRoutines.Info_GetMobjNumForName(actor.state.params.EvaluateStrVal[0]);
-      actor.state.params.IntVal[0] := mobj_no;
+      LMobjNo := TInfoCommonRoutines.Info_GetMobjNumForName(AActor.state.params.EvaluateStrVal[0]);
+      AActor.state.params.IntVal[0] := LMobjNo;
     end;
-    if mobj_no = -1 then
+    if LMobjNo = -1 then
       exit;
 
-    ang := (actor.angle - ANG90) shr ANGLETOFINESHIFT;
-    x := actor.x + 32 * TEngineTableRoutines.finecosine[ang];
-    y := actor.y + 32 * TEngineTableRoutines.finesine[ang];
-    z := actor.z + actor.state.params.FixedVal[1] - 32 * FRACUNIT;
-    missile := TMobjBaseRoutines.P_SpawnMissileXYZ(x, y, z, actor, actor.target, mobj_no);
-    if missile <> nil then
+    LAng := (AActor.angle - ANG90) shr ANGLETOFINESHIFT;
+    LX := AActor.x + 32 * TEngineTableRoutines.finecosine[LAng];
+    LY := AActor.y + 32 * TEngineTableRoutines.finesine[LAng];
+    LZ := AActor.z + AActor.state.params.FixedVal[1] - 32 * FRACUNIT;
+    LMissile := TMobjBaseRoutines.P_SpawnMissileXYZ(LX, LY, LZ, AActor, AActor.target, LMobjNo);
+    if Assigned(LMissile) then
     begin
-      if missile.flags_ex and MF_EX_SEEKERMISSILE <> 0 then
-        missile.tracer := actor.target;
+      if LMissile.flags_ex and MF_EX_SEEKERMISSILE <> 0 then
+        LMissile.tracer := AActor.target;
     end;
   end;
 end;
@@ -9794,15 +9794,15 @@ end;
 //  A_SetRenderStyle(style: renderstyle_t, alpha: float)
 //
 //==============================================================================
-class procedure TCommonAppearanceActions.A_SetRenderStyle(actor: Pmobj_t);
+class procedure TCommonAppearanceActions.A_SetRenderStyle(AActor: Pmobj_t);
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 1, CSP_AT_LEAST) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 1, CSP_AT_LEAST) then
     exit;
 
-  actor.renderstyle := TRendererRenderStyles.R_GetRenderstyleForName(actor.state.params.StrVal[0]);
+  AActor.renderstyle := TRendererRenderStyles.R_GetRenderstyleForName(AActor.state.params.StrVal[0]);
 
-  if actor.state.params.Count > 1 then
-    actor.alpha := TDelphiRoutines.GetIntegerInRange(actor.state.params.FixedVal[1], 0, FRACUNIT);
+  if AActor.state.params.Count > 1 then
+    AActor.alpha := TDelphiRoutines.GetIntegerInRange(AActor.state.params.FixedVal[1], 0, FRACUNIT);
 end;
 
 //==============================================================================
@@ -9810,43 +9810,43 @@ end;
 // A_FadeTo(targ: integer, ammount: integer, flags: integer)
 //
 //==============================================================================
-class procedure TCommonAppearanceActions.A_FadeTo(actor: Pmobj_t);
+class procedure TCommonAppearanceActions.A_FadeTo(AActor: Pmobj_t);
 var
-  targ: fixed_t;
-  amount: fixed_t;
-  flags: integer;
+  LTarg: fixed_t;
+  LAmount: fixed_t;
+  LFlags: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 2, CSP_AT_LEAST) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 2, CSP_AT_LEAST) then
     exit;
 
-  targ := actor.state.params.FixedVal[0];
-  amount := actor.state.params.FixedVal[1];
+  LTarg := AActor.state.params.FixedVal[0];
+  LAmount := AActor.state.params.FixedVal[1];
 
-  if actor.alpha > targ then
+  if AActor.alpha > LTarg then
   begin
-    actor.alpha := actor.alpha - amount;
-    if actor.alpha < targ then
-      actor.alpha := targ;
+    AActor.alpha := AActor.alpha - LAmount;
+    if AActor.alpha < LTarg then
+      AActor.alpha := LTarg;
   end
-  else if actor.alpha < targ then
+  else if AActor.alpha < LTarg then
   begin
-    actor.alpha := actor.alpha + amount;
-    if actor.alpha > targ then
-      actor.alpha := targ;
+    AActor.alpha := AActor.alpha + LAmount;
+    if AActor.alpha > LTarg then
+      AActor.alpha := LTarg;
   end;
 
-  if actor.state.params.Count > 2 then
+  if AActor.state.params.Count > 2 then
   begin
-    if actor.state.params.BoolVal[2] then
-      flags := FTF_REMOVE
+    if AActor.state.params.BoolVal[2] then
+      LFlags := FTF_REMOVE
     else
     begin
-      flags := actor.state.params.IntVal[2];
-      if flags and FTF_CLAMP <> 0 then
-        actor.alpha := TDelphiRoutines.GetIntegerInRange(actor.alpha, 0, FRACUNIT);
+      LFlags := AActor.state.params.IntVal[2];
+      if LFlags and FTF_CLAMP <> 0 then
+        AActor.alpha := TDelphiRoutines.GetIntegerInRange(AActor.alpha, 0, FRACUNIT);
     end;
-    if (flags and FTF_REMOVE <> 0) and (actor.alpha = targ) then
-      TMobjBaseRoutines.P_RemoveMobj(actor);
+    if (LFlags and FTF_REMOVE <> 0) and (AActor.alpha = LTarg) then
+      TMobjBaseRoutines.P_RemoveMobj(AActor);
   end;
 end;
 
@@ -9855,29 +9855,29 @@ end;
 // A_SetSize(newradius: integer, newheight: integer, testpos: boolean)
 //
 //==============================================================================
-class procedure TCommonStateBitActions.A_SetSize(actor: Pmobj_t);
+class procedure TCommonStateBitActions.A_SetSize(AActor: Pmobj_t);
 var
-  newradius, newheight: fixed_t;
-  oldradius, oldheight: fixed_t;
-  testpos: boolean;
+  LNewradius, LNewheight: fixed_t;
+  LOldradius, LOldheight: fixed_t;
+  LTestpos: boolean;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 2, CSP_AT_LEAST) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 2, CSP_AT_LEAST) then
     exit;
 
-  newradius := actor.state.params.IntVal[0];
-  newheight := actor.state.params.IntVal[1];
-  oldradius := actor.radius;
-  oldheight := actor.height;
-  if newradius >= 0 then
-    actor.radius := newradius;
-  if newheight >= 0 then
-    actor.height := newheight;
-  testpos := actor.state.params.BoolVal[2];
-  if testpos then
-    if not TMapBaseRoutines.P_TestMobjLocation(actor) then
+  LNewradius := AActor.state.params.IntVal[0];
+  LNewheight := AActor.state.params.IntVal[1];
+  LOldradius := AActor.radius;
+  LOldheight := AActor.height;
+  if LNewradius >= 0 then
+    AActor.radius := LNewradius;
+  if LNewheight >= 0 then
+    AActor.height := LNewheight;
+  LTestpos := AActor.state.params.BoolVal[2];
+  if LTestpos then
+    if not TMapBaseRoutines.P_TestMobjLocation(AActor) then
     begin
-      actor.radius := oldradius;
-      actor.height := oldheight;
+      AActor.radius := LOldradius;
+      AActor.height := LOldheight;
     end;
 end;
 
@@ -9886,23 +9886,23 @@ end;
 // P_CopyFriendliness
 //
 //==============================================================================
-class procedure TCommonGameDependentActions.P_CopyFriendliness(const originator, mo: Pmobj_t);
+class procedure TCommonGameDependentActions.P_CopyFriendliness(const AOriginator, AMo: Pmobj_t);
 begin
-  if TInfoRandomRoutines.Info_IsMonster(originator._type) then
+  if TInfoRandomRoutines.Info_IsMonster(AOriginator._type) then
   begin
     // If this is a monster transfer all friendliness information
 {$IFDEF STRIFE}
-    mo.flags := (mo.flags and not MF_ALLY) or (originator.flags and MF_ALLY);
+    AMo.flags := (AMo.flags and not MF_ALLY) or (AOriginator.flags and MF_ALLY);
 {$ENDIF}
-    mo.flags2_ex := (mo.flags2_ex and not MF2_EX_FRIEND) or (originator.flags2_ex and MF2_EX_FRIEND);
+    AMo.flags2_ex := (AMo.flags2_ex and not MF2_EX_FRIEND) or (AOriginator.flags2_ex and MF2_EX_FRIEND);
   end
-  else if originator.player <> nil then
+  else if Assigned(AOriginator.player) then
   begin
     // A player always spawns a monster friendly to him
 {$IFDEF STRIFE}
-    mo.flags := mo.flags or MF_ALLY;
+    AMo.flags := AMo.flags or MF_ALLY;
 {$ENDIF}
-    mo.flags2_ex := mo.flags2_ex or MF2_EX_FRIEND;
+    AMo.flags2_ex := AMo.flags2_ex or MF2_EX_FRIEND;
   end;
 end;
 
@@ -9911,77 +9911,77 @@ end;
 // P_RaiseActor
 //
 //==============================================================================
-class function TCommonGameDependentActions.P_RaiseActor(const thing, raiser: Pmobj_t): boolean;
+class function TCommonGameDependentActions.P_RaiseActor(const AThing, ARaiser: Pmobj_t): boolean;
 var
-  info: Pmobjinfo_t;
-  oldheight: fixed_t;
-  oldradius: fixed_t;
+  LInfo: Pmobjinfo_t;
+  LOldheight: fixed_t;
+  LOldradius: fixed_t;
 begin
-  if thing = nil then
+  if not Assigned(AThing) then
   begin
     result := false; // not a monster
     exit;
   end;
 
-  if thing.flags and MF_CORPSE = 0 then
+  if AThing.flags and MF_CORPSE = 0 then
   begin
     result := false; // not a monster
     exit;
   end;
 
-  if thing.info.raisestate = Ord(S_NULL) then
+  if AThing.info.raisestate = Ord(S_NULL) then
   begin
     result := false;
     exit;
   end;
 
-  info := thing.info;
-  thing.momx := 0;
-  thing.momy := 0;
+  LInfo := AThing.info;
+  AThing.momx := 0;
+  AThing.momy := 0;
 
   // JVAL: Mass, gravity, pushfactor ??
-  oldheight := thing.height;
-  oldradius := thing.radius;
+  LOldheight := AThing.height;
+  LOldradius := AThing.radius;
 
-  thing.height := info.height;
-  thing.radius := info.radius;
+  AThing.height := LInfo.height;
+  AThing.radius := LInfo.radius;
 
-  if not TMapBaseRoutines.P_CheckPosition(thing, thing.x, thing.y) then
+  if not TMapBaseRoutines.P_CheckPosition(AThing, AThing.x, AThing.y) then
   begin
-    thing.height := oldheight;
-    thing.radius := oldradius;
+    AThing.height := LOldheight;
+    AThing.radius := LOldradius;
     result := false;
     exit;
   end;
 
 {$IFDEF DOOM_OR_STRIFE}
-  TSoundRoutines.S_StartSound(thing, Ord(sfx_slop));
+  TSoundRoutines.S_StartSound(AThing, Ord(sfx_slop));
 {$ENDIF}
 {$IFDEF HERETIC}
-  TSoundRoutines.S_StartSound(thing, Ord(sfx_respawn));
+  TSoundRoutines.S_StartSound(AThing, Ord(sfx_respawn));
 {$ENDIF}
 {$IFDEF HEXEN}
-  TSoundRoutines.S_StartSound(thing, Ord(SFX_RESPAWN));
+  TSoundRoutines.S_StartSound(AThing, Ord(SFX_RESPAWN));
 {$ENDIF}
 
-  TMobjBaseRoutines.P_SetMobjState(thing, statenum_t(info.raisestate));
+  TMobjBaseRoutines.P_SetMobjState(AThing, statenum_t(LInfo.raisestate));
 
-  thing.flags := info.flags;
+  AThing.flags := LInfo.flags;
 {$IFDEF HERETIC_OR_HEXEN}
-  thing.flags2 := info.flags2;
+  AThing.flags2 := LInfo.flags2;
 {$ENDIF}
-  thing.flags_ex := info.flags_ex;
-  thing.flags2_ex := info.flags2_ex;
-  thing.flags3_ex := info.flags3_ex;
-  thing.flags4_ex := info.flags4_ex;
-  thing.flags5_ex := info.flags5_ex;
-  thing.flags6_ex := info.flags6_ex;
+  AThing.flags_ex := LInfo.flags_ex;
+  AThing.flags2_ex := LInfo.flags2_ex;
+  AThing.flags3_ex := LInfo.flags3_ex;
+  AThing.flags4_ex := LInfo.flags4_ex;
+  AThing.flags5_ex := LInfo.flags5_ex;
+  AThing.flags6_ex := LInfo.flags6_ex;
 
-  if raiser <> nil then
-    P_CopyFriendliness(raiser, thing);
+  if Assigned(ARaiser) then
+    P_CopyFriendliness(ARaiser, AThing);
 
-  thing.health := info.spawnhealth;
-  thing.target := nil;
+  AThing.health := LInfo.spawnhealth;
+  AThing.target := nil;
 
   result := true;
 end;
@@ -9991,22 +9991,22 @@ end;
 // A_RaiseMaster(copyfriendliness: boolean)
 //
 //==============================================================================
-class procedure TCommonDamageActions.A_RaiseMaster(actor: Pmobj_t);
+class procedure TCommonDamageActions.A_RaiseMaster(AActor: Pmobj_t);
 var
-  copy: boolean;
+  LCopy: boolean;
 begin
-  if actor.master = nil then
+  if not Assigned(AActor.master) then
     exit;
 
-  if actor.state.params <> nil then
-    copy := actor.state.params.BoolVal[0] or (actor.state.params.IntVal[0] = 1)
+  if Assigned(AActor.state.params) then
+    LCopy := AActor.state.params.BoolVal[0] or (AActor.state.params.IntVal[0] = 1)
   else
-    copy := true;
+    LCopy := true;
 
-  if copy then
-    TCommonGameDependentActions.P_RaiseActor(actor.master, actor)
+  if LCopy then
+    TCommonGameDependentActions.P_RaiseActor(AActor.master, AActor)
   else
-    TCommonGameDependentActions.P_RaiseActor(actor.master, nil);
+    TCommonGameDependentActions.P_RaiseActor(AActor.master, nil);
 end;
 
 //==============================================================================
@@ -10014,32 +10014,32 @@ end;
 // A_RaiseChildren(copyfriendliness: boolean)
 //
 //==============================================================================
-class procedure TCommonDamageActions.A_RaiseChildren(actor: Pmobj_t);
+class procedure TCommonDamageActions.A_RaiseChildren(AActor: Pmobj_t);
 var
-  copy: boolean;
-  think: Pthinker_t;
-  mo, friend: Pmobj_t;
+  LCopy: boolean;
+  LThink: Pthinker_t;
+  LMo, LFriend: Pmobj_t;
 begin
-  if actor.state.params <> nil then
-    copy := actor.state.params.BoolVal[0] or (actor.state.params.IntVal[0] = 1)
+  if Assigned(AActor.state.params) then
+    LCopy := AActor.state.params.BoolVal[0] or (AActor.state.params.IntVal[0] = 1)
   else
-    copy := true;
+    LCopy := true;
 
-  if copy then
-    friend := actor
+  if LCopy then
+    LFriend := AActor
   else
-    friend := nil;
+    LFriend := nil;
 
-  think := TTickState.ThinkerCap.next;
-  while think <> @TTickState.ThinkerCap do
+  LThink := TTickState.ThinkerCap.next;
+  while LThink <> @TTickState.ThinkerCap do
   begin
-    if @think._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
+    if @LThink._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
     begin
-      mo := Pmobj_t(think);
-      if mo.master = actor then
-        TCommonGameDependentActions.P_RaiseActor(Pmobj_t(think), friend);
+      LMo := Pmobj_t(LThink);
+      if LMo.master = AActor then
+        TCommonGameDependentActions.P_RaiseActor(Pmobj_t(LThink), LFriend);
     end;
-    think := think.next;
+    LThink := LThink.next;
   end;
 end;
 
@@ -10048,36 +10048,36 @@ end;
 // A_RaiseSiblings(copyfriendliness: boolean)
 //
 //==============================================================================
-class procedure TCommonDamageActions.A_RaiseSiblings(actor: Pmobj_t);
+class procedure TCommonDamageActions.A_RaiseSiblings(AActor: Pmobj_t);
 var
-  copy: boolean;
-  think: Pthinker_t;
-  mo, friend: Pmobj_t;
+  LCopy: boolean;
+  LThink: Pthinker_t;
+  LMo, LFriend: Pmobj_t;
 begin
-  if actor.master = nil then
+  if not Assigned(AActor.master) then
     exit;
 
-  if actor.state.params <> nil then
-    copy := actor.state.params.BoolVal[0] or (actor.state.params.IntVal[0] = 1)
+  if Assigned(AActor.state.params) then
+    LCopy := AActor.state.params.BoolVal[0] or (AActor.state.params.IntVal[0] = 1)
   else
-    copy := true;
+    LCopy := true;
 
-  if copy then
-    friend := actor
+  if LCopy then
+    LFriend := AActor
   else
-    friend := nil;
+    LFriend := nil;
 
-  think := TTickState.ThinkerCap.next;
-  while think <> @TTickState.ThinkerCap do
+  LThink := TTickState.ThinkerCap.next;
+  while LThink <> @TTickState.ThinkerCap do
   begin
-    if @think._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
+    if @LThink._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
     begin
-      mo := Pmobj_t(think);
-      if mo <> actor then
-        if mo.master = actor.master then
-          TCommonGameDependentActions.P_RaiseActor(Pmobj_t(think), friend);
+      LMo := Pmobj_t(LThink);
+      if LMo <> AActor then
+        if LMo.master = AActor.master then
+          TCommonGameDependentActions.P_RaiseActor(Pmobj_t(LThink), LFriend);
     end;
-    think := think.next;
+    LThink := LThink.next;
   end;
 end;
 
@@ -10086,46 +10086,46 @@ end;
 // A_HealThing(amount: integer, max: integer)
 //
 //==============================================================================
-class procedure TCommonGameDependentActions.A_HealThing(actor: Pmobj_t);
+class procedure TCommonGameDependentActions.A_HealThing(AActor: Pmobj_t);
 var
-  ammount: integer;
-  mx: integer;
-  p: Pplayer_t;
+  LAmmount: integer;
+  LMx: integer;
+  LP: Pplayer_t;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 2, CSP_AT_LEAST) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 2, CSP_AT_LEAST) then
     exit;
 
-  ammount := actor.state.params.IntVal[0];
-  mx := actor.state.params.IntVal[1];
+  LAmmount := AActor.state.params.IntVal[0];
+  LMx := AActor.state.params.IntVal[1];
 
-  if mx > actor.info.spawnhealth then
-    mx := actor.info.spawnhealth;
+  if LMx > AActor.info.spawnhealth then
+    LMx := AActor.info.spawnhealth;
 
-  p := actor.player;
+  LP := AActor.player;
 
-  if (mx = 0) or (actor.player = nil) then
+  if (LMx = 0) or (not Assigned(AActor.player)) then
   begin
-    actor.health := actor.health + ammount;
+    AActor.health := AActor.health + LAmmount;
 
-    if actor.health > actor.info.spawnhealth then
-      actor.health := actor.info.spawnhealth;
-    if p <> nil then
-      p.health := actor.health;
+    if AActor.health > AActor.info.spawnhealth then
+      AActor.health := AActor.info.spawnhealth;
+    if Assigned(LP) then
+      LP.health := AActor.health;
     exit;
   end
-  else if mx = 1 then
-    mx :=
+  else if LMx = 1 then
+    LMx :=
 {$IFDEF DOOM}TInterRoutines.p_soulspherehealth
 {$ELSE}100
 {$ENDIF};
 
-  if actor.health < mx then
+  if AActor.health < LMx then
   begin
-    actor.health := actor.health + ammount;
-    if (actor.health > mx) and (mx > 0) then
-      actor.health := mx;
-    if p <> nil then
-      p.health := actor.health;
+    AActor.health := AActor.health + LAmmount;
+    if (AActor.health > LMx) and (LMx > 0) then
+      AActor.health := LMx;
+    if Assigned(LP) then
+      LP.health := AActor.health;
   end;
 end;
 
@@ -10134,25 +10134,25 @@ end;
 // P_DoAttack
 //
 //==============================================================================
-class procedure TCommonAttackActionsLocal.P_DoAttack(const actor: Pmobj_t; const domelee, domissile: boolean;
-  const meleedamage: integer; const meleesound: integer; const missiletype: integer;
-  const missileheight: integer);
+class procedure TCommonAttackActionsLocal.P_DoAttack(const AActor: Pmobj_t; const ADomelee, ADomissile: boolean;
+  const AMeleedamage: integer; const AMeleesound: integer; const AMissiletype: integer;
+  const AMissileheight: integer);
 var
-  damage: integer;
+  LDamage: integer;
 begin
-  if actor.target = nil then
+  if not Assigned(AActor.target) then
     exit;
 
-  TEnemyBaseRoutines.A_FaceTarget(actor);
-  if domelee and (meleedamage > 0) and TMonsterBaseActions.P_CheckMeleeRange(actor) then
+  TEnemyBaseRoutines.A_FaceTarget(AActor);
+  if ADomelee and (AMeleedamage > 0) and TMonsterBaseActions.P_CheckMeleeRange(AActor) then
   begin
-    damage := (TEngineRandomRoutines.P_Random mod 8 + 1) * meleedamage;
-    if meleesound > 0 then
-      TSoundRoutines.S_StartSound(actor, meleesound);
-    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, damage);
+    LDamage := (TEngineRandomRoutines.P_Random mod 8 + 1) * AMeleedamage;
+    if AMeleesound > 0 then
+      TSoundRoutines.S_StartSound(AActor, AMeleesound);
+    TInteractionRoutines.P_DamageMobj(AActor.target, AActor, AActor, LDamage);
   end
-  else if domissile and (missiletype <> 0) then
-    TCommonSpawnActionsLocal.P_CustomMissile(actor, missiletype, missileheight, 0, 0, 0, 0);
+  else if ADomissile and (AMissiletype <> 0) then
+    TCommonSpawnActionsLocal.P_CustomMissile(AActor, AMissiletype, AMissileheight, 0, 0, 0, 0);
 end;
 
 //==============================================================================
@@ -10160,38 +10160,38 @@ end;
 // A_BasicAttack(MeleeDamage: integer, MeleeSound: integer, MissileType: integer, MissileHeight: float)
 //
 //==============================================================================
-class procedure TCommonAttackActions.A_BasicAttack(actor: Pmobj_t);
+class procedure TCommonAttackActions.A_BasicAttack(AActor: Pmobj_t);
 var
-  MeleeDamage: integer;
-  MeleeSound: integer;
-  MissileType: integer;
-  MissileHeight: fixed_t;
+  LMeleeDamage: integer;
+  LMeleeSound: integer;
+  LMissileType: integer;
+  LMissileHeight: fixed_t;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 4) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 4) then
     exit;
 
-  MeleeDamage := actor.state.params.IntVal[0];
+  LMeleeDamage := AActor.state.params.IntVal[0];
 
-  if actor.state.params.IsComputed[1] then
-    MeleeSound := actor.state.params.IntVal[0]
+  if AActor.state.params.IsComputed[1] then
+    LMeleeSound := AActor.state.params.IntVal[0]
   else
   begin
-    MeleeSound := TSoundsRoutines.S_GetSoundNumForName(actor.state.params.StrVal[1]);
-    actor.state.params.IntVal[1] := MeleeSound;
+    LMeleeSound := TSoundsRoutines.S_GetSoundNumForName(AActor.state.params.StrVal[1]);
+    AActor.state.params.IntVal[1] := LMeleeSound;
   end;
 
-  if actor.state.params.IsComputed[2] then
-    MissileType := actor.state.params.IntVal[2]
+  if AActor.state.params.IsComputed[2] then
+    LMissileType := AActor.state.params.IntVal[2]
   else
   begin
-    MissileType := TInfoCommonRoutines.Info_GetMobjNumForName(actor.state.params.EvaluateStrVal[2]);
-    actor.state.params.IntVal[2] := MissileType;
+    LMissileType := TInfoCommonRoutines.Info_GetMobjNumForName(AActor.state.params.EvaluateStrVal[2]);
+    AActor.state.params.IntVal[2] := LMissileType;
   end;
 
-  MissileHeight := actor.state.params.FixedVal[3];
+  LMissileHeight := AActor.state.params.FixedVal[3];
 
-  TCommonAttackActionsLocal.P_DoAttack(actor, MeleeDamage <> 0, MissileType <> -1, MeleeDamage, MeleeSound,
-    MissileType, MissileHeight);
+  TCommonAttackActionsLocal.P_DoAttack(AActor, LMeleeDamage <> 0, LMissileType <> -1, LMeleeDamage, LMeleeSound,
+    LMissileType, LMissileHeight);
 end;
 
 //==============================================================================
@@ -10199,11 +10199,11 @@ end;
 // P_FloatSpeed
 //
 //==============================================================================
-class function TCommonMovementActions.P_FloatSpeed(const actor: Pmobj_t): fixed_t;
+class function TCommonMovementActions.P_FloatSpeed(const AActor: Pmobj_t): fixed_t;
 begin
-  if actor.info.floatspeed > 0 then
+  if AActor.info.floatspeed > 0 then
   begin
-    result := actor.info.floatspeed;
+    result := AActor.info.floatspeed;
     if result < 256 then
       result := result * FRACUNIT;
   end
@@ -10219,60 +10219,60 @@ const
 // A_Tracer2
 //
 //==============================================================================
-class procedure TCommonMovementActions.A_Tracer2(actor: Pmobj_t);
+class procedure TCommonMovementActions.A_Tracer2(AActor: Pmobj_t);
 var
-  exact: angle_t;
-  dist: fixed_t;
-  slope: fixed_t;
-  dest: Pmobj_t;
+  LExact: angle_t;
+  LDist: fixed_t;
+  LSlope: fixed_t;
+  LDest: Pmobj_t;
 begin
   // adjust direction
-  dest := actor.tracer;
+  LDest := AActor.tracer;
 
-  if (dest = nil) or (dest.health <= 0) then
+  if (not Assigned(LDest)) or (LDest.health <= 0) then
     exit;
 
   // change angle
-  exact := TRendererMain.R_PointToAngle2(actor.x, actor.y, dest.x, dest.y);
+  LExact := TRendererMain.R_PointToAngle2(AActor.x, AActor.y, LDest.x, LDest.y);
 
-  if exact <> actor.angle then
+  if LExact <> AActor.angle then
   begin
-    if exact - actor.angle > ANG180 then
+    if LExact - AActor.angle > ANG180 then
     begin
-      actor.angle := actor.angle - TRACEANGLE2;
-      if exact - actor.angle < ANG180 then
-        actor.angle := exact;
+      AActor.angle := AActor.angle - TRACEANGLE2;
+      if LExact - AActor.angle < ANG180 then
+        AActor.angle := LExact;
     end
     else
     begin
-      actor.angle := actor.angle + TRACEANGLE2;
-      if exact - actor.angle > ANG180 then
-        actor.angle := exact;
+      AActor.angle := AActor.angle + TRACEANGLE2;
+      if LExact - AActor.angle > ANG180 then
+        AActor.angle := LExact;
     end;
   end;
 
-  exact := actor.angle shr ANGLETOFINESHIFT;
-  actor.momx := TEngineFixedRoutines.FixedMul(actor.info.speed, TEngineTableRoutines.finecosine[exact]);
-  actor.momy := TEngineFixedRoutines.FixedMul(actor.info.speed, TEngineTableRoutines.finesine[exact]);
+  LExact := AActor.angle shr ANGLETOFINESHIFT;
+  AActor.momx := TEngineFixedRoutines.FixedMul(AActor.info.speed, TEngineTableRoutines.finecosine[LExact]);
+  AActor.momy := TEngineFixedRoutines.FixedMul(AActor.info.speed, TEngineTableRoutines.finesine[LExact]);
 
-  if actor.flags_ex and (MF_EX_FLOORHUGGER or MF_EX_CEILINGHUGGER) = 0 then
+  if AActor.flags_ex and (MF_EX_FLOORHUGGER or MF_EX_CEILINGHUGGER) = 0 then
   begin
     // change slope
-    dist := TMapUtilRoutines.P_AproxDistance(dest.x - actor.x, dest.y - actor.y);
+    LDist := TMapUtilRoutines.P_AproxDistance(LDest.x - AActor.x, LDest.y - AActor.y);
 
-    dist := dist div actor.info.speed;
+    LDist := LDist div AActor.info.speed;
 
-    if dist < 1 then
-      dist := 1;
-    if dest.height >= 56 * FRACUNIT then
-      slope := (dest.z + 40 * FRACUNIT - actor.z) div dist
+    if LDist < 1 then
+      LDist := 1;
+    if LDest.height >= 56 * FRACUNIT then
+      LSlope := (LDest.z + 40 * FRACUNIT - AActor.z) div LDist
     else
-      slope := (dest.z + actor.height * 2 div 3 - actor.z) div dist;
+      LSlope := (LDest.z + AActor.height * 2 div 3 - AActor.z) div LDist;
 
-    if slope < actor.momz then
-      actor.momz := actor.momz - FRACUNIT div 8
+    if LSlope < AActor.momz then
+      AActor.momz := AActor.momz - FRACUNIT div 8
     else
-      actor.momz := actor.momz + FRACUNIT div 8;
+      AActor.momz := AActor.momz + FRACUNIT div 8;
   end;
 end;
 
@@ -10281,25 +10281,25 @@ end;
 // A_MonsterRefire(prob: integer, offset: state_t)
 //
 //==============================================================================
-class procedure TCommonSearchActions.A_MonsterRefire(actor: Pmobj_t);
+class procedure TCommonSearchActions.A_MonsterRefire(AActor: Pmobj_t);
 var
-  prob: integer;
-  offset: integer;
+  LProb: integer;
+  LOffset: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 2) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 2) then
     exit;
 
-  TEnemyBaseRoutines.A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(AActor);
 
-  prob := actor.state.params.IntVal[0];
-  if TEngineRandomRoutines.N_Random < prob then
+  LProb := AActor.state.params.IntVal[0];
+  if TEngineRandomRoutines.N_Random < LProb then
     exit;
 
-  if (actor.target = nil) or (actor.target.health <= 0) or not TSightRoutines.P_CheckSight(actor, actor.target) then
+  if (not Assigned(AActor.target)) or (AActor.target.health <= 0) or not TSightRoutines.P_CheckSight(AActor, AActor.target) then
   begin
-    offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[1]);
-    if @TInfoRoutines.states[offset] <> actor.state then
-      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
+    LOffset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(AActor, AActor.state.params.StrVal[1]);
+    if @TInfoRoutines.states[LOffset] <> AActor.state then
+      TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LOffset));
   end;
 end;
 
@@ -10308,75 +10308,75 @@ end;
 // A_RearrangePointers(ptr_target: integer, ptr_master: integer, ptr_tracer: integer, flags: integer)
 //
 //==============================================================================
-class procedure TCommonStateParamActions.A_RearrangePointers(actor: Pmobj_t);
+class procedure TCommonStateParamActions.A_RearrangePointers(AActor: Pmobj_t);
 var
-  gettarget: Pmobj_t;
-  getmaster: Pmobj_t;
-  gettracer: Pmobj_t;
-  ptr_target: integer;
-  ptr_master: integer;
-  ptr_tracer: integer;
-  flags: integer;
+  LGettarget: Pmobj_t;
+  LGetmaster: Pmobj_t;
+  LGettracer: Pmobj_t;
+  LPtrTarget: integer;
+  LPtrMaster: integer;
+  LPtrTracer: integer;
+  LFlags: integer;
 begin
-  if not P_CheckStateParams(actor, 3, CSP_AT_LEAST) then
+  if not P_CheckStateParams(AActor, 3, CSP_AT_LEAST) then
     exit;
 
-  gettarget := actor.target;
-  getmaster := actor.master;
-  gettracer := actor.tracer;
+  LGettarget := AActor.target;
+  LGetmaster := AActor.master;
+  LGettracer := AActor.tracer;
 
-  ptr_target := actor.state.params.IntVal[0];
-  ptr_master := actor.state.params.IntVal[1];
-  ptr_tracer := actor.state.params.IntVal[2];
-  flags := actor.state.params.IntVal[3];
+  LPtrTarget := AActor.state.params.IntVal[0];
+  LPtrMaster := AActor.state.params.IntVal[1];
+  LPtrTracer := AActor.state.params.IntVal[2];
+  LFlags := AActor.state.params.IntVal[3];
 
-  case ptr_target of // pick the new target
+  case LPtrTarget of // pick the new target
   AAPTR_MASTER:
     begin
-      actor.target := getmaster;
-      if flags and PTROP_UNSAFETARGET = 0 then
-        TActorPointerRoutines.VerifyTargetChain(actor);
+      AActor.target := LGetmaster;
+      if LFlags and PTROP_UNSAFETARGET = 0 then
+        TActorPointerRoutines.VerifyTargetChain(AActor);
     end;
   AAPTR_TRACER:
     begin
-      actor.target := gettracer;
-      if (flags and PTROP_UNSAFETARGET = 0) then
-        TActorPointerRoutines.VerifyTargetChain(actor);
+      AActor.target := LGettracer;
+      if (LFlags and PTROP_UNSAFETARGET = 0) then
+        TActorPointerRoutines.VerifyTargetChain(AActor);
     end;
   AAPTR_NULL:
-    actor.target := nil;
+    AActor.target := nil;
     // THIS IS NOT "A_ClearTarget", so no other targeting info is removed
   end;
 
   // presently permitting non-monsters to set master
-  case ptr_master of // pick the new master
+  case LPtrMaster of // pick the new master
   AAPTR_TARGET:
     begin
-      actor.master := gettarget;
-      if (flags and PTROP_UNSAFEMASTER = 0) then
-        TActorPointerRoutines.VerifyMasterChain(actor);
+      AActor.master := LGettarget;
+      if (LFlags and PTROP_UNSAFEMASTER = 0) then
+        TActorPointerRoutines.VerifyMasterChain(AActor);
     end;
   AAPTR_TRACER:
     begin
-      actor.master := gettracer;
-      if (flags and PTROP_UNSAFEMASTER = 0) then
-        TActorPointerRoutines.VerifyMasterChain(actor);
+      AActor.master := LGettracer;
+      if (LFlags and PTROP_UNSAFEMASTER = 0) then
+        TActorPointerRoutines.VerifyMasterChain(AActor);
     end;
   AAPTR_NULL:
-    actor.master := nil;
+    AActor.master := nil;
   end;
 
-  case ptr_tracer of // pick the new tracer
+  case LPtrTracer of // pick the new tracer
   AAPTR_TARGET:
     begin
-      actor.tracer := gettarget;
+      AActor.tracer := LGettarget;
     end; // no verification deemed necessary; the engine never follows a tracer chain(?)
   AAPTR_MASTER:
     begin
-      actor.tracer := getmaster;
+      AActor.tracer := LGetmaster;
     end; // no verification deemed necessary; the engine never follows a tracer chain(?)
   AAPTR_NULL:
-    actor.tracer := nil;
+    AActor.tracer := nil;
   end;
 end;
 
@@ -10385,40 +10385,40 @@ end;
 // A_TransferPointer(ptr_source: integer, ptr_recipient: integer, ptr_sourcefield: integer, [ptr_recipientfield: integer], [flags: integer])
 //
 //==============================================================================
-class procedure TCommonStateParamActions.A_TransferPointer(actor: Pmobj_t);
+class procedure TCommonStateParamActions.A_TransferPointer(AActor: Pmobj_t);
 var
-  source, recipient: Pmobj_t;
-  ptr_source: integer;
-  ptr_recipient: integer;
-  ptr_sourcefield: integer;
-  ptr_recipientfield: integer;
-  flags: integer;
+  LSource, LRecipient: Pmobj_t;
+  LPtrSource: integer;
+  LPtrRecipient: integer;
+  LPtrSourcefield: integer;
+  LPtrRecipientfield: integer;
+  LFlags: integer;
 begin
-  if not P_CheckStateParams(actor, 3, CSP_AT_LEAST) then
+  if not P_CheckStateParams(AActor, 3, CSP_AT_LEAST) then
     exit;
 
-  ptr_source := actor.state.params.IntVal[0];
-  ptr_recipient := actor.state.params.IntVal[1];
+  LPtrSource := AActor.state.params.IntVal[0];
+  LPtrRecipient := AActor.state.params.IntVal[1];
 
   // Exchange pointers with actors to whom you have pointers (or with yourself, if you must)
-  source := TActorPointerRoutines.COPY_AAPTR(actor, ptr_source);
-  recipient := TActorPointerRoutines.COPY_AAPTR(actor, ptr_recipient); // pick an actor to store the provided pointer value
-  if recipient = nil then
+  LSource := TActorPointerRoutines.COPY_AAPTR(AActor, LPtrSource);
+  LRecipient := TActorPointerRoutines.COPY_AAPTR(AActor, LPtrRecipient); // pick an actor to store the provided pointer value
+  if not Assigned(LRecipient) then
     exit;
 
-  ptr_sourcefield := actor.state.params.IntVal[2];
+  LPtrSourcefield := AActor.state.params.IntVal[2];
   // convert source from dataprovider to data
-  source := TActorPointerRoutines.COPY_AAPTR(source, ptr_sourcefield);
+  LSource := TActorPointerRoutines.COPY_AAPTR(LSource, LPtrSourcefield);
 
-  if source = recipient then
-    source := nil;  // The recipient should not acquire a pointer to itself; will write nil
+  if LSource = LRecipient then
+    LSource := nil;  // The recipient should not acquire a pointer to itself; will write nil
 
-  ptr_recipientfield := actor.state.params.IntVal[3];
-  if ptr_recipientfield = AAPTR_DEFAULT then
-    ptr_recipientfield := ptr_sourcefield;  // If default: Write to same field as data was read from
+  LPtrRecipientfield := AActor.state.params.IntVal[3];
+  if LPtrRecipientfield = AAPTR_DEFAULT then
+    LPtrRecipientfield := LPtrSourcefield;  // If default: Write to same field as data was read from
 
-  flags := actor.state.params.IntVal[4];
-  TActorPointerRoutines.ASSIGN_AAPTR(recipient, ptr_recipientfield, source, flags);
+  LFlags := AActor.state.params.IntVal[4];
+  TActorPointerRoutines.ASSIGN_AAPTR(LRecipient, LPtrRecipientfield, LSource, LFlags);
 end;
 
 type
@@ -10428,8 +10428,8 @@ type
   /// </summary>
   TCommonSearchActionsLocal = class sealed
   public
-    class procedure P_RecursiveSoundEx(sec: Psector_t; soundblocks: integer; maxdist: fixed_t); static;
-    class function RoughBlockCheck(mo: Pmobj_t; index: integer; ffov: angle_t): Pmobj_t; static;
+    class procedure P_RecursiveSoundEx(ASec: Psector_t; ASoundblocks: integer; AMaxdist: fixed_t); static;
+    class function RoughBlockCheck(AMo: Pmobj_t; AIndex: integer; AFfov: angle_t): Pmobj_t; static;
   end;
 
 //==============================================================================
@@ -10437,51 +10437,51 @@ type
 // P_RecursiveSoundEx
 //
 //==============================================================================
-class procedure TCommonSearchActionsLocal.P_RecursiveSoundEx(sec: Psector_t; soundblocks: integer; maxdist: fixed_t);
+class procedure TCommonSearchActionsLocal.P_RecursiveSoundEx(ASec: Psector_t; ASoundblocks: integer; AMaxdist: fixed_t);
 var
-  i: integer;
-  check: Pline_t;
-  other: Psector_t;
+  LI: integer;
+  LCheck: Pline_t;
+  LOther: Psector_t;
 begin
   // wake up all monsters in this sector
-  if (sec.validcount = TRendererMain.validcount) and
-     (sec.soundtraversed <= soundblocks + 1) then
+  if (ASec.validcount = TRendererMain.validcount) and
+     (ASec.soundtraversed <= ASoundblocks + 1) then
     exit; // already flooded
 
-  sec.validcount := TRendererMain.validcount;
-  sec.soundtraversed := soundblocks + 1;
+  ASec.validcount := TRendererMain.validcount;
+  ASec.soundtraversed := ASoundblocks + 1;
 
-  if TMapUtilRoutines.P_AproxDistance(TCommonAttackActionsLocal.soundtargetex.x - sec.soundorg.x, TCommonAttackActionsLocal.soundtargetex.y - sec.soundorg.y) > maxdist then
+  if TMapUtilRoutines.P_AproxDistance(TCommonAttackActionsLocal.soundtargetex.x - ASec.soundorg.x, TCommonAttackActionsLocal.soundtargetex.y - ASec.soundorg.y) > AMaxdist then
     exit;
 
-  sec.soundtarget := TCommonAttackActionsLocal.soundtargetex;
+  ASec.soundtarget := TCommonAttackActionsLocal.soundtargetex;
 
-  for i := 0 to sec.linecount - 1 do
+  for LI := 0 to ASec.linecount - 1 do
   begin
-    check := sec.lines[i];
-    if check.flags and ML_TWOSIDED = 0 then
+    LCheck := ASec.lines[LI];
+    if LCheck.flags and ML_TWOSIDED = 0 then
       continue;
     // JVAL: 20200407 - Avoid false ML_TWOSIDED flag
-    if (check.sidenum[1] < 0) or (check.sidenum[0] < 0) then
+    if (LCheck.sidenum[1] < 0) or (LCheck.sidenum[0] < 0) then
       continue;
 
-    TMapUtilRoutines.P_LineOpening(check, false);
+    TMapUtilRoutines.P_LineOpening(LCheck, false);
 
     if TMapUtilRoutines.openrange <= 0 then
       continue; // closed door
 
-    if TSetupBaseRoutines.sides[check.sidenum[0]].sector = sec then
-      other := TSetupBaseRoutines.sides[check.sidenum[1]].sector
+    if TSetupBaseRoutines.sides[LCheck.sidenum[0]].sector = ASec then
+      LOther := TSetupBaseRoutines.sides[LCheck.sidenum[1]].sector
     else
-      other := TSetupBaseRoutines.sides[check.sidenum[0]].sector;
+      LOther := TSetupBaseRoutines.sides[LCheck.sidenum[0]].sector;
 
-    if check.flags and ML_SOUNDBLOCK <> 0 then
+    if LCheck.flags and ML_SOUNDBLOCK <> 0 then
     begin
-      if soundblocks = 0 then
-        P_RecursiveSoundEx(other, 1, maxdist);
+      if ASoundblocks = 0 then
+        P_RecursiveSoundEx(LOther, 1, AMaxdist);
     end
     else
-      P_RecursiveSoundEx(other, soundblocks, maxdist);
+      P_RecursiveSoundEx(LOther, ASoundblocks, AMaxdist);
   end;
 end;
 
@@ -10490,11 +10490,11 @@ end;
 // P_NoiseAlertEx
 //
 //==============================================================================
-class procedure TCommonSearchActions.P_NoiseAlertEx(target: Pmobj_t; emmiter: Pmobj_t; const maxdist: fixed_t);
+class procedure TCommonSearchActions.P_NoiseAlertEx(ATarget: Pmobj_t; AEmmiter: Pmobj_t; const AMaxdist: fixed_t);
 begin
-  TCommonAttackActionsLocal.soundtargetex := target;
+  TCommonAttackActionsLocal.soundtargetex := ATarget;
   inc(TRendererMain.validcount);
-  TCommonSearchActionsLocal.P_RecursiveSoundEx(Psubsector_t(emmiter.subsector).sector, 0, maxdist);
+  TCommonSearchActionsLocal.P_RecursiveSoundEx(Psubsector_t(AEmmiter.subsector).sector, 0, AMaxdist);
 end;
 
 //==============================================================================
@@ -10502,39 +10502,39 @@ end;
 // A_AlertMonsters(maxdist: integer, flags: integer)
 //
 //==============================================================================
-class procedure TCommonSearchActions.A_AlertMonsters(actor: Pmobj_t);
+class procedure TCommonSearchActions.A_AlertMonsters(AActor: Pmobj_t);
 var
-  target, emitter: Pmobj_t;
-  maxdist: fixed_t;
-  flags: integer;
+  LTarget, LEmitter: Pmobj_t;
+  LMaxdist: fixed_t;
+  LFlags: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3, CSP_AT_LEAST) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3, CSP_AT_LEAST) then
     exit;
 
-  target := nil;
-  emitter := actor;
+  LTarget := nil;
+  LEmitter := AActor;
 
-  maxdist := actor.state.params.FixedVal[0];
-  flags := actor.state.params.IntVal[1];
+  LMaxdist := AActor.state.params.FixedVal[0];
+  LFlags := AActor.state.params.IntVal[1];
 
-  if (actor.player <> nil) or (flags and AMF_TARGETEMITTER <> 0) then
+  if (Assigned(AActor.player)) or (LFlags and AMF_TARGETEMITTER <> 0) then
   begin
-    target := actor;
+    LTarget := AActor;
   end
-  else if (actor.target <> nil) and (flags and AMF_TARGETNONPLAYER <> 0) then
+  else if (Assigned(AActor.target)) and (LFlags and AMF_TARGETNONPLAYER <> 0) then
   begin
-    target := actor.target;
+    LTarget := AActor.target;
   end
-  else if (actor.target <> nil) and (actor.target.player <> nil) then
+  else if (Assigned(AActor.target)) and (Assigned(AActor.target.player)) then
   begin
-    target := actor.target;
+    LTarget := AActor.target;
   end;
 
-  if flags and AMF_EMITFROMTARGET <> 0 then
-    emitter := target;
+  if LFlags and AMF_EMITFROMTARGET <> 0 then
+    LEmitter := LTarget;
 
-  if (target <> nil) and (emitter <> nil) then
-    P_NoiseAlertEx(target, emitter, maxdist);
+  if (Assigned(LTarget)) and (Assigned(LEmitter)) then
+    P_NoiseAlertEx(LTarget, LEmitter, LMaxdist);
 end;
 
 //==============================================================================
@@ -10542,26 +10542,26 @@ end;
 // P_LocalEarthQuake
 //
 //==============================================================================
-class procedure TCommonSearchActions.P_LocalEarthQuake(const actor: Pmobj_t; const tics: integer; const intensity: fixed_t; const maxdist: fixed_t);
+class procedure TCommonSearchActions.P_LocalEarthQuake(const AActor: Pmobj_t; const ATics: integer; const AIntensity: fixed_t; const AMaxdist: fixed_t);
 var
-  i: integer;
-  dist: fixed_t;
-  frac: fixed_t;
-  testintensity: fixed_t;
+  LI: integer;
+  LDist: fixed_t;
+  LFrac: fixed_t;
+  LTestintensity: fixed_t;
 begin
-  for i := 0 to MAXPLAYERS - 1 do
-    if TGameSession.PlayerInGame[i] then
+  for LI := 0 to MAXPLAYERS - 1 do
+    if TGameSession.PlayerInGame[LI] then
     begin
-      dist := TMapUtilRoutines.P_AproxDistance(actor.x - TGameSession.Players[i].mo.x, actor.y - TGameSession.Players[i].mo.y);
-      dist := TMapUtilRoutines.P_AproxDistance(actor.z - TGameSession.Players[i].mo.z, dist); // 3d distance
-      if dist <= maxdist then
+      LDist := TMapUtilRoutines.P_AproxDistance(AActor.x - TGameSession.Players[LI].mo.x, AActor.y - TGameSession.Players[LI].mo.y);
+      LDist := TMapUtilRoutines.P_AproxDistance(AActor.z - TGameSession.Players[LI].mo.z, LDist); // 3d distance
+      if LDist <= AMaxdist then
       begin
-        if TGameSession.Players[i].quaketics < tics then
-          TGameSession.Players[i].quaketics := tics;
-        frac := TEngineFixedRoutines.FixedDiv(dist, maxdist) * (FINEANGLES div 4);
-        testintensity := TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finecosine[frac shr ANGLETOFINESHIFT], intensity); // JVAL: 20200508 - Curved
-        if TGameSession.Players[i].quakeintensity < testintensity then
-          TGameSession.Players[i].quakeintensity := testintensity;
+        if TGameSession.Players[LI].quaketics < ATics then
+          TGameSession.Players[LI].quaketics := ATics;
+        LFrac := TEngineFixedRoutines.FixedDiv(LDist, AMaxdist) * (FINEANGLES div 4);
+        LTestintensity := TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finecosine[LFrac shr ANGLETOFINESHIFT], AIntensity); // JVAL: 20200508 - Curved
+        if TGameSession.Players[LI].quakeintensity < LTestintensity then
+          TGameSession.Players[LI].quakeintensity := LTestintensity;
       end;
     end;
 end;
@@ -10571,25 +10571,25 @@ end;
 // A_LocalEarthQuake(tics: integer; [intensity: float = 1.0]; [maxdist: float = MAXINT]);
 //
 //==============================================================================
-class procedure TCommonSearchActions.A_LocalEarthQuake(actor: Pmobj_t);
+class procedure TCommonSearchActions.A_LocalEarthQuake(AActor: Pmobj_t);
 var
-  tics: integer;
-  intensity: integer;
-  maxdist: fixed_t;
+  LTics: integer;
+  LIntensity: integer;
+  LMaxdist: fixed_t;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 1, CSP_AT_LEAST) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 1, CSP_AT_LEAST) then
     exit;
 
-  tics := actor.state.params.FixedVal[0];
-  if actor.state.params.Count > 1 then
-    intensity := actor.state.params.FixedVal[1]
+  LTics := AActor.state.params.FixedVal[0];
+  if AActor.state.params.Count > 1 then
+    LIntensity := AActor.state.params.FixedVal[1]
   else
-    intensity := FRACUNIT;
-  if actor.state.params.Count > 2 then
-    maxdist := actor.state.params.FixedVal[2]
+    LIntensity := FRACUNIT;
+  if AActor.state.params.Count > 2 then
+    LMaxdist := AActor.state.params.FixedVal[2]
   else
-    maxdist := MAXINT;
-  P_LocalEarthQuake(actor, tics, intensity, maxdist);
+    LMaxdist := MAXINT;
+  P_LocalEarthQuake(AActor, LTics, LIntensity, LMaxdist);
 end;
 
 //==============================================================================
@@ -10598,27 +10598,27 @@ end;
 // JVAL: incomplete
 //
 //==============================================================================
-class procedure TCommonDamageActions.A_RemoveChildren(actor: Pmobj_t);
+class procedure TCommonDamageActions.A_RemoveChildren(AActor: Pmobj_t);
 var
-  flags: integer;
-  think: Pthinker_t;
-  mo: Pmobj_t;
+  LFlags: integer;
+  LThink: Pthinker_t;
+  LMo: Pmobj_t;
 begin
-  if actor.state.params <> nil then
-    flags := actor.state.params.IntVal[0]
+  if Assigned(AActor.state.params) then
+    LFlags := AActor.state.params.IntVal[0]
   else
-    flags := 0;
+    LFlags := 0;
 
-  think := TTickState.ThinkerCap.next;
-  while think <> @TTickState.ThinkerCap do
+  LThink := TTickState.ThinkerCap.next;
+  while LThink <> @TTickState.ThinkerCap do
   begin
-    if @think._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
+    if @LThink._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
     begin
-      mo := Pmobj_t(think);
-      if mo.master = actor then
-        TCommonDamageActionsLocal.P_DoRemoveThing(mo, flags);
+      LMo := Pmobj_t(LThink);
+      if LMo.master = AActor then
+        TCommonDamageActionsLocal.P_DoRemoveThing(LMo, LFlags);
     end;
-    think := think.next;
+    LThink := LThink.next;
   end;
 end;
 
@@ -10628,31 +10628,31 @@ end;
 // JVAL: incomplete
 //
 //==============================================================================
-class procedure TCommonDamageActions.A_RemoveSiblings(actor: Pmobj_t);
+class procedure TCommonDamageActions.A_RemoveSiblings(AActor: Pmobj_t);
 var
-  flags: integer;
-  think: Pthinker_t;
-  mo: Pmobj_t;
+  LFlags: integer;
+  LThink: Pthinker_t;
+  LMo: Pmobj_t;
 begin
-  if actor.master = nil then
+  if not Assigned(AActor.master) then
     exit;
 
-  if actor.state.params <> nil then
-    flags := actor.state.params.IntVal[0]
+  if Assigned(AActor.state.params) then
+    LFlags := AActor.state.params.IntVal[0]
   else
-    flags := 0;
+    LFlags := 0;
 
-  think := TTickState.ThinkerCap.next;
-  while think <> @TTickState.ThinkerCap do
+  LThink := TTickState.ThinkerCap.next;
+  while LThink <> @TTickState.ThinkerCap do
   begin
-    if @think._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
+    if @LThink._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
     begin
-      mo := Pmobj_t(think);
-      if mo <> actor then
-        if mo.master = actor.master then
-          TCommonDamageActionsLocal.P_DoRemoveThing(mo, flags);
+      LMo := Pmobj_t(LThink);
+      if LMo <> AActor then
+        if LMo.master = AActor.master then
+          TCommonDamageActionsLocal.P_DoRemoveThing(LMo, LFlags);
     end;
-    think := think.next;
+    LThink := LThink.next;
   end;
 end;
 
@@ -10662,21 +10662,21 @@ end;
 // JVAL: incomplete
 //
 //==============================================================================
-class procedure TCommonDamageActions.A_KillChildren(actor: Pmobj_t);
+class procedure TCommonDamageActions.A_KillChildren(AActor: Pmobj_t);
 var
-  think: Pthinker_t;
-  mo: Pmobj_t;
+  LThink: Pthinker_t;
+  LMo: Pmobj_t;
 begin
-  think := TTickState.ThinkerCap.next;
-  while think <> @TTickState.ThinkerCap do
+  LThink := TTickState.ThinkerCap.next;
+  while LThink <> @TTickState.ThinkerCap do
   begin
-    if @think._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
+    if @LThink._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
     begin
-      mo := Pmobj_t(think);
-      if mo.master = actor then
-        TInteractionRoutines.P_DamageMobj(mo, actor, actor, mo.health);
+      LMo := Pmobj_t(LThink);
+      if LMo.master = AActor then
+        TInteractionRoutines.P_DamageMobj(LMo, AActor, AActor, LMo.health);
     end;
-    think := think.next;
+    LThink := LThink.next;
   end;
 end;
 
@@ -10686,25 +10686,25 @@ end;
 // JVAL: incomplete
 //
 //==============================================================================
-class procedure TCommonDamageActions.A_KillSiblings(actor: Pmobj_t);
+class procedure TCommonDamageActions.A_KillSiblings(AActor: Pmobj_t);
 var
-  think: Pthinker_t;
-  mo: Pmobj_t;
+  LThink: Pthinker_t;
+  LMo: Pmobj_t;
 begin
-  if actor.master = nil then
+  if not Assigned(AActor.master) then
     exit;
 
-  think := TTickState.ThinkerCap.next;
-  while think <> @TTickState.ThinkerCap do
+  LThink := TTickState.ThinkerCap.next;
+  while LThink <> @TTickState.ThinkerCap do
   begin
-    if @think._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
+    if @LThink._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
     begin
-      mo := Pmobj_t(think);
-      if mo <> actor then
-        if mo.master = actor.master then
-          TInteractionRoutines.P_DamageMobj(mo, actor, actor, mo.health);
+      LMo := Pmobj_t(LThink);
+      if LMo <> AActor then
+        if LMo.master = AActor.master then
+          TInteractionRoutines.P_DamageMobj(LMo, AActor, AActor, LMo.health);
     end;
-    think := think.next;
+    LThink := LThink.next;
   end;
 end;
 
@@ -10713,62 +10713,62 @@ end;
 // A_Weave(xyspeed: integer, zspeed: integer, xydist: float, zdist: float)
 //
 //==============================================================================
-class procedure TCommonMovementActions.A_Weave(actor: Pmobj_t);
+class procedure TCommonMovementActions.A_Weave(AActor: Pmobj_t);
 var
-  xyspeed: integer;
-  zspeed: integer;
-  xydist: fixed_t;
-  zdist: fixed_t;
-  newX, newY: fixed_t;
-  weaveXY, weaveZ: integer;
-  angle: angle_t;
-  dist: fixed_t;
+  LXyspeed: integer;
+  LZspeed: integer;
+  LXydist: fixed_t;
+  LZdist: fixed_t;
+  LNewX, LNewY: fixed_t;
+  LWeaveXY, LWeaveZ: integer;
+  LAngle: angle_t;
+  LDist: fixed_t;
 begin
-  xyspeed := 2;
-  zspeed := 2;
-  xydist := 2 * FRACUNIT;
-  zdist := FRACUNIT;
-  if actor.state.params <> nil then
+  LXyspeed := 2;
+  LZspeed := 2;
+  LXydist := 2 * FRACUNIT;
+  LZdist := FRACUNIT;
+  if Assigned(AActor.state.params) then
   begin
-    if actor.state.params.Count >= 1 then
+    if AActor.state.params.Count >= 1 then
     begin
-      xyspeed := actor.state.params.IntVal[0];
-      if actor.state.params.Count >= 2 then
+      LXyspeed := AActor.state.params.IntVal[0];
+      if AActor.state.params.Count >= 2 then
       begin
-        zspeed := actor.state.params.IntVal[1];
-        if actor.state.params.Count >= 3 then
+        LZspeed := AActor.state.params.IntVal[1];
+        if AActor.state.params.Count >= 3 then
         begin
-          xydist := actor.state.params.FixedVal[2];
-          if actor.state.params.Count >= 4 then
+          LXydist := AActor.state.params.FixedVal[2];
+          if AActor.state.params.Count >= 4 then
           begin
-            zdist := actor.state.params.FixedVal[3];
+            LZdist := AActor.state.params.FixedVal[3];
           end;
         end;
       end;
     end;
   end;
 
-  weaveXY := actor.WeaveIndexXY;
-  weaveZ := actor.WeaveIndexZ;
-  angle := (actor.angle + ANG90) shr ANGLETOFINESHIFT;
+  LWeaveXY := AActor.WeaveIndexXY;
+  LWeaveZ := AActor.WeaveIndexZ;
+  LAngle := (AActor.angle + ANG90) shr ANGLETOFINESHIFT;
 
-  dist := TEngineFixedRoutines.FixedMul(FloatBobOffsets[weaveXY], xydist);
-  newX := actor.x - TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finecosine[angle], dist);
-  dist := TEngineFixedRoutines.FixedMul(FloatBobOffsets[weaveZ], zdist);
-  newY := actor.y - TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finesine[angle], dist);
-  weaveXY := (weaveXY + xyspeed) and FLOATBOBMASK;
-  dist := TEngineFixedRoutines.FixedMul(FloatBobOffsets[weaveXY], xydist);
-  newX := newX - TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finecosine[angle], dist);
-  dist := TEngineFixedRoutines.FixedMul(FloatBobOffsets[weaveZ], zdist);
-  newY := newY - TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finesine[angle], dist);
-  TMapBaseRoutines.P_TryMove(actor, newX, newY);
-  dist := TEngineFixedRoutines.FixedMul(FloatBobOffsets[weaveXY], zdist);
-  actor.z := actor.z - dist;
-  weaveZ := (weaveZ + zspeed) and FLOATBOBMASK;
-  actor.z := actor.z + FloatBobOffsets[weaveZ];
+  LDist := TEngineFixedRoutines.FixedMul(FloatBobOffsets[LWeaveXY], LXydist);
+  LNewX := AActor.x - TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finecosine[LAngle], LDist);
+  LDist := TEngineFixedRoutines.FixedMul(FloatBobOffsets[LWeaveZ], LZdist);
+  LNewY := AActor.y - TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finesine[LAngle], LDist);
+  LWeaveXY := (LWeaveXY + LXyspeed) and FLOATBOBMASK;
+  LDist := TEngineFixedRoutines.FixedMul(FloatBobOffsets[LWeaveXY], LXydist);
+  LNewX := LNewX - TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finecosine[LAngle], LDist);
+  LDist := TEngineFixedRoutines.FixedMul(FloatBobOffsets[LWeaveZ], LZdist);
+  LNewY := LNewY - TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finesine[LAngle], LDist);
+  TMapBaseRoutines.P_TryMove(AActor, LNewX, LNewY);
+  LDist := TEngineFixedRoutines.FixedMul(FloatBobOffsets[LWeaveXY], LZdist);
+  AActor.z := AActor.z - LDist;
+  LWeaveZ := (LWeaveZ + LZspeed) and FLOATBOBMASK;
+  AActor.z := AActor.z + FloatBobOffsets[LWeaveZ];
 
-  actor.WeaveIndexXY := weaveXY;
-  actor.WeaveIndexZ := weaveZ;
+  AActor.WeaveIndexXY := LWeaveXY;
+  AActor.WeaveIndexZ := LWeaveZ;
 end;
 
 //==============================================================================
@@ -10776,12 +10776,12 @@ end;
 // A_SetWeaveIndexXY(weavexy: integer)
 //
 //==============================================================================
-class procedure TCommonMovementActions.A_SetWeaveIndexXY(actor: Pmobj_t);
+class procedure TCommonMovementActions.A_SetWeaveIndexXY(AActor: Pmobj_t);
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 1) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 1) then
     exit;
 
-  actor.WeaveIndexXY := actor.state.params.IntVal[0] and FLOATBOBMASK;
+  AActor.WeaveIndexXY := AActor.state.params.IntVal[0] and FLOATBOBMASK;
 end;
 
 //==============================================================================
@@ -10789,12 +10789,12 @@ end;
 // A_SetWeaveIndexZ(weavez: integer)
 //
 //==============================================================================
-class procedure TCommonMovementActions.A_SetWeaveIndexZ(actor: Pmobj_t);
+class procedure TCommonMovementActions.A_SetWeaveIndexZ(AActor: Pmobj_t);
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 1) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 1) then
     exit;
 
-  actor.WeaveIndexZ := actor.state.params.IntVal[0] and FLOATBOBMASK;
+  AActor.WeaveIndexZ := AActor.state.params.IntVal[0] and FLOATBOBMASK;
 end;
 
 //==============================================================================
@@ -10802,13 +10802,13 @@ end;
 // A_SetWeaveIndexes(weavexy: integer, weavez: integer)
 //
 //==============================================================================
-class procedure TCommonMovementActions.A_SetWeaveIndexes(actor: Pmobj_t);
+class procedure TCommonMovementActions.A_SetWeaveIndexes(AActor: Pmobj_t);
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 2) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 2) then
     exit;
 
-  actor.WeaveIndexXY := actor.state.params.IntVal[0] and FLOATBOBMASK;
-  actor.WeaveIndexZ := actor.state.params.IntVal[1] and FLOATBOBMASK;
+  AActor.WeaveIndexXY := AActor.state.params.IntVal[0] and FLOATBOBMASK;
+  AActor.WeaveIndexZ := AActor.state.params.IntVal[1] and FLOATBOBMASK;
 end;
 
 //==============================================================================
@@ -10816,12 +10816,12 @@ end;
 // A_SetSpriteDX
 //
 //==============================================================================
-class procedure TCommonAppearanceActions.A_SetSpriteDX(actor: Pmobj_t);
+class procedure TCommonAppearanceActions.A_SetSpriteDX(AActor: Pmobj_t);
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 1) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 1) then
     exit;
 
-  actor.spriteDX := actor.state.params.FixedVal[0];
+  AActor.spriteDX := AActor.state.params.FixedVal[0];
 end;
 
 //==============================================================================
@@ -10829,12 +10829,12 @@ end;
 // A_SetSpriteDY
 //
 //==============================================================================
-class procedure TCommonAppearanceActions.A_SetSpriteDY(actor: Pmobj_t);
+class procedure TCommonAppearanceActions.A_SetSpriteDY(AActor: Pmobj_t);
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 1) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 1) then
     exit;
 
-  actor.spriteDY := actor.state.params.FixedVal[0];
+  AActor.spriteDY := AActor.state.params.FixedVal[0];
 end;
 
 //==============================================================================
@@ -10842,12 +10842,12 @@ end;
 // A_SetHeight(newheight: float)
 //
 //==============================================================================
-class procedure TCommonStateBitActions.A_SetHeight(actor: Pmobj_t);
+class procedure TCommonStateBitActions.A_SetHeight(AActor: Pmobj_t);
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 1) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 1) then
     exit;
 
-  actor.height := actor.state.params.FixedVal[0];
+  AActor.height := AActor.state.params.FixedVal[0];
 end;
 
 //==============================================================================
@@ -10855,12 +10855,12 @@ end;
 // A_SetFriction(newfriction: float)
 //
 //==============================================================================
-class procedure TCommonStateBitActions.A_SetFriction(actor: Pmobj_t);
+class procedure TCommonStateBitActions.A_SetFriction(AActor: Pmobj_t);
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 1) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 1) then
     exit;
 
-  actor.friction := actor.state.params.FixedVal[0];
+  AActor.friction := AActor.state.params.FixedVal[0];
 end;
 
 //==============================================================================
@@ -10868,20 +10868,20 @@ end;
 //  A_PlayerHurtExplode(damage: integer; radius: integer);
 //
 //==============================================================================
-class procedure TCommonDamageActions.A_PlayerHurtExplode(actor: Pmobj_t);
+class procedure TCommonDamageActions.A_PlayerHurtExplode(AActor: Pmobj_t);
 var
-  damage: integer;
-  radius: fixed_t;
+  LDamage: integer;
+  LRadius: fixed_t;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 2, CSP_AT_LEAST) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 2, CSP_AT_LEAST) then
     exit;
 
-  damage := actor.state.params.IntVal[0];
-  radius := actor.state.params.IntVal[1];
-  TMapBaseRoutines.P_RadiusAttackPlayer(actor, actor.target, damage, radius);
+  LDamage := AActor.state.params.IntVal[0];
+  LRadius := AActor.state.params.IntVal[1];
+  TMapBaseRoutines.P_RadiusAttackPlayer(AActor, AActor.target, LDamage, LRadius);
 
-  if actor.z <= actor.floorz then
-    TMobjBaseRoutines.P_HitFloor(actor);
+  if AActor.z <= AActor.floorz then
+    TMobjBaseRoutines.P_HitFloor(AActor);
 end;
 
 //==============================================================================
@@ -10889,12 +10889,12 @@ end;
 //  A_SetPainChance(value: integer);
 //
 //==============================================================================
-class procedure TCommonStateBitActions.A_SetPainChance(actor: Pmobj_t);
+class procedure TCommonStateBitActions.A_SetPainChance(AActor: Pmobj_t);
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 1, CSP_AT_LEAST) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 1, CSP_AT_LEAST) then
     exit;
 
-  actor.painchance := actor.state.params.IntVal[0];
+  AActor.painchance := AActor.state.params.IntVal[0];
 end;
 
 //==============================================================================
@@ -10902,13 +10902,13 @@ end;
 // A_SetPushable
 //
 //==============================================================================
-class procedure TCommonGameDependentActions.A_SetPushable(actor: Pmobj_t);
+class procedure TCommonGameDependentActions.A_SetPushable(AActor: Pmobj_t);
 begin
 {$IFDEF DOOM_OR_STRIFE}
-  actor.flags2_ex := actor.flags2_ex or MF2_EX_PUSHABLE;
+  AActor.flags2_ex := AActor.flags2_ex or MF2_EX_PUSHABLE;
 {$ENDIF}
 {$IFDEF HERETIC_OR_HEXEN}
-  actor.flags2 := actor.flags2 or MF2_PUSHABLE;
+  AActor.flags2 := AActor.flags2 or MF2_PUSHABLE;
 {$ENDIF}
 end;
 
@@ -10918,89 +10918,89 @@ end;
 // A_SetPushable
 //
 //==============================================================================
-class procedure TCommonGameDependentActions.A_UnSetPushable(actor: Pmobj_t);
+class procedure TCommonGameDependentActions.A_UnSetPushable(AActor: Pmobj_t);
 begin
 {$IFDEF DOOM_OR_STRIFE}
-  actor.flags2_ex := actor.flags2_ex and not MF2_EX_PUSHABLE;
+  AActor.flags2_ex := AActor.flags2_ex and not MF2_EX_PUSHABLE;
 {$ENDIF}
 {$IFDEF HERETIC_OR_HEXEN}
-  actor.flags2 := actor.flags2 and not MF2_PUSHABLE;
+  AActor.flags2 := AActor.flags2 and not MF2_PUSHABLE;
 {$ENDIF}
 end;
 
 //  A_MatchTargetZ(const zspeed, threshold, [maxmomz])
 //
 //==============================================================================
-class procedure TCommonMovementActions.A_MatchTargetZ(actor: Pmobj_t);
+class procedure TCommonMovementActions.A_MatchTargetZ(AActor: Pmobj_t);
 var
-  speed: fixed_t;
-  threshold: fixed_t;
-  maxmomz: fixed_t;
+  LSpeed: fixed_t;
+  LThreshold: fixed_t;
+  LMaxmomz: fixed_t;
 begin
-  if actor.target = nil then
+  if not Assigned(AActor.target) then
     exit;
 
-  if actor.state.params = nil then
+  if not Assigned(AActor.state.params) then
   begin
-    speed := FRACUNIT;
-    threshold := FRACUNIT;
-    maxmomz := actor.info.speed;
+    LSpeed := FRACUNIT;
+    LThreshold := FRACUNIT;
+    LMaxmomz := AActor.info.speed;
   end
   else
   begin
-    if actor.state.params.Count > 0 then
+    if AActor.state.params.Count > 0 then
     begin
-      speed := actor.state.params.FixedVal[0];
-      if speed = 0 then
+      LSpeed := AActor.state.params.FixedVal[0];
+      if LSpeed = 0 then
         exit;
     end
     else
-      speed := FRACUNIT;
+      LSpeed := FRACUNIT;
 
-    if actor.state.params.Count > 1 then
-      threshold := actor.state.params.FixedVal[1]
+    if AActor.state.params.Count > 1 then
+      LThreshold := AActor.state.params.FixedVal[1]
     else
-      threshold := FRACUNIT;
+      LThreshold := FRACUNIT;
 
-    if actor.state.params.Count > 2 then
-      maxmomz := actor.state.params.FixedVal[2]
+    if AActor.state.params.Count > 2 then
+      LMaxmomz := AActor.state.params.FixedVal[2]
     else
-      maxmomz := actor.info.speed;
+      LMaxmomz := AActor.info.speed;
   end;
 
-  if maxmomz < 256 then
-    maxmomz := maxmomz * FRACUNIT;
+  if LMaxmomz < 256 then
+    LMaxmomz := LMaxmomz * FRACUNIT;
 
-  if actor.z + actor.momz < actor.target.z - threshold then
+  if AActor.z + AActor.momz < AActor.target.z - LThreshold then
   begin
-    actor.momz := actor.momz + speed;
-    if actor.momz > maxmomz then
-      actor.momz := maxmomz;
-    if actor.momz < 0 then
-      actor.momz := 0;
+    AActor.momz := AActor.momz + LSpeed;
+    if AActor.momz > LMaxmomz then
+      AActor.momz := LMaxmomz;
+    if AActor.momz < 0 then
+      AActor.momz := 0;
   end
-  else if actor.z + actor.momz > actor.target.z + threshold then
+  else if AActor.z + AActor.momz > AActor.target.z + LThreshold then
   begin
-    actor.momz := actor.momz - speed;
-    if actor.momz < -maxmomz then
-      actor.momz := -maxmomz;
-    if actor.momz > 0 then
-      actor.momz := 0;
+    AActor.momz := AActor.momz - LSpeed;
+    if AActor.momz < -LMaxmomz then
+      AActor.momz := -LMaxmomz;
+    if AActor.momz > 0 then
+      AActor.momz := 0;
   end
   else
   begin
-    actor.momz := actor.momz * 15 div 16;
-    if actor.momz > maxmomz then
-      actor.momz := maxmomz
-    else if actor.momz < -maxmomz then
-      actor.momz := -maxmomz;
+    AActor.momz := AActor.momz * 15 div 16;
+    if AActor.momz > LMaxmomz then
+      AActor.momz := LMaxmomz
+    else if AActor.momz < -LMaxmomz then
+      AActor.momz := -LMaxmomz;
   end;
 
   // JVAL: 20200421 - Do not slam to floor - ceiling
-  if actor.z + actor.momz + actor.height >= actor.ceilingz then
-    actor.momz := (actor.ceilingz - actor.z - actor.height) div 2
-  else if actor.z + actor.momz <= actor.floorz then
-    actor.momz := actor.floorz - actor.z;
+  if AActor.z + AActor.momz + AActor.height >= AActor.ceilingz then
+    AActor.momz := (AActor.ceilingz - AActor.z - AActor.height) div 2
+  else if AActor.z + AActor.momz <= AActor.floorz then
+    AActor.momz := AActor.floorz - AActor.z;
 end;
 
 //==============================================================================
@@ -11008,9 +11008,9 @@ end;
 // A_SetInteractive
 //
 //==============================================================================
-class procedure TCommonStateBitActions.A_SetInteractive(actor: Pmobj_t);
+class procedure TCommonStateBitActions.A_SetInteractive(AActor: Pmobj_t);
 begin
-  actor.flags2_ex := actor.flags2_ex or MF2_EX_INTERACTIVE;
+  AActor.flags2_ex := AActor.flags2_ex or MF2_EX_INTERACTIVE;
 end;
 
 //==============================================================================
@@ -11018,9 +11018,9 @@ end;
 // A_UnSetInteractive
 //
 //==============================================================================
-class procedure TCommonStateBitActions.A_UnSetInteractive(actor: Pmobj_t);
+class procedure TCommonStateBitActions.A_UnSetInteractive(AActor: Pmobj_t);
 begin
-  actor.flags2_ex := actor.flags2_ex and not MF2_EX_INTERACTIVE;
+  AActor.flags2_ex := AActor.flags2_ex and not MF2_EX_INTERACTIVE;
 end;
 
 //==============================================================================
@@ -11028,25 +11028,25 @@ end;
 // P_NearestPlayer
 //
 //==============================================================================
-class function TCommonSearchActions.P_NearestPlayer(const mo: Pmobj_t): Pplayer_t;
+class function TCommonSearchActions.P_NearestPlayer(const AMo: Pmobj_t): Pplayer_t;
 var
-  i: integer;
-  nearest: fixed_t;
-  dist: fixed_t;
+  LI: integer;
+  LNearest: fixed_t;
+  LDist: fixed_t;
 begin
   result := nil;
-  nearest := MAXINT;
+  LNearest := MAXINT;
 
-  for i := 0 to MAXPLAYERS - 1 do
-    if TGameSession.PlayerInGame[i] then
-      if (TGameSession.Players[i].mo <> nil) and (TGameSession.Players[i].mo <> mo) then
-        if TGameSession.Players[i].mo.health >= 0 then
+  for LI := 0 to MAXPLAYERS - 1 do
+    if TGameSession.PlayerInGame[LI] then
+      if (Assigned(TGameSession.Players[LI].mo)) and (TGameSession.Players[LI].mo <> AMo) then
+        if TGameSession.Players[LI].mo.health >= 0 then
         begin
-          dist := TMapUtilRoutines.P_AproxDistance(TGameSession.Players[i].mo.x - mo.x, TGameSession.Players[i].mo.y - mo.y);
-          if dist < nearest then
+          LDist := TMapUtilRoutines.P_AproxDistance(TGameSession.Players[LI].mo.x - AMo.x, TGameSession.Players[LI].mo.y - AMo.y);
+          if LDist < LNearest then
           begin
-            nearest := dist;
-            result := @TGameSession.Players[i];
+            LNearest := LDist;
+            result := @TGameSession.Players[LI];
           end;
         end;
 end;
@@ -11056,127 +11056,127 @@ end;
 // P_CheckFlag
 //
 //==============================================================================
-class function TCommonGameDependentActions.P_CheckFlag(const mo: Pmobj_t; const aflag: string): boolean;
+class function TCommonGameDependentActions.P_CheckFlag(const AMo: Pmobj_t; const AAflag: string): boolean;
 var
-  sflag: string;
-  flg: Cardinal;
-  m: boolean;
-  idx: integer;
+  LSflag: string;
+  LFlg: Cardinal;
+  LM: boolean;
+  LIdx: integer;
 begin
-  if mo = nil then
+  if not Assigned(AMo) then
   begin
     result := false;
     exit;
   end;
 
-  sflag := TDelphiRoutines.strtrim(TDelphiRoutines.strupper(aflag));
-  if sflag = '' then
+  LSflag := TDelphiRoutines.strtrim(TDelphiRoutines.strupper(AAflag));
+  if LSflag = '' then
   begin
     result := false;
     exit;
   end;
 
-  if sflag[1] = '+' then
+  if LSflag[1] = '+' then
   begin
-    Delete(sflag, 1, 1);
-    if sflag = '' then
+    Delete(LSflag, 1, 1);
+    if LSflag = '' then
     begin
       result := false;
       exit;
     end;
   end;
 
-  m := sflag[1] = 'M';
+  LM := LSflag[1] = 'M';
 
-  idx := -1;
+  LIdx := -1;
 
-  if m then
-    idx := TDehMainRoutines.mobj_flags.IndexOf(sflag);
-  if idx < 0 then
-    idx := TDehMainRoutines.mobj_flags.IndexOf('MF_' + sflag);
-  if idx >= 0 then
+  if LM then
+    LIdx := TDehMainRoutines.mobj_flags.IndexOf(LSflag);
+  if LIdx < 0 then
+    LIdx := TDehMainRoutines.mobj_flags.IndexOf('MF_' + LSflag);
+  if LIdx >= 0 then
   begin
-    flg := 1 shl idx;
-    result := mo.flags and flg <> 0;
+    LFlg := 1 shl LIdx;
+    result := AMo.flags and LFlg <> 0;
     exit;
   end;
 
 {$IFDEF HERETIC_OR_HEXEN}
-  if m then
-    idx := TDehMainRoutines.mobj_flags2.IndexOf(sflag);
-  if idx < 0 then
-    idx := TDehMainRoutines.mobj_flags2.IndexOf('MF2_' + sflag);
-  if idx >= 0 then
+  if LM then
+    LIdx := TDehMainRoutines.mobj_flags2.IndexOf(LSflag);
+  if LIdx < 0 then
+    LIdx := TDehMainRoutines.mobj_flags2.IndexOf('MF2_' + LSflag);
+  if LIdx >= 0 then
   begin
-    flg := 1 shl idx;
-    result := mo.flags2 and flg <> 0;
+    LFlg := 1 shl LIdx;
+    result := AMo.flags2 and LFlg <> 0;
     exit;
   end;
 {$ENDIF}
 
-  if m then
-    idx := TDehMainRoutines.mobj_flags_ex.IndexOf(sflag);
-  if idx < 0 then
-    idx := TDehMainRoutines.mobj_flags_ex.IndexOf('MF_EX_' + sflag);
-  if idx >= 0 then
+  if LM then
+    LIdx := TDehMainRoutines.mobj_flags_ex.IndexOf(LSflag);
+  if LIdx < 0 then
+    LIdx := TDehMainRoutines.mobj_flags_ex.IndexOf('MF_EX_' + LSflag);
+  if LIdx >= 0 then
   begin
-    flg := 1 shl idx;
-    result := mo.flags_ex and flg <> 0;
+    LFlg := 1 shl LIdx;
+    result := AMo.flags_ex and LFlg <> 0;
     exit;
   end;
 
-  if m then
-    idx := TDehMainRoutines.mobj_flags2_ex.IndexOf(sflag);
-  if idx < 0 then
-    idx := TDehMainRoutines.mobj_flags2_ex.IndexOf('MF2_EX_' + sflag);
-  if idx >= 0 then
+  if LM then
+    LIdx := TDehMainRoutines.mobj_flags2_ex.IndexOf(LSflag);
+  if LIdx < 0 then
+    LIdx := TDehMainRoutines.mobj_flags2_ex.IndexOf('MF2_EX_' + LSflag);
+  if LIdx >= 0 then
   begin
-    flg := 1 shl idx;
-    result := mo.flags2_ex and flg <> 0;
+    LFlg := 1 shl LIdx;
+    result := AMo.flags2_ex and LFlg <> 0;
     exit;
   end;
 
-  if m then
-    idx := TDehMainRoutines.mobj_flags3_ex.IndexOf(sflag);
-  if idx < 0 then
-    idx := TDehMainRoutines.mobj_flags3_ex.IndexOf('MF3_EX_' + sflag);
-  if idx >= 0 then
+  if LM then
+    LIdx := TDehMainRoutines.mobj_flags3_ex.IndexOf(LSflag);
+  if LIdx < 0 then
+    LIdx := TDehMainRoutines.mobj_flags3_ex.IndexOf('MF3_EX_' + LSflag);
+  if LIdx >= 0 then
   begin
-    flg := 1 shl idx;
-    result := mo.flags3_ex and flg <> 0;
+    LFlg := 1 shl LIdx;
+    result := AMo.flags3_ex and LFlg <> 0;
     exit;
   end;
 
-  if m then
-    idx := TDehMainRoutines.mobj_flags4_ex.IndexOf(sflag);
-  if idx < 0 then
-    idx := TDehMainRoutines.mobj_flags4_ex.IndexOf('MF4_EX_' + sflag);
-  if idx >= 0 then
+  if LM then
+    LIdx := TDehMainRoutines.mobj_flags4_ex.IndexOf(LSflag);
+  if LIdx < 0 then
+    LIdx := TDehMainRoutines.mobj_flags4_ex.IndexOf('MF4_EX_' + LSflag);
+  if LIdx >= 0 then
   begin
-    flg := 1 shl idx;
-    result := mo.flags4_ex and flg <> 0;
+    LFlg := 1 shl LIdx;
+    result := AMo.flags4_ex and LFlg <> 0;
     exit;
   end;
 
-  if m then
-    idx := TDehMainRoutines.mobj_flags5_ex.IndexOf(sflag);
-  if idx < 0 then
-    idx := TDehMainRoutines.mobj_flags5_ex.IndexOf('MF5_EX_' + sflag);
-  if idx >= 0 then
+  if LM then
+    LIdx := TDehMainRoutines.mobj_flags5_ex.IndexOf(LSflag);
+  if LIdx < 0 then
+    LIdx := TDehMainRoutines.mobj_flags5_ex.IndexOf('MF5_EX_' + LSflag);
+  if LIdx >= 0 then
   begin
-    flg := 1 shl idx;
-    result := mo.flags5_ex and flg <> 0;
+    LFlg := 1 shl LIdx;
+    result := AMo.flags5_ex and LFlg <> 0;
     exit;
   end;
 
-  if m then
-    idx := TDehMainRoutines.mobj_flags6_ex.IndexOf(sflag);
-  if idx < 0 then
-    idx := TDehMainRoutines.mobj_flags6_ex.IndexOf('MF6_EX_' + sflag);
-  if idx >= 0 then
+  if LM then
+    LIdx := TDehMainRoutines.mobj_flags6_ex.IndexOf(LSflag);
+  if LIdx < 0 then
+    LIdx := TDehMainRoutines.mobj_flags6_ex.IndexOf('MF6_EX_' + LSflag);
+  if LIdx >= 0 then
   begin
-    flg := 1 shl idx;
-    result := mo.flags6_ex and flg <> 0;
+    LFlg := 1 shl LIdx;
+    result := AMo.flags6_ex and LFlg <> 0;
     exit;
   end;
 
@@ -11188,7 +11188,7 @@ end;
 // P_GetPlayerMeleeRange
 //
 //==============================================================================
-class function TCommonGameDependentActions.P_GetPlayerMeleeRange(const p: Pplayer_t): fixed_t;
+class function TCommonGameDependentActions.P_GetPlayerMeleeRange(const AP: Pplayer_t): fixed_t;
 begin
   if TGameRoutines.G_NeedsCompatibilityMode then
     result :=
@@ -11197,7 +11197,7 @@ begin
 {$ENDIF}
   else
   begin
-    result := p.mo.info.meleerange;
+    result := AP.mo.info.meleerange;
     if result = 0 then
       result :=
 {$IFDEF STRIFE}PLAYERMELEERANGE
@@ -11213,9 +11213,9 @@ end;
 // A_SetMonsterInfight
 //
 //==============================================================================
-class procedure TCommonStateBitActions.A_SetMonsterInfight(actor: Pmobj_t);
+class procedure TCommonStateBitActions.A_SetMonsterInfight(AActor: Pmobj_t);
 begin
-  actor.flags2_ex := actor.flags2_ex or MF2_EX_DONTINFIGHTMONSTERS;
+  AActor.flags2_ex := AActor.flags2_ex or MF2_EX_DONTINFIGHTMONSTERS;
 end;
 
 //==============================================================================
@@ -11223,9 +11223,9 @@ end;
 // A_UnSetMonsterInfight
 //
 //==============================================================================
-class procedure TCommonStateBitActions.A_UnSetMonsterInfight(actor: Pmobj_t);
+class procedure TCommonStateBitActions.A_UnSetMonsterInfight(AActor: Pmobj_t);
 begin
-  actor.flags2_ex := actor.flags2_ex and not MF2_EX_DONTINFIGHTMONSTERS;
+  AActor.flags2_ex := AActor.flags2_ex and not MF2_EX_DONTINFIGHTMONSTERS;
 end;
 
 //==============================================================================
@@ -11233,28 +11233,28 @@ end;
 // P_CheckCustomMeleeRange
 //
 //==============================================================================
-class function TCommonGameDependentActions.P_CheckCustomMeleeRange(actor: Pmobj_t; mrange: integer): boolean;
+class function TCommonGameDependentActions.P_CheckCustomMeleeRange(AActor: Pmobj_t; AMrange: integer): boolean;
 var
-  mo: Pmobj_t;
-  dist: fixed_t;
+  LMo: Pmobj_t;
+  LDist: fixed_t;
 begin
-  mo := actor.target;
-  if mo = nil then
+  LMo := AActor.target;
+  if not Assigned(LMo) then
   begin
     result := false;
     exit;
   end;
 
   // Friendly monsters do not attack each other
-  if TFriendRoutines.P_BothFriends(mo, actor) then
+  if TFriendRoutines.P_BothFriends(LMo, AActor) then
   begin
     result := false;
     exit;
   end;
 
-  dist := TMapUtilRoutines.P_AproxDistance(mo.x - actor.x, mo.y - actor.y);
+  LDist := TMapUtilRoutines.P_AproxDistance(LMo.x - AActor.x, LMo.y - AActor.y);
 
-  if dist >= mrange then
+  if LDist >= AMrange then
   begin
     result := false;
     exit;
@@ -11262,23 +11262,23 @@ begin
 
 {$IFDEF DOOM_OR_STRIFE}
   // JVAL: 20210207 - Added MF3_EX_MELEECHECKZ
-  if actor.flags3_ex and MF3_EX_MELEECHECKZ <> 0 then
+  if AActor.flags3_ex and MF3_EX_MELEECHECKZ <> 0 then
 {$ENDIF}
   begin
-    if mo.z > actor.z + actor.height then
+    if LMo.z > AActor.z + AActor.height then
     begin // Target is higher than the attacker
       result := false;
       exit;
     end;
 
-    if actor.z > mo.z + mo.height then
+    if AActor.z > LMo.z + LMo.height then
     begin // Attacker is higher
       result := false;
       exit;
     end;
   end;
 
-  result := TSightRoutines.P_CheckSight(actor, actor.target);
+  result := TSightRoutines.P_CheckSight(AActor, AActor.target);
 end;
 
 //----------------------------------------------------------------------------
@@ -11292,39 +11292,39 @@ end;
 //----------------------------------------------------------------------------
 //
 //==============================================================================
-class function TCommonMovementActions.P_FaceMobj(source: Pmobj_t; target: Pmobj_t; var delta: angle_t): integer;
+class function TCommonMovementActions.P_FaceMobj(ASource: Pmobj_t; ATarget: Pmobj_t; var ADelta: angle_t): integer;
 var
-  diff: angle_t;
-  angle1: angle_t;
-  angle2: angle_t;
+  LDiff: angle_t;
+  LAngle1: angle_t;
+  LAngle2: angle_t;
 begin
-  angle1 := source.angle;
-  angle2 := TRendererMain.R_PointToAngle2(source.x, source.y, target.x, target.y);
-  if angle2 > angle1 then
+  LAngle1 := ASource.angle;
+  LAngle2 := TRendererMain.R_PointToAngle2(ASource.x, ASource.y, ATarget.x, ATarget.y);
+  if LAngle2 > LAngle1 then
   begin
-    diff := angle2 - angle1;
-    if diff > ANG180 then
+    LDiff := LAngle2 - LAngle1;
+    if LDiff > ANG180 then
     begin
-      delta := ANGLE_MAX - diff;
+      ADelta := ANGLE_MAX - LDiff;
       result := 0;
     end
     else
     begin
-      delta := diff;
+      ADelta := LDiff;
       result := 1;
     end;
   end
   else
   begin
-    diff := angle1 - angle2;
-    if diff > ANG180 then
+    LDiff := LAngle1 - LAngle2;
+    if LDiff > ANG180 then
     begin
-      delta := ANGLE_MAX - diff;
+      ADelta := ANGLE_MAX - LDiff;
       result := 1;
     end
     else
     begin
-      delta := diff;
+      ADelta := LDiff;
       result := 0;
     end;
   end;
@@ -11340,18 +11340,18 @@ end;
 // Adapted from Eternity, so big thanks to Quasar
 //
 //==============================================================================
-class function TCommonSearchActions.P_CheckFov(t1, t2: Pmobj_t; ffov: angle_t): boolean;
+class function TCommonSearchActions.P_CheckFov(AT1, AT2: Pmobj_t; AFfov: angle_t): boolean;
 var
-  angle, minang, maxang: angle_t;
+  LAngle, LMinang, LMaxang: angle_t;
 begin
-  angle := TRendererMain.R_PointToAngle2(t1.x, t1.y, t2.x, t2.y);
-  minang := t1.angle - ffov div 2;
-  maxang := t1.angle + ffov div 2;
+  LAngle := TRendererMain.R_PointToAngle2(AT1.x, AT1.y, AT2.x, AT2.y);
+  LMinang := AT1.angle - AFfov div 2;
+  LMaxang := AT1.angle + AFfov div 2;
 
-  if minang > maxang then
-    result := (angle >= minang) or (angle <= maxang)
+  if LMinang > LMaxang then
+    result := (LAngle >= LMinang) or (LAngle <= LMaxang)
   else
-    result := (angle >= minang) and (angle <= maxang);
+    result := (LAngle >= LMinang) and (LAngle <= LMaxang);
 end;
 
 //==============================================================================
@@ -11360,41 +11360,41 @@ end;
 // [XA] adapted from Hexen -- used by P_RoughTargetSearch
 //
 //==============================================================================
-class function TCommonSearchActionsLocal.RoughBlockCheck(mo: Pmobj_t; index: integer; ffov: angle_t): Pmobj_t;
+class function TCommonSearchActionsLocal.RoughBlockCheck(AMo: Pmobj_t; AIndex: integer; AFfov: angle_t): Pmobj_t;
 var
-  mobj: Pmobj_t;
-  link: Pblocklinkitem_t;
-  i: integer;
+  LMobj: Pmobj_t;
+  LLink: Pblocklinkitem_t;
+  LI: integer;
 begin
-  link := @TSetupBaseRoutines.blocklinks[index];
+  LLink := @TSetupBaseRoutines.blocklinks[AIndex];
 
-  for i := 0 to link.size - 1 do
+  for LI := 0 to LLink.size - 1 do
   begin
-    mobj := link.links[i];
+    LMobj := LLink.links[LI];
 
     // skip non-shootable actors
-    if mobj.flags and MF_COUNTKILL = 0 then
+    if LMobj.flags and MF_COUNTKILL = 0 then
       continue;
 
     // skip the projectile's owner
-    if mobj = mo.target then
+    if LMobj = AMo.target then
       continue;
 
     // skip actors on the same "team", unless infighting or deathmatching
-    if mo.target <> nil then
-      if TFriendRoutines.P_BothFriends(mobj, mo.target) and (mobj <> mo.target.target) then
+    if Assigned(AMo.target) then
+      if TFriendRoutines.P_BothFriends(LMobj, AMo.target) and (LMobj <> AMo.target.target) then
         continue;
 
     // skip actors outside of specified FOV
-    if (ffov > 0) and not TCommonSearchActions.P_CheckFov(mo, mobj, ffov) then
+    if (AFfov > 0) and not TCommonSearchActions.P_CheckFov(AMo, LMobj, AFfov) then
       continue;
 
     // skip actors not in line of sight
-    if not TSightRoutines.P_CheckSight(mo, mobj) then
+    if not TSightRoutines.P_CheckSight(AMo, LMobj) then
       continue;
 
     // all good! return it.
-    result := mobj;
+    result := LMobj;
     exit;
   end;
 
@@ -11410,118 +11410,118 @@ end;
 //    distance is in MAPBLOCKUNITS
 //
 //==============================================================================
-class function TCommonSearchActions.P_RoughTargetSearch(mo: Pmobj_t; ffov: angle_t; distance: integer): Pmobj_t;
+class function TCommonSearchActions.P_RoughTargetSearch(AMo: Pmobj_t; AFfov: angle_t; ADistance: integer): Pmobj_t;
 var
-  blockX: integer;
-  blockY: integer;
-  startX, startY: integer;
-  blockIndex: integer;
-  firstStop: integer;
-  secondStop: integer;
-  thirdStop: integer;
-  finalStop: integer;
-  count: integer;
+  LBlockX: integer;
+  LBlockY: integer;
+  LStartX, LStartY: integer;
+  LBlockIndex: integer;
+  LFirstStop: integer;
+  LSecondStop: integer;
+  LThirdStop: integer;
+  LFinalStop: integer;
+  LCount: integer;
 begin
   if TSetupBaseRoutines.internalblockmapformat then
   begin
-    startX := TEngineMapBlockRoutines.MapBlockIntX(int64(mo.x) - int64(TSetupBaseRoutines.bmaporgx));
-    startY := TEngineMapBlockRoutines.MapBlockIntY(int64(mo.y) - int64(TSetupBaseRoutines.bmaporgy));
+    LStartX := TEngineMapBlockRoutines.MapBlockIntX(int64(AMo.x) - int64(TSetupBaseRoutines.bmaporgx));
+    LStartY := TEngineMapBlockRoutines.MapBlockIntY(int64(AMo.y) - int64(TSetupBaseRoutines.bmaporgy));
   end
   else
   begin
-    startX := TEngineMapBlockRoutines.MapBlockInt(mo.x - TSetupBaseRoutines.bmaporgx);
-    startY := TEngineMapBlockRoutines.MapBlockInt(mo.y - TSetupBaseRoutines.bmaporgy);
+    LStartX := TEngineMapBlockRoutines.MapBlockInt(AMo.x - TSetupBaseRoutines.bmaporgx);
+    LStartY := TEngineMapBlockRoutines.MapBlockInt(AMo.y - TSetupBaseRoutines.bmaporgy);
   end;
 
-  if (startX >= 0) and (startX < TSetupBaseRoutines.bmapwidth) and (startY >= 0) and (startY < TSetupBaseRoutines.bmapheight) then
+  if (LStartX >= 0) and (LStartX < TSetupBaseRoutines.bmapwidth) and (LStartY >= 0) and (LStartY < TSetupBaseRoutines.bmapheight) then
   begin
-    result := TCommonSearchActionsLocal.RoughBlockCheck(mo, startY * TSetupBaseRoutines.bmapwidth + startX, ffov);
-    if result <> nil then
+    result := TCommonSearchActionsLocal.RoughBlockCheck(AMo, LStartY * TSetupBaseRoutines.bmapwidth + LStartX, AFfov);
+    if Assigned(result) then
     begin // found a target right away
       exit;
     end;
   end;
 
-  for count := 1 to distance do
+  for LCount := 1 to ADistance do
   begin
-    blockX := startX - count;
-    blockY := startY - count;
+    LBlockX := LStartX - LCount;
+    LBlockY := LStartY - LCount;
 
-    if blockY < 0 then
-      blockY := 0
-    else if blockY >= TSetupBaseRoutines.bmapheight then
-      blockY := TSetupBaseRoutines.bmapheight - 1;
+    if LBlockY < 0 then
+      LBlockY := 0
+    else if LBlockY >= TSetupBaseRoutines.bmapheight then
+      LBlockY := TSetupBaseRoutines.bmapheight - 1;
 
-    if blockX < 0 then
-      blockX := 0
-    else if blockX >= TSetupBaseRoutines.bmapwidth then
-      blockX := TSetupBaseRoutines.bmapwidth - 1;
+    if LBlockX < 0 then
+      LBlockX := 0
+    else if LBlockX >= TSetupBaseRoutines.bmapwidth then
+      LBlockX := TSetupBaseRoutines.bmapwidth - 1;
 
-    blockIndex := blockY * TSetupBaseRoutines.bmapwidth + blockX;
-    firstStop := startX + count;
-    if firstStop < 0 then
+    LBlockIndex := LBlockY * TSetupBaseRoutines.bmapwidth + LBlockX;
+    LFirstStop := LStartX + LCount;
+    if LFirstStop < 0 then
       continue;
 
-    if firstStop >= TSetupBaseRoutines.bmapwidth then
-      firstStop := TSetupBaseRoutines.bmapwidth - 1;
+    if LFirstStop >= TSetupBaseRoutines.bmapwidth then
+      LFirstStop := TSetupBaseRoutines.bmapwidth - 1;
 
-    secondStop := startY + count;
-    if secondStop < 0 then
+    LSecondStop := LStartY + LCount;
+    if LSecondStop < 0 then
       continue;
 
-    if secondStop >= TSetupBaseRoutines.bmapheight then
-      secondStop := TSetupBaseRoutines.bmapheight - 1;
+    if LSecondStop >= TSetupBaseRoutines.bmapheight then
+      LSecondStop := TSetupBaseRoutines.bmapheight - 1;
 
-    thirdStop := secondStop * TSetupBaseRoutines.bmapwidth + blockX;
-    secondStop := secondStop * TSetupBaseRoutines.bmapwidth + firstStop;
-    firstStop := firstStop + blockY * TSetupBaseRoutines.bmapwidth;
-    finalStop := blockIndex;
+    LThirdStop := LSecondStop * TSetupBaseRoutines.bmapwidth + LBlockX;
+    LSecondStop := LSecondStop * TSetupBaseRoutines.bmapwidth + LFirstStop;
+    LFirstStop := LFirstStop + LBlockY * TSetupBaseRoutines.bmapwidth;
+    LFinalStop := LBlockIndex;
 
     // Trace the first block section (along the top)
-    while blockIndex <= firstStop do
+    while LBlockIndex <= LFirstStop do
     begin
-      result := TCommonSearchActionsLocal.RoughBlockCheck(mo, blockIndex, ffov);
-      if result <> nil then
+      result := TCommonSearchActionsLocal.RoughBlockCheck(AMo, LBlockIndex, AFfov);
+      if Assigned(result) then
       begin
         exit;
       end;
-      inc(blockIndex);
+      inc(LBlockIndex);
     end;
 
     // Trace the second block section (right edge)
-    dec(blockIndex);
-    while blockIndex <= secondStop do
+    dec(LBlockIndex);
+    while LBlockIndex <= LSecondStop do
     begin
-      result := TCommonSearchActionsLocal.RoughBlockCheck(mo, blockIndex, ffov);
-      if result <> nil then
+      result := TCommonSearchActionsLocal.RoughBlockCheck(AMo, LBlockIndex, AFfov);
+      if Assigned(result) then
       begin
         exit;
       end;
-      blockIndex := blockIndex + TSetupBaseRoutines.bmapwidth;
+      LBlockIndex := LBlockIndex + TSetupBaseRoutines.bmapwidth;
     end;
 
     // Trace the third block section (bottom edge)
-    blockIndex := blockIndex - TSetupBaseRoutines.bmapwidth;
-    while blockIndex >= thirdStop do
+    LBlockIndex := LBlockIndex - TSetupBaseRoutines.bmapwidth;
+    while LBlockIndex >= LThirdStop do
     begin
-      result := TCommonSearchActionsLocal.RoughBlockCheck(mo, blockIndex, ffov);
-      if result <> nil then
+      result := TCommonSearchActionsLocal.RoughBlockCheck(AMo, LBlockIndex, AFfov);
+      if Assigned(result) then
       begin
         exit;
       end;
-      dec(blockIndex);
+      dec(LBlockIndex);
     end;
 
     // Trace the final block section (left edge)
-    inc(blockindex);
-    while blockIndex > finalStop do
+    inc(LBlockIndex);
+    while LBlockIndex > LFinalStop do
     begin
-      result := TCommonSearchActionsLocal.RoughBlockCheck(mo, blockIndex, ffov);
-      if result <> nil then
+      result := TCommonSearchActionsLocal.RoughBlockCheck(AMo, LBlockIndex, AFfov);
+      if Assigned(result) then
       begin
         exit;
       end;
-      blockIndex := blockIndex - TSetupBaseRoutines.bmapwidth;
+      LBlockIndex := LBlockIndex - TSetupBaseRoutines.bmapwidth;
     end;
   end;
   result := nil;
@@ -11584,29 +11584,29 @@ const
     Flags2ExFullVolumeSee: MF2_EX_FULLVOLSEE
   );
 
-class procedure TCommonGameDependentActions.P_ResolveMBF21Flags(const m: Pmobjinfo_t);
+class procedure TCommonGameDependentActions.P_ResolveMBF21Flags(const AM: Pmobjinfo_t);
 var
-  words: TMbf21FlagWords;
+  LWords: TMbf21FlagWords;
 begin
-  words.Flags := m.flags;
+  LWords.Flags := AM.flags;
 {$IFDEF HERETIC_OR_HEXEN}
-  words.Flags2 := m.flags2;
+  LWords.Flags2 := AM.flags2;
 {$ELSE}
-  words.Flags2 := 0;
+  LWords.Flags2 := 0;
 {$ENDIF}
-  words.FlagsEx := m.flags_ex;
-  words.Flags2Ex := m.flags2_ex;
-  words.Flags4Ex := m.flags4_ex;
+  LWords.FlagsEx := AM.flags_ex;
+  LWords.Flags2Ex := AM.flags2_ex;
+  LWords.Flags4Ex := AM.flags4_ex;
 
-  TMbf21Flags.Resolve(m.mbf21bits, MBF21_MASKS, words);
+  TMbf21Flags.Resolve(AM.mbf21bits, MBF21_MASKS, LWords);
 
-  m.flags := words.Flags;
+  AM.flags := LWords.Flags;
 {$IFDEF HERETIC_OR_HEXEN}
-  m.flags2 := words.Flags2;
+  AM.flags2 := LWords.Flags2;
 {$ENDIF}
-  m.flags_ex := words.FlagsEx;
-  m.flags2_ex := words.Flags2Ex;
-  m.flags4_ex := words.Flags4Ex;
+  AM.flags_ex := LWords.FlagsEx;
+  AM.flags2_ex := LWords.Flags2Ex;
+  AM.flags4_ex := LWords.Flags4Ex;
 end;
 
 //==============================================================================
@@ -11615,11 +11615,11 @@ end;
 // mbf21: dehacked infighting groups
 //
 //==============================================================================
-class function TCommonFriendActions.P_InfightingImmune(target, source: Pmobj_t): boolean;
+class function TCommonFriendActions.P_InfightingImmune(ATarget, ASource: Pmobj_t): boolean;
 begin
   result :=  // not default behaviour, and same group
-    (target.infighting_group <> IG_DEFAULT) and
-    (target.infighting_group = source.infighting_group);
+    (ATarget.infighting_group <> IG_DEFAULT) and
+    (ATarget.infighting_group = ASource.infighting_group);
 end;
 
 //==============================================================================
@@ -11628,21 +11628,21 @@ end;
 // mbf21: dehacked projectile groups
 //
 //==============================================================================
-class function TCommonFriendActions.P_ProjectileImmune(target, source: Pmobj_t): boolean;
+class function TCommonFriendActions.P_ProjectileImmune(ATarget, ASource: Pmobj_t): boolean;
 begin
   result :=
     ( // PG_GROUPLESS means no immunity, even to own species
-      (target.projectile_group <> PG_GROUPLESS) or
-      (target = source)
+      (ATarget.projectile_group <> PG_GROUPLESS) or
+      (ATarget = ASource)
     ) and
     (
       ( // target type has default behaviour, and things are the same type
-        (target.projectile_group = PG_DEFAULT) and
-        (source._type = target._type)
+        (ATarget.projectile_group = PG_DEFAULT) and
+        (ASource._type = ATarget._type)
       ) or
       ( // target type has special behaviour, and things have the same group
-        (target.projectile_group <> PG_DEFAULT) and
-        (target.projectile_group = source.projectile_group)
+        (ATarget.projectile_group <> PG_DEFAULT) and
+        (ATarget.projectile_group = ASource.projectile_group)
       )
     );
 end;
@@ -11653,11 +11653,11 @@ end;
 // mbf21: dehacked splash groups
 //
 //==============================================================================
-class function TCommonFriendActions.P_SplashImmune(target, spot: Pmobj_t): boolean;
+class function TCommonFriendActions.P_SplashImmune(ATarget, ASpot: Pmobj_t): boolean;
 begin
   result := // not default behaviour and same group
-    (target.splash_group <> SG_DEFAULT) and
-    (target.splash_group = spot.splash_group);
+    (ATarget.splash_group <> SG_DEFAULT) and
+    (ATarget.splash_group = ASpot.splash_group);
 end;
 
 //==============================================================================
@@ -11666,86 +11666,86 @@ end;
 // JVAL: Check arguments for MBF21 codeprs
 //
 //==============================================================================
-class function TCommonStateParamActions.P_CheckStateArgs(state: Pstate_t): boolean;
+class function TCommonStateParamActions.P_CheckStateArgs(AState: Pstate_t): boolean;
 var
-  deh_action: TActionEntry;
-  deh_argcount: integer;
-  i: integer;
-  tmpargs: array[0..MAX_STATE_ARGS - 1] of integer;
-  sargs: string;
+  LDehAction: TActionEntry;
+  LDehArgcount: integer;
+  LI: integer;
+  LTmpargs: array[0..MAX_STATE_ARGS - 1] of integer;
+  LSargs: string;
 begin
-  if state = nil then
+  if not Assigned(AState) then
   begin
     result := false;
     Exit;
   end;
 
-  if state.flags_ex and MF_EX_STATE_ARGS_CHECKED <> 0 then
+  if AState.flags_ex and MF_EX_STATE_ARGS_CHECKED <> 0 then
   begin
-    result := state.flags_ex and MF_EX_STATE_ARGS_ERROR = 0;
+    result := AState.flags_ex and MF_EX_STATE_ARGS_ERROR = 0;
     Exit;
   end;
 
-  state.flags_ex := state.flags_ex or MF_EX_STATE_ARGS_CHECKED;
+  AState.flags_ex := AState.flags_ex or MF_EX_STATE_ARGS_CHECKED;
 
-  if not TDehBaseRoutines.DEH_ActionEntry(state.action, deh_action) then
+  if not TDehBaseRoutines.DEH_ActionEntry(AState.action, LDehAction) then
   begin
-    I_Warning('P_CheckStateArgs(): Unregistered function found in state "%d"'#13#10, [(NativeInt(state) - NativeInt(TInfoRoutines.states)) div SizeOf(state_t)]);
-    state.flags_ex := state.flags_ex or MF_EX_STATE_ARGS_ERROR;
+    I_Warning('P_CheckStateArgs(): Unregistered function found in state "%d"'#13#10, [(NativeInt(AState) - NativeInt(TInfoRoutines.states)) div SizeOf(state_t)]);
+    AState.flags_ex := AState.flags_ex or MF_EX_STATE_ARGS_ERROR;
     result := false;
     exit;
   end;
 
-  deh_argcount := Length(deh_action.DefaultArguments);
+  LDehArgcount := Length(LDehAction.DefaultArguments);
 
-  if state.params <> nil then
+  if Assigned(AState.params) then
   begin
-    if state.params.Count = deh_argcount then
+    if AState.params.Count = LDehArgcount then
     begin
       result := true;
       exit;
     end
-    else if state.argsdefined <> 0 then
+    else if AState.argsdefined <> 0 then
     begin
-      if state.params.Count >= deh_argcount then
+      if AState.params.Count >= LDehArgcount then
       begin
-        I_Warning('P_CheckStateArgs(): Action has %d parameters, i.e. more than %d parameters in state "%d"'#13#10, [state.params.Count, deh_argcount, (NativeInt(state) - NativeInt(TInfoRoutines.states)) div SizeOf(state_t)]);
-        state.flags_ex := state.flags_ex or MF_EX_STATE_ARGS_ERROR;
+        I_Warning('P_CheckStateArgs(): Action has %d parameters, i.e. more than %d parameters in state "%d"'#13#10, [AState.params.Count, LDehArgcount, (NativeInt(AState) - NativeInt(TInfoRoutines.states)) div SizeOf(state_t)]);
+        AState.flags_ex := AState.flags_ex or MF_EX_STATE_ARGS_ERROR;
         result := false;
         exit;
       end
       else
       begin
-        I_Warning('P_CheckStateArgs(): Action has %d parameters, i.e. less than %d parameters in state "%d"'#13#10, [state.params.Count, deh_argcount, (NativeInt(state) - NativeInt(TInfoRoutines.states)) div SizeOf(state_t)]);
-        state.flags_ex := state.flags_ex or MF_EX_STATE_ARGS_ERROR;
+        I_Warning('P_CheckStateArgs(): Action has %d parameters, i.e. less than %d parameters in state "%d"'#13#10, [AState.params.Count, LDehArgcount, (NativeInt(AState) - NativeInt(TInfoRoutines.states)) div SizeOf(state_t)]);
+        AState.flags_ex := AState.flags_ex or MF_EX_STATE_ARGS_ERROR;
         result := true;
         exit;
       end;
     end;
   end;
 
-  if deh_argcount = 0 then
+  if LDehArgcount = 0 then
   begin
     result := true;
     exit;
   end;
 
-  sargs := '';
-  for i := 0 to deh_argcount - 1 do
+  LSargs := '';
+  for LI := 0 to LDehArgcount - 1 do
   begin
-    if state.argsdefined and (1 shl i) <> 0 then
-      tmpargs[i] := state.args[i]
+    if AState.argsdefined and (1 shl LI) <> 0 then
+      LTmpargs[LI] := AState.args[LI]
     else
-      tmpargs[i] := deh_action.DefaultArguments[i];
-    if i = 0 then
-      sargs := TDelphiRoutines.itoa(tmpargs[i])
+      LTmpargs[LI] := LDehAction.DefaultArguments[LI];
+    if LI = 0 then
+      LSargs := TDelphiRoutines.itoa(LTmpargs[LI])
     else
-      sargs := sargs + ', ' + TDelphiRoutines.itoa(tmpargs[i]);
+      LSargs := LSargs + ', ' + TDelphiRoutines.itoa(LTmpargs[LI]);
   end;
 
   // only numbers (the default arguments): the list never asks the evaluator
-  state.params := TCustomParamList.Create(sargs, nil);
-  result := state.params.Count = deh_argcount;
+  AState.params := TCustomParamList.Create(LSargs, nil);
+  result := AState.params.Count = LDehArgcount;
 end;
 
 //==============================================================================
@@ -11762,46 +11762,46 @@ end;
 //   args[7]: Z velocity (fixed point)
 //
 //==============================================================================
-class procedure TCommonSpawnActions.A_SpawnObject(actor: Pmobj_t);
+class procedure TCommonSpawnActions.A_SpawnObject(AActor: Pmobj_t);
 var
-  typ, ofs_x, ofs_y, ofs_z, vel_x, vel_y, vel_z: integer;
-  angle: Int64;
-  an: angle_t;
-  fan, dx, dy: integer;
-  mo: Pmobj_t;
+  LTyp, LOfsX, LOfsY, LOfsZ, LVelX, LVelY, LVelZ: integer;
+  LAngle: Int64;
+  LAn: angle_t;
+  LFan, LDx, LDy: integer;
+  LMo: Pmobj_t;
 begin
-  if not TCommonStateParamActions.P_CheckStateArgs(actor.state) then
+  if not TCommonStateParamActions.P_CheckStateArgs(AActor.state) then
     exit;
 
-  typ := actor.state.params.IntVal[0] - 1;
-  if typ < 0 then
+  LTyp := AActor.state.params.IntVal[0] - 1;
+  if LTyp < 0 then
     Exit;
-  angle := actor.state.params.MBF21FixedVal[1];
-  ofs_x := actor.state.params.MBF21FixedVal[2];
-  ofs_y := actor.state.params.MBF21FixedVal[3];
-  ofs_z := actor.state.params.MBF21FixedVal[4];
-  vel_x := actor.state.params.MBF21FixedVal[5];
-  vel_y := actor.state.params.MBF21FixedVal[6];
-  vel_z := actor.state.params.MBF21FixedVal[7];
+  LAngle := AActor.state.params.MBF21FixedVal[1];
+  LOfsX := AActor.state.params.MBF21FixedVal[2];
+  LOfsY := AActor.state.params.MBF21FixedVal[3];
+  LOfsZ := AActor.state.params.MBF21FixedVal[4];
+  LVelX := AActor.state.params.MBF21FixedVal[5];
+  LVelY := AActor.state.params.MBF21FixedVal[6];
+  LVelZ := AActor.state.params.MBF21FixedVal[7];
 
   // calculate position offsets
-  an := actor.angle + (angle * FRACUNIT) div 360;
-  fan := an shr ANGLETOFINESHIFT;
-  dx := TEngineFixedRoutines.FixedMul(ofs_x, TEngineTableRoutines.finecosine[fan]) - TEngineFixedRoutines.FixedMul(ofs_y, TEngineTableRoutines.finesine[fan]);
-  dy := TEngineFixedRoutines.FixedMul(ofs_x, TEngineTableRoutines.finesine[fan]) + TEngineFixedRoutines.FixedMul(ofs_y, TEngineTableRoutines.finecosine[fan]);
+  LAn := AActor.angle + (LAngle * FRACUNIT) div 360;
+  LFan := LAn shr ANGLETOFINESHIFT;
+  LDx := TEngineFixedRoutines.FixedMul(LOfsX, TEngineTableRoutines.finecosine[LFan]) - TEngineFixedRoutines.FixedMul(LOfsY, TEngineTableRoutines.finesine[LFan]);
+  LDy := TEngineFixedRoutines.FixedMul(LOfsX, TEngineTableRoutines.finesine[LFan]) + TEngineFixedRoutines.FixedMul(LOfsY, TEngineTableRoutines.finecosine[LFan]);
 
   // spawn it, yo
-  mo := TMobjBaseRoutines.P_SpawnMobj(actor.x + dx, actor.y + dy, actor.z + ofs_z, typ);
-  if mo = nil then
+  LMo := TMobjBaseRoutines.P_SpawnMobj(AActor.x + LDx, AActor.y + LDy, AActor.z + LOfsZ, LTyp);
+  if not Assigned(LMo) then
     exit;
 
   // angle dangle
-  mo.angle := an;
+  LMo.angle := LAn;
 
   // set velocity
-  mo.momx := TEngineFixedRoutines.FixedMul(vel_x, TEngineTableRoutines.finecosine[fan]) - TEngineFixedRoutines.FixedMul(vel_y, TEngineTableRoutines.finesine[fan]);
-  mo.momy := TEngineFixedRoutines.FixedMul(vel_x, TEngineTableRoutines.finesine[fan]) + TEngineFixedRoutines.FixedMul(vel_y, TEngineTableRoutines.finecosine[fan]);
-  mo.momz := vel_z;
+  LMo.momx := TEngineFixedRoutines.FixedMul(LVelX, TEngineTableRoutines.finecosine[LFan]) - TEngineFixedRoutines.FixedMul(LVelY, TEngineTableRoutines.finesine[LFan]);
+  LMo.momy := TEngineFixedRoutines.FixedMul(LVelX, TEngineTableRoutines.finesine[LFan]) + TEngineFixedRoutines.FixedMul(LVelY, TEngineTableRoutines.finecosine[LFan]);
+  LMo.momz := LVelZ;
 end;
 
 //==============================================================================
@@ -11815,51 +11815,51 @@ end;
 //   args[4]: Z spawn offset, relative to actor's default projectile fire height
 //
 //==============================================================================
-class procedure TCommonSpawnActions.A_MonsterProjectile(actor: Pmobj_t);
+class procedure TCommonSpawnActions.A_MonsterProjectile(AActor: Pmobj_t);
 var
-  typ, pitch, spawnofs_xy, spawnofs_z: integer;
-  angle: Int64;
-  mo: Pmobj_t;
-  an: angle_t;
+  LTyp, LPitch, LSpawnofsXy, LSpawnofsZ: integer;
+  LAngle: Int64;
+  LMo: Pmobj_t;
+  LAn: angle_t;
 begin
-  if not TCommonStateParamActions.P_CheckStateArgs(actor.state) then
+  if not TCommonStateParamActions.P_CheckStateArgs(AActor.state) then
     exit;
 
-  if actor.target = nil then
+  if not Assigned(AActor.target) then
     exit;
 
-  typ := actor.state.params.IntVal[0] - 1;
-  if typ < 0 then
+  LTyp := AActor.state.params.IntVal[0] - 1;
+  if LTyp < 0 then
     exit;
-  angle := actor.state.params.MBF21FixedVal[1];
-  pitch := actor.state.params.MBF21FixedVal[2];
-  spawnofs_xy := actor.state.params.MBF21FixedVal[3];
-  spawnofs_z := actor.state.params.MBF21FixedVal[4];
+  LAngle := AActor.state.params.MBF21FixedVal[1];
+  LPitch := AActor.state.params.MBF21FixedVal[2];
+  LSpawnofsXy := AActor.state.params.MBF21FixedVal[3];
+  LSpawnofsZ := AActor.state.params.MBF21FixedVal[4];
 
-  TEnemyBaseRoutines.A_FaceTarget(actor);
-  mo := TMobjBaseRoutines.P_SpawnMissile(actor, actor.target, typ);
-  if mo = nil then
+  TEnemyBaseRoutines.A_FaceTarget(AActor);
+  LMo := TMobjBaseRoutines.P_SpawnMissile(AActor, AActor.target, LTyp);
+  if not Assigned(LMo) then
     exit;
 
   // adjust angle
-  mo.angle := mo.angle + (angle * FRACUNIT) div 360;
-  an := mo.angle shr ANGLETOFINESHIFT;
-  mo.momx := TEngineFixedRoutines.FixedMul(mo.info.speed, TEngineTableRoutines.finecosine[an]);
-  mo.momy := TEngineFixedRoutines.FixedMul(mo.info.speed, TEngineTableRoutines.finesine[an]);
+  LMo.angle := LMo.angle + (LAngle * FRACUNIT) div 360;
+  LAn := LMo.angle shr ANGLETOFINESHIFT;
+  LMo.momx := TEngineFixedRoutines.FixedMul(LMo.info.speed, TEngineTableRoutines.finecosine[LAn]);
+  LMo.momy := TEngineFixedRoutines.FixedMul(LMo.info.speed, TEngineTableRoutines.finesine[LAn]);
 
   // adjust pitch (approximated, using Doom's ye olde
   // finetangent table; same method as monster aim)
-  mo.momz := mo.momz + TEngineFixedRoutines.FixedMul(mo.info.speed, TEngineTableRoutines.DegToSlope(pitch));
+  LMo.momz := LMo.momz + TEngineFixedRoutines.FixedMul(LMo.info.speed, TEngineTableRoutines.DegToSlope(LPitch));
 
   // adjust position
-  an := (actor.angle - ANG90) div ANGLETOFINEUNIT;
-  mo.x := mo.x + TEngineFixedRoutines.FixedMul(spawnofs_xy, TEngineTableRoutines.finecosine[an]);
-  mo.y := mo.y + TEngineFixedRoutines.FixedMul(spawnofs_xy, TEngineTableRoutines.finesine[an]);
-  mo.z := mo.z + spawnofs_z;
+  LAn := (AActor.angle - ANG90) div ANGLETOFINEUNIT;
+  LMo.x := LMo.x + TEngineFixedRoutines.FixedMul(LSpawnofsXy, TEngineTableRoutines.finecosine[LAn]);
+  LMo.y := LMo.y + TEngineFixedRoutines.FixedMul(LSpawnofsXy, TEngineTableRoutines.finesine[LAn]);
+  LMo.z := LMo.z + LSpawnofsZ;
 
   // always set the 'tracer' field, so this pointer
   // can be used to fire seeker missiles at will.
-  mo.tracer := actor.target;
+  LMo.tracer := AActor.target;
 end;
 
 //==============================================================================
@@ -11873,35 +11873,35 @@ end;
 //   args[4]: Attack damage modulus (e.g. for 3d5, customize the 5); if not set, defaults to 5
 //
 //==============================================================================
-class procedure TCommonAttackActions.A_MonsterBulletAttack(actor: Pmobj_t);
+class procedure TCommonAttackActions.A_MonsterBulletAttack(AActor: Pmobj_t);
 var
-  hspread, vspread, numbullets, damagebase, damagemod: integer;
-  aimslope, i, damage, angle, slope: integer;
+  LHspread, LVspread, LNumbullets, LDamagebase, LDamagemod: integer;
+  LAimslope, LI, LDamage, LAngle, LSlope: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateArgs(actor.state) then
+  if not TCommonStateParamActions.P_CheckStateArgs(AActor.state) then
     exit;
 
-  if actor.target = nil then
+  if not Assigned(AActor.target) then
     exit;
 
-  hspread := actor.state.params.MBF21FixedVal[0];
-  vspread := actor.state.params.MBF21FixedVal[1];
-  numbullets := actor.state.params.IntVal[2];
-  damagebase := actor.state.params.IntVal[3];
-  damagemod := actor.state.params.IntVal[4];
+  LHspread := AActor.state.params.MBF21FixedVal[0];
+  LVspread := AActor.state.params.MBF21FixedVal[1];
+  LNumbullets := AActor.state.params.IntVal[2];
+  LDamagebase := AActor.state.params.IntVal[3];
+  LDamagemod := AActor.state.params.IntVal[4];
 
-  TEnemyBaseRoutines.A_FaceTarget(actor);
-  TSoundRoutines.S_StartSound(actor, actor.info.attacksound);
+  TEnemyBaseRoutines.A_FaceTarget(AActor);
+  TSoundRoutines.S_StartSound(AActor, AActor.info.attacksound);
 
-  aimslope := TMapBaseRoutines.P_AimLineAttack(actor, actor.angle, MISSILERANGE);
+  LAimslope := TMapBaseRoutines.P_AimLineAttack(AActor, AActor.angle, MISSILERANGE);
 
-  for i := 0 to numbullets - 1 do
+  for LI := 0 to LNumbullets - 1 do
   begin
-    damage := ((TEngineRandomRoutines.N_Random mod damagemod) + 1) * damagebase;
-    angle := actor.angle + TEngineRandomRoutines.P_RandomHitscanAngle(hspread);
-    slope := aimslope + TEngineRandomRoutines.P_RandomHitscanSlope(vspread);
+    LDamage := ((TEngineRandomRoutines.N_Random mod LDamagemod) + 1) * LDamagebase;
+    LAngle := AActor.angle + TEngineRandomRoutines.P_RandomHitscanAngle(LHspread);
+    LSlope := LAimslope + TEngineRandomRoutines.P_RandomHitscanSlope(LVspread);
 
-    TMapBaseRoutines.P_LineAttack(actor, angle, MISSILERANGE, slope, damage);
+    TMapBaseRoutines.P_LineAttack(AActor, LAngle, MISSILERANGE, LSlope, LDamage);
   end;
 end;
 
@@ -11915,50 +11915,50 @@ end;
 //   args[3]: Range (fixed point); if not set, defaults to monster's melee range
 //
 //==============================================================================
-class procedure TCommonAttackActions.A_MonsterMeleeAttack(actor: Pmobj_t);
+class procedure TCommonAttackActions.A_MonsterMeleeAttack(AActor: Pmobj_t);
 var
-  damagebase, damagemod, hitsound, range: integer;
-  damage: integer;
+  LDamagebase, LDamagemod, LHitsound, LRange: integer;
+  LDamage: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateArgs(actor.state) then
+  if not TCommonStateParamActions.P_CheckStateArgs(AActor.state) then
     exit;
 
-  if actor.target = nil then
+  if not Assigned(AActor.target) then
     exit;
 
-  damagebase := actor.state.params.IntVal[0];
-  damagemod := actor.state.params.IntVal[1];
+  LDamagebase := AActor.state.params.IntVal[0];
+  LDamagemod := AActor.state.params.IntVal[1];
 
-  if actor.state.params.IsComputed[2] then
-    hitsound := actor.state.params.IntVal[2]
+  if AActor.state.params.IsComputed[2] then
+    LHitsound := AActor.state.params.IntVal[2]
   else
   begin
-    hitsound := TSoundsRoutines.S_GetSoundNumForName(actor.state.params.StrVal[2]);
-    actor.state.params.IntVal[2] := hitsound;
+    LHitsound := TSoundsRoutines.S_GetSoundNumForName(AActor.state.params.StrVal[2]);
+    AActor.state.params.IntVal[2] := LHitsound;
   end;
 
-  range := actor.state.params.MBF21FixedVal[3];
-  if range < 1024 then
-    range := range * FRACUNIT;
+  LRange := AActor.state.params.MBF21FixedVal[3];
+  if LRange < 1024 then
+    LRange := LRange * FRACUNIT;
 
-  if range <= 0 then
+  if LRange <= 0 then
   begin
-    range := actor.info.meleerange;
-    if range = 0 then
-      range := MELEERANGE;
+    LRange := AActor.info.meleerange;
+    if LRange = 0 then
+      LRange := MELEERANGE;
   end;
 
-  range := range + actor.target.radius - 20 * FRACUNIT;
+  LRange := LRange + AActor.target.radius - 20 * FRACUNIT;
 
-  TEnemyBaseRoutines.A_FaceTarget(actor);
-  if not TCommonGameDependentActions.P_CheckCustomMeleeRange(actor, range) then
+  TEnemyBaseRoutines.A_FaceTarget(AActor);
+  if not TCommonGameDependentActions.P_CheckCustomMeleeRange(AActor, LRange) then
     exit;
 
-  if hitsound > 0 then
-    TSoundRoutines.S_StartSound(actor, hitsound);
+  if LHitsound > 0 then
+    TSoundRoutines.S_StartSound(AActor, LHitsound);
 
-  damage := (TEngineRandomRoutines.N_Random mod damagemod + 1) * damagebase;
-  TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, damage);
+  LDamage := (TEngineRandomRoutines.N_Random mod LDamagemod + 1) * LDamagebase;
+  TInteractionRoutines.P_DamageMobj(AActor.target, AActor, AActor, LDamage);
 end;
 
 //==============================================================================
@@ -11969,15 +11969,15 @@ end;
 //   args[1]: Radius (also int; no real need for fractional precision here)
 //
 //==============================================================================
-class procedure TCommonDamageActions.A_RadiusDamage(actor: Pmobj_t);
+class procedure TCommonDamageActions.A_RadiusDamage(AActor: Pmobj_t);
 begin
-  if not TCommonStateParamActions.P_CheckStateArgs(actor.state) then
+  if not TCommonStateParamActions.P_CheckStateArgs(AActor.state) then
     exit;
 
-  if actor.target = nil then
+  if not Assigned(AActor.target) then
     exit;
 
-  TMapBaseRoutines.P_RadiusAttackEx(actor, actor.target, actor.state.params.IntVal[0], actor.state.params.IntVal[1]);
+  TMapBaseRoutines.P_RadiusAttackEx(AActor, AActor.target, AActor.state.params.IntVal[0], AActor.state.params.IntVal[1]);
 end;
 
 //==============================================================================
@@ -11986,12 +11986,12 @@ end;
 // Alerts nearby monsters (via sound) to the calling actor's target's presence.
 //
 //==============================================================================
-class procedure TCommonSearchActions.A_NoiseAlert(actor: Pmobj_t);
+class procedure TCommonSearchActions.A_NoiseAlert(AActor: Pmobj_t);
 begin
-  if actor.target = nil then
+  if not Assigned(AActor.target) then
     exit;
 
-  TEnemyBaseRoutines.P_NoiseAlert(actor.target, actor);
+  TEnemyBaseRoutines.P_NoiseAlert(AActor.target, AActor);
 end;
 
 //
@@ -12004,46 +12004,46 @@ end;
 // PIT_HealCheck
 //
 //==============================================================================
-class function TCommonDamageActionsLocal.PIT_HealCheck(thing: Pmobj_t): boolean;
+class function TCommonDamageActionsLocal.PIT_HealCheck(AThing: Pmobj_t): boolean;
 var
-  maxdist: integer;
-  check: boolean;
+  LMaxdist: integer;
+  LCheck: boolean;
 begin
-  if thing.flags and MF_CORPSE = 0 then
+  if AThing.flags and MF_CORPSE = 0 then
   begin
     result := true; // not a monster
     exit;
   end;
 
-  if thing.tics <> -1 then
+  if AThing.tics <> -1 then
   begin
     result := true; // not lying still yet
     exit;
   end;
 
-  if thing.info.raisestate = Ord(S_NULL) then
+  if AThing.info.raisestate = Ord(S_NULL) then
   begin
     result := true; // monster doesn't have a raise state
     exit;
   end;
 
-  maxdist := thing.info.radius + TCommonAttackActionsLocal.healtryradius;
+  LMaxdist := AThing.info.radius + TCommonAttackActionsLocal.healtryradius;
 
-  if (abs(thing.x - TCommonAttackActionsLocal.healtryx) > maxdist) or
-     (abs(thing.y - TCommonAttackActionsLocal.healtryy) > maxdist) then
+  if (abs(AThing.x - TCommonAttackActionsLocal.healtryx) > LMaxdist) or
+     (abs(AThing.y - TCommonAttackActionsLocal.healtryy) > LMaxdist) then
   begin
     result := true; // not actually touching
     exit;
   end;
 
-  TCommonAttackActionsLocal.healcorpsehit := thing;
+  TCommonAttackActionsLocal.healcorpsehit := AThing;
   TCommonAttackActionsLocal.healcorpsehit.momx := 0;
   TCommonAttackActionsLocal.healcorpsehit.momy := 0;
   TCommonAttackActionsLocal.healcorpsehit.height := TDelphiRoutines._SHL(TCommonAttackActionsLocal.healcorpsehit.height, 2);
-  check := TMapBaseRoutines.P_CheckPosition(TCommonAttackActionsLocal.healcorpsehit, TCommonAttackActionsLocal.healcorpsehit.x, TCommonAttackActionsLocal.healcorpsehit.y);
+  LCheck := TMapBaseRoutines.P_CheckPosition(TCommonAttackActionsLocal.healcorpsehit, TCommonAttackActionsLocal.healcorpsehit.x, TCommonAttackActionsLocal.healcorpsehit.y);
   TCommonAttackActionsLocal.healcorpsehit.height := TDelphiRoutines._SHR2(TCommonAttackActionsLocal.healcorpsehit.height);
 
-  if not check then
+  if not LCheck then
     result := true    // doesn't fit here
   else
     result := false;  // got one, so stop checking
@@ -12054,75 +12054,75 @@ end;
 // P_HealCorpse
 //
 //==============================================================================
-class function TCommonDamageActions.P_HealCorpse(actor: Pmobj_t; radius: integer; healstate: integer; healsound: integer): boolean;
+class function TCommonDamageActions.P_HealCorpse(AActor: Pmobj_t; ARadius: integer; AHealstate: integer; AHealsound: integer): boolean;
 var
-  xl, xh: integer;
-  yl, yh: integer;
-  bx, by: integer;
-  info: Pmobjinfo_t;
-  temp: Pmobj_t;
+  LXl, LXh: integer;
+  LYl, LYh: integer;
+  LBx, LBy: integer;
+  LInfo: Pmobjinfo_t;
+  LTemp: Pmobj_t;
 begin
-  if actor.movedir <> Ord(DI_NODIR) then
+  if AActor.movedir <> Ord(DI_NODIR) then
   begin
     // check for corpses to raise
-    TCommonAttackActionsLocal.healtryx := actor.x + actor.info.speed * xspeed[actor.movedir];
-    TCommonAttackActionsLocal.healtryy := actor.y + actor.info.speed * yspeed[actor.movedir];
+    TCommonAttackActionsLocal.healtryx := AActor.x + AActor.info.speed * xspeed[AActor.movedir];
+    TCommonAttackActionsLocal.healtryy := AActor.y + AActor.info.speed * yspeed[AActor.movedir];
 
     if TSetupBaseRoutines.internalblockmapformat then
     begin
-      xl := TEngineMapBlockRoutines.MapBlockIntX(int64(TCommonAttackActionsLocal.healtryx) - int64(TSetupBaseRoutines.bmaporgx) - MAXRADIUS * 2);
-      xh := TEngineMapBlockRoutines.MapBlockIntX(int64(TCommonAttackActionsLocal.healtryx) - int64(TSetupBaseRoutines.bmaporgx) + MAXRADIUS * 2);
-      yl := TEngineMapBlockRoutines.MapBlockIntY(int64(TCommonAttackActionsLocal.healtryy) - int64(TSetupBaseRoutines.bmaporgy) - MAXRADIUS * 2);
-      yh := TEngineMapBlockRoutines.MapBlockIntY(int64(TCommonAttackActionsLocal.healtryy) - int64(TSetupBaseRoutines.bmaporgy) + MAXRADIUS * 2);
+      LXl := TEngineMapBlockRoutines.MapBlockIntX(int64(TCommonAttackActionsLocal.healtryx) - int64(TSetupBaseRoutines.bmaporgx) - MAXRADIUS * 2);
+      LXh := TEngineMapBlockRoutines.MapBlockIntX(int64(TCommonAttackActionsLocal.healtryx) - int64(TSetupBaseRoutines.bmaporgx) + MAXRADIUS * 2);
+      LYl := TEngineMapBlockRoutines.MapBlockIntY(int64(TCommonAttackActionsLocal.healtryy) - int64(TSetupBaseRoutines.bmaporgy) - MAXRADIUS * 2);
+      LYh := TEngineMapBlockRoutines.MapBlockIntY(int64(TCommonAttackActionsLocal.healtryy) - int64(TSetupBaseRoutines.bmaporgy) + MAXRADIUS * 2);
     end
     else
     begin
-      xl := TEngineMapBlockRoutines.MapBlockInt(TCommonAttackActionsLocal.healtryx - TSetupBaseRoutines.bmaporgx - MAXRADIUS * 2);
-      xh := TEngineMapBlockRoutines.MapBlockInt(TCommonAttackActionsLocal.healtryx - TSetupBaseRoutines.bmaporgx + MAXRADIUS * 2);
-      yl := TEngineMapBlockRoutines.MapBlockInt(TCommonAttackActionsLocal.healtryy - TSetupBaseRoutines.bmaporgy - MAXRADIUS * 2);
-      yh := TEngineMapBlockRoutines.MapBlockInt(TCommonAttackActionsLocal.healtryy - TSetupBaseRoutines.bmaporgy + MAXRADIUS * 2);
+      LXl := TEngineMapBlockRoutines.MapBlockInt(TCommonAttackActionsLocal.healtryx - TSetupBaseRoutines.bmaporgx - MAXRADIUS * 2);
+      LXh := TEngineMapBlockRoutines.MapBlockInt(TCommonAttackActionsLocal.healtryx - TSetupBaseRoutines.bmaporgx + MAXRADIUS * 2);
+      LYl := TEngineMapBlockRoutines.MapBlockInt(TCommonAttackActionsLocal.healtryy - TSetupBaseRoutines.bmaporgy - MAXRADIUS * 2);
+      LYh := TEngineMapBlockRoutines.MapBlockInt(TCommonAttackActionsLocal.healtryy - TSetupBaseRoutines.bmaporgy + MAXRADIUS * 2);
     end;
 
-    TCommonAttackActionsLocal.healerobj := actor;
-    TCommonAttackActionsLocal.healtryradius := radius;
-    for bx := xl to xh do
+    TCommonAttackActionsLocal.healerobj := AActor;
+    TCommonAttackActionsLocal.healtryradius := ARadius;
+    for LBx := LXl to LXh do
     begin
-      for by := yl to yh do
+      for LBy := LYl to LYh do
       begin
         // Call PIT_HealCheck to check
         // whether object is a corpse
         // that canbe raised.
-        if not TMapUtilRoutines.P_BlockThingsIterator(bx, by, TCommonDamageActionsLocal.PIT_HealCheck) then
+        if not TMapUtilRoutines.P_BlockThingsIterator(LBx, LBy, TCommonDamageActionsLocal.PIT_HealCheck) then
         begin
           // got one!
-          temp := actor.target;
-          actor.target := TCommonAttackActionsLocal.healcorpsehit;
-          TEnemyBaseRoutines.A_FaceTarget(actor);
-          actor.target := temp;
+          LTemp := AActor.target;
+          AActor.target := TCommonAttackActionsLocal.healcorpsehit;
+          TEnemyBaseRoutines.A_FaceTarget(AActor);
+          AActor.target := LTemp;
 
-          TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(healstate));
-          if healsound > 0 then
-            TSoundRoutines.S_StartSound(TCommonAttackActionsLocal.healcorpsehit, healsound);
-          info := TCommonAttackActionsLocal.healcorpsehit.info;
+          TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(AHealstate));
+          if AHealsound > 0 then
+            TSoundRoutines.S_StartSound(TCommonAttackActionsLocal.healcorpsehit, AHealsound);
+          LInfo := TCommonAttackActionsLocal.healcorpsehit.info;
 
-          TMobjBaseRoutines.P_SetMobjState(TCommonAttackActionsLocal.healcorpsehit, statenum_t(info.raisestate));
+          TMobjBaseRoutines.P_SetMobjState(TCommonAttackActionsLocal.healcorpsehit, statenum_t(LInfo.raisestate));
 
           // phares
-          TCommonAttackActionsLocal.healcorpsehit.height := info.height; // fix Ghost bug
-          TCommonAttackActionsLocal.healcorpsehit.radius := info.radius; // fix Ghost bug
-          TCommonAttackActionsLocal.healcorpsehit.flags := info.flags;
-          TCommonAttackActionsLocal.healcorpsehit.flags_ex := info.flags_ex;
-          TCommonAttackActionsLocal.healcorpsehit.flags2_ex := info.flags2_ex;
+          TCommonAttackActionsLocal.healcorpsehit.height := LInfo.height; // fix Ghost bug
+          TCommonAttackActionsLocal.healcorpsehit.radius := LInfo.radius; // fix Ghost bug
+          TCommonAttackActionsLocal.healcorpsehit.flags := LInfo.flags;
+          TCommonAttackActionsLocal.healcorpsehit.flags_ex := LInfo.flags_ex;
+          TCommonAttackActionsLocal.healcorpsehit.flags2_ex := LInfo.flags2_ex;
           // Inherit friend flag
-          if actor.flags2_ex and MF2_EX_FRIEND = 0 then
+          if AActor.flags2_ex and MF2_EX_FRIEND = 0 then
             TCommonAttackActionsLocal.healcorpsehit.flags2_ex := TCommonAttackActionsLocal.healcorpsehit.flags2_ex and not MF2_EX_FRIEND
           else
             TCommonAttackActionsLocal.healcorpsehit.flags2_ex := TCommonAttackActionsLocal.healcorpsehit.flags2_ex or MF2_EX_FRIEND;
-          TCommonAttackActionsLocal.healcorpsehit.flags3_ex := info.flags3_ex;
-          TCommonAttackActionsLocal.healcorpsehit.flags4_ex := info.flags4_ex;
-          TCommonAttackActionsLocal.healcorpsehit.flags5_ex := info.flags5_ex;
-          TCommonAttackActionsLocal.healcorpsehit.flags6_ex := info.flags6_ex;
-          TCommonAttackActionsLocal.healcorpsehit.health := info.spawnhealth;
+          TCommonAttackActionsLocal.healcorpsehit.flags3_ex := LInfo.flags3_ex;
+          TCommonAttackActionsLocal.healcorpsehit.flags4_ex := LInfo.flags4_ex;
+          TCommonAttackActionsLocal.healcorpsehit.flags5_ex := LInfo.flags5_ex;
+          TCommonAttackActionsLocal.healcorpsehit.flags6_ex := LInfo.flags6_ex;
+          TCommonAttackActionsLocal.healcorpsehit.health := LInfo.spawnhealth;
           TCommonAttackActionsLocal.healcorpsehit.target := nil;
           result := true;
           exit;
@@ -12142,31 +12142,31 @@ end;
 //   args[1]: Sound to play when resurrecting a corpse
 //
 //==============================================================================
-class procedure TCommonDamageActions.A_HealChase(actor: Pmobj_t);
+class procedure TCommonDamageActions.A_HealChase(AActor: Pmobj_t);
 var
-  state, sound: integer;
+  LState, LSound: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateArgs(actor.state) then
+  if not TCommonStateParamActions.P_CheckStateArgs(AActor.state) then
     exit;
 
-  if not actor.state.params.IsComputed[0] then
+  if not AActor.state.params.IsComputed[0] then
   begin
-    state := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[0]);
-    actor.state.params.IntVal[0] := state;
+    LState := TStateNamesRoutines.P_GetStateFromName(AActor, AActor.state.params.StrVal[0]);
+    AActor.state.params.IntVal[0] := LState;
   end
   else
-    state := actor.state.params.IntVal[0];
+    LState := AActor.state.params.IntVal[0];
 
-  if actor.state.params.IsComputed[2] then
-    sound := actor.state.params.IntVal[2]
+  if AActor.state.params.IsComputed[2] then
+    LSound := AActor.state.params.IntVal[2]
   else
   begin
-    sound := TSoundsRoutines.S_GetSoundNumForName(actor.state.params.StrVal[1]);
-    actor.state.params.IntVal[1] := sound;
+    LSound := TSoundsRoutines.S_GetSoundNumForName(AActor.state.params.StrVal[1]);
+    AActor.state.params.IntVal[1] := LSound;
   end;
 
-  if not P_HealCorpse(actor, actor.radius, state, sound) then
-    TMonsterBaseActions.A_Chase(actor);
+  if not P_HealCorpse(AActor, AActor.radius, LState, LSound) then
+    TMonsterBaseActions.A_Chase(AActor);
 end;
 
 //==============================================================================
@@ -12174,65 +12174,65 @@ end;
 // P_SeekerMissileEx
 //
 //==============================================================================
-class function TCommonSpawnActions.P_SeekerMissileEx(actor: Pmobj_t; var tracer: Pmobj_t; const thresh, turnMax: angle_t;
-  const centerseek: boolean): boolean;
+class function TCommonSpawnActions.P_SeekerMissileEx(AActor: Pmobj_t; var ATracer: Pmobj_t; const AThresh, ATurnMax: angle_t;
+  const ACenterseek: boolean): boolean;
 var
-  dir: integer;
-  dist: integer;
-  delta: angle_t;
-  angle: angle_t;
-  target: Pmobj_t;
-  speed: fixed_t;
-  h2: fixed_t;
+  LDir: integer;
+  LDist: integer;
+  LDelta: angle_t;
+  LAngle: angle_t;
+  LTarget: Pmobj_t;
+  LSpeed: fixed_t;
+  LH2: fixed_t;
 begin
-  target := tracer;
-  speed := TMapUtilRoutines.P_AproxDistance(actor.momx, actor.momy);
-  if (target = nil) or (speed = 0) then
+  LTarget := ATracer;
+  LSpeed := TMapUtilRoutines.P_AproxDistance(AActor.momx, AActor.momy);
+  if (not Assigned(LTarget)) or (LSpeed = 0) then
   begin
     result := false;
     exit;
   end;
 
-  if target.flags and MF_SHOOTABLE = 0 then
+  if LTarget.flags and MF_SHOOTABLE = 0 then
   begin // Target died
-    tracer := nil;
+    ATracer := nil;
     result := false;
     exit;
   end;
 
-  dir := TCommonMovementActions.P_FaceMobj(actor, target, delta);
-  if delta > thresh then
+  LDir := TCommonMovementActions.P_FaceMobj(AActor, LTarget, LDelta);
+  if LDelta > AThresh then
   begin
-    delta := delta shr 1;
-    if delta > turnMax then
-      delta := turnMax;
+    LDelta := LDelta shr 1;
+    if LDelta > ATurnMax then
+      LDelta := ATurnMax;
   end;
 
-  if dir <> 0 then
+  if LDir <> 0 then
   begin // Turn clockwise
-    actor.angle := actor.angle + delta;
+    AActor.angle := AActor.angle + LDelta;
   end
   else
   begin // Turn counter clockwise
-    actor.angle := actor.angle - delta;
+    AActor.angle := AActor.angle - LDelta;
   end;
 
-  angle := actor.angle shr ANGLETOFINESHIFT;
-  actor.momx := TEngineFixedRoutines.FixedMul(speed, TEngineTableRoutines.finecosine[angle]);
-  actor.momy := TEngineFixedRoutines.FixedMul(speed, TEngineTableRoutines.finesine[angle]);
-  if (actor.z + actor.height < target.z) or
-     (target.z + target.height < actor.z) or
-     centerseek then
+  LAngle := AActor.angle shr ANGLETOFINESHIFT;
+  AActor.momx := TEngineFixedRoutines.FixedMul(LSpeed, TEngineTableRoutines.finecosine[LAngle]);
+  AActor.momy := TEngineFixedRoutines.FixedMul(LSpeed, TEngineTableRoutines.finesine[LAngle]);
+  if (AActor.z + AActor.height < LTarget.z) or
+     (LTarget.z + LTarget.height < AActor.z) or
+     ACenterseek then
   begin // Need to seek vertically
-    dist := TMapUtilRoutines.P_AproxDistance(target.x - actor.x, target.y - actor.y);
-    dist := dist div speed;
-    if dist < 1 then
-      dist := 1;
-    if centerseek then
-      h2 := target.height div 2
+    LDist := TMapUtilRoutines.P_AproxDistance(LTarget.x - AActor.x, LTarget.y - AActor.y);
+    LDist := LDist div LSpeed;
+    if LDist < 1 then
+      LDist := 1;
+    if ACenterseek then
+      LH2 := LTarget.height div 2
     else
-      h2 := 0;
-    actor.momz := ((target.z + h2) - (actor.z + actor.height div 2)) div dist;
+      LH2 := 0;
+    AActor.momz := ((LTarget.z + LH2) - (AActor.z + AActor.height div 2)) div LDist;
   end;
   result := true;
 end;
@@ -12245,17 +12245,17 @@ end;
 //   args[1]: maximum turn angle (degrees, in fixed point)
 //
 //==============================================================================
-class procedure TCommonSearchActions.A_SeekTracer(actor: Pmobj_t);
+class procedure TCommonSearchActions.A_SeekTracer(AActor: Pmobj_t);
 var
-  threshold, maxturnangle: angle_t;
+  LThreshold, LMaxturnangle: angle_t;
 begin
-  if not TCommonStateParamActions.P_CheckStateArgs(actor.state) then
+  if not TCommonStateParamActions.P_CheckStateArgs(AActor.state) then
     exit;
 
-  threshold := TEngineTableRoutines.FixedToAngle(actor.state.params.MBF21FixedVal[0]);
-  maxturnangle := TEngineTableRoutines.FixedToAngle(actor.state.params.MBF21FixedVal[1]);
+  LThreshold := TEngineTableRoutines.FixedToAngle(AActor.state.params.MBF21FixedVal[0]);
+  LMaxturnangle := TEngineTableRoutines.FixedToAngle(AActor.state.params.MBF21FixedVal[1]);
 
-  TCommonSpawnActions.P_SeekerMissileEx(actor, actor.tracer, threshold, maxturnangle, true);
+  TCommonSpawnActions.P_SeekerMissileEx(AActor, AActor.tracer, LThreshold, LMaxturnangle, true);
 end;
 
 //==============================================================================
@@ -12266,21 +12266,21 @@ end;
 //   args[1]: distance to search (map blocks, i.e. 128 units)
 //
 //==============================================================================
-class procedure TCommonSearchActions.A_FindTracer(actor: Pmobj_t);
+class procedure TCommonSearchActions.A_FindTracer(AActor: Pmobj_t);
 var
-  ffov: angle_t;
-  dist: integer;
+  LFfov: angle_t;
+  LDist: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateArgs(actor.state) then
+  if not TCommonStateParamActions.P_CheckStateArgs(AActor.state) then
     exit;
 
-  if actor.tracer <> nil then
+  if Assigned(AActor.tracer) then
     exit;
 
-  ffov := TEngineTableRoutines.FixedToAngle(actor.state.params.MBF21FixedVal[0]);
-  dist := actor.state.params.IntVal[1];
+  LFfov := TEngineTableRoutines.FixedToAngle(AActor.state.params.MBF21FixedVal[0]);
+  LDist := AActor.state.params.IntVal[1];
 
-  actor.tracer := P_RoughTargetSearch(actor, ffov, dist);
+  AActor.tracer := P_RoughTargetSearch(AActor, LFfov, LDist);
 end;
 
 //==============================================================================
@@ -12289,9 +12289,9 @@ end;
 // Clear current tracer (seek target).
 //
 //==============================================================================
-class procedure TCommonSearchActions.A_ClearTracer(actor: Pmobj_t);
+class procedure TCommonSearchActions.A_ClearTracer(AActor: Pmobj_t);
 begin
-  actor.tracer := nil;
+  AActor.tracer := nil;
 end;
 
 //==============================================================================
@@ -12302,26 +12302,26 @@ end;
 //   args[1]: Health threshold
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_JumpIfHealthBelow(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_JumpIfHealthBelow(AActor: Pmobj_t);
 var
-  newstate, health: integer;
+  LNewstate, LHealth: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateArgs(actor.state) then
+  if not TCommonStateParamActions.P_CheckStateArgs(AActor.state) then
     exit;
 
-  health := actor.state.params.IntVal[1];
+  LHealth := AActor.state.params.IntVal[1];
 
-  if actor.health < health then
+  if AActor.health < LHealth then
   begin
-    if not actor.state.params.IsComputed[0] then
+    if not AActor.state.params.IsComputed[0] then
     begin
-      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[0]);
-      actor.state.params.IntVal[0] := newstate;
+      LNewstate := TStateNamesRoutines.P_GetStateFromName(AActor, AActor.state.params.StrVal[0]);
+      AActor.state.params.IntVal[0] := LNewstate;
     end
     else
-      newstate := actor.state.params.IntVal[0];
+      LNewstate := AActor.state.params.IntVal[0];
 
-    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LNewstate));
   end;
 end;
 
@@ -12333,34 +12333,34 @@ end;
 //   args[1]: Field-of-view to check (degrees, in fixed point); if zero, will check in all directions
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_JumpIfTargetInSight(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_JumpIfTargetInSight(AActor: Pmobj_t);
 var
-  newstate: integer;
-  ffov: angle_t;
+  LNewstate: integer;
+  LFfov: angle_t;
 begin
-  if not TCommonStateParamActions.P_CheckStateArgs(actor.state) then
+  if not TCommonStateParamActions.P_CheckStateArgs(AActor.state) then
     exit;
 
-  if actor.target = nil then
+  if not Assigned(AActor.target) then
     exit;
 
-  ffov := TEngineTableRoutines.FixedToAngle(actor.state.params.MBF21FixedVal[1]);
+  LFfov := TEngineTableRoutines.FixedToAngle(AActor.state.params.MBF21FixedVal[1]);
 
   // Check FOV first since it's faster
-  if (ffov > 0) and not TCommonSearchActions.P_CheckFov(actor, actor.target, ffov) then
+  if (LFfov > 0) and not TCommonSearchActions.P_CheckFov(AActor, AActor.target, LFfov) then
     exit;
 
-  if TSightRoutines.P_CheckSight(actor, actor.target) then
+  if TSightRoutines.P_CheckSight(AActor, AActor.target) then
   begin
-    if not actor.state.params.IsComputed[0] then
+    if not AActor.state.params.IsComputed[0] then
     begin
-      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[0]);
-      actor.state.params.IntVal[0] := newstate;
+      LNewstate := TStateNamesRoutines.P_GetStateFromName(AActor, AActor.state.params.StrVal[0]);
+      AActor.state.params.IntVal[0] := LNewstate;
     end
     else
-      newstate := actor.state.params.IntVal[0];
+      LNewstate := AActor.state.params.IntVal[0];
 
-    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LNewstate));
   end;
 end;
 
@@ -12372,30 +12372,30 @@ end;
 //   args[1]: Distance threshold
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_JumpIfTargetCloser(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_JumpIfTargetCloser(AActor: Pmobj_t);
 var
-  newstate: integer;
-  distance: integer;
+  LNewstate: integer;
+  LDistance: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateArgs(actor.state) then
+  if not TCommonStateParamActions.P_CheckStateArgs(AActor.state) then
     exit;
 
-  if actor.target = nil then
+  if not Assigned(AActor.target) then
     exit;
 
-  distance := actor.state.params.MBF21FixedVal[1];
+  LDistance := AActor.state.params.MBF21FixedVal[1];
 
-  if distance > TMapUtilRoutines.P_AproxDistance(actor.x - actor.target.x, actor.y - actor.target.y) then
+  if LDistance > TMapUtilRoutines.P_AproxDistance(AActor.x - AActor.target.x, AActor.y - AActor.target.y) then
   begin
-    if not actor.state.params.IsComputed[0] then
+    if not AActor.state.params.IsComputed[0] then
     begin
-      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[0]);
-      actor.state.params.IntVal[0] := newstate;
+      LNewstate := TStateNamesRoutines.P_GetStateFromName(AActor, AActor.state.params.StrVal[0]);
+      AActor.state.params.IntVal[0] := LNewstate;
     end
     else
-      newstate := actor.state.params.IntVal[0];
+      LNewstate := AActor.state.params.IntVal[0];
 
-    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LNewstate));
   end;
 end;
 
@@ -12407,34 +12407,34 @@ end;
 //   args[1]: Field-of-view to check (degrees, in fixed point); if zero, will check in all directions
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_JumpIfTracerInSight(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_JumpIfTracerInSight(AActor: Pmobj_t);
 var
-  newstate: integer;
-  ffov: angle_t;
+  LNewstate: integer;
+  LFfov: angle_t;
 begin
-  if not TCommonStateParamActions.P_CheckStateArgs(actor.state) then
+  if not TCommonStateParamActions.P_CheckStateArgs(AActor.state) then
     exit;
 
-  if actor.tracer = nil then
+  if not Assigned(AActor.tracer) then
     exit;
 
-  ffov := TEngineTableRoutines.FixedToAngle(actor.state.params.MBF21FixedVal[1]);
+  LFfov := TEngineTableRoutines.FixedToAngle(AActor.state.params.MBF21FixedVal[1]);
 
   // Check FOV first since it's faster
-  if (ffov > 0) and not TCommonSearchActions.P_CheckFov(actor, actor.tracer, ffov) then
+  if (LFfov > 0) and not TCommonSearchActions.P_CheckFov(AActor, AActor.tracer, LFfov) then
     exit;
 
-  if TSightRoutines.P_CheckSight(actor, actor.tracer) then
+  if TSightRoutines.P_CheckSight(AActor, AActor.tracer) then
   begin
-    if not actor.state.params.IsComputed[0] then
+    if not AActor.state.params.IsComputed[0] then
     begin
-      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[0]);
-      actor.state.params.IntVal[0] := newstate;
+      LNewstate := TStateNamesRoutines.P_GetStateFromName(AActor, AActor.state.params.StrVal[0]);
+      AActor.state.params.IntVal[0] := LNewstate;
     end
     else
-      newstate := actor.state.params.IntVal[0];
+      LNewstate := AActor.state.params.IntVal[0];
 
-    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LNewstate));
   end;
 end;
 
@@ -12447,30 +12447,30 @@ end;
 //   args[1]: Distance threshold (fixed point)
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_JumpIfTracerCloserMBF21(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_JumpIfTracerCloserMBF21(AActor: Pmobj_t);
 var
-  newstate: integer;
-  distance: integer;
+  LNewstate: integer;
+  LDistance: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateArgs(actor.state) then
+  if not TCommonStateParamActions.P_CheckStateArgs(AActor.state) then
     exit;
 
-  if actor.tracer = nil then
+  if not Assigned(AActor.tracer) then
     exit;
 
-  distance := actor.state.params.MBF21FixedVal[1];
+  LDistance := AActor.state.params.MBF21FixedVal[1];
 
-  if distance > TMapUtilRoutines.P_AproxDistance(actor.x - actor.tracer.x, actor.y - actor.tracer.y) then
+  if LDistance > TMapUtilRoutines.P_AproxDistance(AActor.x - AActor.tracer.x, AActor.y - AActor.tracer.y) then
   begin
-    if not actor.state.params.IsComputed[0] then
+    if not AActor.state.params.IsComputed[0] then
     begin
-      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[0]);
-      actor.state.params.IntVal[0] := newstate;
+      LNewstate := TStateNamesRoutines.P_GetStateFromName(AActor, AActor.state.params.StrVal[0]);
+      AActor.state.params.IntVal[0] := LNewstate;
     end
     else
-      newstate := actor.state.params.IntVal[0];
+      LNewstate := AActor.state.params.IntVal[0];
 
-    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LNewstate));
   end;
 end;
 
@@ -12539,156 +12539,156 @@ const
 // P_SetMBF21Flags
 //
 //==============================================================================
-class procedure TCommonGameDependentActionsLocal.P_SetMBF21Flags(const m: Pmobj_t; const bits, mbf21bits: integer);
+class procedure TCommonGameDependentActionsLocal.P_SetMBF21Flags(const AM: Pmobj_t; const ABits, AMbf21bits: integer);
 var
-  istransparent: boolean;
-  isfriend: boolean;
-  isbouncy: boolean;
-  istouchy: boolean;
-  flags: integer;
+  LIstransparent: boolean;
+  LIsfriend: boolean;
+  LIsbouncy: boolean;
+  LIstouchy: boolean;
+  LFlags: integer;
 begin
-  istransparent := bits < 0;
-  isfriend := bits and (1 shl 30) <> 0;
-  isbouncy := bits and (1 shl 29) <> 0;
-  istouchy := bits and (1 shl 28) <> 0;
+  LIstransparent := ABits < 0;
+  LIsfriend := ABits and (1 shl 30) <> 0;
+  LIsbouncy := ABits and (1 shl 29) <> 0;
+  LIstouchy := ABits and (1 shl 28) <> 0;
 
-  flags := bits and MF_MBF21_ENGINE_MASK;
+  LFlags := ABits and MF_MBF21_ENGINE_MASK;
 
-  m.flags := m.flags or flags;
+  AM.flags := AM.flags or LFlags;
 
 {$IFDEF HEXEN}
-  if flags and MF_MBF21_DROPPED <> 0 then
-    m.flags2 := m.flags2 or MF2_DROPPED;
+  if LFlags and MF_MBF21_DROPPED <> 0 then
+    AM.flags2 := AM.flags2 or MF2_DROPPED;
 {$ENDIF}
 
 {$IFDEF STRIFE}
-  if flags and MF_MBF21_SLIDE <> 0 then
-    m.flags3_ex := m.flags3_ex or MF3_EX_SLIDE;
+  if LFlags and MF_MBF21_SLIDE <> 0 then
+    AM.flags3_ex := AM.flags3_ex or MF3_EX_SLIDE;
 {$ENDIF}
 
-  if istransparent then
-    m.flags_ex := m.flags_ex or MF_EX_TRANSPARENT;
-  if isfriend then
-    m.flags2_ex := m.flags2_ex or MF2_EX_FRIEND;
-  if isbouncy then
-    m.flags3_ex := m.flags3_ex or MF3_EX_BOUNCE;
+  if LIstransparent then
+    AM.flags_ex := AM.flags_ex or MF_EX_TRANSPARENT;
+  if LIsfriend then
+    AM.flags2_ex := AM.flags2_ex or MF2_EX_FRIEND;
+  if LIsbouncy then
+    AM.flags3_ex := AM.flags3_ex or MF3_EX_BOUNCE;
 
-  if mbf21bits and MF_MBF21_LOGRAV <> 0 then
+  if AMbf21bits and MF_MBF21_LOGRAV <> 0 then
   begin
-    m.flags := m.flags and not MF_NOGRAVITY;
+    AM.flags := AM.flags and not MF_NOGRAVITY;
 {$IFDEF HERETIC_OR_HEXEN}
-    m.flags2 := m.flags2 or MF2_LOGRAV;
+    AM.flags2 := AM.flags2 or MF2_LOGRAV;
 {$ENDIF}
-    m.flags_ex := m.flags_ex or MF_EX_LOWGRAVITY;
-    m.flags2_ex := m.flags2_ex and not MF2_EX_MEDIUMGRAVITY;
+    AM.flags_ex := AM.flags_ex or MF_EX_LOWGRAVITY;
+    AM.flags2_ex := AM.flags2_ex and not MF2_EX_MEDIUMGRAVITY;
   end;
 
-  if mbf21bits and MF_MBF21_SHORTMRANGE <> 0 then
+  if AMbf21bits and MF_MBF21_SHORTMRANGE <> 0 then
   begin
-    m.flags4_ex := m.flags4_ex or MF4_EX_SHORTMRANGE;
+    AM.flags4_ex := AM.flags4_ex or MF4_EX_SHORTMRANGE;
   end;
 
-  if mbf21bits and MF_MBF21_DMGIGNORED <> 0 then
+  if AMbf21bits and MF_MBF21_DMGIGNORED <> 0 then
   begin
-    m.flags4_ex := m.flags4_ex or MF4_EX_DMGIGNORED;
+    AM.flags4_ex := AM.flags4_ex or MF4_EX_DMGIGNORED;
   end;
 
-  if mbf21bits and MF_MBF21_NORADIUSDMG <> 0 then
+  if AMbf21bits and MF_MBF21_NORADIUSDMG <> 0 then
   begin
-    m.flags_ex := m.flags_ex or MF_EX_NORADIUSDMG;
+    AM.flags_ex := AM.flags_ex or MF_EX_NORADIUSDMG;
   end;
 
-  if mbf21bits and MF_MBF21_FORCERADIUSDMG <> 0 then
+  if AMbf21bits and MF_MBF21_FORCERADIUSDMG <> 0 then
   begin
-    m.flags4_ex := m.flags4_ex or MF4_EX_FORCERADIUSDMG;
+    AM.flags4_ex := AM.flags4_ex or MF4_EX_FORCERADIUSDMG;
   end;
 
-  if mbf21bits and MF_MBF21_HIGHERMPROB <> 0 then
+  if AMbf21bits and MF_MBF21_HIGHERMPROB <> 0 then
   begin
-    m.flags4_ex := m.flags4_ex or MF4_EX_HIGHERMPROB;
+    AM.flags4_ex := AM.flags4_ex or MF4_EX_HIGHERMPROB;
   end;
 
-  if mbf21bits and MF_MBF21_RANGEHALF <> 0 then
+  if AMbf21bits and MF_MBF21_RANGEHALF <> 0 then
   begin
-    m.flags4_ex := m.flags4_ex or MF4_EX_RANGEHALF;
+    AM.flags4_ex := AM.flags4_ex or MF4_EX_RANGEHALF;
   end;
 
-  if mbf21bits and MF_MBF21_NOTHRESHOLD <> 0 then
+  if AMbf21bits and MF_MBF21_NOTHRESHOLD <> 0 then
   begin
-    m.flags4_ex := m.flags4_ex or MF4_EX_NOTHRESHOLD;
+    AM.flags4_ex := AM.flags4_ex or MF4_EX_NOTHRESHOLD;
   end;
 
-  if mbf21bits and MF_MBF21_LONGMELEE <> 0 then
+  if AMbf21bits and MF_MBF21_LONGMELEE <> 0 then
   begin
-    m.flags4_ex := m.flags4_ex or MF4_EX_LONGMELEERANGE;
+    AM.flags4_ex := AM.flags4_ex or MF4_EX_LONGMELEERANGE;
   end;
 
-  if mbf21bits and MF_MBF21_BOSS <> 0 then
-  begin
-{$IFDEF HERETIC_OR_HEXEN}
-    m.flags2 := m.flags2 or MF2_BOSS;
-{$ENDIF}
-    m.flags_ex := m.flags_ex or MF_EX_BOSS;
-  end;
-
-  if mbf21bits and MF_MBF21_MAP07BOSS1 <> 0 then
-  begin
-    m.flags4_ex := m.flags4_ex or MF4_EX_MAP07BOSS1;
-  end;
-
-  if mbf21bits and MF_MBF21_MAP07BOSS2 <> 0 then
-  begin
-    m.flags4_ex := m.flags4_ex or MF4_EX_MAP07BOSS2;
-  end;
-
-  if mbf21bits and MF_MBF21_E1M8BOSS <> 0 then
-  begin
-{$IFDEF DOOM}
-    m.flags4_ex := m.flags4_ex or MF4_EX_E1M8BOSS;
-{$ENDIF}
-  end;
-
-  if mbf21bits and MF_MBF21_E2M8BOSS <> 0 then
-  begin
-{$IFDEF DOOM}
-    m.flags4_ex := m.flags4_ex or MF4_EX_E2M8BOSS;
-{$ENDIF}
-  end;
-
-  if mbf21bits and MF_MBF21_E3M8BOSS <> 0 then
-  begin
-{$IFDEF DOOM}
-    m.flags4_ex := m.flags4_ex or MF4_EX_E3M8BOSS;
-{$ENDIF}
-  end;
-
-  if mbf21bits and MF_MBF21_E4M6BOSS <> 0 then
-  begin
-{$IFDEF DOOM}
-    m.flags4_ex := m.flags4_ex or MF4_EX_E4M6BOSS;
-{$ENDIF}
-  end;
-
-  if mbf21bits and MF_MBF21_E4M8BOSS <> 0 then
-  begin
-{$IFDEF DOOM}
-    m.flags4_ex := m.flags4_ex or MF4_EX_E4M8BOSS;
-{$ENDIF}
-  end;
-
-  if mbf21bits and MF_MBF21_RIP <> 0 then
+  if AMbf21bits and MF_MBF21_BOSS <> 0 then
   begin
 {$IFDEF HERETIC_OR_HEXEN}
-    m.flags2 := m.flags2 or MF2_RIP;
+    AM.flags2 := AM.flags2 or MF2_BOSS;
+{$ENDIF}
+    AM.flags_ex := AM.flags_ex or MF_EX_BOSS;
+  end;
+
+  if AMbf21bits and MF_MBF21_MAP07BOSS1 <> 0 then
+  begin
+    AM.flags4_ex := AM.flags4_ex or MF4_EX_MAP07BOSS1;
+  end;
+
+  if AMbf21bits and MF_MBF21_MAP07BOSS2 <> 0 then
+  begin
+    AM.flags4_ex := AM.flags4_ex or MF4_EX_MAP07BOSS2;
+  end;
+
+  if AMbf21bits and MF_MBF21_E1M8BOSS <> 0 then
+  begin
+{$IFDEF DOOM}
+    AM.flags4_ex := AM.flags4_ex or MF4_EX_E1M8BOSS;
+{$ENDIF}
+  end;
+
+  if AMbf21bits and MF_MBF21_E2M8BOSS <> 0 then
+  begin
+{$IFDEF DOOM}
+    AM.flags4_ex := AM.flags4_ex or MF4_EX_E2M8BOSS;
+{$ENDIF}
+  end;
+
+  if AMbf21bits and MF_MBF21_E3M8BOSS <> 0 then
+  begin
+{$IFDEF DOOM}
+    AM.flags4_ex := AM.flags4_ex or MF4_EX_E3M8BOSS;
+{$ENDIF}
+  end;
+
+  if AMbf21bits and MF_MBF21_E4M6BOSS <> 0 then
+  begin
+{$IFDEF DOOM}
+    AM.flags4_ex := AM.flags4_ex or MF4_EX_E4M6BOSS;
+{$ENDIF}
+  end;
+
+  if AMbf21bits and MF_MBF21_E4M8BOSS <> 0 then
+  begin
+{$IFDEF DOOM}
+    AM.flags4_ex := AM.flags4_ex or MF4_EX_E4M8BOSS;
+{$ENDIF}
+  end;
+
+  if AMbf21bits and MF_MBF21_RIP <> 0 then
+  begin
+{$IFDEF HERETIC_OR_HEXEN}
+    AM.flags2 := AM.flags2 or MF2_RIP;
 {$ELSE}
-    m.flags4_ex := m.flags4_ex or MF4_EX_RIP;
+    AM.flags4_ex := AM.flags4_ex or MF4_EX_RIP;
 {$ENDIF}
   end;
 
-  if mbf21bits and MF_MBF21_FULLVOLSOUNDS <> 0 then
+  if AMbf21bits and MF_MBF21_FULLVOLSOUNDS <> 0 then
   begin
-    m.flags2_ex := m.flags2_ex or MF2_EX_FULLVOLDEATH;
-    m.flags2_ex := m.flags2_ex or MF2_EX_FULLVOLSEE;
+    AM.flags2_ex := AM.flags2_ex or MF2_EX_FULLVOLDEATH;
+    AM.flags2_ex := AM.flags2_ex or MF2_EX_FULLVOLSEE;
   end;
 end;
 
@@ -12697,156 +12697,156 @@ end;
 // P_UnSetMBF21Flags
 //
 //==============================================================================
-class procedure TCommonGameDependentActionsLocal.P_UnSetMBF21Flags(const m: Pmobj_t; const bits, mbf21bits: integer);
+class procedure TCommonGameDependentActionsLocal.P_UnSetMBF21Flags(const AM: Pmobj_t; const ABits, AMbf21bits: integer);
 var
-  istransparent: boolean;
-  isfriend: boolean;
-  isbouncy: boolean;
-  istouchy: boolean;
-  flags: integer;
+  LIstransparent: boolean;
+  LIsfriend: boolean;
+  LIsbouncy: boolean;
+  LIstouchy: boolean;
+  LFlags: integer;
 begin
-  istransparent := bits < 0;
-  isfriend := bits and (1 shl 30) <> 0;
-  isbouncy := bits and (1 shl 29) <> 0;
-  istouchy := bits and (1 shl 28) <> 0;
+  LIstransparent := ABits < 0;
+  LIsfriend := ABits and (1 shl 30) <> 0;
+  LIsbouncy := ABits and (1 shl 29) <> 0;
+  LIstouchy := ABits and (1 shl 28) <> 0;
 
-  flags := bits and MF_MBF21_ENGINE_MASK;
+  LFlags := ABits and MF_MBF21_ENGINE_MASK;
 
-  m.flags := m.flags and not flags;
+  AM.flags := AM.flags and not LFlags;
 
 {$IFDEF HEXEN}
-  if flags and MF_MBF21_DROPPED <> 0 then
-    m.flags2 := m.flags2 and not MF2_DROPPED;
+  if LFlags and MF_MBF21_DROPPED <> 0 then
+    AM.flags2 := AM.flags2 and not MF2_DROPPED;
 {$ENDIF}
 
 {$IFDEF STRIFE}
-  if flags and MF_MBF21_PICKUP <> 0 then
-    m.flags3_ex := m.flags3_ex and not MF3_EX_SLIDE;
+  if LFlags and MF_MBF21_PICKUP <> 0 then
+    AM.flags3_ex := AM.flags3_ex and not MF3_EX_SLIDE;
 {$ENDIF}
 
-  if istransparent then
-    m.flags_ex := m.flags_ex and not MF_EX_TRANSPARENT;
-  if isfriend then
-    m.flags2_ex := m.flags2_ex and not MF2_EX_FRIEND;
-  if isbouncy then
-    m.flags3_ex := m.flags3_ex and not MF3_EX_BOUNCE;
+  if LIstransparent then
+    AM.flags_ex := AM.flags_ex and not MF_EX_TRANSPARENT;
+  if LIsfriend then
+    AM.flags2_ex := AM.flags2_ex and not MF2_EX_FRIEND;
+  if LIsbouncy then
+    AM.flags3_ex := AM.flags3_ex and not MF3_EX_BOUNCE;
 
-  if mbf21bits and MF_MBF21_LOGRAV <> 0 then
+  if AMbf21bits and MF_MBF21_LOGRAV <> 0 then
   begin
-    m.flags := m.flags and not MF_NOGRAVITY;
+    AM.flags := AM.flags and not MF_NOGRAVITY;
 {$IFDEF HERETIC_OR_HEXEN}
-    m.flags2 := m.flags2 and not MF2_LOGRAV;
+    AM.flags2 := AM.flags2 and not MF2_LOGRAV;
 {$ENDIF}
-    m.flags_ex := m.flags_ex and not MF_EX_LOWGRAVITY;
-    m.flags2_ex := m.flags2_ex and not MF2_EX_MEDIUMGRAVITY;
+    AM.flags_ex := AM.flags_ex and not MF_EX_LOWGRAVITY;
+    AM.flags2_ex := AM.flags2_ex and not MF2_EX_MEDIUMGRAVITY;
   end;
 
-  if mbf21bits and MF_MBF21_SHORTMRANGE <> 0 then
+  if AMbf21bits and MF_MBF21_SHORTMRANGE <> 0 then
   begin
-    m.flags4_ex := m.flags4_ex and not MF4_EX_SHORTMRANGE;
+    AM.flags4_ex := AM.flags4_ex and not MF4_EX_SHORTMRANGE;
   end;
 
-  if mbf21bits and MF_MBF21_DMGIGNORED <> 0 then
+  if AMbf21bits and MF_MBF21_DMGIGNORED <> 0 then
   begin
-    m.flags4_ex := m.flags4_ex and not MF4_EX_DMGIGNORED;
+    AM.flags4_ex := AM.flags4_ex and not MF4_EX_DMGIGNORED;
   end;
 
-  if mbf21bits and MF_MBF21_NORADIUSDMG <> 0 then
+  if AMbf21bits and MF_MBF21_NORADIUSDMG <> 0 then
   begin
-    m.flags_ex := m.flags_ex and not MF_EX_NORADIUSDMG;
+    AM.flags_ex := AM.flags_ex and not MF_EX_NORADIUSDMG;
   end;
 
-  if mbf21bits and MF_MBF21_FORCERADIUSDMG <> 0 then
+  if AMbf21bits and MF_MBF21_FORCERADIUSDMG <> 0 then
   begin
-    m.flags4_ex := m.flags4_ex and not MF4_EX_FORCERADIUSDMG;
+    AM.flags4_ex := AM.flags4_ex and not MF4_EX_FORCERADIUSDMG;
   end;
 
-  if mbf21bits and MF_MBF21_HIGHERMPROB <> 0 then
+  if AMbf21bits and MF_MBF21_HIGHERMPROB <> 0 then
   begin
-    m.flags4_ex := m.flags4_ex and not MF4_EX_HIGHERMPROB;
+    AM.flags4_ex := AM.flags4_ex and not MF4_EX_HIGHERMPROB;
   end;
 
-  if mbf21bits and MF_MBF21_RANGEHALF <> 0 then
+  if AMbf21bits and MF_MBF21_RANGEHALF <> 0 then
   begin
-    m.flags4_ex := m.flags4_ex and not MF4_EX_RANGEHALF;
+    AM.flags4_ex := AM.flags4_ex and not MF4_EX_RANGEHALF;
   end;
 
-  if mbf21bits and MF_MBF21_NOTHRESHOLD <> 0 then
+  if AMbf21bits and MF_MBF21_NOTHRESHOLD <> 0 then
   begin
-    m.flags4_ex := m.flags4_ex and not MF4_EX_NOTHRESHOLD;
+    AM.flags4_ex := AM.flags4_ex and not MF4_EX_NOTHRESHOLD;
   end;
 
-  if mbf21bits and MF_MBF21_LONGMELEE <> 0 then
+  if AMbf21bits and MF_MBF21_LONGMELEE <> 0 then
   begin
-    m.flags4_ex := m.flags4_ex and not MF4_EX_LONGMELEERANGE;
+    AM.flags4_ex := AM.flags4_ex and not MF4_EX_LONGMELEERANGE;
   end;
 
-  if mbf21bits and MF_MBF21_BOSS <> 0 then
-  begin
-{$IFDEF HERETIC_OR_HEXEN}
-    m.flags2 := m.flags2 and not MF2_BOSS;
-{$ENDIF}
-    m.flags_ex := m.flags_ex and not MF_EX_BOSS;
-  end;
-
-  if mbf21bits and MF_MBF21_MAP07BOSS1 <> 0 then
-  begin
-    m.flags4_ex := m.flags4_ex and not MF4_EX_MAP07BOSS1;
-  end;
-
-  if mbf21bits and MF_MBF21_MAP07BOSS2 <> 0 then
-  begin
-    m.flags4_ex := m.flags4_ex and not MF4_EX_MAP07BOSS2;
-  end;
-
-  if mbf21bits and MF_MBF21_E1M8BOSS <> 0 then
-  begin
-{$IFDEF DOOM}
-    m.flags4_ex := m.flags4_ex and not MF4_EX_E1M8BOSS;
-{$ENDIF}
-  end;
-
-  if mbf21bits and MF_MBF21_E2M8BOSS <> 0 then
-  begin
-{$IFDEF DOOM}
-    m.flags4_ex := m.flags4_ex and not MF4_EX_E2M8BOSS;
-{$ENDIF}
-  end;
-
-  if mbf21bits and MF_MBF21_E3M8BOSS <> 0 then
-  begin
-{$IFDEF DOOM}
-    m.flags4_ex := m.flags4_ex and not MF4_EX_E3M8BOSS;
-{$ENDIF}
-  end;
-
-  if mbf21bits and MF_MBF21_E4M6BOSS <> 0 then
-  begin
-{$IFDEF DOOM}
-    m.flags4_ex := m.flags4_ex and not MF4_EX_E4M6BOSS;
-{$ENDIF}
-  end;
-
-  if mbf21bits and MF_MBF21_E4M8BOSS <> 0 then
-  begin
-{$IFDEF DOOM}
-    m.flags4_ex := m.flags4_ex and not MF4_EX_E4M8BOSS;
-{$ENDIF}
-  end;
-
-  if mbf21bits and MF_MBF21_RIP <> 0 then
+  if AMbf21bits and MF_MBF21_BOSS <> 0 then
   begin
 {$IFDEF HERETIC_OR_HEXEN}
-    m.flags2 := m.flags2 and not MF2_RIP;
+    AM.flags2 := AM.flags2 and not MF2_BOSS;
+{$ENDIF}
+    AM.flags_ex := AM.flags_ex and not MF_EX_BOSS;
+  end;
+
+  if AMbf21bits and MF_MBF21_MAP07BOSS1 <> 0 then
+  begin
+    AM.flags4_ex := AM.flags4_ex and not MF4_EX_MAP07BOSS1;
+  end;
+
+  if AMbf21bits and MF_MBF21_MAP07BOSS2 <> 0 then
+  begin
+    AM.flags4_ex := AM.flags4_ex and not MF4_EX_MAP07BOSS2;
+  end;
+
+  if AMbf21bits and MF_MBF21_E1M8BOSS <> 0 then
+  begin
+{$IFDEF DOOM}
+    AM.flags4_ex := AM.flags4_ex and not MF4_EX_E1M8BOSS;
+{$ENDIF}
+  end;
+
+  if AMbf21bits and MF_MBF21_E2M8BOSS <> 0 then
+  begin
+{$IFDEF DOOM}
+    AM.flags4_ex := AM.flags4_ex and not MF4_EX_E2M8BOSS;
+{$ENDIF}
+  end;
+
+  if AMbf21bits and MF_MBF21_E3M8BOSS <> 0 then
+  begin
+{$IFDEF DOOM}
+    AM.flags4_ex := AM.flags4_ex and not MF4_EX_E3M8BOSS;
+{$ENDIF}
+  end;
+
+  if AMbf21bits and MF_MBF21_E4M6BOSS <> 0 then
+  begin
+{$IFDEF DOOM}
+    AM.flags4_ex := AM.flags4_ex and not MF4_EX_E4M6BOSS;
+{$ENDIF}
+  end;
+
+  if AMbf21bits and MF_MBF21_E4M8BOSS <> 0 then
+  begin
+{$IFDEF DOOM}
+    AM.flags4_ex := AM.flags4_ex and not MF4_EX_E4M8BOSS;
+{$ENDIF}
+  end;
+
+  if AMbf21bits and MF_MBF21_RIP <> 0 then
+  begin
+{$IFDEF HERETIC_OR_HEXEN}
+    AM.flags2 := AM.flags2 and not MF2_RIP;
 {$ELSE}
-    m.flags4_ex := m.flags4_ex and not MF4_EX_RIP;
+    AM.flags4_ex := AM.flags4_ex and not MF4_EX_RIP;
 {$ENDIF}
   end;
 
-  if mbf21bits and MF_MBF21_FULLVOLSOUNDS <> 0 then
+  if AMbf21bits and MF_MBF21_FULLVOLSOUNDS <> 0 then
   begin
-    m.flags2_ex := m.flags2_ex and not MF2_EX_FULLVOLDEATH;
-    m.flags2_ex := m.flags2_ex and not MF2_EX_FULLVOLSEE;
+    AM.flags2_ex := AM.flags2_ex and not MF2_EX_FULLVOLDEATH;
+    AM.flags2_ex := AM.flags2_ex and not MF2_EX_FULLVOLSEE;
   end;
 end;
 
@@ -12855,226 +12855,226 @@ end;
 // P_CheckMBF21Flags
 //
 //==============================================================================
-class function TCommonGameDependentActionsLocal.P_CheckMBF21Flags(const m: Pmobj_t; const bits, mbf21bits: integer): boolean;
+class function TCommonGameDependentActionsLocal.P_CheckMBF21Flags(const AM: Pmobj_t; const ABits, AMbf21bits: integer): boolean;
 var
-  istransparent: boolean;
-  isfriend: boolean;
-  isbouncy: boolean;
-  istouchy: boolean;
-  flags: integer;
+  LIstransparent: boolean;
+  LIsfriend: boolean;
+  LIsbouncy: boolean;
+  LIstouchy: boolean;
+  LFlags: integer;
 begin
-  istransparent := bits < 0;
-  isfriend := bits and (1 shl 30) <> 0;
-  isbouncy := bits and (1 shl 29) <> 0;
-  istouchy := bits and (1 shl 28) <> 0;
+  LIstransparent := ABits < 0;
+  LIsfriend := ABits and (1 shl 30) <> 0;
+  LIsbouncy := ABits and (1 shl 29) <> 0;
+  LIstouchy := ABits and (1 shl 28) <> 0;
 
-  flags := bits and MF_MBF21_ENGINE_MASK;
+  LFlags := ABits and MF_MBF21_ENGINE_MASK;
 
-  result := (m.flags and flags = flags);
+  result := (AM.flags and LFlags = LFlags);
   if not result then
     exit;
 
 {$IFDEF HEXEN}
-  if flags and MF_MBF21_DROPPED <> 0 then
+  if LFlags and MF_MBF21_DROPPED <> 0 then
   begin
-    result := m.flags2 and MF2_DROPPED <> 0;
+    result := AM.flags2 and MF2_DROPPED <> 0;
     if not result then
       exit;
   end;
 {$ENDIF}
 
 {$IFDEF STRIFE}
-  if flags and MF_MBF21_SLIDE <> 0 then
+  if LFlags and MF_MBF21_SLIDE <> 0 then
   begin
-    result := m.flags3_ex and MF3_EX_SLIDE <> 0;
+    result := AM.flags3_ex and MF3_EX_SLIDE <> 0;
     if not result then
       exit;
   end;
 
-  if flags and MF_MBF21_PICKUP <> 0 then
+  if LFlags and MF_MBF21_PICKUP <> 0 then
   begin
-    result := m.player <> nil;
+    result := Assigned(AM.player);
     if not result then
       exit;
   end;
 {$ENDIF}
 
-  if istransparent then
+  if LIstransparent then
   begin
-    result := m.flags_ex and MF_EX_TRANSPARENT <> 0;
+    result := AM.flags_ex and MF_EX_TRANSPARENT <> 0;
     if not result then
       exit;
   end;
 
-  if isfriend then
+  if LIsfriend then
   begin
-    result := m.flags2_ex and MF2_EX_FRIEND <> 0;
+    result := AM.flags2_ex and MF2_EX_FRIEND <> 0;
     if not result then
       exit;
   end;
 
-  if isbouncy then
+  if LIsbouncy then
   begin
-    result := m.flags3_ex and MF3_EX_BOUNCE = MF3_EX_BOUNCE;
+    result := AM.flags3_ex and MF3_EX_BOUNCE = MF3_EX_BOUNCE;
     if not result then
       exit;
   end;
 
-  if mbf21bits and MF_MBF21_LOGRAV <> 0 then
+  if AMbf21bits and MF_MBF21_LOGRAV <> 0 then
   begin
     result :=
-      (m.flags and MF_NOGRAVITY = 0) and
+      (AM.flags and MF_NOGRAVITY = 0) and
 {$IFDEF HERETIC_OR_HEXEN}
-      (m.flags2 and MF2_LOGRAV <> 0) and
+      (AM.flags2 and MF2_LOGRAV <> 0) and
 {$ENDIF}
-      (m.flags_ex and MF_EX_LOWGRAVITY <> 0) and
-      (m.flags2_ex and MF2_EX_MEDIUMGRAVITY = 0);
+      (AM.flags_ex and MF_EX_LOWGRAVITY <> 0) and
+      (AM.flags2_ex and MF2_EX_MEDIUMGRAVITY = 0);
     if not result then
       exit;
   end;
 
-  if mbf21bits and MF_MBF21_SHORTMRANGE <> 0 then
+  if AMbf21bits and MF_MBF21_SHORTMRANGE <> 0 then
   begin
-    result := m.flags4_ex and MF4_EX_SHORTMRANGE <> 0;
+    result := AM.flags4_ex and MF4_EX_SHORTMRANGE <> 0;
     if not result then
       exit;
   end;
 
-  if mbf21bits and MF_MBF21_DMGIGNORED <> 0 then
+  if AMbf21bits and MF_MBF21_DMGIGNORED <> 0 then
   begin
-    result := m.flags4_ex and MF4_EX_DMGIGNORED <> 0;
+    result := AM.flags4_ex and MF4_EX_DMGIGNORED <> 0;
     if not result then
       exit;
   end;
 
-  if mbf21bits and MF_MBF21_NORADIUSDMG <> 0 then
+  if AMbf21bits and MF_MBF21_NORADIUSDMG <> 0 then
   begin
-    result := m.flags_ex and MF_EX_NORADIUSDMG <> 0;
+    result := AM.flags_ex and MF_EX_NORADIUSDMG <> 0;
     if not result then
       exit;
   end;
 
-  if mbf21bits and MF_MBF21_FORCERADIUSDMG <> 0 then
+  if AMbf21bits and MF_MBF21_FORCERADIUSDMG <> 0 then
   begin
-    result := m.flags4_ex and MF4_EX_FORCERADIUSDMG <> 0;
+    result := AM.flags4_ex and MF4_EX_FORCERADIUSDMG <> 0;
     if not result then
       exit;
   end;
 
-  if mbf21bits and MF_MBF21_HIGHERMPROB <> 0 then
+  if AMbf21bits and MF_MBF21_HIGHERMPROB <> 0 then
   begin
-    result := m.flags4_ex and MF4_EX_HIGHERMPROB <> 0;
+    result := AM.flags4_ex and MF4_EX_HIGHERMPROB <> 0;
     if not result then
       exit;
   end;
 
-  if mbf21bits and MF_MBF21_RANGEHALF <> 0 then
+  if AMbf21bits and MF_MBF21_RANGEHALF <> 0 then
   begin
-    result := m.flags4_ex and MF4_EX_RANGEHALF <> 0;
+    result := AM.flags4_ex and MF4_EX_RANGEHALF <> 0;
     if not result then
       exit;
   end;
 
-  if mbf21bits and MF_MBF21_NOTHRESHOLD <> 0 then
+  if AMbf21bits and MF_MBF21_NOTHRESHOLD <> 0 then
   begin
-    result := m.flags4_ex and MF4_EX_NOTHRESHOLD <> 0;
+    result := AM.flags4_ex and MF4_EX_NOTHRESHOLD <> 0;
     if not result then
       exit;
   end;
 
-  if mbf21bits and MF_MBF21_LONGMELEE <> 0 then
+  if AMbf21bits and MF_MBF21_LONGMELEE <> 0 then
   begin
-    result := m.flags4_ex and MF4_EX_LONGMELEERANGE <> 0;
+    result := AM.flags4_ex and MF4_EX_LONGMELEERANGE <> 0;
     if not result then
       exit;
   end;
 
-  if mbf21bits and MF_MBF21_BOSS <> 0 then
+  if AMbf21bits and MF_MBF21_BOSS <> 0 then
   begin
     result :=
 {$IFDEF HERETIC_OR_HEXEN}
-      (m.flags2 and MF2_BOSS <> 0) and
+      (AM.flags2 and MF2_BOSS <> 0) and
 {$ENDIF}
-      (m.flags_ex and MF_EX_BOSS <> 0);
+      (AM.flags_ex and MF_EX_BOSS <> 0);
     if not result then
       exit;
   end;
 
-  if mbf21bits and MF_MBF21_MAP07BOSS1 <> 0 then
+  if AMbf21bits and MF_MBF21_MAP07BOSS1 <> 0 then
   begin
-    result := m.flags4_ex and MF4_EX_MAP07BOSS1 <> 0;
+    result := AM.flags4_ex and MF4_EX_MAP07BOSS1 <> 0;
     if not result then
       exit;
   end;
 
-  if mbf21bits and MF_MBF21_MAP07BOSS2 <> 0 then
+  if AMbf21bits and MF_MBF21_MAP07BOSS2 <> 0 then
   begin
-    result := m.flags4_ex and MF4_EX_MAP07BOSS2 <> 0;
+    result := AM.flags4_ex and MF4_EX_MAP07BOSS2 <> 0;
     if not result then
       exit;
   end;
 
-  if mbf21bits and MF_MBF21_E1M8BOSS <> 0 then
+  if AMbf21bits and MF_MBF21_E1M8BOSS <> 0 then
   begin
 {$IFDEF DOOM}
-    result := m.flags4_ex and MF4_EX_E1M8BOSS <> 0;
+    result := AM.flags4_ex and MF4_EX_E1M8BOSS <> 0;
     if not result then
       exit;
 {$ENDIF}
   end;
 
-  if mbf21bits and MF_MBF21_E2M8BOSS <> 0 then
+  if AMbf21bits and MF_MBF21_E2M8BOSS <> 0 then
   begin
 {$IFDEF DOOM}
-    result := m.flags4_ex and MF4_EX_E2M8BOSS <> 0;
+    result := AM.flags4_ex and MF4_EX_E2M8BOSS <> 0;
     if not result then
       exit;
 {$ENDIF}
   end;
 
-  if mbf21bits and MF_MBF21_E3M8BOSS <> 0 then
+  if AMbf21bits and MF_MBF21_E3M8BOSS <> 0 then
   begin
 {$IFDEF DOOM}
-    result := m.flags4_ex and MF4_EX_E3M8BOSS <> 0;
+    result := AM.flags4_ex and MF4_EX_E3M8BOSS <> 0;
     if not result then
       exit;
 {$ENDIF}
   end;
 
-  if mbf21bits and MF_MBF21_E4M6BOSS <> 0 then
+  if AMbf21bits and MF_MBF21_E4M6BOSS <> 0 then
   begin
 {$IFDEF DOOM}
-    result := m.flags4_ex and MF4_EX_E4M6BOSS <> 0;
+    result := AM.flags4_ex and MF4_EX_E4M6BOSS <> 0;
     if not result then
       exit;
 {$ENDIF}
   end;
 
-  if mbf21bits and MF_MBF21_E4M8BOSS <> 0 then
+  if AMbf21bits and MF_MBF21_E4M8BOSS <> 0 then
   begin
 {$IFDEF DOOM}
-    result := m.flags4_ex and MF4_EX_E4M8BOSS <> 0;
+    result := AM.flags4_ex and MF4_EX_E4M8BOSS <> 0;
     if not result then
       exit;
 {$ENDIF}
   end;
 
-  if mbf21bits and MF_MBF21_RIP <> 0 then
+  if AMbf21bits and MF_MBF21_RIP <> 0 then
   begin
 {$IFDEF HERETIC_OR_HEXEN}
-    result := m.flags2 and MF2_RIP <> 0;
+    result := AM.flags2 and MF2_RIP <> 0;
 {$ELSE}
-    result := m.flags4_ex and MF4_EX_RIP <> 0;
+    result := AM.flags4_ex and MF4_EX_RIP <> 0;
 {$ENDIF}
     if not result then
       exit;
   end;
 
-  if mbf21bits and MF_MBF21_FULLVOLSOUNDS <> 0 then
+  if AMbf21bits and MF_MBF21_FULLVOLSOUNDS <> 0 then
   begin
     result :=
-      (m.flags2_ex and MF2_EX_FULLVOLDEATH <> 0) and
-      (m.flags2_ex and MF2_EX_FULLVOLSEE <> 0);
+      (AM.flags2_ex and MF2_EX_FULLVOLDEATH <> 0) and
+      (AM.flags2_ex and MF2_EX_FULLVOLSEE <> 0);
   end;
 end;
 
@@ -13087,28 +13087,28 @@ end;
 //   args[2]: MBF21 Flag(s) to check
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_JumpIfFlagsSet(actor: Pmobj_t);
+class procedure TCommonJumpActions.A_JumpIfFlagsSet(AActor: Pmobj_t);
 var
-  newstate: integer;
-  bits, mbf21bits: integer;
+  LNewstate: integer;
+  LBits, LMbf21bits: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateArgs(actor.state) then
+  if not TCommonStateParamActions.P_CheckStateArgs(AActor.state) then
     exit;
 
-  bits := actor.state.params.IntVal[1];
-  mbf21bits := actor.state.params.IntVal[2];
+  LBits := AActor.state.params.IntVal[1];
+  LMbf21bits := AActor.state.params.IntVal[2];
 
-  if TCommonGameDependentActionsLocal.P_CheckMBF21Flags(actor, bits, mbf21bits) then
+  if TCommonGameDependentActionsLocal.P_CheckMBF21Flags(AActor, LBits, LMbf21bits) then
   begin
-    if not actor.state.params.IsComputed[0] then
+    if not AActor.state.params.IsComputed[0] then
     begin
-      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[0]);
-      actor.state.params.IntVal[0] := newstate;
+      LNewstate := TStateNamesRoutines.P_GetStateFromName(AActor, AActor.state.params.StrVal[0]);
+      AActor.state.params.IntVal[0] := LNewstate;
     end
     else
-      newstate := actor.state.params.IntVal[0];
+      LNewstate := AActor.state.params.IntVal[0];
 
-    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LNewstate));
   end;
 end;
 
@@ -13120,17 +13120,17 @@ end;
 //   args[1]: MBF21 Flag(s) to add
 //
 //==============================================================================
-class procedure TCommonFlagActions.A_AddFlags(actor: Pmobj_t);
+class procedure TCommonFlagActions.A_AddFlags(AActor: Pmobj_t);
 var
-  bits, mbf21bits: integer;
+  LBits, LMbf21bits: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateArgs(actor.state) then
+  if not TCommonStateParamActions.P_CheckStateArgs(AActor.state) then
     exit;
 
-  bits := actor.state.params.IntVal[0];
-  mbf21bits := actor.state.params.IntVal[1];
+  LBits := AActor.state.params.IntVal[0];
+  LMbf21bits := AActor.state.params.IntVal[1];
 
-  TCommonGameDependentActionsLocal.P_SetMBF21Flags(actor, bits, mbf21bits);
+  TCommonGameDependentActionsLocal.P_SetMBF21Flags(AActor, LBits, LMbf21bits);
 end;
 
 //==============================================================================
@@ -13141,17 +13141,17 @@ end;
 //   args[1]: MBF21 Flag(s) to remove
 //
 //==============================================================================
-class procedure TCommonFlagActions.A_RemoveFlags(actor: Pmobj_t);
+class procedure TCommonFlagActions.A_RemoveFlags(AActor: Pmobj_t);
 var
-  bits, mbf21bits: integer;
+  LBits, LMbf21bits: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateArgs(actor.state) then
+  if not TCommonStateParamActions.P_CheckStateArgs(AActor.state) then
     exit;
 
-  bits := actor.state.params.IntVal[0];
-  mbf21bits := actor.state.params.IntVal[1];
+  LBits := AActor.state.params.IntVal[0];
+  LMbf21bits := AActor.state.params.IntVal[1];
 
-  TCommonGameDependentActionsLocal.P_UnSetMBF21Flags(actor, bits, mbf21bits);
+  TCommonGameDependentActionsLocal.P_UnSetMBF21Flags(AActor, LBits, LMbf21bits);
 end;
 
 //==============================================================================
@@ -13165,52 +13165,52 @@ end;
 //   args[4]: Z spawn offset, relative to player's default projectile fire height
 //
 //==============================================================================
-class procedure TCommonSpawnActions.A_WeaponProjectile(player: Pplayer_t; psp: Ppspdef_t);
+class procedure TCommonSpawnActions.A_WeaponProjectile(APlayer: Pplayer_t; APsp: Ppspdef_t);
 var
-  typ, angle, pitch, spawnofs_xy, spawnofs_z: integer;
-  mo: Pmobj_t;
-  an: integer;
+  LTyp, LAngle, LPitch, LSpawnofsXy, LSpawnofsZ: integer;
+  LMo: Pmobj_t;
+  LAn: integer;
 begin
-  if psp = nil then
+  if not Assigned(APsp) then
     exit;
 
-  if not TCommonStateParamActions.P_CheckStateArgs(psp.state) then
+  if not TCommonStateParamActions.P_CheckStateArgs(APsp.state) then
     exit;
 
-  if psp.state.params.IntVal[0] = 0 then
+  if APsp.state.params.IntVal[0] = 0 then
     exit;
 
-  typ := psp.state.params.IntVal[0] - 1;
-  angle := psp.state.params.MBF21FixedVal[1];
-  pitch := psp.state.params.MBF21FixedVal[2];
-  spawnofs_xy := psp.state.params.MBF21FixedVal[3];
-  spawnofs_z := psp.state.params.MBF21FixedVal[4];
+  LTyp := APsp.state.params.IntVal[0] - 1;
+  LAngle := APsp.state.params.MBF21FixedVal[1];
+  LPitch := APsp.state.params.MBF21FixedVal[2];
+  LSpawnofsXy := APsp.state.params.MBF21FixedVal[3];
+  LSpawnofsZ := APsp.state.params.MBF21FixedVal[4];
 
-  mo := TMobjBaseRoutines.P_SpawnPlayerMissile(player.mo, typ);
-  if mo = nil then
+  LMo := TMobjBaseRoutines.P_SpawnPlayerMissile(APlayer.mo, LTyp);
+  if not Assigned(LMo) then
     exit;
 
   // adjust angle
-  if angle <> 0 then
-    mo.angle := mo.angle + Round(angle / 360 * FRACUNIT);
-  an := mo.angle div ANGLETOFINEUNIT;
-  mo.momx := TEngineFixedRoutines.FixedMul(mo.info.speed, TEngineTableRoutines.finecosine[an]);
-  mo.momy := TEngineFixedRoutines.FixedMul(mo.info.speed, TEngineTableRoutines.finesine[an]);
+  if LAngle <> 0 then
+    LMo.angle := LMo.angle + Round(LAngle / 360 * FRACUNIT);
+  LAn := LMo.angle div ANGLETOFINEUNIT;
+  LMo.momx := TEngineFixedRoutines.FixedMul(LMo.info.speed, TEngineTableRoutines.finecosine[LAn]);
+  LMo.momy := TEngineFixedRoutines.FixedMul(LMo.info.speed, TEngineTableRoutines.finesine[LAn]);
 
   // adjust pitch (approximated, using Doom's ye olde
   // finetangent table; same method as autoaim)
-  mo.momz := mo.momz + TEngineFixedRoutines.FixedMul(mo.info.speed, TEngineTableRoutines.DegToSlope(pitch));
+  LMo.momz := LMo.momz + TEngineFixedRoutines.FixedMul(LMo.info.speed, TEngineTableRoutines.DegToSlope(LPitch));
 
   // adjust position
-  an := (player.mo.angle - ANG90) div ANGLETOFINEUNIT;
-  mo.x := mo.x + TEngineFixedRoutines.FixedMul(spawnofs_xy, TEngineTableRoutines.finecosine[an]);
-  mo.y := mo.y + TEngineFixedRoutines.FixedMul(spawnofs_xy, TEngineTableRoutines.finesine[an]);
-  mo.z := mo.z + spawnofs_z;
+  LAn := (APlayer.mo.angle - ANG90) div ANGLETOFINEUNIT;
+  LMo.x := LMo.x + TEngineFixedRoutines.FixedMul(LSpawnofsXy, TEngineTableRoutines.finecosine[LAn]);
+  LMo.y := LMo.y + TEngineFixedRoutines.FixedMul(LSpawnofsXy, TEngineTableRoutines.finesine[LAn]);
+  LMo.z := LMo.z + LSpawnofsZ;
 
   // set tracer to the player's autoaim target,
   // so player seeker missiles prioritizing the
   // baddie the player is actually aiming at. ;)
-  mo.tracer := TMapAim.LineTarget;
+  LMo.tracer := TMapAim.LineTarget;
 end;
 
 //==============================================================================
@@ -13224,32 +13224,32 @@ end;
 //   args[4]: Attack damage modulus (e.g. for 5d3, customize the 3); if not set, defaults to 3
 //
 //==============================================================================
-class procedure TCommonAttackActions.A_WeaponBulletAttack(player: Pplayer_t; psp: Ppspdef_t);
+class procedure TCommonAttackActions.A_WeaponBulletAttack(APlayer: Pplayer_t; APsp: Ppspdef_t);
 var
-  hspread, vspread, numbullets, damagebase, damagemod: integer;
-  i, damage, angle, slope: integer;
+  LHspread, LVspread, LNumbullets, LDamagebase, LDamagemod: integer;
+  LI, LDamage, LAngle, LSlope: integer;
 begin
-  if psp = nil then
+  if not Assigned(APsp) then
     exit;
 
-  if not TCommonStateParamActions.P_CheckStateArgs(psp.state) then
+  if not TCommonStateParamActions.P_CheckStateArgs(APsp.state) then
     exit;
 
-  hspread := psp.state.params.MBF21FixedVal[0];
-  vspread := psp.state.params.MBF21FixedVal[1];
-  numbullets := psp.state.params.IntVal[2];
-  damagebase := psp.state.params.IntVal[3];
-  damagemod := psp.state.params.IntVal[4];
+  LHspread := APsp.state.params.MBF21FixedVal[0];
+  LVspread := APsp.state.params.MBF21FixedVal[1];
+  LNumbullets := APsp.state.params.IntVal[2];
+  LDamagebase := APsp.state.params.IntVal[3];
+  LDamagemod := APsp.state.params.IntVal[4];
 
-  P_BulletSlope(player.mo);
+  P_BulletSlope(APlayer.mo);
 
-  for i := 0 to numbullets - 1 do
+  for LI := 0 to LNumbullets - 1 do
   begin
-    damage := (TEngineRandomRoutines.N_Random mod damagemod + 1) * damagebase;
-    angle := player.mo.angle + TEngineRandomRoutines.P_RandomHitscanAngle(hspread);
-    slope := TCommonAttackActions.bulletslope + TEngineRandomRoutines.P_RandomHitscanSlope(vspread);
+    LDamage := (TEngineRandomRoutines.N_Random mod LDamagemod + 1) * LDamagebase;
+    LAngle := APlayer.mo.angle + TEngineRandomRoutines.P_RandomHitscanAngle(LHspread);
+    LSlope := TCommonAttackActions.bulletslope + TEngineRandomRoutines.P_RandomHitscanSlope(LVspread);
 
-    TMapBaseRoutines.P_LineAttack(player.mo, angle, MISSILERANGE, slope, damage);
+    TMapBaseRoutines.P_LineAttack(APlayer.mo, LAngle, MISSILERANGE, LSlope, LDamage);
   end;
 end;
 
@@ -13264,71 +13264,71 @@ end;
 //   args[4]: Range (fixed point); if not set, defaults to player mobj's melee range
 //
 //==============================================================================
-class procedure TCommonGameDependentActions.A_WeaponMeleeAttack(player: Pplayer_t; psp: Ppspdef_t);
+class procedure TCommonGameDependentActions.A_WeaponMeleeAttack(APlayer: Pplayer_t; APsp: Ppspdef_t);
 var
-  damagebase, damagemod, zerkfactor, hitsound, range: integer;
-  angle: angle_t;
-  t, slope, damage: integer;
+  LDamagebase, LDamagemod, LZerkfactor, LHitsound, LRange: integer;
+  LAngle: angle_t;
+  LT, LSlope, LDamage: integer;
 begin
-  if psp = nil then
+  if not Assigned(APsp) then
     exit;
 
-  if not TCommonStateParamActions.P_CheckStateArgs(psp.state) then
+  if not TCommonStateParamActions.P_CheckStateArgs(APsp.state) then
     exit;
 
-  damagebase := psp.state.params.IntVal[0];
-  damagemod := psp.state.params.IntVal[1];
-  zerkfactor := psp.state.params.IntVal[2];
-  range := psp.state.params.MBF21FixedVal[4];
+  LDamagebase := APsp.state.params.IntVal[0];
+  LDamagemod := APsp.state.params.IntVal[1];
+  LZerkfactor := APsp.state.params.IntVal[2];
+  LRange := APsp.state.params.MBF21FixedVal[4];
 
-  if range = 0 then
+  if LRange = 0 then
   begin
-    range := player.mo.info.meleerange;
-    if range = 0 then
-      range := MELEERANGE;
+    LRange := APlayer.mo.info.meleerange;
+    if LRange = 0 then
+      LRange := MELEERANGE;
   end;
 
-  damage := (TEngineRandomRoutines.N_Random mod damagemod + 1) * damagebase;
+  LDamage := (TEngineRandomRoutines.N_Random mod LDamagemod + 1) * LDamagebase;
 {$IFDEF DOOM_OR_STRIFE}
-  if player.powers[Ord(pw_strength)] > 0 then
+  if APlayer.powers[Ord(pw_strength)] > 0 then
 {$ENDIF}
 {$IFDEF HERETIC}
-  if player.powers[Ord(pw_weaponlevel2)] > 0 then
+  if APlayer.powers[Ord(pw_weaponlevel2)] > 0 then
 {$ENDIF}
-    damage := (damage * zerkfactor) * FRACUNIT;
+    LDamage := (LDamage * LZerkfactor) * FRACUNIT;
 
   // slight randomization; weird vanillaism here. :P
-  angle := player.mo.angle;
+  LAngle := APlayer.mo.angle;
 
-  t := TEngineRandomRoutines.N_Random;
-  angle := angle + TDelphiRoutines._SHL((t - TEngineRandomRoutines.N_Random), 18);
+  LT := TEngineRandomRoutines.N_Random;
+  LAngle := LAngle + TDelphiRoutines._SHL((LT - TEngineRandomRoutines.N_Random), 18);
 
   // make autoaim prefer enemies
-  slope := TMapBaseRoutines.P_AimLineAttack(player.mo, angle, range, MF2_EX_FRIEND);
-  if TMapAim.LineTarget = nil then
-    slope := TMapBaseRoutines.P_AimLineAttack(player.mo, angle, range);
+  LSlope := TMapBaseRoutines.P_AimLineAttack(APlayer.mo, LAngle, LRange, MF2_EX_FRIEND);
+  if not Assigned(TMapAim.LineTarget) then
+    LSlope := TMapBaseRoutines.P_AimLineAttack(APlayer.mo, LAngle, LRange);
 
   // attack, dammit!
-  TMapBaseRoutines.P_LineAttack(player.mo, angle, range, slope, damage);
+  TMapBaseRoutines.P_LineAttack(APlayer.mo, LAngle, LRange, LSlope, LDamage);
 
   // missed? ah, welp.
-  if TMapAim.LineTarget = nil then
+  if not Assigned(TMapAim.LineTarget) then
     exit;
 
   // un-missed!
-  if psp.state.params.IsComputed[3] then
-    hitsound := psp.state.params.IntVal[3]
+  if APsp.state.params.IsComputed[3] then
+    LHitsound := APsp.state.params.IntVal[3]
   else
   begin
-    hitsound := TSoundsRoutines.S_GetSoundNumForName(psp.state.params.StrVal[3]);
-    psp.state.params.IntVal[3] := hitsound;
+    LHitsound := TSoundsRoutines.S_GetSoundNumForName(APsp.state.params.StrVal[3]);
+    APsp.state.params.IntVal[3] := LHitsound;
   end;
 
-  if hitsound > 0 then
-    TSoundRoutines.S_StartSound(player.mo, hitsound);
+  if LHitsound > 0 then
+    TSoundRoutines.S_StartSound(APlayer.mo, LHitsound);
 
   // turn to face target
-  player.mo.angle := TRendererMain.R_PointToAngle2(player.mo.x, player.mo.y, TMapAim.LineTarget.x, TMapAim.LineTarget.y);
+  APlayer.mo.angle := TRendererMain.R_PointToAngle2(APlayer.mo.x, APlayer.mo.y, TMapAim.LineTarget.x, TMapAim.LineTarget.y);
 end;
 
 //==============================================================================
@@ -13339,32 +13339,32 @@ end;
 //   args[1]: If 1, play sound at full volume (may be useful in DM?)
 //
 //==============================================================================
-class procedure TCommonSoundActions.A_WeaponSound(player: Pplayer_t; psp: Ppspdef_t);
+class procedure TCommonSoundActions.A_WeaponSound(APlayer: Pplayer_t; APsp: Ppspdef_t);
 var
-  sndid: integer;
-  fullsound: boolean;
+  LSndid: integer;
+  LFullsound: boolean;
 begin
-  if psp = nil then
+  if not Assigned(APsp) then
     exit;
 
-  if not TCommonStateParamActions.P_CheckStateArgs(psp.state) then
+  if not TCommonStateParamActions.P_CheckStateArgs(APsp.state) then
     exit;
 
-  if psp.state.params.IsComputed[0] then
-    sndid := psp.state.params.IntVal[0]
+  if APsp.state.params.IsComputed[0] then
+    LSndid := APsp.state.params.IntVal[0]
   else
   begin
-    sndid := TSoundsRoutines.S_GetSoundNumForName(psp.state.params.StrVal[0]);
-    psp.state.params.IntVal[0] := sndid;
+    LSndid := TSoundsRoutines.S_GetSoundNumForName(APsp.state.params.StrVal[0]);
+    APsp.state.params.IntVal[0] := LSndid;
   end;
 
-  if sndid > 0 then
+  if LSndid > 0 then
   begin
-    fullsound := psp.state.params.IntVal[0] <> 0;
-    if fullsound then
-      TSoundRoutines.S_StartSound(nil, sndid)
+    LFullsound := APsp.state.params.IntVal[0] <> 0;
+    if LFullsound then
+      TSoundRoutines.S_StartSound(nil, LSndid)
     else
-      TSoundRoutines.S_StartSound(player.mo, sndid);
+      TSoundRoutines.S_StartSound(APlayer.mo, LSndid);
   end;
 end;
 
@@ -13374,12 +13374,12 @@ end;
 // Alerts monsters to the player's presence. Handy when combined with WPF_SILENT.
 //
 //==============================================================================
-class procedure TCommonSearchActions.A_WeaponAlert(player: Pplayer_t; psp: Ppspdef_t);
+class procedure TCommonSearchActions.A_WeaponAlert(APlayer: Pplayer_t; APsp: Ppspdef_t);
 begin
-  if psp = nil then
+  if not Assigned(APsp) then
     exit;
 
-  TEnemyBaseRoutines.P_NoiseAlert(player.mo, player.mo);
+  TEnemyBaseRoutines.P_NoiseAlert(APlayer.mo, APlayer.mo);
 end;
 
 type
@@ -13389,7 +13389,7 @@ type
   /// </summary>
   TCommonWeaponActionsLocal = class sealed
   public
-    class procedure P_SetPspritePtr(player: Pplayer_t; psp: Ppspdef_t; stnum: statenum_t); static;
+    class procedure P_SetPspritePtr(APlayer: Pplayer_t; APsp: Ppspdef_t; AStnum: statenum_t); static;
   end;
 
 //==============================================================================
@@ -13397,12 +13397,12 @@ type
 // P_SetPspritePtr
 //
 //==============================================================================
-class procedure TCommonWeaponActionsLocal.P_SetPspritePtr(player: Pplayer_t; psp: Ppspdef_t; stnum: statenum_t);
+class procedure TCommonWeaponActionsLocal.P_SetPspritePtr(APlayer: Pplayer_t; APsp: Ppspdef_t; AStnum: statenum_t);
 var
-  position: integer;
+  LPosition: integer;
 begin
-  position := TDelphiRoutines.pdiff(psp, @player.psprites[0], SizeOf(pspdef_t));
-  TPspriteRoutines.P_SetPsprite(player, position, stnum);
+  LPosition := TDelphiRoutines.pdiff(APsp, @APlayer.psprites[0], SizeOf(pspdef_t));
+  TPspriteRoutines.P_SetPsprite(APlayer, LPosition, AStnum);
 end;
 
 //==============================================================================
@@ -13414,16 +13414,16 @@ end;
 //   args[1]: Chance, out of 255, to make the jump
 //
 //==============================================================================
-class procedure TCommonJumpActions.A_WeaponJump(player: Pplayer_t; psp: Ppspdef_t);
+class procedure TCommonJumpActions.A_WeaponJump(APlayer: Pplayer_t; APsp: Ppspdef_t);
 begin
-  if psp = nil then
+  if not Assigned(APsp) then
     exit;
 
-  if not TCommonStateParamActions.P_CheckStateArgs(psp.state) then
+  if not TCommonStateParamActions.P_CheckStateArgs(APsp.state) then
     exit;
 
-  if TEngineRandomRoutines.N_Random < psp.state.params.IntVal[1] then
-    TCommonWeaponActionsLocal.P_SetPspritePtr(player, psp, statenum_t(psp.state.params.IntVal[0]));
+  if TEngineRandomRoutines.N_Random < APsp.state.params.IntVal[1] then
+    TCommonWeaponActionsLocal.P_SetPspritePtr(APlayer, APsp, statenum_t(APsp.state.params.IntVal[0]));
 end;
 
 //==============================================================================
@@ -13433,85 +13433,85 @@ end;
 //   args[0]: Amount of ammo to consume. If zero, use the weapon's ammo-per-shot amount.
 //
 //==============================================================================
-class procedure TCommonGameDependentActions.A_ConsumeAmmo(player: Pplayer_t; psp: Ppspdef_t);
+class procedure TCommonGameDependentActions.A_ConsumeAmmo(APlayer: Pplayer_t; APsp: Ppspdef_t);
 var
-  amount: integer;
-  typ: integer;
-  winf: Pweaponinfo_t;
+  LAmount: integer;
+  LTyp: integer;
+  LWinf: Pweaponinfo_t;
 {$IFDEF HEXEN}
-  i, i1, i2: integer;
+  LI, LI1, LI2: integer;
 {$ENDIF}
 begin
-  if psp = nil then
+  if not Assigned(APsp) then
     exit;
 
-  if not TCommonStateParamActions.P_CheckStateArgs(psp.state) then
+  if not TCommonStateParamActions.P_CheckStateArgs(APsp.state) then
     exit;
 
   // don't do dumb things, kids
 {$IFDEF DOOM_OR_STRIFE}
-  winf := @TItemsState.weaponinfo[Ord(player.readyweapon)];
-  typ := Ord(winf.ammo);
-  if typ = Ord(am_noammo) then
+  LWinf := @TItemsState.weaponinfo[Ord(APlayer.readyweapon)];
+  LTyp := Ord(LWinf.ammo);
+  if LTyp = Ord(am_noammo) then
     exit;
   // use the weapon's ammo-per-shot amount if zero.
   // to subtract zero ammo, don't call this function. ;)
-  amount := psp.state.params.IntVal[0];
-  if amount <= 0 then
-    amount := winf.ammopershot;
+  LAmount := APsp.state.params.IntVal[0];
+  if LAmount <= 0 then
+    LAmount := LWinf.ammopershot;
 {$ENDIF}
 {$IFDEF HERETIC}
-  if player.powers[Ord(pw_weaponlevel2)] <> 0 then
-    winf := @TPspriteHState.wpnlev2info[Ord(player.readyweapon)]
+  if APlayer.powers[Ord(pw_weaponlevel2)] <> 0 then
+    LWinf := @TPspriteHState.wpnlev2info[Ord(APlayer.readyweapon)]
   else
-    winf := @TPspriteHState.wpnlev1info[Ord(player.readyweapon)];
-  typ := Ord(winf.ammo);
-  if typ = Ord(am_noammo) then
+    LWinf := @TPspriteHState.wpnlev1info[Ord(APlayer.readyweapon)];
+  LTyp := Ord(LWinf.ammo);
+  if LTyp = Ord(am_noammo) then
     exit;
-  amount := psp.state.params.IntVal[0];
-  if amount <= 0 then
+  LAmount := APsp.state.params.IntVal[0];
+  if LAmount <= 0 then
   begin
-    if (player.powers[Ord(pw_weaponlevel2)] <> 0) and (TGameSession.DeathMatch = 0) then
-      amount := TPspriteGameRules.WeaponAmmoUsePL2[Ord(player.readyweapon)]
+    if (APlayer.powers[Ord(pw_weaponlevel2)] <> 0) and (TGameSession.DeathMatch = 0) then
+      LAmount := TPspriteGameRules.WeaponAmmoUsePL2[Ord(APlayer.readyweapon)]
     else
-      amount := TPspriteGameRules.WeaponAmmoUsePL1[Ord(player.readyweapon)];
+      LAmount := TPspriteGameRules.WeaponAmmoUsePL1[Ord(APlayer.readyweapon)];
   end;
 {$ENDIF}
 {$IFDEF HEXEN}
-  winf := @TPsprHexenData.weaponinfo[Ord(player.readyweapon), Ord(player._class)];
-  typ := Ord(winf.mana);
-  if typ = Ord(MANA_NONE) then
+  LWinf := @TPsprHexenData.weaponinfo[Ord(APlayer.readyweapon), Ord(APlayer._class)];
+  LTyp := Ord(LWinf.mana);
+  if LTyp = Ord(MANA_NONE) then
     exit;
-  amount := psp.state.params.IntVal[0];
-  if amount <= 0 then
-    amount := TPspriteGameRules.WeaponManaUse[Ord(player._class), Ord(player.readyweapon)];
+  LAmount := APsp.state.params.IntVal[0];
+  if LAmount <= 0 then
+    LAmount := TPspriteGameRules.WeaponManaUse[Ord(APlayer._class), Ord(APlayer.readyweapon)];
 {$ENDIF}
 
 {$IFDEF HEXEN}
   // subtract ammo, but don't let it get below zero
-  if (typ = Ord(MANA_1)) or (typ = Ord(MANA_2)) then
+  if (LTyp = Ord(MANA_1)) or (LTyp = Ord(MANA_2)) then
   begin
-    i1 := typ;
-    i2 := typ;
+    LI1 := LTyp;
+    LI2 := LTyp;
   end
-  else if typ = Ord(MANA_BOTH) then
+  else if LTyp = Ord(MANA_BOTH) then
   begin
-    i1 := Ord(MANA_1);
-    i2 := Ord(MANA_2);
+    LI1 := Ord(MANA_1);
+    LI2 := Ord(MANA_2);
   end
   else
     exit;
-  for i := i1 to i2 do
-    if player.mana[i] >= amount then
-      player.mana[i] := player.mana[i] - amount
+  for LI := LI1 to LI2 do
+    if APlayer.mana[LI] >= LAmount then
+      APlayer.mana[LI] := APlayer.mana[LI] - LAmount
     else
-      player.mana[i] := 0;
+      APlayer.mana[LI] := 0;
 {$ELSE}
   // subtract ammo, but don't let it get below zero
-  if player.ammo[typ] >= amount then
-    player.ammo[typ] := player.ammo[typ] - amount
+  if APlayer.ammo[LTyp] >= LAmount then
+    APlayer.ammo[LTyp] := APlayer.ammo[LTyp] - LAmount
   else
-    player.ammo[typ] := 0;
+    APlayer.ammo[LTyp] := 0;
 {$ENDIF}
 end;
 
@@ -13523,79 +13523,79 @@ end;
 //   args[1]: Minimum required ammo to NOT jump. If zero, use the weapon's ammo-per-shot amount.
 //
 //==============================================================================
-class procedure TCommonGameDependentActions.A_CheckAmmo(player: Pplayer_t; psp: Ppspdef_t);
+class procedure TCommonGameDependentActions.A_CheckAmmo(APlayer: Pplayer_t; APsp: Ppspdef_t);
 var
-  amount: integer;
-  typ: integer;
-  winf: Pweaponinfo_t;
+  LAmount: integer;
+  LTyp: integer;
+  LWinf: Pweaponinfo_t;
 {$IFDEF HEXEN}
-  i, i1, i2: integer;
+  LI, LI1, LI2: integer;
 {$ENDIF}
 begin
-  if psp = nil then
+  if not Assigned(APsp) then
     exit;
 
-  if not TCommonStateParamActions.P_CheckStateArgs(psp.state) then
+  if not TCommonStateParamActions.P_CheckStateArgs(APsp.state) then
     exit;
 
 {$IFDEF DOOM_OR_STRIFE}
-  winf := @TItemsState.weaponinfo[Ord(player.readyweapon)];
-  typ := Ord(winf.ammo);
-  if typ = Ord(am_noammo) then
+  LWinf := @TItemsState.weaponinfo[Ord(APlayer.readyweapon)];
+  LTyp := Ord(LWinf.ammo);
+  if LTyp = Ord(am_noammo) then
     exit;
-  amount := psp.state.params.IntVal[1];
-  if amount <= 0 then
-    amount := winf.ammopershot;
+  LAmount := APsp.state.params.IntVal[1];
+  if LAmount <= 0 then
+    LAmount := LWinf.ammopershot;
 {$ENDIF}
 {$IFDEF HERETIC}
-  if player.powers[Ord(pw_weaponlevel2)] <> 0 then
-    winf := @TPspriteHState.wpnlev2info[Ord(player.readyweapon)]
+  if APlayer.powers[Ord(pw_weaponlevel2)] <> 0 then
+    LWinf := @TPspriteHState.wpnlev2info[Ord(APlayer.readyweapon)]
   else
-    winf := @TPspriteHState.wpnlev1info[Ord(player.readyweapon)];
-  typ := Ord(winf.ammo);
-  if typ = Ord(am_noammo) then
+    LWinf := @TPspriteHState.wpnlev1info[Ord(APlayer.readyweapon)];
+  LTyp := Ord(LWinf.ammo);
+  if LTyp = Ord(am_noammo) then
     exit;
-  amount := psp.state.params.IntVal[0];
-  if amount <= 0 then
+  LAmount := APsp.state.params.IntVal[0];
+  if LAmount <= 0 then
   begin
-    if (player.powers[Ord(pw_weaponlevel2)] <> 0) and (TGameSession.DeathMatch = 0) then
-      amount := TPspriteGameRules.WeaponAmmoUsePL2[Ord(player.readyweapon)]
+    if (APlayer.powers[Ord(pw_weaponlevel2)] <> 0) and (TGameSession.DeathMatch = 0) then
+      LAmount := TPspriteGameRules.WeaponAmmoUsePL2[Ord(APlayer.readyweapon)]
     else
-      amount := TPspriteGameRules.WeaponAmmoUsePL1[Ord(player.readyweapon)];
+      LAmount := TPspriteGameRules.WeaponAmmoUsePL1[Ord(APlayer.readyweapon)];
   end;
 {$ENDIF}
 {$IFDEF HEXEN}
-  winf := @TPsprHexenData.weaponinfo[Ord(player.readyweapon), Ord(player._class)];
-  typ := Ord(winf.mana);
-  if typ = Ord(MANA_NONE) then
+  LWinf := @TPsprHexenData.weaponinfo[Ord(APlayer.readyweapon), Ord(APlayer._class)];
+  LTyp := Ord(LWinf.mana);
+  if LTyp = Ord(MANA_NONE) then
     exit;
-  amount := psp.state.params.IntVal[1];
-  if amount <= 0 then
-    amount := TPspriteGameRules.WeaponManaUse[Ord(player._class), Ord(player.readyweapon)];
+  LAmount := APsp.state.params.IntVal[1];
+  if LAmount <= 0 then
+    LAmount := TPspriteGameRules.WeaponManaUse[Ord(APlayer._class), Ord(APlayer.readyweapon)];
 {$ENDIF}
 
 {$IFDEF HEXEN}
-  if (typ = Ord(MANA_1)) or (typ = Ord(MANA_2)) then
+  if (LTyp = Ord(MANA_1)) or (LTyp = Ord(MANA_2)) then
   begin
-    i1 := typ;
-    i2 := typ;
+    LI1 := LTyp;
+    LI2 := LTyp;
   end
-  else if typ = Ord(MANA_BOTH) then
+  else if LTyp = Ord(MANA_BOTH) then
   begin
-    i1 := Ord(MANA_1);
-    i2 := Ord(MANA_2);
+    LI1 := Ord(MANA_1);
+    LI2 := Ord(MANA_2);
   end
   else
     exit;
-  for i := i1 to i2 do
-    if player.mana[i] < amount then
+  for LI := LI1 to LI2 do
+    if APlayer.mana[LI] < LAmount then
     begin
-      TCommonWeaponActionsLocal.P_SetPspritePtr(player, psp, statenum_t(psp.state.params.IntVal[0]));
+      TCommonWeaponActionsLocal.P_SetPspritePtr(APlayer, APsp, statenum_t(APsp.state.params.IntVal[0]));
       break;
     end;
 {$ELSE}
-  if player.ammo[typ] < amount then
-    TCommonWeaponActionsLocal.P_SetPspritePtr(player, psp, statenum_t(psp.state.params.IntVal[0]));
+  if APlayer.ammo[LTyp] < LAmount then
+    TCommonWeaponActionsLocal.P_SetPspritePtr(APlayer, APsp, statenum_t(APsp.state.params.IntVal[0]));
 {$ENDIF}
 end;
 
@@ -13607,18 +13607,18 @@ end;
 //   args[1]: If nonzero, skip the ammo check
 //
 //==============================================================================
-class procedure TCommonWeaponActions.A_RefireTo(player: Pplayer_t; psp: Ppspdef_t);
+class procedure TCommonWeaponActions.A_RefireTo(APlayer: Pplayer_t; APsp: Ppspdef_t);
 begin
-  if psp = nil then
+  if not Assigned(APsp) then
     exit;
 
-  if not TCommonStateParamActions.P_CheckStateArgs(psp.state) then
+  if not TCommonStateParamActions.P_CheckStateArgs(APsp.state) then
     exit;
 
-  if ((psp.state.params.IntVal[1] <> 0) or TWeaponBaseActions.P_CheckAmmo(player)) and
-    (player.cmd.buttons and BT_ATTACK <> 0) and
-    ((player.pendingweapon = wp_nochange) and (player.health > 0)) then
-    TCommonWeaponActionsLocal.P_SetPspritePtr(player, psp, statenum_t(psp.state.params.IntVal[0]));
+  if ((APsp.state.params.IntVal[1] <> 0) or TWeaponBaseActions.P_CheckAmmo(APlayer)) and
+    (APlayer.cmd.buttons and BT_ATTACK <> 0) and
+    ((APlayer.pendingweapon = wp_nochange) and (APlayer.health > 0)) then
+    TCommonWeaponActionsLocal.P_SetPspritePtr(APlayer, APsp, statenum_t(APsp.state.params.IntVal[0]));
 end;
 
 //==============================================================================
@@ -13629,31 +13629,31 @@ end;
 //   args[1]: If nonzero, don't change the player actor state
 //
 //==============================================================================
-class procedure TCommonGameDependentActions.A_GunFlashTo(player: Pplayer_t; psp: Ppspdef_t);
+class procedure TCommonGameDependentActions.A_GunFlashTo(APlayer: Pplayer_t; APsp: Ppspdef_t);
 var
-  pstate: integer;
+  LPstate: integer;
 begin
-  if psp = nil then
+  if not Assigned(APsp) then
     exit;
 
-  if not TCommonStateParamActions.P_CheckStateArgs(psp.state) then
+  if not TCommonStateParamActions.P_CheckStateArgs(APsp.state) then
     exit;
 
-  if psp.state.params.IntVal[1] <> 0 then
+  if APsp.state.params.IntVal[1] <> 0 then
   begin
 {$IFDEF DOOM_OR_HERETIC}
-    pstate := Ord(S_PLAY_ATK2);
+    LPstate := Ord(S_PLAY_ATK2);
 {$ENDIF}
 {$IFDEF STRIFE}
-    pstate := Ord(S_PLAY_06);
+    LPstate := Ord(S_PLAY_06);
 {$ENDIF}
 {$IFDEF HEXEN}
-    pstate := Ord(PStateAttack[Ord(player._class)]);
+    LPstate := Ord(PStateAttack[Ord(APlayer._class)]);
 {$ENDIF}
-    TMobjBaseRoutines.P_SetMobjState(player.mo, statenum_t(pstate));
+    TMobjBaseRoutines.P_SetMobjState(APlayer.mo, statenum_t(LPstate));
   end;
 
-  TPspriteRoutines.P_SetPsprite(player, Ord(ps_flash), statenum_t(psp.state.params.IntVal[0]));
+  TPspriteRoutines.P_SetPsprite(APlayer, Ord(ps_flash), statenum_t(APsp.state.params.IntVal[0]));
 end;
 
 //==============================================================================
@@ -13661,16 +13661,16 @@ end;
 // A_SetProjectileGroup(group: string);
 //
 //==============================================================================
-class procedure TCommonFriendActions.A_SetProjectileGroup(actor: Pmobj_t);
+class procedure TCommonFriendActions.A_SetProjectileGroup(AActor: Pmobj_t);
 var
-  group: integer;
+  LGroup: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 1) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 1) then
     exit;
 
-  group := TInfoCommonRoutines.Info_ProjectileGroupToInt(actor.state.params.StrVal[0]);
-  if group <> IG_INVALID then
-    actor.projectile_group := group;
+  LGroup := TInfoCommonRoutines.Info_ProjectileGroupToInt(AActor.state.params.StrVal[0]);
+  if LGroup <> IG_INVALID then
+    AActor.projectile_group := LGroup;
 end;
 
 //==============================================================================
@@ -13678,16 +13678,16 @@ end;
 // A_SetInfightingGroup(group: string);
 //
 //==============================================================================
-class procedure TCommonFriendActions.A_SetInfightingGroup(actor: Pmobj_t);
+class procedure TCommonFriendActions.A_SetInfightingGroup(AActor: Pmobj_t);
 var
-  group: integer;
+  LGroup: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 1) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 1) then
     exit;
 
-  group := TInfoCommonRoutines.Info_InfightingGroupToInt(actor.state.params.StrVal[0]);
-  if group <> IG_INVALID then
-    actor.infighting_group := group;
+  LGroup := TInfoCommonRoutines.Info_InfightingGroupToInt(AActor.state.params.StrVal[0]);
+  if LGroup <> IG_INVALID then
+    AActor.infighting_group := LGroup;
 end;
 
 //==============================================================================
@@ -13695,16 +13695,16 @@ end;
 // A_SetSplashGroup(group: string);
 //
 //==============================================================================
-class procedure TCommonFriendActions.A_SetSplashGroup(actor: Pmobj_t);
+class procedure TCommonFriendActions.A_SetSplashGroup(AActor: Pmobj_t);
 var
-  group: integer;
+  LGroup: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 1) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 1) then
     exit;
 
-  group := TInfoCommonRoutines.Info_SplashGroupToInt(actor.state.params.StrVal[0]);
-  if group <> SG_INVALID then
-    actor.splash_group := group;
+  LGroup := TInfoCommonRoutines.Info_SplashGroupToInt(AActor.state.params.StrVal[0]);
+  if LGroup <> SG_INVALID then
+    AActor.splash_group := LGroup;
 end;
 
 //==============================================================================
@@ -13712,34 +13712,34 @@ end;
 // A_Delayfire(tics: integer)
 //
 //==============================================================================
-class procedure TCommonWeaponActions.A_Delayfire(player: Pplayer_t; psp: Ppspdef_t);
+class procedure TCommonWeaponActions.A_Delayfire(APlayer: Pplayer_t; APsp: Ppspdef_t);
 var
-  tics: integer;
-  state: Pstate_t;
-  p: Pplayer_t;
+  LTics: integer;
+  LState: Pstate_t;
+  LP: Pplayer_t;
 begin
-  if TCommonFriendActions.PlayerToId(player) >= 0 then
+  if TCommonFriendActions.PlayerToId(APlayer) >= 0 then
   begin
-    p := player;
-    state := psp.state;
+    LP := APlayer;
+    LState := APsp.state;
   end
   else
   begin
-    p := Pmobj_t(player).player;
-    state := Pmobj_t(player).state;
+    LP := Pmobj_t(APlayer).player;
+    LState := Pmobj_t(APlayer).state;
   end;
 
-  if p = nil then
+  if not Assigned(LP) then
     exit;
 
-  if state.params = nil then
-    tics := TICRATE
-  else if state.params.Count < 1 then
-    tics := TICRATE
+  if not Assigned(LState.params) then
+    LTics := TICRATE
+  else if LState.params.Count < 1 then
+    LTics := TICRATE
   else
-    tics := state.params.IntVal[0];
+    LTics := LState.params.IntVal[0];
 
-  p.nextfire := TTickState.LevelTime + tics;
+  LP.nextfire := TTickState.LevelTime + LTics;
 end;
 
 //==============================================================================
@@ -13747,13 +13747,13 @@ end;
 // A_SetTranslation(trans: string);
 //
 //==============================================================================
-class procedure TCommonAppearanceActions.A_SetTranslation(actor: Pmobj_t);
+class procedure TCommonAppearanceActions.A_SetTranslation(AActor: Pmobj_t);
 begin
-  if not TCommonStateParamActions.P_CheckStateArgs(actor.state) then
+  if not TCommonStateParamActions.P_CheckStateArgs(AActor.state) then
     exit;
 
-  actor.translationname := ShortString(actor.state.params.StrVal[0]);
-  TRendererTranslations.R_InitMobjTranslation(actor);
+  AActor.translationname := ShortString(AActor.state.params.StrVal[0]);
+  TRendererTranslations.R_InitMobjTranslation(AActor);
 end;
 
 //==============================================================================
@@ -13761,12 +13761,12 @@ end;
 // A_SetBloodColor(color: string);
 //
 //==============================================================================
-class procedure TCommonAppearanceActions.A_SetBloodColor(actor: Pmobj_t);
+class procedure TCommonAppearanceActions.A_SetBloodColor(AActor: Pmobj_t);
 begin
-  if not TCommonStateParamActions.P_CheckStateArgs(actor.state) then
+  if not TCommonStateParamActions.P_CheckStateArgs(AActor.state) then
     exit;
 
-  actor.bloodcolor := TTranslationBlood.IdForName(actor.state.params.StrVal[0]);
+  AActor.bloodcolor := TTranslationBlood.IdForName(AActor.state.params.StrVal[0]);
 end;
 
 //==============================================================================
@@ -13778,14 +13778,14 @@ end;
 // Beware! This is inlined everywhere in the asm
 //
 //==============================================================================
-class procedure TCommonMovementActions.P_ThrustMobj(actor: Pmobj_t; angle: angle_t; force: fixed_t);
+class procedure TCommonMovementActions.P_ThrustMobj(AActor: Pmobj_t; AAngle: angle_t; AForce: fixed_t);
 var
-  an: angle_t;
+  LAn: angle_t;
 begin
-  an := angle div ANGLETOFINEUNIT;
+  LAn := AAngle div ANGLETOFINEUNIT;
 
-  actor.momx := actor.momx + TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finecosine[an], force);
-  actor.momy := actor.momy + TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finesine[an], force);
+  AActor.momx := AActor.momx + TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finecosine[LAn], AForce);
+  AActor.momy := AActor.momy + TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finesine[LAn], AForce);
 end;
 
 end.

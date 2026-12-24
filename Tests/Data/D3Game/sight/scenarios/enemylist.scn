@@ -1,0 +1,102 @@
+# the enemy list of the actors (#255, 2026-12-23): idAI::SetEnemy and ClearEnemy put the node of the AI into the list of
+# its enemy and take it out; HasEnemies, Event_NextEnemy and ClosestEnemyToPoint read the list; DormantBegin and DormantEnd
+actor 1 player
+team 1 0
+health 1 100
+origin 1 100 0 0
+ai 2
+health 2 100
+origin 2 0 200 0
+ai 3
+health 3 100
+origin 3 300 0 0
+actor 4 actor
+team 4 0
+health 4 50
+origin 4 50 50 0
+health 0 100
+# AI 0 chooses the player, then AIs 2 and 3
+enemies 1
+hasenemies 1
+nextenemy 1 none
+closestenemy 1 0 0 0
+setenemy 1
+enemies 1
+hasenemies 1
+use 2
+setenemy 1
+use 3
+setenemy 1
+enemies 1
+# the order of the list and the closest one
+closestenemy 1 0 0 0
+closestenemy 1 290 0 0
+closestenemy 1 0 190 0
+nextenemy 1 none
+nextenemy 1 1
+nextenemy 1 0
+nextenemy 1 2
+nextenemy 1 3
+# the hidden ones are skipped
+hidden 0 1
+nextenemy 1 none
+nextenemy 1 0
+hasenemies 1
+closestenemy 1 0 0 0
+hidden 2 1
+hidden 3 1
+hasenemies 1
+nextenemy 1 none
+closestenemy 1 0 0 0
+hidden 0 0
+hidden 2 0
+hidden 3 0
+# another enemy moves the node to the end of the other list
+use 2
+setenemy 4
+enemies 1
+enemies 4
+hasenemies 4
+# the same enemy again: the node stays where it is
+use 0
+setenemy 1
+enemies 1
+# a new enemy and back: the node goes to the end
+setenemy 4
+setenemy 1
+enemies 1
+enemies 4
+# clearEnemy takes it out
+clearenemy
+enemies 1
+clearenemy
+enemies 1
+# the dormancy
+use 3
+dormantbegin
+enemies 1
+dormantbegin
+enemies 1
+dormantend
+enemies 1
+dormantend
+enemies 1
+clearenemy
+dormantend
+enemies 1
+# a dead enemy: SetEnemy links the node, EnemyDead takes it out
+health 4 0
+use 0
+setenemy 4
+enemies 4
+# a dead AI has no enemy
+dead 1
+setenemy 1
+enemies 1
+dead 0
+setenemy 1
+enemies 1
+# an enemy that is in no list of a target that has enemies, and one of another list
+use 2
+setenemy 1
+enemies 1

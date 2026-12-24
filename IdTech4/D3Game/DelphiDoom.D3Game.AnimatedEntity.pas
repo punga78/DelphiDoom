@@ -165,7 +165,7 @@ begin
     end,
     procedure(const AAnim: IAnim; const AFrame: Integer; const ACommand: TAnimFrameCommand)
     begin
-      TD3FrameCommandRunner.Run(LSelf, LGame, LSelf.Animation, AAnim, AFrame, ACommand);
+      TD3FrameCommandRunner.Run(LSelf, LGame, LSelf.Animation, LSelf.Animator, AAnim, AFrame, ACommand);
     end);
   FAnimator := TAnimator.Create(FAnimation.GetLog, LRandom);
   FAnimator.SetEntity(FSink);

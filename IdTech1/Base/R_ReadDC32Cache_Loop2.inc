@@ -1,7 +1,7 @@
-        plw^ := tbl[src1^, src2^];
-        inc(plw);
+        LPlw^ := LTbl[LSrc1^, LSrc2^];
+        inc(LPlw);
 {$IFNDEF LASTLOOP}
-        inc(src1);
-        inc(src2);
+        inc(LSrc1);
+        inc(LSrc2);
 {$ENDIF}
 

@@ -182,7 +182,7 @@ begin
     begin
       if (LOldCluster >= 1) and (LOldCluster <= 5) then
       begin
-        TDelphiRoutines.sprintf(LMsgLumpName, 'clus%dmsg', [LOldCluster]);
+        TTextFormatter.Sprintf(LMsgLumpName, 'clus%dmsg', [LOldCluster]);
         TIntermissionData.HubText := TWadRoutines.W_TextLumpName(LMsgLumpName);
         LMsgSize := Length(TIntermissionData.HubText);
         if LMsgSize >= MAX_INTRMSN_MESSAGE_SIZE then
@@ -492,9 +492,9 @@ begin
   if not ((AVal < -9) and (AWrapThresh < 1000)) then
   begin
     if AVal >= AWrapThresh then
-      TDelphiRoutines.sprintf(LBuff, '%d', [AVal mod AWrapThresh])
+      TTextFormatter.Sprintf(LBuff, '%d', [AVal mod AWrapThresh])
     else
-      TDelphiRoutines.sprintf(LBuff, '%d', [AVal]);
+      TTextFormatter.Sprintf(LBuff, '%d', [AVal]);
   end
   else
     LBuff := 'XX';
@@ -513,9 +513,9 @@ begin
   if not ((AVal < -9) and (AWrapThresh < 1000)) then
   begin
     if AVal >= AWrapThresh then
-      TDelphiRoutines.sprintf(LBuff, '%d', [AVal mod AWrapThresh])
+      TTextFormatter.Sprintf(LBuff, '%d', [AVal mod AWrapThresh])
     else
-      TDelphiRoutines.sprintf(LBuff, '%d', [AVal]);
+      TTextFormatter.Sprintf(LBuff, '%d', [AVal]);
   end
   else
     LBuff := 'XX';

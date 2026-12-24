@@ -1,5 +1,5 @@
 {$IFNDEF NO_INLINE_LOOPS}
-  while count >= 16 do
+  while LCount >= 16 do
   begin
     {$I R_DrawTallColumnHi_Loop.inc}
     {$I R_DrawTallColumnHi_Loop.inc}
@@ -17,25 +17,25 @@
     {$I R_DrawTallColumnHi_Loop.inc}
     {$I R_DrawTallColumnHi_Loop.inc}
     {$I R_DrawTallColumnHi_Loop.inc}
-    count := count - 16;
+    LCount := LCount - 16;
   end;
-  while count >= 4 do
+  while LCount >= 4 do
   begin
     {$I R_DrawTallColumnHi_Loop.inc}
     {$I R_DrawTallColumnHi_Loop.inc}
     {$I R_DrawTallColumnHi_Loop.inc}
     {$I R_DrawTallColumnHi_Loop.inc}
-    count := count - 4;
+    LCount := LCount - 4;
   end;
 {$ENDIF}
 
-  fraclimit := frac + count * fracstep;
-  while frac < fraclimit do
+  LFraclimit := LFrac + LCount * LFracstep;
+  while LFrac < LFraclimit do
   begin
     {$I R_DrawTallColumnHi_Loop.inc}
     {$I R_DrawTallColumnHi_Loop.inc}
   end;
-  while frac <= fraclimit do
+  while LFrac <= LFraclimit do
   begin
     {$I R_DrawTallColumnHi_Loop.inc}
   end;

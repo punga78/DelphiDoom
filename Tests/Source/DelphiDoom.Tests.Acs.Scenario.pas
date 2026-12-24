@@ -86,6 +86,9 @@ type
 
 implementation
 
+const
+  SUnknownScenarioCommand = 'Unknown command of the scenario: %s';
+
 { TAcsScenarioRunner }
 
 constructor TAcsScenarioRunner.Create(AWorld: TFakeWorld; const ATarget: IAcsScenarioTarget;
@@ -269,7 +272,7 @@ begin
   else if LCommand = 'dump' then
     DumpState
   else
-    raise Exception.CreateFmt('Unknown command of the scenario: %s', [LCommand]);
+    raise Exception.CreateFmt(SUnknownScenarioCommand, [LCommand]);
 end;
 
 function TAcsScenarioRunner.Run(const ALines: TStrings): string;

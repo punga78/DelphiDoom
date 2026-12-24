@@ -71,7 +71,13 @@ type
   /// <summary>The command text buffer (Cbuf_*)</summary>
   IQ3CommandBuffer = interface
     ['{5E1B7A52-2C3D-4B8E-9A60-7D41C0A2E304}']
+    /// <summary>
+    ///   Frames the rest of the buffer still has to wait; 0 if none.
+    /// </summary>
     function GetWait: Integer;
+    /// <summary>
+    ///   Sets the number of frames to wait before the buffer goes on.
+    /// </summary>
     procedure SetWait(AValue: Integer);
     /// <summary>Cbuf_AddText: at the end, without a final line feed</summary>
     procedure AddText(const AText: AnsiString);
@@ -103,7 +109,13 @@ type
   /// <summary>The cvar system (cvar.c without the console commands)</summary>
   IQ3CVarSystem = interface(IQ3CVarReader)
     ['{5E1B7A52-2C3D-4B8E-9A60-7D41C0A2E306}']
+    /// <summary>
+    ///   Flags of the variables changed since the value was last cleared.
+    /// </summary>
     function GetModifiedFlags: Integer;
+    /// <summary>
+    ///   Replaces the flags of the changed variables; the engine writes 0 or clears bits after reacting.
+    /// </summary>
     procedure SetModifiedFlags(AValue: Integer);
     /// <summary>Cvar_Init: creates sv_cheats</summary>
     procedure Init;

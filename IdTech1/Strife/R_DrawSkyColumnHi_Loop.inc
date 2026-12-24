@@ -1,7 +1,7 @@
   // Invert Sky Texture if below horizont level
-    spot := (Cardinal(frac) shr FRACBITS) and and_mask;
+    LSpot := (Cardinal(LFrac) shr FRACBITS) and LAnd_mask;
 
-    destl^ := TRendererColumnDrawers.dc_source32[spot];
+    LDestl^ := TRendererColumnDrawers.dc_source32[LSpot];
 
-    destl := PCardinal(NativeInt(destl) + swidth);
-    inc(frac, fracstep);
+    LDestl := PCardinal(NativeInt(LDestl) + LSwidth);
+    inc(LFrac, LFracstep);

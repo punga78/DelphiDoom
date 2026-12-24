@@ -26,6 +26,10 @@ type
   /// </remarks>
   TTexturePatchInspector = class sealed
   public
+    /// <summary>
+    ///   True if the lump looks like a patch: plausible size (at most 8192 x 1024) and columns and posts that stay inside
+    ///   the picture and the lump.
+    /// </summary>
     /// <param name="ALump">The bytes of the lump</param>
     /// <param name="ASize">How many of them are the patch (the length of the array when it is smaller)</param>
     class function IsValid(const ALump: TBytes; ASize: Integer): Boolean; static;

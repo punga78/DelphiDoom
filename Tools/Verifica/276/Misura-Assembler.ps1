@@ -17,6 +17,9 @@
       -Riferimento <cartella con Doom\Doom32.exe, Heretic\Heretic32.exe...> -Variante <cartella come sopra>
       -DataRoot <bin con Doom\DOOM1.WAD...> [-WorkRoot <cartella>] [-Coppie 5] [-Giochi Doom,Heretic,Hexen,Strife]
       [-Modi 8,32] [-MaxDispersione 3] [-Uscita <file .txt>] [-EtichettaRiferimento asm] [-EtichettaVariante pascal]
+      [-ArgomentiVariante '-renderparallel 4']
+  -ArgomentiVariante (issue #269): argomenti in piu' solo per la variante, per misurare lo stesso eseguibile con e senza
+  un'opzione (Riferimento e Variante possono essere la stessa cartella).
   Esce con 0 se tutte le misure sono state fatte (anche rumorose), 1 se almeno una e' fallita.
 #>
 param(
@@ -30,7 +33,8 @@ param(
   [double]$MaxDispersione = 3,
   [string]$Uscita = '',
   [string]$EtichettaRiferimento = 'asm',
-  [string]$EtichettaVariante = 'pascal'
+  [string]$EtichettaVariante = 'pascal',
+  [string]$ArgomentiVariante = ''
 )
 $ErrorActionPreference = 'Stop'
 # Convert-Path: su una cartella di rete Resolve-Path da' il percorso col prefisso del provider
@@ -85,6 +89,7 @@ foreach ($gioco in $Giochi) {
       $argomenti += @('-Lmp', (Join-Path $root ("Tests\Data\Parity\$gioco\" + $info.Lmp + '.lmp')))
     }
     if ($info.Extra -ne '') { $argomenti += @('-ExtraArgs', $info.Extra) }
+    if ($ArgomentiVariante -ne '') { $argomenti += @('-NuovoExtraArgs', $ArgomentiVariante) }
     # gli errori del figlio (un gioco che non parte) sono righe del risultato, non la fine di questo script
     $ErrorActionPreference = 'Continue'
     $testo = @(& powershell @argomenti 2>&1 | ForEach-Object { "$_" })

@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit r_flat32;
+
+{$I Doom32.inc}
 
 interface
 
@@ -39,7 +39,7 @@ uses
   r_flatinfo;
 
 type
-  flatrenderinfo32_t = record
+  flatrenderinfo32_t = record // stile-ok: S06 nome storico
     ds_source32: PLongWordArray;
     ds_lightlevel: fixed_t;
     ds_y, ds_x1, ds_x2: integer;
@@ -69,19 +69,19 @@ type
   ///   The drawing routines of this unit as static methods with the text and the names of the old procedures. They
   ///   stay in the unit of the registers they read: a routine in another unit is compiled worse (Tools\Verifica\247)
   /// </summary>
-  TRendererFlat32Drawers = class sealed
+  TRendererFlat32Drawers = class sealed // stile-ok: S05 i record storici della cache stanno accanto ai disegnatori che li leggono
   public
     /// <summary>
-    ///   Draws one horizontal span of a flat on the 32 bit screen from a parameter record (fi, Pflatrenderinfo32_t:
+    ///   Draws one horizontal span of a flat on the 32 bit screen from a parameter record (AFi, Pflatrenderinfo32_t:
     ///   source, row, x1 and x2, texture fractions and steps, light level, fog), used by the flat worker threads.
     ///   With a light level of 0 or more it uses the precalculated light tables, otherwise the inverse colormap.
     /// </summary>
-    class procedure R_DrawSpanNormalMT(const fi: pointer); static;
+    class procedure R_DrawSpanNormalMT(const AFi: pointer); static;
   end;
 
 type
   Pflatthreadparams32_t = ^flatthreadparams32_t;
-  flatthreadparams32_t = record
+  flatthreadparams32_t = record // stile-ok: S06 nome storico
     start, stop: integer;
     next: Pflatthreadparams32_t;
   end;
@@ -99,6 +99,7 @@ type
     class procedure R_GrowFlatsCache32; static;
     class function _flat_thread_worker32(AParms: Pflatthreadparams32_t): integer; stdcall; static;
     class function _flat3D_thread_worker32(AParms: Pflatthreadparams32_t): integer; stdcall; static;
+    class function R_FlatRowsWorker32(AParms: Pointer): integer; stdcall; static;
   public
     //==============================================================================
     //
@@ -142,6 +143,17 @@ type
     //==============================================================================
     /// <summary>Draws the cached 32 bit spans of the 3D floors with the worker threads.</summary>
     class procedure R_RenderMultiThreadFFloors32; static;
+    //==============================================================================
+    //
+    // R_RenderRowsParallelFlats32
+    //
+    //==============================================================================
+    /// <summary>
+    ///   Draws the cached 32 bit spans with AThreadCount threads of MT_Iterate and empties the cache (issue #269):
+    ///   a thread draws the spans of the rows y mod AThreadCount = its index, in the order of the cache, so a
+    ///   pixel that two planes share gets them in the order R_DrawPlanes stored them, as in the single thread frame
+    /// </summary>
+    class procedure R_RenderRowsParallelFlats32(const AThreadCount: integer); static;
   end;
 
 implementation
@@ -150,6 +162,7 @@ uses
   i_system,
   i_threads,
   mt_utils,
+  DelphiDoom.Threading.Types,
   r_draw,
   r_main,
   r_precalc,
@@ -840,54 +853,56 @@ end;
 // Draws the actual span (Normal resolution).
 //
 //==============================================================================
-class procedure TRendererFlat32Drawers.R_DrawSpanNormalMT(const fi: pointer);
+class procedure TRendererFlat32Drawers.R_DrawSpanNormalMT(const AFi: pointer);
 var
-  ds_source32: PLongWordArray;
-  ds_y, ds_x1, ds_x2: integer;
-  ds_xfrac: fixed_t;
-  ds_yfrac: fixed_t;
-  ds_xstep: fixed_t;
-  ds_ystep: fixed_t;
-  ds_scale: dsscale_t;
+  ds_source32: PLongWordArray; // stile-ok: S09 the name of the span register: the .inc shared with the single-thread drawer reads it
+  ds_y, ds_x1, ds_x2: integer; // stile-ok: S09 the name of the span register: the .inc shared with the single-thread drawer reads it
+  ds_xfrac: fixed_t; // stile-ok: S09 the name of the span register: the .inc shared with the single-thread drawer reads it
+  ds_yfrac: fixed_t; // stile-ok: S09 the name of the span register: the .inc shared with the single-thread drawer reads it
+  ds_xstep: fixed_t; // stile-ok: S09 the name of the span register: the .inc shared with the single-thread drawer reads it
+  ds_ystep: fixed_t; // stile-ok: S09 the name of the span register: the .inc shared with the single-thread drawer reads it
+  ds_scale: dsscale_t; // stile-ok: S09 the name of the span register: the .inc shared with the single-thread drawer reads it
+  // stile-ok: S09 the name of the span register: the .inc shared with the single-thread drawer reads it
   ds_size: integer; // JVAL: 20211112 - Fix size bug
+  // stile-ok: S09 the name of the span register: the .inc shared with the single-thread drawer reads it
   ds_fog: boolean;  // JVAL: Mars fog sectors
-  xfrac: fixed_t;
-  yfrac: fixed_t;
-  xstep: fixed_t;
-  ystep: fixed_t;
-  destl: PLongWord;
-  count: integer;
-  i: integer;
-  spot: integer;
+  LXfrac: fixed_t;
+  LYfrac: fixed_t;
+  LXstep: fixed_t;
+  LYstep: fixed_t;
+  LDestl: PLongWord;
+  LCount: integer;
+  LI: integer;
+  LSpot: integer;
 
-  r1, g1, b1: byte;
-  c: Cardinal;
-  lfactor: integer;
-  bf_r: PIntegerArray;
-  bf_g: PIntegerArray;
-  bf_b: PIntegerArray;
+  LR1, LG1, LB1: byte;
+  LC: Cardinal;
+  LFactor: integer;
+  LBf_r: PIntegerArray;
+  LBf_g: PIntegerArray;
+  LBf_b: PIntegerArray;
 begin
-  ds_source32 := Pflatrenderinfo32_t(fi).ds_source32;
-  ds_y := Pflatrenderinfo32_t(fi).ds_y;
-  ds_x1 := Pflatrenderinfo32_t(fi).ds_x1;
-  ds_x2 := Pflatrenderinfo32_t(fi).ds_x2;
-  ds_xfrac := Pflatrenderinfo32_t(fi).ds_xfrac;
-  ds_yfrac := Pflatrenderinfo32_t(fi).ds_yfrac;
-  ds_xstep := Pflatrenderinfo32_t(fi).ds_xstep;
-  ds_ystep := Pflatrenderinfo32_t(fi).ds_ystep;
-  ds_scale := Pflatrenderinfo32_t(fi).ds_scale;
-  ds_size := Pflatrenderinfo32_t(fi).ds_size;
-  ds_fog := Pflatrenderinfo32_t(fi).ds_fog;  // JVAL: Mars fog sectors
+  ds_source32 := Pflatrenderinfo32_t(AFi).ds_source32;
+  ds_y := Pflatrenderinfo32_t(AFi).ds_y;
+  ds_x1 := Pflatrenderinfo32_t(AFi).ds_x1;
+  ds_x2 := Pflatrenderinfo32_t(AFi).ds_x2;
+  ds_xfrac := Pflatrenderinfo32_t(AFi).ds_xfrac;
+  ds_yfrac := Pflatrenderinfo32_t(AFi).ds_yfrac;
+  ds_xstep := Pflatrenderinfo32_t(AFi).ds_xstep;
+  ds_ystep := Pflatrenderinfo32_t(AFi).ds_ystep;
+  ds_scale := Pflatrenderinfo32_t(AFi).ds_scale;
+  ds_size := Pflatrenderinfo32_t(AFi).ds_size;
+  ds_fog := Pflatrenderinfo32_t(AFi).ds_fog;  // JVAL: Mars fog sectors
 
-  destl := @((TRendererDraw.ylookupl[ds_y]^)[TRendererDraw.columnofs[ds_x1]]);
+  LDestl := @((TRendererDraw.ylookupl[ds_y]^)[TRendererDraw.columnofs[ds_x1]]);
 
-  count := ds_x2 - ds_x1;
+  LCount := ds_x2 - ds_x1;
 
-  lfactor := Pflatrenderinfo32_t(fi).ds_lightlevel;
+  LFactor := Pflatrenderinfo32_t(AFi).ds_lightlevel;
 
-  if lfactor >= 0 then // Use hi detail lightlevel
+  if LFactor >= 0 then // Use hi detail lightlevel
   begin
-    TRendererPrecalc.R_GetPrecalc32Tables(lfactor, bf_r, bf_g, bf_b, ds_fog);
+    TRendererPrecalc.R_GetPrecalc32Tables(LFactor, LBf_r, LBf_g, LBf_b, ds_fog);
     {$UNDEF RIPPLE}
     {$UNDEF INVERSECOLORMAPS}
     {$UNDEF TRANSPARENTFLAT}
@@ -902,4 +917,37 @@ begin
   end
 end;
 
+//==============================================================================
+//
+// R_FlatRowsWorker32
+//
+//==============================================================================
+class function TRendererFlats32.R_FlatRowsWorker32(AParms: Pointer): integer; stdcall;
+var
+  LIterator: PWorkerIterator;
+  LItem: Pflatrenderinfo32_t;
+  LIndex: integer;
+begin
+  LIterator := PWorkerIterator(AParms);
+  for LIndex := 0 to TRendererFlats32Data.flatcachesize32 - 1 do
+  begin
+    LItem := @TRendererFlats32Data.flatcache32[LIndex];
+    if LItem.ds_y mod LIterator.Count = LIterator.Index then
+      LItem.func(LItem);
+  end;
+  Result := 0;
+end;
+
+//==============================================================================
+//
+// R_RenderRowsParallelFlats32
+//
+//==============================================================================
+class procedure TRendererFlats32.R_RenderRowsParallelFlats32(const AThreadCount: integer);
+begin
+  if TRendererFlats32Data.flatcachesize32 = 0 then
+    exit;
+  TWorkerRoutines.MT_Iterate(@R_FlatRowsWorker32, nil, AThreadCount);
+  TRendererFlats32Data.flatcachesize32 := 0;
+end;
 end.

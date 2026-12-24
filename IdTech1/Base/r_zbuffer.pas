@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit r_zbuffer;
+
+{$I Doom32.inc}
 
 interface
 
@@ -122,7 +122,7 @@ type
     ///   Records a masked column (sprite or mid texture) of mobj mo in Zcolumns[dc_x] from dc_yl to dc_yh with the
     ///   given depth, in pass 1, so later effects such as lightmaps know what is in front.
     /// </summary>
-    class procedure R_DrawMaskedColumnToZBuffer(const mo: Pmobj_t; const depth: Cardinal); static;
+    class procedure R_DrawMaskedColumnToZBuffer(const AMo: Pmobj_t; const ADepth: Cardinal); static;
     //==============================================================================
     //
     // R_DrawBatchMaskedColumnToZBuffer
@@ -132,7 +132,7 @@ type
     ///   Same as R_DrawMaskedColumnToZBuffer but for a batch column: adds the item to every column from dc_x across
     ///   num_batch_columns, inclusive of the last.
     /// </summary>
-    class procedure R_DrawBatchMaskedColumnToZBuffer(const mo: Pmobj_t; const depth: Cardinal); static;
+    class procedure R_DrawBatchMaskedColumnToZBuffer(const AMo: Pmobj_t; const ADepth: Cardinal); static;
     //==============================================================================
     //
     // R_DrawVoxelPixelToZBuffer
@@ -141,7 +141,7 @@ type
     /// <summary>
     ///   Records one voxel pixel at x, y of mobj mo with the given depth as a one row item in Zcolumns[x], in pass 1.
     /// </summary>
-    class procedure R_DrawVoxelPixelToZBuffer(const depth: Cardinal; const x, y: integer; const mo: Pmobj_t); static;
+    class procedure R_DrawVoxelPixelToZBuffer(const ADepth: Cardinal; const AX, AY: integer; const AMo: Pmobj_t); static;
     //==============================================================================
     //
     // R_DrawVoxelColumnToZBuffer
@@ -151,7 +151,7 @@ type
     ///   Records a voxel column of mobj mo in Zcolumns[dc_x] from dc_yl to dc_yh, merging it with the last item when
     ///   it has the same mobj and depth and the rows touch or overlap, to avoid many small items.
     /// </summary>
-    class procedure R_DrawVoxelColumnToZBuffer(const depth: Cardinal; const mo: Pmobj_t); static;
+    class procedure R_DrawVoxelColumnToZBuffer(const ADepth: Cardinal; const AMo: Pmobj_t); static;
     //==============================================================================
     //
     // R_DrawBatchVoxelColumnToZBuffer
@@ -162,7 +162,7 @@ type
     ///   tries to merge the range into one of the last 8 items with the same mobj (extending, replacing with a nearer
     ///   depth, or ignoring a hidden one) before adding a new item.
     /// </summary>
-    class procedure R_DrawBatchVoxelColumnToZBuffer(const depth: Cardinal; const mo: Pmobj_t); static;
+    class procedure R_DrawBatchVoxelColumnToZBuffer(const ADepth: Cardinal; const AMo: Pmobj_t); static;
     //==============================================================================
     // R_ZBufferAt
     //
@@ -176,7 +176,7 @@ type
     ///   x covering y and the span items of row y covering x (lower depth means farther away); returns a stub item
     ///   when nothing is recorded, as for the sky.
     /// </summary>
-    class function R_ZBufferAt(const x, y: integer): Pzbufferitem_t; static;
+    class function R_ZBufferAt(const AX, AY: integer): Pzbufferitem_t; static;
     //==============================================================================
     //
     // R_InitZBuffer
@@ -227,7 +227,7 @@ type
     ///   row items; speeds up lightmaps over masked things. The row scan is written as yh to yl, so it only runs when
     ///   yh is not above yl.
     /// </summary>
-    class procedure R_CreateZColumnCache(const dbmin: Cardinal; const x: integer; const yl, yh: integer; const cache: Pzbuffercolumncache_t); static;
+    class procedure R_CreateZColumnCache(const ADbmin: Cardinal; const AX: integer; const AYl, AYh: integer; const ACache: Pzbuffercolumncache_t); static;
   end;
 
 implementation
@@ -272,8 +272,8 @@ type
     class var
       export_zbuffer: boolean;
   public
-    class function R_NewZBufferItem(const Z: Pzbuffer_t): Pzbufferitem_t; static;
-    class procedure CmdExportZBuffer(const fname: string); static;
+    class function R_NewZBufferItem(const AZ: Pzbuffer_t): Pzbufferitem_t; static;
+    class procedure CmdExportZBuffer(const AFname: string); static;
     class procedure DoExportZBuffer; static;
   end;
 
@@ -282,17 +282,17 @@ type
 // R_NewZBufferItem
 //
 //==============================================================================
-class function TRendererZBufferLocal.R_NewZBufferItem(const Z: Pzbuffer_t): Pzbufferitem_t;
+class function TRendererZBufferLocal.R_NewZBufferItem(const AZ: Pzbuffer_t): Pzbufferitem_t;
 const
   GROWSTEP = 4;
 begin
-  if Z.numitems >= Z.numrealitems then
+  if AZ.numitems >= AZ.numrealitems then
   begin
-    TDelphiRoutines.realloc(pointer(Z.items), Z.numrealitems * SizeOf(zbufferitem_t), (Z.numrealitems + GROWSTEP) * SizeOf(zbufferitem_t));
-    Z.numrealitems := Z.numrealitems + GROWSTEP;
+    TDelphiRoutines.realloc(pointer(AZ.items), AZ.numrealitems * SizeOf(zbufferitem_t), (AZ.numrealitems + GROWSTEP) * SizeOf(zbufferitem_t));
+    AZ.numrealitems := AZ.numrealitems + GROWSTEP;
   end;
-  result := @Z.items[Z.numitems];
-  inc(Z.numitems);
+  result := @AZ.items[AZ.numitems];
+  inc(AZ.numitems);
 end;
 
 //==============================================================================
@@ -302,7 +302,7 @@ end;
 //==============================================================================
 class procedure TRendererZBuffer.R_DrawSpanToZBuffer;
 var
-  item: Pzbufferitem_t;
+  LItem: Pzbufferitem_t;
 begin
 {$IFDEF DEBUG}
   if not TDelphiRoutines.IsIntegerInRange(TRendererSpanDrawers.ds_y, 0, TRendererDraw.viewheight - 1) then
@@ -315,24 +315,24 @@ begin
     I_Warning('R_DrawSpanToZBuffer(): ds_x2=%d < ds_x1=%d'#13#10, [TRendererSpanDrawers.ds_x2, TRendererSpanDrawers.ds_x1]);
 {$ENDIF}
 
-  item := TRendererZBufferLocal.R_NewZBufferItem(@Zspans[TRendererSpanDrawers.ds_y]);
+  LItem := TRendererZBufferLocal.R_NewZBufferItem(@Zspans[TRendererSpanDrawers.ds_y]);
 
   if TRendererSpanDrawers.ds_y = TRendererMain.centery then
-    item.depth := 0
+    LItem.depth := 0
   else
 {$IFDEF CPUX86}
-    item.depth := Round(FRACUNIT / (TRendererPlane.planeheight / abs(TRendererMain.centery - TRendererSpanDrawers.ds_y)) * FRACUNIT);
+    LItem.depth := Round(FRACUNIT / (TRendererPlane.planeheight / abs(TRendererMain.centery - TRendererSpanDrawers.ds_y)) * FRACUNIT);
 {$ELSE}
-    item.depth := Cardinal(TX87Double.RoundScaledInverse(FRACUNIT, TRendererPlane.planeheight, abs(TRendererMain.centery - TRendererSpanDrawers.ds_y)));
+    LItem.depth := Cardinal(TX87Double.RoundScaledInverse(FRACUNIT, TRendererPlane.planeheight, abs(TRendererMain.centery - TRendererSpanDrawers.ds_y)));
 {$ENDIF}
 
-  item.seg := nil;
-  item.mo := nil;
-  item.pass := 0;
+  LItem.seg := nil;
+  LItem.mo := nil;
+  LItem.pass := 0;
 
-  item.start := TRendererSpanDrawers.ds_x1;
-  item.stop := TRendererSpanDrawers.ds_x2;
-  item.planeheightz := TRendererPlane.planeheightz;
+  LItem.start := TRendererSpanDrawers.ds_x1;
+  LItem.stop := TRendererSpanDrawers.ds_x2;
+  LItem.planeheightz := TRendererPlane.planeheightz;
 end;
 
 //==============================================================================
@@ -342,8 +342,8 @@ end;
 //==============================================================================
 class procedure TRendererZBuffer.R_DrawSlopeToZBuffer;
 var
-  item: Pzbufferitem_t;
-  ddy: integer;
+  LItem: Pzbufferitem_t;
+  LDdy: integer;
 begin
 {$IFDEF DEBUG}
   if not TDelphiRoutines.IsIntegerInRange(TRendererSpanDrawers.ds_y, 0, TRendererDraw.viewheight - 1) then
@@ -356,28 +356,28 @@ begin
     I_Warning('R_DrawSlopeToZBuffer(): ds_x2=%d < ds_x1=%d'#13#10, [TRendererSpanDrawers.ds_x2, TRendererSpanDrawers.ds_x1]);
 {$ENDIF}
 
-  item := TRendererZBufferLocal.R_NewZBufferItem(@Zspans[TRendererSpanDrawers.ds_y]);
+  LItem := TRendererZBufferLocal.R_NewZBufferItem(@Zspans[TRendererSpanDrawers.ds_y]);
 
-  ddy := abs(TRendererMain.centery - TRendererSpanDrawers.ds_y);
+  LDdy := abs(TRendererMain.centery - TRendererSpanDrawers.ds_y);
 {$IFDEF CPUX86}
-  if ddy < 4 then
-    item.depth := Round(FRACUNIT / (TRendererPlane.planeheight / 4) * FRACUNIT)
+  if LDdy < 4 then
+    LItem.depth := Round(FRACUNIT / (TRendererPlane.planeheight / 4) * FRACUNIT)
   else
-    item.depth := Round(FRACUNIT / (TRendererPlane.planeheight / ddy) * FRACUNIT);
+    LItem.depth := Round(FRACUNIT / (TRendererPlane.planeheight / LDdy) * FRACUNIT);
 {$ELSE}
-  if ddy < 4 then
-    item.depth := Cardinal(TX87Double.RoundScaledInverse(FRACUNIT, TRendererPlane.planeheight, 4))
+  if LDdy < 4 then
+    LItem.depth := Cardinal(TX87Double.RoundScaledInverse(FRACUNIT, TRendererPlane.planeheight, 4))
   else
-    item.depth := Cardinal(TX87Double.RoundScaledInverse(FRACUNIT, TRendererPlane.planeheight, ddy));
+    LItem.depth := Cardinal(TX87Double.RoundScaledInverse(FRACUNIT, TRendererPlane.planeheight, LDdy));
 {$ENDIF}
 
-  item.seg := nil;
-  item.mo := nil;
-  item.pass := 0;
+  LItem.seg := nil;
+  LItem.mo := nil;
+  LItem.pass := 0;
 
-  item.start := TRendererSpanDrawers.ds_x1;
-  item.stop := TRendererSpanDrawers.ds_x2;
-  item.planeheightz := MAXINT;
+  LItem.start := TRendererSpanDrawers.ds_x1;
+  LItem.stop := TRendererSpanDrawers.ds_x2;
+  LItem.planeheightz := MAXINT;
 end;
 
 //==============================================================================
@@ -387,7 +387,7 @@ end;
 //==============================================================================
 class procedure TRendererZBuffer.R_DrawColumnToZBuffer;
 var
-  item: Pzbufferitem_t;
+  LItem: Pzbufferitem_t;
 begin
 {$IFDEF DEBUG}
   if not TDelphiRoutines.IsIntegerInRange(TRendererColumnDrawers.dc_x, 0, TRendererDraw.viewwidth - 1) then
@@ -400,19 +400,19 @@ begin
     I_Warning('R_DrawColumnToZBuffer(): dc_yh=%d < dc_yl=%d'#13#10, [TRendererColumnDrawers.dc_yh, TRendererColumnDrawers.dc_yl]);
 {$ENDIF}
 
-  item := TRendererZBufferLocal.R_NewZBufferItem(@Zcolumns[TRendererColumnDrawers.dc_x]);
+  LItem := TRendererZBufferLocal.R_NewZBufferItem(@Zcolumns[TRendererColumnDrawers.dc_x]);
 
 {$IFDEF CPUX86}
-  item.depth := trunc((FRACUNIT / TRendererColumnDrawers.dc_iscale) * FRACUNIT);
+  LItem.depth := trunc((FRACUNIT / TRendererColumnDrawers.dc_iscale) * FRACUNIT);
 {$ELSE}
-  item.depth := Cardinal(TX87Double.TruncFixedReciprocal(TRendererColumnDrawers.dc_iscale));
+  LItem.depth := Cardinal(TX87Double.TruncFixedReciprocal(TRendererColumnDrawers.dc_iscale));
 {$ENDIF}
-  item.seg := TRendererBsp.curline;
-  item.mo := nil;
-  item.pass := 0;
+  LItem.seg := TRendererBsp.curline;
+  LItem.mo := nil;
+  LItem.pass := 0;
 
-  item.start := TRendererColumnDrawers.dc_yl;
-  item.stop := TRendererColumnDrawers.dc_yh;
+  LItem.start := TRendererColumnDrawers.dc_yl;
+  LItem.stop := TRendererColumnDrawers.dc_yh;
 end;
 
 //==============================================================================
@@ -420,9 +420,9 @@ end;
 // R_DrawMaskedColumnToZBuffer
 //
 //==============================================================================
-class procedure TRendererZBuffer.R_DrawMaskedColumnToZBuffer(const mo: Pmobj_t; const depth: Cardinal);
+class procedure TRendererZBuffer.R_DrawMaskedColumnToZBuffer(const AMo: Pmobj_t; const ADepth: Cardinal);
 var
-  item: Pzbufferitem_t;
+  LItem: Pzbufferitem_t;
 begin
 {$IFDEF DEBUG}
   if not TDelphiRoutines.IsIntegerInRange(TRendererColumnDrawers.dc_x, 0, TRendererDraw.viewwidth - 1) then
@@ -435,15 +435,15 @@ begin
     I_Warning('R_DrawMaskedColumnToZBuffer(): dc_yh=%d < dc_yl=%d'#13#10, [TRendererColumnDrawers.dc_yh, TRendererColumnDrawers.dc_yl]);
 {$ENDIF}
 
-  item := TRendererZBufferLocal.R_NewZBufferItem(@Zcolumns[TRendererColumnDrawers.dc_x]);
+  LItem := TRendererZBufferLocal.R_NewZBufferItem(@Zcolumns[TRendererColumnDrawers.dc_x]);
 
-  item.depth := depth;
-  item.seg := nil;
-  item.mo := mo;
-  item.pass := 1;
+  LItem.depth := ADepth;
+  LItem.seg := nil;
+  LItem.mo := AMo;
+  LItem.pass := 1;
 
-  item.start := TRendererColumnDrawers.dc_yl;
-  item.stop := TRendererColumnDrawers.dc_yh;
+  LItem.start := TRendererColumnDrawers.dc_yl;
+  LItem.stop := TRendererColumnDrawers.dc_yh;
 end;
 
 //==============================================================================
@@ -451,10 +451,10 @@ end;
 // R_DrawBatchMaskedColumnToZBuffer
 //
 //==============================================================================
-class procedure TRendererZBuffer.R_DrawBatchMaskedColumnToZBuffer(const mo: Pmobj_t; const depth: Cardinal);
+class procedure TRendererZBuffer.R_DrawBatchMaskedColumnToZBuffer(const AMo: Pmobj_t; const ADepth: Cardinal);
 var
-  item: Pzbufferitem_t;
-  i: integer;
+  LItem: Pzbufferitem_t;
+  LI: integer;
 begin
 {$IFDEF DEBUG}
   if not TDelphiRoutines.IsIntegerInRange(TRendererColumnDrawers.dc_x, 0, TRendererDraw.viewwidth - 1) then
@@ -467,17 +467,17 @@ begin
     I_Warning('R_DrawBatchMaskedColumnToZBuffer(): dc_yh=%d < dc_yl=%d'#13#10, [TRendererColumnDrawers.dc_yh, TRendererColumnDrawers.dc_yl]);
 {$ENDIF}
 
-  for i := TRendererColumnDrawers.dc_x to TRendererColumnDrawers.dc_x + TRendererBatchColumnDrawers.num_batch_columns do
+  for LI := TRendererColumnDrawers.dc_x to TRendererColumnDrawers.dc_x + TRendererBatchColumnDrawers.num_batch_columns do
   begin
-    item := TRendererZBufferLocal.R_NewZBufferItem(@Zcolumns[i]);
+    LItem := TRendererZBufferLocal.R_NewZBufferItem(@Zcolumns[LI]);
 
-    item.depth := depth;
-    item.seg := nil;
-    item.mo := mo;
-    item.pass := 1;
+    LItem.depth := ADepth;
+    LItem.seg := nil;
+    LItem.mo := AMo;
+    LItem.pass := 1;
 
-    item.start := TRendererColumnDrawers.dc_yl;
-    item.stop := TRendererColumnDrawers.dc_yh;
+    LItem.start := TRendererColumnDrawers.dc_yl;
+    LItem.stop := TRendererColumnDrawers.dc_yh;
   end;
 end;
 
@@ -486,26 +486,26 @@ end;
 // R_DrawVoxelPixelToZBuffer
 //
 //==============================================================================
-class procedure TRendererZBuffer.R_DrawVoxelPixelToZBuffer(const depth: Cardinal; const x, y: integer; const mo: Pmobj_t);
+class procedure TRendererZBuffer.R_DrawVoxelPixelToZBuffer(const ADepth: Cardinal; const AX, AY: integer; const AMo: Pmobj_t);
 var
-  item: Pzbufferitem_t;
+  LItem: Pzbufferitem_t;
 begin
 {$IFDEF DEBUG}
-  if not TDelphiRoutines.IsIntegerInRange(x, 0, TRendererDraw.viewwidth - 1) then
-    I_Warning('R_DrawVoxelPixelToZBuffer(): ds_x=%d not in range [0..viewwidth(=%d) - 1]'#13#10, [x, TRendererDraw.viewwidth]);
-  if not TDelphiRoutines.IsIntegerInRange(y, 0, TRendererDraw.viewheight - 1) then
-    I_Warning('R_DrawVoxelPixelToZBuffer(): ds_yl=%d not in range [0..viewheight(=%d) - 1]'#13#10, [y, TRendererDraw.viewheight]);
+  if not TDelphiRoutines.IsIntegerInRange(AX, 0, TRendererDraw.viewwidth - 1) then
+    I_Warning('R_DrawVoxelPixelToZBuffer(): ds_x=%d not in range [0..viewwidth(=%d) - 1]'#13#10, [AX, TRendererDraw.viewwidth]);
+  if not TDelphiRoutines.IsIntegerInRange(AY, 0, TRendererDraw.viewheight - 1) then
+    I_Warning('R_DrawVoxelPixelToZBuffer(): ds_yl=%d not in range [0..viewheight(=%d) - 1]'#13#10, [AY, TRendererDraw.viewheight]);
 {$ENDIF}
 
-  item := TRendererZBufferLocal.R_NewZBufferItem(@Zcolumns[x]);
+  LItem := TRendererZBufferLocal.R_NewZBufferItem(@Zcolumns[AX]);
 
-  item.depth := depth;
-  item.seg := nil;
-  item.mo := mo;
-  item.pass := 1;
+  LItem.depth := ADepth;
+  LItem.seg := nil;
+  LItem.mo := AMo;
+  LItem.pass := 1;
 
-  item.start := y;
-  item.stop := y;
+  LItem.start := AY;
+  LItem.stop := AY;
 end;
 
 //==============================================================================
@@ -513,10 +513,10 @@ end;
 // R_DrawVoxelColumnToZBuffer
 //
 //==============================================================================
-class procedure TRendererZBuffer.R_DrawVoxelColumnToZBuffer(const depth: Cardinal; const mo: Pmobj_t);
+class procedure TRendererZBuffer.R_DrawVoxelColumnToZBuffer(const ADepth: Cardinal; const AMo: Pmobj_t);
 var
-  Z: Pzbuffer_t;
-  item: Pzbufferitem_t;
+  LZ: Pzbuffer_t;
+  LItem: Pzbufferitem_t;
 begin
 {$IFDEF DEBUG}
   if not TDelphiRoutines.IsIntegerInRange(TRendererColumnDrawers.dc_x, 0, TRendererDraw.viewwidth - 1) then
@@ -529,32 +529,32 @@ begin
     I_Warning('R_DrawVoxelColumnToZBuffer(): dc_yh=%d < dc_yl=%d'#13#10, [TRendererColumnDrawers.dc_yh, TRendererColumnDrawers.dc_yl]);
 {$ENDIF}
 
-  Z := @Zcolumns[TRendererColumnDrawers.dc_x];
-  if Z.numitems > 0 then
+  LZ := @Zcolumns[TRendererColumnDrawers.dc_x];
+  if LZ.numitems > 0 then
   begin
-    item := @Z.items[Z.numitems - 1];
-    if item.seg = nil then
-      if item.mo = mo then
-        if depth = item.depth then
-          if TRendererColumnDrawers.dc_yl <= item.stop + 1 then
-            if TRendererColumnDrawers.dc_yl >= item.start then
+    LItem := @LZ.items[LZ.numitems - 1];
+    if not Assigned(LItem.seg) then
+      if LItem.mo = AMo then
+        if ADepth = LItem.depth then
+          if TRendererColumnDrawers.dc_yl <= LItem.stop + 1 then
+            if TRendererColumnDrawers.dc_yl >= LItem.start then
             begin
-              if TRendererColumnDrawers.dc_yh <= item.stop then
+              if TRendererColumnDrawers.dc_yh <= LItem.stop then
                 Exit;
-              item.stop := TRendererColumnDrawers.dc_yh;
+              LItem.stop := TRendererColumnDrawers.dc_yh;
               Exit;
             end;
   end;
 
-  item := TRendererZBufferLocal.R_NewZBufferItem(Z);
+  LItem := TRendererZBufferLocal.R_NewZBufferItem(LZ);
 
-  item.depth := depth;
-  item.seg := nil;
-  item.mo := mo;
-  item.pass := 1;
+  LItem.depth := ADepth;
+  LItem.seg := nil;
+  LItem.mo := AMo;
+  LItem.pass := 1;
 
-  item.start := TRendererColumnDrawers.dc_yl;
-  item.stop := TRendererColumnDrawers.dc_yh;
+  LItem.start := TRendererColumnDrawers.dc_yl;
+  LItem.stop := TRendererColumnDrawers.dc_yh;
 end;
 
 //==============================================================================
@@ -562,12 +562,12 @@ end;
 // R_DrawBatchVoxelColumnToZBuffer
 //
 //==============================================================================
-class procedure TRendererZBuffer.R_DrawBatchVoxelColumnToZBuffer(const depth: Cardinal; const mo: Pmobj_t);
+class procedure TRendererZBuffer.R_DrawBatchVoxelColumnToZBuffer(const ADepth: Cardinal; const AMo: Pmobj_t);
 var
-  Z: Pzbuffer_t;
-  item: Pzbufferitem_t;
-  i, j: integer;
-  merged: boolean;
+  LZ: Pzbuffer_t;
+  LItem: Pzbufferitem_t;
+  LI, LJ: integer;
+  LMerged: boolean;
 begin
 {$IFDEF DEBUG}
   if not TDelphiRoutines.IsIntegerInRange(TRendererColumnDrawers.dc_x, 0, TRendererDraw.viewwidth - 1) then
@@ -580,57 +580,57 @@ begin
     I_Warning('R_DrawBatchVoxelColumnToZBuffer(): dc_yh=%d < dc_yl=%d'#13#10, [TRendererColumnDrawers.dc_yh, TRendererColumnDrawers.dc_yl]);
 {$ENDIF}
 
-  for i := TRendererColumnDrawers.dc_x to TRendererColumnDrawers.dc_x + TRendererBatchColumnDrawers.num_batch_columns do
+  for LI := TRendererColumnDrawers.dc_x to TRendererColumnDrawers.dc_x + TRendererBatchColumnDrawers.num_batch_columns do
   begin
-    Z := @Zcolumns[i];
+    LZ := @Zcolumns[LI];
 
-    merged := false;
-    for j := Z.numitems - 1 downto Z.numitems - 8 do
+    LMerged := false;
+    for LJ := LZ.numitems - 1 downto LZ.numitems - 8 do
     begin
-      if j < 0 then
+      if LJ < 0 then
         Break;
-      item := @Z.items[j];
-      if item.seg = nil then
+      LItem := @LZ.items[LJ];
+      if not Assigned(LItem.seg) then
       begin
-        if item.mo = mo then
+        if LItem.mo = AMo then
         begin
-          if depth = item.depth then
+          if ADepth = LItem.depth then
           begin
-            if TRendererColumnDrawers.dc_yl <= item.stop + 1 then
-              if TRendererColumnDrawers.dc_yl >= item.start then
+            if TRendererColumnDrawers.dc_yl <= LItem.stop + 1 then
+              if TRendererColumnDrawers.dc_yl >= LItem.start then
               begin
-                if TRendererColumnDrawers.dc_yh > item.stop then
-                  item.stop := TRendererColumnDrawers.dc_yh;
-                merged := True;
+                if TRendererColumnDrawers.dc_yh > LItem.stop then
+                  LItem.stop := TRendererColumnDrawers.dc_yh;
+                LMerged := True;
                 Break;
               end;
-            if TRendererColumnDrawers.dc_yh >= item.start - 1 then
-              if TRendererColumnDrawers.dc_yh <= item.stop then
+            if TRendererColumnDrawers.dc_yh >= LItem.start - 1 then
+              if TRendererColumnDrawers.dc_yh <= LItem.stop then
               begin
-                if TRendererColumnDrawers.dc_yl < item.start then
-                  item.start := TRendererColumnDrawers.dc_yl;
-                merged := True;
+                if TRendererColumnDrawers.dc_yl < LItem.start then
+                  LItem.start := TRendererColumnDrawers.dc_yl;
+                LMerged := True;
                 Break;
               end;
           end;
-          if depth >= item.depth then
+          if ADepth >= LItem.depth then
           begin
-            if TRendererColumnDrawers.dc_yl <= item.start then
-              if TRendererColumnDrawers.dc_yh >= item.stop then
+            if TRendererColumnDrawers.dc_yl <= LItem.start then
+              if TRendererColumnDrawers.dc_yh >= LItem.stop then
               begin
-                item.start := TRendererColumnDrawers.dc_yl;
-                item.stop := TRendererColumnDrawers.dc_yh;
-                item.depth := depth;
-                merged := True;
+                LItem.start := TRendererColumnDrawers.dc_yl;
+                LItem.stop := TRendererColumnDrawers.dc_yh;
+                LItem.depth := ADepth;
+                LMerged := True;
                 Break;
               end;
           end
           else
           begin
-            if TRendererColumnDrawers.dc_yl >= item.start then
-              if TRendererColumnDrawers.dc_yh <= item.stop then
+            if TRendererColumnDrawers.dc_yl >= LItem.start then
+              if TRendererColumnDrawers.dc_yh <= LItem.stop then
               begin
-                merged := True;
+                LMerged := True;
                 Break;
               end;
           end
@@ -642,18 +642,18 @@ begin
         Break;
     end;
 
-    if merged then
+    if LMerged then
       Continue;
 
-    item := TRendererZBufferLocal.R_NewZBufferItem(Z);
+    LItem := TRendererZBufferLocal.R_NewZBufferItem(LZ);
 
-    item.depth := depth;
-    item.seg := nil;
-    item.mo := mo;
-    item.pass := 1;
+    LItem.depth := ADepth;
+    LItem.seg := nil;
+    LItem.mo := AMo;
+    LItem.pass := 1;
 
-    item.start := TRendererColumnDrawers.dc_yl;
-    item.stop := TRendererColumnDrawers.dc_yh;
+    LItem.start := TRendererColumnDrawers.dc_yl;
+    LItem.stop := TRendererColumnDrawers.dc_yh;
   end;
 end;
 
@@ -662,47 +662,47 @@ end;
 // R_ZBufferAt
 //
 //==============================================================================
-class function TRendererZBuffer.R_ZBufferAt(const x, y: integer): Pzbufferitem_t;
+class function TRendererZBuffer.R_ZBufferAt(const AX, AY: integer): Pzbufferitem_t;
 var
-  Z: Pzbuffer_t;
-  pi, pistop: Pzbufferitem_t;
-  maxdepth, depth: Cardinal;
+  LZ: Pzbuffer_t;
+  LPi, LPistop: Pzbufferitem_t;
+  LMaxdepth, LDepth: Cardinal;
 begin
   result := @TRendererZBufferLocal.stubzitem;
-  maxdepth := 0;
+  LMaxdepth := 0;
 
-  Z := @Zcolumns[x];
-  pi := @Z.items[0];
-  pistop := @Z.items[Z.numitems];
-  while pi <> pistop do
+  LZ := @Zcolumns[AX];
+  LPi := @LZ.items[0];
+  LPistop := @LZ.items[LZ.numitems];
+  while LPi <> LPistop do
   begin
-    if (y >= pi.start) and (y <= pi.stop) then
+    if (AY >= LPi.start) and (AY <= LPi.stop) then
     begin
-      depth := pi.depth;
-      if depth > maxdepth then
+      LDepth := LPi.depth;
+      if LDepth > LMaxdepth then
       begin
-        result := pi;
-        maxdepth := depth;
+        result := LPi;
+        LMaxdepth := LDepth;
       end;
     end;
-    inc(pi);
+    inc(LPi);
   end;
 
-  Z := @Zspans[y];
-  pi := @Z.items[0];
-  pistop := @Z.items[Z.numitems];
-  while pi <> pistop do
+  LZ := @Zspans[AY];
+  LPi := @LZ.items[0];
+  LPistop := @LZ.items[LZ.numitems];
+  while LPi <> LPistop do
   begin
-    if (x >= pi.start) and (x <= pi.stop) then
+    if (AX >= LPi.start) and (AX <= LPi.stop) then
     begin
-      depth := pi.depth;
-      if depth > maxdepth then
+      LDepth := LPi.depth;
+      if LDepth > LMaxdepth then
       begin
-        result := pi;
-        maxdepth := depth;
+        result := LPi;
+        LMaxdepth := LDepth;
       end;
     end;
-    inc(pi);
+    inc(LPi);
   end;
 end;
 
@@ -711,18 +711,18 @@ end;
 // CmdExportZBuffer
 //
 //==============================================================================
-class procedure TRendererZBufferLocal.CmdExportZBuffer(const fname: string);
+class procedure TRendererZBufferLocal.CmdExportZBuffer(const AFname: string);
 begin
-  if fname = '' then
+  if AFname = '' then
   begin
-    TDelphiRoutines.printf('Please specify the PNG filename to save zbuffer'#13#10);
+    TConsolePrinter.Printf('Please specify the PNG filename to save zbuffer'#13#10);
     exit;
   end;
 
-  if TDelphiRoutines.strupper(TDelphiRoutines.fext(fname)) <> '.PNG' then
-    export_zbuffer_path := fname + '.png'
+  if TDelphiRoutines.strupper(TDelphiRoutines.fext(AFname)) <> '.PNG' then
+    export_zbuffer_path := AFname + '.png'
   else
-    export_zbuffer_path := fname;
+    export_zbuffer_path := AFname;
   export_zbuffer := true;
 end;
 
@@ -733,34 +733,34 @@ end;
 //==============================================================================
 class procedure TRendererZBufferLocal.DoExportZBuffer;
 var
-  x, y: integer;
-  z, maxz: Cardinal;
-  depths: PLongWordArray;
-  grey: PByteArray;
-  depthsize, greysize: integer;
+  LX, LY: integer;
+  LZ, LMaxz: Cardinal;
+  LDepths: PLongWordArray;
+  LGrey: PByteArray;
+  LDepthsize, LGreysize: integer;
 begin
-  depthsize := TGameDefState.SCREENWIDTH * TGameDefState.SCREENHEIGHT * 4;
-  greysize := TGameDefState.SCREENWIDTH * TGameDefState.SCREENHEIGHT;
-  depths := TDelphiRoutines.malloc(depthsize);
-  grey := TDelphiRoutines.malloc(greysize);
+  LDepthsize := TGameDefState.SCREENWIDTH * TGameDefState.SCREENHEIGHT * 4;
+  LGreysize := TGameDefState.SCREENWIDTH * TGameDefState.SCREENHEIGHT;
+  LDepths := TDelphiRoutines.malloc(LDepthsize);
+  LGrey := TDelphiRoutines.malloc(LGreysize);
 
-  maxz := 0;
-  for x := 0 to TGameDefState.SCREENWIDTH - 1 do
-    for y := 0 to TGameDefState.SCREENHEIGHT - 1 do
+  LMaxz := 0;
+  for LX := 0 to TGameDefState.SCREENWIDTH - 1 do
+    for LY := 0 to TGameDefState.SCREENHEIGHT - 1 do
     begin
-      z := TRendererZBuffer.R_ZBufferAt(x, y).depth;
-      if z > maxz then
-        maxz := z;
-      depths[y * TGameDefState.SCREENWIDTH + x] := z;
+      LZ := TRendererZBuffer.R_ZBufferAt(LX, LY).depth;
+      if LZ > LMaxz then
+        LMaxz := LZ;
+      LDepths[LY * TGameDefState.SCREENWIDTH + LX] := LZ;
     end;
 
-  for x := 0 to greysize - 1 do
-    grey[x] := Byte(Trunc(Sqrt(depths[x] / (maxz + 1)) * 255));
+  for LX := 0 to LGreysize - 1 do
+    LGrey[LX] := Byte(Trunc(Sqrt(LDepths[LX] / (LMaxz + 1)) * 255));
 
-  TPngFileWriter.SaveGray(export_zbuffer_path, grey, TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT);
+  TPngFileWriter.SaveGray(export_zbuffer_path, LGrey, TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT);
 
-  TDelphiRoutines.memfree(pointer(depths), depthsize);
-  TDelphiRoutines.memfree(pointer(grey), greysize);
+  TDelphiRoutines.memfree(pointer(LDepths), LDepthsize);
+  TDelphiRoutines.memfree(pointer(LGrey), LGreysize);
 end;
 
 //==============================================================================
@@ -782,22 +782,22 @@ end;
 //==============================================================================
 class procedure TRendererZBuffer.R_ShutDownZBuffer;
 var
-  i: integer;
+  LI: integer;
 begin
-  for i := 0 to MAXWIDTH do
-    if Zcolumns[i].numrealitems > 0 then
+  for LI := 0 to MAXWIDTH do
+    if Zcolumns[LI].numrealitems > 0 then
     begin
-      TDelphiRoutines.memfree(pointer(Zcolumns[i].items), Zcolumns[i].numrealitems * SizeOf(zbufferitem_t));
-      Zcolumns[i].numrealitems := 0;
-      Zcolumns[i].numitems := 0;
+      TDelphiRoutines.memfree(pointer(Zcolumns[LI].items), Zcolumns[LI].numrealitems * SizeOf(zbufferitem_t));
+      Zcolumns[LI].numrealitems := 0;
+      Zcolumns[LI].numitems := 0;
     end;
 
-  for i := 0 to MAXHEIGHT do
-    if Zspans[i].numrealitems > 0 then
+  for LI := 0 to MAXHEIGHT do
+    if Zspans[LI].numrealitems > 0 then
     begin
-      TDelphiRoutines.memfree(pointer(Zspans[i].items), Zspans[i].numrealitems * SizeOf(zbufferitem_t));
-      Zspans[i].numrealitems := 0;
-      Zspans[i].numitems := 0;
+      TDelphiRoutines.memfree(pointer(Zspans[LI].items), Zspans[LI].numrealitems * SizeOf(zbufferitem_t));
+      Zspans[LI].numrealitems := 0;
+      Zspans[LI].numitems := 0;
     end;
 end;
 
@@ -824,12 +824,12 @@ end;
 //==============================================================================
 class procedure TRendererZBuffer.R_ClearZBuffer;
 var
-  i: integer;
+  LI: integer;
 begin
-  for i := 0 to TRendererDraw.viewwidth do
-    Zcolumns[i].numitems := 0;
-  for i := 0 to TRendererDraw.viewheight do
-    Zspans[i].numitems := 0;
+  for LI := 0 to TRendererDraw.viewwidth do
+    Zcolumns[LI].numitems := 0;
+  for LI := 0 to TRendererDraw.viewheight do
+    Zspans[LI].numitems := 0;
 end;
 
 //==============================================================================
@@ -840,40 +840,40 @@ end;
 //  This gives a huge boost when applying lightmap on masked
 //
 //==============================================================================
-class procedure TRendererZBuffer.R_CreateZColumnCache(const dbmin: Cardinal; const x: integer; const yl, yh: integer; const cache: Pzbuffercolumncache_t);
+class procedure TRendererZBuffer.R_CreateZColumnCache(const ADbmin: Cardinal; const AX: integer; const AYl, AYh: integer; const ACache: Pzbuffercolumncache_t);
 var
-  Z: Pzbuffer_t;
-  pi, pistop: Pzbufferitem_t;
-  i: integer;
+  LZ: Pzbuffer_t;
+  LPi, LPistop: Pzbufferitem_t;
+  LI: integer;
 begin
-  for i := yl to yh do
-    cache[i] := @TRendererZBufferLocal.stubzitem;
+  for LI := AYl to AYh do
+    ACache[LI] := @TRendererZBufferLocal.stubzitem;
 
-  Z := @Zcolumns[x];
-  pi := @Z.items[0];
-  pistop := @Z.items[Z.numitems];
-  while pi <> pistop do
+  LZ := @Zcolumns[AX];
+  LPi := @LZ.items[0];
+  LPistop := @LZ.items[LZ.numitems];
+  while LPi <> LPistop do
   begin
-    if pi.depth >= dbmin then
-      if (yl <= pi.stop) and (yh >= pi.start) then
-        for i := TDelphiRoutines.MaxI(yl, pi.start) to TDelphiRoutines.MinI(yh, pi.stop) do
-          if cache[i].depth < pi.depth then
-            cache[i] := pi;
-    inc(pi);
+    if LPi.depth >= ADbmin then
+      if (AYl <= LPi.stop) and (AYh >= LPi.start) then
+        for LI := TDelphiRoutines.MaxI(AYl, LPi.start) to TDelphiRoutines.MinI(AYh, LPi.stop) do
+          if ACache[LI].depth < LPi.depth then
+            ACache[LI] := LPi;
+    inc(LPi);
   end;
 
-  for i := yh to yl do
+  for LI := AYh to AYl do
   begin
-    Z := @Zspans[i];
-    pi := @Z.items[0];
-    pistop := @Z.items[Z.numitems];
-    while pi <> pistop do
+    LZ := @Zspans[LI];
+    LPi := @LZ.items[0];
+    LPistop := @LZ.items[LZ.numitems];
+    while LPi <> LPistop do
     begin
-      if pi.depth >= dbmin then
-        if (x >= pi.start) and (x <= pi.stop) then
-          if cache[i].depth < pi.depth then
-            cache[i] := pi;
-      inc(pi);
+      if LPi.depth >= ADbmin then
+        if (AX >= LPi.start) and (AX <= LPi.stop) then
+          if ACache[LI].depth < LPi.depth then
+            ACache[LI] := LPi;
+      inc(LPi);
     end;
   end;
 

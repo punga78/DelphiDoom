@@ -13,6 +13,7 @@ Per rifare una misura: `Tools\Compila-Interbloccato.ps1 -Progetti Tests/DelphiDo
 | Audio | 98% | 2794 / 2840 | 462 | verde |
 | AudioMix | 98% | 602 / 612 | 87 | verde |
 | Automap | 100% | 535 / 535 | 81 | verde |
+| Base | 0% | nessuna unit di `IdTech1\Base` collegata | 18 | verde (vedi "Sotto il 90%") |
 | Blockmap | 98% | 255 / 259 | 26 | verde |
 | BotAi | 95% | 5683 / 5955 | 192 | verde |
 | Bytes | 98% | 115 / 117 | 25 | verde |
@@ -24,13 +25,17 @@ Per rifare una misura: `Tools\Compila-Interbloccato.ps1 -Progetti Tests/DelphiDo
 | Compression | 96% | 1066 / 1101 | 21 | verde |
 | Configuration | 99% | 359 / 362 | 58 | verde |
 | Console | 98% | 3085 / 3137 | 431 | verde |
-| D3Game | 85% | 14918 / 17500 (unione D3Game + D3Host sulla cartella, misura del 2026-12-19: la cartella e' cresciuta da 13600 righe) | 173 + 577 (D3Host) | verde |
-| D3Host | 95% | 2075 / 2171 | 402 | verde |
+| D3Backend | 96% | 4645 / 4790 (unione D3Backend + D3BackendScene; 4176 / 4310 con la sola D3Backend) | 224 + 44 (D3BackendScene, 1 ignorato) | verde |
+| D3Game | 90% | 22625 / 25116 (unione D3Game + D3Host sulla cartella, 2026-12-24: la cartella e' cresciuta da 17500 righe) | 271 + 679 (D3Host) | verde |
+| D3Host | 95% | 2075 / 2171 | 679 | verde |
+| D3Render | 95% | 5515 / 5789 (unione D3Render + D3BackendScene + D3Host; 5436 / 5789 con la sola D3Render) | 215 | verde |
+| D3Sound | 91% | 643 / 706 (provata dal progetto D3Host, non ne ha uno proprio) | 43 (in D3Host) | verde |
 | Decl | 98% | 7919 / 8071 | 588 | verde |
 | Definitions | 100% | 216 / 216 | 87 | verde |
 | Dehacked | 98% | 1271 / 1290 | 124 | verde |
 | Demo | 100% | 209 / 209 | 25 | verde |
 | DoomScript | 96% | 4351 / 4490 | 324 | verde |
+| Doom3 | 90% | 2107 / 2322 (provata dal progetto D3Host; era 81%, 1885 / 2322) | 743 (in D3Host) | verde |
 | DynLights | 99% | 533 / 536 | 39 | verde |
 | Endoom | 99% | 654 / 657 | 115 | verde |
 | EndoomEditor | 97% | 511 / 522 | 56 | verde |
@@ -40,9 +45,11 @@ Per rifare una misura: `Tools\Compila-Interbloccato.ps1 -Progetti Tests/DelphiDo
 | FontEditor | 92% | 431 / 466 | 35 | verde |
 | GameData | 97% | 179 / 183 | 40 | verde |
 | GameHost | 53% | 357 / 671 | 89 | verde |
+| GameMath | 98% | 762 / 775 (progetto MathCore) | 408 (in MathCore) | verde |
 | Geometry | 92% | 5004 / 5384 | 294 | verde |
 | Glbsp | 94% | 3155 / 3333 | 146 | verde |
 | GlMath | 100% | 159 / 159 | 19 | verde |
+| GlAutomap, GlContext, GlLevel, GlScene, GlTexture | 100%, 100%, 97%, 93%, 98% | 658 / 674 (progetto OpenGl) | 372 (in OpenGl) | verde |
 | Greed | 90% | 15395 / 16990 | 1308 | verde |
 | Gui | 96% | 8504 / 8816 | 412 | verde |
 | Hud | 100% | 737 / 737 | 168 | verde |
@@ -52,6 +59,7 @@ Per rifare una misura: `Tools\Compila-Interbloccato.ps1 -Progetti Tests/DelphiDo
 | IdLib.Math | 99% | 1149 / 1150 | 18 | verde |
 | IdLib.Text | 92% | 1873 / 2015 | 15 | verde |
 | IdTech | 100% | 80 / 80 | 17 | verde |
+| Info | 96% | 415 / 428 (progetto InfoTables) | 83 (in InfoTables) | verde |
 | Imaging | 98% | 1510 / 1540 | 283 | verde |
 | Input | 99% | 337 / 339 | 59 | verde |
 | Iwad | 96% | 385 / 398 | 90 | verde |
@@ -69,8 +77,11 @@ Per rifare una misura: `Tools\Compila-Interbloccato.ps1 -Progetti Tests/DelphiDo
 | Mp3 | 92% | 2190 / 2378 | 96 | verde |
 | MusInfo | 98% | 129 / 131 | 60 | verde |
 | Net | 97% | 1305 / 1336 | 249 | verde |
+| NetQ3 | 97% | 1616 / 1665 (progetto Net) | 314 (in Net) | verde |
+| NetTransport | 92% | 472 / 513 (progetto Net; le unit HTTP e il socket Winsock non citate dai test non sono nella mappa) | 314 (in Net) | verde |
 | Nodes | 98% | 559 / 566 | 136 | verde |
 | Obituary | 100% | 96 / 96 | 44 | verde |
+| OpenGlBinding\Recorder | 98% | 1119 / 1132 (progetto OpenGl; era 60%, 684 / 1132) | 372 (in OpenGl) | verde |
 | Ogg | 95% | 762 / 794 | 66 | verde |
 | Opl | 95% | 1175 / 1224 | 44 | verde |
 | Palette | 99% | 676 / 681 | 130 | verde |
@@ -138,7 +149,7 @@ Per rifare una misura: `Tools\Compila-Interbloccato.ps1 -Progetti Tests/DelphiDo
 |---|---|---|
 | Common | 4% | `IdTech1\Common` e' il codice storico del motore (`d_delphi`, `m_*`): il progetto di test ne esercita una parte minima, il resto richiede il motore intero |
 | GameHost | 53% | piattaforma dei giochi: finestra, DirectDraw/OpenGL e dispositivi veri non si provano con DUnitX |
-| D3Game | 88% | misura corretta il 2026-12-15 (vedi Note): 89% senza le unit della figura articolata (`AF*`, `Physics.AF`, di un altro lavoro). Restano `PhysicsRigidBody` (69%), `AI` (75%), `Physics.Monster` (76%), `AI.Movement` (75%), `AI.PathPredictor` (62%), `AI.Kick` (29%), rami di errore e di bind di `Entity`: servono scene con AAS, contatti e corpi rigidi veri |
+| Base | 0% | `IdTech1\Base` (501 unit) e' il motore storico: le unit richiedono il renderer e i globali del gioco e non si collegano a un progetto di test. `Tests.Base` (#283) caratterizza quattro possibili difetti copiando la logica nel test: non esegue righe del motore |
 | XcomBattlescape | 95% | era 89% (2333 / 2623): `UnitSprite` e `UnitSpriteUfo` sono ora provati da `TTestXcomUnitSprite` (veicoli, mani sinistre, unita' volanti, tutte le routine di disegno) senza dati di gioco; ora 2513 / 2623 |
 | Q3Host | 90% | ora a 7092 / 7877 (margine di 3 righe): restano `Server` (293 righe non coperte, 68%), `Bot.Aas`, `Bot.GoalSyscalls`, `Bot.Bsp`, `ServerSnapshots`: servono un server con client e una mappa, o un botlib con una mappa AAS |
 
@@ -156,4 +167,5 @@ Per rifare una misura: `Tools\Compila-Interbloccato.ps1 -Progetti Tests/DelphiDo
 - **Metodo (2026-12-16)**: la misura con le sole unit elencate nel `.dpr` di test (prima colonna delle misure del 2026-12-15) sottostimava Greed: sull'intera cartella `Games\Greed` (`-Cartella Games\Greed`, 16990 righe) la copertura e' 90%. Per le librerie Xcom la cartella e' `Games\Xcom\<Nome>`. Una misura di Greed dura circa 20 minuti: lanciarla senza `timeout` brevi.
 - **XcomBattle (2026-12-16)**: da 82% a 90% (9634 righe su 10666, 325 test, 0 falliti a Win32 e a Win64) con Tests\Source\DelphiDoom.Tests.XcomBattle.Scene (una battaglia in corso vera: TXcomBattlescapeGame, vista nulla, IA e reazione di fuoco sul salvataggio Tests\Data\XcomBattle\bg\g03_2\start.sav.gz, con le regole di TFTD da Reference\_dati; regole degli oggetti fatte a mano da YAML, MakeRules; senza i dati le prove sono ignorate come quelle Real*). Nuove fixture: UnitFallState (era 0%), ItemScavenger (la attrazione degli oggetti di TFTD e' al piu' 4: la raccolta si prova con regole fatte a mano), BattlescapeGame (fine del turno, limite di turni, riserva dei TU, annullamenti, waypoint, sonda mentale, psionica, conferma del tiro, menu delle azioni), BattleUnit, ProjectileFlyState, UnitWalkState, PathfindingPreview, ExplosionState, SavedBattle (fuoco e fumo al turno, ripresa dei sensi, morale, nodi), TileYaml. Restano sotto il 90% singole unit: UnitDeployer (veicoli, loadWeapons), MapGenerator (comandi di script e difesa della base), Model (costruttore da soldato, serializzazione binaria), AIThinker (lanciamissili e granate), TileEngine. Nessun difetto di produzione trovato. Il progetto di test va eseguito con --exitbehavior:Continue fuori da una console (altrimenti aspetta Invio) e, se altri eseguibili di test girano insieme, con --xmlfile:<altro file> (scrivono tutti dunitx-results.xml).
 - **Aas (2026-12-16)**: la misura del 81% non vedeva i dati di OpenArena: le prove di raggiungibilita', percorsi e cluster li cercavano solo con il percorso relativo all'eseguibile (..\..\..\..\Reference\openarena), che da un worktree non c'e'. Ora provano anche TTestFiles.FindUp (come Tests.XcomBattle con TFTD): con la cartella Reference\openarena del repository la copertura e' **95%** (8058 righe su 8433, 341 test passati e 5 ignorati, a Win32 e a Win64), senza e' ancora 81%. Nessun test nuovo e nessun file di OpenArena nel repository; senza i dati restano ignorati. Restano senza prova che non dipenda da quei dati Reach.Step, Move.Movement, Reach.FuncBobbing, Reach.Jump, JumpPad, Route.Alternative: servirebbero geometrie AAS sintetiche (facce, spigoli e aree costruiti a mano, oltre alla fila di scatole di TAasSample).
-- **L5 (2026-12-19), numeri misurati in questa sessione a Win32 (prima -> dopo)**: **XcomBattlescape** 2333 / 2623 (88%) -> **2513 (95%)** con `TTestXcomUnitSprite` (102 test, nessun dato di gioco: unita' fatte a mano con regole YAML e set di fotogrammi dove ogni fotogramma ha un pixel o un colore che dice quale e'; la fixture dice quale fotogramma e' stato disegnato, dove e quale per ultimo; routine 0, 4, 10-21 di `UnitSprite`, 1-9 e 22 di `UnitSpriteUfo`, ricolorazione, routine non portata); **XcomBattle (Battle)** 9616 / 10668 (90,1%) -> **9636 (90,3%)** con `TTestXcomKillStatistics` (8) e `TTestXcomShotRanges` (3); suite 410 -> 523 test, 0 falliti. Una mutazione delle costanti di `UnitSpriteUfo` (`RARM_1H`, `OFF_X3`) fa fallire 3 test. **Q3Render** 5112 / 5723 (89%) -> **5178 (90%)** con `GlStateBits` (25), `TextureStoreEdges` (11) e `AdapterEdges` (8); 220 test. **Quake3** 4137 / 4519 (**91%**), 473 test, 0 ignorati (compresi quelli della categoria OpenArena: i dati si trovano), nessun test nuovo: il 88% della tabella precedente era su 3794 righe, la cartella e' cresciuta. **Q3Host** 6811 / 7877 (86%) -> **7092 (90%)**, margine di 3 righe, con `DownloadDiskFiles` (19, cartelle temporanee), `BotNullRouter` (8), `ReferencingFiles` (11), `LanServers` (20), `BotEntitySource` (4), `SoundAdapterCalls` (7), `PureVerifierEdges` (18) e in piu' test nelle fixture `ClientDemo` (3 argomenti nil) e `GameWorld` (3: dimensioni fuori limite, modello di brush, modello ruotato); 466 test. **D3Game**: unione D3Game + D3Host sulla cartella `IdTech4\D3Game` misurata ora: **85%** (14918 / 17500, mancano 832 righe), non toccata: restano `renderpresenter` (160 righe, 34%), `physicsrigidbody` (150), `ai` (103), le unit `af.*` della figura articolata (circa 700 righe, vincoli e corpi: servono corpi rigidi e contatti veri), `physics.monster`, `ai.movement`, `ai.pathpredictor`. **GameHost** (53%, finestra e dispositivi) e **Common** (4%, codice storico del motore) non toccate per i motivi della tabella; **Aas** non rimisurata (95% con i dati di OpenArena). Misurare piu' progetti insieme fa collidere `dunitx-results.xml`: una misura alla volta. Nessun difetto di produzione trovato, nessun sorgente di produzione toccato.
+- **L5 (2026-12-19), numeri misurati in questa sessione a Win32 (prima -> dopo)**: **XcomBattlescape** 2333 / 2623 (88%) -> **2513 (95%)** con `TTestXcomUnitSprite` (102 test, nessun dato di gioco: unita' fatte a mano con regole YAML e set di fotogrammi dove ogni fotogramma ha un pixel o un colore che dice quale e'; la fixture dice quale fotogramma e' stato disegnato, dove e quale per ultimo; routine 0, 4, 10-21 di `UnitSprite`, 1-9 e 22 di `UnitSpriteUfo`, ricolorazione, routine non portata); **XcomBattle (Battle)** 9616 / 10668 (90,1%) -> **9636 (90,3%)** con `TTestXcomKillStatistics` (8) e `TTestXcomShotRanges` (3); suite 410 -> 523 test, 0 falliti. Una mutazione delle costanti di `UnitSpriteUfo` (`RARM_1H`, `OFF_X3`) fa fallire 3 test. **Q3Render** 5112 / 5723 (89%) -> **5178 (90%)** con `GlStateBits` (25), `TextureStoreEdges` (11) e `AdapterEdges` (8); 220 test. **Quake3** 4137 / 4519 (**91%**), 473 test, 0 ignorati (compresi quelli della categoria OpenArena: i dati si trovano), nessun test nuovo: il 88% della tabella precedente era su 3794 righe, la cartella e' cresciuta. **Q3Host** 6811 / 7877 (86%) -> **7092 (90%)**, margine di 3 righe, con `DownloadDiskFiles` (19, cartelle temporanee), `BotNullRouter` (8), `ReferencingFiles` (11), `LanServers` (20), `BotEntitySource` (4), `SoundAdapterCalls` (7), `PureVerifierEdges` (18) e in piu' test nelle fixture `ClientDemo` (3 argomenti nil) e `GameWorld` (3: dimensioni fuori limite, modello di brush, modello ruotato); 466 test. **D3Game**: unione D3Game + D3Host sulla cartella `IdTech4\D3Game` misurata ora: **85%** (14918 / 17500, mancano 832 righe), non toccata: restano `renderpresenter` (160 righe, 34%), `physicsrigidbody` (150), `ai` (103), le unit `af.*` della figura articolata (circa 700 righe, vincoli e corpi: servono corpi rigidi e contatti veri), `physics.monster`, `ai.movement`, `ai.pathpredictor`. **GameHost** (53%, finestra e dispositivi) e **Common** (4%, codice storico del motore) non toccate per i motivi della tabella; **Aas** non rimisurata (95% con i dati di OpenArena). Misurare piu' progetti insieme fa collidere `dunitx-results.xml`: una misura alla volta. Nessun difetto di produzione trovato, nessun sorgente di produzione toccato.- **Librerie nuove e D3Game (2026-12-24)**: misurate a Win32 `Base`, `D3Backend`, `D3Render`, `D3Sound`, `D3Game` e `D3Host` (un progetto alla volta). Le misure usano i dati locali di Doom 3 (`Reference\_dati`, trovati anche da un worktree); senza i dati non sono state rimisurate. Le due cifre di `D3Game` scritte prima (85% nella tabella, 88% nei motivi) erano misure di date diverse su una cartella cresciuta (13600, 17500, ora 25116 righe): sul codice di oggi l'unione dava **89%** (22496 / 25116, 109 righe sotto la soglia). Con `TTestD3GameAFConstraintFixed` (6 test: vincolo fisso, che era allo 0%) e `TTestD3GameSysCmds` (8 test: comandi `damage`, `give`, `script`), senza dati di gioco, entrambe in `Tests.D3Host`: **90%** (22625 / 25116, margine di 20 righe). Restano sotto il 50% `AI.MissileEvents`, `Player.WeaponEvents`, `AFEntity.Generic` e `Camera`. Nessun difetto di produzione trovato, nessun sorgente di produzione toccato. `Tools\Copertura.ps1 -Test Base` esce con "Nessuna unit da misurare" (nessuna unit di `IdTech1\Base` nella mappa).
+- **Doom3 e Recorder (2026-12-24)**: misurate per la prima volta le librerie senza un progetto di test proprio (Doom3, GameMath, Info, NetQ3, NetTransport, le unit GL, Recorder). Recorder 60% -> 98% con `TTestOpenGlThunkCalls` (una prova per ognuna delle 110 thunk, con funzioni finte al posto di dglOpenGL: argomenti inoltrati e riga scritta). Doom3 81% -> 90% con prove senza dati di gioco di stub headless, funzioni Sys_, file e cartelle del motore, passi e collegamenti senza gioco, cvar, material delle gui, log del suono e libreria dei modelli; margine di 17 righe, restano `RenderSummary` (89 righe), `View.EntityModels`, `GuiSystem`, `GuiDrawing`. GameHost resta al 53% (finestra, GDI e audio veri). Nessun difetto di produzione trovato.

@@ -6,8 +6,9 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
 unit DelphiDoom.Engine.Music.MusBackend;
+
+{$I Doom32.inc}
 
 interface
 
@@ -182,9 +183,9 @@ begin
   end;
 
   if FDevice = MIDI_MAPPER then
-    TDelphiRoutines.printf(' Using midi mapper'#13#10)
+    TConsolePrinter.Printf(' Using midi mapper'#13#10)
   else
-    TDelphiRoutines.printf(' Using midi device %d'#13#10, [FDevice]);
+    TConsolePrinter.Printf(' Using midi device %d'#13#10, [FDevice]);
 
   LRc := midiStreamOpen(@FStream, @FDevice, 1, 0, 0, CALLBACK_NULL);
   if LRc <> MMSYSERR_NOERROR then
@@ -222,7 +223,7 @@ var
   LI: integer;
   LRc: MMRESULT;
 begin
-  if not ((ASong <> nil) and (FStream <> 0)) then
+  if not ((Assigned(ASong)) and (FStream <> 0)) then
     exit;
 
   LRc := midiOutReset(HMIDIOUT(FStream));
@@ -233,7 +234,7 @@ begin
 
   for LI := 0 to HEADER_COUNT - 1 do
   begin
-    if ASong.Headers[LI].lpData <> nil then
+    if Assigned(ASong.Headers[LI].lpData) then
     begin
       LRc := midiOutUnprepareHeader(HMIDIOUT(FStream), @ASong.Headers[LI], SizeOf(TMidiHdr));
       if LRc <> MMSYSERR_NOERROR then
@@ -395,10 +396,10 @@ var
   LCh: DWORD;
 begin
 // Set volume on output device.
-  if (FCurrent <> nil) and (AVolume = 0) and FStarted then
+  if (Assigned(FCurrent)) and (AVolume = 0) and FStarted then
     StopSong(FCurrent);
 
-  if TSystemRoutines.win_vista_or_newer and (FCurrent <> nil) then
+  if TSystemRoutines.win_vista_or_newer and (Assigned(FCurrent)) then
   begin
     LVol100 := TMidiVolume.PercentOfLevel(AVolume);
 
@@ -433,7 +434,7 @@ var
   LI: integer;
   LRc: MMRESULT;
 begin
-  if (TSoundRoutines.snd_MusicVolume = 0) or (FCurrent = nil) then
+  if (TSoundRoutines.snd_MusicVolume = 0) or (not Assigned(FCurrent)) then
     exit;
 
   for LI := 0 to HEADER_COUNT - 1 do
@@ -441,7 +442,7 @@ begin
     LHeader := @FCurrent.Headers[LI];
     if LHeader.dwFlags and MHDR_DONE <> 0 then
     begin
-      if LHeader.lpData <> nil then
+      if Assigned(LHeader.lpData) then
       begin
         LRc := midiOutUnprepareHeader(HMIDIOUT(FStream), LHeader, SizeOf(TMidiHdr));
         if LRc <> MMSYSERR_NOERROR then

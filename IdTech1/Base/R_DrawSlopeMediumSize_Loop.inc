@@ -1,72 +1,72 @@
     // Current texture index in u,v.
 {$IFDEF SIZE64x64}
 {$IFDEF RIPPLE}
-      spot := ((Cardinal(yfrac + rpl[(Cardinal(xfrac) shr 16) and 127]) shr 10) and (4032)) or
-              ((Cardinal(xfrac + rpl[(Cardinal(yfrac) shr 16) and 127]) shr FRACBITS) and 63);
+      LSpot := ((Cardinal(LYfrac + LRpl[(Cardinal(LXfrac) shr 16) and 127]) shr 10) and (4032)) or
+              ((Cardinal(LXfrac + LRpl[(Cardinal(LYfrac) shr 16) and 127]) shr FRACBITS) and 63);
 {$ELSE}
-      spot := (Cardinal(yfrac) shr 10) and (4032) or (Cardinal(xfrac) shr FRACBITS) and 63;
+      LSpot := (Cardinal(LYfrac) shr 10) and (4032) or (Cardinal(LXfrac) shr FRACBITS) and 63;
 {$ENDIF}
 {$ENDIF}
 
 {$IFDEF SIZE128x128}
 {$IFDEF RIPPLE}
-      spot := (Cardinal(yfrac + rpl[(Cardinal(xfrac) shr 16) and 127]) shr 9) and (16256) or
-              (Cardinal(xfrac + rpl[(Cardinal(yfrac) shr 16) and 127]) shr FRACBITS) and 127;
+      LSpot := (Cardinal(LYfrac + LRpl[(Cardinal(LXfrac) shr 16) and 127]) shr 9) and (16256) or
+              (Cardinal(LXfrac + LRpl[(Cardinal(LYfrac) shr 16) and 127]) shr FRACBITS) and 127;
 {$ELSE}
-      spot := (Cardinal(yfrac) shr 9) and (16256) or (Cardinal(xfrac) shr FRACBITS) and 127;
+      LSpot := (Cardinal(LYfrac) shr 9) and (16256) or (Cardinal(LXfrac) shr FRACBITS) and 127;
 {$ENDIF}
 {$ENDIF}
 
 {$IFDEF SIZE256x256}
 {$IFDEF RIPPLE}
-      spot := (Cardinal(yfrac + rpl[(Cardinal(xfrac) shr 16) and 127]) shr 8) and (65280) or
-              (Cardinal(xfrac + rpl[(Cardinal(yfrac) shr 16) and 127]) shr FRACBITS) and 255;
+      LSpot := (Cardinal(LYfrac + LRpl[(Cardinal(LXfrac) shr 16) and 127]) shr 8) and (65280) or
+              (Cardinal(LXfrac + LRpl[(Cardinal(LYfrac) shr 16) and 127]) shr FRACBITS) and 255;
 {$ELSE}
-      spot := (Cardinal(yfrac) shr 8) and (65280) or (Cardinal(xfrac) shr FRACBITS) and 255;
+      LSpot := (Cardinal(LYfrac) shr 8) and (65280) or (Cardinal(LXfrac) shr FRACBITS) and 255;
 {$ENDIF}
 {$ENDIF}
 
 {$IFDEF SIZE512x512}
 {$IFDEF RIPPLE}
-      spot := (Cardinal(yfrac + rpl[(Cardinal(xfrac) shr 16) and 127]) shr 7) and (261632) or
-              (Cardinal(xfrac + rpl[(Cardinal(yfrac) shr 16) and 127]) shr FRACBITS) and 511;
+      LSpot := (Cardinal(LYfrac + LRpl[(Cardinal(LXfrac) shr 16) and 127]) shr 7) and (261632) or
+              (Cardinal(LXfrac + LRpl[(Cardinal(LYfrac) shr 16) and 127]) shr FRACBITS) and 511;
 {$ELSE}
-      spot := (Cardinal(yfrac) shr 7) and (261632) or (Cardinal(xfrac) shr FRACBITS) and 511;
+      LSpot := (Cardinal(LYfrac) shr 7) and (261632) or (Cardinal(LXfrac) shr FRACBITS) and 511;
 {$ENDIF}
 {$ENDIF}
 
 {$IFDEF SIZE1024x1024}
 {$IFDEF RIPPLE}
-      spot := (Cardinal(yfrac + rpl[(Cardinal(xfrac) shr 16) and 127]) shr 6) and (1047552) or
-              (Cardinal(xfrac + rpl[(Cardinal(yfrac) shr 16) and 127]) shr FRACBITS) and 1023;
+      LSpot := (Cardinal(LYfrac + LRpl[(Cardinal(LXfrac) shr 16) and 127]) shr 6) and (1047552) or
+              (Cardinal(LXfrac + LRpl[(Cardinal(LYfrac) shr 16) and 127]) shr FRACBITS) and 1023;
 {$ELSE}
-      spot := (Cardinal(yfrac) shr 6) and (1047552) or (Cardinal(xfrac) shr FRACBITS) and 1023;
+      LSpot := (Cardinal(LYfrac) shr 6) and (1047552) or (Cardinal(LXfrac) shr FRACBITS) and 1023;
 {$ENDIF}
 {$ENDIF}
 
 {$IFDEF SIZE2048x2048}
 {$IFDEF RIPPLE}
-      spot := (Cardinal(yfrac + rpl[(Cardinal(xfrac) shr 16) and 127]) shr 5) and (4192256) or
-              (Cardinal(xfrac + rpl[(Cardinal(yfrac) shr 16) and 127]) shr FRACBITS) and 2047;
+      LSpot := (Cardinal(LYfrac + LRpl[(Cardinal(LXfrac) shr 16) and 127]) shr 5) and (4192256) or
+              (Cardinal(LXfrac + LRpl[(Cardinal(LYfrac) shr 16) and 127]) shr FRACBITS) and 2047;
 {$ELSE}
-      spot := (Cardinal(yfrac) shr 5) and (4192256) or (Cardinal(xfrac) shr FRACBITS) and 2047;
+      LSpot := (Cardinal(LYfrac) shr 5) and (4192256) or (Cardinal(LXfrac) shr FRACBITS) and 2047;
 {$ENDIF}
 {$ENDIF}
 
 {$IFDEF SIZE4096x4096}
 {$IFDEF RIPPLE}
-      spot := (Cardinal(yfrac + rpl[(Cardinal(xfrac) shr 16) and 127]) shr 4) and (16773120) or
-              (Cardinal(xfrac + rpl[(Cardinal(yfrac) shr 16) and 127]) shr FRACBITS) and 4095;
+      LSpot := (Cardinal(LYfrac + LRpl[(Cardinal(LXfrac) shr 16) and 127]) shr 4) and (16773120) or
+              (Cardinal(LXfrac + LRpl[(Cardinal(LYfrac) shr 16) and 127]) shr FRACBITS) and 4095;
 {$ELSE}
-      spot := (Cardinal(yfrac) shr 4) and (16773120) or (Cardinal(xfrac) shr FRACBITS) and 4095;
+      LSpot := (Cardinal(LYfrac) shr 4) and (16773120) or (Cardinal(LXfrac) shr FRACBITS) and 4095;
 {$ENDIF}
 {$ENDIF}
 
     // Lookup pixel from flat texture tile,
     //  re-index using light/colormap.
-    dest^ := TRendererSpanDrawers.ds_colormap[TRendererSpanDrawers.ds_source[spot]];
-    inc(dest);
+    LDest^ := TRendererSpanDrawers.ds_colormap[TRendererSpanDrawers.ds_source[LSpot]];
+    inc(LDest);
 
     // Next step in u,v.
-    xfrac := xfrac + xstep;
-    yfrac := yfrac + ystep;
+    LXfrac := LXfrac + LXstep;
+    LYfrac := LYfrac + LYstep;

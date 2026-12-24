@@ -7,8 +7,9 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
 unit DelphiDoom.Engine.World.PlayerMissileSpawner;
+
+{$I Doom32.inc}
 
 interface
 
@@ -66,12 +67,12 @@ begin
   LAn := ASource.angle;
   LSlope := TMapBaseRoutines.P_AimLineAttack(ASource, LAn, 16 * 64 * FRACUNIT);
 
-  if TMapAim.LineTarget = nil then
+  if not Assigned(TMapAim.LineTarget) then
   begin
     LAn := LAn + $4000000;
     LSlope := TMapBaseRoutines.P_AimLineAttack(ASource, LAn, 16 * 64 * FRACUNIT);
 
-    if TMapAim.LineTarget = nil then
+    if not Assigned(TMapAim.LineTarget) then
     begin
       LAn := LAn - $8000000;
       LSlope := TMapBaseRoutines.P_AimLineAttack(ASource, LAn, 16 * 64 * FRACUNIT);

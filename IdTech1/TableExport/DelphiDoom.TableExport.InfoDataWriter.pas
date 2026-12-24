@@ -31,6 +31,7 @@ type
     FThings: IExportThingSource;
     FStates: IExportStateSource;
     FSounds: IExportSoundSource;
+    FEnums: IExportEnumNames;
     function IsUnsigned(const AName: string): Boolean;
     function NumberText(const AName: string; AValue: Integer): string;
     function ThingValue(const ALine: TExportPascalLine; const AThing: TExportThing;
@@ -45,11 +46,24 @@ type
     procedure WriteThings(const ALines: TStrings);
     procedure WriteSounds(const ALines: TStrings);
     procedure WriteMusic(const ALines: TStrings);
+    procedure WriteEnumCheck(const ALines: TStrings; AKind: TExportEnum; const ASourceName: string);
+    procedure WriteEnumChecks(const ALines: TStrings; const ASourceName: string);
   public
     /// <exception cref="EArgumentNilException">A source is nil</exception>
     /// <summary>A writer of the tables of a game; ADataProfile has the shape of its sound and song records</summary>
     constructor Create(const AProfile: TExportProfile; const ADataProfile: TExportInfoDataProfile;
-      const AThings: IExportThingSource; const AStates: IExportStateSource; const ASounds: IExportSoundSource);
+      const AThings: IExportThingSource; const AStates: IExportStateSource;
+      const ASounds: IExportSoundSource); overload;
+    /// <summary>
+    ///   A writer that adds, after implementation, a compiler check for every enumeration that AEnums names
+    ///   among states, sprites, things, sounds, songs, genders and render styles (issue #272, slice 7): every
+    ///   value must have the ordinal of its name in the data file and the last value must be the count, so an
+    ///   enumeration of info_h or sounddata in another order does not compile
+    /// </summary>
+    /// <exception cref="EArgumentNilException">A source is nil</exception>
+    constructor Create(const AProfile: TExportProfile; const ADataProfile: TExportInfoDataProfile;
+      const AThings: IExportThingSource; const AStates: IExportStateSource; const ASounds: IExportSoundSource;
+      const AEnums: IExportEnumNames); overload;
     /// <summary>The text of the unit AUnitName; ASourceName is the file the tables come from (it goes in the header)</summary>
     function Write(const AUnitName, ASourceName: string): string;
   end;
@@ -68,6 +82,14 @@ const
   EOL = #13#10;
   PREFIX = 'DG_';
   PER_LINE = 10;
+  /// <summary>The longest line of a compiler check (S17 of docs\STILE.md)</summary>
+  CHECK_LINE_LENGTH = 116;
+  /// <summary>The enumerations that the generated unit checks: the data of the unit uses them</summary>
+  CHECKED_ENUMS: array[0..6] of TExportEnum = (eeState, eeSprite, eeMobj, eeSound, eeMusic, eeGender,
+    eeRenderStyle);
+  /// <summary>The Pascal type of each enumeration, the same in the four games</summary>
+  ENUM_TYPE_NAMES: array[TExportEnum] of string = ('statenum_t', 'spritenum_t', 'sfxenum_t', 'mobjtype_t',
+    'gender_t', 'mobjrenderstyle_t', 'weapontype_t', 'pclass_t', 'ammotype_t', 'musicenum_t');
 
 { TExportInfoDataWriter }
 
@@ -87,6 +109,16 @@ begin
   FThings := AThings;
   FStates := AStates;
   FSounds := ASounds;
+end;
+
+constructor TExportInfoDataWriter.Create(const AProfile: TExportProfile;
+  const ADataProfile: TExportInfoDataProfile; const AThings: IExportThingSource;
+  const AStates: IExportStateSource; const ASounds: IExportSoundSource; const AEnums: IExportEnumNames);
+begin
+  Create(AProfile, ADataProfile, AThings, AStates, ASounds);
+  if not Assigned(AEnums) then
+    raise EArgumentNilException.Create('AEnums');
+  FEnums := AEnums;
 end;
 
 function TExportInfoDataWriter.IsUnsigned(const AName: string): Boolean;
@@ -404,6 +436,54 @@ begin
   ALines.Add('');
 end;
 
+procedure TExportInfoDataWriter.WriteEnumCheck(const ALines: TStrings; AKind: TExportEnum;
+  const ASourceName: string);
+var
+  LTerms: TArray<string>;
+  LIndex: Integer;
+  LLine: string;
+  LText: string;
+begin
+  SetLength(LTerms, FEnums.Count(AKind) + 1);
+  for LIndex := 0 to FEnums.Count(AKind) - 1 do
+    LTerms[LIndex] := '(Ord(' + FEnums.Name(AKind, LIndex) + ') <> ' + IntToStr(LIndex) + ')';
+  // the last value is the count (DO_NUMSTATES, NUMGENDERS...): a value added at the end is a difference too
+  LTerms[High(LTerms)] := '(Ord(High(' + ENUM_TYPE_NAMES[AKind] + ')) <> ' + IntToStr(FEnums.Count(AKind)) + ')';
+  LLine := '{$IF ';
+  for LIndex := 0 to High(LTerms) do
+  begin
+    LText := LTerms[LIndex];
+    if LIndex < High(LTerms) then
+      LText := LText + ' or'
+    else
+      LText := LText + '}';
+    if (LLine <> '{$IF ') and (LLine <> '  ') and (Length(LLine) + 1 + Length(LText) > CHECK_LINE_LENGTH) then
+    begin
+      ALines.Add(LLine);
+      LLine := '  ';
+    end;
+    if (LLine <> '{$IF ') and (LLine <> '  ') then
+      LLine := LLine + ' ';
+    LLine := LLine + LText;
+  end;
+  ALines.Add(LLine);
+  ALines.Add('{$MESSAGE FATAL ''' + ENUM_TYPE_NAMES[AKind] + ' is not the enumeration of ' + ASourceName +
+    ': generate the unit again''}');
+  ALines.Add('{$IFEND}');
+  ALines.Add('');
+end;
+
+procedure TExportInfoDataWriter.WriteEnumChecks(const ALines: TStrings; const ASourceName: string);
+var
+  LKind: TExportEnum;
+begin
+  ALines.Add('// The data of this unit uses the enumerations of info_h and sounddata by ordinal (issue #272, slice 7):');
+  ALines.Add('// an enumeration that is not the one of the data file, in the same order, must not compile');
+  for LKind in CHECKED_ENUMS do
+    if FEnums.Count(LKind) > 0 then
+      WriteEnumCheck(ALines, LKind, ASourceName);
+end;
+
 function TExportInfoDataWriter.Write(const AUnitName, ASourceName: string): string;
 var
   LLines: TStringList;
@@ -419,6 +499,8 @@ begin
     WriteMusic(LLines);
     LLines.Add('implementation');
     LLines.Add('');
+    if Assigned(FEnums) then
+      WriteEnumChecks(LLines, ASourceName);
     LLines.Add('end.');
     Result := LLines.Text;
   finally

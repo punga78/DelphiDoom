@@ -47,14 +47,41 @@ type
   /// <summary>The files of a pak (pack_t): a ZIP with the hash of its names already built</summary>
   IGamePack = interface
     ['{2B6F90C4-7D13-4A8E-B5E0-C19A47D8F326}']
+    /// <summary>
+    ///   Getter of FileName: the path of the pak file.
+    /// </summary>
     function GetFileName: string;
+    /// <summary>
+    ///   Getter of EntryCount: the entries of the ZIP, folders included.
+    /// </summary>
     function GetEntryCount: Integer;
+    /// <summary>
+    ///   Getter of Checksum, computed when the pak is opened.
+    /// </summary>
     function GetChecksum: Cardinal;
+    /// <summary>
+    ///   Getter of Length: the size in bytes of the pak file.
+    /// </summary>
     function GetLength: Int64;
+    /// <summary>
+    ///   Getter of IsAddon: the pak holds an addon.conf.
+    /// </summary>
     function GetIsAddon: Boolean;
+    /// <summary>
+    ///   Getter of Referenced.
+    /// </summary>
     function GetReferenced: Boolean;
+    /// <summary>
+    ///   Setter of Referenced, which marks a pak that a file has been read from.
+    /// </summary>
     procedure SetReferenced(AValue: Boolean);
+    /// <summary>
+    ///   Getter of HasAddonInfo.
+    /// </summary>
     function GetHasAddonInfo: Boolean;
+    /// <summary>
+    ///   Getter of AddonInfo.
+    /// </summary>
     function GetAddonInfo: TGameAddonInfo;
     /// <summary>The name of entry AIndex as the file system compares it: lower case, '/' as separator</summary>
     function EntryName(AIndex: Integer): string;
@@ -118,10 +145,25 @@ type
   /// <summary>An open file for reading: a file of a folder or one inside a pak (idFile_Permanent, idFile_InZip)</summary>
   IGameFile = interface
     ['{57D0B8E6-A2C9-4F31-9E74-1B6A8C3D5F02}']
+    /// <summary>
+    ///   Getter of Name: the relative path asked for.
+    /// </summary>
     function GetName: string;
+    /// <summary>
+    ///   Getter of FullPath.
+    /// </summary>
     function GetFullPath: string;
+    /// <summary>
+    ///   Getter of Length: the size in bytes of the file.
+    /// </summary>
     function GetLength: Integer;
+    /// <summary>
+    ///   Getter of Timestamp: seconds from 1970, 0 inside a pak.
+    /// </summary>
     function GetTimestamp: Int64;
+    /// <summary>
+    ///   Getter of Pack: nil for a file in a folder.
+    /// </summary>
     function GetPack: IGamePack;
     /// <summary>All the bytes of the file</summary>
     function ReadAll: TBytes;

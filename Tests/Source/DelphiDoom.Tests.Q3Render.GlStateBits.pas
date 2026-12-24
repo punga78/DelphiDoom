@@ -31,6 +31,8 @@ type
     destructor Destroy; override;
     /// <summary>Keeps the call as a line</summary>
     procedure Call(const AName: string; const AArguments: array of TQ3GlArg);
+    /// <summary>The cleared depth buffer</summary>
+    function ReadDepth(AX, AY: Integer): Single;
     /// <summary>The calls, one for each line</summary>
     property Lines: TStringList read FLines;
   end;
@@ -91,6 +93,11 @@ implementation
 
 
 { TStateSink }
+
+function TStateSink.ReadDepth(AX, AY: Integer): Single;
+begin
+  Result := 1;
+end;
 
 constructor TStateSink.Create;
 begin

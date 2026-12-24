@@ -34,8 +34,14 @@ type
   /// </summary>
   IIdCommandHost = interface
     ['{0B6E6A1C-5C0F-4F5B-9E58-2A3D6E7C1F21}']
+    /// <summary>
+    ///   Registers a console command. AFlags are the ID_CMD_FL_* bits.
+    /// </summary>
     procedure AddCommand(const AName, ADescription: string; const AFlags: Integer;
       const AHandler: TIdCommandHandler);
+    /// <summary>
+    ///   Removes the console command with that name.
+    /// </summary>
     procedure RemoveCommand(const AName: string);
   end;
 

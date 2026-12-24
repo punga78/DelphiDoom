@@ -1,25 +1,25 @@
-    xfrac := TRendererSpanRegisters.ds_xfrac;
-    yfrac := TRendererSpanRegisters.ds_yfrac;
-    xstep := TRendererSpanRegisters.ds_xstep;
-    ystep := TRendererSpanRegisters.ds_ystep;
+    LXfrac := TRendererSpanRegisters.ds_xfrac;
+    LYfrac := TRendererSpanRegisters.ds_yfrac;
+    LXstep := TRendererSpanRegisters.ds_xstep;
+    LYstep := TRendererSpanRegisters.ds_ystep;
 
 {$IFNDEF NO_INLINE_LOOPS}
-  while count >= 16 do
+  while LCount >= 16 do
   begin
     {$I R_DrawSlopeMediumSize_Loop4.inc}
     {$I R_DrawSlopeMediumSize_Loop4.inc}
     {$I R_DrawSlopeMediumSize_Loop4.inc}
     {$I R_DrawSlopeMediumSize_Loop4.inc}
-    count := count - 16;
+    LCount := LCount - 16;
   end;
-  while count >= 4 do
+  while LCount >= 4 do
   begin
     {$I R_DrawSlopeMediumSize_Loop4.inc}
-    count := count - 4;
+    LCount := LCount - 4;
   end;
 {$ENDIF}
 
-  for i := 0 to count do
+  for LI := 0 to LCount do
   begin
     {$I R_DrawSlopeMediumSize_Loop.inc}
   end;

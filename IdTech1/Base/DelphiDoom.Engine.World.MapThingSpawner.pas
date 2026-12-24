@@ -7,8 +7,9 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
 unit DelphiDoom.Engine.World.MapThingSpawner;
+
+{$I Doom32.inc}
 
 interface
 
@@ -92,7 +93,7 @@ begin
     if TSetupBaseRoutines.deathmatch_p < MAX_DEATHMATCH_STARTS then
     begin
       TDelphiRoutines.memcpy(@TSetupBaseRoutines.deathmatchstarts[TSetupBaseRoutines.deathmatch_p], AMthing, SizeOf(AMthing^));
-      if AUthing <> nil then
+      if Assigned(AUthing) then
         TDelphiRoutines.memcpy(@TSetupBaseRoutines.udeathmatchstarts[TSetupBaseRoutines.deathmatch_p], AUthing, SizeOf(AUthing^))
       else
       begin
@@ -131,7 +132,7 @@ begin
   if TMobjGameRules.SpawnStartSpot(AMthing, AUthing, result) then
     exit;
 
-  if AUthing <> nil then
+  if Assigned(AUthing) then
   begin
     if not TGameSession.NetGame then
       if AUthing.extraflags and UDMF_TF_SINGLE = 0 then
@@ -155,7 +156,7 @@ begin
       exit;
   end;
 
-  if AUthing <> nil then
+  if Assigned(AUthing) then
   begin
     LBit := TDelphiRoutines._SHL(1, Ord(TGameSession.GameSkill));
     if LBit and AUthing.extraflags = 0 then
@@ -204,7 +205,7 @@ begin
     exit;
 
   // spawn it
-  if AUthing <> nil then
+  if Assigned(AUthing) then
   begin
     LX := AUthing.x;
     LY := AUthing.y;
@@ -222,7 +223,7 @@ begin
 
   LZ := TMobjGameRules.SpawnHeightOfType(LI);
 
-  if AUthing <> nil then
+  if Assigned(AUthing) then
     if AUthing.extraflags and UDMF_TF_HASZ <> 0 then
       LZ := AUthing.z;
 
@@ -276,7 +277,7 @@ begin
   TMobjGameRules.MapThingFlags(result, AMthing);
 
   // JVAL: 20220123 - Gravity & Health from UDMF
-  if AUthing <> nil then
+  if Assigned(AUthing) then
   begin
     if AUthing.extraflags and UDMF_TF_HASGRAVITY <> 0 then
     begin

@@ -869,9 +869,7 @@ begin
     LTexture.width := LTexdef.Width;
     LTexture.height := LTexdef.Height;
     LTexture.patchcount := Length(LTexdef.Patches);
-{$IFNDEF OPENGL}
     LTexture.texture32 := nil;
-{$ENDIF}
     _SetTextureName(LTexture, LTexdef.Name);
 
     LPatch := @LTexture.patches[0];
@@ -918,9 +916,7 @@ begin
       LTexture.width := LTexdef.Width;
       LTexture.height := LTexdef.Height;
       LTexture.patchcount := 1;
-{$IFNDEF OPENGL}
       LTexture.texture32 := nil;
-{$ENDIF}
       _SetTextureName(LTexture, LTexdef.Name);
 
       LPatch := @LTexture.patches[0];
@@ -1609,7 +1605,7 @@ var
   LFlat: pointer;
 {$ENDIF}
 begin
-  TDelphiRoutines.printf('R_PrecacheLevel()'#13#10);
+  TConsolePrinter.Printf('R_PrecacheLevel()'#13#10);
 
   if not Assigned(TRendererDataState.precache_planner) then
     I_Error('R_PrecacheLevel(): R_ConfigurePrecache() was not called');
@@ -1670,7 +1666,7 @@ begin
   LFlatmemory := 0;
   LAllocmemory := TDelphiRoutines.GetAllocMemSize;
 
-  TDelphiRoutines.printf(' Precaching flats'#13#10);
+  TConsolePrinter.Printf(' Precaching flats'#13#10);
   for LIndex := 0 to numflats - 1 do
   begin
     if LPlan.FlatPresent[LIndex] then
@@ -1688,13 +1684,13 @@ begin
   end;
 
   LAllocmemory := TDelphiRoutines.GetAllocMemSize - LAllocmemory;
-  TDelphiRoutines.printf('%6d KB memory usage for flats'#13#10, [(LFlatmemory + LAllocmemory) div 1024]);
+  TConsolePrinter.Printf('%6d KB memory usage for flats'#13#10, [(LFlatmemory + LAllocmemory) div 1024]);
 
   // Precache textures.
   LTexturememory := 0;
   LAllocmemory := TDelphiRoutines.GetAllocMemSize;
 
-  TDelphiRoutines.printf(' Precaching textures'#13#10);
+  TConsolePrinter.Printf(' Precaching textures'#13#10);
 {$IFNDEF OPENGL}
   TRendererColumnDrawers.dc_mod := 0;
   TRendererColumnDrawers.dc_texturemod := 0;
@@ -1717,13 +1713,13 @@ begin
 {$ENDIF}
   end;
   LAllocmemory := TDelphiRoutines.GetAllocMemSize - LAllocmemory;
-  TDelphiRoutines.printf('%6d KB memory usage for textures'#13#10, [(LTexturememory + LAllocmemory) div 1024]);
+  TConsolePrinter.Printf('%6d KB memory usage for textures'#13#10, [(LTexturememory + LAllocmemory) div 1024]);
 
   // Precache sprites.
   LSpritememory := 0;
   LAllocmemory := TDelphiRoutines.GetAllocMemSize;
 
-  TDelphiRoutines.printf(' Precaching sprites'#13#10);
+  TConsolePrinter.Printf(' Precaching sprites'#13#10);
   for LIndex := 0 to TRendererThings.numspritespresent - 1 do
   begin
     if LPlan.SpritePresent[LIndex] then
@@ -1741,7 +1737,7 @@ begin
     end;
   end;
   LAllocmemory := TDelphiRoutines.GetAllocMemSize - LAllocmemory;
-  TDelphiRoutines.printf('%6d KB memory usage for sprites'#13#10, [(LSpritememory + LAllocmemory) div 1024]);
+  TConsolePrinter.Printf('%6d KB memory usage for sprites'#13#10, [(LSpritememory + LAllocmemory) div 1024]);
 end;
 
 //==============================================================================

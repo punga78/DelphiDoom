@@ -1,15 +1,15 @@
-    fmod := (Cardinal(frac) and (FRACUNIT - 1)) * DC_HIRESFACTOR div FRACUNIT;
-    spot := (Cardinal(frac) shr FRACBITS) and 127;
-    spot2 := (Cardinal(spot) + 1) and 127;
-    c := TRendererHires.hirestable[fmod, TRendererColumnDrawers.dc_source[spot], TRendererColumnDrawers.dc_source[spot2]];
+    LFmod := (Cardinal(LFrac) and (FRACUNIT - 1)) * DC_HIRESFACTOR div FRACUNIT;
+    LSpot := (Cardinal(LFrac) shr FRACBITS) and 127;
+    LSpot2 := (Cardinal(LSpot) + 1) and 127;
+    LC := TRendererHires.hirestable[LFmod, TRendererColumnDrawers.dc_source[LSpot], TRendererColumnDrawers.dc_source[LSpot2]];
 {$IFDEF INVERSECOLORMAPS}
-    r1 := c;
-    g1 := c shr 8;
-    b1 := c shr 16;
-    destl^ := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
+    LR1 := LC;
+    LG1 := LC shr 8;
+    LB1 := LC shr 16;
+    LDestl^ := TRendererPrecalc.precal32_ic[LR1 + LG1 + LB1];
 {$ELSE}
     {$I R_ColorLight.inc}
 {$ENDIF}
 
-    destl := PCardinal(NativeInt(destl) + swidth);
-    inc(frac, fracstep);
+    LDestl := PCardinal(NativeInt(LDestl) + LSwidth);
+    inc(LFrac, LFracstep);

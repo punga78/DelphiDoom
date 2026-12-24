@@ -31,6 +31,9 @@ type
     /// <summary>Writes the low 16 bits of AValue in the two bytes from AIndex (native order)</summary>
     class procedure SetSmallInt(var AArguments: TScriptSpecialArguments; const AIndex, AValue: Integer); static;
   public
+    /// <summary>
+    ///   Keeps the gateway; raises EArgumentNilException if it is nil.
+    /// </summary>
     /// <param name="ASpecials">The gateway to the specials of the map</param>
     constructor Create(const ASpecials: IScriptSectorSpecials);
   end;
