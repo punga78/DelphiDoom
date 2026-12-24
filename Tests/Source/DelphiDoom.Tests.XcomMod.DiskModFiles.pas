@@ -37,6 +37,9 @@ implementation
 uses
   System.IOUtils, DelphiDoom.XcomMod.Types;
 
+const
+  SFileNotFound = 'File %s not found';
+
 { TXcomDiskModFiles }
 
 constructor TXcomDiskModFiles.Create(const ARoots: TArray<string>; const AParser: IYamlParser);
@@ -78,7 +81,7 @@ begin
     if FileExists(LPath) then
       Exit(FParser.LoadFile(LPath));
   end;
-  raise EXcomModException.CreateFmt('File %s not found', [AVirtualFile]);
+  raise EXcomModException.CreateFmt(SFileNotFound, [AVirtualFile]);
 end;
 
 function TXcomDiskModFiles.LoadBytes(const AVirtualFile: string): TBytes;
@@ -91,7 +94,7 @@ begin
     if FileExists(LPath) then
       Exit(TFile.ReadAllBytes(LPath));
   end;
-  raise EXcomModException.CreateFmt('File %s not found', [AVirtualFile]);
+  raise EXcomModException.CreateFmt(SFileNotFound, [AVirtualFile]);
 end;
 
 end.

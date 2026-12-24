@@ -97,6 +97,9 @@ implementation
 uses
   DelphiDoom.XcomSurface.Surface, DelphiDoom.XcomSurface.SurfaceSet, DelphiDoom.XcomBattlescape.ModSprites;
 
+const
+  SMissingVirtualFile = 'missing %s';
+
 { TFakeSpriteFiles }
 
 constructor TFakeSpriteFiles.Create;
@@ -155,7 +158,7 @@ end;
 function TFakeSpriteFiles.LoadBytes(const AVirtualFile: string): TBytes;
 begin
   if not FBytes.TryGetValue(AVirtualFile, Result) then
-    raise Exception.Create('missing ' + AVirtualFile);
+    raise Exception.CreateFmt(SMissingVirtualFile, [AVirtualFile]);
 end;
 
 { TTestXcomModSprites }

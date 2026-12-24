@@ -192,6 +192,8 @@ uses
   DelphiDoom.Tests.Greed.RealData, DelphiDoom.Greed.SaveTypes, DelphiDoom.Greed.Terrain;
 
 const
+  SDemandLoadMonster = 'DemandLoadMonster';
+  SNetOpenDoor = 'NetOpenDoor';
   GOLDEN_NAME = 'player.golden.txt';
   /// the values of every tic of the scenario named in DELPHIDOOM_GREED_PLAYER_SCENARIO go to the file named here
   DUMP_VARIABLE = 'DELPHIDOOM_GREED_PLAYER_DUMP';
@@ -339,7 +341,7 @@ end;
 
 procedure TFakePlayerGame.DemandLoadMonster(ALump, ACount: Integer);
 begin
-  raise ENotSupportedException.Create('DemandLoadMonster');
+  raise ENotSupportedException.Create(SDemandLoadMonster);
 end;
 
 procedure TFakePlayerGame.SoundEffect(ASound, AVariation: Integer; AX, AY: TGreedFixed);
@@ -401,7 +403,7 @@ end;
 
 procedure TFakePlayerGame.NetOpenDoor(AX, AY: TGreedFixed);
 begin
-  raise ENotSupportedException.Create('NetOpenDoor');
+  raise ENotSupportedException.Create(SNetOpenDoor);
 end;
 
 { TTestGreedPlayerControl }

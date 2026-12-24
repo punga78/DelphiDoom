@@ -11,6 +11,9 @@ uses
   DelphiDoom.Greed.Types, DelphiDoom.Greed.Intf, DelphiDoom.Greed.SaveTypes, DelphiDoom.Greed.Factory,
   DelphiDoom.Greed.Canvas, DelphiDoom.Tests.Greed.HudScenarios;
 
+const
+  SPlayerRecordCall = 'player_t';
+
 var
   Archive: IGreedArchive;
   Data: THudData;
@@ -252,7 +255,7 @@ begin
   holopic := player.holopic;
   holoscale := player.holoscale;
   if SizeOf(player) <> SizeOf(TGreedPlayerRecord) then
-    raise Exception.Create('player_t');
+    raise Exception.Create(SPlayerRecordCall);
   Move(s.Player, player, SizeOf(player));
   if not s.First then
   begin

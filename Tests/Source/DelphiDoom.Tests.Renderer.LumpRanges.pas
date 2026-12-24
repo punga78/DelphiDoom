@@ -66,6 +66,9 @@ implementation
 uses
   System.Generics.Collections, DelphiDoom.Renderer.Factory, DelphiDoom.Renderer.LumpRanges;
 
+const
+  SLumpNameNotFound = 'W_GetNumForName(): %s not found!';
+
 type
   EOldFatal = class(Exception);
 
@@ -88,14 +91,14 @@ function TOldRanges.W_GetFirstNumForName(const name: string): Integer;
 begin
   Result := Directory.FirstLumpNamed(name);
   if Result = -1 then
-    raise EOldFatal.Create(Format('W_GetNumForName(): %s not found!', [name]));
+    raise EOldFatal.CreateFmt(SLumpNameNotFound, [name]);
 end;
 
 function TOldRanges.W_GetNumForName(const name: string): Integer;
 begin
   Result := Directory.LastLumpNamed(name);
   if Result = -1 then
-    raise EOldFatal.Create(Format('W_GetNumForName(): %s not found!', [name]));
+    raise EOldFatal.CreateFmt(SLumpNameNotFound, [name]);
 end;
 
 procedure TOldRanges.R_InitFlats;

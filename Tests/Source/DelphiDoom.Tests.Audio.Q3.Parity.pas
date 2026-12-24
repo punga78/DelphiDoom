@@ -47,6 +47,9 @@ uses
   DelphiDoom.Audio.Q3.Scheduler, DelphiDoom.Audio.Q3.SoundSystem,
   DelphiDoom.Tests.Audio.Q3.Fakes;
 
+const
+  SUnknownScriptWord = 'Unknown script word %s';
+
 {$Q-}
 {$R-}
 
@@ -391,7 +394,7 @@ begin
     FOutput.Add(Format('op %d dma %s', [FOp, DigestDma]));
   end
   else
-    raise Exception.CreateFmt('Unknown script word %s', [LWord]);
+    raise Exception.CreateFmt(SUnknownScriptWord, [LWord]);
 end;
 
 function TQ3ScriptRunner.Run(const AScript: TStrings): TStringList;

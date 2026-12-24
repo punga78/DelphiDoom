@@ -61,6 +61,9 @@ type
 
 implementation
 
+const
+  SFakeFileMissing = 'Fake file "%s" does not exist';
+
 { TFakeIdeFileSystem }
 
 constructor TFakeIdeFileSystem.Create(const ACurrentFolder: string);
@@ -150,7 +153,7 @@ end;
 function TFakeIdeFileSystem.Content(const APath: string): AnsiString;
 begin
   if not FFiles.TryGetValue(LowerCase(Normalize(APath)), Result) then
-    raise Exception.CreateFmt('Fake file "%s" does not exist', [APath]);
+    raise Exception.CreateFmt(SFakeFileMissing, [APath]);
 end;
 
 function TFakeIdeFileSystem.FileNames: TArray<string>;

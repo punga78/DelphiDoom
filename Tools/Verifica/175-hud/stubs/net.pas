@@ -27,17 +27,23 @@ procedure NetSendSpawn(const value: integer; const x, y, z: fixed_t; const zadj:
   const angle, angle2: integer; const active: boolean; const spawnid: integer);
 implementation
 uses SysUtils;
+
+const
+  SNetGetData = 'NetGetData';
+  SNetSoundEffect = 'NetSoundEffect';
+  SNetSendSpawn = 'NetSendSpawn';
+
 procedure NetGetData;
 begin
-  raise Exception.Create('NetGetData');
+  raise Exception.Create(SNetGetData);
 end;
 procedure NetSoundEffect(const n: integer; const variation: integer; const x, y: fixed_t);
 begin
-  raise Exception.Create('NetSoundEffect');
+  raise Exception.Create(SNetSoundEffect);
 end;
 procedure NetSendSpawn(const value: integer; const x, y, z: fixed_t; const zadj: fixed_t;
   const angle, angle2: integer; const active: boolean; const spawnid: integer);
 begin
-  raise Exception.Create('NetSendSpawn');
+  raise Exception.Create(SNetSendSpawn);
 end;
 end.

@@ -60,6 +60,9 @@ implementation
 uses
   DelphiDoom.War.Types, DelphiDoom.War.Audio.Attenuation;
 
+const
+  SNilAudioLibrary = 'The audio library of the mixer is nil';
+
 { TLegacyWarSoundMixer.TVoice }
 
 destructor TLegacyWarSoundMixer.TVoice.Destroy;
@@ -74,7 +77,7 @@ constructor TLegacyWarSoundMixer.Create(const ALibrary: IWarAudioLibrary);
 begin
   inherited Create;
   if not Assigned(ALibrary) then
-    raise EWarException.Create('The audio library of the mixer is nil');
+    raise EWarException.Create(SNilAudioLibrary);
   FLibrary := ALibrary;
   FLock := TCriticalSection.Create;
   FVoices := TObjectList<TVoice>.Create(True);

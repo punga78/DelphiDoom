@@ -39,6 +39,9 @@ type
 
 implementation
 
+const
+  SCaseMissing = 'The case "%s" is not in %s';
+
 { TTextureGolden }
 
 class function TTextureGolden.DataDir: string;
@@ -68,7 +71,7 @@ begin
   try
     LIndex := LLines.IndexOfName(AName);
     if LIndex < 0 then
-      raise Exception.CreateFmt('The case "%s" is not in %s', [AName, AFile]);
+      raise Exception.CreateFmt(SCaseMissing, [AName, AFile]);
     Result := LLines.ValueFromIndex[LIndex];
   finally
     LLines.Free;
