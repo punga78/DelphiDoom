@@ -24,7 +24,7 @@ interface
 
 uses
   System.SysUtils, System.Generics.Collections, DelphiDoom.Wad.Fs.Types, DelphiDoom.Wad.Fs.Intf,
-  DelphiDoom.Wad.Fs.PureServer.Intf;
+  DelphiDoom.Wad.Fs.SearchArrangement.Intf, DelphiDoom.Wad.Fs.PureServer.Intf;
 
 type
   /// <summary>
@@ -125,6 +125,13 @@ type
     /// <remarks>Raises EGameFsException if a checksum matches no installed pak.</remarks>
     procedure SetRestartChecksums(const AChecksums: TArray<Cardinal>; AGamePakChecksum: Cardinal);
     /// <summary>
+    /// Orders the search list of a restarted file system after the restart checksums and locks
+    /// those paks (TGamePureRestartOrder).
+    /// </summary>
+    /// <remarks>Raises EArgumentNilException for a nil search list and EGameFsException when the
+    /// order cannot be reached.</remarks>
+    procedure ApplyRestartChecksums(const ASearch: IGameSearchArrangement);
+    /// <summary>
     /// Returns a copy of the restart checksums.
     /// </summary>
     function RestartChecksums: TArray<Cardinal>;
@@ -142,12 +149,14 @@ type
 implementation
 
 uses
-  DelphiDoom.Wad.Fs.PackStatus;
+  DelphiDoom.Wad.Fs.PackStatus, DelphiDoom.Wad.Fs.PureRestartOrder;
 
 const
   SNilState = 'TGamePureServer.Create: the file system is nil';
   SMaxPureExceeded = 'MAX_PURE_PAKS ( 128 ) exceeded';
   SNoPakForChecksum = 'SetRestartChecksums failed: no pak for checksum 0x%x';
+  SNilSearch = 'TGamePureServer.ApplyRestartChecksums: the search list is nil';
+  SRestartFailed = 'Failed to restart with pure mode restrictions for server connect';
 
 { TGamePureServer }
 
@@ -423,6 +432,28 @@ begin
     FRestartChecksums.Add(AChecksums[LIndex]);
   end;
   FRestartGamePakChecksum := AGamePakChecksum;
+end;
+
+procedure TGamePureServer.ApplyRestartChecksums(const ASearch: IGameSearchArrangement);
+var
+  LPacks: TArray<IGamePack>;
+  LOrder, LServerPositions: TArray<Integer>;
+  LIndex: Integer;
+begin
+  if not Assigned(ASearch) then
+    raise EArgumentNilException.Create(SNilSearch);
+  if FRestartChecksums.Count = 0 then
+    Exit;
+  LPacks := ASearch.SearchSlotPacks;
+  if not TGamePureRestartOrder.TryArrange(LPacks, FRestartChecksums.ToArray, LOrder, LServerPositions) then
+    raise EGameFsException.Create(SRestartFailed);
+  ASearch.ArrangeSearch(LOrder);
+  FServerPacks.Clear;
+  for LIndex in LServerPositions do
+    FServerPacks.Add(LPacks[LIndex]);
+  // the original does not check that the code pak is there: it would not restart if the first check had none
+  FGamePakChecksum := FRestartGamePakChecksum;
+  FRestartChecksums.Clear;
 end;
 
 function TGamePureServer.RestartChecksums: TArray<Cardinal>;

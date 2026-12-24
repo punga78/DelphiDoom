@@ -1,0 +1,21 @@
+# Cases of the parity of ParseModel and ParseShadowModel (issue #251): name|kind|text after the keyword, \n = new line.
+# Written for the test, no data of Doom 3. See Tools\Verifica\251\harness_proc.cpp.
+model|model|{ "_area0" 2 { "textures/base/floor" 3 3 ( 0 0 0 0 0 0 0 1 ) ( 64 0 0 1 0 0 0 1 ) ( 0 64 0 0 1 0 0 1 ) 0 1 2 } { "textures/base/wall one" 4 6 ( 1 2 3 .25 .5 1 0 0 ) ( -1 -2 -3 -.25 -.5 -1 0 0 ) ( 0.1 0.2 0.3 1e-5 2.5e1 0 1 0 ) ( 100.125 -0 1234567 0 0 0 -1 0 ) 0 1 2 2 1 3 } } nodes
+modellines|model|{ /* name */ "_area1"\n1 // surfaces\n{ "a"\n3 3\n( 0 0 0 0 0 0 0 1 )\n( 1 0 0 0 0 0 0 1 )\n( 0 1 0 0 0 0 0 1 )\n2 1 0\n}\n}
+empty|model|{ "_nothing" 0 }
+unquoted|model|{ _area2 1 { textures/base_wall/lfwall01 1 0 ( 1 2 3 4 5 6 7 8 ) } } model
+precision|model|{ "p" 1 { "m" 1 1 ( 0.333333333333 16777217 -16777219 3.4e38 1e-45 0.1000000015 123456.789 -1000000.0625 ) 0 } }
+nosurfacecount|model|{ "x" }
+negativesurfaces|model|{ "x" -1 }
+shortvertex|model|{ "x" 1 { "m" 1 0 ( 0 0 0 0 0 0 0 ) } }
+badindex|model|{ "x" 1 { "m" 0 1 abc } }
+floatindex|model|{ "x" 1 { "m" 0 2 1.75 -3 } }
+missingsurfaceclose|model|{ "x" 1 { "m" 0 0 { } }
+missingclose|model|{ "x" 0
+missingopen|model|"x" 0 }
+shadow|shadow|{ "_prelight_light_1" 4 3 6 9 63 ( 0 0 0 ) ( 8 0 0 ) ( 0 -8 0 ) ( 1.5 2.5 -3.5 ) 0 1 2 0 2 3 3 2 1 } shadowModel
+shadowempty|shadow|{ "_prelight_none" 0 0 0 0 0 }
+shadowshort|shadow|{ "s" 1 0 0 0 0 ( 1 2 ) }
+shadownoclose|shadow|{ "s" 0 0 0 0 0
+shadowbadcount|shadow|{ "s" x 0 0 0 0 }
+shadowmissingindex|shadow|{ "s" 0 0 0 2 0 7 }
