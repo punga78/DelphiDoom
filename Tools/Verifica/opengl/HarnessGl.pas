@@ -30,7 +30,7 @@
 {  line  # SKIPPED  is written and the two runs will differ.                   }
 {                                                                              }
 {******************************************************************************}
-unit HarnessGl;
+unit HarnessGl; // stile-ok: S03 harness copied into old trees too, built with the settings of the game project
 
 interface
 
@@ -346,7 +346,7 @@ end;
 
 function VertexIndex(const AVertex: Pvertex_t): Integer;
 begin
-  if AVertex = nil then
+  if not Assigned(AVertex) then
     Result := -1
   else
     Result := (NativeInt(AVertex) - NativeInt(vertexes)) div SizeOf(vertex_t);
@@ -354,7 +354,7 @@ end;
 
 function LineIndex(const ALine: Pline_t): Integer;
 begin
-  if ALine = nil then
+  if not Assigned(ALine) then
     Result := -1
   else
     Result := (NativeInt(ALine) - NativeInt(lines)) div SizeOf(line_t);
@@ -362,7 +362,7 @@ end;
 
 function SectorIndex(const ASector: Psector_t): Integer;
 begin
-  if ASector = nil then
+  if not Assigned(ASector) then
     Result := -1
   else
     Result := (NativeInt(ASector) - NativeInt(sectors)) div SizeOf(sector_t);
@@ -370,7 +370,7 @@ end;
 
 function SideIndex(const ASide: Pside_t): Integer;
 begin
-  if ASide = nil then
+  if not Assigned(ASide) then
     Result := -1
   else
     Result := (NativeInt(ASide) - NativeInt(sides)) div SizeOf(side_t);
