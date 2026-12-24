@@ -784,9 +784,12 @@ begin
 end;
 
 procedure TD3AI.MoveToEnemy;
+var
+  LEnemy: TD3Entity;
 begin
   FMovement.StopMove(TD3MoveStatus.DestinationNotFound);
-  if Assigned(FEnemy) then
+  LEnemy := EnemyOf;
+  if Assigned(LEnemy) then
     FEnemy.MoveToEnemy;
 end;
 

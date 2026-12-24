@@ -1,0 +1,82 @@
+# the moves of idAI toward the enemy on the real navigation (#255, T4): moveToEnemy, the destination that follows the
+# enemy (the end of SetEnemyPosition), canReachEnemy, GetMovePos, on aas_grid.aas (8 x 3 areas of 64 units, floor at 0)
+aas aas_grid.aas 2882400110
+time 1000
+bounds -16 -16 0 16 16 72
+origin 32 32 0.25
+actor 1 416 160 0 0 0 64 100
+floor 1 416 160 0 1
+abs 1 400 144 0 432 176 72
+actor 2 96 96 0 0 0 64 100
+floor 2 96 96 0 1
+abs 2 80 80 0 112 112 72
+actor 3 300 20 0 0 0 64 100
+floor 3 300 20 0 1
+abs 3 284 4 0 316 36 72
+# no enemy
+canreach
+movetoenemy
+# an enemy that cannot be reached from here (the way needs a jump)
+setenemy 1
+visible 1
+canreach
+movetoenemy
+movepos
+# an enemy that can: the move, the way
+time 1100
+setenemy 2
+canreach
+movetoenemy
+movepos
+time 1150
+origin 60 50 0.25
+movepos
+# a new enemy while moving to the other: the destination and its area follow it (SetEnemyPosition)
+setenemy 3
+movepos
+# moveToEnemy again: the event stops the move first, so the start time is new
+time 1180
+setenemy 2
+movetoenemy
+# where the enemy was: GetMovePos ends the move
+origin 96 96 0.25
+movepos
+# next to it: done when seen, unreachable when not
+time 1200
+origin 90 80 0.25
+movetoenemy
+visible 0
+movetoenemy
+visible 1
+# an enemy in the air (no floor) and on a ladder
+time 1300
+origin 32 32 0.25
+clearenemy
+floor 1 416 160 40 0
+setenemy 1
+canreach
+floor 1 416 160 0 1
+ladder 1 1
+canreach
+ladder 1 0
+clearenemy
+setenemy 3
+canreach
+# outside the navigation
+floor 3 900 900 0 1
+canreach
+floor 3 300 20 0 1
+# a flying AI asks the area of the origin of the enemy
+movetype 3
+canreach
+movetype 1
+# a dead enemy
+actor 1 416 160 0 0 0 64 0
+clearenemy
+setenemy 1
+# without navigation the enemy is reachable where it is seen
+aas none
+actor 2 120 100 0 0 0 64 100
+setenemy 2
+canreach
+clearenemy

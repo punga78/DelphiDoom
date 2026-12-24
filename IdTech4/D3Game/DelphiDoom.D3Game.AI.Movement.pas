@@ -45,6 +45,8 @@ type
     GetEntity: TFunc<TD3Entity>;
     /// <summary>idAI::current_yaw; may be nil</summary>
     GetCurrentYaw: TFunc<Single>;
+    /// <summary>gameLocal.time outside a game (the scenarios of the tests); nil: the time of the game, 0 without one</summary>
+    GetTime: TFunc<Integer>;
   end;
 
   /// <summary>
@@ -251,7 +253,9 @@ end;
 
 function TD3AIMovement.CurrentTime: Integer;
 begin
-  if Assigned(FGame) then
+  if Assigned(FBody.GetTime) then
+    Result := FBody.GetTime()
+  else if Assigned(FGame) then
     Result := FGame.GetTime
   else
     Result := 0;
