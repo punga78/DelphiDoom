@@ -6,11 +6,12 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
 {$Q-}
 {$R-}
 // the squares of the distance between two far actors wrap on purpose (the old code did)
 unit DelphiDoom.Engine.Script.Actors;
+
+{$I Doom32.inc}
 
 interface
 
@@ -240,7 +241,7 @@ begin
     Exit;
   LSoundNumber := TSoundsRoutines.S_GetSoundNumForName(LName);
   LRandomList := TSoundsRoutines.S_GetRandomSoundList(LSoundNumber);
-  if LRandomList <> nil then
+  if Assigned(LRandomList) then
     if LRandomList.Count > 0 then
       LSoundNumber := LRandomList[TEngineRandomRoutines.N_Random mod LRandomList.Count];
   TSoundRoutines.S_StartSound(AOrigin, LSoundNumber);
@@ -303,7 +304,7 @@ var
   LMobj: Pmobj_t;
 begin
   LMobj := MobjOfKey(AKey);
-  if LMobj = nil then
+  if not Assigned(LMobj) then
     Result := SCRIPT_INVALID_ID
   else
     Result := LMobj.key;
@@ -311,7 +312,7 @@ end;
 
 function TEngineScriptActors.Exists(const AKey: Cardinal): Boolean;
 begin
-  Result := MobjOfKey(AKey) <> nil;
+  Result := Assigned(MobjOfKey(AKey));
 end;
 
 function TEngineScriptActors.GetNumber(const AKey: Cardinal; const AField: TScriptActorField;
@@ -323,7 +324,7 @@ var
   LZ: Integer;
 begin
   LMobj := MobjOfKey(AKey);
-  if LMobj = nil then
+  if not Assigned(LMobj) then
   begin
     Result := ANotFound;
     Exit;
@@ -389,7 +390,7 @@ var
   LScale: Double;
 begin
   LMobj := MobjOfKey(AKey);
-  if LMobj = nil then
+  if not Assigned(LMobj) then
     Exit;
   case AField of
     acfX:
@@ -431,7 +432,7 @@ begin
       begin
         LMobj.health := AValue;
         LPlayer := LMobj.player;
-        if LPlayer <> nil then
+        if Assigned(LPlayer) then
           LPlayer.health := AValue;
       end;
     acfMass: LMobj.mass := AValue;
@@ -467,7 +468,7 @@ var
   LMobj: Pmobj_t;
 begin
   LMobj := MobjOfKey(AKey);
-  if LMobj = nil then
+  if not Assigned(LMobj) then
   begin
     Result := '';
     Exit;
@@ -502,7 +503,7 @@ var
   LMobj: Pmobj_t;
 begin
   LMobj := MobjOfKey(AKey);
-  if LMobj = nil then
+  if not Assigned(LMobj) then
     Exit;
   case AField of
     actTranslation:
@@ -521,7 +522,7 @@ var
   LRelated: Pmobj_t;
 begin
   LMobj := MobjOfKey(AKey);
-  if LMobj = nil then
+  if not Assigned(LMobj) then
   begin
     Result := SCRIPT_INVALID_ID;
     Exit;
@@ -532,7 +533,7 @@ begin
   else
     LRelated := LMobj.master;
   end;
-  if LRelated <> nil then
+  if Assigned(LRelated) then
     Result := LRelated.key
   else
     Result := SCRIPT_INVALID_ID;
@@ -544,7 +545,7 @@ var
   LMobj: Pmobj_t;
 begin
   LMobj := MobjOfKey(AKey);
-  if LMobj = nil then
+  if not Assigned(LMobj) then
     Exit;
   case ARelation of
     acrTarget: LMobj.target := MobjOfKey(ATargetKey);
@@ -559,7 +560,7 @@ var
   LMobj: Pmobj_t;
 begin
   LMobj := MobjOfKey(AKey);
-  if LMobj = nil then
+  if not Assigned(LMobj) then
     Exit;
   TMapUtilRoutines.P_UnsetThingPosition(LMobj);
   LMobj.x := AX;
@@ -573,7 +574,7 @@ var
   LMobj: Pmobj_t;
 begin
   LMobj := MobjOfKey(AKey);
-  if LMobj = nil then
+  if not Assigned(LMobj) then
     Result := 0
   else
     Result := TMobjParamRoutines.P_GetMobjCustomParamValue(LMobj, AName);
@@ -585,7 +586,7 @@ var
   LMobj: Pmobj_t;
 begin
   LMobj := MobjOfKey(AKey);
-  if LMobj <> nil then
+  if Assigned(LMobj) then
     TMobjParamRoutines.P_SetMobjCustomParam(LMobj, AName, AValue);
 end;
 
@@ -594,7 +595,7 @@ var
   LMobj: Pmobj_t;
 begin
   LMobj := MobjOfKey(AKey);
-  if LMobj = nil then
+  if not Assigned(LMobj) then
     Exit;
   LMobj.dropitem := 0;
   LMobj.flags2_ex := LMobj.flags2_ex and not MF2_EX_CUSTOMDROPITEM;
@@ -607,13 +608,13 @@ var
   LMask: Integer;
 begin
   LMobj := MobjOfKey(AKey);
-  if LMobj = nil then
+  if not Assigned(LMobj) then
   begin
     Result := False;
     Exit;
   end;
   LWord := FlagWord(LMobj, AFlag, LMask);
-  Result := (LWord <> nil) and (LWord^ and LMask <> 0);
+  Result := (Assigned(LWord)) and (LWord^ and LMask <> 0);
 end;
 
 procedure TEngineScriptActors.SetFlag(const AKey: Cardinal; const AFlag: Cardinal; const AOn: Boolean);
@@ -623,10 +624,10 @@ var
   LMask: Integer;
 begin
   LMobj := MobjOfKey(AKey);
-  if LMobj = nil then
+  if not Assigned(LMobj) then
     Exit;
   LWord := FlagWord(LMobj, AFlag, LMask);
-  if LWord = nil then
+  if not Assigned(LWord) then
     Exit;
   if AOn then
     LWord^ := LWord^ or LMask
@@ -643,13 +644,13 @@ var
   LDZ: fixed_t;
 begin
   LFirst := MobjOfKey(AKey1);
-  if LFirst = nil then
+  if not Assigned(LFirst) then
   begin
     Result := 0;
     Exit;
   end;
   LSecond := MobjOfKey(AKey2);
-  if LSecond = nil then
+  if not Assigned(LSecond) then
   begin
     Result := 0;
     Exit;
@@ -672,9 +673,9 @@ var
 begin
   Result := -1;
   LMobj := MobjOfKey(AKey);
-  if LMobj = nil then
+  if not Assigned(LMobj) then
     Exit;
-  if LMobj.player = nil then
+  if not Assigned(LMobj.player) then
     Exit;
   Result := TDelphiRoutines.pDiff(LMobj.player, @TGameSession.Players[0], SizeOf(player_t));
   if (Result < 0) or (Result >= doomdef.MAXPLAYERS) then
@@ -736,7 +737,7 @@ var
     if (AIndex < 0) or (AIndex >= TSetupBaseRoutines.numsectors) then
       Exit;
     LThing := TSetupBaseRoutines.sectors[AIndex].thinglist;
-    while LThing <> nil do
+    while Assigned(LThing) do
     begin
       AKeys.Add(LThing.key);
       LThing := LThing.snext;
@@ -803,7 +804,7 @@ var
   LMobj: Pmobj_t;
 begin
   LMobj := MobjOfKey(AKey);
-  if LMobj <> nil then
+  if Assigned(LMobj) then
     TMobjBaseRoutines.P_SetMobjState(LMobj, statenum_t(AState));
 end;
 
@@ -812,7 +813,7 @@ var
   LMobj: Pmobj_t;
 begin
   LMobj := MobjOfKey(AKey);
-  if LMobj <> nil then
+  if Assigned(LMobj) then
     PlaySoundAt(LMobj, AName);
 end;
 
@@ -826,7 +827,7 @@ var
   LMobj: Pmobj_t;
 begin
   LMobj := TMobjBaseRoutines.P_SpawnMobj(AX, AY, AZ, AType);
-  if LMobj <> nil then
+  if Assigned(LMobj) then
     Result := LMobj.key
   else
     Result := SCRIPT_INVALID_ID;
@@ -837,7 +838,7 @@ var
   LMobj: Pmobj_t;
 begin
   LMobj := MobjOfKey(AKey);
-  if LMobj <> nil then
+  if Assigned(LMobj) then
     TMobjBaseRoutines.P_RemoveMobj(LMobj);
 end;
 

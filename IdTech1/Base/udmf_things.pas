@@ -24,9 +24,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit udmf_things;
+
+{$I Doom32.inc}
 
 interface
 
@@ -622,7 +622,7 @@ type
     ///   Activates every thing with TID tid: a monster that is ambushed is woken (the ambush flag is cleared and its
     ///   tics set to 1), other things are always counted as activated. Returns True if any thing was activated.
     /// </summary>
-    class function EVH_ThingActivate(tid: integer): boolean; static;
+    class function EVH_ThingActivate(ATid: integer): boolean; static;
 
     //==============================================================================
     //
@@ -633,7 +633,7 @@ type
     ///   Deactivates every thing with TID tid: monsters not yet in ambush get the ambush flag and tics -1 (frozen);
     ///   other things count as deactivated. Returns True if any was.
     /// </summary>
-    class function EVH_ThingDeactivate(tid: integer): boolean; static;
+    class function EVH_ThingDeactivate(ATid: integer): boolean; static;
 
     //==============================================================================
     //
@@ -644,7 +644,7 @@ type
     ///   Removes with P_RemoveMobj every thing with TID tid from the level. Returns True if at least one thing was
     ///   found.
     /// </summary>
-    class function EVH_ThingRemove(tid: integer): boolean; static;
+    class function EVH_ThingRemove(ATid: integer): boolean; static;
 
     //==============================================================================
     //
@@ -655,7 +655,7 @@ type
     ///   Kills every shootable thing with TID tid by dealing 10000 damage with no source. Returns True if at least
     ///   one was damaged.
     /// </summary>
-    class function EVH_ThingDestroy(tid: integer): boolean; static;
+    class function EVH_ThingDestroy(ATid: integer): boolean; static;
 
     //==============================================================================
     //
@@ -668,7 +668,7 @@ type
     ///   target and optionally low gravity. Skipped for monsters with -nomonsters. Returns True if a projectile
     ///   survived its spawn check.
     /// </summary>
-    class function EVH_ThingProjectile(args: PByteArray; gravity: boolean): boolean; static;
+    class function EVH_ThingProjectile(AArgs: PByteArray; AGravity: boolean): boolean; static;
 
     //==============================================================================
     //
@@ -680,7 +680,7 @@ type
     ///   if its location is not free. With fog set it also spawns teleport fog with the teleport sound. Monsters are
     ///   not spawned with -nomonsters. Returns True if at least one spawned.
     /// </summary>
-    class function EVH_ThingSpawn(args: PByteArray; fog: boolean): boolean; static;
+    class function EVH_ThingSpawn(AArgs: PByteArray; AFog: boolean): boolean; static;
   end;
 
 implementation
@@ -712,8 +712,8 @@ type
   /// </summary>
   TUdmfThingLocalRoutines = class sealed
   public
-    class function P_ActivateThing(mobj: Pmobj_t): boolean; static;
-    class function P_DeactivateThing(mobj: Pmobj_t): boolean; static;
+    class function P_ActivateThing(AMobj: Pmobj_t): boolean; static;
+    class function P_DeactivateThing(AMobj: Pmobj_t): boolean; static;
   end;
 
 //==============================================================================
@@ -721,44 +721,44 @@ type
 // EVH_ThingProjectile
 //
 //==============================================================================
-class function TUdmfThingRoutines.EVH_ThingProjectile(args: PByteArray; gravity: boolean): boolean;
+class function TUdmfThingRoutines.EVH_ThingProjectile(AArgs: PByteArray; AGravity: boolean): boolean;
 var
-  tid: integer;
-  angle: angle_t;
-  fineAngle: integer;
-  speed: fixed_t;
-  vspeed: fixed_t;
-  moType: mobjtype_t;
-  mobj: Pmobj_t;
-  newMobj: Pmobj_t;
-  searcher: Pthinker_t;
+  LTid: integer;
+  LAngle: angle_t;
+  LFineAngle: integer;
+  LSpeed: fixed_t;
+  LVspeed: fixed_t;
+  LMoType: mobjtype_t;
+  LMobj: Pmobj_t;
+  LNewMobj: Pmobj_t;
+  LSearcher: Pthinker_t;
 begin
   result := false;
-  searcher := @TTickState.ThinkerCap;
-  tid := args[0];
-  moType := TranslateThingType[args[1]];
-  if TGameSession.NoMonsters and (TInfoRoutines.mobjinfo[Ord(moType)].flags and MF_COUNTKILL <> 0) then
+  LSearcher := @TTickState.ThinkerCap;
+  LTid := AArgs[0];
+  LMoType := TranslateThingType[AArgs[1]];
+  if TGameSession.NoMonsters and (TInfoRoutines.mobjinfo[Ord(LMoType)].flags and MF_COUNTKILL <> 0) then
   begin // Don't spawn monsters if -nomonsters
     exit;
   end;
 
-  angle := args[2] * $1000000;
-  fineAngle := angle shr ANGLETOFINESHIFT;
-  speed := args[3] * 8192;
-  vspeed := args[4] * 8192;
-  while TUdmfMobjRoutines.P_FindMobjFromTID(tid, Pointer(searcher), mobj) <> nil do
+  LAngle := AArgs[2] * $1000000;
+  LFineAngle := LAngle shr ANGLETOFINESHIFT;
+  LSpeed := AArgs[3] * 8192;
+  LVspeed := AArgs[4] * 8192;
+  while Assigned(TUdmfMobjRoutines.P_FindMobjFromTID(LTid, Pointer(LSearcher), LMobj)) do
   begin
-    newMobj := TMobjBaseRoutines.P_SpawnMobj(mobj.x, mobj.y, mobj.z, Ord(moType));
-    TMobjSoundRoutines.A_SeeSound(newMobj, newMobj);
-    newMobj.target := mobj; // Originator
-    newMobj.angle := angle;
-    newMobj.momx := TEngineFixedRoutines.FixedMul(speed, TEngineTableRoutines.finecosine[fineAngle]);
-    newMobj.momy := TEngineFixedRoutines.FixedMul(speed, TEngineTableRoutines.finesine[fineAngle]);
-    newMobj.momz := vspeed;
-    newMobj.flags := newMobj.flags or MF_DROPPED; // Don't respawn
-    if gravity then
-      TExtraRoutines.A_LowGravity(newMobj);
-    if TMobjBaseRoutines.P_CheckMissileSpawn(newMobj) then
+    LNewMobj := TMobjBaseRoutines.P_SpawnMobj(LMobj.x, LMobj.y, LMobj.z, Ord(LMoType));
+    TMobjSoundRoutines.A_SeeSound(LNewMobj, LNewMobj);
+    LNewMobj.target := LMobj; // Originator
+    LNewMobj.angle := LAngle;
+    LNewMobj.momx := TEngineFixedRoutines.FixedMul(LSpeed, TEngineTableRoutines.finecosine[LFineAngle]);
+    LNewMobj.momy := TEngineFixedRoutines.FixedMul(LSpeed, TEngineTableRoutines.finesine[LFineAngle]);
+    LNewMobj.momz := LVspeed;
+    LNewMobj.flags := LNewMobj.flags or MF_DROPPED; // Don't respawn
+    if AGravity then
+      TExtraRoutines.A_LowGravity(LNewMobj);
+    if TMobjBaseRoutines.P_CheckMissileSpawn(LNewMobj) then
       result := true;
   end;
 end;
@@ -768,47 +768,47 @@ end;
 // EVH_ThingSpawn
 //
 //==============================================================================
-class function TUdmfThingRoutines.EVH_ThingSpawn(args: PByteArray; fog: boolean): boolean;
+class function TUdmfThingRoutines.EVH_ThingSpawn(AArgs: PByteArray; AFog: boolean): boolean;
 var
-  tid: integer;
-  angle: angle_t;
-  mobj: Pmobj_t;
-  newMobj: Pmobj_t;
-  fogMobj: Pmobj_t;
-  moType: mobjtype_t;
-  searcher: Pthinker_t;
-  z: fixed_t;
+  LTid: integer;
+  LAngle: angle_t;
+  LMobj: Pmobj_t;
+  LNewMobj: Pmobj_t;
+  LFogMobj: Pmobj_t;
+  LMoType: mobjtype_t;
+  LSearcher: Pthinker_t;
+  LZ: fixed_t;
 begin
   result := false;
-  searcher := @TTickState.ThinkerCap;
-  tid := args[0];
-  moType := TranslateThingType[args[1]];
-  if TGameSession.NoMonsters and (TInfoRoutines.mobjinfo[Ord(moType)].flags and MF_COUNTKILL <> 0) then
+  LSearcher := @TTickState.ThinkerCap;
+  LTid := AArgs[0];
+  LMoType := TranslateThingType[AArgs[1]];
+  if TGameSession.NoMonsters and (TInfoRoutines.mobjinfo[Ord(LMoType)].flags and MF_COUNTKILL <> 0) then
   begin // Don't spawn monsters if -nomonsters
     exit;
   end;
 
-  angle := args[2] * $1000000;
-  while TUdmfMobjRoutines.P_FindMobjFromTID(tid, Pointer(searcher), mobj) <> nil do
+  LAngle := AArgs[2] * $1000000;
+  while Assigned(TUdmfMobjRoutines.P_FindMobjFromTID(LTid, Pointer(LSearcher), LMobj)) do
   begin
-    if TInfoRoutines.mobjinfo[Ord(moType)].flags_ex and MF_EX_FLOATBOB <> 0 then
-      z := mobj.z - mobj.floorz
+    if TInfoRoutines.mobjinfo[Ord(LMoType)].flags_ex and MF_EX_FLOATBOB <> 0 then
+      LZ := LMobj.z - LMobj.floorz
     else
-      z := mobj.z;
-    newMobj := TMobjBaseRoutines.P_SpawnMobj(mobj.x, mobj.y, z, Ord(moType));
-    if not TMapBaseRoutines.P_TestMobjLocation(newMobj) then
+      LZ := LMobj.z;
+    LNewMobj := TMobjBaseRoutines.P_SpawnMobj(LMobj.x, LMobj.y, LZ, Ord(LMoType));
+    if not TMapBaseRoutines.P_TestMobjLocation(LNewMobj) then
     begin // Didn't fit
-      TMobjBaseRoutines.P_RemoveMobj(newMobj);
+      TMobjBaseRoutines.P_RemoveMobj(LNewMobj);
     end
     else
     begin
-      newMobj.angle := angle;
-      if fog then
+      LNewMobj.angle := LAngle;
+      if AFog then
       begin
-        fogMobj := TMobjBaseRoutines.P_SpawnMobj(mobj.x, mobj.y, mobj.z + TELEFOGHEIGHT, Ord(MT_TFOG));
-        TSoundRoutines.S_StartSound(fogMobj, Ord(sfx_telept));
+        LFogMobj := TMobjBaseRoutines.P_SpawnMobj(LMobj.x, LMobj.y, LMobj.z + TELEFOGHEIGHT, Ord(MT_TFOG));
+        TSoundRoutines.S_StartSound(LFogMobj, Ord(sfx_telept));
       end;
-      newMobj.flags := newMobj.flags or MF_DROPPED; // Don't respawn
+      LNewMobj.flags := LNewMobj.flags or MF_DROPPED; // Don't respawn
       result := true;
     end;
   end;
@@ -819,14 +819,14 @@ end;
 // P_ActivateThing
 //
 //==============================================================================
-class function TUdmfThingLocalRoutines.P_ActivateThing(mobj: Pmobj_t): boolean;
+class function TUdmfThingLocalRoutines.P_ActivateThing(AMobj: Pmobj_t): boolean;
 begin
-  if mobj.flags and MF_COUNTKILL <> 0 then
+  if AMobj.flags and MF_COUNTKILL <> 0 then
   begin // Monster
-    if mobj.flags and MF_AMBUSH <> 0 then
+    if AMobj.flags and MF_AMBUSH <> 0 then
     begin
-      mobj.flags := mobj.flags and not MF_AMBUSH;
-      mobj.tics := 1;
+      AMobj.flags := AMobj.flags and not MF_AMBUSH;
+      AMobj.tics := 1;
       result := true;
     end
     else
@@ -842,15 +842,15 @@ end;
 // EVH_ThingActivate
 //
 //==============================================================================
-class function TUdmfThingRoutines.EVH_ThingActivate(tid: integer): boolean;
+class function TUdmfThingRoutines.EVH_ThingActivate(ATid: integer): boolean;
 var
-  mobj: Pmobj_t;
-  searcher: Pthinker_t;
+  LMobj: Pmobj_t;
+  LSearcher: Pthinker_t;
 begin
   result := false;
-  searcher := @TTickState.ThinkerCap;
-  while TUdmfMobjRoutines.P_FindMobjFromTID(tid, Pointer(searcher), mobj) <> nil do
-    if TUdmfThingLocalRoutines.P_ActivateThing(mobj) then
+  LSearcher := @TTickState.ThinkerCap;
+  while Assigned(TUdmfMobjRoutines.P_FindMobjFromTID(ATid, Pointer(LSearcher), LMobj)) do
+    if TUdmfThingLocalRoutines.P_ActivateThing(LMobj) then
       result := true;
 end;
 
@@ -859,14 +859,14 @@ end;
 // P_DeactivateThing
 //
 //==============================================================================
-class function TUdmfThingLocalRoutines.P_DeactivateThing(mobj: Pmobj_t): boolean;
+class function TUdmfThingLocalRoutines.P_DeactivateThing(AMobj: Pmobj_t): boolean;
 begin
-  if mobj.flags and MF_COUNTKILL <> 0 then
+  if AMobj.flags and MF_COUNTKILL <> 0 then
   begin // Monster
-    if mobj.flags and MF_AMBUSH = 0 then
+    if AMobj.flags and MF_AMBUSH = 0 then
     begin
-      mobj.flags := mobj.flags or MF_AMBUSH;
-      mobj.tics := -1;
+      AMobj.flags := AMobj.flags or MF_AMBUSH;
+      AMobj.tics := -1;
       result := true;
     end
     else
@@ -882,15 +882,15 @@ end;
 // EVH_ThingDeactivate
 //
 //==============================================================================
-class function TUdmfThingRoutines.EVH_ThingDeactivate(tid: integer): boolean;
+class function TUdmfThingRoutines.EVH_ThingDeactivate(ATid: integer): boolean;
 var
-  mobj: Pmobj_t;
-  searcher: Pthinker_t;
+  LMobj: Pmobj_t;
+  LSearcher: Pthinker_t;
 begin
   result := false;
-  searcher := @TTickState.ThinkerCap;
-  while TUdmfMobjRoutines.P_FindMobjFromTID(tid, Pointer(searcher), mobj) <> nil do
-    if TUdmfThingLocalRoutines.P_DeactivateThing(mobj) then
+  LSearcher := @TTickState.ThinkerCap;
+  while Assigned(TUdmfMobjRoutines.P_FindMobjFromTID(ATid, Pointer(LSearcher), LMobj)) do
+    if TUdmfThingLocalRoutines.P_DeactivateThing(LMobj) then
       result := true;
 end;
 
@@ -899,17 +899,17 @@ end;
 // EVH_ThingRemove
 //
 //==============================================================================
-class function TUdmfThingRoutines.EVH_ThingRemove(tid: integer): boolean;
+class function TUdmfThingRoutines.EVH_ThingRemove(ATid: integer): boolean;
 var
-  mobj: Pmobj_t;
-  searcher: Pthinker_t;
+  LMobj: Pmobj_t;
+  LSearcher: Pthinker_t;
 begin
   result := false;
-  searcher := @TTickState.ThinkerCap;
-  while TUdmfMobjRoutines.P_FindMobjFromTID(tid, Pointer(searcher), mobj) <> nil do
+  LSearcher := @TTickState.ThinkerCap;
+  while Assigned(TUdmfMobjRoutines.P_FindMobjFromTID(ATid, Pointer(LSearcher), LMobj)) do
   begin
     result := true;
-    TMobjBaseRoutines.P_RemoveMobj(mobj);
+    TMobjBaseRoutines.P_RemoveMobj(LMobj);
   end;
 end;
 
@@ -918,18 +918,18 @@ end;
 // EVH_ThingDestroy
 //
 //==============================================================================
-class function TUdmfThingRoutines.EVH_ThingDestroy(tid: integer): boolean;
+class function TUdmfThingRoutines.EVH_ThingDestroy(ATid: integer): boolean;
 var
-  mobj: Pmobj_t;
-  searcher: Pthinker_t;
+  LMobj: Pmobj_t;
+  LSearcher: Pthinker_t;
 begin
   result := false;
-  searcher := @TTickState.ThinkerCap;
-  while TUdmfMobjRoutines.P_FindMobjFromTID(tid, Pointer(searcher), mobj) <> nil do
+  LSearcher := @TTickState.ThinkerCap;
+  while Assigned(TUdmfMobjRoutines.P_FindMobjFromTID(ATid, Pointer(LSearcher), LMobj)) do
   begin
-    if mobj.flags and MF_SHOOTABLE <> 0 then
+    if LMobj.flags and MF_SHOOTABLE <> 0 then
     begin
-      TInteractionRoutines.P_DamageMobj(mobj, nil, nil, 10000);
+      TInteractionRoutines.P_DamageMobj(LMobj, nil, nil, 10000);
       result := true;
     end;
   end;

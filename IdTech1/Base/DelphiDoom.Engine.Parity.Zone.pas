@@ -6,8 +6,9 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
 unit DelphiDoom.Engine.Parity.Zone;
+
+{$I Doom32.inc}
 
 interface
 
@@ -105,7 +106,7 @@ end;
 function TEngineParityZone.Allocate(ASize: Integer; ATag: Integer; AUser: PPointer): Pointer;
 begin
   Result := FReal.Allocate(ASize, ATag, AUser);
-  if (ASize > 0) and (Result <> nil) and FSwitch.IsActive then
+  if (ASize > 0) and (Assigned(Result)) and FSwitch.IsActive then
     FillChar(Result^, ASize, 0);
 end;
 
@@ -116,11 +117,11 @@ begin
   if not FSwitch.IsActive then
     Exit(FReal.Reallocate(APointer, ASize, ATag, AUser));
   LOldSize := 0;
-  if APointer <> nil then
+  if Assigned(APointer) then
     LOldSize := FReal.BlockSize(APointer);
   Result := FReal.Reallocate(APointer, ASize, ATag, AUser);
   // the bytes after the old size are new
-  if (Result <> nil) and (ASize > LOldSize) then
+  if (Assigned(Result)) and (ASize > LOldSize) then
     FillChar((PByte(Result) + LOldSize)^, ASize - LOldSize, 0);
 end;
 

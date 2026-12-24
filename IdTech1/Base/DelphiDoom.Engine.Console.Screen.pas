@@ -278,7 +278,7 @@ end;
 
 class procedure TEngineConsoleScreen.WriteOutput(const AText: string);
 begin
-  if FOutputConsole <> nil then
+  if Assigned(FOutputConsole) then
     FOutputConsole.AddText(AText);
 end;
 
@@ -502,7 +502,7 @@ end;
 procedure TEngineConsoleScreen.Shutdown;
 begin
   FInitialized := False;
-  if FQueue <> nil then
+  if Assigned(FQueue) then
     FQueue.Enabled := False;
   FreeOwned;
 end;

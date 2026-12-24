@@ -6,9 +6,9 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
-
 unit DelphiDoom.Pak.FileSystem;
+
+{$I Doom32.inc}
 
 interface
 
@@ -339,7 +339,7 @@ begin
         LExtension := TDelphiRoutines.strupper(TDelphiRoutines.fext(LEntry.Name));
         if (LExtension = '.WAD') or (LExtension = '.IWAD') then
         begin
-          if LWads = nil then
+          if not Assigned(LWads) then
             LWads := TDStringList.Create;
           LWads.Add(LEntry.Name);
         end;
@@ -354,7 +354,7 @@ begin
     Result := True;
     TDelphiRoutines.printf(' adding %s'#13#10, [AFileName]);
 
-    if LWads <> nil then
+    if Assigned(LWads) then
       for LIndex := 0 to LWads.Count - 1 do
         TWadRoutines.W_AddPendingWADfromPAK(LWads.Strings[LIndex]);
   finally

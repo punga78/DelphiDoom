@@ -24,9 +24,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit udmf_plats;
+
+{$I Doom32.inc}
 
 interface
 
@@ -53,7 +53,7 @@ type
     ///   platform machine one tic (moving the sector floor up or down, waiting or stopping) and stores the state
     ///   back, so savegames keep seeing the plat_t record.
     /// </summary>
-    class procedure TH_PlatRaise(plat: Pplat_t); static;
+    class procedure TH_PlatRaise(APlat: Pplat_t); static;
 
     //==============================================================================
     //
@@ -65,7 +65,7 @@ type
     ///   a plat_t in the zone, adds it as a thinker (TH_PlatRaise), configures it from the arguments, registers it as
     ///   an active plat and announces the start. Returns True if at least one platform was started.
     /// </summary>
-    class function EVH_DoPlat(line: Pline_t; args: PByteArray; _type: plattype_e; amount: integer): boolean; static;
+    class function EVH_DoPlat(ALine: Pline_t; AArgs: PByteArray; AType: plattype_e; AAmount: integer): boolean; static;
 
     //==============================================================================
     //
@@ -77,7 +77,7 @@ type
     ///   clears the sector special data, tells the scripts that the tag is finished, removes the thinker and releases
     ///   the entry, then returns after the first one.
     /// </summary>
-    class procedure EVH_StopPlat(line: Pline_t; args: PByteArray); static;
+    class procedure EVH_StopPlat(ALine: Pline_t; AArgs: PByteArray); static;
 
     //==============================================================================
     //
@@ -88,7 +88,7 @@ type
     ///   Adds the plat to the list of active plats of the world (P_World.UdmfPlats); stops with an I_Error when the
     ///   list has no free slot.
     /// </summary>
-    class procedure PH_AddActivePlat(plat: Pplat_t); static;
+    class procedure PH_AddActivePlat(APlat: Pplat_t); static;
 
     //==============================================================================
     //
@@ -100,7 +100,7 @@ type
     ///   sector tag to the scripts, removes the thinker and releases the list entry. Stops with an I_Error if the
     ///   plat is not in the list.
     /// </summary>
-    class procedure PH_RemoveActivePlat(plat: Pplat_t); static;
+    class procedure PH_RemoveActivePlat(APlat: Pplat_t); static;
   end;
 
 implementation
@@ -126,13 +126,13 @@ uses
 //      the record that the savegames know
 //
 //==============================================================================
-class procedure TUdmfPlatRoutines.TH_PlatRaise(plat: Pplat_t);
+class procedure TUdmfPlatRoutines.TH_PlatRaise(APlat: Pplat_t);
 var
-  state: TPlatState;
+  LState: TPlatState;
 begin
-  TPlatThinkerRoutines.UdmfPlatLoadState(plat, state);
-  UdmfPlatMachine.Tick(plat, plat.sector, TPlatThinkerRoutines.UdmfPlatKindOf(plat._type), state);
-  TPlatThinkerRoutines.UdmfPlatStoreState(plat, state);
+  TPlatThinkerRoutines.UdmfPlatLoadState(APlat, LState);
+  UdmfPlatMachine.Tick(APlat, APlat.sector, TPlatThinkerRoutines.UdmfPlatKindOf(APlat._type), LState);
+  TPlatThinkerRoutines.UdmfPlatStoreState(APlat, LState);
 end;
 
 //==============================================================================
@@ -142,42 +142,42 @@ end;
 //      "amount" is only used for SOME platforms.
 //
 //==============================================================================
-class function TUdmfPlatRoutines.EVH_DoPlat(line: Pline_t; args: PByteArray; _type: plattype_e; amount: integer): boolean;
+class function TUdmfPlatRoutines.EVH_DoPlat(ALine: Pline_t; AArgs: PByteArray; AType: plattype_e; AAmount: integer): boolean;
 var
-  plat: Pplat_t;
-  secnum: integer;
-  sec: Psector_t;
-  state: TPlatState;
+  LPlat: Pplat_t;
+  LSecnum: integer;
+  LSec: Psector_t;
+  LState: TPlatState;
 begin
   result := false;
-  secnum := -1;
+  LSecnum := -1;
 
   while
 {$IFNDEF HEXEN}TUdmfSpecRoutines.
-{$ENDIF}P_FindSectorFromTag2(args[0], secnum) >= 0 do
+{$ENDIF}P_FindSectorFromTag2(AArgs[0], LSecnum) >= 0 do
   begin
-    sec := @TSetupBaseRoutines.sectors[secnum];
-    if sec.specialdata <> nil then
+    LSec := @TSetupBaseRoutines.sectors[LSecnum];
+    if Assigned(LSec.specialdata) then
       continue;
 
     //
     // Find lowest & highest floors around sector
     //
     result := true;
-    plat := TZoneRoutines.Z_Malloc(SizeOf(plat_t), PU_LEVSPEC, nil);
-    TTickRoutines.P_AddThinker(@plat.thinker);
+    LPlat := TZoneRoutines.Z_Malloc(SizeOf(plat_t), PU_LEVSPEC, nil);
+    TTickRoutines.P_AddThinker(@LPlat.thinker);
 
-    plat._type := _type;
-    plat.sector := sec;
-    plat.sector.specialdata := plat;
-    plat.thinker._function.acp1 := @TH_PlatRaise;
+    LPlat._type := AType;
+    LPlat.sector := LSec;
+    LPlat.sector.specialdata := LPlat;
+    LPlat.thinker._function.acp1 := @TH_PlatRaise;
 
-    TPlatThinkerRoutines.UdmfPlatLoadState(plat, state);
-    UdmfPlatMachine.Configure(sec, TPlatThinkerRoutines.UdmfPlatKindOf(_type), args[0], args[1], args[2], args[3], state);
-    TPlatThinkerRoutines.UdmfPlatStoreState(plat, state);
+    TPlatThinkerRoutines.UdmfPlatLoadState(LPlat, LState);
+    UdmfPlatMachine.Configure(LSec, TPlatThinkerRoutines.UdmfPlatKindOf(AType), AArgs[0], AArgs[1], AArgs[2], AArgs[3], LState);
+    TPlatThinkerRoutines.UdmfPlatStoreState(LPlat, LState);
 
-    PH_AddActivePlat(plat);
-    UdmfPlatMachine.AnnounceStart(sec);
+    PH_AddActivePlat(LPlat);
+    UdmfPlatMachine.AnnounceStart(LSec);
   end;
 end;
 
@@ -186,19 +186,19 @@ end;
 // EVH_StopPlat
 //
 //==============================================================================
-class procedure TUdmfPlatRoutines.EVH_StopPlat(line: Pline_t; args: PByteArray);
+class procedure TUdmfPlatRoutines.EVH_StopPlat(ALine: Pline_t; AArgs: PByteArray);
 var
-  i: integer;
+  LI: integer;
 begin
-  for i := 0 to TTickRoutines.P_World.UdmfPlats.Capacity - 1 do
+  for LI := 0 to TTickRoutines.P_World.UdmfPlats.Capacity - 1 do
   begin
-    Pplat_t(TTickRoutines.P_World.UdmfPlats[i]).tag := args[0]; // JVAL SOS
-    if args[0] <> 0 then
+    Pplat_t(TTickRoutines.P_World.UdmfPlats[LI]).tag := AArgs[0]; // JVAL SOS
+    if AArgs[0] <> 0 then
     begin
-      Pplat_t(TTickRoutines.P_World.UdmfPlats[i]).sector.specialdata := nil;
-      TAcsScriptRoutines.P_TagFinished(Pplat_t(TTickRoutines.P_World.UdmfPlats[i]).sector.tag);
-      TTickRoutines.P_RemoveThinker(@Pplat_t(TTickRoutines.P_World.UdmfPlats[i]).thinker);
-      TTickRoutines.P_World.UdmfPlats.Release(i);
+      Pplat_t(TTickRoutines.P_World.UdmfPlats[LI]).sector.specialdata := nil;
+      TAcsScriptRoutines.P_TagFinished(Pplat_t(TTickRoutines.P_World.UdmfPlats[LI]).sector.tag);
+      TTickRoutines.P_RemoveThinker(@Pplat_t(TTickRoutines.P_World.UdmfPlats[LI]).thinker);
+      TTickRoutines.P_World.UdmfPlats.Release(LI);
 
       exit;
     end;
@@ -211,14 +211,14 @@ end;
 // PH_AddActivePlat
 //
 //==============================================================================
-class procedure TUdmfPlatRoutines.PH_AddActivePlat(plat: Pplat_t);
+class procedure TUdmfPlatRoutines.PH_AddActivePlat(APlat: Pplat_t);
 var
-  i: integer;
+  LI: integer;
 begin
-  for i := 0 to TTickRoutines.P_World.UdmfPlats.Capacity - 1 do
-    if Pplat_t(TTickRoutines.P_World.UdmfPlats[i]) = nil then
+  for LI := 0 to TTickRoutines.P_World.UdmfPlats.Capacity - 1 do
+    if not Assigned(Pplat_t(TTickRoutines.P_World.UdmfPlats[LI])) then
     begin
-      TTickRoutines.P_World.UdmfPlats.Add(plat);
+      TTickRoutines.P_World.UdmfPlats.Add(APlat);
       exit;
     end;
   I_Error('PH_AddActivePlat(): no more plats!');
@@ -229,17 +229,17 @@ end;
 // PH_RemoveActivePlat
 //
 //==============================================================================
-class procedure TUdmfPlatRoutines.PH_RemoveActivePlat(plat: Pplat_t);
+class procedure TUdmfPlatRoutines.PH_RemoveActivePlat(APlat: Pplat_t);
 var
-  i: integer;
+  LI: integer;
 begin
-  for i := 0 to TTickRoutines.P_World.UdmfPlats.Capacity - 1 do
-    if plat = Pplat_t(TTickRoutines.P_World.UdmfPlats[i]) then
+  for LI := 0 to TTickRoutines.P_World.UdmfPlats.Capacity - 1 do
+    if APlat = Pplat_t(TTickRoutines.P_World.UdmfPlats[LI]) then
     begin
-      Pplat_t(TTickRoutines.P_World.UdmfPlats[i]).sector.specialdata := nil;
-      TAcsScriptRoutines.P_TagFinished(plat.sector.tag);
-      TTickRoutines.P_RemoveThinker(@Pplat_t(TTickRoutines.P_World.UdmfPlats[i]).thinker);
-      TTickRoutines.P_World.UdmfPlats.Release(i);
+      Pplat_t(TTickRoutines.P_World.UdmfPlats[LI]).sector.specialdata := nil;
+      TAcsScriptRoutines.P_TagFinished(APlat.sector.tag);
+      TTickRoutines.P_RemoveThinker(@Pplat_t(TTickRoutines.P_World.UdmfPlats[LI]).thinker);
+      TTickRoutines.P_World.UdmfPlats.Release(LI);
       exit;
     end;
   I_Error('PH_RemoveActivePlat(): can''t find plat!');

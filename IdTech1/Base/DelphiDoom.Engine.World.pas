@@ -6,8 +6,9 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
 unit DelphiDoom.Engine.World;
+
+{$I Doom32.inc}
 
 interface
 
@@ -223,7 +224,7 @@ var
 begin
   // too many corpses: remove an old one
   LEvicted := FCorpses.Players.Add(AMobj);
-  if LEvicted <> nil then
+  if Assigned(LEvicted) then
     TMobjBaseRoutines.P_RemoveMobj(LEvicted);
 end;
 
@@ -232,7 +233,7 @@ var
   LEvicted: Pointer;
 begin
   LEvicted := FCorpses.Enemies.Add(AMobj);
-  if LEvicted <> nil then
+  if Assigned(LEvicted) then
     TMobjBaseRoutines.P_RemoveMobj(LEvicted);
 end;
 

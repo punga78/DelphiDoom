@@ -6,8 +6,9 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
 unit DelphiDoom.Engine.Script.ActorContext;
+
+{$I Doom32.inc}
 
 interface
 
@@ -69,7 +70,7 @@ end;
 
 function TEngineScriptActorContext.CurrentKey: Cardinal;
 begin
-  if FActor <> nil then
+  if Assigned(FActor) then
     Result := FActor.key
   else
     Result := SCRIPT_INVALID_ID;

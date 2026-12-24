@@ -24,9 +24,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit DelphiDoom.Engine.Info.Things;
+
+{$I Doom32.inc}
 
 interface
 
@@ -117,7 +117,7 @@ end;
 
 function TEngineInfoThings.Lookup: TInfoMobjLookup;
 begin
-  if FLookup = nil then
+  if not Assigned(FLookup) then
     FLookup := TInfoMobjLookup.Create(FTables, FAliases, MOBJINFONAMESIZE);
   Result := FLookup;
 end;
@@ -125,16 +125,16 @@ end;
 function TEngineInfoThings.Doomed: TInfoDoomedNumbers;
 begin
   // without Initialize the old code searched the table without remembering the answers
-  if FDoomed = nil then
+  if not Assigned(FDoomed) then
     FDoomed := TInfoDoomedNumbers.Create(FTables);
   Result := FDoomed;
 end;
 
 procedure TEngineInfoThings.Initialize;
 begin
-  if FDoomed = nil then
+  if not Assigned(FDoomed) then
     FDoomed := TInfoDoomedNumbers.Create(FTables);
-  if FAliases = nil then
+  if not Assigned(FAliases) then
   begin
     // the lookup holds the aliases: it is made again
     FreeAndNil(FLookup);
@@ -169,7 +169,7 @@ var
   LFirst: Integer;
   LSecond: Integer;
 begin
-  if FAliases = nil then
+  if not Assigned(FAliases) then
     Exit(False);
   LFirst := ThingForName(AAlias1);
   if LFirst >= 0 then

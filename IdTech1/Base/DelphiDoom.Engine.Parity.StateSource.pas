@@ -6,8 +6,9 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
 unit DelphiDoom.Engine.Parity.StateSource;
+
+{$I Doom32.inc}
 
 interface
 
@@ -155,7 +156,7 @@ end;
 
 function TEngineParityStateSource.StateIndex(AState: Pstate_t): Integer;
 begin
-  if (AState = nil) or (TInfoRoutines.states = nil) then
+  if (not Assigned(AState)) or (not Assigned(TInfoRoutines.states)) then
     Result := -1
   else
     Result := Integer((NativeUInt(AState) - NativeUInt(TInfoRoutines.states)) div SizeOf(state_t));
@@ -163,7 +164,7 @@ end;
 
 function TEngineParityStateSource.MobjIndex(AMobj: Pmobj_t): Integer;
 begin
-  if AMobj = nil then
+  if not Assigned(AMobj) then
     Exit(-1);
   if not FMobjIndexes.TryGetValue(AMobj, Result) then
     Result := -2;
@@ -174,7 +175,7 @@ var
   LHolder: THolder;
   LFound: Boolean;
 begin
-  if ARef = nil then
+  if not Assigned(ARef) then
     Exit(-1);
   if FRegistering or not FMobjIndexes.TryGetValue(ARef, Result) then
     Exit(-2);
@@ -498,7 +499,7 @@ begin
   LIndex := 0;
   while (LIndex < MAXPLAYERS - 1) and not TGameSession.PlayerInGame[LIndex] do
     Inc(LIndex);
-  if TGameSession.PlayerInGame[LIndex] and (TGameSession.Players[LIndex].mo <> nil) then
+  if TGameSession.PlayerInGame[LIndex] and (Assigned(TGameSession.Players[LIndex].mo)) then
   begin
     FSink.Scalar('px', TGameSession.Players[LIndex].mo.x div FRACUNIT);
     FSink.Scalar('py', TGameSession.Players[LIndex].mo.y div FRACUNIT);

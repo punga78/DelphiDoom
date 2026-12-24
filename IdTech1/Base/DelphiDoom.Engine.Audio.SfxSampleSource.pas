@@ -6,8 +6,9 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
 unit DelphiDoom.Engine.Audio.SfxSampleSource;
+
+{$I Doom32.inc}
 
 interface
 
@@ -157,7 +158,7 @@ var
   LLength: Integer;
 begin
   LSfx := @S_sfx[ASoundId];
-  if LSfx.data <> nil then
+  if Assigned(LSfx.data) then
     Exit;
 
   LIndex := ParametersOf(ASoundId);
@@ -181,7 +182,7 @@ begin
       end;
       FParameters[LIndex].ApplyFile(LChunks, LFound);
       // a file that is not good gives the lump: the old code left its samples in the zone
-      if not LFound and (LSfx.data <> nil) then
+      if not LFound and (Assigned(LSfx.data)) then
       begin
         TZoneRoutines.Z_Free(LSfx.data);
         LSfx.data := nil;

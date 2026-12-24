@@ -24,9 +24,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit DelphiDoom.Engine.Info.Tables;
+
+{$I Doom32.inc}
 
 interface
 
@@ -162,7 +162,7 @@ end;
 
 function TEngineInfoTables.IsOwnedBy(const AState, AMobj: Integer): Boolean;
 begin
-  Result := (TInfoRoutines.states[AState].owners <> nil) and (TInfoRoutines.states[AState].owners.IndexOf(AMobj) >= 0);
+  Result := (Assigned(TInfoRoutines.states[AState].owners)) and (TInfoRoutines.states[AState].owners.IndexOf(AMobj) >= 0);
 end;
 
 function TEngineInfoTables.SpriteCount: Integer;

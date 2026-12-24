@@ -6,8 +6,9 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
 unit DelphiDoom.Engine.Script.Players;
+
+{$I Doom32.inc}
 
 interface
 
@@ -391,7 +392,7 @@ end;
 
 function TEngineScriptPlayers.ActorKey(const APlayer: Integer): Cardinal;
 begin
-  if TGameSession.Players[APlayer].mo = nil then
+  if not Assigned(TGameSession.Players[APlayer].mo) then
   begin
     Result := ACTOR_INVALID;
     Exit;
@@ -433,7 +434,7 @@ var
 begin
 {$IFDEF DOOM_OR_STRIFE}
   LActor := FContext.MobjFromKey(AActorKey);
-  if LActor = nil then
+  if not Assigned(LActor) then
     Exit;
   TPlayerExtrasRoutines.P_PlayerFaceMobj(@TGameSession.Players[APlayer], LActor, ATicks);
 {$ENDIF}
