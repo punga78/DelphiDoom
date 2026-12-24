@@ -19,13 +19,17 @@ type
     FPrinted: string;
     FDeveloper: string;
   public
+    /// <summary>Appends the text to the printed text.</summary>
     procedure Print(const AText: string);
+    /// <summary>Appends the text to the developer text.</summary>
     procedure DevPrint(const AText: string);
     /// <summary>The printed text so far; empties it</summary>
     function TakePrinted: string;
     /// <summary>The developer text so far; empties it</summary>
     function TakeDeveloper: string;
+    /// <summary>The printed text, without emptying it.</summary>
     property Printed: string read FPrinted;
+    /// <summary>The developer text, without emptying it.</summary>
     property Developer: string read FDeveloper;
   end;
 
@@ -34,10 +38,15 @@ type
   strict private
     FLines: TArray<AnsiString>;
   public
+    /// <summary>Does nothing: commands are not kept.</summary>
     procedure AddCommand(const AName: AnsiString; const AFunction: TQ3CommandFunction);
+    /// <summary>Does nothing.</summary>
     procedure RemoveCommand(const AName: AnsiString);
+    /// <summary>Records the line; nothing is executed.</summary>
     procedure ExecuteString(const AText: AnsiString);
+    /// <summary>Always empty.</summary>
     function CommandNames: TArray<AnsiString>;
+    /// <summary>The lines passed to ExecuteString, in order.</summary>
     property Lines: TArray<AnsiString> read FLines;
   end;
 
@@ -46,9 +55,12 @@ type
   strict private
     FFiles: TDictionary<AnsiString, AnsiString>;
   public
+    /// <summary>Creates a file system without files.</summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>Adds or replaces the file.</summary>
     procedure AddFile(const AName, AText: AnsiString);
+    /// <summary>The content of the file with exactly this name; False when it was not added.</summary>
     function TryReadFile(const AName: AnsiString; out AText: AnsiString): Boolean;
   end;
 
@@ -58,8 +70,11 @@ type
     FLog: IQ3ConsoleLog;
     FLines: TArray<AnsiString>;
   public
+    /// <summary>The log that receives the "forward" lines; may be nil.</summary>
     constructor Create(const ALog: IQ3ConsoleLog);
+    /// <summary>Records the line, logs "forward text" and returns False.</summary>
     function Execute(const AText: AnsiString): Boolean;
+    /// <summary>The lines passed to Execute, in order.</summary>
     property Lines: TArray<AnsiString> read FLines;
   end;
 
@@ -74,7 +89,12 @@ type
     class procedure RemovePair(var AInfo: AnsiString; const AKey: AnsiString); static;
     class function Has(const ATexts: array of AnsiString; AChar: AnsiChar): Boolean; static;
   public
+    /// <summary>The log that receives the refusal messages.</summary>
     constructor Create(const ALog: IQ3ConsoleLog);
+    /// <summary>
+    /// Removes the old pair and, for a non empty value, puts the new one first (last when ABig); refuses a backslash,
+    /// semicolon or quote.
+    /// </summary>
     function SetValueForKey(var AInfo: AnsiString; const AKey, AValue: AnsiString; ABig: Boolean): Boolean;
   end;
 

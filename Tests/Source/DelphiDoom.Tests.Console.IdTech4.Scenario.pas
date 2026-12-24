@@ -25,8 +25,11 @@ type
   strict private
     FOutput: TStrings;
   public
+    /// <summary>Writes into AOutput, which the caller owns.</summary>
     constructor Create(const AOutput: TStrings);
+    /// <summary>Adds the line "P: text", the text escaped.</summary>
     procedure Printf(const AMessage: string);
+    /// <summary>Adds the line "W: text", the text escaped.</summary>
     procedure Warning(const AMessage: string);
   end;
 
@@ -46,6 +49,7 @@ type
     function Unescape(const AText: string): string;
     procedure Play(const AFields: TArray<string>);
   public
+    /// <summary>Builds a console on the fake log, session and file system and initialises it.</summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>Plays the file and gives the lines of the output (the caller owns the list)</summary>

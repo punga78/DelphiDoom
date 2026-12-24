@@ -19,8 +19,11 @@ type
   private
     FText: string;
   public
+    /// <summary>Appends the text to what has been written.</summary>
     procedure Write(const AText: string);
+    /// <summary>Forgets everything written so far.</summary>
     procedure Clear;
+    /// <summary>All the text written since creation or the last Clear.</summary>
     property Text: string read FText;
   end;
 
@@ -29,10 +32,15 @@ type
   private
     FOutput: TFakeOutput;
   public
+    /// <summary>Writes its messages in AOutput.</summary>
     constructor Create(AOutput: TFakeOutput);
+    /// <summary>Writes the text as it is.</summary>
     procedure Info(const AText: string);
+    /// <summary>Writes the text after the mark [warn].</summary>
     procedure Warning(const AText: string);
+    /// <summary>Writes the text after the mark [devwarn].</summary>
     procedure DevWarning(const AText: string);
+    /// <summary>Writes the text after the mark [error].</summary>
     procedure Error(const AText: string);
   end;
 
@@ -40,18 +48,31 @@ type
   private
     FNetGame: Boolean;
   public
+    /// <summary>Always False.</summary>
     function IsDeveloperMode: Boolean;
+    /// <summary>The value of NetGame.</summary>
     function IsNetGame: Boolean;
+    /// <summary>Always False.</summary>
     function IsDemoRecording: Boolean;
+    /// <summary>Always False.</summary>
     function IsDemoPlayback: Boolean;
+    /// <summary>Always False.</summary>
     function IsPaused: Boolean;
+    /// <summary>Always tic 0.</summary>
     function GameTic: Integer;
+    /// <summary>Always skill 0.</summary>
     function Skill: Integer;
+    /// <summary>Always episode 1.</summary>
     function Episode: Integer;
+    /// <summary>Always map 1.</summary>
     function Map: Integer;
+    /// <summary>Always 0 (no deathmatch).</summary>
     function Deathmatch: Integer;
+    /// <summary>Always player 0.</summary>
     function ConsolePlayer: Integer;
+    /// <summary>Always 4.</summary>
     function MaxPlayers: Integer;
+    /// <summary>What IsNetGame answers; set by the test.</summary>
     property NetGame: Boolean read FNetGame write FNetGame;
   end;
 
@@ -65,15 +86,25 @@ type
     IntegerValue: Integer;
     BooleanValue: Boolean;
     StringValue: string;
+    /// <summary>Stores name, kind and access; the three values start empty.</summary>
     constructor Create(const AName: string; AKind: TConsoleVariableKind; AAccess: TConsoleAccess);
+    /// <summary>The name given to the constructor.</summary>
     function Name: string;
+    /// <summary>The kind given to the constructor.</summary>
     function Kind: TConsoleVariableKind;
+    /// <summary>The access given to the constructor.</summary>
     function Access: TConsoleAccess;
+    /// <summary>IntegerValue.</summary>
     function GetInteger: Integer;
+    /// <summary>Sets IntegerValue.</summary>
     procedure SetInteger(AValue: Integer);
+    /// <summary>BooleanValue.</summary>
     function GetBoolean: Boolean;
+    /// <summary>Sets BooleanValue.</summary>
     procedure SetBoolean(AValue: Boolean);
+    /// <summary>StringValue.</summary>
     function GetString: string;
+    /// <summary>Sets StringValue.</summary>
     procedure SetString(const AValue: string);
   end;
 
@@ -81,13 +112,20 @@ type
   private
     FVariables: TList<IConsoleVariable>;
   public
+    /// <summary>Creates an empty source.</summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>Adds an integer variable with that value and returns it.</summary>
     function AddInteger(const AName: string; AAccess: TConsoleAccess; AValue: Integer): TFakeVariable;
+    /// <summary>Adds a boolean variable with that value and returns it.</summary>
     function AddBoolean(const AName: string; AAccess: TConsoleAccess; AValue: Boolean): TFakeVariable;
+    /// <summary>Adds a string variable with that value and returns it.</summary>
     function AddString(const AName: string; AAccess: TConsoleAccess; const AValue: string): TFakeVariable;
+    /// <summary>Number of variables added.</summary>
     function Count: Integer;
+    /// <summary>The variable at AIndex, in the order of insertion.</summary>
     function Item(AIndex: Integer): IConsoleVariable;
+    /// <summary>The variable with exactly this name, nil when there is none.</summary>
     function Find(const AName: string): IConsoleVariable;
   end;
 
@@ -100,9 +138,13 @@ type
     /// <summary>ABaseFolder may be empty: then only the files added are known</summary>
     constructor Create(const ABaseFolder: string);
     destructor Destroy; override;
+    /// <summary>Adds an in-memory file; the name is not case sensitive.</summary>
     procedure AddFile(const AFileName: string; const ALines: TArray<string>);
+    /// <summary>Puts the base folder in front of the name; without a base folder returns it unchanged.</summary>
     function ExpandFileName(const AFileName: string): string;
+    /// <summary>True for an added file, or for a file on disk when there is a base folder.</summary>
     function FileExists(const AFileName: string): Boolean;
+    /// <summary>The lines of the added file, else those of the file on disk, else none.</summary>
     function ReadLines(const AFileName: string): TArray<string>;
   end;
 
@@ -111,7 +153,9 @@ type
   public
     Calls: string;
     Files: string;
+    /// <summary>Records "file(name)" in Calls and the name in Files.</summary>
     procedure RunFile(const AFileName: string);
+    /// <summary>Records "text(...)" in Calls.</summary>
     procedure RunText(const AText: string);
   end;
 
@@ -122,10 +166,15 @@ type
     LumpTexts: TArray<string>;
     CommandLineFile: string;
     CreatedLines: TArray<string>;
+    /// <summary>AutoExec.</summary>
     function AutoExecFileName: string;
+    /// <summary>DefaultExists.</summary>
     function DefaultAutoExecExists: Boolean;
+    /// <summary>Stores the lines in CreatedLines.</summary>
     procedure CreateDefaultAutoExec(const ALines: TArray<string>);
+    /// <summary>LumpTexts.</summary>
     function AutoExecLumpTexts: TArray<string>;
+    /// <summary>CommandLineFile.</summary>
     function CommandLineFileName: string;
   end;
 

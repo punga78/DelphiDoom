@@ -17,9 +17,13 @@ type
   /// <summary>Three lumps: PLAYPAL (0, 3000 bytes), E1M1 (1, 0 bytes) and DEMO1 (2, 10 bytes)</summary>
   TFakeLumpSource = class(TInterfacedObject, IConsoleLumpSource)
   public
+    /// <summary>Always 3 lumps.</summary>
     function Count: Integer;
+    /// <summary>0, 1 or 2 for PLAYPAL, E1M1 and DEMO1 (any case), -1 for another name.</summary>
     function CheckNumForName(const AName: string): Integer;
+    /// <summary>3000, 0 and 10 bytes for lumps 0, 1 and 2; 0 for any other number.</summary>
     function LengthOf(ALump: Integer): Integer;
+    /// <summary>As many bytes as the lump is long, byte i holding i plus the lump number.</summary>
     function ReadBytes(ALump: Integer): TBytes;
   end;
 
@@ -29,8 +33,11 @@ type
     FileName: string;
     Data: TBytes;
     Succeeds: Boolean;
+    /// <summary>Creates the fake with writes that succeed.</summary>
     constructor Create;
+    /// <summary>Returns the name unchanged: no save folder is added.</summary>
     function SaveFileName(const AFileName: string): string;
+    /// <summary>Keeps name and data and returns Succeeds; nothing goes to disk.</summary>
     function WriteFile(const AFileName: string; const AData: TBytes): Boolean;
   end;
 

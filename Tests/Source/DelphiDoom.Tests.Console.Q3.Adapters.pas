@@ -29,12 +29,18 @@ type
   strict private
     FInfo: TList<string>;
   public
+    /// <summary>Creates an empty list of lines.</summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>Records the text as it is.</summary>
     procedure Info(const AText: string);
+    /// <summary>Records the text with the prefix "W:".</summary>
     procedure Warning(const AText: string);
+    /// <summary>Records the text with the prefix "D:".</summary>
     procedure DevWarning(const AText: string);
+    /// <summary>Records the text with the prefix "E:".</summary>
     procedure Error(const AText: string);
+    /// <summary>The recorded lines, in order.</summary>
     property Infos: TList<string> read FInfo;
   end;
 
@@ -44,21 +50,37 @@ type
     FName: string;
     FData: TBytes;
   public
+    /// <summary>A file system holding the single file AName with content AData.</summary>
     constructor Create(const AName: string; const AData: TBytes);
+    /// <summary>Does nothing.</summary>
     procedure Startup;
+    /// <summary>Does nothing.</summary>
     procedure Restart;
+    /// <summary>Does nothing.</summary>
     procedure Shutdown;
+    /// <summary>Always True.</summary>
     function IsInitialized: Boolean;
+    /// <summary>Always nil: no file can be opened as a stream.</summary>
     function OpenFileRead(const ARelativePath: string; AFlags: TGameSearchFlags; const AGameDir: string): IGameFile;
+    /// <summary>
+    /// Gives the content of the single file (name in any case); False with empty data for any other path.
+    /// </summary>
     function ReadFile(const ARelativePath: string; out AData: TBytes): Boolean;
+    /// <summary>Always -1.</summary>
     function FileLength(const ARelativePath: string): Integer;
+    /// <summary>Always False.</summary>
     function FileIsInPak(const ARelativePath: string): Boolean;
+    /// <summary>Always empty.</summary>
     function ListFiles(const ARelativePath, AExtension: string; ASort: Boolean; AFullRelativePath: Boolean;
       const AGameDir: string): TArray<string>;
+    /// <summary>Always empty.</summary>
     function ListFilesTree(const ARelativePath, AExtension: string; ASort: Boolean;
       const AGameDir: string): TArray<string>;
+    /// <summary>Always empty.</summary>
     function SearchPaths: TArray<TGameSearchPath>;
+    /// <summary>Always empty.</summary>
     function PackChecksums: TArray<Cardinal>;
+    /// <summary>Always empty.</summary>
     function AddonPackFileNames: TArray<string>;
   end;
 
