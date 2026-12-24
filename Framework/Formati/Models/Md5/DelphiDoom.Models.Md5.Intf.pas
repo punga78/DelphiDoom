@@ -35,6 +35,7 @@ type
   /// </summary>
   IMd5Skeleton = interface
     ['{6A2E5C41-91B7-4F0D-8D3B-2C5E7A90B6D1}']
+    /// <summary>The length of the parent table the skeleton was built with</summary>
     function GetNumJoints: Integer;
     /// <summary>The parent of a joint, -1 for the root</summary>
     function GetParent(const AJoint: Integer): Integer;
@@ -67,10 +68,15 @@ type
   /// <summary>One surface of an MD5 model (idMD5Mesh): texture points, triangles and weights</summary>
   IMd5Mesh = interface
     ['{D41C8E27-5B63-4A9E-B0F2-7E3A19C5D8A4}']
+    /// <summary>The name the mesh was built with, not used to find it: meshes are taken by index</summary>
     function GetName: AnsiString;
+    /// <summary>The <c>shader</c> string of the file, the key to look up the material</summary>
     function GetShaderName: AnsiString;
+    /// <summary>Counted on the texture points: a vertex has one, whatever the number of its weights</summary>
     function GetNumVerts: Integer;
+    /// <summary>A third of the length of the index array; a remainder is not counted</summary>
     function GetNumTris: Integer;
+    /// <summary>The weights of all the vertexes together, the range of the weight properties</summary>
     function GetNumWeights: Integer;
     /// <summary>
     /// The (s, t) pair of the vertex AVertex. The index is not checked by the mesh.
@@ -138,7 +144,9 @@ type
   /// <summary>An MD5 model: the skeleton, the reference pose and the meshes (idRenderModelMD5)</summary>
   IMd5Model = interface
     ['{B7F30A52-3E18-4C6D-9A41-0D8E5B27C3F9}']
+    /// <summary>The name the model was built with</summary>
     function GetName: AnsiString;
+    /// <summary>The length of the joint list, the size every pose of this model must have</summary>
     function GetNumJoints: Integer;
     /// <summary>
     /// The name and parent index of joint AIndex (zero based, not range checked).
@@ -152,6 +160,7 @@ type
     /// The stored absolute matrices of the pose in the file, returned without copying.
     /// </summary>
     function GetReferenceMatrices: TArray<TMd5JointMat>;
+    /// <summary>The length of the mesh list, the range of <c>GetMesh</c></summary>
     function GetNumMeshes: Integer;
     /// <summary>
     /// Mesh number AIndex (zero based); the index is not range checked.
@@ -206,11 +215,17 @@ type
   /// <summary>An MD5 animation (idMD5Anim)</summary>
   IMd5Anim = interface
     ['{4E9A1D63-C8B5-42F7-A036-9B1F7D5E2C80}']
+    /// <summary>The name the anim was built with, the key of the anim cache</summary>
     function GetName: AnsiString;
+    /// <summary>Taken from the number of frame bounds given at construction</summary>
     function GetNumFrames: Integer;
+    /// <summary>The length of the hierarchy, to be compared with the joints of the model that plays it</summary>
     function GetNumJoints: Integer;
+    /// <summary>The <c>frameRate</c> of the file, used to turn times into frame numbers</summary>
     function GetFrameRate: Integer;
+    /// <summary>(NumFrames - 1) frames at FrameRate in milliseconds, rounded up</summary>
     function GetLength: Integer;
+    /// <summary>The value the parser took from the root joint and hands to the constructor</summary>
     function GetTotalMovementDelta: TIdVec3;
     /// <summary>
     /// Name, parent, animation bits and first component of joint AIndex (zero based, unchecked).

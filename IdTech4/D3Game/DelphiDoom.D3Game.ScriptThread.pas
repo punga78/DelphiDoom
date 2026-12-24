@@ -14,11 +14,12 @@ unit DelphiDoom.D3Game.ScriptThread;
 interface
 
 uses
-  DelphiDoom.DoomScript.Machine, DelphiDoom.DoomScript.Thread, DelphiDoom.D3Game.ActorScripts.Intf;
+  DelphiDoom.DoomScript.Machine, DelphiDoom.DoomScript.Thread, DelphiDoom.D3Game.ActorScripts.Intf,
+  DelphiDoom.D3Game.SavedScriptThread.Intf;
 
 type
   /// <summary><c>ID3ScriptThread</c> over a thread of the script machine, which it owns</summary>
-  TD3ScriptThread = class(TInterfacedObject, ID3ScriptThread)
+  TD3ScriptThread = class(TInterfacedObject, ID3ScriptThread, ID3SavedScriptThread)
   strict private
     FMachine: TDoomScriptMachine;
     FThread: TDoomScriptThread;
@@ -39,12 +40,19 @@ type
     procedure DoneProcessing;
     /// <summary>idThread::Warning</summary>
     procedure Warning(const AText: AnsiString);
+    /// <summary>The place of the thread in the list of the machine; -1 if a restart freed it</summary>
+    function GetThreadIndex: Integer;
+    /// <summary>The thread of that place of the list, after a restore of the machine</summary>
+    procedure RebindThread(const AIndex: Integer);
   end;
 
 implementation
 
 uses
-  DelphiDoom.DoomScript.Defs, DelphiDoom.DoomScript.ScriptObject;
+  System.SysUtils, DelphiDoom.DoomScript.Defs, DelphiDoom.DoomScript.ScriptObject;
+
+const
+  SBadIndex = 'TD3ScriptThread.RebindThread: no thread at %d in the restored machine';
 
 constructor TD3ScriptThread.Create(const AMachine: TDoomScriptMachine; const AName: AnsiString);
 begin
@@ -111,6 +119,19 @@ end;
 procedure TD3ScriptThread.Warning(const AText: AnsiString);
 begin
   FThread.Warning(string(AText));
+end;
+
+function TD3ScriptThread.GetThreadIndex: Integer;
+begin
+  Result := FMachine.Context.Threads.IndexOf(FThread);
+end;
+
+procedure TD3ScriptThread.RebindThread(const AIndex: Integer);
+begin
+  if (AIndex < 0) or (AIndex >= FMachine.NumThreads) then
+    raise EArgumentException.CreateFmt(SBadIndex, [AIndex]);
+  // the thread of the save keeps its manual control and manual delete (idThread::Restore)
+  FThread := FMachine.ThreadAt(AIndex);
 end;
 
 end.

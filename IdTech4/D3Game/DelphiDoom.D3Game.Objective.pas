@@ -21,7 +21,8 @@ unit DelphiDoom.D3Game.Objective;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Item;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Item,
+  DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
@@ -46,6 +47,10 @@ type
     ///   <c>&lt;camshot&gt;</c>
     /// </summary>
     class procedure DeclareEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents); static;
+    /// <summary>idObjective::Save (T33): playerPos (the screenshot is not taken: nothing of it)</summary>
+    class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
+    /// <summary>idObjective::Restore</summary>
+    class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
   end;
 
 implementation
@@ -139,7 +144,7 @@ begin
     Exit;
   if not SpawnArgs.GetString('inv_objective', '', LFound) then
     Exit;
-  TD3Player(Game.GetLocalPlayer).Journal.GiveObjective(SpawnArgs.GetString('objectivetitle'),
+  TD3Player(Game.GetLocalPlayer).GiveObjective(SpawnArgs.GetString('objectivetitle'),
     SpawnArgs.GetString('objectivetext'), ScreenshotName);
   EnableCompletion;
   PostEventMS(Game.GetEvents.GetPlayerPos, D3_PLAYER_POSITION_DELAY);
@@ -162,11 +167,21 @@ begin
   LPlayer := TD3Player(Game.GetLocalPlayer);
   if (LPlayer.GetPhysics.GetOrigin - FPlayerPosition).Length > D3_OBJECTIVE_DISTANCE then
   begin
-    LPlayer.Journal.HideObjective;
+    LPlayer.HideObjective;
     PostEventMS(Game.GetEvents.Remove, 0);
   end
   else
     PostEventMS(Game.GetEvents.HideObjective, D3_OBJECTIVE_WATCH_PERIOD, [EntityArg(LPlayer)]);
+end;
+
+class procedure TD3Objective.SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame);
+begin
+  ASave.WriteVec3(TD3Objective(AInstance).FPlayerPosition);
+end;
+
+class procedure TD3Objective.RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame);
+begin
+  TD3Objective(AInstance).FPlayerPosition := ARestore.ReadVec3;
 end;
 
 end.

@@ -1,0 +1,10 @@
+# a single level of 4 x 4 tiles, all in the file: no mask, every tile in its slot
+file megaTextures/single.mega 128 4 4 16 7
+init single
+mapping 0 0 0 0 0  512 0 0 1 0  0 512 0 0 1  512 512 0 1 1
+bind 256 256 64
+# the same origin: nothing is updated
+bind 256 256 64
+# a move: the window does not change for a single level
+bind 100 300 64
+unbind

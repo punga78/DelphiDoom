@@ -34,7 +34,7 @@ uses
   DelphiDoom.D3Game.WeaponOwner.Intf, DelphiDoom.D3Game.PlayerWeapon.Intf, DelphiDoom.D3Game.PlayerView.Types,
   DelphiDoom.D3Game.WeaponView.Intf, DelphiDoom.D3Game.WeaponViewOwner.Intf,
   DelphiDoom.D3Game.Weapon.MuzzleRise, DelphiDoom.D3Game.WeaponFlashLight, DelphiDoom.D3Game.WeaponFlash.Types,
-  DelphiDoom.D3Render.Defs.Intf;
+  DelphiDoom.D3Render.Defs.Intf, DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>weaponStatus_t</summary>
@@ -67,6 +67,7 @@ type
     FAllowDrop: Boolean;
     FLastAttack: Integer;
     FSoundHum: AnsiString;
+    FIcon: AnsiString;
     FBarrelJointView: Integer;
     FFlashJointWorld: Integer;
     FBarrelJointWorld: Integer;
@@ -85,6 +86,7 @@ type
     function Time: Integer;
     function OwnerEntity: TD3Entity;
     function WorldModelEntity: TD3AnimatedEntity;
+    procedure RestoreWeaponDef(const AObjectName: AnsiString);
   protected
     /// <summary>IInterface without reference counting</summary>
     function QueryInterface(const AIID: TGUID; out AObj): HResult; stdcall;
@@ -110,6 +112,18 @@ type
     destructor Destroy; override;
     /// <summary>idWeapon::Spawn: the world model (an idAnimatedEntity) and the thread of the script</summary>
     class procedure SpawnClass(const AInstance: TD3Class); static;
+    /// <summary>
+    ///   idWeapon::Save: the world model (as an entity pointer), the script (its thread, isLinked, the states), the
+    ///   status, the hide, disabled, the time of the animation, allowDrop, lastAttack, the view axis of the player and
+    ///   (T33) the name of the def, the joints and the part of the fire that changes. The view model and its animator
+    ///   are of idAnimatedEntity, the script object of the scripts; the muzzle rise, the flash light and the view
+    ///   offsets are read again from the def (a flash that is on is not saved: it is a light of the renderer).
+    /// </summary>
+    class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
+    /// <summary>
+    ///   idWeapon::Restore over the weapon of the player spawned again: the def of the save without its constructor
+    /// </summary>
+    class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
     /// <summary>idWeapon::Think: nothing, the player presents the weapon</summary>
     procedure Think; override;
     /// <summary>idWeapon::SetOwner: the weapon is <c>&lt;owner&gt;_weapon</c>, its world model <c>..._worldmodel</c></summary>
@@ -164,6 +178,18 @@ type
     function AmmoInClip: Integer;
     /// <summary>idWeapon::AmmoAvailable: the shots the inventory has (-1 for a weapon with no ammo)</summary>
     function AmmoAvailable: Integer;
+    /// <summary>idWeapon::ClipSize</summary>
+    function ClipSize: Integer;
+    /// <summary>idWeapon::LowAmmo</summary>
+    function LowAmmo: Integer;
+    /// <summary>idWeapon::Icon: the key icon of the def</summary>
+    function Icon: AnsiString;
+    /// <summary>
+    ///   idWeapon::ShowCrosshair. The original compares the name of the script state with idStr( WP_RISING ),
+    ///   idStr( WP_LOWERING ) and idStr( WP_HOLSTERED ), the numbers of the enum as text ("4", "5", "3"): no state of
+    ///   the scripts has those names, so it is true
+    /// </summary>
+    function ShowCrosshair: Boolean;
     /// <summary>idWeapon::SetPushVelocity</summary>
     procedure SetPushVelocity(const APushVelocity: TIdVec3);
     /// <summary>Event_WeaponState</summary>
@@ -259,6 +285,9 @@ const
   SNoScriptObject = 'No ''weapon_scriptobject'' set on ''%s''.';
   SScriptObjectNotFound = 'Script object ''%s'' not found on weapon ''%s''.';
   SMissingAnim = 'missing ''%s'' animation on ''%s'' (%s)';
+  SSaveWorldModel: AnsiString = 'idWeapon::Restore: the world model is not the one of the save';
+  SSaveStatus = 'idWeapon::Restore: invalid status (%d)';
+  SSaveWeaponDef: AnsiString = 'idWeapon::Restore: the weapon of the restored map has a def, the save has none';
 
   // SEC2MS is idMath::FtoiFast: round to nearest
   SEC_TO_MS: Single = 1000.0;
@@ -444,6 +473,119 @@ begin
   LWeapon.Clear;
 end;
 
+class procedure TD3Weapon.SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame);
+var
+  LWeapon: TD3Weapon;
+begin
+  LWeapon := TD3Weapon(AInstance);
+  // the world model is an entity of the save (its own state is saved by its classes)
+  ASave.WriteInt(LWeapon.FWorldModel.Value);
+  LWeapon.FScript.SaveTo(ASave);
+  ASave.WriteInt(Ord(LWeapon.FStatus));
+  ASave.WriteInt(LWeapon.FHideTime);
+  ASave.WriteFloat(LWeapon.FHideDistance);
+  ASave.WriteInt(LWeapon.FHideStartTime);
+  ASave.WriteFloat(LWeapon.FHideStart);
+  ASave.WriteFloat(LWeapon.FHideEnd);
+  ASave.WriteFloat(LWeapon.FHideOffset);
+  ASave.WriteBool(LWeapon.FHide);
+  ASave.WriteBool(LWeapon.FDisabled);
+  ASave.WriteInt(LWeapon.FAnimDoneTime);
+  ASave.WriteBool(LWeapon.FAllowDrop);
+  ASave.WriteInt(LWeapon.FLastAttack);
+  ASave.WriteMat3(LWeapon.FPlayerViewAxis);
+  // T33: the weapon in the hands, its joints and what of its fire changes (the def gives the rest again)
+  ASave.WriteString(LWeapon.FWeaponDefName);
+  if LWeapon.FWeaponDefName = '' then
+    Exit;
+  ASave.WriteJoint(LWeapon.FBarrelJointView);
+  ASave.WriteJoint(LWeapon.FFlashJointView);
+  ASave.WriteJoint(LWeapon.FFlashJointWorld);
+  ASave.WriteJoint(LWeapon.FBarrelJointWorld);
+  ASave.WriteJoint(LWeapon.FEjectJointWorld);
+  LWeapon.FFire.SaveTo(ASave);
+end;
+
+class procedure TD3Weapon.RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame);
+var
+  LWeapon: TD3Weapon;
+  LStatus: Integer;
+  LName: AnsiString;
+begin
+  LWeapon := TD3Weapon(AInstance);
+  // the player spawned again has spawned the weapon and its world model again: the same entity, or the save is not
+  // of this map
+  if ARestore.ReadInt <> LWeapon.FWorldModel.Value then
+    ARestore.Error(SSaveWorldModel);
+  LWeapon.FScript.RestoreFrom(ARestore);
+  LStatus := ARestore.ReadInt;
+  if (LStatus < Ord(Low(TD3WeaponStatus))) or (LStatus > Ord(High(TD3WeaponStatus))) then
+    ARestore.Error(AnsiString(Format(SSaveStatus, [LStatus])));
+  LWeapon.FStatus := TD3WeaponStatus(LStatus);
+  LWeapon.FHideTime := ARestore.ReadInt;
+  LWeapon.FHideDistance := ARestore.ReadFloat;
+  LWeapon.FHideStartTime := ARestore.ReadInt;
+  LWeapon.FHideStart := ARestore.ReadFloat;
+  LWeapon.FHideEnd := ARestore.ReadFloat;
+  LWeapon.FHideOffset := ARestore.ReadFloat;
+  LWeapon.FHide := ARestore.ReadBool;
+  LWeapon.FDisabled := ARestore.ReadBool;
+  LWeapon.FAnimDoneTime := ARestore.ReadInt;
+  LWeapon.FAllowDrop := ARestore.ReadBool;
+  LWeapon.FLastAttack := ARestore.ReadInt;
+  LWeapon.FPlayerViewAxis := ARestore.ReadMat3;
+  LName := ARestore.ReadString;
+  if LName = '' then
+  begin
+    if LWeapon.FWeaponDefName <> '' then
+      ARestore.Error(SSaveWeaponDef);
+    Exit;
+  end;
+  LWeapon.FBarrelJointView := ARestore.ReadJoint;
+  LWeapon.FFlashJointView := ARestore.ReadJoint;
+  LWeapon.FFlashJointWorld := ARestore.ReadJoint;
+  LWeapon.FBarrelJointWorld := ARestore.ReadJoint;
+  LWeapon.FEjectJointWorld := ARestore.ReadJoint;
+  LWeapon.RestoreWeaponDef(LName);
+  LWeapon.FFire.RestoreFrom(ARestore);
+end;
+
+procedure TD3Weapon.RestoreWeaponDef(const AObjectName: AnsiString);
+var
+  LDef: ID3EntityDef;
+  LDict: TIdDict;
+  LAmmoType: Integer;
+  LOwner: TD3Entity;
+  LWorldModel: TD3AnimatedEntity;
+begin
+  // the parts of GetWeaponDef that come from the def: the view model (set by idAnimatedEntity::Restore), the script
+  // object (restored with the scripts), the spawn args (of idEntity::Restore), the joints, the hide and the clip (of
+  // the save) are not done again, nor is the constructor of the script object run
+  FWeaponDefName := AObjectName;
+  LDef := World.FindEntityDef(AObjectName);
+  if not Assigned(LDef) then
+    World.Error(AnsiString(Format(SUnknownEntityDef, [string(AObjectName)])));
+  LDict := LDef.GetDict;
+  LAmmoType := 0;
+  if Assigned(FOwner) then
+    LAmmoType := FOwner.AmmoIndex(LDict.GetString('ammoType'));
+  FFire.ReadWeaponDef(AObjectName, LDict, LAmmoType, FBarrelJointView, 0);
+  FMuzzleRise.ReadWeaponDef(LDict);
+  LOwner := OwnerEntity;
+  if Assigned(FFlashLight) and Assigned(LOwner) then
+    FFlashLight.ReadWeaponDef(LDict, LOwner.EntityNumber);
+  FViewOffsets := TD3WeaponViewOffsets.FromWeaponDef(LDict);
+  FSoundHum := SpawnArgs.GetString('snd_hum');
+  // the world model is restored after the weapon (its number comes after): it gets its model there; what
+  // InitWorldModel does to its physics is done now, before its physics is read
+  LWorldModel := WorldModelEntity;
+  if Assigned(LWorldModel) and (LDict.GetString('model_world') <> '') and (LDict.GetString('joint_attach') <> '') then
+  begin
+    LWorldModel.GetPhysics.SetContents(0);
+    LWorldModel.GetPhysics.SetClipModel(nil);
+  end;
+end;
+
 procedure TD3Weapon.CreateFire;
 begin
   FreeAndNil(FFire);
@@ -618,6 +760,7 @@ begin
   FEjectJointWorld := D3_INVALID_JOINT;
   FAllowDrop := True;
   FSoundHum := '';
+  FIcon := '';
   FViewOffsets := TD3WeaponViewOffsets.Cleared;
   FMuzzleRise.Clear;
   if Assigned(FFlashLight) then
@@ -721,6 +864,7 @@ begin
   end;
   FFire.ReadWeaponDef(AObjectName, LDict, LAmmoType, FBarrelJointView, LClip);
   FMuzzleRise.ReadWeaponDef(LDict);
+  FIcon := LDict.GetString('icon');
   LOwner := OwnerEntity;
   if Assigned(FFlashLight) and Assigned(LOwner) then
     FFlashLight.ReadWeaponDef(LDict, LOwner.EntityNumber);
@@ -959,6 +1103,36 @@ begin
     Result := FFire.AmmoAvailable
   else
     Result := 0;
+end;
+
+function TD3Weapon.ClipSize: Integer;
+begin
+  Result := FFire.ClipSize;
+end;
+
+function TD3Weapon.LowAmmo: Integer;
+begin
+  Result := FFire.LowAmmo;
+end;
+
+function TD3Weapon.Icon: AnsiString;
+begin
+  Result := FIcon;
+end;
+
+function TD3Weapon.ShowCrosshair: Boolean;
+const
+  // idStr( WP_RISING ), idStr( WP_LOWERING ), idStr( WP_HOLSTERED ): the numbers of weaponStatus_t as text
+  SRisingNumber = '4';
+  SLoweringNumber = '5';
+  SHolsteredNumber = '3';
+var
+  LState: AnsiString;
+begin
+  LState := '';
+  if Assigned(FScript) then
+    LState := FScript.State;
+  Result := not ((LState = SRisingNumber) or (LState = SLoweringNumber) or (LState = SHolsteredNumber));
 end;
 
 procedure TD3Weapon.SetPushVelocity(const APushVelocity: TIdVec3);

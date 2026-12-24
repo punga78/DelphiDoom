@@ -1,0 +1,377 @@
+CMD time 16
+STATE pickups 0
+CMD stats 87 12 70 12 24
+STATE pickups 0
+CMD weapon 1 9 33 12 4 1 1 guis/assets/hud/wpn_1
+STATE pickups 0
+CMD def 0 weapon_fists
+STATE pickups 0
+CMD def 1 weapon_pistol
+STATE pickups 0
+CMD slots 7 1
+STATE pickups 0
+CMD stats_hud
+guis/hud.gui INT player_health 87
+guis/hud.gui INT player_stamina 50
+guis/hud.gui INT player_armor 12
+guis/hud.gui INT player_hr 70
+guis/hud.gui INT player_nostamina 0
+guis/hud.gui EVENT updateArmorHealthAir
+guis/hud.gui STR player_totalammo "24"
+guis/hud.gui STR player_ammo "9"
+guis/hud.gui STR player_clips "2"
+guis/hud.gui STR player_allammo "9/24"
+guis/hud.gui BOOL player_ammo_empty 0
+guis/hud.gui BOOL player_clip_empty 0
+guis/hud.gui BOOL player_clip_low 0
+guis/hud.gui EVENT updateAmmo
+STATE pickups 0
+CMD stats 87 12 70 7 24
+STATE pickups 0
+CMD stats_hud
+guis/hud.gui INT player_health 87
+guis/hud.gui INT player_stamina 29
+guis/hud.gui INT player_armor 12
+guis/hud.gui INT player_hr 70
+guis/hud.gui INT player_nostamina 0
+guis/hud.gui EVENT updateArmorHealthAir
+guis/hud.gui STR player_totalammo "24"
+guis/hud.gui STR player_ammo "9"
+guis/hud.gui STR player_clips "2"
+guis/hud.gui STR player_allammo "9/24"
+guis/hud.gui BOOL player_ammo_empty 0
+guis/hud.gui BOOL player_clip_empty 0
+guis/hud.gui BOOL player_clip_low 0
+guis/hud.gui EVENT updateAmmo
+STATE pickups 0
+CMD stats 87 12 70 1 8
+STATE pickups 0
+CMD stats_hud
+guis/hud.gui INT player_health 87
+guis/hud.gui INT player_stamina 12
+guis/hud.gui INT player_armor 12
+guis/hud.gui INT player_hr 70
+guis/hud.gui INT player_nostamina 0
+guis/hud.gui EVENT updateArmorHealthAir
+guis/hud.gui STR player_totalammo "24"
+guis/hud.gui STR player_ammo "9"
+guis/hud.gui STR player_clips "2"
+guis/hud.gui STR player_allammo "9/24"
+guis/hud.gui BOOL player_ammo_empty 0
+guis/hud.gui BOOL player_clip_empty 0
+guis/hud.gui BOOL player_clip_low 0
+guis/hud.gui EVENT updateAmmo
+STATE pickups 0
+CMD stats 87 12 70 3 8
+STATE pickups 0
+CMD stats_hud
+guis/hud.gui INT player_health 87
+guis/hud.gui INT player_stamina 38
+guis/hud.gui INT player_armor 12
+guis/hud.gui INT player_hr 70
+guis/hud.gui INT player_nostamina 0
+guis/hud.gui EVENT updateArmorHealthAir
+guis/hud.gui STR player_totalammo "24"
+guis/hud.gui STR player_ammo "9"
+guis/hud.gui STR player_clips "2"
+guis/hud.gui STR player_allammo "9/24"
+guis/hud.gui BOOL player_ammo_empty 0
+guis/hud.gui BOOL player_clip_empty 0
+guis/hud.gui BOOL player_clip_low 0
+guis/hud.gui EVENT updateAmmo
+STATE pickups 0
+CMD stats 100 0 70 50 0
+STATE pickups 0
+CMD stats_hud
+guis/hud.gui INT player_health 100
+guis/hud.gui INT player_stamina 100
+guis/hud.gui INT player_armor 0
+guis/hud.gui INT player_hr 70
+guis/hud.gui INT player_nostamina 1
+guis/hud.gui EVENT updateArmorHealthAir
+guis/hud.gui STR player_totalammo "24"
+guis/hud.gui STR player_ammo "9"
+guis/hud.gui STR player_clips "2"
+guis/hud.gui STR player_allammo "9/24"
+guis/hud.gui BOOL player_ammo_empty 0
+guis/hud.gui BOOL player_clip_empty 0
+guis/hud.gui BOOL player_clip_low 0
+guis/hud.gui EVENT updateAmmo
+STATE pickups 0
+CMD weapon 1 0 33 0 0 1 1 icon
+STATE pickups 0
+CMD ammo_hud
+guis/hud.gui STR player_totalammo "33"
+guis/hud.gui STR player_ammo "--"
+guis/hud.gui STR player_clips "--"
+guis/hud.gui STR player_allammo "0/33"
+guis/hud.gui BOOL player_ammo_empty 0
+guis/hud.gui BOOL player_clip_empty 0
+guis/hud.gui BOOL player_clip_low 0
+guis/hud.gui EVENT updateAmmo
+STATE pickups 0
+CMD weapon 1 0 -1 0 0 1 1 icon
+STATE pickups 0
+CMD ammo_hud
+guis/hud.gui STR player_ammo ""
+guis/hud.gui STR player_totalammo ""
+guis/hud.gui BOOL player_ammo_empty 0
+guis/hud.gui BOOL player_clip_empty 0
+guis/hud.gui BOOL player_clip_low 0
+guis/hud.gui EVENT updateAmmo
+STATE pickups 0
+CMD weapon 1 5 40 12 4 0 1 icon
+STATE pickups 0
+CMD ammo_hud
+guis/hud.gui STR player_ammo ""
+guis/hud.gui STR player_totalammo ""
+guis/hud.gui BOOL player_ammo_empty 0
+guis/hud.gui BOOL player_clip_empty 0
+guis/hud.gui BOOL player_clip_low 0
+guis/hud.gui EVENT updateAmmo
+STATE pickups 0
+CMD weapon 1 0 0 12 4 1 1 icon
+STATE pickups 0
+CMD ammo_hud
+guis/hud.gui STR player_totalammo "0"
+guis/hud.gui STR player_ammo "0"
+guis/hud.gui STR player_clips "0"
+guis/hud.gui STR player_allammo "0/0"
+guis/hud.gui BOOL player_ammo_empty 1
+guis/hud.gui BOOL player_clip_empty 1
+guis/hud.gui BOOL player_clip_low 1
+guis/hud.gui EVENT updateAmmo
+STATE pickups 0
+CMD weapon 1 4 30 12 4 1 1 icon
+STATE pickups 0
+CMD ammo_hud
+guis/hud.gui STR player_totalammo "26"
+guis/hud.gui STR player_ammo "4"
+guis/hud.gui STR player_clips "2"
+guis/hud.gui STR player_allammo "4/26"
+guis/hud.gui BOOL player_ammo_empty 0
+guis/hud.gui BOOL player_clip_empty 0
+guis/hud.gui BOOL player_clip_low 1
+guis/hud.gui EVENT updateAmmo
+STATE pickups 0
+CMD weapon 1 3 30 0 4 1 1 icon
+STATE pickups 0
+CMD ammo_hud
+guis/hud.gui STR player_totalammo "27"
+guis/hud.gui STR player_ammo "--"
+guis/hud.gui STR player_clips "--"
+guis/hud.gui STR player_allammo "3/27"
+guis/hud.gui BOOL player_ammo_empty 0
+guis/hud.gui BOOL player_clip_empty 0
+guis/hud.gui BOOL player_clip_low 0
+guis/hud.gui EVENT updateAmmo
+STATE pickups 0
+CMD weapon_hud 1
+guis/hud.gui INT weapon0 1
+guis/hud.gui INT weapon1 2
+guis/hud.gui INT weapon2 0
+guis/hud.gui INT weapon3 0
+guis/hud.gui INT weapon4 0
+guis/hud.gui INT weapon5 0
+guis/hud.gui INT weapon6 0
+guis/hud.gui INT weapon7 0
+guis/hud.gui INT weapon8 0
+guis/hud.gui INT weapon9 0
+guis/hud.gui INT weapon10 0
+guis/hud.gui INT weapon11 0
+guis/hud.gui INT weapon12 0
+guis/hud.gui INT weapon13 0
+guis/hud.gui INT weapon14 0
+guis/hud.gui INT weapon15 0
+guis/hud.gui EVENT weaponChange
+STATE pickups 0
+CMD weapon_hud 0
+guis/hud.gui INT weapon0 1
+guis/hud.gui INT weapon1 2
+guis/hud.gui INT weapon2 0
+guis/hud.gui INT weapon3 0
+guis/hud.gui INT weapon4 0
+guis/hud.gui INT weapon5 0
+guis/hud.gui INT weapon6 0
+guis/hud.gui INT weapon7 0
+guis/hud.gui INT weapon8 0
+guis/hud.gui INT weapon9 0
+guis/hud.gui INT weapon10 0
+guis/hud.gui INT weapon11 0
+guis/hud.gui INT weapon12 0
+guis/hud.gui INT weapon13 0
+guis/hud.gui INT weapon14 0
+guis/hud.gui INT weapon15 0
+STATE pickups 0
+CMD slots 3 0
+STATE pickups 0
+CMD weapon_hud 1
+guis/hud.gui INT weapon0 2
+guis/hud.gui INT weapon1 1
+guis/hud.gui INT weapon2 0
+guis/hud.gui INT weapon3 0
+guis/hud.gui INT weapon4 0
+guis/hud.gui INT weapon5 0
+guis/hud.gui INT weapon6 0
+guis/hud.gui INT weapon7 0
+guis/hud.gui INT weapon8 0
+guis/hud.gui INT weapon9 0
+guis/hud.gui INT weapon10 0
+guis/hud.gui INT weapon11 0
+guis/hud.gui INT weapon12 0
+guis/hud.gui INT weapon13 0
+guis/hud.gui INT weapon14 0
+guis/hud.gui INT weapon15 0
+guis/hud.gui EVENT weaponChange
+STATE pickups 0
+CMD slots 65535 15
+STATE pickups 0
+CMD def 15 weapon_bfg
+STATE pickups 0
+CMD weapon_hud 0
+guis/hud.gui INT weapon0 1
+guis/hud.gui INT weapon1 1
+guis/hud.gui INT weapon2 0
+guis/hud.gui INT weapon3 0
+guis/hud.gui INT weapon4 0
+guis/hud.gui INT weapon5 0
+guis/hud.gui INT weapon6 0
+guis/hud.gui INT weapon7 0
+guis/hud.gui INT weapon8 0
+guis/hud.gui INT weapon9 0
+guis/hud.gui INT weapon10 0
+guis/hud.gui INT weapon11 0
+guis/hud.gui INT weapon12 0
+guis/hud.gui INT weapon13 0
+guis/hud.gui INT weapon14 0
+guis/hud.gui INT weapon15 2
+STATE pickups 0
+CMD pulse ammo
+STATE pickups 0
+CMD pulse armor
+STATE pickups 0
+CMD pulse weapon
+STATE pickups 0
+CMD stats_hud
+guis/hud.gui INT player_health 100
+guis/hud.gui INT player_stamina 100
+guis/hud.gui INT player_armor 0
+guis/hud.gui INT player_hr 70
+guis/hud.gui INT player_nostamina 1
+guis/hud.gui EVENT updateArmorHealthAir
+guis/hud.gui EVENT ammoPulse
+guis/hud.gui INT weapon0 1
+guis/hud.gui INT weapon1 1
+guis/hud.gui INT weapon2 0
+guis/hud.gui INT weapon3 0
+guis/hud.gui INT weapon4 0
+guis/hud.gui INT weapon5 0
+guis/hud.gui INT weapon6 0
+guis/hud.gui INT weapon7 0
+guis/hud.gui INT weapon8 0
+guis/hud.gui INT weapon9 0
+guis/hud.gui INT weapon10 0
+guis/hud.gui INT weapon11 0
+guis/hud.gui INT weapon12 0
+guis/hud.gui INT weapon13 0
+guis/hud.gui INT weapon14 0
+guis/hud.gui INT weapon15 2
+guis/hud.gui EVENT weaponChange
+guis/hud.gui EVENT weaponPulse
+guis/hud.gui EVENT armorPulse
+guis/hud.gui STR player_totalammo "27"
+guis/hud.gui STR player_ammo "--"
+guis/hud.gui STR player_clips "--"
+guis/hud.gui STR player_allammo "3/27"
+guis/hud.gui BOOL player_ammo_empty 0
+guis/hud.gui BOOL player_clip_empty 0
+guis/hud.gui BOOL player_clip_low 0
+guis/hud.gui EVENT updateAmmo
+STATE pickups 0
+CMD stats_hud
+guis/hud.gui INT player_health 100
+guis/hud.gui INT player_stamina 100
+guis/hud.gui INT player_armor 0
+guis/hud.gui INT player_hr 70
+guis/hud.gui INT player_nostamina 1
+guis/hud.gui EVENT updateArmorHealthAir
+guis/hud.gui STR player_totalammo "27"
+guis/hud.gui STR player_ammo "--"
+guis/hud.gui STR player_clips "--"
+guis/hud.gui STR player_allammo "3/27"
+guis/hud.gui BOOL player_ammo_empty 0
+guis/hud.gui BOOL player_clip_empty 0
+guis/hud.gui BOOL player_clip_low 0
+guis/hud.gui EVENT updateAmmo
+STATE pickups 0
+CMD time 32
+STATE pickups 0
+CMD camera 1
+STATE pickups 0
+CMD draw
+STATE pickups 0
+CMD camera 0
+STATE pickups 0
+CMD weapon 0 0 0 0 0 1 1 icon
+STATE pickups 0
+CMD draw
+STATE pickups 0
+CMD weapon 1 9 33 12 4 1 1 guis/assets/hud/wpn_2
+STATE pickups 0
+CMD showhud 0
+STATE pickups 0
+CMD draw
+STATE pickups 0
+CMD showhud 1
+STATE pickups 0
+CMD spectating 1
+STATE pickups 0
+CMD draw
+STATE pickups 0
+CMD spectating 0
+STATE pickups 0
+CMD levelmeter 3
+STATE pickups 0
+CMD draw
+guis/hud.gui INT player_health 100
+guis/hud.gui INT player_stamina 100
+guis/hud.gui INT player_armor 0
+guis/hud.gui INT player_hr 70
+guis/hud.gui INT player_nostamina 1
+guis/hud.gui EVENT updateArmorHealthAir
+guis/hud.gui STR player_totalammo "24"
+guis/hud.gui STR player_ammo "9"
+guis/hud.gui STR player_clips "2"
+guis/hud.gui STR player_allammo "9/24"
+guis/hud.gui BOOL player_ammo_empty 0
+guis/hud.gui BOOL player_clip_empty 0
+guis/hud.gui BOOL player_clip_low 0
+guis/hud.gui EVENT updateAmmo
+guis/hud.gui STR weapicon "guis/assets/hud/wpn_2"
+guis/hud.gui INT s_debug 3
+guis/hud.gui REDRAW 32
+guis/cursor.gui REDRAW 32
+STATE pickups 0
+CMD weapon 1 9 33 12 4 1 0 guis/assets/hud/wpn_2
+STATE pickups 0
+CMD time 48
+STATE pickups 0
+CMD draw
+guis/hud.gui INT player_health 100
+guis/hud.gui INT player_stamina 100
+guis/hud.gui INT player_armor 0
+guis/hud.gui INT player_hr 70
+guis/hud.gui INT player_nostamina 1
+guis/hud.gui EVENT updateArmorHealthAir
+guis/hud.gui STR player_totalammo "24"
+guis/hud.gui STR player_ammo "9"
+guis/hud.gui STR player_clips "2"
+guis/hud.gui STR player_allammo "9/24"
+guis/hud.gui BOOL player_ammo_empty 0
+guis/hud.gui BOOL player_clip_empty 0
+guis/hud.gui BOOL player_clip_low 0
+guis/hud.gui EVENT updateAmmo
+guis/hud.gui STR weapicon "guis/assets/hud/wpn_2"
+guis/hud.gui INT s_debug 3
+guis/hud.gui REDRAW 48
+STATE pickups 0

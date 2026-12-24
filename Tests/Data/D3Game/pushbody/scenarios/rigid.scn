@@ -1,0 +1,58 @@
+# the rigid body: the state after the spawn, SetOrigin and SetAxis
+body rigid
+state
+origin 10 20 30
+axis 0 1 0 -1 0 0 0 0 1
+state
+# idPush: save, translate, the push velocity of 16 ms, restore
+save
+translate 3.5 -2.25 0.125
+state
+pushed 16
+state
+restore
+state
+# a rotation about the z axis through a point, then the push velocity (angular too: no transpose in the original)
+save
+rotate 5 5 0 0 0 1 30
+state
+pushed 16
+state
+pushed 48
+state
+# a rotation about a tilted axis
+rotate -4 2 1 0.6 0 0.8 -12.5
+state
+# not pushable without impact, pushable again
+noimpact 1
+state
+noimpact 0
+state
+# bound to an oriented master: the local origin and axis follow the master
+masterpos 100 0 0 0 1 0 -1 0 0 0 0 1
+master 1 1
+state
+translate 1 2 3
+state
+rotate 0 0 0 0 0 1 90
+state
+origin 4 5 6
+state
+axis 1 0 0 0 1 0 0 0 1
+state
+master 0 0
+state
+# bound to a master that is not oriented
+body rigid
+origin -7 8 9.5
+masterpos 0 0 64 0 0 1 0 1 0 -1 0 0
+master 1 0
+state
+rotate 1 1 1 1 0 0 45
+state
+save
+translate 0 0 -16
+pushed 33
+state
+restore
+state

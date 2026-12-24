@@ -14,6 +14,7 @@ bin\Win32\Release\Tools\Doom3.exe -headless -frames 60 +set fs_basepath "<cartel
 |---|---|
 | `-headless` | obbligatorio |
 | `-frames N` | fotogrammi da eseguire (60) |
+| `-guievents "<script>"` | eventi di sistema scritti (tasti, mouse, clic sulle finestre della gui): sezione "Menu principale e sessione" |
 | `+set fs_basepath <cartella>` | cartella che contiene `base\` (predefinita: quella dell'eseguibile) |
 | `+set fs_game <mod>` | cartella del mod |
 | `+set fs_savepath <cartella>` | dove il motore scrive `base\config.spec` (predefinita: `doom3save` accanto all'eseguibile) |
@@ -21,8 +22,13 @@ bin\Win32\Release\Tools\Doom3.exe -headless -frames 60 +set fs_basepath "<cartel
 | `-sound` | il mixaggio va anche alla scheda audio (waveOut, 44100 Hz stereo): la corsa va al passo del suono; senza scheda un avviso e si continua |
 | `-soundrecord <file.wav>` | il mixaggio va anche in un file WAV (44100 Hz, 16 bit, stereo) |
 | `-events <file>` | eventi di tastiera e mouse registrati (sotto): passano dalle associazioni di `default.cfg` e dal generatore degli usercmd al giocatore |
+| `-savegame <F> <file>` | alla fine del fotogramma F salva la partita nel file; se il gioco non si puo' salvare stampa `savegame: frame F, refused: ...` e una riga `savegame: cannot be saved: <classe> <entita'>` per classe (le piu' frequenti prima), non scrive nulla e la corsa finisce con 1 dopo il riepilogo |
+| `-loadgame <file>` | carica il salvataggio nella mappa di `+map` subito dopo il caricamento e la nascita del giocatore, prima del suo primo fotogramma (riga `loadgame: <file>, game time <ms> ms, game frame <n>`); i fotogrammi di `-frames` si contano da li' |
+| `-gamedigest` | in coda al riepilogo `game digest: time <ms>, frame <n>, seed <seme>, <n> entities, <FNV-1a 64>` (tempo, generatore, numero, classe, think, salute, nascosta, origine e asse di ogni entita', e del giocatore fisica, angoli, armatura, stamina, arma e munizioni); con `-savegame`/`-loadgame` anche al salvataggio (`saved game digest: ...`) e dopo il restore (`restored game digest: ...`) |
 
-Le opzioni del programma (`-headless`, `-frames`, `-sound`, `-soundrecord`) vanno prima del primo `+`.
+Le opzioni del programma (`-headless`, `-frames`, `-guievents`, `-events`, `-sound`, `-soundrecord`, `-savegame`, `-loadgame`, `-gamedigest`) vanno prima del primo `+`; `-events` e `-guievents` non vanno insieme, e con `-guievents` non si usano `-savegame` e `-loadgame` (codice 2).
+
+**Salvataggi (2026-12-24, #255, T23)**: il criterio e' che una corsa `-frames M -savegame N f` e una corsa `-loadgame f -frames M-N` diano lo stesso `game digest` (e lo stesso `saved`/`restored`); il riepilogo non e' il criterio: molte righe sono contatori della corsa (chiamate al render, blocchi del suono, colpi). Il giro e' provato dai test su una mappa sintetica (pavimento, `func_rotating`, il giocatore con la sua arma vuota: `TTestDoom3Application`). **Su `mars_city1` il giro funziona dal 2026-12-24 (T33)**: `-frames 700 -savegame 600 f -gamedigest` e `-loadgame f -frames 100 -gamedigest` danno la stessa riga `saved`/`restored` e lo stesso `game digest` finale (anche 600 -> 2000 e, dopo l'intro col giocatore che cammina, 6000 -> 6400; numeri in `IdTech4\D3Game\CLAUDE.md`, fetta 2c). Prima della T33 il salvataggio era rifiutato: bloccavano 21 classi e 381 entita' su 2056 (`idMoveable` 61, `idItem` 56, `idAI` 55, `idAFAttachment` 52, `idDoor` 42, `idAnimated` 33, `idCameraAnim` 30, `idMover` 9, `idEntityFx` 9, `idAFEntity_Generic` 9, `idMoveablePDAItem` 7, `idTrigger_Fade` 4, `idObjectiveComplete`, `idCameraView`, `idObjective`, `idPDAItem`, `idVideoCDItem` 2, `idTrigger_Hurt`, `idSplinePath`, `idTrigger_Count` 1, `idWeapon: the animator of a model` 1), uguale a Win32 e Win64; prima di questa fetta erano 38 classi e 1378 entita' (`idLight` 466, `idPathCorner` 167, `idSound` 121, `idTrigger_Multi` 95, `idFuncEmitter` 72 i primi). Senza `-savegame`/`-loadgame`/`-gamedigest` il riepilogo non cambia. Dettagli in `IdTech4\D3Game\CLAUDE.md`, "I salvataggi".
 
 Comando del gioco per le prove: `damage <nome dell'entita'> <danno>` (come `Cmd_Damage_f`: `damage_moverCrush` scalato
 dal numero, dal mondo; serve il giocatore). Con `wait` si sceglie il fotogramma, per esempio
@@ -155,6 +161,76 @@ da' `player physics: origin (1155.16 -1415.94 0.25), ...; travelled 300.08, 1 ju
 `input: 10 events of 10 read from ..., 54 keys bound`, uguali a Win32 e Win64. File che manca o riga
 sbagliata: uscita 1 con `Fatal: ... input events, line N: ...`.
 
+## Il backend ARB2: `-record` e `-glwindow` (fetta 9, 2026-12-23)
+
+Il renderer di Doom 3 intero (frontend di `IdTech4\D3Render`, backend ARB2 di `IdTech4\D3Backend`) sui fotogrammi del gioco:
+per ogni fotogramma la vista del giocatore (`idPlayer::CalculateRenderView`: la camera dell'introduzione, poi gli occhi)
+passa da `TD3BackendSceneAdapter` e la esegue `TD3Backend`, con le immagini dei materiali lette dai pk4 (`TD3ImageManager`,
+TGA e programmi delle immagini), i programmi ARB di `glprogs/`, le ombre a stencil e le interazioni.
+
+```
+bin\Win32\Release\Tools\Doom3.exe -record calls.txt -frames 160 -from 101 +set fs_basepath <cartella> +set fs_savepath <cartella> +map game/mars_city1
+bin\Win32\Release\Tools\Doom3.exe -glwindow +set fs_basepath <cartella> +set fs_savepath <cartella> +map game/mars_city1
+```
+
+| Argomento | Significato |
+|---|---|
+| `-record <file>` | nessuna finestra ne' contesto: il dispositivo che registra (`TD3RecordingGlDevice`) scrive nel file le chiamate GL di ogni fotogramma, ognuno chiuso dalla riga `FRAME <nome> calls=N sum=<FNV-1a>` |
+| `-glwindow` | una finestra con un contesto OpenGL vero (`TD3GlDevice` su `dglOpenGL`); gira finche' la si chiude (o per `-frames N`), un fotogramma del gioco ogni 16 ms; **nessun input**: si guarda il gioco che va da solo. Prova a mano: `docs\PROVE_A_MANO.md`, O1 |
+| `-frames N` | fotogrammi del gioco (60 con `-record`; senza limite con `-glwindow`) |
+| `-from F` | `-record`: il primo fotogramma disegnato (1); quelli prima girano senza disegno |
+| `-width W -height H` | misura della vista (640 x 480); con `-glwindow` anche della finestra, che si puo' ridimensionare |
+
+Riepilogo di `-record` (dopo i fotogrammi, un fotogramma in piu' con le 8 viste del riepilogo di `-headless`):
+
+```
+backend start: <chiamate dell'avvio del renderer: R_ARB2_Init e i programmi>
+backend frame <n>: <chiamate> calls, <glDrawElements> draws, sum <FNV-1a delle righe>, stable sum <senza le coordinate alias>, names <FNV-1a dei soli nomi>
+backend summary: ... (le 8 viste)
+backend frames: <fotogrammi> recorded (from frame F, W x H), <chiamate> calls (<min> to <max> a frame), <disegni> draws (<min> to <max> a frame), sum of the sums ..., of the stable sums ..., of the names ...
+backend summary views: <scene> scenes, <viste> views in <comandi> commands, <chiamate> calls, <disegni> draws, sum ..., stable sum ...
+backend images: <immagini> in the table (<di file>: <caricate> loaded, <non caricate> not loaded)
+backend image not loaded: <nome>          (una per immagine che il file non ha dato: pixel di default, come l'originale)
+backend programs: <programmi> in the table, <caricati> loaded, ARB2 path 0|1
+backend scene: <superfici senza vertici interi>, <superfici gui non disegnate>, <ombre lasciate fuori>, <cinematiche aperte>
+backend warnings: <avvisi> (<distinti>)   e una riga backend warning: <testo> per ognuno
+backend failures: <ED3BackendException contate>   (e backend first failure: <testo>)
+backend file: <file>
+```
+
+**`sum` e `stable sum`.** `RB_StencilShadowPass` dell'originale riabilita `GL_TEXTURE_COORD_ARRAY` dopo le ombre, e le
+interazioni disegnano con il puntatore delle coordinate di una superficie precedente (sui driver dell'epoca l'attributo 8
+del programma lo sostituisce): il registratore fa l'impronta di quell'array per gli indici del disegno, cioe' **legge oltre
+la copia di quella superficie**. Con la cache dei vertici di prima (un array per copia) leggeva memoria del heap e `sum`
+cambiava tra due esecuzioni; dal 2026-12-23 `TD3VertexCache` mette le copie di un fotogramma una dopo l'altra in blocchi di
+2 MB azzerati e tenuti (come i `tempBuffers` di `idVertexCache`) e la lettura trova i vertici che seguono, o zeri: `sum` e'
+deterministica. `stable sum` e' la stessa impronta senza quel campo (`TD3FrameCallCounter.WithoutAliasedTexCoord`), utile
+per confrontare con un flusso in cui quel puntatore vale altro.
+
+Su `mars_city1` (2026-12-23, `-frames 160 -from 101`, Win32 due volte e Win64): **60 fotogrammi, 122360 chiamate (da
+2021 a 3075 per fotogramma), 8040 `glDrawElements` (134 per fotogramma), 0 fallimenti, 331 immagini (309 di file: 290
+caricate, 0 non caricate; le altre 19 non sono mai state legate), 22 programmi caricati**; il file delle chiamate dei 60
+fotogrammi e' **uguale byte per byte nelle due esecuzioni a Win32 e a Win64** (somma delle somme `7e3d9887ab7bcafd`, delle
+somme stabili `82b331f20d2c1765`, dei nomi `4d2234818ed22d16`). Le 8 viste del riepilogo: 43921 chiamate, 2307 disegni,
+uguali a Win32 e Win64; `sum` uguale tra due esecuzioni a Win32 ma non tra Win32 e Win64: 18 righe `glDrawElements` dei
+volumi d'ombra (vertici di 16 byte della cache delle ombre) hanno l'impronta dei vertici diversa, **presumibilmente**
+l'ultimo bit dei vertici di modelli animati tra x87 e SSE (la stessa causa delle 21232 e 21215 `entities updated` del
+riepilogo di `-headless`; i valori non sono stati stampati). Con `-frames 10` (dal primo fotogramma, introduzione): 23173
+chiamate, 1240 disegni, 0 fallimenti, 276 immagini di file caricate su 294.
+
+**`-glwindow` scrive** le righe del backend mentre arrivano (`backend: <testo>` per `R_ARB2_Init`, il caricamento dei
+programmi con `GL_PROGRAM_ERROR_STRING_ARB` e `error at`, `GL_CheckErrors`; `backend warning: <testo>`), e rifiuta un formato
+di pixel senza 24 bit di profondita' e 8 di stencil (`DescribePixelFormat` dopo `ChoosePixelFormat`, che da' il piu'
+vicino).
+
+**Cosa e' provato e cosa no.** Con il dispositivo che registra: il flusso delle chiamate di ogni fotogramma (conteggi e
+impronte), che ogni immagine dei materiali delle viste si carica, che nessuna passata da' `ED3BackendException`. **Mai
+eseguito con un contesto vero** (`-glwindow` compila soltanto: la prova e' dell'utente, `docs\PROVE_A_MANO.md` O1); i
+programmi ARB non sono mai stati compilati da un driver; nessuna immagine e' stata guardata. Differenze dall'originale
+(dettagli in `IdTech4\D3Backend\CLAUDE.md`, fetta 9): le immagini si caricano al primo `Bind` (come con `image_preload 0`),
+le `.dds` precompresse non si leggono (come con `image_usePrecompressedTextures 0`), le gui non si disegnano, il suono delle
+`soundMap` non c'e', il ridimensionamento cambia il viewport ma non `glConfig.vidWidth`, nessun input in `-glwindow`.
+
 ## Visualizzatore della mappa (`-viewmap`)
 
 Apre una finestra OpenGL e disegna la geometria fissa del file `.proc` e i modelli delle entita' della mappa con la
@@ -193,6 +269,8 @@ Il programma collega unit derivate dal sorgente GPL di Doom 3: **GPL v3 o succes
 
 ## Stato
 
+**Cifre dopo l'unione del 2026-12-24** (HUD, menu, salvataggi fino alla fetta 2c, corpi e figure spinti, gib, gruppi di danno, backend, cinematiche): i paragrafi sotto danno le cifre misurate da ogni ramo da solo (quelle degli esempi dello zombi, della sentinella, dell'HUD e del menu sono superate); quelle dei rami uniti (600 e 6100 fotogrammi, `-events`, `testDamage`, zombi, sentinella, HUD, `-guievents`, il giro `-savegame`/`-loadgame` su `mars_city1`, che ora funziona) sono in `IdTech4\D3Game\CLAUDE.md`, sezione "Unione 2026-12-24", "Cifre finali con i nove rami".
+
 Con i dati del gioco: `-headless` esegue 60 fotogrammi di `game/mars_city1` (uscita 0, 1969 entita' nate, 25
 avvisi) e il caricamento di `-viewmap` e' provato con uno schermo finto (542 entita' con modello, 42 teste).
 **Non provati** la finestra e l'aspetto dei modelli (orientamento della posa di riferimento, posizione delle teste).
@@ -230,3 +308,48 @@ Senza comandi la riga dice 0 (nessuno spara su `mars_city1`, anche nel C++); con
 **Le IA che combattono (2026-12-24, #255, T4)**: in coda al riepilogo una riga per ogni IA che ha un nemico alla fine, `ai <nome>: state <stato dello script>, enemy <nemico>, move <comando>, <d> from the enemy at the spawn and <d> now (origin <x> <y> <z>), <n> projectiles launched` (due decimali, conteggi del port); senza IA con un nemico nessuna riga (600 e 6100 fotogrammi senza comandi come prima). Esempi su `mars_city1`, Win32 e Win64 uguali: `Doom3.exe -headless -frames 6500 +set fs_basepath <cartella> +map game/mars_city1 +wait 5850 +spawn monster_zombie_jumpsuit name t4_zombie origin "1027 -1501 1"` da' `ai t4_zombie: state state_Combat, enemy player1, move 3, 240.00 from the enemy at the spawn and 69.94 now (origin 1202.86 -1473.10 0.25), 0 projectiles launched`; `-frames 6600 ... +wait 5850 +spawn monster_turret name t4_turret origin "1187 -1501 32.25" +spawn char_sentry name t4_sentry lead_player 1 origin "1267 -1581 1" +wait 10 +script "$t4_sentry.activate( $player1 )"` da' `ai t4_sentry: state state_Combat, enemy t4_turret, ..., 89 projectiles launched`.
 
 **Il corpo a corpo (2026-12-24, #255, T8)**: lo stesso esempio dello zombi (Win32) ora da' `damage: 4 hits, 56 health`, `4 damage kicks, largest kick 12.96 degrees`, `player physics: origin (1350.30 -1458.72 0.25), ..., travelled 132.34, ..., health 44` e `ai t4_zombie: state state_Combat, enemy player1, move 1, 326.05 from the enemy at the spawn and 49.71 now (origin 1300.90 -1464.24 0.25), 0 projectiles launched`, 4 avvisi (non c'e' piu' `testMeleeAttack`); quello della sentinella le stesse righe `ai` e `projectiles` di T4, 4 avvisi invece di 5 (`lookAt` e `canReachEntity` portati, compare `getReachableEntityPosition`). 600 e 6100 fotogrammi senza comandi come prima. Dettagli in `IdTech4\D3Game\CLAUDE.md`, sezione T8.
+
+**HUD del giocatore (2026-12-24, #255, T20)**: in coda al riepilogo tre righe sull'HUD del giocatore locale (`guis/hud.gui`, letto dal gestore delle gui dell'HUD e disegnato nel gui model dopo ogni fotogramma, senza GL): `hud: <gui>, drawn <n> frames (cursor <n>), not drawn <n> (camera <n>, no weapon <n>, spectator <n>, g_showHud <n>); the last redraw sent <n> quads, the gui model <n> surfaces, <n> vertexes, <n> indexes; <n> pickups shown, <n> queued; <n> gui warnings`, `hud shows: health .., armor .., stamina .., heart rate .., ammo '..' of '..' (clips '..'), weapon icon '..', weapons <stati di weapon0..11>, location '..'; window MPHealth says '..'` (lo stato che le finestre leggono e il testo della finestra della salute all'ultimo disegno) e `hud events: <evento> x<n>, ...`. Su `mars_city1` con 600 fotogrammi l'HUD si disegna nei 94 fotogrammi prima dell'intro (506 saltati sotto la camera, come nel C++): `health 100, armor 0, stamina 100`, icona dei pugni, `MPHealth says '100'`; le righe di prima sono identiche a quelle della base `37ee8203b`. Con `-frames 6400 ... +map game/mars_city1 +wait 5850 +spawn monster_zombie_maint +give weapon_pistol +wait 200 +damage player1 7`: `drawn 693 frames`, `health 94` (il danno di 7 meno la protezione dinamica), `ammo '12' of '48' (clips '5')`, icona della pistola, `weapons 120000000000`, `MPHealth says '94'`, eventi `newWeapon x1`, `ammoPulse x1`, `itemPickup1 x1` (il nome delle munizioni). In entrambe le corse le righe di prima sono identiche a quelle della base `37ee8203b` (le tre righe sono in piu'); Win32 e Win64 danno le stesse righe dell'HUD (il resto differisce solo negli aggiornamenti del mondo di rendering, differenza gia' nota). Lo zombi messo con `spawn` non attacca: il corpo a corpo dell'IA non e' portato (il danno dello zombi e' provato dal test `D3Game.MarsCityHud`, vedi `IdTech4\D3Game\CLAUDE.md`, sezione "HUD del giocatore"). Queste cifre sono state misurate prima dell'unione con il corpo a corpo (T8): dopo l'unione lo zombi attacca e le cifre di salute di questo esempio cambiano.
+
+## Menu principale e sessione (`-guievents`, T14, 2026-12-24, #255)
+
+Senza comandi `+` diversi da `+set` il motore apre il menu principale (`StartMenu( true )`, come il gioco vero): `guis/mainmenu.gui` e' letto, disegnato a ogni fotogramma sul gui model 2D del renderer (senza OpenGL) e riceve gli eventi. In `-headless` gli eventi vengono da uno script:
+
+```
+Doom3.exe -headless -frames 700 -guievents "30 press ESCAPE; 60 click NewGameBtnText; 120 click NGBtnText3; 400 press ESCAPE" +set fs_basepath <cartella> +set fs_savepath <cartella>
+```
+
+| Azione (dopo il numero del fotogramma, da 1) | Eventi |
+|---|---|
+| `press <tasto>` | tasto giu' e su (nomi di `bind`: `ESCAPE`, `ENTER`, `MOUSE1`... o il numero) |
+| `key <tasto> 0\|1` | un tasto su o giu' |
+| `mouse <dx> <dy>` | movimento relativo del cursore della gui |
+| `char <codice>` | un carattere |
+| `click <finestra>` | il cursore al centro della finestra della gui attiva, poi `MOUSE1` giu' e su; una finestra che non c'e' e' contata e non fa nulla |
+
+Con `-guievents` girano sempre tutti i fotogrammi; alla fine (o al `quit` del menu) il programma stampa il resoconto della sessione e, se c'e' una partita, il riepilogo di sempre:
+
+```
+session: <idle|loading|in game>, map <mappa|none>, active gui <gui|none>, <n> game frames, <n> screen updates
+session skill: g_skill <n>                      (solo con il gioco caricato)
+session events: <n> events from the script at frame <n>, <n> clicks on windows not found[: <finestre>]
+session command of a gui: <com_frameNumber> <gui>: <comando>          (uno per comando dato alla sessione)
+session sounds: <n> menu sounds asked (last <shader>), the menu sound world is playing|is not playing
+session screen: <cosa>: <n> updates, <n> quads; the last: <n> quads, <n> surfaces, <n> vertexes, <n> indexes, <n> materials, digest <fnv>
+session gui warnings: <n> (<distinti>)          (poi i primi 5)
+the menu quit the program in frame <n>          (solo dopo un quit)
+```
+
+`<cosa>` e' `gui <file>` (gui attiva), `loading <file>` (gui di caricamento della mappa: 20 disegni con `map_loading` da 0 a 0,95; nel C++ `PacifierUpdate` la fa avanzare con i byte letti durante il caricamento, qui no, quindi sono sempre 20), `game` (partita: la vista del gioco non e' del menu), `console`. L'impronta e' FNV-1a del gui model dell'ultimo disegno (materiale, colore, posizioni e coordinate di texture in centesimi, colori dei vertici, indici).
+
+Su `mars_city1` (Win32 e Win64 uguali, righe `session` identiche, impronte comprese):
+
+- **Nuova partita a difficolta' 2**: l'esempio qui sopra con in coda `; 450 press ESCAPE; 480 press ESCAPE; 540 press ESCAPE` da' `startgame game/mars_city1` al fotogramma 268 (2400 ms dopo il clic, l'animazione `AnimNewGame`), `session skill: g_skill 2`, 20 disegni di `guis/map/mars_city1.gui`, l'intro (`guis/intro.gui`) fino all'ESC del fotogramma 400 (`startgame` dell'intro), poi la partita. L'ESC del fotogramma 450 apre il menu in partita (`inGame 1`, musica `guisounds_menuingame`), quello del 480 lo chiude (`close` dell'`onESC` del menu) e la partita riprende; quello del 540, durante la cinematica d'apertura, la salta (`idPlayer::HandleESC`: `game time` 95408 ms dopo 271 fotogrammi di gioco su 700). Il salto attiva i personaggi delle cinematiche: `warnings: 2` (in piu' `idAI: the cinematics ('num_cinematics') are not ported`, del gioco). Con la difficolta' 1 (`NGBtnText2`) e senza ESC in partita il riepilogo ha `entities: 2056` come con `+map`.
+- **Esci**: `-frames 300 -guievents "30 press ESCAPE; 60 click ExitBtnText; 120 click QOSYesBtnText"` da' `quit` al fotogramma 143 (400 ms dopo il clic) e `the menu quit the program in frame 144`, codice 0.
+- `NGBtnText4` (incubo) e' bloccato come nel gioco (`g_nightmare 0`: `play guisounds_error`).
+
+Gli avvisi delle gui della sessione (48 distinti su `mainmenu.gui`: finestre legate a cvar del motore che le gui non vedono, `references undefined cvar`) vanno nel loro log, non nella riga `warnings:`. **Non portati**: salvataggi e caricamenti, opzioni, multigiocatore, CD key, finestre di messaggio, menu di riavvio dopo la morte, il suono dei menu (solo contato), la console. Una corsa con `+map` ha l'uscita di prima (provato riga per riga contro l'eseguibile di `1b43aa558`). `-guievents` non si usa insieme a `-events` (codice 2): gli eventi vengono da una sola sorgente; con `-events` un ESC registrato apre il menu come qui.
+
+**Gruppi di danno e morte dell'IA (2026-12-24, #255, T27)**: comando di prova `testDamage <entita'> <danno> <giunto>` (**non esiste nel C++**: come `damage`, cioe' `damage_moverCrush` per il numero dal mondo, ma al giunto nominato, per colpire una zona di danno senza un mirino) e due righe in coda al riepilogo, stampate solo quando servono (senza comandi il riepilogo non cambia): `damage zones: <n> hits on a zone of an actor, <n> on the head; <n> damage before the scales of the zones, <n> after` e, per ogni IA morta, `dead ai <nome>: health <n>, state <stato>, thinking 0|1, ragdoll none|not running|moving|at rest (origin x y z)`. Esempio su `mars_city1` (Win32): `Doom3.exe -headless -frames 6600 +set fs_basepath <cartella> +set fs_savepath <cartella> +map game/mars_city1 +wait 5850 +spawn monster_zombie_jumpsuit name t27_zombie origin "1027 -1501 1" +wait 5 +testDamage t27_zombie 10 Chest +wait 5 +testDamage t27_zombie 10 headcontrol +wait 5 +testDamage t27_zombie 30 headcontrol` da' `damage: 3 hits, 90 health, 1 killed`, `damage zones: 3 hits on a zone of an actor, 2 on the head; 50 damage before the scales of the zones, 90 after` (il petto 10, la testa il doppio) e `dead ai t27_zombie: health -10, state state_Killed, thinking 0, ragdoll at rest (origin 1062.15 -1483.94 15.29)`. Dettagli in `IdTech4\D3Game\CLAUDE.md` (sezione T27).
+
+**Le cinematiche dell'IA e gli eventi che mancavano (2026-12-24, #255)**: `idAI::PlayCinematic` e gli eventi `getNextKey`, `setTalkTarget`, `getTalkTarget`, `wakeOnFlashlight`, `getReachableEntityPosition` (dettagli in `IdTech4\D3Game\CLAUDE.md`, sezione "Le cinematiche dell'IA"). Con `+set developer 1` su `mars_city1` le righe di avviso "not ported"/"not supported" passano da 0 a 0 (600 fotogrammi, uscita identica), da 3 a 0 (6100, con e senza `-events`), da 8 a 0 (zombi di T4) e da 606 a 0 (sentinella di T4); la riga `warnings:` resta a 1 (`guisounds.wav`, anche nel C++). Le cifre degli esempi cambiano: lo zombi ora da' `damage: 3 hits, 42 health`, `travelled 121.22`, `health 58`; la sentinella `projectiles: 201 launched, 98 exploded, 67 fizzled` e 2076 entita'; le righe `player physics` e `input` dei 6100 fotogrammi (anche con `-events`) non cambiano. Win32 e Win64 uguali salvo memoria degli script e aggiornamenti del mondo di rendering.

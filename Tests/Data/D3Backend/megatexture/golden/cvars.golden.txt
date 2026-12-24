@@ -1,0 +1,1124 @@
+generate MEGA_cvars_0 512 512 2 0 0 4 3ca49dc5
+generate MEGA_cvars_1 512 512 2 0 0 4 1d3c9dc5
+init cvars ok 2
+level 0 1 6 6 bf800000 00000000 00000000 3fc00000
+level 1 37 3 3 bf800000 00000000 00000000 3f400000
+mapping 3b800000 00000000 00000000 80000000 00000000 3b800000 00000000 80000000
+bind MEGA_cvars_0
+texsub 0 0 0 128 2144b9fd
+texsub 1 0 0 64 ce74d1da
+texsub 2 0 0 32 a8b73351
+texsub 3 0 0 16 040dce51
+texsub 4 0 0 8 5902548d
+texsub 5 0 0 4 d2eefcb0
+texsub 6 0 0 2 3786acd0
+texsub 7 0 0 1 bc81e8e0
+texsub 0 0 128 128 49518646
+texsub 1 0 64 64 d5155ff0
+texsub 2 0 32 32 a8eac5c6
+texsub 3 0 16 16 34a917c3
+texsub 4 0 8 8 e685303f
+texsub 5 0 4 4 31454e2b
+texsub 6 0 2 2 7f23eb05
+texsub 7 0 1 1 0420ba15
+texsub 0 0 256 128 a4d9787e
+texsub 1 0 128 64 9e886dbe
+texsub 2 0 64 32 f7cf64fa
+texsub 3 0 32 16 3d80d7b3
+texsub 4 0 16 8 55ce2ce7
+texsub 5 0 8 4 dfe5f316
+texsub 6 0 4 2 7f23eb05
+texsub 7 0 2 1 0420ba15
+texsub 0 0 384 128 575e24ae
+texsub 1 0 192 64 57e223e2
+texsub 2 0 96 32 987a24f2
+texsub 3 0 48 16 81c49223
+texsub 4 0 24 8 f9554716
+texsub 5 0 12 4 011798f2
+texsub 6 0 6 2 1825a140
+texsub 7 0 3 1 0b9c83d8
+texsub 0 128 0 128 2413f032
+texsub 1 64 0 64 655ab3f7
+texsub 2 32 0 32 3ae376ef
+texsub 3 16 0 16 79abd278
+texsub 4 8 0 8 ce1af1e4
+texsub 5 4 0 4 55d2a5ff
+texsub 6 2 0 2 e5ed91cc
+texsub 7 1 0 1 7724c190
+texsub 0 128 128 128 45fd09de
+texsub 1 64 64 64 72391234
+texsub 2 32 32 32 a038a8d7
+texsub 3 16 16 16 6584bbb0
+texsub 4 8 8 8 28a33c92
+texsub 5 4 4 4 f40f2bb4
+texsub 6 2 2 2 7f23eb05
+texsub 7 1 1 1 0420ba15
+texsub 0 128 256 128 df0914e1
+texsub 1 64 128 64 c5843711
+texsub 2 32 64 32 58015d1e
+texsub 3 16 32 16 b09a0abf
+texsub 4 8 16 8 4e7a1b6d
+texsub 5 4 8 4 93082e35
+texsub 6 2 4 2 dc8fecc1
+texsub 7 1 2 1 bf81ed99
+texsub 0 128 384 128 56042591
+texsub 1 64 192 64 ec84e699
+texsub 2 32 96 32 8f10f2b9
+texsub 3 16 48 16 c2a48bcf
+texsub 4 8 24 8 b980cf9c
+texsub 5 4 12 4 c778d144
+texsub 6 2 6 2 dbea74b8
+texsub 7 1 3 1 bc81e8e0
+texsub 0 256 0 128 cf6e9934
+texsub 1 128 0 64 16b99fd4
+texsub 2 64 0 32 a850e343
+texsub 3 32 0 16 cd2e1f5b
+texsub 4 16 0 8 39a432d1
+texsub 5 8 0 4 7a354e95
+texsub 6 4 0 2 7f23eb05
+texsub 7 2 0 1 0420ba15
+texsub 0 256 128 128 f0a5c85a
+texsub 1 128 64 64 9f9d62a7
+texsub 2 64 32 32 ca0c01af
+texsub 3 32 16 16 4b12ad32
+texsub 4 16 8 8 3081ea5d
+texsub 5 8 4 4 b395f253
+texsub 6 4 2 2 7f23eb05
+texsub 7 2 1 1 0420ba15
+texsub 0 256 256 128 c2cd89f7
+texsub 1 128 128 64 e0c31945
+texsub 2 64 64 32 75c0e01a
+texsub 3 32 32 16 28186219
+texsub 4 16 16 8 dd958896
+texsub 5 8 8 4 f9837cbb
+texsub 6 4 4 2 6e76f921
+texsub 7 2 2 1 7a24c649
+texsub 0 256 384 128 18e2308a
+texsub 1 128 192 64 b0b6af03
+texsub 2 64 96 32 60662635
+texsub 3 32 48 16 78e130bf
+texsub 4 16 24 8 eb05ff55
+texsub 5 8 12 4 fa463150
+texsub 6 4 6 2 57d1eb6d
+texsub 7 2 3 1 bc81e8e0
+texsub 0 384 0 128 8be8d320
+texsub 1 192 0 64 a2c6f9bb
+texsub 2 96 0 32 56ce77f5
+texsub 3 48 0 16 6c677655
+texsub 4 24 0 8 a05732e0
+texsub 5 12 0 4 a4ae80e1
+texsub 6 6 0 2 9fa62df4
+texsub 7 3 0 1 0120b55c
+texsub 0 384 128 128 81bd34c8
+texsub 1 192 64 64 515810fd
+texsub 2 96 32 32 d0b11ea7
+texsub 3 48 16 16 465e7cf3
+texsub 4 24 8 8 3d486d7c
+texsub 5 12 4 4 9b51a415
+texsub 6 6 2 2 7f23eb05
+texsub 7 3 1 1 0420ba15
+texsub 0 384 256 128 c3bfb4ca
+texsub 1 192 128 64 203d8d4d
+texsub 2 96 64 32 4ce8c225
+texsub 3 48 32 16 ff572e8e
+texsub 4 24 16 8 fbf91533
+texsub 5 12 8 4 c4a7ad96
+texsub 6 6 4 2 7f23eb05
+texsub 7 3 2 1 0420ba15
+texsub 0 384 384 128 1fdd7b73
+texsub 1 192 192 64 e509135f
+texsub 2 96 96 32 d26bd3bb
+texsub 3 48 48 16 e41b764d
+texsub 4 24 24 8 ece637c1
+texsub 5 12 12 4 a82f9f6a
+texsub 6 6 6 2 f1e33fc4
+texsub 7 3 3 1 0120b55c
+bind MEGA_cvars_1
+texsub 0 0 0 128 15424115
+texsub 1 0 0 64 6be63410
+texsub 2 0 0 32 c3dfa703
+texsub 3 0 0 16 530487a6
+texsub 4 0 0 8 887a8460
+texsub 5 0 0 4 c55adb4c
+texsub 6 0 0 2 d3d03283
+texsub 7 0 0 1 771e05cb
+texsub 0 0 128 128 6857986f
+texsub 1 0 64 64 0c989210
+texsub 2 0 32 32 412fa68a
+texsub 3 0 16 16 f00f7e6f
+texsub 4 0 8 8 8810fcc7
+texsub 5 0 4 4 aec41bff
+texsub 6 0 2 2 f1e33fc4
+texsub 7 0 1 1 0120b55c
+texsub 0 0 256 128 ff52a103
+texsub 1 0 128 64 dfd4417f
+texsub 2 0 64 32 b798502d
+texsub 3 0 32 16 e8e90628
+texsub 4 0 16 8 e059456a
+texsub 5 0 8 4 5109f375
+texsub 6 0 4 2 3e85ad5c
+texsub 7 0 2 1 bf81ed99
+texsub 0 0 384 128 5e509dc5
+texsub 1 0 192 64 38699dc5
+texsub 2 0 96 32 76efddc5
+texsub 3 0 48 16 1f116dc5
+texsub 4 0 24 8 e6a1d1c5
+texsub 5 0 12 4 dfde6ac5
+texsub 6 0 6 2 69691905
+texsub 7 0 3 1 4b95f515
+texsub 0 128 0 128 5af5dfc9
+texsub 1 64 0 64 a3cd1a7c
+texsub 2 32 0 32 6140d24e
+texsub 3 16 0 16 56f6af0d
+texsub 4 8 0 8 9b80a0a8
+texsub 5 4 0 4 08331f7a
+texsub 6 2 0 2 7f23eb05
+texsub 7 1 0 1 0420ba15
+texsub 0 128 128 128 ffceadb9
+texsub 1 64 64 64 e2ee394e
+texsub 2 32 32 32 c8241dcd
+texsub 3 16 16 16 8089d3cc
+texsub 4 8 8 8 8fa9f5c7
+texsub 5 4 4 4 937b79e7
+texsub 6 2 2 2 7f23eb05
+texsub 7 1 1 1 0420ba15
+texsub 0 128 256 128 5688f5ba
+texsub 1 64 128 64 81f709b5
+texsub 2 32 64 32 2e0436b9
+texsub 3 16 32 16 60faa0cc
+texsub 4 8 16 8 17727f2b
+texsub 5 4 8 4 28036e6c
+texsub 6 2 4 2 7f23eb05
+texsub 7 1 2 1 0420ba15
+texsub 0 128 384 128 5e509dc5
+texsub 1 64 192 64 38699dc5
+texsub 2 32 96 32 76efddc5
+texsub 3 16 48 16 1f116dc5
+texsub 4 8 24 8 e6a1d1c5
+texsub 5 4 12 4 dfde6ac5
+texsub 6 2 6 2 69691905
+texsub 7 1 3 1 4b95f515
+texsub 0 256 0 128 9a82b623
+texsub 1 128 0 64 aa2e914c
+texsub 2 64 0 32 c88364d5
+texsub 3 32 0 16 c8a3d948
+texsub 4 16 0 8 72b9f96d
+texsub 5 8 0 4 f38028d4
+texsub 6 4 0 2 7f23eb05
+texsub 7 2 0 1 0420ba15
+texsub 0 256 128 128 148d4c6c
+texsub 1 128 64 64 1bc60e62
+texsub 2 64 32 32 4effe2eb
+texsub 3 32 16 16 535ba242
+texsub 4 16 8 8 a154ce83
+texsub 5 8 4 4 7b6a2435
+texsub 6 4 2 2 7c23e64c
+texsub 7 2 1 1 0120b55c
+texsub 0 256 256 128 1f744b66
+texsub 1 128 128 64 761514a9
+texsub 2 64 64 32 1df52e8d
+texsub 3 32 32 16 2bd0858b
+texsub 4 16 16 8 2f718b7c
+texsub 5 8 8 4 67dc13c5
+texsub 6 4 4 2 7f23eb05
+texsub 7 2 2 1 0420ba15
+texsub 0 256 384 128 5e509dc5
+texsub 1 128 192 64 38699dc5
+texsub 2 64 96 32 76efddc5
+texsub 3 32 48 16 1f116dc5
+texsub 4 16 24 8 e6a1d1c5
+texsub 5 8 12 4 dfde6ac5
+texsub 6 4 6 2 69691905
+texsub 7 2 3 1 4b95f515
+texsub 0 384 0 128 5e509dc5
+texsub 1 192 0 64 38699dc5
+texsub 2 96 0 32 76efddc5
+texsub 3 48 0 16 1f116dc5
+texsub 4 24 0 8 e6a1d1c5
+texsub 5 12 0 4 dfde6ac5
+texsub 6 6 0 2 69691905
+texsub 7 3 0 1 4b95f515
+texsub 0 384 128 128 5e509dc5
+texsub 1 192 64 64 38699dc5
+texsub 2 96 32 32 76efddc5
+texsub 3 48 16 16 1f116dc5
+texsub 4 24 8 8 e6a1d1c5
+texsub 5 12 4 4 dfde6ac5
+texsub 6 6 2 2 69691905
+texsub 7 3 1 1 4b95f515
+texsub 0 384 256 128 5e509dc5
+texsub 1 192 128 64 38699dc5
+texsub 2 96 64 32 76efddc5
+texsub 3 48 32 16 1f116dc5
+texsub 4 24 16 8 e6a1d1c5
+texsub 5 12 8 4 dfde6ac5
+texsub 6 6 4 2 69691905
+texsub 7 3 2 1 4b95f515
+texsub 0 384 384 128 5e509dc5
+texsub 1 192 192 64 38699dc5
+texsub 2 96 96 32 76efddc5
+texsub 3 48 48 16 1f116dc5
+texsub 4 24 24 8 e6a1d1c5
+texsub 5 12 12 4 dfde6ac5
+texsub 6 6 6 2 69691905
+texsub 7 3 3 1 4b95f515
+select 0
+bind _borderClamp
+select 1
+bind MEGA_cvars_1
+vplocal 0 3e800000 3e800000 00000000 3e800000
+select 2
+bind MEGA_cvars_0
+vplocal 1 be800000 be800000 00000000 3fc00000
+select 3
+bind _white
+vplocal 2 c0000000 c0000000 00000000 3f800000
+select 4
+bind _white
+vplocal 3 c0000000 c0000000 00000000 3f800000
+select 5
+bind _white
+vplocal 4 c0000000 c0000000 00000000 3f800000
+select 6
+bind _white
+vplocal 5 c0000000 c0000000 00000000 3f800000
+select 7
+bind _white
+vplocal 6 c0000000 c0000000 00000000 3f800000
+vplocal 7 00000000 00000000 00000000 3f800000
+vplocal 8 3f800000 3f800000 40400000 3f800000
+origin 43000000 43000000 00000000
+level 0 1 6 6 be800000 be800000 00000000 3fc00000
+level 1 37 3 3 3e800000 3e800000 00000000 3e800000
+bind MEGA_cvars_0
+texsub 0 0 0 128 19823513
+texsub 1 0 0 64 99488fcb
+texsub 2 0 0 32 20651867
+texsub 3 0 0 16 81b90a53
+texsub 4 0 0 8 4cb53892
+texsub 5 0 0 4 cda6d421
+texsub 6 0 0 2 749f0e80
+texsub 7 0 0 1 0e9c8891
+texsub 0 0 128 128 72af5277
+texsub 1 0 64 64 a5278e01
+texsub 2 0 32 32 291738ea
+texsub 3 0 16 16 865852f8
+texsub 4 0 8 8 ef1b89a3
+texsub 5 0 4 4 64d74f9e
+texsub 6 0 2 2 f869ba4d
+texsub 7 0 1 1 0e9c8891
+texsub 0 0 256 128 4e11732b
+texsub 1 0 128 64 50b2f97a
+texsub 2 0 64 32 98b67173
+texsub 3 0 32 16 d21b8f9d
+texsub 4 0 16 8 34ce42ca
+texsub 5 0 8 4 b00b0560
+texsub 6 0 4 2 c603f97e
+texsub 7 0 2 1 7724c190
+texsub 0 0 384 128 dc9b70c7
+texsub 1 0 192 64 d6621832
+texsub 2 0 96 32 a574a21c
+texsub 3 0 48 16 19f286c7
+texsub 4 0 24 8 8f54dc6d
+texsub 5 0 12 4 5615fc55
+texsub 6 0 6 2 091c5ed2
+texsub 7 0 3 1 7724c190
+texsub 0 128 0 128 18f95d33
+texsub 1 64 0 64 58d50788
+texsub 2 32 0 32 34039bd1
+texsub 3 16 0 16 d6192c61
+texsub 4 8 0 8 1a763536
+texsub 5 4 0 4 c4d1577a
+texsub 6 2 0 2 7acc1cf2
+texsub 7 1 0 1 0e9c8891
+texsub 0 128 128 128 5bf9aa76
+texsub 1 64 64 64 54dbdd55
+texsub 2 32 32 32 948734bd
+texsub 3 16 16 16 20ced2e5
+texsub 4 8 8 8 dcc9f2b9
+texsub 5 4 4 4 7ba00ccf
+texsub 6 2 2 2 6e4e72c9
+texsub 7 1 1 1 0e9c8891
+texsub 0 128 256 128 f10ad058
+texsub 1 64 128 64 006eb546
+texsub 2 32 64 32 8ad38115
+texsub 3 16 32 16 27d1eb75
+texsub 4 8 16 8 0514cd61
+texsub 5 4 8 4 ca2d5432
+texsub 6 2 4 2 fe92831e
+texsub 7 1 2 1 0e9c8891
+texsub 0 128 384 128 3c0f3390
+texsub 1 64 192 64 9643192d
+texsub 2 32 96 32 b0c2f41f
+texsub 3 16 48 16 5fba56dd
+texsub 4 8 24 8 ee596829
+texsub 5 4 12 4 5cc5afab
+texsub 6 2 6 2 c0f970d9
+texsub 7 1 3 1 7724c190
+texsub 0 256 0 128 f577e1ed
+texsub 1 128 0 64 395ada56
+texsub 2 64 0 32 1c35eb38
+texsub 3 32 0 16 ebe52e26
+texsub 4 16 0 8 9664ef9e
+texsub 5 8 0 4 13f3a661
+texsub 6 4 0 2 1c78aade
+texsub 7 2 0 1 bf7faf02
+texsub 0 256 128 128 2d577174
+texsub 1 128 64 64 bef311a3
+texsub 2 64 32 32 5b5bdf18
+texsub 3 32 16 16 bbcbe7f2
+texsub 4 16 8 8 d55293e2
+texsub 5 8 4 4 fcb6c5ba
+texsub 6 4 2 2 06f14a5d
+texsub 7 2 1 1 bf7faf02
+texsub 0 256 256 128 9ccb4655
+texsub 1 128 128 64 517bbf1f
+texsub 2 64 64 32 9d112d96
+texsub 3 32 32 16 57e38523
+texsub 4 16 16 8 9f35ca98
+texsub 5 8 8 4 35700d3c
+texsub 6 4 4 2 5af1854e
+texsub 7 2 2 1 0e9c8891
+texsub 0 256 384 128 22645cda
+texsub 1 128 192 64 4d572a6b
+texsub 2 64 96 32 6ff8cba3
+texsub 3 32 48 16 6853a286
+texsub 4 16 24 8 b4cc1281
+texsub 5 8 12 4 a9675540
+texsub 6 4 6 2 46273b8f
+texsub 7 2 3 1 0119f997
+texsub 0 384 0 128 cd3d203d
+texsub 1 192 0 64 1ffd95c9
+texsub 2 96 0 32 eae245cd
+texsub 3 48 0 16 fea418ce
+texsub 4 24 0 8 73d35d43
+texsub 5 12 0 4 1fa370e0
+texsub 6 6 0 2 bc262e55
+texsub 7 3 0 1 bf7faf02
+texsub 0 384 128 128 a4e9de0d
+texsub 1 192 64 64 a71ebb50
+texsub 2 96 32 32 22beef71
+texsub 3 48 16 16 ec3fa3bf
+texsub 4 24 8 8 062c915c
+texsub 5 12 4 4 867ce348
+texsub 6 6 2 2 7ea4c371
+texsub 7 3 1 1 bf7faf02
+texsub 0 384 256 128 839e548a
+texsub 1 192 128 64 fc42e4d4
+texsub 2 96 64 32 2f0b93d7
+texsub 3 48 32 16 ac3c9c6f
+texsub 4 24 16 8 ba717ba7
+texsub 5 12 8 4 c72bb137
+texsub 6 6 4 2 1a9c19ab
+texsub 7 3 2 1 0119f997
+texsub 0 384 384 128 52a2b839
+texsub 1 192 192 64 dbbeaf9f
+texsub 2 96 96 32 bef585f0
+texsub 3 48 48 16 f2a5dd6a
+texsub 4 24 24 8 2b1edd95
+texsub 5 12 12 4 a8b5ac78
+texsub 6 6 6 2 07cbc720
+texsub 7 3 3 1 0119f997
+bind MEGA_cvars_1
+texsub 0 0 0 128 7164424c
+texsub 1 0 0 64 4fadf255
+texsub 2 0 0 32 3dd49387
+texsub 3 0 0 16 fff97f3e
+texsub 4 0 0 8 d91b6cbc
+texsub 5 0 0 4 34f1584b
+texsub 6 0 0 2 ff8eff6e
+texsub 7 0 0 1 0e9c8891
+texsub 0 0 128 128 5881dabd
+texsub 1 0 64 64 4a721aaa
+texsub 2 0 32 32 0d427992
+texsub 3 0 16 16 6d50aeb6
+texsub 4 0 8 8 c5bfc436
+texsub 5 0 4 4 0273437a
+texsub 6 0 2 2 ed011874
+texsub 7 0 1 1 0e9c8891
+texsub 0 0 256 128 dd4fa2ff
+texsub 1 0 128 64 2d83dc8b
+texsub 2 0 64 32 7eb788b8
+texsub 3 0 32 16 8b5c60cb
+texsub 4 0 16 8 a9de1b54
+texsub 5 0 8 4 b92fdb96
+texsub 6 0 4 2 fdba074d
+texsub 7 0 2 1 0e9c8891
+texsub 0 0 384 128 f4ea13c5
+texsub 1 0 192 64 320c5b45
+texsub 2 0 96 32 61cbe925
+texsub 3 0 48 16 4e3bc925
+texsub 4 0 24 8 3ae30ea5
+texsub 5 0 12 4 7b32d005
+texsub 6 0 6 2 69691905
+texsub 7 0 3 1 4b95f515
+texsub 0 128 0 128 70dcd5aa
+texsub 1 64 0 64 c28fbcd9
+texsub 2 32 0 32 fb7806cd
+texsub 3 16 0 16 ce9e2fbe
+texsub 4 8 0 8 9aa72fc0
+texsub 5 4 0 4 adb0ccfb
+texsub 6 2 0 2 c7e589f8
+texsub 7 1 0 1 0e9c8891
+texsub 0 128 128 128 a4061b28
+texsub 1 64 64 64 02e94858
+texsub 2 32 32 32 1e732128
+texsub 3 16 16 16 c37b8af6
+texsub 4 8 8 8 0877229d
+texsub 5 4 4 4 f0332534
+texsub 6 2 2 2 6946e947
+texsub 7 1 1 1 0e9c8891
+texsub 0 128 256 128 e16b9ddb
+texsub 1 64 128 64 1900fb05
+texsub 2 32 64 32 5d226c31
+texsub 3 16 32 16 e44c7217
+texsub 4 8 16 8 8f82ec8d
+texsub 5 4 8 4 92e06d70
+texsub 6 2 4 2 76591a43
+texsub 7 1 2 1 7724c190
+texsub 0 128 384 128 ff936a45
+texsub 1 64 192 64 765f7125
+texsub 2 32 96 32 a48e169d
+texsub 3 16 48 16 7f1be65d
+texsub 4 8 24 8 009beced
+texsub 5 4 12 4 7b32d005
+texsub 6 2 6 2 69691905
+texsub 7 1 3 1 4b95f515
+texsub 0 256 0 128 acbec4bf
+texsub 1 128 0 64 aadf85b6
+texsub 2 64 0 32 43f9a367
+texsub 3 32 0 16 b89acc1b
+texsub 4 16 0 8 b0b05fa5
+texsub 5 8 0 4 1b1d5e2f
+texsub 6 4 0 2 34022651
+texsub 7 2 0 1 bf7faf02
+texsub 0 256 128 128 9491f221
+texsub 1 128 64 64 159c20d3
+texsub 2 64 32 32 51ef19c5
+texsub 3 32 16 16 cd79b61b
+texsub 4 16 8 8 4c87afaa
+texsub 5 8 4 4 ee293c49
+texsub 6 4 2 2 e6256a3d
+texsub 7 2 1 1 bf7faf02
+texsub 0 256 256 128 ffe7134b
+texsub 1 128 128 64 6e9728c4
+texsub 2 64 64 32 5bcaa0cb
+texsub 3 32 32 16 79420c5c
+texsub 4 16 16 8 53645419
+texsub 5 8 8 4 ba969767
+texsub 6 4 4 2 fb58681d
+texsub 7 2 2 1 0119f997
+texsub 0 256 384 128 22588045
+texsub 1 128 192 64 a92f3e25
+texsub 2 64 96 32 48c0a79d
+texsub 3 32 48 16 d1174d1d
+texsub 4 16 24 8 5904bbed
+texsub 5 8 12 4 5759d83d
+texsub 6 4 6 2 69691905
+texsub 7 2 3 1 4b95f515
+texsub 0 384 0 128 b1d307c5
+texsub 1 192 0 64 79d46c45
+texsub 2 96 0 32 6f45d465
+texsub 3 48 0 16 d5f0a465
+texsub 4 24 0 8 f00f80e5
+texsub 5 12 0 4 1a030705
+texsub 6 6 0 2 69691905
+texsub 7 3 0 1 4b95f515
+texsub 0 384 128 128 7eb61345
+texsub 1 192 64 64 796b9f25
+texsub 2 96 32 32 ea2e279d
+texsub 3 48 16 16 08a7339d
+texsub 4 24 8 8 f61618fd
+texsub 5 12 4 4 1a030705
+texsub 6 6 2 2 69691905
+texsub 7 3 1 1 4b95f515
+texsub 0 384 256 128 3ff55345
+texsub 1 192 128 64 ffebcc25
+texsub 2 96 64 32 dcee021d
+texsub 3 48 32 16 c6bc29dd
+texsub 4 24 16 8 a82738dd
+texsub 5 12 8 4 a0a6edad
+texsub 6 6 4 2 69691905
+texsub 7 3 2 1 4b95f515
+texsub 0 384 384 128 56455745
+texsub 1 192 192 64 fc5c6825
+texsub 2 96 96 32 83d0279d
+texsub 3 48 48 16 385440dd
+texsub 4 24 24 8 de1218dd
+texsub 5 12 12 4 e78a76a5
+texsub 6 6 6 2 69691905
+texsub 7 3 3 1 4b95f515
+select 0
+bind _borderClamp
+select 1
+bind MEGA_cvars_1
+vplocal 0 3e800000 3e800000 00000000 3e800000
+select 2
+bind MEGA_cvars_0
+vplocal 1 be800000 be800000 00000000 3fc00000
+select 3
+bind _white
+vplocal 2 c0000000 c0000000 00000000 3f800000
+select 4
+bind _white
+vplocal 3 c0000000 c0000000 00000000 3f800000
+select 5
+bind _white
+vplocal 4 c0000000 c0000000 00000000 3f800000
+select 6
+bind _white
+vplocal 5 c0000000 c0000000 00000000 3f800000
+select 7
+bind _white
+vplocal 6 c0000000 c0000000 00000000 3f800000
+vplocal 7 00000000 00000000 00000000 3f800000
+vplocal 8 3f800000 3f800000 40400000 3f800000
+origin 43000000 43000000 00000000
+level 0 1 6 6 be800000 be800000 00000000 3fc00000
+level 1 37 3 3 3e800000 3e800000 00000000 3e800000
+bind MEGA_cvars_0
+texsub 0 128 0 128 9ecc31a0
+texsub 1 64 0 64 30dc4f74
+texsub 2 32 0 32 69699194
+texsub 3 16 0 16 fe89cb16
+texsub 4 8 0 8 d3005905
+texsub 5 4 0 4 efe87dd5
+texsub 6 2 0 2 ff10db16
+texsub 7 1 0 1 0e9c8891
+texsub 0 128 128 128 7c74bc16
+texsub 1 64 64 64 5a01cdff
+texsub 2 32 32 32 80d26ee2
+texsub 3 16 16 16 ddbbda0e
+texsub 4 8 8 8 efccbef3
+texsub 5 4 4 4 4edaade6
+texsub 6 2 2 2 e94b9f88
+texsub 7 1 1 1 0e9c8891
+texsub 0 128 256 128 82ea490d
+texsub 1 64 128 64 4b1729b9
+texsub 2 32 64 32 44106e82
+texsub 3 16 32 16 439dcb78
+texsub 4 8 16 8 f19c0623
+texsub 5 4 8 4 ceee29ae
+texsub 6 2 4 2 d5f11d03
+texsub 7 1 2 1 7724c190
+texsub 0 128 384 128 37d2417e
+texsub 1 64 192 64 6a9f6ddc
+texsub 2 32 96 32 1fc0688f
+texsub 3 16 48 16 48251196
+texsub 4 8 24 8 1bcdd259
+texsub 5 4 12 4 acf39375
+texsub 6 2 6 2 b8cbf48e
+texsub 7 1 3 1 7724c190
+bind MEGA_cvars_1
+select 0
+bind _borderClamp
+select 1
+bind MEGA_cvars_1
+vplocal 0 3e800000 3e800000 00000000 3e800000
+select 2
+bind MEGA_cvars_0
+vplocal 1 bf000000 be800000 00000000 3fc00000
+select 3
+bind _white
+vplocal 2 c0000000 c0000000 00000000 3f800000
+select 4
+bind _white
+vplocal 3 c0000000 c0000000 00000000 3f800000
+select 5
+bind _white
+vplocal 4 c0000000 c0000000 00000000 3f800000
+select 6
+bind _white
+vplocal 5 c0000000 c0000000 00000000 3f800000
+select 7
+bind _white
+vplocal 6 c0000000 c0000000 00000000 3f800000
+vplocal 7 00000000 00000000 00000000 3f800000
+vplocal 8 3f800000 3f800000 40400000 3f800000
+origin 43200000 43000000 00000000
+level 0 1 6 6 bf000000 be800000 00000000 3fc00000
+level 1 37 3 3 3e800000 3e800000 00000000 3e800000
+bind MEGA_cvars_0
+texsub 0 0 0 128 2144b9fd
+texsub 1 0 0 64 ce74d1da
+texsub 2 0 0 32 a8b73351
+texsub 3 0 0 16 040dce51
+texsub 4 0 0 8 5902548d
+texsub 5 0 0 4 d2eefcb0
+texsub 6 0 0 2 3786acd0
+texsub 7 0 0 1 bc81e8e0
+texsub 0 0 128 128 49518646
+texsub 1 0 64 64 d5155ff0
+texsub 2 0 32 32 a8eac5c6
+texsub 3 0 16 16 34a917c3
+texsub 4 0 8 8 e685303f
+texsub 5 0 4 4 31454e2b
+texsub 6 0 2 2 7f23eb05
+texsub 7 0 1 1 0420ba15
+texsub 0 0 256 128 a4d9787e
+texsub 1 0 128 64 9e886dbe
+texsub 2 0 64 32 f7cf64fa
+texsub 3 0 32 16 3d80d7b3
+texsub 4 0 16 8 55ce2ce7
+texsub 5 0 8 4 dfe5f316
+texsub 6 0 4 2 7f23eb05
+texsub 7 0 2 1 0420ba15
+texsub 0 0 384 128 575e24ae
+texsub 1 0 192 64 57e223e2
+texsub 2 0 96 32 987a24f2
+texsub 3 0 48 16 81c49223
+texsub 4 0 24 8 f9554716
+texsub 5 0 12 4 011798f2
+texsub 6 0 6 2 1825a140
+texsub 7 0 3 1 0b9c83d8
+texsub 0 128 0 128 b2faf22c
+texsub 1 64 0 64 f69927ad
+texsub 2 32 0 32 65394f49
+texsub 3 16 0 16 04c86c20
+texsub 4 8 0 8 c56fe203
+texsub 5 4 0 4 54f6768d
+texsub 6 2 0 2 7bc7f3a2
+texsub 7 1 0 1 0219fb2a
+texsub 0 128 128 128 fa0480eb
+texsub 1 64 64 64 40353441
+texsub 2 32 32 32 5578ed05
+texsub 3 16 16 16 a9356132
+texsub 4 8 8 8 bbad7fd7
+texsub 5 4 4 4 9398d2e9
+texsub 6 2 2 2 7f23eb05
+texsub 7 1 1 1 0420ba15
+texsub 0 128 256 128 6aab91cf
+texsub 1 64 128 64 a8bf28e1
+texsub 2 32 64 32 60d40ff6
+texsub 3 16 32 16 e30688c8
+texsub 4 8 16 8 2d6b9951
+texsub 5 4 8 4 dfc60417
+texsub 6 2 4 2 6d739c5e
+texsub 7 1 2 1 781e075e
+texsub 0 128 384 128 797937d0
+texsub 1 64 192 64 a8093be5
+texsub 2 32 96 32 9f09748b
+texsub 3 16 48 16 01787ab2
+texsub 4 8 24 8 92a6f807
+texsub 5 4 12 4 590ba21a
+texsub 6 2 6 2 dbea74b8
+texsub 7 1 3 1 bc81e8e0
+texsub 0 256 0 128 cf6e9934
+texsub 1 128 0 64 16b99fd4
+texsub 2 64 0 32 a850e343
+texsub 3 32 0 16 cd2e1f5b
+texsub 4 16 0 8 39a432d1
+texsub 5 8 0 4 7a354e95
+texsub 6 4 0 2 7f23eb05
+texsub 7 2 0 1 0420ba15
+texsub 0 256 128 128 f0a5c85a
+texsub 1 128 64 64 9f9d62a7
+texsub 2 64 32 32 ca0c01af
+texsub 3 32 16 16 4b12ad32
+texsub 4 16 8 8 3081ea5d
+texsub 5 8 4 4 b395f253
+texsub 6 4 2 2 7f23eb05
+texsub 7 2 1 1 0420ba15
+texsub 0 256 256 128 c2cd89f7
+texsub 1 128 128 64 e0c31945
+texsub 2 64 64 32 75c0e01a
+texsub 3 32 32 16 28186219
+texsub 4 16 16 8 dd958896
+texsub 5 8 8 4 f9837cbb
+texsub 6 4 4 2 6e76f921
+texsub 7 2 2 1 7a24c649
+texsub 0 256 384 128 18e2308a
+texsub 1 128 192 64 b0b6af03
+texsub 2 64 96 32 60662635
+texsub 3 32 48 16 78e130bf
+texsub 4 16 24 8 eb05ff55
+texsub 5 8 12 4 fa463150
+texsub 6 4 6 2 57d1eb6d
+texsub 7 2 3 1 bc81e8e0
+texsub 0 384 0 128 8be8d320
+texsub 1 192 0 64 a2c6f9bb
+texsub 2 96 0 32 56ce77f5
+texsub 3 48 0 16 6c677655
+texsub 4 24 0 8 a05732e0
+texsub 5 12 0 4 a4ae80e1
+texsub 6 6 0 2 9fa62df4
+texsub 7 3 0 1 0120b55c
+texsub 0 384 128 128 81bd34c8
+texsub 1 192 64 64 515810fd
+texsub 2 96 32 32 d0b11ea7
+texsub 3 48 16 16 465e7cf3
+texsub 4 24 8 8 3d486d7c
+texsub 5 12 4 4 9b51a415
+texsub 6 6 2 2 7f23eb05
+texsub 7 3 1 1 0420ba15
+texsub 0 384 256 128 c3bfb4ca
+texsub 1 192 128 64 203d8d4d
+texsub 2 96 64 32 4ce8c225
+texsub 3 48 32 16 ff572e8e
+texsub 4 24 16 8 fbf91533
+texsub 5 12 8 4 c4a7ad96
+texsub 6 6 4 2 7f23eb05
+texsub 7 3 2 1 0420ba15
+texsub 0 384 384 128 1fdd7b73
+texsub 1 192 192 64 e509135f
+texsub 2 96 96 32 d26bd3bb
+texsub 3 48 48 16 e41b764d
+texsub 4 24 24 8 ece637c1
+texsub 5 12 12 4 a82f9f6a
+texsub 6 6 6 2 f1e33fc4
+texsub 7 3 3 1 0120b55c
+bind MEGA_cvars_1
+texsub 0 0 0 128 15424115
+texsub 1 0 0 64 6be63410
+texsub 2 0 0 32 c3dfa703
+texsub 3 0 0 16 530487a6
+texsub 4 0 0 8 887a8460
+texsub 5 0 0 4 c55adb4c
+texsub 6 0 0 2 d3d03283
+texsub 7 0 0 1 771e05cb
+texsub 0 0 128 128 6857986f
+texsub 1 0 64 64 0c989210
+texsub 2 0 32 32 412fa68a
+texsub 3 0 16 16 f00f7e6f
+texsub 4 0 8 8 8810fcc7
+texsub 5 0 4 4 aec41bff
+texsub 6 0 2 2 f1e33fc4
+texsub 7 0 1 1 0120b55c
+texsub 0 0 256 128 ff52a103
+texsub 1 0 128 64 dfd4417f
+texsub 2 0 64 32 b798502d
+texsub 3 0 32 16 e8e90628
+texsub 4 0 16 8 e059456a
+texsub 5 0 8 4 5109f375
+texsub 6 0 4 2 3e85ad5c
+texsub 7 0 2 1 bf81ed99
+texsub 0 0 384 128 5e509dc5
+texsub 1 0 192 64 38699dc5
+texsub 2 0 96 32 76efddc5
+texsub 3 0 48 16 1f116dc5
+texsub 4 0 24 8 e6a1d1c5
+texsub 5 0 12 4 dfde6ac5
+texsub 6 0 6 2 69691905
+texsub 7 0 3 1 4b95f515
+texsub 0 128 0 128 5af5dfc9
+texsub 1 64 0 64 a3cd1a7c
+texsub 2 32 0 32 6140d24e
+texsub 3 16 0 16 56f6af0d
+texsub 4 8 0 8 9b80a0a8
+texsub 5 4 0 4 08331f7a
+texsub 6 2 0 2 7f23eb05
+texsub 7 1 0 1 0420ba15
+texsub 0 128 128 128 ffceadb9
+texsub 1 64 64 64 e2ee394e
+texsub 2 32 32 32 c8241dcd
+texsub 3 16 16 16 8089d3cc
+texsub 4 8 8 8 8fa9f5c7
+texsub 5 4 4 4 937b79e7
+texsub 6 2 2 2 7f23eb05
+texsub 7 1 1 1 0420ba15
+texsub 0 128 256 128 5688f5ba
+texsub 1 64 128 64 81f709b5
+texsub 2 32 64 32 2e0436b9
+texsub 3 16 32 16 60faa0cc
+texsub 4 8 16 8 17727f2b
+texsub 5 4 8 4 28036e6c
+texsub 6 2 4 2 7f23eb05
+texsub 7 1 2 1 0420ba15
+texsub 0 128 384 128 5e509dc5
+texsub 1 64 192 64 38699dc5
+texsub 2 32 96 32 76efddc5
+texsub 3 16 48 16 1f116dc5
+texsub 4 8 24 8 e6a1d1c5
+texsub 5 4 12 4 dfde6ac5
+texsub 6 2 6 2 69691905
+texsub 7 1 3 1 4b95f515
+texsub 0 256 0 128 9a82b623
+texsub 1 128 0 64 aa2e914c
+texsub 2 64 0 32 c88364d5
+texsub 3 32 0 16 c8a3d948
+texsub 4 16 0 8 72b9f96d
+texsub 5 8 0 4 f38028d4
+texsub 6 4 0 2 7f23eb05
+texsub 7 2 0 1 0420ba15
+texsub 0 256 128 128 148d4c6c
+texsub 1 128 64 64 1bc60e62
+texsub 2 64 32 32 4effe2eb
+texsub 3 32 16 16 535ba242
+texsub 4 16 8 8 a154ce83
+texsub 5 8 4 4 7b6a2435
+texsub 6 4 2 2 7c23e64c
+texsub 7 2 1 1 0120b55c
+texsub 0 256 256 128 1f744b66
+texsub 1 128 128 64 761514a9
+texsub 2 64 64 32 1df52e8d
+texsub 3 32 32 16 2bd0858b
+texsub 4 16 16 8 2f718b7c
+texsub 5 8 8 4 67dc13c5
+texsub 6 4 4 2 7f23eb05
+texsub 7 2 2 1 0420ba15
+texsub 0 256 384 128 5e509dc5
+texsub 1 128 192 64 38699dc5
+texsub 2 64 96 32 76efddc5
+texsub 3 32 48 16 1f116dc5
+texsub 4 16 24 8 e6a1d1c5
+texsub 5 8 12 4 dfde6ac5
+texsub 6 4 6 2 69691905
+texsub 7 2 3 1 4b95f515
+texsub 0 384 0 128 5e509dc5
+texsub 1 192 0 64 38699dc5
+texsub 2 96 0 32 76efddc5
+texsub 3 48 0 16 1f116dc5
+texsub 4 24 0 8 e6a1d1c5
+texsub 5 12 0 4 dfde6ac5
+texsub 6 6 0 2 69691905
+texsub 7 3 0 1 4b95f515
+texsub 0 384 128 128 5e509dc5
+texsub 1 192 64 64 38699dc5
+texsub 2 96 32 32 76efddc5
+texsub 3 48 16 16 1f116dc5
+texsub 4 24 8 8 e6a1d1c5
+texsub 5 12 4 4 dfde6ac5
+texsub 6 6 2 2 69691905
+texsub 7 3 1 1 4b95f515
+texsub 0 384 256 128 5e509dc5
+texsub 1 192 128 64 38699dc5
+texsub 2 96 64 32 76efddc5
+texsub 3 48 32 16 1f116dc5
+texsub 4 24 16 8 e6a1d1c5
+texsub 5 12 8 4 dfde6ac5
+texsub 6 6 4 2 69691905
+texsub 7 3 2 1 4b95f515
+texsub 0 384 384 128 5e509dc5
+texsub 1 192 192 64 38699dc5
+texsub 2 96 96 32 76efddc5
+texsub 3 48 48 16 1f116dc5
+texsub 4 24 24 8 e6a1d1c5
+texsub 5 12 12 4 dfde6ac5
+texsub 6 6 6 2 69691905
+texsub 7 3 3 1 4b95f515
+select 0
+bind _borderClamp
+select 1
+bind MEGA_cvars_1
+vplocal 0 3e800000 3e800000 00000000 3e800000
+select 2
+bind MEGA_cvars_0
+vplocal 1 bf000000 be800000 00000000 3fc00000
+select 3
+bind _white
+vplocal 2 c0000000 c0000000 00000000 3f800000
+select 4
+bind _white
+vplocal 3 c0000000 c0000000 00000000 3f800000
+select 5
+bind _white
+vplocal 4 c0000000 c0000000 00000000 3f800000
+select 6
+bind _white
+vplocal 5 c0000000 c0000000 00000000 3f800000
+select 7
+bind _white
+vplocal 6 c0000000 c0000000 00000000 3f800000
+vplocal 7 00000000 00000000 00000000 3f800000
+vplocal 8 3f800000 3f800000 40400000 3f800000
+origin 43200000 43000000 00000000
+level 0 1 6 6 bf000000 be800000 00000000 3fc00000
+level 1 37 3 3 3e800000 3e800000 00000000 3e800000
+select 0
+bind _borderClamp
+select 1
+bind _white
+vplocal 0 3e800000 3e800000 00000000 3e800000
+select 2
+bind _black
+vplocal 1 bf000000 be800000 00000000 3fc00000
+select 3
+bind _white
+vplocal 2 c0000000 c0000000 00000000 3f800000
+select 4
+bind _white
+vplocal 3 c0000000 c0000000 00000000 3f800000
+select 5
+bind _white
+vplocal 4 c0000000 c0000000 00000000 3f800000
+select 6
+bind _white
+vplocal 5 c0000000 c0000000 00000000 3f800000
+select 7
+bind _white
+vplocal 6 c0000000 c0000000 00000000 3f800000
+vplocal 7 00000000 00000000 00000000 3f800000
+vplocal 8 3f800000 3f800000 40400000 3f800000
+origin 43200000 43000000 00000000
+level 0 1 6 6 bf000000 be800000 00000000 3fc00000
+level 1 37 3 3 3e800000 3e800000 00000000 3e800000
+select 0
+bind _borderClamp
+select 1
+bind MEGA_cvars_1
+vplocal 0 3e800000 3e800000 00000000 3e800000
+select 2
+bind MEGA_cvars_0
+vplocal 1 bf000000 be800000 00000000 3fc00000
+select 3
+bind _white
+vplocal 2 c0000000 c0000000 00000000 3f800000
+select 4
+bind _white
+vplocal 3 c0000000 c0000000 00000000 3f800000
+select 5
+bind _white
+vplocal 4 c0000000 c0000000 00000000 3f800000
+select 6
+bind _white
+vplocal 5 c0000000 c0000000 00000000 3f800000
+select 7
+bind _white
+vplocal 6 c0000000 c0000000 00000000 3f800000
+vplocal 7 00000000 00000000 00000000 3f800000
+vplocal 8 3f800000 3f800000 40400000 3f800000
+origin 43200000 43000000 00000000
+level 0 1 6 6 bf000000 be800000 00000000 3fc00000
+level 1 37 3 3 3e800000 3e800000 00000000 3e800000
+bind MEGA_cvars_0
+texsub 0 0 128 128 c078825e
+texsub 1 0 64 64 188cebec
+texsub 2 0 32 32 1d19e7ce
+texsub 3 0 16 16 70114dbe
+texsub 4 0 8 8 82908a73
+texsub 5 0 4 4 2bf1ccfd
+texsub 6 0 2 2 fb2bcb1c
+texsub 7 0 1 1 0120b55c
+texsub 0 0 256 128 5e509dc5
+texsub 1 0 128 64 38699dc5
+texsub 2 0 64 32 76efddc5
+texsub 3 0 32 16 1f116dc5
+texsub 4 0 16 8 e6a1d1c5
+texsub 5 0 8 4 dfde6ac5
+texsub 6 0 4 2 69691905
+texsub 7 0 2 1 4b95f515
+texsub 0 128 128 128 9b38adb1
+texsub 1 64 64 64 6a85e53d
+texsub 2 32 32 32 2e588300
+texsub 3 16 16 16 5d1b628e
+texsub 4 8 8 8 19e20efd
+texsub 5 4 4 4 5d8811fd
+texsub 6 2 2 2 7f23eb05
+texsub 7 1 1 1 0420ba15
+texsub 0 128 256 128 5e509dc5
+texsub 1 64 128 64 38699dc5
+texsub 2 32 64 32 76efddc5
+texsub 3 16 32 16 1f116dc5
+texsub 4 8 16 8 e6a1d1c5
+texsub 5 4 8 4 dfde6ac5
+texsub 6 2 4 2 69691905
+texsub 7 1 2 1 4b95f515
+texsub 0 256 0 128 5e509dc5
+texsub 1 128 0 64 38699dc5
+texsub 2 64 0 32 76efddc5
+texsub 3 32 0 16 1f116dc5
+texsub 4 16 0 8 e6a1d1c5
+texsub 5 8 0 4 dfde6ac5
+texsub 6 4 0 2 69691905
+texsub 7 2 0 1 4b95f515
+texsub 0 256 128 128 5e509dc5
+texsub 1 128 64 64 38699dc5
+texsub 2 64 32 32 76efddc5
+texsub 3 32 16 16 1f116dc5
+texsub 4 16 8 8 e6a1d1c5
+texsub 5 8 4 4 dfde6ac5
+texsub 6 4 2 2 69691905
+texsub 7 2 1 1 4b95f515
+texsub 0 256 256 128 5e509dc5
+texsub 1 128 128 64 38699dc5
+texsub 2 64 64 32 76efddc5
+texsub 3 32 32 16 1f116dc5
+texsub 4 16 16 8 e6a1d1c5
+texsub 5 8 8 4 dfde6ac5
+texsub 6 4 4 2 69691905
+texsub 7 2 2 1 4b95f515
+texsub 0 256 384 128 5e509dc5
+texsub 1 128 192 64 38699dc5
+texsub 2 64 96 32 76efddc5
+texsub 3 32 48 16 1f116dc5
+texsub 4 16 24 8 e6a1d1c5
+texsub 5 8 12 4 dfde6ac5
+texsub 6 4 6 2 69691905
+texsub 7 2 3 1 4b95f515
+texsub 0 384 128 128 26c21700
+texsub 1 192 64 64 110e8011
+texsub 2 96 32 32 08d83548
+texsub 3 48 16 16 57c313a5
+texsub 4 24 8 8 ea67974e
+texsub 5 12 4 4 7eb149f2
+texsub 6 6 2 2 d5d390d9
+texsub 7 3 1 1 7a24c649
+texsub 0 384 256 128 5e509dc5
+texsub 1 192 128 64 38699dc5
+texsub 2 96 64 32 76efddc5
+texsub 3 48 32 16 1f116dc5
+texsub 4 24 16 8 e6a1d1c5
+texsub 5 12 8 4 dfde6ac5
+texsub 6 6 4 2 69691905
+texsub 7 3 2 1 4b95f515
+bind MEGA_cvars_1
+select 0
+bind _borderClamp
+select 1
+bind MEGA_cvars_1
+vplocal 0 3e800000 3e800000 00000000 3e800000
+select 2
+bind MEGA_cvars_0
+vplocal 1 bf400000 bf400000 00000000 3fc00000
+select 3
+bind _white
+vplocal 2 c0000000 c0000000 00000000 3f800000
+select 4
+bind _white
+vplocal 3 c0000000 c0000000 00000000 3f800000
+select 5
+bind _white
+vplocal 4 c0000000 c0000000 00000000 3f800000
+select 6
+bind _white
+vplocal 5 c0000000 c0000000 00000000 3f800000
+select 7
+bind _white
+vplocal 6 c0000000 c0000000 00000000 3f800000
+vplocal 7 00000000 00000000 00000000 3f800000
+vplocal 8 3f800000 3f800000 40400000 3f800000
+origin 43480000 43480000 00000000
+level 0 1 6 6 bf400000 bf400000 00000000 3fc00000
+level 1 37 3 3 3e800000 3e800000 00000000 3e800000
+select 0
+bind _borderClamp
+select 1
+bind MEGA_cvars_1
+vplocal 0 3e800000 3e800000 00000000 3e800000
+select 2
+bind MEGA_cvars_0
+vplocal 1 bf400000 bf400000 00000000 3fc00000
+select 3
+bind _white
+vplocal 2 c0000000 c0000000 00000000 3f800000
+select 4
+bind _white
+vplocal 3 c0000000 c0000000 00000000 3f800000
+select 5
+bind _white
+vplocal 4 c0000000 c0000000 00000000 3f800000
+select 6
+bind _white
+vplocal 5 c0000000 c0000000 00000000 3f800000
+select 7
+bind _white
+vplocal 6 c0000000 c0000000 00000000 3f800000
+vplocal 7 00000000 00000000 00000000 3f800000
+vplocal 8 3f800000 3f800000 40e00000 3f800000
+origin 43480000 43480000 00000000
+level 0 1 6 6 bf400000 bf400000 00000000 3fc00000
+level 1 37 3 3 3e800000 3e800000 00000000 3e800000
+select 1
+bindnull
+select 2
+bindnull

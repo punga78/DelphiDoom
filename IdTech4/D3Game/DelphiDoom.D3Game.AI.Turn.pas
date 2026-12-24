@@ -22,7 +22,7 @@ unit DelphiDoom.D3Game.AI.Turn;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
@@ -56,6 +56,11 @@ type
     function Delta: Single;
     /// <summary>The part of idAI::Turn without a turn animation, over a frame of the given milliseconds</summary>
     procedure Advance(const AMilliseconds: Integer);
+    /// <summary>
+    ///   The head of idAI::Think: the yaw a rotating pusher gave (<c>deltaViewAngles.yaw</c>) added to the current
+    ///   yaw and to the ideal one
+    /// </summary>
+    procedure AddPushedYaw(const AYaw: Single);
     /// <summary>idAI::Event_AnimTurn: an angle of 0 ends the animated turn</summary>
     procedure BeginAnimTurn(const AAngles: Single);
     /// <summary>The weight of the full turn animation against the one that does not turn</summary>
@@ -70,6 +75,10 @@ type
     property Rate: Single read FRate write FRate;
     /// <summary>idAI::anim_turn_angles: not 0 while a turn animation drives the yaw</summary>
     property AnimAngles: Single read FAnimAngles;
+    /// <summary>The part of idAI::Save of the turn (T33): current and ideal yaw, rate, velocity, the animated turn</summary>
+    procedure SaveTo(const ASave: ID3SaveGame);
+    /// <summary>The same part of idAI::Restore</summary>
+    procedure RestoreFrom(const ARestore: ID3RestoreGame);
   end;
 
 implementation
@@ -162,6 +171,13 @@ begin
     FCurrentYaw := FIdealYaw;
 end;
 
+procedure TD3AITurn.AddPushedYaw(const AYaw: Single);
+begin
+  // idAI::Think: current_yaw += deltaViewAngles.yaw (not normalized), the ideal yaw normalized
+  FCurrentYaw := FCurrentYaw + AYaw;
+  FIdealYaw := TIdMath.AngleNormalize180(FIdealYaw + AYaw);
+end;
+
 procedure TD3AITurn.BeginAnimTurn(const AAngles: Single);
 begin
   FVelocity := 0;
@@ -185,6 +201,28 @@ end;
 procedure TD3AITurn.FollowAnim(const ADeltaYaw: Single);
 begin
   FCurrentYaw := TIdMath.AngleNormalize180(FAnimYaw + ADeltaYaw);
+end;
+
+procedure TD3AITurn.SaveTo(const ASave: ID3SaveGame);
+begin
+  ASave.WriteFloat(FCurrentYaw);
+  ASave.WriteFloat(FIdealYaw);
+  ASave.WriteFloat(FRate);
+  ASave.WriteFloat(FVelocity);
+  ASave.WriteFloat(FAnimYaw);
+  ASave.WriteFloat(FAnimAmount);
+  ASave.WriteFloat(FAnimAngles);
+end;
+
+procedure TD3AITurn.RestoreFrom(const ARestore: ID3RestoreGame);
+begin
+  FCurrentYaw := ARestore.ReadFloat;
+  FIdealYaw := ARestore.ReadFloat;
+  FRate := ARestore.ReadFloat;
+  FVelocity := ARestore.ReadFloat;
+  FAnimYaw := ARestore.ReadFloat;
+  FAnimAmount := ARestore.ReadFloat;
+  FAnimAngles := ARestore.ReadFloat;
 end;
 
 end.

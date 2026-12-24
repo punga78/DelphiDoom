@@ -8,8 +8,8 @@
 {  limits, frictions and directions of LoadBody and LoadConstraint; SetupPose, }
 {  ChangePose, StartFromCurrentPose and TestSolid, the ragdoll of a dead       }
 {  actor). Not ported: EntitiesTouchingAF, the bind constraints, the state     }
-{  keys (SaveState, LoadState), SetConstraintPosition, Save, Restore; the      }
-{  slider and the spring constraints are skipped with a warning.               }
+{  keys (SaveState, LoadState), SetConstraintPosition (Save and Restore: T33); }
+{  the slider and the spring constraints are skipped with a warning.           }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -32,7 +32,8 @@ uses
   DelphiDoom.Geometry.Bounds, DelphiDoom.Models.Md5.JointMat, DelphiDoom.Models.Anim.Animator, DelphiDoom.Models.Anim.Intf,
   DelphiDoom.Models.Anim.Blend.Types, DelphiDoom.Decl.ArticulatedFigure.Types,
   DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.Entity,
-  DelphiDoom.D3Game.Figures.Intf, DelphiDoom.D3Game.AF.Types, DelphiDoom.D3Game.AF.Body, DelphiDoom.D3Game.Physics.AF;
+  DelphiDoom.D3Game.Figures.Intf, DelphiDoom.D3Game.AF.Types, DelphiDoom.D3Game.AF.Body, DelphiDoom.D3Game.Physics.AF,
+  DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
@@ -62,7 +63,8 @@ type
     FIsLoaded: Boolean;
     FIsActive: Boolean;
     function IsDrivenByPhysics: Boolean;
-    procedure PlaceBody(const AMod: TD3AFJointMod; const ATime: Integer);
+    procedure PlaceBody(const AMod: TD3AFJointMod; const AAnimator: TAnimator; const AEntity: TD3Entity;
+      const ATime: Integer);
     procedure Warn(const AText: AnsiString);
     procedure FailEntity(const AFormat: string; const AArguments: array of const);
     function OriginText: string;
@@ -105,6 +107,11 @@ type
     /// </summary>
     procedure SetupPose(const ATime: Integer);
     /// <summary>
+    ///   idAF::SetupPose( ent, time ): as <c>SetupPose</c> with the animator of another entity and the place where
+    ///   that entity is drawn (idAFEntity_Base::DropAFs); nothing without an entity or an animator
+    /// </summary>
+    procedure SetupPoseFrom(const AEntity: TD3Entity; const AAnimator: TAnimator; const ATime: Integer);
+    /// <summary>
     ///   idAF::ChangePose: as <c>SetupPose</c>, and each body gets the velocity from the pose set before to this one
     /// </summary>
     procedure ChangePose(const ATime: Integer);
@@ -135,6 +142,14 @@ type
     property Name: AnsiString read FName;
     /// <summary>idAF::GetPhysics (not owned by the caller)</summary>
     property Physics: TD3PhysicsAF read FPhysics;
+    /// <summary>
+    ///   idAF::Save (T33): the name, the physics object, the modified anim, the base origin and axis, the pose and rest
+    ///   times, isLoaded and isActive. The joint mods and the bodies of the joints are the structure of the file,
+    ///   loaded again with the map.
+    /// </summary>
+    procedure SaveTo(const ASave: ID3SaveGame);
+    /// <summary>idAF::Restore over the figure the restored map loaded from the same file</summary>
+    procedure RestoreFrom(const ARestore: ID3RestoreGame);
   end;
 
 implementation
@@ -156,6 +171,7 @@ const
 
   SNullAnimator = 'Couldn''t load af ''%s'' for entity ''%s'' at (%s): NULL animator';
   SNoFile = 'Couldn''t load af ''%s'' for entity ''%s'' at (%s)';
+  SSaveFigure = 'idAF::Restore: the articulated figure of ''%s'' differs from the save';
   SNoOriginBody = 'idAF::Load: articulated figure ''%s'' for entity ''%s'' at (%s) has no body which modifies the ' +
     'origin joint.';
   SNoModelDef = 'idAF::Load: articulated figure ''%s'' for entity ''%s'' at (%s) has no or defaulted modelDef';
@@ -629,7 +645,8 @@ begin
   Result := FSelf.GetPhysics = FPhysicsReference;
 end;
 
-procedure TD3AF.PlaceBody(const AMod: TD3AFJointMod; const ATime: Integer);
+procedure TD3AF.PlaceBody(const AMod: TD3AFJointMod; const AAnimator: TAnimator; const AEntity: TD3Entity;
+  const ATime: Integer);
 var
   LBody: TD3AFBody;
   LOrigin: TIdVec3;
@@ -639,9 +656,9 @@ begin
   LBody := FPhysics.GetBody(AMod.BodyId);
   LOrigin.Zero;
   LAxis := TIdMat3.Identity;
-  FAnimator.GetJointTransform(AMod.JointHandle, ATime, LOrigin, LAxis);
-  LRenderAxis := FSelf.RenderAxis;
-  LBody.WorldOrigin := FSelf.RenderOrigin + (LOrigin + AMod.JointBodyOrigin * LAxis) * LRenderAxis;
+  AAnimator.GetJointTransform(AMod.JointHandle, ATime, LOrigin, LAxis);
+  LRenderAxis := AEntity.RenderAxis;
+  LBody.WorldOrigin := AEntity.RenderOrigin + (LOrigin + AMod.JointBodyOrigin * LAxis) * LRenderAxis;
   LBody.WorldAxis := AMod.JointBodyAxis * LAxis * LRenderAxis;
 end;
 
@@ -659,7 +676,26 @@ begin
     Exit;
   FPoseTime := ATime;
   for LMod in FJointMods do
-    PlaceBody(LMod, ATime);
+    PlaceBody(LMod, FAnimator, FSelf, ATime);
+  if FIsActive then
+    FPhysics.UpdateClipModels;
+end;
+
+procedure TD3AF.SetupPoseFrom(const AEntity: TD3Entity; const AAnimator: TAnimator; const ATime: Integer);
+var
+  LMod: TD3AFJointMod;
+begin
+  if (not IsLoaded) or (not Assigned(AEntity)) or (not Assigned(AAnimator)) then
+    Exit;
+  // if the animation is driven by the physics
+  if IsDrivenByPhysics then
+    Exit;
+  // if the pose was already updated this frame
+  if FPoseTime = ATime then
+    Exit;
+  FPoseTime := ATime;
+  for LMod in FJointMods do
+    PlaceBody(LMod, AAnimator, AEntity, ATime);
   if FIsActive then
     FPhysics.UpdateClipModels;
 end;
@@ -684,7 +720,7 @@ begin
   begin
     LBody := FPhysics.GetBody(LMod.BodyId);
     LLastOrigin := LBody.WorldOrigin;
-    PlaceBody(LMod, ATime);
+    PlaceBody(LMod, FAnimator, FSelf, ATime);
     LBody.LinearVelocity := (LBody.WorldOrigin - LLastOrigin) * LInvDelta;
   end;
   FPhysics.UpdateClipModels;
@@ -827,6 +863,36 @@ begin
     Result := AId
   else
     Result := -1;
+end;
+
+procedure TD3AF.SaveTo(const ASave: ID3SaveGame);
+begin
+  ASave.WriteString(FName);
+  ASave.WriteBool(Assigned(FPhysics));
+  if Assigned(FPhysics) then
+    FPhysics.SaveTo(ASave);
+  ASave.WriteInt(FModifiedAnim);
+  ASave.WriteVec3(FBaseOrigin);
+  ASave.WriteMat3(FBaseAxis);
+  ASave.WriteInt(FPoseTime);
+  ASave.WriteInt(FRestStartTime);
+  ASave.WriteBool(FIsLoaded);
+  ASave.WriteBool(FIsActive);
+end;
+
+procedure TD3AF.RestoreFrom(const ARestore: ID3RestoreGame);
+begin
+  if (ARestore.ReadString <> FName) or (ARestore.ReadBool <> Assigned(FPhysics)) then
+    ARestore.Error(AnsiString(Format(SSaveFigure, [string(FSelf.GetName)])));
+  if Assigned(FPhysics) then
+    FPhysics.RestoreFrom(ARestore);
+  FModifiedAnim := ARestore.ReadInt;
+  FBaseOrigin := ARestore.ReadVec3;
+  FBaseAxis := ARestore.ReadMat3;
+  FPoseTime := ARestore.ReadInt;
+  FRestStartTime := ARestore.ReadInt;
+  FIsLoaded := ARestore.ReadBool;
+  FIsActive := ARestore.ReadBool;
 end;
 
 end.

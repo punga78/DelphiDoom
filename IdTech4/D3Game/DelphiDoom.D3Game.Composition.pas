@@ -35,7 +35,8 @@ uses
   DelphiDoom.D3Render.Materials.Intf, DelphiDoom.D3Game.RenderModels.Intf, DelphiDoom.D3Game.RenderPresentation.Intf,
   DelphiDoom.D3Game.ProjectileStats.Intf, DelphiDoom.D3Game.FxRenderModels.Intf,
   DelphiDoom.D3Game.FxRenderModelStats.Intf, DelphiDoom.D3Game.TestUsercmds, DelphiDoom.D3Game.Usercmds.Intf, DelphiDoom.D3Game.DamageStats.Intf,
-  DelphiDoom.D3Game.SmokeParticles, DelphiDoom.D3Game.SmokeEmitter.Intf, DelphiDoom.D3Game.SmokeRunner;
+  DelphiDoom.D3Game.SmokeParticles, DelphiDoom.D3Game.SmokeEmitter.Intf, DelphiDoom.D3Game.SmokeRunner,
+  DelphiDoom.D3Game.GameSaveGame;
 
 type
   /// <summary>
@@ -120,6 +121,12 @@ type
     property Game: TD3GameLocal read FGame;
     /// <summary>The machine of the scripts</summary>
     property Machine: TDoomScriptMachine read FMachine;
+    /// <summary>
+    ///   A save of the game (owned by the caller): the Save and Restore of the classes that are ported
+    ///   (<c>TD3WorldSaveClasses</c>) over the classes of the entities, the machine of the scripts, the materials of
+    ///   the collision by name
+    /// </summary>
+    function CreateSaveGame: TD3GameSaveGame;
     /// <summary>Loads a map (<c>maps/name</c>) and spawns the player of client 0; unloads it</summary>
     property Loader: ID3MapLoader read FLoader;
     /// <summary>Runs a frame of the game</summary>
@@ -176,7 +183,7 @@ uses
   DelphiDoom.D3Game.FuncEmitter, DelphiDoom.D3Game.FuncSplat,
   DelphiDoom.D3Game.Moveable, DelphiDoom.D3Game.Item.Moveable, DelphiDoom.D3Game.Item.MoveablePda,
   DelphiDoom.D3Game.Projectile, DelphiDoom.D3Game.DamageEffects, DelphiDoom.D3Game.ProjectileStats, DelphiDoom.D3Game.Projectile.Classes,
-  DelphiDoom.D3Game.HeadStats, DelphiDoom.D3Game.RadiusDamage, DelphiDoom.D3Game.RenderModelTrace,
+  DelphiDoom.D3Game.DamageZoneStats, DelphiDoom.D3Game.RadiusDamage, DelphiDoom.D3Game.RenderModelTrace,
   DelphiDoom.D3Game.CombatLinkRunner,
   DelphiDoom.D3Game.CollisionModels, DelphiDoom.D3Game.RenderModelCollision,
   DelphiDoom.D3Game.StaticMaterialInfo, DelphiDoom.D3Game.Camera.Classes,
@@ -187,7 +194,9 @@ uses
   DelphiDoom.D3Render.Factory, DelphiDoom.D3Game.FxRenderModels, DelphiDoom.D3Game.Weapon.Classes,
   DelphiDoom.D3Game.UsercmdRunner, DelphiDoom.Decl.Particle.Generator, DelphiDoom.D3Game.SmokeEmitter,
   DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.PlayerStart, DelphiDoom.D3Game.Player.TeleportEvents,
-  DelphiDoom.D3Game.MapChange;
+  DelphiDoom.D3Game.MapChange, DelphiDoom.D3Game.HudCVars, DelphiDoom.D3Game.PlayerHudRunner,
+  DelphiDoom.Collision.Types, DelphiDoom.D3Game.SaveGame.Intf, DelphiDoom.D3Game.SaveClassTable,
+  DelphiDoom.D3Game.WorldSaveClasses;
 
 const
   // SCRIPT_DEFAULT of Game_local.h
@@ -279,6 +288,23 @@ begin
   FScriptWorldRef := nil;
   FScriptHostRef := nil;
   inherited Destroy;
+end;
+
+function TD3GameComposition.CreateSaveGame: TD3GameSaveGame;
+var
+  LTable: TD3SaveClassTable;
+  LClasses: ID3SaveClasses;
+  LCatalog: ICollisionMaterialCatalog;
+begin
+  LTable := TD3SaveClassTable.Create(FClasses);
+  LClasses := LTable;
+  TD3WorldSaveClasses.RegisterClasses(LTable);
+  LCatalog := FCatalog;
+  Result := TD3GameSaveGame.Create(FGame, LClasses, FMachine,
+    function(const AName: AnsiString): TCollisionMaterial
+    begin
+      Result := LCatalog.FindMaterial(string(AName));
+    end);
 end;
 
 procedure TD3GameComposition.RegisterDecls(const ARegistry: IDeclRegistry);
@@ -395,6 +421,8 @@ begin
   // the animator and the script of the player, with g_playerScript (of this port) on
   FGame.PlayerAnimations := TD3PlayerAnimations.Create(ACVars, FAnimation, FGame);
   FGame.PlayerDamageCVars := TD3PlayerDamageCVars.Create(ACVars);
+  // g_showHud and g_showProjectilePct; the guis of the hud are the engine's (TD3GameLocal.HudGuis)
+  FGame.HudCVars := TD3HudCVars.Create(ACVars);
   CreateSmoke(APrinter, AManager);
   // the handlers that act on the game first: the neutral ones go to what is left
   TD3SysGameEvents.Declare(FMachine, FGame);
@@ -447,8 +475,8 @@ begin
   TD3ProjectileClasses.Declare(FClasses, FMachine.Events, FGame, FGravity, FProjectileStats, FSmokeEmitter);
   // the damage effects of the projectiles and the hits, over the game
   FGame.DamageEffects := TD3DamageEffects.Create(FGame);
-  // with the counts of the heads (ID3HeadStats on the same object)
-  FDamageStats := TD3HeadStats.Create;
+  // with the counts of the heads and of the damage zones (ID3HeadStats, ID3DamageZoneStats on the same object)
+  FDamageStats := TD3DamageZoneStats.Create;
   FGame.DamageStats := FDamageStats;
   // the splash damage; no idRenderWorld::FastWorldTrace is ported: nothing blocks its push
   FGame.RadiusDamage := TD3RadiusDamage.Create(FGame, FGame);
@@ -547,6 +575,8 @@ begin
       FLoader := FSmokeRunner;
     end;
   end;
+  // idGameLocal::Draw after the frame: the hud of the local player (nothing without the guis of the hud)
+  FRunner := TD3PlayerHudRunner.Create(FRunner, FGame);
 end;
 
 end.

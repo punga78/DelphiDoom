@@ -21,7 +21,7 @@ unit DelphiDoom.D3Game.Actor.Script;
 interface
 
 uses
-  DelphiDoom.D3Game.ActorScripts.Intf;
+  DelphiDoom.D3Game.ActorScripts.Intf, DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
@@ -65,9 +65,16 @@ type
     function IsActive: Boolean;
     /// <summary>The name of the state function; empty before the first <c>setState</c></summary>
     property State: AnsiString read FState;
+    /// <summary>The part of idActor::Save of the script (T33): the thread, the state and the ideal state</summary>
+    procedure SaveTo(const ASave: ID3SaveGame);
+    /// <summary>The same part of idActor::Restore: the thread of the spawn takes the place of the save</summary>
+    procedure RestoreFrom(const ARestore: ID3RestoreGame);
   end;
 
 implementation
+
+uses
+  DelphiDoom.D3Game.SaveScriptThread;
 
 const
   STATE_CHANGES_PER_UPDATE = 20;
@@ -153,6 +160,20 @@ end;
 function TD3ActorScript.IsActive: Boolean;
 begin
   Result := Assigned(FThread);
+end;
+
+procedure TD3ActorScript.SaveTo(const ASave: ID3SaveGame);
+begin
+  TD3SaveScriptThread.WriteThread(ASave, FThread);
+  ASave.WriteString(FState);
+  ASave.WriteString(FIdealState);
+end;
+
+procedure TD3ActorScript.RestoreFrom(const ARestore: ID3RestoreGame);
+begin
+  TD3SaveScriptThread.ReadThread(ARestore, FThread);
+  FState := ARestore.ReadString;
+  FIdealState := ARestore.ReadString;
 end;
 
 end.

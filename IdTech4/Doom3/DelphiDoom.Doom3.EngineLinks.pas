@@ -38,6 +38,7 @@ type
     FSession: TD3Session;
     FGame: TD3GameComposition;
     FUsercmd: ID3UsercmdGenerator;
+    FMapLoaded: TProc<TD3GameComposition>;
     function LoadedGame: TD3GameComposition;
   public
     /// <summary>The life cycle, the keys and the session (nil to detach)</summary>
@@ -46,6 +47,11 @@ type
     procedure SetUsercmd(const AUsercmd: ID3UsercmdGenerator);
     /// <summary>The game that is loaded (nil when there is none)</summary>
     procedure SetGame(const AGame: TD3GameComposition);
+    /// <summary>
+    ///   What runs after every map is loaded and its player spawned, before its first frame (the restore of a save);
+    ///   nil: nothing
+    /// </summary>
+    procedure SetMapLoaded(const AMapLoaded: TProc<TD3GameComposition>);
     { ID3CommonLifecycle }
     /// <summary><c>idCommonLocal::Shutdown</c> of the life cycle</summary>
     procedure Shutdown;
@@ -60,8 +66,9 @@ type
     /// <summary>Nothing: there is no screen</summary>
     procedure PacifierUpdate;
     /// <summary>
-    ///   In game, the binding of a key that goes down runs (<c>idKeyInput::ExecKeyBinding</c>); escape, which opens
-    ///   the menu, and every event out of game (the console takes them) do nothing: menus and console are not there
+    ///   First to the menus of the session (escape opens the main menu, an active menu takes every event); then, in
+    ///   game, the binding of a key that goes down runs (<c>idKeyInput::ExecKeyBinding</c>); every event out of game
+    ///   (the console takes them) does nothing: the console is not there
     /// </summary>
     procedure ProcessEvent(const AEvent: TD3SysEvent);
     { ID3MapLoader }
@@ -106,6 +113,11 @@ begin
   FGame := AGame;
 end;
 
+procedure TD3EngineLinks.SetMapLoaded(const AMapLoaded: TProc<TD3GameComposition>);
+begin
+  FMapLoaded := AMapLoaded;
+end;
+
 function TD3EngineLinks.LoadedGame: TD3GameComposition;
 begin
   if not Assigned(FGame) then
@@ -141,8 +153,10 @@ end;
 
 procedure TD3EngineLinks.ProcessEvent(const AEvent: TD3SysEvent);
 begin
-  // hitting escape anywhere brings up the menu (not ported); if we aren't in a game the console takes the events
-  // (there is none); in game, exec bindings for all key downs
+  // hitting escape anywhere brings up the menu, and an active menu takes every event (the menus of the session)
+  if Assigned(FSession) and FSession.ProcessEvent(AEvent) then
+    Exit;
+  // if we aren't in a game the console takes the events (there is none); in game, exec bindings for all key downs
   if Assigned(FKeys) and Assigned(FSession) and (FSession.Status = TD3SessionState.ssInGame) and
     (AEvent.EvType = SE_KEY) and (AEvent.EvValue2 = 1) and (AEvent.EvValue <> K_ESCAPE) then
     FKeys.ExecKeyBinding(AEvent.EvValue);
@@ -157,6 +171,16 @@ begin
   LoadedGame.Loader.LoadMap(AMapName);
   if Assigned(FUsercmd) then
     FUsercmd.Clear;
+  if Assigned(FMapLoaded) then
+  begin
+    try
+      FMapLoaded(FGame);
+    except
+      // the session leaves no map running: the map that cannot be restored goes
+      FGame.Loader.UnloadMap;
+      raise;
+    end;
+  end;
 end;
 
 procedure TD3EngineLinks.UnloadMap;

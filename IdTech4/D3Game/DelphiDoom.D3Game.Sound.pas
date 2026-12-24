@@ -23,13 +23,14 @@ interface
 uses
   DelphiDoom.IdLib.Math.Vec3, DelphiDoom.DoomScript.EventDef, DelphiDoom.DoomScript.EventRegistry,
   DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.ClassSystem, DelphiDoom.D3Game.Entity,
-  DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Local;
+  DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Local, DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
   ///   idSound: the entity of a <c>speaker</c>. <c>activate</c> turns it on and off; with a <c>wait</c> key it
-  ///   sounds again every <c>wait</c> seconds, more or less <c>random</c>. <c>SetSound</c>,
-  ///   <c>UpdateChangeableSpawnArgs</c>, <c>Save</c> and <c>Restore</c> are not ported.
+  ///   sounds again every <c>wait</c> seconds, more or less <c>random</c>. <c>SetSound</c> and
+  ///   <c>UpdateChangeableSpawnArgs</c> are not ported; <c>Save</c> and <c>Restore</c> hold the timer, not the sound
+  ///   that plays (the sound world is not saved).
   /// </summary>
   TD3Sound = class(TD3Entity)
   strict private
@@ -49,6 +50,10 @@ type
   public
     /// <summary>idSound::Spawn (the spawn of idEntity runs first)</summary>
     class procedure SpawnClass(const AInstance: TD3Class); static;
+    /// <summary>idSound::Save: wait, random, timerOn and playingUntilTime</summary>
+    class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
+    /// <summary>idSound::Restore</summary>
+    class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
     /// <summary>The <c>EVENT</c> lines: <c>activate</c>, <c>On</c>, <c>Off</c>, <c>&lt;timer&gt;</c></summary>
     class procedure DeclareEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents;
       const ARegistry: TDoomScriptEventRegistry); static;
@@ -117,6 +122,28 @@ end;
 class procedure TD3Sound.SpawnClass(const AInstance: TD3Class);
 begin
   TD3Sound(AInstance).SpawnSpeaker;
+end;
+
+class procedure TD3Sound.SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame);
+var
+  LSound: TD3Sound;
+begin
+  LSound := TD3Sound(AInstance);
+  ASave.WriteFloat(LSound.FWait);
+  ASave.WriteFloat(LSound.FRandom);
+  ASave.WriteBool(LSound.FTimerOn);
+  ASave.WriteInt(LSound.FPlayingUntilTime);
+end;
+
+class procedure TD3Sound.RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame);
+var
+  LSound: TD3Sound;
+begin
+  LSound := TD3Sound(AInstance);
+  LSound.FWait := ARestore.ReadFloat;
+  LSound.FRandom := ARestore.ReadFloat;
+  LSound.FTimerOn := ARestore.ReadBool;
+  LSound.FPlayingUntilTime := ARestore.ReadInt;
 end;
 
 procedure TD3Sound.SpawnSpeaker;

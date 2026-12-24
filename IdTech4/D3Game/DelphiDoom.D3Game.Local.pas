@@ -39,7 +39,8 @@ uses
   DelphiDoom.D3Game.PlayerGame.Intf, DelphiDoom.D3Game.PlayerAnimations.Intf,
   DelphiDoom.D3Game.PersistentPlayerInfo.Intf,
   DelphiDoom.D3Game.PlayerDamageCVars.Intf, DelphiDoom.D3Game.AIAlert.Intf, DelphiDoom.D3Game.AIAlert,
-  DelphiDoom.D3Game.EnemyList.Intf, DelphiDoom.D3Game.GamePush.Intf;
+  DelphiDoom.D3Game.EnemyList.Intf, DelphiDoom.D3Game.GamePush.Intf, DelphiDoom.D3Game.HudGuis.Intf,
+  DelphiDoom.D3Game.HudCVars.Intf, DelphiDoom.D3Game.SaveGame.Types, DelphiDoom.D3Game.GibTime.Intf;
 
 type
   /// <summary>The services a game needs (every one is an interface; none is owned by the game)</summary>
@@ -120,8 +121,11 @@ type
   /// </summary>
   TD3GameLocal = class(TObject, ID3EntityWorld, ID3EventCanceller, ID3EntityGame, ID3ClipEntities, // stile-ok: S05 record dei parametri
     ID3GamePortals, ID3GameDormancy, ID3DamageEffectGame, ID3PlayerGame, ID3PlayerAnimationSource,
-    ID3PersistentPlayerInfo, ID3PlayerDamageSource, ID3AIAlerts, ID3EnemyLists, ID3GamePush)
+    ID3PersistentPlayerInfo, ID3PlayerDamageSource, ID3AIAlerts, ID3EnemyLists, ID3GamePush, ID3PlayerHudSource,
+    ID3GibTime)
   strict private
+    // idGameLocal::nextGibTime
+    FNextGibTime: Integer;
     FRandom: TIdRandom;
     FStartup: Boolean;
     FServices: TD3GameServices;
@@ -172,6 +176,8 @@ type
     FRadiusDamage: ID3RadiusDamage;
     FPlayerAnimations: ID3PlayerAnimations;
     FPlayerDamageCVars: ID3PlayerDamageCVars;
+    FHudGuis: ID3HudGuis;
+    FHudCVars: ID3HudCVars;
     FAIAlert: TD3AIAlert;
     FEnemyLists: ID3EnemyLists;
     FGamePush: ID3GamePush;
@@ -287,6 +293,19 @@ type
     ///   number has no entity
     /// </summary>
     function RemoveEntity(const ANumber: Integer): Boolean;
+    { the save games (TD3GameSaveGame) }
+    /// <summary>The members of the game that idGameLocal::SaveGame writes besides the objects</summary>
+    function GetSaveState: TD3GameSaveState;
+    /// <summary>
+    ///   The members of the game that InitFromSaveGame reads back besides the objects (the random generator takes the
+    ///   seed of the save)
+    /// </summary>
+    procedure RestoreSaveState(const AState: TD3GameSaveState);
+    /// <summary>
+    ///   The active list of a save: the entities of these numbers, in this order (the entities that are not in the
+    ///   list leave it); a number with no entity is an error
+    /// </summary>
+    procedure RestoreActiveEntities(const ANumbers: TArray<Integer>);
     { ID3EntityGame }
     /// <summary>gameLocal.time</summary>
     function GetTime: Integer;
@@ -347,6 +366,10 @@ type
     function GetPlayerAnimations: ID3PlayerAnimations;
     /// <inheritdoc/>
     function GetPlayerDamageCVars: ID3PlayerDamageCVars;
+    /// <inheritdoc/>
+    function GetHudGuis: ID3HudGuis;
+    /// <inheritdoc/>
+    function GetHudCVars: ID3HudCVars;
     /// <summary>idGameLocal::AlertAI (ID3AIAlerts)</summary>
     procedure AlertAI(const AEntity: TD3Entity);
     /// <summary>idGameLocal::GetAlertEntity (ID3AIAlerts)</summary>
@@ -355,6 +378,11 @@ type
     property EnemyLists: ID3EnemyLists read FEnemyLists implements ID3EnemyLists;
     /// <summary>gameLocal.push (idPush) on the entities of the game</summary>
     property GamePush: ID3GamePush read FGamePush implements ID3GamePush;
+    { ID3GibTime }
+    /// <summary>idGameLocal::GetGibTime</summary>
+    function GetGibTime: Integer;
+    /// <summary>idGameLocal::SetGibTime</summary>
+    procedure SetGibTime(const ATime: Integer);
     { ID3DamageEffectGame }
     /// <summary>gameLocal.FindEntityDef( name, false )->dict: <c>FindEntityDefDict</c></summary>
     function FindDamageDef(const AName: AnsiString): TIdDict;
@@ -576,6 +604,13 @@ type
     property PlayerAnimations: ID3PlayerAnimations read FPlayerAnimations write FPlayerAnimations;
     /// <summary>The cvars of the damage of the player; nil (the default): the defaults kept by the player</summary>
     property PlayerDamageCVars: ID3PlayerDamageCVars read FPlayerDamageCVars write FPlayerDamageCVars;
+    /// <summary>
+    ///   The guis of the hud of the local player (uiManager); nil (the default): the player has no hud. Set before
+    ///   the player spawns; the engine owns them and they must outlive the game
+    /// </summary>
+    property HudGuis: ID3HudGuis read FHudGuis write FHudGuis;
+    /// <summary>The cvars of the hud; nil (the default): g_showHud on, the other ones 0</summary>
+    property HudCVars: ID3HudCVars read FHudCVars write FHudCVars;
   end;
 
 implementation
@@ -591,6 +626,7 @@ uses
 const
   SSpawnCountOverflow = 'idGameLocal::RegisterEntity: spawn count overflow';
   SNoFreeEntities = 'no free entities';
+  SSaveNoActiveEntity = 'idGameLocal::InitFromSaveGame: no entity %d for the active list';
   SAIClassName = 'idAI';
   SNonEntityClass = 'Attempted to spawn non-entity class ''%s''';
   SUnknownClassname = 'Unknown classname ''%s''%s.';
@@ -657,6 +693,8 @@ begin
   FRadiusDamage := nil;
   FPlayerAnimations := nil;
   FPlayerDamageCVars := nil;
+  FHudGuis := nil;
+  FHudCVars := nil;
   FDamageStats := nil;
   // the clip (not owned: it may outlive the game) must not keep an interface to a game that is gone
   if Assigned(FServices.Clip) then
@@ -860,6 +898,16 @@ end;
 function TD3GameLocal.GetPlayerDamageCVars: ID3PlayerDamageCVars;
 begin
   Result := FPlayerDamageCVars;
+end;
+
+function TD3GameLocal.GetHudGuis: ID3HudGuis;
+begin
+  Result := FHudGuis;
+end;
+
+function TD3GameLocal.GetHudCVars: ID3HudCVars;
+begin
+  Result := FHudCVars;
 end;
 
 procedure TD3GameLocal.AlertAI(const AEntity: TD3Entity);
@@ -1234,6 +1282,7 @@ begin
   FPreviousTime := 0;
   FTime := 0;
   FFrameNum := 0;
+  FNextGibTime := 0;
   FSessionCommand := '';
 
   FSpawnArgs.Clear;
@@ -1244,6 +1293,16 @@ begin
   FCinematicStopTime := 0;
   FCinematicMaxSkipTime := 0;
   FEntityHash.Clear(1024, D3_MAX_GENTITIES);
+end;
+
+function TD3GameLocal.GetGibTime: Integer;
+begin
+  Result := FNextGibTime;
+end;
+
+procedure TD3GameLocal.SetGibTime(const ATime: Integer);
+begin
+  FNextGibTime := ATime;
 end;
 
 procedure TD3GameLocal.MapClear;
@@ -1923,6 +1982,72 @@ begin
   Result := Assigned(LEntity);
   if Result then
     FObjects.Remove(LEntity);
+end;
+
+function TD3GameLocal.GetSaveState: TD3GameSaveState;
+begin
+  Result := Default(TD3GameSaveState);
+  Result.FirstFreeIndex := FFirstFreeIndex;
+  Result.NumEntities := FNumEntities;
+  Result.NumEntitiesToDeactivate := FNumEntitiesToDeactivate;
+  Result.SortPushers := FSortPushers;
+  Result.SortTeamMasters := FSortTeamMasters;
+  Result.RandomSeed := FRandom.GetSeed;
+  Result.SessionCommand := FSessionCommand;
+  Result.CinematicSkipTime := FCinematicSkipTime;
+  Result.CinematicStopTime := FCinematicStopTime;
+  Result.CinematicMaxSkipTime := FCinematicMaxSkipTime;
+  Result.InCinematic := FInCinematic;
+  Result.SkipCinematic := FSkipCinematic;
+  Result.FrameNum := FFrameNum;
+  Result.PreviousTime := FPreviousTime;
+  Result.Time := FTime;
+  Result.VacuumAreaNum := FVacuumAreaNum;
+  Result.SpawnCount := FSpawnCount;
+  Result.Camera := FCamera;
+  Result.NextGibTime := FNextGibTime;
+end;
+
+procedure TD3GameLocal.RestoreSaveState(const AState: TD3GameSaveState);
+begin
+  FFirstFreeIndex := AState.FirstFreeIndex;
+  FNumEntities := AState.NumEntities;
+  FNumEntitiesToDeactivate := AState.NumEntitiesToDeactivate;
+  FSortPushers := AState.SortPushers;
+  FSortTeamMasters := AState.SortTeamMasters;
+  FRandom.SetSeed(AState.RandomSeed);
+  FSessionCommand := AState.SessionCommand;
+  FCinematicSkipTime := AState.CinematicSkipTime;
+  FCinematicStopTime := AState.CinematicStopTime;
+  FCinematicMaxSkipTime := AState.CinematicMaxSkipTime;
+  FInCinematic := AState.InCinematic;
+  FSkipCinematic := AState.SkipCinematic;
+  FFrameNum := AState.FrameNum;
+  FPreviousTime := AState.PreviousTime;
+  FTime := AState.Time;
+  FVacuumAreaNum := AState.VacuumAreaNum;
+  FSpawnCount := AState.SpawnCount;
+  // the camera as the save has it: what SetCamera does to the player and the cinematic is in the save already
+  if Assigned(AState.Camera) and not (AState.Camera is TD3Camera) then
+    Error(SNotACamera);
+  FCamera := TD3Camera(AState.Camera);
+  FNextGibTime := AState.NextGibTime;
+end;
+
+procedure TD3GameLocal.RestoreActiveEntities(const ANumbers: TArray<Integer>);
+var
+  LEntity: TD3Entity;
+  LNumber: Integer;
+begin
+  while not FActiveEntities.IsListEmpty do
+    FActiveEntities.Next.ActiveNode.Remove;
+  for LNumber in ANumbers do
+  begin
+    LEntity := GetEntity(LNumber);
+    if not Assigned(LEntity) then
+      Error(AnsiString(Format(SSaveNoActiveEntity, [LNumber])));
+    LEntity.ActiveNode.AddToEnd(FActiveEntities);
+  end;
 end;
 
 function TD3GameLocal.FindEntityDefByIndex(const AIndex: Integer): ID3EntityDef;

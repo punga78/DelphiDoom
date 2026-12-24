@@ -8,7 +8,7 @@
 //                          PointReachableAreaNum, PathToGoal, StopMove, MoveToEnemy, MoveToAttackPosition, ClearEnemy,
 //                          EnemyDead, SetEnemyPosition, SetEnemy, GetMovePos
 //   game\ai\AI_events.cpp  idAI::Event_MoveToEnemy, Event_MoveToAttackPosition, Event_CanReachEnemy,
-//                          Event_CanReachEntity
+//                          Event_CanReachEntity, Event_GetReachableEntityPosition
 //   game\Actor.cpp         idActor::GetAASLocation
 // The AI, the actors, the PVS, the aim and the game are fakes with the members the real code uses; the wandering
 // (NewWanderDir, StepDirection) prints WANDER: the scenarios do not reach it (the Delphi twin has no fake of it).
@@ -31,6 +31,7 @@
 //   movetoenemy | movetoattack <id|0> <anim>   Event_MoveToEnemy, Event_MoveToAttackPosition
 //   canreach                               Event_CanReachEnemy
 //   canreachentity <id|0> | notactor <id>  Event_CanReachEntity of the actor (0: NULL); the actor is not an idActor
+//   reachablepos <id>                      Event_GetReachableEntityPosition of the actor (RETURNV v(3))
 //   movepos                                GetMovePos
 // GOLDEN (floats as their bits, %08X), after every action:
 //   MOVE command status toAreaNum dest(3) anim startTime speed  AI_MOVE_DONE AI_FORWARD AI_DEST_UNREACHABLE
@@ -112,9 +113,12 @@ HType idActor::Type = { 2 };
 class idThread {
 public:
 	static int returned;
+	static idVec3 returnedVector;
 	static void ReturnInt( int i ) { returned = i; }
+	static void ReturnVector( const idVec3 &v ) { returnedVector = v; }
 };
 int idThread::returned = -1;
+idVec3 idThread::returnedVector;
 
 idGameLocal gameLocal;
 void idGameLocal::Printf( const char *fmt, ... ) { char b[4096]; va_list ap; va_start( ap, fmt ); vsprintf( b, fmt, ap ); va_end( ap ); printf( "P: %s\n", esc( b ) ); }
@@ -227,6 +231,7 @@ public:
 	void Event_MoveToAttackPosition( idEntity *entity, const char *attack_anim );
 	void Event_CanReachEnemy( void );
 	void Event_CanReachEntity( idEntity *ent );
+	void Event_GetReachableEntityPosition( idEntity *ent );
 };
 
 // ------------------------------------------------------------------------------------------ the REAL code
@@ -348,6 +353,12 @@ int main( int argc, char **argv ) {
 			idThread::returned = -1;
 			g_ai.Event_CanReachEntity( id ? &g_actors[id] : NULL );
 			fprintf( g_out, "RETURN %d\n", idThread::returned );
+		}
+		else if ( c == "reachablepos" ) {
+			// the original reads the entity: a NULL one is not asked
+			idThread::returnedVector = idVec3( -1.0f, -1.0f, -1.0f );
+			g_ai.Event_GetReachableEntityPosition( &g_actors[atoi( w[1].c_str() )] );
+			fprintf( g_out, "RETURNV" ); PV( idThread::returnedVector ); fprintf( g_out, "\n" );
 		}
 		else if ( c == "notactor" ) { g_actors[atoi( w[1].c_str() )].kinds = 1; acted = false; }
 		else if ( c == "movepos" ) {

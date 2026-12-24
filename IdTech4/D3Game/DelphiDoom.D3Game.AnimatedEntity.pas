@@ -5,7 +5,7 @@
 {  Port of Doom 3 (id Software): game\Entity.h, Entity.cpp (idAnimatedEntity:  }
 {  Think, UpdateAnimation, SetModel, GetJointWorldTransform, the joint events) }
 {  and the parts of idEntity::UpdateVisuals and Present that decide who thinks.}
-{  AddDamageEffect. Save, Restore and the render model are not ported.         }
+{  AddDamageEffect, Save and Restore. The render model is not ported.          }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -29,7 +29,7 @@ uses
   DelphiDoom.Models.Anim.Intf, DelphiDoom.Models.Anim.Blend.Types, DelphiDoom.Models.Anim.Animator,
   DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Intf,
   DelphiDoom.D3Game.Animation.Intf, DelphiDoom.D3Game.DamageEffect.Intf, DelphiDoom.Collision.Types,
-  DelphiDoom.D3Game.CombatModel;
+  DelphiDoom.D3Game.CombatModel, DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
@@ -106,6 +106,16 @@ type
     ///   entity; whoever presents the entity links it (TD3CombatLinkRunner)
     /// </summary>
     function CombatModel: TD3CombatModel;
+    /// <summary>
+    ///   idAnimatedEntity::Save (T33): the name of the model definition, the bounds of the model and the animator
+    ///   (TD3AnimatorSave). The damage effects and the combat model are not saved (the presenter links it again).
+    /// </summary>
+    class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
+    /// <summary>
+    ///   idAnimatedEntity::Restore: a model of another name than the one of the spawn is set first, then the animator
+    ///   is read over it
+    /// </summary>
+    class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
   end;
 
 implementation
@@ -113,10 +123,11 @@ implementation
 uses
   System.SysUtils, DelphiDoom.MathCore.Float.Angles, DelphiDoom.MathCore.Float.Conversions,
   DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.AnimatorSink,
-  DelphiDoom.D3Game.FrameCommands;
+  DelphiDoom.D3Game.FrameCommands, DelphiDoom.D3Game.AnimatorSave;
 
 const
   SJointRange = 'Joint # %d out of range on entity ''%s''';
+  SSaveModel = 'idAnimatedEntity::Restore: model ''%s'' of ''%s'' is not found';
 
 constructor TD3AnimatedEntity.Create(const AWorld: ID3EntityWorld; const AEventCanceller: ID3EventCanceller;
   const AAnimation: ID3Animation);
@@ -428,6 +439,56 @@ begin
       if Assigned(LEntity.Game) and Assigned(LEntity.Game.GetScriptThreads) then
         LEntity.Game.GetScriptThreads.ReturnVector(LResult);
     end);
+end;
+
+class procedure TD3AnimatedEntity.SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame);
+var
+  LEntity: TD3AnimatedEntity;
+  LModelDef: IModelDef;
+begin
+  LEntity := TD3AnimatedEntity(AInstance);
+  // savefile->WriteModelDef( modelDef ) of idAnimator::Save
+  LModelDef := LEntity.FAnimator.ModelDef;
+  if Assigned(LModelDef) then
+    ASave.WriteString(LModelDef.GetName)
+  else
+    ASave.WriteString('');
+  ASave.WriteBounds(LEntity.FModelBounds);
+  TD3AnimatorSave.SaveTo(LEntity.FAnimator, ASave);
+end;
+
+class procedure TD3AnimatedEntity.RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame);
+var
+  LEntity: TD3AnimatedEntity;
+  LName: AnsiString;
+  LCurrent: AnsiString;
+  LModelDef: IModelDef;
+  LFlags: Integer;
+begin
+  LEntity := TD3AnimatedEntity(AInstance);
+  LName := ARestore.ReadString;
+  LModelDef := LEntity.FAnimator.ModelDef;
+  LCurrent := '';
+  if Assigned(LModelDef) then
+    LCurrent := LModelDef.GetName;
+  if LName <> LCurrent then
+  begin
+    // a model the game set after the spawn (the original reads the declaration by name)
+    LModelDef := nil;
+    if LName <> '' then
+    begin
+      LModelDef := LEntity.FAnimation.FindModelDef(LName);
+      if not Assigned(LModelDef) then
+        ARestore.Error(AnsiString(Format(SSaveModel, [string(LName), string(LEntity.GetName)])));
+    end;
+    // FreeData takes TH_ANIMATE away, after idEntity::Restore read the flags of the save: they are put back
+    LFlags := LEntity.ThinkFlags;
+    LEntity.FAnimator.SetModelDef(LModelDef);
+    if (LFlags and D3_TH_ANIMATE) <> 0 then
+      LEntity.BecomeActive(D3_TH_ANIMATE);
+  end;
+  LEntity.FModelBounds := ARestore.ReadBounds;
+  TD3AnimatorSave.RestoreFrom(LEntity.FAnimator, ARestore);
 end;
 
 end.

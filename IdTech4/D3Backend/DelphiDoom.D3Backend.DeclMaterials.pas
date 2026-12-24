@@ -18,6 +18,7 @@ uses
   System.Generics.Collections,
   DelphiDoom.Decl.Intf,
   DelphiDoom.D3Backend.ImageResolver.Intf,
+  DelphiDoom.D3Backend.MegaTextureLoader.Intf,
   DelphiDoom.D3Backend.Material.Intf,
   DelphiDoom.D3Backend.Materials.Intf;
 
@@ -31,13 +32,19 @@ type
   strict private
     FFinder: IDeclFinder;
     FImages: ID3BackendImageResolver;
+    FMegaTextures: ID3MegaTextureLoader;
     FMaterials: TDictionary<AnsiString, ID3BackendMaterial>;
   public
     /// <summary>
     ///   The materials of <c>AFinder</c> (EArgumentNilException if nil); <c>AImages</c> may be nil (no stage has an
-    ///   image)
+    ///   image); no stage has a mega texture
     /// </summary>
-    constructor Create(const AFinder: IDeclFinder; const AImages: ID3BackendImageResolver);
+    constructor Create(const AFinder: IDeclFinder; const AImages: ID3BackendImageResolver); overload;
+    /// <summary>
+    ///   The same with the mega textures of the megaTexture stages made by <c>AMegaTextures</c> (may be nil)
+    /// </summary>
+    constructor Create(const AFinder: IDeclFinder; const AImages: ID3BackendImageResolver;
+      const AMegaTextures: ID3MegaTextureLoader); overload;
     destructor Destroy; override;
     /// <summary>The material with that name (never nil)</summary>
     function FindMaterial(const AName: AnsiString): ID3BackendMaterial;
@@ -60,11 +67,18 @@ resourcestring
 
 constructor TD3BackendDeclMaterials.Create(const AFinder: IDeclFinder; const AImages: ID3BackendImageResolver);
 begin
+  Create(AFinder, AImages, nil);
+end;
+
+constructor TD3BackendDeclMaterials.Create(const AFinder: IDeclFinder; const AImages: ID3BackendImageResolver;
+  const AMegaTextures: ID3MegaTextureLoader);
+begin
   inherited Create;
   if not Assigned(AFinder) then
     raise EArgumentNilException.Create(SDeclMaterialsFinderNil);
   FFinder := AFinder;
   FImages := AImages;
+  FMegaTextures := AMegaTextures;
   FMaterials := TDictionary<AnsiString, ID3BackendMaterial>.Create;
 end;
 
@@ -82,7 +96,7 @@ begin
     Exit;
   if not Supports(FFinder.FindType(DECL_MATERIAL, AName, True), IDeclMaterial, LMaterial) then
     raise ED3BackendException.CreateFmt(SDeclMaterialsNotAMaterial, [string(AName)]);
-  Result := TD3BackendDeclMaterial.Create(AName, LMaterial, FImages);
+  Result := TD3BackendDeclMaterial.Create(AName, LMaterial, FImages, FMegaTextures);
   FMaterials.Add(AName, Result);
 end;
 

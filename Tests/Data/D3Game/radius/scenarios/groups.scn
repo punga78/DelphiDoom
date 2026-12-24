@@ -1,0 +1,87 @@
+# idActor::SetupDamageGroups, GetDamageForLocation, GetDamageGroup and the damage joint of SetupHead: zones from joint
+# lists, a joint in two zones (the later key wins), the case of the prefix (matched without case, stripped with it),
+# a prefix repeated in the key, an empty zone name, a scale of an unknown zone, atof of a scale with text after it,
+# ceil( int * float ) with a product that a double would round up (10 * 1.1f), locations outside the joints, an actor
+# without joints, and idActor::Damage at a location (the scale of the def first, truncated, then the zone).
+init
+world 4094
+def d10 damage 10
+def d7 damage 7
+ent 21 entity
+ent 20 actor
+takedamage 20 1
+health 20 1000
+pain 20 0 0 1 0 -
+joints 20 10
+key2 20 damage_zone legs origin Body2
+key2 20 damage_zone chest *Waist -*Neck
+key2 20 damage_zone head *Neck
+key2 20 damage_zone left_arm *Luparm
+key2 20 DAMAGE_ZONE Spare Lfoot
+key2 20 damage_zone damage_zone Rfoot
+key2 20 damage_scale head 2
+key2 20 damage_scale chest 1.1
+key2 20 damage_scale left_arm 1.25x
+key2 20 damage_scale - 0.5
+key2 20 damage_scale nobody 9
+key2 20 damage_scale Spare 3
+key2 20 damage_scale legs 0.33
+jointlist 20 0,1 origin Body2
+jointlist 20 2,3,4 *Waist -*Neck
+jointlist 20 5,6,4 *Neck
+jointlist 20 3 *Luparm
+jointlist 20 8 Lfoot
+jointlist 20 - Rfoot
+setupdamage 20
+location 20 10 0
+location 20 10 3
+location 20 10 4
+location 20 10 5
+location 20 10 7
+location 20 10 8
+location 20 10 9
+location 20 10 -1
+location 20 10 10
+location 20 7 2
+location 20 1 0
+location 20 0 5
+location 20 -3 5
+headjoint 20 6
+headjoint 20 9
+damage 20 21 21 1 0 0 d10 1 5
+state 20
+damage 20 21 21 1 0 0 d10 1 2
+state 20
+damage 20 21 21 1 0 0 d10 0.75 2
+state 20
+damage 20 21 21 1 0 0 d7 1 0
+state 20
+damage 20 21 21 1 0 0 d7 1 9
+state 20
+damage 20 21 21 1 0 0 d7 1 -1
+state 20
+ent 22 actor
+takedamage 22 1
+health 22 50
+key2 22 damage_zone head *Neck
+key2 22 damage_scale head 4
+setupdamage 22
+location 22 10 0
+headjoint 22 3
+damage 22 21 21 1 0 0 d10 1 0
+state 22
+ent 23 actor
+takedamage 23 1
+health 23 50
+joints 23 4
+key2 23 damage_zone head Neck
+key2 23 damage_zone head Head
+key2 23 damage_scale head 3
+jointlist 23 2 Neck
+jointlist 23 3 Head
+setupdamage 23
+headjoint 23 0
+damage 23 21 21 1 0 0 d10 1 2
+state 23
+damage 23 21 21 1 0 0 d10 1 3
+state 23

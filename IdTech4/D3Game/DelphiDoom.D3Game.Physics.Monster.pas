@@ -4,8 +4,9 @@
 {                                                                              }
 {  Port of Doom 3 (id Software): game\physics\Physics_Monster.cpp              }
 {  (idPhysics_Monster) and the parts of Physics_Actor.cpp and Physics_Base.cpp }
-{  it uses. Not ported: the flying and velocity moves, pushing (SaveState,     }
-{  SetPushed), Translate, Rotate and a gravity that does not point down.       }
+{  it uses, and the parts idPush asks for (SaveState, RestoreState,           }
+{  Translate, Rotate, SetPushed, the push velocity of Evaluate). Not ported:   }
+{  the flying and velocity moves and a gravity that does not point down.       }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -25,8 +26,9 @@ interface
 
 uses
   System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3,
-  DelphiDoom.Collision.Types, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Entity,
-  DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.Physics.Impact.Intf;
+  DelphiDoom.MathCore.Float.Rotation, DelphiDoom.Collision.Types, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel,
+  DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.Physics.Impact.Intf,
+  DelphiDoom.D3Game.Push.Intf, DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>monsterMoveResult_t</summary>
@@ -37,7 +39,19 @@ type
   ///   the body slides along what it hits, steps up and down stairs and falls when there is no floor under it. It
   ///   rests, and stops thinking, when there is nothing to move.
   /// </summary>
-  TD3PhysicsMonster = class(TInterfacedObject, ID3Physics, ID3ImpactPhysics, ID3GroundContacts, ID3LinearVelocity)
+  TD3PhysicsMonster = class(TInterfacedObject, ID3Physics, ID3ImpactPhysics, ID3GroundContacts, ID3LinearVelocity,
+    ID3PushBody)
+  strict private
+    type
+      /// <summary>monsterPState_t: what SaveState keeps</summary>
+      TState = record
+        AtRest: Integer;
+        OnGround: Boolean;
+        Origin: TIdVec3;
+        Velocity: TIdVec3;
+        LocalOrigin: TIdVec3;
+        PushVelocity: TIdVec3;
+      end;
   strict private
     FHost: TD3PhysicsHost;
     FGame: ID3EntityGame;
@@ -57,7 +71,11 @@ type
     FMinFloorCosine: Single;
     FMoveResult: TD3MonsterMoveResult;
     FForceDeltaMove: Boolean;
+    FMass: Single;
     FInverseMass: Single;
+    FNoImpact: Boolean;
+    FPushVelocity: TIdVec3;
+    FSaved: TState;
     FHasMaster: Boolean;
     FBlocking: TD3EntityPtr;
     FContacts: TList<TContactInfo>;
@@ -79,6 +97,7 @@ type
     procedure ClearContacts;
     procedure ActivateContactEntities;
     function IsOutsideWorld: Boolean;
+    function IsGroundContact(const AEntityNum: Integer; const ACheckId: Boolean; const AId: Integer): Boolean;
   public
     /// <summary>A body with no clip model, at rest nowhere</summary>
     constructor Create(const AHost: TD3PhysicsHost; const AGame: ID3EntityGame; const AClip: TD3Clip;
@@ -169,16 +188,66 @@ type
     procedure RemoveContactEntity(const AEntity: TObject);
     /// <summary>idPhysics_Base::HasGroundContacts</summary>
     function HasGroundContacts: Boolean;
+    /// <summary>idPhysics_Monster::EnableImpact: impulses move the body</summary>
+    procedure EnableImpact;
+    /// <summary>idPhysics_Monster::DisableImpact: impulses are ignored</summary>
+    procedure DisableImpact;
+    /// <summary>idPhysics_Monster::SetLinearVelocity: the velocity, and the body wakes up</summary>
+    procedure SetLinearVelocity(const AVelocity: TIdVec3);
+    /// <summary>idPhysics_Monster::PutToRest: Rest (no velocity, no physics think)</summary>
+    procedure PutToRest;
+    { ID3PushBody }
+    /// <summary>idPhysics_Actor::IsPushable: not bound to a master</summary>
+    function IsPushable: Boolean;
+    /// <summary>idPhysics_Actor::GetMass</summary>
+    function GetMass: Single;
+    /// <summary>idPhysics_Base::IsGroundEntity: a contact with the entity whose normal points against the gravity</summary>
+    function IsGroundEntity(const AEntityNum: Integer): Boolean;
+    /// <summary>idPhysics_Base::IsGroundClipModel: the same for one clip model of the entity</summary>
+    function IsGroundClipModel(const AEntityNum, AId: Integer): Boolean;
+    /// <summary>idPhysics_Monster::Translate: moves the body and wakes it</summary>
+    procedure Translate(const ATranslation: TIdVec3);
+    /// <summary>idPhysics_Monster::Rotate: turns the origin and the clip model and wakes the body</summary>
+    procedure Rotate(const ARotation: TIdRotation);
+    /// <summary>idPhysics_Actor::ClipTranslation</summary>
+    procedure ClipTranslation(var AResults: TCollisionTrace; const ATranslation: TIdVec3;
+      const AModel: ID3PushClipModel);
+    /// <summary>idPhysics_Actor::ClipRotation</summary>
+    procedure ClipRotation(var AResults: TCollisionTrace; const ARotation: TIdRotation;
+      const AModel: ID3PushClipModel);
+    /// <summary>idPhysics_Monster::SaveState</summary>
+    procedure SaveState;
+    /// <summary>idPhysics_Monster::RestoreState: back to the saved state, linked there, with its contacts</summary>
+    procedure RestoreState;
+    /// <summary>True: the body is an idPhysics_Actor</summary>
+    function IsActorPhysics: Boolean;
+    /// <summary>idPhysics_Monster::SetPushed: the push velocity grows by the move since SaveState</summary>
+    procedure SetPushed(const ADeltaTime: Integer);
+    /// <summary>idPhysics_Monster::GetPushedLinearVelocity</summary>
+    function GetPushedLinearVelocity: TIdVec3;
+    /// <summary>The origin relative to the master (the world origin with no master)</summary>
+    function GetLocalOrigin: TIdVec3;
+    { the save game }
+    /// <summary>
+    ///   idPhysics_Monster::Save (T33): the state (origin, velocity, local origin, on ground, at rest, push
+    ///   velocity), the saved state of idPush, the gravity, the delta, the step height, the floor cosine, the move
+    ///   result, forceDeltaMove, noImpact, the mass, the master, the blocking entity, the clip mask and the part of
+    ///   WriteClipModel that changes (contents, enabled, linked). The contacts are made again by the next step.
+    /// </summary>
+    procedure SaveTo(const ASave: ID3SaveGame);
+    /// <summary>idPhysics_Monster::Restore over the body the spawn made; the clip model is linked where it is</summary>
+    procedure RestoreFrom(const ARestore: ID3RestoreGame);
   end;
 
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.Types,
-  DelphiDoom.D3Game.Actor;
+  System.SysUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.D3Game.ClipConvert,
+  DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Actor, DelphiDoom.D3Game.PushClip;
 
 const
   SOutsideWorld = 'clip model outside world bounds for entity ''%s'' at (%s)';
+  SSaveMonster: AnsiString = 'idPhysics_Monster::Restore: the body differs from the save';
   D3_OVERCLIP: Single = 1.001;
   D3_CONTACT_EPSILON: Single = 0.25;
   D3_WORLD_EXPAND: Single = 128.0;
@@ -206,9 +275,13 @@ begin
   FGravityNormal.Zero;
   FMaxStepHeight := D3_DEFAULT_STEP_HEIGHT;
   FMinFloorCosine := D3_DEFAULT_FLOOR_COSINE;
+  FMass := D3_DEFAULT_MASS;
   FInverseMass := 1.0 / D3_DEFAULT_MASS;
+  FPushVelocity.Zero;
   FContacts := TList<TContactInfo>.Create;
   FContactEntities := TList<TD3EntityPtr>.Create;
+  // saved = current of the constructor
+  SaveState;
 end;
 
 destructor TD3PhysicsMonster.Destroy;
@@ -250,7 +323,10 @@ end;
 procedure TD3PhysicsMonster.SetMass(const AMass: Single);
 begin
   if AMass > 0 then
+  begin
+    FMass := AMass;
     FInverseMass := 1.0 / AMass;
+  end;
 end;
 
 procedure TD3PhysicsMonster.SetClipMask(const AMask: Integer);
@@ -570,6 +646,10 @@ begin
     Exit(False);
 
   ActivateContactEntities;
+
+  // move the monster velocity into the frame of a pusher
+  FVelocity := FVelocity - FPushVelocity;
+
   FClipModel.Unlink;
   CheckGround;
 
@@ -584,6 +664,10 @@ begin
 
   LinkAt(FOrigin, ModelAxis);
   EvaluateContacts;
+
+  // move the monster velocity back into the world frame
+  FVelocity := FVelocity + FPushVelocity;
+  FPushVelocity.Zero;
 
   if IsOutsideWorld then
   begin
@@ -683,6 +767,8 @@ end;
 
 procedure TD3PhysicsMonster.ApplyImpulse(const AId: Integer; const APoint, AImpulse: TIdVec3);
 begin
+  if FNoImpact then
+    Exit;
   FVelocity := FVelocity + AImpulse * FInverseMass;
   Activate;
 end;
@@ -740,7 +826,9 @@ end;
 
 procedure TD3PhysicsMonster.SetAxis(const AAxis: TIdMat3);
 begin
-  LinkAt(FOrigin, AAxis);
+  // where the clip model is, not the origin: under a master SetOrigin linked it at the local origin
+  if Assigned(FClipModel) then
+    LinkAt(TD3ClipConvert.ToId(FClipModel.Origin), AAxis);
   Activate;
 end;
 
@@ -848,6 +936,227 @@ begin
       AModel.Axis)
   else
     Result := FClip.Contents(FClipModel.Origin, FClipModel, FClipModel.Axis, -1, nil);
+end;
+
+procedure TD3PhysicsMonster.EnableImpact;
+begin
+  FNoImpact := False;
+end;
+
+procedure TD3PhysicsMonster.DisableImpact;
+begin
+  FNoImpact := True;
+end;
+
+procedure TD3PhysicsMonster.SetLinearVelocity(const AVelocity: TIdVec3);
+begin
+  FVelocity := AVelocity;
+  Activate;
+end;
+
+procedure TD3PhysicsMonster.PutToRest;
+begin
+  Rest;
+end;
+
+function TD3PhysicsMonster.IsPushable: Boolean;
+begin
+  Result := not FHasMaster;
+end;
+
+function TD3PhysicsMonster.GetMass: Single;
+begin
+  Result := FMass;
+end;
+
+function TD3PhysicsMonster.IsGroundContact(const AEntityNum: Integer; const ACheckId: Boolean;
+  const AId: Integer): Boolean;
+var
+  LContact: TContactInfo;
+begin
+  for LContact in FContacts do
+    if (LContact.EntityNum = AEntityNum) and ((not ACheckId) or (LContact.Id = AId)) and
+      (TD3ClipConvert.ToId(LContact.Normal) * -FGravityNormal > 0.0) then
+      Exit(True);
+  Result := False;
+end;
+
+function TD3PhysicsMonster.IsGroundEntity(const AEntityNum: Integer): Boolean;
+begin
+  Result := IsGroundContact(AEntityNum, False, 0);
+end;
+
+function TD3PhysicsMonster.IsGroundClipModel(const AEntityNum, AId: Integer): Boolean;
+begin
+  Result := IsGroundContact(AEntityNum, True, AId);
+end;
+
+procedure TD3PhysicsMonster.Translate(const ATranslation: TIdVec3);
+begin
+  FLocalOrigin := FLocalOrigin + ATranslation;
+  FOrigin := FOrigin + ATranslation;
+  LinkAt(FOrigin, ModelAxis);
+  Activate;
+end;
+
+procedure TD3PhysicsMonster.Rotate(const ARotation: TIdRotation);
+var
+  LRotation: TIdRotation;
+  LMasterOrigin: TIdVec3;
+  LMasterAxis: TIdMat3;
+begin
+  LRotation := ARotation;
+  FOrigin := LRotation * FOrigin;
+  if FHasMaster and Assigned(FHost.GetMasterPosition) then
+  begin
+    FHost.GetMasterPosition(LMasterOrigin, LMasterAxis);
+    FLocalOrigin := (FOrigin - LMasterOrigin) * LMasterAxis.Transpose;
+  end
+  else
+    FLocalOrigin := FOrigin;
+  LinkAt(FOrigin, ModelAxis * LRotation.ToMat3);
+  Activate;
+end;
+
+procedure TD3PhysicsMonster.ClipTranslation(var AResults: TCollisionTrace; const ATranslation: TIdVec3;
+  const AModel: ID3PushClipModel);
+begin
+  TD3PushClip.Translation(AResults, FClip, FClipModel, FClipMask, FSelf, ATranslation, AModel);
+end;
+
+procedure TD3PhysicsMonster.ClipRotation(var AResults: TCollisionTrace; const ARotation: TIdRotation;
+  const AModel: ID3PushClipModel);
+begin
+  TD3PushClip.Rotation(AResults, FClip, FClipModel, FClipMask, FSelf, ARotation, AModel);
+end;
+
+procedure TD3PhysicsMonster.SaveState;
+begin
+  FSaved.AtRest := FAtRest;
+  FSaved.OnGround := FOnGround;
+  FSaved.Origin := FOrigin;
+  FSaved.Velocity := FVelocity;
+  FSaved.LocalOrigin := FLocalOrigin;
+  FSaved.PushVelocity := FPushVelocity;
+end;
+
+procedure TD3PhysicsMonster.RestoreState;
+begin
+  FAtRest := FSaved.AtRest;
+  FOnGround := FSaved.OnGround;
+  FOrigin := FSaved.Origin;
+  FVelocity := FSaved.Velocity;
+  FLocalOrigin := FSaved.LocalOrigin;
+  FPushVelocity := FSaved.PushVelocity;
+  LinkAt(FOrigin, ModelAxis);
+  if Assigned(FClipModel) then
+    EvaluateContacts;
+end;
+
+function TD3PhysicsMonster.IsActorPhysics: Boolean;
+begin
+  Result := True;
+end;
+
+procedure TD3PhysicsMonster.SetPushed(const ADeltaTime: Integer);
+begin
+  // velocity with which the monster is pushed
+  FPushVelocity := FPushVelocity + (FOrigin - FSaved.Origin) / (ADeltaTime * D3_MS2SEC);
+end;
+
+function TD3PhysicsMonster.GetPushedLinearVelocity: TIdVec3;
+begin
+  Result := FPushVelocity;
+end;
+
+function TD3PhysicsMonster.GetLocalOrigin: TIdVec3;
+begin
+  Result := FLocalOrigin;
+end;
+
+procedure TD3PhysicsMonster.SaveTo(const ASave: ID3SaveGame);
+begin
+  ASave.WriteVec3(FOrigin);
+  ASave.WriteVec3(FVelocity);
+  ASave.WriteVec3(FLocalOrigin);
+  ASave.WriteBool(FOnGround);
+  ASave.WriteInt(FAtRest);
+  // the push velocity and the state idPush saved (idPhysics_Monster_SavePState of current and saved)
+  ASave.WriteVec3(FPushVelocity);
+  ASave.WriteVec3(FSaved.Origin);
+  ASave.WriteVec3(FSaved.Velocity);
+  ASave.WriteVec3(FSaved.LocalOrigin);
+  ASave.WriteVec3(FSaved.PushVelocity);
+  ASave.WriteBool(FSaved.OnGround);
+  ASave.WriteInt(FSaved.AtRest);
+  ASave.WriteBool(FNoImpact);
+  ASave.WriteVec3(FGravityVector);
+  ASave.WriteVec3(FGravityNormal);
+  ASave.WriteVec3(FDelta);
+  ASave.WriteFloat(FMaxStepHeight);
+  ASave.WriteFloat(FMinFloorCosine);
+  ASave.WriteInt(Ord(FMoveResult));
+  ASave.WriteBool(FForceDeltaMove);
+  ASave.WriteFloat(FInverseMass);
+  ASave.WriteBool(FHasMaster);
+  ASave.WriteInt(FBlocking.Value);
+  ASave.WriteInt(FClipMask);
+  ASave.WriteBool(Assigned(FClipModel));
+  if Assigned(FClipModel) then
+  begin
+    ASave.WriteInt(FClipModel.Contents);
+    ASave.WriteBool(FClipModel.IsEnabled);
+    ASave.WriteBool(FClipModel.IsLinked);
+  end;
+end;
+
+procedure TD3PhysicsMonster.RestoreFrom(const ARestore: ID3RestoreGame);
+var
+  LResult: Integer;
+  LLinked: Boolean;
+begin
+  FOrigin := ARestore.ReadVec3;
+  FVelocity := ARestore.ReadVec3;
+  FLocalOrigin := ARestore.ReadVec3;
+  FOnGround := ARestore.ReadBool;
+  FAtRest := ARestore.ReadInt;
+  FPushVelocity := ARestore.ReadVec3;
+  FSaved.Origin := ARestore.ReadVec3;
+  FSaved.Velocity := ARestore.ReadVec3;
+  FSaved.LocalOrigin := ARestore.ReadVec3;
+  FSaved.PushVelocity := ARestore.ReadVec3;
+  FSaved.OnGround := ARestore.ReadBool;
+  FSaved.AtRest := ARestore.ReadInt;
+  FNoImpact := ARestore.ReadBool;
+  FGravityVector := ARestore.ReadVec3;
+  FGravityNormal := ARestore.ReadVec3;
+  FDelta := ARestore.ReadVec3;
+  FMaxStepHeight := ARestore.ReadFloat;
+  FMinFloorCosine := ARestore.ReadFloat;
+  LResult := ARestore.ReadInt;
+  if (LResult < Ord(Low(TD3MonsterMoveResult))) or (LResult > Ord(High(TD3MonsterMoveResult))) then
+    ARestore.Error(SSaveMonster);
+  FMoveResult := TD3MonsterMoveResult(LResult);
+  FForceDeltaMove := ARestore.ReadBool;
+  FInverseMass := ARestore.ReadFloat;
+  FHasMaster := ARestore.ReadBool;
+  FBlocking := TD3EntityPtr.FromValue(ARestore.ReadInt);
+  FClipMask := ARestore.ReadInt;
+  if ARestore.ReadBool <> Assigned(FClipModel) then
+    ARestore.Error(SSaveMonster);
+  if not Assigned(FClipModel) then
+    Exit;
+  FClipModel.Contents := ARestore.ReadInt;
+  if ARestore.ReadBool then
+    FClipModel.Enable
+  else
+    FClipModel.Disable;
+  LLinked := ARestore.ReadBool;
+  // ReadClipModel links the model where the save had it: here where the body is now
+  if LLinked then
+    LinkClip
+  else
+    FClipModel.Unlink;
 end;
 
 end.

@@ -13,7 +13,8 @@
 {  movement of Move (TD3PlayerMovement: idPhysics_Player, AdjustSpeed,         }
 {  CrashLand), the animator and the script of the idActor part                 }
 {  (TD3PlayerAnimation, g_playerScript), Teleport and Event_ExitTeleporter,    }
-{  SavePersistantInfo and the items of RestoreInventory. No powerups or HUD.   }
+{  SavePersistantInfo, the items of RestoreInventory, the calls of the hud     }
+{  (TD3PlayerHud), Save and Restore of the parts ported. No powerups.          }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -39,7 +40,8 @@ uses
   DelphiDoom.D3Host.Input.Types, DelphiDoom.D3Game.PlayerView.Types, DelphiDoom.D3Game.PlayerView,
   DelphiDoom.D3Game.PlayerAnimation.Intf, DelphiDoom.D3Game.PlayerAnimation.Types, DelphiDoom.D3Game.GravityCVar.Intf,
   DelphiDoom.D3Game.StaminaCVar.Intf, DelphiDoom.D3Game.PlayerMovement, DelphiDoom.D3Game.PlayerDamage,
-  DelphiDoom.D3Game.CombatModel;
+  DelphiDoom.D3Game.CombatModel, DelphiDoom.D3Game.PlayerHud, DelphiDoom.D3Game.PlayerHud.Types,
+  DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
@@ -71,7 +73,6 @@ type
     FOldFlags: Integer;
     FUsercmdFlagsSet: Boolean;
     FAnimation: ID3PlayerAnimation;
-    FLastDamageTime: Integer;
     FTeleportEntity: TD3EntityPtr;
     FTeleportKiller: Integer;
     FDamage: TD3PlayerDamage;
@@ -79,6 +80,8 @@ type
     FDamageAttacker: TD3Entity;
     FCombatModel: TD3CombatModel;
     FLastSavingThrowTime: Integer;
+    FStaminaCVar: ID3StaminaCVar;
+    FHud: TD3PlayerHud;
     procedure SpawnAnimation;
     procedure RestorePersistantItems;
     procedure UpdateAnimation;
@@ -105,6 +108,12 @@ type
     function DamageParty(const AEntity: TD3Entity): TD3PlayerDamageParty;
     procedure SetupDamage;
     function LastDamageTime: Integer;
+    procedure SpawnHud;
+    function HudStats: TD3HudPlayerStats;
+    function HudWeapon: TD3HudWeaponInfo;
+    function HudSlots: TD3HudWeaponSlots;
+    procedure UpdateHudLocation;
+    procedure AmmoPickup(const AStatName, AValue: AnsiString);
   protected
     /// <summary>
     ///   idPlayer::GetPhysicsToVisualTransform: the model looks where the player looks (viewAxis, offsetModel)
@@ -123,6 +132,20 @@ type
     ///   key is missing
     /// </summary>
     class procedure SpawnClass(const AInstance: TD3Class); static;
+    /// <summary>
+    ///   idPlayer::Save (the parts ported): the flags and the limits, the usercmds, the angles of the spawn and the
+    ///   view axis, the items, the teleport, then the inventory, the journal, the view, the movement with
+    ///   idPhysics_Player, the weapons and the damage. The view of the last frame (renderView), the combat model and
+    ///   the attacker of a damage under way are not written: the next think makes them again.
+    /// </summary>
+    class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
+    /// <summary>
+    ///   The restore of <c>SaveClass</c> into the player spawned again on the map populated again (idPlayer::Restore
+    ///   reads into a player made by the restore)
+    /// </summary>
+    class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
+    /// <summary>The animator and the script of the player (<c>g_playerScript 1</c>) are not saved yet</summary>
+    function UnsavedState: AnsiString; override;
     /// <summary>
     ///   idPlayer::Think (reduced): the physics, then <c>TouchTriggers</c> for a player that is alive and is not a
     ///   spectator
@@ -201,7 +224,13 @@ type
     ///   idPlayer::GiveItem( idItem ): gives each attribute of an item (its <c>inv_</c> keys without the prefix).
     ///   True if at least one was taken.
     /// </summary>
-    function GiveItem(const AAttributes: TIdDict): Boolean;
+    function GiveItem(const AAttributes: TIdDict): Boolean; overload;
+    /// <summary>
+    ///   idPlayer::GiveItem( idItem ) with the spawn args of the item (may be nil): the hud updates its weapons for
+    ///   an item with an <c>inv_weapon</c> key and shows the <c>inv_name</c> and <c>inv_icon</c> of the item when the
+    ///   attributes taken queued no pickup name
+    /// </summary>
+    function GiveItem(const AAttributes, AItemArgs: TIdDict): Boolean; overload;
     /// <summary>
     ///   idPlayer::Give with idInventory::Give: <c>health</c>, <c>stamina</c>, <c>heartRate</c> (accepted, no state)
     ///   and <c>armor</c>; the <c>ammo_</c>, <c>inclip_</c> and <c>weapon</c> stats go to the inventory. A dead player
@@ -222,6 +251,26 @@ type
     procedure ShowTip(const ATitle, AText: AnsiString; const AAutoHide: Boolean);
     /// <summary>idPlayer::HideTip</summary>
     procedure HideTip;
+    /// <summary>idPlayer::GiveObjective: the objective in the journal, newObjective on the hud</summary>
+    procedure GiveObjective(const ATitle, AText, AScreenshot: AnsiString);
+    /// <summary>idPlayer::CompleteObjective: the objective leaves the journal, newObjectiveComplete on the hud</summary>
+    procedure CompleteObjective(const ATitle: AnsiString);
+    /// <summary>idPlayer::HideObjective</summary>
+    procedure HideObjective;
+    /// <summary>
+    ///   idPlayer::GiveVideo: the video in the journal, videoPickup on the hud with the pickup of the item (may be
+    ///   nil); nothing for an empty name
+    /// </summary>
+    procedure GiveVideo(const AVideoName: AnsiString; const AItemArgs: TIdDict);
+    /// <summary>idPlayer::GiveEmail: the email in the journal, emailPickup on the hud; nothing without a name</summary>
+    procedure GiveEmail(const AEmailName: AnsiString);
+    /// <summary>
+    ///   idGameLocal::Draw of the player: idPlayerView::SingleView and idPlayer::DrawHUD (the hud of the view; there
+    ///   is no scene); nothing without a hud
+    /// </summary>
+    procedure DrawHud;
+    /// <summary>The hud of the local player; nil without one (a game with no guis, another player)</summary>
+    property Hud: TD3PlayerHud read FHud;
     /// <summary>The <c>EVENT</c> lines ported: <c>hideTip</c></summary>
     class procedure DeclareEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents); static;
     /// <summary>inventory.armor</summary>
@@ -267,7 +316,7 @@ uses
   DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.PlayerMoveRules, DelphiDoom.D3Game.PlayerLanding,
   DelphiDoom.Collision.Types, DelphiDoom.D3Game.Physics.Player, DelphiDoom.D3Game.EntityFloor,
   DelphiDoom.D3Game.KillBox, DelphiDoom.D3Game.PlayerDamageCVars.Intf, DelphiDoom.D3Game.PlayerAnimationStates.Intf,
-  DelphiDoom.D3Game.PlayerPhysics.Types;
+  DelphiDoom.D3Game.PlayerPhysics.Types, DelphiDoom.D3Game.HudGuis.Intf;
 
 const
   D3_MAX_STAMINA = 100;
@@ -285,11 +334,22 @@ const
   SItemKey = 'item_%d inv_name';
   SHealthKey: AnsiString = 'health';
   SCurrentWeaponKey: AnsiString = 'current_weapon';
+  // idLocationEntity::GetLocation
+  SLocationKey: AnsiString = 'location';
+  // BASE_HEARTRATE of Player.h
+  D3_BASE_HEARTRATE = 70;
+  // the default of pm_stamina (SysCvar.cpp)
+  D3_DEFAULT_STAMINA = 24;
   D3_TIP_SECONDS = 5.0;
   // idRandom::MAX_RAND + 1: RandomInt( max ) is RandomInt() % max, so this is RandomInt()
   D3_RANDOM_RANGE = 32768;
 
   SUnknownStat = 'Unknown stat ''%s'' added to player''s inventory' + #10;
+  SSaveItems = 'idPlayer::Restore: invalid number of items (%d)';
+  SSaveDamage: AnsiString = 'idPlayer::Restore: the damage of the player is not the one of the save';
+  SUnsavedAnimation: AnsiString = 'the animator and the script of the player (g_playerScript 1)';
+  // more items than this is a damaged save
+  D3_MAX_SAVED_ITEMS = 65536;
   SAutoSwitch = 'ui_autoSwitch';
   SDied = 'died';
 
@@ -310,6 +370,7 @@ begin
     end);
   FViewAxis := TIdMat3.Identity;
   FMovement := TD3PlayerMovement.Create(Self, AGravity, AStamina);
+  FStaminaCVar := AStamina;
   // the original sets the spawn angles at the first think after idPlayer::SpawnToPoint; a player that was not placed
   // keeps its angles
   FSpawnAnglesSet := True;
@@ -332,6 +393,7 @@ begin
   FreeAndNil(FCombatModel);
   // ~idActor: the threads of the animation states and of the script
   FAnimation := nil;
+  FreeAndNil(FHud);
   FJournal.Free;
   FInventory.Free;
   FItemNames.Free;
@@ -362,12 +424,106 @@ begin
   LPlayer.BecomeActive(D3_TH_THINK);
   // allow thinking during cinematics
   LPlayer.MakeCinematic;
+  // the hud and the cursor of the local player, before the weapon (idPlayer::Spawn)
+  LPlayer.SpawnHud;
   // the weapon entity (none if the game has no class idWeapon)
   LPlayer.FWeapons.SetupWeaponEntity;
   // the idActor part of idPlayer: the animator, the anim states and the script object
   LPlayer.SpawnAnimation;
   // the damage, with the skill block at the end of idPlayer::Spawn
   LPlayer.SetupDamage;
+end;
+
+class procedure TD3Player.SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame);
+var
+  LPlayer: TD3Player;
+  LIndex: Integer;
+begin
+  LPlayer := TD3Player(AInstance);
+  ASave.WriteBool(LPlayer.FSpectating);
+  ASave.WriteInt(LPlayer.FMaxHealth);
+  ASave.WriteInt(LPlayer.FArmor);
+  ASave.WriteInt(LPlayer.FMaxArmor);
+  ASave.WriteUsercmd(LPlayer.FUsercmd);
+  ASave.WriteUsercmd(LPlayer.FNextUsercmd);
+  ASave.WriteInt(LPlayer.FOldButtons);
+  ASave.WriteInt(LPlayer.FOldFlags);
+  ASave.WriteBool(LPlayer.FUsercmdFlagsSet);
+  ASave.WriteAngles(LPlayer.FSpawnAngles);
+  ASave.WriteBool(LPlayer.FSpawnAnglesSet);
+  ASave.WriteMat3(LPlayer.FViewAxis);
+  ASave.WriteInt(LPlayer.FItemNames.Count);
+  for LIndex := 0 to LPlayer.FItemNames.Count - 1 do
+    ASave.WriteString(AnsiString(LPlayer.FItemNames[LIndex]));
+  ASave.WriteInt(LPlayer.FTeleportEntity.Value);
+  ASave.WriteInt(LPlayer.FTeleportKiller);
+  ASave.WriteInt(LPlayer.FLastSavingThrowTime);
+  LPlayer.FInventory.SaveTo(ASave);
+  LPlayer.FJournal.SaveTo(ASave);
+  LPlayer.FView.SaveTo(ASave);
+  LPlayer.FMovement.SaveTo(ASave);
+  LPlayer.FWeapons.SaveTo(ASave);
+  ASave.WriteBool(Assigned(LPlayer.FDamage));
+  if Assigned(LPlayer.FDamage) then
+    LPlayer.FDamage.SaveTo(ASave);
+end;
+
+class procedure TD3Player.RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame);
+var
+  LPlayer: TD3Player;
+  LIndex: Integer;
+  LCount: Integer;
+  LValue: Integer;
+  LNumber: Integer;
+  LTarget: TD3Entity;
+begin
+  LPlayer := TD3Player(AInstance);
+  LPlayer.FSpectating := ARestore.ReadBool;
+  LPlayer.FMaxHealth := ARestore.ReadInt;
+  LPlayer.FArmor := ARestore.ReadInt;
+  LPlayer.FMaxArmor := ARestore.ReadInt;
+  LPlayer.FUsercmd := ARestore.ReadUsercmd;
+  LPlayer.FNextUsercmd := ARestore.ReadUsercmd;
+  LPlayer.FOldButtons := ARestore.ReadInt;
+  LPlayer.FOldFlags := ARestore.ReadInt;
+  LPlayer.FUsercmdFlagsSet := ARestore.ReadBool;
+  LPlayer.FSpawnAngles := ARestore.ReadAngles;
+  LPlayer.FSpawnAnglesSet := ARestore.ReadBool;
+  LPlayer.FViewAxis := ARestore.ReadMat3;
+  LCount := ARestore.ReadInt;
+  if (LCount < 0) or (LCount > D3_MAX_SAVED_ITEMS) then
+    ARestore.Error(AnsiString(Format(SSaveItems, [LCount])));
+  LPlayer.FItemNames.Clear;
+  for LIndex := 1 to LCount do
+    LPlayer.FItemNames.Add(string(ARestore.ReadString));
+  // spawnId shl GENTITYNUM_BITS or number: an entity that is gone (another spawn id) is no entity
+  LValue := ARestore.ReadInt;
+  LNumber := LValue and (D3_MAX_GENTITIES - 1);
+  LTarget := nil;
+  if (LValue <> 0) and Assigned(LPlayer.Game) and
+    (LPlayer.Game.GetSpawnId(LNumber) = (LValue shr D3_GENTITYNUM_BITS)) then
+    LTarget := LPlayer.Game.GetEntityByNumber(LNumber);
+  LPlayer.FTeleportEntity := TD3EntityPtr.Make(LPlayer.Game, LTarget);
+  LPlayer.FTeleportKiller := ARestore.ReadInt;
+  LPlayer.FLastSavingThrowTime := ARestore.ReadInt;
+  LPlayer.FInventory.RestoreFrom(ARestore);
+  LPlayer.FJournal.RestoreFrom(ARestore);
+  LPlayer.FView.RestoreFrom(ARestore);
+  LPlayer.FMovement.RestoreFrom(ARestore);
+  LPlayer.FWeapons.RestoreFrom(ARestore);
+  if ARestore.ReadBool <> Assigned(LPlayer.FDamage) then
+    ARestore.Error(SSaveDamage);
+  if Assigned(LPlayer.FDamage) then
+    LPlayer.FDamage.RestoreFrom(ARestore);
+  // the model looks where the player looks
+  LPlayer.UpdateModelTransform;
+end;
+
+function TD3Player.UnsavedState: AnsiString;
+begin
+  Result := '';
+  if Assigned(FAnimation) then
+    Result := SUnsavedAnimation;
 end;
 
 procedure TD3Player.SpawnAnimation;
@@ -717,6 +873,7 @@ begin
     if not FSpectating and not Game.IsInCinematic then
       FDamage.Dead := Health <= 0;
   end;
+  UpdateHudLocation;
   if Assigned(FAnimation) and Assigned(Game) then
   begin
     UpdateAnimation;
@@ -730,6 +887,9 @@ begin
   CalculateRenderView;
   if (not FSpectating) and (Health > 0) then
     UpdateWeapon;
+  // the air (UpdateAir) is not ported
+  if Assigned(FHud) and Assigned(Game) then
+    FHud.UpdateHud(Game.GetTime, FWeapons.ProjectilesFired, 0);
 end;
 
 procedure TD3Player.Damage(const AInflictor, AAttacker: TD3Entity; const ADir: TIdVec3;
@@ -1136,6 +1296,8 @@ procedure TD3Player.SpawnToPoint(const AOrigin: TIdVec3; const AAngles: TIdAngle
 begin
   // idPlayer::Init: the weapons of the inventory and the ideal one; then the end of idPlayer::Spawn
   FWeapons.InitWeapons;
+  if Assigned(FHud) then
+    FHud.ClearAim;
   // the physics of Init and SpawnToPoint: gravity, axis, no velocity, the stamina at its maximum
   FMovement.PrepareSpawn;
   SetOrigin(AOrigin);
@@ -1149,7 +1311,11 @@ begin
   FViewAxis := TIdRotationConversions.AnglesToMat(TIdAngles.Create(0, AAngles.Yaw, 0));
   // don't allow full run speed for a bit
   FMovement.FinishSpawn;
+  if Assigned(FHud) then
+    FHud.SpawnPickup;
   FWeapons.ApplyWorldRules;
+  if Assigned(FHud) and Assigned(Game) then
+    FHud.SpawnWeapons(HudSlots, Game.GetTime);
 end;
 
 procedure TD3Player.Teleport(const AOrigin: TIdVec3; const AAngles: TIdAngles; const ADestination: TD3Entity);
@@ -1280,13 +1446,150 @@ procedure TD3Player.ShowTip(const ATitle, AText: AnsiString; const AAutoHide: Bo
 begin
   if not FJournal.ShowTip(ATitle, AText) then
     Exit;
+  if Assigned(FHud) then
+    FHud.ShowTip(ATitle, AText);
   if AAutoHide and Assigned(Game) then
     PostEventSec(Game.GetEvents.HideTip, D3_TIP_SECONDS);
 end;
 
 procedure TD3Player.HideTip;
 begin
+  if Assigned(FHud) then
+    FHud.HideTip;
   FJournal.HideTip;
+end;
+
+procedure TD3Player.GiveObjective(const ATitle, AText, AScreenshot: AnsiString);
+begin
+  FJournal.GiveObjective(ATitle, AText, AScreenshot);
+  if Assigned(FHud) then
+    FHud.GiveObjective;
+end;
+
+procedure TD3Player.CompleteObjective(const ATitle: AnsiString);
+begin
+  FJournal.CompleteObjective(ATitle);
+  if Assigned(FHud) then
+    FHud.CompleteObjective;
+end;
+
+procedure TD3Player.HideObjective;
+begin
+  if Assigned(FHud) then
+    FHud.HideObjective;
+  FJournal.HideObjective;
+end;
+
+procedure TD3Player.GiveVideo(const AVideoName: AnsiString; const AItemArgs: TIdDict);
+begin
+  if AVideoName = '' then
+    Exit;
+  FJournal.GiveVideo(AVideoName);
+  if Assigned(FHud) then
+    FHud.GiveVideo(AItemArgs);
+end;
+
+procedure TD3Player.GiveEmail(const AEmailName: AnsiString);
+begin
+  if AEmailName = '' then
+    Exit;
+  FJournal.GiveEmail(AEmailName);
+  if Assigned(FHud) then
+    FHud.GiveEmail;
+end;
+
+procedure TD3Player.SpawnHud;
+var
+  LSource: ID3PlayerHudSource;
+  LGuis: ID3HudGuis;
+begin
+  // only the local player needs guis (single player: the client 0)
+  if (EntityNumber <> 0) or not Supports(Game, ID3PlayerHudSource, LSource) then
+    Exit;
+  LGuis := LSource.GetHudGuis;
+  if not Assigned(LGuis) then
+    Exit;
+  FHud := TD3PlayerHud.Create(LGuis, LSource.GetHudCVars);
+  FHud.Load(SpawnArgs, Game.GetTime);
+end;
+
+function TD3Player.HudStats: TD3HudPlayerStats;
+begin
+  Result.Health := Health;
+  Result.Armor := FArmor;
+  // the heart rate (SetCurrentHeartRate) is not ported: idPlayer::Init gives BASE_HEARTRATE
+  Result.HeartRate := D3_BASE_HEARTRATE;
+  Result.Stamina := GetStamina;
+  if Assigned(FStaminaCVar) then
+    Result.MaxStamina := FStaminaCVar.GetStamina
+  else
+    Result.MaxStamina := D3_DEFAULT_STAMINA;
+end;
+
+function TD3Player.HudWeapon: TD3HudWeaponInfo;
+var
+  LWeapon: ID3PlayerWeapon;
+begin
+  Result := Default(TD3HudWeaponInfo);
+  LWeapon := FWeapons.GetWeapon;
+  if not Assigned(LWeapon) then
+    Exit;
+  Result.Present := True;
+  Result.AmmoInClip := LWeapon.AmmoInClip;
+  Result.AmmoAvailable := LWeapon.AmmoAvailable;
+  Result.ClipSize := LWeapon.ClipSize;
+  Result.LowAmmo := LWeapon.LowAmmo;
+  Result.Ready := LWeapon.IsReady;
+  Result.Icon := LWeapon.Icon;
+  Result.ShowCrosshair := LWeapon.ShowCrosshair;
+end;
+
+function TD3Player.HudSlots: TD3HudWeaponSlots;
+begin
+  Result.SpawnArgs := SpawnArgs;
+  Result.Weapons := FInventory.Weapons;
+  Result.IdealWeapon := FWeapons.IdealWeapon;
+end;
+
+procedure TD3Player.UpdateHudLocation;
+var
+  LGame: ID3PlayerGame;
+  LLocation: TD3Entity;
+begin
+  // idPlayer::UpdateLocation: the location entity of the area of the eye
+  if not Assigned(FHud) or not Supports(Game, ID3PlayerGame, LGame) then
+    Exit;
+  LLocation := LGame.LocationForPoint(FView.Bob.EyePosition(Motion));
+  if Assigned(LLocation) then
+    // idLocationEntity::GetLocation
+    FHud.UpdateLocation(True, LLocation.SpawnArgs.GetString(SLocationKey))
+  else
+    FHud.UpdateLocation(False, '');
+end;
+
+procedure TD3Player.DrawHud;
+var
+  LView: TD3HudView;
+begin
+  if not Assigned(FHud) or not Assigned(Game) then
+    Exit;
+  LView.Camera := Assigned(Game.GetCamera);
+  LView.Spectating := FSpectating;
+  FHud.Draw(LView, HudStats, HudWeapon, HudSlots, Game.GetTime);
+end;
+
+procedure TD3Player.AmmoPickup(const AStatName, AValue: AnsiString);
+var
+  LName: AnsiString;
+begin
+  // idInventory::Give: an amount that is not zero pulses and queues the pickup name of the ammo (the original reads
+  // ammo_names also without a hud: here only the hud needs it)
+  if not Assigned(FHud) or (TIdCNumbers.Atoi(AValue) = 0) then
+    Exit;
+  FHud.AmmoPulse;
+  LName := FInventory.AmmoPickupName(FInventory.AmmoIndex(AStatName));
+  if LName <> '' then
+    FHud.AddPickupName(LName, '');
 end;
 
 procedure TD3Player.GiveInventoryItem(const AName: AnsiString);
@@ -1302,18 +1605,38 @@ begin
   // FindInventoryItem never matches an item with no name
   if LName <> '' then
     GiveInventoryItem(LName);
+  if Assigned(FHud) then
+    FHud.GiveInventoryItem(LName, AItemArgs.GetString('inv_icon'));
   Result := True;
 end;
 
 function TD3Player.GiveItem(const AAttributes: TIdDict): Boolean;
+begin
+  Result := GiveItem(AAttributes, nil);
+end;
+
+function TD3Player.GiveItem(const AAttributes, AItemArgs: TIdDict): Boolean;
 var
   LKeyValue: TIdKeyValue;
   LIndex: Integer;
+  LPickups: Integer;
 begin
   Result := False;
+  LPickups := 0;
+  if Assigned(FHud) then
+    LPickups := FHud.PickupCount;
   for LIndex := 0 to AAttributes.GetNumKeyVals - 1 do
     if AAttributes.TryGetKeyVal(LIndex, LKeyValue) and Give(LKeyValue.Key, LKeyValue.Value) then
       Result := True;
+  if not Assigned(FHud) or not Assigned(AItemArgs) then
+    Exit;
+  // We need to update the weapon hud manually, but not the armor/ammo/health because they are updated every frame no
+  // matter what
+  if AItemArgs.MatchPrefix('inv_weapon') >= 0 then
+    FHud.ItemWeaponPulse(HudSlots);
+  // display the pickup feedback on the hud
+  if Result and (LPickups = FHud.PickupCount) then
+    FHud.AddPickupName(AItemArgs.GetString('inv_name'), AItemArgs.GetString('inv_icon'));
 end;
 
 function TD3Player.GiveHealth(const AValue: AnsiString): Boolean;
@@ -1330,6 +1653,8 @@ begin
     if LHealth > FMaxHealth then
       LHealth := FMaxHealth;
     ChangeHealth(LHealth);
+    if Assigned(FHud) then
+      FHud.HealthPulse;
   end;
   Result := True;
 end;
@@ -1358,6 +1683,8 @@ begin
     FArmor := FArmor + LAmount;
     if FArmor > FMaxArmor then
       FArmor := FMaxArmor;
+    if Assigned(FHud) then
+      FHud.ArmorPulse;
   end;
   Result := True;
 end;
@@ -1393,7 +1720,12 @@ begin
   if TIdStrings.Icmp(AStatName, 'armor') = 0 then
     Exit(GiveArmor(AValue));
   if TIdStrings.Icmpn(AStatName, 'ammo_', 5) = 0 then
-    Exit(FInventory.GiveAmmo(AStatName, AValue));
+  begin
+    Result := FInventory.GiveAmmo(AStatName, AValue);
+    if Result then
+      AmmoPickup(AStatName, AValue);
+    Exit;
+  end;
   // the prefix is case sensitive here (idStr::FindText)
   if Pos(AnsiString('inclip_'), AStatName) = 1 then
   begin
@@ -1404,11 +1736,17 @@ begin
   begin
     // idInventory::Give with &idealWeapon: a weapon taken becomes the ideal one if ui_autoSwitch of the user info
     // is on
-    if not AutoSwitch then
-      Exit(FInventory.GiveWeapons(AValue));
-    LIdealWeapon := FWeapons.IdealWeapon;
-    Result := FInventory.GiveWeapons(AValue, LIdealWeapon);
-    FWeapons.IdealWeapon := LIdealWeapon;
+    if AutoSwitch then
+    begin
+      LIdealWeapon := FWeapons.IdealWeapon;
+      Result := FInventory.GiveWeapons(AValue, LIdealWeapon);
+      FWeapons.IdealWeapon := LIdealWeapon;
+    end
+    else
+      Result := FInventory.GiveWeapons(AValue);
+    // the newWeapon of the hud and weaponPulse, for the first weapon of the list that was taken
+    if Assigned(FHud) and Assigned(Game) and (FInventory.FirstNewWeapon >= 0) then
+      FHud.WeaponTaken(FInventory.FirstNewWeapon, Game.GetTime);
     Exit;
   end;
 

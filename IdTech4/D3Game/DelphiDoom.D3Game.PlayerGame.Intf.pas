@@ -13,13 +13,14 @@ unit DelphiDoom.D3Game.PlayerGame.Intf;
 interface
 
 uses
-  DelphiDoom.D3Render.World.Intf;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.D3Render.World.Intf, DelphiDoom.D3Game.Entity;
 
 type
   /// <summary>
   ///   What idPlayer and its weapon read of gameLocal beyond ID3EntityGame: the number of the frame, the skill, the
-  ///   user info and the render world. A game that does not support it (the fakes of the tests) leaves the player at
-  ///   frame 0, skill 1, with the defaults of the user info and without render lights.
+  ///   user info, the render world and the location entities. A game that does not support it (the fakes of the
+  ///   tests) leaves the player at frame 0, skill 1, with the defaults of the user info, without render lights and
+  ///   without locations.
   /// </summary>
   ID3PlayerGame = interface
     ['{A5D03E6B-1F7C-4E92-8B34-C9E26F0A57D1}']
@@ -34,6 +35,8 @@ type
     function GetUserInfoBool(const AClientNum: Integer; const AKey: AnsiString; const ADefault: Boolean): Boolean;
     /// <summary>gameRenderWorld; nil without one</summary>
     function GetRenderWorld: ID3RenderWorld;
+    /// <summary>idGameLocal::LocationForPoint: the location entity of the area of the point, nil if none</summary>
+    function LocationForPoint(const APoint: TIdVec3): TD3Entity;
   end;
 
 implementation

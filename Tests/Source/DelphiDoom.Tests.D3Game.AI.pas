@@ -58,9 +58,11 @@ type
     [Test]
     procedure DovrebbeRicordareLAttivazione;
     [Test]
-    procedure NonDovrebbeGiocareLeCinematiche;
+    procedure DovrebbeMostrarsiEAvvisareSenzaLaChiaveDellaCinematica;
     [Test]
     procedure NonDovrebbeEssereToltaDaUnaCinematica;
+    [Test]
+    procedure DovrebbeGirareDellImbardataDataDaUnaSpintaEAzzerarla;
   end;
 
 implementation
@@ -68,6 +70,7 @@ implementation
 uses
   DelphiDoom.Decl.Factory, DelphiDoom.Decl.Source.Memory, DelphiDoom.DoomScript.Types,
   DelphiDoom.DoomScript.ScriptObject, DelphiDoom.Collision.Types, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Types,
+  DelphiDoom.MathCore.Float.Angles, DelphiDoom.D3Game.Push.Intf, DelphiDoom.D3Game.PushWorld,
   DelphiDoom.Tests.D3Game.MapRig, DelphiDoom.Tests.D3Game.SyntheticData;
 
 const
@@ -323,12 +326,14 @@ begin
   Assert.IsTrue(AI('ai1').Activated);
 end;
 
-procedure TTestD3GameAI.NonDovrebbeGiocareLeCinematiche;
+procedure TTestD3GameAI.DovrebbeMostrarsiEAvvisareSenzaLaChiaveDellaCinematica;
 begin
+  // idAI::PlayCinematic shows the AI before it looks for the key of the animation
   Activate('ai3');
-  Assert.IsFalse(AI('ai3').Activated);
-  Assert.IsTrue(AI('ai3').IsHidden);
-  Assert.IsTrue(FLog.Entries.Text.Contains('cinematics (''num_cinematics'') are not ported'), FLog.Entries.Text);
+  Assert.IsFalse(AI('ai3').Activated, 'una IA delle cinematiche non e'' attivata');
+  Assert.IsFalse(AI('ai3').IsHidden);
+  Assert.AreEqual(1, AI('ai3').CurrentCinematic);
+  Assert.IsTrue(FLog.Entries.Text.Contains('missing ''anim1'' key on ai3'), FLog.Entries.Text);
 end;
 
 procedure TTestD3GameAI.NonDovrebbeEssereToltaDaUnaCinematica;
@@ -337,6 +342,29 @@ begin
   FComposition.Runner.RunFrame(4);
   Assert.IsNull(FComposition.Game.FindEntity('crate1'), 'cinematic_remove toglie le altre entita''');
   Assert.IsNotNull(FComposition.Game.FindEntity('ai5'), 'una idAI senza nemico resta');
+end;
+
+procedure TTestD3GameAI.DovrebbeGirareDellImbardataDataDaUnaSpintaEAzzerarla;
+const
+  PUSHED_YAW = 30.0;
+var
+  LThing: TD3AI;
+  LWorld: ID3PushWorld;
+  LYaw, LIdeal: Single;
+begin
+  // idPush gives the turn of a rotating pusher with SetDeltaViewAngles; idAI::Think (AI.cpp) adds its yaw to
+  // current_yaw and ideal_yaw, rebuilds viewAxis and clears it
+  LThing := AI('ai1');
+  LYaw := LThing.Turning.CurrentYaw;
+  LIdeal := LThing.Turning.IdealYaw;
+  LWorld := TD3GamePushWorld.Create(FComposition.Game, FComposition.Game);
+  LWorld.SetDeltaViewAngles(LThing, TIdAngles.Create(0, PUSHED_YAW, 0));
+  Assert.AreEqual(Double(PUSHED_YAW), Double(LWorld.GetDeltaViewAngles(LThing).Yaw), 0.0001, 'kept by the actor');
+  FComposition.Runner.RunFrame(4);
+  Assert.AreEqual(Double(LYaw + PUSHED_YAW), Double(LThing.Turning.CurrentYaw), 0.001, 'current_yaw');
+  Assert.AreEqual(Double(LIdeal + PUSHED_YAW), Double(LThing.Turning.IdealYaw), 0.001, 'ideal_yaw');
+  Assert.AreEqual(Double(LYaw + PUSHED_YAW), Double(LThing.ViewAxis.Rows[0].ToYaw), 0.001, 'viewAxis');
+  Assert.AreEqual(0.0, Double(LWorld.GetDeltaViewAngles(LThing).Yaw), 0.0, 'cleared by the think');
 end;
 
 end.

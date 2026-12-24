@@ -29,7 +29,7 @@ interface
 
 uses
   DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Geometry.Bounds,
-  DelphiDoom.D3Game.Missile.Intf;
+  DelphiDoom.D3Game.Missile.Intf, DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
@@ -159,6 +159,15 @@ type
     property LastAttackTime: Integer read FLastAttackTime write FLastAttackTime;
     /// <summary>The projectiles this AI has launched (a count of the port, for the summary of -headless)</summary>
     property Launched: Integer read FLaunched;
+    /// <summary>
+    ///   The part of idAI::Save of the missiles (T33): the attack, the time of the last attack, the last check of a
+    ///   hit and its result, the height to distance ratio and the count of the launched projectiles. The projectile
+    ///   def, its bounds, speed and gravity are those of the spawn; a projectile made and not launched yet is an
+    ///   entity born after the map and makes the save an error.
+    /// </summary>
+    procedure SaveTo(const ASave: ID3SaveGame);
+    /// <summary>The same part of idAI::Restore</summary>
+    procedure RestoreFrom(const ARestore: ID3RestoreGame);
   end;
 
 implementation
@@ -167,9 +176,10 @@ uses
   System.SysUtils, DelphiDoom.IdLib.Math.Math, DelphiDoom.MathCore.Float.Angles,
   DelphiDoom.MathCore.Float.Conversions, DelphiDoom.Geometry.Vec3, DelphiDoom.Scanner.IdDict,
   DelphiDoom.Collision.Types, DelphiDoom.IdLib.Math.Vec2, DelphiDoom.D3Game.ClipConvert,
-  DelphiDoom.D3Game.AI.Trajectory;
+  DelphiDoom.D3Game.AI.Trajectory, DelphiDoom.D3Game.Types;
 
 const
+  SSaveProjectile: AnsiString = 'idAI::Save: a projectile is made and not launched yet (an entity born after the map)';
   SNoProjectile = '%s (%s) doesn''t have a projectile specified';
   SUnknownJoint = 'Unknown joint ''%s'' on %s';
   SProjectileKey = 'def_projectile';
@@ -701,6 +711,28 @@ begin
   LAxis := TIdMat3.Identity;
   GetMuzzle(AJointName, LMuzzle, LAxis);
   TriggerWeaponEffects(LMuzzle);
+end;
+
+procedure TD3AIMissile.SaveTo(const ASave: ID3SaveGame);
+begin
+  if Assigned(FProjectile) then
+    raise ED3GameException.Create(string(SSaveProjectile));
+  ASave.WriteString(FAttack);
+  ASave.WriteInt(FLastAttackTime);
+  ASave.WriteInt(FLastHitCheckTime);
+  ASave.WriteBool(FLastHitCheckResult);
+  ASave.WriteFloat(FHeightToDistanceRatio);
+  ASave.WriteInt(FLaunched);
+end;
+
+procedure TD3AIMissile.RestoreFrom(const ARestore: ID3RestoreGame);
+begin
+  FAttack := ARestore.ReadString;
+  FLastAttackTime := ARestore.ReadInt;
+  FLastHitCheckTime := ARestore.ReadInt;
+  FLastHitCheckResult := ARestore.ReadBool;
+  FHeightToDistanceRatio := ARestore.ReadFloat;
+  FLaunched := ARestore.ReadInt;
 end;
 
 end.

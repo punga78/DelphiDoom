@@ -24,6 +24,13 @@ uses
   DelphiDoom.D3Game.ClassSystem in '..\IdTech4\D3Game\DelphiDoom.D3Game.ClassSystem.pas',
   DelphiDoom.D3Game.Entity in '..\IdTech4\D3Game\DelphiDoom.D3Game.Entity.pas',
   DelphiDoom.D3Game.Inventory in '..\IdTech4\D3Game\DelphiDoom.D3Game.Inventory.pas',
+  DelphiDoom.D3Game.HudGui.Intf in '..\IdTech4\D3Game\DelphiDoom.D3Game.HudGui.Intf.pas',
+  DelphiDoom.D3Game.HudCVars.Intf in '..\IdTech4\D3Game\DelphiDoom.D3Game.HudCVars.Intf.pas',
+  DelphiDoom.D3Game.HudGuis.Intf in '..\IdTech4\D3Game\DelphiDoom.D3Game.HudGuis.Intf.pas',
+  DelphiDoom.D3Game.HudCVars in '..\IdTech4\D3Game\DelphiDoom.D3Game.HudCVars.pas',
+  DelphiDoom.D3Game.PlayerHud.Types in '..\IdTech4\D3Game\DelphiDoom.D3Game.PlayerHud.Types.pas',
+  DelphiDoom.D3Game.PlayerHud in '..\IdTech4\D3Game\DelphiDoom.D3Game.PlayerHud.pas',
+  DelphiDoom.D3Game.PlayerHudRunner in '..\IdTech4\D3Game\DelphiDoom.D3Game.PlayerHudRunner.pas',
   DelphiDoom.D3Host.Input.Types in '..\IdTech4\D3Host\DelphiDoom.D3Host.Input.Types.pas',
   DelphiDoom.D3Game.PlayerJournal in '..\IdTech4\D3Game\DelphiDoom.D3Game.PlayerJournal.pas',
   DelphiDoom.D3Game.PlayerJournal.Types in '..\IdTech4\D3Game\DelphiDoom.D3Game.PlayerJournal.Types.pas',
@@ -78,6 +85,10 @@ uses
   DelphiDoom.Tests.D3Game.ClipParity in 'Source\DelphiDoom.Tests.D3Game.ClipParity.pas',
   DelphiDoom.Tests.D3Game.Player in 'Source\DelphiDoom.Tests.D3Game.Player.pas',
   DelphiDoom.Tests.D3Game.Inventory in 'Source\DelphiDoom.Tests.D3Game.Inventory.pas',
+  DelphiDoom.Tests.D3Game.FakeHudGuis in 'Source\DelphiDoom.Tests.D3Game.FakeHudGuis.pas',
+  DelphiDoom.Tests.D3Game.PlayerHud in 'Source\DelphiDoom.Tests.D3Game.PlayerHud.pas',
+  DelphiDoom.Tests.D3Game.PlayerHudScenario in 'Source\DelphiDoom.Tests.D3Game.PlayerHudScenario.pas',
+  DelphiDoom.Tests.D3Game.PlayerHudParity in 'Source\DelphiDoom.Tests.D3Game.PlayerHudParity.pas',
   DelphiDoom.Tests.D3Game.PlayerWeapons in 'Source\DelphiDoom.Tests.D3Game.PlayerWeapons.pas',
   DelphiDoom.Tests.D3Game.FakeWeaponScripts in 'Source\DelphiDoom.Tests.D3Game.FakeWeaponScripts.pas',
   DelphiDoom.Tests.D3Game.WeaponScript in 'Source\DelphiDoom.Tests.D3Game.WeaponScript.pas',
@@ -109,7 +120,14 @@ uses
   DelphiDoom.Tests.D3Game.BodyParity in 'Source\DelphiDoom.Tests.D3Game.BodyParity.pas',
   DelphiDoom.Tests.D3Game.PlayerDamageScenario in 'Source\DelphiDoom.Tests.D3Game.PlayerDamageScenario.pas',
   DelphiDoom.Tests.D3Game.PlayerDamageParity in 'Source\DelphiDoom.Tests.D3Game.PlayerDamageParity.pas',
-  DelphiDoom.Tests.D3Game.AIAlert in 'Source\DelphiDoom.Tests.D3Game.AIAlert.pas';
+  DelphiDoom.Tests.D3Game.AIAlert in 'Source\DelphiDoom.Tests.D3Game.AIAlert.pas',
+  DelphiDoom.D3Game.SaveGame.Intf in '..\IdTech4\D3Game\DelphiDoom.D3Game.SaveGame.Intf.pas',
+  DelphiDoom.D3Game.SaveGame in '..\IdTech4\D3Game\DelphiDoom.D3Game.SaveGame.pas',
+  DelphiDoom.D3Game.RestoreGame in '..\IdTech4\D3Game\DelphiDoom.D3Game.RestoreGame.pas',
+  DelphiDoom.D3Game.SaveClassTable in '..\IdTech4\D3Game\DelphiDoom.D3Game.SaveClassTable.pas',
+  DelphiDoom.Tests.D3Game.SaveClasses in 'Source\DelphiDoom.Tests.D3Game.SaveClasses.pas',
+  DelphiDoom.Tests.D3Game.SaveGameParity in 'Source\DelphiDoom.Tests.D3Game.SaveGameParity.pas',
+  DelphiDoom.Tests.D3Game.SaveClassTable in 'Source\DelphiDoom.Tests.D3Game.SaveClassTable.pas';
 
 var
   Runner: ITestRunner;

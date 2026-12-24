@@ -39,7 +39,7 @@ uses
 function TD3VideoCdItem.GiveToPlayer(const APlayer: TD3Player): Boolean;
 begin
   if Assigned(APlayer) then
-    APlayer.Journal.GiveVideo(SpawnArgs.GetString('video'));
+    APlayer.GiveVideo(SpawnArgs.GetString('video'), SpawnArgs);
   Result := True;
 end;
 

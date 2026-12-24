@@ -82,11 +82,11 @@ begin
       Result := TD3AFEntityBase.Create(LGame, LGame, LAnimation);
     end, TD3AFEntityBase.SpawnClass);
   // no spawn of its own: the one of idAFEntity_Base, which is then not run twice
-  AClasses.Declare(SGibbableClass, SBaseClass,
+  TD3AFEntityGibbable.DeclareEvents(AClasses.Declare(SGibbableClass, SBaseClass,
     function: TD3Class
     begin
       Result := TD3AFEntityGibbable.Create(LGame, LGame, LAnimation);
-    end, TD3AFEntityBase.SpawnClass);
+    end, TD3AFEntityBase.SpawnClass), ADefinitions);
   TD3AFEntityGeneric.DeclareEvents(AClasses.Declare(SGenericClass, SGibbableClass,
     function: TD3Class
     var

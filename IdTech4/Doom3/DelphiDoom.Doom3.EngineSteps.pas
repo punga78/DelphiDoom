@@ -1,4 +1,4 @@
-﻿{******************************************************************************}
+{******************************************************************************}
 {                                                                              }
 {  DelphiDoom: Doom 3 headless program - the steps of idCommon::Init           }
 {                                                                              }
@@ -30,7 +30,8 @@ uses
   DelphiDoom.Console.CVar.Intf, DelphiDoom.D3Host.Intf, DelphiDoom.D3Host.Lifecycle.Intf,
   DelphiDoom.D3Host.Session, DelphiDoom.D3Game.Composition, DelphiDoom.Doom3.CVars,
   DelphiDoom.Doom3.DeclSubsystem, DelphiDoom.Doom3.EngineLinks, DelphiDoom.Doom3.EngineSound,
-  DelphiDoom.D3Game.SysCmds.Script, DelphiDoom.D3Game.Usercmds.Intf;
+  DelphiDoom.D3Game.SysCmds.Script, DelphiDoom.D3Game.Usercmds.Intf, DelphiDoom.D3Game.HudGuis.Intf,
+  DelphiDoom.Doom3.HudGuis;
 
 type
   /// <summary>
@@ -56,12 +57,17 @@ type
     FSound: TD3EngineSound;
     FScriptCommand: TD3ScriptCommand;
     FUsercmds: ID3UsercmdSource;
+    // the class reference is for the summary, the interface keeps the object alive (the game holds it too)
+    FHudGuis: TD3HudGuis;
+    FHudGuisRef: ID3HudGuis;
     procedure MapCommand(const AArgs: TIdCmdArgs);
+    procedure DisconnectCommand(const AArgs: TIdCmdArgs);
     procedure DamageCommand(const AArgs: TIdCmdArgs);
     procedure ScriptCommand(const AArgs: TIdCmdArgs);
     procedure GiveCommand(const AArgs: TIdCmdArgs);
     procedure SpawnCommand(const AArgs: TIdCmdArgs);
     procedure TestUsercmdCommand(const AArgs: TIdCmdArgs);
+    procedure TestDamageCommand(const AArgs: TIdCmdArgs);
   public
     /// <summary>
     ///   The links are not owned. <c>ABasePath</c> and <c>ASavePath</c> are the defaults of <c>fs_basepath</c> and
@@ -80,12 +86,14 @@ type
     procedure UseUsercmds(const ASource: ID3UsercmdSource);
     /// <summary>The game (nil before <c>LoadGameDLL</c> and after <c>UnloadGameDLL</c>)</summary>
     property Game: TD3GameComposition read FGame;
+    /// <summary>The guis of the hud (nil before <c>LoadGameDLL</c> and after <c>UnloadGameDLL</c>)</summary>
+    property HudGuis: TD3HudGuis read FHudGuis;
     { ID3StartupSteps }
     /// <summary>Nothing: the code is Pascal only</summary>
     procedure InitSIMD;
     /// <summary>Registers the cvars of the engine</summary>
     procedure RegisterStaticVars;
-    /// <summary>Registers the command <c>map</c></summary>
+    /// <summary>Registers the commands <c>map</c>, <c>disconnect</c> and those of the game</summary>
     procedure InitCommands;
     /// <summary>Nothing: the dictionary is not ported</summary>
     procedure InitLanguageDict;
@@ -108,6 +116,7 @@ implementation
 uses
   DelphiDoom.Console.CmdSystem.Types, DelphiDoom.D3Sound.Intf, DelphiDoom.D3Game.SysCmds.Damage,
   DelphiDoom.D3Game.SysCmds.Give, DelphiDoom.D3Game.SysCmds.Spawn, DelphiDoom.D3Game.TestUsercmds,
+  DelphiDoom.D3Game.SysCmds.TestDamage,
   DelphiDoom.D3Render.ModelFactory, DelphiDoom.D3Render.ModelResolution.Intf, DelphiDoom.D3Render.ParticleFactory,
   DelphiDoom.Doom3.Md5RenderModels, DelphiDoom.Doom3.StaticFileModels, DelphiDoom.Console.CVar.Variable;
 
@@ -115,6 +124,8 @@ const
   SSkipParticles = 'r_skipParticles';
   SMapCommand = 'map';
   SMapDescription = 'loads a map';
+  SDisconnectCommand = 'disconnect';
+  SDisconnectDescription = 'disconnects from a game';
   SMapFolder = 'maps/';
   SMapExtension = '.map';
   SCantFindMap = 'Can''t find map %s';
@@ -176,6 +187,13 @@ begin
   FSession.Map(AnsiString(SMapFolder + LName));
 end;
 
+procedure TD3EngineSteps.DisconnectCommand(const AArgs: TIdCmdArgs);
+begin
+  // Session_Disconnect_f: stop, then the main menu
+  if Assigned(FSession) then
+    FSession.Disconnect;
+end;
+
 procedure TD3EngineSteps.DamageCommand(const AArgs: TIdCmdArgs);
 begin
   // a command of the game: nothing while there is no game
@@ -210,6 +228,13 @@ begin
     FPrinter.Printf(AnsiString(TD3TestUsercmds.CommandDescription) + #10);
 end;
 
+procedure TD3EngineSteps.TestDamageCommand(const AArgs: TIdCmdArgs);
+begin
+  // a test aid of the game (not in the original): nothing while there is no game
+  if Assigned(FGame) then
+    TD3TestDamageCommand.Execute(FGame.Game, AArgs);
+end;
+
 procedure TD3EngineSteps.InitSIMD;
 begin
 end;
@@ -222,6 +247,7 @@ end;
 procedure TD3EngineSteps.InitCommands;
 begin
   FCommands.AddCommand(SMapCommand, MapCommand, CMD_FL_SYSTEM, SMapDescription);
+  FCommands.AddCommand(SDisconnectCommand, DisconnectCommand, CMD_FL_SYSTEM, SDisconnectDescription);
   FCommands.AddCommand(TD3DamageCommand.CommandName, DamageCommand, CMD_FL_GAME or CMD_FL_CHEAT,
     TD3DamageCommand.CommandDescription);
   FCommands.AddCommand(TD3ScriptCommand.CommandName, ScriptCommand, CMD_FL_GAME or CMD_FL_CHEAT,
@@ -232,6 +258,8 @@ begin
     TD3SpawnCommand.CommandDescription);
   FCommands.AddCommand(TD3TestUsercmds.CommandName, TestUsercmdCommand, CMD_FL_GAME or CMD_FL_CHEAT,
     TD3TestUsercmds.CommandDescription);
+  FCommands.AddCommand(TD3TestDamageCommand.CommandName, TestDamageCommand, CMD_FL_GAME or CMD_FL_CHEAT,
+    TD3TestDamageCommand.CommandDescription);
 end;
 
 procedure TD3EngineSteps.InitLanguageDict;
@@ -267,6 +295,11 @@ begin
     // renderModelManager->FindModel of an .ase, .lwo or .ma name: the static models the game presents (func_static...)
     LResolution.AddModelResolver(TD3StaticFileModels.CreateModelResolver(FFiles, FDeclarations.Manager, FLog));
   end;
+  // uiManager for the hud and the cursor of the player, given before any map spawns the player; it goes after the
+  // game
+  FHudGuis := TD3HudGuis.Create(FFiles, FDeclarations.Manager);
+  FHudGuisRef := FHudGuis;
+  FGame.Game.HudGuis := FHudGuisRef;
   FLinks.SetGame(FGame);
 end;
 
@@ -275,6 +308,8 @@ begin
   if Assigned(FLinks) then
     FLinks.SetGame(nil);
   FreeAndNil(FGame);
+  FHudGuis := nil;
+  FHudGuisRef := nil;
 end;
 
 procedure TD3EngineSteps.SetMachineSpec;

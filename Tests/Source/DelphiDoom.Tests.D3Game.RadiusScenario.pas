@@ -65,10 +65,10 @@ type
 
   /// <summary>An actor of the scenarios: idActor with the virtual calls written down</summary>
   TD3DamageRecorderActor = class(TD3Actor)
-  protected
-    procedure Gib(const ADamageDefName: AnsiString); override;
   public
     Sink: TProc<string>;
+    /// <summary>Writes the gib (the harness has no gibs)</summary>
+    procedure Gib(const ADir: TIdVec3; const ADamageDefName: AnsiString); override;
     /// <summary>idActor::health</summary>
     procedure SetHealth(const AValue: Integer);
     procedure Damage(const AInflictor, AAttacker: TD3Entity; const ADir: TIdVec3; const ADamageDefName: AnsiString;
@@ -126,6 +126,13 @@ type
     FWords: TArray<string>;
     FSpawnKeys: TDictionary<Integer, TStringList>;
     FAnims: TDictionary<Integer, TStringList>;
+    FNumJoints: TDictionary<Integer, Integer>;
+    FJointLists: TDictionary<Integer, TStringList>;
+    class function TwoWordKey(const AWords: TArray<string>): string; static;
+    class function JoinWords(const AWords: TArray<string>; const AFirst: Integer): string; static;
+    function JointList(const ANumber: Integer; const ANames: AnsiString): TArray<Integer>;
+    procedure AddJointList(const ANumber: Integer; const ANames, AJoints: string);
+    procedure SetupDamageGroups(const AActor: TD3Actor);
     procedure Line(const AText: string);
     function Num(const AIndex: Integer): Single;
     function Int(const AIndex: Integer): Integer;
@@ -151,7 +158,7 @@ implementation
 
 uses
   DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.TraceModel, DelphiDoom.Collision.Types,
-  DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.ClipConvert, DelphiDoom.Tests.IdLib.Fakes;
+  DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Actor.DamageGroups, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.ClipConvert, DelphiDoom.Tests.IdLib.Fakes;
 
 const
   SEntityClass = 'idDamageRecorder';
@@ -256,7 +263,7 @@ begin
   ChangeHealth(AValue);
 end;
 
-procedure TD3DamageRecorderActor.Gib(const ADamageDefName: AnsiString);
+procedure TD3DamageRecorderActor.Gib(const ADir: TIdVec3; const ADamageDefName: AnsiString);
 begin
   Sink('GIB ' + IntToStr(EntityNumber) + ' ' + string(ADamageDefName));
 end;
@@ -402,6 +409,8 @@ begin
   FRig := ARig;
   FSpawnKeys := TObjectDictionary<Integer, TStringList>.Create([doOwnsValues]);
   FAnims := TObjectDictionary<Integer, TStringList>.Create([doOwnsValues]);
+  FNumJoints := TDictionary<Integer, Integer>.Create;
+  FJointLists := TObjectDictionary<Integer, TStringList>.Create([doOwnsValues]);
   FWorld.PrintTo(FRig.World.Trace);
   FRig.World.AddDef('damage_entity', ['spawnclass', SEntityClass]);
   FRig.World.AddDef('damage_actor', ['spawnclass', SActorClass]);
@@ -415,6 +424,8 @@ end;
 destructor TD3RadiusScenarioRunner.Destroy;
 begin
   FRadiusReference := nil;
+  FJointLists.Free;
+  FNumJoints.Free;
   FAnims.Free;
   FSpawnKeys.Free;
   inherited Destroy;
@@ -485,7 +496,94 @@ begin
     else if LWords[0] = 'finalboss' then
       AddSpawnKey(StrToInt(LWords[1]), 'finalBoss', LWords[2])
     else if LWords[0] = 'key' then
-      AddSpawnKey(StrToInt(LWords[1]), LWords[2], LWords[3]);
+      AddSpawnKey(StrToInt(LWords[1]), LWords[2], LWords[3])
+    else if LWords[0] = 'key2' then
+      AddSpawnKey(StrToInt(LWords[1]), TwoWordKey(LWords), JoinWords(LWords, 4));
+  end;
+end;
+
+class function TD3RadiusScenarioRunner.TwoWordKey(const AWords: TArray<string>): string;
+begin
+  // a key of two words, '-' for an empty second word
+  Result := AWords[2] + ' ';
+  if AWords[3] <> '-' then
+    Result := Result + AWords[3];
+end;
+
+class function TD3RadiusScenarioRunner.JoinWords(const AWords: TArray<string>; const AFirst: Integer): string;
+var
+  LIndex: Integer;
+begin
+  Result := '';
+  for LIndex := AFirst to High(AWords) do
+  begin
+    if LIndex > AFirst then
+      Result := Result + ' ';
+    Result := Result + AWords[LIndex];
+  end;
+end;
+
+procedure TD3RadiusScenarioRunner.AddJointList(const ANumber: Integer; const ANames, AJoints: string);
+var
+  LLists: TStringList;
+begin
+  if not FJointLists.TryGetValue(ANumber, LLists) then
+  begin
+    LLists := TStringList.Create;
+    // idStrList::FindIndex compares with the case
+    LLists.CaseSensitive := True;
+    FJointLists.Add(ANumber, LLists);
+  end;
+  LLists.Add(ANames + '=' + AJoints);
+end;
+
+function TD3RadiusScenarioRunner.JointList(const ANumber: Integer; const ANames: AnsiString): TArray<Integer>;
+var
+  LLists: TStringList;
+  LIndex: Integer;
+  LText: string;
+  LPart: string;
+begin
+  // the answer of the scenario, as idHarnessAnimator::GetJointList gives it
+  Result := nil;
+  if not FJointLists.TryGetValue(ANumber, LLists) then
+    Exit;
+  LIndex := LLists.IndexOfName(string(ANames));
+  if LIndex < 0 then
+    Exit;
+  LText := LLists.ValueFromIndex[LIndex];
+  if LText = '-' then
+    Exit;
+  for LPart in LText.Split([',']) do
+    Result := Result + [StrToInt(LPart)];
+end;
+
+procedure TD3RadiusScenarioRunner.SetupDamageGroups(const AActor: TD3Actor);
+var
+  LSelf: TD3RadiusScenarioRunner;
+  LNumber, LJoints, LIndex: Integer;
+  LGroups: TD3ActorDamageGroups;
+  LGroup: AnsiString;
+begin
+  LSelf := Self;
+  LNumber := AActor.EntityNumber;
+  if not FNumJoints.TryGetValue(LNumber, LJoints) then
+    LJoints := 0;
+  LGroups := AActor.DamageGroups;
+  LGroups.Setup(AActor.SpawnArgs, LJoints,
+    function(ANames: AnsiString): TArray<Integer>
+    begin
+      Result := LSelf.JointList(LNumber, ANames);
+    end);
+  // damageGroups and damageScale have the same number of entries
+  Line(Format('GROUPS %d %d %d', [LNumber, LGroups.NumJoints, LGroups.NumJoints]));
+  for LIndex := 0 to LGroups.NumJoints - 1 do
+  begin
+    LGroup := LGroups.GetDamageGroup(LIndex);
+    if LGroup = '' then
+      LGroup := '-';
+    Line(Format('GROUP %d %d %s %s', [LNumber, LIndex, string(LGroup),
+      TD3DamageLines.Bits(LGroups.Scale(LIndex))]));
   end;
 end;
 
@@ -552,6 +650,7 @@ var
   LText: string;
   LKeys: TArray<AnsiString>;
   LIndex: Integer;
+  LGroup: AnsiString;
 begin
   if ACommand = 'init' then
   begin
@@ -577,9 +676,38 @@ begin
     SpawnEntity(Int(1), FWords[2]);
     Exit;
   end;
-  if (ACommand = 'key') or (ACommand = 'finalboss') then
+  if (ACommand = 'key') or (ACommand = 'key2') or (ACommand = 'finalboss') then
     // read at the spawn
     Exit;
+  if ACommand = 'joints' then
+  begin
+    FNumJoints.AddOrSetValue(Int(1), Int(2));
+    Exit;
+  end;
+  if ACommand = 'jointlist' then
+  begin
+    AddJointList(Int(1), JoinWords(FWords, 3), FWords[2]);
+    Exit;
+  end;
+  if ACommand = 'setupdamage' then
+  begin
+    SetupDamageGroups(TD3Actor(Ent(1)));
+    Exit;
+  end;
+  if ACommand = 'location' then
+  begin
+    LGroup := TD3Actor(Ent(1)).DamageGroups.GetDamageGroup(Int(3));
+    if LGroup = '' then
+      LGroup := '-';
+    Line(Format('LOCATION %d %d %d %d %s', [Int(1), Int(2), Int(3),
+      TD3Actor(Ent(1)).DamageGroups.GetDamageForLocation(Int(2), Int(3)), string(LGroup)]));
+    Exit;
+  end;
+  if ACommand = 'headjoint' then
+  begin
+    Line(Format('HEADJOINT %d %d %d', [Int(1), Int(2), TD3Actor(Ent(1)).DamageGroups.HeadDamageJoint(Int(2))]));
+    Exit;
+  end;
   if ACommand = 'health' then
   begin
     LEntity := Ent(1);

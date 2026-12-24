@@ -128,7 +128,7 @@ programma va nel repository; i test usano programmi minimi scritti per il test.
 | 6 | `TD3ShaderPass` (stadi, texgen, programmi degli stadi, specchi a texgen di schermo), `LightScale` | golden per stadio | 4 (**fatta**, 2026-12-20, con la nebbia e la fusione della fetta 7: vedi §11) |
 | 7 | `TD3FogBlendPass` (nebbia e fusione) | golden con una luce di nebbia e una di fusione | 2 (**fatta con la fetta 6**: `TD3FogLightPass`, §11) |
 | 8 | Sottoviste: crop, `CaptureRenderToImage`, piano di taglio (`_alphaNotch`), `GL_Cull` invertito | golden di uno specchio e di uno stadio | 2 (**fatta**, 2026-12-20: copie, immagini delle sottoviste e cinematiche, vedi §12) |
-| 9 | Collegamento: `Doom3 -render` (finestra) e mars_city1 a occhio; misure solo dopo | prova a mano (`docs\PROVE_A_MANO.md`) | 3 |
+| 9 | Collegamento: `Doom3 -render` (finestra) e mars_city1 a occhio; misure solo dopo | prova a mano (`docs\PROVE_A_MANO.md`) | 3 (**fatta**, 2026-12-23: `Doom3 -record` e `-glwindow`, tabella delle immagini e file, vedi §13; la finestra non e' mai stata aperta) |
 
 Totale indicativo: 25-30 giorni. Licenza: le unit derivate dai `.cpp` del renderer sono GPL v3 o successiva con gli
 Additional Terms; `ID3GlDevice`, il finto e i test GPL v2 o successiva.
@@ -254,7 +254,8 @@ nebbia con 19 superfici) uguale salvo 34 righe dell'occhio nello spazio dell'ent
 `RB_T_BasicFog` (somme di prodotti di migliaia: x87 di Delphi e bcc32c differiscono nell'ultimo bit). mars_city1 non ha luci
 di fusione: la fusione e' provata sugli scenari sintetici. Trovato e corretto un difetto di `TD3ElementsDrawer` (una
 superficie senza indici delle catene della nebbia non si disegnava). Restano eccezioni dichiarate: cinematiche, immagini
-dinamiche (fetta 8), `megaTexture`, stadi con programmi senza numeri (fetta 4); `R_WobbleskyTexGen` non e' nell'harness.
+dinamiche (fetta 8), `megaTexture` (portata il 2026-12-24, §14), stadi con programmi senza numeri (fetta 4);
+`R_WobbleskyTexGen` non e' nell'harness.
 Dettagli, difetti conservati e cose non provate in `IdTech4\D3Backend\CLAUDE.md`. Suite: `Tests.D3Backend` 133,
 `Tests.D3BackendScene` 32, `Tests.OpenGl` 260.
 ## 12. Fetta 8 fatta (2026-12-20, ondata R2): sottoviste, copie del framebuffer, cinematiche
@@ -267,7 +268,7 @@ di `R_RemoteRender`/`R_MirrorRender`/`R_XrayRender`, condiviso e mai azzerato co
 copia del crop della sottovista nell'immagine dello stadio. Rispetto al §3 e al §6: crop, piano di taglio (`_alphaNotch`) e
 `GL_Cull` invertito erano gia' della fetta 2 (scenario `depth_mirror`) e del frontend (`TD3RenderCrops`); la fetta 7 (nebbia e
 fusione) era stata fatta con la 6. Le eccezioni `ED3BackendException` lasciate per `RC_COPY_RENDER`, le immagini dinamiche e le
-cinematiche non ci sono piu'; resta `megaTexture` (nessun dato la usa). Oracoli: `Build-Harness-Images.ps1` (scenario `copy`, 277
+cinematiche non ci sono piu'; resta `megaTexture` (nessun dato la usa; portata il 2026-12-24, §14). Oracoli: `Build-Harness-Images.ps1` (scenario `copy`, 277
 righe) e il nuovo `Build-Harness-Subviews.ps1` (3 scenari, 2663 righe), uguali riga per riga a Win32 e Win64; mars_city1 (8 viste
 della partenza e 3 dello specchio del bagno, `SS_SUBVIEW`: 9713 righe) uguale al vero backend salvo 27 occhi nello spazio
 dell'entita' e 31 piani della nebbia (le categorie x87 della fetta 6, misurate: 1-2 ULP). **Non provato**: stadi remoti, specchio a stadio e xray
@@ -293,3 +294,43 @@ dichiarato: `memset` di `drawInteraction_t inter`): 5 scenari sintetici (3588 ri
 uguale salvo 187 parametri del vertex program `PP 4..8` (somme di prodotti, al massimo 1 ULP sui valori grandi, 3,4E-6 sulla
 distanza di un piano), contati con un tetto. Dettagli, difetti conservati e cose non provate in
 `IdTech4\D3Backend\CLAUDE.md`. Suite: `Tests.D3Backend` 199, `Tests.D3BackendScene` 41.
+## 13. Fetta 9 fatta (2026-12-23, ondata S2): il collegamento al gioco
+
+`TD3BackendRenderer` (`IdTech4\D3Backend\DelphiDoom.D3Backend.Renderer`) e' il backend intero di un gioco: la tabella delle
+immagini (`TD3ImageManager`, `idImageManager::Init/ImageFromFunction/ImageFromFile/GetImage`, i file con `R_LoadImageProgram`
+e `R_LoadCubeImages` su `Framework\Formati\Imaging` e `Framework\Formati\Texture`), i programmi ARB letti da `glprogs/`, le
+cache del fotogramma, l'adattatore di scena con le ombre di produzione, il ciclo delle luci, le passate degli shader, le
+copie delle sottoviste e le cinematiche RoQ degli stadi; `RenderFrame` fa i comandi di un fotogramma dalle scene del
+frontend e li esegue. `IdTech4\Doom3` lo collega al motore (`TD3RenderBackend`) in due modi: `Doom3 -record <file>` (il
+dispositivo che registra: le chiamate GL di ogni fotogramma in un file, con conteggi e impronte nel riepilogo) e
+`Doom3 -glwindow` (`TD3GlDevice` nel contesto di una finestra di `Framework\Sistema\GameHost`, `ID3GlContext` iniettato:
+**mai eseguito**, prova a mano O1 di `docs\PROVE_A_MANO.md`). Rispetto al §6: il nome del modo e' `-glwindow` (come
+`Quake3Server`), non `-render`; il §4 `TD3ImageManager` c'e' ora, senza le DDS precompresse (dichiarato); il §5.3 (lo stesso
+flusso da `TD3GlDevice` con il registratore agganciato) non e' fatto.
+**Prova** (mars_city1, dati commerciali): 60 fotogrammi della vista del giocatore e le 8 viste del riepilogo, **0
+`ED3BackendException`, 0 immagini non caricate, 22 programmi**; il file delle chiamate dei 60 fotogrammi e' uguale byte per
+byte in due esecuzioni e a Win32 e Win64 (le 8 viste del riepilogo dopo 160 fotogrammi differiscono a Win64 in 18 impronte
+dei vertici dei volumi d'ombra, presumibilmente l'ultimo bit di modelli animati tra x87 e SSE). Per arrivarci
+`TD3VertexCache` mette le copie di un fotogramma in blocchi contigui azzerati, come la memoria del fotogramma dell'originale:
+le interazioni disegnano con l'array delle coordinate di una superficie precedente lasciato acceso da `RB_StencilShadowPass`
+(come l'originale) e il registratore lo legge oltre la copia, prima nella memoria del heap. **Oracolo** `Tools\Verifica\255\Build-Harness-ImageFiles.ps1` (vero `ImageFromFile`
+e vero caricamento con il vero `idLexer`): 978 righe uguali, salvo i pixel di 23 normal map di `addnormals` (39835 byte
+su 15171584 diversi di 1 al piu', in pari numero sopra e sotto: precisione x87; un arrotondamento a `Single` di
+`AddNormalMaps` che dava 1442450 byte quasi tutti uno sopra e' stato trovato cosi' e corretto in `Framework\Formati\Imaging`). Dettagli, difetti conservati, differenze e cose non provate in `IdTech4\D3Backend\CLAUDE.md`
+(fetta 9) e `IdTech4\Doom3\README.md`. **Resta**: la prova con la finestra e un driver veri, le DDS precompresse
+(`glCompressedTexImage2DARB`), le gui (`R_RenderGuiSurf` nel backend), `soundMap`, il punto della divisione per zero che le
+maschere coprono, le misure.
+
+## 14. Mega texture fatta (2026-12-24)
+
+`idMegaTexture` e `idTextureLevel` di `renderer\MegaTexture.cpp` in `IdTech4\D3Backend` (`TD3MegaTexture`, `TD3MegaTextureLevel`,
+`TD3MegaTextureLoader`, contratti piccoli per file, GL, immagini e cvar); collegate alla dichiarazione dei materiali
+(`TD3BackendDeclMaterial` con un `ID3MegaTextureLoader`: la mega texture nasce con il materiale, come `ParseStage`) e a
+`RB_STD_T_RenderShaderPasses` (`TD3ShaderPass`: mappatura e legame prima dei `vertexParm`, slegamento dopo le immagini del
+programma); `TD3BackendRenderer` le riceve con `ID3MegaTextureFiles`, `Doom3` sul file system del gioco. L'eccezione della
+fetta 6 non c'e' piu'; resta per uno stadio la cui mega texture non si e' caricata (il C++ tiene un puntatore liberato).
+Oracolo: `Tools\Verifica\255\Build-Harness-MegaTexture.ps1` (il vero `MegaTexture.cpp` sulla idlib vera di
+`Tools\Verifica\108`, bcc32c), 6 scenari con `.mega` sintetici, 3917 righe uguali a Win32 e Win64 (anche una mappatura non
+diadica). Non portato: lo strumento `MakeMegaTexture_f` (con `GenerateMegaMipMaps` e `GenerateMegaPreview`). Non provato:
+nessun `.mega` vero (nessun dato di Doom 3 ne ha), il programma `megaTexture.vfp`, un contesto GL vero. Dettagli in
+`IdTech4\D3Backend\CLAUDE.md` (sezione "Mega texture").

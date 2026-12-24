@@ -1,0 +1,62 @@
+# the stats, the ammo, the weapons and the draw of the hud (UpdateHudStats, UpdateHudAmmo, UpdateHudWeapon, DrawHUD)
+time 16
+stats 87 12 70 12 24
+weapon 1 9 33 12 4 1 1 guis/assets/hud/wpn_1
+def 0 weapon_fists
+def 1 weapon_pistol
+slots 7 1
+stats_hud
+# rounding of the stamina: 100 * 7 / 24 = 29.17, 100 * 1 / 8 = 12.5 (to the even), 100 * 3 / 8 = 37.5
+stats 87 12 70 7 24
+stats_hud
+stats 87 12 70 1 8
+stats_hud
+stats 87 12 70 3 8
+stats_hud
+stats 100 0 70 50 0
+stats_hud
+# no clip, infinite ammo, not ready, empty clip, low clip
+weapon 1 0 33 0 0 1 1 icon
+ammo_hud
+weapon 1 0 -1 0 0 1 1 icon
+ammo_hud
+weapon 1 5 40 12 4 0 1 icon
+ammo_hud
+weapon 1 0 0 12 4 1 1 icon
+ammo_hud
+weapon 1 4 30 12 4 1 1 icon
+ammo_hud
+weapon 1 3 30 0 4 1 1 icon
+ammo_hud
+weapon_hud 1
+weapon_hud 0
+slots 3 0
+weapon_hud 1
+slots 65535 15
+def 15 weapon_bfg
+weapon_hud 0
+# the pulses, once
+pulse ammo
+pulse armor
+pulse weapon
+stats_hud
+stats_hud
+# the draw: under a camera, with no weapon, g_showHud 0, a spectator, the crosshair
+time 32
+camera 1
+draw
+camera 0
+weapon 0 0 0 0 0 1 1 icon
+draw
+weapon 1 9 33 12 4 1 1 guis/assets/hud/wpn_2
+showhud 0
+draw
+showhud 1
+spectating 1
+draw
+spectating 0
+levelmeter 3
+draw
+weapon 1 9 33 12 4 1 0 guis/assets/hud/wpn_2
+time 48
+draw

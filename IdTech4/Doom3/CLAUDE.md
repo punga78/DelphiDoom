@@ -10,7 +10,8 @@ Uso e codici di uscita: [README.md](README.md). Il composition root del **gioco*
 |---|---|
 | `Engine` (`TD3Engine`) | composition root: console, file system, `idCommon`, tasti, usercmd, sessione, `TD3LifecycleServices` |
 | `Application` (`TD3HeadlessApplication`) | opzioni, fotogrammi, riepilogo, codici di uscita |
-| `EngineSteps` | `ID3StartupSteps`: cvar, comandi `map` (`Session_Map_f`) e `damage` (`Cmd_Damage_f`, del gioco: `TD3DamageCommand`), `script`, `give` (`TD3GiveCommand`) e `testUsercmd` (aiuto di prova, `TD3TestUsercmds`), crea e libera il gioco (`LoadGameDLL`) |
+| `AICombatSummary`, `DeadActorsSummary` | righe in coda al riepilogo per le IA con un nemico e per le IA morte (nessuna riga senza) |
+| `EngineSteps` | `ID3StartupSteps`: cvar, comandi `map` (`Session_Map_f`) e `damage` (`Cmd_Damage_f`, del gioco: `TD3DamageCommand`), `script`, `give` (`TD3GiveCommand`), `testUsercmd` (aiuto di prova, `TD3TestUsercmds`) e `testDamage` (aiuto di prova, `TD3TestDamageCommand`: il danno a un giunto), crea e libera il gioco (`LoadGameDLL`) |
 | `Files`, `EngineFile` | `Framework\Formati\Wad` dietro `IIdLibFileSystem`, `ID3CommonFileSystem`, `ID3FileSystemSetup` |
 | `CVars` | `ICVarSystem` dietro i contratti dei cvar di `D3Host`; registra i cvar del motore |
 | `ProcessSystem` | le `Sys_*`: `Quit`/`Error` sollevano `ED3ProgramExit` |
@@ -18,8 +19,19 @@ Uso e codici di uscita: [README.md](README.md). Il composition root del **gioco*
 | `EngineSound`, `SoundLog`, `SoundFiles` | `soundSystem` di `IdTech4\D3Sound` (`ID3SoundSystem` del ciclo di vita): cache dei campioni nata con il motore sui file del motore chiesti a ogni lettura (`TD3SoundFiles`), data come catalogo al gestore delle dichiarazioni (`TD3DeclSubsystem.UseSampleCatalog`: un `.sndshd` letto carica i suoi campioni come nel C++); mondo dato al gioco in `LoadGameDLL`; dispositivi: contatore (`TD3NullSoundOutput`) e impronta (`TD3DigestSoundOutput`) sempre, WAV con `-soundrecord`, scheda audio con `-sound` (`TD3EngineEnvironment.SoundDevice`, che solo `Doom3.dpr` da': `TGameHostFactory.CreatePcmOutput`); il tempo del mixaggio avanza di 16 ms per tic; la cache vive fino al distruttore del motore (dopo il gioco e le dichiarazioni) |
 | `EngineLinks`, `EngineLog`, `HostControls`, `ConsoleSubsystem`, `DeclSubsystem`, `Types` | collegamenti tardivi e adattatori piccoli |
 | `RenderSummary` (`TD3RenderSummary`), `Md5RenderModels` (`TD3Md5RenderModels`, GPL v3) | riepilogo del rendering (fase 8, quinta fetta): 8 viste dall'occhio del giocatore nel mondo di rendering del gioco, che `TD3RenderPresenter` di `D3Game` riempie a ogni fotogramma (`Present`); conteggi di superfici di luce e ombre con la geometria, luci proiettate, di nebbia e di fusione. `TD3Md5RenderModels` da' al gioco i modelli di rendering degli MD5 (`ID3RenderModels`, chiave `NativeInt` dell'indirizzo della mesh). La sonda della quarta fetta (`RenderProbe`) non c'e' piu' |
+| `RenderBackend` (`TD3RenderBackend`, GPL v3), `RecordApplication` (`TD3RecordApplication`), `GlWindowApplication` (`TD3GlWindowApplication`), `Render.CommandLine`, `FrameCallCounter`, `RecordedFrame.Types`, `RenderReport`, `BackendLog`, `NullWindow`, `Render.GlWindow` | il backend ARB2 sul gioco (fetta 9 di `docs\DOOM3_BACKEND_ARB2.md`, 2026-12-23): `TD3RenderBackend` fa il `TD3BackendRenderer` di `IdTech4\D3Backend` sui file del gioco (immagini, programmi, cinematiche RoQ), sulle dichiarazioni e sul mondo di rendering, e disegna la vista del giocatore o le 8 viste del riepilogo; `-record` (dispositivo che registra, `TD3FrameCallCounter` davanti a `TGlCallRecorder`) e `-glwindow` (`TD3GlDevice` nella finestra di `TD3RenderGlWindow`, nominata **solo da `Doom3.dpr`**: `ID3GlContext` di `D3Backend` iniettato con una factory) |
 | `GuiSystem` (`TD3GuiSystem`), `EntityGuis` (GPL v3), `GuiDrawing`, `GuiDrawing.Types`, `GuiMaterial`, `GuiMaterials`, `GuiTables`, `GuiLanguage`, `GuiLog`, `RenderGuiAdapter`, `SceneObserver` | gui disegnate nel riepilogo (2026-12-19): gestore delle gui di `IdTech4\Gui` sul file system del gioco (`TD3Engine.Files`), tabelle delle dichiarazioni (`TD3Engine.DeclManager`) e dizionario `strings/english.lang`; gui delle entita' (`AddRenderGui`, `UpdateGuiParms`); `R_RenderGuiSurf` sulle superfici gui delle 8 viste (`TD3RenderSummary.OnScene`); materiali per nome senza immagine (larghezza 0, nessuna cinematica). Riga in coda al riepilogo (README) |
+| `HudGuis` (`TD3HudGuis`), `HudGuiAdapter` (`TD3HudGuiAdapter`), `HudSummary` (`TD3HudSummary`) | l'HUD del giocatore (2026-12-24, T20): gestore delle gui separato da `TD3GuiSystem` (stesso file system, tabelle e dizionario, un gui model suo), creato in `LoadGameDLL` e dato al gioco (`TD3GameLocal.HudGuis`) **prima** delle mappe, liberato **dopo** il gioco in `UnloadGameDLL`; l'adattatore svuota il gui model a ogni `Redraw` e conta quad, superfici, vertici; tre righe in coda al riepilogo (`hud:`, `hud shows:`, `hud events:`, README) |
+| `SessionGuis` (`TD3SessionGuis`), `SessionGui`, `SessionScreen.Types`, `SessionMenuHost` (GPL v3), `SessionSounds`, `ScriptedEvents`, `GuiWindowProbe.Intf`, `SessionReport` | menu della sessione (T14, 2026-12-24): gestore delle gui **proprio** della sessione (log a parte: la riga `warnings:` non cambia; creato alla prima gui perche' le tabelle vogliono le dichiarazioni dopo `Init`) con il device context sul gui model 2D del renderer senza GL, conteggi per tipo di disegno (quad, superfici, vertici, indici, materiali, impronta FNV-1a dei valori in centesimi); host del menu (`StartNewGame` = `Session.Map`, `Quit` = `TD3Lifecycle.Quit`, ESC salta la cinematica del gioco); `-guievents` (eventi di sistema da uno script, `ID3EventSource` dato dall'ambiente) |
 
+- **Menu della sessione (T14)**: `TD3SessionMenu` (`IdTech4\D3Host`, sezione T14 del suo `CLAUDE.md`) e' agganciato a
+  `TD3Session` da `TD3Engine.BuildSessionMenu`; `TD3EngineLinks.ProcessEvent` gli passa gli eventi (il ramo in partita
+  di `ProcessEvent`, `ExecKeyBinding`, e la console **non** sono qui: sono dell'ingresso); il comando `disconnect`
+  (`Session_Disconnect_f`) e' in `TD3EngineSteps`. **Con `+map` l'uscita e' identica a prima** (confronto riga per riga
+  con l'eseguibile di `1b43aa558`, `mars_city1`, 600 fotogrammi, Win32 e Win64): il menu principale si legge solo se
+  serve, il caricamento disegna la gui della mappa sul gui model della sessione. **Non provato con i dati veri**: un `+map` che
+  finisce con il comando di gioco `disconnect` (ora apre il menu e legge `mainmenu.gui`; righe e codice di uscita
+  invariati per costruzione).
 - **Geometria nel gioco**: `TD3EngineSteps` passa a `TD3GameComposition` la pulizia delle superfici
   (`TD3RenderModelFactory.CreateSurfaceCleanup(nil)`); il mondo del gioco usa i materiali delle dichiarazioni
   (`TD3GameComposition.RenderMaterials`); con `TD3Md5RenderModels` il gioco presenta luci e modelli dopo ogni fotogramma.
@@ -31,6 +43,15 @@ Uso e codici di uscita: [README.md](README.md). Il composition root del **gioco*
   `TD3StaticFileFactory`) al mondo del gioco dopo quello delle particelle. Il riepilogo conta i modelli statici e le
   definizioni degli effetti (`render static models`, `render effects`, README) e salta le maniglie liberate
   (`ID3RenderEntityHandles`).
+- **Backend (fetta 9)**: il renderer nasce **dopo il primo fotogramma** (il comando `map` gira nel primo `RunFrame`:
+  servono le dichiarazioni e il mondo della mappa) e muore **prima del motore** (tiene materiali, dichiarazioni e mondo).
+  Le eccezioni in virgola mobile sono mascherate solo attorno alle chiamate grafiche (`TD3BackendRenderer`: creazione,
+  `RenderFrame`, distruzione; in `-glwindow` anche i metodi di `TD3RenderGlWindow` e le domande al driver), come gira
+  l'originale, con `TD3FloatMask` (FPU **e** SSE: a Win32 `SetExceptionMask` non tocca MXCSR): senza, mars_city1 da' `EZeroDivide` nel primo fotogramma (punto non cercato); `-headless` non cambia. Il
+  riepilogo di `-headless` e i suoi test non toccano nulla di questo: `Doom3.dpr` sceglie l'applicazione dalla riga di
+  comando (`TD3RenderCommandLine.IsRequested`). Test: `Tests.D3BackendScene` (`Doom3.FrameCallCounter` 5,
+  `Doom3.RenderCommandLine` 4, `Doom3.RecordMarsCity` 1 e `Doom3.RealRoq` 1 con i dati veri). `TD3BackendLog` con l'eco
+  (`-glwindow`) scrive le righe del backend mentre arrivano: sono le risposte del driver ai programmi ARB.
 
 ## Ingresso: eventi, associazioni dei tasti, usercmd del giocatore (T13, 2026-12-24)
 
@@ -62,7 +83,11 @@ Uso e codici di uscita: [README.md](README.md). Il composition root del **gioco*
 - Gli errori del **gioco** (`ED3GameException`, errori degli script) non passano da `idCommon`: escono dal
   fotogramma e li prende `TD3HeadlessApplication` (uscita 1).
 - **Comando del gioco alla sessione**: il programma stampa `TD3Session.GameCommand`; esce con 0 solo se la sessione e'
-  ferma per un comando che ferma (`died`, `disconnect`). La mappa successiva mancante e' un errore del gioco.
+  ferma per un comando che ferma (`died`, `disconnect`). La mappa successiva mancante e' un errore del gioco. Dopo
+  `disconnect` la sessione apre il menu principale (come il C++; lo stato resta `ssIdle`, l'uscita non cambia).
+- **`-guievents`**: ogni fotogramma gira anche senza mappa; il `quit` di un menu e' `ED3ProgramExit` (0) che
+  `PlayWithGuiEvents` prende **prima** di liberare il motore per stampare il resoconto. La sonda dei clic legge il
+  motore: `Execute` la stacca prima di `LEngine.Free`.
 
 ## Visualizzatore (`-viewmap`, unit `DelphiDoom.Doom3.View.*`)
 
@@ -80,7 +105,9 @@ Non avvia il motore: file system di `Framework\Formati\Wad`, manager delle dichi
 
 - `Gl.Screen` la nomina **solo `Doom3.dpr`**: i test non linkano OpenGL e non aprono finestre.
 - `Gl.Context` ha un `class constructor` che rimette le maschere delle eccezioni in virgola mobile: senza, il solo
-  linkare `dglOpenGL` le spegnerebbe anche per `-headless`.
+  linkare `dglOpenGL` le spegnerebbe anche per `-headless`. Il contesto maschera FPU e SSE per tutta la sua vita con
+  `TD3FloatMask` di `IdTech4\D3Backend` (a Win32 `SetExceptionMask` non tocca MXCSR) e rimette le due maschere di prima;
+  senza test (serve un contesto vero): solo compilato.
 
 **Tempi di caricamento (issue #255).** `Doom3 -headless` su `game/mars_city1` (Win64): 10-16 s, erano 180-270 s;
 la causa era in `Framework\Formati\Wad` (vedi il suo `CLAUDE.md`). Quello che resta e' soprattutto la lettura del testo
@@ -94,9 +121,24 @@ la causa era in `Framework\Formati\Wad` (vedi il suo `CLAUDE.md`). Quello che re
   problema: `_tracemodel` deve essere dichiarato in un `.mtr` anche nel C++ (errore fatale), ogni altro materiale non
   dichiarato prende lo stesso testo implicito di `idMaterial`; un `$nome` senza entita' compila come def nullo;
   `reloadLanguage` e `s_restart` stampano `Unknown command` e si continua.
-- Console su schermo, `quit`, `devmap`, salvataggi, dizionario della lingua, `Draw*`: non portati.
-- Test: `Tests\DelphiDoom.Tests.D3Host` (`Doom3.Application` 11, `D3Game.Composition` 6), su un disco e file in
-  memoria; `-sound` si prova con un'uscita finta che non si apre (nessuna scheda audio aperta nei test).
+- Console su schermo, il comando `quit`, `devmap`, dizionario della lingua, `Draw*` della console: non portati (il
+  `quit` del menu si'). I salvataggi della libreria del
+  gioco (`TD3GameSaveGame`, #255 T16/T23, solo alcune classi: `IdTech4\D3Game\CLAUDE.md`) sono usati dalle opzioni
+  `-savegame F file`, `-loadgame file` e `-gamedigest` (T23): `TD3SaveGameFile` (`SaveGameFile`, sul disco
+  dell'ambiente: `Disk`/`DiskWriter`), `TD3GameDigest` (`GameDigest`, FNV-1a dello stato), il restore nasce da
+  `TD3Engine.SetMapLoaded` (`TD3EngineLinks` lo chiama dopo `LoadMap`, cioe' dopo la mappa e il giocatore, prima del
+  primo fotogramma; un errore scarica la mappa). Il salvataggio di `TD3GameComposition.CreateSaveGame` registra le
+  classi di `TD3WorldSaveClasses` e trova i materiali nel catalogo della collisione. **Non ci sono** i comandi
+  `savegame`/`loadgame` della console ne' i salvataggi del menu della sessione (`D3Host`, T14: presi e ignorati): le
+  opzioni stanno nel programma. Il giro salva/carica e' provato su una mappa sintetica (`TTestDoom3Application`) e, dalla
+  fetta 2c (T33), su `mars_city1` (impronte uguali tra la corsa intera e quella caricata, a Win32 e a Win64: cifre in
+  `IdTech4\D3Game\CLAUDE.md`, "Unione 2026-12-24").
+- Test: `Tests\DelphiDoom.Tests.D3Host` (`Doom3.Application` 20 prima dell'unione con T13/T14, `D3Game.Composition` 6,
+  `Doom3.SessionGuis` 4, `Doom3.ScriptedEvents` 11, `D3Host.SessionMenu` 17), su un disco e file in memoria; `-sound`
+  si prova con un'uscita finta che non si apre (nessuna scheda audio aperta nei test).
+- **`-events` e `-guievents` insieme** (unione di T13 e T14): non ammessi (codice 2, uso): gli eventi vengono da una
+  sola sorgente. Con `-events` gli eventi passano prima dal menu della sessione (`TD3Session.ProcessEvent`: escape apre
+  il menu principale, un menu attivo li prende tutti), poi, in partita, dalle associazioni dei tasti.
 - **Suono (2026-12-23, T1)**: `-sound` e `-soundrecord <file.wav>` (opzioni del programma, prima del primo `+`); in coda
   al riepilogo `sound samples` (i totali di `listSounds`), `sound mix` (blocchi, valori, impronta FNV-1a 64) e, con le
   opzioni, `sound record`/`sound device`. Su `mars_city1` (600 fotogrammi) le righe di prima non cambiano (anche

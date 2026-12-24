@@ -1,0 +1,10 @@
+# SetMappingForSurface: ties go to the later vertex (lengths that are not squares), a tilted grid, a translated grid,
+# a non dyadic grid
+file megaTextures/mapping.mega 128 2 2 4 9
+init mapping
+mapping 0 0 0 0 0  64 0 0 1 0  0 64 0 0 1  64 64 0 1 1  8 8 8 0 0  64 0 4 1 0
+mapping 0 0 0 0 0  0 0 128 1 0  128 0 0 0 1  128 0 128 1 1
+mapping 1000 -500 32 0 0  1256 -500 32 1 0  1000 -244 32 0 1
+mapping 0.1 0.2 0.3 0 0  10.7 0.2 0.3 1 0  0.1 33.3 0.3 0 1
+bind 1 2 3
+unbind

@@ -1,0 +1,44 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: Doom 3 game library - the gui of the hud of the player          }
+{                                                                              }
+{  Written for this repository; licensed under the GNU General Public License, }
+{  version 2 or later.                                                         }
+{                                                                              }
+{******************************************************************************}
+unit DelphiDoom.D3Game.HudGui.Intf;
+
+{$I DelphiDoom.D3Game.inc}
+
+interface
+
+type
+  /// <summary>
+  ///   The part of idUserInterface that idPlayer uses on its hud and its cursor: the state dictionary, the named
+  ///   events, the activation and the drawing. The game never sees the windows of the gui
+  /// </summary>
+  ID3HudGui = interface
+    ['{B7C2E4A9-1F53-4D86-9E0B-6A2D8C31F475}']
+    /// <summary>idUserInterface::SetStateString</summary>
+    procedure SetStateString(const AName, AValue: AnsiString);
+    /// <summary>idUserInterface::SetStateInt</summary>
+    procedure SetStateInt(const AName: AnsiString; const AValue: Integer);
+    /// <summary>idUserInterface::SetStateBool</summary>
+    procedure SetStateBool(const AName: AnsiString; const AValue: Boolean);
+    /// <summary>idUserInterface::SetStateFloat</summary>
+    procedure SetStateFloat(const AName: AnsiString; const AValue: Single);
+    /// <summary>idUserInterface::State().GetString: the value of a key of the state, empty without it</summary>
+    function GetStateString(const AName: AnsiString): AnsiString;
+    /// <summary>idUserInterface::HandleNamedEvent</summary>
+    procedure HandleNamedEvent(const AEventName: AnsiString);
+    /// <summary>idUserInterface::StateChanged( time ) (no redraw)</summary>
+    procedure StateChanged(const ATime: Integer);
+    /// <summary>idUserInterface::Activate</summary>
+    procedure Activate(const AActivate: Boolean; const ATime: Integer);
+    /// <summary>idUserInterface::Redraw: the windows drawn at that time</summary>
+    procedure Redraw(const ATime: Integer);
+  end;
+
+implementation
+
+end.

@@ -1,0 +1,28 @@
+CMD save
+CMD int -5
+CMD restore
+CMD rstring
+ERROR idRestoreGame::ReadString: invalid length
+CMD save
+CMD int 3
+CMD string hA
+CMD string hB
+CMD string hC
+CMD int 7
+CMD int -1
+CMD restore
+CMD createobjects
+CREATED 1 hA
+CREATED 2 hB
+CREATED 3 hC
+CMD robject
+ERROR idRestoreGame::ReadObject: invalid object index
+CMD robject
+ERROR idRestoreGame::ReadObject: invalid object index
+CMD save
+CMD int 2
+CMD string hA
+CMD string hZ
+CMD restore
+CMD createobjects
+ERROR idRestoreGame::CreateObjects: Unknown class 'hZ'

@@ -3,8 +3,8 @@
 {  DelphiDoom: Doom 3 game library - idDoor                                    }
 {                                                                              }
 {  Port of Doom 3 (id Software): game\Mover.h, Mover.cpp (idDoor, the class of }
-{  func_door). The sounds are state only (no audio). The AAS area state, the   }
-{  team hide and the companion doors are not ported:                           }
+{  func_door). The sounds are state only (no audio). The team hide and show    }
+{  and the companion doors are ported; the AAS area state is not:              }
 {  a door opens by <c>activate</c>, <c>open</c> or a trigger that targets it.  }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
@@ -26,7 +26,8 @@ interface
 uses
   System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef,
   DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Entity,
-  DelphiDoom.D3Game.MoverBinary, DelphiDoom.Geometry.Bounds, DelphiDoom.D3Game.ClipModel;
+  DelphiDoom.D3Game.MoverBinary, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.D3Game.ClipModel,
+  DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
@@ -49,10 +50,16 @@ type
     FSoundTrigger: TD3ClipModel;
     FNextSoundTriggerTime: Integer;
     FDamage: Single;
+    // companionDoor: a reference that does not keep the door (the original keeps a pointer)
+    FCompanion: TD3EntityPtr;
     procedure EventSpawnSoundTrigger;
-    procedure EventTeamBlocked;
+    procedure EventTeamBlocked(const ABlockedEntity, ABlockingEntity: TD3Entity);
     procedure EventPartBlocked(const ABlockingEntity: TD3Entity);
     function CreateTriggerClip(const ABounds: TGeoBounds; const AId: Integer): TD3ClipModel;
+    function CreateTriggerClipAt(const ABounds: TGeoBounds; const AId: Integer;
+      const AOrigin: TGeoVec3): TD3ClipModel;
+    class procedure SaveTrigger(const ATrigger: TD3ClipModel; const ASave: ID3SaveGame); static;
+    function RestoreTrigger(const AId: Integer; const ARestore: ID3RestoreGame): TD3ClipModel;
     function HasLockedSound: Boolean;
     procedure CalcTriggerBounds(const ASize: Single; out ABounds: TGeoBounds);
     procedure EventTouch(const AOther: TD3Entity);
@@ -61,6 +68,9 @@ type
     procedure EventStartOpen;
     procedure EventSpawnDoorTrigger;
     procedure NotifyEntities(const APrefix: AnsiString);
+    function TeamMaster: TD3MoverBinary;
+    procedure HideOnlyThis;
+    procedure ShowOnlyThis;
   protected
     procedure EventReachedBinaryMover; override;
     /// <summary>idDoor::Event_OpenPortal: the doors of the chain from this one (the AAS area state is not ported)</summary>
@@ -85,18 +95,46 @@ type
     function IsOpen: Boolean;
     /// <summary>idDoor::IsNoTouch: the <c>no_touch</c> flag of the spawn</summary>
     function IsNoTouch: Boolean;
+    /// <summary>
+    ///   idDoor::SetCompanion: the door that is told when this one is blocked (the inner door of an elevator for the
+    ///   doors of its floors); nil for none
+    /// </summary>
+    procedure SetCompanion(const ADoor: TD3Door);
+    /// <summary>The companion door, nil if none or if it left the game</summary>
+    function GetCompanion: TD3Door;
+    /// <summary>
+    ///   idDoor::Hide: the master hides the whole team; every door of the team hides its companion (unless it is of
+    ///   the same team), disables its triggers, opens its area portal; every part loses its clip model
+    /// </summary>
+    procedure Hide; override;
+    /// <summary>
+    ///   idDoor::Show: as <c>Hide</c>, the other way; the area portal closes again only for a door at pos1
+    /// </summary>
+    procedure Show; override;
     /// <summary>The clip model of the trigger of the door (<c>Event_SpawnDoorTrigger</c>), nil before it exists or without a clip</summary>
     property Trigger: TD3ClipModel read FTrigger;
     /// <summary>The trigger of the sound of a locked door (<c>snd_locked</c>), nil before it exists or without a clip</summary>
     property SoundTrigger: TD3ClipModel read FSoundTrigger;
     /// <summary>The axis the trigger was expanded along (the thinnest of the team's bounds)</summary>
     property NormalAxisIndex: Integer read FNormalAxisIndex;
+    /// <summary>
+    ///   idDoor::Save (T33): triggersize, crusher, noTouch, buddy, the time of the next locked sound, requires,
+    ///   removeItem, syncLock, normalAxisIndex and the two triggers (whether they exist, their box, where they are
+    ///   linked and their contents: WriteClipModel). The AAS area state, the companion door and the local trigger
+    ///   transform are not members of the port; damage is written too (the port keeps it in the door).
+    /// </summary>
+    class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
+    /// <summary>
+    ///   idDoor::Restore: a trigger of the save is made again where it was (the event that made it has already run in
+    ///   the saved game), one the save does not have is freed
+    /// </summary>
+    class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
   end;
 
 implementation
 
 uses
-  DelphiDoom.Scanner.IdDict, DelphiDoom.MathCore.Float.Angles, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.TraceModel,
+  DelphiDoom.Scanner.IdDict, DelphiDoom.MathCore.Float.Angles, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.TraceModel,
   DelphiDoom.Collision.Types, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipConvert,
   DelphiDoom.D3Game.Player, DelphiDoom.Decl.Sound.Types, DelphiDoom.D3Game.Portals.Intf;
 
@@ -228,15 +266,139 @@ begin
   LSelf.Enabled := True;
 end;
 
-procedure TD3Door.EventTeamBlocked;
+procedure TD3Door.EventTeamBlocked(const ABlockedEntity, ABlockingEntity: TD3Entity);
+var
+  LCompanion: TD3Door;
+  LArgs: TDoomScriptEventArgs;
 begin
-  // idDoor::Event_TeamBlocked (the companion door is not ported)
+  // idDoor::Event_TeamBlocked
   SetBlocked(True);
   // crushers don't reverse
   if FCrusher then
     Exit;
   // reverse direction
   UseBinaryMover(MoveMaster.GetActivator);
+
+  LCompanion := GetCompanion;
+  if Assigned(LCompanion) then
+  begin
+    LArgs := Default(TDoomScriptEventArgs);
+    LArgs[0] := EntityArg(ABlockedEntity);
+    LArgs[1] := EntityArg(ABlockingEntity);
+    LCompanion.ProcessEvent(Game.GetEvents.TeamBlocked, LArgs);
+  end;
+end;
+
+procedure TD3Door.SetCompanion(const ADoor: TD3Door);
+begin
+  FCompanion := TD3EntityPtr.Make(Game, ADoor);
+end;
+
+function TD3Door.GetCompanion: TD3Door;
+var
+  LEntity: TD3Entity;
+begin
+  Result := nil;
+  if not Assigned(Game) then
+    Exit;
+  LEntity := FCompanion.GetEntity(Game);
+  if LEntity is TD3Door then
+    Result := TD3Door(LEntity);
+end;
+
+function TD3Door.TeamMaster: TD3MoverBinary;
+begin
+  // the constructor of idMover_Binary makes the mover its own master: here MoveMaster is set by the spawn, and the
+  // hide key of idEntity::Spawn comes before it
+  Result := MoveMaster;
+  if not Assigned(Result) then
+    Result := Self;
+end;
+
+procedure TD3Door.HideOnlyThis;
+begin
+  // slave->idMover_Binary::Hide(): the entity, not the team again
+  inherited Hide;
+end;
+
+procedure TD3Door.ShowOnlyThis;
+begin
+  inherited Show;
+end;
+
+procedure TD3Door.Hide;
+var
+  LMaster, LSlave: TD3MoverBinary;
+  LSlaveDoor, LCompanion: TD3Door;
+begin
+  LMaster := TeamMaster;
+  if LMaster <> Self then
+  begin
+    LMaster.Hide;
+    Exit;
+  end;
+  LSlave := Self;
+  while Assigned(LSlave) do
+  begin
+    if LSlave is TD3Door then
+    begin
+      LSlaveDoor := TD3Door(LSlave);
+      LCompanion := LSlaveDoor.GetCompanion;
+      if Assigned(LCompanion) and (LCompanion <> LMaster) and (LCompanion.TeamMaster <> LMaster) then
+        LCompanion.Hide;
+      if Assigned(LSlaveDoor.FTrigger) then
+        LSlaveDoor.FTrigger.Disable;
+      if Assigned(LSlaveDoor.FSoundTrigger) then
+        LSlaveDoor.FSoundTrigger.Disable;
+      if LSlaveDoor.AreaPortal <> 0 then
+        LSlaveDoor.SetPortalState(True);
+      // SetAASAreaState( false ): the AAS area state of the doors is not ported
+    end;
+    // every entity has a physics (InitDefaultPhysics)
+    LSlave.GetPhysics.DisableClip;
+    if LSlave is TD3Door then
+      TD3Door(LSlave).HideOnlyThis
+    else
+      LSlave.Hide;
+    LSlave := LSlave.ActivateChain;
+  end;
+end;
+
+procedure TD3Door.Show;
+var
+  LMaster, LSlave: TD3MoverBinary;
+  LSlaveDoor, LCompanion: TD3Door;
+begin
+  LMaster := TeamMaster;
+  if LMaster <> Self then
+  begin
+    LMaster.Show;
+    Exit;
+  end;
+  LSlave := Self;
+  while Assigned(LSlave) do
+  begin
+    if LSlave is TD3Door then
+    begin
+      LSlaveDoor := TD3Door(LSlave);
+      LCompanion := LSlaveDoor.GetCompanion;
+      if Assigned(LCompanion) and (LCompanion <> LMaster) and (LCompanion.TeamMaster <> LMaster) then
+        LCompanion.Show;
+      if Assigned(LSlaveDoor.FTrigger) then
+        LSlaveDoor.FTrigger.Enable;
+      if Assigned(LSlaveDoor.FSoundTrigger) then
+        LSlaveDoor.FSoundTrigger.Enable;
+      if (LSlaveDoor.AreaPortal <> 0) and (LSlaveDoor.MoverState = msPos1) then
+        LSlaveDoor.SetPortalState(False);
+      // SetAASAreaState( IsLocked() || IsNoTouch() ): not ported
+    end;
+    LSlave.GetPhysics.EnableClip;
+    if LSlave is TD3Door then
+      TD3Door(LSlave).ShowOnlyThis
+    else
+      LSlave.Show;
+    LSlave := LSlave.ActivateChain;
+  end;
 end;
 
 procedure TD3Door.EventPartBlocked(const ABlockingEntity: TD3Entity);
@@ -264,7 +426,8 @@ begin
   AType.AddEvent(AEvents.TeamBlocked,
     procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
     begin
-      TD3Door(ATarget).EventTeamBlocked;
+      TD3Door(ATarget).EventTeamBlocked(TD3Door(ATarget).EntityFromArg(AArgs[0]),
+        TD3Door(ATarget).EntityFromArg(AArgs[1]));
     end);
   AType.AddEvent(AEvents.PartBlocked,
     procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
@@ -458,6 +621,12 @@ begin
 end;
 
 function TD3Door.CreateTriggerClip(const ABounds: TGeoBounds; const AId: Integer): TD3ClipModel;
+begin
+  Result := CreateTriggerClipAt(ABounds, AId, TD3ClipConvert.ToGeo(GetPhysics.GetOrigin));
+end;
+
+function TD3Door.CreateTriggerClipAt(const ABounds: TGeoBounds; const AId: Integer;
+  const AOrigin: TGeoVec3): TD3ClipModel;
 var
   LTraceModel: TTraceModel;
   LClip: TD3Clip;
@@ -469,7 +638,7 @@ begin
   finally
     LTraceModel.Free;
   end;
-  LClip.Link(Result, Self, AId, TD3ClipConvert.ToGeo(GetPhysics.GetOrigin), TGeoMat3.Identity);
+  LClip.Link(Result, Self, AId, AOrigin, TGeoMat3.Identity);
   Result.Contents := CONTENTS_TRIGGER;
 end;
 
@@ -649,6 +818,91 @@ begin
   else if MoverState = ms1To2 then
     NotifyEntities('triggerOpened');
   inherited EventReachedBinaryMover;
+end;
+
+class procedure TD3Door.SaveTrigger(const ATrigger: TD3ClipModel; const ASave: ID3SaveGame);
+var
+  LOrigin: TGeoVec3;
+begin
+  // the parts of WriteClipModel that a trigger of a door has: a box linked once, with no rotation
+  ASave.WriteBool(Assigned(ATrigger));
+  if not Assigned(ATrigger) then
+    Exit;
+  ASave.WriteBounds(ATrigger.Bounds);
+  LOrigin := ATrigger.Origin;
+  ASave.WriteFloat(LOrigin.X);
+  ASave.WriteFloat(LOrigin.Y);
+  ASave.WriteFloat(LOrigin.Z);
+  ASave.WriteInt(ATrigger.Contents);
+  ASave.WriteBool(ATrigger.IsEnabled);
+end;
+
+function TD3Door.RestoreTrigger(const AId: Integer; const ARestore: ID3RestoreGame): TD3ClipModel;
+var
+  LBounds: TGeoBounds;
+  LOrigin: TGeoVec3;
+  LContents: Integer;
+  LEnabled: Boolean;
+begin
+  Result := nil;
+  if not ARestore.ReadBool then
+    Exit;
+  LBounds := ARestore.ReadBounds;
+  LOrigin.X := ARestore.ReadFloat;
+  LOrigin.Y := ARestore.ReadFloat;
+  LOrigin.Z := ARestore.ReadFloat;
+  LContents := ARestore.ReadInt;
+  LEnabled := ARestore.ReadBool;
+  if not Assigned(Game.GetClip) then
+    Exit;
+  Result := CreateTriggerClipAt(LBounds, AId, LOrigin);
+  Result.Contents := LContents;
+  if not LEnabled then
+    Result.Disable;
+end;
+
+class procedure TD3Door.SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame);
+var
+  LDoor: TD3Door;
+begin
+  LDoor := TD3Door(AInstance);
+  ASave.WriteFloat(LDoor.FTriggerSize);
+  ASave.WriteBool(LDoor.FCrusher);
+  ASave.WriteBool(LDoor.FNoTouch);
+  ASave.WriteString(LDoor.FBuddy);
+  ASave.WriteInt(LDoor.FNextSoundTriggerTime);
+  ASave.WriteString(LDoor.FRequires);
+  ASave.WriteInt(LDoor.FRemoveItem);
+  ASave.WriteString(LDoor.FSyncLock);
+  ASave.WriteInt(LDoor.FNormalAxisIndex);
+  SaveTrigger(LDoor.FTrigger, ASave);
+  SaveTrigger(LDoor.FSoundTrigger, ASave);
+  ASave.WriteFloat(LDoor.FDamage);
+  // savefile->WriteObject( companionDoor )
+  ASave.WriteInt(LDoor.FCompanion.Value);
+end;
+
+class procedure TD3Door.RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame);
+var
+  LDoor: TD3Door;
+begin
+  LDoor := TD3Door(AInstance);
+  LDoor.FTriggerSize := ARestore.ReadFloat;
+  LDoor.FCrusher := ARestore.ReadBool;
+  LDoor.FNoTouch := ARestore.ReadBool;
+  LDoor.FBuddy := ARestore.ReadString;
+  LDoor.FNextSoundTriggerTime := ARestore.ReadInt;
+  LDoor.FRequires := ARestore.ReadString;
+  LDoor.FRemoveItem := ARestore.ReadInt;
+  LDoor.FSyncLock := ARestore.ReadString;
+  LDoor.FNormalAxisIndex := ARestore.ReadInt;
+  // a trigger the restored map may have made already goes: the one of the save takes its place
+  FreeAndNil(LDoor.FTrigger);
+  LDoor.FTrigger := LDoor.RestoreTrigger(DOOR_TRIGGER_ID, ARestore);
+  FreeAndNil(LDoor.FSoundTrigger);
+  LDoor.FSoundTrigger := LDoor.RestoreTrigger(SOUND_TRIGGER_ID, ARestore);
+  LDoor.FDamage := ARestore.ReadFloat;
+  LDoor.FCompanion := TD3EntityPtr.FromValue(ARestore.ReadInt);
 end;
 
 end.

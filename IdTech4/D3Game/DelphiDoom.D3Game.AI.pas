@@ -8,8 +8,8 @@
 {  Event_RealKill, the script variables, the enemy in Think, StaticMove and   }
 {  AnimMove, the chatter of the combat in SetChatSound). The movement by      }
 {  animation, to an entity or a position, around the obstacles, the sight of  }
-{  the enemy (AI.Enemy), the melee (AI.Melee, DamageFeedback) and the death  }
-{  with its ragdoll; no cinematics.                                            }
+{  the enemy (AI.Enemy), the melee (AI.Melee, DamageFeedback), the death     }
+{  with its ragdoll and the cinematics (PlayCinematic, AI.Cinematic).          }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -34,7 +34,7 @@ uses
   DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.Physics.Monster, DelphiDoom.D3Game.AI.Avoidance,
   DelphiDoom.D3Game.AI.Kick, DelphiDoom.Aas.D3.Avoid.Intf, DelphiDoom.D3Game.AI.Missile,
   DelphiDoom.D3Game.Missile.Intf, DelphiDoom.D3Game.AI.Sight.Intf, DelphiDoom.D3Game.AI.Enemy,
-  DelphiDoom.D3Game.AI.Melee;
+  DelphiDoom.D3Game.AI.Melee, DelphiDoom.D3Game.AI.Cinematic, DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>talkState_t, with the values the scripts give to <c>setTalkState</c></summary>
@@ -50,7 +50,11 @@ type
   TD3AI = class(TD3Actor)
   strict private
     FNumCinematics: Integer;
+    // nil before the spawn
+    FCinematic: TD3AICinematic;
     FActivated: Boolean;
+    FTalkTarget: TD3EntityPtr;
+    FWakeOnFlashlight: Boolean;
     FChatTime: Integer;
     FAllowMovement: Boolean;
     FAllowJointMod: Boolean;
@@ -96,6 +100,8 @@ type
     procedure SetChatSound;
     procedure StartAmbientSound;
     procedure EventActivate;
+    procedure PlayCinematic;
+    procedure UpdateCinematicVisuals;
     procedure SetFlag(const AName: AnsiString; const AValue: Boolean);
     function GetFlag(const AName: AnsiString): Boolean;
     procedure UpdateAIScript;
@@ -135,6 +141,11 @@ type
     /// </summary>
     function Pain(const AInflictor, AAttacker: TD3Entity; const ADamage: Integer; const ADir: TIdVec3;
       const ALocation: Integer): Boolean; override;
+    /// <summary>
+    ///   idAI::ApplyImpulse: no impulse for an AI that moves <c>MOVETYPE_STATIC</c> or <c>MOVETYPE_SLIDE</c> (it would
+    ///   knock it off its path), the impulse of idActor for the others
+    /// </summary>
+    procedure ApplyImpulse(const AId: Integer; const APoint, AImpulse: TIdVec3); override;
     /// <summary>idAI::Event_RealKill (<c>kill</c> posts it): no health, the figure at rest, killed by itself</summary>
     procedure RealKill;
     /// <summary>
@@ -186,8 +197,23 @@ type
     property AllowMovement: Boolean read FAllowMovement write FAllowMovement;
     /// <summary>idAI::allowJointMod</summary>
     property AllowJointMod: Boolean read FAllowJointMod write FAllowJointMod;
-    /// <summary>The <c>num_cinematics</c> key: the cinematics themselves are not played</summary>
+    /// <summary>
+    ///   The <c>num_cinematics</c> key: an AI with cinematics stays hidden until it is activated, then plays the
+    ///   animations <c>anim1</c>, <c>anim2</c>... on the torso one after the other and at the end hides again and
+    ///   activates its targets
+    /// </summary>
     property NumCinematics: Integer read FNumCinematics;
+    /// <summary>idAI::current_cinematic: 0 before the first animation and after the last</summary>
+    function CurrentCinematic: Integer;
+    /// <summary>
+    ///   idAI::Event_SetTalkTarget: the actor (or player) the AI talks to, nil for none; <c>AI_TALK</c> says whether
+    ///   there is one
+    /// </summary>
+    procedure SetTalkTarget(const AEntity: TD3Entity);
+    /// <summary>idAI::talkTarget; nil if there is none or it is gone</summary>
+    function GetTalkTarget: TD3Entity;
+    /// <summary>idAI::wakeOnFlashlight; nothing reads it: the flashlight is not ported</summary>
+    property WakeOnFlashlight: Boolean read FWakeOnFlashlight write FWakeOnFlashlight;
     /// <summary>idAI::AI_ACTIVATED</summary>
     property Activated: Boolean read FActivated;
     /// <summary>idAI::chat_time: when the next idle sound would be, 0 if the AI has none</summary>
@@ -244,13 +270,22 @@ type
     procedure DamageFeedback(const AVictim, AInflictor: TD3Entity; var ADamage: Integer); override;
     /// <summary>The melee (<c>melee_range</c>); nil in a world that is not a game</summary>
     property Melee: TD3AIMelee read FMelee;
+    /// <summary>
+    ///   idAI::Save (T33): the cinematics, activated, the chat time, the movement and joint flags, the turn, the talk
+    ///   state, the move and the saved move, the gravity and obstacle flags, the monster physics, the avoidance, the
+    ///   missiles and the enemy. The kick, the melee and the attack offsets are those of the spawn; the cinematics,
+    ///   the eye focus and the parts of idAI that are not ported are not written.
+    /// </summary>
+    class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
+    /// <summary>idAI::Restore over the AI the map spawned again</summary>
+    class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
   end;
 
 implementation
 
 uses
   System.SysUtils, System.Generics.Collections, DelphiDoom.D3Game.AIAlert, DelphiDoom.Geometry.Vec3,
-  DelphiDoom.Geometry.Bounds,
+  DelphiDoom.Geometry.Bounds, DelphiDoom.MathCore.Float.Angles,
   DelphiDoom.Models.Anim.Types, DelphiDoom.Models.Anim.Blend.Types,
   DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.ClipConvert, DelphiDoom.Collision.Types,
   DelphiDoom.DoomScript.Types,
@@ -262,10 +297,13 @@ uses
   DelphiDoom.D3Game.Projectile;
 
 const
-  SCinematicsNotPorted = 'idAI: the cinematics (''num_cinematics'') are not ported';
+  SMissingCinematicAnim = 'missing ''%s'' key on %s';
+  SCinematicNoHide = 'cinematic_no_hide';
+  SSaveAI = 'idAI::Restore: the AI ''%s'' differs from the save';
   SNoHealth = 'entity ''%s'' doesn''t have health set';
   SAmbientKey = 'snd_ambient';
   SActivated = 'AI_ACTIVATED';
+  STalk = 'AI_TALK';
   SDead = 'AI_DEAD';
   SPain = 'AI_PAIN';
   SDamage = 'AI_DAMAGE';
@@ -508,6 +546,29 @@ begin
   FAvoidBody := nil;
   FreeAndNil(FMovement);
   FreeAndNil(FTurning);
+  FreeAndNil(FCinematic);
+end;
+
+function TD3AI.CurrentCinematic: Integer;
+begin
+  Result := 0;
+  if Assigned(FCinematic) then
+    Result := FCinematic.Current;
+end;
+
+procedure TD3AI.SetTalkTarget(const AEntity: TD3Entity);
+begin
+  // a world that is not a game keeps no reference
+  if Assigned(Game) then
+    FTalkTarget := TD3EntityPtr.Make(Game, AEntity);
+  SetFlag(STalk, Assigned(AEntity));
+end;
+
+function TD3AI.GetTalkTarget: TD3Entity;
+begin
+  Result := nil;
+  if Assigned(Game) then
+    Result := FTalkTarget.GetEntity(Game);
 end;
 
 procedure TD3AI.ReadTurnAndTalk;
@@ -595,6 +656,8 @@ begin
   SetTeam(SpawnArgs.GetInt('team', '1'));
   SetRank(SpawnArgs.GetInt('rank', '0'));
   FNumCinematics := SpawnArgs.GetInt('num_cinematics', '0');
+  FreeAndNil(FCinematic);
+  FCinematic := TD3AICinematic.Create(FNumCinematics);
   TakeDamage := not SpawnArgs.GetBool('noDamage');
   Animator.SetRemoveOriginOffset(True);
   FAllowMovement := True;
@@ -945,6 +1008,15 @@ begin
     SetFlag(SHitEnemy, True);
 end;
 
+procedure TD3AI.ApplyImpulse(const AId: Integer; const APoint, AImpulse: TIdVec3);
+var
+  LMoveType: TD3MoveType;
+begin
+  LMoveType := FMovement.State.MoveType;
+  if (LMoveType <> TD3MoveType.Static) and (LMoveType <> TD3MoveType.Slide) then
+    inherited ApplyImpulse(AId, APoint, AImpulse);
+end;
+
 function TD3AI.GetMoveStatus: TD3MoveStatus;
 begin
   Result := FMovement.State.Status;
@@ -1171,12 +1243,10 @@ begin
     Exit;
   // make sure he's not dormant
   DormantStart := 0;
-  // idAI::Activate: a cinematic AI plays its next animation and activates its targets at the end of the last one;
-  // without the length of the animations that chain would run far earlier than in the original
+  // idAI::Activate: a cinematic AI plays its next animation and activates its targets at the end of the last one
   if FNumCinematics <> 0 then
   begin
-    if Assigned(Game) then
-      Game.Warning(SCinematicsNotPorted);
+    PlayCinematic;
     Exit;
   end;
   FActivated := True;
@@ -1190,6 +1260,72 @@ begin
     UpdateVisuals;
     Present;
   end;
+end;
+
+// idAI::PlayCinematic
+procedure TD3AI.PlayCinematic;
+var
+  LAnimName: AnsiString;
+  LAnim: Integer;
+  LHead: TD3AFAttachment;
+begin
+  if FCinematic.Advance = TD3CinematicStep.Finished then
+  begin
+    if not SpawnArgs.GetBool(SCinematicNoHide) then
+      Hide;
+    if Assigned(Game) then
+      ActivateTargets(Game.GetLocalPlayer)
+    else
+      ActivateTargets(nil);
+    NeverDormant := False;
+    Exit;
+  end;
+
+  Show;
+  FAllowJointMod := False;
+  Anims.AllowEyeFocus := False;
+
+  if not SpawnArgs.GetString(FCinematic.AnimKey, '', LAnimName) then
+  begin
+    if Assigned(Game) then
+      Game.Warning(AnsiString(Format(SMissingCinematicAnim, [string(FCinematic.AnimKey), string(GetName)])));
+    Exit;
+  end;
+
+  Anims.Head.BlendFrames := 0;
+  Anims.Head.LastBlendFrames := 0;
+  Anims.Head.BecomeIdle;
+  Anims.Legs.BlendFrames := 0;
+  Anims.Legs.LastBlendFrames := 0;
+  Anims.Legs.BecomeIdle;
+  Anims.Torso.BlendFrames := 0;
+  Anims.Torso.LastBlendFrames := 0;
+  // ProcessEvent( &AI_PlayAnim, ANIMCHANNEL_TORSO, animname ): no script thread waits for the result here
+  LAnim := Anims.GetAnim(ANIMCHANNEL_TORSO, LAnimName);
+  if LAnim <> 0 then
+  begin
+    CheckAnimGroup(ANIMCHANNEL_TORSO);
+    Anims.Play(ANIMCHANNEL_TORSO, LAnim, False);
+  end;
+
+  // make sure our model gets updated, and the anim bounds
+  UpdateCinematicVisuals;
+  LHead := GetHead;
+  if Assigned(LHead) then
+  begin
+    // since the body anim was updated, we need to run physics to update the position of the head
+    RunPhysics;
+    LHead.UpdateAtOnce;
+  end;
+  NeverDormant := True;
+end;
+
+procedure TD3AI.UpdateCinematicVisuals;
+begin
+  Animator.ForceUpdate;
+  UpdateAnimation;
+  UpdateVisuals;
+  Present;
 end;
 
 procedure TD3AI.SetFlag(const AName: AnsiString; const AValue: Boolean);
@@ -1239,6 +1375,8 @@ end;
 procedure TD3AI.Think;
 var
   LMoveType: TD3MoveType;
+  LPushedYaw: Single;
+  LNoDelta: TIdAngles;
 begin
   // if we are completely closed off from the player, don't do anything at all
   if CheckDormant then
@@ -1248,9 +1386,23 @@ begin
     // clear out the enemy when he dies or is hidden
     if Assigned(FEnemy) then
       FEnemy.CheckEnemyDead;
-    // the cinematics are not played; a hidden AI only runs its script
+    // the turn of a rotating pusher (idPush); the original rebuilds viewAxis from current_yaw at every think, the
+    // port only when the yaw changes here (the turning of AnimMove sets it otherwise)
+    LPushedYaw := DeltaViewAngles.Yaw;
+    LNoDelta.Zero;
+    DeltaViewAngles := LNoDelta;
+    if LPushedYaw <> 0 then
+    begin
+      FTurning.AddPushedYaw(LPushedYaw);
+      SetViewYaw(FTurning.CurrentYaw);
+    end;
+    // a cinematic AI plays its next animation when the one on the torso is done; a hidden AI only runs its script
     if FNumCinematics <> 0 then
-      RunPhysics
+    begin
+      if not IsHidden and Anims.Torso.AnimDone(0) then
+        PlayCinematic;
+      RunPhysics;
+    end
     else if IsHidden then
       UpdateAIScript
     else
@@ -1322,6 +1474,7 @@ var
   LHead: TD3AFAttachment;
   LLength: Integer;
   LModelDeath: AnsiString;
+  LNoVelocity: TIdVec3;
 begin
   // make sure the monster is activated
   if Assigned(FMissile) then
@@ -1377,7 +1530,14 @@ begin
     StartSound(SDeathSound, D3_SND_CHANNEL_VOICE, 0, LLength);
     SetShaderParm(D3_SHADERPARM_TIMEOFFSET, -(Game.GetTime * D3_MS2SEC));
     SetModel(LModelDeath);
-    // the velocity, the rest and the impacts of the monster physics are not ported
+    // the lost soul stops where it died and impulses (explosions) no longer move it
+    if Assigned(FBody) then
+    begin
+      LNoVelocity.Zero;
+      FBody.SetLinearVelocity(LNoVelocity);
+      FBody.PutToRest;
+      FBody.DisableImpact;
+    end;
   end;
 
   SetState(SStateKilled);
@@ -1512,6 +1672,84 @@ begin
   TakeDamage := not SpawnArgs.GetBool('noDamage');
   SetChatSound;
   StartAmbientSound;
+end;
+
+class procedure TD3AI.SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame);
+var
+  LAI: TD3AI;
+begin
+  LAI := TD3AI(AInstance);
+  ASave.WriteInt(LAI.FNumCinematics);
+  ASave.WriteBool(LAI.FActivated);
+  ASave.WriteInt(LAI.FChatTime);
+  ASave.WriteBool(LAI.FAllowMovement);
+  ASave.WriteBool(LAI.FAllowJointMod);
+  LAI.FTurning.SaveTo(ASave);
+  ASave.WriteInt(Ord(LAI.FTalkState));
+  // the cinematics and the talk of idAI::Save: current_cinematic, talkTarget, wakeOnFlashlight
+  ASave.WriteInt(LAI.FCinematic.Current);
+  ASave.WriteInt(LAI.FTalkTarget.Value);
+  ASave.WriteBool(LAI.FWakeOnFlashlight);
+  LAI.FMovement.SaveTo(ASave);
+  ASave.WriteBool(LAI.FDisableGravity);
+  ASave.WriteBool(LAI.FIgnoreObstacles);
+  // the parts the spawn made or not (a world that is not a game has none of them)
+  ASave.WriteBool(Assigned(LAI.FBody));
+  if Assigned(LAI.FBody) then
+    LAI.FBody.SaveTo(ASave);
+  ASave.WriteBool(Assigned(LAI.FAvoidance));
+  if Assigned(LAI.FAvoidance) then
+    LAI.FAvoidance.SaveTo(ASave);
+  ASave.WriteBool(Assigned(LAI.FMissile));
+  if Assigned(LAI.FMissile) then
+    LAI.FMissile.SaveTo(ASave);
+  ASave.WriteBool(Assigned(LAI.FEnemy));
+  if Assigned(LAI.FEnemy) then
+    LAI.FEnemy.SaveTo(ASave);
+end;
+
+class procedure TD3AI.RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame);
+var
+  LAI: TD3AI;
+  LTalkState: Integer;
+  LCinematic: Integer;
+begin
+  LAI := TD3AI(AInstance);
+  LAI.FNumCinematics := ARestore.ReadInt;
+  LAI.FActivated := ARestore.ReadBool;
+  LAI.FChatTime := ARestore.ReadInt;
+  LAI.FAllowMovement := ARestore.ReadBool;
+  LAI.FAllowJointMod := ARestore.ReadBool;
+  LAI.FTurning.RestoreFrom(ARestore);
+  LTalkState := ARestore.ReadInt;
+  if (LTalkState < Ord(Low(TD3TalkState))) or (LTalkState > Ord(High(TD3TalkState))) then
+    ARestore.Error(AnsiString(Format(SSaveAI, [string(LAI.GetName)])));
+  LAI.FTalkState := TD3TalkState(LTalkState);
+  LCinematic := ARestore.ReadInt;
+  if (LCinematic < 0) or (LCinematic > LAI.FCinematic.Count) then
+    ARestore.Error(AnsiString(Format(SSaveAI, [string(LAI.GetName)])));
+  LAI.FCinematic.Current := LCinematic;
+  LAI.FTalkTarget := TD3EntityPtr.FromValue(ARestore.ReadInt);
+  LAI.FWakeOnFlashlight := ARestore.ReadBool;
+  LAI.FMovement.RestoreFrom(ARestore);
+  LAI.FDisableGravity := ARestore.ReadBool;
+  LAI.FIgnoreObstacles := ARestore.ReadBool;
+  if ARestore.ReadBool <> Assigned(LAI.FBody) then
+    ARestore.Error(AnsiString(Format(SSaveAI, [string(LAI.GetName)])));
+  if Assigned(LAI.FBody) then
+    LAI.FBody.RestoreFrom(ARestore);
+  if ARestore.ReadBool <> Assigned(LAI.FAvoidance) then
+    ARestore.Error(AnsiString(Format(SSaveAI, [string(LAI.GetName)])));
+  if Assigned(LAI.FAvoidance) then
+    LAI.FAvoidance.RestoreFrom(ARestore);
+  if ARestore.ReadBool <> Assigned(LAI.FMissile) then
+    ARestore.Error(AnsiString(Format(SSaveAI, [string(LAI.GetName)])));
+  if Assigned(LAI.FMissile) then
+    LAI.FMissile.RestoreFrom(ARestore);
+  if ARestore.ReadBool <> Assigned(LAI.FEnemy) then
+    ARestore.Error(AnsiString(Format(SSaveAI, [string(LAI.GetName)])));
+  if Assigned(LAI.FEnemy) then
+    LAI.FEnemy.RestoreFrom(ARestore);
 end;
 
 end.

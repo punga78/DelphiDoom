@@ -81,6 +81,11 @@ type
       const ALog: ILog; const AConfig: TD3ImageConfig; const AName: AnsiString; const AGenerator: TD3ImageGenerator);
     destructor Destroy; override;
     /// <summary>
+    ///   The owner of the generator goes away: the generator is dropped, and Bind of an image without a texture is
+    ///   ED3BackendException
+    /// </summary>
+    procedure DetachGenerator;
+    /// <summary>
     ///   idImage::Bind: without a texture the generator is called first (ActuallyLoadImage; ED3BackendException without
     ///   a generator: the files are loaded by a generator that the caller gives), then the GL part on the current unit
     /// </summary>
@@ -204,6 +209,11 @@ destructor TD3GlImage.Destroy;
 begin
   FSelector.Free;
   inherited Destroy;
+end;
+
+procedure TD3GlImage.DetachGenerator;
+begin
+  FGenerator := nil;
 end;
 
 class function TD3GlImage.MakePowerOfTwo(const ANumber: Integer): Integer;

@@ -23,7 +23,7 @@ interface
 uses
   System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.Aas.D3.Intf,
   DelphiDoom.Aas.D3.Avoid.Types, DelphiDoom.Aas.D3.Avoid.Intf, DelphiDoom.Aas.D3.Avoid.PathFinder,
-  DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.AI.Movement;
+  DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.AI.Movement, DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
@@ -62,6 +62,10 @@ type
     /// <param name="AFound">there is a path all the way to the goal</param>
     function Apply(const ABody: IAvoidBody; const AFound: Boolean; const APath: TAvoidPath;
       const AGoal: TIdVec3): TIdVec3;
+    /// <summary>The part of idAI::Save of the avoidance (T33): whether the last search failed</summary>
+    procedure SaveTo(const ASave: ID3SaveGame);
+    /// <summary>The same part of idAI::Restore</summary>
+    procedure RestoreFrom(const ARestore: ID3RestoreGame);
   end;
 
 implementation
@@ -192,6 +196,16 @@ begin
   else
     FMovement.SetStatus(TD3MoveStatus.BlockedByObject);
   Result := LObstacle.GetPhysics.GetOrigin;
+end;
+
+procedure TD3AIAvoidance.SaveTo(const ASave: ID3SaveGame);
+begin
+  ASave.WriteBool(FFailed);
+end;
+
+procedure TD3AIAvoidance.RestoreFrom(const ARestore: ID3RestoreGame);
+begin
+  FFailed := ARestore.ReadBool;
 end;
 
 end.

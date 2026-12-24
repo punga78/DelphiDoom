@@ -65,6 +65,8 @@ type
     procedure DovrebbeMorireSenzaRagdoll;
     [Test]
     procedure DovrebbeMettereARiposoConUnDannoNullo;
+    [Test]
+    procedure ConModelDeathDovrebbeFermarsiEIgnorareGliImpulsi;
   end;
 
 implementation
@@ -90,6 +92,7 @@ const
     'entityDef ai_ragdoll { "spawnclass" "idAI" "model" "test_cube" "ragdoll" "test_figure" "health" "100" }'#10 +
     'entityDef ai_plain { "spawnclass" "idAI" "model" "test_cube" "health" "100" }'#10 +
     'entityDef ai_velocity { "inherit" "ai_ragdoll" "velocityTime" "100" }'#10 +
+    'entityDef ai_lostsoul { "inherit" "ai_plain" "model_death" "test_cube" "size" "16 16 32" }'#10 +
     'entityDef damage_test { "damage" "40" }'#10 +
     'entityDef damage_none { "damage" "0" }'#10;
   // a figure of two boxes tied by a ball joint, for the model of the cube (joints "origin" and "arm")
@@ -121,6 +124,14 @@ const
     '"name" "fast1"'#10 +
     '"origin" "200 200 40"'#10 +
     '}'#10;
+  // a map of its own: an AI with a size has the monster physics and warns that the map has no AAS file
+  SLostSoulEntities =
+    '// entity 3'#10 +
+    '{'#10 +
+    '"classname" "ai_lostsoul"'#10 +
+    '"name" "soul1"'#10 +
+    '"origin" "-200 120 40"'#10 +
+    '}'#10;
 
 procedure TTestD3GameRagdoll.SetDataFile(const AName, AFile: string);
 var
@@ -142,6 +153,7 @@ begin
   FFiles.SetFile('script/doom_defs.script', TD3SyntheticData.DOOM_DEFS);
   FFiles.SetFile('script/doom_main.script', TD3SyntheticData.DOOM_MAIN);
   FFiles.SetFile('maps/a.map', TD3MapRig.MapText(True) + SEntities);
+  FFiles.SetFile('maps/b.map', TD3MapRig.MapText(True) + SLostSoulEntities);
   SetDataFile('models/test/cube.md5mesh', 'cube.md5mesh');
   SetDataFile('models/test/cube.md5anim', 'cube.md5anim');
   FLog := TIdLibLogRecorder.Create;
@@ -333,6 +345,28 @@ begin
   Assert.AreEqual(100, LDead.Health);
   Assert.IsFalse(LDead.Ragdoll.IsActive);
   Assert.IsTrue(LDead.Ragdoll.Physics.IsAtRest, 'la figura e'' a riposo');
+end;
+
+procedure TTestD3GameRagdoll.ConModelDeathDovrebbeFermarsiEIgnorareGliImpulsi;
+var
+  LSoul: TD3AI;
+  LOrigin: TIdVec3;
+begin
+  // idAI::Killed with model_death (the lost soul, AI.cpp): SetLinearVelocity( vec3_zero ), PutToRest,
+  // DisableImpact: it stays where it died, also in the air, and an explosion does not move it
+  FComposition.Loader.UnloadMap;
+  FComposition.Loader.LoadMap('maps/b');
+  Frames(3);
+  LSoul := AI('soul1');
+  // with a size the AI has the monster physics, which falls from the spawn
+  Assert.IsFalse(LSoul.GetPhysics.IsAtRest, 'it falls before it dies');
+  LSoul.Damage('damage_test', 3.0);
+  Assert.IsTrue(LSoul.GetPhysics.IsAtRest, 'at rest at the death');
+  LOrigin := LSoul.GetPhysics.GetOrigin;
+  LSoul.ApplyImpulse(0, LOrigin, TIdVec3.Create(100000, 0, 0));
+  Frames(10);
+  Assert.AreEqual(Double(LOrigin.X), Double(LSoul.GetPhysics.GetOrigin.X), 0.0001, 'the impulse is ignored');
+  Assert.AreEqual(Double(LOrigin.Z), Double(LSoul.GetPhysics.GetOrigin.Z), 0.0001, 'it does not fall');
 end;
 
 end.

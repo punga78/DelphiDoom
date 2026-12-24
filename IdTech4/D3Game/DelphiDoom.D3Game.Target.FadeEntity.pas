@@ -21,7 +21,8 @@ unit DelphiDoom.D3Game.Target.FadeEntity;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec4, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Target;
+  DelphiDoom.IdLib.Math.Vec4, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Target,
+  DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
@@ -38,6 +39,10 @@ type
   public
     /// <summary>The <c>EVENT</c> lines: <c>activate</c></summary>
     class procedure DeclareEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents); static;
+    /// <summary>idTarget_FadeEntity::Save: fadeFrom, fadeStart, fadeEnd</summary>
+    class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
+    /// <summary>idTarget_FadeEntity::Restore</summary>
+    class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
     /// <summary>The fade: the colour of the targets goes to the one of this entity; no physics is run</summary>
     procedure Think; override;
   end;
@@ -54,6 +59,26 @@ begin
     begin
       TD3TargetFadeEntity(ATarget).EventActivate;
     end);
+end;
+
+class procedure TD3TargetFadeEntity.SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame);
+var
+  LSelf: TD3TargetFadeEntity;
+begin
+  LSelf := TD3TargetFadeEntity(AInstance);
+  ASave.WriteVec4(LSelf.FFadeFrom);
+  ASave.WriteInt(LSelf.FFadeStart);
+  ASave.WriteInt(LSelf.FFadeEnd);
+end;
+
+class procedure TD3TargetFadeEntity.RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame);
+var
+  LSelf: TD3TargetFadeEntity;
+begin
+  LSelf := TD3TargetFadeEntity(AInstance);
+  LSelf.FFadeFrom := ARestore.ReadVec4;
+  LSelf.FFadeStart := ARestore.ReadInt;
+  LSelf.FFadeEnd := ARestore.ReadInt;
 end;
 
 procedure TD3TargetFadeEntity.EventActivate;

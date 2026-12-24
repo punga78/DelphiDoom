@@ -6,9 +6,10 @@
 {  FinishSetup, SetupBody, SetupHead, Attach, Hide, Show, CheckBlink, the    }
 {  script object with its thread, the destructor, LoadAF, StartRagdoll,       }
 {  StopRagdoll, RemoveAttachments, Damage, SetState, the figure in            }
-{  GetPhysicsToVisualTransform and UpdateAnimationControllers). The joints    }
-{  copied to the head, the damage groups, the gibs, DropItems, DropAFs, the   }
-{  IK, the vision and the pain are not ported.                                }
+{  GetPhysicsToVisualTransform, UpdateAnimationControllers, Gib). The joints  }
+{  copied to the head, the IK and the vision are not ported; the damage       }
+{  groups are in Actor.DamageGroups, the pain in Actor.Pain, DropItems in      }
+{  DeathDrops, the gibs in AFEntity.Gibbable and DropAFs in AFEntity.Base.    }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -27,11 +28,12 @@ unit DelphiDoom.D3Game.Actor;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.MathCore.Float.Angles,
   DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.AFEntity.Gibbable, DelphiDoom.D3Game.Entity,
   DelphiDoom.D3Game.AFAttachment, DelphiDoom.D3Game.Actor.Anims, DelphiDoom.D3Game.Actor.Script,
   DelphiDoom.D3Game.ActorScripts.Intf, DelphiDoom.D3Game.Animation.Intf, DelphiDoom.D3Game.Intf,
-  DelphiDoom.D3Game.AF, DelphiDoom.D3Game.DamageEffect.Intf, DelphiDoom.D3Game.Actor.Pain;
+  DelphiDoom.D3Game.AF, DelphiDoom.D3Game.DamageEffect.Intf, DelphiDoom.D3Game.Actor.Pain,
+  DelphiDoom.D3Game.Actor.DamageGroups, DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
@@ -47,6 +49,7 @@ type
     FTeam: Integer;
     FModelOffset: TIdVec3;
     FViewAxis: TIdMat3;
+    FDeltaViewAngles: TIdAngles;
     FUseCombatBounds: Boolean;
     FFovDot: Single;
     FPainDelay: Integer;
@@ -64,7 +67,7 @@ type
     FBlinkMaximum: Integer;
     FPainTime: Integer;
     FPain: TD3ActorPain;
-    FGibWarned: Boolean;
+    FDamageGroups: TD3ActorDamageGroups;
     function AnimSource: TD3ActorAnimSource;
     procedure ConstructScript;
     procedure SetupBody;
@@ -79,6 +82,8 @@ type
     procedure SpawnAttachments;
     procedure SpawnAttachment(const AClassName: AnsiString);
     procedure Attach(const AEntity: TD3Entity);
+    procedure SetupDamageGroups;
+    procedure NoteZoneDamage(const ALocation, ABefore, AAfter: Integer);
     procedure SetupHead;
     procedure SetupHeadAnimations;
     function CurrentTime: Integer;
@@ -124,8 +129,10 @@ type
     ///   the running event
     /// </summary>
     procedure ScriptDoneProcessing;
-    /// <summary>idActor::Gib: the gibs are not ported, a warning the first time</summary>
-    procedure Gib(const ADamageDefName: AnsiString); virtual;
+  public
+    /// <summary>idActor::Gib: idAFEntity_Gibbable::Gib once, then the head is hidden and the voice stops</summary>
+    procedure Gib(const ADir: TIdVec3; const ADamageDefName: AnsiString); override;
+  protected
     /// <summary>The entity with its joints and the default surface type of idActor, flesh</summary>
     function DamageEffectTarget: TD3DamageEffectTarget; override;
   public
@@ -168,10 +175,10 @@ type
     /// <summary>idActor::RemoveAttachments: the attached entities with the key <c>remove</c> go</summary>
     procedure RemoveAttachments;
     /// <summary>
-    ///   idActor::Damage: the damage of the def times the scale, truncated (no damage groups: every location counts
-    ///   as one); the attacker is told; at zero health the actor is killed (and gibbed below -20 if both keys say
-    ///   so), else it feels pain; no damage puts the figure to rest. The final boss takes damage only from the soul
-    ///   cube.
+    ///   idActor::Damage: the damage of the def times the scale, truncated, then scaled by the damage group of the
+    ///   location (GetDamageForLocation); the attacker is told; at zero health the actor is killed (and gibbed below
+    ///   -20 if both keys say so), else it feels pain; no damage puts the figure to rest. The final boss takes damage
+    ///   only from the soul cube.
     /// </summary>
     procedure Damage(const AInflictor, AAttacker: TD3Entity; const ADir: TIdVec3; const ADamageDefName: AnsiString;
       const AScale: Single; const ALocation: Integer); override;
@@ -182,7 +189,7 @@ type
     procedure ProjectOverlay(const AOrigin, ADir: TIdVec3; const ASize: Single; const AMaterial: AnsiString); override;
     /// <summary>
     ///   idActor::Pain: the figure at rest, the pain sound at most once every <c>pain_delay</c>, and true if a pain
-    ///   animation plays (<c>PainAnim</c>; no damage groups)
+    ///   animation plays (<c>PainAnim</c>, by the damage group of the location)
     /// </summary>
     function Pain(const AInflictor, AAttacker: TD3Entity; const ADamage: Integer; const ADir: TIdVec3;
       const ALocation: Integer): Boolean; override;
@@ -192,6 +199,8 @@ type
     function PainDebounceTime: Integer;
     /// <summary>The figure of the <c>ragdoll</c> key; nil without one</summary>
     function Ragdoll: TD3AF;
+    /// <summary>The damage groups of the joints (<c>damage_zone</c>, <c>damage_scale</c>), read at the spawn</summary>
+    property DamageGroups: TD3ActorDamageGroups read FDamageGroups;
     /// <summary>The animation states of head, torso and legs</summary>
     property Anims: TD3ActorAnims read FAnims;
     /// <summary>A script error has stopped the scripts of the actor</summary>
@@ -214,6 +223,15 @@ type
     property ModelOffset: TIdVec3 read FModelOffset;
     /// <summary>idActor::viewAxis: the axis of the physics at the spawn, then the one the mind turns</summary>
     property ViewAxis: TIdMat3 read FViewAxis;
+    /// <summary>
+    ///   idActor::deltaViewAngles: the turn a rotating pusher gave the actor (<c>idPush</c>), added by the mind to its
+    ///   yaw and cleared (<c>idAI::Think</c>)
+    /// </summary>
+    property DeltaViewAngles: TIdAngles read FDeltaViewAngles write FDeltaViewAngles;
+    /// <summary>idActor::GetDeltaViewAngles</summary>
+    function GetDeltaViewAngles: TIdAngles; override;
+    /// <summary>idActor::SetDeltaViewAngles</summary>
+    procedure SetDeltaViewAngles(const AAngles: TIdAngles); override;
     /// <summary>The <c>use_combat_bbox</c> key</summary>
     property UseCombatBounds: Boolean read FUseCombatBounds;
     /// <summary>idActor::fovDot: the cosine of half the <c>fov</c></summary>
@@ -224,19 +242,30 @@ type
     property PainThreshold: Integer read FPainThreshold;
     /// <summary>The <c>finalBoss</c> key</summary>
     property FinalBoss: Boolean read FFinalBoss;
+    /// <summary>
+    ///   idActor::Save (T33): team, rank, modelOffset, viewAxis, the combat bounds, fovDot, the pain values, finalBoss,
+    ///   the visual that follows the view, the head and the attachments, the animations and the script with their
+    ///   threads, the blink, the time of the pain and the warning of the gib. The combat model, the AAS location and
+    ///   the damage groups that are not ported are not written.
+    /// </summary>
+    class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
+    /// <summary>idActor::Restore over the actor, its head and its attachments that the map spawned again</summary>
+    class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
   end;
 
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.MathCore.Float.Conversions, DelphiDoom.MathCore.Float.Angles,
+  System.SysUtils, DelphiDoom.MathCore.Float.Conversions,
   DelphiDoom.Scanner.IdDict, DelphiDoom.Models.Anim.Animator,
   DelphiDoom.Models.Anim.Types, DelphiDoom.DoomScript.Types, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.AnimatedEntity,
   DelphiDoom.D3Game.AnimState, DelphiDoom.D3Game.Light, DelphiDoom.Models.Anim.Blend.Types,
-  DelphiDoom.Decl.Material.Types;
+  DelphiDoom.Decl.Material.Types, DelphiDoom.D3Game.DeathDrops, DelphiDoom.D3Game.DamageZoneStats.Intf;
 
 const
+  SDeathDrops = 'death';
   SScriptObjectMissing = 'Script object ''%s'' not found on entity ''%s''.';
+  SSaveAttachments = 'idActor::Restore: the attachments of ''%s'' differ from the save';
   SCannotSpawnAttachment = 'Couldn''t spawn ''%s'' to attach to entity ''%s''';
   SAttachJointNotFound = 'Joint ''%s'' not found for attaching ''%s'' on ''%s''';
   SHeadJointNotFound = 'Joint ''%s'' not found for ''head_joint'' on ''%s''';
@@ -259,7 +288,6 @@ const
   SUnknownDamageDef = 'Unknown damageDef ''%s''' + #10;
   // idSoulCubeMissile::Type: the only inflictor that hurts the final boss
   SSoulCubeClass = 'idSoulCubeMissile';
-  SGibNotPorted = 'idActor::Gib: the gibs are not ported, ''%s'' is not gibbed by ''%s''';
   SUnknownFunction = 'Unknown function ''%s'' in the script object of ''%s''';
   DEGREES_TO_RADIANS = Pi / 180;
 
@@ -280,6 +308,7 @@ begin
   FAnims := TD3ActorAnims.Create(AnimSource);
   FScript := TD3ActorScript.Create;
   FPain := TD3ActorPain.Create;
+  FDamageGroups := TD3ActorDamageGroups.Create;
 end;
 
 procedure TD3Actor.SpawnActor;
@@ -290,6 +319,7 @@ begin
   Animator.ClearAllAnims(CurrentTime, 0);
   Animator.SetFrame(ANIMCHANNEL_ALL, FindAnim(SPoseAnim), 0, 0, 0);
   SpawnAttachments;
+  SetupDamageGroups;
   SetupHead;
   // clear the bind anim
   Animator.ClearAllAnims(CurrentTime, 0);
@@ -398,6 +428,30 @@ begin
   AEntity.BindToJoint(Self, LJoint, True);
 end;
 
+procedure TD3Actor.SetupDamageGroups;
+var
+  LSelf: TD3Actor;
+begin
+  // a local: a closure that captures the implicit Self is fragile at 64 bit
+  LSelf := Self;
+  FDamageGroups.Setup(SpawnArgs, Animator.NumJoints,
+    function(AJointNames: AnsiString): TArray<Integer>
+    begin
+      Result := LSelf.Animator.GetJointList(AJointNames);
+    end);
+end;
+
+procedure TD3Actor.NoteZoneDamage(const ALocation, ABefore, AAfter: Integer);
+var
+  LGroup: AnsiString;
+  LStats: ID3DamageZoneStats;
+begin
+  // the counts of the summary of Doom3 -headless: the hits on a joint of a zone
+  LGroup := FDamageGroups.GetDamageGroup(ALocation);
+  if (LGroup <> '') and Assigned(Game) and Supports(Game.GetDamageStats, ID3DamageZoneStats, LStats) then
+    LStats.NoteZoneDamage(LGroup, ABefore, AAfter);
+end;
+
 procedure TD3Actor.SetupHead;
 var
   LModel, LJointName: AnsiString;
@@ -439,8 +493,8 @@ begin
     Exit;
   end;
   LHead.SetName(GetName + SHeadSuffix);
-  // the damage groups are not ported: the damage of the head goes to its joint
-  TD3AFAttachment(LHead).SetBody(Self, LModel, LJoint);
+  // the damage joint of the head is the first joint of the head damage group (head_joint if it has none)
+  TD3AFAttachment(LHead).SetBody(Self, LModel, FDamageGroups.HeadDamageJoint(LJoint));
   FHead := TD3EntityPtr.Make(Game, LHead);
 
   LOrigin.Zero;
@@ -763,7 +817,10 @@ begin
   LContactEnd := LNow + SpawnArgs.GetFloat('ragdoll_contactFrictionEnd', '2.0');
   AF.Physics.SetContactFrictionDent(LContactDent, LContactStart, LContactEnd);
 
-  // idMoveableItem::DropItems and idAFEntity_Base::DropAFs ( this, "death" ) are not ported
+  // drop any items the actor is holding
+  TD3DeathDrops.DropItems(Game, Self, SDeathDrops);
+  // drop any articulated figures the actor is holding
+  DropAFs(Game, Self, SDeathDrops, nil);
   RemoveAttachments;
   Result := True;
 end;
@@ -816,7 +873,7 @@ procedure TD3Actor.Damage(const AInflictor, AAttacker: TD3Entity; const ADir: TI
 var
   LInflictor, LAttacker: TD3Entity;
   LDef: ID3EntityDef;
-  LDamage: Integer;
+  LDamage, LBefore: Integer;
   LScaled: Double;
   LWasAlive: Boolean;
 begin
@@ -841,7 +898,9 @@ begin
   LScaled := AScale;
   LScaled := LDef.GetDict.GetInt('damage') * LScaled;
   LDamage := Trunc(LScaled);
-  // GetDamageForLocation: the damage groups (damage_zone, damage_scale) are not ported, every scale is one
+  LBefore := LDamage;
+  LDamage := FDamageGroups.GetDamageForLocation(LDamage, ALocation);
+  NoteZoneDamage(ALocation, LBefore, LDamage);
 
   // inform the attacker that they hit someone
   if Assigned(LAttacker) then
@@ -857,7 +916,7 @@ begin
       NoteDamage(LDamage, LWasAlive);
       Killed(LInflictor, LAttacker, LDamage, ADir, ALocation);
       if (Health < -20) and SpawnArgs.GetBool('gib') and LDef.GetDict.GetBool('gib') then
-        Gib(ADamageDefName);
+        Gib(ADir, ADamageDefName);
     end
     else
     begin
@@ -898,8 +957,7 @@ begin
   LInput.PainThreshold := FPainThreshold;
   LInput.PainTime := FPainTime;
   LInput.AllowPain := FAnims.AllowPain;
-  // GetDamageGroup: no damage groups
-  LInput.DamageGroup := '';
+  LInput.DamageGroup := FDamageGroups.GetDamageGroup(ALocation);
   LInput.AnimPrefix := FAnims.Prefix;
   LInput.HasAnim :=
     function(AName: AnsiString): Boolean
@@ -921,12 +979,18 @@ begin
   Result := FPain.DebounceTime;
 end;
 
-procedure TD3Actor.Gib(const ADamageDefName: AnsiString);
+procedure TD3Actor.Gib(const ADir: TIdVec3; const ADamageDefName: AnsiString);
+var
+  LHead: TD3AFAttachment;
 begin
-  if FGibWarned then
+  // no gibbing in multiplayer (the port is single player); only gib once
+  if Gibbed then
     Exit;
-  FGibWarned := True;
-  Warn(Format(SGibNotPorted, [string(GetName), string(ADamageDefName)]));
+  inherited Gib(ADir, ADamageDefName);
+  LHead := GetHead;
+  if Assigned(LHead) then
+    LHead.Hide;
+  StopSound(D3_SND_CHANNEL_VOICE);
 end;
 
 procedure TD3Actor.SetState(const AName: AnsiString);
@@ -967,6 +1031,16 @@ end;
 procedure TD3Actor.SetViewYaw(const AYaw: Single);
 begin
   FViewAxis := TIdRotationConversions.AnglesToMat(TIdAngles.Create(0, AYaw, 0));
+end;
+
+function TD3Actor.GetDeltaViewAngles: TIdAngles;
+begin
+  Result := FDeltaViewAngles;
+end;
+
+procedure TD3Actor.SetDeltaViewAngles(const AAngles: TIdAngles);
+begin
+  FDeltaViewAngles := AAngles;
 end;
 
 procedure TD3Actor.ScriptError(const AText: AnsiString);
@@ -1096,6 +1170,7 @@ begin
     FScript.Shutdown;
   FreeAndNil(FScript);
   FreeAndNil(FPain);
+  FreeAndNil(FDamageGroups);
   inherited Destroy;
 end;
 
@@ -1139,6 +1214,77 @@ begin
   if Assigned(LHead) then
     LHead.Show;
   ShowBound(True);
+end;
+
+class procedure TD3Actor.SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame);
+var
+  LActor: TD3Actor;
+  LIndex: Integer;
+begin
+  LActor := TD3Actor(AInstance);
+  ASave.WriteInt(LActor.FTeam);
+  ASave.WriteInt(LActor.FRank);
+  ASave.WriteVec3(LActor.FModelOffset);
+  ASave.WriteMat3(LActor.FViewAxis);
+  // deltaViewAngles: the turn a rotating pusher gave and the mind has not taken yet
+  ASave.WriteAngles(LActor.FDeltaViewAngles);
+  ASave.WriteBool(LActor.FUseCombatBounds);
+  ASave.WriteFloat(LActor.FFovDot);
+  ASave.WriteInt(LActor.FPainDelay);
+  ASave.WriteInt(LActor.FPainThreshold);
+  ASave.WriteBool(LActor.FFinalBoss);
+  ASave.WriteBool(LActor.FVisualFollowsView);
+  ASave.WriteInt(LActor.FHead.Value);
+  ASave.WriteInt(Length(LActor.FAttachments));
+  for LIndex := 0 to Length(LActor.FAttachments) - 1 do
+    ASave.WriteInt(LActor.FAttachments[LIndex].Value);
+  LActor.FAnims.SaveTo(ASave);
+  LActor.FScript.SaveTo(ASave);
+  ASave.WriteBool(LActor.FScriptFailed);
+  ASave.WriteInt(LActor.FBlinkAnim);
+  ASave.WriteInt(LActor.FBlinkTime);
+  ASave.WriteInt(LActor.FBlinkMinimum);
+  ASave.WriteInt(LActor.FBlinkMaximum);
+  ASave.WriteInt(LActor.FPainTime);
+  LActor.FPain.SaveTo(ASave);
+  // damageGroups and damageScale of idActor::Save
+  // the gib is of idAFEntity_Gibbable (gibbed): the warning of the gib that was not ported is gone
+  LActor.FDamageGroups.SaveTo(ASave);
+end;
+
+class procedure TD3Actor.RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame);
+var
+  LActor: TD3Actor;
+  LIndex: Integer;
+begin
+  LActor := TD3Actor(AInstance);
+  LActor.FTeam := ARestore.ReadInt;
+  LActor.FRank := ARestore.ReadInt;
+  LActor.FModelOffset := ARestore.ReadVec3;
+  LActor.FViewAxis := ARestore.ReadMat3;
+  LActor.FDeltaViewAngles := ARestore.ReadAngles;
+  LActor.FUseCombatBounds := ARestore.ReadBool;
+  LActor.FFovDot := ARestore.ReadFloat;
+  LActor.FPainDelay := ARestore.ReadInt;
+  LActor.FPainThreshold := ARestore.ReadInt;
+  LActor.FFinalBoss := ARestore.ReadBool;
+  LActor.FVisualFollowsView := ARestore.ReadBool;
+  LActor.FHead := TD3EntityPtr.FromValue(ARestore.ReadInt);
+  // the head and the attachments are spawned by the spawn of the actor: the same number on the same map
+  if ARestore.ReadInt <> Length(LActor.FAttachments) then
+    ARestore.Error(AnsiString(Format(SSaveAttachments, [string(LActor.GetName)])));
+  for LIndex := 0 to Length(LActor.FAttachments) - 1 do
+    LActor.FAttachments[LIndex] := TD3EntityPtr.FromValue(ARestore.ReadInt);
+  LActor.FAnims.RestoreFrom(ARestore);
+  LActor.FScript.RestoreFrom(ARestore);
+  LActor.FScriptFailed := ARestore.ReadBool;
+  LActor.FBlinkAnim := ARestore.ReadInt;
+  LActor.FBlinkTime := ARestore.ReadInt;
+  LActor.FBlinkMinimum := ARestore.ReadInt;
+  LActor.FBlinkMaximum := ARestore.ReadInt;
+  LActor.FPainTime := ARestore.ReadInt;
+  LActor.FPain.RestoreFrom(ARestore);
+  LActor.FDamageGroups.RestoreFrom(ARestore);
 end;
 
 end.

@@ -5,7 +5,7 @@
 {  Port of Doom 3 (id Software): game\Misc.h, Misc.cpp (idAnimated: Spawn,     }
 {  PlayNextAnim, Event_Activate, Event_Start, Event_AnimDone, Event_Footstep). }
 {  Not ported: the ragdoll (startRagdoll), launchMissiles, the combat model,   }
-{  the sound transform of the sound joint, Save and Restore.                   }
+{  the sound transform of the sound joint (Save and Restore: T33).            }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -25,7 +25,8 @@ interface
 
 uses
   DelphiDoom.DoomScript.EventRegistry, DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.ClassBase,
-  DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.AFEntity.Gibbable;
+  DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.AFEntity.Gibbable,
+  DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
@@ -63,6 +64,13 @@ type
     property AnimIndex: Integer read FAnimIndex;
     /// <summary>Activated and not yet done (only without a list)</summary>
     property Activated: Boolean read FActivated;
+    /// <summary>
+    ///   idAnimated::Save (T33): the index and number of the anims, the anim, the blend frames, the joint of the sound,
+    ///   the activator and activated. The ragdoll of idAnimated is not ported: nothing of it.
+    /// </summary>
+    class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
+    /// <summary>idAnimated::Restore</summary>
+    class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
   end;
 
 implementation
@@ -297,6 +305,34 @@ var
   LLength: Integer;
 begin
   StartSound('snd_footstep', D3_SND_CHANNEL_BODY, 0, LLength);
+end;
+
+class procedure TD3Animated.SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame);
+var
+  LAnimated: TD3Animated;
+begin
+  LAnimated := TD3Animated(AInstance);
+  ASave.WriteInt(LAnimated.FAnimIndex);
+  ASave.WriteInt(LAnimated.FNumAnims);
+  ASave.WriteInt(LAnimated.FAnim);
+  ASave.WriteInt(LAnimated.FBlendFrames);
+  ASave.WriteJoint(LAnimated.FSoundJoint);
+  ASave.WriteInt(LAnimated.FActivator.Value);
+  ASave.WriteBool(LAnimated.FActivated);
+end;
+
+class procedure TD3Animated.RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame);
+var
+  LAnimated: TD3Animated;
+begin
+  LAnimated := TD3Animated(AInstance);
+  LAnimated.FAnimIndex := ARestore.ReadInt;
+  LAnimated.FNumAnims := ARestore.ReadInt;
+  LAnimated.FAnim := ARestore.ReadInt;
+  LAnimated.FBlendFrames := ARestore.ReadInt;
+  LAnimated.FSoundJoint := ARestore.ReadJoint;
+  LAnimated.FActivator := TD3EntityPtr.FromValue(ARestore.ReadInt);
+  LAnimated.FActivated := ARestore.ReadBool;
 end;
 
 end.

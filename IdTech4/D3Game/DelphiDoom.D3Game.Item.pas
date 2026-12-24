@@ -3,9 +3,9 @@
 {  DelphiDoom: Doom 3 game library - idItem                                    }
 {                                                                              }
 {  Port of Doom 3 (id Software): game\Item.h, Item.cpp (idItem: Spawn, Think,  }
-{  GetAttributes, GiveToPlayer, Pickup and the events). The highlight shell,   }
-{  the fx, the multiplayer rules, the snapshots, Save and Restore              }
-{  and the subclasses of idItem are not ported.                                }
+{  GetAttributes, GiveToPlayer, Pickup, the events, Save and Restore). The     }
+{  highlight shell, the fx, the multiplayer rules, the snapshots and the       }
+{  subclasses of idItem are not ported.                                        }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -27,7 +27,8 @@ uses
   DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Scanner.IdDict, DelphiDoom.DoomScript.EventDef,
   DelphiDoom.DoomScript.EventRegistry, DelphiDoom.Collision.Types, DelphiDoom.Geometry.Bounds,
   DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.ClassSystem, DelphiDoom.D3Game.Entity,
-  DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.Local, DelphiDoom.D3Game.Player;
+  DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.Local, DelphiDoom.D3Game.Player,
+  DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
@@ -89,6 +90,13 @@ type
     property Spin: Boolean read FSpin;
     /// <summary>False with <c>no_touch</c>, or with <c>triggerFirst</c> until it is triggered</summary>
     property CanPickUp: Boolean read FCanPickUp;
+    /// <summary>
+    ///   idItem::Save (T33): orgOrigin, spin, canPickUp and the bounds the item drops with (renderEntity.bounds of the
+    ///   original). pulse, the shell and lastCycle are not members of the port.
+    /// </summary>
+    class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
+    /// <summary>idItem::Restore</summary>
+    class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
   end;
 
 implementation
@@ -326,7 +334,7 @@ begin
   LAttributes := TIdDict.Create;
   try
     GetAttributes(LAttributes);
-    Result := APlayer.GiveItem(LAttributes);
+    Result := APlayer.GiveItem(LAttributes, SpawnArgs);
   finally
     LAttributes.Free;
   end;
@@ -442,6 +450,28 @@ begin
   EmitSound('snd_respawn', D3_SND_CHANNEL_ITEM);
   // don't double respawn
   CancelEvent(FRespawnEvent);
+end;
+
+class procedure TD3Item.SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame);
+var
+  LItem: TD3Item;
+begin
+  LItem := TD3Item(AInstance);
+  ASave.WriteVec3(LItem.FOrgOrigin);
+  ASave.WriteBool(LItem.FSpin);
+  ASave.WriteBool(LItem.FCanPickUp);
+  ASave.WriteBounds(LItem.FDropBounds);
+end;
+
+class procedure TD3Item.RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame);
+var
+  LItem: TD3Item;
+begin
+  LItem := TD3Item(AInstance);
+  LItem.FOrgOrigin := ARestore.ReadVec3;
+  LItem.FSpin := ARestore.ReadBool;
+  LItem.FCanPickUp := ARestore.ReadBool;
+  LItem.FDropBounds := ARestore.ReadBounds;
 end;
 
 end.

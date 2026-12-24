@@ -1,4 +1,4 @@
-﻿{******************************************************************************}
+{******************************************************************************}
 {                                                                              }
 {  DelphiDoom: Doom 3 headless program - shared types                          }
 {                                                                              }
@@ -13,7 +13,7 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.Clock.Intf, DelphiDoom.Wad.Fs.Intf, DelphiDoom.Wad.Fs.Write.Intf,
-  DelphiDoom.GameHost.Audio.Intf;
+  DelphiDoom.GameHost.Audio.Intf, DelphiDoom.D3Host.Intf;
 
 const
   /// <summary>The program ran what it was asked</summary>
@@ -52,6 +52,11 @@ type
     SoundDevice: TD3SoundDeviceFactory;
     /// <summary>The devices of the mixing</summary>
     Sound: TD3SoundOptions;
+    /// <summary>
+    ///   Sys_GetEvent of the engine when no source of input is given to the engine (a script of events,
+    ///   <c>-guievents</c>); nil: the program has no devices (no events)
+    /// </summary>
+    Events: ID3EventSource;
   end;
 
   /// <summary>

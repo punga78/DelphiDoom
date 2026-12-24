@@ -23,7 +23,8 @@ interface
 uses
   DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.DoomScript.EventDef, DelphiDoom.DoomScript.EventRegistry,
   DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.ClassSystem, DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.Entity,
-  DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Camera, DelphiDoom.D3Game.Camera.Types;
+  DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Camera, DelphiDoom.D3Game.Camera.Types,
+  DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
@@ -63,6 +64,10 @@ type
     procedure Stop; override;
     /// <summary>The <c>fov</c> key</summary>
     property Fov: Single read FFov;
+    /// <summary>idCameraView::Save (T33): fov, attachedTo, attachedView</summary>
+    class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
+    /// <summary>idCameraView::Restore</summary>
+    class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
   end;
 
 implementation
@@ -180,6 +185,26 @@ begin
     AView.Axis := LEntity.GetPhysics.GetAxis;
 
   Game.CalcViewFov(FFov, AView.FovX, AView.FovY);
+end;
+
+class procedure TD3CameraView.SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame);
+var
+  LCamera: TD3CameraView;
+begin
+  LCamera := TD3CameraView(AInstance);
+  ASave.WriteFloat(LCamera.FFov);
+  ASave.WriteInt(LCamera.FAttachedTo.Value);
+  ASave.WriteInt(LCamera.FAttachedView.Value);
+end;
+
+class procedure TD3CameraView.RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame);
+var
+  LCamera: TD3CameraView;
+begin
+  LCamera := TD3CameraView(AInstance);
+  LCamera.FFov := ARestore.ReadFloat;
+  LCamera.FAttachedTo := TD3EntityPtr.FromValue(ARestore.ReadInt);
+  LCamera.FAttachedView := TD3EntityPtr.FromValue(ARestore.ReadInt);
 end;
 
 end.

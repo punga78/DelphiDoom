@@ -23,7 +23,7 @@ interface
 
 uses
   DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.ClassBase,
-  DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Entity;
+  DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
@@ -52,6 +52,10 @@ type
       const ATeleportStage: TDoomScriptEventDef);
     /// <summary>idPlayerStart::Spawn: no stage of a teleport under way</summary>
     class procedure SpawnClass(const AInstance: TD3Class); static;
+    /// <summary>idPlayerStart::Save: teleportStage</summary>
+    class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
+    /// <summary>idPlayerStart::Restore</summary>
+    class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
     /// <summary>The <c>EVENT</c> lines: <c>activate</c> and <c>&lt;TeleportStage&gt;</c></summary>
     class procedure DeclareEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents;
       const ATeleportStage: TDoomScriptEventDef); static;
@@ -88,6 +92,16 @@ end;
 class procedure TD3PlayerStart.SpawnClass(const AInstance: TD3Class);
 begin
   TD3PlayerStart(AInstance).FTeleportStage := 0;
+end;
+
+class procedure TD3PlayerStart.SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame);
+begin
+  ASave.WriteInt(TD3PlayerStart(AInstance).FTeleportStage);
+end;
+
+class procedure TD3PlayerStart.RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame);
+begin
+  TD3PlayerStart(AInstance).FTeleportStage := ARestore.ReadInt;
 end;
 
 class procedure TD3PlayerStart.DeclareEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents;

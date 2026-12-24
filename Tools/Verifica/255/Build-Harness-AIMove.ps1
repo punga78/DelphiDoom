@@ -7,7 +7,8 @@
 # source at build time (see its header): the enums of AI.h, the class idAASFindAttackPosition, idAASFindAttackPosition
 # (constructor, destructor, TestArea), idAI::ReachedPos, PointReachableAreaNum, PathToGoal, StopMove, MoveToEnemy,
 # MoveToAttackPosition, ClearEnemy, EnemyDead, SetEnemyPosition, SetEnemy, GetMovePos, Event_MoveToEnemy,
-# Event_MoveToAttackPosition, Event_CanReachEnemy and idActor::GetAASLocation. Nothing of Doom 3 is stored in the
+# Event_MoveToAttackPosition, Event_CanReachEnemy, Event_CanReachEntity, Event_GetReachableEntityPosition and
+# idActor::GetAASLocation. Nothing of Doom 3 is stored in the
 # repository. Every scenario Tests\Data\D3Game\aimove\scenarios\<name>.scn gives
 # Tests\Data\D3Game\aimove\golden\<name>.golden.txt, on the .aas files of Tests\Data\AasD3.
 #
@@ -95,6 +96,7 @@ if (-not $NoBuild) {
     (Get-Function $events 'idAI::Event_MoveToAttackPosition') + "`n" +
     (Get-Function $events 'idAI::Event_CanReachEnemy') + "`n" +
     (Get-Function $events 'idAI::Event_CanReachEntity') + "`n" +
+    (Get-Function $events 'idAI::Event_GetReachableEntityPosition') + "`n" +
     (Get-Function $actor 'idActor::GetAASLocation')
   # the default arguments of the declarations are not repeated in the definitions
   $driver = Read-Text (Join-Path $PSScriptRoot 'harness_aimove.cpp')

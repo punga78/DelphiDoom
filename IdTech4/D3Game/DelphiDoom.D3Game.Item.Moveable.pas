@@ -4,8 +4,9 @@
 {                                                                              }
 {  Port of Doom 3 (id Software): game\Item.h, Item.cpp (idMoveableItem: Spawn, }
 {  Think, Pickup, Event_DropToFloor, Event_Gib, Gib). Not ported: the smoke    }
-{  trail and the smoke puff of the gib (no particles), DropItem and DropItems  }
-{  (nothing drops items yet), Save, Restore and the snapshots.                 }
+{  trail and the smoke puff of the gib (no particles; the number it draws is   }
+{  drawn), DropItem and DropItems (nothing drops items yet) and the snapshots  }
+{  (Save and Restore: T33).                                                    }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -27,7 +28,8 @@ uses
   DelphiDoom.IdLib.Math.Vec3, DelphiDoom.DoomScript.EventRegistry, DelphiDoom.D3Game.ClassBase,
   DelphiDoom.D3Game.ClassSystem, DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Local,
   DelphiDoom.D3Game.GravityCVar.Intf, DelphiDoom.D3Game.CollisionModels.Intf, DelphiDoom.D3Game.ClipModel,
-  DelphiDoom.D3Game.Item, DelphiDoom.D3Game.Player, DelphiDoom.D3Game.PhysicsRigidBody;
+  DelphiDoom.D3Game.Item, DelphiDoom.D3Game.Player, DelphiDoom.D3Game.PhysicsRigidBody,
+  DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
@@ -76,6 +78,13 @@ type
     property Body: TD3PhysicsRigidBody read FBody;
     /// <summary>The trigger of the pickup; nil if the game has no clip</summary>
     property Trigger: TD3ClipModel read FTrigger;
+    /// <summary>
+    ///   idMoveableItem::Save (T33): the rigid body (when the item has one) and the contents of the trigger, which is
+    ///   linked again where the body is. The smoke and the gib are not ported.
+    /// </summary>
+    class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
+    /// <summary>idMoveableItem::Restore over the body and the trigger the spawn made</summary>
+    class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
   end;
 
 implementation
@@ -91,8 +100,11 @@ const
   SItemClass = 'idItem';
   SDropToFloor = '<dropToFloor>';
   SGib = 'gib';
+  // the smoke puff of idMoveableItem::Gib
+  SSmokeGibKey = 'smoke_gib';
   SNoCollisionModel = 'idMoveableItem ''%s'': cannot load collision model %s' + #10;
   SNoSmoke = 'idMoveableItem ''%s'': the smoke trail ''%s'' is not ported';
+  SSaveBody: AnsiString = 'idMoveableItem::Restore: the rigid body or the trigger differs from the save';
 
   D3_DEFAULT_GRAVITY: Single = 1066.0;
   D3_DEFAULT_TRIGGER_SIZE = '16.0';
@@ -292,9 +304,50 @@ end;
 
 procedure TD3MoveableItem.EventGib;
 begin
-  // the smoke puff is not ported
-  if Assigned(Game) then
-    PostEventMS(Game.GetEvents.Remove, 0);
+  if not Assigned(Game) then
+    Exit;
+  // the smoke puff is not emitted; the number of EmitSmoke is drawn all the same (part of the sequence of the game)
+  if Length(SpawnArgs.GetString(SSmokeGibKey)) > 0 then
+    Game.CRandomFloat;
+  // remove the entity
+  PostEventMS(Game.GetEvents.Remove, 0);
+end;
+
+class procedure TD3MoveableItem.SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame);
+var
+  LItem: TD3MoveableItem;
+begin
+  LItem := TD3MoveableItem(AInstance);
+  ASave.WriteBool(Assigned(LItem.FBody));
+  if Assigned(LItem.FBody) then
+    LItem.FBody.SaveTo(ASave);
+  ASave.WriteBool(Assigned(LItem.FTrigger));
+  if Assigned(LItem.FTrigger) then
+  begin
+    ASave.WriteInt(LItem.FTrigger.Contents);
+    ASave.WriteBool(LItem.FTrigger.IsEnabled);
+  end;
+end;
+
+class procedure TD3MoveableItem.RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame);
+var
+  LItem: TD3MoveableItem;
+begin
+  LItem := TD3MoveableItem(AInstance);
+  if ARestore.ReadBool <> Assigned(LItem.FBody) then
+    ARestore.Error(SSaveBody);
+  if Assigned(LItem.FBody) then
+    LItem.FBody.RestoreFrom(ARestore);
+  if ARestore.ReadBool <> Assigned(LItem.FTrigger) then
+    ARestore.Error(SSaveBody);
+  if not Assigned(LItem.FTrigger) then
+    Exit;
+  LItem.FTrigger.Contents := ARestore.ReadInt;
+  if ARestore.ReadBool then
+    LItem.FTrigger.Enable
+  else
+    LItem.FTrigger.Disable;
+  LItem.RelinkTrigger;
 end;
 
 end.

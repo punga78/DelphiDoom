@@ -12,19 +12,19 @@ unit DelphiDoom.Doom3.View.Gl.Context;
 interface
 
 uses
-  Winapi.Windows, System.SysUtils, System.Math, dglOpenGL;
+  Winapi.Windows, System.SysUtils, System.Math, dglOpenGL, DelphiDoom.D3Backend.FloatMask;
 
 type
   /// <summary>
-  ///   A WGL context with a depth buffer, current on the thread that made it. The floating point exceptions are
-  ///   masked while it lives, as the drivers want
+  ///   A WGL context with a depth buffer, current on the thread that made it. The floating point exceptions of the
+  ///   FPU and of SSE are masked while it lives, as the drivers want
   /// </summary>
   TD3ViewGlContext = class
   strict private
     FWindow: HWND;
     FDeviceContext: HDC;
     FContext: HGLRC;
-    FMask: TArithmeticExceptionMask;
+    FMask: TD3FloatMask;
     class constructor Create;
     procedure Fail(const AMessage: string);
   public
@@ -68,7 +68,7 @@ var
   LIndex: Integer;
 begin
   inherited Create;
-  FMask := SetExceptionMask(exAllArithmeticExceptions);
+  FMask := TD3FloatMask.Create;
   if not Assigned(GL_LibHandle) and not InitOpenGL then
     raise ED3ViewException.Create(SNoLibrary);
   FWindow := AWindow;
@@ -101,7 +101,8 @@ begin
   end;
   if FDeviceContext <> 0 then
     ReleaseDC(FWindow, FDeviceContext);
-  SetExceptionMask(FMask);
+  // the two masks of before, after the last call to the driver
+  FMask.Free;
   inherited Destroy;
 end;
 
