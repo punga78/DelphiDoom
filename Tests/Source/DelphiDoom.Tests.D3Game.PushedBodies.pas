@@ -79,6 +79,13 @@ type
     procedure IlGibConFumoDovrebbeEstrarreUnNumero;
     [Test]
     procedure LaPortaNascostaDovrebbeNascondereEPoiMostrareLaCompagna;
+    /// <summary>
+    ///   idDoor::SetAASAreaState (Mover.cpp): a locked or untouchable door closes its AAS areas from the spawn
+    ///   (Event_ClosePortal, Lock); unlocking or hiding it opens them; Show closes them again with the lock of the
+    ///   door; a lock on a hidden door does not close them
+    /// </summary>
+    [Test]
+    procedure LaPortaDovrebbeChiudereEAprireLeSueAreeAas;
   end;
 
 implementation
@@ -432,6 +439,36 @@ begin
   Assert.IsFalse(LCompanion.IsHidden, 'the companion is shown');
   Assert.IsTrue(LDoor.GetPhysics.GetClipModel.IsEnabled, 'the clip model of the door again');
   Assert.IsTrue(LCompanion.GetPhysics.GetClipModel.IsEnabled, 'the clip model of the companion again');
+end;
+
+procedure TTestD3GamePushedBodies.LaPortaDovrebbeChiudereEAprireLeSueAreeAas;
+const
+  SLockedKeys = '"angle" "0"'#10'"lip" "-112"'#10'"time" "1"'#10'"locked" "1"'#10;
+  SPlainKeys = '"angle" "0"'#10'"lip" "-112"'#10'"time" "1"'#10;
+var
+  LLocked, LNoTouch, LPlain: TD3Door;
+begin
+  Load(DoorText('locked1', '-48 300 37', SLockedKeys, 36) + DoorText('notouch1', '0 -300 37', SDoorKeys, 36) +
+    DoorText('plain1', '200 0 37', SPlainKeys, 36));
+  LLocked := Door('locked1');
+  LNoTouch := Door('notouch1');
+  LPlain := Door('plain1');
+  Assert.IsTrue(LLocked.AasAreaClosed, 'the locked door closes its areas');
+  Assert.IsTrue(LNoTouch.AasAreaClosed, 'the door with no_touch closes its areas');
+  Assert.IsFalse(LPlain.AasAreaClosed, 'a door neither locked nor untouchable');
+  LLocked.Lock(0);
+  Assert.IsFalse(LLocked.AasAreaClosed, 'unlocked');
+  LLocked.Lock(1);
+  Assert.IsTrue(LLocked.AasAreaClosed, 'locked again at pos1');
+  LNoTouch.Hide;
+  Assert.IsFalse(LNoTouch.AasAreaClosed, 'a hidden door opens its areas');
+  LNoTouch.Show;
+  Assert.IsTrue(LNoTouch.AasAreaClosed, 'shown again, no_touch closes them');
+  LPlain.Hide;
+  LPlain.Lock(1);
+  Assert.IsFalse(LPlain.AasAreaClosed, 'a lock on a hidden door leaves them open');
+  LPlain.Show;
+  Assert.IsTrue(LPlain.AasAreaClosed, 'shown, the lock closes them');
 end;
 
 initialization

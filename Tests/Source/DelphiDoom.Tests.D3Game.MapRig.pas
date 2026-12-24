@@ -106,7 +106,8 @@ uses
   DelphiDoom.D3Game.CollisionModels, DelphiDoom.D3Game.RenderModelCollision,
   DelphiDoom.D3Game.StaticMaterialInfo, DelphiDoom.D3Game.Camera.Classes,
   DelphiDoom.Tests.D3Game.FakeScriptClock, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Entity,
-  DelphiDoom.D3Render.Factory;
+  DelphiDoom.D3Render.Factory, DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.Target.SetInfluence,
+  DelphiDoom.D3Game.FuncRadioChatter, DelphiDoom.D3Game.Player.TeleportEvents, DelphiDoom.D3Game.PlayerStart;
 
 const
   SDefaultScriptName = 'script/doom_main.script';
@@ -213,6 +214,8 @@ var
   LServices: TD3GameServices;
   LGame: TD3GameLocal;
   LClock: ID3ScriptClock;
+  LTeleportStage: TDoomScriptEventDef;
+  LExitTeleporter: TDoomScriptEventDef;
 begin
   inherited Create;
   FScripts := TDoomScriptTestRig.Create;
@@ -304,6 +307,18 @@ begin
     begin
       Result := TD3Entity.Create(LGame, LGame);
     end, TD3Entity.SpawnClass);
+  // the influences, the radio chatter and the teleports of the player (#255), after the classes above so that their
+  // numbers stay
+  TD3TargetSetInfluence.Declare(FClasses, FEvents, FScripts.Machine.Events, FGame);
+  TD3FuncRadioChatter.Declare(FClasses, FEvents, FScripts.Machine.Events, FGame);
+  TD3PlayerTeleportEvents.Declare(FClasses.GetClass('idPlayer'), FScripts.Machine.Events);
+  LTeleportStage := FScripts.Machine.Events.Define('<TeleportStage>', 'e');
+  LExitTeleporter := FScripts.Machine.Events.FindEvent('exitTeleporter');
+  TD3PlayerStart.DeclareEvents(FClasses.Declare('idPlayerStart', 'idEntity',
+    function: TD3Class
+    begin
+      Result := TD3PlayerStart.Create(LGame, LGame, LTeleportStage, LExitTeleporter);
+    end, TD3PlayerStart.SpawnClass), FEvents, LTeleportStage);
   FClasses.Init;
   FBridge.BindClasses(FClasses);
   FScripts.Files.SetFile(SDefaultScriptName, SDefaultScript);

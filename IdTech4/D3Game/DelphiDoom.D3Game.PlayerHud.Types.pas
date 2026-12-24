@@ -53,12 +53,14 @@ type
   end;
 
   /// <summary>Why idPlayer::DrawHUD or idPlayerView::SingleView did not draw the hud</summary>
-  TD3HudSkip = (hsNone, hsNoWeapon, hsCamera, hsSpectating, hsHidden);
+  TD3HudSkip = (hsNone, hsNoWeapon, hsCamera, hsSpectating, hsHidden, hsInfluence);
 
   /// <summary>The view of the player when the hud is drawn (idGameLocal::Draw, idPlayerView::SingleView)</summary>
   TD3HudView = record
-    /// <summary>gameLocal.GetCamera(): a cinematic camera is the view</summary>
+    /// <summary>gameLocal.GetCamera() or privateCameraView: a camera is the view</summary>
     Camera: Boolean;
+    /// <summary>influenceActive != INFLUENCE_NONE: no hud</summary>
+    Influence: Boolean;
     /// <summary>spectating: SingleView returns before DrawHUD</summary>
     Spectating: Boolean;
   end;

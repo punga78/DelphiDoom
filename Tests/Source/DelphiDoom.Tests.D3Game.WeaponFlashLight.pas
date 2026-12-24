@@ -16,7 +16,7 @@ uses
   DUnitX.TestFramework, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3,
   DelphiDoom.Scanner.IdDict, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Defs.Intf,
   DelphiDoom.D3Game.Missile.Intf, DelphiDoom.D3Game.WeaponFlash.Types, DelphiDoom.D3Game.WeaponFlashLight,
-  DelphiDoom.Tests.D3Game.FakeLightDefs, DelphiDoom.Tests.D3Game.FakeFlashTrace;
+  DelphiDoom.Tests.D3Game.FakeLightDefs, DelphiDoom.Tests.D3Game.FakeFlashTrace, DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>TD3WeaponFlashLight; the expected values are read from Weapon.cpp</summary>
@@ -58,6 +58,27 @@ type
     procedure DopoIlRestoreDovrebbeRiaccendereLaLuceDelColpoESpegnerlaAllaStessaOra;
     [Test]
     procedure DopoIlRestoreDiUnaLuceSpentaNonDovrebbeAccendereNulla;
+    /// <summary>
+    ///   idWeapon::AlertMonsters: the first trace of a flashlight goes from the light of the view to its target, with
+    ///   CONTENTS_OPAQUE | MASK_SHOT_RENDERMODEL | CONTENTS_FLASHLIGHT_TRIGGER, passing the owner
+    /// </summary>
+    [Test]
+    procedure LaTorciaDovrebbeTracciareFinoAlBersaglioDellaLuce;
+    /// <summary>The second trace is jittered along right and up by idMath::Sin16 of the time (31.34 and 12.17)</summary>
+    [Test]
+    procedure LaSecondaTracciaDellaTorciaDovrebbeOscillare;
+    /// <summary>
+    ///   Event_Flashlight( 0 ) (EndFlash): the light goes at the next present; Event_SetLightParm writes the parm of
+    ///   both lights
+    /// </summary>
+    [Test]
+    procedure SpegnereLaTorciaDovrebbeTogliereLaLuceESetLightParmScrivereEntrambe;
+    /// <summary>
+    ///   idWeapon::Save and Restore of the lights: a flashlight that is on comes back in the render world with its
+    ///   place, its parms and muzzleFlashEnd (the light of a shot stays until flashTime)
+    /// </summary>
+    [Test]
+    procedure DovrebbeRimettereLaLuceAccesaDalSalvataggio;
   end;
 
 implementation
@@ -255,6 +276,119 @@ begin
   finally
     LRestored.Free;
     LDefsRef := nil;
+    LStream.Free;
+  end;
+end;
+
+// a projected light as weapon_flashlight: target 512 ahead, right and up 128
+procedure FlashlightDef(const ADef: TIdDict);
+begin
+  ADef.SetValue('flashPointLight', '0');
+  ADef.SetValue('flashTarget', '512 0 0');
+  ADef.SetValue('flashRight', '0 -128 0');
+  ADef.SetValue('flashUp', '0 0 128');
+end;
+
+procedure TTestD3GameWeaponFlashLight.LaTorciaDovrebbeTracciareFinoAlBersaglioDellaLuce;
+var
+  LTrace: TD3ShotTrace;
+begin
+  FlashlightDef(FDef);
+  FFlash.ReadWeaponDef(FDef, OWNER_NUMBER);
+  FFlash.MuzzleFlashLight(FDefsRef, True, True, FIRE_TIME, 0, Placement);
+  LTrace := FFlash.AlertTrace(0, FIRE_TIME, FDef);
+  Assert.AreEqual(Single(1), LTrace.Fraction);
+  Assert.AreEqual(Single(VIEW_ORIGIN_X), FTrace.LastStart.X, 'from the light of the view');
+  // end = origin + axis * target, the axis of the joint is the identity
+  Assert.AreEqual(Single(VIEW_ORIGIN_X + 512), FTrace.LastEnd.X);
+  Assert.AreEqual(Single(0), FTrace.LastEnd.Y);
+  Assert.AreEqual(Single(50), FTrace.LastEnd.Z);
+  Assert.AreEqual(CONTENTS_OPAQUE or CONTENTS_SOLID or CONTENTS_RENDERMODEL or CONTENTS_FLASHLIGHT_TRIGGER,
+    FTrace.LastMask);
+  Assert.AreSame(TObject(FDef), FTrace.LastPass, 'the owner is skipped');
+end;
+
+procedure TTestD3GameWeaponFlashLight.LaSecondaTracciaDellaTorciaDovrebbeOscillare;
+const
+  JITTER_TIME = 50;
+var
+  LSeconds: Double;
+begin
+  FlashlightDef(FDef);
+  FFlash.ReadWeaponDef(FDef, OWNER_NUMBER);
+  FFlash.MuzzleFlashLight(FDefsRef, True, True, FIRE_TIME, 0, Placement);
+  FFlash.AlertTrace(1, 0, FDef);
+  // at time 0 the sines are 0: the same end as the first trace
+  Assert.AreEqual(Single(VIEW_ORIGIN_X + 512), FTrace.LastEnd.X);
+  Assert.AreEqual(Single(0), FTrace.LastEnd.Y);
+  Assert.AreEqual(Single(50), FTrace.LastEnd.Z);
+  FFlash.AlertTrace(1, JITTER_TIME, FDef);
+  // right * sin( 0.05 * 31.34 ), up * sin( 0.05 * 12.17 ) (idMath::Sin16 within its 1e-4 of the sine)
+  LSeconds := JITTER_TIME / 1000;
+  Assert.AreEqual(-128 * Sin(LSeconds * 31.34), Double(FTrace.LastEnd.Y), 0.05);
+  Assert.AreEqual(50 + 128 * Sin(LSeconds * 12.17), Double(FTrace.LastEnd.Z), 0.05);
+  Assert.AreEqual(Single(VIEW_ORIGIN_X + 512), FTrace.LastEnd.X);
+end;
+
+procedure TTestD3GameWeaponFlashLight.SpegnereLaTorciaDovrebbeTogliereLaLuceESetLightParmScrivereEntrambe;
+begin
+  FlashlightDef(FDef);
+  FFlash.ReadWeaponDef(FDef, OWNER_NUMBER);
+  FFlash.SetLightParm(3, 0.5);
+  Assert.AreEqual(Single(0.5), FFlash.GetLightParm(3));
+  FFlash.MuzzleFlashLight(FDefsRef, True, True, FIRE_TIME, 0, Placement);
+  Assert.AreEqual(Single(0.5), FDefs.Lights[0].ShaderParms[3], 'the view light');
+  Assert.AreEqual(Single(0.5), FDefs.Lights[1].ShaderParms[3], 'the world light');
+  // lightOn: the light stays after flashTime
+  FFlash.Present(FDefsRef, False, True, FIRE_TIME + 1000, Placement);
+  Assert.AreEqual(2, FDefs.LiveCount, 'the flashlight stays on');
+  // flashlight( 0 ): lightOn false and muzzleFlashEnd 0
+  FFlash.EndFlash;
+  FFlash.Present(FDefsRef, False, False, FIRE_TIME + 1016, Placement);
+  Assert.AreEqual(0, FDefs.LiveCount, 'off');
+  Assert.AreEqual(-1, FFlash.MuzzleFlashHandle);
+end;
+
+procedure TTestD3GameWeaponFlashLight.DovrebbeRimettereLaLuceAccesaDalSalvataggio;
+var
+  LStream: TMemoryStream;
+  LRestore: ID3RestoreGame;
+  LDefs: TD3FakeLightDefs;
+  LDefsRef: ID3RenderDefs;
+  LCopy: TD3WeaponFlashLight;
+  LIndex: Integer;
+begin
+  FlashlightDef(FDef);
+  FFlash.ReadWeaponDef(FDef, OWNER_NUMBER);
+  FFlash.SetLightParm(3, 0.5);
+  FFlash.MuzzleFlashLight(FDefsRef, True, False, FIRE_TIME, 0.25, Placement);
+  LStream := TMemoryStream.Create;
+  LCopy := TD3WeaponFlashLight.Create(FTraceRef);
+  try
+    FFlash.SaveTo(TD3FakeSaveClasses.CreateSave(LStream));
+    LRestore := TD3FakeSaveClasses.CreateRestore(LStream);
+    LDefs := TD3FakeLightDefs.Create;
+    LDefsRef := LDefs;
+    // the def gives the lights again (RestoreWeaponDef), then the save their state
+    LCopy.ReadWeaponDef(FDef, OWNER_NUMBER);
+    LCopy.RestoreFrom(LRestore, LDefsRef);
+    Assert.AreEqual(2, LDefs.LiveCount, 'the two lights in the render world again');
+    Assert.AreNotEqual(-1, LCopy.MuzzleFlashHandle);
+    for LIndex := 0 to 1 do
+    begin
+      Assert.AreEqual(Double(FDefs.Lights[LIndex].Origin.X), Double(LDefs.Lights[LIndex].Origin.X), 0, 'origin');
+      Assert.AreEqual(Single(0.5), LDefs.Lights[LIndex].ShaderParms[3], 'the parm set before the save');
+      Assert.AreEqual(Single(-1), LDefs.Lights[LIndex].ShaderParms[4], 'SHADERPARM_TIMEOFFSET of the shot');
+      Assert.AreEqual(Single(0.25), LDefs.Lights[LIndex].ShaderParms[5], 'SHADERPARM_DIVERSITY of the shot');
+    end;
+    // muzzleFlashEnd came back: the light of the shot stays 100 ms later, goes after flashTime
+    LCopy.Present(LDefsRef, False, False, FIRE_TIME + 100, Placement);
+    Assert.AreEqual(2, LDefs.LiveCount, 'still on before flashTime');
+    LCopy.Present(LDefsRef, False, False, FIRE_TIME + 250, Placement);
+    Assert.AreEqual(0, LDefs.LiveCount, 'off at muzzleFlashEnd');
+  finally
+    LRestore := nil;
+    LCopy.Free;
     LStream.Free;
   end;
 end;

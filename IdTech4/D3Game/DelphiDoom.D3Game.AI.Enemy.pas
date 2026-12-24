@@ -152,6 +152,11 @@ type
     ///   (AlertAI) and becomes its enemy
     /// </summary>
     procedure ReactToDamage(const AAttacker: TObject);
+    /// <summary>
+    ///   The enemy of idAI::Activate: the player becomes the enemy if the AI attacks it on activation
+    ///   (<c>ReactionTo( player ) &amp; ATTACK_ON_ACTIVATE</c>); nothing for nil
+    /// </summary>
+    procedure ReactToActivation(const APlayer: TObject);
     /// <summary>idAI::Event_EnemyRange: the distance to the enemy, idMath::INFINITY without one</summary>
     function EnemyRange: Single;
     /// <summary>idAI::Event_EnemyRange2D: the same across the gravity of the world (x and y)</summary>
@@ -577,6 +582,14 @@ begin
     FWorld.AlertAI(AAttacker);
     SetEnemy(AAttacker);
   end;
+end;
+
+procedure TD3AIEnemy.ReactToActivation(const APlayer: TObject);
+begin
+  if not Assigned(APlayer) then
+    Exit;
+  if (TD3AISight.ReactionTo(FOwner.GetEye(), FWorld.Describe(APlayer)) and D3_ATTACK_ON_ACTIVATE) <> 0 then
+    SetEnemy(APlayer);
 end;
 
 procedure TD3AIEnemy.SetEnemy(const ANewEnemy: TObject);

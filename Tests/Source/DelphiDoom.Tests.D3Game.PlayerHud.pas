@@ -157,6 +157,8 @@ end;
 
 function TTestD3GamePlayerHud.View(const ACamera: Boolean): TD3HudView;
 begin
+  // every field: the result of a function is not cleared (Influence was garbage at 64 bit)
+  Result := Default(TD3HudView);
   Result.Camera := ACamera;
   Result.Spectating := False;
 end;

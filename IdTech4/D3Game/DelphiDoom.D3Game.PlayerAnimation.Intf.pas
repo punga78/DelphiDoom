@@ -28,8 +28,11 @@ type
     procedure AdjustBodyAngles(const AInput: TD3PlayerBodyInput);
     /// <summary>idPlayer::Teleport: legsYaw and idealLegsYaw 0, oldViewYaw the yaw of the view</summary>
     procedure ResetLegsYaw(const AViewYaw: Single);
-    /// <summary>The flags of idPlayer::Move</summary>
-    procedure UpdateMoveConditions(const AFrozen: Boolean; const AMotion: TD3PlayerMotion);
+    /// <summary>
+    ///   The flags of idPlayer::Move; <c>AFrozen</c> (a cinematic or an influence of level 2) clears them but
+    ///   AI_ONGROUND, which is <c>AFrozenOnGround</c> (the influence of level 2)
+    /// </summary>
+    procedure UpdateMoveConditions(const AFrozen, AFrozenOnGround: Boolean; const AMotion: TD3PlayerMotion);
     /// <summary>idPlayer::UpdateConditions</summary>
     procedure UpdateConditions(const AInput: TD3PlayerConditionInput);
     /// <summary>idActor::UpdateScript</summary>

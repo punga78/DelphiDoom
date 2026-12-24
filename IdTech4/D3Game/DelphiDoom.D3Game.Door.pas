@@ -3,8 +3,8 @@
 {  DelphiDoom: Doom 3 game library - idDoor                                    }
 {                                                                              }
 {  Port of Doom 3 (id Software): game\Mover.h, Mover.cpp (idDoor, the class of }
-{  func_door). The sounds are state only (no audio). The team hide and show    }
-{  and the companion doors are ported; the AAS area state is not:              }
+{  func_door). The sounds are state only (no audio). The team hide and show,   }
+{  the companion doors and the AAS area state (SetAASAreaState) are ported:    }
 {  a door opens by <c>activate</c>, <c>open</c> or a trigger that targets it.  }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
@@ -52,6 +52,7 @@ type
     FDamage: Single;
     // companionDoor: a reference that does not keep the door (the original keeps a pointer)
     FCompanion: TD3EntityPtr;
+    FAasAreaClosed: Boolean;
     procedure EventSpawnSoundTrigger;
     procedure EventTeamBlocked(const ABlockedEntity, ABlockingEntity: TD3Entity);
     procedure EventPartBlocked(const ABlockingEntity: TD3Entity);
@@ -71,11 +72,15 @@ type
     function TeamMaster: TD3MoverBinary;
     procedure HideOnlyThis;
     procedure ShowOnlyThis;
+    procedure SetAasAreaState(const AClosed: Boolean);
   protected
     procedure EventReachedBinaryMover; override;
-    /// <summary>idDoor::Event_OpenPortal: the doors of the chain from this one (the AAS area state is not ported)</summary>
+    /// <summary>idDoor::Event_OpenPortal: the doors of the chain from this one open their portal and their AAS areas</summary>
     procedure OpenPortal; override;
-    /// <summary>idDoor::Event_ClosePortal: the visible doors of the chain from this one</summary>
+    /// <summary>
+    ///   idDoor::Event_ClosePortal: the visible doors of the chain from this one close their portal; their AAS areas
+    ///   close if this door is locked or not touchable
+    /// </summary>
     procedure ClosePortal; override;
   public
     destructor Destroy; override;
@@ -117,16 +122,19 @@ type
     property SoundTrigger: TD3ClipModel read FSoundTrigger;
     /// <summary>The axis the trigger was expanded along (the thinnest of the team's bounds)</summary>
     property NormalAxisIndex: Integer read FNormalAxisIndex;
+    /// <summary>aas_area_closed: the last state given to the AAS areas of the door</summary>
+    property AasAreaClosed: Boolean read FAasAreaClosed;
     /// <summary>
     ///   idDoor::Save (T33): triggersize, crusher, noTouch, buddy, the time of the next locked sound, requires,
     ///   removeItem, syncLock, normalAxisIndex and the two triggers (whether they exist, their box, where they are
-    ///   linked and their contents: WriteClipModel). The AAS area state, the companion door and the local trigger
-    ///   transform are not members of the port; damage is written too (the port keeps it in the door).
+    ///   linked and their contents: WriteClipModel), the companion door and aas_area_closed. The local trigger
+    ///   transform is not a member of the port; damage is written too (the port keeps it in the door).
     /// </summary>
     class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
     /// <summary>
     ///   idDoor::Restore: a trigger of the save is made again where it was (the event that made it has already run in
-    ///   the saved game), one the save does not have is freed
+    ///   the saved game), one the save does not have is freed; the AAS areas take the saved state again, on the
+    ///   bounds of the physics restored before
     /// </summary>
     class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
   end;
@@ -136,7 +144,8 @@ implementation
 uses
   DelphiDoom.Scanner.IdDict, DelphiDoom.MathCore.Float.Angles, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.TraceModel,
   DelphiDoom.Collision.Types, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipConvert,
-  DelphiDoom.D3Game.Player, DelphiDoom.Decl.Sound.Types, DelphiDoom.D3Game.Portals.Intf;
+  DelphiDoom.D3Game.Player, DelphiDoom.Decl.Sound.Types, DelphiDoom.D3Game.Portals.Intf,
+  DelphiDoom.MapFile.Aas.Types;
 
 const
   // the damage of idDoor::Event_PartBlocked to what blocks the door, on no joint
@@ -352,7 +361,7 @@ begin
         LSlaveDoor.FSoundTrigger.Disable;
       if LSlaveDoor.AreaPortal <> 0 then
         LSlaveDoor.SetPortalState(True);
-      // SetAASAreaState( false ): the AAS area state of the doors is not ported
+      LSlaveDoor.SetAasAreaState(False);
     end;
     // every entity has a physics (InitDefaultPhysics)
     LSlave.GetPhysics.DisableClip;
@@ -390,7 +399,8 @@ begin
         LSlaveDoor.FSoundTrigger.Enable;
       if (LSlaveDoor.AreaPortal <> 0) and (LSlaveDoor.MoverState = msPos1) then
         LSlaveDoor.SetPortalState(False);
-      // SetAASAreaState( IsLocked() || IsNoTouch() ): not ported
+      // the lock and no_touch of this door (the master), as the original
+      LSlaveDoor.SetAasAreaState((IsLocked <> 0) or IsNoTouch);
     end;
     LSlave.GetPhysics.EnableClip;
     if LSlave is TD3Door then
@@ -525,6 +535,9 @@ begin
           LDoor.EmitSound('snd_unlocked', D3_SND_CHANNEL_ANY);
       end;
       LDoor.SpawnArgs.SetInt('locked', AValue);
+      // IsHidden of this door, the state of the door of the team (as the original)
+      if (AValue = 0) or (not IsHidden and (LDoor.MoverState = msPos1)) then
+        LDoor.SetAasAreaState(AValue <> 0);
     end;
     LOther := LOther.ActivateChain;
   end;
@@ -789,8 +802,12 @@ begin
   LSlave := Self;
   while Assigned(LSlave) do
   begin
-    if (LSlave is TD3Door) and (LSlave.AreaPortal <> 0) then
-      LSlave.SetPortalState(True);
+    if LSlave is TD3Door then
+    begin
+      if LSlave.AreaPortal <> 0 then
+        LSlave.SetPortalState(True);
+      TD3Door(LSlave).SetAasAreaState(False);
+    end;
     LSlave := LSlave.ActivateChain;
   end;
 end;
@@ -802,10 +819,28 @@ begin
   LSlave := Self;
   while Assigned(LSlave) do
   begin
-    if not LSlave.IsHidden and (LSlave is TD3Door) and (LSlave.AreaPortal <> 0) then
-      LSlave.SetPortalState(False);
+    if not LSlave.IsHidden and (LSlave is TD3Door) then
+    begin
+      if LSlave.AreaPortal <> 0 then
+        LSlave.SetPortalState(False);
+      // IsLocked and IsNoTouch of this door, as the original
+      TD3Door(LSlave).SetAasAreaState((IsLocked <> 0) or IsNoTouch);
+    end;
     LSlave := LSlave.ActivateChain;
   end;
+end;
+
+procedure TD3Door.SetAasAreaState(const AClosed: Boolean);
+var
+  LBounds: TGeoBounds;
+begin
+  // idDoor::SetAASAreaState: the bounds of the physics of the mover, where it is now
+  FAasAreaClosed := AClosed;
+  if not Assigned(Game) then
+    Exit;
+  LBounds := TGeoBounds.Make(TD3ClipConvert.ToGeo(GetPhysics.GetAbsBoundsMin),
+    TD3ClipConvert.ToGeo(GetPhysics.GetAbsBoundsMax));
+  Game.SetAasAreaState(LBounds, AREACONTENTS_CLUSTERPORTAL or AREACONTENTS_OBSTACLE, AClosed);
 end;
 
 procedure TD3Door.EventReachedBinaryMover;
@@ -880,6 +915,7 @@ begin
   ASave.WriteFloat(LDoor.FDamage);
   // savefile->WriteObject( companionDoor )
   ASave.WriteInt(LDoor.FCompanion.Value);
+  ASave.WriteBool(LDoor.FAasAreaClosed);
 end;
 
 class procedure TD3Door.RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame);
@@ -903,6 +939,7 @@ begin
   LDoor.FSoundTrigger := LDoor.RestoreTrigger(SOUND_TRIGGER_ID, ARestore);
   LDoor.FDamage := ARestore.ReadFloat;
   LDoor.FCompanion := TD3EntityPtr.FromValue(ARestore.ReadInt);
+  LDoor.SetAasAreaState(ARestore.ReadBool);
 end;
 
 end.

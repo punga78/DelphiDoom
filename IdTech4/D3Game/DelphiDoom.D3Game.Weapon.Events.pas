@@ -245,6 +245,27 @@ begin
     procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
     begin
     end);
+  AType.AddEvent(ARegistry.Define('flashlight', 'd', #0),
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3Weapon(ATarget).EventFlashlight(AArgs[0].IntValue <> 0);
+    end);
+  AType.AddEvent(ARegistry.Define('getLightParm', 'd', 'f'),
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      ReturnFloat(LGame, TD3Weapon(ATarget).EventGetLightParm(AArgs[0].IntValue));
+    end);
+  AType.AddEvent(ARegistry.Define('setLightParm', 'df', #0),
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3Weapon(ATarget).EventSetLightParm(AArgs[0].IntValue, AArgs[1].FloatValue);
+    end);
+  AType.AddEvent(ARegistry.Define('setLightParms', 'ffff', #0),
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3Weapon(ATarget).EventSetLightParms(AArgs[0].FloatValue, AArgs[1].FloatValue, AArgs[2].FloatValue,
+        AArgs[3].FloatValue);
+    end);
   AType.AddEvent(ARegistry.Define('<clear>', '', #0),
     procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
     begin

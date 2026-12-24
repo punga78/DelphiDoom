@@ -39,7 +39,8 @@ uses
   DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.StaticEntity,
   DelphiDoom.D3Game.Mover.Periodic, DelphiDoom.D3Game.Player, DelphiDoom.D3Game.PlayerStart, DelphiDoom.D3Game.Light,
   DelphiDoom.D3Game.Sound, DelphiDoom.D3Game.Trigger.Multi, DelphiDoom.D3Game.FuncEmitter,
-  DelphiDoom.D3Game.Target.FadeEntity, DelphiDoom.D3Game.Target.Tip, DelphiDoom.D3Game.Weapon,
+  DelphiDoom.D3Game.Target.FadeEntity, DelphiDoom.D3Game.Target.Tip, DelphiDoom.D3Game.Target.SetInfluence,
+  DelphiDoom.D3Game.FuncRadioChatter, DelphiDoom.D3Game.Weapon,
   DelphiDoom.D3Game.Mover, DelphiDoom.D3Game.MoverBinary, DelphiDoom.D3Game.Door, DelphiDoom.D3Game.Trigger.Hurt,
   DelphiDoom.D3Game.Trigger.Count, DelphiDoom.D3Game.Item, DelphiDoom.D3Game.Objective,
   DelphiDoom.D3Game.ObjectiveComplete, DelphiDoom.D3Game.Camera.View, DelphiDoom.D3Game.Camera.Anim,
@@ -98,6 +99,8 @@ begin
   RegisterIfDeclared('idTarget_CallObjectFunction', nil, nil);
   RegisterIfDeclared('idTarget_FadeEntity', TD3TargetFadeEntity.SaveClass, TD3TargetFadeEntity.RestoreClass);
   RegisterIfDeclared('idTarget_Tip', TD3TargetTip.SaveClass, TD3TargetTip.RestoreClass);
+  RegisterIfDeclared('idTarget_SetInfluence', TD3TargetSetInfluence.SaveClass, TD3TargetSetInfluence.RestoreClass);
+  RegisterIfDeclared('idFuncRadioChatter', TD3FuncRadioChatter.SaveClass, TD3FuncRadioChatter.RestoreClass);
   // the classes that still blocked mars_city1 (T33), in the order of their dependencies
   RegisterIfDeclared('idMover', TD3Mover.SaveClass, TD3Mover.RestoreClass);
   RegisterIfDeclared('idMover_Binary', TD3MoverBinary.SaveClass, TD3MoverBinary.RestoreClass);

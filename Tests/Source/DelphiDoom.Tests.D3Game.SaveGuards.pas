@@ -77,6 +77,10 @@ type
     procedure DovrebbeRifiutareUnAnimazioneOltreLUltima;
     [Test]
     procedure DovrebbeRifiutareUnFotogrammaOltreLAnimazione;
+    [Test]
+    [TestCase('Quattro', '4')]
+    [TestCase('MenoUno', '-1')]
+    procedure DovrebbeRifiutareUnLivelloDInfluenzaFuoriDaiLimiti(const ALevel: Integer);
   end;
 
 implementation
@@ -87,8 +91,8 @@ uses
   DelphiDoom.D3Game.AnimatedEntity, DelphiDoom.D3Game.AI, DelphiDoom.D3Game.Player,
   DelphiDoom.D3Game.GameSaveGame, DelphiDoom.D3Game.SaveGame.Intf, DelphiDoom.D3Game.ActorScripts.Intf,
   DelphiDoom.D3Game.SavedScriptThread.Intf, DelphiDoom.D3Game.ScriptActors, DelphiDoom.D3Game.AnimatorSave,
-  DelphiDoom.D3Game.Actor.DamageGroups, DelphiDoom.Tests.Shared.Files, DelphiDoom.Tests.D3Game.MapRig,
-  DelphiDoom.Tests.D3Game.SyntheticData, DelphiDoom.Tests.D3Game.FakeSaveClasses;
+  DelphiDoom.D3Game.Actor.DamageGroups, DelphiDoom.D3Game.PlayerInfluence, DelphiDoom.Tests.Shared.Files,
+  DelphiDoom.Tests.D3Game.MapRig, DelphiDoom.Tests.D3Game.SyntheticData, DelphiDoom.Tests.D3Game.FakeSaveClasses;
 
 const
   SModels =
@@ -639,6 +643,38 @@ begin
     Assert.Contains(LMessage, 'has no frame');
   finally
     LGame.Free;
+    LStream.Free;
+  end;
+end;
+
+procedure TTestD3GameSaveGuards.DovrebbeRifiutareUnLivelloDInfluenzaFuoriDaiLimiti(const ALevel: Integer);
+var
+  LInfluence: TD3PlayerInfluence;
+  LStream: TMemoryStream;
+  LMessage: string;
+begin
+  LStream := nil;
+  LInfluence := TD3PlayerInfluence.Create(nil);
+  try
+    // influenceActive first, then the fov, the material, the entity, the radius and the skin
+    LStream := SavePart(
+      procedure(ASave: ID3SaveGame)
+      begin
+        ASave.WriteInt(ALevel);
+        ASave.WriteFloat(0);
+        ASave.WriteMaterial('');
+        ASave.WriteInt(0);
+        ASave.WriteFloat(0);
+        ASave.WriteString('');
+      end);
+    LMessage := RestoreError(LStream,
+      procedure(ARestore: ID3RestoreGame)
+      begin
+        LInfluence.RestoreFrom(ARestore);
+      end);
+    Assert.Contains(LMessage, 'invalid influence level');
+  finally
+    LInfluence.Free;
     LStream.Free;
   end;
 end;

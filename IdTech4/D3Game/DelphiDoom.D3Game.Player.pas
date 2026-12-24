@@ -41,7 +41,7 @@ uses
   DelphiDoom.D3Game.PlayerAnimation.Intf, DelphiDoom.D3Game.PlayerAnimation.Types, DelphiDoom.D3Game.GravityCVar.Intf,
   DelphiDoom.D3Game.StaminaCVar.Intf, DelphiDoom.D3Game.PlayerMovement, DelphiDoom.D3Game.PlayerDamage,
   DelphiDoom.D3Game.CombatModel, DelphiDoom.D3Game.PlayerHud, DelphiDoom.D3Game.PlayerHud.Types,
-  DelphiDoom.D3Game.SaveGame.Intf;
+  DelphiDoom.D3Game.SaveGame.Intf, DelphiDoom.D3Game.PlayerFocus, DelphiDoom.D3Game.PlayerInfluence;
 
 type
   /// <summary>
@@ -82,6 +82,13 @@ type
     FLastSavingThrowTime: Integer;
     FStaminaCVar: ID3StaminaCVar;
     FHud: TD3PlayerHud;
+    FFocus: TD3PlayerFocus;
+    FButtonMask: Integer;
+    FInfluence: TD3PlayerInfluence;
+    FPrivateCameraView: TD3EntityPtr;
+    procedure UpdateFocus;
+    function HasPrivateCameraView: Boolean;
+    function IsViewFrozen: Boolean;
     procedure SpawnAnimation;
     procedure RestorePersistantItems;
     procedure UpdateAnimation;
@@ -304,6 +311,33 @@ type
     ///   with a clip (nil without); owned, freed with the player
     /// </summary>
     function CombatModel: TD3CombatModel;
+    /// <summary>The character the player looks at and talks to (UpdateFocus)</summary>
+    property Focus: TD3PlayerFocus read FFocus;
+    /// <summary>buttonMask: the buttons held that do nothing until they are released</summary>
+    property ButtonMask: Integer read FButtonMask;
+    /// <summary>
+    ///   idPlayer::SetInfluenceLevel: an influence that starts removes every projectile and lowers the weapon
+    ///   (EnterCinematic); one that ends stops the player and raises the weapon again
+    /// </summary>
+    procedure SetInfluenceLevel(const ALevel: Integer);
+    /// <summary>
+    ///   idPlayer::SetInfluenceView: the material and the skin of the view (empty: none), the entity whose distance
+    ///   matters within the radius (above 0)
+    /// </summary>
+    procedure SetInfluenceView(const AMaterial, ASkin: AnsiString; const ARadius: Single; const AEntity: TD3Entity);
+    /// <summary>idPlayer::SetInfluenceFov: the field of view of the influence (0: the one of the player)</summary>
+    procedure SetInfluenceFov(const AFov: Single);
+    /// <summary>idPlayer::GetInfluenceLevel (D3_INFLUENCE_*)</summary>
+    function GetInfluenceLevel: Integer;
+    /// <summary>The influences on the player (level, view, entity, radius, field of view)</summary>
+    property Influence: TD3PlayerInfluence read FInfluence;
+    /// <summary>
+    ///   idPlayer::SetPrivateCameraView: the view of the player is the camera (nil: its own again); with a camera the
+    ///   player stops firing and hides, without one it shows (not as a spectator)
+    /// </summary>
+    procedure SetPrivateCameraView(const ACamera: TD3Entity);
+    /// <summary>privateCameraView; nil if there is none or it is gone</summary>
+    function PrivateCameraView: TD3Entity;
   end;
 
 implementation
@@ -319,6 +353,7 @@ uses
   DelphiDoom.D3Game.PlayerPhysics.Types, DelphiDoom.D3Game.HudGuis.Intf;
 
 const
+  SProjectileClass: AnsiString = 'idProjectile';
   D3_MAX_STAMINA = 100;
   // the distance of the floor below the destination of idPlayer::Teleport
   D3_TELEPORT_FLOOR_DISTANCE: Single = 16.0;
@@ -380,6 +415,8 @@ begin
   FInventory := TD3Inventory.Create(AWorld, SpawnArgs);
   FJournal := TD3PlayerJournal.Create;
   FWeapons := TD3PlayerWeapons.Create(Self, AWorld, FInventory, WeaponLinks);
+  FFocus := TD3PlayerFocus.Create(Game);
+  FInfluence := TD3PlayerInfluence.Create(Game);
   FItemNames.CaseSensitive := False;
   FItemNames.Duplicates := dupIgnore;
   FItemNames.Sorted := True;
@@ -395,6 +432,8 @@ begin
   // ~idActor: the threads of the animation states and of the script
   FAnimation := nil;
   FreeAndNil(FHud);
+  FInfluence.Free;
+  FFocus.Free;
   FJournal.Free;
   FInventory.Free;
   FItemNames.Free;
@@ -471,6 +510,11 @@ begin
   ASave.WriteBool(Assigned(LPlayer.FHud));
   if Assigned(LPlayer.FHud) then
     LPlayer.FHud.SaveTo(ASave);
+  // buttonMask, focusCharacter, talkCursor, focusTime, the influences, privateCameraView
+  ASave.WriteInt(LPlayer.FButtonMask);
+  LPlayer.FFocus.SaveTo(ASave);
+  LPlayer.FInfluence.SaveTo(ASave);
+  ASave.WriteInt(LPlayer.FPrivateCameraView.Value);
 end;
 
 class procedure TD3Player.RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame);
@@ -524,6 +568,11 @@ begin
     ARestore.Error(SSaveHud);
   if Assigned(LPlayer.FHud) then
     LPlayer.FHud.RestoreFrom(ARestore);
+  LPlayer.FButtonMask := ARestore.ReadInt;
+  LPlayer.FFocus.RestoreFrom(ARestore);
+  LPlayer.FInfluence.RestoreFrom(ARestore);
+  // the hidden state of the entity is restored with it: only the reference comes back
+  LPlayer.FPrivateCameraView := TD3EntityPtr.FromValue(ARestore.ReadInt);
   // the model looks where the player looks
   LPlayer.UpdateModelTransform;
 end;
@@ -587,6 +636,7 @@ begin
   LInput.LastDamageTime := LastDamageTime;
   // idPlayer::stamina, drained by AdjustSpeed
   LInput.Stamina := GetStamina;
+  LInput.InfluenceActive := FInfluence.Level <> D3_INFLUENCE_NONE;
   FAnimation.UpdateConditions(LInput);
   FAnimation.UpdateAnimState;
 end;
@@ -673,6 +723,159 @@ begin
       if Assigned(LSelf.FAnimation) then
         LSelf.FAnimation.SetAnimPrefix(APrefix);
     end;
+  Result.HasLivingFocusCharacter :=
+    function: Boolean
+    var
+      LCharacter: TD3Entity;
+    begin
+      Result := False;
+      if not Assigned(LSelf.FFocus) then
+        Exit;
+      LCharacter := LSelf.FFocus.Character;
+      Result := Assigned(LCharacter) and (LCharacter.Health > 0);
+    end;
+  Result.TalkToFocusCharacter :=
+    procedure
+    begin
+      LSelf.FButtonMask := LSelf.FButtonMask or BUTTON_ATTACK;
+      LSelf.FFocus.Character.TalkTo(LSelf);
+    end;
+  Result.IsWeaponBlocked :=
+    function: Boolean
+    begin
+      Result := (LSelf.FInfluence.Level <> D3_INFLUENCE_NONE) or LSelf.HasPrivateCameraView;
+    end;
+  Result.IsInfluenced :=
+    function: Boolean
+    begin
+      Result := LSelf.FInfluence.Level <> D3_INFLUENCE_NONE;
+    end;
+end;
+
+procedure TD3Player.UpdateFocus;
+var
+  LOldCharacter: TD3Entity;
+  LOldTalkCursor: Integer;
+  LCharacter: TD3Entity;
+begin
+  if not Assigned(FFocus) or not Assigned(Game) then
+    Exit;
+  LOldCharacter := FFocus.Character;
+  LOldTalkCursor := FFocus.TalkCursor;
+  if not FFocus.Update(Self, FView.Bob.EyePosition(Motion), FView.Angles.ViewAngles.ToForward,
+    (FUsercmd.Buttons and BUTTON_ATTACK) <> 0, FSpectating) then
+    Exit;
+  if not Assigned(FHud) then
+    Exit;
+  if LOldTalkCursor <> FFocus.TalkCursor then
+    FHud.SetTalkCursor(FFocus.TalkCursor);
+  LCharacter := FFocus.Character;
+  if LOldCharacter <> LCharacter then
+  begin
+    if Assigned(LCharacter) then
+      FHud.ShowCharacter(True, LCharacter.SpawnArgs.GetString('npc_name', 'Joe'))
+    else
+      FHud.ShowCharacter(False, '');
+  end;
+end;
+
+// IsType( idProjectile::Type ) by the names of the type hierarchy (the projectiles are of the game, not of the player)
+function IsProjectile(const AEntity: TD3Entity): Boolean;
+var
+  LType: TD3TypeInfo;
+begin
+  LType := AEntity.GetType;
+  while Assigned(LType) do
+  begin
+    if LType.Name = SProjectileClass then
+      Exit(True);
+    LType := LType.Super;
+  end;
+  Result := False;
+end;
+
+procedure TD3Player.SetInfluenceLevel(const ALevel: Integer);
+var
+  LEntity: TD3Entity;
+begin
+  if ALevel = FInfluence.Level then
+    Exit;
+  if ALevel <> D3_INFLUENCE_NONE then
+  begin
+    // remove all projectiles
+    if Assigned(Game) then
+    begin
+      LEntity := Game.GetSpawnedEntities.Next;
+      while Assigned(LEntity) do
+      begin
+        if IsProjectile(LEntity) then
+          LEntity.PostEventMS(Game.GetEvents.Remove, 0);
+        LEntity := LEntity.SpawnNode.Next;
+      end;
+    end;
+    FWeapons.EnterCinematic;
+  end
+  else
+  begin
+    if Assigned(FMovement.Physics) then
+      FMovement.Physics.SetLinearVelocity(TIdVec3.Create(0, 0, 0));
+    FWeapons.ExitCinematic;
+  end;
+  FInfluence.Level := ALevel;
+end;
+
+procedure TD3Player.SetInfluenceView(const AMaterial, ASkin: AnsiString; const ARadius: Single;
+  const AEntity: TD3Entity);
+begin
+  // the skin is kept by name: the presentation of the model of the player with influenceSkin and the time offset of
+  // its head (UpdateVisuals) are not ported
+  FInfluence.SetView(AMaterial, ASkin, ARadius, AEntity);
+end;
+
+procedure TD3Player.SetInfluenceFov(const AFov: Single);
+begin
+  FInfluence.Fov := AFov;
+end;
+
+function TD3Player.GetInfluenceLevel: Integer;
+begin
+  Result := FInfluence.Level;
+end;
+
+procedure TD3Player.SetPrivateCameraView(const ACamera: TD3Entity);
+begin
+  if Assigned(Game) then
+    FPrivateCameraView := TD3EntityPtr.Make(Game, ACamera);
+  if Assigned(ACamera) then
+  begin
+    FWeapons.StopFiring;
+    Hide;
+  end
+  else if not FSpectating then
+    Show;
+end;
+
+function TD3Player.PrivateCameraView: TD3Entity;
+begin
+  Result := nil;
+  if Assigned(Game) then
+    Result := FPrivateCameraView.GetEntity(Game);
+end;
+
+function TD3Player.HasPrivateCameraView: Boolean;
+var
+  LCamera: TD3Entity;
+begin
+  LCamera := PrivateCameraView;
+  Result := Assigned(LCamera);
+end;
+
+function TD3Player.IsViewFrozen: Boolean;
+begin
+  // gameLocal.inCinematic, gameLocal.GetCamera(), privateCameraView or an influence of level 2 (noclip and the
+  // objective system are not ported)
+  Result := Game.IsInCinematic or Assigned(Game.GetCamera) or HasPrivateCameraView or
+    (FInfluence.Level = D3_INFLUENCE_LEVEL2);
 end;
 
 function TD3Player.GetViewAngles: TIdAngles;
@@ -718,7 +921,7 @@ begin
   LState.Noclip := False;
   LState.Spectating := FSpectating;
   LState.Health := Health;
-  LState.Frozen := Game.IsInCinematic or Assigned(Game.GetCamera);
+  LState.Frozen := IsViewFrozen;
   FMovement.BeginMove(FUsercmd, FView.Angles.ViewAngles, LState);
   // FIXME: physics gets disabled somehow
   BecomeActive(D3_TH_PHYSICS);
@@ -772,12 +975,10 @@ begin
 end;
 
 procedure TD3Player.UpdateViewAngles;
-var
-  LFrozen: Boolean;
 begin
-  // idPlayer::UpdateViewAngles (noclip, the private camera, the influences and the objective system are not ported)
-  LFrozen := Game.IsInCinematic or Assigned(Game.GetCamera);
-  if FView.Angles.Update(ViewUsercmd(FUsercmd), LFrozen, Health, Game.GetTime, FrameNum) then
+  // idPlayer::UpdateViewAngles (noclip and the objective system are not ported)
+  if FView.Angles.Update(ViewUsercmd(FUsercmd), IsViewFrozen, Health, Game.GetTime, FrameNum,
+    FInfluence.Level = D3_INFLUENCE_LEVEL3) then
     // orient the model towards the direction we're looking (idEntity::SetAngles of an actor: the view axis only)
     FViewAxis := TIdRotationConversions.AnglesToMat(TIdAngles.Create(0, FView.Angles.ViewAngles.Yaw, 0));
 end;
@@ -823,12 +1024,16 @@ var
   LOldCmd: TD3Usercmd;
   LOffsets: TD3WeaponViewOffsets;
   LHasWeapon: Boolean;
+  LBobMotion: TD3PlayerMotion;
 begin
   // latch button actions
   FOldButtons := FUsercmd.Buttons;
   // grab out usercmd
   LOldCmd := FUsercmd;
   FUsercmd := FNextUsercmd;
+  // a button that talked to a character stays masked until it is released
+  FButtonMask := FButtonMask and FUsercmd.Buttons;
+  FUsercmd.Buttons := Byte(FUsercmd.Buttons and not FButtonMask);
   if Assigned(Game) and Game.IsInCinematic and Game.IsSkippingCinematic then
     Exit;
   if Assigned(Game) then
@@ -839,7 +1044,8 @@ begin
       FSpawnAnglesSet := True;
       FView.Angles.SetViewAngles(FSpawnAngles, ViewUsercmd(FUsercmd));
     end;
-    if Game.IsInCinematic then
+    // the objective system is not ported
+    if Game.IsInCinematic or (FInfluence.Level <> D3_INFLUENCE_NONE) then
     begin
       FUsercmd.ForwardMove := 0;
       FUsercmd.RightMove := 0;
@@ -856,7 +1062,7 @@ begin
   EvaluateWeaponControls;
   if Assigned(Game) then
   begin
-    FMovement.AdjustSpeed(FUsercmd, FSpectating, Game.GetMsec);
+    FMovement.AdjustSpeed(FUsercmd, FSpectating, Game.GetMsec, FInfluence.Level = D3_INFLUENCE_LEVEL3);
     FView.Bob.BobFrac := FMovement.Speed.BobFrac;
     UpdateViewAngles;
   end;
@@ -868,9 +1074,16 @@ begin
     BeginMove;
   inherited Think;
   if Assigned(FAnimation) and Assigned(Game) then
-    FAnimation.UpdateMoveConditions(Game.IsInCinematic, Motion);
+    FAnimation.UpdateMoveConditions(Game.IsInCinematic or (FInfluence.Level = D3_INFLUENCE_LEVEL2),
+      FInfluence.Level = D3_INFLUENCE_LEVEL2, Motion);
   if Assigned(Game) then
-    FView.Move(Motion, ViewUsercmd(FUsercmd), FSpectating, Health, Game.GetTime, Game.GetMsec);
+  begin
+    // idPlayer::BobCycle: an influence of level 2 bobs as in the air
+    LBobMotion := Motion;
+    if FInfluence.Level = D3_INFLUENCE_LEVEL2 then
+      LBobMotion.HasGroundContacts := False;
+    FView.Move(LBobMotion, ViewUsercmd(FUsercmd), FSpectating, Health, Game.GetTime, Game.GetMsec);
+  end;
   if Assigned(Game) and Assigned(FMovement.Physics) then
     EndMove;
   if (not FSpectating) and (Health > 0) and (not IsHidden) then
@@ -882,6 +1095,8 @@ begin
     if not FSpectating and not Game.IsInCinematic then
       FDamage.Dead := Health <= 0;
   end;
+  // update GUIs, Items, and character interactions
+  UpdateFocus;
   UpdateHudLocation;
   if Assigned(FAnimation) and Assigned(Game) then
   begin
@@ -921,6 +1136,7 @@ begin
   LInput.TakeDamage := TakeDamage;
   LInput.Spectating := FSpectating;
   LInput.InCinematic := Assigned(Game) and Game.IsInCinematic;
+  LInput.Influenced := FInfluence.Level <> D3_INFLUENCE_NONE;
   LInput.Origin := GetPhysics.GetOrigin;
   // GetDamageGroup: the damage groups of the player (damage_zone) are not ported
   LInput.DamageGroup := '';
@@ -1247,8 +1463,10 @@ begin
   FRenderView := Default(TD3ViewParms);
   FRenderViewTime := Game.GetTime;
   FHasRenderView := True;
-  // check if we should be drawing from a camera's POV
-  LCamera := Game.GetCamera;
+  // check if we should be drawing from a camera's POV (noclip is not ported)
+  LCamera := PrivateCameraView;
+  if not (LCamera is TD3Camera) then
+    LCamera := Game.GetCamera;
   if Assigned(LCamera) then
     TD3Camera(LCamera).GetViewParms(FRenderView)
   else
@@ -1258,7 +1476,11 @@ begin
     FRenderView.Axis := FView.FirstPersonViewAxis;
     // field of view (an error if it is not positive, as renderView->fov_y == 0)
     LHasWeapon := WeaponViewOffsets(LOffsets);
-    LFov := FView.CalcFov(True, FUsercmd.Buttons, LHasWeapon, LOffsets.ZoomFov, Game.GetTime);
+    // idPlayer::CalcFov: the field of view of an influence first (fxFov is not ported)
+    if FInfluence.Fov <> 0.0 then
+      LFov := FInfluence.Fov
+    else
+      LFov := FView.CalcFov(True, FUsercmd.Buttons, LHasWeapon, LOffsets.ZoomFov, Game.GetTime);
     Game.CalcViewFov(LFov, FRenderView.FovX, FRenderView.FovY);
   end;
 end;
@@ -1374,9 +1596,7 @@ begin
   if not Assigned(LExit) then
     Exit;
   LPushVelocity := LExit.SpawnArgs.GetFloat(SPushKey, SDefaultPush);
-  // SetPrivateCameraView( NULL ): the private camera view is not ported, the player shows again
-  if not FSpectating then
-    Show;
+  SetPrivateCameraView(nil);
   // setup origin and push according to the exit target
   LAxis := LExit.GetPhysics.GetAxis;
   SetOrigin(LExit.GetPhysics.GetOrigin + TIdVec3.Create(0, 0, CM_CLIP_EPSILON));
@@ -1582,7 +1802,8 @@ var
 begin
   if not Assigned(FHud) or not Assigned(Game) then
     Exit;
-  LView.Camera := Assigned(Game.GetCamera);
+  LView.Camera := Assigned(Game.GetCamera) or HasPrivateCameraView;
+  LView.Influence := FInfluence.Level <> D3_INFLUENCE_NONE;
   LView.Spectating := FSpectating;
   FHud.Draw(LView, HudStats, HudWeapon, HudSlots, Game.GetTime);
 end;

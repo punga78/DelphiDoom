@@ -27,7 +27,7 @@ interface
 
 uses
   System.SysUtils, System.Generics.Collections, DelphiDoom.IdLib.Containers.HashIndex,
-  DelphiDoom.IdLib.Containers.LinkList, DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.Types,
+  DelphiDoom.IdLib.Containers.LinkList, DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.Types, DelphiDoom.Geometry.Bounds,
   DelphiDoom.IdLib.Math.Random, DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.ClassSystem,
   DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Clip,
   DelphiDoom.D3Game.NightmareCVar.Intf, DelphiDoom.D3Game.SoundShaders.Intf, DelphiDoom.D3Game.ScriptClock.Intf,
@@ -344,6 +344,8 @@ type
     function GetActorScripts: ID3ActorScripts;
     /// <summary>idGameLocal::GetAAS( name ); nil with no navigation</summary>
     function FindAas(const AName: AnsiString): IAasNavigator;
+    /// <summary>idGameLocal::SetAASAreaState; nothing with no navigation</summary>
+    procedure SetAasAreaState(const ABounds: TGeoBounds; const AAreaContents: Integer; const AClosed: Boolean);
     /// <summary>
     ///   idGameLocal::ProjectDecal (g_decals is on): the angle (a random one if 0, drawn even with no render world),
     ///   then the square of TD3DecalWinding projected on the world at the time of the game
@@ -624,7 +626,7 @@ implementation
 
 uses
   DelphiDoom.IdLib.Text.Strings, DelphiDoom.MathCore.Float.Conversions, DelphiDoom.Geometry.Vec3,
-  DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.Mat3, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Decal.Types,
+  DelphiDoom.Geometry.Mat3, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Decal.Types,
   DelphiDoom.D3Render.Decals.Intf, DelphiDoom.IdLib.Math.Math, DelphiDoom.D3Game.Player, DelphiDoom.D3Game.ViewFov,
   DelphiDoom.D3Game.DecalWinding, DelphiDoom.Geometry.TraceModel,
   DelphiDoom.Collision.Types, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.ClipConvert,
@@ -1051,6 +1053,13 @@ begin
     Result := FServices.AasMaps.Find(AName)
   else
     Result := nil;
+end;
+
+procedure TD3GameLocal.SetAasAreaState(const ABounds: TGeoBounds; const AAreaContents: Integer;
+  const AClosed: Boolean);
+begin
+  if Assigned(FServices.AasMaps) then
+    FServices.AasMaps.SetAreaState(ABounds, AAreaContents, AClosed);
 end;
 
 function TD3GameLocal.GetAasMaps: ID3AasMaps;
