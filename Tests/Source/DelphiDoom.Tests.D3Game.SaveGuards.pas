@@ -59,6 +59,8 @@ type
     [Test]
     procedure DovrebbeRimettereLaListaDeiNemiciNellOrdineDelSalvataggio;
     [Test]
+    procedure UnNemicoToltoDallaMappaNonDovrebbeRestareNellaLista;
+    [Test]
     procedure UnEntitaNataDopoLaMappaDovrebbeEssereRifiutataPrimaDiScrivere;
     [Test]
     procedure RebindThreadDovrebbeRifiutareUnThreadSenzaControlloManuale;
@@ -337,6 +339,39 @@ begin
     Assert.AreEqual(2, Integer(Length(LEnemies)), 'the enemies of target1');
     Assert.AreEqual(LRestored.ValueOf('enemyB'), LEnemies[0], 'first the one added first');
     Assert.AreEqual(LRestored.ValueOf('enemyA'), LEnemies[1]);
+  finally
+    LRestored.Free;
+    LSaved.Free;
+    LStream.Free;
+  end;
+end;
+
+procedure TTestD3GameSaveGuards.UnNemicoToltoDallaMappaNonDovrebbeRestareNellaLista;
+var
+  LSaved: TGame;
+  LRestored: TGame;
+  LStream: TMemoryStream;
+  LGone: TD3Entity;
+  LEnemies: TArray<Integer>;
+begin
+  LStream := TMemoryStream.Create;
+  LSaved := nil;
+  LRestored := nil;
+  try
+    LSaved := TGame.Create;
+    LSaved.Frames(5);
+    LSaved.Composition.Game.EnemyLists.AddToEnd(LSaved.ValueOf('enemyB'), LSaved.ValueOf('target1'));
+    LSaved.Composition.Game.EnemyLists.AddToEnd(LSaved.ValueOf('enemyA'), LSaved.ValueOf('target1'));
+    // the enemy goes (a script removes it): its reference stays in the list, never resolved again
+    LGone := LSaved.Composition.Game.FindEntity('enemyB');
+    LSaved.Composition.Game.RemoveEntity(LGone.EntityNumber);
+    LSaved.SaveTo(LStream);
+    LRestored := TGame.Create;
+    LRestored.RestoreFrom(LStream);
+    Assert.IsNull(LRestored.Composition.Game.FindEntity('enemyB'), 'gone in the save');
+    LEnemies := LRestored.Composition.Game.EnemyLists.GetEnemies(LRestored.ValueOf('target1'));
+    Assert.AreEqual(1, Integer(Length(LEnemies)), 'the enemies of target1');
+    Assert.AreEqual(LRestored.ValueOf('enemyA'), LEnemies[0]);
   finally
     LRestored.Free;
     LSaved.Free;

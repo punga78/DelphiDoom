@@ -262,12 +262,13 @@ var
   LNumber: Integer;
   LEntity: TD3Entity;
   LHead: Integer;
-  LEnemies: TArray<Integer>;
   LEnemy: Integer;
+  LLive: TList<Integer>;
 begin
   // idActor::Save writes its enemyList in its order: here the lists that hold an entity of the table, by the value of
   // their target (also one that is gone: its enemies still name it), in the order the table first meets them
   LHeads := TList<Integer>.Create;
+  LLive := TList<Integer>.Create;
   try
     for LNumber := 0 to D3_MAX_GENTITIES - 1 do
     begin
@@ -282,12 +283,21 @@ begin
     for LHead in LHeads do
     begin
       ASave.WriteInt(LHead);
-      LEnemies := FGame.EnemyLists.GetEnemies(LHead);
-      ASave.WriteInt(Length(LEnemies));
-      for LEnemy in LEnemies do
+      // an enemy that is gone stays in the list here, never resolved again (the node of the original leaves the list
+      // with its entity): only the entities of the table are written, at least the one that led to this head
+      LLive.Clear;
+      for LEnemy in FGame.EnemyLists.GetEnemies(LHead) do
+      begin
+        LNumber := LEnemy and (D3_MAX_GENTITIES - 1);
+        if Assigned(FGame.Entities[LNumber]) and (FGame.SpawnIds[LNumber] = (LEnemy shr D3_GENTITYNUM_BITS)) then
+          LLive.Add(LEnemy);
+      end;
+      ASave.WriteInt(LLive.Count);
+      for LEnemy in LLive do
         ASave.WriteInt(LEnemy);
     end;
   finally
+    LLive.Free;
     LHeads.Free;
   end;
 end;

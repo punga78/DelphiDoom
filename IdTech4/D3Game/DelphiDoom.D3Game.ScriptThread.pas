@@ -73,8 +73,9 @@ end;
 
 destructor TD3ScriptThread.Destroy;
 begin
-  // idThread::Restart frees every thread of the machine
-  if Assigned(FThread) and (FMachine.Context.Threads.IndexOf(FThread) >= 0) then
+  // idThread::Restart frees every thread of the machine; after a restore another thread may have the address of the
+  // one freed (IndexOf only compares the pointers): it is freed only if it is still the one this object holds
+  if Assigned(FThread) and (FMachine.Context.Threads.IndexOf(FThread) >= 0) and (FThread.Holder = Self) then
     FThread.Free;
   inherited Destroy;
 end;
