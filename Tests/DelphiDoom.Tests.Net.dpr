@@ -1,4 +1,4 @@
-{******************************************************************************}
+﻿{******************************************************************************}
 {                                                                              }
 {  DelphiDoom: unit tests of the net library (DUnitX)                          }
 {                                                                              }
@@ -105,6 +105,9 @@ uses
   DelphiDoom.Tests.Net.Winsock6 in 'Source\DelphiDoom.Tests.Net.Winsock6.pas',
   DelphiDoom.Net.Datagram6.PeerTransport in '..\Framework\Sistema\NetTransport\DelphiDoom.Net.Datagram6.PeerTransport.pas',
   DelphiDoom.Tests.Net.Datagram6PeerTransport in 'Source\DelphiDoom.Tests.Net.Datagram6PeerTransport.pas',
+  DelphiDoom.Net.Datagram.PeerTransport in '..\Framework\Sistema\NetTransport\DelphiDoom.Net.Datagram.PeerTransport.pas',
+  DelphiDoom.Tests.Net.FakeDatagramSocket in 'Source\DelphiDoom.Tests.Net.FakeDatagramSocket.pas',
+  DelphiDoom.Tests.Net.DatagramPeerTransport in 'Source\DelphiDoom.Tests.Net.DatagramPeerTransport.pas',
   DelphiDoom.Tests.Shared.Skip in 'Source\DelphiDoom.Tests.Shared.Skip.pas',
   DelphiDoom.Tests.Net.WinsockLoopback in 'Source\DelphiDoom.Tests.Net.WinsockLoopback.pas';
 
