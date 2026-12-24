@@ -529,6 +529,8 @@ namespace Stile
       Res = res;
       Rules = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
       foreach (string r in rules) Rules.Add(r);
+      // S13 (la documentazione XML) non vale per i sorgenti di test: la cartella Tests\ alla radice
+      if (res.Name.Replace('/', '\\').StartsWith(@"Tests\", StringComparison.OrdinalIgnoreCase)) Rules.Remove("S13");
     }
 
     bool On(string rule) { return Rules.Contains(rule); }

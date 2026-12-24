@@ -21,7 +21,7 @@ Tools\Verifica\Controlla-Stile.ps1 -Completo                 # tutto il reposito
 Tools\Verifica\Controlla-Stile.ps1 -Diff HEAD~3..HEAD        # le unit e le routine toccate da un intervallo di commit
 Tools\Verifica\Controlla-Stile.ps1 -Indice                   # quelle dell'indice di git (git diff --cached): il cancello prima del commit
 Tools\Verifica\Controlla-Stile.ps1 -Lavoro                   # indice e albero di lavoro rispetto a HEAD, piu' i file non tracciati
-Tools\Verifica\Controlla-Stile.ps1 -Prova                    # i casi di Tests\Data\Stile (79)
+Tools\Verifica\Controlla-Stile.ps1 -Prova                    # i casi di Tests\Data\Stile (82)
 Tools\build.bat stile                                        # -Prova e poi -Indice, senza compilare
 ```
 
@@ -47,7 +47,7 @@ Il testo e' ripulito da commenti (`//`, `{ }`, `(* *)`) e stringhe prima di appl
 | S10 | media | parametri `string`, `AnsiString`, `UnicodeString`, `WideString`, `RawByteString`, `Utf8String`, `ShortString`, `TRect`, `TPoint`, `TSize`, `TGUID`, `TFormatSettings`, `TSystemTime`, `TFileTime` e i record dichiarati nella stessa unit, per valore, senza `const`/`var`/`out` |
 | S11 | alta | `except` seguito subito da `end` (anche se tra i due c'e' solo un commento) |
 | S12 | media | `begin` con altro codice sulla stessa riga (`then begin`, `do begin`, `else begin`, `: begin`, `begin X; end;`) |
-| S13 | bassa | membri `public`/`published` (procedure, function, constructor, destructor, property) di classi, record e interfacce di primo livello (il messaggio dice quale; la lettura stretta "solo classi" si ottiene restringendo la regola) della sezione `interface`, senza `/// <summary>` (o `<inheritdoc>`) nelle righe `///` contigue subito prima (gli attributi `[...]` in mezzo si saltano). Esclusi gli `override` e i membri con `[Test`, `[Setup`, `[TearDown`, `[Ignore` |
+| S13 | bassa | membri `public`/`published` (procedure, function, constructor, destructor, property) di classi, record e interfacce di primo livello (il messaggio dice quale; la lettura stretta "solo classi" si ottiene restringendo la regola) della sezione `interface`, senza `/// <summary>` (o `<inheritdoc>`) nelle righe `///` contigue subito prima (gli attributi `[...]` in mezzo si saltano). Esclusi gli `override` e i membri con `[Test`, `[Setup`, `[TearDown`, `[Ignore`. **Non vale per i sorgenti di test** (tutto cio' che sta sotto `Tests\`, deciso il 2026-12-24, issue #264) |
 | S14 | media | `= nil` e `<> nil` al posto di `Assigned()` (non `:= nil`, non i valori predefiniti e le costanti tipizzate `Nome: Tipo = nil`) |
 | S15 | bassa | TAB nei sorgenti |
 | S16 | alta | `asm` e `{$L file}` / `{$LINK file}` nel codice (non `{$L+}`) |
