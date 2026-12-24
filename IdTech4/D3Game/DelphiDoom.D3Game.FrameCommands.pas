@@ -22,7 +22,7 @@ unit DelphiDoom.D3Game.FrameCommands;
 interface
 
 uses
-  DelphiDoom.Models.Anim.Types, DelphiDoom.Models.Anim.Intf, DelphiDoom.D3Game.Entity,
+  DelphiDoom.Models.Anim.Types, DelphiDoom.Models.Anim.Intf, DelphiDoom.Models.Anim.Animator, DelphiDoom.D3Game.Entity,
   DelphiDoom.D3Game.Animation.Intf;
 
 type
@@ -46,18 +46,21 @@ type
     class procedure SendEvent(const AEntity: TD3Entity; const AAnimation: ID3Animation;
       const AEventName, AText: AnsiString); overload; static;
     class procedure FireMissileAtTarget(const AEntity: TD3Entity; const AAnimation: ID3Animation;
-      const ACommand: TAnimFrameCommand); static;
+      const AAnimator: TAnimator; const ACommand: TAnimFrameCommand); static;
   public
-    /// <summary>The command of the frame (zero based) of that animation</summary>
+    /// <summary>
+    ///   The command of the frame (zero based) of that animation; the animator of the entity gives the names of the
+    ///   joints (nil: none)
+    /// </summary>
     class procedure Run(const AEntity: TD3Entity; const AGame: ID3EntityGame; const AAnimation: ID3Animation;
-      const AAnim: IAnim; const AFrame: Integer; const ACommand: TAnimFrameCommand); static;
+      const AAnimator: TAnimator; const AAnim: IAnim; const AFrame: Integer; const ACommand: TAnimFrameCommand);
+      static;
   end;
 
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.Types,
-  DelphiDoom.D3Game.AnimatedEntity;
+  System.SysUtils, DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.Types;
 
 const
   SSoundNotFound = 'Framecommand ''%s'' on entity ''%s'', anim ''%s'', frame %d: Could not find sound ''%s''';
@@ -73,7 +76,8 @@ const
   SOUND_GLOBAL = 8;
 
 class procedure TD3FrameCommandRunner.Run(const AEntity: TD3Entity; const AGame: ID3EntityGame;
-  const AAnimation: ID3Animation; const AAnim: IAnim; const AFrame: Integer; const ACommand: TAnimFrameCommand);
+  const AAnimation: ID3Animation; const AAnimator: TAnimator; const AAnim: IAnim; const AFrame: Integer;
+  const ACommand: TAnimFrameCommand);
 begin
   case ACommand.CommandType of
     fcSound, fcSoundVoice, fcSoundVoice2, fcSoundBody, fcSoundBody2, fcSoundBody3, fcSoundWeapon, fcSoundItem,
@@ -104,22 +108,22 @@ begin
     fcMelee:
       SendEvent(AEntity, AAnimation, 'attackMelee', ACommand.Text);
     fcFireMissileAtTarget:
-      FireMissileAtTarget(AEntity, AAnimation, ACommand);
+      FireMissileAtTarget(AEntity, AAnimation, AAnimator, ACommand);
   end;
 end;
 
 class procedure TD3FrameCommandRunner.FireMissileAtTarget(const AEntity: TD3Entity; const AAnimation: ID3Animation;
-  const ACommand: TAnimFrameCommand);
+  const AAnimator: TAnimator; const ACommand: TAnimFrameCommand);
 var
   LEvent: TDoomScriptEventDef;
   LArgs: TDoomScriptEventArgs;
   LJointName: AnsiString;
 begin
   LEvent := AAnimation.FindEvent('fireMissileAtTarget');
-  if not (Assigned(LEvent) and (AEntity is TD3AnimatedEntity)) then
+  if not (Assigned(LEvent) and Assigned(AAnimator)) then
     Exit;
   // modelDef->GetJointName( command.index ): the joint the parser found
-  LJointName := TD3AnimatedEntity(AEntity).Animator.GetJointName(ACommand.Index);
+  LJointName := AAnimator.GetJointName(ACommand.Index);
   LArgs := Default(TDoomScriptEventArgs);
   LArgs[0] := TDoomScriptConvert.StringArg(LJointName);
   LArgs[1] := TDoomScriptConvert.StringArg(ACommand.Text);
