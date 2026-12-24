@@ -25,6 +25,7 @@ uses
   DelphiDoom.Opl.Types in '..\Framework\Audio\Midi\Opl\DelphiDoom.Opl.Types.pas',
   DelphiDoom.Opl.Intf in '..\Framework\Audio\Midi\Opl\DelphiDoom.Opl.Intf.pas',
   DelphiDoom.Opl.Tables in '..\Framework\Audio\Midi\Opl\DelphiDoom.Opl.Tables.pas',
+  DelphiDoom.MathCore.MsvcRandom in '..\Framework\Matematica\MathCore\DelphiDoom.MathCore.MsvcRandom.pas',
   DelphiDoom.Opl.Noise in '..\Framework\Audio\Midi\Opl\DelphiDoom.Opl.Noise.pas',
   DelphiDoom.Opl.Chip in '..\Framework\Audio\Midi\Opl\DelphiDoom.Opl.Chip.pas',
   DelphiDoom.Opl.Factory in '..\Framework\Audio\Midi\Opl\DelphiDoom.Opl.Factory.pas',
@@ -39,7 +40,8 @@ uses
   DelphiDoom.Tests.Opl.Script in 'Source\DelphiDoom.Tests.Opl.Script.pas',
   DelphiDoom.Tests.Opl.Golden in 'Source\DelphiDoom.Tests.Opl.Golden.pas',
   DelphiDoom.Tests.Opl.Chip in 'Source\DelphiDoom.Tests.Opl.Chip.pas',
-  DelphiDoom.Tests.Opl.Player in 'Source\DelphiDoom.Tests.Opl.Player.pas';
+  DelphiDoom.Tests.Opl.Player in 'Source\DelphiDoom.Tests.Opl.Player.pas',
+  DelphiDoom.Tests.Opl.NoiseParity in 'Source\DelphiDoom.Tests.Opl.NoiseParity.pas';
 
 var
   Runner: ITestRunner;

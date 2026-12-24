@@ -11,3 +11,5 @@
 **Differenze volute e difetti conservati**: elenco completo in `README.md` (eccezioni al posto delle letture fuori dai limiti, frequenza senza durata del tick, stati salvati con un altro brano, ...).
 
 **Non verificato**: dati veri di UFO/TFTD, ascolto, `Options::musicAlwaysLoop`, Y8950. Test: `Tests\DelphiDoom.Tests.Opl` (44, copertura 95%).
+
+**Issue #259**: `TOplMsvcrtNoise` non ha piu' un generatore suo: usa `TMsvcRandom` di `Framework\Matematica\MathCore` (i progetti che compilano Opl hanno quel percorso). Parita' con il testo di prima: `DelphiDoom.Tests.Opl.NoiseParity`.
