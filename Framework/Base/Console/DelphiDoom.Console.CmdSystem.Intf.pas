@@ -29,6 +29,9 @@ type
   /// </summary>
   IConsoleSession = interface
     ['{6B1E40A7-93C2-4D58-8F06-A7D4C2E91B35}']
+    /// <summary>
+    ///   True in a multiplayer game, where the command system restricts cheat and tool commands.
+    /// </summary>
     function IsMultiplayer: Boolean;
     /// <summary>idAsyncNetwork::client.IsActive</summary>
     function IsNetworkClientActive: Boolean;
@@ -104,8 +107,17 @@ type
   /// <summary>The cvar system as the commands that read variables see it</summary>
   ICVarReader = interface(IIdLibCVars)
     ['{E7A3B590-2D14-4F86-9C0B-81D6F5A2E473}']
+    /// <summary>
+    ///   Boolean value of the variable; False if there is no variable with that name.
+    /// </summary>
     function GetCVarBool(const AName: AnsiString): Boolean;
+    /// <summary>
+    ///   Integer value of the variable; 0 if there is no variable with that name.
+    /// </summary>
     function GetCVarInteger(const AName: AnsiString): Integer;
+    /// <summary>
+    ///   Float value of the variable; 0 if there is no variable with that name.
+    /// </summary>
     function GetCVarFloat(const AName: AnsiString): Single;
   end;
 
