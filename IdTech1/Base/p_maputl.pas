@@ -177,7 +177,7 @@ type
     ///   True otherwise or when the block is outside the map. Doom uses the old linked list for demos recorded before
     ///   1.10.
     /// </summary>
-    class function P_BlockThingsIterator(x, y: integer; func: ttraverser_t): boolean; static;
+    class function P_BlockThingsIterator(AX, AY: integer; AFunc: ttraverser_t): boolean; static;
     //==============================================================================
     //
     // P_PathTraverse
@@ -1206,15 +1206,15 @@ end;
 // P_BlockThingsIterator
 //
 //==============================================================================
-class function TMapUtilRoutines.P_BlockThingsIterator(x, y: integer; func: ttraverser_t): boolean;
+class function TMapUtilRoutines.P_BlockThingsIterator(AX, AY: integer; AFunc: ttraverser_t): boolean;
 var
-  i: integer;
-  link: Pblocklinkitem_t;
+  LI: integer;
+  LLink: Pblocklinkitem_t;
 {$IFDEF DOOM}
-  mobj: Pmobj_t;
+  LMobj: Pmobj_t;
 {$ENDIF}
 begin
-  if (x < 0) or (y < 0) or (x >= TSetupBaseRoutines.bmapwidth) or (y >= TSetupBaseRoutines.bmapheight) then
+  if (AX < 0) or (AY < 0) or (AX >= TSetupBaseRoutines.bmapwidth) or (AY >= TSetupBaseRoutines.bmapheight) then
   begin
     result := true;
     exit;
@@ -1223,22 +1223,22 @@ begin
 {$IFDEF DOOM}
   if TGameRoutines.G_PlayingEngineVersion < VERSION110 then // JVAL: 20210130 - Vanilla demo compatibility
   begin
-    mobj := TSetupBaseRoutines.vanillablocklinks[y * TSetupBaseRoutines.bmapwidth + x];
+    LMobj := TSetupBaseRoutines.vanillablocklinks[AY * TSetupBaseRoutines.bmapwidth + AX];
 
-    while Assigned(mobj) do
+    while Assigned(LMobj) do
 {$ELSE}
-  link := @TSetupBaseRoutines.blocklinks[y * TSetupBaseRoutines.bmapwidth + x];
-  for i := 0 to link.size - 1 do
-    if not func(link.links[i]) then
+  LLink := @TSetupBaseRoutines.blocklinks[AY * TSetupBaseRoutines.bmapwidth + AX];
+  for LI := 0 to LLink.size - 1 do
+    if not AFunc(LLink.links[LI]) then
 {$ENDIF}
     begin
 {$IFDEF DOOM}
-      if not func(mobj) then
+      if not AFunc(LMobj) then
       begin
         Result := False;
         exit;
       end;
-      mobj := mobj.bnext;
+      LMobj := LMobj.bnext;
 {$ELSE}
       result := false;
       exit;
@@ -1248,9 +1248,9 @@ begin
   end
   else
   begin
-    link := @TSetupBaseRoutines.blocklinks[y * TSetupBaseRoutines.bmapwidth + x];
-    for i := 0 to link.size - 1 do
-      if not func(link.links[i]) then
+    LLink := @TSetupBaseRoutines.blocklinks[AY * TSetupBaseRoutines.bmapwidth + AX];
+    for LI := 0 to LLink.size - 1 do
+      if not AFunc(LLink.links[LI]) then
       begin
         result := false;
         exit;

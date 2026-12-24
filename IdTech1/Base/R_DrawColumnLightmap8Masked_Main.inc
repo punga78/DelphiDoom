@@ -1,69 +1,69 @@
-  dest := @((TRendererDraw.ylookup[yl]^)[TRendererDraw.columnofs[x]]);
-  pitch := TGameDefState.SCREENWIDTH;
-  for y := yl to yh do
+  LDest := @((TRendererDraw.ylookup[LYl]^)[TRendererDraw.columnofs[LX]]);
+  LPitch := TGameDefState.SCREENWIDTH;
+  for LY := LYl to LYh do
   begin
-    db := cache[y];
-    if db.pass = 0 then
+    LDb := LCache[LY];
+    if LDb.pass = 0 then
     begin
-      inc(dest, pitch);
-      inc(frac, fracstep);
+      inc(LDest, LPitch);
+      inc(LFrac, LFracstep);
       Continue;
     end;
-    depth := db.depth;
-    if (okself or (db.mo <> parms.lightsourcemo)) and ((depth - dbmin) <= dbrange) then
+    LDepth := LDb.depth;
+    if (LOkself or (LDb.mo <> AParms.lightsourcemo)) and ((LDepth - LDbmin) <= LDbrange) then
     begin
-      if seg <> db.seg then
+      if LSeg <> LDb.seg then
       begin
-        sameseg := (seg = db.seg) and (seg <> nil);
-        seg := db.seg;
-        if seg <> nil then
-          skip := TRendererMain.R_PointOnSegSide(parms.lightsourcex, parms.lightsourcey, seg)
+        LSameseg := (LSeg = LDb.seg) and (LSeg <> nil);
+        LSeg := LDb.seg;
+        if LSeg <> nil then
+          LSkip := TRendererMain.R_PointOnSegSide(AParms.lightsourcex, AParms.lightsourcey, LSeg)
         else
-          skip := false;
+          LSkip := false;
       end;
 
-      if not skip then
+      if not LSkip then
       begin
-        if not sameseg then
+        if not LSameseg then
         begin
-          dfactor := depth - scale;
-          if dfactor < 0 then
-            dfactor := ASM_CalcFactor(-dfactor, dbdmin)
+          LDfactor := LDepth - LScale;
+          if LDfactor < 0 then
+            LDfactor := ASM_CalcFactor(-LDfactor, LDbdmin)
           else
-            dfactor := ASM_CalcFactor(dfactor, dbdmax);
+            LDfactor := ASM_CalcFactor(LDfactor, LDbdmax);
         end;
 
-        if dfactor > 0 then
+        if LDfactor > 0 then
         begin
-          factor := TEngineFixedRoutines.FixedMulDiv256(source32[(Cardinal(frac) shr FRACBITS) and (LIGHTTEXTURESIZE - 1)], dfactor);
+          LFactor := TEngineFixedRoutines.FixedMulDiv256(LSource32[(Cardinal(LFrac) shr FRACBITS) and (LIGHTTEXTURESIZE - 1)], LDfactor);
 
-          if factor > 0 then
+          if LFactor > 0 then
           begin
             {$IFDEF DOOM_OR_STRIFE}
-            c := TVideoRoutines.cvideopal[dest^];
+            LC := TVideoRoutines.cvideopal[LDest^];
             {$ELSE}
-            c := TVideoRoutines.curpal[dest^];
+            LC := TVideoRoutines.curpal[LDest^];
             {$ENDIF}
 
-            rr := (c shr 16) and $FF;
+            LRr := (LC shr 16) and $FF;
             {$IFDEF TBL_R}
-            rr := rr + (tbl_r[rr] * factor) shr 16;
+            LRr := LRr + (LTbl_r[LRr] * LFactor) shr 16;
             {$ENDIF}
-            rr := rr shr FASTTABLESHIFT;
+            LRr := LRr shr FASTTABLESHIFT;
 
-            gg := (c shr 8) and $FF;
+            LGg := (LC shr 8) and $FF;
             {$IFDEF TBL_G}
-            gg := gg + (tbl_g[gg] * factor) shr 16;
+            LGg := LGg + (LTbl_g[LGg] * LFactor) shr 16;
             {$ENDIF}
-            gg := gg shr FASTTABLESHIFT;
+            LGg := LGg shr FASTTABLESHIFT;
 
-            bb := (c) and $FF;
+            LBb := (LC) and $FF;
             {$IFDEF TBL_B}
-            bb := bb + (tbl_b[bb] * factor) shr 16;
+            LBb := LBb + (LTbl_b[LBb] * LFactor) shr 16;
             {$ENDIF}
-            bb := bb shr FASTTABLESHIFT;
+            LBb := LBb shr FASTTABLESHIFT;
 
-            dest^ := TRendererTrans8.approxcolorindexarray[rr shl (16 - FASTTABLESHIFT - FASTTABLESHIFT) + gg shl (8 - FASTTABLESHIFT) + bb];
+            LDest^ := TRendererTrans8.approxcolorindexarray[LRr shl (16 - FASTTABLESHIFT - FASTTABLESHIFT) + LGg shl (8 - FASTTABLESHIFT) + LBb];
           end;
 
         {  Slower code:
@@ -80,6 +80,6 @@
       end;
 
     end;
-    inc(dest, pitch);
-    inc(frac, fracstep);
+    inc(LDest, LPitch);
+    inc(LFrac, LFracstep);
   end;

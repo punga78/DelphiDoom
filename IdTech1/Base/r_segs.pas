@@ -122,7 +122,7 @@ type
     ///   x2. Called from the sprite renderer (r_things) when sorting sprites and masked walls back to front; it
     ///   computes light, scale and texture column per x and draws with the masked column function.
     /// </summary>
-    class procedure R_RenderMaskedSegRange(const ds: Pdrawseg_t; const x1, x2: integer); static;
+    class procedure R_RenderMaskedSegRange(const ADs: Pdrawseg_t; const AX1, AX2: integer); static;
     //==============================================================================
     //
     // R_StoreWallRange
@@ -328,21 +328,21 @@ end;
 // R_RenderMaskedSegRange
 //
 //==============================================================================
-class procedure TRendererSegs.R_RenderMaskedSegRange(const ds: Pdrawseg_t; const x1, x2: integer);
+class procedure TRendererSegs.R_RenderMaskedSegRange(const ADs: Pdrawseg_t; const AX1, AX2: integer);
 var
-  index: integer;
-  col: Pcolumn_t;
-  lightnum: integer;
-  texnum: integer;
-  i: integer;
-  use32bittexture: boolean;
-  mc2height: integer;
-  texturecolumn: integer;
-  t: double;
-  texturemid_dbl: double;
-  spryscale_dbl: double;
+  LIndex: integer;
+  LCol: Pcolumn_t;
+  LLightnum: integer;
+  LTexnum: integer;
+  LI: integer;
+  LUse32bittexture: boolean;
+  LMc2height: integer;
+  LTexturecolumn: integer;
+  LT: double;
+  LTexturemid_dbl: double;
+  LSpryscale_dbl: double;
 {$IFDEF DOOM_OR_STRIFE}
-  tempsec: sector_t;
+  LTempsec: sector_t;
 {$ENDIF}
 begin
   TRendererFixedColumns.R_DisableFixedColumn;
@@ -350,16 +350,16 @@ begin
   // Use different light tables
   //   for horizontal / vertical / diagonal. Diagonal?
   // OPTIMIZE: get rid of LIGHTSEGSHIFT globally
-  TRendererBsp.curline := ds.curline;
+  TRendererBsp.curline := ADs.curline;
   TRendererBsp.frontsector := TRendererBsp.curline.frontsector;
   TRendererBsp.backsector := TRendererBsp.curline.backsector;
-  texnum := TRendererData.texturetranslation[TRendererBsp.curline.sidedef.midtexture];
+  LTexnum := TRendererData.texturetranslation[TRendererBsp.curline.sidedef.midtexture];
 
-  TRendererData.R_GetDCs(texnum, 0); // JVAL Also precache external texture if not loaded
-  use32bittexture := (TRendererHires.videomode = vm32bit) and (integer(TRendererData.textures[texnum].texture32) > $1);
-  if use32bittexture then
+  TRendererData.R_GetDCs(LTexnum, 0); // JVAL Also precache external texture if not loaded
+  LUse32bittexture := (TRendererHires.videomode = vm32bit) and (integer(TRendererData.textures[LTexnum].texture32) > $1);
+  if LUse32bittexture then
   begin
-    mc2height := TRendererData.textures[texnum].height;
+    LMc2height := TRendererData.textures[LTexnum].height;
 {$IFNDEF HEXEN}
     if TRendererBsp.curline.linedef.renderflags and LRF_TRANSPARENT <> 0 then
       TRendererMain.colfunc := TRendererMain.averagecolfunc
@@ -376,7 +376,7 @@ begin
   end
   else
   begin
-    mc2height := 0;
+    LMc2height := 0;
 {$IFNDEF HEXEN}
     if TRendererBsp.curline.linedef.renderflags and LRF_TRANSPARENT <> 0 then
       TRendererMain.colfunc := TRendererMain.averagecolfunc
@@ -391,51 +391,51 @@ begin
       TRendererMain.colfunc := TRendererMain.maskedcolfunc;
   end;
 
-  lightnum := TDelphiRoutines._SHR(
-{$IFDEF DOOM_OR_STRIFE}TRendererBsp.R_FakeFlat(TRendererBsp.frontsector, @tempsec, nil, nil, False).lightlevel
+  LLightnum := TDelphiRoutines._SHR(
+{$IFDEF DOOM_OR_STRIFE}TRendererBsp.R_FakeFlat(TRendererBsp.frontsector, @LTempsec, nil, nil, False).lightlevel
 {$ELSE}TRendererBsp.frontsector.lightlevel
 {$ENDIF},
         LIGHTSEGSHIFT) + TRendererMain.extralight;
 
   if TRendererSegs.r_fakecontrast then
-    inc(lightnum, TRendererBsp.curline.fakecontrastlight);
+    inc(LLightnum, TRendererBsp.curline.fakecontrastlight);
 
-  if lightnum < 0 then
-    lightnum := 0
-  else if lightnum >= LIGHTLEVELS then
-    lightnum := LIGHTLEVELS - 1;
+  if LLightnum < 0 then
+    LLightnum := 0
+  else if LLightnum >= LIGHTLEVELS then
+    LLightnum := LIGHTLEVELS - 1;
 
   if TRendererBsp.curline.sidedef.sector.renderflags and SRF_FOG <> 0 then // JVAL: Mars fog sectors
   begin
-    walllights := @TRendererMain.fog_scalelight[lightnum];
+    walllights := @TRendererMain.fog_scalelight[LLightnum];
     TRendererColumnDrawers.dc_fog := true;
   end
   else
   begin
-    walllights := @TRendererMain.scalelight[lightnum];
+    walllights := @TRendererMain.scalelight[LLightnum];
     TRendererColumnDrawers.dc_fog := false;
   end;
 
-  TRendererColumnDrawers.dc_llindex := lightnum;
+  TRendererColumnDrawers.dc_llindex := LLightnum;
 
-  maskedtexturecol := ds.maskedtexturecol;
+  maskedtexturecol := ADs.maskedtexturecol;
 
-  if ds.use_double then
+  if ADs.use_double then
   begin
-    TRendererSegs2.rw_scalestep_dbl := ds.scalestep_dbl;
+    TRendererSegs2.rw_scalestep_dbl := ADs.scalestep_dbl;
 {$IFDEF CPUX86}
-    TRendererThings.spryscale := trunc(ds.scale_dbl + (x1 - ds.x1) * TRendererSegs2.rw_scalestep_dbl);
+    TRendererThings.spryscale := trunc(ADs.scale_dbl + (AX1 - ADs.x1) * TRendererSegs2.rw_scalestep_dbl);
 {$ELSE}
-    TRendererThings.spryscale := TX87Double.TruncMulAdd(ds.scale_dbl, x1 - ds.x1, TRendererSegs2.rw_scalestep_dbl);
+    TRendererThings.spryscale := TX87Double.TruncMulAdd(ADs.scale_dbl, AX1 - ADs.x1, TRendererSegs2.rw_scalestep_dbl);
 {$ENDIF}
   end
   else
   begin
-    rw_scalestep := ds.scalestep;
-    TRendererThings.spryscale := ds.scale1 + (x1 - ds.x1) * rw_scalestep;
+    rw_scalestep := ADs.scalestep;
+    TRendererThings.spryscale := ADs.scale1 + (AX1 - ADs.x1) * rw_scalestep;
   end;
-  TRendererThings.mfloorclip := ds.sprbottomclip;
-  TRendererThings.mceilingclip := ds.sprtopclip;
+  TRendererThings.mfloorclip := ADs.sprbottomclip;
+  TRendererThings.mceilingclip := ADs.sprtopclip;
 
   // find positioning
   if TRendererBsp.curline.linedef.flags and ML_DONTPEGBOTTOM <> 0 then
@@ -444,7 +444,7 @@ begin
       TRendererColumnDrawers.dc_texturemid := TRendererBsp.frontsector.floorheight
     else
       TRendererColumnDrawers.dc_texturemid := TRendererBsp.backsector.floorheight;
-    TRendererColumnDrawers.dc_texturemid := TRendererColumnDrawers.dc_texturemid + TRendererData.textureheight[texnum] - TRendererMain.viewz;
+    TRendererColumnDrawers.dc_texturemid := TRendererColumnDrawers.dc_texturemid + TRendererData.textureheight[LTexnum] - TRendererMain.viewz;
   end
   else
   begin
@@ -455,7 +455,7 @@ begin
     TRendererColumnDrawers.dc_texturemid := TRendererColumnDrawers.dc_texturemid - TRendererMain.viewz;
   end;
   TRendererColumnDrawers.dc_texturemid := TRendererColumnDrawers.dc_texturemid + TRendererBsp.curline.sidedef.rowoffset + TRendererBsp.curline.sidedef.midrowoffset;
-  texturemid_dbl := TRendererColumnDrawers.dc_texturemid / FRACUNIT;
+  LTexturemid_dbl := TRendererColumnDrawers.dc_texturemid / FRACUNIT;
 
   if Assigned(TRendererMain.fixedcolormap) then
     TRendererColumnDrawers.dc_colormap := TRendererMain.fixedcolormap;
@@ -470,9 +470,9 @@ begin
   end;
 
   // draw the columns
-  for i := x1 to x2 do
+  for LI := AX1 to AX2 do
   begin
-    TRendererColumnDrawers.dc_x := i;
+    TRendererColumnDrawers.dc_x := LI;
     // calculate lighting
     if maskedtexturecol[TRendererColumnDrawers.dc_x] <> MAXSHORT then
     begin
@@ -487,26 +487,26 @@ begin
 {$ENDIF}
         begin
           if TRendererThings.spryscale > 256 * FRACUNIT then
-            index := (TDelphiRoutines._SHR(TRendererThings.spryscale, HLL_LIGHTSCALESHIFT + 2) div TGameDefState.SCREENWIDTH) * 320
+            LIndex := (TDelphiRoutines._SHR(TRendererThings.spryscale, HLL_LIGHTSCALESHIFT + 2) div TGameDefState.SCREENWIDTH) * 320
           else
-            index := (TDelphiRoutines._SHR(TRendererThings.spryscale, HLL_LIGHTSCALESHIFT + 2) * 320) div TGameDefState.SCREENWIDTH;
-          if index >= HLL_MAXLIGHTSCALE then
-            index := HLL_MAXLIGHTSCALE - 1
-          else if index < 0 then
-            index := 0;
-          TRendererColumnDrawers.dc_lightlevel := TRendererMain.scalelightlevels[TRendererColumnDrawers.dc_llindex, index];
+            LIndex := (TDelphiRoutines._SHR(TRendererThings.spryscale, HLL_LIGHTSCALESHIFT + 2) * 320) div TGameDefState.SCREENWIDTH;
+          if LIndex >= HLL_MAXLIGHTSCALE then
+            LIndex := HLL_MAXLIGHTSCALE - 1
+          else if LIndex < 0 then
+            LIndex := 0;
+          TRendererColumnDrawers.dc_lightlevel := TRendererMain.scalelightlevels[TRendererColumnDrawers.dc_llindex, LIndex];
         end;
 {$IFDEF HEXEN}
         end;
 {$ENDIF}
-        index := TDelphiRoutines._SHR(TRendererThings.spryscale, LIGHTSCALESHIFT) * 320 div TGameDefState.SCREENWIDTH;
+        LIndex := TDelphiRoutines._SHR(TRendererThings.spryscale, LIGHTSCALESHIFT) * 320 div TGameDefState.SCREENWIDTH;
 
-        if index >=  MAXLIGHTSCALE then
-          index := MAXLIGHTSCALE - 1
-        else if index < 0 then
-          index := 0;
+        if LIndex >=  MAXLIGHTSCALE then
+          LIndex := MAXLIGHTSCALE - 1
+        else if LIndex < 0 then
+          LIndex := 0;
 
-        TRendererColumnDrawers.dc_colormap := walllights[index];
+        TRendererColumnDrawers.dc_colormap := walllights[LIndex];
         if TRendererHires.videomode = vm32bit then
           TRendererColumnDrawers.dc_colormap32 := TRendererMain.R_GetColormap32(TRendererColumnDrawers.dc_colormap);
       end;
@@ -528,55 +528,55 @@ begin
 
      //t -> double (delphidoom)
 {$IFDEF CPUX86}
-      spryscale_dbl := TRendererThings.spryscale / FRACUNIT;
-      t := TRendererMain.centery - texturemid_dbl * spryscale_dbl;
-      if (t + (TRendererData.textureheight[texnum] / FRACUNIT) * spryscale_dbl < 0) or (t > TGameDefState.SCREENHEIGHT * 2) or (t < -32000.0) then
+      LSpryscale_dbl := TRendererThings.spryscale / FRACUNIT;
+      LT := TRendererMain.centery - LTexturemid_dbl * LSpryscale_dbl;
+      if (LT + (TRendererData.textureheight[LTexnum] / FRACUNIT) * LSpryscale_dbl < 0) or (LT > TGameDefState.SCREENHEIGHT * 2) or (LT < -32000.0) then
 {$ELSE}
       // issue #40: the same t as the 32 bit FPU, which holds the product of two 16.16 numbers and the
       // difference without rounding (64 bits of mantissa): here they are exact as integers of 64 bits
-      t := (Int64(TRendererMain.centery) * 4294967296 - Int64(TRendererColumnDrawers.dc_texturemid) * TRendererThings.spryscale) / 4294967296.0;
-      if (Round(t * 4294967296.0) + Int64(TRendererData.textureheight[texnum]) * TRendererThings.spryscale < 0) or (t > TGameDefState.SCREENHEIGHT * 2) or (t < -32000.0) then
+      LT := (Int64(TRendererMain.centery) * 4294967296 - Int64(TRendererColumnDrawers.dc_texturemid) * TRendererThings.spryscale) / 4294967296.0;
+      if (Round(LT * 4294967296.0) + Int64(TRendererData.textureheight[LTexnum]) * TRendererThings.spryscale < 0) or (LT > TGameDefState.SCREENHEIGHT * 2) or (LT < -32000.0) then
 {$ENDIF}
       begin
-        if ds.use_double then
+        if ADs.use_double then
 {$IFDEF CPUX86}
-          TRendererThings.spryscale := Trunc(ds.scale_dbl + (TRendererColumnDrawers.dc_x - ds.x1) * TRendererSegs2.rw_scalestep_dbl)
+          TRendererThings.spryscale := Trunc(ADs.scale_dbl + (TRendererColumnDrawers.dc_x - ADs.x1) * TRendererSegs2.rw_scalestep_dbl)
 {$ELSE}
-          TRendererThings.spryscale := TX87Double.TruncMulAdd(ds.scale_dbl, TRendererColumnDrawers.dc_x - ds.x1, TRendererSegs2.rw_scalestep_dbl)
+          TRendererThings.spryscale := TX87Double.TruncMulAdd(ADs.scale_dbl, TRendererColumnDrawers.dc_x - ADs.x1, TRendererSegs2.rw_scalestep_dbl)
 {$ENDIF}
         else
           TRendererThings.spryscale := TRendererThings.spryscale + rw_scalestep;
         continue;
       end;
-      TRendererThings.sprtopscreen := trunc(t * FRACUNIT);
+      TRendererThings.sprtopscreen := trunc(LT * FRACUNIT);
 
 {     original Doom code
       sprtopscreen := centeryfrac - FixedMul(dc_texturemid, spryscale); }
 
       TRendererColumnDrawers.dc_iscale := Cardinal($ffffffff) div Cardinal(TRendererThings.spryscale);
 
-      texturecolumn := maskedtexturecol[TRendererColumnDrawers.dc_x] shr DC_HIRESBITS;
-      if use32bittexture then
+      LTexturecolumn := maskedtexturecol[TRendererColumnDrawers.dc_x] shr DC_HIRESBITS;
+      if LUse32bittexture then
       begin
         TRendererColumnDrawers.dc_mod := 0;
         TRendererColumnDrawers.dc_texturemod := maskedtexturecol[TRendererColumnDrawers.dc_x] and (DC_HIRESFACTOR - 1);
-        TRendererData.R_GetDCs(texnum, texturecolumn);
-        TRendererThings.R_DrawMaskedColumn2(mc2height, TRendererThings.spryscale);
+        TRendererData.R_GetDCs(LTexnum, LTexturecolumn);
+        TRendererThings.R_DrawMaskedColumn2(LMc2height, TRendererThings.spryscale);
       end
       else
       begin
         // draw the texture
-        col := Pcolumn_t(NativeInt(TRendererData.R_GetColumn(texnum, texturecolumn)) - 3);
-        TRendererThings.R_DrawMaskedColumn(col, TRendererThings.spryscale);
+        LCol := Pcolumn_t(NativeInt(TRendererData.R_GetColumn(LTexnum, LTexturecolumn)) - 3);
+        TRendererThings.R_DrawMaskedColumn(LCol, TRendererThings.spryscale);
       end;
 
       maskedtexturecol[TRendererColumnDrawers.dc_x] := MAXSHORT;
     end;
-    if ds.use_double then
+    if ADs.use_double then
 {$IFDEF CPUX86}
-      TRendererThings.spryscale := Trunc(ds.scale_dbl + (TRendererColumnDrawers.dc_x - ds.x1) * TRendererSegs2.rw_scalestep_dbl)
+      TRendererThings.spryscale := Trunc(ADs.scale_dbl + (TRendererColumnDrawers.dc_x - ADs.x1) * TRendererSegs2.rw_scalestep_dbl)
 {$ELSE}
-      TRendererThings.spryscale := TX87Double.TruncMulAdd(ds.scale_dbl, TRendererColumnDrawers.dc_x - ds.x1, TRendererSegs2.rw_scalestep_dbl)
+      TRendererThings.spryscale := TX87Double.TruncMulAdd(ADs.scale_dbl, TRendererColumnDrawers.dc_x - ADs.x1, TRendererSegs2.rw_scalestep_dbl)
 {$ENDIF}
     else
       TRendererThings.spryscale := TRendererThings.spryscale + rw_scalestep;

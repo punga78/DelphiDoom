@@ -385,51 +385,51 @@ end;
 //==============================================================================
 class procedure TRendererTallColumnDrawers.R_DrawTallColumnHi;
 var
-  count: integer;
-  destl: PLongWord;
-  frac: fixed_t;
-  fracstep: fixed_t;
-  fraclimit: fixed_t;
-  fraclimit2: fixed_t;
-  spot: integer;
-  swidth: integer;
+  LCount: integer;
+  LDestl: PLongWord;
+  LFrac: fixed_t;
+  LFracstep: fixed_t;
+  LFraclimit: fixed_t;
+  LFraclimit2: fixed_t;
+  LSpot: integer;
+  LSwidth: integer;
 
-  r1, g1, b1: byte;
-  c: Cardinal;
-  lfactor: integer;
-  lspot: integer;
-  ldest: Cardinal;
-  bf_r: PIntegerArray;
-  bf_g: PIntegerArray;
-  bf_b: PIntegerArray;
-  mod_height: Cardinal;
+  LR1, LG1, LB1: byte;
+  LC: Cardinal;
+  LFactor: integer;
+  LLightSpot: integer;
+  LLightDest: Cardinal;
+  LBf_r: PIntegerArray;
+  LBf_g: PIntegerArray;
+  LBf_b: PIntegerArray;
+  LMod_height: Cardinal;
 begin
-  count := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
+  LCount := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
 
-  if count < 0 then
+  if LCount < 0 then
     exit;
 
-  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
+  LDestl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
 
-  fracstep := TRendererColumnDrawers.dc_iscale;
-  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * fracstep;
+  LFracstep := TRendererColumnDrawers.dc_iscale;
+  LFrac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * LFracstep;
 
   if TRendererColumnDrawers.dc_texturefactorbits > 0 then
   begin
-    fracstep := fracstep * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
-    frac := frac * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
-    mod_height := dc_height * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
+    LFracstep := LFracstep * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
+    LFrac := LFrac * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
+    LMod_height := dc_height * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
   end
   else
-    mod_height := dc_height;
+    LMod_height := dc_height;
 
-  swidth := TGameDefState.SCREENWIDTH32PITCH;
-  lfactor := TRendererColumnDrawers.dc_lightlevel;
-  if fracstep > 2 * FRACUNIT div 5 then
+  LSwidth := TGameDefState.SCREENWIDTH32PITCH;
+  LFactor := TRendererColumnDrawers.dc_lightlevel;
+  if LFracstep > 2 * FRACUNIT div 5 then
   begin
-    if lfactor >= 0 then
+    if LFactor >= 0 then
     begin
-      TRendererPrecalc.R_GetPrecalc32Tables(lfactor, bf_r, bf_g, bf_b, TRendererColumnDrawers.dc_fog);
+      TRendererPrecalc.R_GetPrecalc32Tables(LFactor, LBf_r, LBf_g, LBf_b, TRendererColumnDrawers.dc_fog);
       {$UNDEF INVERSECOLORMAPS}
       {$UNDEF FOG}
       {$UNDEF MASKEDCOLUMN}
@@ -447,11 +447,11 @@ begin
   end
   else
   begin
-    lspot := MININT;
-    ldest := 0;
-    if lfactor >= 0 then
+    LLightSpot := MININT;
+    LLightDest := 0;
+    if LFactor >= 0 then
     begin
-      TRendererPrecalc.R_GetPrecalc32Tables(lfactor, bf_r, bf_g, bf_b, TRendererColumnDrawers.dc_fog);
+      TRendererPrecalc.R_GetPrecalc32Tables(LFactor, LBf_r, LBf_g, LBf_b, TRendererColumnDrawers.dc_fog);
       {$UNDEF INVERSECOLORMAPS}
       {$UNDEF FOG}
       {$UNDEF MASKEDCOLUMN}
@@ -476,52 +476,52 @@ end;
 //==============================================================================
 class procedure TRendererTallColumnDrawers.R_DrawTallColumnUltra;
 var
-  count: integer;
-  destl: PLongWord;
-  frac: fixed_t;
-  fracstep: fixed_t;
-  fraclimit: fixed_t;
-  cfrac2: fixed_t;
-  spot: integer;
-  swidth: integer;
+  LCount: integer;
+  LDestl: PLongWord;
+  LFrac: fixed_t;
+  LFracstep: fixed_t;
+  LFraclimit: fixed_t;
+  LCfrac2: fixed_t;
+  LSpot: integer;
+  LSwidth: integer;
 
 // For inline color averaging
-  r1, g1, b1: byte;
-  r2, g2, b2: byte;
-  c, c1, c2, r, g, b: Cardinal;
-  factor1: fixed_t;
-  factor2: fixed_t;
-  lfactor: integer;
-  bf_r: PIntegerArray;
-  bf_g: PIntegerArray;
-  bf_b: PIntegerArray;
-  mod_height: Cardinal;
+  LR1, LG1, LB1: byte;
+  LR2, LG2, LB2: byte;
+  LC, LC1, LC2, LR, LG, LB: Cardinal;
+  LFactor1: fixed_t;
+  LFactor2: fixed_t;
+  LFactor: integer;
+  LBf_r: PIntegerArray;
+  LBf_g: PIntegerArray;
+  LBf_b: PIntegerArray;
+  LMod_height: Cardinal;
 begin
 
-  count := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
+  LCount := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
 
-  if count < 0 then
+  if LCount < 0 then
     exit;
 
-  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
+  LDestl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
 
-  fracstep := TRendererColumnDrawers.dc_iscale;
-  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * fracstep;
+  LFracstep := TRendererColumnDrawers.dc_iscale;
+  LFrac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * LFracstep;
 
   if TRendererColumnDrawers.dc_texturefactorbits > 0 then
   begin
-    fracstep := fracstep * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
-    frac := frac * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
-    mod_height := dc_height * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
+    LFracstep := LFracstep * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
+    LFrac := LFrac * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
+    LMod_height := dc_height * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
   end
   else
-    mod_height := dc_height;
+    LMod_height := dc_height;
 
-  swidth := TGameDefState.SCREENWIDTH32PITCH;
-  lfactor := TRendererColumnDrawers.dc_lightlevel;
-  if lfactor >= 0 then
+  LSwidth := TGameDefState.SCREENWIDTH32PITCH;
+  LFactor := TRendererColumnDrawers.dc_lightlevel;
+  if LFactor >= 0 then
   begin
-    TRendererPrecalc.R_GetPrecalc32Tables(lfactor, bf_r, bf_g, bf_b, TRendererColumnDrawers.dc_fog);
+    TRendererPrecalc.R_GetPrecalc32Tables(LFactor, LBf_r, LBf_g, LBf_b, TRendererColumnDrawers.dc_fog);
     {$UNDEF INVERSECOLORMAPS}
     {$UNDEF FOG}
     {$UNDEF MASKEDCOLUMN}
@@ -545,50 +545,50 @@ end;
 //==============================================================================
 class procedure TRendererTallColumnDrawers.R_DrawTallColumnHi_Fog;
 var
-  count: integer;
-  destl: PLongWord;
-  frac: fixed_t;
-  fracstep: fixed_t;
-  fraclimit: fixed_t;
-  spot: integer;
-  swidth: integer;
+  LCount: integer;
+  LDestl: PLongWord;
+  LFrac: fixed_t;
+  LFracstep: fixed_t;
+  LFraclimit: fixed_t;
+  LSpot: integer;
+  LSwidth: integer;
 
-  r1, g1, b1: byte;
-  c, c1, r, g, b: Cardinal;
-  lfactor: integer;
-  lspot: integer;
-  ldest: Cardinal;
-  bf_r: PIntegerArray;
-  bf_g: PIntegerArray;
-  bf_b: PIntegerArray;
-  mod_height: Cardinal;
+  LR1, LG1, LB1: byte;
+  LC, LC1, LR, LG, LB: Cardinal;
+  LFactor: integer;
+  LLightSpot: integer;
+  LLightDest: Cardinal;
+  LBf_r: PIntegerArray;
+  LBf_g: PIntegerArray;
+  LBf_b: PIntegerArray;
+  LMod_height: Cardinal;
 begin
-  count := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
+  LCount := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
 
-  if count < 0 then
+  if LCount < 0 then
     exit;
 
-  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
+  LDestl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
 
-  fracstep := TRendererColumnDrawers.dc_iscale;
-  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * fracstep;
+  LFracstep := TRendererColumnDrawers.dc_iscale;
+  LFrac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * LFracstep;
 
   if TRendererColumnDrawers.dc_texturefactorbits > 0 then
   begin
-    fracstep := fracstep * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
-    frac := frac * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
-    mod_height := dc_height * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
+    LFracstep := LFracstep * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
+    LFrac := LFrac * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
+    LMod_height := dc_height * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
   end
   else
-    mod_height := dc_height;
+    LMod_height := dc_height;
 
-  swidth := TGameDefState.SCREENWIDTH32PITCH;
-  lfactor := TRendererColumnDrawers.dc_lightlevel;
-  if fracstep > 2 * FRACUNIT div 5 then
+  LSwidth := TGameDefState.SCREENWIDTH32PITCH;
+  LFactor := TRendererColumnDrawers.dc_lightlevel;
+  if LFracstep > 2 * FRACUNIT div 5 then
   begin
-    if lfactor >= 0 then
+    if LFactor >= 0 then
     begin
-      TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor, bf_r, bf_g, bf_b);
+      TRendererPrecalc.R_GetFogPrecalc32Tables(LFactor, LBf_r, LBf_g, LBf_b);
       {$UNDEF INVERSECOLORMAPS}
       {$UNDEF MASKEDCOLUMN}
       {$DEFINE FOG}
@@ -606,11 +606,11 @@ begin
   end
   else
   begin
-    lspot := MININT;
-    ldest := 0;
-    if lfactor >= 0 then
+    LLightSpot := MININT;
+    LLightDest := 0;
+    if LFactor >= 0 then
     begin
-      TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor, bf_r, bf_g, bf_b);
+      TRendererPrecalc.R_GetFogPrecalc32Tables(LFactor, LBf_r, LBf_g, LBf_b);
       {$UNDEF INVERSECOLORMAPS}
       {$UNDEF MASKEDCOLUMN}
       {$DEFINE FOG}
@@ -635,52 +635,52 @@ end;
 //==============================================================================
 class procedure TRendererTallColumnDrawers.R_DrawTallColumnUltra_Fog;
 var
-  count: integer;
-  destl: PLongWord;
-  frac: fixed_t;
-  fracstep: fixed_t;
-  fraclimit: fixed_t;
-  cfrac2: fixed_t;
-  spot: integer;
-  swidth: integer;
+  LCount: integer;
+  LDestl: PLongWord;
+  LFrac: fixed_t;
+  LFracstep: fixed_t;
+  LFraclimit: fixed_t;
+  LCfrac2: fixed_t;
+  LSpot: integer;
+  LSwidth: integer;
 
 // For inline color averaging
-  r1, g1, b1: byte;
-  r2, g2, b2: byte;
-  c, c1, c2, r, g, b: Cardinal;
-  factor1: fixed_t;
-  factor2: fixed_t;
-  lfactor: integer;
-  bf_r: PIntegerArray;
-  bf_g: PIntegerArray;
-  bf_b: PIntegerArray;
-  mod_height: Cardinal;
+  LR1, LG1, LB1: byte;
+  LR2, LG2, LB2: byte;
+  LC, LC1, LC2, LR, LG, LB: Cardinal;
+  LFactor1: fixed_t;
+  LFactor2: fixed_t;
+  LFactor: integer;
+  LBf_r: PIntegerArray;
+  LBf_g: PIntegerArray;
+  LBf_b: PIntegerArray;
+  LMod_height: Cardinal;
 begin
 
-  count := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
+  LCount := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
 
-  if count < 0 then
+  if LCount < 0 then
     exit;
 
-  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
+  LDestl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
 
-  fracstep := TRendererColumnDrawers.dc_iscale;
-  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * fracstep;
+  LFracstep := TRendererColumnDrawers.dc_iscale;
+  LFrac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * LFracstep;
 
   if TRendererColumnDrawers.dc_texturefactorbits > 0 then
   begin
-    fracstep := fracstep * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
-    frac := frac * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
-    mod_height := dc_height * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
+    LFracstep := LFracstep * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
+    LFrac := LFrac * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
+    LMod_height := dc_height * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
   end
   else
-    mod_height := dc_height;
+    LMod_height := dc_height;
 
-  swidth := TGameDefState.SCREENWIDTH32PITCH;
-  lfactor := TRendererColumnDrawers.dc_lightlevel;
-  if lfactor >= 0 then
+  LSwidth := TGameDefState.SCREENWIDTH32PITCH;
+  LFactor := TRendererColumnDrawers.dc_lightlevel;
+  if LFactor >= 0 then
   begin
-    TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor, bf_r, bf_g, bf_b);
+    TRendererPrecalc.R_GetFogPrecalc32Tables(LFactor, LBf_r, LBf_g, LBf_b);
     {$UNDEF INVERSECOLORMAPS}
     {$UNDEF MASKEDCOLUMN}
     {$DEFINE FOG}

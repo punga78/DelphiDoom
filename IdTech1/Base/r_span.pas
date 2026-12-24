@@ -389,20 +389,20 @@ end;
 //==============================================================================
 class procedure TRendererSpanDrawers.R_DrawSpanMedium;
 var
-  xfrac: fixed_t;
-  yfrac: fixed_t;
-  xstep: fixed_t;
-  ystep: fixed_t;
-  dest: PByte;
-  count: integer;
-  i: integer;
-  spot: integer;
+  LXfrac: fixed_t;
+  LYfrac: fixed_t;
+  LXstep: fixed_t;
+  LYstep: fixed_t;
+  LDest: PByte;
+  LCount: integer;
+  LI: integer;
+  LSpot: integer;
 begin
-  dest := @((TRendererDraw.ylookup[ds_y]^)[TRendererDraw.columnofs[ds_x1]]);
+  LDest := @((TRendererDraw.ylookup[ds_y]^)[TRendererDraw.columnofs[ds_x1]]);
 
   // We do not check for zero spans here?
-  count := ds_x2 - ds_x1;
-  if count < 0 then
+  LCount := ds_x2 - ds_x1;
+  if LCount < 0 then
     exit;
 
   {$UNDEF RIPPLE}
@@ -416,24 +416,24 @@ end;
 //==============================================================================
 class procedure TRendererSpanDrawers.R_DrawSpanMedium_Ripple;
 var
-  xfrac: fixed_t;
-  yfrac: fixed_t;
-  xstep: fixed_t;
-  ystep: fixed_t;
-  dest: PByte;
-  count: integer;
-  i: integer;
-  spot: integer;
-  rpl: PIntegerArray;
+  LXfrac: fixed_t;
+  LYfrac: fixed_t;
+  LXstep: fixed_t;
+  LYstep: fixed_t;
+  LDest: PByte;
+  LCount: integer;
+  LI: integer;
+  LSpot: integer;
+  LRpl: PIntegerArray;
 begin
-  dest := @((TRendererDraw.ylookup[ds_y]^)[TRendererDraw.columnofs[ds_x1]]);
+  LDest := @((TRendererDraw.ylookup[ds_y]^)[TRendererDraw.columnofs[ds_x1]]);
 
   // We do not check for zero spans here?
-  count := ds_x2 - ds_x1;
-  if count < 0 then
+  LCount := ds_x2 - ds_x1;
+  if LCount < 0 then
     exit;
 
-  rpl := TRendererRipple.ds_ripple;
+  LRpl := TRendererRipple.ds_ripple;
   {$DEFINE RIPPLE}
   {$I R_DrawSpanMedium.inc}
 end;

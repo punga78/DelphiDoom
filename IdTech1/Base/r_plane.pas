@@ -711,20 +711,20 @@ type
     sm1, sm2: SmallInt;
   end;
 var
-  vv: integer;
-  ff, cc: two_smallints_t;
+  LVv: integer;
+  LFf, LCc: two_smallints_t;
 {$ENDIF}
 begin
 {$IFNDEF OPENGL}
   // opening / clipping determination
-  ff.sm1 := TRendererDraw.viewheight;
-  ff.sm2 := TRendererDraw.viewheight;
-  cc.sm1 := -1;
-  cc.sm2 := -1;
-  vv := PInteger(@ff)^;
-  TDelphiRoutines.FillDWord(@floorclip, TRendererDraw.viewwidth div 2, vv);
-  vv := PInteger(@cc)^;
-  TDelphiRoutines.FillDWord(@ceilingclip, TRendererDraw.viewwidth div 2, vv);
+  LFf.sm1 := TRendererDraw.viewheight;
+  LFf.sm2 := TRendererDraw.viewheight;
+  LCc.sm1 := -1;
+  LCc.sm2 := -1;
+  LVv := PInteger(@LFf)^;
+  TDelphiRoutines.FillDWord(@floorclip, TRendererDraw.viewwidth div 2, LVv);
+  LVv := PInteger(@LCc)^;
+  TDelphiRoutines.FillDWord(@ceilingclip, TRendererDraw.viewwidth div 2, LVv);
 
   if Odd(TRendererDraw.viewwidth) then // JVAL: This shouldn't happen
   begin

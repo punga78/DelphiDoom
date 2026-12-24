@@ -475,594 +475,594 @@ end;
 //==============================================================================
 class procedure TRendererBatchColumnDrawers.R_DrawColumnMedium_Batch;
 var
-  count: integer;
-  dest: PByte;
-  frac: fixed_t;
-  fracstep: fixed_t;
-  fraclimit: fixed_t;
-  fraclimit2: fixed_t;
-  swidth: integer;
-  dc_local: PByteArray;
-  bdest: byte;
-  ldest: Cardinal;
-  rest_batch_columns: integer;
-  num_iters: integer;
-  cnt: integer;
+  LCount: integer;
+  LDest: PByte;
+  LFrac: fixed_t;
+  LFracstep: fixed_t;
+  LFraclimit: fixed_t;
+  LFraclimit2: fixed_t;
+  LSwidth: integer;
+  LDc_local: PByteArray;
+  LBdest: byte;
+  LLdest: Cardinal;
+  LRest_batch_columns: integer;
+  LNum_iters: integer;
+  LCnt: integer;
 begin
-  count := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
+  LCount := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
 
   // Zero length, column does not exceed a pixel.
-  if count < 0 then
+  if LCount < 0 then
     exit;
 
   // Framebuffer destination address.
   // Use ylookup LUT to avoid multiply with ScreenWidth.
   // Use columnofs LUT for subwindows?
-  dest := @((TRendererDraw.ylookup[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
+  LDest := @((TRendererDraw.ylookup[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
 
   // Determine scaling,
   //  which is the only mapping to be done.
-  fracstep := TRendererColumnDrawers.dc_iscale;
-  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * fracstep;
-  fraclimit := frac + count * fracstep;
-  fraclimit2 := frac + (count - 16) * fracstep;
-  swidth := TGameDefState.SCREENWIDTH - num_batch_columns;
-  dc_local := TRendererColumnDrawers.dc_source;
+  LFracstep := TRendererColumnDrawers.dc_iscale;
+  LFrac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * LFracstep;
+  LFraclimit := LFrac + LCount * LFracstep;
+  LFraclimit2 := LFrac + (LCount - 16) * LFracstep;
+  LSwidth := TGameDefState.SCREENWIDTH - num_batch_columns;
+  LDc_local := TRendererColumnDrawers.dc_source;
 
   if num_batch_columns >= 4 then
   begin
-    rest_batch_columns := num_batch_columns mod 4;
-    num_iters := num_batch_columns div 4;
+    LRest_batch_columns := num_batch_columns mod 4;
+    LNum_iters := num_batch_columns div 4;
 
-    if rest_batch_columns = 0 then
+    if LRest_batch_columns = 0 then
     begin
-      while frac <= fraclimit2 do
+      while LFrac <= LFraclimit2 do
       begin
       // Re-map color indices from wall texture column
       //  using a lighting/special effects LUT.
-        bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
-        ldest := TRendererPrecalc.precal8_tolong[bdest];
-        cnt := num_iters;
-        while cnt > 0 do
+        LBdest := TRendererColumnDrawers.dc_colormap[LDc_local[(Cardinal(LFrac) shr FRACBITS) and 127]];
+        LLdest := TRendererPrecalc.precal8_tolong[LBdest];
+        LCnt := LNum_iters;
+        while LCnt > 0 do
         begin
-          PLongWord(dest)^ := ldest;
-          inc(dest, 4);
-          dec(cnt);
+          PLongWord(LDest)^ := LLdest;
+          inc(LDest, 4);
+          dec(LCnt);
         end;
-        inc(dest, swidth);
-        inc(frac, fracstep);
+        inc(LDest, LSwidth);
+        inc(LFrac, LFracstep);
 
-        bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
-        ldest := TRendererPrecalc.precal8_tolong[bdest];
-        cnt := num_iters;
-        while cnt > 0 do
+        LBdest := TRendererColumnDrawers.dc_colormap[LDc_local[(Cardinal(LFrac) shr FRACBITS) and 127]];
+        LLdest := TRendererPrecalc.precal8_tolong[LBdest];
+        LCnt := LNum_iters;
+        while LCnt > 0 do
         begin
-          PLongWord(dest)^ := ldest;
-          inc(dest, 4);
-          dec(cnt);
+          PLongWord(LDest)^ := LLdest;
+          inc(LDest, 4);
+          dec(LCnt);
         end;
-        inc(dest, swidth);
-        inc(frac, fracstep);
+        inc(LDest, LSwidth);
+        inc(LFrac, LFracstep);
 
-        bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
-        ldest := TRendererPrecalc.precal8_tolong[bdest];
-        cnt := num_iters;
-        while cnt > 0 do
+        LBdest := TRendererColumnDrawers.dc_colormap[LDc_local[(Cardinal(LFrac) shr FRACBITS) and 127]];
+        LLdest := TRendererPrecalc.precal8_tolong[LBdest];
+        LCnt := LNum_iters;
+        while LCnt > 0 do
         begin
-          PLongWord(dest)^ := ldest;
-          inc(dest, 4);
-          dec(cnt);
+          PLongWord(LDest)^ := LLdest;
+          inc(LDest, 4);
+          dec(LCnt);
         end;
-        inc(dest, swidth);
-        inc(frac, fracstep);
+        inc(LDest, LSwidth);
+        inc(LFrac, LFracstep);
 
-        bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
-        ldest := TRendererPrecalc.precal8_tolong[bdest];
-        cnt := num_iters;
-        while cnt > 0 do
+        LBdest := TRendererColumnDrawers.dc_colormap[LDc_local[(Cardinal(LFrac) shr FRACBITS) and 127]];
+        LLdest := TRendererPrecalc.precal8_tolong[LBdest];
+        LCnt := LNum_iters;
+        while LCnt > 0 do
         begin
-          PLongWord(dest)^ := ldest;
-          inc(dest, 4);
-          dec(cnt);
+          PLongWord(LDest)^ := LLdest;
+          inc(LDest, 4);
+          dec(LCnt);
         end;
-        inc(dest, swidth);
-        inc(frac, fracstep);
+        inc(LDest, LSwidth);
+        inc(LFrac, LFracstep);
 
-        bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
-        ldest := TRendererPrecalc.precal8_tolong[bdest];
-        cnt := num_iters;
-        while cnt > 0 do
+        LBdest := TRendererColumnDrawers.dc_colormap[LDc_local[(Cardinal(LFrac) shr FRACBITS) and 127]];
+        LLdest := TRendererPrecalc.precal8_tolong[LBdest];
+        LCnt := LNum_iters;
+        while LCnt > 0 do
         begin
-          PLongWord(dest)^ := ldest;
-          inc(dest, 4);
-          dec(cnt);
+          PLongWord(LDest)^ := LLdest;
+          inc(LDest, 4);
+          dec(LCnt);
         end;
-        inc(dest, swidth);
-        inc(frac, fracstep);
+        inc(LDest, LSwidth);
+        inc(LFrac, LFracstep);
 
-        bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
-        ldest := TRendererPrecalc.precal8_tolong[bdest];
-        cnt := num_iters;
-        while cnt > 0 do
+        LBdest := TRendererColumnDrawers.dc_colormap[LDc_local[(Cardinal(LFrac) shr FRACBITS) and 127]];
+        LLdest := TRendererPrecalc.precal8_tolong[LBdest];
+        LCnt := LNum_iters;
+        while LCnt > 0 do
         begin
-          PLongWord(dest)^ := ldest;
-          inc(dest, 4);
-          dec(cnt);
+          PLongWord(LDest)^ := LLdest;
+          inc(LDest, 4);
+          dec(LCnt);
         end;
-        inc(dest, swidth);
-        inc(frac, fracstep);
+        inc(LDest, LSwidth);
+        inc(LFrac, LFracstep);
 
-        bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
-        ldest := TRendererPrecalc.precal8_tolong[bdest];
-        cnt := num_iters;
-        while cnt > 0 do
+        LBdest := TRendererColumnDrawers.dc_colormap[LDc_local[(Cardinal(LFrac) shr FRACBITS) and 127]];
+        LLdest := TRendererPrecalc.precal8_tolong[LBdest];
+        LCnt := LNum_iters;
+        while LCnt > 0 do
         begin
-          PLongWord(dest)^ := ldest;
-          inc(dest, 4);
-          dec(cnt);
+          PLongWord(LDest)^ := LLdest;
+          inc(LDest, 4);
+          dec(LCnt);
         end;
-        inc(dest, swidth);
-        inc(frac, fracstep);
+        inc(LDest, LSwidth);
+        inc(LFrac, LFracstep);
 
-        bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
-        ldest := TRendererPrecalc.precal8_tolong[bdest];
-        cnt := num_iters;
-        while cnt > 0 do
+        LBdest := TRendererColumnDrawers.dc_colormap[LDc_local[(Cardinal(LFrac) shr FRACBITS) and 127]];
+        LLdest := TRendererPrecalc.precal8_tolong[LBdest];
+        LCnt := LNum_iters;
+        while LCnt > 0 do
         begin
-          PLongWord(dest)^ := ldest;
-          inc(dest, 4);
-          dec(cnt);
+          PLongWord(LDest)^ := LLdest;
+          inc(LDest, 4);
+          dec(LCnt);
         end;
-        inc(dest, swidth);
-        inc(frac, fracstep);
+        inc(LDest, LSwidth);
+        inc(LFrac, LFracstep);
 
-        bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
-        ldest := TRendererPrecalc.precal8_tolong[bdest];
-        cnt := num_iters;
-        while cnt > 0 do
+        LBdest := TRendererColumnDrawers.dc_colormap[LDc_local[(Cardinal(LFrac) shr FRACBITS) and 127]];
+        LLdest := TRendererPrecalc.precal8_tolong[LBdest];
+        LCnt := LNum_iters;
+        while LCnt > 0 do
         begin
-          PLongWord(dest)^ := ldest;
-          inc(dest, 4);
-          dec(cnt);
+          PLongWord(LDest)^ := LLdest;
+          inc(LDest, 4);
+          dec(LCnt);
         end;
-        inc(dest, swidth);
-        inc(frac, fracstep);
+        inc(LDest, LSwidth);
+        inc(LFrac, LFracstep);
 
-        bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
-        ldest := TRendererPrecalc.precal8_tolong[bdest];
-        cnt := num_iters;
-        while cnt > 0 do
+        LBdest := TRendererColumnDrawers.dc_colormap[LDc_local[(Cardinal(LFrac) shr FRACBITS) and 127]];
+        LLdest := TRendererPrecalc.precal8_tolong[LBdest];
+        LCnt := LNum_iters;
+        while LCnt > 0 do
         begin
-          PLongWord(dest)^ := ldest;
-          inc(dest, 4);
-          dec(cnt);
+          PLongWord(LDest)^ := LLdest;
+          inc(LDest, 4);
+          dec(LCnt);
         end;
-        inc(dest, swidth);
-        inc(frac, fracstep);
+        inc(LDest, LSwidth);
+        inc(LFrac, LFracstep);
 
-        bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
-        ldest := TRendererPrecalc.precal8_tolong[bdest];
-        cnt := num_iters;
-        while cnt > 0 do
+        LBdest := TRendererColumnDrawers.dc_colormap[LDc_local[(Cardinal(LFrac) shr FRACBITS) and 127]];
+        LLdest := TRendererPrecalc.precal8_tolong[LBdest];
+        LCnt := LNum_iters;
+        while LCnt > 0 do
         begin
-          PLongWord(dest)^ := ldest;
-          inc(dest, 4);
-          dec(cnt);
+          PLongWord(LDest)^ := LLdest;
+          inc(LDest, 4);
+          dec(LCnt);
         end;
-        inc(dest, swidth);
-        inc(frac, fracstep);
+        inc(LDest, LSwidth);
+        inc(LFrac, LFracstep);
 
-        bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
-        ldest := TRendererPrecalc.precal8_tolong[bdest];
-        cnt := num_iters;
-        while cnt > 0 do
+        LBdest := TRendererColumnDrawers.dc_colormap[LDc_local[(Cardinal(LFrac) shr FRACBITS) and 127]];
+        LLdest := TRendererPrecalc.precal8_tolong[LBdest];
+        LCnt := LNum_iters;
+        while LCnt > 0 do
         begin
-          PLongWord(dest)^ := ldest;
-          inc(dest, 4);
-          dec(cnt);
+          PLongWord(LDest)^ := LLdest;
+          inc(LDest, 4);
+          dec(LCnt);
         end;
-        inc(dest, swidth);
-        inc(frac, fracstep);
+        inc(LDest, LSwidth);
+        inc(LFrac, LFracstep);
 
-        bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
-        ldest := TRendererPrecalc.precal8_tolong[bdest];
-        cnt := num_iters;
-        while cnt > 0 do
+        LBdest := TRendererColumnDrawers.dc_colormap[LDc_local[(Cardinal(LFrac) shr FRACBITS) and 127]];
+        LLdest := TRendererPrecalc.precal8_tolong[LBdest];
+        LCnt := LNum_iters;
+        while LCnt > 0 do
         begin
-          PLongWord(dest)^ := ldest;
-          inc(dest, 4);
-          dec(cnt);
+          PLongWord(LDest)^ := LLdest;
+          inc(LDest, 4);
+          dec(LCnt);
         end;
-        inc(dest, swidth);
-        inc(frac, fracstep);
+        inc(LDest, LSwidth);
+        inc(LFrac, LFracstep);
 
-        bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
-        ldest := TRendererPrecalc.precal8_tolong[bdest];
-        cnt := num_iters;
-        while cnt > 0 do
+        LBdest := TRendererColumnDrawers.dc_colormap[LDc_local[(Cardinal(LFrac) shr FRACBITS) and 127]];
+        LLdest := TRendererPrecalc.precal8_tolong[LBdest];
+        LCnt := LNum_iters;
+        while LCnt > 0 do
         begin
-          PLongWord(dest)^ := ldest;
-          inc(dest, 4);
-          dec(cnt);
+          PLongWord(LDest)^ := LLdest;
+          inc(LDest, 4);
+          dec(LCnt);
         end;
-        inc(dest, swidth);
-        inc(frac, fracstep);
+        inc(LDest, LSwidth);
+        inc(LFrac, LFracstep);
 
-        bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
-        ldest := TRendererPrecalc.precal8_tolong[bdest];
-        cnt := num_iters;
-        while cnt > 0 do
+        LBdest := TRendererColumnDrawers.dc_colormap[LDc_local[(Cardinal(LFrac) shr FRACBITS) and 127]];
+        LLdest := TRendererPrecalc.precal8_tolong[LBdest];
+        LCnt := LNum_iters;
+        while LCnt > 0 do
         begin
-          PLongWord(dest)^ := ldest;
-          inc(dest, 4);
-          dec(cnt);
+          PLongWord(LDest)^ := LLdest;
+          inc(LDest, 4);
+          dec(LCnt);
         end;
-        inc(dest, swidth);
-        inc(frac, fracstep);
+        inc(LDest, LSwidth);
+        inc(LFrac, LFracstep);
 
-        bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
-        ldest := TRendererPrecalc.precal8_tolong[bdest];
-        cnt := num_iters;
-        while cnt > 0 do
+        LBdest := TRendererColumnDrawers.dc_colormap[LDc_local[(Cardinal(LFrac) shr FRACBITS) and 127]];
+        LLdest := TRendererPrecalc.precal8_tolong[LBdest];
+        LCnt := LNum_iters;
+        while LCnt > 0 do
         begin
-          PLongWord(dest)^ := ldest;
-          inc(dest, 4);
-          dec(cnt);
+          PLongWord(LDest)^ := LLdest;
+          inc(LDest, 4);
+          dec(LCnt);
         end;
-        inc(dest, swidth);
-        inc(frac, fracstep);
+        inc(LDest, LSwidth);
+        inc(LFrac, LFracstep);
       end;
 
-      while frac <= fraclimit do
+      while LFrac <= LFraclimit do
       begin
       // Re-map color indices from wall texture column
       //  using a lighting/special effects LUT.
-        bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
-        ldest := TRendererPrecalc.precal8_tolong[bdest];
-        cnt := num_iters;
-        while cnt > 0 do
+        LBdest := TRendererColumnDrawers.dc_colormap[LDc_local[(Cardinal(LFrac) shr FRACBITS) and 127]];
+        LLdest := TRendererPrecalc.precal8_tolong[LBdest];
+        LCnt := LNum_iters;
+        while LCnt > 0 do
         begin
-          PLongWord(dest)^ := ldest;
-          inc(dest, 4);
-          dec(cnt);
+          PLongWord(LDest)^ := LLdest;
+          inc(LDest, 4);
+          dec(LCnt);
         end;
-        inc(dest, swidth);
-        inc(frac, fracstep);
+        inc(LDest, LSwidth);
+        inc(LFrac, LFracstep);
       end;
       exit;
     end;
 
-    while frac <= fraclimit2 do
+    while LFrac <= LFraclimit2 do
     begin
     // Re-map color indices from wall texture column
     //  using a lighting/special effects LUT.
-      bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
-      ldest := TRendererPrecalc.precal8_tolong[bdest];
-      cnt := num_iters;
-      while cnt > 0 do
+      LBdest := TRendererColumnDrawers.dc_colormap[LDc_local[(Cardinal(LFrac) shr FRACBITS) and 127]];
+      LLdest := TRendererPrecalc.precal8_tolong[LBdest];
+      LCnt := LNum_iters;
+      while LCnt > 0 do
       begin
-        PLongWord(dest)^ := ldest;
-        inc(dest, 4);
-        dec(cnt);
+        PLongWord(LDest)^ := LLdest;
+        inc(LDest, 4);
+        dec(LCnt);
       end;
-      cnt := rest_batch_columns;
-      while cnt > 0 do
+      LCnt := LRest_batch_columns;
+      while LCnt > 0 do
       begin
-        dest^ := bdest;
-        inc(dest);
-        dec(cnt);
+        LDest^ := LBdest;
+        inc(LDest);
+        dec(LCnt);
       end;
-      inc(dest, swidth);
-      inc(frac, fracstep);
+      inc(LDest, LSwidth);
+      inc(LFrac, LFracstep);
 
-      bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
-      ldest := TRendererPrecalc.precal8_tolong[bdest];
-      cnt := num_iters;
-      while cnt > 0 do
+      LBdest := TRendererColumnDrawers.dc_colormap[LDc_local[(Cardinal(LFrac) shr FRACBITS) and 127]];
+      LLdest := TRendererPrecalc.precal8_tolong[LBdest];
+      LCnt := LNum_iters;
+      while LCnt > 0 do
       begin
-        PLongWord(dest)^ := ldest;
-        inc(dest, 4);
-        dec(cnt);
+        PLongWord(LDest)^ := LLdest;
+        inc(LDest, 4);
+        dec(LCnt);
       end;
-      cnt := rest_batch_columns;
-      while cnt > 0 do
+      LCnt := LRest_batch_columns;
+      while LCnt > 0 do
       begin
-        dest^ := bdest;
-        inc(dest);
-        dec(cnt);
+        LDest^ := LBdest;
+        inc(LDest);
+        dec(LCnt);
       end;
-      inc(dest, swidth);
-      inc(frac, fracstep);
+      inc(LDest, LSwidth);
+      inc(LFrac, LFracstep);
 
-      bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
-      ldest := TRendererPrecalc.precal8_tolong[bdest];
-      cnt := num_iters;
-      while cnt > 0 do
+      LBdest := TRendererColumnDrawers.dc_colormap[LDc_local[(Cardinal(LFrac) shr FRACBITS) and 127]];
+      LLdest := TRendererPrecalc.precal8_tolong[LBdest];
+      LCnt := LNum_iters;
+      while LCnt > 0 do
       begin
-        PLongWord(dest)^ := ldest;
-        inc(dest, 4);
-        dec(cnt);
+        PLongWord(LDest)^ := LLdest;
+        inc(LDest, 4);
+        dec(LCnt);
       end;
-      cnt := rest_batch_columns;
-      while cnt > 0 do
+      LCnt := LRest_batch_columns;
+      while LCnt > 0 do
       begin
-        dest^ := bdest;
-        inc(dest);
-        dec(cnt);
+        LDest^ := LBdest;
+        inc(LDest);
+        dec(LCnt);
       end;
-      inc(dest, swidth);
-      inc(frac, fracstep);
+      inc(LDest, LSwidth);
+      inc(LFrac, LFracstep);
 
-      bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
-      ldest := TRendererPrecalc.precal8_tolong[bdest];
-      cnt := num_iters;
-      while cnt > 0 do
+      LBdest := TRendererColumnDrawers.dc_colormap[LDc_local[(Cardinal(LFrac) shr FRACBITS) and 127]];
+      LLdest := TRendererPrecalc.precal8_tolong[LBdest];
+      LCnt := LNum_iters;
+      while LCnt > 0 do
       begin
-        PLongWord(dest)^ := ldest;
-        inc(dest, 4);
-        dec(cnt);
+        PLongWord(LDest)^ := LLdest;
+        inc(LDest, 4);
+        dec(LCnt);
       end;
-      cnt := rest_batch_columns;
-      while cnt > 0 do
+      LCnt := LRest_batch_columns;
+      while LCnt > 0 do
       begin
-        dest^ := bdest;
-        inc(dest);
-        dec(cnt);
+        LDest^ := LBdest;
+        inc(LDest);
+        dec(LCnt);
       end;
-      inc(dest, swidth);
-      inc(frac, fracstep);
+      inc(LDest, LSwidth);
+      inc(LFrac, LFracstep);
 
-      bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
-      ldest := TRendererPrecalc.precal8_tolong[bdest];
-      cnt := num_iters;
-      while cnt > 0 do
+      LBdest := TRendererColumnDrawers.dc_colormap[LDc_local[(Cardinal(LFrac) shr FRACBITS) and 127]];
+      LLdest := TRendererPrecalc.precal8_tolong[LBdest];
+      LCnt := LNum_iters;
+      while LCnt > 0 do
       begin
-        PLongWord(dest)^ := ldest;
-        inc(dest, 4);
-        dec(cnt);
+        PLongWord(LDest)^ := LLdest;
+        inc(LDest, 4);
+        dec(LCnt);
       end;
-      cnt := rest_batch_columns;
-      while cnt > 0 do
+      LCnt := LRest_batch_columns;
+      while LCnt > 0 do
       begin
-        dest^ := bdest;
-        inc(dest);
-        dec(cnt);
+        LDest^ := LBdest;
+        inc(LDest);
+        dec(LCnt);
       end;
-      inc(dest, swidth);
-      inc(frac, fracstep);
+      inc(LDest, LSwidth);
+      inc(LFrac, LFracstep);
 
-      bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
-      ldest := TRendererPrecalc.precal8_tolong[bdest];
-      cnt := num_iters;
-      while cnt > 0 do
+      LBdest := TRendererColumnDrawers.dc_colormap[LDc_local[(Cardinal(LFrac) shr FRACBITS) and 127]];
+      LLdest := TRendererPrecalc.precal8_tolong[LBdest];
+      LCnt := LNum_iters;
+      while LCnt > 0 do
       begin
-        PLongWord(dest)^ := ldest;
-        inc(dest, 4);
-        dec(cnt);
+        PLongWord(LDest)^ := LLdest;
+        inc(LDest, 4);
+        dec(LCnt);
       end;
-      cnt := rest_batch_columns;
-      while cnt > 0 do
+      LCnt := LRest_batch_columns;
+      while LCnt > 0 do
       begin
-        dest^ := bdest;
-        inc(dest);
-        dec(cnt);
+        LDest^ := LBdest;
+        inc(LDest);
+        dec(LCnt);
       end;
-      inc(dest, swidth);
-      inc(frac, fracstep);
+      inc(LDest, LSwidth);
+      inc(LFrac, LFracstep);
 
-      bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
-      ldest := TRendererPrecalc.precal8_tolong[bdest];
-      cnt := num_iters;
-      while cnt > 0 do
+      LBdest := TRendererColumnDrawers.dc_colormap[LDc_local[(Cardinal(LFrac) shr FRACBITS) and 127]];
+      LLdest := TRendererPrecalc.precal8_tolong[LBdest];
+      LCnt := LNum_iters;
+      while LCnt > 0 do
       begin
-        PLongWord(dest)^ := ldest;
-        inc(dest, 4);
-        dec(cnt);
+        PLongWord(LDest)^ := LLdest;
+        inc(LDest, 4);
+        dec(LCnt);
       end;
-      cnt := rest_batch_columns;
-      while cnt > 0 do
+      LCnt := LRest_batch_columns;
+      while LCnt > 0 do
       begin
-        dest^ := bdest;
-        inc(dest);
-        dec(cnt);
+        LDest^ := LBdest;
+        inc(LDest);
+        dec(LCnt);
       end;
-      inc(dest, swidth);
-      inc(frac, fracstep);
+      inc(LDest, LSwidth);
+      inc(LFrac, LFracstep);
 
-      bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
-      ldest := TRendererPrecalc.precal8_tolong[bdest];
-      cnt := num_iters;
-      while cnt > 0 do
+      LBdest := TRendererColumnDrawers.dc_colormap[LDc_local[(Cardinal(LFrac) shr FRACBITS) and 127]];
+      LLdest := TRendererPrecalc.precal8_tolong[LBdest];
+      LCnt := LNum_iters;
+      while LCnt > 0 do
       begin
-        PLongWord(dest)^ := ldest;
-        inc(dest, 4);
-        dec(cnt);
+        PLongWord(LDest)^ := LLdest;
+        inc(LDest, 4);
+        dec(LCnt);
       end;
-      cnt := rest_batch_columns;
-      while cnt > 0 do
+      LCnt := LRest_batch_columns;
+      while LCnt > 0 do
       begin
-        dest^ := bdest;
-        inc(dest);
-        dec(cnt);
+        LDest^ := LBdest;
+        inc(LDest);
+        dec(LCnt);
       end;
-      inc(dest, swidth);
-      inc(frac, fracstep);
+      inc(LDest, LSwidth);
+      inc(LFrac, LFracstep);
 
-      bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
-      ldest := TRendererPrecalc.precal8_tolong[bdest];
-      cnt := num_iters;
-      while cnt > 0 do
+      LBdest := TRendererColumnDrawers.dc_colormap[LDc_local[(Cardinal(LFrac) shr FRACBITS) and 127]];
+      LLdest := TRendererPrecalc.precal8_tolong[LBdest];
+      LCnt := LNum_iters;
+      while LCnt > 0 do
       begin
-        PLongWord(dest)^ := ldest;
-        inc(dest, 4);
-        dec(cnt);
+        PLongWord(LDest)^ := LLdest;
+        inc(LDest, 4);
+        dec(LCnt);
       end;
-      cnt := rest_batch_columns;
-      while cnt > 0 do
+      LCnt := LRest_batch_columns;
+      while LCnt > 0 do
       begin
-        dest^ := bdest;
-        inc(dest);
-        dec(cnt);
+        LDest^ := LBdest;
+        inc(LDest);
+        dec(LCnt);
       end;
-      inc(dest, swidth);
-      inc(frac, fracstep);
+      inc(LDest, LSwidth);
+      inc(LFrac, LFracstep);
 
-      bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
-      ldest := TRendererPrecalc.precal8_tolong[bdest];
-      cnt := num_iters;
-      while cnt > 0 do
+      LBdest := TRendererColumnDrawers.dc_colormap[LDc_local[(Cardinal(LFrac) shr FRACBITS) and 127]];
+      LLdest := TRendererPrecalc.precal8_tolong[LBdest];
+      LCnt := LNum_iters;
+      while LCnt > 0 do
       begin
-        PLongWord(dest)^ := ldest;
-        inc(dest, 4);
-        dec(cnt);
+        PLongWord(LDest)^ := LLdest;
+        inc(LDest, 4);
+        dec(LCnt);
       end;
-      cnt := rest_batch_columns;
-      while cnt > 0 do
+      LCnt := LRest_batch_columns;
+      while LCnt > 0 do
       begin
-        dest^ := bdest;
-        inc(dest);
-        dec(cnt);
+        LDest^ := LBdest;
+        inc(LDest);
+        dec(LCnt);
       end;
-      inc(dest, swidth);
-      inc(frac, fracstep);
+      inc(LDest, LSwidth);
+      inc(LFrac, LFracstep);
 
-      bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
-      ldest := TRendererPrecalc.precal8_tolong[bdest];
-      cnt := num_iters;
-      while cnt > 0 do
+      LBdest := TRendererColumnDrawers.dc_colormap[LDc_local[(Cardinal(LFrac) shr FRACBITS) and 127]];
+      LLdest := TRendererPrecalc.precal8_tolong[LBdest];
+      LCnt := LNum_iters;
+      while LCnt > 0 do
       begin
-        PLongWord(dest)^ := ldest;
-        inc(dest, 4);
-        dec(cnt);
+        PLongWord(LDest)^ := LLdest;
+        inc(LDest, 4);
+        dec(LCnt);
       end;
-      cnt := rest_batch_columns;
-      while cnt > 0 do
+      LCnt := LRest_batch_columns;
+      while LCnt > 0 do
       begin
-        dest^ := bdest;
-        inc(dest);
-        dec(cnt);
+        LDest^ := LBdest;
+        inc(LDest);
+        dec(LCnt);
       end;
-      inc(dest, swidth);
-      inc(frac, fracstep);
+      inc(LDest, LSwidth);
+      inc(LFrac, LFracstep);
 
-      bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
-      ldest := TRendererPrecalc.precal8_tolong[bdest];
-      cnt := num_iters;
-      while cnt > 0 do
+      LBdest := TRendererColumnDrawers.dc_colormap[LDc_local[(Cardinal(LFrac) shr FRACBITS) and 127]];
+      LLdest := TRendererPrecalc.precal8_tolong[LBdest];
+      LCnt := LNum_iters;
+      while LCnt > 0 do
       begin
-        PLongWord(dest)^ := ldest;
-        inc(dest, 4);
-        dec(cnt);
+        PLongWord(LDest)^ := LLdest;
+        inc(LDest, 4);
+        dec(LCnt);
       end;
-      cnt := rest_batch_columns;
-      while cnt > 0 do
+      LCnt := LRest_batch_columns;
+      while LCnt > 0 do
       begin
-        dest^ := bdest;
-        inc(dest);
-        dec(cnt);
+        LDest^ := LBdest;
+        inc(LDest);
+        dec(LCnt);
       end;
-      inc(dest, swidth);
-      inc(frac, fracstep);
+      inc(LDest, LSwidth);
+      inc(LFrac, LFracstep);
 
-      bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
-      ldest := TRendererPrecalc.precal8_tolong[bdest];
-      cnt := num_iters;
-      while cnt > 0 do
+      LBdest := TRendererColumnDrawers.dc_colormap[LDc_local[(Cardinal(LFrac) shr FRACBITS) and 127]];
+      LLdest := TRendererPrecalc.precal8_tolong[LBdest];
+      LCnt := LNum_iters;
+      while LCnt > 0 do
       begin
-        PLongWord(dest)^ := ldest;
-        inc(dest, 4);
-        dec(cnt);
+        PLongWord(LDest)^ := LLdest;
+        inc(LDest, 4);
+        dec(LCnt);
       end;
-      cnt := rest_batch_columns;
-      while cnt > 0 do
+      LCnt := LRest_batch_columns;
+      while LCnt > 0 do
       begin
-        dest^ := bdest;
-        inc(dest);
-        dec(cnt);
+        LDest^ := LBdest;
+        inc(LDest);
+        dec(LCnt);
       end;
-      inc(dest, swidth);
-      inc(frac, fracstep);
+      inc(LDest, LSwidth);
+      inc(LFrac, LFracstep);
 
-      bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
-      ldest := TRendererPrecalc.precal8_tolong[bdest];
-      cnt := num_iters;
-      while cnt > 0 do
+      LBdest := TRendererColumnDrawers.dc_colormap[LDc_local[(Cardinal(LFrac) shr FRACBITS) and 127]];
+      LLdest := TRendererPrecalc.precal8_tolong[LBdest];
+      LCnt := LNum_iters;
+      while LCnt > 0 do
       begin
-        PLongWord(dest)^ := ldest;
-        inc(dest, 4);
-        dec(cnt);
+        PLongWord(LDest)^ := LLdest;
+        inc(LDest, 4);
+        dec(LCnt);
       end;
-      cnt := rest_batch_columns;
-      while cnt > 0 do
+      LCnt := LRest_batch_columns;
+      while LCnt > 0 do
       begin
-        dest^ := bdest;
-        inc(dest);
-        dec(cnt);
+        LDest^ := LBdest;
+        inc(LDest);
+        dec(LCnt);
       end;
-      inc(dest, swidth);
-      inc(frac, fracstep);
+      inc(LDest, LSwidth);
+      inc(LFrac, LFracstep);
 
-      bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
-      ldest := TRendererPrecalc.precal8_tolong[bdest];
-      cnt := num_iters;
-      while cnt > 0 do
+      LBdest := TRendererColumnDrawers.dc_colormap[LDc_local[(Cardinal(LFrac) shr FRACBITS) and 127]];
+      LLdest := TRendererPrecalc.precal8_tolong[LBdest];
+      LCnt := LNum_iters;
+      while LCnt > 0 do
       begin
-        PLongWord(dest)^ := ldest;
-        inc(dest, 4);
-        dec(cnt);
+        PLongWord(LDest)^ := LLdest;
+        inc(LDest, 4);
+        dec(LCnt);
       end;
-      cnt := rest_batch_columns;
-      while cnt > 0 do
+      LCnt := LRest_batch_columns;
+      while LCnt > 0 do
       begin
-        dest^ := bdest;
-        inc(dest);
-        dec(cnt);
+        LDest^ := LBdest;
+        inc(LDest);
+        dec(LCnt);
       end;
-      inc(dest, swidth);
-      inc(frac, fracstep);
+      inc(LDest, LSwidth);
+      inc(LFrac, LFracstep);
 
-      bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
-      ldest := TRendererPrecalc.precal8_tolong[bdest];
-      cnt := num_iters;
-      while cnt > 0 do
+      LBdest := TRendererColumnDrawers.dc_colormap[LDc_local[(Cardinal(LFrac) shr FRACBITS) and 127]];
+      LLdest := TRendererPrecalc.precal8_tolong[LBdest];
+      LCnt := LNum_iters;
+      while LCnt > 0 do
       begin
-        PLongWord(dest)^ := ldest;
-        inc(dest, 4);
-        dec(cnt);
+        PLongWord(LDest)^ := LLdest;
+        inc(LDest, 4);
+        dec(LCnt);
       end;
-      cnt := rest_batch_columns;
-      while cnt > 0 do
+      LCnt := LRest_batch_columns;
+      while LCnt > 0 do
       begin
-        dest^ := bdest;
-        inc(dest);
-        dec(cnt);
+        LDest^ := LBdest;
+        inc(LDest);
+        dec(LCnt);
       end;
-      inc(dest, swidth);
-      inc(frac, fracstep);
+      inc(LDest, LSwidth);
+      inc(LFrac, LFracstep);
     end;
 
-    while frac <= fraclimit do
+    while LFrac <= LFraclimit do
     begin
     // Re-map color indices from wall texture column
     //  using a lighting/special effects LUT.
-      bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
-      ldest := TRendererPrecalc.precal8_tolong[bdest];
-      cnt := num_iters;
-      while cnt > 0 do
+      LBdest := TRendererColumnDrawers.dc_colormap[LDc_local[(Cardinal(LFrac) shr FRACBITS) and 127]];
+      LLdest := TRendererPrecalc.precal8_tolong[LBdest];
+      LCnt := LNum_iters;
+      while LCnt > 0 do
       begin
-        PLongWord(dest)^ := ldest;
-        inc(dest, 4);
-        dec(cnt);
+        PLongWord(LDest)^ := LLdest;
+        inc(LDest, 4);
+        dec(LCnt);
       end;
-      cnt := rest_batch_columns;
-      while cnt > 0 do
+      LCnt := LRest_batch_columns;
+      while LCnt > 0 do
       begin
-        dest^ := bdest;
-        inc(dest);
-        dec(cnt);
+        LDest^ := LBdest;
+        inc(LDest);
+        dec(LCnt);
       end;
-      inc(dest, swidth);
-      inc(frac, fracstep);
+      inc(LDest, LSwidth);
+      inc(LFrac, LFracstep);
     end;
     exit;
   end;
@@ -1070,201 +1070,201 @@ begin
   // Inner loop that does the actual texture mapping,
   //  e.g. a DDA-lile scaling.
   // This is as fast as it gets.
-  while frac <= fraclimit2 do
+  while LFrac <= LFraclimit2 do
   begin
   // Re-map color indices from wall texture column
   //  using a lighting/special effects LUT.
-    bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
-    cnt := num_batch_columns;
-    while cnt > 0 do
+    LBdest := TRendererColumnDrawers.dc_colormap[LDc_local[(Cardinal(LFrac) shr FRACBITS) and 127]];
+    LCnt := num_batch_columns;
+    while LCnt > 0 do
     begin
-      dest^ := bdest;
-      inc(dest);
-      dec(cnt);
+      LDest^ := LBdest;
+      inc(LDest);
+      dec(LCnt);
     end;
-    inc(dest, swidth);
-    inc(frac, fracstep);
+    inc(LDest, LSwidth);
+    inc(LFrac, LFracstep);
 
-    bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
-    cnt := num_batch_columns;
-    while cnt > 0 do
+    LBdest := TRendererColumnDrawers.dc_colormap[LDc_local[(Cardinal(LFrac) shr FRACBITS) and 127]];
+    LCnt := num_batch_columns;
+    while LCnt > 0 do
     begin
-      dest^ := bdest;
-      inc(dest);
-      dec(cnt);
+      LDest^ := LBdest;
+      inc(LDest);
+      dec(LCnt);
     end;
-    inc(dest, swidth);
-    inc(frac, fracstep);
+    inc(LDest, LSwidth);
+    inc(LFrac, LFracstep);
 
-    bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
-    cnt := num_batch_columns;
-    while cnt > 0 do
+    LBdest := TRendererColumnDrawers.dc_colormap[LDc_local[(Cardinal(LFrac) shr FRACBITS) and 127]];
+    LCnt := num_batch_columns;
+    while LCnt > 0 do
     begin
-      dest^ := bdest;
-      inc(dest);
-      dec(cnt);
+      LDest^ := LBdest;
+      inc(LDest);
+      dec(LCnt);
     end;
-    inc(dest, swidth);
-    inc(frac, fracstep);
+    inc(LDest, LSwidth);
+    inc(LFrac, LFracstep);
 
-    bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
-    cnt := num_batch_columns;
-    while cnt > 0 do
+    LBdest := TRendererColumnDrawers.dc_colormap[LDc_local[(Cardinal(LFrac) shr FRACBITS) and 127]];
+    LCnt := num_batch_columns;
+    while LCnt > 0 do
     begin
-      dest^ := bdest;
-      inc(dest);
-      dec(cnt);
+      LDest^ := LBdest;
+      inc(LDest);
+      dec(LCnt);
     end;
-    inc(dest, swidth);
-    inc(frac, fracstep);
+    inc(LDest, LSwidth);
+    inc(LFrac, LFracstep);
 
-    bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
-    cnt := num_batch_columns;
-    while cnt > 0 do
+    LBdest := TRendererColumnDrawers.dc_colormap[LDc_local[(Cardinal(LFrac) shr FRACBITS) and 127]];
+    LCnt := num_batch_columns;
+    while LCnt > 0 do
     begin
-      dest^ := bdest;
-      inc(dest);
-      dec(cnt);
+      LDest^ := LBdest;
+      inc(LDest);
+      dec(LCnt);
     end;
-    inc(dest, swidth);
-    inc(frac, fracstep);
+    inc(LDest, LSwidth);
+    inc(LFrac, LFracstep);
 
-    bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
-    cnt := num_batch_columns;
-    while cnt > 0 do
+    LBdest := TRendererColumnDrawers.dc_colormap[LDc_local[(Cardinal(LFrac) shr FRACBITS) and 127]];
+    LCnt := num_batch_columns;
+    while LCnt > 0 do
     begin
-      dest^ := bdest;
-      inc(dest);
-      dec(cnt);
+      LDest^ := LBdest;
+      inc(LDest);
+      dec(LCnt);
     end;
-    inc(dest, swidth);
-    inc(frac, fracstep);
+    inc(LDest, LSwidth);
+    inc(LFrac, LFracstep);
 
-    bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
-    cnt := num_batch_columns;
-    while cnt > 0 do
+    LBdest := TRendererColumnDrawers.dc_colormap[LDc_local[(Cardinal(LFrac) shr FRACBITS) and 127]];
+    LCnt := num_batch_columns;
+    while LCnt > 0 do
     begin
-      dest^ := bdest;
-      inc(dest);
-      dec(cnt);
+      LDest^ := LBdest;
+      inc(LDest);
+      dec(LCnt);
     end;
-    inc(dest, swidth);
-    inc(frac, fracstep);
+    inc(LDest, LSwidth);
+    inc(LFrac, LFracstep);
 
-    bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
-    cnt := num_batch_columns;
-    while cnt > 0 do
+    LBdest := TRendererColumnDrawers.dc_colormap[LDc_local[(Cardinal(LFrac) shr FRACBITS) and 127]];
+    LCnt := num_batch_columns;
+    while LCnt > 0 do
     begin
-      dest^ := bdest;
-      inc(dest);
-      dec(cnt);
+      LDest^ := LBdest;
+      inc(LDest);
+      dec(LCnt);
     end;
-    inc(dest, swidth);
-    inc(frac, fracstep);
+    inc(LDest, LSwidth);
+    inc(LFrac, LFracstep);
 
-    bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
-    cnt := num_batch_columns;
-    while cnt > 0 do
+    LBdest := TRendererColumnDrawers.dc_colormap[LDc_local[(Cardinal(LFrac) shr FRACBITS) and 127]];
+    LCnt := num_batch_columns;
+    while LCnt > 0 do
     begin
-      dest^ := bdest;
-      inc(dest);
-      dec(cnt);
+      LDest^ := LBdest;
+      inc(LDest);
+      dec(LCnt);
     end;
-    inc(dest, swidth);
-    inc(frac, fracstep);
+    inc(LDest, LSwidth);
+    inc(LFrac, LFracstep);
 
-    bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
-    cnt := num_batch_columns;
-    while cnt > 0 do
+    LBdest := TRendererColumnDrawers.dc_colormap[LDc_local[(Cardinal(LFrac) shr FRACBITS) and 127]];
+    LCnt := num_batch_columns;
+    while LCnt > 0 do
     begin
-      dest^ := bdest;
-      inc(dest);
-      dec(cnt);
+      LDest^ := LBdest;
+      inc(LDest);
+      dec(LCnt);
     end;
-    inc(dest, swidth);
-    inc(frac, fracstep);
+    inc(LDest, LSwidth);
+    inc(LFrac, LFracstep);
 
-    bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
-    cnt := num_batch_columns;
-    while cnt > 0 do
+    LBdest := TRendererColumnDrawers.dc_colormap[LDc_local[(Cardinal(LFrac) shr FRACBITS) and 127]];
+    LCnt := num_batch_columns;
+    while LCnt > 0 do
     begin
-      dest^ := bdest;
-      inc(dest);
-      dec(cnt);
+      LDest^ := LBdest;
+      inc(LDest);
+      dec(LCnt);
     end;
-    inc(dest, swidth);
-    inc(frac, fracstep);
+    inc(LDest, LSwidth);
+    inc(LFrac, LFracstep);
 
-    bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
-    cnt := num_batch_columns;
-    while cnt > 0 do
+    LBdest := TRendererColumnDrawers.dc_colormap[LDc_local[(Cardinal(LFrac) shr FRACBITS) and 127]];
+    LCnt := num_batch_columns;
+    while LCnt > 0 do
     begin
-      dest^ := bdest;
-      inc(dest);
-      dec(cnt);
+      LDest^ := LBdest;
+      inc(LDest);
+      dec(LCnt);
     end;
-    inc(dest, swidth);
-    inc(frac, fracstep);
+    inc(LDest, LSwidth);
+    inc(LFrac, LFracstep);
 
-    bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
-    cnt := num_batch_columns;
-    while cnt > 0 do
+    LBdest := TRendererColumnDrawers.dc_colormap[LDc_local[(Cardinal(LFrac) shr FRACBITS) and 127]];
+    LCnt := num_batch_columns;
+    while LCnt > 0 do
     begin
-      dest^ := bdest;
-      inc(dest);
-      dec(cnt);
+      LDest^ := LBdest;
+      inc(LDest);
+      dec(LCnt);
     end;
-    inc(dest, swidth);
-    inc(frac, fracstep);
+    inc(LDest, LSwidth);
+    inc(LFrac, LFracstep);
 
-    bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
-    cnt := num_batch_columns;
-    while cnt > 0 do
+    LBdest := TRendererColumnDrawers.dc_colormap[LDc_local[(Cardinal(LFrac) shr FRACBITS) and 127]];
+    LCnt := num_batch_columns;
+    while LCnt > 0 do
     begin
-      dest^ := bdest;
-      inc(dest);
-      dec(cnt);
+      LDest^ := LBdest;
+      inc(LDest);
+      dec(LCnt);
     end;
-    inc(dest, swidth);
-    inc(frac, fracstep);
+    inc(LDest, LSwidth);
+    inc(LFrac, LFracstep);
 
-    bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
-    cnt := num_batch_columns;
-    while cnt > 0 do
+    LBdest := TRendererColumnDrawers.dc_colormap[LDc_local[(Cardinal(LFrac) shr FRACBITS) and 127]];
+    LCnt := num_batch_columns;
+    while LCnt > 0 do
     begin
-      dest^ := bdest;
-      inc(dest);
-      dec(cnt);
+      LDest^ := LBdest;
+      inc(LDest);
+      dec(LCnt);
     end;
-    inc(dest, swidth);
-    inc(frac, fracstep);
+    inc(LDest, LSwidth);
+    inc(LFrac, LFracstep);
 
-    bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
-    cnt := num_batch_columns;
-    while cnt > 0 do
+    LBdest := TRendererColumnDrawers.dc_colormap[LDc_local[(Cardinal(LFrac) shr FRACBITS) and 127]];
+    LCnt := num_batch_columns;
+    while LCnt > 0 do
     begin
-      dest^ := bdest;
-      inc(dest);
-      dec(cnt);
+      LDest^ := LBdest;
+      inc(LDest);
+      dec(LCnt);
     end;
-    inc(dest, swidth);
-    inc(frac, fracstep);
+    inc(LDest, LSwidth);
+    inc(LFrac, LFracstep);
   end;
 
-  while frac <= fraclimit do
+  while LFrac <= LFraclimit do
   begin
   // Re-map color indices from wall texture column
   //  using a lighting/special effects LUT.
-    bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
-    cnt := num_batch_columns;
-    while cnt > 0 do
+    LBdest := TRendererColumnDrawers.dc_colormap[LDc_local[(Cardinal(LFrac) shr FRACBITS) and 127]];
+    LCnt := num_batch_columns;
+    while LCnt > 0 do
     begin
-      dest^ := bdest;
-      inc(dest);
-      dec(cnt);
+      LDest^ := LBdest;
+      inc(LDest);
+      dec(LCnt);
     end;
-    inc(dest, swidth);
-    inc(frac, fracstep);
+    inc(LDest, LSwidth);
+    inc(LFrac, LFracstep);
   end;
 end;
 

@@ -274,43 +274,43 @@ end;
 //==============================================================================
 class procedure TRendererAverageDrawers.R_DrawColumnAverageHi;
 var
-  count: integer;
-  i: integer;
-  destl: PLongWord;
-  frac: fixed_t;
-  fracstep: fixed_t;
-  lspot: integer;
-  spot: integer;
-  swidth: integer;
+  LCount: integer;
+  LI: integer;
+  LDestl: PLongWord;
+  LFrac: fixed_t;
+  LFracstep: fixed_t;
+  LLightSpot: integer;
+  LSpot: integer;
+  LSwidth: integer;
 
 // For inline color averaging
-  r1, g1, b1: byte;
-  r2, g2, b2: byte;
-  c3, c4, r, g, b: Cardinal;
+  LR1, LG1, LB1: byte;
+  LR2, LG2, LB2: byte;
+  LC3, LC4, LR, LG, LB: Cardinal;
 
 begin
-  count := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
+  LCount := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
 
-  if count < 0 then
+  if LCount < 0 then
     exit;
 
-  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
+  LDestl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
 
-  fracstep := TRendererColumnDrawers.dc_iscale;
-  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * fracstep;
+  LFracstep := TRendererColumnDrawers.dc_iscale;
+  LFrac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * LFracstep;
 
   // Inner loop that does the actual texture mapping,
   //  e.g. a DDA-lile scaling.
   // This is as fast as it gets.
-  swidth := TGameDefState.SCREENWIDTH32PITCH;
-  if fracstep > FRACUNIT * 3 div 4 then
+  LSwidth := TGameDefState.SCREENWIDTH32PITCH;
+  if LFracstep > FRACUNIT * 3 div 4 then
   begin
     {$I R_DrawColumnAverageHi1.inc}
   end
   else
   begin
-    lspot := MAXINT;
-    c3 := 0;
+    LLightSpot := MAXINT;
+    LC3 := 0;
     {$I R_DrawColumnAverageHi2.inc}
   end;
 end;
@@ -322,43 +322,43 @@ end;
 //==============================================================================
 class procedure TRendererAverageDrawers.R_DrawColumnAverageUltra;
 var
-  count: integer;
-  destl: PLongWord;
-  c1: Cardinal;
-  c2: Cardinal;
-  c3: Cardinal;
-  c4: Cardinal;
-  frac: fixed_t;
-  fracstep: fixed_t;
-  fraclimit: fixed_t;
-  cfrac2: fixed_t;
-  spot: integer;
-  spot2: integer;
-  lspot: integer;
-  swidth: integer;
+  LCount: integer;
+  LDestl: PLongWord;
+  LC1: Cardinal;
+  LC2: Cardinal;
+  LC3: Cardinal;
+  LC4: Cardinal;
+  LFrac: fixed_t;
+  LFracstep: fixed_t;
+  LFraclimit: fixed_t;
+  LCfrac2: fixed_t;
+  LSpot: integer;
+  LSpot2: integer;
+  LLightSpot: integer;
+  LSwidth: integer;
 
 // For inline color averaging
-  r1, g1, b1: byte;
-  r2, g2, b2: byte;
-  r, g, b: Cardinal;
-  factor1: fixed_t;
+  LR1, LG1, LB1: byte;
+  LR2, LG2, LB2: byte;
+  LR, LG, LB: Cardinal;
+  LFactor1: fixed_t;
 
 begin
-  count := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
+  LCount := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
 
-  if count < 0 then
+  if LCount < 0 then
     exit;
 
-  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
+  LDestl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
 
-  fracstep := TRendererColumnDrawers.dc_iscale;
-  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * fracstep;
+  LFracstep := TRendererColumnDrawers.dc_iscale;
+  LFrac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * LFracstep;
 
-  lspot := MAXINT;
-  c1 := 0;
-  c2 := 0;
+  LLightSpot := MAXINT;
+  LC1 := 0;
+  LC2 := 0;
 
-  swidth := TGameDefState.SCREENWIDTH32PITCH;
+  LSwidth := TGameDefState.SCREENWIDTH32PITCH;
   {$I R_DrawColumnAverageUltra.inc}
 end;
 

@@ -192,28 +192,28 @@ end;
 //==============================================================================
 class procedure TRendererColSkDrawers.R_DrawSkyColumn;
 var
-  count: integer;
-  i: integer;
-  dest: PByte;
-  frac: fixed_t;
-  fracstep: fixed_t;
-  spot: integer;
-  swidth: integer;
+  LCount: integer;
+  LI: integer;
+  LDest: PByte;
+  LFrac: fixed_t;
+  LFracstep: fixed_t;
+  LSpot: integer;
+  LSwidth: integer;
 begin
-  count := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
+  LCount := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
 
-  if count < 0 then
+  if LCount < 0 then
     exit;
 
-  dest := @((TRendererDraw.ylookup[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
+  LDest := @((TRendererDraw.ylookup[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
 
-  fracstep := TRendererColumnDrawers.dc_iscale;
+  LFracstep := TRendererColumnDrawers.dc_iscale;
 {$IFDEF HEXEN}
-  frac := TRendererColumnDrawers.dc_yl * fracstep + TRendererMain.skytopy * FRACUNIT;
+  LFrac := TRendererColumnDrawers.dc_yl * LFracstep + TRendererMain.skytopy * FRACUNIT;
 {$ELSE}
-  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * fracstep;
+  LFrac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * LFracstep;
 {$ENDIF}
-  swidth := TGameDefState.SCREENWIDTH;
+  LSwidth := TGameDefState.SCREENWIDTH;
 
   {$I R_DrawSkyColumnMedium.inc}
 end;
@@ -225,55 +225,55 @@ end;
 //==============================================================================
 class procedure TRendererColSkDrawers.R_DrawSkyColumnHi;
 var
-  count: integer;
-  destl: PLongWord;
-  frac: fixed_t;
-  fracstep: fixed_t;
-  fraclimit: fixed_t;
-  spot: integer;
-  swidth: integer;
+  LCount: integer;
+  LDestl: PLongWord;
+  LFrac: fixed_t;
+  LFracstep: fixed_t;
+  LFraclimit: fixed_t;
+  LSpot: integer;
+  LSwidth: integer;
 {$IF DEFINED(HERETIC)}
-  and_mask: integer;
-  factor: integer;
+  LAnd_mask: integer;
+  LFactor: integer;
 {$ELSEIF DEFINED(HEXEN)}
-  sky_max: integer;
-  sky_sub: integer;
-  shift: integer;
+  LSky_max: integer;
+  LSky_sub: integer;
+  LShift: integer;
 {$ELSE}
-  and_mask: integer;
+  LAnd_mask: integer;
 {$ENDIF}
 begin
-  count := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
+  LCount := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
 
-  if count < 0 then
+  if LCount < 0 then
     exit;
 
-  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
+  LDestl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
 
 {$IF DEFINED(HERETIC)}
-  fracstep := TRendererColumnDrawers.dc_iscale;
-  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * fracstep;
+  LFracstep := TRendererColumnDrawers.dc_iscale;
+  LFrac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * LFracstep;
 
-  factor := 1 shl TRendererColumnDrawers.dc_texturefactorbits;
-  fracstep := fracstep * factor;
-  frac := frac * factor;
-  and_mask := 128 * factor - 1;
+  LFactor := 1 shl TRendererColumnDrawers.dc_texturefactorbits;
+  LFracstep := LFracstep * LFactor;
+  LFrac := LFrac * LFactor;
+  LAnd_mask := 128 * LFactor - 1;
 {$ELSEIF DEFINED(HEXEN)}
-  shift := (1 shl TRendererColumnDrawers.dc_texturefactorbits);
-  fracstep := TRendererColumnDrawers.dc_iscale * shift;
-  frac := TRendererColumnDrawers.dc_yl * fracstep + TRendererMain.skytopy * (FRACUNIT * 61 div 50) * shift;
-  sky_max := 256 * shift - 1;
-  sky_sub := 512 * shift - 1;
+  LShift := (1 shl TRendererColumnDrawers.dc_texturefactorbits);
+  LFracstep := TRendererColumnDrawers.dc_iscale * LShift;
+  LFrac := TRendererColumnDrawers.dc_yl * LFracstep + TRendererMain.skytopy * (FRACUNIT * 61 div 50) * LShift;
+  LSky_max := 256 * LShift - 1;
+  LSky_sub := 512 * LShift - 1;
 {$ELSE}
-  fracstep := TRendererColumnDrawers.dc_iscale;
-  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * fracstep;
+  LFracstep := TRendererColumnDrawers.dc_iscale;
+  LFrac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * LFracstep;
 
-  fracstep := fracstep * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
-  frac := frac * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
-  and_mask := 128 * (1 shl TRendererColumnDrawers.dc_texturefactorbits) - 1;
+  LFracstep := LFracstep * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
+  LFrac := LFrac * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
+  LAnd_mask := 128 * (1 shl TRendererColumnDrawers.dc_texturefactorbits) - 1;
 {$ENDIF}
 
-  swidth := TGameDefState.SCREENWIDTH32PITCH;
+  LSwidth := TGameDefState.SCREENWIDTH32PITCH;
 {$IFDEF HEXEN}
 
 {$ENDIF}
@@ -287,65 +287,65 @@ end;
 //==============================================================================
 class procedure TRendererColSkDrawers.R_DrawSkyColumnUltra;
 var
-  count: integer;
-  destl: PLongWord;
-  frac: fixed_t;
-  cfrac2: fixed_t;
-  fracstep: fixed_t;
-  fraclimit: fixed_t;
-  spot: integer;
-  swidth: integer;
+  LCount: integer;
+  LDestl: PLongWord;
+  LFrac: fixed_t;
+  LCfrac2: fixed_t;
+  LFracstep: fixed_t;
+  LFraclimit: fixed_t;
+  LSpot: integer;
+  LSwidth: integer;
 {$IF DEFINED(HERETIC)}
-  and_mask: integer;
-  factor: integer;
+  LAnd_mask: integer;
+  LFactor: integer;
 {$ELSEIF DEFINED(HEXEN)}
 {$ELSE}
-  and_mask: integer;
+  LAnd_mask: integer;
 {$ENDIF}
 
 // For inline color averaging
-  r1, g1, b1: byte;
-  r2, g2, b2: byte;
-  c1, c2, r, g, b: Cardinal;
-  factor1: fixed_t;
+  LR1, LG1, LB1: byte;
+  LR2, LG2, LB2: byte;
+  LC1, LC2, LR, LG, LB: Cardinal;
+  LFactor1: fixed_t;
 
 {$IFDEF HEXEN}
-  sky_max: integer;
-  sky_sub: integer;
-  shift: integer;
+  LSky_max: integer;
+  LSky_sub: integer;
+  LShift: integer;
 {$ENDIF}
 begin
-  count := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
+  LCount := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
 
-  if count < 0 then
+  if LCount < 0 then
     exit;
 
-  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
+  LDestl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
 
 {$IF DEFINED(HERETIC)}
-  fracstep := TRendererColumnDrawers.dc_iscale;
-  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * fracstep - FRACUNIT div 2;
+  LFracstep := TRendererColumnDrawers.dc_iscale;
+  LFrac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * LFracstep - FRACUNIT div 2;
 
-  factor := 1 shl TRendererColumnDrawers.dc_texturefactorbits;
-  fracstep := fracstep * factor;
-  frac := frac * factor;
-  and_mask := 128 * factor - 1;
+  LFactor := 1 shl TRendererColumnDrawers.dc_texturefactorbits;
+  LFracstep := LFracstep * LFactor;
+  LFrac := LFrac * LFactor;
+  LAnd_mask := 128 * LFactor - 1;
 {$ELSEIF DEFINED(HEXEN)}
-  shift := (1 shl TRendererColumnDrawers.dc_texturefactorbits);
-  fracstep := TRendererColumnDrawers.dc_iscale * shift;
-  frac := TRendererColumnDrawers.dc_yl * fracstep + TRendererMain.skytopy * (FRACUNIT * 61 div 50) * shift;
-  sky_max := 256 * shift - 1;
-  sky_sub := 512 * shift - 1;
+  LShift := (1 shl TRendererColumnDrawers.dc_texturefactorbits);
+  LFracstep := TRendererColumnDrawers.dc_iscale * LShift;
+  LFrac := TRendererColumnDrawers.dc_yl * LFracstep + TRendererMain.skytopy * (FRACUNIT * 61 div 50) * LShift;
+  LSky_max := 256 * LShift - 1;
+  LSky_sub := 512 * LShift - 1;
 {$ELSE}
-  fracstep := TRendererColumnDrawers.dc_iscale;
-  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * fracstep - FRACUNIT div 2;
+  LFracstep := TRendererColumnDrawers.dc_iscale;
+  LFrac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * LFracstep - FRACUNIT div 2;
 
-  fracstep := fracstep * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
-  frac := frac * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
-  and_mask := 128 * (1 shl TRendererColumnDrawers.dc_texturefactorbits) - 1;
+  LFracstep := LFracstep * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
+  LFrac := LFrac * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
+  LAnd_mask := 128 * (1 shl TRendererColumnDrawers.dc_texturefactorbits) - 1;
 {$ENDIF}
 
-  swidth := TGameDefState.SCREENWIDTH32PITCH;
+  LSwidth := TGameDefState.SCREENWIDTH32PITCH;
 
   {$I R_DrawSkyColumnUltra.inc}
 end;

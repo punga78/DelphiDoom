@@ -51,7 +51,7 @@ type
     ///   from the flat render info record FI (source, y, x1, x2, fractions, steps, ripple table, light level), and
     ///   uses the hi detail light tables or the inverse colormap when the light level is negative.
     /// </summary>
-    class procedure R_DrawSpanNormal_RippleMT(const fi: pointer); static;
+    class procedure R_DrawSpanNormal_RippleMT(const AFi: pointer); static;
   end;
 
 implementation
@@ -69,56 +69,57 @@ uses
 // R_DrawSpanNormal_RippleMT
 //
 //==============================================================================
-class procedure TRendererFlat32RippleDrawers.R_DrawSpanNormal_RippleMT(const fi: pointer);
+class procedure TRendererFlat32RippleDrawers.R_DrawSpanNormal_RippleMT(const AFi: pointer);
 var
-  ds_source32: PLongWordArray;
-  ds_y, ds_x1, ds_x2: integer;
-  ds_xfrac: fixed_t;
-  ds_yfrac: fixed_t;
-  ds_xstep: fixed_t;
-  ds_ystep: fixed_t;
-  ds_scale: dsscale_t;
+  ds_source32: PLongWordArray; // stile-ok: S09 the name of the span register: the .inc shared with the single-thread drawer reads it
+  ds_y, ds_x1, ds_x2: integer; // stile-ok: S09 the name of the span register: the .inc shared with the single-thread drawer reads it
+  ds_xfrac: fixed_t; // stile-ok: S09 the name of the span register: the .inc shared with the single-thread drawer reads it
+  ds_yfrac: fixed_t; // stile-ok: S09 the name of the span register: the .inc shared with the single-thread drawer reads it
+  ds_xstep: fixed_t; // stile-ok: S09 the name of the span register: the .inc shared with the single-thread drawer reads it
+  ds_ystep: fixed_t; // stile-ok: S09 the name of the span register: the .inc shared with the single-thread drawer reads it
+  ds_scale: dsscale_t; // stile-ok: S09 the name of the span register: the .inc shared with the single-thread drawer reads it
+  // stile-ok: S09 the name of the span register: the .inc shared with the single-thread drawer reads it
   ds_size: integer; // JVAL: 20211112 - Fix size bug
-  ds_fog: boolean;
-  xfrac: fixed_t;
-  yfrac: fixed_t;
-  xstep: fixed_t;
-  ystep: fixed_t;
-  destl: PLongWord;
-  count: integer;
-  i: integer;
-  spot: integer;
+  ds_fog: boolean; // stile-ok: S09 the name of the span register: the .inc shared with the single-thread drawer reads it
+  LXfrac: fixed_t;
+  LYfrac: fixed_t;
+  LXstep: fixed_t;
+  LYstep: fixed_t;
+  LDestl: PLongWord;
+  LCount: integer;
+  LI: integer;
+  LSpot: integer;
 
-  r1, g1, b1: byte;
-  c: Cardinal;
-  lfactor: integer;
-  bf_r: PIntegerArray;
-  bf_g: PIntegerArray;
-  bf_b: PIntegerArray;
-  rpl: PIntegerArray;
+  LR1, LG1, LB1: byte;
+  LC: Cardinal;
+  LFactor: integer;
+  LBf_r: PIntegerArray;
+  LBf_g: PIntegerArray;
+  LBf_b: PIntegerArray;
+  LRpl: PIntegerArray;
 begin
-  ds_source32 := Pflatrenderinfo32_t(fi).ds_source32;
-  ds_y := Pflatrenderinfo32_t(fi).ds_y;
-  ds_x1 := Pflatrenderinfo32_t(fi).ds_x1;
-  ds_x2 := Pflatrenderinfo32_t(fi).ds_x2;
-  ds_xfrac := Pflatrenderinfo32_t(fi).ds_xfrac;
-  ds_yfrac := Pflatrenderinfo32_t(fi).ds_yfrac;
-  ds_xstep := Pflatrenderinfo32_t(fi).ds_xstep;
-  ds_ystep := Pflatrenderinfo32_t(fi).ds_ystep;
-  ds_scale := Pflatrenderinfo32_t(fi).ds_scale;
-  ds_size := Pflatrenderinfo32_t(fi).ds_size;
-  ds_fog := Pflatrenderinfo32_t(fi).ds_fog;
+  ds_source32 := Pflatrenderinfo32_t(AFi).ds_source32;
+  ds_y := Pflatrenderinfo32_t(AFi).ds_y;
+  ds_x1 := Pflatrenderinfo32_t(AFi).ds_x1;
+  ds_x2 := Pflatrenderinfo32_t(AFi).ds_x2;
+  ds_xfrac := Pflatrenderinfo32_t(AFi).ds_xfrac;
+  ds_yfrac := Pflatrenderinfo32_t(AFi).ds_yfrac;
+  ds_xstep := Pflatrenderinfo32_t(AFi).ds_xstep;
+  ds_ystep := Pflatrenderinfo32_t(AFi).ds_ystep;
+  ds_scale := Pflatrenderinfo32_t(AFi).ds_scale;
+  ds_size := Pflatrenderinfo32_t(AFi).ds_size;
+  ds_fog := Pflatrenderinfo32_t(AFi).ds_fog;
 
-  destl := @((TRendererDraw.ylookupl[ds_y]^)[TRendererDraw.columnofs[ds_x1]]);
+  LDestl := @((TRendererDraw.ylookupl[ds_y]^)[TRendererDraw.columnofs[ds_x1]]);
 
   // We do not check for zero spans here?
-  count := ds_x2 - ds_x1;
+  LCount := ds_x2 - ds_x1;
 
-  rpl := Pflatrenderinfo32_t(fi).ds_ripple;
-  lfactor := Pflatrenderinfo32_t(fi).ds_lightlevel;
-  if lfactor >= 0 then // Use hi detail lightlevel
+  LRpl := Pflatrenderinfo32_t(AFi).ds_ripple;
+  LFactor := Pflatrenderinfo32_t(AFi).ds_lightlevel;
+  if LFactor >= 0 then // Use hi detail lightlevel
   begin
-    TRendererPrecalc.R_GetPrecalc32Tables(lfactor, bf_r, bf_g, bf_b, ds_fog);  // JVAL: Mars fog sectors
+    TRendererPrecalc.R_GetPrecalc32Tables(LFactor, LBf_r, LBf_g, LBf_b, ds_fog);  // JVAL: Mars fog sectors
     {$DEFINE RIPPLE}
     {$UNDEF INVERSECOLORMAPS}
     {$UNDEF TRANSPARENTFLAT}

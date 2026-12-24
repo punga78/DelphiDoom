@@ -99,7 +99,7 @@ type
     ///   control sector into floorlightlevel^, builds the clipped visplane of the virtual floor or ceiling and stores
     ///   it in the visplane3d list (curmidvis). Does nothing without control sector.
     /// </summary>
-    class procedure R_3dVisplaneFromSubsector(const ssector: Psubsector_t; const floorlightlevel: Psmallint); static;
+    class procedure R_3dVisplaneFromSubsector(const ASsector: Psubsector_t; const AFloorlightlevel: Psmallint); static;
     //==============================================================================
     //
     // R_DrawFFloors
@@ -1308,69 +1308,69 @@ end;
 // R_3dVisplaneFromSubsector
 //
 //==============================================================================
-class procedure TRenderer3dFloors.R_3dVisplaneFromSubsector(const ssector: Psubsector_t; const floorlightlevel: Psmallint);
+class procedure TRenderer3dFloors.R_3dVisplaneFromSubsector(const ASsector: Psubsector_t; const AFloorlightlevel: Psmallint);
 var
-  i, LJ: integer;
-  seg: Pseg_t;
-  h: fixed_t;
-  p, p1, p2: Pffpoint_t;
+  LI, LJ: integer;
+  LSeg: Pseg_t;
+  LH: fixed_t;
+  LP, LP1, LP2: Pffpoint_t;
   LNumffpoints: integer;
-  plane: Pvisplane3d_t;
-  vis: Pvisplane_t;
-  mid: Psector_t;
-  x1, x2, y: integer;
-  ypos: int64;
+  LPlane: Pvisplane3d_t;
+  LVis: Pvisplane_t;
+  LMid: Psector_t;
+  LX1, LX2, LY: integer;
+  LYpos: int64;
   LYfrac: int64;
-  virtualfloor: boolean; // floor or ceiling ?
+  LVirtualfloor: boolean; // floor or ceiling ?
   LDodraw: Boolean;
-  top, bottom: integer;
-  pic: integer;
+  LTop, LBottom: integer;
+  LPic: integer;
   LSubjI: TPaths;
   LClipI: TPaths;
   LSolutionI: TPaths;
-  cnt: integer;
+  LCnt: integer;
   LRet: boolean;
   LFovhangle: angle_t;
   LX2stop: integer;
 begin
   curmidvis := nil;
-  if ssector.sector.midsec < 0 then
+  if ASsector.sector.midsec < 0 then
     exit;
 
-  mid := @TSetupBaseRoutines.sectors[ssector.sector.midsec];
+  LMid := @TSetupBaseRoutines.sectors[ASsector.sector.midsec];
 
   // JVAL: Control sector transfer light to lower floor
-  floorlightlevel^ := mid.lightlevel;
+  AFloorlightlevel^ := LMid.lightlevel;
 
   LDodraw := true;
-  virtualfloor := true;
-  if mid.floorheight > TRendererMain.viewz then
+  LVirtualfloor := true;
+  if LMid.floorheight > TRendererMain.viewz then
   begin
-    h := mid.floorheight;
-    pic := mid.floorpic;
-    virtualfloor := false;
+    LH := LMid.floorheight;
+    LPic := LMid.floorpic;
+    LVirtualfloor := false;
   end
-  else if mid.ceilingheight < TRendererMain.viewz then
+  else if LMid.ceilingheight < TRendererMain.viewz then
   begin
-    h := mid.ceilingheight;
-    pic := mid.ceilingpic;
+    LH := LMid.ceilingheight;
+    LPic := LMid.ceilingpic;
   end
   else
   begin
-    h := mid.ceilingheight;
-    pic := 0;
+    LH := LMid.ceilingheight;
+    LPic := 0;
     LDodraw := false;
   end;
 
   // JVAL: Get Points from segs
   // SPEEDUP -> TO BE MOVED IN P_SETUP, ALONG WITH TClipper contruction ?
   SetLength(LSubjI, 1);
-  SetLength(LSubjI[0], ssector.numlines);
-  seg := @TSetupBaseRoutines.segs[ssector.firstline];
-  for LJ := 0 to ssector.numlines - 1 do
+  SetLength(LSubjI[0], ASsector.numlines);
+  LSeg := @TSetupBaseRoutines.segs[ASsector.firstline];
+  for LJ := 0 to ASsector.numlines - 1 do
   begin
-    LSubjI[0][LJ] := TClipperUtils.R_MakeClipperPoint(seg.v1);
-    Inc(seg);
+    LSubjI[0][LJ] := TClipperUtils.R_MakeClipperPoint(LSeg.v1);
+    Inc(LSeg);
   end;
 
   LFovhangle := TRendererMain.fov * ANGLETOFINEUNIT div 2;
@@ -1428,15 +1428,15 @@ begin
   LNumffpoints := 0;
   if LRet then
   begin
-    cnt := Length(LSolutionI[0]);
-    if cnt >= MAXSUBSECTORPOINTS then
-      cnt := MAXSUBSECTORPOINTS - 1;  // JVAL: Do not overflow and crash
-    for LJ := 0 to cnt - 1 do
+    LCnt := Length(LSolutionI[0]);
+    if LCnt >= MAXSUBSECTORPOINTS then
+      LCnt := MAXSUBSECTORPOINTS - 1;  // JVAL: Do not overflow and crash
+    for LJ := 0 to LCnt - 1 do
     begin
       TRendererProjections.R_PointToScreenBufferEx(
         LSolutionI[0][LJ].x * POINTUNIT + TRendererMain.viewx,
         LSolutionI[0][LJ].y * POINTUNIT + TRendererMain.viewy,
-        h,
+        LH,
         TRenderer3dFloorsLocal.ffpoints[LNumffpoints].x,
         TRenderer3dFloorsLocal.ffpoints[LNumffpoints].y
       );
@@ -1453,159 +1453,159 @@ begin
     exit;
   end;
 
-  plane := TRenderer3dFloorsLocal.R_NewVisPlane3d;
-  if not Assigned(plane) then
+  LPlane := TRenderer3dFloorsLocal.R_NewVisPlane3d;
+  if not Assigned(LPlane) then
   begin
     SetLength(LSolutionI[0], 0);
     SetLength(LSolutionI, 0);
     exit; // Ouch!
   end;
 
-  vis := plane.vis;
-  TDelphiRoutines.memset(@vis.top[-1], iVISEND, (2 + TGameDefState.SCREENWIDTH) * SizeOf(visindex_t));
-  TDelphiRoutines.memset(@vis.bottom[-1], 0, (2 + TGameDefState.SCREENWIDTH) * SizeOf(visindex_t));
-  TDelphiRoutines.memsetsi(plane.realtop, 32767, TGameDefState.SCREENWIDTH);
-  TDelphiRoutines.memsetsi(plane.realbottom, -32768, TGameDefState.SCREENWIDTH);
+  LVis := LPlane.vis;
+  TDelphiRoutines.memset(@LVis.top[-1], iVISEND, (2 + TGameDefState.SCREENWIDTH) * SizeOf(visindex_t));
+  TDelphiRoutines.memset(@LVis.bottom[-1], 0, (2 + TGameDefState.SCREENWIDTH) * SizeOf(visindex_t));
+  TDelphiRoutines.memsetsi(LPlane.realtop, 32767, TGameDefState.SCREENWIDTH);
+  TDelphiRoutines.memsetsi(LPlane.realbottom, -32768, TGameDefState.SCREENWIDTH);
 
-  vis.height := h;
-  vis.picnum := pic;
+  LVis.height := LH;
+  LVis.picnum := LPic;
   // JVAL: Lower floor gets light from control sector
-  if virtualfloor then
+  if LVirtualfloor then
   // We are in upper floor, get light level from current sector
-    vis.lightlevel := ssector.sector.lightlevel
+    LVis.lightlevel := ASsector.sector.lightlevel
   else
   // We are in lower floor, get light level from control sector
-    vis.lightlevel := mid.lightlevel;
-  vis.minx := TGameDefState.SCREENWIDTH;
-  vis.maxx := -1;
+    LVis.lightlevel := LMid.lightlevel;
+  LVis.minx := TGameDefState.SCREENWIDTH;
+  LVis.maxx := -1;
 {$IFDEF DOOM_OR_STRIFE}
-  if virtualfloor then
+  if LVirtualfloor then
   begin
-    vis.xoffs := mid.ceiling_xoffs;
-    vis.yoffs := mid.ceiling_yoffs;
+    LVis.xoffs := LMid.ceiling_xoffs;
+    LVis.yoffs := LMid.ceiling_yoffs;
   end
   else
   begin
-    vis.xoffs := mid.floor_xoffs;
-    vis.yoffs := mid.floor_yoffs;
+    LVis.xoffs := LMid.floor_xoffs;
+    LVis.yoffs := LMid.floor_yoffs;
   end;
 {$ENDIF}
 
   // JVAL: 20201229 - Texture angle
   // If virtualfloor we take the angle from the mid ceiling
   // If not virtualfloor we take the angle from the mid floor
-  if virtualfloor then
+  if LVirtualfloor then
   begin
-    vis.angle := mid.ceilingangle;
-    vis.anglex := mid.ceilinganglex;
-    vis.angley := mid.ceilingangley;
+    LVis.angle := LMid.ceilingangle;
+    LVis.anglex := LMid.ceilinganglex;
+    LVis.angley := LMid.ceilingangley;
   end
   else
   begin
-    vis.angle := mid.floorangle;
-    vis.anglex := mid.flooranglex;
-    vis.angley := mid.floorangley;
+    LVis.angle := LMid.floorangle;
+    LVis.anglex := LMid.flooranglex;
+    LVis.angley := LMid.floorangley;
   end;
 
-  vis.renderflags := mid.renderflags or SRF_FFLOOR;
-  if virtualfloor then
+  LVis.renderflags := LMid.renderflags or SRF_FFLOOR;
+  if LVirtualfloor then
   begin
-    vis.renderflags := vis.renderflags and not (SRF_RIPPLE_FLOOR or SRF_FOG);
-    if ssector.sector.renderflags and SRF_FOG <> 0 then
-      vis.renderflags := vis.renderflags or SRF_FOG;  // JVAL: Mars fog sectors
+    LVis.renderflags := LVis.renderflags and not (SRF_RIPPLE_FLOOR or SRF_FOG);
+    if ASsector.sector.renderflags and SRF_FOG <> 0 then
+      LVis.renderflags := LVis.renderflags or SRF_FOG;  // JVAL: Mars fog sectors
   end
   else
-    vis.renderflags := vis.renderflags and not SRF_RIPPLE_CEILING;
+    LVis.renderflags := LVis.renderflags and not SRF_RIPPLE_CEILING;
 
   if not LDodraw then
-    vis.renderflags := vis.renderflags or SRF_DONOTDRAW;
+    LVis.renderflags := LVis.renderflags or SRF_DONOTDRAW;
 
-  for i := 0 to LNumffpoints - 2 do
+  for LI := 0 to LNumffpoints - 2 do
   begin
-    p1 := @TRenderer3dFloorsLocal.ffpoints[i];
-    p2 := @TRenderer3dFloorsLocal.ffpoints[i + 1];
-    if p1.x > p2.x then
+    LP1 := @TRenderer3dFloorsLocal.ffpoints[LI];
+    LP2 := @TRenderer3dFloorsLocal.ffpoints[LI + 1];
+    if LP1.x > LP2.x then
     begin
-      p := p1;
-      p1 := p2;
-      p2 := p;
+      LP := LP1;
+      LP1 := LP2;
+      LP2 := LP;
     end;
 
-    x1 := p1.x;
-    if x1 < 0 then
-      x1 := 0
-    else if x1 >= TRendererDraw.viewwidth then
-      x1 := TRendererDraw.viewwidth - 1;
+    LX1 := LP1.x;
+    if LX1 < 0 then
+      LX1 := 0
+    else if LX1 >= TRendererDraw.viewwidth then
+      LX1 := TRendererDraw.viewwidth - 1;
 
-    x2 := p2.x;
-    if x2 < 0 then
+    LX2 := LP2.x;
+    if LX2 < 0 then
     begin
-      x2 := 0;
+      LX2 := 0;
       LX2stop := 0;
     end
-    else if x2 >= TRendererDraw.viewwidth then
+    else if LX2 >= TRendererDraw.viewwidth then
     begin
-      x2 := TRendererDraw.viewwidth - 1;
-      LX2stop := x2
+      LX2 := TRendererDraw.viewwidth - 1;
+      LX2stop := LX2
     end
     else
-      LX2stop := x2 + 1;
+      LX2stop := LX2 + 1;
 
-    if x1 < vis.minx then
-      vis.minx := x1;
-    if x1 > vis.maxx then
-      vis.maxx := x1;
-    if x2 < vis.minx then
-      vis.minx := x2;
-    if x2 > vis.maxx then
-      vis.maxx := x2;
+    if LX1 < LVis.minx then
+      LVis.minx := LX1;
+    if LX1 > LVis.maxx then
+      LVis.maxx := LX1;
+    if LX2 < LVis.minx then
+      LVis.minx := LX2;
+    if LX2 > LVis.maxx then
+      LVis.maxx := LX2;
 
-    if p1.x = p2.x then
+    if LP1.x = LP2.x then
       LYfrac := 0
     else
-      LYfrac := TEngineFixedRoutines.FixedDivEx(p1.y - p2.y, p1.x - p2.x);
+      LYfrac := TEngineFixedRoutines.FixedDivEx(LP1.y - LP2.y, LP1.x - LP2.x);
 
-    ypos := int64(p1.y) * FRACUNIT + LYfrac * (x1 - p1.x);
+    LYpos := int64(LP1.y) * FRACUNIT + LYfrac * (LX1 - LP1.x);
     repeat
-      y := TDelphiRoutines.GetInt64InRange(ypos div FRACUNIT, -32000, 32000);
-      if y < plane.realtop[x1] then
-        plane.realtop[x1] := y;
-      if y > plane.realbottom[x1] then
-        plane.realbottom[x1] := y;
+      LY := TDelphiRoutines.GetInt64InRange(LYpos div FRACUNIT, -32000, 32000);
+      if LY < LPlane.realtop[LX1] then
+        LPlane.realtop[LX1] := LY;
+      if LY > LPlane.realbottom[LX1] then
+        LPlane.realbottom[LX1] := LY;
 
-      if y < 0 then
-        y := 0
-      else if y >= TRendererDraw.viewheight then
-        y := TRendererDraw.viewheight - 1;
+      if LY < 0 then
+        LY := 0
+      else if LY >= TRendererDraw.viewheight then
+        LY := TRendererDraw.viewheight - 1;
 
-      if y < vis.top[x1] then
-        vis.top[x1] := y;
-      if y > vis.bottom[x1] then
-        vis.bottom[x1] := y;
+      if LY < LVis.top[LX1] then
+        LVis.top[LX1] := LY;
+      if LY > LVis.bottom[LX1] then
+        LVis.bottom[LX1] := LY;
 
-      ypos := ypos + LYfrac;
-      Inc(x1);
-    until x1 >= LX2stop;
+      LYpos := LYpos + LYfrac;
+      Inc(LX1);
+    until LX1 >= LX2stop;
   end;
 
   // JVAL: Get clipping info of the other surface (floor/ceiling)
-  if virtualfloor then
-    h := mid.floorheight
+  if LVirtualfloor then
+    LH := LMid.floorheight
   else
-    h := mid.ceilingheight;
+    LH := LMid.ceilingheight;
 
   LNumffpoints := 0;
   if LRet then
   begin
-    cnt := Length(LSolutionI[0]);
-    if cnt >= MAXSUBSECTORPOINTS then
-      cnt := MAXSUBSECTORPOINTS - 1;  // JVAL: Do not overflow and crash
-    for LJ := 0 to cnt - 1 do
+    LCnt := Length(LSolutionI[0]);
+    if LCnt >= MAXSUBSECTORPOINTS then
+      LCnt := MAXSUBSECTORPOINTS - 1;  // JVAL: Do not overflow and crash
+    for LJ := 0 to LCnt - 1 do
     begin
       TRendererProjections.R_PointToScreenBufferEx(
         LSolutionI[0][LJ].x * POINTUNIT + TRendererMain.viewx,
         LSolutionI[0][LJ].y * POINTUNIT + TRendererMain.viewy,
-        h,
+        LH,
         TRenderer3dFloorsLocal.ffpoints[LNumffpoints].x,
         TRenderer3dFloorsLocal.ffpoints[LNumffpoints].y
       );
@@ -1615,102 +1615,102 @@ begin
     Inc(LNumffpoints);
   end;
 
-  for i := 0 to LNumffpoints - 2 do
+  for LI := 0 to LNumffpoints - 2 do
   begin
-    p1 := @TRenderer3dFloorsLocal.ffpoints[i];
-    p2 := @TRenderer3dFloorsLocal.ffpoints[i + 1];
-    if p1.x > p2.x then
+    LP1 := @TRenderer3dFloorsLocal.ffpoints[LI];
+    LP2 := @TRenderer3dFloorsLocal.ffpoints[LI + 1];
+    if LP1.x > LP2.x then
     begin
-      p := p1;
-      p1 := p2;
-      p2 := p;
+      LP := LP1;
+      LP1 := LP2;
+      LP2 := LP;
     end;
 
-    x1 := p1.x;
-    if x1 < 0 then
-      x1 := 0
-    else if x1 >= TRendererDraw.viewwidth then
-      x1 := TRendererDraw.viewwidth - 1;
+    LX1 := LP1.x;
+    if LX1 < 0 then
+      LX1 := 0
+    else if LX1 >= TRendererDraw.viewwidth then
+      LX1 := TRendererDraw.viewwidth - 1;
 
-    x2 := p2.x;
-    if x2 < 0 then
+    LX2 := LP2.x;
+    if LX2 < 0 then
     begin
       LX2stop := 0;
     end
-    else if x2 >= TRendererDraw.viewwidth then
+    else if LX2 >= TRendererDraw.viewwidth then
     begin
-      x2 := TRendererDraw.viewwidth - 1;
-      LX2stop := x2
+      LX2 := TRendererDraw.viewwidth - 1;
+      LX2stop := LX2
     end
     else
-      LX2stop := x2 + 1;
+      LX2stop := LX2 + 1;
 
-    if p1.x = p2.x then
+    if LP1.x = LP2.x then
       LYfrac := 0
     else
-      LYfrac := TEngineFixedRoutines.FixedDivEx(p1.y - p2.y, p1.x - p2.x);
+      LYfrac := TEngineFixedRoutines.FixedDivEx(LP1.y - LP2.y, LP1.x - LP2.x);
 
-    ypos := int64(p1.y) * FRACUNIT + LYfrac * (x1 - p1.x);
+    LYpos := int64(LP1.y) * FRACUNIT + LYfrac * (LX1 - LP1.x);
     repeat
-      y := TDelphiRoutines.GetInt64InRange(ypos div FRACUNIT, -32000, 32000);
-      if y < plane.realtop[x1] then
-        plane.realtop[x1] := y;
-      if y > plane.realbottom[x1] then
-        plane.realbottom[x1] := y;
+      LY := TDelphiRoutines.GetInt64InRange(LYpos div FRACUNIT, -32000, 32000);
+      if LY < LPlane.realtop[LX1] then
+        LPlane.realtop[LX1] := LY;
+      if LY > LPlane.realbottom[LX1] then
+        LPlane.realbottom[LX1] := LY;
 
-      ypos := ypos + LYfrac;
-      Inc(x1);
-    until x1 >= LX2stop;
+      LYpos := LYpos + LYfrac;
+      Inc(LX1);
+    until LX1 >= LX2stop;
   end;
 
   SetLength(LSolutionI[0], 0);
   SetLength(LSolutionI, 0);
 
   // Adjust plane to floorclip & ceilingclip
-  for x1 := vis.minx to vis.maxx do
+  for LX1 := LVis.minx to LVis.maxx do
   begin
-    if vis.top[x1] < vis.bottom[x1] then
+    if LVis.top[LX1] < LVis.bottom[LX1] then
     begin
-      if vis.top[x1] > 0 then
-        Dec(vis.top[x1]);
-      if vis.bottom[x1] < TRendererDraw.viewheight - 1 then
-        Inc(vis.bottom[x1]);
+      if LVis.top[LX1] > 0 then
+        Dec(LVis.top[LX1]);
+      if LVis.bottom[LX1] < TRendererDraw.viewheight - 1 then
+        Inc(LVis.bottom[LX1]);
     end;
 
-    top := TRendererPlane.ceilingclip[x1] + 1;
-    bottom := TRendererPlane.floorclip[x1] - 1;
+    LTop := TRendererPlane.ceilingclip[LX1] + 1;
+    LBottom := TRendererPlane.floorclip[LX1] - 1;
 
-    if vis.top[x1] >= bottom then
+    if LVis.top[LX1] >= LBottom then
     begin
-      vis.top[x1] := 1;
-      vis.bottom[x1] := 0;
+      LVis.top[LX1] := 1;
+      LVis.bottom[LX1] := 0;
     end
-    else if vis.bottom[x1] <= top then
+    else if LVis.bottom[LX1] <= LTop then
     begin
-      vis.top[x1] := 1;
-      vis.bottom[x1] := 0;
+      LVis.top[LX1] := 1;
+      LVis.bottom[LX1] := 0;
     end
     else
     begin
-      if vis.bottom[x1] > bottom then
+      if LVis.bottom[LX1] > LBottom then
       begin
-        vis.bottom[x1] := bottom;
+        LVis.bottom[LX1] := LBottom;
       end;
-      if vis.top[x1] < top then
+      if LVis.top[LX1] < LTop then
       begin
-        vis.top[x1] := top;
+        LVis.top[LX1] := LTop;
       end;
     end;
-    if vis.top[x1] <= TRendererPlane.ceilingclip[x1] + 1 then
-      if vis.bottom[x1] > TRendererPlane.ceilingclip[x1] then
-        TRendererPlane.ceilingclip[x1] := vis.bottom[x1];
-    if vis.bottom[x1] >= TRendererPlane.floorclip[x1] - 1 then
-      if vis.top[x1] < TRendererPlane.floorclip[x1] then
-        TRendererPlane.floorclip[x1] := vis.top[x1];
+    if LVis.top[LX1] <= TRendererPlane.ceilingclip[LX1] + 1 then
+      if LVis.bottom[LX1] > TRendererPlane.ceilingclip[LX1] then
+        TRendererPlane.ceilingclip[LX1] := LVis.bottom[LX1];
+    if LVis.bottom[LX1] >= TRendererPlane.floorclip[LX1] - 1 then
+      if LVis.top[LX1] < TRendererPlane.floorclip[LX1] then
+        TRendererPlane.floorclip[LX1] := LVis.top[LX1];
   end;
 
-  plane.ssector := ssector; // JVAL: Mars fog sectors
-  curmidvis := plane;
+  LPlane.ssector := ASsector; // JVAL: Mars fog sectors
+  curmidvis := LPlane;
 end;
 
 //==============================================================================

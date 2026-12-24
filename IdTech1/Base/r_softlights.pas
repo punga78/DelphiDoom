@@ -278,13 +278,13 @@ type
 {$IF DEFINED(CPUX86) AND DEFINED(DD_PASCAL_FIXED)}
       inline;
 {$ENDIF}
-    class procedure R_DrawColumnLightmap8(const parms: Plightparams_t); static;
-    class procedure R_DrawColumnLightmap8FF(const parms: Plightparams_t); static;
-    class procedure R_DrawColumnLightmap8Masked(const parms: Plightparams_t); static;
-    class procedure R_DrawColumnLightmap32(const parms: Plightparams_t); static;
-    class procedure R_DrawColumnLightmap32FF(const parms: Plightparams_t); static;
-    class procedure R_DrawColumnLightmap32Masked(const parms: Plightparams_t); static;
-    class procedure R_DrawVisLight(const psl: Pdlsortitem_t; const threadid, numlthreads: integer); static;
+    class procedure R_DrawColumnLightmap8(const AParms: Plightparams_t); static;
+    class procedure R_DrawColumnLightmap8FF(const AParms: Plightparams_t); static;
+    class procedure R_DrawColumnLightmap8Masked(const AParms: Plightparams_t); static;
+    class procedure R_DrawColumnLightmap32(const AParms: Plightparams_t); static;
+    class procedure R_DrawColumnLightmap32FF(const AParms: Plightparams_t); static;
+    class procedure R_DrawColumnLightmap32Masked(const AParms: Plightparams_t); static;
+    class procedure R_DrawVisLight(const APsl: Pdlsortitem_t; const AThreadid, ANumlthreads: integer); static;
     class procedure R_SetUpLightEffects(const APass: lightmappass_t); static;
     class function f2b(const AFf: float): byte; static;
     class procedure R_GetVisLightProjections; static;
@@ -767,66 +767,66 @@ end;
 // R_DrawColumnLightmap8
 //
 //==============================================================================
-class procedure TRendererSoftLightsLocal.R_DrawColumnLightmap8(const parms: Plightparams_t);
+class procedure TRendererSoftLightsLocal.R_DrawColumnLightmap8(const AParms: Plightparams_t);
 var
-  count, x, y: integer;
-  frac: fixed_t;
-  fracstep: fixed_t;
-  fastzbuf: fastzbuf_t;
-  db: Pzbufferitem_t;
-  depth: Cardinal;
-  dbmin, dbmax, dbrange: Cardinal;
-  dbdmin, dbdmax: Cardinal;
-  factor: fixed_t;
-  dfactor: fixed_t;
-  scale: fixed_t;
-  dls: fixed_t;
-  seg: Pseg_t;
-  skip: boolean;
-  sameseg: boolean;
-  dest: PByte;
-  source32: PLongWordArray;
-  pitch: integer;
-  c: Cardinal;
-  rr, gg, bb: integer;
-  tbl_r, tbl_g, tbl_b: precalc32op1_p;
-  tblflags: Byte;
+  LCount, LX, LY: integer;
+  LFrac: fixed_t;
+  LFracstep: fixed_t;
+  LFastzbuf: fastzbuf_t;
+  LDb: Pzbufferitem_t;
+  LDepth: Cardinal;
+  LDbmin, LDbmax, LDbrange: Cardinal;
+  LDbdmin, LDbdmax: Cardinal;
+  LFactor: fixed_t;
+  LDfactor: fixed_t;
+  LScale: fixed_t;
+  LDls: fixed_t;
+  LSeg: Pseg_t;
+  LSkip: boolean;
+  LSameseg: boolean;
+  LDest: PByte;
+  LSource32: PLongWordArray;
+  LPitch: integer;
+  LC: Cardinal;
+  LRr, LGg, LBb: integer;
+  LTbl_r, LTbl_g, LTbl_b: precalc32op1_p;
+  LTblflags: Byte;
 begin
-  count := parms.dl_yh - parms.dl_yl;
+  LCount := AParms.dl_yh - AParms.dl_yl;
 
-  if count < 0 then
+  if LCount < 0 then
     exit;
 
-  frac := parms.dl_texturemid + (parms.dl_yl - parms.centery) * parms.dl_iscale;
-  fracstep := parms.dl_fracstep;
+  LFrac := AParms.dl_texturemid + (AParms.dl_yl - AParms.centery) * AParms.dl_iscale;
+  LFracstep := AParms.dl_fracstep;
 
-  dbmin := parms.db_min;
-  dbmax := parms.db_max;
-  dbrange := dbmax - dbmin;
-  dbdmin := parms.db_dmin;
-  dbdmax := parms.db_dmax;
-  x := parms.dl_x;
-  scale := parms.dl_scale;
-  seg := nil;
-  dfactor := 0;
-  skip := false;
-  sameseg := false;
-  source32 := parms.dl_source32;
+  LDbmin := AParms.db_min;
+  LDbmax := AParms.db_max;
+  LDbrange := LDbmax - LDbmin;
+  LDbdmin := AParms.db_dmin;
+  LDbdmax := AParms.db_dmax;
+  LX := AParms.dl_x;
+  LScale := AParms.dl_scale;
+  LSeg := nil;
+  LDfactor := 0;
+  LSkip := false;
+  LSameseg := false;
+  LSource32 := AParms.dl_source32;
 
-  tbl_r := precalc32op1A[parms.r];
-  tbl_g := precalc32op1A[parms.g];
-  tbl_b := precalc32op1A[parms.b];
+  LTbl_r := precalc32op1A[AParms.r];
+  LTbl_g := precalc32op1A[AParms.g];
+  LTbl_b := precalc32op1A[AParms.b];
 
-  if Assigned(tbl_r) then
-    tblflags := 1
+  if Assigned(LTbl_r) then
+    LTblflags := 1
   else
-    tblflags := 0;
-  if Assigned(tbl_g) then
-    tblflags := tblflags or 2;
-  if Assigned(tbl_b) then
-    tblflags := tblflags or 4;
+    LTblflags := 0;
+  if Assigned(LTbl_g) then
+    LTblflags := LTblflags or 2;
+  if Assigned(LTbl_b) then
+    LTblflags := LTblflags or 4;
 
-  case tblflags of
+  case LTblflags of
     1:
       begin
         {$DEFINE TBL_R}
@@ -884,67 +884,67 @@ end;
 // R_DrawColumnLightmap8FF
 //
 //==============================================================================
-class procedure TRendererSoftLightsLocal.R_DrawColumnLightmap8FF(const parms: Plightparams_t);
+class procedure TRendererSoftLightsLocal.R_DrawColumnLightmap8FF(const AParms: Plightparams_t);
 var
-  count, x, y: integer;
-  frac: fixed_t;
-  fracstep: fixed_t;
-  db: Pzbufferitem_t;
-  depth: Cardinal;
-  dbmin, dbmax, dbrange: Cardinal;
-  dbdmin, dbdmax: Cardinal;
-  factor: fixed_t;
-  dfactor: fixed_t;
-  scale: fixed_t;
-  dls: fixed_t;
-  seg: Pseg_t;
-  skip: boolean;
-  sameseg: boolean;
-  dest: PByte;
-  source32: PLongWordArray;
-  pitch: integer;
-  c: Cardinal;
-  rr, gg, bb: integer;
-  tbl_r, tbl_g, tbl_b: precalc32op1_p;
-  tblflags: Byte;
-  abslightplanez: Integer;
+  LCount, LX, LY: integer;
+  LFrac: fixed_t;
+  LFracstep: fixed_t;
+  LDb: Pzbufferitem_t;
+  LDepth: Cardinal;
+  LDbmin, LDbmax, LDbrange: Cardinal;
+  LDbdmin, LDbdmax: Cardinal;
+  LFactor: fixed_t;
+  LDfactor: fixed_t;
+  LScale: fixed_t;
+  LDls: fixed_t;
+  LSeg: Pseg_t;
+  LSkip: boolean;
+  LSameseg: boolean;
+  LDest: PByte;
+  LSource32: PLongWordArray;
+  LPitch: integer;
+  LC: Cardinal;
+  LRr, LGg, LBb: integer;
+  LTbl_r, LTbl_g, LTbl_b: precalc32op1_p;
+  LTblflags: Byte;
+  LAbslightplanez: Integer;
 begin
-  count := parms.dl_yh - parms.dl_yl;
+  LCount := AParms.dl_yh - AParms.dl_yl;
 
-  if count < 0 then
+  if LCount < 0 then
     exit;
 
-  frac := parms.dl_texturemid + (parms.dl_yl - parms.centery) * parms.dl_iscale;
-  fracstep := parms.dl_fracstep;
+  LFrac := AParms.dl_texturemid + (AParms.dl_yl - AParms.centery) * AParms.dl_iscale;
+  LFracstep := AParms.dl_fracstep;
 
-  dbmin := parms.db_min;
-  dbmax := parms.db_max;
-  dbrange := dbmax - dbmin;
-  dbdmin := parms.db_dmin;
-  dbdmax := parms.db_dmax;
-  x := parms.dl_x;
-  scale := parms.dl_scale;
-  seg := nil;
-  dfactor := 0;
-  skip := false;
-  sameseg := false;
-  source32 := parms.dl_source32;
-  abslightplanez := abs(parms.lightplanez);
+  LDbmin := AParms.db_min;
+  LDbmax := AParms.db_max;
+  LDbrange := LDbmax - LDbmin;
+  LDbdmin := AParms.db_dmin;
+  LDbdmax := AParms.db_dmax;
+  LX := AParms.dl_x;
+  LScale := AParms.dl_scale;
+  LSeg := nil;
+  LDfactor := 0;
+  LSkip := false;
+  LSameseg := false;
+  LSource32 := AParms.dl_source32;
+  LAbslightplanez := abs(AParms.lightplanez);
 
-  tbl_r := precalc32op1A[parms.r];
-  tbl_g := precalc32op1A[parms.g];
-  tbl_b := precalc32op1A[parms.b];
+  LTbl_r := precalc32op1A[AParms.r];
+  LTbl_g := precalc32op1A[AParms.g];
+  LTbl_b := precalc32op1A[AParms.b];
 
-  if Assigned(tbl_r) then
-    tblflags := 1
+  if Assigned(LTbl_r) then
+    LTblflags := 1
   else
-    tblflags := 0;
-  if Assigned(tbl_g) then
-    tblflags := tblflags or 2;
-  if Assigned(tbl_b) then
-    tblflags := tblflags or 4;
+    LTblflags := 0;
+  if Assigned(LTbl_g) then
+    LTblflags := LTblflags or 2;
+  if Assigned(LTbl_b) then
+    LTblflags := LTblflags or 4;
 
-  case tblflags of
+  case LTblflags of
     1:
       begin
         {$DEFINE TBL_R}
@@ -1002,103 +1002,103 @@ end;
 // R_DrawColumnLightmap8Masked
 //
 //==============================================================================
-class procedure TRendererSoftLightsLocal.R_DrawColumnLightmap8Masked(const parms: Plightparams_t);
+class procedure TRendererSoftLightsLocal.R_DrawColumnLightmap8Masked(const AParms: Plightparams_t);
 var
-  count, x, y: integer;
-  frac, frac2: fixed_t;
-  fracstep: fixed_t;
-  db: Pzbufferitem_t;
-  depth: Cardinal;
-  dbmin, dbmax, dbrange: Cardinal;
-  dbdmin, dbdmax: Cardinal;
-  factor: fixed_t;
-  dfactor: fixed_t;
-  scale: fixed_t;
-  seg: Pseg_t;
-  skip: boolean;
-  sameseg: boolean;
-  dest: PByte;
-  source32: PLongWordArray;
-  pitch: integer;
-  c: Cardinal;
-  rr, gg, bb: integer;
-  tbl_r, tbl_g, tbl_b: precalc32op1_p;
-  tblflags: Byte;
-  okself: Boolean;
-  yl, yh: integer;
-  cache: zbuffercolumncache_t;
+  LCount, LX, LY: integer;
+  LFrac, LFrac2: fixed_t;
+  LFracstep: fixed_t;
+  LDb: Pzbufferitem_t;
+  LDepth: Cardinal;
+  LDbmin, LDbmax, LDbrange: Cardinal;
+  LDbdmin, LDbdmax: Cardinal;
+  LFactor: fixed_t;
+  LDfactor: fixed_t;
+  LScale: fixed_t;
+  LSeg: Pseg_t;
+  LSkip: boolean;
+  LSameseg: boolean;
+  LDest: PByte;
+  LSource32: PLongWordArray;
+  LPitch: integer;
+  LC: Cardinal;
+  LRr, LGg, LBb: integer;
+  LTbl_r, LTbl_g, LTbl_b: precalc32op1_p;
+  LTblflags: Byte;
+  LOkself: Boolean;
+  LYl, LYh: integer;
+  LCache: zbuffercolumncache_t;
 begin
-  count := parms.dl_yh - parms.dl_yl;
+  LCount := AParms.dl_yh - AParms.dl_yl;
 
-  if count < 0 then
+  if LCount < 0 then
     exit;
 
-  frac := parms.dl_texturemid + (parms.dl_yl - parms.centery) * parms.dl_iscale;
-  fracstep := parms.dl_fracstep;
+  LFrac := AParms.dl_texturemid + (AParms.dl_yl - AParms.centery) * AParms.dl_iscale;
+  LFracstep := AParms.dl_fracstep;
 
-  dbmin := parms.db_min;
-  dbmax := parms.db_max;
-  dbrange := dbmax - dbmin;
-  dbdmin := parms.db_dmin;
-  dbdmax := parms.db_dmax;
-  x := parms.dl_x;
-  scale := parms.dl_scale;
-  seg := nil;
-  dfactor := 0;
-  skip := false;
-  sameseg := false;
-  source32 := parms.dl_source32;
+  LDbmin := AParms.db_min;
+  LDbmax := AParms.db_max;
+  LDbrange := LDbmax - LDbmin;
+  LDbdmin := AParms.db_dmin;
+  LDbdmax := AParms.db_dmax;
+  LX := AParms.dl_x;
+  LScale := AParms.dl_scale;
+  LSeg := nil;
+  LDfactor := 0;
+  LSkip := false;
+  LSameseg := false;
+  LSource32 := AParms.dl_source32;
 
   if TRendererSoftLights.r_lightmaponemitters then
-    okself := True
-  else if Assigned(parms.lightsourcemo) then
-    okself := parms.lightsourcemo.flags4_ex and MF4_EX_SELFAPPLYINGLIGHT <> 0
+    LOkself := True
+  else if Assigned(AParms.lightsourcemo) then
+    LOkself := AParms.lightsourcemo.flags4_ex and MF4_EX_SELFAPPLYINGLIGHT <> 0
   else
-    okself := False;
+    LOkself := False;
 
-  frac2 := frac + (count + 1) * fracstep;
-  yl := parms.dl_yh + 1;
-  for y := parms.dl_yl to parms.dl_yh do
+  LFrac2 := LFrac + (LCount + 1) * LFracstep;
+  LYl := AParms.dl_yh + 1;
+  for LY := AParms.dl_yl to AParms.dl_yh do
   begin
-    if source32[(Cardinal(frac) shr FRACBITS) and (LIGHTTEXTURESIZE - 1)] = 0 then
-      inc(frac, fracstep)
+    if LSource32[(Cardinal(LFrac) shr FRACBITS) and (LIGHTTEXTURESIZE - 1)] = 0 then
+      inc(LFrac, LFracstep)
     else
     begin
-      yl := y;
+      LYl := LY;
       Break;
     end;
   end;
-  yh := yl - 1;
-  for y := parms.dl_yh downto yl + 1 do
+  LYh := LYl - 1;
+  for LY := AParms.dl_yh downto LYl + 1 do
   begin
-    if source32[(Cardinal(frac2) shr FRACBITS) and (LIGHTTEXTURESIZE - 1)] = 0 then
-      dec(frac2, fracstep)
+    if LSource32[(Cardinal(LFrac2) shr FRACBITS) and (LIGHTTEXTURESIZE - 1)] = 0 then
+      dec(LFrac2, LFracstep)
     else
     begin
-      yh := y;
+      LYh := LY;
       Break;
     end;
   end;
 
-  if yh < yl then
+  if LYh < LYl then
     exit;
 
-  TRendererZBuffer.R_CreateZColumnCache(dbmin, x, yl, yh, @cache);
+  TRendererZBuffer.R_CreateZColumnCache(LDbmin, LX, LYl, LYh, @LCache);
 
-  tbl_r := precalc32op1A[parms.r];
-  tbl_g := precalc32op1A[parms.g];
-  tbl_b := precalc32op1A[parms.b];
+  LTbl_r := precalc32op1A[AParms.r];
+  LTbl_g := precalc32op1A[AParms.g];
+  LTbl_b := precalc32op1A[AParms.b];
 
-  if Assigned(tbl_r) then
-    tblflags := 1
+  if Assigned(LTbl_r) then
+    LTblflags := 1
   else
-    tblflags := 0;
-  if Assigned(tbl_g) then
-    tblflags := tblflags or 2;
-  if Assigned(tbl_b) then
-    tblflags := tblflags or 4;
+    LTblflags := 0;
+  if Assigned(LTbl_g) then
+    LTblflags := LTblflags or 2;
+  if Assigned(LTbl_b) then
+    LTblflags := LTblflags or 4;
 
-  case tblflags of
+  case LTblflags of
     1:
       begin
         {$DEFINE TBL_R}
@@ -1156,64 +1156,64 @@ end;
 // R_DrawColumnLightmap32
 //
 //==============================================================================
-class procedure TRendererSoftLightsLocal.R_DrawColumnLightmap32(const parms: Plightparams_t);
+class procedure TRendererSoftLightsLocal.R_DrawColumnLightmap32(const AParms: Plightparams_t);
 var
-  count, x, y: integer;
-  frac: fixed_t;
-  fracstep: fixed_t;
-  fastzbuf: fastzbuf_t;
-  db: Pzbufferitem_t;
-  depth: Cardinal;
-  dbmin, dbmax, dbrange: Cardinal;
-  dbdmin, dbdmax: Cardinal;
-  factor: fixed_t;
-  dfactor: fixed_t;
-  scale: fixed_t;
-  dls: fixed_t;
-  seg: Pseg_t;
-  skip: boolean;
-  sameseg: boolean;
-  destb: PByte;
-  source32: PLongWordArray;
-  pitch: integer;
-  tbl_r, tbl_g, tbl_b: precalc32op1_p;
-  tblflags: Byte;
+  LCount, LX, LY: integer;
+  LFrac: fixed_t;
+  LFracstep: fixed_t;
+  LFastzbuf: fastzbuf_t;
+  LDb: Pzbufferitem_t;
+  LDepth: Cardinal;
+  LDbmin, LDbmax, LDbrange: Cardinal;
+  LDbdmin, LDbdmax: Cardinal;
+  LFactor: fixed_t;
+  LDfactor: fixed_t;
+  LScale: fixed_t;
+  LDls: fixed_t;
+  LSeg: Pseg_t;
+  LSkip: boolean;
+  LSameseg: boolean;
+  LDestb: PByte;
+  LSource32: PLongWordArray;
+  LPitch: integer;
+  LTbl_r, LTbl_g, LTbl_b: precalc32op1_p;
+  LTblflags: Byte;
 begin
-  count := parms.dl_yh - parms.dl_yl;
+  LCount := AParms.dl_yh - AParms.dl_yl;
 
-  if count < 0 then
+  if LCount < 0 then
     exit;
 
-  frac := parms.dl_texturemid + (parms.dl_yl - parms.centery) * parms.dl_iscale;
-  fracstep := parms.dl_fracstep;
+  LFrac := AParms.dl_texturemid + (AParms.dl_yl - AParms.centery) * AParms.dl_iscale;
+  LFracstep := AParms.dl_fracstep;
 
-  dbmin := parms.db_min;
-  dbmax := parms.db_max;
-  dbrange := dbmax - dbmin;
-  dbdmin := parms.db_dmin;
-  dbdmax := parms.db_dmax;
-  x := parms.dl_x;
-  scale := parms.dl_scale;
-  seg := nil;
-  dfactor := 0;
-  skip := false;
-  sameseg := false;
-  source32 := parms.dl_source32;
+  LDbmin := AParms.db_min;
+  LDbmax := AParms.db_max;
+  LDbrange := LDbmax - LDbmin;
+  LDbdmin := AParms.db_dmin;
+  LDbdmax := AParms.db_dmax;
+  LX := AParms.dl_x;
+  LScale := AParms.dl_scale;
+  LSeg := nil;
+  LDfactor := 0;
+  LSkip := false;
+  LSameseg := false;
+  LSource32 := AParms.dl_source32;
 
-  tbl_r := precalc32op1A[parms.r];
-  tbl_g := precalc32op1A[parms.g];
-  tbl_b := precalc32op1A[parms.b];
+  LTbl_r := precalc32op1A[AParms.r];
+  LTbl_g := precalc32op1A[AParms.g];
+  LTbl_b := precalc32op1A[AParms.b];
 
-  if Assigned(tbl_r) then
-    tblflags := 1
+  if Assigned(LTbl_r) then
+    LTblflags := 1
   else
-    tblflags := 0;
-  if Assigned(tbl_g) then
-    tblflags := tblflags or 2;
-  if Assigned(tbl_b) then
-    tblflags := tblflags or 4;
+    LTblflags := 0;
+  if Assigned(LTbl_g) then
+    LTblflags := LTblflags or 2;
+  if Assigned(LTbl_b) then
+    LTblflags := LTblflags or 4;
 
-  case tblflags of
+  case LTblflags of
     1:
       begin
         {$DEFINE TBL_R}
@@ -1271,65 +1271,65 @@ end;
 // R_DrawColumnLightmap32FF
 //
 //==============================================================================
-class procedure TRendererSoftLightsLocal.R_DrawColumnLightmap32FF(const parms: Plightparams_t);
+class procedure TRendererSoftLightsLocal.R_DrawColumnLightmap32FF(const AParms: Plightparams_t);
 var
-  count, x, y: integer;
-  frac: fixed_t;
-  fracstep: fixed_t;
-  db: Pzbufferitem_t;
-  depth: Cardinal;
-  dbmin, dbmax, dbrange: Cardinal;
-  dbdmin, dbdmax: Cardinal;
-  factor: fixed_t;
-  dfactor: fixed_t;
-  scale: fixed_t;
-  dls: fixed_t;
-  seg: Pseg_t;
-  skip: boolean;
-  sameseg: boolean;
-  destb: PByte;
-  source32: PLongWordArray;
-  pitch: integer;
-  tbl_r, tbl_g, tbl_b: precalc32op1_p;
-  tblflags: Byte;
-  abslightplanez: Integer;
+  LCount, LX, LY: integer;
+  LFrac: fixed_t;
+  LFracstep: fixed_t;
+  LDb: Pzbufferitem_t;
+  LDepth: Cardinal;
+  LDbmin, LDbmax, LDbrange: Cardinal;
+  LDbdmin, LDbdmax: Cardinal;
+  LFactor: fixed_t;
+  LDfactor: fixed_t;
+  LScale: fixed_t;
+  LDls: fixed_t;
+  LSeg: Pseg_t;
+  LSkip: boolean;
+  LSameseg: boolean;
+  LDestb: PByte;
+  LSource32: PLongWordArray;
+  LPitch: integer;
+  LTbl_r, LTbl_g, LTbl_b: precalc32op1_p;
+  LTblflags: Byte;
+  LAbslightplanez: Integer;
 begin
-  count := parms.dl_yh - parms.dl_yl;
+  LCount := AParms.dl_yh - AParms.dl_yl;
 
-  if count < 0 then
+  if LCount < 0 then
     exit;
 
-  frac := parms.dl_texturemid + (parms.dl_yl - parms.centery) * parms.dl_iscale;
-  fracstep := parms.dl_fracstep;
+  LFrac := AParms.dl_texturemid + (AParms.dl_yl - AParms.centery) * AParms.dl_iscale;
+  LFracstep := AParms.dl_fracstep;
 
-  dbmin := parms.db_min;
-  dbmax := parms.db_max;
-  dbrange := dbmax - dbmin;
-  dbdmin := parms.db_dmin;
-  dbdmax := parms.db_dmax;
-  x := parms.dl_x;
-  scale := parms.dl_scale;
-  seg := nil;
-  dfactor := 0;
-  skip := false;
-  sameseg := false;
-  source32 := parms.dl_source32;
-  abslightplanez := abs(parms.lightplanez);
+  LDbmin := AParms.db_min;
+  LDbmax := AParms.db_max;
+  LDbrange := LDbmax - LDbmin;
+  LDbdmin := AParms.db_dmin;
+  LDbdmax := AParms.db_dmax;
+  LX := AParms.dl_x;
+  LScale := AParms.dl_scale;
+  LSeg := nil;
+  LDfactor := 0;
+  LSkip := false;
+  LSameseg := false;
+  LSource32 := AParms.dl_source32;
+  LAbslightplanez := abs(AParms.lightplanez);
 
-  tbl_r := precalc32op1A[parms.r];
-  tbl_g := precalc32op1A[parms.g];
-  tbl_b := precalc32op1A[parms.b];
+  LTbl_r := precalc32op1A[AParms.r];
+  LTbl_g := precalc32op1A[AParms.g];
+  LTbl_b := precalc32op1A[AParms.b];
 
-  if Assigned(tbl_r) then
-    tblflags := 1
+  if Assigned(LTbl_r) then
+    LTblflags := 1
   else
-    tblflags := 0;
-  if Assigned(tbl_g) then
-    tblflags := tblflags or 2;
-  if Assigned(tbl_b) then
-    tblflags := tblflags or 4;
+    LTblflags := 0;
+  if Assigned(LTbl_g) then
+    LTblflags := LTblflags or 2;
+  if Assigned(LTbl_b) then
+    LTblflags := LTblflags or 4;
 
-  case tblflags of
+  case LTblflags of
     1:
       begin
         {$DEFINE TBL_R}
@@ -1387,103 +1387,103 @@ end;
 // R_DrawColumnLightmap32Masked
 //
 //==============================================================================
-class procedure TRendererSoftLightsLocal.R_DrawColumnLightmap32Masked(const parms: Plightparams_t);
+class procedure TRendererSoftLightsLocal.R_DrawColumnLightmap32Masked(const AParms: Plightparams_t);
 var
-  count, x, y: integer;
-  frac, frac2: fixed_t;
-  fracstep: fixed_t;
-  db: Pzbufferitem_t;
-  depth: Cardinal;
-  dbmin, dbmax, dbrange: Cardinal;
-  dbdmin, dbdmax: Cardinal;
-  factor: fixed_t;
-  dfactor: fixed_t;
-  scale: fixed_t;
-  seg: Pseg_t;
-  skip: boolean;
-  sameseg: boolean;
-  destb: PByte;
-  source32: PLongWordArray;
-  pitch: integer;
-  tbl_r, tbl_g, tbl_b: precalc32op1_p;
-  tblflags: Byte;
-  okself: Boolean;
-  yl, yh: integer;
-  cache: zbuffercolumncache_t;
+  LCount, LX, LY: integer;
+  LFrac, LFrac2: fixed_t;
+  LFracstep: fixed_t;
+  LDb: Pzbufferitem_t;
+  LDepth: Cardinal;
+  LDbmin, LDbmax, LDbrange: Cardinal;
+  LDbdmin, LDbdmax: Cardinal;
+  LFactor: fixed_t;
+  LDfactor: fixed_t;
+  LScale: fixed_t;
+  LSeg: Pseg_t;
+  LSkip: boolean;
+  LSameseg: boolean;
+  LDestb: PByte;
+  LSource32: PLongWordArray;
+  LPitch: integer;
+  LTbl_r, LTbl_g, LTbl_b: precalc32op1_p;
+  LTblflags: Byte;
+  LOkself: Boolean;
+  LYl, LYh: integer;
+  LCache: zbuffercolumncache_t;
 begin
-  count := parms.dl_yh - parms.dl_yl;
+  LCount := AParms.dl_yh - AParms.dl_yl;
 
-  if count < 0 then
+  if LCount < 0 then
     exit;
 
-  frac := parms.dl_texturemid + (parms.dl_yl - parms.centery) * parms.dl_iscale;
-  fracstep := parms.dl_fracstep;
+  LFrac := AParms.dl_texturemid + (AParms.dl_yl - AParms.centery) * AParms.dl_iscale;
+  LFracstep := AParms.dl_fracstep;
 
-  dbmin := parms.db_min;
-  dbmax := parms.db_max;
-  dbrange := dbmax - dbmin;
-  dbdmin := parms.db_dmin;
-  dbdmax := parms.db_dmax;
-  x := parms.dl_x;
-  scale := parms.dl_scale;
-  seg := nil;
-  dfactor := 0;
-  skip := false;
-  sameseg := false;
-  source32 := parms.dl_source32;
+  LDbmin := AParms.db_min;
+  LDbmax := AParms.db_max;
+  LDbrange := LDbmax - LDbmin;
+  LDbdmin := AParms.db_dmin;
+  LDbdmax := AParms.db_dmax;
+  LX := AParms.dl_x;
+  LScale := AParms.dl_scale;
+  LSeg := nil;
+  LDfactor := 0;
+  LSkip := false;
+  LSameseg := false;
+  LSource32 := AParms.dl_source32;
 
   if TRendererSoftLights.r_lightmaponemitters then
-    okself := True
-  else if Assigned(parms.lightsourcemo) then
-    okself := parms.lightsourcemo.flags4_ex and MF4_EX_SELFAPPLYINGLIGHT <> 0
+    LOkself := True
+  else if Assigned(AParms.lightsourcemo) then
+    LOkself := AParms.lightsourcemo.flags4_ex and MF4_EX_SELFAPPLYINGLIGHT <> 0
   else
-    okself := False;
+    LOkself := False;
 
-  frac2 := frac + (count + 1) * fracstep;
+  LFrac2 := LFrac + (LCount + 1) * LFracstep;
 
-  yl := parms.dl_yh + 1;
-  for y := parms.dl_yl to parms.dl_yh do
+  LYl := AParms.dl_yh + 1;
+  for LY := AParms.dl_yl to AParms.dl_yh do
   begin
-    if source32[(Cardinal(frac) shr FRACBITS) and (LIGHTTEXTURESIZE - 1)] = 0 then
-      inc(frac, fracstep)
+    if LSource32[(Cardinal(LFrac) shr FRACBITS) and (LIGHTTEXTURESIZE - 1)] = 0 then
+      inc(LFrac, LFracstep)
     else
     begin
-      yl := y;
+      LYl := LY;
       Break;
     end;
   end;
 
-  yh := yl - 1;
-  for y := parms.dl_yh downto yl + 1 do
+  LYh := LYl - 1;
+  for LY := AParms.dl_yh downto LYl + 1 do
   begin
-    if source32[(Cardinal(frac2) shr FRACBITS) and (LIGHTTEXTURESIZE - 1)] = 0 then
-      dec(frac2, fracstep)
+    if LSource32[(Cardinal(LFrac2) shr FRACBITS) and (LIGHTTEXTURESIZE - 1)] = 0 then
+      dec(LFrac2, LFracstep)
     else
     begin
-      yh := y;
+      LYh := LY;
       Break;
     end;
   end;
 
-  if yh < yl then
+  if LYh < LYl then
     exit;
 
-  TRendererZBuffer.R_CreateZColumnCache(dbmin, x, yl, yh, @cache);
+  TRendererZBuffer.R_CreateZColumnCache(LDbmin, LX, LYl, LYh, @LCache);
 
-  tbl_r := precalc32op1A[parms.r];
-  tbl_g := precalc32op1A[parms.g];
-  tbl_b := precalc32op1A[parms.b];
+  LTbl_r := precalc32op1A[AParms.r];
+  LTbl_g := precalc32op1A[AParms.g];
+  LTbl_b := precalc32op1A[AParms.b];
 
-  if Assigned(tbl_r) then
-    tblflags := 1
+  if Assigned(LTbl_r) then
+    LTblflags := 1
   else
-    tblflags := 0;
-  if Assigned(tbl_g) then
-    tblflags := tblflags or 2;
-  if Assigned(tbl_b) then
-    tblflags := tblflags or 4;
+    LTblflags := 0;
+  if Assigned(LTbl_g) then
+    LTblflags := LTblflags or 2;
+  if Assigned(LTbl_b) then
+    LTblflags := LTblflags or 4;
 
-  case tblflags of
+  case LTblflags of
     1:
       begin
         {$DEFINE TBL_R}
@@ -1541,79 +1541,79 @@ end;
 // R_DrawVisLight
 //
 //==============================================================================
-class procedure TRendererSoftLightsLocal.R_DrawVisLight(const psl: Pdlsortitem_t; const threadid, numlthreads: integer);
+class procedure TRendererSoftLightsLocal.R_DrawVisLight(const APsl: Pdlsortitem_t; const AThreadid, ANumlthreads: integer);
 var
-  frac: fixed_t;
-  fracstep: fixed_t;
-  vis: Pvislight_t;
-  w: float;
-  spryscale: fixed_t;
-  ltopscreen: fixed_t;
-  texturecolumn: integer;
-  ltopdelta: integer;
-  llength: integer;
-  topscreen: int64;
-  bottomscreen: int64;
-  lcolumn: Plightparams_t;
+  LFrac: fixed_t;
+  LFracstep: fixed_t;
+  LVis: Pvislight_t;
+  LW: float;
+  LSpryscale: fixed_t;
+  LLtopscreen: fixed_t;
+  LTexturecolumn: integer;
+  LLtopdelta: integer;
+  LLlength: integer;
+  LTopscreen: int64;
+  LBottomscreen: int64;
+  LLcolumn: Plightparams_t;
 begin
-  vis := psl.vis;
+  LVis := APsl.vis;
 {$IFDEF CPUX86}
-  w := 2 * psl.l.radius * TRendererSoftLights.lightwidthfactor / DEFLIGHTWIDTHFACTOR;
-  fracstep := trunc(vis.xiscale * LIGHTTEXTURESIZE / w);
-  frac := trunc(vis.startfrac * LIGHTTEXTURESIZE / w) + fracstep * threadid;
-  fracstep := fracstep * numlthreads;
-  spryscale := trunc(vis.scale * w / LIGHTTEXTURESIZE);
+  LW := 2 * APsl.l.radius * TRendererSoftLights.lightwidthfactor / DEFLIGHTWIDTHFACTOR;
+  LFracstep := trunc(LVis.xiscale * LIGHTTEXTURESIZE / LW);
+  LFrac := trunc(LVis.startfrac * LIGHTTEXTURESIZE / LW) + LFracstep * AThreadid;
+  LFracstep := LFracstep * ANumlthreads;
+  LSpryscale := trunc(LVis.scale * LW / LIGHTTEXTURESIZE);
 {$ELSE}
   // the same numbers as the 32 bit FPU (issue #40)
-  w := TRendererX87.LightWidth(psl.l.radius, TRendererSoftLights.lightwidthfactor, DEFLIGHTWIDTHFACTOR);
-  fracstep := TX87Double.TruncQuotient(vis.xiscale * LIGHTTEXTURESIZE, w);
-  frac := TX87Double.TruncQuotient(vis.startfrac * LIGHTTEXTURESIZE, w) + fracstep * threadid;
-  fracstep := fracstep * numlthreads;
-  spryscale := TX87Double.TruncMulDivide(w, vis.scale, LIGHTTEXTURESIZE);
+  LW := TRendererX87.LightWidth(APsl.l.radius, TRendererSoftLights.lightwidthfactor, DEFLIGHTWIDTHFACTOR);
+  LFracstep := TX87Double.TruncQuotient(LVis.xiscale * LIGHTTEXTURESIZE, LW);
+  LFrac := TX87Double.TruncQuotient(LVis.startfrac * LIGHTTEXTURESIZE, LW) + LFracstep * AThreadid;
+  LFracstep := LFracstep * ANumlthreads;
+  LSpryscale := TX87Double.TruncMulDivide(LW, LVis.scale, LIGHTTEXTURESIZE);
 {$ENDIF}
-  lcolumn := @lcolumns[threadid];
-  lcolumn.lightsourcex := psl.x;
-  lcolumn.lightsourcey := psl.y;
-  lcolumn.lightplanez := psl.z - TRendererMain.viewz;
-  lcolumn.lightsourcemo := psl.mo;
-  lcolumn.dl_iscale := TEngineFixedRoutines.FixedDivEx(FRACUNIT, spryscale);
-  lcolumn.dl_fracstep := TEngineFixedRoutines.FixedDivEx(FRACUNIT, spryscale);
-  lcolumn.dl_scale := vis.scale;
-  ltopscreen := TRendererMain.centeryfrac - TEngineFixedRoutines.FixedMul(vis.texturemid, vis.scale);
+  LLcolumn := @lcolumns[AThreadid];
+  LLcolumn.lightsourcex := APsl.x;
+  LLcolumn.lightsourcey := APsl.y;
+  LLcolumn.lightplanez := APsl.z - TRendererMain.viewz;
+  LLcolumn.lightsourcemo := APsl.mo;
+  LLcolumn.dl_iscale := TEngineFixedRoutines.FixedDivEx(FRACUNIT, LSpryscale);
+  LLcolumn.dl_fracstep := TEngineFixedRoutines.FixedDivEx(FRACUNIT, LSpryscale);
+  LLcolumn.dl_scale := LVis.scale;
+  LLtopscreen := TRendererMain.centeryfrac - TEngineFixedRoutines.FixedMul(LVis.texturemid, LVis.scale);
 
-  lcolumn.db_min := vis.dbmin;
-  lcolumn.db_max := vis.dbmax;
-  lcolumn.db_dmin := vis.dbdmin;
-  lcolumn.db_dmax := vis.dbdmax;
+  LLcolumn.db_min := LVis.dbmin;
+  LLcolumn.db_max := LVis.dbmax;
+  LLcolumn.db_dmin := LVis.dbdmin;
+  LLcolumn.db_dmax := LVis.dbdmax;
 
-  lcolumn.r := (vis.color32 shr 16) and $FF;
-  lcolumn.g := (vis.color32 shr 8) and $FF;
-  lcolumn.b := vis.color32 and $FF;
+  LLcolumn.r := (LVis.color32 shr 16) and $FF;
+  LLcolumn.g := (LVis.color32 shr 8) and $FF;
+  LLcolumn.b := LVis.color32 and $FF;
 
-  lcolumn.dl_x := vis.x1 + threadid;
+  LLcolumn.dl_x := LVis.x1 + AThreadid;
 
-  while lcolumn.dl_x <= vis.x2 do
+  while LLcolumn.dl_x <= LVis.x2 do
   begin
-    texturecolumn := (Cardinal(frac) shr FRACBITS) and (LIGHTTEXTURESIZE - 1);
-    ltopdelta := lightexturelookup[texturecolumn].topdelta;
-    llength := lightexturelookup[texturecolumn].length;
-    lcolumn.dl_source32 := @lighttexture[texturecolumn * LIGHTTEXTURESIZE + ltopdelta];
-    topscreen := ltopscreen + int64(spryscale) * int64(ltopdelta);
-    bottomscreen := topscreen + int64(spryscale) * int64(llength);
+    LTexturecolumn := (Cardinal(LFrac) shr FRACBITS) and (LIGHTTEXTURESIZE - 1);
+    LLtopdelta := lightexturelookup[LTexturecolumn].topdelta;
+    LLlength := lightexturelookup[LTexturecolumn].length;
+    LLcolumn.dl_source32 := @lighttexture[LTexturecolumn * LIGHTTEXTURESIZE + LLtopdelta];
+    LTopscreen := LLtopscreen + int64(LSpryscale) * int64(LLtopdelta);
+    LBottomscreen := LTopscreen + int64(LSpryscale) * int64(LLlength);
 
-    lcolumn.dl_yl := TEngineFixedRoutines.FixedInt64(topscreen + (FRACUNIT - 1));
-    lcolumn.dl_yh := TEngineFixedRoutines.FixedInt64(bottomscreen - 1);
-    lcolumn.centery := lcolumn.dl_yl div 2 + lcolumn.dl_yh div 2;
-    lcolumn.dl_texturemid := (lcolumn.centery - lcolumn.dl_yl) * lcolumn.dl_iscale;
+    LLcolumn.dl_yl := TEngineFixedRoutines.FixedInt64(LTopscreen + (FRACUNIT - 1));
+    LLcolumn.dl_yh := TEngineFixedRoutines.FixedInt64(LBottomscreen - 1);
+    LLcolumn.centery := LLcolumn.dl_yl div 2 + LLcolumn.dl_yh div 2;
+    LLcolumn.dl_texturemid := (LLcolumn.centery - LLcolumn.dl_yl) * LLcolumn.dl_iscale;
 
-    if lcolumn.dl_yh >= TRendererDraw.viewheight then
-      lcolumn.dl_yh := TRendererDraw.viewheight - 1;
-    if lcolumn.dl_yl < 0 then
-      lcolumn.dl_yl := 0;
+    if LLcolumn.dl_yh >= TRendererDraw.viewheight then
+      LLcolumn.dl_yh := TRendererDraw.viewheight - 1;
+    if LLcolumn.dl_yl < 0 then
+      LLcolumn.dl_yl := 0;
 
-    drawcolumnlightmap(lcolumn);
-    frac := frac + fracstep;
-    inc(lcolumn.dl_x, numlthreads);
+    drawcolumnlightmap(LLcolumn);
+    LFrac := LFrac + LFracstep;
+    inc(LLcolumn.dl_x, ANumlthreads);
   end;
 end;
 

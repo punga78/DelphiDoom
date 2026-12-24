@@ -92,7 +92,7 @@ type
     ///   of what is interpolated: display player view data and weapon sprites, sectors seen by the renderer,
     ///   scrolling lines, polyobjects and mobjs, so frames between tics can be computed.
     /// </summary>
-    class procedure R_StoreInterpolationData(const tick: integer; const counts: integer); static;
+    class procedure R_StoreInterpolationData(const ATick: integer; const ACounts: integer); static;
     //==============================================================================
     //
     // R_RestoreInterpolationData
@@ -831,14 +831,14 @@ end;
 // R_StoreInterpolationData
 //
 //==============================================================================
-class procedure TRendererInterpolation.R_StoreInterpolationData(const tick: integer; const counts: integer);
+class procedure TRendererInterpolation.R_StoreInterpolationData(const ATick: integer; const ACounts: integer);
 var
-  sec: Psector_t;
-  li: Pline_t;
-  si: PSide_t;
-  i, j: integer;
-  player: Pplayer_t;
-  th: Pthinker_t;
+  LSec: Psector_t;
+  LLi: Pline_t;
+  LSi: PSide_t;
+  LI, LJ: integer;
+  LPlayer: Pplayer_t;
+  LTh: Pthinker_t;
 begin
   if TRendererInterpolationLocal.prevtic > 0 then
     if TGameSession.GameTic = TRendererInterpolationLocal.prevtic then
@@ -846,104 +846,104 @@ begin
 
 {$IFDEF DEBUG}
   I_DevWarning('R_StoreInterpolationData(): - start - fractime = %5.3f, gametic = %d'#13#10, [TSystemRoutines.I_GetFracTime / FRACUNIT, TGameSession.GameTic]);
-  I_DevWarning('R_StoreInterpolationData(): - gametic = %d, tick = %d, time = %d'#13#10, [TGameSession.GameTic, tick, TSystemRoutines.I_GetTime]);
+  I_DevWarning('R_StoreInterpolationData(): - gametic = %d, tick = %d, time = %d'#13#10, [TGameSession.GameTic, ATick, TSystemRoutines.I_GetTime]);
 {$ENDIF}
   TRendererInterpolationLocal.prevtic := TGameSession.GameTic;
-  TRendererInterpolationLocal.interpolationcount := counts;
-  for i := 0 to NUMISTRUCTS - 1 do
-    TRendererInterpolationLocal.istructs[i].numitems := 0;
-  for i := 0 to NUM_SECTOR_INTERPOLATE_GROUPS - 1 do
-    TRendererInterpolationLocal.isectors[i].numsectors := 0;
+  TRendererInterpolationLocal.interpolationcount := ACounts;
+  for LI := 0 to NUMISTRUCTS - 1 do
+    TRendererInterpolationLocal.istructs[LI].numitems := 0;
+  for LI := 0 to NUM_SECTOR_INTERPOLATE_GROUPS - 1 do
+    TRendererInterpolationLocal.isectors[LI].numsectors := 0;
   TRendererInterpolationLocal.numismobjs := 0;
 
   // Interpolate player
-  player := @TGameSession.Players[TGameSession.displayplayer];
+  LPlayer := @TGameSession.Players[TGameSession.displayplayer];
 
-  TRendererInterpolationLocal.R_AddInterpolationItem(@player.lookdir, iinteger, @TRendererInterpolationLocal.istructs[IDS_PLAYER]);
-  TRendererInterpolationLocal.R_AddInterpolationItem(@player.lookdir16, iinteger, @TRendererInterpolationLocal.istructs[IDS_PLAYER]); // JVAL Smooth Look Up/Down
-  TRendererInterpolationLocal.R_AddInterpolationItem(@player.lookdir2, ibyte, @TRendererInterpolationLocal.istructs[IDS_PLAYER]);
-  TRendererInterpolationLocal.R_AddInterpolationItem(@player.teleporttics, iinteger, @TRendererInterpolationLocal.istructs[IDS_PLAYER]);
-  TRendererInterpolationLocal.R_AddInterpolationItem(@player.quaketics, iinteger, @TRendererInterpolationLocal.istructs[IDS_PLAYER]);
-  for i := 0 to Ord(NUMPSPRITES) - 1 do
+  TRendererInterpolationLocal.R_AddInterpolationItem(@LPlayer.lookdir, iinteger, @TRendererInterpolationLocal.istructs[IDS_PLAYER]);
+  TRendererInterpolationLocal.R_AddInterpolationItem(@LPlayer.lookdir16, iinteger, @TRendererInterpolationLocal.istructs[IDS_PLAYER]); // JVAL Smooth Look Up/Down
+  TRendererInterpolationLocal.R_AddInterpolationItem(@LPlayer.lookdir2, ibyte, @TRendererInterpolationLocal.istructs[IDS_PLAYER]);
+  TRendererInterpolationLocal.R_AddInterpolationItem(@LPlayer.teleporttics, iinteger, @TRendererInterpolationLocal.istructs[IDS_PLAYER]);
+  TRendererInterpolationLocal.R_AddInterpolationItem(@LPlayer.quaketics, iinteger, @TRendererInterpolationLocal.istructs[IDS_PLAYER]);
+  for LI := 0 to Ord(NUMPSPRITES) - 1 do
   begin
-    TRendererInterpolationLocal.R_AddInterpolationItem(@player.psprites[i].sx, iinteger, @TRendererInterpolationLocal.istructs[IDS_PLAYER]);
-    TRendererInterpolationLocal.R_AddInterpolationItem(@player.psprites[i].sy, iinteger, @TRendererInterpolationLocal.istructs[IDS_PLAYER]);
+    TRendererInterpolationLocal.R_AddInterpolationItem(@LPlayer.psprites[LI].sx, iinteger, @TRendererInterpolationLocal.istructs[IDS_PLAYER]);
+    TRendererInterpolationLocal.R_AddInterpolationItem(@LPlayer.psprites[LI].sy, iinteger, @TRendererInterpolationLocal.istructs[IDS_PLAYER]);
   end;
-  sec := TRendererMain.R_PointInSubsector(TRendererMain.viewx, TRendererMain.viewy).sector;
-  if sec.renderflags and SRF_NO_INTERPOLATE = 0 then
-    TRendererInterpolationLocal.R_AddInterpolationItem(@player.viewz, iinteger, @TRendererInterpolationLocal.istructs[IDS_PLAYER]);
+  LSec := TRendererMain.R_PointInSubsector(TRendererMain.viewx, TRendererMain.viewy).sector;
+  if LSec.renderflags and SRF_NO_INTERPOLATE = 0 then
+    TRendererInterpolationLocal.R_AddInterpolationItem(@LPlayer.viewz, iinteger, @TRendererInterpolationLocal.istructs[IDS_PLAYER]);
 
   // Interpolate Sectors
-  sec := @TSetupBaseRoutines.sectors[0];
-  for i := 0 to TSetupBaseRoutines.numsectors - 1 do
+  LSec := @TSetupBaseRoutines.sectors[0];
+  for LI := 0 to TSetupBaseRoutines.numsectors - 1 do
   begin
-    if sec.rendervalidcount = TRendererMain.rendervalidcount then
-      if sec.renderflags and SRF_NO_INTERPOLATE = 0 then
+    if LSec.rendervalidcount = TRendererMain.rendervalidcount then
+      if LSec.renderflags and SRF_NO_INTERPOLATE = 0 then
       begin
-        TRendererInterpolationLocal.R_AddInterpolationItem(sec, isector, nil);
-        inc(sec);
+        TRendererInterpolationLocal.R_AddInterpolationItem(LSec, isector, nil);
+        inc(LSec);
         Continue;
       end;
-    sec.intrplcnt := 0;
-    inc(sec);
+    LSec.intrplcnt := 0;
+    inc(LSec);
   end;
 
   // Interpolate Lines
-  li := @TSetupBaseRoutines.lines[0];
-  for i := 0 to TSetupBaseRoutines.numlines - 1 do
+  LLi := @TSetupBaseRoutines.lines[0];
+  for LI := 0 to TSetupBaseRoutines.numlines - 1 do
   begin
-    if (li.special <> 0)
-{$IFDEF DOOM_OR_STRIFE} or (li.tag <> 0)
+    if (LLi.special <> 0)
+{$IFDEF DOOM_OR_STRIFE} or (LLi.tag <> 0)
 {$ENDIF} then // JVAL: For scroll specials 1024, 1025 & 1026
-      for j := 0 to 1 do
+      for LJ := 0 to 1 do
       begin
-        if li.sidenum[j] > -1 then
+        if LLi.sidenum[LJ] > -1 then
         begin
-          si := @TSetupBaseRoutines.sides[li.sidenum[j]];
-          TRendererInterpolationLocal.R_AddInterpolationItem(@si.textureoffset, iinteger2, @TRendererInterpolationLocal.istructs[IDS_LINES]);
-          TRendererInterpolationLocal.R_AddInterpolationItem(@si.rowoffset, iinteger2, @TRendererInterpolationLocal.istructs[IDS_LINES]);
+          LSi := @TSetupBaseRoutines.sides[LLi.sidenum[LJ]];
+          TRendererInterpolationLocal.R_AddInterpolationItem(@LSi.textureoffset, iinteger2, @TRendererInterpolationLocal.istructs[IDS_LINES]);
+          TRendererInterpolationLocal.R_AddInterpolationItem(@LSi.rowoffset, iinteger2, @TRendererInterpolationLocal.istructs[IDS_LINES]);
         end;
       end;
-    inc(li);
+    inc(LLi);
   end;
 
   // Poly objects
   if TRendererInterpolation.interpolatepolyobjs then
     // JVAL: Polyobj interpolation may cause desync, needs verification
     if not TGameSession.DemoPlayback and not TGameSession.DemoRecording then
-      for i := 0 to TPolyobjRoutines.po_NumPolyobjs - 1 do
-        if Assigned(TPolyobjRoutines.polyobjs[i].specialdata) then
+      for LI := 0 to TPolyobjRoutines.po_NumPolyobjs - 1 do
+        if Assigned(TPolyobjRoutines.polyobjs[LI].specialdata) then
         begin
-          if (@Ppolyevent_t(TPolyobjRoutines.polyobjs[i].specialdata).thinker._function.acp1 = @TPolyobjRoutines.TH_MovePoly) or
-             ((@Ppolydoor_t(TPolyobjRoutines.polyobjs[i].specialdata).thinker._function.acp1 = @TPolyobjRoutines.TH_PolyDoor) and (Ppolydoor_t(TPolyobjRoutines.polyobjs[i].specialdata)._type = PODOOR_SLIDE)) then
-            TRendererInterpolationLocal.R_AddInterpolationItem(@TPolyobjRoutines.polyobjs[i], ipolymove, @TRendererInterpolationLocal.istructs[IDS_POLYS])
+          if (@Ppolyevent_t(TPolyobjRoutines.polyobjs[LI].specialdata).thinker._function.acp1 = @TPolyobjRoutines.TH_MovePoly) or
+             ((@Ppolydoor_t(TPolyobjRoutines.polyobjs[LI].specialdata).thinker._function.acp1 = @TPolyobjRoutines.TH_PolyDoor) and (Ppolydoor_t(TPolyobjRoutines.polyobjs[LI].specialdata)._type = PODOOR_SLIDE)) then
+            TRendererInterpolationLocal.R_AddInterpolationItem(@TPolyobjRoutines.polyobjs[LI], ipolymove, @TRendererInterpolationLocal.istructs[IDS_POLYS])
           else
-            TRendererInterpolationLocal.R_AddInterpolationItem(@TPolyobjRoutines.polyobjs[i], ipolyrotate, @TRendererInterpolationLocal.istructs[IDS_POLYS]);
+            TRendererInterpolationLocal.R_AddInterpolationItem(@TPolyobjRoutines.polyobjs[LI], ipolyrotate, @TRendererInterpolationLocal.istructs[IDS_POLYS]);
           storedpolyinterpolations := true;
         end;
 
   // Map Objects
-  th := TTickState.ThinkerCap.next;
-  while (Assigned(th)) and (th <> @TTickState.ThinkerCap) do
+  LTh := TTickState.ThinkerCap.next;
+  while (Assigned(LTh)) and (LTh <> @TTickState.ThinkerCap) do
   begin
-    if @th._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
+    if @LTh._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
     begin
 {$IFDEF DOOM}
-      if Pmobj_t(th).flags4_ex and MF4_EX_JUSTAPPEARED = 0 then
+      if Pmobj_t(LTh).flags4_ex and MF4_EX_JUSTAPPEARED = 0 then
 {$ELSE}
-      if Pmobj_t(th).flags2_ex and MF2_EX_JUSTAPPEARED = 0 then
+      if Pmobj_t(LTh).flags2_ex and MF2_EX_JUSTAPPEARED = 0 then
 {$ENDIF}
     // JVAL: 20200105 - Interpolate only mobjs that the renderer touched
-      if (Pmobj_t(th).rendervalidcount = TRendererMain.rendervalidcount) or (Assigned(Pmobj_t(th).player)) then
-        if Pmobj_t(th).flags3_ex and MF3_EX_NORENDERINTERPOLATION = 0 then
+      if (Pmobj_t(LTh).rendervalidcount = TRendererMain.rendervalidcount) or (Assigned(Pmobj_t(LTh).player)) then
+        if Pmobj_t(LTh).flags3_ex and MF3_EX_NORENDERINTERPOLATION = 0 then
         begin
-          TRendererInterpolationLocal.R_AddInterpolationItem(th, imobj, nil);
-          th := th.next;
+          TRendererInterpolationLocal.R_AddInterpolationItem(LTh, imobj, nil);
+          LTh := LTh.next;
           Continue;
         end;
-      Pmobj_t(th).intrplcnt := 0;
+      Pmobj_t(LTh).intrplcnt := 0;
     end;
-    th := th.next;
+    LTh := LTh.next;
   end;
 {$IFDEF DEBUG}
   I_DevWarning('R_StoreInterpolationData(): - finished - fractime = %5.3f, gametic = %d'#13#10, [TSystemRoutines.I_GetFracTime / FRACUNIT, TGameSession.GameTic]);

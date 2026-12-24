@@ -1,18 +1,18 @@
     //  Average with the next pixel
-    spot := (Cardinal(frac) shr FRACBITS) and 127;
-    if lspot <> spot then
+    LSpot := (Cardinal(LFrac) shr FRACBITS) and 127;
+    if LLightSpot <> LSpot then
     begin
-      lspot := spot;
-      c1 := TRendererColumnDrawers.dc_colormap32[TRendererColumnDrawers.dc_source[spot]];
-      spot2 := (Cardinal(spot) + 1) and 127;
-      c2 := TRendererColumnDrawers.dc_colormap32[TRendererColumnDrawers.dc_source[spot2]];
+      LLightSpot := LSpot;
+      LC1 := TRendererColumnDrawers.dc_colormap32[TRendererColumnDrawers.dc_source[LSpot]];
+      LSpot2 := (Cardinal(LSpot) + 1) and 127;
+      LC2 := TRendererColumnDrawers.dc_colormap32[TRendererColumnDrawers.dc_source[LSpot2]];
     end;
 
-    cfrac2 := Cardinal(frac) and (FRACUNIT - 1);
+    LCfrac2 := Cardinal(LFrac) and (FRACUNIT - 1);
     {$I R_ColorAverage.inc}
-    c3 := r + g shl 8 + b;
-    c4 := destl^;
+    LC3 := LR + LG shl 8 + LB;
+    LC4 := LDestl^;
     {$I R_ColorMidAverage.inc}
 
-    destl := PCardinal(NativeInt(destl) + swidth);
-    inc(frac, fracstep);
+    LDestl := PCardinal(NativeInt(LDestl) + LSwidth);
+    inc(LFrac, LFracstep);

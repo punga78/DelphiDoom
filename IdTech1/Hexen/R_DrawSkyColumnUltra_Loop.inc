@@ -1,21 +1,21 @@
   // Invert Sky Texture if below horizont level
-    cfrac2 := frac and (FRACUNIT - 1);
-    spot := Cardinal(frac) shr FRACBITS;
-    if spot > sky_max then
+    LCfrac2 := LFrac and (FRACUNIT - 1);
+    LSpot := Cardinal(LFrac) shr FRACBITS;
+    if LSpot > LSky_max then
     begin
-      spot := sky_sub - spot;
-      c1 := TRendererColumnDrawers.dc_source32[spot];
-      c2 := TRendererColumnDrawers.dc_source32[spot - 1];
+      LSpot := LSky_sub - LSpot;
+      LC1 := TRendererColumnDrawers.dc_source32[LSpot];
+      LC2 := TRendererColumnDrawers.dc_source32[LSpot - 1];
       {$I ..\Base\R_ColorAverage.inc}
-      destl^ := r + g shl 8 + b;
+      LDestl^ := LR + LG shl 8 + LB;
     end
     else
     begin
-      c1 := TRendererColumnDrawers.dc_source32[spot];
-      c2 := TRendererColumnDrawers.dc_source32[spot + 1];
+      LC1 := TRendererColumnDrawers.dc_source32[LSpot];
+      LC2 := TRendererColumnDrawers.dc_source32[LSpot + 1];
       {$I ..\Base\R_ColorAverage.inc}
-      destl^ := r + g shl 8 + b;
+      LDestl^ := LR + LG shl 8 + LB;
     end;
 
-    destl := PCardinal(NativeInt(destl) + swidth);
-    inc(frac, fracstep);
+    LDestl := PCardinal(NativeInt(LDestl) + LSwidth);
+    inc(LFrac, LFracstep);

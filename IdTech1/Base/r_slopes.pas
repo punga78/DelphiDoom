@@ -197,8 +197,8 @@ type
     class procedure R_MapSlope(const AY: integer; const AX1, AX2: integer); static;
     class procedure R_MapSlopeAngle(const AY: integer; const AX1, AX2: integer); static;
     class procedure R_SlopesCalcSSPoint(const AWx, AWy, AWz: fixed_t; var AX, AY, AZ: Double); static;
-    class function R_VisSlopeFromSubsector(const ssector: Psubsector_t;
-      const virtualfloor: boolean): Pvisslope_t; static;
+    class function R_VisSlopeFromSubsector(const ASsector: Psubsector_t;
+      const AVirtualfloor: boolean): Pvisslope_t; static;
   end;
 
 //==============================================================================
@@ -209,18 +209,18 @@ type
 //==============================================================================
 class procedure TRendererSlopes.R_DrawSlopeMedium;
 var
-  xfrac: fixed_t;
-  yfrac: fixed_t;
-  xstep: fixed_t;
-  ystep: fixed_t;
-  dest: PByte;
-  count: integer;
-  i: integer;
-  spot: integer;
+  LXfrac: fixed_t;
+  LYfrac: fixed_t;
+  LXstep: fixed_t;
+  LYstep: fixed_t;
+  LDest: PByte;
+  LCount: integer;
+  LI: integer;
+  LSpot: integer;
 begin
-  dest := @((TRendererDraw.ylookup[TRendererSpanDrawers.ds_y]^)[TRendererDraw.columnofs[TRendererSpanDrawers.ds_x1]]);
+  LDest := @((TRendererDraw.ylookup[TRendererSpanDrawers.ds_y]^)[TRendererDraw.columnofs[TRendererSpanDrawers.ds_x1]]);
 
-  count := TRendererSpanDrawers.ds_x2 - TRendererSpanDrawers.ds_x1;
+  LCount := TRendererSpanDrawers.ds_x2 - TRendererSpanDrawers.ds_x1;
 
   {$UNDEF RIPPLE}
   {$I R_DrawSlopeMedium.inc}
@@ -233,21 +233,21 @@ end;
 //==============================================================================
 class procedure TRendererSlopes.R_DrawSlopeMedium_Ripple;
 var
-  xfrac: fixed_t;
-  yfrac: fixed_t;
-  xstep: fixed_t;
-  ystep: fixed_t;
-  dest: PByte;
-  count: integer;
-  i: integer;
-  spot: integer;
-  rpl: PIntegerArray;
+  LXfrac: fixed_t;
+  LYfrac: fixed_t;
+  LXstep: fixed_t;
+  LYstep: fixed_t;
+  LDest: PByte;
+  LCount: integer;
+  LI: integer;
+  LSpot: integer;
+  LRpl: PIntegerArray;
 begin
-  dest := @((TRendererDraw.ylookup[TRendererSpanDrawers.ds_y]^)[TRendererDraw.columnofs[TRendererSpanDrawers.ds_x1]]);
+  LDest := @((TRendererDraw.ylookup[TRendererSpanDrawers.ds_y]^)[TRendererDraw.columnofs[TRendererSpanDrawers.ds_x1]]);
 
-  count := TRendererSpanDrawers.ds_x2 - TRendererSpanDrawers.ds_x1;
+  LCount := TRendererSpanDrawers.ds_x2 - TRendererSpanDrawers.ds_x1;
 
-  rpl := TRendererRipple.ds_ripple;
+  LRpl := TRendererRipple.ds_ripple;
 
   {$DEFINE RIPPLE}
   {$I R_DrawSlopeMedium.inc}
@@ -1764,37 +1764,37 @@ end;
 // R_VisSlopeFromSubsector
 //
 //==============================================================================
-class function TRendererSlopesLocal.R_VisSlopeFromSubsector(const ssector: Psubsector_t;
-  const virtualfloor: boolean): Pvisslope_t;
+class function TRendererSlopesLocal.R_VisSlopeFromSubsector(const ASsector: Psubsector_t;
+  const AVirtualfloor: boolean): Pvisslope_t;
 var
-  i, LJ, LK, l: integer;
-  seg: Pseg_t;
-  h: fixed_t;
-  p, p1, p2: Psspoint_t;
+  LI, LJ, LK, LL: integer;
+  LSeg: Pseg_t;
+  LH: fixed_t;
+  LP, LP1, LP2: Psspoint_t;
   LNumsspoints: integer;
-  plane: Pvisslope_t;
-  y1, y2, x: integer;
-  xpos: Double;
+  LPlane: Pvisslope_t;
+  LY1, LY2, LX: integer;
+  LXpos: Double;
   LXfrac: Double;
   LTpos: Double;
   LTfrac: Double;
-  top, bottom: integer;
-  pic: integer;
+  LTop, LBottom: integer;
+  LPic: integer;
   LSubjI: TPaths;
   LClipI: TPaths;
   LSolutionI: TPaths;
-  cnt: integer;
+  LCnt: integer;
   LRet: boolean;
   LFovhangle: angle_t;
   LY2stop: integer;
-  sX, sY: integer;
+  LSX, LSY: integer;
   LSec: Psector_t;
-  Theta, LRTheta: Double;
-  xscale, yscale: fixed_t;
+  LTheta, LRTheta: Double;
+  LXscale, LYscale: fixed_t;
 {$IFDEF DEBUG}
   LSlopeheight: fixed_t;
 {$ENDIF}
-  tX, tY, tZ: Double;
+  LTX, LTY, LTZ: Double;
   LSplitfactor: integer;
 begin
   if TRendererSubsectors.map_max_bound > 4096 then
@@ -1804,22 +1804,22 @@ begin
   // JVAL: Get Points from segs
   // SPEEDUP -> TO BE MOVED IN P_SETUP, ALONG WITH TClipper contruction ?
   SetLength(LSubjI, 1);
-  SetLength(LSubjI[0], ssector.numlines * LSplitfactor);
+  SetLength(LSubjI[0], ASsector.numlines * LSplitfactor);
   LK := 0;
-  seg := @TSetupBaseRoutines.segs[ssector.firstline];
-  for LJ := 0 to ssector.numlines - 1 do
+  LSeg := @TSetupBaseRoutines.segs[ASsector.firstline];
+  for LJ := 0 to ASsector.numlines - 1 do
   begin
-    LSubjI[0][LK] := TClipperUtils.R_MakeClipperPoint(seg.v1);
+    LSubjI[0][LK] := TClipperUtils.R_MakeClipperPoint(LSeg.v1);
     Inc(LK);
-    for l := 1 to LSplitfactor - 1 do
+    for LL := 1 to LSplitfactor - 1 do
     begin
       LSubjI[0][LK] := TClipperUtils.R_MakeClipperPoint(
-        (seg.v1.x * (LSplitfactor - l) + seg.v2.x * l) div LSplitfactor,
-        (seg.v1.y * (LSplitfactor - l) + seg.v2.y * l) div LSplitfactor
+        (LSeg.v1.x * (LSplitfactor - LL) + LSeg.v2.x * LL) div LSplitfactor,
+        (LSeg.v1.y * (LSplitfactor - LL) + LSeg.v2.y * LL) div LSplitfactor
        );
       Inc(LK);
     end;
-    Inc(seg);
+    Inc(LSeg);
   end;
 
   LFovhangle := TRendererMain.fov * ANGLETOFINEUNIT div 2;
@@ -1870,11 +1870,11 @@ begin
   SetLength(LClipI[0], 0);
   SetLength(LClipI, 0);
 
-  LSec := ssector.sector;
+  LSec := ASsector.sector;
 
   if length(LSolutionI) = 0 then
   begin
-    Result := R_FindExistingVisSlope(LSec.iSectorID, virtualfloor);
+    Result := R_FindExistingVisSlope(LSec.iSectorID, AVirtualfloor);
     exit;
   end;
 
@@ -1882,64 +1882,64 @@ begin
   begin
     SetLength(LSolutionI[0], 0);
     SetLength(LSolutionI, 0);
-    Result := R_FindExistingVisSlope(LSec.iSectorID, virtualfloor);
+    Result := R_FindExistingVisSlope(LSec.iSectorID, AVirtualfloor);
     exit;
   end;
 
   // JVAL: Rebuild point list
   LNumsspoints := 0;
 
-  cnt := Length(LSolutionI[0]);
-  if cnt >= MAXSUBSECTORPOINTS then
-    cnt := MAXSUBSECTORPOINTS - 1;  // JVAL: Do not overflow and crash
-  if virtualfloor then
+  LCnt := Length(LSolutionI[0]);
+  if LCnt >= MAXSUBSECTORPOINTS then
+    LCnt := MAXSUBSECTORPOINTS - 1;  // JVAL: Do not overflow and crash
+  if AVirtualfloor then
   begin
 {$IFDEF DEBUG}
     LSlopeheight := TSlopeRoutines.P_FloorHeight(LSec, TRendererMain.viewx, TRendererMain.viewy);
 {$ENDIF}
-    for LJ := 0 to cnt - 1 do
+    for LJ := 0 to LCnt - 1 do
     begin
-      sX := LSolutionI[0][LJ].x * POINTUNIT + TRendererMain.viewx;
-      sY := LSolutionI[0][LJ].y * POINTUNIT + TRendererMain.viewy;
-      h := TSlopeRoutines.P_FloorHeight(LSec, sX, sY);
+      LSX := LSolutionI[0][LJ].x * POINTUNIT + TRendererMain.viewx;
+      LSY := LSolutionI[0][LJ].y * POINTUNIT + TRendererMain.viewy;
+      LH := TSlopeRoutines.P_FloorHeight(LSec, LSX, LSY);
       R_SlopesCalcSSPoint(
-        sX,
-        sY,
-        h,
+        LSX,
+        LSY,
+        LH,
         sspoints[LNumsspoints].screenX,
         sspoints[LNumsspoints].screenY,
         sspoints[LNumsspoints].screenZ
       );
 
-      sspoints[LNumsspoints].worldX := sX;
-      sspoints[LNumsspoints].worldY := sY;
+      sspoints[LNumsspoints].worldX := LSX;
+      sspoints[LNumsspoints].worldY := LSY;
 
       R_SlopesCalcSSPoint(
-        sX,
-        sY,
-        h + SLOPECOEFF,
-        tX,
-        tY,
-        tZ
+        LSX,
+        LSY,
+        LH + SLOPECOEFF,
+        LTX,
+        LTY,
+        LTZ
       );
 
       // Find best spot
 {$IFDEF CPUX86}
-      if Abs(TRendererMain.centery - tY) > Abs(TRendererMain.centery - sspoints[LNumsspoints].screenY) then
-        sspoints[LNumsspoints].worldZ := (h - TRendererMain.viewz + SLOPECOEFF) /
-                           (-TRendererMain.centeryfrac - FRACUNIT div 2 + tY * FRACUNIT) *
+      if Abs(TRendererMain.centery - LTY) > Abs(TRendererMain.centery - sspoints[LNumsspoints].screenY) then
+        sspoints[LNumsspoints].worldZ := (LH - TRendererMain.viewz + SLOPECOEFF) /
+                           (-TRendererMain.centeryfrac - FRACUNIT div 2 + LTY * FRACUNIT) *
                             TRendererMain.projectiony
       else
-        sspoints[LNumsspoints].worldZ := (h - TRendererMain.viewz) /
+        sspoints[LNumsspoints].worldZ := (LH - TRendererMain.viewz) /
                            (-TRendererMain.centeryfrac - FRACUNIT div 2 + sspoints[LNumsspoints].screenY * FRACUNIT) *
                             TRendererMain.projectiony;
 {$ELSE}
       // the same numbers as the 32 bit FPU (issue #40)
-      if Abs(TRendererMain.centery - tY) > Abs(TRendererMain.centery - sspoints[LNumsspoints].screenY) then
-        sspoints[LNumsspoints].worldZ := TRendererSlopesX87.WorldDepth(h - TRendererMain.viewz + SLOPECOEFF,
-          -TRendererMain.centeryfrac - FRACUNIT div 2, tY, TRendererMain.projectiony)
+      if Abs(TRendererMain.centery - LTY) > Abs(TRendererMain.centery - sspoints[LNumsspoints].screenY) then
+        sspoints[LNumsspoints].worldZ := TRendererSlopesX87.WorldDepth(LH - TRendererMain.viewz + SLOPECOEFF,
+          -TRendererMain.centeryfrac - FRACUNIT div 2, LTY, TRendererMain.projectiony)
       else
-        sspoints[LNumsspoints].worldZ := TRendererSlopesX87.WorldDepth(h - TRendererMain.viewz,
+        sspoints[LNumsspoints].worldZ := TRendererSlopesX87.WorldDepth(LH - TRendererMain.viewz,
           -TRendererMain.centeryfrac - FRACUNIT div 2, sspoints[LNumsspoints].screenY, TRendererMain.projectiony);
 {$ENDIF}
 
@@ -1951,49 +1951,49 @@ begin
 {$IFDEF DEBUG}
     LSlopeheight := TSlopeRoutines.P_CeilingHeight(LSec, TRendererMain.viewx, TRendererMain.viewy);
 {$ENDIF}
-    for LJ := 0 to cnt - 1 do
+    for LJ := 0 to LCnt - 1 do
     begin
-      sX := LSolutionI[0][LJ].x * POINTUNIT + TRendererMain.viewx;
-      sY := LSolutionI[0][LJ].y * POINTUNIT + TRendererMain.viewy;
-      h := TSlopeRoutines.P_CeilingHeight(LSec, sX, sY);
+      LSX := LSolutionI[0][LJ].x * POINTUNIT + TRendererMain.viewx;
+      LSY := LSolutionI[0][LJ].y * POINTUNIT + TRendererMain.viewy;
+      LH := TSlopeRoutines.P_CeilingHeight(LSec, LSX, LSY);
       R_SlopesCalcSSPoint(
-        sX,
-        sY,
-        h,
+        LSX,
+        LSY,
+        LH,
         sspoints[LNumsspoints].screenX,
         sspoints[LNumsspoints].screenY,
         sspoints[LNumsspoints].screenZ
       );
 
-      sspoints[LNumsspoints].worldX := sX;
-      sspoints[LNumsspoints].worldY := sY;
+      sspoints[LNumsspoints].worldX := LSX;
+      sspoints[LNumsspoints].worldY := LSY;
 
       R_SlopesCalcSSPoint(
-        sX,
-        sY,
-        h + SLOPECOEFF,
-        tX,
-        tY,
-        tZ
+        LSX,
+        LSY,
+        LH + SLOPECOEFF,
+        LTX,
+        LTY,
+        LTZ
       );
 
       // Find best spot
 {$IFDEF CPUX86}
-      if Abs(TRendererMain.centery - tY) > Abs(TRendererMain.centery - sspoints[LNumsspoints].screenY) then
-        sspoints[LNumsspoints].worldZ := (h - TRendererMain.viewz + SLOPECOEFF) /
-                           (-TRendererMain.centeryfrac - FRACUNIT div 2 + tY * FRACUNIT) *
+      if Abs(TRendererMain.centery - LTY) > Abs(TRendererMain.centery - sspoints[LNumsspoints].screenY) then
+        sspoints[LNumsspoints].worldZ := (LH - TRendererMain.viewz + SLOPECOEFF) /
+                           (-TRendererMain.centeryfrac - FRACUNIT div 2 + LTY * FRACUNIT) *
                             TRendererMain.projectiony
       else
-        sspoints[LNumsspoints].worldZ := (h - TRendererMain.viewz) /
+        sspoints[LNumsspoints].worldZ := (LH - TRendererMain.viewz) /
                            (-TRendererMain.centeryfrac - FRACUNIT div 2 + sspoints[LNumsspoints].screenY * FRACUNIT) *
                             TRendererMain.projectiony;
 {$ELSE}
       // the same numbers as the 32 bit FPU (issue #40)
-      if Abs(TRendererMain.centery - tY) > Abs(TRendererMain.centery - sspoints[LNumsspoints].screenY) then
-        sspoints[LNumsspoints].worldZ := TRendererSlopesX87.WorldDepth(h - TRendererMain.viewz + SLOPECOEFF,
-          -TRendererMain.centeryfrac - FRACUNIT div 2, tY, TRendererMain.projectiony)
+      if Abs(TRendererMain.centery - LTY) > Abs(TRendererMain.centery - sspoints[LNumsspoints].screenY) then
+        sspoints[LNumsspoints].worldZ := TRendererSlopesX87.WorldDepth(LH - TRendererMain.viewz + SLOPECOEFF,
+          -TRendererMain.centeryfrac - FRACUNIT div 2, LTY, TRendererMain.projectiony)
       else
-        sspoints[LNumsspoints].worldZ := TRendererSlopesX87.WorldDepth(h - TRendererMain.viewz,
+        sspoints[LNumsspoints].worldZ := TRendererSlopesX87.WorldDepth(LH - TRendererMain.viewz,
           -TRendererMain.centeryfrac - FRACUNIT div 2, sspoints[LNumsspoints].screenY, TRendererMain.projectiony);
 {$ENDIF}
 
@@ -2004,8 +2004,8 @@ begin
   sspoints[LNumsspoints] := sspoints[0];
   Inc(LNumsspoints);
 
-  plane := R_FindVisSlope(LSec.iSectorID, virtualfloor);
-  if not Assigned(plane) then
+  LPlane := R_FindVisSlope(LSec.iSectorID, AVirtualfloor);
+  if not Assigned(LPlane) then
   begin
     SetLength(LSolutionI[0], 0);
     SetLength(LSolutionI, 0);
@@ -2013,47 +2013,47 @@ begin
   end;
 
 {$IFDEF DEBUG}
-  plane.slopeviewheight := TRendererMain.viewz - LSlopeheight;
-  plane.slopeviewZ := LSlopeheight;
+  LPlane.slopeviewheight := TRendererMain.viewz - LSlopeheight;
+  LPlane.slopeviewZ := LSlopeheight;
 {$ENDIF}
 
-  for i := 0 to LNumsspoints - 2 do
+  for LI := 0 to LNumsspoints - 2 do
   begin
-    p1 := @sspoints[i];
-    p2 := @sspoints[i + 1];
-    if p1.screenY > p2.screenY then
+    LP1 := @sspoints[LI];
+    LP2 := @sspoints[LI + 1];
+    if LP1.screenY > LP2.screenY then
     begin
-      p := p1;
-      p1 := p2;
-      p2 := p;
+      LP := LP1;
+      LP1 := LP2;
+      LP2 := LP;
     end;
 
-    y1 := Round(p1.screenY);
-    if y1 < 0 then
-      y1 := 0
-    else if y1 >= TRendererDraw.viewheight then
-      y1 := TRendererDraw.viewheight - 1;
+    LY1 := Round(LP1.screenY);
+    if LY1 < 0 then
+      LY1 := 0
+    else if LY1 >= TRendererDraw.viewheight then
+      LY1 := TRendererDraw.viewheight - 1;
 
-    y2 := Round(p2.screenY);
-    if y2 < 0 then
+    LY2 := Round(LP2.screenY);
+    if LY2 < 0 then
     begin
-      y2 := 0;
+      LY2 := 0;
       LY2stop := 0;
     end
-    else if y2 >= TRendererDraw.viewheight then
+    else if LY2 >= TRendererDraw.viewheight then
     begin
-      y2 := TRendererDraw.viewheight;
-      LY2stop := y2;
+      LY2 := TRendererDraw.viewheight;
+      LY2stop := LY2;
     end
     else
-      LY2stop := y2 + 1;
+      LY2stop := LY2 + 1;
 
-    if y1 < plane.miny then
-      plane.miny := y1;
-    if y2 > plane.maxy then
-      plane.maxy := y2;
+    if LY1 < LPlane.miny then
+      LPlane.miny := LY1;
+    if LY2 > LPlane.maxy then
+      LPlane.maxy := LY2;
 
-    if y1 = y2 then
+    if LY1 = LY2 then
     begin
       LXfrac := 0.0;
       LTfrac := 0.0;
@@ -2061,136 +2061,136 @@ begin
     else
     begin
 {$IFDEF CPUX86}
-      LXfrac := (p1.screenX - p2.screenX) / (p1.screenY - p2.screenY);
-      LTfrac := (p1.screenZ - p2.screenZ) / (p1.screenY - p2.screenY);
+      LXfrac := (LP1.screenX - LP2.screenX) / (LP1.screenY - LP2.screenY);
+      LTfrac := (LP1.screenZ - LP2.screenZ) / (LP1.screenY - LP2.screenY);
 {$ELSE}
       // the same numbers as the 32 bit FPU (issue #40)
-      LXfrac := TRendererSlopesX87.EdgeStep(p1.screenX, p2.screenX, p1.screenY, p2.screenY);
-      LTfrac := TRendererSlopesX87.EdgeStep(p1.screenZ, p2.screenZ, p1.screenY, p2.screenY);
+      LXfrac := TRendererSlopesX87.EdgeStep(LP1.screenX, LP2.screenX, LP1.screenY, LP2.screenY);
+      LTfrac := TRendererSlopesX87.EdgeStep(LP1.screenZ, LP2.screenZ, LP1.screenY, LP2.screenY);
 {$ENDIF}
     end;
 
 {$IFDEF CPUX86}
-    xpos := p1.screenX + LXfrac * (y1 - p1.screenY);
-    LTpos := p1.screenZ + LTfrac * (y1 - p1.screenY);
+    LXpos := LP1.screenX + LXfrac * (LY1 - LP1.screenY);
+    LTpos := LP1.screenZ + LTfrac * (LY1 - LP1.screenY);
 {$ELSE}
-    xpos := TRendererSlopesX87.EdgeStart(p1.screenX, LXfrac, y1, p1.screenY);
-    LTpos := TRendererSlopesX87.EdgeStart(p1.screenZ, LTfrac, y1, p1.screenY);
+    LXpos := TRendererSlopesX87.EdgeStart(LP1.screenX, LXfrac, LY1, LP1.screenY);
+    LTpos := TRendererSlopesX87.EdgeStart(LP1.screenZ, LTfrac, LY1, LP1.screenY);
 {$ENDIF}
 
     // For all columns in span
     repeat
-      x := Round(xpos);
-      if x < plane.screenleft[y1] then
+      LX := Round(LXpos);
+      if LX < LPlane.screenleft[LY1] then
       begin
-        plane.screenleft[y1] := x;
-        if (y1 = p1.screenY) then
+        LPlane.screenleft[LY1] := LX;
+        if (LY1 = LP1.screenY) then
         begin
-          plane.ds_zleft[y1] := Round(p1.worldZ);
+          LPlane.ds_zleft[LY1] := Round(LP1.worldZ);
         end
-        else if (y1 = p2.screenY) then
+        else if (LY1 = LP2.screenY) then
         begin
-          plane.ds_zleft[y1] := Round(p2.worldZ);
+          LPlane.ds_zleft[LY1] := Round(LP2.worldZ);
         end
-        else if (p1.worldZ = p2.worldZ) then
+        else if (LP1.worldZ = LP2.worldZ) then
         begin
-          plane.ds_zleft[y1] := Round(p2.worldZ);
+          LPlane.ds_zleft[LY1] := Round(LP2.worldZ);
         end
-        else if (p1.screenZ = p2.screenZ) then
+        else if (LP1.screenZ = LP2.screenZ) then
         begin
-          plane.ds_zleft[y1] := Round(p2.worldZ);
+          LPlane.ds_zleft[LY1] := Round(LP2.worldZ);
         end
         else
         begin
 {$IFDEF CPUX86}
-          Theta := (1.0 / LTpos - 1.0 / p1.screenZ) / (1.0 / p2.screenZ - 1.0 / p1.screenZ);
-          LRTheta := 1.0 - Theta;
+          LTheta := (1.0 / LTpos - 1.0 / LP1.screenZ) / (1.0 / LP2.screenZ - 1.0 / LP1.screenZ);
+          LRTheta := 1.0 - LTheta;
 
-          plane.ds_zleft[y1] :=
-            Round(LRTheta * p1.worldZ + Theta * p2.worldZ);
+          LPlane.ds_zleft[LY1] :=
+            Round(LRTheta * LP1.worldZ + LTheta * LP2.worldZ);
 {$ELSE}
           // the same numbers as the 32 bit FPU (issue #40)
-          Theta := TRendererSlopesX87.Theta(LTpos, p1.screenZ, p2.screenZ);
-          LRTheta := TRendererSlopesX87.ThetaComplement(Theta);
+          LTheta := TRendererSlopesX87.Theta(LTpos, LP1.screenZ, LP2.screenZ);
+          LRTheta := TRendererSlopesX87.ThetaComplement(LTheta);
 
-          plane.ds_zleft[y1] :=
-            TRendererSlopesX87.RoundInterpolated(LRTheta, Theta, p1.worldZ, p2.worldZ);
+          LPlane.ds_zleft[LY1] :=
+            TRendererSlopesX87.RoundInterpolated(LRTheta, LTheta, LP1.worldZ, LP2.worldZ);
 {$ENDIF}
         end;
       end;
-      if x > plane.screenright[y1] then
+      if LX > LPlane.screenright[LY1] then
       begin
-        plane.screenright[y1] := x;
-        if (y1 = p1.screenY) then
+        LPlane.screenright[LY1] := LX;
+        if (LY1 = LP1.screenY) then
         begin
-          plane.ds_zright[y1] := Round(p1.worldZ);
+          LPlane.ds_zright[LY1] := Round(LP1.worldZ);
         end
-        else if (y1 = p2.screenY) then
+        else if (LY1 = LP2.screenY) then
         begin
-          plane.ds_zright[y1] := Round(p2.worldZ);
+          LPlane.ds_zright[LY1] := Round(LP2.worldZ);
         end
-        else if (p1.worldZ = p2.worldZ) then
+        else if (LP1.worldZ = LP2.worldZ) then
         begin
-          plane.ds_zright[y1] := Round(p2.worldZ);
+          LPlane.ds_zright[LY1] := Round(LP2.worldZ);
         end
-        else if (p1.screenZ = p2.screenZ) then
+        else if (LP1.screenZ = LP2.screenZ) then
         begin
-          plane.ds_zright[y1] := Round(p2.worldZ);
+          LPlane.ds_zright[LY1] := Round(LP2.worldZ);
         end
         else
         begin
 {$IFDEF CPUX86}
-          Theta := (1.0 / LTpos - 1.0 / p1.screenZ) / (1.0 / p2.screenZ - 1.0 / p1.screenZ);
-          LRTheta := 1.0 - Theta;
+          LTheta := (1.0 / LTpos - 1.0 / LP1.screenZ) / (1.0 / LP2.screenZ - 1.0 / LP1.screenZ);
+          LRTheta := 1.0 - LTheta;
 
-          plane.ds_zright[y1] :=
-            Round(LRTheta * p1.worldZ + Theta * p2.worldZ);
+          LPlane.ds_zright[LY1] :=
+            Round(LRTheta * LP1.worldZ + LTheta * LP2.worldZ);
 {$ELSE}
           // the same numbers as the 32 bit FPU (issue #40)
-          Theta := TRendererSlopesX87.Theta(LTpos, p1.screenZ, p2.screenZ);
-          LRTheta := TRendererSlopesX87.ThetaComplement(Theta);
+          LTheta := TRendererSlopesX87.Theta(LTpos, LP1.screenZ, LP2.screenZ);
+          LRTheta := TRendererSlopesX87.ThetaComplement(LTheta);
 
-          plane.ds_zright[y1] :=
-            TRendererSlopesX87.RoundInterpolated(LRTheta, Theta, p1.worldZ, p2.worldZ);
+          LPlane.ds_zright[LY1] :=
+            TRendererSlopesX87.RoundInterpolated(LRTheta, LTheta, LP1.worldZ, LP2.worldZ);
 {$ENDIF}
         end;
       end;
 
 {$IFDEF CPUX86}
-      xpos := xpos + LXfrac;
+      LXpos := LXpos + LXfrac;
       LTpos := LTpos + LTfrac;
 {$ELSE}
-      xpos := TX87Double.Add(xpos, LXfrac);
+      LXpos := TX87Double.Add(LXpos, LXfrac);
       LTpos := TX87Double.Add(LTpos, LTfrac);
 {$ENDIF}
 
-      Inc(y1);
-    until y1 >= LY2stop;
+      Inc(LY1);
+    until LY1 >= LY2stop;
   end;
 
   // JVAL: MINZ correction
-  if plane.maxy = TRendererDraw.viewheight then
-    if plane.miny < TRendererDraw.viewheight - 2 then
+  if LPlane.maxy = TRendererDraw.viewheight then
+    if LPlane.miny < TRendererDraw.viewheight - 2 then
     begin
-      plane.screenleft[TRendererDraw.viewheight - 1] := 2 * plane.screenleft[TRendererDraw.viewheight - 2] - plane.screenleft[TRendererDraw.viewheight - 3];
-      plane.screenright[TRendererDraw.viewheight - 1] := 2 * plane.screenright[TRendererDraw.viewheight - 2] - plane.screenright[TRendererDraw.viewheight - 3];
-      plane.ds_zleft[TRendererDraw.viewheight - 1] := 2 * plane.ds_zleft[TRendererDraw.viewheight - 2] - plane.ds_zleft[TRendererDraw.viewheight - 3];
-      plane.ds_zright[TRendererDraw.viewheight - 1] := 2 * plane.ds_zright[TRendererDraw.viewheight - 2] - plane.ds_zright[TRendererDraw.viewheight - 3];
+      LPlane.screenleft[TRendererDraw.viewheight - 1] := 2 * LPlane.screenleft[TRendererDraw.viewheight - 2] - LPlane.screenleft[TRendererDraw.viewheight - 3];
+      LPlane.screenright[TRendererDraw.viewheight - 1] := 2 * LPlane.screenright[TRendererDraw.viewheight - 2] - LPlane.screenright[TRendererDraw.viewheight - 3];
+      LPlane.ds_zleft[TRendererDraw.viewheight - 1] := 2 * LPlane.ds_zleft[TRendererDraw.viewheight - 2] - LPlane.ds_zleft[TRendererDraw.viewheight - 3];
+      LPlane.ds_zright[TRendererDraw.viewheight - 1] := 2 * LPlane.ds_zright[TRendererDraw.viewheight - 2] - LPlane.ds_zright[TRendererDraw.viewheight - 3];
     end;
 
-  if plane.miny = 0 then
-    if plane.maxy > 1 then
+  if LPlane.miny = 0 then
+    if LPlane.maxy > 1 then
     begin
-      plane.screenleft[0] := 2 * plane.screenleft[1] - plane.screenleft[2];
-      plane.screenright[0] := 2 * plane.screenright[1] - plane.screenright[2];
-      plane.ds_zleft[0] := 2 * plane.ds_zleft[1] - plane.ds_zleft[2];
-      plane.ds_zright[0] := 2 * plane.ds_zright[1] - plane.ds_zright[2];
+      LPlane.screenleft[0] := 2 * LPlane.screenleft[1] - LPlane.screenleft[2];
+      LPlane.screenright[0] := 2 * LPlane.screenright[1] - LPlane.screenright[2];
+      LPlane.ds_zleft[0] := 2 * LPlane.ds_zleft[1] - LPlane.ds_zleft[2];
+      LPlane.ds_zright[0] := 2 * LPlane.ds_zright[1] - LPlane.ds_zright[2];
     end;
 
   SetLength(LSolutionI[0], 0);
   SetLength(LSolutionI, 0);
 
-  result := plane;
+  result := LPlane;
 end;
 
 //==============================================================================
