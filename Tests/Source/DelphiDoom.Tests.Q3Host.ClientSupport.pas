@@ -171,7 +171,7 @@ end;
 
 procedure TQ3FakeSound.StartSound(AOrigin: PQ3HostVec3; AEntityNumber, AEntityChannel, ASfx: Integer);
 begin
-  if AOrigin = nil then
+  if not Assigned(AOrigin) then
     FCalls.Add(Format('start follow %d %d %d', [AEntityNumber, AEntityChannel, ASfx]))
   else
     FCalls.Add(Format('start %g %g %g %d %d %d', [AOrigin^[0], AOrigin^[1], AOrigin^[2], AEntityNumber,

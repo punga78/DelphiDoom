@@ -322,7 +322,7 @@ begin
   if ADefaulted or not FModels.TryGetValue(string(AName), Result) then
     Result := nil;
   // the manager gives the default model for a name it does not find: the caller sees it as defaulted
-  if (Result = nil) and ADefaulted then
+  if (not Assigned(Result)) and ADefaulted then
     Result := FModels.Values.ToArray[0];
 end;
 

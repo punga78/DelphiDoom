@@ -54,9 +54,9 @@ uses
   DelphiDoom.MathCore.FixedMath, DelphiDoom.MathCore.SoftExtended, DelphiDoom.Tests.MathCore.Fingerprint;
 
 {$IFDEF CPUX86}
-function OldFixedMul64(const A, B: Int64): Int64;
+function OldFixedMul64(const AA, AB: Int64): Int64;
 begin
-  Result := Round(A / 65536 * B);
+  Result := Round(AA / 65536 * AB);
 end;
 {$ENDIF}
 

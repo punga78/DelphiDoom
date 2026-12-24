@@ -178,9 +178,9 @@ begin
   Current.Think(ANode);
 end;
 
-procedure MobjThink(m: Pmobj_t);
+procedure MobjThink(AM: Pmobj_t);
 begin
-  Current.Think(PTestNode(m));
+  Current.Think(PTestNode(AM));
 end;
 
 procedure LogCleared;
@@ -189,24 +189,24 @@ begin
 end;
 
 // with the last node of the list: it shows that the node is not linked yet
-procedure LogMobjAdded(m: Pmobj_t);
+procedure LogMobjAdded(AM: Pmobj_t);
 begin
-  Current.Write(Format('A%d@%d ', [PTestNode(m).Id, Current.LastId]));
+  Current.Write(Format('A%d@%d ', [PTestNode(AM).Id, Current.LastId]));
 end;
 
 // with the state of the node: it shows that it is not marked yet
-procedure LogMobjRemoved(m: Pmobj_t);
+procedure LogMobjRemoved(AM: Pmobj_t);
 begin
-  Current.Write(Format('R%d:%d ', [PTestNode(m).Id, Ord(Current.IsRemoved(PTestNode(m)))]));
+  Current.Write(Format('R%d:%d ', [PTestNode(AM).Id, Ord(Current.IsRemoved(PTestNode(AM)))]));
 end;
 
 // The links are spoiled as a freed block would be: a list that reads them afterwards breaks
-procedure LogReleased(ptr: pointer);
+procedure LogReleased(APtr: pointer);
 begin
-  Current.Write(Format('F%d ', [PTestNode(ptr).Id]));
-  PTestNode(ptr).Released := True;
-  PTestNode(ptr).Mobj.thinker.prev := nil;
-  PTestNode(ptr).Mobj.thinker.next := nil;
+  Current.Write(Format('F%d ', [PTestNode(APtr).Id]));
+  PTestNode(APtr).Released := True;
+  PTestNode(APtr).Mobj.thinker.prev := nil;
+  PTestNode(APtr).Mobj.thinker.next := nil;
 end;
 
 // What the engine gives to the new list: the same checks that the old code had inside
@@ -233,7 +233,7 @@ begin
   Inc(FilterCalls);
   Result := False;
   if @ANode.Think = @P_MobjThinker then
-    if (Pmobj_t(ANode).player <> nil) or (Pmobj_t(ANode).flags3_ex and MF3_EX_NOTIMEFREEZE <> 0) then
+    if (Assigned(Pmobj_t(ANode).player)) or (Pmobj_t(ANode).flags3_ex and MF3_EX_NOTIMEFREEZE <> 0) then
       Result := True;
 end;
 
@@ -645,7 +645,7 @@ begin
   LList := TThinkerList.Create(@LHead, NewHooks);
   try
     Assert.IsTrue(LList.Head = @LHead, 'head');
-    Assert.IsTrue(LHead.Next = nil, 'the links are not touched before Clear');
+    Assert.IsTrue(not Assigned(LHead.Next), 'the links are not touched before Clear');
   finally
     LList.Free;
   end;

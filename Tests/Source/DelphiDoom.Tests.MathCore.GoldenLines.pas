@@ -66,9 +66,9 @@ begin
   Result := ((ABits and $7F800000) = $7F800000) and ((ABits and $007FFFFF) <> 0);
 end;
 
-function UlpDistance(const A, B: Cardinal): Int64;
+function UlpDistance(const AA, AB: Cardinal): Int64;
 begin
-  Result := System.Abs(OrderedBits(A) - OrderedBits(B));
+  Result := System.Abs(OrderedBits(AA) - OrderedBits(AB));
 end;
 
 { TGoldenLineReader }

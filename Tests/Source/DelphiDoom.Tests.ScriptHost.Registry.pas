@@ -91,25 +91,25 @@ var
   // the OnUses of the compiler is a plain function: it reaches the registry of the running test
   GRegistry: IScriptFunctionRegistry = nil;
 
-function TestOnUses(Sender: TPSPascalCompiler; const Name: TbtString): Boolean;
+function TestOnUses(ASender: TPSPascalCompiler; const AName: TbtString): Boolean;
 var
   LName: string;
 begin
-  if string(Name) = 'SYSTEM' then
+  if string(AName) = 'SYSTEM' then
   begin
     // the compiler always asks for SYSTEM first: its functions are the ones of the registry, if any
-    GRegistry.RegisterCompiler('SYSTEM', Sender);
+    GRegistry.RegisterCompiler('SYSTEM', ASender);
     Exit(True);
   end;
-  if string(Name) = 'ALL' then
+  if string(AName) = 'ALL' then
   begin
     for LName in GRegistry.CompilerUnitNames do
-      GRegistry.RegisterCompiler(LName, Sender);
+      GRegistry.RegisterCompiler(LName, ASender);
     Exit(True);
   end;
-  Result := GRegistry.RegisterCompiler(string(Name), Sender);
+  Result := GRegistry.RegisterCompiler(string(AName), ASender);
   if not Result then
-    Sender.MakeError('', ecUnknownIdentifier, '');
+    ASender.MakeError('', ecUnknownIdentifier, '');
 end;
 
 function TTestScriptHostRegistry.Joined(const ANames: TArray<string>): string;

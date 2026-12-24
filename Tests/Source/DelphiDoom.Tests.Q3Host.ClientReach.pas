@@ -84,21 +84,21 @@ begin
   Result := 'maps/' + AnsiString(LNames[0]);
 end;
 
-function StopOf(const E: Exception; const ACount: Integer; const AStage: string): string;
+function StopOf(const AE: Exception; const ACount: Integer; const AStage: string): string;
 var
   LMessage: string;
   LStart: Integer;
 begin
-  if E is EQ3UnhandledSyscallException then
+  if AE is EQ3UnhandledSyscallException then
   begin
-    LMessage := E.Message;
+    LMessage := AE.Message;
     LStart := Pos('System trap ', LMessage) + Length('System trap ');
     Exit(Format('served=%d stop=%s in %s', [ACount - 1, Copy(LMessage, LStart, Pos(' (', LMessage) - LStart),
       AStage]));
   end;
-  if E is EQ3ModuleErrorException then
-    Exit(Format('served=%d error=%s in %s', [ACount, Trim(E.Message), AStage]));
-  Result := Format('served=%d exception=%s: %s in %s', [ACount, E.ClassName, Trim(E.Message), AStage]);
+  if AE is EQ3ModuleErrorException then
+    Exit(Format('served=%d error=%s in %s', [ACount, Trim(AE.Message), AStage]));
+  Result := Format('served=%d exception=%s: %s in %s', [ACount, AE.ClassName, Trim(AE.Message), AStage]);
 end;
 
 // one run of the three modules on the same console, clipmap and files, as the engine has them

@@ -88,40 +88,40 @@ begin
 end;
 
 // the same values as SaveGolden.dpr
-procedure FillPattern(var P: TGreedPlayerRecord);
+procedure FillPattern(var AP: TGreedPlayerRecord);
 var
-  I: Integer;
+  LI: Integer;
 begin
-  FillChar(P, SizeOf(P), 0);
-  P.X := 1; P.Y := 2; P.Z := 3; P.MapSpot := 4; P.Angle := 5; P.Height := 6; P.CurrentWeapon := 7;
-  P.Shield := 8; P.Angst := 9; P.MaxShield := 10; P.MaxAngst := 11; P.Map := 12; P.Mission := 13;
-  P.CharType := 14; P.LevelScore := 15; P.Difficulty := 16;
-  for I := 0 to 4 do
-    P.Weapons[I] := 100 + I;
-  for I := 0 to 2 do
-    P.Ammo[I] := 200 + I;
-  P.BodyCount := 17; P.TimeCount := 18; P.Score := 19;
-  for I := 0 to 4095 do
+  FillChar(AP, SizeOf(AP), 0);
+  AP.X := 1; AP.Y := 2; AP.Z := 3; AP.MapSpot := 4; AP.Angle := 5; AP.Height := 6; AP.CurrentWeapon := 7;
+  AP.Shield := 8; AP.Angst := 9; AP.MaxShield := 10; AP.MaxAngst := 11; AP.Map := 12; AP.Mission := 13;
+  AP.CharType := 14; AP.LevelScore := 15; AP.Difficulty := 16;
+  for LI := 0 to 4 do
+    AP.Weapons[LI] := 100 + LI;
+  for LI := 0 to 2 do
+    AP.Ammo[LI] := 200 + LI;
+  AP.BodyCount := 17; AP.TimeCount := 18; AP.Score := 19;
+  for LI := 0 to 4095 do
   begin
-    P.NorthMap[I] := I and 255;
-    P.WestMap[I] := (I + 1) and 255;
-    P.NorthWall[I] := (I + 2) and 255;
-    P.WestWall[I] := (I + 3) and 255;
-    P.SaveSprites[I] := (I + 4) and 255;
+    AP.NorthMap[LI] := LI and 255;
+    AP.WestMap[LI] := (LI + 1) and 255;
+    AP.NorthWall[LI] := (LI + 2) and 255;
+    AP.WestWall[LI] := (LI + 3) and 255;
+    AP.SaveSprites[LI] := (LI + 4) and 255;
   end;
-  P.ScrollMin := 20; P.ScrollMax := 21;
-  for I := 0 to 1 do
-    P.Primaries[I] := 300 + I;
-  for I := 0 to 6 do
-    P.Secondaries[I] := 400 + I;
-  for I := 0 to GREED_MAX_PLAYERS - 1 do
-    P.Frags[I] := 500 + I;
-  P.RunMod := 22; P.WalkMod := 23;
-  for I := 0 to GREED_MAX_INVENTORY - 1 do
-    P.Inventory[I] := 600 + I;
-  P.Status := 24; P.HoloPic := 25; P.HoloScale := 26; P.JumpMod := 27;
-  for I := 0 to 255 do
-    P.Events[I] := (I * 7) and 255;
+  AP.ScrollMin := 20; AP.ScrollMax := 21;
+  for LI := 0 to 1 do
+    AP.Primaries[LI] := 300 + LI;
+  for LI := 0 to 6 do
+    AP.Secondaries[LI] := 400 + LI;
+  for LI := 0 to GREED_MAX_PLAYERS - 1 do
+    AP.Frags[LI] := 500 + LI;
+  AP.RunMod := 22; AP.WalkMod := 23;
+  for LI := 0 to GREED_MAX_INVENTORY - 1 do
+    AP.Inventory[LI] := 600 + LI;
+  AP.Status := 24; AP.HoloPic := 25; AP.HoloScale := 26; AP.JumpMod := 27;
+  for LI := 0 to 255 do
+    AP.Events[LI] := (LI * 7) and 255;
 end;
 
 { TFakeSaveFiles }

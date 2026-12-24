@@ -52,9 +52,9 @@ const
   SLoadFailed = 'load';
   SRunFailed = 'run';
 
-function OnUsesOnlySystem(Sender: TPSPascalCompiler; const Name: TbtString): Boolean;
+function OnUsesOnlySystem(ASender: TPSPascalCompiler; const AName: TbtString): Boolean;
 begin
-  Result := string(Name) = 'SYSTEM';
+  Result := string(AName) = 'SYSTEM';
 end;
 
 { TTestInterpreter }

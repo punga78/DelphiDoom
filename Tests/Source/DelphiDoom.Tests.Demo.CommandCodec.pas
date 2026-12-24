@@ -84,221 +84,221 @@ var
 // G_WriteDemoTiccmd (what is between the end marker test and the end), per game
 // ---------------------------------------------------------------------------
 
-procedure OldDoom_Read(var cmd: TOldCmd);
+procedure OldDoom_Read(var ACmd: TOldCmd);
 begin
-  cmd.forwardmove := shortint(demo_p[0]);
+  ACmd.forwardmove := shortint(demo_p[0]);
   demo_p := @demo_p[1];
 
-  cmd.sidemove := shortint(demo_p[0]);
+  ACmd.sidemove := shortint(demo_p[0]);
   demo_p := @demo_p[1];
 
   if olddemo then
   begin
-    cmd.angleturn := shortint(demo_p[0]) * 256;
+    ACmd.angleturn := shortint(demo_p[0]) * 256;
     demo_p := @demo_p[1];
   end
   else
   begin
-    cmd.angleturn := PSmallInt(demo_p)^;
+    ACmd.angleturn := PSmallInt(demo_p)^;
     demo_p := @demo_p[2];
   end;
 
-  cmd.buttons := demo_p[0] and not BT_SPECIAL;
+  ACmd.buttons := demo_p[0] and not BT_SPECIAL;
   demo_p := @demo_p[1];
 
   if olddemo then
   begin
-    cmd.lookupdown := 0;
-    cmd.lookupdown16 := 0; // JVAL Smooth Look Up/Down
-    cmd.lookleftright := 0;
-    cmd.jump_crouch := 0; // JVAL: 20211101 - Crouch
+    ACmd.lookupdown := 0;
+    ACmd.lookupdown16 := 0; // JVAL Smooth Look Up/Down
+    ACmd.lookleftright := 0;
+    ACmd.jump_crouch := 0; // JVAL: 20211101 - Crouch
   end
   else
   begin
-    cmd.lookupdown := demo_p[0];
+    ACmd.lookupdown := demo_p[0];
     demo_p := @demo_p[1];
 
     // JVAL Smooth Look Up/Down
     if demoversion >= VERSION203 then
     begin
-      cmd.lookupdown16 := PWord(demo_p)^;
+      ACmd.lookupdown16 := PWord(demo_p)^;
       demo_p := @demo_p[2];
     end
     else
-      cmd.lookupdown16 := 256 * cmd.lookupdown;
+      ACmd.lookupdown16 := 256 * ACmd.lookupdown;
 
-    cmd.lookleftright := demo_p[0];
+    ACmd.lookleftright := demo_p[0];
     demo_p := @demo_p[1];
-    cmd.jump_crouch := demo_p[0];
+    ACmd.jump_crouch := demo_p[0];
     demo_p := @demo_p[1];
   end;
 end;
 
-procedure OldHeretic_Read(var cmd: TOldCmd);
+procedure OldHeretic_Read(var ACmd: TOldCmd);
 begin
-  cmd.forwardmove := shortint(demo_p[0]);
+  ACmd.forwardmove := shortint(demo_p[0]);
   demo_p := @demo_p[1];
 
-  cmd.sidemove := shortint(demo_p[0]);
+  ACmd.sidemove := shortint(demo_p[0]);
   demo_p := @demo_p[1];
 
-  cmd.angleturn := PSmallInt(demo_p)^;
+  ACmd.angleturn := PSmallInt(demo_p)^;
   demo_p := @demo_p[2];
 
-  cmd.buttons := demo_p[0] and not BT_SPECIAL;
+  ACmd.buttons := demo_p[0] and not BT_SPECIAL;
   demo_p := @demo_p[1];
 
-  cmd.lookfly := demo_p[0];
+  ACmd.lookfly := demo_p[0];
   demo_p := @demo_p[1];
 
-  cmd.arti := demo_p[0];
+  ACmd.arti := demo_p[0];
   demo_p := @demo_p[1];
 
-  cmd.lookleftright := demo_p[0];
+  ACmd.lookleftright := demo_p[0];
   demo_p := @demo_p[1];
 
-  cmd.jump_crouch := demo_p[0];
+  ACmd.jump_crouch := demo_p[0];
   demo_p := @demo_p[1];
 
   if demoversion < VERSION203 then
   begin
-    cmd.lookupdown16 := (cmd.lookfly and 15) * 256; // JVAL Smooth Look Up/Down
+    ACmd.lookupdown16 := (ACmd.lookfly and 15) * 256; // JVAL Smooth Look Up/Down
   end
   else
   begin
-    cmd.lookupdown16 := PWord(demo_p)^;
+    ACmd.lookupdown16 := PWord(demo_p)^;
     demo_p := @demo_p[2];
   end;
-  cmd.lookupdown := cmd.lookupdown16 div 256; // JVAL unused :)
+  ACmd.lookupdown := ACmd.lookupdown16 div 256; // JVAL unused :)
 end;
 
-procedure OldStrife_Read(var cmd: TOldCmd);
+procedure OldStrife_Read(var ACmd: TOldCmd);
 begin
-  cmd.forwardmove := shortint(demo_p[0]);
+  ACmd.forwardmove := shortint(demo_p[0]);
   demo_p := @demo_p[1];
 
-  cmd.sidemove := shortint(demo_p[0]);
+  ACmd.sidemove := shortint(demo_p[0]);
   demo_p := @demo_p[1];
 
-  cmd.angleturn := PSmallInt(demo_p)^;
+  ACmd.angleturn := PSmallInt(demo_p)^;
   demo_p := @demo_p[2];
 
-  cmd.buttons := demo_p[0] and not BT_SPECIAL;
+  ACmd.buttons := demo_p[0] and not BT_SPECIAL;
   demo_p := @demo_p[1];
 
-  cmd.buttons2 := demo_p[0] and not BT_SPECIAL;
+  ACmd.buttons2 := demo_p[0] and not BT_SPECIAL;
   demo_p := @demo_p[1];
 
-  cmd.inventory := PInteger(demo_p)^;
+  ACmd.inventory := PInteger(demo_p)^;
   demo_p := @demo_p[4];
 
-  cmd.lookupdown := demo_p[0];
+  ACmd.lookupdown := demo_p[0];
   demo_p := @demo_p[1];
-  cmd.lookleftright := demo_p[0];
+  ACmd.lookleftright := demo_p[0];
   demo_p := @demo_p[1];
-  cmd.jump_crouch := demo_p[0];
+  ACmd.jump_crouch := demo_p[0];
   demo_p := @demo_p[1];
 
   // JVAL Smooth Look Up/Down
   if demoversion >= VERSION203 then
   begin
-    cmd.lookupdown16 := PWord(demo_p)^;
+    ACmd.lookupdown16 := PWord(demo_p)^;
     demo_p := @demo_p[2];
   end
   else
-    cmd.lookupdown16 := 256 * cmd.lookupdown;
+    ACmd.lookupdown16 := 256 * ACmd.lookupdown;
 end;
 
-procedure OldDoom_Write(const cmd: TOldCmd);
+procedure OldDoom_Write(const ACmd: TOldCmd);
 begin
-  demo_p[0] := Ord(cmd.forwardmove);
+  demo_p[0] := Ord(ACmd.forwardmove);
   demo_p := @demo_p[1];
 
-  demo_p[0] := Ord(cmd.sidemove);
+  demo_p[0] := Ord(ACmd.sidemove);
   demo_p := @demo_p[1];
 
-  PSmallInt(demo_p)^ := cmd.angleturn;
+  PSmallInt(demo_p)^ := ACmd.angleturn;
   demo_p := @demo_p[2];
 
-  demo_p[0] := cmd.buttons and not BT_SPECIAL;
+  demo_p[0] := ACmd.buttons and not BT_SPECIAL;
   demo_p := @demo_p[1];
 
-  demo_p[0] := cmd.lookupdown;
+  demo_p[0] := ACmd.lookupdown;
   demo_p := @demo_p[1];
 
   // JVAL Smooth Look Up/Down
-  PWord(demo_p)^ := cmd.lookupdown16;
+  PWord(demo_p)^ := ACmd.lookupdown16;
   demo_p := @demo_p[2];
 
-  demo_p[0] := cmd.lookleftright;
+  demo_p[0] := ACmd.lookleftright;
   demo_p := @demo_p[1];
 
-  demo_p[0] := cmd.jump_crouch;
+  demo_p[0] := ACmd.jump_crouch;
   demo_p := @demo_p[1];
 end;
 
-procedure OldHeretic_Write(const cmd: TOldCmd);
+procedure OldHeretic_Write(const ACmd: TOldCmd);
 begin
-  demo_p[0] := Ord(cmd.forwardmove);
+  demo_p[0] := Ord(ACmd.forwardmove);
   demo_p := @demo_p[1];
 
-  demo_p[0] := Ord(cmd.sidemove);
+  demo_p[0] := Ord(ACmd.sidemove);
   demo_p := @demo_p[1];
 
-  PSmallInt(demo_p)^ := cmd.angleturn;
+  PSmallInt(demo_p)^ := ACmd.angleturn;
   demo_p := @demo_p[2];
 
-  demo_p[0] := cmd.buttons and not BT_SPECIAL;
+  demo_p[0] := ACmd.buttons and not BT_SPECIAL;
   demo_p := @demo_p[1];
 
-  demo_p[0] := cmd.lookfly;
+  demo_p[0] := ACmd.lookfly;
   demo_p := @demo_p[1];
 
-  demo_p[0] := cmd.arti;
+  demo_p[0] := ACmd.arti;
   demo_p := @demo_p[1];
 
-  demo_p[0] := cmd.lookleftright;
+  demo_p[0] := ACmd.lookleftright;
   demo_p := @demo_p[1];
 
-  demo_p[0] := cmd.jump_crouch;
+  demo_p[0] := ACmd.jump_crouch;
   demo_p := @demo_p[1];
 
   // JVAL Smooth Look Up/Down
-  PWord(demo_p)^ := cmd.lookupdown16;
+  PWord(demo_p)^ := ACmd.lookupdown16;
   demo_p := @demo_p[2];
 end;
 
-procedure OldStrife_Write(const cmd: TOldCmd);
+procedure OldStrife_Write(const ACmd: TOldCmd);
 begin
-  demo_p[0] := Ord(cmd.forwardmove);
+  demo_p[0] := Ord(ACmd.forwardmove);
   demo_p := @demo_p[1];
 
-  demo_p[0] := Ord(cmd.sidemove);
+  demo_p[0] := Ord(ACmd.sidemove);
   demo_p := @demo_p[1];
 
-  PSmallInt(demo_p)^ := cmd.angleturn;
+  PSmallInt(demo_p)^ := ACmd.angleturn;
   demo_p := @demo_p[2];
 
-  demo_p[0] := cmd.buttons and not BT_SPECIAL;
+  demo_p[0] := ACmd.buttons and not BT_SPECIAL;
   demo_p := @demo_p[1];
 
-  demo_p[0] := cmd.buttons2;
+  demo_p[0] := ACmd.buttons2;
   demo_p := @demo_p[1];
 
-  PInteger(demo_p)^ := cmd.inventory;
+  PInteger(demo_p)^ := ACmd.inventory;
   demo_p := @demo_p[4];
 
-  demo_p[0] := cmd.lookupdown;
+  demo_p[0] := ACmd.lookupdown;
   demo_p := @demo_p[1];
 
-  demo_p[0] := cmd.lookleftright;
+  demo_p[0] := ACmd.lookleftright;
   demo_p := @demo_p[1];
 
-  demo_p[0] := cmd.jump_crouch;
+  demo_p[0] := ACmd.jump_crouch;
   demo_p := @demo_p[1];
 
   // JVAL Smooth Look Up/Down
-  PWord(demo_p)^ := cmd.lookupdown16;
+  PWord(demo_p)^ := ACmd.lookupdown16;
   demo_p := @demo_p[2];
 end;
 

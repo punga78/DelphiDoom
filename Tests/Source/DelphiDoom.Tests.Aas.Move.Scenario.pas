@@ -305,21 +305,21 @@ end;
 
 procedure TAasMoveScenario.WorldFunctions(const ASampler: IAasSampler);
 var
-  LIndex, LArea, LResult, N: Integer;
+  LIndex, LArea, LResult, LN: Integer;
   LOrg, LMins, LMaxs, LRunStart: TVec3;
   LReach: TAasReachability;
 begin
-  N := Length(FFile.Areas);
+  LN := Length(FFile.Areas);
   for LIndex := 0 to 39 do
   begin
-    LArea := 1 + Integer(Rnd mod Cardinal(N - 1));
+    LArea := 1 + Integer(Rnd mod Cardinal(LN - 1));
     LOrg := FFile.Areas[LArea].Center;
     FOutput.Add(Format('WO %d %d %d %d %d', [LIndex, LArea, Ord(FMovement.Swimming(LOrg)),
       Ord(FMovement.OnGround(LOrg, PRESENCE_NORMAL, -1)), Ord(FMovement.AgainstLadder(LOrg))]));
   end;
   for LIndex := 0 to 9 do
   begin
-    LArea := 1 + Integer(Rnd mod Cardinal(N - 1));
+    LArea := 1 + Integer(Rnd mod Cardinal(LN - 1));
     LOrg := FFile.Areas[LArea].Center;
     LMins[0] := -15;
     LMins[1] := -15;
@@ -351,17 +351,17 @@ const
     SE_HITGROUND or SE_HITGROUNDDAMAGE or SE_LEAVEGROUND);
   CMDZ: array[0..3] of Single = (0, 224, -400, 10);
 var
-  LIndex, LArea, LB, LPresence, LCmdFrames, LMaxFrames, LStopEvent, LStopArea, LCode, N: Integer;
+  LIndex, LArea, LB, LPresence, LCmdFrames, LMaxFrames, LStopEvent, LStopArea, LCode, LN: Integer;
   LOnGround: Boolean;
   LOrg, LVel, LCmd, LMins, LMaxs, LC: TVec3;
   LFrameTime: Single;
   LMove: TAasClientMove;
   LTraceTb: TAasTrace;
 begin
-  N := Length(FFile.Areas);
+  LN := Length(FFile.Areas);
   for LIndex := 0 to 119 do
   begin
-    LArea := 1 + Integer(Rnd mod Cardinal(N - 1));
+    LArea := 1 + Integer(Rnd mod Cardinal(LN - 1));
     LOrg := FFile.Areas[LArea].Center;
     LVel[0] := RF(40);
     LVel[1] := RF(40);
@@ -378,7 +378,7 @@ begin
       LFrameTime := 0.0500000007450580596923828125;
     end;
     LStopEvent := EVENTS[Rnd mod 8];
-    LStopArea := 1 + Integer(Rnd mod Cardinal(N - 1));
+    LStopArea := 1 + Integer(Rnd mod Cardinal(LN - 1));
     LOnGround := (Rnd and 1) <> 0;
     if (Rnd and 1) <> 0 then
       LPresence := PRESENCE_NORMAL
@@ -391,8 +391,8 @@ begin
   end;
   for LIndex := 0 to 11 do
   begin
-    LArea := 1 + Integer(Rnd mod Cardinal(N - 1));
-    LB := 1 + Integer(Rnd mod Cardinal(N - 1));
+    LArea := 1 + Integer(Rnd mod Cardinal(LN - 1));
+    LB := 1 + Integer(Rnd mod Cardinal(LN - 1));
     LOrg := FFile.Areas[LArea].Center;
     LC := FFile.Areas[LB].Center;
     LMins[0] := LC[0] - 20;
@@ -413,7 +413,7 @@ begin
   end;
   for LIndex := 0 to 149 do
   begin
-    LArea := 1 + Integer(Rnd mod Cardinal(N - 1));
+    LArea := 1 + Integer(Rnd mod Cardinal(LN - 1));
     LOrg := FFile.Areas[LArea].Center;
     LOrg[0] := LOrg[0] + RF(8);
     LOrg[1] := LOrg[1] + RF(8);

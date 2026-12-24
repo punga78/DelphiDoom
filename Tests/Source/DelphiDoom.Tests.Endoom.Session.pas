@@ -85,7 +85,7 @@ end;
 
 procedure TOldEndoomTimer.E_Ticker;
 var
-  blink: boolean;
+  LBlink: boolean;
 begin
   if e_ticks > 0 then
   begin
@@ -95,8 +95,8 @@ begin
     inc(e_tick);
     if e_tick >= TICRATE then
       e_tick := 0;
-    blink := e_tick > TICRATE div 2;
-    if blink <> e_blink then
+    LBlink := e_tick > TICRATE div 2;
+    if LBlink <> e_blink then
     begin
       e_blink := not e_blink;
       e_needsupdate := true;

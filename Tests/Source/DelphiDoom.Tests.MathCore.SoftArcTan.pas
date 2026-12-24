@@ -63,16 +63,16 @@ begin
 end;
 
 // |A - B| / |B| in units of 2^-64
-function Distance(const A, B: TSoftExtended): Double;
+function Distance(const AA, AB: TSoftExtended): Double;
 var
   LDifference: TSoftExtended;
 begin
-  LDifference := A - B;
+  LDifference := AA - AB;
   if LDifference.IsZero then
     Exit(0);
   if LDifference.IsNegative then
     LDifference := -LDifference;
-  Result := (LDifference / TSoftExtended.FromDouble(Abs(B.ToDouble)) * TSoftExtended.FromMantissa(1, 64)).ToDouble;
+  Result := (LDifference / TSoftExtended.FromDouble(Abs(AB.ToDouble)) * TSoftExtended.FromMantissa(1, 64)).ToDouble;
 end;
 {$ENDIF}
 

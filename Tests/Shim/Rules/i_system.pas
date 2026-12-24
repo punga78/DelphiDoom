@@ -14,21 +14,21 @@ interface
 uses
   SysUtils;
 
-procedure I_Error(const error: string; const Args: array of const); overload;
+procedure I_Error(const AError: string; const AArgs: array of const); overload;
 
-procedure I_Error(const error: string); overload;
+procedure I_Error(const AError: string); overload;
 
-procedure I_DevError(const error: string; const Args: array of const); overload;
+procedure I_DevError(const AError: string; const AArgs: array of const); overload;
 
-procedure I_DevError(const error: string); overload;
+procedure I_DevError(const AError: string); overload;
 
-procedure I_Warning(const error: string; const Args: array of const); overload;
+procedure I_Warning(const AError: string; const AArgs: array of const); overload;
 
-procedure I_Warning(const error: string); overload;
+procedure I_Warning(const AError: string); overload;
 
-procedure I_DevWarning(const error: string; const Args: array of const); overload;
+procedure I_DevWarning(const AError: string; const AArgs: array of const); overload;
 
-procedure I_DevWarning(const error: string); overload;
+procedure I_DevWarning(const AError: string); overload;
 
 implementation
 
@@ -38,44 +38,44 @@ const
   SIWarning = 'I_Warning ';
   SIDevWarning = 'I_DevWarning ';
 
-procedure I_Error(const error: string; const Args: array of const);
+procedure I_Error(const AError: string; const AArgs: array of const);
 begin
-  raise Exception.CreateFmt(SIError + error, Args);
+  raise Exception.CreateFmt(SIError + AError, AArgs);
 end;
 
-procedure I_Error(const error: string);
+procedure I_Error(const AError: string);
 begin
-  raise Exception.Create(SIError + error);
+  raise Exception.Create(SIError + AError);
 end;
 
-procedure I_DevError(const error: string; const Args: array of const);
+procedure I_DevError(const AError: string; const AArgs: array of const);
 begin
-  raise Exception.CreateFmt(SIDevError + error, Args);
+  raise Exception.CreateFmt(SIDevError + AError, AArgs);
 end;
 
-procedure I_DevError(const error: string);
+procedure I_DevError(const AError: string);
 begin
-  raise Exception.Create(SIDevError + error);
+  raise Exception.Create(SIDevError + AError);
 end;
 
-procedure I_Warning(const error: string; const Args: array of const);
+procedure I_Warning(const AError: string; const AArgs: array of const);
 begin
-  raise Exception.CreateFmt(SIWarning + error, Args);
+  raise Exception.CreateFmt(SIWarning + AError, AArgs);
 end;
 
-procedure I_Warning(const error: string);
+procedure I_Warning(const AError: string);
 begin
-  raise Exception.Create(SIWarning + error);
+  raise Exception.Create(SIWarning + AError);
 end;
 
-procedure I_DevWarning(const error: string; const Args: array of const);
+procedure I_DevWarning(const AError: string; const AArgs: array of const);
 begin
-  raise Exception.CreateFmt(SIDevWarning + error, Args);
+  raise Exception.CreateFmt(SIDevWarning + AError, AArgs);
 end;
 
-procedure I_DevWarning(const error: string);
+procedure I_DevWarning(const AError: string);
 begin
-  raise Exception.Create(SIDevWarning + error);
+  raise Exception.Create(SIDevWarning + AError);
 end;
 
 end.

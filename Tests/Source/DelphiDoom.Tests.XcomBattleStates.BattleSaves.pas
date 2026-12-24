@@ -209,7 +209,7 @@ begin
     Exit;
   FBench.SavedGame.BattleGame := nil;
   PassTurnScreen;
-  Assert.IsTrue(FBench.SavedGame.BattleGame <> nil, 'the saved game must hold the battle before it is written');
+  Assert.IsTrue(Assigned(FBench.SavedGame.BattleGame), 'the saved game must hold the battle before it is written');
 end;
 
 procedure TTestXcomBattleSaves.ConLAutosalvataggioSpentoNonDovrebbeSalvare;
@@ -255,7 +255,7 @@ begin
   FBench.SavedGame.BattleGame := nil;
   PressKey(KEY_F5);
   Assert.AreEqual(1, Asked('SaveGame:quick'));
-  Assert.IsTrue(FBench.SavedGame.BattleGame <> nil);
+  Assert.IsTrue(Assigned(FBench.SavedGame.BattleGame));
 end;
 
 procedure TTestXcomBattleSaves.IlTastoDelCaricamentoRapidoDovrebbeChiedereIlCaricamento;

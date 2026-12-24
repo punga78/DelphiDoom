@@ -204,7 +204,7 @@ var
 begin
   LText := TStringList.Create;
   try
-    if AGrid = nil then
+    if not Assigned(AGrid) then
       LText.Add('case ' + AName + ' null')
     else
     begin

@@ -85,61 +85,61 @@ end;
 
 procedure OldStartFog;
 var
-  FogColor: array[0..3] of TGLfloat;
+  LFogColor: array[0..3] of TGLfloat;
 begin
   if TGlDefsState.use_fog then
     if TGameSession.Players[TGameSession.displayplayer].fixedcolormap = 0 then
     begin
 {$IFDEF DOOM_OR_STRIFE}
-      if TRendererColormapsState.customcolormap <> nil then
+      if Assigned(TRendererColormapsState.customcolormap) then
       begin
         glFogf(GL_FOG_DENSITY, TRendererColormapsState.customcolormap.fog_density * TGlDefsState.fog_density / 1000.0);
 
-        FogColor[0] := TRendererColormapsState.customcolormap.fog_r;
-        FogColor[1] := TRendererColormapsState.customcolormap.fog_g;
-        FogColor[2] := TRendererColormapsState.customcolormap.fog_b;
-        FogColor[3] := 0.0;
+        LFogColor[0] := TRendererColormapsState.customcolormap.fog_r;
+        LFogColor[1] := TRendererColormapsState.customcolormap.fog_g;
+        LFogColor[2] := TRendererColormapsState.customcolormap.fog_b;
+        LFogColor[3] := 0.0;
       end
       else
       begin
         glFogf(GL_FOG_DENSITY, TGlDefsState.fog_density / 1000.0);
 
-        FogColor[0] := 0.0;
-        FogColor[1] := 0.0;
-        FogColor[2] := 0.0;
-        FogColor[3] := 0.0;
+        LFogColor[0] := 0.0;
+        LFogColor[1] := 0.0;
+        LFogColor[2] := 0.0;
+        LFogColor[3] := 0.0;
       end;
 
-      glFogfv(GL_FOG_COLOR, @FogColor);
+      glFogfv(GL_FOG_COLOR, @LFogColor);
 {$ENDIF}
 {$IFDEF HERETIC}
       glFogf(GL_FOG_DENSITY, TGlDefsState.fog_density / 1000.0);
 
-      FogColor[0] := 0.0;
-      FogColor[1] := 0.0;
-      FogColor[2] := 0.0;
-      FogColor[3] := 0.0;
+      LFogColor[0] := 0.0;
+      LFogColor[1] := 0.0;
+      LFogColor[2] := 0.0;
+      LFogColor[3] := 0.0;
 
-      glFogfv(GL_FOG_COLOR, @FogColor);
+      glFogfv(GL_FOG_COLOR, @LFogColor);
 {$ENDIF}
 {$IFDEF HEXEN}
       glFogf(GL_FOG_DENSITY, TGlDefsState.fog_density / 1000.0);
       if TRendererData.LevelUseFog then
       begin
-        FogColor[0] := 1.0;
-        FogColor[1] := 1.0;
-        FogColor[2] := 1.0;
-        FogColor[3] := 0.0;
+        LFogColor[0] := 1.0;
+        LFogColor[1] := 1.0;
+        LFogColor[2] := 1.0;
+        LFogColor[3] := 0.0;
       end
       else
       begin
-        FogColor[0] := 0.0;
-        FogColor[1] := 0.0;
-        FogColor[2] := 0.0;
-        FogColor[3] := 0.0;
+        LFogColor[0] := 0.0;
+        LFogColor[1] := 0.0;
+        LFogColor[2] := 0.0;
+        LFogColor[3] := 0.0;
       end;
 
-      glFogfv(GL_FOG_COLOR, @FogColor);
+      glFogfv(GL_FOG_COLOR, @LFogColor);
 {$ENDIF}
 
       glEnable(GL_FOG);
@@ -151,7 +151,7 @@ end;
 
 procedure OldStartWhiteFog;
 var
-  FogColor: array[0..3] of TGLfloat;
+  LFogColor: array[0..3] of TGLfloat;
 begin
   if TGlDefsState.use_white_fog then
     if TGameSession.Players[TGameSession.displayplayer].fixedcolormap = 0 then
@@ -159,29 +159,29 @@ begin
       glFogf(GL_FOG_DENSITY, TGlDefsState.white_fog_density / 1000.0);
 
 {$IFDEF DOOM_OR_STRIFE}
-      if TRendererColormapsState.customcolormap <> nil then
+      if Assigned(TRendererColormapsState.customcolormap) then
       begin
-        FogColor[0] := (TRendererColormapsState.customcolormap.fog_r + 1.0) / 2.0;
-        FogColor[1] := (TRendererColormapsState.customcolormap.fog_g + 1.0) / 2.0;
-        FogColor[2] := (TRendererColormapsState.customcolormap.fog_b + 1.0) / 2.0;
-        FogColor[3] := 0.0;
+        LFogColor[0] := (TRendererColormapsState.customcolormap.fog_r + 1.0) / 2.0;
+        LFogColor[1] := (TRendererColormapsState.customcolormap.fog_g + 1.0) / 2.0;
+        LFogColor[2] := (TRendererColormapsState.customcolormap.fog_b + 1.0) / 2.0;
+        LFogColor[3] := 0.0;
       end
       else
       begin
-        FogColor[0] := 1.0;
-        FogColor[1] := 1.0;
-        FogColor[2] := 1.0;
-        FogColor[3] := 0.0;
+        LFogColor[0] := 1.0;
+        LFogColor[1] := 1.0;
+        LFogColor[2] := 1.0;
+        LFogColor[3] := 0.0;
       end;
 {$ENDIF}
 {$IFDEF HERETIC_OR_HEXEN}
-      FogColor[0] := 1.0;
-      FogColor[1] := 1.0;
-      FogColor[2] := 1.0;
-      FogColor[3] := 0.0;
+      LFogColor[0] := 1.0;
+      LFogColor[1] := 1.0;
+      LFogColor[2] := 1.0;
+      LFogColor[3] := 0.0;
 {$ENDIF}
 
-      glFogfv(GL_FOG_COLOR, @FogColor);
+      glFogfv(GL_FOG_COLOR, @LFogColor);
       glEnable(GL_FOG);
       exit;
     end;

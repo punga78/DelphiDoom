@@ -23,83 +23,83 @@ var
   OldSpecialsLog: TProc<string>;
   /// <summary>What the recorders give back</summary>
   OldSpecialsResult: Boolean;
-function Old_Ceiling_CrushAndRaise(const tag: integer; const speed: integer; const crush: integer): boolean;
-function Old_Ceiling_CrushRaiseAndStay(const tag: integer; const speed: integer; const crush: integer): boolean;
-function Old_Ceiling_CrushStop(const tag: integer): boolean;
-function Old_Ceiling_LowerAndCrush(const tag: integer; const speed: integer; const crush: integer): boolean;
-function Old_Ceiling_LowerByValue(const tag: integer; const speed: integer; const height: integer): boolean;
-function Old_Ceiling_LowerByValueTimes8(const tag: integer; const speed: integer; const height: integer): boolean;
-function Old_Ceiling_LowerToFloor(const tag: integer; const speed: integer): boolean;
-function Old_Ceiling_LowerToHighestFloor(const tag: integer; const speed: integer): boolean;
-function Old_Ceiling_LowerToLowest(const tag: integer; const speed: integer): boolean;
-function Old_Ceiling_MoveToValueAndCrush(const tag: integer; const speed: integer; const height: integer; const crush: integer): boolean;
-function Old_Ceiling_MoveToValue(const tag: integer; const speed: integer; const height: integer; const neg: integer): boolean;
-function Old_Ceiling_MoveToValueTimes8(const tag: integer; const speed: integer; const height: integer; const neg: integer): boolean;
-function Old_Ceiling_RaiseByValue(const tag: integer; const speed: integer; const height: integer): boolean;
-function Old_Ceiling_RaiseByValueTimes8(const tag: integer; const speed: integer; const height: integer): boolean;
-function Old_Ceiling_RaiseToHighestFloor(const tag: integer; const speed: integer): boolean;
-function Old_Door_Close(const tag: integer; const speed: integer): boolean;
-function Old_Door_CloseWaitOpen(const tag: integer; const speed: integer; const delay: integer): boolean;
-function Old_Door_Open(const tag: integer; const speed: integer): boolean;
-function Old_Door_Raise(const tag: integer; const speed: integer; delay: integer): boolean;
-function Old_FloorAndCeiling_LowerByValue(const tag: integer; const speed: integer; const height: integer): boolean;
-function Old_FloorAndCeiling_LowerRaise(const tag: integer; const fspeed, cspeed: integer): boolean;
-function Old_FloorAndCeiling_RaiseByValue(const tag: integer; const speed: integer; const height: integer): boolean;
-function Old_Floor_CrushStop(const tag: integer): boolean;
-function Old_Floor_LowerByValue(const tag: integer; const speed: integer; const height: integer): boolean;
-function Old_Floor_LowerByValueTimes8(const tag: integer; const speed: integer; const height: integer): boolean;
-function Old_Floor_LowerToHighest(const tag: integer; const speed: integer; const adjust: integer): boolean;
-function Old_Floor_LowerToLowestCeiling(const tag: integer; const speed: integer): boolean;
-function Old_Floor_LowerToLowest(const tag: integer; const speed: integer): boolean;
-function Old_Floor_LowerToNearest(const tag: integer; const speed: integer): boolean;
-function Old_Floor_MoveToValue(const tag: integer; const speed: integer; const height: integer; const neg: integer): boolean;
-function Old_Floor_MoveToValueTimes8(const tag: integer; const speed: integer; const height: integer; const neg: integer): boolean;
-function Old_Floor_RaiseAndCrushDoom(const tag: integer; const speed: integer; const crush: integer): boolean;
-function Old_Floor_RaiseAndCrush(const tag: integer; const speed: integer; const crush: integer): boolean;
-function Old_Floor_RaiseByTexture(const tag: integer; const speed: integer): boolean;
-function Old_Floor_RaiseByValue(const tag: integer; const speed: integer; const height: integer): boolean;
-function Old_Floor_RaiseByValueTimes8(const tag: integer; const speed: integer; const height: integer): boolean;
-function Old_Floor_RaiseInstant(const tag: integer; const speed: integer; const height: integer): boolean;
-function Old_Floor_LowerInstant(const tag: integer; const speed: integer; const height: integer): boolean;
-function Old_Floor_RaiseToCeilingNoChange(const tag: integer; const speed: integer; const crush: integer; const gap: integer): boolean;
-function Old_Floor_RaiseToHighest(const tag: integer; const speed: integer): boolean;
-function Old_Floor_RaiseToLowestCeiling(const tag: integer; const speed: integer): boolean;
-function Old_Floor_RaiseToNearest(const tag: integer; const speed: integer): boolean;
-function Old_Floor_ToCeilingInstantNoChange(const tag: integer; const crush: integer; const gap: integer): boolean;
-function Old_Floor_Waggle(const tag: integer; const amp: integer; const freq: integer; const offset: integer; const time: integer): boolean;
-function Old_Light_ChangeToValue(const tag: integer; const value: integer): boolean;
-function Old_Light_Fade(const tag: integer; const value: integer; const tics: integer): boolean;
-function Old_Light_Flicker(const tag: integer; const upper: integer; const lower: integer): boolean;
+function Old_Ceiling_CrushAndRaise(const ATag: integer; const ASpeed: integer; const ACrush: integer): boolean;
+function Old_Ceiling_CrushRaiseAndStay(const ATag: integer; const ASpeed: integer; const ACrush: integer): boolean;
+function Old_Ceiling_CrushStop(const ATag: integer): boolean;
+function Old_Ceiling_LowerAndCrush(const ATag: integer; const ASpeed: integer; const ACrush: integer): boolean;
+function Old_Ceiling_LowerByValue(const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
+function Old_Ceiling_LowerByValueTimes8(const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
+function Old_Ceiling_LowerToFloor(const ATag: integer; const ASpeed: integer): boolean;
+function Old_Ceiling_LowerToHighestFloor(const ATag: integer; const ASpeed: integer): boolean;
+function Old_Ceiling_LowerToLowest(const ATag: integer; const ASpeed: integer): boolean;
+function Old_Ceiling_MoveToValueAndCrush(const ATag: integer; const ASpeed: integer; const AHeight: integer; const ACrush: integer): boolean;
+function Old_Ceiling_MoveToValue(const ATag: integer; const ASpeed: integer; const AHeight: integer; const ANeg: integer): boolean;
+function Old_Ceiling_MoveToValueTimes8(const ATag: integer; const ASpeed: integer; const AHeight: integer; const ANeg: integer): boolean;
+function Old_Ceiling_RaiseByValue(const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
+function Old_Ceiling_RaiseByValueTimes8(const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
+function Old_Ceiling_RaiseToHighestFloor(const ATag: integer; const ASpeed: integer): boolean;
+function Old_Door_Close(const ATag: integer; const ASpeed: integer): boolean;
+function Old_Door_CloseWaitOpen(const ATag: integer; const ASpeed: integer; const ADelay: integer): boolean;
+function Old_Door_Open(const ATag: integer; const ASpeed: integer): boolean;
+function Old_Door_Raise(const ATag: integer; const ASpeed: integer; ADelay: integer): boolean;
+function Old_FloorAndCeiling_LowerByValue(const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
+function Old_FloorAndCeiling_LowerRaise(const ATag: integer; const AFspeed, ACspeed: integer): boolean;
+function Old_FloorAndCeiling_RaiseByValue(const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
+function Old_Floor_CrushStop(const ATag: integer): boolean;
+function Old_Floor_LowerByValue(const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
+function Old_Floor_LowerByValueTimes8(const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
+function Old_Floor_LowerToHighest(const ATag: integer; const ASpeed: integer; const AAdjust: integer): boolean;
+function Old_Floor_LowerToLowestCeiling(const ATag: integer; const ASpeed: integer): boolean;
+function Old_Floor_LowerToLowest(const ATag: integer; const ASpeed: integer): boolean;
+function Old_Floor_LowerToNearest(const ATag: integer; const ASpeed: integer): boolean;
+function Old_Floor_MoveToValue(const ATag: integer; const ASpeed: integer; const AHeight: integer; const ANeg: integer): boolean;
+function Old_Floor_MoveToValueTimes8(const ATag: integer; const ASpeed: integer; const AHeight: integer; const ANeg: integer): boolean;
+function Old_Floor_RaiseAndCrushDoom(const ATag: integer; const ASpeed: integer; const ACrush: integer): boolean;
+function Old_Floor_RaiseAndCrush(const ATag: integer; const ASpeed: integer; const ACrush: integer): boolean;
+function Old_Floor_RaiseByTexture(const ATag: integer; const ASpeed: integer): boolean;
+function Old_Floor_RaiseByValue(const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
+function Old_Floor_RaiseByValueTimes8(const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
+function Old_Floor_RaiseInstant(const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
+function Old_Floor_LowerInstant(const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
+function Old_Floor_RaiseToCeilingNoChange(const ATag: integer; const ASpeed: integer; const ACrush: integer; const AGap: integer): boolean;
+function Old_Floor_RaiseToHighest(const ATag: integer; const ASpeed: integer): boolean;
+function Old_Floor_RaiseToLowestCeiling(const ATag: integer; const ASpeed: integer): boolean;
+function Old_Floor_RaiseToNearest(const ATag: integer; const ASpeed: integer): boolean;
+function Old_Floor_ToCeilingInstantNoChange(const ATag: integer; const ACrush: integer; const AGap: integer): boolean;
+function Old_Floor_Waggle(const ATag: integer; const AAmp: integer; const AFreq: integer; const AOffset: integer; const ATime: integer): boolean;
+function Old_Light_ChangeToValue(const ATag: integer; const AValue: integer): boolean;
+function Old_Light_Fade(const ATag: integer; const AValue: integer; const ATics: integer): boolean;
+function Old_Light_Flicker(const ATag: integer; const AUpper: integer; const ALower: integer): boolean;
 function Old_Light_ForceLightning: boolean;
-function Old_Light_ForceLightningTics(const tics: integer): boolean;
-function Old_Light_Glow(const tag: integer; const upper: integer; const lower: integer; const tics: integer): boolean;
-function Old_Light_LowerByValue(const tag: integer; const value: integer): boolean;
-function Old_Light_MaxNeighbor(const tag: integer): boolean;
-function Old_Light_MinNeighbor(const tag: integer): boolean;
-function Old_Light_RaiseByValue(const tag: integer; const value: integer): boolean;
-function Old_Light_Strobe(const tag: integer; const upper: integer; const lower: integer; const utics: integer; const ltics: integer): boolean;
-function Old_Light_StrobeDoom(const tag: integer; const utics: integer; const ltics: integer): boolean;
-function Old_Pillar_BuildAndCrush(const tag: integer; const speed: integer; const height: integer): boolean;
-function Old_Pillar_Build(const tag: integer; const speed: integer; const height: integer): boolean;
-function Old_Pillar_Open(const tag: integer; const speed: integer; const fdist: integer; const cdist: integer): boolean;
-function Old_Plat_DownByValue(const tag: integer; const speed: integer; const delay: integer; const height: integer): boolean;
-function Old_Plat_DownWaitUpStay(const tag: integer; const speed: integer; const delay: integer): boolean;
-function Old_Plat_DownWaitUpStayLip(const tag: integer; const speed: integer; const delay: integer; const lip: integer): boolean;
-function Old_Plat_PerpetualRaise(const tag: integer; const speed: integer; const delay: integer): boolean;
-function Old_Plat_PerpetualRaiseLip(const tag: integer; const speed: integer; const delay: integer; const lip: integer): boolean;
-function Old_Plat_UpByValue(const tag: integer; const speed: integer; const delay: integer; const height: integer): boolean;
-function Old_Plat_UpNearestWaitDownStay (const tag: integer; const speed: integer; const delay: integer): boolean;
-function Old_Plat_UpWaitDownStay(const tag: integer; const speed: integer; const delay: integer): boolean;
-function Old_Polyobj_DoorSlide(const po: integer; const speed: integer; const angle: integer; const dist: integer; const delay: integer): boolean;
-function Old_Polyobj_DoorSwing(const po: integer; const speed: integer; const angle: integer; const delay: integer): boolean;
-function Old_Polyobj_Move(const po: integer; const speed: integer; const angle: integer; const dist: integer): boolean;
-function Old_Polyobj_MoveTimes8(const po: integer; const speed: integer; const angle: integer; const dist: integer): boolean;
-function Old_Polyobj_OR_Move(const po: integer; const speed: integer; const angle: integer; const dist: integer): boolean;
-function Old_Polyobj_OR_MoveTimes8(const po: integer; const speed: integer; const angle: integer; const dist: integer): boolean;
-function Old_Polyobj_OR_RotateLeft(const po: integer; const speed: integer; const angle: integer): boolean;
-function Old_Polyobj_OR_RotateRight(const po: integer; const speed: integer; const angle: integer): boolean;
-function Old_Polyobj_RotateLeft(const po: integer; const speed: integer; const angle: integer): boolean;
-function Old_Polyobj_RotateRight(const po: integer; const speed: integer; const angle: integer): boolean;
+function Old_Light_ForceLightningTics(const ATics: integer): boolean;
+function Old_Light_Glow(const ATag: integer; const AUpper: integer; const ALower: integer; const ATics: integer): boolean;
+function Old_Light_LowerByValue(const ATag: integer; const AValue: integer): boolean;
+function Old_Light_MaxNeighbor(const ATag: integer): boolean;
+function Old_Light_MinNeighbor(const ATag: integer): boolean;
+function Old_Light_RaiseByValue(const ATag: integer; const AValue: integer): boolean;
+function Old_Light_Strobe(const ATag: integer; const AUpper: integer; const ALower: integer; const AUtics: integer; const ALtics: integer): boolean;
+function Old_Light_StrobeDoom(const ATag: integer; const AUtics: integer; const ALtics: integer): boolean;
+function Old_Pillar_BuildAndCrush(const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
+function Old_Pillar_Build(const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
+function Old_Pillar_Open(const ATag: integer; const ASpeed: integer; const AFdist: integer; const ACdist: integer): boolean;
+function Old_Plat_DownByValue(const ATag: integer; const ASpeed: integer; const ADelay: integer; const AHeight: integer): boolean;
+function Old_Plat_DownWaitUpStay(const ATag: integer; const ASpeed: integer; const ADelay: integer): boolean;
+function Old_Plat_DownWaitUpStayLip(const ATag: integer; const ASpeed: integer; const ADelay: integer; const ALip: integer): boolean;
+function Old_Plat_PerpetualRaise(const ATag: integer; const ASpeed: integer; const ADelay: integer): boolean;
+function Old_Plat_PerpetualRaiseLip(const ATag: integer; const ASpeed: integer; const ADelay: integer; const ALip: integer): boolean;
+function Old_Plat_UpByValue(const ATag: integer; const ASpeed: integer; const ADelay: integer; const AHeight: integer): boolean;
+function Old_Plat_UpNearestWaitDownStay (const ATag: integer; const ASpeed: integer; const ADelay: integer): boolean;
+function Old_Plat_UpWaitDownStay(const ATag: integer; const ASpeed: integer; const ADelay: integer): boolean;
+function Old_Polyobj_DoorSlide(const APo: integer; const ASpeed: integer; const AAngle: integer; const ADist: integer; const ADelay: integer): boolean;
+function Old_Polyobj_DoorSwing(const APo: integer; const ASpeed: integer; const AAngle: integer; const ADelay: integer): boolean;
+function Old_Polyobj_Move(const APo: integer; const ASpeed: integer; const AAngle: integer; const ADist: integer): boolean;
+function Old_Polyobj_MoveTimes8(const APo: integer; const ASpeed: integer; const AAngle: integer; const ADist: integer): boolean;
+function Old_Polyobj_OR_Move(const APo: integer; const ASpeed: integer; const AAngle: integer; const ADist: integer): boolean;
+function Old_Polyobj_OR_MoveTimes8(const APo: integer; const ASpeed: integer; const AAngle: integer; const ADist: integer): boolean;
+function Old_Polyobj_OR_RotateLeft(const APo: integer; const ASpeed: integer; const AAngle: integer): boolean;
+function Old_Polyobj_OR_RotateRight(const APo: integer; const ASpeed: integer; const AAngle: integer): boolean;
+function Old_Polyobj_RotateLeft(const APo: integer; const ASpeed: integer; const AAngle: integer): boolean;
+function Old_Polyobj_RotateRight(const APo: integer; const ASpeed: integer; const AAngle: integer): boolean;
 
 implementation
 
@@ -125,109 +125,109 @@ begin
   OldSpecialsLog(AText);
 end;
 
-procedure ClearArgs(const args: Pargsbuffer_t);
+procedure ClearArgs(const AArgs: Pargsbuffer_t);
 begin
-  FillChar(args^, SizeOf(argsbuffer_t), 0);
+  FillChar(AArgs^, SizeOf(argsbuffer_t), 0);
 end;
 
-function EVH_DoCeiling(line: Pointer; args: Pointer; kind: string): Boolean;
+function EVH_DoCeiling(ALine: Pointer; AArgs: Pointer; const AKind: string): Boolean;
 begin
-  Rec('DoCeiling|' + kind + '|' + Bytes(args));
+  Rec('DoCeiling|' + AKind + '|' + Bytes(AArgs));
   Result := OldSpecialsResult;
 end;
 
-function EVH_CeilingCrushStop(line: Pointer; args: Pointer): Boolean;
+function EVH_CeilingCrushStop(ALine: Pointer; AArgs: Pointer): Boolean;
 begin
-  Rec('CeilingCrushStop||' + Bytes(args));
+  Rec('CeilingCrushStop||' + Bytes(AArgs));
   Result := OldSpecialsResult;
 end;
 
-function EVH_DoDoor(line: Pointer; args: Pointer; kind: string): Boolean;
+function EVH_DoDoor(ALine: Pointer; AArgs: Pointer; const AKind: string): Boolean;
 begin
-  Rec('DoDoor|' + kind + '|' + Bytes(args));
+  Rec('DoDoor|' + AKind + '|' + Bytes(AArgs));
   Result := OldSpecialsResult;
 end;
 
-function EVH_DoFloor(line: Pointer; args: Pointer; kind: string): Boolean;
+function EVH_DoFloor(ALine: Pointer; AArgs: Pointer; const AKind: string): Boolean;
 begin
-  Rec('DoFloor|' + kind + '|' + Bytes(args));
+  Rec('DoFloor|' + AKind + '|' + Bytes(AArgs));
   Result := OldSpecialsResult;
 end;
 
-function EVH_DoFloorAndCeiling(line: Pointer; args: Pointer; doraise: Boolean): Boolean;
+function EVH_DoFloorAndCeiling(ALine: Pointer; AArgs: Pointer; ADoraise: Boolean): Boolean;
 begin
-  Rec('DoFloorAndCeiling|' + BoolToStr(doraise, True) + '|' + Bytes(args));
+  Rec('DoFloorAndCeiling|' + BoolToStr(ADoraise, True) + '|' + Bytes(AArgs));
   Result := OldSpecialsResult;
 end;
 
-function EVH_FloorCrushStop(line: Pointer; args: Pointer): Boolean;
+function EVH_FloorCrushStop(ALine: Pointer; AArgs: Pointer): Boolean;
 begin
-  Rec('FloorCrushStop||' + Bytes(args));
+  Rec('FloorCrushStop||' + Bytes(AArgs));
   Result := OldSpecialsResult;
 end;
 
-function EVH_StartFloorWaggle(tag, height, speed, offset, timer: Integer): Boolean;
+function EVH_StartFloorWaggle(ATag, AHeight, ASpeed, AOffset, ATimer: Integer): Boolean;
 begin
-  Rec(Format('StartFloorWaggle||%d,%d,%d,%d,%d', [tag, height, speed, offset, timer]));
+  Rec(Format('StartFloorWaggle||%d,%d,%d,%d,%d', [ATag, AHeight, ASpeed, AOffset, ATimer]));
   Result := OldSpecialsResult;
 end;
 
-function EVH_SpawnLight(line: Pointer; args: Pointer; kind: string): Boolean;
+function EVH_SpawnLight(ALine: Pointer; AArgs: Pointer; const AKind: string): Boolean;
 begin
-  Rec('SpawnLight|' + kind + '|' + Bytes(args));
+  Rec('SpawnLight|' + AKind + '|' + Bytes(AArgs));
   Result := OldSpecialsResult;
 end;
 
-procedure P_ForceLightning(const tics: Integer);
+procedure P_ForceLightning(const ATics: Integer);
 begin
-  Rec('ForceLightning||' + IntToStr(tics));
+  Rec('ForceLightning||' + IntToStr(ATics));
 end;
 
-function EVH_BuildPillar(line: Pointer; args: Pointer; crush: Boolean): Boolean;
+function EVH_BuildPillar(ALine: Pointer; AArgs: Pointer; ACrush: Boolean): Boolean;
 begin
-  Rec('BuildPillar|' + BoolToStr(crush, True) + '|' + Bytes(args));
+  Rec('BuildPillar|' + BoolToStr(ACrush, True) + '|' + Bytes(AArgs));
   Result := OldSpecialsResult;
 end;
 
-function EVH_OpenPillar(line: Pointer; args: Pointer): Boolean;
+function EVH_OpenPillar(ALine: Pointer; AArgs: Pointer): Boolean;
 begin
-  Rec('OpenPillar||' + Bytes(args));
+  Rec('OpenPillar||' + Bytes(AArgs));
   Result := OldSpecialsResult;
 end;
 
-function EVH_DoPlat(line: Pointer; args: Pointer; kind: string; amount: Integer): Boolean;
+function EVH_DoPlat(ALine: Pointer; AArgs: Pointer; const AKind: string; AAmount: Integer): Boolean;
 begin
-  Rec('DoPlat|' + kind + '|' + Bytes(args));
+  Rec('DoPlat|' + AKind + '|' + Bytes(AArgs));
   Result := OldSpecialsResult;
 end;
 
-function EVH_OpenPolyDoor(line: Pointer; args: Pointer; kind: string): Boolean;
+function EVH_OpenPolyDoor(ALine: Pointer; AArgs: Pointer; const AKind: string): Boolean;
 begin
-  Rec('OpenPolyDoor|' + kind + '|' + Bytes(args));
+  Rec('OpenPolyDoor|' + AKind + '|' + Bytes(AArgs));
   Result := OldSpecialsResult;
 end;
 
-function EVH_MovePoly(line: Pointer; args: Pointer; timesEight, overr: Boolean): Boolean;
+function EVH_MovePoly(ALine: Pointer; AArgs: Pointer; ATimesEight, AOverr: Boolean): Boolean;
 begin
-  Rec('MovePoly|' + BoolToStr(timesEight, True) + ',' + BoolToStr(overr, True) + '|' + Bytes(args));
+  Rec('MovePoly|' + BoolToStr(ATimesEight, True) + ',' + BoolToStr(AOverr, True) + '|' + Bytes(AArgs));
   Result := OldSpecialsResult;
 end;
 
-function EVH_RotatePoly(line: Pointer; args: Pointer; direction: Integer; overr: Boolean): Boolean;
+function EVH_RotatePoly(ALine: Pointer; AArgs: Pointer; ADirection: Integer; AOverr: Boolean): Boolean;
 begin
-  Rec('RotatePoly|' + IntToStr(direction) + ',' + BoolToStr(overr, True) + '|' + Bytes(args));
+  Rec('RotatePoly|' + IntToStr(ADirection) + ',' + BoolToStr(AOverr, True) + '|' + Bytes(AArgs));
   Result := OldSpecialsResult;
 end;
 //==============================================================================
-function Old_Ceiling_CrushAndRaise(const tag: integer; const speed: integer; const crush: integer): boolean;
+function Old_Ceiling_CrushAndRaise(const ATag: integer; const ASpeed: integer; const ACrush: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  args[1] := speed;
-  args[2] := crush;
-  result := EVH_DoCeiling(nil, @args, 'CLEV_CRUSHANDRAISE');
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  LArgs[1] := ASpeed;
+  LArgs[2] := ACrush;
+  result := EVH_DoCeiling(nil, @LArgs, 'CLEV_CRUSHANDRAISE');
 end;
 
 //==============================================================================
@@ -236,15 +236,15 @@ end;
 // Action 45
 //
 //==============================================================================
-function Old_Ceiling_CrushRaiseAndStay(const tag: integer; const speed: integer; const crush: integer): boolean;
+function Old_Ceiling_CrushRaiseAndStay(const ATag: integer; const ASpeed: integer; const ACrush: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  args[1] := speed;
-  args[2] := crush;
-  result := EVH_DoCeiling(nil, @args, 'CLEV_CRUSHRAISEANDSTAY');
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  LArgs[1] := ASpeed;
+  LArgs[2] := ACrush;
+  result := EVH_DoCeiling(nil, @LArgs, 'CLEV_CRUSHRAISEANDSTAY');
 end;
 
 //==============================================================================
@@ -253,13 +253,13 @@ end;
 // Action 44
 //
 //==============================================================================
-function Old_Ceiling_CrushStop(const tag: integer): boolean;
+function Old_Ceiling_CrushStop(const ATag: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  result := EVH_CeilingCrushStop(nil, @args);
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  result := EVH_CeilingCrushStop(nil, @LArgs);
 end;
 
 //==============================================================================
@@ -268,15 +268,15 @@ end;
 // Action 43
 //
 //==============================================================================
-function Old_Ceiling_LowerAndCrush(const tag: integer; const speed: integer; const crush: integer): boolean;
+function Old_Ceiling_LowerAndCrush(const ATag: integer; const ASpeed: integer; const ACrush: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  args[1] := speed;
-  args[2] := crush;
-  result := EVH_DoCeiling(nil, @args, 'CLEV_LOWERANDCRUSH');
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  LArgs[1] := ASpeed;
+  LArgs[2] := ACrush;
+  result := EVH_DoCeiling(nil, @LArgs, 'CLEV_LOWERANDCRUSH');
 end;
 
 //==============================================================================
@@ -285,15 +285,15 @@ end;
 // Action 40
 //
 //==============================================================================
-function Old_Ceiling_LowerByValue(const tag: integer; const speed: integer; const height: integer): boolean;
+function Old_Ceiling_LowerByValue(const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  args[1] := speed;
-  args[2] := height;
-  result := EVH_DoCeiling(nil, @args, 'CLEV_LOWERBYVALUE');
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  LArgs[1] := ASpeed;
+  LArgs[2] := AHeight;
+  result := EVH_DoCeiling(nil, @LArgs, 'CLEV_LOWERBYVALUE');
 end;
 
 //==============================================================================
@@ -302,15 +302,15 @@ end;
 // Action 199 (ZDoom)
 //
 //==============================================================================
-function Old_Ceiling_LowerByValueTimes8(const tag: integer; const speed: integer; const height: integer): boolean;
+function Old_Ceiling_LowerByValueTimes8(const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  args[1] := speed;
-  args[2] := height;
-  result := EVH_DoCeiling(nil, @args, 'CLEV_LOWERBYVALUETIMES8');
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  LArgs[1] := ASpeed;
+  LArgs[2] := AHeight;
+  result := EVH_DoCeiling(nil, @LArgs, 'CLEV_LOWERBYVALUETIMES8');
 end;
 
 //==============================================================================
@@ -319,14 +319,14 @@ end;
 // Action 254 (ZDoom)
 //
 //==============================================================================
-function Old_Ceiling_LowerToFloor(const tag: integer; const speed: integer): boolean;
+function Old_Ceiling_LowerToFloor(const ATag: integer; const ASpeed: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  args[1] := speed;
-  result := EVH_DoCeiling(nil, @args, 'CLEV_LOWERTOFLOOR');
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  LArgs[1] := ASpeed;
+  result := EVH_DoCeiling(nil, @LArgs, 'CLEV_LOWERTOFLOOR');
 end;
 
 //==============================================================================
@@ -335,14 +335,14 @@ end;
 // Action 192 (ZDoom)
 //
 //==============================================================================
-function Old_Ceiling_LowerToHighestFloor(const tag: integer; const speed: integer): boolean;
+function Old_Ceiling_LowerToHighestFloor(const ATag: integer; const ASpeed: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  args[1] := speed;
-  result := EVH_DoCeiling(nil, @args, 'CLEV_LOWERTOMAXFLOOR');
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  LArgs[1] := ASpeed;
+  result := EVH_DoCeiling(nil, @LArgs, 'CLEV_LOWERTOMAXFLOOR');
 end;
 
 //==============================================================================
@@ -351,14 +351,14 @@ end;
 // Action 253 (ZDoom)
 //
 //==============================================================================
-function Old_Ceiling_LowerToLowest(const tag: integer; const speed: integer): boolean;
+function Old_Ceiling_LowerToLowest(const ATag: integer; const ASpeed: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  args[1] := speed;
-  result := EVH_DoCeiling(nil, @args, 'CLEV_LOWERTOLOWEST');
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  LArgs[1] := ASpeed;
+  result := EVH_DoCeiling(nil, @LArgs, 'CLEV_LOWERTOLOWEST');
 end;
 
 //==============================================================================
@@ -367,16 +367,16 @@ end;
 // Action 280 (ZDoom)
 //
 //==============================================================================
-function Old_Ceiling_MoveToValueAndCrush(const tag: integer; const speed: integer; const height: integer; const crush: integer): boolean;
+function Old_Ceiling_MoveToValueAndCrush(const ATag: integer; const ASpeed: integer; const AHeight: integer; const ACrush: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  args[1] := speed;
-  PSmallInt(@args[2])^ := height;
-  args[4] := crush;
-  result := EVH_DoCeiling(nil, @args, 'CLEV_MOVETOVALUEANDCRUSH');
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  LArgs[1] := ASpeed;
+  PSmallInt(@LArgs[2])^ := AHeight;
+  LArgs[4] := ACrush;
+  result := EVH_DoCeiling(nil, @LArgs, 'CLEV_MOVETOVALUEANDCRUSH');
 end;
 
 //==============================================================================
@@ -385,16 +385,16 @@ end;
 // Action 47 (ZDoom)
 //
 //==============================================================================
-function Old_Ceiling_MoveToValue(const tag: integer; const speed: integer; const height: integer; const neg: integer): boolean;
+function Old_Ceiling_MoveToValue(const ATag: integer; const ASpeed: integer; const AHeight: integer; const ANeg: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  args[1] := speed;
-  PSmallInt(@args[2])^ := height;
-  args[4] := neg;
-  result := EVH_DoCeiling(nil, @args, 'CLEV_MOVETOVALUE');
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  LArgs[1] := ASpeed;
+  PSmallInt(@LArgs[2])^ := AHeight;
+  LArgs[4] := ANeg;
+  result := EVH_DoCeiling(nil, @LArgs, 'CLEV_MOVETOVALUE');
 end;
 
 //==============================================================================
@@ -403,16 +403,16 @@ end;
 // Action 69
 //
 //==============================================================================
-function Old_Ceiling_MoveToValueTimes8(const tag: integer; const speed: integer; const height: integer; const neg: integer): boolean;
+function Old_Ceiling_MoveToValueTimes8(const ATag: integer; const ASpeed: integer; const AHeight: integer; const ANeg: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  args[1] := speed;
-  args[2] := height;
-  args[3] := neg;
-  result := EVH_DoCeiling(nil, @args, 'CLEV_MOVETOVALUETIMES8');
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  LArgs[1] := ASpeed;
+  LArgs[2] := AHeight;
+  LArgs[3] := ANeg;
+  result := EVH_DoCeiling(nil, @LArgs, 'CLEV_MOVETOVALUETIMES8');
 end;
 
 //==============================================================================
@@ -421,15 +421,15 @@ end;
 // Action 41
 //
 //==============================================================================
-function Old_Ceiling_RaiseByValue(const tag: integer; const speed: integer; const height: integer): boolean;
+function Old_Ceiling_RaiseByValue(const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  args[1] := speed;
-  args[2] := height;
-  result := EVH_DoCeiling(nil, @args, 'CLEV_RAISEBYVALUE');
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  LArgs[1] := ASpeed;
+  LArgs[2] := AHeight;
+  result := EVH_DoCeiling(nil, @LArgs, 'CLEV_RAISEBYVALUE');
 end;
 
 //==============================================================================
@@ -438,15 +438,15 @@ end;
 // Action 198 (ZDoom)
 //
 //==============================================================================
-function Old_Ceiling_RaiseByValueTimes8(const tag: integer; const speed: integer; const height: integer): boolean;
+function Old_Ceiling_RaiseByValueTimes8(const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  args[1] := speed;
-  args[2] := height;
-  result := EVH_DoCeiling(nil, @args, 'CLEV_RAISEBYVALUETIMES8');
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  LArgs[1] := ASpeed;
+  LArgs[2] := AHeight;
+  result := EVH_DoCeiling(nil, @LArgs, 'CLEV_RAISEBYVALUETIMES8');
 end;
 
 //==============================================================================
@@ -455,14 +455,14 @@ end;
 // Action 266 (ZDoom)
 //
 //==============================================================================
-function Old_Ceiling_RaiseToHighestFloor(const tag: integer; const speed: integer): boolean;
+function Old_Ceiling_RaiseToHighestFloor(const ATag: integer; const ASpeed: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  args[1] := speed;
-  result := EVH_DoCeiling(nil, @args, 'CLEV_RAISETOHIGHESTFLOOR');
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  LArgs[1] := ASpeed;
+  result := EVH_DoCeiling(nil, @LArgs, 'CLEV_RAISETOHIGHESTFLOOR');
 end;
 
 //==============================================================================
@@ -471,14 +471,14 @@ end;
 // Action 10
 //
 //==============================================================================
-function Old_Door_Close(const tag: integer; const speed: integer): boolean;
+function Old_Door_Close(const ATag: integer; const ASpeed: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  args[1] := speed;
-  result := EVH_DoDoor(nil, @args, 'DREV_CLOSE');
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  LArgs[1] := ASpeed;
+  result := EVH_DoDoor(nil, @LArgs, 'DREV_CLOSE');
 end;
 
 //==============================================================================
@@ -487,15 +487,15 @@ end;
 // Action 249 (ZDoom)
 //
 //==============================================================================
-function Old_Door_CloseWaitOpen(const tag: integer; const speed: integer; const delay: integer): boolean;
+function Old_Door_CloseWaitOpen(const ATag: integer; const ASpeed: integer; const ADelay: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  args[1] := speed;
-  args[2] := delay;
-  result := EVH_DoDoor(nil, @args, 'DREV_CLOSEWAITTHENOPEN');
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  LArgs[1] := ASpeed;
+  LArgs[2] := ADelay;
+  result := EVH_DoDoor(nil, @LArgs, 'DREV_CLOSEWAITTHENOPEN');
 end;
 
 //==============================================================================
@@ -504,14 +504,14 @@ end;
 // Action 11
 //
 //==============================================================================
-function Old_Door_Open(const tag: integer; const speed: integer): boolean;
+function Old_Door_Open(const ATag: integer; const ASpeed: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  args[1] := speed;
-  result := EVH_DoDoor(nil, @args, 'DREV_OPEN');
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  LArgs[1] := ASpeed;
+  result := EVH_DoDoor(nil, @LArgs, 'DREV_OPEN');
 end;
 
 //==============================================================================
@@ -520,15 +520,15 @@ end;
 // Action 12
 //
 //==============================================================================
-function Old_Door_Raise(const tag: integer; const speed: integer; delay: integer): boolean;
+function Old_Door_Raise(const ATag: integer; const ASpeed: integer; ADelay: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  args[1] := speed;
-  args[2] := delay;
-  result := EVH_DoDoor(nil, @args, 'DREV_NORMAL');
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  LArgs[1] := ASpeed;
+  LArgs[2] := ADelay;
+  result := EVH_DoDoor(nil, @LArgs, 'DREV_NORMAL');
 end;
 
 //==============================================================================
@@ -537,15 +537,15 @@ end;
 // Action 95
 //
 //==============================================================================
-function Old_FloorAndCeiling_LowerByValue(const tag: integer; const speed: integer; const height: integer): boolean;
+function Old_FloorAndCeiling_LowerByValue(const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  args[1] := speed;
-  args[2] := height;
-  result := EVH_DoFloorAndCeiling(nil, @args, false);
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  LArgs[1] := ASpeed;
+  LArgs[2] := AHeight;
+  result := EVH_DoFloorAndCeiling(nil, @LArgs, false);
 end;
 
 //==============================================================================
@@ -554,18 +554,18 @@ end;
 // Action 251 (ZDoom)
 //
 //==============================================================================
-function Old_FloorAndCeiling_LowerRaise(const tag: integer; const fspeed, cspeed: integer): boolean;
+function Old_FloorAndCeiling_LowerRaise(const ATag: integer; const AFspeed, ACspeed: integer): boolean;
 var
-  args: argsbuffer_t;
-  ret1, ret2: boolean;
+  LArgs: argsbuffer_t;
+  LRet1, LRet2: boolean;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  args[1] := fspeed;
-  ret1 := EVH_DoFloor(nil, @args, 'FLEV_LOWERFLOORTOLOWEST');
-  args[1] := cspeed;
-  ret2 := EVH_DoCeiling(nil, @args, 'CLEV_RAISETOHIGHEST');
-  result := ret1 or ret2;
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  LArgs[1] := AFspeed;
+  LRet1 := EVH_DoFloor(nil, @LArgs, 'FLEV_LOWERFLOORTOLOWEST');
+  LArgs[1] := ACspeed;
+  LRet2 := EVH_DoCeiling(nil, @LArgs, 'CLEV_RAISETOHIGHEST');
+  result := LRet1 or LRet2;
 end;
 
 //==============================================================================
@@ -574,15 +574,15 @@ end;
 // Action 96
 //
 //==============================================================================
-function Old_FloorAndCeiling_RaiseByValue(const tag: integer; const speed: integer; const height: integer): boolean;
+function Old_FloorAndCeiling_RaiseByValue(const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  args[1] := speed;
-  args[2] := height;
-  result := EVH_DoFloorAndCeiling(nil, @args, true);
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  LArgs[1] := ASpeed;
+  LArgs[2] := AHeight;
+  result := EVH_DoFloorAndCeiling(nil, @LArgs, true);
 end;
 
 //==============================================================================
@@ -591,13 +591,13 @@ end;
 // Action 46
 //
 //==============================================================================
-function Old_Floor_CrushStop(const tag: integer): boolean;
+function Old_Floor_CrushStop(const ATag: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  result := EVH_FloorCrushStop(nil, @args);
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  result := EVH_FloorCrushStop(nil, @LArgs);
 end;
 
 //==============================================================================
@@ -606,15 +606,15 @@ end;
 // Action 20
 //
 //==============================================================================
-function Old_Floor_LowerByValue(const tag: integer; const speed: integer; const height: integer): boolean;
+function Old_Floor_LowerByValue(const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  args[1] := speed;
-  args[2] := height;
-  result := EVH_DoFloor(nil, @args, 'FLEV_LOWERFLOORBYVALUE');
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  LArgs[1] := ASpeed;
+  LArgs[2] := AHeight;
+  result := EVH_DoFloor(nil, @LArgs, 'FLEV_LOWERFLOORBYVALUE');
 end;
 
 //==============================================================================
@@ -623,15 +623,15 @@ end;
 // Action 36
 //
 //==============================================================================
-function Old_Floor_LowerByValueTimes8(const tag: integer; const speed: integer; const height: integer): boolean;
+function Old_Floor_LowerByValueTimes8(const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  args[1] := speed;
-  args[2] := height;
-  result := EVH_DoFloor(nil, @args, 'FLEV_LOWERBYVALUETIMES8');
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  LArgs[1] := ASpeed;
+  LArgs[2] := AHeight;
+  result := EVH_DoFloor(nil, @LArgs, 'FLEV_LOWERBYVALUETIMES8');
 end;
 
 //==============================================================================
@@ -640,15 +640,15 @@ end;
 // Action 242 (ZDoom)
 //
 //==============================================================================
-function Old_Floor_LowerToHighest(const tag: integer; const speed: integer; const adjust: integer): boolean;
+function Old_Floor_LowerToHighest(const ATag: integer; const ASpeed: integer; const AAdjust: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  args[1] := speed;
-  args[2] := adjust;
-  result := EVH_DoFloor(nil, @args, 'FLEV_LOWERFLOORTOHIGHEST');
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  LArgs[1] := ASpeed;
+  LArgs[2] := AAdjust;
+  result := EVH_DoFloor(nil, @LArgs, 'FLEV_LOWERFLOORTOHIGHEST');
 end;
 
 //==============================================================================
@@ -657,14 +657,14 @@ end;
 // Action 258 (ZDoom)
 //
 //==============================================================================
-function Old_Floor_LowerToLowestCeiling(const tag: integer; const speed: integer): boolean;
+function Old_Floor_LowerToLowestCeiling(const ATag: integer; const ASpeed: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  args[1] := speed;
-  result := EVH_DoFloor(nil, @args, 'FLEV_LOWERFLOORTOLOWESTCEILING');
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  LArgs[1] := ASpeed;
+  result := EVH_DoFloor(nil, @LArgs, 'FLEV_LOWERFLOORTOLOWESTCEILING');
 end;
 
 //==============================================================================
@@ -673,14 +673,14 @@ end;
 // Action 21
 //
 //==============================================================================
-function Old_Floor_LowerToLowest(const tag: integer; const speed: integer): boolean;
+function Old_Floor_LowerToLowest(const ATag: integer; const ASpeed: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  args[1] := speed;
-  result := EVH_DoFloor(nil, @args, 'FLEV_LOWERFLOORTOLOWEST');
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  LArgs[1] := ASpeed;
+  result := EVH_DoFloor(nil, @LArgs, 'FLEV_LOWERFLOORTOLOWEST');
 end;
 
 //==============================================================================
@@ -689,14 +689,14 @@ end;
 // Action 22
 //
 //==============================================================================
-function Old_Floor_LowerToNearest(const tag: integer; const speed: integer): boolean;
+function Old_Floor_LowerToNearest(const ATag: integer; const ASpeed: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  args[1] := speed;
-  result := EVH_DoFloor(nil, @args, 'FLEV_LOWERFLOOR');
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  LArgs[1] := ASpeed;
+  result := EVH_DoFloor(nil, @LArgs, 'FLEV_LOWERFLOOR');
 end;
 
 //==============================================================================
@@ -705,16 +705,16 @@ end;
 // Action 37 (ZDoom)
 //
 //==============================================================================
-function Old_Floor_MoveToValue(const tag: integer; const speed: integer; const height: integer; const neg: integer): boolean;
+function Old_Floor_MoveToValue(const ATag: integer; const ASpeed: integer; const AHeight: integer; const ANeg: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  args[1] := speed;
-  PSmallInt(@args[2])^ := height;
-  args[4] := neg;
-  result := EVH_DoFloor(nil, @args, 'FLEV_MOVETOVALUE');
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  LArgs[1] := ASpeed;
+  PSmallInt(@LArgs[2])^ := AHeight;
+  LArgs[4] := ANeg;
+  result := EVH_DoFloor(nil, @LArgs, 'FLEV_MOVETOVALUE');
 end;
 
 //==============================================================================
@@ -723,16 +723,16 @@ end;
 // Action 68
 //
 //==============================================================================
-function Old_Floor_MoveToValueTimes8(const tag: integer; const speed: integer; const height: integer; const neg: integer): boolean;
+function Old_Floor_MoveToValueTimes8(const ATag: integer; const ASpeed: integer; const AHeight: integer; const ANeg: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  args[1] := speed;
-  args[2] := height;
-  args[3] := neg;
-  result := EVH_DoFloor(nil, @args, 'FLEV_MOVETOVALUETIMES8');
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  LArgs[1] := ASpeed;
+  LArgs[2] := AHeight;
+  LArgs[3] := ANeg;
+  result := EVH_DoFloor(nil, @LArgs, 'FLEV_MOVETOVALUETIMES8');
 end;
 
 //==============================================================================
@@ -741,15 +741,15 @@ end;
 // Action 99 (ZDoom)
 //
 //==============================================================================
-function Old_Floor_RaiseAndCrushDoom(const tag: integer; const speed: integer; const crush: integer): boolean;
+function Old_Floor_RaiseAndCrushDoom(const ATag: integer; const ASpeed: integer; const ACrush: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  args[1] := speed;
-  args[2] := crush;
-  result := EVH_DoFloor(nil, @args, 'FLEV_RAISEFLOORCRUSHDOOM');
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  LArgs[1] := ASpeed;
+  LArgs[2] := ACrush;
+  result := EVH_DoFloor(nil, @LArgs, 'FLEV_RAISEFLOORCRUSHDOOM');
 end;
 
 //==============================================================================
@@ -758,15 +758,15 @@ end;
 // Action 28
 //
 //==============================================================================
-function Old_Floor_RaiseAndCrush(const tag: integer; const speed: integer; const crush: integer): boolean;
+function Old_Floor_RaiseAndCrush(const ATag: integer; const ASpeed: integer; const ACrush: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  args[1] := speed;
-  args[2] := crush;
-  result := EVH_DoFloor(nil, @args, 'FLEV_RAISEFLOORCRUSH');
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  LArgs[1] := ASpeed;
+  LArgs[2] := ACrush;
+  result := EVH_DoFloor(nil, @LArgs, 'FLEV_RAISEFLOORCRUSH');
 end;
 
 //==============================================================================
@@ -775,14 +775,14 @@ end;
 // Action 240 (ZDoom)
 //
 //==============================================================================
-function Old_Floor_RaiseByTexture(const tag: integer; const speed: integer): boolean;
+function Old_Floor_RaiseByTexture(const ATag: integer; const ASpeed: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  args[1] := speed;
-  result := EVH_DoFloor(nil, @args, 'FLEV_RAISETOTEXTURE');
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  LArgs[1] := ASpeed;
+  result := EVH_DoFloor(nil, @LArgs, 'FLEV_RAISETOTEXTURE');
 end;
 
 //==============================================================================
@@ -791,15 +791,15 @@ end;
 // Action 23
 //
 //==============================================================================
-function Old_Floor_RaiseByValue(const tag: integer; const speed: integer; const height: integer): boolean;
+function Old_Floor_RaiseByValue(const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  args[1] := speed;
-  args[2] := height;
-  result := EVH_DoFloor(nil, @args, 'FLEV_RAISEFLOORBYVALUE');
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  LArgs[1] := ASpeed;
+  LArgs[2] := AHeight;
+  result := EVH_DoFloor(nil, @LArgs, 'FLEV_RAISEFLOORBYVALUE');
 end;
 
 //==============================================================================
@@ -808,15 +808,15 @@ end;
 // Action 35
 //
 //==============================================================================
-function Old_Floor_RaiseByValueTimes8(const tag: integer; const speed: integer; const height: integer): boolean;
+function Old_Floor_RaiseByValueTimes8(const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  args[1] := speed;
-  args[2] := height;
-  result := EVH_DoFloor(nil, @args, 'FLEV_RAISEFLOORBYVALUETIMES8');
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  LArgs[1] := ASpeed;
+  LArgs[2] := AHeight;
+  result := EVH_DoFloor(nil, @LArgs, 'FLEV_RAISEFLOORBYVALUETIMES8');
 end;
 
 //==============================================================================
@@ -825,15 +825,15 @@ end;
 // Action 67
 //
 //==============================================================================
-function Old_Floor_RaiseInstant(const tag: integer; const speed: integer; const height: integer): boolean;
+function Old_Floor_RaiseInstant(const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  args[1] := speed;
-  args[2] := height;
-  result := EVH_DoFloor(nil, @args, 'FLEV_RAISETIMES8INSTANT');
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  LArgs[1] := ASpeed;
+  LArgs[2] := AHeight;
+  result := EVH_DoFloor(nil, @LArgs, 'FLEV_RAISETIMES8INSTANT');
 end;
 
 //==============================================================================
@@ -842,15 +842,15 @@ end;
 // Action 66
 //
 //==============================================================================
-function Old_Floor_LowerInstant(const tag: integer; const speed: integer; const height: integer): boolean;
+function Old_Floor_LowerInstant(const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  args[1] := speed;
-  args[2] := height;
-  result := EVH_DoFloor(nil, @args, 'FLEV_LOWERTIMES8INSTANT');
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  LArgs[1] := ASpeed;
+  LArgs[2] := AHeight;
+  result := EVH_DoFloor(nil, @LArgs, 'FLEV_LOWERTIMES8INSTANT');
 end;
 
 //==============================================================================
@@ -859,16 +859,16 @@ end;
 // Action 259 (ZDoom) without the change
 //
 //==============================================================================
-function Old_Floor_RaiseToCeilingNoChange(const tag: integer; const speed: integer; const crush: integer; const gap: integer): boolean;
+function Old_Floor_RaiseToCeilingNoChange(const ATag: integer; const ASpeed: integer; const ACrush: integer; const AGap: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  args[1] := speed;
-  args[2] := crush;
-  args[3] := gap;
-  result := EVH_DoFloor(nil, @args, 'FLEV_RAISETOCEILING');
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  LArgs[1] := ASpeed;
+  LArgs[2] := ACrush;
+  LArgs[3] := AGap;
+  result := EVH_DoFloor(nil, @LArgs, 'FLEV_RAISETOCEILING');
 end;
 
 //==============================================================================
@@ -877,14 +877,14 @@ end;
 // Action 24
 //
 //==============================================================================
-function Old_Floor_RaiseToHighest(const tag: integer; const speed: integer): boolean;
+function Old_Floor_RaiseToHighest(const ATag: integer; const ASpeed: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  args[1] := speed;
-  result := EVH_DoFloor(nil, @args, 'FLEV_RAISEFLOOR');
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  LArgs[1] := ASpeed;
+  result := EVH_DoFloor(nil, @LArgs, 'FLEV_RAISEFLOOR');
 end;
 
 //==============================================================================
@@ -893,14 +893,14 @@ end;
 // Action 238 (ZDoom)
 //
 //==============================================================================
-function Old_Floor_RaiseToLowestCeiling(const tag: integer; const speed: integer): boolean;
+function Old_Floor_RaiseToLowestCeiling(const ATag: integer; const ASpeed: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  args[1] := speed;
-  result := EVH_DoFloor(nil, @args, 'FLEV_RAISETOLOWESTCEILING');
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  LArgs[1] := ASpeed;
+  result := EVH_DoFloor(nil, @LArgs, 'FLEV_RAISETOLOWESTCEILING');
 end;
 
 //==============================================================================
@@ -909,14 +909,14 @@ end;
 // Action 25
 //
 //==============================================================================
-function Old_Floor_RaiseToNearest(const tag: integer; const speed: integer): boolean;
+function Old_Floor_RaiseToNearest(const ATag: integer; const ASpeed: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  args[1] := speed;
-  result := EVH_DoFloor(nil, @args, 'FLEV_RAISEFLOORTONEAREST');
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  LArgs[1] := ASpeed;
+  result := EVH_DoFloor(nil, @LArgs, 'FLEV_RAISEFLOORTONEAREST');
 end;
 
 //==============================================================================
@@ -925,16 +925,16 @@ end;
 // Action 260 (ZDoom) without the change
 //
 //==============================================================================
-function Old_Floor_ToCeilingInstantNoChange(const tag: integer; const crush: integer; const gap: integer): boolean;
+function Old_Floor_ToCeilingInstantNoChange(const ATag: integer; const ACrush: integer; const AGap: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  args[1] := 0;
-  args[2] := crush;
-  args[3] := gap;
-  result := EVH_DoFloor(nil, @args, 'FLEV_FLOORTOCEILINGINSTANT');
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  LArgs[1] := 0;
+  LArgs[2] := ACrush;
+  LArgs[3] := AGap;
+  result := EVH_DoFloor(nil, @LArgs, 'FLEV_FLOORTOCEILINGINSTANT');
 end;
 
 //==============================================================================
@@ -943,9 +943,9 @@ end;
 // Action 138
 //
 //==============================================================================
-function Old_Floor_Waggle(const tag: integer; const amp: integer; const freq: integer; const offset: integer; const time: integer): boolean;
+function Old_Floor_Waggle(const ATag: integer; const AAmp: integer; const AFreq: integer; const AOffset: integer; const ATime: integer): boolean;
 begin
-  result := EVH_StartFloorWaggle(tag, amp, freq, offset, time);
+  result := EVH_StartFloorWaggle(ATag, AAmp, AFreq, AOffset, ATime);
 end;
 
 //==============================================================================
@@ -954,14 +954,14 @@ end;
 // Action 112
 //
 //==============================================================================
-function Old_Light_ChangeToValue(const tag: integer; const value: integer): boolean;
+function Old_Light_ChangeToValue(const ATag: integer; const AValue: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  args[1] := value;
-  result := EVH_SpawnLight(nil, @args, 'LITE_CHANGETOVALUE');
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  LArgs[1] := AValue;
+  result := EVH_SpawnLight(nil, @LArgs, 'LITE_CHANGETOVALUE');
 end;
 
 //==============================================================================
@@ -970,15 +970,15 @@ end;
 // Action 113
 //
 //==============================================================================
-function Old_Light_Fade(const tag: integer; const value: integer; const tics: integer): boolean;
+function Old_Light_Fade(const ATag: integer; const AValue: integer; const ATics: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  args[1] := value;
-  args[2] := tics;
-  result := EVH_SpawnLight(nil, @args, 'LITE_FADE');
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  LArgs[1] := AValue;
+  LArgs[2] := ATics;
+  result := EVH_SpawnLight(nil, @LArgs, 'LITE_FADE');
 end;
 
 //==============================================================================
@@ -987,15 +987,15 @@ end;
 // Action 115
 //
 //==============================================================================
-function Old_Light_Flicker(const tag: integer; const upper: integer; const lower: integer): boolean;
+function Old_Light_Flicker(const ATag: integer; const AUpper: integer; const ALower: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  args[1] := upper;
-  args[2] := lower;
-  result := EVH_SpawnLight(nil, @args, 'LITE_FLICKER');
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  LArgs[1] := AUpper;
+  LArgs[2] := ALower;
+  result := EVH_SpawnLight(nil, @LArgs, 'LITE_FLICKER');
 end;
 
 //==============================================================================
@@ -1016,9 +1016,9 @@ end;
 // Action 109
 //
 //==============================================================================
-function Old_Light_ForceLightningTics(const tics: integer): boolean;
+function Old_Light_ForceLightningTics(const ATics: integer): boolean;
 begin
-  P_ForceLightning(tics);
+  P_ForceLightning(ATics);
   result := true;
 end;
 
@@ -1028,16 +1028,16 @@ end;
 // Action 114
 //
 //==============================================================================
-function Old_Light_Glow(const tag: integer; const upper: integer; const lower: integer; const tics: integer): boolean;
+function Old_Light_Glow(const ATag: integer; const AUpper: integer; const ALower: integer; const ATics: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  args[1] := upper;
-  args[2] := lower;
-  args[3] := tics;
-  result := EVH_SpawnLight(nil, @args, 'LITE_GLOW');
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  LArgs[1] := AUpper;
+  LArgs[2] := ALower;
+  LArgs[3] := ATics;
+  result := EVH_SpawnLight(nil, @LArgs, 'LITE_GLOW');
 end;
 
 //==============================================================================
@@ -1046,14 +1046,14 @@ end;
 // Action 111
 //
 //==============================================================================
-function Old_Light_LowerByValue(const tag: integer; const value: integer): boolean;
+function Old_Light_LowerByValue(const ATag: integer; const AValue: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  args[1] := value;
-  result := EVH_SpawnLight(nil, @args, 'LITE_LOWERBYVALUE');
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  LArgs[1] := AValue;
+  result := EVH_SpawnLight(nil, @LArgs, 'LITE_LOWERBYVALUE');
 end;
 
 //==============================================================================
@@ -1062,13 +1062,13 @@ end;
 // Action 234 (ZDoom)
 //
 //==============================================================================
-function Old_Light_MaxNeighbor(const tag: integer): boolean;
+function Old_Light_MaxNeighbor(const ATag: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  result := EVH_SpawnLight(nil, @args, 'LITE_MAXNEIGHTBOR');
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  result := EVH_SpawnLight(nil, @LArgs, 'LITE_MAXNEIGHTBOR');
 end;
 
 //==============================================================================
@@ -1077,13 +1077,13 @@ end;
 // Action 233 (ZDoom)
 //
 //==============================================================================
-function Old_Light_MinNeighbor(const tag: integer): boolean;
+function Old_Light_MinNeighbor(const ATag: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  result := EVH_SpawnLight(nil, @args, 'LITE_MINNEIGHTBOR');
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  result := EVH_SpawnLight(nil, @LArgs, 'LITE_MINNEIGHTBOR');
 end;
 
 //==============================================================================
@@ -1092,13 +1092,13 @@ end;
 // Action 110
 //
 //==============================================================================
-function Old_Light_RaiseByValue(const tag: integer; const value: integer): boolean;
+function Old_Light_RaiseByValue(const ATag: integer; const AValue: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  result := EVH_SpawnLight(nil, @args, 'LITE_RAISEBYVALUE');
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  result := EVH_SpawnLight(nil, @LArgs, 'LITE_RAISEBYVALUE');
 end;
 
 //==============================================================================
@@ -1107,17 +1107,17 @@ end;
 // Action 116
 //
 //==============================================================================
-function Old_Light_Strobe(const tag: integer; const upper: integer; const lower: integer; const utics: integer; const ltics: integer): boolean;
+function Old_Light_Strobe(const ATag: integer; const AUpper: integer; const ALower: integer; const AUtics: integer; const ALtics: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  args[1] := upper;
-  args[2] := lower;
-  args[3] := utics;
-  args[4] := ltics;
-  result := EVH_SpawnLight(nil, @args, 'LITE_STROBE');
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  LArgs[1] := AUpper;
+  LArgs[2] := ALower;
+  LArgs[3] := AUtics;
+  LArgs[4] := ALtics;
+  result := EVH_SpawnLight(nil, @LArgs, 'LITE_STROBE');
 end;
 
 //==============================================================================
@@ -1126,15 +1126,15 @@ end;
 // Action 232 (ZDoom)
 //
 //==============================================================================
-function Old_Light_StrobeDoom(const tag: integer; const utics: integer; const ltics: integer): boolean;
+function Old_Light_StrobeDoom(const ATag: integer; const AUtics: integer; const ALtics: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  args[1] := utics;
-  args[2] := ltics;
-  result := EVH_SpawnLight(nil, @args, 'LITE_STROBEDOOM');
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  LArgs[1] := AUtics;
+  LArgs[2] := ALtics;
+  result := EVH_SpawnLight(nil, @LArgs, 'LITE_STROBEDOOM');
 end;
 
 //==============================================================================
@@ -1143,15 +1143,15 @@ end;
 // Action 94
 //
 //==============================================================================
-function Old_Pillar_BuildAndCrush(const tag: integer; const speed: integer; const height: integer): boolean;
+function Old_Pillar_BuildAndCrush(const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  args[1] := speed;
-  args[2] := height;
-  result := EVH_BuildPillar(nil, @args, true);
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  LArgs[1] := ASpeed;
+  LArgs[2] := AHeight;
+  result := EVH_BuildPillar(nil, @LArgs, true);
 end;
 
 //==============================================================================
@@ -1160,15 +1160,15 @@ end;
 // Action 29
 //
 //==============================================================================
-function Old_Pillar_Build(const tag: integer; const speed: integer; const height: integer): boolean;
+function Old_Pillar_Build(const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  args[1] := speed;
-  args[2] := height;
-  result := EVH_BuildPillar(nil, @args, false);
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  LArgs[1] := ASpeed;
+  LArgs[2] := AHeight;
+  result := EVH_BuildPillar(nil, @LArgs, false);
 end;
 
 //==============================================================================
@@ -1177,16 +1177,16 @@ end;
 // Action 30
 //
 //==============================================================================
-function Old_Pillar_Open(const tag: integer; const speed: integer; const fdist: integer; const cdist: integer): boolean;
+function Old_Pillar_Open(const ATag: integer; const ASpeed: integer; const AFdist: integer; const ACdist: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  args[1] := speed;
-  args[2] := fdist;
-  args[3] := cdist;
-  result := EVH_OpenPillar(nil, @args);
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  LArgs[1] := ASpeed;
+  LArgs[2] := AFdist;
+  LArgs[3] := ACdist;
+  result := EVH_OpenPillar(nil, @LArgs);
 end;
 
 //==============================================================================
@@ -1195,16 +1195,16 @@ end;
 // Action 63
 //
 //==============================================================================
-function Old_Plat_DownByValue(const tag: integer; const speed: integer; const delay: integer; const height: integer): boolean;
+function Old_Plat_DownByValue(const ATag: integer; const ASpeed: integer; const ADelay: integer; const AHeight: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  args[1] := speed;
-  args[2] := delay;
-  args[3] := height;
-  result := EVH_DoPlat(nil, @args, 'PLAT_DOWNBYVALUEWAITUPSTAY', 0);
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  LArgs[1] := ASpeed;
+  LArgs[2] := ADelay;
+  LArgs[3] := AHeight;
+  result := EVH_DoPlat(nil, @LArgs, 'PLAT_DOWNBYVALUEWAITUPSTAY', 0);
 end;
 
 //==============================================================================
@@ -1213,15 +1213,15 @@ end;
 // Action 62
 //
 //==============================================================================
-function Old_Plat_DownWaitUpStay(const tag: integer; const speed: integer; const delay: integer): boolean;
+function Old_Plat_DownWaitUpStay(const ATag: integer; const ASpeed: integer; const ADelay: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  args[1] := speed;
-  args[2] := delay;
-  result := EVH_DoPlat(nil, @args, 'PLAT_DOWNWAITUPSTAY', 0);
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  LArgs[1] := ASpeed;
+  LArgs[2] := ADelay;
+  result := EVH_DoPlat(nil, @LArgs, 'PLAT_DOWNWAITUPSTAY', 0);
 end;
 
 //==============================================================================
@@ -1230,16 +1230,16 @@ end;
 // Action 206 (ZDoom)
 //
 //==============================================================================
-function Old_Plat_DownWaitUpStayLip(const tag: integer; const speed: integer; const delay: integer; const lip: integer): boolean;
+function Old_Plat_DownWaitUpStayLip(const ATag: integer; const ASpeed: integer; const ADelay: integer; const ALip: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  args[1] := speed;
-  args[2] := delay;
-  args[3] := lip;
-  result := EVH_DoPlat(nil, @args, 'PLAT_DOWNWAITUPSTAYLIP', 0);
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  LArgs[1] := ASpeed;
+  LArgs[2] := ADelay;
+  LArgs[3] := ALip;
+  result := EVH_DoPlat(nil, @LArgs, 'PLAT_DOWNWAITUPSTAYLIP', 0);
 end;
 
 //==============================================================================
@@ -1248,15 +1248,15 @@ end;
 // Action 60
 //
 //==============================================================================
-function Old_Plat_PerpetualRaise(const tag: integer; const speed: integer; const delay: integer): boolean;
+function Old_Plat_PerpetualRaise(const ATag: integer; const ASpeed: integer; const ADelay: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  args[1] := speed;
-  args[2] := delay;
-  result := EVH_DoPlat(nil, @args, 'PLAT_PERPETUALRAISE', 0);
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  LArgs[1] := ASpeed;
+  LArgs[2] := ADelay;
+  result := EVH_DoPlat(nil, @LArgs, 'PLAT_PERPETUALRAISE', 0);
 end;
 
 //==============================================================================
@@ -1265,16 +1265,16 @@ end;
 // Action 207 (ZDoom)
 //
 //==============================================================================
-function Old_Plat_PerpetualRaiseLip(const tag: integer; const speed: integer; const delay: integer; const lip: integer): boolean;
+function Old_Plat_PerpetualRaiseLip(const ATag: integer; const ASpeed: integer; const ADelay: integer; const ALip: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  args[1] := speed;
-  args[2] := delay;
-  args[3] := lip;
-  result := EVH_DoPlat(nil, @args, 'PLAT_PERPETUALRAISELIP', 0);
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  LArgs[1] := ASpeed;
+  LArgs[2] := ADelay;
+  LArgs[3] := ALip;
+  result := EVH_DoPlat(nil, @LArgs, 'PLAT_PERPETUALRAISELIP', 0);
 end;
 
 //==============================================================================
@@ -1283,16 +1283,16 @@ end;
 // Action 65
 //
 //==============================================================================
-function Old_Plat_UpByValue(const tag: integer; const speed: integer; const delay: integer; const height: integer): boolean;
+function Old_Plat_UpByValue(const ATag: integer; const ASpeed: integer; const ADelay: integer; const AHeight: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  args[1] := speed;
-  args[2] := delay;
-  args[3] := height;
-  result := EVH_DoPlat(nil, @args, 'PLAT_UPBYVALUEWAITDOWNSTAY', 0);
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  LArgs[1] := ASpeed;
+  LArgs[2] := ADelay;
+  LArgs[3] := AHeight;
+  result := EVH_DoPlat(nil, @LArgs, 'PLAT_UPBYVALUEWAITDOWNSTAY', 0);
 end;
 
 //==============================================================================
@@ -1301,15 +1301,15 @@ end;
 // Action 172 (ZDoom)
 //
 //==============================================================================
-function Old_Plat_UpNearestWaitDownStay (const tag: integer; const speed: integer; const delay: integer): boolean;
+function Old_Plat_UpNearestWaitDownStay (const ATag: integer; const ASpeed: integer; const ADelay: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  args[1] := speed;
-  args[2] := delay;
-  result := EVH_DoPlat(nil, @args, 'PLAT_UPNEARESTWAITDOWNSTAY', 0);
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  LArgs[1] := ASpeed;
+  LArgs[2] := ADelay;
+  result := EVH_DoPlat(nil, @LArgs, 'PLAT_UPNEARESTWAITDOWNSTAY', 0);
 end;
 
 //==============================================================================
@@ -1318,15 +1318,15 @@ end;
 // Action 64
 //
 //==============================================================================
-function Old_Plat_UpWaitDownStay(const tag: integer; const speed: integer; const delay: integer): boolean;
+function Old_Plat_UpWaitDownStay(const ATag: integer; const ASpeed: integer; const ADelay: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := tag;
-  args[1] := speed;
-  args[2] := delay;
-  result := EVH_DoPlat(nil, @args, 'PLAT_UPWAITDOWNSTAY', 0);
+  ClearArgs(@LArgs);
+  LArgs[0] := ATag;
+  LArgs[1] := ASpeed;
+  LArgs[2] := ADelay;
+  result := EVH_DoPlat(nil, @LArgs, 'PLAT_UPWAITDOWNSTAY', 0);
 end;
 
 //==============================================================================
@@ -1335,17 +1335,17 @@ end;
 // Action 8
 //
 //==============================================================================
-function Old_Polyobj_DoorSlide(const po: integer; const speed: integer; const angle: integer; const dist: integer; const delay: integer): boolean;
+function Old_Polyobj_DoorSlide(const APo: integer; const ASpeed: integer; const AAngle: integer; const ADist: integer; const ADelay: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := po;
-  args[1] := speed;
-  args[2] := angle;
-  args[3] := dist;
-  args[4] := delay;
-  result := EVH_OpenPolyDoor(nil, @args, 'PODOOR_SLIDE');
+  ClearArgs(@LArgs);
+  LArgs[0] := APo;
+  LArgs[1] := ASpeed;
+  LArgs[2] := AAngle;
+  LArgs[3] := ADist;
+  LArgs[4] := ADelay;
+  result := EVH_OpenPolyDoor(nil, @LArgs, 'PODOOR_SLIDE');
 end;
 
 //==============================================================================
@@ -1354,18 +1354,18 @@ end;
 // Action 7
 //
 //==============================================================================
-function Old_Polyobj_DoorSwing(const po: integer; const speed: integer; const angle: integer; const delay: integer): boolean;
+function Old_Polyobj_DoorSwing(const APo: integer; const ASpeed: integer; const AAngle: integer; const ADelay: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := po;
-  args[1] := Abs(speed);
-  args[2] := angle;
-  args[3] := delay;
-  if speed < 0 then
-    args[4] := 1;
-  result := EVH_OpenPolyDoor(nil, @args, 'PODOOR_SWING');
+  ClearArgs(@LArgs);
+  LArgs[0] := APo;
+  LArgs[1] := Abs(ASpeed);
+  LArgs[2] := AAngle;
+  LArgs[3] := ADelay;
+  if ASpeed < 0 then
+    LArgs[4] := 1;
+  result := EVH_OpenPolyDoor(nil, @LArgs, 'PODOOR_SWING');
 end;
 
 //==============================================================================
@@ -1374,16 +1374,16 @@ end;
 // Action 4
 //
 //==============================================================================
-function Old_Polyobj_Move(const po: integer; const speed: integer; const angle: integer; const dist: integer): boolean;
+function Old_Polyobj_Move(const APo: integer; const ASpeed: integer; const AAngle: integer; const ADist: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := po;
-  args[1] := speed;
-  args[2] := angle;
-  args[3] := dist;
-  result := EVH_MovePoly(nil, @args, false, false);
+  ClearArgs(@LArgs);
+  LArgs[0] := APo;
+  LArgs[1] := ASpeed;
+  LArgs[2] := AAngle;
+  LArgs[3] := ADist;
+  result := EVH_MovePoly(nil, @LArgs, false, false);
 end;
 
 //==============================================================================
@@ -1392,16 +1392,16 @@ end;
 // Action 6
 //
 //==============================================================================
-function Old_Polyobj_MoveTimes8(const po: integer; const speed: integer; const angle: integer; const dist: integer): boolean;
+function Old_Polyobj_MoveTimes8(const APo: integer; const ASpeed: integer; const AAngle: integer; const ADist: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := po;
-  args[1] := speed;
-  args[2] := angle;
-  args[3] := dist;
-  result := EVH_MovePoly(nil, @args, true, false);
+  ClearArgs(@LArgs);
+  LArgs[0] := APo;
+  LArgs[1] := ASpeed;
+  LArgs[2] := AAngle;
+  LArgs[3] := ADist;
+  result := EVH_MovePoly(nil, @LArgs, true, false);
 end;
 
 //==============================================================================
@@ -1410,16 +1410,16 @@ end;
 // Action 92
 //
 //==============================================================================
-function Old_Polyobj_OR_Move(const po: integer; const speed: integer; const angle: integer; const dist: integer): boolean;
+function Old_Polyobj_OR_Move(const APo: integer; const ASpeed: integer; const AAngle: integer; const ADist: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := po;
-  args[1] := speed;
-  args[2] := angle;
-  args[3] := dist;
-  result := EVH_MovePoly(nil, @args, false, true);
+  ClearArgs(@LArgs);
+  LArgs[0] := APo;
+  LArgs[1] := ASpeed;
+  LArgs[2] := AAngle;
+  LArgs[3] := ADist;
+  result := EVH_MovePoly(nil, @LArgs, false, true);
 end;
 
 //==============================================================================
@@ -1428,16 +1428,16 @@ end;
 // Action 93
 //
 //==============================================================================
-function Old_Polyobj_OR_MoveTimes8(const po: integer; const speed: integer; const angle: integer; const dist: integer): boolean;
+function Old_Polyobj_OR_MoveTimes8(const APo: integer; const ASpeed: integer; const AAngle: integer; const ADist: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := po;
-  args[1] := speed;
-  args[2] := angle;
-  args[3] := dist;
-  result := EVH_MovePoly(nil, @args, true, true);
+  ClearArgs(@LArgs);
+  LArgs[0] := APo;
+  LArgs[1] := ASpeed;
+  LArgs[2] := AAngle;
+  LArgs[3] := ADist;
+  result := EVH_MovePoly(nil, @LArgs, true, true);
 end;
 
 //==============================================================================
@@ -1446,15 +1446,15 @@ end;
 // Action 90
 //
 //==============================================================================
-function Old_Polyobj_OR_RotateLeft(const po: integer; const speed: integer; const angle: integer): boolean;
+function Old_Polyobj_OR_RotateLeft(const APo: integer; const ASpeed: integer; const AAngle: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := po;
-  args[1] := speed;
-  args[2] := angle;
-  result := EVH_RotatePoly(nil, @args, 1, true);
+  ClearArgs(@LArgs);
+  LArgs[0] := APo;
+  LArgs[1] := ASpeed;
+  LArgs[2] := AAngle;
+  result := EVH_RotatePoly(nil, @LArgs, 1, true);
 end;
 
 //==============================================================================
@@ -1463,15 +1463,15 @@ end;
 // Action 91
 //
 //==============================================================================
-function Old_Polyobj_OR_RotateRight(const po: integer; const speed: integer; const angle: integer): boolean;
+function Old_Polyobj_OR_RotateRight(const APo: integer; const ASpeed: integer; const AAngle: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := po;
-  args[1] := speed;
-  args[2] := angle;
-  result := EVH_RotatePoly(nil, @args, -1, true);
+  ClearArgs(@LArgs);
+  LArgs[0] := APo;
+  LArgs[1] := ASpeed;
+  LArgs[2] := AAngle;
+  result := EVH_RotatePoly(nil, @LArgs, -1, true);
 end;
 
 //==============================================================================
@@ -1480,15 +1480,15 @@ end;
 // Action 2
 //
 //==============================================================================
-function Old_Polyobj_RotateLeft(const po: integer; const speed: integer; const angle: integer): boolean;
+function Old_Polyobj_RotateLeft(const APo: integer; const ASpeed: integer; const AAngle: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := po;
-  args[1] := speed;
-  args[2] := angle;
-  result := EVH_RotatePoly(nil, @args, 1, false);
+  ClearArgs(@LArgs);
+  LArgs[0] := APo;
+  LArgs[1] := ASpeed;
+  LArgs[2] := AAngle;
+  result := EVH_RotatePoly(nil, @LArgs, 1, false);
 end;
 
 //==============================================================================
@@ -1497,15 +1497,15 @@ end;
 // Action 3
 //
 //==============================================================================
-function Old_Polyobj_RotateRight(const po: integer; const speed: integer; const angle: integer): boolean;
+function Old_Polyobj_RotateRight(const APo: integer; const ASpeed: integer; const AAngle: integer): boolean;
 var
-  args: argsbuffer_t;
+  LArgs: argsbuffer_t;
 begin
-  ClearArgs(@args);
-  args[0] := po;
-  args[1] := speed;
-  args[2] := angle;
-  result := EVH_RotatePoly(nil, @args, -1, false);
+  ClearArgs(@LArgs);
+  LArgs[0] := APo;
+  LArgs[1] := ASpeed;
+  LArgs[2] := AAngle;
+  result := EVH_RotatePoly(nil, @LArgs, -1, false);
 end;
 
 end.

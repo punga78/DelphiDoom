@@ -17,14 +17,14 @@ uses
 var
   WarningLog: TStringList;
 
-procedure I_Warning(const warning: string); overload;
+procedure I_Warning(const AWarning: string); overload;
 
 implementation
 
-procedure I_Warning(const warning: string);
+procedure I_Warning(const AWarning: string);
 begin
   if Assigned(WarningLog) then
-    WarningLog.Add(warning);
+    WarningLog.Add(AWarning);
 end;
 
 end.

@@ -60,99 +60,99 @@ end;
 
 {$IFDEF CPUX86}
 // the expressions of R_ComputeFake3DTables of r_fake3d.pas, with the same types
-procedure LegacyRows(L: Integer; c: Double; viewheight: Integer; var ylookup: TArray<Integer>);
+procedure LegacyRows(AL: Integer; AC: Double; AViewheight: Integer; var AYlookup: TArray<Integer>);
 var
-  buffer: array of Double;
-  buffer2: array of Double;
-  c1, c2: Double;
-  c1frac: Double;
-  invc2: Double;
-  r: Double;
-  i: Integer;
+  LBuffer: array of Double;
+  LBuffer2: array of Double;
+  LC1, LC2: Double;
+  LC1frac: Double;
+  LInvc2: Double;
+  LR: Double;
+  LI: Integer;
 begin
-  SetLength(buffer, viewheight);
-  SetLength(buffer2, viewheight);
-  SetLength(ylookup, viewheight);
-  c1 := 2 * (c - 1);
-  c2 := 2 - c;
-  invc2 := 1 / c2;
-  c1frac := c1 / viewheight;
-  buffer[0] := 0;
-  for i := 1 to viewheight - 1 do
-    buffer[i] := buffer[i - 1] + i * c1frac;
-  for i := 0 to viewheight - 1 do
-    buffer2[i] := buffer[i] + i * c2;
-  r := Sqrt(3);
-  if L >= 0 then
-    for i := 0 to viewheight - 1 do
-      ylookup[i] := Round(invc2 * (i + r * (buffer2[i] - i)));
-  if L < 0 then
-    for i := 0 to viewheight - 1 do
-      ylookup[i] := Round(invc2 * (i - r * (buffer2[i] - i)));
+  SetLength(LBuffer, AViewheight);
+  SetLength(LBuffer2, AViewheight);
+  SetLength(AYlookup, AViewheight);
+  LC1 := 2 * (AC - 1);
+  LC2 := 2 - AC;
+  LInvc2 := 1 / LC2;
+  LC1frac := LC1 / AViewheight;
+  LBuffer[0] := 0;
+  for LI := 1 to AViewheight - 1 do
+    LBuffer[LI] := LBuffer[LI - 1] + LI * LC1frac;
+  for LI := 0 to AViewheight - 1 do
+    LBuffer2[LI] := LBuffer[LI] + LI * LC2;
+  LR := Sqrt(3);
+  if AL >= 0 then
+    for LI := 0 to AViewheight - 1 do
+      AYlookup[LI] := Round(LInvc2 * (LI + LR * (LBuffer2[LI] - LI)));
+  if AL < 0 then
+    for LI := 0 to AViewheight - 1 do
+      AYlookup[LI] := Round(LInvc2 * (LI - LR * (LBuffer2[LI] - LI)));
 end;
 
-procedure LegacyEdges(l, maxbuffer: Integer; aspect: Double; viewwidth, viewheight, viewheightdiff,
-  viewheightrest: Integer; var lefttop, righttop, leftbottom, rightbottom: Integer;
-  var left, right, fracstep: TArray<Integer>);
+procedure LegacyEdges(AL, AMaxbuffer: Integer; AAspect: Double; AViewwidth, AViewheight, AViewheightdiff,
+  AViewheightrest: Integer; var ALefttop, ARighttop, ALeftbottom, ARightbottom: Integer;
+  var ALeft, ARight, AFracstep: TArray<Integer>);
 var
-  r: Double;
-  leftstep, rightstep: Double;
-  correction: Double;
-  i, j: Integer;
+  LR: Double;
+  LLeftstep, LRightstep: Double;
+  LCorrection: Double;
+  LI, LJ: Integer;
 begin
-  if l >= 0 then
+  if AL >= 0 then
   begin
-    lefttop := 0;
-    righttop := viewwidth - 1;
-    r := viewwidth / aspect;
-    leftbottom := Round(viewwidth - r);
-    rightbottom := viewwidth - leftbottom - 1;
-    leftstep := leftbottom - lefttop;
-    rightstep := rightbottom - righttop;
-    r := FRACUNIT / viewwidth;
-    for i := 0 to viewheightdiff do
+    ALefttop := 0;
+    ARighttop := AViewwidth - 1;
+    LR := AViewwidth / AAspect;
+    ALeftbottom := Round(AViewwidth - LR);
+    ARightbottom := AViewwidth - ALeftbottom - 1;
+    LLeftstep := ALeftbottom - ALefttop;
+    LRightstep := ARightbottom - ARighttop;
+    LR := FRACUNIT / AViewwidth;
+    for LI := 0 to AViewheightdiff do
     begin
-      correction := l / maxbuffer * Sin(i / (viewheight + viewheightrest)) * viewheight / 10;
-      left[i] := Round(lefttop + leftstep * i / viewheightdiff - correction);
-      if left[i] < 0 then
-        left[i] := 0;
-      right[i] := Round(righttop + rightstep * i / viewheightdiff + correction);
-      if right[i] >= viewwidth then
-        right[i] := viewwidth - 1;
-      fracstep[i] := Round((right[i] - left[i]) * r);
+      LCorrection := AL / AMaxbuffer * Sin(LI / (AViewheight + AViewheightrest)) * AViewheight / 10;
+      ALeft[LI] := Round(ALefttop + LLeftstep * LI / AViewheightdiff - LCorrection);
+      if ALeft[LI] < 0 then
+        ALeft[LI] := 0;
+      ARight[LI] := Round(ARighttop + LRightstep * LI / AViewheightdiff + LCorrection);
+      if ARight[LI] >= AViewwidth then
+        ARight[LI] := AViewwidth - 1;
+      AFracstep[LI] := Round((ARight[LI] - ALeft[LI]) * LR);
     end;
   end
   else
   begin
-    r := viewwidth / aspect;
-    lefttop := Round(viewwidth - r);
-    righttop := viewwidth - lefttop - 1;
-    leftbottom := 0;
-    rightbottom := viewwidth - 1;
-    leftstep := leftbottom - lefttop;
-    rightstep := rightbottom - righttop;
-    r := FRACUNIT / viewwidth;
-    for i := 0 to viewheightdiff - 1 do
+    LR := AViewwidth / AAspect;
+    ALefttop := Round(AViewwidth - LR);
+    ARighttop := AViewwidth - ALefttop - 1;
+    ALeftbottom := 0;
+    ARightbottom := AViewwidth - 1;
+    LLeftstep := ALeftbottom - ALefttop;
+    LRightstep := ARightbottom - ARighttop;
+    LR := FRACUNIT / AViewwidth;
+    for LI := 0 to AViewheightdiff - 1 do
     begin
-      j := i + viewheightrest;
-      left[j] := Round(lefttop + leftstep * i / viewheightdiff);
-      if left[j] < 0 then
-        left[j] := 0;
-      right[j] := Round(righttop + rightstep * i / viewheightdiff);
-      if right[j] >= viewwidth then
-        right[j] := viewwidth - 1;
-      fracstep[j] := Round((right[j] - left[j]) * r);
+      LJ := LI + AViewheightrest;
+      ALeft[LJ] := Round(ALefttop + LLeftstep * LI / AViewheightdiff);
+      if ALeft[LJ] < 0 then
+        ALeft[LJ] := 0;
+      ARight[LJ] := Round(ARighttop + LRightstep * LI / AViewheightdiff);
+      if ARight[LJ] >= AViewwidth then
+        ARight[LJ] := AViewwidth - 1;
+      AFracstep[LJ] := Round((ARight[LJ] - ALeft[LJ]) * LR);
     end;
   end;
 end;
 {$ENDIF}
 
 // what R_ComputeFake3DTables does with the rows between the two floating point parts
-procedure ClampRows(L, AViewHeight: Integer; var ARows: TArray<Integer>; out AViewHeightDiff, AViewHeightRest: Integer);
+procedure ClampRows(AL, AViewHeight: Integer; var ARows: TArray<Integer>; out AViewHeightDiff, AViewHeightRest: Integer);
 var
   LIndex, LDelta: Integer;
 begin
-  if L < 0 then
+  if AL < 0 then
   begin
     LDelta := AViewHeight - ARows[AViewHeight - 1] + 1;
     for LIndex := 0 to AViewHeight - 1 do

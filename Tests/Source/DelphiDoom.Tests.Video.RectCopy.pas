@@ -322,47 +322,47 @@ type
   TLongs0 = array[0..MaxInt div 8 - 1] of LongWord;
   PLongs0 = ^TLongs0;
 var
-  src: PBytes0;
-  dest: PLongs0;
-  destw, destw1, row, col, fracx, fracy, fracxstep4: Integer;
-  psrcl: PCardinal;
-  srcb: Byte;
+  LSrc: PBytes0;
+  LDest: PLongs0;
+  LDestw, LDestw1, LRow, LCol, LFracx, LFracy, LFracxstep4: Integer;
+  LPsrcl: PCardinal;
+  LSrcb: Byte;
 begin
-  destw1 := ADestW and $3;
-  fracxstep4 := 4 * AFracXStep;
-  fracy := AFracY;
-  destw := ADestW - destw1;
-  for row := ADestY to ADestY + ADestH - 1 do
+  LDestw1 := ADestW and $3;
+  LFracxstep4 := 4 * AFracXStep;
+  LFracy := AFracY;
+  LDestw := ADestW - LDestw1;
+  for LRow := ADestY to ADestY + ADestH - 1 do
   begin
-    fracx := 0;
-    dest := PLongs0(NativeInt(ADest) + (ADestPitch * row + ADestX) * 4);
-    src := PBytes0(NativeInt(ASource) + ASourcePitch * (fracy div 65536) + ASourceX);
-    col := 0;
-    while col < destw do
+    LFracx := 0;
+    LDest := PLongs0(NativeInt(ADest) + (ADestPitch * LRow + ADestX) * 4);
+    LSrc := PBytes0(NativeInt(ASource) + ASourcePitch * (LFracy div 65536) + ASourceX);
+    LCol := 0;
+    while LCol < LDestw do
     begin
-      psrcl := @src[LongWord(fracx) shr 16];
-      if psrcl^ = 0 then
+      LPsrcl := @LSrc[LongWord(LFracx) shr 16];
+      if LPsrcl^ = 0 then
       begin
-        Inc(col, 4);
-        fracx := fracx + fracxstep4;
+        Inc(LCol, 4);
+        LFracx := LFracx + LFracxstep4;
       end
       else
       begin
-        srcb := PByte(psrcl)^;
-        if srcb <> 0 then
-          dest[col] := PLongs0(APalette)[srcb];
-        Inc(col);
-        fracx := fracx + AFracXStep;
+        LSrcb := PByte(LPsrcl)^;
+        if LSrcb <> 0 then
+          LDest[LCol] := PLongs0(APalette)[LSrcb];
+        Inc(LCol);
+        LFracx := LFracx + AFracXStep;
       end;
     end;
-    for col := destw to destw + destw1 - 1 do
+    for LCol := LDestw to LDestw + LDestw1 - 1 do
     begin
-      srcb := src[LongWord(fracx) shr 16];
-      if srcb <> 0 then
-        dest[col] := PLongs0(APalette)[srcb];
-      fracx := fracx + AFracXStep;
+      LSrcb := LSrc[LongWord(LFracx) shr 16];
+      if LSrcb <> 0 then
+        LDest[LCol] := PLongs0(APalette)[LSrcb];
+      LFracx := LFracx + AFracXStep;
     end;
-    fracy := fracy + AFracYStep;
+    LFracy := LFracy + AFracYStep;
   end;
 end;
 

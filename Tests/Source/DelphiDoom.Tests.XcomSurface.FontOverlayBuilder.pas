@@ -281,9 +281,9 @@ var
 begin
   MakeFont('AB?', False);
   LOldWidth := FFont.GetCharSize(Ord('A')).W;
-  Assert.IsTrue(FFont.Original = nil);
+  Assert.IsTrue(not Assigned(FFont.Original));
   Assert.IsTrue(Apply);
-  Assert.IsTrue(FFont.Original <> nil);
+  Assert.IsTrue(Assigned(FFont.Original));
   // the font draws A with the new picture, its original with the picture of the game
   Assert.AreEqual(1, CharOf(Ord('A')).ImageIndex);
   Assert.IsTrue(FFont.Original.TryGetChar(Ord('A'), LChar));
@@ -302,7 +302,7 @@ begin
   MakeFont('AB?', False);
   FRasterizer.DefaultHeight := 20;
   Assert.IsFalse(Apply);
-  Assert.IsTrue(FFont.Original = nil);
+  Assert.IsTrue(not Assigned(FFont.Original));
 end;
 
 procedure TTestXcomSurfaceFontOverlayBuilder.DovrebbeAccettareUnFontPiuGrandeEntroLaTolleranza;

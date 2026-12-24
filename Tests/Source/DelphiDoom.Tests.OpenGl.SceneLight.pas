@@ -22,7 +22,7 @@ type
   strict private
     FTable: TGlSceneLightTable;
     // the text of gld_CalcLightLevel of gl_render.pas before IdTech1\GlScene
-    function OldCalcLightLevel(const AGamma: Byte; lightlevel: Integer): Single;
+    function OldCalcLightLevel(const AGamma: Byte; ALightlevel: Integer): Single;
   public
     [Setup]
     procedure Setup;
@@ -45,25 +45,25 @@ implementation
 
 { TTestOpenGlSceneLight }
 
-function gl_i_min(const a, b: Integer): Integer;
+function gl_i_min(const AA, AB: Integer): Integer;
 begin
-  if a > b then
-    Result := b
+  if AA > AB then
+    Result := AB
   else
-    Result := a;
+    Result := AA;
 end;
 
-function gl_i_max(const a, b: Integer): Integer;
+function gl_i_max(const AA, AB: Integer): Integer;
 begin
-  if a > b then
-    Result := a
+  if AA > AB then
+    Result := AA
   else
-    Result := b;
+    Result := AB;
 end;
 
-function TTestOpenGlSceneLight.OldCalcLightLevel(const AGamma: Byte; lightlevel: Integer): Single;
+function TTestOpenGlSceneLight.OldCalcLightLevel(const AGamma: Byte; ALightlevel: Integer): Single;
 begin
-  Result := FTable[AGamma][gl_i_max(gl_i_min((lightlevel), 255), 0)];
+  Result := FTable[AGamma][gl_i_max(gl_i_min((ALightlevel), 255), 0)];
 end;
 
 procedure TTestOpenGlSceneLight.Setup;

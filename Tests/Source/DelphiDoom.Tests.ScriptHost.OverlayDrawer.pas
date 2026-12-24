@@ -25,7 +25,7 @@ type
     FCanvas: TFakeOverlayCanvas;
     FCanvasRef: IOverlayCanvas;
     FDrawer: TOverlayDrawer;
-    function Pixel(const X, Y: Integer): Byte;
+    function Pixel(const AX, AY: Integer): Byte;
     function CountPixels: Integer;
     function NewPatchLump(const AName: string; const AWidth, AHeight, ALeftOffset,
       ATopOffset: Integer; const APixels: array of Byte): Integer;
@@ -145,9 +145,9 @@ begin
   FCanvasRef := nil;
 end;
 
-function TTestScriptHostOverlayDrawer.Pixel(const X, Y: Integer): Byte;
+function TTestScriptHostOverlayDrawer.Pixel(const AX, AY: Integer): Byte;
 begin
-  Result := FDrawer.OverlayScreen^[X + Y * OVERLAYWIDTH];
+  Result := FDrawer.OverlayScreen^[AX + AY * OVERLAYWIDTH];
 end;
 
 function TTestScriptHostOverlayDrawer.CountPixels: Integer;

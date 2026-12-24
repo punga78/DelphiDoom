@@ -37,9 +37,9 @@ type
   TParityRunner = class
   strict private
     class function Describe(AValue: Cardinal; ARaised: Boolean): string; static;
-    class function CallBinary(const AFunction: TParityBinary; A, B: Integer;
+    class function CallBinary(const AFunction: TParityBinary; AA, AB: Integer;
       out AResult: Integer): Boolean; static;
-    class function CallUnsigned(const AFunction: TParityBinaryUnsigned; A, B: Cardinal;
+    class function CallUnsigned(const AFunction: TParityBinaryUnsigned; AA, AB: Cardinal;
       out AResult: Cardinal): Boolean; static;
     class procedure RequireOracle(const AName: string; AAssigned: Boolean); static;
     class procedure CheckGolden(const AName: string; AFingerprint: TFingerprint); static;
@@ -84,26 +84,26 @@ begin
     Result := Format('$%.8x (%d)', [AValue, Integer(AValue)]);
 end;
 
-class function TParityRunner.CallBinary(const AFunction: TParityBinary; A, B: Integer;
+class function TParityRunner.CallBinary(const AFunction: TParityBinary; AA, AB: Integer;
   out AResult: Integer): Boolean;
 begin
   Result := True;
   AResult := 0;
   try
-    AResult := AFunction(A, B);
+    AResult := AFunction(AA, AB);
   except
     on E: Exception do
       Result := False;
   end;
 end;
 
-class function TParityRunner.CallUnsigned(const AFunction: TParityBinaryUnsigned; A, B: Cardinal;
+class function TParityRunner.CallUnsigned(const AFunction: TParityBinaryUnsigned; AA, AB: Cardinal;
   out AResult: Cardinal): Boolean;
 begin
   Result := True;
   AResult := 0;
   try
-    AResult := AFunction(A, B);
+    AResult := AFunction(AA, AB);
   except
     on E: Exception do
       Result := False;
@@ -198,8 +198,8 @@ var
   LIndexA: Integer;
   LIndexB: Integer;
   LCount: Integer;
-  A: Integer;
-  B: Integer;
+  LA: Integer;
+  LB: Integer;
   LFingerprint: TFingerprint;
 
   procedure Check(AFirst, ASecond: Integer);
@@ -242,15 +242,15 @@ begin
     LState := $2545F491;
     for LCount := 1 to ARandomPairs do
     begin
-      A := NextScaled(LState);
-      B := NextScaled(LState);
-      Check(A, B);
+      LA := NextScaled(LState);
+      LB := NextScaled(LState);
+      Check(LA, LB);
       // also the plain 32 bit values, whatever their size. The second one is drawn first: it is
       // the order the 32 bit compiler gave to the two calls when they were arguments (the 64 bit
       // one goes left to right), and the golden fingerprints were made with those inputs
-      B := Integer(NextRandom(LState));
-      A := Integer(NextRandom(LState));
-      Check(A, B);
+      LB := Integer(NextRandom(LState));
+      LA := Integer(NextRandom(LState));
+      Check(LA, LB);
     end;
     CheckGolden(AName, LFingerprint);
   finally
@@ -266,8 +266,8 @@ var
   LIndexA: Integer;
   LIndexB: Integer;
   LCount: Integer;
-  A: Cardinal;
-  B: Cardinal;
+  LA: Cardinal;
+  LB: Cardinal;
   LFingerprint: TFingerprint;
 
   procedure Check(AFirst, ASecond: Cardinal);
@@ -310,12 +310,12 @@ begin
     for LCount := 1 to ARandomPairs do
     begin
       // the second value is drawn first, as the 32 bit compiler did (see CompareBinary)
-      B := Cardinal(NextScaled(LState));
-      A := Cardinal(NextScaled(LState));
-      Check(A, B);
-      B := NextRandom(LState);
-      A := NextRandom(LState);
-      Check(A, B);
+      LB := Cardinal(NextScaled(LState));
+      LA := Cardinal(NextScaled(LState));
+      Check(LA, LB);
+      LB := NextRandom(LState);
+      LA := NextRandom(LState);
+      Check(LA, LB);
     end;
     CheckGolden(AName, LFingerprint);
   finally

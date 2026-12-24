@@ -25,13 +25,13 @@ type
 
 implementation
 
-function OldChange(const fastparm, newnm, oldnm: Boolean): Integer;
+function OldChange(const AFastparm, ANewnm, AOldnm: Boolean): Integer;
 begin
   // G_InitNew as it was: 1 = the speed of the fast field, 2 = the normal one, 0 = nothing
   Result := 0;
-  if fastparm or (newnm and not oldnm) then
+  if AFastparm or (ANewnm and not AOldnm) then
     Result := 1
-  else if (not newnm) and oldnm then
+  else if (not ANewnm) and AOldnm then
     Result := 2;
 end;
 

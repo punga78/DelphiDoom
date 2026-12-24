@@ -54,7 +54,7 @@ type
     function GetStringOrCreate(const AName, ADefault: AnsiString): AnsiString;
   end;
 
-function Vec(const X, Y, Z: Single): TVec3;
+function Vec(const AX, AY, AZ: Single): TVec3;
 function Bits(const AValue: Single): Cardinal;
 function Hex(const AValue: Cardinal): string;
 /// <summary>The bytes below 32, above 126 and the backslash as \xNN, as the tool of the C does</summary>
@@ -62,11 +62,11 @@ function Escaped(const AText: string): string;
 
 implementation
 
-function Vec(const X, Y, Z: Single): TVec3;
+function Vec(const AX, AY, AZ: Single): TVec3;
 begin
-  Result[0] := X;
-  Result[1] := Y;
-  Result[2] := Z;
+  Result[0] := AX;
+  Result[1] := AY;
+  Result[2] := AZ;
 end;
 
 function Bits(const AValue: Single): Cardinal;

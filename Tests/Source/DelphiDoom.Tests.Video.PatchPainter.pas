@@ -88,55 +88,55 @@ end;
 procedure OldDraw(const APatch: PByte; const AOffsets: PVideoIntegerRow; const AWidth: Integer;
   const ADestTop: PByte; const AStride: Integer; const ATranslation: PVideoByteRow; const AFlipped: Boolean);
 var
-  count: Integer;
-  col: Integer;
-  column: POldPost;
-  desttop: PByte;
-  dest: PByte;
-  source: PByte;
-  delta, prevdelta: Integer;
-  tallpatch: Boolean;
-  ofs: Integer;
+  LCount: Integer;
+  LCol: Integer;
+  LColumn: POldPost;
+  LDesttop: PByte;
+  LDest: PByte;
+  LSource: PByte;
+  LDelta, LPrevdelta: Integer;
+  LTallpatch: Boolean;
+  LOfs: Integer;
 begin
-  col := 0;
-  desttop := ADestTop;
-  while col < AWidth do
+  LCol := 0;
+  LDesttop := ADestTop;
+  while LCol < AWidth do
   begin
     if AFlipped then
-      ofs := AOffsets[AWidth - 1 - col]
+      LOfs := AOffsets[AWidth - 1 - LCol]
     else
-      ofs := AOffsets[col];
-    column := POldPost(NativeInt(APatch) + ofs);
-    delta := 0;
-    tallpatch := False;
-    while column.topdelta <> $FF do
+      LOfs := AOffsets[LCol];
+    LColumn := POldPost(NativeInt(APatch) + LOfs);
+    LDelta := 0;
+    LTallpatch := False;
+    while LColumn.topdelta <> $FF do
     begin
-      source := PByte(NativeInt(column) + 3);
-      delta := delta + column.topdelta;
-      dest := PByte(NativeInt(desttop) + delta * AStride);
-      count := column.length;
+      LSource := PByte(NativeInt(LColumn) + 3);
+      LDelta := LDelta + LColumn.topdelta;
+      LDest := PByte(NativeInt(LDesttop) + LDelta * AStride);
+      LCount := LColumn.length;
 
-      while count > 0 do
+      while LCount > 0 do
       begin
-        dest^ := ATranslation[source^];
-        Inc(source);
-        Inc(dest, AStride);
-        Dec(count);
+        LDest^ := ATranslation[LSource^];
+        Inc(LSource);
+        Inc(LDest, AStride);
+        Dec(LCount);
       end;
-      if not tallpatch then
+      if not LTallpatch then
       begin
-        prevdelta := column.topdelta;
-        column := POldPost(NativeInt(column) + column.length + 4);
-        if column.topdelta > prevdelta then
-          delta := 0
+        LPrevdelta := LColumn.topdelta;
+        LColumn := POldPost(NativeInt(LColumn) + LColumn.length + 4);
+        if LColumn.topdelta > LPrevdelta then
+          LDelta := 0
         else
-          tallpatch := True;
+          LTallpatch := True;
       end
       else
-        column := POldPost(NativeInt(column) + column.length + 4);
+        LColumn := POldPost(NativeInt(LColumn) + LColumn.length + 4);
     end;
-    Inc(col);
-    Inc(desttop);
+    Inc(LCol);
+    Inc(LDesttop);
   end;
 end;
 

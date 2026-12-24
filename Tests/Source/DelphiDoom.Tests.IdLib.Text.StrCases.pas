@@ -87,139 +87,139 @@ const
 class procedure TIdLibStrCases.Run(const ALines: TStrings);
 var
   LSamples: TArray<AnsiString>;
-  I, J, P, C: Integer;
+  LI, LJ, LP, LC: Integer;
   LText: AnsiString;
-  A, T: TIdStr;
+  LA, LT: TIdStr;
   LFloats: array[0..13] of Single;
   LInts: array[0..11] of Integer;
   LRemoved: Boolean;
 
   procedure Int(const AName: string; const AValue: Integer);
   begin
-    ALines.Add(Format('%s %d %d', [AName, I, AValue]));
+    ALines.Add(Format('%s %d %d', [AName, LI, AValue]));
   end;
 
   procedure Mut(const AName: string; const AValue: TIdStr);
   begin
-    ALines.Add(Format('%s %d %s', [AName, I, Esc(AValue.Text)]));
+    ALines.Add(Format('%s %d %s', [AName, LI, Esc(AValue.Text)]));
   end;
 
   procedure Fresh;
   begin
-    T := TIdStr.Create(LText);
+    LT := TIdStr.Create(LText);
   end;
 
 begin
   LSamples := Samples;
-  for I := 0 to 19 do
+  for LI := 0 to 19 do
   begin
-    LText := LSamples[I];
-    A := TIdStr.Create(LText);
-    Int('len', A.Length);
-    Int('IsNumeric', B(A.IsNumeric));
-    Int('IsColor', B(A.IsColor));
-    Int('HasLower', B(A.HasLower));
-    Int('HasUpper', B(A.HasUpper));
-    Int('LengthWithoutColors', A.LengthWithoutColors);
+    LText := LSamples[LI];
+    LA := TIdStr.Create(LText);
+    Int('len', LA.Length);
+    Int('IsNumeric', B(LA.IsNumeric));
+    Int('IsColor', B(LA.IsColor));
+    Int('HasLower', B(LA.HasLower));
+    Int('HasUpper', B(LA.HasUpper));
+    Int('LengthWithoutColors', LA.LengthWithoutColors);
     Int('Hash', TIdStrings.Hash(LText));
     Int('IHash', TIdStrings.IHash(LText));
-    if A.Length > 3 then
+    if LA.Length > 3 then
       Int('Hash3', TIdStrings.Hash(LText, 3))
     else
-      Int('Hash3', TIdStrings.Hash(LText, A.Length));
-    Int('FileNameHash', A.FileNameHash);
-    Int('Last.', A.Last('.'));
-    Int('Last/', A.Last('/'));
-    Int('FindChar', A.Find('l'));
-    Int('FindCharRange', A.Find('l', 3, 6));
-    Int('FindText', A.Find('o'));
-    Int('FindTextI', A.Find('O', False));
-    Int('FindTextRange', A.Find('a', True, 1, 5));
+      Int('Hash3', TIdStrings.Hash(LText, LA.Length));
+    Int('FileNameHash', LA.FileNameHash);
+    Int('Last.', LA.Last('.'));
+    Int('Last/', LA.Last('/'));
+    Int('FindChar', LA.Find('l'));
+    Int('FindCharRange', LA.Find('l', 3, 6));
+    Int('FindText', LA.Find('o'));
+    Int('FindTextI', LA.Find('O', False));
+    Int('FindTextRange', LA.Find('a', True, 1, 5));
     Int('CheckExt1', B(TIdStrings.CheckExtension(LText, 'map')));
     Int('CheckExt2', B(TIdStrings.CheckExtension(LText, 'MAP')));
     Int('CheckExt3', B(TIdStrings.CheckExtension(LText, 'e')));
     Int('CheckExt4', B(TIdStrings.CheckExtension(LText, 'tga')));
-    Int('IsEmpty', B(A.IsEmpty));
-    Fresh; T.RemoveColors; Mut('RemoveColors', T);
-    Fresh; T.ToLower; Mut('ToLower', T);
-    Fresh; T.ToUpper; Mut('ToUpper', T);
-    ALines.Add(Format('StripMediaName %d %s', [I, Esc(TIdStrings.StripMediaName(LText))]));
-    Mut('Left3', A.Left(3));
-    Mut('Right3', A.Right(3));
-    Mut('Right100', A.Right(100));
-    Mut('Mid2_4', A.Mid(2, 4));
-    Mut('Mid0_100', A.Mid(0, 100));
-    Mut('Mid50_2', A.Mid(50, 2));
-    Fresh; T.StripLeading('a'); Mut('StripLeadingC', T);
-    Fresh; T.StripLeading('ab'); Mut('StripLeadingS', T);
-    Fresh; T.StripLeading(' '); Mut('StripLeadingSpace', T);
-    Fresh; LRemoved := T.StripLeadingOnce('ab');
-    ALines.Add(Format('StripLeadingOnce %d %d %s', [I, B(LRemoved), Esc(T.Text)]));
-    Fresh; T.StripTrailing('c'); Mut('StripTrailingC', T);
-    Fresh; T.StripTrailing('bc'); Mut('StripTrailingS', T);
-    Fresh; LRemoved := T.StripTrailingOnce('bc');
-    ALines.Add(Format('StripTrailingOnce %d %d %s', [I, B(LRemoved), Esc(T.Text)]));
-    Fresh; T.Strip(' '); Mut('StripSpace', T);
-    Fresh; T.Strip('abc'); Mut('StripAbc', T);
-    Fresh; T.StripTrailingWhitespace; Mut('StripTrailingWhitespace', T);
-    Fresh; T.StripQuotes; Mut('StripQuotes', T);
-    Fresh; T.BackSlashesToSlashes; Mut('BackSlashesToSlashes', T);
-    Fresh; T.SetFileExtension('txt'); Mut('SetFileExtension1', T);
-    Fresh; T.SetFileExtension('.xyz'); Mut('SetFileExtension2', T);
-    Fresh; T.StripFileExtension; Mut('StripFileExtension', T);
-    Fresh; T.StripAbsoluteFileExtension; Mut('StripAbsoluteFileExtension', T);
-    Fresh; T.DefaultFileExtension('def'); Mut('DefaultFileExtension', T);
-    Fresh; T.DefaultPath('base/'); Mut('DefaultPath', T);
-    Fresh; T.AppendPath('sub\x.tga'); Mut('AppendPath1', T);
-    Fresh; T.AppendPath('/y'); Mut('AppendPath2', T);
-    Fresh; T.AppendPath(''); Mut('AppendPath3', T);
-    Fresh; T.StripFilename; Mut('StripFilename', T);
-    Fresh; T.StripPath; Mut('StripPath', T);
-    Mut('ExtractFilePath', A.ExtractFilePath);
-    Mut('ExtractFileName', A.ExtractFileName);
-    Mut('ExtractFileBase', A.ExtractFileBase);
-    Mut('ExtractFileExtension', A.ExtractFileExtension);
-    Fresh; T.Insert('XY', 2); Mut('InsertS', T);
-    Fresh; T.Insert('Z', -5); Mut('InsertC', T);
-    Fresh; T.Insert('!!', 100); Mut('InsertEnd', T);
-    Fresh; T.CapLength(4); Mut('CapLength4', T);
-    Fresh; T.CapLength(100); Mut('CapLength100', T);
-    Fresh; T.Replace('a', 'XX'); Mut('ReplaceA', T);
-    Fresh; T.Replace('abc', '-'); Mut('ReplaceAbc', T);
-    Fresh; T.Replace('l', ''); Mut('ReplaceL', T);
-    Fresh; T.Replace('o', '0000000000'); Mut('ReplaceLong', T);
-    Fresh; T.Append('123456', 3); Mut('AppendN', T);
-    Fresh; T.Append('#'); Mut('AppendC', T);
-    Fresh; T.Fill('*', 5); Mut('Fill', T);
-    Fresh; T := A + '+' + A; Mut('Plus', T);
-    Int('Cmp0', B(A = TIdStr.Create('hello')));
+    Int('IsEmpty', B(LA.IsEmpty));
+    Fresh; LT.RemoveColors; Mut('RemoveColors', LT);
+    Fresh; LT.ToLower; Mut('ToLower', LT);
+    Fresh; LT.ToUpper; Mut('ToUpper', LT);
+    ALines.Add(Format('StripMediaName %d %s', [LI, Esc(TIdStrings.StripMediaName(LText))]));
+    Mut('Left3', LA.Left(3));
+    Mut('Right3', LA.Right(3));
+    Mut('Right100', LA.Right(100));
+    Mut('Mid2_4', LA.Mid(2, 4));
+    Mut('Mid0_100', LA.Mid(0, 100));
+    Mut('Mid50_2', LA.Mid(50, 2));
+    Fresh; LT.StripLeading('a'); Mut('StripLeadingC', LT);
+    Fresh; LT.StripLeading('ab'); Mut('StripLeadingS', LT);
+    Fresh; LT.StripLeading(' '); Mut('StripLeadingSpace', LT);
+    Fresh; LRemoved := LT.StripLeadingOnce('ab');
+    ALines.Add(Format('StripLeadingOnce %d %d %s', [LI, B(LRemoved), Esc(LT.Text)]));
+    Fresh; LT.StripTrailing('c'); Mut('StripTrailingC', LT);
+    Fresh; LT.StripTrailing('bc'); Mut('StripTrailingS', LT);
+    Fresh; LRemoved := LT.StripTrailingOnce('bc');
+    ALines.Add(Format('StripTrailingOnce %d %d %s', [LI, B(LRemoved), Esc(LT.Text)]));
+    Fresh; LT.Strip(' '); Mut('StripSpace', LT);
+    Fresh; LT.Strip('abc'); Mut('StripAbc', LT);
+    Fresh; LT.StripTrailingWhitespace; Mut('StripTrailingWhitespace', LT);
+    Fresh; LT.StripQuotes; Mut('StripQuotes', LT);
+    Fresh; LT.BackSlashesToSlashes; Mut('BackSlashesToSlashes', LT);
+    Fresh; LT.SetFileExtension('txt'); Mut('SetFileExtension1', LT);
+    Fresh; LT.SetFileExtension('.xyz'); Mut('SetFileExtension2', LT);
+    Fresh; LT.StripFileExtension; Mut('StripFileExtension', LT);
+    Fresh; LT.StripAbsoluteFileExtension; Mut('StripAbsoluteFileExtension', LT);
+    Fresh; LT.DefaultFileExtension('def'); Mut('DefaultFileExtension', LT);
+    Fresh; LT.DefaultPath('base/'); Mut('DefaultPath', LT);
+    Fresh; LT.AppendPath('sub\x.tga'); Mut('AppendPath1', LT);
+    Fresh; LT.AppendPath('/y'); Mut('AppendPath2', LT);
+    Fresh; LT.AppendPath(''); Mut('AppendPath3', LT);
+    Fresh; LT.StripFilename; Mut('StripFilename', LT);
+    Fresh; LT.StripPath; Mut('StripPath', LT);
+    Mut('ExtractFilePath', LA.ExtractFilePath);
+    Mut('ExtractFileName', LA.ExtractFileName);
+    Mut('ExtractFileBase', LA.ExtractFileBase);
+    Mut('ExtractFileExtension', LA.ExtractFileExtension);
+    Fresh; LT.Insert('XY', 2); Mut('InsertS', LT);
+    Fresh; LT.Insert('Z', -5); Mut('InsertC', LT);
+    Fresh; LT.Insert('!!', 100); Mut('InsertEnd', LT);
+    Fresh; LT.CapLength(4); Mut('CapLength4', LT);
+    Fresh; LT.CapLength(100); Mut('CapLength100', LT);
+    Fresh; LT.Replace('a', 'XX'); Mut('ReplaceA', LT);
+    Fresh; LT.Replace('abc', '-'); Mut('ReplaceAbc', LT);
+    Fresh; LT.Replace('l', ''); Mut('ReplaceL', LT);
+    Fresh; LT.Replace('o', '0000000000'); Mut('ReplaceLong', LT);
+    Fresh; LT.Append('123456', 3); Mut('AppendN', LT);
+    Fresh; LT.Append('#'); Mut('AppendC', LT);
+    Fresh; LT.Fill('*', 5); Mut('Fill', LT);
+    Fresh; LT := LA + '+' + LA; Mut('Plus', LT);
+    Int('Cmp0', B(LA = TIdStr.Create('hello')));
   end;
 
-  for I := 0 to 19 do
-    for J := 0 to 19 do
-      ALines.Add(Format('pair %d %d %d %d %d %d %d %d %d %d', [I, J, TIdStrings.Cmp(LSamples[I], LSamples[J]),
-        TIdStrings.Icmp(LSamples[I], LSamples[J]), TIdStrings.Cmpn(LSamples[I], LSamples[J], 5),
-        TIdStrings.Icmpn(LSamples[I], LSamples[J], 5), TIdStrings.IcmpNoColor(LSamples[I], LSamples[J]),
-        TIdStrings.IcmpPath(LSamples[I], LSamples[J]), TIdStrings.IcmpnPath(LSamples[I], LSamples[J], 6),
-        TIdStr.Create(LSamples[I]).CmpPrefix(LSamples[J])]));
+  for LI := 0 to 19 do
+    for LJ := 0 to 19 do
+      ALines.Add(Format('pair %d %d %d %d %d %d %d %d %d %d', [LI, LJ, TIdStrings.Cmp(LSamples[LI], LSamples[LJ]),
+        TIdStrings.Icmp(LSamples[LI], LSamples[LJ]), TIdStrings.Cmpn(LSamples[LI], LSamples[LJ], 5),
+        TIdStrings.Icmpn(LSamples[LI], LSamples[LJ], 5), TIdStrings.IcmpNoColor(LSamples[LI], LSamples[LJ]),
+        TIdStrings.IcmpPath(LSamples[LI], LSamples[LJ]), TIdStrings.IcmpnPath(LSamples[LI], LSamples[LJ], 6),
+        TIdStr.Create(LSamples[LI]).CmpPrefix(LSamples[LJ])]));
 
-  for P := 0 to 10 do
-    for I := 0 to 19 do
-      ALines.Add(Format('filter %d %d %d %d', [P, I, B(TIdStrings.Filter(PATTERNS[P], LSamples[I], True)),
-        B(TIdStrings.Filter(PATTERNS[P], LSamples[I], False))]));
+  for LP := 0 to 10 do
+    for LI := 0 to 19 do
+      ALines.Add(Format('filter %d %d %d %d', [LP, LI, B(TIdStrings.Filter(PATTERNS[LP], LSamples[LI], True)),
+        B(TIdStrings.Filter(PATTERNS[LP], LSamples[LI], False))]));
 
   LFloats[0] := 0.0; LFloats[1] := 1.0; LFloats[2] := -1.5; LFloats[3] := 0.1; LFloats[4] := 3.14159274;
   LFloats[5] := 100.0; LFloats[6] := 1e-7; LFloats[7] := 1234.5678; LFloats[8] := 16777216.0;
   LFloats[9] := 0.5; LFloats[10] := 40000.25; LFloats[11] := 1e9; LFloats[12] := -0.000001; LFloats[13] := 2.5;
-  for I := 0 to 13 do
+  for LI := 0 to 13 do
   begin
-    A := TIdStr.FromFloat(LFloats[I]);
-    ALines.Add(Format('ctorfloat %d %s', [I, Esc(A.Text)]));
-    T := 'v=';
-    T.AppendFloat(LFloats[I]);
-    ALines.Add(Format('pluseqfloat %d %s', [I, Esc(T.Text)]));
-    for P := 0 to 3 do
-      ALines.Add(Format('floatarray %d %d %s', [I, P, Esc(TIdStrings.FloatArrayToString([LFloats[I]], P))]));
+    LA := TIdStr.FromFloat(LFloats[LI]);
+    ALines.Add(Format('ctorfloat %d %s', [LI, Esc(LA.Text)]));
+    LT := 'v=';
+    LT.AppendFloat(LFloats[LI]);
+    ALines.Add(Format('pluseqfloat %d %s', [LI, Esc(LT.Text)]));
+    for LP := 0 to 3 do
+      ALines.Add(Format('floatarray %d %d %s', [LI, LP, Esc(TIdStrings.FloatArrayToString([LFloats[LI]], LP))]));
   end;
   ALines.Add('floatarray3 ' + Esc(TIdStrings.FloatArrayToString([LFloats[0], LFloats[1], LFloats[2]], 2)));
   ALines.Add('floatarray5 ' + Esc(TIdStrings.FloatArrayToString([LFloats[2], LFloats[3], LFloats[4], LFloats[5],
@@ -227,31 +227,31 @@ begin
   LInts[0] := 0; LInts[1] := 5; LInts[2] := 999; LInts[3] := 1000; LInts[4] := 1234; LInts[5] := 99999;
   LInts[6] := 1000000; LInts[7] := 12345678; LInts[8] := 1000000000; LInts[9] := 2147483647; LInts[10] := -5;
   LInts[11] := -1000;
-  for I := 0 to 11 do
+  for LI := 0 to 11 do
   begin
-    ALines.Add(Format('formatnumber %d %s', [I, Esc(TIdStrings.FormatNumber(LInts[I]))]));
-    ALines.Add(Format('ctorint %d %s', [I, Esc(TIdStr.FromInteger(LInts[I]).Text)]));
-    ALines.Add(Format('ctoruint %d %s', [I, Esc(TIdStr.FromCardinal(Cardinal(LInts[I])).Text)]));
-    T := 'n';
-    T.AppendInteger(LInts[I]);
-    T.AppendCardinal(Cardinal(LInts[I]));
-    T.AppendBoolean(True);
-    T.Append('c');
-    ALines.Add(Format('pluseq %d %s', [I, Esc(T.Text)]));
+    ALines.Add(Format('formatnumber %d %s', [LI, Esc(TIdStrings.FormatNumber(LInts[LI]))]));
+    ALines.Add(Format('ctorint %d %s', [LI, Esc(TIdStr.FromInteger(LInts[LI]).Text)]));
+    ALines.Add(Format('ctoruint %d %s', [LI, Esc(TIdStr.FromCardinal(Cardinal(LInts[LI])).Text)]));
+    LT := 'n';
+    LT.AppendInteger(LInts[LI]);
+    LT.AppendCardinal(Cardinal(LInts[LI]));
+    LT.AppendBoolean(True);
+    LT.Append('c');
+    ALines.Add(Format('pluseq %d %s', [LI, Esc(LT.Text)]));
   end;
   ALines.Add('ctorbool ' + Esc(TIdStr.FromBoolean(True).Text));
   ALines.Add('ctorchar ' + Esc(TIdStr.FromChar('q').Text));
   ALines.Add('ctorrange1 ' + Esc(TIdStr.Create('hello world', 2, 7).Text));
   ALines.Add('ctorrange2 ' + Esc(TIdStr.Create('hello world', -4, 100).Text));
   ALines.Add('ctorrange3 ' + Esc(TIdStr.Create('hello world', 9, 3).Text));
-  C := 0;
-  while C < 256 do
+  LC := 0;
+  while LC < 256 do
   begin
-    ALines.Add(Format('chars %d %d%d%d%d%d%d%d%d %d %d', [C, B(TIdStrings.CharIsPrintable(C)),
-      B(TIdStrings.CharIsLower(C)), B(TIdStrings.CharIsUpper(C)), B(TIdStrings.CharIsAlpha(C)),
-      B(TIdStrings.CharIsNumeric(C)), B(TIdStrings.CharIsNewLine(AnsiChar(C))), B(TIdStrings.CharIsTab(AnsiChar(C))),
-      TIdStrings.ColorIndex(C), Ord(TIdStrings.ToLower(AnsiChar(C))), Ord(TIdStrings.ToUpper(AnsiChar(C)))]));
-    Inc(C, 5);
+    ALines.Add(Format('chars %d %d%d%d%d%d%d%d%d %d %d', [LC, B(TIdStrings.CharIsPrintable(LC)),
+      B(TIdStrings.CharIsLower(LC)), B(TIdStrings.CharIsUpper(LC)), B(TIdStrings.CharIsAlpha(LC)),
+      B(TIdStrings.CharIsNumeric(LC)), B(TIdStrings.CharIsNewLine(AnsiChar(LC))), B(TIdStrings.CharIsTab(AnsiChar(LC))),
+      TIdStrings.ColorIndex(LC), Ord(TIdStrings.ToLower(AnsiChar(LC))), Ord(TIdStrings.ToUpper(AnsiChar(LC)))]));
+    Inc(LC, 5);
   end;
 end;
 

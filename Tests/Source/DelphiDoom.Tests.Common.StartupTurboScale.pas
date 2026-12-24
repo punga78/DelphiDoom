@@ -40,14 +40,14 @@ uses
 // Copy of the block of D_DoomMain of the four games before the extraction
 function TTestStartupTurboScale.OldScale(const AArgument: string): Integer;
 var
-  scale: Integer;
+  LScale: Integer;
 begin
-  scale := TDelphiRoutines.atoi(AArgument, 200);
-  if scale < 10 then
-    scale := 10
-  else if scale > 200 then
-    scale := 200;
-  Result := scale;
+  LScale := TDelphiRoutines.atoi(AArgument, 200);
+  if LScale < 10 then
+    LScale := 10
+  else if LScale > 200 then
+    LScale := 200;
+  Result := LScale;
 end;
 
 procedure TTestStartupTurboScale.DovrebbeDareLaScalaAttesa(const AArgument: string; AExpected: Integer);

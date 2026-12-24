@@ -260,33 +260,33 @@ var
   LDot: Integer;
   LKnown: Integer;
 
-  function Upper(const S: string): string;
+  function Upper(const AText: string): string;
   var
-    K: Integer;
+    LK: Integer;
   begin
-    Result := S;
-    for K := 1 to Length(Result) do
-      if (Result[K] >= 'a') and (Result[K] <= 'z') then
-        Result[K] := Char(Ord(Result[K]) - 32);
+    Result := AText;
+    for LK := 1 to Length(Result) do
+      if (Result[LK] >= 'a') and (Result[LK] <= 'z') then
+        Result[LK] := Char(Ord(Result[LK]) - 32);
   end;
 
-  function Fix(const S: string): string;
+  function Fix(const AText: string): string;
   var
-    K: Integer;
-    Last: Char;
-    Tmp: string;
+    LK: Integer;
+    LLast: Char;
+    LTmp: string;
   begin
-    Tmp := S;
-    for K := 1 to Length(Tmp) do
-      if Tmp[K] = '/' then
-        Tmp[K] := '\';
+    LTmp := AText;
+    for LK := 1 to Length(LTmp) do
+      if LTmp[LK] = '/' then
+        LTmp[LK] := '\';
     Result := '';
-    Last := #0;
-    for K := 1 to Length(Tmp) do
+    LLast := #0;
+    for LK := 1 to Length(LTmp) do
     begin
-      if (Last <> '\') or (Tmp[K] <> '\') then
-        Result := Result + Tmp[K];
-      Last := Tmp[K];
+      if (LLast <> '\') or (LTmp[LK] <> '\') then
+        Result := Result + LTmp[LK];
+      LLast := LTmp[LK];
     end;
   end;
 

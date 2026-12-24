@@ -43,112 +43,112 @@ var
 
 // The first part of G_InitNew, copied as it was; the test of the map in the WADs is the
 // parameter missing
-procedure OldDoom(const missing: Boolean; var episode, map: Integer);
+procedure OldDoom(const AMissing: Boolean; var AEpisode, AMap: Integer);
 begin
-  if episode < 1 then
-    episode := 1;
+  if AEpisode < 1 then
+    AEpisode := 1;
 
-  if missing then
-    if not (((episode = 9) and (map = 9)) or ((map = 99) and (episode = 0))) then
+  if AMissing then
+    if not (((AEpisode = 9) and (AMap = 9)) or ((AMap = 99) and (AEpisode = 0))) then
     begin
       if gamemode = retail then
       begin
-        if episode > 4 then
-          episode := 4;
+        if AEpisode > 4 then
+          AEpisode := 4;
       end
       else if gamemode = shareware then
       begin
-        if episode > 1 then
-          episode := 1;  // only start episode 1 on shareware
+        if AEpisode > 1 then
+          AEpisode := 1;  // only start episode 1 on shareware
       end
       else
       begin
-        if episode > 3 then
-          episode := 3;
+        if AEpisode > 3 then
+          AEpisode := 3;
       end;
 
-      if map < 1 then
-        map := 1;
+      if AMap < 1 then
+        AMap := 1;
 
-      if (map > 9) and (gamemode <> commercial) then
-        map := 9;
+      if (AMap > 9) and (gamemode <> commercial) then
+        AMap := 9;
 
       // JVAL: Chex Support
       if customgame in [cg_chex, cg_chex2] then
       begin
-        if map > 5 then
-          map := 5;
-        if episode > 1 then
-          episode := 1;
+        if AMap > 5 then
+          AMap := 5;
+        if AEpisode > 1 then
+          AEpisode := 1;
       end;
 
       // JVAL: Hacx Support
       if customgame = cg_hacx then
       begin
-        if map > 20 then
-          map := 20;
-        if episode > 1 then
-          episode := 1;
+        if AMap > 20 then
+          AMap := 20;
+        if AEpisode > 1 then
+          AEpisode := 1;
       end;
     end;
 end;
 
-procedure OldHeretic(const missing: Boolean; var episode, map: Integer);
+procedure OldHeretic(const AMissing: Boolean; var AEpisode, AMap: Integer);
 begin
-  if episode < 1 then
-    episode := 1;
+  if AEpisode < 1 then
+    AEpisode := 1;
 
-  if map < 1 then
-    map := 1
-  else if map > 9 then
-    map := 9;
+  if AMap < 1 then
+    AMap := 1
+  else if AMap > 9 then
+    AMap := 9;
 
-  if missing then
+  if AMissing then
   begin
     if gamemode = shareware then
     begin
-      if episode > 1 then
-       episode := 1;  // only start episode 1 on shareware
+      if AEpisode > 1 then
+       AEpisode := 1;  // only start episode 1 on shareware
     end
     else
     begin
       if gamemode = extendedwad then
       begin
-        if episode > 5 then
-          episode := 5;
+        if AEpisode > 5 then
+          AEpisode := 5;
       end
       else
       begin
-        if episode > 3 then
-          episode := 3;
+        if AEpisode > 3 then
+          AEpisode := 3;
       end;
     end;
   end;
 end;
 
-procedure OldStrife(var map: Integer);
+procedure OldStrife(var AMap: Integer);
 begin
   if gamemode = shareware then
   begin
-    if not (map in [32, 33, 34]) then
-      map := 32;
+    if not (AMap in [32, 33, 34]) then
+      AMap := 32;
   end
   else
   begin
-    if map > 34 then
-      map := 1;
+    if AMap > 34 then
+      AMap := 1;
   end;
 
-  if map < 1 then
-    map := 1;
+  if AMap < 1 then
+    AMap := 1;
 end;
 
-procedure OldHexen(var map: Integer);
+procedure OldHexen(var AMap: Integer);
 begin
-  if map < 1 then
-    map := 1
-  else if map > 99 then
-    map := 99;
+  if AMap < 1 then
+    AMap := 1
+  else if AMap > 99 then
+    AMap := 99;
 end;
 
 function ToEdition(const AMode: TOldGameMode): TNewGameEdition;

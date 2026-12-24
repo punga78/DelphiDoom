@@ -135,42 +135,42 @@ var
 // the collectors and painters are the ones of this unit, the vertical sync is TEngineGlVSync, the 2D mode
 // is TEngineGl2dMode, the players are the ones of the session.
 
-procedure OldInfinitePerspective(fovy: GLdouble; aspect: GLdouble; znear: GLdouble);
+procedure OldInfinitePerspective(AFovy: GLdouble; AAspect: GLdouble; AZnear: GLdouble);
 var
-  left, right, bottom, top: GLdouble;
-  m: array[0..15] of GLdouble;
+  LLeft, LRight, LBottom, LTop: GLdouble;
+  LM: array[0..15] of GLdouble;
 begin
-  top := znear * tan(fovy * __glPi / 360.0);
-  bottom := -top;
-  left := bottom * aspect;
-  right := top * aspect;
+  LTop := AZnear * tan(AFovy * __glPi / 360.0);
+  LBottom := -LTop;
+  LLeft := LBottom * AAspect;
+  LRight := LTop * AAspect;
 
-  m[ 0] := (2 * znear) / (right - left);
-  m[ 4] := 0;
-  m[ 8] := (right + left) / (right - left);
-  m[12] := 0;
+  LM[ 0] := (2 * AZnear) / (LRight - LLeft);
+  LM[ 4] := 0;
+  LM[ 8] := (LRight + LLeft) / (LRight - LLeft);
+  LM[12] := 0;
 
-  m[ 1] := 0;
-  m[ 5] := (2 * znear) / (top - bottom);
-  m[ 9] := (top + bottom) / (top - bottom);
-  m[13] := 0;
+  LM[ 1] := 0;
+  LM[ 5] := (2 * AZnear) / (LTop - LBottom);
+  LM[ 9] := (LTop + LBottom) / (LTop - LBottom);
+  LM[13] := 0;
 
-  m[ 2] := 0;
-  m[ 6] := 0;
-  m[10] := -1;
-  m[14] := -2 * znear;
+  LM[ 2] := 0;
+  LM[ 6] := 0;
+  LM[10] := -1;
+  LM[14] := -2 * AZnear;
 
-  m[ 3] := 0;
-  m[ 7] := 0;
-  m[11] := -1;
-  m[15] := 0;
+  LM[ 3] := 0;
+  LM[ 7] := 0;
+  LM[11] := -1;
+  LM[15] := 0;
 
-  glMultMatrixd(@m);
+  glMultMatrixd(@LM);
 end;
 
 procedure OldStartDrawScene;
 var
-  height: integer;
+  LHeight: integer;
 begin
   if TGlDefsState.gl_shared_texture_palette then
     glEnable(GL_SHARED_TEXTURE_PALETTE_EXT);
@@ -179,13 +179,13 @@ begin
   GOldVSync.Update;
 
   if TRendererMain.screenblocks > 10 then
-    height := TGameDefState.SCREENHEIGHT
+    LHeight := TGameDefState.SCREENHEIGHT
   else if TRendererMain.screenblocks = 10 then
-    height := TGameDefState.SCREENHEIGHT
+    LHeight := TGameDefState.SCREENHEIGHT
   else
-    height := (TRendererMain.screenblocks * TGameDefState.SCREENHEIGHT div 10) and not 7;
+    LHeight := (TRendererMain.screenblocks * TGameDefState.SCREENHEIGHT div 10) and not 7;
 
-  glViewport(TRendererDraw.viewwindowx, TGameDefState.SCREENHEIGHT - (height + TRendererDraw.viewwindowy - ((height - TRendererDraw.viewheight) div 2)), TRendererDraw.viewwidth, height);
+  glViewport(TRendererDraw.viewwindowx, TGameDefState.SCREENHEIGHT - (LHeight + TRendererDraw.viewwindowy - ((LHeight - TRendererDraw.viewheight) div 2)), TRendererDraw.viewwidth, LHeight);
   if TRendererMain.screenblocks > 10 then
   begin
     glDisable(GL_SCISSOR_TEST);
@@ -261,9 +261,9 @@ end;
 
 procedure OldEndDrawScene;
 var
-  player: Pplayer_t;
+  LPlayer: Pplayer_t;
 begin
-  player := @TGameSession.Players[TGameSession.displayplayer];
+  LPlayer := @TGameSession.Players[TGameSession.displayplayer];
 
   glDisable(GL_POLYGON_SMOOTH);
 
@@ -280,7 +280,7 @@ begin
   if GOldScissorOn then
     glEnable(GL_SCISSOR_TEST);
 
-  if player.fixedcolormap = 32 then
+  if LPlayer.fixedcolormap = 32 then
   begin
     glBlendFunc(GL_ONE_MINUS_DST_COLOR, GL_ZERO);
     glColor4f(1.0, 1.0, 1.0, 1.0);
@@ -313,7 +313,7 @@ begin
     glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 
 {$IFDEF DOOM_OR_STRIFE}
-  if TRendererColormapsState.customcolormap <> nil then
+  if Assigned(TRendererColormapsState.customcolormap) then
   begin
     TGlRenderRoutines.extra_red := TGlRenderRoutines.extra_red + TRendererColormapsState.customcolormap.fog_r;
     if TGlRenderRoutines.extra_red > 1.0 then

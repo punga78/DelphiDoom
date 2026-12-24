@@ -77,7 +77,7 @@ end;
 
 procedure TTestMp3FeedStream.DovrebbeEssereVuotoAllInizio;
 begin
-  Assert.IsTrue(FStream.Peek = nil);
+  Assert.IsNull(FStream.Peek);
   Assert.AreEqual(0, FStream.Available);
   Assert.AreEqual(0, FStream.Size);
   Assert.AreEqual(0, FStream.Position);

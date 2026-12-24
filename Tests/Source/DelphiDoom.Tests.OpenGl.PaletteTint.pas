@@ -20,7 +20,7 @@ type
   TTestOpenGlPaletteTint = class(TObject)
   strict private
     // the text of the branch of gld_SetPalette of gl_render.pas (no shared palette) before IdTech1\GlScene
-    procedure OldTint(palette: Integer; const AHexen: Boolean; out ARed, AGreen, ABlue, AAlpha: Single);
+    procedure OldTint(APalette: Integer; const AHexen: Boolean; out ARed, AGreen, ABlue, AAlpha: Single);
   public
     [Test]
     procedure DovrebbeDareLoStessoColoreDelVecchioPerOgniPaletta;
@@ -42,46 +42,46 @@ implementation
 
 { TTestOpenGlPaletteTint }
 
-procedure TTestOpenGlPaletteTint.OldTint(palette: Integer; const AHexen: Boolean; out ARed, AGreen, ABlue,
+procedure TTestOpenGlPaletteTint.OldTint(APalette: Integer; const AHexen: Boolean; out ARed, AGreen, ABlue,
   AAlpha: Single);
 begin
   ARed := 0.0;
   AGreen := 0.0;
   ABlue := 0.0;
   AAlpha := 0.0;
-  if palette > 0 then
+  if APalette > 0 then
   begin
-    if palette <= 8 then
+    if APalette <= 8 then
     begin
-      ARed := palette / 2.0;
+      ARed := APalette / 2.0;
       AGreen := 0.0;
       ABlue := 0.0;
-      AAlpha := palette / 10.0;
+      AAlpha := APalette / 10.0;
     end
-    else if palette <= 12 then
+    else if APalette <= 12 then
     begin
-      palette := palette - 8;
-      ARed := palette * 1.0;
-      AGreen := palette * 0.8;
-      ABlue := palette * 0.1;
-      AAlpha := palette / 11.0;
+      APalette := APalette - 8;
+      ARed := APalette * 1.0;
+      AGreen := APalette * 0.8;
+      ABlue := APalette * 0.1;
+      AAlpha := APalette / 11.0;
     end
-    else if palette = 13 then
+    else if APalette = 13 then
     begin
       ARed := 0.4;
       AGreen := 1.0;
       ABlue := 0.0;
       AAlpha := 0.2;
     end
-    else if AHexen and (palette < 21) then
+    else if AHexen and (APalette < 21) then
     begin
-      palette := palette - 13;
+      APalette := APalette - 13;
       ARed := 0.0;
-      AGreen := palette / 2.0;
+      AGreen := APalette / 2.0;
       ABlue := 0.0;
-      AAlpha := palette / 10.0;
+      AAlpha := APalette / 10.0;
     end
-    else if AHexen and (palette = 21) then
+    else if AHexen and (APalette = 21) then
     begin
       ARed := 0.0;
       AGreen := 0.0;

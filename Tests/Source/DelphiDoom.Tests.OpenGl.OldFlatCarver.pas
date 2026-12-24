@@ -74,9 +74,9 @@ var
   // what the old code wrote: one line per polygon, "sector:x,y;x,y;..."
   old_loops: TStringList;
 
-function gld_FlatEdgeClipper(numpoints: PInteger; points: Pvertex_tArray; numclippers: integer; clippers: Pdivline_tArray): Pvertex_tArray;
-procedure gld_CarveFlats(bspnode: integer; numdivlines: integer; divlines: Pdivline_tArray; sectorclosed: PBooleanArray);
-procedure gld_GetSubSectorVertices(sectorclosed: PBooleanArray);
+function gld_FlatEdgeClipper(ANumpoints: PInteger; APoints: Pvertex_tArray; ANumclippers: integer; AClippers: Pdivline_tArray): Pvertex_tArray;
+procedure gld_CarveFlats(ABspnode: integer; ANumdivlines: integer; ADivlines: Pdivline_tArray; ASectorclosed: PBooleanArray);
+procedure gld_GetSubSectorVertices(ASectorclosed: PBooleanArray);
 
 implementation
 
@@ -86,320 +86,320 @@ const
   MININT = Low(Integer);
   MAX_CC_SIDES = 64;
 
-procedure realloc(var p: pointer; const oldsize, newsize: integer);
+procedure realloc(var AP: pointer; const AOldsize, ANewsize: integer);
 begin
-  ReallocMem(p, newsize);
+  ReallocMem(AP, ANewsize);
 end;
 
-function malloc(const size: integer): pointer;
+function malloc(const ASize: integer): pointer;
 begin
-  GetMem(Result, size);
+  GetMem(Result, ASize);
 end;
 
-procedure memfree(var p: pointer; const size: integer);
+procedure memfree(var AP: pointer; const ASize: integer);
 begin
-  FreeMem(p);
-  p := nil;
+  FreeMem(AP);
+  AP := nil;
 end;
 
-procedure memmove(dest, src: pointer; count: integer);
+procedure memmove(ADest, ASrc: pointer; ACount: integer);
 begin
-  Move(src^, dest^, count);
+  Move(ASrc^, ADest^, ACount);
 end;
 
-procedure memcpy(dest, src: pointer; count: integer);
+procedure memcpy(ADest, ASrc: pointer; ACount: integer);
 begin
-  Move(src^, dest^, count);
+  Move(ASrc^, ADest^, ACount);
 end;
 
-procedure I_Error(const s: string);
+procedure I_Error(const AText: string);
 begin
-  raise Exception.Create(s);
+  raise Exception.Create(AText);
 end;
 
-procedure OldRecordLoop(const sectorid: integer; const points: Pvertex_tArray; const count: integer);
+procedure OldRecordLoop(const ASectorid: integer; const APoints: Pvertex_tArray; const ACount: integer);
 var
-  i: integer;
-  s: string;
+  LI: integer;
+  LS: string;
 begin
-  s := IntToStr(sectorid) + ':';
-  for i := 0 to count - 1 do
-    s := s + IntToStr(points[i].x) + ',' + IntToStr(points[i].y) + ';';
-  old_loops.Add(s);
+  LS := IntToStr(ASectorid) + ':';
+  for LI := 0 to ACount - 1 do
+    LS := LS + IntToStr(APoints[LI].x) + ',' + IntToStr(APoints[LI].y) + ';';
+  old_loops.Add(LS);
 end;
 
 // ------------------------- the old text starts here ---------------------------
 
-function FIX2DBL(const x: fixed_t): double;
+function FIX2DBL(const AX: fixed_t): double;
 begin
-  result := x / 1.0;
+  result := AX / 1.0;
 end;
 
-function gld_PointOnSide(p: Pvertex_t; d: Pdivline_t): boolean;
+function gld_PointOnSide(AP: Pvertex_t; AD: Pdivline_t): boolean;
 begin
   // We'll return false if the point c is on the left side.
-  result := (FIX2DBL(d.y) - FIX2DBL(p.y)) * FIX2DBL(d.dx) - (FIX2DBL(d.x) - FIX2DBL(p.x)) * FIX2DBL(d.dy) >= 0;
+  result := (FIX2DBL(AD.y) - FIX2DBL(AP.y)) * FIX2DBL(AD.dx) - (FIX2DBL(AD.x) - FIX2DBL(AP.x)) * FIX2DBL(AD.dy) >= 0;
 end;
 
-procedure gld_CalcIntersectionVertex(s: Pvertex_t; e: Pvertex_t; d: Pdivline_t; i: Pvertex_t);
+procedure gld_CalcIntersectionVertex(AText: Pvertex_t; AE: Pvertex_t; AD: Pdivline_t; AI: Pvertex_t);
 var
-  ax: double;
-  ay: double;
-  bx: double;
-  by: double;
-  cx: double;
-  cy: double;
-  dx: double;
-  dy: double;
-  r: double;
+  LAx: double;
+  LAy: double;
+  LBx: double;
+  LBy: double;
+  LCx: double;
+  LCy: double;
+  LDx: double;
+  LDy: double;
+  LR: double;
 begin
-  ax := FIX2DBL(s.x);
-  ay := FIX2DBL(s.y);
-  bx := FIX2DBL(e.x);
-  by := FIX2DBL(e.y);
-  cx := FIX2DBL(d.x);
-  cy := FIX2DBL(d.y);
-  dx := cx + FIX2DBL(d.dx);
-  dy := cy + FIX2DBL(d.dy);
-  r := ((ay - cy) * (dx - cx) - (ax - cx) * (dy - cy)) / ((bx - ax) * (dy - cy) - (by - ay) * (dx - cx));
-  i.x := round(FIX2DBL(s.x) + r * (FIX2DBL(e.x) - FIX2DBL(s.x)));
-  i.y := round(FIX2DBL(s.y) + r * (FIX2DBL(e.y) - FIX2DBL(s.y)));
+  LAx := FIX2DBL(AText.x);
+  LAy := FIX2DBL(AText.y);
+  LBx := FIX2DBL(AE.x);
+  LBy := FIX2DBL(AE.y);
+  LCx := FIX2DBL(AD.x);
+  LCy := FIX2DBL(AD.y);
+  LDx := LCx + FIX2DBL(AD.dx);
+  LDy := LCy + FIX2DBL(AD.dy);
+  LR := ((LAy - LCy) * (LDx - LCx) - (LAx - LCx) * (LDy - LCy)) / ((LBx - LAx) * (LDy - LCy) - (LBy - LAy) * (LDx - LCx));
+  AI.x := round(FIX2DBL(AText.x) + LR * (FIX2DBL(AE.x) - FIX2DBL(AText.x)));
+  AI.y := round(FIX2DBL(AText.y) + LR * (FIX2DBL(AE.y) - FIX2DBL(AText.y)));
 end;
 
-function gld_FlatEdgeClipper(numpoints: PInteger; points: Pvertex_tArray; numclippers: integer; clippers: Pdivline_tArray): Pvertex_tArray;
+function gld_FlatEdgeClipper(ANumpoints: PInteger; APoints: Pvertex_tArray; ANumclippers: integer; AClippers: Pdivline_tArray): Pvertex_tArray;
 var
-  sidelist: array[0..MAX_CC_SIDES - 1] of boolean;
-  i, k, num: integer;
-  curclip: Pdivline_t;
-  startIdx, endIdx: integer;
-  newvert: vertex_t;
-  previdx: integer;
+  LSidelist: array[0..MAX_CC_SIDES - 1] of boolean;
+  LI, LK, LNum: integer;
+  LCurclip: Pdivline_t;
+  LStartIdx, LEndIdx: integer;
+  LNewvert: vertex_t;
+  LPrevidx: integer;
 begin
-  num := numpoints^;
+  LNum := ANumpoints^;
   // We'll clip the polygon with each of the divlines. The left side of
   // each divline is discarded.
-  for i := 0 to numclippers - 1 do
+  for LI := 0 to ANumclippers - 1 do
   begin
-    curclip := @clippers[i];
+    LCurclip := @AClippers[LI];
 
     // First we'll determine the side of each vertex. Points are allowed
     // to be on the line.
-    for k := 0 to num - 1 do
-      sidelist[k] := gld_PointOnSide(@points[k], curclip);
+    for LK := 0 to LNum - 1 do
+      LSidelist[LK] := gld_PointOnSide(@APoints[LK], LCurclip);
 
-    k := 0;
-    while k < num do
+    LK := 0;
+    while LK < LNum do
     begin
-      startIdx := k;
-      endIdx := k + 1;
+      LStartIdx := LK;
+      LEndIdx := LK + 1;
       // Check the end index.
-      if endIdx = num then
-        endIdx := 0; // Wrap-around.
+      if LEndIdx = LNum then
+        LEndIdx := 0; // Wrap-around.
       // Clipping will happen when the ends are on different sides.
-      if sidelist[startIdx] <> sidelist[endIdx] then
+      if LSidelist[LStartIdx] <> LSidelist[LEndIdx] then
       begin
-        gld_CalcIntersectionVertex(@points[startIdx], @points[endIdx], curclip, @newvert);
+        gld_CalcIntersectionVertex(@APoints[LStartIdx], @APoints[LEndIdx], LCurclip, @LNewvert);
 
         // Add the new vertex. Also modify the sidelist.
-        inc(num);
-        realloc(pointer(points), (num - 1) * SizeOf(vertex_t), num * SizeOf(vertex_t));
-        if num >= MAX_CC_SIDES then
+        inc(LNum);
+        realloc(pointer(APoints), (LNum - 1) * SizeOf(vertex_t), LNum * SizeOf(vertex_t));
+        if LNum >= MAX_CC_SIDES then
           I_Error('gld_FlatEdgeClipper(): Too many points in carver');
 
         // Make room for the new vertex.
-        memmove(@points[endIdx + 1], @points[endIdx], (num - endIdx - 1) * SizeOf(vertex_t)); // VJ SOS
-        memcpy(@points[endIdx], @newvert, SizeOf(newvert));
+        memmove(@APoints[LEndIdx + 1], @APoints[LEndIdx], (LNum - LEndIdx - 1) * SizeOf(vertex_t)); // VJ SOS
+        memcpy(@APoints[LEndIdx], @LNewvert, SizeOf(LNewvert));
 
-        memmove(@sidelist[endIdx + 1], @sidelist[endIdx], num - endIdx - 1);
-        sidelist[endIdx] := true;
+        memmove(@LSidelist[LEndIdx + 1], @LSidelist[LEndIdx], LNum - LEndIdx - 1);
+        LSidelist[LEndIdx] := true;
 
         // Skip over the new vertex.
-        inc(k);
+        inc(LK);
       end;
-      inc(k);
+      inc(LK);
     end;
 
     // Now we must discard the points that are on the wrong side.
-    k := 0;
-    while k < num do
+    LK := 0;
+    while LK < LNum do
     begin
-      if not sidelist[k] then
+      if not LSidelist[LK] then
       begin
-        memmove(@points[k], @points[k + 1], (num - k - 1) * SizeOf(vertex_t));
-        memmove(@sidelist[k], @sidelist[k + 1], num - k - 1);
-        dec(num);
+        memmove(@APoints[LK], @APoints[LK + 1], (LNum - LK - 1) * SizeOf(vertex_t));
+        memmove(@LSidelist[LK], @LSidelist[LK + 1], LNum - LK - 1);
+        dec(LNum);
       end
       else
-        inc(k);
+        inc(LK);
     end;
   end;
 
   // Screen out consecutive identical points.
-  i := 0;
-  while i < num do
+  LI := 0;
+  while LI < LNum do
   begin
-    previdx := i - 1;
-    if previdx < 0 then
-      previdx := num - 1;
-    if (points[i].x = points[previdx].x) and (points[i].y = points[previdx].y) then
+    LPrevidx := LI - 1;
+    if LPrevidx < 0 then
+      LPrevidx := LNum - 1;
+    if (APoints[LI].x = APoints[LPrevidx].x) and (APoints[LI].y = APoints[LPrevidx].y) then
     begin
       // This point (i) must be removed.
-      memmove(@points[i], @points[i + 1], (num - i - 1) * SizeOf(vertex_t));
-      dec(num)
+      memmove(@APoints[LI], @APoints[LI + 1], (LNum - LI - 1) * SizeOf(vertex_t));
+      dec(LNum)
     end
     else
-      inc(i);
+      inc(LI);
   end;
 
-  numpoints^ := num;
-  result := points;
+  ANumpoints^ := LNum;
+  result := APoints;
 end;
 
-procedure gld_FlatConvexCarver(ssidx: integer; num: integer; list: Pdivline_tArray);
+procedure gld_FlatConvexCarver(ASsidx: integer; ANum: integer; AList: Pdivline_tArray);
 var
-  ssec: POldSubsector;
-  numclippers: integer;
-  clippers: Pdivline_tArray;
-  i, numedgepoints: integer;
-  edgepoints: Pvertex_tArray;
-  seg: POldSeg;
-  plist: Pdivline_t;
-  snum: integer;
+  LSsec: POldSubsector;
+  LNumclippers: integer;
+  LClippers: Pdivline_tArray;
+  LI, LNumedgepoints: integer;
+  LEdgepoints: Pvertex_tArray;
+  LSeg: POldSeg;
+  LPlist: Pdivline_t;
+  LSnum: integer;
 begin
-  ssec := @old_subsectors[ssidx];
-  snum := ssec.numlines;
-  numclippers := num + snum;
+  LSsec := @old_subsectors[ASsidx];
+  LSnum := LSsec.numlines;
+  LNumclippers := ANum + LSnum;
 
-  clippers := malloc(numclippers * SizeOf(divline_t));
-  for i := 0 to num - 1 do
+  LClippers := malloc(LNumclippers * SizeOf(divline_t));
+  for LI := 0 to ANum - 1 do
   begin
-    plist := @list[num - i - 1];
-    clippers[i].x := plist.x;
-    clippers[i].y := plist.y;
-    clippers[i].dx := plist.dx;
-    clippers[i].dy := plist.dy;
+    LPlist := @AList[ANum - LI - 1];
+    LClippers[LI].x := LPlist.x;
+    LClippers[LI].y := LPlist.y;
+    LClippers[LI].dx := LPlist.dx;
+    LClippers[LI].dy := LPlist.dy;
   end;
-  for i := num to numclippers - 1 do
+  for LI := ANum to LNumclippers - 1 do
   begin
-    snum := ssec.firstline;
-    seg := @old_segs[snum + i - num];
-    clippers[i].x := seg.v1.x;
-    clippers[i].y := seg.v1.y;
-    clippers[i].dx := seg.v2.x - seg.v1.x;
-    clippers[i].dy := seg.v2.y - seg.v1.y;
+    LSnum := LSsec.firstline;
+    LSeg := @old_segs[LSnum + LI - ANum];
+    LClippers[LI].x := LSeg.v1.x;
+    LClippers[LI].y := LSeg.v1.y;
+    LClippers[LI].dx := LSeg.v2.x - LSeg.v1.x;
+    LClippers[LI].dy := LSeg.v2.y - LSeg.v1.y;
   end;
 
   // Setup the 'worldwide' polygon.
-  numedgepoints := 4;
-  edgepoints := malloc(numedgepoints * Sizeof(vertex_t));
+  LNumedgepoints := 4;
+  LEdgepoints := malloc(LNumedgepoints * Sizeof(vertex_t));
 
-  edgepoints[0].x := MININT;
-  edgepoints[0].y := MAXINT;
+  LEdgepoints[0].x := MININT;
+  LEdgepoints[0].y := MAXINT;
 
-  edgepoints[1].x := MAXINT;
-  edgepoints[1].y := MAXINT;
+  LEdgepoints[1].x := MAXINT;
+  LEdgepoints[1].y := MAXINT;
 
-  edgepoints[2].x := MAXINT;
-  edgepoints[2].y := MININT;
+  LEdgepoints[2].x := MAXINT;
+  LEdgepoints[2].y := MININT;
 
-  edgepoints[3].x := MININT;
-  edgepoints[3].y := MININT;
+  LEdgepoints[3].x := MININT;
+  LEdgepoints[3].y := MININT;
 
   // Do some clipping, <snip> <snip>
-  edgepoints := gld_FlatEdgeClipper(@numedgepoints, edgepoints, numclippers, clippers);
+  LEdgepoints := gld_FlatEdgeClipper(@LNumedgepoints, LEdgepoints, LNumclippers, LClippers);
 
-  if numedgepoints >= 3 then
-    OldRecordLoop(ssec.sectorid, edgepoints, numedgepoints);
+  if LNumedgepoints >= 3 then
+    OldRecordLoop(LSsec.sectorid, LEdgepoints, LNumedgepoints);
   // We're done, free the edgepoints memory.
-  memfree(pointer(edgepoints), numedgepoints * SizeOf(vertex_t));
-  memfree(pointer(clippers), numclippers * SizeOf(divline_t));
+  memfree(pointer(LEdgepoints), LNumedgepoints * SizeOf(vertex_t));
+  memfree(pointer(LClippers), LNumclippers * SizeOf(divline_t));
 end;
 
-procedure gld_CarveFlats(bspnode: integer; numdivlines: integer; divlines: Pdivline_tArray; sectorclosed: PBooleanArray);
+procedure gld_CarveFlats(ABspnode: integer; ANumdivlines: integer; ADivlines: Pdivline_tArray; ASectorclosed: PBooleanArray);
 var
-  nod: POldNode;
-  dl: Pdivline_t;
-  childlist: Pdivline_tArray;
-  childlistsize: integer;
-  ssidx: integer;
+  LNod: POldNode;
+  LDl: Pdivline_t;
+  LChildlist: Pdivline_tArray;
+  LChildlistsize: integer;
+  LSsidx: integer;
 begin
-  childlistsize := numdivlines + 1;
+  LChildlistsize := ANumdivlines + 1;
 
-  if bspnode = -1 then
+  if ABspnode = -1 then
   begin
-    if not sectorclosed[old_subsectors[0].sectorid] then
-      gld_FlatConvexCarver(0, numdivlines, divlines);
+    if not ASectorclosed[old_subsectors[0].sectorid] then
+      gld_FlatConvexCarver(0, ANumdivlines, ADivlines);
     exit;
   end;
 
   // If this is a subsector we are dealing with, begin carving with the
   // given list.
-  if bspnode and NF_SUBSECTOR <> 0 then
+  if ABspnode and NF_SUBSECTOR <> 0 then
   begin
     // We have arrived at a subsector. The divline list contains all
     // the partition lines that carve out the subsector.
-    ssidx := bspnode and not NF_SUBSECTOR;
-    if not sectorclosed[old_subsectors[ssidx].sectorid] then
-      gld_FlatConvexCarver(ssidx, numdivlines, divlines);
+    LSsidx := ABspnode and not NF_SUBSECTOR;
+    if not ASectorclosed[old_subsectors[LSsidx].sectorid] then
+      gld_FlatConvexCarver(LSsidx, ANumdivlines, ADivlines);
     exit;
   end;
 
   // Get a pointer to the node.
-  nod := @old_nodes[bspnode];
+  LNod := @old_nodes[ABspnode];
 
   // Allocate a new list for each child.
-  childlist := malloc(childlistsize * SizeOf(divline_t));
+  LChildlist := malloc(LChildlistsize * SizeOf(divline_t));
 
   // Copy the previous lines.
-  if divlines <> nil then
-    memcpy(childlist, divlines, numdivlines * SizeOf(divline_t));
+  if Assigned(ADivlines) then
+    memcpy(LChildlist, ADivlines, ANumdivlines * SizeOf(divline_t));
 
-  dl := @childlist[numdivlines];
-  dl.x := nod.x;
-  dl.y := nod.y;
+  LDl := @LChildlist[ANumdivlines];
+  LDl.x := LNod.x;
+  LDl.y := LNod.y;
   // The right child gets the original line (LEFT side clipped).
-  dl.dx := nod.dx;
-  dl.dy := nod.dy;
-  gld_CarveFlats(nod.children[0], childlistsize, childlist, sectorclosed);
+  LDl.dx := LNod.dx;
+  LDl.dy := LNod.dy;
+  gld_CarveFlats(LNod.children[0], LChildlistsize, LChildlist, ASectorclosed);
 
   // The left side. We must reverse the line, otherwise the wrong
   // side would get clipped.
-  dl.dx := -nod.dx;
-  dl.dy := -nod.dy;
-  gld_CarveFlats(nod.children[1], childlistsize, childlist, sectorclosed);
+  LDl.dx := -LNod.dx;
+  LDl.dy := -LNod.dy;
+  gld_CarveFlats(LNod.children[1], LChildlistsize, LChildlist, ASectorclosed);
 
   // We are finishing with this node, free the allocated list.
-  memfree(pointer(childlist), childlistsize * SizeOf(divline_t));
+  memfree(pointer(LChildlist), LChildlistsize * SizeOf(divline_t));
 end;
 
-procedure gld_GetSubSectorVertices(sectorclosed: PBooleanArray);
+procedure gld_GetSubSectorVertices(ASectorclosed: PBooleanArray);
 var
-  i, j: integer;
-  numedgepoints: integer;
-  ssector: POldSubsector;
-  seg: POldSeg;
-  pts: array of vertex_t;
+  LI, LJ: integer;
+  LNumedgepoints: integer;
+  LSsector: POldSubsector;
+  LSeg: POldSeg;
+  LPts: array of vertex_t;
 begin
-  for i := 0 to Length(old_subsectors) - 1 do
+  for LI := 0 to Length(old_subsectors) - 1 do
   begin
-    ssector := @old_subsectors[i];
+    LSsector := @old_subsectors[LI];
 
-    if sectorclosed[ssector.sectorid] then
+    if ASectorclosed[LSsector.sectorid] then
       continue;
 
-    numedgepoints := ssector.numlines;
-    if numedgepoints < 3 then
+    LNumedgepoints := LSsector.numlines;
+    if LNumedgepoints < 3 then
       continue;
 
-    SetLength(pts, numedgepoints);
-    seg := @old_segs[ssector.firstline];
-    for j := 0 to numedgepoints - 1 do
+    SetLength(LPts, LNumedgepoints);
+    LSeg := @old_segs[LSsector.firstline];
+    for LJ := 0 to LNumedgepoints - 1 do
     begin
-      pts[j].x := seg.v1.x;
-      pts[j].y := seg.v1.y;
-      inc(seg);
+      LPts[LJ].x := LSeg.v1.x;
+      LPts[LJ].y := LSeg.v1.y;
+      inc(LSeg);
     end;
-    OldRecordLoop(ssector.sectorid, Pvertex_tArray(@pts[0]), numedgepoints);
+    OldRecordLoop(LSsector.sectorid, Pvertex_tArray(@LPts[0]), LNumedgepoints);
   end;
 end;
 

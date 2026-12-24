@@ -160,7 +160,7 @@ end;
 
 function TQ3ScriptRunner.SfxIndex(ASfx: TQ3Sfx): Integer;
 begin
-  if ASfx = nil then
+  if not Assigned(ASfx) then
     Result := -1
   else
     Result := StrToInt(Copy(ASfx.Name, 2, MaxInt));
@@ -175,7 +175,7 @@ begin
   for LIndex := 0 to Q3_MAX_CHANNELS - 1 do
     with FState.Channels[LIndex] do
     begin
-      if Sfx = nil then
+      if not Assigned(Sfx) then
         Continue;
       LDigest.AddInteger(LIndex);
       LDigest.AddInteger(AllocTime);
@@ -244,7 +244,7 @@ begin
   LActive := 0;
   LDoppler := 0;
   for LIndex := 0 to Q3_MAX_CHANNELS - 1 do
-    if FState.Channels[LIndex].Sfx <> nil then
+    if Assigned(FState.Channels[LIndex].Sfx) then
       Inc(LActive);
   for LIndex := 0 to FState.NumLoopChannels - 1 do
     if FState.LoopChannels[LIndex].Doppler then

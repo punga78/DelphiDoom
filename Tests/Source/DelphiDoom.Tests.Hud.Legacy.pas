@@ -168,34 +168,34 @@ var
   LegacySounds: string;
   LegacyFracTime: integer;
 
-procedure HUlib_clearTextLine(t: Phu_textline_t);
-procedure HUlib_initTextLine(t: Phu_textline_t; x: integer; y: integer; f: Ppatch_tPArray; sc: integer);
-function HUlib_addCharToTextLine(t: Phu_textline_t; ch: char): boolean;
-function HUlib_delCharFromTextLine(t: Phu_textline_t): boolean;
-procedure HUlib_drawTextLine(l: Phu_textline_t; drawcursor: boolean);
-procedure HUlib_drawYellowText(x, y: integer; txt: string; const scn: integer);
-function HUlib_countLineLines(l: Phu_textline_t): integer;
-procedure HUlib_initSText(s: Phu_stext_t; x: integer; y: integer; h: integer;
-  font: Ppatch_tPArray; startchar: integer; _on: Pboolean);
-procedure HUlib_addLineToSText(s: Phu_stext_t);
-procedure HUlib_removeLineFromSText(s: Phu_stext_t);
-procedure HUlib_addMessageToSText(s: Phu_stext_t; prefix: string; msg: string);
-procedure HUlib_addMessageToSText2(s: Phu_stext_t; prefix: string; msg: string);
-procedure HUlib_drawSText(s: Phu_stext_t);
-procedure HUlib_initIText(it: Phu_itext_t; x: integer; y: integer; font: Ppatch_tPArray;
-  startchar: integer; _on: Pboolean);
-procedure HUlib_delCharFromIText(it: Phu_itext_t);
-procedure HUlib_resetIText(it: Phu_itext_t);
-function HUlib_keyInIText(it: Phu_itext_t; ch: byte): boolean;
-procedure HUlib_drawIText(it: Phu_itext_t);
+procedure HUlib_clearTextLine(ATValue: Phu_textline_t);
+procedure HUlib_initTextLine(ATValue: Phu_textline_t; AX: integer; AY: integer; AF: Ppatch_tPArray; ASc: integer);
+function HUlib_addCharToTextLine(ATValue: Phu_textline_t; ACh: char): boolean;
+function HUlib_delCharFromTextLine(ATValue: Phu_textline_t): boolean;
+procedure HUlib_drawTextLine(AL: Phu_textline_t; ADrawcursor: boolean);
+procedure HUlib_drawYellowText(AX, AY: integer; const ATxt: string; const AScn: integer);
+function HUlib_countLineLines(AL: Phu_textline_t): integer;
+procedure HUlib_initSText(AText: Phu_stext_t; AX: integer; AY: integer; AH: integer;
+  AFont: Ppatch_tPArray; AStartchar: integer; AOn: Pboolean);
+procedure HUlib_addLineToSText(AText: Phu_stext_t);
+procedure HUlib_removeLineFromSText(AText: Phu_stext_t);
+procedure HUlib_addMessageToSText(AText: Phu_stext_t; const APrefix: string; const AMsg: string);
+procedure HUlib_addMessageToSText2(AText: Phu_stext_t; const APrefix: string; const AMsg: string);
+procedure HUlib_drawSText(AText: Phu_stext_t);
+procedure HUlib_initIText(AIt: Phu_itext_t; AX: integer; AY: integer; AFont: Ppatch_tPArray;
+  AStartchar: integer; AOn: Pboolean);
+procedure HUlib_delCharFromIText(AIt: Phu_itext_t);
+procedure HUlib_resetIText(AIt: Phu_itext_t);
+function HUlib_keyInIText(AIt: Phu_itext_t; ACh: byte): boolean;
+procedure HUlib_drawIText(AIt: Phu_itext_t);
 procedure HU_DoFPSStuff;
 function HU_FPS: integer;
 procedure HU_Ticker;
-procedure HU_queueChatChar(c: char);
+procedure HU_queueChatChar(AC: char);
 function HU_dequeueChatChar: char;
-function HU_Responder(ev: Pevent_t): boolean;
-function ForeignTranslation(ch: char): char;
-function HU_WriteText(x, y: integer; const str: string; const highlightnums: boolean): menupos_t;
+function HU_Responder(AEv: Pevent_t): boolean;
+function ForeignTranslation(ACh: char): char;
+function HU_WriteText(AX, AY: integer; const AStr: string; const AHighlightnums: boolean): menupos_t;
 
 /// <summary>A font of fake patches: the glyph i is Widths[i] columns wide and has height i</summary>
 procedure Legacy_MakeFonts(const AWidths: array of Integer);
@@ -220,41 +220,41 @@ implementation
 uses
   System.SysUtils;
 
-procedure printf(const Fmt: string; const Args: array of const);
+procedure printf(const AFmt: string; const AArgs: array of const);
 begin
-  LegacyEchoLog := LegacyEchoLog + Format(Fmt, Args);
+  LegacyEchoLog := LegacyEchoLog + Format(AFmt, AArgs);
 end;
 
 var
   LegacyWhiteTable: TLegacyByteArray;
 
-procedure V_DrawPatch(x, y: integer; scrn: integer; patch: Ppatch_t; preserve: boolean);
+procedure V_DrawPatch(AX, AY: integer; AScrn: integer; APatch: Ppatch_t; APreserve: boolean);
 begin
   LegacyDrawLog := LegacyDrawLog + Format('%d,%d,%d,%d,%d;',
-    [x, y, patch.height, Ord(preserve), Ord(v_translation = @LegacyWhiteTable)]);
+    [AX, AY, APatch.height, Ord(APreserve), Ord(v_translation = @LegacyWhiteTable)]);
 end;
 
 const
   PU_STATIC = 1;
   PU_CACHE = 2;
 
-function W_GetNumForName(const name: string): integer;
+function W_GetNumForName(const AName: string): integer;
 begin
   Result := 77;
 end;
 
-function W_CacheLumpNum(lump: integer; tag: integer): PByteArray;
+function W_CacheLumpNum(ALump: integer; ATag: integer): PByteArray;
 begin
   Result := @LegacyWhiteTable;
 end;
 
-procedure Z_ChangeTag(p: pointer; tag: integer);
+procedure Z_ChangeTag(AP: pointer; ATag: integer);
 begin
 end;
 
-procedure S_StartSound(origin: pointer; sfx_id: integer);
+procedure S_StartSound(AOrigin: pointer; ASfx_id: integer);
 begin
-  LegacySounds := LegacySounds + IntToStr(sfx_id) + ';';
+  LegacySounds := LegacySounds + IntToStr(ASfx_id) + ';';
 end;
 
 function I_GetFracTime: integer;
@@ -266,11 +266,11 @@ const
   HU_INPUTTOGGLE: char = 't';
   HU_TITLEHEIGHT = 1;
 
-procedure HUlib_clearTextLine(t: Phu_textline_t);
+procedure HUlib_clearTextLine(ATValue: Phu_textline_t);
 begin
-  t.len := 0;
-  t.line[0] := Chr(0);
-  t.needsupdate := 1; //true;
+  ATValue.len := 0;
+  ATValue.line[0] := Chr(0);
+  ATValue.needsupdate := 1; //true;
 end;
 
 //==============================================================================
@@ -278,13 +278,13 @@ end;
 // HUlib_initTextLine
 //
 //==============================================================================
-procedure HUlib_initTextLine(t: Phu_textline_t; x: integer; y: integer; f: Ppatch_tPArray; sc: integer);
+procedure HUlib_initTextLine(ATValue: Phu_textline_t; AX: integer; AY: integer; AF: Ppatch_tPArray; ASc: integer);
 begin
-  t.x := x;
-  t.y := y;
-  t.font := f;
-  t.sc := sc;
-  HUlib_clearTextLine(t);
+  ATValue.x := AX;
+  ATValue.y := AY;
+  ATValue.font := AF;
+  ATValue.sc := ASc;
+  HUlib_clearTextLine(ATValue);
 end;
 
 //==============================================================================
@@ -292,16 +292,16 @@ end;
 // HUlib_addCharToTextLine
 //
 //==============================================================================
-function HUlib_addCharToTextLine(t: Phu_textline_t; ch: char): boolean;
+function HUlib_addCharToTextLine(ATValue: Phu_textline_t; ACh: char): boolean;
 begin
-  if t.len = HU_MAXLINELENGTH then
+  if ATValue.len = HU_MAXLINELENGTH then
     result := false
   else
   begin
-    t.line[t.len] := AnsiChar(ch);
-    inc(t.len);
-    t.line[t.len] := Chr(0);
-    t.needsupdate := 4;
+    ATValue.line[ATValue.len] := AnsiChar(ACh);
+    inc(ATValue.len);
+    ATValue.line[ATValue.len] := Chr(0);
+    ATValue.needsupdate := 4;
     result := true;
   end;
 end;
@@ -311,145 +311,145 @@ end;
 // HUlib_delCharFromTextLine
 //
 //==============================================================================
-function HUlib_delCharFromTextLine(t: Phu_textline_t): boolean;
+function HUlib_delCharFromTextLine(ATValue: Phu_textline_t): boolean;
 begin
-  if t.len = 0 then
+  if ATValue.len = 0 then
     result := false
   else
   begin
-    dec(t.len);
-    t.line[t.len] := Chr(0);
-    t.needsupdate := 4;
+    dec(ATValue.len);
+    ATValue.line[ATValue.len] := Chr(0);
+    ATValue.needsupdate := 4;
     result := true;
   end;
 end;
-procedure HUlib_drawTextLine(l: Phu_textline_t; drawcursor: boolean);
+procedure HUlib_drawTextLine(AL: Phu_textline_t; ADrawcursor: boolean);
 var
-  i: integer;
-  w: integer;
-  x: integer;
-  y: integer;
-  c: AnsiChar;
+  LI: integer;
+  LW: integer;
+  LX: integer;
+  LY: integer;
+  LC: AnsiChar;
 begin
   // draw the new stuff
-  x := l.x;
-  y := l.y;
-  for i := 0 to l.len - 1 do
+  LX := AL.x;
+  LY := AL.y;
+  for LI := 0 to AL.len - 1 do
   begin
-    c := TDelphiRoutines.toupper(l.line[i]);
-    if c = #10 then
-      x := l.x
-    else if c = #13 then
-      y := y + 8
-    else if c = ' ' then
+    LC := TDelphiRoutines.toupper(AL.line[LI]);
+    if LC = #10 then
+      LX := AL.x
+    else if LC = #13 then
+      LY := LY + 8
+    else if LC = ' ' then
     begin
-      x := x + 4;
-      if x >=
+      LX := LX + 4;
+      if LX >=
 {$IFDEF OPENGL}V_GetScreenWidth(SCN_FG)
 {$ELSE}320
 {$ENDIF} then
         break;
     end
-    else if (Ord(c) >= l.sc) and (c
+    else if (Ord(LC) >= AL.sc) and (LC
 {$IFDEF STRIFE}<
 {$ELSE}<=
 {$ENDIF} '_') then
     begin
-      w := l.font[Ord(c) - l.sc].width;
-      if x + w >
+      LW := AL.font[Ord(LC) - AL.sc].width;
+      if LX + LW >
 {$IFDEF OPENGL}V_GetScreenWidth(SCN_FG)
 {$ELSE}320
 {$ENDIF} then
         break;
-      V_DrawPatch(x, y, SCN_FG, l.font[Ord(c) - l.sc],
+      V_DrawPatch(LX, LY, SCN_FG, AL.font[Ord(LC) - AL.sc],
 {$IFDEF OPENGL}false
 {$ELSE}true
 {$ENDIF});
-      x := x + w;
+      LX := LX + LW;
     end;
   end;
 
   // draw the cursor if requested
-  if drawcursor and (x + l.font[Ord('_') - l.sc].width <=
+  if ADrawcursor and (LX + AL.font[Ord('_') - AL.sc].width <=
 {$IFDEF OPENGL}V_GetScreenWidth(SCN_FG)
 {$ELSE}320
 {$ENDIF}) then
-    V_DrawPatch(x, l.y, SCN_FG, l.font[Ord('_') - l.sc], true);
+    V_DrawPatch(LX, AL.y, SCN_FG, AL.font[Ord('_') - AL.sc], true);
 end;
-procedure HUlib_drawYellowText(x, y: integer; txt: string; const scn: integer);
+procedure HUlib_drawYellowText(AX, AY: integer; const ATxt: string; const AScn: integer);
 var
-  i: integer;
-  w: integer;
-  c: char;
-  len: integer;
-  start_x: integer;
-  patch: Ppatch_t;
-  id: integer;
+  LI: integer;
+  LW: integer;
+  LC: char;
+  LLen: integer;
+  LStart_x: integer;
+  LPatch: Ppatch_t;
+  LId: integer;
 begin
-  len := length(txt);
-  start_x := x;
-  for i := 1 to len do
+  LLen := length(ATxt);
+  LStart_x := AX;
+  for LI := 1 to LLen do
   begin
-    c := TDelphiRoutines.toupper(txt[i]);
-    if c = #10 then
+    LC := TDelphiRoutines.toupper(ATxt[LI]);
+    if LC = #10 then
     begin
-      x := start_x;
+      AX := LStart_x;
       continue;
     end
-    else if c = #13 then
+    else if LC = #13 then
     begin
-      y := y + 12;
+      AY := AY + 12;
       continue;
     end
-    else if c = '_' then
-      c := ' '
-    else if (c = ' ') and (x = start_x) then // skip spaces at the start of a line
+    else if LC = '_' then
+      LC := ' '
+    else if (LC = ' ') and (AX = LStart_x) then // skip spaces at the start of a line
       continue;
 
-    id := Ord(c) - Ord(HU_FONTSTART);
-    if (id < 0) or (id >= Ord(HU_FONTSIZE)) then
+    LId := Ord(LC) - Ord(HU_FONTSTART);
+    if (LId < 0) or (LId >= Ord(HU_FONTSIZE)) then
     begin
-      x := x + 4;
+      AX := AX + 4;
       continue;
     end;
 
-    patch := yfont[id];
-    w := patch.width;
-    if x + w > 320 - 20 then
+    LPatch := yfont[LId];
+    LW := LPatch.width;
+    if AX + LW > 320 - 20 then
     begin // word warp
-      x := start_x;
-      y := y + 12;
+      AX := LStart_x;
+      AY := AY + 12;
     end;
-    V_DrawPatch(x, y, scn, patch, scn = SCN_FG);
-    x := x + w;
+    V_DrawPatch(AX, AY, AScn, LPatch, AScn = SCN_FG);
+    AX := AX + LW;
   end;
 end;
-function HUlib_countLineLines(l: Phu_textline_t): integer;
+function HUlib_countLineLines(AL: Phu_textline_t): integer;
 var
-  i: integer;
+  LI: integer;
 begin
-  if l.len = 0 then
+  if AL.len = 0 then
     result := 0
   else
   begin
     result := 1;
-    for i := 1 to l.len - 1 do
-      if l.line[i] = #10 then
+    for LI := 1 to AL.len - 1 do
+      if AL.line[LI] = #10 then
         inc(result);
   end;
 end;
-procedure HUlib_initSText(s: Phu_stext_t; x: integer; y: integer; h: integer;
-  font: Ppatch_tPArray; startchar: integer; _on: Pboolean);
+procedure HUlib_initSText(AText: Phu_stext_t; AX: integer; AY: integer; AH: integer;
+  AFont: Ppatch_tPArray; AStartchar: integer; AOn: Pboolean);
 var
-  i: integer;
+  LI: integer;
 begin
-  s.height := h;
-  s._on := _on;
-  s.laston := true;
-  s.curline := 0;
-  for i := 0 to h - 1 do
-    HUlib_initTextLine(@s.lines[i], x, y - i * (font[0].height + 1),
-      font, startchar);
+  AText.height := AH;
+  AText._on := AOn;
+  AText.laston := true;
+  AText.curline := 0;
+  for LI := 0 to AH - 1 do
+    HUlib_initTextLine(@AText.lines[LI], AX, AY - LI * (AFont[0].height + 1),
+      AFont, AStartchar);
 end;
 
 //==============================================================================
@@ -457,19 +457,19 @@ end;
 // HUlib_addLineToSText
 //
 //==============================================================================
-procedure HUlib_addLineToSText(s: Phu_stext_t);
+procedure HUlib_addLineToSText(AText: Phu_stext_t);
 var
-  i: integer;
+  LI: integer;
 begin
   // add a clear line
-  inc(s.curline);
-  if s.curline = s.height then
-    s.curline := 0;
-  HUlib_clearTextLine(@s.lines[s.curline]);
+  inc(AText.curline);
+  if AText.curline = AText.height then
+    AText.curline := 0;
+  HUlib_clearTextLine(@AText.lines[AText.curline]);
 
   // everything needs updating
-  for i := 0 to s.height - 1 do
-    s.lines[i].needsupdate := 4;
+  for LI := 0 to AText.height - 1 do
+    AText.lines[LI].needsupdate := 4;
 end;
 
 //==============================================================================
@@ -477,35 +477,35 @@ end;
 // HUlib_removeLineFromSText
 //
 //==============================================================================
-procedure HUlib_removeLineFromSText(s: Phu_stext_t);
+procedure HUlib_removeLineFromSText(AText: Phu_stext_t);
 var
-  i: integer;
-  len: integer;
-  sl: TDStringList;
-  ss: string;
+  LI: integer;
+  LLen: integer;
+  LSl: TDStringList;
+  LSs: string;
 begin
-  len := s.lines[s.curline].len;
-  ss := '';
-  for i := 0 to len - 1 do
-    ss := ss + Char(s.lines[s.curline].line[i]);
-  sl := TDStringList.Create;
+  LLen := AText.lines[AText.curline].len;
+  LSs := '';
+  for LI := 0 to LLen - 1 do
+    LSs := LSs + Char(AText.lines[AText.curline].line[LI]);
+  LSl := TDStringList.Create;
   try
-    sl.Text := ss;
-    if sl.Count > 0 then
-      sl.Delete(0);
-    ss := sl.Text;
-    if Length(ss) > 1 then
-      if Copy(ss, Length(ss) - 1, 2) = #13#10 then
-        SetLength(ss, Length(ss) - 2);
-    len := Length(ss);
-    for i := 1 to len do
-      s.lines[s.curline].line[i - 1] := AnsiChar(ss[i]);
-    s.lines[s.curline].len := len;
+    LSl.Text := LSs;
+    if LSl.Count > 0 then
+      LSl.Delete(0);
+    LSs := LSl.Text;
+    if Length(LSs) > 1 then
+      if Copy(LSs, Length(LSs) - 1, 2) = #13#10 then
+        SetLength(LSs, Length(LSs) - 2);
+    LLen := Length(LSs);
+    for LI := 1 to LLen do
+      AText.lines[AText.curline].line[LI - 1] := AnsiChar(LSs[LI]);
+    AText.lines[AText.curline].len := LLen;
   finally
-    sl.Free;
+    LSl.Free;
   end;
 
-  s.lines[s.curline].needsupdate := 4;
+  AText.lines[AText.curline].needsupdate := 4;
 end;
 
 //==============================================================================
@@ -513,19 +513,19 @@ end;
 // HUlib_addMessageToSText
 //
 //==============================================================================
-procedure HUlib_addMessageToSText(s: Phu_stext_t; prefix: string; msg: string);
+procedure HUlib_addMessageToSText(AText: Phu_stext_t; const APrefix: string; const AMsg: string);
 var
-  i: integer;
+  LI: integer;
 begin
-  HUlib_addLineToSText(s);
+  HUlib_addLineToSText(AText);
 
-  printf('%s%s'#13#10, [prefix, msg]);
+  printf('%s%s'#13#10, [APrefix, AMsg]);
 
-  for i := 1 to Length(prefix) do
-    HUlib_addCharToTextLine(@s.lines[s.curline], prefix[i]);
+  for LI := 1 to Length(APrefix) do
+    HUlib_addCharToTextLine(@AText.lines[AText.curline], APrefix[LI]);
 
-  for i := 1 to Length(msg) do
-    HUlib_addCharToTextLine(@s.lines[s.curline], msg[i]);
+  for LI := 1 to Length(AMsg) do
+    HUlib_addCharToTextLine(@AText.lines[AText.curline], AMsg[LI]);
 end;
 
 //==============================================================================
@@ -533,60 +533,60 @@ end;
 // HUlib_addMessageToSText2
 //
 //==============================================================================
-procedure HUlib_addMessageToSText2(s: Phu_stext_t; prefix: string; msg: string);
+procedure HUlib_addMessageToSText2(AText: Phu_stext_t; const APrefix: string; const AMsg: string);
 var
-  i: integer;
+  LI: integer;
 begin
-  while HUlib_countLineLines(@s.lines[s.curline]) >= HU_MAXLINELINESS do
+  while HUlib_countLineLines(@AText.lines[AText.curline]) >= HU_MAXLINELINESS do
   begin
-    HUlib_removeLineFromSText(s);
+    HUlib_removeLineFromSText(AText);
   end;
 
-  printf('%s%s'#13#10, [prefix, msg]);
+  printf('%s%s'#13#10, [APrefix, AMsg]);
 
-  if s.lines[s.curline].len > 0 then
+  if AText.lines[AText.curline].len > 0 then
   begin
-    HUlib_addCharToTextLine(@s.lines[s.curline], #13);
-    HUlib_addCharToTextLine(@s.lines[s.curline], #10);
+    HUlib_addCharToTextLine(@AText.lines[AText.curline], #13);
+    HUlib_addCharToTextLine(@AText.lines[AText.curline], #10);
   end;
 
-  for i := 1 to Length(prefix) do
-    HUlib_addCharToTextLine(@s.lines[s.curline], prefix[i]);
+  for LI := 1 to Length(APrefix) do
+    HUlib_addCharToTextLine(@AText.lines[AText.curline], APrefix[LI]);
 
-  for i := 1 to Length(msg) do
-    HUlib_addCharToTextLine(@s.lines[s.curline], msg[i]);
+  for LI := 1 to Length(AMsg) do
+    HUlib_addCharToTextLine(@AText.lines[AText.curline], AMsg[LI]);
 
-  s.lines[s.curline].needsupdate := 4;
+  AText.lines[AText.curline].needsupdate := 4;
 
 end;
-procedure HUlib_drawSText(s: Phu_stext_t);
+procedure HUlib_drawSText(AText: Phu_stext_t);
 var
-  i, idx: integer;
-  l: Phu_textline_t;
+  LI, LIdx: integer;
+  LL: Phu_textline_t;
 begin
-  if not s._on^ then
+  if not AText._on^ then
     exit; // if not on, don't draw
 
   // draw everything
-  for i := 0 to s.height - 1 do
+  for LI := 0 to AText.height - 1 do
   begin
-    idx := s.curline - i;
-    if idx < 0 then
-      idx := idx + s.height; // handle queue of lines
+    LIdx := AText.curline - LI;
+    if LIdx < 0 then
+      LIdx := LIdx + AText.height; // handle queue of lines
 
-    l := @s.lines[idx];
+    LL := @AText.lines[LIdx];
 
     // need a decision made here on whether to skip the draw
-    HUlib_drawTextLine(l, false); // no cursor, please
+    HUlib_drawTextLine(LL, false); // no cursor, please
   end;
 end;
-procedure HUlib_initIText(it: Phu_itext_t; x: integer; y: integer; font: Ppatch_tPArray;
-  startchar: integer; _on: Pboolean);
+procedure HUlib_initIText(AIt: Phu_itext_t; AX: integer; AY: integer; AFont: Ppatch_tPArray;
+  AStartchar: integer; AOn: Pboolean);
 begin
-  it.lm := 0; // default left margin is start of text
-  it._on := _on;
-  it.laston := true;
-  HUlib_initTextLine(@it.line, x, y, font, startchar);
+  AIt.lm := 0; // default left margin is start of text
+  AIt._on := AOn;
+  AIt.laston := true;
+  HUlib_initTextLine(@AIt.line, AX, AY, AFont, AStartchar);
 end;
 
 //==============================================================================
@@ -595,10 +595,10 @@ end;
 // The following deletion routines adhere to the left margin restriction
 //
 //==============================================================================
-procedure HUlib_delCharFromIText(it: Phu_itext_t);
+procedure HUlib_delCharFromIText(AIt: Phu_itext_t);
 begin
-  if it.line.len <> it.lm then
-    HUlib_delCharFromTextLine(@it.line);
+  if AIt.line.len <> AIt.lm then
+    HUlib_delCharFromTextLine(@AIt.line);
 end;
 
 //==============================================================================
@@ -607,10 +607,10 @@ end;
 // Resets left margin as well
 //
 //==============================================================================
-procedure HUlib_resetIText(it: Phu_itext_t);
+procedure HUlib_resetIText(AIt: Phu_itext_t);
 begin
-  it.lm := 0;
-  HUlib_clearTextLine(@it.line);
+  AIt.lm := 0;
+  HUlib_clearTextLine(@AIt.line);
 end;
 
 //==============================================================================
@@ -620,14 +620,14 @@ end;
 // returns true if it ate the key
 //
 //==============================================================================
-function HUlib_keyInIText(it: Phu_itext_t; ch: byte): boolean;
+function HUlib_keyInIText(AIt: Phu_itext_t; ACh: byte): boolean;
 begin
-  if (ch >= Ord(' ')) and (ch <= Ord('_')) then
-    HUlib_addCharToTextLine(@it.line, Chr(ch))
+  if (ACh >= Ord(' ')) and (ACh <= Ord('_')) then
+    HUlib_addCharToTextLine(@AIt.line, Chr(ACh))
   else
-  if ch = KEY_BACKSPACE then
-    HUlib_delCharFromIText(it)
-  else if ch <> KEY_ENTER then
+  if ACh = KEY_BACKSPACE then
+    HUlib_delCharFromIText(AIt)
+  else if ACh <> KEY_ENTER then
   begin
     result := false; // did not eat key
     exit;
@@ -641,10 +641,10 @@ end;
 // HUlib_drawIText
 //
 //==============================================================================
-procedure HUlib_drawIText(it: Phu_itext_t);
+procedure HUlib_drawIText(AIt: Phu_itext_t);
 begin
-  if it._on^ then
-    HUlib_drawTextLine(@it.line, true); // draw the line w/ cursor
+  if AIt._on^ then
+    HUlib_drawTextLine(@AIt.line, true); // draw the line w/ cursor
 end;
 var
   FPSHISTORY: array[0..FPSSIZE - 1] of integer;
@@ -659,13 +659,13 @@ var
 //==============================================================================
 procedure HU_DoFPSStuff;
 var
-  ftime: integer;
+  LFtime: integer;
 begin
-  ftime := I_GetFracTime;
+  LFtime := I_GetFracTime;
   fpshead := (fpshead + 1) mod FPSSIZE;
-  FPSHISTORY[fpshead] := ftime;
+  FPSHISTORY[fpshead] := LFtime;
   fpshead2 := (fpshead2 + 1) mod FPSSIZE2;
-  FPSHISTORY2[fpshead2] := ftime;
+  FPSHISTORY2[fpshead2] := LFtime;
 end;
 
 //==============================================================================
@@ -675,17 +675,17 @@ end;
 //==============================================================================
 function HU_FPS: integer;
 var
-  fpsdiff: integer;
+  LFpsdiff: integer;
 begin
-  fpsdiff := FPSHISTORY[fpshead] - FPSHISTORY[(fpshead + 1) mod FPSSIZE] + 1;
-  if fpsdiff > 0 then
+  LFpsdiff := FPSHISTORY[fpshead] - FPSHISTORY[(fpshead + 1) mod FPSSIZE] + 1;
+  if LFpsdiff > 0 then
   begin
-    result :=  TICRATE * FPSSIZE * FRACUNIT div fpsdiff;
+    result :=  TICRATE * FPSSIZE * FRACUNIT div LFpsdiff;
     if result > FPSSIZE then
     begin
-      fpsdiff := FPSHISTORY2[fpshead2] - FPSHISTORY2[(fpshead2 + 1) mod FPSSIZE2] + 1;
-      if fpsdiff > 0 then
-        result :=  TICRATE * FPSSIZE2 * FRACUNIT div fpsdiff;
+      LFpsdiff := FPSHISTORY2[fpshead2] - FPSHISTORY2[(fpshead2 + 1) mod FPSSIZE2] + 1;
+      if LFpsdiff > 0 then
+        result :=  TICRATE * FPSSIZE2 * FRACUNIT div LFpsdiff;
     end;
   end
   else
@@ -793,18 +793,18 @@ const
 // ForeignTranslation
 //
 //==============================================================================
-function ForeignTranslation(ch: char): char;
+function ForeignTranslation(ACh: char): char;
 begin
-  if ch < #128 then
-    result := frenchKeyMap[Ord(ch)]
+  if ACh < #128 then
+    result := frenchKeyMap[Ord(ACh)]
   else
-    result := ch;
+    result := ACh;
 end;
 procedure HU_Ticker;
 var
-  i: integer;
-  rc: boolean;
-  c: char;
+  LI: integer;
+  LRc: boolean;
+  LC: char;
 begin
   dec(fps_ticker);
   if fps_ticker <= 0 then
@@ -831,7 +831,7 @@ begin
   begin
     // display message if necessary
 {$IFDEF DOOM}
-    if plr <> nil then
+    if Assigned(plr) then
       if ((plr._message <> '') and not message_nottobefuckedwith) or
          ((plr._message <> '') and message_dontfuckwithme) then
       begin
@@ -859,32 +859,32 @@ begin
   // check for incoming chat characters
   if netgame then
   begin
-    for i := 0 to MAXPLAYERS - 1 do
+    for LI := 0 to MAXPLAYERS - 1 do
     begin
-      if not playeringame[i] then
+      if not playeringame[LI] then
         continue;
-      c := Chr(players[i].cmd.chatchar);
-      if (i <> consoleplayer) and (c <> #0) then
+      LC := Chr(players[LI].cmd.chatchar);
+      if (LI <> consoleplayer) and (LC <> #0) then
       begin
 {$IFDEF STRIFE}
-        if c <= Chr(HU_CHANGENAME) then // [STRIFE]: allow HU_CHANGENAME here
+        if LC <= Chr(HU_CHANGENAME) then // [STRIFE]: allow HU_CHANGENAME here
 {$ELSE}
-        if c <= Chr(HU_BROADCAST) then
+        if LC <= Chr(HU_BROADCAST) then
 {$ENDIF}
-          chat_dest[i] := c
+          chat_dest[LI] := LC
         else
         begin
-          if (c >= 'a') and (c <= 'z') then
-            c := shiftxform[Ord(c)];
-          rc := HUlib_keyInIText(@w_inputbuffer[i], Ord(c));
-          if rc and (Ord(c) = KEY_ENTER) then
+          if (LC >= 'a') and (LC <= 'z') then
+            LC := shiftxform[Ord(LC)];
+          LRc := HUlib_keyInIText(@w_inputbuffer[LI], Ord(LC));
+          if LRc and (Ord(LC) = KEY_ENTER) then
           begin
-            if (w_inputbuffer[i].line.len <> 0) and
-               ((Ord(chat_dest[i]) = consoleplayer + 1) or (Ord(chat_dest[i]) = HU_BROADCAST)) then
+            if (w_inputbuffer[LI].line.len <> 0) and
+               ((Ord(chat_dest[LI]) = consoleplayer + 1) or (Ord(chat_dest[LI]) = HU_BROADCAST)) then
             begin
               HUlib_addMessageToSText(@w_message,
-                player_names[i],
-                string(PAnsiChar(@w_inputbuffer[i].line.line[0])));
+                player_names[LI],
+                string(PAnsiChar(@w_inputbuffer[LI].line.line[0])));
 
               message_nottobefuckedwith := true;
               message_on := true;
@@ -898,10 +898,10 @@ begin
               S_StartSound(nil, Ord(sfx_radio))
 {$ENDIF}
             end;
-            HUlib_resetIText(@w_inputbuffer[i]);
+            HUlib_resetIText(@w_inputbuffer[LI]);
           end;
         end;
-        players[i].cmd.chatchar := 0;
+        players[LI].cmd.chatchar := 0;
       end;
     end;
   end;
@@ -920,13 +920,13 @@ var
 // HU_queueChatChar
 //
 //==============================================================================
-procedure HU_queueChatChar(c: char);
+procedure HU_queueChatChar(AC: char);
 begin
   if ((head + 1) and (QUEUESIZE - 1)) = tail then
     plr._message := HUSTR_MSGU
   else
   begin
-    chatchars[head] := c;
+    chatchars[head] := AC;
     head := (head + 1) and (QUEUESIZE - 1);
   end;
 end;
@@ -957,74 +957,74 @@ var
 // HU_Responder
 //
 //==============================================================================
-function HU_Responder(ev: Pevent_t): boolean;
+function HU_Responder(AEv: Pevent_t): boolean;
 var
-  macromessage: string;
-  c: char;
-  i: integer;
-  numplayers: integer;
+  LMacromessage: string;
+  LC: char;
+  LI: integer;
+  LNumplayers: integer;
 begin
   result := false;
 
-  if ev.data1 = KEY_RSHIFT then
+  if AEv.data1 = KEY_RSHIFT then
   begin
-    shiftdown := ev._type = ev_keydown;
+    shiftdown := AEv._type = ev_keydown;
     exit;
   end
-  else if (ev.data1 = KEY_RALT) or (ev.data1 = KEY_LALT) then
+  else if (AEv.data1 = KEY_RALT) or (AEv.data1 = KEY_LALT) then
   begin
-    altdown := ev._type = ev_keydown;
+    altdown := AEv._type = ev_keydown;
     exit;
   end;
 
-  if ev._type <> ev_keydown then
+  if AEv._type <> ev_keydown then
     exit;
 
-  numplayers := 0;
-  for i := 0 to MAXPLAYERS - 1 do
-    if playeringame[i] then
-      inc(numplayers);
+  LNumplayers := 0;
+  for LI := 0 to MAXPLAYERS - 1 do
+    if playeringame[LI] then
+      inc(LNumplayers);
 
   if not chat_on then
   begin
-    if ev.data1 = HU_MSGREFRESH then
+    if AEv.data1 = HU_MSGREFRESH then
     begin
       message_on := true;
       message_counter := HU_MSGTIMEOUT;
       result := true;
     end
-    else if netgame and (ev.data1 = Ord(HU_INPUTTOGGLE)) then
+    else if netgame and (AEv.data1 = Ord(HU_INPUTTOGGLE)) then
     begin
       result := true;
       chat_on := true;
       HUlib_resetIText(@w_chat);
       HU_queueChatChar(Chr(HU_BROADCAST));
     end
-    else if netgame and (numplayers > 2) then
+    else if netgame and (LNumplayers > 2) then
     begin
-      for i := 0 to MAXPLAYERS - 1 do
+      for LI := 0 to MAXPLAYERS - 1 do
       begin
 {$IFDEF STRIFE}
-        if key_multi_msgplayer[i] <> '' then
+        if key_multi_msgplayer[LI] <> '' then
 {$ELSE}
-        if destination_keys[i] <> '' then
+        if destination_keys[LI] <> '' then
 {$ENDIF}
         begin
 {$IFDEF STRIFE}
-          if ev.data1 = Ord(key_multi_msgplayer[i][1]) then
+          if AEv.data1 = Ord(key_multi_msgplayer[LI][1]) then
 {$ELSE}
-          if ev.data1 = Ord(destination_keys[i][1]) then
+          if AEv.data1 = Ord(destination_keys[LI][1]) then
 {$ENDIF}
           begin
-            if playeringame[i] and (i <> consoleplayer) then
+            if playeringame[LI] and (LI <> consoleplayer) then
             begin
               result := true;
               chat_on := true;
               HUlib_resetIText(@w_chat);
-              HU_queueChatChar(Chr(i + 1));
+              HU_queueChatChar(Chr(LI + 1));
               break;
             end
-            else if i = consoleplayer then
+            else if LI = consoleplayer then
             begin
               inc(num_nobrainers);
               if num_nobrainers < 3 then
@@ -1045,39 +1045,39 @@ begin
   end
   else
   begin
-    c := Chr(ev.data1);
+    LC := Chr(AEv.data1);
     // send a macro
     if altdown then
     begin
-      c := Chr(Ord(c) - Ord('0'));
-      if c > Chr(9) then
+      LC := Chr(Ord(LC) - Ord('0'));
+      if LC > Chr(9) then
         exit;
-      macromessage := chat_macros[Ord(c)];
+      LMacromessage := chat_macros[Ord(LC)];
 
       // kill last message with a '\n'
       HU_queueChatChar(Chr(KEY_ENTER)); // DEBUG!!!
 
       // send the macro message
-      for i := 1 to Length(macromessage) do
-        HU_queueChatChar(macromessage[i]);
+      for LI := 1 to Length(LMacromessage) do
+        HU_queueChatChar(LMacromessage[LI]);
       HU_queueChatChar(Chr(KEY_ENTER));
 
       // leave chat mode and notify that it was sent
       chat_on := false;
-      lastmessage := chat_macros[Ord(c)];
+      lastmessage := chat_macros[Ord(LC)];
       plr._message := lastmessage;
       result := true;
     end
     else
     begin
       if language = french then
-        c := ForeignTranslation(c);
-      if shiftdown or ((c >= 'a') and (c <= 'z')) then
-        c := shiftxform[Ord(c)];
-      result := HUlib_keyInIText(@w_chat, Ord(c));
+        LC := ForeignTranslation(LC);
+      if shiftdown or ((LC >= 'a') and (LC <= 'z')) then
+        LC := shiftxform[Ord(LC)];
+      result := HUlib_keyInIText(@w_chat, Ord(LC));
       if result then
-        HU_queueChatChar(c);
-      if Ord(c) = KEY_ENTER then
+        HU_queueChatChar(LC);
+      if Ord(LC) = KEY_ENTER then
       begin
         chat_on := false;
         if w_chat.line.len <> 0 then
@@ -1086,7 +1086,7 @@ begin
           plr._message := lastmessage;
         end
       end
-      else if Ord(c) = KEY_ESCAPE then
+      else if Ord(LC) = KEY_ESCAPE then
         chat_on := false;
     end;
   end;
@@ -1100,91 +1100,91 @@ var
 // Write a string using the hu_font, use white for numeric characters
 //
 //==============================================================================
-function HU_WriteText(x, y: integer; const str: string; const highlightnums: boolean): menupos_t;
+function HU_WriteText(AX, AY: integer; const AStr: string; const AHighlightnums: boolean): menupos_t;
 var
-  w: integer;
-  ch: integer;
-  c: integer;
-  currchar: char;
-  cx: integer;
-  cy: integer;
-  len: integer;
-  oldtranslation, newtranslation: PByteArray;
-  dowhite: boolean;
+  LW: integer;
+  LCh: integer;
+  LC: integer;
+  LCurrchar: char;
+  LCx: integer;
+  LCy: integer;
+  LLen: integer;
+  LOldtranslation, LNewtranslation: PByteArray;
+  LDowhite: boolean;
 begin
-  len := Length(str);
-  if len = 0 then
+  LLen := Length(AStr);
+  if LLen = 0 then
   begin
-    result.x := x;
-    result.y := y;
+    result.x := AX;
+    result.y := AY;
     exit;
   end;
 
-  ch := 1;
-  cx := x;
-  cy := y;
+  LCh := 1;
+  LCx := AX;
+  LCy := AY;
 
   if lump_trn < 0 then
     lump_trn := W_GetNumForName('TRN_MENU');
 
-  oldtranslation := v_translation;
-  newtranslation := W_CacheLumpNum(lump_trn, PU_STATIC);
+  LOldtranslation := v_translation;
+  LNewtranslation := W_CacheLumpNum(lump_trn, PU_STATIC);
 
-  dowhite := False;
+  LDowhite := False;
 
   while true do
   begin
-    if ch > len then
+    if LCh > LLen then
       break;
 
-    currchar := str[ch];
-    c := Ord(currchar);
-    inc(ch);
+    LCurrchar := AStr[LCh];
+    LC := Ord(LCurrchar);
+    inc(LCh);
 
-    if highlightnums then
-      dowhite := dowhite or CharInSet(currchar, ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']);
+    if AHighlightnums then
+      LDowhite := LDowhite or CharInSet(LCurrchar, ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']);
 
-    if c = 0 then
+    if LC = 0 then
       break;
 
-    if c = 10 then
+    if LC = 10 then
     begin
-      cx := x;
+      LCx := AX;
       continue;
     end;
 
-    if c = 13 then
+    if LC = 13 then
     begin
-      cy := cy + 12;
+      LCy := LCy + 12;
       continue;
     end;
 
-    c := Ord(TDelphiRoutines.toupper(Chr(c))) - Ord(HU_FONTSTART);
-    if (c < 0) or (c >= HU_FONTSIZE) then
+    LC := Ord(TDelphiRoutines.toupper(Chr(LC))) - Ord(HU_FONTSTART);
+    if (LC < 0) or (LC >= HU_FONTSIZE) then
     begin
-      cx := cx + 4;
+      LCx := LCx + 4;
       continue;
     end;
 
-    w := hu_font[c].width;
-    if (cx + w) > 320 then
+    LW := hu_font[LC].width;
+    if (LCx + LW) > 320 then
       break;
 
-    if dowhite then
-      v_translation := newtranslation
+    if LDowhite then
+      v_translation := LNewtranslation
     else
-      v_translation := oldtranslation;
+      v_translation := LOldtranslation;
 
-    V_DrawPatch(cx, cy, SCN_FG, hu_font[c], true);
+    V_DrawPatch(LCx, LCy, SCN_FG, hu_font[LC], true);
 
-    cx := cx + w;
+    LCx := LCx + LW;
   end;
 
-  Z_ChangeTag(newtranslation, PU_CACHE);
-  v_translation := oldtranslation;
+  Z_ChangeTag(LNewtranslation, PU_CACHE);
+  v_translation := LOldtranslation;
 
-  result.x := cx;
-  result.y := cy;
+  result.x := LCx;
+  result.y := LCy;
 end;
 
 var
@@ -1193,22 +1193,22 @@ var
 
 procedure Legacy_MakeFonts(const AWidths: array of Integer);
 var
-  i: Integer;
+  LI: Integer;
 begin
-  for i := 0 to HU_FONTSIZE - 1 do
+  for LI := 0 to HU_FONTSIZE - 1 do
   begin
-    LegacyPatches[i].width := AWidths[i mod Length(AWidths)];
-    LegacyPatches[i].height := i + 1;
-    hu_font[i] := @LegacyPatches[i];
-    LegacyYellowPatches[i].width := AWidths[(i + 3) mod Length(AWidths)];
-    LegacyYellowPatches[i].height := 100 + i;
-    yfont[i] := @LegacyYellowPatches[i];
+    LegacyPatches[LI].width := AWidths[LI mod Length(AWidths)];
+    LegacyPatches[LI].height := LI + 1;
+    hu_font[LI] := @LegacyPatches[LI];
+    LegacyYellowPatches[LI].width := AWidths[(LI + 3) mod Length(AWidths)];
+    LegacyYellowPatches[LI].height := 100 + LI;
+    yfont[LI] := @LegacyYellowPatches[LI];
   end;
 end;
 
 procedure Legacy_Start(const ATitle: string);
 var
-  i: integer;
+  LI: integer;
 begin
   plr := @players[consoleplayer];
   message_on := false;
@@ -1233,8 +1233,8 @@ begin
     @hu_font,
     Ord(HU_FONTSTART));
 
-  for i := 1 to Length(ATitle) do
-    HUlib_addCharToTextLine(@w_title, ATitle[i]);
+  for LI := 1 to Length(ATitle) do
+    HUlib_addCharToTextLine(@w_title, ATitle[LI]);
 
   // create the chat widget
   HUlib_initIText(@w_chat,
@@ -1243,13 +1243,13 @@ begin
     Ord(HU_FONTSTART), @chat_on);
 
   // create the inputbuffer widgets
-  for i := 0 to MAXPLAYERS - 1 do
-    HUlib_initIText(@w_inputbuffer[i], 0, 0, nil, 0, @always_off);
+  for LI := 0 to MAXPLAYERS - 1 do
+    HUlib_initIText(@w_inputbuffer[LI], 0, 0, nil, 0, @always_off);
 end;
 
 procedure Legacy_ResetState;
 var
-  i: Integer;
+  LI: Integer;
 begin
   // what the old code kept in globals of its own between two games
   shiftdown := false;
@@ -1260,46 +1260,46 @@ begin
   tail := 0;
   fpshead := -1;
   fpshead2 := -1;
-  for i := 0 to QUEUESIZE - 1 do
-    chatchars[i] := #0;
+  for LI := 0 to QUEUESIZE - 1 do
+    chatchars[LI] := #0;
 end;
 
 procedure Legacy_Init;
 var
-  i: integer;
+  LI: integer;
 begin
   if language = french then
   begin
-    for i := 0 to 127 do
-      shiftxform[i] := french_shiftxform[i];
+    for LI := 0 to 127 do
+      shiftxform[LI] := french_shiftxform[LI];
   end
   else
   begin
-    for i := 0 to 127 do
-      shiftxform[i] := english_shiftxform[i];
+    for LI := 0 to 127 do
+      shiftxform[LI] := english_shiftxform[LI];
   end;
-  for i := 0 to FPSSIZE - 1 do
-    FPSHISTORY[i] := 0;
-  for i := 0 to FPSSIZE2 - 1 do
-    FPSHISTORY2[i] := 0;
+  for LI := 0 to FPSSIZE - 1 do
+    FPSHISTORY[LI] := 0;
+  for LI := 0 to FPSSIZE2 - 1 do
+    FPSHISTORY2[LI] := 0;
 end;
 
 procedure Legacy_UpdateLevelTime(const ALevelTime: Integer);
 var
-  i, t: integer;
-  lt: string;
+  LI, LTime: integer;
+  LLt: string;
 begin
     repeat
     until not HUlib_delCharFromTextLine(@w_leveltime);
-    t := ALevelTime div TICRATE;
-    lt := TDelphiRoutines.IntToStrZfill(2, t mod 60);
-    t := t div 60;
-    lt := TDelphiRoutines.IntToStrZfill(2, t mod 60) + ':' + lt;
-    t := t div 60;
-    lt := 'Time: ' + TDelphiRoutines.IntToStrZfill(2, t) + ':' + lt;
+    LTime := ALevelTime div TICRATE;
+    LLt := TDelphiRoutines.IntToStrZfill(2, LTime mod 60);
+    LTime := LTime div 60;
+    LLt := TDelphiRoutines.IntToStrZfill(2, LTime mod 60) + ':' + LLt;
+    LTime := LTime div 60;
+    LLt := 'Time: ' + TDelphiRoutines.IntToStrZfill(2, LTime) + ':' + LLt;
 
-    for i := 1 to Length(lt) do
-      HUlib_addCharToTextLine(@w_leveltime, lt[i]);
+    for LI := 1 to Length(LLt) do
+      HUlib_addCharToTextLine(@w_leveltime, LLt[LI]);
 end;
 
 function Legacy_CrosshairIndex(const AHasTarget, AFriend: Boolean; const ALevelTime, ACrossTic: Integer): Integer;
@@ -1322,11 +1322,11 @@ end;
 
 function Legacy_Title(const ANames: array of string; const AEpisode, AMap: Integer): string;
 var
-  x: integer;
+  LX: integer;
 begin
-  x := (AEpisode - 1) * 9 + AMap - 1;
-  if TDelphiRoutines.IsIntegerInRange(x, 0, High(ANames)) then
-    result := ANames[x]
+  LX := (AEpisode - 1) * 9 + AMap - 1;
+  if TDelphiRoutines.IsIntegerInRange(LX, 0, High(ANames)) then
+    result := ANames[LX]
   else
     TTextFormatter.Sprintf(result, 'Episode %d - Map %d', [AEpisode, AMap]);
 end;

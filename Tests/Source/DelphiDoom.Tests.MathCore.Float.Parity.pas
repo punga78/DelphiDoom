@@ -174,13 +174,13 @@ begin
   Result := TIdRotation.Create(VecAt(AFloats, 0), VecAt(AFloats, 3), AFloats[6]);
 end;
 
-function ComputeAngles(const AName: string; const F: TFloats; var ALine: string): Boolean;
+function ComputeAngles(const AName: string; const AF: TFloats; var ALine: string): Boolean;
 var
   LAngles, LCopy: TIdAngles;
   LForward, LRight, LUp: TIdVec3;
 begin
   Result := True;
-  LAngles := AnglesAt(F);
+  LAngles := AnglesAt(AF);
   if AName = 'A_norm360' then
   begin
     LCopy := LAngles;
@@ -231,13 +231,13 @@ begin
     Result := False;
 end;
 
-function ComputeMat(const AName: string; const F: TFloats; var ALine: string): Boolean;
+function ComputeMat(const AName: string; const AF: TFloats; var ALine: string): Boolean;
 var
   LMat, LOther, LCopy: TIdMat3;
   LOk: Boolean;
 begin
   Result := True;
-  LMat := MatAt(F, 0);
+  LMat := MatAt(AF, 0);
   if AName = 'M_det' then
     Put(ALine, LMat.Determinant)
   else if AName = 'M_inv' then
@@ -274,33 +274,33 @@ begin
     PutMat(ALine, LCopy);
   end
   else if AName = 'M_mul' then
-    PutMat(ALine, LMat * MatAt(F, 9))
+    PutMat(ALine, LMat * MatAt(AF, 9))
   else if AName = 'M_tmul' then
-    PutMat(ALine, LMat.TransposeMultiply(MatAt(F, 9)))
+    PutMat(ALine, LMat.TransposeMultiply(MatAt(AF, 9)))
   else if AName = 'M_inertiaR' then
   begin
-    LOther := MatAt(F, 9);
+    LOther := MatAt(AF, 9);
     PutMat(ALine, LMat.InertiaRotate(LOther));
   end
   else if AName = 'M_mulvec' then
-    PutVec(ALine, LMat * VecAt(F, 9))
+    PutVec(ALine, LMat * VecAt(AF, 9))
   else if AName = 'M_vecmul' then
-    PutVec(ALine, VecAt(F, 9) * LMat)
+    PutVec(ALine, VecAt(AF, 9) * LMat)
   else if AName = 'M_scale' then
-    PutMat(ALine, LMat * F[9])
+    PutMat(ALine, LMat * AF[9])
   else if AName = 'M_inertiaT' then
-    PutMat(ALine, LMat.InertiaTranslate(F[9], VecAt(F, 10), VecAt(F, 13)))
+    PutMat(ALine, LMat.InertiaTranslate(AF[9], VecAt(AF, 10), VecAt(AF, 13)))
   else
     Result := False;
 end;
 
-function ComputeQuat(const AName: string; const F: TFloats; var ALine: string): Boolean;
+function ComputeQuat(const AName: string; const AF: TFloats; var ALine: string): Boolean;
 var
   LQuat, LCopy: TIdQuat;
   LCompressed: TIdCQuat;
 begin
   Result := True;
-  LQuat := QuatAt(F, 0);
+  LQuat := QuatAt(AF, 0);
   if AName = 'Q_norm' then
   begin
     LCopy := LQuat;
@@ -321,15 +321,15 @@ begin
     Put(ALine, LCompressed.Z);
   end
   else if AName = 'C_quat' then
-    PutQuat(ALine, TIdCQuat.Create(F[0], F[1], F[2]).ToQuat)
+    PutQuat(ALine, TIdCQuat.Create(AF[0], AF[1], AF[2]).ToQuat)
   else if AName = 'C_mat' then
-    PutMat(ALine, TIdRotationConversions.CQuatToMat(TIdCQuat.Create(F[0], F[1], F[2])))
+    PutMat(ALine, TIdRotationConversions.CQuatToMat(TIdCQuat.Create(AF[0], AF[1], AF[2])))
   else if AName = 'Q_angvel' then
     PutVec(ALine, LQuat.ToAngularVelocity)
   else if AName = 'Q_mul' then
-    PutQuat(ALine, LQuat * QuatAt(F, 4))
+    PutQuat(ALine, LQuat * QuatAt(AF, 4))
   else if AName = 'Q_mulvec' then
-    PutVec(ALine, LQuat * VecAt(F, 4))
+    PutVec(ALine, LQuat * VecAt(AF, 4))
   else if AName = 'Q_mat' then
     PutMat(ALine, TIdRotationConversions.QuatToMat(LQuat))
   else if AName = 'Q_angles' then
@@ -338,19 +338,19 @@ begin
     PutRotation(ALine, TIdRotationConversions.QuatToRotation(LQuat))
   else if AName = 'Q_slerp' then
   begin
-    LCopy.Slerp(LQuat, QuatAt(F, 4), F[8]);
+    LCopy.Slerp(LQuat, QuatAt(AF, 4), AF[8]);
     PutQuat(ALine, LCopy);
   end
   else
     Result := False;
 end;
 
-function ComputeRotation(const AName: string; const F: TFloats; var ALine: string): Boolean;
+function ComputeRotation(const AName: string; const AF: TFloats; var ALine: string): Boolean;
 var
   LRotation, LCopy: TIdRotation;
 begin
   Result := True;
-  LRotation := RotationAt(F);
+  LRotation := RotationAt(AF);
   if AName = 'Rot_mat' then
     PutMat(ALine, LRotation.ToMat3)
   else if AName = 'Rot_quat' then
@@ -372,7 +372,7 @@ begin
     Put(ALine, LCopy.Angle);
   end
   else if AName = 'Rot_point' then
-    PutVec(ALine, LRotation * VecAt(F, 7))
+    PutVec(ALine, LRotation * VecAt(AF, 7))
   else if AName = 'Rot_scale' then
   begin
     LCopy := LRotation;
@@ -384,14 +384,14 @@ begin
     Result := False;
 end;
 
-function ComputeComplex(const AName: string; const F: TFloats; var ALine: string): Boolean;
+function ComputeComplex(const AName: string; const AF: TFloats; var ALine: string): Boolean;
 var
   LA, LB, LResult: TIdComplex;
 begin
   Result := True;
-  LA := TIdComplex.Create(F[0], F[1]);
-  if Length(F) >= 4 then
-    LB := TIdComplex.Create(F[2], F[3]);
+  LA := TIdComplex.Create(AF[0], AF[1]);
+  if Length(AF) >= 4 then
+    LB := TIdComplex.Create(AF[2], AF[3]);
   if AName = 'X_mul' then
     LResult := LA * LB
   else if AName = 'X_div' then
@@ -403,9 +403,9 @@ begin
   else if AName = 'X_sqrt' then
     LResult := LA.Sqrt
   else if AName = 'X_divf' then
-    LResult := LA / F[2]
+    LResult := LA / AF[2]
   else if AName = 'X_fdiv' then
-    LResult := F[2] / LA
+    LResult := AF[2] / LA
   else if AName = 'X_abs' then
   begin
     Put(ALine, LA.Abs);
@@ -492,7 +492,7 @@ begin
     Put(ALine, AValue[LIndex]);
 end;
 
-function ComputePoly(const AName: string; const F: TFloats; var ALine: string): Boolean;
+function ComputePoly(const AName: string; const AF: TFloats; var ALine: string): Boolean;
 var
   LOperation: string;
   LDegree, LSecond, LUnderscore, LCount, LIndex: Integer;
@@ -511,8 +511,8 @@ begin
     // P_add<d1>_<d2> and P_sub<d1>_<d2>
     LDegree := StrToInt(Copy(AName, 6, LUnderscore - 6));
     LSecond := StrToInt(Copy(AName, LUnderscore + 1, 10));
-    LPoly := PolyAt(F, 0, LDegree);
-    LOther := PolyAt(F, LDegree + 1, LSecond);
+    LPoly := PolyAt(AF, 0, LDegree);
+    LOther := PolyAt(AF, LDegree + 1, LSecond);
     if LOperation = 'P_add' then
       PutPoly(ALine, LPoly + LOther)
     else
@@ -524,12 +524,12 @@ begin
     Dec(LIndex);
   LDegree := StrToInt(Copy(AName, LIndex + 1, 10));
   LOperation := Copy(AName, 1, LIndex);
-  LPoly := PolyAt(F, 0, LDegree);
+  LPoly := PolyAt(AF, 0, LDegree);
   if LOperation = 'P_val' then
-    Put(ALine, LPoly.GetValue(F[LDegree + 1]))
+    Put(ALine, LPoly.GetValue(AF[LDegree + 1]))
   else if LOperation = 'P_cval' then
   begin
-    LValue := LPoly.GetValue(TIdComplex.Create(F[LDegree + 1], F[LDegree + 2]));
+    LValue := LPoly.GetValue(TIdComplex.Create(AF[LDegree + 1], AF[LDegree + 2]));
     Put(ALine, LValue.R);
     Put(ALine, LValue.I);
   end
@@ -540,9 +540,9 @@ begin
   else if LOperation = 'P_neg' then
     PutPoly(ALine, -LPoly)
   else if LOperation = 'P_div' then
-    PutPoly(ALine, LPoly / F[LDegree + 1])
+    PutPoly(ALine, LPoly / AF[LDegree + 1])
   else if LOperation = 'P_mul' then
-    PutPoly(ALine, LPoly * F[LDegree + 1])
+    PutPoly(ALine, LPoly * AF[LDegree + 1])
   else if LOperation = 'P_roots' then
   begin
     FillChar(LRoots, SizeOf(LRoots), 0);

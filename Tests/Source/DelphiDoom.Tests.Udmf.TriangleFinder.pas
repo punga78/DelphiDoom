@@ -63,7 +63,7 @@ var
   LVertexes: TArray<Integer>;
 begin
   Assert.IsFalse(TUdmfTriangleFinder.TryFind([1, 2, 2, 1, 1, 2], 100, LVertexes));
-  Assert.IsTrue(LVertexes = nil);
+  Assert.IsTrue(not Assigned(LVertexes));
 end;
 
 procedure TTestUdmfTriangleFinder.DovrebbeDareFalsoSeIVertexiSonoPiuDiTre;

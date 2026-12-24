@@ -35,26 +35,26 @@ type
   );
 
 /// <summary>T_MoveCeiling of Heretic; AType is the kind of the ceiling (the record keeps the one of Doom)</summary>
-procedure OldHereticMoveCeiling(ceiling: Pceiling_t; AType: heretic_ceiling_e);
+procedure OldHereticMoveCeiling(ACeiling: Pceiling_t; AType: heretic_ceiling_e);
 /// <summary>The case of EV_DoCeiling of Heretic on a new ceiling (crush already false)</summary>
-procedure OldHereticSpawnCeiling(ceiling: Pceiling_t; sec: Psector_t; _type: heretic_ceiling_e);
+procedure OldHereticSpawnCeiling(ACeiling: Pceiling_t; ASec: Psector_t; AType: heretic_ceiling_e);
 /// <summary>The head of EV_DoCeiling of Heretic: the line wakes up its stopped ceilings</summary>
-function OldHereticWakesUp(_type: heretic_ceiling_e): Boolean;
+function OldHereticWakesUp(AType: heretic_ceiling_e): Boolean;
 
 implementation
 
-function T_MovePlane(sector: Psector_t; speed: fixed_t; dest: fixed_t;
-  crush: boolean; floorOrCeiling: integer; direction: integer): result_e;
+function T_MovePlane(ASector: Psector_t; ASpeed: fixed_t; ADest: fixed_t;
+  ACrush: boolean; AFloorOrCeiling: integer; ADirection: integer): result_e;
 begin
-  Result := OldCeilingMovePlane(sector, speed, dest, crush, floorOrCeiling, direction);
+  Result := OldCeilingMovePlane(ASector, ASpeed, ADest, ACrush, AFloorOrCeiling, ADirection);
 end;
 
-procedure S_StartSound(origin: Pointer; sound: Integer);
+procedure S_StartSound(AOrigin: Pointer; ASound: Integer);
 begin
-  OldCeilingLogSound(sound);
+  OldCeilingLogSound(ASound);
 end;
 
-procedure P_RemoveActiveCeiling(c: Pceiling_t);
+procedure P_RemoveActiveCeiling(AC: Pceiling_t);
 begin
   OldCeilingLogRemove;
 end;
@@ -64,16 +64,16 @@ begin
   Result := OldCeilingLevelTime;
 end;
 
-function P_FindHighestCeilingSurrounding(sec: Psector_t): fixed_t;
+function P_FindHighestCeilingSurrounding(ASec: Psector_t): fixed_t;
 begin
   Result := OldHighestCeilingSurrounding;
 end;
 
-procedure OldHereticMoveCeiling(ceiling: Pceiling_t; AType: heretic_ceiling_e);
+procedure OldHereticMoveCeiling(ACeiling: Pceiling_t; AType: heretic_ceiling_e);
 var
-  res: result_e;
+  LRes: result_e;
 begin
-  case ceiling.direction of
+  case ACeiling.direction of
     0:
     // IN STASIS
       begin
@@ -81,61 +81,61 @@ begin
     1:
     // UP
       begin
-        res := T_MovePlane(ceiling.sector,
-          ceiling.speed,
-          ceiling.topheight,
-          false, 1, ceiling.direction);
+        LRes := T_MovePlane(ACeiling.sector,
+          ACeiling.speed,
+          ACeiling.topheight,
+          false, 1, ACeiling.direction);
 
         if leveltime and 7 = 0 then
-          S_StartSound(@ceiling.sector.soundorg, Ord(sfx_dormov));
+          S_StartSound(@ACeiling.sector.soundorg, Ord(sfx_dormov));
 
-        if res = pastdest then
+        if LRes = pastdest then
         begin
           case AType of
             raiseToHighest:
-              P_RemoveActiveCeiling(ceiling);
+              P_RemoveActiveCeiling(ACeiling);
             fastCrushAndRaise,
             crushAndRaise:
-              ceiling.direction := -1;
+              ACeiling.direction := -1;
           end;
         end;
       end;
    -1:
     // DOWN
       begin
-        res := T_MovePlane(ceiling.sector,
-          ceiling.speed,
-          ceiling.bottomheight,
-          ceiling.crush, 1, ceiling.direction);
+        LRes := T_MovePlane(ACeiling.sector,
+          ACeiling.speed,
+          ACeiling.bottomheight,
+          ACeiling.crush, 1, ACeiling.direction);
 
         if leveltime and 7 = 0 then
-          S_StartSound(@ceiling.sector.soundorg, Ord(sfx_dormov));
+          S_StartSound(@ACeiling.sector.soundorg, Ord(sfx_dormov));
 
-        if res = pastdest then
+        if LRes = pastdest then
         begin
           case AType of
             crushAndRaise:
               begin
-                ceiling.speed := CEILSPEED;
-                ceiling.direction := 1;
+                ACeiling.speed := CEILSPEED;
+                ACeiling.direction := 1;
               end;
             fastCrushAndRaise:
               begin
-                ceiling.direction := 1;
+                ACeiling.direction := 1;
               end;
             lowerAndCrush,
             lowerToFloor:
-              P_RemoveActiveCeiling(ceiling);
+              P_RemoveActiveCeiling(ACeiling);
           end;
         end
         else // ( res <> pastdest )
         begin
-          if res = crushed then
+          if LRes = crushed then
           begin
             case AType of
               crushAndRaise,
               lowerAndCrush:
-                ceiling.speed := CEILSPEED div 8;
+                ACeiling.speed := CEILSPEED div 8;
             end;
           end;
         end;
@@ -143,52 +143,52 @@ begin
   end;
 end;
 
-procedure OldHereticSpawnCeiling(ceiling: Pceiling_t; sec: Psector_t; _type: heretic_ceiling_e);
+procedure OldHereticSpawnCeiling(ACeiling: Pceiling_t; ASec: Psector_t; AType: heretic_ceiling_e);
 begin
-    case _type of
+    case AType of
       fastCrushAndRaise:
         begin
-          ceiling.crush := true;
-          ceiling.topheight := sec.ceilingheight;
-          ceiling.bottomheight := sec.floorheight + (8 * FRACUNIT);
-          ceiling.direction := -1;
-          ceiling.speed := CEILSPEED * 2;
+          ACeiling.crush := true;
+          ACeiling.topheight := ASec.ceilingheight;
+          ACeiling.bottomheight := ASec.floorheight + (8 * FRACUNIT);
+          ACeiling.direction := -1;
+          ACeiling.speed := CEILSPEED * 2;
         end;
 
       crushAndRaise:
         begin
-          ceiling.crush := true;
-          ceiling.topheight := sec.ceilingheight;
-          ceiling.bottomheight := sec.floorheight;
-          if _type <> lowerToFloor then
-            ceiling.bottomheight := ceiling.bottomheight + 8 * FRACUNIT;
-          ceiling.direction := -1;
-          ceiling.speed := CEILSPEED;
+          ACeiling.crush := true;
+          ACeiling.topheight := ASec.ceilingheight;
+          ACeiling.bottomheight := ASec.floorheight;
+          if AType <> lowerToFloor then
+            ACeiling.bottomheight := ACeiling.bottomheight + 8 * FRACUNIT;
+          ACeiling.direction := -1;
+          ACeiling.speed := CEILSPEED;
         end;
       lowerAndCrush,
       lowerToFloor:
         begin
-          ceiling.bottomheight := sec.floorheight;
-          if _type <> lowerToFloor then
-            ceiling.bottomheight := ceiling.bottomheight + 8 * FRACUNIT;
-          ceiling.direction := -1;
-          ceiling.speed := CEILSPEED;
+          ACeiling.bottomheight := ASec.floorheight;
+          if AType <> lowerToFloor then
+            ACeiling.bottomheight := ACeiling.bottomheight + 8 * FRACUNIT;
+          ACeiling.direction := -1;
+          ACeiling.speed := CEILSPEED;
         end;
 
       raiseToHighest:
         begin
-          ceiling.topheight := P_FindHighestCeilingSurrounding(sec);
-          ceiling.direction := 1;
-          ceiling.speed := CEILSPEED;
+          ACeiling.topheight := P_FindHighestCeilingSurrounding(ASec);
+          ACeiling.direction := 1;
+          ACeiling.speed := CEILSPEED;
         end;
     end;
 end;
 
-function OldHereticWakesUp(_type: heretic_ceiling_e): Boolean;
+function OldHereticWakesUp(AType: heretic_ceiling_e): Boolean;
 begin
   // Reactivate in-stasis ceilings...for certain types.
   result := false;
-  case _type of
+  case AType of
     fastCrushAndRaise,
     crushAndRaise:
       result := true;

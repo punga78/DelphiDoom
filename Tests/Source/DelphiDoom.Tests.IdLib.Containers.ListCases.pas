@@ -72,13 +72,13 @@ const
 var
   LVariant, LStep, LOp, LValue, LResult, LIndex, LNumber, LGranularity, LFirst, LLast: Integer;
   LResize: Boolean;
-  A, Bl: TIdList<Integer>;
+  LA, LBl: TIdList<Integer>;
 begin
   ALines.Add('== list');
   for LVariant := 0 to 5 do
   begin
-    A := TIdList<Integer>.Create(GRANULARITIES[LVariant]);
-    Bl := TIdList<Integer>.Create(GRANULARITIES[LVariant]);
+    LA := TIdList<Integer>.Create(GRANULARITIES[LVariant]);
+    LBl := TIdList<Integer>.Create(GRANULARITIES[LVariant]);
     try
       GState := Cardinal(Int64($1234567) + Int64(LVariant) * 7919);
       ALines.Add(Format('variant %d granularity %d', [LVariant, GRANULARITIES[LVariant]]));
@@ -88,68 +88,68 @@ begin
         LValue := Rnd mod 12;
         LResult := 0;
         case LOp of
-          0: LResult := A.Append(LValue);
+          0: LResult := LA.Append(LValue);
           1:
             begin
-              LIndex := Rnd mod (A.Num + 5) - 2;
-              LResult := A.Insert(LValue, LIndex);
+              LIndex := Rnd mod (LA.Num + 5) - 2;
+              LResult := LA.Insert(LValue, LIndex);
             end;
           2:
             begin
-              LIndex := Rnd mod (A.Num + 3) - 1;
-              LResult := B(A.RemoveIndex(LIndex));
+              LIndex := Rnd mod (LA.Num + 3) - 1;
+              LResult := B(LA.RemoveIndex(LIndex));
             end;
-          3: LResult := B(A.Remove(LValue));
-          4: LResult := A.AddUnique(LValue);
-          5: LResult := A.FindIndex(LValue);
+          3: LResult := B(LA.Remove(LValue));
+          4: LResult := LA.AddUnique(LValue);
+          5: LResult := LA.FindIndex(LValue);
           6:
             begin
               LNumber := Rnd mod 20;
               LResize := (Rnd and 1) <> 0;
-              A.SetNum(LNumber, LResize);
+              LA.SetNum(LNumber, LResize);
             end;
-          7: A.Resize(Rnd mod 20);
+          7: LA.Resize(Rnd mod 20);
           8:
             begin
               LNumber := Rnd mod 20;
               LGranularity := 1 + Rnd mod 6;
-              A.Resize(LNumber, LGranularity);
+              LA.Resize(LNumber, LGranularity);
             end;
-          9: A.Condense;
-          10: A.SetGranularity(1 + Rnd mod 7);
-          11: A.AssureSize(Rnd mod 20);
-          12: A.AssureSize(Rnd mod 20, LValue);
+          9: LA.Condense;
+          10: LA.SetGranularity(1 + Rnd mod 7);
+          11: LA.AssureSize(Rnd mod 20);
+          12: LA.AssureSize(Rnd mod 20, LValue);
           13:
             begin
-              LIndex := A.Num;
-              A[A.Alloc] := LValue;
+              LIndex := LA.Num;
+              LA[LA.Alloc] := LValue;
               LResult := LIndex;
             end;
-          14: LResult := A.Append(Bl);
-          15: A.Swap(Bl);
-          16: A.Sort;
+          14: LResult := LA.Append(LBl);
+          15: LA.Swap(LBl);
+          16: LA.Sort;
           17:
             begin
               LFirst := Rnd mod 8 - 1;
               LLast := Rnd mod 20;
-              A.SortSubSection(LFirst, LLast);
+              LA.SortSubSection(LFirst, LLast);
             end;
-          18: A.Clear;
-          19: A.Assign(Bl);
+          18: LA.Clear;
+          19: LA.Assign(LBl);
           20:
             begin
-              Bl.Append(LValue);
-              Bl.Append(Rnd mod 12);
+              LBl.Append(LValue);
+              LBl.Append(Rnd mod 12);
             end;
-          21: Bl.Insert(LValue, Rnd mod 4);
+          21: LBl.Insert(LValue, Rnd mod 4);
         end;
         ALines.Add(Format('step %d op %d v %d ret %d', [LStep, LOp, LValue, LResult]));
-        DumpList(ALines, 'A', A);
-        DumpList(ALines, 'B', Bl);
+        DumpList(ALines, 'A', LA);
+        DumpList(ALines, 'B', LBl);
       end;
     finally
-      Bl.Free;
-      A.Free;
+      LBl.Free;
+      LA.Free;
     end;
   end;
 end;
@@ -172,13 +172,13 @@ end;
 class procedure TIdLibListCases.StaticList(const ALines: TStrings);
 var
   LVariant, LStep, LOp, LValue, LResult, LIndex: Integer;
-  A, Bl: TIdStaticList<Integer>;
+  LA, LBl: TIdStaticList<Integer>;
 begin
   ALines.Add('== staticlist');
   for LVariant := 0 to 3 do
   begin
-    A := TIdStaticList<Integer>.Create(8);
-    Bl := TIdStaticList<Integer>.Create(8);
+    LA := TIdStaticList<Integer>.Create(8);
+    LBl := TIdStaticList<Integer>.Create(8);
     try
       GState := Cardinal(Int64($ABCDEF) + Int64(LVariant) * 104729);
       ALines.Add(Format('variant %d', [LVariant]));
@@ -188,52 +188,52 @@ begin
         LValue := Rnd mod 12;
         LResult := 0;
         case LOp of
-          0: LResult := A.Append(LValue);
+          0: LResult := LA.Append(LValue);
           1:
             begin
-              LIndex := Rnd mod (A.Num + 5) - 2;
+              LIndex := Rnd mod (LA.Num + 5) - 2;
               if LIndex < 0 then
                 LIndex := 0;
-              LResult := A.Insert(LValue, LIndex);
+              LResult := LA.Insert(LValue, LIndex);
             end;
           2:
             begin
-              LIndex := Rnd mod (A.Num + 3) - 1;
-              LResult := B(A.RemoveIndex(LIndex));
+              LIndex := Rnd mod (LA.Num + 3) - 1;
+              LResult := B(LA.RemoveIndex(LIndex));
             end;
-          3: LResult := B(A.Remove(LValue));
-          4: LResult := A.AddUnique(LValue);
-          5: LResult := A.FindIndex(LValue);
-          6: A.SetNum(Rnd mod 9);
+          3: LResult := B(LA.Remove(LValue));
+          4: LResult := LA.AddUnique(LValue);
+          5: LResult := LA.FindIndex(LValue);
+          6: LA.SetNum(Rnd mod 9);
           7:
             begin
-              LIndex := A.Alloc;
+              LIndex := LA.Alloc;
               if LIndex >= 0 then
               begin
-                A[LIndex] := LValue;
-                LResult := A.Num - 1;
+                LA[LIndex] := LValue;
+                LResult := LA.Num - 1;
               end
               else
                 LResult := -1;
             end;
-          8: LResult := A.Append(Bl);
-          9: A.Swap(Bl);
-          10: A.Clear;
-          11: A.Assign(Bl);
+          8: LResult := LA.Append(LBl);
+          9: LA.Swap(LBl);
+          10: LA.Clear;
+          11: LA.Assign(LBl);
           12:
             begin
-              Bl.Append(LValue);
-              Bl.Append(Rnd mod 12);
+              LBl.Append(LValue);
+              LBl.Append(Rnd mod 12);
             end;
-          13: Bl.Insert(LValue, Rnd mod 3);
+          13: LBl.Insert(LValue, Rnd mod 3);
         end;
         ALines.Add(Format('step %d op %d v %d ret %d', [LStep, LOp, LValue, LResult]));
-        DumpStatic(ALines, 'A', A);
-        DumpStatic(ALines, 'B', Bl);
+        DumpStatic(ALines, 'A', LA);
+        DumpStatic(ALines, 'B', LBl);
       end;
     finally
-      Bl.Free;
-      A.Free;
+      LBl.Free;
+      LA.Free;
     end;
   end;
 end;

@@ -121,102 +121,102 @@ var
   ONetLog: TStringBuilder;
   OPlayer: TGreedPlayerRecord;
 
-function OldFloorPic(spot: Integer): Integer;
+function OldFloorPic(ASpot: Integer): Integer;
 begin
-  Result := OWorld.GetValue(gpFloorPic, spot);
+  Result := OWorld.GetValue(gpFloorPic, ASpot);
 end;
 
-function OldTryDoor(const xcenter, ycenter: Integer): Boolean;
+function OldTryDoor(const AXcenter, AYcenter: Integer): Boolean;
 var
-  xl, yl, xh, yh, x, y, i: Integer;
+  LXl, LYl, LXh, LYh, LX, LY, LI: Integer;
 begin
-  xl := (xcenter - PLAYERSIZE) div FRACTILEUNIT;
-  yl := (ycenter - PLAYERSIZE - (TILEUNIT div 2)) div FRACTILEUNIT;
-  xh := (xcenter + PLAYERSIZE) div FRACTILEUNIT;
-  yh := (ycenter + PLAYERSIZE - (TILEUNIT div 2)) div FRACTILEUNIT;
-  for y := yl + 1 to yh do
-    for x := xl to xh do
-      if OWorld.GetMapFlags(y * 64 + x) and 128 <> 0 then
-        for i := 0 to ONumDoors - 1 do
-          if (ODoors[i].tilex = x) and (ODoors[i].tiley = y) and
-            ((ODoors[i].orientation = gdoHorizontal) or (ODoors[i].orientation = gdoHorizontal2)) then
+  LXl := (AXcenter - PLAYERSIZE) div FRACTILEUNIT;
+  LYl := (AYcenter - PLAYERSIZE - (TILEUNIT div 2)) div FRACTILEUNIT;
+  LXh := (AXcenter + PLAYERSIZE) div FRACTILEUNIT;
+  LYh := (AYcenter + PLAYERSIZE - (TILEUNIT div 2)) div FRACTILEUNIT;
+  for LY := LYl + 1 to LYh do
+    for LX := LXl to LXh do
+      if OWorld.GetMapFlags(LY * 64 + LX) and 128 <> 0 then
+        for LI := 0 to ONumDoors - 1 do
+          if (ODoors[LI].tilex = LX) and (ODoors[LI].tiley = LY) and
+            ((ODoors[LI].orientation = gdoHorizontal) or (ODoors[LI].orientation = gdoHorizontal2)) then
           begin
-            if ODoors[i].doorOpen and not ODoors[i].doorClosing then
+            if ODoors[LI].doorOpen and not ODoors[LI].doorClosing then
               Exit(True)
-            else if not ODoors[i].doorOpen and ODoors[i].doorBumpable and not ODoors[i].doorOpening then
+            else if not ODoors[LI].doorOpen and ODoors[LI].doorBumpable and not ODoors[LI].doorOpening then
             begin
-              ODoors[i].doorClosing := False;
-              ODoors[i].doorOpening := True;
+              ODoors[LI].doorClosing := False;
+              ODoors[LI].doorOpening := True;
               ODoorSound := True;
-              ODoorX := ODoors[i].tilex * FRACTILEUNIT;
-              ODoorY := ODoors[i].tiley * FRACTILEUNIT;
-              if ODoors[i].orientation = gdoHorizontal then
-                OldTryDoor(xcenter + 64 * FRACUNIT, ycenter)
+              ODoorX := ODoors[LI].tilex * FRACTILEUNIT;
+              ODoorY := ODoors[LI].tiley * FRACTILEUNIT;
+              if ODoors[LI].orientation = gdoHorizontal then
+                OldTryDoor(AXcenter + 64 * FRACUNIT, AYcenter)
               else
-                OldTryDoor(xcenter - 64 * FRACUNIT, ycenter);
+                OldTryDoor(AXcenter - 64 * FRACUNIT, AYcenter);
               if ONetMode then
-                ONetLog.Append('N').Append(xcenter).Append(',').Append(ycenter).Append(';');
+                ONetLog.Append('N').Append(AXcenter).Append(',').Append(AYcenter).Append(';');
               Exit(False);
             end
-            else if not ODoors[i].doorOpen and ODoors[i].doorBumpable and ODoors[i].doorClosing then
+            else if not ODoors[LI].doorOpen and ODoors[LI].doorBumpable and ODoors[LI].doorClosing then
             begin
-              ODoors[i].doorClosing := False;
-              ODoors[i].doorOpening := True;
+              ODoors[LI].doorClosing := False;
+              ODoors[LI].doorOpening := True;
               ODoorSound := True;
-              ODoorX := ODoors[i].tilex * FRACTILEUNIT;
-              ODoorY := ODoors[i].tiley * FRACTILEUNIT;
-              if ODoors[i].orientation = gdoHorizontal then
-                OldTryDoor(xcenter + 64 * FRACUNIT, ycenter)
+              ODoorX := ODoors[LI].tilex * FRACTILEUNIT;
+              ODoorY := ODoors[LI].tiley * FRACTILEUNIT;
+              if ODoors[LI].orientation = gdoHorizontal then
+                OldTryDoor(AXcenter + 64 * FRACUNIT, AYcenter)
               else
-                OldTryDoor(xcenter - 64 * FRACUNIT, ycenter);
+                OldTryDoor(AXcenter - 64 * FRACUNIT, AYcenter);
               if ONetMode then
-                ONetLog.Append('N').Append(xcenter).Append(',').Append(ycenter).Append(';');
+                ONetLog.Append('N').Append(AXcenter).Append(',').Append(AYcenter).Append(';');
               Exit(False);
             end
             else
               Exit(False);
           end;
-  xl := (xcenter - PLAYERSIZE - (TILEUNIT div 2)) div FRACTILEUNIT;
-  yl := (ycenter - PLAYERSIZE) div FRACTILEUNIT;
-  xh := (xcenter + PLAYERSIZE - (TILEUNIT div 2)) div FRACTILEUNIT;
-  yh := (ycenter + PLAYERSIZE) div FRACTILEUNIT;
-  for y := yl to yh do
-    for x := xl + 1 to xh do
-      if OWorld.GetMapFlags(y * 64 + x) and 128 <> 0 then
-        for i := 0 to ONumDoors - 1 do
-          if (ODoors[i].tilex = x) and (ODoors[i].tiley = y) and
-            ((ODoors[i].orientation = gdoVertical) or (ODoors[i].orientation = gdoVertical2)) then
+  LXl := (AXcenter - PLAYERSIZE - (TILEUNIT div 2)) div FRACTILEUNIT;
+  LYl := (AYcenter - PLAYERSIZE) div FRACTILEUNIT;
+  LXh := (AXcenter + PLAYERSIZE - (TILEUNIT div 2)) div FRACTILEUNIT;
+  LYh := (AYcenter + PLAYERSIZE) div FRACTILEUNIT;
+  for LY := LYl to LYh do
+    for LX := LXl + 1 to LXh do
+      if OWorld.GetMapFlags(LY * 64 + LX) and 128 <> 0 then
+        for LI := 0 to ONumDoors - 1 do
+          if (ODoors[LI].tilex = LX) and (ODoors[LI].tiley = LY) and
+            ((ODoors[LI].orientation = gdoVertical) or (ODoors[LI].orientation = gdoVertical2)) then
           begin
-            if ODoors[i].doorOpen and not ODoors[i].doorClosing then
+            if ODoors[LI].doorOpen and not ODoors[LI].doorClosing then
               Exit(True)
-            else if not ODoors[i].doorOpen and ODoors[i].doorBumpable and not ODoors[i].doorOpening then
+            else if not ODoors[LI].doorOpen and ODoors[LI].doorBumpable and not ODoors[LI].doorOpening then
             begin
-              ODoors[i].doorOpening := True;
-              ODoors[i].doorClosing := False;
+              ODoors[LI].doorOpening := True;
+              ODoors[LI].doorClosing := False;
               ODoorSound := True;
-              ODoorX := ODoors[i].tilex * FRACTILEUNIT;
-              ODoorY := ODoors[i].tiley * FRACTILEUNIT;
-              if ODoors[i].orientation = gdoVertical then
-                OldTryDoor(xcenter, ycenter + 64 * FRACUNIT)
+              ODoorX := ODoors[LI].tilex * FRACTILEUNIT;
+              ODoorY := ODoors[LI].tiley * FRACTILEUNIT;
+              if ODoors[LI].orientation = gdoVertical then
+                OldTryDoor(AXcenter, AYcenter + 64 * FRACUNIT)
               else
-                OldTryDoor(xcenter, ycenter - 64 * FRACUNIT);
+                OldTryDoor(AXcenter, AYcenter - 64 * FRACUNIT);
               if ONetMode then
-                ONetLog.Append('N').Append(xcenter).Append(',').Append(ycenter).Append(';');
+                ONetLog.Append('N').Append(AXcenter).Append(',').Append(AYcenter).Append(';');
               Exit(False);
             end
-            else if not ODoors[i].doorOpen and ODoors[i].doorBumpable and ODoors[i].doorClosing then
+            else if not ODoors[LI].doorOpen and ODoors[LI].doorBumpable and ODoors[LI].doorClosing then
             begin
-              ODoors[i].doorClosing := False;
-              ODoors[i].doorOpening := True;
+              ODoors[LI].doorClosing := False;
+              ODoors[LI].doorOpening := True;
               ODoorSound := True;
-              ODoorX := ODoors[i].tilex * FRACTILEUNIT;
-              ODoorY := ODoors[i].tiley * FRACTILEUNIT;
-              if ODoors[i].orientation = gdoVertical then
-                OldTryDoor(xcenter, ycenter + 64 * FRACUNIT)
+              ODoorX := ODoors[LI].tilex * FRACTILEUNIT;
+              ODoorY := ODoors[LI].tiley * FRACTILEUNIT;
+              if ODoors[LI].orientation = gdoVertical then
+                OldTryDoor(AXcenter, AYcenter + 64 * FRACUNIT)
               else
-                OldTryDoor(xcenter, ycenter - 64 * FRACUNIT);
+                OldTryDoor(AXcenter, AYcenter - 64 * FRACUNIT);
               if ONetMode then
-                ONetLog.Append('N').Append(xcenter).Append(',').Append(ycenter).Append(';');
+                ONetLog.Append('N').Append(AXcenter).Append(',').Append(AYcenter).Append(';');
               Exit(False);
             end
             else
@@ -225,59 +225,59 @@ begin
   Result := True;
 end;
 
-function OldTryMove(const angle: Integer; xcenter, ycenter: Integer): Boolean;
+function OldTryMove(const AAngle: Integer; AXcenter, AYcenter: Integer): Boolean;
 var
-  xl, yl, xh, yh, x, y, mapspot: Integer;
-  pz: Integer;
+  LXl, LYl, LXh, LYh, LX, LY, LMapspot: Integer;
+  LPz: Integer;
 begin
-  if (angle < 256) or (angle > 768) then
+  if (AAngle < 256) or (AAngle > 768) then
   begin
-    xl := xcenter div FRACTILEUNIT;
-    xh := (xcenter + PLAYERSIZE) div FRACTILEUNIT;
+    LXl := AXcenter div FRACTILEUNIT;
+    LXh := (AXcenter + PLAYERSIZE) div FRACTILEUNIT;
   end
-  else if (angle > 256) and (angle < 768) then
+  else if (AAngle > 256) and (AAngle < 768) then
   begin
-    xh := xcenter div FRACTILEUNIT;
-    xl := (xcenter - PLAYERSIZE) div FRACTILEUNIT;
-  end
-  else
-  begin
-    xh := (xcenter + PLAYERSIZE) div FRACTILEUNIT;
-    xl := (xcenter - PLAYERSIZE) div FRACTILEUNIT;
-  end;
-  if angle > 512 then
-  begin
-    yl := ycenter div FRACTILEUNIT;
-    yh := (ycenter + PLAYERSIZE) div FRACTILEUNIT;
-  end
-  else if (angle < 512) and (angle <> 0) then
-  begin
-    yl := (ycenter - PLAYERSIZE) div FRACTILEUNIT;
-    yh := ycenter div FRACTILEUNIT;
+    LXh := AXcenter div FRACTILEUNIT;
+    LXl := (AXcenter - PLAYERSIZE) div FRACTILEUNIT;
   end
   else
   begin
-    yl := (ycenter - PLAYERSIZE) div FRACTILEUNIT;
-    yh := (ycenter + PLAYERSIZE) div FRACTILEUNIT;
+    LXh := (AXcenter + PLAYERSIZE) div FRACTILEUNIT;
+    LXl := (AXcenter - PLAYERSIZE) div FRACTILEUNIT;
   end;
-  pz := OPlayer.Z - OPlayer.Height + (26 * FRACUNIT);
-  for y := yl to yh do
-    for x := xl to xh do
+  if AAngle > 512 then
+  begin
+    LYl := AYcenter div FRACTILEUNIT;
+    LYh := (AYcenter + PLAYERSIZE) div FRACTILEUNIT;
+  end
+  else if (AAngle < 512) and (AAngle <> 0) then
+  begin
+    LYl := (AYcenter - PLAYERSIZE) div FRACTILEUNIT;
+    LYh := AYcenter div FRACTILEUNIT;
+  end
+  else
+  begin
+    LYl := (AYcenter - PLAYERSIZE) div FRACTILEUNIT;
+    LYh := (AYcenter + PLAYERSIZE) div FRACTILEUNIT;
+  end;
+  LPz := OPlayer.Z - OPlayer.Height + (26 * FRACUNIT);
+  for LY := LYl to LYh do
+    for LX := LXl to LXh do
     begin
-      mapspot := 64 * y + x;
-      if (y > yl) and (OWorld.GetValue(gpNorthWall, mapspot) <> 0) and
-        (OWorld.GetValue(gpNorthFlags, mapspot) and (1 shl 5) = 0) then
+      LMapspot := 64 * LY + LX;
+      if (LY > LYl) and (OWorld.GetValue(gpNorthWall, LMapspot) <> 0) and
+        (OWorld.GetValue(gpNorthFlags, LMapspot) and (1 shl 5) = 0) then
         Exit(False);
-      if (x > xl) and (OWorld.GetValue(gpWestWall, mapspot) <> 0) and
-        (OWorld.GetValue(gpWestFlags, mapspot) and (1 shl 5) = 0) then
+      if (LX > LXl) and (OWorld.GetValue(gpWestWall, LMapspot) <> 0) and
+        (OWorld.GetValue(gpWestFlags, LMapspot) and (1 shl 5) = 0) then
         Exit(False);
-      if mapspot <> OPlayer.MapSpot then
+      if LMapspot <> OPlayer.MapSpot then
       begin
-        if (OWorld.GetValue(gpMapSprites, mapspot) > 0) and (OWorld.GetValue(gpMapSprites, mapspot) < 128) then
+        if (OWorld.GetValue(gpMapSprites, LMapspot) > 0) and (OWorld.GetValue(gpMapSprites, LMapspot) < 128) then
           Exit(False);
-        if TGreedTerrain.FloorZ(OWorld, (x * FRACTILEUNIT) + (32 * FRACUNIT), (y * FRACTILEUNIT) + (32 * FRACUNIT)) > pz then
+        if TGreedTerrain.FloorZ(OWorld, (LX * FRACTILEUNIT) + (32 * FRACUNIT), (LY * FRACTILEUNIT) + (32 * FRACUNIT)) > LPz then
           Exit(False);
-        if TGreedTerrain.CeilingZ(OWorld, (x * FRACTILEUNIT) + (32 * FRACUNIT), (y * FRACTILEUNIT) + (32 * FRACUNIT)) <
+        if TGreedTerrain.CeilingZ(OWorld, (LX * FRACTILEUNIT) + (32 * FRACUNIT), (LY * FRACTILEUNIT) + (32 * FRACUNIT)) <
           OPlayer.Z + (10 * FRACUNIT) then
           Exit(False);
       end;
@@ -285,53 +285,53 @@ begin
   Result := True;
 end;
 
-function OldClipMove(const angle: Integer; const xmove, ymove: Integer): Boolean;
+function OldClipMove(const AAngle: Integer; const AXmove, AYmove: Integer): Boolean;
 var
-  dx, dy, angle2: Integer;
+  LDx, LDy, LAngle2: Integer;
 begin
-  dx := OPlayer.X + xmove;
-  dy := OPlayer.Y + ymove;
-  if OldTryMove(angle, dx, dy) and OldTryDoor(dx, dy) then
+  LDx := OPlayer.X + AXmove;
+  LDy := OPlayer.Y + AYmove;
+  if OldTryMove(AAngle, LDx, LDy) and OldTryDoor(LDx, LDy) then
   begin
-    if OldFloorPic((dy div FRACTILEUNIT) * 64 + (dx div FRACTILEUNIT)) = 0 then
+    if OldFloorPic((LDy div FRACTILEUNIT) * 64 + (LDx div FRACTILEUNIT)) = 0 then
       Exit(False);
-    OPlayer.X := OPlayer.X + xmove;
-    OPlayer.Y := OPlayer.Y + ymove;
+    OPlayer.X := OPlayer.X + AXmove;
+    OPlayer.Y := OPlayer.Y + AYmove;
     Exit(True);
   end;
-  if xmove > 0 then
-    angle2 := 0
+  if AXmove > 0 then
+    LAngle2 := 0
   else
-    angle2 := 512;
-  if OldTryMove(angle2, dx, OPlayer.Y) and OldTryDoor(dx, OPlayer.Y) then
+    LAngle2 := 512;
+  if OldTryMove(LAngle2, LDx, OPlayer.Y) and OldTryDoor(LDx, OPlayer.Y) then
   begin
-    if OldFloorPic((OPlayer.Y div FRACTILEUNIT) * 64 + (dx div FRACTILEUNIT)) = 0 then
+    if OldFloorPic((OPlayer.Y div FRACTILEUNIT) * 64 + (LDx div FRACTILEUNIT)) = 0 then
       Exit(False);
-    OPlayer.X := OPlayer.X + xmove;
+    OPlayer.X := OPlayer.X + AXmove;
     Exit(True);
   end;
-  if ymove > 0 then
-    angle2 := 768
+  if AYmove > 0 then
+    LAngle2 := 768
   else
-    angle2 := 256;
-  if OldTryMove(angle2, OPlayer.X, dy) and OldTryDoor(OPlayer.X, dy) then
+    LAngle2 := 256;
+  if OldTryMove(LAngle2, OPlayer.X, LDy) and OldTryDoor(OPlayer.X, LDy) then
   begin
-    if OldFloorPic((dy div FRACTILEUNIT) * 64 + (OPlayer.X div FRACTILEUNIT)) = 0 then
+    if OldFloorPic((LDy div FRACTILEUNIT) * 64 + (OPlayer.X div FRACTILEUNIT)) = 0 then
       Exit(False);
-    OPlayer.Y := OPlayer.Y + ymove;
+    OPlayer.Y := OPlayer.Y + AYmove;
     Exit(True);
   end;
   Result := False;
 end;
 
-function OldThrust(const ang: Integer; const speed: Integer): Boolean;
+function OldThrust(const AAng: Integer; const ASpeed: Integer): Boolean;
 var
-  xmove, ymove, angle: Integer;
+  LXmove, LYmove, LAngle: Integer;
 begin
-  angle := ang and 1023;
-  xmove := TGreedFixedMath.Mul(speed, TGreedTrigTables.Cosine(angle));
-  ymove := -TGreedFixedMath.Mul(speed, TGreedTrigTables.Sine(angle));
-  Result := OldClipMove(angle, xmove, ymove);
+  LAngle := AAng and 1023;
+  LXmove := TGreedFixedMath.Mul(ASpeed, TGreedTrigTables.Cosine(LAngle));
+  LYmove := -TGreedFixedMath.Mul(ASpeed, TGreedTrigTables.Sine(LAngle));
+  Result := OldClipMove(LAngle, LXmove, LYmove);
   OPlayer.MapSpot := (OPlayer.Y div FRACTILEUNIT) * 64 + (OPlayer.X div FRACTILEUNIT);
 end;
 

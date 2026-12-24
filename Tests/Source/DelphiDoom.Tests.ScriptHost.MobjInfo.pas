@@ -110,11 +110,11 @@ type
 var
   GUsedList: TScriptFunctionList;
 
-function OnUsesMobjInfoList(Sender: TPSPascalCompiler; const Name: TbtString): Boolean;
+function OnUsesMobjInfoList(ASender: TPSPascalCompiler; const AName: TbtString): Boolean;
 begin
-  Result := string(Name) = 'SYSTEM';
+  Result := string(AName) = 'SYSTEM';
   if Result then
-    GUsedList.RegisterCompiler(Sender);
+    GUsedList.RegisterCompiler(ASender);
 end;
 
 function NameOf(const ADeclaration: string): string;

@@ -149,7 +149,7 @@ begin
   FScreen.ComposerSource := SourceOf(FOptions, FDevice);
   FScreen.Flip;
   Assert.AreEqual(0, FDevice.TrueColorPresented);
-  Assert.IsTrue(FScreen.DetailLayers = nil);
+  Assert.IsNull(FScreen.DetailLayers);
   // the options are confirmed with the setting on
   FOptions.UnknownOptions.AddOrSetValue('trueColor', 'true');
   FScreen.ResetDisplay;
@@ -174,7 +174,7 @@ begin
   FScreen.Flip;
   Assert.AreEqual(1, FDevice.TrueColorPresented);
   Assert.AreEqual(LPresented + 1, FDevice.Presented, 'il fotogramma a 8 bit');
-  Assert.IsTrue(FScreen.DetailLayers = nil);
+  Assert.IsNull(FScreen.DetailLayers);
   Assert.AreEqual<Integer>(640 * 400, Length(FScreen.DisplayPixels));
 end;
 

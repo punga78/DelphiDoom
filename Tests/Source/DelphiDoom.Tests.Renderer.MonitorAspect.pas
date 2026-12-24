@@ -261,54 +261,54 @@ const
 var
   LExpected: array[MIN_SIZE..MAX_SIZE] of Double;
   LCosines: TArray<Double>;
-  A1, A2, B1, B2, C1, C2: Extended;
-  X, Y, R: Extended;
-  V1, V2: Extended;
-  D, U, V: Extended;
-  Test1, Test2: Extended;
-  L: Integer;
-  Found: Boolean;
+  LA1, LA2, LB1, LB2, LC1, LC2: Extended;
+  LX, LY, LR: Extended;
+  LV1, LV2: Extended;
+  LD, LU, LV: Extended;
+  LTest1, LTest2: Extended;
+  LL: Integer;
+  LFound: Boolean;
 begin
   // the old procedure, copied here as it was
-  A1 := MIN_SIZE;
-  A2 := A1 * LOOKDIR_TO_ANGLE * Pi / 270;
-  Test1 := A2 - 0.001;
-  B1 := 0.0;
-  B2 := 0.0;
-  C1 := MAX_SIZE;
-  C2 := C1 * LOOKDIR_TO_ANGLE * Pi / 180;
-  Test2 := C2 + 0.001;
-  D := (A1 - B1) * (B2 - C2) - (B1 - C1) * (A2 - B2);
-  Found := not ((D > -0.0000000001) and (D < 0.0000000001));
-  Assert.IsTrue(Found);
-  U := (A1 * A1 - B1 * B1 + A2 * A2 - B2 * B2) / 2;
-  V := (B1 * B1 - C1 * C1 + B2 * B2 - C2 * C2) / 2;
-  X := (U * (B2 - C2) - V * (A2 - B2)) / D;
-  Y := (V * (A1 - B1) - U * (B1 - C1)) / D;
-  R := Sqrt((X - A1) * (X - A1) + (Y - A2) * (Y - A2));
-  for L := MIN_SIZE to MAX_SIZE do
+  LA1 := MIN_SIZE;
+  LA2 := LA1 * LOOKDIR_TO_ANGLE * Pi / 270;
+  LTest1 := LA2 - 0.001;
+  LB1 := 0.0;
+  LB2 := 0.0;
+  LC1 := MAX_SIZE;
+  LC2 := LC1 * LOOKDIR_TO_ANGLE * Pi / 180;
+  LTest2 := LC2 + 0.001;
+  LD := (LA1 - LB1) * (LB2 - LC2) - (LB1 - LC1) * (LA2 - LB2);
+  LFound := not ((LD > -0.0000000001) and (LD < 0.0000000001));
+  Assert.IsTrue(LFound);
+  LU := (LA1 * LA1 - LB1 * LB1 + LA2 * LA2 - LB2 * LB2) / 2;
+  LV := (LB1 * LB1 - LC1 * LC1 + LB2 * LB2 - LC2 * LC2) / 2;
+  LX := (LU * (LB2 - LC2) - LV * (LA2 - LB2)) / LD;
+  LY := (LV * (LA1 - LB1) - LU * (LB1 - LC1)) / LD;
+  LR := Sqrt((LX - LA1) * (LX - LA1) + (LY - LA2) * (LY - LA2));
+  for LL := MIN_SIZE to MAX_SIZE do
   begin
-    V1 := Sqrt(R * R - (L - X) * (L - X));
-    V2 := Y + V1;
-    V1 := Y - V1;
-    if Test1 < Test2 then
-      Found := (V1 >= Test1) and (V1 <= Test2)
+    LV1 := Sqrt(LR * LR - (LL - LX) * (LL - LX));
+    LV2 := LY + LV1;
+    LV1 := LY - LV1;
+    if LTest1 < LTest2 then
+      LFound := (LV1 >= LTest1) and (LV1 <= LTest2)
     else
-      Found := (V1 >= Test2) and (V1 <= Test1);
-    if Found then
-      LExpected[L] := Cos(V1)
+      LFound := (LV1 >= LTest2) and (LV1 <= LTest1);
+    if LFound then
+      LExpected[LL] := Cos(LV1)
     else
-      LExpected[L] := Cos(V2);
+      LExpected[LL] := Cos(LV2);
   end;
 
   LCosines := FAngles.Cosines(MIN_SIZE, MAX_SIZE);
-  for L := MIN_SIZE to MAX_SIZE do
+  for LL := MIN_SIZE to MAX_SIZE do
 {$IFDEF CPUX86}
-    Assert.AreEqual(LExpected[L], LCosines[L - MIN_SIZE], 0.0);
+    Assert.AreEqual(LExpected[LL], LCosines[LL - MIN_SIZE], 0.0);
 {$ELSE}
     // issue #40: here the old procedure computes in Double, and the circle through three points loses 3e-10 to
     // the cancellations; the class gives the table of the 32 bit code (exact: TTestRendererFake3DTables)
-    Assert.AreEqual(LExpected[L], LCosines[L - MIN_SIZE], 1E-8);
+    Assert.AreEqual(LExpected[LL], LCosines[LL - MIN_SIZE], 1E-8);
 {$ENDIF}
 end;
 

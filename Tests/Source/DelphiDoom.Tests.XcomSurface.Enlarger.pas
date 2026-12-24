@@ -139,7 +139,7 @@ begin
       Assert.AreEqual(6, LLarge.Width);
       Assert.AreEqual(6, LLarge.Height);
       Assert.AreEqual(2, LLarge.TotalFrames);
-      Assert.IsTrue(LLarge.GetFrame(1) = nil);
+      Assert.IsTrue(not Assigned(LLarge.GetFrame(1)));
       Assert.AreEqual(Byte(7), LLarge.GetFrame(0).GetPixel(2, 2));
       Assert.AreEqual(Byte(0), LLarge.GetFrame(0).GetPixel(3, 2));
       Assert.AreEqual(Byte(8), LLarge.GetFrame(5).GetPixel(3, 3));

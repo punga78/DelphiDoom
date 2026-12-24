@@ -111,15 +111,15 @@ function TTestThinkersSpawnSpot.OldCheck(const AWorld: TSpotWorld; const APlayer
 const
   ANG45 = Cardinal($20000000);
 var
-  an: Cardinal;
-  i: Integer;
-  z: Integer;
+  LAn: Cardinal;
+  LI: Integer;
+  LZ: Integer;
 begin
   // G_CheckSpot of g_game, copied (the objects of the engine are the world)
   if not AWorld.HasBody[APlayer] then
   begin
-    for i := 0 to APlayer - 1 do
-      if (AWorld.PlayerBodyX(i) = AX) and (AWorld.PlayerBodyY(i) = AY) then
+    for LI := 0 to APlayer - 1 do
+      if (AWorld.PlayerBodyX(LI) = AX) and (AWorld.PlayerBodyY(LI) = AY) then
       begin
         Result := False;
         Exit;
@@ -129,7 +129,7 @@ begin
   end;
 
   AWorld.BeginPositionTest(APlayer);
-  z := AWorld.SpotHeight(APlayer, AX, AY);
+  LZ := AWorld.SpotHeight(APlayer, AX, AY);
   if not AWorld.PositionFree(APlayer, AX, AY) then
   begin
     AWorld.EndPositionTest(APlayer);
@@ -140,8 +140,8 @@ begin
 
   AWorld.FlushCorpse(APlayer);
 
-  an := (ANG45 * (AAngle div 45)) shr 19;
-  AWorld.SpawnFog(AX, AY, z, an);
+  LAn := (ANG45 * (AAngle div 45)) shr 19;
+  AWorld.SpawnFog(AX, AY, LZ, LAn);
   Result := True;
 end;
 

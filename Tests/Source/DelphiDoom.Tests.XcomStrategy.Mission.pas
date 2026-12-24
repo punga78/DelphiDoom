@@ -89,7 +89,7 @@ begin
   FLines.Add(Format('ufo|%d|%d|%d|%d|%s|status=%d|tp=%s|lon=%s|lat=%s|alt=%s|secs=%s|land=%d|det=%d|speed=%d|dest=%d',
     [AVariant, AMission, ARound, AIndex, AAction, AUfo.Status, UIntToStr(AUfo.TrajectoryPoint), Real17(AUfo.Longitude),
     Real17(AUfo.Latitude), AUfo.Altitude, UIntToStr(AUfo.SecondsRemaining), AUfo.LandId, Ord(AUfo.Detected),
-    AUfo.Speed, Ord(AUfo.Destination <> nil)]));
+    AUfo.Speed, Ord(Assigned(AUfo.Destination))]));
 end;
 
 procedure TTestXcomMissionScenario.CreateMissions(const AGame: TXcomSavedGame; AVariant: Integer);

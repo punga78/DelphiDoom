@@ -54,8 +54,8 @@ type
     OnAdd: TOldMobjProc;
     OnRemove: TOldMobjProc;
     procedure Clear;
-    procedure Add(const m: Pmobj_t);
-    procedure Remove(const m: Pmobj_t);
+    procedure Add(const AM: Pmobj_t);
+    procedure Remove(const AM: Pmobj_t);
   end;
 
 const
@@ -71,15 +71,15 @@ var
   OldZFree: TOldPointerProc;
   OldMobjThink: TOldMobjProc;
 
-procedure P_MobjThinker(mobj: Pmobj_t);
+procedure P_MobjThinker(AMobj: Pmobj_t);
 
 procedure P_InitThinkers;
 
-procedure P_AddThinker(thinker: Pthinker_t);
+procedure P_AddThinker(AThinker: Pthinker_t);
 
-procedure P_RemoveThinker(thinker: Pthinker_t);
+procedure P_RemoveThinker(AThinker: Pthinker_t);
 
-function P_ThinkerIsRemoved(thinker: Pthinker_t): boolean;
+function P_ThinkerIsRemoved(AThinker: Pthinker_t): boolean;
 
 procedure P_RunThinkers;
 
@@ -92,24 +92,24 @@ begin
   OnClear;
 end;
 
-procedure TOldMobjList.Add(const m: Pmobj_t);
+procedure TOldMobjList.Add(const AM: Pmobj_t);
 begin
-  OnAdd(m);
+  OnAdd(AM);
 end;
 
-procedure TOldMobjList.Remove(const m: Pmobj_t);
+procedure TOldMobjList.Remove(const AM: Pmobj_t);
 begin
-  OnRemove(m);
+  OnRemove(AM);
 end;
 
-procedure Z_Free(ptr: pointer);
+procedure Z_Free(APtr: pointer);
 begin
-  OldZFree(ptr);
+  OldZFree(APtr);
 end;
 
-procedure P_MobjThinker(mobj: Pmobj_t);
+procedure P_MobjThinker(AMobj: Pmobj_t);
 begin
-  OldMobjThink(mobj);
+  OldMobjThink(AMobj);
 end;
 
 //==============================================================================
@@ -130,15 +130,15 @@ end;
 // Adds a new thinker at the end of the list.
 //
 //==============================================================================
-procedure P_AddThinker(thinker: Pthinker_t);
+procedure P_AddThinker(AThinker: Pthinker_t);
 begin
-  if @thinker._function.acp1 = @P_MobjThinker then
-    mobjlist.Add(Pmobj_t(thinker));
+  if @AThinker._function.acp1 = @P_MobjThinker then
+    mobjlist.Add(Pmobj_t(AThinker));
 
-  thinkercap.prev.next := thinker;
-  thinker.next := @thinkercap;
-  thinker.prev := thinkercap.prev;
-  thinkercap.prev := thinker;
+  thinkercap.prev.next := AThinker;
+  AThinker.next := @thinkercap;
+  AThinker.prev := thinkercap.prev;
+  thinkercap.prev := AThinker;
 end;
 
 //==============================================================================
@@ -159,12 +159,12 @@ end;
 // P_RemoveThinker
 //
 //==============================================================================
-procedure P_RemoveThinker(thinker: Pthinker_t);
+procedure P_RemoveThinker(AThinker: Pthinker_t);
 begin
-  if @thinker._function.acp1 = @P_MobjThinker then
-    mobjlist.Remove(Pmobj_t(thinker));
+  if @AThinker._function.acp1 = @P_MobjThinker then
+    mobjlist.Remove(Pmobj_t(AThinker));
   // FIXME: NOP.
-  @thinker._function.acv := @_removethinker;
+  @AThinker._function.acv := @_removethinker;
 end;
 
 //==============================================================================
@@ -172,9 +172,9 @@ end;
 // P_ThinkerIsRemoved
 //
 //==============================================================================
-function P_ThinkerIsRemoved(thinker: Pthinker_t): boolean;
+function P_ThinkerIsRemoved(AThinker: Pthinker_t): boolean;
 begin
-  Result := (@thinker._function.acv = @_removethinker) or not Assigned(thinker._function.acv);
+  Result := (@AThinker._function.acv = @_removethinker) or not Assigned(AThinker._function.acv);
 end;
 
 //==============================================================================
@@ -184,51 +184,51 @@ end;
 //==============================================================================
 procedure P_RunThinkers;
 var
-  currentthinker: Pthinker_t;
-  nextthinker: Pthinker_t;
+  LCurrentthinker: Pthinker_t;
+  LNextthinker: Pthinker_t;
 begin
-  currentthinker := thinkercap.next;
+  LCurrentthinker := thinkercap.next;
   if isgamefreezed then
   begin
-    while currentthinker <> @thinkercap do
+    while LCurrentthinker <> @thinkercap do
     begin
-      if @currentthinker._function.acv = @_removethinker then
+      if @LCurrentthinker._function.acv = @_removethinker then
       begin
         // time to remove it
-        currentthinker.next.prev := currentthinker.prev;
-        currentthinker.prev.next := currentthinker.next;
-        nextthinker := currentthinker.next;
-        Z_Free(currentthinker);
-        currentthinker := nextthinker;
+        LCurrentthinker.next.prev := LCurrentthinker.prev;
+        LCurrentthinker.prev.next := LCurrentthinker.next;
+        LNextthinker := LCurrentthinker.next;
+        Z_Free(LCurrentthinker);
+        LCurrentthinker := LNextthinker;
       end
       else
       begin
-        if Assigned(currentthinker._function.acp1) then
-          if @currentthinker._function.acp1 = @P_MobjThinker then
-            if (Pmobj_t(currentthinker).player <> nil) or (Pmobj_t(currentthinker).flags3_ex and MF3_EX_NOTIMEFREEZE <> 0) then
-              currentthinker._function.acp1(currentthinker);
-        currentthinker := currentthinker.next;
+        if Assigned(LCurrentthinker._function.acp1) then
+          if @LCurrentthinker._function.acp1 = @P_MobjThinker then
+            if (Assigned(Pmobj_t(LCurrentthinker).player)) or (Pmobj_t(LCurrentthinker).flags3_ex and MF3_EX_NOTIMEFREEZE <> 0) then
+              LCurrentthinker._function.acp1(LCurrentthinker);
+        LCurrentthinker := LCurrentthinker.next;
       end;
     end;
   end
   else
   begin
-    while currentthinker <> @thinkercap do
+    while LCurrentthinker <> @thinkercap do
     begin
-      if @currentthinker._function.acv = @_removethinker then
+      if @LCurrentthinker._function.acv = @_removethinker then
       begin
         // time to remove it
-        currentthinker.next.prev := currentthinker.prev;
-        currentthinker.prev.next := currentthinker.next;
-        nextthinker := currentthinker.next;
-        Z_Free(currentthinker);
-        currentthinker := nextthinker;
+        LCurrentthinker.next.prev := LCurrentthinker.prev;
+        LCurrentthinker.prev.next := LCurrentthinker.next;
+        LNextthinker := LCurrentthinker.next;
+        Z_Free(LCurrentthinker);
+        LCurrentthinker := LNextthinker;
       end
       else
       begin
-        if Assigned(currentthinker._function.acp1) then
-          currentthinker._function.acp1(currentthinker);
-        currentthinker := currentthinker.next;
+        if Assigned(LCurrentthinker._function.acp1) then
+          LCurrentthinker._function.acp1(LCurrentthinker);
+        LCurrentthinker := LCurrentthinker.next;
       end;
     end;
   end;

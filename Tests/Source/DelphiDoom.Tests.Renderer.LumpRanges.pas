@@ -81,65 +81,65 @@ type
     lastflat: Integer;
     firstspritelump: Integer;
     lastspritelump: Integer;
-    function W_GetFirstNumForName(const name: string): Integer;
-    function W_GetNumForName(const name: string): Integer;
+    function W_GetFirstNumForName(const AName: string): Integer;
+    function W_GetNumForName(const AName: string): Integer;
     procedure R_InitFlats;
     procedure R_InitSpriteLumps;
   end;
 
-function TOldRanges.W_GetFirstNumForName(const name: string): Integer;
+function TOldRanges.W_GetFirstNumForName(const AName: string): Integer;
 begin
-  Result := Directory.FirstLumpNamed(name);
+  Result := Directory.FirstLumpNamed(AName);
   if Result = -1 then
-    raise EOldFatal.CreateFmt(SLumpNameNotFound, [name]);
+    raise EOldFatal.CreateFmt(SLumpNameNotFound, [AName]);
 end;
 
-function TOldRanges.W_GetNumForName(const name: string): Integer;
+function TOldRanges.W_GetNumForName(const AName: string): Integer;
 begin
-  Result := Directory.LastLumpNamed(name);
+  Result := Directory.LastLumpNamed(AName);
   if Result = -1 then
-    raise EOldFatal.CreateFmt(SLumpNameNotFound, [name]);
+    raise EOldFatal.CreateFmt(SLumpNameNotFound, [AName]);
 end;
 
 procedure TOldRanges.R_InitFlats;
 var
-  lump: Integer;
+  LLump: Integer;
 begin
   firstflat := W_GetFirstNumForName('F_START') + 1;
-  lump := Directory.FirstLumpNamed('FF_START') + 1;
-  if lump > 0 then
-    if lump < firstflat then
-      firstflat := lump;
+  LLump := Directory.FirstLumpNamed('FF_START') + 1;
+  if LLump > 0 then
+    if LLump < firstflat then
+      firstflat := LLump;
   lastflat := W_GetNumForName('F_END') - 1;
-  lump := Directory.LastLumpNamed('FF_END');
-  if lump > lastflat then
-    lastflat := lump;
+  LLump := Directory.LastLumpNamed('FF_END');
+  if LLump > lastflat then
+    lastflat := LLump;
 end;
 
 procedure TOldRanges.R_InitSpriteLumps;
 var
-  i: Integer;
-  tmp: Integer;
-  lumpname: string;
+  LI: Integer;
+  LTmp: Integer;
+  LLumpname: string;
 begin
   firstspritelump := 0;
-  for i := 0 to Directory.LumpCount - 1 do
+  for LI := 0 to Directory.LumpCount - 1 do
   begin
-    lumpname := TRendererLumpRanges.LumpNameAsText(Directory.LumpName(i));
-    if (lumpname = 'S_START') or (lumpname = 'SS_START') then
+    LLumpname := TRendererLumpRanges.LumpNameAsText(Directory.LumpName(LI));
+    if (LLumpname = 'S_START') or (LLumpname = 'SS_START') then
     begin
-      firstspritelump := i + 1;
+      firstspritelump := LI + 1;
       Break;
     end;
   end;
 
   lastspritelump := W_GetNumForName('S_END') - 1;
-  tmp := Directory.LastLumpNamed('SS_END');
-  if tmp > 0 then
+  LTmp := Directory.LastLumpNamed('SS_END');
+  if LTmp > 0 then
   begin
-    Dec(tmp);
-    if lastspritelump < tmp then
-      lastspritelump := tmp;
+    Dec(LTmp);
+    if lastspritelump < LTmp then
+      lastspritelump := LTmp;
   end;
 
   if lastspritelump < firstspritelump then

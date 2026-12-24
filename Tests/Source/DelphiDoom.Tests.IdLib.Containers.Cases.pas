@@ -391,6 +391,7 @@ begin
       LLine := '  walk:';
       for LIndex := 0 to 13 do
       begin
+        // stile-ok: S14 Assigned non accetta il valore di una funzione o di una property
         if LItems[LIndex].Node.GetParent <> nil then
           Continue;
         LLine := LLine + Format(' r%d:', [LIndex]);

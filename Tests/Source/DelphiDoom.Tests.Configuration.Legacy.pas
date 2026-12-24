@@ -81,21 +81,21 @@ const
 
 implementation
 
-function strlower(const S: string): string;
+function strlower(const AText: string): string;
 begin
-  Result := LowerCase(S);
+  Result := LowerCase(AText);
 end;
 
-function itoa(i: integer): string;
+function itoa(AI: integer): string;
 begin
-  Result := IntToStr(i);
+  Result := IntToStr(AI);
 end;
 
 // the scripts read a text as a number with d_delphi.atoi; the selection of the row is what is
 // compared here, so both sides use the same conversion
-function atoi(const s: string; const default: integer): integer;
+function atoi(const AText: string; const ADefault: integer): integer;
 begin
-  Result := StrToIntDef(s, default);
+  Result := StrToIntDef(AText, ADefault);
 end;
 
 { TLegacyDefaults }
@@ -272,7 +272,7 @@ begin
     if defaults[LIndex]._type = tBoolean then
       if defaults[LIndex].name = LName then
       begin
-        if defaults[LIndex].oldlocation = nil then
+        if not Assigned(defaults[LIndex].oldlocation) then
         begin
           defaults[LIndex].oldlocation := defaults[LIndex].location;
           defaults[LIndex].defaultbvalue := PBoolean(defaults[LIndex].location)^;
@@ -297,7 +297,7 @@ begin
     if defaults[LIndex]._type = tInteger then
       if defaults[LIndex].name = LName then
       begin
-        if defaults[LIndex].oldlocation = nil then
+        if not Assigned(defaults[LIndex].oldlocation) then
         begin
           defaults[LIndex].oldlocation := defaults[LIndex].location;
           defaults[LIndex].defaultivalue := PInteger(defaults[LIndex].location)^;
@@ -322,7 +322,7 @@ begin
     if defaults[LIndex]._type = tString then
       if defaults[LIndex].name = LName then
       begin
-        if defaults[LIndex].oldlocation = nil then
+        if not Assigned(defaults[LIndex].oldlocation) then
         begin
           defaults[LIndex].oldlocation := defaults[LIndex].location;
           defaults[LIndex].defaultsvalue := PString(defaults[LIndex].location)^;
@@ -338,36 +338,36 @@ end;
 
 function TLegacyDefaults.ScriptGetString(const AName: string): string;
 var
-  i: integer;
-  pd: Plegacy_default_t;
-  cname: string;
-  location: Pointer;
+  LI: integer;
+  LPd: Plegacy_default_t;
+  LCname: string;
+  LLocation: Pointer;
 begin
-  cname := strlower(AName);
+  LCname := strlower(AName);
 
-  pd := @defaults[0];
-  for i := 0 to NUMDEFAULTS - 1 do
+  LPd := @defaults[0];
+  for LI := 0 to NUMDEFAULTS - 1 do
   begin
-    if pd.name = cname then
+    if LPd.name = LCname then
     begin
-      if pd.oldlocation <> nil then
-        location := pd.oldlocation
+      if Assigned(LPd.oldlocation) then
+        LLocation := LPd.oldlocation
       else
-        location := pd.location;
-      case pd._type of
+        LLocation := LPd.location;
+      case LPd._type of
         tString:
           begin
-            Result := PString(location)^;
+            Result := PString(LLocation)^;
             Exit;
           end;
         tInteger:
           begin
-            Result := itoa(PInteger(location)^);
+            Result := itoa(PInteger(LLocation)^);
             Exit;
           end;
         tBoolean:
           begin
-            if PBoolean(location)^ then
+            if PBoolean(LLocation)^ then
               Result := 'true'
             else
               Result := 'false';
@@ -375,43 +375,43 @@ begin
           end;
       end;
     end;
-    inc(pd);
+    inc(LPd);
   end;
   Result := '';
 end;
 
 function TLegacyDefaults.ScriptGetInteger(const AName: string): Integer;
 var
-  i: integer;
-  pd: Plegacy_default_t;
-  cname: string;
-  location: Pointer;
+  LI: integer;
+  LPd: Plegacy_default_t;
+  LCname: string;
+  LLocation: Pointer;
 begin
-  cname := strlower(AName);
+  LCname := strlower(AName);
 
-  pd := @defaults[0];
-  for i := 0 to NUMDEFAULTS - 1 do
+  LPd := @defaults[0];
+  for LI := 0 to NUMDEFAULTS - 1 do
   begin
-    if pd.name = cname then
+    if LPd.name = LCname then
     begin
-      if pd.oldlocation <> nil then
-        location := pd.oldlocation
+      if Assigned(LPd.oldlocation) then
+        LLocation := LPd.oldlocation
       else
-        location := pd.location;
-      case pd._type of
+        LLocation := LPd.location;
+      case LPd._type of
         tString:
           begin
-            Result := atoi(PString(location)^, 0);
+            Result := atoi(PString(LLocation)^, 0);
             Exit;
           end;
         tInteger:
           begin
-            Result := PInteger(location)^;
+            Result := PInteger(LLocation)^;
             Exit;
           end;
         tBoolean:
           begin
-            if PBoolean(location)^ then
+            if PBoolean(LLocation)^ then
               Result := 1
             else
               Result := 0;
@@ -419,48 +419,48 @@ begin
           end;
       end;
     end;
-    inc(pd);
+    inc(LPd);
   end;
   Result := 0;
 end;
 
 function TLegacyDefaults.ScriptGetBoolean(const AName: string): Boolean;
 var
-  i: integer;
-  pd: Plegacy_default_t;
-  cname: string;
-  location: Pointer;
+  LI: integer;
+  LPd: Plegacy_default_t;
+  LCname: string;
+  LLocation: Pointer;
 begin
-  cname := strlower(AName);
+  LCname := strlower(AName);
 
-  pd := @defaults[0];
-  for i := 0 to NUMDEFAULTS - 1 do
+  LPd := @defaults[0];
+  for LI := 0 to NUMDEFAULTS - 1 do
   begin
-    if pd.name = cname then
+    if LPd.name = LCname then
     begin
-      if pd.oldlocation <> nil then
-        location := pd.oldlocation
+      if Assigned(LPd.oldlocation) then
+        LLocation := LPd.oldlocation
       else
-        location := pd.location;
-      case pd._type of
+        LLocation := LPd.location;
+      case LPd._type of
         tString:
           begin
-            Result := PString(location)^ <> '';
+            Result := PString(LLocation)^ <> '';
             Exit;
           end;
         tInteger:
           begin
-            Result := PInteger(location)^ <> 0;
+            Result := PInteger(LLocation)^ <> 0;
             Exit;
           end;
         tBoolean:
           begin
-            Result := PBoolean(location)^;
+            Result := PBoolean(LLocation)^;
             Exit;
           end;
       end;
     end;
-    inc(pd);
+    inc(LPd);
   end;
   Result := False;
 end;

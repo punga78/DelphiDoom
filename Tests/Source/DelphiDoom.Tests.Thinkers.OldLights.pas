@@ -113,16 +113,16 @@ const
 
 function OldMinSurroundingLight(ASector: TFakeLightSector; AMax: Integer): Integer;
 var
-  I: Integer;
-  Check: ILightSector;
+  LI: Integer;
+  LCheck: ILightSector;
 begin
   Result := AMax;
-  for I := 0 to ASector.GetNeighborCount - 1 do
+  for LI := 0 to ASector.GetNeighborCount - 1 do
   begin
-    Check := ASector.GetNeighbor(I);
-    if Check <> nil then
-      if Check.GetLightLevel < Result then
-        Result := Check.GetLightLevel;
+    LCheck := ASector.GetNeighbor(LI);
+    if Assigned(LCheck) then
+      if LCheck.GetLightLevel < Result then
+        Result := LCheck.GetLightLevel;
   end;
 end;
 
@@ -139,16 +139,16 @@ function OldHighestLightSurrounding(ASector: TFakeLightSector): Integer;
 const
   MINLIGHT = -1;
 var
-  I: Integer;
-  Other: ILightSector;
+  LI: Integer;
+  LOther: ILightSector;
 begin
   Result := MINLIGHT;
-  for I := 0 to ASector.GetNeighborCount - 1 do
+  for LI := 0 to ASector.GetNeighborCount - 1 do
   begin
-    Other := ASector.GetNeighbor(I);
-    if Other <> nil then
-      if Other.GetLightLevel < Result then
-        Result := Other.GetLightLevel;
+    LOther := ASector.GetNeighbor(LI);
+    if Assigned(LOther) then
+      if LOther.GetLightLevel < Result then
+        Result := LOther.GetLightLevel;
   end;
   if Result = MINLIGHT then
     Result := ASector.Level;
@@ -174,21 +174,21 @@ end;
 
 procedure OldTickFireFlicker(var AFlick: TOldFireFlicker; const ARandom: IGameRandom; AStrife: Boolean);
 var
-  Amount: Integer;
+  LAmount: Integer;
 begin
   AFlick.Count := AFlick.Count - 1;
   if AFlick.Count > 0 then
     Exit;
 
   if AStrife then
-    Amount := (ARandom.NextPlay and 3) * 8
+    LAmount := (ARandom.NextPlay and 3) * 8
   else
-    Amount := (ARandom.NextPlay and 3) * 16;
+    LAmount := (ARandom.NextPlay and 3) * 16;
 
-  if AFlick.Sector.Level - Amount < AFlick.MinLight then
+  if AFlick.Sector.Level - LAmount < AFlick.MinLight then
     AFlick.Sector.Level := SmallInt(AFlick.MinLight)
   else
-    AFlick.Sector.Level := SmallInt(AFlick.MaxLight - Amount);
+    AFlick.Sector.Level := SmallInt(AFlick.MaxLight - LAmount);
 
   if AStrife then
     AFlick.Count := (ARandom.NextPlay and 3) + 1

@@ -135,49 +135,49 @@ end;
 procedure OldLineExit(const AInput: TTeleportLineInput; const ASide: ITeleportLineSide;
   out AOutput: TTeleportLineOutput);
 var
-  pos: Integer;
-  angle: Cardinal;
-  x, y, s, c: Integer;
-  fudge, side: Integer;
+  LPos: Integer;
+  LAngle: Cardinal;
+  LX, LY, LS, LC: Integer;
+  LFudge, LSide: Integer;
 begin
   if Abs(AInput.SourceDx) > Abs(AInput.SourceDy) then
-    pos := TFixedMath.Divide(AInput.ThingX - AInput.SourceStartX, AInput.SourceDx)
+    LPos := TFixedMath.Divide(AInput.ThingX - AInput.SourceStartX, AInput.SourceDx)
   else
-    pos := TFixedMath.Divide(AInput.ThingY - AInput.SourceStartY, AInput.SourceDy);
+    LPos := TFixedMath.Divide(AInput.ThingY - AInput.SourceStartY, AInput.SourceDy);
 
-  angle := AInput.ExitAngle - AInput.SourceAngle;
+  LAngle := AInput.ExitAngle - AInput.SourceAngle;
   if AInput.Reverse then
-    pos := FRACUNIT - pos
+    LPos := FRACUNIT - LPos
   else
-    angle := angle + ANG180;
+    LAngle := LAngle + ANG180;
 
-  x := AInput.ExitEndX - TFixedMath.Mul(pos, AInput.ExitDx);
-  y := AInput.ExitEndY - TFixedMath.Mul(pos, AInput.ExitDy);
+  LX := AInput.ExitEndX - TFixedMath.Mul(LPos, AInput.ExitDx);
+  LY := AInput.ExitEndY - TFixedMath.Mul(LPos, AInput.ExitDy);
 
-  s := TTrigonometry.FineSine(angle shr ANGLETOFINESHIFT);
-  c := TTrigonometry.FineCosine(angle shr ANGLETOFINESHIFT);
+  LS := TTrigonometry.FineSine(LAngle shr ANGLETOFINESHIFT);
+  LC := TTrigonometry.FineCosine(LAngle shr ANGLETOFINESHIFT);
 
-  fudge := 10;
+  LFudge := 10;
 
   if AInput.Reverse or (AInput.ThingIsPlayer and AInput.StepDown) then
-    side := 1
+    LSide := 1
   else
-    side := 0;
+    LSide := 0;
 
-  while (ASide.PointOnSide(x, y) <> side) and (fudge >= 0) do
+  while (ASide.PointOnSide(LX, LY) <> LSide) and (LFudge >= 0) do
   begin
-    Dec(fudge);
+    Dec(LFudge);
     if Abs(AInput.ExitDx) > Abs(AInput.ExitDy) then
-      y := y - (1 - 2 * Ord(Ord(AInput.ExitDx < 0) <> side))
+      LY := LY - (1 - 2 * Ord(Ord(AInput.ExitDx < 0) <> LSide))
     else
-      x := x + (1 - 2 * Ord(Ord(AInput.ExitDy < 0) <> side));
+      LX := LX + (1 - 2 * Ord(Ord(AInput.ExitDy < 0) <> LSide));
   end;
 
-  AOutput.X := x;
-  AOutput.Y := y;
-  AOutput.Angle := angle;
-  AOutput.Sine := s;
-  AOutput.Cosine := c;
+  AOutput.X := LX;
+  AOutput.Y := LY;
+  AOutput.Angle := LAngle;
+  AOutput.Sine := LS;
+  AOutput.Cosine := LC;
 end;
 
 { TTestThinkersTeleportLineExit }

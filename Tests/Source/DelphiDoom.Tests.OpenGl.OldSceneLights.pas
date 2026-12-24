@@ -68,24 +68,24 @@ const
     0.0000000000
    );
 
-procedure gld_DrawDLight(const pdls: Pdlsortitem_t; const inv_yaw: float);
+procedure gld_DrawDLight(const APdls: Pdlsortitem_t; const AInv_yaw: float);
 var
-  i: integer;
-  sz: float;
+  LI: integer;
+  LSz: float;
 begin
   glPushMatrix;
-  glTranslatef(pdls.x, pdls.y, pdls.z);
-  glRotatef(inv_yaw, 0.0, 1.0, 0.0);
+  glTranslatef(APdls.x, APdls.y, APdls.z);
+  glRotatef(AInv_yaw, 0.0, 1.0, 0.0);
 
-  sz := pdls.l.radius;
+  LSz := APdls.l.radius;
 //  if GL_CheckVisibility(pdls.x, pdls.y, pdls.z, 2 * sz) then
   begin
     glBegin(GL_TRIANGLE_FAN);
-      glColor4f(pdls.l.r * 0.2, pdls.l.g * 0.2, pdls.l.b * 0.2, 0.1);
+      glColor4f(APdls.l.r * 0.2, APdls.l.g * 0.2, APdls.l.b * 0.2, 0.1);
       glVertex3f(0.0, 0.0, 0.05);
       glColor4f(0.0, 0.0, 0.0, 0.1);
-      for i := 0 to 16 do
-        glVertex3f(sz * COS16TABLE[i], sz * SIN16TABLE[i], 0.05);
+      for LI := 0 to 16 do
+        glVertex3f(LSz * COS16TABLE[LI], LSz * SIN16TABLE[LI], 0.05);
     glEnd;
   end;
 
@@ -94,34 +94,34 @@ end;
 
 procedure OldSortDlights;
 
-  procedure qsort(l, r: Integer);
+  procedure qsort(AL, AR: Integer);
   var
-    i, j: Integer;
-    tmp: dlsortitem_t;
-    squaredist: float;
+    LI, LJ: Integer;
+    LTmp: dlsortitem_t;
+    LSquaredist: float;
   begin
     repeat
-      i := l;
-      j := r;
-      squaredist := TRendererDynLights.dlbuffer[(l + r) shr 1].squaredist;
+      LI := AL;
+      LJ := AR;
+      LSquaredist := TRendererDynLights.dlbuffer[(AL + AR) shr 1].squaredist;
       repeat
-        while TRendererDynLights.dlbuffer[i].squaredist < squaredist do
-          inc(i);
-        while TRendererDynLights.dlbuffer[j].squaredist > squaredist do
-          dec(j);
-        if i <= j then
+        while TRendererDynLights.dlbuffer[LI].squaredist < LSquaredist do
+          inc(LI);
+        while TRendererDynLights.dlbuffer[LJ].squaredist > LSquaredist do
+          dec(LJ);
+        if LI <= LJ then
         begin
-          tmp := TRendererDynLights.dlbuffer[i];
-          TRendererDynLights.dlbuffer[i] := TRendererDynLights.dlbuffer[j];
-          TRendererDynLights.dlbuffer[j] := tmp;
-          inc(i);
-          dec(j);
+          LTmp := TRendererDynLights.dlbuffer[LI];
+          TRendererDynLights.dlbuffer[LI] := TRendererDynLights.dlbuffer[LJ];
+          TRendererDynLights.dlbuffer[LJ] := LTmp;
+          inc(LI);
+          dec(LJ);
         end;
-      until i > j;
-      if l < j then
-        qsort(l, j);
-      l := i;
-    until i >= r;
+      until LI > LJ;
+      if AL < LJ then
+        qsort(AL, LJ);
+      AL := LI;
+    until LI >= AR;
   end;
 
 begin
@@ -131,8 +131,8 @@ end;
 
 procedure OldDrawDLights(const AInverseYaw: float);
 var
-  pdls: Pdlsortitem_t;
-  lastitem: dlsortitem_t;
+  LPdls: Pdlsortitem_t;
+  LLastitem: dlsortitem_t;
 begin
   if not TRendererLights.uselightboost then
     exit;
@@ -146,19 +146,19 @@ begin
   glDisable(GL_ALPHA_TEST);
   glBlendFunc(GL_ONE, GL_ONE);
 
-  FillChar(lastitem, SizeOf(dlsortitem_t), 0);
+  FillChar(LLastitem, SizeOf(dlsortitem_t), 0);
   // Draw each light in order
-  pdls := @TRendererDynLights.dlbuffer[TRendererDynLights.numdlitems];
-  while NativeInt(pdls) <> NativeInt(TRendererDynLights.dlbuffer) do
+  LPdls := @TRendererDynLights.dlbuffer[TRendererDynLights.numdlitems];
+  while NativeInt(LPdls) <> NativeInt(TRendererDynLights.dlbuffer) do
   begin
-    dec(pdls);
-    if (pdls.l <> lastitem.l) or
-       (pdls.x <> lastitem.x) or
-       (pdls.y <> lastitem.y) or
-       (pdls.z <> lastitem.z) then
+    dec(LPdls);
+    if (LPdls.l <> LLastitem.l) or
+       (LPdls.x <> LLastitem.x) or
+       (LPdls.y <> LLastitem.y) or
+       (LPdls.z <> LLastitem.z) then
     begin
-      gld_DrawDLight(pdls, AInverseYaw);
-      lastitem := pdls^;
+      gld_DrawDLight(LPdls, AInverseYaw);
+      LLastitem := LPdls^;
     end;
   end;
 

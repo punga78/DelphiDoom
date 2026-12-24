@@ -161,7 +161,7 @@ begin
   if AShapeOnly then
     Exit;
   LPixelHash := '-';
-  if (APixels <> nil) and (APixelBytes > 0) then
+  if (Assigned(APixels)) and (APixelBytes > 0) then
   begin
     SetLength(LBytes, APixelBytes);
     Move(APixels^, LBytes[0], APixelBytes);

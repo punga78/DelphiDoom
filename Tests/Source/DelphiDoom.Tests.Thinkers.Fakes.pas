@@ -132,7 +132,7 @@ end;
 
 function TFakeLightSector.GetNeighbor(AIndex: Integer): ILightSector;
 begin
-  if FNeighbors[AIndex] = nil then
+  if not Assigned(FNeighbors[AIndex]) then
     Result := nil
   else
     Result := FNeighbors[AIndex];

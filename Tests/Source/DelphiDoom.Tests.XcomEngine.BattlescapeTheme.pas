@@ -121,7 +121,7 @@ end;
 
 procedure TTestXcomBattlescapeTheme.IlGiocoSenzaBattagliaNonHaLaPaletteDellaBattaglia;
 begin
-  Assert.IsTrue(FWorld.Game.BattlePalette = nil);
+  Assert.IsNull(FWorld.Game.BattlePalette);
 end;
 
 procedure TTestXcomBattlescapeTheme.SoloChiHaDatoLaPaletteLaPuoTogliere;
@@ -134,9 +134,9 @@ begin
     // a battle that replaces another is made before the old one is freed
     FWorld.Game.SetBattlePalette(LOther, @FBattleColors[0]);
     FWorld.Game.SetBattlePalette(FOwner, nil);
-    Assert.IsTrue(FWorld.Game.BattlePalette <> nil, 'the old battle cannot take back the colors of the new one');
+    Assert.IsNotNull(FWorld.Game.BattlePalette, 'the old battle cannot take back the colors of the new one');
     FWorld.Game.SetBattlePalette(LOther, nil);
-    Assert.IsTrue(FWorld.Game.BattlePalette = nil);
+    Assert.IsNull(FWorld.Game.BattlePalette);
   finally
     LOther.Free;
   end;

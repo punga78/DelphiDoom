@@ -92,10 +92,10 @@ end;
 procedure TTestMapInfoIntermissionPlanner.OldDoCompleted(const AScenario: TScenario;
   var APlayers: TFakePlayers; var AWminfo: TFakeWminfo; out AVictory: Boolean);
 var
-  i: Integer;
-  next: string;
-  epi, mapnum: Integer;
-  exitverdict: TLevelExitVerdict;
+  LI: Integer;
+  LNext: string;
+  LEpi, LMapnum: Integer;
+  LExitverdict: TLevelExitVerdict;
 label
   frommapinfo;
 begin
@@ -103,12 +103,12 @@ begin
   // is the fake, wminfo.nextep and wminfo.next are written by G_ValidateMapName as it did
   AVictory := False;
 
-  exitverdict := TLevelExit.Check(AScenario.Game, AScenario.Commercial, AScenario.Custom,
+  LExitverdict := TLevelExit.Check(AScenario.Game, AScenario.Commercial, AScenario.Custom,
     AScenario.Map);
-  if exitverdict.SecretForAll then
-    for i := 0 to FakePlayers - 1 do
-      APlayers[i] := True;
-  if exitverdict.Victory then
+  if LExitverdict.SecretForAll then
+    for LI := 0 to FakePlayers - 1 do
+      APlayers[LI] := True;
+  if LExitverdict.Victory then
   begin
     AVictory := True;
     exit;
@@ -126,19 +126,19 @@ begin
       AVictory := True;
       exit;
     end;
-    next := TLevelExit.PickNextMapName(AScenario.SecretExit, AScenario.NextSecret,
+    LNext := TLevelExit.PickNextMapName(AScenario.SecretExit, AScenario.NextSecret,
       AScenario.NextMap);
-    if next <> '' then
-      if TMapName.TryParse(next, Rules(AScenario.Game), epi, mapnum) then
+    if LNext <> '' then
+      if TMapName.TryParse(LNext, Rules(AScenario.Game), LEpi, LMapnum) then
       begin
-        AWminfo.NextEp := epi;
-        AWminfo.Next := mapnum;
+        AWminfo.NextEp := LEpi;
+        AWminfo.Next := LMapnum;
         Dec(AWminfo.NextEp);
         Dec(AWminfo.Next);
         // episode change
         if AWminfo.NextEp <> AWminfo.Epsd then
-          for i := 0 to FakePlayers - 1 do
-            APlayers[i] := False;
+          for LI := 0 to FakePlayers - 1 do
+            APlayers[LI] := False;
         AWminfo.DidSecret := APlayers[FakeConsole];
         AWminfo.Partime := AScenario.Partime;
         goto frommapinfo; // skip past the default setup.
@@ -160,7 +160,7 @@ end;
 procedure TTestMapInfoIntermissionPlanner.NewDoCompleted(const AScenario: TScenario;
   var APlayers: TFakePlayers; var AWminfo: TFakeWminfo; out AVictory: Boolean);
 var
-  i: Integer;
+  LI: Integer;
   LRequest: TIntermissionRequest;
   LPlan: TIntermissionPlan;
 begin
@@ -186,8 +186,8 @@ begin
   LPlan := TIntermissionPlanner.Plan(LRequest);
 
   if LPlan.SecretForAll then
-    for i := 0 to FakePlayers - 1 do
-      APlayers[i] := True;
+    for LI := 0 to FakePlayers - 1 do
+      APlayers[LI] := True;
   if LPlan.EndsGame then
   begin
     AVictory := True;
@@ -205,8 +205,8 @@ begin
     exit;
   end;
   if LPlan.ResetPlayersDidSecret then
-    for i := 0 to FakePlayers - 1 do
-      APlayers[i] := False;
+    for LI := 0 to FakePlayers - 1 do
+      APlayers[LI] := False;
   if LPlan.PartimeFromMapInfo then
     AWminfo.Partime := LPlan.Partime
   else

@@ -310,7 +310,7 @@ var
   LSound: ISoundFile;
 begin
   Assert.AreEqual(SNDFILE_ERR_INVALID_ARGUMENT, FSndfile.OpenMemory(nil, 100, LSound));
-  Assert.IsTrue(LSound = nil);
+  Assert.IsTrue(not Assigned(LSound));
 end;
 
 procedure TTestSndfileEngine.TestOpenEmptyBufferReturnsInvalidArgument;
@@ -321,7 +321,7 @@ begin
   SetLength(LSource, 16);
 
   Assert.AreEqual(SNDFILE_ERR_INVALID_ARGUMENT, FSndfile.OpenMemory(Pointer(LSource), 0, LSound));
-  Assert.IsTrue(LSound = nil);
+  Assert.IsTrue(not Assigned(LSound));
 end;
 
 procedure TTestSndfileEngine.TestOpenTextReturnsError;
@@ -333,7 +333,7 @@ begin
 
   Assert.IsTrue(FSndfile.OpenMemory(Pointer(LSource), Length(LSource),
     LSound) <> SNDFILE_OK);
-  Assert.IsTrue(LSound = nil);
+  Assert.IsTrue(not Assigned(LSound));
 end;
 
 procedure TTestSndfileEngine.TestErrorTextIsAvailable;

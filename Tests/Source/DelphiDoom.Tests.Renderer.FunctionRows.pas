@@ -91,16 +91,16 @@ begin
 
   Clear;
   TRendererFunctionRows.Apply(LRows, 2, 1);
-  Assert.IsTrue(@FirstVariable = nil);
-  Assert.IsTrue(@SecondVariable = nil);
+  Assert.IsTrue(not Assigned(FirstVariable));
+  Assert.IsTrue(not Assigned(SecondVariable));
 
   TRendererFunctionRows.Apply(LRows, 2, 2);
   Assert.IsTrue(@FirstVariable = @FunctionOne);
-  Assert.IsTrue(@SecondVariable = nil);
+  Assert.IsTrue(not Assigned(SecondVariable));
 
   Clear;
   TRendererFunctionRows.Apply(LRows, 3, 17);
-  Assert.IsTrue(@FirstVariable = nil);
+  Assert.IsTrue(not Assigned(FirstVariable));
   Assert.IsTrue(@SecondVariable = @FunctionTwo);
 end;
 
@@ -121,7 +121,7 @@ begin
   Clear;
   SecondVariable := FunctionTwo;
   TRendererFunctionRows.Apply(LRows, 4, 0);
-  Assert.IsTrue(@FirstVariable = nil);
+  Assert.IsTrue(not Assigned(FirstVariable));
   Assert.IsTrue(@SecondVariable = @FunctionTwo);
 end;
 
@@ -142,7 +142,7 @@ begin
   Clear;
   FirstVariable := FunctionOne;
   TRendererFunctionRows.Apply(LRows, 0, 0);
-  Assert.IsTrue(@FirstVariable = nil);
+  Assert.IsTrue(not Assigned(FirstVariable));
 end;
 
 //==============================================================================
@@ -184,7 +184,7 @@ begin
 
   Clear;
   TRendererFunctionRows.Apply(LRows, 5, 30);
-  Assert.IsTrue(@FirstVariable = nil);
+  Assert.IsTrue(not Assigned(FirstVariable));
   TRendererFunctionRows.Apply(LRows, 5, 31);
   Assert.IsTrue(@FirstVariable = @FunctionOne);
 end;

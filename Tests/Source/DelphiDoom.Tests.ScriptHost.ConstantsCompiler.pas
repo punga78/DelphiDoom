@@ -50,11 +50,11 @@ var
   // the OnUses of the compiler is a plain function: it reaches the provider of the running test
   GProvider: IScriptConstantProvider = nil;
 
-function ConstantsOnUses(Sender: TPSPascalCompiler; const Name: TbtString): Boolean;
+function ConstantsOnUses(ASender: TPSPascalCompiler; const AName: TbtString): Boolean;
 begin
-  Result := string(Name) = 'SYSTEM';
+  Result := string(AName) = 'SYSTEM';
   if Result and Assigned(GProvider) then
-    GProvider.Describe(TScriptHostFactory.CreateCompilerConstants(Sender));
+    GProvider.Describe(TScriptHostFactory.CreateCompilerConstants(ASender));
 end;
 
 type

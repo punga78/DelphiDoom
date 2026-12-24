@@ -254,7 +254,7 @@ var
   LLine: string;
   LParts: TArray<string>;
   LOp: Char;
-  A, B: Integer;
+  LA, LB: Integer;
   LSurface: TXcomSurface;
   LCopy: TXcomSurface;
   function P(AIndex: Integer): Integer;
@@ -273,114 +273,114 @@ begin
       RunFont(LParts);
       Continue;
     end;
-    A := P(1);
+    LA := P(1);
     case LOp of
       'S':
         begin
-          MakeSurface(A, P(2), P(3), P(4), P(5), Cardinal(StrToUInt64(LParts[6])), P(7));
-          Report(A);
+          MakeSurface(LA, P(2), P(3), P(4), P(5), Cardinal(StrToUInt64(LParts[6])), P(7));
+          Report(LA);
         end;
       'P':
         begin
-          MakePalette(A, Cardinal(StrToUInt64(LParts[2])), P(3));
-          Report(A);
+          MakePalette(LA, Cardinal(StrToUInt64(LParts[2])), P(3));
+          Report(LA);
         end;
       'R':
         begin
-          FSurfaces[A].DrawRect(P(2), P(3), P(4), P(5), Byte(P(6) and $FF));
-          Report(A);
+          FSurfaces[LA].DrawRect(P(2), P(3), P(4), P(5), Byte(P(6) and $FF));
+          Report(LA);
         end;
       'C':
         begin
-          FSurfaces[A].Clear(Cardinal(P(2)));
-          Report(A);
+          FSurfaces[LA].Clear(Cardinal(P(2)));
+          Report(LA);
         end;
       'O':
         begin
-          FSurfaces[A].Offset(P(2), P(3), P(4), P(5));
-          Report(A);
+          FSurfaces[LA].Offset(P(2), P(3), P(4), P(5));
+          Report(LA);
         end;
       'B':
         begin
-          FSurfaces[A].OffsetBlock(P(2), P(3), P(4));
-          Report(A);
+          FSurfaces[LA].OffsetBlock(P(2), P(3), P(4));
+          Report(LA);
         end;
       'V':
         begin
-          FSurfaces[A].Invert(Byte(P(2)));
-          Report(A);
+          FSurfaces[LA].Invert(Byte(P(2)));
+          Report(LA);
         end;
       'Y':
         begin
-          B := P(2);
-          FSurfaces[A].Copy(FSurfaces[B]);
-          Report(A);
-          if B <> A then
-            Report(B);
+          LB := P(2);
+          FSurfaces[LA].Copy(FSurfaces[LB]);
+          Report(LA);
+          if LB <> LA then
+            Report(LB);
         end;
       'K':
         begin
-          FSurfaces[A].Crop := TXcomRect.Make(P(2), P(3), P(4), P(5));
-          Report(A);
+          FSurfaces[LA].Crop := TXcomRect.Make(P(2), P(3), P(4), P(5));
+          Report(LA);
         end;
       'T':
         begin
-          FSurfaces[A].X := P(2);
-          FSurfaces[A].Y := P(3);
-          Report(A);
+          FSurfaces[LA].X := P(2);
+          FSurfaces[LA].Y := P(3);
+          Report(LA);
         end;
       'H':
         begin
-          FSurfaces[A].Hidden := P(2) <> 0;
-          Report(A);
+          FSurfaces[LA].Hidden := P(2) <> 0;
+          Report(LA);
         end;
       'L':
         begin
-          B := P(2);
-          FSurfaces[A].Blit(FSurfaces[B]);
-          Report(A);
-          if B <> A then
-            Report(B);
+          LB := P(2);
+          FSurfaces[LA].Blit(FSurfaces[LB]);
+          Report(LA);
+          if LB <> LA then
+            Report(LB);
         end;
       'N':
         begin
-          B := P(2);
-          TXcomSurfaceShader.Blit(FSurfaces[A], FSurfaces[B], P(3), P(4), P(5), P(6) <> 0, P(7));
-          Report(A);
-          if B <> A then
-            Report(B);
+          LB := P(2);
+          TXcomSurfaceShader.Blit(FSurfaces[LA], FSurfaces[LB], P(3), P(4), P(5), P(6) <> 0, P(7));
+          Report(LA);
+          if LB <> LA then
+            Report(LB);
         end;
       'G':
         begin
-          B := P(2);
-          TXcomSurfaceShader.Blit(FSurfaces[A], FSurfaces[B], P(3), P(4), P(5),
+          LB := P(2);
+          TXcomSurfaceShader.Blit(FSurfaces[LA], FSurfaces[LB], P(3), P(4), P(5),
             TXcomGraphSubset.Make(P(6), P(7), P(8), P(9)));
-          Report(A);
-          if B <> A then
-            Report(B);
+          Report(LA);
+          if LB <> LA then
+            Report(LB);
         end;
       'Z':
         begin
-          FSurfaces[A].SetWidth(P(2));
-          FSurfaces[A].SetHeight(P(3));
-          Report(A);
+          FSurfaces[LA].SetWidth(P(2));
+          FSurfaces[LA].SetHeight(P(3));
+          Report(LA);
         end;
       'D':
         begin
           // D <new id> <source id>
-          B := P(2);
-          if A <> B then
+          LB := P(2);
+          if LA <> LB then
           begin
-            LCopy := FSurfaces[B].Clone;
-            FSurfaces[A].Free;
-            FSurfaces[A] := LCopy;
+            LCopy := FSurfaces[LB].Clone;
+            FSurfaces[LA].Free;
+            FSurfaces[LA] := LCopy;
           end;
-          Report(A);
+          Report(LA);
         end;
       'W':
         begin
-          FSurfaces[A].Draw;
-          Report(A);
+          FSurfaces[LA].Draw;
+          Report(LA);
         end;
     else
       raise Exception.CreateFmt(SUnknownOperation, [LLine]);

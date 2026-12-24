@@ -187,7 +187,7 @@ begin
   Assert.IsNotNull(LClip);
   Assert.AreEqual(1234, LClip.Size);
   Assert.IsTrue(LClip.IsLoaded);
-  Assert.IsTrue(LClip.Data <> nil);
+  Assert.IsTrue(Assigned(LClip.Data));
 end;
 
 procedure TTestAudioExternalMusicCache.DovrebbeRicordareLaMusicaTrovata;

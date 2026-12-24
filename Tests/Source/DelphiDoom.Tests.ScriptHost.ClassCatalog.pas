@@ -115,34 +115,34 @@ begin
   Result := ANumber * 2 + Value;
 end;
 
-procedure FakeThingValue_R(Self: TFakeThing; var T: Integer);
+procedure FakeThingValue_R(Self: TFakeThing; var ATValue: Integer);
 begin
-  T := Self.Value;
+  ATValue := Self.Value;
 end;
 
-procedure FakeThingValue_W(Self: TFakeThing; const T: Integer);
+procedure FakeThingValue_W(Self: TFakeThing; const ATValue: Integer);
 begin
-  Self.Value := T;
+  Self.Value := ATValue;
 end;
 
-procedure FakeThingFixed_R(Self: TFakeThing; var T: Integer);
+procedure FakeThingFixed_R(Self: TFakeThing; var ATValue: Integer);
 begin
-  T := 1000;
+  ATValue := 1000;
 end;
 
-procedure FakeThingStrife_R(Self: TFakeThing; var T: Integer);
+procedure FakeThingStrife_R(Self: TFakeThing; var ATValue: Integer);
 begin
-  T := 666;
+  ATValue := 666;
 end;
 
-procedure FakeThingHidden_R(Self: TFakeThing; var T: Integer);
+procedure FakeThingHidden_R(Self: TFakeThing; var ATValue: Integer);
 begin
-  T := 5;
+  ATValue := 5;
 end;
 
-procedure FakeListItem_R(Self: TFakeList; var T: Integer; const AIndex: Integer);
+procedure FakeListItem_R(Self: TFakeList; var ATValue: Integer; const AIndex: Integer);
 begin
-  T := AIndex * 10;
+  ATValue := AIndex * 10;
 end;
 
 var
@@ -153,15 +153,15 @@ var
   GList: TFakeList = nil;
   GProviderCalls: Integer = 0;
 
-function CatalogOnUses(Sender: TPSPascalCompiler; const Name: TbtString): Boolean;
+function CatalogOnUses(ASender: TPSPascalCompiler; const AName: TbtString): Boolean;
 begin
-  Result := string(Name) = 'SYSTEM';
+  Result := string(AName) = 'SYSTEM';
   if Result then
   begin
     // the class that every other class descends from, as ps_import adds it
-    Sender.AddClassN(nil, '!TOBJECT');
-    GCatalog.RegisterCompiler(Sender);
-    Sender.AddDelphiFunction('procedure RecordValue(const AValue: Integer);');
+    ASender.AddClassN(nil, '!TOBJECT');
+    GCatalog.RegisterCompiler(ASender);
+    ASender.AddDelphiFunction('procedure RecordValue(const AValue: Integer);');
   end;
 end;
 

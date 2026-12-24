@@ -359,7 +359,7 @@ begin
       Add('R|' + IntToStr(Ord(ASource.AddDefine(AnsiString(LParts[1])))))
     else if LOp = 'line' then
     begin
-      if ASource.CurrentScript <> nil then
+      if Assigned(ASource.CurrentScript) then
         Add('R|' + IntToStr(ASource.CurrentScript.Line))
       else
         Add('R|-1');
@@ -419,7 +419,7 @@ begin
       else if LOption.StartsWith('gdef=') then
       begin
         LDefine := TQ3Source.DefineFromString(AnsiString(Copy(LOption, 6, MaxInt)), LLoader, LLog);
-        Add('G|' + IntToStr(Ord(LDefine <> nil)));
+        Add('G|' + IntToStr(Ord(Assigned(LDefine))));
         LGlobals.Add(LDefine);
       end;
     end;
@@ -440,7 +440,7 @@ begin
         end
         else
           LScript := LLoader.LoadFile(AnsiString(AInput));
-        if LScript = nil then
+        if not Assigned(LScript) then
         begin
           Add('NOFILE');
           Exit;
@@ -472,7 +472,7 @@ begin
         end
         else
           LSource := TQ3Source.LoadFile(AnsiString(AInput), LLoader, LLog, LGlobals);
-        if LSource = nil then
+        if not Assigned(LSource) then
         begin
           Add('NOFILE');
           Exit;
@@ -494,7 +494,7 @@ begin
             LToken := Default(TQ3Token);
             while LSource.ReadToken(LToken) do
               Add(FormatToken(LToken));
-            if LSource.CurrentScript <> nil then
+            if Assigned(LSource.CurrentScript) then
               Add('END|' + IntToStr(LSource.CurrentScript.Line))
             else
               Add('END|-1');

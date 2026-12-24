@@ -58,67 +58,67 @@ const
 
 {$IFDEF CPUX86}
 // ---- the original code of xGreed (r_public.pas), as it was ----
-function OldFixedMul(const a, b: Integer): Integer; assembler;
+function OldFixedMul(const AA, AB: Integer): Integer; assembler;
 asm
-  imul b
+  imul AB
   shrd eax, edx, 16
 end;
 
-function OldFixedMul1(const a, b: Integer): Integer;
+function OldFixedMul1(const AA, AB: Integer): Integer;
 var
-  i64: Int64;
+  LI64: Int64;
 begin
-  i64 := Round(a / 65536 * b);
-  if i64 > MaxInt then
+  LI64 := Round(AA / 65536 * AB);
+  if LI64 > MaxInt then
     Result := MaxInt
-  else if i64 < Integer($80000000) then
+  else if LI64 < Integer($80000000) then
     Result := Integer($80000000)
   else
-    Result := i64;
+    Result := LI64;
 end;
 
-function OldFixedMul64(const a, b: Int64): Int64;
+function OldFixedMul64(const AA, AB: Int64): Int64;
 begin
-  Result := Round(a / 65536 * b);
+  Result := Round(AA / 65536 * AB);
 end;
 
-function OldFixedDiv2(const a, b: Integer): Integer; assembler;
+function OldFixedDiv2(const AA, AB: Integer): Integer; assembler;
 asm
-  mov ebx, b
+  mov ebx, AB
   mov edx, eax
   sal eax, 16
   sar edx, 16
   idiv ebx
 end;
 
-function OldAbsI(const x: Integer): Integer;
+function OldAbsI(const AX: Integer): Integer;
 begin
-  if x < 0 then
-    Result := -x
+  if AX < 0 then
+    Result := -AX
   else
-    Result := x;
+    Result := AX;
 end;
 
-function OldFixedDiv(const a, b: Integer): Integer;
+function OldFixedDiv(const AA, AB: Integer): Integer;
 begin
-  if (OldAbsI(a) shr 14) >= OldAbsI(b) then
+  if (OldAbsI(AA) shr 14) >= OldAbsI(AB) then
   begin
-    if a xor b < 0 then
+    if AA xor AB < 0 then
       Result := Integer($80000000)
     else
       Result := MaxInt;
   end
   else
-    Result := OldFixedDiv2(a, b);
+    Result := OldFixedDiv2(AA, AB);
 end;
 
-function OldShl(const x: Integer; const bits: Integer): Integer; assembler;
+function OldShl(const AX: Integer; const ABits: Integer): Integer; assembler;
 asm
   mov ecx, edx
   sal eax, cl
 end;
 
-function OldShr(const x: Integer; const bits: Integer): Integer; assembler;
+function OldShr(const AX: Integer; const ABits: Integer): Integer; assembler;
 asm
   mov ecx, edx
   sar eax, cl

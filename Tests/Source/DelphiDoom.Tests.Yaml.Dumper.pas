@@ -42,25 +42,25 @@ uses
 
 class function TYamlParityDumper.Esc(const AText: TYamlText): TYamlText;
 var
-  I: Integer;
-  C: Byte;
+  LI: Integer;
+  LC: Byte;
 begin
   Result := '';
-  for I := 1 to Length(AText) do
+  for LI := 1 to Length(AText) do
   begin
-    C := Byte(AText[I]);
-    if C = Ord('\') then
+    LC := Byte(AText[LI]);
+    if LC = Ord('\') then
       Result := Result + '\\'
-    else if C = 10 then
+    else if LC = 10 then
       Result := Result + '\n'
-    else if C = 13 then
+    else if LC = 13 then
       Result := Result + '\r'
-    else if C = 9 then
+    else if LC = 9 then
       Result := Result + '\t'
-    else if (C < 32) or (C >= 127) then
-      Result := Result + '\x' + TYamlText(IntToHex(C, 2))
+    else if (LC < 32) or (LC >= 127) then
+      Result := Result + '\x' + TYamlText(IntToHex(LC, 2))
     else
-      Result := Result + AnsiChar(C);
+      Result := Result + AnsiChar(LC);
   end;
 end;
 
@@ -68,7 +68,7 @@ class function TYamlParityDumper.SplitCases(const ABytes: TBytes): TArray<TYamlT
 var
   LCurrent: TYamlText;
   LLine: TYamlText;
-  I, LStart: Integer;
+  LI, LStart: Integer;
   LCases: TArray<TYamlText>;
 
   procedure TakeLine(AFrom, ATo: Integer);
@@ -90,11 +90,11 @@ begin
   LCases := nil;
   LCurrent := '';
   LStart := 0;
-  for I := 0 to High(ABytes) do
-    if ABytes[I] = 10 then
+  for LI := 0 to High(ABytes) do
+    if ABytes[LI] = 10 then
     begin
-      TakeLine(LStart, I);
-      LStart := I + 1;
+      TakeLine(LStart, LI);
+      LStart := LI + 1;
     end;
   if LStart < Length(ABytes) then
     TakeLine(LStart, Length(ABytes));
@@ -221,7 +221,7 @@ var
   LDoc: IYamlNode;
   LEmitter: IYamlEmitter;
   LEmitted: TYamlText;
-  LStart, LNul, I: Integer;
+  LStart, LNul, LI: Integer;
 begin
   LParser := TYamlFactory.CreateParser;
   try
@@ -246,21 +246,21 @@ begin
     // c_str() ends at the first zero byte
     LEmitted := LEmitter.Text;
     LNul := 0;
-    for I := 1 to Length(LEmitted) do
-      if LEmitted[I] = #0 then
+    for LI := 1 to Length(LEmitted) do
+      if LEmitted[LI] = #0 then
       begin
-        LNul := I;
+        LNul := LI;
         Break;
       end;
     if LNul > 0 then
       LEmitted := Copy(LEmitted, 1, LNul - 1);
     // getline: the lines, and a last one without line end
     LStart := 1;
-    for I := 1 to Length(LEmitted) do
-      if LEmitted[I] = #10 then
+    for LI := 1 to Length(LEmitted) do
+      if LEmitted[LI] = #10 then
       begin
-        Result := Result + '| ' + Esc(Copy(LEmitted, LStart, I - LStart)) + #10;
-        LStart := I + 1;
+        Result := Result + '| ' + Esc(Copy(LEmitted, LStart, LI - LStart)) + #10;
+        LStart := LI + 1;
       end;
     if LStart <= Length(LEmitted) then
       Result := Result + '| ' + Esc(Copy(LEmitted, LStart, MaxInt)) + #10;

@@ -97,11 +97,11 @@ begin
     end;
     Result.Add('data=' + Escape(LProject.Data));
     Result.Add('modified=' + YesNo(LProject.Modified));
-    Result.Add('find a.ddscript=' + YesNo(LProject.Find('a.ddscript') <> nil));
-    Result.Add('find main.ddscript=' + YesNo(LProject.Find('main.ddscript') <> nil));
-    Result.Add('find A.DDSCRIPT=' + YesNo(LProject.Find('A.DDSCRIPT') <> nil));
-    Result.Add('find missing=' + YesNo(LProject.Find('missing.ddscript') <> nil));
-    Result.Add('find empty=' + YesNo(LProject.Find('') <> nil));
+    Result.Add('find a.ddscript=' + YesNo(Assigned(LProject.Find('a.ddscript'))));
+    Result.Add('find main.ddscript=' + YesNo(Assigned(LProject.Find('main.ddscript'))));
+    Result.Add('find A.DDSCRIPT=' + YesNo(Assigned(LProject.Find('A.DDSCRIPT'))));
+    Result.Add('find missing=' + YesNo(Assigned(LProject.Find('missing.ddscript'))));
+    Result.Add('find empty=' + YesNo(Assigned(LProject.Find(''))));
     Result.Add('-- log');
     AddLog(Result, LLog);
 

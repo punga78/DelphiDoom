@@ -70,15 +70,15 @@ var
   /// <summary>The bobbing table of the old waggle (FloatBobOffsets): set by the test</summary>
   OldBobOffsets: array[0..63] of Integer;
 
-function OldDoomMovePlane(sector: Psector_t; speed: fixed_t; dest: fixed_t;
-  crush: boolean; floorOrCeiling: integer; direction: integer): result_e;
-function OldHereticMovePlane(sector: Psector_t; speed: fixed_t; dest: fixed_t;
-  crush: boolean; floorOrCeiling: integer; direction: integer): result_e;
-function OldStrifeMovePlane(sector: Psector_t; speed: fixed_t; dest: fixed_t;
-  crush: boolean; floorOrCeiling: integer; direction: integer): result_e;
-function OldUdmfMovePlane(sector: Psector_t; speed: fixed_t; dest: fixed_t;
-  crush: boolean; floorOrCeiling: integer; dir: integer): result_e;
-procedure OldFloorWaggle(waggle: POldWaggle);
+function OldDoomMovePlane(ASector: Psector_t; ASpeed: fixed_t; ADest: fixed_t;
+  ACrush: boolean; AFloorOrCeiling: integer; ADirection: integer): result_e;
+function OldHereticMovePlane(ASector: Psector_t; ASpeed: fixed_t; ADest: fixed_t;
+  ACrush: boolean; AFloorOrCeiling: integer; ADirection: integer): result_e;
+function OldStrifeMovePlane(ASector: Psector_t; ASpeed: fixed_t; ADest: fixed_t;
+  ACrush: boolean; AFloorOrCeiling: integer; ADirection: integer): result_e;
+function OldUdmfMovePlane(ASector: Psector_t; ASpeed: fixed_t; ADest: fixed_t;
+  ACrush: boolean; AFloorOrCeiling: integer; ADir: integer): result_e;
+procedure OldFloorWaggle(AWaggle: POldWaggle);
 
 implementation
 
@@ -88,14 +88,14 @@ uses
 const
   FRACBITS = 16;
 
-function P_ChangeSector(sector: Psector_t; crunch: boolean): boolean;
+function P_ChangeSector(ASector: Psector_t; ACrunch: boolean): boolean;
 begin
-  Result := OldPlaneHost.ChangeSector(sector, crunch);
+  Result := OldPlaneHost.ChangeSector(ASector, ACrunch);
 end;
 
-procedure P_DynamicSlope(const sec: Psector_t);
+procedure P_DynamicSlope(const ASec: Psector_t);
 begin
-  OldPlaneHost.PlaneMoved(sec);
+  OldPlaneHost.PlaneMoved(ASec);
 end;
 
 function G_PlayingEngineVersion: Integer;
@@ -103,39 +103,39 @@ begin
   Result := OldEngineVersion;
 end;
 
-function FixedMul(const a, b: fixed_t): fixed_t;
+function FixedMul(const AA, AB: fixed_t): fixed_t;
 begin
-  Result := TFixedMath.Mul(a, b);
+  Result := TFixedMath.Mul(AA, AB);
 end;
 
-function _SHR(const x: integer; const bits: integer): integer;
+function _SHR(const AX: integer; const ABits: integer): integer;
 begin
-  Result := TFixedMath.ShiftRight(x, bits);
+  Result := TFixedMath.ShiftRight(AX, ABits);
 end;
 
 
 // from T_MovePlane (old_doom.txt)
-function OldDoomMovePlane(sector: Psector_t; speed: fixed_t; dest: fixed_t;
-  crush: boolean; floorOrCeiling: integer; direction: integer): result_e;
+function OldDoomMovePlane(ASector: Psector_t; ASpeed: fixed_t; ADest: fixed_t;
+  ACrush: boolean; AFloorOrCeiling: integer; ADirection: integer): result_e;
 var
-  lastpos: fixed_t;
-  flag: boolean;
+  LLastpos: fixed_t;
+  LFlag: boolean;
 begin
-  case floorOrCeiling of
+  case AFloorOrCeiling of
     0:
       begin
         // FLOOR
-        if direction = -1 then
+        if ADirection = -1 then
         begin
         // DOWN
-          if sector.floorheight - speed < dest then
+          if ASector.floorheight - ASpeed < ADest then
           begin
-            lastpos := sector.floorheight;
-            sector.floorheight := dest;
-            if P_ChangeSector(sector, crush) then
+            LLastpos := ASector.floorheight;
+            ASector.floorheight := ADest;
+            if P_ChangeSector(ASector, ACrush) then
             begin
-              sector.floorheight := lastpos;
-              P_ChangeSector(sector, crush);
+              ASector.floorheight := LLastpos;
+              P_ChangeSector(ASector, ACrush);
             //return crushed;
             end;
             result := pastdest;
@@ -143,31 +143,31 @@ begin
           end
           else
           begin
-            lastpos := sector.floorheight;
-            sector.floorheight := sector.floorheight - speed;
-            if P_ChangeSector(sector, crush) then
+            LLastpos := ASector.floorheight;
+            ASector.floorheight := ASector.floorheight - ASpeed;
+            if P_ChangeSector(ASector, ACrush) then
             begin
-              sector.floorheight := lastpos;
-              P_ChangeSector(sector, crush);
+              ASector.floorheight := LLastpos;
+              P_ChangeSector(ASector, ACrush);
               result := crushed;
               exit;
             end;
           end;
         end
-        else if direction = 1 then
+        else if ADirection = 1 then
         begin
         // UP
-          if (G_PlayingEngineVersion > VERSION115) and (dest > sector.ceilingheight) then
-            dest := sector.ceilingheight;
+          if (G_PlayingEngineVersion > VERSION115) and (ADest > ASector.ceilingheight) then
+            ADest := ASector.ceilingheight;
 
-          if sector.floorheight + speed > dest then
+          if ASector.floorheight + ASpeed > ADest then
           begin
-            lastpos := sector.floorheight;
-            sector.floorheight := dest;
-            if P_ChangeSector(sector, crush) then
+            LLastpos := ASector.floorheight;
+            ASector.floorheight := ADest;
+            if P_ChangeSector(ASector, ACrush) then
             begin
-              sector.floorheight := lastpos;
-              P_ChangeSector(sector, crush);
+              ASector.floorheight := LLastpos;
+              P_ChangeSector(ASector, ACrush);
             end;
             result := pastdest;
             exit;
@@ -175,19 +175,19 @@ begin
           else
           begin
           // COULD GET CRUSHED
-            lastpos := sector.floorheight;
-            sector.floorheight := sector.floorheight + speed;
-            flag := P_ChangeSector(sector, crush);
-            if flag then
+            LLastpos := ASector.floorheight;
+            ASector.floorheight := ASector.floorheight + ASpeed;
+            LFlag := P_ChangeSector(ASector, ACrush);
+            if LFlag then
             begin
               if G_PlayingEngineVersion <= VERSION115 then
-                if crush then
+                if ACrush then
                 begin
                   result := crushed;
                   exit;
                 end;
-              sector.floorheight := lastpos;
-              P_ChangeSector(sector, crush);
+              ASector.floorheight := LLastpos;
+              P_ChangeSector(ASector, ACrush);
               result := crushed;
               exit;
             end
@@ -197,20 +197,20 @@ begin
     1:
       begin
       // CEILING
-        if direction = -1 then
+        if ADirection = -1 then
         begin
         // DOWN
-          if (G_PlayingEngineVersion > VERSION115) and (dest < sector.floorheight) then
-            dest := sector.floorheight;
+          if (G_PlayingEngineVersion > VERSION115) and (ADest < ASector.floorheight) then
+            ADest := ASector.floorheight;
 
-          if sector.ceilingheight - speed < dest then
+          if ASector.ceilingheight - ASpeed < ADest then
           begin
-            lastpos := sector.ceilingheight;
-            sector.ceilingheight := dest;
-            if P_ChangeSector(sector, crush) then
+            LLastpos := ASector.ceilingheight;
+            ASector.ceilingheight := ADest;
+            if P_ChangeSector(ASector, ACrush) then
             begin
-              sector.ceilingheight := lastpos;
-              P_ChangeSector(sector, crush);
+              ASector.ceilingheight := LLastpos;
+              P_ChangeSector(ASector, ACrush);
             end;
             result := pastdest;
             exit;
@@ -218,70 +218,70 @@ begin
           else
           begin
           // COULD GET CRUSHED
-            lastpos := sector.ceilingheight;
-            sector.ceilingheight := sector.ceilingheight - speed;
-            if P_ChangeSector(sector, crush) then
+            LLastpos := ASector.ceilingheight;
+            ASector.ceilingheight := ASector.ceilingheight - ASpeed;
+            if P_ChangeSector(ASector, ACrush) then
             begin
-              if crush then
+              if ACrush then
               begin
                 result := crushed;
                 exit;
               end;
-              sector.ceilingheight := lastpos;
-              P_ChangeSector(sector, crush);
+              ASector.ceilingheight := LLastpos;
+              P_ChangeSector(ASector, ACrush);
               result := crushed;
               exit;
             end;
           end;
         end
-        else if direction = 1 then
+        else if ADirection = 1 then
         begin
         // UP
-          if sector.ceilingheight + speed > dest then
+          if ASector.ceilingheight + ASpeed > ADest then
           begin
-            lastpos := sector.ceilingheight;
-            sector.ceilingheight := dest;
-            if P_ChangeSector(sector, crush) then
+            LLastpos := ASector.ceilingheight;
+            ASector.ceilingheight := ADest;
+            if P_ChangeSector(ASector, ACrush) then
             begin
-              sector.ceilingheight := lastpos;
-              P_ChangeSector(sector, crush);
+              ASector.ceilingheight := LLastpos;
+              P_ChangeSector(ASector, ACrush);
             end;
             result := pastdest;
             exit;
           end
           else
           begin
-            sector.ceilingheight := sector.ceilingheight + speed;
-            P_ChangeSector(sector, crush);
+            ASector.ceilingheight := ASector.ceilingheight + ASpeed;
+            P_ChangeSector(ASector, ACrush);
           end;
         end;
       end;
   end;
-  P_DynamicSlope(sector); // JVAL: Slopes
+  P_DynamicSlope(ASector); // JVAL: Slopes
   result := ok;
 end;
 
 // from T_MovePlane (old_heretic.txt)
-function OldHereticMovePlane(sector: Psector_t; speed: fixed_t; dest: fixed_t;
-  crush: boolean; floorOrCeiling: integer; direction: integer): result_e;
+function OldHereticMovePlane(ASector: Psector_t; ASpeed: fixed_t; ADest: fixed_t;
+  ACrush: boolean; AFloorOrCeiling: integer; ADirection: integer): result_e;
 var
-  lastpos: fixed_t;
+  LLastpos: fixed_t;
 begin
-  case floorOrCeiling of
+  case AFloorOrCeiling of
     0:
       begin
         // FLOOR
-        if direction = -1 then
+        if ADirection = -1 then
         begin
         // DOWN
-          if sector.floorheight - speed < dest then
+          if ASector.floorheight - ASpeed < ADest then
           begin
-            lastpos := sector.floorheight;
-            sector.floorheight := dest;
-            if P_ChangeSector(sector, crush) then
+            LLastpos := ASector.floorheight;
+            ASector.floorheight := ADest;
+            if P_ChangeSector(ASector, ACrush) then
             begin
-              sector.floorheight := lastpos;
-              P_ChangeSector(sector, crush);
+              ASector.floorheight := LLastpos;
+              P_ChangeSector(ASector, ACrush);
             //return crushed;
             end;
             result := pastdest;
@@ -289,28 +289,28 @@ begin
           end
           else
           begin
-            lastpos := sector.floorheight;
-            sector.floorheight := sector.floorheight - speed;
-            if P_ChangeSector(sector, crush) then
+            LLastpos := ASector.floorheight;
+            ASector.floorheight := ASector.floorheight - ASpeed;
+            if P_ChangeSector(ASector, ACrush) then
             begin
-              sector.floorheight := lastpos;
-              P_ChangeSector(sector, crush);
+              ASector.floorheight := LLastpos;
+              P_ChangeSector(ASector, ACrush);
               result := crushed;
               exit;
             end;
           end;
         end
-        else if direction = 1 then
+        else if ADirection = 1 then
         begin
         // UP
-          if sector.floorheight + speed > dest then
+          if ASector.floorheight + ASpeed > ADest then
           begin
-            lastpos := sector.floorheight;
-            sector.floorheight := dest;
-            if P_ChangeSector(sector, crush) then
+            LLastpos := ASector.floorheight;
+            ASector.floorheight := ADest;
+            if P_ChangeSector(ASector, ACrush) then
             begin
-              sector.floorheight := lastpos;
-              P_ChangeSector(sector, crush);
+              ASector.floorheight := LLastpos;
+              P_ChangeSector(ASector, ACrush);
             //return crushed;
             end;
             result := pastdest;
@@ -319,17 +319,17 @@ begin
           else
           begin
           // COULD GET CRUSHED
-            lastpos := sector.floorheight;
-            sector.floorheight := sector.floorheight + speed;
-            if P_ChangeSector(sector, crush) then
+            LLastpos := ASector.floorheight;
+            ASector.floorheight := ASector.floorheight + ASpeed;
+            if P_ChangeSector(ASector, ACrush) then
             begin
-              if crush then
+              if ACrush then
               begin
                 result := crushed;
                 exit;
               end;
-              sector.floorheight := lastpos;
-              P_ChangeSector(sector, crush);
+              ASector.floorheight := LLastpos;
+              P_ChangeSector(ASector, ACrush);
               result := crushed;
               exit;
             end
@@ -339,17 +339,17 @@ begin
     1:
       begin
       // CEILING
-        if direction = -1 then
+        if ADirection = -1 then
         begin
         // DOWN
-          if sector.ceilingheight - speed < dest then
+          if ASector.ceilingheight - ASpeed < ADest then
           begin
-            lastpos := sector.ceilingheight;
-            sector.ceilingheight := dest;
-            if P_ChangeSector(sector, crush) then
+            LLastpos := ASector.ceilingheight;
+            ASector.ceilingheight := ADest;
+            if P_ChangeSector(ASector, ACrush) then
             begin
-              sector.ceilingheight := lastpos;
-              P_ChangeSector(sector, crush);
+              ASector.ceilingheight := LLastpos;
+              P_ChangeSector(ASector, ACrush);
             //return crushed;
             end;
             result := pastdest;
@@ -358,33 +358,33 @@ begin
           else
           begin
           // COULD GET CRUSHED
-            lastpos := sector.ceilingheight;
-            sector.ceilingheight := sector.ceilingheight - speed;
-            if P_ChangeSector(sector, crush) then
+            LLastpos := ASector.ceilingheight;
+            ASector.ceilingheight := ASector.ceilingheight - ASpeed;
+            if P_ChangeSector(ASector, ACrush) then
             begin
-              if crush then
+              if ACrush then
               begin
                 result := crushed;
                 exit;
               end;
-              sector.ceilingheight := lastpos;
-              P_ChangeSector(sector, crush);
+              ASector.ceilingheight := LLastpos;
+              P_ChangeSector(ASector, ACrush);
               result := crushed;
               exit;
             end;
           end;
         end
-        else if direction = 1 then
+        else if ADirection = 1 then
         begin
         // UP
-          if sector.ceilingheight + speed > dest then
+          if ASector.ceilingheight + ASpeed > ADest then
           begin
-            lastpos := sector.ceilingheight;
-            sector.ceilingheight := dest;
-            if P_ChangeSector(sector, crush) then
+            LLastpos := ASector.ceilingheight;
+            ASector.ceilingheight := ADest;
+            if P_ChangeSector(ASector, ACrush) then
             begin
-              sector.ceilingheight := lastpos;
-              P_ChangeSector(sector, crush);
+              ASector.ceilingheight := LLastpos;
+              P_ChangeSector(ASector, ACrush);
             //return crushed;
             end;
             result := pastdest;
@@ -393,8 +393,8 @@ begin
           else
           begin
 //            lastpos := sector.ceilingheight;
-            sector.ceilingheight := sector.ceilingheight + speed;
-            P_ChangeSector(sector, crush);
+            ASector.ceilingheight := ASector.ceilingheight + ASpeed;
+            P_ChangeSector(ASector, ACrush);
 // UNUSED
 //#if 0
 //    if (flag == true)
@@ -408,29 +408,29 @@ begin
         end;
       end;
   end;
-  P_DynamicSlope(sector); // JVAL: Slopes
+  P_DynamicSlope(ASector); // JVAL: Slopes
   result := ok;
 end;
 
 // from T_MovePlane (old_strife.txt)
-function OldStrifeMovePlane(sector: Psector_t; speed: fixed_t; dest: fixed_t;
-  crush: boolean; floorOrCeiling: integer; direction: integer): result_e;
+function OldStrifeMovePlane(ASector: Psector_t; ASpeed: fixed_t; ADest: fixed_t;
+  ACrush: boolean; AFloorOrCeiling: integer; ADirection: integer): result_e;
 var
-  lastpos: fixed_t;
-  flag: boolean;
+  LLastpos: fixed_t;
+  LFlag: boolean;
 begin
-  case floorOrCeiling of
+  case AFloorOrCeiling of
     0:
       begin
         // FLOOR
-        if direction = -1 then
+        if ADirection = -1 then
         begin
         // DOWN
-          if sector.floorheight - speed < dest then
+          if ASector.floorheight - ASpeed < ADest then
           begin
             //lastpos := sector.floorheight;
-            sector.floorheight := dest;
-            if P_ChangeSector(sector, crush) then
+            ASector.floorheight := ADest;
+            if P_ChangeSector(ASector, ACrush) then
             begin
             {  sector.floorheight := lastpos;
               P_ChangeSector(sector, crush); }
@@ -442,8 +442,8 @@ begin
           else
           begin
             //lastpos := sector.floorheight;
-            sector.floorheight := sector.floorheight - speed;
-            if P_ChangeSector(sector, crush) then
+            ASector.floorheight := ASector.floorheight - ASpeed;
+            if P_ChangeSector(ASector, ACrush) then
             begin
 {              sector.floorheight := lastpos;
               P_ChangeSector(sector, crush);
@@ -452,20 +452,20 @@ begin
             end;
           end;
         end
-        else if direction = 1 then
+        else if ADirection = 1 then
         begin
         // UP
-          if dest > sector.ceilingheight then
-            dest := sector.ceilingheight;
+          if ADest > ASector.ceilingheight then
+            ADest := ASector.ceilingheight;
 
-          if sector.floorheight + speed > dest then
+          if ASector.floorheight + ASpeed > ADest then
           begin
-            lastpos := sector.floorheight;
-            sector.floorheight := dest;
-            if P_ChangeSector(sector, crush) then
+            LLastpos := ASector.floorheight;
+            ASector.floorheight := ADest;
+            if P_ChangeSector(ASector, ACrush) then
             begin
-              sector.floorheight := lastpos;
-              P_ChangeSector(sector, crush);
+              ASector.floorheight := LLastpos;
+              P_ChangeSector(ASector, ACrush);
             end;
             result := pastdest;
             exit;
@@ -473,18 +473,18 @@ begin
           else
           begin
           // COULD GET CRUSHED
-            lastpos := sector.floorheight;
-            sector.floorheight := sector.floorheight + speed;
-            flag := P_ChangeSector(sector, crush);
-            if flag then
+            LLastpos := ASector.floorheight;
+            ASector.floorheight := ASector.floorheight + ASpeed;
+            LFlag := P_ChangeSector(ASector, ACrush);
+            if LFlag then
             begin
-              if crush then
+              if ACrush then
               begin
                 result := crushed;
                 exit;
               end;
-              sector.floorheight := lastpos;
-              P_ChangeSector(sector, crush);
+              ASector.floorheight := LLastpos;
+              P_ChangeSector(ASector, ACrush);
               result := crushed;
               exit;
             end
@@ -494,20 +494,20 @@ begin
     1:
       begin
       // CEILING
-        if direction = -1 then
+        if ADirection = -1 then
         begin
         // DOWN
-          if dest < sector.floorheight then
-            dest := sector.floorheight;
+          if ADest < ASector.floorheight then
+            ADest := ASector.floorheight;
 
-          if sector.ceilingheight - speed < dest then
+          if ASector.ceilingheight - ASpeed < ADest then
           begin
-            lastpos := sector.ceilingheight;
-            sector.ceilingheight := dest;
-            if P_ChangeSector(sector, crush) then
+            LLastpos := ASector.ceilingheight;
+            ASector.ceilingheight := ADest;
+            if P_ChangeSector(ASector, ACrush) then
             begin
-              sector.ceilingheight := lastpos;
-              P_ChangeSector(sector, crush);
+              ASector.ceilingheight := LLastpos;
+              P_ChangeSector(ASector, ACrush);
             end;
             result := pastdest;
             exit;
@@ -515,98 +515,98 @@ begin
           else
           begin
           // COULD GET CRUSHED
-            lastpos := sector.ceilingheight;
-            sector.ceilingheight := sector.ceilingheight - speed;
-            if P_ChangeSector(sector, crush) then
+            LLastpos := ASector.ceilingheight;
+            ASector.ceilingheight := ASector.ceilingheight - ASpeed;
+            if P_ChangeSector(ASector, ACrush) then
             begin
-              if crush then
+              if ACrush then
               begin
                 result := crushed;
                 exit;
               end;
-              sector.ceilingheight := lastpos;
-              P_ChangeSector(sector, crush);
+              ASector.ceilingheight := LLastpos;
+              P_ChangeSector(ASector, ACrush);
               result := crushed;
               exit;
             end;
           end;
         end
-        else if direction = 1 then
+        else if ADirection = 1 then
         begin
         // UP
-          if sector.ceilingheight + speed > dest then
+          if ASector.ceilingheight + ASpeed > ADest then
           begin
-            lastpos := sector.ceilingheight;
-            sector.ceilingheight := dest;
-            if P_ChangeSector(sector, crush) then
+            LLastpos := ASector.ceilingheight;
+            ASector.ceilingheight := ADest;
+            if P_ChangeSector(ASector, ACrush) then
             begin
-              sector.ceilingheight := lastpos;
-              P_ChangeSector(sector, crush);
+              ASector.ceilingheight := LLastpos;
+              P_ChangeSector(ASector, ACrush);
             end;
             result := pastdest;
             exit;
           end
           else
           begin
-            sector.ceilingheight := sector.ceilingheight + speed;
-            P_ChangeSector(sector, crush);
+            ASector.ceilingheight := ASector.ceilingheight + ASpeed;
+            P_ChangeSector(ASector, ACrush);
           end;
         end;
       end;
   end;
-  P_DynamicSlope(sector); // JVAL: Slopes
+  P_DynamicSlope(ASector); // JVAL: Slopes
   result := ok;
 end;
 
 // from TH_MovePlane (old_udmf.txt)
-function OldUdmfMovePlane(sector: Psector_t; speed: fixed_t; dest: fixed_t;
-  crush: boolean; floorOrCeiling: integer; dir: integer): result_e;
+function OldUdmfMovePlane(ASector: Psector_t; ASpeed: fixed_t; ADest: fixed_t;
+  ACrush: boolean; AFloorOrCeiling: integer; ADir: integer): result_e;
 var
-  lastpos: fixed_t;
+  LLastpos: fixed_t;
 begin
-  case floorOrCeiling of
+  case AFloorOrCeiling of
     0:
       begin
         // FLOOR
-        if dir = -1 then
+        if ADir = -1 then
         begin
         // DOWN
-          if sector.floorheight - speed < dest then
+          if ASector.floorheight - ASpeed < ADest then
           begin
-            lastpos := sector.floorheight;
-            sector.floorheight := dest;
-            if P_ChangeSector(sector, crush) then
+            LLastpos := ASector.floorheight;
+            ASector.floorheight := ADest;
+            if P_ChangeSector(ASector, ACrush) then
             begin
-              sector.floorheight := lastpos;
-              P_ChangeSector(sector, crush);
+              ASector.floorheight := LLastpos;
+              P_ChangeSector(ASector, ACrush);
             end;
             result := RES_PASTDEST;
             exit;
           end
           else
           begin
-            lastpos := sector.floorheight;
-            sector.floorheight := sector.floorheight - speed;
-            if P_ChangeSector(sector, crush) then
+            LLastpos := ASector.floorheight;
+            ASector.floorheight := ASector.floorheight - ASpeed;
+            if P_ChangeSector(ASector, ACrush) then
             begin
-              sector.floorheight := lastpos;
-              P_ChangeSector(sector, crush);
+              ASector.floorheight := LLastpos;
+              P_ChangeSector(ASector, ACrush);
               result := RES_CRUSHED;
               exit;
             end;
           end;
         end
-        else if dir = 1 then
+        else if ADir = 1 then
         begin
         // UP
-          if sector.floorheight + speed > dest then
+          if ASector.floorheight + ASpeed > ADest then
           begin
-            lastpos := sector.floorheight;
-            sector.floorheight := dest;
-            if P_ChangeSector(sector, crush) then
+            LLastpos := ASector.floorheight;
+            ASector.floorheight := ADest;
+            if P_ChangeSector(ASector, ACrush) then
             begin
-              sector.floorheight := lastpos;
-              P_ChangeSector(sector, crush);
+              ASector.floorheight := LLastpos;
+              P_ChangeSector(ASector, ACrush);
             //return crushed;
             end;
             result := RES_PASTDEST;
@@ -615,12 +615,12 @@ begin
           else
           begin
           // COULD GET CRUSHED
-            lastpos := sector.floorheight;
-            sector.floorheight := sector.floorheight + speed;
-            if P_ChangeSector(sector, crush) then
+            LLastpos := ASector.floorheight;
+            ASector.floorheight := ASector.floorheight + ASpeed;
+            if P_ChangeSector(ASector, ACrush) then
             begin
-              sector.floorheight := lastpos;
-              P_ChangeSector(sector, crush);
+              ASector.floorheight := LLastpos;
+              P_ChangeSector(ASector, ACrush);
               result := RES_CRUSHED;
               exit;
             end
@@ -630,17 +630,17 @@ begin
     1:
       begin
       // CEILING
-        if dir = -1 then
+        if ADir = -1 then
         begin
         // DOWN
-          if sector.ceilingheight - speed < dest then
+          if ASector.ceilingheight - ASpeed < ADest then
           begin
-            lastpos := sector.ceilingheight;
-            sector.ceilingheight := dest;
-            if P_ChangeSector(sector, crush) then
+            LLastpos := ASector.ceilingheight;
+            ASector.ceilingheight := ADest;
+            if P_ChangeSector(ASector, ACrush) then
             begin
-              sector.ceilingheight := lastpos;
-              P_ChangeSector(sector, crush);
+              ASector.ceilingheight := LLastpos;
+              P_ChangeSector(ASector, ACrush);
             end;
             result := RES_PASTDEST;
             exit;
@@ -648,28 +648,28 @@ begin
           else
           begin
           // COULD GET CRUSHED
-            lastpos := sector.ceilingheight;
-            sector.ceilingheight := sector.ceilingheight - speed;
-            if P_ChangeSector(sector, crush) then
+            LLastpos := ASector.ceilingheight;
+            ASector.ceilingheight := ASector.ceilingheight - ASpeed;
+            if P_ChangeSector(ASector, ACrush) then
             begin
-              sector.ceilingheight := lastpos;
-              P_ChangeSector(sector, crush);
+              ASector.ceilingheight := LLastpos;
+              P_ChangeSector(ASector, ACrush);
               result := RES_CRUSHED;
               exit;
             end;
           end;
         end
-        else if dir = 1 then
+        else if ADir = 1 then
         begin
         // UP
-          if sector.ceilingheight + speed > dest then
+          if ASector.ceilingheight + ASpeed > ADest then
           begin
-            lastpos := sector.ceilingheight;
-            sector.ceilingheight := dest;
-            if P_ChangeSector(sector, crush) then
+            LLastpos := ASector.ceilingheight;
+            ASector.ceilingheight := ADest;
+            if P_ChangeSector(ASector, ACrush) then
             begin
-              sector.ceilingheight := lastpos;
-              P_ChangeSector(sector, crush);
+              ASector.ceilingheight := LLastpos;
+              P_ChangeSector(ASector, ACrush);
             //return crushed;
             end;
             result := RES_PASTDEST;
@@ -677,58 +677,58 @@ begin
           end
           else
           begin
-            sector.ceilingheight := sector.ceilingheight + speed;
-            P_ChangeSector(sector, crush);
+            ASector.ceilingheight := ASector.ceilingheight + ASpeed;
+            P_ChangeSector(ASector, ACrush);
           end;
         end;
       end;
   end;
-  P_DynamicSlope(sector); // JVAL: Slopes
+  P_DynamicSlope(ASector); // JVAL: Slopes
   result := RES_OK;
 end;
 
 // TH_FloorWaggle of udmf_floor.pas: the body is the old one; what it called after the end of
 // the waggle (the specialdata of the sector, P_TagFinished, P_RemoveThinker) is the flag "removed"
-procedure OldFloorWaggle(waggle: POldWaggle);
+procedure OldFloorWaggle(AWaggle: POldWaggle);
 const
   FloatBobOffsetsMask = 63;
 begin
-  case waggle.state of
+  case AWaggle.state of
     WGLSTATE_EXPAND:
       begin
-        waggle.scale := waggle.scale + waggle.scaleDelta;
-        if waggle.scale >= waggle.targetScale then
+        AWaggle.scale := AWaggle.scale + AWaggle.scaleDelta;
+        if AWaggle.scale >= AWaggle.targetScale then
         begin
-          waggle.scale := waggle.targetScale;
-          waggle.state := WGLSTATE_STABLE;
+          AWaggle.scale := AWaggle.targetScale;
+          AWaggle.state := WGLSTATE_STABLE;
         end;
       end;
     WGLSTATE_REDUCE:
       begin
-        waggle.scale := waggle.scale - waggle.scaleDelta;
-        if waggle.scale <= 0 then
+        AWaggle.scale := AWaggle.scale - AWaggle.scaleDelta;
+        if AWaggle.scale <= 0 then
         begin // Remove
-          waggle.sector.floorheight := waggle.originalHeight;
-          P_ChangeSector(waggle.sector, true);
-          waggle.removed := true;
+          AWaggle.sector.floorheight := AWaggle.originalHeight;
+          P_ChangeSector(AWaggle.sector, true);
+          AWaggle.removed := true;
           exit;
         end;
       end;
     WGLSTATE_STABLE:
       begin
-        if waggle.ticker <> -1 then
+        if AWaggle.ticker <> -1 then
         begin
-          dec(waggle.ticker); // JVAL SOS
-          if waggle.ticker <> 0 then
-            waggle.state := WGLSTATE_REDUCE;
+          dec(AWaggle.ticker); // JVAL SOS
+          if AWaggle.ticker <> 0 then
+            AWaggle.state := WGLSTATE_REDUCE;
         end;
       end;
   end;
 
-  waggle.accumulator := waggle.accumulator + waggle.accDelta;
-  waggle.sector.floorheight := waggle.originalHeight +
-    FixedMul(OldBobOffsets[_SHR(waggle.accumulator, FRACBITS) and FloatBobOffsetsMask], waggle.scale);
-  P_ChangeSector(waggle.sector, true);
+  AWaggle.accumulator := AWaggle.accumulator + AWaggle.accDelta;
+  AWaggle.sector.floorheight := AWaggle.originalHeight +
+    FixedMul(OldBobOffsets[_SHR(AWaggle.accumulator, FRACBITS) and FloatBobOffsetsMask], AWaggle.scale);
+  P_ChangeSector(AWaggle.sector, true);
 end;
 
 end.

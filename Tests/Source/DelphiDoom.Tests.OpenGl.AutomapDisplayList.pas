@@ -240,7 +240,7 @@ end;
 procedure TTestOpenGlAutomapDisplayList.DovrebbeEssereVuotaAppenaCreata;
 begin
   Assert.AreEqual(0, FList.Count);
-  Assert.IsTrue(FList.First = nil);
+  Assert.IsTrue(not Assigned(FList.First));
 end;
 
 procedure TTestOpenGlAutomapDisplayList.DovrebbeDareIlRettangoloDelloSfondoDallOrigine;
@@ -376,7 +376,7 @@ begin
 
   FList.Clear;
   Assert.AreEqual(0, FList.Count);
-  Assert.IsTrue(FList.First = nil);
+  Assert.IsTrue(not Assigned(FList.First));
 
   FList.AddPatch(9, 8, 7);
   Assert.AreEqual(1, FList.Count);
@@ -390,7 +390,7 @@ begin
 
   FList.Release;
   Assert.AreEqual(0, FList.Count);
-  Assert.IsTrue(FList.First = nil);
+  Assert.IsTrue(not Assigned(FList.First));
 
   FList.AddLine(5, 6, 7, 8, $0000FF);
   Assert.AreEqual(1, FList.Count);

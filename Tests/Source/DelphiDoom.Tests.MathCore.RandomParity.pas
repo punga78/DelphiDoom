@@ -55,8 +55,8 @@ type
     function P_Random: integer;
     function N_Random: integer;
     function Sys_Random: integer;
-    function C_Random(var idx: integer): integer;
-    function P_RandomFromSeed(const seed: integer): integer;
+    function C_Random(var AIdx: integer): integer;
+    function P_RandomFromSeed(const ASeed: integer): integer;
     procedure M_ClearRandom;
     procedure P_SaveRandom;
     function P_RestoreRandom: boolean;
@@ -103,15 +103,15 @@ begin
   result := SYS_RANDOM_TABLE[sysrndindex];
 end;
 
-function TOldRandom.C_Random(var idx: integer): integer;
+function TOldRandom.C_Random(var AIdx: integer): integer;
 begin
-  idx := (idx + 1) and $ff;
-  result := RANDOM_TABLE[idx];
+  AIdx := (AIdx + 1) and $ff;
+  result := RANDOM_TABLE[AIdx];
 end;
 
-function TOldRandom.P_RandomFromSeed(const seed: integer): integer;
+function TOldRandom.P_RandomFromSeed(const ASeed: integer): integer;
 begin
-  result := RANDOM_TABLE[seed and $ff];
+  result := RANDOM_TABLE[ASeed and $ff];
 end;
 
 procedure TOldRandom.M_ClearRandom;

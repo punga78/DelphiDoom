@@ -45,57 +45,57 @@ const
 
 class function TYamlEmitScript.HexOf(const AText: TYamlText): TYamlText;
 var
-  I: Integer;
+  LI: Integer;
 begin
   if AText = '' then
     Exit('-');
   Result := '';
-  for I := 1 to Length(AText) do
-    Result := Result + TYamlText(LowerCase(IntToHex(Byte(AText[I]), 2)));
+  for LI := 1 to Length(AText) do
+    Result := Result + TYamlText(LowerCase(IntToHex(Byte(AText[LI]), 2)));
 end;
 
 class function TYamlEmitScript.FromHex(const AHex: TYamlText): TYamlText;
 var
-  I: Integer;
+  LI: Integer;
 begin
   Result := '';
   if AHex = '-' then
     Exit;
-  I := 1;
-  while I < Length(AHex) do
+  LI := 1;
+  while LI < Length(AHex) do
   begin
-    Result := Result + AnsiChar(StrToInt('$' + string(Copy(AHex, I, 2))));
-    Inc(I, 2);
+    Result := Result + AnsiChar(StrToInt('$' + string(Copy(AHex, LI, 2))));
+    Inc(LI, 2);
   end;
 end;
 
 class function TYamlEmitScript.ManipByName(const AName: TYamlText): TYamlManip;
 var
-  M: TYamlManip;
+  LM: TYamlManip;
 begin
-  for M := Low(TYamlManip) to High(TYamlManip) do
-    if string(AName) = ManipNames[M] then
-      Exit(M);
+  for LM := Low(TYamlManip) to High(TYamlManip) do
+    if string(AName) = ManipNames[LM] then
+      Exit(LM);
   Result := ymAuto;
 end;
 
 class function TYamlEmitScript.Words(const ALine: TYamlText): TArray<TYamlText>;
 var
-  I, LStart: Integer;
+  LI, LStart: Integer;
 begin
   Result := nil;
-  I := 1;
-  while I <= Length(ALine) do
+  LI := 1;
+  while LI <= Length(ALine) do
   begin
-    while (I <= Length(ALine)) and (ALine[I] = ' ') do
-      Inc(I);
-    LStart := I;
-    while (I <= Length(ALine)) and (ALine[I] <> ' ') do
-      Inc(I);
-    if I > LStart then
+    while (LI <= Length(ALine)) and (ALine[LI] = ' ') do
+      Inc(LI);
+    LStart := LI;
+    while (LI <= Length(ALine)) and (ALine[LI] <> ' ') do
+      Inc(LI);
+    if LI > LStart then
     begin
       SetLength(Result, Length(Result) + 1);
-      Result[High(Result)] := Copy(ALine, LStart, I - LStart);
+      Result[High(Result)] := Copy(ALine, LStart, LI - LStart);
     end;
   end;
 end;
@@ -103,7 +103,7 @@ end;
 class function TYamlEmitScript.Run(const AScript: TYamlText): TYamlText;
 var
   LEmitter: IYamlEmitter;
-  LStart, I, LNul: Integer;
+  LStart, LI, LNul: Integer;
   LLine, LOp, LArg1, LArg2: TYamlText;
   LWords: TArray<TYamlText>;
   LOk: Boolean;
@@ -238,12 +238,12 @@ begin
   Result := '';
   LEmitter := TYamlFactory.CreateEmitter;
   LStart := 1;
-  for I := 1 to Length(AScript) do
-    if AScript[I] = #10 then
+  for LI := 1 to Length(AScript) do
+    if AScript[LI] = #10 then
     begin
-      LLine := Copy(AScript, LStart, I - LStart);
+      LLine := Copy(AScript, LStart, LI - LStart);
       Execute(LLine);
-      LStart := I + 1;
+      LStart := LI + 1;
     end;
   if LStart <= Length(AScript) then
     Execute(Copy(AScript, LStart, MaxInt));
@@ -254,20 +254,20 @@ begin
   Result := Result + ' size=' + TYamlText(IntToStr(LEmitter.Size)) + #10;
   LText := LEmitter.Text;
   LNul := 0;
-  for I := 1 to Length(LText) do
-    if LText[I] = #0 then
+  for LI := 1 to Length(LText) do
+    if LText[LI] = #0 then
     begin
-      LNul := I;
+      LNul := LI;
       Break;
     end;
   if LNul > 0 then
     LText := Copy(LText, 1, LNul - 1);
   LStart := 1;
-  for I := 1 to Length(LText) do
-    if LText[I] = #10 then
+  for LI := 1 to Length(LText) do
+    if LText[LI] = #10 then
     begin
-      Result := Result + '| ' + HexOf(Copy(LText, LStart, I - LStart)) + #10;
-      LStart := I + 1;
+      Result := Result + '| ' + HexOf(Copy(LText, LStart, LI - LStart)) + #10;
+      LStart := LI + 1;
     end;
   if LStart <= Length(LText) then
     Result := Result + '| ' + HexOf(Copy(LText, LStart, MaxInt)) + #10;

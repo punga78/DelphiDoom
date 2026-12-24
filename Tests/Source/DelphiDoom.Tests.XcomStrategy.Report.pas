@@ -112,7 +112,7 @@ begin
         FRandom.SetSeed(5000 + LVariant);
         // the UFOs with no mission and no trajectory cannot be saved after a month: the scenario removes them
         for LUfo := LGame.Ufos.Count - 1 downto 0 do
-          if (LGame.Ufos[LUfo].Mission = nil) or (LGame.Ufos[LUfo].Trajectory = nil) then
+          if (not Assigned(LGame.Ufos[LUfo].Mission)) or (not Assigned(LGame.Ufos[LUfo].Trajectory)) then
             LGame.Ufos.Delete(LUfo);
         LReport :=TXcomMonthlyReport.Create(LGame, FSim.Ruleset, FRandom);
         try

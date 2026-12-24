@@ -218,7 +218,7 @@ end;
 
 procedure TFakeIdeMainView.ShowProject(const AProject: TIdeProject);
 begin
-  if AProject = nil then
+  if not Assigned(AProject) then
     Calls.Add('ShowProject nil')
   else
     Calls.Add('ShowProject ' + AProject.Game);

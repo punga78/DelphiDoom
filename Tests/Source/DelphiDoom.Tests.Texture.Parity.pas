@@ -188,7 +188,7 @@ begin
     '.MATERIAL', '.PATCH', '.FLAT', '.png', '.Bmp', '.JP', '.G', '.P', '.A', '.TX', '.XYZ', '.PNGS') do
   begin
     LDecoder := FFormats.FindDecoder(LExtension);
-    if LDecoder = nil then
+    if not Assigned(LDecoder) then
       LActual := '-'
     else
       LActual := LDecoder.Extension;

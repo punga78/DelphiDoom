@@ -20,7 +20,7 @@ type
   private
     FSlopes: IUdmfTriangleSlopes;
     function Corner(AX, AY, AFlags, AZFloor, AZCeiling: Integer): TUdmfTriangleCorner;
-    function Triangle(const A, B, C: TUdmfTriangleCorner): TUdmfTriangle;
+    function Triangle(const AA, AB, AC: TUdmfTriangleCorner): TUdmfTriangle;
   public
     [Setup]
     procedure Setup;
@@ -67,11 +67,11 @@ begin
   Result.ZCeiling := AZCeiling * FRACUNIT;
 end;
 
-function TTestUdmfTriangleSlopes.Triangle(const A, B, C: TUdmfTriangleCorner): TUdmfTriangle;
+function TTestUdmfTriangleSlopes.Triangle(const AA, AB, AC: TUdmfTriangleCorner): TUdmfTriangle;
 begin
-  Result[0] := A;
-  Result[1] := B;
-  Result[2] := C;
+  Result[0] := AA;
+  Result[1] := AB;
+  Result[2] := AC;
 end;
 
 procedure TTestUdmfTriangleSlopes.DovrebbeNonDareInclinazioniSenzaAltezzeNeiVertexi;

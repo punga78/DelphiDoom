@@ -126,33 +126,33 @@ begin
   LMissing := '';
   for LArticle in Catalog(True).AvailableArticles do
   begin
-    if TXcomUfopaediaNavigator.StateClassOf(LArticle.Kind) = nil then
+    if not Assigned(TXcomUfopaediaNavigator.StateClassOf(LArticle.Kind)) then
       LMissing := LMissing + LArticle.Id + ' (class) ';
     // the kinds of TFTD: 11 craft, 12 craft weapon, 13 vehicle, 14 item, 15 armor, 16 facility, 17 alien submarine
     case LArticle.Kind of
       11:
-        if LRules.Crafts.Find(LArticle.Id) = nil then
+        if not Assigned(LRules.Crafts.Find(LArticle.Id)) then
           LMissing := LMissing + LArticle.Id + ' ';
       12:
-        if LRules.CraftWeapons.Find(LArticle.Id) = nil then
+        if not Assigned(LRules.CraftWeapons.Find(LArticle.Id)) then
           LMissing := LMissing + LArticle.Id + ' ';
       13:
         begin
           LUnit := LRules.Units.Find(LArticle.Id);
-          if (LUnit = nil) or (LRules.Armors.Find(LUnit.Armor) = nil) or (LRules.Items.Find(LArticle.Id) = nil) then
+          if (not Assigned(LUnit)) or (not Assigned(LRules.Armors.Find(LUnit.Armor))) or (not Assigned(LRules.Items.Find(LArticle.Id))) then
             LMissing := LMissing + LArticle.Id + ' ';
         end;
       14:
-        if LRules.Items.Find(LArticle.Id) = nil then
+        if not Assigned(LRules.Items.Find(LArticle.Id)) then
           LMissing := LMissing + LArticle.Id + ' ';
       15:
-        if LRules.Armors.Find(LArticle.Id) = nil then
+        if not Assigned(LRules.Armors.Find(LArticle.Id)) then
           LMissing := LMissing + LArticle.Id + ' ';
       16:
-        if LRules.Facilities.Find(LArticle.Id) = nil then
+        if not Assigned(LRules.Facilities.Find(LArticle.Id)) then
           LMissing := LMissing + LArticle.Id + ' ';
       17:
-        if LRules.Ufos.Find(LArticle.Id) = nil then
+        if not Assigned(LRules.Ufos.Find(LArticle.Id)) then
           LMissing := LMissing + LArticle.Id + ' ';
     end;
   end;

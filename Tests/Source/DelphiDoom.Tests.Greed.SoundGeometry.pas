@@ -44,15 +44,15 @@ const
   MAXSOUNDDIST = 384;
   MSD = MAXSOUNDDIST * FRACUNIT;
 
-function OldFixedMul(const a, b: Integer): Integer;
+function OldFixedMul(const AA, AB: Integer): Integer;
 begin
-  Result := TGreedFixedMath.Mul(a, b);
+  Result := TGreedFixedMath.Mul(AA, AB);
 end;
 
 // the original FIXEDDIV: the double check of the saturation is in TGreedFixedMath.Divide, copied from it
-function OldFixedDiv(const a, b: Integer): Integer;
+function OldFixedDiv(const AA, AB: Integer): Integer;
 begin
-  Result := TGreedFixedMath.Divide(a, b);
+  Result := TGreedFixedMath.Divide(AA, AB);
 end;
 
 var
@@ -62,41 +62,41 @@ procedure InitOldTables;
 const
   g_PI = 3.14159265;
 var
-  i: Integer;
-  angle: double;
+  LI: Integer;
+  LAngle: double;
 begin
-  for i := 0 to 1023 do
+  for LI := 0 to 1023 do
   begin
-    angle := (i * g_PI * 2) / 1024;
-    GOldSin[i] := trunc(sin(angle) * FRACUNIT + 0.5);
-    GOldCos[i] := trunc(cos(angle) * FRACUNIT + 0.5);
+    LAngle := (LI * g_PI * 2) / 1024;
+    GOldSin[LI] := trunc(sin(LAngle) * FRACUNIT + 0.5);
+    GOldCos[LI] := trunc(cos(LAngle) * FRACUNIT + 0.5);
   end;
 end;
 
 // UpdateChannelParams of modplay.pas, with the player and the channel as parameters
-procedure OldParams(const px, py, pangle, cx, cy, sfxvol: Integer; out pan: Single; out vol: Single);
+procedure OldParams(const APx, APy, APangle, ACx, ACy, ASfxvol: Integer; out APan: Single; out AVol: Single);
 var
-  d, asin, acos: integer;
-  dx, dy: integer;
+  LD, LAsin, LAcos: integer;
+  LDx, LDy: integer;
 begin
-  acos := GOldCos[pangle];
-  asin := GOldSin[pangle];
-  dx := cx - px;
-  dy := cy - py;
-  d := OldFixedMul(dx, acos) + OldFixedMul(dy, asin);
-  d := OldFixedDiv(d, MSD) * $40;
-  d := d div FRACUNIT;
-  if d < -64 then
-    d := -64
-  else if d > 64 then
-    d := 64;
-  pan := d / 64;
-  dx := dx div FRACTILEUNIT;
-  dy := dy div FRACTILEUNIT;
-  d := dx * dx + dy * dy;
-  if d > MAXSOUNDDIST then
-    d := MAXSOUNDDIST;
-  vol := (MAXSOUNDDIST - d) / MAXSOUNDDIST * sfxvol / 255;
+  LAcos := GOldCos[APangle];
+  LAsin := GOldSin[APangle];
+  LDx := ACx - APx;
+  LDy := ACy - APy;
+  LD := OldFixedMul(LDx, LAcos) + OldFixedMul(LDy, LAsin);
+  LD := OldFixedDiv(LD, MSD) * $40;
+  LD := LD div FRACUNIT;
+  if LD < -64 then
+    LD := -64
+  else if LD > 64 then
+    LD := 64;
+  APan := LD / 64;
+  LDx := LDx div FRACTILEUNIT;
+  LDy := LDy div FRACTILEUNIT;
+  LD := LDx * LDx + LDy * LDy;
+  if LD > MAXSOUNDDIST then
+    LD := MAXSOUNDDIST;
+  AVol := (MAXSOUNDDIST - LD) / MAXSOUNDDIST * ASfxvol / 255;
 end;
 
 { TTestGreedSoundGeometry }

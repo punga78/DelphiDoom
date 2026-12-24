@@ -119,201 +119,201 @@ type
 var
   OFloorPic, OFloorHeight, OCeilingHeight, OMapSlopes, OMapFlags: TOldPlane;
 
-function OldFixedMul(const a, b: Integer): Integer;
+function OldFixedMul(const AA, AB: Integer): Integer;
 begin
-  Result := Integer((Int64(a) * b) shr 16);
+  Result := Integer((Int64(AA) * AB) shr 16);
 end;
 
-function OldShr(const x, n: Integer): Integer;
+function OldShr(const AX, AN: Integer): Integer;
 begin
-  Result := x shr n;
-  if (x < 0) and (n > 0) then
-    Result := Result or (-1 shl (32 - n));
+  Result := AX shr AN;
+  if (AX < 0) and (AN > 0) then
+    Result := Result or (-1 shl (32 - AN));
 end;
 
 // ActivateSlopes of utils.pas
 procedure OldActivateSlopes;
 var
-  i, j, mapspot: integer;
+  LI, LJ, LMapspot: integer;
 begin
-  for i := 0 to 63 do
-    for j := 0 to 63 do
+  for LI := 0 to 63 do
+    for LJ := 0 to 63 do
     begin
-      mapspot := i * 64 + j;
-      case OMapSlopes[mapspot] of
+      LMapspot := LI * 64 + LJ;
+      case OMapSlopes[LMapspot] of
       49:
-        OMapFlags[mapspot] := OMapFlags[mapspot] or (POLY_SLOPE shl FLS_CEILING);
+        OMapFlags[LMapspot] := OMapFlags[LMapspot] or (POLY_SLOPE shl FLS_CEILING);
       50:
-        OMapFlags[mapspot] := OMapFlags[mapspot] or (POLY_URTOLL shl FLS_CEILING);
+        OMapFlags[LMapspot] := OMapFlags[LMapspot] or (POLY_URTOLL shl FLS_CEILING);
       51:
-        OMapFlags[mapspot] := OMapFlags[mapspot] or (POLY_ULTOLR shl FLS_CEILING);
+        OMapFlags[LMapspot] := OMapFlags[LMapspot] or (POLY_ULTOLR shl FLS_CEILING);
       52:
-        OMapFlags[mapspot] := OMapFlags[mapspot] or POLY_SLOPE;
+        OMapFlags[LMapspot] := OMapFlags[LMapspot] or POLY_SLOPE;
       53:
         begin
-          OMapFlags[mapspot] := OMapFlags[mapspot] or POLY_SLOPE;
-          OMapFlags[mapspot] := OMapFlags[mapspot] or (POLY_URTOLL shl FLS_CEILING);
+          OMapFlags[LMapspot] := OMapFlags[LMapspot] or POLY_SLOPE;
+          OMapFlags[LMapspot] := OMapFlags[LMapspot] or (POLY_URTOLL shl FLS_CEILING);
         end;
       54:
         begin
-          OMapFlags[mapspot] := OMapFlags[mapspot] or POLY_SLOPE;
-          OMapFlags[mapspot] := OMapFlags[mapspot] or (POLY_ULTOLR shl FLS_CEILING);
+          OMapFlags[LMapspot] := OMapFlags[LMapspot] or POLY_SLOPE;
+          OMapFlags[LMapspot] := OMapFlags[LMapspot] or (POLY_ULTOLR shl FLS_CEILING);
         end;
       55:
         begin
-          OMapFlags[mapspot] := OMapFlags[mapspot] or POLY_URTOLL;
-          OMapFlags[mapspot] := OMapFlags[mapspot] or (POLY_SLOPE shl FLS_CEILING);
+          OMapFlags[LMapspot] := OMapFlags[LMapspot] or POLY_URTOLL;
+          OMapFlags[LMapspot] := OMapFlags[LMapspot] or (POLY_SLOPE shl FLS_CEILING);
         end;
       56:
-         OMapFlags[mapspot] := OMapFlags[mapspot] or POLY_URTOLL;
+         OMapFlags[LMapspot] := OMapFlags[LMapspot] or POLY_URTOLL;
       57:
         begin
-          OMapFlags[mapspot] := OMapFlags[mapspot] or POLY_URTOLL;
-          OMapFlags[mapspot] := OMapFlags[mapspot] or (POLY_ULTOLR shl FLS_CEILING);
+          OMapFlags[LMapspot] := OMapFlags[LMapspot] or POLY_URTOLL;
+          OMapFlags[LMapspot] := OMapFlags[LMapspot] or (POLY_ULTOLR shl FLS_CEILING);
         end;
       58:
         begin
-          OMapFlags[mapspot] := OMapFlags[mapspot] or POLY_ULTOLR;
-          OMapFlags[mapspot] := OMapFlags[mapspot] or (POLY_SLOPE shl FLS_CEILING);
+          OMapFlags[LMapspot] := OMapFlags[LMapspot] or POLY_ULTOLR;
+          OMapFlags[LMapspot] := OMapFlags[LMapspot] or (POLY_SLOPE shl FLS_CEILING);
         end;
       59:
         begin
-          OMapFlags[mapspot] := OMapFlags[mapspot] or POLY_ULTOLR;
-          OMapFlags[mapspot] := OMapFlags[mapspot] or (POLY_URTOLL shl FLS_CEILING);
+          OMapFlags[LMapspot] := OMapFlags[LMapspot] or POLY_ULTOLR;
+          OMapFlags[LMapspot] := OMapFlags[LMapspot] or (POLY_URTOLL shl FLS_CEILING);
         end;
       60:
-        OMapFlags[mapspot] := OMapFlags[mapspot] or POLY_ULTOLR;
+        OMapFlags[LMapspot] := OMapFlags[LMapspot] or POLY_ULTOLR;
       61:
         begin
-          OMapFlags[mapspot] := OMapFlags[mapspot] or POLY_SLOPE;
-          OMapFlags[mapspot] := OMapFlags[mapspot] or (POLY_SLOPE shl FLS_CEILING);
+          OMapFlags[LMapspot] := OMapFlags[LMapspot] or POLY_SLOPE;
+          OMapFlags[LMapspot] := OMapFlags[LMapspot] or (POLY_SLOPE shl FLS_CEILING);
         end;
       62:
         begin
-          OMapFlags[mapspot] := OMapFlags[mapspot] or POLY_URTOLL;
-          OMapFlags[mapspot] := OMapFlags[mapspot] or (POLY_URTOLL shl FLS_CEILING);
+          OMapFlags[LMapspot] := OMapFlags[LMapspot] or POLY_URTOLL;
+          OMapFlags[LMapspot] := OMapFlags[LMapspot] or (POLY_URTOLL shl FLS_CEILING);
         end;
       63:
         begin
-          OMapFlags[mapspot] := OMapFlags[mapspot] or POLY_ULTOLR;
-          OMapFlags[mapspot] := OMapFlags[mapspot] or (POLY_ULTOLR shl FLS_CEILING);
+          OMapFlags[LMapspot] := OMapFlags[LMapspot] or POLY_ULTOLR;
+          OMapFlags[LMapspot] := OMapFlags[LMapspot] or (POLY_ULTOLR shl FLS_CEILING);
         end;
       end;
     end;
 end;
 
-function OldGetFloorZ(const x, y: Integer): Integer;
+function OldGetFloorZ(const AX, AY: Integer): Integer;
 var
-  h1, h2, h3, h4: Integer;
-  tilex, tiley, mapspot: integer;
-  polytype: integer;
-  fx, fy: Integer;
-  top, bottom, water: Integer;
+  LH1, LH2, LH3, LH4: Integer;
+  LTilex, LTiley, LMapspot: integer;
+  LPolytype: integer;
+  LFx, LFy: Integer;
+  LTop, LBottom, LWater: Integer;
 begin
-  tilex := OldShr(x, (16 + 6));
-  tiley := OldShr(y, (16 + 6));
-  mapspot := tiley * MAPSIZE + tilex;
-  polytype := (OMapFlags[mapspot] and FL_FLOOR) shr FLS_FLOOR;
-  if (OFloorPic[mapspot] >= 57) and (OFloorPic[mapspot] <= 59) then
-    water := -(20 * FRACUNIT)
+  LTilex := OldShr(AX, (16 + 6));
+  LTiley := OldShr(AY, (16 + 6));
+  LMapspot := LTiley * MAPSIZE + LTilex;
+  LPolytype := (OMapFlags[LMapspot] and FL_FLOOR) shr FLS_FLOOR;
+  if (OFloorPic[LMapspot] >= 57) and (OFloorPic[LMapspot] <= 59) then
+    LWater := -(20 * FRACUNIT)
   else
-    water := 0;
-  if polytype = POLY_FLAT then
+    LWater := 0;
+  if LPolytype = POLY_FLAT then
   begin
-    result := (OFloorHeight[mapspot] * FRACUNIT) + water;
+    result := (OFloorHeight[LMapspot] * FRACUNIT) + LWater;
     exit;
   end;
-  h1 := OFloorHeight[mapspot] * FRACUNIT;
-  h2 := OFloorHeight[mapspot + 1] * FRACUNIT;
-  h3 := OFloorHeight[mapspot + MAPSIZE] * FRACUNIT;
-  h4 := OFloorHeight[mapspot + MAPSIZE + 1] * FRACUNIT;
-  fx := (x and (TILEUNIT - 1)) div 64;
-  fy := (y and (TILEUNIT - 1)) div 64;
-  if polytype = POLY_SLOPE then
+  LH1 := OFloorHeight[LMapspot] * FRACUNIT;
+  LH2 := OFloorHeight[LMapspot + 1] * FRACUNIT;
+  LH3 := OFloorHeight[LMapspot + MAPSIZE] * FRACUNIT;
+  LH4 := OFloorHeight[LMapspot + MAPSIZE + 1] * FRACUNIT;
+  LFx := (AX and (TILEUNIT - 1)) div 64;
+  LFy := (AY and (TILEUNIT - 1)) div 64;
+  if LPolytype = POLY_SLOPE then
   begin
-    if h1 = h2 then
-      result := h1 + OldFixedMul(h3 - h1, fy) + water
+    if LH1 = LH2 then
+      result := LH1 + OldFixedMul(LH3 - LH1, LFy) + LWater
     else
-      result := h1 + OldFixedMul(h2 - h1, fx) + water;
+      result := LH1 + OldFixedMul(LH2 - LH1, LFx) + LWater;
     exit;
   end;
-  if polytype = POLY_ULTOLR then
+  if LPolytype = POLY_ULTOLR then
   begin
-    if fx > fy then
-      h3 := h1 - (h2 - h1)
+    if LFx > LFy then
+      LH3 := LH1 - (LH2 - LH1)
     else
-      h2 := h1 + (h1 - h3);
+      LH2 := LH1 + (LH1 - LH3);
   end
   else
   begin
-    if fx < FRACUNIT - fy then
-      h4 := h2 + (h2 - h1)
+    if LFx < FRACUNIT - LFy then
+      LH4 := LH2 + (LH2 - LH1)
     else
-      h1 := h2 - (h4 - h2);
+      LH1 := LH2 - (LH4 - LH2);
   end;
-  top := h1 + OldFixedMul(h2 - h1, fx);
-  bottom := h3 + OldFixedMul(h4 - h3, fx);
-  result := top + OldFixedMul(bottom - top, fy) + water;
+  LTop := LH1 + OldFixedMul(LH2 - LH1, LFx);
+  LBottom := LH3 + OldFixedMul(LH4 - LH3, LFx);
+  result := LTop + OldFixedMul(LBottom - LTop, LFy) + LWater;
 end;
 
-function OldGetCeilingZ(const x, y: Integer): Integer;
+function OldGetCeilingZ(const AX, AY: Integer): Integer;
 var
-  h1, h2, h3, h4: Integer;
-  tilex, tiley, mapspot: integer;
-  polytype: integer;
-  fx, fy: Integer;
-  top, bottom: Integer;
+  LH1, LH2, LH3, LH4: Integer;
+  LTilex, LTiley, LMapspot: integer;
+  LPolytype: integer;
+  LFx, LFy: Integer;
+  LTop, LBottom: Integer;
 begin
-  tilex := OldShr(x, (16 + 6));
-  tiley := OldShr(y, (16 + 6));
-  mapspot := tiley * MAPSIZE + tilex;
-  polytype := (OMapFlags[mapspot] and FL_CEILING) shr FLS_CEILING;
-  if polytype = POLY_FLAT then
+  LTilex := OldShr(AX, (16 + 6));
+  LTiley := OldShr(AY, (16 + 6));
+  LMapspot := LTiley * MAPSIZE + LTilex;
+  LPolytype := (OMapFlags[LMapspot] and FL_CEILING) shr FLS_CEILING;
+  if LPolytype = POLY_FLAT then
   begin
-    result := OCeilingHeight[mapspot] * FRACUNIT;
+    result := OCeilingHeight[LMapspot] * FRACUNIT;
     exit;
   end;
-  if polytype = POLY_SLOPE then
+  if LPolytype = POLY_SLOPE then
   begin
-    h1 := OCeilingHeight[mapspot] * FRACUNIT;
-    h2 := OCeilingHeight[mapspot + 1] * FRACUNIT;
-    if h1 = h2 then
+    LH1 := OCeilingHeight[LMapspot] * FRACUNIT;
+    LH2 := OCeilingHeight[LMapspot + 1] * FRACUNIT;
+    if LH1 = LH2 then
     begin
-      h3 := OCeilingHeight[mapspot + MAPSIZE] * FRACUNIT;
-      fy := (y and (TILEUNIT - 1)) div 64;
-      result := h1 + OldFixedMul(h3 - h1, fy);
+      LH3 := OCeilingHeight[LMapspot + MAPSIZE] * FRACUNIT;
+      LFy := (AY and (TILEUNIT - 1)) div 64;
+      result := LH1 + OldFixedMul(LH3 - LH1, LFy);
       exit;
     end
     else
     begin
-      fx := (x and (TILEUNIT - 1)) div 64;
-      result := h1 + OldFixedMul(h2 - h1, fx);
+      LFx := (AX and (TILEUNIT - 1)) div 64;
+      result := LH1 + OldFixedMul(LH2 - LH1, LFx);
       exit;
     end;
   end;
-  h1 := OCeilingHeight[mapspot] * FRACUNIT;
-  h2 := OCeilingHeight[mapspot + 1] * FRACUNIT;
-  h3 := OCeilingHeight[mapspot + MAPSIZE] * FRACUNIT;
-  h4 := OCeilingHeight[mapspot + MAPSIZE + 1] * FRACUNIT;
-  fx := (x and (TILEUNIT - 1)) div 64;
-  fy := (y and (TILEUNIT - 1)) div 64;
-  if polytype = POLY_ULTOLR then
+  LH1 := OCeilingHeight[LMapspot] * FRACUNIT;
+  LH2 := OCeilingHeight[LMapspot + 1] * FRACUNIT;
+  LH3 := OCeilingHeight[LMapspot + MAPSIZE] * FRACUNIT;
+  LH4 := OCeilingHeight[LMapspot + MAPSIZE + 1] * FRACUNIT;
+  LFx := (AX and (TILEUNIT - 1)) div 64;
+  LFy := (AY and (TILEUNIT - 1)) div 64;
+  if LPolytype = POLY_ULTOLR then
   begin
-    if fx > fy then
-      h3 := h1 - (h2 - h1)
+    if LFx > LFy then
+      LH3 := LH1 - (LH2 - LH1)
     else
-      h2 := h1 + (h1 - h3);
+      LH2 := LH1 + (LH1 - LH3);
   end
   else
   begin
-    if fx < FRACUNIT - fy then
-      h4 := h2 + (h2 - h1)
+    if LFx < FRACUNIT - LFy then
+      LH4 := LH2 + (LH2 - LH1)
     else
-      h1 := h2 - (h4 - h2);
+      LH1 := LH2 - (LH4 - LH2);
   end;
-  top := h1 + OldFixedMul(h2 - h1, fx);
-  bottom := h3 + OldFixedMul(h4 - h3, fx);
-  result := top + OldFixedMul(bottom - top, fy);
+  LTop := LH1 + OldFixedMul(LH2 - LH1, LFx);
+  LBottom := LH3 + OldFixedMul(LH4 - LH3, LFx);
+  result := LTop + OldFixedMul(LBottom - LTop, LFy);
 end;
 
 function Next(var ASeed: Cardinal): Cardinal;

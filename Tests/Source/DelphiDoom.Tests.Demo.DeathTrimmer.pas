@@ -53,18 +53,18 @@ var
 // state and of compatibility_done, that stay with the caller
 procedure OldTrim;
 var
-  i: integer;
+  LI: integer;
 begin
-  i := 4;
-  while (NativeInt(@demo_p[i]) < NativeInt(demoend) - 4) and (demo_p[i] <> DEMOMARKER) do
-    inc(i, 4);
+  LI := 4;
+  while (NativeInt(@demo_p[LI]) < NativeInt(demoend) - 4) and (demo_p[LI] <> DEMOMARKER) do
+    inc(LI, 4);
   // JVAL: Leave maximum 4 seconds after player death
-  if i > 4 * TICRATE * 4 then
+  if LI > 4 * TICRATE * 4 then
   begin
-    i := 4 * TICRATE * 4;
-    demo_p[i] := DEMOMARKER;
+    LI := 4 * TICRATE * 4;
+    demo_p[LI] := DEMOMARKER;
   end;
-  FillChar(demo_p^, i, 0);
+  FillChar(demo_p^, LI, 0);
 end;
 
 { TTestDemoDeathTrimmer }

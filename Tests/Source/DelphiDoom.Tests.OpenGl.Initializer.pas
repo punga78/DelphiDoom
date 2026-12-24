@@ -117,14 +117,14 @@ var
 // globals that moved: gl_lighttable is the table of the test, gl_dynlights the cache of the test, the
 // vsync warning flag a variable of this unit and toupper(char) is UpCase.
 
-procedure OldInitExtensions(ext_list: TDStringList);
+procedure OldInitExtensions(AExt_list: TDStringList);
 begin
-  TGlDefsState.gl_texture_filter_anisotropic := ext_list.IndexOf('GL_EXT_TEXTURE_FILTER_ANISOTROPIC') > -1;
+  TGlDefsState.gl_texture_filter_anisotropic := AExt_list.IndexOf('GL_EXT_TEXTURE_FILTER_ANISOTROPIC') > -1;
   if TGlDefsState.gl_texture_filter_anisotropic then
     TConsolePrinter.Printf('enabled anisotropic texture filtering'#13#10);
   if TGlDefsState.gl_use_paletted_texture <> 0 then
   begin
-    TGlDefsState.gl_paletted_texture := ext_list.IndexOf('GL_EXT_PALETTED_TEXTURE') > -1;
+    TGlDefsState.gl_paletted_texture := AExt_list.IndexOf('GL_EXT_PALETTED_TEXTURE') > -1;
     TGlDefsState.gld_ColorTableEXT := lp3DFXFUNC(wglGetProcAddress('glColorTableEXT'));
     if not Assigned(TGlDefsState.gld_ColorTableEXT) then
       TGlDefsState.gl_paletted_texture := false
@@ -133,7 +133,7 @@ begin
   end;
   if TGlDefsState.gl_use_shared_texture_palette <> 0 then
   begin
-    TGlDefsState.gl_shared_texture_palette := ext_list.IndexOf('GL_EXT_SHARED_TEXTURE_PALETTE') > -1;
+    TGlDefsState.gl_shared_texture_palette := AExt_list.IndexOf('GL_EXT_SHARED_TEXTURE_PALETTE') > -1;
     TGlDefsState.gld_ColorTableEXT := lp3DFXFUNC(wglGetProcAddress('glColorTableEXT'));
     if not Assigned(TGlDefsState.gld_ColorTableEXT) then
       TGlDefsState.gl_shared_texture_palette := false
@@ -141,7 +141,7 @@ begin
       TConsolePrinter.Printf('using GL_EXT_shared_texture_palette'#13#10);
   end;
 
-  TGlLightmapRoutines.canuselightmaps := ext_list.IndexOf('GL_ARB_MULTITEXTURE') > -1;
+  TGlLightmapRoutines.canuselightmaps := AExt_list.IndexOf('GL_ARB_MULTITEXTURE') > -1;
   if not TGlLightmapRoutines.canuselightmaps then
   begin
     I_Warning('gld_InitExtensions(): GL_ARB_MULTITEXTURE extension not supported, lightmap will be disabled'#13#10);
@@ -149,7 +149,7 @@ begin
   end
   else
   begin
-    TGlLightmapRoutines.canuselightmaps := ext_list.IndexOf('GL_EXT_TEXTURE3D') > -1;
+    TGlLightmapRoutines.canuselightmaps := AExt_list.IndexOf('GL_EXT_TEXTURE3D') > -1;
     if not TGlLightmapRoutines.canuselightmaps then
     begin
       I_Warning('gld_InitExtensions(): GL_EXT_TEXTURE3D extension not supported, lightmap will be disabled'#13#10);
@@ -159,17 +159,17 @@ begin
   ShimEvent('gld_InitAutomap');
 end;
 
-function OldVSync(vsync: TGlVSyncMode): boolean;
+function OldVSync(AVsync: TGlVSyncMode): boolean;
 var
-  i: Integer;
+  LI: Integer;
 begin
   if WGL_EXT_swap_control then
   begin
     result := True;
-    i := wglGetSwapIntervalEXT;
-    case VSync of
-      vsmSync    : if i <> 1 then wglSwapIntervalEXT(1);
-      vsmNoSync  : if i <> 0 then wglSwapIntervalEXT(0);
+    LI := wglGetSwapIntervalEXT;
+    case AVsync of
+      vsmSync    : if LI <> 1 then wglSwapIntervalEXT(1);
+      vsmNoSync  : if LI <> 0 then wglSwapIntervalEXT(0);
     else
       System.Assert(False);
     end;
@@ -187,51 +187,51 @@ end;
 
 procedure OldInitLightTable;
 var
-  sc: TScriptScanner;
-  lump: integer;
-  i, j: integer;
+  LSc: TScriptScanner;
+  LLump: integer;
+  LI, LJ: integer;
 begin
   if GOldLightTableInitialized then
     Exit;
 
-  lump := TWadRoutines.W_CheckNumForName('GLGAMMA');
-  if lump > 0 then
+  LLump := TWadRoutines.W_CheckNumForName('GLGAMMA');
+  if LLump > 0 then
   begin
 
-    sc := TScriptScanner.Create(TWadRoutines.W_TextLumpNum(lump), TEngineScannerLog.Create);
-    for i := 0 to GAMMASIZE - 1 do
-      for j := 0 to 255 do
+    LSc := TScriptScanner.Create(TWadRoutines.W_TextLumpNum(LLump), TEngineScannerLog.Create);
+    for LI := 0 to GAMMASIZE - 1 do
+      for LJ := 0 to 255 do
       begin
-        sc.MustGetFloat;
-        GOldLightTable^[i, j] := sc.AsFloat;
+        LSc.MustGetFloat;
+        GOldLightTable^[LI, LJ] := LSc.AsFloat;
       end;
-    sc.Free;
+    LSc.Free;
   end;
 
-  for i := 0 to GAMMASIZE - 1 do
-    for j := 0 to 255 do
-      GOldLightTable^[i, j] := Sqrt(GOldLightTable^[i, j]);
+  for LI := 0 to GAMMASIZE - 1 do
+    for LJ := 0 to 255 do
+      GOldLightTable^[LI, LJ] := Sqrt(GOldLightTable^[LI, LJ]);
 
   GOldLightTableInitialized := true;
 end;
 
-procedure OldInit(width, height: integer);
+procedure OldInit(AWidth, AHeight: integer);
 var
-  params: array[0..3] of TGLfloat;
-  BlackFogColor: array[0..3] of TGLfloat;
-  ext_lst: TDStringList;
-  i, tf_id: integer;
-  extensions,
-  extensions_l: string;
+  LParams: array[0..3] of TGLfloat;
+  LBlackFogColor: array[0..3] of TGLfloat;
+  LExt_lst: TDStringList;
+  LI, LTf_id: integer;
+  LExtensions,
+  LExtensions_l: string;
 begin
-  params[0] := 0.0;
-  params[1] := 0.0;
-  params[2] := 1.0;
-  params[3] := 0.0;
-  BlackFogColor[0] := 0.0;
-  BlackFogColor[1] := 0.0;
-  BlackFogColor[2] := 0.0;
-  BlackFogColor[3] := 0.0;
+  LParams[0] := 0.0;
+  LParams[1] := 0.0;
+  LParams[2] := 1.0;
+  LParams[3] := 0.0;
+  LBlackFogColor[0] := 0.0;
+  LBlackFogColor[1] := 0.0;
+  LBlackFogColor[2] := 0.0;
+  LBlackFogColor[3] := 0.0;
 
   TConsolePrinter.Printf('GL_VENDOR: %s'#13#10 , [glGetString(GL_VENDOR)]);
   TConsolePrinter.Printf('GL_RENDERER: %s'#13#10, [glGetString(GL_RENDERER)]);
@@ -240,25 +240,25 @@ begin
   if TMainRoutines.devparm then
     TConsolePrinter.Printf('GL_EXTENSIONS:'#13#10);
 
-  extensions := StringVal(glGetString(GL_EXTENSIONS));
-  extensions_l := '';
-  for i := 1 to Length(extensions) do
+  LExtensions := StringVal(glGetString(GL_EXTENSIONS));
+  LExtensions_l := '';
+  for LI := 1 to Length(LExtensions) do
   begin
-    if extensions[i] = ' ' then
-      extensions_l := extensions_l + #13#10
+    if LExtensions[LI] = ' ' then
+      LExtensions_l := LExtensions_l + #13#10
     else
-      extensions_l := extensions_l + UpCase(extensions[i]);
+      LExtensions_l := LExtensions_l + UpCase(LExtensions[LI]);
   end;
 
-  ext_lst := TDStringList.Create;
+  LExt_lst := TDStringList.Create;
   try
-    ext_lst.Text := extensions_l;
+    LExt_lst.Text := LExtensions_l;
     if TMainRoutines.devparm then
-      for i := 0 to ext_lst.count - 1 do
-        TConsolePrinter.Printf('  %s'#13#10, [ext_lst.strings[i]]);
-    OldInitExtensions(ext_lst);
+      for LI := 0 to LExt_lst.count - 1 do
+        TConsolePrinter.Printf('  %s'#13#10, [LExt_lst.strings[LI]]);
+    OldInitExtensions(LExt_lst);
   finally
-    ext_lst.Free;
+    LExt_lst.Free;
   end;
 
   gld_InitPalettedTextures;
@@ -295,12 +295,12 @@ begin
   glDisable(GL_CULL_FACE);
   glTexEnvf(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
 
-  glTexGenfv(GL_Q, GL_EYE_PLANE, @params);
+  glTexGenfv(GL_Q, GL_EYE_PLANE, @LParams);
   glTexGenf(GL_S,GL_TEXTURE_GEN_MODE, GL_EYE_LINEAR);
   glTexGenf(GL_T,GL_TEXTURE_GEN_MODE, GL_EYE_LINEAR);
   glTexGenf(GL_Q,GL_TEXTURE_GEN_MODE, GL_EYE_LINEAR);
   glFogi(GL_FOG_MODE, GL_EXP);
-  glFogfv(GL_FOG_COLOR, @BlackFogColor);
+  glFogfv(GL_FOG_COLOR, @LBlackFogColor);
   glFogf(GL_FOG_DENSITY, TGlDefsState.fog_density / 1000.0);
   glHint(GL_FOG_HINT, GL_NICEST);
   glFogf(GL_FOG_START, 0.0);
@@ -316,16 +316,16 @@ begin
 // Texture format
   TGlDefsState.gl_tex_format := DEF_TEX_FORMAT;
   TGlDefsState.gl_tex_format_string := strupper(TGlDefsState.gl_tex_format_string);
-  tf_id := -1;
-  for i := 0 to NUM_GL_TEX_FORMATS - 1 do
-    if TGlDefsState.gl_tex_format_string = gl_tex_formats[i].desc then
+  LTf_id := -1;
+  for LI := 0 to NUM_GL_TEX_FORMATS - 1 do
+    if TGlDefsState.gl_tex_format_string = gl_tex_formats[LI].desc then
     begin
-      TGlDefsState.gl_tex_format := gl_tex_formats[i].tex_format;
-      tf_id := i;
+      TGlDefsState.gl_tex_format := gl_tex_formats[LI].tex_format;
+      LTf_id := LI;
       break;
     end;
 
-  if tf_id < 0 then
+  if LTf_id < 0 then
     TConsolePrinter.Printf('Using default texture format.'#13#10)
   else
     TConsolePrinter.Printf('Using texture format %s.'#13#10, [TGlDefsState.gl_tex_format_string]);
@@ -337,7 +337,7 @@ begin
 
   OldInitLightTable;
   ShimEvent('gld_CalculateSky 100000');
-  if GOldCache = nil then
+  if not Assigned(GOldCache) then
     I_Error('R_InitDynamicLights(): the dynamic lights are not configured (ComposeEngine was not called)');
   TConsolePrinter.Printf('SC_ParceDynamicLights: Parsing LIGHTDEF lumps.'#13#10);
   if GOldCache.Load(TRendererDynLights.gldefs_as_lightdef) then

@@ -65,7 +65,7 @@ type
     /// <summary>The integers as little endian bytes</summary>
     class function Integers(const AValues: array of Integer): TBytes; static;
     /// <summary>The bytes of A and then the bytes of B</summary>
-    class function Join(const A, B: TBytes): TBytes; static;
+    class function Join(const AA, AB: TBytes): TBytes; static;
     /// <summary>A palette of 768 bytes: color I is (I, I div 2, 1) when AGradient, else all AValue</summary>
     class function Palette(const AGradient: Boolean; const AValue: Integer): TBytes; static;
     /// <summary>The color of the palette of the patches: any function will do, the same for old and new</summary>
@@ -482,13 +482,13 @@ begin
     AppendInteger(Result, AValues[LIndex]);
 end;
 
-class function TVoxelSamples.Join(const A, B: TBytes): TBytes;
+class function TVoxelSamples.Join(const AA, AB: TBytes): TBytes;
 begin
-  SetLength(Result, Length(A) + Length(B));
-  if Length(A) > 0 then
-    Move(A[0], Result[0], Length(A));
-  if Length(B) > 0 then
-    Move(B[0], Result[Length(A)], Length(B));
+  SetLength(Result, Length(AA) + Length(AB));
+  if Length(AA) > 0 then
+    Move(AA[0], Result[0], Length(AA));
+  if Length(AB) > 0 then
+    Move(AB[0], Result[Length(AA)], Length(AB));
 end;
 
 class function TVoxelSamples.Palette(const AGradient: Boolean; const AValue: Integer): TBytes;

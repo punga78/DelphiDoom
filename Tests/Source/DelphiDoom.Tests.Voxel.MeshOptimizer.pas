@@ -128,10 +128,10 @@ var
       (LCells[(AX * ASize + AY) * ASize + AZ] <> 0);
   end;
 
-  procedure Add(const AColor: Cardinal; const X0, Y0, Z0, X1, Y1, Z1, X2, Y2, Z2, X3, Y3, Z3: Single);
+  procedure Add(const AColor: Cardinal; const AX0, AY0, AZ0, AX1, AY1, AZ1, AX2, AY2, AZ2, AX3, AY3, AZ3: Single);
   begin
-    ANew.AddQuad(AColor, X0, Y0, Z0, X1, Y1, Z1, X2, Y2, Z2, X3, Y3, Z3);
-    AOld.AddQuad(AColor, X0, Y0, Z0, X1, Y1, Z1, X2, Y2, Z2, X3, Y3, Z3);
+    ANew.AddQuad(AColor, AX0, AY0, AZ0, AX1, AY1, AZ1, AX2, AY2, AZ2, AX3, AY3, AZ3);
+    AOld.AddQuad(AColor, AX0, AY0, AZ0, AX1, AY1, AZ1, AX2, AY2, AZ2, AX3, AY3, AZ3);
   end;
 
 var

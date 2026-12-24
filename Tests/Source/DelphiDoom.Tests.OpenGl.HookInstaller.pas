@@ -110,7 +110,7 @@ end;
 procedure TTestOpenGlHookInstaller.DovrebbeSaltareUnaFunzioneMancante;
 begin
   FInstaller.Install;
-  Assert.IsTrue(FSlotC = nil);
+  Assert.IsTrue(not Assigned(FSlotC));
 end;
 
 procedure TTestOpenGlHookInstaller.DovrebbeElencareLeFunzioniMancanti;
@@ -142,7 +142,7 @@ procedure TTestOpenGlHookInstaller.DovrebbeNonRimettereUnaFunzioneMancante;
 begin
   FInstaller.Install;
   FInstaller.Uninstall;
-  Assert.IsTrue(FSlotC = nil);
+  Assert.IsTrue(not Assigned(FSlotC));
 end;
 
 procedure TTestOpenGlHookInstaller.DovrebbeSollevareUnErroreSeSiInstallaDueVolte;

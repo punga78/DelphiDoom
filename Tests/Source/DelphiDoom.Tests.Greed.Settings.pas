@@ -135,26 +135,26 @@ var
   OldStr: array[0..41] of string[255];
 
 // atoi of g_delphi.pas, as it was
-function OldAtoi(const s: string): integer;
+function OldAtoi(const AText: string): integer;
 var
-  code: integer;
-  ret2: integer;
+  LCode: integer;
+  LRet2: integer;
 begin
-  val(s, result, code);
-  if code <> 0 then
+  val(AText, result, LCode);
+  if LCode <> 0 then
   begin
-    ret2 := 0;
-    if Pos('0x', s) = 1 then
-      val('$' + Copy(s, 3, Length(s) - 2), ret2, code)
-    else if Pos('-0x', s) = 1 then
+    LRet2 := 0;
+    if Pos('0x', AText) = 1 then
+      val('$' + Copy(AText, 3, Length(AText) - 2), LRet2, LCode)
+    else if Pos('-0x', AText) = 1 then
     begin
-      val('$' + Copy(s, 4, Length(s) - 3), ret2, code);
-      ret2 := -ret2;
+      val('$' + Copy(AText, 4, Length(AText) - 3), LRet2, LCode);
+      LRet2 := -LRet2;
     end
-    else if Pos('#', s) = 1 then
-      val(Copy(s, 2, Length(s) - 1), ret2, code);
-    if code = 0 then
-      result := ret2
+    else if Pos('#', AText) = 1 then
+      val(Copy(AText, 2, Length(AText) - 1), LRet2, LCode);
+    if LCode = 0 then
+      result := LRet2
     else
       result := 0;
   end;
@@ -163,73 +163,73 @@ end;
 // M_LoadDefaults, without the command line and the flags of the game
 function OldLoad(const AText: string): Boolean;
 var
-  i, j, idx: integer;
-  s: TStringList;
-  n, v: string;
+  LI, LJ, LIdx: integer;
+  LS: TStringList;
+  LN, LV: string;
 begin
-  for i := 0 to 41 do
-    if OLD_DEFAULTS[i]._type = tInteger then
-      OldInt[i] := OLD_DEFAULTS[i].defaultivalue
-    else if OLD_DEFAULTS[i]._type = tBoolean then
-      OldBool[i] := OLD_DEFAULTS[i].defaultivalue <> 0
+  for LI := 0 to 41 do
+    if OLD_DEFAULTS[LI]._type = tInteger then
+      OldInt[LI] := OLD_DEFAULTS[LI].defaultivalue
+    else if OLD_DEFAULTS[LI]._type = tBoolean then
+      OldBool[LI] := OLD_DEFAULTS[LI].defaultivalue <> 0
     else
-      OldStr[i] := '';
-  s := TStringList.Create;
+      OldStr[LI] := '';
+  LS := TStringList.Create;
   try
-    s.Text := AText;
-    for i := 0 to s.Count - 1 do
+    LS.Text := AText;
+    for LI := 0 to LS.Count - 1 do
     begin
-      idx := -1;
-      n := s.Names[i];
-      for j := 0 to 41 do
-        if OLD_DEFAULTS[j].name = n then
+      LIdx := -1;
+      LN := LS.Names[LI];
+      for LJ := 0 to 41 do
+        if OLD_DEFAULTS[LJ].name = LN then
         begin
-          idx := j;
+          LIdx := LJ;
           Break;
         end;
-      if idx > -1 then
+      if LIdx > -1 then
       begin
-        v := s.Values[n];
-        if OLD_DEFAULTS[idx]._type = tInteger then
+        LV := LS.Values[LN];
+        if OLD_DEFAULTS[LIdx]._type = tInteger then
         begin
-          if v <> '' then
-            OldInt[idx] := OldAtoi(v)
+          if LV <> '' then
+            OldInt[LIdx] := OldAtoi(LV)
         end
-        else if OLD_DEFAULTS[idx]._type = tBoolean then
-          OldBool[idx] := (v <> '0') and (v <> '')
+        else if OLD_DEFAULTS[LIdx]._type = tBoolean then
+          OldBool[LIdx] := (LV <> '0') and (LV <> '')
         else
-          OldStr[idx] := ShortString(v);
+          OldStr[LIdx] := ShortString(LV);
       end;
     end;
-    Result := s.Count > 0;
+    Result := LS.Count > 0;
   finally
-    s.Free;
+    LS.Free;
   end;
 end;
 
 // M_SaveDefaults
 function OldSave: string;
 var
-  i: integer;
-  s: TStringList;
+  LI: integer;
+  LS: TStringList;
 begin
-  s := TStringList.Create;
+  LS := TStringList.Create;
   try
-    for i := 0 to 41 do
-      if OLD_DEFAULTS[i]._type = tInteger then
-        s.Add(OLD_DEFAULTS[i].name + '=' + IntToStr(OldInt[i]))
-      else if OLD_DEFAULTS[i]._type = tBoolean then
+    for LI := 0 to 41 do
+      if OLD_DEFAULTS[LI]._type = tInteger then
+        LS.Add(OLD_DEFAULTS[LI].name + '=' + IntToStr(OldInt[LI]))
+      else if OLD_DEFAULTS[LI]._type = tBoolean then
       begin
-        if OldBool[i] then
-          s.Add(OLD_DEFAULTS[i].name + '=1')
+        if OldBool[LI] then
+          LS.Add(OLD_DEFAULTS[LI].name + '=1')
         else
-          s.Add(OLD_DEFAULTS[i].name + '=0');
+          LS.Add(OLD_DEFAULTS[LI].name + '=0');
       end
       else
-        s.Add(OLD_DEFAULTS[i].name + '=' + string(OldStr[i]));
-    Result := s.Text;
+        LS.Add(OLD_DEFAULTS[LI].name + '=' + string(OldStr[LI]));
+    Result := LS.Text;
   finally
-    s.Free;
+    LS.Free;
   end;
 end;
 

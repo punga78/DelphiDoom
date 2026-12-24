@@ -119,173 +119,173 @@ type
     spritename: string;
     firstspritelump: Integer;
     result_frames: TArray<TArray<TOldFrame>>;
-    procedure I_DevWarning(const S: string);
-    procedure I_Warning(const S: string);
-    procedure I_DevError(const S: string);
-    procedure R_InstallSpriteLump(lump: Integer; frame: LongWord; rotation: LongWord;
-      flipped: Boolean);
-    procedure R_InitSpriteDefs(const namelist: TArray<Integer>);
+    procedure I_DevWarning(const AText: string);
+    procedure I_Warning(const AText: string);
+    procedure I_DevError(const AText: string);
+    procedure R_InstallSpriteLump(ALump: Integer; AFrame: LongWord; ARotation: LongWord;
+      AFlipped: Boolean);
+    procedure R_InitSpriteDefs(const ANamelist: TArray<Integer>);
   end;
 
-procedure TOldSpriteDefs.I_DevWarning(const S: string);
+procedure TOldSpriteDefs.I_DevWarning(const AText: string);
 begin
-  Messages.Add('dev:' + S);
+  Messages.Add('dev:' + AText);
 end;
 
-procedure TOldSpriteDefs.I_Warning(const S: string);
+procedure TOldSpriteDefs.I_Warning(const AText: string);
 begin
-  Messages.Add('warn:' + S);
+  Messages.Add('warn:' + AText);
 end;
 
-procedure TOldSpriteDefs.I_DevError(const S: string);
+procedure TOldSpriteDefs.I_DevError(const AText: string);
 begin
   if Source.Developer then
-    I_Warning(S)
+    I_Warning(AText)
   else
-    raise EOldFatal.CreateFmt(SSpecifyDevParm, [S]);
+    raise EOldFatal.CreateFmt(SSpecifyDevParm, [AText]);
 end;
 
-procedure TOldSpriteDefs.R_InstallSpriteLump(lump: Integer; frame: LongWord;
-  rotation: LongWord; flipped: Boolean);
+procedure TOldSpriteDefs.R_InstallSpriteLump(ALump: Integer; AFrame: LongWord;
+  ARotation: LongWord; AFlipped: Boolean);
 var
-  r: Integer;
+  LR: Integer;
 begin
-  if (frame >= MAXFRAMES) or (rotation > 32) then
+  if (AFrame >= MAXFRAMES) or (ARotation > 32) then
   begin
     I_DevError(Format('R_InstallSpriteLump(): Bad frame characters in lump %d (frame = %d, rotation = %d)'#13#10,
-      [lump, Integer(frame), Integer(rotation)]));
+      [ALump, Integer(AFrame), Integer(ARotation)]));
     // the old code went on out of the table: the comparison is only for valid lumps
     raise EOldFatal.Create(SUnreachable);
   end;
 
-  if Integer(frame) > maxframe then
-    maxframe := frame;
+  if Integer(AFrame) > maxframe then
+    maxframe := AFrame;
 
-  if rotation = 0 then
+  if ARotation = 0 then
   begin
-    if sprtemp[frame].rotate = 0 then
+    if sprtemp[AFrame].rotate = 0 then
       I_DevWarning(Format('R_InitSprites(): Sprite %s frame %s has multip rot=0 lump'#13#10,
-        [spritename, Chr(Ord('A') + frame)]));
+        [spritename, Chr(Ord('A') + AFrame)]));
 
-    if sprtemp[frame].rotate in [1..3] then
+    if sprtemp[AFrame].rotate in [1..3] then
       I_DevWarning(Format('R_InitSprites(): Sprite %s frame %s has rotations and a rot=0 lump'#13#10,
-        [spritename, Chr(Ord('A') + frame)]));
+        [spritename, Chr(Ord('A') + AFrame)]));
 
-    sprtemp[frame].rotate := 0;
-    for r := 0 to 7 do
+    sprtemp[AFrame].rotate := 0;
+    for LR := 0 to 7 do
     begin
-      sprtemp[frame].lump[r] := lump - firstspritelump;
-      sprtemp[frame].flip[r] := flipped;
+      sprtemp[AFrame].lump[LR] := ALump - firstspritelump;
+      sprtemp[AFrame].flip[LR] := AFlipped;
     end;
     Exit;
   end;
 
-  if sprtemp[frame].rotate = 0 then
+  if sprtemp[AFrame].rotate = 0 then
     I_DevWarning(Format('R_InitSprites(): Sprite %s frame %s has rotations and a rot=0 lump'#13#10,
-      [spritename, Chr(Ord('A') + frame)]));
+      [spritename, Chr(Ord('A') + AFrame)]));
 
-  if rotation in [1..8] then
-    if sprtemp[frame].rotate = -1 then
-      if sprtemp[frame].rotate < 1 then
-        sprtemp[frame].rotate := 1;
+  if ARotation in [1..8] then
+    if sprtemp[AFrame].rotate = -1 then
+      if sprtemp[AFrame].rotate < 1 then
+        sprtemp[AFrame].rotate := 1;
 
-  if rotation in [9..16] then
-    if (sprtemp[frame].rotate = -1) or (sprtemp[frame].rotate = 1) then
-      if sprtemp[frame].rotate < 2 then
-        sprtemp[frame].rotate := 2;
+  if ARotation in [9..16] then
+    if (sprtemp[AFrame].rotate = -1) or (sprtemp[AFrame].rotate = 1) then
+      if sprtemp[AFrame].rotate < 2 then
+        sprtemp[AFrame].rotate := 2;
 
-  if rotation in [17..32] then
-    if (sprtemp[frame].rotate = -1) or (sprtemp[frame].rotate = 1) or (sprtemp[frame].rotate = 2) then
-      sprtemp[frame].rotate := 3;
+  if ARotation in [17..32] then
+    if (sprtemp[AFrame].rotate = -1) or (sprtemp[AFrame].rotate = 1) or (sprtemp[AFrame].rotate = 2) then
+      sprtemp[AFrame].rotate := 3;
 
-  Dec(rotation);
-  if sprtemp[frame].lump[rotation] <> -1 then
+  Dec(ARotation);
+  if sprtemp[AFrame].lump[ARotation] <> -1 then
   begin
-    if rotation > 9 then
+    if ARotation > 9 then
       I_DevWarning(Format('R_InitSprites(): Sprite %s : %s : %s has two lumps mapped to it'#13#10,
-        [spritename, Chr(Ord('A') + frame), Chr(Ord('A') + rotation - 10)]))
+        [spritename, Chr(Ord('A') + AFrame), Chr(Ord('A') + ARotation - 10)]))
     else
       I_DevWarning(Format('R_InitSprites(): Sprite %s : %s : %s has two lumps mapped to it'#13#10,
-        [spritename, Chr(Ord('A') + frame), Chr(Ord('1') + rotation)]));
+        [spritename, Chr(Ord('A') + AFrame), Chr(Ord('1') + ARotation)]));
   end;
 
-  sprtemp[frame].lump[rotation] := lump - firstspritelump;
-  sprtemp[frame].flip[rotation] := flipped;
+  sprtemp[AFrame].lump[ARotation] := ALump - firstspritelump;
+  sprtemp[AFrame].flip[ARotation] := AFlipped;
 end;
 
-procedure TOldSpriteDefs.R_InitSpriteDefs(const namelist: TArray<Integer>);
+procedure TOldSpriteDefs.R_InitSpriteDefs(const ANamelist: TArray<Integer>);
 
   procedure sprtempreset;
   var
-    i: Integer;
-    j: Integer;
+    LI: Integer;
+    LJ: Integer;
   begin
-    for i := 0 to MAXFRAMES - 1 do
+    for LI := 0 to MAXFRAMES - 1 do
     begin
-      sprtemp[i].rotate := -1;
-      for j := 0 to 31 do
+      sprtemp[LI].rotate := -1;
+      for LJ := 0 to 31 do
       begin
-        sprtemp[i].lump[j] := -1;
-        sprtemp[i].flip[j] := False;
+        sprtemp[LI].lump[LJ] := -1;
+        sprtemp[LI].flip[LJ] := False;
       end;
     end;
   end;
 
-  function rotationfromchar(const ch: AnsiChar): Integer;
+  function rotationfromchar(const ACh: AnsiChar): Integer;
   begin
-    if ch in ['0'..'9'] then
+    if ACh in ['0'..'9'] then
     begin
-      Result := Ord(ch) - Ord('0');
+      Result := Ord(ACh) - Ord('0');
       Exit;
     end;
-    if ch in ['A'..'W'] then
+    if ACh in ['A'..'W'] then
     begin
-      Result := Ord(ch) - Ord('A') + 10;
+      Result := Ord(ACh) - Ord('A') + 10;
       Exit;
     end;
     Result := 33;
   end;
 
 var
-  i: Integer;
-  l: Integer;
-  intname: Integer;
-  lname: TRendererLumpName;
-  frame: Integer;
-  rotation: Integer;
-  start: Integer;
-  finish: Integer;
-  patched: Integer;
+  LSprite: Integer;
+  LL: Integer;
+  LIntname: Integer;
+  LLname: TRendererLumpName;
+  LFrame: Integer;
+  LRotation: Integer;
+  LStart: Integer;
+  LFinish: Integer;
+  LPatched: Integer;
 begin
-  SetLength(result_frames, Length(namelist));
+  SetLength(result_frames, Length(ANamelist));
   firstspritelump := Source.FirstLump;
-  start := Source.FirstLump - 1;
-  finish := Source.LastLump + 1;
+  LStart := Source.FirstLump - 1;
+  LFinish := Source.LastLump + 1;
 
-  for i := 0 to High(namelist) do
+  for LSprite := 0 to High(ANamelist) do
   begin
-    spritename := Chr(namelist[i] and $FF) + Chr((namelist[i] shr 8) and $FF) +
-      Chr((namelist[i] shr 16) and $FF) + Chr((namelist[i] shr 24) and $FF);
+    spritename := Chr(ANamelist[LSprite] and $FF) + Chr((ANamelist[LSprite] shr 8) and $FF) +
+      Chr((ANamelist[LSprite] shr 16) and $FF) + Chr((ANamelist[LSprite] shr 24) and $FF);
     sprtempreset;
     maxframe := -1;
-    intname := namelist[i];
+    LIntname := ANamelist[LSprite];
 
-    for l := start + 1 to finish - 1 do
+    for LL := LStart + 1 to LFinish - 1 do
     begin
-      if Source.Present[l - firstspritelump] then
+      if Source.Present[LL - firstspritelump] then
       begin
-        lname := Source.Names[l - firstspritelump];
-        if PInteger(@lname[0])^ = intname then
+        LLname := Source.Names[LL - firstspritelump];
+        if PInteger(@LLname[0])^ = LIntname then
         begin
-          frame := Ord(lname[4]) - Ord('A');
-          rotation := rotationfromchar(lname[5]);
-          patched := Source.PatchedLump(l);
-          R_InstallSpriteLump(patched, frame, rotation, False);
-          if lname[6] <> #0 then
+          LFrame := Ord(LLname[4]) - Ord('A');
+          LRotation := rotationfromchar(LLname[5]);
+          LPatched := Source.PatchedLump(LL);
+          R_InstallSpriteLump(LPatched, LFrame, LRotation, False);
+          if LLname[6] <> #0 then
           begin
-            frame := Ord(lname[6]) - Ord('A');
-            rotation := rotationfromchar(lname[7]);
-            R_InstallSpriteLump(l, frame, rotation, True);
+            LFrame := Ord(LLname[6]) - Ord('A');
+            LRotation := rotationfromchar(LLname[7]);
+            R_InstallSpriteLump(LL, LFrame, LRotation, True);
           end;
         end;
       end;
@@ -296,32 +296,32 @@ begin
 
     Inc(maxframe);
 
-    for frame := 0 to maxframe - 1 do
+    for LFrame := 0 to maxframe - 1 do
     begin
-      case sprtemp[frame].rotate of
+      case sprtemp[LFrame].rotate of
         -1:
           I_Warning(Format('R_InitSprites(): No patches found for %s frame %s'#13#10,
-            [spritename, Chr(frame + Ord('A'))]));
+            [spritename, Chr(LFrame + Ord('A'))]));
         0:
           ;
         1:
-          for rotation := 0 to 7 do
-            if sprtemp[frame].lump[rotation] = -1 then
-              raise EOldFatal.CreateFmt(SMissingRotations, [spritename, Chr(frame + Ord('A'))]);
+          for LRotation := 0 to 7 do
+            if sprtemp[LFrame].lump[LRotation] = -1 then
+              raise EOldFatal.CreateFmt(SMissingRotations, [spritename, Chr(LFrame + Ord('A'))]);
         2:
-          for rotation := 0 to 15 do
-            if sprtemp[frame].lump[rotation] = -1 then
-              raise EOldFatal.CreateFmt(SMissingRotations, [spritename, Chr(frame + Ord('A'))]);
+          for LRotation := 0 to 15 do
+            if sprtemp[LFrame].lump[LRotation] = -1 then
+              raise EOldFatal.CreateFmt(SMissingRotations, [spritename, Chr(LFrame + Ord('A'))]);
         3:
-          for rotation := 0 to 31 do
-            if sprtemp[frame].lump[rotation] = -1 then
-              raise EOldFatal.CreateFmt(SMissingRotations, [spritename, Chr(frame + Ord('A'))]);
+          for LRotation := 0 to 31 do
+            if sprtemp[LFrame].lump[LRotation] = -1 then
+              raise EOldFatal.CreateFmt(SMissingRotations, [spritename, Chr(LFrame + Ord('A'))]);
       end;
     end;
 
-    SetLength(result_frames[i], maxframe);
-    for frame := 0 to maxframe - 1 do
-      result_frames[i][frame] := sprtemp[frame];
+    SetLength(result_frames[LSprite], maxframe);
+    for LFrame := 0 to maxframe - 1 do
+      result_frames[LSprite][LFrame] := sprtemp[LFrame];
   end;
 end;
 

@@ -23,11 +23,11 @@ type
   /// </summary>
   TOldMusicNames = class(TObject)
   private
-    class procedure SetTextStr(AList: TStringList; const Value: string); static;
-    class function toupper(ch: Char): Char; static;
+    class procedure SetTextStr(AList: TStringList; const AValue: string); static;
+    class function toupper(ACh: Char): Char; static;
   public
-    class function S_GetListFromAlias(const s: string): TStringList; static;
-    class function FileNames(const mapname, name, alias: string;
+    class function S_GetListFromAlias(const AText: string): TStringList; static;
+    class function FileNames(const AMapname, AName, AAlias: string;
       AHereticOrHexen: Boolean): TArray<string>; static;
   end;
 
@@ -35,89 +35,89 @@ implementation
 
 { TOldMusicNames }
 
-class function TOldMusicNames.toupper(ch: Char): Char;
+class function TOldMusicNames.toupper(ACh: Char): Char;
 begin
-  if (ch >= 'a') and (ch <= 'z') then
-    result := Char(Ord(ch) - 32)
+  if (ACh >= 'a') and (ACh <= 'z') then
+    result := Char(Ord(ACh) - 32)
   else
-    result := ch;
+    result := ACh;
 end;
 
-class procedure TOldMusicNames.SetTextStr(AList: TStringList; const Value: string);
+class procedure TOldMusicNames.SetTextStr(AList: TStringList; const AValue: string);
 var
-  P, Start: PChar;
-  S: string;
+  LP, LStart: PChar;
+  LS: string;
 begin
   AList.Clear;
-  P := Pointer(Value);
-  if P <> nil then
-    while P^ <> #0 do
+  LP := Pointer(AValue);
+  if Assigned(LP) then
+    while LP^ <> #0 do
     begin
-      Start := P;
-      while not (CharInSet(P^, [#0, #10, #13])) do inc(P);
-      SetString(S, Start, P - Start);
-      AList.Add(S);
-      if P^ = #13 then inc(P);
-      if P^ = #10 then inc(P);
+      LStart := LP;
+      while not (CharInSet(LP^, [#0, #10, #13])) do inc(LP);
+      SetString(LS, LStart, LP - LStart);
+      AList.Add(LS);
+      if LP^ = #13 then inc(LP);
+      if LP^ = #10 then inc(LP);
     end;
 end;
 
-class function TOldMusicNames.S_GetListFromAlias(const s: string): TStringList;
+class function TOldMusicNames.S_GetListFromAlias(const AText: string): TStringList;
 var
-  stmp: string;
-  i: integer;
+  LStmp: string;
+  LI: integer;
 begin
   result := TStringList.Create;
-  if s <> '' then
+  if AText <> '' then
   begin
-    stmp := '';
-    for i := 1 to Length(s) do
-      if CharInSet(s[i], [' ', ',']) then
-        stmp := stmp + #13#10
+    LStmp := '';
+    for LI := 1 to Length(AText) do
+      if CharInSet(AText[LI], [' ', ',']) then
+        LStmp := LStmp + #13#10
       else
-        stmp := stmp + toupper(s[i]);
-    SetTextStr(result, stmp);
-    for i := result.count - 1 downto 0 do
-      if result.strings[i] = '' then
-        result.Delete(i);
+        LStmp := LStmp + toupper(AText[LI]);
+    SetTextStr(result, LStmp);
+    for LI := result.count - 1 downto 0 do
+      if result.strings[LI] = '' then
+        result.Delete(LI);
   end;
 end;
 
-class function TOldMusicNames.FileNames(const mapname, name, alias: string;
+class function TOldMusicNames.FileNames(const AMapname, AName, AAlias: string;
   AHereticOrHexen: Boolean): TArray<string>;
 var
-  i: integer;
-  aliases, externalmusicfilenames: TStringList;
+  LI: integer;
+  LAliases, LExternalmusicfilenames: TStringList;
 begin
-  externalmusicfilenames := TStringList.Create;
+  LExternalmusicfilenames := TStringList.Create;
   try
-    if mapname <> '' then
+    if AMapname <> '' then
     begin
-      externalmusicfilenames.Add(mapname + '.mp3');
+      LExternalmusicfilenames.Add(AMapname + '.mp3');
       if AHereticOrHexen then
-        externalmusicfilenames.Add('MUS_' + mapname + '.mp3')
+        LExternalmusicfilenames.Add('MUS_' + AMapname + '.mp3')
       else
-        externalmusicfilenames.Add('d_' + mapname + '.mp3');
+        LExternalmusicfilenames.Add('d_' + AMapname + '.mp3');
     end;
-    externalmusicfilenames.Add(name + '.mp3');
+    LExternalmusicfilenames.Add(AName + '.mp3');
     if AHereticOrHexen then
-      externalmusicfilenames.Add('MUS_' + name + '.mp3')
+      LExternalmusicfilenames.Add('MUS_' + AName + '.mp3')
     else
     begin
-      externalmusicfilenames.Add('d_' + name + '.mp3');
+      LExternalmusicfilenames.Add('d_' + AName + '.mp3');
 
     // JVAL: Add aliases in check list
-      aliases := S_GetListFromAlias(alias);
-      for i := 0 to aliases.Count - 1 do
+      LAliases := S_GetListFromAlias(AAlias);
+      for LI := 0 to LAliases.Count - 1 do
       begin
-        externalmusicfilenames.Add(aliases.strings[i] + '.mp3');
-        externalmusicfilenames.Add('d_' + aliases.strings[i] + '.mp3');
+        LExternalmusicfilenames.Add(LAliases.strings[LI] + '.mp3');
+        LExternalmusicfilenames.Add('d_' + LAliases.strings[LI] + '.mp3');
       end;
-      aliases.Free;
+      LAliases.Free;
     end;
-    Result := externalmusicfilenames.ToStringArray;
+    Result := LExternalmusicfilenames.ToStringArray;
   finally
-    externalmusicfilenames.Free;
+    LExternalmusicfilenames.Free;
   end;
 end;
 

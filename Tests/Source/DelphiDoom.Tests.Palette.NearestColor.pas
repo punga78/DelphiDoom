@@ -43,78 +43,78 @@ implementation
 
 // The text of V_FindAproxColorIndex and V_FindAproxColorIndexExcluding of v_video.pas before issue #241, as it was
 
-function OldFindAproxColorIndex(const pal: PLongWordArray; const c: LongWord;
-  const start: integer = 0; const finish: integer = 255): integer;
+function OldFindAproxColorIndex(const APal: PLongWordArray; const AC: LongWord;
+  const AStart: integer = 0; const AFinish: integer = 255): integer;
 var
-  r, g, b: integer;
-  rc, gc, bc: integer;
-  dr, dg, db: integer;
-  i: integer;
-  cc: LongWord;
-  dist: LongWord;
-  mindist: LongWord;
+  LR, LG, LB: integer;
+  LRc, LGc, LBc: integer;
+  LDr, LDg, LDb: integer;
+  LI: integer;
+  LCc: LongWord;
+  LDist: LongWord;
+  LMindist: LongWord;
 begin
-  r := c and $FF;
-  g := (c shr 8) and $FF;
-  b := (c shr 16) and $FF;
-  result := start;
-  mindist := LongWord($ffffffff);
-  for i := start to finish do
+  LR := AC and $FF;
+  LG := (AC shr 8) and $FF;
+  LB := (AC shr 16) and $FF;
+  result := AStart;
+  LMindist := LongWord($ffffffff);
+  for LI := AStart to AFinish do
   begin
-    cc := pal[i];
-    rc := cc and $FF;
-    gc := (cc shr 8) and $FF;
-    bc := (cc shr 16) and $FF;
-    dr := r - rc;
-    dg := g - gc;
-    db := b - bc;
-    dist := dr * dr + dg * dg + db * db;
-    if dist < mindist then
+    LCc := APal[LI];
+    LRc := LCc and $FF;
+    LGc := (LCc shr 8) and $FF;
+    LBc := (LCc shr 16) and $FF;
+    LDr := LR - LRc;
+    LDg := LG - LGc;
+    LDb := LB - LBc;
+    LDist := LDr * LDr + LDg * LDg + LDb * LDb;
+    if LDist < LMindist then
     begin
-      result := i;
-      if dist = 0 then
+      result := LI;
+      if LDist = 0 then
         exit
       else
-        mindist := dist;
+        LMindist := LDist;
     end;
   end;
 end;
 
-function OldFindAproxColorIndexExcluding(const pal: PLongWordArray; const c: LongWord;
-  const start: integer = 0; const finish: integer = 255; const exclude: integer = -1): integer;
+function OldFindAproxColorIndexExcluding(const APal: PLongWordArray; const AC: LongWord;
+  const AStart: integer = 0; const AFinish: integer = 255; const AExclude: integer = -1): integer;
 var
-  r, g, b: integer;
-  rc, gc, bc: integer;
-  dr, dg, db: integer;
-  i: integer;
-  cc: LongWord;
-  dist: LongWord;
-  mindist: LongWord;
+  LR, LG, LB: integer;
+  LRc, LGc, LBc: integer;
+  LDr, LDg, LDb: integer;
+  LI: integer;
+  LCc: LongWord;
+  LDist: LongWord;
+  LMindist: LongWord;
 begin
-  r := c and $FF;
-  g := (c shr 8) and $FF;
-  b := (c shr 16) and $FF;
-  result := start;
-  mindist := LongWord($ffffffff);
-  for i := start to finish do
+  LR := AC and $FF;
+  LG := (AC shr 8) and $FF;
+  LB := (AC shr 16) and $FF;
+  result := AStart;
+  LMindist := LongWord($ffffffff);
+  for LI := AStart to AFinish do
   begin
-    if i = exclude then
+    if LI = AExclude then
       continue;
-    cc := pal[i];
-    rc := cc and $FF;
-    gc := (cc shr 8) and $FF;
-    bc := (cc shr 16) and $FF;
-    dr := r - rc;
-    dg := g - gc;
-    db := b - bc;
-    dist := dr * dr + dg * dg + db * db;
-    if dist < mindist then
+    LCc := APal[LI];
+    LRc := LCc and $FF;
+    LGc := (LCc shr 8) and $FF;
+    LBc := (LCc shr 16) and $FF;
+    LDr := LR - LRc;
+    LDg := LG - LGc;
+    LDb := LB - LBc;
+    LDist := LDr * LDr + LDg * LDg + LDb * LDb;
+    if LDist < LMindist then
     begin
-      result := i;
-      if dist = 0 then
+      result := LI;
+      if LDist = 0 then
         exit
       else
-        mindist := dist;
+        LMindist := LDist;
     end;
   end;
 end;

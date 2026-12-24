@@ -630,7 +630,7 @@ begin
   FSink.PlayTrack(LRef, -1);
   FSink.StopTrack;
   Assert.AreEqual(1, LTrack.Stopped);
-  Assert.IsTrue(FSink.CurrentTrack = nil);
+  Assert.IsTrue(not Assigned(FSink.CurrentTrack));
   // stopping with no track is harmless
   FSink.StopTrack;
   Assert.AreEqual(1, LTrack.Stopped);

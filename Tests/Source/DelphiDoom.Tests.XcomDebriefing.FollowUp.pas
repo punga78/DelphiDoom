@@ -223,6 +223,7 @@ begin
     LFollowUp.Free;
   end;
   Result := '';
+  // stile-ok: S14 Assigned non accetta il valore di una funzione o di una property
   while (FWorld.Game.TopState <> nil) and (FWorld.Game.TopState <> LBottom) do
   begin
     if Result <> '' then

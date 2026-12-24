@@ -158,48 +158,48 @@ end;
 procedure TTestThinkersPlayerRespawn.OldDeathMatch(const AWorld: TRespawnWorld;
   const APlayer: Integer; const AStrife: Boolean);
 var
-  i, j: Integer;
-  selections: Integer;
-  extra: string;
+  LI, LJ: Integer;
+  LSelections: Integer;
+  LExtra: string;
 begin
   // G_DeathMatchSpawnPlayer of g_game, copied (the globals are the world)
-  selections := AWorld.DeathMatchCount;
-  if selections < 4 then
+  LSelections := AWorld.DeathMatchCount;
+  if LSelections < 4 then
   begin
-    AWorld.Add('few' + IntToStr(selections));
+    AWorld.Add('few' + IntToStr(LSelections));
     Exit;
   end;
 
-  for j := 0 to 19 do
+  for LJ := 0 to 19 do
   begin
-    i := AWorld.Rand mod selections;
-    if AWorld.Check(APlayer, pskDeathMatchStart, i) then
+    LI := AWorld.Rand mod LSelections;
+    if AWorld.Check(APlayer, pskDeathMatchStart, LI) then
     begin
-      AWorld.Add('type1i' + IntToStr(i) + '=' + IntToStr(APlayer + 1));
-      AWorld.Add('spawn1i' + IntToStr(i) + 'udeath' + IntToStr(i));
+      AWorld.Add('type1i' + IntToStr(LI) + '=' + IntToStr(APlayer + 1));
+      AWorld.Add('spawn1i' + IntToStr(LI) + 'udeath' + IntToStr(LI));
       Exit;
     end;
   end;
 
   if AStrife then
-    extra := 'uplayer'
+    LExtra := 'uplayer'
   else
-    extra := 'udeath';
-  AWorld.Add('spawn0i' + IntToStr(APlayer) + extra + IntToStr(APlayer));
+    LExtra := 'udeath';
+  AWorld.Add('spawn0i' + IntToStr(APlayer) + LExtra + IntToStr(APlayer));
 end;
 
 procedure TTestThinkersPlayerRespawn.OldReborn(const AWorld: TRespawnWorld;
   const APlayer: Integer; const ANetGame: Boolean; const ADeathMatch: Integer;
   const AStrife: Boolean);
 var
-  i: Integer;
-  extra: string;
+  LI: Integer;
+  LExtra: string;
 begin
   // G_DoReborn of g_game, copied
   if AStrife then
-    extra := 'uplayer'
+    LExtra := 'uplayer'
   else
-    extra := 'udeath';
+    LExtra := 'udeath';
 
   if not ANetGame then
     AWorld.Add('reload')
@@ -215,21 +215,21 @@ begin
 
     if AWorld.Check(APlayer, pskPlayerStart, APlayer) then
     begin
-      AWorld.Add('spawn0i' + IntToStr(APlayer) + extra + IntToStr(APlayer));
+      AWorld.Add('spawn0i' + IntToStr(APlayer) + LExtra + IntToStr(APlayer));
       Exit;
     end;
 
-    for i := 0 to 3 do
+    for LI := 0 to 3 do
     begin
-      if AWorld.Check(APlayer, pskPlayerStart, i) then
+      if AWorld.Check(APlayer, pskPlayerStart, LI) then
       begin
-        AWorld.Add('type0i' + IntToStr(i) + '=' + IntToStr(APlayer + 1));
-        AWorld.Add('spawn0i' + IntToStr(i) + extra + IntToStr(i));
-        AWorld.Add('type0i' + IntToStr(i) + '=' + IntToStr(i + 1));
+        AWorld.Add('type0i' + IntToStr(LI) + '=' + IntToStr(APlayer + 1));
+        AWorld.Add('spawn0i' + IntToStr(LI) + LExtra + IntToStr(LI));
+        AWorld.Add('type0i' + IntToStr(LI) + '=' + IntToStr(LI + 1));
         Exit;
       end;
     end;
-    AWorld.Add('spawn0i' + IntToStr(APlayer) + extra + IntToStr(APlayer));
+    AWorld.Add('spawn0i' + IntToStr(APlayer) + LExtra + IntToStr(APlayer));
   end;
 end;
 

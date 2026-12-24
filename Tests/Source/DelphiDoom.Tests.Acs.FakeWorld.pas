@@ -310,7 +310,7 @@ end;
 
 function TFakeWorld.Describe(APointer: Pointer): string;
 begin
-  if APointer = nil then
+  if not Assigned(APointer) then
     Exit('nil');
   if LineIndexOf(APointer) >= 0 then
     Exit('line ' + IntToStr(LineIndexOf(APointer)));

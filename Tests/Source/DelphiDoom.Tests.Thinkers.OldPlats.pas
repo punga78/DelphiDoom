@@ -39,29 +39,29 @@ type
   end;
 
 /// <summary>T_PlatRaise of Doom</summary>
-procedure OldDoomPlatRaise(AWorld: TFakePlatWorld; var plat: TOldPlat);
+procedure OldDoomPlatRaise(AWorld: TFakePlatWorld; var APlat: TOldPlat);
 /// <summary>T_PlatRaise of Heretic</summary>
-procedure OldHereticPlatRaise(AWorld: TFakePlatWorld; var plat: TOldPlat);
+procedure OldHereticPlatRaise(AWorld: TFakePlatWorld; var APlat: TOldPlat);
 /// <summary>T_PlatRaise of Strife</summary>
-procedure OldStrifePlatRaise(AWorld: TFakePlatWorld; var plat: TOldPlat);
+procedure OldStrifePlatRaise(AWorld: TFakePlatWorld; var APlat: TOldPlat);
 /// <summary>The type switch of EV_DoPlat of Doom (after the thinker was made)</summary>
-procedure OldDoomSetup(AWorld: TFakePlatWorld; const ARandom: IGameRandom; var plat: TOldPlat;
-  sec: TFakePlatSector; APicture, amount: Integer);
+procedure OldDoomSetup(AWorld: TFakePlatWorld; const ARandom: IGameRandom; var APlat: TOldPlat;
+  ASec: TFakePlatSector; APicture, AAmount: Integer);
 /// <summary>The type switch of EV_DoPlat of Heretic</summary>
-procedure OldHereticSetup(AWorld: TFakePlatWorld; const ARandom: IGameRandom; var plat: TOldPlat;
-  sec: TFakePlatSector; APicture, amount: Integer);
+procedure OldHereticSetup(AWorld: TFakePlatWorld; const ARandom: IGameRandom; var APlat: TOldPlat;
+  ASec: TFakePlatSector; APicture, AAmount: Integer);
 /// <summary>The type switch of EV_DoPlat of Strife</summary>
-procedure OldStrifeSetup(AWorld: TFakePlatWorld; const ARandom: IGameRandom; var plat: TOldPlat;
-  sec: TFakePlatSector; APicture, amount: Integer);
+procedure OldStrifeSetup(AWorld: TFakePlatWorld; const ARandom: IGameRandom; var APlat: TOldPlat;
+  ASec: TFakePlatSector; APicture, AAmount: Integer);
 /// <summary>P_ActivateInStasis of Doom for one platform</summary>
-procedure OldDoomWakeUp(var plt: TOldPlat);
+procedure OldDoomWakeUp(var APlt: TOldPlat);
 /// <summary>P_ActivateInStasis of Heretic and Strife for one platform</summary>
-procedure OldPlainWakeUp(var plt: TOldPlat);
+procedure OldPlainWakeUp(var APlt: TOldPlat);
 /// <summary>TH_PlatRaise</summary>
-procedure OldUdmfPlatRaise(AWorld: TFakePlatWorld; var plat: TOldPlat);
+procedure OldUdmfPlatRaise(AWorld: TFakePlatWorld; var APlat: TOldPlat);
 /// <summary>The type switch of EVH_DoPlat (after the thinker was made); args are the four arguments of the special</summary>
-procedure OldUdmfSetup(AWorld: TFakePlatWorld; const ARandom: IGameRandom; var plat: TOldPlat;
-  sec: TFakePlatSector; const args: array of Integer);
+procedure OldUdmfSetup(AWorld: TFakePlatWorld; const ARandom: IGameRandom; var APlat: TOldPlat;
+  ASec: TFakePlatSector; const AArgs: array of Integer);
 
 implementation
 
@@ -74,52 +74,52 @@ const
   PLATWAIT = 3;
   TICRATE = 35;
 
-procedure Sound(AWorld: TFakePlatWorld; AKind: TPlatSound; sec: TFakePlatSector);
+procedure Sound(AWorld: TFakePlatWorld; AKind: TPlatSound; ASec: TFakePlatSector);
 begin
-  AWorld.PlaySound(sec, AKind);
+  AWorld.PlaySound(ASec, AKind);
 end;
 
 //==============================================================================
 // Doom
 //==============================================================================
-procedure OldDoomPlatRaise(AWorld: TFakePlatWorld; var plat: TOldPlat);
+procedure OldDoomPlatRaise(AWorld: TFakePlatWorld; var APlat: TOldPlat);
 var
-  res: TPlatMoveResult;
+  LRes: TPlatMoveResult;
 begin
-  case plat.Status of
+  case APlat.Status of
     TPlatStatus.Up:
       begin
-        res := AWorld.MovePlane(plat.Sector, plat.Speed, plat.High, plat.Crush, 1);
+        LRes := AWorld.MovePlane(APlat.Sector, APlat.Speed, APlat.High, APlat.Crush, 1);
 
-        if (plat.Kind = TPlatKind.RaiseAndChange) or (plat.Kind = TPlatKind.RaiseToNearestAndChange) then
+        if (APlat.Kind = TPlatKind.RaiseAndChange) or (APlat.Kind = TPlatKind.RaiseToNearestAndChange) then
         begin
           if AWorld.LevelTime and 7 = 0 then
-            Sound(AWorld, TPlatSound.Move, plat.Sector);
+            Sound(AWorld, TPlatSound.Move, APlat.Sector);
         end;
 
-        if (res = TPlatMoveResult.Crushed) and not plat.Crush then
+        if (LRes = TPlatMoveResult.Crushed) and not APlat.Crush then
         begin
-          plat.Count := plat.Wait;
-          plat.Status := TPlatStatus.Down;
-          Sound(AWorld, TPlatSound.Start, plat.Sector);
+          APlat.Count := APlat.Wait;
+          APlat.Status := TPlatStatus.Down;
+          Sound(AWorld, TPlatSound.Start, APlat.Sector);
         end
         else
         begin
-          if res = TPlatMoveResult.PastDestination then
+          if LRes = TPlatMoveResult.PastDestination then
           begin
-            if plat.Kind = TPlatKind.ToggleUpDown then
+            if APlat.Kind = TPlatKind.ToggleUpDown then
             begin
-              plat.OldStatus := plat.Status;
-              plat.Status := TPlatStatus.InStasis;
+              APlat.OldStatus := APlat.Status;
+              APlat.Status := TPlatStatus.InStasis;
             end
             else
             begin
-              plat.Count := plat.Wait;
-              plat.Status := TPlatStatus.Waiting;
-              Sound(AWorld, TPlatSound.Stop, plat.Sector);
+              APlat.Count := APlat.Wait;
+              APlat.Status := TPlatStatus.Waiting;
+              Sound(AWorld, TPlatSound.Stop, APlat.Sector);
             end;
 
-            case plat.Kind of
+            case APlat.Kind of
               TPlatKind.BlazeDownWaitUpStay,
               TPlatKind.DownWaitUpStay,
               TPlatKind.RaiseAndChange,
@@ -133,179 +133,179 @@ begin
 
     TPlatStatus.Down:
       begin
-        res := AWorld.MovePlane(plat.Sector, plat.Speed, plat.Low, False, -1);
+        LRes := AWorld.MovePlane(APlat.Sector, APlat.Speed, APlat.Low, False, -1);
 
-        if res = TPlatMoveResult.PastDestination then
+        if LRes = TPlatMoveResult.PastDestination then
         begin
-          if plat.Kind = TPlatKind.ToggleUpDown then
+          if APlat.Kind = TPlatKind.ToggleUpDown then
           begin
-            plat.OldStatus := plat.Status;
-            plat.Status := TPlatStatus.InStasis;
+            APlat.OldStatus := APlat.Status;
+            APlat.Status := TPlatStatus.InStasis;
           end
           else
           begin
-            plat.Count := plat.Wait;
-            plat.Status := TPlatStatus.Waiting;
-            Sound(AWorld, TPlatSound.Stop, plat.Sector);
+            APlat.Count := APlat.Wait;
+            APlat.Status := TPlatStatus.Waiting;
+            Sound(AWorld, TPlatSound.Stop, APlat.Sector);
           end;
 
           if AWorld.ModernEngine then
-            if plat.Kind in [TPlatKind.RaiseAndChange, TPlatKind.RaiseToNearestAndChange] then
+            if APlat.Kind in [TPlatKind.RaiseAndChange, TPlatKind.RaiseToNearestAndChange] then
               AWorld.RemovePlat(nil);
         end;
       end;
 
     TPlatStatus.Waiting:
       begin
-        plat.Count := plat.Count - 1;
-        if plat.Count = 0 then
+        APlat.Count := APlat.Count - 1;
+        if APlat.Count = 0 then
         begin
-          if plat.Sector.FloorHeight = plat.Low then
-            plat.Status := TPlatStatus.Up
+          if APlat.Sector.FloorHeight = APlat.Low then
+            APlat.Status := TPlatStatus.Up
           else
-            plat.Status := TPlatStatus.Down;
-          Sound(AWorld, TPlatSound.Start, plat.Sector);
+            APlat.Status := TPlatStatus.Down;
+          Sound(AWorld, TPlatSound.Start, APlat.Sector);
         end;
       end;
   end;
 end;
 
-procedure OldDoomSetup(AWorld: TFakePlatWorld; const ARandom: IGameRandom; var plat: TOldPlat;
-  sec: TFakePlatSector; APicture, amount: Integer);
+procedure OldDoomSetup(AWorld: TFakePlatWorld; const ARandom: IGameRandom; var APlat: TOldPlat;
+  ASec: TFakePlatSector; APicture, AAmount: Integer);
 begin
-  plat.Crush := False;
-  plat.Low := sec.FloorHeight;
+  APlat.Crush := False;
+  APlat.Low := ASec.FloorHeight;
 
-  case plat.Kind of
+  case APlat.Kind of
     TPlatKind.RaiseToNearestAndChange:
       begin
-        plat.Speed := PLATSPEED div 2;
-        sec.FloorPicture := APicture;
+        APlat.Speed := PLATSPEED div 2;
+        ASec.FloorPicture := APicture;
         AWorld.Events.Add('picture ' + IntToStr(APicture));
-        plat.High := AWorld.NextHighestFloor(sec, sec.FloorHeight);
-        plat.Wait := 0;
-        plat.Status := TPlatStatus.Up;
-        sec.Special := 0;
+        APlat.High := AWorld.NextHighestFloor(ASec, ASec.FloorHeight);
+        APlat.Wait := 0;
+        APlat.Status := TPlatStatus.Up;
+        ASec.Special := 0;
         AWorld.Events.Add('clear special');
-        Sound(AWorld, TPlatSound.Move, sec);
+        Sound(AWorld, TPlatSound.Move, ASec);
       end;
 
     TPlatKind.RaiseAndChange:
       begin
-        plat.Speed := PLATSPEED div 2;
-        sec.FloorPicture := APicture;
+        APlat.Speed := PLATSPEED div 2;
+        ASec.FloorPicture := APicture;
         AWorld.Events.Add('picture ' + IntToStr(APicture));
-        plat.High := sec.FloorHeight + amount * FRACUNIT;
-        plat.Wait := 0;
-        plat.Status := TPlatStatus.Up;
-        Sound(AWorld, TPlatSound.Move, sec);
+        APlat.High := ASec.FloorHeight + AAmount * FRACUNIT;
+        APlat.Wait := 0;
+        APlat.Status := TPlatStatus.Up;
+        Sound(AWorld, TPlatSound.Move, ASec);
       end;
 
     TPlatKind.DownWaitUpStay:
       begin
-        plat.Speed := PLATSPEED * 4;
-        plat.Low := AWorld.LowestFloorSurrounding(sec);
-        if plat.Low > sec.FloorHeight then
-          plat.Low := sec.FloorHeight;
-        plat.High := sec.FloorHeight;
-        plat.Wait := TICRATE * PLATWAIT;
-        plat.Status := TPlatStatus.Down;
-        Sound(AWorld, TPlatSound.Start, sec);
+        APlat.Speed := PLATSPEED * 4;
+        APlat.Low := AWorld.LowestFloorSurrounding(ASec);
+        if APlat.Low > ASec.FloorHeight then
+          APlat.Low := ASec.FloorHeight;
+        APlat.High := ASec.FloorHeight;
+        APlat.Wait := TICRATE * PLATWAIT;
+        APlat.Status := TPlatStatus.Down;
+        Sound(AWorld, TPlatSound.Start, ASec);
       end;
 
     TPlatKind.BlazeDownWaitUpStay:
       begin
-        plat.Speed := PLATSPEED * 8;
-        plat.Low := AWorld.LowestFloorSurrounding(sec);
-        if plat.Low > sec.FloorHeight then
-          plat.Low := sec.FloorHeight;
-        plat.High := sec.FloorHeight;
-        plat.Wait := TICRATE * PLATWAIT;
-        plat.Status := TPlatStatus.Down;
-        Sound(AWorld, TPlatSound.Start, sec);
+        APlat.Speed := PLATSPEED * 8;
+        APlat.Low := AWorld.LowestFloorSurrounding(ASec);
+        if APlat.Low > ASec.FloorHeight then
+          APlat.Low := ASec.FloorHeight;
+        APlat.High := ASec.FloorHeight;
+        APlat.Wait := TICRATE * PLATWAIT;
+        APlat.Status := TPlatStatus.Down;
+        Sound(AWorld, TPlatSound.Start, ASec);
       end;
 
     TPlatKind.PerpetualRaise:
       begin
-        plat.Speed := PLATSPEED;
-        plat.Low := AWorld.LowestFloorSurrounding(sec);
-        if plat.Low > sec.FloorHeight then
-          plat.Low := sec.FloorHeight;
-        plat.High := AWorld.HighestFloorSurrounding(sec);
-        if plat.High < sec.FloorHeight then
-          plat.High := sec.FloorHeight;
-        plat.Wait := TICRATE * PLATWAIT;
-        plat.Status := TPlatStatus(ARandom.NextPlay and 1);
-        Sound(AWorld, TPlatSound.Start, sec);
+        APlat.Speed := PLATSPEED;
+        APlat.Low := AWorld.LowestFloorSurrounding(ASec);
+        if APlat.Low > ASec.FloorHeight then
+          APlat.Low := ASec.FloorHeight;
+        APlat.High := AWorld.HighestFloorSurrounding(ASec);
+        if APlat.High < ASec.FloorHeight then
+          APlat.High := ASec.FloorHeight;
+        APlat.Wait := TICRATE * PLATWAIT;
+        APlat.Status := TPlatStatus(ARandom.NextPlay and 1);
+        Sound(AWorld, TPlatSound.Start, ASec);
       end;
 
     TPlatKind.ToggleUpDown:
       begin
-        plat.Speed := PLATSPEED;
-        plat.Wait := TICRATE * PLATWAIT;
-        plat.Crush := True;
-        plat.Low := sec.CeilingHeight;
-        plat.High := sec.FloorHeight;
-        plat.Status := TPlatStatus.Down;
+        APlat.Speed := PLATSPEED;
+        APlat.Wait := TICRATE * PLATWAIT;
+        APlat.Crush := True;
+        APlat.Low := ASec.CeilingHeight;
+        APlat.High := ASec.FloorHeight;
+        APlat.Status := TPlatStatus.Down;
       end;
   end;
 end;
 
-procedure OldDoomWakeUp(var plt: TOldPlat);
+procedure OldDoomWakeUp(var APlt: TOldPlat);
 begin
-  if plt.Status = TPlatStatus.InStasis then
+  if APlt.Status = TPlatStatus.InStasis then
   begin
-    if plt.Kind = TPlatKind.ToggleUpDown then
+    if APlt.Kind = TPlatKind.ToggleUpDown then
     begin
-      if plt.OldStatus = TPlatStatus.Up then
-        plt.Status := TPlatStatus.Down
+      if APlt.OldStatus = TPlatStatus.Up then
+        APlt.Status := TPlatStatus.Down
       else
-        plt.Status := TPlatStatus.Up;
+        APlt.Status := TPlatStatus.Up;
     end
     else
-      plt.Status := plt.OldStatus;
+      APlt.Status := APlt.OldStatus;
   end;
 end;
 
-procedure OldPlainWakeUp(var plt: TOldPlat);
+procedure OldPlainWakeUp(var APlt: TOldPlat);
 begin
-  if plt.Status = TPlatStatus.InStasis then
-    plt.Status := plt.OldStatus;
+  if APlt.Status = TPlatStatus.InStasis then
+    APlt.Status := APlt.OldStatus;
 end;
 
 //==============================================================================
 // Heretic
 //==============================================================================
-procedure OldHereticPlatRaise(AWorld: TFakePlatWorld; var plat: TOldPlat);
+procedure OldHereticPlatRaise(AWorld: TFakePlatWorld; var APlat: TOldPlat);
 var
-  res: TPlatMoveResult;
+  LRes: TPlatMoveResult;
 begin
-  case plat.Status of
+  case APlat.Status of
     TPlatStatus.Up:
       begin
-        res := AWorld.MovePlane(plat.Sector, plat.Speed, plat.High, plat.Crush, 1);
+        LRes := AWorld.MovePlane(APlat.Sector, APlat.Speed, APlat.High, APlat.Crush, 1);
 
-        if (plat.Kind = TPlatKind.RaiseAndChange) or (plat.Kind = TPlatKind.RaiseToNearestAndChange) then
+        if (APlat.Kind = TPlatKind.RaiseAndChange) or (APlat.Kind = TPlatKind.RaiseToNearestAndChange) then
         begin
           if AWorld.LevelTime and 7 = 0 then
-            Sound(AWorld, TPlatSound.Move, plat.Sector);
+            Sound(AWorld, TPlatSound.Move, APlat.Sector);
         end;
 
-        if (res = TPlatMoveResult.Crushed) and not plat.Crush then
+        if (LRes = TPlatMoveResult.Crushed) and not APlat.Crush then
         begin
-          plat.Count := plat.Wait;
-          plat.Status := TPlatStatus.Down;
-          Sound(AWorld, TPlatSound.Start, plat.Sector);
+          APlat.Count := APlat.Wait;
+          APlat.Status := TPlatStatus.Down;
+          Sound(AWorld, TPlatSound.Start, APlat.Sector);
         end
         else
         begin
-          if res = TPlatMoveResult.PastDestination then
+          if LRes = TPlatMoveResult.PastDestination then
           begin
-            plat.Count := plat.Wait;
-            plat.Status := TPlatStatus.Waiting;
-            Sound(AWorld, TPlatSound.Stop, plat.Sector);
+            APlat.Count := APlat.Wait;
+            APlat.Status := TPlatStatus.Waiting;
+            Sound(AWorld, TPlatSound.Stop, APlat.Sector);
 
-            case plat.Kind of
+            case APlat.Kind of
               TPlatKind.BlazeDownWaitUpStay,
               TPlatKind.DownWaitUpStay:
                 AWorld.RemovePlat(nil);
@@ -319,97 +319,97 @@ begin
 
     TPlatStatus.Down:
       begin
-        res := AWorld.MovePlane(plat.Sector, plat.Speed, plat.Low, False, -1);
+        LRes := AWorld.MovePlane(APlat.Sector, APlat.Speed, APlat.Low, False, -1);
 
-        if res = TPlatMoveResult.PastDestination then
+        if LRes = TPlatMoveResult.PastDestination then
         begin
-          plat.Count := plat.Wait;
-          plat.Status := TPlatStatus.Waiting;
-          Sound(AWorld, TPlatSound.Stop, plat.Sector);
+          APlat.Count := APlat.Wait;
+          APlat.Status := TPlatStatus.Waiting;
+          Sound(AWorld, TPlatSound.Stop, APlat.Sector);
         end;
       end;
 
     TPlatStatus.Waiting:
       begin
-        plat.Count := plat.Count - 1;
-        if plat.Count = 0 then
+        APlat.Count := APlat.Count - 1;
+        if APlat.Count = 0 then
         begin
-          if plat.Sector.FloorHeight = plat.Low then
-            plat.Status := TPlatStatus.Up
+          if APlat.Sector.FloorHeight = APlat.Low then
+            APlat.Status := TPlatStatus.Up
           else
-            plat.Status := TPlatStatus.Down;
-          Sound(AWorld, TPlatSound.Start, plat.Sector);
+            APlat.Status := TPlatStatus.Down;
+          Sound(AWorld, TPlatSound.Start, APlat.Sector);
         end;
       end;
   end;
 end;
 
-procedure OldHereticSetup(AWorld: TFakePlatWorld; const ARandom: IGameRandom; var plat: TOldPlat;
-  sec: TFakePlatSector; APicture, amount: Integer);
+procedure OldHereticSetup(AWorld: TFakePlatWorld; const ARandom: IGameRandom; var APlat: TOldPlat;
+  ASec: TFakePlatSector; APicture, AAmount: Integer);
 begin
-  plat.Crush := False;
+  APlat.Crush := False;
 
-  case plat.Kind of
+  case APlat.Kind of
     TPlatKind.RaiseToNearestAndChange:
       begin
-        plat.Speed := PLATSPEED div 2;
-        sec.FloorPicture := APicture;
+        APlat.Speed := PLATSPEED div 2;
+        ASec.FloorPicture := APicture;
         AWorld.Events.Add('picture ' + IntToStr(APicture));
-        plat.High := AWorld.NextHighestFloor(sec, sec.FloorHeight);
-        plat.Wait := 0;
-        plat.Status := TPlatStatus.Up;
-        sec.Special := 0;
+        APlat.High := AWorld.NextHighestFloor(ASec, ASec.FloorHeight);
+        APlat.Wait := 0;
+        APlat.Status := TPlatStatus.Up;
+        ASec.Special := 0;
         AWorld.Events.Add('clear special');
-        Sound(AWorld, TPlatSound.Move, sec);
+        Sound(AWorld, TPlatSound.Move, ASec);
       end;
 
     TPlatKind.RaiseAndChange:
       begin
-        plat.Speed := PLATSPEED div 2;
-        sec.FloorPicture := APicture;
+        APlat.Speed := PLATSPEED div 2;
+        ASec.FloorPicture := APicture;
         AWorld.Events.Add('picture ' + IntToStr(APicture));
-        plat.High := sec.FloorHeight + amount * FRACUNIT;
-        plat.Wait := 0;
-        plat.Status := TPlatStatus.Up;
-        Sound(AWorld, TPlatSound.Move, sec);
+        APlat.High := ASec.FloorHeight + AAmount * FRACUNIT;
+        APlat.Wait := 0;
+        APlat.Status := TPlatStatus.Up;
+        Sound(AWorld, TPlatSound.Move, ASec);
       end;
 
     TPlatKind.DownWaitUpStay:
       begin
-        plat.Speed := PLATSPEED * 4;
-        plat.Low := AWorld.LowestFloorSurrounding(sec);
-        if plat.Low > sec.FloorHeight then
-          plat.Low := sec.FloorHeight;
-        plat.High := sec.FloorHeight;
-        plat.Wait := TICRATE * PLATWAIT;
-        plat.Status := TPlatStatus.Down;
-        Sound(AWorld, TPlatSound.Start, sec);
+        APlat.Speed := PLATSPEED * 4;
+        APlat.Low := AWorld.LowestFloorSurrounding(ASec);
+        if APlat.Low > ASec.FloorHeight then
+          APlat.Low := ASec.FloorHeight;
+        APlat.High := ASec.FloorHeight;
+        APlat.Wait := TICRATE * PLATWAIT;
+        APlat.Status := TPlatStatus.Down;
+        Sound(AWorld, TPlatSound.Start, ASec);
       end;
 
     TPlatKind.BlazeDownWaitUpStay:
       begin
-        plat.Speed := PLATSPEED * 8;
-        plat.Low := AWorld.LowestFloorSurrounding(sec);
-        if plat.Low > sec.FloorHeight then
-          plat.Low := sec.FloorHeight;
-        plat.High := sec.FloorHeight;
-        plat.Wait := TICRATE * PLATWAIT;
-        plat.Status := TPlatStatus.Down;
-        Sound(AWorld, TPlatSound.Start, sec);
+        APlat.Speed := PLATSPEED * 8;
+        APlat.Low := AWorld.LowestFloorSurrounding(ASec);
+        if APlat.Low > ASec.FloorHeight then
+          APlat.Low := ASec.FloorHeight;
+        APlat.High := ASec.FloorHeight;
+        APlat.Wait := TICRATE * PLATWAIT;
+        APlat.Status := TPlatStatus.Down;
+        Sound(AWorld, TPlatSound.Start, ASec);
       end;
 
     TPlatKind.PerpetualRaise:
       begin
-        plat.Speed := PLATSPEED;
-        plat.Low := AWorld.LowestFloorSurrounding(sec);
-        if plat.Low > sec.FloorHeight then
-          plat.Low := sec.FloorHeight;
-        plat.High := AWorld.HighestFloorSurrounding(sec);
-        if plat.High < sec.FloorHeight then
-          plat.High := sec.FloorHeight;
-        plat.Wait := TICRATE * PLATWAIT;
-        plat.Status := TPlatStatus(ARandom.NextPlay and 1);
-        Sound(AWorld, TPlatSound.Start, sec);
+        APlat.Speed := PLATSPEED;
+        APlat.Low := AWorld.LowestFloorSurrounding(ASec);
+        if APlat.Low > ASec.FloorHeight then
+          APlat.Low := ASec.FloorHeight;
+        APlat.High := AWorld.HighestFloorSurrounding(ASec);
+        if APlat.High < ASec.FloorHeight then
+          APlat.High := ASec.FloorHeight;
+        APlat.Wait := TICRATE * PLATWAIT;
+        APlat.Status := TPlatStatus(ARandom.NextPlay and 1);
+        Sound(AWorld, TPlatSound.Start, ASec);
       end;
   end;
 end;
@@ -417,46 +417,46 @@ end;
 //==============================================================================
 // Strife
 //==============================================================================
-procedure OldStrifePlatRaise(AWorld: TFakePlatWorld; var plat: TOldPlat);
+procedure OldStrifePlatRaise(AWorld: TFakePlatWorld; var APlat: TOldPlat);
 var
-  res: TPlatMoveResult;
+  LRes: TPlatMoveResult;
 begin
-  case plat.Status of
+  case APlat.Status of
     TPlatStatus.Up:
       begin
-        res := AWorld.MovePlane(plat.Sector, plat.Speed, plat.High, plat.Crush, 1);
+        LRes := AWorld.MovePlane(APlat.Sector, APlat.Speed, APlat.High, APlat.Crush, 1);
 
-        if (plat.Kind = TPlatKind.RaiseAndChange) or
-           (plat.Kind = TPlatKind.RaiseToNearestAndChange) or
-           (plat.Kind = TPlatKind.SlowDownWaitUpStay) then
+        if (APlat.Kind = TPlatKind.RaiseAndChange) or
+           (APlat.Kind = TPlatKind.RaiseToNearestAndChange) or
+           (APlat.Kind = TPlatKind.SlowDownWaitUpStay) then
         begin
           if AWorld.LevelTime and 7 = 0 then
-            Sound(AWorld, TPlatSound.Move, plat.Sector);
+            Sound(AWorld, TPlatSound.Move, APlat.Sector);
         end;
 
-        if (res = TPlatMoveResult.Crushed) and not plat.Crush then
+        if (LRes = TPlatMoveResult.Crushed) and not APlat.Crush then
         begin
-          plat.Count := plat.Wait;
-          plat.Status := TPlatStatus.Down;
-          Sound(AWorld, TPlatSound.Start, plat.Sector);
+          APlat.Count := APlat.Wait;
+          APlat.Status := TPlatStatus.Down;
+          Sound(AWorld, TPlatSound.Start, APlat.Sector);
         end
         else
         begin
-          if res = TPlatMoveResult.PastDestination then
+          if LRes = TPlatMoveResult.PastDestination then
           begin
-            if plat.Kind = TPlatKind.ToggleUpDown then
+            if APlat.Kind = TPlatKind.ToggleUpDown then
             begin
-              plat.OldStatus := plat.Status;
-              plat.Status := TPlatStatus.InStasis;
+              APlat.OldStatus := APlat.Status;
+              APlat.Status := TPlatStatus.InStasis;
             end
             else
             begin
-              plat.Count := plat.Wait;
-              plat.Status := TPlatStatus.Waiting;
-              Sound(AWorld, TPlatSound.Stop, plat.Sector);
+              APlat.Count := APlat.Wait;
+              APlat.Status := TPlatStatus.Waiting;
+              Sound(AWorld, TPlatSound.Stop, APlat.Sector);
             end;
 
-            case plat.Kind of
+            case APlat.Kind of
               TPlatKind.BlazeDownWaitUpStay,
               TPlatKind.DownWaitUpStay,
               TPlatKind.RaiseAndChange,
@@ -471,27 +471,27 @@ begin
 
     TPlatStatus.Down:
       begin
-        res := AWorld.MovePlane(plat.Sector, plat.Speed, plat.Low, False, -1);
+        LRes := AWorld.MovePlane(APlat.Sector, APlat.Speed, APlat.Low, False, -1);
 
-        if plat.Kind = TPlatKind.SlowDownWaitUpStay then
+        if APlat.Kind = TPlatKind.SlowDownWaitUpStay then
           if AWorld.LevelTime and 7 = 0 then
-            Sound(AWorld, TPlatSound.Move, plat.Sector);
+            Sound(AWorld, TPlatSound.Move, APlat.Sector);
 
-        if res = TPlatMoveResult.PastDestination then
+        if LRes = TPlatMoveResult.PastDestination then
         begin
-          if plat.Kind = TPlatKind.ToggleUpDown then
+          if APlat.Kind = TPlatKind.ToggleUpDown then
           begin
-            plat.OldStatus := plat.Status;
-            plat.Status := TPlatStatus.InStasis;
+            APlat.OldStatus := APlat.Status;
+            APlat.Status := TPlatStatus.InStasis;
           end
           else
           begin
-            plat.Count := plat.Wait;
-            plat.Status := TPlatStatus.Waiting;
-            Sound(AWorld, TPlatSound.Stop, plat.Sector);
+            APlat.Count := APlat.Wait;
+            APlat.Status := TPlatStatus.Waiting;
+            Sound(AWorld, TPlatSound.Stop, APlat.Sector);
           end;
 
-          if plat.Kind in [TPlatKind.RaiseAndChange, TPlatKind.RaiseToNearestAndChange,
+          if APlat.Kind in [TPlatKind.RaiseAndChange, TPlatKind.RaiseToNearestAndChange,
             TPlatKind.UpWaitDownStay] then
             AWorld.RemovePlat(nil);
         end;
@@ -499,120 +499,120 @@ begin
 
     TPlatStatus.Waiting:
       begin
-        plat.Count := plat.Count - 1;
-        if plat.Count = 0 then
+        APlat.Count := APlat.Count - 1;
+        if APlat.Count = 0 then
         begin
-          if plat.Sector.FloorHeight = plat.Low then
-            plat.Status := TPlatStatus.Up
+          if APlat.Sector.FloorHeight = APlat.Low then
+            APlat.Status := TPlatStatus.Up
           else
-            plat.Status := TPlatStatus.Down;
-          Sound(AWorld, TPlatSound.Start, plat.Sector);
+            APlat.Status := TPlatStatus.Down;
+          Sound(AWorld, TPlatSound.Start, APlat.Sector);
         end;
       end;
   end;
 end;
 
-procedure OldStrifeSetup(AWorld: TFakePlatWorld; const ARandom: IGameRandom; var plat: TOldPlat;
-  sec: TFakePlatSector; APicture, amount: Integer);
+procedure OldStrifeSetup(AWorld: TFakePlatWorld; const ARandom: IGameRandom; var APlat: TOldPlat;
+  ASec: TFakePlatSector; APicture, AAmount: Integer);
 begin
-  plat.Crush := False;
-  plat.Low := sec.FloorHeight;
+  APlat.Crush := False;
+  APlat.Low := ASec.FloorHeight;
 
-  case plat.Kind of
+  case APlat.Kind of
     TPlatKind.RaiseToNearestAndChange:
       begin
-        plat.Speed := PLATSPEED div 2;
-        sec.FloorPicture := APicture;
+        APlat.Speed := PLATSPEED div 2;
+        ASec.FloorPicture := APicture;
         AWorld.Events.Add('picture ' + IntToStr(APicture));
-        plat.High := AWorld.NextHighestFloor(sec, sec.FloorHeight);
-        plat.Wait := 0;
-        plat.Status := TPlatStatus.Up;
-        sec.Special := 0;
+        APlat.High := AWorld.NextHighestFloor(ASec, ASec.FloorHeight);
+        APlat.Wait := 0;
+        APlat.Status := TPlatStatus.Up;
+        ASec.Special := 0;
         AWorld.Events.Add('clear special');
-        Sound(AWorld, TPlatSound.Move, sec);
+        Sound(AWorld, TPlatSound.Move, ASec);
       end;
 
     TPlatKind.RaiseAndChange:
       begin
-        plat.Speed := PLATSPEED div 2;
-        sec.FloorPicture := APicture;
+        APlat.Speed := PLATSPEED div 2;
+        ASec.FloorPicture := APicture;
         AWorld.Events.Add('picture ' + IntToStr(APicture));
-        plat.High := sec.FloorHeight + amount * FRACUNIT;
-        plat.Wait := 0;
-        plat.Status := TPlatStatus.Up;
-        Sound(AWorld, TPlatSound.Move, sec);
+        APlat.High := ASec.FloorHeight + AAmount * FRACUNIT;
+        APlat.Wait := 0;
+        APlat.Status := TPlatStatus.Up;
+        Sound(AWorld, TPlatSound.Move, ASec);
       end;
 
     TPlatKind.UpWaitDownStay:
       begin
-        plat.Speed := PLATSPEED * 4;
-        plat.High := AWorld.NextHighestFloor(sec, sec.FloorHeight);
-        plat.Low := sec.FloorHeight;
-        plat.Wait := TICRATE * PLATWAIT;
-        plat.Status := TPlatStatus.Up;
-        Sound(AWorld, TPlatSound.Start, sec);
+        APlat.Speed := PLATSPEED * 4;
+        APlat.High := AWorld.NextHighestFloor(ASec, ASec.FloorHeight);
+        APlat.Low := ASec.FloorHeight;
+        APlat.Wait := TICRATE * PLATWAIT;
+        APlat.Status := TPlatStatus.Up;
+        Sound(AWorld, TPlatSound.Start, ASec);
       end;
 
     TPlatKind.DownWaitUpStay:
       begin
-        plat.Speed := PLATSPEED * 4;
-        plat.Low := AWorld.LowestFloorSurrounding(sec);
-        if plat.Low > sec.FloorHeight then
-          plat.Low := sec.FloorHeight;
-        plat.High := sec.FloorHeight;
-        plat.Wait := TICRATE * PLATWAIT;
-        plat.Status := TPlatStatus.Down;
-        Sound(AWorld, TPlatSound.Start, sec);
+        APlat.Speed := PLATSPEED * 4;
+        APlat.Low := AWorld.LowestFloorSurrounding(ASec);
+        if APlat.Low > ASec.FloorHeight then
+          APlat.Low := ASec.FloorHeight;
+        APlat.High := ASec.FloorHeight;
+        APlat.Wait := TICRATE * PLATWAIT;
+        APlat.Status := TPlatStatus.Down;
+        Sound(AWorld, TPlatSound.Start, ASec);
       end;
 
     TPlatKind.SlowDownWaitUpStay:
       begin
-        plat.Speed := PLATSPEED;
-        plat.Low := AWorld.LowestFloorSurrounding(sec);
+        APlat.Speed := PLATSPEED;
+        APlat.Low := AWorld.LowestFloorSurrounding(ASec);
 
-        if plat.Low > sec.FloorHeight then
-          plat.Low := sec.FloorHeight;
+        if APlat.Low > ASec.FloorHeight then
+          APlat.Low := ASec.FloorHeight;
 
-        plat.High := sec.FloorHeight;
-        plat.Wait := TICRATE * (PLATWAIT * 10);
-        plat.Status := TPlatStatus.Down;
-        Sound(AWorld, TPlatSound.Start, sec);
+        APlat.High := ASec.FloorHeight;
+        APlat.Wait := TICRATE * (PLATWAIT * 10);
+        APlat.Status := TPlatStatus.Down;
+        Sound(AWorld, TPlatSound.Start, ASec);
       end;
 
     TPlatKind.BlazeDownWaitUpStay:
       begin
-        plat.Speed := PLATSPEED * 8;
-        plat.Low := AWorld.LowestFloorSurrounding(sec);
-        if plat.Low > sec.FloorHeight then
-          plat.Low := sec.FloorHeight;
-        plat.High := sec.FloorHeight;
-        plat.Wait := TICRATE * PLATWAIT;
-        plat.Status := TPlatStatus.Down;
-        Sound(AWorld, TPlatSound.Start, sec);
+        APlat.Speed := PLATSPEED * 8;
+        APlat.Low := AWorld.LowestFloorSurrounding(ASec);
+        if APlat.Low > ASec.FloorHeight then
+          APlat.Low := ASec.FloorHeight;
+        APlat.High := ASec.FloorHeight;
+        APlat.Wait := TICRATE * PLATWAIT;
+        APlat.Status := TPlatStatus.Down;
+        Sound(AWorld, TPlatSound.Start, ASec);
       end;
 
     TPlatKind.PerpetualRaise:
       begin
-        plat.Speed := PLATSPEED;
-        plat.Low := AWorld.LowestFloorSurrounding(sec);
-        if plat.Low > sec.FloorHeight then
-          plat.Low := sec.FloorHeight;
-        plat.High := AWorld.HighestFloorSurrounding(sec);
-        if plat.High < sec.FloorHeight then
-          plat.High := sec.FloorHeight;
-        plat.Wait := TICRATE * PLATWAIT;
-        plat.Status := TPlatStatus(ARandom.NextPlay and 1);
-        Sound(AWorld, TPlatSound.Start, sec);
+        APlat.Speed := PLATSPEED;
+        APlat.Low := AWorld.LowestFloorSurrounding(ASec);
+        if APlat.Low > ASec.FloorHeight then
+          APlat.Low := ASec.FloorHeight;
+        APlat.High := AWorld.HighestFloorSurrounding(ASec);
+        if APlat.High < ASec.FloorHeight then
+          APlat.High := ASec.FloorHeight;
+        APlat.Wait := TICRATE * PLATWAIT;
+        APlat.Status := TPlatStatus(ARandom.NextPlay and 1);
+        Sound(AWorld, TPlatSound.Start, ASec);
       end;
 
     TPlatKind.ToggleUpDown:
       begin
-        plat.Speed := PLATSPEED;
-        plat.Wait := 35 * PLATWAIT;
-        plat.Crush := True;
-        plat.Low := sec.CeilingHeight;
-        plat.High := sec.FloorHeight;
-        plat.Status := TPlatStatus.Down;
+        APlat.Speed := PLATSPEED;
+        APlat.Wait := 35 * PLATWAIT;
+        APlat.Crush := True;
+        APlat.Low := ASec.CeilingHeight;
+        APlat.High := ASec.FloorHeight;
+        APlat.Status := TPlatStatus.Down;
       end;
   end;
 end;
@@ -620,142 +620,142 @@ end;
 //==============================================================================
 // the scripted platforms
 //==============================================================================
-procedure OldUdmfPlatRaise(AWorld: TFakePlatWorld; var plat: TOldPlat);
+procedure OldUdmfPlatRaise(AWorld: TFakePlatWorld; var APlat: TOldPlat);
 var
-  res: TPlatMoveResult;
+  LRes: TPlatMoveResult;
 begin
-  case plat.Status of
+  case APlat.Status of
     TPlatStatus.Up:
       begin
-        res := AWorld.MovePlane(plat.Sector, plat.Speed, plat.High, plat.Crush, 1);
-        if (res = TPlatMoveResult.Crushed) and not plat.Crush then
+        LRes := AWorld.MovePlane(APlat.Sector, APlat.Speed, APlat.High, APlat.Crush, 1);
+        if (LRes = TPlatMoveResult.Crushed) and not APlat.Crush then
         begin
-          plat.Count := plat.Wait;
-          plat.Status := TPlatStatus.Down;
-          Sound(AWorld, TPlatSound.Start, plat.Sector);
+          APlat.Count := APlat.Wait;
+          APlat.Status := TPlatStatus.Down;
+          Sound(AWorld, TPlatSound.Start, APlat.Sector);
         end
-        else if res = TPlatMoveResult.PastDestination then
+        else if LRes = TPlatMoveResult.PastDestination then
         begin
-          plat.Count := plat.Wait;
-          plat.Status := TPlatStatus.Waiting;
-          Sound(AWorld, TPlatSound.Stop, plat.Sector);
-          if (plat.UdmfKind = TUdmfPlatKind.DownWaitUpStay) or
-            (plat.UdmfKind = TUdmfPlatKind.DownByValueWaitUpStay) or
-            (plat.UdmfKind = TUdmfPlatKind.DownWaitUpStayLip) then
+          APlat.Count := APlat.Wait;
+          APlat.Status := TPlatStatus.Waiting;
+          Sound(AWorld, TPlatSound.Stop, APlat.Sector);
+          if (APlat.UdmfKind = TUdmfPlatKind.DownWaitUpStay) or
+            (APlat.UdmfKind = TUdmfPlatKind.DownByValueWaitUpStay) or
+            (APlat.UdmfKind = TUdmfPlatKind.DownWaitUpStayLip) then
             AWorld.RemovePlat(nil);
         end;
       end;
     TPlatStatus.Down:
       begin
-        res := AWorld.MovePlane(plat.Sector, plat.Speed, plat.Low, False, -1);
-        if res = TPlatMoveResult.PastDestination then
+        LRes := AWorld.MovePlane(APlat.Sector, APlat.Speed, APlat.Low, False, -1);
+        if LRes = TPlatMoveResult.PastDestination then
         begin
-          plat.Count := plat.Wait;
-          plat.Status := TPlatStatus.Waiting;
-          if (plat.UdmfKind = TUdmfPlatKind.UpWaitDownStay) or
-            (plat.UdmfKind = TUdmfPlatKind.UpByValueWaitDownStay) or
-            (plat.UdmfKind = TUdmfPlatKind.UpNearestWaitDownStay) then
+          APlat.Count := APlat.Wait;
+          APlat.Status := TPlatStatus.Waiting;
+          if (APlat.UdmfKind = TUdmfPlatKind.UpWaitDownStay) or
+            (APlat.UdmfKind = TUdmfPlatKind.UpByValueWaitDownStay) or
+            (APlat.UdmfKind = TUdmfPlatKind.UpNearestWaitDownStay) then
             AWorld.RemovePlat(nil);
-          Sound(AWorld, TPlatSound.Stop, plat.Sector);
+          Sound(AWorld, TPlatSound.Stop, APlat.Sector);
         end;
       end;
     TPlatStatus.Waiting:
       begin
-        Dec(plat.Count);
-        if plat.Count <= 0 then
+        Dec(APlat.Count);
+        if APlat.Count <= 0 then
         begin
-          if plat.Sector.FloorHeight = plat.Low then
-            plat.Status := TPlatStatus.Up
+          if APlat.Sector.FloorHeight = APlat.Low then
+            APlat.Status := TPlatStatus.Up
           else
-            plat.Status := TPlatStatus.Down;
-          Sound(AWorld, TPlatSound.Start, plat.Sector);
+            APlat.Status := TPlatStatus.Down;
+          Sound(AWorld, TPlatSound.Start, APlat.Sector);
         end;
       end;
   end;
 end;
 
-procedure OldUdmfSetup(AWorld: TFakePlatWorld; const ARandom: IGameRandom; var plat: TOldPlat;
-  sec: TFakePlatSector; const args: array of Integer);
+procedure OldUdmfSetup(AWorld: TFakePlatWorld; const ARandom: IGameRandom; var APlat: TOldPlat;
+  ASec: TFakePlatSector; const AArgs: array of Integer);
 begin
-  plat.Crush := False;
-  plat.Tag := args[0];
-  plat.Speed := args[1] * (FRACUNIT div 8);
-  case plat.UdmfKind of
+  APlat.Crush := False;
+  APlat.Tag := AArgs[0];
+  APlat.Speed := AArgs[1] * (FRACUNIT div 8);
+  case APlat.UdmfKind of
     TUdmfPlatKind.DownWaitUpStay:
       begin
-        plat.Low := AWorld.LowestFloorSurrounding(sec) + 8 * FRACUNIT;
-        if plat.Low > sec.FloorHeight then
-          plat.Low := sec.FloorHeight;
-        plat.High := sec.FloorHeight;
-        plat.Wait := args[2];
-        plat.Status := TPlatStatus.Down;
+        APlat.Low := AWorld.LowestFloorSurrounding(ASec) + 8 * FRACUNIT;
+        if APlat.Low > ASec.FloorHeight then
+          APlat.Low := ASec.FloorHeight;
+        APlat.High := ASec.FloorHeight;
+        APlat.Wait := AArgs[2];
+        APlat.Status := TPlatStatus.Down;
       end;
     TUdmfPlatKind.DownWaitUpStayLip:
       begin
-        plat.Low := AWorld.LowestFloorSurrounding(sec) + args[3] * FRACUNIT;
-        if plat.Low > sec.FloorHeight then
-          plat.Low := sec.FloorHeight;
-        plat.High := sec.FloorHeight;
-        plat.Wait := args[2];
-        plat.Status := TPlatStatus.Down;
+        APlat.Low := AWorld.LowestFloorSurrounding(ASec) + AArgs[3] * FRACUNIT;
+        if APlat.Low > ASec.FloorHeight then
+          APlat.Low := ASec.FloorHeight;
+        APlat.High := ASec.FloorHeight;
+        APlat.Wait := AArgs[2];
+        APlat.Status := TPlatStatus.Down;
       end;
     TUdmfPlatKind.DownByValueWaitUpStay:
       begin
-        plat.Low := sec.FloorHeight - args[3] * 8 * FRACUNIT;
-        if plat.Low > sec.FloorHeight then
-          plat.Low := sec.FloorHeight;
-        plat.High := sec.FloorHeight;
-        plat.Wait := args[2];
-        plat.Status := TPlatStatus.Down;
+        APlat.Low := ASec.FloorHeight - AArgs[3] * 8 * FRACUNIT;
+        if APlat.Low > ASec.FloorHeight then
+          APlat.Low := ASec.FloorHeight;
+        APlat.High := ASec.FloorHeight;
+        APlat.Wait := AArgs[2];
+        APlat.Status := TPlatStatus.Down;
       end;
     TUdmfPlatKind.UpWaitDownStay:
       begin
-        plat.High := AWorld.HighestFloorSurrounding(sec);
-        if plat.High < sec.FloorHeight then
-          plat.High := sec.FloorHeight;
-        plat.Low := sec.FloorHeight;
-        plat.Wait := args[2];
-        plat.Status := TPlatStatus.Up;
+        APlat.High := AWorld.HighestFloorSurrounding(ASec);
+        if APlat.High < ASec.FloorHeight then
+          APlat.High := ASec.FloorHeight;
+        APlat.Low := ASec.FloorHeight;
+        APlat.Wait := AArgs[2];
+        APlat.Status := TPlatStatus.Up;
       end;
     TUdmfPlatKind.UpNearestWaitDownStay:
       begin
-        plat.High := AWorld.NextHighestFloor(sec, sec.FloorHeight);
-        if plat.High < sec.FloorHeight then
-          plat.High := sec.FloorHeight;
-        plat.Low := sec.FloorHeight;
-        plat.Wait := args[2];
-        plat.Status := TPlatStatus.Up;
+        APlat.High := AWorld.NextHighestFloor(ASec, ASec.FloorHeight);
+        if APlat.High < ASec.FloorHeight then
+          APlat.High := ASec.FloorHeight;
+        APlat.Low := ASec.FloorHeight;
+        APlat.Wait := AArgs[2];
+        APlat.Status := TPlatStatus.Up;
       end;
     TUdmfPlatKind.UpByValueWaitDownStay:
       begin
-        plat.High := sec.FloorHeight + args[3] * 8 * FRACUNIT;
-        if plat.High < sec.FloorHeight then
-          plat.High := sec.FloorHeight;
-        plat.Low := sec.FloorHeight;
-        plat.Wait := args[2];
-        plat.Status := TPlatStatus.Up;
+        APlat.High := ASec.FloorHeight + AArgs[3] * 8 * FRACUNIT;
+        if APlat.High < ASec.FloorHeight then
+          APlat.High := ASec.FloorHeight;
+        APlat.Low := ASec.FloorHeight;
+        APlat.Wait := AArgs[2];
+        APlat.Status := TPlatStatus.Up;
       end;
     TUdmfPlatKind.PerpetualRaise:
       begin
-        plat.Low := AWorld.LowestFloorSurrounding(sec) + 8 * FRACUNIT;
-        if plat.Low > sec.FloorHeight then
-          plat.Low := sec.FloorHeight;
-        plat.High := AWorld.HighestFloorSurrounding(sec);
-        if plat.High < sec.FloorHeight then
-          plat.High := sec.FloorHeight;
-        plat.Wait := args[2];
-        plat.Status := TPlatStatus(ARandom.NextPlay and 1);
+        APlat.Low := AWorld.LowestFloorSurrounding(ASec) + 8 * FRACUNIT;
+        if APlat.Low > ASec.FloorHeight then
+          APlat.Low := ASec.FloorHeight;
+        APlat.High := AWorld.HighestFloorSurrounding(ASec);
+        if APlat.High < ASec.FloorHeight then
+          APlat.High := ASec.FloorHeight;
+        APlat.Wait := AArgs[2];
+        APlat.Status := TPlatStatus(ARandom.NextPlay and 1);
       end;
     TUdmfPlatKind.PerpetualRaiseLip:
       begin
-        plat.Low := AWorld.LowestFloorSurrounding(sec) + args[3] * FRACUNIT;
-        if plat.Low > sec.FloorHeight then
-          plat.Low := sec.FloorHeight;
-        plat.High := AWorld.HighestFloorSurrounding(sec);
-        if plat.High < sec.FloorHeight then
-          plat.High := sec.FloorHeight;
-        plat.Wait := args[2];
-        plat.Status := TPlatStatus(ARandom.NextPlay and 1);
+        APlat.Low := AWorld.LowestFloorSurrounding(ASec) + AArgs[3] * FRACUNIT;
+        if APlat.Low > ASec.FloorHeight then
+          APlat.Low := ASec.FloorHeight;
+        APlat.High := AWorld.HighestFloorSurrounding(ASec);
+        if APlat.High < ASec.FloorHeight then
+          APlat.High := ASec.FloorHeight;
+        APlat.Wait := AArgs[2];
+        APlat.Status := TPlatStatus(ARandom.NextPlay and 1);
       end;
   end;
 end;

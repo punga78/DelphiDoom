@@ -72,7 +72,7 @@ const
     0, 0,   1, 0,   1, 1,   0, 1);
 
 /// <summary>A triangle of three point indexes</summary>
-function Tri(const A, B, C: Integer): TCubeTriangle;
+function Tri(const AA, AB, AC: Integer): TCubeTriangle;
 
 /// <summary>A file of Tests\Data\Models\static (the folder is found from the executable)</summary>
 function StaticDataFile(const AName: string): TBytes;
@@ -126,11 +126,11 @@ implementation
 uses
   System.IOUtils;
 
-function Tri(const A, B, C: Integer): TCubeTriangle;
+function Tri(const AA, AB, AC: Integer): TCubeTriangle;
 begin
-  Result[0] := A;
-  Result[1] := B;
-  Result[2] := C;
+  Result[0] := AA;
+  Result[1] := AB;
+  Result[2] := AC;
 end;
 
 function StaticDataFile(const AName: string): TBytes;

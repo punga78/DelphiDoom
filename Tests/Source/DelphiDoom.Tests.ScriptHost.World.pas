@@ -104,8 +104,8 @@ type
     function SkyPicture: string;
     procedure MoveSectorZ(const AIndex: Integer; const ADelta: Integer);
     procedure PlaySectorSound(const AIndex: Integer; const AName: string);
-    procedure SetFloorSlope(const AIndex: Integer; const X1, Y1, Z1, X2, Y2, Z2, X3, Y3, Z3: Integer);
-    procedure SetCeilingSlope(const AIndex: Integer; const X1, Y1, Z1, X2, Y2, Z2, X3, Y3, Z3: Integer);
+    procedure SetFloorSlope(const AIndex: Integer; const AX1, AY1, AZ1, AX2, AY2, AZ2, AX3, AY3, AZ3: Integer);
+    procedure SetCeilingSlope(const AIndex: Integer; const AX1, AY1, AZ1, AX2, AY2, AZ2, AX3, AY3, AZ3: Integer);
   end;
 
   [TestFixture]
@@ -228,14 +228,14 @@ type
 var
   GUsedList: TScriptFunctionList;
 
-function OnUsesWorldList(Sender: TPSPascalCompiler; const Name: TbtString): Boolean;
+function OnUsesWorldList(ASender: TPSPascalCompiler; const AName: TbtString): Boolean;
 begin
-  Result := string(Name) = 'SYSTEM';
+  Result := string(AName) = 'SYSTEM';
   if Result then
   begin
-    Sender.AddTypeS('fixed_t', 'Integer');
-    Sender.AddTypeS('TIntegerArray', 'array of Integer');
-    GUsedList.RegisterCompiler(Sender);
+    ASender.AddTypeS('fixed_t', 'Integer');
+    ASender.AddTypeS('TIntegerArray', 'array of Integer');
+    GUsedList.RegisterCompiler(ASender);
   end;
 end;
 
@@ -612,16 +612,16 @@ begin
   Writes := Writes + Format('N(%d,%s)', [AIndex, AName]);
 end;
 
-procedure TFakeWorld.SetFloorSlope(const AIndex: Integer; const X1, Y1, Z1, X2, Y2, Z2, X3, Y3, Z3: Integer);
+procedure TFakeWorld.SetFloorSlope(const AIndex: Integer; const AX1, AY1, AZ1, AX2, AY2, AZ2, AX3, AY3, AZ3: Integer);
 begin
   Writes := Writes + Format('F(%d,%d,%d,%d,%d,%d,%d,%d,%d,%d)',
-    [AIndex, X1, Y1, Z1, X2, Y2, Z2, X3, Y3, Z3]);
+    [AIndex, AX1, AY1, AZ1, AX2, AY2, AZ2, AX3, AY3, AZ3]);
 end;
 
-procedure TFakeWorld.SetCeilingSlope(const AIndex: Integer; const X1, Y1, Z1, X2, Y2, Z2, X3, Y3, Z3: Integer);
+procedure TFakeWorld.SetCeilingSlope(const AIndex: Integer; const AX1, AY1, AZ1, AX2, AY2, AZ2, AX3, AY3, AZ3: Integer);
 begin
   Writes := Writes + Format('C(%d,%d,%d,%d,%d,%d,%d,%d,%d,%d)',
-    [AIndex, X1, Y1, Z1, X2, Y2, Z2, X3, Y3, Z3]);
+    [AIndex, AX1, AY1, AZ1, AX2, AY2, AZ2, AX3, AY3, AZ3]);
 end;
 
 { TTestScriptHostWorld }

@@ -351,37 +351,37 @@ end;
 
 procedure TLibraryWorldRunner.PrintWorld(AGame: TGreedGame; ARandom: TGreedRandomTable; APrint: TWorldPrint);
 var
-  S: TGreedGameState;
+  LS: TGreedGameState;
   LIndex, LCount: Integer;
   LPlane: TGreedPlane;
   LBytes: array[0..GREED_MAP_TILES - 1] of Byte;
   LEvents: TWorldEvents;
   LGlobals: TWorldGlobals;
 begin
-  S := AGame.State;
+  LS := AGame.State;
   APrint.StartFrame;
-  APrint.Player(S.Player);
+  APrint.Player(LS.Player);
 
   APrint.Select(wsSprites);
   LCount := 0;
-  LIndex := S.Sprites.First;
+  LIndex := LS.Sprites.First;
   while LIndex <> GREED_POOL_NIL do
   begin
-    APrint.Sprite(LCount, PGreedSprite(S.Sprites.Item(LIndex))^);
+    APrint.Sprite(LCount, PGreedSprite(LS.Sprites.Item(LIndex))^);
     Inc(LCount);
-    LIndex := S.Sprites.Next(LIndex);
+    LIndex := LS.Sprites.Next(LIndex);
   end;
   APrint.Select(wsSprites);
   APrint.Int('count', LCount);
 
   APrint.Select(wsElevators);
   LCount := 0;
-  LIndex := S.Elevators.First;
+  LIndex := LS.Elevators.First;
   while LIndex <> GREED_POOL_NIL do
   begin
-    APrint.Elevator(LCount, S.Elevators.Item(LIndex)^);
+    APrint.Elevator(LCount, LS.Elevators.Item(LIndex)^);
     Inc(LCount);
-    LIndex := S.Elevators.Next(LIndex);
+    LIndex := LS.Elevators.Next(LIndex);
   end;
   APrint.Select(wsElevators);
   APrint.Int('count', LCount);
@@ -411,103 +411,103 @@ begin
   APrint.Block('mapflags', @LBytes[0], SizeOf(LBytes) - 320);
 
   FillChar(LEvents, SizeOf(LEvents), 0);
-  LEvents.Triggers := S.Triggers;
-  LEvents.Switches := S.Switches;
-  Move(S.Processes, LEvents.Processes, SizeOf(LEvents.Processes));
-  LEvents.NumProcesses := S.NumProcesses;
-  LEvents.NumZones := S.NumZones;
-  LEvents.FliPlayed := S.FliPlayed;
-  for LIndex := Low(S.Zones) to High(S.Zones) do
-    LEvents.Zones[LIndex] := S.Zones[LIndex];
+  LEvents.Triggers := LS.Triggers;
+  LEvents.Switches := LS.Switches;
+  Move(LS.Processes, LEvents.Processes, SizeOf(LEvents.Processes));
+  LEvents.NumProcesses := LS.NumProcesses;
+  LEvents.NumZones := LS.NumZones;
+  LEvents.FliPlayed := LS.FliPlayed;
+  for LIndex := Low(LS.Zones) to High(LS.Zones) do
+    LEvents.Zones[LIndex] := LS.Zones[LIndex];
   for LIndex := 0 to 3 do
-    LEvents.Primaries[LIndex] := S.Primaries[LIndex];
+    LEvents.Primaries[LIndex] := LS.Primaries[LIndex];
   for LIndex := 0 to 13 do
-    LEvents.Secondaries[LIndex] := S.Secondaries[LIndex];
+    LEvents.Secondaries[LIndex] := LS.Secondaries[LIndex];
   for LIndex := 0 to 1 do
-    LEvents.PCount[LIndex] := S.PCount[LIndex];
+    LEvents.PCount[LIndex] := LS.PCount[LIndex];
   for LIndex := 0 to 6 do
-    LEvents.SCount[LIndex] := S.SCount[LIndex];
-  LEvents.BonusTime := S.BonusTime;
-  LEvents.LevelScore := S.LevelScore;
+    LEvents.SCount[LIndex] := LS.SCount[LIndex];
+  LEvents.BonusTime := LS.BonusTime;
+  LEvents.LevelScore := LS.LevelScore;
   APrint.Events(LEvents);
 
   FillChar(LGlobals, SizeOf(LGlobals), 0);
   LGlobals.RandomOffset := ARandom.Offset;
-  LGlobals.TimeCount := S.TimeCount;
-  LGlobals.Frames := S.Frames;
-  LGlobals.WeapDelay := S.WeapDelay;
-  LGlobals.SpriteMoveTime := S.SpriteMoveTime;
-  LGlobals.SecretDelay := S.SecretDelay;
-  LGlobals.InventoryDelay := S.InventoryDelay;
-  LGlobals.UseDelay := S.UseDelay;
-  LGlobals.JumpDelay := S.JumpDelay;
-  LGlobals.KeyboardDelay := S.KeyboardDelay;
-  LGlobals.RearViewTime := S.RearViewTime;
-  LGlobals.RearViewDelay := S.RearViewDelay;
-  LGlobals.InventoryTime := S.InventoryTime;
-  LGlobals.ChangingWeapons := S.ChangingWeapons;
-  LGlobals.WeaponLowering := S.WeaponLowering;
-  LGlobals.QuitGame := S.QuitGame;
-  LGlobals.HeatMode := S.HeatMode;
-  LGlobals.GodMode := S.GodMode;
-  LGlobals.MotionMode := S.MotionMode;
-  LGlobals.HurtBorder := S.HurtBorder;
-  LGlobals.DoorSound := S.DoorSound;
-  LGlobals.DeadRestart := S.DeadRestart;
-  LGlobals.ExitLevel := S.ExitLevel;
-  LGlobals.ExitExists := S.ExitExists;
-  LGlobals.WarpJammer := S.WarpJammer;
-  LGlobals.AutoRun := S.AutoRun;
-  LGlobals.RearViewOn := S.RearViewOn;
-  LGlobals.CheckTrigger := S.CheckTrigger;
-  LGlobals.UseItem := S.UseItem;
-  LGlobals.GoIRight := S.GoIRight;
-  LGlobals.GoILeft := S.GoILeft;
-  LGlobals.MidgetMode := S.MidgetMode;
-  LGlobals.AutoTarget := S.AutoTarget;
-  LGlobals.ToggleGoalItem := S.ToggleGoalItem;
-  LGlobals.WeapMode := S.WeapMode;
-  LGlobals.NewWeapon := S.NewWeapon;
-  LGlobals.WeaponYChange := S.WeaponYChange;
-  LGlobals.HeadBob := S.HeadBob;
-  LGlobals.WeapBob := S.WeapBob;
-  LGlobals.ChangeLight := S.ChangeLight;
-  LGlobals.Lighting := S.Lighting;
-  LGlobals.TurnRate := S.TurnRate;
-  LGlobals.MapMode := S.MapMode;
-  LGlobals.ScrollView := S.ScrollView;
-  LGlobals.DoorX := S.DoorX;
-  LGlobals.DoorY := S.DoorY;
-  LGlobals.Warping := S.Warping;
-  LGlobals.GoalItem := S.GoalItem;
-  LGlobals.SpecialEffect := S.SpecialEffect;
-  LGlobals.FallDamage := S.FallDamage;
-  LGlobals.WallAnimCount := S.WallAnimCount;
-  LGlobals.SongNum := S.SongNum;
-  LGlobals.MoveRate := S.MoveRate;
-  LGlobals.StrafRate := S.StrafRate;
-  LGlobals.FallRate := S.FallRate;
-  LGlobals.WarpX := S.WarpX;
-  LGlobals.WarpY := S.WarpY;
-  LGlobals.WallAnimationTime := S.WallAnimationTime;
-  LGlobals.SpecialEffectTime := S.SpecialEffectTime;
-  LGlobals.SwitchTime := S.SwitchTime;
-  LGlobals.PlayerAngle64 := S.PlayerAngle64;
-  LGlobals.BonusTime := S.BonusItem.Time;
-  LGlobals.BonusScore := S.BonusItem.Score;
-  LGlobals.BonusTileX := S.BonusItem.TileX;
-  LGlobals.BonusTileY := S.BonusItem.TileY;
-  LGlobals.BonusMapSpot := S.BonusItem.MapSpot;
-  LGlobals.BonusNum := S.BonusItem.Num;
+  LGlobals.TimeCount := LS.TimeCount;
+  LGlobals.Frames := LS.Frames;
+  LGlobals.WeapDelay := LS.WeapDelay;
+  LGlobals.SpriteMoveTime := LS.SpriteMoveTime;
+  LGlobals.SecretDelay := LS.SecretDelay;
+  LGlobals.InventoryDelay := LS.InventoryDelay;
+  LGlobals.UseDelay := LS.UseDelay;
+  LGlobals.JumpDelay := LS.JumpDelay;
+  LGlobals.KeyboardDelay := LS.KeyboardDelay;
+  LGlobals.RearViewTime := LS.RearViewTime;
+  LGlobals.RearViewDelay := LS.RearViewDelay;
+  LGlobals.InventoryTime := LS.InventoryTime;
+  LGlobals.ChangingWeapons := LS.ChangingWeapons;
+  LGlobals.WeaponLowering := LS.WeaponLowering;
+  LGlobals.QuitGame := LS.QuitGame;
+  LGlobals.HeatMode := LS.HeatMode;
+  LGlobals.GodMode := LS.GodMode;
+  LGlobals.MotionMode := LS.MotionMode;
+  LGlobals.HurtBorder := LS.HurtBorder;
+  LGlobals.DoorSound := LS.DoorSound;
+  LGlobals.DeadRestart := LS.DeadRestart;
+  LGlobals.ExitLevel := LS.ExitLevel;
+  LGlobals.ExitExists := LS.ExitExists;
+  LGlobals.WarpJammer := LS.WarpJammer;
+  LGlobals.AutoRun := LS.AutoRun;
+  LGlobals.RearViewOn := LS.RearViewOn;
+  LGlobals.CheckTrigger := LS.CheckTrigger;
+  LGlobals.UseItem := LS.UseItem;
+  LGlobals.GoIRight := LS.GoIRight;
+  LGlobals.GoILeft := LS.GoILeft;
+  LGlobals.MidgetMode := LS.MidgetMode;
+  LGlobals.AutoTarget := LS.AutoTarget;
+  LGlobals.ToggleGoalItem := LS.ToggleGoalItem;
+  LGlobals.WeapMode := LS.WeapMode;
+  LGlobals.NewWeapon := LS.NewWeapon;
+  LGlobals.WeaponYChange := LS.WeaponYChange;
+  LGlobals.HeadBob := LS.HeadBob;
+  LGlobals.WeapBob := LS.WeapBob;
+  LGlobals.ChangeLight := LS.ChangeLight;
+  LGlobals.Lighting := LS.Lighting;
+  LGlobals.TurnRate := LS.TurnRate;
+  LGlobals.MapMode := LS.MapMode;
+  LGlobals.ScrollView := LS.ScrollView;
+  LGlobals.DoorX := LS.DoorX;
+  LGlobals.DoorY := LS.DoorY;
+  LGlobals.Warping := LS.Warping;
+  LGlobals.GoalItem := LS.GoalItem;
+  LGlobals.SpecialEffect := LS.SpecialEffect;
+  LGlobals.FallDamage := LS.FallDamage;
+  LGlobals.WallAnimCount := LS.WallAnimCount;
+  LGlobals.SongNum := LS.SongNum;
+  LGlobals.MoveRate := LS.MoveRate;
+  LGlobals.StrafRate := LS.StrafRate;
+  LGlobals.FallRate := LS.FallRate;
+  LGlobals.WarpX := LS.WarpX;
+  LGlobals.WarpY := LS.WarpY;
+  LGlobals.WallAnimationTime := LS.WallAnimationTime;
+  LGlobals.SpecialEffectTime := LS.SpecialEffectTime;
+  LGlobals.SwitchTime := LS.SwitchTime;
+  LGlobals.PlayerAngle64 := LS.PlayerAngle64;
+  LGlobals.BonusTime := LS.BonusItem.Time;
+  LGlobals.BonusScore := LS.BonusItem.Score;
+  LGlobals.BonusTileX := LS.BonusItem.TileX;
+  LGlobals.BonusTileY := LS.BonusItem.TileY;
+  LGlobals.BonusMapSpot := LS.BonusItem.MapSpot;
+  LGlobals.BonusNum := LS.BonusItem.Num;
   LGlobals.BonusSprite := -1;
   LCount := 0;
-  LIndex := S.Sprites.First;
+  LIndex := LS.Sprites.First;
   while LIndex <> GREED_POOL_NIL do
   begin
-    if LIndex = S.BonusItem.Sprite then
+    if LIndex = LS.BonusItem.Sprite then
       LGlobals.BonusSprite := LCount;
     Inc(LCount);
-    LIndex := S.Sprites.Next(LIndex);
+    LIndex := LS.Sprites.Next(LIndex);
   end;
   LGlobals.InventoryCursor := AGame.Inventory.Cursor;
   LGlobals.FireGrenade := AGame.Inventory.FireGrenade;
@@ -517,10 +517,10 @@ begin
   LGlobals.MetalCount := AGame.Parts.Spawner.MetalCount;
   LGlobals.MouseDX := AGame.Parts.Control.MouseDX;
   LGlobals.MouseDY := AGame.Parts.Control.MouseDY;
-  for LIndex := Low(S.Weapons) to High(S.Weapons) do
+  for LIndex := Low(LS.Weapons) to High(LS.Weapons) do
   begin
-    LGlobals.WeaponCharge[LIndex] := S.Weapons[LIndex].Charge;
-    LGlobals.WeaponChargeTime[LIndex] := S.Weapons[LIndex].ChargeTime;
+    LGlobals.WeaponCharge[LIndex] := LS.Weapons[LIndex].Charge;
+    LGlobals.WeaponChargeTime[LIndex] := LS.Weapons[LIndex].ChargeTime;
   end;
   APrint.Globals(LGlobals);
 end;

@@ -63,9 +63,9 @@ const
     '00000000010500000000000000000000C0FF3F00000100000000000000000102000100000001050000000000000000000090' +
     '00400100000100000001050000000000000000000080FC3F09050000000009';
 
-function OnUsesOnlySystem(Sender: TPSPascalCompiler; const Name: TbtString): Boolean;
+function OnUsesOnlySystem(ASender: TPSPascalCompiler; const AName: TbtString): Boolean;
 begin
-  Result := string(Name) = 'SYSTEM';
+  Result := string(AName) = 'SYSTEM';
 end;
 
 { TTestScriptHostCompiledExtended }

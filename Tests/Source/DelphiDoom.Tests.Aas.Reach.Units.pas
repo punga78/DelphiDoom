@@ -489,8 +489,8 @@ begin
   try
     LFirst := LHeap.Allocate;
     LSecond := LHeap.Allocate;
-    Assert.IsTrue(LFirst <> nil);
-    Assert.IsTrue(LSecond <> nil);
+    Assert.IsTrue(Assigned(LFirst));
+    Assert.IsTrue(Assigned(LSecond));
     Assert.IsTrue(LFirst <> LSecond);
     Assert.AreEqual<Integer>(2, LHeap.Count);
     // the links are zeroed
@@ -513,12 +513,12 @@ begin
   LHeap := TAasReachHeap.Create(LImportIntf, 2, 3);
   try
     for LIndex := 1 to 3 do
-      Assert.IsTrue(LHeap.Allocate <> nil);
+      Assert.IsNotNull(LHeap.Allocate);
     // the error is printed when the last link is given out
     Assert.AreEqual<Integer>(1, LImport.Count);
     Assert.AreEqual<Integer>(PRT_FATAL, LImport.Level(0));
     Assert.AreEqual('AAS_MAX_REACHABILITYSIZE', LImport.Message(0));
-    Assert.IsTrue(LHeap.Allocate = nil);
+    Assert.IsNull(LHeap.Allocate);
     Assert.AreEqual<Integer>(1, LImport.Count);
     Assert.AreEqual<Integer>(3, LHeap.Count);
   finally
@@ -555,7 +555,7 @@ begin
   LHeap := TAasReachHeap.Create(TFakeImport.Create, 4, 10);
   try
     Assert.IsFalse(LHeap.Exists(1, 2));
-    Assert.IsTrue(LHeap.Head(1) = nil);
+    Assert.IsTrue(not Assigned(LHeap.Head(1)));
     LLink := LHeap.Allocate;
     LLink^.AreaNum := 2;
     LHeap.Push(1, LLink);
@@ -579,7 +579,7 @@ var
 begin
   LHeap := TAasReachHeap.Create(TFakeImport.Create, 1, 0);
   try
-    Assert.IsTrue(LHeap.Allocate = nil);
+    Assert.IsNull(LHeap.Allocate);
   finally
     LHeap.Free;
   end;
