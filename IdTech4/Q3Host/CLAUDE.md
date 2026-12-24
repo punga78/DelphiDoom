@@ -192,3 +192,7 @@ Collega `TQ3NetAddressEx` e i socket doppi **senza cambiare `TQ3NetAddress`** (2
 ## servercache.dat (issue #254)
 
 `ServerCache.Codec` (byte), `ServerCache.Intf`, `ServerCache.DiskStore`; `TQ3LanServers` riceve il deposito dal costruttore (nil: come prima). Il record `TQ3LanServer` e' in `UiLanServers.Types`. Golden `servercache.golden.txt` del C vero: `sh Tools/Verifica/254/build-servercache.sh <cartella>`, poi `<cartella>/cachegen.exe`.
+
+## Il ciclo botlib - macchina (issue #254, 2026-12-24)
+
+`TQ3BotBsp.FMemory` e' `[weak]`: la macchina tiene l'host, l'host la libreria dei bot, la libreria il `TQ3BotBsp`; con il riferimento forte ogni host di `qagame` restava tutto in memoria (circa 8 MB per server, centinaia con il client a finestra nei test). Cio' che la libreria dei bot o un gestore di trap tiene non ha riferimenti forti a `IQvmMachine`/`IQvmMemory`. Test: `Tests.Q3Host.BotBsp`.
