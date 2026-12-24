@@ -24,30 +24,65 @@ type
     procedure FlushEffects;
     procedure ClearWorld;
   public
+    /// <summary>Takes over the system random hook of the old code and resets it to the default setup</summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>
+    ///   Empties the globals of the old code (cars, path, record table, effects) and fills the race from the
+    ///   setup, with a new random generator seeded by it
+    /// </summary>
     procedure Reset(const ASetup: TRacingScenarioSetup);
+    /// <summary>Points the harness to the ground map; the memory stays of the caller</summary>
     procedure SetGround(AMap: PByte; ASize: Integer);
+    /// <summary>The globals racetime and leveltime</summary>
     procedure SetClocks(ARaceTime, ALevelTime: Integer);
+    /// <summary>The global race.racestatus</summary>
     procedure SetStatus(AStatus: TRacingStatus);
+    /// <summary>The globals viewx and viewy</summary>
     procedure SetView(AX, AY: Integer);
+    /// <summary>Builds rtlpaths with one map object per point and orders it; False for no points</summary>
     function LoadTrack(const APoints: array of TRacingPathPoint): Boolean;
+    /// <summary>One line per path point: links, distances and the sum of the times of the visits</summary>
     procedure DescribeTrack(ALines: TStrings);
+    /// <summary>The index in rtlpaths of what SH_GetNextPath chooses for a car at (AX, AY)</summary>
     function NextPath(AX, AY: Integer): Integer;
+    /// <summary>
+    ///   One tic of the car through a temporary mobj_t, driven by the input or by the AI according to AKind;
+    ///   the sounds and particles of the tic go to the effect log
+    /// </summary>
     procedure MoveCar(var ACar: TRacingCarState; var APlayer: TRacingPlayerState;
       const AInput: TRacingPlayerInput; AKind: TRacingDriverKind);
+    /// <summary>
+    ///   The ranking SH_CalculatePositions gives to the cars, linked as thinkers in the order received; Index
+    ///   is the position in ACars
+    /// </summary>
     function Positions(const ACars: array of TRacingPositionInput): TArray<TRacingPositionItem>;
+    /// <summary>The times of SH_GetTimeLaps for the car info of the car, read from the current path</summary>
     procedure LapTimes(const ACar: TRacingCarState; out ATimes: TRacingLapTimes);
+    /// <summary>The score of the player as the last MoveCar of a person left it</summary>
     function PlayerScore: TRacingScore;
+    /// <summary>The effects since Reset; the list stays of this object</summary>
     function EffectLog: TStrings;
+    /// <summary>The ordinal of SH_GroundTypeAtXY</summary>
     function GroundType(AX, AY: Integer): Integer;
+    /// <summary>SH_SlipperFactorAtXY</summary>
     function Slip(AX, AY: Integer): Integer;
+    /// <summary>SH_SlipCalculation</summary>
     function SlipCalculation(AForce: Integer; ASlip: Byte): Integer;
+    /// <summary>Zeroes the global record table</summary>
     procedure ScoreClear;
+    /// <summary>Offers the score to the record table through a temporary player with that name</summary>
     procedure ScoreUpdate(const AScore: TRacingScore; const AName: string; ASkill: TRacingSkill);
+    /// <summary>SH_CheckLapRecord for the time of a lap</summary>
     function ScoreCheck(AEpisode, AMap: Integer; ACarType: TRacingCarType; ATime: Integer): Boolean;
+    /// <summary>A copy of the raw bytes of the record table, to compare with the new code</summary>
     function ScoreBytes: TBytes;
+    /// <summary>The size of one item of the record table</summary>
     function ScoreItemSize: Integer;
+    /// <summary>
+    ///   Runs SH_InitLevelCars on a new world with AStartCount start positions and gives the car info assigned
+    ///   to each of them; the world is emptied again
+    /// </summary>
     function Grid(AStartCount: Integer; ACarType: TRacingCarType; const APlayerCars: array of Integer): TArray<Integer>;
   end;
 

@@ -18,6 +18,7 @@ Uso e codici di uscita: [README.md](README.md). Il composition root del **gioco*
 | `EngineSound`, `SoundLog` | `soundSystem` di `IdTech4\D3Sound` su un dispositivo nullo (`ID3SoundSystem` del ciclo di vita): cache dei campioni sul file system, mondo dato al gioco in `LoadGameDLL`; il tempo del mixaggio avanza di 16 ms per tic; la cache vive fino al distruttore del motore (dopo il gioco) |
 | `EngineLinks`, `EngineLog`, `HostControls`, `ConsoleSubsystem`, `DeclSubsystem`, `Types` | collegamenti tardivi e adattatori piccoli |
 | `RenderSummary` (`TD3RenderSummary`), `Md5RenderModels` (`TD3Md5RenderModels`, GPL v3) | riepilogo del rendering (fase 8, quinta fetta): 8 viste dall'occhio del giocatore nel mondo di rendering del gioco, che `TD3RenderPresenter` di `D3Game` riempie a ogni fotogramma (`Present`); conteggi di superfici di luce e ombre con la geometria, luci proiettate, di nebbia e di fusione. `TD3Md5RenderModels` da' al gioco i modelli di rendering degli MD5 (`ID3RenderModels`, chiave `NativeInt` dell'indirizzo della mesh). La sonda della quarta fetta (`RenderProbe`) non c'e' piu' |
+| `RenderBackend` (`TD3RenderBackend`, GPL v3), `RecordApplication` (`TD3RecordApplication`), `GlWindowApplication` (`TD3GlWindowApplication`), `Render.CommandLine`, `FrameCallCounter`, `RecordedFrame.Types`, `RenderReport`, `BackendLog`, `NullWindow`, `Render.GlWindow` | il backend ARB2 sul gioco (fetta 9 di `docs\DOOM3_BACKEND_ARB2.md`, 2026-12-23): `TD3RenderBackend` fa il `TD3BackendRenderer` di `IdTech4\D3Backend` sui file del gioco (immagini, programmi, cinematiche RoQ), sulle dichiarazioni e sul mondo di rendering, e disegna la vista del giocatore o le 8 viste del riepilogo; `-record` (dispositivo che registra, `TD3FrameCallCounter` davanti a `TGlCallRecorder`) e `-glwindow` (`TD3GlDevice` nella finestra di `TD3RenderGlWindow`, nominata **solo da `Doom3.dpr`**: `ID3GlContext` di `D3Backend` iniettato con una factory) |
 | `GuiSystem` (`TD3GuiSystem`), `EntityGuis` (GPL v3), `GuiDrawing`, `GuiDrawing.Types`, `GuiMaterial`, `GuiMaterials`, `GuiTables`, `GuiLanguage`, `GuiLog`, `RenderGuiAdapter`, `SceneObserver` | gui disegnate nel riepilogo (2026-12-19): gestore delle gui di `IdTech4\Gui` sul file system del gioco (`TD3Engine.Files`), tabelle delle dichiarazioni (`TD3Engine.DeclManager`) e dizionario `strings/english.lang`; gui delle entita' (`AddRenderGui`, `UpdateGuiParms`); `R_RenderGuiSurf` sulle superfici gui delle 8 viste (`TD3RenderSummary.OnScene`); materiali per nome senza immagine (larghezza 0, nessuna cinematica). Riga in coda al riepilogo (README) |
 
 - **Geometria nel gioco**: `TD3EngineSteps` passa a `TD3GameComposition` la pulizia delle superfici
@@ -31,6 +32,16 @@ Uso e codici di uscita: [README.md](README.md). Il composition root del **gioco*
   `TD3StaticFileFactory`) al mondo del gioco dopo quello delle particelle. Il riepilogo conta i modelli statici e le
   definizioni degli effetti (`render static models`, `render effects`, README) e salta le maniglie liberate
   (`ID3RenderEntityHandles`).
+
+- **Backend (fetta 9)**: il renderer nasce **dopo il primo fotogramma** (il comando `map` gira nel primo `RunFrame`:
+  servono le dichiarazioni e il mondo della mappa) e muore **prima del motore** (tiene materiali, dichiarazioni e mondo).
+  Le eccezioni in virgola mobile sono mascherate solo attorno alle chiamate grafiche (`TD3BackendRenderer`: creazione,
+  `RenderFrame`, distruzione; in `-glwindow` anche i metodi di `TD3RenderGlWindow` e le domande al driver), come gira
+  l'originale, con `TD3FloatMask` (FPU **e** SSE: a Win32 `SetExceptionMask` non tocca MXCSR): senza, mars_city1 da' `EZeroDivide` nel primo fotogramma (punto non cercato); `-headless` non cambia. Il
+  riepilogo di `-headless` e i suoi test non toccano nulla di questo: `Doom3.dpr` sceglie l'applicazione dalla riga di
+  comando (`TD3RenderCommandLine.IsRequested`). Test: `Tests.D3BackendScene` (`Doom3.FrameCallCounter` 5,
+  `Doom3.RenderCommandLine` 4, `Doom3.RecordMarsCity` 1 e `Doom3.RealRoq` 1 con i dati veri). `TD3BackendLog` con l'eco
+  (`-glwindow`) scrive le righe del backend mentre arrivano: sono le risposte del driver ai programmi ARB.
 
 ## Regole che costano
 
@@ -68,7 +79,9 @@ Non avvia il motore: file system di `Framework\Formati\Wad`, manager delle dichi
 
 - `Gl.Screen` la nomina **solo `Doom3.dpr`**: i test non linkano OpenGL e non aprono finestre.
 - `Gl.Context` ha un `class constructor` che rimette le maschere delle eccezioni in virgola mobile: senza, il solo
-  linkare `dglOpenGL` le spegnerebbe anche per `-headless`.
+  linkare `dglOpenGL` le spegnerebbe anche per `-headless`. Il contesto maschera FPU e SSE per tutta la sua vita con
+  `TD3FloatMask` di `IdTech4\D3Backend` (a Win32 `SetExceptionMask` non tocca MXCSR) e rimette le due maschere di prima;
+  senza test (serve un contesto vero): solo compilato.
 
 **Tempi di caricamento (issue #255).** `Doom3 -headless` su `game/mars_city1` (Win64): 10-16 s, erano 180-270 s;
 la causa era in `Framework\Formati\Wad` (vedi il suo `CLAUDE.md`). Quello che resta e' soprattutto la lettura del testo

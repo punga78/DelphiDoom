@@ -4,6 +4,8 @@
 {                                                                              }
 {  Doom3 -headless [-frames N] +set fs_basepath <folder> +map <name>           }
 {  Doom3 -viewmap +set fs_basepath <folder> +map <name>                       }
+{  Doom3 -record <file> [-frames N] [-from F] +set fs_basepath <folder> +map   }
+{  Doom3 -glwindow [-frames N] +set fs_basepath <folder> +map <name>           }
 {                                                                              }
 {  The program links units derived from the Doom 3 GPL source code, so it is   }
 {  available under the GNU General Public License, version 3 or (at your       }
@@ -27,8 +29,13 @@ uses
   DelphiDoom.Doom3.View.CommandLine in 'DelphiDoom.Doom3.View.CommandLine.pas',
   DelphiDoom.Doom3.View.Screen.Intf in 'DelphiDoom.Doom3.View.Screen.Intf.pas',
   DelphiDoom.Doom3.View.Application in 'DelphiDoom.Doom3.View.Application.pas',
+  DelphiDoom.Doom3.Render.CommandLine in 'DelphiDoom.Doom3.Render.CommandLine.pas',
+  DelphiDoom.Doom3.RecordApplication in 'DelphiDoom.Doom3.RecordApplication.pas',
+  DelphiDoom.D3Backend.GlContext.Intf,
+  DelphiDoom.Doom3.GlWindowApplication in 'DelphiDoom.Doom3.GlWindowApplication.pas',
   // the window and OpenGL are named here only
-  DelphiDoom.Doom3.View.Gl.Screen in 'DelphiDoom.Doom3.View.Gl.Screen.pas';
+  DelphiDoom.Doom3.View.Gl.Screen in 'DelphiDoom.Doom3.View.Gl.Screen.pas',
+  DelphiDoom.Doom3.Render.GlWindow in 'DelphiDoom.Doom3.Render.GlWindow.pas';
 
 var
   LArguments: TArray<string>;
@@ -61,6 +68,14 @@ begin
         begin
           Result := TD3ViewGlScreen.Create(ATitle, AWidth, AHeight);
         end)
+    else if TD3RenderCommandLine.RequestedMode(LArguments) = TD3RenderMode.GlWindow then
+      ExitCode := TD3GlWindowApplication.Run(LArguments, LEnvironment,
+        function(const ATitle: string; const AWidth, AHeight: Integer): ID3GlContext
+        begin
+          Result := TD3RenderGlWindow.Create(ATitle, AWidth, AHeight);
+        end)
+    else if TD3RenderCommandLine.RequestedMode(LArguments) = TD3RenderMode.Recording then
+      ExitCode := TD3RecordApplication.Run(LArguments, LEnvironment)
     else
       ExitCode := TD3HeadlessApplication.Run(LArguments, LEnvironment);
   except

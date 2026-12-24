@@ -3,8 +3,10 @@
 Backend ARB2 di Doom 3 (issue #255, fase 8; progetto e fette in `docs\DOOM3_BACKEND_ARB2.md`). Strato: modulo
 `IdTech4` (`docs\Strati.psd1`); usa `Framework\Sistema\OpenGlBinding` e il suo `Recorder` (L3), `Framework\Base\Logging`
 (L0), `IdTech4\Decl` (i `GLS_*`, `TMaterialCullType`, `TMaterialStage`) e, dalla fetta 2, `IdTech4\D3Render`
-(`TD3ScreenRect`, `TD3Matrix4`, `TD3Transform`, `TD3MatrixProduct`, `TD3DrawPass`; `D3_SS_SUBVIEW` di `Frontend.Types`). **Non e' collegato a nulla**: nessun eseguibile lo usa ancora
-(il collegamento e' la fetta 9).
+(`TD3ScreenRect`, `TD3Matrix4`, `TD3Transform`, `TD3MatrixProduct`, `TD3DrawPass`; `D3_SS_SUBVIEW` di `Frontend.Types`). **Collegato dalla fetta 9** (2026-12-23):
+`Doom3 -record` (dispositivo che registra) e `Doom3 -glwindow` (contesto vero, mai eseguito) lo usano attraverso
+`TD3BackendRenderer`; dalla fetta 9 usa anche `Framework\Formati\Texture` (`R_LoadImage`), `Framework\Formati\Imaging`
+(programmi delle immagini), `Framework\Formati\Cinematic` (RoQ) e `Framework\Matematica\IdLib` (file system).
 
 ## Fetta 1 (2026-12-19): dispositivo GL e macchina a stati
 
@@ -692,3 +694,95 @@ Backend ARB2 di Doom 3 (issue #255, fase 8; progetto e fette in `docs\DOOM3_BACK
   non e' stato cercato in mars_city1.
 - **Test**: `Tests.D3Backend` 199 (15 nuovi: parita' 5, `InteractionPass` 10), `Tests.D3BackendScene` 41 (8 nuovi:
   `SceneShadows` 6, falloff di default 1, mars_city1 1), Win32 e Win64.
+
+## Fetta 9 (2026-12-23, ondata S2): il collegamento al gioco, la tabella delle immagini, i file
+
+- **Cosa c'e'** (unit nuove): `TD3BackendRenderer` (`Renderer`, GPL v3: il composition root del backend di un gioco,
+  nell'ordine che la fabbrica chiede: interazioni, ciclo delle luci, passate dopo il ciclo, backend; `R_ARB2_Init` e
+  `ReloadPrograms` alla creazione; `RenderFrame(scene, fotogramma)`: `RC_SET_BUFFER`, i comandi dell'adattatore per ogni
+  scena, `RC_SWAP_BUFFERS`, `ExecuteCommands`, poi `EndFrame` delle due cache), `TD3BackendRendererConfig` e
+  `TD3BackendFrameStats` (`Renderer.Types`), `TD3ImageManager` (`ImageManager`, GPL v3: `idImageManager::Init` con le 22
+  immagini nell'ordine dell'originale, `ImageFromFunction`, `ImageFromFile`, `GetImage`; un'immagine di file e' un
+  `TD3GlImage` il cui generatore e' la parte dei file di `ActuallyLoadImage`; e' anche `ID3BackendImageResolver` e
+  `ID3BackendInteractionImages`, cosi' `_black` e' la stessa istanza per i materiali e per le interazioni),
+  `ID3ImageManager`, `TD3ImageEntryInfo` (`ImageManager.Types`), `TD3ImageFileLoader` (`ImageFileLoader`, GPL v3:
+  `R_LoadImageProgram` su `TImagingImageProgram` e `R_LoadCubeImages` con le rotazioni delle facce della camera),
+  `TD3ImageProgramSource` (`R_LoadImage(..., makePowerOf2 = true)` su `TIdImageLoader`), `TD3BackendGameFiles` (`GameFiles`:
+  `ID3ProgramSource` e `IIdImageSource` su `IIdLibFileSystem`), `TD3ArbProgramNumbers` (`ID3BackendProgramNumbers` su
+  `FindProgram`), `TD3StageCinematics` (`ID3BackendCinematics`: la cinematica di uno stadio aperta al primo disegno e tenuta;
+  un'apertura nil e' `ED3BackendException`) e `TD3RoqCinematic` (`ID3BackendCinematic` su `IRoqPlayer`; senza player, cioe'
+  file mancante o `soundMap`, nessuna immagine: lo stadio lega `_black`), `TD3GlDriverConfig` (`R_CheckPortableExtensions`
+  sulle risposte del driver: unita' limitate a 1..8, estensioni trovate come `strstr`, `glVersion` in `float`),
+  `ID3GlContext` (`GlContext.Intf`: finestra e contesto; l'implementazione Windows e' `TD3RenderGlWindow` di
+  `IdTech4\Doom3`). Il programma: `IdTech4\Doom3\README.md` (`-record`, `-glwindow`).
+- **Oracolo della tabella e dei file**: `Tools\Verifica\255\Build-Harness-ImageFiles.ps1` + `harness_imagefiles.cpp` (ricetta
+  della 108: il vero idlib, quindi il **vero `idLexer`** per i programmi delle immagini, mai confrontato prima col C++) tagliano
+  gli enum di `Material.h` e `Image.h`, **interi** `Image_process.cpp` e `Image_program.cpp`, i caricatori di `Image_files.cpp`
+  (`LoadBMP`, `LoadPCX`, `LoadPCX32`, `LoadTGA`, `R_LoadImage`, `R_LoadCubeImages`; `LoadJPG` e' uno stub: libjpeg non e'
+  compilata e i pk4 di Doom 3 non hanno `.jpg`) e `idImageManager::AllocImage`, `ImageFromFunction`, `ImageFromFile`,
+  `GetImage` di `Image_init.cpp`, con un `idImage` finto (i membri letti e scritti; `ShouldImageBePartialCached` falso come
+  con `image_useCache 0`, `image_preload` 0, `image_roundDown` 1). Con `DD_D3IMAGEFILES_FOLDER=<cartella fuori dal
+  repository>` `TTestD3BackendImageFilesMarsCity` (Tests.D3BackendScene) rifa' le 8 viste della partenza dopo 100 fotogrammi
+  con l'adattatore di scena e la tabella di produzione, scrive i riferimenti dei materiali (`refs.txt`, nell'ordine delle
+  chiamate) e i file letti (`files\`), e confronta: **360 riferimenti, 331 immagini (309 di file), 978 righe uguali a Win32
+  e a Win64** (a quale immagine va ogni riferimento, nome, filtro, ripetizione, `allowDownSize` e profondita' finali di ogni
+  immagine, misura, profondita' e impronta FNV-1a dei pixel di ogni caricamento, cubi compresi) **salvo i pixel di 23
+  normal map `addnormals( _local, heightmap( _bmp, n ) )` su 90**: misurati con i pixel scritti dal C++ (`pixels\`),
+  **39835 byte diversi su 15171584 (0,26%), al piu' di 1, 19917 sopra e 19918 sotto** (la normalizzazione: precisione
+  x87 contro `Double`). **Difetto trovato e corretto** in `Framework\Formati\Imaging` (`AddNormalMaps`): prima erano
+  1442450 byte (9,5%), **1441025 sopra e 1425 sotto**, perche' `(byte)(n * 127 + 128)` arrotondava a `Single` prodotto e
+  somma prima di troncare (dettagli nel `CLAUDE.md` di Imaging). Il test conta queste righe a parte con un tetto (23 mappe,
+  39835 byte, scarto 1) e fallisce su ogni altra riga. Cancellare la cartella dopo.
+- **Prova del programma** (`Doom3 -record`, dati commerciali, `Tests.D3BackendScene` `Doom3.RecordMarsCity` due volte):
+  0 fallimenti, 0 immagini non caricate, 22 programmi caricati; numeri e impronte in `IdTech4\Doom3\README.md`.
+- **Difetti conservati**: una cinematica di un file che non si apre non ha immagine (lo stadio lega `_black`, come
+  `idCinematicLocal` senza file); `glVersion` e' un `float` confrontato con il `double` 1.4: un driver di esattamente 1.4
+  senza `GL_EXT_texture_lod` non ha il LOD bias (test); `RB_StencilShadowPass` riabilita `GL_TEXTURE_COORD_ARRAY` e le
+  interazioni disegnano con il puntatore delle coordinate di una superficie precedente (nel C++ l'attributo 8 lo copre, e la
+  lettura resta nella memoria del fotogramma di `idVertexCache`).
+- **`TD3VertexCache` cambiata** (fetta 9, trovato con `Doom3 -record`): prima ogni copia era un array suo, e la lettura qui
+  sopra (il registratore che fa l'impronta dell'array delle coordinate per gli indici del disegno) andava **oltre il blocco,
+  nella memoria del heap**: l'impronta `sum` di un fotogramma cambiava tra due esecuzioni (e la lettura poteva toccare una
+  pagina non mappata). Ora le copie di un fotogramma si seguono in blocchi di memoria di 2 MB (`FRAME_MEMORY_BYTES` di
+  `VertexCache.cpp`, che ha `tempBuffers` contigui) fatti una volta, azzerati, tenuti tra i fotogrammi, con 2 MB azzerati in
+  coda: la lettura trova i vertici che seguono, o zeri. **Provato**: `Doom3 -record -frames 160 -from 101` due volte a Win32
+  da' lo stesso file di chiamate byte per byte (prima: 373 righe `glDrawElements` con `attrib8` diverse tra due esecuzioni
+  di `-frames 10` e del riepilogo, tutte nel solo campo `texcoord=`); le parita' delle fette 1-8 sono rimaste uguali
+  (`Tests.D3Backend` e `Tests.D3BackendScene` interi, Win32 e Win64). Limite: una lettura piu' lunga di 2 MB oltre l'ultima
+  copia di un blocco uscirebbe ancora dal blocco (nessuna su mars_city1).
+- **Differenze dall'originale (dichiarate)**: le immagini dei file si caricano al primo `Bind` (come `image_preload 0`; con 1
+  l'originale le carica alla fine del caricamento del livello: i nomi delle texture del driver arrivano in un altro ordine);
+  le `.dds` precompresse non si leggono (come `image_usePrecompressedTextures 0`: l'originale con 1 usa le DXT di
+  `pak001.pk4`, 8116 file; `glCompressedTexImage2DARB` non e' in `ID3GlDevice`); un cubo con una faccia mancante dopo la
+  prima o di un'altra misura non si carica (`Couldn't load cube image`, il C++ manda a `GenerateCubeImage` puntatori NULL);
+  i numeri dei programmi degli stadi vengono da `FindProgram` al primo disegno (nel C++ all'analisi del materiale: i
+  `PROG_USER + indice` possono essere altri); `soundMap` senza immagine (`idSndWindow` non portato); le eccezioni in virgola
+  mobile sono mascherate dentro `TD3BackendRenderer` (creazione e `RenderFrame`) come gira l'originale e come giravano le
+  parita' delle fette 1-8 (i test linkano `dglOpenGL`, che le maschera): senza, mars_city1 da' `EZeroDivide` nel primo
+  fotogramma (**dove non e' stato cercato**); una `ED3BackendException` di una scena o dell'esecuzione e' contata in
+  `TD3BackendFrameStats` e il fotogramma continua (nessun fallimento su mars_city1); `glConfig.vidWidth` resta quello
+  dell'avvio se la finestra cambia misura.
+- **Non provato**: nessun contesto GL vero (`-glwindow` e `TD3GlDriverConfig` su un driver vero), nessun programma compilato
+  da un driver, nessuno stadio con cinematica disegnato (mars_city1 nelle viste provate non ne apre: `0 cinematics opened`;
+  l'apertura di produzione `TD3RenderBackend.OpenRoq` e' provata da sola su `video/data.roq` di `pak000.pk4`: 4 fotogrammi
+  128 x 64 a 0, 40, 500 e 2000 ms, nessun avviso; i pixel non sono confrontati con l'originale), nessuna gui (le superfici
+  gui restano non disegnate), nessuna immagine guardata, nessuna DDS.
+- **Test**: `Tests.D3Backend` **258** (`ImageManager` 14, `ImageFileLoader` 8, `GlDriverConfig` 3, `StageCinematics` 4,
+  `RoqCinematic` 3, `ArbProgramNumbers` 2; `GlDriverConfig` ha trovato due difetti prima di passare: `1.4.0` letto come 0 e il
+  confronto in `double`), `Tests.D3BackendScene` **59** (58 passati, 1 ignorato come prima; nuovi `D3Backend.Renderer` 3,
+  `Doom3.FrameCallCounter` 5, `Doom3.RenderCommandLine` 4, `Doom3.RecordMarsCity` 1, `D3Backend.ImageFilesMarsCity` 1,
+  `Doom3.RealRoq` 1), a Win32 e a Win64.
+
+## Correzioni da revisione (2026-12-24)
+
+- `TD3FloatMask` (`FloatMask`): maschera FPU **e** SSE e le rimette. A Win32 `SetExceptionMask` cambia solo l'x87 e i
+  driver calcolano in SSE. La usa `TD3BackendRenderer` (creazione, `RenderFrame`, distruzione) e, in `-glwindow`,
+  `TD3RenderGlWindow` (dentro i suoi metodi, non per tutta la sua vita: la logica del gioco gira come in `-record`) e
+  `TD3GlWindowApplication` attorno alle domande al driver. `Doom3 -viewmap` (`Gl.Context`) non e' stato cambiato.
+- `TD3GlDriverConfig` chiede `GL_MAX_TEXTURE_IMAGE_UNITS_ARB` solo con `GL_ARB_multitexture` **e**
+  `GL_ARB_fragment_program`. Differenza dall'originale: il C++ la chiede con il solo multitexture.
+- `TD3ImageManager`: un nome rimasto vuoto (`.tga`) non legge piu' `LName[1]`; alla distruzione chiama
+  `TD3GlImage.DetachGenerator` su ogni immagine, quindi un'immagine tenuta oltre la tabella e mai caricata da'
+  `ED3BackendException` al `Bind` invece di leggere memoria liberata.
+- Test: `Tests.D3Backend` 261, `Tests.D3BackendScene` 61 (60 passati, 1 ignorato), a Win32 e Win64. I 4 nuovi
+  falliscono senza le correzioni (quello delle maschere provato a Win32; a Win64 la maschera FPU e' gia' la SSE).

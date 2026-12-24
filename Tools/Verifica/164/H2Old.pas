@@ -19,14 +19,37 @@ type
     bkcolor, fgcolor: LongWord;
     lmousedownx, lmousedowny: Integer;
     lcursorx, lcursory: Integer;
+    /// <summary>
+    ///   Gives bkcolor to the cell and, recursively, to the cells joined to it by a side that had its background;
+    ///   characters and foreground stay
+    /// </summary>
     procedure EditActionFloodFill(const X, Y: integer);
+    /// <summary>The border, in bkcolor background, of the rectangle from the mouse down cell to (X, Y)</summary>
     procedure EditActionRect(const X, Y: integer);
+    /// <summary>The same rectangle with every cell given the bkcolor background</summary>
     procedure EditActionFillRect(const X, Y: integer);
+    /// <summary>Only the cell (X, Y): the line itself is walked by LLeftMousePaintTo</summary>
     procedure EditActionLine(const X, Y: integer);
+    /// <summary>
+    ///   Midpoint ellipse centred on the mouse down cell, the radii being the distances to (X, Y); the cells
+    ///   outside the screen are skipped
+    /// </summary>
     procedure midpointellipse(const X, Y: integer; const filled: boolean);
+    /// <summary>
+    ///   A text frame with the given character codes for corners and sides, written in the fgcolor foreground;
+    ///   the inside and the backgrounds are left alone
+    /// </summary>
     procedure EditActionCharRectChange(const X, Y: integer;
       const atopleft, atopright, abottomleft, abottomright, ahorz, avert: integer);
+    /// <summary>
+    ///   Applies the tool at (X, Y); the line tool instead applies it on every cell from the mouse down cell
+    ///   to (X, Y)
+    /// </summary>
     procedure LLeftMousePaintTo(const X, Y: integer; const tool: Integer);
+    /// <summary>
+    ///   Writes the text from the cursor in the fgcolor foreground, the lines after the first from column 0, cut
+    ///   at the edges of the screen; leaves the cursor after the last character, inside the screen
+    /// </summary>
     procedure PasteText(const text: string);
   end;
 

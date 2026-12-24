@@ -73,11 +73,17 @@ type
   /// </summary>
   IAnim = interface
     ['{A94E27C0-83D1-45F6-9B2E-D7510C6A38F4}']
+    /// <summary>The name given at construction, the one the variants of an anim share</summary>
     function GetName: AnsiString;
+    /// <summary>The name given at construction that tells this anim from the others of the same name</summary>
     function GetFullName: AnsiString;
+    /// <summary>The length of the md5anim list, 0 for an anim built without any</summary>
     function GetNumAnims: Integer;
+    /// <summary>A copy of the flags: a change needs <c>SetFlags</c></summary>
     function GetFlags: TAnimFlags;
+    /// <summary>Replaces all the flags at once; a clone made before keeps its own</summary>
     procedure SetFlags(const AValue: TAnimFlags);
+    /// <summary>The commands stored for all the frames together, not the number of frames with commands</summary>
     function GetFrameCommandCount: Integer;
     /// <summary>idAnim::Name: the name without the numeric suffix</summary>
     property Name: AnsiString read GetName;
@@ -150,14 +156,24 @@ type
   /// </summary>
   IModelDef = interface
     ['{5B1F7D92-C463-4E08-8A3D-E92B07C14F65}']
+    /// <summary>The name of the declaration, kept also by a defaulted definition</summary>
     function GetName: AnsiString;
+    /// <summary>The model of the <c>mesh</c> line or of the inherited definition; nil if neither gave one</summary>
     function GetModel: IMd5Model;
+    /// <summary>The text of the <c>skin</c> line; the skin itself is resolved by whoever draws</summary>
     function GetSkinName: AnsiString;
+    /// <summary>The vector of the <c>offset</c> line, zero without one</summary>
     function GetOffset: TIdVec3;
+    /// <summary>The length of the joint table of the definition, 0 while it has no model</summary>
     function GetNumJoints: Integer;
+    /// <summary>A copy of the entry AHandle of the joint table</summary>
+    /// <exception cref="EAnimException">AHandle is outside 0..NumJoints - 1.</exception>
     function GetJointInfo(const AHandle: Integer): TAnimJointInfo;
+    /// <summary>The stored array of the parents, not a copy: callers must not change it</summary>
     function GetJointParents: TArray<Integer>;
+    /// <summary>One more than the stored anims, so that the valid indexes start at 1</summary>
     function GetNumAnims: Integer;
+    /// <summary>True when the definition was emptied because its text could not be used</summary>
     function GetDefaulted: Boolean;
     /// <summary>
     /// The name of the definition as declared (not the name of the md5mesh).
