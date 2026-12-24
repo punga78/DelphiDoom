@@ -1016,10 +1016,9 @@ type
     //
     //==============================================================================
     /// <summary>
-    ///   MBF21 weapon sound: arg 0 is the sound and arg 1 is meant to select full volume. As written, the volume flag
-    ///   is read from the same argument as the sound id, so any valid sound plays with no emitter (full volume).
+    ///   MBF21 weapon sound: arg 0 is the sound and arg 1, when not zero, plays it with no emitter (full volume).
     /// </summary>
-    class procedure A_WeaponSound(player: Pplayer_t; psp: Ppspdef_t); static;
+    class procedure A_WeaponSound(APlayer: Pplayer_t; APsp: Ppspdef_t); static;
   end;
 
 type
@@ -13339,32 +13338,32 @@ end;
 //   args[1]: If 1, play sound at full volume (may be useful in DM?)
 //
 //==============================================================================
-class procedure TCommonSoundActions.A_WeaponSound(player: Pplayer_t; psp: Ppspdef_t);
+class procedure TCommonSoundActions.A_WeaponSound(APlayer: Pplayer_t; APsp: Ppspdef_t);
 var
-  sndid: integer;
-  fullsound: boolean;
+  LSoundId: integer;
+  LFullVolume: boolean;
 begin
-  if psp = nil then
+  if not Assigned(APsp) then
     exit;
 
-  if not TCommonStateParamActions.P_CheckStateArgs(psp.state) then
+  if not TCommonStateParamActions.P_CheckStateArgs(APsp.state) then
     exit;
 
-  if psp.state.params.IsComputed[0] then
-    sndid := psp.state.params.IntVal[0]
+  if APsp.state.params.IsComputed[0] then
+    LSoundId := APsp.state.params.IntVal[0]
   else
   begin
-    sndid := TSoundsRoutines.S_GetSoundNumForName(psp.state.params.StrVal[0]);
-    psp.state.params.IntVal[0] := sndid;
+    LSoundId := TSoundsRoutines.S_GetSoundNumForName(APsp.state.params.StrVal[0]);
+    APsp.state.params.IntVal[0] := LSoundId;
   end;
 
-  if sndid > 0 then
+  if LSoundId > 0 then
   begin
-    fullsound := psp.state.params.IntVal[0] <> 0;
-    if fullsound then
-      TSoundRoutines.S_StartSound(nil, sndid)
+    LFullVolume := APsp.state.params.IntVal[1] <> 0;
+    if LFullVolume then
+      TSoundRoutines.S_StartSound(nil, LSoundId)
     else
-      TSoundRoutines.S_StartSound(player.mo, sndid);
+      TSoundRoutines.S_StartSound(APlayer.mo, LSoundId);
   end;
 end;
 

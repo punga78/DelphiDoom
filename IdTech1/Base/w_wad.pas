@@ -302,6 +302,7 @@ type
     class procedure W_SyncLumpInfo; static;
     class function W_CreateWadSource(const AName: string; AHandle: TDStream; const ASingleLump: boolean): IWadSource; static;
     class function W_AddFile(var AFileName: string): TDStream; static;
+    class procedure W_FreeRuntimeList; static;
   end;
 
 //==============================================================================
@@ -669,6 +670,25 @@ end;
 
 //==============================================================================
 //
+// W_FreeRuntimeList
+// Frees the WADs loaded at run time (their streams too) and the list itself
+//
+//==============================================================================
+class procedure TWadLocalRoutines.W_FreeRuntimeList;
+var
+  LI: integer;
+begin
+  if not Assigned(TWadData.rtllist) then
+    exit;
+
+  for LI := 0 to TWadData.rtllist.Count - 1 do
+    TWadData.rtllist.Objects[LI].Free;
+  TWadData.rtllist.Free;
+  TWadData.rtllist := nil;
+end;
+
+//==============================================================================
+//
 // W_RuntimeLoad
 //
 //==============================================================================
@@ -851,8 +871,8 @@ var
   LFileName: string;
   LI: integer;
 begin
-  if Assigned(TWadData.rtllist) then
-    TWadData.rtllist := TDStringList.Create;
+  // the entries are those of the old directory (start lump, source index): W_RuntimeLoad makes the list again
+  TWadLocalRoutines.W_FreeRuntimeList;
 
   if not Assigned(TWadData.wad_services) then
     I_Error('W_InitMultipleFiles(): the WAD services were not configured (W_Configure)');
@@ -899,8 +919,6 @@ end;
 //
 //==============================================================================
 class procedure TWadRoutines.W_ShutDown;
-var
-  LI: integer;
 begin
   if Assigned(TWadData.pendingwadsfrompak) then
     TWadData.pendingwadsfrompak.Free;
@@ -912,12 +930,7 @@ begin
   TWadData.wad_finder := nil;
   TWadData.wad_directory := nil;
   SetLength(TWadData.wad_handles, 0);
-  if Assigned(TWadData.rtllist) then
-  begin
-    for LI := 0 to TWadData.rtllist.Count - 1 do
-      TWadData.rtllist.Objects[LI].Free;
-    TWadData.rtllist.Free;
-  end;
+  TWadLocalRoutines.W_FreeRuntimeList;
 end;
 
 //==============================================================================
