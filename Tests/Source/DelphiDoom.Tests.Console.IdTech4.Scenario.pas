@@ -141,7 +141,7 @@ var
   LVariable: TCVar;
 begin
   LVariable := FConsole.CVars.Find(AName);
-  if LVariable = nil then
+  if not Assigned(LVariable) then
   begin
     FOutput.Add('G: ' + Esc(AName) + ' none');
     Exit;
@@ -252,7 +252,7 @@ begin
   else if LOp = 'setv' then
   begin
     LVariable := FConsole.CVars.Find(AnsiString(Field(2)));
-    if LVariable = nil then
+    if not Assigned(LVariable) then
       FOutput.Add('G: ' + Field(2) + ' none')
     else if Field(1) = 's' then
       LVariable.SetString(AnsiString(Field(3)))
@@ -266,7 +266,7 @@ begin
   else if LOp = 'getv' then
   begin
     LVariable := FConsole.CVars.Find(AnsiString(Field(1)));
-    if LVariable = nil then
+    if not Assigned(LVariable) then
       FOutput.Add('V: |0|0')
     else
       FOutput.Add('V: ' + Esc(LVariable.GetString) + '|' + IntToStr(LVariable.GetInteger) + '|' +

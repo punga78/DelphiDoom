@@ -27,12 +27,12 @@ type
       viewz: fixed_t;
   public
     /// <summary>There is no BSP in the rule tests: always nil.</summary>
-    class function R_PointInSubsector(const x: fixed_t; const y: fixed_t): Psubsector_t; static;
+    class function R_PointInSubsector(const AX: fixed_t; const AY: fixed_t): Psubsector_t; static;
   end;
 
 implementation
 
-class function TRendererMain.R_PointInSubsector(const x: fixed_t; const y: fixed_t): Psubsector_t;
+class function TRendererMain.R_PointInSubsector(const AX: fixed_t; const AY: fixed_t): Psubsector_t;
 begin
   result := nil;
 end;

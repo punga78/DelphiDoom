@@ -28,14 +28,14 @@ type
   T2DNumberList = class
   strict private
     FItems: array of twointeger_t;
-    function Get(Index: Integer): twointeger_t;
+    function Get(AIndex: Integer): twointeger_t;
   public
     /// <summary>Appends the pair of values and returns its index.</summary>
-    function Add(const value1, value2: integer): integer;
+    function Add(const AValue1, AValue2: integer): integer;
     /// <summary>Number of pairs in the list.</summary>
     function Count: integer;
     /// <summary>The pair at the given index.</summary>
-    property Numbers[Index: Integer]: twointeger_t read Get; default;
+    property Numbers[AIndex: Integer]: twointeger_t read Get; default;
   end;
 
   /// <summary>The string list of d_delphi (a plain TStringList here: Text, IndexOf, count, strings)</summary>
@@ -66,14 +66,14 @@ var
   EventLog: TStringList = nil;
 
 /// <summary>The realloc of d_delphi</summary>
-procedure realloc(var P: Pointer; const OldSize, NewSize: Integer);
+procedure realloc(var APointer: Pointer; const AOldSize, ANewSize: Integer);
 
 /// <summary>Writes a line in EventLog (the shims of the units that the scene calls use it to be seen)</summary>
 procedure ShimEvent(const AText: string);
 
-function strupper(const S: string): string;
-function tan(const x: extended): extended;
-function StringVal(const Str: PAnsiChar): string;
+function strupper(const AText: string): string;
+function tan(const AValue: extended): extended;
+function StringVal(const AText: PAnsiChar): string;
 
 implementation
 
@@ -81,17 +81,17 @@ uses
   System.Math,
   System.SysUtils;
 
-function T2DNumberList.Get(Index: Integer): twointeger_t;
+function T2DNumberList.Get(AIndex: Integer): twointeger_t;
 begin
-  Result := FItems[Index];
+  Result := FItems[AIndex];
 end;
 
-function T2DNumberList.Add(const value1, value2: integer): integer;
+function T2DNumberList.Add(const AValue1, AValue2: integer): integer;
 begin
   Result := Length(FItems);
   SetLength(FItems, Result + 1);
-  FItems[Result].num1 := value1;
-  FItems[Result].num2 := value2;
+  FItems[Result].num1 := AValue1;
+  FItems[Result].num2 := AValue2;
 end;
 
 function T2DNumberList.Count: integer;
@@ -99,15 +99,15 @@ begin
   Result := Length(FItems);
 end;
 
-procedure realloc(var P: Pointer; const OldSize, NewSize: Integer);
+procedure realloc(var APointer: Pointer; const AOldSize, ANewSize: Integer);
 begin
-  if NewSize = 0 then
+  if ANewSize = 0 then
   begin
-    FreeMem(P, OldSize);
-    P := nil;
+    FreeMem(APointer, AOldSize);
+    APointer := nil;
   end
-  else if NewSize <> OldSize then
-    ReallocMem(P, NewSize);
+  else if ANewSize <> AOldSize then
+    ReallocMem(APointer, ANewSize);
 end;
 
 procedure ShimEvent(const AText: string);
@@ -127,19 +127,19 @@ begin
   TConsolePrinter.Printf(Format(AFormat, AArguments));
 end;
 
-function tan(const x: extended): extended;
+function tan(const AValue: extended): extended;
 begin
-  Result := System.Math.Tan(x);
+  Result := System.Math.Tan(AValue);
 end;
 
-function strupper(const S: string): string;
+function strupper(const AText: string): string;
 begin
-  Result := UpperCase(S);
+  Result := UpperCase(AText);
 end;
 
-function StringVal(const Str: PAnsiChar): string;
+function StringVal(const AText: PAnsiChar): string;
 begin
-  Result := string(AnsiString(Str));
+  Result := string(AnsiString(AText));
 end;
 
 class function TDelphiRoutines.StringVal(const AText: PAnsiChar): string;

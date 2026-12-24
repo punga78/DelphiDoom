@@ -19,21 +19,21 @@ type
   TSlopeRoutines = class sealed
   public
     /// <summary>The floor height of the sector, the same at every point.</summary>
-    class function P_FloorHeight(const sec: Psector_t; const x, y: fixed_t): fixed_t; static;
+    class function P_FloorHeight(const ASector: Psector_t; const AX, AY: fixed_t): fixed_t; static;
     /// <summary>The ceiling height of the sector, the same at every point.</summary>
-    class function P_CeilingHeight(const sec: Psector_t; const x, y: fixed_t): fixed_t; static;
+    class function P_CeilingHeight(const ASector: Psector_t; const AX, AY: fixed_t): fixed_t; static;
   end;
 
 implementation
 
-class function TSlopeRoutines.P_FloorHeight(const sec: Psector_t; const x, y: fixed_t): fixed_t;
+class function TSlopeRoutines.P_FloorHeight(const ASector: Psector_t; const AX, AY: fixed_t): fixed_t;
 begin
-  result := sec.floorheight;
+  result := ASector.floorheight;
 end;
 
-class function TSlopeRoutines.P_CeilingHeight(const sec: Psector_t; const x, y: fixed_t): fixed_t;
+class function TSlopeRoutines.P_CeilingHeight(const ASector: Psector_t; const AX, AY: fixed_t): fixed_t;
 begin
-  result := sec.ceilingheight;
+  result := ASector.ceilingheight;
 end;
 
 end.
