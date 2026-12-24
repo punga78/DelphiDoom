@@ -29,7 +29,6 @@ type
   /// </summary>
   TXcomStageLauncher = class
   strict private
-    class function UnitsInExit(const ABattle: TXcomSavedBattleGame): Integer; static;
     class procedure Generate(AHost: TXcomStateHost; const ABattle: TXcomSavedBattleGame); static;
   public
     /// <summary>
@@ -64,7 +63,7 @@ type
 implementation
 
 uses
-  DelphiDoom.XcomMod.AlienDeployment, DelphiDoom.XcomMod.MapData, DelphiDoom.XcomSave.Ufo,
+  DelphiDoom.XcomMod.AlienDeployment, DelphiDoom.XcomSave.Ufo,
   DelphiDoom.XcomGeoscape.Strategy, DelphiDoom.XcomBattle.Types, DelphiDoom.XcomBattle.Intf,
   DelphiDoom.XcomBattle.Services.Intf, DelphiDoom.XcomBattle.BattleTileEngine.Intf,
   DelphiDoom.XcomBattle.GeneratorTileEngine.Intf, DelphiDoom.XcomBattle.Model,
@@ -73,11 +72,7 @@ uses
   DelphiDoom.XcomBattleStates.Graphics.Intf, DelphiDoom.XcomBattleStates.Session.Intf,
   DelphiDoom.XcomBattleStates.Session, DelphiDoom.XcomBattleStates.Factory,
   DelphiDoom.XcomBattleStates.BattlescapeState, DelphiDoom.XcomBattleStates.BriefingState,
-  DelphiDoom.XcomBattleStates.MissionLauncher;
-
-const
-  /// <summary>SpecialTileType END_POINT</summary>
-  END_POINT = 13;
+  DelphiDoom.XcomBattleStates.MissionLauncher, DelphiDoom.XcomBattle.PlayerAreas;
 
 { TXcomStageLauncher }
 
@@ -103,11 +98,11 @@ end;
 class function TXcomStageLauncher.SoldiersLeft(AParent: TXcomState): Integer;
 var
   LBattlescape: TXcomBattlescapeState;
-  LLiveAliens: Integer;
+  LLiveAliens, LInEntrance, LOutside: Integer;
 begin
   LBattlescape := AParent as TXcomBattlescapeState;
   if LBattlescape.Session.Battle.Aborted then
-    Result := UnitsInExit(LBattlescape.Session.Battle)
+    TXcomPlayerAreas.Count(LBattlescape.Session.Battle, LInEntrance, Result, LOutside)
   else
     LBattlescape.Game.TallyUnits(LLiveAliens, Result);
 end;
@@ -135,28 +130,6 @@ begin
     Result := LDeployment.LoseCutscene
   else
     Result := LDeployment.WinCutscene;
-end;
-
-class function TXcomStageLauncher.UnitsInExit(const ABattle: TXcomSavedBattleGame): Integer;
-var
-  LUnit: TXcomBattleUnit;
-  LTile: TXcomTile;
-  LFloor: TXcomMapData;
-begin
-  // AbortMissionState: the units of the player that stand on the exit
-  Result := 0;
-  for LUnit in ABattle.Units do
-  begin
-    if (LUnit.OriginalFaction <> FACTION_PLAYER) or (LUnit.Status = STATUS_DEAD) or
-      (LUnit.Status = STATUS_IGNORE_ME) then
-      Continue;
-    LTile := ABattle.TileAt(LUnit.Position);
-    if not Assigned(LTile) then
-      Continue;
-    LFloor := LTile.MapData[XCOM_PART_FLOOR];
-    if Assigned(LFloor) and (LFloor.SpecialType = END_POINT) then
-      Inc(Result);
-  end;
 end;
 
 class procedure TXcomStageLauncher.Generate(AHost: TXcomStateHost; const ABattle: TXcomSavedBattleGame);
