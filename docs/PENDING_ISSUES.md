@@ -389,3 +389,10 @@ Corretti: `TDLimitNumberList.CreateLimited` con limite non positivo (violazione 
 - **`TDStringList.Put`** ignora l'indice 0 (gia' noto, `docs\PIANO_TUTTO_A_CLASSI.md`).
 - **`trimproc`/`trimprocU`** con spazi in testa leggono oltre la fine della stringa (il risultato e' giusto); nessun test lo puo' far fallire in modo deterministico.
 - **`wordstolist`** ripulisce le parole chiuse da un separatore e non l'ultima.
+
+## #255 — torcia, dialogo, vista privata, influenze, aree AAS delle porte: cosa resta aperto (2026-12-24)
+
+- **Giro del salvataggio dopo una camminata**: `Doom3 -headless` su `mars_city1` con `+wait 5850 +testUsercmd yaw -3259 +testUsercmd forward 127 +wait 110 +testUsercmd clear`, salvataggio a 5990 e 160 fotogrammi dopo: le impronte finali differiscono (`bf97dbe1e07afe07` senza interruzione, `a4bf1c5e22365408` dopo il caricamento, stesso seme), **anche con l'eseguibile della base `935b463ff`**: uno stato del giocatore o di un'IA vicina (la guardia `marscity_security_goggles_pda_2`) non torna dal salvataggio. Non cercato.
+- **Torcia nel salvataggio sui dati veri**: su `mars_city1` il giocatore non ha la torcia; con `give weapon_flashlight` l'oggetto nasce dopo la mappa e il caricamento si ferma (`entity 192 (idItem, ...) is not in the map as it was saved`). Le luci della torcia nel salvataggio (`TD3WeaponFlashLight.SaveTo`/`RestoreFrom`) non hanno quindi una prova di giro.
+- **Non portati**: `setSkin` dell'arma (avviso di `weapon_flashlight.script`), `melee` delle armi, `notarget`, `idSound::SetSound`, i gui delle entita' e il materiale globale di `idTarget_SetInfluence`, `idPlayerView::Fade` (flash) e `InfluenceVision`, `FadeSoundClasses`, la skin dell'influenza, l'ascoltatore nella vista privata (`GetPhysicsToSoundTransform`), i gui e i veicoli di `UpdateFocus`.
+- **Senza oracolo**: tutto il lavoro (attesi dal sorgente); nessun dialogo partito davvero sui dati veri (la guardia guardata non accetta `TalkTo` in quel momento), nessuna IA deviata da una porta chiusa sui dati veri.
