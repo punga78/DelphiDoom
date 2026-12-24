@@ -349,3 +349,12 @@ Piano e stato delle fette: `docs\OPENGL_PIANO.md`; dettaglio di ogni fetta e num
 - **Delta view angles degli attori non giocatori**: non tenute (il C++ le tiene in `idActor`, nulla di `idAI` le legge).
 - **Segnali**: `Signal( SIG_BLOCKED )` di `RunPhysics` e' chiamato ma i segnali (`onSignal`) non sono portati.
 - **Senza oracolo**: `TD3GamePushWorld.Explode`/`Gib`, `TD3AI.ApplyImpulse`, il blocco di `idElevator::Think` (compagne e suoni), la velocita' di spinta nell'`Evaluate` del mostro; le cifre di `mars_city1` (scatola spinta di 21,86 unita', porta bloccata da scatola e zombi) non sono confrontate con un eseguibile del C++.
+
+## #255 T27 — gruppi di danno e morte dell'IA: cosa resta aperto (2026-12-24)
+
+- **`idAFEntity_Base::DropAFs( this, "death" )`**: non portato (nessuna dichiarazione del gioco ha `def_drop*AF`; serve `TD3AF.SetupPose` con l'animator e il render entity di un'altra entita').
+- **`skin_drop<tipo>`** di `DropItems`/`DropAFs`: la skin che nasconde gli oggetti lasciati non si mette (il presentatore legge la chiave `skin`: cambiarla si vedrebbe dagli script; serve un `customSkin` dell'entita').
+- **Gib** (`idActor::Gib`, `SpawnGibs`, `idMoveableItem::DropItems( "gib" )`): avviso e nessun pezzo; con salute sotto -20 e `gib` nel def e nell'attore il C++ fa a pezzi il mostro.
+- **Gruppi di danno del giocatore**: `TD3Player` non e' un `TD3Actor`; con le scale 1 di `player_base` il danno e' lo stesso, ma l'animazione del dolore per zona non c'e'.
+- **`AddAIKill`**, la parte di `model_death` sulla fisica (`SetLinearVelocity`, `PutToRest`, `DisableImpact`), la stampa di `g_debugDamage`: non portati.
+- **Senza oracolo**: `TD3DeathDrops`, la morte sui dati veri (`MarsCityHeadShot`, `testDamage` in `-headless`), l'ordine allo spawn in `TD3Actor`. `testDamage` **non esiste nel C++** (aiuto di prova, come `testUsercmd`).

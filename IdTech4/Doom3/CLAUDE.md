@@ -10,7 +10,8 @@ Uso e codici di uscita: [README.md](README.md). Il composition root del **gioco*
 |---|---|
 | `Engine` (`TD3Engine`) | composition root: console, file system, `idCommon`, tasti, usercmd, sessione, `TD3LifecycleServices` |
 | `Application` (`TD3HeadlessApplication`) | opzioni, fotogrammi, riepilogo, codici di uscita |
-| `EngineSteps` | `ID3StartupSteps`: cvar, comandi `map` (`Session_Map_f`) e `damage` (`Cmd_Damage_f`, del gioco: `TD3DamageCommand`), `script`, `give` (`TD3GiveCommand`) e `testUsercmd` (aiuto di prova, `TD3TestUsercmds`), crea e libera il gioco (`LoadGameDLL`) |
+| `AICombatSummary`, `DeadActorsSummary` | righe in coda al riepilogo per le IA con un nemico e per le IA morte (nessuna riga senza) |
+| `EngineSteps` | `ID3StartupSteps`: cvar, comandi `map` (`Session_Map_f`) e `damage` (`Cmd_Damage_f`, del gioco: `TD3DamageCommand`), `script`, `give` (`TD3GiveCommand`), `testUsercmd` (aiuto di prova, `TD3TestUsercmds`) e `testDamage` (aiuto di prova, `TD3TestDamageCommand`: il danno a un giunto), crea e libera il gioco (`LoadGameDLL`) |
 | `Files`, `EngineFile` | `Framework\Formati\Wad` dietro `IIdLibFileSystem`, `ID3CommonFileSystem`, `ID3FileSystemSetup` |
 | `CVars` | `ICVarSystem` dietro i contratti dei cvar di `D3Host`; registra i cvar del motore |
 | `ProcessSystem` | le `Sys_*`: `Quit`/`Error` sollevano `ED3ProgramExit` |
