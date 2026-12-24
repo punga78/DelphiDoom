@@ -68,6 +68,7 @@ type
     procedure SpawnCommand(const AArgs: TIdCmdArgs);
     procedure TestUsercmdCommand(const AArgs: TIdCmdArgs);
     procedure TestDamageCommand(const AArgs: TIdCmdArgs);
+    procedure NotargetCommand(const AArgs: TIdCmdArgs);
   public
     /// <summary>
     ///   The links are not owned. <c>ABasePath</c> and <c>ASavePath</c> are the defaults of <c>fs_basepath</c> and
@@ -116,7 +117,7 @@ implementation
 uses
   DelphiDoom.Console.CmdSystem.Types, DelphiDoom.D3Sound.Intf, DelphiDoom.D3Game.SysCmds.Damage,
   DelphiDoom.D3Game.SysCmds.Give, DelphiDoom.D3Game.SysCmds.Spawn, DelphiDoom.D3Game.TestUsercmds,
-  DelphiDoom.D3Game.SysCmds.TestDamage,
+  DelphiDoom.D3Game.SysCmds.TestDamage, DelphiDoom.D3Game.SysCmds.Notarget,
   DelphiDoom.D3Render.ModelFactory, DelphiDoom.D3Render.ModelResolution.Intf, DelphiDoom.D3Render.ParticleFactory,
   DelphiDoom.Doom3.Md5RenderModels, DelphiDoom.Doom3.StaticFileModels, DelphiDoom.Console.CVar.Variable;
 
@@ -235,6 +236,13 @@ begin
     TD3TestDamageCommand.Execute(FGame.Game, AArgs);
 end;
 
+procedure TD3EngineSteps.NotargetCommand(const AArgs: TIdCmdArgs);
+begin
+  // a command of the game: nothing while there is no game
+  if Assigned(FGame) then
+    TD3NotargetCommand.Execute(FGame.Game, AArgs);
+end;
+
 procedure TD3EngineSteps.InitSIMD;
 begin
 end;
@@ -260,6 +268,8 @@ begin
     TD3TestUsercmds.CommandDescription);
   FCommands.AddCommand(TD3TestDamageCommand.CommandName, TestDamageCommand, CMD_FL_GAME or CMD_FL_CHEAT,
     TD3TestDamageCommand.CommandDescription);
+  FCommands.AddCommand(TD3NotargetCommand.CommandName, NotargetCommand, CMD_FL_GAME or CMD_FL_CHEAT,
+    TD3NotargetCommand.CommandDescription);
 end;
 
 procedure TD3EngineSteps.InitLanguageDict;

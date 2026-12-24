@@ -4,9 +4,9 @@
 {                                                                              }
 {  Port of Doom 3 (id Software): game\Weapon.cpp (the EVENT lines of idWeapon  }
 {  and the bodies of Event_GetOwner, Event_AutoReload, Event_IsInvisible,      }
-{  Event_GetWorldModel and the others that answer with a value). The light,    }
-{  the brass, the melee, the grenades and the network answer the neutral value }
-{  as before.                                                                  }
+{  Event_GetWorldModel and the others that answer with a value, Event_Melee,   }
+{  Event_SetSkin). The brass, the grenades and the network answer the neutral  }
+{  value as before.                                                            }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -270,6 +270,18 @@ begin
     procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
     begin
       TD3Weapon(ATarget).Clear;
+    end);
+  // Event_Melee returns its value to the thread itself (idThread::ReturnInt)
+  AType.AddEvent(ARegistry.Define('melee', '', 'd'),
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3Weapon(ATarget).EventMelee;
+    end);
+  // the EV_SetSkin of idEntity, with the world model too
+  AType.AddEvent(ARegistry.Define('setSkin', 's', #0),
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3Weapon(ATarget).EventSetSkin(AArgs[0].StringValue);
     end);
 end;
 

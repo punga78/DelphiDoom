@@ -28,9 +28,9 @@ uses
 type
   /// <summary>
   ///   idSound: the entity of a <c>speaker</c>. <c>activate</c> turns it on and off; with a <c>wait</c> key it
-  ///   sounds again every <c>wait</c> seconds, more or less <c>random</c>. <c>SetSound</c> and
-  ///   <c>UpdateChangeableSpawnArgs</c> are not ported; <c>Save</c> and <c>Restore</c> hold the timer, not the sound
-  ///   that plays (the sound world is not saved).
+  ///   sounds again every <c>wait</c> seconds, more or less <c>random</c>; <c>SetSound</c> gives it another shader.
+  ///   <c>UpdateChangeableSpawnArgs</c> is not ported; <c>Save</c> and <c>Restore</c> hold the timer and the shader,
+  ///   not the sound that plays (the sound world is not saved).
   /// </summary>
   TD3Sound = class(TD3Entity)
   strict private
@@ -50,7 +50,10 @@ type
   public
     /// <summary>idSound::Spawn (the spawn of idEntity runs first)</summary>
     class procedure SpawnClass(const AInstance: TD3Class); static;
-    /// <summary>idSound::Save: wait, random, timerOn and playingUntilTime</summary>
+    /// <summary>
+    ///   idSound::Save: wait, random, timerOn and playingUntilTime, then the shader of refSound (of idEntity::Save in
+    ///   the original: SetSound changes it)
+    /// </summary>
     class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
     /// <summary>idSound::Restore</summary>
     class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
@@ -64,6 +67,11 @@ type
       const ARegistry: TDoomScriptEventRegistry; const AGame: TD3GameLocal); static;
     /// <summary>idSound::Think: physics only, the speaker never presents itself</summary>
     procedure Think; override;
+    /// <summary>
+    ///   idSound::SetSound: the shader of that name (another one frees the emitter and stops the sounds), the keys of
+    ///   the sound read again, and it plays unless it waits for a trigger or plays already
+    /// </summary>
+    procedure SetSound(const ASoundName: AnsiString);
     /// <summary>The timer of <c>wait</c> is running</summary>
     property TimerOn: Boolean read FTimerOn;
   end;
@@ -133,17 +141,23 @@ begin
   ASave.WriteFloat(LSound.FRandom);
   ASave.WriteBool(LSound.FTimerOn);
   ASave.WriteInt(LSound.FPlayingUntilTime);
+  ASave.WriteString(LSound.RefSound.Shader);
 end;
 
 class procedure TD3Sound.RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame);
 var
   LSound: TD3Sound;
+  LShader: AnsiString;
 begin
   LSound := TD3Sound(AInstance);
   LSound.FWait := ARestore.ReadFloat;
   LSound.FRandom := ARestore.ReadFloat;
   LSound.FTimerOn := ARestore.ReadBool;
   LSound.FPlayingUntilTime := ARestore.ReadInt;
+  LShader := ARestore.ReadString;
+  // the shader of the spawn stays with its flags; another one is the one SetSound gave
+  if LShader <> LSound.RefSound.Shader then
+    LSound.ParseRefSound(LShader);
 end;
 
 procedure TD3Sound.SpawnSpeaker;
@@ -215,6 +229,17 @@ begin
     StopSound(D3_SND_CHANNEL_ANY);
     FPlayingUntilTime := 0;
   end;
+end;
+
+procedure TD3Sound.SetSound(const ASoundName: AnsiString);
+begin
+  // the decls are found without the case of the name: the same shader keeps the emitter
+  if not SameText(string(ASoundName), string(RefSound.Shader)) then
+    FreeSoundEmitter;
+  ParseRefSound(ASoundName);
+  // start it if it isn't already playing, and we aren't waitForTrigger
+  if not RefSound.WaitForTrigger and not IsSoundPlaying then
+    DoSound(True);
 end;
 
 // this toggles an idle speaker on and off

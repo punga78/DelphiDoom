@@ -7,9 +7,9 @@
 {  RaiseWeapon, HideWeapon, ShowWeapon, BeginAttack, EndAttack, IsReady,       }
 {  IsReloading, IsHolstered, EnterCinematic, ExitCinematic, PresentWeapon      }
 {  reduced, the bodies of the script events). The fire and the ammo are in     }
-{  TD3WeaponFire, the script states in TD3WeaponScript. Not ported: the muzzle  }
-{  light, the smoke, the brass, the gui, the nozzle, MuzzleRise, the skins,     }
-{  the melee and the grenades (Event_CreateProjectile), the network.           }
+{  TD3WeaponFire, the script states in TD3WeaponScript, the melee in           }
+{  TD3WeaponMelee; Event_SetSkin. Not ported: the muzzle smoke, the brass, the  }
+{  gui, the nozzle, the grenades (Event_CreateProjectile), the network.        }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -34,7 +34,8 @@ uses
   DelphiDoom.D3Game.WeaponOwner.Intf, DelphiDoom.D3Game.PlayerWeapon.Intf, DelphiDoom.D3Game.PlayerView.Types,
   DelphiDoom.D3Game.WeaponView.Intf, DelphiDoom.D3Game.WeaponViewOwner.Intf,
   DelphiDoom.D3Game.Weapon.MuzzleRise, DelphiDoom.D3Game.WeaponFlashLight, DelphiDoom.D3Game.WeaponFlash.Types,
-  DelphiDoom.D3Render.Defs.Intf, DelphiDoom.D3Game.SaveGame.Intf;
+  DelphiDoom.D3Render.Defs.Intf, DelphiDoom.D3Game.SaveGame.Intf, DelphiDoom.D3Game.Weapon.Melee,
+  DelphiDoom.D3Game.SmokeEmitter.Intf, DelphiDoom.Decl.Particle.Intf;
 
 type
   /// <summary>weaponStatus_t</summary>
@@ -77,6 +78,13 @@ type
     FFlashLight: TD3WeaponFlashLight;
     FFlashJointView: Integer;
     FPlayerViewAxis: TIdMat3;
+    FPlayerViewOrigin: TIdVec3;
+    FMelee: TD3WeaponMelee;
+    FSmoke: ID3SmokeEmitter;
+    FStrikeSmokeName: AnsiString;
+    FStrikeSmoke: IDeclParticle;
+    procedure ReadStrikeSmoke(const ADef: TIdDict);
+    procedure PresentStrikeSmoke;
     function RenderDefs: ID3RenderDefs;
     function FlashPlacement: TD3FlashPlacement;
     procedure CheckLightParm(const AParm: Integer);
@@ -106,9 +114,12 @@ type
     property FlashLight: TD3WeaponFlashLight read FFlashLight;
     /// <summary>idWeapon::MuzzleFlashLight: the lights of the flash of a shot</summary>
     procedure MuzzleFlashLight;
-    /// <summary>A weapon with no def; its thread and world model come at the spawn</summary>
+    /// <summary>
+    ///   A weapon with no def; its thread, world model and melee come at the spawn. <c>ASmoke</c> emits the strike
+    ///   smoke of a melee (nil: the random number of EmitSmoke is drawn all the same and the smoke never ends)
+    /// </summary>
     constructor Create(const AWorld: ID3EntityWorld; const AEventCanceller: ID3EventCanceller;
-      const AAnimation: ID3Animation);
+      const AAnimation: ID3Animation; const ASmoke: ID3SmokeEmitter = nil);
     /// <summary>~idWeapon: Clear, then the world model goes (not while the map goes: the table frees it)</summary>
     destructor Destroy; override;
     /// <summary>idWeapon::Spawn: the world model (an idAnimatedEntity) and the thread of the script</summary>
@@ -231,6 +242,14 @@ type
     ///   wakes, an idTrigger is touched by the owner)
     /// </summary>
     procedure AlertMonstersWithFlashlight;
+    /// <summary>idWeapon::Event_Melee: 1 when an entity that takes damage was hit (also given to the thread)</summary>
+    function EventMelee: Integer;
+    /// <summary>
+    ///   idWeapon::Event_SetSkin: the skin of the view model ('' for none) and of the world model
+    /// </summary>
+    procedure EventSetSkin(const ASkinName: AnsiString);
+    /// <summary>The melee (nil in a world that is not a game)</summary>
+    property Melee: TD3WeaponMelee read FMelee;
     /// <summary>The script states</summary>
     property Script: TD3WeaponScript read FScript;
     /// <summary>The fire and the ammo</summary>
@@ -260,7 +279,7 @@ uses
   DelphiDoom.IdLib.Math.Math, DelphiDoom.Models.Anim.Blend.Types,
   DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Missile.Intf, DelphiDoom.D3Game.Weapon.Intf,
   DelphiDoom.D3Game.ShotWorld, DelphiDoom.D3Game.PlayerGame.Intf, DelphiDoom.D3Game.AIAlert,
-  DelphiDoom.Collision.Types, DelphiDoom.D3Game.ClipConvert;
+  DelphiDoom.Collision.Types, DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.Weapon.MeleeHost;
 
 type
   /// <summary>The weapon and its owner as the fire sees them (idWeapon and owner of Event_LaunchProjectiles)</summary>
@@ -307,6 +326,8 @@ const
   SSaveStatus = 'idWeapon::Restore: invalid status (%d)';
   SSaveWeaponDef: AnsiString = 'idWeapon::Restore: the weapon of the restored map has a def, the save has none';
   SSaveFlash: AnsiString = 'idWeapon::Restore: the muzzle flash of the weapon is not the one of the save';
+  SSaveMelee: AnsiString = 'idWeapon::Restore: the melee of the weapon is not the one of the save';
+  SStrikeSmokeKey = 'smoke_strike';
   SShaderParmRange = 'shader parm index (%d) out of range';
 
   // SEC2MS is idMath::FtoiFast: round to nearest
@@ -444,9 +465,10 @@ end;
 { TD3Weapon }
 
 constructor TD3Weapon.Create(const AWorld: ID3EntityWorld; const AEventCanceller: ID3EventCanceller;
-  const AAnimation: ID3Animation);
+  const AAnimation: ID3Animation; const ASmoke: ID3SmokeEmitter);
 begin
   inherited Create(AWorld, AEventCanceller, AAnimation);
+  FSmoke := ASmoke;
   FBarrelJointView := D3_INVALID_JOINT;
   FFlashJointWorld := D3_INVALID_JOINT;
   FBarrelJointWorld := D3_INVALID_JOINT;
@@ -471,6 +493,9 @@ begin
   FreeAndNil(FScript);
   FreeAndNil(FMuzzleRise);
   FreeAndNil(FFlashLight);
+  FreeAndNil(FMelee);
+  FStrikeSmoke := nil;
+  FSmoke := nil;
   FOwner := nil;
   inherited Destroy;
 end;
@@ -488,6 +513,11 @@ begin
   LWeapon.FWorldModel := TD3EntityPtr.Make(LWeapon.Game, LWorldModel);
   LWeapon.FScript := TD3WeaponScript.Create(LWeapon.Game.GetActorScripts, LWeapon.World, LWeapon.EntityNumber);
   LWeapon.FFlashLight := TD3WeaponFlashLight.Create(TD3GameShotWorld.Create(LWeapon.Game, LWeapon.World));
+  LWeapon.FMelee := TD3WeaponMelee.Create(TD3WeaponMeleeGameHost.Create(LWeapon.Game, LWeapon.World, LWeapon,
+    function: ID3WeaponOwner
+    begin
+      Result := LWeapon.FOwner;
+    end));
   LWeapon.CreateFire;
   // the constructor of the original clears the weapon before the spawn: the thread did not exist then
   LWeapon.Clear;
@@ -514,6 +544,7 @@ begin
   ASave.WriteBool(LWeapon.FAllowDrop);
   ASave.WriteInt(LWeapon.FLastAttack);
   ASave.WriteMat3(LWeapon.FPlayerViewAxis);
+  ASave.WriteVec3(LWeapon.FPlayerViewOrigin);
   // T33: the weapon in the hands, its joints and what of its fire changes (the def gives the rest again)
   ASave.WriteString(LWeapon.FWeaponDefName);
   if LWeapon.FWeaponDefName = '' then
@@ -529,6 +560,10 @@ begin
   ASave.WriteBool(Assigned(LWeapon.FFlashLight));
   if Assigned(LWeapon.FFlashLight) then
     LWeapon.FFlashLight.SaveTo(ASave);
+  // the melee and its strike (the def of the melee is read again with the weapon)
+  ASave.WriteBool(Assigned(LWeapon.FMelee));
+  if Assigned(LWeapon.FMelee) then
+    LWeapon.FMelee.SaveTo(ASave);
 end;
 
 class procedure TD3Weapon.RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame);
@@ -559,6 +594,7 @@ begin
   LWeapon.FAllowDrop := ARestore.ReadBool;
   LWeapon.FLastAttack := ARestore.ReadInt;
   LWeapon.FPlayerViewAxis := ARestore.ReadMat3;
+  LWeapon.FPlayerViewOrigin := ARestore.ReadVec3;
   LName := ARestore.ReadString;
   if LName = '' then
   begin
@@ -577,6 +613,10 @@ begin
     ARestore.Error(SSaveFlash);
   if Assigned(LWeapon.FFlashLight) then
     LWeapon.FFlashLight.RestoreFrom(ARestore, LWeapon.RenderDefs);
+  if ARestore.ReadBool <> Assigned(LWeapon.FMelee) then
+    ARestore.Error(SSaveMelee);
+  if Assigned(LWeapon.FMelee) then
+    LWeapon.FMelee.RestoreFrom(ARestore);
 end;
 
 procedure TD3Weapon.RestoreWeaponDef(const AObjectName: AnsiString);
@@ -600,6 +640,8 @@ begin
     LAmmoType := FOwner.AmmoIndex(LDict.GetString('ammoType'));
   FFire.ReadWeaponDef(AObjectName, LDict, LAmmoType, FBarrelJointView, 0);
   FMuzzleRise.ReadWeaponDef(LDict);
+  // the melee def and the strike smoke (the strike itself comes from the save)
+  ReadStrikeSmoke(LDict);
   LOwner := OwnerEntity;
   if Assigned(FFlashLight) and Assigned(LOwner) then
     FFlashLight.ReadWeaponDef(LDict, LOwner.EntityNumber);
@@ -613,6 +655,58 @@ begin
     LWorldModel.GetPhysics.SetContents(0);
     LWorldModel.GetPhysics.SetClipModel(nil);
   end;
+end;
+
+procedure TD3Weapon.ReadStrikeSmoke(const ADef: TIdDict);
+var
+  LMeleeDef: ID3EntityDef;
+  LMeleeDict: TIdDict;
+begin
+  FStrikeSmokeName := ADef.GetString(SStrikeSmokeKey);
+  FStrikeSmoke := nil;
+  if (FStrikeSmokeName <> '') and Assigned(FSmoke) then
+    FStrikeSmoke := FSmoke.FindSmoke(FStrikeSmokeName);
+  if not Assigned(FMelee) then
+    Exit;
+  LMeleeDict := nil;
+  if ADef.GetString('def_melee') <> '' then
+  begin
+    LMeleeDef := World.FindEntityDef(ADef.GetString('def_melee'));
+    if Assigned(LMeleeDef) then
+      LMeleeDict := LMeleeDef.GetDict;
+  end;
+  FMelee.ReadWeaponDef(ADef, LMeleeDict);
+end;
+
+procedure TD3Weapon.PresentStrikeSmoke;
+var
+  LDiversity: Single;
+begin
+  // the view model is always shown (ui_showGun); without the smoke of the game the number is drawn all the same
+  if (FStrikeSmokeName = '') or not Assigned(FMelee) or (FMelee.StrikeSmokeStartTime = 0) or not Assigned(Game) then
+    Exit;
+  LDiversity := Game.RandomFloat;
+  if Assigned(FSmoke) and Assigned(FStrikeSmoke) and
+    not FSmoke.EmitSmoke(FStrikeSmoke, FMelee.StrikeSmokeStartTime, LDiversity, FMelee.StrikePos,
+    FMelee.StrikeAxis) then
+    FMelee.EndStrikeSmoke;
+end;
+
+function TD3Weapon.EventMelee: Integer;
+begin
+  Result := 0;
+  if Assigned(FMelee) then
+    Result := FMelee.Melee(FPlayerViewOrigin, FPlayerViewAxis, FFire.MuzzleAxis, SpawnArgs);
+end;
+
+procedure TD3Weapon.EventSetSkin(const ASkinName: AnsiString);
+var
+  LWorldModel: TD3Entity;
+begin
+  SetSkin(ASkinName);
+  LWorldModel := GetWorldModel;
+  if Assigned(LWorldModel) then
+    LWorldModel.SetSkin(ASkinName);
 end;
 
 procedure TD3Weapon.CreateFire;
@@ -795,6 +889,12 @@ begin
   if Assigned(FFlashLight) then
     FFlashLight.Clear(RenderDefs);
   FFlashJointView := D3_INVALID_JOINT;
+  // renderEntity.customSkin = NULL, the melee and the strike smoke
+  SetSkin('');
+  if Assigned(FMelee) then
+    FMelee.Clear;
+  FStrikeSmokeName := '';
+  FStrikeSmoke := nil;
   // the ammo, the kick and the views of the fire
   if Assigned(Game) then
     CreateFire;
@@ -858,8 +958,9 @@ begin
   FHideTime := TIdMath.FtoiFast(LDict.GetFloat('hide_time', '0.3') * SEC_TO_MS);
   FHideDistance := LDict.GetFloat('hide_distance', '-15');
 
-  // setup the view model
+  // setup the view model (the default skin of its model def is not ported: no skin)
   SetModel(LDict.GetString('model_view'));
+  SetSkin('');
 
   // setup the world model
   InitWorldModel(LDict);
@@ -893,6 +994,7 @@ begin
   end;
   FFire.ReadWeaponDef(AObjectName, LDict, LAmmoType, FBarrelJointView, LClip);
   FMuzzleRise.ReadWeaponDef(LDict);
+  ReadStrikeSmoke(LDict);
   FIcon := LDict.GetString('icon');
   LOwner := OwnerEntity;
   if Assigned(FFlashLight) and Assigned(LOwner) then
@@ -925,9 +1027,11 @@ var
   LViewAxis: TIdMat3;
   LFraction: Single;
   LViewOwner: ID3WeaponViewOwner;
+  LOwner: TD3Entity;
 begin
   FFire.SetPlayerView(AViewOrigin, AViewAxis);
   FPlayerViewAxis := AViewAxis;
+  FPlayerViewOrigin := AViewOrigin;
 
   // calculate weapon position based on player movement bobbing (an owner that cannot: the weapon is at the view)
   if Supports(FOwner, ID3WeaponViewOwner, LViewOwner) then
@@ -978,12 +1082,16 @@ begin
   // present the model
   Present;
 
+  // the muzzle smoke is not ported; the strike smoke of a melee
+  PresentStrikeSmoke;
+
   // remove the muzzle flash light when it's done, else update it, so it moves with the gun
   if Assigned(FFlashLight) then
   begin
     FFlashLight.Present(RenderDefs, IsHidden, FFire.LightOn, Time, FlashPlacement);
-    // wake up monsters with the flashlight (single player; notarget is not ported)
-    if (FFlashLight.MuzzleFlashHandle <> -1) and FFire.LightOn then
+    // wake up monsters with the flashlight (single player), not with the owner notargeted
+    LOwner := OwnerEntity;
+    if (FFlashLight.MuzzleFlashHandle <> -1) and FFire.LightOn and not (Assigned(LOwner) and LOwner.NoTarget) then
       AlertMonstersWithFlashlight;
   end;
 

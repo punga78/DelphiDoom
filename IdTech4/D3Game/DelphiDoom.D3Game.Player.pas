@@ -33,7 +33,8 @@ unit DelphiDoom.D3Game.Player;
 interface
 
 uses
-  System.SysUtils, System.Classes, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Angles,
+  System.SysUtils, System.Classes, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Vec4,
+  DelphiDoom.MathCore.Float.Angles,
   DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Entity,
   DelphiDoom.D3Game.Inventory, DelphiDoom.D3Game.PlayerJournal, DelphiDoom.D3Game.EntityEvents,
   DelphiDoom.MathCore.Float.Mat3, DelphiDoom.D3Game.Camera.Types, DelphiDoom.D3Game.PlayerWeapons,
@@ -273,9 +274,13 @@ type
     procedure GiveEmail(const AEmailName: AnsiString);
     /// <summary>
     ///   idGameLocal::Draw of the player: idPlayerView::SingleView and idPlayer::DrawHUD (the hud of the view; there
-    ///   is no scene); nothing without a hud
+    ///   is no scene; nothing without a hud), then idPlayerView::ScreenFade (also without a hud)
     /// </summary>
     procedure DrawHud;
+    /// <summary>playerView.Fade( color, time ): a fade of the view, at gameLocal.realClientTime (the time)</summary>
+    procedure FadeView(const AColor: TIdVec4; const ATime: Integer);
+    /// <summary>playerView.Flash( color, time ): a flash of the view (always white, as the original)</summary>
+    procedure FlashView(const AColor: TIdVec4; const ATime: Integer);
     /// <summary>The hud of the local player; nil without one (a game with no guis, another player)</summary>
     property Hud: TD3PlayerHud read FHud;
     /// <summary>The <c>EVENT</c> lines ported: <c>hideTip</c></summary>
@@ -357,6 +362,8 @@ const
   D3_MAX_STAMINA = 100;
   // the distance of the floor below the destination of idPlayer::Teleport
   D3_TELEPORT_FLOOR_DISTANCE: Single = 16.0;
+  // playerView.Flash( colorWhite, 120 ) of Event_ExitTeleporter
+  D3_TELEPORT_FLASH_TIME = 120;
   // INVALID_JOINT of Model.h
   D3_INVALID_JOINT = -1;
   SDamageTelefrag: AnsiString = 'damage_telefrag';
@@ -1405,6 +1412,11 @@ begin
     begin
       LSelf.NoteDamage(ADamage, AKilled);
     end;
+  Result.FadeView :=
+    procedure(AColor: TIdVec4; ATime: Integer)
+    begin
+      LSelf.FadeView(AColor, ATime);
+    end;
   // the physics of the player (none in a game with no clip: no knockback)
   if not Assigned(FMovement.Physics) then
     Exit;
@@ -1607,6 +1619,8 @@ begin
     LPhysics.SetLinearVelocity(LAxis.Rows[0] * LPushVelocity);
     LPhysics.ClearPushedVelocity;
   end;
+  // teleport fx
+  FlashView(TIdVec4.Create(1.0, 1.0, 1.0, 1.0), D3_TELEPORT_FLASH_TIME);
   UpdateModelTransform;
   StartSound(STeleportExitSound, D3_SND_CHANNEL_ANY, 0, LLength);
   if FTeleportKiller <> -1 then
@@ -1800,12 +1814,33 @@ procedure TD3Player.DrawHud;
 var
   LView: TD3HudView;
 begin
-  if not Assigned(FHud) or not Assigned(Game) then
+  if not Assigned(Game) then
     Exit;
-  LView.Camera := Assigned(Game.GetCamera) or HasPrivateCameraView;
-  LView.Influence := FInfluence.Level <> D3_INFLUENCE_NONE;
-  LView.Spectating := FSpectating;
-  FHud.Draw(LView, HudStats, HudWeapon, HudSlots, Game.GetTime);
+  if Assigned(FHud) then
+  begin
+    LView.Camera := Assigned(Game.GetCamera) or HasPrivateCameraView;
+    LView.Influence := FInfluence.Level <> D3_INFLUENCE_NONE;
+    LView.Spectating := FSpectating;
+    FHud.Draw(LView, HudStats, HudWeapon, HudSlots, Game.GetTime);
+  end;
+  // idPlayerView::RenderPlayerView: the fade after the view (g_skipViewEffects is off); the quad is not drawn
+  FView.Fading.ScreenFade(Game.GetTime);
+end;
+
+procedure TD3Player.FadeView(const AColor: TIdVec4; const ATime: Integer);
+begin
+  if Assigned(Game) then
+    FView.Fading.Fade(AColor, ATime, Game.GetTime)
+  else
+    FView.Fading.Fade(AColor, ATime, 0);
+end;
+
+procedure TD3Player.FlashView(const AColor: TIdVec4; const ATime: Integer);
+begin
+  if Assigned(Game) then
+    FView.Fading.Flash(AColor, ATime, Game.GetTime)
+  else
+    FView.Fading.Flash(AColor, ATime, 0);
 end;
 
 procedure TD3Player.AmmoPickup(const AStatName, AValue: AnsiString);

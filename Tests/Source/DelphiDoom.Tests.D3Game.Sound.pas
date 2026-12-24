@@ -73,12 +73,25 @@ type
     /// <summary>With s_diversity nothing is drawn</summary>
     [Test]
     procedure NonDovrebbeEstrarreConSDiversity;
+    /// <summary>idSound::SetSound: another shader frees the emitter and plays the new one</summary>
+    [Test]
+    procedure SetSoundDovrebbeSuonareIlNuovoShader;
+    /// <summary>idSound::SetSound of the same shader keeps the emitter and does not start it again</summary>
+    [Test]
+    procedure SetSoundDelloStessoShaderNonDovrebbeRiavviare;
+    /// <summary>idSound::SetSound waits for the trigger with s_waitfortrigger</summary>
+    [Test]
+    procedure SetSoundConWaitForTriggerNonDovrebbeSuonare;
+    /// <summary>The shader of SetSound goes into the save</summary>
+    [Test]
+    procedure IlSalvataggioDovrebbeTenereLoShaderDiSetSound;
   end;
 
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Math.Random;
+  System.SysUtils, System.Classes, DelphiDoom.IdLib.Math.Random, DelphiDoom.D3Game.SaveGame.Intf,
+  DelphiDoom.Tests.D3Game.FakeSaveClasses;
 
 const
   SMapName = 'n';
@@ -240,6 +253,58 @@ begin
   Load(SNoScript, SpeakerText(SLoop + '"s_diversity" "0.5"'#10));
   LRandom := TIdRandom.Create(0);
   Assert.AreEqual(Double(LRandom.RandomFloat), Double(FRig.Game.RandomFloat), FLOAT_TOLERANCE);
+end;
+
+procedure TTestD3GameSound.SetSoundDovrebbeSuonareIlNuovoShader;
+begin
+  // rig_shot is over at once (no sample read): the loop of SetSound is the only voice
+  Load(SNoScript, SpeakerText(SShot));
+  Speaker.SetSound('rig_loop');
+  Assert.AreEqual('rig_loop', string(Speaker.RefSound.Shader));
+  Assert.AreEqual(1, Voices('speaker1'), 'the old emitter is gone, the new shader plays');
+  Assert.AreEqual('rig_loop', string(Speaker.SoundEmitter[0].Shader));
+end;
+
+procedure TTestD3GameSound.SetSoundDelloStessoShaderNonDovrebbeRiavviare;
+var
+  LEmitter: TObject;
+begin
+  Load(SNoScript, SpeakerText(SLoop));
+  LEmitter := Speaker.SoundEmitter;
+  Speaker.SetSound('RIG_LOOP');
+  Assert.IsTrue(LEmitter = Speaker.SoundEmitter, 'the same emitter (the names of the decls have no case)');
+  Assert.AreEqual(1, Voices('speaker1'), 'it plays already: not started again');
+end;
+
+procedure TTestD3GameSound.SetSoundConWaitForTriggerNonDovrebbeSuonare;
+begin
+  Load(SNoScript, SpeakerText(SShot + '"s_waitfortrigger" "1"'#10));
+  Speaker.SetSound('rig_loop');
+  Assert.AreEqual(0, Voices('speaker1'));
+  Activate;
+  Assert.AreEqual(1, Voices('speaker1'));
+  Assert.AreEqual('rig_loop', string(Speaker.SoundEmitter[0].Shader), 'the trigger plays the new shader');
+end;
+
+procedure TTestD3GameSound.IlSalvataggioDovrebbeTenereLoShaderDiSetSound;
+var
+  LStream: TMemoryStream;
+  LRestore: ID3RestoreGame;
+begin
+  Load(SNoScript, SpeakerText(SLoop));
+  Speaker.SetSound('rig_shot');
+  LStream := TMemoryStream.Create;
+  try
+    TD3Sound.SaveClass(Speaker, TD3FakeSaveClasses.CreateSave(LStream));
+    // the speaker spawned again has the shader of its keys
+    Speaker.SetSound('rig_loop');
+    LRestore := TD3FakeSaveClasses.CreateRestore(LStream);
+    TD3Sound.RestoreClass(Speaker, LRestore);
+    Assert.AreEqual('rig_shot', string(Speaker.RefSound.Shader));
+  finally
+    LRestore := nil;
+    LStream.Free;
+  end;
 end;
 
 end.
