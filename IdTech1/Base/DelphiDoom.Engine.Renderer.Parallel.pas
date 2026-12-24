@@ -232,11 +232,22 @@ end;
 //
 //==============================================================================
 class function TEngineRendererParallel.DrawsAtOnce(const APlane: Pvisplane_t): Boolean;
+var
+  LSpan: PProcedure;
 begin
   // the sky test of R_DoDrawPlane (the bit is set only by Doom, in the other games it is never there: a wait more,
   // never a wait less) and the slopes, drawn with the slope functions of the single thread frame
   Result := (APlane.renderflags and SRF_SLOPED <> 0) or (APlane.picnum = TRendererSky.skyflatnum) or
     (APlane.picnum and SKY_FLAT_BIT <> 0);
+  if Result then
+    Exit;
+  // a flat whose span function draws at once even in the multithread table (the fog of 32 bit spans is one: the
+  // row of the table is the same with and without usemultithread)
+  if APlane.renderflags and SRF_RIPPLE <> 0 then
+    LSpan := FParallelRippleSpan
+  else
+    LSpan := FParallelSpan;
+  Result := (@LSpan <> @TRendererFlats8.R_StoreFlatSpan8) and (@LSpan <> @TRendererFlats32.R_StoreFlatSpan32);
 end;
 
 //==============================================================================
