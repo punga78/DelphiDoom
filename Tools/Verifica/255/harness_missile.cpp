@@ -5,7 +5,8 @@
 //   renderer\Model.h       jointHandle_t
 //   game\ai\AI.cpp         the projectile block of idAI::Spawn (wrapped in idAI::SpawnProjectile), CreateProjectileClipModel,
 //                          GetAimDir, CreateProjectile, LaunchProjectile, GetMuzzle, TriggerWeaponEffects
-//   game\ai\AI_events.cpp  idAI::Event_LaunchMissile, idAI::Event_CanHitEnemyFromJoint
+//   game\ai\AI_events.cpp  idAI::Event_LaunchMissile, idAI::Event_CanHitEnemyFromJoint, idAI::Event_CanHitEnemy,
+//                          idAI::Event_CanHitEnemyFromAnim
 //   game\Actor.cpp         idActor::GetAIAimTargets (as idActor::RealAIAimTargets, used after "targeteye")
 //   game\ai\AI_pathing.cpp ballistics_t, Ballistics, HeightForTrajectory, idAI::TestTrajectory, idAI::PredictTrajectory
 //   game\Projectile.cpp    idProjectile::GetVelocity, idProjectile::GetGravity
@@ -20,13 +21,19 @@
 //   def <name> [<k> <v>]...                     an entityDef (gameLocal.FindEntityDefDict); '_' in a value is a space
 //   projbounds min(3) max(3) | projaxis a(9)    the clip model of every projectile spawned from now on
 //   joint <name> o(3) a(9)                      GetJointWorldTransform of a joint of the monster
-//   trace <fraction> none|world|target          the next result of gameLocal.clip.Translation (default: 1 none)
+//   trace <fraction> none|world|target|ai       the next result of gameLocal.clip.Translation (default: 1 none)
 //   target none|entity|actor | targetabs min(3) max(3) | targetaim head(3) chest(3)   the aim (actor: GetAIAimTargets)
 //   targetorigin v(3) | targeteye eyeoffset(3) boundsmin(3) boundsmax(3)   the actor: its origin; from then on the real
 //                                               GetAIAimTargets with that EyeOffset and those bounds, GetEyePosition = origin + offset
 //   enemy <0|1> lastsight(3)                    idAI::enemy is the actor (1) or none, lastVisibleEnemyPos
 //   modeloffset v(3)                            idAI::modelOffset
 //   canhit <joint> <visible 0|1>                idAI::Event_CanHitEnemyFromJoint with AI_ENEMY_VISIBLE (joints are model space)
+//   team <n> | aieye v(3)                       idAI::team, the eye offset of the monster (GetEyePosition = origin + offset)
+//   other <team>                                an idAI of that team, hit by 'trace <f> ai'
+//   anim <name> offset(3)                       an animation of the legs (GetAnim gives 1, 2... in this order, no random
+//                                               number) with its missileLaunchOffset
+//   canhitenemy <visible 0|1>                   idAI::Event_CanHitEnemy with AI_ENEMY_VISIBLE
+//   canhitanim <name> <visible 0|1>             idAI::Event_CanHitEnemyFromAnim with AI_ENEMY_VISIBLE
 //   spawn                                       the projectile part of idAI::Spawn
 //   launch <joint|-> <clamp 0|1>                idAI::LaunchProjectile( joint, target, clamp )
 //   aim f(3)                                    idAI::GetAimDir( f, target, this, dir )
@@ -57,6 +64,7 @@ static void PM( const idMat3 &m ) { for ( int i = 0; i < 3; i++ ) PV( m[i] ); }
 @@MODEL_ENUMS@@
 
 enum { SHADERPARM_TIMEOFFSET = 4, SHADERPARM_DIVERSITY = 5, MAX_ENTITY_SHADER_PARMS = 12 };
+static const int ANIMCHANNEL_LEGS = 2;
 
 struct HCVarBool { bool value; bool GetBool( void ) const { return value; } };
 static HCVarBool ai_debugTrajectory = { false };
@@ -196,6 +204,9 @@ public:
 		results.c.entityNum = hit;
 		return f < 1.0f;
 	}
+	bool TracePoint( trace_t &results, const idVec3 &start, const idVec3 &end, int contentMask, const idEntity *passEntity ) {
+		return Translation( results, start, end, NULL, mat3_identity, contentMask, passEntity );
+	}
 };
 
 class idGameLocal {
@@ -207,8 +218,9 @@ public:
 	idBounds projBounds;
 	idMat3 projAxis;
 	idEntity *target;
+	idEntity *otherAI;
 	idEntity worldEntity;
-	idGameLocal( void ) : time( 0 ), projAxis( mat3_identity ), target( NULL ) { projBounds.Zero(); }
+	idGameLocal( void ) : time( 0 ), projAxis( mat3_identity ), target( NULL ), otherAI( NULL ) { projBounds.Zero(); }
 	void Warning( const char *fmt, ... ) {
 		va_list a; char buf[1024]; va_start( a, fmt ); vsprintf( buf, fmt, a ); va_end( a );
 		fprintf( g_out, "WARNING %s\n", buf );
@@ -235,6 +247,7 @@ public:
 	idEntity *GetTraceEntity( const trace_t &trace ) const {
 		if ( trace.c.entityNum == 0 ) return target;
 		if ( trace.c.entityNum == 1 ) return const_cast<idEntity *>( &worldEntity );
+		if ( trace.c.entityNum == 2 ) return otherAI;
 		return NULL;
 	}
 };
@@ -258,6 +271,10 @@ struct HRenderEntity { float shaderParms[MAX_ENTITY_SHADER_PARMS]; };
 
 class idAI : public idActor {
 public:
+	static HType Type;
+	int team;
+	idList<idVec3> missileLaunchOffset;
+	std::vector<idStr> animNames;
 	idEntityPtr<idProjectile> projectile;
 	const idDict *projectileDef;
 	mutable idClipModel *projectileClipModel;
@@ -287,7 +304,8 @@ public:
 		projectileDef( NULL ), projectileClipModel( NULL ), projectileRadius( 0 ), projectileSpeed( 0 ),
 		projectileVelocity( vec3_origin ), projectileGravity( vec3_origin ), projectile_height_to_distance_ratio( 1.0f ),
 		viewAxis( mat3_identity ), current_yaw( 0 ), lastVisibleEnemyPos( vec3_origin ), lastAttackTime( 0 ),
-		flashJointWorld( INVALID_JOINT ), worldMuzzleFlashHandle( -1 ), muzzleFlashEnd( 0 ), flashTime( 0 ) {
+		flashJointWorld( INVALID_JOINT ), worldMuzzleFlashHandle( -1 ), muzzleFlashEnd( 0 ), flashTime( 0 ), team( 0 ) {
+		kinds = 1 | 2 | 8;
 		phys = &physicsObj;
 		memset( &renderEntity, 0, sizeof( renderEntity ) );
 		memset( &worldMuzzleFlash, 0, sizeof( worldMuzzleFlash ) );
@@ -305,12 +323,21 @@ public:
 	void TriggerWeaponEffects( const idVec3 &muzzle );
 	void Event_LaunchMissile( const idVec3 &org, const idAngles &ang );
 	void Event_CanHitEnemyFromJoint( const char *jointname );
+	void Event_CanHitEnemy( void );
+	void Event_CanHitEnemyFromAnim( const char *animname );
+	idVec3 GetEyePosition( void ) const { return physicsObj.origin + eyeOffset; }
+	int GetAnim( int channel, const char *name ) {
+		for ( size_t i = 0; i < animNames.size(); i++ ) if ( animNames[i] == name ) return ( int )i + 1;
+		return 0;
+	}
 	static bool TestTrajectory( const idVec3 &start, const idVec3 &end, float zVel, float gravity, float time, float max_height,
 		const idClipModel *clip, int clipmask, const idEntity *ignore, const idEntity *targetEntity, int drawtime );
 	static bool PredictTrajectory( const idVec3 &firePos, const idVec3 &target, float projectileSpeed, const idVec3 &projGravity,
 		const idClipModel *clip, int clipmask, float max_height, const idEntity *ignore, const idEntity *targetEntity, int drawtime,
 		idVec3 &aimDir );
 };
+
+HType idAI::Type = { 8 };
 
 // ------------------------------------------------------------------------------------------ the REAL code
 
@@ -360,6 +387,7 @@ int main( int argc, char **argv ) {
 	idEntity entityTarget;
 	idActor actorTarget;
 	idEntity *target = NULL;
+	idAI otherAI;
 	gameLocal.random.SetSeed( 0 );
 
 	char buf[4096];
@@ -401,7 +429,7 @@ int main( int argc, char **argv ) {
 		}
 		else if ( c == "trace" ) {
 			gameLocal.clip.fractions.push_back( F( w[1] ) );
-			gameLocal.clip.hits.push_back( w[2] == "target" ? 0 : ( w[2] == "world" ? 1 : -1 ) ); acted = false;
+			gameLocal.clip.hits.push_back( w[2] == "target" ? 0 : ( w[2] == "world" ? 1 : ( w[2] == "ai" ? 2 : -1 ) ) ); acted = false;
 		}
 		else if ( c == "target" ) {
 			target = w[1] == "entity" ? &entityTarget : ( w[1] == "actor" ? (idEntity *)&actorTarget : NULL );
@@ -425,6 +453,26 @@ int main( int argc, char **argv ) {
 			idThread::returned = -1;
 			ai.AI_ENEMY_VISIBLE = atoi( w[2].c_str() ) != 0;
 			ai.Event_CanHitEnemyFromJoint( w[1].c_str() );
+			fprintf( g_out, "RETURN %d\n", idThread::returned );
+		}
+		else if ( c == "team" ) { ai.team = atoi( w[1].c_str() ); acted = false; }
+		else if ( c == "aieye" ) { ai.eyeOffset = V( w, 1 ); acted = false; }
+		else if ( c == "other" ) { otherAI.team = atoi( w[1].c_str() ); gameLocal.otherAI = &otherAI; acted = false; }
+		else if ( c == "anim" ) {
+			// the number 0 is no animation
+			if ( ai.missileLaunchOffset.Num() == 0 ) { ai.missileLaunchOffset.Append( vec3_origin ); }
+			ai.animNames.push_back( w[1] ); ai.missileLaunchOffset.Append( V( w, 2 ) ); acted = false;
+		}
+		else if ( c == "canhitenemy" ) {
+			idThread::returned = -1;
+			ai.AI_ENEMY_VISIBLE = atoi( w[1].c_str() ) != 0;
+			ai.Event_CanHitEnemy();
+			fprintf( g_out, "RETURN %d\n", idThread::returned );
+		}
+		else if ( c == "canhitanim" ) {
+			idThread::returned = -1;
+			ai.AI_ENEMY_VISIBLE = atoi( w[2].c_str() ) != 0;
+			ai.Event_CanHitEnemyFromAnim( w[1].c_str() );
 			fprintf( g_out, "RETURN %d\n", idThread::returned );
 		}
 		else if ( c == "spawn" ) {

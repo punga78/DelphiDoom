@@ -54,7 +54,7 @@ uses
   DelphiDoom.D3Game.SmokeRunner, DelphiDoom.D3Game.SmokeRenderModel,
   DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Player, DelphiDoom.D3Game.Weapon,
   DelphiDoom.D3Game.PlayerWeapon.Intf, DelphiDoom.D3Game.PlayerAnimation, DelphiDoom.D3Game.PlayerAnimation.Types,
-  DelphiDoom.Models.Anim.Types;
+  DelphiDoom.Models.Anim.Types, DelphiDoom.Doom3.AICombatSummary;
 
 const
   SHeadlessOption = '-headless';
@@ -337,6 +337,9 @@ begin
     Print(Format(SSummaryHeads, [LHeads.GetHeads, LHeads.GetPresented, LHeads.GetLinked,
       LHeads.GetAttachmentDamages]));
   PrintPlayerView(AEngine);
+  // one line for every AI that has an enemy (none on a map where nobody fights)
+  for LWarning in TD3AICombatSummary.Lines(AEngine.Game.Game) do
+    Print(LWarning);
 end;
 
 function TryPlayerAnimationLine(const APlayer: TD3Player; out ALine: string): Boolean;

@@ -70,7 +70,12 @@ type
     FMissile: TD3AIMissile;
     // nil in a world that is not a game
     FEnemy: TD3AIEnemy;
+    // missileLaunchOffset: one entry per animation and one for the number 0
+    FAttackOffsets: TArray<TIdVec3>;
     procedure SpawnAI;
+    procedure CalculateAttackOffsets;
+    function IsFoe: TD3FoeFunc;
+    function MoveToAttackPositionOf(const AEntity: TD3Entity; const AAnim: Integer): Boolean;
     procedure InstallAvoidance;
     function AvoidObstacles(const AGoal: TIdVec3): TIdVec3;
     procedure StaticMove;
@@ -137,6 +142,10 @@ type
     procedure Hide; override;
     /// <summary>idAI::Show</summary>
     procedure Show; override;
+    /// <summary>idAI::DormantBegin: the AI leaves the enemy list of its enemy (the particles are not ported)</summary>
+    procedure DormantBegin; override;
+    /// <summary>idAI::DormantEnd: the AI goes back into the enemy list of its enemy</summary>
+    procedure DormantEnd; override;
     /// <summary>idAI::Event_CanBecomeSolid: nothing that takes damage stands where the body would be</summary>
     function CanBecomeSolid: Boolean;
     /// <summary>idAI::Event_BecomeSolid</summary>
@@ -188,6 +197,31 @@ type
     ///   (one check per time of the game); an unknown joint is an error of the game
     /// </summary>
     function CanHitEnemyFromJoint(const AJointName: AnsiString): Boolean;
+    /// <summary>
+    ///   idAI::Event_CanHitEnemy: the enemy is visible and nothing but the enemy, or an AI of another team, is
+    ///   between the eyes and the edge of the world past its eyes (one check per time of the game)
+    /// </summary>
+    function CanHitEnemy: Boolean;
+    /// <summary>
+    ///   idAI::Event_CanHitEnemyFromAnim: the enemy is visible and the legs have that animation (looking for it draws
+    ///   a random number, as GetAnim), and close to the enemy CanHitEnemy, else a projectile from the launch
+    ///   position of the animation reaches it
+    /// </summary>
+    function CanHitEnemyFromAnim(const AAnimName: AnsiString): Boolean;
+    /// <summary>idAI::missileLaunchOffset[ anim ]: zero for an animation without <c>launch_missile</c></summary>
+    function AttackOffset(const AAnim: Integer): TIdVec3;
+    /// <summary>idAI::Event_MoveToEnemy: the move stops, then (with an enemy) idAI::MoveToEnemy</summary>
+    procedure MoveToEnemy;
+    /// <summary>
+    ///   idAI::Event_MoveToAttackPosition: the move stops, the legs must have the animation (looking for it draws a
+    ///   random number; an unknown one is an error of the game), then idAI::MoveToAttackPosition: the nearest area
+    ///   from which a projectile of that animation reaches the entity (where the enemy was seen, for the enemy)
+    /// </summary>
+    procedure MoveToAttackPosition(const AEntity: TD3Entity; const AAnimName: AnsiString);
+    /// <summary>idAI::Event_CanReachEnemy; false in a world that is not a game</summary>
+    function CanReachEnemy: Boolean;
+    /// <summary>idAI::Event_LocateEnemy; nothing in a world that is not a game</summary>
+    procedure LocateEnemy;
   end;
 
 implementation
@@ -201,7 +235,8 @@ uses
   DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.ActorScripts.Intf,
   DelphiDoom.Geometry.Mat3, DelphiDoom.Aas.D3.Intf, DelphiDoom.MapFile.Aas.Settings, DelphiDoom.D3Game.AI.AvoidBody,
   DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.AFAttachment, DelphiDoom.D3Game.AF, DelphiDoom.D3Game.ShotWorld,
-  DelphiDoom.D3Game.ActorShooter, DelphiDoom.D3Game.AI.SightWorld, DelphiDoom.D3Game.Actor.Eyes;
+  DelphiDoom.D3Game.ActorShooter, DelphiDoom.D3Game.AI.SightWorld, DelphiDoom.D3Game.Actor.Eyes,
+  DelphiDoom.D3Game.AI.AttackOffsets, DelphiDoom.D3Game.AI.AttackPosition;
 
 const
   SCinematicsNotPorted = 'idAI: the cinematics (''num_cinematics'') are not ported';
@@ -226,6 +261,7 @@ const
   SInvalidTalkState = 'Invalid talk state (%d)';
   SInvalidMoveType = 'Invalid movetype %d';
   SUnknownJoint = 'Unknown joint ''%s'' on %s';
+  SUnknownAnim = 'Unknown anim ''%s''';
   SEnemyVisible = 'AI_ENEMY_VISIBLE';
   MASK_MONSTERSOLID = CONTENTS_SOLID or CONTENTS_MONSTERCLIP or CONTENTS_BODY;
   MILLISECONDS_PER_SECOND = 1000;
@@ -359,6 +395,69 @@ begin
   Result := FMissile.CanHitFromJoint(LMuzzle, ModelOffset, TD3ActorEyes.EyePosition(LEnemy), LEnemy);
 end;
 
+function TD3AI.IsFoe: TD3FoeFunc;
+var
+  LTeam: Integer;
+begin
+  LTeam := Team;
+  Result :=
+    function(const AEntity: TObject): Boolean
+    begin
+      Result := (AEntity is TD3AI) and (TD3AI(AEntity).Team <> LTeam);
+    end;
+end;
+
+function TD3AI.CanHitEnemy: Boolean;
+var
+  LEnemy: TD3Entity;
+begin
+  LEnemy := EnemyOf;
+  if (not GetFlag(SEnemyVisible)) or (not Assigned(LEnemy)) or (not Assigned(FMissile)) then
+    Exit(False);
+  Result := FMissile.CanHitEnemy(TD3ActorEyes.EyePosition(Self), TD3ActorEyes.EyePosition(LEnemy), LEnemy,
+    IsFoe());
+end;
+
+function TD3AI.CanHitEnemyFromAnim(const AAnimName: AnsiString): Boolean;
+var
+  LEnemy: TD3Entity;
+  LAnim: Integer;
+begin
+  LEnemy := EnemyOf;
+  if (not GetFlag(SEnemyVisible)) or (not Assigned(LEnemy)) or (not Assigned(FMissile)) then
+    Exit(False);
+  LAnim := Anims.GetAnim(ANIMCHANNEL_LEGS, AAnimName);
+  if LAnim = 0 then
+    Exit(False);
+  Result := FMissile.CanHitFromAnim(AttackOffset(LAnim), FEnemy.LastVisibleEnemyPos, TD3ActorEyes.EyePosition(Self),
+    TD3ActorEyes.EyePosition(LEnemy), LEnemy, IsFoe());
+end;
+
+function TD3AI.AttackOffset(const AAnim: Integer): TIdVec3;
+begin
+  if (AAnim >= 0) and (AAnim < Length(FAttackOffsets)) then
+    Result := FAttackOffsets[AAnim]
+  else
+    Result.Zero;
+end;
+
+procedure TD3AI.CalculateAttackOffsets;
+var
+  LSelf: TD3AI;
+begin
+  LSelf := Self;
+  FAttackOffsets := TD3AIAttackOffsets.Calculate(Animator,
+    procedure(AText: AnsiString)
+    begin
+      if Assigned(LSelf.Game) then
+        LSelf.Game.Warning(AText);
+    end,
+    procedure(AText: AnsiString)
+    begin
+      LSelf.World.Error(AText);
+    end);
+end;
+
 function TD3AI.CreateShooter: ID3MissileShooter;
 var
   LSelf: TD3AI;
@@ -487,6 +586,8 @@ begin
   end;
   SetAas;
   InstallAvoidance;
+  // calculate joint positions on attack frames so we can do proper "can hit" tests
+  CalculateAttackOffsets;
   // the projectile is spawned once to be measured, then deleted
   if Assigned(FMissile) then
     FMissile.Spawn;
@@ -682,6 +783,77 @@ begin
     FMovement.MoveToEntity(AEntity);
 end;
 
+procedure TD3AI.MoveToEnemy;
+var
+  LEnemy: TD3Entity;
+begin
+  FMovement.StopMove(TD3MoveStatus.DestinationNotFound);
+  LEnemy := EnemyOf;
+  if Assigned(LEnemy) then
+    FEnemy.MoveToEnemy;
+end;
+
+procedure TD3AI.MoveToAttackPosition(const AEntity: TD3Entity; const AAnimName: AnsiString);
+var
+  LAnim: Integer;
+begin
+  FMovement.StopMove(TD3MoveStatus.DestinationNotFound);
+  LAnim := Anims.GetAnim(ANIMCHANNEL_LEGS, AAnimName);
+  if LAnim = 0 then
+    World.Error(AnsiString(Format(SUnknownAnim, [string(AAnimName)])));
+  MoveToAttackPositionOf(AEntity, LAnim);
+end;
+
+// idAI::MoveToAttackPosition
+function TD3AI.MoveToAttackPositionOf(const AEntity: TD3Entity; const AAnim: Integer): Boolean;
+var
+  LTarget: TIdVec3;
+  LBounds: TGeoBounds;
+  LFinder: IAasAreaCallback;
+  LMissile: TD3AIMissile;
+  LEntity: TD3Entity;
+  LSelf: TObject;
+begin
+  // without navigation or entity (or outside a game) the movement stops before it needs the search
+  if not (Assigned(FMovement.Aas) and Assigned(AEntity) and Assigned(FEnemy) and Assigned(FMissile)) then
+    Exit(FMovement.MoveToAttackPosition(nil, Default(TGeoBounds), AAnim, TIdVec3.Create(0, 0, 0), nil));
+  if AEntity = EnemyOf then
+    LTarget := FEnemy.LastVisibleEnemyPos
+  else
+    LTarget := AEntity.GetPhysics.GetOrigin;
+  LBounds := TGeoBounds.Make(TD3ClipConvert.ToGeo(AEntity.GetPhysics.GetAbsBoundsMin),
+    TD3ClipConvert.ToGeo(AEntity.GetPhysics.GetAbsBoundsMax));
+  LMissile := FMissile;
+  LEntity := AEntity;
+  LSelf := Self;
+  // the PVS of the target is not given: the port makes the PVS of the map only for the dormancy
+  LFinder := TD3AIAttackPosition.Create(GetPhysics.GetOrigin, FMissile.Shooter.GetGravityAxis, LTarget,
+    AttackOffset(AAnim),
+    function(const AFromPosition: TIdVec3): Boolean
+    var
+      LDir: TIdVec3;
+    begin
+      Result := LMissile.GetAimDir(AFromPosition, LEntity, LSelf, LDir);
+    end, nil);
+  try
+    Result := FMovement.MoveToAttackPosition(AEntity, LBounds, AAnim, LTarget, LFinder);
+  finally
+    // the search goes now, as the idAASFindAttackPosition on the stack of the original
+    LFinder := nil;
+  end;
+end;
+
+function TD3AI.CanReachEnemy: Boolean;
+begin
+  Result := Assigned(FEnemy) and FEnemy.CanReachEnemy;
+end;
+
+procedure TD3AI.LocateEnemy;
+begin
+  if Assigned(FEnemy) then
+    FEnemy.LocateEnemy;
+end;
+
 function TD3AI.GetMoveStatus: TD3MoveStatus;
 begin
   Result := FMovement.State.Status;
@@ -729,8 +901,22 @@ end;
 procedure TD3AI.RestoreMove;
 var
   LGoal: TIdVec3;
+  LSaved: TD3MoveState;
 begin
-  FMovement.RestoreMove;
+  LSaved := FMovement.SavedState;
+  // the two commands that need the enemy and the attack; the others are the movement's
+  if LSaved.Command = TD3MoveCommand.ToEnemy then
+  begin
+    if Assigned(FEnemy) then
+      FEnemy.MoveToEnemy;
+  end
+  else if LSaved.Command = TD3MoveCommand.ToAttackPosition then
+  begin
+    if Assigned(Game) then
+      MoveToAttackPositionOf(LSaved.GoalEntity.GetEntity(Game), LSaved.Anim);
+  end
+  else
+    FMovement.RestoreMove;
   // so that the script sees at once if the way is blocked
   if FMovement.GetMovePos(LGoal) then
     AvoidObstacles(LGoal);
@@ -1159,6 +1345,20 @@ procedure TD3AI.StopThinking;
 begin
   BecomeInactive(D3_TH_THINK);
   ScriptDoneProcessing;
+end;
+
+procedure TD3AI.DormantBegin;
+begin
+  if Assigned(FEnemy) then
+    FEnemy.DormantBegin;
+  inherited DormantBegin;
+end;
+
+procedure TD3AI.DormantEnd;
+begin
+  if Assigned(FEnemy) then
+    FEnemy.DormantEnd;
+  inherited DormantEnd;
 end;
 
 procedure TD3AI.Hide;

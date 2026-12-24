@@ -1,0 +1,42 @@
+# idPush::ClipPush (#255, 2026-12-23): the translation, then the rotation from the old axis to the new one
+pbounds -16 -16 0 16 16 8
+origin 0 0 0 0
+contents 0 1
+mask 0 1
+entity 1 player
+actorphys 1 1
+origin 1 0 0 8
+mass 1 100
+mask 1 1
+ground 1 0 0
+delta 1 0 0 0
+# nothing moves
+clippush 0 0 0 0 1 0 0 0 1 0 0 0 1 0 0 0 1 0 0 0 1 0 0 0 1
+# a lift goes up 4 units with the player on it
+init
+touch 1
+trace 1 0 0 0 0 0 0 0 -1 0
+clippush 0 0 0 0 1 0 0 0 1 0 0 0 1 0 0 4 1 0 0 0 1 0 0 0 1
+# the lift is blocked: the player is crushed against a ceiling
+touch 1
+trace 0.25 0 0 -1 -12 0 0 12 1000 0
+trace 0.5 0 0 1 4 0 0 4 0 0
+clippush 0 0 0 4 1 0 0 0 1 0 0 0 1 0 0 8 1 0 0 0 1 0 0 0 1
+pushed
+# a platform that turns 5 degrees with the player on it, no translation
+touch 1
+rtrace 1 0 0 0 1 0 0 0 1 0 0 0 1 0 0 0 0 0 0 0 -1 0
+clippush 0 0 0 4 1 0 0 0 1 0 0 0 1 0 0 4 0.9961947 0.08715574 0 -0.08715574 0.9961947 0 0 0 1
+# both: up 2 and 5 degrees; the rotation is blocked
+touch 1
+trace 1 0 0 0 0 0 0 0 -1 0
+touch 1
+rtrace 0.5 0 0 6 1 0 0 0 1 0 0 0 1 1 0 0 16 16 0 6 1000 0
+rtrace 0.3 0 0 6 1 0 0 0 1 0 0 0 1 0 1 0 4 4 0 6 0 0
+clippush 0 0 0 4 1 0 0 0 1 0 0 0 1 0 0 6 0.9961947 0.08715574 0 -0.08715574 0.9961947 0 0 0 1
+# a turn of almost 360 degrees is a small turn the other way (Normalize180)
+touch 1
+rtrace 1 0 0 0 1 0 0 0 1 0 0 0 1 0 0 0 0 0 0 0 -1 0
+clippush 0 0 0 4 0.9961947 0.08715574 0 -0.08715574 0.9961947 0 0 0 1 0 0 4 0.9961947 -0.08715574 0 0.08715574 0.9961947 0 0 0 1
+pushed
+restore
