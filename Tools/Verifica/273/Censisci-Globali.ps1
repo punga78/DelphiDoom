@@ -82,7 +82,12 @@ foreach ($f in $files) {
     }
     $pending.Clear()
   }
+  # una dichiarazione puo' stare su piu' righe (`a, b,` e a capo): la riga di soli nomi che finisce con la
+  # virgola si unisce alle successive, altrimenti si contavano solo i nomi dell'ultima
+  $carry = ''
   foreach ($line in $lines) {
+    if ($carry) { $line = "$carry $($line.TrimStart())"; $carry = '' }
+    if ($line -match '^\s*((var|threadvar)\s+)?([A-Za-z_]\w*\s*,\s*)+$') { $carry = $line.TrimEnd(); continue }
     if ($line -match '^\s*interface\s*$') { & $commit; $section = 'intf'; $inVar = $false; continue }
     if ($line -match '^\s*implementation\s*$') { & $commit; $section = 'impl'; $inVar = $false; continue }
     if ($line -match '^(initialization|finalization)\b') { break }

@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Sound.Format.Caf;
 
+{$I DelphiDoom.Sound.inc}
+
 interface
 
 uses
@@ -23,6 +25,12 @@ type
     strict private
       class function ReadInt64BigEndian(var AReader: TSoundByteReader): Int64; static;
       class function ReadDoubleBigEndian(var AReader: TSoundByteReader): Double; static;
+    strict private
+      // Chunk names as read by the byte reader (four characters, most significant first)
+      class var
+        FMarkerCaff, FMarkerDesc, FMarkerPeak, FMarkerData, FMarkerPakt, FMarkerInfo, FMarkerLpcm,
+        FMarkerAlaw, FMarkerUlaw, FMarkerAlac: Cardinal;
+      class constructor Create;
   public
     /// <summary>
     ///   Decodes a CAF (Core Audio Format) file into samples; SNDFILE_ERR_UNRECOGNISED_FORMAT, with no samples, when ASource is not of this format
@@ -39,9 +47,19 @@ const
   SIZEOF_DESC_CHUNK = 32;
   MAX_CHANNELS = 1024;
 
-var
-  MARKER_CAFF, MARKER_DESC, MARKER_PEAK, MARKER_DATA, MARKER_PAKT, MARKER_INFO,
-  MARKER_LPCM, MARKER_ALAW, MARKER_ULAW, MARKER_ALAC: Cardinal;
+class constructor TCafFormat.Create;
+begin
+  FMarkerCaff := TSoundByteReader.MarkerOf('caff');
+  FMarkerDesc := TSoundByteReader.MarkerOf('desc');
+  FMarkerPeak := TSoundByteReader.MarkerOf('peak');
+  FMarkerData := TSoundByteReader.MarkerOf('data');
+  FMarkerPakt := TSoundByteReader.MarkerOf('pakt');
+  FMarkerInfo := TSoundByteReader.MarkerOf('info');
+  FMarkerLpcm := TSoundByteReader.MarkerOf('lpcm');
+  FMarkerAlaw := TSoundByteReader.MarkerOf('alaw');
+  FMarkerUlaw := TSoundByteReader.MarkerOf('ulaw');
+  FMarkerAlac := TSoundByteReader.MarkerOf('alac');
+end;
 
 class function TCafFormat.ReadInt64BigEndian(var AReader: TSoundByteReader): Int64;
 var
@@ -84,10 +102,10 @@ begin
   // The 'caff' marker and 'desc' right after the version and the flags
   if LFileLength < 12 then
     Exit(SNDFILE_ERR_UNRECOGNISED_FORMAT);
-  if LReader.ReadMarker <> MARKER_CAFF then
+  if LReader.ReadMarker <> FMarkerCaff then
     Exit(SNDFILE_ERR_UNRECOGNISED_FORMAT);
   LReader.Position := 8;
-  if LReader.ReadMarker <> MARKER_DESC then
+  if LReader.ReadMarker <> FMarkerDesc then
     Exit(SNDFILE_ERR_UNRECOGNISED_FORMAT);
 
   LReader.Position := 8;
@@ -125,13 +143,13 @@ begin
     if LChunkSize > LFileLength then
       Break;
 
-    if LMarker = MARKER_PEAK then
+    if LMarker = FMarkerPeak then
     begin
       if LChunkSize <> 4 + Int64(LChannels) * 12 then
         Exit(SNDFILE_ERR_MALFORMED_FILE);
       LReader.Skip(LChunkSize);
     end
-    else if LMarker = MARKER_DATA then
+    else if LMarker = FMarkerData then
     begin
       LReader.ReadUInt32;                // edit count
       if LChunkSize > LFileLength - LReader.Position + 10 then
@@ -145,13 +163,13 @@ begin
       LReader.Skip(LDataLength);
       LHaveData := True;
     end
-    else if LMarker = MARKER_PAKT then
+    else if LMarker = FMarkerPakt then
     begin
       if (LChunkSize < 24) or (LChunkSize > LFileLength - LReader.Position) then
         Exit(SNDFILE_ERR_MALFORMED_FILE);
       LReader.Skip(LChunkSize);
     end
-    else if LMarker = MARKER_INFO then
+    else if LMarker = FMarkerInfo then
     begin
       if (LChunkSize < 4) or (LChunkSize > LFileLength - LReader.Position) then
         Exit(SNDFILE_ERR_MALFORMED_FILE);
@@ -161,7 +179,7 @@ begin
       // 'chan', 'free', 'kuki' and the chunks nobody knows: skipped
       LReader.Skip(LChunkSize);
 
-    if (LMarker <> MARKER_DATA) and (LChunkSize >= $FFFFFF00) then
+    if (LMarker <> FMarkerData) and (LChunkSize >= $FFFFFF00) then
       Break;
     if LReader.Position >= LFileLength - 8 then
       Break;
@@ -179,10 +197,10 @@ begin
 
   LCodec := 0;
   LByteWidth := 0;
-  if LFormatId = MARKER_ALAC then
+  if LFormatId = FMarkerAlac then
     // Apple Lossless: not read yet
     Exit(SNDFILE_ERR_UNSUPPORTED_ENCODING);
-  if (LFormatId = MARKER_LPCM) and ((LFormatFlags and 1) <> 0) then
+  if (LFormatId = FMarkerLpcm) and ((LFormatFlags and 1) <> 0) then
   begin
     if (LBitsPerChannel = 32) and (LPacketBytes = 4 * LChannels) then
     begin
@@ -195,7 +213,7 @@ begin
       LCodec := SNDFILE_FORMAT_DOUBLE;
     end;
   end
-  else if LFormatId = MARKER_LPCM then
+  else if LFormatId = FMarkerLpcm then
   begin
     if (LBitsPerChannel = 32) and (LPacketBytes = 4 * LChannels) then
     begin
@@ -218,12 +236,12 @@ begin
       LCodec := SNDFILE_FORMAT_PCM_S8;
     end;
   end;
-  if (LCodec = 0) and (LFormatId = MARKER_ALAW) and (LBitsPerChannel = 8) then
+  if (LCodec = 0) and (LFormatId = FMarkerAlaw) and (LBitsPerChannel = 8) then
   begin
     LByteWidth := 1;
     LCodec := SNDFILE_FORMAT_ALAW;
   end;
-  if (LCodec = 0) and (LFormatId = MARKER_ULAW) and (LBitsPerChannel = 8) then
+  if (LCodec = 0) and (LFormatId = FMarkerUlaw) and (LBitsPerChannel = 8) then
   begin
     LByteWidth := 1;
     LCodec := SNDFILE_FORMAT_ULAW;
@@ -254,17 +272,5 @@ begin
   Result := TSoundPcmReader.Read(ASource, LLayout, LDataOffset, LDataLength,
     LFileLength, LBigEndian, ASamples);
 end;
-
-initialization
-  MARKER_CAFF := TSoundByteReader.MarkerOf('caff');
-  MARKER_DESC := TSoundByteReader.MarkerOf('desc');
-  MARKER_PEAK := TSoundByteReader.MarkerOf('peak');
-  MARKER_DATA := TSoundByteReader.MarkerOf('data');
-  MARKER_PAKT := TSoundByteReader.MarkerOf('pakt');
-  MARKER_INFO := TSoundByteReader.MarkerOf('info');
-  MARKER_LPCM := TSoundByteReader.MarkerOf('lpcm');
-  MARKER_ALAW := TSoundByteReader.MarkerOf('alaw');
-  MARKER_ULAW := TSoundByteReader.MarkerOf('ulaw');
-  MARKER_ALAC := TSoundByteReader.MarkerOf('alac');
 
 end.

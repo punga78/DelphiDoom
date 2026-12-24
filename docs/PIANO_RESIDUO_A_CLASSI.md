@@ -700,3 +700,13 @@ Lettori qualificati per parola intera nelle cartelle dei giochi (per Doom anche 
 - Stile: `-Completo` su base e nuovo, per unit e regola nessun peggioramento tranne S17, che e' informativa (+167: le qualifiche allungano le righe). Le tre S05 nuove (classe dei registri e disegnatori nella stessa unit) sono annotate `stile-ok`.
 
 **Giochi, golden, salvataggi e misura del tempo non eseguiti.**
+
+### 19.4 Le globali di `Framework` (#277, 2026-12-24, base `1b43aa558`)
+
+**Censimento corretto**: `Censisci-Globali.ps1` contava di una dichiarazione su piu' righe (`a, b,` e a capo) solo i nomi dell'ultima riga. In `Framework` le globali non erano 33 ma **119** (`MARKER_*` di Sound 76 e non 21, coseni di `mp3_SynthFilter` 31 e non 8). Lo script ora unisce le righe; dopo la correzione il repository ne ha 144 prima di questo passaggio e 26 dopo (25 in `IdTech1`, 1 in `Framework`).
+
+**Portate** 118, tutte come `class var` della classe dell'area, valorizzate dove prima (`class constructor` o la stessa `initialization`): `MARKER_*` -> `FMarker*` di `TAiffFormat`, `TCafFormat`, `TRf64Format`, `TSvxFormat`, `TWavFormat`; tabelle CRC di `TFlacDecoder`; coseni di `TSynthesisFilter`; `ht` -> `THuffmanTables.Headers`; i tre fattori di `TQ3FloatMath`; `VideoZoomPalette` di `TVideoPatchZoomer` (`videopal` di `v_video` resta `absolute`, ora su `TVideoPatchZoomer.VideoZoomPalette[0]`: `absolute` rifiuta il nome dell'array da solo, E2088, e accetta l'elemento); registratore OpenGL (`TGlRecorderHookState`, `TGlRecorderSessionState`, `TGlOriginals` scritto da `Genera-Thunks.ps1`, rieseguito).
+
+**Resta** `DefaultCC` di `Framework\Scripting\ScriptHost\Dll\uPSC_dll.pas`: unit di terzi (Pascal Script), si lascia.
+
+**Verifica**: `build.bat all Release both` 39 progetti su 39 a Win32 e Win64 (eseguita prima di aggiungere le righe `{$I ...}` di stile, che includono file di soli commenti; le suite qui sotto le compilano). Registratore compilato con `-DGLRECORD`. Suite a Win32 e Win64, tutte verdi senza leak: `Mp3` 96, `Sndfile` 129 (golden e parita' dei decoder audio), `Audio` 462, `Models` 742, `Video` 185, `OpenGl` 260, `Q3Host` 560, `Quake3` 522, `Qvm` 237, `D3Backend` 224, `D3Host` 665. MP3, che non ha un golden: confronto temporaneo sui frame casuali di `Tests.Mp3.RandomFrames` tra decoder vecchio e nuovo a Win32, 145 impronte uguali. `Controlla-Stile.ps1 -Lavoro` 0 violazioni, strati 0 nuove, `Controlla-Rebinding.ps1` 0 segnalazioni. **Non eseguiti**: giochi, golden di `Tools\Verifica`, confronto del codice macchina (`videopal` e la palette dello zoom sono letti per pixel: stesso indirizzo fisso per costruzione, non misurato), harness OpenGL con `GLRECORD`.
