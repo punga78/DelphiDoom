@@ -29,7 +29,8 @@ uses
   DelphiDoom.Doom3.ProcessSystem, DelphiDoom.Doom3.HeadlessStubs, DelphiDoom.Doom3.DeclSubsystem,
   DelphiDoom.Doom3.EngineSound, DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.Decl.Intf,
   DelphiDoom.D3Host.Intf, DelphiDoom.D3Host.InputFeed.Intf, DelphiDoom.D3Host.SystemInput,
-  DelphiDoom.D3Host.SessionMenu, DelphiDoom.Doom3.SessionGuis, DelphiDoom.Doom3.SessionSounds;
+  DelphiDoom.D3Host.SessionMenu, DelphiDoom.Doom3.SessionGuis, DelphiDoom.Doom3.SessionSounds,
+  DelphiDoom.D3Backend.FloatMask;
 
 type
   /// <summary>
@@ -39,6 +40,8 @@ type
   /// </summary>
   TD3Engine = class
   strict private
+    // made first and freed last: everything of the engine runs with the exceptions masked
+    FFloatMask: TD3FloatMask;
     FConsole: TIdTech4Console;
     FLog: TD3EngineLog;
     FLinks: TD3EngineLinks;
@@ -152,6 +155,8 @@ var
   LDeclarationsRef: ID3Subsystem;
 begin
   inherited Create;
+  // as the original: every floating point exception is masked and a degenerate case goes on with its NaN
+  FFloatMask := TD3FloatMask.Create;
   FLog := TD3EngineLog.Create;
   FLogRef := FLog;
   // "exec" reads from the file system, which finds nothing before it is started
@@ -345,6 +350,7 @@ begin
   FLinksRef := nil;
   FConsole.Free;
   FLogRef := nil;
+  FFloatMask.Free;
   inherited Destroy;
 end;
 

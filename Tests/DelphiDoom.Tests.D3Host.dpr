@@ -495,7 +495,9 @@ uses
   DelphiDoom.Tests.D3Game.SaveWorldClasses in 'Source\DelphiDoom.Tests.D3Game.SaveWorldClasses.pas',
   DelphiDoom.Tests.D3Game.SaveAnimatedClasses in 'Source\DelphiDoom.Tests.D3Game.SaveAnimatedClasses.pas',
   DelphiDoom.Doom3.GameDigest in '..\IdTech4\Doom3\DelphiDoom.Doom3.GameDigest.pas',
-  DelphiDoom.Doom3.SaveGameFile in '..\IdTech4\Doom3\DelphiDoom.Doom3.SaveGameFile.pas';
+  DelphiDoom.Doom3.SaveGameFile in '..\IdTech4\Doom3\DelphiDoom.Doom3.SaveGameFile.pas',
+  DelphiDoom.D3Backend.FloatMask in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.FloatMask.pas',
+  DelphiDoom.Tests.Doom3.FloatMask in 'Source\DelphiDoom.Tests.Doom3.FloatMask.pas';
 
 var
   Runner: ITestRunner;

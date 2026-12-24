@@ -67,6 +67,15 @@ Uso e codici di uscita: [README.md](README.md). Il composition root del **gioco*
 
 ## Regole che costano
 
+- **Eccezioni in virgola mobile mascherate (2026-12-24, decisione dell'utente)**: come l'originale, `TD3Engine` crea
+  per primo e libera per ultimo un `TD3FloatMask` (`IdTech4\D3Backend`, FPU **e** SSE, Win32 e Win64): un caso
+  degenere continua col suo NaN invece di fermare il programma (tre figure identiche nello stesso punto davano
+  `Invalid floating point operation` nella traslazione della collisione; la libreria non e' toccata). Il programma che
+  vuole le eccezioni non crea il motore. Le maschere sono **del thread** che crea il motore. Un test che gira il gioco
+  senza `TD3Engine` (`TD3GameComposition`) e vuole il comportamento del programma crea lui la maschera
+  (`D3Game.Gibs.TreFigureUgualiNelloStessoPunto...`); le maschere di prima tornano con il distruttore
+  (`Tests.Doom3.FloatMask`).
+
 - **Ordine di distruzione** (distruttore di `TD3Engine`): `Shutdown`, ciclo di vita, passi (che liberano il gioco),
   sessione, usercmd **prima** dei tasti, `TD3CommonHost`, console per ultima.
 - **Il gioco vive tra `LoadGameDLL` e `UnloadGameDLL`**: muore prima di file system e cvar. `ShutdownGame` chiama
