@@ -71,6 +71,11 @@ type
     procedure DovrebbeRifiutareLeOpzioniDelSalvataggioIncomplete(const AFirst, ASecond, AThird: string);
     [Test]
     procedure DovrebbeStampareLImprontaDelloStatoDelGioco;
+    [Test]
+    [TestCase('ConEventsPrima', '-events,c:\input\a.events,')]
+    [TestCase('ConSalvataggio', '-savegame,5,c:\save\a.sav')]
+    [TestCase('ConCaricamento', '-loadgame,c:\save\a.sav,')]
+    procedure DovrebbeRifiutareGuiEventsConUnaSecondaSorgente(const AOption, ASecond, AThird: string);
   end;
 
 implementation
@@ -329,4 +334,19 @@ begin
   Assert.AreEqual(D3_EXIT_USAGE, Run(['-headless', '-soundrecord']));
   Assert.IsTrue(Output.Contains('usage:'), Output);
 end;
+
+procedure TTestDoom3Application.DovrebbeRifiutareGuiEventsConUnaSecondaSorgente(const AOption, ASecond,
+  AThird: string);
+var
+  LArguments: TArray<string>;
+begin
+  // the union of the input (-events), the menus (-guievents) and the saves: one source of events, and the menus
+  // start the game when they like (no frame to save at, no map to restore into)
+  LArguments := ['-headless', '-guievents', '1 press ESCAPE', AOption, ASecond];
+  if AThird <> '' then
+    LArguments := LArguments + [AThird];
+  Assert.AreEqual(D3_EXIT_USAGE, Run(LArguments + ['+set', 'fs_basepath', SBase]), Output);
+  Assert.IsTrue(Output.Contains('usage:'), Output);
+end;
+
 end.

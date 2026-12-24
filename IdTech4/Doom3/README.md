@@ -269,6 +269,8 @@ Il programma collega unit derivate dal sorgente GPL di Doom 3: **GPL v3 o succes
 
 ## Stato
 
+**Cifre dopo l'unione del 2026-12-24** (HUD, menu, salvataggi, corpi spinti, gruppi di danno, backend, cinematiche): i paragrafi sotto danno le cifre misurate da ogni ramo da solo; quelle dei rami uniti (600 e 6100 fotogrammi, `-events`, `testDamage`, `-guievents`, `-savegame`) sono in `IdTech4\D3Game\CLAUDE.md`, sezione "Unione 2026-12-24".
+
 Con i dati del gioco: `-headless` esegue 60 fotogrammi di `game/mars_city1` (uscita 0, 1969 entita' nate, 25
 avvisi) e il caricamento di `-viewmap` e' provato con uno schermo finto (542 entita' con modello, 42 teste).
 **Non provati** la finestra e l'aspetto dei modelli (orientamento della posa di riferimento, posizione delle teste).
