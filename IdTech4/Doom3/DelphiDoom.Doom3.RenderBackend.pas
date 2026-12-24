@@ -99,6 +99,7 @@ uses
   DelphiDoom.D3Game.Player,
   DelphiDoom.D3Backend.Types,
   DelphiDoom.D3Backend.GameFiles,
+  DelphiDoom.D3Backend.MegaTextureGameFiles,
   DelphiDoom.D3Backend.ImageProgramSource,
   DelphiDoom.D3Backend.ImageFileLoader,
   DelphiDoom.D3Backend.RoqCinematic,
@@ -138,7 +139,7 @@ begin
   LFiles := TD3BackendGameFiles.Create(AEngine.Files);
   LImageSource := LFiles;
   FRenderer := TD3BackendRenderer.Create(ADevice, AConfig, ALog, ImageFileLoader(LImageSource, ALog), LFiles,
-    OpenCinematic, AEngine.DeclManager, LDefs, AWindow);
+    OpenCinematic, AEngine.DeclManager, LDefs, AWindow, TD3MegaTextureGameFiles.Create(AEngine.Files));
 end;
 
 class function TD3RenderBackend.ImageFileLoader(const AImages: IIdImageSource; const ALog: ILog): ID3ImageFileLoader;

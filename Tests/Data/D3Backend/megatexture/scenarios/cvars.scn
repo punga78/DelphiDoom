@@ -1,0 +1,21 @@
+# the cvars: labels (modified at the start), show, skip, terrain scale
+file megaTextures/cvars.mega 128 6 6 52 11
+init cvars
+mapping 0 0 0 0 0  256 0 0 1 0  0 256 0 0 1  256 256 0 1 1
+bind 128 128 0
+cvar r_showMegaTextureLabels 1
+bind 128 128 0
+cvar r_showMegaTextureLabels 1
+bind 160 128 0
+cvar r_showMegaTextureLabels 0
+bind 160 128 0
+cvar r_showMegaTexture 1
+bind 160 128 0
+cvar r_showMegaTexture 0
+cvar r_skipMegaTexture 1
+bind 200 200 0
+cvar r_skipMegaTexture 0
+bind 200 200 0
+cvar r_terrainScale 7
+bind 200 200 0
+unbind

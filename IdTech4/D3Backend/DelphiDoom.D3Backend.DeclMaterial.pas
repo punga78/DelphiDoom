@@ -28,30 +28,41 @@ uses
   DelphiDoom.D3Backend.ImageResolver.Intf,
   DelphiDoom.D3Backend.Material.Intf,
   DelphiDoom.D3Backend.LightMaterial.Intf,
-  DelphiDoom.D3Backend.ShaderMaterial.Intf;
+  DelphiDoom.D3Backend.ShaderMaterial.Intf,
+  DelphiDoom.D3Backend.MegaTexture.Intf,
+  DelphiDoom.D3Backend.MegaTextureLoader.Intf,
+  DelphiDoom.D3Backend.MegaTextureMaterial.Intf;
 
 type
   /// <summary>
   ///   ID3BackendMaterial and ID3BackendLightMaterial over a material of the declarations. The images are asked of
   ///   the resolver once, when the material is made (a stage without a map, or one the resolver does not know, has no
   ///   image); without a resolver no stage has an image. The images of the fragment programs of a stage with
-  ///   programs are asked in the same way (2026-12-20, slice 6: ID3BackendShaderMaterial)
+  ///   programs are asked in the same way (2026-12-20, slice 6: ID3BackendShaderMaterial), and the mega texture of a
+  ///   megaTexture stage of the loader (2026-12-24: ID3BackendMegaTextureMaterial; without a loader no stage has one)
   /// </summary>
   TD3BackendDeclMaterial = class(TInterfacedObject, ID3BackendMaterial, ID3BackendLightMaterial,
-    ID3BackendShaderMaterial)
+    ID3BackendShaderMaterial, ID3BackendMegaTextureMaterial)
   strict private
     FName: AnsiString;
     FMaterial: IDeclMaterial;
     FStageImages: TArray<ID3BackendImage>;
     FFalloffImage: ID3BackendImage;
     FFragmentImages: TArray<TArray<ID3BackendImage>>;
+    FMegaTextures: TArray<ID3MegaTexture>;
   public
     /// <summary>
     ///   The material <c>AMaterial</c> (EArgumentNilException if nil) with the name the backend asked for;
-    ///   <c>AImages</c> may be nil
+    ///   <c>AImages</c> may be nil; no mega texture
     /// </summary>
     constructor Create(const AName: AnsiString; const AMaterial: IDeclMaterial;
-      const AImages: ID3BackendImageResolver);
+      const AImages: ID3BackendImageResolver); overload;
+    /// <summary>
+    ///   The same with the mega textures of the megaTexture stages made by <c>AMegaTextures</c> when the material is
+    ///   made (as ParseStage does); <c>AMegaTextures</c> may be nil
+    /// </summary>
+    constructor Create(const AName: AnsiString; const AMaterial: IDeclMaterial;
+      const AImages: ID3BackendImageResolver; const AMegaTextures: ID3MegaTextureLoader); overload;
     /// <summary>The name asked for</summary>
     function Name: AnsiString;
     /// <summary>idMaterial::IsDrawn</summary>
@@ -92,6 +103,8 @@ type
     function TexGenRegister(const AIndex: Integer): Integer;
     /// <summary>The image of a fragment program of a stage, nil if none</summary>
     function FragmentProgramImage(const AStage, AImage: Integer): ID3BackendImage;
+    /// <summary>The mega texture of a stage, nil if none</summary>
+    function StageMegaTexture(const AStage: Integer): ID3MegaTexture;
     /// <summary>The material of the declarations</summary>
     property Material: IDeclMaterial read FMaterial;
   end;
@@ -108,6 +121,12 @@ resourcestring
 
 constructor TD3BackendDeclMaterial.Create(const AName: AnsiString; const AMaterial: IDeclMaterial;
   const AImages: ID3BackendImageResolver);
+begin
+  Create(AName, AMaterial, AImages, nil);
+end;
+
+constructor TD3BackendDeclMaterial.Create(const AName: AnsiString; const AMaterial: IDeclMaterial;
+  const AImages: ID3BackendImageResolver; const AMegaTextures: ID3MegaTextureLoader);
 var
   LIndex, LImage: Integer;
   LStage: TMaterialStage;
@@ -120,6 +139,15 @@ begin
   FMaterial := AMaterial;
   SetLength(FStageImages, AMaterial.GetNumStages);
   SetLength(FFragmentImages, AMaterial.GetNumStages);
+  SetLength(FMegaTextures, AMaterial.GetNumStages);
+  if Assigned(AMegaTextures) then
+    for LIndex := 0 to High(FMegaTextures) do
+    begin
+      LStage := AMaterial.GetStage(LIndex);
+      // ParseStage: new idMegaTexture and InitFromMegaFile, in the order of the stages
+      if LStage.NewStage.MegaTexture <> '' then
+        FMegaTextures[LIndex] := AMegaTextures.Load(LStage.NewStage.MegaTexture);
+    end;
   if not Assigned(AImages) then
     Exit;
   for LIndex := 0 to High(FStageImages) do
@@ -250,6 +278,11 @@ begin
     Result := FFragmentImages[AStage][AImage]
   else
     Result := nil;
+end;
+
+function TD3BackendDeclMaterial.StageMegaTexture(const AStage: Integer): ID3MegaTexture;
+begin
+  Result := FMegaTextures[AStage];
 end;
 
 end.

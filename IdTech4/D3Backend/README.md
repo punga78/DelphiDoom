@@ -224,3 +224,23 @@ Test: `Tests\DelphiDoom.Tests.D3Backend` 261 e `Tests\DelphiDoom.Tests.D3Backend
 `CLAUDE.md`). Oracolo C++: `Tools\Verifica\255\Build-Harness-ImageFiles.ps1` (`ImageFromFile`, `R_LoadImageProgram`,
 `R_LoadImage`, `LoadTGA`, `R_LoadCubeImages` veri, con il vero `idLexer`; con `-External` sulle immagini di mars_city1, dati
 fuori dal repository).
+
+**Mega texture** (2026-12-24): `renderer\MegaTexture.cpp` a classi (dettagli in `CLAUDE.md`, sezione "Mega texture").
+
+| Unit | Contenuto |
+|---|---|
+| `.MegaTexture.Intf` / `.MegaTexture` | `ID3MegaTexture` / `TD3MegaTexture` (`idMegaTexture`): livelli, `SetMappingForSurface`, `BindForViewOrigin`, `Unbind`, `R_EmptyLevelImage` |
+| `.MegaTextureLevel` | `TD3MegaTextureLevel` (`idTextureLevel`): la finestra di 4 x 4 tile attorno alla vista, lettura e mip map dei tile |
+| `.MegaTextureLoader.Intf` / `.MegaTextureLoader` | `ID3MegaTextureLoader` / `TD3MegaTextureLoader`: `InitFromMegaFile` (nome del file, intestazione, messaggi) |
+| `.MegaTexture.Types` | costanti, `TD3MegaTextureHeader` (12 byte), parametri e mappatura |
+| `.MegaTextureFile.Intf`, `.MegaTextureFiles.Intf`, `.MegaTextureMemoryFile`, `.MegaTextureGameFiles` | il file `.mega` aperto, il file system, un file in memoria, i file del gioco |
+| `.MegaTextureGl(.Intf)`, `.MegaTextureImages(.Intf)`, `.MegaTextureSettings(.Intf)` | chiamate GL, immagini della tabella, cvar (`r_showMegaTexture`, `r_showMegaTextureLabels`, `r_skipMegaTexture`, `r_terrainScale`) |
+| `.MegaTextureMaterial.Intf` | `ID3BackendMegaTextureMaterial`: la mega texture di uno stadio (`TD3BackendDeclMaterial`), chiesta dalle passate degli shader |
+
+```pascal
+LRenderer := TD3BackendRenderer.Create(Device, Config, Log, ImageFiles, Programs, Cinematics, DeclManager, Defs, Window,
+  TD3MegaTextureGameFiles.Create(Files));   // le mega texture nascono con i materiali
+```
+
+Test: `Tests\DelphiDoom.Tests.D3Backend` 290. Oracolo C++: `Tools\Verifica\255\Build-Harness-MegaTexture.ps1` (il vero
+`MegaTexture.cpp` sui `.mega` sintetici degli scenari di `Tests\Data\D3Backend\megatexture`; rifa' i golden).

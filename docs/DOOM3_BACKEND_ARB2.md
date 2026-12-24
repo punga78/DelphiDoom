@@ -254,7 +254,8 @@ nebbia con 19 superfici) uguale salvo 34 righe dell'occhio nello spazio dell'ent
 `RB_T_BasicFog` (somme di prodotti di migliaia: x87 di Delphi e bcc32c differiscono nell'ultimo bit). mars_city1 non ha luci
 di fusione: la fusione e' provata sugli scenari sintetici. Trovato e corretto un difetto di `TD3ElementsDrawer` (una
 superficie senza indici delle catene della nebbia non si disegnava). Restano eccezioni dichiarate: cinematiche, immagini
-dinamiche (fetta 8), `megaTexture`, stadi con programmi senza numeri (fetta 4); `R_WobbleskyTexGen` non e' nell'harness.
+dinamiche (fetta 8), `megaTexture` (portata il 2026-12-24, §14), stadi con programmi senza numeri (fetta 4);
+`R_WobbleskyTexGen` non e' nell'harness.
 Dettagli, difetti conservati e cose non provate in `IdTech4\D3Backend\CLAUDE.md`. Suite: `Tests.D3Backend` 133,
 `Tests.D3BackendScene` 32, `Tests.OpenGl` 260.
 ## 12. Fetta 8 fatta (2026-12-20, ondata R2): sottoviste, copie del framebuffer, cinematiche
@@ -267,7 +268,7 @@ di `R_RemoteRender`/`R_MirrorRender`/`R_XrayRender`, condiviso e mai azzerato co
 copia del crop della sottovista nell'immagine dello stadio. Rispetto al §3 e al §6: crop, piano di taglio (`_alphaNotch`) e
 `GL_Cull` invertito erano gia' della fetta 2 (scenario `depth_mirror`) e del frontend (`TD3RenderCrops`); la fetta 7 (nebbia e
 fusione) era stata fatta con la 6. Le eccezioni `ED3BackendException` lasciate per `RC_COPY_RENDER`, le immagini dinamiche e le
-cinematiche non ci sono piu'; resta `megaTexture` (nessun dato la usa). Oracoli: `Build-Harness-Images.ps1` (scenario `copy`, 277
+cinematiche non ci sono piu'; resta `megaTexture` (nessun dato la usa; portata il 2026-12-24, §14). Oracoli: `Build-Harness-Images.ps1` (scenario `copy`, 277
 righe) e il nuovo `Build-Harness-Subviews.ps1` (3 scenari, 2663 righe), uguali riga per riga a Win32 e Win64; mars_city1 (8 viste
 della partenza e 3 dello specchio del bagno, `SS_SUBVIEW`: 9713 righe) uguale al vero backend salvo 27 occhi nello spazio
 dell'entita' e 31 piani della nebbia (le categorie x87 della fetta 6, misurate: 1-2 ULP). **Non provato**: stadi remoti, specchio a stadio e xray
@@ -319,3 +320,17 @@ su 15171584 diversi di 1 al piu', in pari numero sopra e sotto: precisione x87; 
 (fetta 9) e `IdTech4\Doom3\README.md`. **Resta**: la prova con la finestra e un driver veri, le DDS precompresse
 (`glCompressedTexImage2DARB`), le gui (`R_RenderGuiSurf` nel backend), `soundMap`, il punto della divisione per zero che le
 maschere coprono, le misure.
+
+## 14. Mega texture fatta (2026-12-24)
+
+`idMegaTexture` e `idTextureLevel` di `renderer\MegaTexture.cpp` in `IdTech4\D3Backend` (`TD3MegaTexture`, `TD3MegaTextureLevel`,
+`TD3MegaTextureLoader`, contratti piccoli per file, GL, immagini e cvar); collegate alla dichiarazione dei materiali
+(`TD3BackendDeclMaterial` con un `ID3MegaTextureLoader`: la mega texture nasce con il materiale, come `ParseStage`) e a
+`RB_STD_T_RenderShaderPasses` (`TD3ShaderPass`: mappatura e legame prima dei `vertexParm`, slegamento dopo le immagini del
+programma); `TD3BackendRenderer` le riceve con `ID3MegaTextureFiles`, `Doom3` sul file system del gioco. L'eccezione della
+fetta 6 non c'e' piu'; resta per uno stadio la cui mega texture non si e' caricata (il C++ tiene un puntatore liberato).
+Oracolo: `Tools\Verifica\255\Build-Harness-MegaTexture.ps1` (il vero `MegaTexture.cpp` sulla idlib vera di
+`Tools\Verifica\108`, bcc32c), 6 scenari con `.mega` sintetici, 3916 righe uguali a Win32 e Win64 (anche una mappatura non
+diadica). Non portato: lo strumento `MakeMegaTexture_f` (con `GenerateMegaMipMaps` e `GenerateMegaPreview`). Non provato:
+nessun `.mega` vero (nessun dato di Doom 3 ne ha), il programma `megaTexture.vfp`, un contesto GL vero. Dettagli in
+`IdTech4\D3Backend\CLAUDE.md` (sezione "Mega texture").

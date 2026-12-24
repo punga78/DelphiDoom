@@ -191,7 +191,30 @@ uses
   DelphiDoom.Tests.D3Backend.StageCinematics in 'Source\DelphiDoom.Tests.D3Backend.StageCinematics.pas',
   DelphiDoom.Tests.D3Backend.FakeRoqPlayer in 'Source\DelphiDoom.Tests.D3Backend.FakeRoqPlayer.pas',
   DelphiDoom.Tests.D3Backend.RoqCinematic in 'Source\DelphiDoom.Tests.D3Backend.RoqCinematic.pas',
-  DelphiDoom.Tests.D3Backend.GlDriverConfig in 'Source\DelphiDoom.Tests.D3Backend.GlDriverConfig.pas';
+  DelphiDoom.Tests.D3Backend.GlDriverConfig in 'Source\DelphiDoom.Tests.D3Backend.GlDriverConfig.pas',
+  DelphiDoom.D3Backend.MegaTexture.Types in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.MegaTexture.Types.pas',
+  DelphiDoom.D3Backend.MegaTextureFile.Intf in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.MegaTextureFile.Intf.pas',
+  DelphiDoom.D3Backend.MegaTextureFiles.Intf in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.MegaTextureFiles.Intf.pas',
+  DelphiDoom.D3Backend.MegaTextureLoader.Intf in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.MegaTextureLoader.Intf.pas',
+  DelphiDoom.D3Backend.MegaTextureMemoryFile in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.MegaTextureMemoryFile.pas',
+  DelphiDoom.D3Backend.MegaTextureSettings.Intf in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.MegaTextureSettings.Intf.pas',
+  DelphiDoom.D3Backend.MegaTextureSettings in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.MegaTextureSettings.pas',
+  DelphiDoom.D3Backend.MegaTextureGl.Intf in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.MegaTextureGl.Intf.pas',
+  DelphiDoom.D3Backend.MegaTextureGl in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.MegaTextureGl.pas',
+  DelphiDoom.D3Backend.MegaTextureImages.Intf in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.MegaTextureImages.Intf.pas',
+  DelphiDoom.D3Backend.MegaTextureLevel in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.MegaTextureLevel.pas',
+  DelphiDoom.D3Backend.MegaTexture.Intf in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.MegaTexture.Intf.pas',
+  DelphiDoom.D3Backend.MegaTexture in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.MegaTexture.pas',
+  DelphiDoom.D3Backend.MegaTextureLoader in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.MegaTextureLoader.pas',
+  DelphiDoom.D3Backend.MegaTextureMaterial.Intf in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.MegaTextureMaterial.Intf.pas',
+  DelphiDoom.Tests.D3Backend.FakeMegaTextureGl in 'Source\DelphiDoom.Tests.D3Backend.FakeMegaTextureGl.pas',
+  DelphiDoom.Tests.D3Backend.FakeMegaTextureImages in 'Source\DelphiDoom.Tests.D3Backend.FakeMegaTextureImages.pas',
+  DelphiDoom.Tests.D3Backend.FakeMegaTextureFiles in 'Source\DelphiDoom.Tests.D3Backend.FakeMegaTextureFiles.pas',
+  DelphiDoom.Tests.D3Backend.MegaTextureScenario in 'Source\DelphiDoom.Tests.D3Backend.MegaTextureScenario.pas',
+  DelphiDoom.Tests.D3Backend.MegaTextureParity in 'Source\DelphiDoom.Tests.D3Backend.MegaTextureParity.pas',
+  DelphiDoom.Tests.D3Backend.MegaTexture in 'Source\DelphiDoom.Tests.D3Backend.MegaTexture.pas',
+  DelphiDoom.Tests.D3Backend.MegaTextureGl in 'Source\DelphiDoom.Tests.D3Backend.MegaTextureGl.pas',
+  DelphiDoom.Tests.D3Backend.MegaTextureShaderPass in 'Source\DelphiDoom.Tests.D3Backend.MegaTextureShaderPass.pas';
 
 var
   Runner: ITestRunner;

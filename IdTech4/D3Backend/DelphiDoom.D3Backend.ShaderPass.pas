@@ -34,6 +34,7 @@ uses
   DelphiDoom.D3Backend.VariableStageImages.Intf,
   DelphiDoom.D3Backend.ProgramNumbers.Intf,
   DelphiDoom.D3Backend.VertexCache.Intf,
+  DelphiDoom.D3Backend.MegaTexture.Intf,
   DelphiDoom.D3Backend.View.Types,
   DelphiDoom.D3Backend.ViewState,
   DelphiDoom.D3Backend.ElementsDrawer,
@@ -74,6 +75,7 @@ type
       const AStage: TMaterialStage; const AVertices: PD3DrawVert);
     procedure RenderShaderPasses(const ASurface: TD3BackendSurface);
     function ShaderImages: ID3BackendShaderPassImages;
+    function StageMegaTexture(const ASurface: TD3BackendSurface; const AStageIndex: Integer): ID3MegaTexture;
   public
     /// <summary>
     ///   EArgumentNilException if a dependency is nil, except AShaderImages (without them a post process surface or
@@ -120,6 +122,7 @@ uses
   DelphiDoom.D3Backend.Image.Intf,
   DelphiDoom.D3Backend.Material.Intf,
   DelphiDoom.D3Backend.ShaderMaterial.Intf,
+  DelphiDoom.D3Backend.MegaTextureMaterial.Intf,
   DelphiDoom.D3Backend.Cinematic.Types,
   DelphiDoom.D3Backend.Cinematic.Intf,
   DelphiDoom.D3Backend.DynamicImageSettings,
@@ -147,7 +150,8 @@ resourcestring
     'of the shader passes';
   SShaderNoPrograms = 'RB_STD_T_RenderShaderPasses: the stage %d of %s has programs and the backend has no ' +
     'numbers of the programs (slice 4)';
-  SShaderMegaTexture = 'RB_STD_T_RenderShaderPasses: the megaTexture of the stage %d of %s is not ported';
+  SShaderMegaTexture = 'RB_STD_T_RenderShaderPasses: the stage %d of %s has a megaTexture and no mega texture ' +
+    'was loaded for it';
   SShaderDynamicSettingsNil = 'The shader passes need the settings of the dynamic images';
   SShaderNoCinematics = 'RB_BindVariableStageImage: the stage %d of %s has a cinematic and the shader passes have ' +
     'no variable images';
@@ -226,6 +230,19 @@ begin
   if not Assigned(FVariableImages) then
     raise ED3BackendException.CreateFmt(AMessage, [AStageIndex, string(ASurface.Material.Name)]);
   Result := FVariableImages;
+end;
+
+function TD3ShaderPass.StageMegaTexture(const ASurface: TD3BackendSurface;
+  const AStageIndex: Integer): ID3MegaTexture;
+var
+  LMaterial: ID3BackendMegaTextureMaterial;
+begin
+  // the original draws the stage with the dangling pointer of a mega texture that InitFromMegaFile rejected
+  Result := nil;
+  if Supports(ASurface.Material, ID3BackendMegaTextureMaterial, LMaterial) then
+    Result := LMaterial.StageMegaTexture(AStageIndex);
+  if not Assigned(Result) then
+    raise ED3BackendException.CreateFmt(SShaderMegaTexture, [AStageIndex, string(ASurface.Material.Name)]);
 end;
 
 function TD3ShaderPass.ShaderImages: ID3BackendShaderPassImages;
@@ -367,6 +384,8 @@ var
   LParameters: array[0..3] of Single;
   LImage: ID3BackendImage;
   LFragmentProgram: Cardinal;
+  LMegaTexture: ID3MegaTexture;
+  LLocalViewer: TGeoVec3;
 begin
   // tr.backEndRenderer is BE_ARB2: the stage is drawn
   if FShaderSettings.SkipNewAmbient then
@@ -392,8 +411,16 @@ begin
   FDevice.Enable(GL_VERTEX_PROGRAM_ARB);
 
   // megaTextures bind a lot of images and set a lot of parameters
+  LMegaTexture := nil;
   if AStage.NewStage.MegaTexture <> '' then
-    raise ED3BackendException.CreateFmt(SShaderMegaTexture, [AStageIndex, string(ASurface.Material.Name)]);
+  begin
+    LMegaTexture := StageMegaTexture(ASurface, AStageIndex);
+    // the vertexes of the ambient cache: the original reads tri->verts
+    LMegaTexture.SetMappingForSurface(AVertices, ASurface.Geometry.NumVerts);
+    LLocalViewer := TD3Transform.GlobalPointToLocal(FViewState.View.Spaces[ASurface.Space].ModelMatrix,
+      FViewState.View.ViewOrigin);
+    LMegaTexture.BindForViewOrigin(LLocalViewer);
+  end;
 
   for LIndex := 0 to AStage.NewStage.NumVertexParms - 1 do
   begin
@@ -426,6 +453,8 @@ begin
       FState.SelectTexture(LIndex);
       FImages.BindNull;
     end;
+  if Assigned(LMegaTexture) then
+    LMegaTexture.Unbind;
 
   FState.SelectTexture(0);
 

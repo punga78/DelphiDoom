@@ -268,7 +268,9 @@ Unione di Q3 e Q5 (dettagli in `IdTech4\D3Game\CLAUDE.md`, sezione "Unione della
 
 `RC_COPY_RENDER`, `idImage::CopyFramebuffer`/`UploadScratch`, `_currentRender` vera, immagini degli stadi delle sottoviste e
 cinematiche (`RB_BindVariableStageImage`) in `IdTech4\D3Backend`, con parita' riga per riga sul C++ vero (scenari sintetici e
-mars_city1 con lo specchio del bagno); restano `megaTexture` e le cinematiche dei materiali veri (fetta 9). Dettagli in
+mars_city1 con lo specchio del bagno); restavano `megaTexture` (portata il 2026-12-24: `idMegaTexture` e `idTextureLevel` a
+classi, parita' riga per riga sul vero `MegaTexture.cpp` con `.mega` sintetici, `docs\DOOM3_BACKEND_ARB2.md` §14) e le
+cinematiche dei materiali veri (fetta 9). Dettagli in
 `docs\DOOM3_BACKEND_ARB2.md` (§12) e `IdTech4\D3Backend\CLAUDE.md`.
 ### Partenza, teletrasporto e cambio di mappa (2026-12-20, R5)
 

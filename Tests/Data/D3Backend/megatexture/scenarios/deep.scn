@@ -1,0 +1,6 @@
+# 512 x 32 tiles and only the header in the file: 8 levels, the 7 blurriest bound, short reads fill with 128
+file megaTextures/deep.mega 128 512 32 0 5
+init deep
+mapping 0 0 0 0 0  65536 0 0 1 0  0 4096 0 0 1  65536 4096 0 1 1
+bind 32768 2048 0
+unbind

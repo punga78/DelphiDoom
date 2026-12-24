@@ -598,8 +598,9 @@ Backend ARB2 di Doom 3 (issue #255, fase 8; progetto e fette in `docs\DOOM3_BACK
   (`idCinematic::Alloc`/`InitFromFile` di `videoMap`, `idSndWindow` di `soundMap`); un `ID3BackendCinematics` sopra `IRoqPlayer` di
   `Framework\Formati\Cinematic` e' del collegamento (fetta 9) e **non avra' la parita' dei pixel**: `TRoqPlayer` sceglie il
   fotogramma diversamente da Doom 3 e mette alfa `$FF`/0 (vedi `Framework\Formati\Cinematic\CLAUDE.md`). Qui la cinematica e' un
-  finto su entrambi i lati: e' provata la parte GL. `megaTexture` resta l'eccezione della fetta 6 (nessun dato di Doom 3 la usa,
-  `pak000.pk4` non ha `megaTexture.vfp`). `CopyDepthbuffer` non ha chiamanti nel percorso ARB2.
+  finto su entrambi i lati: e' provata la parte GL. `megaTexture` era l'eccezione della fetta 6: portata il 2026-12-24
+  (sezione "Mega texture" sotto; nessun dato di Doom 3 la usa, `pak000.pk4` non ha `megaTexture.vfp`). `CopyDepthbuffer` non
+  ha chiamanti nel percorso ARB2.
 - **Non provato**: nessun contesto GL vero; nessuno stadio remoto, specchio a stadio o xray su dati veri (mars_city1 non ne ha:
   materiali `textures/sfx/*reflect*`, `textures/cameraImg*` esistono nei pk4 ma non nella mappa); la logica di `capture` del
   driver e' riscritta (non tagliata) dal sorgente; il frontend non e' confrontato col C++ in questa fetta (le sottoviste hanno le
@@ -786,3 +787,70 @@ Backend ARB2 di Doom 3 (issue #255, fase 8; progetto e fette in `docs\DOOM3_BACK
   `ED3BackendException` al `Bind` invece di leggere memoria liberata.
 - Test: `Tests.D3Backend` 261, `Tests.D3BackendScene` 61 (60 passati, 1 ignorato), a Win32 e Win64. I 4 nuovi
   falliscono senza le correzioni (quello delle maschere provato a Win32; a Win64 la maschera FPU e' gia' la SSE).
+
+## Mega texture (2026-12-24)
+
+Port di `renderer\MegaTexture.cpp`/`.h` (GPL v3, come le altre unit derivate): `idMegaTexture` e `idTextureLevel` a classi,
+collegati alla dichiarazione dei materiali e alle passate degli shader. Nessun dato di Doom 3 usa una mega texture: e' provata
+su file sintetici.
+
+- **Unit**: `MegaTexture.Types` (costanti, `TD3MegaTextureHeader` packed di 12 byte, parametri, mappatura), `MegaTextureFile.Intf`
+  (`ID3MegaTextureFile.ReadAt`), `MegaTextureFiles.Intf` (`OpenRead`), `MegaTextureMemoryFile`, `MegaTextureGameFiles` (sul file
+  system del motore: il file intero in memoria, il motore non apre file a flusso), `MegaTextureSettings(.Intf)` (le cvar
+  statiche), `MegaTextureGl(.Intf)` (`GL_SelectTexture`, `BindNull`, `qglProgramLocalParameter4fvARB`, `qglTexSubImage2D` sul
+  dispositivo e sullo stato), `MegaTextureImages(.Intf)` (`_borderClamp`, `_white`, `_black`, `ImageFromFunction` della tabella),
+  `MegaTextureLevel` (`TD3MegaTextureLevel`: `UpdateForCenter`, `UpdateTile`, `Invalidate`), `MegaTexture(.Intf)`
+  (`TD3MegaTexture`: livelli di `InitFromMegaFile`, `SetMappingForSurface`, `BindForViewOrigin`, `Unbind`, `SetViewOrigin`,
+  `R_EmptyLevelImage`), `MegaTextureLoader(.Intf)` (`TD3MegaTextureLoader`: nome del file, intestazione, messaggi),
+  `MegaTextureMaterial.Intf` (`ID3BackendMegaTextureMaterial.StageMegaTexture`, chiesta con `Supports`: nessun finto di
+  `ID3BackendShaderMaterial` cambia).
+- **Proprieta'**: il materiale tiene la sua `ID3MegaTexture` (interfaccia); la mega texture tiene il file aperto e possiede i
+  livelli (`TObjectList`); un livello riceve file, GL e cvar dal costruttore (il C++ ha un puntatore alla mega texture).
+- **Collegamento**: `TD3BackendDeclMaterial`/`TD3BackendDeclMaterials` hanno un costruttore con `ID3MegaTextureLoader` (nil:
+  nessuna); la mega texture nasce con il materiale, come `ParseStage`. `TD3ShaderPass.DrawNewStage` la usa nell'ordine di
+  `draw_common.cpp`: dopo `glEnable(GL_VERTEX_PROGRAM_ARB)` `SetMappingForSurface` (i vertici della cache ambientale: il C++
+  legge `tri->verts`) e `BindForViewOrigin` con l'origine della vista nello spazio della superficie, prima dei `vertexParm`;
+  `Unbind` dopo i `BindNull` delle immagini del programma. `TD3BackendRenderer` ha un costruttore con `ID3MegaTextureFiles` (le
+  cvar in `MegaTextureSettings`); `Doom3` gli passa `TD3MegaTextureGameFiles` sul file system del gioco.
+- **Oracolo**: `Tools\Verifica\255\Build-Harness-MegaTexture.ps1` + `harness_megatexture.cpp` sulla build di
+  `Tools\Verifica\108` (idlib vera: `idMath::Sqrt`, `idVec3`, `idDrawVert`, `idFile_Permanent`); taglia `MegaTexture.h` e
+  `MegaTexture.cpp` dalle cvar alla riga prima di `TargaHeader`, compilati con bcc32c. Patch della copia (nessuna logica):
+  `private:` reso `public:` (il driver stampa i membri), l'`_alloca` di 1 MB di `R_EmptyLevelImage` reso `malloc`, due cast
+  `(byte)` nel colore delle etichette (il C++11 rifiuta il restringimento), lo stub `idCVar` con valore intero e flag modificato.
+  GL e immagini sono stub che scrivono le righe dei finti Delphi (`TTestD3FakeMegaTextureGl`, `TTestD3FakeMegaTextureImages`:
+  `select`, `bind`, `bindnull`, `vplocal` con i bit, `texsub` con FNV-1a 32 dei pixel, `generate`); `ImageFromFunction` genera
+  subito (`image_preload` 1, il default). Scenari in `Tests\Data\D3Backend\megatexture\scenarios` (grammatica in
+  `DelphiDoom.Tests.D3Backend.MegaTextureScenario`; i `.mega` li sintetizzano i due lati con la stessa formula):
+  `header` (file mancante, `tileSize` 32/64, lati 0 e negativi, estensione e punto nella cartella, stessa base due volte),
+  `single` (un livello 4 x 4, stessa origine), `odd` (9 x 5: livelli 9 x 5, 5 x 3, 3 x 2; spostamento di un tile, angolo, centro
+  negativo troncato verso zero, oltre la texture), `cvars` (etichette modificate all'avvio, `r_showMegaTexture`,
+  `r_skipMegaTexture`, `r_terrainScale`), `deep` (512 x 32 con la sola intestazione: 8 livelli, i 7 piu' sfocati legati, letture
+  corte a 128), `mapping` (pareggi al vertice successivo, lunghezze non quadrate, griglia inclinata e traslata, valori non
+  diadici). `TTestD3BackendMegaTextureParity`: **6 scenari uguali riga per riga (3916 righe) a Win32 e Win64**, compreso il
+  non diadico; le eccezioni in virgola mobile sono mascherate come nel renderer.
+- **Difetti e comportamenti conservati** (nei golden): le cvar nascono modificate, quindi il primo `SetViewOrigin` invalida tutti
+  i livelli e sposta l'origine di 0.1 (in `double`); la stessa origine non aggiorna nulla (`==` esatto); `r_skipMegaTexture`
+  esce prima di salvare l'origine; il passo dei tile nel file e' sempre `TILE_SIZE` (128) qualunque sia il `tileSize`
+  dell'intestazione (64 e' accettato); un tile fuori mappa e' di zeri, uno oltre la fine del file di 128; la mip map e' fatta sul
+  posto, 8 `glTexSubImage2D` per tile; il ramo dei livelli grandi usa `parms[3]` (della larghezza) per entrambi gli assi, quello
+  dei livelli piccoli mette 0.25 in `parms[0]`, `[1]`, `[3]` e lascia `[2]`; `Unbind` slega solo le unita' 1..numLevels;
+  `(int)(global + 0.5)` tronca verso zero.
+- **Differenze dall'originale** (fuori dai golden): oltre 12 livelli `ED3BackendException` (il C++ scrive oltre `levels[12]`);
+  il colore dei livelli da 7 in su legge `colors[8+]` oltre la tabella: qui la tabella ricomincia (`LevelColor`), e l'oracolo
+  scrive `ub` al posto dell'impronta; il colore e' copiato nel generatore di ogni livello (il C++ legge una statica quando il
+  generatore gira: con il caricamento pigro della tabella Delphi tutti i livelli prenderebbero l'ultimo colore); la posizione
+  del tile e' a 64 bit (l'`int` del C++ trabocca da 32768 tile); un'intestazione piu' corta di 12 byte e' a zeri (il C++ legge
+  memoria non inizializzata); origine e assi di `SetMappingForSurface` senza vertici adatti sono a zero (non inizializzati nel
+  C++); un centro senza `int` (NaN, oltre 2^31) da' `Low(Integer)` come l'"intero indefinito" del processore, dove `Trunc`
+  solleverebbe; la mappatura si rifa' a ogni chiamata (il C++ salta lo stesso `tri`: e' una funzione dei soli vertici); uno
+  stadio `megaTexture` senza mega texture caricata (file mancante o intestazione cattiva) e' `ED3BackendException` nelle passate:
+  il C++ lascia nello stadio il puntatore liberato (e, senza programmi espliciti, fa uno stadio vecchio stile con
+  `MF_DEFAULTED`; la `Decl` imposta sempre `megaTexture.vfp`). `r_megaTextureLevel` non c'e' (dichiarata e mai letta).
+- **Non portato**: `MakeMegaTexture_f`, `GenerateMegaMipMaps`, `GenerateMegaPreview` (lo strumento che fa i `.mega` da un TGA:
+  non serve al rendering; hanno difetti propri: `memset(newBlock, 0, sizeof(newBlock))` di un puntatore, `tx > width`, `width < 1`
+  controllato sulla variabile sbagliata).
+- **Non provato**: nessun contesto GL vero, nessun `.mega` vero (nessun dato), il programma `megaTexture.vfp` (non e' in
+  `pak000.pk4`); il collegamento in `TD3BackendRenderer` e `Doom3` e' solo compilato (mars_city1 non ha stadi `megaTexture`).
+- **Test**: `Tests.D3Backend` **290** (nuovi: `MegaTextureParity` 6, `MegaTexture` 16, `MegaTextureGl` 4,
+  `MegaTextureShaderPass` 3 sull'ordine delle chiamate nel dispositivo che registra), `Tests.D3BackendScene` **62** (61 passati,
+  1 ignorato come prima; nuovo `DeclMaterial` 1), a Win32 e Win64.

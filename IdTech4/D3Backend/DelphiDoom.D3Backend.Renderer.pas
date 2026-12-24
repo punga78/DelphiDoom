@@ -38,6 +38,8 @@ uses
   DelphiDoom.D3Backend.ImageManager.Intf,
   DelphiDoom.D3Backend.DynamicStageImages.Intf,
   DelphiDoom.D3Backend.DynamicImageSettings.Intf,
+  DelphiDoom.D3Backend.MegaTextureFiles.Intf,
+  DelphiDoom.D3Backend.MegaTextureSettings.Intf,
   DelphiDoom.D3Backend.VertexCache,
   DelphiDoom.D3Backend.ShadowCache,
   DelphiDoom.D3Backend.ShadowAdapter,
@@ -73,22 +75,31 @@ type
     FPasses: ID3BackendViewPasses;
     FAdapter: TD3BackendSceneAdapter;
     FBackend: TD3Backend;
+    FMegaTextureSettings: ID3MegaTextureSettings;
     procedure Assemble(const ADevice: ID3GlDevice; const AConfig: TD3BackendRendererConfig; const ALog: ILog;
       const AImageFiles: ID3ImageFileLoader; const APrograms: ID3ProgramSource;
       const ACinematics: TD3CinematicOpener; const AMaterials: IDeclFinder; const ADefs: ID3RenderDefs;
-      const AWindow: ID3BackendWindow);
+      const AWindow: ID3BackendWindow; const AMegaTextureFiles: ID3MegaTextureFiles);
     function RequireImage(const AName: AnsiString): ID3BackendImage;
   public
     /// <summary>
     ///   The backend of the game on ADevice, with the cvars of the original by default: the images of the materials
     ///   from AImageFiles, the ARB programs from APrograms (R_ARB2_Init and the programs of the table loaded now),
     ///   the cinematics of the stages from ACinematics, the materials of AMaterials, the spaces of ADefs, the swap
-    ///   of AWindow. EArgumentNilException if a dependency is nil
+    ///   of AWindow. EArgumentNilException if a dependency is nil. No material has a mega texture
     /// </summary>
     constructor Create(const ADevice: ID3GlDevice; const AConfig: TD3BackendRendererConfig; const ALog: ILog;
       const AImageFiles: ID3ImageFileLoader; const APrograms: ID3ProgramSource;
       const ACinematics: TD3CinematicOpener; const AMaterials: IDeclFinder; const ADefs: ID3RenderDefs;
-      const AWindow: ID3BackendWindow);
+      const AWindow: ID3BackendWindow); overload;
+    /// <summary>
+    ///   The same with the mega textures of the megaTexture stages read from AMegaTextureFiles (2026-12-24); nil
+    ///   gives none (a megaTexture stage is then an ED3BackendException of the shader passes)
+    /// </summary>
+    constructor Create(const ADevice: ID3GlDevice; const AConfig: TD3BackendRendererConfig; const ALog: ILog;
+      const AImageFiles: ID3ImageFileLoader; const APrograms: ID3ProgramSource;
+      const ACinematics: TD3CinematicOpener; const AMaterials: IDeclFinder; const ADefs: ID3RenderDefs;
+      const AWindow: ID3BackendWindow; const AMegaTextureFiles: ID3MegaTextureFiles); overload;
     destructor Destroy; override;
     /// <summary>
     ///   One frame: RC_SET_BUFFER (the back buffer, AFrame), the commands of every scene (its subviews first, then
@@ -107,6 +118,8 @@ type
     property Shadows: TD3BackendShadowAdapter read FShadows;
     /// <summary>The cinematics of the stages (the ones opened)</summary>
     property Cinematics: TD3StageCinematics read FCinematics;
+    /// <summary>The cvars of the mega textures (nil without the mega texture files)</summary>
+    property MegaTextureSettings: ID3MegaTextureSettings read FMegaTextureSettings;
   end;
 
 implementation
@@ -136,6 +149,11 @@ uses
   DelphiDoom.D3Backend.ArbProgramNumbers,
   DelphiDoom.D3Backend.ImageManager,
   DelphiDoom.D3Backend.DeclMaterials,
+  DelphiDoom.D3Backend.MegaTextureLoader.Intf,
+  DelphiDoom.D3Backend.MegaTextureSettings,
+  DelphiDoom.D3Backend.MegaTextureGl,
+  DelphiDoom.D3Backend.MegaTextureImages,
+  DelphiDoom.D3Backend.MegaTextureLoader,
   DelphiDoom.D3Backend.LightInteractionPass;
 
 resourcestring
@@ -156,6 +174,14 @@ constructor TD3BackendRenderer.Create(const ADevice: ID3GlDevice; const AConfig:
   const ALog: ILog; const AImageFiles: ID3ImageFileLoader; const APrograms: ID3ProgramSource;
   const ACinematics: TD3CinematicOpener; const AMaterials: IDeclFinder; const ADefs: ID3RenderDefs;
   const AWindow: ID3BackendWindow);
+begin
+  Create(ADevice, AConfig, ALog, AImageFiles, APrograms, ACinematics, AMaterials, ADefs, AWindow, nil);
+end;
+
+constructor TD3BackendRenderer.Create(const ADevice: ID3GlDevice; const AConfig: TD3BackendRendererConfig;
+  const ALog: ILog; const AImageFiles: ID3ImageFileLoader; const APrograms: ID3ProgramSource;
+  const ACinematics: TD3CinematicOpener; const AMaterials: IDeclFinder; const ADefs: ID3RenderDefs;
+  const AWindow: ID3BackendWindow; const AMegaTextureFiles: ID3MegaTextureFiles);
 var
   LMask: TD3FloatMask;
 begin
@@ -178,7 +204,8 @@ begin
     raise EArgumentNilException.Create(SRendererWindowNil);
   LMask := TD3FloatMask.Create;
   try
-    Assemble(ADevice, AConfig, ALog, AImageFiles, APrograms, ACinematics, AMaterials, ADefs, AWindow);
+    Assemble(ADevice, AConfig, ALog, AImageFiles, APrograms, ACinematics, AMaterials, ADefs, AWindow,
+      AMegaTextureFiles);
   finally
     LMask.Free;
   end;
@@ -198,6 +225,7 @@ begin
     FAdapter.Free;
     FFactory.Free;
     FDynamicSettings := nil;
+    FMegaTextureSettings := nil;
     FCinematicsReference := nil;
     FShadowsReference := nil;
     FShadowCacheReference := nil;
@@ -220,8 +248,9 @@ end;
 procedure TD3BackendRenderer.Assemble(const ADevice: ID3GlDevice; const AConfig: TD3BackendRendererConfig;
   const ALog: ILog; const AImageFiles: ID3ImageFileLoader; const APrograms: ID3ProgramSource;
   const ACinematics: TD3CinematicOpener; const AMaterials: IDeclFinder; const ADefs: ID3RenderDefs;
-  const AWindow: ID3BackendWindow);
+  const AWindow: ID3BackendWindow; const AMegaTextureFiles: ID3MegaTextureFiles);
 var
+  LMegaTextures: ID3MegaTextureLoader;
   LManager: TD3ImageManager;
   LResolver: ID3BackendImageResolver;
   LInteractionImages: ID3BackendInteractionImages;
@@ -261,8 +290,16 @@ begin
   FCinematicsReference := FCinematics;
   FDynamicSettings := TD3DynamicImageSettings.Create;
   FDynamicStages := TD3DynamicStageImages.Create(LScratch, LScratch2);
-  FAdapter := TD3BackendSceneAdapter.Create(TD3BackendDeclMaterials.Create(AMaterials, LResolver), ADefs, FCache,
-    FShadows, FDynamicStages);
+  // the mega textures of the materials (made with the materials, as ParseStage does)
+  LMegaTextures := nil;
+  if Assigned(AMegaTextureFiles) then
+  begin
+    FMegaTextureSettings := TD3MegaTextureSettings.Create;
+    LMegaTextures := TD3MegaTextureLoader.Create(AMegaTextureFiles, TD3MegaTextureImages.Create(FImages),
+      TD3MegaTextureGl.Create(ADevice, FFactory.State), FMegaTextureSettings, ALog);
+  end;
+  FAdapter := TD3BackendSceneAdapter.Create(TD3BackendDeclMaterials.Create(AMaterials, LResolver, LMegaTextures),
+    ADefs, FCache, FShadows, FDynamicStages);
 
   // the order the factory asks: the interactions, the light loop, the passes after it, the backend
   FViewImages := FFactory.CreateImages(RequireImage('_white'), RequireImage('_alphaNotch'));

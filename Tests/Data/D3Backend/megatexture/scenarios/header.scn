@@ -1,0 +1,20 @@
+# InitFromMegaFile: the name of the file, a missing file, the checks of the header
+init missing
+file megaTextures/small.mega 32 4 4 0 1
+init small
+file megaTextures/wide0.mega 128 0 4 0 1
+init wide0
+file megaTextures/high0.mega 128 4 0 0 1
+init high0
+file megaTextures/negative.mega 128 -3 4 0 1
+init negative
+# 64 is the smallest tileSize; the extension of the file base is replaced
+file megaTextures/sixtyfour.mega 64 2 3 0 1
+init sixtyfour.tga
+# StripFileExtension takes the last dot of the whole path, even in a folder
+file megaTextures/dir.mega 128 1 1 0 1
+init dir.v2/terrain
+# the same file under another base: other level images (the name keeps the base as written)
+init sixtyfour
+# the same base again: the level images exist, nothing is generated
+init sixtyfour.tga
