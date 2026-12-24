@@ -895,9 +895,9 @@ begin
   TDehMainRoutines.deh_strings._array := nil;
 
   for LI := 0 to 2 do
-      TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @fourthWeaponText[LI], 'FOURTHWEAPONTEXT_' + TDelphiRoutines.itoa(LI));
+      TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THexenTexts.fourthWeaponText[LI], 'FOURTHWEAPONTEXT_' + TDelphiRoutines.itoa(LI));
   for LI := 0 to 2 do
-      TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @weaponPieceText[LI], 'WEAPONPIECETEXT_' + TDelphiRoutines.itoa(LI));
+      TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THexenTexts.weaponPieceText[LI], 'WEAPONPIECETEXT_' + TDelphiRoutines.itoa(LI));
 
   TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TVideoDataRoutines.pg_CREDIT, 'PAGE_CREDIT');
   TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TVideoDataRoutines.pg_TITLE, 'PAGE_TITLE');
@@ -914,8 +914,8 @@ begin
 
   for LI := 0 to NUM_STARTUPMESSAGES - 1 do
   begin
-    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @startmsg[LI], 'STARTUP' + TDelphiRoutines.itoa(LI));
-    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @startmsg[LI], 'STARTUP' + TDelphiRoutines.IntToStrZfill(2, LI));
+    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THexenTexts.startmsg[LI], 'STARTUP' + TDelphiRoutines.itoa(LI));
+    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THexenTexts.startmsg[LI], 'STARTUP' + TDelphiRoutines.IntToStrZfill(2, LI));
   end;
 
   TDehMainLocalRoutines.DEH_AddHexenTexts(THexenTexts.TGroup.HudMessages);
@@ -928,42 +928,42 @@ begin
   TDehMainLocalRoutines.DEH_AddHexenTexts(THexenTexts.TGroup.AutomapMessages);
 
   for LI := 0 to Ord(NUMKEYCARDS) - 1 do
-      TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TextKeyMessages[LI], 'TXT_GOTKEY_' + TDelphiRoutines.itoa(LI));
+      TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TGameDefState.TextKeyMessages[LI], 'TXT_GOTKEY_' + TDelphiRoutines.itoa(LI));
 
 // Artifacts
 
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @artifactMessages[1], 'TXT_ARTIINVULNERABILITY');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @artifactMessages[2], 'TXT_ARTIHEALTH');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @artifactMessages[3], 'TXT_ARTISUPERHEALTH');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @artifactMessages[4], 'TXT_ARTIHEALINGRADIUS');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @artifactMessages[5], 'TXT_ARTISUMMON');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @artifactMessages[6], 'TXT_ARTITORCH');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @artifactMessages[7], 'TXT_ARTIEGG');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @artifactMessages[8], 'TXT_ARTIFLY');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @artifactMessages[9], 'TXT_ARTIBLASTRADIUS');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @artifactMessages[10], 'TXT_ARTIPOISONBAG');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @artifactMessages[11], 'TXT_ARTITELEPORTOTHER');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @artifactMessages[12], 'TXT_ARTISPEED');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @artifactMessages[13], 'TXT_ARTIBOOSTMANA');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @artifactMessages[14], 'TXT_ARTIBOOSTARMOR');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @artifactMessages[15], 'TXT_ARTITELEPORT');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @artifactMessages[16], 'TXT_ARTIPUZZSKULL');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @artifactMessages[17], 'TXT_ARTIPUZZGEMBIG');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @artifactMessages[18], 'TXT_ARTIPUZZGEMRED');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @artifactMessages[19], 'TXT_ARTIPUZZGEMGREEN1');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @artifactMessages[20], 'TXT_ARTIPUZZGEMGREEN2');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @artifactMessages[21], 'TXT_ARTIPUZZGEMBLUE1');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @artifactMessages[22], 'TXT_ARTIPUZZGEMBLUE2');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @artifactMessages[23], 'TXT_ARTIPUZZBOOK1');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @artifactMessages[24], 'TXT_ARTIPUZZBOOK2');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @artifactMessages[25], 'TXT_ARTIPUZZSKULL2');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @artifactMessages[26], 'TXT_ARTIPUZZFWEAPON');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @artifactMessages[27], 'TXT_ARTIPUZZCWEAPON');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @artifactMessages[28], 'TXT_ARTIPUZZMWEAPON');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @artifactMessages[29], 'TXT_ARTIPUZZGEAR');  // All gear pickups use the same text
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @artifactMessages[30], 'TXT_ARTIPUZZGEAR');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @artifactMessages[31], 'TXT_ARTIPUZZGEAR');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @artifactMessages[32], 'TXT_ARTIPUZZGEAR');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THexenTexts.artifactMessages[1], 'TXT_ARTIINVULNERABILITY');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THexenTexts.artifactMessages[2], 'TXT_ARTIHEALTH');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THexenTexts.artifactMessages[3], 'TXT_ARTISUPERHEALTH');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THexenTexts.artifactMessages[4], 'TXT_ARTIHEALINGRADIUS');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THexenTexts.artifactMessages[5], 'TXT_ARTISUMMON');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THexenTexts.artifactMessages[6], 'TXT_ARTITORCH');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THexenTexts.artifactMessages[7], 'TXT_ARTIEGG');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THexenTexts.artifactMessages[8], 'TXT_ARTIFLY');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THexenTexts.artifactMessages[9], 'TXT_ARTIBLASTRADIUS');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THexenTexts.artifactMessages[10], 'TXT_ARTIPOISONBAG');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THexenTexts.artifactMessages[11], 'TXT_ARTITELEPORTOTHER');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THexenTexts.artifactMessages[12], 'TXT_ARTISPEED');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THexenTexts.artifactMessages[13], 'TXT_ARTIBOOSTMANA');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THexenTexts.artifactMessages[14], 'TXT_ARTIBOOSTARMOR');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THexenTexts.artifactMessages[15], 'TXT_ARTITELEPORT');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THexenTexts.artifactMessages[16], 'TXT_ARTIPUZZSKULL');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THexenTexts.artifactMessages[17], 'TXT_ARTIPUZZGEMBIG');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THexenTexts.artifactMessages[18], 'TXT_ARTIPUZZGEMRED');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THexenTexts.artifactMessages[19], 'TXT_ARTIPUZZGEMGREEN1');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THexenTexts.artifactMessages[20], 'TXT_ARTIPUZZGEMGREEN2');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THexenTexts.artifactMessages[21], 'TXT_ARTIPUZZGEMBLUE1');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THexenTexts.artifactMessages[22], 'TXT_ARTIPUZZGEMBLUE2');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THexenTexts.artifactMessages[23], 'TXT_ARTIPUZZBOOK1');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THexenTexts.artifactMessages[24], 'TXT_ARTIPUZZBOOK2');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THexenTexts.artifactMessages[25], 'TXT_ARTIPUZZSKULL2');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THexenTexts.artifactMessages[26], 'TXT_ARTIPUZZFWEAPON');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THexenTexts.artifactMessages[27], 'TXT_ARTIPUZZCWEAPON');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THexenTexts.artifactMessages[28], 'TXT_ARTIPUZZMWEAPON');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THexenTexts.artifactMessages[29], 'TXT_ARTIPUZZGEAR');  // All gear pickups use the same text
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THexenTexts.artifactMessages[30], 'TXT_ARTIPUZZGEAR');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THexenTexts.artifactMessages[31], 'TXT_ARTIPUZZGEAR');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THexenTexts.artifactMessages[32], 'TXT_ARTIPUZZGEAR');
 
   TDehMainLocalRoutines.DEH_AddHexenTexts(THexenTexts.TGroup.GameMessages);
 

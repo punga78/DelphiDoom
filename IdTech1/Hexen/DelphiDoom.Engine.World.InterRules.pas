@@ -915,13 +915,13 @@ begin
 
   if LGaveWeapon then
   begin
-    P_SetMessage(APlayer, fourthWeaponText[Ord(AMatchClass)], false);
+    P_SetMessage(APlayer, THexenTexts.fourthWeaponText[Ord(AMatchClass)], false);
     // Play the build-sound full volume for all players
     TSoundRoutines.S_StartSound(nil, Ord(SFX_WEAPON_BUILD));
   end
   else
   begin
-    P_SetMessage(APlayer, weaponPieceText[Ord(AMatchClass)], false);
+    P_SetMessage(APlayer, THexenTexts.weaponPieceText[Ord(AMatchClass)], false);
     if APlayer = @TGameSession.Players[TGameSession.ConsolePlayer] then
     begin
       TSoundRoutines.S_StartSound(nil, Ord(SFX_PICKUP_WEAPON));
@@ -1099,12 +1099,12 @@ begin
     begin
       P_SetDormantArtifact(AArtifact);
       TSoundRoutines.S_StartSound(AArtifact, Ord(SFX_PICKUP_ARTIFACT));
-      P_SetMessage(APlayer, artifactMessages[Ord(AArtifactType)], false);
+      P_SetMessage(APlayer, THexenTexts.artifactMessages[Ord(AArtifactType)], false);
     end
     else
     begin // Puzzle item
       TSoundRoutines.S_StartSound(nil, Ord(SFX_PICKUP_ITEM));
-      P_SetMessage(APlayer, artifactMessages[Ord(AArtifactType)], true);
+      P_SetMessage(APlayer, THexenTexts.artifactMessages[Ord(AArtifactType)], true);
       if not TGameSession.NetGame or (TGameSession.DeathMatch <> 0) then
       begin // Remove puzzle items if not cooperative netplay
         TMobjBaseRoutines.P_RemoveMobj(AArtifact);
@@ -1203,7 +1203,7 @@ begin
         begin
           exit;
         end;
-        TInterRoutines.P_SetMessage(LPlayer, TextKeyMessages[ASpecial.sprite - Ord(SPR_KEY1)]);
+        TInterRoutines.P_SetMessage(LPlayer, TGameDefState.TextKeyMessages[ASpecial.sprite - Ord(SPR_KEY1)]);
         LSound := Ord(SFX_PICKUP_KEY);
 
         // Check and process the special now in the key doesn't
