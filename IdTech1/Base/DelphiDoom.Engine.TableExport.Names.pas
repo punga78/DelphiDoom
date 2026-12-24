@@ -6,8 +6,9 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
 unit DelphiDoom.Engine.TableExport.Names;
+
+{$I Doom32.inc}
 
 interface
 
@@ -29,7 +30,7 @@ type
     function Names(ASet: TExportFlagSet): TArray<string>;
     /// <summary>
     ///   Returns how many values the enumeration AKind has in this game build (states, sprites, sounds, mobj types,
-    ///   genders, render styles, weapons, ammo, Hexen player classes), 0 when it does not apply.
+    ///   genders, render styles, weapons, ammo, Hexen player classes, songs), 0 when it does not apply.
     /// </summary>
     function Count(AKind: TExportEnum): Integer;
     /// <summary>
@@ -144,6 +145,7 @@ begin
     eeState: Result := Ord(DO_NUMSTATES);
     eeSprite: Result := Ord(DO_NUMSPRITES);
     eeSound: Result := Ord(DO_NUMSFX);
+    eeMusic: Result := Ord(DO_NUMMUSIC);
     eeMobj: Result := Ord(DO_NUMMOBJTYPES);
     eeGender: Result := Ord(NUMGENDERS);
     eeRenderStyle: Result := Ord(NUMMOBJRENDERSTYLES);
@@ -171,6 +173,7 @@ begin
     eeState: Result := GetENumName(TypeInfo(statenum_t), AOrdinal);
     eeSprite: Result := GetENumName(TypeInfo(spritenum_t), AOrdinal);
     eeSound: Result := GetENumName(TypeInfo(sfxenum_t), AOrdinal);
+    eeMusic: Result := GetENumName(TypeInfo(musicenum_t), AOrdinal);
     eeMobj: Result := GetENumName(TypeInfo(mobjtype_t), AOrdinal);
     eeGender: Result := GetENumName(TypeInfo(gender_t), AOrdinal);
     eeRenderStyle: Result := GetENumName(TypeInfo(mobjrenderstyle_t), AOrdinal);

@@ -1831,8 +1831,9 @@ begin
         LBuiltInSounds: IExportSoundSource;
       begin
         TEngineBuiltInTables.Sources(LBuiltInThings, LBuiltInStates, LBuiltInSounds);
+        // the names of the enumerations go with the tables that GeneraInfoData reads (issue #272, slice 7)
         Result := TTableExportFactory.CreateDataTool(LBuiltInThings, LBuiltInStates, LBuiltInSounds,
-          TEngineExportActions.Create, TEngineExportDataFiles.Create);
+          TEngineExportActions.Create, TEngineExportDataFiles.Create, TEngineExportNames.Create);
       end,
       function: IExportDataTool
       var
@@ -1842,7 +1843,7 @@ begin
       begin
         TEngineGeneratedTables.Sources(LGeneratedThings, LGeneratedStates, LGeneratedSounds);
         Result := TTableExportFactory.CreateDataTool(LGeneratedThings, LGeneratedStates, LGeneratedSounds,
-          TEngineExportActions.Create, TEngineExportDataFiles.Create);
+          TEngineExportActions.Create, TEngineExportDataFiles.Create, TEngineExportNames.Create);
       end));
 end;
 

@@ -106,9 +106,30 @@ uses
   sounddata;
 
 // The tables come from the generated unit (issue #272, slice 5): Info_Init copies them by the counts of the
-// enums of info_h, so a unit generated from another data file must not compile
-{$IF (DG_NUMSTATES <> Ord(DO_NUMSTATES)) or (DG_NUMMOBJTYPES <> Ord(DO_NUMMOBJTYPES)) or (DG_NUMSPRITES <> Ord(DO_NUMSPRITES))}
-{$MESSAGE FATAL 'DelphiDoom.Hexen.InfoData does not have the states, things and sprites of info_h'}
+// enums of info_h and the initialization of this unit copies the sounds and the songs by the counts of sounddata
+// (slice 7), so a unit generated from another data file must not compile. The order of every value of the enums
+// is checked by the generated unit itself
+{$IF (DG_NUMSTATES <> Ord(DO_NUMSTATES)) or (DG_NUMMOBJTYPES <> Ord(DO_NUMMOBJTYPES)) or
+  (DG_NUMSPRITES <> Ord(DO_NUMSPRITES)) or (DG_NUMSFX <> Ord(DO_NUMSFX)) or (DG_NUMMUSIC <> Ord(DO_NUMMUSIC))}
+{$MESSAGE FATAL 'DelphiDoom.Hexen.InfoData does not have the states, things, sprites, sounds and songs of the game'}
+{$IFEND}
+
+// The generated unit has the flags of the things and of the states as numbers (slice 7): every flag that its data
+// uses must keep the bit that the DEHACKED tables give it (the index in the list of the names of the flags), or
+// the number would mean another flag
+{$IF (MF_SPECIAL <> $1) or (MF_SOLID <> $2) or (MF_SHOOTABLE <> $4) or (MF_NOSECTOR <> $8) or
+  (MF_NOBLOCKMAP <> $10) or (MF_SPAWNCEILING <> $100) or (MF_NOGRAVITY <> $200) or (MF_DROPOFF <> $400) or
+  (MF_PICKUP <> $800) or (MF_NOCLIP <> $1000) or (MF_FLOAT <> $4000) or (MF_MISSILE <> $10000) or
+  (MF_ALTSHADOW <> $20000) or (MF_SHADOW <> $40000) or (MF_NOBLOOD <> $80000) or (MF_CORPSE <> $100000) or
+  (MF_COUNTKILL <> $400000) or (MF_NOTDMATCH <> $2000000) or (MF2_LOGRAV <> $1) or (MF2_WINDTHRUST <> $2) or
+  (MF2_FLOORBOUNCE <> $4) or (MF2_BLASTED <> $8) or (MF2_FLOORCLIP <> $20) or (MF2_NOTELEPORT <> $80) or
+  (MF2_RIP <> $100) or (MF2_PUSHABLE <> $200) or (MF2_SLIDE <> $400) or (MF2_PASSMOBJ <> $1000) or
+  (MF2_CANNOTPUSH <> $2000) or (MF2_BOSS <> $8000) or (MF2_FIREDAMAGE <> $10000) or (MF2_NODMGTHRUST <> $20000) or
+  (MF2_TELESTOMP <> $40000) or (MF2_FLOATBOB <> $80000) or (MF2_DONTDRAW <> $100000) or (MF2_IMPACT <> $200000) or
+  (MF2_PUSHWALL <> $400000) or (MF2_MCROSS <> $800000) or (MF2_PCROSS <> $1000000) or
+  (MF2_CANTLEAVEFLOORPIC <> $2000000) or (MF2_NONSHOOTABLE <> $4000000) or (MF2_INVULNERABLE <> $8000000) or
+  (MF2_ICEDAMAGE <> $20000000) or (MF2_SEEKERMISSILE <> $40000000) or (MF2_EX_DONOTRENDERSHADOW <> $2000)}
+{$MESSAGE FATAL 'a flag that the data of DelphiDoom.Hexen.InfoData uses has another value'}
 {$IFEND}
 
 //==============================================================================
@@ -1201,5 +1222,10 @@ begin
 
   TInfoExportRoutines.Info_InitExportCommands;
 end;
+
+initialization
+  // The sounds and the songs of the game come from the generated unit (issue #272, slice 7): copied here, before
+  // any code of the game, as the typed constants that sounddata had before
+  TSoundDataState.LoadTables(DG_sfx, DG_music);
 
 end.
