@@ -26,6 +26,9 @@ type
   private
     FInputWidth: Integer;
   public
+    /// <summary>
+    ///   Creates the upsampler for rows of AInputWidth samples; the value is not checked.
+    /// </summary>
     /// <param name="AInputWidth">The number of samples of the row; more than 2</param>
     constructor Create(AInputWidth: Integer);
 
