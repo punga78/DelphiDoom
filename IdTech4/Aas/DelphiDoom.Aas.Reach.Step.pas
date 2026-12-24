@@ -346,7 +346,7 @@ begin
     if (LGround.Distance >= 0) and (LGround.Distance < Context.Settings.PhysMaxStep) then
     begin
       LLink := Context.Heap.Allocate;
-      if LLink = nil then
+      if not Assigned(LLink) then
         Exit(False);
       LLink^.AreaNum := AArea2;
       LLink^.FaceNum := 0;
@@ -380,7 +380,7 @@ begin
         if not Context.AreaCrouch(AArea1) and not Context.AreaCrouch(AArea2) then
         begin
           LLink := Context.Heap.Allocate;
-          if LLink = nil then
+          if not Assigned(LLink) then
             Exit(False);
           LLink^.AreaNum := AArea2;
           LLink^.FaceNum := 0;
@@ -409,7 +409,7 @@ begin
         if not Context.AreaCrouch(AArea1) and not Context.AreaCrouch(AArea2) then
         begin
           LLink := Context.Heap.Allocate;
-          if LLink = nil then
+          if not Assigned(LLink) then
             Exit(False);
           LLink^.AreaNum := AArea2;
           LLink^.FaceNum := 0;
@@ -435,7 +435,7 @@ begin
       begin
         // a walk reachability: the bot can walk or step back
         LLink := Context.Heap.Allocate;
-        if LLink = nil then
+        if not Assigned(LLink) then
           Exit(False);
         LLink^.AreaNum := AArea2;
         LLink^.FaceNum := 0;
@@ -479,7 +479,7 @@ begin
             begin
               // a walk off ledge reachability
               LLink := Context.Heap.Allocate;
-              if LLink = nil then
+              if not Assigned(LLink) then
                 Exit(False);
               LLink^.AreaNum := AArea2;
               LLink^.FaceNum := 0;

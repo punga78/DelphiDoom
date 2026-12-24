@@ -243,7 +243,7 @@ begin
     FImport.Print(PRT_FATAL, 'chat state handle ' + AnsiString(IntToStr(AHandle)) + ' out of range'#10);
     Exit;
   end;
-  if FStates[AHandle] = nil then
+  if not Assigned(FStates[AHandle]) then
   begin
     FImport.Print(PRT_FATAL, 'invalid chat state ' + AnsiString(IntToStr(AHandle)) + #10);
     Exit;
@@ -276,7 +276,7 @@ begin
   // the original frees the states from 0 to MAX_CLIENTS - 1; the last one is freed here without messages
   for LIndex := 0 to BOT_MAX_CLIENTS - 1 do
   begin
-    if FStates[LIndex] <> nil then
+    if Assigned(FStates[LIndex]) then
       FreeChatState(LIndex);
   end;
   FreeAndNil(FStates[BOT_MAX_CLIENTS]);
@@ -296,7 +296,7 @@ var
 begin
   for LIndex := 1 to BOT_MAX_CLIENTS do
   begin
-    if FStates[LIndex] = nil then
+    if not Assigned(FStates[LIndex]) then
     begin
       FStates[LIndex] := TBotChatState.Create;
       Exit(LIndex);
@@ -320,7 +320,7 @@ end;
 procedure TBotChatSystem.FreeChatFile(const AState: TBotChatState);
 begin
   // a cached chat stays (other states use it); the original frees it and leaves the cache pointing at it
-  if (AState.Chat <> nil) and not IsCached(AState.Chat) then
+  if (Assigned(AState.Chat)) and not IsCached(AState.Chat) then
     FChats.Remove(AState.Chat);
   AState.Chat := nil;
 end;
@@ -343,7 +343,7 @@ begin
     FImport.Print(PRT_FATAL, 'chat state handle ' + AnsiString(IntToStr(AHandle)) + ' out of range'#10);
     Exit;
   end;
-  if FStates[AHandle] = nil then
+  if not Assigned(FStates[AHandle]) then
   begin
     FImport.Print(PRT_FATAL, 'invalid chat state ' + AnsiString(IntToStr(AHandle)) + #10);
     Exit;
@@ -363,7 +363,7 @@ var
   LMessage: TBotConsoleMessage;
 begin
   LState := StateFromHandle(AChatState);
-  if LState = nil then
+  if not Assigned(LState) then
     Exit;
   if not FHeap.TryAllocate then
   begin
@@ -386,7 +386,7 @@ var
   LIndex: Integer;
 begin
   LState := StateFromHandle(AChatState);
-  if LState = nil then
+  if not Assigned(LState) then
     Exit;
   for LIndex := 0 to LState.ConsoleMessages.Count - 1 do
   begin
@@ -406,7 +406,7 @@ begin
   AMessage := Default(TBotConsoleMessage);
   Result := 0;
   LState := StateFromHandle(AChatState);
-  if LState = nil then
+  if not Assigned(LState) then
     Exit;
   if LState.ConsoleMessages.Count > 0 then
   begin
@@ -420,7 +420,7 @@ var
   LState: TBotChatState;
 begin
   LState := StateFromHandle(AChatState);
-  if LState = nil then
+  if not Assigned(LState) then
     Exit(0);
   Result := LState.ConsoleMessages.Count;
 end;
@@ -464,7 +464,7 @@ var
 begin
   Result := '';
   LType := AState.Chat.FindType(AType);
-  if LType = nil then
+  if not Assigned(LType) then
     Exit;
   LCount := 0;
   for LMessage in LType.Messages do
@@ -485,7 +485,7 @@ begin
         LBestTime := LMessage.Time;
       end;
     end;
-    if LBest <> nil then
+    if Assigned(LBest) then
       Result := LBest.Text;
   end
   else
@@ -516,10 +516,10 @@ var
   LMatch: TBotMatch;
 begin
   LState := StateFromHandle(AChatState);
-  if LState = nil then
+  if not Assigned(LState) then
     Exit;
   // if no chat file is loaded
-  if LState.Chat = nil then
+  if not Assigned(LState.Chat) then
     Exit;
   // choose a chat message randomly of the given type; if there is none of the type nothing happens
   if not HasInitialMessage(LState, AType, LText) then
@@ -536,10 +536,10 @@ begin
   Result := 0;
   LState := StateFromHandle(AChatState);
   // the original dereferences the missing chat of a state without one
-  if (LState = nil) or (LState.Chat = nil) then
+  if (not Assigned(LState)) or (not Assigned(LState.Chat)) then
     Exit;
   LType := LState.Chat.FindType(AType);
-  if LType = nil then
+  if not Assigned(LType) then
     Exit;
   if FLibVars.GetValue('bot_testichat') <> 0 then
   begin
@@ -572,7 +572,7 @@ var
 begin
   Result := False;
   LState := StateFromHandle(AChatState);
-  if LState = nil then
+  if not Assigned(LState) then
     Exit;
   LMatch := Default(TBotMatch);
   LMatch.Text := Copy(AMessage, 1, MAX_MESSAGE_SIZE - 1);
@@ -645,7 +645,7 @@ begin
         end;
       end;
       // if the reply chat has a message
-      if LMessage <> nil then
+      if Assigned(LMessage) then
       begin
         LBestMatch := LMatch;
         LBestMessage := LMessage;
@@ -654,7 +654,7 @@ begin
       end;
     end;
   end;
-  if LBestMessage = nil then
+  if not Assigned(LBestMessage) then
     Exit;
   // the variables the game gives follow the text of the match
   for LIndexVar := 0 to MAX_MATCHVARIABLES - 1 do
@@ -690,7 +690,7 @@ var
   LState: TBotChatState;
 begin
   LState := StateFromHandle(AChatState);
-  if LState = nil then
+  if not Assigned(LState) then
     Exit(0);
   Result := Length(LState.ChatMessage);
 end;
@@ -701,7 +701,7 @@ var
   LMessage: AnsiString;
 begin
   LState := StateFromHandle(AChatState);
-  if LState = nil then
+  if not Assigned(LState) then
     Exit;
   LMessage := LState.ChatMessage;
   if LMessage = '' then
@@ -731,7 +731,7 @@ var
 begin
   Result := '';
   LState := StateFromHandle(AChatState);
-  if LState = nil then
+  if not Assigned(LState) then
     Exit;
   LState.SetChatMessage(TBotChatText.RemoveTildes(LState.ChatMessage));
   if ASize > 1 then
@@ -744,7 +744,7 @@ var
   LState: TBotChatState;
 begin
   LState := StateFromHandle(AChatState);
-  if LState = nil then
+  if not Assigned(LState) then
     Exit;
   case AGender of
     CHAT_GENDERFEMALE: LState.Gender := CHAT_GENDERFEMALE;
@@ -759,7 +759,7 @@ var
   LState: TBotChatState;
 begin
   LState := StateFromHandle(AChatState);
-  if LState = nil then
+  if not Assigned(LState) then
     Exit;
   LState.Client := AClient;
   LState.Name := Copy(AName, 1, 31);
@@ -774,7 +774,7 @@ var
   LChat: TBotChat;
 begin
   LState := StateFromHandle(AChatState);
-  if LState = nil then
+  if not Assigned(LState) then
     Exit(BLERR_CANNOTLOADICHAT);
   FreeChatFile(LState);
   LReload := FLibVars.GetValue('bot_reloadcharacters') <> 0;
@@ -784,7 +784,7 @@ begin
     LAvailable := -1;
     for LIndex := 0 to BOT_MAX_CLIENTS - 1 do
     begin
-      if FCache[LIndex].Chat = nil then
+      if not Assigned(FCache[LIndex].Chat) then
       begin
         if LAvailable = -1 then
           LAvailable := LIndex;
@@ -802,7 +802,7 @@ begin
     end;
   end;
   LChat := FInitialChatLoader.Load(AChatFile, AChatName, FDeveloper);
-  if LChat = nil then
+  if not Assigned(LChat) then
   begin
     FImport.Print(PRT_FATAL, 'couldn''t load chat ' + AChatName + ' from ' + AChatFile + #10);
     Exit(BLERR_CANNOTLOADICHAT);
@@ -859,7 +859,7 @@ var
   LState: TBotChatState;
 begin
   LState := StateFromHandle(AChatState);
-  if LState = nil then
+  if not Assigned(LState) then
     Exit;
   FBuilder.Construct(LState.BufferPointer^, AMessage, AMessageContext, AMatch, AVariableContext, AReply);
 end;

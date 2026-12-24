@@ -108,7 +108,7 @@ begin
          ((LMove.StopEvent and (SE_HITGROUNDAREA or SE_TOUCHJUMPPAD)) <> 0) then
       begin
         LLink := Context.Heap.Allocate;
-        if LLink = nil then
+        if not Assigned(LLink) then
           Exit(False);
         LLink^.AreaNum := AArea2;
         LLink^.FaceNum := 0;

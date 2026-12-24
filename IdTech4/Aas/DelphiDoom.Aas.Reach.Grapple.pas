@@ -167,7 +167,7 @@ begin
     if LClusterPortal then
       Continue;
     LLink := Context.Heap.Allocate;
-    if LLink = nil then
+    if not Assigned(LLink) then
       Exit(False);
     LLink^.AreaNum := LAreaNum;
     LLink^.FaceNum := LFace2Num;

@@ -39,8 +39,8 @@ type
     FPoints: array of TQ3Vec3;
     function GetPoint(AColumn, ARow: Integer): TQ3Vec3;
     procedure SetPoint(AColumn, ARow: Integer; const AValue: TQ3Vec3);
-    class function NeedsSubdivision(const A, B, C: TQ3Vec3): Boolean; static;
-    class function ComparePoints(const A, B: TQ3Vec3): Boolean; static;
+    class function NeedsSubdivision(const AA, AB, AC: TQ3Vec3): Boolean; static;
+    class function ComparePoints(const AA, AB: TQ3Vec3): Boolean; static;
     function Index(AColumn, ARow: Integer): Integer; inline;
   public
     Width: Integer;
@@ -116,7 +116,7 @@ begin
       FPoints[Index(LColumn, LRow)] := APoints[LRow * AWidth + LColumn];
 end;
 
-class function TQ3PatchGrid.NeedsSubdivision(const A, B, C: TQ3Vec3): Boolean;
+class function TQ3PatchGrid.NeedsSubdivision(const AA, AB, AC: TQ3Vec3): Boolean;
 var
   LLinearMid: TQ3Vec3;
   LCurveMid: TQ3Vec3;
@@ -132,11 +132,11 @@ begin
   for LIndex := 0 to 2 do
   begin
     // calculate the linear midpoint: 0.5 is a double in the C, the product is exact
-    LSumAC := A[LIndex] + C[LIndex];
+    LSumAC := AA[LIndex] + AC[LIndex];
     LLinearMid[LIndex] := 0.5 * LSumAC;
     // calculate the exact curve midpoint
-    LSumAB := A[LIndex] + B[LIndex];
-    LSumBC := B[LIndex] + C[LIndex];
+    LSumAB := AA[LIndex] + AB[LIndex];
+    LSumBC := AB[LIndex] + AC[LIndex];
     LHalfAB := 0.5 * Double(LSumAB);
     LHalfBC := 0.5 * Double(LSumBC);
     LHalfSum := LHalfAB + LHalfBC;
@@ -300,14 +300,14 @@ begin
   end;
 end;
 
-class function TQ3PatchGrid.ComparePoints(const A, B: TQ3Vec3): Boolean;
+class function TQ3PatchGrid.ComparePoints(const AA, AB: TQ3Vec3): Boolean;
 var
   LD: Single;
   LIndex: Integer;
 begin
   for LIndex := 0 to 2 do
   begin
-    LD := A[LIndex] - B[LIndex];
+    LD := AA[LIndex] - AB[LIndex];
     if (LD < -POINT_EPSILON) or (LD > POINT_EPSILON) then
       Exit(False);
   end;

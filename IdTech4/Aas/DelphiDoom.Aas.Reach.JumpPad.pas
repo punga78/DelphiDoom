@@ -130,7 +130,7 @@ begin
           end;
           // a jump pad reachability from the jump pad area to the area where the push ends
           LLinkReach := Context.Heap.Allocate;
-          if LLinkReach = nil then
+          if not Assigned(LLinkReach) then
           begin
             Context.Links.Unlink(LHead);
             Exit;
@@ -228,7 +228,7 @@ begin
                   Continue;
                 end;
                 LLinkReach := Context.Heap.Allocate;
-                if LLinkReach = nil then
+                if not Assigned(LLinkReach) then
                 begin
                   Context.Links.Unlink(LHead);
                   Exit;

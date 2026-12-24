@@ -258,7 +258,7 @@ begin
     if not LFound then
       Exit(False);
     LLink := Context.Heap.Allocate;
-    if LLink = nil then
+    if not Assigned(LLink) then
       Exit(False);
     LLink^.AreaNum := AArea2;
     LLink^.FaceNum := 0;

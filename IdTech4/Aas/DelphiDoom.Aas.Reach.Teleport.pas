@@ -186,7 +186,7 @@ begin
     if Context.AreaTeleporter(Context.Links.AreaNum(LAreaNum)) then
     begin
       LReach := Context.Heap.Allocate;
-      if LReach = nil then
+      if not Assigned(LReach) then
         Break;
       LReach^.AreaNum := LArea2Num;
       LReach^.FaceNum := 0;

@@ -139,7 +139,7 @@ begin
         Continue;
     end;
     LReach := Context.Heap.Allocate;
-    if LReach = nil then
+    if not Assigned(LReach) then
       Exit(Result);
     LReach^.AreaNum := LArea;
     LReach^.FaceNum := 0;
@@ -287,11 +287,11 @@ begin
     end;
     // the reachabilities from the start to the end
     LStartReach := LFirstStart;
-    while LStartReach <> nil do
+    while Assigned(LStartReach) do
     begin
       LNextStart := LStartReach^.Next;
       LEndReach := LFirstEnd;
-      while LEndReach <> nil do
+      while Assigned(LEndReach) do
       begin
         LNextEnd := LEndReach^.Next;
         if LI = 0 then
@@ -335,14 +335,14 @@ begin
       LStartReach := LNextStart;
     end;
     LStartReach := LFirstStart;
-    while LStartReach <> nil do
+    while Assigned(LStartReach) do
     begin
       LNextStart := LStartReach^.Next;
       Context.Heap.Release(LStartReach);
       LStartReach := LNextStart;
     end;
     LEndReach := LFirstEnd;
-    while LEndReach <> nil do
+    while Assigned(LEndReach) do
     begin
       LNextEnd := LEndReach^.Next;
       Context.Heap.Release(LEndReach);

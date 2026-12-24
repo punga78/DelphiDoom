@@ -73,9 +73,9 @@ var
   LZero: TQ3EntityState;
 begin
   // a nil "to" is a delta remove message
-  if ATo = nil then
+  if not Assigned(ATo) then
   begin
-    if AFrom = nil then
+    if not Assigned(AFrom) then
       Exit;
     AMessage.WriteBits(AFrom^.Number, Q3_GENTITYNUM_BITS);
     AMessage.WriteBits(1, 1);
@@ -85,7 +85,7 @@ begin
   if (ATo^.Number < 0) or (ATo^.Number >= Q3_MAX_GENTITIES) then
     raise EQ3MessageException.CreateFmt(SQ3MessageBadEntityNumber, [ATo^.Number]);
 
-  if AFrom = nil then
+  if not Assigned(AFrom) then
   begin
     FillChar(LZero, SizeOf(LZero), 0);
     AFrom := @LZero;

@@ -112,7 +112,7 @@ var
   LAnyChange: Boolean;
   LChanged: array[0..3] of Boolean;
 begin
-  if AFrom = nil then
+  if not Assigned(AFrom) then
   begin
     FillChar(LZero, SizeOf(LZero), 0);
     AFrom := @LZero;
@@ -202,7 +202,7 @@ var
   LFromField, LToField: PInteger;
   LZero: TQ3PlayerState;
 begin
-  if AFrom = nil then
+  if not Assigned(AFrom) then
   begin
     FillChar(LZero, SizeOf(LZero), 0);
     AFrom := @LZero;

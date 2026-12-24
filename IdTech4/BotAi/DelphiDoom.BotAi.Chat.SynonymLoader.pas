@@ -66,7 +66,7 @@ var
   LText: AnsiString;
 begin
   LSource := TBotChatSource.Open(FImport, FFiles, AFileName);
-  if LSource = nil then
+  if not Assigned(LSource) then
   begin
     FImport.Print(PRT_ERROR, 'counldn''t load ' + AFileName + #10);
     raise EBotChatParseException.Create(SCounldnLoad + string(AFileName), string(AFileName), 0);

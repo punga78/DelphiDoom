@@ -76,7 +76,7 @@ begin
       if (Context.World.PointContents(LStart) and (BSP_CONTENTS_LAVA or BSP_CONTENTS_SLIME or BSP_CONTENTS_WATER)) = 0 then
         Continue;
       LLink := Context.Heap.Allocate;
-      if LLink = nil then
+      if not Assigned(LLink) then
         Exit(False);
       LLink^.AreaNum := AArea2;
       LLink^.FaceNum := LFace1Num;

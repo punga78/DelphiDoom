@@ -1219,8 +1219,10 @@ begin
     // field access gets type from field
     if DoomScriptOpcodes[LOp].Name[1] = '.' then
     begin
+      // stile-ok: S14 Assigned non accetta il valore di una funzione o di una property
       if (LE2.Kind = evFunction) and (LE2.TypeDef.ReturnType <> nil) then
         LTypeC := LE2.TypeDef.ReturnType.Kind
+      // stile-ok: S14 Assigned non accetta il valore di una funzione o di una property
       else if (LE2.TypeDef.FieldType <> nil) then
         LTypeC := LE2.TypeDef.FieldType.Kind
       else
@@ -1544,6 +1546,7 @@ begin
     EmitOpcode(OP_CONTINUE, nil, nil);
     Exit;
   end;
+  // stile-ok: S14 Assigned non accetta il valore di una funzione o di una property
   if CheckType <> nil then
   begin
     ParseDefs;

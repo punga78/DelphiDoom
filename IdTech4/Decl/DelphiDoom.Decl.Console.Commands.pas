@@ -251,7 +251,7 @@ begin
     Print(Format('unknown decl type ''%s'''#10, [string(AArgs.Argv(1))]));
     Exit;
   end;
-  if FManager.FindType(LType, AArgs.Argv(2), False) = nil then
+  if not Assigned(FManager.FindType(LType, AArgs.Argv(2), False)) then
     Print(Format('%s ''%s'' not found'#10, [string(LRegistry.GetDeclNameFromType(LType)), string(AArgs.Argv(2))]));
 end;
 

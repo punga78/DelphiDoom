@@ -588,7 +588,7 @@ var
   LGravity, LDelta, LMaxVel, LWishSpeed, LAccelerate, LInverse, LFrameTime: Single;
   LOldVelocity: Single;
   LDouble: Double;
-  N, I, J, PC, LEvent, LJumpFrame, LAreaNum, LNumAreas, LAxis: Integer;
+  LN, LI, LJ, LPC, LEvent, LJumpFrame, LAreaNum, LNumAreas, LAxis: Integer;
   LStep, LSwimming, LCrouch, LOnGround: Boolean;
   LPresenceType: Integer;
   LAreas: TArray<Integer>;
@@ -606,7 +606,7 @@ var
   function Done(const AEndPos: TVec3; const AEndArea: Integer; const AVel: TVec3; const AStopEventValue: Integer;
     const ATraceValue: TAasTrace): Boolean;
   begin
-    Stop(AMove, AEndPos, AEndArea, AVel, ATraceValue, LPresenceType, AStopEventValue, N, LFrameTime);
+    Stop(AMove, AEndPos, AEndArea, AVel, ATraceValue, LPresenceType, AStopEventValue, LN, LFrameTime);
     Result := True;
   end;
 
@@ -658,15 +658,15 @@ begin
   LOrg := AOrigin;
   LOrg[2] := LOrg[2] + 0.25;
   // velocity to test for the first frame
-  for I := 0 to 2 do
-    LFrameTestVel[I] := AVelocity[I] * LFrameTime;
+  for LI := 0 to 2 do
+    LFrameTestVel[LI] := AVelocity[LI] * LFrameTime;
   LJumpFrame := -1;
   LLastOrg := LOrg;
   LLeftTestVel := LFrameTestVel;
   LOldFrameTestVel := LFrameTestVel;
   // predict a maximum of 'maxframes' ahead
-  N := 0;
-  while N < AMaxFrames do
+  LN := 0;
+  while LN < AMaxFrames do
   begin
     LSwimming := Swimming(LOrg);
     // get gravity depending on swimming or not
@@ -694,7 +694,7 @@ begin
     end;
     LCrouch := False;
     // apply command movement
-    if N < ACmdFrames then
+    if LN < ACmdFrames then
     begin
       LAxis := 0;
       LMaxVel := LMaxWalkVelocity;
@@ -716,7 +716,7 @@ begin
           LDouble := LJumpVel - LDouble;
           LDouble := LDouble + 5;
           LFrameTestVel[2] := LDouble;
-          LJumpFrame := N;
+          LJumpFrame := LN;
           // jumping so air accelerate
           LAccelerate := LAirAccelerate;
         end
@@ -749,10 +749,10 @@ begin
     LLastOrg := LOrg;
     // move linear during one frame
     LLeftTestVel := LFrameTestVel;
-    J := 0;
+    LJ := 0;
     repeat
-      for I := 0 to 2 do
-        LEnd[I] := LOrg[I] + LLeftTestVel[I];
+      for LI := 0 to 2 do
+        LEnd[LI] := LOrg[LI] + LLeftTestVel[LI];
       // trace a bounding box
       LTrace := FTracer.TraceClientBBox(LOrg, LEnd, LPresenceType, AEntNum);
       if AVisualize then
@@ -761,21 +761,21 @@ begin
       if (AStopEvent and (SE_ENTERAREA or SE_TOUCHJUMPPAD or SE_TOUCHTELEPORTER or SE_TOUCHCLUSTERPORTAL)) <> 0 then
       begin
         LNumAreas := FTracer.TraceAreas(LOrg, LTrace.EndPos, 20, LAreas, LPoints);
-        for I := 0 to LNumAreas - 1 do
+        for LI := 0 to LNumAreas - 1 do
         begin
           if (AStopEvent and SE_ENTERAREA) <> 0 then
-            if LAreas[I] = AStopAreaNum then
-              Exit(Done(LPoints[I], LAreas[I], VelocityPerSecond, SE_ENTERAREA, LTrace));
+            if LAreas[LI] = AStopAreaNum then
+              Exit(Done(LPoints[LI], LAreas[LI], VelocityPerSecond, SE_ENTERAREA, LTrace));
           // NOTE: if not the first frame
-          if ((AStopEvent and SE_TOUCHJUMPPAD) <> 0) and (N <> 0) then
-            if (FFile.AreaSettings[LAreas[I]].Contents and AREACONTENTS_JUMPPAD) <> 0 then
-              Exit(Done(LPoints[I], LAreas[I], VelocityPerSecond, SE_TOUCHJUMPPAD, LTrace));
+          if ((AStopEvent and SE_TOUCHJUMPPAD) <> 0) and (LN <> 0) then
+            if (FFile.AreaSettings[LAreas[LI]].Contents and AREACONTENTS_JUMPPAD) <> 0 then
+              Exit(Done(LPoints[LI], LAreas[LI], VelocityPerSecond, SE_TOUCHJUMPPAD, LTrace));
           if (AStopEvent and SE_TOUCHTELEPORTER) <> 0 then
-            if (FFile.AreaSettings[LAreas[I]].Contents and AREACONTENTS_TELEPORTER) <> 0 then
-              Exit(Done(LPoints[I], LAreas[I], VelocityPerSecond, SE_TOUCHTELEPORTER, LTrace));
+            if (FFile.AreaSettings[LAreas[LI]].Contents and AREACONTENTS_TELEPORTER) <> 0 then
+              Exit(Done(LPoints[LI], LAreas[LI], VelocityPerSecond, SE_TOUCHTELEPORTER, LTrace));
           if (AStopEvent and SE_TOUCHCLUSTERPORTAL) <> 0 then
-            if (FFile.AreaSettings[LAreas[I]].Contents and AREACONTENTS_CLUSTERPORTAL) <> 0 then
-              Exit(Done(LPoints[I], LAreas[I], VelocityPerSecond, SE_TOUCHCLUSTERPORTAL, LTrace));
+            if (FFile.AreaSettings[LAreas[LI]].Contents and AREACONTENTS_CLUSTERPORTAL) <> 0 then
+              Exit(Done(LPoints[LI], LAreas[LI], VelocityPerSecond, SE_TOUCHCLUSTERPORTAL, LTrace));
         end;
       end;
       if (AStopEvent and SE_HITBOUNDINGBOX) <> 0 then
@@ -802,7 +802,7 @@ begin
         // assume there's no step
         LStep := False;
         // if it is a vertical plane and the bot didn't jump recently
-        if (LPlane.Normal[2] = 0) and ((LJumpFrame < 0) or (N - LJumpFrame > 2)) then
+        if (LPlane.Normal[2] = 0) and ((LJumpFrame < 0) or (LN - LJumpFrame > 2)) then
         begin
           // check for a step: VectorMA( org, -0.25, plane->normal, start ) with a double scale
           TAasVectorMath.MultiplyAdd(LOrg, LPlane.Normal, -CQuarter, LStart);
@@ -828,22 +828,22 @@ begin
           // velocity left to test for this frame is the projection of the current test velocity into the hit plane
           // VectorMA( v, -DotProduct( v, n ), n, v ): the macro evaluates the scale for every component, and the first
           // components are already changed when the next ones are computed
-          for I := 0 to 2 do
+          for LI := 0 to 2 do
           begin
             LScale := TAasVectorMath.Dot(LLeftTestVel, LPlane.Normal);
             LScale := -LScale;
-            LProduct := LPlane.Normal[I] * LScale;
-            LLeftTestVel[I] := LLeftTestVel[I] + LProduct;
+            LProduct := LPlane.Normal[LI] * LScale;
+            LLeftTestVel[LI] := LLeftTestVel[LI] + LProduct;
           end;
           // store the old velocity for landing check
           LOldFrameTestVel := LFrameTestVel;
           // test velocity for the next frame is the projection of the velocity of the current frame into the hit plane
-          for I := 0 to 2 do
+          for LI := 0 to 2 do
           begin
             LScale := TAasVectorMath.Dot(LFrameTestVel, LPlane.Normal);
             LScale := -LScale;
-            LProduct := LPlane.Normal[I] * LScale;
-            LFrameTestVel[I] := LFrameTestVel[I] + LProduct;
+            LProduct := LPlane.Normal[LI] * LScale;
+            LFrameTestVel[LI] := LFrameTestVel[LI] + LProduct;
           end;
           // check for a landing on an almost horizontal floor
           LDot := TAasVectorMath.Dot(LPlane.Normal, LUp);
@@ -871,8 +871,8 @@ begin
         end;
       end;
       // extra check to prevent endless loop
-      Inc(J);
-      if J > 20 then
+      Inc(LJ);
+      if LJ > 20 then
         Exit(False);
       // while there is a plane hit
     until not (LTrace.Fraction < 1.0);
@@ -882,14 +882,14 @@ begin
       // check for a liquid at the feet of the bot
       LFeet := LOrg;
       LFeet[2] := LFeet[2] - 22;
-      PC := FWorld.PointContents(LFeet);
+      LPC := FWorld.PointContents(LFeet);
       // get event from pc
       LEvent := SE_NONE;
-      if (PC and BSP_CONTENTS_LAVA) <> 0 then
+      if (LPC and BSP_CONTENTS_LAVA) <> 0 then
         LEvent := LEvent or SE_ENTERLAVA;
-      if (PC and BSP_CONTENTS_SLIME) <> 0 then
+      if (LPC and BSP_CONTENTS_SLIME) <> 0 then
         LEvent := LEvent or SE_ENTERSLIME;
-      if (PC and BSP_CONTENTS_WATER) <> 0 then
+      if (LPC and BSP_CONTENTS_WATER) <> 0 then
         LEvent := LEvent or SE_ENTERWATER;
       LAreaNum := FSampler.PointAreaNum(LOrg);
       if (FFile.AreaSettings[LAreaNum].Contents and AREACONTENTS_LAVA) <> 0 then
@@ -902,9 +902,9 @@ begin
       if (LEvent and AStopEvent) <> 0 then
       begin
         // the original does not store the trace here: it stays zero
-        Stop(AMove, LOrg, LAreaNum, VelocityPerSecond, LMove.Trace, LPresenceType, LEvent and AStopEvent, N,
+        Stop(AMove, LOrg, LAreaNum, VelocityPerSecond, LMove.Trace, LPresenceType, LEvent and AStopEvent, LN,
           LFrameTime);
-        AMove.EndContents := PC;
+        AMove.EndContents := LPC;
         Exit(True);
       end;
     end;
@@ -936,7 +936,7 @@ begin
             Exit(Done(LLastOrg, FSampler.PointAreaNum(LLastOrg), VelocityPerSecond, SE_GAP, LTrace));
       end;
     end;
-    Inc(N);
+    Inc(LN);
   end;
   AMove.EndPos := LOrg;
   AMove.EndArea := FSampler.PointAreaNum(LOrg);
@@ -944,8 +944,8 @@ begin
   AMove.StopEvent := SE_NONE;
   AMove.PresenceType := LPresenceType;
   AMove.EndContents := 0;
-  AMove.Time := N * LFrameTime;
-  AMove.Frames := N;
+  AMove.Time := LN * LFrameTime;
+  AMove.Frames := LN;
   Result := True;
 end;
 
