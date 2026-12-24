@@ -65,10 +65,10 @@ type
 
   /// <summary>An actor of the scenarios: idActor with the virtual calls written down</summary>
   TD3DamageRecorderActor = class(TD3Actor)
-  protected
-    procedure Gib(const ADamageDefName: AnsiString); override;
   public
     Sink: TProc<string>;
+    /// <summary>Writes the gib (the harness has no gibs)</summary>
+    procedure Gib(const ADir: TIdVec3; const ADamageDefName: AnsiString); override;
     /// <summary>idActor::health</summary>
     procedure SetHealth(const AValue: Integer);
     procedure Damage(const AInflictor, AAttacker: TD3Entity; const ADir: TIdVec3; const ADamageDefName: AnsiString;
@@ -263,7 +263,7 @@ begin
   ChangeHealth(AValue);
 end;
 
-procedure TD3DamageRecorderActor.Gib(const ADamageDefName: AnsiString);
+procedure TD3DamageRecorderActor.Gib(const ADir: TIdVec3; const ADamageDefName: AnsiString);
 begin
   Sink('GIB ' + IntToStr(EntityNumber) + ' ' + string(ADamageDefName));
 end;

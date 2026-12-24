@@ -23,7 +23,7 @@ unit DelphiDoom.D3Game.DeathDrops;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.D3Game.Entity,
+  System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.D3Game.Entity,
   DelphiDoom.D3Game.AnimatedEntity;
 
 type
@@ -37,11 +37,11 @@ type
     class function EndsWithText(const AText, ASuffix: AnsiString): Boolean; static;
   public
     /// <summary>
-    ///   idMoveableItem::DropItems( ent, type, NULL ): the number of items spawned. A joint that the entity does not
-    ///   have is a warning and the item is placed at the origin of the entity.
+    ///   idMoveableItem::DropItems( ent, type, list ): the number of items spawned, each added to <c>AList</c> if
+    ///   given. A joint that the entity does not have is a warning and the item is placed at the origin of the entity.
     /// </summary>
     class function DropItems(const AGame: ID3EntityGame; const AEntity: TD3AnimatedEntity;
-      const AType: AnsiString): Integer; static;
+      const AType: AnsiString; const AList: TList<TD3Entity> = nil): Integer; static;
     /// <summary>
     ///   idMoveableItem::DropItem without a velocity, an activation and a removal delay: the item of that class is
     ///   spawned <c>dropped</c> and <c>nodrop</c> at that place and removed after five minutes; nil if it does not
@@ -74,7 +74,7 @@ begin
 end;
 
 class function TD3DeathDrops.DropItems(const AGame: ID3EntityGame; const AEntity: TD3AnimatedEntity;
-  const AType: AnsiString): Integer;
+  const AType: AnsiString; const AList: TList<TD3Entity>): Integer;
 var
   LPrefix, LKey, LJointName, LBaseKey: AnsiString;
   LIndex, LJoint: Integer;
@@ -82,6 +82,7 @@ var
   LOrigin: TIdVec3;
   LAxis: TIdMat3;
   LAngles: TIdAngles;
+  LItem: TD3Entity;
 begin
   Result := 0;
   if not Assigned(AGame) or not Assigned(AEntity) then
@@ -111,8 +112,13 @@ begin
       LAxis := TIdRotationConversions.AnglesToMat(LAngles) * LAxis;
       // the offset is in world space, not turned by the joint
       LOrigin := LOrigin + AEntity.SpawnArgs.GetVector(LBaseKey + SOffsetSuffix, '0 0 0');
-      if Assigned(DropItem(AGame, LPair.Value, LOrigin, LAxis)) then
+      LItem := DropItem(AGame, LPair.Value, LOrigin, LAxis);
+      if Assigned(LItem) then
+      begin
         Inc(Result);
+        if Assigned(AList) then
+          AList.Add(LItem);
+      end;
     end;
     LIndex := AEntity.SpawnArgs.MatchPrefix(LPrefix, LIndex);
   end;

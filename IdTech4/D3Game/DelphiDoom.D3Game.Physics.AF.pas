@@ -12,11 +12,14 @@
 {  EvaluateConstraints, ApplyFriction, PrimaryFactor, PrimaryForces,           }
 {  AuxiliaryForces, Evolve, VerifyContactConstraints, CheckForCollisions,      }
 {  SetupCollisionForBody, CollisionImpulse, ApplyCollisions, TestIfAtRest,     }
-{  Rest, Activate, BuildTrees, the time scale ramp and the friction dents.     }
-{  Not ported: binding to a master (SetMaster, masterBody), push velocities    }
-{  (SetPushed), SaveState/RestoreState, DeleteBody/DeleteConstraint,           }
-{  ClipTranslation/ClipRotation, DebugDraw, the timings and the snapshots     }
-{  (Save and Restore of the changing part: T33).                              }
+{  Rest, Activate, BuildTrees, the time scale ramp and the friction dents;     }
+{  what idPush asks of a pushed figure: SaveState, RestoreState, SetPushed,    }
+{  the push velocity of Evaluate (AddPushVelocity), ClipTranslation,           }
+{  ClipRotation, IsGroundEntity and IsGroundClipModel of idPhysics_Base; Save  }
+{  and Restore of the changing part (T33).                                     }
+{  Not ported: binding to a master (SetMaster, masterBody, forcePushable),     }
+{  ApplyContactForces, DeleteBody/DeleteConstraint, DebugDraw, the timings     }
+{  and the snapshots.                                                          }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -36,26 +39,36 @@ interface
 
 uses
   System.Generics.Collections, DelphiDoom.IdLib.Math.Vec2, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3,
-  DelphiDoom.MathCore.Float.Rotation, DelphiDoom.MathCore.Float.VecX, DelphiDoom.MathCore.Float.MatX,
-  DelphiDoom.MathCore.Float.Lcp.Intf, DelphiDoom.Geometry.Bounds, DelphiDoom.Collision.Types,
-  DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.Physics.Impact.Intf, DelphiDoom.D3Game.Clip,
-  DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.AF.Types, DelphiDoom.D3Game.AF.Body,
-  DelphiDoom.D3Game.AF.Constraint, DelphiDoom.D3Game.AF.Constraint.Host.Intf, DelphiDoom.D3Game.AF.Constraint.Contact,
-  DelphiDoom.D3Game.AF.Tree, DelphiDoom.D3Game.SaveGame.Intf;
+  DelphiDoom.MathCore.Float.Rotation, DelphiDoom.MathCore.Float.Vec6, DelphiDoom.MathCore.Float.VecX,
+  DelphiDoom.MathCore.Float.MatX, DelphiDoom.MathCore.Float.Lcp.Intf, DelphiDoom.Geometry.Bounds,
+  DelphiDoom.Collision.Types, DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.Physics.Impact.Intf,
+  DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Push.Intf,
+  DelphiDoom.D3Game.AF.Types, DelphiDoom.D3Game.AF.Body, DelphiDoom.D3Game.AF.Constraint,
+  DelphiDoom.D3Game.AF.Constraint.Host.Intf, DelphiDoom.D3Game.AF.Constraint.Contact, DelphiDoom.D3Game.AF.Tree,
+  DelphiDoom.D3Game.AF.PushSweep.Intf, DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
   ///   idPhysics_AF: the bodies and the constraints of a figure. The first body is the base: the origin and the axis of
   ///   the physics are the ones of body 0. It owns the bodies (with their clip models), the constraints, the trees and
-  ///   the pool of the contact constraints.
+  ///   the pool of the contact constraints. idPush moves it as an <c>ID3PushBody</c>.
   /// </summary>
-  TD3PhysicsAF = class(TInterfacedObject, ID3Physics, ID3ImpactPhysics, ID3AFConstraintHost)
+  TD3PhysicsAF = class(TInterfacedObject, ID3Physics, ID3ImpactPhysics, ID3AFConstraintHost, ID3PushBody)
   strict private
     type
       // AFCollision_t
       TCollision = record
         Trace: TCollisionTrace;
         Body: TD3AFBody;
+      end;
+      // the fields of AFPState_t that SaveState keeps (the current ones are FAtRest, FNoMoveTimeElapsed,
+      // FActivateTime, FLastTimeStep, FPushVelocity)
+      TSavedState = record
+        AtRest: Integer;
+        NoMoveTime: Single;
+        ActivateTime: Single;
+        LastTimeStep: Single;
+        PushVelocity: TIdVec6;
       end;
     var
       FHost: TD3PhysicsHost;
@@ -79,6 +92,7 @@ type
       FCollisions: TList<TCollision>;
       FChangedAF: Boolean;
       FGravity: TIdVec3;
+      FGravityNormal: TIdVec3;
       FClipMask: Integer;
       FLinearFriction: Single;
       FAngularFriction: Single;
@@ -118,6 +132,10 @@ type
       FNoMoveTimeElapsed: Single;
       FActivateTime: Single;
       FLastTimeStep: Single;
+      // the velocity with which the figure is pushed
+      FPushVelocity: TIdVec6;
+      FSaved: TSavedState;
+      FSweep: ID3AFPushSweep;
       FMovedOutside: Boolean;
       FLcp: IIdLcp;
       // the work space of AuxiliaryForces
@@ -158,6 +176,10 @@ type
     function IsOutsideWorld: Boolean;
     procedure LinkBody(const ABody: TD3AFBody; const AState: PD3AFBodyState);
     function DentScale(const ADent, AStart, AEnd, ATime: Single): Single;
+    procedure AddPushVelocity(const AVelocity: TIdVec6);
+    function IsGroundContact(const AEntityNum: Integer; const ACheckId: Boolean; const AId: Integer): Boolean;
+    procedure PushEvaluateContacts;
+    procedure ID3PushBody.EvaluateContacts = PushEvaluateContacts;
   public
     /// <summary>Creates the physics of the figure of an entity</summary>
     /// <param name="AHost">the time and the think flags of the entity</param>
@@ -255,6 +277,45 @@ type
     function GetAbsBounds: TGeoBounds;
     /// <summary>The af_* cvars (the defaults of SysCvar.cpp until set)</summary>
     property Settings: TD3AFSettings read FSettings write FSettings;
+    /// <summary>The clip queries of ClipTranslation and ClipRotation (the clip of the game until set)</summary>
+    property PushSweep: ID3AFPushSweep read FSweep write FSweep;
+    { ID3PushBody }
+    /// <summary>idPhysics_Base::GetClipMask: the default mask of the bodies</summary>
+    function GetClipMask: Integer;
+    /// <summary>idPhysics_Base::IsGroundEntity: a contact of the last evaluation with that entity under the figure</summary>
+    function IsGroundEntity(const AEntityNum: Integer): Boolean;
+    /// <summary>idPhysics_Base::IsGroundClipModel, as IsGroundEntity for one clip model of the entity</summary>
+    function IsGroundClipModel(const AEntityNum, AId: Integer): Boolean;
+    /// <summary>
+    ///   idPhysics_AF::ClipTranslation: every body that is a trace model swept by <c>ATranslation</c> against the clip
+    ///   model of the pusher or, if nil, against everything but the figure; the nearest hit, its end at the base body
+    /// </summary>
+    procedure ClipTranslation(var AResults: TCollisionTrace; const ATranslation: TIdVec3;
+      const AModel: ID3PushClipModel);
+    /// <summary>idPhysics_AF::ClipRotation, as ClipTranslation</summary>
+    procedure ClipRotation(var AResults: TCollisionTrace; const ARotation: TIdRotation;
+      const AModel: ID3PushClipModel);
+    /// <summary>idPhysics_AF::SaveState: the state of the figure and of every body</summary>
+    procedure SaveState;
+    /// <summary>
+    ///   idPhysics_AF::RestoreState: back to the saved state, then the contacts again. The clip models stay where they
+    ///   are, as in the original.
+    /// </summary>
+    procedure RestoreState;
+    /// <summary>False: the physics of a figure is not the one of an actor</summary>
+    function IsActorPhysics: Boolean;
+    /// <summary>idPhysics_AF::SetPushed: the push velocity grows by the move of the base body since SaveState</summary>
+    procedure SetPushed(const ADeltaTime: Integer);
+    /// <summary>idPhysics_AF::GetPushedLinearVelocity</summary>
+    function GetPushedLinearVelocity: TIdVec3;
+    /// <summary>idPhysics_AF::GetPushedAngularVelocity</summary>
+    function GetPushedAngularVelocity: TIdVec3;
+    /// <summary>The time since the last activation (AFPState_t::activateTime)</summary>
+    function GetActivateTime: Single;
+    /// <summary>The time the figure is hardly moving (AFPState_t::noMoveTime)</summary>
+    function GetNoMoveTime: Single;
+    /// <summary>The time step of the last evaluation (AFPState_t::lastTimeStep)</summary>
+    function GetLastTimeStep: Single;
     { ID3Physics }
     /// <summary>The origin of the base body</summary>
     function GetOrigin: TIdVec3;
@@ -345,9 +406,9 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Math.Math, DelphiDoom.MathCore.Float.Types, DelphiDoom.MathCore.Float.Vec6,
-  DelphiDoom.MathCore.Float.Conversions, DelphiDoom.MathCore.Float.Lcp.Factory, DelphiDoom.Geometry.Vec3,
-  DelphiDoom.D3Game.Types, DelphiDoom.D3Game.ClipConvert;
+  System.SysUtils, DelphiDoom.IdLib.Math.Math, DelphiDoom.MathCore.Float.Types, DelphiDoom.MathCore.Float.Conversions,
+  DelphiDoom.MathCore.Float.Lcp.Factory, DelphiDoom.Geometry.Vec3, DelphiDoom.D3Game.Types,
+  DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.AF.PushSweep;
 
 const
   SDuplicateBody = 'idPhysics_AF::AddBody: a body with the name ''%s'' already exists.';
@@ -395,7 +456,11 @@ begin
 
   FAtRest := -1;
   FLastTimeStep := D3_USERCMD_MSEC;
+  FPushVelocity.Zero;
   FGravity.Zero;
+  FGravityNormal.Zero;
+  if Assigned(AClip) then
+    FSweep := TD3AFClipSweep.Create(AClip);
 
   FLinearFriction := 0.005;
   FAngularFriction := 0.005;
@@ -418,11 +483,18 @@ begin
   FSelfCollision := True;
   FComeToRest := True;
   FLinearTime := True;
+  // saved = current of the constructor of the original
+  FSaved.AtRest := FAtRest;
+  FSaved.NoMoveTime := FNoMoveTimeElapsed;
+  FSaved.ActivateTime := FActivateTime;
+  FSaved.LastTimeStep := FLastTimeStep;
+  FSaved.PushVelocity := FPushVelocity;
 end;
 
 destructor TD3PhysicsAF.Destroy;
 begin
   // the contacts and the constraints point to the bodies; the trees and the lists do not own them
+  FSweep := nil;
   FDirection.Free;
   FLagrange.Free;
   FHigh.Free;
@@ -461,7 +533,10 @@ end;
 
 procedure TD3PhysicsAF.SetGravity(const AGravity: TIdVec3);
 begin
+  // idPhysics_Base::SetGravity
   FGravity := AGravity;
+  FGravityNormal := AGravity;
+  FGravityNormal.Normalize;
 end;
 
 procedure TD3PhysicsAF.SetClipMask(const AMask: Integer);
@@ -1879,6 +1954,9 @@ begin
   if (FAtRest >= 0) or (LTimeStep <= 0.0) or (FBodies.Count = 0) then
     Exit(False);
 
+  // move the af velocity into the frame of a pusher
+  AddPushVelocity(-FPushVelocity);
+
   // evaluate contacts
   EvaluateContacts;
 
@@ -1937,6 +2015,10 @@ begin
 
   // add gravitational force
   AddGravity;
+
+  // move the af velocity back into the world frame
+  AddPushVelocity(FPushVelocity);
+  FPushVelocity.Zero;
 
   if IsOutsideWorld then
   begin
@@ -2286,11 +2368,17 @@ var
   LConstraint: TD3AFConstraint;
   LIndex: Integer;
 begin
-  // current: atRest, noMoveTime, activateTime, lastTimeStep (pushVelocity is not ported)
+  // current and saved (the state idPush saved): atRest, noMoveTime, activateTime, lastTimeStep, pushVelocity
   ASave.WriteInt(FAtRest);
   ASave.WriteFloat(FNoMoveTimeElapsed);
   ASave.WriteFloat(FActivateTime);
   ASave.WriteFloat(FLastTimeStep);
+  ASave.WriteVec6(FPushVelocity);
+  ASave.WriteInt(FSaved.AtRest);
+  ASave.WriteFloat(FSaved.NoMoveTime);
+  ASave.WriteFloat(FSaved.ActivateTime);
+  ASave.WriteFloat(FSaved.LastTimeStep);
+  ASave.WriteVec6(FSaved.PushVelocity);
   ASave.WriteInt(FBodies.Count);
   for LBody in FBodies do
     LBody.SaveTo(ASave);
@@ -2365,6 +2453,12 @@ begin
   FNoMoveTimeElapsed := ARestore.ReadFloat;
   FActivateTime := ARestore.ReadFloat;
   FLastTimeStep := ARestore.ReadFloat;
+  FPushVelocity := ARestore.ReadVec6;
+  FSaved.AtRest := ARestore.ReadInt;
+  FSaved.NoMoveTime := ARestore.ReadFloat;
+  FSaved.ActivateTime := ARestore.ReadFloat;
+  FSaved.LastTimeStep := ARestore.ReadFloat;
+  FSaved.PushVelocity := ARestore.ReadVec6;
   if ARestore.ReadInt <> FBodies.Count then
     ARestore.Error(AnsiString(Format(SSaveStructure, [string(LName)])));
   for LBody in FBodies do
@@ -2429,6 +2523,185 @@ begin
       else
         LBody.ClipModel.Unlink;
     end;
+end;
+
+{ the push }
+
+procedure TD3PhysicsAF.AddPushVelocity(const AVelocity: TIdVec6);
+var
+  LBody: TD3AFBody;
+  LZero: TIdVec6;
+begin
+  LZero.Zero;
+  if AVelocity = LZero then
+    Exit;
+  for LBody in FBodies do
+    LBody.Current^.SpatialVelocity := LBody.Current^.SpatialVelocity + AVelocity;
+end;
+
+function TD3PhysicsAF.GetClipMask: Integer;
+begin
+  Result := FClipMask;
+end;
+
+function TD3PhysicsAF.IsGroundContact(const AEntityNum: Integer; const ACheckId: Boolean; const AId: Integer): Boolean;
+var
+  LContact: TContactInfo;
+begin
+  for LContact in FContacts do
+    if (LContact.EntityNum = AEntityNum) and ((not ACheckId) or (LContact.Id = AId)) and
+      (TD3ClipConvert.ToId(LContact.Normal) * -FGravityNormal > 0.0) then
+      Exit(True);
+  Result := False;
+end;
+
+function TD3PhysicsAF.IsGroundEntity(const AEntityNum: Integer): Boolean;
+begin
+  Result := IsGroundContact(AEntityNum, False, 0);
+end;
+
+function TD3PhysicsAF.IsGroundClipModel(const AEntityNum, AId: Integer): Boolean;
+begin
+  Result := IsGroundContact(AEntityNum, True, AId);
+end;
+
+procedure TD3PhysicsAF.ClipTranslation(var AResults: TCollisionTrace; const ATranslation: TIdVec3;
+  const AModel: ID3PushClipModel);
+var
+  LBody: TD3AFBody;
+  LBodyResults: TCollisionTrace;
+begin
+  // only the fraction is set before the bodies, as in the original
+  AResults.Fraction := 1.0;
+  for LBody in FBodies do
+  begin
+    if not LBody.ClipModel.IsTraceModel then
+      Continue;
+    LBodyResults := Default(TCollisionTrace);
+    if Assigned(AModel) then
+      FSweep.TranslationModel(LBodyResults, LBody.WorldOrigin, LBody.WorldOrigin + ATranslation, LBody.ClipModel,
+        LBody.WorldAxis, LBody.ClipMask, AModel)
+    else
+      FSweep.Translation(LBodyResults, LBody.WorldOrigin, LBody.WorldOrigin + ATranslation, LBody.ClipModel,
+        LBody.WorldAxis, LBody.ClipMask, FSelf);
+    if LBodyResults.Fraction < AResults.Fraction then
+      AResults := LBodyResults;
+  end;
+  // the original reads the base body of a figure that always has one
+  if FBodies.Count = 0 then
+    Exit;
+  AResults.EndPos := TD3ClipConvert.ToGeo(FBodies[0].WorldOrigin + AResults.Fraction * ATranslation);
+  AResults.EndAxis := TD3ClipConvert.ToGeo(FBodies[0].WorldAxis);
+end;
+
+procedure TD3PhysicsAF.ClipRotation(var AResults: TCollisionTrace; const ARotation: TIdRotation;
+  const AModel: ID3PushClipModel);
+var
+  LBody: TD3AFBody;
+  LBodyResults: TCollisionTrace;
+  LPartial: TIdRotation;
+begin
+  AResults.Fraction := 1.0;
+  for LBody in FBodies do
+  begin
+    if not LBody.ClipModel.IsTraceModel then
+      Continue;
+    LBodyResults := Default(TCollisionTrace);
+    if Assigned(AModel) then
+      FSweep.RotationModel(LBodyResults, LBody.WorldOrigin, ARotation, LBody.ClipModel, LBody.WorldAxis,
+        LBody.ClipMask, AModel)
+    else
+      FSweep.Rotation(LBodyResults, LBody.WorldOrigin, ARotation, LBody.ClipModel, LBody.WorldAxis, LBody.ClipMask,
+        FSelf);
+    if LBodyResults.Fraction < AResults.Fraction then
+      AResults := LBodyResults;
+  end;
+  if FBodies.Count = 0 then
+    Exit;
+  // the matrix is a cache of the rotation: it needs a variable
+  LPartial := ARotation * AResults.Fraction;
+  AResults.EndPos := TD3ClipConvert.ToGeo(LPartial * FBodies[0].WorldOrigin);
+  AResults.EndAxis := TD3ClipConvert.ToGeo(FBodies[0].WorldAxis * LPartial.ToMat3);
+end;
+
+procedure TD3PhysicsAF.SaveState;
+var
+  LBody: TD3AFBody;
+begin
+  FSaved.AtRest := FAtRest;
+  FSaved.NoMoveTime := FNoMoveTimeElapsed;
+  FSaved.ActivateTime := FActivateTime;
+  FSaved.LastTimeStep := FLastTimeStep;
+  FSaved.PushVelocity := FPushVelocity;
+  for LBody in FBodies do
+    LBody.Saved := LBody.Current^;
+end;
+
+procedure TD3PhysicsAF.RestoreState;
+var
+  LBody: TD3AFBody;
+begin
+  FAtRest := FSaved.AtRest;
+  FNoMoveTimeElapsed := FSaved.NoMoveTime;
+  FActivateTime := FSaved.ActivateTime;
+  FLastTimeStep := FSaved.LastTimeStep;
+  FPushVelocity := FSaved.PushVelocity;
+  for LBody in FBodies do
+    LBody.Current^ := LBody.Saved;
+  // the clip models are not linked again: they stay where the push put them, as in the original
+  EvaluateContacts;
+end;
+
+procedure TD3PhysicsAF.PushEvaluateContacts;
+begin
+  EvaluateContacts;
+end;
+
+function TD3PhysicsAF.IsActorPhysics: Boolean;
+begin
+  Result := False;
+end;
+
+procedure TD3PhysicsAF.SetPushed(const ADeltaTime: Integer);
+var
+  LBody: TD3AFBody;
+  LRotation: TIdRotation;
+begin
+  if FBodies.Count = 0 then
+    Exit;
+  LBody := FBodies[0];
+  LRotation := TIdRotationConversions.MatToRotation(LBody.Saved.WorldAxis.Transpose * LBody.Current^.WorldAxis);
+
+  // velocity with which the af is pushed
+  FPushVelocity.SetSubVec3(0, FPushVelocity.GetSubVec3(0) +
+    (LBody.Current^.WorldOrigin - LBody.Saved.WorldOrigin) / (ADeltaTime * D3_MS2SEC));
+  FPushVelocity.SetSubVec3(1, FPushVelocity.GetSubVec3(1) +
+    LRotation.Vector * -(LRotation.Angle * ID_DEG2RAD) / (ADeltaTime * D3_MS2SEC));
+end;
+
+function TD3PhysicsAF.GetPushedLinearVelocity: TIdVec3;
+begin
+  Result := FPushVelocity.GetSubVec3(0);
+end;
+
+function TD3PhysicsAF.GetPushedAngularVelocity: TIdVec3;
+begin
+  Result := FPushVelocity.GetSubVec3(1);
+end;
+
+function TD3PhysicsAF.GetActivateTime: Single;
+begin
+  Result := FActivateTime;
+end;
+
+function TD3PhysicsAF.GetNoMoveTime: Single;
+begin
+  Result := FNoMoveTimeElapsed;
+end;
+
+function TD3PhysicsAF.GetLastTimeStep: Single;
+begin
+  Result := FLastTimeStep;
 end;
 
 end.

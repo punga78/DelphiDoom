@@ -368,6 +368,8 @@ begin
   LSave.WriteInt(LState.SpawnCount);
   // T33: gameLocal.camera (savegame.WriteObject( camera ))
   LSave.WriteObject(LState.Camera);
+  // savegame.WriteInt( nextGibTime )
+  LSave.WriteInt(LState.NextGibTime);
   // the scripts: program, threads and the events (idEvent::Save), then the spawn count of their table
   LSave.WriteBool(Assigned(FMachine));
   if Assigned(FMachine) then
@@ -467,6 +469,7 @@ begin
   LState.VacuumAreaNum := LRestore.ReadInt;
   LState.SpawnCount := LRestore.ReadInt;
   LState.Camera := LRestore.ReadObject;
+  LState.NextGibTime := LRestore.ReadInt;
   CheckSaveState(LRestore, LState, LMaxSpawnId);
   FGame.RestoreSaveState(LState);
   if LRestore.ReadBool then

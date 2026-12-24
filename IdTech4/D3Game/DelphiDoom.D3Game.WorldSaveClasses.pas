@@ -44,8 +44,8 @@ uses
   DelphiDoom.D3Game.Trigger.Count, DelphiDoom.D3Game.Item, DelphiDoom.D3Game.Objective,
   DelphiDoom.D3Game.ObjectiveComplete, DelphiDoom.D3Game.Camera.View, DelphiDoom.D3Game.Camera.Anim,
   DelphiDoom.D3Game.EntityFx, DelphiDoom.D3Game.AnimatedEntity, DelphiDoom.D3Game.AFAttachment,
-  DelphiDoom.D3Game.AFEntity.Base, DelphiDoom.D3Game.Animated, DelphiDoom.D3Game.Item.Moveable,
-  DelphiDoom.D3Game.Moveable, DelphiDoom.D3Game.Actor, DelphiDoom.D3Game.AI;
+  DelphiDoom.D3Game.AFEntity.Base, DelphiDoom.D3Game.AFEntity.Gibbable, DelphiDoom.D3Game.Animated,
+  DelphiDoom.D3Game.Item.Moveable, DelphiDoom.D3Game.Moveable, DelphiDoom.D3Game.Actor, DelphiDoom.D3Game.AI;
 
 class procedure TD3WorldSaveClasses.RegisterClasses(const ATable: TD3SaveClassTable);
 
@@ -121,7 +121,7 @@ begin
   RegisterIfDeclared('idAFAttachment', TD3AFAttachment.SaveClass, TD3AFAttachment.RestoreClass);
   // the articulated figures: idAF and idPhysics_AF in idAFEntity_Base
   RegisterIfDeclared('idAFEntity_Base', TD3AFEntityBase.SaveClass, TD3AFEntityBase.RestoreClass);
-  RegisterIfDeclared('idAFEntity_Gibbable', nil, nil);
+  RegisterIfDeclared('idAFEntity_Gibbable', TD3AFEntityGibbable.SaveClass, TD3AFEntityGibbable.RestoreClass);
   RegisterIfDeclared('idAFEntity_Generic', nil, nil);
   RegisterIfDeclared('idAnimated', TD3Animated.SaveClass, TD3Animated.RestoreClass);
   // the rigid bodies (idPhysics_RigidBody), last but the AI

@@ -63,7 +63,8 @@ type
     FIsLoaded: Boolean;
     FIsActive: Boolean;
     function IsDrivenByPhysics: Boolean;
-    procedure PlaceBody(const AMod: TD3AFJointMod; const ATime: Integer);
+    procedure PlaceBody(const AMod: TD3AFJointMod; const AAnimator: TAnimator; const AEntity: TD3Entity;
+      const ATime: Integer);
     procedure Warn(const AText: AnsiString);
     procedure FailEntity(const AFormat: string; const AArguments: array of const);
     function OriginText: string;
@@ -105,6 +106,11 @@ type
     ///   figure already drives the entity or the pose of that time is already set.
     /// </summary>
     procedure SetupPose(const ATime: Integer);
+    /// <summary>
+    ///   idAF::SetupPose( ent, time ): as <c>SetupPose</c> with the animator of another entity and the place where
+    ///   that entity is drawn (idAFEntity_Base::DropAFs); nothing without an entity or an animator
+    /// </summary>
+    procedure SetupPoseFrom(const AEntity: TD3Entity; const AAnimator: TAnimator; const ATime: Integer);
     /// <summary>
     ///   idAF::ChangePose: as <c>SetupPose</c>, and each body gets the velocity from the pose set before to this one
     /// </summary>
@@ -639,7 +645,8 @@ begin
   Result := FSelf.GetPhysics = FPhysicsReference;
 end;
 
-procedure TD3AF.PlaceBody(const AMod: TD3AFJointMod; const ATime: Integer);
+procedure TD3AF.PlaceBody(const AMod: TD3AFJointMod; const AAnimator: TAnimator; const AEntity: TD3Entity;
+  const ATime: Integer);
 var
   LBody: TD3AFBody;
   LOrigin: TIdVec3;
@@ -649,9 +656,9 @@ begin
   LBody := FPhysics.GetBody(AMod.BodyId);
   LOrigin.Zero;
   LAxis := TIdMat3.Identity;
-  FAnimator.GetJointTransform(AMod.JointHandle, ATime, LOrigin, LAxis);
-  LRenderAxis := FSelf.RenderAxis;
-  LBody.WorldOrigin := FSelf.RenderOrigin + (LOrigin + AMod.JointBodyOrigin * LAxis) * LRenderAxis;
+  AAnimator.GetJointTransform(AMod.JointHandle, ATime, LOrigin, LAxis);
+  LRenderAxis := AEntity.RenderAxis;
+  LBody.WorldOrigin := AEntity.RenderOrigin + (LOrigin + AMod.JointBodyOrigin * LAxis) * LRenderAxis;
   LBody.WorldAxis := AMod.JointBodyAxis * LAxis * LRenderAxis;
 end;
 
@@ -669,7 +676,26 @@ begin
     Exit;
   FPoseTime := ATime;
   for LMod in FJointMods do
-    PlaceBody(LMod, ATime);
+    PlaceBody(LMod, FAnimator, FSelf, ATime);
+  if FIsActive then
+    FPhysics.UpdateClipModels;
+end;
+
+procedure TD3AF.SetupPoseFrom(const AEntity: TD3Entity; const AAnimator: TAnimator; const ATime: Integer);
+var
+  LMod: TD3AFJointMod;
+begin
+  if (not IsLoaded) or (not Assigned(AEntity)) or (not Assigned(AAnimator)) then
+    Exit;
+  // if the animation is driven by the physics
+  if IsDrivenByPhysics then
+    Exit;
+  // if the pose was already updated this frame
+  if FPoseTime = ATime then
+    Exit;
+  FPoseTime := ATime;
+  for LMod in FJointMods do
+    PlaceBody(LMod, AAnimator, AEntity, ATime);
   if FIsActive then
     FPhysics.UpdateClipModels;
 end;
@@ -694,7 +720,7 @@ begin
   begin
     LBody := FPhysics.GetBody(LMod.BodyId);
     LLastOrigin := LBody.WorldOrigin;
-    PlaceBody(LMod, ATime);
+    PlaceBody(LMod, FAnimator, FSelf, ATime);
     LBody.LinearVelocity := (LBody.WorldOrigin - LLastOrigin) * LInvDelta;
   end;
   FPhysics.UpdateClipModels;
