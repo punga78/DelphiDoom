@@ -172,6 +172,10 @@ begin
   Assert.AreEqual(Single(0), FHost.LastDamageDir.X);
   Assert.AreEqual(Single(1), FHost.LastDamageDir.Y);
   Assert.AreEqual(-3, FHost.LastDamageLocation, 'the id of the contact, as it is');
+  Assert.AreEqual(1, FMelee.Swings);
+  Assert.AreEqual(1, FMelee.Hits);
+  Assert.AreEqual(1, FMelee.Damages);
+  Assert.AreEqual(0, FMelee.Strikes, 'no impact_damage_effect: no strike');
 end;
 
 procedure TTestD3GameWeaponMelee.ChiSanguinaDovrebbeAvereSndHitEdEffetto;
@@ -193,6 +197,8 @@ begin
     FHost.Log.CommaText.Replace('"', ''));
   Assert.AreEqual(HIT_TIME + 200, FMelee.NextStrikeFx);
   Assert.AreEqual(HIT_TIME, FMelee.StrikeSmokeStartTime);
+  Assert.AreEqual(1, FMelee.Strikes);
+  Assert.AreEqual(0, FMelee.Damages);
   Assert.AreEqual(Single(24), FMelee.StrikePos.X);
   // strikeAxis = -tr.endAxis
   Assert.AreEqual(Single(-1), FMelee.StrikeAxis.Rows[0].X);
@@ -246,6 +252,8 @@ begin
     Assert.AreEqual(FMelee.StrikeSmokeStartTime, LCopy.StrikeSmokeStartTime);
     Assert.AreEqual(FMelee.StrikePos.X, LCopy.StrikePos.X);
     Assert.AreEqual(FMelee.StrikeAxis.Rows[0].X, LCopy.StrikeAxis.Rows[0].X);
+    Assert.AreEqual(1, LCopy.Swings, 'the counts of the port');
+    Assert.AreEqual(1, LCopy.Strikes);
     // within the 200 ms of the save the copy too gives no decal
     FHost.Log.Clear;
     FHost.Time := HIT_TIME + 100;

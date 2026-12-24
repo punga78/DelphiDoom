@@ -43,6 +43,10 @@ type
     FStrikePos: TIdVec3;
     FStrikeAxis: TIdMat3;
     FNextStrikeFx: Integer;
+    FSwings: Integer;
+    FHits: Integer;
+    FDamages: Integer;
+    FStrikes: Integer;
     procedure StrikeSurface(const AHit: TD3MeleeHit; const AWeaponDef: TIdDict; var AHitSound: AnsiString);
   public
     /// <summary>EArgumentNilException when the host is nil</summary>
@@ -77,9 +81,17 @@ type
     property StrikeAxis: TIdMat3 read FStrikeAxis;
     /// <summary>nextStrikeFx: no decal and no sound of a surface before it</summary>
     property NextStrikeFx: Integer read FNextStrikeFx;
+    /// <summary>The calls of Melee (a count for the summaries)</summary>
+    property Swings: Integer read FSwings;
+    /// <summary>The melees that hit an entity (a count for the summaries)</summary>
+    property Hits: Integer read FHits;
+    /// <summary>The melees that hit an entity that takes damage (a count for the summaries)</summary>
+    property Damages: Integer read FDamages;
+    /// <summary>The strikes on a surface that does not bleed (a count for the summaries)</summary>
+    property Strikes: Integer read FStrikes;
     /// <summary>
     ///   The part of idWeapon::Save: meleeDistance, meleeDefName, strikeSmokeStartTime, strikePos, strikeAxis,
-    ///   nextStrikeFx
+    ///   nextStrikeFx, then the four counts of the port
     /// </summary>
     procedure SaveTo(const ASave: ID3SaveGame);
     /// <summary>
@@ -175,6 +187,7 @@ begin
   else
     AHitSound := '';
 
+  Inc(FStrikes);
   FStrikeSmokeStartTime := FHost.GetTime;
   FStrikePos := TD3ClipConvert.ToId(AHit.Trace.C.Point);
   FStrikeAxis := -TD3ClipConvert.ToId(AHit.Trace.EndAxis);
@@ -191,6 +204,7 @@ begin
   if not Assigned(FMeleeDef) then
     FHost.Error(AnsiString(Format(SNoMeleeDef, [string(AWeaponDef.GetString('classname'))])));
 
+  Inc(FSwings);
   LEnd := AViewOrigin + AViewAxis.Rows[0] * FMeleeDistance;
   LHit := FHost.TracePoint(AViewOrigin, LEnd);
   if LHit.Trace.Fraction >= 1.0 then
@@ -201,6 +215,7 @@ begin
 
   if Assigned(LHit.Entity) then
   begin
+    Inc(FHits);
     LPush := FMeleeDef.GetFloat('push');
     LImpulse := TD3ClipConvert.ToId(LHit.Trace.C.Normal) * (-LPush);
 
@@ -219,6 +234,7 @@ begin
       LGlobalKickDir := AMuzzleAxis * LKickDir;
       // the id of the contact as the location, as the original (not CLIPMODEL_ID_TO_JOINT_HANDLE)
       FHost.Damage(LHit.Entity, LGlobalKickDir, FMeleeDefName, LHit.Trace.C.Id);
+      Inc(FDamages);
       Result := 1;
     end;
 
@@ -249,6 +265,10 @@ begin
   ASave.WriteVec3(FStrikePos);
   ASave.WriteMat3(FStrikeAxis);
   ASave.WriteInt(FNextStrikeFx);
+  ASave.WriteInt(FSwings);
+  ASave.WriteInt(FHits);
+  ASave.WriteInt(FDamages);
+  ASave.WriteInt(FStrikes);
 end;
 
 procedure TD3WeaponMelee.RestoreFrom(const ARestore: ID3RestoreGame);
@@ -263,6 +283,10 @@ begin
   FStrikePos := ARestore.ReadVec3;
   FStrikeAxis := ARestore.ReadMat3;
   FNextStrikeFx := ARestore.ReadInt;
+  FSwings := ARestore.ReadInt;
+  FHits := ARestore.ReadInt;
+  FDamages := ARestore.ReadInt;
+  FStrikes := ARestore.ReadInt;
 end;
 
 end.

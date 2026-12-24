@@ -320,6 +320,9 @@ begin
     LSaved := Load;
     Activate(LSaved, 'slow1');
     Frames(LSaved, 30);
+    // fl.notarget and the skin of idEntity go into the save too
+    LSaved.Game.GetLocalPlayer.NoTarget := True;
+    Entity(LSaved, 'static1').SetSkin('skins/second');
     LSaver := LSaved.CreateSaveGame;
     try
       LSaver.Save(LStream);
@@ -338,6 +341,8 @@ begin
     end;
     LFullPlayer := LFull.Game.GetLocalPlayer as TD3Player;
     LRestoredPlayer := LRestored.Game.GetLocalPlayer as TD3Player;
+    Assert.IsTrue(LRestoredPlayer.NoTarget, 'fl.notarget');
+    Assert.AreEqual(AnsiString('skins/second'), Entity(LRestored, 'static1').CustomSkin, 'the skin of SetSkin');
     Assert.AreEqual(LFullPlayer.View.Fading.FadeTime, LRestoredPlayer.View.Fading.FadeTime, 'fadeTime');
     Assert.IsTrue(LFullPlayer.View.Fading.FadeColor = LRestoredPlayer.View.Fading.FadeColor, 'fadeColor');
     // 30 + 100 frames of 16 ms: past the 2 s of the fade
