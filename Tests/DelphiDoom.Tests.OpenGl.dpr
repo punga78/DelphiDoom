@@ -88,6 +88,8 @@ uses
   DelphiDoom.Tests.OpenGl.HookInstaller in 'Source\DelphiDoom.Tests.OpenGl.HookInstaller.pas',
   DelphiDoom.Tests.OpenGl.Session in 'Source\DelphiDoom.Tests.OpenGl.Session.pas',
   DelphiDoom.Tests.OpenGl.Thunks in 'Source\DelphiDoom.Tests.OpenGl.Thunks.pas',
+  DelphiDoom.Tests.OpenGl.FakeLineRecorder in 'Source\DelphiDoom.Tests.OpenGl.FakeLineRecorder.pas',
+  DelphiDoom.Tests.OpenGl.ThunkCalls in 'Source\DelphiDoom.Tests.OpenGl.ThunkCalls.pas',
   doomdef in 'Shim\OpenGl\doomdef.pas',
   gl_defs in 'Shim\OpenGl\gl_defs.pas',
   gl_main in 'Shim\OpenGl\gl_main.pas',
