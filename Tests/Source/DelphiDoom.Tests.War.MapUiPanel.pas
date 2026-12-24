@@ -518,6 +518,8 @@ begin
   FPanel.Update(FResult, WAR_COMMAND_BUILD_ADVANCED);
   // the C lists the barracks there, and the orcs could never build a blacksmith
   Assert.AreEqual(WAR_CMD_BUILD_BLACKSMITH_ORCS, FResult.Slots[0].Command);
+  // the command maps to the blacksmith of the orcs (its price)
+  Assert.AreEqual(FWorld.Context.Database.GetBuildingStats(WAR_UNIT_BLACKSMITH_ORCS).GoldCost, FResult.Slots[0].Gold);
   Assert.AreEqual(WAR_CMD_BUILD_TEMPLE, FResult.Slots[1].Command);
   Assert.AreEqual(WAR_CMD_BUILD_KENNEL, FResult.Slots[2].Command);
 end;

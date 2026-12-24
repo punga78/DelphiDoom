@@ -196,9 +196,10 @@ type
     ///   (1) a unit that moves with its center on a static tile (a building, a tree, a unit that stands), where the
     ///   flow field has no direction, goes to the neighbor tile with the cheapest way to the goal instead of straight
     ///   to its waypoint (the original keeps every unit out of the tiles of the buildings; the remake has no collision
-    ///   with them, and the avoidance stopped such a unit for minutes); (2) every follow, not only the one of the
-    ///   repair, ends after a blocked move if the unit is in range in tiles (TWarFollowState: the avoidance kept
-    ///   workers a pixel farther than the distance of the follow, beside the hall or the mine, for minutes)
+    ///   with them, and the avoidance stopped such a unit for minutes); (2) the follow of a delivery and of the
+    ///   gathering of gold, as the one of the repair, ends after a blocked move if the unit is in range in tiles
+    ///   (TWarFollowState.EnoughInRange: the avoidance kept workers a pixel farther than the distance of the follow,
+    ///   beside the hall or the mine, for minutes); the follows of an attack or an order stay the C's
     /// </summary>
     property PortMovement: Boolean read FPortMovement write FPortMovement;
     /// <summary>The clock: the game writes the time and the length of each tic here</summary>
