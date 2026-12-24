@@ -85,7 +85,7 @@ type
     property Common: TD3CommonHost read FCommon;
     /// <summary>The game (nil before <c>Init</c> and after <c>Shutdown</c>)</summary>
     property Game: TD3GameComposition read GetGame;
-    /// <summary>The sound system on the null device</summary>
+    /// <summary>The sound system, its cache and its devices</summary>
     property Sound: TD3EngineSound read FSound;
     /// <summary>The file system of the game (pk4 and folders), for the guis of the summary</summary>
     property Files: IIdLibFileSystem read FFiles;
@@ -141,8 +141,10 @@ begin
   LDeclarations := TD3DeclSubsystem.Create(LFiles, FLog);
   LDeclarationsRef := LDeclarations;
   FDeclarations := LDeclarations;
-  FSound := TD3EngineSound.Create(LFiles, LDeclarations, FLog);
+  FSound := TD3EngineSound.Create(LFiles, LDeclarations, FLog, AEnvironment.Sound, AEnvironment.SoundDevice);
   FSoundRef := FSound as IInterface;
+  // the sound shaders load their samples into the cache of the sound when they are read
+  LDeclarations.UseSampleCatalog(FSound.SampleCatalog, FSound.FileProbe);
   FSteps := TD3EngineSteps.Create(LCVars, FConsole.CVars, FConsole.Commands, LFilesRef, LDeclarations, FLinks,
     FLog, AnsiString(AEnvironment.BasePath), AnsiString(AEnvironment.SavePath), FSound);
   FStepsRef := FSteps;

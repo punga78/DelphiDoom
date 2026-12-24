@@ -512,6 +512,36 @@ Valore alto per chi ha una scheda grafica vera: i test e le catture sono fatti c
 - **Annotare**: `Can't bind`, `Server connection timed out`, client che non esce da "Awaiting challenge", pacchetti scartati, comportamento al cambio di mappa (`map_restart`, `map`) con il client collegato, una mappa che B non ha.
 - [ ] **Segni e ombre sul mondo** (`RE_MarkFragments`, 2026-12-20; **mai visti**: nei test solo il conteggio dei frammenti e la parita' col C senza disegno): `bin\Win32\Release\Tools\Quake3Server.exe -fs_basepath <OA> -cgame -glwindow +map oa_dm1 +addbot Sarge 1`, senza `-frames`. **Atteso**: sotto i piedi del bot (e sotto i propri, guardando in basso) una macchia scura rotonda che segue il giocatore sul pavimento e sulle scale (`cg_shadows 1`); sparando con la mitragliatrice o lo shotgun a un muro restano i fori, un razzo lascia una bruciatura, il sangue di un colpo lascia macchie che svaniscono; sulle superfici curve (le patch: `+map oa_ctf2`, che ne ha) i segni seguono la curva; sui liquidi, il cielo e le superfici `nomarks` nessun segno. `/set cg_shadows 0` toglie le ombre, `/set cg_marks 0` i segni. **Annotare**: segni che galleggiano staccati dal muro o vi entrano (sfarfallio), segni su superfici che non dovrebbero averli, macchie squadrate o tagliate male agli spigoli, rallentamenti con tanti segni.
 
+## N. Doom3 -headless con il suono (issue #255) — **mai ascoltato**
+
+**Build**: `Tools\build.bat doom3 Release both`. Servono i dati di Doom 3 (`<D3>\base\pak00*.pk4`; nelle prove della
+macchina di sviluppo `Reference\_dati\doom3`). Senza finestra: il programma e' a console e con `-sound` va al passo della
+scheda audio (la coda e' di 4 blocchi da 4096 campioni, circa 370 ms), quindi 600 fotogrammi durano circa 10 s.
+
+### N1. mars_city1 sulle casse
+- [ ] **Comando**: `bin\Win32\Release\Tools\Doom3.exe -headless -sound -frames 1800 +set fs_basepath "<D3>" +map game/mars_city1`
+  (poi lo stesso con `bin\Win64\Release\Tools\Doom3.exe`).
+- **Osservare**: dopo il caricamento (silenzio) si sentono per circa 30 s i suoni che le entita' della mappa accendono
+  all'inizio (nel riepilogo senza casse: 104 emettitori su 115 suonano e fino a 6 canali per blocco; non si sa quali
+  siano a orecchio: annotarli). Il giocatore e' fermo: un suono alla sua sinistra deve stare piu' a sinistra, uno
+  lontano piu' piano. **Riuscita**: suono continuo,
+  senza crepitii, scatti o buchi regolari; in fondo al riepilogo `sound device: open, N blocks queued, 0 dropped,
+  U underruns` con `U` uguale a 0 o 1 (un buco e' il silenzio tra due blocchi: quello atteso e' il caricamento della
+  mappa, se il primo blocco si mescola prima; il silenzio dopo l'ultimo blocco non conta). **Fallimento**: `U` maggiore
+  di 1 (scatti), silenzio con `open`, rumore bianco, suoni accelerati o rallentati (rate sbagliato), un canale solo,
+  `dropped` maggiore di zero.
+- **Senza scheda audio** il programma scrive `WARNING: the sound card could not be opened: the run goes on without it` e
+  va avanti (riga `sound device: not open`).
+- **Log**: l'uscita del programma (riepilogo in fondo: `sound samples`, `sound mix`, `sound device`).
+
+### N2. Registrazione del mixaggio e confronto senza casse
+- [ ] **Comando**: `bin\Win32\Release\Tools\Doom3.exe -headless -frames 600 -soundrecord c:\temp\mars32.wav +set
+  fs_basepath "<D3>" +map game/mars_city1` e lo stesso con `bin\Win64\...` in `mars64.wav`.
+- **Osservare**: ascoltare i due WAV (44100 Hz, 16 bit, stereo, circa 9,7 s) con un lettore qualsiasi: sono quello che
+  `-sound` manda alla scheda. **Riuscita**: i due file sono uguali byte per byte (`fc /b`) e la riga `sound mix: 104
+  blocks, 851968 values, digest 8fbcb88423a9539a` e' la stessa nelle due uscite (provato il 2026-12-23: uguali).
+  **Annotare**: cio' che si sente di strano (volumi, posizione dei suoni), con il tempo nel file.
+
 ## Conteggio
 
-Le prove con casella `[ ]` sono numerate per sezione (A1-A7, B1-B6, C1-C5, D1-D7, E1-E5, F1-F7, G1-G9, H1, I1-I2, K1, L1-L3, M1) piu' le sotto-caselle di D6, G9, H1, F7. Le voci **da verificare** sono quelle in cui il comando o l'opzione non si e' potuto controllare sul codice: vanno prima verificate e poi eseguite.
+Le prove con casella `[ ]` sono numerate per sezione (A1-A7, B1-B6, C1-C5, D1-D7, E1-E5, F1-F7, G1-G9, H1, I1-I2, K1, L1-L3, M1, N1-N2) piu' le sotto-caselle di D6, G9, H1, F7. Le voci **da verificare** sono quelle in cui il comando o l'opzione non si e' potuto controllare sul codice: vanno prima verificate e poi eseguite.

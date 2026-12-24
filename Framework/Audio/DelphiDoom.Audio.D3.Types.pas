@@ -3,22 +3,25 @@
 {  DelphiDoom: audio library - 3D sound of Doom 3, shared types                }
 {                                                                              }
 {  Port of the data of sound\sound.h, snd_local.h, snd_system.cpp (the cvars   }
-{  and their defaults) and renderer\RenderWorld.h (exitPortal_t). Based on     }
-{  the Doom 3 GPL Source Code (id Software). This unit is derived from it and  }
-{  is therefore available under the GNU General Public License, version 3 or   }
-{  (at your option) any later version, with the additional terms of the Doom   }
-{  3 Source Code License (Reference\doom3\COPYING.txt: preservation of legal   }
-{  notices and trademarks, no use of the licensors' names for publicity,       }
-{  warranty disclaimer). The repository as a whole is GPL v2 or later.         }
-{  Copyright (C) 1999-2011 id Software LLC.                                    }
+{  and their defaults), renderer\RenderWorld.h (exitPortal_t) and what         }
+{  AddChannelContribution reads and writes of a channel (snd_world.cpp).       }
+{  Based on the Doom 3 GPL Source Code (id Software). This unit is derived     }
+{  from it and is therefore available under the GNU General Public License,    }
+{  version 3 or (at your option) any later version, with the additional terms  }
+{  of the Doom 3 Source Code License (Reference\doom3\COPYING.txt:             }
+{  preservation of legal notices and trademarks, no use of the licensors'      }
+{  names for publicity, warranty disclaimer). The repository as a whole is     }
+{  GPL v2 or later. Copyright (C) 1999-2011 id Software LLC.                   }
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Audio.D3.Types;
 
+{$I DelphiDoom.Audio.inc}
+
 interface
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Math.Vec3;
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3;
 
 const
   /// <summary>DOOM_TO_METERS: sound.h</summary>
@@ -112,6 +115,71 @@ type
     LastValidPortalArea: Integer;
     /// <summary>An emitter at AOrigin (Doom units) with AMaxDistance (meters); every other field is zero and the last valid portal area is -1</summary>
     class function Init(const AOrigin: TIdVec3; AMaxDistance: Single): TD3EmitterSpace; static;
+  end;
+
+  /// <summary>Per speaker volumes: left, right, center, sub, rear left, rear right (the first two for stereo)</summary>
+  TD3Ears = array[0..5] of Single;
+
+  /// <summary>What <c>AddChannelContribution</c> reads about one playing channel, its sample, its emitter and the listener</summary>
+  TD3ChannelInput = record
+    /// <summary>parms.soundShaderFlags</summary>
+    SoundShaderFlags: Integer;
+    /// <summary>parms.volume, in dB</summary>
+    VolumeDb: Single;
+    /// <summary>parms.minDistance, in meters</summary>
+    MinDistance: Single;
+    /// <summary>parms.maxDistance, in meters</summary>
+    MaxDistance: Single;
+    /// <summary>shader->speakerMask: 0 means every speaker</summary>
+    SpeakerMask: Integer;
+    /// <summary>shader->leadinVolume, in dB (0 = none)</summary>
+    LeadinVolumeDb: Single;
+    /// <summary>leadinSample->objectInfo.nChannels: 1 or 2</summary>
+    SampleChannels: Integer;
+    /// <summary>leadinSample->defaultSound</summary>
+    SampleIsDefault: Boolean;
+    /// <summary>leadinSample->LengthIn44kHzSamples()</summary>
+    SampleLength44kHz: Integer;
+    /// <summary>the time of the first sample of the block being mixed</summary>
+    Current44kHz: Integer;
+    /// <summary>chan->trigger44kHzTime</summary>
+    Trigger44kHzTime: Integer;
+    /// <summary>chan->channelFade.FadeDbAt44kHz(current44kHz)</summary>
+    ChannelFadeDb: Single;
+    /// <summary>soundClassFade[parms->soundClass].FadeDbAt44kHz(current44kHz)</summary>
+    ClassFadeDb: Single;
+    SlowmoActive: Boolean;
+    SlowmoSpeed: Single;
+    /// <summary>chan->disallowSlow</summary>
+    DisallowSlow: Boolean;
+    /// <summary>sound->origin, in Doom units</summary>
+    EmitterOrigin: TIdVec3;
+    /// <summary>sound->spatializedOrigin, in Doom units</summary>
+    SpatializedOrigin: TIdVec3;
+    RealDistance: Single;
+    Distance: Single;
+    /// <summary>sound->listenerId</summary>
+    EmitterListenerId: Integer;
+    /// <summary>listenerPrivateId</summary>
+    ListenerPrivateId: Integer;
+    /// <summary>listenerPos, in meters</summary>
+    ListenerPosition: TIdVec3;
+    ListenerAxis: TIdMat3;
+    /// <summary>2 or 6</summary>
+    NumSpeakers: Integer;
+  end;
+
+  /// <summary>What the mixing keeps from one block to the next on a channel: <c>lastVolume</c> and <c>lastV</c></summary>
+  TD3ChannelState = record
+    LastVolume: Single;
+    LastV: TD3Ears;
+  end;
+
+  /// <summary>The result: whether the channel adds anything, and the volumes to ramp to</summary>
+  TD3ChannelGain = record
+    Audible: Boolean;
+    Volume: Single;
+    Ears: TD3Ears;
   end;
 
 implementation
