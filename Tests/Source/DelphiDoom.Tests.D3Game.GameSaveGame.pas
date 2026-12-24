@@ -40,6 +40,8 @@ type
     procedure DovrebbeRifiutareUnSalvataggioDiUnAltraMappa;
     [Test]
     procedure DovrebbeElencareLeClassiDelGiocoCheNonSiPossonoSalvare;
+    [Test]
+    procedure ConIlGiocatoreDovrebbeDireCheIlGiocatoreNonSiPuoSalvare;
   end;
 
 implementation
@@ -47,7 +49,7 @@ implementation
 uses
   DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.ClassBase,
   DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.SaveClassTable, DelphiDoom.D3Game.WorldSaveClasses,
-  DelphiDoom.D3Game.GameSaveGame;
+  DelphiDoom.D3Game.GameSaveGame, DelphiDoom.D3Host.Session.Intf, DelphiDoom.D3Game.PlayerMapLoader;
 
 const
   SMapName = 'savetest';
@@ -320,6 +322,39 @@ begin
     LClasses := nil;
     LRig.Free;
     LUnsaved.Free;
+  end;
+end;
+
+procedure TTestD3GameGameSaveGame.ConIlGiocatoreDovrebbeDireCheIlGiocatoreNonSiPuoSalvare;
+var
+  LRig: TD3MapRig;
+  LLoader: ID3MapLoader;
+  LSaver: TD3GameSaveGame;
+  LUnsaved: string;
+  LName: AnsiString;
+begin
+  LRig := TD3MapRig.Create;
+  try
+    // the movers with the point where the player starts: the player and what it brings with it
+    LRig.Scripts.Files.SetFile('maps/player.map', SMap + '{'#10'"classname" "info_player_start"'#10 +
+      '"origin" "100 0 20"'#10'}'#10);
+    LRig.Scripts.Files.SetFile('maps/player.script', 'void main() { }'#10);
+    LLoader := TD3PlayerMapLoader.Create(LRig.Runner, LRig.Game);
+    LLoader.LoadMap('maps/player');
+    LRig.Frames(3);
+    LSaver := TD3GameSaveGame.Create(LRig.Game, CreateClasses(LRig), LRig.Scripts.Machine);
+    try
+      LUnsaved := '';
+      for LName in LSaver.UnsavedClasses do
+        LUnsaved := LUnsaved + ' ' + string(LName);
+    finally
+      LSaver.Free;
+    end;
+    Assert.AreEqual(' idPlayer idPlainStart', LUnsaved);
+    LLoader.UnloadMap;
+    LLoader := nil;
+  finally
+    LRig.Free;
   end;
 end;
 
