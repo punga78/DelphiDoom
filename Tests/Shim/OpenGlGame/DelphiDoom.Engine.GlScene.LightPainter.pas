@@ -17,6 +17,7 @@ type
   /// <summary>Only the call the frame makes at its start: a line of EventLog</summary>
   TEngineGlSceneLightPainter = class(TObject)
   public
+    /// <summary>Writes in EventLog that the frame started the light painter, with the bit pattern of the yaw.</summary>
     procedure BeginFrame(const AInverseYaw: float);
   end;
 

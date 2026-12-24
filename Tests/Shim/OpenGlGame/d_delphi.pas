@@ -30,8 +30,11 @@ type
     FItems: array of twointeger_t;
     function Get(Index: Integer): twointeger_t;
   public
+    /// <summary>Appends the pair of values and returns its index.</summary>
     function Add(const value1, value2: integer): integer;
+    /// <summary>Number of pairs in the list.</summary>
     function Count: integer;
+    /// <summary>The pair at the given index.</summary>
     property Numbers[Index: Integer]: twointeger_t read Get; default;
   end;
 

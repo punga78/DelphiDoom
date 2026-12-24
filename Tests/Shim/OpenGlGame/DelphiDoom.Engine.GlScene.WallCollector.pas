@@ -17,6 +17,9 @@ type
   /// <summary>Only the call the frame makes at its start: a line of EventLog</summary>
   TEngineGlSceneWallCollector = class(TObject)
   public
+    /// <summary>
+    /// Writes in EventLog that the frame reset the wall collector, with marker, yaw and camera height bits.
+    /// </summary>
     procedure BeginFrame(const AMarker: Byte; const AYaw, ACameraZ: float);
   end;
 

@@ -17,6 +17,7 @@ type
   /// <summary>Only the call the frame makes at its start: a line of EventLog</summary>
   TGlSceneDrawList = class(TObject)
   public
+    /// <summary>Writes in EventLog that the frame reset the draw list, with the marker passed.</summary>
     procedure BeginFrame(const AMarker: Byte);
   end;
 

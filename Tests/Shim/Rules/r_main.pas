@@ -26,6 +26,7 @@ type
       viewy: fixed_t;
       viewz: fixed_t;
   public
+    /// <summary>There is no BSP in the rule tests: always nil.</summary>
     class function R_PointInSubsector(const x: fixed_t; const y: fixed_t): Psubsector_t; static;
   end;
 

@@ -18,7 +18,9 @@ uses
 type
   TSlopeRoutines = class sealed
   public
+    /// <summary>The floor height of the sector, the same at every point.</summary>
     class function P_FloorHeight(const sec: Psector_t; const x, y: fixed_t): fixed_t; static;
+    /// <summary>The ceiling height of the sector, the same at every point.</summary>
     class function P_CeilingHeight(const sec: Psector_t; const x, y: fixed_t): fixed_t; static;
   end;
 
