@@ -21,7 +21,7 @@ unit DelphiDoom.D3Game.Actor.Anims;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Models.Anim.Animator, DelphiDoom.D3Game.AnimState;
+  System.SysUtils, DelphiDoom.Models.Anim.Animator, DelphiDoom.D3Game.AnimState, DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>What the animations of an actor ask to the actor</summary>
@@ -96,6 +96,13 @@ type
     property Torso: TD3AnimState read FTorso;
     /// <summary>idActor::legsAnim</summary>
     property Legs: TD3AnimState read FLegs;
+    /// <summary>
+    ///   The part of idActor::Save of the animations (T33): the three states, waitState, the prefix of the animations,
+    ///   allowPain and allowEyeFocus
+    /// </summary>
+    procedure SaveTo(const ASave: ID3SaveGame);
+    /// <summary>The same part of idActor::Restore</summary>
+    procedure RestoreFrom(const ARestore: ID3RestoreGame);
   end;
 
 implementation
@@ -475,6 +482,28 @@ begin
         end;
       end;
   end;
+end;
+
+procedure TD3ActorAnims.SaveTo(const ASave: ID3SaveGame);
+begin
+  FHead.SaveTo(ASave);
+  FTorso.SaveTo(ASave);
+  FLegs.SaveTo(ASave);
+  ASave.WriteString(FWaitState);
+  ASave.WriteString(FPrefix);
+  ASave.WriteBool(FAllowPain);
+  ASave.WriteBool(FAllowEyeFocus);
+end;
+
+procedure TD3ActorAnims.RestoreFrom(const ARestore: ID3RestoreGame);
+begin
+  FHead.RestoreFrom(ARestore);
+  FTorso.RestoreFrom(ARestore);
+  FLegs.RestoreFrom(ARestore);
+  FWaitState := ARestore.ReadString;
+  FPrefix := ARestore.ReadString;
+  FAllowPain := ARestore.ReadBool;
+  FAllowEyeFocus := ARestore.ReadBool;
 end;
 
 end.

@@ -18,11 +18,14 @@
 {******************************************************************************}
 unit DelphiDoom.D3Game.Trigger.Hurt;
 
+{$I DelphiDoom.D3Game.inc}
+
 interface
 
 uses
   System.SysUtils, DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.ClassBase,
-  DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Trigger;
+  DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Trigger,
+  DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
@@ -47,6 +50,10 @@ type
     property NextTime: Integer read FNextTime;
     /// <summary>Minimum seconds between two hurts.</summary>
     property Delay: Single read FDelay;
+    /// <summary>idTrigger_Hurt::Save (T33): on, delay, nextTime</summary>
+    class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
+    /// <summary>idTrigger_Hurt::Restore</summary>
+    class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
   end;
 
 implementation
@@ -90,6 +97,26 @@ end;
 procedure TD3TriggerHurt.EventToggle;
 begin
   FOn := not FOn;
+end;
+
+class procedure TD3TriggerHurt.SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame);
+var
+  LTrigger: TD3TriggerHurt;
+begin
+  LTrigger := TD3TriggerHurt(AInstance);
+  ASave.WriteBool(LTrigger.FOn);
+  ASave.WriteFloat(LTrigger.FDelay);
+  ASave.WriteInt(LTrigger.FNextTime);
+end;
+
+class procedure TD3TriggerHurt.RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame);
+var
+  LTrigger: TD3TriggerHurt;
+begin
+  LTrigger := TD3TriggerHurt(AInstance);
+  LTrigger.FOn := ARestore.ReadBool;
+  LTrigger.FDelay := ARestore.ReadFloat;
+  LTrigger.FNextTime := ARestore.ReadInt;
 end;
 
 end.

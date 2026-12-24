@@ -29,7 +29,7 @@ interface
 uses
   System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Angles, DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef,
   DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Entity,
-  DelphiDoom.D3Game.PhysicsParametric;
+  DelphiDoom.D3Game.PhysicsParametric, DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   // stile-ok: S05 record di supporto usati solo da TD3Mover
@@ -157,6 +157,14 @@ type
     property PhysicsObj: TD3PhysicsParametric read FPhysicsObj;
     /// <summary>The <c>damage</c> key: what a blocked part does to the entity that blocks it (<c>damage_moverCrush</c>)</summary>
     property CrushDamage: Single read FDamage;
+    /// <summary>
+    ///   idMover::Save (T33): the physics object, the move and the rotation in progress, the threads that wait, the
+    ///   destinations, the times, the last command and the state of the area portal. The gui targets and the spline
+    ///   are not ported: nothing of them is written.
+    /// </summary>
+    class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
+    /// <summary>idMover::Restore into the physics the spawn function made; the portal gets its state back</summary>
+    class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
   end;
 
 implementation
@@ -181,6 +189,9 @@ const
   // the damage of idMover::Event_PartBlocked to what blocks the mover, on no joint
   SDamageMoverCrush = 'damage_moverCrush';
   INVALID_JOINT = -1;
+  SSaveStage = 'idMover::Restore: bad move stage %d';
+  SSaveCommand = 'idMover::Restore: bad mover command %d';
+  SSavePortal = 'idMover::Restore: the area portal differs from the save';
 
 class procedure TD3Mover.SpawnClass(const AInstance: TD3Class);
 var
@@ -1004,6 +1015,104 @@ begin
   LThreads := Game.GetScriptThreads;
   if Assigned(LThreads) then
     LThreads.ReturnInteger(Ord(FPhysicsObj.GetLinearExtrapolationType <> ID_EXTRAPOLATION_NONE));
+end;
+
+class procedure TD3Mover.SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame);
+var
+  LMover: TD3Mover;
+  LPortals: ID3GamePortals;
+begin
+  LMover := TD3Mover(AInstance);
+  LMover.FPhysicsObj.SaveTo(ASave);
+  ASave.WriteInt(Ord(LMover.FMove.Stage));
+  ASave.WriteInt(LMover.FMove.Acceleration);
+  ASave.WriteInt(LMover.FMove.MoveTime);
+  ASave.WriteInt(LMover.FMove.Deceleration);
+  ASave.WriteVec3(LMover.FMove.Dir);
+  ASave.WriteInt(Ord(LMover.FRot.Stage));
+  ASave.WriteInt(LMover.FRot.Acceleration);
+  ASave.WriteInt(LMover.FRot.MoveTime);
+  ASave.WriteInt(LMover.FRot.Deceleration);
+  ASave.WriteAngles(LMover.FRot.Rot);
+  ASave.WriteInt(LMover.FMoveThread);
+  ASave.WriteInt(LMover.FRotateThread);
+  ASave.WriteAngles(LMover.FDestAngles);
+  ASave.WriteAngles(LMover.FAngleDelta);
+  ASave.WriteVec3(LMover.FDestPosition);
+  ASave.WriteVec3(LMover.FMoveDelta);
+  ASave.WriteFloat(LMover.FMoveSpeed);
+  ASave.WriteInt(LMover.FMoveTime);
+  ASave.WriteInt(LMover.FDecelTime);
+  ASave.WriteInt(LMover.FAccelTime);
+  ASave.WriteBool(LMover.FStopRotation);
+  ASave.WriteInt(Ord(LMover.FLastCommand));
+  ASave.WriteInt(LMover.FAreaPortal);
+  if LMover.FAreaPortal > 0 then
+  begin
+    LPortals := nil;
+    if Assigned(LMover.Game) then
+      Supports(LMover.Game, ID3GamePortals, LPortals);
+    if Assigned(LPortals) then
+      ASave.WriteInt(LPortals.GetPortalState(LMover.FAreaPortal))
+    else
+      ASave.WriteInt(0);
+  end;
+end;
+
+class procedure TD3Mover.RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame);
+var
+  LMover: TD3Mover;
+  LPortals: ID3GamePortals;
+  LState: Integer;
+  LCommand: Integer;
+
+  function ReadStage: TD3MoveStage;
+  var
+    LValue: Integer;
+  begin
+    LValue := ARestore.ReadInt;
+    if (LValue < Ord(Low(TD3MoveStage))) or (LValue > Ord(High(TD3MoveStage))) then
+      ARestore.Error(AnsiString(Format(SSaveStage, [LValue])));
+    Result := TD3MoveStage(LValue);
+  end;
+
+begin
+  LMover := TD3Mover(AInstance);
+  LMover.FPhysicsObj.RestoreFrom(ARestore);
+  LMover.FMove.Stage := ReadStage;
+  LMover.FMove.Acceleration := ARestore.ReadInt;
+  LMover.FMove.MoveTime := ARestore.ReadInt;
+  LMover.FMove.Deceleration := ARestore.ReadInt;
+  LMover.FMove.Dir := ARestore.ReadVec3;
+  LMover.FRot.Stage := ReadStage;
+  LMover.FRot.Acceleration := ARestore.ReadInt;
+  LMover.FRot.MoveTime := ARestore.ReadInt;
+  LMover.FRot.Deceleration := ARestore.ReadInt;
+  LMover.FRot.Rot := ARestore.ReadAngles;
+  LMover.FMoveThread := ARestore.ReadInt;
+  LMover.FRotateThread := ARestore.ReadInt;
+  LMover.FDestAngles := ARestore.ReadAngles;
+  LMover.FAngleDelta := ARestore.ReadAngles;
+  LMover.FDestPosition := ARestore.ReadVec3;
+  LMover.FMoveDelta := ARestore.ReadVec3;
+  LMover.FMoveSpeed := ARestore.ReadFloat;
+  LMover.FMoveTime := ARestore.ReadInt;
+  LMover.FDecelTime := ARestore.ReadInt;
+  LMover.FAccelTime := ARestore.ReadInt;
+  LMover.FStopRotation := ARestore.ReadBool;
+  LCommand := ARestore.ReadInt;
+  if (LCommand < Ord(Low(TD3MoverCommand))) or (LCommand > Ord(High(TD3MoverCommand))) then
+    ARestore.Error(AnsiString(Format(SSaveCommand, [LCommand])));
+  LMover.FLastCommand := TD3MoverCommand(LCommand);
+  // the portal is the one the spawn found on the same map
+  if ARestore.ReadInt <> LMover.FAreaPortal then
+    ARestore.Error(SSavePortal);
+  if LMover.FAreaPortal > 0 then
+  begin
+    LState := ARestore.ReadInt;
+    if Assigned(LMover.Game) and Supports(LMover.Game, ID3GamePortals, LPortals) then
+      LPortals.SetPortalState(LMover.FAreaPortal, LState);
+  end;
 end;
 
 end.

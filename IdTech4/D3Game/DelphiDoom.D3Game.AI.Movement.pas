@@ -29,7 +29,7 @@ uses
   System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.Aas.D3.Intf,
   DelphiDoom.Aas.D3.Types,
   DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.AI.Move.Types,
-  DelphiDoom.D3Game.AI.PathPredictor, DelphiDoom.D3Game.AI.Wander;
+  DelphiDoom.D3Game.AI.PathPredictor, DelphiDoom.D3Game.AI.Wander, DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>idEntity::GetFloorPos( 64 ) of another entity</summary>
@@ -151,6 +151,14 @@ type
     property State: TD3MoveState read FState;
     /// <summary>idAI::savedMove</summary>
     property SavedState: TD3MoveState read FSavedState;
+    /// <summary>
+    ///   The part of idAI::Save of the movement (T33): move and savedMove (idMoveState::Save: command, status,
+    ///   destination, goal entity and its origin, area, times, speed, type, obstacle, the wandering and the anim).
+    ///   The navigation, the predictor and the wandering are those of the spawn.
+    /// </summary>
+    procedure SaveTo(const ASave: ID3SaveGame);
+    /// <summary>The same part of idAI::Restore</summary>
+    procedure RestoreFrom(const ARestore: ID3RestoreGame);
   end;
 
 implementation
@@ -160,6 +168,7 @@ uses
   DelphiDoom.D3Game.ClipConvert, DelphiDoom.IdLib.Math.Math;
 
 const
+  SSaveMoveValue = 'idMoveState::Restore: bad value %d';
   SMoveDone = 'AI_MOVE_DONE';
   SForward = 'AI_FORWARD';
   SDestinationUnreachable = 'AI_DEST_UNREACHABLE';
@@ -705,4 +714,64 @@ begin
   end;
   ASeekPosition := LOrigin + FState.MoveDir * D3_WANDER_SEEK;
 end;
+
+procedure TD3AIMovement.SaveTo(const ASave: ID3SaveGame);
+
+  procedure SaveState(const AState: TD3MoveState);
+  begin
+    ASave.WriteInt(Ord(AState.Command));
+    ASave.WriteInt(Ord(AState.Status));
+    ASave.WriteVec3(AState.Destination);
+    ASave.WriteInt(AState.GoalEntity.Value);
+    ASave.WriteVec3(AState.GoalEntityOrigin);
+    ASave.WriteInt(AState.ToAreaNum);
+    ASave.WriteInt(AState.StartTime);
+    ASave.WriteFloat(AState.Speed);
+    ASave.WriteInt(AState.BlockTime);
+    ASave.WriteInt(Ord(AState.MoveType));
+    ASave.WriteInt(AState.Obstacle.Value);
+    ASave.WriteFloat(AState.WanderYaw);
+    ASave.WriteInt(AState.NextWanderTime);
+    ASave.WriteVec3(AState.MoveDir);
+    ASave.WriteInt(AState.Anim);
+  end;
+
+begin
+  SaveState(FState);
+  SaveState(FSavedState);
+end;
+
+procedure TD3AIMovement.RestoreFrom(const ARestore: ID3RestoreGame);
+
+  function ReadEnum(const ALow, AHigh: Integer): Integer;
+  begin
+    Result := ARestore.ReadInt;
+    if (Result < ALow) or (Result > AHigh) then
+      ARestore.Error(AnsiString(Format(SSaveMoveValue, [Result])));
+  end;
+
+  procedure RestoreState(var AState: TD3MoveState);
+  begin
+    AState.Command := TD3MoveCommand(ReadEnum(Ord(Low(TD3MoveCommand)), Ord(High(TD3MoveCommand))));
+    AState.Status := TD3MoveStatus(ReadEnum(Ord(Low(TD3MoveStatus)), Ord(High(TD3MoveStatus))));
+    AState.Destination := ARestore.ReadVec3;
+    AState.GoalEntity := TD3EntityPtr.FromValue(ARestore.ReadInt);
+    AState.GoalEntityOrigin := ARestore.ReadVec3;
+    AState.ToAreaNum := ARestore.ReadInt;
+    AState.StartTime := ARestore.ReadInt;
+    AState.Speed := ARestore.ReadFloat;
+    AState.BlockTime := ARestore.ReadInt;
+    AState.MoveType := TD3MoveType(ReadEnum(Ord(Low(TD3MoveType)), Ord(High(TD3MoveType))));
+    AState.Obstacle := TD3EntityPtr.FromValue(ARestore.ReadInt);
+    AState.WanderYaw := ARestore.ReadFloat;
+    AState.NextWanderTime := ARestore.ReadInt;
+    AState.MoveDir := ARestore.ReadVec3;
+    AState.Anim := ARestore.ReadInt;
+  end;
+
+begin
+  RestoreState(FState);
+  RestoreState(FSavedState);
+end;
+
 end.

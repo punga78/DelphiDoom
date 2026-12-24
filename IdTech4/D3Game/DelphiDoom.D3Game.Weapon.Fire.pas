@@ -28,7 +28,7 @@ interface
 
 uses
   DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Scanner.IdDict,
-  DelphiDoom.D3Game.Missile.Intf, DelphiDoom.D3Game.Weapon.Intf;
+  DelphiDoom.D3Game.Missile.Intf, DelphiDoom.D3Game.Weapon.Intf, DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
@@ -77,6 +77,13 @@ type
     /// </summary>
     procedure ReadWeaponDef(const AClassName: AnsiString; const AWeaponDef: TIdDict; const AAmmoType,
       ABarrelJoint, AAmmoInClip: Integer);
+    /// <summary>
+    ///   The members of idWeapon::Save that change after GetWeaponDef (T33): the clip, the end of the kick, the light,
+    ///   the smoke, the push and the places of the muzzle, the view of the player and the view weapon
+    /// </summary>
+    procedure SaveTo(const ASave: ID3SaveGame);
+    /// <summary>The same members, over a fire that read the same def</summary>
+    procedure RestoreFrom(const ARestore: ID3RestoreGame);
     /// <summary>
     ///   idWeapon::GetGlobalJointTransform: the joint of the view model (or of the world model) in world space;
     ///   false and the origin and the axis of the view weapon for no such joint
@@ -427,6 +434,36 @@ procedure TD3WeaponFire.SetViewWeapon(const AOrigin: TIdVec3; const AAxis: TIdMa
 begin
   FViewWeaponOrigin := AOrigin;
   FViewWeaponAxis := AAxis;
+end;
+
+procedure TD3WeaponFire.SaveTo(const ASave: ID3SaveGame);
+begin
+  ASave.WriteInt(FAmmoClip);
+  ASave.WriteInt(FKickEndTime);
+  ASave.WriteBool(FLightOn);
+  ASave.WriteInt(FWeaponSmokeStartTime);
+  ASave.WriteVec3(FPushVelocity);
+  ASave.WriteVec3(FMuzzleOrigin);
+  ASave.WriteMat3(FMuzzleAxis);
+  ASave.WriteVec3(FPlayerViewOrigin);
+  ASave.WriteMat3(FPlayerViewAxis);
+  ASave.WriteVec3(FViewWeaponOrigin);
+  ASave.WriteMat3(FViewWeaponAxis);
+end;
+
+procedure TD3WeaponFire.RestoreFrom(const ARestore: ID3RestoreGame);
+begin
+  FAmmoClip := ARestore.ReadInt;
+  FKickEndTime := ARestore.ReadInt;
+  FLightOn := ARestore.ReadBool;
+  FWeaponSmokeStartTime := ARestore.ReadInt;
+  FPushVelocity := ARestore.ReadVec3;
+  FMuzzleOrigin := ARestore.ReadVec3;
+  FMuzzleAxis := ARestore.ReadMat3;
+  FPlayerViewOrigin := ARestore.ReadVec3;
+  FPlayerViewAxis := ARestore.ReadMat3;
+  FViewWeaponOrigin := ARestore.ReadVec3;
+  FViewWeaponAxis := ARestore.ReadMat3;
 end;
 
 end.

@@ -316,15 +316,17 @@ begin
   LStream := TMemoryStream.Create;
   LRig := TD3MapRig.Create;
   try
-    // the map of the rig has a func_door: idDoor has no Save yet
-    LRig.AddMap('door', TD3MapRig.DoorScript('A'));
-    LRig.Runner.LoadMap('maps/door.map');
+    // a func_plat: idPlat has no Save yet (idDoor has one since T33)
+    LRig.Scripts.Files.SetFile('maps/plat.map', SMapMovers +
+      '{'#10'"classname" "func_plat"'#10'"name" "plat1"'#10'"origin" "0 -100 64"'#10'"size" "32 32 8"'#10'}'#10);
+    LRig.Scripts.Files.SetFile('maps/plat.script', 'void main() { }'#10);
+    LRig.Runner.LoadMap('maps/plat.map');
     LRig.Frames(3);
     Assert.WillRaiseWithMessage(
       procedure
       begin
         SaveTo(LRig, LStream);
-      end, ED3GameException, 'idGameLocal::SaveGame: these classes cannot be saved: idDoor');
+      end, ED3GameException, 'idGameLocal::SaveGame: these classes cannot be saved: idPlat');
     Assert.AreEqual<Int64>(0, LStream.Size, 'nothing written');
   finally
     LRig.Free;
@@ -386,7 +388,7 @@ begin
     TDUnitX.CurrentRunner.Log(TLogLevel.Information, 'classes with no save: ' + LUnsaved.CommaText);
     Assert.IsTrue(LTable.IsSaveable(LRig.Classes.GetClass('idBobber')), 'idBobber');
     Assert.IsTrue(LTable.IsSaveable(LRig.Classes.GetClass('idStaticEntity')), 'idStaticEntity');
-    Assert.IsTrue(LUnsaved.IndexOf('idDoor') >= 0, 'idDoor');
+    Assert.IsTrue(LUnsaved.IndexOf('idPlat') >= 0, 'idPlat');
   finally
     LClasses := nil;
     LRig.Free;
@@ -608,11 +610,11 @@ var
 begin
   LRig := TD3MapRig.Create;
   try
-    // two doors and a mover: the most frequent first
+    // two plats and an elevator: the most frequent first (movers and doors are saved since T33)
     LRig.Scripts.Files.SetFile('maps/count.map', SMapMovers +
-      '{'#10'"classname" "func_mover"'#10'"name" "mover1"'#10'"origin" "0 0 64"'#10'"size" "8 8 8"'#10'}'#10 +
-      '{'#10'"classname" "func_door"'#10'"name" "door1"'#10'"origin" "64 0 64"'#10'"size" "8 64 128"'#10'}'#10 +
-      '{'#10'"classname" "func_door"'#10'"name" "door2"'#10'"origin" "-64 0 64"'#10'"size" "8 64 128"'#10'}'#10);
+      '{'#10'"classname" "func_elevator"'#10'"name" "lift1"'#10'"origin" "0 0 64"'#10'"size" "8 8 8"'#10'}'#10 +
+      '{'#10'"classname" "func_plat"'#10'"name" "plat1"'#10'"origin" "64 0 64"'#10'"size" "32 32 8"'#10'}'#10 +
+      '{'#10'"classname" "func_plat"'#10'"name" "plat2"'#10'"origin" "-64 0 64"'#10'"size" "32 32 8"'#10'}'#10);
     LRig.Scripts.Files.SetFile('maps/count.script', 'void main() { }'#10);
     LRig.Runner.LoadMap('maps/count.map');
     LSaver := TD3GameSaveGame.Create(LRig.Game, CreateClasses(LRig), LRig.Scripts.Machine);
@@ -622,10 +624,10 @@ begin
       LSaver.Free;
     end;
     Assert.AreEqual(2, Integer(Length(LCounts)), 'classes');
-    Assert.AreEqual('idDoor', string(LCounts[0].Key));
-    Assert.AreEqual(2, LCounts[0].Value, 'doors');
-    Assert.AreEqual('idMover', string(LCounts[1].Key));
-    Assert.AreEqual(1, LCounts[1].Value, 'movers');
+    Assert.AreEqual('idPlat', string(LCounts[0].Key));
+    Assert.AreEqual(2, LCounts[0].Value, 'plats');
+    Assert.AreEqual('idElevator', string(LCounts[1].Key));
+    Assert.AreEqual(1, LCounts[1].Value, 'elevators');
   finally
     LRig.Free;
   end;

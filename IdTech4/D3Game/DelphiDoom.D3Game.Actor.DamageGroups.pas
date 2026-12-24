@@ -23,7 +23,7 @@ unit DelphiDoom.D3Game.Actor.DamageGroups;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Scanner.IdDict;
+  System.SysUtils, DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
@@ -59,6 +59,10 @@ type
     function Scale(const AJoint: Integer): Single;
     /// <summary>damageScale.Num(): the joints of the model at the spawn</summary>
     function NumJoints: Integer;
+    /// <summary>The part of idActor::Save: the zone and the scale of every joint</summary>
+    procedure SaveTo(const ASave: ID3SaveGame);
+    /// <summary>The part of idActor::Restore</summary>
+    procedure RestoreFrom(const ARestore: ID3RestoreGame);
   end;
 
 implementation
@@ -177,6 +181,30 @@ end;
 function TD3ActorDamageGroups.NumJoints: Integer;
 begin
   Result := Length(FScales);
+end;
+
+procedure TD3ActorDamageGroups.SaveTo(const ASave: ID3SaveGame);
+var
+  LIndex: Integer;
+begin
+  ASave.WriteInt(Length(FGroups));
+  for LIndex := 0 to Length(FGroups) - 1 do
+    ASave.WriteString(FGroups[LIndex]);
+  ASave.WriteInt(Length(FScales));
+  for LIndex := 0 to Length(FScales) - 1 do
+    ASave.WriteFloat(FScales[LIndex]);
+end;
+
+procedure TD3ActorDamageGroups.RestoreFrom(const ARestore: ID3RestoreGame);
+var
+  LIndex: Integer;
+begin
+  SetLength(FGroups, ARestore.ReadInt);
+  for LIndex := 0 to Length(FGroups) - 1 do
+    FGroups[LIndex] := ARestore.ReadString;
+  SetLength(FScales, ARestore.ReadInt);
+  for LIndex := 0 to Length(FScales) - 1 do
+    FScales[LIndex] := ARestore.ReadFloat;
 end;
 
 end.

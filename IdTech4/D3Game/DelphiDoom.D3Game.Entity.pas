@@ -158,6 +158,11 @@ type
     class function Make(const AGame: ID3EntityGame; const AEntity: TD3Entity): TD3EntityPtr; static;
     /// <summary>The entity, or nil if it is gone or was never set</summary>
     function GetEntity(const AGame: ID3EntityGame): TD3Entity;
+    /// <summary>
+    ///   idEntityPtr::Restore: the encoded value of a save (the spawn ids of the restored game are those of the save, so
+    ///   the value names the same entity, or none if it is gone)
+    /// </summary>
+    class function FromValue(const AValue: Integer): TD3EntityPtr; static;
     /// <summary>The encoded spawn id and number; 0 is no entity</summary>
     property Value: Integer read FValue;
   end;
@@ -1330,6 +1335,11 @@ begin
     Result := AGame.GetEntityByNumber(LNumber)
   else
     Result := nil;
+end;
+
+class function TD3EntityPtr.FromValue(const AValue: Integer): TD3EntityPtr;
+begin
+  Result.FValue := AValue;
 end;
 
 procedure TD3Entity.Think;

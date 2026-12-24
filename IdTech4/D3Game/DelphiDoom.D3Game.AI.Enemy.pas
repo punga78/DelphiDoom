@@ -32,7 +32,7 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.D3Game.AI.Movement,
-  DelphiDoom.D3Game.AI.Sight.Intf, DelphiDoom.D3Game.EnemyList.Intf;
+  DelphiDoom.D3Game.AI.Sight.Intf, DelphiDoom.D3Game.EnemyList.Intf, DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>What the enemy asks of the AI that has it</summary>
@@ -194,6 +194,14 @@ type
     property FocusTime: Integer read FFocusTime;
     /// <summary>The enemy lists of the game; nil for none</summary>
     property Lists: ID3EnemyLists read FLists;
+    /// <summary>
+    ///   The part of idAI::Save of the enemy (T33): the enemy, the last reachable and visible positions, the eye
+    ///   offset, the focus and the head times, and the list of enemies the AI is in (enemyNode). Restored entities go
+    ///   back to the end of the list in the order of the table, which may differ from the order of the saved game.
+    /// </summary>
+    procedure SaveTo(const ASave: ID3SaveGame);
+    /// <summary>The same part of idAI::Restore</summary>
+    procedure RestoreFrom(const ARestore: ID3RestoreGame);
   end;
 
 implementation
@@ -825,6 +833,47 @@ begin
     Exit(ID_INFINITY);
   LDelta := FWorld.Describe(LEnemy).Origin - FOwner.GetEye().Origin;
   Result := Sqrt(LDelta.X * LDelta.X + LDelta.Y * LDelta.Y);
+end;
+
+procedure TD3AIEnemy.SaveTo(const ASave: ID3SaveGame);
+var
+  LHead: Integer;
+begin
+  ASave.WriteInt(FEnemy);
+  ASave.WriteVec3(FLastReachableEnemyPos);
+  ASave.WriteVec3(FLastVisibleReachableEnemyPos);
+  ASave.WriteVec3(FLastVisibleEnemyPos);
+  ASave.WriteVec3(FLastVisibleEnemyEyeOffset);
+  ASave.WriteInt(FFocusEntity);
+  ASave.WriteInt(FFocusTime);
+  ASave.WriteInt(FAlignHeadTime);
+  ASave.WriteInt(FForceAlignHeadTime);
+  LHead := 0;
+  if Assigned(FLists) then
+    LHead := FLists.ListHead(SelfReference);
+  ASave.WriteInt(LHead);
+end;
+
+procedure TD3AIEnemy.RestoreFrom(const ARestore: ID3RestoreGame);
+var
+  LHead: Integer;
+begin
+  FEnemy := ARestore.ReadInt;
+  FLastReachableEnemyPos := ARestore.ReadVec3;
+  FLastVisibleReachableEnemyPos := ARestore.ReadVec3;
+  FLastVisibleEnemyPos := ARestore.ReadVec3;
+  FLastVisibleEnemyEyeOffset := ARestore.ReadVec3;
+  FFocusEntity := ARestore.ReadInt;
+  FFocusTime := ARestore.ReadInt;
+  FAlignHeadTime := ARestore.ReadInt;
+  FForceAlignHeadTime := ARestore.ReadInt;
+  LHead := ARestore.ReadInt;
+  if not Assigned(FLists) then
+    Exit;
+  if LHead <> 0 then
+    FLists.AddToEnd(SelfReference, LHead)
+  else
+    FLists.Remove(SelfReference);
 end;
 
 end.

@@ -1,0 +1,439 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: tests of the Doom 3 game library - TD3WorldSaveClasses: the     }
+{  classes that blocked the save of mars_city1 (T33), saved at a frame and     }
+{  restored into a game made again, go on as a run with no interruption        }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
+unit DelphiDoom.Tests.D3Game.SaveWorldClasses;
+
+{$I DelphiDoom.D3Game.inc}
+
+interface
+
+uses
+  System.SysUtils, System.Classes, DUnitX.TestFramework, DelphiDoom.D3Game.SaveGame.Intf,
+  DelphiDoom.Tests.D3Game.MapRig, DelphiDoom.Tests.D3Game.SavePlayerRig;
+
+type
+  [TestFixture]
+  [Category('D3Game')]
+  TTestD3GameSaveWorldClasses = class
+  strict private
+    class function CreateRig: TD3SavePlayerRig; static;
+    class function BoxModelFile: AnsiString; static;
+    class function CreateClasses(const ARig: TD3MapRig): ID3SaveClasses; static;
+    class procedure SaveTo(const ARig: TD3MapRig; const AStream: TStream); static;
+    class procedure RestoreFrom(const ARig: TD3MapRig; const AStream: TStream); static;
+    class function Digest(const ARig: TD3MapRig): string; static;
+  public
+    [Test]
+    procedure DovrebbeRegistrareLeClassiCheBloccavanoMarsCity;
+    [Test]
+    procedure DovrebbePoterSalvareLaMappaConMoverPorteOggettiCamereEdEffetti;
+    [Test]
+    [TestCase('AlFotogramma1', '1,80')]
+    [TestCase('AlFotogramma40', '40,90')]
+    [TestCase('AlFotogramma75', '75,90')]
+    [TestCase('AlFotogramma150', '150,90')]
+    [TestCase('AlFotogramma260', '260,80')]
+    procedure DovrebbeProseguireComeUnaCorsaSenzaInterruzione(const ASaveFrame, AFramesAfter: Integer);
+    [Test]
+    [TestCase('AlFotogramma75', '75')]
+    [TestCase('AlFotogramma150', '150')]
+    procedure DovrebbeRiscrivereGliStessiByteDopoIlRestore(const ASaveFrame: Integer);
+  end;
+
+implementation
+
+uses
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Vec4, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Collision.Intf,
+  DelphiDoom.Collision.Types, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.SaveClassTable,
+  DelphiDoom.D3Game.WorldSaveClasses, DelphiDoom.D3Game.GameSaveGame, DelphiDoom.D3Game.Player,
+  DelphiDoom.D3Game.Mover, DelphiDoom.D3Game.MoverBinary, DelphiDoom.D3Game.Door, DelphiDoom.D3Game.Trigger.Hurt,
+  DelphiDoom.D3Game.Trigger.Count, DelphiDoom.D3Game.Item, DelphiDoom.D3Game.Light, DelphiDoom.D3Game.EntityFx,
+  DelphiDoom.D3Game.Camera.Anim, DelphiDoom.D3Game.Moveable, DelphiDoom.Collision.Model, DelphiDoom.Collision.Builder,
+  DelphiDoom.Collision.Factory, DelphiDoom.Collision.CmFile.Writer, DelphiDoom.MapFile.Intf, DelphiDoom.MapFile.Map,
+  DelphiDoom.MapFile.Factory;
+
+const
+  SRoom = 'Version 2'#10 +
+    '{'#10 +
+    '"classname" "worldspawn"'#10 +
+    '{'#10 +
+    'brushDef3'#10 +
+    '{'#10 +
+    '( 1 0 0 -528 ) ( ( 0.0156 0 0 ) ( 0 0.0156 0 ) ) "textures/solid" 0 0 0'#10 +
+    '( -1 0 0 -528 ) ( ( 0.0156 0 0 ) ( 0 0.0156 0 ) ) "textures/solid" 0 0 0'#10 +
+    '( 0 1 0 -528 ) ( ( 0.0156 0 0 ) ( 0 0.0156 0 ) ) "textures/solid" 0 0 0'#10 +
+    '( 0 -1 0 -528 ) ( ( 0.0156 0 0 ) ( 0 0.0156 0 ) ) "textures/solid" 0 0 0'#10 +
+    '( 0 0 1 0 ) ( ( 0.0156 0 0 ) ( 0 0.0156 0 ) ) "textures/solid" 0 0 0'#10 +
+    '( 0 0 -1 -16 ) ( ( 0.0156 0 0 ) ( 0 0.0156 0 ) ) "textures/solid" 0 0 0'#10 +
+    '}'#10 +
+    '}'#10 +
+    '}'#10 +
+    '{'#10'"classname" "info_player_start"'#10'"origin" "100 0 20"'#10'"angle" "30"'#10'}'#10;
+  // a mover the script moves and turns, two doors of a team with their trigger, a trigger_hurt and a
+  // trigger_count (map keys win over the defaults of the entityDef), a light the count toggles, items, objectives, a
+  // camera that the script starts and waits for, a camera view, two effects and a spline path
+  SEntities =
+    '{'#10'"classname" "func_mover"'#10'"name" "mover1"'#10'"origin" "-200 -200 64"'#10'"size" "16 16 16"'#10'}'#10 +
+    '{'#10'"classname" "func_door"'#10'"name" "door2"'#10'"origin" "-300 100 64"'#10'"size" "8 64 128"'#10 +
+    '"angle" "90"'#10'"wait" "1"'#10'"team" "pair"'#10'}'#10 +
+    '{'#10'"classname" "func_door"'#10'"name" "door3"'#10'"origin" "-300 164 64"'#10'"size" "8 64 128"'#10 +
+    '"angle" "270"'#10'"wait" "1"'#10'"team" "pair"'#10'}'#10 +
+    '{'#10'"classname" "trigger_once"'#10'"spawnclass" "idTrigger_Hurt"'#10'"name" "hurt1"'#10 +
+    '"origin" "400 -400 32"'#10'"size" "32 32 32"'#10'"delay" "0.5"'#10'}'#10 +
+    '{'#10'"classname" "trigger_once"'#10'"spawnclass" "idTrigger_Count"'#10'"name" "count1"'#10 +
+    '"origin" "400 400 32"'#10'"size" "16 16 16"'#10'"count" "3"'#10'"delay" "0.2"'#10'"repeat" "1"'#10 +
+    '"target" "light1"'#10'}'#10 +
+    '{'#10'"classname" "trigger_once"'#10'"spawnclass" "idTrigger_Fade"'#10'"name" "fade1"'#10 +
+    '"origin" "400 0 32"'#10'"size" "16 16 16"'#10'}'#10 +
+    '{'#10'"classname" "light"'#10'"name" "light1"'#10'"origin" "64 64 64"'#10'"levels" "3"'#10 +
+    '"light_radius" "100 100 100"'#10'}'#10 +
+    '{'#10'"classname" "item_pickup"'#10'"name" "item1"'#10'"origin" "-400 -400 16"'#10'"spin" "1"'#10 +
+    '"size" "16 16 16"'#10'}'#10 +
+    '{'#10'"classname" "item_pda"'#10'"name" "pda1"'#10'"origin" "-400 400 16"'#10'"size" "16 16 16"'#10'}'#10 +
+    '{'#10'"classname" "item_videocd"'#10'"name" "cd1"'#10'"origin" "-450 400 16"'#10'"size" "16 16 16"'#10'}'#10 +
+    '{'#10'"classname" "item_objective"'#10'"name" "objective1"'#10'"origin" "0 -450 16"'#10 +
+    '"objectivetitle" "t"'#10'"screenshot" "s"'#10'}'#10 +
+    '{'#10'"classname" "item_objectivecomplete"'#10'"name" "complete1"'#10'"origin" "50 -450 16"'#10 +
+    '"objectivetitle" "t"'#10'}'#10 +
+    '{'#10'"classname" "func_cameraanim"'#10'"name" "cam"'#10'"origin" "0 0 64"'#10'"anim" "intro"'#10 +
+    '"anim intro" "cameras/intro"'#10'}'#10 +
+    '{'#10'"classname" "func_cameraview"'#10'"name" "view1"'#10'"origin" "0 64 64"'#10 +
+    '"attachedTo" "mover1"'#10'}'#10 +
+    '{'#10'"classname" "func_fx"'#10'"name" "fx1"'#10'"origin" "0 300 16"'#10'"fx" "rig_shot_fx"'#10 +
+    '"start" "1"'#10'"restart" "1.5"'#10'}'#10 +
+    '{'#10'"classname" "func_fx"'#10'"name" "fx2"'#10'"origin" "0 350 16"'#10'"fx" "rig_random"'#10 +
+    '"start" "1"'#10'"restart" "0.7"'#10'}'#10 +
+    '{'#10'"classname" "func_splinemover"'#10'"name" "spline1"'#10'"origin" "0 0 128"'#10'}'#10 +
+    // rigid bodies that fall, bounce and come to rest (T33)
+    '{'#10'"classname" "moveable_box"'#10'"name" "box1"'#10'"model" "models/box.lwo"'#10 +
+    '"origin" "300 -300 160"'#10'"density" "0.5"'#10'"angles" "20 30 10"'#10'}'#10 +
+    '{'#10'"classname" "item_moveable"'#10'"name" "mitem1"'#10'"model" "models/box.lwo"'#10 +
+    '"origin" "-300 -300 120"'#10'"density" "0.5"'#10'}'#10 +
+    '{'#10'"classname" "item_moveable_pda"'#10'"name" "mpda1"'#10'"model" "models/box.lwo"'#10 +
+    '"origin" "-300 300 140"'#10'"density" "0.5"'#10'}'#10;
+  SScript = 'scriptEvent void activate( entity activator );'#10 +
+    'scriptEvent void moveToPos( vector pos );'#10 +
+    'scriptEvent void rotateOnce( vector angles );'#10 +
+    'scriptEvent void time( float time );'#10 +
+    'scriptEvent void accelTime( float time );'#10 +
+    'scriptEvent void open();'#10 +
+    'scriptEvent void close();'#10 +
+    'scriptEvent void start();'#10 +
+    'void cams() {'#10 +
+    '  sys.wait( 1.1 );'#10 +
+    '  $cam.start();'#10 +
+    '  sys.waitFor( $cam );'#10 +
+    '}'#10 +
+    'void main() {'#10 +
+    '  thread cams();'#10 +
+    '  while ( 1 ) {'#10 +
+    '    $mover1.time( 0.6 );'#10 +
+    '    $mover1.moveToPos( ''-200 -100 64'' );'#10 +
+    '    $mover1.rotateOnce( ''0 90 0'' );'#10 +
+    '    sys.waitFor( $mover1 );'#10 +
+    '    $door2.open();'#10 +
+    '    $count1.activate( $mover1 );'#10 +
+    '    $hurt1.activate( $mover1 );'#10 +
+    '    sys.wait( 0.4 );'#10 +
+    '    $mover1.accelTime( 0.2 );'#10 +
+    '    $mover1.moveToPos( ''-200 -200 64'' );'#10 +
+    '    sys.waitFor( $mover1 );'#10 +
+    '    $door2.close();'#10 +
+    '    $count1.activate( $mover1 );'#10 +
+    '  }'#10 +
+    '}'#10;
+
+function Bits(const AValue: Single): string;
+var
+  LValue: Single;
+begin
+  LValue := AValue;
+  Result := ' ' + IntToHex(PCardinal(@LValue)^, 8);
+end;
+
+function AnimText: AnsiString;
+var
+  LIndex: Integer;
+begin
+  // 30 frames at 24 a second: the camera moves along x and narrows
+  Result := 'MD5Version 10'#10'commandline ""'#10'numFrames 30'#10'frameRate 24'#10'numCuts 0'#10'cuts {'#10 +
+    '}'#10'camera {'#10;
+  for LIndex := 0 to 29 do
+    Result := Result + AnsiString(Format('( %d 0 64 ) ( 0 0 0 ) %d'#10, [LIndex * 10, 90 - (LIndex mod 5) * 10]));
+  Result := Result + '}'#10;
+end;
+
+class function TTestD3GameSaveWorldClasses.CreateRig: TD3SavePlayerRig;
+begin
+  Result := TD3SavePlayerRig.Create(SRoom + SEntities, SScript, TArray<AnsiString>.Create('cameras/intro.md5camera',
+    'models/box.cm'), TArray<AnsiString>.Create(AnimText, BoxModelFile));
+end;
+
+// the .cm of a box of side 16 around the origin, written by the collision library (as the tests of idMoveable)
+class function TTestD3GameSaveWorldClasses.BoxModelFile: AnsiString;
+const
+  SPlanes: array[0..5] of AnsiString = ('1 0 0 -8', '-1 0 0 -8', '0 1 0 -8', '0 -1 0 -8', '0 0 1 -8', '0 0 -1 -8');
+var
+  LRig: TD3MapRig;
+  LReader: IMapFileReader;
+  LMap: TMapFile;
+  LBuilder: TCollisionModelBuilder;
+  LModel: TCollisionModel;
+  LText: AnsiString;
+  LIndex: Integer;
+begin
+  LText := 'Version 2'#10'{'#10'"classname" "func_static"'#10'"name" "models/box.lwo"'#10'{'#10'brushDef3'#10'{'#10;
+  for LIndex := Low(SPlanes) to High(SPlanes) do
+    LText := LText + '( ' + SPlanes[LIndex] + ' ) ( ( 0.0156 0 0 ) ( 0 0.0156 0 ) ) "textures/solid" 0 0 0'#10;
+  LText := LText + '}'#10'}'#10'}'#10;
+  LRig := TD3MapRig.Create;
+  try
+    LReader := TMapFileFactory.CreateReader(LRig.Scripts.Files, LRig.Scripts.Log);
+    LMap := LReader.ParseText(LText, 'box');
+    try
+      LBuilder := TCollisionFactory.CreateBuilder(nil);
+      try
+        LModel := LBuilder.BuildFromEntity(LMap.GetEntity(0), LRig.Catalog, 0);
+        try
+          Result := AnsiString(TCollisionFileWriter.ToText([LModel], 0));
+        finally
+          LModel.Free;
+        end;
+      finally
+        LBuilder.Free;
+      end;
+    finally
+      LMap.Free;
+    end;
+  finally
+    LRig.Free;
+  end;
+end;
+
+class function TTestD3GameSaveWorldClasses.CreateClasses(const ARig: TD3MapRig): ID3SaveClasses;
+var
+  LTable: TD3SaveClassTable;
+begin
+  LTable := TD3SaveClassTable.Create(ARig.Classes);
+  Result := LTable;
+  TD3WorldSaveClasses.RegisterClasses(LTable);
+  // the point where the player starts in the rig: an idEntity with nothing of its own
+  LTable.RegisterClass('idPlainStart', nil, nil);
+end;
+
+class procedure TTestD3GameSaveWorldClasses.SaveTo(const ARig: TD3MapRig; const AStream: TStream);
+var
+  LSaver: TD3GameSaveGame;
+begin
+  LSaver := TD3GameSaveGame.Create(ARig.Game, CreateClasses(ARig), ARig.Scripts.Machine);
+  try
+    LSaver.Save(AStream);
+  finally
+    LSaver.Free;
+  end;
+end;
+
+class procedure TTestD3GameSaveWorldClasses.RestoreFrom(const ARig: TD3MapRig; const AStream: TStream);
+var
+  LSaver: TD3GameSaveGame;
+  LCatalog: ICollisionMaterialCatalog;
+begin
+  LCatalog := ARig.Catalog;
+  LSaver := TD3GameSaveGame.Create(ARig.Game, CreateClasses(ARig), ARig.Scripts.Machine,
+    function(const AName: AnsiString): TCollisionMaterial
+    begin
+      Result := LCatalog.FindMaterial(string(AName));
+    end);
+  try
+    AStream.Position := 0;
+    LSaver.Restore(AStream);
+  finally
+    LSaver.Free;
+  end;
+end;
+
+class function TTestD3GameSaveWorldClasses.Digest(const ARig: TD3MapRig): string;
+var
+  LNumber: Integer;
+  LEntity: TD3Entity;
+  LOrigin: TIdVec3;
+  LAxis: TIdMat3;
+  LRow: Integer;
+  LPlayer: TD3Player;
+  LColor: TIdVec4;
+  LCamera: TD3Entity;
+begin
+  LCamera := ARig.Game.GetCamera;
+  // a number of gameLocal.random every frame: the seed of the generator goes through the save
+  Result := Format('time %d frame %d random %d threads %d cinematic %d camera %d', [ARig.Game.Time,
+    ARig.Game.FrameNum, ARig.Game.RandomInt(1000000), ARig.Scripts.Machine.NumThreads,
+    Ord(ARig.Game.InCinematic), Ord(Assigned(LCamera))]);
+  for LNumber := 0 to D3_MAX_GENTITIES - 1 do
+  begin
+    LEntity := ARig.Game.Entities[LNumber];
+    if not Assigned(LEntity) then
+      Continue;
+    LOrigin := LEntity.GetPhysics.GetOrigin;
+    LAxis := LEntity.GetPhysics.GetAxis;
+    Result := Result + Format(' | %d %s %d %d %d %d', [LNumber, string(LEntity.GetClassname), LEntity.ThinkFlags,
+      LEntity.Health, Ord(LEntity.IsHidden), LEntity.GetPhysics.GetContents]) +
+      Bits(LOrigin.X) + Bits(LOrigin.Y) + Bits(LOrigin.Z);
+    for LRow := 0 to 2 do
+      Result := Result + Bits(LAxis.Rows[LRow].X) + Bits(LAxis.Rows[LRow].Y) + Bits(LAxis.Rows[LRow].Z);
+    if LEntity is TD3Mover then
+      Result := Result + Format(' mover %d %d %d', [Ord(TD3Mover(LEntity).LastCommand),
+        Ord(TD3Mover(LEntity).Move.Stage), TD3Mover(LEntity).MoveThread]);
+    if LEntity is TD3MoverBinary then
+      Result := Result + Format(' binary %d %d %d', [Ord(TD3MoverBinary(LEntity).MoverState),
+        TD3MoverBinary(LEntity).StateStartTime, TD3MoverBinary(LEntity).MoveThread]);
+    if LEntity is TD3Door then
+      Result := Result + Format(' trigger %d', [Ord(Assigned(TD3Door(LEntity).Trigger))]);
+    if LEntity is TD3TriggerHurt then
+      Result := Result + Format(' hurt %d %d', [Ord(TD3TriggerHurt(LEntity).IsOn), TD3TriggerHurt(LEntity).NextTime]);
+    if LEntity is TD3TriggerCount then
+      Result := Result + Format(' count %d %d', [TD3TriggerCount(LEntity).Count, TD3TriggerCount(LEntity).Goal]);
+    if LEntity is TD3Light then
+    begin
+      LColor := LEntity.GetColor;
+      Result := Result + Format(' light %d', [TD3Light(LEntity).CurrentLevel]) + Bits(LColor.X);
+    end;
+    if LEntity is TD3Item then
+      Result := Result + Format(' item %d', [Ord(TD3Item(LEntity).CanPickUp)]);
+    if LEntity is TD3EntityFx then
+      Result := Result + Format(' fx %d', [TD3EntityFx(LEntity).Started]);
+    if LEntity is TD3CameraAnim then
+      Result := Result + Format(' cam %d %d', [TD3CameraAnim(LEntity).StartTime, TD3CameraAnim(LEntity).ThreadNum]);
+  end;
+  LPlayer := ARig.Game.GetLocalPlayer as TD3Player;
+  Result := Result + ' | player' + Bits(LPlayer.Movement.Physics.PlayerGetOrigin.X) +
+    Bits(LPlayer.Movement.Physics.PlayerGetOrigin.Y) + Bits(LPlayer.Movement.Physics.PlayerGetOrigin.Z) +
+    Bits(LPlayer.View.FirstPersonViewOrigin.X) + Bits(LPlayer.View.FirstPersonViewOrigin.Y);
+end;
+
+procedure TTestD3GameSaveWorldClasses.DovrebbeRegistrareLeClassiCheBloccavanoMarsCity;
+var
+  LRig: TD3SavePlayerRig;
+  LTable: TD3SaveClassTable;
+  LClasses: ID3SaveClasses;
+  LName: AnsiString;
+begin
+  LRig := CreateRig;
+  try
+    LTable := TD3SaveClassTable.Create(LRig.Rig.Classes);
+    LClasses := LTable;
+    TD3WorldSaveClasses.RegisterClasses(LTable);
+    for LName in TArray<AnsiString>.Create('idMover', 'idDoor', 'idTrigger_Fade', 'idTrigger_Hurt', 'idTrigger_Count',
+      'idSplinePath', 'idItem', 'idPDAItem', 'idVideoCDItem', 'idObjective', 'idObjectiveComplete', 'idCameraView',
+      'idCameraAnim', 'idEntityFx', 'idAnimatedEntity', 'idAFAttachment', 'idAnimated', 'idAFEntity_Generic',
+      'idMoveable', 'idMoveableItem', 'idMoveablePDAItem', 'idActor', 'idAI') do
+      Assert.IsTrue(LTable.IsSaveable(LRig.Rig.Classes.GetClass(LName)), string(LName));
+  finally
+    LClasses := nil;
+    LRig.Free;
+  end;
+end;
+
+procedure TTestD3GameSaveWorldClasses.DovrebbePoterSalvareLaMappaConMoverPorteOggettiCamereEdEffetti;
+var
+  LRig: TD3SavePlayerRig;
+  LSaver: TD3GameSaveGame;
+begin
+  LRig := CreateRig;
+  try
+    LRig.Frames(3);
+    LSaver := TD3GameSaveGame.Create(LRig.Rig.Game, CreateClasses(LRig.Rig), LRig.Rig.Scripts.Machine);
+    try
+      // Length is a NativeInt at 64 bit
+      Assert.AreEqual(0, Integer(Length(LSaver.UnsavedClasses)), 'classes that cannot be saved');
+    finally
+      LSaver.Free;
+    end;
+  finally
+    LRig.Free;
+  end;
+end;
+
+procedure TTestD3GameSaveWorldClasses.DovrebbeProseguireComeUnaCorsaSenzaInterruzione(const ASaveFrame,
+  AFramesAfter: Integer);
+var
+  LReference: TD3SavePlayerRig;
+  LSaved: TD3SavePlayerRig;
+  LRestored: TD3SavePlayerRig;
+  LExpected: TStringList;
+  LStream: TMemoryStream;
+  LFrame: Integer;
+begin
+  LExpected := TStringList.Create;
+  LStream := TMemoryStream.Create;
+  LReference := nil;
+  LSaved := nil;
+  LRestored := nil;
+  try
+    // the run with no interruption
+    LReference := CreateRig;
+    LReference.Frames(ASaveFrame);
+    for LFrame := 1 to AFramesAfter do
+    begin
+      LReference.Frames(1);
+      LExpected.Add(Digest(LReference.Rig));
+    end;
+    // the same frames, saved, then restored into a game made again from nothing (map, then the player)
+    LSaved := CreateRig;
+    LSaved.Frames(ASaveFrame);
+    SaveTo(LSaved.Rig, LStream);
+    FreeAndNil(LSaved);
+    LRestored := CreateRig;
+    RestoreFrom(LRestored.Rig, LStream);
+    LRestored.Frame := ASaveFrame;
+    for LFrame := 1 to AFramesAfter do
+    begin
+      LRestored.Frames(1);
+      Assert.AreEqual(LExpected[LFrame - 1], Digest(LRestored.Rig), Format('frame %d after the save', [LFrame]));
+    end;
+  finally
+    LRestored.Free;
+    LSaved.Free;
+    LReference.Free;
+    LStream.Free;
+    LExpected.Free;
+  end;
+end;
+
+procedure TTestD3GameSaveWorldClasses.DovrebbeRiscrivereGliStessiByteDopoIlRestore(const ASaveFrame: Integer);
+var
+  LSaved: TD3SavePlayerRig;
+  LRestored: TD3SavePlayerRig;
+  LFirst: TMemoryStream;
+  LSecond: TMemoryStream;
+begin
+  LFirst := TMemoryStream.Create;
+  LSecond := TMemoryStream.Create;
+  LSaved := nil;
+  LRestored := nil;
+  try
+    LSaved := CreateRig;
+    LSaved.Frames(ASaveFrame);
+    SaveTo(LSaved.Rig, LFirst);
+    LRestored := CreateRig;
+    RestoreFrom(LRestored.Rig, LFirst);
+    SaveTo(LRestored.Rig, LSecond);
+    Assert.AreEqual<Int64>(LFirst.Size, LSecond.Size, 'size');
+    Assert.IsTrue(CompareMem(LFirst.Memory, LSecond.Memory, LFirst.Size), 'the bytes of the two saves');
+  finally
+    LRestored.Free;
+    LSaved.Free;
+    LSecond.Free;
+    LFirst.Free;
+  end;
+end;
+
+initialization
+  TDUnitX.RegisterTestFixture(TTestD3GameSaveWorldClasses);
+
+end.

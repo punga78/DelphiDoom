@@ -39,7 +39,13 @@ uses
   DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.StaticEntity,
   DelphiDoom.D3Game.Mover.Periodic, DelphiDoom.D3Game.Player, DelphiDoom.D3Game.PlayerStart, DelphiDoom.D3Game.Light,
   DelphiDoom.D3Game.Sound, DelphiDoom.D3Game.Trigger.Multi, DelphiDoom.D3Game.FuncEmitter,
-  DelphiDoom.D3Game.Target.FadeEntity, DelphiDoom.D3Game.Target.Tip, DelphiDoom.D3Game.Weapon;
+  DelphiDoom.D3Game.Target.FadeEntity, DelphiDoom.D3Game.Target.Tip, DelphiDoom.D3Game.Weapon,
+  DelphiDoom.D3Game.Mover, DelphiDoom.D3Game.MoverBinary, DelphiDoom.D3Game.Door, DelphiDoom.D3Game.Trigger.Hurt,
+  DelphiDoom.D3Game.Trigger.Count, DelphiDoom.D3Game.Item, DelphiDoom.D3Game.Objective,
+  DelphiDoom.D3Game.ObjectiveComplete, DelphiDoom.D3Game.Camera.View, DelphiDoom.D3Game.Camera.Anim,
+  DelphiDoom.D3Game.EntityFx, DelphiDoom.D3Game.AnimatedEntity, DelphiDoom.D3Game.AFAttachment,
+  DelphiDoom.D3Game.AFEntity.Base, DelphiDoom.D3Game.Animated, DelphiDoom.D3Game.Item.Moveable,
+  DelphiDoom.D3Game.Moveable, DelphiDoom.D3Game.Actor, DelphiDoom.D3Game.AI;
 
 class procedure TD3WorldSaveClasses.RegisterClasses(const ATable: TD3SaveClassTable);
 
@@ -64,7 +70,8 @@ begin
   RegisterIfDeclared('idPlayerStart', TD3PlayerStart.SaveClass, TD3PlayerStart.RestoreClass);
   // the weapon entity of the player and its world model, only with no weapon in the hands and no model in the
   // animator (TD3Weapon.UnsavedState, TD3AnimatedEntity.UnsavedState refuse the rest)
-  RegisterIfDeclared('idAnimatedEntity', nil, nil);
+  // the animator of the model (idAnimator::Save) since T33
+  RegisterIfDeclared('idAnimatedEntity', TD3AnimatedEntity.SaveClass, TD3AnimatedEntity.RestoreClass);
   RegisterIfDeclared('idWeapon', TD3Weapon.SaveClass, TD3Weapon.RestoreClass);
   // the most frequent classes of mars_city1 (T23)
   RegisterIfDeclared('idLight', TD3Light.SaveClass, TD3Light.RestoreClass);
@@ -92,6 +99,38 @@ begin
   RegisterIfDeclared('idTarget_CallObjectFunction', nil, nil);
   RegisterIfDeclared('idTarget_FadeEntity', TD3TargetFadeEntity.SaveClass, TD3TargetFadeEntity.RestoreClass);
   RegisterIfDeclared('idTarget_Tip', TD3TargetTip.SaveClass, TD3TargetTip.RestoreClass);
+  // the classes that still blocked mars_city1 (T33), in the order of their dependencies
+  RegisterIfDeclared('idMover', TD3Mover.SaveClass, TD3Mover.RestoreClass);
+  RegisterIfDeclared('idMover_Binary', TD3MoverBinary.SaveClass, TD3MoverBinary.RestoreClass);
+  RegisterIfDeclared('idDoor', TD3Door.SaveClass, TD3Door.RestoreClass);
+  // no member that changes after the spawn
+  RegisterIfDeclared('idTrigger_Fade', nil, nil);
+  RegisterIfDeclared('idTrigger_Hurt', TD3TriggerHurt.SaveClass, TD3TriggerHurt.RestoreClass);
+  RegisterIfDeclared('idTrigger_Count', TD3TriggerCount.SaveClass, TD3TriggerCount.RestoreClass);
+  RegisterIfDeclared('idSplinePath', nil, nil);
+  RegisterIfDeclared('idItem', TD3Item.SaveClass, TD3Item.RestoreClass);
+  RegisterIfDeclared('idPDAItem', nil, nil);
+  RegisterIfDeclared('idVideoCDItem', nil, nil);
+  RegisterIfDeclared('idObjective', TD3Objective.SaveClass, TD3Objective.RestoreClass);
+  RegisterIfDeclared('idItemRemover', nil, nil);
+  RegisterIfDeclared('idObjectiveComplete', TD3ObjectiveComplete.SaveClass, TD3ObjectiveComplete.RestoreClass);
+  RegisterIfDeclared('idCamera', nil, nil);
+  RegisterIfDeclared('idCameraView', TD3CameraView.SaveClass, TD3CameraView.RestoreClass);
+  RegisterIfDeclared('idCameraAnim', TD3CameraAnim.SaveClass, TD3CameraAnim.RestoreClass);
+  RegisterIfDeclared('idEntityFx', TD3EntityFx.SaveClass, TD3EntityFx.RestoreClass);
+  RegisterIfDeclared('idAFAttachment', TD3AFAttachment.SaveClass, TD3AFAttachment.RestoreClass);
+  // the articulated figures: idAF and idPhysics_AF in idAFEntity_Base
+  RegisterIfDeclared('idAFEntity_Base', TD3AFEntityBase.SaveClass, TD3AFEntityBase.RestoreClass);
+  RegisterIfDeclared('idAFEntity_Gibbable', nil, nil);
+  RegisterIfDeclared('idAFEntity_Generic', nil, nil);
+  RegisterIfDeclared('idAnimated', TD3Animated.SaveClass, TD3Animated.RestoreClass);
+  // the rigid bodies (idPhysics_RigidBody), last but the AI
+  RegisterIfDeclared('idMoveableItem', TD3MoveableItem.SaveClass, TD3MoveableItem.RestoreClass);
+  RegisterIfDeclared('idMoveablePDAItem', nil, nil);
+  RegisterIfDeclared('idMoveable', TD3Moveable.SaveClass, TD3Moveable.RestoreClass);
+  // the actors and the AI, last
+  RegisterIfDeclared('idActor', TD3Actor.SaveClass, TD3Actor.RestoreClass);
+  RegisterIfDeclared('idAI', TD3AI.SaveClass, TD3AI.RestoreClass);
 end;
 
 end.

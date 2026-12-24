@@ -22,7 +22,7 @@ interface
 
 uses
   DelphiDoom.IdLib.Math.Vec3, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Entity,
-  DelphiDoom.D3Game.ItemRemover;
+  DelphiDoom.D3Game.ItemRemover, DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
@@ -41,6 +41,10 @@ type
     class procedure SpawnClass(const AInstance: TD3Class); static;
     /// <summary>The <c>EVENT</c> lines: <c>activate</c>, <c>&lt;hideobjective&gt;</c> and <c>&lt;getplayerpos&gt;</c></summary>
     class procedure DeclareEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents); static;
+    /// <summary>idObjectiveComplete::Save (T33): playerPos</summary>
+    class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
+    /// <summary>idObjectiveComplete::Restore</summary>
+    class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
   end;
 
 implementation
@@ -118,6 +122,16 @@ begin
     PostEventMS(Game.GetEvents.Remove, 0)
   else
     PostEventMS(Game.GetEvents.HideObjective, D3_OBJECTIVE_WATCH_PERIOD, [EntityArg(Game.GetLocalPlayer)]);
+end;
+
+class procedure TD3ObjectiveComplete.SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame);
+begin
+  ASave.WriteVec3(TD3ObjectiveComplete(AInstance).FPlayerPosition);
+end;
+
+class procedure TD3ObjectiveComplete.RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame);
+begin
+  TD3ObjectiveComplete(AInstance).FPlayerPosition := ARestore.ReadVec3;
 end;
 
 end.

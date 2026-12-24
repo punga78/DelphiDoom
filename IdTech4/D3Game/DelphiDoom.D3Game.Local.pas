@@ -1985,6 +1985,7 @@ begin
   Result.Time := FTime;
   Result.VacuumAreaNum := FVacuumAreaNum;
   Result.SpawnCount := FSpawnCount;
+  Result.Camera := FCamera;
 end;
 
 procedure TD3GameLocal.RestoreSaveState(const AState: TD3GameSaveState);
@@ -2006,6 +2007,10 @@ begin
   FTime := AState.Time;
   FVacuumAreaNum := AState.VacuumAreaNum;
   FSpawnCount := AState.SpawnCount;
+  // the camera as the save has it: what SetCamera does to the player and the cinematic is in the save already
+  if Assigned(AState.Camera) and not (AState.Camera is TD3Camera) then
+    Error(SNotACamera);
+  FCamera := TD3Camera(AState.Camera);
 end;
 
 procedure TD3GameLocal.RestoreActiveEntities(const ANumbers: TArray<Integer>);

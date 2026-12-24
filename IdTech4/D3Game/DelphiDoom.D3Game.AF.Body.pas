@@ -6,7 +6,7 @@
 {  Physics_AF.cpp (Init, SetClipModel, SetFriction, SetBouncyness,            }
 {  SetDensity, the friction and contact motor directions, GetPointVelocity,    }
 {  AddForce, InverseWorldSpatialInertiaMultiply, the two physics states and    }
-{  the variables of the solver). Not ported: Save and Restore.                 }
+{  the variables of the solver) and the changing part of Save and Restore.    }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -27,7 +27,7 @@ interface
 uses
   System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3,
   DelphiDoom.MathCore.Float.Types, DelphiDoom.MathCore.Float.VecX, DelphiDoom.MathCore.Float.MatX,
-  DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.AF.Types;
+  DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.AF.Types, DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
@@ -61,6 +61,7 @@ type
     FCurrent: PD3AFBodyState;
     FNext: PD3AFBodyState;
     FDensityWarning: AnsiString;
+    FRestoreLinked: Boolean;
     function GetWorldOrigin: TIdVec3;
     procedure SetWorldOrigin(const AValue: TIdVec3);
     function GetWorldAxis: TIdMat3;
@@ -201,6 +202,17 @@ type
     property LinearVelocity: TIdVec3 read GetLinearVelocity write SetLinearVelocity;
     /// <summary>The angular velocity in the world (current state)</summary>
     property AngularVelocity: TIdVec3 read GetAngularVelocity write SetAngularVelocity;
+    /// <summary>
+    ///   idAFBody::Save (T33), the part that changes after the figure is loaded: the frictions, bouncyness, the clip
+    ///   mask, the friction and contact motor directions, mass and inertia, the current, next and saved states, the
+    ///   rest origin and axis and the contents of the clip model. The name, the tree and the constraints are the
+    ///   structure of the figure, loaded again with the map.
+    /// </summary>
+    procedure SaveTo(const ASave: ID3SaveGame);
+    /// <summary>idAFBody::Restore over the body of the same figure (the clip model is linked by the physics)</summary>
+    procedure RestoreFrom(const ARestore: ID3RestoreGame);
+    /// <summary>Whether the clip model was linked in the save the body was restored from</summary>
+    property RestoreLinked: Boolean read FRestoreLinked;
   end;
 
 implementation
@@ -213,6 +225,7 @@ const
   SInvalidMass = 'idAFBody::SetDensity: invalid mass for body ''%s''';
   SCenterOfMass = 'idAFBody::SetDentity: center of mass not at origin for body ''%s''';
   SSpatialInertiaNotSparse = 'spatial inertia is not sparse for body %s';
+  SSaveBody = 'idAFBody::Restore: body ''%s'' differs from the save';
   DIAGONAL_EPSILON: Single = 1E-3;
 
 constructor TD3AFBody.Create(const AName: AnsiString; const AClipModel: TD3ClipModel; const ADensity: Single);
@@ -492,6 +505,100 @@ begin
   LSwap := FCurrent;
   FCurrent := FNext;
   FNext := LSwap;
+end;
+
+procedure TD3AFBody.SaveTo(const ASave: ID3SaveGame);
+
+  procedure SaveState(const AState: TD3AFBodyState);
+  begin
+    ASave.WriteVec3(AState.WorldOrigin);
+    ASave.WriteMat3(AState.WorldAxis);
+    ASave.WriteVec6(AState.SpatialVelocity);
+    ASave.WriteVec6(AState.ExternalForce);
+  end;
+
+begin
+  ASave.WriteString(FName);
+  ASave.WriteFloat(FLinearFriction);
+  ASave.WriteFloat(FAngularFriction);
+  ASave.WriteFloat(FContactFriction);
+  ASave.WriteFloat(FBouncyness);
+  ASave.WriteInt(FClipMask);
+  ASave.WriteBool(FClipMaskSet);
+  ASave.WriteBool(FSelfCollision);
+  ASave.WriteVec3(FFrictionDirection);
+  ASave.WriteBool(FUseFrictionDirection);
+  ASave.WriteVec3(FContactMotorDirection);
+  ASave.WriteBool(FUseContactMotorDirection);
+  ASave.WriteFloat(FContactMotorVelocity);
+  ASave.WriteFloat(FContactMotorForce);
+  ASave.WriteFloat(FMass);
+  ASave.WriteFloat(FInverseMass);
+  ASave.WriteVec3(FCenterOfMass);
+  ASave.WriteMat3(FInertiaTensor);
+  ASave.WriteMat3(FInverseInertiaTensor);
+  SaveState(FCurrent^);
+  SaveState(FNext^);
+  SaveState(Saved);
+  ASave.WriteVec3(AtRestOrigin);
+  ASave.WriteMat3(AtRestAxis);
+  ASave.WriteBool(Assigned(FClipModel));
+  if Assigned(FClipModel) then
+  begin
+    ASave.WriteInt(FClipModel.Contents);
+    ASave.WriteBool(FClipModel.IsEnabled);
+    ASave.WriteBool(FClipModel.IsLinked);
+  end;
+end;
+
+procedure TD3AFBody.RestoreFrom(const ARestore: ID3RestoreGame);
+
+  procedure RestoreState(var AState: TD3AFBodyState);
+  begin
+    AState.WorldOrigin := ARestore.ReadVec3;
+    AState.WorldAxis := ARestore.ReadMat3;
+    AState.SpatialVelocity := ARestore.ReadVec6;
+    AState.ExternalForce := ARestore.ReadVec6;
+  end;
+
+begin
+  // the figure loaded again with the map: the same bodies in the same order
+  if ARestore.ReadString <> FName then
+    ARestore.Error(AnsiString(Format(SSaveBody, [string(FName)])));
+  FLinearFriction := ARestore.ReadFloat;
+  FAngularFriction := ARestore.ReadFloat;
+  FContactFriction := ARestore.ReadFloat;
+  FBouncyness := ARestore.ReadFloat;
+  FClipMask := ARestore.ReadInt;
+  FClipMaskSet := ARestore.ReadBool;
+  FSelfCollision := ARestore.ReadBool;
+  FFrictionDirection := ARestore.ReadVec3;
+  FUseFrictionDirection := ARestore.ReadBool;
+  FContactMotorDirection := ARestore.ReadVec3;
+  FUseContactMotorDirection := ARestore.ReadBool;
+  FContactMotorVelocity := ARestore.ReadFloat;
+  FContactMotorForce := ARestore.ReadFloat;
+  FMass := ARestore.ReadFloat;
+  FInverseMass := ARestore.ReadFloat;
+  FCenterOfMass := ARestore.ReadVec3;
+  FInertiaTensor := ARestore.ReadMat3;
+  FInverseInertiaTensor := ARestore.ReadMat3;
+  RestoreState(FCurrent^);
+  RestoreState(FNext^);
+  RestoreState(Saved);
+  AtRestOrigin := ARestore.ReadVec3;
+  AtRestAxis := ARestore.ReadMat3;
+  if ARestore.ReadBool <> Assigned(FClipModel) then
+    ARestore.Error(AnsiString(Format(SSaveBody, [string(FName)])));
+  if not Assigned(FClipModel) then
+    Exit;
+  FClipModel.Contents := ARestore.ReadInt;
+  if ARestore.ReadBool then
+    FClipModel.Enable
+  else
+    FClipModel.Disable;
+  // whether the physics links the clip model again at the current state
+  FRestoreLinked := ARestore.ReadBool;
 end;
 
 end.

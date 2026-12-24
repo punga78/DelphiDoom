@@ -24,7 +24,8 @@ unit DelphiDoom.D3Game.AFAttachment;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Collision.Types, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.AnimatedEntity;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Collision.Types, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Entity,
+  DelphiDoom.D3Game.AnimatedEntity, DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
@@ -64,6 +65,14 @@ type
     ///   <c>model</c> key (SetupHead copies only the sounds), so whoever presents the part reads it here
     /// </summary>
     property ModelName: AnsiString read FModelName;
+    /// <summary>
+    ///   idAFAttachment::Save (T33): the body, the joint it is on (attachJoint of the port, damageJoint of the original)
+    ///   and the model of the part. idleAnim and the combat model are not members of the port (the presenter links
+    ///   the combat model again).
+    /// </summary>
+    class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
+    /// <summary>idAFAttachment::Restore</summary>
+    class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
   end;
 
 implementation
@@ -131,6 +140,26 @@ begin
   // JOINT_HANDLE_TO_CLIPMODEL_ID
   LCollision.C.Id := -1 - FAttachJoint;
   LBody.AddDamageEffect(LCollision, AVelocity, ADamageDefName);
+end;
+
+class procedure TD3AFAttachment.SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame);
+var
+  LPart: TD3AFAttachment;
+begin
+  LPart := TD3AFAttachment(AInstance);
+  ASave.WriteInt(LPart.FBody.Value);
+  ASave.WriteJoint(LPart.FAttachJoint);
+  ASave.WriteString(LPart.FModelName);
+end;
+
+class procedure TD3AFAttachment.RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame);
+var
+  LPart: TD3AFAttachment;
+begin
+  LPart := TD3AFAttachment(AInstance);
+  LPart.FBody := TD3EntityPtr.FromValue(ARestore.ReadInt);
+  LPart.FAttachJoint := ARestore.ReadJoint;
+  LPart.FModelName := ARestore.ReadString;
 end;
 
 end.

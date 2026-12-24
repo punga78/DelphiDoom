@@ -26,7 +26,7 @@ interface
 uses
   System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef,
   DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Entity,
-  DelphiDoom.D3Game.PhysicsParametric, DelphiDoom.D3Game.Portals.Intf;
+  DelphiDoom.D3Game.PhysicsParametric, DelphiDoom.D3Game.Portals.Intf, DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>moverState_t</summary>
@@ -136,6 +136,15 @@ type
     property PhysicsObj: TD3PhysicsParametric read FPhysicsObj;
     /// <summary>The area portal of the mover (areaPortal), 0 for none; the door finds it at spawn</summary>
     property AreaPortal: Integer read FAreaPortal write FAreaPortal;
+    /// <summary>
+    ///   idMover_Binary::Save (T33): the two positions, the state, the team (as objects of the save), wait, the times,
+    ///   who used it, the time of the state, the team name, enabled, the thread that waits, the physics object, the
+    ///   state of the area portal and blocked. The sounds, damage, updateStatus, the buddies and the gui targets are
+    ///   not members of the port.
+    /// </summary>
+    class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
+    /// <summary>idMover_Binary::Restore into the physics the spawn function made; the portal gets its state back</summary>
+    class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
   end;
 
 implementation
@@ -148,6 +157,9 @@ uses
 
 const
   SBadMoverState = 'Event_Reached_BinaryMover: bad moverState';
+  SSaveState = 'idMover_Binary::Restore: bad mover state %d';
+  SSaveTeam = 'idMover_Binary::Restore: the team of the save is not a binary mover';
+  SSavePortal = 'idMover_Binary::Restore: the area portal differs from the save';
 
 destructor TD3MoverBinary.Destroy;
 var
@@ -736,6 +748,87 @@ end;
 function TD3MoverBinary.GetActivator: TD3Entity;
 begin
   Result := FActivatedBy.GetEntity(Game);
+end;
+
+class procedure TD3MoverBinary.SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame);
+var
+  LMover: TD3MoverBinary;
+  LPortals: ID3GamePortals;
+begin
+  LMover := TD3MoverBinary(AInstance);
+  ASave.WriteVec3(LMover.FPos1);
+  ASave.WriteVec3(LMover.FPos2);
+  ASave.WriteInt(Ord(LMover.FMoverState));
+  ASave.WriteObject(LMover.FMoveMaster);
+  ASave.WriteObject(LMover.FActivateChain);
+  ASave.WriteFloat(LMover.FWait);
+  ASave.WriteInt(LMover.FDuration);
+  ASave.WriteInt(LMover.FAccelTime);
+  ASave.WriteInt(LMover.FDecelTime);
+  ASave.WriteInt(LMover.FActivatedBy.Value);
+  ASave.WriteInt(LMover.FStateStartTime);
+  ASave.WriteString(LMover.FTeam);
+  ASave.WriteBool(LMover.FEnabled);
+  ASave.WriteInt(LMover.FMoveThread);
+  LMover.FPhysicsObj.SaveTo(ASave);
+  ASave.WriteInt(LMover.FAreaPortal);
+  if LMover.FAreaPortal <> 0 then
+  begin
+    LPortals := LMover.GamePortals;
+    if Assigned(LPortals) then
+      ASave.WriteInt(LPortals.GetPortalState(LMover.FAreaPortal))
+    else
+      ASave.WriteInt(0);
+  end;
+  ASave.WriteBool(LMover.FBlocked);
+end;
+
+class procedure TD3MoverBinary.RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame);
+var
+  LMover: TD3MoverBinary;
+  LPortals: ID3GamePortals;
+  LState: Integer;
+  LObject: TObject;
+
+  function ReadMover: TD3MoverBinary;
+  begin
+    LObject := ARestore.ReadObject;
+    if Assigned(LObject) and not (LObject is TD3MoverBinary) then
+      ARestore.Error(SSaveTeam);
+    Result := TD3MoverBinary(LObject);
+  end;
+
+begin
+  LMover := TD3MoverBinary(AInstance);
+  LMover.FPos1 := ARestore.ReadVec3;
+  LMover.FPos2 := ARestore.ReadVec3;
+  LState := ARestore.ReadInt;
+  if (LState < Ord(Low(TD3MoverState))) or (LState > Ord(High(TD3MoverState))) then
+    ARestore.Error(AnsiString(Format(SSaveState, [LState])));
+  LMover.FMoverState := TD3MoverState(LState);
+  LMover.FMoveMaster := ReadMover;
+  LMover.FActivateChain := ReadMover;
+  LMover.FWait := ARestore.ReadFloat;
+  LMover.FDuration := ARestore.ReadInt;
+  LMover.FAccelTime := ARestore.ReadInt;
+  LMover.FDecelTime := ARestore.ReadInt;
+  LMover.FActivatedBy := TD3EntityPtr.FromValue(ARestore.ReadInt);
+  LMover.FStateStartTime := ARestore.ReadInt;
+  LMover.FTeam := ARestore.ReadString;
+  LMover.FEnabled := ARestore.ReadBool;
+  LMover.FMoveThread := ARestore.ReadInt;
+  LMover.FPhysicsObj.RestoreFrom(ARestore);
+  // the portal is the one the spawn found on the same map
+  if ARestore.ReadInt <> LMover.FAreaPortal then
+    ARestore.Error(SSavePortal);
+  if LMover.FAreaPortal <> 0 then
+  begin
+    LState := ARestore.ReadInt;
+    LPortals := LMover.GamePortals;
+    if Assigned(LPortals) then
+      LPortals.SetPortalState(LMover.FAreaPortal, LState);
+  end;
+  LMover.FBlocked := ARestore.ReadBool;
 end;
 
 end.

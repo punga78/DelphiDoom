@@ -28,7 +28,7 @@ uses
   System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3,
   DelphiDoom.MathCore.Float.Rotation, DelphiDoom.Collision.Types, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel,
   DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.Physics.Impact.Intf,
-  DelphiDoom.D3Game.Push.Intf;
+  DelphiDoom.D3Game.Push.Intf, DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>monsterMoveResult_t</summary>
@@ -227,6 +227,16 @@ type
     function GetPushedLinearVelocity: TIdVec3;
     /// <summary>The origin relative to the master (the world origin with no master)</summary>
     function GetLocalOrigin: TIdVec3;
+    { the save game }
+    /// <summary>
+    ///   idPhysics_Monster::Save (T33): the state (origin, velocity, local origin, on ground, at rest, push
+    ///   velocity), the saved state of idPush, the gravity, the delta, the step height, the floor cosine, the move
+    ///   result, forceDeltaMove, noImpact, the mass, the master, the blocking entity, the clip mask and the part of
+    ///   WriteClipModel that changes (contents, enabled, linked). The contacts are made again by the next step.
+    /// </summary>
+    procedure SaveTo(const ASave: ID3SaveGame);
+    /// <summary>idPhysics_Monster::Restore over the body the spawn made; the clip model is linked where it is</summary>
+    procedure RestoreFrom(const ARestore: ID3RestoreGame);
   end;
 
 implementation
@@ -237,6 +247,7 @@ uses
 
 const
   SOutsideWorld = 'clip model outside world bounds for entity ''%s'' at (%s)';
+  SSaveMonster: AnsiString = 'idPhysics_Monster::Restore: the body differs from the save';
   D3_OVERCLIP: Single = 1.001;
   D3_CONTACT_EPSILON: Single = 0.25;
   D3_WORLD_EXPAND: Single = 128.0;
@@ -1061,6 +1072,91 @@ end;
 function TD3PhysicsMonster.GetLocalOrigin: TIdVec3;
 begin
   Result := FLocalOrigin;
+end;
+
+procedure TD3PhysicsMonster.SaveTo(const ASave: ID3SaveGame);
+begin
+  ASave.WriteVec3(FOrigin);
+  ASave.WriteVec3(FVelocity);
+  ASave.WriteVec3(FLocalOrigin);
+  ASave.WriteBool(FOnGround);
+  ASave.WriteInt(FAtRest);
+  // the push velocity and the state idPush saved (idPhysics_Monster_SavePState of current and saved)
+  ASave.WriteVec3(FPushVelocity);
+  ASave.WriteVec3(FSaved.Origin);
+  ASave.WriteVec3(FSaved.Velocity);
+  ASave.WriteVec3(FSaved.LocalOrigin);
+  ASave.WriteVec3(FSaved.PushVelocity);
+  ASave.WriteBool(FSaved.OnGround);
+  ASave.WriteInt(FSaved.AtRest);
+  ASave.WriteBool(FNoImpact);
+  ASave.WriteVec3(FGravityVector);
+  ASave.WriteVec3(FGravityNormal);
+  ASave.WriteVec3(FDelta);
+  ASave.WriteFloat(FMaxStepHeight);
+  ASave.WriteFloat(FMinFloorCosine);
+  ASave.WriteInt(Ord(FMoveResult));
+  ASave.WriteBool(FForceDeltaMove);
+  ASave.WriteFloat(FInverseMass);
+  ASave.WriteBool(FHasMaster);
+  ASave.WriteInt(FBlocking.Value);
+  ASave.WriteInt(FClipMask);
+  ASave.WriteBool(Assigned(FClipModel));
+  if Assigned(FClipModel) then
+  begin
+    ASave.WriteInt(FClipModel.Contents);
+    ASave.WriteBool(FClipModel.IsEnabled);
+    ASave.WriteBool(FClipModel.IsLinked);
+  end;
+end;
+
+procedure TD3PhysicsMonster.RestoreFrom(const ARestore: ID3RestoreGame);
+var
+  LResult: Integer;
+  LLinked: Boolean;
+begin
+  FOrigin := ARestore.ReadVec3;
+  FVelocity := ARestore.ReadVec3;
+  FLocalOrigin := ARestore.ReadVec3;
+  FOnGround := ARestore.ReadBool;
+  FAtRest := ARestore.ReadInt;
+  FPushVelocity := ARestore.ReadVec3;
+  FSaved.Origin := ARestore.ReadVec3;
+  FSaved.Velocity := ARestore.ReadVec3;
+  FSaved.LocalOrigin := ARestore.ReadVec3;
+  FSaved.PushVelocity := ARestore.ReadVec3;
+  FSaved.OnGround := ARestore.ReadBool;
+  FSaved.AtRest := ARestore.ReadInt;
+  FNoImpact := ARestore.ReadBool;
+  FGravityVector := ARestore.ReadVec3;
+  FGravityNormal := ARestore.ReadVec3;
+  FDelta := ARestore.ReadVec3;
+  FMaxStepHeight := ARestore.ReadFloat;
+  FMinFloorCosine := ARestore.ReadFloat;
+  LResult := ARestore.ReadInt;
+  if (LResult < Ord(Low(TD3MonsterMoveResult))) or (LResult > Ord(High(TD3MonsterMoveResult))) then
+    ARestore.Error(SSaveMonster);
+  FMoveResult := TD3MonsterMoveResult(LResult);
+  FForceDeltaMove := ARestore.ReadBool;
+  FInverseMass := ARestore.ReadFloat;
+  FHasMaster := ARestore.ReadBool;
+  FBlocking := TD3EntityPtr.FromValue(ARestore.ReadInt);
+  FClipMask := ARestore.ReadInt;
+  if ARestore.ReadBool <> Assigned(FClipModel) then
+    ARestore.Error(SSaveMonster);
+  if not Assigned(FClipModel) then
+    Exit;
+  FClipModel.Contents := ARestore.ReadInt;
+  if ARestore.ReadBool then
+    FClipModel.Enable
+  else
+    FClipModel.Disable;
+  LLinked := ARestore.ReadBool;
+  // ReadClipModel links the model where the save had it: here where the body is now
+  if LLinked then
+    LinkClip
+  else
+    FClipModel.Unlink;
 end;
 
 end.

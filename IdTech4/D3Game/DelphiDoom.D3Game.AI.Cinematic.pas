@@ -49,8 +49,10 @@ type
     function AnimKey: AnsiString;
     /// <summary>idAI::num_cinematics</summary>
     property Count: Integer read FCount;
-    /// <summary>idAI::current_cinematic: 0 before the first animation and after the last</summary>
-    property Current: Integer read FCurrent;
+    /// <summary>
+    ///   idAI::current_cinematic: 0 before the first animation and after the last; written by the restore of a save
+    /// </summary>
+    property Current: Integer read FCurrent write FCurrent;
   end;
 
 implementation
