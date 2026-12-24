@@ -306,9 +306,9 @@ Fatte in questo passo, ognuna con un test di uguaglianza contro una copia del te
 | int. 9 | elenco dei file di una cartella | resta | Filtri e ordinamenti diversi (`CompareStr` sui `.rul`, `.sav`/`.asav` per estensione esatta) |
 | int. 10 | scritture non atomiche (`FontGridGenerator`, `DiskNewBattleStore`) | resta | Non e' un duplicato del Framework; renderle atomiche cambia il comportamento (file di prova rigenerabili; `battle.cfg` ignora l'errore come il C++) |
 
-Con questa tabella le voci trovate hanno tutte un esito: non restano sostituzioni da aprire come issue. Le due
-differenze di formato dal C++ trovate con D13 (sotto) non sono duplicati e non sono corrette. I widget sono nella
-sezione 8.
+Con questa tabella le voci trovate dall'audit hanno tutte un esito: non restano sostituzioni verso il Framework da
+aprire come issue. Le due differenze di formato dal C++ trovate con D13 (sopra) non sono duplicati e non sono
+corrette. I widget sono nella sezione 8, i costi nella sezione 9, la rilettura delle tre librerie nella 10.
 
 ## 8. I widget di `XcomUi` contro `IdTech1\Hud` e il Framework (2026-12-24)
 
@@ -340,8 +340,102 @@ la parita' col vero OpenXcom resta verificabile come oggi.
 | `Math` | arrotondamento e `Clamp` | D2 | gia' in tabella |
 | `Types` | tipi dei widget | nessuno | |
 
-**Che cosa l'audit non copre.** Le librerie `Debriefing`, `Ufopaedia` e `BattleStates` non hanno voci proprie nelle
-tabelle: sono logica di gioco e schermate, e la ricerca per nome e per contenuto non ha dato duplicati; non sono state
-rilette riga per riga. La issue chiede anche il **costo** di ogni sostituzione: le tabelle delle sezioni 1-4 danno il
-rischio e il motivo, non una stima del costo. La issue chiedeva anche di non modificare il codice e di aprire le
-sostituzioni come issue separate: le sostituzioni sicure sono invece state fatte dentro questa issue (su richiesta).
+**Criterio "nessuna modifica al codice, sostituzioni come issue separate"**: non rispettato alla lettera, le
+sostituzioni sicure sono state fatte dentro la #259 (su richiesta): `7b3308dd5` (I5), `143ba22da` (I1), `96c77d352`
+(I4), `bc1f161eb` (I6), `5815e9d73` (W6), `549412706` (I2), `23a5821e5` (W2), `143547016` (W5 e int. 1), `75da56792`
+(W7), `94bf136b8` (rumore di Opl), `eb6a99b67` (int. 7).
+
+## 9. Costo
+
+### Sostituzioni fatte (misura dai commit)
+
+Righe aggiunte e tolte, test di uguaglianza compresi; il tempo non e' stato registrato. **S** fino a circa 250 righe
+aggiunte e 10 file, **M** oltre.
+
+| Commit | Voce | File | Righe | Costo |
+|---|---|---|---|---|
+| `7b3308dd5` | I5 | 6 | +261 -15 | S |
+| `143ba22da` | I1 | 9 | +202 -30 | S |
+| `96c77d352` | I4 | 6 | +155 -20 | S |
+| `bc1f161eb` | I6 | 6 | +207 -21 | S |
+| `5815e9d73` | W6 | 6 | +130 -16 | S |
+| `549412706` | I2 | 3 | +171 -16 | S |
+| `23a5821e5` | W2 | 8 | +100 -15 | S |
+| `143547016` | W5, int. 1, int. 2 | 19 | +443 -109 | M |
+| `75da56792` | W7 | 5 | +606 -162 | M |
+| `94bf136b8` | W5 (Opl) | 7 | +124 -18 | S |
+| `eb6a99b67` | int. 7 | 2 | +15 -13 | S |
+
+### Voci che restano (stima, se si volesse farle comunque)
+
+**S** una o poche righe in una unit e il suo test (circa 1h30); **M** piu' unit, o un adattatore o un'aggiunta al
+Framework con test di parita' (circa 3h); **L** codice nuovo nel Framework o molte unit, con golden e confronti con
+OpenXcom da rifare (1 giorno o piu'). Sono stime fatte a lettura, non misure.
+
+| Voce | Costo | Perche' |
+|---|---|---|
+| I3 | M | nucleo a passi precalcolati nel Framework e misura di `Zoom` |
+| I6 `FrameCount` | S | una riga in `PckDecoder` |
+| I7 | S | un parametro in piu' nel costruttore e nei punti che creano il catalogo |
+| W1 | M | solo il ramo a palette identiche, con i casi di ritaglio da provare |
+| W3 | M | tre copie con formato e conteggio diversi, adattatore a 3 byte e gamma |
+| W4 | M | il decodificatore dovrebbe saper dare gli indici |
+| D1 | L | serve nel Framework un ingrandimento a passo esatto con ritaglio e trasparenza |
+| D2 | S | una funzione con la semantica di `std` in uno strato basso |
+| D3 | M | due formule di miscela da aggiungere e confrontare su tutti i valori |
+| D4 | M | arrotondamento e rapporto dei pixel come parametri di `TGameHostPictureLayout` |
+| D5 | S | nulla da scrivere: il candidato giusto e' quello di I1, gia' fatto |
+| D6 | M | lettore e scrittore VLQ su buffer nel Framework |
+| D7 | M | una funzione "accetta" con l'ordine di SDL_mixer |
+| D8 | L | `TXcomStringMap` e `TXcomIntStringMap` sono nominate in 33 file |
+| D9 | L | priorita' delle radici, unione dei percorsi e disco iniettato da aggiungere a `TFolderFiles` |
+| D10 | M | adattatore per eccezioni, cartelle, file vuoti ed elenco |
+| D11 | L | scrittore RIFF e ricampionatore al campione piu' vicino che il Framework non ha |
+| D12 | M | la semantica del nullo starebbe in un adattatore grande quanto la classe (9 file la nominano) |
+| D13 | M | modo di escape nell'emettitore e confronto byte per byte di `options.cfg` |
+| nome 1 | M | un dispositivo in memoria in `GameHost` |
+| nome 2 | M | spostare il generatore nel Framework senza cambiare la sequenza dei salvataggi |
+| nome 3 | S | due funzioni di una riga; usare `TGeoMath` cambierebbe l'ultimo bit |
+| nome 4 | L | geometria sferica che il Framework non ha |
+| nome 5 | L | il sequencer dovrebbe produrre eventi in campioni |
+| nome 6 | M | separatore e tipo come parametri |
+| nome 7 | M | accesso per offset con controllo in `Bytes` |
+| nome 8 | S | una riga; usare `TGeoMath.Sqrt` cambierebbe il risultato |
+| nome 9 | M | un sink su file atomico in `Logging` |
+| nome 10 | M | una seconda tabella di codici in `Input` |
+| nome 11 | L | cambierebbe il formato di `options.cfg` |
+| nome 12 | L | le tabelle di Doom non hanno la precisione del globo |
+| sez. 5 | L | codice da portare nel Framework, non da sostituire |
+| int. 3 | M | scegliere una precisione e rifare i confronti del globo |
+| int. 4 | M | provare l'ultimo bit delle tre forme a Win32 e Win64 |
+| int. 5 | S | un metodo e circa 15 chiamate |
+| int. 6 | S | una funzione per due cicli |
+| int. 8 | S | tre variabili e una chiamata |
+| int. 9 | S | filtro e ordinamento come parametri |
+| int. 10 | S | due chiamate, ma il comportamento cambia |
+| sez. 8 `Text` | L | non c'e' un testo a glifi nel Framework: andrebbe estratto da Xcom o da Hud |
+| sez. 8 `TextEdit` | M | un buffer di riga comune in `Console`, con il comportamento di Xcom |
+| sez. 8 `FpsCounter` | M | un contatore a tempo nel Framework |
+| sez. 8 `Cursor`, `NumberText`, finestre, pulsanti, liste, `PaletteShift`, inchiostri | L | servirebbe una libreria di widget nel Framework, che non esiste |
+| sez. 8 `Math`, `Types` | S | `Math` e' D2; `Types` non ha nulla da sostituire |
+
+## 10. Rilettura di `Debriefing`, `Ufopaedia` e `BattleStates`
+
+Le 82 unit (18 + 27 + 37, circa 16 900 righe) sono state rilette una per una, da `interface` in poi, saltando righe
+vuote, commenti `///` e i `begin`/`end` isolati. **Duplicati di Framework non ancora elencati: nessuno.**
+
+| Libreria | Cosa e' stato guardato | Esito verso il Framework |
+|---|---|---|
+| `Debriefing` | punteggio, promozioni, recupero di oggetti e alieni, riarmo delle navi, rimozione delle strutture distrutte (riempimento con `TStack`), medaglie, schermate | nessuno: RTL (`Math`, `Generics`) e unit Xcom |
+| `Ufopaedia` | catalogo, navigatore, schermate degli articoli, testi di percentuali, segni e potenza | nessuno: conversioni di una riga; `Clamp` e `FormatNumber` sono D2 e nome 6 |
+| `BattleStates` | schermata della battaglia, mappa e minimappa (scorrimento col trascinamento e ai bordi), inventario, menu delle azioni, medikit, scanner, grafica, sessione, lanciatori, audio, finestre di messaggio | nessuno: gli unici riferimenti al Framework sono 3 a `DelphiDoom.Clock.Intf`; `TXcomBattleMixerAudio` passa da `IXcomChannelMixer`; nel Framework non c'e' un rilevatore di trascinamento ne' la traduzione di un indirizzo col `.map` (`TXcomMissionLauncher.Describe`) |
+
+Nella rilettura sono usciti questi **duplicati interni a Xcom**, non elencati nella sezione 7 e non corretti (questo
+passo e' di sola documentazione):
+
+| Voce | Duplicato | Dove | Esito | Costo |
+|---|---|---|---|---|
+| int. 11 | `OverlapItems`, stessa logica riga per riga | `TXcomInventoryState` e `TXcomInventoryRules` (`Battle`, pubblica) | resta: sostituzione sicura, da fare a parte | S |
+| int. 12 | colore di un elemento dell'interfaccia (`InterfaceColor`, `ErrorElementColor`), stesso corpo con un nome di interfaccia diverso | `DebriefingState`, `FollowUp`, `ManageAlienContainmentState` | resta | S |
+| int. 13 | unita' del giocatore sulle caselle di uscita | `TXcomStageLauncher.UnitsInExit`, `TXcomAbortMissionState.CountUnits` (che conta anche l'ingresso e il resto) | resta | S |
+| int. 14 | disegno delle caselle di una struttura da `BASEBITS.PCK` (parziale) | `ArticleStateBaseFacility`, `Basescape.BaseView` (tutta la griglia, con i contorni) | resta: cicli diversi | M |
