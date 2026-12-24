@@ -15,15 +15,30 @@ unit DelphiDoom.Tests.D3Backend.DeclMaterial;
 interface
 
 uses
+  System.Classes,
   DUnitX.TestFramework,
   DelphiDoom.Decl.Intf,
   DelphiDoom.D3Backend.Materials.Intf,
+  DelphiDoom.D3Backend.MegaTexture.Intf,
+  DelphiDoom.D3Backend.MegaTextureLoader.Intf,
   DelphiDoom.Tests.D3Backend.FakeNamingResolver;
 
 type
   [TestFixture]
   [Category('D3Backend')]
   TTestD3BackendDeclMaterial = class
+  strict private
+    type
+      /// <summary>A loader of mega textures that keeps the names it is asked and loads none</summary>
+      TNamesLoader = class(TInterfacedObject, ID3MegaTextureLoader)
+      strict private
+        FNames: TStringList;
+      public
+        constructor Create;
+        destructor Destroy; override;
+        function Load(const AFileBase: AnsiString): ID3MegaTexture;
+        property Names: TStringList read FNames;
+      end;
   strict private
     FManager: IDeclManager;
     FResolver: TTestD3BackendNamingResolver;
@@ -50,6 +65,8 @@ type
     procedure DovrebbeRifiutareIlMaterialeNil;
     [Test]
     procedure DovrebbeDareIMembriDellePassateDegliShader;
+    [Test]
+    procedure DovrebbeChiedereLaMegaTextureDegliStadiQuandoNasceIlMateriale;
   end;
 
 implementation
@@ -63,6 +80,7 @@ uses
   DelphiDoom.D3Backend.Material.Intf,
   DelphiDoom.D3Backend.LightMaterial.Intf,
   DelphiDoom.D3Backend.ShaderMaterial.Intf,
+  DelphiDoom.D3Backend.MegaTextureMaterial.Intf,
   DelphiDoom.D3Backend.DeclMaterial,
   DelphiDoom.D3Backend.DeclMaterials;
 
@@ -92,6 +110,10 @@ const
     '    fragmentMap 0 _currentRender' + #10 +
     '    fragmentMap 2 textures/test/b.tga' + #10 +
     '  }' + #10 +
+    '}' + #10 +
+    'textures/test/terrain' + #10 +
+    '{' + #10 +
+    '  { megaTexture terrain/big.tga }' + #10 +
     '}' + #10;
 
 { TTestD3BackendDeclMaterial }
@@ -222,6 +244,49 @@ begin
   Assert.IsNull(LShader.FragmentProgramImage(LProgramStage, 1));
   Assert.AreEqual('textures/test/b.tga', string(LShader.FragmentProgramImage(LProgramStage, 2).Name));
   Assert.IsNull(LShader.FragmentProgramImage(LProgramStage, 3));
+end;
+
+{ TTestD3BackendDeclMaterial.TNamesLoader }
+
+constructor TTestD3BackendDeclMaterial.TNamesLoader.Create;
+begin
+  inherited Create;
+  FNames := TStringList.Create;
+end;
+
+destructor TTestD3BackendDeclMaterial.TNamesLoader.Destroy;
+begin
+  FNames.Free;
+  inherited Destroy;
+end;
+
+function TTestD3BackendDeclMaterial.TNamesLoader.Load(const AFileBase: AnsiString): ID3MegaTexture;
+begin
+  FNames.Add(string(AFileBase));
+  Result := nil;
+end;
+
+procedure TTestD3BackendDeclMaterial.DovrebbeChiedereLaMegaTextureDegliStadiQuandoNasceIlMateriale;
+var
+  LLoader: TNamesLoader;
+  LLoaderReference: ID3MegaTextureLoader;
+  LMaterials: ID3BackendMaterials;
+  LMaterial: ID3BackendMaterial;
+  LMega: ID3BackendMegaTextureMaterial;
+begin
+  LLoader := TNamesLoader.Create;
+  LLoaderReference := LLoader;
+  LMaterials := TD3BackendDeclMaterials.Create(FManager, FResolver, LLoaderReference);
+  LMaterial := LMaterials.FindMaterial('textures/test/terrain');
+  Assert.AreEqual(1, LLoader.Names.Count);
+  Assert.AreEqual('terrain/big.tga', LLoader.Names[0]);
+  Assert.IsTrue(Supports(LMaterial, ID3BackendMegaTextureMaterial, LMega));
+  // the loader had no file: the stage has no mega texture (the shader passes refuse to draw it)
+  Assert.IsNull(LMega.StageMegaTexture(0));
+  Assert.AreEqual('megaTexture.vfp', string(LMaterial.Stage(0).NewStage.VertexProgram));
+  // a material without megaTexture stages asks nothing
+  LMaterials.FindMaterial('textures/test/wall');
+  Assert.AreEqual(1, LLoader.Names.Count);
 end;
 
 end.

@@ -1,0 +1,17 @@
+init missing failed
+init small failed
+init wide0 failed
+init high0 failed
+init negative failed
+generate MEGA_sixtyfour_0 512 512 2 0 0 4 3ca49dc5
+init sixtyfour.tga ok 1
+level 0 1 2 3 bf800000 00000000 00000000 3f000000
+generate MEGA_dir.v2/terrain_0 512 512 2 0 0 4 3ca49dc5
+init dir.v2/terrain ok 1
+level 0 1 1 1 bf800000 00000000 00000000 3e800000
+init sixtyfour ok 1
+level 0 1 2 3 bf800000 00000000 00000000 3f000000
+init sixtyfour.tga ok 1
+level 0 1 2 3 bf800000 00000000 00000000 3f000000
+init SixtyFour ok 1
+level 0 1 2 3 bf800000 00000000 00000000 3f000000

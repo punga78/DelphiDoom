@@ -161,6 +161,76 @@ da' `player physics: origin (1155.16 -1415.94 0.25), ...; travelled 300.08, 1 ju
 `input: 10 events of 10 read from ..., 54 keys bound`, uguali a Win32 e Win64. File che manca o riga
 sbagliata: uscita 1 con `Fatal: ... input events, line N: ...`.
 
+## Il backend ARB2: `-record` e `-glwindow` (fetta 9, 2026-12-23)
+
+Il renderer di Doom 3 intero (frontend di `IdTech4\D3Render`, backend ARB2 di `IdTech4\D3Backend`) sui fotogrammi del gioco:
+per ogni fotogramma la vista del giocatore (`idPlayer::CalculateRenderView`: la camera dell'introduzione, poi gli occhi)
+passa da `TD3BackendSceneAdapter` e la esegue `TD3Backend`, con le immagini dei materiali lette dai pk4 (`TD3ImageManager`,
+TGA e programmi delle immagini), i programmi ARB di `glprogs/`, le ombre a stencil e le interazioni.
+
+```
+bin\Win32\Release\Tools\Doom3.exe -record calls.txt -frames 160 -from 101 +set fs_basepath <cartella> +set fs_savepath <cartella> +map game/mars_city1
+bin\Win32\Release\Tools\Doom3.exe -glwindow +set fs_basepath <cartella> +set fs_savepath <cartella> +map game/mars_city1
+```
+
+| Argomento | Significato |
+|---|---|
+| `-record <file>` | nessuna finestra ne' contesto: il dispositivo che registra (`TD3RecordingGlDevice`) scrive nel file le chiamate GL di ogni fotogramma, ognuno chiuso dalla riga `FRAME <nome> calls=N sum=<FNV-1a>` |
+| `-glwindow` | una finestra con un contesto OpenGL vero (`TD3GlDevice` su `dglOpenGL`); gira finche' la si chiude (o per `-frames N`), un fotogramma del gioco ogni 16 ms; **nessun input**: si guarda il gioco che va da solo. Prova a mano: `docs\PROVE_A_MANO.md`, O1 |
+| `-frames N` | fotogrammi del gioco (60 con `-record`; senza limite con `-glwindow`) |
+| `-from F` | `-record`: il primo fotogramma disegnato (1); quelli prima girano senza disegno |
+| `-width W -height H` | misura della vista (640 x 480); con `-glwindow` anche della finestra, che si puo' ridimensionare |
+
+Riepilogo di `-record` (dopo i fotogrammi, un fotogramma in piu' con le 8 viste del riepilogo di `-headless`):
+
+```
+backend start: <chiamate dell'avvio del renderer: R_ARB2_Init e i programmi>
+backend frame <n>: <chiamate> calls, <glDrawElements> draws, sum <FNV-1a delle righe>, stable sum <senza le coordinate alias>, names <FNV-1a dei soli nomi>
+backend summary: ... (le 8 viste)
+backend frames: <fotogrammi> recorded (from frame F, W x H), <chiamate> calls (<min> to <max> a frame), <disegni> draws (<min> to <max> a frame), sum of the sums ..., of the stable sums ..., of the names ...
+backend summary views: <scene> scenes, <viste> views in <comandi> commands, <chiamate> calls, <disegni> draws, sum ..., stable sum ...
+backend images: <immagini> in the table (<di file>: <caricate> loaded, <non caricate> not loaded)
+backend image not loaded: <nome>          (una per immagine che il file non ha dato: pixel di default, come l'originale)
+backend programs: <programmi> in the table, <caricati> loaded, ARB2 path 0|1
+backend scene: <superfici senza vertici interi>, <superfici gui non disegnate>, <ombre lasciate fuori>, <cinematiche aperte>
+backend warnings: <avvisi> (<distinti>)   e una riga backend warning: <testo> per ognuno
+backend failures: <ED3BackendException contate>   (e backend first failure: <testo>)
+backend file: <file>
+```
+
+**`sum` e `stable sum`.** `RB_StencilShadowPass` dell'originale riabilita `GL_TEXTURE_COORD_ARRAY` dopo le ombre, e le
+interazioni disegnano con il puntatore delle coordinate di una superficie precedente (sui driver dell'epoca l'attributo 8
+del programma lo sostituisce): il registratore fa l'impronta di quell'array per gli indici del disegno, cioe' **legge oltre
+la copia di quella superficie**. Con la cache dei vertici di prima (un array per copia) leggeva memoria del heap e `sum`
+cambiava tra due esecuzioni; dal 2026-12-23 `TD3VertexCache` mette le copie di un fotogramma una dopo l'altra in blocchi di
+2 MB azzerati e tenuti (come i `tempBuffers` di `idVertexCache`) e la lettura trova i vertici che seguono, o zeri: `sum` e'
+deterministica. `stable sum` e' la stessa impronta senza quel campo (`TD3FrameCallCounter.WithoutAliasedTexCoord`), utile
+per confrontare con un flusso in cui quel puntatore vale altro.
+
+Su `mars_city1` (2026-12-23, `-frames 160 -from 101`, Win32 due volte e Win64): **60 fotogrammi, 122360 chiamate (da
+2021 a 3075 per fotogramma), 8040 `glDrawElements` (134 per fotogramma), 0 fallimenti, 331 immagini (309 di file: 290
+caricate, 0 non caricate; le altre 19 non sono mai state legate), 22 programmi caricati**; il file delle chiamate dei 60
+fotogrammi e' **uguale byte per byte nelle due esecuzioni a Win32 e a Win64** (somma delle somme `7e3d9887ab7bcafd`, delle
+somme stabili `82b331f20d2c1765`, dei nomi `4d2234818ed22d16`). Le 8 viste del riepilogo: 43921 chiamate, 2307 disegni,
+uguali a Win32 e Win64; `sum` uguale tra due esecuzioni a Win32 ma non tra Win32 e Win64: 18 righe `glDrawElements` dei
+volumi d'ombra (vertici di 16 byte della cache delle ombre) hanno l'impronta dei vertici diversa, **presumibilmente**
+l'ultimo bit dei vertici di modelli animati tra x87 e SSE (la stessa causa delle 21232 e 21215 `entities updated` del
+riepilogo di `-headless`; i valori non sono stati stampati). Con `-frames 10` (dal primo fotogramma, introduzione): 23173
+chiamate, 1240 disegni, 0 fallimenti, 276 immagini di file caricate su 294.
+
+**`-glwindow` scrive** le righe del backend mentre arrivano (`backend: <testo>` per `R_ARB2_Init`, il caricamento dei
+programmi con `GL_PROGRAM_ERROR_STRING_ARB` e `error at`, `GL_CheckErrors`; `backend warning: <testo>`), e rifiuta un formato
+di pixel senza 24 bit di profondita' e 8 di stencil (`DescribePixelFormat` dopo `ChoosePixelFormat`, che da' il piu'
+vicino).
+
+**Cosa e' provato e cosa no.** Con il dispositivo che registra: il flusso delle chiamate di ogni fotogramma (conteggi e
+impronte), che ogni immagine dei materiali delle viste si carica, che nessuna passata da' `ED3BackendException`. **Mai
+eseguito con un contesto vero** (`-glwindow` compila soltanto: la prova e' dell'utente, `docs\PROVE_A_MANO.md` O1); i
+programmi ARB non sono mai stati compilati da un driver; nessuna immagine e' stata guardata. Differenze dall'originale
+(dettagli in `IdTech4\D3Backend\CLAUDE.md`, fetta 9): le immagini si caricano al primo `Bind` (come con `image_preload 0`),
+le `.dds` precompresse non si leggono (come con `image_usePrecompressedTextures 0`), le gui non si disegnano, il suono delle
+`soundMap` non c'e', il ridimensionamento cambia il viewport ma non `glConfig.vidWidth`, nessun input in `-glwindow`.
+
 ## Visualizzatore della mappa (`-viewmap`)
 
 Apre una finestra OpenGL e disegna la geometria fissa del file `.proc` e i modelli delle entita' della mappa con la

@@ -1,0 +1,12 @@
+# 9 x 5 tiles: levels of 9 x 5, 5 x 3 and 3 x 2 (rounded up), all in the file
+file megaTextures/odd.mega 128 9 5 66 3
+init odd
+mapping 0 0 0 0 0  1024 0 0 1 0  0 1024 0 0 1  1024 1024 0 1 1
+bind 512 512 0
+# one tile of level 0 further on s: only the column that changes is read
+bind 600 512 0
+# a corner, then out of the texture (a negative center truncates toward zero)
+bind 0 0 0
+bind -2000 -2000 0
+bind 3000 1500 0
+unbind
