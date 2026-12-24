@@ -364,6 +364,8 @@ uses
   DelphiDoom.Tests.D3Game.AasMaps in 'Source\DelphiDoom.Tests.D3Game.AasMaps.pas',
   DelphiDoom.Tests.D3Game.PhysicsMonster in 'Source\DelphiDoom.Tests.D3Game.PhysicsMonster.pas',
   DelphiDoom.Tests.D3Game.PhysicsAF in 'Source\DelphiDoom.Tests.D3Game.PhysicsAF.pas',
+  DelphiDoom.Tests.D3Game.AFConstraintFixed in 'Source\DelphiDoom.Tests.D3Game.AFConstraintFixed.pas',
+  DelphiDoom.Tests.D3Game.SysCmds in 'Source\DelphiDoom.Tests.D3Game.SysCmds.pas',
   DelphiDoom.Tests.D3Game.Ragdoll in 'Source\DelphiDoom.Tests.D3Game.Ragdoll.pas',
   DelphiDoom.Tests.D3Game.AIMissile in 'Source\DelphiDoom.Tests.D3Game.AIMissile.pas',
   DelphiDoom.Tests.D3Game.RadiusScenario in 'Source\DelphiDoom.Tests.D3Game.RadiusScenario.pas',
