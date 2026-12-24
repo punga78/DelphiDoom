@@ -84,6 +84,9 @@ const
     '"angle" "90"'#10'"wait" "1"'#10'"team" "pair"'#10'}'#10 +
     '{'#10'"classname" "func_door"'#10'"name" "door3"'#10'"origin" "-300 164 64"'#10'"size" "8 64 128"'#10 +
     '"angle" "270"'#10'"wait" "1"'#10'"team" "pair"'#10'}'#10 +
+    // a locked door (its AAS areas closed) that the script unlocks at 1.5 s
+    '{'#10'"classname" "func_door"'#10'"name" "door4"'#10'"origin" "-450 0 64"'#10'"size" "8 64 128"'#10 +
+    '"locked" "1"'#10'}'#10 +
     '{'#10'"classname" "trigger_once"'#10'"spawnclass" "idTrigger_Hurt"'#10'"name" "hurt1"'#10 +
     '"origin" "400 -400 32"'#10'"size" "32 32 32"'#10'"delay" "0.5"'#10'}'#10 +
     '{'#10'"classname" "trigger_once"'#10'"spawnclass" "idTrigger_Count"'#10'"name" "count1"'#10 +
@@ -125,6 +128,11 @@ const
     'scriptEvent void open();'#10 +
     'scriptEvent void close();'#10 +
     'scriptEvent void start();'#10 +
+    'scriptEvent void lock( float locked );'#10 +
+    'void unlock() {'#10 +
+    '  sys.wait( 1.5 );'#10 +
+    '  $door4.lock( 0 );'#10 +
+    '}'#10 +
     'void cams() {'#10 +
     '  sys.wait( 1.1 );'#10 +
     '  $cam.start();'#10 +
@@ -132,6 +140,7 @@ const
     '}'#10 +
     'void main() {'#10 +
     '  thread cams();'#10 +
+    '  thread unlock();'#10 +
     '  while ( 1 ) {'#10 +
     '    $mover1.time( 0.6 );'#10 +
     '    $mover1.moveToPos( ''-200 -100 64'' );'#10 +
@@ -293,7 +302,8 @@ begin
       Result := Result + Format(' binary %d %d %d', [Ord(TD3MoverBinary(LEntity).MoverState),
         TD3MoverBinary(LEntity).StateStartTime, TD3MoverBinary(LEntity).MoveThread]);
     if LEntity is TD3Door then
-      Result := Result + Format(' trigger %d', [Ord(Assigned(TD3Door(LEntity).Trigger))]);
+      Result := Result + Format(' trigger %d aas %d', [Ord(Assigned(TD3Door(LEntity).Trigger)),
+        Ord(TD3Door(LEntity).AasAreaClosed)]);
     if LEntity is TD3TriggerHurt then
       Result := Result + Format(' hurt %d %d', [Ord(TD3TriggerHurt(LEntity).IsOn), TD3TriggerHurt(LEntity).NextTime]);
     if LEntity is TD3TriggerCount then

@@ -12,7 +12,8 @@ unit DelphiDoom.Tests.D3Game.AasMaps;
 interface
 
 uses
-  DUnitX.TestFramework, DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.Aas.Intf;
+  DUnitX.TestFramework, DelphiDoom.Scanner.IdDict, DelphiDoom.Geometry.Bounds, DelphiDoom.Aas.D3.Intf,
+  DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.Aas.Intf, DelphiDoom.Tests.D3Game.FakeNavigator;
 
 type
   /// <summary>The declaration <c>aas_types</c> and nothing else</summary>
@@ -37,6 +38,31 @@ type
     function GetDict: TIdDict;
   end;
 
+  /// <summary>A navigator of a map that counts the calls of SetAreaState and keeps the last one</summary>
+  // stile-ok: S05 il finto della sola fixture
+  TFakeAreaStateNavigator = class(TD3FakeNavigator, IAasMapNavigator)
+  strict private
+    FCalls: Integer;
+    FBounds: TGeoBounds;
+    FContents: Integer;
+    FDisabled: Boolean;
+  public
+    /// <summary>Always true</summary>
+    function Init(const AMapName: AnsiString; const AMapFileCrc: Cardinal): Boolean;
+    /// <summary>Nothing</summary>
+    procedure Shutdown;
+    /// <summary>Counts the call and keeps its arguments</summary>
+    function SetAreaState(const ABounds: TGeoBounds; const AAreaContents: Integer; const ADisabled: Boolean): Boolean;
+    /// <summary>The calls of SetAreaState</summary>
+    property Calls: Integer read FCalls;
+    /// <summary>The bounds of the last call</summary>
+    property Bounds: TGeoBounds read FBounds;
+    /// <summary>The contents of the last call</summary>
+    property Contents: Integer read FContents;
+    /// <summary>The state of the last call</summary>
+    property Disabled: Boolean read FDisabled;
+  end;
+
   [TestFixture]
   [Category('D3Game')]
   // stile-ok: S05 il finto sta con la sola fixture che lo usa
@@ -53,12 +79,34 @@ type
     procedure DovrebbeCreareUnNavigatorePerTipoAllaPrimaMappaSoltanto;
     [Test]
     procedure NonDovrebbeDareUnNavigatoreSenzaIlSuoFile;
+    /// <summary>idGameLocal::SetAASAreaState: every type gets the same bounds, contents and state</summary>
+    [Test]
+    procedure DovrebbePassareLoStatoDelleAreeAOgniTipo;
   end;
 
 implementation
 
 uses
-  DelphiDoom.Aas.D3.Intf, DelphiDoom.Aas.D3.Factory, DelphiDoom.D3Game.AasMaps;
+  DelphiDoom.Aas.D3.Factory, DelphiDoom.Geometry.Vec3, DelphiDoom.D3Game.AasMaps;
+
+function TFakeAreaStateNavigator.Init(const AMapName: AnsiString; const AMapFileCrc: Cardinal): Boolean;
+begin
+  Result := True;
+end;
+
+procedure TFakeAreaStateNavigator.Shutdown;
+begin
+end;
+
+function TFakeAreaStateNavigator.SetAreaState(const ABounds: TGeoBounds; const AAreaContents: Integer;
+  const ADisabled: Boolean): Boolean;
+begin
+  Inc(FCalls);
+  FBounds := ABounds;
+  FContents := AAreaContents;
+  FDisabled := ADisabled;
+  Result := True;
+end;
 
 constructor TFakeAasTypes.Create;
 begin
@@ -133,6 +181,37 @@ begin
   FMaps.Load('maps/one', 1);
   Assert.IsNull(FMaps.Find('aas48'));
   Assert.IsNull(FMaps.Find('aas_unknown'));
+end;
+
+procedure TTestD3GameAasMaps.DovrebbePassareLoStatoDelleAreeAOgniTipo;
+var
+  LNavigators: TArray<TFakeAreaStateNavigator>;
+  LNavigator: TFakeAreaStateNavigator;
+  LMaps: ID3AasMaps;
+begin
+  LNavigators := nil;
+  LMaps := TD3AasMaps.Create(TFakeAasTypes.Create,
+    function: IAasMapNavigator
+    var
+      LMade: TFakeAreaStateNavigator;
+    begin
+      LMade := TFakeAreaStateNavigator.Create;
+      LNavigators := LNavigators + [LMade];
+      Result := LMade;
+    end);
+  LMaps.Load('maps/one', 1);
+  LMaps.SetAreaState(TGeoBounds.Make(TGeoVec3.Make(1, 2, 3), TGeoVec3.Make(4, 5, 6)), 12, True);
+  Assert.AreEqual(2, Length(LNavigators));
+  for LNavigator in LNavigators do
+  begin
+    Assert.AreEqual(1, LNavigator.Calls);
+    Assert.AreEqual(12, LNavigator.Contents);
+    Assert.IsTrue(LNavigator.Disabled);
+    Assert.AreEqual(Single(2), LNavigator.Bounds.Mins.Y);
+    Assert.AreEqual(Single(6), LNavigator.Bounds.Maxs.Z);
+  end;
+  LMaps.SetAreaState(TGeoBounds.Make(TGeoVec3.Make(1, 2, 3), TGeoVec3.Make(4, 5, 6)), 12, False);
+  Assert.IsFalse(LNavigators[1].Disabled);
 end;
 
 end.

@@ -32,7 +32,7 @@ uses
   DelphiDoom.D3Game.Push.Intf,
   DelphiDoom.IdLib.Math.Vec4, DelphiDoom.D3Game.ActorScripts.Intf, DelphiDoom.Aas.D3.Intf, DelphiDoom.D3Sound.Intf,
   DelphiDoom.D3Game.DamageEffect.Intf, DelphiDoom.D3Game.DamageStats.Intf, DelphiDoom.D3Game.RadiusDamage.Intf,
-  DelphiDoom.D3Game.SaveGame.Intf;
+  DelphiDoom.D3Game.SaveGame.Intf, DelphiDoom.Geometry.Bounds;
 
 type
   TD3Entity = class;
@@ -124,6 +124,11 @@ type
     function IsShuttingDown: Boolean;
     /// <summary>idGameLocal::GetAAS( name ): nil if the map has no navigation of that type</summary>
     function FindAas(const AName: AnsiString): IAasNavigator;
+    /// <summary>
+    ///   idGameLocal::SetAASAreaState: the areas with any of <c>AAreaContents</c> that touch the bounds are switched
+    ///   off (<c>AClosed</c>) or on again for the routing of every type of navigation
+    /// </summary>
+    procedure SetAasAreaState(const ABounds: TGeoBounds; const AAreaContents: Integer; const AClosed: Boolean);
     /// <summary>
     ///   idGameLocal::ProjectDecal: a decal on the static models around a point (g_decals on); an angle of 0 draws a
     ///   random one, even with no render world
@@ -709,7 +714,7 @@ type
 implementation
 
 uses
-  DelphiDoom.IdLib.Text.Strings, DelphiDoom.MathCore.Float.Conversions, DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.TraceModel,
+  DelphiDoom.IdLib.Text.Strings, DelphiDoom.MathCore.Float.Conversions, DelphiDoom.Geometry.TraceModel,
   DelphiDoom.Geometry.Vec3, DelphiDoom.D3Game.PhysicsStatic, DelphiDoom.D3Game.ClipConvert,
   DelphiDoom.D3Game.Dormancy.Intf, DelphiDoom.Decl.Material.Types, DelphiDoom.D3Game.Push,
   DelphiDoom.D3Game.GamePush.Intf;

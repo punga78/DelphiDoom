@@ -3,7 +3,7 @@
 {  DelphiDoom: Doom 3 game library - the navigation files of the map           }
 {                                                                              }
 {  Port of Doom 3 (id Software): game\Game_local.cpp (the aas list of Init,    }
-{  LoadMap and GetAAS( name )).                                                }
+{  LoadMap, GetAAS( name ) and SetAASAreaState).                               }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -22,7 +22,8 @@ unit DelphiDoom.D3Game.AasMaps;
 interface
 
 uses
-  System.SysUtils, System.Generics.Collections, DelphiDoom.Aas.D3.Intf, DelphiDoom.D3Game.Intf,
+  System.SysUtils, System.Generics.Collections, DelphiDoom.Geometry.Bounds, DelphiDoom.Aas.D3.Intf,
+  DelphiDoom.D3Game.Intf,
   DelphiDoom.D3Game.Aas.Intf;
 
 type
@@ -50,6 +51,8 @@ type
     procedure Unload;
     /// <summary>idGameLocal::GetAAS( name ): the names are compared with the case, as the original does</summary>
     function Find(const AName: AnsiString): IAasNavigator;
+    /// <summary>idGameLocal::SetAASAreaState: idAAS::SetAreaState of every type, in the order of the declaration</summary>
+    procedure SetAreaState(const ABounds: TGeoBounds; const AAreaContents: Integer; const AClosed: Boolean);
   end;
 
 implementation
@@ -130,6 +133,15 @@ begin
         Result := FNavigators[LIndex];
       Break;
     end;
+end;
+
+procedure TD3AasMaps.SetAreaState(const ABounds: TGeoBounds; const AAreaContents: Integer; const AClosed: Boolean);
+var
+  LNavigator: IAasMapNavigator;
+begin
+  // idAASLocal::SetAreaState does nothing without a file
+  for LNavigator in FNavigators do
+    LNavigator.SetAreaState(ABounds, AAreaContents, AClosed);
 end;
 
 end.
