@@ -15,6 +15,10 @@ uses
   DelphiDoom.Greed.Types, DelphiDoom.Greed.SaveTypes, DelphiDoom.Greed.Actor.Types, DelphiDoom.Greed.World.Intf,
   DelphiDoom.Tests.Greed.LevelScenarios, DelphiDoom.Tests.Greed.LevelRunner;
 
+const
+  SCopyPlaneCall = 'CopyPlane';
+  SRecordSizeMismatch = 'player_t and TGreedPlayerRecord differ in size';
+
 type
   PGreedPlayerRecord = ^TGreedPlayerRecord;
 
@@ -387,7 +391,7 @@ begin
     gpFloorHeight:
       Move(floorheight[0], ATiles[0], 4096);
   else
-    raise Exception.Create('CopyPlane');
+    raise Exception.Create(SCopyPlaneCall);
   end;
 end;
 
@@ -491,7 +495,7 @@ var
 begin
   try
     if SizeOf(player_t) <> SizeOf(TGreedPlayerRecord) then
-      raise Exception.Create('player_t and TGreedPlayerRecord differ in size');
+      raise Exception.Create(SRecordSizeMismatch);
     GoldenPath := ParamStr(1);
     if GoldenPath = 'nessuno' then
       GoldenPath := '';

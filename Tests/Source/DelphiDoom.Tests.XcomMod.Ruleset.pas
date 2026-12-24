@@ -109,6 +109,9 @@ uses
   DelphiDoom.XcomMod.RuleMissionScript, DelphiDoom.XcomMod.RuleRegistry, DelphiDoom.XcomMod.MapDataSet,
   DelphiDoom.XcomMod.UnitStats, DelphiDoom.XcomMod.IntStringMap;
 
+const
+  SFileNotFound = 'File %s not found';
+
 { TXcomFixedShared }
 
 function TXcomFixedShared.MaxSharedSounds(const ASet: string): Integer;
@@ -175,7 +178,7 @@ end;
 function TXcomMemoryFiles.LoadBytes(const AVirtualFile: string): TBytes;
 begin
   if not FBinary.TryGetValue(AVirtualFile, Result) then
-    raise EXcomModException.CreateFmt('File %s not found', [AVirtualFile]);
+    raise EXcomModException.CreateFmt(SFileNotFound, [AVirtualFile]);
 end;
 
 function TXcomMemoryFiles.LoadYaml(const AVirtualFile: string): IYamlNode;
@@ -183,7 +186,7 @@ var
   LText: string;
 begin
   if not FFiles.TryGetValue(AVirtualFile, LText) then
-    raise EXcomModException.CreateFmt('File %s not found', [AVirtualFile]);
+    raise EXcomModException.CreateFmt(SFileNotFound, [AVirtualFile]);
   Result := TYamlFactory.CreateParser.Load(TEncoding.UTF8.GetBytes(LText));
 end;
 

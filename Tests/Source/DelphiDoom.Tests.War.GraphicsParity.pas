@@ -56,6 +56,8 @@ uses
   System.IOUtils, DUnitX.Exceptions, DelphiDoom.War.Factory, DelphiDoom.Tests.War.PngWriter;
 
 const
+  SPngOutputNotSet =
+    'DELPHIDOOM_WAR_PNG_OUT non e'' impostata: i PNG di ispezione non si scrivono (vanno fuori dal repository)';
   // a full screen image, a sprite of 65 frames of 48 x 48, a cursor and the image of a tileset
   IMAGE_SAMPLE = 216;
   SPRITE_SAMPLE = 279;
@@ -260,7 +262,7 @@ var
 begin
   LFolder := GetEnvironmentVariable('DELPHIDOOM_WAR_PNG_OUT');
   if LFolder = '' then
-    raise ETestIgnored.Create('DELPHIDOOM_WAR_PNG_OUT non e'' impostata: i PNG di ispezione non si scrivono (vanno fuori dal repository)');
+    raise ETestIgnored.Create(SPngOutputNotSet);
   LCatalog := TWarFactory.CreateCatalog;
   LGraphics := TWarFactory.CreateGraphics(TWarFactory.OpenFile(TWarRealData.RequireDataWar, LCatalog), LCatalog);
   ForceDirectories(LFolder);

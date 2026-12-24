@@ -34,6 +34,9 @@ uses
   calllog,
   DelphiDoom.Tests.Greed.PlayerScenarios;
 
+const
+  SPlayerGoldenUsage = 'PlayerGolden <golden file> [<file of the values of every tic> <scenario>]';
+
 var
   Maps: array[1..PLAYER_MAP_COUNT] of TPlayerMap;
   SavedWeapons: array[0..SizeOf(weapons) - 1] of byte;
@@ -443,7 +446,7 @@ var
 begin
   try
     if ParamCount < 1 then
-      raise Exception.Create('PlayerGolden <golden file> [<file of the values of every tic> <scenario>]');
+      raise Exception.Create(SPlayerGoldenUsage);
     LDump := -1;
     if ParamCount >= 3 then
       LDump := StrToInt(ParamStr(3));

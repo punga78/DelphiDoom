@@ -30,6 +30,10 @@ implementation
 uses
   System.SysUtils, DelphiDoom.Threading.Types;
 
+const
+  SShortClassName = 'E';
+  SShortMessage = 'm';
+
 procedure TTestThreadingTypes.DovrebbeTenereClasseEMessaggioDellEccezioneOriginale;
 var
   LError: EWorkerJobException;
@@ -61,7 +65,7 @@ begin
   Assert.WillRaiseDescendant(
     procedure
     begin
-      raise EWorkerJobException.Create('E', 'm');
+      raise EWorkerJobException.Create(SShortClassName, SShortMessage);
     end, EThreadingException);
 end;
 

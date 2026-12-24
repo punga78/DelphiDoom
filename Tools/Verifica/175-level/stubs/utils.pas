@@ -27,6 +27,10 @@ procedure KillSprite(const sp: Pscaleobj_t; const weapon: integer);
 implementation
 uses SysUtils, raven, d_video, r_public, harness_level, DelphiDoom.Greed.SaveTypes, DelphiDoom.Greed.Actor.Types,
   DelphiDoom.Tests.Greed.LevelScenarios;
+
+const
+  SRespawnPlayerCall = 'respawnplayer';
+
 type
   PGreedPlayerRecord = ^TGreedPlayerRecord;
 var
@@ -58,7 +62,7 @@ begin
 end;
 procedure respawnplayer;
 begin
-  raise Exception.Create('respawnplayer');
+  raise Exception.Create(SRespawnPlayerCall);
 end;
 procedure KillSprite(const sp: Pscaleobj_t; const weapon: integer);
 var g: TGreedSprite;

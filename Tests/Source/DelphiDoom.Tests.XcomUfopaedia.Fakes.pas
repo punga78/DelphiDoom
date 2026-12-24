@@ -93,6 +93,7 @@ uses
   DelphiDoom.Yaml.Factory, DelphiDoom.Yaml.Types;
 
 const
+  SNoSurface = 'no surface %s';
   STANDARD_RULES =
     'items:'#10 +
     '  - type: STR_RIFLE'#10 +
@@ -432,7 +433,7 @@ function TUfopaediaResources.GetSurface(const AName: string): TXcomSurface;
 begin
   FAsked.Add(AName);
   if FMissing.Contains(AName) then
-    raise EXcomEngineException.Create('no surface ' + AName);
+    raise EXcomEngineException.CreateFmt(SNoSurface, [AName]);
   if not FSurfaces.TryGetValue(AName, Result) then
   begin
     if AName = 'INTERWIN.DAT' then
