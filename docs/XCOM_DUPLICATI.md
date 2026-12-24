@@ -192,19 +192,6 @@ dato vero: palette e colori sintetici):
 Oracolo a 8 bit: `TTestXcomRealBattlescape` (pixel contro il vero `Map::draw()`, tabelle di trasparenza identiche alle
 vere) resta verde; il bagliore e' solo a 32 bit e non tocca i PNG a 8 bit. Suite a Win32 e Win64: `XcomBattle` 411 -> 413 (410 riuscite, 3 saltate), `XcomTour` 186/186, `XcomBattleStates` 226/230, `XcomDebriefing` 52/52, nessuna fallita; `Xcom32` compila a Win32 e Win64.
 
-**Esaminate e non fatte, con il motivo**:
-
-| # | Motivo |
-|---|---|
-| I3 | Gira a ogni fotogramma e qui non si misura il tempo: resta da fare con la misura a coppie |
-| I7 | Serve un `IFileStore` nel costruttore di `TXcomDiskSaveCatalog`: cambia l'API per togliere due righe |
-| W3 | `Snapshot` converte per pixel (non e' una palette); gli altri due siti darebbero un buffer di 768 byte e una tabella di gamma identita' a ogni fotogramma: piu' codice di prima |
-| W4 | Il decodificatore BMP passa dalla palette del file (`ReadPalette`, `PutPixels`) e il font vuole indici 0/1 con colori fissi: l'uguaglianza non e' dimostrata dalla lettura, e il dato e' un font incorporato caricato una volta |
-| W5 e sezione 7 `rand()` | Scelta di progetto: i due generatori stanno in `Battle` e `Geoscape`, che non si usano a vicenda; l'unita' comune va in una libreria nuova o esistente, con i percorsi di tutti i progetti |
-| sezione 7 mono/stereo dei decoder | Non uguali: con piu' di due canali `SndfileDecoder` prende il canale 1, `Mp3Decoder` l'ultimo, e `Mp3Decoder` scarta oltre 2 canali |
-| sezione 7 pi greco, `AreSame`, conversione nautica, `RoundFloat`/`RoundHalfAway`, poligono | Tipi e ordine delle operazioni diversi (`Single`, `Double`, `Extended` piegato): l'ultimo bit puo' cambiare |
-| W1, W7 | Come nella tabella "Rinviate" |
-
 ### D13: il difetto di `ValueOfBlock` non e' confermato
 
 `TXcomFileOptionsStore.ValueOfBlock` (e `SameValue`) tolgono gli apici esterni e poi fanno `Replace('\"', '"')` e
@@ -237,9 +224,7 @@ progetto `XcomTour`, che compila Battle e Geoscape insieme):
   valori noti di msvcrt dopo `srand(1)` (41, 18467, 6334), 310 semi (compresi 0, `$FFFFFFFF`, `$80000000`) per 1000
   numeri contro la copia di `TXcomLegacyRandom.Next`, e `Seed` a meta' sequenza. `..\Framework\Matematica\MathCore`
   nel percorso di `Xcom32` e delle suite `XcomBattle`, `XcomBattleStates`, `XcomDebriefing`, `XcomGeoscape`,
-  `XcomStrategy`, `XcomTour`, `XcomUfopaedia`. `TOplMsvcrtNoise` (Opl) **non** e' stato portato sulla stessa classe: da' solo il
-  bit basso e non ha `Seed`; toccarlo vuol dire aggiungere il percorso di MathCore ai 6 progetti che compilano Opl per
-  togliere 4 righe (resta come voce aperta, rischio nullo).
+  `XcomStrategy`, `XcomTour`, `XcomUfopaedia`. `TOplMsvcrtNoise` (Opl) e' passato alla stessa classe nel quarto passo.
 - **Poligono del globo (sezione 7, "punto nel poligono")**: `TXcomGlobe.GetPolygonFromLonLat` (Geoscape) era il testo
   di `TXcomPolygonLandMap.PolygonAt` (Strategy) con altri nomi di variabile; ora chiama
   `TXcomPolygonLandMap.FindPolygon` (nuova funzione di classe: `PolygonAt` la chiama a sua volta, le due logiche non sono
@@ -248,38 +233,78 @@ progetto `XcomTour`, che compila Battle e Geoscape insieme):
   copia della vecchia funzione del globo, con almeno 1000 trovati e 1000 non trovati; senza poligoni nil; `InsideLand`
   uguale su 5000 punti.
 
-**Esaminate in questo passo e non sostituite** (la differenza o il costo non permettono la prova di uguaglianza):
+## Esito finale di ogni voce (quarto passo, 2026-12-24)
 
-| # | Motivo |
-|---|---|
-| I3 | Gira a ogni fotogramma: il costo di una chiamata per riga si misura a coppie, e le misure di tempo nella VM non sono affidabili; resta aperta |
-| I7 | Cambia l'API (`IFileStore` nel costruttore, 1 chiamante in produzione e 4 nei test per togliere due righe) |
-| W3 | Tre punti con tre forme diverse (`TXcomColors` a 256 voci, un array aperto di `Min(255, High)`, per pixel in `Snapshot`): l'adattatore a 768 byte e' piu' codice di quello che toglie, e `BlendOverlay` copia meno di 256 voci |
-| W4 | Non equivalente per costruzione: il font vuole gli **indici** 0/1 con colori fissi e l'indice 1 e' il bit acceso, `TTextureBmpDecoder` da' i **colori** della palette del file; per ritrovare l'indice bisognerebbe assumere la palette del BMP (nero/bianco, non provato) |
-| W1, W7 | Come prima: W1 dopo il ritaglio e solo a palette uguali (ciclo caldo), W7 cambia la posizione nel messaggio di `EXcomDataException` su un file troncato |
-| `RoundFloat`/`RoundHalfAway`, pi greco, `AreSame`, conversione nautica | Tipi e ordine delle operazioni diversi (`Single`/`Double`/`Extended` piegato): l'ultimo bit puo' differire, non e' una sostituzione "identica" |
-| mono/stereo dei decoder | Non uguali (canali oltre il secondo): come prima |
-### Rinviate o non fatte, con il motivo
+Fatte in questo passo, ognuna con un test di uguaglianza contro una copia del testo di prima:
 
-| # | Motivo |
-|---|---|
-| I2, W2 | Fatte nel secondo passo (sotto) |
-| I3 | `Zoom` gira a ogni fotogramma: una chiamata per riga al posto dell'indice precalcolato va misurata; non e' rischio quasi nullo |
-| I6 `FrameCount` | Una sola lettura di 4 byte: un cursore creato e liberato aggiunge codice senza toglierne |
-| I7 | `TXcomDiskSaveCatalog` non riceve un `IFileStore`: una dipendenza nuova dal costruttore per togliere due righe |
-| W1 | Ciclo caldo di `BlitKeyed`, uguale solo dopo ritaglio e con palette identiche; l'audit stesso dice "solo se resta leggibile" |
-| W3, W4 | L'adattatore cambia il dato in ingresso (256 terne per la palette, intestazione e palette del BMP del font): rischio medio |
-| W5 | Serve un `Next` o un generatore `rand()` in uno strato basso, usato da Opl e da Xcom: scelta di progetto |
-| W7 | Su un file troncato cambia la posizione nel messaggio di `EXcomDataException`: non e' identica |
-| D1-D13 | Simili ma diverse: la delega cambierebbe il risultato |
+- **W7**: il cursore `TLbmCursor` di `TXcomLbmReader` e' `TXcomLbmByteReader` (sottoclasse di `TByteReader` con
+  `RaiseOverrun` che solleva `EXcomDataException`, lo schema di `Framework\Base\Bytes`). La differenza annotata prima
+  (posizione nel messaggio su un file troncato) non c'e': il vecchio cursore avanzava byte per byte e falliva sempre
+  in fondo ai dati, quindi l'adattatore mette nel messaggio la lunghezza dei dati. Test
+  `DelphiDoom.Tests.Xcom.LbmCursorParity` (3): tutto il corpus `lbm.corpus.txt`, ogni troncamento di un file su sei,
+  20000 file con byte alterati o tagliati (seme fisso); uguali immagine, palette, classe e messaggio dell'eccezione.
+- **`TOplMsvcrtNoise`** (Opl) usa `TMsvcRandom`; `..\Framework\Matematica\MathCore` aggiunto ai tre progetti dei sei
+  che compilano Opl e non l'avevano (`Keen32`, `Tests.Opl`, `Tests.XcomEngine`). Test
+  `DelphiDoom.Tests.Opl.NoiseParity` (2): 300 semi per 2000 bit e 100000 bit dal seme 1.
+- **pi greco**: le due costanti private `PI_VALUE` di `Projectile` e `TileEngine` sono tolte; usano `XCOM_PI` di
+  `XcomMod.Areas` (stesso tipo `Double`, stesso letterale: stesso valore bit per bit, per costruzione; nessun test
+  di uguaglianza a parte, restano le suite `XcomBattle` e i golden di battaglia).
 
-## Issue da aprire (una per libreria)
+| Voce | Cosa | Esito | Motivo se resta |
+|---|---|---|---|
+| I1 | `FindColor` -> `TNearestColor` | sostituito | |
+| I2 | ricerca della tabella di trasparenza -> `TNearestColor` | sostituito | |
+| I3 | `Zoom` e `SourceIndexes` -> `StretchRow8` | resta | L'uscita sarebbe la stessa (`floor(x * S / D)`), ma `StretchRow8` fa per ogni pixel un prodotto, una divisione e due confronti dove `Zoom` somma un passo gia' calcolato, a ogni fotogramma e fino alla misura della finestra; il Framework non ha un nucleo a passi precalcolati. `SourceIndexes` produce indici, non righe: nel Framework non c'e' |
+| I4 | `Overlay` -> `CopyTransparent8` | sostituito | |
+| I5 | somma Adlib -> `AddSaturated` | sostituito | |
+| I6 | letture little endian di `CatArchive` e `WordTableReader` -> `TByteReader` | sostituito | |
+| I6 | `TXcomPckDecoder.FrameCount` | resta | Una lettura di 4 byte: creare e liberare un cursore aggiunge codice senza toglierne |
+| I7 | `DeleteSave`/`SaveExists` -> `TFileStore` | resta | Sono chiamate di una riga alla RTL, come quelle dentro `TFileStore`: non c'e' logica duplicata; servirebbe una dipendenza nuova nel costruttore |
+| W1 | ciclo di `BlitKeyed` -> `CopyRowsTransparent8` | resta | Il nucleo copre solo il ramo a palette identiche; il ciclo con la mappa dei colori resta, quindi si aggiungerebbe una chiamata senza togliere il ciclo |
+| W2 | bagliore -> `TImagingColorMath.Add` | sostituito | |
+| W3 | palette -> `$FFRRGGBB` -> `TScreenPalette.Convert` | resta | Il Framework legge terne RGB (passo 3) e una tabella di gamma; Xcom ha record di 4 byte: servirebbe copiare 768 byte e una gamma identita', piu' codice delle tre righe che toglie (e `Snapshot` non converte una palette) |
+| W4 | font del terminale -> `TTextureBmpDecoder` | resta | Non equivalente: il font vuole gli **indici** 0/1 del BMP con colori fissi, il decodificatore da' i **colori** della palette del file |
+| W5 | `rand()` di MSVC di Battle e Geoscape -> `TMsvcRandom` | sostituito | |
+| W5 | `TOplMsvcrtNoise` -> `TMsvcRandom` | sostituito | |
+| W6 | taglio a 16 bit -> `TPcmSaturation.Clamp` | sostituito | Il guadagno in `Single` prima della somma resta a Xcom |
+| W7 | cursore LBM -> `TByteReader` | sostituito | |
+| D1 | `BlitEnlarged` / `StretchRowsTransparent8`, `ExpandRows8` | resta | Passo 16.16 (deriva se la scala non e' una potenza di 2), niente ritaglio; `ExpandRows8` opaco e a fattori fissi |
+| D2 | `TXcomMath.Clamp` / `TIdMath.ClampInt` | resta | Con Min > Max Xcom da' Max (come `std::min(std::max)`), il Framework Min |
+| D3 | miscele del compositore e dei veli / `TImagingColorMath.Average` | resta | Formule e arrotondamenti diversi: i pixel cambiano |
+| D4 | bande nere / `TGameHostPictureLayout` | resta | Arrotondamento e rapporto dei pixel diversi |
+| D5 | `FindColor` / `TColorMatcher.BestColor` | resta | Altra regola di partenza; il giusto e' `TNearestColor` (I1, fatto) |
+| D6 | VLQ di `TXcomGmConverter` / `Xmi`, `M2m` | resta | Maschera a 28 bit e `TList<Byte>` contro `TStream` ed eccezione |
+| D7 | riconoscimento del formato audio | resta | Ordine di SDL_mixer; il Framework non espone un "accetta" ed e' piu' severo sugli MP3 |
+| D8 | `TXcomStringMap` / `TIdBinSearch`, `TIdStrings.Cmp` | resta | API diversa; `Cmp` si ferma a `#0` e lavora su `AnsiString` |
+| D9 | `TXcomFileMap` / `TFolderFiles` | resta | Priorita' delle cartelle opposta, unione dei percorsi e accesso al disco diversi |
+| D10 | `TXcomDiskFileSystem` / `TFileStore`, `TGameDisk` | resta | Eccezioni, creazione delle cartelle, file di 0 byte ed elenco diversi |
+| D11 | `TXcomSoundConverter` / lettori WAV e ricampionatore | resta | Intestazione fissa di 44 byte e campione piu' vicino (parita' con il vero OpenXcom) contro chunk e interpolazione lineare |
+| D12 | `TXcomYamlFields` / `IYamlNode.AsX` | resta | Nullo e genitore assente si comportano in modo diverso |
+| D13 | YAML scritto a mano / `TYamlEmitterUtils` | resta | L'emettitore scrive altre sequenze di escape: i file cambierebbero |
+| nome 1 | `TXcomMemoryVideoDevice` | resta | Non e' un duplicato: dispositivo dei test |
+| nome 2 | `TXcomRandom` | resta | Non e' un duplicato: generatore diverso (xorshift64*) |
+| nome 3 | gradi e radianti | resta | `Double` contro `Single`/`Extended` |
+| nome 4 | distanza sul globo, punto nel poligono | resta | Geometria sferica contro semipiani convessi |
+| nome 5 | `TXcomMidiTrack` | resta | Uscita diversa; il caricamento e' gia' quello del Framework |
+| nome 6 | `FormatNumber` | resta | Formato diverso |
+| nome 7 | `SerializeInt`/`UnserializeInt` | resta | Accesso per offset con controllo del valore |
+| nome 8 | `TXcomTileEngine.Distance` | resta | Risultato diverso da `TGeoMath.Sqrt` |
+| nome 9 | log degli errori e delle opzioni | resta | File riscritto in modo atomico, mai un'eccezione; il Framework non ha un sink su file |
+| nome 10 | `TXcomKeyNames` | resta | Tabella di codici diversa |
+| nome 11 | `options.cfg` | resta | YAML contro `.ini` |
+| nome 12 | seni del globo | resta | `Double` contro tabelle a virgola fissa di Doom |
+| sez. 5 | primitive di SDL_gfx, ombre, compositore, LBM/BDY RLE, scrittura atomica, timer, ... | resta | Nel Framework non c'e' un equivalente |
+| sez. 6 | 18 coppie | gia' deleganti | |
+| int. 1 | punto nel poligono (Strategy e Globe) | sostituito | |
+| int. 2 | `rand()` di MSVC | sostituito | |
+| int. 3 | `AreSame` (Save.Target e Geoscape.Globe) | resta | **Non equivalenti** a Win32 con la precisione estesa dell'x87: per `2^-52` e `-2^-106` Save dice uguali e Globe no (contro lo zero coincidono; con `TXcomFloatMode` attivo, a 53 bit, e a Win64 non c'e' differenza). Unirle cambia il globo dove gira in precisione estesa. Test `DelphiDoom.Tests.XcomTour.AreSameEdge` (2) |
+| int. 4 | conversione nautica (4 posti) | resta | Tre forme di pi greco diverse (letterale piegato, `XCOM_PI` diviso a runtime, `System.PI`): l'ultimo bit puo' differire; le due uguali (`Geography`, `Craft`) sono due righe in librerie di livello diverso |
+| int. 5 | `RNG::percent` | resta | `Generate(0, 99) < x` e' una riga, scritta come nel C++; `TXcomBattleTypes`/`Percent` privati la nominano dove serve: un aiuto comune non toglie codice |
+| int. 6 | mono/stereo dei due decoder | resta | Duplicato solo interno: due cicli di 6 righe. Per 1 e 2 canali coincidono; differiscono nel rifiuto (`Mp3Decoder` scarta oltre 2 canali, `SndfileDecoder` tiene i primi due). Nel Framework non c'e' un equivalente e una unit per una funzione costa quanto toglie |
+| int. 7 | pi greco | sostituito | |
+| int. 8 | `RoundFloat` / `TXcomMath.RoundHalfAway` | resta | Il parametro `Single` di `RoundFloat` e' il passo di arrotondamento del C++ (`float`): con il `Double` di `RoundToInt` servirebbero tre variabili `Single` in piu' per togliere cinque righe |
+| int. 9 | elenco dei file di una cartella | resta | Filtri e ordinamenti diversi (`CompareStr` sui `.rul`, `.sav`/`.asav` per estensione esatta) |
+| int. 10 | scritture non atomiche (`FontGridGenerator`, `DiskNewBattleStore`) | resta | Non e' un duplicato del Framework; renderle atomiche cambia il comportamento (file di prova rigenerabili; `battle.cfg` ignora l'errore come il C++) |
 
-| Libreria | Contenuto proposto |
-|---|---|
-| `XcomBattlescape` | I2 (tabella di trasparenza su `TNearestColor`), W2 (bagliore su `TImagingColorMath.Add`) |
-| `XcomSurface` | W1 (ciclo di `BlitKeyed`, solo se resta leggibile), W3 per `BlendOverlay` |
-| `XcomEngine` | I3 (`Zoom` e `SourceIndexes` su `StretchRow8`, con misura), W3 (palette a 32 bit), W4 (font del terminale), I7; le due differenze di formato dal C++ trovate con D13 |
-| `XcomFormats` | W7 (cursore LBM) |
-| `XcomAudio` | mono/stereo dei due decoder |
-| `XcomBattle`, `XcomGeoscape` | W5 (`rand()` di MSVC in un solo posto), duplicati interni della sezione 7 |
+Con questa tabella l'audit e' chiuso: non restano voci da aprire come issue. Le due differenze di formato dal C++
+trovate con D13 (sotto) non sono duplicati e non sono corrette.
