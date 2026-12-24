@@ -757,22 +757,22 @@ begin
     TInfoHeaderState.MT_GREENBLOOD := Ord(MT_BLOOD);
   if not TInfoCommonRoutines.Info_ResolveMobjType('Blue Blood', @TInfoHeaderState.MT_BLUEBLOOD) then
     TInfoHeaderState.MT_BLUEBLOOD := Ord(MT_BLOOD);
-  if not TInfoCommonRoutines.Info_ResolveMobjType('SPLASH 2', @MT_SPLASHBASE) then
-    MT_SPLASHBASE := Ord(MT_NONE);
-  if not TInfoCommonRoutines.Info_ResolveMobjType('SPLASH', @MT_SPLASH) then
-    MT_SPLASH := Ord(MT_NONE);
-  if not TInfoCommonRoutines.Info_ResolveMobjType('LAVA SPLASH', @MT_LAVASPLASH) then
-    MT_LAVASPLASH := Ord(MT_NONE);
-  if not TInfoCommonRoutines.Info_ResolveMobjType('LAVA SMOKE', @MT_LAVASMOKE) then
-    MT_LAVASMOKE := Ord(MT_NONE);
-  if not TInfoCommonRoutines.Info_ResolveMobjType('SLUDGE SPLASH', @MT_SLUDGESPLASH) then
-    MT_SLUDGESPLASH := Ord(MT_NONE);
-  if not TInfoCommonRoutines.Info_ResolveMobjType('SLUDGE CHUNK', @MT_SLUDGECHUNK) then
-    MT_SLUDGECHUNK := Ord(MT_NONE);
-  if not TInfoCommonRoutines.Info_ResolveMobjType('NUKAGE SPLASH', @MT_NUKAGESPLASH) then
-    MT_NUKAGESPLASH := Ord(MT_NONE);
-  if not TInfoCommonRoutines.Info_ResolveMobjType('NUKAGE CHUNK', @MT_NUKAGECHUNK) then
-    MT_NUKAGECHUNK := Ord(MT_NONE);
+  if not TInfoCommonRoutines.Info_ResolveMobjType('SPLASH 2', @TSplashTypes.MT_SPLASHBASE) then
+    TSplashTypes.MT_SPLASHBASE := Ord(MT_NONE);
+  if not TInfoCommonRoutines.Info_ResolveMobjType('SPLASH', @TSplashTypes.MT_SPLASH) then
+    TSplashTypes.MT_SPLASH := Ord(MT_NONE);
+  if not TInfoCommonRoutines.Info_ResolveMobjType('LAVA SPLASH', @TSplashTypes.MT_LAVASPLASH) then
+    TSplashTypes.MT_LAVASPLASH := Ord(MT_NONE);
+  if not TInfoCommonRoutines.Info_ResolveMobjType('LAVA SMOKE', @TSplashTypes.MT_LAVASMOKE) then
+    TSplashTypes.MT_LAVASMOKE := Ord(MT_NONE);
+  if not TInfoCommonRoutines.Info_ResolveMobjType('SLUDGE SPLASH', @TSplashTypes.MT_SLUDGESPLASH) then
+    TSplashTypes.MT_SLUDGESPLASH := Ord(MT_NONE);
+  if not TInfoCommonRoutines.Info_ResolveMobjType('SLUDGE CHUNK', @TSplashTypes.MT_SLUDGECHUNK) then
+    TSplashTypes.MT_SLUDGECHUNK := Ord(MT_NONE);
+  if not TInfoCommonRoutines.Info_ResolveMobjType('NUKAGE SPLASH', @TSplashTypes.MT_NUKAGESPLASH) then
+    TSplashTypes.MT_NUKAGESPLASH := Ord(MT_NONE);
+  if not TInfoCommonRoutines.Info_ResolveMobjType('NUKAGE CHUNK', @TSplashTypes.MT_NUKAGECHUNK) then
+    TSplashTypes.MT_NUKAGECHUNK := Ord(MT_NONE);
   if not TInfoCommonRoutines.Info_ResolveMobjType('MT_GREENGIBS', @TInfoHeaderState.MT_GREENGIBS) then
     TInfoHeaderState.MT_GREENGIBS := Ord(MT_NONE);
   if not TInfoCommonRoutines.Info_ResolveMobjType('MT_BLUEGIBS', @TInfoHeaderState.MT_BLUEGIBS) then

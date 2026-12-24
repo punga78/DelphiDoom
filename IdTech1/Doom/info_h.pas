@@ -615,19 +615,26 @@ const
   EXTRANUMSTATES = 4000;
 
 // JVAL: 20200108 - Old extra DelphiDoom mobjs made dynamic
-var
-  // read by DelphiDoom.Engine.World.HitFloor and udmf_things in lines that the other games compile too: they stay
-  // here until the four games have the same class (issue #279)
-  MT_SPLASHBASE: integer = -2;
-  MT_SPLASH: integer = -2;
-  MT_LAVASPLASH: integer = -2;
-  MT_LAVASMOKE: integer = -2;
-  MT_SLUDGESPLASH: integer = -2;
-  MT_SLUDGECHUNK: integer = -2;
-  MT_NUKAGECHUNK: integer = -2;
-  MT_NUKAGESPLASH: integer = -2;
-
 type
+  /// <summary>
+  ///   The numbers of the splash things, with the same name in the four games (issue #279). Doom finds them by name
+  ///   after the ACTORDEF lumps (TInfoRoutines.Info_ResolveActordefActors); -2 until then
+  /// </summary>
+  TSplashTypes = class sealed
+  public
+    // Typed constants made writable by the {$J+} of Doom32.inc: initialized data as the old variables, with no
+    // code at the start
+    const
+      MT_SPLASHBASE: integer = -2;
+      MT_SPLASH: integer = -2;
+      MT_LAVASPLASH: integer = -2;
+      MT_LAVASMOKE: integer = -2;
+      MT_SLUDGESPLASH: integer = -2;
+      MT_SLUDGECHUNK: integer = -2;
+      MT_NUKAGECHUNK: integer = -2;
+      MT_NUKAGESPLASH: integer = -2;
+  end;
+
   /// <summary>The numbers of the extra things of Doom that only Doom reads (issue #279)</summary>
   TInfoHeaderState = class sealed
   public
