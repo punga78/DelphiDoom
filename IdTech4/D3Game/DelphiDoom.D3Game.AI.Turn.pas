@@ -22,7 +22,7 @@ unit DelphiDoom.D3Game.AI.Turn;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
@@ -70,6 +70,10 @@ type
     property Rate: Single read FRate write FRate;
     /// <summary>idAI::anim_turn_angles: not 0 while a turn animation drives the yaw</summary>
     property AnimAngles: Single read FAnimAngles;
+    /// <summary>The part of idAI::Save of the turn (T33): current and ideal yaw, rate, velocity, the animated turn</summary>
+    procedure SaveTo(const ASave: ID3SaveGame);
+    /// <summary>The same part of idAI::Restore</summary>
+    procedure RestoreFrom(const ARestore: ID3RestoreGame);
   end;
 
 implementation
@@ -185,6 +189,28 @@ end;
 procedure TD3AITurn.FollowAnim(const ADeltaYaw: Single);
 begin
   FCurrentYaw := TIdMath.AngleNormalize180(FAnimYaw + ADeltaYaw);
+end;
+
+procedure TD3AITurn.SaveTo(const ASave: ID3SaveGame);
+begin
+  ASave.WriteFloat(FCurrentYaw);
+  ASave.WriteFloat(FIdealYaw);
+  ASave.WriteFloat(FRate);
+  ASave.WriteFloat(FVelocity);
+  ASave.WriteFloat(FAnimYaw);
+  ASave.WriteFloat(FAnimAmount);
+  ASave.WriteFloat(FAnimAngles);
+end;
+
+procedure TD3AITurn.RestoreFrom(const ARestore: ID3RestoreGame);
+begin
+  FCurrentYaw := ARestore.ReadFloat;
+  FIdealYaw := ARestore.ReadFloat;
+  FRate := ARestore.ReadFloat;
+  FVelocity := ARestore.ReadFloat;
+  FAnimYaw := ARestore.ReadFloat;
+  FAnimAmount := ARestore.ReadFloat;
+  FAnimAngles := ARestore.ReadFloat;
 end;
 
 end.

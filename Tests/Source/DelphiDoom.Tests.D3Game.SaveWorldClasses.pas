@@ -331,7 +331,7 @@ begin
     for LName in TArray<AnsiString>.Create('idMover', 'idDoor', 'idTrigger_Fade', 'idTrigger_Hurt', 'idTrigger_Count',
       'idSplinePath', 'idItem', 'idPDAItem', 'idVideoCDItem', 'idObjective', 'idObjectiveComplete', 'idCameraView',
       'idCameraAnim', 'idEntityFx', 'idAnimatedEntity', 'idAFAttachment', 'idAnimated', 'idAFEntity_Generic',
-      'idMoveable', 'idMoveableItem', 'idMoveablePDAItem') do
+      'idMoveable', 'idMoveableItem', 'idMoveablePDAItem', 'idActor', 'idAI') do
       Assert.IsTrue(LTable.IsSaveable(LRig.Rig.Classes.GetClass(LName)), string(LName));
   finally
     LClasses := nil;

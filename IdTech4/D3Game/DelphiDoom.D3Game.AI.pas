@@ -34,7 +34,7 @@ uses
   DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.Physics.Monster, DelphiDoom.D3Game.AI.Avoidance,
   DelphiDoom.D3Game.AI.Kick, DelphiDoom.Aas.D3.Avoid.Intf, DelphiDoom.D3Game.AI.Missile,
   DelphiDoom.D3Game.Missile.Intf, DelphiDoom.D3Game.AI.Sight.Intf, DelphiDoom.D3Game.AI.Enemy,
-  DelphiDoom.D3Game.AI.Melee;
+  DelphiDoom.D3Game.AI.Melee, DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>talkState_t, with the values the scripts give to <c>setTalkState</c></summary>
@@ -244,6 +244,15 @@ type
     procedure DamageFeedback(const AVictim, AInflictor: TD3Entity; var ADamage: Integer); override;
     /// <summary>The melee (<c>melee_range</c>); nil in a world that is not a game</summary>
     property Melee: TD3AIMelee read FMelee;
+    /// <summary>
+    ///   idAI::Save (T33): the cinematics, activated, the chat time, the movement and joint flags, the turn, the talk
+    ///   state, the move and the saved move, the gravity and obstacle flags, the monster physics, the avoidance, the
+    ///   missiles and the enemy. The kick, the melee and the attack offsets are those of the spawn; the cinematics,
+    ///   the eye focus and the parts of idAI that are not ported are not written.
+    /// </summary>
+    class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
+    /// <summary>idAI::Restore over the AI the map spawned again</summary>
+    class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
   end;
 
 implementation
@@ -263,6 +272,7 @@ uses
 
 const
   SCinematicsNotPorted = 'idAI: the cinematics (''num_cinematics'') are not ported';
+  SSaveAI = 'idAI::Restore: the AI ''%s'' differs from the save';
   SNoHealth = 'entity ''%s'' doesn''t have health set';
   SAmbientKey = 'snd_ambient';
   SActivated = 'AI_ACTIVATED';
@@ -1512,6 +1522,73 @@ begin
   TakeDamage := not SpawnArgs.GetBool('noDamage');
   SetChatSound;
   StartAmbientSound;
+end;
+
+class procedure TD3AI.SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame);
+var
+  LAI: TD3AI;
+begin
+  LAI := TD3AI(AInstance);
+  ASave.WriteInt(LAI.FNumCinematics);
+  ASave.WriteBool(LAI.FActivated);
+  ASave.WriteInt(LAI.FChatTime);
+  ASave.WriteBool(LAI.FAllowMovement);
+  ASave.WriteBool(LAI.FAllowJointMod);
+  LAI.FTurning.SaveTo(ASave);
+  ASave.WriteInt(Ord(LAI.FTalkState));
+  LAI.FMovement.SaveTo(ASave);
+  ASave.WriteBool(LAI.FDisableGravity);
+  ASave.WriteBool(LAI.FIgnoreObstacles);
+  // the parts the spawn made or not (a world that is not a game has none of them)
+  ASave.WriteBool(Assigned(LAI.FBody));
+  if Assigned(LAI.FBody) then
+    LAI.FBody.SaveTo(ASave);
+  ASave.WriteBool(Assigned(LAI.FAvoidance));
+  if Assigned(LAI.FAvoidance) then
+    LAI.FAvoidance.SaveTo(ASave);
+  ASave.WriteBool(Assigned(LAI.FMissile));
+  if Assigned(LAI.FMissile) then
+    LAI.FMissile.SaveTo(ASave);
+  ASave.WriteBool(Assigned(LAI.FEnemy));
+  if Assigned(LAI.FEnemy) then
+    LAI.FEnemy.SaveTo(ASave);
+end;
+
+class procedure TD3AI.RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame);
+var
+  LAI: TD3AI;
+  LTalkState: Integer;
+begin
+  LAI := TD3AI(AInstance);
+  LAI.FNumCinematics := ARestore.ReadInt;
+  LAI.FActivated := ARestore.ReadBool;
+  LAI.FChatTime := ARestore.ReadInt;
+  LAI.FAllowMovement := ARestore.ReadBool;
+  LAI.FAllowJointMod := ARestore.ReadBool;
+  LAI.FTurning.RestoreFrom(ARestore);
+  LTalkState := ARestore.ReadInt;
+  if (LTalkState < Ord(Low(TD3TalkState))) or (LTalkState > Ord(High(TD3TalkState))) then
+    ARestore.Error(AnsiString(Format(SSaveAI, [string(LAI.GetName)])));
+  LAI.FTalkState := TD3TalkState(LTalkState);
+  LAI.FMovement.RestoreFrom(ARestore);
+  LAI.FDisableGravity := ARestore.ReadBool;
+  LAI.FIgnoreObstacles := ARestore.ReadBool;
+  if ARestore.ReadBool <> Assigned(LAI.FBody) then
+    ARestore.Error(AnsiString(Format(SSaveAI, [string(LAI.GetName)])));
+  if Assigned(LAI.FBody) then
+    LAI.FBody.RestoreFrom(ARestore);
+  if ARestore.ReadBool <> Assigned(LAI.FAvoidance) then
+    ARestore.Error(AnsiString(Format(SSaveAI, [string(LAI.GetName)])));
+  if Assigned(LAI.FAvoidance) then
+    LAI.FAvoidance.RestoreFrom(ARestore);
+  if ARestore.ReadBool <> Assigned(LAI.FMissile) then
+    ARestore.Error(AnsiString(Format(SSaveAI, [string(LAI.GetName)])));
+  if Assigned(LAI.FMissile) then
+    LAI.FMissile.RestoreFrom(ARestore);
+  if ARestore.ReadBool <> Assigned(LAI.FEnemy) then
+    ARestore.Error(AnsiString(Format(SSaveAI, [string(LAI.GetName)])));
+  if Assigned(LAI.FEnemy) then
+    LAI.FEnemy.RestoreFrom(ARestore);
 end;
 
 end.

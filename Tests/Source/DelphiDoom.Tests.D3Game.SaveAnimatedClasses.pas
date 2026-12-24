@@ -69,7 +69,7 @@ uses
   System.IOUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Decl.Factory,
   DelphiDoom.Decl.Source.Memory, DelphiDoom.DoomScript.Types, DelphiDoom.Models.Md5.JointMat,
   DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.AnimatedEntity,
-  DelphiDoom.D3Game.GameSaveGame, DelphiDoom.Tests.Shared.Files, DelphiDoom.Tests.D3Game.MapRig,
+  DelphiDoom.D3Game.GameSaveGame, DelphiDoom.D3Game.AI, DelphiDoom.Tests.Shared.Files, DelphiDoom.Tests.D3Game.MapRig,
   DelphiDoom.Tests.D3Game.SyntheticData;
 
 const
@@ -80,7 +80,33 @@ const
     '  anim af_pose models/test/cube.md5anim'#10 +
     '}'#10 +
     'entityDef anim_thing { "spawnclass" "idAnimated" "model" "test_cube" }'#10 +
-    'entityDef ragdoll_thing { "spawnclass" "idAFEntity_Generic" "model" "test_cube" }'#10;
+    'entityDef ragdoll_thing { "spawnclass" "idAFEntity_Generic" "model" "test_cube" }'#10 +
+    'entityDef ai_thing { "spawnclass" "idAI" "model" "test_cube" "size" "16 16 64" "health" "20" }'#10;
+  // an AI that walks between two points, turns, and plays an animation on the torso with its own thread
+  SAIScript =
+    'scriptEvent void waitFrame();'#10 +
+    'scriptEvent void animState( float channel, string name, float blend );'#10 +
+    'scriptEvent float playCycle( float channel, string name );'#10 +
+    'scriptEvent void moveToPosition( vector pos );'#10 +
+    'scriptEvent void waitMove();'#10 +
+    'scriptEvent void turnTo( float yaw );'#10 +
+    'scriptEvent float facingIdeal();'#10 +
+    'object pacer { void init(); void Torso_Idle(); };'#10 +
+    'void pacer::Torso_Idle() {'#10 +
+    '  playCycle( 1, "idle" );'#10 +
+    '  while( 1 ) { sys.waitFrame(); }'#10 +
+    '}'#10 +
+    'void pacer::init() {'#10 +
+    '  animState( 1, "Torso_Idle", 0 );'#10 +
+    '  while( 1 ) {'#10 +
+    '    moveToPosition( ''200 300 40'' );'#10 +
+    '    waitMove();'#10 +
+    '    turnTo( 90 );'#10 +
+    '    while( !facingIdeal() ) { waitFrame(); }'#10 +
+    '    moveToPosition( ''-200 300 40'' );'#10 +
+    '    waitMove();'#10 +
+    '  }'#10 +
+    '}'#10;
   // the figure of the tests of idAnimated: two boxes and a ball joint, high enough to fall for a while
   SFigure =
     'articulatedFigure test_figure {'#10 +
@@ -98,7 +124,8 @@ const
     // an animation in a cycle from the spawn: every run plays it, whatever the frame of the save
     '{'#10'"classname" "anim_thing"'#10'"name" "thing3"'#10'"start_anim" "idle"'#10'"origin" "-200 0 0"'#10'}'#10 +
     '{'#10'"classname" "ragdoll_thing"'#10'"name" "body1"'#10'"articulatedFigure" "test_figure"'#10 +
-    '"origin" "0 100 96"'#10'"angles" "30 45 10"'#10'}'#10;
+    '"origin" "0 100 96"'#10'"angles" "30 45 10"'#10'}'#10 +
+    '{'#10'"classname" "ai_thing"'#10'"name" "pacer1"'#10'"origin" "0 300 40"'#10'"scriptobject" "pacer"'#10'}'#10;
 
 function Bits(const AValue: Single): string;
 var
@@ -139,7 +166,7 @@ begin
   FFiles := TIdLibMemoryFileSystem.Create;
   FFilesRef := FFiles;
   FFiles.SetFile('script/doom_defs.script', TD3SyntheticData.DOOM_DEFS);
-  FFiles.SetFile('script/doom_main.script', TD3SyntheticData.DOOM_MAIN);
+  FFiles.SetFile('script/doom_main.script', TD3SyntheticData.DOOM_MAIN + SAIScript);
   FFiles.SetFile('maps/a.map', TD3MapRig.MapText(True) + SEntities);
   SetDataFile('models/test/cube.md5mesh', 'cube.md5mesh');
   SetDataFile('models/test/cube.md5anim', 'cube.md5anim');
@@ -250,6 +277,10 @@ begin
       Ord(LEntity.IsHidden)]) + Bits(LOrigin.X) + Bits(LOrigin.Y) + Bits(LOrigin.Z);
     for LRow := 0 to 2 do
       Result := Result + Bits(LAxis.Rows[LRow].X) + Bits(LAxis.Rows[LRow].Y) + Bits(LAxis.Rows[LRow].Z);
+    if LEntity is TD3AI then
+      Result := Result + Format(' ai %d %d', [Ord(TD3AI(LEntity).Movement.State.Command),
+        Ord(TD3AI(LEntity).Movement.State.Status)]) + Bits(TD3AI(LEntity).Turning.CurrentYaw) +
+        Bits(TD3AI(LEntity).Turning.IdealYaw);
     if LEntity is TD3AnimatedEntity then
     begin
       // the pose of the joints at the time of the game: the animations of the channels and the figure

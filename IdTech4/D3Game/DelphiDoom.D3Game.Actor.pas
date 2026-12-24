@@ -31,7 +31,8 @@ uses
   DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.AFEntity.Gibbable, DelphiDoom.D3Game.Entity,
   DelphiDoom.D3Game.AFAttachment, DelphiDoom.D3Game.Actor.Anims, DelphiDoom.D3Game.Actor.Script,
   DelphiDoom.D3Game.ActorScripts.Intf, DelphiDoom.D3Game.Animation.Intf, DelphiDoom.D3Game.Intf,
-  DelphiDoom.D3Game.AF, DelphiDoom.D3Game.DamageEffect.Intf, DelphiDoom.D3Game.Actor.Pain;
+  DelphiDoom.D3Game.AF, DelphiDoom.D3Game.DamageEffect.Intf, DelphiDoom.D3Game.Actor.Pain,
+  DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
@@ -224,6 +225,15 @@ type
     property PainThreshold: Integer read FPainThreshold;
     /// <summary>The <c>finalBoss</c> key</summary>
     property FinalBoss: Boolean read FFinalBoss;
+    /// <summary>
+    ///   idActor::Save (T33): team, rank, modelOffset, viewAxis, the combat bounds, fovDot, the pain values, finalBoss,
+    ///   the visual that follows the view, the head and the attachments, the animations and the script with their
+    ///   threads, the blink, the time of the pain and the warning of the gib. The combat model, the AAS location and
+    ///   the damage groups that are not ported are not written.
+    /// </summary>
+    class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
+    /// <summary>idActor::Restore over the actor, its head and its attachments that the map spawned again</summary>
+    class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
   end;
 
 implementation
@@ -237,6 +247,7 @@ uses
 
 const
   SScriptObjectMissing = 'Script object ''%s'' not found on entity ''%s''.';
+  SSaveAttachments = 'idActor::Restore: the attachments of ''%s'' differ from the save';
   SCannotSpawnAttachment = 'Couldn''t spawn ''%s'' to attach to entity ''%s''';
   SAttachJointNotFound = 'Joint ''%s'' not found for attaching ''%s'' on ''%s''';
   SHeadJointNotFound = 'Joint ''%s'' not found for ''head_joint'' on ''%s''';
@@ -1139,6 +1150,72 @@ begin
   if Assigned(LHead) then
     LHead.Show;
   ShowBound(True);
+end;
+
+class procedure TD3Actor.SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame);
+var
+  LActor: TD3Actor;
+  LIndex: Integer;
+begin
+  LActor := TD3Actor(AInstance);
+  ASave.WriteInt(LActor.FTeam);
+  ASave.WriteInt(LActor.FRank);
+  ASave.WriteVec3(LActor.FModelOffset);
+  ASave.WriteMat3(LActor.FViewAxis);
+  ASave.WriteBool(LActor.FUseCombatBounds);
+  ASave.WriteFloat(LActor.FFovDot);
+  ASave.WriteInt(LActor.FPainDelay);
+  ASave.WriteInt(LActor.FPainThreshold);
+  ASave.WriteBool(LActor.FFinalBoss);
+  ASave.WriteBool(LActor.FVisualFollowsView);
+  ASave.WriteInt(LActor.FHead.Value);
+  ASave.WriteInt(Length(LActor.FAttachments));
+  for LIndex := 0 to Length(LActor.FAttachments) - 1 do
+    ASave.WriteInt(LActor.FAttachments[LIndex].Value);
+  LActor.FAnims.SaveTo(ASave);
+  LActor.FScript.SaveTo(ASave);
+  ASave.WriteBool(LActor.FScriptFailed);
+  ASave.WriteInt(LActor.FBlinkAnim);
+  ASave.WriteInt(LActor.FBlinkTime);
+  ASave.WriteInt(LActor.FBlinkMinimum);
+  ASave.WriteInt(LActor.FBlinkMaximum);
+  ASave.WriteInt(LActor.FPainTime);
+  LActor.FPain.SaveTo(ASave);
+  ASave.WriteBool(LActor.FGibWarned);
+end;
+
+class procedure TD3Actor.RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame);
+var
+  LActor: TD3Actor;
+  LIndex: Integer;
+begin
+  LActor := TD3Actor(AInstance);
+  LActor.FTeam := ARestore.ReadInt;
+  LActor.FRank := ARestore.ReadInt;
+  LActor.FModelOffset := ARestore.ReadVec3;
+  LActor.FViewAxis := ARestore.ReadMat3;
+  LActor.FUseCombatBounds := ARestore.ReadBool;
+  LActor.FFovDot := ARestore.ReadFloat;
+  LActor.FPainDelay := ARestore.ReadInt;
+  LActor.FPainThreshold := ARestore.ReadInt;
+  LActor.FFinalBoss := ARestore.ReadBool;
+  LActor.FVisualFollowsView := ARestore.ReadBool;
+  LActor.FHead := TD3EntityPtr.FromValue(ARestore.ReadInt);
+  // the head and the attachments are spawned by the spawn of the actor: the same number on the same map
+  if ARestore.ReadInt <> Length(LActor.FAttachments) then
+    ARestore.Error(AnsiString(Format(SSaveAttachments, [string(LActor.GetName)])));
+  for LIndex := 0 to Length(LActor.FAttachments) - 1 do
+    LActor.FAttachments[LIndex] := TD3EntityPtr.FromValue(ARestore.ReadInt);
+  LActor.FAnims.RestoreFrom(ARestore);
+  LActor.FScript.RestoreFrom(ARestore);
+  LActor.FScriptFailed := ARestore.ReadBool;
+  LActor.FBlinkAnim := ARestore.ReadInt;
+  LActor.FBlinkTime := ARestore.ReadInt;
+  LActor.FBlinkMinimum := ARestore.ReadInt;
+  LActor.FBlinkMaximum := ARestore.ReadInt;
+  LActor.FPainTime := ARestore.ReadInt;
+  LActor.FPain.RestoreFrom(ARestore);
+  LActor.FGibWarned := ARestore.ReadBool;
 end;
 
 end.

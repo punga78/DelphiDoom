@@ -22,7 +22,7 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.Models.Anim.Animator, DelphiDoom.Models.Anim.Types,
-  DelphiDoom.D3Game.ActorScripts.Intf;
+  DelphiDoom.D3Game.ActorScripts.Intf, DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
@@ -82,12 +82,19 @@ type
     property BlendFrames: Integer read FBlendFrames write FBlendFrames;
     /// <summary>idAnimState::lastAnimBlendFrames</summary>
     property LastBlendFrames: Integer read FLastBlendFrames write FLastBlendFrames;
+    /// <summary>
+    ///   idAnimState::Save (T33): the thread (its place in the list of the machine), the state, idleAnim, disabled
+    ///   and the two blend frames. The channel and the animator are those of the spawn.
+    /// </summary>
+    procedure SaveTo(const ASave: ID3SaveGame);
+    /// <summary>idAnimState::Restore</summary>
+    procedure RestoreFrom(const ARestore: ID3RestoreGame);
   end;
 
 implementation
 
 uses
-  DelphiDoom.Models.Anim.Blend.Types;
+  DelphiDoom.Models.Anim.Blend.Types, DelphiDoom.D3Game.SaveScriptThread;
 
 constructor TD3AnimState.Create;
 begin
@@ -214,6 +221,26 @@ begin
   Result := Default(TAnimFlags);
   if (not FDisabled) and (not AnimDone(0)) and HasAnimator(LAnimator) then
     Result := LAnimator.GetAnimFlags(LAnimator.CurrentAnim(FChannel).GetAnimNum);
+end;
+
+procedure TD3AnimState.SaveTo(const ASave: ID3SaveGame);
+begin
+  TD3SaveScriptThread.WriteThread(ASave, FThread);
+  ASave.WriteString(FState);
+  ASave.WriteBool(FIdleAnim);
+  ASave.WriteBool(FDisabled);
+  ASave.WriteInt(FBlendFrames);
+  ASave.WriteInt(FLastBlendFrames);
+end;
+
+procedure TD3AnimState.RestoreFrom(const ARestore: ID3RestoreGame);
+begin
+  TD3SaveScriptThread.ReadThread(ARestore, FThread);
+  FState := ARestore.ReadString;
+  FIdleAnim := ARestore.ReadBool;
+  FDisabled := ARestore.ReadBool;
+  FBlendFrames := ARestore.ReadInt;
+  FLastBlendFrames := ARestore.ReadInt;
 end;
 
 end.

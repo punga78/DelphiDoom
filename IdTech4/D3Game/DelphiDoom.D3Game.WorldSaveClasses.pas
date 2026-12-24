@@ -45,7 +45,7 @@ uses
   DelphiDoom.D3Game.ObjectiveComplete, DelphiDoom.D3Game.Camera.View, DelphiDoom.D3Game.Camera.Anim,
   DelphiDoom.D3Game.EntityFx, DelphiDoom.D3Game.AnimatedEntity, DelphiDoom.D3Game.AFAttachment,
   DelphiDoom.D3Game.AFEntity.Base, DelphiDoom.D3Game.Animated, DelphiDoom.D3Game.Item.Moveable,
-  DelphiDoom.D3Game.Moveable;
+  DelphiDoom.D3Game.Moveable, DelphiDoom.D3Game.Actor, DelphiDoom.D3Game.AI;
 
 class procedure TD3WorldSaveClasses.RegisterClasses(const ATable: TD3SaveClassTable);
 
@@ -128,6 +128,9 @@ begin
   RegisterIfDeclared('idMoveableItem', TD3MoveableItem.SaveClass, TD3MoveableItem.RestoreClass);
   RegisterIfDeclared('idMoveablePDAItem', nil, nil);
   RegisterIfDeclared('idMoveable', TD3Moveable.SaveClass, TD3Moveable.RestoreClass);
+  // the actors and the AI, last
+  RegisterIfDeclared('idActor', TD3Actor.SaveClass, TD3Actor.RestoreClass);
+  RegisterIfDeclared('idAI', TD3AI.SaveClass, TD3AI.RestoreClass);
 end;
 
 end.
