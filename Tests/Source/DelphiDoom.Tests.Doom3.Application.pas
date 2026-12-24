@@ -27,6 +27,8 @@ type
     function Run(const AArguments: TArray<string>): Integer; overload;
     function Run(const AArguments: TArray<string>; const ASoundDevice: TD3SoundDeviceFactory): Integer; overload;
     function Output: string;
+    procedure AddSaveMap;
+    class function LineOf(const AOutput, APrefix: string): string; static;
   public
     [Setup]
     procedure Setup;
@@ -56,6 +58,8 @@ type
     procedure DovrebbeRifiutareSoundRecordSenzaFile;
     [Test]
     procedure DovrebbeRifiutareIlSalvataggioContandoLeClassiCheLoImpediscono;
+    [Test]
+    procedure DovrebbeProseguireDopoIlCaricamentoComeLaCorsaSenzaInterruzione;
     [Test]
     procedure DovrebbeUscireConErroreSeIlSalvataggioDaCaricareNonEsiste;
     [Test]
@@ -217,12 +221,11 @@ const
 var
   LStream: TStream;
 begin
-  // the map of the tests has a door, and the player spawns the entity of its weapon: neither can be saved yet
+  // the map of the tests has a door, which cannot be saved yet (the empty weapon of the player can)
   Assert.AreEqual(D3_EXIT_FAILURE, Run(['-headless', '-frames', '10', '-savegame', '5', SFile, '+map', 'a']), Output);
-  Assert.IsTrue(Output.Contains('savegame: frame 5, refused: idGameLocal::SaveGame: these classes cannot be saved:'),
-    Output);
+  Assert.IsTrue(Output.Contains('savegame: frame 5, refused: idGameLocal::SaveGame: these classes cannot be saved: ' +
+    'idDoor' + sLineBreak), Output);
   Assert.IsTrue(Output.Contains('savegame: cannot be saved: idDoor 1' + sLineBreak), Output);
-  Assert.IsTrue(Output.Contains('savegame: cannot be saved: idWeapon 1' + sLineBreak), Output);
   // the run goes on to the summary; nothing is written
   Assert.IsTrue(Output.Contains('frames: 10' + sLineBreak), Output);
   LStream := FDisk.OpenRead(SFile);
@@ -231,6 +234,67 @@ begin
   finally
     LStream.Free;
   end;
+end;
+
+procedure TTestDoom3Application.AddSaveMap;
+const
+  // the floor of TD3MapRig with a rotating mover, the point where the player starts and no door
+  SMap = 'Version 2'#10 +
+    '{'#10'"classname" "worldspawn"'#10'{'#10'brushDef3'#10'{'#10 +
+    '( 1 0 0 -528 ) ( ( 0.0156 0 0 ) ( 0 0.0156 0 ) ) "textures/solid" 0 0 0'#10 +
+    '( -1 0 0 -528 ) ( ( 0.0156 0 0 ) ( 0 0.0156 0 ) ) "textures/solid" 0 0 0'#10 +
+    '( 0 1 0 -528 ) ( ( 0.0156 0 0 ) ( 0 0.0156 0 ) ) "textures/solid" 0 0 0'#10 +
+    '( 0 -1 0 -528 ) ( ( 0.0156 0 0 ) ( 0 0.0156 0 ) ) "textures/solid" 0 0 0'#10 +
+    '( 0 0 1 0 ) ( ( 0.0156 0 0 ) ( 0 0.0156 0 ) ) "textures/solid" 0 0 0'#10 +
+    '( 0 0 -1 -16 ) ( ( 0.0156 0 0 ) ( 0 0.0156 0 ) ) "textures/solid" 0 0 0'#10 +
+    '}'#10'}'#10'}'#10 +
+    '{'#10'"classname" "func_rotating"'#10'"name" "rot1"'#10'"origin" "-200 0 64"'#10'"size" "16 16 16"'#10 +
+    '"start_on" "1"'#10'"speed" "45"'#10'}'#10 +
+    '{'#10'"classname" "info_player_start"'#10'"origin" "100 0 20"'#10'"angle" "30"'#10'}'#10;
+  SScript = 'void main() { sys.println( "save map" ); }'#10;
+  SDecls = 'entityDef func_rotating { "spawnclass" "idRotater" }'#10;
+begin
+  FDisk.AddText(SGameFolder + 'def\save.def', SDecls);
+  FDisk.AddText(SGameFolder + 'maps\s.map', SMap);
+  FDisk.AddText(SGameFolder + 'maps\s.script', SScript);
+end;
+
+class function TTestDoom3Application.LineOf(const AOutput, APrefix: string): string;
+var
+  LLine: string;
+begin
+  Result := '';
+  for LLine in AOutput.Split([sLineBreak]) do
+    if LLine.StartsWith(APrefix) then
+      Exit(LLine);
+end;
+
+procedure TTestDoom3Application.DovrebbeProseguireDopoIlCaricamentoComeLaCorsaSenzaInterruzione;
+const
+  SFile = 'c:\save\s.sav';
+var
+  LSaved: string;
+  LLoaded: string;
+begin
+  AddSaveMap;
+  // the run with no interruption, saved at frame 20; the player walks forward all the time (the same usercmd in the two
+  // runs: testUsercmd is not in the save)
+  Assert.AreEqual(D3_EXIT_OK, Run(['-headless', '-frames', '40', '-savegame', '20', SFile, '-gamedigest', '+map', 's',
+    '+testUsercmd', 'forward', '127']), Output);
+  LSaved := Output;
+  FOutput.Clear;
+  // the save loaded into the map, 20 frames
+  Assert.AreEqual(D3_EXIT_OK, Run(['-headless', '-frames', '20', '-loadgame', SFile, '-gamedigest', '+map', 's',
+    '+testUsercmd', 'forward', '127']), Output);
+  LLoaded := Output;
+  Assert.IsTrue(LSaved.Contains('savegame: frame 20, '), LSaved);
+  Assert.IsTrue(LLoaded.Contains('loadgame: c:\save\s.sav, game time 320 ms, game frame 20'), LLoaded);
+  // the restore gives back what was saved, and the frames after it are the frames of the run with no interruption
+  Assert.AreEqual(LineOf(LSaved, 'saved game digest: ').Substring(Length('saved ')),
+    LineOf(LLoaded, 'restored game digest: ').Substring(Length('restored ')), 'the state at the save');
+  Assert.AreNotEqual('', LineOf(LSaved, 'game digest: time 640, frame 40'), LSaved);
+  Assert.AreEqual(LineOf(LSaved, 'game digest: '), LineOf(LLoaded, 'game digest: '), 'the state at the end');
+  Assert.AreEqual(LineOf(LSaved, 'player physics: '), LineOf(LLoaded, 'player physics: '), 'the player');
 end;
 
 procedure TTestDoom3Application.DovrebbeUscireConErroreSeIlSalvataggioDaCaricareNonEsiste;

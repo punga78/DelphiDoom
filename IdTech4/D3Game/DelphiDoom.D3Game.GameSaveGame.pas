@@ -23,7 +23,7 @@ interface
 
 uses
   System.SysUtils, System.Classes, System.Generics.Collections, DelphiDoom.DoomScript.Machine,
-  DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Local, DelphiDoom.D3Game.SaveGame.Intf;
+  DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Local, DelphiDoom.D3Game.SaveGame.Intf, DelphiDoom.D3Game.SaveGame.Types;
 
 type
   /// <summary>
@@ -55,6 +55,8 @@ type
     procedure SaveScriptObjects(const AStream: TStream);
     procedure RestoreScriptObjects(const ARestore: ID3RestoreGame; const AStream: TStream;
       const ANumbers: TArray<Integer>);
+    class procedure CheckSaveState(const ARestore: ID3RestoreGame; const AState: TD3GameSaveState;
+      const AMaxSpawnId: Integer); static;
   public
     /// <summary>
     ///   The save of a game (not owned) with the classes of its entities and its script machine (not owned; nil for a
@@ -90,7 +92,7 @@ implementation
 
 uses
   DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.ScriptObject, DelphiDoom.DoomScript.SaveStream,
-  DelphiDoom.D3Game.Types, DelphiDoom.D3Game.SaveGame.Types, DelphiDoom.D3Game.SaveGame,
+  DelphiDoom.D3Game.Types, DelphiDoom.D3Game.SaveGame,
   DelphiDoom.D3Game.RestoreGame;
 
 const
@@ -101,6 +103,13 @@ const
   SScriptError = 'idGameLocal::InitFromSaveGame: %s';
   SNoMachine = 'idGameLocal::InitFromSaveGame: the save has the scripts and the game has none';
   SNoScriptObject = 'idGameLocal::InitFromSaveGame: entity %d has no script object';
+  SDuplicateEntity = 'idGameLocal::InitFromSaveGame: entity %d is twice in the table';
+  SBadActiveEntity = 'idGameLocal::InitFromSaveGame: invalid active entity (%d)';
+  SBadFirstFreeIndex = 'idGameLocal::InitFromSaveGame: invalid firstFreeIndex (%d)';
+  SBadNumEntities = 'idGameLocal::InitFromSaveGame: invalid number of entities (%d)';
+  SBadSpawnCount = 'idGameLocal::InitFromSaveGame: invalid spawnCount (%d)';
+  // the spawn ids fit in the bits above the entity number (idGameLocal::RegisterEntity)
+  D3_MAX_SPAWN_COUNT = 1 shl (32 - D3_GENTITYNUM_BITS);
 
 type
   TD3SavedEntity = record
@@ -218,6 +227,22 @@ begin
   finally
     LKnown.Free;
   end;
+end;
+
+class procedure TD3GameSaveGame.CheckSaveState(const ARestore: ID3RestoreGame; const AState: TD3GameSaveState;
+  const AMaxSpawnId: Integer);
+begin
+  // the game takes these as indexes of its table and as the next spawn ids: a damaged save would write outside the
+  // table at the next spawn or give an entity the spawn id of another (the original copies them as they are)
+  if (AState.FirstFreeIndex < D3_MAX_CLIENTS) or (AState.FirstFreeIndex > D3_ENTITYNUM_MAX_NORMAL) then
+    ARestore.Error(AnsiString(Format(SBadFirstFreeIndex, [AState.FirstFreeIndex])));
+  if (AState.NumEntities < 0) or (AState.NumEntities > D3_MAX_GENTITIES) then
+    ARestore.Error(AnsiString(Format(SBadNumEntities, [AState.NumEntities])));
+  if (AState.NumEntitiesToDeactivate < 0) or (AState.NumEntitiesToDeactivate > D3_MAX_GENTITIES) then
+    ARestore.Error(AnsiString(Format(SBadNumEntities, [AState.NumEntitiesToDeactivate])));
+  if (AState.SpawnCount < D3_INITIAL_SPAWN_COUNT) or (AState.SpawnCount > D3_MAX_SPAWN_COUNT) or
+    (AState.SpawnCount <= AMaxSpawnId) then
+    ARestore.Error(AnsiString(Format(SBadSpawnCount, [AState.SpawnCount])));
 end;
 
 procedure TD3GameSaveGame.SaveScriptObjects(const AStream: TStream);
@@ -366,7 +391,10 @@ var
   LActive: TArray<Integer>;
   LObjects: TArray<TObject>;
   LNumbers: TArray<Integer>;
+  LIsActive: array of Boolean;
+  LMaxSpawnId: Integer;
 begin
+  LMaxSpawnId := -1;
   LRestore := TD3RestoreGame.Create(AStream, FClasses, nil, nil, FMaterials);
   LRestore.ReadBuildNumber;
   LCount := LRestore.ReadInt;
@@ -383,6 +411,11 @@ begin
     LNumber := LSaved[LIndex].Number;
     if (LNumber < 0) or (LNumber >= D3_MAX_GENTITIES) then
       LRestore.Error(AnsiString(Format(SBadCount, [LNumber])));
+    // the same entity twice would be restored twice (and its object twice in the list)
+    if LInSave[LNumber] then
+      LRestore.Error(AnsiString(Format(SDuplicateEntity, [LNumber])));
+    if LSaved[LIndex].SpawnId > LMaxSpawnId then
+      LMaxSpawnId := LSaved[LIndex].SpawnId;
     LEntity := FGame.Entities[LNumber];
     if (not Assigned(LEntity)) or (FGame.SpawnIds[LNumber] <> LSaved[LIndex].SpawnId) or
       (LEntity.GetClassname <> LSaved[LIndex].ClassName) or (LEntity.GetName <> LSaved[LIndex].Name) then
@@ -406,8 +439,16 @@ begin
   if (LCount < 0) or (LCount > D3_MAX_GENTITIES) then
     LRestore.Error(AnsiString(Format(SBadCount, [LCount])));
   SetLength(LActive, LCount);
+  SetLength(LIsActive, D3_MAX_GENTITIES);
   for LIndex := 0 to LCount - 1 do
-    LActive[LIndex] := LRestore.ReadInt;
+  begin
+    LNumber := LRestore.ReadInt;
+    // an entity of the table, once: the active list is a linked list of the entities
+    if (LNumber < 0) or (LNumber >= D3_MAX_GENTITIES) or (not LInSave[LNumber]) or LIsActive[LNumber] then
+      LRestore.Error(AnsiString(Format(SBadActiveEntity, [LNumber])));
+    LIsActive[LNumber] := True;
+    LActive[LIndex] := LNumber;
+  end;
   LState.NumEntitiesToDeactivate := LRestore.ReadInt;
   LState.SortPushers := LRestore.ReadBool;
   LState.SortTeamMasters := LRestore.ReadBool;
@@ -423,6 +464,7 @@ begin
   LState.Time := LRestore.ReadInt;
   LState.VacuumAreaNum := LRestore.ReadInt;
   LState.SpawnCount := LRestore.ReadInt;
+  CheckSaveState(LRestore, LState, LMaxSpawnId);
   FGame.RestoreSaveState(LState);
   if LRestore.ReadBool then
   begin
@@ -435,7 +477,10 @@ begin
       on E: EDoomScriptError do
         LRestore.Error(AnsiString(Format(SScriptError, [E.Message])));
     end;
-    FMachine.Entities.SpawnCount := LRestore.ReadInt;
+    LCount := LRestore.ReadInt;
+    if LCount < 0 then
+      LRestore.Error(AnsiString(Format(SBadSpawnCount, [LCount])));
+    FMachine.Entities.SpawnCount := LCount;
     // idEntity::Restore sets the name again: the entity variables of the scripts compiled again point to the entities
     for LIndex := 0 to Length(LSaved) - 1 do
       FGame.SetScriptEntity(LSaved[LIndex].Name, LSaved[LIndex].Number);

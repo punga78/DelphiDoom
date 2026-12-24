@@ -115,12 +115,17 @@ type
 
   /// <summary>
   ///   idRestoreGame: what a class reads of itself, in the order it was written. A damaged save is an error of the game
-  ///   (<c>ED3GameException</c>) that frees the objects made so far; nothing is read outside the stream.
+  ///   (<c>ED3GameException</c>) that frees the objects made so far if <c>RestoreObjects</c> has not started; nothing
+  ///   is read outside the stream.
   /// </summary>
   // stile-ok: S05 il contratto del salvataggio: le due facce di SaveGame.h e le due interfacce piccole che chiedono
   ID3RestoreGame = interface
     ['{4C91E7A2-6B05-4F38-9D1E-7A2C5B83E0D9}']
-    /// <summary>idRestoreGame::Error: frees the objects made by <c>CreateObjects</c> and raises the error of the game</summary>
+    /// <summary>
+    ///   idRestoreGame::Error: frees the objects made by <c>CreateObjects</c> (not once <c>RestoreObjects</c> has
+    ///   started: they refer to each other and belong to the caller, who frees them with <c>DeleteObjects</c>) and
+    ///   raises the error of the game
+    /// </summary>
     procedure Error(const AText: AnsiString);
     /// <summary>idRestoreGame::Read: fills a buffer</summary>
     procedure Read(var ABuffer; const ALength: Integer);
@@ -189,7 +194,10 @@ type
     ///   regenerated (<c>UpdateVisuals</c>, <c>Present</c>)
     /// </summary>
     procedure RestoreObjects;
-    /// <summary>idRestoreGame::DeleteObjects: frees the objects made by <c>CreateObjects</c></summary>
+    /// <summary>
+    ///   idRestoreGame::DeleteObjects: frees the objects made by <c>CreateObjects</c> and empties the list (a second
+    ///   call, or an error after it, frees nothing)
+    /// </summary>
     procedure DeleteObjects;
     /// <summary>
     ///   In place of <c>CreateObjects</c>, for a restore over objects that exist: the list of the objects is nil and

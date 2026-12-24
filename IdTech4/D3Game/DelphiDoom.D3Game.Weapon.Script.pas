@@ -23,7 +23,7 @@ unit DelphiDoom.D3Game.Weapon.Script;
 interface
 
 uses
-  DelphiDoom.D3Game.ActorScripts.Intf, DelphiDoom.D3Game.Entity;
+  DelphiDoom.D3Game.ActorScripts.Intf, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.SaveGame.Intf;
 
 const
   /// <summary>The boolean of the script object that the player sets while the attack button is down</summary>
@@ -108,6 +108,15 @@ type
     property State: AnsiString read FState;
     /// <summary>idealState</summary>
     property IdealState: AnsiString read FIdealState;
+    /// <summary>
+    ///   The script part of idWeapon::Save: the thread (its place in the list of the threads of the machine), isLinked,
+    ///   the state, the ideal state, the blend frames, the firing flag
+    /// </summary>
+    procedure SaveTo(const ASave: ID3SaveGame);
+    /// <summary>
+    ///   The restore of <c>SaveTo</c> after the restore of the machine: the thread is the one of the save at that place
+    /// </summary>
+    procedure RestoreFrom(const ARestore: ID3RestoreGame);
     /// <summary>animBlendFrames</summary>
     property BlendFrames: Integer read FBlendFrames write FBlendFrames;
     /// <summary>isFiring: the last state asked for is <c>Fire</c></summary>
@@ -117,9 +126,10 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Text.Strings;
+  System.SysUtils, DelphiDoom.IdLib.Text.Strings, DelphiDoom.D3Game.SavedScriptThread.Intf;
 
 const
+  SSaveThread: AnsiString = 'idWeapon::Restore: the thread of the weapon is not the one of the save';
   SConstructor = 'init';
   SDestructor = 'destroy';
   SFireState = 'Fire';
@@ -257,6 +267,48 @@ end;
 function TD3WeaponScript.Execute: Boolean;
 begin
   Result := Assigned(FThread) and FThread.Execute;
+end;
+
+procedure TD3WeaponScript.SaveTo(const ASave: ID3SaveGame);
+var
+  LSaved: ID3SavedScriptThread;
+  LIndex: Integer;
+begin
+  // idSaveGame::WriteObject( thread ): its place in the list of the threads that the machine saves
+  LIndex := -1;
+  if Supports(FThread, ID3SavedScriptThread, LSaved) then
+    LIndex := LSaved.GetThreadIndex;
+  ASave.WriteInt(LIndex);
+  ASave.WriteBool(FLinked);
+  ASave.WriteString(FState);
+  ASave.WriteString(FIdealState);
+  ASave.WriteInt(FBlendFrames);
+  ASave.WriteBool(FFiring);
+end;
+
+procedure TD3WeaponScript.RestoreFrom(const ARestore: ID3RestoreGame);
+var
+  LSaved: ID3SavedScriptThread;
+  LIndex: Integer;
+begin
+  // the restore of the machine freed the thread of the spawn: the weapon takes the one of the save
+  LIndex := ARestore.ReadInt;
+  if Supports(FThread, ID3SavedScriptThread, LSaved) <> (LIndex >= 0) then
+    ARestore.Error(SSaveThread);
+  if Assigned(LSaved) then
+  begin
+    try
+      LSaved.RebindThread(LIndex);
+    except
+      on E: EArgumentException do
+        ARestore.Error(AnsiString(E.Message));
+    end;
+  end;
+  FLinked := ARestore.ReadBool;
+  FState := ARestore.ReadString;
+  FIdealState := ARestore.ReadString;
+  FBlendFrames := ARestore.ReadInt;
+  FFiring := ARestore.ReadBool;
 end;
 
 function TD3WeaponScript.GetBoolean(const AName: AnsiString): Boolean;

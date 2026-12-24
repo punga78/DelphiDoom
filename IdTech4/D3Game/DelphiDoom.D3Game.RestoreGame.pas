@@ -33,7 +33,9 @@ type
   /// <summary>
   ///   idRestoreGame on a stream (not owned): the readers of the types, <c>CreateObjects</c> (the objects of the save,
   ///   made by their classes; index 0 is nil), <c>RestoreObjects</c> and the errors. The objects made belong to the
-  ///   caller after <c>RestoreObjects</c>; <c>DeleteObjects</c> and every error free them.
+  ///   caller after <c>RestoreObjects</c>; <c>DeleteObjects</c> frees them, an error frees them only before
+  ///   <c>RestoreObjects</c> starts (from then on they refer to each other: the caller frees them with
+  ///   <c>DeleteObjects</c>; the original deletes them in its Error).
   /// </summary>
   /// <remarks>
   ///   A read past the end of the stream is an error of the game (the idFile_Memory of the original stops and leaves
@@ -48,8 +50,11 @@ type
     FMaterialFinder: TD3SaveMaterialFinder;
     FObjects: TList<TObject>;
     FOwnsObjects: Boolean;
+    // RestoreObjects has started: an error does not free the objects any more
+    FHandedOver: Boolean;
     FBuildNumber: Integer;
     procedure FreeObjects;
+    procedure CheckTraceModel(const ATarget: TTraceModel);
     function ReadGeoVec3: TGeoVec3;
     function ReadGeoMat3: TGeoMat3;
   public
@@ -144,6 +149,10 @@ const
   SInvalidObjectCount = 'idRestoreGame::CreateObjects: invalid number of objects (%d)';
   SReadPastEnd = 'idRestoreGame::Read: read past the end of the save';
   SNilDictionary = 'idRestoreGame::ReadDict: no dictionary for %d pairs';
+  SBadTraceModelCounts = 'idRestoreGame::ReadTraceModel: invalid counts (%d vertexes, %d edges, %d polygons)';
+  SBadTraceModelEdge = 'idRestoreGame::ReadTraceModel: edge %d has the vertex %d';
+  SBadTraceModelPoly = 'idRestoreGame::ReadTraceModel: polygon %d has %d edges';
+  SBadTraceModelPolyEdge = 'idRestoreGame::ReadTraceModel: polygon %d has the edge %d';
 
 constructor TD3RestoreGame.Create(const AStream: TStream; const AClasses: ID3SaveClasses;
   const ASharedState: ID3SaveSharedState; const APrinter: ID3GamePrinter;
@@ -173,16 +182,25 @@ end;
 procedure TD3RestoreGame.FreeObjects;
 var
   LIndex: Integer;
+  LObjects: TArray<TObject>;
 begin
-  if FOwnsObjects then
-    for LIndex := 0 to FObjects.Count - 1 do
-      FObjects[LIndex].Free;
+  // the list goes first: a destructor that looks for an object of the restore finds none, and a second call frees
+  // nothing
+  LObjects := FObjects.ToArray;
   FObjects.Clear;
+  if FOwnsObjects then
+    for LIndex := 0 to Length(LObjects) - 1 do
+      LObjects[LIndex].Free;
+  FOwnsObjects := False;
+  FHandedOver := False;
 end;
 
 procedure TD3RestoreGame.Error(const AText: AnsiString);
 begin
-  FreeObjects;
+  // from RestoreObjects on the objects refer to each other and the caller may be using them: they are left to it
+  // (DeleteObjects); before, they are only the instances that CreateObjects made
+  if not FHandedOver then
+    FreeObjects;
   TD3GameErrors.RaiseError(FPrinter, AText);
 end;
 
@@ -459,6 +477,39 @@ begin
   ATarget.IsConvex := ReadBool;
   // the padding of the win32 native structs
   Read(LPadding, SizeOf(LPadding));
+  CheckTraceModel(ATarget);
+end;
+
+procedure TD3RestoreGame.CheckTraceModel(const ATarget: TTraceModel);
+var
+  LIndex: Integer;
+  LEdge: Integer;
+  LEdgeNumber: Integer;
+begin
+  // the original reads the counts and the indexes as they are: a damaged save makes every user of the trace model
+  // index outside its fixed arrays. Here such a save is an error (only the used slots are checked: the others are what
+  // the memory of the saving game had there)
+  if (ATarget.NumVerts < 0) or (ATarget.NumVerts > MAX_TRACEMODEL_VERTS) or (ATarget.NumEdges < 0) or
+    (ATarget.NumEdges > MAX_TRACEMODEL_EDGES) or (ATarget.NumPolys < 0) or
+    (ATarget.NumPolys > MAX_TRACEMODEL_POLYS) then
+    Error(AnsiString(Format(SBadTraceModelCounts, [ATarget.NumVerts, ATarget.NumEdges, ATarget.NumPolys])));
+  // the edges are numbered from 1 (edges[0] is not used)
+  for LIndex := 1 to ATarget.NumEdges do
+    for LEdge := 0 to 1 do
+      if (ATarget.Edges[LIndex].V[LEdge] < 0) or (ATarget.Edges[LIndex].V[LEdge] >= ATarget.NumVerts) then
+        Error(AnsiString(Format(SBadTraceModelEdge, [LIndex, ATarget.Edges[LIndex].V[LEdge]])));
+  for LIndex := 0 to ATarget.NumPolys - 1 do
+  begin
+    if (ATarget.Polys[LIndex].NumEdges < 0) or (ATarget.Polys[LIndex].NumEdges > MAX_TRACEMODEL_POLYEDGES) then
+      Error(AnsiString(Format(SBadTraceModelPoly, [LIndex, ATarget.Polys[LIndex].NumEdges])));
+    // an edge of a polygon is the number of an edge, negative when it is walked backwards
+    for LEdge := 0 to ATarget.Polys[LIndex].NumEdges - 1 do
+    begin
+      LEdgeNumber := Abs(ATarget.Polys[LIndex].Edges[LEdge]);
+      if (LEdgeNumber < 1) or (LEdgeNumber > ATarget.NumEdges) then
+        Error(AnsiString(Format(SBadTraceModelPolyEdge, [LIndex, ATarget.Polys[LIndex].Edges[LEdge]])));
+    end;
+  end;
 end;
 
 procedure TD3RestoreGame.ReadBuildNumber;
@@ -485,6 +536,7 @@ begin
   // objects.SetNum: what an earlier list held is not freed here (it may belong to the caller)
   FObjects.Clear;
   FOwnsObjects := True;
+  FHandedOver := False;
   FObjects.Count := LCount + 1;
   for LIndex := 1 to LCount do
   begin
@@ -500,6 +552,9 @@ procedure TD3RestoreGame.RestoreObjects;
 var
   LIndex: Integer;
 begin
+  // the objects are the caller's from here on, also when an error stops the restore (idRestoreGame::Error deletes
+  // them half restored, with their references to each other: here DeleteObjects does it when the caller says so)
+  FHandedOver := True;
   if Assigned(FSharedState) then
     FSharedState.Restore(Self);
   for LIndex := 1 to FObjects.Count - 1 do
@@ -520,6 +575,7 @@ begin
   FObjects.Add(nil);
   FObjects.AddRange(AObjects);
   FOwnsObjects := False;
+  FHandedOver := False;
 end;
 
 function TD3RestoreGame.ObjectCount: Integer;

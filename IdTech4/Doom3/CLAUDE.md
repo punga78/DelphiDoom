@@ -89,9 +89,10 @@ la causa era in `Framework\Formati\Wad` (vedi il suo `CLAUDE.md`). Quello che re
   `TD3Engine.SetMapLoaded` (`TD3EngineLinks` lo chiama dopo `LoadMap`, cioe' dopo la mappa e il giocatore, prima del
   primo fotogramma; un errore scarica la mappa). Il salvataggio di `TD3GameComposition.CreateSaveGame` registra le
   classi di `TD3WorldSaveClasses` e trova i materiali nel catalogo della collisione. **Non ci sono** i comandi
-  `savegame`/`loadgame` della console ne' la sessione (`D3Host`) che salva: le opzioni stanno nel programma. Su
-  `mars_city1` il salvataggio e' rifiutato (classi contate nel README).
-- Test: `Tests\DelphiDoom.Tests.D3Host` (`Doom3.Application` 19, `D3Game.Composition` 6), su un disco e file in
+  `savegame`/`loadgame` della console ne' la sessione (`D3Host`) che salva: le opzioni stanno nel programma. Il giro
+  salva/carica e' provato su una mappa sintetica (`TTestDoom3Application`); su `mars_city1` il salvataggio e'
+  rifiutato (classi contate nel README).
+- Test: `Tests\DelphiDoom.Tests.D3Host` (`Doom3.Application` 20, `D3Game.Composition` 6), su un disco e file in
   memoria; `-sound` si prova con un'uscita finta che non si apre (nessuna scheda audio aperta nei test).
 - **Suono (2026-12-23, T1)**: `-sound` e `-soundrecord <file.wav>` (opzioni del programma, prima del primo `+`); in coda
   al riepilogo `sound samples` (i totali di `listSounds`), `sound mix` (blocchi, valori, impronta FNV-1a 64) e, con le

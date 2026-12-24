@@ -62,6 +62,18 @@ type
     procedure DovrebbeContareLeEntitaDelleClassiCheNonSiPossonoSalvare;
     [Test]
     procedure DovrebbeRestituireLoScriptObjectDiUnaEntita;
+    [Test]
+    procedure DovrebbeRifiutareUnaEntitaDueVolteNellaTabella;
+    [Test]
+    [TestCase('FirstFreeIndexOltreLaTabella', '0,5000')]
+    [TestCase('FirstFreeIndexNegativo', '0,-1')]
+    [TestCase('NumEntitiesNegativo', '1,-1')]
+    [TestCase('EntitaAttivaFuoriTabella', '2,4095')]
+    [TestCase('NumEntitiesToDeactivateNegativo', '3,-7')]
+    [TestCase('SpawnCountNegativo', '4,-2')]
+    [TestCase('SpawnCountSottoGliSpawnId', '4,1')]
+    [TestCase('SpawnCountOltreIBit', '4,1048577')]
+    procedure DovrebbeRifiutareUnoStatoDelGiocoFuoriDaiLimiti(const AField, AValue: Integer);
   end;
 
 implementation
@@ -72,7 +84,8 @@ uses
   DelphiDoom.D3Game.GameSaveGame, DelphiDoom.D3Game.Player,
   System.Generics.Collections, DelphiDoom.MathCore.Float.Angles, DelphiDoom.DoomScript.Types,
   DelphiDoom.DoomScript.ScriptObject, DelphiDoom.Collision.Intf, DelphiDoom.Collision.Types,
-  DelphiDoom.IdLib.Math.Vec4, DelphiDoom.D3Game.Light, DelphiDoom.D3Game.Sound, DelphiDoom.D3Game.Trigger.Multi;
+  DelphiDoom.IdLib.Math.Vec4, DelphiDoom.D3Game.Light, DelphiDoom.D3Game.Sound, DelphiDoom.D3Game.Trigger.Multi,
+  DelphiDoom.D3Game.SaveGame, DelphiDoom.D3Game.RestoreGame;
 
 const
   SMapName = 'savetest';
@@ -659,6 +672,115 @@ begin
     Move(LObject.DataPtr(LObject.GetVariable('other', evFloat), SizeOf(Single))^, LValue, SizeOf(Single));
     Assert.AreEqual(Single(12.5), LValue, 'the field');
     LRestored.Frames(3);
+  finally
+    LRestored.Free;
+    LSaved.Free;
+    LStream.Free;
+  end;
+end;
+
+procedure TTestD3GameGameSaveGame.DovrebbeRifiutareUnaEntitaDueVolteNellaTabella;
+var
+  LRig: TD3MapRig;
+  LStream: TMemoryStream;
+  LSave: ID3SaveGame;
+  LEntity: TD3Entity;
+  LIndex: Integer;
+  LMessage: string;
+begin
+  LStream := TMemoryStream.Create;
+  LRig := CreateRig;
+  try
+    // a table that names the same entity twice (the rest of the save is missing: the table comes first)
+    LEntity := LRig.Game.FindEntity('static1');
+    LSave := TD3SaveGame.Create(LStream, CreateClasses(LRig), nil, nil);
+    LSave.WriteBuildNumber(D3_BUILD_NUMBER);
+    LSave.WriteInt(2);
+    for LIndex := 1 to 2 do
+    begin
+      LSave.WriteInt(LEntity.EntityNumber);
+      LSave.WriteInt(LRig.Game.SpawnIds[LEntity.EntityNumber]);
+      LSave.WriteString(LEntity.GetClassname);
+      LSave.WriteString(LEntity.GetName);
+    end;
+    LSave := nil;
+    LMessage := '';
+    try
+      RestoreFrom(LRig, LStream);
+    except
+      on E: ED3GameException do
+        LMessage := E.Message;
+    end;
+    Assert.Contains(LMessage, 'is twice in the table');
+  finally
+    LRig.Free;
+    LStream.Free;
+  end;
+end;
+
+procedure TTestD3GameGameSaveGame.DovrebbeRifiutareUnoStatoDelGiocoFuoriDaiLimiti(const AField, AValue: Integer);
+var
+  LSaved: TD3MapRig;
+  LRestored: TD3MapRig;
+  LStream: TMemoryStream;
+  LWalk: ID3RestoreGame;
+  LCount: Integer;
+  LIndex: Integer;
+  LPositions: array[0..4] of Int64;
+  LValue: Integer;
+begin
+  LStream := TMemoryStream.Create;
+  LSaved := nil;
+  LRestored := nil;
+  try
+    LSaved := CreateRig;
+    LSaved.Frames(5);
+    SaveTo(LSaved, LStream);
+    // the places of the members of idGameLocal in the save, walked as the restore reads them
+    LStream.Position := 0;
+    LWalk := TD3RestoreGame.Create(LStream, CreateClasses(LSaved), nil, nil, nil);
+    LWalk.ReadBuildNumber;
+    LCount := LWalk.ReadInt;
+    for LIndex := 1 to LCount do
+    begin
+      LWalk.ReadInt;
+      LWalk.ReadInt;
+      LWalk.ReadString;
+      LWalk.ReadString;
+    end;
+    LPositions[0] := LStream.Position;
+    LWalk.ReadInt;
+    LPositions[1] := LStream.Position;
+    LWalk.ReadInt;
+    LCount := LWalk.ReadInt;
+    Assert.IsTrue(LCount > 0, 'an active entity');
+    LPositions[2] := LStream.Position;
+    for LIndex := 1 to LCount do
+      LWalk.ReadInt;
+    LPositions[3] := LStream.Position;
+    LWalk.ReadInt;
+    LWalk.ReadBool;
+    LWalk.ReadBool;
+    LWalk.ReadInt;
+    LWalk.ReadString;
+    for LIndex := 1 to 3 do
+      LWalk.ReadInt;
+    LWalk.ReadBool;
+    LWalk.ReadBool;
+    for LIndex := 1 to 4 do
+      LWalk.ReadInt;
+    LPositions[4] := LStream.Position;
+    LWalk := nil;
+    // the hostile value
+    LValue := AValue;
+    LStream.Position := LPositions[AField];
+    LStream.WriteBuffer(LValue, SizeOf(LValue));
+    LRestored := CreateRig;
+    Assert.WillRaise(
+      procedure
+      begin
+        RestoreFrom(LRestored, LStream);
+      end, ED3GameException);
   finally
     LRestored.Free;
     LSaved.Free;
