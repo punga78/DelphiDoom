@@ -79,7 +79,9 @@ Non avvia il motore: file system di `Framework\Formati\Wad`, manager delle dichi
 
 - `Gl.Screen` la nomina **solo `Doom3.dpr`**: i test non linkano OpenGL e non aprono finestre.
 - `Gl.Context` ha un `class constructor` che rimette le maschere delle eccezioni in virgola mobile: senza, il solo
-  linkare `dglOpenGL` le spegnerebbe anche per `-headless`.
+  linkare `dglOpenGL` le spegnerebbe anche per `-headless`. Il contesto maschera FPU e SSE per tutta la sua vita con
+  `TD3FloatMask` di `IdTech4\D3Backend` (a Win32 `SetExceptionMask` non tocca MXCSR) e rimette le due maschere di prima;
+  senza test (serve un contesto vero): solo compilato.
 
 **Tempi di caricamento (issue #255).** `Doom3 -headless` su `game/mars_city1` (Win64): 10-16 s, erano 180-270 s;
 la causa era in `Framework\Formati\Wad` (vedi il suo `CLAUDE.md`). Quello che resta e' soprattutto la lettura del testo
