@@ -1,4 +1,4 @@
-{******************************************************************************}
+﻿{******************************************************************************}
 {                                                                              }
 {  DelphiDoom: unit tests of the game host library (DUnitX)                     }
 {  No window is made: the messages are made up and the displays are fakes       }
@@ -53,7 +53,11 @@ uses
   DelphiDoom.GameHost.WindowMouse in '..\Framework\Sistema\GameHost\DelphiDoom.GameHost.WindowMouse.pas',
   DelphiDoom.Tests.GameHost.WindowMouse in 'Source\DelphiDoom.Tests.GameHost.WindowMouse.pas',
   DelphiDoom.GameHost.ForegroundGate in '..\Framework\Sistema\GameHost\DelphiDoom.GameHost.ForegroundGate.pas',
-  DelphiDoom.Tests.GameHost.ForegroundGate in 'Source\DelphiDoom.Tests.GameHost.ForegroundGate.pas';
+  DelphiDoom.Tests.GameHost.ForegroundGate in 'Source\DelphiDoom.Tests.GameHost.ForegroundGate.pas',
+  DelphiDoom.Tests.GameHost.Keyboard in 'Source\DelphiDoom.Tests.GameHost.Keyboard.pas',
+  DelphiDoom.Tests.GameHost.Windowless in 'Source\DelphiDoom.Tests.GameHost.Windowless.pas',
+  DelphiDoom.Tests.GameHost.FakeColorDisplay in 'Source\DelphiDoom.Tests.GameHost.FakeColorDisplay.pas',
+  DelphiDoom.Tests.GameHost.VideoDeviceSelectorOptional in 'Source\DelphiDoom.Tests.GameHost.VideoDeviceSelectorOptional.pas';
 
 var
   Runner: ITestRunner;
