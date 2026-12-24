@@ -24,7 +24,8 @@ unit DelphiDoom.D3Game.PlayerView.Bob;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Angles, DelphiDoom.D3Game.PlayerView.Types;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Angles, DelphiDoom.D3Game.SaveGame.Intf,
+  DelphiDoom.D3Game.PlayerView.Types;
 
 type
   /// <summary>
@@ -91,6 +92,13 @@ type
     property LandTime: Integer read FLandTime;
     /// <summary>EyeHeight (eyeOffset.z)</summary>
     property EyeHeight: Single read FEyeHeight write FEyeHeight;
+    /// <summary>
+    ///   The part of idPlayer::Save: bobCycle, bobFoot, bobfracsin, bobFrac, xyspeed, viewBobAngles, viewBob,
+    ///   stepUpTime, stepUpDelta, landChange, landTime and the height of the eye
+    /// </summary>
+    procedure SaveTo(const ASave: ID3SaveGame);
+    /// <summary>The restore of <c>SaveTo</c></summary>
+    procedure RestoreFrom(const ARestore: ID3RestoreGame);
   end;
 
 implementation
@@ -109,6 +117,38 @@ begin
   inherited Create;
   FSettings := ASettings;
   FEyeHeight := ASettings.NormalViewHeight;
+end;
+
+procedure TD3PlayerViewBob.SaveTo(const ASave: ID3SaveGame);
+begin
+  ASave.WriteInt(FBobCycle);
+  ASave.WriteInt(FBobFoot);
+  ASave.WriteFloat(FBobFracSin);
+  ASave.WriteFloat(FBobFrac);
+  ASave.WriteFloat(FXySpeed);
+  ASave.WriteAngles(FViewBobAngles);
+  ASave.WriteVec3(FViewBob);
+  ASave.WriteInt(FStepUpTime);
+  ASave.WriteFloat(FStepUpDelta);
+  ASave.WriteInt(FLandChange);
+  ASave.WriteInt(FLandTime);
+  ASave.WriteFloat(FEyeHeight);
+end;
+
+procedure TD3PlayerViewBob.RestoreFrom(const ARestore: ID3RestoreGame);
+begin
+  FBobCycle := ARestore.ReadInt;
+  FBobFoot := ARestore.ReadInt;
+  FBobFracSin := ARestore.ReadFloat;
+  FBobFrac := ARestore.ReadFloat;
+  FXySpeed := ARestore.ReadFloat;
+  FViewBobAngles := ARestore.ReadAngles;
+  FViewBob := ARestore.ReadVec3;
+  FStepUpTime := ARestore.ReadInt;
+  FStepUpDelta := ARestore.ReadFloat;
+  FLandChange := ARestore.ReadInt;
+  FLandTime := ARestore.ReadInt;
+  FEyeHeight := ARestore.ReadFloat;
 end;
 
 class function TD3PlayerViewBob.BobFracSinOf(const ACycle: Integer): Single;

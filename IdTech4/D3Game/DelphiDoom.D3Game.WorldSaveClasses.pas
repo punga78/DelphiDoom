@@ -17,9 +17,10 @@ uses
 
 type
   /// <summary>
-  ///   The Save and Restore of the classes of the world that are ported so far (T16, slice 2a): idEntity, idWorldspawn,
-  ///   idStaticEntity and the periodic movers (idMover_Periodic, idRotater, idBobber, idPendulum). Every other class of
-  ///   the game is not registered: a save of a map that has one of them is an error that names it.
+  ///   The Save and Restore of the classes of the world that are ported so far (T16, slices 2a and 2b): idEntity,
+  ///   idWorldspawn, idStaticEntity, the periodic movers (idMover_Periodic, idRotater, idBobber, idPendulum), idPlayer
+  ///   and idPlayerStart. Every other class of the game is not registered: a save of a map that has one of them is an
+  ///   error that names it.
   /// </summary>
   TD3WorldSaveClasses = class sealed
   public
@@ -34,7 +35,7 @@ implementation
 
 uses
   DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.StaticEntity,
-  DelphiDoom.D3Game.Mover.Periodic;
+  DelphiDoom.D3Game.Mover.Periodic, DelphiDoom.D3Game.Player, DelphiDoom.D3Game.PlayerStart;
 
 class procedure TD3WorldSaveClasses.RegisterClasses(const ATable: TD3SaveClassTable);
 
@@ -54,6 +55,9 @@ begin
   RegisterIfDeclared('idRotater', nil, nil);
   RegisterIfDeclared('idBobber', nil, nil);
   RegisterIfDeclared('idPendulum', nil, nil);
+  // the player and where it starts (T23, slice 2b)
+  RegisterIfDeclared('idPlayer', TD3Player.SaveClass, TD3Player.RestoreClass);
+  RegisterIfDeclared('idPlayerStart', TD3PlayerStart.SaveClass, TD3PlayerStart.RestoreClass);
 end;
 
 end.

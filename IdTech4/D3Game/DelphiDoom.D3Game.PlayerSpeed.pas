@@ -23,7 +23,7 @@ unit DelphiDoom.D3Game.PlayerSpeed;
 interface
 
 uses
-  DelphiDoom.D3Game.PlayerPhysics.Types;
+  DelphiDoom.D3Game.SaveGame.Intf, DelphiDoom.D3Game.PlayerPhysics.Types;
 
 type
   /// <summary>What idPlayer::AdjustSpeed reads of the player and of its usercmd</summary>
@@ -71,6 +71,10 @@ type
     property Speed: Single read FSpeed;
     /// <summary>pm_crouchspeed</summary>
     function CrouchSpeed: Single;
+    /// <summary>The part of idPlayer::Save: stamina and bobFrac, then the limit of the stamina and the speed</summary>
+    procedure SaveTo(const ASave: ID3SaveGame);
+    /// <summary>The restore of <c>SaveTo</c></summary>
+    procedure RestoreFrom(const ARestore: ID3RestoreGame);
   end;
 
 implementation
@@ -103,6 +107,22 @@ end;
 function TD3PlayerSpeed.CrouchSpeed: Single;
 begin
   Result := FSettings.CrouchSpeed;
+end;
+
+procedure TD3PlayerSpeed.SaveTo(const ASave: ID3SaveGame);
+begin
+  ASave.WriteFloat(FStamina);
+  ASave.WriteFloat(FBobFrac);
+  ASave.WriteFloat(FSettings.Stamina);
+  ASave.WriteFloat(FSpeed);
+end;
+
+procedure TD3PlayerSpeed.RestoreFrom(const ARestore: ID3RestoreGame);
+begin
+  FStamina := ARestore.ReadFloat;
+  FBobFrac := ARestore.ReadFloat;
+  FSettings.Stamina := ARestore.ReadFloat;
+  FSpeed := ARestore.ReadFloat;
 end;
 
 procedure TD3PlayerSpeed.Adjust(const AInput: TD3PlayerSpeedInput);

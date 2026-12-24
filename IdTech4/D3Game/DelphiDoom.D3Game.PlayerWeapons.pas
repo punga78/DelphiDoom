@@ -33,7 +33,7 @@ uses
   System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.D3Host.Input.Types,
   DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Inventory, DelphiDoom.D3Game.PlayerWeapon.Intf,
   DelphiDoom.D3Game.WeaponOwner.Intf, DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.PlayerView.Types,
-  DelphiDoom.D3Game.WeaponViewOwner.Intf;
+  DelphiDoom.D3Game.WeaponViewOwner.Intf, DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>What the weapons ask of the rest of the player (it is not a class they know)</summary>
@@ -192,6 +192,16 @@ type
     property WeaponSwitchTime: Integer read FWeaponSwitchTime;
     /// <summary>numProjectilesFired</summary>
     property ProjectilesFired: Integer read FProjectilesFired;
+    /// <summary>
+    ///   The weapon part of idPlayer::Save: the weapon entity (as an entity pointer), the current, ideal and previous
+    ///   weapon, the switch time, the flags, the special slots and the projectiles fired
+    /// </summary>
+    procedure SaveTo(const ASave: ID3SaveGame);
+    /// <summary>
+    ///   The restore of <c>SaveTo</c> over the weapons of the player spawned again; an error if the weapon entity is
+    ///   not the one of the save
+    /// </summary>
+    procedure RestoreFrom(const ARestore: ID3RestoreGame);
   end;
 
 implementation
@@ -239,6 +249,7 @@ const
   SReloadFlag = 'AI_RELOAD';
 
   SInvalidWeapon = 'Invalid weapon' + #10;
+  SSaveWeapon: AnsiString = 'idPlayer::Restore: the weapon entity is not the one of the save';
   SNotCarrying = '%s is not carrying weapon ''%s''';
 
   // WEAPON_SWITCH_DELAY of Player.h
@@ -374,6 +385,42 @@ begin
   TD3WeaponOwnerLink(FOwnerLink).Detach;
   FOwnerLink := nil;
   inherited Destroy;
+end;
+
+procedure TD3PlayerWeapons.SaveTo(const ASave: ID3SaveGame);
+begin
+  // the weapon entity is an entity of the save (its own state is saved by its classes)
+  ASave.WriteInt(FWeapon.Value);
+  ASave.WriteInt(FCurrentWeapon);
+  ASave.WriteInt(FIdealWeapon);
+  ASave.WriteInt(FPreviousWeapon);
+  ASave.WriteInt(FWeaponSwitchTime);
+  ASave.WriteBool(FWeaponEnabled);
+  ASave.WriteBool(FHiddenWeapon);
+  ASave.WriteBool(FWeaponGone);
+  ASave.WriteInt(FWeaponSoulcube);
+  ASave.WriteInt(FWeaponPda);
+  ASave.WriteInt(FWeaponFists);
+  ASave.WriteInt(FProjectilesFired);
+end;
+
+procedure TD3PlayerWeapons.RestoreFrom(const ARestore: ID3RestoreGame);
+begin
+  // the player spawned again has spawned its weapon again: the same entity (number and spawn id) or the save is not
+  // of this map
+  if ARestore.ReadInt <> FWeapon.Value then
+    ARestore.Error(SSaveWeapon);
+  FCurrentWeapon := ARestore.ReadInt;
+  FIdealWeapon := ARestore.ReadInt;
+  FPreviousWeapon := ARestore.ReadInt;
+  FWeaponSwitchTime := ARestore.ReadInt;
+  FWeaponEnabled := ARestore.ReadBool;
+  FHiddenWeapon := ARestore.ReadBool;
+  FWeaponGone := ARestore.ReadBool;
+  FWeaponSoulcube := ARestore.ReadInt;
+  FWeaponPda := ARestore.ReadInt;
+  FWeaponFists := ARestore.ReadInt;
+  FProjectilesFired := ARestore.ReadInt;
 end;
 
 function TD3PlayerWeapons.GetWeapon: ID3PlayerWeapon;

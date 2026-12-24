@@ -24,7 +24,7 @@ unit DelphiDoom.D3Game.PlayerView.Angles;
 interface
 
 uses
-  DelphiDoom.MathCore.Float.Angles, DelphiDoom.D3Game.PlayerView.Types;
+  DelphiDoom.MathCore.Float.Angles, DelphiDoom.D3Game.SaveGame.Intf, DelphiDoom.D3Game.PlayerView.Types;
 
 type
   /// <summary>
@@ -70,6 +70,12 @@ type
     property DeltaViewAngles: TIdAngles read FDeltaViewAngles;
     /// <summary>cmdAngles</summary>
     property CmdAngles: TIdAngles read FCmdAngles;
+    /// <summary>
+    ///   The part of idPlayer::Save: viewAngles, deltaViewAngles, cmdAngles, centerView and loggedViewAngles
+    /// </summary>
+    procedure SaveTo(const ASave: ID3SaveGame);
+    /// <summary>The restore of <c>SaveTo</c></summary>
+    procedure RestoreFrom(const ARestore: ID3RestoreGame);
   end;
 
 implementation
@@ -100,6 +106,30 @@ end;
 class function TD3PlayerViewAngles.ShortToAngle(const AValue: Integer): Single;
 begin
   Result := AValue * SHORT_TO_ANGLE;
+end;
+
+procedure TD3PlayerViewAngles.SaveTo(const ASave: ID3SaveGame);
+var
+  LIndex: Integer;
+begin
+  ASave.WriteAngles(FViewAngles);
+  ASave.WriteAngles(FDeltaViewAngles);
+  ASave.WriteAngles(FCmdAngles);
+  FCenterView.SaveTo(ASave);
+  for LIndex := 0 to D3_NUM_LOGGED_VIEW_ANGLES - 1 do
+    ASave.WriteAngles(FLoggedViewAngles[LIndex]);
+end;
+
+procedure TD3PlayerViewAngles.RestoreFrom(const ARestore: ID3RestoreGame);
+var
+  LIndex: Integer;
+begin
+  FViewAngles := ARestore.ReadAngles;
+  FDeltaViewAngles := ARestore.ReadAngles;
+  FCmdAngles := ARestore.ReadAngles;
+  FCenterView.RestoreFrom(ARestore);
+  for LIndex := 0 to D3_NUM_LOGGED_VIEW_ANGLES - 1 do
+    FLoggedViewAngles[LIndex] := ARestore.ReadAngles;
 end;
 
 procedure TD3PlayerViewAngles.UpdateDeltaViewAngles(const AAngles: TIdAngles; const AUsercmd: TD3ViewUsercmd);

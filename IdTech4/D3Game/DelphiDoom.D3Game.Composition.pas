@@ -35,7 +35,8 @@ uses
   DelphiDoom.D3Render.Materials.Intf, DelphiDoom.D3Game.RenderModels.Intf, DelphiDoom.D3Game.RenderPresentation.Intf,
   DelphiDoom.D3Game.ProjectileStats.Intf, DelphiDoom.D3Game.FxRenderModels.Intf,
   DelphiDoom.D3Game.FxRenderModelStats.Intf, DelphiDoom.D3Game.TestUsercmds, DelphiDoom.D3Game.Usercmds.Intf, DelphiDoom.D3Game.DamageStats.Intf,
-  DelphiDoom.D3Game.SmokeParticles, DelphiDoom.D3Game.SmokeEmitter.Intf, DelphiDoom.D3Game.SmokeRunner;
+  DelphiDoom.D3Game.SmokeParticles, DelphiDoom.D3Game.SmokeEmitter.Intf, DelphiDoom.D3Game.SmokeRunner,
+  DelphiDoom.D3Game.GameSaveGame;
 
 type
   /// <summary>
@@ -115,6 +116,12 @@ type
     property Game: TD3GameLocal read FGame;
     /// <summary>The machine of the scripts</summary>
     property Machine: TDoomScriptMachine read FMachine;
+    /// <summary>
+    ///   A save of the game (owned by the caller): the Save and Restore of the classes that are ported
+    ///   (<c>TD3WorldSaveClasses</c>) over the classes of the entities, the machine of the scripts, the materials of
+    ///   the collision by name
+    /// </summary>
+    function CreateSaveGame: TD3GameSaveGame;
     /// <summary>Loads a map (<c>maps/name</c>) and spawns the player of client 0; unloads it</summary>
     property Loader: ID3MapLoader read FLoader;
     /// <summary>Runs a frame of the game</summary>
@@ -182,7 +189,8 @@ uses
   DelphiDoom.D3Render.Factory, DelphiDoom.D3Game.FxRenderModels, DelphiDoom.D3Game.Weapon.Classes,
   DelphiDoom.D3Game.UsercmdRunner, DelphiDoom.Decl.Particle.Generator, DelphiDoom.D3Game.SmokeEmitter,
   DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.PlayerStart, DelphiDoom.D3Game.Player.TeleportEvents,
-  DelphiDoom.D3Game.MapChange;
+  DelphiDoom.D3Game.MapChange, DelphiDoom.Collision.Types, DelphiDoom.D3Game.SaveGame.Intf,
+  DelphiDoom.D3Game.SaveClassTable, DelphiDoom.D3Game.WorldSaveClasses;
 
 const
   // SCRIPT_DEFAULT of Game_local.h
@@ -272,6 +280,23 @@ begin
   FScriptWorldRef := nil;
   FScriptHostRef := nil;
   inherited Destroy;
+end;
+
+function TD3GameComposition.CreateSaveGame: TD3GameSaveGame;
+var
+  LTable: TD3SaveClassTable;
+  LClasses: ID3SaveClasses;
+  LCatalog: ICollisionMaterialCatalog;
+begin
+  LTable := TD3SaveClassTable.Create(FClasses);
+  LClasses := LTable;
+  TD3WorldSaveClasses.RegisterClasses(LTable);
+  LCatalog := FCatalog;
+  Result := TD3GameSaveGame.Create(FGame, LClasses, FMachine,
+    function(const AName: AnsiString): TCollisionMaterial
+    begin
+      Result := LCatalog.FindMaterial(string(AName));
+    end);
 end;
 
 procedure TD3GameComposition.RegisterDecls(const ARegistry: IDeclRegistry);

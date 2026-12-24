@@ -22,7 +22,7 @@ unit DelphiDoom.D3Game.Actor.Pain;
 interface
 
 uses
-  System.SysUtils;
+  System.SysUtils, DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>What idActor::Pain reads of the actor when it is hurt</summary>
@@ -70,9 +70,25 @@ type
     property PainAnim: AnsiString read FPainAnim;
     /// <summary>idActor::pain_debounce_time</summary>
     property DebounceTime: Integer read FDebounceTime;
+    /// <summary>The part of idActor::Save: pain_debounce_time and painAnim</summary>
+    procedure SaveTo(const ASave: ID3SaveGame);
+    /// <summary>The restore of <c>SaveTo</c></summary>
+    procedure RestoreFrom(const ARestore: ID3RestoreGame);
   end;
 
 implementation
+
+procedure TD3ActorPain.SaveTo(const ASave: ID3SaveGame);
+begin
+  ASave.WriteInt(FDebounceTime);
+  ASave.WriteString(FPainAnim);
+end;
+
+procedure TD3ActorPain.RestoreFrom(const ARestore: ID3RestoreGame);
+begin
+  FDebounceTime := ARestore.ReadInt;
+  FPainAnim := ARestore.ReadString;
+end;
 
 const
   SPainSmall = 'snd_pain_small';

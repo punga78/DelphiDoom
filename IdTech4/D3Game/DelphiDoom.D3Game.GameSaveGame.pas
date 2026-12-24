@@ -22,42 +22,58 @@ unit DelphiDoom.D3Game.GameSaveGame;
 interface
 
 uses
-  System.SysUtils, System.Classes, DelphiDoom.DoomScript.Machine, DelphiDoom.D3Game.Local,
-  DelphiDoom.D3Game.SaveGame.Intf;
+  System.SysUtils, System.Classes, System.Generics.Collections, DelphiDoom.DoomScript.Machine,
+  DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Local, DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
   ///   idGameLocal::SaveGame and InitFromSaveGame for the game of this port. The save holds the build number, the table
   ///   of the entities (number, spawn id, class, name: they are the objects of the save, in this order), the members of
   ///   the game in the order of the original (counters, active list, random seed, session command, cinematic, frame
-  ///   and times, spawn count), the state of the scripts (program, threads, events: <c>TDoomScriptMachine.Save</c>)
-  ///   and, as idSaveGame::Close does, the state of every entity by its classes.
+  ///   and times, spawn count), the state of the scripts (program, threads, events: <c>TDoomScriptMachine.Save</c>),
+  ///   the script object of every entity of the table (idEntity::Save writes it with the entity: here it follows the
+  ///   scripts, whose restore recompiles the types) and, as idSaveGame::Close does, the state of every entity by its
+  ///   classes.
   /// </summary>
   /// <remarks>
   ///   Not the restore of the original, which makes every object from the list of the save: the restore goes to a
-  ///   game that has loaded and populated the same map (as a new map), checks that the table is the same, takes the
-  ///   entities that the save does not have out and then reads the state over the entities. An entity spawned after
-  ///   the map was populated (a projectile, an item dropped) is therefore not restored: the save of such a game is
-  ///   refused. A save of an entity whose class has no Save and Restore is refused too, before anything is written.
-  ///   The file is not the one of the original game.
+  ///   game that has loaded and populated the same map (as a new map) and spawned its player, checks that the table is
+  ///   the same, takes the entities that the save does not have out and then reads the state over the entities. An
+  ///   entity spawned after the map was populated and the player spawned (a projectile, an item dropped) is therefore
+  ///   not restored: the restore refuses such a save. A save of an entity whose class has no Save and Restore, or that
+  ///   has a state its classes do not hold, is refused before anything is written. The file is not the one of the
+  ///   original game.
   /// </remarks>
   TD3GameSaveGame = class
   strict private
     FGame: TD3GameLocal;
     FClasses: ID3SaveClasses;
     FMachine: TDoomScriptMachine;
+    FMaterials: TD3SaveMaterialFinder;
     function MapEntityCount: Integer;
+    function UnsavedName(const AEntity: TD3Entity): AnsiString;
+    procedure SaveScriptObjects(const AStream: TStream);
+    procedure RestoreScriptObjects(const ARestore: ID3RestoreGame; const AStream: TStream;
+      const ANumbers: TArray<Integer>);
   public
     /// <summary>
     ///   The save of a game (not owned) with the classes of its entities and its script machine (not owned; nil for a
-    ///   game with no scripts)
+    ///   game with no scripts). <c>AMaterials</c> finds a material of the save by name (the ground and the contacts of
+    ///   the physics); nil: a material of the save is none.
     /// </summary>
-    constructor Create(const AGame: TD3GameLocal; const AClasses: ID3SaveClasses; const AMachine: TDoomScriptMachine);
+    constructor Create(const AGame: TD3GameLocal; const AClasses: ID3SaveClasses; const AMachine: TDoomScriptMachine;
+      const AMaterials: TD3SaveMaterialFinder = nil);
     /// <summary>
     ///   The classes of the entities of the game that cannot be saved, once each, in the order of the table; empty when
-    ///   the game can be saved
+    ///   the game can be saved. An entity whose class can be saved but that has a state its classes do not hold yet
+    ///   (<c>TD3Entity.UnsavedState</c>) is named as its class, a colon and that state.
     /// </summary>
     function UnsavedClasses: TArray<AnsiString>;
+    /// <summary>
+    ///   <c>UnsavedClasses</c> with the number of entities of each, the most frequent first (the same number: in the
+    ///   order of the table)
+    /// </summary>
+    function UnsavedClassCounts: TArray<TPair<AnsiString, Integer>>;
     /// <summary>
     ///   idGameLocal::SaveGame: the game at the end of the last frame on the stream. Raises ED3GameException, with the
     ///   classes that cannot be saved, before anything is written.
@@ -73,8 +89,9 @@ type
 implementation
 
 uses
-  System.Generics.Collections, DelphiDoom.DoomScript.Types, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Entity,
-  DelphiDoom.D3Game.SaveGame.Types, DelphiDoom.D3Game.SaveGame, DelphiDoom.D3Game.RestoreGame;
+  DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.ScriptObject, DelphiDoom.DoomScript.SaveStream,
+  DelphiDoom.D3Game.Types, DelphiDoom.D3Game.SaveGame.Types, DelphiDoom.D3Game.SaveGame,
+  DelphiDoom.D3Game.RestoreGame;
 
 const
   SUnsavedClasses = 'idGameLocal::SaveGame: these classes cannot be saved: %s';
@@ -83,6 +100,7 @@ const
   SScriptChanged = 'idGameLocal::InitFromSaveGame: the scripts changed since the game was saved';
   SScriptError = 'idGameLocal::InitFromSaveGame: %s';
   SNoMachine = 'idGameLocal::InitFromSaveGame: the save has the scripts and the game has none';
+  SNoScriptObject = 'idGameLocal::InitFromSaveGame: entity %d has no script object';
 
 type
   TD3SavedEntity = record
@@ -93,7 +111,7 @@ type
   end;
 
 constructor TD3GameSaveGame.Create(const AGame: TD3GameLocal; const AClasses: ID3SaveClasses;
-  const AMachine: TDoomScriptMachine);
+  const AMachine: TDoomScriptMachine; const AMaterials: TD3SaveMaterialFinder);
 begin
   inherited Create;
   if not Assigned(AGame) then
@@ -103,6 +121,69 @@ begin
   FGame := AGame;
   FClasses := AClasses;
   FMachine := AMachine;
+  FMaterials := AMaterials;
+end;
+
+function TD3GameSaveGame.UnsavedName(const AEntity: TD3Entity): AnsiString;
+var
+  LState: AnsiString;
+begin
+  Result := '';
+  if not FClasses.CanSave(AEntity) then
+    Exit(AEntity.GetClassname);
+  LState := AEntity.UnsavedState;
+  if LState <> '' then
+    Result := AEntity.GetClassname + ': ' + LState;
+end;
+
+function TD3GameSaveGame.UnsavedClassCounts: TArray<TPair<AnsiString, Integer>>;
+var
+  LNumber: Integer;
+  LEntity: TD3Entity;
+  LName: AnsiString;
+  LIndex: Integer;
+  LCounts: TList<TPair<AnsiString, Integer>>;
+  LFound: Boolean;
+  LPair: TPair<AnsiString, Integer>;
+  LSwap: Integer;
+begin
+  LCounts := TList<TPair<AnsiString, Integer>>.Create;
+  try
+    for LNumber := 0 to D3_MAX_GENTITIES - 1 do
+    begin
+      LEntity := FGame.Entities[LNumber];
+      if not Assigned(LEntity) then
+        Continue;
+      LName := UnsavedName(LEntity);
+      if LName = '' then
+        Continue;
+      LFound := False;
+      for LIndex := 0 to LCounts.Count - 1 do
+        if LCounts[LIndex].Key = LName then
+        begin
+          LCounts[LIndex] := TPair<AnsiString, Integer>.Create(LName, LCounts[LIndex].Value + 1);
+          LFound := True;
+          Break;
+        end;
+      if not LFound then
+        LCounts.Add(TPair<AnsiString, Integer>.Create(LName, 1));
+    end;
+    // a stable insertion sort: the most frequent first, the order of the table for the same number
+    for LIndex := 1 to LCounts.Count - 1 do
+    begin
+      LPair := LCounts[LIndex];
+      LSwap := LIndex - 1;
+      while (LSwap >= 0) and (LCounts[LSwap].Value < LPair.Value) do
+      begin
+        LCounts[LSwap + 1] := LCounts[LSwap];
+        Dec(LSwap);
+      end;
+      LCounts[LSwap + 1] := LPair;
+    end;
+    Result := LCounts.ToArray;
+  finally
+    LCounts.Free;
+  end;
 end;
 
 function TD3GameSaveGame.MapEntityCount: Integer;
@@ -127,16 +208,59 @@ begin
     for LNumber := 0 to D3_MAX_GENTITIES - 1 do
     begin
       LEntity := FGame.Entities[LNumber];
-      if Assigned(LEntity) and not FClasses.CanSave(LEntity) then
-      begin
-        LName := LEntity.GetClassname;
-        if LKnown.IndexOf(LName) < 0 then
-          LKnown.Add(LName);
-      end;
+      if not Assigned(LEntity) then
+        Continue;
+      LName := UnsavedName(LEntity);
+      if (LName <> '') and (LKnown.IndexOf(LName) < 0) then
+        LKnown.Add(LName);
     end;
     Result := LKnown.ToArray;
   finally
     LKnown.Free;
+  end;
+end;
+
+procedure TD3GameSaveGame.SaveScriptObjects(const AStream: TStream);
+var
+  LNumber: Integer;
+  LObject: TDoomScriptObject;
+begin
+  // the entities of the table, in its order: a flag, then idScriptObject::Save (the type by name and the data)
+  for LNumber := 0 to D3_MAX_GENTITIES - 1 do
+  begin
+    if not Assigned(FGame.Entities[LNumber]) then
+      Continue;
+    LObject := FMachine.Entities.ObjectOf(LNumber);
+    TDoomScriptSaveStream.WriteBool(AStream, Assigned(LObject) and LObject.HasObject);
+    if Assigned(LObject) and LObject.HasObject then
+      LObject.Save(AStream);
+  end;
+end;
+
+procedure TD3GameSaveGame.RestoreScriptObjects(const ARestore: ID3RestoreGame; const AStream: TStream;
+  const ANumbers: TArray<Integer>);
+var
+  LNumber: Integer;
+  LObject: TDoomScriptObject;
+begin
+  // the restore of the scripts restarted the program: the objects of the types of the map were released, the types
+  // were compiled again; the objects of the entities get their type and their data back
+  for LNumber in ANumbers do
+  begin
+    LObject := FMachine.Entities.ObjectOf(LNumber);
+    if TDoomScriptSaveStream.ReadBool(AStream) then
+    begin
+      if not Assigned(LObject) then
+        ARestore.Error(AnsiString(Format(SNoScriptObject, [LNumber])));
+      try
+        LObject.Restore(AStream);
+      except
+        on E: EDoomScriptError do
+          ARestore.Error(AnsiString(Format(SScriptError, [E.Message])));
+      end;
+    end
+    else if Assigned(LObject) and LObject.HasObject then
+      LObject.FreeObject;
   end;
 end;
 
@@ -223,6 +347,7 @@ begin
   begin
     FMachine.Save(AStream);
     LSave.WriteInt(FMachine.Entities.SpawnCount);
+    SaveScriptObjects(AStream);
   end;
   // idSaveGame::Close: every object of the list (the entities, in the order of the table) saved by its classes
   LSave.Close;
@@ -240,8 +365,9 @@ var
   LState: TD3GameSaveState;
   LActive: TArray<Integer>;
   LObjects: TArray<TObject>;
+  LNumbers: TArray<Integer>;
 begin
-  LRestore :=TD3RestoreGame.Create(AStream, FClasses, nil, nil, nil);
+  LRestore := TD3RestoreGame.Create(AStream, FClasses, nil, nil, FMaterials);
   LRestore.ReadBuildNumber;
   LCount := LRestore.ReadInt;
   if (LCount < 0) or (LCount > D3_MAX_GENTITIES) then
@@ -313,6 +439,10 @@ begin
     // idEntity::Restore sets the name again: the entity variables of the scripts compiled again point to the entities
     for LIndex := 0 to Length(LSaved) - 1 do
       FGame.SetScriptEntity(LSaved[LIndex].Name, LSaved[LIndex].Number);
+    SetLength(LNumbers, Length(LSaved));
+    for LIndex := 0 to Length(LSaved) - 1 do
+      LNumbers[LIndex] := LSaved[LIndex].Number;
+    RestoreScriptObjects(LRestore, AStream, LNumbers);
   end;
   // idRestoreGame::RestoreObjects: the entities, by their classes, in the order of the table
   LRestore.RestoreObjects;

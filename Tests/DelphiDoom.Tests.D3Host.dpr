@@ -419,7 +419,9 @@ uses
   DelphiDoom.D3Game.SaveClassTable in '..\IdTech4\D3Game\DelphiDoom.D3Game.SaveClassTable.pas',
   DelphiDoom.D3Game.WorldSaveClasses in '..\IdTech4\D3Game\DelphiDoom.D3Game.WorldSaveClasses.pas',
   DelphiDoom.D3Game.GameSaveGame in '..\IdTech4\D3Game\DelphiDoom.D3Game.GameSaveGame.pas',
-  DelphiDoom.Tests.D3Game.GameSaveGame in 'Source\DelphiDoom.Tests.D3Game.GameSaveGame.pas';
+  DelphiDoom.Tests.D3Game.GameSaveGame in 'Source\DelphiDoom.Tests.D3Game.GameSaveGame.pas',
+  DelphiDoom.Doom3.GameDigest in '..\IdTech4\Doom3\DelphiDoom.Doom3.GameDigest.pas',
+  DelphiDoom.Doom3.SaveGameFile in '..\IdTech4\Doom3\DelphiDoom.Doom3.SaveGameFile.pas';
 
 var
   Runner: ITestRunner;

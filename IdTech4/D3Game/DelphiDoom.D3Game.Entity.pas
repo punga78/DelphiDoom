@@ -352,6 +352,11 @@ type
     class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
     /// <summary>The restore of <c>SaveClass</c> into the entity of the same number of the populated map</summary>
     class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
+    /// <summary>
+    ///   What of this entity the Save of its classes cannot hold yet (empty: nothing). A save of a game with such an
+    ///   entity is refused before anything is written, with this text after the class name.
+    /// </summary>
+    function UnsavedState: AnsiString; virtual;
     /// <summary>idEntity::Think: nothing here (the original runs the physics and presents the entity)</summary>
     procedure Think; virtual;
     /// <summary>idEntity::SetModel: the render model; nothing here without a renderer (idAnimatedEntity overrides)</summary>
@@ -897,6 +902,11 @@ begin
   end;
   if LCurrentDefault and (LEntity.FPhysics <> LEntity.FDefaultPhysics) then
     ARestore.Error(AnsiString(Format(SSavePhysics, [string(LEntity.FName)])));
+end;
+
+function TD3Entity.UnsavedState: AnsiString;
+begin
+  Result := '';
 end;
 
 procedure TD3Entity.SpawnEntity;

@@ -29,12 +29,18 @@ type
     FKeys: TD3KeyInput;
     FSession: TD3Session;
     FGame: TD3GameComposition;
+    FMapLoaded: TProc<TD3GameComposition>;
     function LoadedGame: TD3GameComposition;
   public
     /// <summary>The life cycle, the keys and the session (nil to detach)</summary>
     procedure Attach(const ALifecycle: TD3Lifecycle; const AKeys: TD3KeyInput; const ASession: TD3Session);
     /// <summary>The game that is loaded (nil when there is none)</summary>
     procedure SetGame(const AGame: TD3GameComposition);
+    /// <summary>
+    ///   What runs after every map is loaded and its player spawned, before its first frame (the restore of a save);
+    ///   nil: nothing
+    /// </summary>
+    procedure SetMapLoaded(const AMapLoaded: TProc<TD3GameComposition>);
     { ID3CommonLifecycle }
     /// <summary><c>idCommonLocal::Shutdown</c> of the life cycle</summary>
     procedure Shutdown;
@@ -81,6 +87,11 @@ begin
   FGame := AGame;
 end;
 
+procedure TD3EngineLinks.SetMapLoaded(const AMapLoaded: TProc<TD3GameComposition>);
+begin
+  FMapLoaded := AMapLoaded;
+end;
+
 function TD3EngineLinks.LoadedGame: TD3GameComposition;
 begin
   if not Assigned(FGame) then
@@ -122,6 +133,16 @@ end;
 procedure TD3EngineLinks.LoadMap(const AMapName: AnsiString);
 begin
   LoadedGame.Loader.LoadMap(AMapName);
+  if Assigned(FMapLoaded) then
+  begin
+    try
+      FMapLoaded(FGame);
+    except
+      // the session leaves no map running: the map that cannot be restored goes
+      FGame.Loader.UnloadMap;
+      raise;
+    end;
+  end;
 end;
 
 procedure TD3EngineLinks.UnloadMap;
