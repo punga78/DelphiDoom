@@ -3,6 +3,10 @@
 #   percorso\relativo   prefisso (cartella o file) rispetto alla radice del repository
 #   **\nome             ogni cartella o file con quel nome, a qualsiasi livello
 Framework\Scripting\PascalScript
+# Pascal Script di terzi fuori dalla cartella del nucleo: restano originali (decisione del 2026-12-24)
+Framework\Scripting\ScriptHost\Dll\uPSC_dll.pas
+Framework\Scripting\ScriptHost\Dll\uPSR_dll.pas
+Framework\Scripting\ScriptHost\uPSDisassembly.pas
 Framework\Sistema\OpenGlBinding\dglOpenGL.pas
 Strumenti\DD_IDE\SynEdit
 Reference
