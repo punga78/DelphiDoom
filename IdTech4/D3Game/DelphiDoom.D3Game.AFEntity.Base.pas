@@ -79,6 +79,8 @@ type
     function HasFigureServices: Boolean;
     /// <summary>idAFEntity_Base::BodyForClipModelId</summary>
     function BodyForClipModelId(const AId: Integer): Integer;
+    /// <summary>idAFEntity_Base::IsActiveAF: the figure is started</summary>
+    function IsActiveAF: Boolean; override;
   end;
 
 implementation
@@ -181,6 +183,11 @@ end;
 function TD3AFEntityBase.HasFigureServices: Boolean;
 begin
   Result := Assigned(FFigures);
+end;
+
+function TD3AFEntityBase.IsActiveAF: Boolean;
+begin
+  Result := Assigned(FAF) and FAF.IsActive;
 end;
 
 function TD3AFEntityBase.BodyForClipModelId(const AId: Integer): Integer;

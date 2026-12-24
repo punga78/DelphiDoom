@@ -345,7 +345,7 @@ Piano e stato delle fette: `docs\OPENGL_PIANO.md`; dettaglio di ogni fetta e num
 
 ## #255 T25 — corpi spinti da `idPush`, porta compagna, danno dei mover: cosa resta aperto (2026-12-24)
 
-- **Figure articolate non spingibili**: `TD3PhysicsAF` non implementa `ID3PushBody` (i mover attraversano ragdoll e `idAFEntity_Generic`; il ramo `EV_Gib` delle figure di `Push.cpp` resta irraggiungibile). Serve `idPhysics_AF::SaveState`/`RestoreState`/`Translate`/`Rotate`/`SetPushed`/`ClipTranslation`/`ClipRotation` (piu' corpi) con un oracolo.
+- **Figure articolate non spingibili**: `TD3PhysicsAF` non implementa `ID3PushBody` (i mover attraversano ragdoll e `idAFEntity_Generic`; il ramo `EV_Gib` delle figure di `Push.cpp` resta irraggiungibile). Serve `idPhysics_AF::SaveState`/`RestoreState`/`Translate`/`Rotate`/`SetPushed`/`ClipTranslation`/`ClipRotation` (piu' corpi) con un oracolo. *Superato il 2026-12-24 (figure articolate spinte, qui sotto), salvo il gib.*
 - **Delta view angles degli attori non giocatori**: non tenute (il C++ le tiene in `idActor`, nulla di `idAI` le legge).
 - **Segnali**: `Signal( SIG_BLOCKED )` di `RunPhysics` e' chiamato ma i segnali (`onSignal`) non sono portati.
 - **Senza oracolo**: `TD3GamePushWorld.Explode`/`Gib`, `TD3AI.ApplyImpulse`, il blocco di `idElevator::Think` (compagne e suoni), la velocita' di spinta nell'`Evaluate` del mostro; le cifre di `mars_city1` (scatola spinta di 21,86 unita', porta bloccata da scatola e zombi) non sono confrontate con un eseguibile del C++.
@@ -358,3 +358,11 @@ Piano e stato delle fette: `docs\OPENGL_PIANO.md`; dettaglio di ogni fetta e num
 - **Gruppi di danno del giocatore**: `TD3Player` non e' un `TD3Actor`; con le scale 1 di `player_base` il danno e' lo stesso, ma l'animazione del dolore per zona non c'e'.
 - **`AddAIKill`**, la parte di `model_death` sulla fisica (`SetLinearVelocity`, `PutToRest`, `DisableImpact`), la stampa di `g_debugDamage`: non portati.
 - **Senza oracolo**: `TD3DeathDrops`, la morte sui dati veri (`MarsCityHeadShot`, `testDamage` in `-headless`), l'ordine allo spawn in `TD3Actor`. `testDamage` **non esiste nel C++** (aiuto di prova, come `testUsercmd`).
+
+## #255 — figure articolate spinte da `idPush`: cosa resta aperto (2026-12-24)
+
+- **Il gib delle figure spinte**: `Push.cpp` manda `EV_Gib( "damage_Gib" )` a una figura attiva con `gib` che blocca la spinta; `IsActiveGibbingFigure` ora la riconosce, ma `idAFEntity_Gibbable` del port non dichiara l'evento `gib` (`Event_Gib` -> `Gib`, `SpawnGibs`, `skeletonModel`): l'evento non trova nessuno e il cadavere resta intero (la spinta resta bloccata, come nel C++). Insieme a `DropAFs` e ai gib di T27 (sopra).
+- **`DropAFs`**: non iniziato (vedi T27); il compito chiedeva di farlo solo dopo la spinta: la spinta e' verificata, `DropAFs` resta senza dati veri (`def_drop*AF` in nessuna dichiarazione) e senza oracolo di `SetupPose` su un'altra entita'.
+- **`ApplyContactForces`** di `idPhysics_AF::Evaluate` (la forza dei contatti sulle altre entita'), `forcePushable` e il corpo master: non portati.
+- **Senza oracolo**: l'uso della velocita' di spinta dentro `Evaluate` (letto dal sorgente), la spinta dei ragdoll nel gioco (`D3Game.PushedFigures`, mappa sintetica), nessuna prova sui dati veri di un cadavere spinto da una porta di `mars_city1`.
+- **`func_static` con `solid` nella mappa sintetica di `TD3GameComposition`**: la traccia della figura non lo urtava (`PushedFigures` usa come muro una porta chiusa); non indagato.

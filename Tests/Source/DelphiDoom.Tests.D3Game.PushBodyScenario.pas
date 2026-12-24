@@ -4,9 +4,9 @@
 {  that the geometric push moves                                               }
 {                                                                              }
 {  The driver of Tools\Verifica\255\harness_pushbody.cpp written in Delphi:    }
-{  the commands of a scenario run on TD3PhysicsRigidBody and                   }
-{  TD3PhysicsMonster in the room of the map rig, and write the lines of the    }
-{  golden format.                                                              }
+{  the commands of a scenario run on TD3PhysicsRigidBody, TD3PhysicsMonster    }
+{  and TD3PhysicsAF in the room of the map rig (the sweeps of the figure on a  }
+{  scripted clip, as the harness), and write the lines of the golden format.   }
 {                                                                              }
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
@@ -18,9 +18,11 @@ unit DelphiDoom.Tests.D3Game.PushBodyScenario;
 interface
 
 uses
-  System.SysUtils, System.Classes, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3,
-  DelphiDoom.Collision.Intf, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.ClipModel,
-  DelphiDoom.D3Game.PhysicsRigidBody, DelphiDoom.D3Game.Physics.Monster;
+  System.SysUtils, System.Classes, System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3,
+  DelphiDoom.MathCore.Float.Mat3, DelphiDoom.MathCore.Float.Rotation, DelphiDoom.Collision.Intf,
+  DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Push.Intf,
+  DelphiDoom.D3Game.PhysicsRigidBody, DelphiDoom.D3Game.Physics.Monster, DelphiDoom.D3Game.Physics.AF,
+  DelphiDoom.D3Game.AF.Constraint.BallAndSocket, DelphiDoom.Tests.D3Game.FigureSweepFake;
 
 type
   /// <summary>
@@ -37,11 +39,20 @@ type
     FMasterAxis: TIdMat3;
     FRigid: TD3PhysicsRigidBody;
     FMonster: TD3PhysicsMonster;
+    FFigure: TD3PhysicsAF;
+    // the joints of the figure, owned by it
+    FJoints: TList<TD3AFConstraintBallAndSocket>;
+    // the sweeps of the figure: the figure holds them by their interface, this is only used while it does
+    FSweep: TD3ScriptedFigureSweep;
+    FPusher: ID3PushClipModel;
     FReference: ID3Physics;
     function CreateHost: TD3PhysicsHost;
     function CreateModel: TD3ClipModel;
     procedure NewBody(const AKind: string);
     procedure WriteState;
+    procedure WriteFigureState;
+    function FigureCommand(const AWords: TArray<string>): Boolean;
+    procedure FigureClip(const AWords: TArray<string>);
     procedure Command(const AWords: TArray<string>);
   public
     /// <summary>The bodies move <c>ASelf</c> in the clip of the game, with clip models of the manager</summary>
@@ -57,15 +68,17 @@ type
 implementation
 
 uses
-  DelphiDoom.MathCore.Float.Rotation, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds,
-  DelphiDoom.Geometry.TraceModel, DelphiDoom.Scanner.IdCNumbers, DelphiDoom.D3Game.ClipConvert,
-  DelphiDoom.D3Game.Push.Intf;
+  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.TraceModel, DelphiDoom.Collision.Types,
+  DelphiDoom.Scanner.IdCNumbers, DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.AF.Body,
+  DelphiDoom.Tests.D3Game.PusherModelFake;
 
 const
   SUnknownCommand = 'ERROR unknown command %s';
   SActive = 'ACTIVE';
   BOX_SIZE = 8.0;
   GRAVITY_Z = -1066.0;
+  // a box of 16 at density 0.5: the mass 2048 of the bodies of the harness
+  BODY_DENSITY = 0.5;
 
 function Bits(const AValue: Single): string;
 var
@@ -113,6 +126,8 @@ begin
   FCollision := ACollision;
   FSelf := ASelf;
   FOut := TStringList.Create;
+  FJoints := TList<TD3AFConstraintBallAndSocket>.Create;
+  FPusher := TD3ScenarioPusherModel.Create;
   FMasterOrigin.Zero;
   FMasterAxis := TIdMat3.Identity;
 end;
@@ -120,6 +135,9 @@ end;
 destructor TD3PushBodyScenarioRunner.Destroy;
 begin
   FReference := nil;
+  FSweep := nil;
+  FPusher := nil;
+  FJoints.Free;
   FOut.Free;
   inherited Destroy;
 end;
@@ -171,7 +189,18 @@ begin
   FReference := nil;
   FRigid := nil;
   FMonster := nil;
-  if AKind = 'rigid' then
+  FFigure := nil;
+  FSweep := nil;
+  FJoints.Clear;
+  if AKind = 'af' then
+  begin
+    FFigure := TD3PhysicsAF.Create(CreateHost, FGame, FGame.GetClip, FSelf);
+    FReference := FFigure;
+    FFigure.SetGravity(TIdVec3.Create(0, 0, GRAVITY_Z));
+    FSweep := TD3ScriptedFigureSweep.Create(FOut, FSelf);
+    FFigure.PushSweep := FSweep;
+  end
+  else if AKind = 'rigid' then
   begin
     FRigid := TD3PhysicsRigidBody.Create(CreateHost, FGame, FGame.GetClip, FSelf);
     FReference := FRigid;
@@ -211,6 +240,141 @@ begin
     MatrixBits(TD3ClipConvert.ToId(LModel.Axis)));
 end;
 
+procedure TD3PushBodyScenarioRunner.WriteFigureState;
+var
+  LLine: string;
+  LIndex: Integer;
+  LValue: Integer;
+  LBody: TD3AFBody;
+  LPush: TIdVec3;
+begin
+  LLine := 'AF ' + IntToStr(FFigure.GetRestStartTime) + ' ' + IntToStr(Ord(FFigure.IsPushable)) +
+    Bits(FFigure.GetNoMoveTime) + Bits(FFigure.GetActivateTime) + Bits(FFigure.GetLastTimeStep);
+  LPush := FFigure.GetPushedLinearVelocity;
+  LLine := LLine + VectorBits(LPush);
+  LPush := FFigure.GetPushedAngularVelocity;
+  FOut.Add(LLine + VectorBits(LPush));
+  for LIndex := 0 to FFigure.GetNumBodies - 1 do
+  begin
+    LBody := FFigure.GetBody(LIndex);
+    LLine := 'AFBODY ' + IntToStr(LIndex) + VectorBits(LBody.Current^.WorldOrigin) + MatrixBits(LBody.Current^.WorldAxis);
+    for LValue := 0 to 5 do
+      LLine := LLine + Bits(LBody.Current^.SpatialVelocity.P[LValue]);
+    for LValue := 0 to 5 do
+      LLine := LLine + Bits(LBody.Current^.ExternalForce.P[LValue]);
+    LLine := LLine + VectorBits(LBody.Saved.WorldOrigin) + MatrixBits(LBody.Saved.WorldAxis);
+    FOut.Add(LLine + ' clip ' + IntToStr(LBody.ClipModel.Id) + VectorBits(TD3ClipConvert.ToId(LBody.ClipModel.Origin)) +
+      MatrixBits(TD3ClipConvert.ToId(LBody.ClipModel.Axis)));
+  end;
+  for LIndex := 0 to FJoints.Count - 1 do
+    FOut.Add('JOINT ' + IntToStr(LIndex) + VectorBits(FJoints[LIndex].GetAnchor));
+end;
+
+procedure TD3PushBodyScenarioRunner.FigureClip(const AWords: TArray<string>);
+var
+  LTrace: TCollisionTrace;
+  LRotation: TIdRotation;
+  LPusher: ID3PushClipModel;
+  LBody: ID3PushBody;
+begin
+  // what the caller had in the trace: only the fraction is set by the figure
+  LTrace := Default(TCollisionTrace);
+  LTrace.C.EntityNum := 77;
+  LTrace.C.Id := 5;
+  LBody := FFigure;
+  LPusher := nil;
+  if AWords[0] = 'cliptrans' then
+  begin
+    if (Length(AWords) > 4) and (AWords[4] = 'pusher') then
+      LPusher := FPusher;
+    LBody.ClipTranslation(LTrace, Vector(AWords, 1), LPusher);
+  end
+  else
+  begin
+    if (Length(AWords) > 8) and (AWords[8] = 'pusher') then
+      LPusher := FPusher;
+    LRotation := TIdRotation.Create(Vector(AWords, 1), Vector(AWords, 4), Value(AWords[7]));
+    LBody.ClipRotation(LTrace, LRotation, LPusher);
+  end;
+  FOut.Add('TRACE' + Bits(LTrace.Fraction) + ' ' + IntToStr(LTrace.C.EntityNum) + ' ' + IntToStr(LTrace.C.Id) +
+    VectorBits(TD3ClipConvert.ToId(LTrace.EndPos)) + MatrixBits(TD3ClipConvert.ToId(LTrace.EndAxis)));
+end;
+
+function TD3PushBodyScenarioRunner.FigureCommand(const AWords: TArray<string>): Boolean;
+var
+  LCommand: string;
+  LBody: ID3PushBody;
+  LFigureBody: TD3AFBody;
+  LJoint: TD3AFConstraintBallAndSocket;
+  LSecond: TD3AFBody;
+  LError: AnsiString;
+begin
+  Result := True;
+  LCommand := AWords[0];
+  LBody := FFigure;
+  if LCommand = 'afbody' then
+  begin
+    LFigureBody := TD3AFBody.Create(AnsiString('body' + IntToStr(FFigure.GetNumBodies)), CreateModel, BODY_DENSITY);
+    LFigureBody.WorldOrigin := Vector(AWords, 1);
+    LFigureBody.Saved := LFigureBody.Current^;
+    LFigureBody.SetClipMask(StrToInt(AWords[4]));
+    if FFigure.AddBody(LFigureBody, LError) < 0 then
+      raise Exception.Create(string(LError));
+  end
+  else if LCommand = 'afjoint' then
+  begin
+    LSecond := nil;
+    if StrToInt(AWords[2]) >= 0 then
+      LSecond := FFigure.GetBody(StrToInt(AWords[2]));
+    LJoint := TD3AFConstraintBallAndSocket.Create(AnsiString('joint' + IntToStr(FJoints.Count)),
+      FFigure.GetBody(StrToInt(AWords[1])), LSecond);
+    LJoint.SetAnchor(Vector(AWords, 3));
+    FFigure.AddConstraint(LJoint);
+    FJoints.Add(LJoint);
+  end
+  else if LCommand = 'lock' then
+    FFigure.LockWorldConstraints(StrToInt(AWords[1]) <> 0)
+  else if LCommand = 'afstart' then
+  begin
+    FFigure.UpdateClipModels;
+    FFigure.PutToRest;
+    FFigure.Activate;
+  end
+  else if LCommand = 'velocity' then
+    FFigure.SetLinearVelocity(Vector(AWords, 2), StrToInt(AWords[1]))
+  else if LCommand = 'angvel' then
+    FFigure.SetAngularVelocity(Vector(AWords, 2), StrToInt(AWords[1]))
+  else if LCommand = 'sweep' then
+    FSweep.AddAnswer(Value(AWords[1]), StrToInt(AWords[2]), StrToInt(AWords[3]))
+  else if (LCommand = 'cliptrans') or (LCommand = 'cliprot') then
+    FigureClip(AWords)
+  else if LCommand = 'state' then
+    WriteFigureState
+  else if LCommand = 'origin' then
+    LBody.SetOrigin(Vector(AWords, 1))
+  else if LCommand = 'axis' then
+    LBody.SetAxis(Matrix(AWords, 1))
+  else if LCommand = 'translate' then
+    LBody.Translate(Vector(AWords, 1))
+  else if LCommand = 'rotate' then
+    LBody.Rotate(TIdRotation.Create(Vector(AWords, 1), Vector(AWords, 4), Value(AWords[7])))
+  else if LCommand = 'save' then
+    LBody.SaveState
+  else if LCommand = 'restore' then
+    LBody.RestoreState
+  else if LCommand = 'pushed' then
+    LBody.SetPushed(StrToInt(AWords[1]))
+  else if LCommand = 'noimpact' then
+  begin
+    if StrToInt(AWords[1]) <> 0 then
+      FFigure.DisableImpact
+    else
+      FFigure.EnableImpact;
+  end
+  else
+    Result := False;
+end;
+
 procedure TD3PushBodyScenarioRunner.Command(const AWords: TArray<string>);
 var
   LCommand: string;
@@ -228,6 +392,12 @@ begin
   begin
     FMasterOrigin := Vector(AWords, 1);
     FMasterAxis := Matrix(AWords, 4);
+    Exit;
+  end;
+  if Assigned(FFigure) then
+  begin
+    if not FigureCommand(AWords) then
+      FOut.Add(Format(SUnknownCommand, [LCommand]));
     Exit;
   end;
   if Assigned(FRigid) then
@@ -297,6 +467,8 @@ begin
   FReference := nil;
   FRigid := nil;
   FMonster := nil;
+  FFigure := nil;
+  FSweep := nil;
 end;
 
 end.

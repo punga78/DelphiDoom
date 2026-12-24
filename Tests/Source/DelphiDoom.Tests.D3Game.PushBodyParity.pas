@@ -36,6 +36,7 @@ type
     [Test]
     [TestCase('CorpoRigidoSalvataggioTraslazioneRotazioneSpintaEPadre', 'rigid')]
     [TestCase('FisicaDeiMostriSalvataggioTraslazioneRotazioneSpintaImpulsoEPadre', 'monster')]
+    [TestCase('FiguraArticolataSalvataggioTraslazioneRotazioneSpintaGiuntiEClip', 'af')]
     procedure LoScenarioDovrebbeDareLeRigheDelC(const AScenario: string);
   end;
 

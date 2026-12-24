@@ -511,6 +511,11 @@ type
     function IsPlayer: Boolean; virtual;
     /// <summary><c>IsType( idActor::Type )</c>: false; <c>TD3Actor</c> and <c>TD3Player</c> say true</summary>
     function IsActor: Boolean; virtual;
+    /// <summary>
+    ///   <c>IsType( idAFEntity_Base::Type ) &amp;&amp; IsActiveAF()</c>: false; <c>TD3AFEntityBase</c> says whether its
+    ///   figure is started
+    /// </summary>
+    function IsActiveAF: Boolean; virtual;
     /// <summary>idEntity::GetAnimator answers something: the entity has the joints of a skeletal model</summary>
     function HasSkeleton: Boolean; virtual;
     /// <summary>idPlayer::FindInventoryItem: the item with that name is in the inventory (an entity has none)</summary>
@@ -2407,6 +2412,11 @@ begin
 end;
 
 function TD3Entity.IsActor: Boolean;
+begin
+  Result := False;
+end;
+
+function TD3Entity.IsActiveAF: Boolean;
 begin
   Result := False;
 end;

@@ -1,5 +1,5 @@
-# Issue #255 (Doom 3, the bodies that idPush moves): builds and runs the parity harness of the push parts of idPhysics_RigidBody
-# and idPhysics_Monster against the REAL Doom 3 sources.
+# Issue #255 (Doom 3, the bodies that idPush moves): builds and runs the parity harness of the push parts of idPhysics_RigidBody,
+# idPhysics_Monster and idPhysics_AF against the REAL Doom 3 sources.
 #
 # Reads Reference\doom3\neo (never copies anything into the repository). It reuses the build of Tools\Verifica\108 (the real
 # idlib, patched in the scratch COPY as that script says; here also idMath::SinCos, Sin, Cos and ACos as the long double functions
@@ -46,6 +46,9 @@ if (-not $NoBuild) {
 	$declarations = (Get-Match $rigidH '(?s)typedef struct rididBodyIState_s \{.*?\} rigidBodyIState_t;' 'rigidBodyIState_t') + "`n" +
 		(Get-Match $rigidH '(?s)typedef struct rigidBodyPState_s \{.*?\} rigidBodyPState_t;' 'rigidBodyPState_t') + "`n" +
 		(Get-Match $monsterH '(?s)typedef struct monsterPState_s \{.*?\} monsterPState_t;' 'monsterPState_t') + "`n"
+	$afH = Read-Text (Join-Path $neo 'game\physics\Physics_AF.h')
+	$declarations += (Get-Match $afH '(?s)typedef struct AFBodyPState_s \{.*?\} AFBodyPState_t;' 'AFBodyPState_t') + "`n" +
+		(Get-Match $afH '(?s)typedef struct AFPState_s \{.*?\} AFPState_t;' 'AFPState_t') + "`n"
 
 	$rigid = Read-Text (Join-Path $neo 'game\physics\Physics_RigidBody.cpp')
 	$bodies = ''
@@ -61,6 +64,15 @@ if (-not $NoBuild) {
 	$actor = Read-Text (Join-Path $neo 'game\physics\Physics_Actor.cpp')
 	foreach ($f in 'IsPushable', 'SetMass', 'GetMass') {
 		$bodies += (Get-Function $actor "idPhysics_Actor::$f").Replace('idPhysics_Actor::', 'idPhysics_Monster::') + "`n"
+	}
+	$af = Read-Text (Join-Path $neo 'game\physics\Physics_AF.cpp')
+	foreach ($f in 'SetAnchor', 'GetAnchor', 'Translate', 'Rotate') {
+		$bodies += (Get-Function $af "idAFConstraint_BallAndSocketJoint::$f") + "`n"
+	}
+	foreach ($f in 'AddGravity', 'Rest', 'Activate', 'PutToRest', 'UpdateClipModels', 'AddPushVelocity', 'IsPushable', 'SaveState',
+		'RestoreState', 'SetOrigin', 'SetAxis', 'Translate', 'Rotate', 'SetLinearVelocity', 'SetAngularVelocity', 'ClipTranslation',
+		'ClipRotation', 'SetPushed', 'GetPushedLinearVelocity', 'GetPushedAngularVelocity') {
+		$bodies += (Get-Function $af "idPhysics_AF::$f") + "`n"
 	}
 
 	$driver = Read-Text (Join-Path $here 'harness_pushbody.cpp')

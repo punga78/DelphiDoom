@@ -6,10 +6,9 @@
 {  game\physics\Push.cpp uses: gameLocal.clip (EntitiesTouchingBounds,        }
 {  Translation, Rotation), GetPhysics, IsType, the delta view angles of the    }
 {  player, ApplyImpulse, Damage( "damage_crush" ), EV_Explode of a projectile  }
-{  in the way and EV_Gib of a moveable item. Not ported: the gib of the        }
-{  articulated figures (their physics is not pushable, so they never block a   }
-{  push), the noclip of the player, the delta view angles of the actors that   }
-{  are not the player (kept by the original, read by nothing).                 }
+{  in the way, EV_Gib of a moveable item and of an active articulated figure.  }
+{  Not ported: the noclip of the player, the delta view angles of the actors   }
+{  that are not the player (kept by the original, read by nothing).            }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -36,7 +35,8 @@ type
   /// <summary>
   ///   The entities of a game as idPush sees them. The physics of the player is pushed through
   ///   <c>TD3PlayerPushBody</c>, a physics that supports <c>ID3PushBody</c> (the monsters, the rigid bodies of the
-  ///   moveables, the moveable items and the projectiles) is pushed by itself, every other one is not pushable
+  ///   moveables, the moveable items and the projectiles, the articulated figures) is pushed by itself, every other
+  ///   one is not pushable
   ///   (<c>TD3StaticPushBody</c>).
   /// </summary>
   TD3GamePushWorld = class(TInterfacedObject, ID3PushWorld)
@@ -61,7 +61,7 @@ type
     function IsMoveable(const AEntity: TObject): Boolean;
     /// <summary>An idProjectile</summary>
     function IsProjectile(const AEntity: TObject): Boolean;
-    /// <summary>False: the physics of the articulated figures is not pushable</summary>
+    /// <summary>An idAFEntity_Base (an actor too) with the key <c>gib</c> whose figure is active</summary>
     function IsActiveGibbingFigure(const AEntity: TObject): Boolean;
     /// <summary>An idMoveableItem with the key <c>gib</c></summary>
     function IsGibbingMoveableItem(const AEntity: TObject): Boolean;
@@ -189,7 +189,9 @@ end;
 
 function TD3GamePushWorld.IsActiveGibbingFigure(const AEntity: TObject): Boolean;
 begin
-  Result := False;
+  // IsType( idAFEntity_Base::Type ) && spawnArgs.GetBool( "gib" ) && IsActiveAF(): the actors are figures too (only
+  // an idAFEntity_Base answers IsActiveAF)
+  Result := TD3Entity(AEntity).IsActiveAF and TD3Entity(AEntity).SpawnArgs.GetBool(SGibKey);
 end;
 
 function TD3GamePushWorld.IsGibbingMoveableItem(const AEntity: TObject): Boolean;

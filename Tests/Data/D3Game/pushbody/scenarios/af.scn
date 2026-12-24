@@ -1,0 +1,84 @@
+# the articulated figure: three bodies, a joint between two of them and one to the world
+body af
+afbody 0 0 40 1
+afbody 0 0 56 1
+afbody 20 0 40 33
+afjoint 1 0 0 0 48
+afjoint 2 -1 20 0 64
+state
+# as idAFEntity_Generic::Spawn: linked, put to rest, woken (the gravity of the first step)
+afstart
+state
+# SetOrigin and SetAxis move the figure about the base body; the joint to the world follows
+origin 10 20 30
+axis 0 1 0 -1 0 0 0 0 1
+state
+# idPush: save, translate, the push velocity of 16 ms, restore (the clip models stay where the push put them)
+save
+translate 3.5 -2.25 0.125
+state
+pushed 16
+state
+restore
+state
+# a rotation about the z axis through a point, then the push velocity (the base body: with the transpose)
+save
+rotate 5 5 0 0 0 1 30
+state
+pushed 16
+state
+pushed 48
+state
+# a rotation about a tilted axis
+rotate -4 2 1 0.6 0 0.8 -12.5
+state
+# the joints to the world locked: they do not move with the figure
+lock 1
+translate 0 0 8
+rotate 0 0 0 0 0 1 90
+state
+lock 0
+translate 0 0 -8
+state
+# velocities of one body, then a save and a restore after a push
+velocity 1 10 0 0
+angvel 0 0 0 2
+save
+translate 1 1 1
+pushed 33
+restore
+state
+# not pushable without impact, pushable again
+noimpact 1
+state
+noimpact 0
+state
+# the clip queries: no hit, the nearest of the bodies, against the pusher, the trace the caller had
+cliptrans 0 0 -16
+sweep 0.75 5 0
+sweep 0.25 6 2
+sweep 0.5 7 1
+cliptrans 4 0 -16
+sweep 1 4095 0
+sweep 0.5 9 3
+cliptrans 0 8 0 pusher
+cliprot 0 0 0 0 0 1 45
+sweep 0.4 11 0
+sweep 0.6 12 1
+sweep 0.2 13 0
+cliprot 10 20 0 0 0 1 -30 pusher
+sweep 0 14 2
+cliptrans 1 2 3
+state
+# a figure with one body: a push from rest
+body af
+afbody 100 0 8 1
+afstart
+save
+translate 0 32 0
+pushed 16
+state
+restore
+rotate 100 0 0 1 0 0 90
+pushed 16
+state
