@@ -3,11 +3,13 @@
   (issue #276, #266, #211). Si lancia dalla cartella del pacchetto, sul computer su cui si misura (non nella VM):
 
     powershell -NoProfile -ExecutionPolicy Bypass -File .\Esegui-Misure.ps1 [-DataRoot D:\Progetti\DelphiDoom\bin]
-      [-Coppie 5] [-Ripetizioni 3] [-Salta assembler,vecchionuovo,xcom]
+      [-Coppie 5] [-Ripetizioni 3] [-Salta assembler,vecchionuovo,parallelo,xcom] [-ThreadParalleli 2,4]
 
   Misure (ognuna scrive un file in risultati\<data>\):
     assembler.txt     #276: nuovo con l'assembler contro nuovo con DD_PASCAL_FIXED, quattro giochi, modi 8 e 32
     vecchionuovo.txt  #266: vecchio (prima delle ultime conversioni) contro nuovo, quattro giochi, modi 8 e 32
+    paralleloN.txt    #269: nuovo contro nuovo con -renderparallel N (lavori paralleli del renderer software), un file
+                      per ogni N di -ThreadParalleli, quattro giochi, modi 8 e 32
     xcom.txt          #211/#217: Xcom32 vecchio contro nuovo, g03_2, 2x e 4x, ferma e in movimento, quattro opzioni
   e riepilogo.md con le tabelle e i dati della macchina. Le misure rumorose non si rifiutano: sono etichettate.
   I giochi girano a priorita' Normal (DD_GAME_PRIORITY), uno per volta.
@@ -16,10 +18,13 @@ param(
   [string]$DataRoot = 'D:\Progetti\DelphiDoom\bin',
   [int]$Coppie = 5,
   [int]$Ripetizioni = 3,
-  [string[]]$Salta = @()
+  [string[]]$Salta = @(),
+  [string[]]$ThreadParalleli = @('2', '4')
 )
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
+# powershell -File passa "2,4" come una stringa sola
+$ThreadParalleli = @($ThreadParalleli | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 $Salta = @($Salta | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim().ToLowerInvariant() } | Where-Object { $_ })
 foreach ($file in 'Doom\DOOM1.WAD', 'Doom\Doom32.ini', 'Doom\Doom32.swd', 'Heretic\HERETIC1.WAD', 'Heretic\Heretic32.ini',
   'Heretic\Heretic32.swd', 'Hexen\HEXEN.WAD', 'Hexen\Hexen32.ini', 'Hexen\Hexen32.swd', 'Strife\STRIFE0.WAD', 'Strife\Strife32.ini',
@@ -51,6 +56,14 @@ if ($Salta -notcontains 'vecchionuovo') {
   Invoke-Misura 'vecchionuovo' 'Tools\Verifica\276\Misura-Assembler.ps1' @('-Riferimento', "$exe\vecchio", '-Variante', "$exe\nuovo",
     '-DataRoot', $DataRoot, '-Coppie', "$Coppie", '-EtichettaRiferimento', 'vecchio', '-EtichettaVariante', 'nuovo')
 }
+if ($Salta -notcontains 'parallelo') {
+  # lo stesso eseguibile due volte: senza l'opzione (il renderer di sempre) e con i lavori paralleli
+  foreach ($threads in $ThreadParalleli) {
+    Invoke-Misura "parallelo$threads" 'Tools\Verifica\276\Misura-Assembler.ps1' @('-Riferimento', "$exe\nuovo", '-Variante', "$exe\nuovo",
+      '-DataRoot', $DataRoot, '-Coppie', "$Coppie", '-EtichettaRiferimento', 'un-filo', '-EtichettaVariante', "parallelo-$threads",
+      '-ArgomentiVariante', "-renderparallel $threads")
+  }
+}
 if ($Salta -notcontains 'xcom') {
   Invoke-Misura 'xcom' 'Tools\Verifica\211\Misura-Xcom.ps1' @('-Riferimento', "$exe\xcom-vecchio\Xcom32.exe",
     '-Variante', "$exe\xcom-nuovo\Xcom32.exe", '-DataRoot', $DataRoot, '-Ripetizioni', "$Ripetizioni")
@@ -73,6 +86,7 @@ $titles = [ordered]@{
   vecchionuovo = '## #266: vecchio contro nuovo, tic reali di -timedemo'
   xcom = '## #211, #217: Xcom32, secondi di CPU (costo della scena = scena - base; 360 fotogrammi)'
 }
+foreach ($threads in $ThreadParalleli) { $titles["parallelo$threads"] = "## #269: renderer in un filo contro -renderparallel $threads, tic reali di -timedemo (negativo = il parallelo e' piu' veloce)" }
 foreach ($name in $titles.Keys) {
   $file = Join-Path $out "$name.txt"
   if (-not (Test-Path $file)) { continue }
