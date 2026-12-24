@@ -179,7 +179,8 @@ implementation
 
 uses
   DelphiDoom.Collision.Q3.Types, DelphiDoom.Models.Static.Md3.Intf, DelphiDoom.Q3Host.Arguments,
-  DelphiDoom.Q3Render.Scene.Types, DelphiDoom.Q3Render.Scene.Reader, DelphiDoom.Q3Render.Mark.Types;
+  DelphiDoom.Q3Render.Scene.Types, DelphiDoom.Q3Render.Scene.Reader, DelphiDoom.Q3Render.Mark.Types,
+  DelphiDoom.Models.Md4.Intf, DelphiDoom.Models.Md4.Types;
 
 resourcestring
   SNoSystem = 'The maker of the tables gave no system';
@@ -385,8 +386,10 @@ end;
 
 function TQ3HostRendererAdapter.RegisterModel(const AName: AnsiString): Integer;
 var
-  LHandle, LSurface: Integer;
+  LHandle, LSurface, LLod: Integer;
   LModel: IMd3Model;
+  LSkeletal: IMd4Model;
+  LLevel: TMd4Lod;
   LName: AnsiString;
 begin
   // the inner renderer counts the call, whatever the answer
@@ -406,6 +409,16 @@ begin
         for LName in LModel.Surfaces[LSurface].Shaders do
           if LName <> '' then
             FTable.FindShader(LName, LIGHTMAP_NONE);
+    // R_LoadMD4: the shader of every surface of every level of detail
+    LSkeletal := FModels.GetMd4(LHandle);
+    if Assigned(LSkeletal) then
+      for LLod := 0 to LSkeletal.NumLods - 1 do
+      begin
+        LLevel := LSkeletal.Lods[LLod];
+        for LSurface := 0 to High(LLevel.Surfaces) do
+          if LLevel.Surfaces[LSurface].Shader <> '' then
+            FTable.FindShader(LLevel.Surfaces[LSurface].Shader, LIGHTMAP_NONE);
+      end;
   end;
 end;
 

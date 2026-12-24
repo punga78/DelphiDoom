@@ -7,6 +7,7 @@
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Tests.Q3Render.Support;
+{$I DelphiDoom.Tests.inc}
 
 interface
 
@@ -20,26 +21,40 @@ type
   strict private
     FWarnings: TStringList;
   public
+    /// <summary>No warnings yet</summary>
     constructor Create;
+    /// <inheritdoc/>
     destructor Destroy; override;
+    /// <inheritdoc/>
     procedure Info(const AText: string);
+    /// <inheritdoc/>
     procedure Warning(const AText: string);
+    /// <inheritdoc/>
     procedure DevWarning(const AText: string);
+    /// <inheritdoc/>
     procedure Error(const AText: string);
+    /// <summary>The warnings, developer warnings and errors</summary>
     property Warnings: TStringList read FWarnings;
   end;
 
   /// <summary>Files in memory, found without regard to case; Reads counts the requests</summary>
+  // stile-ok: S05 i finti di supporto della libreria stanno in una sola unit
   TMemoryFiles = class(TInterfacedObject, IQ3RenderFiles)
   strict private
     FFiles: TDictionary<string, TBytes>;
     FReads: TStringList;
   public
+    /// <summary>No files</summary>
     constructor Create;
+    /// <inheritdoc/>
     destructor Destroy; override;
+    /// <summary>Adds or replaces a file</summary>
     procedure Add(const AName: string; const AData: TBytes); overload;
+    /// <summary>Adds or replaces a text file (ANSI)</summary>
     procedure Add(const AName, AText: string); overload;
+    /// <inheritdoc/>
     function ReadFile(const AName: AnsiString; out AData: TBytes): Boolean;
+    /// <summary>The names asked for, in order</summary>
     property Reads: TStringList read FReads;
   end;
 
@@ -48,24 +63,41 @@ type
   strict private
     FBytes: TBytes;
   public
+    /// <summary>64 KB of zeros</summary>
     constructor Create;
+    /// <inheritdoc/>
     function GetSize: Integer;
+    /// <inheritdoc/>
     function GetMask: Integer;
+    /// <inheritdoc/>
     function ArgPtr(AAddress: Integer; ALength: NativeInt): Pointer;
+    /// <inheritdoc/>
     function Range(AAddress: Integer; ALength: NativeInt): Pointer;
+    /// <inheritdoc/>
     function ReadByte(AAddress: Integer): Byte;
+    /// <inheritdoc/>
     procedure WriteByte(AAddress: Integer; AValue: Byte);
+    /// <inheritdoc/>
     function ReadInt32(AAddress: Integer): Integer;
+    /// <inheritdoc/>
     procedure WriteInt32(AAddress: Integer; AValue: Integer);
+    /// <inheritdoc/>
     function ReadString(AAddress: Integer): AnsiString;
+    /// <inheritdoc/>
     procedure WriteString(AAddress: Integer; const AText: AnsiString; ABufferSize: Integer);
+    /// <inheritdoc/>
     function ReadBytes(AAddress: Integer; ALength: NativeInt): TBytes;
+    /// <inheritdoc/>
     procedure WriteBytes(AAddress: Integer; const ABytes: TBytes);
+    /// <inheritdoc/>
     procedure Fill(AAddress: Integer; AValue: Byte; ALength: NativeInt);
+    /// <inheritdoc/>
     procedure Copy(ADestination, ASource: Integer; ALength: NativeInt);
+    /// <inheritdoc/>
     function ReadSingle(AAddress: Integer): Single;
   end;
 
+  /// <summary>The shared pieces of the tests: the system over memory, the md3, OpenArena</summary>
   TTestSupport = class
   public
     /// <summary>The system built by hand over files in memory and shader scripts in memory</summary>
@@ -88,7 +120,8 @@ uses
   DelphiDoom.Tests.Shared.Skip, DelphiDoom.Decl.Source.Intf, DelphiDoom.Decl.Source.Memory, DelphiDoom.Decl.Factory,
   DelphiDoom.Models.Static.Factory, DelphiDoom.Models.Q3Player.Factory, DelphiDoom.MapFile.Bsp.Factory,
   DelphiDoom.Q3Render.Image.Loader, DelphiDoom.Q3Render.Image.Catalog, DelphiDoom.Q3Render.Shader.Registry,
-  DelphiDoom.Q3Render.Model.Registry, DelphiDoom.Q3Render.World.Loader, DelphiDoom.Q3Render.System;
+  DelphiDoom.Q3Render.Model.Registry, DelphiDoom.Q3Render.World.Loader, DelphiDoom.Q3Render.System,
+  DelphiDoom.Models.Md4.Factory;
 
 { TCountingLog }
 
@@ -273,7 +306,7 @@ begin
   LImages := TQ3ImageCatalog.Create(TQ3ImageLoader.Create(AFiles, ALog));
   LShaders := TQ3ShaderRegistry.Create(TDeclFactory.CreateQuake3ShaderManager(LSource, nil, True), LImages);
   LModels := TQ3ModelRegistry.Create(AFiles, TStaticModelFactory.CreateMd3Reader, LShaders,
-    TQ3PlayerFactory.CreateTagLerper, ALog);
+    TQ3PlayerFactory.CreateTagLerper, TMd4Factory.CreateReader, ALog);
   LWorld := TQ3WorldLoader.Create(AFiles, TBspFactory.CreateReader, TBspFactory.CreateTreeLoader,
     TBspFactory.CreateVisibilityLoader, TBspFactory.CreateLightmapLoader, TBspFactory.CreateLightGridLoader,
     TBspFactory.CreateFaceLoader, TBspFactory.CreateTriangleLoader, TBspFactory.CreateFlareLoader,

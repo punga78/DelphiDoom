@@ -28,7 +28,7 @@ uses
   DelphiDoom.Q3Render.Backend.State, DelphiDoom.Q3Render.Backend.Surfaces, DelphiDoom.Q3Render.Backend.Sky,
   DelphiDoom.Q3Render.Backend.Passes, DelphiDoom.Q3Render.Frame.Commands, DelphiDoom.Q3Render.Scene.EntityLighting,
   DelphiDoom.Q3Render.Texture.Types, DelphiDoom.Q3Render.Texture.Intf, DelphiDoom.Q3Render.Backend.Shadows,
-  DelphiDoom.Decl.Q3Shader.Calc.Remapper, DelphiDoom.Q3Render.Backend.Flares;
+  DelphiDoom.Decl.Q3Shader.Calc.Remapper, DelphiDoom.Q3Render.Backend.Flares, DelphiDoom.Models.Md4.Intf;
 
 type
   /// <summary>What the backend drew and what it left out (a surface kind that is not ported draws nothing)</summary>
@@ -49,9 +49,11 @@ type
     RailsDrawn: Integer;
     LightningDrawn: Integer;
     Md3Drawn: Integer;
+    Md4Drawn: Integer;
     AxisDrawn: Integer;
     SkippedFlares: Integer;
     SkippedMd3: Integer;
+    SkippedMd4: Integer;
     SkiesDrawn: Integer;
     /// <summary>The draws of the dynamic light pass (one for every light that reaches a batch) and of the fog pass</summary>
     DlightDraws: Integer;
@@ -67,8 +69,8 @@ type
   ///   A flare surface draws nothing, as RB_SurfaceFlare of the C (counted in the stats). The light flares of
   ///   tr_flares.c are Backend.Flares, tested at the end of every view with r_flares; as in the C nothing here adds
   ///   one. The grids of patches, the polygons, the sprites,
-  ///   the beams, the rails, the lightning and the md3 models are drawn: Backend.Surfaces; the sky: Backend.Sky; the
-  ///   dynamic light pass and the fog pass: Backend.Passes; the stencil shadows: Backend.Shadows. The compiled vertex
+  ///   the beams, the rails, the lightning, the md3 and the md4 models are drawn: Backend.Surfaces; the sky:
+  ///   Backend.Sky; the dynamic light pass and the fog pass: Backend.Passes; the stencil shadows: Backend.Shadows. The compiled vertex
   ///   array
   ///   extension and two texture units are taken as there (glLockArraysEXT, the multitexture iterators), the colours
   ///   are those of the overbright bits of the settings (default 1: identity light 0.5)
@@ -188,6 +190,7 @@ type
     procedure SurfaceTriangles(AIndex: Integer);
     procedure SurfaceEntity;
     procedure SurfaceMesh(const ASurface: TQ3SurfaceRef);
+    procedure SurfaceSkinned(const ASurface: TQ3SurfaceRef);
     procedure SurfaceBeam;
     procedure SurfaceAxis;
     procedure DrawFlare(const AQuad: TQ3FlareQuad);
@@ -257,7 +260,8 @@ implementation
 uses
   System.Math, DelphiDoom.MapFile.Bsp.Intf, DelphiDoom.Decl.Q3Shader.Calc.FloatMask, DelphiDoom.Models.Static.Md3.Intf, DelphiDoom.MapFile.Bsp.RenderTypes, DelphiDoom.MapFile.Bsp.Types,
   DelphiDoom.Decl.Q3Shader.Calc.StageColors, DelphiDoom.Decl.Q3Shader.Calc.LightCalc,
-  DelphiDoom.Q3Render.View.Setup, DelphiDoom.Q3Render.Draw.List, DelphiDoom.Q3Render.View.Portal;
+  DelphiDoom.Q3Render.View.Setup, DelphiDoom.Q3Render.Draw.List, DelphiDoom.Q3Render.View.Portal,
+  DelphiDoom.Models.Md4.Factory;
 
 resourcestring
   SOverflowVertexes = 'RB_CheckOverflow: verts > MAX (%d > %d)';
@@ -293,7 +297,8 @@ begin
   FModels := AModels;
   FModelMapper := AModelMapper;
   FCalc := TQ3ShaderCalc.Create;
-  FTessellator := TQ3SurfaceTessellator.Create(FlushSurface, RestartSurface, FCalc.Tables.SinTable);
+  FTessellator := TQ3SurfaceTessellator.Create(FlushSurface, RestartSurface, FCalc.Tables.SinTable,
+    TMd4Factory.CreateSkinner);
   FSky := TQ3SkyBox.Create;
   // GL_Bind( tr.whiteImage ) and GL_State, through the caches of the backend
   FShadows := TQ3StencilShadows.Create(ASink,
@@ -1296,6 +1301,27 @@ begin
   Inc(FStats.Md3Drawn);
 end;
 
+procedure TQ3Backend.SurfaceSkinned(const ASurface: TQ3SurfaceRef);
+var
+  LEntity: TQ3RefEntity;
+  LModel: IMd4Model;
+begin
+  LModel := nil;
+  if (ASurface.Index >= 0) and (ASurface.Index < Length(FEntities)) and Assigned(FModels) and
+    Assigned(FModelMapper) then
+  begin
+    LEntity := FEntities[ASurface.Index];
+    LModel := FModels.GetMd4(FModelMapper(LEntity.HModel));
+  end;
+  if (not Assigned(LModel)) or (ASurface.Sub >= Length(LModel.Lods[0].Surfaces)) then
+  begin
+    Inc(FStats.SkippedMd4);
+    Exit;
+  end;
+  FTessellator.SkinnedMesh(FTess, LModel, ASurface.Sub, LEntity.Frame, LEntity.OldFrame, LEntity.BackLerp);
+  Inc(FStats.Md4Drawn);
+end;
+
 procedure TQ3Backend.SetGL2D;
 begin
   FProjection2D := True;
@@ -1586,6 +1612,8 @@ begin
         SurfaceEntity;
       skMd3:
         SurfaceMesh(LSurface);
+      skMd4:
+        SurfaceSkinned(LSurface);
     end;
   end;
   FFloatTime := LOriginalTime;
