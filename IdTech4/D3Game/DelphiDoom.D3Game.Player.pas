@@ -543,6 +543,12 @@ begin
   LPlayer.FOldButtons := ARestore.ReadInt;
   LPlayer.FOldFlags := ARestore.ReadInt;
   LPlayer.FUsercmdFlagsSet := ARestore.ReadBool;
+  // idPlayer::Restore: usercmd.flags = 0, oldFlags = 0. The usercmds of the new session start with no sequence bit,
+  // and the old one would perform the last impulse again (the next usercmd too: nobody may give another before the
+  // first think)
+  LPlayer.FUsercmd.Flags := 0;
+  LPlayer.FNextUsercmd.Flags := 0;
+  LPlayer.FOldFlags := 0;
   LPlayer.FSpawnAngles := ARestore.ReadAngles;
   LPlayer.FSpawnAnglesSet := ARestore.ReadBool;
   LPlayer.FViewAxis := ARestore.ReadMat3;
