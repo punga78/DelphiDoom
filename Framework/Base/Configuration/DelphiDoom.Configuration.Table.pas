@@ -23,6 +23,9 @@ type
   strict private
     FItems: TArray<IConfigurationItem>;
   public
+    /// <summary>
+    ///   Creates the table from a copy of the array of rows; the order is kept.
+    /// </summary>
     /// <remarks>Raises EArgumentNilException if one of the rows is nil</remarks>
     constructor Create(const AItems: TArray<IConfigurationItem>);
     /// <summary>

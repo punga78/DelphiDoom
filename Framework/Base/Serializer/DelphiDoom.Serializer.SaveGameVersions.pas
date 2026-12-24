@@ -42,6 +42,9 @@ type
     FPrefix: string;
     FEntries: TArray<TEntry>;
   public
+    /// <summary>
+    ///   Creates the list of versions with the current one only; older ones are added with AddCompatible.
+    /// </summary>
     /// <param name="ACurrent">The number of the version the engine writes</param>
     /// <param name="APrefix">The word before the number in the text of the current version ("version", "heretic")</param>
     constructor Create(const ACurrent: Integer; const APrefix: string = 'version');

@@ -106,6 +106,10 @@ type
     FBreakPointMessage: string;
     class function MergeArrays<T>(const AFirst, ASecond: TArray<T>): TArray<T>; static;
   public
+    /// <summary>
+    ///   Keeps the routines and the services through which the functions print, read the level and the console and draw
+    ///   random numbers.
+    /// </summary>
     /// <param name="ARoutines">What the interpreter calls for every function</param>
     /// <exception cref="EArgumentNilException">If a service is nil</exception>
     constructor Create(const ARoutines: TScriptSystemRoutines; const AOutput: IScriptSystemOutput;

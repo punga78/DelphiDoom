@@ -72,10 +72,26 @@ type
     function BendedIncrement(const AVoice: TVoice): Double;
     function Sample(var AVoice: TVoice): Single;
   public
+    /// <summary>
+    ///   Builds a synthesizer for a mixer running at ARate Hz, with silent voices and default channels. Raises
+    ///   EArgumentOutOfRangeException if ARate is not positive.
+    /// </summary>
     /// <param name="ARate">The rate of the mixer</param>
     constructor Create(ARate: Integer);
+    /// <summary>
+    ///   Applies one MIDI channel message: note off and on, program change, pitch bend and controllers 7, 10, 11, 120,
+    ///   121 and 123. Other messages are ignored.
+    /// </summary>
     procedure Send(AStatus, AData1, AData2: Byte);
+    /// <summary>
+    ///   Silences every voice and restores each channel: program 0, volume 100, expression 127, centred pan and pitch
+    ///   bend.
+    /// </summary>
     procedure Reset;
+    /// <summary>
+    ///   Adds the sounding voices to ABuffer, interleaved 16 bit stereo with saturation. ABytes must be a positive
+    ///   multiple of 4, otherwise EAudioMixException.
+    /// </summary>
     procedure Render(ABuffer: PSmallInt; ABytes: Integer);
     /// <summary>The voices that sound now (for the tests)</summary>
     function ActiveVoices: Integer;

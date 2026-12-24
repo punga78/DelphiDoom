@@ -33,6 +33,9 @@ type
     FPillars: TScriptPillarSpecials;
     FPolyobjects: TScriptPolyobjectSpecials;
   public
+    /// <summary>
+    ///   Creates the seven specials classes over one gateway; raises EArgumentNilException if it is nil.
+    /// </summary>
     /// <param name="ASpecials">The gateway to the specials of the map (shared by the classes)</param>
     constructor Create(const ASpecials: IScriptSectorSpecials);
     destructor Destroy; override;

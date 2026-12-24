@@ -39,6 +39,9 @@ type
     function Advance: Boolean;
     function CurrentImage: TFlicPlayerImage;
   public
+    /// <summary>
+    ///   Creates a player whose clock starts at the first ImageForTime.
+    /// </summary>
     /// <param name="ALooping">At the end the animation starts again; otherwise the last frame stays</param>
     constructor Create(const ADecoder: IFlicDecoder; ALooping: Boolean);
     /// <summary>

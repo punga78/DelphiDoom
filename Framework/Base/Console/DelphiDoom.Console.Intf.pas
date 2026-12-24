@@ -29,20 +29,50 @@ type
     ['{A91D3E60-47B5-4C28-9F0E-D1827B5C6A34}']
     /// <summary>The name in lower case</summary>
     function Name: string;
+    /// <summary>
+    ///   Type of the value: integer, boolean or string. It decides which pair of accessors is valid.
+    /// </summary>
     function Kind: TConsoleVariableKind;
+    /// <summary>
+    ///   The kinds of game, single player and network, in which the console may change the variable.
+    /// </summary>
     function Access: TConsoleAccess;
+    /// <summary>
+    ///   Current value of an integer variable.
+    /// </summary>
     function GetInteger: Integer;
+    /// <summary>
+    ///   Changes the value of an integer variable. It does not check Access.
+    /// </summary>
     procedure SetInteger(AValue: Integer);
+    /// <summary>
+    ///   Current value of a boolean variable.
+    /// </summary>
     function GetBoolean: Boolean;
+    /// <summary>
+    ///   Changes the value of a boolean variable. It does not check Access.
+    /// </summary>
     procedure SetBoolean(AValue: Boolean);
+    /// <summary>
+    ///   Current value of a string variable.
+    /// </summary>
     function GetString: string;
+    /// <summary>
+    ///   Changes the value of a string variable. It does not check Access.
+    /// </summary>
     procedure SetString(const AValue: string);
   end;
 
   /// <summary>The variables that the console can read and write (without the groups of the table)</summary>
   IConsoleVariableSource = interface
     ['{0C6F8A52-1E37-4D9B-A850-92B4E7D13F06}']
+    /// <summary>
+    ///   Number of variables.
+    /// </summary>
     function Count: Integer;
+    /// <summary>
+    ///   The variable at a zero-based index, in the order of the table.
+    /// </summary>
     function Item(AIndex: Integer): IConsoleVariable;
     /// <summary>AName is in lower case. Nil if there is no such variable</summary>
     function Find(const AName: string): IConsoleVariable;
@@ -57,7 +87,13 @@ type
     ///   ignored; a name already registered gets the new handler
     /// </summary>
     procedure Add(const AName: string; const AHandler: TConsoleCommandHandler);
+    /// <summary>
+    ///   Looks a command up ignoring case. Returns False if there is none; AHandler is then not assigned.
+    /// </summary>
     function Find(const AName: string; out AHandler: TConsoleCommandHandler): Boolean;
+    /// <summary>
+    ///   True if a command or alias has that name, ignoring case.
+    /// </summary>
     function Contains(const AName: string): Boolean;
     /// <summary>The names in upper case, sorted</summary>
     function Names: TArray<string>;
@@ -71,21 +107,41 @@ type
     ///   there is nothing to run (the engine prints "Unknown command")
     /// </summary>
     function Execute(const ALine: string): Boolean; overload;
+    /// <summary>
+    ///   Runs the command AName with AParameters, split at the first space into the two parameters.
+    /// </summary>
     function Execute(const AName, AParameters: string): Boolean; overload;
+    /// <summary>
+    ///   Runs the command AName with the two parameters. A name that is not a command is taken as a variable (GET without
+    ///   parameters, SET with one); False if there is nothing to run.
+    /// </summary>
     function Execute(const AName, AParam1, AParam2: string): Boolean; overload;
   end;
 
   /// <summary>Runs the commands of a file or of a text (exec, autoexec, the lumps AUTOEXEC)</summary>
   IConsoleScriptRunner = interface
     ['{91A7C0E4-3D58-4B16-A2F9-6E0D5B84C173}']
+    /// <summary>
+    ///   Runs the lines of a command file, adding .CON if the name as given is not found. An empty name, a missing file
+    ///   and a recursive call only print or log a message.
+    /// </summary>
     procedure RunFile(const AFileName: string);
+    /// <summary>
+    ///   Runs each line of AText; empty lines and lines starting with // are skipped.
+    /// </summary>
     procedure RunText(const AText: string);
   end;
 
   /// <summary>The files, as the engine sees them</summary>
   IConsoleFileSystem = interface
     ['{4F83D26B-90E1-47A5-B6C8-1A25E7093D4F}']
+    /// <summary>
+    ///   The full path of a file name.
+    /// </summary>
     function ExpandFileName(const AFileName: string): string;
+    /// <summary>
+    ///   True if the file is there.
+    /// </summary>
     function FileExists(const AFileName: string): Boolean;
     /// <summary>The lines of a text file. Gives an empty array if it can not be read</summary>
     function ReadLines(const AFileName: string): TArray<string>;
@@ -105,6 +161,9 @@ type
   /// <summary>Opens a web page; the engine leaves the exclusive full screen first</summary>
   IConsoleBrowser = interface
     ['{8E40B7D2-3A1C-49F6-B5E9-0D2C71A84F63}']
+    /// <summary>
+    ///   Shows the page in the web browser of the system.
+    /// </summary>
     procedure OpenWebPage(const AAddress: string);
   end;
 
@@ -133,6 +192,9 @@ type
   /// <summary>A group of commands that register themselves in the registry they were made with</summary>
   IConsoleCommandGroup = interface
     ['{F15D82A9-6B03-4E7C-9A24-C8E3B0517D96}']
+    /// <summary>
+    ///   Adds the commands of the group to its registry.
+    /// </summary>
     procedure Register;
   end;
 

@@ -76,6 +76,10 @@ type
   IZlibInflater = interface
     ['{6C8449CE-16F7-456E-A536-C442664D05C0}']
 
+    /// <summary>
+    ///   Decompresses as much as the buffers allow, advancing the pointers and counters of ABuffers. AFlush is the zlib
+    ///   flush mode.
+    /// </summary>
     /// <returns>
     ///   ZLIB_OK (progress made), ZLIB_STREAM_END (all data decoded),
     ///   ZLIB_BUF_ERROR (no progress possible) or an error code
@@ -90,6 +94,10 @@ type
   IZlibDeflater = interface
     ['{FCFE6757-74EB-4402-8488-1B1CCDF14B96}']
 
+    /// <summary>
+    ///   Compresses as much as the buffers allow, advancing the pointers and counters of ABuffers. AFlush is the zlib
+    ///   flush mode; ZLIB_FINISH ends the stream.
+    /// </summary>
     /// <returns>
     ///   ZLIB_OK (progress made), ZLIB_STREAM_END (everything flushed with
     ///   ZLIB_FINISH), ZLIB_BUF_ERROR (no progress possible) or an error code

@@ -29,6 +29,9 @@ type
     FSource: IScriptGameInfoSource;
     FGame: TScriptGame;
   public
+    /// <summary>
+    ///   Creates the section over the state of the game read from ASource, for the game AGame.
+    /// </summary>
     /// <exception cref="EArgumentNilException">If the source is nil</exception>
     constructor Create(const ASource: IScriptGameInfoSource; const AGame: TScriptGame);
     /// <summary>

@@ -23,6 +23,9 @@ type
   /// <summary>keys[key].down</summary>
   IQ3KeyState = interface
     ['{7A1D52B0-6E4C-4F9A-8B13-0C5E92D7A401}']
+    /// <summary>
+    ///   True while the key with that Quake III key number is held down.
+    /// </summary>
     function IsDown(AKey: Integer): Boolean;
   end;
 
@@ -36,9 +39,21 @@ type
   /// <summary>Con_PageUp, Con_PageDown, Con_Top and Con_Bottom</summary>
   IQ3ConsoleScroller = interface
     ['{7A1D52B0-6E4C-4F9A-8B13-0C5E92D7A403}']
+    /// <summary>
+    ///   Con_PageUp: scrolls the console towards older text.
+    /// </summary>
     procedure PageUp;
+    /// <summary>
+    ///   Con_PageDown: scrolls the console towards newer text.
+    /// </summary>
     procedure PageDown;
+    /// <summary>
+    ///   Con_Top: goes to the oldest line of the console.
+    /// </summary>
     procedure Top;
+    /// <summary>
+    ///   Con_Bottom: goes back to the newest line of the console.
+    /// </summary>
     procedure Bottom;
   end;
 
