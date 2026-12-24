@@ -45,7 +45,7 @@ Coppie trovate (Xcom, Framework), per esito:
 | Simili ma diverse (la delega cambierebbe il risultato) | 13 |
 | Solo il nome in comune | 12 |
 | Gia' deleganti (non duplicati) | 18 |
-| Duplicati interni a Xcom (non rispetto al Framework) | 10 |
+| Duplicati interni a Xcom (non rispetto al Framework) | 14 (10 nella sezione 7, 4 nella 10) |
 
 Nessun hash (FNV, CRC, SHA-1) fuori dai test: l'FNV-1a compare solo negli strumenti di prova.
 
@@ -232,6 +232,25 @@ progetto `XcomTour`, che compila Battle e Geoscape insieme):
   (piccoli e grandi, sovrapposti) e 60000 punti a caso, **lo stesso oggetto poligono** (non solo lo stesso si/no) della
   copia della vecchia funzione del globo, con almeno 1000 trovati e 1000 non trovati; senza poligoni nil; `InsideLand`
   uguale su 5000 punti.
+
+### Quinto passo (2026-12-24): i duplicati interni della rilettura
+
+Tre sostituzioni (int. 11, 12, 13), in commit separati, ognuna con un test di uguaglianza contro una copia del testo
+di prima, su dati sintetici; int. 14 resta (tabella della sezione 10).
+
+- **int. 11**: `TXcomInventoryState.OverlapItems` e' tolta, la schermata chiama `TXcomInventoryRules.OverlapItems`; test
+  `DelphiDoom.Tests.XcomBattle.OverlapItemsParity` (1: 3000 giri con oggetti a caso nell'inventario e a terra, slot del
+  corpo, della mano e del terreno, unita' con e senza casella).
+- **int. 12**: i tre corpi sono `TXcomInterfaceColors.ColorOf(risorse, interfaccia, elemento)`
+  (`Games\Xcom\Debriefing\DelphiDoom.XcomDebriefing.InterfaceColors.pas`); test
+  `DelphiDoom.Tests.XcomDebriefing.InterfaceColorsParity` (2).
+- **int. 13**: i due cicli sono `TXcomPlayerAreas.Count` (`Games\Xcom\Battle\DelphiDoom.XcomBattle.PlayerAreas.pas`);
+  test `DelphiDoom.Tests.XcomBattle.PlayerAreasParity` (1: 2000 giri con unita' di stato e fazione diversi, pavimenti a
+  caso, caselle senza pavimento e unita' fuori mappa, contro le copie di `CountUnits` e `UnitsInExit`).
+
+Commit: `8da4b28cd` (int. 11), `bf23b3dee` (int. 12), `a22a8be78` (int. 13). Suite a Win32 e Win64, stessi numeri: `XcomBattle`
+528 (525 riuscite, 3 saltate), `XcomDebriefing` 57/57, `XcomBattleStates` 230 (226 riuscite, 4 saltate), `XcomTour`
+194/194; `Xcom32` compila. Le schermate non sono state provate a mano.
 
 ## Esito finale di ogni voce (quarto passo, 2026-12-24)
 
@@ -430,12 +449,11 @@ vuote, commenti `///` e i `begin`/`end` isolati. **Duplicati di Framework non an
 | `Ufopaedia` | catalogo, navigatore, schermate degli articoli, testi di percentuali, segni e potenza | nessuno: conversioni di una riga; `Clamp` e `FormatNumber` sono D2 e nome 6 |
 | `BattleStates` | schermata della battaglia, mappa e minimappa (scorrimento col trascinamento e ai bordi), inventario, menu delle azioni, medikit, scanner, grafica, sessione, lanciatori, audio, finestre di messaggio | nessuno: gli unici riferimenti al Framework sono 3 a `DelphiDoom.Clock.Intf`; `TXcomBattleMixerAudio` passa da `IXcomChannelMixer`; nel Framework non c'e' un rilevatore di trascinamento ne' la traduzione di un indirizzo col `.map` (`TXcomMissionLauncher.Describe`) |
 
-Nella rilettura sono usciti questi **duplicati interni a Xcom**, non elencati nella sezione 7 e non corretti (questo
-passo e' di sola documentazione):
+Nella rilettura sono usciti questi **duplicati interni a Xcom**, non elencati nella sezione 7 (esiti del quinto passo):
 
-| Voce | Duplicato | Dove | Esito | Costo |
+| Voce | Duplicato | Dove | Esito | Motivo se resta |
 |---|---|---|---|---|
-| int. 11 | `OverlapItems`, stessa logica riga per riga | `TXcomInventoryState` e `TXcomInventoryRules` (`Battle`, pubblica) | resta: sostituzione sicura, da fare a parte | S |
-| int. 12 | colore di un elemento dell'interfaccia (`InterfaceColor`, `ErrorElementColor`), stesso corpo con un nome di interfaccia diverso | `DebriefingState`, `FollowUp`, `ManageAlienContainmentState` | resta | S |
-| int. 13 | unita' del giocatore sulle caselle di uscita | `TXcomStageLauncher.UnitsInExit`, `TXcomAbortMissionState.CountUnits` (che conta anche l'ingresso e il resto) | resta | S |
-| int. 14 | disegno delle caselle di una struttura da `BASEBITS.PCK` (parziale) | `ArticleStateBaseFacility`, `Basescape.BaseView` (tutta la griglia, con i contorni) | resta: cicli diversi | M |
+| int. 11 | `OverlapItems`, stessa logica riga per riga | `TXcomInventoryState` e `TXcomInventoryRules` (`Battle`, pubblica) | sostituito | |
+| int. 12 | colore di un elemento dell'interfaccia (`InterfaceColor`, `ErrorElementColor`), stesso corpo con un nome di interfaccia diverso | `DebriefingState`, `FollowUp`, `ManageAlienContainmentState` | sostituito: `TXcomInterfaceColors.ColorOf` (`Debriefing`) | |
+| int. 13 | unita' del giocatore sulle caselle di uscita | `TXcomStageLauncher.UnitsInExit`, `TXcomAbortMissionState.CountUnits` (che conta anche l'ingresso e il resto) | sostituito: `TXcomPlayerAreas.Count` (`Battle`) | |
+| int. 14 | disegno delle caselle di una struttura da `BASEBITS.PCK` (parziale) | `ArticleStateBaseFacility`, `Basescape.BaseView` | resta | Non equivalenti: l'articolo disegna **una** struttura finita con uno scostamento, figura e interno nello stesso giro; `BaseView` disegna tutta la griglia a passate (terreno, figure con lo scostamento dei lavori in corso, corridoi, interni, navi, giorni). In comune ci sono quattro righe (`GetFrame`, `X`, `Y`, `Blit`), scritte cosi' anche altrove |
