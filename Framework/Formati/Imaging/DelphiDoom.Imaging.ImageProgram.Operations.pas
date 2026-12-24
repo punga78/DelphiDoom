@@ -44,7 +44,8 @@ type
   /// </remarks>
   TImagingProgramOperations = class sealed
   strict private
-    class function ToByte(const AValue: Single): Byte; static;
+    class function ToByte(const AValue: Single): Byte; overload; static;
+    class function ToByte(const AValue: Double): Byte; overload; static;
   public
     /// <summary>
     ///   R_HeightmapToNormalMap: the grey level (mean of R, G, B) is a height; the normal comes
@@ -83,6 +84,17 @@ uses
 { TImagingProgramOperations }
 
 class function TImagingProgramOperations.ToByte(const AValue: Single): Byte;
+var
+  LInt: Integer;
+begin
+  if (AValue >= 2147483648.0) or (AValue < -2147483648.0) or (AValue <> AValue) then
+    LInt := Low(Integer)
+  else
+    LInt := Trunc(AValue);
+  Result := Byte(LInt and $FF);
+end;
+
+class function TImagingProgramOperations.ToByte(const AValue: Double): Byte;
 var
   LInt: Integer;
 begin
@@ -230,15 +242,15 @@ begin
       LN[1] := LDouble;
       LN.Normalize;
 
-      LValue := LN[0] * 127;
-      LValue := LValue + 128;
-      AImage.Pixels[LOffset] := ToByte(LValue);
-      LValue := LN[1] * 127;
-      LValue := LValue + 128;
-      AImage.Pixels[LOffset + 1] := ToByte(LValue);
-      LValue := LN[2] * 127;
-      LValue := LValue + 128;
-      AImage.Pixels[LOffset + 2] := ToByte(LValue);
+      // (byte)(n[0] * 127 + 128): the C++ keeps the product and the sum in a register (double precision), it does not
+      // round them to float before the truncation (with float steps 9.5% of the bytes of the real normal maps of Doom 3
+      // were one above the C++)
+      LDouble := LN[0] * 127.0 + 128.0;
+      AImage.Pixels[LOffset] := ToByte(LDouble);
+      LDouble := LN[1] * 127.0 + 128.0;
+      AImage.Pixels[LOffset + 1] := ToByte(LDouble);
+      LDouble := LN[2] * 127.0 + 128.0;
+      AImage.Pixels[LOffset + 2] := ToByte(LDouble);
       AImage.Pixels[LOffset + 3] := 255;
     end;
 end;
