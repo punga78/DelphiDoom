@@ -6,7 +6,8 @@
 #   the REAL Clip.h and Clip.cpp, without the save game and the debug drawing (as Build-Harness-Clip.ps1)
 #   the REAL bodies of idPhysics_Static (GetClipModel, GetNumClipModels, GetAbsBounds, SetClipModel, LinkClip, ClipContents)
 #   the REAL bodies of idEntity::CanDamage, DamageFeedback, Damage, Pain; idActor::Damage, Pain, GetDamageForLocation,
-#   GetDamageGroup; idAFAttachment::Damage; idGameLocal::GetTraceEntity, RadiusDamage, RadiusPush, RadiusPushClipModel
+#   GetDamageGroup, SetupDamageGroups and the lines of SetupHead that choose the damage joint; idAFAttachment::Damage;
+#   idGameLocal::GetTraceEntity, RadiusDamage, RadiusPush, RadiusPushClipModel
 # and compiles them with harness_radius.cpp (fakes: the entities, the game, the render world that finds nothing).
 # The world is the collision model "worldMap" of Tests\Data\Collision\Doom3\room.map (a COPY is used: the real code writes the .cm).
 # Scenarios Tests\Data\D3Game\radius\scenarios\<name>.scn give Tests\Data\D3Game\radius\golden\<name>.golden.txt.
@@ -63,13 +64,16 @@ if (-not $NoBuild) {
 		[void]$sb.Append((Get-Member $ps 'idPhysics_Static' $n)).Append("`n")
 	}
 	foreach ($n in 'CanDamage', 'DamageFeedback', 'Damage', 'Pain') { [void]$sb.Append((Get-Member $en 'idEntity' $n)).Append("`n") }
-	foreach ($n in 'Damage', 'Pain', 'GetDamageForLocation', 'GetDamageGroup') { [void]$sb.Append((Get-Member $ac 'idActor' $n)).Append("`n") }
+	foreach ($n in 'Damage', 'Pain', 'GetDamageForLocation', 'GetDamageGroup', 'SetupDamageGroups') { [void]$sb.Append((Get-Member $ac 'idActor' $n)).Append("`n") }
+	# the lines of idActor::SetupHead that choose the damage joint of the head (from the comment to the end of the loop)
+	$head = [regex]::Match((Get-Member $ac 'idActor' 'SetupHead'), "(?s)\t\t// set the damage joint to be part of the head damage group\n.*?\n\t\t\}\n")
+	if (-not $head.Success) { throw 'the damage joint of idActor::SetupHead not found' }
 	[void]$sb.Append((Get-Member $af 'idAFAttachment' 'Damage')).Append("`n")
 	foreach ($n in 'GetTraceEntity', 'RadiusDamage', 'RadiusPush', 'RadiusPushClipModel') { [void]$sb.Append((Get-Member $gl 'idGameLocal' $n)).Append("`n") }
 	$bodies = $sb.ToString().Replace('gameRenderWorld', 'harnessRenderWorld')
 
 	$main = Read-Text (Join-Path $here 'harness_radius.cpp')
-	$main = $main.Replace('@@CLIP_H@@', $clipH).Replace('@@CLIP_REAL@@', $clip).Replace('@@BODIES@@', $bodies)
+	$main = $main.Replace('@@CLIP_H@@', $clipH).Replace('@@CLIP_REAL@@', $clip).Replace('@@BODIES@@', $bodies).Replace('@@HEAD_DAMAGE_JOINT@@', $head.Value)
 	Write-Text (Join-Path $src 'main_radius_full.cpp') $main
 
 	# the C++ library headers of bcc32c need this define with the options of the 108 build

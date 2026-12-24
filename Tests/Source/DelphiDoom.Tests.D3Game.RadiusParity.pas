@@ -30,6 +30,7 @@ type
     [Test]
     [TestCase('DannoDiretto', 'damage')]
     [TestCase('DannoAdArea', 'radius')]
+    [TestCase('GruppiDiDanno', 'groups')]
     procedure LoScenarioDovrebbeDareLeRigheDelC(const AScenario: string);
   end;
 

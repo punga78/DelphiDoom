@@ -3,7 +3,8 @@
 // and Clip.cpp (as in Build-Harness-Clip.ps1) and with the REAL game code that Build-Harness-Radius.ps1 cuts out of
 // Reference\doom3\neo at build time and puts where the @@...@@ markers are (nothing of Doom 3 is stored in the repository):
 //   game\Entity.cpp       idEntity::CanDamage, idEntity::DamageFeedback, idEntity::Damage, idEntity::Pain
-//   game\Actor.cpp        idActor::Damage, idActor::Pain, idActor::GetDamageForLocation, idActor::GetDamageGroup
+//   game\Actor.cpp        idActor::Damage, idActor::Pain, idActor::GetDamageForLocation, idActor::GetDamageGroup,
+//                         idActor::SetupDamageGroups and the lines of idActor::SetupHead that choose the damage joint
 //   game\AFEntity.cpp     idAFAttachment::Damage
 //   game\Game_local.cpp   idGameLocal::GetTraceEntity, RadiusDamage, RadiusPush, RadiusPushClipModel
 // The entities are fakes with the members the real code uses; the class of a scenario entity derives from the real one and writes
@@ -29,10 +30,17 @@
 //   radius ox oy oz <inflictor|-> <attacker|-> <ignoreDamage|-> <ignorePush|-> <def> <power>   gameLocal.RadiusDamage
 //   candamage <n> ox oy oz                    ent->CanDamage
 //   state <n>                                 health, and for an actor painAnim and pain_debounce_time
+//   key2 <n> <word> <word|-> <value words>    a spawn argument whose key has a space ('-': nothing after it)
+//   joints <n> <count>                        animator.NumJoints of an actor
+//   jointlist <n> <i,j,k|-> <names words>     animator.GetJointList( names ) of an actor answers those joints
+//   setupdamage <n>                           idActor::SetupDamageGroups, then the group and the scale of every joint
+//   location <n> <damage> <location>          GetDamageForLocation and GetDamageGroup
+//   headjoint <n> <joint>                     the damage joint that SetupHead gives the head for that head_joint
 // GOLDEN (floats as their bits, %08X; an entity is its number, '-' for none):
 //   DAMAGE n inflictor attacker dir(3) def scale location | FEEDBACK attacker victim inflictor damage
 //   PAIN n inflictor attacker damage dir(3) location ret | KILLED n inflictor attacker damage dir(3) location
 //   IMPULSE n id point(3) impulse(3) | GIB n def | CANDAMAGE n ret point(3) | STATE n health [painAnim debounce]
+//   GROUPS n groups scales | GROUP n joint group|- scale | LOCATION n damage location result group|- | HEADJOINT n joint result
 //   WARNING text | ERROR text
 #include "../idlib/precompiled.h"
 #pragma hdrstop
@@ -140,8 +148,22 @@ class idHarnessAF { public: bool IsLoaded( void ) const { return false; } void R
 class idHarnessAnimator {
 public:
 	idStrList anims;
+	int numJoints;
+	idStrList listNames;
+	idStrList listJoints;
+	idHarnessAnimator() : numJoints( 0 ) {}
 	bool HasAnim( const char *name ) const { return anims.FindIndex( idStr( name ) ) >= 0; }
 	const char *GetJointName( jointHandle_t ) const { return ""; }
+	int NumJoints( void ) const { return numJoints; }
+	// the answer of the scenario (jointlist): the joints of a list of names, in the order given
+	void GetJointList( const char *jointnames, idList<jointHandle_t> &jointList ) const {
+		jointList.Clear();
+		int i = listNames.FindIndex( idStr( jointnames ) );
+		if ( i < 0 || listJoints[i] == "-" ) return;
+		idStr s = listJoints[i];
+		const char *p = s.c_str();
+		while ( *p ) { jointList.Append( (jointHandle_t) atoi( p ) ); while ( *p && *p != ',' ) p++; if ( *p ) p++; }
+	}
 };
 
 class idActor : public idEntity {
@@ -164,9 +186,19 @@ public:
 	virtual bool Pain( idEntity *inflictor, idEntity *attacker, int damage, const idVec3 &dir, int location );
 	int GetDamageForLocation( int damage, int location );
 	const char *GetDamageGroup( int location );
+	void SetupDamageGroups( void );
+	jointHandle_t HeadDamageJoint( jointHandle_t joint );
 	virtual void Gib( const idVec3 &dir, const char *damageDefName ) {}
 };
 idTypeInfo idActor::Type = { "idActor", &idEntity::Type };
+
+// the damage joint of the head: the REAL lines of idActor::SetupHead
+jointHandle_t idActor::HeadDamageJoint( jointHandle_t joint ) {
+	jointHandle_t damageJoint;
+	int i;
+@@HEAD_DAMAGE_JOINT@@
+	return damageJoint;
+}
 
 class idAFAttachment : public idEntity {
 public:
@@ -289,6 +321,42 @@ static void Run( const idStr &cmd ) {
 		return;
 	}
 	if ( cmd == "key" ) { Ent( 1 )->spawnArgs.Set( tok[2], tok[3] ); return; }
+	if ( cmd == "key2" ) {
+		// a key of two words ('-' for an empty second word) and a value of the remaining words
+		idStr k = tok[2]; k += " "; if ( strcmp( tok[3], "-" ) != 0 ) k += tok[3];
+		idStr v; for ( int i = 4; i < ntok; i++ ) { if ( i > 4 ) v += " "; v += tok[i]; }
+		Ent( 1 )->spawnArgs.Set( k, v );
+		return;
+	}
+	if ( cmd == "joints" ) { static_cast<idActor *>( Ent( 1 ) )->animator.numJoints = Wi( 2 ); return; }
+	if ( cmd == "jointlist" ) {
+		idActor *a = static_cast<idActor *>( Ent( 1 ) );
+		idStr v; for ( int i = 3; i < ntok; i++ ) { if ( i > 3 ) v += " "; v += tok[i]; }
+		a->animator.listNames.Append( v );
+		a->animator.listJoints.Append( tok[2] );
+		return;
+	}
+	if ( cmd == "setupdamage" ) {
+		idActor *a = static_cast<idActor *>( Ent( 1 ) );
+		a->SetupDamageGroups();
+		fprintf( g_golden, "GROUPS %d %d %d\n", a->entityNumber, a->damageGroups.Num(), a->damageScale.Num() );
+		for ( int i = 0; i < a->damageScale.Num(); i++ ) {
+			fprintf( g_golden, "GROUP %d %d %s", a->entityNumber, i, a->damageGroups[i].Length() ? a->damageGroups[i].c_str() : "-" );
+			F( a->damageScale[i] ); fprintf( g_golden, "\n" );
+		}
+		return;
+	}
+	if ( cmd == "location" ) {
+		idActor *a = static_cast<idActor *>( Ent( 1 ) );
+		const char *g = a->GetDamageGroup( Wi( 3 ) );
+		fprintf( g_golden, "LOCATION %d %d %d %d %s\n", a->entityNumber, Wi( 2 ), Wi( 3 ), a->GetDamageForLocation( Wi( 2 ), Wi( 3 ) ), g[0] ? g : "-" );
+		return;
+	}
+	if ( cmd == "headjoint" ) {
+		idActor *a = static_cast<idActor *>( Ent( 1 ) );
+		fprintf( g_golden, "HEADJOINT %d %d %d\n", a->entityNumber, Wi( 2 ), (int) a->HeadDamageJoint( (jointHandle_t) Wi( 2 ) ) );
+		return;
+	}
 	if ( cmd == "health" ) { Ent( 1 )->health = Wi( 2 ); return; }
 	if ( cmd == "takedamage" ) { Ent( 1 )->fl.takedamage = Wi( 2 ) != 0; return; }
 	if ( cmd == "bindmaster" ) { Ent( 1 )->bindMaster = Ent( 2 ); return; }
