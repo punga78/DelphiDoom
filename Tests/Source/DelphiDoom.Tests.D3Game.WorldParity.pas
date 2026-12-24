@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.D3Game.WorldParity;
 
+{$I DelphiDoom.D3Game.inc}
+
 interface
 
 uses
@@ -40,6 +42,7 @@ type
     [TestCase('BindESquadreFisiche', 'bind')]
     [TestCase('TriggerEntityName', 'trigger_entityname')]
     [TestCase('TriggerMultiGiocatore', 'trigger_player')]
+    [TestCase('SquadraBloccataPortaCompagnaEDannoDeiMover', 'blocked')]
     procedure LoScenarioDovrebbeDareLeRigheDelC(const AScenario: string);
   end;
 

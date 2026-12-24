@@ -6,9 +6,9 @@
 {  of func_mover), reduced to the linear movement scripts ask for: moveTo,     }
 {  moveToPos, move, speed, time, accelTime, decelTime, accelTo, decelTo,       }
 {  stopMoving, isMoving, the rotations, bob, sway and the wait for the end of  }
-{  the move (waitFor) and the area portal. Splines, gui targets and pushing    }
-{  are not                                                                     }
-{  ported; the sounds are state only (no audio).                               }
+{  the move (waitFor), the area portal and the damage of a blocked part        }
+{  (Event_PartBlocked). Splines and gui targets are not ported; the sounds are }
+{  state only (no audio).                                                      }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -82,6 +82,8 @@ type
     FDestAngles: TIdAngles;
     FAngleDelta: TIdAngles;
     FStopRotation: Boolean;
+    FDamage: Single;
+    procedure EventPartBlocked(const ABlockingEntity: TD3Entity);
     procedure EventUpdateRotation;
     procedure EventStopRotating;
     procedure EventRotateTo(const AAngles: TIdAngles);
@@ -153,6 +155,8 @@ type
     property MoveThread: Integer read FMoveThread;
     /// <summary>The parametric physics of the mover</summary>
     property PhysicsObj: TD3PhysicsParametric read FPhysicsObj;
+    /// <summary>The <c>damage</c> key: what a blocked part does to the entity that blocks it (<c>damage_moverCrush</c>)</summary>
+    property CrushDamage: Single read FDamage;
   end;
 
 implementation
@@ -174,6 +178,9 @@ const
   SDecelToTime = 'idMover::Event_MoveDecelerateTo: cannot set deceleration time less than 0.';
   SDecelToStill = 'idMover::Event_MoveDecelerateTo: not moving.';
   SSwaySpeed = 'idMover::Event_Sway: the speed cannot be 0.';
+  // the damage of idMover::Event_PartBlocked to what blocks the mover, on no joint
+  SDamageMoverCrush = 'damage_moverCrush';
+  INVALID_JOINT = -1;
 
 class procedure TD3Mover.SpawnClass(const AInstance: TD3Class);
 var
@@ -198,6 +205,7 @@ begin
   // safe default value
   LSelf.FMoveTime := Trunc(Single(1000.0) * LSelf.SpawnArgs.GetFloat('move_time', '1'));
   LSelf.FMoveSpeed := LSelf.SpawnArgs.GetFloat('move_speed', '0');
+  LSelf.SpawnArgs.GetFloat('damage', '0', LSelf.FDamage);
   LOrigin := LSelf.GetPhysics.GetOrigin;
   LSelf.FDestPosition := LOrigin;
   LMins := LSelf.GetPhysics.GetAbsBoundsMin - LOrigin;
@@ -235,8 +243,30 @@ begin
     LPortals.SetPortalState(FAreaPortal, D3_PS_BLOCK_ALL);
 end;
 
+procedure TD3Mover.EventPartBlocked(const ABlockingEntity: TD3Entity);
+var
+  LZero: TIdVec3;
+begin
+  // idMover::Event_PartBlocked (the print of g_debugMover is not ported)
+  if (FDamage > 0.0) and Assigned(ABlockingEntity) then
+  begin
+    LZero.Zero;
+    ABlockingEntity.Damage(Self, Self, LZero, SDamageMoverCrush, FDamage, INVALID_JOINT);
+  end;
+end;
+
 class procedure TD3Mover.DeclareEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents);
 begin
+  AType.AddEvent(AEvents.TeamBlocked,
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      // idMover::Event_TeamBlocked: only the print of g_debugMover, which is not ported
+    end);
+  AType.AddEvent(AEvents.PartBlocked,
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3Mover(ATarget).EventPartBlocked(TD3Mover(ATarget).EntityFromArg(AArgs[0]));
+    end);
   AType.AddEvent(AEvents.SetCallback,
     procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
     begin

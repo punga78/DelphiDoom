@@ -4,8 +4,8 @@
 {                                                                              }
 {  Port of Doom 3 (id Software): game\Mover.h, Mover.cpp (idElevator). The gui }
 {  commands and states (HandleSingleGuiCommand, SetGuiStates, statusGui,       }
-{  InitGuiTargets), the companion doors, the damage of a blocked               }
-{  part, Save and Restore are not ported.                                      }
+{  InitGuiTargets), Save and Restore are not ported. The damage of a blocked   }
+{  part is the one of idMover.                                                 }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -130,6 +130,10 @@ const
   D3_MOVER_CLASS_NAME = 'idMover';
   D3_FLOOR_POSITION_PREFIX: AnsiString = 'floorPos_';
   D3_INNER_DOOR_KEY: AnsiString = 'innerdoor';
+  // the sounds of idMover_Binary that the inner door loses
+  SDoorOpenSound = 'snd_open';
+  SDoorCloseSound = 'snd_close';
+  SDoorOpenedSound = 'snd_opened';
   // milliseconds between two touches that count
   D3_TOUCH_DELAY = 2000;
   // seconds from the touch of a player to the request of the floor
@@ -299,14 +303,28 @@ end;
 procedure TD3Elevator.Think;
 var
   LDoor: TD3Door;
+  LFloorDoor: TD3Door;
   LInfo: TD3ElevatorFloor;
+  LIndex: Integer;
 begin
   LDoor := InnerDoor;
   if FState = esInit then
   begin
     FState := esIdle;
     if Assigned(LDoor) then
+    begin
       BindInnerDoor(LDoor);
+      // the inner door moves silently (the elevator sounds)
+      LDoor.SpawnArgs.SetValue(SDoorOpenSound, '');
+      LDoor.SpawnArgs.SetValue(SDoorCloseSound, '');
+      LDoor.SpawnArgs.SetValue(SDoorOpenedSound, '');
+    end;
+    for LIndex := 0 to FFloors.Count - 1 do
+    begin
+      LFloorDoor := GetDoor(FFloors[LIndex].Door);
+      if Assigned(LFloorDoor) then
+        LFloorDoor.SetCompanion(LDoor);
+    end;
     GotoFloor(FPendingFloor);
     DisableAllDoors;
   end

@@ -1,0 +1,54 @@
+# the body of a monster: the state after the spawn, SetOrigin and SetAxis
+body monster
+state
+origin 10 20 30
+axis 0 1 0 -1 0 0 0 0 1
+state
+# idPush: save, translate, the push velocity of 16 ms, restore
+save
+translate 3.5 -2.25 0.125
+state
+pushed 16
+state
+restore
+state
+# a rotation about the z axis through a point: the clip model turns, the push velocity is linear only
+save
+rotate 5 5 0 0 0 1 30
+state
+pushed 16
+state
+pushed 48
+state
+rotate -4 2 1 0.6 0 0.8 -12.5
+state
+# impulses with the default mass, a mass of 250, no impact
+impulse 100 0 50
+state
+mass 250
+impulse -30 10 0
+state
+noimpact 1
+impulse 1000 1000 1000
+state
+noimpact 0
+# bound to a master: not pushable, the local origin follows the master
+masterpos 100 0 0 0 1 0 -1 0 0 0 0 1
+master 1 1
+state
+translate 1 2 3
+state
+rotate 0 0 0 0 0 1 90
+state
+origin 4 5 6
+state
+axis 1 0 0 0 1 0 0 0 1
+state
+master 0 0
+state
+save
+translate 0 0 -16
+pushed 33
+state
+restore
+state

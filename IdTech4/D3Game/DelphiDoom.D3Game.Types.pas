@@ -56,6 +56,8 @@ const
   D3_SIG_TOUCH = 0;
   /// <summary>SIG_TRIGGER: the signal of an entity that is triggered (it was 0 here by mistake: signals are not ported)</summary>
   D3_SIG_TRIGGER = 2;
+  /// <summary>SIG_BLOCKED: the signal of a pusher whose team was blocked (signals are not ported)</summary>
+  D3_SIG_BLOCKED = 5;
   // gameSoundChannel_t: SND_CHANNEL_ANY
   D3_SND_CHANNEL_ANY = 0;
   // SND_CHANNEL_VOICE

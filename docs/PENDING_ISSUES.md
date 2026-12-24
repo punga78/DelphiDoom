@@ -322,7 +322,7 @@ Piano e stato delle fette: `docs\OPENGL_PIANO.md`; dettaglio di ogni fetta e num
 ## #255 S5 — spinta dei mover e combattimento della sentinella: cosa resta aperto (2026-12-23)
 
 - **Porta a due meta' che si chiude sul giocatore**: risolto nello stesso lavoro (`solidForTeam` delle porte e `SaveState`/`RestoreState` della parametrica): la porta spinge il giocatore e, bloccata, si riapre (`D3Game.MarsCityDoorPush`). Resta da provare contro un eseguibile del C++.
-- **Solo il giocatore e' spingibile**: `TD3PhysicsMonster`, `TD3PhysicsRigidBody`, `TD3PhysicsAF` non implementano `ID3PushBody` (i mover li attraversano, il giocatore non spinge i moveable). Prossimo passo: `ID3PushBody` sulla fisica rigida (moveable, proiettili con `EV_Explode`).
+- **Solo il giocatore e' spingibile**: `TD3PhysicsMonster`, `TD3PhysicsRigidBody`, `TD3PhysicsAF` non implementano `ID3PushBody` (i mover li attraversano, il giocatore non spinge i moveable). Prossimo passo: `ID3PushBody` sulla fisica rigida (moveable, proiettili con `EV_Explode`). *Superato il 2026-12-24 (T25) per mostri e corpi rigidi; resta la figura articolata (qui sotto).*
 - **Inversa della massa del giocatore** 1 invece di 0,01 (`SetMass` non chiamato dallo spawn del giocatore): impulsi 100 volte quelli del C++; non toccato. *Superato il 2026-12-24 (T8): nel gioco `SetMass` era gia' chiamato; il difetto era il costruttore di `TD3PhysicsPlayer`, corretto.*
 - **La sentinella non combatte**: sceglie la torretta e va in `state_Combat`, poi la scarta perche' `canHitEnemyFromAnim`, `canReachEnemy`, `locateEnemy`, `moveToAttackPosition` non sono portati. **`moveToEnemy`** non fatto (nessun oracolo del movimento sull'AAS; vedi `IdTech4\D3Game\CLAUDE.md`, sezione S5). *Superato il 2026-12-24 (T4, qui sotto).*
 
@@ -334,7 +334,7 @@ Piano e stato delle fette: `docs\OPENGL_PIANO.md`; dettaglio di ogni fetta e num
 
 ## #255 T8 — il corpo a corpo dell'IA: cosa resta aperto (2026-12-24)
 
-- **Mostri e moveable spingibili da `idPush`**: non iniziato (solo la fisica del giocatore risponde a `ID3PushBody`).
+- **Mostri e moveable spingibili da `idPush`**: non iniziato (solo la fisica del giocatore risponde a `ID3PushBody`). *Superato il 2026-12-24 (T25, qui sotto).*
 - **Frame command `direct_damage`**: senza effetto; il C++ passa il testo all'argomento entita' di `directDamage` (comportamento indefinito), nessun dato lo usa.
 - **Senza oracolo**: `TD3AIMeleeOwner`, `lookAt`, i frame command `melee` e `fire_missile_at_target`, `DamageFeedback` nel gioco; i colpi dello zombi su `mars_city1` (8 da 14, un tiro salvatore) sono attesi dal sorgente, nessun eseguibile del C++.
 - **Temporanei interfaccia nei test sui dati veri**: in `MarsCityZombie` la fisica dello zombi tenuta da un temporaneo di `Entita.GetPhysics.GetOrigin` nel metodo di test era liberata dopo `LEngine.Free` (violazione di accesso con la memoria sorvegliata, pila presa con `cdb`). Corretto in quel test (`OriginOf`); **da capire** perche' la base `80bd528da`, con le stesse espressioni, passava 3 volte su 3 (esperimento con la sola modifica del test non fatto); gli altri test di `Tests.D3Host` non sono stati passati in rassegna con `DELPHIDOOM_GUARDED_MEMORY=1`.
@@ -349,3 +349,10 @@ Piano e stato delle fette: `docs\OPENGL_PIANO.md`; dettaglio di ogni fetta e num
 - Fatto (T23, fetta 2b): il giocatore (fisica, inventario, diario, vista, movimento, armi come stato del giocatore, danno), `idPlayerStart`, gli script object delle entita', contenuti e abilitazione dei clip model, `idLight`, `idSound`, `idTrigger_Multi`, `idFuncEmitter`, `idPathCorner`, entita' di luogo e target; opzioni `-savegame`, `-loadgame`, `-gamedigest` di `Doom3 -headless`.
 - Aperto: `Save`/`Restore` delle classi che bloccano ancora `mars_city1` (21 classi, 381 entita' su 2056 a 600 fotogrammi; le piu' frequenti `idMoveable` 61, `idItem` 56, `idAI` 55, `idAFAttachment` 52, `idDoor` 42, `idAnimated` 33, `idCameraAnim` 30; elenco intero in `IdTech4\D3Game\CLAUDE.md`, fetta 2b), dell'arma in mano (si salva solo l'arma vuota: animatore, def, script object e fuoco no; sul `mars_city1` l'arma ha il modello dei pugni ed e' rifiutata), dell'animatore e dello script del giocatore (`g_playerScript 1` e' rifiutato); il mondo del suono (`ID3SaveSharedState`); le entita' nate dopo il popolamento (il restore e' sopra una mappa popolata di nuovo, non da `CreateObjects` come il C++); i `contactEntities` della fisica.
 - Aperto: il rifiuto di un'arma con una def non ha un test (nessun rig ha armi con def); i comandi `savegame`/`loadgame` della console e della sessione. Il giro `-savegame`/`-loadgame` del programma e' provato solo sulla mappa sintetica dei test.
+
+## #255 T25 — corpi spinti da `idPush`, porta compagna, danno dei mover: cosa resta aperto (2026-12-24)
+
+- **Figure articolate non spingibili**: `TD3PhysicsAF` non implementa `ID3PushBody` (i mover attraversano ragdoll e `idAFEntity_Generic`; il ramo `EV_Gib` delle figure di `Push.cpp` resta irraggiungibile). Serve `idPhysics_AF::SaveState`/`RestoreState`/`Translate`/`Rotate`/`SetPushed`/`ClipTranslation`/`ClipRotation` (piu' corpi) con un oracolo.
+- **Delta view angles degli attori non giocatori**: non tenute (il C++ le tiene in `idActor`, nulla di `idAI` le legge).
+- **Segnali**: `Signal( SIG_BLOCKED )` di `RunPhysics` e' chiamato ma i segnali (`onSignal`) non sono portati.
+- **Senza oracolo**: `TD3GamePushWorld.Explode`/`Gib`, `TD3AI.ApplyImpulse`, il blocco di `idElevator::Think` (compagne e suoni), la velocita' di spinta nell'`Evaluate` del mostro; le cifre di `mars_city1` (scatola spinta di 21,86 unita', porta bloccata da scatola e zombi) non sono confrontate con un eseguibile del C++.

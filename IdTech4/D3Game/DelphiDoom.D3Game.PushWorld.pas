@@ -5,10 +5,11 @@
 {  The parts of idGameLocal, idEntity and its subclasses that                  }
 {  game\physics\Push.cpp uses: gameLocal.clip (EntitiesTouchingBounds,        }
 {  Translation, Rotation), GetPhysics, IsType, the delta view angles of the    }
-{  player, ApplyImpulse and Damage( "damage_crush" ). Not ported: EV_Explode   }
-{  of a projectile in the way (it is skipped, as the original goes on after    }
-{  it, but it does not explode), the gib of the articulated figures and of the }
-{  moveable items (EV_Gib), the noclip of the player.                          }
+{  player, ApplyImpulse, Damage( "damage_crush" ), EV_Explode of a projectile  }
+{  in the way and EV_Gib of a moveable item. Not ported: the gib of the        }
+{  articulated figures (their physics is not pushable, so they never block a   }
+{  push), the noclip of the player, the delta view angles of the actors that   }
+{  are not the player (kept by the original, read by nothing).                 }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -34,8 +35,9 @@ uses
 type
   /// <summary>
   ///   The entities of a game as idPush sees them. The physics of the player is pushed through
-  ///   <c>TD3PlayerPushBody</c>, a physics that supports <c>ID3PushBody</c> is pushed by itself, every other one is
-  ///   not pushable (<c>TD3StaticPushBody</c>).
+  ///   <c>TD3PlayerPushBody</c>, a physics that supports <c>ID3PushBody</c> (the monsters, the rigid bodies of the
+  ///   moveables, the moveable items and the projectiles) is pushed by itself, every other one is not pushable
+  ///   (<c>TD3StaticPushBody</c>).
   /// </summary>
   TD3GamePushWorld = class(TInterfacedObject, ID3PushWorld)
   strict private
@@ -59,13 +61,13 @@ type
     function IsMoveable(const AEntity: TObject): Boolean;
     /// <summary>An idProjectile</summary>
     function IsProjectile(const AEntity: TObject): Boolean;
-    /// <summary>False: EV_Gib is not ported</summary>
+    /// <summary>False: the physics of the articulated figures is not pushable</summary>
     function IsActiveGibbingFigure(const AEntity: TObject): Boolean;
-    /// <summary>False: EV_Gib is not ported</summary>
+    /// <summary>An idMoveableItem with the key <c>gib</c></summary>
     function IsGibbingMoveableItem(const AEntity: TObject): Boolean;
-    /// <summary>Nothing: EV_Explode of the projectiles is not ported</summary>
+    /// <summary><c>ProcessEvent( &amp;EV_Explode )</c>: nothing for an entity that does not answer it</summary>
     procedure Explode(const AEntity: TObject);
-    /// <summary>Nothing: EV_Gib is not ported</summary>
+    /// <summary><c>ProcessEvent( &amp;EV_Gib, "damage_Gib" )</c>: nothing for an entity that does not answer it</summary>
     procedure Gib(const AEntity: TObject);
     /// <summary>Damage( pusher, pusher, vec3_origin, "damage_crush", 1.0f, joint )</summary>
     procedure Crush(const AEntity, APusher: TObject; const AClipModelId: Integer);
@@ -73,7 +75,7 @@ type
     procedure ApplyImpulse(const AEntity, APusher: TObject; const AId: Integer; const APoint, AImpulse: TIdVec3);
     /// <summary>The delta view angles of the player (zero for the other actors)</summary>
     function GetDeltaViewAngles(const AEntity: TObject): TIdAngles;
-    /// <summary>The delta view angles of the player (nothing for the other actors)</summary>
+    /// <summary>The delta view angles of the player (nothing for the other actors: only the original keeps them)</summary>
     procedure SetDeltaViewAngles(const AEntity: TObject; const AAngles: TIdAngles);
     /// <summary>gameLocal.clip.Translation with no pass entity</summary>
     procedure ClipTranslation(var AResults: TCollisionTrace; const AModel: ID3PushClipModel;
@@ -88,19 +90,26 @@ type
 implementation
 
 uses
-  System.SysUtils, System.Generics.Collections, DelphiDoom.Geometry.Vec3, DelphiDoom.D3Game.Types,
-  DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.Physics.Player,
-  DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Player, DelphiDoom.D3Game.Moveable,
+  System.SysUtils, System.Generics.Collections, DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef,
+  DelphiDoom.Geometry.Vec3, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.Physics.Intf,
+  DelphiDoom.D3Game.Physics.Player, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Player, DelphiDoom.D3Game.Moveable,
   DelphiDoom.D3Game.StaticPushBody, DelphiDoom.D3Game.PlayerPushBody;
 
 const
   SDamageCrush = 'damage_crush';
+  // EV_Explode of Projectile.cpp, EV_Gib of AFEntity.cpp and its argument in Push.cpp
+  SExplodeEvent = '<explode>';
+  SGibEvent = 'gib';
+  SDamageGib = 'damage_Gib';
+  SGibKey = 'gib';
   // CLIPMODEL_ID_TO_JOINT_HANDLE( id ): INVALID_JOINT for an id of 0 or more
   INVALID_JOINT = -1;
   CRUSH_SCALE: Single = 1.0;
   SProjectileClass = 'idProjectile';
+  SMoveableItemClass = 'idMoveableItem';
 
-// IsType( idProjectile::Type ) by the name of the class: the projectiles of the port live with the actors
+// IsType( idProjectile::Type ) by the name of the class: the projectiles and the moveable items of the port live with
+// the actors and the items, which the push does not need to know
 function IsOfClass(const AEntity: TObject; const AClassName: AnsiString): Boolean;
 var
   LType: TD3TypeInfo;
@@ -185,15 +194,51 @@ end;
 
 function TD3GamePushWorld.IsGibbingMoveableItem(const AEntity: TObject): Boolean;
 begin
-  Result := False;
+  Result := IsOfClass(AEntity, SMoveableItemClass) and TD3Entity(AEntity).SpawnArgs.GetBool(SGibKey);
+end;
+
+// the event the class of the entity answers by that name (the handler of the most derived class, as the event map)
+function FindEventByName(const AEntity: TObject; const AName: AnsiString): TDoomScriptEventDef;
+var
+  LType: TD3TypeInfo;
+  LIndex: Integer;
+  LBinding: TD3EventBinding;
+begin
+  LType := TD3Entity(AEntity).GetType;
+  while Assigned(LType) do
+  begin
+    for LIndex := 0 to LType.EventBindingCount - 1 do
+    begin
+      LBinding := LType.EventBindingAt(LIndex);
+      if Assigned(LBinding.Event) and (LBinding.Event.Name = AName) then
+        Exit(LBinding.Event);
+    end;
+    LType := LType.Super;
+  end;
+  Result := nil;
 end;
 
 procedure TD3GamePushWorld.Explode(const AEntity: TObject);
+var
+  LEvent: TDoomScriptEventDef;
 begin
+  LEvent := FindEventByName(AEntity, SExplodeEvent);
+  if Assigned(LEvent) then
+    TD3Entity(AEntity).ProcessEvent(LEvent);
 end;
 
 procedure TD3GamePushWorld.Gib(const AEntity: TObject);
+var
+  LEvent: TDoomScriptEventDef;
+  LArgs: TDoomScriptEventArgs;
 begin
+  LEvent := FindEventByName(AEntity, SGibEvent);
+  if not Assigned(LEvent) then
+    Exit;
+  LArgs := Default(TDoomScriptEventArgs);
+  LArgs[0].Kind := DS_EVENT_STRING;
+  LArgs[0].StringValue := SDamageGib;
+  TD3Entity(AEntity).ProcessEvent(LEvent, LArgs);
 end;
 
 procedure TD3GamePushWorld.Crush(const AEntity, APusher: TObject; const AClipModelId: Integer);
@@ -224,6 +269,7 @@ end;
 
 procedure TD3GamePushWorld.SetDeltaViewAngles(const AEntity: TObject; const AAngles: TIdAngles);
 begin
+  // the delta view angles of idActor are only kept by the original (nothing of idAI reads them): not ported
   if AEntity is TD3Player then
     TD3Player(AEntity).View.Angles.SetDeltaViewAngles(AAngles);
 end;
