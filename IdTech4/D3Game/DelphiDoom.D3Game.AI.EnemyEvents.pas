@@ -7,7 +7,8 @@
 {  Event_CanSeeEntity, Event_FaceEnemy, Event_LookAtEnemy,                     }
 {  Event_CanHitEnemyFromJoint, Event_EnemyRange, Event_EnemyRange2D,           }
 {  Event_GetEnemyPos, Event_GetEnemyEyePos, Event_EnemyPositionValid,          }
-{  Event_IgnoreDamage, Event_AllowDamage, Event_ClosestReachableEnemyOfEntity).}
+{  Event_IgnoreDamage, Event_AllowDamage, Event_ClosestReachableEnemyOfEntity, }
+{  Event_LookAtEntity, Event_CanReachEntity).                                  }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -33,7 +34,8 @@ type
   ///   The events of the enemy of <c>idAI</c>: <c>findEnemy</c>, <c>findEnemyAI</c>, <c>setEnemy</c>,
   ///   <c>clearEnemy</c>, <c>getEnemy</c>, <c>canSee</c>, <c>faceEnemy</c>, <c>lookAtEnemy</c>,
   ///   <c>canHitEnemyFromJoint</c>, <c>enemyRange</c>, <c>enemyRange2D</c>, <c>getEnemyPos</c>,
-  ///   <c>getEnemyEyePos</c>, <c>enemyPositionValid</c>, <c>closestReachableEnemyOfEntity</c>, and
+  ///   <c>getEnemyEyePos</c>, <c>enemyPositionValid</c>, <c>closestReachableEnemyOfEntity</c>, <c>lookAt</c>,
+  ///   <c>canReachEntity</c>, and
   ///   <c>ignoreDamage</c>/<c>allowDamage</c>. In a world that
   ///   is not a game (no enemy) they answer as the original does without one.
   /// </summary>
@@ -297,6 +299,24 @@ begin
     begin
       if Assigned(TD3AI(ATarget).Enemy) then
         TD3AI(ATarget).Enemy.LookAtEnemy(AArgs[0].FloatValue);
+    end);
+  AType.AddEvent(ARegistry.Define('lookAt', 'Ef'),
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      if Assigned(TD3AI(ATarget).Enemy) then
+        TD3AI(ATarget).Enemy.LookAt(TD3AI(ATarget).EntityFromArg(AArgs[0]), AArgs[1].FloatValue);
+    end);
+  AType.AddEvent(ARegistry.Define('canReachEntity', 'E', 'd'),
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    var
+      LThreads: ID3ScriptThreads;
+      LResult: Boolean;
+    begin
+      LResult := Assigned(TD3AI(ATarget).Enemy) and
+        TD3AI(ATarget).Enemy.CanReachEntity(TD3AI(ATarget).EntityFromArg(AArgs[0]));
+      LThreads := LGame.GetScriptThreads;
+      if Assigned(LThreads) then
+        LThreads.ReturnFloat(Ord(LResult));
     end);
   AType.AddEvent(ARegistry.Define('ignoreDamage'),
     procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)

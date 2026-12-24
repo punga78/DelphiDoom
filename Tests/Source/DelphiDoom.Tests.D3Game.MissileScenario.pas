@@ -21,7 +21,8 @@ interface
 uses
   System.Classes, System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Random,
   DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Geometry.Bounds, DelphiDoom.Scanner.IdDict,
-  DelphiDoom.D3Game.Missile.Intf, DelphiDoom.D3Game.AI.Missile;
+  DelphiDoom.D3Game.Missile.Intf, DelphiDoom.D3Game.AI.Missile, DelphiDoom.D3Game.AI.Melee.Intf,
+  DelphiDoom.D3Game.AI.Melee;
 
 type
   /// <summary>The clip model of the harness: its bounds and its axis</summary>
@@ -65,7 +66,7 @@ type
   end;
 
   /// <summary>The game and the monster of the harness, and the commands of its scenarios</summary>
-  TD3MissileScenarioRunner = class(TInterfacedObject, ID3ShotWorld, ID3MissileShooter)
+  TD3MissileScenarioRunner = class(TInterfacedObject, ID3ShotWorld, ID3MissileShooter, ID3MeleeOwner)
   strict private
     FOut: TStringList;
     FRandom: TIdRandom;
@@ -104,11 +105,37 @@ type
     FSelf: TObject;
     FTarget: TObject;
     FWorldEntity: TObject;
+    FTeam: Integer;
+    FEyeOffset: TIdVec3;
+    FOtherAI: TObject;
+    FOtherTeam: Integer;
+    FHasOther: Boolean;
+    FAnimNames: TList<AnsiString>;
+    FAnimOffsets: TList<TIdVec3>;
     FMissile: TD3AIMissile;
+    FMelee: TD3AIMelee;
+    FTargetBounds: TGeoBounds;
+    FTargetPlayer: Boolean;
+    FVictimHealth: Integer;
+    FVictimTakeDamage: Boolean;
+    FCalcDamage: Integer;
+    FSavingThrowTime: Integer;
+    FSkill: Integer;
+    FAttackName: AnsiString;
+    FHitEnemy: Boolean;
+    FLastAttackTime: Integer;
     function Target: TObject;
+    function MeleeEnemy: TObject;
+    function NextHit(out AFraction: Single): TObject;
+    function MeleeCommand(const AWords: TArray<string>): Boolean;
+    function MeleeAttackToJoint(const AJointName, ADefName: AnsiString): Boolean;
+    function EntityName(const AEntity: TObject): string;
     procedure Command(const AWords: TArray<string>);
     function Action(const AWords: TArray<string>): Boolean;
     function CanHitEnemyFromJoint(const AJointName: AnsiString; const AVisible: Boolean): Boolean;
+    function IsFoe: TD3FoeFunc;
+    function CanHitEnemy(const AVisible: Boolean): Boolean;
+    function CanHitEnemyFromAnim(const AAnimName: AnsiString; const AVisible: Boolean): Boolean;
   public
     /// <summary>A runner with the state of the harness at the start (seed 0, identity axes)</summary>
     constructor Create;
@@ -170,6 +197,31 @@ type
     procedure SetMuzzleFlashParms(const ATimeOffset, ADiversity: Single);
     /// <inheritdoc/>
     procedure BindProjectile(const AProjectile: TObject; const AJointName: AnsiString);
+    { ID3MeleeOwner }
+    /// <inheritdoc/>
+    function GetEyePosition: TIdVec3;
+    /// <inheritdoc/>
+    function GetSkill: Integer;
+    /// <inheritdoc/>
+    procedure StartDamageSound(const AShaderName: AnsiString);
+    /// <inheritdoc/>
+    procedure EndAttack;
+    /// <inheritdoc/>
+    procedure SetLastAttackTime(const ATime: Integer);
+    /// <inheritdoc/>
+    function DescribeVictim(const AEntity: TObject): TD3MeleeVictim;
+    /// <inheritdoc/>
+    procedure CalcPlayerDamagePoints(const APlayer: TObject; const ADef: TIdDict; out ADamage, AArmor: Integer);
+    /// <inheritdoc/>
+    function GetSavingThrowTime(const APlayer: TObject): Integer;
+    /// <inheritdoc/>
+    procedure SetSavingThrowTime(const APlayer: TObject; const ATime: Integer);
+    /// <inheritdoc/>
+    procedure Damage(const AVictim: TObject; const ADir: TIdVec3; const ADamageDefName: AnsiString);
+    /// <inheritdoc/>
+    procedure Printf(const AText: AnsiString);
+    /// <inheritdoc/>
+    function TranslationEntities(const AStart, AEnd: TIdVec3; const AContentMask: Integer): TD3ShotTrace;
   end;
 
 implementation
@@ -185,6 +237,7 @@ const
   HIT_NONE = -1;
   HIT_TARGET = 0;
   HIT_WORLD = 1;
+  HIT_AI = 2;
   SUnknownCommand = 'ERROR unknown command %s';
   SDefaultDefName = 'monster_test';
   SUnknownJoint = 'Unknown joint ''%s'' on %s';
@@ -326,11 +379,21 @@ begin
   FSelf := TObject.Create;
   FTarget := TObject.Create;
   FWorldEntity := TObject.Create;
+  FOtherAI := TObject.Create;
+  FAnimNames := TList<AnsiString>.Create;
+  FAnimOffsets := TList<TIdVec3>.Create;
+  FTargetBounds := FBounds;
+  FVictimHealth := 100;
+  FVictimTakeDamage := True;
+  FSkill := 1;
 end;
 
 destructor TD3MissileScenarioRunner.Destroy;
 begin
   FreeAndNil(FMissile);
+  FAnimOffsets.Free;
+  FAnimNames.Free;
+  FOtherAI.Free;
   FWorldEntity.Free;
   FTarget.Free;
   FSelf.Free;
@@ -369,16 +432,25 @@ begin
       else
         Result := nil;
     end;
+  FMelee := TD3AIMelee.Create(Self, Self);
+  FMelee.MeleeRange := 0;
   try
-    for LLine in AScenario do
-    begin
-      LWords := Trim(LLine).Split([' ', #9], TStringSplitOptions.ExcludeEmpty);
-      if (Length(LWords) = 0) or LWords[0].StartsWith('#') then
-        Continue;
-      FOut.Add('CMD ' + TrimRight(LLine));
-      Command(LWords);
+    try
+      for LLine in AScenario do
+      begin
+        LWords := Trim(LLine).Split([' ', #9], TStringSplitOptions.ExcludeEmpty);
+        if (Length(LWords) = 0) or LWords[0].StartsWith('#') then
+          Continue;
+        FOut.Add('CMD ' + TrimRight(LLine));
+        Command(LWords);
+      end;
+    except
+      on EAbort do
+        // an error of the game ends the scenario, as gameLocal.Error ends the harness
+        ;
     end;
   finally
+    FreeAndNil(FMelee);
     FreeAndNil(FMissile);
   end;
 end;
@@ -443,6 +515,8 @@ begin
       FHits.Add(HIT_TARGET)
     else if AWords[2] = 'world' then
       FHits.Add(HIT_WORLD)
+    else if AWords[2] = 'ai' then
+      FHits.Add(HIT_AI)
     else
       FHits.Add(HIT_NONE);
   end
@@ -468,7 +542,8 @@ begin
   begin
     FTargetRealAim := True;
     FTargetEyeOffset := Vector(AWords, 1);
-    FTargetBoundsCenter := TD3ClipConvert.ToId(Box(AWords, 4).GetCenter);
+    FTargetBounds := Box(AWords, 4);
+    FTargetBoundsCenter := TD3ClipConvert.ToId(FTargetBounds.GetCenter);
   end
   else if LCommand = 'enemy' then
   begin
@@ -477,7 +552,21 @@ begin
   end
   else if LCommand = 'modeloffset' then
     FModelOffset := Vector(AWords, 1)
-  else if Action(AWords) then
+  else if LCommand = 'team' then
+    FTeam := StrToInt(AWords[1])
+  else if LCommand = 'aieye' then
+    FEyeOffset := Vector(AWords, 1)
+  else if LCommand = 'other' then
+  begin
+    FOtherTeam := StrToInt(AWords[1]);
+    FHasOther := True;
+  end
+  else if LCommand = 'anim' then
+  begin
+    FAnimNames.Add(AnsiString(AWords[1]));
+    FAnimOffsets.Add(Vector(AWords, 2));
+  end
+  else if (not MeleeCommand(AWords)) and Action(AWords) then
   begin
     if (LCommand = 'launch') or (LCommand = 'missile') then
       FOut.Add('FLASH ' + Bits(FTimeOffset) + ' ' + Bits(FDiversity));
@@ -520,6 +609,10 @@ begin
   end
   else if LCommand = 'canhit' then
     FOut.Add('RETURN ' + IntToStr(Ord(CanHitEnemyFromJoint(AnsiString(AWords[1]), StrToInt(AWords[2]) <> 0))))
+  else if LCommand = 'canhitenemy' then
+    FOut.Add('RETURN ' + IntToStr(Ord(CanHitEnemy(StrToInt(AWords[1]) <> 0))))
+  else if LCommand = 'canhitanim' then
+    FOut.Add('RETURN ' + IntToStr(Ord(CanHitEnemyFromAnim(AnsiString(AWords[1]), StrToInt(AWords[2]) <> 0))))
   else if LCommand = 'muzzle' then
   begin
     LMuzzle.Zero;
@@ -558,6 +651,43 @@ begin
   Result := FMissile.CanHitFromJoint(FJointOrigins[LIndex], FModelOffset, FTargetOrigin + FTargetEyeOffset, Target);
 end;
 
+// the hit AI of the harness is a foe when its team is not the one of the monster
+function TD3MissileScenarioRunner.IsFoe: TD3FoeFunc;
+var
+  LOther: TObject;
+  LFoe: Boolean;
+begin
+  LOther := FOtherAI;
+  LFoe := FOtherTeam <> FTeam;
+  Result :=
+    function(const AEntity: TObject): Boolean
+    begin
+      Result := (AEntity = LOther) and LFoe;
+    end;
+end;
+
+// the guards of TD3AI.CanHitEnemy, with the actor of the harness as the enemy: the eyes are origins plus offsets
+function TD3MissileScenarioRunner.CanHitEnemy(const AVisible: Boolean): Boolean;
+begin
+  if (not AVisible) or (not FEnemySet) then
+    Exit(False);
+  Result := FMissile.CanHitEnemy(FOrigin + FEyeOffset, FTargetOrigin + FTargetEyeOffset, Target, IsFoe());
+end;
+
+// the guards of TD3AI.CanHitEnemyFromAnim: the animations of the harness are 1, 2... in order, 0 for an unknown one
+function TD3MissileScenarioRunner.CanHitEnemyFromAnim(const AAnimName: AnsiString; const AVisible: Boolean): Boolean;
+var
+  LAnim: Integer;
+begin
+  if (not AVisible) or (not FEnemySet) then
+    Exit(False);
+  LAnim := FAnimNames.IndexOf(AAnimName) + 1;
+  if LAnim = 0 then
+    Exit(False);
+  Result := FMissile.CanHitFromAnim(FAnimOffsets[LAnim - 1], FLastSight, FOrigin + FEyeOffset,
+    FTargetOrigin + FTargetEyeOffset, Target, IsFoe());
+end;
+
 function TD3MissileScenarioRunner.GetTime: Integer;
 begin
   Result := FTime;
@@ -589,7 +719,6 @@ function TD3MissileScenarioRunner.Translation(const AStart, AEnd: TIdVec3; const
   const AAxis: TIdMat3; const AContentMask: Integer; const APassEntity: TObject): TD3ShotTrace;
 var
   LLine: string;
-  LHit: Integer;
 begin
   LLine := 'TRACE' + VectorBits(AStart) + VectorBits(AEnd);
   if AModel is TD3MissileFakeClipModel then
@@ -598,22 +727,8 @@ begin
   else
     LLine := LLine + VectorBits(TIdVec3.Create(0, 0, 0)) + VectorBits(TIdVec3.Create(0, 0, 0));
   FOut.Add(LLine + MatrixBits(AAxis) + ' ' + IntToStr(AContentMask));
-  Result.Fraction := 1;
-  LHit := HIT_NONE;
-  if FFractions.Count > 0 then
-  begin
-    Result.Fraction := FFractions[0];
-    LHit := FHits[0];
-    FFractions.Delete(0);
-    FHits.Delete(0);
-  end;
+  Result.Entity := NextHit(Result.Fraction);
   Result.EndPos := AStart + (AEnd - AStart) * Result.Fraction;
-  case LHit of
-    HIT_TARGET: Result.Entity := Target;
-    HIT_WORLD: Result.Entity := FWorldEntity;
-  else
-    Result.Entity := nil;
-  end;
 end;
 
 function TD3MissileScenarioRunner.CreateBoxModel(const ABounds: TGeoBounds): TObject;
@@ -738,6 +853,230 @@ end;
 
 procedure TD3MissileScenarioRunner.BindProjectile(const AProjectile: TObject; const AJointName: AnsiString);
 begin
+end;
+
+function TD3MissileScenarioRunner.MeleeEnemy: TObject;
+begin
+  if FEnemySet then
+    Result := FTarget
+  else
+    Result := nil;
+end;
+
+// the commands of the melee: true when the command is one of them (the actions write their lines and RANDOM)
+function TD3MissileScenarioRunner.MeleeCommand(const AWords: TArray<string>): Boolean;
+var
+  LCommand: string;
+  LResult: Integer;
+  LDamage: Integer;
+  LVictim, LInflictor: TObject;
+begin
+  Result := True;
+  LCommand := AWords[0];
+  if LCommand = 'melee' then
+    FMelee.MeleeRange := Value(AWords[1])
+  else if LCommand = 'meleeenemy' then
+  begin
+    FEnemySet := AWords[1] = 'actor';
+    if FEnemySet then
+      FTargetKind := TARGET_ACTOR
+    else
+      FTargetKind := TARGET_NONE;
+  end
+  else if LCommand = 'targetplayer' then
+    FTargetPlayer := StrToInt(AWords[1]) <> 0
+  else if LCommand = 'victim' then
+  begin
+    FVictimHealth := StrToInt(AWords[1]);
+    FVictimTakeDamage := StrToInt(AWords[2]) <> 0;
+  end
+  else if LCommand = 'calc' then
+    FCalcDamage := StrToInt(AWords[1])
+  else if LCommand = 'savingthrow' then
+    FSavingThrowTime := StrToInt(AWords[1])
+  else if LCommand = 'skill' then
+    FSkill := StrToInt(AWords[1])
+  else if LCommand = 'attackname' then
+    FAttackName := AnsiString(AWords[1])
+  else if (LCommand = 'testmelee') or (LCommand = 'attackmelee') or (LCommand = 'directdamage') or
+    (LCommand = 'meleejoint') then
+  begin
+    // the events answer after the call; directDamage answers nothing
+    LResult := -1;
+    if LCommand = 'testmelee' then
+      LResult := Ord(FMelee.TestMelee(MeleeEnemy))
+    else if LCommand = 'attackmelee' then
+      LResult := Ord(FMelee.AttackMelee(MeleeEnemy, AnsiString(AWords[1])))
+    else if LCommand = 'directdamage' then
+    begin
+      if AWords[2] = 'world' then
+        FMelee.DirectDamage(AnsiString(AWords[1]), FWorldEntity)
+      else
+        FMelee.DirectDamage(AnsiString(AWords[1]), FTarget);
+    end
+    else
+      LResult := Ord(MeleeAttackToJoint(AnsiString(AWords[1]), AnsiString(AWords[2])));
+    FOut.Add('RETURN ' + IntToStr(LResult));
+    if Length(FAttackName) = 0 then
+      FOut.Add(Format('STATE %d %d %d -', [Ord(FHitEnemy), FLastAttackTime, FSavingThrowTime]))
+    else
+      FOut.Add(Format('STATE %d %d %d %s', [Ord(FHitEnemy), FLastAttackTime, FSavingThrowTime, string(FAttackName)]));
+    FOut.Add('RANDOM ' + IntToStr(FRandom.GetSeed));
+  end
+  else if LCommand = 'feedback' then
+  begin
+    if AWords[1] = 'self' then
+      LVictim := FSelf
+    else if AWords[1] = 'enemy' then
+      LVictim := FTarget
+    else
+      LVictim := nil;
+    LInflictor := nil;
+    if AWords[2] = 'projectile' then
+      LInflictor := FSelf;
+    LDamage := StrToInt(AWords[3]);
+    if TD3AIMelee.DamageFeedback(LVictim = FSelf, Assigned(LInflictor), Assigned(LVictim) and (LVictim = MeleeEnemy),
+      LDamage) then
+      FHitEnemy := True;
+    FOut.Add('FEEDBACK ' + IntToStr(LDamage) + ' ' + IntToStr(Ord(FHitEnemy)));
+    FOut.Add('RANDOM ' + IntToStr(FRandom.GetSeed));
+  end
+  else
+    Result := False;
+end;
+
+// the joint of idAI::Event_MeleeAttackToJoint as TD3AI finds it
+function TD3MissileScenarioRunner.MeleeAttackToJoint(const AJointName, ADefName: AnsiString): Boolean;
+var
+  LIndex: Integer;
+begin
+  LIndex := FJointNames.IndexOf(AJointName);
+  if LIndex < 0 then
+    Error(AnsiString(Format(SUnknownJoint, [string(AJointName), string(GetEntityDefName)])));
+  Result := FMelee.MeleeAttackToJoint(FJointOrigins[LIndex], FModelOffset, ADefName);
+end;
+
+function TD3MissileScenarioRunner.NextHit(out AFraction: Single): TObject;
+var
+  LHit: Integer;
+begin
+  AFraction := 1;
+  LHit := HIT_NONE;
+  if FFractions.Count > 0 then
+  begin
+    AFraction := FFractions[0];
+    LHit := FHits[0];
+    FFractions.Delete(0);
+    FHits.Delete(0);
+  end;
+  case LHit of
+    HIT_TARGET: Result := Target;
+    HIT_WORLD: Result := FWorldEntity;
+    HIT_AI:
+      if FHasOther then
+        Result := FOtherAI
+      else
+        Result := nil;
+  else
+    Result := nil;
+  end;
+end;
+
+function TD3MissileScenarioRunner.EntityName(const AEntity: TObject): string;
+begin
+  if AEntity = FTarget then
+    Result := 'actor'
+  else if AEntity = FWorldEntity then
+    Result := 'world'
+  else
+    Result := '';
+end;
+
+function TD3MissileScenarioRunner.GetEyePosition: TIdVec3;
+begin
+  Result := FOrigin + FEyeOffset;
+end;
+
+function TD3MissileScenarioRunner.GetSkill: Integer;
+begin
+  Result := FSkill;
+end;
+
+procedure TD3MissileScenarioRunner.StartDamageSound(const AShaderName: AnsiString);
+begin
+  // the diversity of idEntity::StartSoundShader
+  FRandom.RandomFloat;
+  FOut.Add('SOUND ' + string(AShaderName) + ' 13');
+end;
+
+procedure TD3MissileScenarioRunner.EndAttack;
+begin
+  FAttackName := '';
+end;
+
+procedure TD3MissileScenarioRunner.SetLastAttackTime(const ATime: Integer);
+begin
+  FLastAttackTime := ATime;
+end;
+
+function TD3MissileScenarioRunner.DescribeVictim(const AEntity: TObject): TD3MeleeVictim;
+begin
+  Result := Default(TD3MeleeVictim);
+  Result.Entity := AEntity;
+  Result.TakeDamage := True;
+  Result.Health := 100;
+  if AEntity = FTarget then
+  begin
+    Result.Origin := FTargetOrigin;
+    Result.Bounds := FTargetBounds;
+    Result.EyePosition := FTargetOrigin + FTargetEyeOffset;
+    Result.IsActor := True;
+    Result.IsPlayer := FTargetPlayer;
+    Result.TakeDamage := FVictimTakeDamage;
+    Result.Health := FVictimHealth;
+  end
+  else if AEntity = FOtherAI then
+    Result.IsActor := True;
+end;
+
+procedure TD3MissileScenarioRunner.CalcPlayerDamagePoints(const APlayer: TObject; const ADef: TIdDict; out ADamage,
+  AArmor: Integer);
+begin
+  // the damage of the scenario, given to the attacker as the real CalcDamagePoints does
+  ADamage := FCalcDamage;
+  FOut.Add('CALC ' + IntToStr(ADamage));
+  if TD3AIMelee.DamageFeedback(APlayer = FSelf, False, APlayer = MeleeEnemy, ADamage) then
+    FHitEnemy := True;
+  AArmor := 0;
+end;
+
+function TD3MissileScenarioRunner.GetSavingThrowTime(const APlayer: TObject): Integer;
+begin
+  Result := FSavingThrowTime;
+end;
+
+procedure TD3MissileScenarioRunner.SetSavingThrowTime(const APlayer: TObject; const ATime: Integer);
+begin
+  FSavingThrowTime := ATime;
+end;
+
+procedure TD3MissileScenarioRunner.Damage(const AVictim: TObject; const ADir: TIdVec3;
+  const ADamageDefName: AnsiString);
+begin
+  FOut.Add('DAMAGE ' + EntityName(AVictim) + VectorBits(ADir) + ' ' + string(ADamageDefName) + ' ' + Bits(1.0) + ' -1');
+end;
+
+procedure TD3MissileScenarioRunner.Printf(const AText: AnsiString);
+begin
+  FOut.Add('PRINT ' + TrimRight(string(AText)));
+end;
+
+function TD3MissileScenarioRunner.TranslationEntities(const AStart, AEnd: TIdVec3;
+  const AContentMask: Integer): TD3ShotTrace;
+begin
+  FOut.Add('TRACEENT' + VectorBits(AStart) + VectorBits(AEnd) + ' 0 ' + IntToStr(AContentMask));
+  Result.Entity := NextHit(Result.Fraction);
+  Result.EndPos := AStart + (AEnd - AStart) * Result.Fraction;
 end;
 
 end.
