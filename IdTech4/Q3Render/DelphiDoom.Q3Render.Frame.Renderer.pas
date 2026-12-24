@@ -43,6 +43,7 @@ type
     FEndedFrameCount: Integer;
     FRestartCount: Integer;
     FShadowsOf: TFunc<Integer>;
+    FFlaresOf: TFunc<TQ3FlareSettings>;
     FSortNotice: IQ3ShaderSortNotice;
     FSortTicket: Integer;
     FRemapper: TQ3ShaderRemapper;
@@ -125,6 +126,8 @@ type
     ///   backend at every EndFrame; nil: the value of the settings stays
     /// </summary>
     property ShadowsOf: TFunc<Integer> read FShadowsOf write FShadowsOf;
+    /// <summary>r_flares, r_flareSize and r_flareFade, read at every EndFrame; nil: the settings stay</summary>
+    property FlaresOf: TFunc<TQ3FlareSettings> read FFlaresOf write FFlaresOf;
   end;
 
 implementation
@@ -265,6 +268,7 @@ end;
 procedure TQ3Renderer.BeginFrame;
 begin
   Inc(FFrameCount);
+  FFront.BeginFrame(FFrameCount);
   FRecorder.BeginFrame;
   FCommands.AddDrawBuffer;
 end;
@@ -328,6 +332,9 @@ begin
   // the backend reads r_shadows when it runs (RB_BeginDrawingView, RB_ShadowFinish)
   if Assigned(FShadowsOf) then
     FBackend.SetShadows(FShadowsOf());
+  // and r_flares, r_flareSize and r_flareFade
+  if Assigned(FFlaresOf) then
+    FBackend.SetFlares(FFlaresOf());
   FCommands.AddSwapBuffers;
   FBackend.Execute(FCommands);
   FCommands.Clear;

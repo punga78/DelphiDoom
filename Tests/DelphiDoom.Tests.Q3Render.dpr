@@ -41,6 +41,7 @@ uses
   DelphiDoom.Q3Render.Backend.Passes in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.Backend.Passes.pas',
   DelphiDoom.Q3Render.Backend.Sky in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.Backend.Sky.pas',
   DelphiDoom.Q3Render.Backend.Shadows in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.Backend.Shadows.pas',
+  DelphiDoom.Q3Render.Backend.Flares in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.Backend.Flares.pas',
   DelphiDoom.Q3Render.Backend.Executor in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.Backend.Executor.pas',
   DelphiDoom.Q3Render.Scene.Reader in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.Scene.Reader.pas',
   DelphiDoom.Q3Render.Frame.GlCallCounter in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.Frame.GlCallCounter.pas',
@@ -119,7 +120,8 @@ uses
   DelphiDoom.Tests.Q3Render.ShaderSort in 'Source\DelphiDoom.Tests.Q3Render.ShaderSort.pas',
   DelphiDoom.Tests.Q3Render.RemapShader in 'Source\DelphiDoom.Tests.Q3Render.RemapShader.pas',
   DelphiDoom.Tests.Q3Render.LightForPoint in 'Source\DelphiDoom.Tests.Q3Render.LightForPoint.pas',
-  DelphiDoom.Tests.Q3Render.FontRegistrar in 'Source\DelphiDoom.Tests.Q3Render.FontRegistrar.pas';
+  DelphiDoom.Tests.Q3Render.FontRegistrar in 'Source\DelphiDoom.Tests.Q3Render.FontRegistrar.pas',
+  DelphiDoom.Tests.Q3Render.Flares in 'Source\DelphiDoom.Tests.Q3Render.Flares.pas';
 
 var
   Runner: ITestRunner;

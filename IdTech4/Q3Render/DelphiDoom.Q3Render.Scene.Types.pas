@@ -182,6 +182,9 @@ type
     ZFar: Single;
     /// <summary>The plane that clips what is behind the portal (the backend gives it to glClipPlane)</summary>
     PortalPlane: TQ3Plane;
+    /// <summary>tr.frameCount and tr.frameSceneNum: what the flares tell one frame and scene from another by</summary>
+    FrameCount: Integer;
+    FrameSceneNumber: Integer;
   end;
 
   /// <summary>The kinds of surface a drawSurf_t can point at (surfaceType_t)</summary>
@@ -210,8 +213,22 @@ type
     Surface: TQ3SurfaceRef;
   end;
 
+  /// <summary>The cvars of the light flares (tr_flares.c)</summary>
+  TQ3FlareSettings = record
+    /// <summary>r_flares</summary>
+    Enabled: Boolean;
+    /// <summary>r_flareSize</summary>
+    Size: Single;
+    /// <summary>r_flareFade</summary>
+    Fade: Single;
+    /// <summary>The defaults of tr_init.c: off, 40 and 7</summary>
+    class function Defaults: TQ3FlareSettings; static;
+  end;
+
   /// <summary>The cvars of the renderer that the front end reads, with their defaults</summary>
   TQ3RenderSettings = record
+    /// <summary>The light flares (read by the backend)</summary>
+    Flares: TQ3FlareSettings;
     /// <summary>r_znear</summary>
     ZNear: Single;
     /// <summary>r_facePlaneCull</summary>
@@ -321,9 +338,17 @@ implementation
 
 { TQ3RenderSettings }
 
+class function TQ3FlareSettings.Defaults: TQ3FlareSettings;
+begin
+  Result.Enabled := False;
+  Result.Size := 40;
+  Result.Fade := 7;
+end;
+
 class function TQ3RenderSettings.Defaults: TQ3RenderSettings;
 begin
   Result := Default(TQ3RenderSettings);
+  Result.Flares := TQ3FlareSettings.Defaults;
   Result.ZNear := 4;
   Result.FacePlaneCull := True;
   Result.DrawWorld := True;

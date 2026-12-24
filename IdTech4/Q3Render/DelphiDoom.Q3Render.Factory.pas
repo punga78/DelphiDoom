@@ -163,6 +163,7 @@ begin
   LTables.Settings := TQ3RenderSettings.Defaults;
   LTables.Settings.OverBrightBits := AOverBrightBits;
   LTables.ShadowsOf := nil;
+  LTables.FlaresOf := nil;
   Result := CreateAdapter(AInner, LTables, ARecorder, ALog, ANowMilliseconds, ASink, nil);
 end;
 
@@ -200,6 +201,7 @@ begin
       Result.Settings := TQ3RenderSettings.Defaults;
       Result.Settings.OverBrightBits := LMappings.OverBrightBits;
       Result.ShadowsOf := LStartup.ShadowsOf;
+      Result.FlaresOf := LStartup.FlaresOf;
       Result.Textures := nil;
       if Assigned(AApi) then
       begin
@@ -249,8 +251,9 @@ begin
       begin
         Result := LAdapter.HostSkin(AHostHandle);
       end);
-  // the cvar of the shadows is the same at every R_Init: the first tables give it
+  // the cvar of the shadows and those of the flares are the same at every R_Init: the first tables give them
   LRenderer.ShadowsOf := ATables.ShadowsOf;
+  LRenderer.FlaresOf := ATables.FlaresOf;
   LAdapter.AttachRenderer(ATables.Table, LRenderer);
 end;
 
