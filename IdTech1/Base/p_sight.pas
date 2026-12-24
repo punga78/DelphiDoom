@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit p_sight;
+
+{$I Doom32.inc}
 
 interface
 
@@ -72,7 +72,7 @@ type
     ///   of the 3D floor and height sectors, then walks the BSP (or the blockmap in Hexen and for old demos) testing
     ///   the lines on the way.
     /// </summary>
-    class function P_CheckSight(t1: Pmobj_t; t2: Pmobj_t): boolean; static;
+    class function P_CheckSight(AT1: Pmobj_t; AT2: Pmobj_t): boolean; static;
     //==============================================================================
     //
     // P_CheckSightXYZ
@@ -83,7 +83,7 @@ type
     ///   trace code. Fully implemented only in Doom; in the other games it calls P_CheckCameraSight with the same
     ///   arguments.
     /// </summary>
-    class function P_CheckSightXYZ(const x, y, z: fixed_t; t2: Pmobj_t): boolean; static;
+    class function P_CheckSightXYZ(const AX, AY, AZ: fixed_t; AT2: Pmobj_t): boolean; static;
 {$IFDEF HEXEN}
     // P_SightPathTraverse
     //
@@ -92,20 +92,20 @@ type
     ///   Hexen only. Traverses the blockmap from (x1, y1) to (x2, y2) using the sight slopes and returns False when a
     ///   line blocks the view. Chooses the 64 bit version on large maps or with the internal blockmap format.
     /// </summary>
-    class function P_SightPathTraverse(x1, y1, x2, y2: fixed_t): boolean; static;
+    class function P_SightPathTraverse(AX1, AY1, AX2, AY2: fixed_t): boolean; static;
 {$ENDIF}
 {$IFDEF HEXEN}
     /// <summary>
     ///   Hexen version: tells whether the chase camera at (camx, camy, camz) can see mo. Sets the sight slopes from
     ///   the height of mo and then traverses the path to its position; False when mo is nil.
     /// </summary>
-    class function P_CheckCameraSight(camx, camy, camz: fixed_t; mo: Pmobj_t): boolean; static;
+    class function P_CheckCameraSight(ACamx, ACamy, ACamz: fixed_t; AMo: Pmobj_t): boolean; static;
 {$ELSE}
     /// <summary>
     ///   Used by the chase camera view: tells whether the camera at (camx, camy, camz) can see mo (normally the
     ///   player). Builds the line of sight from the camera to the target and walks the BSP; False when mo is nil.
     /// </summary>
-    class function P_CheckCameraSight(const camx, camy, camz: fixed_t; const mo: Pmobj_t): boolean; static;
+    class function P_CheckCameraSight(const ACamx, ACamy, ACamz: fixed_t; const AMo: Pmobj_t): boolean; static;
 {$ENDIF}
   end;
 
@@ -161,33 +161,33 @@ type
   TSightLocalRoutines = class sealed
   public
 {$IFNDEF HEXEN}
-    class function P_DivlineSide(const x, y: fixed_t; const node: Pdivline_t): integer; static;
-    class function P_InterceptVector2(v2, v1: Pdivline_t): fixed_t; static;
+    class function P_DivlineSide(const AX, AY: fixed_t; const ANode: Pdivline_t): integer; static;
+    class function P_InterceptVector2(AV2, AV1: Pdivline_t): fixed_t; static;
 {$ENDIF}
 {$IFDEF HEXEN}
-    class function PTR_SightTraverse(_in: Pintercept_t): boolean; static;
+    class function PTR_SightTraverse(A_in: Pintercept_t): boolean; static;
 {$ELSE}
-    class function P_CrossSubsecPolyObj(const po: Ppolyobj_t; const los: Plos_t): boolean; static;
+    class function P_CrossSubsecPolyObj(const APo: Ppolyobj_t; const ALos: Plos_t): boolean; static;
 {$ENDIF}
 {$IFDEF HEXEN}
-    class function P_SightBlockLinesIterator(x, y: integer): boolean; static;
+    class function P_SightBlockLinesIterator(AX, AY: integer): boolean; static;
 {$ELSE}
-    class function P_CrossSubsector(const num: integer; const los: Plos_t): boolean; static;
+    class function P_CrossSubsector(const ANum: integer; const ALos: Plos_t): boolean; static;
 {$ENDIF}
 {$IFDEF HEXEN}
     class function P_SightTraverseIntercepts: boolean; static;
 {$ELSE}
-    class function P_CrossBSPNode(bspnum: integer; const los: Plos_t): boolean; static;
+    class function P_CrossBSPNode(ABspnum: integer; const ALos: Plos_t): boolean; static;
 {$ENDIF}
 {$IFDEF HEXEN}
-    class function P_SightPathTraverse32(x1, y1, x2, y2: fixed_t): boolean; static;
+    class function P_SightPathTraverse32(AX1, AY1, AX2, AY2: fixed_t): boolean; static;
 {$ELSE}
 {$ENDIF}
 {$IF DEFINED(DOOM)}
-    class function P_CrossVanillaSubsector(num: integer; const los: Plos_t): boolean; static;
-    class function P_CrossVanillaBSPNode(bspnum: integer; const los: Plos_t): boolean; static;
+    class function P_CrossVanillaSubsector(ANum: integer; const ALos: Plos_t): boolean; static;
+    class function P_CrossVanillaBSPNode(ABspnum: integer; const ALos: Plos_t): boolean; static;
 {$ELSEIF DEFINED(HEXEN)}
-    class function P_SightPathTraverse64(x1, y1, x2, y2: fixed_t): boolean; static;
+    class function P_SightPathTraverse64(AX1, AY1, AX2, AY2: fixed_t): boolean; static;
 {$ENDIF}
   end;
 
@@ -201,36 +201,36 @@ type
 // Returns side 0 (front), 1 (back), or 2 (on).
 //
 //==============================================================================
-class function TSightLocalRoutines.P_DivlineSide(const x, y: fixed_t; const node: Pdivline_t): integer;
+class function TSightLocalRoutines.P_DivlineSide(const AX, AY: fixed_t; const ANode: Pdivline_t): integer;
 var
-  dx: fixed_t;
-  dy: fixed_t;
-  left: fixed_t;
-  right: fixed_t;
+  LDx: fixed_t;
+  LDy: fixed_t;
+  LLeft: fixed_t;
+  LRight: fixed_t;
 begin
-  if node.dx = 0 then
+  if ANode.dx = 0 then
   begin
-    if x = node.x then
+    if AX = ANode.x then
     begin
       result := 2;
       exit;
     end;
-    if x <= node.x then
+    if AX <= ANode.x then
     begin
-      if node.dy > 0 then
+      if ANode.dy > 0 then
         result := 1
       else
         result := 0;
       exit;
     end;
-    if node.dy < 0 then
+    if ANode.dy < 0 then
       result := 1
     else
       result := 0;
     exit;
   end;
 
-  if node.dy = 0 then
+  if ANode.dy = 0 then
   begin
     // JVAL: 20220219 - Fix wrong coordinates check
     // From EE:
@@ -241,39 +241,39 @@ begin
     // and caused line-of-sight miscalculations. Turns out the
     // P_CrossSubsector optimization demo sync problem was caused by
     // masking this bug.
-    if TDelphiRoutines.decide(TGameRoutines.G_PlayingEngineVersion < VERSION207, x, y) = node.y then
+    if TDelphiRoutines.decide(TGameRoutines.G_PlayingEngineVersion < VERSION207, AX, AY) = ANode.y then
     begin
       result := 2;
       exit;
     end;
-    if y <= node.y then
+    if AY <= ANode.y then
     begin
-      if node.dx < 0 then
+      if ANode.dx < 0 then
         result := 1
       else
         result := 0;
       exit;
     end;
-    if node.dx > 0 then
+    if ANode.dx > 0 then
       result := 1
     else
       result := 0;
     exit;
   end;
 
-  dx := x - node.x;
-  dy := y - node.y;
+  LDx := AX - ANode.x;
+  LDy := AY - ANode.y;
 
-  left := TEngineFixedRoutines.FixedInt(node.dy) * TEngineFixedRoutines.FixedInt(dx);
-  right := TEngineFixedRoutines.FixedInt(dy) * TEngineFixedRoutines.FixedInt(node.dx);
+  LLeft := TEngineFixedRoutines.FixedInt(ANode.dy) * TEngineFixedRoutines.FixedInt(LDx);
+  LRight := TEngineFixedRoutines.FixedInt(LDy) * TEngineFixedRoutines.FixedInt(ANode.dx);
 
-  if right < left then
+  if LRight < LLeft then
   begin
     result := 0; // front side
     exit;
   end;
 
-  if left = right then
+  if LLeft = LRight then
     result := 2
   else
     result := 1; // back side
@@ -287,24 +287,24 @@ end;
 // This is only called by the addthings and addlines traversers.
 //
 //==============================================================================
-class function TSightLocalRoutines.P_InterceptVector2(v2, v1: Pdivline_t): fixed_t;
+class function TSightLocalRoutines.P_InterceptVector2(AV2, AV1: Pdivline_t): fixed_t;
 var
-  num: fixed_t;
-  den: fixed_t;
+  LNum: fixed_t;
+  LDen: fixed_t;
 begin
-  den := TEngineFixedRoutines.FixedMul8(v1.dy, v2.dx) - TEngineFixedRoutines.FixedMul8(v1.dx, v2.dy);
+  LDen := TEngineFixedRoutines.FixedMul8(AV1.dy, AV2.dx) - TEngineFixedRoutines.FixedMul8(AV1.dx, AV2.dy);
 
-  if den = 0 then
+  if LDen = 0 then
   begin
     result := 0;
     exit;
     //  I_Error ("P_InterceptVector: parallel");
   end;
 
-  num := TEngineFixedRoutines.FixedMul8(v1.x - v2.x, v1.dy) +
-         TEngineFixedRoutines.FixedMul8(v2.y - v1.y, v1.dx);
+  LNum := TEngineFixedRoutines.FixedMul8(AV1.x - AV2.x, AV1.dy) +
+         TEngineFixedRoutines.FixedMul8(AV2.y - AV1.y, AV1.dx);
 
-  result := TEngineFixedRoutines.FixedDiv(num , den);
+  result := TEngineFixedRoutines.FixedDiv(LNum , LDen);
 end;
 {$ENDIF}
 
@@ -328,84 +328,84 @@ end;
 //
 //==============================================================================
 {$IFDEF HEXEN}
-class function TSightLocalRoutines.PTR_SightTraverse(_in: Pintercept_t): boolean;
+class function TSightLocalRoutines.PTR_SightTraverse(A_in: Pintercept_t): boolean;
 {$ELSE}
-class function TSightLocalRoutines.P_CrossSubsecPolyObj(const po: Ppolyobj_t; const los: Plos_t): boolean;
+class function TSightLocalRoutines.P_CrossSubsecPolyObj(const APo: Ppolyobj_t; const ALos: Plos_t): boolean;
 {$ENDIF}
 var
 {$IFDEF HEXEN}
-  li: Pline_t;
-  slope: fixed_t;
+  LLi: Pline_t;
+  LSlope: fixed_t;
 {$ELSE}
-  i: integer;
-  polySeg: PPseg_t;
-  line: Pline_t;
-  divl: divline_t;
-  v1, v2: Pvertex_t;
+  LI: integer;
+  LPolySeg: PPseg_t;
+  LLine: Pline_t;
+  LDivl: divline_t;
+  LV1, LV2: Pvertex_t;
 {$ENDIF}
 begin
 {$IFDEF HEXEN}
-  li := _in.d.line;
+  LLi := A_in.d.line;
 
 //
 // crosses a two sided line
 //
-  TMapUtilRoutines.P_LineOpening(li, false);
+  TMapUtilRoutines.P_LineOpening(LLi, false);
 
   if TMapUtilRoutines.openbottom >= TMapUtilRoutines.opentop then // quick test for totally closed doors
 {$ELSE}
-  polySeg := po.segs;
-  for i := 0 to po.numsegs - 1 do
+  LPolySeg := APo.segs;
+  for LI := 0 to APo.numsegs - 1 do
 {$ENDIF}
   begin
 {$IFDEF HEXEN}
     result := false;   // stop
 {$ELSE}
-    if polySeg^.miniseg then // JVAL: skip minisegs
+    if LPolySeg^.miniseg then // JVAL: skip minisegs
     begin
-      inc(polySeg);
+      inc(LPolySeg);
       continue;
     end;
 
-    line := polySeg^.linedef;
+    LLine := LPolySeg^.linedef;
     // already checked other side?
-    if line.validcount = TRendererMain.validcount then
+    if LLine.validcount = TRendererMain.validcount then
     begin
-      inc(polySeg);
+      inc(LPolySeg);
       continue;
     end;
 
-    line.validcount := TRendererMain.validcount;
+    LLine.validcount := TRendererMain.validcount;
 
     // OPTIMIZE: killough 4/20/98: Added quick bounding-box rejection test
-    if (line.bbox[BOX_LEFT] > los.bbox[BOX_RIGHT]) or
-       (line.bbox[BOX_RIGHT] < los.bbox[BOX_LEFT]) or
-       (line.bbox[BOX_BOTTOM] > los.bbox[BOX_TOP]) or
-       (line.bbox[BOX_TOP] < los.bbox[BOX_BOTTOM]) then
+    if (LLine.bbox[BOX_LEFT] > ALos.bbox[BOX_RIGHT]) or
+       (LLine.bbox[BOX_RIGHT] < ALos.bbox[BOX_LEFT]) or
+       (LLine.bbox[BOX_BOTTOM] > ALos.bbox[BOX_TOP]) or
+       (LLine.bbox[BOX_TOP] < ALos.bbox[BOX_BOTTOM]) then
     begin
-      inc(polySeg);
+      inc(LPolySeg);
       continue;
     end;
 
-    v1 := line.v1;
-    v2 := line.v2;
+    LV1 := LLine.v1;
+    LV2 := LLine.v2;
 
     // line isn't crossed?
-    if P_DivlineSide(v1.x, v1.y, @los.strace) = P_DivlineSide(v2.x, v2.y, @los.strace) then
+    if P_DivlineSide(LV1.x, LV1.y, @ALos.strace) = P_DivlineSide(LV2.x, LV2.y, @ALos.strace) then
     begin
-      inc(polySeg);
+      inc(LPolySeg);
       continue;
     end;
 
-    divl.x := v1.x;
-    divl.y := v1.y;
-    divl.dx := v2.x - v1.x;
-    divl.dy := v2.y - v1.y;
+    LDivl.x := LV1.x;
+    LDivl.y := LV1.y;
+    LDivl.dx := LV2.x - LV1.x;
+    LDivl.dy := LV2.y - LV1.y;
 
     // line isn't crossed?
-    if P_DivlineSide(los.strace.x, los.strace.y, @divl) = P_DivlineSide(los.t2x, los.t2y, @divl) then
+    if P_DivlineSide(ALos.strace.x, ALos.strace.y, @LDivl) = P_DivlineSide(ALos.t2x, ALos.t2y, @LDivl) then
     begin
-      inc(polySeg);
+      inc(LPolySeg);
       continue;
     end;
 
@@ -416,18 +416,18 @@ begin
   end;
 
 {$IFDEF HEXEN}
-  if li.frontsector.floorheight <> li.backsector.floorheight then
+  if LLi.frontsector.floorheight <> LLi.backsector.floorheight then
   begin
-    slope := TEngineFixedRoutines.FixedDiv(TMapUtilRoutines.openbottom - TSightRoutines.sightzstart, _in.frac);
-    if slope > TSightRoutines.bottomslope then
-      TSightRoutines.bottomslope := slope;
+    LSlope := TEngineFixedRoutines.FixedDiv(TMapUtilRoutines.openbottom - TSightRoutines.sightzstart, A_in.frac);
+    if LSlope > TSightRoutines.bottomslope then
+      TSightRoutines.bottomslope := LSlope;
   end;
 
-  if li.frontsector.ceilingheight <> li.backsector.ceilingheight then
+  if LLi.frontsector.ceilingheight <> LLi.backsector.ceilingheight then
   begin
-    slope := TEngineFixedRoutines.FixedDiv(TMapUtilRoutines.opentop - TSightRoutines.sightzstart, _in.frac);
-    if slope < TSightRoutines.topslope then
-      TSightRoutines.topslope := slope;
+    LSlope := TEngineFixedRoutines.FixedDiv(TMapUtilRoutines.opentop - TSightRoutines.sightzstart, A_in.frac);
+    if LSlope < TSightRoutines.topslope then
+      TSightRoutines.topslope := LSlope;
   end;
 
   result := TSightRoutines.topslope > TSightRoutines.bottomslope;
@@ -452,99 +452,99 @@ end;
 //
 //==============================================================================
 {$IFDEF HEXEN}
-class function TSightLocalRoutines.P_SightBlockLinesIterator(x, y: integer): boolean;
+class function TSightLocalRoutines.P_SightBlockLinesIterator(AX, AY: integer): boolean;
 {$ELSE}
-class function TSightLocalRoutines.P_CrossSubsector(const num: integer; const los: Plos_t): boolean;
+class function TSightLocalRoutines.P_CrossSubsector(const ANum: integer; const ALos: Plos_t): boolean;
 {$ENDIF}
 var
 {$IFDEF HEXEN}
-  offset: integer;
-  list: PSmallInt;
-  ld: Pline_t;
-  s1, s2: integer;
-  dl: divline_t;
-  polyLink: Ppolyblock_t;
-  segList: PPseg_t;
+  LOffset: integer;
+  LList: PSmallInt;
+  LLd: Pline_t;
+  LS1, LS2: integer;
+  LDl: divline_t;
+  LPolyLink: Ppolyblock_t;
+  LSegList: PPseg_t;
 {$ELSE}
-  seg: Pseg_t;
-  line: Pline_t;
-  s1: integer;
-  s2: integer;
+  LSeg: Pseg_t;
+  LLine: Pline_t;
+  LS1: integer;
+  LS2: integer;
 {$ENDIF}
-  i: integer;
+  LI: integer;
 {$IFNDEF HEXEN}
-  sub: Psubsector_t;
-  front: Psector_t;
-  back: Psector_t;
-  mid: Psector_t;
-  opentop: fixed_t;
-  openbottom: fixed_t;
-  divl: divline_t;
-  v1: Pvertex_t;
-  v2: Pvertex_t;
-  frac: fixed_t;
-  slope: fixed_t;
-  front_floorheight: fixed_t;
-  back_floorheight: fixed_t;
-  front_ceilingheight: fixed_t;
-  back_ceilingheight: fixed_t;
-  vmidx: fixed_t;
-  vmidy: fixed_t;
+  LSub: Psubsector_t;
+  LFront: Psector_t;
+  LBack: Psector_t;
+  LMid: Psector_t;
+  LOpentop: fixed_t;
+  LOpenbottom: fixed_t;
+  LDivl: divline_t;
+  LV1: Pvertex_t;
+  LV2: Pvertex_t;
+  LFrac: fixed_t;
+  LSlope: fixed_t;
+  LFront_floorheight: fixed_t;
+  LBack_floorheight: fixed_t;
+  LFront_ceilingheight: fixed_t;
+  LBack_ceilingheight: fixed_t;
+  LVmidx: fixed_t;
+  LVmidy: fixed_t;
 {$ENDIF}
 begin
 {$IFDEF HEXEN}
-  offset := y * TSetupBaseRoutines.bmapwidth + x;
+  LOffset := AY * TSetupBaseRoutines.bmapwidth + AX;
 {$ELSE}
-  sub := @TSetupBaseRoutines.subsectors[num];
+  LSub := @TSetupBaseRoutines.subsectors[ANum];
 {$ENDIF}
 
 {$IFDEF HEXEN}
-  polyLink := TPolyobjRoutines.PolyBlockMap[offset];
-  while polyLink <> nil do
+  LPolyLink := TPolyobjRoutines.PolyBlockMap[LOffset];
+  while Assigned(LPolyLink) do
 {$ELSE}
-  if sub.poly <> nil then
+  if Assigned(LSub.poly) then
 {$ENDIF}
   begin
 {$IFDEF HEXEN}
-    if polyLink.polyobj <> nil then
+    if Assigned(LPolyLink.polyobj) then
     begin // only check non-empty links
-      if polyLink.polyobj.validcount <> TRendererMain.validcount then
+      if LPolyLink.polyobj.validcount <> TRendererMain.validcount then
       begin
-        segList := polyLink.polyobj.segs;
-        for i := 0 to polyLink.polyobj.numsegs - 1 do
+        LSegList := LPolyLink.polyobj.segs;
+        for LI := 0 to LPolyLink.polyobj.numsegs - 1 do
         begin
-          if segList^.miniseg then
+          if LSegList^.miniseg then
           begin
-            inc(segList);
+            inc(LSegList);
             continue; // line isn't crossed
           end;
-          ld := segList^.linedef;
-          if ld.validcount = TRendererMain.validcount then
+          LLd := LSegList^.linedef;
+          if LLd.validcount = TRendererMain.validcount then
           begin
-            inc(segList);
+            inc(LSegList);
             continue;
           end;
 
-          ld.validcount := TRendererMain.validcount;
-          s1 := TMapUtilRoutines.P_PointOnDivlineSide(ld.v1.x, ld.v1.y, @TMapUtilRoutines.trace);
-          s2 := TMapUtilRoutines.P_PointOnDivlineSide(ld.v2.x, ld.v2.y, @TMapUtilRoutines.trace);
-          if s1 = s2 then
+          LLd.validcount := TRendererMain.validcount;
+          LS1 := TMapUtilRoutines.P_PointOnDivlineSide(LLd.v1.x, LLd.v1.y, @TMapUtilRoutines.trace);
+          LS2 := TMapUtilRoutines.P_PointOnDivlineSide(LLd.v2.x, LLd.v2.y, @TMapUtilRoutines.trace);
+          if LS1 = LS2 then
           begin
-            inc(segList);
+            inc(LSegList);
             continue; // line isn't crossed
           end;
 
-          TMapUtilRoutines.P_MakeDivline(ld, @dl);
-          s1 := TMapUtilRoutines.P_PointOnDivlineSide(TMapUtilRoutines.trace.x, TMapUtilRoutines.trace.y, @dl);
-          s2 := TMapUtilRoutines.P_PointOnDivlineSide(TMapUtilRoutines.trace.x + TMapUtilRoutines.trace.dx, TMapUtilRoutines.trace.y + TMapUtilRoutines.trace.dy, @dl);
-          if s1 = s2 then
+          TMapUtilRoutines.P_MakeDivline(LLd, @LDl);
+          LS1 := TMapUtilRoutines.P_PointOnDivlineSide(TMapUtilRoutines.trace.x, TMapUtilRoutines.trace.y, @LDl);
+          LS2 := TMapUtilRoutines.P_PointOnDivlineSide(TMapUtilRoutines.trace.x + TMapUtilRoutines.trace.dx, TMapUtilRoutines.trace.y + TMapUtilRoutines.trace.dy, @LDl);
+          if LS1 = LS2 then
           begin
-            inc(segList);
+            inc(LSegList);
             continue; // line isn't crossed
           end;
 
         // try to early out the check
-          if ld.backsector = nil then
+          if not Assigned(LLd.backsector) then
           begin
             result := false;  // stop checking
             exit;
@@ -552,146 +552,146 @@ begin
 
         // store the line for later intersection testing
           TMapUtilRoutines.P_GrowIntercepts;
-          TMapUtilRoutines.intercepts[TMapUtilRoutines.intercept_p].d.line := ld;
+          TMapUtilRoutines.intercepts[TMapUtilRoutines.intercept_p].d.line := LLd;
           inc(TMapUtilRoutines.intercept_p);
-          inc(segList);
+          inc(LSegList);
         end;
-        polyLink.polyobj.validcount := TRendererMain.validcount;
+        LPolyLink.polyobj.validcount := TRendererMain.validcount;
       end;
     end;
-    polyLink := polyLink.next;
+    LPolyLink := LPolyLink.next;
 {$ELSE}
-    result := P_CrossSubsecPolyObj(sub.poly, los);
+    result := P_CrossSubsecPolyObj(LSub.poly, ALos);
     if not result then
       exit;
 {$ENDIF}
   end;
 
 {$IFDEF HEXEN}
-  offset := TSetupBaseRoutines.blockmap[offset];
+  LOffset := TSetupBaseRoutines.blockmap[LOffset];
 
-  list := @TSetupBaseRoutines.blockmaplump[offset];
-  while list^ <> -1 do
+  LList := @TSetupBaseRoutines.blockmaplump[LOffset];
+  while LList^ <> -1 do
 {$ELSE}
   // check lines
-  seg := @TSetupBaseRoutines.segs[sub.firstline];
-  dec(seg); // firstline is unsigned: firstline - 1 would not wrap to -1 as a 64 bit index
-  for i := 0 to sub.numlines - 1 do
+  LSeg := @TSetupBaseRoutines.segs[LSub.firstline];
+  dec(LSeg); // firstline is unsigned: firstline - 1 would not wrap to -1 as a 64 bit index
+  for LI := 0 to LSub.numlines - 1 do
 {$ENDIF}
   begin
 {$IFDEF HEXEN}
-    ld := @TSetupBaseRoutines.lines[list^];
-    if ld.validcount = TRendererMain.validcount then
+    LLd := @TSetupBaseRoutines.lines[LList^];
+    if LLd.validcount = TRendererMain.validcount then
     begin
-      inc(list);
+      inc(LList);
       continue; // line has already been checked
     end;
-    ld.validcount := TRendererMain.validcount;
+    LLd.validcount := TRendererMain.validcount;
 {$ELSE}
-    inc(seg);
-    if seg.miniseg then // JVAL: skip minisegs
+    inc(LSeg);
+    if LSeg.miniseg then // JVAL: skip minisegs
       continue;
 {$ENDIF}
 
 {$IFDEF HEXEN}
-    s1 := TMapUtilRoutines.P_PointOnDivlineSide (ld.v1.x, ld.v1.y, @TMapUtilRoutines.trace);
-    s2 := TMapUtilRoutines.P_PointOnDivlineSide (ld.v2.x, ld.v2.y, @TMapUtilRoutines.trace);
-    if s1 = s2 then
+    LS1 := TMapUtilRoutines.P_PointOnDivlineSide (LLd.v1.x, LLd.v1.y, @TMapUtilRoutines.trace);
+    LS2 := TMapUtilRoutines.P_PointOnDivlineSide (LLd.v2.x, LLd.v2.y, @TMapUtilRoutines.trace);
+    if LS1 = LS2 then
     begin
-      inc(list);
+      inc(LList);
       continue; // line isn't crossed
     end;
-    TMapUtilRoutines.P_MakeDivline(ld, @dl);
-    s1 := TMapUtilRoutines.P_PointOnDivlineSide (TMapUtilRoutines.trace.x, TMapUtilRoutines.trace.y, @dl);
-    s2 := TMapUtilRoutines.P_PointOnDivlineSide (TMapUtilRoutines.trace.x + TMapUtilRoutines.trace.dx, TMapUtilRoutines.trace.y + TMapUtilRoutines.trace.dy, @dl);
-    if s1 = s2 then
+    TMapUtilRoutines.P_MakeDivline(LLd, @LDl);
+    LS1 := TMapUtilRoutines.P_PointOnDivlineSide (TMapUtilRoutines.trace.x, TMapUtilRoutines.trace.y, @LDl);
+    LS2 := TMapUtilRoutines.P_PointOnDivlineSide (TMapUtilRoutines.trace.x + TMapUtilRoutines.trace.dx, TMapUtilRoutines.trace.y + TMapUtilRoutines.trace.dy, @LDl);
+    if LS1 = LS2 then
     begin
-      inc(list);
+      inc(LList);
       continue; // line isn't crossed
     end;
 {$ELSE}
-    line := seg.linedef;
+    LLine := LSeg.linedef;
 {$ENDIF}
 
 {$IF DEFINED(HERETIC)}
     // allready checked other side?
-    if line.validcount = TRendererMain.validcount then
+    if LLine.validcount = TRendererMain.validcount then
       continue;
 
-    line.validcount := TRendererMain.validcount;
+    LLine.validcount := TRendererMain.validcount;
 
     // JVAL: 3d Floors
     if TGameRoutines.G_PlayingEngineVersion >= VERSION115 then
-      if (line.bbox[BOX_LEFT] > los.bbox[BOX_RIGHT]) or
-         (line.bbox[BOX_RIGHT] < los.bbox[BOX_LEFT]) or
-         (line.bbox[BOX_BOTTOM] > los.bbox[BOX_TOP]) or
-         (line.bbox[BOX_TOP] < los.bbox[BOX_BOTTOM]) then
+      if (LLine.bbox[BOX_LEFT] > ALos.bbox[BOX_RIGHT]) or
+         (LLine.bbox[BOX_RIGHT] < ALos.bbox[BOX_LEFT]) or
+         (LLine.bbox[BOX_BOTTOM] > ALos.bbox[BOX_TOP]) or
+         (LLine.bbox[BOX_TOP] < ALos.bbox[BOX_BOTTOM]) then
         continue;
 
-    v1 := line.v1;
-    v2 := line.v2;
-    s1 := P_DivlineSide(v1.x, v1.y, @los.strace);
-    s2 := P_DivlineSide(v2.x, v2.y, @los.strace);
+    LV1 := LLine.v1;
+    LV2 := LLine.v2;
+    LS1 := P_DivlineSide(LV1.x, LV1.y, @ALos.strace);
+    LS2 := P_DivlineSide(LV2.x, LV2.y, @ALos.strace);
 
     // line isn't crossed?
-    if s1 = s2 then
+    if LS1 = LS2 then
       continue;
 
-    divl.x := v1.x;
-    divl.y := v1.y;
-    divl.dx := v2.x - v1.x;
-    divl.dy := v2.y - v1.y;
-    s1 := P_DivlineSide(los.strace.x, los.strace.y, @divl);
-    s2 := P_DivlineSide(los.t2x, los.t2y, @divl);
+    LDivl.x := LV1.x;
+    LDivl.y := LV1.y;
+    LDivl.dx := LV2.x - LV1.x;
+    LDivl.dy := LV2.y - LV1.y;
+    LS1 := P_DivlineSide(ALos.strace.x, ALos.strace.y, @LDivl);
+    LS2 := P_DivlineSide(ALos.t2x, ALos.t2y, @LDivl);
 
     // line isn't crossed?
-    if s1 = s2 then
+    if LS1 = LS2 then
       continue;
 
     // stop because it is not two sided anyway
     // might do this after updating validcount?
-    if line.flags and ML_TWOSIDED = 0 then
+    if LLine.flags and ML_TWOSIDED = 0 then
 {$ELSEIF DEFINED(HEXEN)}
   // try to early out the check
-    if ld.backsector = nil then
+    if not Assigned(LLd.backsector) then
 {$ELSE}
     // allready checked other side?
-    if line.validcount = TRendererMain.validcount then
+    if LLine.validcount = TRendererMain.validcount then
       continue;
 
-    line.validcount := TRendererMain.validcount;
+    LLine.validcount := TRendererMain.validcount;
 
     // JVAL: 3d Floors
     if TGameRoutines.G_PlayingEngineVersion >= VERSION122 then
-      if (line.bbox[BOX_LEFT] > los.bbox[BOX_RIGHT]) or
-         (line.bbox[BOX_RIGHT] < los.bbox[BOX_LEFT]) or
-         (line.bbox[BOX_BOTTOM] > los.bbox[BOX_TOP]) or
-         (line.bbox[BOX_TOP] < los.bbox[BOX_BOTTOM]) then
+      if (LLine.bbox[BOX_LEFT] > ALos.bbox[BOX_RIGHT]) or
+         (LLine.bbox[BOX_RIGHT] < ALos.bbox[BOX_LEFT]) or
+         (LLine.bbox[BOX_BOTTOM] > ALos.bbox[BOX_TOP]) or
+         (LLine.bbox[BOX_TOP] < ALos.bbox[BOX_BOTTOM]) then
         continue;
 
-    v1 := line.v1;
-    v2 := line.v2;
-    s1 := P_DivlineSide(v1.x, v1.y, @los.strace);
-    s2 := P_DivlineSide(v2.x, v2.y, @los.strace);
+    LV1 := LLine.v1;
+    LV2 := LLine.v2;
+    LS1 := P_DivlineSide(LV1.x, LV1.y, @ALos.strace);
+    LS2 := P_DivlineSide(LV2.x, LV2.y, @ALos.strace);
 
     // line isn't crossed?
-    if s1 = s2 then
+    if LS1 = LS2 then
       continue;
 
-    divl.x := v1.x;
-    divl.y := v1.y;
-    divl.dx := v2.x - v1.x;
-    divl.dy := v2.y - v1.y;
-    s1 := P_DivlineSide(los.strace.x, los.strace.y, @divl);
-    s2 := P_DivlineSide(los.t2x, los.t2y, @divl);
+    LDivl.x := LV1.x;
+    LDivl.y := LV1.y;
+    LDivl.dx := LV2.x - LV1.x;
+    LDivl.dy := LV2.y - LV1.y;
+    LS1 := P_DivlineSide(ALos.strace.x, ALos.strace.y, @LDivl);
+    LS2 := P_DivlineSide(ALos.t2x, ALos.t2y, @LDivl);
 
     // line isn't crossed?
-    if s1 = s2 then
+    if LS1 = LS2 then
       continue;
 
     // stop because it is not two sided anyway
     // might do this after updating validcount?
-    if line.flags and ML_TWOSIDED = 0 then
+    if LLine.flags and ML_TWOSIDED = 0 then
 {$ENDIF}
     begin
 {$IFDEF HEXEN}
@@ -704,86 +704,86 @@ begin
 
 {$IF DEFINED(HERETIC)}
     // crosses a two sided line
-    back := seg.backsector;
-    if back = nil then
+    LBack := LSeg.backsector;
+    if not Assigned(LBack) then
     begin
       result := false;
       exit;
     end;
 
     // JVAL: 3d Floors
-    if back.midsec >= 0 then
+    if LBack.midsec >= 0 then
     begin
-      mid := @TSetupBaseRoutines.sectors[back.midsec];
-      if los.sightzstart <= mid.ceilingheight then
-        if los.sightzstart >= mid.floorheight then
+      LMid := @TSetupBaseRoutines.sectors[LBack.midsec];
+      if ALos.sightzstart <= LMid.ceilingheight then
+        if ALos.sightzstart >= LMid.floorheight then
         begin
           result := false;
           exit;
         end;
     end;
 
-    front := seg.frontsector;
+    LFront := LSeg.frontsector;
 
     if TGameRoutines.G_PlayingEngineVersion >= VERSION115 then
     begin
-      vmidx := (v1.x + v2.x) div 2;
-      vmidy := (v1.y + v2.y) div 2;
-      front_floorheight := TSlopeRoutines.P_FloorHeight(front, vmidx, vmidy);
-      back_floorheight := TSlopeRoutines.P_FloorHeight(back, vmidx, vmidy);
-      front_ceilingheight := TSlopeRoutines.P_CeilingHeight(front, vmidx, vmidy);
-      back_ceilingheight := TSlopeRoutines.P_CeilingHeight(back, vmidx, vmidy);
+      LVmidx := (LV1.x + LV2.x) div 2;
+      LVmidy := (LV1.y + LV2.y) div 2;
+      LFront_floorheight := TSlopeRoutines.P_FloorHeight(LFront, LVmidx, LVmidy);
+      LBack_floorheight := TSlopeRoutines.P_FloorHeight(LBack, LVmidx, LVmidy);
+      LFront_ceilingheight := TSlopeRoutines.P_CeilingHeight(LFront, LVmidx, LVmidy);
+      LBack_ceilingheight := TSlopeRoutines.P_CeilingHeight(LBack, LVmidx, LVmidy);
     end
     else
     begin
-      front_floorheight := front.floorheight;
-      back_floorheight := back.floorheight;
-      front_ceilingheight := front.ceilingheight;
-      back_ceilingheight := back.ceilingheight;
+      LFront_floorheight := LFront.floorheight;
+      LBack_floorheight := LBack.floorheight;
+      LFront_ceilingheight := LFront.ceilingheight;
+      LBack_ceilingheight := LBack.ceilingheight;
     end;
 
     // no wall to block sight with?
-    if (front_floorheight = back_floorheight) and
-       (front_ceilingheight = back_ceilingheight) then
+    if (LFront_floorheight = LBack_floorheight) and
+       (LFront_ceilingheight = LBack_ceilingheight) then
       continue;
 
     // possible occluder
     // because of ceiling height differences
-    if front_ceilingheight < back_ceilingheight then
-      opentop := front_ceilingheight + TMapBaseRoutines.P_SectorJumpOverhead(front)
+    if LFront_ceilingheight < LBack_ceilingheight then
+      LOpentop := LFront_ceilingheight + TMapBaseRoutines.P_SectorJumpOverhead(LFront)
     else
-      opentop := back_ceilingheight + TMapBaseRoutines.P_SectorJumpOverhead(back);
+      LOpentop := LBack_ceilingheight + TMapBaseRoutines.P_SectorJumpOverhead(LBack);
 
     // because of ceiling height differences
-    if front_floorheight > back_floorheight then
-      openbottom := front_floorheight
+    if LFront_floorheight > LBack_floorheight then
+      LOpenbottom := LFront_floorheight
     else
-      openbottom := back_floorheight;
+      LOpenbottom := LBack_floorheight;
 
     // quick test for totally closed doors
-    if openbottom >= opentop then
+    if LOpenbottom >= LOpentop then
     begin
       result := false; // stop
       exit;
     end;
 
-    frac := P_InterceptVector2(@los.strace, @divl);
+    LFrac := P_InterceptVector2(@ALos.strace, @LDivl);
 
-    if front_floorheight <> back_floorheight then
+    if LFront_floorheight <> LBack_floorheight then
     begin
-      slope := TEngineFixedRoutines.FixedDiv(openbottom - los.sightzstart, frac);
-      if slope > los.bottomslope then
-        los.bottomslope := slope;
+      LSlope := TEngineFixedRoutines.FixedDiv(LOpenbottom - ALos.sightzstart, LFrac);
+      if LSlope > ALos.bottomslope then
+        ALos.bottomslope := LSlope;
     end;
 
-    if front_ceilingheight <> back_ceilingheight then
+    if LFront_ceilingheight <> LBack_ceilingheight then
     begin
-      slope := TEngineFixedRoutines.FixedDiv(opentop - los.sightzstart, frac);
-      if slope < los.topslope then
-        los.topslope := slope;
+      LSlope := TEngineFixedRoutines.FixedDiv(LOpentop - ALos.sightzstart, LFrac);
+      if LSlope < ALos.topslope then
+        ALos.topslope := LSlope;
     end;
 
-    if los.topslope <= los.bottomslope then
+    if ALos.topslope <= ALos.bottomslope then
     begin
       result := false; // stop
       exit;
@@ -791,91 +791,91 @@ begin
 {$ELSEIF DEFINED(HEXEN)}
     TMapUtilRoutines.P_GrowIntercepts;
     // store the line for later intersection testing
-    TMapUtilRoutines.intercepts[TMapUtilRoutines.intercept_p].d.line := ld;
+    TMapUtilRoutines.intercepts[TMapUtilRoutines.intercept_p].d.line := LLd;
     inc(TMapUtilRoutines.intercept_p);
-    inc(list);
+    inc(LList);
 {$ELSE}
     // crosses a two sided line
-    back := seg.backsector;
-    if back = nil then
+    LBack := LSeg.backsector;
+    if not Assigned(LBack) then
     begin
       result := false;
       exit;
     end;
 
     // JVAL: 3d Floors
-    if back.midsec >= 0 then
+    if LBack.midsec >= 0 then
     begin
-      mid := @TSetupBaseRoutines.sectors[back.midsec];
-      if los.sightzstart <= mid.ceilingheight then
-        if los.sightzstart >= mid.floorheight then
+      LMid := @TSetupBaseRoutines.sectors[LBack.midsec];
+      if ALos.sightzstart <= LMid.ceilingheight then
+        if ALos.sightzstart >= LMid.floorheight then
         begin
           result := false;
           exit;
         end;
     end;
 
-    front := seg.frontsector;
+    LFront := LSeg.frontsector;
 
     if TGameRoutines.G_PlayingEngineVersion >= VERSION122 then
     begin
-      vmidx := (v1.x + v2.x) div 2;
-      vmidy := (v1.y + v2.y) div 2;
-      front_floorheight := TSlopeRoutines.P_FloorHeight(front, vmidx, vmidy);
-      back_floorheight := TSlopeRoutines.P_FloorHeight(back, vmidx, vmidy);
-      front_ceilingheight := TSlopeRoutines.P_CeilingHeight(front, vmidx, vmidy);
-      back_ceilingheight := TSlopeRoutines.P_CeilingHeight(back, vmidx, vmidy);
+      LVmidx := (LV1.x + LV2.x) div 2;
+      LVmidy := (LV1.y + LV2.y) div 2;
+      LFront_floorheight := TSlopeRoutines.P_FloorHeight(LFront, LVmidx, LVmidy);
+      LBack_floorheight := TSlopeRoutines.P_FloorHeight(LBack, LVmidx, LVmidy);
+      LFront_ceilingheight := TSlopeRoutines.P_CeilingHeight(LFront, LVmidx, LVmidy);
+      LBack_ceilingheight := TSlopeRoutines.P_CeilingHeight(LBack, LVmidx, LVmidy);
     end
     else
     begin
-      front_floorheight := front.floorheight;
-      back_floorheight := back.floorheight;
-      front_ceilingheight := front.ceilingheight;
-      back_ceilingheight := back.ceilingheight;
+      LFront_floorheight := LFront.floorheight;
+      LBack_floorheight := LBack.floorheight;
+      LFront_ceilingheight := LFront.ceilingheight;
+      LBack_ceilingheight := LBack.ceilingheight;
     end;
 
     // no wall to block sight with?
-    if (front_floorheight = back_floorheight) and
-       (front_ceilingheight = back_ceilingheight) then
+    if (LFront_floorheight = LBack_floorheight) and
+       (LFront_ceilingheight = LBack_ceilingheight) then
       continue;
 
     // possible occluder
     // because of ceiling height differences
-    if front_ceilingheight < back_ceilingheight then
-      opentop := front_ceilingheight + TMapBaseRoutines.P_SectorJumpOverhead(front)
+    if LFront_ceilingheight < LBack_ceilingheight then
+      LOpentop := LFront_ceilingheight + TMapBaseRoutines.P_SectorJumpOverhead(LFront)
     else
-      opentop := back_ceilingheight + TMapBaseRoutines.P_SectorJumpOverhead(back);
+      LOpentop := LBack_ceilingheight + TMapBaseRoutines.P_SectorJumpOverhead(LBack);
 
     // because of ceiling height differences
-    if front_floorheight > back_floorheight then
-      openbottom := front_floorheight
+    if LFront_floorheight > LBack_floorheight then
+      LOpenbottom := LFront_floorheight
     else
-      openbottom := back_floorheight;
+      LOpenbottom := LBack_floorheight;
 
     // quick test for totally closed doors
-    if openbottom >= opentop then
+    if LOpenbottom >= LOpentop then
     begin
       result := false; // stop
       exit;
     end;
 
-    frac := P_InterceptVector2(@los.strace, @divl);
+    LFrac := P_InterceptVector2(@ALos.strace, @LDivl);
 
-    if front_floorheight <> back_floorheight then
+    if LFront_floorheight <> LBack_floorheight then
     begin
-      slope := TEngineFixedRoutines.FixedDiv(openbottom - los.sightzstart, frac);
-      if slope > los.bottomslope then
-        los.bottomslope := slope;
+      LSlope := TEngineFixedRoutines.FixedDiv(LOpenbottom - ALos.sightzstart, LFrac);
+      if LSlope > ALos.bottomslope then
+        ALos.bottomslope := LSlope;
     end;
 
-    if front_ceilingheight <> back_ceilingheight then
+    if LFront_ceilingheight <> LBack_ceilingheight then
     begin
-      slope := TEngineFixedRoutines.FixedDiv(opentop - los.sightzstart, frac);
-      if slope < los.topslope then
-        los.topslope := slope;
+      LSlope := TEngineFixedRoutines.FixedDiv(LOpentop - ALos.sightzstart, LFrac);
+      if LSlope < ALos.topslope then
+        ALos.topslope := LSlope;
     end;
 
-    if los.topslope <= los.bottomslope then
+    if ALos.topslope <= ALos.bottomslope then
     begin
       result := false; // stop
       exit;
@@ -910,39 +910,39 @@ end;
 {$IFDEF HEXEN}
 class function TSightLocalRoutines.P_SightTraverseIntercepts: boolean;
 {$ELSE}
-class function TSightLocalRoutines.P_CrossBSPNode(bspnum: integer; const los: Plos_t): boolean;
+class function TSightLocalRoutines.P_CrossBSPNode(ABspnum: integer; const ALos: Plos_t): boolean;
 {$ENDIF}
 var
 {$IFDEF HEXEN}
-  i: integer;
-  count: integer;
-  dist: fixed_t;
-  scan, _in: Pintercept_t;
-  dl: divline_t;
+  LI: integer;
+  LCount: integer;
+  LDist: fixed_t;
+  LScan, L_in: Pintercept_t;
+  LDl: divline_t;
 {$ELSE}
-  bsp: Pnode_t;
-  side: integer;
+  LBsp: Pnode_t;
+  LSide: integer;
 {$ENDIF}
 begin
 {$IFDEF HEXEN}
-  count := TMapUtilRoutines.intercept_p;
+  LCount := TMapUtilRoutines.intercept_p;
 //
 // calculate intercept distance
 //
-  for i := 0 to count - 1 do
+  for LI := 0 to LCount - 1 do
 {$ELSE}
-  if bspnum and NF_SUBSECTOR_V5 <> 0 then
+  if ABspnum and NF_SUBSECTOR_V5 <> 0 then
 {$ENDIF}
   begin
 {$IFDEF HEXEN}
-    scan := @TMapUtilRoutines.intercepts[i];
-    TMapUtilRoutines.P_MakeDivline(scan.d.line, @dl);
-    scan.frac := TMapUtilRoutines.P_InterceptVector (@TMapUtilRoutines.trace, @dl);
+    LScan := @TMapUtilRoutines.intercepts[LI];
+    TMapUtilRoutines.P_MakeDivline(LScan.d.line, @LDl);
+    LScan.frac := TMapUtilRoutines.P_InterceptVector (@TMapUtilRoutines.trace, @LDl);
 {$ELSE}
-    if bspnum = -1 then
-      result := P_CrossSubsector(0, los)
+    if ABspnum = -1 then
+      result := P_CrossSubsector(0, ALos)
     else
-      result := P_CrossSubsector(bspnum and not NF_SUBSECTOR_V5, los);
+      result := P_CrossSubsector(ABspnum and not NF_SUBSECTOR_V5, ALos);
     exit;
 {$ENDIF}
   end;
@@ -951,39 +951,39 @@ begin
 //
 // go through in order
 //
-  _in := nil; // shut up compiler warning
+  L_in := nil; // shut up compiler warning
 {$ELSE}
-  bsp := @TSetupBaseRoutines.nodes[bspnum];
+  LBsp := @TSetupBaseRoutines.nodes[ABspnum];
 {$ENDIF}
 
 {$IFDEF HEXEN}
-  while count > 0 do
+  while LCount > 0 do
   begin
-    dist := MAXINT;
-    for i := 0 to TMapUtilRoutines.intercept_p - 1 do
+    LDist := MAXINT;
+    for LI := 0 to TMapUtilRoutines.intercept_p - 1 do
     begin
-      scan := @TMapUtilRoutines.intercepts[i];
-      if scan.frac < dist then
+      LScan := @TMapUtilRoutines.intercepts[LI];
+      if LScan.frac < LDist then
       begin
-        dist := scan.frac;
-        _in := scan;
+        LDist := LScan.frac;
+        L_in := LScan;
       end;
     end;
 {$ELSE}
   // decide which side the start point is on
-  side := P_DivlineSide(los.strace.x, los.strace.y, Pdivline_t(bsp));
-  if side = 2 then
-    side := 0; // an "on" should cross both sides
+  LSide := P_DivlineSide(ALos.strace.x, ALos.strace.y, Pdivline_t(LBsp));
+  if LSide = 2 then
+    LSide := 0; // an "on" should cross both sides
 {$ENDIF}
 
 {$IFDEF HEXEN}
-    if not PTR_SightTraverse(_in) then
+    if not PTR_SightTraverse(L_in) then
     begin
       result := false;  // don't bother going farther
       exit;
     end;
-    _in.frac := MAXINT;
-    dec(count);
+    L_in.frac := MAXINT;
+    dec(LCount);
   end;
 
   result := true; // everything was traversed
@@ -1001,44 +1001,44 @@ end;
 //==================
 //
 //==============================================================================
-class function TSightLocalRoutines.P_SightPathTraverse32(x1, y1, x2, y2: fixed_t): boolean;
+class function TSightLocalRoutines.P_SightPathTraverse32(AX1, AY1, AX2, AY2: fixed_t): boolean;
 var
-  xt1, yt1, xt2, yt2: fixed_t;
-  xstep, ystep: fixed_t;
-  partial: fixed_t;
-  xintercept, yintercept: fixed_t;
-  mapx, mapy, mapxstep, mapystep: integer;
-  count: integer;
+  LXt1, LYt1, LXt2, LYt2: fixed_t;
+  LXstep, LYstep: fixed_t;
+  LPartial: fixed_t;
+  LXintercept, LYintercept: fixed_t;
+  LMapx, LMapy, LMapxstep, LMapystep: integer;
+  LCount: integer;
 begin
   inc(TRendererMain.validcount);
   TMapUtilRoutines.intercept_p := 0;
 
-  if (x1 - TSetupBaseRoutines.bmaporgx) and (MAPBLOCKSIZE - 1) = 0 then
-    x1 := x1 + FRACUNIT;  // don't side exactly on a line
-  if (y1 - TSetupBaseRoutines.bmaporgy) and (MAPBLOCKSIZE - 1) = 0 then
-    y1 := y1 + FRACUNIT;  // don't side exactly on a line
-  TMapUtilRoutines.trace.x := x1;
-  TMapUtilRoutines.trace.y := y1;
-  TMapUtilRoutines.trace.dx := x2 - x1;
-  TMapUtilRoutines.trace.dy := y2 - y1;
+  if (AX1 - TSetupBaseRoutines.bmaporgx) and (MAPBLOCKSIZE - 1) = 0 then
+    AX1 := AX1 + FRACUNIT;  // don't side exactly on a line
+  if (AY1 - TSetupBaseRoutines.bmaporgy) and (MAPBLOCKSIZE - 1) = 0 then
+    AY1 := AY1 + FRACUNIT;  // don't side exactly on a line
+  TMapUtilRoutines.trace.x := AX1;
+  TMapUtilRoutines.trace.y := AY1;
+  TMapUtilRoutines.trace.dx := AX2 - AX1;
+  TMapUtilRoutines.trace.dy := AY2 - AY1;
 
-  x1 := x1 - TSetupBaseRoutines.bmaporgx;
-  y1 := y1 - TSetupBaseRoutines.bmaporgy;
-  xt1 := TEngineMapBlockRoutines.MapBlockInt(x1);
-  yt1 := TEngineMapBlockRoutines.MapBlockInt(y1);
+  AX1 := AX1 - TSetupBaseRoutines.bmaporgx;
+  AY1 := AY1 - TSetupBaseRoutines.bmaporgy;
+  LXt1 := TEngineMapBlockRoutines.MapBlockInt(AX1);
+  LYt1 := TEngineMapBlockRoutines.MapBlockInt(AY1);
 
-  x2 := x2 - TSetupBaseRoutines.bmaporgx;
-  y2 := y2 - TSetupBaseRoutines.bmaporgy;
-  xt2 := TEngineMapBlockRoutines.MapBlockInt(x2);
-  yt2 := TEngineMapBlockRoutines.MapBlockInt(y2);
+  AX2 := AX2 - TSetupBaseRoutines.bmaporgx;
+  AY2 := AY2 - TSetupBaseRoutines.bmaporgy;
+  LXt2 := TEngineMapBlockRoutines.MapBlockInt(AX2);
+  LYt2 := TEngineMapBlockRoutines.MapBlockInt(AY2);
 
 // points should never be out of bounds, but check once instead of
 // each block
-  if (xt1 < 0) or (yt1 < 0) or (xt1 >= TSetupBaseRoutines.bmapwidth) or (yt1 >= TSetupBaseRoutines.bmapheight) or
-     (xt2 < 0) or (yt2 < 0) or (xt2 >= TSetupBaseRoutines.bmapwidth) or (yt2 >= TSetupBaseRoutines.bmapheight) then
+  if (LXt1 < 0) or (LYt1 < 0) or (LXt1 >= TSetupBaseRoutines.bmapwidth) or (LYt1 >= TSetupBaseRoutines.bmapheight) or
+     (LXt2 < 0) or (LYt2 < 0) or (LXt2 >= TSetupBaseRoutines.bmapwidth) or (LYt2 >= TSetupBaseRoutines.bmapheight) then
 {$ELSE}
   // cross the starting side
-  if not P_CrossBSPNode(bsp.children[side], los) then
+  if not P_CrossBSPNode(LBsp.children[LSide], ALos) then
 {$ENDIF}
   begin
     result := false;
@@ -1046,77 +1046,77 @@ begin
   end;
 
 {$IFDEF HEXEN}
-  if xt2 > xt1 then
+  if LXt2 > LXt1 then
 {$ELSE}
   // the partition plane is crossed here
-  if side = P_DivlineSide(los.t2x, los.t2y, Pdivline_t(bsp)) then
+  if LSide = P_DivlineSide(ALos.t2x, ALos.t2y, Pdivline_t(LBsp)) then
 {$ENDIF}
   begin
 {$IFDEF HEXEN}
-    mapxstep := 1;
-    partial := FRACUNIT - TEngineMapBlockRoutines.MapToFrac(x1) and (FRACUNIT - 1);
-    ystep := TEngineFixedRoutines.FixedDiv(y2 - y1, abs(x2 - x1));
+    LMapxstep := 1;
+    LPartial := FRACUNIT - TEngineMapBlockRoutines.MapToFrac(AX1) and (FRACUNIT - 1);
+    LYstep := TEngineFixedRoutines.FixedDiv(AY2 - AY1, abs(AX2 - AX1));
   end
-  else if xt2 < xt1 then
+  else if LXt2 < LXt1 then
   begin
-    mapxstep := -1;
-    partial := TEngineMapBlockRoutines.MapToFrac(x1) and (FRACUNIT - 1);
-    ystep := TEngineFixedRoutines.FixedDiv(y2 - y1, abs(x2 - x1));
+    LMapxstep := -1;
+    LPartial := TEngineMapBlockRoutines.MapToFrac(AX1) and (FRACUNIT - 1);
+    LYstep := TEngineFixedRoutines.FixedDiv(AY2 - AY1, abs(AX2 - AX1));
   end
   else
   begin
-    mapxstep := 0;
-    partial := FRACUNIT;
-    ystep := 256 * FRACUNIT;
+    LMapxstep := 0;
+    LPartial := FRACUNIT;
+    LYstep := 256 * FRACUNIT;
   end;
-  yintercept := TEngineMapBlockRoutines.MapToFrac(y1) + TEngineFixedRoutines.FixedMul(partial, ystep);
+  LYintercept := TEngineMapBlockRoutines.MapToFrac(AY1) + TEngineFixedRoutines.FixedMul(LPartial, LYstep);
 
-  if yt2 > yt1 then
+  if LYt2 > LYt1 then
   begin
-    mapystep := 1;
-    partial := FRACUNIT - TEngineMapBlockRoutines.MapToFrac(y1) and (FRACUNIT - 1);
-    xstep := TEngineFixedRoutines.FixedDiv(x2 - x1, abs(y2 - y1));
+    LMapystep := 1;
+    LPartial := FRACUNIT - TEngineMapBlockRoutines.MapToFrac(AY1) and (FRACUNIT - 1);
+    LXstep := TEngineFixedRoutines.FixedDiv(AX2 - AX1, abs(AY2 - AY1));
   end
-  else if yt2 < yt1 then
+  else if LYt2 < LYt1 then
   begin
-    mapystep := -1;
-    partial := TEngineMapBlockRoutines.MapToFrac(y1) and (FRACUNIT - 1);
-    xstep := TEngineFixedRoutines.FixedDiv(x2 - x1, abs(y2 - y1));
+    LMapystep := -1;
+    LPartial := TEngineMapBlockRoutines.MapToFrac(AY1) and (FRACUNIT - 1);
+    LXstep := TEngineFixedRoutines.FixedDiv(AX2 - AX1, abs(AY2 - AY1));
   end
   else
   begin
-    mapystep := 0;
-    partial := FRACUNIT;
-    xstep := 256 * FRACUNIT;
+    LMapystep := 0;
+    LPartial := FRACUNIT;
+    LXstep := 256 * FRACUNIT;
   end;
-  xintercept := TEngineMapBlockRoutines.MapToFrac(x1) + TEngineFixedRoutines.FixedMul(partial, xstep);
+  LXintercept := TEngineMapBlockRoutines.MapToFrac(AX1) + TEngineFixedRoutines.FixedMul(LPartial, LXstep);
 
 //
 // step through map blocks
 // Count is present to prevent a round off error from skipping the break
-  mapx := xt1;
-  mapy := yt1;
+  LMapx := LXt1;
+  LMapy := LYt1;
 
-  for count := 0 to 63 do
+  for LCount := 0 to 63 do
   begin
-    if not P_SightBlockLinesIterator(mapx, mapy) then
+    if not P_SightBlockLinesIterator(LMapx, LMapy) then
     begin
       result := false;   // early out
       exit;
     end;
 
-    if (mapx = xt2) and (mapy = yt2) then
+    if (LMapx = LXt2) and (LMapy = LYt2) then
       break;
 
-    if TEngineFixedRoutines.FixedInt(yintercept) = mapy then
+    if TEngineFixedRoutines.FixedInt(LYintercept) = LMapy then
     begin
-      yintercept := yintercept + ystep;
-      mapx := mapx + mapxstep;
+      LYintercept := LYintercept + LYstep;
+      LMapx := LMapx + LMapxstep;
     end
-    else if TEngineFixedRoutines.FixedInt(xintercept) = mapx then
+    else if TEngineFixedRoutines.FixedInt(LXintercept) = LMapx then
     begin
-      xintercept := xintercept + xstep;
-      mapy := mapy + mapystep;
+      LXintercept := LXintercept + LXstep;
+      LMapy := LMapy + LMapystep;
     end;
 
 {$ELSE}
@@ -1133,7 +1133,7 @@ begin
   result := P_SightTraverseIntercepts;
 {$ELSE}
   // cross the ending side
-  result := P_CrossBSPNode(bsp.children[side xor 1], los);
+  result := P_CrossBSPNode(LBsp.children[LSide xor 1], ALos);
 {$ENDIF}
 end;
 
@@ -1145,112 +1145,112 @@ end;
 //  if strace crosses the given subsector successfully.
 //
 //==============================================================================
-class function TSightLocalRoutines.P_CrossVanillaSubsector(num: integer; const los: Plos_t): boolean;
+class function TSightLocalRoutines.P_CrossVanillaSubsector(ANum: integer; const ALos: Plos_t): boolean;
 var
-  seg: Pvanillaseg_t;
-  line: Pline_t;
-  s1: integer;
-  s2: integer;
-  i: integer;
-  sub: Pvanillasubsector_t;
-  front: Psector_t;
-  back: Psector_t;
-  opentop: fixed_t;
-  openbottom: fixed_t;
-  divl: divline_t;
-  v1: Pvertex_t;
-  v2: Pvertex_t;
-  frac: fixed_t;
-  slope: fixed_t;
+  LSeg: Pvanillaseg_t;
+  LLine: Pline_t;
+  LS1: integer;
+  LS2: integer;
+  LI: integer;
+  LSub: Pvanillasubsector_t;
+  LFront: Psector_t;
+  LBack: Psector_t;
+  LOpentop: fixed_t;
+  LOpenbottom: fixed_t;
+  LDivl: divline_t;
+  LV1: Pvertex_t;
+  LV2: Pvertex_t;
+  LFrac: fixed_t;
+  LSlope: fixed_t;
 begin
-  sub := @TSetupBaseRoutines.vanillasubsectors[num];
+  LSub := @TSetupBaseRoutines.vanillasubsectors[ANum];
 
   // check lines
-  for i := sub.firstline to sub.firstline + sub.numlines - 1 do
+  for LI := LSub.firstline to LSub.firstline + LSub.numlines - 1 do
   begin
-    seg := @TSetupBaseRoutines.vanillasegs[i];
-    line := seg.linedef;
+    LSeg := @TSetupBaseRoutines.vanillasegs[LI];
+    LLine := LSeg.linedef;
 
     // allready checked other side?
-    if line.validcount = TRendererMain.validcount then
+    if LLine.validcount = TRendererMain.validcount then
       continue;
 
-    line.validcount := TRendererMain.validcount;
+    LLine.validcount := TRendererMain.validcount;
 
-    v1 := line.v1;
-    v2 := line.v2;
-    s1 := P_DivlineSide(v1.x, v1.y, @los.strace);
-    s2 := P_DivlineSide(v2.x, v2.y, @los.strace);
+    LV1 := LLine.v1;
+    LV2 := LLine.v2;
+    LS1 := P_DivlineSide(LV1.x, LV1.y, @ALos.strace);
+    LS2 := P_DivlineSide(LV2.x, LV2.y, @ALos.strace);
 
     // line isn't crossed?
-    if s1 = s2 then
+    if LS1 = LS2 then
       continue;
 
-    divl.x := v1.x;
-    divl.y := v1.y;
-    divl.dx := v2.x - v1.x;
-    divl.dy := v2.y - v1.y;
-    s1 := P_DivlineSide(los.strace.x, los.strace.y, @divl);
-    s2 := P_DivlineSide(los.t2x, los.t2y, @divl);
+    LDivl.x := LV1.x;
+    LDivl.y := LV1.y;
+    LDivl.dx := LV2.x - LV1.x;
+    LDivl.dy := LV2.y - LV1.y;
+    LS1 := P_DivlineSide(ALos.strace.x, ALos.strace.y, @LDivl);
+    LS2 := P_DivlineSide(ALos.t2x, ALos.t2y, @LDivl);
 
     // line isn't crossed?
-    if s1 = s2 then
+    if LS1 = LS2 then
       continue;
 
     // stop because it is not two sided anyway
     // might do this after updating validcount?
-    if line.flags and ML_TWOSIDED = 0 then
+    if LLine.flags and ML_TWOSIDED = 0 then
     begin
       Result := False;
       exit;
     end;
 
     // crosses a two sided line
-    front := seg.frontsector;
-    back := seg.backsector;
+    LFront := LSeg.frontsector;
+    LBack := LSeg.backsector;
 
     // no wall to block sight with?
-    if (front.floorheight = back.floorheight) and
-      (front.ceilingheight = back.ceilingheight) then
+    if (LFront.floorheight = LBack.floorheight) and
+      (LFront.ceilingheight = LBack.ceilingheight) then
       continue;
 
     // possible occluder
     // because of ceiling height differences
-    if front.ceilingheight < back.ceilingheight then
-      opentop := front.ceilingheight
+    if LFront.ceilingheight < LBack.ceilingheight then
+      LOpentop := LFront.ceilingheight
     else
-      opentop := back.ceilingheight;
+      LOpentop := LBack.ceilingheight;
 
     // because of ceiling height differences
-    if front.floorheight > back.floorheight then
-      openbottom := front.floorheight
+    if LFront.floorheight > LBack.floorheight then
+      LOpenbottom := LFront.floorheight
     else
-      openbottom := back.floorheight;
+      LOpenbottom := LBack.floorheight;
 
     // quick test for totally closed doors
-    if openbottom >= opentop then
+    if LOpenbottom >= LOpentop then
     begin
       Result := False; // stop
       exit;
     end;
 
-    frac := P_InterceptVector2(@los.strace, @divl);
+    LFrac := P_InterceptVector2(@ALos.strace, @LDivl);
 
-    if front.floorheight <> back.floorheight then
+    if LFront.floorheight <> LBack.floorheight then
     begin
-      slope := TEngineFixedRoutines.FixedDiv(openbottom - los.sightzstart, frac);
-      if slope > los.bottomslope then
-        los.bottomslope := slope;
+      LSlope := TEngineFixedRoutines.FixedDiv(LOpenbottom - ALos.sightzstart, LFrac);
+      if LSlope > ALos.bottomslope then
+        ALos.bottomslope := LSlope;
     end;
 
-    if front.ceilingheight <> back.ceilingheight then
+    if LFront.ceilingheight <> LBack.ceilingheight then
     begin
-      slope := TEngineFixedRoutines.FixedDiv(opentop - los.sightzstart, frac);
-      if slope < los.topslope then
-        los.topslope := slope;
+      LSlope := TEngineFixedRoutines.FixedDiv(LOpentop - ALos.sightzstart, LFrac);
+      if LSlope < ALos.topslope then
+        ALos.topslope := LSlope;
     end;
 
-    if los.topslope <= los.bottomslope then
+    if ALos.topslope <= ALos.bottomslope then
     begin
       Result := False; // stop
       exit;
@@ -1268,36 +1268,36 @@ end;
 //  if strace crosses the given node successfully.
 //
 //==============================================================================
-class function TSightLocalRoutines.P_CrossVanillaBSPNode(bspnum: integer; const los: Plos_t): boolean;
+class function TSightLocalRoutines.P_CrossVanillaBSPNode(ABspnum: integer; const ALos: Plos_t): boolean;
 var
-  bsp: Pvanillanode_t;
-  side: integer;
+  LBsp: Pvanillanode_t;
+  LSide: integer;
 begin
-  if bspnum and NF_SUBSECTOR <> 0 then
+  if ABspnum and NF_SUBSECTOR <> 0 then
   begin
-    if bspnum = -1 then
-      Result := P_CrossVanillaSubsector(0, los)
+    if ABspnum = -1 then
+      Result := P_CrossVanillaSubsector(0, ALos)
     else
-      Result := P_CrossVanillaSubsector(bspnum and not NF_SUBSECTOR, los);
+      Result := P_CrossVanillaSubsector(ABspnum and not NF_SUBSECTOR, ALos);
     exit;
   end;
 
-  bsp := @TSetupBaseRoutines.vanillanodes[bspnum];
+  LBsp := @TSetupBaseRoutines.vanillanodes[ABspnum];
 
   // decide which side the start point is on
-  side := P_DivlineSide(los.strace.x, los.strace.y, Pdivline_t(bsp));
-  if side = 2 then
-    side := 0; // an "on" should cross both sides
+  LSide := P_DivlineSide(ALos.strace.x, ALos.strace.y, Pdivline_t(LBsp));
+  if LSide = 2 then
+    LSide := 0; // an "on" should cross both sides
 
   // cross the starting side
-  if not P_CrossVanillaBSPNode(bsp.children[side], los) then
+  if not P_CrossVanillaBSPNode(LBsp.children[LSide], ALos) then
   begin
     Result := False;
     exit;
   end;
 
   // the partition plane is crossed here
-  if side = P_DivlineSide(los.t2x, los.t2y, Pdivline_t(bsp)) then
+  if LSide = P_DivlineSide(ALos.t2x, ALos.t2y, Pdivline_t(LBsp)) then
   begin
     // the line doesn't touch the other side
     Result := True;
@@ -1305,7 +1305,7 @@ begin
   end;
 
   // cross the ending side
-  Result := P_CrossVanillaBSPNode(bsp.children[side xor 1], los);
+  Result := P_CrossVanillaBSPNode(LBsp.children[LSide xor 1], ALos);
 end;
 
 //==============================================================================
@@ -1314,129 +1314,129 @@ end;
 // P_SightPathTraverse64
 //
 //==============================================================================
-class function TSightLocalRoutines.P_SightPathTraverse64(x1, y1, x2, y2: fixed_t): boolean;
+class function TSightLocalRoutines.P_SightPathTraverse64(AX1, AY1, AX2, AY2: fixed_t): boolean;
 var
-  _x1, _x2, _y1, _y2: int64;
-  xt1, yt1, xt2, yt2: fixed_t;
-  xstep, ystep: fixed_t;
-  partial: fixed_t;
-  xintercept, yintercept: fixed_t;
-  mapx, mapy, mapxstep, mapystep: integer;
-  count: integer;
+  L_x1, L_x2, L_y1, L_y2: int64;
+  LXt1, LYt1, LXt2, LYt2: fixed_t;
+  LXstep, LYstep: fixed_t;
+  LPartial: fixed_t;
+  LXintercept, LYintercept: fixed_t;
+  LMapx, LMapy, LMapxstep, LMapystep: integer;
+  LCount: integer;
 begin
   inc(TRendererMain.validcount);
   TMapUtilRoutines.intercept_p := 0;
 
-  if (x1 - TSetupBaseRoutines.bmaporgx) and (MAPBLOCKSIZE - 1) = 0 then
-    x1 := x1 + FRACUNIT;  // don't side exactly on a line
-  if (y1 - TSetupBaseRoutines.bmaporgy) and (MAPBLOCKSIZE - 1) = 0 then
-    y1 := y1 + FRACUNIT;  // don't side exactly on a line
-  TMapUtilRoutines.trace.x := x1;
-  TMapUtilRoutines.trace.y := y1;
-  TMapUtilRoutines.trace.dx := x2 - x1;
-  TMapUtilRoutines.trace.dy := y2 - y1;
+  if (AX1 - TSetupBaseRoutines.bmaporgx) and (MAPBLOCKSIZE - 1) = 0 then
+    AX1 := AX1 + FRACUNIT;  // don't side exactly on a line
+  if (AY1 - TSetupBaseRoutines.bmaporgy) and (MAPBLOCKSIZE - 1) = 0 then
+    AY1 := AY1 + FRACUNIT;  // don't side exactly on a line
+  TMapUtilRoutines.trace.x := AX1;
+  TMapUtilRoutines.trace.y := AY1;
+  TMapUtilRoutines.trace.dx := AX2 - AX1;
+  TMapUtilRoutines.trace.dy := AY2 - AY1;
 
-  _x1 := x1 - TSetupBaseRoutines.bmaporgx;
-  _y1 := y1 - TSetupBaseRoutines.bmaporgy;
-  if (_x1 < MININT) or (_x1 > MAXINT) or (_y1 < MININT) or (_y1 > MAXINT) then
+  L_x1 := AX1 - TSetupBaseRoutines.bmaporgx;
+  L_y1 := AY1 - TSetupBaseRoutines.bmaporgy;
+  if (L_x1 < MININT) or (L_x1 > MAXINT) or (L_y1 < MININT) or (L_y1 > MAXINT) then
   begin
     result := false;
     exit;
   end;
 
-  x1 := _x1;
-  y1 := _y1;
-  xt1 := TEngineMapBlockRoutines.MapBlockIntX(x1);
-  yt1 := TEngineMapBlockRoutines.MapBlockIntY(y1);
+  AX1 := L_x1;
+  AY1 := L_y1;
+  LXt1 := TEngineMapBlockRoutines.MapBlockIntX(AX1);
+  LYt1 := TEngineMapBlockRoutines.MapBlockIntY(AY1);
 
-  _x2 := x2 - TSetupBaseRoutines.bmaporgx;
-  _y2 := y2 - TSetupBaseRoutines.bmaporgy;
-  if (_x2 < MININT) or (_x2 > MAXINT) or (_y2 < MININT) or (_y2 > MAXINT) then
+  L_x2 := AX2 - TSetupBaseRoutines.bmaporgx;
+  L_y2 := AY2 - TSetupBaseRoutines.bmaporgy;
+  if (L_x2 < MININT) or (L_x2 > MAXINT) or (L_y2 < MININT) or (L_y2 > MAXINT) then
   begin
     result := false;
     exit;
   end;
 
-  x1 := _x1;
-  x2 := _x2;
-  xt2 := TEngineMapBlockRoutines.MapBlockIntX(x2);
-  yt2 := TEngineMapBlockRoutines.MapBlockIntY(y2);
+  AX1 := L_x1;
+  AX2 := L_x2;
+  LXt2 := TEngineMapBlockRoutines.MapBlockIntX(AX2);
+  LYt2 := TEngineMapBlockRoutines.MapBlockIntY(AY2);
 
 // points should never be out of bounds, but check once instead of
 // each block
-  if (xt1 < 0) or (yt1 < 0) or (xt1 >= TSetupBaseRoutines.bmapwidth) or (yt1 >= TSetupBaseRoutines.bmapheight) or
-     (xt2 < 0) or (yt2 < 0) or (xt2 >= TSetupBaseRoutines.bmapwidth) or (yt2 >= TSetupBaseRoutines.bmapheight) then
+  if (LXt1 < 0) or (LYt1 < 0) or (LXt1 >= TSetupBaseRoutines.bmapwidth) or (LYt1 >= TSetupBaseRoutines.bmapheight) or
+     (LXt2 < 0) or (LYt2 < 0) or (LXt2 >= TSetupBaseRoutines.bmapwidth) or (LYt2 >= TSetupBaseRoutines.bmapheight) then
   begin
     result := false;
     exit;
   end;
 
-  if xt2 > xt1 then
+  if LXt2 > LXt1 then
   begin
-    mapxstep := 1;
-    partial := FRACUNIT - TEngineMapBlockRoutines.MapToFrac(x1) and (FRACUNIT - 1);
-    ystep := TEngineFixedRoutines.FixedDiv(y2 - y1, abs(x2 - x1));
+    LMapxstep := 1;
+    LPartial := FRACUNIT - TEngineMapBlockRoutines.MapToFrac(AX1) and (FRACUNIT - 1);
+    LYstep := TEngineFixedRoutines.FixedDiv(AY2 - AY1, abs(AX2 - AX1));
   end
-  else if xt2 < xt1 then
+  else if LXt2 < LXt1 then
   begin
-    mapxstep := -1;
-    partial := TEngineMapBlockRoutines.MapToFrac(x1) and (FRACUNIT - 1);
-    ystep := TEngineFixedRoutines.FixedDiv(y2 - y1, abs(x2 - x1));
+    LMapxstep := -1;
+    LPartial := TEngineMapBlockRoutines.MapToFrac(AX1) and (FRACUNIT - 1);
+    LYstep := TEngineFixedRoutines.FixedDiv(AY2 - AY1, abs(AX2 - AX1));
   end
   else
   begin
-    mapxstep := 0;
-    partial := FRACUNIT;
-    ystep := 256 * FRACUNIT;
+    LMapxstep := 0;
+    LPartial := FRACUNIT;
+    LYstep := 256 * FRACUNIT;
   end;
-  yintercept := TEngineMapBlockRoutines.MapToFrac(y1) + TEngineFixedRoutines.FixedMul(partial, ystep);
+  LYintercept := TEngineMapBlockRoutines.MapToFrac(AY1) + TEngineFixedRoutines.FixedMul(LPartial, LYstep);
 
-  if yt2 > yt1 then
+  if LYt2 > LYt1 then
   begin
-    mapystep := 1;
-    partial := FRACUNIT - TEngineMapBlockRoutines.MapToFrac(y1) and (FRACUNIT - 1);
-    xstep := TEngineFixedRoutines.FixedDiv(x2 - x1, abs(y2 - y1));
+    LMapystep := 1;
+    LPartial := FRACUNIT - TEngineMapBlockRoutines.MapToFrac(AY1) and (FRACUNIT - 1);
+    LXstep := TEngineFixedRoutines.FixedDiv(AX2 - AX1, abs(AY2 - AY1));
   end
-  else if yt2 < yt1 then
+  else if LYt2 < LYt1 then
   begin
-    mapystep := -1;
-    partial := TEngineMapBlockRoutines.MapToFrac(y1) and (FRACUNIT - 1);
-    xstep := TEngineFixedRoutines.FixedDiv(x2 - x1, abs(y2 - y1));
+    LMapystep := -1;
+    LPartial := TEngineMapBlockRoutines.MapToFrac(AY1) and (FRACUNIT - 1);
+    LXstep := TEngineFixedRoutines.FixedDiv(AX2 - AX1, abs(AY2 - AY1));
   end
   else
   begin
-    mapystep := 0;
-    partial := FRACUNIT;
-    xstep := 256 * FRACUNIT;
+    LMapystep := 0;
+    LPartial := FRACUNIT;
+    LXstep := 256 * FRACUNIT;
   end;
-  xintercept := TEngineMapBlockRoutines.MapToFrac(x1) + TEngineFixedRoutines.FixedMul(partial, xstep);
+  LXintercept := TEngineMapBlockRoutines.MapToFrac(AX1) + TEngineFixedRoutines.FixedMul(LPartial, LXstep);
 
 //
 // step through map blocks
 // Count is present to prevent a round off error from skipping the break
-  mapx := xt1;
-  mapy := yt1;
+  LMapx := LXt1;
+  LMapy := LYt1;
 
-  for count := 0 to 63 do
+  for LCount := 0 to 63 do
   begin
-    if not P_SightBlockLinesIterator(mapx, mapy) then
+    if not P_SightBlockLinesIterator(LMapx, LMapy) then
     begin
       result := false;   // early out
       exit;
     end;
 
-    if (mapx = xt2) and (mapy = yt2) then
+    if (LMapx = LXt2) and (LMapy = LYt2) then
       break;
 
-    if TEngineFixedRoutines.FixedInt(yintercept) = mapy then
+    if TEngineFixedRoutines.FixedInt(LYintercept) = LMapy then
     begin
-      yintercept := yintercept + ystep;
-      mapx := mapx + mapxstep;
+      LYintercept := LYintercept + LYstep;
+      LMapx := LMapx + LMapxstep;
     end
-    else if TEngineFixedRoutines.FixedInt(xintercept) = mapx then
+    else if TEngineFixedRoutines.FixedInt(LXintercept) = LMapx then
     begin
-      xintercept := xintercept + xstep;
-      mapy := mapy + mapystep;
+      LXintercept := LXintercept + LXstep;
+      LMapy := LMapy + LMapystep;
     end;
 
   end;
@@ -1452,12 +1452,12 @@ end;
 // P_SightPathTraverse
 //
 //==============================================================================
-class function TSightRoutines.P_SightPathTraverse(x1, y1, x2, y2: fixed_t): boolean;
+class function TSightRoutines.P_SightPathTraverse(AX1, AY1, AX2, AY2: fixed_t): boolean;
 begin
   if TSetupBaseRoutines.largemap or TSetupBaseRoutines.internalblockmapformat then
-    result := TSightLocalRoutines.P_SightPathTraverse64(x1, y1, x2, y2)
+    result := TSightLocalRoutines.P_SightPathTraverse64(AX1, AY1, AX2, AY2)
   else
-    result := TSightLocalRoutines.P_SightPathTraverse32(x1, y1, x2, y2);
+    result := TSightLocalRoutines.P_SightPathTraverse32(AX1, AY1, AX2, AY2);
 end;
 
 //==============================================================================
@@ -1479,47 +1479,47 @@ end;
 {$ENDIF}
 //
 //==============================================================================
-class function TSightRoutines.P_CheckSight(t1: Pmobj_t; t2: Pmobj_t): boolean;
+class function TSightRoutines.P_CheckSight(AT1: Pmobj_t; AT2: Pmobj_t): boolean;
 var
-  s1: integer;
-  s2: integer;
+  LS1: integer;
+  LS2: integer;
 {$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
-  hsec1: integer;
-  hsec2: integer;
+  LHsec1: integer;
+  LHsec2: integer;
 {$ENDIF}
-  pnum: integer;
-  bytenum: integer;
-  bitnum: integer;
+  LPnum: integer;
+  LBytenum: integer;
+  LBitnum: integer;
 {$IFNDEF HEXEN}
-  los: los_t;
+  LLos: los_t;
 {$ENDIF}
-  mid: Psector_t; // JVAL: 3d Floors
-  midn: integer;
+  LMid: Psector_t; // JVAL: 3d Floors
+  LMidn: integer;
 begin
   // First check for trivial rejection.
 
   // Determine subsector entries in REJECT table.
 {$IF DEFINED(HERETIC)}
-  s1 := TDelphiRoutines.pDiff(Psubsector_t(t1.subsector).sector, @TSetupBaseRoutines.sectors[0], SizeOf(TSetupBaseRoutines.sectors[0]));
-  s2 := TDelphiRoutines.pDiff(Psubsector_t(t2.subsector).sector, @TSetupBaseRoutines.sectors[0], SizeOf(TSetupBaseRoutines.sectors[0]));
+  LS1 := TDelphiRoutines.pDiff(Psubsector_t(AT1.subsector).sector, @TSetupBaseRoutines.sectors[0], SizeOf(TSetupBaseRoutines.sectors[0]));
+  LS2 := TDelphiRoutines.pDiff(Psubsector_t(AT2.subsector).sector, @TSetupBaseRoutines.sectors[0], SizeOf(TSetupBaseRoutines.sectors[0]));
 {$ELSEIF DEFINED(HEXEN)}
-  s1 := (NativeInt(Psubsector_t(t1.subsector).sector) - NativeInt(TSetupBaseRoutines.sectors)) div SizeOf(sector_t);
-  s2 := (NativeInt(Psubsector_t(t2.subsector).sector) - NativeInt(TSetupBaseRoutines.sectors)) div SizeOf(sector_t);
+  LS1 := (NativeInt(Psubsector_t(AT1.subsector).sector) - NativeInt(TSetupBaseRoutines.sectors)) div SizeOf(sector_t);
+  LS2 := (NativeInt(Psubsector_t(AT2.subsector).sector) - NativeInt(TSetupBaseRoutines.sectors)) div SizeOf(sector_t);
 {$ELSE}
-  s1 := TDelphiRoutines.pDiff(Psubsector_t(t1.subsector).sector, TSetupBaseRoutines.sectors, SizeOf(sector_t));
-  s2 := TDelphiRoutines.pDiff(Psubsector_t(t2.subsector).sector, TSetupBaseRoutines.sectors, SizeOf(sector_t));
+  LS1 := TDelphiRoutines.pDiff(Psubsector_t(AT1.subsector).sector, TSetupBaseRoutines.sectors, SizeOf(sector_t));
+  LS2 := TDelphiRoutines.pDiff(Psubsector_t(AT2.subsector).sector, TSetupBaseRoutines.sectors, SizeOf(sector_t));
 {$ENDIF}
 
   if TSetupBaseRoutines.numsectors > 1 then
   begin
-    pnum := s1 * TSetupBaseRoutines.numsectors + s2;
-    bytenum := pnum div 8;
-    bitnum := 1 shl (pnum and 7);
+    LPnum := LS1 * TSetupBaseRoutines.numsectors + LS2;
+    LBytenum := LPnum div 8;
+    LBitnum := 1 shl (LPnum and 7);
 
     // Check in REJECT table.
-    if bytenum >= 0 then
-      if bytenum < TSetupBaseRoutines.rejectmatrixsize then
-        if TSetupBaseRoutines.rejectmatrix[bytenum] and bitnum <> 0 then
+    if LBytenum >= 0 then
+      if LBytenum < TSetupBaseRoutines.rejectmatrixsize then
+        if TSetupBaseRoutines.rejectmatrix[LBytenum] and LBitnum <> 0 then
         begin
           // can't possibly be connected
           result := false;
@@ -1529,12 +1529,12 @@ begin
   end;
 
   // JVAL: 3D floors
-  midn := TSetupBaseRoutines.sectors[s2].midsec;
-  if midn > -1 then
+  LMidn := TSetupBaseRoutines.sectors[LS2].midsec;
+  if LMidn > -1 then
   begin
-    mid := @TSetupBaseRoutines.sectors[midn];
-    if ((t1.z + t1.height <= mid.floorheight) and (t2.z >= mid.floorheight)) or
-       ((t1.z >= mid.ceilingheight) and (t2.z + t1.height <= mid.ceilingheight)) then
+    LMid := @TSetupBaseRoutines.sectors[LMidn];
+    if ((AT1.z + AT1.height <= LMid.floorheight) and (AT2.z >= LMid.floorheight)) or
+       ((AT1.z >= LMid.ceilingheight) and (AT2.z + AT1.height <= LMid.ceilingheight)) then
     begin
       result := false;
       exit;
@@ -1542,23 +1542,23 @@ begin
   end;
 
 {$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
-  hsec1 := TSetupBaseRoutines.sectors[s1].heightsec;
-  if (hsec1 <> -1) and
-       (((t1.z + t1.height <= TSetupBaseRoutines.sectors[hsec1].floorheight) and
-         (t2.z >= TSetupBaseRoutines.sectors[hsec1].floorheight)) or
-        ((t1.z >= TSetupBaseRoutines.sectors[hsec1].ceilingheight) and
-         (t2.z + t1.height <= TSetupBaseRoutines.sectors[hsec1].ceilingheight))) then
+  LHsec1 := TSetupBaseRoutines.sectors[LS1].heightsec;
+  if (LHsec1 <> -1) and
+       (((AT1.z + AT1.height <= TSetupBaseRoutines.sectors[LHsec1].floorheight) and
+         (AT2.z >= TSetupBaseRoutines.sectors[LHsec1].floorheight)) or
+        ((AT1.z >= TSetupBaseRoutines.sectors[LHsec1].ceilingheight) and
+         (AT2.z + AT1.height <= TSetupBaseRoutines.sectors[LHsec1].ceilingheight))) then
   begin
     result := false;
     exit;
   end;
 
-  hsec2 := TSetupBaseRoutines.sectors[s2].heightsec;
-  if (hsec2 <> -1) and
-       (((t2.z + t2.height <= TSetupBaseRoutines.sectors[hsec2].floorheight) and
-         (t1.z >= TSetupBaseRoutines.sectors[hsec2].floorheight)) or
-        ((t2.z >= TSetupBaseRoutines.sectors[hsec2].ceilingheight) and
-         (t1.z + t2.height <= TSetupBaseRoutines.sectors[hsec2].ceilingheight))) then
+  LHsec2 := TSetupBaseRoutines.sectors[LS2].heightsec;
+  if (LHsec2 <> -1) and
+       (((AT2.z + AT2.height <= TSetupBaseRoutines.sectors[LHsec2].floorheight) and
+         (AT1.z >= TSetupBaseRoutines.sectors[LHsec2].floorheight)) or
+        ((AT2.z >= TSetupBaseRoutines.sectors[LHsec2].ceilingheight) and
+         (AT1.z + AT2.height <= TSetupBaseRoutines.sectors[LHsec2].ceilingheight))) then
   begin
     result := false;
     exit;
@@ -1576,9 +1576,9 @@ begin
   begin
     if (TGameRoutines.G_PlayingEngineVersion < VERSION204) or ((TGameRoutines.G_PlayingEngineVersion = VERSION204) and (TGameSession.DemoPlayback or TGameSession.DemoRecording)) then
     begin
-      if Psubsector_t(t1.subsector).sector = Psubsector_t(t2.subsector).sector then
+      if Psubsector_t(AT1.subsector).sector = Psubsector_t(AT2.subsector).sector then
       begin
-        result := t1.floorz = t2.floorz;
+        result := AT1.floorz = AT2.floorz;
         exit;
       end;
     end
@@ -1586,10 +1586,10 @@ begin
     // https://www.doomworld.com/forum/topic/92113-delphidoom-204720-updated-oct-12-2019/?do=findComment&comment=2051252
     else
     begin
-      if midn > -1 then
-        if Psubsector_t(t1.subsector).sector = Psubsector_t(t2.subsector).sector then
+      if LMidn > -1 then
+        if Psubsector_t(AT1.subsector).sector = Psubsector_t(AT2.subsector).sector then
         begin
-          result := t1.floorz = t2.floorz;
+          result := AT1.floorz = AT2.floorz;
           exit;
         end;
     end;
@@ -1599,9 +1599,9 @@ begin
 //
 // check precisely
 //
-  TSightRoutines.sightzstart := t1.z + t1.height - TDelphiRoutines._SHR2(t1.height);
-  TSightRoutines.topslope := (t2.z + t2.height) - TSightRoutines.sightzstart;
-  TSightRoutines.bottomslope := t2.z - TSightRoutines.sightzstart;
+  TSightRoutines.sightzstart := AT1.z + AT1.height - TDelphiRoutines._SHR2(AT1.height);
+  TSightRoutines.topslope := (AT2.z + AT2.height) - TSightRoutines.sightzstart;
+  TSightRoutines.bottomslope := AT2.z - TSightRoutines.sightzstart;
 {$ELSE}
   // An unobstructed LOS is possible.
   // Now look from eyes of t1 to any part of t2.
@@ -1609,44 +1609,44 @@ begin
 {$ENDIF}
 
 {$IF DEFINED(DOOM)}
-  los.sightzstart := t1.z + t1.height - (t1.height div 4);
-  los.topslope := (t2.z + t2.height) - los.sightzstart;
-  los.bottomslope := t2.z - los.sightzstart;
+  LLos.sightzstart := AT1.z + AT1.height - (AT1.height div 4);
+  LLos.topslope := (AT2.z + AT2.height) - LLos.sightzstart;
+  LLos.bottomslope := AT2.z - LLos.sightzstart;
 
-  los.strace.x := t1.x;
-  los.strace.y := t1.y;
-  los.t2x := t2.x;
-  los.t2y := t2.y;
-  los.strace.dx := t2.x - t1.x;
-  los.strace.dy := t2.y - t1.y;
+  LLos.strace.x := AT1.x;
+  LLos.strace.y := AT1.y;
+  LLos.t2x := AT2.x;
+  LLos.t2y := AT2.y;
+  LLos.strace.dx := AT2.x - AT1.x;
+  LLos.strace.dy := AT2.y - AT1.y;
 
-  if t1.x > t2.x then
+  if AT1.x > AT2.x then
   begin
-    los.bbox[BOX_RIGHT] := t1.x;
-    los.bbox[BOX_LEFT] := t2.x;
+    LLos.bbox[BOX_RIGHT] := AT1.x;
+    LLos.bbox[BOX_LEFT] := AT2.x;
   end
   else
   begin
-    los.bbox[BOX_RIGHT] := t2.x;
-    los.bbox[BOX_LEFT] := t1.x;
+    LLos.bbox[BOX_RIGHT] := AT2.x;
+    LLos.bbox[BOX_LEFT] := AT1.x;
   end;
 
-  if t1.y > t2.y then
+  if AT1.y > AT2.y then
   begin
-    los.bbox[BOX_TOP] := t1.y;
-    los.bbox[BOX_BOTTOM] := t2.y;
+    LLos.bbox[BOX_TOP] := AT1.y;
+    LLos.bbox[BOX_BOTTOM] := AT2.y;
   end
   else
   begin
-    los.bbox[BOX_TOP] := t2.y;
-    los.bbox[BOX_BOTTOM] := t1.y;
+    LLos.bbox[BOX_TOP] := AT2.y;
+    LLos.bbox[BOX_BOTTOM] := AT1.y;
   end;
 
   // the head node is the last node output
   if TGameRoutines.G_IsOldDemoPlaying and TSetupBaseRoutines.hasvanillanodes then
-    result := TSightLocalRoutines.P_CrossVanillaBSPNode(TSetupBaseRoutines.numvanillanodes - 1, @los)
+    result := TSightLocalRoutines.P_CrossVanillaBSPNode(TSetupBaseRoutines.numvanillanodes - 1, @LLos)
   else
-    result := TSightLocalRoutines.P_CrossBSPNode(TSetupBaseRoutines.numnodes - 1, @los);
+    result := TSightLocalRoutines.P_CrossBSPNode(TSetupBaseRoutines.numnodes - 1, @LLos);
 end;
 
 //==============================================================================
@@ -1656,11 +1656,11 @@ end;
 // JVAL: To determine if camera chase view can see the player
 //
 //==============================================================================
-class function TSightRoutines.P_CheckCameraSight(const camx, camy, camz: fixed_t; const mo: Pmobj_t): boolean;
+class function TSightRoutines.P_CheckCameraSight(const ACamx, ACamy, ACamz: fixed_t; const AMo: Pmobj_t): boolean;
 var
-  los: los_t;
+  LLos: los_t;
 begin
-  if mo = nil then
+  if not Assigned(AMo) then
   begin
     result := false;
     exit;
@@ -1670,79 +1670,79 @@ begin
   // Now look from eyes of t1 to any part of t2.
   inc(TRendererMain.validcount);
 
-  los.sightzstart := camz + mo.height - (mo.height div 4);
-  los.topslope := (mo.z + mo.height) - los.sightzstart;
-  los.bottomslope := mo.z - los.sightzstart;
+  LLos.sightzstart := ACamz + AMo.height - (AMo.height div 4);
+  LLos.topslope := (AMo.z + AMo.height) - LLos.sightzstart;
+  LLos.bottomslope := AMo.z - LLos.sightzstart;
 
-  los.strace.x := camx;
-  los.strace.y := camy;
-  los.t2x := mo.x;
-  los.t2y := mo.y;
-  los.strace.dx := mo.x - camx;
-  los.strace.dy := mo.y - camy;
+  LLos.strace.x := ACamx;
+  LLos.strace.y := ACamy;
+  LLos.t2x := AMo.x;
+  LLos.t2y := AMo.y;
+  LLos.strace.dx := AMo.x - ACamx;
+  LLos.strace.dy := AMo.y - ACamy;
 
-  if camx > mo.x then
+  if ACamx > AMo.x then
   begin
-    los.bbox[BOX_RIGHT] := camx;
-    los.bbox[BOX_LEFT] := mo.x;
+    LLos.bbox[BOX_RIGHT] := ACamx;
+    LLos.bbox[BOX_LEFT] := AMo.x;
   end
   else
   begin
-    los.bbox[BOX_RIGHT] := mo.x;
-    los.bbox[BOX_LEFT] := camx;
+    LLos.bbox[BOX_RIGHT] := AMo.x;
+    LLos.bbox[BOX_LEFT] := ACamx;
   end;
 
-  if camy > mo.y then
+  if ACamy > AMo.y then
   begin
-    los.bbox[BOX_TOP] := camy;
-    los.bbox[BOX_BOTTOM] := mo.y;
+    LLos.bbox[BOX_TOP] := ACamy;
+    LLos.bbox[BOX_BOTTOM] := AMo.y;
   end
   else
   begin
-    los.bbox[BOX_TOP] := mo.y;
-    los.bbox[BOX_BOTTOM] := camy;
+    LLos.bbox[BOX_TOP] := AMo.y;
+    LLos.bbox[BOX_BOTTOM] := ACamy;
   end;
 
   // the head node is the last node output
-  result := TSightLocalRoutines.P_CrossBSPNode(TSetupBaseRoutines.numnodes - 1, @los);
+  result := TSightLocalRoutines.P_CrossBSPNode(TSetupBaseRoutines.numnodes - 1, @LLos);
 {$ELSEIF DEFINED(HEXEN)}
-  result := P_SightPathTraverse(t1.x, t1.y, t2.x, t2.y);
+  result := P_SightPathTraverse(AT1.x, AT1.y, AT2.x, AT2.y);
 {$ELSE}
-  los.sightzstart := t1.z + t1.height - (t1.height div 4);
-  los.topslope := (t2.z + t2.height) - los.sightzstart;
-  los.bottomslope := t2.z - los.sightzstart;
+  LLos.sightzstart := AT1.z + AT1.height - (AT1.height div 4);
+  LLos.topslope := (AT2.z + AT2.height) - LLos.sightzstart;
+  LLos.bottomslope := AT2.z - LLos.sightzstart;
 
-  los.strace.x := t1.x;
-  los.strace.y := t1.y;
-  los.t2x := t2.x;
-  los.t2y := t2.y;
-  los.strace.dx := t2.x - t1.x;
-  los.strace.dy := t2.y - t1.y;
+  LLos.strace.x := AT1.x;
+  LLos.strace.y := AT1.y;
+  LLos.t2x := AT2.x;
+  LLos.t2y := AT2.y;
+  LLos.strace.dx := AT2.x - AT1.x;
+  LLos.strace.dy := AT2.y - AT1.y;
 
-  if t1.x > t2.x then
+  if AT1.x > AT2.x then
   begin
-    los.bbox[BOX_RIGHT] := t1.x;
-    los.bbox[BOX_LEFT] := t2.x;
+    LLos.bbox[BOX_RIGHT] := AT1.x;
+    LLos.bbox[BOX_LEFT] := AT2.x;
   end
   else
   begin
-    los.bbox[BOX_RIGHT] := t2.x;
-    los.bbox[BOX_LEFT] := t1.x;
+    LLos.bbox[BOX_RIGHT] := AT2.x;
+    LLos.bbox[BOX_LEFT] := AT1.x;
   end;
 
-  if t1.y > t2.y then
+  if AT1.y > AT2.y then
   begin
-    los.bbox[BOX_TOP] := t1.y;
-    los.bbox[BOX_BOTTOM] := t2.y;
+    LLos.bbox[BOX_TOP] := AT1.y;
+    LLos.bbox[BOX_BOTTOM] := AT2.y;
   end
   else
   begin
-    los.bbox[BOX_TOP] := t2.y;
-    los.bbox[BOX_BOTTOM] := t1.y;
+    LLos.bbox[BOX_TOP] := AT2.y;
+    LLos.bbox[BOX_BOTTOM] := AT1.y;
   end;
 
   // the head node is the last node output
-  result := TSightLocalRoutines.P_CrossBSPNode(TSetupBaseRoutines.numnodes - 1, @los);
+  result := TSightLocalRoutines.P_CrossBSPNode(TSetupBaseRoutines.numnodes - 1, @LLos);
 end;
 
 //==============================================================================
@@ -1752,11 +1752,11 @@ end;
 // JVAL: To determine if camera chase view can see the player
 //
 //==============================================================================
-class function TSightRoutines.P_CheckCameraSight(const camx, camy, camz: fixed_t; const mo: Pmobj_t): boolean;
+class function TSightRoutines.P_CheckCameraSight(const ACamx, ACamy, ACamz: fixed_t; const AMo: Pmobj_t): boolean;
 var
-  los: los_t;
+  LLos: los_t;
 begin
-  if mo = nil then
+  if not Assigned(AMo) then
   begin
     result := false;
     exit;
@@ -1766,41 +1766,41 @@ begin
   // Now look from eyes of t1 to any part of t2.
   inc(TRendererMain.validcount);
 
-  los.sightzstart := camz + mo.height - (mo.height div 4);
-  los.topslope := (mo.z + mo.height) - los.sightzstart;
-  los.bottomslope := mo.z - los.sightzstart;
+  LLos.sightzstart := ACamz + AMo.height - (AMo.height div 4);
+  LLos.topslope := (AMo.z + AMo.height) - LLos.sightzstart;
+  LLos.bottomslope := AMo.z - LLos.sightzstart;
 
-  los.strace.x := camx;
-  los.strace.y := camy;
-  los.t2x := mo.x;
-  los.t2y := mo.y;
-  los.strace.dx := mo.x - camx;
-  los.strace.dy := mo.y - camy;
+  LLos.strace.x := ACamx;
+  LLos.strace.y := ACamy;
+  LLos.t2x := AMo.x;
+  LLos.t2y := AMo.y;
+  LLos.strace.dx := AMo.x - ACamx;
+  LLos.strace.dy := AMo.y - ACamy;
 
-  if camx > mo.x then
+  if ACamx > AMo.x then
   begin
-    los.bbox[BOX_RIGHT] := camx;
-    los.bbox[BOX_LEFT] := mo.x;
+    LLos.bbox[BOX_RIGHT] := ACamx;
+    LLos.bbox[BOX_LEFT] := AMo.x;
   end
   else
   begin
-    los.bbox[BOX_RIGHT] := mo.x;
-    los.bbox[BOX_LEFT] := camx;
+    LLos.bbox[BOX_RIGHT] := AMo.x;
+    LLos.bbox[BOX_LEFT] := ACamx;
   end;
 
-  if camy > mo.y then
+  if ACamy > AMo.y then
   begin
-    los.bbox[BOX_TOP] := camy;
-    los.bbox[BOX_BOTTOM] := mo.y;
+    LLos.bbox[BOX_TOP] := ACamy;
+    LLos.bbox[BOX_BOTTOM] := AMo.y;
   end
   else
   begin
-    los.bbox[BOX_TOP] := mo.y;
-    los.bbox[BOX_BOTTOM] := camy;
+    LLos.bbox[BOX_TOP] := AMo.y;
+    LLos.bbox[BOX_BOTTOM] := ACamy;
   end;
 
   // the head node is the last node output
-  result := TSightLocalRoutines.P_CrossBSPNode(TSetupBaseRoutines.numnodes - 1, @los);
+  result := TSightLocalRoutines.P_CrossBSPNode(TSetupBaseRoutines.numnodes - 1, @LLos);
 {$ENDIF}
 end;
 
@@ -1809,23 +1809,23 @@ end;
 // P_CheckSightXYZ
 //
 //==============================================================================
-class function TSightRoutines.P_CheckSightXYZ(const x, y, z: fixed_t; t2: Pmobj_t): boolean;
+class function TSightRoutines.P_CheckSightXYZ(const AX, AY, AZ: fixed_t; AT2: Pmobj_t): boolean;
 {$IFDEF DOOM}
 var
-  s1: integer;
-  s2: integer;
-  hsec1: integer;
-  hsec2: integer;
-  pnum: integer;
-  bytenum: integer;
-  bitnum: integer;
-  los: los_t;
-  mid: Psector_t; // JVAL: 3d Floors
-  midn: integer;
+  LS1: integer;
+  LS2: integer;
+  LHsec1: integer;
+  LHsec2: integer;
+  LPnum: integer;
+  LBytenum: integer;
+  LBitnum: integer;
+  LLos: los_t;
+  LMid: Psector_t; // JVAL: 3d Floors
+  LMidn: integer;
 {$ENDIF}
 begin
 {$IF DEFINED(DOOM)}
-  if t2 = nil then
+  if not Assigned(AT2) then
   begin
     result := false;
     exit;
@@ -1834,19 +1834,19 @@ begin
   // First check for trivial rejection.
 
   // Determine subsector entries in REJECT table.
-  s1 := TRendererMain.R_PointInSubsector(x, y).sector.iSectorID;
-  s2 := Psubsector_t(t2.subsector).sector.iSectorID;
+  LS1 := TRendererMain.R_PointInSubsector(AX, AY).sector.iSectorID;
+  LS2 := Psubsector_t(AT2.subsector).sector.iSectorID;
 
   if TSetupBaseRoutines.numsectors > 1 then
   begin
-    pnum := s1 * TSetupBaseRoutines.numsectors + s2;
-    bytenum := pnum div 8;
-    bitnum := 1 shl (pnum and 7);
+    LPnum := LS1 * TSetupBaseRoutines.numsectors + LS2;
+    LBytenum := LPnum div 8;
+    LBitnum := 1 shl (LPnum and 7);
 
     // Check in REJECT table.
-    if bytenum >= 0 then
-      if bytenum < TSetupBaseRoutines.rejectmatrixsize then
-        if TSetupBaseRoutines.rejectmatrix[bytenum] and bitnum <> 0 then
+    if LBytenum >= 0 then
+      if LBytenum < TSetupBaseRoutines.rejectmatrixsize then
+        if TSetupBaseRoutines.rejectmatrix[LBytenum] and LBitnum <> 0 then
         begin
           // can't possibly be connected
           result := false;
@@ -1856,35 +1856,35 @@ begin
   end;
 
   // JVAL: 3D floors
-  midn := TSetupBaseRoutines.sectors[s2].midsec;
-  if midn > -1 then
+  LMidn := TSetupBaseRoutines.sectors[LS2].midsec;
+  if LMidn > -1 then
   begin
-    mid := @TSetupBaseRoutines.sectors[midn];
-    if ((z <= mid.floorheight) and (t2.z >= mid.floorheight)) or
-       ((z >= mid.ceilingheight) and (t2.z <= mid.ceilingheight)) then
+    LMid := @TSetupBaseRoutines.sectors[LMidn];
+    if ((AZ <= LMid.floorheight) and (AT2.z >= LMid.floorheight)) or
+       ((AZ >= LMid.ceilingheight) and (AT2.z <= LMid.ceilingheight)) then
     begin
       result := false;
       exit;
     end;
   end;
 
-  hsec1 := TSetupBaseRoutines.sectors[s1].heightsec;
-  if (hsec1 <> -1) and
-       (((z <= TSetupBaseRoutines.sectors[hsec1].floorheight) and
-         (t2.z >= TSetupBaseRoutines.sectors[hsec1].floorheight)) or
-        ((z >= TSetupBaseRoutines.sectors[hsec1].ceilingheight) and
-         (t2.z <= TSetupBaseRoutines.sectors[hsec1].ceilingheight))) then
+  LHsec1 := TSetupBaseRoutines.sectors[LS1].heightsec;
+  if (LHsec1 <> -1) and
+       (((AZ <= TSetupBaseRoutines.sectors[LHsec1].floorheight) and
+         (AT2.z >= TSetupBaseRoutines.sectors[LHsec1].floorheight)) or
+        ((AZ >= TSetupBaseRoutines.sectors[LHsec1].ceilingheight) and
+         (AT2.z <= TSetupBaseRoutines.sectors[LHsec1].ceilingheight))) then
   begin
     result := false;
     exit;
   end;
 
-  hsec2 := TSetupBaseRoutines.sectors[s2].heightsec;
-  if (hsec2 <> -1) and
-       (((t2.z + t2.height <= TSetupBaseRoutines.sectors[hsec2].floorheight) and
-         (z >= TSetupBaseRoutines.sectors[hsec2].floorheight)) or
-        ((t2.z >= TSetupBaseRoutines.sectors[hsec2].ceilingheight) and
-         (z + t2.height <= TSetupBaseRoutines.sectors[hsec2].ceilingheight))) then
+  LHsec2 := TSetupBaseRoutines.sectors[LS2].heightsec;
+  if (LHsec2 <> -1) and
+       (((AT2.z + AT2.height <= TSetupBaseRoutines.sectors[LHsec2].floorheight) and
+         (AZ >= TSetupBaseRoutines.sectors[LHsec2].floorheight)) or
+        ((AT2.z >= TSetupBaseRoutines.sectors[LHsec2].ceilingheight) and
+         (AZ + AT2.height <= TSetupBaseRoutines.sectors[LHsec2].ceilingheight))) then
   begin
     result := false;
     exit;
@@ -1894,43 +1894,43 @@ begin
   // Now look from eyes of t1 to any part of t2.
   inc(TRendererMain.validcount);
 
-  los.sightzstart := z;
-  los.topslope := (t2.z + t2.height) - los.sightzstart;
-  los.bottomslope := t2.z - los.sightzstart;
+  LLos.sightzstart := AZ;
+  LLos.topslope := (AT2.z + AT2.height) - LLos.sightzstart;
+  LLos.bottomslope := AT2.z - LLos.sightzstart;
 
-  los.strace.x := x;
-  los.strace.y := y;
-  los.t2x := t2.x;
-  los.t2y := t2.y;
-  los.strace.dx := t2.x - x;
-  los.strace.dy := t2.y - y;
+  LLos.strace.x := AX;
+  LLos.strace.y := AY;
+  LLos.t2x := AT2.x;
+  LLos.t2y := AT2.y;
+  LLos.strace.dx := AT2.x - AX;
+  LLos.strace.dy := AT2.y - AY;
 
-  if x > t2.x then
+  if AX > AT2.x then
   begin
-    los.bbox[BOX_RIGHT] := x;
-    los.bbox[BOX_LEFT] := t2.x;
+    LLos.bbox[BOX_RIGHT] := AX;
+    LLos.bbox[BOX_LEFT] := AT2.x;
   end
   else
   begin
-    los.bbox[BOX_RIGHT] := t2.x;
-    los.bbox[BOX_LEFT] := x;
+    LLos.bbox[BOX_RIGHT] := AT2.x;
+    LLos.bbox[BOX_LEFT] := AX;
   end;
 
-  if y > t2.y then
+  if AY > AT2.y then
   begin
-    los.bbox[BOX_TOP] := y;
-    los.bbox[BOX_BOTTOM] := t2.y;
+    LLos.bbox[BOX_TOP] := AY;
+    LLos.bbox[BOX_BOTTOM] := AT2.y;
   end
   else
   begin
-    los.bbox[BOX_TOP] := t2.y;
-    los.bbox[BOX_BOTTOM] := y;
+    LLos.bbox[BOX_TOP] := AT2.y;
+    LLos.bbox[BOX_BOTTOM] := AY;
   end;
 
   // the head node is the last node output
-  result := TSightLocalRoutines.P_CrossBSPNode(TSetupBaseRoutines.numnodes - 1, @los);
+  result := TSightLocalRoutines.P_CrossBSPNode(TSetupBaseRoutines.numnodes - 1, @LLos);
 {$ELSEIF DEFINED(HEXEN)}
-  Result := P_CheckCameraSight(x, y, z, t2);
+  Result := P_CheckCameraSight(AX, AY, AZ, AT2);
 end;
 
 //==============================================================================
@@ -1940,9 +1940,9 @@ end;
 // JVAL: Check if the camera can see mo (=player.mo)
 //
 //==============================================================================
-class function TSightRoutines.P_CheckCameraSight(camx, camy, camz: fixed_t; mo: Pmobj_t): boolean;
+class function TSightRoutines.P_CheckCameraSight(ACamx, ACamy, ACamz: fixed_t; AMo: Pmobj_t): boolean;
 begin
-  if mo = nil then
+  if not Assigned(AMo) then
   begin
     result := false;
     exit;
@@ -1950,13 +1950,13 @@ begin
 
   inc(TRendererMain.validcount);
 
-  TSightRoutines.sightzstart := camz + mo.height - TDelphiRoutines._SHR2(mo.height);
-  TSightRoutines.topslope := (mo.z + mo.height) - TSightRoutines.sightzstart;
-  TSightRoutines.bottomslope := mo.z - TSightRoutines.sightzstart;
+  TSightRoutines.sightzstart := ACamz + AMo.height - TDelphiRoutines._SHR2(AMo.height);
+  TSightRoutines.topslope := (AMo.z + AMo.height) - TSightRoutines.sightzstart;
+  TSightRoutines.bottomslope := AMo.z - TSightRoutines.sightzstart;
 
-  result := P_SightPathTraverse(camx, camy, mo.x, mo.y);
+  result := P_SightPathTraverse(ACamx, ACamy, AMo.x, AMo.y);
 {$ELSE}
-  Result := P_CheckCameraSight(x, y, z, t2);
+  Result := P_CheckCameraSight(AX, AY, AZ, AT2);
 {$ENDIF}
 end;
 

@@ -1,11 +1,11 @@
-      spot := (Cardinal(frac) shr FRACBITS) and 127;
-      if spot <> lspot then
+      LSpot := (Cardinal(LFrac) shr FRACBITS) and 127;
+      if LSpot <> LLightSpot then
       begin
-        lspot := spot;
-        c3 := TRendererColumnDrawers.dc_colormap32[TRendererColumnDrawers.dc_source[spot]];
+        LLightSpot := LSpot;
+        LC3 := TRendererColumnDrawers.dc_colormap32[TRendererColumnDrawers.dc_source[LSpot]];
       end;
-      c4 := destl^;
+      LC4 := LDestl^;
       {$I R_ColorMidAverage.inc}
 
-      destl := PCardinal(NativeInt(destl) + swidth);
-      inc(frac, fracstep);
+      LDestl := PCardinal(NativeInt(LDestl) + LSwidth);
+      inc(LFrac, LFracstep);

@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit r_colorcolumn;
+
+{$I Doom32.inc}
 
 interface
 
@@ -221,7 +221,7 @@ var
   LBf_b: PIntegerArray;
 begin
 {$IFDEF DOOM_OR_STRIFE}
-  if TRendererColormapsState.customcolormap <> nil then
+  if Assigned(TRendererColormapsState.customcolormap) then
     LPal := @TVideoRoutines.cvideopal
   else
 {$ENDIF}
@@ -1053,7 +1053,7 @@ var
   LPal: PLongWordArray;
 begin
 {$IFDEF DOOM_OR_STRIFE}
-  if TRendererColormapsState.customcolormap <> nil then
+  if Assigned(TRendererColormapsState.customcolormap) then
     LPal := @TVideoRoutines.cvideopal
   else
 {$ENDIF}
@@ -1114,7 +1114,7 @@ var
   LPal: PLongWordArray;
 begin
 {$IFDEF DOOM_OR_STRIFE}
-  if TRendererColormapsState.customcolormap <> nil then
+  if Assigned(TRendererColormapsState.customcolormap) then
     LPal := @TVideoRoutines.cvideopal
   else
 {$ENDIF}
@@ -1192,7 +1192,7 @@ var
   LPal: PLongWordArray;
 begin
 {$IFDEF DOOM_OR_STRIFE}
-  if TRendererColormapsState.customcolormap <> nil then
+  if Assigned(TRendererColormapsState.customcolormap) then
     LPal := @TVideoRoutines.cvideopal
   else
 {$ENDIF}
@@ -1254,7 +1254,7 @@ var
   LPal: PLongWordArray;
 begin
 {$IFDEF DOOM_OR_STRIFE}
-  if TRendererColormapsState.customcolormap <> nil then
+  if Assigned(TRendererColormapsState.customcolormap) then
     LPal := @TVideoRoutines.cvideopal
   else
 {$ENDIF}
@@ -1320,7 +1320,7 @@ var
   LPal: PLongWordArray;
 begin
 {$IFDEF DOOM_OR_STRIFE}
-  if TRendererColormapsState.customcolormap <> nil then
+  if Assigned(TRendererColormapsState.customcolormap) then
     LPal := @TVideoRoutines.cvideopal
   else
 {$ENDIF}
@@ -1390,7 +1390,7 @@ var
   LPal: PLongWordArray;
 begin
 {$IFDEF DOOM_OR_STRIFE}
-  if TRendererColormapsState.customcolormap <> nil then
+  if Assigned(TRendererColormapsState.customcolormap) then
     LPal := @TVideoRoutines.cvideopal
   else
 {$ENDIF}
@@ -1479,7 +1479,7 @@ var
   LPal: PLongWordArray;
 begin
 {$IFDEF DOOM_OR_STRIFE}
-  if TRendererColormapsState.customcolormap <> nil then
+  if Assigned(TRendererColormapsState.customcolormap) then
     LPal := @TVideoRoutines.cvideopal
   else
 {$ENDIF}
@@ -1572,7 +1572,7 @@ begin
 {$ENDIF}
 
 {$IFDEF DOOM_OR_STRIFE}
-  if TRendererColormapsState.customcolormap <> nil then
+  if Assigned(TRendererColormapsState.customcolormap) then
     LPal := @TVideoRoutines.cvideopal
   else
 {$ENDIF}

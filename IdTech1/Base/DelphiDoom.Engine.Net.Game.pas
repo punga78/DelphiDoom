@@ -193,7 +193,7 @@ end;
 
 procedure TEngineNetGame.CheckStarted;
 begin
-  if FSync = nil then
+  if not Assigned(FSync) then
     FShutdown.Fail(SNotStarted);
 end;
 

@@ -1,53 +1,53 @@
-  destb := @((TRendererDraw.ylookupl[yl]^)[TRendererDraw.columnofs[x]]);
-  pitch := TGameDefState.SCREENWIDTH * SizeOf(Cardinal);
-  for y := yl to yh do
+  LDestb := @((TRendererDraw.ylookupl[LYl]^)[TRendererDraw.columnofs[LX]]);
+  LPitch := TGameDefState.SCREENWIDTH * SizeOf(Cardinal);
+  for LY := LYl to LYh do
   begin
-    db := cache[y];
-    if db.pass = 0 then
+    LDb := LCache[LY];
+    if LDb.pass = 0 then
     begin
-      inc(destb, pitch);
-      inc(frac, fracstep);
+      inc(LDestb, LPitch);
+      inc(LFrac, LFracstep);
       Continue;
     end;
 
-    depth := db.depth;
-    if (okself or (db.mo <> parms.lightsourcemo)) and ((depth - dbmin) <= dbrange) then
+    LDepth := LDb.depth;
+    if (LOkself or (LDb.mo <> AParms.lightsourcemo)) and ((LDepth - LDbmin) <= LDbrange) then
     begin
-      if seg <> db.seg then
+      if LSeg <> LDb.seg then
       begin
-        sameseg := (seg = db.seg) and (seg <> nil);
-        seg := db.seg;
-        if seg <> nil then
-          skip := TRendererMain.R_PointOnSegSide(parms.lightsourcex, parms.lightsourcey, seg)
+        LSameseg := (LSeg = LDb.seg) and (LSeg <> nil);
+        LSeg := LDb.seg;
+        if LSeg <> nil then
+          LSkip := TRendererMain.R_PointOnSegSide(AParms.lightsourcex, AParms.lightsourcey, LSeg)
         else
-          skip := false;
+          LSkip := false;
       end;
 
-      if not skip then
+      if not LSkip then
       begin
-        if not sameseg then
+        if not LSameseg then
         begin
-          dfactor := depth - scale;
-          if dfactor < 0 then
-            dfactor := ASM_CalcFactor(-dfactor, dbdmin)
+          LDfactor := LDepth - LScale;
+          if LDfactor < 0 then
+            LDfactor := ASM_CalcFactor(-LDfactor, LDbdmin)
           else
-            dfactor := ASM_CalcFactor(dfactor, dbdmax);
+            LDfactor := ASM_CalcFactor(LDfactor, LDbdmax);
         end;
 
-        if dfactor > 0 then
+        if LDfactor > 0 then
         begin
-          factor := TEngineFixedRoutines.FixedMulDiv256(source32[(Cardinal(frac) shr FRACBITS) and (LIGHTTEXTURESIZE - 1)], dfactor);
+          LFactor := TEngineFixedRoutines.FixedMulDiv256(LSource32[(Cardinal(LFrac) shr FRACBITS) and (LIGHTTEXTURESIZE - 1)], LDfactor);
 
-          if factor > 0 then
+          if LFactor > 0 then
           begin
             {$IFDEF TBL_B}
-            destb^ := destb^ + (tbl_b[destb^] * factor) shr 16;
+            LDestb^ := LDestb^ + (LTbl_b[LDestb^] * LFactor) shr 16;
             {$ENDIF}
             {$IFDEF TBL_G}
-            PByteArray(destb)[1] := PByteArray(destb)[1] + (tbl_g[PByteArray(destb)[1]] * factor) shr 16;
+            PByteArray(LDestb)[1] := PByteArray(LDestb)[1] + (LTbl_g[PByteArray(LDestb)[1]] * LFactor) shr 16;
             {$ENDIF}
             {$IFDEF TBL_R}
-            PByteArray(destb)[2] := PByteArray(destb)[2] + (tbl_r[PByteArray(destb)[2]] * factor) shr 16;
+            PByteArray(LDestb)[2] := PByteArray(LDestb)[2] + (LTbl_r[PByteArray(LDestb)[2]] * LFactor) shr 16;
             {$ENDIF}
           end;
 
@@ -55,6 +55,6 @@
       end;
 
     end;
-    inc(destb, pitch);
-    inc(frac, fracstep);
+    inc(LDestb, LPitch);
+    inc(LFrac, LFracstep);
   end;

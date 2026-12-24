@@ -146,7 +146,7 @@ end;
 
 procedure TEngineNetServices.Trace(const AText: string);
 begin
-  if TMainRoutines.devparm and (TIoRoutines.debugfile <> nil) then
+  if TMainRoutines.devparm and (Assigned(TIoRoutines.debugfile)) then
     TTextFileWriter.Fprintf(TIoRoutines.debugfile, '%s', [AText]);
 end;
 

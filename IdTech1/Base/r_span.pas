@@ -24,9 +24,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit r_span;
+
+{$I Doom32.inc}
 
 interface
 
@@ -141,242 +141,242 @@ uses
 //==============================================================================
 class procedure TRendererSpanDrawers.R_DrawSpanLow;
 var
-  xfrac: fixed_t;
-  yfrac: fixed_t;
-  dest: PByte;
-  bdest: byte;
-  ds_xstep2: fixed_t;
-  ds_ystep2: fixed_t;
-  count: integer;
-  i: integer;
-  spot: integer;
-  _shift, _and1, _and2: integer;
-  rpl: PIntegerArray;
-  rpl_shift, rpl_factor: Integer;
+  LXfrac: fixed_t;
+  LYfrac: fixed_t;
+  LDest: PByte;
+  LBdest: byte;
+  LDs_xstep2: fixed_t;
+  LDs_ystep2: fixed_t;
+  LCount: integer;
+  LI: integer;
+  LSpot: integer;
+  L_shift, L_and1, L_and2: integer;
+  LRpl: PIntegerArray;
+  LRpl_shift, LRpl_factor: Integer;
 begin
-  dest := @((TRendererDraw.ylookup[ds_y]^)[TRendererDraw.columnofs[ds_x1]]);
+  LDest := @((TRendererDraw.ylookup[ds_y]^)[TRendererDraw.columnofs[ds_x1]]);
 
   case TRendererSpanRegisters.ds_size of
   FS64x64:
     begin
       if TRendererFlatInfo.ds_scale = ds512x512 then
       begin
-        _shift := 7;
-        _and1 := 261632;
-        _and2 := 511;
-        xfrac := TRendererSpanRegisters.ds_xfrac * 8;
-        yfrac := TRendererSpanRegisters.ds_yfrac * 8;
+        L_shift := 7;
+        L_and1 := 261632;
+        L_and2 := 511;
+        LXfrac := TRendererSpanRegisters.ds_xfrac * 8;
+        LYfrac := TRendererSpanRegisters.ds_yfrac * 8;
         // Blocky mode, multiply by 3 (!!).
-        ds_xstep2 := TRendererSpanRegisters.ds_xstep * 24;
-        ds_ystep2 := TRendererSpanRegisters.ds_ystep * 24;
+        LDs_xstep2 := TRendererSpanRegisters.ds_xstep * 24;
+        LDs_ystep2 := TRendererSpanRegisters.ds_ystep * 24;
       end
       else if TRendererFlatInfo.ds_scale = ds256x256 then
       begin
-        _shift := 8;
-        _and1 := 65280;
-        _and2 := 255;
-        xfrac := TRendererSpanRegisters.ds_xfrac * 4;
-        yfrac := TRendererSpanRegisters.ds_yfrac * 4;
+        L_shift := 8;
+        L_and1 := 65280;
+        L_and2 := 255;
+        LXfrac := TRendererSpanRegisters.ds_xfrac * 4;
+        LYfrac := TRendererSpanRegisters.ds_yfrac * 4;
         // Blocky mode, multiply by 3 (!!).
-        ds_xstep2 := TRendererSpanRegisters.ds_xstep * 12;
-        ds_ystep2 := TRendererSpanRegisters.ds_ystep * 12;
+        LDs_xstep2 := TRendererSpanRegisters.ds_xstep * 12;
+        LDs_ystep2 := TRendererSpanRegisters.ds_ystep * 12;
       end
       else if TRendererFlatInfo.ds_scale = ds128x128 then
       begin
-        _shift := 9;
-        _and1 := 16256;
-        _and2 := 127;
-        xfrac := TRendererSpanRegisters.ds_xfrac * 2;
-        yfrac := TRendererSpanRegisters.ds_yfrac * 2;
+        L_shift := 9;
+        L_and1 := 16256;
+        L_and2 := 127;
+        LXfrac := TRendererSpanRegisters.ds_xfrac * 2;
+        LYfrac := TRendererSpanRegisters.ds_yfrac * 2;
         // Blocky mode, multiply by 3 (!!).
-        ds_xstep2 := TRendererSpanRegisters.ds_xstep * 6;
-        ds_ystep2 := TRendererSpanRegisters.ds_ystep * 6;
+        LDs_xstep2 := TRendererSpanRegisters.ds_xstep * 6;
+        LDs_ystep2 := TRendererSpanRegisters.ds_ystep * 6;
       end
       else
       begin
-        _shift := 10;
-        _and1 := 4032;
-        _and2 := 63;
-        xfrac := TRendererSpanRegisters.ds_xfrac;
-        yfrac := TRendererSpanRegisters.ds_yfrac;
+        L_shift := 10;
+        L_and1 := 4032;
+        L_and2 := 63;
+        LXfrac := TRendererSpanRegisters.ds_xfrac;
+        LYfrac := TRendererSpanRegisters.ds_yfrac;
         // Blocky mode, multiply by 3 (!!).
-        ds_xstep2 := TRendererSpanRegisters.ds_xstep * 3;
-        ds_ystep2 := TRendererSpanRegisters.ds_ystep * 3;
+        LDs_xstep2 := TRendererSpanRegisters.ds_xstep * 3;
+        LDs_ystep2 := TRendererSpanRegisters.ds_ystep * 3;
       end;
     end;
   FS128x128:
     begin
-      _shift := 9;
-      _and1 := 16256;
-      _and2 := 127;
-      xfrac := TRendererSpanRegisters.ds_xfrac;
-      yfrac := TRendererSpanRegisters.ds_yfrac;
+      L_shift := 9;
+      L_and1 := 16256;
+      L_and2 := 127;
+      LXfrac := TRendererSpanRegisters.ds_xfrac;
+      LYfrac := TRendererSpanRegisters.ds_yfrac;
       // Blocky mode, multiply by 3 (!!).
-      ds_xstep2 := TRendererSpanRegisters.ds_xstep * 3;
-      ds_ystep2 := TRendererSpanRegisters.ds_ystep * 3;
+      LDs_xstep2 := TRendererSpanRegisters.ds_xstep * 3;
+      LDs_ystep2 := TRendererSpanRegisters.ds_ystep * 3;
     end;
   FS256x256:
     begin
-      _shift := 8;
-      _and1 := 65280;
-      _and2 := 255;
-      xfrac := TRendererSpanRegisters.ds_xfrac;
-      yfrac := TRendererSpanRegisters.ds_yfrac;
+      L_shift := 8;
+      L_and1 := 65280;
+      L_and2 := 255;
+      LXfrac := TRendererSpanRegisters.ds_xfrac;
+      LYfrac := TRendererSpanRegisters.ds_yfrac;
       // Blocky mode, multiply by 3 (!!).
-      ds_xstep2 := TRendererSpanRegisters.ds_xstep * 3;
-      ds_ystep2 := TRendererSpanRegisters.ds_ystep * 3;
+      LDs_xstep2 := TRendererSpanRegisters.ds_xstep * 3;
+      LDs_ystep2 := TRendererSpanRegisters.ds_ystep * 3;
     end;
   FS512x512:
     begin
-      _shift := 7;
-      _and1 := 261632;
-      _and2 := 511;
-      xfrac := TRendererSpanRegisters.ds_xfrac;
-      yfrac := TRendererSpanRegisters.ds_yfrac;
+      L_shift := 7;
+      L_and1 := 261632;
+      L_and2 := 511;
+      LXfrac := TRendererSpanRegisters.ds_xfrac;
+      LYfrac := TRendererSpanRegisters.ds_yfrac;
       // Blocky mode, multiply by 3 (!!).
-      ds_xstep2 := TRendererSpanRegisters.ds_xstep * 3;
-      ds_ystep2 := TRendererSpanRegisters.ds_ystep * 3;
+      LDs_xstep2 := TRendererSpanRegisters.ds_xstep * 3;
+      LDs_ystep2 := TRendererSpanRegisters.ds_ystep * 3;
     end;
   FS1024x1024:
     begin
-      _shift := 6;
-      _and1 := 1047552;
-      _and2 := 1023;
-      xfrac := TRendererSpanRegisters.ds_xfrac;
-      yfrac := TRendererSpanRegisters.ds_yfrac;
+      L_shift := 6;
+      L_and1 := 1047552;
+      L_and2 := 1023;
+      LXfrac := TRendererSpanRegisters.ds_xfrac;
+      LYfrac := TRendererSpanRegisters.ds_yfrac;
       // Blocky mode, multiply by 3 (!!).
-      ds_xstep2 := TRendererSpanRegisters.ds_xstep * 3;
-      ds_ystep2 := TRendererSpanRegisters.ds_ystep * 3;
+      LDs_xstep2 := TRendererSpanRegisters.ds_xstep * 3;
+      LDs_ystep2 := TRendererSpanRegisters.ds_ystep * 3;
     end;
   FS2048x2048:
     begin
-      _shift := 5;
-      _and1 := 4192256;
-      _and2 := 2047;
-      xfrac := TRendererSpanRegisters.ds_xfrac;
-      yfrac := TRendererSpanRegisters.ds_yfrac;
+      L_shift := 5;
+      L_and1 := 4192256;
+      L_and2 := 2047;
+      LXfrac := TRendererSpanRegisters.ds_xfrac;
+      LYfrac := TRendererSpanRegisters.ds_yfrac;
       // Blocky mode, multiply by 3 (!!).
-      ds_xstep2 := TRendererSpanRegisters.ds_xstep * 3;
-      ds_ystep2 := TRendererSpanRegisters.ds_ystep * 3;
+      LDs_xstep2 := TRendererSpanRegisters.ds_xstep * 3;
+      LDs_ystep2 := TRendererSpanRegisters.ds_ystep * 3;
     end;
   else
     begin
-      _shift := 4;
-      _and1 := 16773120;
-      _and2 := 4095;
-      xfrac := TRendererSpanRegisters.ds_xfrac;
-      yfrac := TRendererSpanRegisters.ds_yfrac;
+      L_shift := 4;
+      L_and1 := 16773120;
+      L_and2 := 4095;
+      LXfrac := TRendererSpanRegisters.ds_xfrac;
+      LYfrac := TRendererSpanRegisters.ds_yfrac;
       // Blocky mode, multiply by 3 (!!).
-      ds_xstep2 := TRendererSpanRegisters.ds_xstep * 3;
-      ds_ystep2 := TRendererSpanRegisters.ds_ystep * 3;
+      LDs_xstep2 := TRendererSpanRegisters.ds_xstep * 3;
+      LDs_ystep2 := TRendererSpanRegisters.ds_ystep * 3;
     end;
   end;
 
-  if TRendererRipple.ds_ripple <> nil then
+  if Assigned(TRendererRipple.ds_ripple) then
   begin
-    rpl := TRendererRipple.ds_ripple;
+    LRpl := TRendererRipple.ds_ripple;
 
     case TRendererSpanRegisters.ds_size of
     FS64x64:
       if TRendererFlatInfo.ds_scale = ds512x512 then
       begin
-        rpl_shift := 19;
-        rpl_factor := 8;
+        LRpl_shift := 19;
+        LRpl_factor := 8;
       end
       else if TRendererFlatInfo.ds_scale = ds256x256 then
       begin
-        rpl_shift := 18;
-        rpl_factor := 4;
+        LRpl_shift := 18;
+        LRpl_factor := 4;
       end
       else if TRendererFlatInfo.ds_scale = ds128x128 then
       begin
-        rpl_shift := 17;
-        rpl_factor := 2;
+        LRpl_shift := 17;
+        LRpl_factor := 2;
       end
       else
       begin
-        rpl_shift := 16;
-        rpl_factor := 1;
+        LRpl_shift := 16;
+        LRpl_factor := 1;
       end;
     else
       begin
-        rpl_shift := 16;
-        rpl_factor := 1;
+        LRpl_shift := 16;
+        LRpl_factor := 1;
       end;
     end;
 
-    count := (ds_x2 - ds_x1) div 3;
-    if count < 0 then
+    LCount := (ds_x2 - ds_x1) div 3;
+    if LCount < 0 then
       exit;
 
-    for i := 0 to count do
+    for LI := 0 to LCount do
     begin
-      spot := (Cardinal(yfrac + rpl_factor * rpl[(Cardinal(xfrac) shr rpl_shift) and 127]) shr _shift) and (_and1) or
-              (Cardinal(xfrac + rpl_factor * rpl[(Cardinal(yfrac) shr rpl_shift) and 127]) shr FRACBITS) and _and2;
+      LSpot := (Cardinal(LYfrac + LRpl_factor * LRpl[(Cardinal(LXfrac) shr LRpl_shift) and 127]) shr L_shift) and (L_and1) or
+              (Cardinal(LXfrac + LRpl_factor * LRpl[(Cardinal(LYfrac) shr LRpl_shift) and 127]) shr FRACBITS) and L_and2;
       // Lowres/blocky mode does it twice,
       //  while scale is adjusted appropriately.
-      bdest := ds_colormap[ds_source[spot]];
-      dest^ := bdest;
-      inc(dest);
-      dest^ := bdest;
-      inc(dest);
-      dest^ := bdest;
-      inc(dest);
+      LBdest := ds_colormap[ds_source[LSpot]];
+      LDest^ := LBdest;
+      inc(LDest);
+      LDest^ := LBdest;
+      inc(LDest);
+      LDest^ := LBdest;
+      inc(LDest);
 
-      xfrac := xfrac + ds_xstep2;
-      yfrac := yfrac + ds_ystep2;
+      LXfrac := LXfrac + LDs_xstep2;
+      LYfrac := LYfrac + LDs_ystep2;
     end;
 
-    count := (ds_x2 - ds_x1) mod 3;
+    LCount := (ds_x2 - ds_x1) mod 3;
 
-    for i := 0 to count do
+    for LI := 0 to LCount do
     begin
-      spot := (Cardinal(yfrac) shr _shift) and (_and1) or (Cardinal(xfrac) shr FRACBITS) and _and2;
+      LSpot := (Cardinal(LYfrac) shr L_shift) and (L_and1) or (Cardinal(LXfrac) shr FRACBITS) and L_and2;
       // Lowres/blocky mode does it twice,
       //  while scale is adjusted appropriately.
-      dest^ := ds_colormap[ds_source[spot]];
-      inc(dest);
+      LDest^ := ds_colormap[ds_source[LSpot]];
+      inc(LDest);
 
-      xfrac := xfrac + TRendererSpanRegisters.ds_xstep;
-      yfrac := yfrac + TRendererSpanRegisters.ds_ystep;
+      LXfrac := LXfrac + TRendererSpanRegisters.ds_xstep;
+      LYfrac := LYfrac + TRendererSpanRegisters.ds_ystep;
     end;
 
   end
   else
   begin
-    count := (ds_x2 - ds_x1) div 3;
-    if count < 0 then
+    LCount := (ds_x2 - ds_x1) div 3;
+    if LCount < 0 then
       exit;
 
-    for i := 0 to count do
+    for LI := 0 to LCount do
     begin
-      spot := (Cardinal(yfrac) shr _shift) and (_and1) or (Cardinal(xfrac) shr FRACBITS) and _and2;
+      LSpot := (Cardinal(LYfrac) shr L_shift) and (L_and1) or (Cardinal(LXfrac) shr FRACBITS) and L_and2;
       // Lowres/blocky mode does it twice,
       //  while scale is adjusted appropriately.
-      bdest := ds_colormap[ds_source[spot]];
-      dest^ := bdest;
-      inc(dest);
-      dest^ := bdest;
-      inc(dest);
-      dest^ := bdest;
-      inc(dest);
+      LBdest := ds_colormap[ds_source[LSpot]];
+      LDest^ := LBdest;
+      inc(LDest);
+      LDest^ := LBdest;
+      inc(LDest);
+      LDest^ := LBdest;
+      inc(LDest);
 
-      xfrac := xfrac + ds_xstep2;
-      yfrac := yfrac + ds_ystep2;
+      LXfrac := LXfrac + LDs_xstep2;
+      LYfrac := LYfrac + LDs_ystep2;
     end;
 
-    count := (ds_x2 - ds_x1) mod 3;
+    LCount := (ds_x2 - ds_x1) mod 3;
 
-    for i := 0 to count do
+    for LI := 0 to LCount do
     begin
-      spot := (Cardinal(yfrac) shr _shift) and (_and1) or (Cardinal(xfrac) shr FRACBITS) and _and2;
+      LSpot := (Cardinal(LYfrac) shr L_shift) and (L_and1) or (Cardinal(LXfrac) shr FRACBITS) and L_and2;
       // Lowres/blocky mode does it twice,
       //  while scale is adjusted appropriately.
-      dest^ := ds_colormap[ds_source[spot]];
-      inc(dest);
+      LDest^ := ds_colormap[ds_source[LSpot]];
+      inc(LDest);
 
-      xfrac := xfrac + TRendererSpanRegisters.ds_xstep;
-      yfrac := yfrac + TRendererSpanRegisters.ds_ystep;
+      LXfrac := LXfrac + TRendererSpanRegisters.ds_xstep;
+      LYfrac := LYfrac + TRendererSpanRegisters.ds_ystep;
     end;
   end;
 end;
@@ -389,20 +389,20 @@ end;
 //==============================================================================
 class procedure TRendererSpanDrawers.R_DrawSpanMedium;
 var
-  xfrac: fixed_t;
-  yfrac: fixed_t;
-  xstep: fixed_t;
-  ystep: fixed_t;
-  dest: PByte;
-  count: integer;
-  i: integer;
-  spot: integer;
+  LXfrac: fixed_t;
+  LYfrac: fixed_t;
+  LXstep: fixed_t;
+  LYstep: fixed_t;
+  LDest: PByte;
+  LCount: integer;
+  LI: integer;
+  LSpot: integer;
 begin
-  dest := @((TRendererDraw.ylookup[ds_y]^)[TRendererDraw.columnofs[ds_x1]]);
+  LDest := @((TRendererDraw.ylookup[ds_y]^)[TRendererDraw.columnofs[ds_x1]]);
 
   // We do not check for zero spans here?
-  count := ds_x2 - ds_x1;
-  if count < 0 then
+  LCount := ds_x2 - ds_x1;
+  if LCount < 0 then
     exit;
 
   {$UNDEF RIPPLE}
@@ -416,24 +416,24 @@ end;
 //==============================================================================
 class procedure TRendererSpanDrawers.R_DrawSpanMedium_Ripple;
 var
-  xfrac: fixed_t;
-  yfrac: fixed_t;
-  xstep: fixed_t;
-  ystep: fixed_t;
-  dest: PByte;
-  count: integer;
-  i: integer;
-  spot: integer;
-  rpl: PIntegerArray;
+  LXfrac: fixed_t;
+  LYfrac: fixed_t;
+  LXstep: fixed_t;
+  LYstep: fixed_t;
+  LDest: PByte;
+  LCount: integer;
+  LI: integer;
+  LSpot: integer;
+  LRpl: PIntegerArray;
 begin
-  dest := @((TRendererDraw.ylookup[ds_y]^)[TRendererDraw.columnofs[ds_x1]]);
+  LDest := @((TRendererDraw.ylookup[ds_y]^)[TRendererDraw.columnofs[ds_x1]]);
 
   // We do not check for zero spans here?
-  count := ds_x2 - ds_x1;
-  if count < 0 then
+  LCount := ds_x2 - ds_x1;
+  if LCount < 0 then
     exit;
 
-  rpl := TRendererRipple.ds_ripple;
+  LRpl := TRendererRipple.ds_ripple;
   {$DEFINE RIPPLE}
   {$I R_DrawSpanMedium.inc}
 end;

@@ -28,9 +28,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit p_tick;
+
+{$I Doom32.inc}
 
 interface
 
@@ -96,7 +96,7 @@ type
     ///   Appends thinker to the end of the thinker list of the world. The zone memory of the thinker must come from
     ///   Z_Malloc and its first field be thinker_t.
     /// </summary>
-    class procedure P_AddThinker(thinker: Pthinker_t); static;
+    class procedure P_AddThinker(AThinker: Pthinker_t); static;
     //==============================================================================
     //
     // P_RemoveThinker
@@ -106,7 +106,7 @@ type
     ///   Marks the thinker for removal in the thinker list; it is not freed immediately but when its turn in the list
     ///   comes up.
     /// </summary>
-    class procedure P_RemoveThinker(thinker: Pthinker_t); static;
+    class procedure P_RemoveThinker(AThinker: Pthinker_t); static;
     //==============================================================================
     //
     // P_Ticker
@@ -127,7 +127,7 @@ type
     /// <summary>
     ///   Returns True when thinker has been marked as removed from the list and is waiting to be freed.
     /// </summary>
-    class function P_ThinkerIsRemoved(thinker: Pthinker_t): boolean; static;
+    class function P_ThinkerIsRemoved(AThinker: Pthinker_t): boolean; static;
     //==============================================================================
     //
     // P_ConfigureTickerConsole
@@ -297,7 +297,7 @@ end;
 //==============================================================================
 class function TTickRoutines.P_World: TEngineWorld;
 begin
-  if TTickerData.p_world_ref = nil then
+  if not Assigned(TTickerData.p_world_ref) then
     I_Error('P_ConfigureWorld() was not called: the world is missing');
   result := TTickerData.p_world_ref;
 end;
@@ -330,9 +330,9 @@ end;
 // the first thinker of a level can be added
 //
 //==============================================================================
-class procedure TTickRoutines.P_AddThinker(thinker: Pthinker_t);
+class procedure TTickRoutines.P_AddThinker(AThinker: Pthinker_t);
 begin
-  TTickerData.p_world_ref.Thinkers.Add(PThinkerNode(thinker));
+  TTickerData.p_world_ref.Thinkers.Add(PThinkerNode(AThinker));
 end;
 
 //==============================================================================
@@ -345,9 +345,9 @@ end;
 //                 https://www.doomworld.com/forum/topic/98789-fpcdoom-1124117-updated-dec-2-2019/?do=findComment&comment=2050845
 //
 //==============================================================================
-class procedure TTickRoutines.P_RemoveThinker(thinker: Pthinker_t);
+class procedure TTickRoutines.P_RemoveThinker(AThinker: Pthinker_t);
 begin
-  TTickerData.p_world_ref.Thinkers.Remove(PThinkerNode(thinker));
+  TTickerData.p_world_ref.Thinkers.Remove(PThinkerNode(AThinker));
 end;
 
 //==============================================================================
@@ -355,9 +355,9 @@ end;
 // P_ThinkerIsRemoved
 //
 //==============================================================================
-class function TTickRoutines.P_ThinkerIsRemoved(thinker: Pthinker_t): boolean;
+class function TTickRoutines.P_ThinkerIsRemoved(AThinker: Pthinker_t): boolean;
 begin
-  Result := TThinkerList.IsRemoved(PThinkerNode(thinker));
+  Result := TThinkerList.IsRemoved(PThinkerNode(AThinker));
 end;
 
 //==============================================================================
@@ -367,7 +367,7 @@ end;
 //==============================================================================
 class procedure TTickRoutines.P_Ticker;
 var
-  i: integer;
+  LI: integer;
 begin
   TTickState.isgamesuspended := true;
   // run the tic
@@ -388,14 +388,14 @@ begin
   if TTickState.LevelTime = 0 then
   begin
     TScriptMainRoutines.PS_EventMapStart;
-    for i := 0 to MAXPLAYERS - 1 do
-      if TGameSession.PlayerInGame[i] then
-        TScriptMainRoutines.PS_EventPlayerEnter(i);
+    for LI := 0 to MAXPLAYERS - 1 do
+      if TGameSession.PlayerInGame[LI] then
+        TScriptMainRoutines.PS_EventPlayerEnter(LI);
   end;
 
-  for i := 0 to MAXPLAYERS - 1 do
-    if TGameSession.PlayerInGame[i] then
-      TPlayerThinkRoutines.P_PlayerThink(@TGameSession.Players[i]);
+  for LI := 0 to MAXPLAYERS - 1 do
+    if TGameSession.PlayerInGame[LI] then
+      TPlayerThinkRoutines.P_PlayerThink(@TGameSession.Players[LI]);
 
 {$IFDEF HEXEN}
   if TTickState.TimerGame <> 0 then

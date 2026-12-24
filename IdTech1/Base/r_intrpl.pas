@@ -24,9 +24,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit r_intrpl;
+
+{$I Doom32.inc}
 
 // JVAL
 // Frame interpolation to exceed the 35fps limit
@@ -92,7 +92,7 @@ type
     ///   of what is interpolated: display player view data and weapon sprites, sectors seen by the renderer,
     ///   scrolling lines, polyobjects and mobjs, so frames between tics can be computed.
     /// </summary>
-    class procedure R_StoreInterpolationData(const tick: integer; const counts: integer); static;
+    class procedure R_StoreInterpolationData(const ATick: integer; const ACounts: integer); static;
     //==============================================================================
     //
     // R_RestoreInterpolationData
@@ -142,7 +142,7 @@ type
     ///   Disables interpolation for the next ticks game tics (after a teleport, a level load or a similar jump) and
     ///   resets the frame time.
     /// </summary>
-    class procedure R_SetInterpolateSkipTicks(const ticks: integer); static;
+    class procedure R_SetInterpolateSkipTicks(const ATicks: integer); static;
   end;
 
 implementation
@@ -252,35 +252,35 @@ type
       prevtic: fixed_t;
       frametime: integer;
   public
-    class procedure CmdInterpolate(const parm: string = ''); static;
-    class procedure CmdInterpolateOncapped(const parm: string = ''); static;
-    class function R_InterpolationCalcIF(const prev, next: fixed_t): fixed_t; static;
-    class function R_InterpolationCalcIF2(const prev, next: fixed_t): fixed_t; static;
-    class function R_InterpolationCalcSIF(const prev, next: smallint): smallint; static;
-    class function R_InterpolationCalcFF(const prev, next: float): float; static;
-    class procedure R_InterpolationCalcI(const pi: Piitem_t); static;
-    class procedure R_InterpolationCalcI2(const pi: Piitem_t); static;
-    class procedure R_InterpolationCalcSI(const pi: Piitem_t); static;
-    class function R_InterpolationCalcB(const prev, next: byte): byte; static;
-    class function R_InterpolationCalcA(const prev, next: angle_t): angle_t; static;
-    class procedure R_InterpolationCalcF(const pi: Piitem_t); static;
-    class procedure R_InterpolationCalcPolyRotation(const pi: Piitem_t); static;
-    class procedure R_InterpolationCalcPolyMove(const pi: Piitem_t); static;
-    class procedure R_InterpolationCalcSector(const sec: Psector_t); static;
-    class procedure R_InterpolationCalcMobj(const mo: Pmobj_t); static;
-    class procedure R_AddInterpolationItem(const addr: pointer; const typ: itype; const istruct: Pistruct_t); static;
-    class procedure R_RestoreInterpolationPolyRotate(const po: Ppolyobj_t); static;
-    class procedure R_RestoreInterpolationPolyMove(const po: Ppolyobj_t); static;
-    class procedure R_RestoreInterpolationSector(const sec: Psector_t); static;
-    class procedure R_RestoreInterpolationMobj(mo: Pmobj_t); static;
-    class function R_RestoreInterpolationData_thr1(p: pointer): integer; stdcall; static;
-    class function R_RestoreInterpolationData_thr2(p: pointer): integer; stdcall; static;
-    class function R_RestoreInterpolationData_thr3(p: pointer): integer; stdcall; static;
+    class procedure CmdInterpolate(const AParm: string = ''); static;
+    class procedure CmdInterpolateOncapped(const AParm: string = ''); static;
+    class function R_InterpolationCalcIF(const APrev, ANext: fixed_t): fixed_t; static;
+    class function R_InterpolationCalcIF2(const APrev, ANext: fixed_t): fixed_t; static;
+    class function R_InterpolationCalcSIF(const APrev, ANext: smallint): smallint; static;
+    class function R_InterpolationCalcFF(const APrev, ANext: float): float; static;
+    class procedure R_InterpolationCalcI(const APi: Piitem_t); static;
+    class procedure R_InterpolationCalcI2(const APi: Piitem_t); static;
+    class procedure R_InterpolationCalcSI(const APi: Piitem_t); static;
+    class function R_InterpolationCalcB(const APrev, ANext: byte): byte; static;
+    class function R_InterpolationCalcA(const APrev, ANext: angle_t): angle_t; static;
+    class procedure R_InterpolationCalcF(const APi: Piitem_t); static;
+    class procedure R_InterpolationCalcPolyRotation(const APi: Piitem_t); static;
+    class procedure R_InterpolationCalcPolyMove(const APi: Piitem_t); static;
+    class procedure R_InterpolationCalcSector(const ASec: Psector_t); static;
+    class procedure R_InterpolationCalcMobj(const AMo: Pmobj_t); static;
+    class procedure R_AddInterpolationItem(const AAddr: pointer; const ATyp: itype; const AIstruct: Pistruct_t); static;
+    class procedure R_RestoreInterpolationPolyRotate(const APo: Ppolyobj_t); static;
+    class procedure R_RestoreInterpolationPolyMove(const APo: Ppolyobj_t); static;
+    class procedure R_RestoreInterpolationSector(const ASec: Psector_t); static;
+    class procedure R_RestoreInterpolationMobj(AMo: Pmobj_t); static;
+    class function R_RestoreInterpolationData_thr1(AP: pointer): integer; stdcall; static;
+    class function R_RestoreInterpolationData_thr2(AP: pointer): integer; stdcall; static;
+    class function R_RestoreInterpolationData_thr3(AP: pointer): integer; stdcall; static;
     class procedure R_RestoreInterpolationData_Single_Thread; static;
     class function R_TotalInterpolationItems: integer; static;
-    class function R_DoInterpolate_thr1(p: pointer): integer; stdcall; static;
-    class function R_DoInterpolate_thr2(p: pointer): integer; stdcall; static;
-    class function R_DoInterpolate_thr3(p: pointer): integer; stdcall; static;
+    class function R_DoInterpolate_thr1(AP: pointer): integer; stdcall; static;
+    class function R_DoInterpolate_thr2(AP: pointer): integer; stdcall; static;
+    class function R_DoInterpolate_thr3(AP: pointer): integer; stdcall; static;
   end;
 
 //==============================================================================
@@ -288,20 +288,20 @@ type
 // CmdInterpolate
 //
 //==============================================================================
-class procedure TRendererInterpolationLocal.CmdInterpolate(const parm: string = '');
+class procedure TRendererInterpolationLocal.CmdInterpolate(const AParm: string = '');
 var
-  newval: boolean;
+  LNewval: boolean;
 begin
-  if parm = '' then
+  if AParm = '' then
   begin
     TConsolePrinter.Printf('Current setting: interpolate = %s.'#13#10, [TMiscState.truefalseStrings[TRendererInterpolation.interpolate]]);
     exit;
   end;
 
-  newval := TConsoleNumbers.EvaluateBoolean(parm, TRendererInterpolation.interpolate);
-  if newval <> TRendererInterpolation.interpolate then
+  LNewval := TConsoleNumbers.EvaluateBoolean(AParm, TRendererInterpolation.interpolate);
+  if LNewval <> TRendererInterpolation.interpolate then
   begin
-    TRendererInterpolation.interpolate := newval;
+    TRendererInterpolation.interpolate := LNewval;
     TRendererInterpolation.R_SetInterpolateSkipTicks(1);
   end;
 
@@ -313,20 +313,20 @@ end;
 // CmdInterpolateOncapped
 //
 //==============================================================================
-class procedure TRendererInterpolationLocal.CmdInterpolateOncapped(const parm: string = '');
+class procedure TRendererInterpolationLocal.CmdInterpolateOncapped(const AParm: string = '');
 var
-  newval: boolean;
+  LNewval: boolean;
 begin
-  if parm = '' then
+  if AParm = '' then
   begin
     TConsolePrinter.Printf('Current setting: interpolateoncapped = %s.'#13#10, [TMiscState.truefalseStrings[TRendererInterpolation.interpolateoncapped]]);
     exit;
   end;
 
-  newval := TConsoleNumbers.EvaluateBoolean(parm, TRendererInterpolation.interpolateoncapped);
-  if newval <> TRendererInterpolation.interpolateoncapped then
+  LNewval := TConsoleNumbers.EvaluateBoolean(AParm, TRendererInterpolation.interpolateoncapped);
+  if LNewval <> TRendererInterpolation.interpolateoncapped then
   begin
-    TRendererInterpolation.interpolateoncapped := newval;
+    TRendererInterpolation.interpolateoncapped := LNewval;
     TRendererInterpolation.R_SetInterpolateSkipTicks(1);
   end;
 
@@ -340,13 +340,13 @@ end;
 //==============================================================================
 class procedure TRendererInterpolation.R_InitInterpolations;
 var
-  i: integer;
+  LI: integer;
 begin
-  for i := 0 to NUMISTRUCTS - 1 do
+  for LI := 0 to NUMISTRUCTS - 1 do
   begin
-    TRendererInterpolationLocal.istructs[i].numitems := 0;
-    TRendererInterpolationLocal.istructs[i].realsize := 0;
-    TRendererInterpolationLocal.istructs[i].items := nil;
+    TRendererInterpolationLocal.istructs[LI].numitems := 0;
+    TRendererInterpolationLocal.istructs[LI].realsize := 0;
+    TRendererInterpolationLocal.istructs[LI].items := nil;
   end;
   TWorkerRoutines.MT_ZeroMemory(@TRendererInterpolationLocal.imobjs, SizeOf(TRendererInterpolationLocal.imobjs));
   TWorkerRoutines.MT_ZeroMemory(@TRendererInterpolationLocal.isectors, SizeOf(TRendererInterpolationLocal.isectors));
@@ -362,16 +362,16 @@ end;
 //==============================================================================
 class procedure TRendererInterpolation.R_ResetInterpolationBuffer;
 var
-  i: integer;
+  LI: integer;
 begin
-  for i := 0 to NUMISTRUCTS - 1 do
+  for LI := 0 to NUMISTRUCTS - 1 do
   begin
-    TDelphiRoutines.memfree(pointer(TRendererInterpolationLocal.istructs[i].items), TRendererInterpolationLocal.istructs[i].realsize * SizeOf(iitem_t));
-    TRendererInterpolationLocal.istructs[i].numitems := 0;
-    TRendererInterpolationLocal.istructs[i].realsize := 0;
+    TDelphiRoutines.memfree(pointer(TRendererInterpolationLocal.istructs[LI].items), TRendererInterpolationLocal.istructs[LI].realsize * SizeOf(iitem_t));
+    TRendererInterpolationLocal.istructs[LI].numitems := 0;
+    TRendererInterpolationLocal.istructs[LI].realsize := 0;
   end;
-  for i := 0 to NUM_SECTOR_INTERPOLATE_GROUPS - 1 do
-    TRendererInterpolationLocal.isectors[i].numsectors := 0;
+  for LI := 0 to NUM_SECTOR_INTERPOLATE_GROUPS - 1 do
+    TRendererInterpolationLocal.isectors[LI].numsectors := 0;
   TRendererInterpolationLocal.numismobjs := 0;
 end;
 
@@ -380,12 +380,12 @@ end;
 // R_InterpolationCalcIF
 //
 //==============================================================================
-class function TRendererInterpolationLocal.R_InterpolationCalcIF(const prev, next: fixed_t): fixed_t;
+class function TRendererInterpolationLocal.R_InterpolationCalcIF(const APrev, ANext: fixed_t): fixed_t;
 begin
-  if next = prev then
-    result := prev
+  if ANext = APrev then
+    result := APrev
   else
-    result := prev + round((next - prev) * TRendererInterpolation.ticfrac_f);
+    result := APrev + round((ANext - APrev) * TRendererInterpolation.ticfrac_f);
 end;
 
 //==============================================================================
@@ -393,24 +393,24 @@ end;
 // R_InterpolationCalcIF2
 //
 //==============================================================================
-class function TRendererInterpolationLocal.R_InterpolationCalcIF2(const prev, next: fixed_t): fixed_t;
+class function TRendererInterpolationLocal.R_InterpolationCalcIF2(const APrev, ANext: fixed_t): fixed_t;
 var
-  diff: integer;
+  LDiff: integer;
 begin
-  if next = prev then
-    result := prev
+  if ANext = APrev then
+    result := APrev
   else
   begin
-    diff := prev - next;
-    if (diff > II2MARGIN) or (diff < -II2MARGIN) then
+    LDiff := APrev - ANext;
+    if (LDiff > II2MARGIN) or (LDiff < -II2MARGIN) then
     begin
       if TRendererInterpolation.ticfrac < FRACUNIT div 2 then
-        result := prev
+        result := APrev
       else
-        result := next
+        result := ANext
     end
     else
-      result := prev + round((next - prev) * TRendererInterpolation.ticfrac_f);
+      result := APrev + round((ANext - APrev) * TRendererInterpolation.ticfrac_f);
   end;
 end;
 
@@ -419,24 +419,24 @@ end;
 // R_InterpolationCalcSIF
 //
 //==============================================================================
-class function TRendererInterpolationLocal.R_InterpolationCalcSIF(const prev, next: smallint): smallint;
+class function TRendererInterpolationLocal.R_InterpolationCalcSIF(const APrev, ANext: smallint): smallint;
 begin
-  if next = prev then
-    result := prev
+  if ANext = APrev then
+    result := APrev
   else
-    result := prev + round((next - prev) * TRendererInterpolation.ticfrac_f);
+    result := APrev + round((ANext - APrev) * TRendererInterpolation.ticfrac_f);
 end;
 
-class function TRendererInterpolationLocal.R_InterpolationCalcFF(const prev, next: float): float;
+class function TRendererInterpolationLocal.R_InterpolationCalcFF(const APrev, ANext: float): float;
 begin
-  if next = prev then
-    result := prev
+  if ANext = APrev then
+    result := APrev
   else
 {$IFDEF CPUX86}
-    result := prev + (next - prev) * TRendererInterpolation.ticfrac_f;
+    result := APrev + (ANext - APrev) * TRendererInterpolation.ticfrac_f;
 {$ELSE}
     // issue #40: the same Single as the 32 bit FPU, which keeps 64 bits of mantissa in the expression
-    result := TRendererInterpolationX87.InterpolateSingle(prev, next, TRendererInterpolation.ticfrac_f);
+    result := TRendererInterpolationX87.InterpolateSingle(APrev, ANext, TRendererInterpolation.ticfrac_f);
 {$ENDIF}
 end;
 
@@ -445,12 +445,12 @@ end;
 // R_InterpolationCalcI
 //
 //==============================================================================
-class procedure TRendererInterpolationLocal.R_InterpolationCalcI(const pi: Piitem_t);
+class procedure TRendererInterpolationLocal.R_InterpolationCalcI(const APi: Piitem_t);
 begin
-  if pi.inext = pi.iprev then
+  if APi.inext = APi.iprev then
     exit;
 
-  PInteger(pi.address)^ := pi.iprev + round((pi.inext - pi.iprev) * TRendererInterpolation.ticfrac_f);
+  PInteger(APi.address)^ := APi.iprev + round((APi.inext - APi.iprev) * TRendererInterpolation.ticfrac_f);
 end;
 
 //==============================================================================
@@ -458,23 +458,23 @@ end;
 // R_InterpolationCalcI2
 //
 //==============================================================================
-class procedure TRendererInterpolationLocal.R_InterpolationCalcI2(const pi: Piitem_t);
+class procedure TRendererInterpolationLocal.R_InterpolationCalcI2(const APi: Piitem_t);
 var
-  diff: integer;
+  LDiff: integer;
 begin
-  if pi.inext2 = pi.iprev2 then
+  if APi.inext2 = APi.iprev2 then
     exit;
 
-  diff := pi.inext2 - pi.iprev2;
-  if (diff > II2MARGIN) or (diff < -II2MARGIN) then
+  LDiff := APi.inext2 - APi.iprev2;
+  if (LDiff > II2MARGIN) or (LDiff < -II2MARGIN) then
   begin
     if TRendererInterpolation.ticfrac < FRACUNIT div 2 then
-      PInteger(pi.address)^ := pi.iprev2
+      PInteger(APi.address)^ := APi.iprev2
     else
-      PInteger(pi.address)^ := pi.inext2
+      PInteger(APi.address)^ := APi.inext2
   end
   else
-    PInteger(pi.address)^ := pi.iprev2 + round((pi.inext2 - pi.iprev2) * TRendererInterpolation.ticfrac_f);
+    PInteger(APi.address)^ := APi.iprev2 + round((APi.inext2 - APi.iprev2) * TRendererInterpolation.ticfrac_f);
 end;
 
 //==============================================================================
@@ -482,12 +482,12 @@ end;
 // R_InterpolationCalcSI
 //
 //==============================================================================
-class procedure TRendererInterpolationLocal.R_InterpolationCalcSI(const pi: Piitem_t);
+class procedure TRendererInterpolationLocal.R_InterpolationCalcSI(const APi: Piitem_t);
 begin
-  if pi.sinext = pi.siprev then
+  if APi.sinext = APi.siprev then
     exit;
 
-  PSmallInt(pi.address)^ := pi.siprev + round((pi.sinext - pi.siprev) * TRendererInterpolation.ticfrac_f);
+  PSmallInt(APi.address)^ := APi.siprev + round((APi.sinext - APi.siprev) * TRendererInterpolation.ticfrac_f);
 end;
 
 //==============================================================================
@@ -495,16 +495,16 @@ end;
 // R_InterpolationCalcB
 //
 //==============================================================================
-class function TRendererInterpolationLocal.R_InterpolationCalcB(const prev, next: byte): byte;
+class function TRendererInterpolationLocal.R_InterpolationCalcB(const APrev, ANext: byte): byte;
 begin
-  if next = prev then
-    result := prev
-  else if (next = 0) or (prev = 0) then // Hack for player.lookdir2
-    result := next
-  else if ((next > 247) and (prev < 8)) or ((next < 8) and (prev > 247)) then // Hack for player.lookdir2
+  if ANext = APrev then
+    result := APrev
+  else if (ANext = 0) or (APrev = 0) then // Hack for player.lookdir2
+    result := ANext
+  else if ((ANext > 247) and (APrev < 8)) or ((ANext < 8) and (APrev > 247)) then // Hack for player.lookdir2
     result := 0
   else
-    result := prev + (next - prev) * TRendererInterpolation.ticfrac div FRACUNIT;
+    result := APrev + (ANext - APrev) * TRendererInterpolation.ticfrac div FRACUNIT;
 end;
 
 //==============================================================================
@@ -512,43 +512,43 @@ end;
 // R_InterpolationCalcA
 //
 //==============================================================================
-class function TRendererInterpolationLocal.R_InterpolationCalcA(const prev, next: angle_t): angle_t;
+class function TRendererInterpolationLocal.R_InterpolationCalcA(const APrev, ANext: angle_t): angle_t;
 {$IFDEF CPUX86}
 var
-  prev_e, next_e, mid_e: float;
+  LPrev_e, LNext_e, LMid_e: float;
 {$ENDIF}
 begin
-  if prev = next then
-    result := prev
+  if APrev = ANext then
+    result := APrev
   else
   begin
-    if ((prev < ANG90) and (next > ANG270)) or
-       ((next < ANG90) and (prev > ANG270)) then
+    if ((APrev < ANG90) and (ANext > ANG270)) or
+       ((ANext < ANG90) and (APrev > ANG270)) then
     begin
 {$IFDEF CPUX86}
-      prev_e := prev / ANGLE_MAX;
-      next_e := next / ANGLE_MAX;
-      if prev > next then
-        next_e := next_e + 1.0
+      LPrev_e := APrev / ANGLE_MAX;
+      LNext_e := ANext / ANGLE_MAX;
+      if APrev > ANext then
+        LNext_e := LNext_e + 1.0
       else
-        prev_e := prev_e + 1.0;
+        LPrev_e := LPrev_e + 1.0;
 
-      mid_e := prev_e + (next_e - prev_e) * TRendererInterpolation.ticfrac_f;
-      if mid_e > 1.0 then
-        mid_e := mid_e - 1.0;
-      result := round(mid_e * ANGLE_MAX);
+      LMid_e := LPrev_e + (LNext_e - LPrev_e) * TRendererInterpolation.ticfrac_f;
+      if LMid_e > 1.0 then
+        LMid_e := LMid_e - 1.0;
+      result := round(LMid_e * ANGLE_MAX);
 {$ELSE}
       // issue #40: every Single is stored after an expression in 64 bits of mantissa, as the 32 bit FPU does
-      result := TRendererInterpolationX87.AngleAcrossZero(prev, next, TRendererInterpolation.ticfrac_f);
+      result := TRendererInterpolationX87.AngleAcrossZero(APrev, ANext, TRendererInterpolation.ticfrac_f);
 {$ENDIF}
     end
-    else if prev > next then
+    else if APrev > ANext then
     begin
-      result := prev - round((prev - next) * TRendererInterpolation.ticfrac_f);
+      result := APrev - round((APrev - ANext) * TRendererInterpolation.ticfrac_f);
     end
     else
     begin
-      result := prev + round((next - prev) * TRendererInterpolation.ticfrac_f);
+      result := APrev + round((ANext - APrev) * TRendererInterpolation.ticfrac_f);
     end;
   end;
 end;
@@ -558,15 +558,15 @@ end;
 // R_InterpolationCalcF
 //
 //==============================================================================
-class procedure TRendererInterpolationLocal.R_InterpolationCalcF(const pi: Piitem_t);
+class procedure TRendererInterpolationLocal.R_InterpolationCalcF(const APi: Piitem_t);
 begin
-  if pi.fnext = pi.fprev then
+  if APi.fnext = APi.fprev then
     exit;
 
 {$IFDEF CPUX86}
-  Pfloat(pi.address)^ := pi.fprev + (pi.fnext - pi.fprev) * TRendererInterpolation.ticfrac_f;
+  Pfloat(APi.address)^ := APi.fprev + (APi.fnext - APi.fprev) * TRendererInterpolation.ticfrac_f;
 {$ELSE}
-  Pfloat(pi.address)^ := TRendererInterpolationX87.InterpolateSingle(pi.fprev, pi.fnext, TRendererInterpolation.ticfrac_f);
+  Pfloat(APi.address)^ := TRendererInterpolationX87.InterpolateSingle(APi.fprev, APi.fnext, TRendererInterpolation.ticfrac_f);
 {$ENDIF}
 end;
 
@@ -575,17 +575,17 @@ end;
 // R_InterpolationCalcPolyRotation
 //
 //==============================================================================
-class procedure TRendererInterpolationLocal.R_InterpolationCalcPolyRotation(const pi: Piitem_t);
+class procedure TRendererInterpolationLocal.R_InterpolationCalcPolyRotation(const APi: Piitem_t);
 var
-  po: Ppolyobj_t;
+  LPo: Ppolyobj_t;
 begin
-  po := pi.address;
+  LPo := APi.address;
 
-  if po.nextangle = po.prevangle then
+  if LPo.nextangle = LPo.prevangle then
     exit;
 
-  po.angle := R_InterpolationCalcA(po.prevangle, po.nextangle);
-  TPolyobjRoutines.PO_RotatePolyIntrpl(po);
+  LPo.angle := R_InterpolationCalcA(LPo.prevangle, LPo.nextangle);
+  TPolyobjRoutines.PO_RotatePolyIntrpl(LPo);
 end;
 
 //==============================================================================
@@ -593,19 +593,19 @@ end;
 // R_InterpolationCalcPolyMove
 //
 //==============================================================================
-class procedure TRendererInterpolationLocal.R_InterpolationCalcPolyMove(const pi: Piitem_t);
+class procedure TRendererInterpolationLocal.R_InterpolationCalcPolyMove(const APi: Piitem_t);
 var
-  po: Ppolyobj_t;
+  LPo: Ppolyobj_t;
 begin
-  po := pi.address;
+  LPo := APi.address;
 
-  if po.nextx = po.prevx then
-    if po.nexty = po.prevy then
+  if LPo.nextx = LPo.prevx then
+    if LPo.nexty = LPo.prevy then
       exit;
 
-  po.x := R_InterpolationCalcIF(po.prevx, po.nextx);
-  po.y := R_InterpolationCalcIF(po.prevy, po.nexty);
-  TPolyobjRoutines.PO_MovePolyIntrpl(po);
+  LPo.x := R_InterpolationCalcIF(LPo.prevx, LPo.nextx);
+  LPo.y := R_InterpolationCalcIF(LPo.prevy, LPo.nexty);
+  TPolyobjRoutines.PO_MovePolyIntrpl(LPo);
 end;
 
 //==============================================================================
@@ -613,41 +613,41 @@ end;
 // R_InterpolationCalcSector
 //
 //==============================================================================
-class procedure TRendererInterpolationLocal.R_InterpolationCalcSector(const sec: Psector_t);
+class procedure TRendererInterpolationLocal.R_InterpolationCalcSector(const ASec: Psector_t);
 begin
-  sec.floorheight := R_InterpolationCalcIF2(sec.prev_floorheight, sec.next_floorheight);
-  sec.ceilingheight := R_InterpolationCalcIF2(sec.prev_ceilingheight, sec.next_ceilingheight);
-  sec.lightlevel := R_InterpolationCalcSIF(sec.prev_lightlevel, sec.next_lightlevel);
+  ASec.floorheight := R_InterpolationCalcIF2(ASec.prev_floorheight, ASec.next_floorheight);
+  ASec.ceilingheight := R_InterpolationCalcIF2(ASec.prev_ceilingheight, ASec.next_ceilingheight);
+  ASec.lightlevel := R_InterpolationCalcSIF(ASec.prev_lightlevel, ASec.next_lightlevel);
 {$IFDEF DOOM_OR_STRIFE}
   // JVAL: 30/9/2009
   // JVAL: 9/11/2015 Added strife offsets
-  sec.floor_xoffs := R_InterpolationCalcIF(sec.prev_floor_xoffs, sec.next_floor_xoffs);
-  sec.floor_yoffs := R_InterpolationCalcIF(sec.prev_floor_yoffs, sec.next_floor_yoffs);
-  sec.ceiling_xoffs := R_InterpolationCalcIF(sec.prev_ceiling_xoffs, sec.next_ceiling_xoffs);
-  sec.ceiling_yoffs := R_InterpolationCalcIF(sec.prev_ceiling_yoffs, sec.next_ceiling_yoffs);
+  ASec.floor_xoffs := R_InterpolationCalcIF(ASec.prev_floor_xoffs, ASec.next_floor_xoffs);
+  ASec.floor_yoffs := R_InterpolationCalcIF(ASec.prev_floor_yoffs, ASec.next_floor_yoffs);
+  ASec.ceiling_xoffs := R_InterpolationCalcIF(ASec.prev_ceiling_xoffs, ASec.next_ceiling_xoffs);
+  ASec.ceiling_yoffs := R_InterpolationCalcIF(ASec.prev_ceiling_yoffs, ASec.next_ceiling_yoffs);
 {$ENDIF}
-  if sec.renderflags and SRF_INTERPOLATE_ROTATE <> 0 then
+  if ASec.renderflags and SRF_INTERPOLATE_ROTATE <> 0 then
   begin
-    sec.floorangle := R_InterpolationCalcA(sec.prev_floorangle, sec.next_floorangle);
-    sec.flooranglex := R_InterpolationCalcIF(sec.prev_flooranglex, sec.next_flooranglex);
-    sec.floorangley := R_InterpolationCalcIF(sec.prev_floorangley, sec.next_floorangley);
-    sec.ceilingangle := R_InterpolationCalcA(sec.prev_ceilingangle, sec.next_ceilingangle);
-    sec.ceilinganglex := R_InterpolationCalcIF(sec.prev_ceilinganglex, sec.next_ceilinganglex);
-    sec.ceilingangley := R_InterpolationCalcIF(sec.prev_ceilingangley, sec.next_ceilingangley);
+    ASec.floorangle := R_InterpolationCalcA(ASec.prev_floorangle, ASec.next_floorangle);
+    ASec.flooranglex := R_InterpolationCalcIF(ASec.prev_flooranglex, ASec.next_flooranglex);
+    ASec.floorangley := R_InterpolationCalcIF(ASec.prev_floorangley, ASec.next_floorangley);
+    ASec.ceilingangle := R_InterpolationCalcA(ASec.prev_ceilingangle, ASec.next_ceilingangle);
+    ASec.ceilinganglex := R_InterpolationCalcIF(ASec.prev_ceilinganglex, ASec.next_ceilinganglex);
+    ASec.ceilingangley := R_InterpolationCalcIF(ASec.prev_ceilingangley, ASec.next_ceilingangley);
   end;
-  if sec.renderflags and SRF_INTERPOLATE_FLOORSLOPE <> 0 then
+  if ASec.renderflags and SRF_INTERPOLATE_FLOORSLOPE <> 0 then
   begin
-    sec.fa := R_InterpolationCalcFF(sec.prev_fa, sec.next_fa);
-    sec.fb := R_InterpolationCalcFF(sec.prev_fb, sec.next_fb);
-    sec.fd := R_InterpolationCalcFF(sec.prev_fd, sec.next_fd);
-    sec.fic := R_InterpolationCalcFF(sec.prev_fic, sec.next_fic);
+    ASec.fa := R_InterpolationCalcFF(ASec.prev_fa, ASec.next_fa);
+    ASec.fb := R_InterpolationCalcFF(ASec.prev_fb, ASec.next_fb);
+    ASec.fd := R_InterpolationCalcFF(ASec.prev_fd, ASec.next_fd);
+    ASec.fic := R_InterpolationCalcFF(ASec.prev_fic, ASec.next_fic);
   end;
-  if sec.renderflags and SRF_INTERPOLATE_CEILINGSLOPE <> 0 then
+  if ASec.renderflags and SRF_INTERPOLATE_CEILINGSLOPE <> 0 then
   begin
-    sec.ca := R_InterpolationCalcFF(sec.prev_ca, sec.next_ca);
-    sec.cb := R_InterpolationCalcFF(sec.prev_cb, sec.next_cb);
-    sec.cd := R_InterpolationCalcFF(sec.prev_cd, sec.next_cd);
-    sec.cic := R_InterpolationCalcFF(sec.prev_cic, sec.next_cic);
+    ASec.ca := R_InterpolationCalcFF(ASec.prev_ca, ASec.next_ca);
+    ASec.cb := R_InterpolationCalcFF(ASec.prev_cb, ASec.next_cb);
+    ASec.cd := R_InterpolationCalcFF(ASec.prev_cd, ASec.next_cd);
+    ASec.cic := R_InterpolationCalcFF(ASec.prev_cic, ASec.next_cic);
   end;
 end;
 
@@ -656,12 +656,12 @@ end;
 // R_InterpolationCalcMobj
 //
 //==============================================================================
-class procedure TRendererInterpolationLocal.R_InterpolationCalcMobj(const mo: Pmobj_t);
+class procedure TRendererInterpolationLocal.R_InterpolationCalcMobj(const AMo: Pmobj_t);
 begin
-  mo.x := R_InterpolationCalcIF(mo.prevx, mo.nextx);
-  mo.y := R_InterpolationCalcIF(mo.prevy, mo.nexty);
-  mo.z := R_InterpolationCalcIF(mo.prevz, mo.nextz);
-  mo.angle := R_InterpolationCalcA(mo.prevangle, mo.nextangle);
+  AMo.x := R_InterpolationCalcIF(AMo.prevx, AMo.nextx);
+  AMo.y := R_InterpolationCalcIF(AMo.prevy, AMo.nexty);
+  AMo.z := R_InterpolationCalcIF(AMo.prevz, AMo.nextz);
+  AMo.angle := R_InterpolationCalcA(AMo.prevangle, AMo.nextangle);
 end;
 
 //==============================================================================
@@ -669,159 +669,159 @@ end;
 // R_AddInterpolationItem
 //
 //==============================================================================
-class procedure TRendererInterpolationLocal.R_AddInterpolationItem(const addr: pointer; const typ: itype; const istruct: Pistruct_t);
+class procedure TRendererInterpolationLocal.R_AddInterpolationItem(const AAddr: pointer; const ATyp: itype; const AIstruct: Pistruct_t);
 var
-  newrealsize: integer;
-  pisector: Psectorinterpolatearray_t;
-  sec: Psector_t;
-  pi: Piitem_t;
+  LNewrealsize: integer;
+  LPisector: Psectorinterpolatearray_t;
+  LSec: Psector_t;
+  LPi: Piitem_t;
 begin
-  if typ = imobj then
+  if ATyp = imobj then
   begin
-    imobjs[numismobjs] := addr;
+    imobjs[numismobjs] := AAddr;
     if numismobjs < $FFFF then
       inc(numismobjs);
-    Pmobj_t(addr).prevx := Pmobj_t(addr).nextx;
-    Pmobj_t(addr).prevy := Pmobj_t(addr).nexty;
-    Pmobj_t(addr).prevz := Pmobj_t(addr).nextz;
-    Pmobj_t(addr).prevangle := Pmobj_t(addr).nextangle;
-    Pmobj_t(addr).nextx := Pmobj_t(addr).x;
-    Pmobj_t(addr).nexty := Pmobj_t(addr).y;
-    Pmobj_t(addr).nextz := Pmobj_t(addr).z;
-    Pmobj_t(addr).nextangle := Pmobj_t(addr).angle;
-    inc(Pmobj_t(addr).intrplcnt);
+    Pmobj_t(AAddr).prevx := Pmobj_t(AAddr).nextx;
+    Pmobj_t(AAddr).prevy := Pmobj_t(AAddr).nexty;
+    Pmobj_t(AAddr).prevz := Pmobj_t(AAddr).nextz;
+    Pmobj_t(AAddr).prevangle := Pmobj_t(AAddr).nextangle;
+    Pmobj_t(AAddr).nextx := Pmobj_t(AAddr).x;
+    Pmobj_t(AAddr).nexty := Pmobj_t(AAddr).y;
+    Pmobj_t(AAddr).nextz := Pmobj_t(AAddr).z;
+    Pmobj_t(AAddr).nextangle := Pmobj_t(AAddr).angle;
+    inc(Pmobj_t(AAddr).intrplcnt);
     exit;
   end;
 
-  if typ = isector then
+  if ATyp = isector then
   begin
-    pisector := @isectors[Psector_t(addr).interpolate_group];
-    if pisector.numsectors < $FFFF then
+    LPisector := @isectors[Psector_t(AAddr).interpolate_group];
+    if LPisector.numsectors < $FFFF then
     begin
-      sec := Psector_t(addr);
-      pisector.sectors[pisector.numsectors] := sec;
-      inc(pisector.numsectors);
+      LSec := Psector_t(AAddr);
+      LPisector.sectors[LPisector.numsectors] := LSec;
+      inc(LPisector.numsectors);
 
-      sec.prev_floorheight := sec.next_floorheight;
-      sec.prev_ceilingheight := sec.next_ceilingheight;
-      sec.prev_lightlevel := sec.next_lightlevel;
-      sec.next_floorheight := sec.floorheight;
-      sec.next_ceilingheight := sec.ceilingheight;
-      sec.next_lightlevel := sec.lightlevel;
+      LSec.prev_floorheight := LSec.next_floorheight;
+      LSec.prev_ceilingheight := LSec.next_ceilingheight;
+      LSec.prev_lightlevel := LSec.next_lightlevel;
+      LSec.next_floorheight := LSec.floorheight;
+      LSec.next_ceilingheight := LSec.ceilingheight;
+      LSec.next_lightlevel := LSec.lightlevel;
 {$IFDEF DOOM_OR_STRIFE}
       // JVAL: 30/9/2009
       // JVAL: 9/11/2015 Added strife offsets
-      sec.prev_floor_xoffs := sec.next_floor_xoffs;
-      sec.prev_floor_yoffs := sec.next_floor_yoffs;
-      sec.prev_ceiling_xoffs := sec.next_ceiling_xoffs;
-      sec.prev_ceiling_yoffs := sec.next_ceiling_yoffs;
-      sec.next_floor_xoffs := sec.floor_xoffs;
-      sec.next_floor_yoffs := sec.floor_yoffs;
-      sec.next_ceiling_xoffs := sec.ceiling_xoffs;
-      sec.next_ceiling_yoffs := sec.ceiling_yoffs;
+      LSec.prev_floor_xoffs := LSec.next_floor_xoffs;
+      LSec.prev_floor_yoffs := LSec.next_floor_yoffs;
+      LSec.prev_ceiling_xoffs := LSec.next_ceiling_xoffs;
+      LSec.prev_ceiling_yoffs := LSec.next_ceiling_yoffs;
+      LSec.next_floor_xoffs := LSec.floor_xoffs;
+      LSec.next_floor_yoffs := LSec.floor_yoffs;
+      LSec.next_ceiling_xoffs := LSec.ceiling_xoffs;
+      LSec.next_ceiling_yoffs := LSec.ceiling_yoffs;
 {$ENDIF}
-      if sec.renderflags and SRF_INTERPOLATE_ROTATE <> 0 then
+      if LSec.renderflags and SRF_INTERPOLATE_ROTATE <> 0 then
       begin
-        sec.prev_floorangle := sec.next_floorangle;
-        sec.prev_flooranglex := sec.next_flooranglex;
-        sec.prev_floorangley := sec.next_floorangley;
-        sec.prev_ceilingangle := sec.next_ceilingangle;
-        sec.prev_ceilinganglex := sec.next_ceilinganglex;
-        sec.prev_ceilingangley := sec.next_ceilingangley;
-        sec.next_floorangle := sec.floorangle;
-        sec.next_flooranglex := sec.flooranglex;
-        sec.next_floorangley := sec.floorangley;
-        sec.next_ceilingangle := sec.ceilingangle;
-        sec.next_ceilinganglex := sec.ceilinganglex;
-        sec.next_ceilingangley := sec.ceilingangley;
+        LSec.prev_floorangle := LSec.next_floorangle;
+        LSec.prev_flooranglex := LSec.next_flooranglex;
+        LSec.prev_floorangley := LSec.next_floorangley;
+        LSec.prev_ceilingangle := LSec.next_ceilingangle;
+        LSec.prev_ceilinganglex := LSec.next_ceilinganglex;
+        LSec.prev_ceilingangley := LSec.next_ceilingangley;
+        LSec.next_floorangle := LSec.floorangle;
+        LSec.next_flooranglex := LSec.flooranglex;
+        LSec.next_floorangley := LSec.floorangley;
+        LSec.next_ceilingangle := LSec.ceilingangle;
+        LSec.next_ceilinganglex := LSec.ceilinganglex;
+        LSec.next_ceilingangley := LSec.ceilingangley;
       end;
-      if sec.renderflags and SRF_INTERPOLATE_FLOORSLOPE <> 0 then
+      if LSec.renderflags and SRF_INTERPOLATE_FLOORSLOPE <> 0 then
       begin
-        sec.prev_fa := sec.next_fa;
-        sec.prev_fb := sec.next_fb;
-        sec.prev_fd := sec.next_fd;
-        sec.prev_fic := sec.next_fic;
-        sec.next_fa := sec.fa;
-        sec.next_fb := sec.fb;
-        sec.next_fd := sec.fd;
-        sec.next_fic := sec.fic;
+        LSec.prev_fa := LSec.next_fa;
+        LSec.prev_fb := LSec.next_fb;
+        LSec.prev_fd := LSec.next_fd;
+        LSec.prev_fic := LSec.next_fic;
+        LSec.next_fa := LSec.fa;
+        LSec.next_fb := LSec.fb;
+        LSec.next_fd := LSec.fd;
+        LSec.next_fic := LSec.fic;
       end;
-      if sec.renderflags and SRF_INTERPOLATE_CEILINGSLOPE <> 0 then
+      if LSec.renderflags and SRF_INTERPOLATE_CEILINGSLOPE <> 0 then
       begin
-        sec.prev_ca := sec.next_ca;
-        sec.prev_cb := sec.next_cb;
-        sec.prev_cd := sec.next_cd;
-        sec.prev_cic := sec.next_cic;
-        sec.next_ca := sec.ca;
-        sec.next_cb := sec.cb;
-        sec.next_cd := sec.cd;
-        sec.next_cic := sec.cic;
+        LSec.prev_ca := LSec.next_ca;
+        LSec.prev_cb := LSec.next_cb;
+        LSec.prev_cd := LSec.next_cd;
+        LSec.prev_cic := LSec.next_cic;
+        LSec.next_ca := LSec.ca;
+        LSec.next_cb := LSec.cb;
+        LSec.next_cd := LSec.cd;
+        LSec.next_cic := LSec.cic;
       end;
-      inc(sec.intrplcnt);
+      inc(LSec.intrplcnt);
     end;
     exit;
   end;
 
-  if istruct.realsize <= istruct.numitems then
+  if AIstruct.realsize <= AIstruct.numitems then
   begin
-    newrealsize := istruct.realsize + IGROWSTEP;
-    TDelphiRoutines.realloc(pointer(istruct.items), istruct.realsize * SizeOf(iitem_t), newrealsize * SizeOf(iitem_t));
-    TDelphiRoutines.ZeroMemory(@istruct.items[istruct.realsize], IGROWSTEP * SizeOf(iitem_t));
-    istruct.realsize := newrealsize;
+    LNewrealsize := AIstruct.realsize + IGROWSTEP;
+    TDelphiRoutines.realloc(pointer(AIstruct.items), AIstruct.realsize * SizeOf(iitem_t), LNewrealsize * SizeOf(iitem_t));
+    TDelphiRoutines.ZeroMemory(@AIstruct.items[AIstruct.realsize], IGROWSTEP * SizeOf(iitem_t));
+    AIstruct.realsize := LNewrealsize;
   end;
-  pi := @istruct.items[istruct.numitems];
-  pi.lastaddress := pi.address;
-  pi.address := addr;
-  pi._type := typ;
-  case typ of
+  LPi := @AIstruct.items[AIstruct.numitems];
+  LPi.lastaddress := LPi.address;
+  LPi.address := AAddr;
+  LPi._type := ATyp;
+  case ATyp of
     iinteger:
       begin
-        pi.iprev := pi.inext;
-        pi.inext := PInteger(addr)^;
+        LPi.iprev := LPi.inext;
+        LPi.inext := PInteger(AAddr)^;
       end;
     iinteger2:
       begin
-        pi.iprev2 := pi.inext2;
-        pi.inext2 := PInteger(addr)^;
+        LPi.iprev2 := LPi.inext2;
+        LPi.inext2 := PInteger(AAddr)^;
       end;
     ismallint:
       begin
-        pi.siprev := pi.sinext;
-        pi.sinext := PSmallInt(addr)^;
+        LPi.siprev := LPi.sinext;
+        LPi.sinext := PSmallInt(AAddr)^;
       end;
     ibyte:
       begin
-        pi.bprev := pi.bnext;
-        pi.bnext := PByte(addr)^;
+        LPi.bprev := LPi.bnext;
+        LPi.bnext := PByte(AAddr)^;
       end;
     iangle:
       begin
-        pi.aprev := pi.anext;
-        pi.anext := Pangle_t(addr)^;
+        LPi.aprev := LPi.anext;
+        LPi.anext := Pangle_t(AAddr)^;
       end;
     ifloat:
       begin
-        pi.fprev := pi.fnext;
-        pi.fnext := Pfloat(addr)^;
+        LPi.fprev := LPi.fnext;
+        LPi.fnext := Pfloat(AAddr)^;
       end;
     ipolyrotate:
       begin
-        TPolyobjRoutines.PO_SaveSegsIntrpl(Ppolyobj_t(addr));
-        Ppolyobj_t(addr).nextangle := Ppolyobj_t(addr).angle;
-        Ppolyobj_t(addr).angle := Ppolyobj_t(addr).prevangle;
-        TPolyobjRoutines.PO_RotatePolyIntrpl(Ppolyobj_t(addr));
+        TPolyobjRoutines.PO_SaveSegsIntrpl(Ppolyobj_t(AAddr));
+        Ppolyobj_t(AAddr).nextangle := Ppolyobj_t(AAddr).angle;
+        Ppolyobj_t(AAddr).angle := Ppolyobj_t(AAddr).prevangle;
+        TPolyobjRoutines.PO_RotatePolyIntrpl(Ppolyobj_t(AAddr));
       end;
     ipolymove:
       begin
-        TPolyobjRoutines.PO_SaveSegsIntrpl(Ppolyobj_t(addr));
-        Ppolyobj_t(addr).x := Ppolyobj_t(addr).prevx;
-        Ppolyobj_t(addr).y := Ppolyobj_t(addr).prevy;
-        Ppolyobj_t(addr).nextx := Ppolyobj_t(addr).startspot.x;
-        Ppolyobj_t(addr).nexty := Ppolyobj_t(addr).startspot.y;
-        TPolyobjRoutines.PO_MovePolyIntrpl(Ppolyobj_t(addr));
+        TPolyobjRoutines.PO_SaveSegsIntrpl(Ppolyobj_t(AAddr));
+        Ppolyobj_t(AAddr).x := Ppolyobj_t(AAddr).prevx;
+        Ppolyobj_t(AAddr).y := Ppolyobj_t(AAddr).prevy;
+        Ppolyobj_t(AAddr).nextx := Ppolyobj_t(AAddr).startspot.x;
+        Ppolyobj_t(AAddr).nexty := Ppolyobj_t(AAddr).startspot.y;
+        TPolyobjRoutines.PO_MovePolyIntrpl(Ppolyobj_t(AAddr));
       end;
   end;
-  inc(istruct.numitems);
+  inc(AIstruct.numitems);
 end;
 
 // JVAL: Skip interpolation if we have teleport
@@ -831,14 +831,14 @@ end;
 // R_StoreInterpolationData
 //
 //==============================================================================
-class procedure TRendererInterpolation.R_StoreInterpolationData(const tick: integer; const counts: integer);
+class procedure TRendererInterpolation.R_StoreInterpolationData(const ATick: integer; const ACounts: integer);
 var
-  sec: Psector_t;
-  li: Pline_t;
-  si: PSide_t;
-  i, j: integer;
-  player: Pplayer_t;
-  th: Pthinker_t;
+  LSec: Psector_t;
+  LLi: Pline_t;
+  LSi: PSide_t;
+  LI, LJ: integer;
+  LPlayer: Pplayer_t;
+  LTh: Pthinker_t;
 begin
   if TRendererInterpolationLocal.prevtic > 0 then
     if TGameSession.GameTic = TRendererInterpolationLocal.prevtic then
@@ -846,104 +846,104 @@ begin
 
 {$IFDEF DEBUG}
   I_DevWarning('R_StoreInterpolationData(): - start - fractime = %5.3f, gametic = %d'#13#10, [TSystemRoutines.I_GetFracTime / FRACUNIT, TGameSession.GameTic]);
-  I_DevWarning('R_StoreInterpolationData(): - gametic = %d, tick = %d, time = %d'#13#10, [TGameSession.GameTic, tick, TSystemRoutines.I_GetTime]);
+  I_DevWarning('R_StoreInterpolationData(): - gametic = %d, tick = %d, time = %d'#13#10, [TGameSession.GameTic, ATick, TSystemRoutines.I_GetTime]);
 {$ENDIF}
   TRendererInterpolationLocal.prevtic := TGameSession.GameTic;
-  TRendererInterpolationLocal.interpolationcount := counts;
-  for i := 0 to NUMISTRUCTS - 1 do
-    TRendererInterpolationLocal.istructs[i].numitems := 0;
-  for i := 0 to NUM_SECTOR_INTERPOLATE_GROUPS - 1 do
-    TRendererInterpolationLocal.isectors[i].numsectors := 0;
+  TRendererInterpolationLocal.interpolationcount := ACounts;
+  for LI := 0 to NUMISTRUCTS - 1 do
+    TRendererInterpolationLocal.istructs[LI].numitems := 0;
+  for LI := 0 to NUM_SECTOR_INTERPOLATE_GROUPS - 1 do
+    TRendererInterpolationLocal.isectors[LI].numsectors := 0;
   TRendererInterpolationLocal.numismobjs := 0;
 
   // Interpolate player
-  player := @TGameSession.Players[TGameSession.displayplayer];
+  LPlayer := @TGameSession.Players[TGameSession.displayplayer];
 
-  TRendererInterpolationLocal.R_AddInterpolationItem(@player.lookdir, iinteger, @TRendererInterpolationLocal.istructs[IDS_PLAYER]);
-  TRendererInterpolationLocal.R_AddInterpolationItem(@player.lookdir16, iinteger, @TRendererInterpolationLocal.istructs[IDS_PLAYER]); // JVAL Smooth Look Up/Down
-  TRendererInterpolationLocal.R_AddInterpolationItem(@player.lookdir2, ibyte, @TRendererInterpolationLocal.istructs[IDS_PLAYER]);
-  TRendererInterpolationLocal.R_AddInterpolationItem(@player.teleporttics, iinteger, @TRendererInterpolationLocal.istructs[IDS_PLAYER]);
-  TRendererInterpolationLocal.R_AddInterpolationItem(@player.quaketics, iinteger, @TRendererInterpolationLocal.istructs[IDS_PLAYER]);
-  for i := 0 to Ord(NUMPSPRITES) - 1 do
+  TRendererInterpolationLocal.R_AddInterpolationItem(@LPlayer.lookdir, iinteger, @TRendererInterpolationLocal.istructs[IDS_PLAYER]);
+  TRendererInterpolationLocal.R_AddInterpolationItem(@LPlayer.lookdir16, iinteger, @TRendererInterpolationLocal.istructs[IDS_PLAYER]); // JVAL Smooth Look Up/Down
+  TRendererInterpolationLocal.R_AddInterpolationItem(@LPlayer.lookdir2, ibyte, @TRendererInterpolationLocal.istructs[IDS_PLAYER]);
+  TRendererInterpolationLocal.R_AddInterpolationItem(@LPlayer.teleporttics, iinteger, @TRendererInterpolationLocal.istructs[IDS_PLAYER]);
+  TRendererInterpolationLocal.R_AddInterpolationItem(@LPlayer.quaketics, iinteger, @TRendererInterpolationLocal.istructs[IDS_PLAYER]);
+  for LI := 0 to Ord(NUMPSPRITES) - 1 do
   begin
-    TRendererInterpolationLocal.R_AddInterpolationItem(@player.psprites[i].sx, iinteger, @TRendererInterpolationLocal.istructs[IDS_PLAYER]);
-    TRendererInterpolationLocal.R_AddInterpolationItem(@player.psprites[i].sy, iinteger, @TRendererInterpolationLocal.istructs[IDS_PLAYER]);
+    TRendererInterpolationLocal.R_AddInterpolationItem(@LPlayer.psprites[LI].sx, iinteger, @TRendererInterpolationLocal.istructs[IDS_PLAYER]);
+    TRendererInterpolationLocal.R_AddInterpolationItem(@LPlayer.psprites[LI].sy, iinteger, @TRendererInterpolationLocal.istructs[IDS_PLAYER]);
   end;
-  sec := TRendererMain.R_PointInSubsector(TRendererMain.viewx, TRendererMain.viewy).sector;
-  if sec.renderflags and SRF_NO_INTERPOLATE = 0 then
-    TRendererInterpolationLocal.R_AddInterpolationItem(@player.viewz, iinteger, @TRendererInterpolationLocal.istructs[IDS_PLAYER]);
+  LSec := TRendererMain.R_PointInSubsector(TRendererMain.viewx, TRendererMain.viewy).sector;
+  if LSec.renderflags and SRF_NO_INTERPOLATE = 0 then
+    TRendererInterpolationLocal.R_AddInterpolationItem(@LPlayer.viewz, iinteger, @TRendererInterpolationLocal.istructs[IDS_PLAYER]);
 
   // Interpolate Sectors
-  sec := @TSetupBaseRoutines.sectors[0];
-  for i := 0 to TSetupBaseRoutines.numsectors - 1 do
+  LSec := @TSetupBaseRoutines.sectors[0];
+  for LI := 0 to TSetupBaseRoutines.numsectors - 1 do
   begin
-    if sec.rendervalidcount = TRendererMain.rendervalidcount then
-      if sec.renderflags and SRF_NO_INTERPOLATE = 0 then
+    if LSec.rendervalidcount = TRendererMain.rendervalidcount then
+      if LSec.renderflags and SRF_NO_INTERPOLATE = 0 then
       begin
-        TRendererInterpolationLocal.R_AddInterpolationItem(sec, isector, nil);
-        inc(sec);
+        TRendererInterpolationLocal.R_AddInterpolationItem(LSec, isector, nil);
+        inc(LSec);
         Continue;
       end;
-    sec.intrplcnt := 0;
-    inc(sec);
+    LSec.intrplcnt := 0;
+    inc(LSec);
   end;
 
   // Interpolate Lines
-  li := @TSetupBaseRoutines.lines[0];
-  for i := 0 to TSetupBaseRoutines.numlines - 1 do
+  LLi := @TSetupBaseRoutines.lines[0];
+  for LI := 0 to TSetupBaseRoutines.numlines - 1 do
   begin
-    if (li.special <> 0)
-{$IFDEF DOOM_OR_STRIFE} or (li.tag <> 0)
+    if (LLi.special <> 0)
+{$IFDEF DOOM_OR_STRIFE} or (LLi.tag <> 0)
 {$ENDIF} then // JVAL: For scroll specials 1024, 1025 & 1026
-      for j := 0 to 1 do
+      for LJ := 0 to 1 do
       begin
-        if li.sidenum[j] > -1 then
+        if LLi.sidenum[LJ] > -1 then
         begin
-          si := @TSetupBaseRoutines.sides[li.sidenum[j]];
-          TRendererInterpolationLocal.R_AddInterpolationItem(@si.textureoffset, iinteger2, @TRendererInterpolationLocal.istructs[IDS_LINES]);
-          TRendererInterpolationLocal.R_AddInterpolationItem(@si.rowoffset, iinteger2, @TRendererInterpolationLocal.istructs[IDS_LINES]);
+          LSi := @TSetupBaseRoutines.sides[LLi.sidenum[LJ]];
+          TRendererInterpolationLocal.R_AddInterpolationItem(@LSi.textureoffset, iinteger2, @TRendererInterpolationLocal.istructs[IDS_LINES]);
+          TRendererInterpolationLocal.R_AddInterpolationItem(@LSi.rowoffset, iinteger2, @TRendererInterpolationLocal.istructs[IDS_LINES]);
         end;
       end;
-    inc(li);
+    inc(LLi);
   end;
 
   // Poly objects
   if TRendererInterpolation.interpolatepolyobjs then
     // JVAL: Polyobj interpolation may cause desync, needs verification
     if not TGameSession.DemoPlayback and not TGameSession.DemoRecording then
-      for i := 0 to TPolyobjRoutines.po_NumPolyobjs - 1 do
-        if TPolyobjRoutines.polyobjs[i].specialdata <> nil then
+      for LI := 0 to TPolyobjRoutines.po_NumPolyobjs - 1 do
+        if Assigned(TPolyobjRoutines.polyobjs[LI].specialdata) then
         begin
-          if (@Ppolyevent_t(TPolyobjRoutines.polyobjs[i].specialdata).thinker._function.acp1 = @TPolyobjRoutines.TH_MovePoly) or
-             ((@Ppolydoor_t(TPolyobjRoutines.polyobjs[i].specialdata).thinker._function.acp1 = @TPolyobjRoutines.TH_PolyDoor) and (Ppolydoor_t(TPolyobjRoutines.polyobjs[i].specialdata)._type = PODOOR_SLIDE)) then
-            TRendererInterpolationLocal.R_AddInterpolationItem(@TPolyobjRoutines.polyobjs[i], ipolymove, @TRendererInterpolationLocal.istructs[IDS_POLYS])
+          if (@Ppolyevent_t(TPolyobjRoutines.polyobjs[LI].specialdata).thinker._function.acp1 = @TPolyobjRoutines.TH_MovePoly) or
+             ((@Ppolydoor_t(TPolyobjRoutines.polyobjs[LI].specialdata).thinker._function.acp1 = @TPolyobjRoutines.TH_PolyDoor) and (Ppolydoor_t(TPolyobjRoutines.polyobjs[LI].specialdata)._type = PODOOR_SLIDE)) then
+            TRendererInterpolationLocal.R_AddInterpolationItem(@TPolyobjRoutines.polyobjs[LI], ipolymove, @TRendererInterpolationLocal.istructs[IDS_POLYS])
           else
-            TRendererInterpolationLocal.R_AddInterpolationItem(@TPolyobjRoutines.polyobjs[i], ipolyrotate, @TRendererInterpolationLocal.istructs[IDS_POLYS]);
+            TRendererInterpolationLocal.R_AddInterpolationItem(@TPolyobjRoutines.polyobjs[LI], ipolyrotate, @TRendererInterpolationLocal.istructs[IDS_POLYS]);
           storedpolyinterpolations := true;
         end;
 
   // Map Objects
-  th := TTickState.ThinkerCap.next;
-  while (th <> nil) and (th <> @TTickState.ThinkerCap) do
+  LTh := TTickState.ThinkerCap.next;
+  while (Assigned(LTh)) and (LTh <> @TTickState.ThinkerCap) do
   begin
-    if @th._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
+    if @LTh._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
     begin
 {$IFDEF DOOM}
-      if Pmobj_t(th).flags4_ex and MF4_EX_JUSTAPPEARED = 0 then
+      if Pmobj_t(LTh).flags4_ex and MF4_EX_JUSTAPPEARED = 0 then
 {$ELSE}
-      if Pmobj_t(th).flags2_ex and MF2_EX_JUSTAPPEARED = 0 then
+      if Pmobj_t(LTh).flags2_ex and MF2_EX_JUSTAPPEARED = 0 then
 {$ENDIF}
     // JVAL: 20200105 - Interpolate only mobjs that the renderer touched
-      if (Pmobj_t(th).rendervalidcount = TRendererMain.rendervalidcount) or (Pmobj_t(th).player <> nil) then
-        if Pmobj_t(th).flags3_ex and MF3_EX_NORENDERINTERPOLATION = 0 then
+      if (Pmobj_t(LTh).rendervalidcount = TRendererMain.rendervalidcount) or (Assigned(Pmobj_t(LTh).player)) then
+        if Pmobj_t(LTh).flags3_ex and MF3_EX_NORENDERINTERPOLATION = 0 then
         begin
-          TRendererInterpolationLocal.R_AddInterpolationItem(th, imobj, nil);
-          th := th.next;
+          TRendererInterpolationLocal.R_AddInterpolationItem(LTh, imobj, nil);
+          LTh := LTh.next;
           Continue;
         end;
-      Pmobj_t(th).intrplcnt := 0;
+      Pmobj_t(LTh).intrplcnt := 0;
     end;
-    th := th.next;
+    LTh := LTh.next;
   end;
 {$IFDEF DEBUG}
   I_DevWarning('R_StoreInterpolationData(): - finished - fractime = %5.3f, gametic = %d'#13#10, [TSystemRoutines.I_GetFracTime / FRACUNIT, TGameSession.GameTic]);
@@ -955,12 +955,12 @@ end;
 // R_RestoreInterpolationPolyRotate
 //
 //==============================================================================
-class procedure TRendererInterpolationLocal.R_RestoreInterpolationPolyRotate(const po: Ppolyobj_t);
+class procedure TRendererInterpolationLocal.R_RestoreInterpolationPolyRotate(const APo: Ppolyobj_t);
 begin
-  po.angle := po.nextangle;
-  po.prevangle := po.nextangle;
-  TPolyobjRoutines.PO_RotatePolyIntrpl(po);
-  TPolyobjRoutines.PO_RestoreSegsIntrpl(po);
+  APo.angle := APo.nextangle;
+  APo.prevangle := APo.nextangle;
+  TPolyobjRoutines.PO_RotatePolyIntrpl(APo);
+  TPolyobjRoutines.PO_RestoreSegsIntrpl(APo);
 end;
 
 //==============================================================================
@@ -968,14 +968,14 @@ end;
 // R_RestoreInterpolationPolyMove
 //
 //==============================================================================
-class procedure TRendererInterpolationLocal.R_RestoreInterpolationPolyMove(const po: Ppolyobj_t);
+class procedure TRendererInterpolationLocal.R_RestoreInterpolationPolyMove(const APo: Ppolyobj_t);
 begin
-  po.x := po.nextx;
-  po.y := po.nexty;
-  po.prevx := po.startSpot.x;
-  po.prevy := po.startSpot.y;
-  TPolyobjRoutines.PO_MovePolyIntrpl(po);
-  TPolyobjRoutines.PO_RestoreSegsIntrpl(po);
+  APo.x := APo.nextx;
+  APo.y := APo.nexty;
+  APo.prevx := APo.startSpot.x;
+  APo.prevy := APo.startSpot.y;
+  TPolyobjRoutines.PO_MovePolyIntrpl(APo);
+  TPolyobjRoutines.PO_RestoreSegsIntrpl(APo);
 end;
 
 //==============================================================================
@@ -983,41 +983,41 @@ end;
 // R_RestoreInterpolationSector
 //
 //==============================================================================
-class procedure TRendererInterpolationLocal.R_RestoreInterpolationSector(const sec: Psector_t);
+class procedure TRendererInterpolationLocal.R_RestoreInterpolationSector(const ASec: Psector_t);
 begin
-  sec.floorheight := sec.next_floorheight;
-  sec.ceilingheight := sec.next_ceilingheight;
-  sec.lightlevel := sec.next_lightlevel;
+  ASec.floorheight := ASec.next_floorheight;
+  ASec.ceilingheight := ASec.next_ceilingheight;
+  ASec.lightlevel := ASec.next_lightlevel;
 {$IFDEF DOOM_OR_STRIFE}
   // JVAL: 30/9/2009
   // JVAL: 9/11/2015 Added strife offsets
-  sec.floor_xoffs := sec.next_floor_xoffs;
-  sec.floor_yoffs := sec.next_floor_yoffs;
-  sec.ceiling_xoffs := sec.next_ceiling_xoffs;
-  sec.ceiling_yoffs := sec.next_ceiling_yoffs;
+  ASec.floor_xoffs := ASec.next_floor_xoffs;
+  ASec.floor_yoffs := ASec.next_floor_yoffs;
+  ASec.ceiling_xoffs := ASec.next_ceiling_xoffs;
+  ASec.ceiling_yoffs := ASec.next_ceiling_yoffs;
 {$ENDIF}
-  if sec.renderflags and SRF_INTERPOLATE_ROTATE <> 0 then
+  if ASec.renderflags and SRF_INTERPOLATE_ROTATE <> 0 then
   begin
-    sec.floorangle := sec.next_floorangle;
-    sec.flooranglex := sec.next_flooranglex;
-    sec.floorangley := sec.next_floorangley;
-    sec.ceilingangle := sec.next_ceilingangle;
-    sec.ceilinganglex := sec.next_ceilinganglex;
-    sec.ceilingangley := sec.next_ceilingangley;
+    ASec.floorangle := ASec.next_floorangle;
+    ASec.flooranglex := ASec.next_flooranglex;
+    ASec.floorangley := ASec.next_floorangley;
+    ASec.ceilingangle := ASec.next_ceilingangle;
+    ASec.ceilinganglex := ASec.next_ceilinganglex;
+    ASec.ceilingangley := ASec.next_ceilingangley;
   end;
-  if sec.renderflags and SRF_INTERPOLATE_FLOORSLOPE <> 0 then
+  if ASec.renderflags and SRF_INTERPOLATE_FLOORSLOPE <> 0 then
   begin
-    sec.fa := sec.next_fa;
-    sec.fb := sec.next_fb;
-    sec.fd := sec.next_fd;
-    sec.fic := sec.next_fic;
+    ASec.fa := ASec.next_fa;
+    ASec.fb := ASec.next_fb;
+    ASec.fd := ASec.next_fd;
+    ASec.fic := ASec.next_fic;
   end;
-  if sec.renderflags and SRF_INTERPOLATE_CEILINGSLOPE <> 0 then
+  if ASec.renderflags and SRF_INTERPOLATE_CEILINGSLOPE <> 0 then
   begin
-    sec.ca := sec.next_ca;
-    sec.cb := sec.next_cb;
-    sec.cd := sec.next_cd;
-    sec.cic := sec.next_cic;
+    ASec.ca := ASec.next_ca;
+    ASec.cb := ASec.next_cb;
+    ASec.cd := ASec.next_cd;
+    ASec.cic := ASec.next_cic;
   end;
 end;
 
@@ -1026,12 +1026,12 @@ end;
 // R_RestoreInterpolationMobj
 //
 //==============================================================================
-class procedure TRendererInterpolationLocal.R_RestoreInterpolationMobj(mo: Pmobj_t);
+class procedure TRendererInterpolationLocal.R_RestoreInterpolationMobj(AMo: Pmobj_t);
 begin
-  mo.x := mo.nextx;
-  mo.y := mo.nexty;
-  mo.z := mo.nextz;
-  mo.angle := mo.nextangle;
+  AMo.x := AMo.nextx;
+  AMo.y := AMo.nexty;
+  AMo.z := AMo.nextz;
+  AMo.angle := AMo.nextangle;
 end;
 
 //==============================================================================
@@ -1039,29 +1039,29 @@ end;
 // R_RestoreInterpolationData_thr1
 //
 //==============================================================================
-class function TRendererInterpolationLocal.R_RestoreInterpolationData_thr1(p: pointer): integer; stdcall;
+class function TRendererInterpolationLocal.R_RestoreInterpolationData_thr1(AP: pointer): integer; stdcall;
 var
-  i, j: integer;
-  istruct: Pistruct_t;
-  pi: Piitem_t;
+  LI, LJ: integer;
+  LIstruct: Pistruct_t;
+  LPi: Piitem_t;
 begin
-  for j := 0 to NUMISTRUCTS - 1 do
+  for LJ := 0 to NUMISTRUCTS - 1 do
   begin
-    istruct := @istructs[j];
-    pi := @istruct.items[0];
-    for i := 0 to istruct.numitems - 1 do
+    LIstruct := @istructs[LJ];
+    LPi := @LIstruct.items[0];
+    for LI := 0 to LIstruct.numitems - 1 do
     begin
-      case pi._type of
-        iinteger: PInteger(pi.address)^ := pi.inext;
-        iinteger2: PInteger(pi.address)^ := pi.inext2;
-        ismallint: PSmallInt(pi.address)^ := pi.sinext;
-        ibyte: PByte(pi.address)^ := pi.bnext;
-        iangle: Pangle_t(pi.address)^ := pi.anext;
-        ifloat: Pfloat(pi.address)^ := pi.fnext;
-        ipolyrotate: R_RestoreInterpolationPolyRotate(Ppolyobj_t(pi.address));
-        ipolymove: R_RestoreInterpolationPolyMove(Ppolyobj_t(pi.address));
+      case LPi._type of
+        iinteger: PInteger(LPi.address)^ := LPi.inext;
+        iinteger2: PInteger(LPi.address)^ := LPi.inext2;
+        ismallint: PSmallInt(LPi.address)^ := LPi.sinext;
+        ibyte: PByte(LPi.address)^ := LPi.bnext;
+        iangle: Pangle_t(LPi.address)^ := LPi.anext;
+        ifloat: Pfloat(LPi.address)^ := LPi.fnext;
+        ipolyrotate: R_RestoreInterpolationPolyRotate(Ppolyobj_t(LPi.address));
+        ipolymove: R_RestoreInterpolationPolyMove(Ppolyobj_t(LPi.address));
       end;
-      inc(pi);
+      inc(LPi);
     end;
   end;
   result := 0;
@@ -1072,22 +1072,22 @@ end;
 // R_RestoreInterpolationData_thr2
 //
 //==============================================================================
-class function TRendererInterpolationLocal.R_RestoreInterpolationData_thr2(p: pointer): integer; stdcall;
+class function TRendererInterpolationLocal.R_RestoreInterpolationData_thr2(AP: pointer): integer; stdcall;
 var
-  i, j: integer;
-  sec: Psector_t;
-  pisector: Psectorinterpolatearray_t;
-  r: mt_range_p;
+  LI, LJ: integer;
+  LSec: Psector_t;
+  LPisector: Psectorinterpolatearray_t;
+  LR: mt_range_p;
 begin
-  r := mt_range_p(p);
-  for j := r.start to r.finish do
+  LR := mt_range_p(AP);
+  for LJ := LR.start to LR.finish do
   begin
-    pisector := @isectors[j];
-    for i := 0 to pisector.numsectors - 1 do
+    LPisector := @isectors[LJ];
+    for LI := 0 to LPisector.numsectors - 1 do
     begin
-      sec := pisector.sectors[i];
-      if sec.intrplcnt > 1 then
-        R_RestoreInterpolationSector(sec);
+      LSec := LPisector.sectors[LI];
+      if LSec.intrplcnt > 1 then
+        R_RestoreInterpolationSector(LSec);
     end;
   end;
   result := 0;
@@ -1098,16 +1098,16 @@ end;
 // R_RestoreInterpolationData_thr3
 //
 //==============================================================================
-class function TRendererInterpolationLocal.R_RestoreInterpolationData_thr3(p: pointer): integer; stdcall;
+class function TRendererInterpolationLocal.R_RestoreInterpolationData_thr3(AP: pointer): integer; stdcall;
 var
-  i: integer;
-  mo: Pmobj_t;
+  LI: integer;
+  LMo: Pmobj_t;
 begin
-  for i := 0 to numismobjs - 1 do
+  for LI := 0 to numismobjs - 1 do
   begin
-    mo := imobjs[i];
-    if mo.intrplcnt > 1 then
-      R_RestoreInterpolationMobj(mo);
+    LMo := imobjs[LI];
+    if LMo.intrplcnt > 1 then
+      R_RestoreInterpolationMobj(LMo);
   end;
   result := 0;
 end;
@@ -1119,49 +1119,49 @@ end;
 //==============================================================================
 class procedure TRendererInterpolationLocal.R_RestoreInterpolationData_Single_Thread;
 var
-  i, j: integer;
-  istruct: Pistruct_t;
-  pisector: Psectorinterpolatearray_t;
-  pi: Piitem_t;
-  sec: Psector_t;
-  mo: Pmobj_t;
+  LI, LJ: integer;
+  LIstruct: Pistruct_t;
+  LPisector: Psectorinterpolatearray_t;
+  LPi: Piitem_t;
+  LSec: Psector_t;
+  LMo: Pmobj_t;
 begin
-  for j := 0 to NUMISTRUCTS - 1 do
+  for LJ := 0 to NUMISTRUCTS - 1 do
   begin
-    istruct := @istructs[j];
-    pi := @istruct.items[0];
-    for i := 0 to istruct.numitems - 1 do
+    LIstruct := @istructs[LJ];
+    LPi := @LIstruct.items[0];
+    for LI := 0 to LIstruct.numitems - 1 do
     begin
-      case pi._type of
-        iinteger: PInteger(pi.address)^ := pi.inext;
-        iinteger2: PInteger(pi.address)^ := pi.inext2;
-        ismallint: PSmallInt(pi.address)^ := pi.sinext;
-        ibyte: PByte(pi.address)^ := pi.bnext;
-        iangle: Pangle_t(pi.address)^ := pi.anext;
-        ifloat: Pfloat(pi.address)^ := pi.fnext;
-        ipolyrotate: R_RestoreInterpolationPolyRotate(Ppolyobj_t(pi.address));
-        ipolymove: R_RestoreInterpolationPolyMove(Ppolyobj_t(pi.address));
+      case LPi._type of
+        iinteger: PInteger(LPi.address)^ := LPi.inext;
+        iinteger2: PInteger(LPi.address)^ := LPi.inext2;
+        ismallint: PSmallInt(LPi.address)^ := LPi.sinext;
+        ibyte: PByte(LPi.address)^ := LPi.bnext;
+        iangle: Pangle_t(LPi.address)^ := LPi.anext;
+        ifloat: Pfloat(LPi.address)^ := LPi.fnext;
+        ipolyrotate: R_RestoreInterpolationPolyRotate(Ppolyobj_t(LPi.address));
+        ipolymove: R_RestoreInterpolationPolyMove(Ppolyobj_t(LPi.address));
       end;
-      inc(pi);
+      inc(LPi);
     end;
   end;
 
-  for j := 0 to NUM_SECTOR_INTERPOLATE_GROUPS - 1 do
+  for LJ := 0 to NUM_SECTOR_INTERPOLATE_GROUPS - 1 do
   begin
-    pisector := @isectors[j];
-    for i := 0 to pisector.numsectors - 1 do
+    LPisector := @isectors[LJ];
+    for LI := 0 to LPisector.numsectors - 1 do
     begin
-      sec := pisector.sectors[i];
-      if sec.intrplcnt > 1 then
-        R_RestoreInterpolationSector(sec);
+      LSec := LPisector.sectors[LI];
+      if LSec.intrplcnt > 1 then
+        R_RestoreInterpolationSector(LSec);
     end;
   end;
 
-  for i := 0 to numismobjs - 1 do
+  for LI := 0 to numismobjs - 1 do
   begin
-    mo := imobjs[i];
-    if mo.intrplcnt > 1 then
-      R_RestoreInterpolationMobj(mo);
+    LMo := imobjs[LI];
+    if LMo.intrplcnt > 1 then
+      R_RestoreInterpolationMobj(LMo);
   end;
 end;
 
@@ -1172,20 +1172,20 @@ end;
 //==============================================================================
 class procedure TRendererInterpolation.R_RestoreInterpolationPolys;
 var
-  i: integer;
-  pi: Piitem_t;
+  LI: integer;
+  LPi: Piitem_t;
 begin
   if not TRendererInterpolation.interpolatepolyobjs then
     exit;
 
-  pi := @TRendererInterpolationLocal.istructs[IDS_POLYS].items[0];
-  for i := 0 to TRendererInterpolationLocal.istructs[IDS_POLYS].numitems - 1 do
+  LPi := @TRendererInterpolationLocal.istructs[IDS_POLYS].items[0];
+  for LI := 0 to TRendererInterpolationLocal.istructs[IDS_POLYS].numitems - 1 do
   begin
-    case pi._type of
-      ipolyrotate: TRendererInterpolationLocal.R_RestoreInterpolationPolyRotate(Ppolyobj_t(pi.address));
-      ipolymove: TRendererInterpolationLocal.R_RestoreInterpolationPolyMove(Ppolyobj_t(pi.address));
+    case LPi._type of
+      ipolyrotate: TRendererInterpolationLocal.R_RestoreInterpolationPolyRotate(Ppolyobj_t(LPi.address));
+      ipolymove: TRendererInterpolationLocal.R_RestoreInterpolationPolyMove(Ppolyobj_t(LPi.address));
     end;
-    inc(pi);
+    inc(LPi);
   end;
 end;
 
@@ -1196,13 +1196,13 @@ end;
 //==============================================================================
 class function TRendererInterpolationLocal.R_TotalInterpolationItems: integer;
 var
-  i: integer;
+  LI: integer;
 begin
   result := numismobjs;
-  for i := 0 to NUMISTRUCTS - 1 do
-    result := result + istructs[i].numitems;
-  for i := 0 to NUM_SECTOR_INTERPOLATE_GROUPS - 1 do
-    result := result + isectors[i].numsectors;
+  for LI := 0 to NUMISTRUCTS - 1 do
+    result := result + istructs[LI].numitems;
+  for LI := 0 to NUM_SECTOR_INTERPOLATE_GROUPS - 1 do
+    result := result + isectors[LI].numsectors;
 end;
 
 //==============================================================================
@@ -1212,41 +1212,41 @@ end;
 //==============================================================================
 class procedure TRendererInterpolation.R_RestoreInterpolationData;
 var
-  r1, r2, r3, r4: mt_range_t;
-  cpus: integer;
+  LR1, LR2, LR3, LR4: mt_range_t;
+  LCpus: integer;
 begin
-  cpus := TSystemRoutines.I_GetNumCPUs;
-  if TSystemRoutines.usemultithread and (cpus >= 4) and (TRendererInterpolationLocal.R_TotalInterpolationItems > 1024) then
+  LCpus := TSystemRoutines.I_GetNumCPUs;
+  if TSystemRoutines.usemultithread and (LCpus >= 4) and (TRendererInterpolationLocal.R_TotalInterpolationItems > 1024) then
   begin
-    if cpus = 4 then
+    if LCpus = 4 then
     begin
-      r1.start := IDS_SECTOR1;
-      r1.finish := IDS_SECTOR2;
-      r2.start := IDS_SECTOR3;
-      r2.finish := IDS_SECTOR4;
+      LR1.start := IDS_SECTOR1;
+      LR1.finish := IDS_SECTOR2;
+      LR2.start := IDS_SECTOR3;
+      LR2.finish := IDS_SECTOR4;
       TWorkerRoutines.MT_Execute4(
         @TRendererInterpolationLocal.R_RestoreInterpolationData_thr1, nil,
-        @TRendererInterpolationLocal.R_RestoreInterpolationData_thr2, @r1,
-        @TRendererInterpolationLocal.R_RestoreInterpolationData_thr2, @r2,
+        @TRendererInterpolationLocal.R_RestoreInterpolationData_thr2, @LR1,
+        @TRendererInterpolationLocal.R_RestoreInterpolationData_thr2, @LR2,
         @TRendererInterpolationLocal.R_RestoreInterpolationData_thr3, nil
       );
     end
     else
     begin
-      r1.start := IDS_SECTOR1;
-      r1.finish := IDS_SECTOR1;
-      r2.start := IDS_SECTOR2;
-      r2.finish := IDS_SECTOR2;
-      r3.start := IDS_SECTOR3;
-      r3.finish := IDS_SECTOR3;
-      r4.start := IDS_SECTOR4;
-      r4.finish := IDS_SECTOR4;
+      LR1.start := IDS_SECTOR1;
+      LR1.finish := IDS_SECTOR1;
+      LR2.start := IDS_SECTOR2;
+      LR2.finish := IDS_SECTOR2;
+      LR3.start := IDS_SECTOR3;
+      LR3.finish := IDS_SECTOR3;
+      LR4.start := IDS_SECTOR4;
+      LR4.finish := IDS_SECTOR4;
       TWorkerRoutines.MT_Execute6(
         @TRendererInterpolationLocal.R_RestoreInterpolationData_thr1, nil,
-        @TRendererInterpolationLocal.R_RestoreInterpolationData_thr2, @r1,
-        @TRendererInterpolationLocal.R_RestoreInterpolationData_thr2, @r2,
-        @TRendererInterpolationLocal.R_RestoreInterpolationData_thr2, @r3,
-        @TRendererInterpolationLocal.R_RestoreInterpolationData_thr2, @r4,
+        @TRendererInterpolationLocal.R_RestoreInterpolationData_thr2, @LR1,
+        @TRendererInterpolationLocal.R_RestoreInterpolationData_thr2, @LR2,
+        @TRendererInterpolationLocal.R_RestoreInterpolationData_thr2, @LR3,
+        @TRendererInterpolationLocal.R_RestoreInterpolationData_thr2, @LR4,
         @TRendererInterpolationLocal.R_RestoreInterpolationData_thr3, nil
       );
     end;
@@ -1260,32 +1260,32 @@ end;
 // R_DoInterpolate_thr1
 //
 //==============================================================================
-class function TRendererInterpolationLocal.R_DoInterpolate_thr1(p: pointer): integer; stdcall;
+class function TRendererInterpolationLocal.R_DoInterpolate_thr1(AP: pointer): integer; stdcall;
 var
-  i, j: integer;
-  istruct: Pistruct_t;
-  pi: Piitem_t;
+  LI, LJ: integer;
+  LIstruct: Pistruct_t;
+  LPi: Piitem_t;
 begin
-  for j := 0 to NUMISTRUCTS - 1 do
+  for LJ := 0 to NUMISTRUCTS - 1 do
   begin
-    istruct := @istructs[j];
-    pi := @istruct.items[0];
-    for i := 0 to istruct.numitems - 1 do
+    LIstruct := @istructs[LJ];
+    LPi := @LIstruct.items[0];
+    for LI := 0 to LIstruct.numitems - 1 do
     begin
-      if pi.address = pi.lastaddress then
+      if LPi.address = LPi.lastaddress then
       begin
-        case pi._type of
-          iinteger: R_InterpolationCalcI(pi);
-          iinteger2: R_InterpolationCalcI2(pi);
-          ismallint: R_InterpolationCalcSI(pi);
-          ibyte: PByte(pi.address)^ := R_InterpolationCalcB(pi.bprev, pi.bnext);
-          iangle: PAngle_t(pi.address)^ := R_InterpolationCalcA(pi.aprev, pi.anext);
-          ifloat: R_InterpolationCalcF(pi);
-          ipolyrotate: R_InterpolationCalcPolyRotation(pi);
-          ipolymove: R_InterpolationCalcPolyMove(pi);
+        case LPi._type of
+          iinteger: R_InterpolationCalcI(LPi);
+          iinteger2: R_InterpolationCalcI2(LPi);
+          ismallint: R_InterpolationCalcSI(LPi);
+          ibyte: PByte(LPi.address)^ := R_InterpolationCalcB(LPi.bprev, LPi.bnext);
+          iangle: PAngle_t(LPi.address)^ := R_InterpolationCalcA(LPi.aprev, LPi.anext);
+          ifloat: R_InterpolationCalcF(LPi);
+          ipolyrotate: R_InterpolationCalcPolyRotation(LPi);
+          ipolymove: R_InterpolationCalcPolyMove(LPi);
         end;
       end;
-      inc(pi);
+      inc(LPi);
     end;
   end;
   result := 0;
@@ -1296,22 +1296,22 @@ end;
 // R_DoInterpolate_thr2
 //
 //==============================================================================
-class function TRendererInterpolationLocal.R_DoInterpolate_thr2(p: pointer): integer; stdcall;
+class function TRendererInterpolationLocal.R_DoInterpolate_thr2(AP: pointer): integer; stdcall;
 var
-  i, j: integer;
-  sec: Psector_t;
-  pisector: Psectorinterpolatearray_t;
-  r: mt_range_p;
+  LI, LJ: integer;
+  LSec: Psector_t;
+  LPisector: Psectorinterpolatearray_t;
+  LR: mt_range_p;
 begin
-  r := mt_range_p(p);
-  for j := r.start to r.finish do
+  LR := mt_range_p(AP);
+  for LJ := LR.start to LR.finish do
   begin
-    pisector := @isectors[j];
-    for i := 0 to pisector.numsectors - 1 do
+    LPisector := @isectors[LJ];
+    for LI := 0 to LPisector.numsectors - 1 do
     begin
-      sec := pisector.sectors[i];
-      if sec.intrplcnt > 1 then
-        R_InterpolationCalcSector(sec);
+      LSec := LPisector.sectors[LI];
+      if LSec.intrplcnt > 1 then
+        R_InterpolationCalcSector(LSec);
     end;
   end;
   result := 0;
@@ -1322,16 +1322,16 @@ end;
 // R_DoInterpolate_thr3
 //
 //==============================================================================
-class function TRendererInterpolationLocal.R_DoInterpolate_thr3(p: pointer): integer; stdcall;
+class function TRendererInterpolationLocal.R_DoInterpolate_thr3(AP: pointer): integer; stdcall;
 var
-  i: integer;
-  mo: Pmobj_t;
+  LI: integer;
+  LMo: Pmobj_t;
 begin
-  for i := 0 to numismobjs - 1 do
+  for LI := 0 to numismobjs - 1 do
   begin
-    mo := imobjs[i];
-    if mo.intrplcnt > 1 then
-      R_InterpolationCalcMobj(mo);
+    LMo := imobjs[LI];
+    if LMo.intrplcnt > 1 then
+      R_InterpolationCalcMobj(LMo);
   end;
   result := 0;
 end;
@@ -1343,15 +1343,15 @@ end;
 //==============================================================================
 class function TRendererInterpolation.R_Interpolate: boolean;
 var
-  i, j: integer;
-  istruct: Pistruct_t;
-  pi: Piitem_t;
-  fractime: fixed_t;
-  sec: Psector_t;
-  pisector: Psectorinterpolatearray_t;
-  mo: Pmobj_t;
-  r1, r2, r3, r4: mt_range_t;
-  cpus: integer;
+  LI, LJ: integer;
+  LIstruct: Pistruct_t;
+  LPi: Piitem_t;
+  LFractime: fixed_t;
+  LSec: Psector_t;
+  LPisector: Psectorinterpolatearray_t;
+  LMo: Pmobj_t;
+  LR1, LR2, LR3, LR4: mt_range_t;
+  LCpus: integer;
 begin
   if TRendererInterpolationLocal.skipinterpolationticks >= 0 then
   begin
@@ -1359,13 +1359,13 @@ begin
     exit;
   end;
 
-  fractime := TSystemRoutines.I_GetFracTime;
-  ticfrac := fractime - interpolationstarttime;
+  LFractime := TSystemRoutines.I_GetFracTime;
+  ticfrac := LFractime - interpolationstarttime;
   if TRendererInterpolation.interpolateprecise then
     ticfrac := ticfrac + TRendererInterpolationLocal.frametime;
-  TRendererInterpolationLocal.frametime := fractime;
+  TRendererInterpolationLocal.frametime := LFractime;
 {$IFDEF DEBUG}
-  I_Warning('R_Interpolate(): fractime = %5.3f, gametic = %d'#13#10, [fractime / FRACUNIT, TGameSession.GameTic]);
+  I_Warning('R_Interpolate(): fractime = %5.3f, gametic = %d'#13#10, [LFractime / FRACUNIT, TGameSession.GameTic]);
 {$ENDIF}
   if TRendererInterpolation.interpolatereducelag then
     ticfrac := FRACUNIT div 2 + ticfrac div 2;
@@ -1385,80 +1385,80 @@ begin
 
     ticfrac_f := ticfrac / FRACUNIT;
 
-    cpus := TSystemRoutines.I_GetNumCPUs;
-    if TSystemRoutines.usemultithread and (cpus >= 4) and (TRendererInterpolationLocal.R_TotalInterpolationItems > 1024) then
+    LCpus := TSystemRoutines.I_GetNumCPUs;
+    if TSystemRoutines.usemultithread and (LCpus >= 4) and (TRendererInterpolationLocal.R_TotalInterpolationItems > 1024) then
     begin
-      if cpus = 4 then
+      if LCpus = 4 then
       begin
-        r1.start := IDS_SECTOR1;
-        r1.finish := IDS_SECTOR2;
-        r2.start := IDS_SECTOR3;
-        r2.finish := IDS_SECTOR4;
+        LR1.start := IDS_SECTOR1;
+        LR1.finish := IDS_SECTOR2;
+        LR2.start := IDS_SECTOR3;
+        LR2.finish := IDS_SECTOR4;
         TWorkerRoutines.MT_Execute4(
           @TRendererInterpolationLocal.R_DoInterpolate_thr1, nil,
-          @TRendererInterpolationLocal.R_DoInterpolate_thr2, @r1,
-          @TRendererInterpolationLocal.R_DoInterpolate_thr2, @r2,
+          @TRendererInterpolationLocal.R_DoInterpolate_thr2, @LR1,
+          @TRendererInterpolationLocal.R_DoInterpolate_thr2, @LR2,
           @TRendererInterpolationLocal.R_DoInterpolate_thr3, nil
         );
       end
       else
       begin
-        r1.start := IDS_SECTOR1;
-        r1.finish := IDS_SECTOR1;
-        r2.start := IDS_SECTOR2;
-        r2.finish := IDS_SECTOR2;
-        r3.start := IDS_SECTOR3;
-        r3.finish := IDS_SECTOR3;
-        r4.start := IDS_SECTOR4;
-        r4.finish := IDS_SECTOR4;
+        LR1.start := IDS_SECTOR1;
+        LR1.finish := IDS_SECTOR1;
+        LR2.start := IDS_SECTOR2;
+        LR2.finish := IDS_SECTOR2;
+        LR3.start := IDS_SECTOR3;
+        LR3.finish := IDS_SECTOR3;
+        LR4.start := IDS_SECTOR4;
+        LR4.finish := IDS_SECTOR4;
         TWorkerRoutines.MT_Execute6(
           @TRendererInterpolationLocal.R_DoInterpolate_thr1, nil,
-          @TRendererInterpolationLocal.R_DoInterpolate_thr2, @r1,
-          @TRendererInterpolationLocal.R_DoInterpolate_thr2, @r2,
-          @TRendererInterpolationLocal.R_DoInterpolate_thr2, @r3,
-          @TRendererInterpolationLocal.R_DoInterpolate_thr2, @r4,
+          @TRendererInterpolationLocal.R_DoInterpolate_thr2, @LR1,
+          @TRendererInterpolationLocal.R_DoInterpolate_thr2, @LR2,
+          @TRendererInterpolationLocal.R_DoInterpolate_thr2, @LR3,
+          @TRendererInterpolationLocal.R_DoInterpolate_thr2, @LR4,
           @TRendererInterpolationLocal.R_DoInterpolate_thr3, nil
         );
       end;
     end
     else
     begin
-      for j := 0 to NUMISTRUCTS - 1 do
+      for LJ := 0 to NUMISTRUCTS - 1 do
       begin
-        istruct := @TRendererInterpolationLocal.istructs[j];
-        pi := @istruct.items[0];
-        for i := 0 to istruct.numitems - 1 do
+        LIstruct := @TRendererInterpolationLocal.istructs[LJ];
+        LPi := @LIstruct.items[0];
+        for LI := 0 to LIstruct.numitems - 1 do
         begin
-          if pi.address = pi.lastaddress then
+          if LPi.address = LPi.lastaddress then
           begin
-            case pi._type of
-              iinteger: TRendererInterpolationLocal.R_InterpolationCalcI(pi);
-              iinteger2: TRendererInterpolationLocal.R_InterpolationCalcI2(pi);
-              ismallint: TRendererInterpolationLocal.R_InterpolationCalcSI(pi);
-              ibyte: PByte(pi.address)^ := TRendererInterpolationLocal.R_InterpolationCalcB(pi.bprev, pi.bnext);
-              iangle: PAngle_t(pi.address)^ := TRendererInterpolationLocal.R_InterpolationCalcA(pi.aprev, pi.anext);
-              ifloat: TRendererInterpolationLocal.R_InterpolationCalcF(pi);
-              ipolyrotate: TRendererInterpolationLocal.R_InterpolationCalcPolyRotation(pi);
+            case LPi._type of
+              iinteger: TRendererInterpolationLocal.R_InterpolationCalcI(LPi);
+              iinteger2: TRendererInterpolationLocal.R_InterpolationCalcI2(LPi);
+              ismallint: TRendererInterpolationLocal.R_InterpolationCalcSI(LPi);
+              ibyte: PByte(LPi.address)^ := TRendererInterpolationLocal.R_InterpolationCalcB(LPi.bprev, LPi.bnext);
+              iangle: PAngle_t(LPi.address)^ := TRendererInterpolationLocal.R_InterpolationCalcA(LPi.aprev, LPi.anext);
+              ifloat: TRendererInterpolationLocal.R_InterpolationCalcF(LPi);
+              ipolyrotate: TRendererInterpolationLocal.R_InterpolationCalcPolyRotation(LPi);
             end;
           end;
-          inc(pi);
+          inc(LPi);
         end;
       end;
-      for j := 0 to NUM_SECTOR_INTERPOLATE_GROUPS - 1 do
+      for LJ := 0 to NUM_SECTOR_INTERPOLATE_GROUPS - 1 do
       begin
-        pisector := @TRendererInterpolationLocal.isectors[j];
-        for i := 0 to pisector.numsectors - 1 do
+        LPisector := @TRendererInterpolationLocal.isectors[LJ];
+        for LI := 0 to LPisector.numsectors - 1 do
         begin
-          sec := pisector.sectors[i];
-          if sec.intrplcnt > 1 then
-            TRendererInterpolationLocal.R_InterpolationCalcSector(sec);
+          LSec := LPisector.sectors[LI];
+          if LSec.intrplcnt > 1 then
+            TRendererInterpolationLocal.R_InterpolationCalcSector(LSec);
         end;
       end;
-      for i := 0 to TRendererInterpolationLocal.numismobjs - 1 do
+      for LI := 0 to TRendererInterpolationLocal.numismobjs - 1 do
       begin
-        mo := TRendererInterpolationLocal.imobjs[i];
-        if mo.intrplcnt > 1 then
-          TRendererInterpolationLocal.R_InterpolationCalcMobj(mo);
+        LMo := TRendererInterpolationLocal.imobjs[LI];
+        if LMo.intrplcnt > 1 then
+          TRendererInterpolationLocal.R_InterpolationCalcMobj(LMo);
       end;
     end;
 
@@ -1482,9 +1482,9 @@ end;
 // R_SetInterpolateSkipTicks
 //
 //==============================================================================
-class procedure TRendererInterpolation.R_SetInterpolateSkipTicks(const ticks: integer);
+class procedure TRendererInterpolation.R_SetInterpolateSkipTicks(const ATicks: integer);
 begin
-  TRendererInterpolationLocal.skipinterpolationticks := ticks;
+  TRendererInterpolationLocal.skipinterpolationticks := ATicks;
   TRendererInterpolationLocal.frametime := 0;
 end;
 

@@ -855,30 +855,32 @@ end;
 //==============================================================================
 class procedure TRendererFlat32Drawers.R_DrawSpanNormalMT(const AFi: pointer);
 var
-  ds_source32: PLongWordArray; // stile-ok: S09 nome letto dal corpo incluso con {$I}
-  ds_y, ds_x1, ds_x2: integer; // stile-ok: S09 nome letto dal corpo incluso con {$I}
-  ds_xfrac: fixed_t; // stile-ok: S09 nome letto dal corpo incluso con {$I}
-  ds_yfrac: fixed_t; // stile-ok: S09 nome letto dal corpo incluso con {$I}
-  ds_xstep: fixed_t; // stile-ok: S09 nome letto dal corpo incluso con {$I}
-  ds_ystep: fixed_t; // stile-ok: S09 nome letto dal corpo incluso con {$I}
-  ds_scale: dsscale_t; // stile-ok: S09 nome letto dal corpo incluso con {$I}
-  ds_size: integer; // JVAL: 20211112 - Fix size bug // stile-ok: S09 nome letto dal corpo incluso con {$I}
-  ds_fog: boolean;  // JVAL: Mars fog sectors // stile-ok: S09 nome letto dal corpo incluso con {$I}
-  xfrac: fixed_t; // stile-ok: S09 nome letto dal corpo incluso con {$I}
-  yfrac: fixed_t; // stile-ok: S09 nome letto dal corpo incluso con {$I}
-  xstep: fixed_t; // stile-ok: S09 nome letto dal corpo incluso con {$I}
-  ystep: fixed_t; // stile-ok: S09 nome letto dal corpo incluso con {$I}
-  destl: PLongWord; // stile-ok: S09 nome letto dal corpo incluso con {$I}
-  count: integer; // stile-ok: S09 nome letto dal corpo incluso con {$I}
-  i: integer; // stile-ok: S09 nome letto dal corpo incluso con {$I}
-  spot: integer; // stile-ok: S09 nome letto dal corpo incluso con {$I}
+  ds_source32: PLongWordArray; // stile-ok: S09 the name of the span register: the .inc shared with the single-thread drawer reads it
+  ds_y, ds_x1, ds_x2: integer; // stile-ok: S09 the name of the span register: the .inc shared with the single-thread drawer reads it
+  ds_xfrac: fixed_t; // stile-ok: S09 the name of the span register: the .inc shared with the single-thread drawer reads it
+  ds_yfrac: fixed_t; // stile-ok: S09 the name of the span register: the .inc shared with the single-thread drawer reads it
+  ds_xstep: fixed_t; // stile-ok: S09 the name of the span register: the .inc shared with the single-thread drawer reads it
+  ds_ystep: fixed_t; // stile-ok: S09 the name of the span register: the .inc shared with the single-thread drawer reads it
+  ds_scale: dsscale_t; // stile-ok: S09 the name of the span register: the .inc shared with the single-thread drawer reads it
+  // stile-ok: S09 the name of the span register: the .inc shared with the single-thread drawer reads it
+  ds_size: integer; // JVAL: 20211112 - Fix size bug
+  // stile-ok: S09 the name of the span register: the .inc shared with the single-thread drawer reads it
+  ds_fog: boolean;  // JVAL: Mars fog sectors
+  LXfrac: fixed_t;
+  LYfrac: fixed_t;
+  LXstep: fixed_t;
+  LYstep: fixed_t;
+  LDestl: PLongWord;
+  LCount: integer;
+  LI: integer;
+  LSpot: integer;
 
-  r1, g1, b1: byte; // stile-ok: S09 nome letto dal corpo incluso con {$I}
-  c: Cardinal; // stile-ok: S09 nome letto dal corpo incluso con {$I}
-  lfactor: integer; // stile-ok: S09 nome letto dal corpo incluso con {$I}
-  bf_r: PIntegerArray; // stile-ok: S09 nome letto dal corpo incluso con {$I}
-  bf_g: PIntegerArray; // stile-ok: S09 nome letto dal corpo incluso con {$I}
-  bf_b: PIntegerArray; // stile-ok: S09 nome letto dal corpo incluso con {$I}
+  LR1, LG1, LB1: byte;
+  LC: Cardinal;
+  LFactor: integer;
+  LBf_r: PIntegerArray;
+  LBf_g: PIntegerArray;
+  LBf_b: PIntegerArray;
 begin
   ds_source32 := Pflatrenderinfo32_t(AFi).ds_source32;
   ds_y := Pflatrenderinfo32_t(AFi).ds_y;
@@ -892,15 +894,15 @@ begin
   ds_size := Pflatrenderinfo32_t(AFi).ds_size;
   ds_fog := Pflatrenderinfo32_t(AFi).ds_fog;  // JVAL: Mars fog sectors
 
-  destl := @((TRendererDraw.ylookupl[ds_y]^)[TRendererDraw.columnofs[ds_x1]]);
+  LDestl := @((TRendererDraw.ylookupl[ds_y]^)[TRendererDraw.columnofs[ds_x1]]);
 
-  count := ds_x2 - ds_x1;
+  LCount := ds_x2 - ds_x1;
 
-  lfactor := Pflatrenderinfo32_t(AFi).ds_lightlevel;
+  LFactor := Pflatrenderinfo32_t(AFi).ds_lightlevel;
 
-  if lfactor >= 0 then // Use hi detail lightlevel
+  if LFactor >= 0 then // Use hi detail lightlevel
   begin
-    TRendererPrecalc.R_GetPrecalc32Tables(lfactor, bf_r, bf_g, bf_b, ds_fog);
+    TRendererPrecalc.R_GetPrecalc32Tables(LFactor, LBf_r, LBf_g, LBf_b, ds_fog);
     {$UNDEF RIPPLE}
     {$UNDEF INVERSECOLORMAPS}
     {$UNDEF TRANSPARENTFLAT}

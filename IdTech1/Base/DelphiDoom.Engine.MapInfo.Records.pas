@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Engine.MapInfo.Records;
 
+{$I Doom32.inc}
+
 interface
 
 uses
@@ -108,7 +110,7 @@ begin
   AEntry.mapname := '';
   AEntry.levelname := '';
   AEntry.mlabel := '';
-  if AEntry.bossactions <> nil then
+  if Assigned(AEntry.bossactions) then
     TZoneRoutines.Z_Free(AEntry.bossactions);
   AEntry.bossactions := nil;
 end;
@@ -119,7 +121,7 @@ var
 begin
   for LIndex := 0 to AInfo.mapcount - 1 do
     FreeMap(@AInfo.maps[LIndex]);
-  if AInfo.maps <> nil then
+  if Assigned(AInfo.maps) then
     TZoneRoutines.Z_Free(AInfo.maps);
   AInfo.maps := nil;
   AInfo.mapcount := 0;

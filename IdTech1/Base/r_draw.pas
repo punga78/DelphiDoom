@@ -24,9 +24,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit r_draw;
+
+{$I Doom32.inc}
 
 interface
 
@@ -128,7 +128,7 @@ type
     ///   Restores count bytes at offset ofs of the foreground screen from the background screen SCN_BG (the border
     ///   fill). In 32 bit mode converts each index with videopal, otherwise a plain memory copy.
     /// </summary>
-    class procedure R_VideoErase(const ofs: integer; const count: integer); static;
+    class procedure R_VideoErase(const AOfs: integer; const ACount: integer); static;
     //==============================================================================
     //
     // R_VideoBlanc
@@ -138,7 +138,7 @@ type
     ///   Fills count pixels from offset ofs of screen scn with the color index black (default 0). On the foreground
     ///   in 32 bit mode it writes the palette color of that index to the 32 bit screen, otherwise it sets bytes.
     /// </summary>
-    class procedure R_VideoBlanc(const scn: integer; const ofs: integer; const count: integer; const black: byte = 0); static;
+    class procedure R_VideoBlanc(const AScn: integer; const AOfs: integer; const ACount: integer; const ABlack: byte = 0); static;
     //==============================================================================
     //
     // R_PlayerViewBlanc
@@ -148,7 +148,7 @@ type
     ///   Clears the whole 3D view window of the foreground screen to the color index black, row by row, for the
     ///   scaled view width and the view height.
     /// </summary>
-    class procedure R_PlayerViewBlanc(const black: byte); static;
+    class procedure R_PlayerViewBlanc(const ABlack: byte); static;
     //==============================================================================
     //
     // R_InitBuffer
@@ -159,7 +159,7 @@ type
     ///   bar when the view is smaller than the screen), fills columnofs and, in software modes, the ylookup tables of
     ///   row start addresses of the 8 bit and 32 bit screens.
     /// </summary>
-    class procedure R_InitBuffer(width, height: integer); static;
+    class procedure R_InitBuffer(AWidth, AHeight: integer); static;
     //==============================================================================
     //
     // R_ConfigurePlayerTranslations
@@ -293,7 +293,7 @@ type
     class var
       diskpatch: Ppatch_t;
   public
-    class procedure R_ScreenBlanc(const scn: integer; const black: byte = 0); static;
+    class procedure R_ScreenBlanc(const AScn: integer; const ABlack: byte = 0); static;
   end;
 
 //==============================================================================
@@ -317,40 +317,40 @@ end;
 //==============================================================================
 class procedure TRendererDraw.R_InitTranslationTables;
 var
-  i, j: integer;
+  LI, LJ: integer;
 {$IFDEF HEXEN}
-  transLump: PByteArray;
-  trlmp: integer;
-  idx: integer;
+  LTransLump: PByteArray;
+  LTrlmp: integer;
+  LIdx: integer;
 {$ENDIF}
-  lump: integer;
-  lump2: integer;
-  numcrlumps: integer;
-  crnames: TArray<string>;
-  crlengths: TArray<Integer>;
-  crsources: TArray<Integer>;
+  LLump: integer;
+  LLump2: integer;
+  LNumcrlumps: integer;
+  LCrnames: TArray<string>;
+  LCrlengths: TArray<Integer>;
+  LCrsources: TArray<Integer>;
 {$IFDEF STRIFE}
-  col1, col2: byte;
+  LCol1, LCol2: byte;
 {$ENDIF}
 {$IFNDEF HEXEN}
-  tables: TArray<Byte>;
+  LTables: TArray<Byte>;
 {$ENDIF}
 begin
 {$IF DEFINED(HEXEN)}
   tinttable := TWadRoutines.W_CacheLumpName('TINTTAB', PU_STATIC);
   translationtables := TZoneRoutines.Z_Malloc(256 * 3 * (MAXPLAYERS - 1), PU_STATIC, nil);
 
-  trlmp := TWadRoutines.W_GetNumForName('TRANTBL0');
-  idx := trlmp;
-  for i := 0 to 3 * (MAXPLAYERS - 1) - 1 do
+  LTrlmp := TWadRoutines.W_GetNumForName('TRANTBL0');
+  LIdx := LTrlmp;
+  for LI := 0 to 3 * (MAXPLAYERS - 1) - 1 do
   begin
-    transLump := TWadRoutines.W_CacheLumpNum(idx, PU_STATIC);
-    TDelphiRoutines.memcpy(@translationtables[i * 256], transLump, 256);
-    TZoneRoutines.Z_Free(transLump);
+    LTransLump := TWadRoutines.W_CacheLumpNum(LIdx, PU_STATIC);
+    TDelphiRoutines.memcpy(@translationtables[LI * 256], LTransLump, 256);
+    TZoneRoutines.Z_Free(LTransLump);
     // JVAL: Circle thru translation tables
-    inc(idx);
-    if Pos('TRANTBL', TDelphiRoutines.strupper(TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(idx)))) = 0 then
-      idx := trlmp;
+    inc(LIdx);
+    if Pos('TRANTBL', TDelphiRoutines.strupper(TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(LIdx)))) = 0 then
+      LIdx := LTrlmp;
   end;
 {$ELSE}
   if not Assigned(TRendererDrawLocal.player_translations) then
@@ -363,53 +363,53 @@ begin
   translationtables := PByteArray((NativeInt(translationtables) + 255 ) and not 255);
 {$ENDIF}
   // the color ramps of the players, mapped by Framework\Formati\Palette
-  tables := TRendererDrawLocal.player_translations.Build;
-  TDelphiRoutines.memcpy(translationtables, @tables[0], Length(tables));
+  LTables := TRendererDrawLocal.player_translations.Build;
+  TDelphiRoutines.memcpy(translationtables, @LTables[0], Length(LTables));
 {$ENDIF}
   // JVAL: Initialize ColorRegions
-  lump := TWadRoutines.W_CheckNumForName('CR_START');
-  for i := 0 to Ord(CR_LIMIT) - 1 do
-    colorregions[i] := TZoneRoutines.Z_Malloc(256, PU_STATIC, nil);
-  if lump = -1 then
+  LLump := TWadRoutines.W_CheckNumForName('CR_START');
+  for LI := 0 to Ord(CR_LIMIT) - 1 do
+    colorregions[LI] := TZoneRoutines.Z_Malloc(256, PU_STATIC, nil);
+  if LLump = -1 then
   begin
     TConsolePrinter.Printf(#13#10); // JVAL: keep stdout happy...
     I_Warning('Colormap extensions not found, using default translations'#13#10);
-    for i := 0 to Ord(CR_LIMIT) - 1 do
-      for j := 0 to 255 do
-        colorregions[i][j] := j;
+    for LI := 0 to Ord(CR_LIMIT) - 1 do
+      for LJ := 0 to 255 do
+        colorregions[LI][LJ] := LJ;
   end
   else
   begin
     // The WAD can have fewer color regions than the engine wants (the system WAD of Rad-X
     // stops at CRBLUE2): the lumps after CR_END are not tables and are not read into the
     // 256 bytes of a region (the heap of the zone was overwritten), the region stays identity
-    numcrlumps := 0;
-    SetLength(crnames, Ord(CR_LIMIT));
-    SetLength(crlengths, Ord(CR_LIMIT));
-    SetLength(crsources, Ord(CR_LIMIT));
-    for i := 0 to Ord(CR_LIMIT) - 1 do
+    LNumcrlumps := 0;
+    SetLength(LCrnames, Ord(CR_LIMIT));
+    SetLength(LCrlengths, Ord(CR_LIMIT));
+    SetLength(LCrsources, Ord(CR_LIMIT));
+    for LI := 0 to Ord(CR_LIMIT) - 1 do
     begin
-      if lump + 1 + i >= TWadRoutines.W_NumLumps then
+      if LLump + 1 + LI >= TWadRoutines.W_NumLumps then
         Break;
-      lump2 := TWadRoutines.W_CheckNumForName(TWadRoutines.W_GetNameForNum(lump + 1 + i));
-      crnames[i] := TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(lump + 1 + i));
-      if TWadRoutines.W_LumpLength(lump2) = 256 then
-        crsources[i] := lump2
+      LLump2 := TWadRoutines.W_CheckNumForName(TWadRoutines.W_GetNameForNum(LLump + 1 + LI));
+      LCrnames[LI] := TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(LLump + 1 + LI));
+      if TWadRoutines.W_LumpLength(LLump2) = 256 then
+        LCrsources[LI] := LLump2
       else
-        crsources[i] := lump + 1 + i;
-      crlengths[i] := TWadRoutines.W_LumpLength(crsources[i]);
-      inc(numcrlumps);
+        LCrsources[LI] := LLump + 1 + LI;
+      LCrlengths[LI] := TWadRoutines.W_LumpLength(LCrsources[LI]);
+      inc(LNumcrlumps);
     end;
-    SetLength(crnames, numcrlumps);
-    SetLength(crlengths, numcrlumps);
-    numcrlumps := TColorRegionLumps.ValidCount(crnames, crlengths);
+    SetLength(LCrnames, LNumcrlumps);
+    SetLength(LCrlengths, LNumcrlumps);
+    LNumcrlumps := TColorRegionLumps.ValidCount(LCrnames, LCrlengths);
 
-    for i := 0 to Ord(CR_LIMIT) - 1 do
-      if i < numcrlumps then
-        TWadRoutines.W_ReadLump(crsources[i], colorregions[i])
+    for LI := 0 to Ord(CR_LIMIT) - 1 do
+      if LI < LNumcrlumps then
+        TWadRoutines.W_ReadLump(LCrsources[LI], colorregions[LI])
       else
-        for j := 0 to 255 do
-          colorregions[i][j] := j;
+        for LJ := 0 to 255 do
+          colorregions[LI][LJ] := LJ;
   end;
 
 end;
@@ -423,21 +423,21 @@ end;
 //  of a pixel to draw.
 //
 //==============================================================================
-class procedure TRendererDraw.R_InitBuffer(width, height: integer);
+class procedure TRendererDraw.R_InitBuffer(AWidth, AHeight: integer);
 var
-  i: integer;
+  LI: integer;
 begin
   // Handle resize,
   //  e.g. smaller view windows
   //  with border and/or status bar.
-  viewwindowx := (TGameDefState.SCREENWIDTH - width) div 2;
+  viewwindowx := (TGameDefState.SCREENWIDTH - AWidth) div 2;
 
   // Column offset. For windows.
-  for i := 0 to width - 1 do
-    columnofs[i] := viewwindowx + i;
+  for LI := 0 to AWidth - 1 do
+    columnofs[LI] := viewwindowx + LI;
 
   // Same with base row offset.
-  if width = TGameDefState.SCREENWIDTH then
+  if AWidth = TGameDefState.SCREENWIDTH then
   begin
     viewwindowy := 0;
   end
@@ -445,25 +445,25 @@ begin
   begin
 {$IFDEF OPENGL}
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-    viewwindowy := (trunc(SB_Y * TGameDefState.SCREENHEIGHT / 200) - height) div 2;
+    viewwindowy := (trunc(SB_Y * TGameDefState.SCREENHEIGHT / 200) - AHeight) div 2;
 {$ELSE}
-    viewwindowy := (trunc(ST_Y * TGameDefState.SCREENHEIGHT / 200) - height) div 2;
+    viewwindowy := (trunc(ST_Y * TGameDefState.SCREENHEIGHT / 200) - AHeight) div 2;
 {$ENDIF}
 {$ELSE}
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-    viewwindowy := (TVideoRoutines.V_PreserveY(SB_Y) - height) div 2;
+    viewwindowy := (TVideoRoutines.V_PreserveY(SB_Y) - AHeight) div 2;
 {$ELSE}
-    viewwindowy := (TVideoRoutines.V_PreserveY(ST_Y) - height) div 2;
+    viewwindowy := (TVideoRoutines.V_PreserveY(ST_Y) - AHeight) div 2;
 {$ENDIF}
 {$ENDIF}
   end;
 
 {$IFNDEF OPENGL}
   // Preclaculate all row offsets.
-  for i := 0 to height - 1 do
+  for LI := 0 to AHeight - 1 do
   begin
-    ylookup[i] := PByteArray(NativeInt(TVideoDataRoutines.screens[SCN_FG]) + (i + viewwindowy) * TGameDefState.SCREENWIDTH);
-    ylookupl[i] := PLongWordArray(@TVideoDataRoutines.screen32[(i + viewwindowy) * TGameDefState.SCREENWIDTH]);
+    ylookup[LI] := PByteArray(NativeInt(TVideoDataRoutines.screens[SCN_FG]) + (LI + viewwindowy) * TGameDefState.SCREENWIDTH);
+    ylookupl[LI] := PLongWordArray(@TVideoDataRoutines.screen32[(LI + viewwindowy) * TGameDefState.SCREENWIDTH]);
   end;
 {$ENDIF}
 end;
@@ -473,15 +473,15 @@ end;
 // R_ScreenBlanc
 //
 //==============================================================================
-class procedure TRendererDrawLocal.R_ScreenBlanc(const scn: integer; const black: byte = 0);
+class procedure TRendererDrawLocal.R_ScreenBlanc(const AScn: integer; const ABlack: byte = 0);
 var
-  x, i: integer;
+  LX, LI: integer;
 begin
-  x := TRendererDraw.viewwindowy * TGameDefState.SCREENWIDTH + TRendererDraw.viewwindowx;
-  for i := 0 to TRendererDraw.viewheight - 1 do
+  LX := TRendererDraw.viewwindowy * TGameDefState.SCREENWIDTH + TRendererDraw.viewwindowx;
+  for LI := 0 to TRendererDraw.viewheight - 1 do
   begin
-    TRendererDraw.R_VideoBlanc(scn, x, TRendererDraw.scaledviewwidth, black);
-    inc(x, TGameDefState.SCREENWIDTH);
+    TRendererDraw.R_VideoBlanc(AScn, LX, TRendererDraw.scaledviewwidth, ABlack);
+    inc(LX, TGameDefState.SCREENWIDTH);
   end;
 end;
 
@@ -497,30 +497,30 @@ class procedure TRendererDraw.R_FillBackScreen;
 {$IFDEF HEXEN}
 {$IFNDEF OPENGL}
 var
-  src: PByteArray;
-  dest: PByteArray;
-  x: integer;
-  y: integer;
-  patch: Ppatch_t;
-  tviewwindowx: integer;
-  tviewwindowy: integer;
-  tviewheight: integer;
-  tscaledviewwidth: integer;
+  LSrc: PByteArray;
+  LDest: PByteArray;
+  LX: integer;
+  LY: integer;
+  LPatch: Ppatch_t;
+  LTviewwindowx: integer;
+  LTviewwindowy: integer;
+  LTviewheight: integer;
+  LTscaledviewwidth: integer;
 {$ENDIF}
 {$ELSE}
 var
 {$IFNDEF OPENGL}
-  src: PByteArray;
-  dest: PByteArray;
-  x: integer;
-  y: integer;
-  patch: Ppatch_t;
-  tviewwindowx: integer;
-  tviewwindowy: integer;
-  tviewheight: integer;
-  tscaledviewwidth: integer;
+  LSrc: PByteArray;
+  LDest: PByteArray;
+  LX: integer;
+  LY: integer;
+  LPatch: Ppatch_t;
+  LTviewwindowx: integer;
+  LTviewwindowy: integer;
+  LTviewheight: integer;
+  LTscaledviewwidth: integer;
 {$ENDIF}
-  name: string;
+  LName: string;
 {$ENDIF}
 begin
 {$IFDEF SPEED}
@@ -548,22 +548,22 @@ begin
     exit;
 
   if TGameStatState.gamemode = shareware then
-    name := 'FLOOR04'   // Shareware border patch.
+    LName := 'FLOOR04'   // Shareware border patch.
   else
-    name := 'FLAT513';  // Register border patch.
+    LName := 'FLAT513';  // Register border patch.
 {$ELSEIF DEFINED(HEXEN)}
   if scaledviewwidth = TGameDefState.SCREENWIDTH then
     exit;
 {$ELSEIF DEFINED(STRIFE)}
-  name := 'F_PAVE01'; // Border patch
+  LName := 'F_PAVE01'; // Border patch
 {$ELSE}
 {$IFDEF SPEED}
-  name := 'FLAT0001'; // Speed Haste has no border flat of its own: its first flat.
+  LName := 'FLAT0001'; // Speed Haste has no border flat of its own: its first flat.
 {$ELSE}
   if TGameStatState.gamemode = commercial then
-    name := 'GRNROCK'   // DOOM II border patch.
+    LName := 'GRNROCK'   // DOOM II border patch.
   else
-    name := 'FLOOR7_2'; // DOOM border patch.
+    LName := 'FLOOR7_2'; // DOOM border patch.
 {$ENDIF}
 {$ENDIF}
 
@@ -571,145 +571,145 @@ begin
 {$IFDEF HEXEN}
   TGlRenderRoutines.gld_DrawBackground('F_022');
 {$ELSE}
-  TGlRenderRoutines.gld_DrawBackground(name);
+  TGlRenderRoutines.gld_DrawBackground(LName);
 {$ENDIF}
 {$ELSE}
 {$IF DEFINED(HERETIC)}
-  src := TWadRoutines.W_CacheLumpName(name, PU_CACHE);
+  LSrc := TWadRoutines.W_CacheLumpName(LName, PU_CACHE);
 {$ELSEIF DEFINED(HEXEN)}
-  src := TWadRoutines.W_CacheLumpName('F_022', PU_CACHE);
+  LSrc := TWadRoutines.W_CacheLumpName('F_022', PU_CACHE);
 {$ELSE}
 
   TRendererDefsState.needsbackscreen := false;
 
-  src := TWadRoutines.W_CacheLumpName(name, PU_STATIC);
+  LSrc := TWadRoutines.W_CacheLumpName(LName, PU_STATIC);
 {$ENDIF}
 
-  dest := TVideoDataRoutines.screens[SCN_TMP];
+  LDest := TVideoDataRoutines.screens[SCN_TMP];
 
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-  for y := 0 to 200 - SB_HEIGHT do
+  for LY := 0 to 200 - SB_HEIGHT do
 {$ELSE}
-  for y := 0 to 200 - ST_HEIGHT do
+  for LY := 0 to 200 - ST_HEIGHT do
 {$ENDIF}
   begin
-    for x := 0 to 320 div 64 - 1 do
+    for LX := 0 to 320 div 64 - 1 do
     begin
-      TDelphiRoutines.memcpy(dest, PByteArray(NativeInt(src) + TDelphiRoutines._SHL(y and 63, 6)), 64);
-      dest := @dest[64];
+      TDelphiRoutines.memcpy(LDest, PByteArray(NativeInt(LSrc) + TDelphiRoutines._SHL(LY and 63, 6)), 64);
+      LDest := @LDest[64];
     end;
     if 320 and 63 <> 0 then
     begin
-      TDelphiRoutines.memcpy(dest, PByteArray(NativeInt(src) + TDelphiRoutines._SHL(y and 63, 6)), 320 and 63);
-      dest := @dest[64];
+      TDelphiRoutines.memcpy(LDest, PByteArray(NativeInt(LSrc) + TDelphiRoutines._SHL(LY and 63, 6)), 320 and 63);
+      LDest := @LDest[64];
     end;
   end;
 
 {$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
-  TZoneRoutines.Z_ChangeTag(src, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(LSrc, PU_CACHE);
 
 {$ENDIF}
-  tviewwindowx := viewwindowx * 320 div TGameDefState.SCREENWIDTH + 1;
-  tviewwindowy := viewwindowy * 200 div TGameDefState.SCREENHEIGHT + 1;
-  tviewheight := viewheight * 200 div TGameDefState.SCREENHEIGHT - 2;
-  tscaledviewwidth := scaledviewwidth * 320 div TGameDefState.SCREENWIDTH - 2;
+  LTviewwindowx := viewwindowx * 320 div TGameDefState.SCREENWIDTH + 1;
+  LTviewwindowy := viewwindowy * 200 div TGameDefState.SCREENHEIGHT + 1;
+  LTviewheight := viewheight * 200 div TGameDefState.SCREENHEIGHT - 2;
+  LTscaledviewwidth := scaledviewwidth * 320 div TGameDefState.SCREENWIDTH - 2;
 
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-  patch := TWadRoutines.W_CacheLumpName('bordt', PU_STATIC);
+  LPatch := TWadRoutines.W_CacheLumpName('bordt', PU_STATIC);
 {$ELSE}
-  patch := TWadRoutines.W_CacheLumpName('brdr_t', PU_STATIC);
+  LPatch := TWadRoutines.W_CacheLumpName('brdr_t', PU_STATIC);
 {$ENDIF}
-  x := 0;
-  while x < tscaledviewwidth do
+  LX := 0;
+  while LX < LTscaledviewwidth do
   begin
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-    TVideoRoutines.V_DrawPatch(tviewwindowx + x, tviewwindowy - 4, SCN_TMP, patch, false);
-    x := x + 16;
+    TVideoRoutines.V_DrawPatch(LTviewwindowx + LX, LTviewwindowy - 4, SCN_TMP, LPatch, false);
+    LX := LX + 16;
 {$ELSE}
-    TVideoRoutines.V_DrawPatch(tviewwindowx + x, tviewwindowy - 8, SCN_TMP, patch, false);
-    x := x + 8;
+    TVideoRoutines.V_DrawPatch(LTviewwindowx + LX, LTviewwindowy - 8, SCN_TMP, LPatch, false);
+    LX := LX + 8;
 {$ENDIF}
   end;
-  TZoneRoutines.Z_ChangeTag(patch, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(LPatch, PU_CACHE);
 
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-  patch := TWadRoutines.W_CacheLumpName('bordb', PU_STATIC);
+  LPatch := TWadRoutines.W_CacheLumpName('bordb', PU_STATIC);
 {$ELSE}
-  patch := TWadRoutines.W_CacheLumpName('brdr_b', PU_STATIC);
+  LPatch := TWadRoutines.W_CacheLumpName('brdr_b', PU_STATIC);
 {$ENDIF}
-  x := 0;
-  while x < tscaledviewwidth do
+  LX := 0;
+  while LX < LTscaledviewwidth do
   begin
-    TVideoRoutines.V_DrawPatch(tviewwindowx + x, tviewwindowy + tviewheight, SCN_TMP, patch, false);
+    TVideoRoutines.V_DrawPatch(LTviewwindowx + LX, LTviewwindowy + LTviewheight, SCN_TMP, LPatch, false);
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-    x := x + 16;
+    LX := LX + 16;
 {$ELSE}
-    x := x + 8;
+    LX := LX + 8;
 {$ENDIF}
   end;
-  TZoneRoutines.Z_ChangeTag(patch, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(LPatch, PU_CACHE);
 
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-  patch := TWadRoutines.W_CacheLumpName('bordl', PU_STATIC);
+  LPatch := TWadRoutines.W_CacheLumpName('bordl', PU_STATIC);
 {$ELSE}
-  patch := TWadRoutines.W_CacheLumpName('brdr_l', PU_STATIC);
+  LPatch := TWadRoutines.W_CacheLumpName('brdr_l', PU_STATIC);
 {$ENDIF}
-  y := 0;
-  while y < tviewheight do
+  LY := 0;
+  while LY < LTviewheight do
   begin
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-    TVideoRoutines.V_DrawPatch(tviewwindowx - 4, tviewwindowy + y, SCN_TMP, patch, false);
-    y := y + 16;
+    TVideoRoutines.V_DrawPatch(LTviewwindowx - 4, LTviewwindowy + LY, SCN_TMP, LPatch, false);
+    LY := LY + 16;
 {$ELSE}
-    TVideoRoutines.V_DrawPatch(tviewwindowx - 8, tviewwindowy + y, SCN_TMP, patch, false);
-    y := y + 8;
+    TVideoRoutines.V_DrawPatch(LTviewwindowx - 8, LTviewwindowy + LY, SCN_TMP, LPatch, false);
+    LY := LY + 8;
 {$ENDIF}
   end;
-  TZoneRoutines.Z_ChangeTag(patch, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(LPatch, PU_CACHE);
 
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-  patch := TWadRoutines.W_CacheLumpName('bordr', PU_STATIC);
+  LPatch := TWadRoutines.W_CacheLumpName('bordr', PU_STATIC);
 {$ELSE}
-  patch := TWadRoutines.W_CacheLumpName('brdr_r', PU_STATIC);
+  LPatch := TWadRoutines.W_CacheLumpName('brdr_r', PU_STATIC);
 {$ENDIF}
-  y := 0;
-  while y < tviewheight do
+  LY := 0;
+  while LY < LTviewheight do
   begin
-    TVideoRoutines.V_DrawPatch(tviewwindowx + tscaledviewwidth, tviewwindowy + y, SCN_TMP, patch, false);
+    TVideoRoutines.V_DrawPatch(LTviewwindowx + LTscaledviewwidth, LTviewwindowy + LY, SCN_TMP, LPatch, false);
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-    y := y + 16;
+    LY := LY + 16;
 {$ELSE}
-    y := y + 8;
+    LY := LY + 8;
 {$ENDIF}
   end;
-  TZoneRoutines.Z_ChangeTag(patch, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(LPatch, PU_CACHE);
 
   // Draw beveled edge.
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-  TVideoRoutines.V_DrawPatch(tviewwindowx - 4, tviewwindowy - 4, SCN_TMP,
+  TVideoRoutines.V_DrawPatch(LTviewwindowx - 4, LTviewwindowy - 4, SCN_TMP,
     'bordtl', false);
 {$ELSE}
-  TVideoRoutines.V_DrawPatch(tviewwindowx - 8, tviewwindowy - 8, SCN_TMP,
+  TVideoRoutines.V_DrawPatch(LTviewwindowx - 8, LTviewwindowy - 8, SCN_TMP,
     'brdr_tl', false);
 {$ENDIF}
 
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-  TVideoRoutines.V_DrawPatch(tviewwindowx + tscaledviewwidth, tviewwindowy - 4, SCN_TMP,
+  TVideoRoutines.V_DrawPatch(LTviewwindowx + LTscaledviewwidth, LTviewwindowy - 4, SCN_TMP,
     'bordtr', false);
 {$ELSE}
-  TVideoRoutines.V_DrawPatch(tviewwindowx + tscaledviewwidth, tviewwindowy - 8, SCN_TMP,
+  TVideoRoutines.V_DrawPatch(LTviewwindowx + LTscaledviewwidth, LTviewwindowy - 8, SCN_TMP,
     'brdr_tr', false);
 {$ENDIF}
 
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-  TVideoRoutines.V_DrawPatch(tviewwindowx - 4, tviewwindowy + tviewheight, SCN_TMP,
+  TVideoRoutines.V_DrawPatch(LTviewwindowx - 4, LTviewwindowy + LTviewheight, SCN_TMP,
     'bordbl', false);
 {$ELSE}
-  TVideoRoutines.V_DrawPatch(tviewwindowx - 8, tviewwindowy + tviewheight, SCN_TMP,
+  TVideoRoutines.V_DrawPatch(LTviewwindowx - 8, LTviewwindowy + LTviewheight, SCN_TMP,
     'brdr_bl', false);
 {$ENDIF}
 
-  TVideoRoutines.V_DrawPatch(tviewwindowx + tscaledviewwidth, tviewwindowy + tviewheight, SCN_TMP,
+  TVideoRoutines.V_DrawPatch(LTviewwindowx + LTscaledviewwidth, LTviewwindowy + LTviewheight, SCN_TMP,
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
     'bordbr', false);
 {$ELSE}
@@ -721,11 +721,11 @@ begin
 
   TRendererDrawLocal.R_ScreenBlanc(SCN_BG);
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-  x := TVideoRoutines.V_PreserveY(SB_Y) * TGameDefState.SCREENWIDTH;
-  R_VideoBlanc(SCN_BG, x, (TGameDefState.SCREENHEIGHT - TVideoRoutines.V_PreserveY(SB_Y)) * TGameDefState.SCREENWIDTH);
+  LX := TVideoRoutines.V_PreserveY(SB_Y) * TGameDefState.SCREENWIDTH;
+  R_VideoBlanc(SCN_BG, LX, (TGameDefState.SCREENHEIGHT - TVideoRoutines.V_PreserveY(SB_Y)) * TGameDefState.SCREENWIDTH);
 {$ELSE}
-  x := TVideoRoutines.V_PreserveY(ST_Y) * TVideoRoutines.V_GetScreenWidth(SCN_BG); //SCREENWIDTH;
-  R_VideoBlanc(SCN_BG, x, (TVideoRoutines.V_GetScreenHeight(SCN_BG) - TVideoRoutines.V_PreserveY(ST_Y)) * TVideoRoutines.V_GetScreenWidth(SCN_BG));
+  LX := TVideoRoutines.V_PreserveY(ST_Y) * TVideoRoutines.V_GetScreenWidth(SCN_BG); //SCREENWIDTH;
+  R_VideoBlanc(SCN_BG, LX, (TVideoRoutines.V_GetScreenHeight(SCN_BG) - TVideoRoutines.V_PreserveY(ST_Y)) * TVideoRoutines.V_GetScreenWidth(SCN_BG));
 {$ENDIF}
 {$ENDIF}
 end;
@@ -740,12 +740,12 @@ end;
 //==============================================================================
 class procedure TRendererDraw.R_FillBackStatusbar;
 var
-  src: PByteArray;
-  dest: PByteArray;
-  x: integer;
-  y: integer;
-  patch: Ppatch_t;
-  name: string;
+  LSrc: PByteArray;
+  LDest: PByteArray;
+  LX: integer;
+  LY: integer;
+  LPatch: Ppatch_t;
+  LName: string;
 begin
 {$IFDEF SPEED}
   // Speed Haste has no status bar: there is nothing to fill behind it
@@ -764,39 +764,39 @@ begin
   TRendererDefsState.needsstatusbarback := false;
 
 {$IFDEF SPEED}
-  name := 'FLAT0001'; // Speed Haste has no border flat of its own: its first flat.
+  LName := 'FLAT0001'; // Speed Haste has no border flat of its own: its first flat.
 {$ELSE}
   if TGameStatState.gamemode = commercial then
-    name := 'GRNROCK'   // DOOM II border patch.
+    LName := 'GRNROCK'   // DOOM II border patch.
   else
-    name := 'FLOOR7_2'; // DOOM border patch.
+    LName := 'FLOOR7_2'; // DOOM border patch.
 {$ENDIF}
 
-  src := TWadRoutines.W_CacheLumpName(name, PU_STATIC);
+  LSrc := TWadRoutines.W_CacheLumpName(LName, PU_STATIC);
 
-  dest := TVideoDataRoutines.screens[SCN_ST2];
+  LDest := TVideoDataRoutines.screens[SCN_ST2];
 
-  for y := 200 - ST_HEIGHT + 1 to 200 do
+  for LY := 200 - ST_HEIGHT + 1 to 200 do
   begin
-    for x := 0 to 320 div 64 - 1 do
+    for LX := 0 to 320 div 64 - 1 do
     begin
-      TDelphiRoutines.memcpy(dest, PByteArray(NativeInt(src) + TDelphiRoutines._SHL(y and 63, 6)), 64);
-      dest := @dest[64];
+      TDelphiRoutines.memcpy(LDest, PByteArray(NativeInt(LSrc) + TDelphiRoutines._SHL(LY and 63, 6)), 64);
+      LDest := @LDest[64];
     end;
   end;
 
-  TZoneRoutines.Z_ChangeTag(src, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(LSrc, PU_CACHE);
 
   if TRendererMain.screenblocks = 10 then
   begin
-    patch := TWadRoutines.W_CacheLumpName('brdr_b', PU_STATIC);
-    x := 0;
-    while x < 320 do
+    LPatch := TWadRoutines.W_CacheLumpName('brdr_b', PU_STATIC);
+    LX := 0;
+    while LX < 320 do
     begin
-      TVideoRoutines.V_DrawPatch(x, patch.topoffset, SCN_ST2, patch, false);
-      x := x + 8;
+      TVideoRoutines.V_DrawPatch(LX, LPatch.topoffset, SCN_ST2, LPatch, false);
+      LX := LX + 8;
     end;
-    TZoneRoutines.Z_ChangeTag(patch, PU_CACHE);
+    TZoneRoutines.Z_ChangeTag(LPatch, PU_CACHE);
   end;
 
   TVideoRoutines.V_RemoveTransparency(SCN_ST2, 0, -1);
@@ -810,11 +810,11 @@ end;
 // Copy a screen buffer.
 //
 //==============================================================================
-class procedure TRendererDraw.R_VideoErase(const ofs: integer; const count: integer);
+class procedure TRendererDraw.R_VideoErase(const AOfs: integer; const ACount: integer);
 var
-  i: integer;
-  src: PByte;
-  dest: PLongWord;
+  LI: integer;
+  LSrc: PByte;
+  LDest: PLongWord;
 begin
   // LFB copy.
   // This might not be a good idea if memcpy
@@ -825,18 +825,18 @@ begin
   if TRendererHires.videomode = vm32bit then
   begin
 {$ENDIF}
-    src := PByte(NativeInt(TVideoDataRoutines.screens[SCN_BG]) + ofs);
-    dest := @TVideoDataRoutines.screen32[ofs];
-    for i := 1 to count do
+    LSrc := PByte(NativeInt(TVideoDataRoutines.screens[SCN_BG]) + AOfs);
+    LDest := @TVideoDataRoutines.screen32[AOfs];
+    for LI := 1 to ACount do
     begin
-      dest^ := videopal[src^];
-      inc(dest);
-      inc(src);
+      LDest^ := videopal[LSrc^];
+      inc(LDest);
+      inc(LSrc);
     end;
 {$IFNDEF OPENGL}
   end
   else
-    TDelphiRoutines.memcpy(Pointer(NativeInt(TVideoDataRoutines.screens[SCN_FG]) + ofs), Pointer(NativeInt(TVideoDataRoutines.screens[SCN_BG]) + ofs), count);
+    TDelphiRoutines.memcpy(Pointer(NativeInt(TVideoDataRoutines.screens[SCN_FG]) + AOfs), Pointer(NativeInt(TVideoDataRoutines.screens[SCN_BG]) + AOfs), ACount);
 {$ENDIF}
 end;
 
@@ -845,29 +845,29 @@ end;
 // R_VideoBlanc
 //
 //==============================================================================
-class procedure TRendererDraw.R_VideoBlanc(const scn: integer; const ofs: integer; const count: integer; const black: byte = 0);
+class procedure TRendererDraw.R_VideoBlanc(const AScn: integer; const AOfs: integer; const ACount: integer; const ABlack: byte = 0);
 var
-  start: PByte;
-  lstrart: PLongWord;
-  i: integer;
-  lblack: Cardinal;
+  LStart: PByte;
+  LLstrart: PLongWord;
+  LI: integer;
+  LLblack: Cardinal;
 begin
   if
 {$IFNDEF OPENGL}(TRendererHires.videomode = vm32bit) and
-{$ENDIF} (scn = SCN_FG) then
+{$ENDIF} (AScn = SCN_FG) then
   begin
-    lblack := TVideoRoutines.curpal[black];
-    lstrart := @TVideoDataRoutines.screen32[ofs];
-    for i := 0 to count - 1 do
+    LLblack := TVideoRoutines.curpal[ABlack];
+    LLstrart := @TVideoDataRoutines.screen32[AOfs];
+    for LI := 0 to ACount - 1 do
     begin
-      lstrart^ := lblack;
-      inc(lstrart);
+      LLstrart^ := LLblack;
+      inc(LLstrart);
     end;
   end
   else
   begin
-    start := @TVideoDataRoutines.screens[scn][ofs];
-    TDelphiRoutines.memset(start, black, count);
+    LStart := @TVideoDataRoutines.screens[AScn][AOfs];
+    TDelphiRoutines.memset(LStart, ABlack, ACount);
   end;
 end;
 
@@ -876,9 +876,9 @@ end;
 // R_PlayerViewBlanc
 //
 //==============================================================================
-class procedure TRendererDraw.R_PlayerViewBlanc(const black: byte);
+class procedure TRendererDraw.R_PlayerViewBlanc(const ABlack: byte);
 begin
-  TRendererDrawLocal.R_ScreenBlanc(SCN_FG, black);
+  TRendererDrawLocal.R_ScreenBlanc(SCN_FG, ABlack);
 end;
 
 //==============================================================================
@@ -930,12 +930,12 @@ begin
     end;
   end;
 
-  if TRendererDrawLocal.diskpatch <> nil then
+  if Assigned(TRendererDrawLocal.diskpatch) then
     TVideoRoutines.V_DrawPatch(318 - TRendererDrawLocal.diskpatch.width, 2, SCN_FG,
       TRendererDrawLocal.diskpatch, true);
 {$IF DEFINED(DOOM)}
 {$IFDEF OPENGL}
-  if TRendererDrawLocal.diskpatch <> nil then
+  if Assigned(TRendererDrawLocal.diskpatch) then
     diskbusy_height := TRendererDrawLocal.diskpatch.height + 3;
 {$ENDIF}
 {$ELSEIF DEFINED(STRIFE)}

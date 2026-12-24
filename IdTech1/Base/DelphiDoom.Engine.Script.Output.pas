@@ -6,8 +6,9 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
 unit DelphiDoom.Engine.Script.Output;
+
+{$I Doom32.inc}
 
 interface
 
@@ -55,7 +56,7 @@ end;
 
 procedure TEngineScriptOutput.WriteDebug(const AText: string);
 begin
-  if TIoRoutines.debugfile <> nil then
+  if Assigned(TIoRoutines.debugfile) then
     TTextFileWriter.Fprintf(TIoRoutines.debugfile, AText);
 end;
 

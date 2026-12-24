@@ -6,8 +6,9 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
 unit DelphiDoom.Engine.Parity.PilotCommand;
+
+{$I Doom32.inc}
 
 interface
 
@@ -155,9 +156,9 @@ begin
   LView.Tic := ATic;
   if (TGameSession.ConsolePlayer >= 0) and (TGameSession.ConsolePlayer < MAXPLAYERS) then
   begin
-    LView.Alive := (TGameSession.Players[TGameSession.ConsolePlayer].playerstate = PST_LIVE) and (TGameSession.Players[TGameSession.ConsolePlayer].mo <> nil);
+    LView.Alive := (TGameSession.Players[TGameSession.ConsolePlayer].playerstate = PST_LIVE) and (Assigned(TGameSession.Players[TGameSession.ConsolePlayer].mo));
     LView.Health := TGameSession.Players[TGameSession.ConsolePlayer].health;
-    if TGameSession.Players[TGameSession.ConsolePlayer].mo <> nil then
+    if Assigned(TGameSession.Players[TGameSession.ConsolePlayer].mo) then
     begin
       LView.X := TGameSession.Players[TGameSession.ConsolePlayer].mo.x;
       LView.Y := TGameSession.Players[TGameSession.ConsolePlayer].mo.y;

@@ -24,9 +24,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit DelphiDoom.Engine.Info.NameList;
+
+{$I Doom32.inc}
 
 interface
 
@@ -98,7 +98,7 @@ end;
 
 function TEngineInfoNameList.Count: Integer;
 begin
-  if List = nil then
+  if List = nil then // stile-ok: S14 risultato di funzione o proprieta': Assigned() vuole una variabile
     Result := 0
   else
     Result := TDTextList(List).Count;

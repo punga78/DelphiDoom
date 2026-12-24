@@ -11,11 +11,9 @@
 //------------------------------------------------------------------------------
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
-{$I Doom32.inc}
-
-{$I Doom32.inc}
-
 unit DelphiDoom.Engine.Texture.DrawTextures;
+
+{$I Doom32.inc}
 
 interface
 
@@ -159,10 +157,10 @@ begin
     Exit;
   end;
 
-  if FTextures[AIndex].Texture = nil then
+  if not Assigned(FTextures[AIndex].Texture) then
   begin
     LTexture := FFiles.LoadTexture(TWadRoutines.W_GetNameForNum(FTextures[AIndex].Lump));
-    if LTexture = nil then
+    if not Assigned(LTexture) then
     begin
       FTextures[AIndex].Failed := True;
       Result := False;

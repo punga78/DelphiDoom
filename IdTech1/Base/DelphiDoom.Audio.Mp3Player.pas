@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Audio.Mp3Player;
 
+{$I Doom32.inc}
+
 interface
 
 uses
@@ -99,7 +101,7 @@ end;
 procedure TMp3Player.Play(AData: Pointer; ASize: Cardinal; ALooping: Boolean);
 begin
   Stop;
-  if (AData = nil) or (ASize = 0) then
+  if (not Assigned(AData)) or (ASize = 0) then
     Exit;
 
   SetLength(FData, ASize);

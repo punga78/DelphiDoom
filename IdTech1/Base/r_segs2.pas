@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit r_segs2;
+
+{$I Doom32.inc}
 
 interface
 
@@ -122,7 +122,7 @@ type
     ///   wiggling tall sectors): the plain difference for horizontal and vertical segs, otherwise the cross product
     ///   scaled by inv_length (the same result as the 32 bit FPU on 64 bit builds).
     /// </summary>
-    class function R_DistToSeg(const seg: Pseg_t): fixed_t; static;
+    class function R_DistToSeg(const ASeg: Pseg_t): fixed_t; static;
     //==============================================================================
     //
     // R_CalcSegOffset
@@ -133,7 +133,7 @@ type
     ///   product scaled by inv_length; used to compute the horizontal texture offset of a wall in the double
     ///   precision wall renderer.
     /// </summary>
-    class function R_CalcSegOffset(const seg: Pseg_t): fixed_t; static;
+    class function R_CalcSegOffset(const ASeg: Pseg_t): fixed_t; static;
     //==============================================================================
     // R_SetUpDrawSegLists
     //
@@ -157,7 +157,7 @@ type
     ///   Returns in fdrawsegs and fcnt the list of drawsegs that can cover the columns of the vissprite fvis, by
     ///   calling R_GetDrawsegsForRange with its x1 and x2.
     /// </summary>
-    class procedure R_GetDrawsegsForVissprite(const fvis: Pvissprite_t; var fdrawsegs: Pdrawsegsbuffer_t; var fcnt: integer); static;
+    class procedure R_GetDrawsegsForVissprite(const AFvis: Pvissprite_t; var AFdrawsegs: Pdrawsegsbuffer_t; var AFcnt: integer); static;
     //==============================================================================
     //
     // R_GetDrawsegsForRange
@@ -168,7 +168,7 @@ type
     ///   reversed): one of the fine slices if the range fits, then the other slice sets, then the left or right half
     ///   list, and sets fdrawsegs and fcnt to it.
     /// </summary>
-    class procedure R_GetDrawsegsForRange(x1, x2: integer; var fdrawsegs: Pdrawsegsbuffer_t; var fcnt: integer); static;
+    class procedure R_GetDrawsegsForRange(AX1, AX2: integer; var AFdrawsegs: Pdrawsegsbuffer_t; var AFcnt: integer); static;
     //==============================================================================
     //
     // R_SetDrawSegFunctions
@@ -273,30 +273,30 @@ type
     class procedure R_RenderSegLoop8Optimized_dbl; static;
     class procedure R_RenderSegLoop32_dbl; static;
     class procedure R_RenderSegLoop32Optimized_dbl; static;
-    class procedure R_RenderSegLoop8_3dFloors(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8Optimized_3dFloors(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32_3dFloors(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32Optimized_3dFloors(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8_dbl_3dFloors(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8Optimized_dbl_3dFloors(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32_dbl_3dFloors(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32Optimized_dbl_3dFloors(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8_Vis(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8Optimized_Vis(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32_Vis(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32Optimized_Vis(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8_dbl_Vis(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8Optimized_dbl_Vis(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32_dbl_Vis(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32Optimized_dbl_Vis(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8_3dFloors_Vis(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8Optimized_3dFloors_Vis(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32_3dFloors_Vis(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32Optimized_3dFloors_Vis(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8_dbl_3dFloors_Vis(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8Optimized_dbl_3dFloors_Vis(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32_dbl_3dFloors_Vis(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32Optimized_dbl_3dFloors_Vis(const pds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8_3dFloors(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8Optimized_3dFloors(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32_3dFloors(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32Optimized_3dFloors(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8_dbl_3dFloors(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8Optimized_dbl_3dFloors(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32_dbl_3dFloors(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32Optimized_dbl_3dFloors(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8_Vis(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8Optimized_Vis(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32_Vis(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32Optimized_Vis(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8_dbl_Vis(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8Optimized_dbl_Vis(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32_dbl_Vis(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32Optimized_dbl_Vis(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8_3dFloors_Vis(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8Optimized_3dFloors_Vis(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32_3dFloors_Vis(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32Optimized_3dFloors_Vis(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8_dbl_3dFloors_Vis(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8Optimized_dbl_3dFloors_Vis(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32_dbl_3dFloors_Vis(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32Optimized_dbl_3dFloors_Vis(const APds: Pdrawseg_t); static;
     class procedure R_RenderSegLoop8_Z; static;
     class procedure R_RenderSegLoop8Optimized_Z; static;
     class procedure R_RenderSegLoop32_Z; static;
@@ -305,30 +305,30 @@ type
     class procedure R_RenderSegLoop8Optimized_dbl_Z; static;
     class procedure R_RenderSegLoop32_dbl_Z; static;
     class procedure R_RenderSegLoop32Optimized_dbl_Z; static;
-    class procedure R_RenderSegLoop8_3dFloors_Z(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8Optimized_3dFloors_Z(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32_3dFloors_Z(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32Optimized_3dFloors_Z(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8_dbl_3dFloors_Z(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8Optimized_dbl_3dFloors_Z(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32_dbl_3dFloors_Z(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32Optimized_dbl_3dFloors_Z(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8_Vis_Z(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8Optimized_Vis_Z(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32_Vis_Z(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32Optimized_Vis_Z(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8_dbl_Vis_Z(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8Optimized_dbl_Vis_Z(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32_dbl_Vis_Z(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32Optimized_dbl_Vis_Z(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8_3dFloors_Vis_Z(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8Optimized_3dFloors_Vis_Z(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32_3dFloors_Vis_Z(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32Optimized_3dFloors_Vis_Z(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8_dbl_3dFloors_Vis_Z(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8Optimized_dbl_3dFloors_Vis_Z(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32_dbl_3dFloors_Vis_Z(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32Optimized_dbl_3dFloors_Vis_Z(const pds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8_3dFloors_Z(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8Optimized_3dFloors_Z(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32_3dFloors_Z(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32Optimized_3dFloors_Z(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8_dbl_3dFloors_Z(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8Optimized_dbl_3dFloors_Z(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32_dbl_3dFloors_Z(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32Optimized_dbl_3dFloors_Z(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8_Vis_Z(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8Optimized_Vis_Z(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32_Vis_Z(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32Optimized_Vis_Z(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8_dbl_Vis_Z(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8Optimized_dbl_Vis_Z(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32_dbl_Vis_Z(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32Optimized_dbl_Vis_Z(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8_3dFloors_Vis_Z(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8Optimized_3dFloors_Vis_Z(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32_3dFloors_Vis_Z(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32Optimized_3dFloors_Vis_Z(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8_dbl_3dFloors_Vis_Z(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8Optimized_dbl_3dFloors_Vis_Z(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32_dbl_3dFloors_Vis_Z(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32Optimized_dbl_3dFloors_Vis_Z(const APds: Pdrawseg_t); static;
     class procedure R_RenderSegLoop8_TW; static;
     class procedure R_RenderSegLoop8Optimized_TW; static;
     class procedure R_RenderSegLoop32_TW; static;
@@ -337,30 +337,30 @@ type
     class procedure R_RenderSegLoop8Optimized_dbl_TW; static;
     class procedure R_RenderSegLoop32_dbl_TW; static;
     class procedure R_RenderSegLoop32Optimized_dbl_TW; static;
-    class procedure R_RenderSegLoop8_3dFloors_TW(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8Optimized_3dFloors_TW(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32_3dFloors_TW(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32Optimized_3dFloors_TW(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8_dbl_3dFloors_TW(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8Optimized_dbl_3dFloors_TW(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32_dbl_3dFloors_TW(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32Optimized_dbl_3dFloors_TW(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8_Vis_TW(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8Optimized_Vis_TW(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32_Vis_TW(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32Optimized_Vis_TW(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8_dbl_Vis_TW(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8Optimized_dbl_Vis_TW(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32_dbl_Vis_TW(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32Optimized_dbl_Vis_TW(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8_3dFloors_Vis_TW(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8Optimized_3dFloors_Vis_TW(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32_3dFloors_Vis_TW(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32Optimized_3dFloors_Vis_TW(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8_dbl_3dFloors_Vis_TW(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8Optimized_dbl_3dFloors_Vis_TW(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32_dbl_3dFloors_Vis_TW(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32Optimized_dbl_3dFloors_Vis_TW(const pds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8_3dFloors_TW(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8Optimized_3dFloors_TW(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32_3dFloors_TW(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32Optimized_3dFloors_TW(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8_dbl_3dFloors_TW(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8Optimized_dbl_3dFloors_TW(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32_dbl_3dFloors_TW(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32Optimized_dbl_3dFloors_TW(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8_Vis_TW(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8Optimized_Vis_TW(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32_Vis_TW(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32Optimized_Vis_TW(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8_dbl_Vis_TW(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8Optimized_dbl_Vis_TW(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32_dbl_Vis_TW(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32Optimized_dbl_Vis_TW(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8_3dFloors_Vis_TW(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8Optimized_3dFloors_Vis_TW(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32_3dFloors_Vis_TW(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32Optimized_3dFloors_Vis_TW(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8_dbl_3dFloors_Vis_TW(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8Optimized_dbl_3dFloors_Vis_TW(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32_dbl_3dFloors_Vis_TW(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32Optimized_dbl_3dFloors_Vis_TW(const APds: Pdrawseg_t); static;
     class procedure R_RenderSegLoop8_Z_TW; static;
     class procedure R_RenderSegLoop8Optimized_Z_TW; static;
     class procedure R_RenderSegLoop32_Z_TW; static;
@@ -369,30 +369,30 @@ type
     class procedure R_RenderSegLoop8Optimized_dbl_Z_TW; static;
     class procedure R_RenderSegLoop32_dbl_Z_TW; static;
     class procedure R_RenderSegLoop32Optimized_dbl_Z_TW; static;
-    class procedure R_RenderSegLoop8_3dFloors_Z_TW(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8Optimized_3dFloors_Z_TW(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32_3dFloors_Z_TW(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32Optimized_3dFloors_Z_TW(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8_dbl_3dFloors_Z_TW(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8Optimized_dbl_3dFloors_Z_TW(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32_dbl_3dFloors_Z_TW(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32Optimized_dbl_3dFloors_Z_TW(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8_Vis_Z_TW(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8Optimized_Vis_Z_TW(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32_Vis_Z_TW(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32Optimized_Vis_Z_TW(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8_dbl_Vis_Z_TW(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8Optimized_dbl_Vis_Z_TW(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32_dbl_Vis_Z_TW(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32Optimized_dbl_Vis_Z_TW(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8_3dFloors_Vis_Z_TW(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8Optimized_3dFloors_Vis_Z_TW(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32_3dFloors_Vis_Z_TW(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32Optimized_3dFloors_Vis_Z_TW(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8_dbl_3dFloors_Vis_Z_TW(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8Optimized_dbl_3dFloors_Vis_Z_TW(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32_dbl_3dFloors_Vis_Z_TW(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32Optimized_dbl_3dFloors_Vis_Z_TW(const pds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8_3dFloors_Z_TW(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8Optimized_3dFloors_Z_TW(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32_3dFloors_Z_TW(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32Optimized_3dFloors_Z_TW(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8_dbl_3dFloors_Z_TW(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8Optimized_dbl_3dFloors_Z_TW(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32_dbl_3dFloors_Z_TW(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32Optimized_dbl_3dFloors_Z_TW(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8_Vis_Z_TW(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8Optimized_Vis_Z_TW(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32_Vis_Z_TW(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32Optimized_Vis_Z_TW(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8_dbl_Vis_Z_TW(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8Optimized_dbl_Vis_Z_TW(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32_dbl_Vis_Z_TW(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32Optimized_dbl_Vis_Z_TW(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8_3dFloors_Vis_Z_TW(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8Optimized_3dFloors_Vis_Z_TW(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32_3dFloors_Vis_Z_TW(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32Optimized_3dFloors_Vis_Z_TW(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8_dbl_3dFloors_Vis_Z_TW(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8Optimized_dbl_3dFloors_Vis_Z_TW(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32_dbl_3dFloors_Vis_Z_TW(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32Optimized_dbl_3dFloors_Vis_Z_TW(const APds: Pdrawseg_t); static;
     class procedure R_RenderSegLoop8_SO; static;
     class procedure R_RenderSegLoop8Optimized_SO; static;
     class procedure R_RenderSegLoop32_SO; static;
@@ -401,30 +401,30 @@ type
     class procedure R_RenderSegLoop8Optimized_dbl_SO; static;
     class procedure R_RenderSegLoop32_dbl_SO; static;
     class procedure R_RenderSegLoop32Optimized_dbl_SO; static;
-    class procedure R_RenderSegLoop8_3dFloors_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8Optimized_3dFloors_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32_3dFloors_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32Optimized_3dFloors_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8_dbl_3dFloors_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8Optimized_dbl_3dFloors_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32_dbl_3dFloors_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32Optimized_dbl_3dFloors_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8_Vis_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8Optimized_Vis_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32_Vis_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32Optimized_Vis_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8_dbl_Vis_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8Optimized_dbl_Vis_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32_dbl_Vis_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32Optimized_dbl_Vis_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8_3dFloors_Vis_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8Optimized_3dFloors_Vis_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32_3dFloors_Vis_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32Optimized_3dFloors_Vis_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8_dbl_3dFloors_Vis_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8Optimized_dbl_3dFloors_Vis_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32_dbl_3dFloors_Vis_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32Optimized_dbl_3dFloors_Vis_SO(const pds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8_3dFloors_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8Optimized_3dFloors_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32_3dFloors_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32Optimized_3dFloors_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8_dbl_3dFloors_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8Optimized_dbl_3dFloors_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32_dbl_3dFloors_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32Optimized_dbl_3dFloors_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8_Vis_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8Optimized_Vis_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32_Vis_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32Optimized_Vis_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8_dbl_Vis_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8Optimized_dbl_Vis_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32_dbl_Vis_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32Optimized_dbl_Vis_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8_3dFloors_Vis_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8Optimized_3dFloors_Vis_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32_3dFloors_Vis_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32Optimized_3dFloors_Vis_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8_dbl_3dFloors_Vis_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8Optimized_dbl_3dFloors_Vis_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32_dbl_3dFloors_Vis_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32Optimized_dbl_3dFloors_Vis_SO(const APds: Pdrawseg_t); static;
     class procedure R_RenderSegLoop8_Z_SO; static;
     class procedure R_RenderSegLoop8Optimized_Z_SO; static;
     class procedure R_RenderSegLoop32_Z_SO; static;
@@ -433,30 +433,30 @@ type
     class procedure R_RenderSegLoop8Optimized_dbl_Z_SO; static;
     class procedure R_RenderSegLoop32_dbl_Z_SO; static;
     class procedure R_RenderSegLoop32Optimized_dbl_Z_SO; static;
-    class procedure R_RenderSegLoop8_3dFloors_Z_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8Optimized_3dFloors_Z_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32_3dFloors_Z_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32Optimized_3dFloors_Z_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8_dbl_3dFloors_Z_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8Optimized_dbl_3dFloors_Z_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32_dbl_3dFloors_Z_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32Optimized_dbl_3dFloors_Z_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8_Vis_Z_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8Optimized_Vis_Z_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32_Vis_Z_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32Optimized_Vis_Z_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8_dbl_Vis_Z_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8Optimized_dbl_Vis_Z_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32_dbl_Vis_Z_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32Optimized_dbl_Vis_Z_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8_3dFloors_Vis_Z_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8Optimized_3dFloors_Vis_Z_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32_3dFloors_Vis_Z_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32Optimized_3dFloors_Vis_Z_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8_dbl_3dFloors_Vis_Z_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8Optimized_dbl_3dFloors_Vis_Z_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32_dbl_3dFloors_Vis_Z_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32Optimized_dbl_3dFloors_Vis_Z_SO(const pds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8_3dFloors_Z_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8Optimized_3dFloors_Z_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32_3dFloors_Z_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32Optimized_3dFloors_Z_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8_dbl_3dFloors_Z_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8Optimized_dbl_3dFloors_Z_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32_dbl_3dFloors_Z_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32Optimized_dbl_3dFloors_Z_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8_Vis_Z_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8Optimized_Vis_Z_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32_Vis_Z_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32Optimized_Vis_Z_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8_dbl_Vis_Z_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8Optimized_dbl_Vis_Z_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32_dbl_Vis_Z_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32Optimized_dbl_Vis_Z_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8_3dFloors_Vis_Z_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8Optimized_3dFloors_Vis_Z_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32_3dFloors_Vis_Z_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32Optimized_3dFloors_Vis_Z_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8_dbl_3dFloors_Vis_Z_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8Optimized_dbl_3dFloors_Vis_Z_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32_dbl_3dFloors_Vis_Z_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32Optimized_dbl_3dFloors_Vis_Z_SO(const APds: Pdrawseg_t); static;
     class procedure R_RenderSegLoop8_TW_SO; static;
     class procedure R_RenderSegLoop8Optimized_TW_SO; static;
     class procedure R_RenderSegLoop32_TW_SO; static;
@@ -465,30 +465,30 @@ type
     class procedure R_RenderSegLoop8Optimized_dbl_TW_SO; static;
     class procedure R_RenderSegLoop32_dbl_TW_SO; static;
     class procedure R_RenderSegLoop32Optimized_dbl_TW_SO; static;
-    class procedure R_RenderSegLoop8_3dFloors_TW_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8Optimized_3dFloors_TW_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32_3dFloors_TW_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32Optimized_3dFloors_TW_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8_dbl_3dFloors_TW_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8Optimized_dbl_3dFloors_TW_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32_dbl_3dFloors_TW_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32Optimized_dbl_3dFloors_TW_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8_Vis_TW_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8Optimized_Vis_TW_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32_Vis_TW_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32Optimized_Vis_TW_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8_dbl_Vis_TW_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8Optimized_dbl_Vis_TW_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32_dbl_Vis_TW_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32Optimized_dbl_Vis_TW_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8_3dFloors_Vis_TW_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8Optimized_3dFloors_Vis_TW_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32_3dFloors_Vis_TW_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32Optimized_3dFloors_Vis_TW_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8_dbl_3dFloors_Vis_TW_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8Optimized_dbl_3dFloors_Vis_TW_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32_dbl_3dFloors_Vis_TW_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32Optimized_dbl_3dFloors_Vis_TW_SO(const pds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8_3dFloors_TW_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8Optimized_3dFloors_TW_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32_3dFloors_TW_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32Optimized_3dFloors_TW_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8_dbl_3dFloors_TW_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8Optimized_dbl_3dFloors_TW_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32_dbl_3dFloors_TW_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32Optimized_dbl_3dFloors_TW_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8_Vis_TW_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8Optimized_Vis_TW_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32_Vis_TW_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32Optimized_Vis_TW_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8_dbl_Vis_TW_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8Optimized_dbl_Vis_TW_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32_dbl_Vis_TW_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32Optimized_dbl_Vis_TW_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8_3dFloors_Vis_TW_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8Optimized_3dFloors_Vis_TW_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32_3dFloors_Vis_TW_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32Optimized_3dFloors_Vis_TW_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8_dbl_3dFloors_Vis_TW_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8Optimized_dbl_3dFloors_Vis_TW_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32_dbl_3dFloors_Vis_TW_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32Optimized_dbl_3dFloors_Vis_TW_SO(const APds: Pdrawseg_t); static;
     class procedure R_RenderSegLoop8_Z_TW_SO; static;
     class procedure R_RenderSegLoop8Optimized_Z_TW_SO; static;
     class procedure R_RenderSegLoop32_Z_TW_SO; static;
@@ -497,32 +497,32 @@ type
     class procedure R_RenderSegLoop8Optimized_dbl_Z_TW_SO; static;
     class procedure R_RenderSegLoop32_dbl_Z_TW_SO; static;
     class procedure R_RenderSegLoop32Optimized_dbl_Z_TW_SO; static;
-    class procedure R_RenderSegLoop8_3dFloors_Z_TW_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8Optimized_3dFloors_Z_TW_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32_3dFloors_Z_TW_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32Optimized_3dFloors_Z_TW_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8_dbl_3dFloors_Z_TW_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8Optimized_dbl_3dFloors_Z_TW_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32_dbl_3dFloors_Z_TW_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32Optimized_dbl_3dFloors_Z_TW_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8_Vis_Z_TW_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8Optimized_Vis_Z_TW_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32_Vis_Z_TW_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32Optimized_Vis_Z_TW_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8_dbl_Vis_Z_TW_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8Optimized_dbl_Vis_Z_TW_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32_dbl_Vis_Z_TW_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32Optimized_dbl_Vis_Z_TW_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8_3dFloors_Vis_Z_TW_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8Optimized_3dFloors_Vis_Z_TW_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32_3dFloors_Vis_Z_TW_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32Optimized_3dFloors_Vis_Z_TW_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8_dbl_3dFloors_Vis_Z_TW_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop8Optimized_dbl_3dFloors_Vis_Z_TW_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32_dbl_3dFloors_Vis_Z_TW_SO(const pds: Pdrawseg_t); static;
-    class procedure R_RenderSegLoop32Optimized_dbl_3dFloors_Vis_Z_TW_SO(const pds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8_3dFloors_Z_TW_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8Optimized_3dFloors_Z_TW_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32_3dFloors_Z_TW_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32Optimized_3dFloors_Z_TW_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8_dbl_3dFloors_Z_TW_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8Optimized_dbl_3dFloors_Z_TW_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32_dbl_3dFloors_Z_TW_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32Optimized_dbl_3dFloors_Z_TW_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8_Vis_Z_TW_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8Optimized_Vis_Z_TW_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32_Vis_Z_TW_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32Optimized_Vis_Z_TW_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8_dbl_Vis_Z_TW_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8Optimized_dbl_Vis_Z_TW_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32_dbl_Vis_Z_TW_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32Optimized_dbl_Vis_Z_TW_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8_3dFloors_Vis_Z_TW_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8Optimized_3dFloors_Vis_Z_TW_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32_3dFloors_Vis_Z_TW_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32Optimized_3dFloors_Vis_Z_TW_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8_dbl_3dFloors_Vis_Z_TW_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop8Optimized_dbl_3dFloors_Vis_Z_TW_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32_dbl_3dFloors_Vis_Z_TW_SO(const APds: Pdrawseg_t); static;
+    class procedure R_RenderSegLoop32Optimized_dbl_3dFloors_Vis_Z_TW_SO(const APds: Pdrawseg_t); static;
     class function R_LevelPrecalc: IRendererLevelPrecalc; static;
-    class procedure R_SetDrawSegToLists(const pds: Pdrawseg_t); static;
+    class procedure R_SetDrawSegToLists(const APds: Pdrawseg_t); static;
   end;
 
 //==============================================================================
@@ -650,7 +650,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl;
 // R_RenderSegLoop8_3dFloors
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8_3dFloors(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8_3dFloors(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -665,7 +665,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8_3dFloors(const pds: Pdrawse
 // R_RenderSegLoop8Optimized_3dFloors
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_3dFloors(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_3dFloors(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -680,7 +680,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_3dFloors(const pds
 // R_RenderSegLoop32_3dFloors
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32_3dFloors(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32_3dFloors(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -695,7 +695,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32_3dFloors(const pds: Pdraws
 // R_RenderSegLoop32Optimized_3dFloors
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_3dFloors(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_3dFloors(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -710,7 +710,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_3dFloors(const pd
 // R_RenderSegLoop8_dbl_3dFloors
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_3dFloors(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_3dFloors(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -725,7 +725,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_3dFloors(const pds: Pdr
 // R_RenderSegLoop8Optimized_dbl_3dFloors
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_3dFloors(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_3dFloors(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -740,7 +740,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_3dFloors(const
 // R_RenderSegLoop32_dbl_3dFloors
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_3dFloors(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_3dFloors(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -755,7 +755,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_3dFloors(const pds: Pd
 // R_RenderSegLoop32Optimized_dbl_3dFloors
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_3dFloors(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_3dFloors(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -770,7 +770,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_3dFloors(cons
 // R_RenderSegLoop8_Vis
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8_Vis(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8_Vis(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -785,7 +785,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8_Vis(const pds: Pdrawseg_t);
 // R_RenderSegLoop8Optimized_Vis
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_Vis(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_Vis(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -800,7 +800,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_Vis(const pds: Pdr
 // R_RenderSegLoop32_Vis
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32_Vis(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32_Vis(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -815,7 +815,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32_Vis(const pds: Pdrawseg_t)
 // R_RenderSegLoop32Optimized_Vis
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_Vis(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_Vis(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -830,7 +830,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_Vis(const pds: Pd
 // R_RenderSegLoop8_dbl_Vis
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_Vis(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_Vis(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -845,7 +845,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_Vis(const pds: Pdrawseg
 // R_RenderSegLoop8Optimized_dbl_Vis
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_Vis(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_Vis(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -860,7 +860,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_Vis(const pds:
 // R_RenderSegLoop32_dbl_Vis
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_Vis(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_Vis(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -875,7 +875,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_Vis(const pds: Pdrawse
 // R_RenderSegLoop32Optimized_dbl_Vis
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_Vis(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_Vis(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -890,7 +890,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_Vis(const pds
 // R_RenderSegLoop8_3dFloors_Vis
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8_3dFloors_Vis(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8_3dFloors_Vis(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -905,7 +905,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8_3dFloors_Vis(const pds: Pdr
 // R_RenderSegLoop8Optimized_3dFloors_Vis
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_3dFloors_Vis(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_3dFloors_Vis(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -920,7 +920,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_3dFloors_Vis(const
 // R_RenderSegLoop32_3dFloors_Vis
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32_3dFloors_Vis(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32_3dFloors_Vis(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -935,7 +935,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32_3dFloors_Vis(const pds: Pd
 // R_RenderSegLoop32Optimized_3dFloors_Vis
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_3dFloors_Vis(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_3dFloors_Vis(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -950,7 +950,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_3dFloors_Vis(cons
 // R_RenderSegLoop8_dbl_3dFloors_Vis
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_3dFloors_Vis(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_3dFloors_Vis(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -965,7 +965,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_3dFloors_Vis(const pds:
 // R_RenderSegLoop8Optimized_dbl_3dFloors_Vis
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_3dFloors_Vis(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_3dFloors_Vis(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -980,7 +980,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_3dFloors_Vis(c
 // R_RenderSegLoop32_dbl_3dFloors_Vis
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_3dFloors_Vis(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_3dFloors_Vis(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -995,7 +995,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_3dFloors_Vis(const pds
 // R_RenderSegLoop32Optimized_dbl_3dFloors_Vis
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_3dFloors_Vis(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_3dFloors_Vis(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -1130,7 +1130,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_Z;
 // R_RenderSegLoop8_3dFloors_Z
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8_3dFloors_Z(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8_3dFloors_Z(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -1145,7 +1145,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8_3dFloors_Z(const pds: Pdraw
 // R_RenderSegLoop8Optimized_3dFloors_Z
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_3dFloors_Z(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_3dFloors_Z(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -1160,7 +1160,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_3dFloors_Z(const p
 // R_RenderSegLoop32_3dFloors_Z
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32_3dFloors_Z(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32_3dFloors_Z(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -1175,7 +1175,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32_3dFloors_Z(const pds: Pdra
 // R_RenderSegLoop32Optimized_3dFloors_Z
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_3dFloors_Z(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_3dFloors_Z(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -1190,7 +1190,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_3dFloors_Z(const 
 // R_RenderSegLoop8_dbl_3dFloors_Z
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_3dFloors_Z(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_3dFloors_Z(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -1205,7 +1205,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_3dFloors_Z(const pds: P
 // R_RenderSegLoop8Optimized_dbl_3dFloors_Z
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_3dFloors_Z(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_3dFloors_Z(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -1220,7 +1220,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_3dFloors_Z(con
 // R_RenderSegLoop32_dbl_3dFloors_Z
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_3dFloors_Z(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_3dFloors_Z(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -1235,7 +1235,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_3dFloors_Z(const pds: 
 // R_RenderSegLoop32Optimized_dbl_3dFloors_Z
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_3dFloors_Z(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_3dFloors_Z(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -1250,7 +1250,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_3dFloors_Z(co
 // R_RenderSegLoop8_Vis_Z
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8_Vis_Z(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8_Vis_Z(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -1265,7 +1265,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8_Vis_Z(const pds: Pdrawseg_t
 // R_RenderSegLoop8Optimized_Vis_Z
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_Vis_Z(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_Vis_Z(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -1280,7 +1280,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_Vis_Z(const pds: P
 // R_RenderSegLoop32_Vis_Z
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32_Vis_Z(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32_Vis_Z(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -1295,7 +1295,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32_Vis_Z(const pds: Pdrawseg_
 // R_RenderSegLoop32Optimized_Vis_Z
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_Vis_Z(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_Vis_Z(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -1310,7 +1310,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_Vis_Z(const pds: 
 // R_RenderSegLoop8_dbl_Vis_Z
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_Vis_Z(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_Vis_Z(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -1325,7 +1325,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_Vis_Z(const pds: Pdraws
 // R_RenderSegLoop8Optimized_dbl_Vis_Z
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_Vis_Z(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_Vis_Z(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -1340,7 +1340,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_Vis_Z(const pd
 // R_RenderSegLoop32_dbl_Vis_Z
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_Vis_Z(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_Vis_Z(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -1355,7 +1355,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_Vis_Z(const pds: Pdraw
 // R_RenderSegLoop32Optimized_dbl_Vis_Z
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_Vis_Z(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_Vis_Z(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -1370,7 +1370,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_Vis_Z(const p
 // R_RenderSegLoop8_3dFloors_Vis_Z
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8_3dFloors_Vis_Z(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8_3dFloors_Vis_Z(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -1385,7 +1385,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8_3dFloors_Vis_Z(const pds: P
 // R_RenderSegLoop8Optimized_3dFloors_Vis_Z
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_3dFloors_Vis_Z(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_3dFloors_Vis_Z(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -1400,7 +1400,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_3dFloors_Vis_Z(con
 // R_RenderSegLoop32_3dFloors_Vis_Z
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32_3dFloors_Vis_Z(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32_3dFloors_Vis_Z(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -1415,7 +1415,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32_3dFloors_Vis_Z(const pds: 
 // R_RenderSegLoop32Optimized_3dFloors_Vis_Z
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_3dFloors_Vis_Z(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_3dFloors_Vis_Z(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -1430,7 +1430,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_3dFloors_Vis_Z(co
 // R_RenderSegLoop8_dbl_3dFloors_Vis_Z
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_3dFloors_Vis_Z(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_3dFloors_Vis_Z(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -1445,7 +1445,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_3dFloors_Vis_Z(const pd
 // R_RenderSegLoop8Optimized_dbl_3dFloors_Vis_Z
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_3dFloors_Vis_Z(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_3dFloors_Vis_Z(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -1460,7 +1460,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_3dFloors_Vis_Z
 // R_RenderSegLoop32_dbl_3dFloors_Vis_Z
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_3dFloors_Vis_Z(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_3dFloors_Vis_Z(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -1475,7 +1475,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_3dFloors_Vis_Z(const p
 // R_RenderSegLoop32Optimized_dbl_3dFloors_Vis_Z
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_3dFloors_Vis_Z(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_3dFloors_Vis_Z(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -1611,7 +1611,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_TW;
 // R_RenderSegLoop8_3dFloors_TW
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8_3dFloors_TW(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8_3dFloors_TW(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -1626,7 +1626,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8_3dFloors_TW(const pds: Pdra
 // R_RenderSegLoop8Optimized_3dFloors_TW
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_3dFloors_TW(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_3dFloors_TW(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -1641,7 +1641,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_3dFloors_TW(const 
 // R_RenderSegLoop32_3dFloors_TW
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32_3dFloors_TW(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32_3dFloors_TW(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -1656,7 +1656,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32_3dFloors_TW(const pds: Pdr
 // R_RenderSegLoop32Optimized_3dFloors_TW
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_3dFloors_TW(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_3dFloors_TW(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -1671,7 +1671,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_3dFloors_TW(const
 // R_RenderSegLoop8_dbl_3dFloors_TW
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_3dFloors_TW(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_3dFloors_TW(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -1686,7 +1686,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_3dFloors_TW(const pds: 
 // R_RenderSegLoop8Optimized_dbl_3dFloors_TW
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_3dFloors_TW(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_3dFloors_TW(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -1701,7 +1701,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_3dFloors_TW(co
 // R_RenderSegLoop32_dbl_3dFloors_TW
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_3dFloors_TW(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_3dFloors_TW(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -1716,7 +1716,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_3dFloors_TW(const pds:
 // R_RenderSegLoop32Optimized_dbl_3dFloors_TW
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_3dFloors_TW(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_3dFloors_TW(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -1731,7 +1731,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_3dFloors_TW(c
 // R_RenderSegLoop8_Vis_TW
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8_Vis_TW(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8_Vis_TW(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -1746,7 +1746,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8_Vis_TW(const pds: Pdrawseg_
 // R_RenderSegLoop8Optimized_Vis_TW
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_Vis_TW(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_Vis_TW(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -1761,7 +1761,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_Vis_TW(const pds: 
 // R_RenderSegLoop32_Vis_TW
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32_Vis_TW(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32_Vis_TW(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -1776,7 +1776,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32_Vis_TW(const pds: Pdrawseg
 // R_RenderSegLoop32Optimized_Vis_TW
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_Vis_TW(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_Vis_TW(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -1791,7 +1791,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_Vis_TW(const pds:
 // R_RenderSegLoop8_dbl_Vis_TW
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_Vis_TW(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_Vis_TW(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -1806,7 +1806,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_Vis_TW(const pds: Pdraw
 // R_RenderSegLoop8Optimized_dbl_Vis_TW
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_Vis_TW(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_Vis_TW(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -1821,7 +1821,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_Vis_TW(const p
 // R_RenderSegLoop32_dbl_Vis_TW
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_Vis_TW(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_Vis_TW(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -1836,7 +1836,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_Vis_TW(const pds: Pdra
 // R_RenderSegLoop32Optimized_dbl_Vis_TW
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_Vis_TW(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_Vis_TW(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -1851,7 +1851,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_Vis_TW(const 
 // R_RenderSegLoop8_3dFloors_Vis_TW
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8_3dFloors_Vis_TW(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8_3dFloors_Vis_TW(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -1866,7 +1866,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8_3dFloors_Vis_TW(const pds: 
 // R_RenderSegLoop8Optimized_3dFloors_Vis_TW
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_3dFloors_Vis_TW(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_3dFloors_Vis_TW(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -1881,7 +1881,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_3dFloors_Vis_TW(co
 // R_RenderSegLoop32_3dFloors_Vis_TW
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32_3dFloors_Vis_TW(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32_3dFloors_Vis_TW(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -1896,7 +1896,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32_3dFloors_Vis_TW(const pds:
 // R_RenderSegLoop32Optimized_3dFloors_Vis_TW
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_3dFloors_Vis_TW(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_3dFloors_Vis_TW(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -1911,7 +1911,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_3dFloors_Vis_TW(c
 // R_RenderSegLoop8_dbl_3dFloors_Vis_TW
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_3dFloors_Vis_TW(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_3dFloors_Vis_TW(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -1926,7 +1926,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_3dFloors_Vis_TW(const p
 // R_RenderSegLoop8Optimized_dbl_3dFloors_Vis_TW
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_3dFloors_Vis_TW(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_3dFloors_Vis_TW(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -1941,7 +1941,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_3dFloors_Vis_T
 // R_RenderSegLoop32_dbl_3dFloors_Vis_TW
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_3dFloors_Vis_TW(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_3dFloors_Vis_TW(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -1956,7 +1956,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_3dFloors_Vis_TW(const 
 // R_RenderSegLoop32Optimized_dbl_3dFloors_Vis_TW
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_3dFloors_Vis_TW(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_3dFloors_Vis_TW(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -2091,7 +2091,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_Z_TW;
 // R_RenderSegLoop8_3dFloors_Z_TW
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8_3dFloors_Z_TW(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8_3dFloors_Z_TW(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -2106,7 +2106,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8_3dFloors_Z_TW(const pds: Pd
 // R_RenderSegLoop8Optimized_3dFloors_Z_TW
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_3dFloors_Z_TW(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_3dFloors_Z_TW(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -2121,7 +2121,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_3dFloors_Z_TW(cons
 // R_RenderSegLoop32_3dFloors_Z_TW
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32_3dFloors_Z_TW(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32_3dFloors_Z_TW(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -2136,7 +2136,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32_3dFloors_Z_TW(const pds: P
 // R_RenderSegLoop32Optimized_3dFloors_Z_TW
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_3dFloors_Z_TW(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_3dFloors_Z_TW(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -2151,7 +2151,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_3dFloors_Z_TW(con
 // R_RenderSegLoop8_dbl_3dFloors_Z_TW
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_3dFloors_Z_TW(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_3dFloors_Z_TW(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -2166,7 +2166,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_3dFloors_Z_TW(const pds
 // R_RenderSegLoop8Optimized_dbl_3dFloors_Z_TW
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_3dFloors_Z_TW(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_3dFloors_Z_TW(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -2181,7 +2181,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_3dFloors_Z_TW(
 // R_RenderSegLoop32_dbl_3dFloors_Z_TW
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_3dFloors_Z_TW(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_3dFloors_Z_TW(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -2196,7 +2196,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_3dFloors_Z_TW(const pd
 // R_RenderSegLoop32Optimized_dbl_3dFloors_Z_TW
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_3dFloors_Z_TW(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_3dFloors_Z_TW(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -2211,7 +2211,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_3dFloors_Z_TW
 // R_RenderSegLoop8_Vis_Z_TW
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8_Vis_Z_TW(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8_Vis_Z_TW(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -2226,7 +2226,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8_Vis_Z_TW(const pds: Pdrawse
 // R_RenderSegLoop8Optimized_Vis_Z_TW
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_Vis_Z_TW(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_Vis_Z_TW(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -2241,7 +2241,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_Vis_Z_TW(const pds
 // R_RenderSegLoop32_Vis_Z_TW
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32_Vis_Z_TW(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32_Vis_Z_TW(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -2256,7 +2256,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32_Vis_Z_TW(const pds: Pdraws
 // R_RenderSegLoop32Optimized_Vis_Z_TW
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_Vis_Z_TW(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_Vis_Z_TW(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -2271,7 +2271,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_Vis_Z_TW(const pd
 // R_RenderSegLoop8_dbl_Vis_Z_TW
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_Vis_Z_TW(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_Vis_Z_TW(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -2286,7 +2286,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_Vis_Z_TW(const pds: Pdr
 // R_RenderSegLoop8Optimized_dbl_Vis_Z_TW
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_Vis_Z_TW(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_Vis_Z_TW(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -2301,7 +2301,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_Vis_Z_TW(const
 // R_RenderSegLoop32_dbl_Vis_Z_TW
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_Vis_Z_TW(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_Vis_Z_TW(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -2316,7 +2316,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_Vis_Z_TW(const pds: Pd
 // R_RenderSegLoop32Optimized_dbl_Vis_Z_TW
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_Vis_Z_TW(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_Vis_Z_TW(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -2331,7 +2331,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_Vis_Z_TW(cons
 // R_RenderSegLoop8_3dFloors_Vis_Z_TW
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8_3dFloors_Vis_Z_TW(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8_3dFloors_Vis_Z_TW(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -2346,7 +2346,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8_3dFloors_Vis_Z_TW(const pds
 // R_RenderSegLoop8Optimized_3dFloors_Vis_Z_TW
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_3dFloors_Vis_Z_TW(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_3dFloors_Vis_Z_TW(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -2361,7 +2361,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_3dFloors_Vis_Z_TW(
 // R_RenderSegLoop32_3dFloors_Vis_Z_TW
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32_3dFloors_Vis_Z_TW(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32_3dFloors_Vis_Z_TW(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -2376,7 +2376,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32_3dFloors_Vis_Z_TW(const pd
 // R_RenderSegLoop32Optimized_3dFloors_Vis_Z_TW
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_3dFloors_Vis_Z_TW(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_3dFloors_Vis_Z_TW(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -2391,7 +2391,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_3dFloors_Vis_Z_TW
 // R_RenderSegLoop8_dbl_3dFloors_Vis_Z_TW
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_3dFloors_Vis_Z_TW(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_3dFloors_Vis_Z_TW(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -2406,7 +2406,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_3dFloors_Vis_Z_TW(const
 // R_RenderSegLoop8Optimized_dbl_3dFloors_Vis_Z_TW
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_3dFloors_Vis_Z_TW(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_3dFloors_Vis_Z_TW(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -2421,7 +2421,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_3dFloors_Vis_Z
 // R_RenderSegLoop32_dbl_3dFloors_Vis_Z_TW
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_3dFloors_Vis_Z_TW(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_3dFloors_Vis_Z_TW(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -2436,7 +2436,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_3dFloors_Vis_Z_TW(cons
 // R_RenderSegLoop32Optimized_dbl_3dFloors_Vis_Z_TW
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_3dFloors_Vis_Z_TW(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_3dFloors_Vis_Z_TW(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -2571,7 +2571,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_SO;
 // R_RenderSegLoop8_3dFloors_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8_3dFloors_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8_3dFloors_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -2586,7 +2586,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8_3dFloors_SO(const pds: Pdra
 // R_RenderSegLoop8Optimized_3dFloors_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_3dFloors_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_3dFloors_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -2601,7 +2601,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_3dFloors_SO(const 
 // R_RenderSegLoop32_3dFloors_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32_3dFloors_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32_3dFloors_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -2616,7 +2616,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32_3dFloors_SO(const pds: Pdr
 // R_RenderSegLoop32Optimized_3dFloors_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_3dFloors_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_3dFloors_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -2631,7 +2631,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_3dFloors_SO(const
 // R_RenderSegLoop8_dbl_3dFloors_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_3dFloors_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_3dFloors_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -2646,7 +2646,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_3dFloors_SO(const pds: 
 // R_RenderSegLoop8Optimized_dbl_3dFloors_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_3dFloors_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_3dFloors_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -2661,7 +2661,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_3dFloors_SO(co
 // R_RenderSegLoop32_dbl_3dFloors_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_3dFloors_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_3dFloors_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -2676,7 +2676,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_3dFloors_SO(const pds:
 // R_RenderSegLoop32Optimized_dbl_3dFloors_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_3dFloors_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_3dFloors_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -2691,7 +2691,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_3dFloors_SO(c
 // R_RenderSegLoop8_Vis_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8_Vis_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8_Vis_SO(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -2706,7 +2706,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8_Vis_SO(const pds: Pdrawseg_
 // R_RenderSegLoop8Optimized_Vis_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_Vis_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_Vis_SO(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -2721,7 +2721,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_Vis_SO(const pds: 
 // R_RenderSegLoop32_Vis_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32_Vis_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32_Vis_SO(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -2736,7 +2736,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32_Vis_SO(const pds: Pdrawseg
 // R_RenderSegLoop32Optimized_Vis_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_Vis_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_Vis_SO(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -2751,7 +2751,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_Vis_SO(const pds:
 // R_RenderSegLoop8_dbl_Vis_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_Vis_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_Vis_SO(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -2766,7 +2766,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_Vis_SO(const pds: Pdraw
 // R_RenderSegLoop8Optimized_dbl_Vis_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_Vis_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_Vis_SO(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -2781,7 +2781,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_Vis_SO(const p
 // R_RenderSegLoop32_dbl_Vis_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_Vis_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_Vis_SO(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -2796,7 +2796,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_Vis_SO(const pds: Pdra
 // R_RenderSegLoop32Optimized_dbl_Vis_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_Vis_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_Vis_SO(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -2811,7 +2811,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_Vis_SO(const 
 // R_RenderSegLoop8_3dFloors_Vis_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8_3dFloors_Vis_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8_3dFloors_Vis_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -2826,7 +2826,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8_3dFloors_Vis_SO(const pds: 
 // R_RenderSegLoop8Optimized_3dFloors_Vis_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_3dFloors_Vis_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_3dFloors_Vis_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -2841,7 +2841,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_3dFloors_Vis_SO(co
 // R_RenderSegLoop32_3dFloors_Vis_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32_3dFloors_Vis_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32_3dFloors_Vis_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -2856,7 +2856,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32_3dFloors_Vis_SO(const pds:
 // R_RenderSegLoop32Optimized_3dFloors_Vis_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_3dFloors_Vis_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_3dFloors_Vis_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -2871,7 +2871,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_3dFloors_Vis_SO(c
 // R_RenderSegLoop8_dbl_3dFloors_Vis_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_3dFloors_Vis_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_3dFloors_Vis_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -2886,7 +2886,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_3dFloors_Vis_SO(const p
 // R_RenderSegLoop8Optimized_dbl_3dFloors_Vis_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_3dFloors_Vis_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_3dFloors_Vis_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -2901,7 +2901,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_3dFloors_Vis_S
 // R_RenderSegLoop32_dbl_3dFloors_Vis_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_3dFloors_Vis_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_3dFloors_Vis_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -2916,7 +2916,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_3dFloors_Vis_SO(const 
 // R_RenderSegLoop32Optimized_dbl_3dFloors_Vis_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_3dFloors_Vis_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_3dFloors_Vis_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -3051,7 +3051,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_Z_SO;
 // R_RenderSegLoop8_3dFloors_Z_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8_3dFloors_Z_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8_3dFloors_Z_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -3066,7 +3066,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8_3dFloors_Z_SO(const pds: Pd
 // R_RenderSegLoop8Optimized_3dFloors_Z_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_3dFloors_Z_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_3dFloors_Z_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -3081,7 +3081,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_3dFloors_Z_SO(cons
 // R_RenderSegLoop32_3dFloors_Z_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32_3dFloors_Z_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32_3dFloors_Z_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -3096,7 +3096,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32_3dFloors_Z_SO(const pds: P
 // R_RenderSegLoop32Optimized_3dFloors_Z_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_3dFloors_Z_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_3dFloors_Z_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -3111,7 +3111,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_3dFloors_Z_SO(con
 // R_RenderSegLoop8_dbl_3dFloors_Z_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_3dFloors_Z_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_3dFloors_Z_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -3126,7 +3126,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_3dFloors_Z_SO(const pds
 // R_RenderSegLoop8Optimized_dbl_3dFloors_Z_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_3dFloors_Z_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_3dFloors_Z_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -3141,7 +3141,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_3dFloors_Z_SO(
 // R_RenderSegLoop32_dbl_3dFloors_Z_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_3dFloors_Z_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_3dFloors_Z_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -3156,7 +3156,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_3dFloors_Z_SO(const pd
 // R_RenderSegLoop32Optimized_dbl_3dFloors_Z_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_3dFloors_Z_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_3dFloors_Z_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -3171,7 +3171,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_3dFloors_Z_SO
 // R_RenderSegLoop8_Vis_Z_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8_Vis_Z_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8_Vis_Z_SO(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -3186,7 +3186,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8_Vis_Z_SO(const pds: Pdrawse
 // R_RenderSegLoop8Optimized_Vis_Z_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_Vis_Z_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_Vis_Z_SO(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -3201,7 +3201,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_Vis_Z_SO(const pds
 // R_RenderSegLoop32_Vis_Z_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32_Vis_Z_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32_Vis_Z_SO(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -3216,7 +3216,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32_Vis_Z_SO(const pds: Pdraws
 // R_RenderSegLoop32Optimized_Vis_Z_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_Vis_Z_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_Vis_Z_SO(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -3231,7 +3231,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_Vis_Z_SO(const pd
 // R_RenderSegLoop8_dbl_Vis_Z_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_Vis_Z_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_Vis_Z_SO(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -3246,7 +3246,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_Vis_Z_SO(const pds: Pdr
 // R_RenderSegLoop8Optimized_dbl_Vis_Z_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_Vis_Z_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_Vis_Z_SO(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -3261,7 +3261,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_Vis_Z_SO(const
 // R_RenderSegLoop32_dbl_Vis_Z_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_Vis_Z_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_Vis_Z_SO(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -3276,7 +3276,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_Vis_Z_SO(const pds: Pd
 // R_RenderSegLoop32Optimized_dbl_Vis_Z_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_Vis_Z_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_Vis_Z_SO(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -3291,7 +3291,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_Vis_Z_SO(cons
 // R_RenderSegLoop8_3dFloors_Vis_Z_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8_3dFloors_Vis_Z_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8_3dFloors_Vis_Z_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -3306,7 +3306,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8_3dFloors_Vis_Z_SO(const pds
 // R_RenderSegLoop8Optimized_3dFloors_Vis_Z_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_3dFloors_Vis_Z_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_3dFloors_Vis_Z_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -3321,7 +3321,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_3dFloors_Vis_Z_SO(
 // R_RenderSegLoop32_3dFloors_Vis_Z_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32_3dFloors_Vis_Z_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32_3dFloors_Vis_Z_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -3336,7 +3336,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32_3dFloors_Vis_Z_SO(const pd
 // R_RenderSegLoop32Optimized_3dFloors_Vis_Z_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_3dFloors_Vis_Z_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_3dFloors_Vis_Z_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -3351,7 +3351,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_3dFloors_Vis_Z_SO
 // R_RenderSegLoop8_dbl_3dFloors_Vis_Z_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_3dFloors_Vis_Z_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_3dFloors_Vis_Z_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -3366,7 +3366,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_3dFloors_Vis_Z_SO(const
 // R_RenderSegLoop8Optimized_dbl_3dFloors_Vis_Z_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_3dFloors_Vis_Z_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_3dFloors_Vis_Z_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -3381,7 +3381,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_3dFloors_Vis_Z
 // R_RenderSegLoop32_dbl_3dFloors_Vis_Z_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_3dFloors_Vis_Z_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_3dFloors_Vis_Z_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -3396,7 +3396,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_3dFloors_Vis_Z_SO(cons
 // R_RenderSegLoop32Optimized_dbl_3dFloors_Vis_Z_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_3dFloors_Vis_Z_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_3dFloors_Vis_Z_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -3532,7 +3532,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_TW_SO;
 // R_RenderSegLoop8_3dFloors_TW_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8_3dFloors_TW_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8_3dFloors_TW_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -3547,7 +3547,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8_3dFloors_TW_SO(const pds: P
 // R_RenderSegLoop8Optimized_3dFloors_TW_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_3dFloors_TW_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_3dFloors_TW_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -3562,7 +3562,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_3dFloors_TW_SO(con
 // R_RenderSegLoop32_3dFloors_TW_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32_3dFloors_TW_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32_3dFloors_TW_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -3577,7 +3577,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32_3dFloors_TW_SO(const pds: 
 // R_RenderSegLoop32Optimized_3dFloors_TW_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_3dFloors_TW_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_3dFloors_TW_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -3592,7 +3592,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_3dFloors_TW_SO(co
 // R_RenderSegLoop8_dbl_3dFloors_TW_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_3dFloors_TW_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_3dFloors_TW_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -3607,7 +3607,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_3dFloors_TW_SO(const pd
 // R_RenderSegLoop8Optimized_dbl_3dFloors_TW_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_3dFloors_TW_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_3dFloors_TW_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -3622,7 +3622,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_3dFloors_TW_SO
 // R_RenderSegLoop32_dbl_3dFloors_TW_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_3dFloors_TW_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_3dFloors_TW_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -3637,7 +3637,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_3dFloors_TW_SO(const p
 // R_RenderSegLoop32Optimized_dbl_3dFloors_TW_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_3dFloors_TW_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_3dFloors_TW_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -3652,7 +3652,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_3dFloors_TW_S
 // R_RenderSegLoop8_Vis_TW_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8_Vis_TW_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8_Vis_TW_SO(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -3667,7 +3667,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8_Vis_TW_SO(const pds: Pdraws
 // R_RenderSegLoop8Optimized_Vis_TW_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_Vis_TW_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_Vis_TW_SO(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -3682,7 +3682,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_Vis_TW_SO(const pd
 // R_RenderSegLoop32_Vis_TW_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32_Vis_TW_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32_Vis_TW_SO(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -3697,7 +3697,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32_Vis_TW_SO(const pds: Pdraw
 // R_RenderSegLoop32Optimized_Vis_TW_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_Vis_TW_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_Vis_TW_SO(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -3712,7 +3712,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_Vis_TW_SO(const p
 // R_RenderSegLoop8_dbl_Vis_TW_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_Vis_TW_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_Vis_TW_SO(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -3727,7 +3727,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_Vis_TW_SO(const pds: Pd
 // R_RenderSegLoop8Optimized_dbl_Vis_TW_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_Vis_TW_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_Vis_TW_SO(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -3742,7 +3742,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_Vis_TW_SO(cons
 // R_RenderSegLoop32_dbl_Vis_TW_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_Vis_TW_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_Vis_TW_SO(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -3757,7 +3757,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_Vis_TW_SO(const pds: P
 // R_RenderSegLoop32Optimized_dbl_Vis_TW_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_Vis_TW_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_Vis_TW_SO(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -3772,7 +3772,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_Vis_TW_SO(con
 // R_RenderSegLoop8_3dFloors_Vis_TW_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8_3dFloors_Vis_TW_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8_3dFloors_Vis_TW_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -3787,7 +3787,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8_3dFloors_Vis_TW_SO(const pd
 // R_RenderSegLoop8Optimized_3dFloors_Vis_TW_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_3dFloors_Vis_TW_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_3dFloors_Vis_TW_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -3802,7 +3802,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_3dFloors_Vis_TW_SO
 // R_RenderSegLoop32_3dFloors_Vis_TW_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32_3dFloors_Vis_TW_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32_3dFloors_Vis_TW_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -3817,7 +3817,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32_3dFloors_Vis_TW_SO(const p
 // R_RenderSegLoop32Optimized_3dFloors_Vis_TW_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_3dFloors_Vis_TW_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_3dFloors_Vis_TW_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -3832,7 +3832,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_3dFloors_Vis_TW_S
 // R_RenderSegLoop8_dbl_3dFloors_Vis_TW_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_3dFloors_Vis_TW_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_3dFloors_Vis_TW_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -3847,7 +3847,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_3dFloors_Vis_TW_SO(cons
 // R_RenderSegLoop8Optimized_dbl_3dFloors_Vis_TW_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_3dFloors_Vis_TW_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_3dFloors_Vis_TW_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -3862,7 +3862,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_3dFloors_Vis_T
 // R_RenderSegLoop32_dbl_3dFloors_Vis_TW_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_3dFloors_Vis_TW_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_3dFloors_Vis_TW_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -3877,7 +3877,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_3dFloors_Vis_TW_SO(con
 // R_RenderSegLoop32Optimized_dbl_3dFloors_Vis_TW_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_3dFloors_Vis_TW_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_3dFloors_Vis_TW_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -4012,7 +4012,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_Z_TW_SO;
 // R_RenderSegLoop8_3dFloors_Z_TW_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8_3dFloors_Z_TW_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8_3dFloors_Z_TW_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -4027,7 +4027,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8_3dFloors_Z_TW_SO(const pds:
 // R_RenderSegLoop8Optimized_3dFloors_Z_TW_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_3dFloors_Z_TW_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_3dFloors_Z_TW_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -4042,7 +4042,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_3dFloors_Z_TW_SO(c
 // R_RenderSegLoop32_3dFloors_Z_TW_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32_3dFloors_Z_TW_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32_3dFloors_Z_TW_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -4057,7 +4057,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32_3dFloors_Z_TW_SO(const pds
 // R_RenderSegLoop32Optimized_3dFloors_Z_TW_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_3dFloors_Z_TW_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_3dFloors_Z_TW_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -4072,7 +4072,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_3dFloors_Z_TW_SO(
 // R_RenderSegLoop8_dbl_3dFloors_Z_TW_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_3dFloors_Z_TW_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_3dFloors_Z_TW_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -4087,7 +4087,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_3dFloors_Z_TW_SO(const 
 // R_RenderSegLoop8Optimized_dbl_3dFloors_Z_TW_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_3dFloors_Z_TW_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_3dFloors_Z_TW_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -4102,7 +4102,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_3dFloors_Z_TW_
 // R_RenderSegLoop32_dbl_3dFloors_Z_TW_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_3dFloors_Z_TW_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_3dFloors_Z_TW_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -4117,7 +4117,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_3dFloors_Z_TW_SO(const
 // R_RenderSegLoop32Optimized_dbl_3dFloors_Z_TW_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_3dFloors_Z_TW_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_3dFloors_Z_TW_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$UNDEF FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -4133,7 +4133,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_3dFloors_Z_TW
 ////////////////////////////////////////////////////////////////////////////////
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8_Vis_Z_TW_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8_Vis_Z_TW_SO(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -4148,7 +4148,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8_Vis_Z_TW_SO(const pds: Pdra
 // R_RenderSegLoop8Optimized_Vis_Z_TW_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_Vis_Z_TW_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_Vis_Z_TW_SO(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -4163,7 +4163,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_Vis_Z_TW_SO(const 
 // R_RenderSegLoop32_Vis_Z_TW_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32_Vis_Z_TW_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32_Vis_Z_TW_SO(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -4178,7 +4178,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32_Vis_Z_TW_SO(const pds: Pdr
 // R_RenderSegLoop32Optimized_Vis_Z_TW_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_Vis_Z_TW_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_Vis_Z_TW_SO(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -4193,7 +4193,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_Vis_Z_TW_SO(const
 // R_RenderSegLoop8_dbl_Vis_Z_TW_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_Vis_Z_TW_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_Vis_Z_TW_SO(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -4208,7 +4208,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_Vis_Z_TW_SO(const pds: 
 // R_RenderSegLoop8Optimized_dbl_Vis_Z_TW_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_Vis_Z_TW_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_Vis_Z_TW_SO(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -4223,7 +4223,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_Vis_Z_TW_SO(co
 // R_RenderSegLoop32_dbl_Vis_Z_TW_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_Vis_Z_TW_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_Vis_Z_TW_SO(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -4238,7 +4238,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_Vis_Z_TW_SO(const pds:
 // R_RenderSegLoop32Optimized_dbl_Vis_Z_TW_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_Vis_Z_TW_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_Vis_Z_TW_SO(const APds: Pdrawseg_t);
 {$UNDEF FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -4253,7 +4253,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_Vis_Z_TW_SO(c
 // R_RenderSegLoop8_3dFloors_Vis_Z_TW_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8_3dFloors_Vis_Z_TW_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8_3dFloors_Vis_Z_TW_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -4268,7 +4268,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8_3dFloors_Vis_Z_TW_SO(const 
 // R_RenderSegLoop8Optimized_3dFloors_Vis_Z_TW_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_3dFloors_Vis_Z_TW_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_3dFloors_Vis_Z_TW_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -4283,7 +4283,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_3dFloors_Vis_Z_TW_
 // R_RenderSegLoop32_3dFloors_Vis_Z_TW_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32_3dFloors_Vis_Z_TW_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32_3dFloors_Vis_Z_TW_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -4298,7 +4298,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32_3dFloors_Vis_Z_TW_SO(const
 // R_RenderSegLoop32Optimized_3dFloors_Vis_Z_TW_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_3dFloors_Vis_Z_TW_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_3dFloors_Vis_Z_TW_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -4313,7 +4313,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_3dFloors_Vis_Z_TW
 // R_RenderSegLoop8_dbl_3dFloors_Vis_Z_TW_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_3dFloors_Vis_Z_TW_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_3dFloors_Vis_Z_TW_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -4328,7 +4328,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8_dbl_3dFloors_Vis_Z_TW_SO(co
 // R_RenderSegLoop8Optimized_dbl_3dFloors_Vis_Z_TW_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_3dFloors_Vis_Z_TW_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_3dFloors_Vis_Z_TW_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -4343,7 +4343,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_3dFloors_Vis_Z
 // R_RenderSegLoop32_dbl_3dFloors_Vis_Z_TW_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_3dFloors_Vis_Z_TW_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_3dFloors_Vis_Z_TW_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$UNDEF RENDERSEGOPTIMIZED}
@@ -4358,7 +4358,7 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32_dbl_3dFloors_Vis_Z_TW_SO(c
 // R_RenderSegLoop32Optimized_dbl_3dFloors_Vis_Z_TW_SO
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_3dFloors_Vis_Z_TW_SO(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_3dFloors_Vis_Z_TW_SO(const APds: Pdrawseg_t);
 {$DEFINE FLOORS3D}
 {$DEFINE FLOORS3DVIS}
 {$DEFINE RENDERSEGOPTIMIZED}
@@ -4369,9 +4369,9 @@ class procedure TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_3dFloors_Vis_
 {$I R_RenderSegLoop32.inc}
 
 var
-  lowestfloor: fixed_t;
-  highestceiling: fixed_t;
-  level_needs_tall_walls: boolean;
+  lowestfloor: fixed_t; // stile-ok: S09 unit variable: the routine before has its body in a {$I} and the tool reads this as a local
+  highestceiling: fixed_t; // stile-ok: S09 unit variable: the routine before has its body in a {$I} and the tool reads this as a local
+  level_needs_tall_walls: boolean; // stile-ok: S09 unit variable: the routine before has its body in a {$I} and the tool reads this as a local
 
 //==============================================================================
 //
@@ -4746,7 +4746,7 @@ end;
 //==============================================================================
 class function TRendererSegs2Local.R_LevelPrecalc: IRendererLevelPrecalc;
 begin
-  if level_precalc = nil then
+  if not Assigned(level_precalc) then
     I_Error('R_LevelPrecalc(): R_ConfigureLevelPrecalc() was not called');
   result := level_precalc;
 end;
@@ -4758,23 +4758,23 @@ end;
 //==============================================================================
 class procedure TRendererSegs2.R_CalcSectors;
 var
-  i: integer;
-  floorheights: TArray<Integer>;
-  ceilingheights: TArray<Integer>;
-  heights: TRendererHeightRange;
+  LI: integer;
+  LFloorheights: TArray<Integer>;
+  LCeilingheights: TArray<Integer>;
+  LHeights: TRendererHeightRange;
 begin
-  SetLength(floorheights, TSetupBaseRoutines.numsectors);
-  SetLength(ceilingheights, TSetupBaseRoutines.numsectors);
-  for i := 0 to TSetupBaseRoutines.numsectors - 1 do
+  SetLength(LFloorheights, TSetupBaseRoutines.numsectors);
+  SetLength(LCeilingheights, TSetupBaseRoutines.numsectors);
+  for LI := 0 to TSetupBaseRoutines.numsectors - 1 do
   begin
-    floorheights[i] := TSetupBaseRoutines.sectors[i].floorheight;
-    ceilingheights[i] := TSetupBaseRoutines.sectors[i].ceilingheight;
+    LFloorheights[LI] := TSetupBaseRoutines.sectors[LI].floorheight;
+    LCeilingheights[LI] := TSetupBaseRoutines.sectors[LI].ceilingheight;
   end;
 
-  heights := TRendererSegs2Local.R_LevelPrecalc.MeasureHeights(floorheights, ceilingheights);
-  lowestfloor := heights.LowestFloor;
-  highestceiling := heights.HighestCeiling;
-  level_needs_tall_walls := heights.NeedsTallWalls;
+  LHeights := TRendererSegs2Local.R_LevelPrecalc.MeasureHeights(LFloorheights, LCeilingheights);
+  lowestfloor := LHeights.LowestFloor;
+  highestceiling := LHeights.HighestCeiling;
+  level_needs_tall_walls := LHeights.NeedsTallWalls;
 end;
 
 //==============================================================================
@@ -4784,37 +4784,37 @@ end;
 //==============================================================================
 class procedure TRendererSegs2.R_PrecalcSegs;
 var
-  i: integer;
-  startx: TArray<Integer>;
-  starty: TArray<Integer>;
-  endx: TArray<Integer>;
-  endy: TArray<Integer>;
-  maplength: TArray<Integer>;
-  invlength: TArray<Double>;
-  li: Pseg_t;
+  LI: integer;
+  LStartx: TArray<Integer>;
+  LStarty: TArray<Integer>;
+  LEndx: TArray<Integer>;
+  LEndy: TArray<Integer>;
+  LMaplength: TArray<Integer>;
+  LInvlength: TArray<Double>;
+  LLi: Pseg_t;
 begin
-  SetLength(startx, TSetupBaseRoutines.numsegs);
-  SetLength(starty, TSetupBaseRoutines.numsegs);
-  SetLength(endx, TSetupBaseRoutines.numsegs);
-  SetLength(endy, TSetupBaseRoutines.numsegs);
-  SetLength(maplength, TSetupBaseRoutines.numsegs);
-  SetLength(invlength, TSetupBaseRoutines.numsegs);
-  for i := 0 to TSetupBaseRoutines.numsegs - 1 do
+  SetLength(LStartx, TSetupBaseRoutines.numsegs);
+  SetLength(LStarty, TSetupBaseRoutines.numsegs);
+  SetLength(LEndx, TSetupBaseRoutines.numsegs);
+  SetLength(LEndy, TSetupBaseRoutines.numsegs);
+  SetLength(LMaplength, TSetupBaseRoutines.numsegs);
+  SetLength(LInvlength, TSetupBaseRoutines.numsegs);
+  for LI := 0 to TSetupBaseRoutines.numsegs - 1 do
   begin
-    li := @TSetupBaseRoutines.segs[i];
-    startx[i] := li.v1.x;
-    starty[i] := li.v1.y;
-    endx[i] := li.v2.x;
-    endy[i] := li.v2.y;
+    LLi := @TSetupBaseRoutines.segs[LI];
+    LStartx[LI] := LLi.v1.x;
+    LStarty[LI] := LLi.v1.y;
+    LEndx[LI] := LLi.v2.x;
+    LEndy[LI] := LLi.v2.y;
   end;
 
-  TRendererSegs2Local.R_LevelPrecalc.MeasureSegments(startx, starty, endx, endy, maplength, invlength);
+  TRendererSegs2Local.R_LevelPrecalc.MeasureSegments(LStartx, LStarty, LEndx, LEndy, LMaplength, LInvlength);
 
-  for i := 0 to TSetupBaseRoutines.numsegs - 1 do
+  for LI := 0 to TSetupBaseRoutines.numsegs - 1 do
   begin
-    li := @TSetupBaseRoutines.segs[i];
-    li.map_length := maplength[i];
-    li.inv_length := invlength[i];
+    LLi := @TSetupBaseRoutines.segs[LI];
+    LLi.map_length := LMaplength[LI];
+    LLi.inv_length := LInvlength[LI];
   end;
 end;
 
@@ -4825,35 +4825,35 @@ end;
 // https://www.doomworld.com/forum/topic/70288-dynamic-wiggletall-sector-fix-for-fixed-point-software-renderer/?do=findComment&comment=1340433
 //
 //==============================================================================
-class function TRendererSegs2.R_DistToSeg(const seg: Pseg_t): fixed_t;
+class function TRendererSegs2.R_DistToSeg(const ASeg: Pseg_t): fixed_t;
 var
-  dx, dy, dx1, dy1: double;
+  LDx, LDy, LDx1, LDy1: double;
 begin
-  if seg.v1.y = seg.v2.y then
+  if ASeg.v1.y = ASeg.v2.y then
   begin
-    result := TRendererMain.viewy - seg.v1.y;
+    result := TRendererMain.viewy - ASeg.v1.y;
     if result < 0 then
       result := -result;
     exit;
   end;
 
-  if seg.v1.x = seg.v2.x then
+  if ASeg.v1.x = ASeg.v2.x then
   begin
-    result := TRendererMain.viewx - seg.v1.x;
+    result := TRendererMain.viewx - ASeg.v1.x;
     if result < 0 then
       result := -result;
     exit;
   end;
 
-  dx := seg.v2.x - seg.v1.x;
-  dy := seg.v2.y - seg.v1.y;
-  dx1 := TRendererMain.viewx - seg.v1.x;
-  dy1 := TRendererMain.viewy - seg.v1.y;
+  LDx := ASeg.v2.x - ASeg.v1.x;
+  LDy := ASeg.v2.y - ASeg.v1.y;
+  LDx1 := TRendererMain.viewx - ASeg.v1.x;
+  LDy1 := TRendererMain.viewy - ASeg.v1.y;
 {$IFDEF CPUX86}
-  result := round((dy * dx1 - dx * dy1) * seg.inv_length);
+  result := round((LDy * LDx1 - LDx * LDy1) * ASeg.inv_length);
 {$ELSE}
   // the same number as the 32 bit FPU (issue #40)
-  result := TX87Double.RoundScaledCross(dy, dx1, -dx, dy1, seg.inv_length);
+  result := TX87Double.RoundScaledCross(LDy, LDx1, -LDx, LDy1, ASeg.inv_length);
 {$ENDIF}
   if result < 0 then
     result := -result;
@@ -4864,18 +4864,18 @@ end;
 // R_CalcSegOffset
 //
 //==============================================================================
-class function TRendererSegs2.R_CalcSegOffset(const seg: Pseg_t): fixed_t;
+class function TRendererSegs2.R_CalcSegOffset(const ASeg: Pseg_t): fixed_t;
 var
-  dx, dy, dx1, dy1: double;
+  LDx, LDy, LDx1, LDy1: double;
 begin
-  dx := seg.v2.x - seg.v1.x;
-  dy := seg.v2.y - seg.v1.y;
-  dx1 := TRendererMain.viewx - seg.v1.x;
-  dy1 := TRendererMain.viewy - seg.v1.y;
+  LDx := ASeg.v2.x - ASeg.v1.x;
+  LDy := ASeg.v2.y - ASeg.v1.y;
+  LDx1 := TRendererMain.viewx - ASeg.v1.x;
+  LDy1 := TRendererMain.viewy - ASeg.v1.y;
 {$IFDEF CPUX86}
-  result := round((dx * dx1 + dy * dy1) * seg.inv_length);
+  result := round((LDx * LDx1 + LDy * LDy1) * ASeg.inv_length);
 {$ELSE}
-  result := TX87Double.RoundScaledCross(dx, dx1, dy, dy1, seg.inv_length);
+  result := TX87Double.RoundScaledCross(LDx, LDx1, LDy, LDy1, ASeg.inv_length);
 {$ENDIF}
   if result < 0 then
     result := -result;
@@ -4887,65 +4887,65 @@ end;
 // R_SetDrawSegToLists
 //
 //==============================================================================
-class procedure TRendererSegs2Local.R_SetDrawSegToLists(const pds: Pdrawseg_t);
+class procedure TRendererSegs2Local.R_SetDrawSegToLists(const APds: Pdrawseg_t);
 var
-  i: integer;
+  LI: integer;
 begin
   // JVAL: 20220306 - New field, precalculates (::silhouette = 0) and (::maskedtexturecol = nil) and (::thicksidecol = nil)
-  pds.maskedquery := (pds.silhouette = 0) and (pds.maskedtexturecol = nil) and (pds.thicksidecol = nil);
-  if pds.maskedquery then
+  APds.maskedquery := (APds.silhouette = 0) and (APds.maskedtexturecol = nil) and (not Assigned(APds.thicksidecol)); // stile-ok: S14 with Assigned() the compiler emits more code
+  if APds.maskedquery then
     exit; // JVAL: nothing to do
 
 // Right screen list
-  if pds.x2 >= TRendererMain.centerx then
+  if APds.x2 >= TRendererMain.centerx then
   begin
-    rdrawsegs[rds_p] := pds;
+    rdrawsegs[rds_p] := APds;
     inc(rds_p);
   end;
 
 // Left screen list
-  if pds.x1 <= TRendererMain.centerx then
+  if APds.x1 <= TRendererMain.centerx then
   begin
-    ldrawsegs[lds_p] := pds;
+    ldrawsegs[lds_p] := APds;
     inc(lds_p);
   end;
 
 // Small lists
-  for i := 0 to NUM_DRAWSEGS_SLICES - 1 do
+  for LI := 0 to NUM_DRAWSEGS_SLICES - 1 do
   begin
-    if pds.x1 <= ds_slices[i].finish then
-      if pds.x2 >= ds_slices[i].start then
+    if APds.x1 <= ds_slices[LI].finish then
+      if APds.x2 >= ds_slices[LI].start then
       begin
       // Found a small list
       // The pds drawseg is a part of small list
-        sdrawsegs[i][sds_p[i]] := pds;
-        inc(sds_p[i]);
+        sdrawsegs[LI][sds_p[LI]] := APds;
+        inc(sds_p[LI]);
       end;
   end;
 
   if ds2_range > 0 then
-    for i := 0 to NUM_DRAWSEGS_SLICES2 - 1 do
+    for LI := 0 to NUM_DRAWSEGS_SLICES2 - 1 do
     begin
-      if pds.x1 <= ds2_slices[i].finish then
-        if pds.x2 >= ds2_slices[i].start then
+      if APds.x1 <= ds2_slices[LI].finish then
+        if APds.x2 >= ds2_slices[LI].start then
         begin
         // Found a small list
         // The pds drawseg is a part of small list
-          s2drawsegs[i][s2ds_p[i]] := pds;
-          inc(s2ds_p[i]);
+          s2drawsegs[LI][s2ds_p[LI]] := APds;
+          inc(s2ds_p[LI]);
         end;
     end;
 
   if ds3_range > 0 then
-    for i := 0 to NUM_DRAWSEGS_SLICES3 - 1 do
+    for LI := 0 to NUM_DRAWSEGS_SLICES3 - 1 do
     begin
-      if pds.x1 <= ds3_slices[i].finish then
-        if pds.x2 >= ds3_slices[i].start then
+      if APds.x1 <= ds3_slices[LI].finish then
+        if APds.x2 >= ds3_slices[LI].start then
         begin
         // Found a small list
         // The pds drawseg is a part of small list
-          s3drawsegs[i][s3ds_p[i]] := pds;
-          inc(s3ds_p[i]);
+          s3drawsegs[LI][s3ds_p[LI]] := APds;
+          inc(s3ds_p[LI]);
         end;
     end;
 end;
@@ -4957,45 +4957,45 @@ end;
 //==============================================================================
 class procedure TRendererSegs2.R_SetUpDrawSegLists;
 var
-  i: integer;
+  LI: integer;
 begin
 // Initialize the size of each drawseg list
   TRendererSegs2Local.lds_p := 0;
   TRendererSegs2Local.rds_p := 0;
 
 // Create the ds_slices ranges
-  for i := 0 to NUM_DRAWSEGS_SLICES - 1 do
-    TRendererSegs2Local.sds_p[i] := 0;
+  for LI := 0 to NUM_DRAWSEGS_SLICES - 1 do
+    TRendererSegs2Local.sds_p[LI] := 0;
   TRendererSegs2Local.ds_range := TRendererDraw.viewwidth div NUM_DRAWSEGS_SLICES;
   TRendererSegs2Local.ds_slices[0].start := 0;
-  for i := 1 to NUM_DRAWSEGS_SLICES - 1 do
-    TRendererSegs2Local.ds_slices[i].start := TRendererSegs2Local.ds_range * i;
-  for i := 0 to NUM_DRAWSEGS_SLICES - 2 do
-    TRendererSegs2Local.ds_slices[i].finish := TRendererSegs2Local.ds_slices[i + 1].start - 1;
+  for LI := 1 to NUM_DRAWSEGS_SLICES - 1 do
+    TRendererSegs2Local.ds_slices[LI].start := TRendererSegs2Local.ds_range * LI;
+  for LI := 0 to NUM_DRAWSEGS_SLICES - 2 do
+    TRendererSegs2Local.ds_slices[LI].finish := TRendererSegs2Local.ds_slices[LI + 1].start - 1;
   TRendererSegs2Local.ds_slices[NUM_DRAWSEGS_SLICES - 1].finish := TRendererDraw.viewwidth;
 
 // Create the ds2_slices & ds3_slices ranges
   if TRendererBsp.ds_p > MANY_DRAWSEGS then
   begin
     //ds2_slices
-    for i := 0 to NUM_DRAWSEGS_SLICES2 - 1 do
-      TRendererSegs2Local.s2ds_p[i] := 0;
+    for LI := 0 to NUM_DRAWSEGS_SLICES2 - 1 do
+      TRendererSegs2Local.s2ds_p[LI] := 0;
     TRendererSegs2Local.ds2_range := TRendererDraw.viewwidth div NUM_DRAWSEGS_SLICES2;
     TRendererSegs2Local.ds2_slices[0].start := 0;
-    for i := 1 to NUM_DRAWSEGS_SLICES2 - 1 do
-      TRendererSegs2Local.ds2_slices[i].start := TRendererSegs2Local.ds2_range * i;
-    for i := 0 to NUM_DRAWSEGS_SLICES2 - 2 do
-      TRendererSegs2Local.ds2_slices[i].finish := TRendererSegs2Local.ds2_slices[i + 1].start - 1;
+    for LI := 1 to NUM_DRAWSEGS_SLICES2 - 1 do
+      TRendererSegs2Local.ds2_slices[LI].start := TRendererSegs2Local.ds2_range * LI;
+    for LI := 0 to NUM_DRAWSEGS_SLICES2 - 2 do
+      TRendererSegs2Local.ds2_slices[LI].finish := TRendererSegs2Local.ds2_slices[LI + 1].start - 1;
     TRendererSegs2Local.ds2_slices[NUM_DRAWSEGS_SLICES2 - 1].finish := TRendererDraw.viewwidth;
     //ds3_slices
-    for i := 0 to NUM_DRAWSEGS_SLICES3 - 1 do
-      TRendererSegs2Local.s3ds_p[i] := 0;
+    for LI := 0 to NUM_DRAWSEGS_SLICES3 - 1 do
+      TRendererSegs2Local.s3ds_p[LI] := 0;
     TRendererSegs2Local.ds3_range := TRendererDraw.viewwidth div (NUM_DRAWSEGS_SLICES3 div 2);
     TRendererSegs2Local.ds3_slices[0].start := 0;
-    for i := 1 to NUM_DRAWSEGS_SLICES3 - 1 do
-      TRendererSegs2Local.ds3_slices[i].start := (TRendererSegs2Local.ds3_range div 2) * i;
-    for i := 0 to NUM_DRAWSEGS_SLICES3 - 2 do
-      TRendererSegs2Local.ds3_slices[i].finish := TRendererSegs2Local.ds3_slices[i].start + TRendererSegs2Local.ds3_range;
+    for LI := 1 to NUM_DRAWSEGS_SLICES3 - 1 do
+      TRendererSegs2Local.ds3_slices[LI].start := (TRendererSegs2Local.ds3_range div 2) * LI;
+    for LI := 0 to NUM_DRAWSEGS_SLICES3 - 2 do
+      TRendererSegs2Local.ds3_slices[LI].finish := TRendererSegs2Local.ds3_slices[LI].start + TRendererSegs2Local.ds3_range;
     TRendererSegs2Local.ds3_slices[NUM_DRAWSEGS_SLICES3 - 1].finish := TRendererDraw.viewwidth;
   end
   else
@@ -5005,8 +5005,8 @@ begin
   end;
 
 // Generate the drawseg lists
-  for i := 0 to TRendererBsp.ds_p - 1 do
-    TRendererSegs2Local.R_SetDrawSegToLists(TRendererBsp.drawsegs[i]);
+  for LI := 0 to TRendererBsp.ds_p - 1 do
+    TRendererSegs2Local.R_SetDrawSegToLists(TRendererBsp.drawsegs[LI]);
 end;
 
 //==============================================================================
@@ -5014,9 +5014,9 @@ end;
 // R_GetDrawsegsForVissprite
 //
 //==============================================================================
-class procedure TRendererSegs2.R_GetDrawsegsForVissprite(const fvis: Pvissprite_t; var fdrawsegs: Pdrawsegsbuffer_t; var fcnt: integer);
+class procedure TRendererSegs2.R_GetDrawsegsForVissprite(const AFvis: Pvissprite_t; var AFdrawsegs: Pdrawsegsbuffer_t; var AFcnt: integer);
 begin
-  R_GetDrawsegsForRange(fvis.x1, fvis.x2, fdrawsegs, fcnt);
+  R_GetDrawsegsForRange(AFvis.x1, AFvis.x2, AFdrawsegs, AFcnt);
 end;
 
 //==============================================================================
@@ -5024,83 +5024,83 @@ end;
 // R_GetDrawsegsForRange
 //
 //==============================================================================
-class procedure TRendererSegs2.R_GetDrawsegsForRange(x1, x2: integer; var fdrawsegs: Pdrawsegsbuffer_t; var fcnt: integer);
+class procedure TRendererSegs2.R_GetDrawsegsForRange(AX1, AX2: integer; var AFdrawsegs: Pdrawsegsbuffer_t; var AFcnt: integer);
 var
-  i: integer;
-  tmp: integer;
-  dx: integer;
+  LI: integer;
+  LTmp: integer;
+  LDx: integer;
 begin
-  if x2 < x1 then
+  if AX2 < AX1 then
   begin
-    tmp := x2;
-    x2 := x1;
-    x1 := tmp;
+    LTmp := AX2;
+    AX2 := AX1;
+    AX1 := LTmp;
   end;
 
-  dx := x2 - x1;
+  LDx := AX2 - AX1;
 
-  if dx <= TRendererSegs2Local.ds3_range then // Quickly decide the posibility of fiting in a small list
+  if LDx <= TRendererSegs2Local.ds3_range then // Quickly decide the posibility of fiting in a small list
   begin
-    for i := 0 to NUM_DRAWSEGS_SLICES3 - 1 do
+    for LI := 0 to NUM_DRAWSEGS_SLICES3 - 1 do
     begin
       // Check if we have a hit in a small list
-      if x1 >= TRendererSegs2Local.ds3_slices[i].start then
-        if x2 <= TRendererSegs2Local.ds3_slices[i].finish then
+      if AX1 >= TRendererSegs2Local.ds3_slices[LI].start then
+        if AX2 <= TRendererSegs2Local.ds3_slices[LI].finish then
         begin // Found a small list
-          fdrawsegs := @TRendererSegs2Local.s3drawsegs[i];
-          fcnt := TRendererSegs2Local.s3ds_p[i];
+          AFdrawsegs := @TRendererSegs2Local.s3drawsegs[LI];
+          AFcnt := TRendererSegs2Local.s3ds_p[LI];
           exit;
         end;
     end;
   end;
 
-  if dx <= TRendererSegs2Local.ds2_range then // Quickly decide the posibility of fiting in a small list
+  if LDx <= TRendererSegs2Local.ds2_range then // Quickly decide the posibility of fiting in a small list
   begin
-    for i := 0 to NUM_DRAWSEGS_SLICES2 - 1 do
+    for LI := 0 to NUM_DRAWSEGS_SLICES2 - 1 do
     begin
       // Check if we have a hit in a small list
-      if x1 >= TRendererSegs2Local.ds2_slices[i].start then
-        if x2 <= TRendererSegs2Local.ds2_slices[i].finish then
+      if AX1 >= TRendererSegs2Local.ds2_slices[LI].start then
+        if AX2 <= TRendererSegs2Local.ds2_slices[LI].finish then
         begin // Found a small list
-          fdrawsegs := @TRendererSegs2Local.s2drawsegs[i];
-          fcnt := TRendererSegs2Local.s2ds_p[i];
+          AFdrawsegs := @TRendererSegs2Local.s2drawsegs[LI];
+          AFcnt := TRendererSegs2Local.s2ds_p[LI];
           exit;
         end;
     end;
   end;
 
-  if dx <= TRendererSegs2Local.ds_range then // Quickly decide the posibility of fiting in a small list
+  if LDx <= TRendererSegs2Local.ds_range then // Quickly decide the posibility of fiting in a small list
   begin
-    for i := 0 to NUM_DRAWSEGS_SLICES - 1 do
+    for LI := 0 to NUM_DRAWSEGS_SLICES - 1 do
     begin
       // Check if we have a hit in a small list
-      if x1 >= TRendererSegs2Local.ds_slices[i].start then
-        if x2 <= TRendererSegs2Local.ds_slices[i].finish then
+      if AX1 >= TRendererSegs2Local.ds_slices[LI].start then
+        if AX2 <= TRendererSegs2Local.ds_slices[LI].finish then
         begin // Found a small list
-          fdrawsegs := @TRendererSegs2Local.sdrawsegs[i];
-          fcnt := TRendererSegs2Local.sds_p[i];
+          AFdrawsegs := @TRendererSegs2Local.sdrawsegs[LI];
+          AFcnt := TRendererSegs2Local.sds_p[LI];
           exit;
         end;
     end;
   end;
 
 // Check if we can fit to the left of right list
-  if x2 < TRendererMain.centerx then
+  if AX2 < TRendererMain.centerx then
   begin
-    fdrawsegs := @TRendererSegs2Local.ldrawsegs;
-    fcnt := TRendererSegs2Local.lds_p;
+    AFdrawsegs := @TRendererSegs2Local.ldrawsegs;
+    AFcnt := TRendererSegs2Local.lds_p;
     exit;
   end;
-  if x1 > TRendererMain.centerx then
+  if AX1 > TRendererMain.centerx then
   begin
-    fdrawsegs := @TRendererSegs2Local.rdrawsegs;
-    fcnt := TRendererSegs2Local.rds_p;
+    AFdrawsegs := @TRendererSegs2Local.rdrawsegs;
+    AFcnt := TRendererSegs2Local.rds_p;
     exit;
   end;
 
 // No fit, use the entire drawseg list :)
-  fdrawsegs := @TRendererBsp.drawsegs;
-  fcnt := TRendererBsp.ds_p;
+  AFdrawsegs := @TRendererBsp.drawsegs;
+  AFcnt := TRendererBsp.ds_p;
 end;
 
 end.

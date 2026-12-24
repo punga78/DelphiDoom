@@ -7,8 +7,9 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
 unit DelphiDoom.Engine.World.MissileSpawner;
+
+{$I Doom32.inc}
 
 interface
 
@@ -60,7 +61,7 @@ var
   LDist: integer;
 begin
   // JVAL: Prevent savegame bug
-  if ADest = nil then
+  if not Assigned(ADest) then
   begin
     result := nil;
     exit;
@@ -110,7 +111,7 @@ var
   LAn: angle_t;
 begin
   // JVAL: Prevent savegame bug
-  if ADest = nil then
+  if not Assigned(ADest) then
   begin
     result := nil;
     exit;

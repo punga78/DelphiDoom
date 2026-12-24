@@ -887,7 +887,7 @@ var
   LParm: Pmobjcustomparam_t;
 begin
   LParm := TMobjParamRoutines.P_GetMobjCustomParam(Pmobj_t(AContext), Param(AP, 0));
-  if LParm <> nil then
+  if Assigned(LParm) then
     result := TDelphiRoutines.itoa(LParm.value)
   else
     result := '0';
@@ -902,10 +902,10 @@ class function TEngineActorExpressionFunctions.PF_TARGETCUSTOMPARAM(AContext: Po
 var
   LParm: Pmobjcustomparam_t;
 begin
-  if Pmobj_t(AContext).target <> nil then
+  if Assigned(Pmobj_t(AContext).target) then
   begin
     LParm := TMobjParamRoutines.P_GetMobjCustomParam(Pmobj_t(AContext).target, Param(AP, 0));
-    if LParm <> nil then
+    if Assigned(LParm) then
     begin
       result := TDelphiRoutines.itoa(LParm.value);
       exit;
@@ -923,10 +923,10 @@ class function TEngineActorExpressionFunctions.PF_MASTERCUSTOMPARAM(AContext: Po
 var
   LParm: Pmobjcustomparam_t;
 begin
-  if Pmobj_t(AContext).master <> nil then
+  if Assigned(Pmobj_t(AContext).master) then
   begin
     LParm := TMobjParamRoutines.P_GetMobjCustomParam(Pmobj_t(AContext).master, Param(AP, 0));
-    if LParm <> nil then
+    if Assigned(LParm) then
     begin
       result := TDelphiRoutines.itoa(LParm.value);
       exit;
@@ -944,10 +944,10 @@ class function TEngineActorExpressionFunctions.PF_TRACERCUSTOMPARAM(AContext: Po
 var
   LParm: Pmobjcustomparam_t;
 begin
-  if Pmobj_t(AContext).tracer <> nil then
+  if Assigned(Pmobj_t(AContext).tracer) then
   begin
     LParm := TMobjParamRoutines.P_GetMobjCustomParam(Pmobj_t(AContext).tracer, Param(AP, 0));
-    if LParm <> nil then
+    if Assigned(LParm) then
     begin
       result := TDelphiRoutines.itoa(LParm.value);
       exit;

@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit udmf_doors;
+
+{$I Doom32.inc}
 
 interface
 
@@ -59,7 +59,7 @@ type
     ///   When the door is finished it clears specialdata of the sector, tells the ACS system that the tag finished
     ///   and removes the thinker.
     /// </summary>
-    class procedure TH_VerticalDoor(door: Pvldoor_t); static;
+    class procedure TH_VerticalDoor(ADoor: Pvldoor_t); static;
 
     //==============================================================================
     //
@@ -71,7 +71,7 @@ type
     ///   sets its function and sector, and initializes it for the kind _type with speed args[1] times 1/8 and wait
     ///   args[2]. Returns True if any door was started.
     /// </summary>
-    class function EVH_DoDoor(line: Pline_t; args: PByteArray; _type: vldoor_e): boolean; static;
+    class function EVH_DoDoor(ALine: Pline_t; AArgs: PByteArray; AType: vldoor_e): boolean; static;
 
     //==============================================================================
     //
@@ -83,7 +83,7 @@ type
     ///   False; otherwise it adds a door thinker initialized from the special and arguments of the line, clears the
     ///   line special when the door is one use, and returns True.
     /// </summary>
-    class function EVH_VerticalDoor(line: Pline_t; thing: Pmobj_t): boolean; static;
+    class function EVH_VerticalDoor(ALine: Pline_t; AThing: Pmobj_t): boolean; static;
   end;
 
 implementation
@@ -108,13 +108,13 @@ uses
 // stays the vldoor_t of the zone memory
 //
 //==============================================================================
-class procedure TUdmfDoorRoutines.TH_VerticalDoor(door: Pvldoor_t);
+class procedure TUdmfDoorRoutines.TH_VerticalDoor(ADoor: Pvldoor_t);
 begin
-  if TDoorThinkerRoutines.DoorTickUdmf(door) then
+  if TDoorThinkerRoutines.DoorTickUdmf(ADoor) then
   begin
-    door.sector.specialdata := nil;
-    TAcsScriptRoutines.P_TagFinished(door.sector.tag);
-    TTickRoutines.P_RemoveThinker(@door.thinker); // unlink and free
+    ADoor.sector.specialdata := nil;
+    TAcsScriptRoutines.P_TagFinished(ADoor.sector.tag);
+    TTickRoutines.P_RemoveThinker(@ADoor.thinker); // unlink and free
   end;
 end;
 
@@ -125,42 +125,42 @@ end;
 // Move a door up/down
 //
 //==============================================================================
-class function TUdmfDoorRoutines.EVH_DoDoor(line: Pline_t; args: PByteArray; _type: vldoor_e): boolean;
+class function TUdmfDoorRoutines.EVH_DoDoor(ALine: Pline_t; AArgs: PByteArray; AType: vldoor_e): boolean;
 var
-  initial: boolean;
-  secnum: integer;
-  sec: Psector_t;
-  door: Pvldoor_t;
-  speed: fixed_t;
+  LInitial: boolean;
+  LSecnum: integer;
+  LSec: Psector_t;
+  LDoor: Pvldoor_t;
+  LSpeed: fixed_t;
 begin
-  speed := args[1] * (FRACUNIT div 8);
-  secnum := -1;
+  LSpeed := AArgs[1] * (FRACUNIT div 8);
+  LSecnum := -1;
   result := false;
 
-  initial := true;
-  while (secnum >= 0) or initial do
+  LInitial := true;
+  while (LSecnum >= 0) or LInitial do
   begin
-    initial := false;
-    secnum :=
+    LInitial := false;
+    LSecnum :=
 {$IFNDEF HEXEN}TUdmfSpecRoutines.
-{$ENDIF}P_FindSectorFromTag(args[0], secnum);
-    if secnum < 0 then
+{$ENDIF}P_FindSectorFromTag(AArgs[0], LSecnum);
+    if LSecnum < 0 then
       break;
 
-    sec := @TSetupBaseRoutines.sectors[secnum];
-    if sec.specialdata <> nil then
+    LSec := @TSetupBaseRoutines.sectors[LSecnum];
+    if Assigned(LSec.specialdata) then
       continue;
 
     // new door thinker
     result := true;
-    door := TZoneRoutines.Z_Malloc(SizeOf(vldoor_t), PU_LEVSPEC, nil);
-    TTickRoutines.P_AddThinker(@door.thinker);
-    sec.specialdata := door;
+    LDoor := TZoneRoutines.Z_Malloc(SizeOf(vldoor_t), PU_LEVSPEC, nil);
+    TTickRoutines.P_AddThinker(@LDoor.thinker);
+    LSec.specialdata := LDoor;
 
-    door.thinker._function.acp1 := @TH_VerticalDoor;
-    door.sector := sec;
+    LDoor.thinker._function.acp1 := @TH_VerticalDoor;
+    LDoor.sector := LSec;
     // direction, top, wait and sound of the kind: IdTech1\Thinkers
-    TDoorThinkerRoutines.DoorInitTagged(door, _type, speed, args[2], true);
+    TDoorThinkerRoutines.DoorInitTagged(LDoor, AType, LSpeed, AArgs[2], true);
   end;
 end;
 
@@ -169,17 +169,17 @@ end;
 // EVH_VerticalDoor : open a door manually, no tag value
 //
 //==============================================================================
-class function TUdmfDoorRoutines.EVH_VerticalDoor(line: Pline_t; thing: Pmobj_t): boolean;
+class function TUdmfDoorRoutines.EVH_VerticalDoor(ALine: Pline_t; AThing: Pmobj_t): boolean;
 var
-  sec: Psector_t;
-  door: Pvldoor_t;
-  side: integer;
+  LSec: Psector_t;
+  LDoor: Pvldoor_t;
+  LSide: integer;
 begin
-  side := 0; // only front sides can be used
+  LSide := 0; // only front sides can be used
 
   // if the sector has an active thinker, use it
-  sec := TSetupBaseRoutines.sides[line.sidenum[side xor 1]].sector;
-  if sec.specialdata <> nil then
+  LSec := TSetupBaseRoutines.sides[ALine.sidenum[LSide xor 1]].sector;
+  if Assigned(LSec.specialdata) then
   begin
     result := false;
     exit;
@@ -188,15 +188,15 @@ begin
   //
   // new door thinker
   //
-  door := TZoneRoutines.Z_Malloc(SizeOf(vldoor_t), PU_LEVSPEC, nil);
-  TTickRoutines.P_AddThinker(@door.thinker);
-  sec.specialdata := door;
-  door.thinker._function.acp1 := @TH_VerticalDoor;
-  door.sector := sec;
+  LDoor := TZoneRoutines.Z_Malloc(SizeOf(vldoor_t), PU_LEVSPEC, nil);
+  TTickRoutines.P_AddThinker(@LDoor.thinker);
+  LSec.specialdata := LDoor;
+  LDoor.thinker._function.acp1 := @TH_VerticalDoor;
+  LDoor.sector := LSec;
 
   // kind, speed, wait, top and sound of the special of the line: IdTech1\Thinkers
-  if TDoorThinkerRoutines.DoorInitManual(door, line.special, line.arg2 * (FRACUNIT div 8), line.arg3, true) then
-    line.special := 0;
+  if TDoorThinkerRoutines.DoorInitManual(LDoor, ALine.special, ALine.arg2 * (FRACUNIT div 8), ALine.arg3, true) then
+    ALine.special := 0;
   result := true;
 end;
 

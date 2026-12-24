@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit udmf_spec;
+
+{$I Doom32.inc}
 
 interface
 
@@ -75,7 +75,7 @@ type
     ///   start; returns -1 when there are no more. Same as P_FindSectorFromTag2, so it also matches ids from the
     ///   extra ids set.
     /// </summary>
-    class function P_FindSectorFromTag(tag: integer; var start: integer): integer; static;
+    class function P_FindSectorFromTag(ATag: integer; var AStart: integer): integer; static;
 
     //==============================================================================
     //
@@ -86,7 +86,7 @@ type
     ///   Search for the next sector after start with the given tag; for tags in 0 to 255 it also matches the extra id
     ///   set (moreids) of the sector. Returns the index and sets start to it, or sets both to -1 when none is left.
     /// </summary>
-    class function P_FindSectorFromTag2(tag: integer; var start: integer): integer; static;
+    class function P_FindSectorFromTag2(ATag: integer; var AStart: integer): integer; static;
 
     //==============================================================================
     //
@@ -97,7 +97,7 @@ type
     ///   Finds the next line after position searchPosition^ whose tag equals lineTag, updating the position; returns
     ///   the line, or nil with the position set to -1 when no more.
     /// </summary>
-    class function P_FindLine(lineTag: integer; searchPosition: PInteger): Pline_t; static;
+    class function P_FindLine(ALineTag: integer; ASearchPosition: PInteger): Pline_t; static;
 
     //==============================================================================
     //
@@ -122,8 +122,8 @@ type
     ///   context for the registry. Returns the result of the special, True when it did something. Stops with I_Error
     ///   if the registry was not configured.
     /// </summary>
-    class function P_ExecuteLineSpecial(special: integer; args: PByteArray; line: Pline_t;
-      side: integer; mo: Pmobj_t): boolean; static;
+    class function P_ExecuteLineSpecial(ASpecial: integer; AArgs: PByteArray; ALine: Pline_t;
+      ASide: integer; AMo: Pmobj_t): boolean; static;
 
     //==============================================================================
     //
@@ -136,7 +136,7 @@ type
     ///   and clears it on non repeatable lines, and changes the switch texture for use and impact lines. Returns True
     ///   if the line handled the activation.
     /// </summary>
-    class function P_ActivateLine(line: Pline_t; mo: Pmobj_t; side: integer; activationType: integer): boolean; static;
+    class function P_ActivateLine(ALine: Pline_t; AMo: Pmobj_t; ASide: integer; AActivationType: integer): boolean; static;
 
     //==============================================================================
     //
@@ -147,7 +147,7 @@ type
     ///   Copies the five arguments of the line into args and converts line.special from the stored UDMF number to the
     ///   special number (subtracts UDMF_SPECIAL_START). Must be paired with P_ArgsToLine.
     /// </summary>
-    class procedure P_LineToArgs(line: Pline_t; const args: PByteArray); static;
+    class procedure P_LineToArgs(ALine: Pline_t; const AArgs: PByteArray); static;
 
     //==============================================================================
     //
@@ -158,7 +158,7 @@ type
     ///   Writes args back into the five arguments of the line and restores line.special by adding UDMF_SPECIAL_START
     ///   again; inverse of P_LineToArgs, used after the special may have changed its arguments.
     /// </summary>
-    class procedure P_ArgsToLine(line: Pline_t; const args: PByteArray); static;
+    class procedure P_ArgsToLine(ALine: Pline_t; const AArgs: PByteArray); static;
 
     //==============================================================================
     //
@@ -169,7 +169,7 @@ type
     ///   Runs special number special (stored with the UDMF offset) for actor mo, using five integer args converted to
     ///   bytes and back, with no line. Returns the result of the special.
     /// </summary>
-    class function P_ExecuteActorSpecial(special: integer; args: PIntegerArray; mo: Pmobj_t): boolean; static;
+    class function P_ExecuteActorSpecial(ASpecial: integer; AArgs: PIntegerArray; AMo: Pmobj_t): boolean; static;
 
     //==============================================================================
     //
@@ -180,7 +180,7 @@ type
     ///   Makes the next lightning flash happen after the given number of tics (default 0, so immediately) by setting
     ///   NextLightningFlash.
     /// </summary>
-    class procedure P_ForceLightning(const tics: Integer = 0); static;
+    class procedure P_ForceLightning(const ATics: Integer = 0); static;
 
     //==============================================================================
     //
@@ -256,10 +256,10 @@ type
   public
     class var
       lineSpecials: ISpecialRegistry;
-    class function EVH_SectorSoundChange(args: PByteArray): boolean; static;
-    class function CheckedLockedDoor(mo: Pmobj_t; lock: byte): boolean; static;
-    class procedure P_LocalEarthQuakeEx(const actor: Pmobj_t; const tics: integer; const intensity: fixed_t; const maxtdist, maxddist: fixed_t); static;
-    class function U_LocalQuake(args: PByteArray; actor: Pmobj_t): boolean; static;
+    class function EVH_SectorSoundChange(AArgs: PByteArray): boolean; static;
+    class function CheckedLockedDoor(AMo: Pmobj_t; ALock: byte): boolean; static;
+    class procedure P_LocalEarthQuakeEx(const AActor: Pmobj_t; const ATics: integer; const AIntensity: fixed_t; const AMaxtdist, AMaxddist: fixed_t); static;
+    class function U_LocalQuake(AArgs: PByteArray; AActor: Pmobj_t): boolean; static;
     class procedure P_RegisterLineSpecials(const ARegistry: ISpecialRegistry); static;
     class function Special1(const AContext: TSpecialContext): boolean; static;
     class function Special2(const AContext: TSpecialContext): boolean; static;
@@ -350,9 +350,9 @@ type
 // P_FindSectorFromTag
 //
 //==============================================================================
-class function TUdmfSpecRoutines.P_FindSectorFromTag(tag: integer; var start: integer): integer;
+class function TUdmfSpecRoutines.P_FindSectorFromTag(ATag: integer; var AStart: integer): integer;
 begin
-  result := P_FindSectorFromTag2(tag, start);
+  result := P_FindSectorFromTag2(ATag, AStart);
 end;
 
 //==============================================================================
@@ -360,43 +360,43 @@ end;
 // P_FindSectorFromTag2
 //
 //==============================================================================
-class function TUdmfSpecRoutines.P_FindSectorFromTag2(tag: integer; var start: integer): integer;
+class function TUdmfSpecRoutines.P_FindSectorFromTag2(ATag: integer; var AStart: integer): integer;
 var
-  i: integer;
-  b: Byte;
+  LI: integer;
+  LB: Byte;
 begin
-  if TDelphiRoutines.IsIntegerInRange(tag, 0, 255) then
+  if TDelphiRoutines.IsIntegerInRange(ATag, 0, 255) then
   begin
-    b := tag;
-    for i := start + 1 to TSetupBaseRoutines.numsectors - 1 do
+    LB := ATag;
+    for LI := AStart + 1 to TSetupBaseRoutines.numsectors - 1 do
     begin
-      if b in TSetupBaseRoutines.sectors[i].moreids then
+      if LB in TSetupBaseRoutines.sectors[LI].moreids then
       begin
-        result := i;
-        start := result;
+        result := LI;
+        AStart := result;
         exit;
       end;
-      if TSetupBaseRoutines.sectors[i].tag = tag then
+      if TSetupBaseRoutines.sectors[LI].tag = ATag then
       begin
-        result := i;
-        start := result;
+        result := LI;
+        AStart := result;
         exit;
       end;
     end;
   end
   else
   begin
-    for i := start + 1 to TSetupBaseRoutines.numsectors - 1 do
-      if TSetupBaseRoutines.sectors[i].tag = tag then
+    for LI := AStart + 1 to TSetupBaseRoutines.numsectors - 1 do
+      if TSetupBaseRoutines.sectors[LI].tag = ATag then
       begin
-        result := i;
-        start := result;
+        result := LI;
+        AStart := result;
         exit;
       end;
   end;
 
   result := -1;
-  start := -1;
+  AStart := -1;
 end;
 
 //==============================================================================
@@ -404,18 +404,18 @@ end;
 // P_FindLine
 //
 //==============================================================================
-class function TUdmfSpecRoutines.P_FindLine(lineTag: integer; searchPosition: PInteger): Pline_t;
+class function TUdmfSpecRoutines.P_FindLine(ALineTag: integer; ASearchPosition: PInteger): Pline_t;
 var
-  i: integer;
+  LI: integer;
 begin
-  for i := searchPosition^ + 1 to TSetupBaseRoutines.numlines - 1 do
-    if TSetupBaseRoutines.lines[i].tag = lineTag then
+  for LI := ASearchPosition^ + 1 to TSetupBaseRoutines.numlines - 1 do
+    if TSetupBaseRoutines.lines[LI].tag = ALineTag then
     begin
-      result := @TSetupBaseRoutines.lines[i];
-      searchPosition^ := i;
+      result := @TSetupBaseRoutines.lines[LI];
+      ASearchPosition^ := LI;
       exit;
     end;
-  searchPosition^ := -1;
+  ASearchPosition^ := -1;
   result := nil;
 end;
 
@@ -428,80 +428,80 @@ class procedure TUdmfSpecRoutines.P_LightningFlash;
 const
   SND_THUNDR = 'THUNDR';
 var
-  i: integer;
-  tempSec: Psector_t;
-  foundSec: boolean;
-  flashLight: integer;
+  LI: integer;
+  LTempSec: Psector_t;
+  LFoundSec: boolean;
+  LFlashLight: integer;
 begin
   if TUdmfSpecRoutines.LightningFlash <> 0 then
   begin
     dec(TUdmfSpecRoutines.LightningFlash);
     if TUdmfSpecRoutines.LightningFlash <> 0 then
     begin
-      tempSec := @TSetupBaseRoutines.sectors[0];
-      for i := 0 to TSetupBaseRoutines.numsectors - 1 do
+      LTempSec := @TSetupBaseRoutines.sectors[0];
+      for LI := 0 to TSetupBaseRoutines.numsectors - 1 do
       begin
-        if (tempSec.ceilingpic = TRendererSky.skyflatnum) or
-           (tempSec.special and LIGHTNING_SPECIAL_MASK = LIGHTNING_SPECIAL) or
-           (tempSec.special and LIGHTNING_SPECIAL_MASK = LIGHTNING_SPECIAL2) then
+        if (LTempSec.ceilingpic = TRendererSky.skyflatnum) or
+           (LTempSec.special and LIGHTNING_SPECIAL_MASK = LIGHTNING_SPECIAL) or
+           (LTempSec.special and LIGHTNING_SPECIAL_MASK = LIGHTNING_SPECIAL2) then
         begin
-          if tempSec.lightninglightlevel < tempSec.lightlevel - 4 then
-            tempSec.lightlevel := tempSec.lightlevel - 4;
+          if LTempSec.lightninglightlevel < LTempSec.lightlevel - 4 then
+            LTempSec.lightlevel := LTempSec.lightlevel - 4;
         end;
-        inc(tempSec);
+        inc(LTempSec);
       end;
     end
     else
     begin // remove the alternate lightning flash special
-      tempSec := @TSetupBaseRoutines.sectors[0];
-      for i := 0 to TSetupBaseRoutines.numsectors - 1 do
+      LTempSec := @TSetupBaseRoutines.sectors[0];
+      for LI := 0 to TSetupBaseRoutines.numsectors - 1 do
       begin
-        if (tempSec.ceilingpic = TRendererSky.skyflatnum) or
-           (tempSec.special and LIGHTNING_SPECIAL_MASK = LIGHTNING_SPECIAL) or
-           (tempSec.special and LIGHTNING_SPECIAL_MASK = LIGHTNING_SPECIAL2) then
+        if (LTempSec.ceilingpic = TRendererSky.skyflatnum) or
+           (LTempSec.special and LIGHTNING_SPECIAL_MASK = LIGHTNING_SPECIAL) or
+           (LTempSec.special and LIGHTNING_SPECIAL_MASK = LIGHTNING_SPECIAL2) then
         begin
-          tempSec.lightlevel := tempSec.lightninglightlevel;
+          LTempSec.lightlevel := LTempSec.lightninglightlevel;
         end;
-        inc(tempSec);
+        inc(LTempSec);
       end;
       TRendererSky.skytexture := TRendererSky.skytexture1;
     end;
     exit;
   end;
   TUdmfSpecRoutines.LightningFlash := (TEngineRandomRoutines.P_Random and 7) + 8;
-  flashLight := 200 + (TEngineRandomRoutines.P_Random and 31);
-  tempSec := @TSetupBaseRoutines.sectors[0];
-  foundSec := false;
-  for i := 0 to TSetupBaseRoutines.numsectors - 1 do
+  LFlashLight := 200 + (TEngineRandomRoutines.P_Random and 31);
+  LTempSec := @TSetupBaseRoutines.sectors[0];
+  LFoundSec := false;
+  for LI := 0 to TSetupBaseRoutines.numsectors - 1 do
   begin
-    if (tempSec.ceilingpic = TRendererSky.skyflatnum) or
-       (tempSec.special and LIGHTNING_SPECIAL_MASK = LIGHTNING_SPECIAL) or
-       (tempSec.special and LIGHTNING_SPECIAL_MASK = LIGHTNING_SPECIAL2) then
+    if (LTempSec.ceilingpic = TRendererSky.skyflatnum) or
+       (LTempSec.special and LIGHTNING_SPECIAL_MASK = LIGHTNING_SPECIAL) or
+       (LTempSec.special and LIGHTNING_SPECIAL_MASK = LIGHTNING_SPECIAL2) then
     begin
-      tempSec.lightninglightlevel := tempSec.lightlevel;
-      if tempSec.special and LIGHTNING_SPECIAL_MASK = LIGHTNING_SPECIAL then
+      LTempSec.lightninglightlevel := LTempSec.lightlevel;
+      if LTempSec.special and LIGHTNING_SPECIAL_MASK = LIGHTNING_SPECIAL then
       begin
-        tempSec.lightlevel := tempSec.lightlevel + 64;
-        if tempSec.lightlevel > flashLight then
-          tempSec.lightlevel := flashLight;
+        LTempSec.lightlevel := LTempSec.lightlevel + 64;
+        if LTempSec.lightlevel > LFlashLight then
+          LTempSec.lightlevel := LFlashLight;
       end
-      else if tempSec.special and LIGHTNING_SPECIAL_MASK = LIGHTNING_SPECIAL2 then
+      else if LTempSec.special and LIGHTNING_SPECIAL_MASK = LIGHTNING_SPECIAL2 then
       begin
-        tempSec.lightlevel := tempSec.lightlevel + 32;
-        if tempSec.lightlevel > flashLight then
-          tempSec.lightlevel := flashLight;
+        LTempSec.lightlevel := LTempSec.lightlevel + 32;
+        if LTempSec.lightlevel > LFlashLight then
+          LTempSec.lightlevel := LFlashLight;
       end
       else
-        tempSec.lightlevel := flashLight;
-      if tempSec.lightlevel < tempSec.lightninglightlevel then
+        LTempSec.lightlevel := LFlashLight;
+      if LTempSec.lightlevel < LTempSec.lightninglightlevel then
       begin
-        tempSec.lightlevel := tempSec.lightninglightlevel;
+        LTempSec.lightlevel := LTempSec.lightninglightlevel;
       end;
-      foundSec := true;
+      LFoundSec := true;
     end;
-    inc(tempSec);
+    inc(LTempSec);
   end;
-  if foundSec then
+  if LFoundSec then
   begin
     TRendererSky.skytexture := TRendererSky.skytexture2;
     TSoundRoutines.S_StartSound(nil, SND_THUNDR);
@@ -528,9 +528,9 @@ end;
 // P_ForceLightning
 //
 //==============================================================================
-class procedure TUdmfSpecRoutines.P_ForceLightning(const tics: Integer = 0);
+class procedure TUdmfSpecRoutines.P_ForceLightning(const ATics: Integer = 0);
 begin
-  TUdmfSpecRoutines.NextLightningFlash := tics;
+  TUdmfSpecRoutines.NextLightningFlash := ATics;
 end;
 
 //==============================================================================
@@ -540,16 +540,16 @@ end;
 //==============================================================================
 class procedure TUdmfSpecRoutines.P_InitLightning;
 var
-  i: integer;
-  secCount: integer;
+  LI: integer;
+  LSecCount: integer;
 begin
-  if (TGameSession.GameMapInfo <> nil) and not TGameSession.GameMapInfo.lightning then
+  if (Assigned(TGameSession.GameMapInfo)) and not TGameSession.GameMapInfo.lightning then
   begin
     TUdmfSpecRoutines.LevelHasLightning := false;
     TUdmfSpecRoutines.LightningFlash := 0;
     exit;
   end
-  else if TGameSession.GameMapInfo = nil then
+  else if not Assigned(TGameSession.GameMapInfo) then
   begin
     TUdmfSpecRoutines.LevelHasLightning := false;
     TUdmfSpecRoutines.LightningFlash := 0;
@@ -557,14 +557,14 @@ begin
   end;
 
   TUdmfSpecRoutines.LightningFlash := 0;
-  secCount := 0;
-  for i := 0 to TSetupBaseRoutines.numsectors - 1 do
-    if (TSetupBaseRoutines.sectors[i].ceilingpic = TRendererSky.skyflatnum) or
-       (TSetupBaseRoutines.sectors[i].special and LIGHTNING_SPECIAL_MASK = LIGHTNING_SPECIAL) or
-       (TSetupBaseRoutines.sectors[i].special and LIGHTNING_SPECIAL_MASK = LIGHTNING_SPECIAL2) then
-      inc(secCount);
+  LSecCount := 0;
+  for LI := 0 to TSetupBaseRoutines.numsectors - 1 do
+    if (TSetupBaseRoutines.sectors[LI].ceilingpic = TRendererSky.skyflatnum) or
+       (TSetupBaseRoutines.sectors[LI].special and LIGHTNING_SPECIAL_MASK = LIGHTNING_SPECIAL) or
+       (TSetupBaseRoutines.sectors[LI].special and LIGHTNING_SPECIAL_MASK = LIGHTNING_SPECIAL2) then
+      inc(LSecCount);
 
-  if secCount > 0 then
+  if LSecCount > 0 then
     TUdmfSpecRoutines.LevelHasLightning := true
   else
   begin
@@ -580,22 +580,22 @@ end;
 // EVH_SectorSoundChange
 //
 //==============================================================================
-class function TUdmfSpecLocalRoutines.EVH_SectorSoundChange(args: PByteArray): boolean;
+class function TUdmfSpecLocalRoutines.EVH_SectorSoundChange(AArgs: PByteArray): boolean;
 var
-  secNum: integer;
+  LSecNum: integer;
 begin
 
-  if args[0] = 0 then
+  if AArgs[0] = 0 then
   begin
     result := false;
     exit;
   end;
 
   result := false;
-  secNum := -1;
-  while TUdmfSpecRoutines.P_FindSectorFromTag2(args[0], secNum) >= 0 do
+  LSecNum := -1;
+  while TUdmfSpecRoutines.P_FindSectorFromTag2(AArgs[0], LSecNum) >= 0 do
   begin
-    TSetupBaseRoutines.sectors[secNum].seqType := args[1];
+    TSetupBaseRoutines.sectors[LSecNum].seqType := AArgs[1];
     result := true;
   end;
 end;
@@ -605,42 +605,42 @@ end;
 // CheckedLockedDoor
 //
 //==============================================================================
-class function TUdmfSpecLocalRoutines.CheckedLockedDoor(mo: Pmobj_t; lock: byte): boolean;
+class function TUdmfSpecLocalRoutines.CheckedLockedDoor(AMo: Pmobj_t; ALock: byte): boolean;
 var
-  LockedBuffer: string;
+  LLockedBuffer: string;
 begin
-  if mo.player = nil then
+  if not Assigned(AMo.player) then
   begin
     result := false;
     exit;
   end;
 
-  if lock <> 0 then
+  if ALock <> 0 then
   begin
 {$IFDEF DOOM_OR_STRIFE}
-    if not TDelphiRoutines.IsIntegerInRange(lock, 1, Ord(NUMCARDS)) or not Pplayer_t(mo.player).cards[lock - 1] then
+    if not TDelphiRoutines.IsIntegerInRange(ALock, 1, Ord(NUMCARDS)) or not Pplayer_t(AMo.player).cards[ALock - 1] then
 {$ENDIF}
 {$IFDEF HERETIC}
-    if not TDelphiRoutines.IsIntegerInRange(lock, 1, Ord(NUMKEYCARDS)) or not Pplayer_t(mo.player).keys[lock - 1] then
+    if not TDelphiRoutines.IsIntegerInRange(ALock, 1, Ord(NUMKEYCARDS)) or not Pplayer_t(AMo.player).keys[ALock - 1] then
 {$ENDIF}
     begin
 {$IFDEF DOOM_OR_STRIFE}
-      if not TDelphiRoutines.IsIntegerInRange(lock, 1, Ord(NUMCARDS)) then
-        LockedBuffer := 'YOU NEED A KEY'
+      if not TDelphiRoutines.IsIntegerInRange(ALock, 1, Ord(NUMCARDS)) then
+        LLockedBuffer := 'YOU NEED A KEY'
       else
 {$ENDIF}
 {$IFDEF HERETIC}
-      if not TDelphiRoutines.IsIntegerInRange(lock, 1, Ord(NUMKEYCARDS)) then
-        LockedBuffer := 'YOU NEED A KEY'
+      if not TDelphiRoutines.IsIntegerInRange(ALock, 1, Ord(NUMKEYCARDS)) then
+        LLockedBuffer := 'YOU NEED A KEY'
       else
 {$ENDIF}
-      TTextFormatter.Sprintf(LockedBuffer, 'YOU NEED THE %s', [TGameDefState.TextKeyMessages[lock - 1]]);
-      Pplayer_t(mo.player)._message := LockedBuffer;
+      TTextFormatter.Sprintf(LLockedBuffer, 'YOU NEED THE %s', [TGameDefState.TextKeyMessages[ALock - 1]]);
+      Pplayer_t(AMo.player)._message := LLockedBuffer;
 {$IFDEF DOOM_OR_STRIFE}
-      TSoundRoutines.S_StartSound(mo, Ord(sfx_oof));
+      TSoundRoutines.S_StartSound(AMo, Ord(sfx_oof));
 {$ENDIF}
 {$IFDEF HERETIC}
-      TSoundRoutines.S_StartSound(mo, Ord(sfx_plroof));
+      TSoundRoutines.S_StartSound(AMo, Ord(sfx_plroof));
 {$ENDIF}
       result := false;
       exit;
@@ -654,47 +654,47 @@ end;
 // P_LocalEarthQuakeEx
 //
 //==============================================================================
-class procedure TUdmfSpecLocalRoutines.P_LocalEarthQuakeEx(const actor: Pmobj_t; const tics: integer; const intensity: fixed_t; const maxtdist, maxddist: fixed_t);
+class procedure TUdmfSpecLocalRoutines.P_LocalEarthQuakeEx(const AActor: Pmobj_t; const ATics: integer; const AIntensity: fixed_t; const AMaxtdist, AMaxddist: fixed_t);
 const
   SND_QUAKE = 'QUAKE2';
 var
-  i: integer;
-  dist: fixed_t;
-  frac: fixed_t;
-  testintensity: fixed_t;
-  pmo: Pmobj_t;
-  rnd: integer;
-  an: angle_t;
+  LI: integer;
+  LDist: fixed_t;
+  LFrac: fixed_t;
+  LTestintensity: fixed_t;
+  LPmo: Pmobj_t;
+  LRnd: integer;
+  LAn: angle_t;
 begin
   // JVAL: Actor's active sound is the quake sound
-  if actor.info.activesound <> 0 then
-    TMobjSoundRoutines.A_ActiveSound(actor, actor)
+  if AActor.info.activesound <> 0 then
+    TMobjSoundRoutines.A_ActiveSound(AActor, AActor)
   else
-    TSoundRoutines.S_StartSound(actor, SND_QUAKE);
+    TSoundRoutines.S_StartSound(AActor, SND_QUAKE);
 
-  for i := 0 to MAXPLAYERS - 1 do
-    if TGameSession.PlayerInGame[i] then
+  for LI := 0 to MAXPLAYERS - 1 do
+    if TGameSession.PlayerInGame[LI] then
     begin
-      pmo := TGameSession.Players[i].mo;
-      dist := TMapUtilRoutines.P_AproxDistance(actor.x - pmo.x, actor.y - pmo.y);
-      dist := TMapUtilRoutines.P_AproxDistance(actor.z - pmo.z, dist); // 3d distance
-      if dist <= maxtdist then
+      LPmo := TGameSession.Players[LI].mo;
+      LDist := TMapUtilRoutines.P_AproxDistance(AActor.x - LPmo.x, AActor.y - LPmo.y);
+      LDist := TMapUtilRoutines.P_AproxDistance(AActor.z - LPmo.z, LDist); // 3d distance
+      if LDist <= AMaxtdist then
       begin
-        if TGameSession.Players[i].quaketics < tics then
-          TGameSession.Players[i].quaketics := tics;
-        frac := TEngineFixedRoutines.FixedDiv(dist, maxtdist) * (FINEANGLES div 4);
-        testintensity := TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finecosine[frac shr ANGLETOFINESHIFT], intensity); // JVAL: 20200508 - Curved
-        if TGameSession.Players[i].quakeintensity < testintensity then
-          TGameSession.Players[i].quakeintensity := testintensity;
+        if TGameSession.Players[LI].quaketics < ATics then
+          TGameSession.Players[LI].quaketics := ATics;
+        LFrac := TEngineFixedRoutines.FixedDiv(LDist, AMaxtdist) * (FINEANGLES div 4);
+        LTestintensity := TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finecosine[LFrac shr ANGLETOFINESHIFT], AIntensity); // JVAL: 20200508 - Curved
+        if TGameSession.Players[LI].quakeintensity < LTestintensity then
+          TGameSession.Players[LI].quakeintensity := LTestintensity;
       end;
-      if (dist < maxddist) and (pmo.z <= pmo.floorz) then
+      if (LDist < AMaxddist) and (LPmo.z <= LPmo.floorz) then
       begin
         if TEngineRandomRoutines.P_Random < 50 then
-          TInteractionRoutines.P_DamageMobj(TGameSession.Players[i].mo, nil, nil, (1 + (TEngineRandomRoutines.P_Random and 7)));
+          TInteractionRoutines.P_DamageMobj(TGameSession.Players[LI].mo, nil, nil, (1 + (TEngineRandomRoutines.P_Random and 7)));
         // Thrust player around
-        rnd := TEngineRandomRoutines.P_Random;
-        an := pmo.angle + ANG1 * rnd;
-        TCommonMovementActions.P_ThrustMobj(pmo, an, intensity div 2);
+        LRnd := TEngineRandomRoutines.P_Random;
+        LAn := LPmo.angle + ANG1 * LRnd;
+        TCommonMovementActions.P_ThrustMobj(LPmo, LAn, AIntensity div 2);
       end;
     end;
 end;
@@ -712,7 +712,7 @@ end;
 //    args[4]    TID of map thing for focus of quake
 //
 //==============================================================================
-class function TUdmfSpecLocalRoutines.U_LocalQuake(args: PByteArray; actor: Pmobj_t): boolean;
+class function TUdmfSpecLocalRoutines.U_LocalQuake(AArgs: PByteArray; AActor: Pmobj_t): boolean;
 const
   QUAKEINTENSITIES: array[2..9] of fixed_t = (
     FRACUNIT div 4,
@@ -725,22 +725,22 @@ const
     2 * FRACUNIT
   );
 var
-  focus: Pmobj_t;
-  lastfound: Pthinker_t;
+  LFocus: Pmobj_t;
+  LLastfound: Pthinker_t;
 begin
   result := false;
-  lastfound := @TTickState.ThinkerCap;
+  LLastfound := @TTickState.ThinkerCap;
   repeat
-    focus := TUdmfMobjRoutines.P_FindMobjFromTID(args[4], Pointer(lastfound));
-    if focus <> nil then
+    LFocus := TUdmfMobjRoutines.P_FindMobjFromTID(AArgs[4], Pointer(LLastfound));
+    if Assigned(LFocus) then
       P_LocalEarthQuakeEx(
-        focus,
-        args[1] * FRACUNIT,
-        QUAKEINTENSITIES[TDelphiRoutines.GetIntegerInRange(args[0], 2, 9)],
-        args[3] * FRACUNIT * 64,
-        args[2] * FRACUNIT * 64
+        LFocus,
+        AArgs[1] * FRACUNIT,
+        QUAKEINTENSITIES[TDelphiRoutines.GetIntegerInRange(AArgs[0], 2, 9)],
+        AArgs[3] * FRACUNIT * 64,
+        AArgs[2] * FRACUNIT * 64
       );
-  until focus = nil;
+  until not Assigned(LFocus);
 end;
 
 //==============================================================================
@@ -760,12 +760,12 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special2(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  line: Pline_t;
+  LArgs: PByteArray;
+  LLine: Pline_t;
 begin
-  args := PByteArray(AContext.Args);
-  line := Pline_t(AContext.Line);
-  result := TPolyobjRoutines.EVH_RotatePoly(line, args, 1, false);
+  LArgs := PByteArray(AContext.Args);
+  LLine := Pline_t(AContext.Line);
+  result := TPolyobjRoutines.EVH_RotatePoly(LLine, LArgs, 1, false);
 end;
 
 //==============================================================================
@@ -775,12 +775,12 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special3(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  line: Pline_t;
+  LArgs: PByteArray;
+  LLine: Pline_t;
 begin
-  args := PByteArray(AContext.Args);
-  line := Pline_t(AContext.Line);
-  result := TPolyobjRoutines.EVH_RotatePoly(line, args, -1, false);
+  LArgs := PByteArray(AContext.Args);
+  LLine := Pline_t(AContext.Line);
+  result := TPolyobjRoutines.EVH_RotatePoly(LLine, LArgs, -1, false);
 end;
 
 //==============================================================================
@@ -790,12 +790,12 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special4(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  line: Pline_t;
+  LArgs: PByteArray;
+  LLine: Pline_t;
 begin
-  args := PByteArray(AContext.Args);
-  line := Pline_t(AContext.Line);
-  result := TPolyobjRoutines.EVH_MovePoly(line, args, false, false);
+  LArgs := PByteArray(AContext.Args);
+  LLine := Pline_t(AContext.Line);
+  result := TPolyobjRoutines.EVH_MovePoly(LLine, LArgs, false, false);
 end;
 
 //==============================================================================
@@ -815,12 +815,12 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special6(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  line: Pline_t;
+  LArgs: PByteArray;
+  LLine: Pline_t;
 begin
-  args := PByteArray(AContext.Args);
-  line := Pline_t(AContext.Line);
-  result := TPolyobjRoutines.EVH_MovePoly(line, args, true, false);
+  LArgs := PByteArray(AContext.Args);
+  LLine := Pline_t(AContext.Line);
+  result := TPolyobjRoutines.EVH_MovePoly(LLine, LArgs, true, false);
 end;
 
 //==============================================================================
@@ -830,12 +830,12 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special7(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  line: Pline_t;
+  LArgs: PByteArray;
+  LLine: Pline_t;
 begin
-  args := PByteArray(AContext.Args);
-  line := Pline_t(AContext.Line);
-  result := TPolyobjRoutines.EVH_OpenPolyDoor(line, args, PODOOR_SWING);
+  LArgs := PByteArray(AContext.Args);
+  LLine := Pline_t(AContext.Line);
+  result := TPolyobjRoutines.EVH_OpenPolyDoor(LLine, LArgs, PODOOR_SWING);
 end;
 
 //==============================================================================
@@ -845,12 +845,12 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special8(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  line: Pline_t;
+  LArgs: PByteArray;
+  LLine: Pline_t;
 begin
-  args := PByteArray(AContext.Args);
-  line := Pline_t(AContext.Line);
-  result := TPolyobjRoutines.EVH_OpenPolyDoor(line, args, PODOOR_SLIDE);
+  LArgs := PByteArray(AContext.Args);
+  LLine := Pline_t(AContext.Line);
+  result := TPolyobjRoutines.EVH_OpenPolyDoor(LLine, LArgs, PODOOR_SLIDE);
 end;
 
 //==============================================================================
@@ -860,12 +860,12 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special10(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  line: Pline_t;
+  LArgs: PByteArray;
+  LLine: Pline_t;
 begin
-  args := PByteArray(AContext.Args);
-  line := Pline_t(AContext.Line);
-  result := TUdmfDoorRoutines.EVH_DoDoor(line, args, DREV_CLOSE);
+  LArgs := PByteArray(AContext.Args);
+  LLine := Pline_t(AContext.Line);
+  result := TUdmfDoorRoutines.EVH_DoDoor(LLine, LArgs, DREV_CLOSE);
 end;
 
 //==============================================================================
@@ -875,18 +875,18 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special11(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  line: Pline_t;
-  mo: Pmobj_t;
+  LArgs: PByteArray;
+  LLine: Pline_t;
+  LMo: Pmobj_t;
 begin
-  args := PByteArray(AContext.Args);
-  line := Pline_t(AContext.Line);
-  mo := Pmobj_t(AContext.Actor);
+  LArgs := PByteArray(AContext.Args);
+  LLine := Pline_t(AContext.Line);
+  LMo := Pmobj_t(AContext.Actor);
   result := false;
-  if args[0] = 0 then
-    result := TUdmfDoorRoutines.EVH_VerticalDoor(line, mo)
+  if LArgs[0] = 0 then
+    result := TUdmfDoorRoutines.EVH_VerticalDoor(LLine, LMo)
   else
-    result := TUdmfDoorRoutines.EVH_DoDoor(line, args, DREV_OPEN);
+    result := TUdmfDoorRoutines.EVH_DoDoor(LLine, LArgs, DREV_OPEN);
 end;
 
 //==============================================================================
@@ -896,18 +896,18 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special12(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  line: Pline_t;
-  mo: Pmobj_t;
+  LArgs: PByteArray;
+  LLine: Pline_t;
+  LMo: Pmobj_t;
 begin
-  args := PByteArray(AContext.Args);
-  line := Pline_t(AContext.Line);
-  mo := Pmobj_t(AContext.Actor);
+  LArgs := PByteArray(AContext.Args);
+  LLine := Pline_t(AContext.Line);
+  LMo := Pmobj_t(AContext.Actor);
   result := false;
-  if args[0] = 0 then
-    result := TUdmfDoorRoutines.EVH_VerticalDoor(line, mo)
+  if LArgs[0] = 0 then
+    result := TUdmfDoorRoutines.EVH_VerticalDoor(LLine, LMo)
   else
-    result := TUdmfDoorRoutines.EVH_DoDoor(line, args, DREV_NORMAL);
+    result := TUdmfDoorRoutines.EVH_DoDoor(LLine, LArgs, DREV_NORMAL);
 end;
 
 //==============================================================================
@@ -917,20 +917,20 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special13(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  line: Pline_t;
-  mo: Pmobj_t;
+  LArgs: PByteArray;
+  LLine: Pline_t;
+  LMo: Pmobj_t;
 begin
-  args := PByteArray(AContext.Args);
-  line := Pline_t(AContext.Line);
-  mo := Pmobj_t(AContext.Actor);
+  LArgs := PByteArray(AContext.Args);
+  LLine := Pline_t(AContext.Line);
+  LMo := Pmobj_t(AContext.Actor);
   result := false;
-  if TUdmfSpecLocalRoutines.CheckedLockedDoor(mo, args[3]) then
+  if TUdmfSpecLocalRoutines.CheckedLockedDoor(LMo, LArgs[3]) then
   begin
-    if args[0] = 0 then
-      result := TUdmfDoorRoutines.EVH_VerticalDoor(line, mo)
+    if LArgs[0] = 0 then
+      result := TUdmfDoorRoutines.EVH_VerticalDoor(LLine, LMo)
     else
-      result := TUdmfDoorRoutines.EVH_DoDoor(line, args, DREV_NORMAL);
+      result := TUdmfDoorRoutines.EVH_DoDoor(LLine, LArgs, DREV_NORMAL);
   end;
 end;
 
@@ -941,12 +941,12 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special20(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  line: Pline_t;
+  LArgs: PByteArray;
+  LLine: Pline_t;
 begin
-  args := PByteArray(AContext.Args);
-  line := Pline_t(AContext.Line);
-  result := TUdmfFloorRoutines.EVH_DoFloor(line, args, FLEV_LOWERFLOORBYVALUE);
+  LArgs := PByteArray(AContext.Args);
+  LLine := Pline_t(AContext.Line);
+  result := TUdmfFloorRoutines.EVH_DoFloor(LLine, LArgs, FLEV_LOWERFLOORBYVALUE);
 end;
 
 //==============================================================================
@@ -956,12 +956,12 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special21(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  line: Pline_t;
+  LArgs: PByteArray;
+  LLine: Pline_t;
 begin
-  args := PByteArray(AContext.Args);
-  line := Pline_t(AContext.Line);
-  result := TUdmfFloorRoutines.EVH_DoFloor(line, args, FLEV_LOWERFLOORTOLOWEST);
+  LArgs := PByteArray(AContext.Args);
+  LLine := Pline_t(AContext.Line);
+  result := TUdmfFloorRoutines.EVH_DoFloor(LLine, LArgs, FLEV_LOWERFLOORTOLOWEST);
 end;
 
 //==============================================================================
@@ -971,12 +971,12 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special22(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  line: Pline_t;
+  LArgs: PByteArray;
+  LLine: Pline_t;
 begin
-  args := PByteArray(AContext.Args);
-  line := Pline_t(AContext.Line);
-  result := TUdmfFloorRoutines.EVH_DoFloor(line, args, FLEV_LOWERFLOOR);
+  LArgs := PByteArray(AContext.Args);
+  LLine := Pline_t(AContext.Line);
+  result := TUdmfFloorRoutines.EVH_DoFloor(LLine, LArgs, FLEV_LOWERFLOOR);
 end;
 
 //==============================================================================
@@ -986,12 +986,12 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special23(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  line: Pline_t;
+  LArgs: PByteArray;
+  LLine: Pline_t;
 begin
-  args := PByteArray(AContext.Args);
-  line := Pline_t(AContext.Line);
-  result := TUdmfFloorRoutines.EVH_DoFloor(line, args, FLEV_RAISEFLOORBYVALUE);
+  LArgs := PByteArray(AContext.Args);
+  LLine := Pline_t(AContext.Line);
+  result := TUdmfFloorRoutines.EVH_DoFloor(LLine, LArgs, FLEV_RAISEFLOORBYVALUE);
 end;
 
 //==============================================================================
@@ -1001,12 +1001,12 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special24(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  line: Pline_t;
+  LArgs: PByteArray;
+  LLine: Pline_t;
 begin
-  args := PByteArray(AContext.Args);
-  line := Pline_t(AContext.Line);
-  result := TUdmfFloorRoutines.EVH_DoFloor(line, args, FLEV_RAISEFLOOR);
+  LArgs := PByteArray(AContext.Args);
+  LLine := Pline_t(AContext.Line);
+  result := TUdmfFloorRoutines.EVH_DoFloor(LLine, LArgs, FLEV_RAISEFLOOR);
 end;
 
 //==============================================================================
@@ -1016,12 +1016,12 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special25(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  line: Pline_t;
+  LArgs: PByteArray;
+  LLine: Pline_t;
 begin
-  args := PByteArray(AContext.Args);
-  line := Pline_t(AContext.Line);
-  result := TUdmfFloorRoutines.EVH_DoFloor(line, args, FLEV_RAISEFLOORTONEAREST);
+  LArgs := PByteArray(AContext.Args);
+  LLine := Pline_t(AContext.Line);
+  result := TUdmfFloorRoutines.EVH_DoFloor(LLine, LArgs, FLEV_RAISEFLOORTONEAREST);
 end;
 
 //==============================================================================
@@ -1031,12 +1031,12 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special26(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  line: Pline_t;
+  LArgs: PByteArray;
+  LLine: Pline_t;
 begin
-  args := PByteArray(AContext.Args);
-  line := Pline_t(AContext.Line);
-  result := TUdmfFloorRoutines.EVH_BuildStairs(line, args, -1, STAIRS_NORMAL);
+  LArgs := PByteArray(AContext.Args);
+  LLine := Pline_t(AContext.Line);
+  result := TUdmfFloorRoutines.EVH_BuildStairs(LLine, LArgs, -1, STAIRS_NORMAL);
 end;
 
 //==============================================================================
@@ -1046,12 +1046,12 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special27(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  line: Pline_t;
+  LArgs: PByteArray;
+  LLine: Pline_t;
 begin
-  args := PByteArray(AContext.Args);
-  line := Pline_t(AContext.Line);
-  result := TUdmfFloorRoutines.EVH_BuildStairs(line, args, 1, STAIRS_NORMAL);
+  LArgs := PByteArray(AContext.Args);
+  LLine := Pline_t(AContext.Line);
+  result := TUdmfFloorRoutines.EVH_BuildStairs(LLine, LArgs, 1, STAIRS_NORMAL);
 end;
 
 //==============================================================================
@@ -1061,12 +1061,12 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special28(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  line: Pline_t;
+  LArgs: PByteArray;
+  LLine: Pline_t;
 begin
-  args := PByteArray(AContext.Args);
-  line := Pline_t(AContext.Line);
-  result := TUdmfFloorRoutines.EVH_DoFloor(line, args, FLEV_RAISEFLOORCRUSH);
+  LArgs := PByteArray(AContext.Args);
+  LLine := Pline_t(AContext.Line);
+  result := TUdmfFloorRoutines.EVH_DoFloor(LLine, LArgs, FLEV_RAISEFLOORCRUSH);
 end;
 
 //==============================================================================
@@ -1076,12 +1076,12 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special29(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  line: Pline_t;
+  LArgs: PByteArray;
+  LLine: Pline_t;
 begin
-  args := PByteArray(AContext.Args);
-  line := Pline_t(AContext.Line);
-  result := TUdmfFloorRoutines.EVH_BuildPillar(line, args, false);
+  LArgs := PByteArray(AContext.Args);
+  LLine := Pline_t(AContext.Line);
+  result := TUdmfFloorRoutines.EVH_BuildPillar(LLine, LArgs, false);
 end;
 
 //==============================================================================
@@ -1091,12 +1091,12 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special30(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  line: Pline_t;
+  LArgs: PByteArray;
+  LLine: Pline_t;
 begin
-  args := PByteArray(AContext.Args);
-  line := Pline_t(AContext.Line);
-  result := TUdmfFloorRoutines.EVH_OpenPillar(line, args);
+  LArgs := PByteArray(AContext.Args);
+  LLine := Pline_t(AContext.Line);
+  result := TUdmfFloorRoutines.EVH_OpenPillar(LLine, LArgs);
 end;
 
 //==============================================================================
@@ -1106,12 +1106,12 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special31(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  line: Pline_t;
+  LArgs: PByteArray;
+  LLine: Pline_t;
 begin
-  args := PByteArray(AContext.Args);
-  line := Pline_t(AContext.Line);
-  result := TUdmfFloorRoutines.EVH_BuildStairs(line, args, -1, STAIRS_SYNC);
+  LArgs := PByteArray(AContext.Args);
+  LLine := Pline_t(AContext.Line);
+  result := TUdmfFloorRoutines.EVH_BuildStairs(LLine, LArgs, -1, STAIRS_SYNC);
 end;
 
 //==============================================================================
@@ -1121,12 +1121,12 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special32(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  line: Pline_t;
+  LArgs: PByteArray;
+  LLine: Pline_t;
 begin
-  args := PByteArray(AContext.Args);
-  line := Pline_t(AContext.Line);
-  result := TUdmfFloorRoutines.EVH_BuildStairs(line, args, 1, STAIRS_SYNC);
+  LArgs := PByteArray(AContext.Args);
+  LLine := Pline_t(AContext.Line);
+  result := TUdmfFloorRoutines.EVH_BuildStairs(LLine, LArgs, 1, STAIRS_SYNC);
 end;
 
 //==============================================================================
@@ -1136,12 +1136,12 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special35(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  line: Pline_t;
+  LArgs: PByteArray;
+  LLine: Pline_t;
 begin
-  args := PByteArray(AContext.Args);
-  line := Pline_t(AContext.Line);
-  result := TUdmfFloorRoutines.EVH_DoFloor(line, args, FLEV_RAISEBYVALUETIMES8);
+  LArgs := PByteArray(AContext.Args);
+  LLine := Pline_t(AContext.Line);
+  result := TUdmfFloorRoutines.EVH_DoFloor(LLine, LArgs, FLEV_RAISEBYVALUETIMES8);
 end;
 
 //==============================================================================
@@ -1151,12 +1151,12 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special36(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  line: Pline_t;
+  LArgs: PByteArray;
+  LLine: Pline_t;
 begin
-  args := PByteArray(AContext.Args);
-  line := Pline_t(AContext.Line);
-  result := TUdmfFloorRoutines.EVH_DoFloor(line, args, FLEV_LOWERBYVALUETIMES8);
+  LArgs := PByteArray(AContext.Args);
+  LLine := Pline_t(AContext.Line);
+  result := TUdmfFloorRoutines.EVH_DoFloor(LLine, LArgs, FLEV_LOWERBYVALUETIMES8);
 end;
 
 //==============================================================================
@@ -1166,12 +1166,12 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special40(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  line: Pline_t;
+  LArgs: PByteArray;
+  LLine: Pline_t;
 begin
-  args := PByteArray(AContext.Args);
-  line := Pline_t(AContext.Line);
-  result := TUdmfCeilingRoutines.EVH_DoCeiling(line, args, CLEV_LOWERBYVALUE);
+  LArgs := PByteArray(AContext.Args);
+  LLine := Pline_t(AContext.Line);
+  result := TUdmfCeilingRoutines.EVH_DoCeiling(LLine, LArgs, CLEV_LOWERBYVALUE);
 end;
 
 //==============================================================================
@@ -1181,12 +1181,12 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special41(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  line: Pline_t;
+  LArgs: PByteArray;
+  LLine: Pline_t;
 begin
-  args := PByteArray(AContext.Args);
-  line := Pline_t(AContext.Line);
-  result := TUdmfCeilingRoutines.EVH_DoCeiling(line, args, CLEV_RAISEBYVALUE);
+  LArgs := PByteArray(AContext.Args);
+  LLine := Pline_t(AContext.Line);
+  result := TUdmfCeilingRoutines.EVH_DoCeiling(LLine, LArgs, CLEV_RAISEBYVALUE);
 end;
 
 //==============================================================================
@@ -1196,12 +1196,12 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special42(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  line: Pline_t;
+  LArgs: PByteArray;
+  LLine: Pline_t;
 begin
-  args := PByteArray(AContext.Args);
-  line := Pline_t(AContext.Line);
-  result := TUdmfCeilingRoutines.EVH_DoCeiling(line, args, CLEV_CRUSHANDRAISE);
+  LArgs := PByteArray(AContext.Args);
+  LLine := Pline_t(AContext.Line);
+  result := TUdmfCeilingRoutines.EVH_DoCeiling(LLine, LArgs, CLEV_CRUSHANDRAISE);
 end;
 
 //==============================================================================
@@ -1211,12 +1211,12 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special43(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  line: Pline_t;
+  LArgs: PByteArray;
+  LLine: Pline_t;
 begin
-  args := PByteArray(AContext.Args);
-  line := Pline_t(AContext.Line);
-  result := TUdmfCeilingRoutines.EVH_DoCeiling(line, args, CLEV_LOWERANDCRUSH);
+  LArgs := PByteArray(AContext.Args);
+  LLine := Pline_t(AContext.Line);
+  result := TUdmfCeilingRoutines.EVH_DoCeiling(LLine, LArgs, CLEV_LOWERANDCRUSH);
 end;
 
 //==============================================================================
@@ -1226,12 +1226,12 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special44(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  line: Pline_t;
+  LArgs: PByteArray;
+  LLine: Pline_t;
 begin
-  args := PByteArray(AContext.Args);
-  line := Pline_t(AContext.Line);
-  result := TUdmfCeilingRoutines.EVH_CeilingCrushStop(line, args);
+  LArgs := PByteArray(AContext.Args);
+  LLine := Pline_t(AContext.Line);
+  result := TUdmfCeilingRoutines.EVH_CeilingCrushStop(LLine, LArgs);
 end;
 
 //==============================================================================
@@ -1241,12 +1241,12 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special45(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  line: Pline_t;
+  LArgs: PByteArray;
+  LLine: Pline_t;
 begin
-  args := PByteArray(AContext.Args);
-  line := Pline_t(AContext.Line);
-  result := TUdmfCeilingRoutines.EVH_DoCeiling(line, args, CLEV_CRUSHRAISEANDSTAY);
+  LArgs := PByteArray(AContext.Args);
+  LLine := Pline_t(AContext.Line);
+  result := TUdmfCeilingRoutines.EVH_DoCeiling(LLine, LArgs, CLEV_CRUSHRAISEANDSTAY);
 end;
 
 //==============================================================================
@@ -1256,12 +1256,12 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special46(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  line: Pline_t;
+  LArgs: PByteArray;
+  LLine: Pline_t;
 begin
-  args := PByteArray(AContext.Args);
-  line := Pline_t(AContext.Line);
-  result := TUdmfFloorRoutines.EVH_FloorCrushStop(line, args);
+  LArgs := PByteArray(AContext.Args);
+  LLine := Pline_t(AContext.Line);
+  result := TUdmfFloorRoutines.EVH_FloorCrushStop(LLine, LArgs);
 end;
 
 //==============================================================================
@@ -1271,12 +1271,12 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special60(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  line: Pline_t;
+  LArgs: PByteArray;
+  LLine: Pline_t;
 begin
-  args := PByteArray(AContext.Args);
-  line := Pline_t(AContext.Line);
-  result := TUdmfPlatRoutines.EVH_DoPlat(line, args, PLAT_PERPETUALRAISE, 0);
+  LArgs := PByteArray(AContext.Args);
+  LLine := Pline_t(AContext.Line);
+  result := TUdmfPlatRoutines.EVH_DoPlat(LLine, LArgs, PLAT_PERPETUALRAISE, 0);
 end;
 
 //==============================================================================
@@ -1286,13 +1286,13 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special61(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  line: Pline_t;
+  LArgs: PByteArray;
+  LLine: Pline_t;
 begin
-  args := PByteArray(AContext.Args);
-  line := Pline_t(AContext.Line);
+  LArgs := PByteArray(AContext.Args);
+  LLine := Pline_t(AContext.Line);
   result := false;
-  TUdmfPlatRoutines.EVH_StopPlat(line, args);
+  TUdmfPlatRoutines.EVH_StopPlat(LLine, LArgs);
 end;
 
 //==============================================================================
@@ -1302,12 +1302,12 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special62(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  line: Pline_t;
+  LArgs: PByteArray;
+  LLine: Pline_t;
 begin
-  args := PByteArray(AContext.Args);
-  line := Pline_t(AContext.Line);
-  result := TUdmfPlatRoutines.EVH_DoPlat(line, args, PLAT_DOWNWAITUPSTAY, 0);
+  LArgs := PByteArray(AContext.Args);
+  LLine := Pline_t(AContext.Line);
+  result := TUdmfPlatRoutines.EVH_DoPlat(LLine, LArgs, PLAT_DOWNWAITUPSTAY, 0);
 end;
 
 //==============================================================================
@@ -1317,12 +1317,12 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special63(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  line: Pline_t;
+  LArgs: PByteArray;
+  LLine: Pline_t;
 begin
-  args := PByteArray(AContext.Args);
-  line := Pline_t(AContext.Line);
-  result := TUdmfPlatRoutines.EVH_DoPlat(line, args, PLAT_DOWNBYVALUEWAITUPSTAY, 0);
+  LArgs := PByteArray(AContext.Args);
+  LLine := Pline_t(AContext.Line);
+  result := TUdmfPlatRoutines.EVH_DoPlat(LLine, LArgs, PLAT_DOWNBYVALUEWAITUPSTAY, 0);
 end;
 
 //==============================================================================
@@ -1332,12 +1332,12 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special64(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  line: Pline_t;
+  LArgs: PByteArray;
+  LLine: Pline_t;
 begin
-  args := PByteArray(AContext.Args);
-  line := Pline_t(AContext.Line);
-  result := TUdmfPlatRoutines.EVH_DoPlat(line, args, PLAT_UPWAITDOWNSTAY, 0);
+  LArgs := PByteArray(AContext.Args);
+  LLine := Pline_t(AContext.Line);
+  result := TUdmfPlatRoutines.EVH_DoPlat(LLine, LArgs, PLAT_UPWAITDOWNSTAY, 0);
 end;
 
 //==============================================================================
@@ -1347,12 +1347,12 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special65(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  line: Pline_t;
+  LArgs: PByteArray;
+  LLine: Pline_t;
 begin
-  args := PByteArray(AContext.Args);
-  line := Pline_t(AContext.Line);
-  result := TUdmfPlatRoutines.EVH_DoPlat(line, args, PLAT_UPBYVALUEWAITDOWNSTAY, 0);
+  LArgs := PByteArray(AContext.Args);
+  LLine := Pline_t(AContext.Line);
+  result := TUdmfPlatRoutines.EVH_DoPlat(LLine, LArgs, PLAT_UPBYVALUEWAITDOWNSTAY, 0);
 end;
 
 //==============================================================================
@@ -1362,12 +1362,12 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special66(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  line: Pline_t;
+  LArgs: PByteArray;
+  LLine: Pline_t;
 begin
-  args := PByteArray(AContext.Args);
-  line := Pline_t(AContext.Line);
-  result := TUdmfFloorRoutines.EVH_DoFloor(line, args, FLEV_LOWERTIMES8INSTANT);
+  LArgs := PByteArray(AContext.Args);
+  LLine := Pline_t(AContext.Line);
+  result := TUdmfFloorRoutines.EVH_DoFloor(LLine, LArgs, FLEV_LOWERTIMES8INSTANT);
 end;
 
 //==============================================================================
@@ -1377,12 +1377,12 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special67(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  line: Pline_t;
+  LArgs: PByteArray;
+  LLine: Pline_t;
 begin
-  args := PByteArray(AContext.Args);
-  line := Pline_t(AContext.Line);
-  result := TUdmfFloorRoutines.EVH_DoFloor(line, args, FLEV_RAISETIMES8INSTANT);
+  LArgs := PByteArray(AContext.Args);
+  LLine := Pline_t(AContext.Line);
+  result := TUdmfFloorRoutines.EVH_DoFloor(LLine, LArgs, FLEV_RAISETIMES8INSTANT);
 end;
 
 //==============================================================================
@@ -1392,12 +1392,12 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special68(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  line: Pline_t;
+  LArgs: PByteArray;
+  LLine: Pline_t;
 begin
-  args := PByteArray(AContext.Args);
-  line := Pline_t(AContext.Line);
-  result := TUdmfFloorRoutines.EVH_DoFloor(line, args, FLEV_MOVETOVALUETIMES8);
+  LArgs := PByteArray(AContext.Args);
+  LLine := Pline_t(AContext.Line);
+  result := TUdmfFloorRoutines.EVH_DoFloor(LLine, LArgs, FLEV_MOVETOVALUETIMES8);
 end;
 
 //==============================================================================
@@ -1407,12 +1407,12 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special69(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  line: Pline_t;
+  LArgs: PByteArray;
+  LLine: Pline_t;
 begin
-  args := PByteArray(AContext.Args);
-  line := Pline_t(AContext.Line);
-  result := TUdmfCeilingRoutines.EVH_DoCeiling(line, args, CLEV_MOVETOVALUETIMES8);
+  LArgs := PByteArray(AContext.Args);
+  LLine := Pline_t(AContext.Line);
+  result := TUdmfCeilingRoutines.EVH_DoCeiling(LLine, LArgs, CLEV_MOVETOVALUETIMES8);
 end;
 
 //==============================================================================
@@ -1422,17 +1422,17 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special70(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  side: integer;
-  mo: Pmobj_t;
+  LArgs: PByteArray;
+  LSide: integer;
+  LMo: Pmobj_t;
 begin
-  args := PByteArray(AContext.Args);
-  side := AContext.Side;
-  mo := Pmobj_t(AContext.Actor);
+  LArgs := PByteArray(AContext.Args);
+  LSide := AContext.Side;
+  LMo := Pmobj_t(AContext.Actor);
   result := false;
-  if side = 0 then
+  if LSide = 0 then
   begin // Only teleport when crossing the front side of a line
-    result := TUdmfTeleportRoutines.EVH_Teleport(args[0], mo, true);
+    result := TUdmfTeleportRoutines.EVH_Teleport(LArgs[0], LMo, true);
   end;
 end;
 
@@ -1443,17 +1443,17 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special71(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  side: integer;
-  mo: Pmobj_t;
+  LArgs: PByteArray;
+  LSide: integer;
+  LMo: Pmobj_t;
 begin
-  args := PByteArray(AContext.Args);
-  side := AContext.Side;
-  mo := Pmobj_t(AContext.Actor);
+  LArgs := PByteArray(AContext.Args);
+  LSide := AContext.Side;
+  LMo := Pmobj_t(AContext.Actor);
   result := false;
-  if side = 0 then
+  if LSide = 0 then
   begin // Only teleport when crossing the front side of a line
-    result := TUdmfTeleportRoutines.EVH_Teleport(args[0], mo, false);
+    result := TUdmfTeleportRoutines.EVH_Teleport(LArgs[0], LMo, false);
   end;
 end;
 
@@ -1464,17 +1464,17 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special72(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  side: integer;
-  mo: Pmobj_t;
+  LArgs: PByteArray;
+  LSide: integer;
+  LMo: Pmobj_t;
 begin
-  args := PByteArray(AContext.Args);
-  side := AContext.Side;
-  mo := Pmobj_t(AContext.Actor);
+  LArgs := PByteArray(AContext.Args);
+  LSide := AContext.Side;
+  LMo := Pmobj_t(AContext.Actor);
   result := false;
-  if side = 0 then // Only thrust on side 0
+  if LSide = 0 then // Only thrust on side 0
   begin
-    TCommonMovementActions.P_ThrustMobj(mo, args[0] * (ANG90 div 64), args[1] * FRACUNIT);
+    TCommonMovementActions.P_ThrustMobj(LMo, LArgs[0] * (ANG90 div 64), LArgs[1] * FRACUNIT);
     result := true;
   end;
 end;
@@ -1486,16 +1486,16 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special73(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  mo: Pmobj_t;
+  LArgs: PByteArray;
+  LMo: Pmobj_t;
 begin
-  args := PByteArray(AContext.Args);
-  mo := Pmobj_t(AContext.Actor);
+  LArgs := PByteArray(AContext.Args);
+  LMo := Pmobj_t(AContext.Actor);
   result := false;
-  if args[0] <> 0 then
-    TInteractionRoutines.P_DamageMobj(mo, nil, nil, args[0])
+  if LArgs[0] <> 0 then
+    TInteractionRoutines.P_DamageMobj(LMo, nil, nil, LArgs[0])
   else  // If arg1 is zero, then guarantee a kill
-    TInteractionRoutines.P_DamageMobj(mo, nil, nil, 10000);
+    TInteractionRoutines.P_DamageMobj(LMo, nil, nil, 10000);
   result := true;
 end;
 
@@ -1507,20 +1507,20 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special74(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  side: integer;
-  mo: Pmobj_t;
+  LArgs: PByteArray;
+  LSide: integer;
+  LMo: Pmobj_t;
 begin
-  args := PByteArray(AContext.Args);
-  side := AContext.Side;
-  mo := Pmobj_t(AContext.Actor);
+  LArgs := PByteArray(AContext.Args);
+  LSide := AContext.Side;
+  LMo := Pmobj_t(AContext.Actor);
   result := false;
-  if side = 0 then
+  if LSide = 0 then
   begin // Only teleport when crossing the front side of a line
-    if not ((mo <> nil) and (mo.player <> nil) and (Pplayer_t(mo.player).playerstate = PST_DEAD)) then // Players must be alive to teleport
+    if not ((Assigned(LMo)) and (Assigned(LMo.player)) and (Pplayer_t(LMo.player).playerstate = PST_DEAD)) then // Players must be alive to teleport
     begin
       result := true;
-      TGameRoutines.G_RiftExitLevel(args[0], args[1], args[2] * ANGLEMAX_DIV_256);
+      TGameRoutines.G_RiftExitLevel(LArgs[0], LArgs[1], LArgs[2] * ANGLEMAX_DIV_256);
     end;
   end;
 end;
@@ -1533,21 +1533,21 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special75(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  side: integer;
-  mo: Pmobj_t;
+  LArgs: PByteArray;
+  LSide: integer;
+  LMo: Pmobj_t;
 begin
-  args := PByteArray(AContext.Args);
-  side := AContext.Side;
-  mo := Pmobj_t(AContext.Actor);
+  LArgs := PByteArray(AContext.Args);
+  LSide := AContext.Side;
+  LMo := Pmobj_t(AContext.Actor);
   result := false;
-  if side = 0 then
+  if LSide = 0 then
   begin // Only teleport when crossing the front side of a line
-    if not ((mo <> nil) and (mo.player <> nil) and (Pplayer_t(mo.player).playerstate = PST_DEAD)) then // Players must be alive to teleport
+    if not ((Assigned(LMo)) and (Assigned(LMo.player)) and (Pplayer_t(LMo.player).playerstate = PST_DEAD)) then // Players must be alive to teleport
     begin
       result := true;
       TGameRoutines.G_ExitLevel
-{$IFDEF STRIFE}(args[0])
+{$IFDEF STRIFE}(LArgs[0])
 {$ENDIF};
     end;
   end;
@@ -1560,16 +1560,16 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special80(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  line: Pline_t;
-  side: integer;
-  mo: Pmobj_t;
+  LArgs: PByteArray;
+  LLine: Pline_t;
+  LSide: integer;
+  LMo: Pmobj_t;
 begin
-  args := PByteArray(AContext.Args);
-  line := Pline_t(AContext.Line);
-  side := AContext.Side;
-  mo := Pmobj_t(AContext.Actor);
-  result := TAcsScriptRoutines.P_StartACS(args[0], args[1], @args[2], mo, line, side);
+  LArgs := PByteArray(AContext.Args);
+  LLine := Pline_t(AContext.Line);
+  LSide := AContext.Side;
+  LMo := Pmobj_t(AContext.Actor);
+  result := TAcsScriptRoutines.P_StartACS(LArgs[0], LArgs[1], @LArgs[2], LMo, LLine, LSide);
 end;
 
 //==============================================================================
@@ -1579,10 +1579,10 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special81(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
+  LArgs: PByteArray;
 begin
-  args := PByteArray(AContext.Args);
-  result := TAcsScriptRoutines.P_SuspendACS(args[0], args[1]);
+  LArgs := PByteArray(AContext.Args);
+  result := TAcsScriptRoutines.P_SuspendACS(LArgs[0], LArgs[1]);
 end;
 
 //==============================================================================
@@ -1592,10 +1592,10 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special82(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
+  LArgs: PByteArray;
 begin
-  args := PByteArray(AContext.Args);
-  result := TAcsScriptRoutines.P_TerminateACS(args[0], args[1]);
+  LArgs := PByteArray(AContext.Args);
+  result := TAcsScriptRoutines.P_TerminateACS(LArgs[0], LArgs[1]);
 end;
 
 //==============================================================================
@@ -1605,16 +1605,16 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special83(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  line: Pline_t;
-  side: integer;
-  mo: Pmobj_t;
+  LArgs: PByteArray;
+  LLine: Pline_t;
+  LSide: integer;
+  LMo: Pmobj_t;
 begin
-  args := PByteArray(AContext.Args);
-  line := Pline_t(AContext.Line);
-  side := AContext.Side;
-  mo := Pmobj_t(AContext.Actor);
-  result := TAcsScriptRoutines.P_StartLockedACS(line, args, mo, side);
+  LArgs := PByteArray(AContext.Args);
+  LLine := Pline_t(AContext.Line);
+  LSide := AContext.Side;
+  LMo := Pmobj_t(AContext.Actor);
+  result := TAcsScriptRoutines.P_StartLockedACS(LLine, LArgs, LMo, LSide);
 end;
 
 //==============================================================================
@@ -1624,12 +1624,12 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special90(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  line: Pline_t;
+  LArgs: PByteArray;
+  LLine: Pline_t;
 begin
-  args := PByteArray(AContext.Args);
-  line := Pline_t(AContext.Line);
-  result := TPolyobjRoutines.EVH_RotatePoly(line, args, 1, true);
+  LArgs := PByteArray(AContext.Args);
+  LLine := Pline_t(AContext.Line);
+  result := TPolyobjRoutines.EVH_RotatePoly(LLine, LArgs, 1, true);
 end;
 
 //==============================================================================
@@ -1639,12 +1639,12 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special91(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  line: Pline_t;
+  LArgs: PByteArray;
+  LLine: Pline_t;
 begin
-  args := PByteArray(AContext.Args);
-  line := Pline_t(AContext.Line);
-  result := TPolyobjRoutines.EVH_RotatePoly(line, args, -1, true);
+  LArgs := PByteArray(AContext.Args);
+  LLine := Pline_t(AContext.Line);
+  result := TPolyobjRoutines.EVH_RotatePoly(LLine, LArgs, -1, true);
 end;
 
 //==============================================================================
@@ -1654,12 +1654,12 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special92(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  line: Pline_t;
+  LArgs: PByteArray;
+  LLine: Pline_t;
 begin
-  args := PByteArray(AContext.Args);
-  line := Pline_t(AContext.Line);
-  result := TPolyobjRoutines.EVH_MovePoly(line, args, false, true);
+  LArgs := PByteArray(AContext.Args);
+  LLine := Pline_t(AContext.Line);
+  result := TPolyobjRoutines.EVH_MovePoly(LLine, LArgs, false, true);
 end;
 
 //==============================================================================
@@ -1669,12 +1669,12 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special93(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  line: Pline_t;
+  LArgs: PByteArray;
+  LLine: Pline_t;
 begin
-  args := PByteArray(AContext.Args);
-  line := Pline_t(AContext.Line);
-  result := TPolyobjRoutines.EVH_MovePoly(line, args, true, true);
+  LArgs := PByteArray(AContext.Args);
+  LLine := Pline_t(AContext.Line);
+  result := TPolyobjRoutines.EVH_MovePoly(LLine, LArgs, true, true);
 end;
 
 //==============================================================================
@@ -1684,12 +1684,12 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special94(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  line: Pline_t;
+  LArgs: PByteArray;
+  LLine: Pline_t;
 begin
-  args := PByteArray(AContext.Args);
-  line := Pline_t(AContext.Line);
-  result := TUdmfFloorRoutines.EVH_BuildPillar(line, args, true);
+  LArgs := PByteArray(AContext.Args);
+  LLine := Pline_t(AContext.Line);
+  result := TUdmfFloorRoutines.EVH_BuildPillar(LLine, LArgs, true);
 end;
 
 //==============================================================================
@@ -1699,12 +1699,12 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special95(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  line: Pline_t;
+  LArgs: PByteArray;
+  LLine: Pline_t;
 begin
-  args := PByteArray(AContext.Args);
-  line := Pline_t(AContext.Line);
-  result := TUdmfFloorRoutines.EVH_DoFloorAndCeiling(line, args, false);
+  LArgs := PByteArray(AContext.Args);
+  LLine := Pline_t(AContext.Line);
+  result := TUdmfFloorRoutines.EVH_DoFloorAndCeiling(LLine, LArgs, false);
 end;
 
 //==============================================================================
@@ -1714,12 +1714,12 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special96(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  line: Pline_t;
+  LArgs: PByteArray;
+  LLine: Pline_t;
 begin
-  args := PByteArray(AContext.Args);
-  line := Pline_t(AContext.Line);
-  result := TUdmfFloorRoutines.EVH_DoFloorAndCeiling(line, args, true);
+  LArgs := PByteArray(AContext.Args);
+  LLine := Pline_t(AContext.Line);
+  result := TUdmfFloorRoutines.EVH_DoFloorAndCeiling(LLine, LArgs, true);
 end;
 
 //==============================================================================
@@ -1729,11 +1729,11 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special109(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
+  LArgs: PByteArray;
 begin
-  args := PByteArray(AContext.Args);
+  LArgs := PByteArray(AContext.Args);
   result := true;
-  TUdmfSpecRoutines.P_ForceLightning(args[0]);
+  TUdmfSpecRoutines.P_ForceLightning(LArgs[0]);
 end;
 
 //==============================================================================
@@ -1743,12 +1743,12 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special110(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  line: Pline_t;
+  LArgs: PByteArray;
+  LLine: Pline_t;
 begin
-  args := PByteArray(AContext.Args);
-  line := Pline_t(AContext.Line);
-  result := TUdmfLightRoutines.EVH_SpawnLight(line, args, LITE_RAISEBYVALUE);
+  LArgs := PByteArray(AContext.Args);
+  LLine := Pline_t(AContext.Line);
+  result := TUdmfLightRoutines.EVH_SpawnLight(LLine, LArgs, LITE_RAISEBYVALUE);
 end;
 
 //==============================================================================
@@ -1758,12 +1758,12 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special111(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  line: Pline_t;
+  LArgs: PByteArray;
+  LLine: Pline_t;
 begin
-  args := PByteArray(AContext.Args);
-  line := Pline_t(AContext.Line);
-  result := TUdmfLightRoutines.EVH_SpawnLight(line, args, LITE_LOWERBYVALUE);
+  LArgs := PByteArray(AContext.Args);
+  LLine := Pline_t(AContext.Line);
+  result := TUdmfLightRoutines.EVH_SpawnLight(LLine, LArgs, LITE_LOWERBYVALUE);
 end;
 
 //==============================================================================
@@ -1773,12 +1773,12 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special112(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  line: Pline_t;
+  LArgs: PByteArray;
+  LLine: Pline_t;
 begin
-  args := PByteArray(AContext.Args);
-  line := Pline_t(AContext.Line);
-  result := TUdmfLightRoutines.EVH_SpawnLight(line, args, LITE_CHANGETOVALUE);
+  LArgs := PByteArray(AContext.Args);
+  LLine := Pline_t(AContext.Line);
+  result := TUdmfLightRoutines.EVH_SpawnLight(LLine, LArgs, LITE_CHANGETOVALUE);
 end;
 
 //==============================================================================
@@ -1788,12 +1788,12 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special113(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  line: Pline_t;
+  LArgs: PByteArray;
+  LLine: Pline_t;
 begin
-  args := PByteArray(AContext.Args);
-  line := Pline_t(AContext.Line);
-  result := TUdmfLightRoutines.EVH_SpawnLight(line, args, LITE_FADE);
+  LArgs := PByteArray(AContext.Args);
+  LLine := Pline_t(AContext.Line);
+  result := TUdmfLightRoutines.EVH_SpawnLight(LLine, LArgs, LITE_FADE);
 end;
 
 //==============================================================================
@@ -1803,12 +1803,12 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special114(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  line: Pline_t;
+  LArgs: PByteArray;
+  LLine: Pline_t;
 begin
-  args := PByteArray(AContext.Args);
-  line := Pline_t(AContext.Line);
-  result := TUdmfLightRoutines.EVH_SpawnLight(line, args, LITE_GLOW);
+  LArgs := PByteArray(AContext.Args);
+  LLine := Pline_t(AContext.Line);
+  result := TUdmfLightRoutines.EVH_SpawnLight(LLine, LArgs, LITE_GLOW);
 end;
 
 //==============================================================================
@@ -1818,12 +1818,12 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special115(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  line: Pline_t;
+  LArgs: PByteArray;
+  LLine: Pline_t;
 begin
-  args := PByteArray(AContext.Args);
-  line := Pline_t(AContext.Line);
-  result := TUdmfLightRoutines.EVH_SpawnLight(line, args, LITE_FLICKER);
+  LArgs := PByteArray(AContext.Args);
+  LLine := Pline_t(AContext.Line);
+  result := TUdmfLightRoutines.EVH_SpawnLight(LLine, LArgs, LITE_FLICKER);
 end;
 
 //==============================================================================
@@ -1833,12 +1833,12 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special116(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  line: Pline_t;
+  LArgs: PByteArray;
+  LLine: Pline_t;
 begin
-  args := PByteArray(AContext.Args);
-  line := Pline_t(AContext.Line);
-  result := TUdmfLightRoutines.EVH_SpawnLight(line, args, LITE_STROBE);
+  LArgs := PByteArray(AContext.Args);
+  LLine := Pline_t(AContext.Line);
+  result := TUdmfLightRoutines.EVH_SpawnLight(LLine, LArgs, LITE_STROBE);
 end;
 
 //==============================================================================
@@ -1848,12 +1848,12 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special120(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
-  mo: Pmobj_t;
+  LArgs: PByteArray;
+  LMo: Pmobj_t;
 begin
-  args := PByteArray(AContext.Args);
-  mo := Pmobj_t(AContext.Actor);
-  result := TUdmfSpecLocalRoutines.U_LocalQuake(args, mo);
+  LArgs := PByteArray(AContext.Args);
+  LMo := Pmobj_t(AContext.Actor);
+  result := TUdmfSpecLocalRoutines.U_LocalQuake(LArgs, LMo);
 end;
 
 //==============================================================================
@@ -1863,10 +1863,10 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special130(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
+  LArgs: PByteArray;
 begin
-  args := PByteArray(AContext.Args);
-  result := TUdmfThingRoutines.EVH_ThingActivate(args[0]);
+  LArgs := PByteArray(AContext.Args);
+  result := TUdmfThingRoutines.EVH_ThingActivate(LArgs[0]);
 end;
 
 //==============================================================================
@@ -1876,10 +1876,10 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special131(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
+  LArgs: PByteArray;
 begin
-  args := PByteArray(AContext.Args);
-  result := TUdmfThingRoutines.EVH_ThingDeactivate(args[0]);
+  LArgs := PByteArray(AContext.Args);
+  result := TUdmfThingRoutines.EVH_ThingDeactivate(LArgs[0]);
 end;
 
 //==============================================================================
@@ -1889,10 +1889,10 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special132(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
+  LArgs: PByteArray;
 begin
-  args := PByteArray(AContext.Args);
-  result := TUdmfThingRoutines.EVH_ThingRemove(args[0]);
+  LArgs := PByteArray(AContext.Args);
+  result := TUdmfThingRoutines.EVH_ThingRemove(LArgs[0]);
 end;
 
 //==============================================================================
@@ -1902,10 +1902,10 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special133(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
+  LArgs: PByteArray;
 begin
-  args := PByteArray(AContext.Args);
-  result := TUdmfThingRoutines.EVH_ThingDestroy(args[0]);
+  LArgs := PByteArray(AContext.Args);
+  result := TUdmfThingRoutines.EVH_ThingDestroy(LArgs[0]);
 end;
 
 //==============================================================================
@@ -1915,10 +1915,10 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special134(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
+  LArgs: PByteArray;
 begin
-  args := PByteArray(AContext.Args);
-  result := TUdmfThingRoutines.EVH_ThingProjectile(args, false);
+  LArgs := PByteArray(AContext.Args);
+  result := TUdmfThingRoutines.EVH_ThingProjectile(LArgs, false);
 end;
 
 //==============================================================================
@@ -1928,10 +1928,10 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special135(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
+  LArgs: PByteArray;
 begin
-  args := PByteArray(AContext.Args);
-  result := TUdmfThingRoutines.EVH_ThingSpawn(args, true);
+  LArgs := PByteArray(AContext.Args);
+  result := TUdmfThingRoutines.EVH_ThingSpawn(LArgs, true);
 end;
 
 //==============================================================================
@@ -1941,10 +1941,10 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special136(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
+  LArgs: PByteArray;
 begin
-  args := PByteArray(AContext.Args);
-  result := TUdmfThingRoutines.EVH_ThingProjectile(args, true);
+  LArgs := PByteArray(AContext.Args);
+  result := TUdmfThingRoutines.EVH_ThingProjectile(LArgs, true);
 end;
 
 //==============================================================================
@@ -1954,10 +1954,10 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special137(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
+  LArgs: PByteArray;
 begin
-  args := PByteArray(AContext.Args);
-  result := TUdmfThingRoutines.EVH_ThingSpawn(args, false);
+  LArgs := PByteArray(AContext.Args);
+  result := TUdmfThingRoutines.EVH_ThingSpawn(LArgs, false);
 end;
 
 //==============================================================================
@@ -1967,10 +1967,10 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special138(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
+  LArgs: PByteArray;
 begin
-  args := PByteArray(AContext.Args);
-  result := TUdmfFloorRoutines.EVH_StartFloorWaggle(args[0], args[1], args[2], args[3], args[4]);
+  LArgs := PByteArray(AContext.Args);
+  result := TUdmfFloorRoutines.EVH_StartFloorWaggle(LArgs[0], LArgs[1], LArgs[2], LArgs[3], LArgs[4]);
 end;
 
 //==============================================================================
@@ -1980,10 +1980,10 @@ end;
 //==============================================================================
 class function TUdmfSpecLocalRoutines.Special140(const AContext: TSpecialContext): boolean;
 var
-  args: PByteArray;
+  LArgs: PByteArray;
 begin
-  args := PByteArray(AContext.Args);
-  result := TUdmfSpecLocalRoutines.EVH_SectorSoundChange(args);
+  LArgs := PByteArray(AContext.Args);
+  result := TUdmfSpecLocalRoutines.EVH_SectorSoundChange(LArgs);
 end;
 
 //==============================================================================
@@ -2091,19 +2091,19 @@ end;
 // P_ExecuteLineSpecial
 //
 //==============================================================================
-class function TUdmfSpecRoutines.P_ExecuteLineSpecial(special: integer; args: PByteArray; line: Pline_t;
-  side: integer; mo: Pmobj_t): boolean;
+class function TUdmfSpecRoutines.P_ExecuteLineSpecial(ASpecial: integer; AArgs: PByteArray; ALine: Pline_t;
+  ASide: integer; AMo: Pmobj_t): boolean;
 var
-  context: TSpecialContext;
+  LContext: TSpecialContext;
 begin
   if not Assigned(TUdmfSpecLocalRoutines.lineSpecials) then
     I_Error('P_ExecuteLineSpecial(): the specials were not configured (P_ConfigureLineSpecials)');
-  context.Special := special;
-  context.Args := System.PByte(args);
-  context.Line := line;
-  context.Side := side;
-  context.Actor := mo;
-  result := TUdmfSpecLocalRoutines.lineSpecials.Execute(context);
+  LContext.Special := ASpecial;
+  LContext.Args := System.PByte(AArgs);
+  LContext.Line := ALine;
+  LContext.Side := ASide;
+  LContext.Actor := AMo;
+  result := TUdmfSpecLocalRoutines.lineSpecials.Execute(LContext);
 end;
 
 //==============================================================================
@@ -2122,34 +2122,34 @@ end;
 // P_ActivateLine
 //
 //==============================================================================
-class function TUdmfSpecRoutines.P_ActivateLine(line: Pline_t; mo: Pmobj_t; side: integer; activationType: integer): boolean;
+class function TUdmfSpecRoutines.P_ActivateLine(ALine: Pline_t; AMo: Pmobj_t; ASide: integer; AActivationType: integer): boolean;
 var
-  dorepeat: boolean;
-  buttonSuccess: boolean;
-  args: array[0..4] of Byte;
+  LDorepeat: boolean;
+  LButtonSuccess: boolean;
+  LArgs: array[0..4] of Byte;
 begin
-  if not TDelphiRoutines.IsIntegerInRange(line.special and 1023, UDMF_SPECIAL_START, UDMF_SPECIAL_FINISH) then
+  if not TDelphiRoutines.IsIntegerInRange(ALine.special and 1023, UDMF_SPECIAL_START, UDMF_SPECIAL_FINISH) then
   begin
     result := false;
     exit;
   end;
 
-  if line.activators and activationType = 0 then
+  if ALine.activators and AActivationType = 0 then
   begin
     result := false;
     exit;
   end;
 
-  if (mo.player = nil) and (mo.flags and MF_MISSILE = 0) then
+  if (not Assigned(AMo.player)) and (AMo.flags and MF_MISSILE = 0) then
   begin
 
-    if line.activators and (ULAC_MCROSS or ULAC_MPUSH) = 0 then
+    if ALine.activators and (ULAC_MCROSS or ULAC_MPUSH) = 0 then
     begin // currently, monsters can only activate the MCROSS & MPUSH activation types
        result := false;
        exit;
     end;
 
-    if line.flags and ML_SECRET <> 0 then
+    if ALine.flags and ML_SECRET <> 0 then
     begin
       result := false;  // never open secret doors
       exit;
@@ -2157,18 +2157,18 @@ begin
 
   end;
 
-  dorepeat := line.activators and ULAC_REPEAT <> 0;
-  P_LineToArgs(line, @args);
-  buttonSuccess := P_ExecuteLineSpecial(line.special, @args, line, side, mo);
-  P_ArgsToLine(line, @args);
+  LDorepeat := ALine.activators and ULAC_REPEAT <> 0;
+  P_LineToArgs(ALine, @LArgs);
+  LButtonSuccess := P_ExecuteLineSpecial(ALine.special, @LArgs, ALine, ASide, AMo);
+  P_ArgsToLine(ALine, @LArgs);
 
-  if not dorepeat and buttonSuccess then
+  if not LDorepeat and LButtonSuccess then
   begin // clear the special on non-retriggerable lines - keep generalized specials
-    line.special := line.special and not 1023;
+    ALine.special := ALine.special and not 1023;
   end;
 
-  if ((line.activators and ULAC_USE <> 0) or (line.activators and ULAC_IMPACT <> 0)) and buttonSuccess then
-    TSwitchRoutines.P_ChangeSwitchTexture(line, dorepeat);
+  if ((ALine.activators and ULAC_USE <> 0) or (ALine.activators and ULAC_IMPACT <> 0)) and LButtonSuccess then
+    TSwitchRoutines.P_ChangeSwitchTexture(ALine, LDorepeat);
 
   result := true;
 end;
@@ -2178,14 +2178,14 @@ end;
 // P_LineToArgs
 //
 //==============================================================================
-class procedure TUdmfSpecRoutines.P_LineToArgs(line: Pline_t; const args: PByteArray);
+class procedure TUdmfSpecRoutines.P_LineToArgs(ALine: Pline_t; const AArgs: PByteArray);
 begin
-  args[0] := line.arg1;
-  args[1] := line.arg2;
-  args[2] := line.arg3;
-  args[3] := line.arg4;
-  args[4] := line.arg5;
-  line.special := line.special - UDMF_SPECIAL_START;
+  AArgs[0] := ALine.arg1;
+  AArgs[1] := ALine.arg2;
+  AArgs[2] := ALine.arg3;
+  AArgs[3] := ALine.arg4;
+  AArgs[4] := ALine.arg5;
+  ALine.special := ALine.special - UDMF_SPECIAL_START;
 end;
 
 //==============================================================================
@@ -2193,14 +2193,14 @@ end;
 // P_ArgsToLine
 //
 //==============================================================================
-class procedure TUdmfSpecRoutines.P_ArgsToLine(line: Pline_t; const args: PByteArray);
+class procedure TUdmfSpecRoutines.P_ArgsToLine(ALine: Pline_t; const AArgs: PByteArray);
 begin
-  line.arg1 := args[0];
-  line.arg2 := args[1];
-  line.arg3 := args[2];
-  line.arg4 := args[3];
-  line.arg5 := args[4];
-  line.special := line.special + UDMF_SPECIAL_START;
+  ALine.arg1 := AArgs[0];
+  ALine.arg2 := AArgs[1];
+  ALine.arg3 := AArgs[2];
+  ALine.arg4 := AArgs[3];
+  ALine.arg5 := AArgs[4];
+  ALine.special := ALine.special + UDMF_SPECIAL_START;
 end;
 
 //==============================================================================
@@ -2209,21 +2209,21 @@ end;
 // Note: args are Integers
 //
 //==============================================================================
-class function TUdmfSpecRoutines.P_ExecuteActorSpecial(special: integer; args: PIntegerArray; mo: Pmobj_t): boolean;
+class function TUdmfSpecRoutines.P_ExecuteActorSpecial(ASpecial: integer; AArgs: PIntegerArray; AMo: Pmobj_t): boolean;
 var
-  bargs: packed array[0..4] of Byte;
+  LBargs: packed array[0..4] of Byte;
 begin
-  bargs[0] := args[0];
-  bargs[1] := args[1];
-  bargs[2] := args[2];
-  bargs[3] := args[3];
-  bargs[4] := args[4];
-  result := P_ExecuteLineSpecial(special - UDMF_SPECIAL_START, @bargs, nil, 0, mo);
-  args[0] := bargs[0];
-  args[1] := bargs[1];
-  args[2] := bargs[2];
-  args[3] := bargs[3];
-  args[4] := bargs[4];
+  LBargs[0] := AArgs[0];
+  LBargs[1] := AArgs[1];
+  LBargs[2] := AArgs[2];
+  LBargs[3] := AArgs[3];
+  LBargs[4] := AArgs[4];
+  result := P_ExecuteLineSpecial(ASpecial - UDMF_SPECIAL_START, @LBargs, nil, 0, AMo);
+  AArgs[0] := LBargs[0];
+  AArgs[1] := LBargs[1];
+  AArgs[2] := LBargs[2];
+  AArgs[3] := LBargs[3];
+  AArgs[4] := LBargs[4];
 end;
 
 end.

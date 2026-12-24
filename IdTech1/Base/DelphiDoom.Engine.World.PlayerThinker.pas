@@ -7,8 +7,9 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
 unit DelphiDoom.Engine.World.PlayerThinker;
+
+{$I Doom32.inc}
 
 interface
 
@@ -77,7 +78,7 @@ var
 begin
   // fixme: do this in the cheat code
   if TUserGameRules.GuardsNilMobj then
-    if APlayer.mo = nil then
+    if not Assigned(APlayer.mo) then
       exit;
 
   if APlayer.cheats and CF_NOCLIP <> 0 then
@@ -110,7 +111,7 @@ begin
   end;
 
   TMapBaseRoutines.P_AimLineAttack(APlayer.mo, APlayer.mo.angle, 16 * 64 * FRACUNIT);
-  if (APlayer.plinetarget = nil) and (TMapAim.LineTarget <> nil) then
+  if (not Assigned(APlayer.plinetarget)) and (Assigned(TMapAim.LineTarget)) then
     APlayer.pcrosstic := TTickState.LevelTime;
   APlayer.plinetarget := TMapAim.LineTarget;
 

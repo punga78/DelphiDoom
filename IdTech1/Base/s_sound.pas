@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit s_sound;
+
+{$I Doom32.inc}
 
 interface
 
@@ -264,7 +264,7 @@ type
     ///   memory (the count limited between MIN and MAX), frees all channels and marks the sounds as not cached.
     ///   Registers the console commands usemp3, useexternalwav and miditempo.
     /// </summary>
-    class procedure S_Init(sfxVolume: integer; musicVolume: integer); static;
+    class procedure S_Init(ASfxVolume: integer; AMusicVolume: integer); static;
 
     //==============================================================================
     //
@@ -283,7 +283,7 @@ type
     ///   Strife version: same initialization as the Doom one (channels, attenuation, volumes, console commands) but
     ///   it also takes the voice volume and sets it.
     /// </summary>
-    class procedure S_Init(sfxVolume: integer; musicVolume: integer; voiceVolume: integer); static;
+    class procedure S_Init(ASfxVolume: integer; AMusicVolume: integer; AVoiceVolume: integer); static;
 
 {$ENDIF}
 {$IF (NOT ((DEFINED(DOOM))) AND NOT ((NOT ((DEFINED(DOOM)))) AND (DEFINED(STRIFE))))}
@@ -292,7 +292,7 @@ type
     ///   attenuation parameters, the channel table and the console commands, like the Doom one but without DEHEXTRA
     ///   or voices.
     /// </summary>
-    class procedure S_Init(sfxVolume: integer; musicVolume: integer); static;
+    class procedure S_Init(ASfxVolume: integer; AMusicVolume: integer); static;
 
 {$ENDIF}
     //==============================================================================
@@ -332,7 +332,7 @@ type
     ///   Plays sound number sfx_id for origin at the current sound effects volume; origin is a mobj or nil for a
     ///   sound heard at full volume everywhere. Calls S_StartSoundAtVolume.
     /// </summary>
-    class procedure S_StartSound(origin: pointer; sfx_id: integer); overload; static;
+    class procedure S_StartSound(AOrigin: pointer; ASfxId: integer); overload; static;
 
     //==============================================================================
     //
@@ -343,7 +343,7 @@ type
     ///   Same as the numeric version but the sound is given by its name in the sounds table (looked up with
     ///   S_GetSoundNumForName), played at the current sfx volume.
     /// </summary>
-    class procedure S_StartSound(origin: pointer; const sndname: string); overload; static;
+    class procedure S_StartSound(AOrigin: pointer; const ASndname: string); overload; static;
 
     //==============================================================================
     // S_StartSoundAtVolume
@@ -357,7 +357,7 @@ type
     ///   far), randomizes the pitch in the games that do so, stops the previous sound of the same origin, gets a
     ///   channel and the sample lump, and starts it.
     /// </summary>
-    class procedure S_StartSoundAtVolume(origin_p: pointer; sfx_id: integer; volume: integer); static;
+    class procedure S_StartSoundAtVolume(AOriginP: pointer; ASfxId: integer; AVolume: integer); static;
 
 {$IF (DEFINED(STRIFE))}
     //==============================================================================
@@ -370,7 +370,7 @@ type
     ///   Strife only: plays the voice (speech) sound called sndname with no origin at the voice volume, unless voices
     ///   are disabled or the lump is not in the WAD; it sets the sound priority to 2.
     /// </summary>
-    class procedure S_StartVoice(const sndname: string); static;
+    class procedure S_StartVoice(const ASndname: string); static;
 
     //==============================================================================
     //
@@ -381,7 +381,7 @@ type
     ///   Strife only: like S_StartSoundAtVolume but for voices, limited by the voice volume. Does nothing when voices
     ///   are disabled or in deathmatch, and always stops the previous sound of the same origin.
     /// </summary>
-    class procedure S_StartVoiceAtVolume(origin_p: pointer; sfx_id: integer; volume: integer); static;
+    class procedure S_StartVoiceAtVolume(AOriginP: pointer; ASfxId: integer; AVolume: integer); static;
 
 {$ENDIF}
     //==============================================================================
@@ -393,7 +393,7 @@ type
     ///   Detaches the sound of mobj origin from it before the mobj is removed: the channel then uses a copy of the
     ///   position of the mobj (sobjs array), so the sound can finish playing at that place.
     /// </summary>
-    class procedure S_UnlinkSound(origin: Pmobj_t); static;
+    class procedure S_UnlinkSound(AOrigin: Pmobj_t); static;
 
     //==============================================================================
     // S_StopSound
@@ -404,7 +404,7 @@ type
     /// <summary>
     ///   Stops the first channel that is playing a sound for origin and frees it. Does nothing if there is none.
     /// </summary>
-    class procedure S_StopSound(origin: pointer); static;
+    class procedure S_StopSound(AOrigin: pointer); static;
 
 {$IF (DEFINED(HEXEN))}
     //==============================================================================
@@ -428,7 +428,7 @@ type
     /// <summary>
     ///   Starts song number music_id once, without looping, through S_ChangeMusic.
     /// </summary>
-    class procedure S_StartMusic(music_id: integer); static;
+    class procedure S_StartMusic(AMusicId: integer); static;
 
     //==============================================================================
     // S_ChangeMusic
@@ -441,7 +441,7 @@ type
     ///   Changes to song musicnum (looping if asked). Stops with I_Error on a bad number; if the song or one with the
     ///   same name is already playing nothing happens, otherwise the previous song is replaced.
     /// </summary>
-    class procedure S_ChangeMusic(musicnum: integer; looping: boolean); static;
+    class procedure S_ChangeMusic(AMusicnum: integer; ALooping: boolean); static;
 
     //==============================================================================
     // S_StopMusic
@@ -488,7 +488,7 @@ type
     ///   separation by distance and angle to the listener and updates the player, and frees the channels that
     ///   finished or became inaudible. Hexen also updates the active sound sequences.
     /// </summary>
-    class procedure S_UpdateSounds(listener_p: pointer); static;
+    class procedure S_UpdateSounds(AListenerP: pointer); static;
 
     //==============================================================================
     //
@@ -499,7 +499,7 @@ type
     ///   Sets the music volume (0 to 15) on the music player and in snd_MusicVolume; a value out of range is reported
     ///   as a developer error and replaced with 8.
     /// </summary>
-    class procedure S_SetMusicVolume(volume: integer); static;
+    class procedure S_SetMusicVolume(AVolume: integer); static;
 
     //==============================================================================
     //
@@ -510,7 +510,7 @@ type
     ///   Sets snd_SfxVolume, valid range 0 to 15 in Doom and 0 to 127 in the other games; an out of range value gives
     ///   a warning and the default (15 or 64).
     /// </summary>
-    class procedure S_SetSfxVolume(volume: integer); static;
+    class procedure S_SetSfxVolume(AVolume: integer); static;
 
 {$IF (DEFINED(STRIFE))}
     // S_SetVoiceVolume
@@ -519,7 +519,7 @@ type
     /// <summary>
     ///   Strife only: sets snd_VoiceVolume (0 to 127); an out of range value gives a warning and the default 64.
     /// </summary>
-    class procedure S_SetVoiceVolume(volume: integer); static;
+    class procedure S_SetVoiceVolume(AVolume: integer); static;
 
 {$ENDIF}
     // S_PrecacheSounds
@@ -543,7 +543,7 @@ type
     ///   each channel, the lump id, priority, name, origin mobj and distance from the view (or empty values for a
     ///   free channel). Used by the sound info screen.
     /// </summary>
-    class procedure S_GetChannelInfo(s: Psoundinfo_t); static;
+    class procedure S_GetChannelInfo(ASoundInfo: Psoundinfo_t); static;
 
 {$ENDIF}
 {$IF ((NOT ((DEFINED(HERETIC)))) AND (DEFINED(HEXEN)))}
@@ -556,7 +556,7 @@ type
     ///   Hexen only: fills the sound info record with the channel count, the music and sound volumes and the state of
     ///   each channel (lump, priority, name, origin and distance to the view), for the sound info display.
     /// </summary>
-    class procedure S_GetChannelInfo(s: Psoundinfo_t); static;
+    class procedure S_GetChannelInfo(ASoundInfo: Psoundinfo_t); static;
 
     //==============================================================================
     //
@@ -567,7 +567,7 @@ type
     ///   Hexen only: returns True if mobj has a channel that plays sound sound_id and is still audible, which scripts
     ///   and the sound sequences use to avoid restarting the same sound.
     /// </summary>
-    class function S_GetSoundPlayingInfo(mobj: Pmobj_t; sound_id: integer): boolean; static;
+    class function S_GetSoundPlayingInfo(AMobj: Pmobj_t; ASoundId: integer): boolean; static;
 
 {$ENDIF}
 {$IF ((DEFINED(HEXEN) OR DEFINED(STRIFE)))}
@@ -575,7 +575,7 @@ type
     ///   Hexen and Strife: returns the number of the default song of map, using the MAPINFO music in Strife and the
     ///   Hexen table.
     /// </summary>
-    class function S_DefaultMusicForMap(const map: integer): integer; static;
+    class function S_DefaultMusicForMap(const AMap: integer): integer; static;
 
 {$ENDIF}
 {$IF (NOT ((DEFINED(HEXEN) OR DEFINED(STRIFE))))}
@@ -583,7 +583,7 @@ type
     ///   Doom and Heretic: returns the number of the default song of the episode and map, taking the MAPINFO music
     ///   number into account when the map has one, and the commercial or episode tables of the game otherwise.
     /// </summary>
-    class function S_DefaultMusicForMap(const episode, map: integer): integer; static;
+    class function S_DefaultMusicForMap(const AEpisode, AMap: integer): integer; static;
 
 {$ENDIF}
   end;
@@ -652,23 +652,23 @@ type
   /// </summary>
   TSoundLocalRoutines = class sealed
   public
-    class function S_RegisterSong(data: pointer; size: integer): integer; static;
-    class function S_GetSfxLumpNum(sfxinfo: Psfxinfo_t): integer; static;
-    class function S_StartSfx(id: integer; vol: integer; sep: integer; pitch: integer;
-      priority: integer): integer; static;
-    class function S_SfxIsPlaying(handle: integer): boolean; static; inline;
-    class procedure S_SetUseExternalWav(const newu: boolean); static;
+    class function S_RegisterSong(AData: pointer; ASize: integer): integer; static;
+    class function S_GetSfxLumpNum(ASfxinfo: Psfxinfo_t): integer; static;
+    class function S_StartSfx(AId: integer; AVol: integer; ASep: integer; APitch: integer;
+      APriority: integer): integer; static;
+    class function S_SfxIsPlaying(AHandle: integer): boolean; static; inline;
+    class procedure S_SetUseExternalWav(const ANewu: boolean); static;
     class function S_ExternalMusicCache: IExternalMusicCache; static;
-    class function S_TryLoadExternalMusic(music: Pmusicinfo_t): boolean; static;
-    class procedure S_CmdUseMP3(const parm1: string = ''); static;
-    class procedure S_CmdUseExternalWav(const parm: string = ''); static;
-    class procedure S_CmdMidiTempo(const parm1: string = ''); static;
-    class procedure S_DoChangeMusic(music: Pmusicinfo_t; looping: boolean); static;
-    class procedure S_StopChannel(cnum: integer); static;
-    class function S_AdjustSoundParams(listener: Pmobj_t; source: Pmobj_t;
-      vol: Pinteger; sep: Pinteger; pitch: Pinteger): boolean; static;
+    class function S_TryLoadExternalMusic(AMusic: Pmusicinfo_t): boolean; static;
+    class procedure S_CmdUseMP3(const AParm1: string = ''); static;
+    class procedure S_CmdUseExternalWav(const AParm: string = ''); static;
+    class procedure S_CmdMidiTempo(const AParm1: string = ''); static;
+    class procedure S_DoChangeMusic(AMusic: Pmusicinfo_t; ALooping: boolean); static;
+    class procedure S_StopChannel(ACnum: integer); static;
+    class function S_AdjustSoundParams(AListener: Pmobj_t; ASource: Pmobj_t;
+      AVol: Pinteger; ASep: Pinteger; APitch: Pinteger): boolean; static;
     class function S_ChannelPriority(ASound: pointer): integer; static;
-    class function S_GetChannel(origin: pointer; sfxinfo: Psfxinfo_t): integer; static;
+    class function S_GetChannel(AOrigin: pointer; ASfxinfo: Psfxinfo_t): integer; static;
   end;
 
 //==============================================================================
@@ -698,7 +698,7 @@ end;
 //==============================================================================
 class procedure TSoundRoutines.S_InitSoundDevice;
 var
-  i: integer;
+  LI: integer;
 begin
   if not Assigned(TSoundServicesData.sound_sfxfactory) then
     I_Error('I_InitSound(): the sound was not configured');
@@ -710,8 +710,8 @@ begin
       I_Error('%s', [E.Message]);
   end;
 
-  for i := 0 to TSoundDataState.numsfx - 1 do
-    S_sfx[i].data := nil;
+  for LI := 0 to TSoundDataState.numsfx - 1 do
+    S_sfx[LI].data := nil;
 end;
 
 //==============================================================================
@@ -772,10 +772,10 @@ end;
 // The handle of a song; 0 before the music is configured (as I_RegisterSong did)
 //
 //==============================================================================
-class function TSoundLocalRoutines.S_RegisterSong(data: pointer; size: integer): integer;
+class function TSoundLocalRoutines.S_RegisterSong(AData: pointer; ASize: integer): integer;
 begin
   if Assigned(TSoundServicesData.sound_music) then
-    result := TSoundServicesData.sound_music.Register(data, size)
+    result := TSoundServicesData.sound_music.Register(AData, ASize)
   else
     result := 0;
 end;
@@ -787,24 +787,24 @@ end;
 // Retrieve the raw data lump index for a given SFX name (it was I_GetSfxLumpNum).
 //
 //==============================================================================
-class function TSoundLocalRoutines.S_GetSfxLumpNum(sfxinfo: Psfxinfo_t): integer;
+class function TSoundLocalRoutines.S_GetSfxLumpNum(ASfxinfo: Psfxinfo_t): integer;
 var
-  namebuf: string;
+  LNamebuf: string;
 begin
 {$IFNDEF HEXEN}
   // JVAL: 20171216 - Fix links
-  if sfxinfo.link <> nil then
-    sfxinfo := sfxinfo.link;
+  if Assigned(ASfxinfo.link) then
+    ASfxinfo := ASfxinfo.link;
 {$ENDIF}
 
   result := -1;
 
-  TTextFormatter.Sprintf(namebuf, 'ds%s', [sfxinfo.name]);
-  if Length(namebuf) <= 8 then
-    result := TWadRoutines.W_CheckNumForName(namebuf);
+  TTextFormatter.Sprintf(LNamebuf, 'ds%s', [ASfxinfo.name]);
+  if Length(LNamebuf) <= 8 then
+    result := TWadRoutines.W_CheckNumForName(LNamebuf);
 
   if result = -1 then // JVAL, search without the ds prefix
-    result := TWadRoutines.W_CheckNumForName(sfxinfo.name);
+    result := TWadRoutines.W_CheckNumForName(ASfxinfo.name);
 end;
 
 //==============================================================================
@@ -816,15 +816,15 @@ end;
 // priority are not used by the mixing, as before.
 //
 //==============================================================================
-class function TSoundLocalRoutines.S_StartSfx(id: integer; vol: integer; sep: integer; pitch: integer;
-  priority: integer): integer;
+class function TSoundLocalRoutines.S_StartSfx(AId: integer; AVol: integer; ASep: integer; APitch: integer;
+  APriority: integer): integer;
 begin
   result := 0;
   if not Assigned(TSoundServicesData.sound_sfx) then
     exit;
 
   try
-    result := TSoundServicesData.sound_sfx.Start(id, vol, sep);
+    result := TSoundServicesData.sound_sfx.Start(AId, AVol, ASep);
   except
     on E: ESfxStartException do
     begin
@@ -841,9 +841,9 @@ end;
 // S_SfxIsPlaying
 //
 //==============================================================================
-class function TSoundLocalRoutines.S_SfxIsPlaying(handle: integer): boolean;
+class function TSoundLocalRoutines.S_SfxIsPlaying(AHandle: integer): boolean;
 begin
-  result := (Assigned(TSoundServicesData.sound_sfx)) and TSoundServicesData.sound_sfx.IsPlaying(handle);
+  result := (Assigned(TSoundServicesData.sound_sfx)) and TSoundServicesData.sound_sfx.IsPlaying(AHandle);
 end;
 
 //==============================================================================
@@ -853,18 +853,18 @@ end;
 // The samples that were read change source: all of them are read again
 //
 //==============================================================================
-class procedure TSoundLocalRoutines.S_SetUseExternalWav(const newu: boolean);
+class procedure TSoundLocalRoutines.S_SetUseExternalWav(const ANewu: boolean);
 var
-  i: integer;
+  LI: integer;
 begin
-  if newu <> TSoundRoutines.useexternalwav then
+  if ANewu <> TSoundRoutines.useexternalwav then
   begin
-    TSoundRoutines.useexternalwav := newu;
-    for i := 0 to TSoundDataState.numsfx - 1 do
-      if S_sfx[i].data <> nil then
+    TSoundRoutines.useexternalwav := ANewu;
+    for LI := 0 to TSoundDataState.numsfx - 1 do
+      if Assigned(S_sfx[LI].data) then
       begin
-        TZoneRoutines.Z_Free(S_sfx[i].data);
-        S_sfx[i].data := nil;
+        TZoneRoutines.Z_Free(S_sfx[LI].data);
+        S_sfx[LI].data := nil;
       end;
     if Assigned(TSoundServicesData.sound_sfx) then
       TSoundServicesData.sound_sfx.ForgetSounds;
@@ -900,19 +900,19 @@ end;
 // A MOD, S3M, IT or XM file with the name of the lump: the cache finds it and keeps it
 //
 //==============================================================================
-class function TSoundLocalRoutines.S_TryLoadExternalMusic(music: Pmusicinfo_t): boolean;
+class function TSoundLocalRoutines.S_TryLoadExternalMusic(AMusic: Pmusicinfo_t): boolean;
 var
-  clip: IExternalMusicClip;
+  LClip: IExternalMusicClip;
 begin
-  clip := S_ExternalMusicCache.Find(TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(music.lumpnum)));
-  if clip = nil then
+  LClip := S_ExternalMusicCache.Find(TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(AMusic.lumpnum)));
+  if not Assigned(LClip) then
   begin
     result := false;
     exit;
   end;
 
-  music.data := clip.Data;
-  music.handle := S_RegisterSong(music.data, clip.Size);
+  AMusic.data := LClip.Data;
+  AMusic.handle := S_RegisterSong(AMusic.data, LClip.Size);
   result := true;
 end;
 
@@ -1016,21 +1016,21 @@ type
 // S_CmdUseMP3
 //
 //==============================================================================
-class procedure TSoundLocalRoutines.S_CmdUseMP3(const parm1: string = '');
+class procedure TSoundLocalRoutines.S_CmdUseMP3(const AParm1: string = '');
 var
-  newu: boolean;
+  LNewu: boolean;
 begin
-  if parm1 = '' then
+  if AParm1 = '' then
   begin
     TConsolePrinter.Printf('Current setting: usemp3 = %s.'#13#10, [TMiscState.truefalseStrings[TSoundRoutines.usemp3]]);
     exit;
   end;
 
-  newu := TConsoleNumbers.EvaluateBoolean(parm1, TSoundRoutines.usemp3);
-  if newu <> TSoundRoutines.usemp3 then
+  LNewu := TConsoleNumbers.EvaluateBoolean(AParm1, TSoundRoutines.usemp3);
+  if LNewu <> TSoundRoutines.usemp3 then
   begin
-    TSoundRoutines.usemp3 := newu;
-    if TSoundData.mus_playing <> nil then
+    TSoundRoutines.usemp3 := LNewu;
+    if Assigned(TSoundData.mus_playing) then
       S_DoChangeMusic(TSoundData.mus_playing, TSoundData.looping_playing);
   end;
   S_CmdUseMP3;
@@ -1041,15 +1041,15 @@ end;
 // S_CmdUseExternalWav
 //
 //==============================================================================
-class procedure TSoundLocalRoutines.S_CmdUseExternalWav(const parm: string = '');
+class procedure TSoundLocalRoutines.S_CmdUseExternalWav(const AParm: string = '');
 begin
-  if parm = '' then
+  if AParm = '' then
   begin
     TConsolePrinter.Printf('Current setting: useexternalwav = %s.'#13#10, [TMiscState.truefalseStrings[TSoundRoutines.useexternalwav]]);
     exit;
   end;
 
-  S_SetUseExternalWav(TConsoleNumbers.EvaluateBoolean(parm, TSoundRoutines.useexternalwav));
+  S_SetUseExternalWav(TConsoleNumbers.EvaluateBoolean(AParm, TSoundRoutines.useexternalwav));
   S_CmdUseExternalWav;
 end;
 
@@ -1058,23 +1058,23 @@ end;
 // S_CmdMidiTempo
 //
 //==============================================================================
-class procedure TSoundLocalRoutines.S_CmdMidiTempo(const parm1: string = '');
+class procedure TSoundLocalRoutines.S_CmdMidiTempo(const AParm1: string = '');
 var
-  newt: integer;
+  LNewt: integer;
 begin
-  if parm1 = '' then
+  if AParm1 = '' then
   begin
     TConsolePrinter.Printf('Current setting: miditempo = %d'#13#10, [TSoundRoutines.miditempo]);
     exit;
   end;
 
-  newt := TDelphiRoutines.atoi(parm1);
-  if (newt > 0) and (newt < 256) then
+  LNewt := TDelphiRoutines.atoi(AParm1);
+  if (LNewt > 0) and (LNewt < 256) then
   begin
-    if newt <> TSoundRoutines.miditempo then
+    if LNewt <> TSoundRoutines.miditempo then
     begin
-      TSoundRoutines.miditempo := newt;
-      if TSoundData.mus_playing <> nil then
+      TSoundRoutines.miditempo := LNewt;
+      if Assigned(TSoundData.mus_playing) then
         S_DoChangeMusic(TSoundData.mus_playing, TSoundData.looping_playing);
     end;
     S_CmdMidiTempo;
@@ -1093,34 +1093,34 @@ end;
 //
 //==============================================================================
 {$IFDEF STRIFE}
-class procedure TSoundRoutines.S_Init(sfxVolume: integer; musicVolume: integer; voiceVolume: integer);
+class procedure TSoundRoutines.S_Init(ASfxVolume: integer; AMusicVolume: integer; AVoiceVolume: integer);
 {$ELSE}
-class procedure TSoundRoutines.S_Init(sfxVolume: integer; musicVolume: integer);
+class procedure TSoundRoutines.S_Init(ASfxVolume: integer; AMusicVolume: integer);
 {$ENDIF}
 var
-  i: integer;
+  LI: integer;
 begin
 {$IF DEFINED(DOOM)}
-  TConsolePrinter.Printf('S_Init: default sfx volume %d'#13#10, [sfxVolume]);
+  TConsolePrinter.Printf('S_Init: default sfx volume %d'#13#10, [ASfxVolume]);
 {$ELSEIF DEFINED(STRIFE)}
   TConsolePrinter.Printf('S_Init:'#13#10);
-  TConsolePrinter.Printf('  default sfx volume %d'#13#10, [sfxVolume]);
-  TConsolePrinter.Printf('  default voice volume %d'#13#10, [voiceVolume]);
-  TConsolePrinter.Printf('  default music volume %d'#13#10, [musicVolume]);
+  TConsolePrinter.Printf('  default sfx volume %d'#13#10, [ASfxVolume]);
+  TConsolePrinter.Printf('  default voice volume %d'#13#10, [AVoiceVolume]);
+  TConsolePrinter.Printf('  default music volume %d'#13#10, [AMusicVolume]);
 {$ELSE}
   TConsolePrinter.Printf('S_Init:'#13#10);
-  TConsolePrinter.Printf('  default sfx volume %d'#13#10, [sfxVolume]);
-  TConsolePrinter.Printf('  default music volume %d'#13#10, [musicVolume]);
+  TConsolePrinter.Printf('  default sfx volume %d'#13#10, [ASfxVolume]);
+  TConsolePrinter.Printf('  default music volume %d'#13#10, [AMusicVolume]);
 {$ENDIF}
 
   TSoundLocalRoutines.S_ExternalMusicCache.Clear;
 
-  S_SetSfxVolume(sfxVolume);
+  S_SetSfxVolume(ASfxVolume);
   // No music with Linux - another dummy.
-  S_SetMusicVolume(musicVolume);
+  S_SetMusicVolume(AMusicVolume);
 {$IFDEF STRIFE}
 
-  S_SetVoiceVolume(voiceVolume);
+  S_SetVoiceVolume(AVoiceVolume);
 {$ENDIF}
 
   TSoundData.sound_attenuation.ClippingDistance := S_CLIPPING_DIST;
@@ -1145,13 +1145,13 @@ begin
   TSoundData.sobjs := TZoneRoutines.Z_Malloc(numChannels * SizeOf(degenmobj_t), PU_STATIC, nil);
 
   // Free all channels for use
-  for i := 0 to numChannels - 1 do
+  for LI := 0 to numChannels - 1 do
 {$IFDEF HEXEN}
   begin
 {$ENDIF}
-    TSoundData.channels[i].sfxinfo := nil;
+    TSoundData.channels[LI].sfxinfo := nil;
 {$IFDEF HEXEN}
-    TSoundData.channels[i].origin := nil;
+    TSoundData.channels[LI].origin := nil;
   end;
 {$ENDIF}
 
@@ -1159,10 +1159,10 @@ begin
   TSoundData.mus_paused := false;
 
   // Note that sounds have not been cached (yet).
-  for i := 1 to TSoundDataState.numsfx - 1 do
+  for LI := 1 to TSoundDataState.numsfx - 1 do
   begin
-    S_sfx[i].lumpnum := -1;
-    S_sfx[i].usefulness := -1;
+    S_sfx[LI].lumpnum := -1;
+    S_sfx[LI].usefulness := -1;
   end;
 
   TConsoleCommandRoutines.C_AddCmd('usemp3', @TSoundLocalRoutines.S_CmdUseMP3);
@@ -1178,16 +1178,16 @@ end;
 //==============================================================================
 class procedure TSoundRoutines.S_InitDEHExtraSounds;
 var
-  i: integer;
+  LI: integer;
 begin
   // JVAL: 20210109 - DEHEXTRA sounds 500-699
   if TArgvRoutines.M_CheckParm('-NODEHEXTRA') = 0 then
   begin
-    for i := 500 to 699 do
+    for LI := 500 to 699 do
     begin
-      S_sfx[i].name := 'fre' + TDelphiRoutines.IntToStrZfill(3, i - 500);
-      S_sfx[i].priority := 127;
-      S_sfx[i].lumpnum := -1;
+      S_sfx[LI].name := 'fre' + TDelphiRoutines.IntToStrZfill(3, LI - 500);
+      S_sfx[LI].priority := 127;
+      S_sfx[LI].lumpnum := -1;
     end;
     TSoundDataState.numsfx := 700;
   end;
@@ -1212,28 +1212,28 @@ end;
 //
 //==============================================================================
 {$IF DEFINED(HEXEN) OR DEFINED(STRIFE)}
-class function TSoundRoutines.S_DefaultMusicForMap(const map: integer): integer;
+class function TSoundRoutines.S_DefaultMusicForMap(const AMap: integer): integer;
 {$ELSE}
-class function TSoundRoutines.S_DefaultMusicForMap(const episode, map: integer): integer;
+class function TSoundRoutines.S_DefaultMusicForMap(const AEpisode, AMap: integer): integer;
 {$ENDIF}
 {$IFNDEF HEXEN}
 var
-  mapinfomusic: integer;
+  LMapinfomusic: integer;
 {$ENDIF}
 begin
 {$IFNDEF HEXEN}
-  mapinfomusic := 0;
-  if TGameSession.GameMapInfo <> nil then
-    mapinfomusic := TGameSession.GameMapInfo.musicnum;
+  LMapinfomusic := 0;
+  if Assigned(TGameSession.GameMapInfo) then
+    LMapinfomusic := TGameSession.GameMapInfo.musicnum;
 {$ENDIF}
 {$IF DEFINED(HERETIC)}
-  result := TDefaultMusic.Heretic(mapinfomusic, episode, map, Ord(mus_e1m1));
+  result := TDefaultMusic.Heretic(LMapinfomusic, AEpisode, AMap, Ord(mus_e1m1));
 {$ELSEIF DEFINED(HEXEN)}
-  result := TDefaultMusic.Hexen(map, Ord(mus_map01));
+  result := TDefaultMusic.Hexen(AMap, Ord(mus_map01));
 {$ELSEIF DEFINED(STRIFE)}
-  result := TDefaultMusic.Strife(mapinfomusic, map);
+  result := TDefaultMusic.Strife(LMapinfomusic, AMap);
 {$ELSE}
-  result := TDefaultMusic.Doom(mapinfomusic, TGameStatState.gamemode = commercial, episode, map, Ord(mus_e1m1), Ord(mus_runnin),
+  result := TDefaultMusic.Doom(LMapinfomusic, TGameStatState.gamemode = commercial, AEpisode, AMap, Ord(mus_e1m1), Ord(mus_runnin),
     [Ord(mus_e3m4), Ord(mus_e3m2), Ord(mus_e3m3), Ord(mus_e1m5), Ord(mus_e2m7),
      Ord(mus_e2m4), Ord(mus_e2m6), Ord(mus_e2m5), Ord(mus_e1m9)]);
 {$ENDIF}end;
@@ -1248,25 +1248,25 @@ begin
 //==============================================================================
 class procedure TSoundRoutines.S_Start;
 var
-  cnum: integer;
-  mnum: integer;
+  LCnum: integer;
+  LMnum: integer;
 begin
   // kill all playing sounds at start of level
   //  (trust me - a good idea)
-  for cnum := 0 to numChannels - 1 do
-    if TSoundData.channels[cnum].sfxinfo <> nil then
-      TSoundLocalRoutines.S_StopChannel(cnum);
+  for LCnum := 0 to numChannels - 1 do
+    if Assigned(TSoundData.channels[LCnum].sfxinfo) then
+      TSoundLocalRoutines.S_StopChannel(LCnum);
 
   // start new music for the level
   TSoundData.mus_paused := false;
 
 {$IF DEFINED(HEXEN) OR DEFINED(STRIFE)}
-  mnum := S_DefaultMusicForMap(TGameSession.GameMap);
+  LMnum := S_DefaultMusicForMap(TGameSession.GameMap);
 {$ELSE}
-  mnum := S_DefaultMusicForMap(TGameSession.GameEpisode, TGameSession.GameMap);
+  LMnum := S_DefaultMusicForMap(TGameSession.GameEpisode, TGameSession.GameMap);
 {$ENDIF}
 
-  S_ChangeMusic(mnum, true);
+  S_ChangeMusic(LMnum, true);
 end;
 
 //==============================================================================
@@ -1274,90 +1274,90 @@ end;
 // S_StartSoundAtVolume
 //
 //==============================================================================
-class procedure TSoundRoutines.S_StartSoundAtVolume(origin_p: pointer; sfx_id: integer; volume: integer);
+class procedure TSoundRoutines.S_StartSoundAtVolume(AOriginP: pointer; ASfxId: integer; AVolume: integer);
 var
-  rc: boolean;
-  sep: integer;
-  pitch: integer;
-  priority: integer;
-  sfx: Psfxinfo_t;
-  cnum: integer;
-  origin: Pmobj_t;
+  LRc: boolean;
+  LSep: integer;
+  LPitch: integer;
+  LPriority: integer;
+  LSfx: Psfxinfo_t;
+  LCnum: integer;
+  LOrigin: Pmobj_t;
 begin
-  origin := Pmobj_t(origin_p);
+  LOrigin := Pmobj_t(AOriginP);
 
   // check for bogus sound #
-  if (sfx_id < 1) or (sfx_id > TSoundDataState.numsfx) then
+  if (ASfxId < 1) or (ASfxId > TSoundDataState.numsfx) then
   begin
-    I_DevWarning('S_StartSoundAtVolume(): Bad sfx #: %d'#13#10, [sfx_id]);
+    I_DevWarning('S_StartSoundAtVolume(): Bad sfx #: %d'#13#10, [ASfxId]);
     exit;
   end;
 
-  sfx := @S_sfx[sfx_id];
+  LSfx := @S_sfx[ASfxId];
 
   // Initialize sound parameters
 {$IFDEF HEXEN}
-  pitch := NORM_PITCH;
-  priority := sfx.priority;
+  LPitch := NORM_PITCH;
+  LPriority := LSfx.priority;
 {$ELSE}
-  if sfx.link <> nil then
+  if Assigned(LSfx.link) then
   begin
-    pitch := sfx.pitch;
-    priority := sfx.priority;
-    volume := volume + sfx.volume;
+    LPitch := LSfx.pitch;
+    LPriority := LSfx.priority;
+    AVolume := AVolume + LSfx.volume;
 
-    if volume < 1 then
+    if AVolume < 1 then
       exit;
 
-    if volume > TSoundRoutines.snd_SfxVolume then
-      volume := TSoundRoutines.snd_SfxVolume;
+    if AVolume > TSoundRoutines.snd_SfxVolume then
+      AVolume := TSoundRoutines.snd_SfxVolume;
   end
   else
   begin
-    pitch := NORM_PITCH;
-    priority := NORM_PRIORITY;
+    LPitch := NORM_PITCH;
+    LPriority := NORM_PRIORITY;
   end;
 {$ENDIF}
 
   // Check to see if it is audible,
   //  and if not, modify the params
-  if (origin <> nil) and (origin <> TGameSession.Players[TGameSession.ConsolePlayer].mo) then
+  if (Assigned(LOrigin)) and (LOrigin <> TGameSession.Players[TGameSession.ConsolePlayer].mo) then
   begin
-    rc := TSoundLocalRoutines.S_AdjustSoundParams(TGameSession.Players[TGameSession.ConsolePlayer].mo, origin,
-           @volume,
-           @sep,
-           @pitch);
+    LRc := TSoundLocalRoutines.S_AdjustSoundParams(TGameSession.Players[TGameSession.ConsolePlayer].mo, LOrigin,
+           @AVolume,
+           @LSep,
+           @LPitch);
 
-    if (origin.x = TGameSession.Players[TGameSession.ConsolePlayer].mo.x) and
-       (origin.y = TGameSession.Players[TGameSession.ConsolePlayer].mo.y) then
-      sep := NORM_SEP;
+    if (LOrigin.x = TGameSession.Players[TGameSession.ConsolePlayer].mo.x) and
+       (LOrigin.y = TGameSession.Players[TGameSession.ConsolePlayer].mo.y) then
+      LSep := NORM_SEP;
 
-    if not rc then
+    if not LRc then
       exit;
   end
   else
-    sep := NORM_SEP;
+    LSep := NORM_SEP;
 {$IF DEFINED(DOOM)}
 
   // hacks to vary the sfx pitches
-  if (sfx_id >= Ord(sfx_sawup)) and
-     (sfx_id <= Ord(sfx_sawhit)) then
+  if (ASfxId >= Ord(sfx_sawup)) and
+     (ASfxId <= Ord(sfx_sawhit)) then
   begin
-    pitch := TSfxAttenuation.PerturbPitch(pitch, TEngineRandomRoutines.M_Random, 15);
+    LPitch := TSfxAttenuation.PerturbPitch(LPitch, TEngineRandomRoutines.M_Random, 15);
   end
-  else if (sfx_id <> Ord(sfx_itemup)) and
-          (sfx_id <> Ord(sfx_tink)) then
+  else if (ASfxId <> Ord(sfx_itemup)) and
+          (ASfxId <> Ord(sfx_tink)) then
   begin
-    pitch := TSfxAttenuation.PerturbPitch(pitch, TEngineRandomRoutines.M_Random, 31);
+    LPitch := TSfxAttenuation.PerturbPitch(LPitch, TEngineRandomRoutines.M_Random, 31);
   end;
 
   // kill old sound
-  S_StopSound(origin);
+  S_StopSound(LOrigin);
 {$ELSEIF DEFINED(STRIFE)}
 
-  if sfx_id <> Ord(sfx_itemup) then
+  if ASfxId <> Ord(sfx_itemup) then
   begin
-    pitch := TSfxAttenuation.PerturbPitch(pitch, TEngineRandomRoutines.M_Random, 31);
+    LPitch := TSfxAttenuation.PerturbPitch(LPitch, TEngineRandomRoutines.M_Random, 31);
   end;
 
   // kill old sound  [STRIFE] - nope!
@@ -1365,15 +1365,15 @@ begin
 {$ELSE}
 
   // kill old sound
-  S_StopSound(origin);
+  S_StopSound(LOrigin);
 {$ENDIF}
 
   // try to find a channel
-  cnum := TSoundLocalRoutines.S_GetChannel(origin, sfx);
+  LCnum := TSoundLocalRoutines.S_GetChannel(LOrigin, LSfx);
 
-  if cnum < 0 then
+  if LCnum < 0 then
   begin
-    I_DevWarning('S_StartSoundAtVolume(): Can not find channel for sfx=%d'#13#10, [sfx_id]);
+    I_DevWarning('S_StartSoundAtVolume(): Can not find channel for sfx=%d'#13#10, [ASfxId]);
     exit;
   end;
 
@@ -1384,30 +1384,30 @@ begin
   //
 
   // get lumpnum if necessary
-  if sfx.lumpnum < 0 then
+  if LSfx.lumpnum < 0 then
   begin
-    sfx.lumpnum := TSoundLocalRoutines.S_GetSfxLumpNum(sfx);
+    LSfx.lumpnum := TSoundLocalRoutines.S_GetSfxLumpNum(LSfx);
 
     // JVAL
     // Prevent crash, simply don't play the sound
-    if sfx.lumpnum < 0 then
+    if LSfx.lumpnum < 0 then
     begin
-      I_Warning('S_StartSoundAtVolume(): Sfx #: %d not found.'#13#10, [sfx_id]);
+      I_Warning('S_StartSoundAtVolume(): Sfx #: %d not found.'#13#10, [ASfxId]);
       exit;
     end;
   end;
 
   // increase the usefulness
-  if sfx.usefulness < 0 then
-    sfx.usefulness := 0; // JVAL ??? original was := 1
-  sfx.usefulness := sfx.usefulness + 1;
+  if LSfx.usefulness < 0 then
+    LSfx.usefulness := 0; // JVAL ??? original was := 1
+  LSfx.usefulness := LSfx.usefulness + 1;
 
   // Assigns the handle to one of the channels in the
   //  mix/output buffer.
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-  pitch := 127 - (TEngineRandomRoutines.M_Random and 3) + (TEngineRandomRoutines.M_Random and 3);
+  LPitch := 127 - (TEngineRandomRoutines.M_Random and 3) + (TEngineRandomRoutines.M_Random and 3);
 {$ENDIF}
-  TSoundData.channels[cnum].handle := TSoundLocalRoutines.S_StartSfx(sfx_id, volume, sep, pitch, priority);
+  TSoundData.channels[LCnum].handle := TSoundLocalRoutines.S_StartSfx(ASfxId, AVolume, LSep, LPitch, LPriority);
 end;
 
 //==============================================================================
@@ -1415,9 +1415,9 @@ end;
 // S_StartSound
 //
 //==============================================================================
-class procedure TSoundRoutines.S_StartSound(origin: pointer; sfx_id: integer);
+class procedure TSoundRoutines.S_StartSound(AOrigin: pointer; ASfxId: integer);
 begin
-  S_StartSoundAtVolume(origin, sfx_id, TSoundRoutines.snd_SfxVolume);
+  S_StartSoundAtVolume(AOrigin, ASfxId, TSoundRoutines.snd_SfxVolume);
 end;
 
 //==============================================================================
@@ -1425,9 +1425,9 @@ end;
 // S_StartSound
 //
 //==============================================================================
-class procedure TSoundRoutines.S_StartSound(origin: pointer; const sndname: string);
+class procedure TSoundRoutines.S_StartSound(AOrigin: pointer; const ASndname: string);
 begin
-  S_StartSoundAtVolume(origin, TSoundsRoutines.S_GetSoundNumForName(sndname), TSoundRoutines.snd_SfxVolume);
+  S_StartSoundAtVolume(AOrigin, TSoundsRoutines.S_GetSoundNumForName(ASndname), TSoundRoutines.snd_SfxVolume);
 {$IFDEF STRIFE}
 end;
 
@@ -1436,15 +1436,15 @@ end;
 // S_StartVoiceAtVolume
 //
 //==============================================================================
-class procedure TSoundRoutines.S_StartVoiceAtVolume(origin_p: pointer; sfx_id: integer; volume: integer);
+class procedure TSoundRoutines.S_StartVoiceAtVolume(AOriginP: pointer; ASfxId: integer; AVolume: integer);
 var
-  rc: boolean;
-  sep: integer;
-  pitch: integer;
-  priority: integer;
-  sfx: Psfxinfo_t;
-  cnum: integer;
-  origin: Pmobj_t;
+  LRc: boolean;
+  LSep: integer;
+  LPitch: integer;
+  LPriority: integer;
+  LSfx: Psfxinfo_t;
+  LCnum: integer;
+  LOrigin: Pmobj_t;
 begin
   if TSoundRoutines.disable_voices then
     exit;
@@ -1453,62 +1453,62 @@ begin
   if TGameSession.DeathMatch <> 0 then
     exit;
 
-  origin := Pmobj_t(origin_p);
+  LOrigin := Pmobj_t(AOriginP);
 
   // check for bogus sound #
-  if (sfx_id < 1) or (sfx_id > TSoundDataState.numsfx) then
+  if (ASfxId < 1) or (ASfxId > TSoundDataState.numsfx) then
   begin
-    I_DevWarning('S_StartVoiceAtVolume(): Bad sfx #: %d'#13#10, [sfx_id]);
+    I_DevWarning('S_StartVoiceAtVolume(): Bad sfx #: %d'#13#10, [ASfxId]);
     exit;
   end;
 
-  sfx := @S_sfx[sfx_id];
+  LSfx := @S_sfx[ASfxId];
 
   // Initialize sound parameters
-  if sfx.link <> nil then
+  if Assigned(LSfx.link) then
   begin
-    pitch := sfx.pitch;
-    priority := sfx.priority;
-    volume := volume + sfx.volume;
+    LPitch := LSfx.pitch;
+    LPriority := LSfx.priority;
+    AVolume := AVolume + LSfx.volume;
 
-    if volume < 1 then
+    if AVolume < 1 then
       exit;
 
-    if volume > TSoundRoutines.snd_VoiceVolume then
-      volume := TSoundRoutines.snd_VoiceVolume;
+    if AVolume > TSoundRoutines.snd_VoiceVolume then
+      AVolume := TSoundRoutines.snd_VoiceVolume;
   end
   else
   begin
-    pitch := NORM_PITCH;
-    priority := sfx.priority;
+    LPitch := NORM_PITCH;
+    LPriority := LSfx.priority;
   end;
 
   // Check to see if it is audible,
   //  and if not, modify the params
-  if (origin <> nil) and (origin <> TGameSession.Players[TGameSession.ConsolePlayer].mo) then
+  if (Assigned(LOrigin)) and (LOrigin <> TGameSession.Players[TGameSession.ConsolePlayer].mo) then
   begin
-    rc := TSoundLocalRoutines.S_AdjustSoundParams(TGameSession.Players[TGameSession.ConsolePlayer].mo, origin,
-           @volume,
-           @sep,
-           @pitch);
+    LRc := TSoundLocalRoutines.S_AdjustSoundParams(TGameSession.Players[TGameSession.ConsolePlayer].mo, LOrigin,
+           @AVolume,
+           @LSep,
+           @LPitch);
 
-    if (origin.x = TGameSession.Players[TGameSession.ConsolePlayer].mo.x) and
-       (origin.y = TGameSession.Players[TGameSession.ConsolePlayer].mo.y) then
-      sep := NORM_SEP;
+    if (LOrigin.x = TGameSession.Players[TGameSession.ConsolePlayer].mo.x) and
+       (LOrigin.y = TGameSession.Players[TGameSession.ConsolePlayer].mo.y) then
+      LSep := NORM_SEP;
 
-    if not rc then
+    if not LRc then
       exit;
   end
   else
-    sep := NORM_SEP;
+    LSep := NORM_SEP;
 
   // kill old sound
-  S_StopSound(origin);
+  S_StopSound(LOrigin);
 
   // try to find a channel
-  cnum := TSoundLocalRoutines.S_GetChannel(origin, sfx);
+  LCnum := TSoundLocalRoutines.S_GetChannel(LOrigin, LSfx);
 
-  if cnum < 0 then
+  if LCnum < 0 then
     exit;
 
   //
@@ -1518,27 +1518,27 @@ begin
   //
 
   // get lumpnum if necessary
-  if sfx.lumpnum < 0 then
+  if LSfx.lumpnum < 0 then
   begin
-    sfx.lumpnum := TSoundLocalRoutines.S_GetSfxLumpNum(sfx);
+    LSfx.lumpnum := TSoundLocalRoutines.S_GetSfxLumpNum(LSfx);
 
     // JVAL
     // Prevent crash, simply don't play the sound
-    if sfx.lumpnum < 0 then
+    if LSfx.lumpnum < 0 then
     begin
-      I_Warning('S_StartVoiceAtVolume(): Sfx #: %d not found.'#13#10, [sfx_id]);
+      I_Warning('S_StartVoiceAtVolume(): Sfx #: %d not found.'#13#10, [ASfxId]);
       exit;
     end;
   end;
 
   // increase the usefulness
-  if sfx.usefulness < 0 then
-    sfx.usefulness := 0; // JVAL ??? original was := 1
-  sfx.usefulness := sfx.usefulness + 1;
+  if LSfx.usefulness < 0 then
+    LSfx.usefulness := 0; // JVAL ??? original was := 1
+  LSfx.usefulness := LSfx.usefulness + 1;
 
   // Assigns the handle to one of the channels in the
   //  mix/output buffer.
-  TSoundData.channels[cnum].handle := TSoundLocalRoutines.S_StartSfx(sfx_id, volume, sep, pitch, priority);
+  TSoundData.channels[LCnum].handle := TSoundLocalRoutines.S_StartSfx(ASfxId, AVolume, LSep, LPitch, LPriority);
 end;
 
 //==============================================================================
@@ -1546,23 +1546,23 @@ end;
 // S_StartVoice
 //
 //==============================================================================
-class procedure TSoundRoutines.S_StartVoice(const sndname: string);
+class procedure TSoundRoutines.S_StartVoice(const ASndname: string);
 var
-  id: integer;
+  LId: integer;
 begin
   if TSoundRoutines.disable_voices then
     exit;
 
-  id := TSoundsRoutines.S_GetSoundNumForName(sndname);
-  if (id < 0) or (id > TSoundDataState.numsfx) then
+  LId := TSoundsRoutines.S_GetSoundNumForName(ASndname);
+  if (LId < 0) or (LId > TSoundDataState.numsfx) then
     exit;
 
-  if TWadRoutines.W_CheckNumForName(S_sfx[id].name) < 0 then
+  if TWadRoutines.W_CheckNumForName(S_sfx[LId].name) < 0 then
     exit;
 
-  S_sfx[id].priority := 2;
+  S_sfx[LId].priority := 2;
 
-  S_StartSoundAtVolume(nil, id, TSoundRoutines.snd_voiceVolume);
+  S_StartSoundAtVolume(nil, LId, TSoundRoutines.snd_voiceVolume);
 {$ENDIF}
 end;
 
@@ -1572,20 +1572,20 @@ end;
 // From Woof: [FG] removed map objects may finish their sounds
 //
 //==============================================================================
-class procedure TSoundRoutines.S_UnlinkSound(origin: Pmobj_t);
+class procedure TSoundRoutines.S_UnlinkSound(AOrigin: Pmobj_t);
 var
-  cnum: integer;
+  LCnum: integer;
 begin
-  if origin = nil then
+  if not Assigned(AOrigin) then
     exit;
 
-  for cnum := 0 to numChannels - 1 do
-    if (TSoundData.channels[cnum].sfxinfo <> nil) and (TSoundData.channels[cnum].origin = origin) then
+  for LCnum := 0 to numChannels - 1 do
+    if (Assigned(TSoundData.channels[LCnum].sfxinfo)) and (TSoundData.channels[LCnum].origin = AOrigin) then
     begin
-      TSoundData.sobjs[cnum].x := origin.x;
-      TSoundData.sobjs[cnum].y := origin.y;
-      TSoundData.sobjs[cnum].z := origin.z;
-      TSoundData.channels[cnum].origin := @TSoundData.sobjs[cnum];
+      TSoundData.sobjs[LCnum].x := AOrigin.x;
+      TSoundData.sobjs[LCnum].y := AOrigin.y;
+      TSoundData.sobjs[LCnum].z := AOrigin.z;
+      TSoundData.channels[LCnum].origin := @TSoundData.sobjs[LCnum];
       exit;
     end;
 end;
@@ -1595,15 +1595,15 @@ end;
 // S_StopSound
 //
 //==============================================================================
-class procedure TSoundRoutines.S_StopSound(origin: pointer);
+class procedure TSoundRoutines.S_StopSound(AOrigin: pointer);
 var
-  cnum: integer;
+  LCnum: integer;
 begin
-  for cnum := 0 to numChannels - 1 do
+  for LCnum := 0 to numChannels - 1 do
   begin
-    if (TSoundData.channels[cnum].sfxinfo <> nil) and (TSoundData.channels[cnum].origin = origin) then
+    if (Assigned(TSoundData.channels[LCnum].sfxinfo)) and (TSoundData.channels[LCnum].origin = AOrigin) then
     begin
-      TSoundLocalRoutines.S_StopChannel(cnum);
+      TSoundLocalRoutines.S_StopChannel(LCnum);
       break;
     end;
   end;
@@ -1617,10 +1617,10 @@ end;
 //==============================================================================
 class procedure TSoundRoutines.S_StopAllSounds;
 var
-  i: integer;
+  LI: integer;
 begin
-  for i := 0 to numChannels - 1 do
-    TSoundLocalRoutines.S_StopChannel(i);
+  for LI := 0 to numChannels - 1 do
+    TSoundLocalRoutines.S_StopChannel(LI);
 end;
 
 //==============================================================================
@@ -1632,7 +1632,7 @@ end;
 //==============================================================================
 class procedure TSoundRoutines.S_PauseSound;
 begin
-  if (TSoundData.mus_playing <> nil) and not TSoundData.mus_paused then
+  if (Assigned(TSoundData.mus_playing)) and not TSoundData.mus_paused then
   begin
     if Assigned(TSoundServicesData.sound_music) then
       TSoundServicesData.sound_music.Pause(TSoundData.mus_playing.handle);
@@ -1647,7 +1647,7 @@ end;
 //==============================================================================
 class procedure TSoundRoutines.S_ResumeSound;
 begin
-  if (TSoundData.mus_playing <> nil) and TSoundData.mus_paused then
+  if (Assigned(TSoundData.mus_playing)) and TSoundData.mus_paused then
   begin
     if Assigned(TSoundServicesData.sound_music) then
       TSoundServicesData.sound_music.Resume(TSoundData.mus_playing.handle);
@@ -1661,81 +1661,81 @@ end;
 // Updates music & sounds
 //
 //==============================================================================
-class procedure TSoundRoutines.S_UpdateSounds(listener_p: pointer);
+class procedure TSoundRoutines.S_UpdateSounds(AListenerP: pointer);
 var
-  audible: boolean;
-  cnum: integer;
-  volume: integer;
-  sep: integer;
-  pitch: integer;
+  LAudible: boolean;
+  LCnum: integer;
+  LVolume: integer;
+  LSep: integer;
+  LPitch: integer;
 {$IFNDEF HEXEN}
-  sfx: Psfxinfo_t;
+  LSfx: Psfxinfo_t;
 {$ENDIF}
-  c: Pchannel_t;
-  listener: Pmobj_t;
+  LC: Pchannel_t;
+  LListener: Pmobj_t;
 begin
 {$IFDEF HEXEN}
   TSoundSequenceRoutines.S_UpdateActiveSequences;
 
 {$ENDIF}
-  listener := Pmobj_t(listener_p);
+  LListener := Pmobj_t(AListenerP);
 
-  for cnum := 0 to numChannels - 1 do
+  for LCnum := 0 to numChannels - 1 do
   begin
-    c := @TSoundData.channels[cnum];
+    LC := @TSoundData.channels[LCnum];
 {$IFNDEF HEXEN}
-    sfx := c.sfxinfo;
+    LSfx := LC.sfxinfo;
 {$ENDIF}
 
 {$IFDEF HEXEN}
-    if c.sfxinfo <> nil then
+    if Assigned(LC.sfxinfo) then
 {$ELSE}
-    if sfx <> nil then
+    if Assigned(LSfx) then
 {$ENDIF}
     begin
-      if TSoundLocalRoutines.S_SfxIsPlaying(c.handle) then
+      if TSoundLocalRoutines.S_SfxIsPlaying(LC.handle) then
       begin
         // initialize parameters
-        volume := TSoundRoutines.snd_SfxVolume;
-        pitch := NORM_PITCH;
-        sep := NORM_SEP;
+        LVolume := TSoundRoutines.snd_SfxVolume;
+        LPitch := NORM_PITCH;
+        LSep := NORM_SEP;
 {$IFNDEF HEXEN}
 
-        if sfx.link <> nil then
+        if Assigned(LSfx.link) then
         begin
-          pitch := sfx.pitch;
-          volume := volume + sfx.volume;
-          if volume < 1 then
+          LPitch := LSfx.pitch;
+          LVolume := LVolume + LSfx.volume;
+          if LVolume < 1 then
           begin
-            TSoundLocalRoutines.S_StopChannel(cnum);
+            TSoundLocalRoutines.S_StopChannel(LCnum);
             continue;
           end
-          else if volume > TSoundRoutines.snd_SfxVolume then
+          else if LVolume > TSoundRoutines.snd_SfxVolume then
           begin
-            volume := TSoundRoutines.snd_SfxVolume;
+            LVolume := TSoundRoutines.snd_SfxVolume;
           end;
         end;
 {$ENDIF}
 
         // check non-local sounds for distance clipping
         //  or modify their params
-        if (c.origin <> nil) and (NativeInt(listener_p) <> NativeInt(c.origin)) then
+        if (Assigned(LC.origin)) and (NativeInt(AListenerP) <> NativeInt(LC.origin)) then
         begin
-          audible := TSoundLocalRoutines.S_AdjustSoundParams(listener, c.origin, @volume, @sep, @pitch);
+          LAudible := TSoundLocalRoutines.S_AdjustSoundParams(LListener, LC.origin, @LVolume, @LSep, @LPitch);
 
-          if not audible then
+          if not LAudible then
           begin
-            TSoundLocalRoutines.S_StopChannel(cnum);
+            TSoundLocalRoutines.S_StopChannel(LCnum);
           end
           else
-            TSoundServicesData.sound_sfx.UpdateParams(c.handle, volume, sep);
+            TSoundServicesData.sound_sfx.UpdateParams(LC.handle, LVolume, LSep);
         end
       end
       else
       begin
         // if channel is allocated but sound has stopped,
         //  free it
-        TSoundLocalRoutines.S_StopChannel(cnum);
+        TSoundLocalRoutines.S_StopChannel(LCnum);
       end;
     end;
   end;
@@ -1746,17 +1746,17 @@ end;
 // S_SetMusicVolume
 //
 //==============================================================================
-class procedure TSoundRoutines.S_SetMusicVolume(volume: integer);
+class procedure TSoundRoutines.S_SetMusicVolume(AVolume: integer);
 begin
-  if (volume < 0) or (volume > 15) then
+  if (AVolume < 0) or (AVolume > 15) then
   begin
-    I_DevError('S_SetMusicVolume(): Attempt to set music volume at %d', [volume]);
-    volume := 8;
+    I_DevError('S_SetMusicVolume(): Attempt to set music volume at %d', [AVolume]);
+    AVolume := 8;
   end;
 
   if Assigned(TSoundServicesData.sound_music) then
-    TSoundServicesData.sound_music.SetVolume(volume);
-  TSoundRoutines.snd_MusicVolume := volume;
+    TSoundServicesData.sound_music.SetVolume(AVolume);
+  TSoundRoutines.snd_MusicVolume := AVolume;
 end;
 
 //==============================================================================
@@ -1764,15 +1764,15 @@ end;
 // S_SetSfxVolume
 //
 //==============================================================================
-class procedure TSoundRoutines.S_SetSfxVolume(volume: integer);
+class procedure TSoundRoutines.S_SetSfxVolume(AVolume: integer);
 begin
 {$IFDEF DOOM}
-  if (volume < 0) or (volume > 15) then
+  if (AVolume < 0) or (AVolume > 15) then
 {$ELSE}
-  if (volume < 0) or (volume > 127) then
+  if (AVolume < 0) or (AVolume > 127) then
 {$ENDIF}
   begin
-    I_Warning('S_SetSfxVolume(): Attempt to set sfx volume at %d', [volume]);
+    I_Warning('S_SetSfxVolume(): Attempt to set sfx volume at %d', [AVolume]);
 {$IFDEF DOOM}
     TSoundRoutines.snd_SfxVolume := 15;
 {$ELSE}
@@ -1780,7 +1780,7 @@ begin
 {$ENDIF}
   end
   else
-    TSoundRoutines.snd_SfxVolume := volume;
+    TSoundRoutines.snd_SfxVolume := AVolume;
 {$IFDEF STRIFE}
 end;
 
@@ -1789,15 +1789,15 @@ end;
 // S_SetVoiceVolume
 //
 //==============================================================================
-class procedure TSoundRoutines.S_SetVoiceVolume(volume: integer);
+class procedure TSoundRoutines.S_SetVoiceVolume(AVolume: integer);
 begin
-  if (volume < 0) or (volume > 127) then
+  if (AVolume < 0) or (AVolume > 127) then
   begin
-    I_Warning('S_SetVoiceVolume(): Attempt to set voice volume at %d', [volume]);
+    I_Warning('S_SetVoiceVolume(): Attempt to set voice volume at %d', [AVolume]);
     TSoundRoutines.snd_VoiceVolume := 64;
   end
   else
-    TSoundRoutines.snd_VoiceVolume := volume;
+    TSoundRoutines.snd_VoiceVolume := AVolume;
 {$ENDIF}
 end;
 
@@ -1807,9 +1807,9 @@ end;
 // Starts some music with the music id found in sounds.h.
 //
 //==============================================================================
-class procedure TSoundRoutines.S_StartMusic(music_id: integer);
+class procedure TSoundRoutines.S_StartMusic(AMusicId: integer);
 begin
-  S_ChangeMusic(music_id, false);
+  S_ChangeMusic(AMusicId, false);
 end;
 
 //==============================================================================
@@ -1817,102 +1817,102 @@ end;
 // S_DoChangeMusic
 //
 //==============================================================================
-class procedure TSoundLocalRoutines.S_DoChangeMusic(music: Pmusicinfo_t; looping: boolean);
+class procedure TSoundLocalRoutines.S_DoChangeMusic(AMusic: Pmusicinfo_t; ALooping: boolean);
 var
-  i: integer;
-  namebuf: char8_t;
-  mp3filename: string;
-  mp3header: Pmp3header_t;
-  externalmusicfilenames: TArray<string>;
-  mp3error: boolean;
+  LI: integer;
+  LNamebuf: char8_t;
+  LMp3filename: string;
+  LMp3header: Pmp3header_t;
+  LExternalmusicfilenames: TArray<string>;
+  LMp3error: boolean;
 begin
   // shutdown old music
   TSoundRoutines.S_StopMusic;
 
   // get lumpnum if neccessary
 {$IFDEF HEXEN}
-  if music.lumpnum <= 0 then
+  if AMusic.lumpnum <= 0 then
 {$ELSE}
-  if music.lumpnum = 0 then
+  if AMusic.lumpnum = 0 then
 {$ENDIF}
   begin
 {$IF DEFINED(HERETIC)}
-    namebuf := TWadRoutines.stringtochar8('MUS_' + music.name);
-    music.lumpnum := TWadRoutines.W_CheckNumForName(string(namebuf));
+    LNamebuf := TWadRoutines.stringtochar8('MUS_' + AMusic.name);
+    AMusic.lumpnum := TWadRoutines.W_CheckNumForName(string(LNamebuf));
 {$ELSEIF DEFINED(HEXEN)}
-    if Length(music.name) <= 4 then
+    if Length(AMusic.name) <= 4 then
     begin
-      namebuf := TWadRoutines.stringtochar8('MUS_' + music.name);
-      music.lumpnum := TWadRoutines.W_CheckNumForName(string(namebuf));
+      LNamebuf := TWadRoutines.stringtochar8('MUS_' + AMusic.name);
+      AMusic.lumpnum := TWadRoutines.W_CheckNumForName(string(LNamebuf));
     end;
 {$ELSE}
-    namebuf := TWadRoutines.stringtochar8('d_' + music.name);
-    music.lumpnum := TWadRoutines.W_CheckNumForName(string(namebuf));
+    LNamebuf := TWadRoutines.stringtochar8('d_' + AMusic.name);
+    AMusic.lumpnum := TWadRoutines.W_CheckNumForName(string(LNamebuf));
 {$ENDIF}
-    if music.lumpnum <= 0 then
+    if AMusic.lumpnum <= 0 then
     begin
 {$IF DEFINED(HERETIC)}
-      namebuf := TWadRoutines.stringtochar8(music.name);
-      music.lumpnum := TWadRoutines.W_GetNumForName(string(namebuf));
+      LNamebuf := TWadRoutines.stringtochar8(AMusic.name);
+      AMusic.lumpnum := TWadRoutines.W_GetNumForName(string(LNamebuf));
 {$ELSEIF DEFINED(HEXEN)}
-      namebuf := TWadRoutines.stringtochar8(music.name);
-      music.lumpnum := TWadRoutines.W_CheckNumForName(string(namebuf));
+      LNamebuf := TWadRoutines.stringtochar8(AMusic.name);
+      AMusic.lumpnum := TWadRoutines.W_CheckNumForName(string(LNamebuf));
     end;
-    if music.lumpnum <= 0 then
+    if AMusic.lumpnum <= 0 then
     begin
-      I_Warning('S_DoChangeMusic(): Can not find music lump for %s, using default'#13#10, [music.mapname]);
-      music.name := S_music[Ord(mus_map01)].name;
-      music.mapname := S_music[Ord(mus_map01)].mapname;
-      music.lumpnum := S_music[Ord(mus_map01)].lumpnum;
-      if music.lumpnum <= 0 then
+      I_Warning('S_DoChangeMusic(): Can not find music lump for %s, using default'#13#10, [AMusic.mapname]);
+      AMusic.name := S_music[Ord(mus_map01)].name;
+      AMusic.mapname := S_music[Ord(mus_map01)].mapname;
+      AMusic.lumpnum := S_music[Ord(mus_map01)].lumpnum;
+      if AMusic.lumpnum <= 0 then
       begin
-        namebuf :=  TWadRoutines.stringtochar8(music.name);
-        music.lumpnum := TWadRoutines.W_GetNumForName(string(namebuf));
+        LNamebuf :=  TWadRoutines.stringtochar8(AMusic.name);
+        AMusic.lumpnum := TWadRoutines.W_GetNumForName(string(LNamebuf));
       end;
 {$ELSE}
-      namebuf := TWadRoutines.stringtochar8('d_' + music.alias);
-      music.lumpnum := TWadRoutines.W_CheckNumForName(string(namebuf));
-      if music.lumpnum <= 0 then
+      LNamebuf := TWadRoutines.stringtochar8('d_' + AMusic.alias);
+      AMusic.lumpnum := TWadRoutines.W_CheckNumForName(string(LNamebuf));
+      if AMusic.lumpnum <= 0 then
       begin
-        namebuf := TWadRoutines.stringtochar8(music.name);
-        music.lumpnum := TWadRoutines.W_CheckNumForName(string(namebuf));
+        LNamebuf := TWadRoutines.stringtochar8(AMusic.name);
+        AMusic.lumpnum := TWadRoutines.W_CheckNumForName(string(LNamebuf));
       end;
     end;
 
-    if music.lumpnum <= 0 then
+    if AMusic.lumpnum <= 0 then
     begin
-      namebuf := TWadRoutines.stringtochar8(music.alias);
-      music.lumpnum := TWadRoutines.W_GetNumForName(string(namebuf));
+      LNamebuf := TWadRoutines.stringtochar8(AMusic.alias);
+      AMusic.lumpnum := TWadRoutines.W_GetNumForName(string(LNamebuf));
 {$ENDIF}
     end;
   end;
 
   if TSoundRoutines.usemp3 then
   begin
-    if music.mp3stream = nil then
+    if not Assigned(AMusic.mp3stream) then
     begin
 
     // JVAL: Create a list with external mp3 filenames to check
     // (TExternalMusicNames of Framework\Audio: map name, song name and aliases)
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-      externalmusicfilenames := TExternalMusicNames.Candidates(music.mapname, music.name,
+      LExternalmusicfilenames := TExternalMusicNames.Candidates(AMusic.mapname, AMusic.name,
         '', 'MUS_', false);
 {$ELSE}
-      externalmusicfilenames := TExternalMusicNames.Candidates(music.mapname, music.name,
-        music.alias, 'd_', true);
+      LExternalmusicfilenames := TExternalMusicNames.Candidates(AMusic.mapname, AMusic.name,
+        AMusic.alias, 'd_', true);
 {$ENDIF}
 
-      for i := 0 to Length(externalmusicfilenames) - 1 do
+      for LI := 0 to Length(LExternalmusicfilenames) - 1 do
       begin
-        mp3filename := externalmusicfilenames[i];
+        LMp3filename := LExternalmusicfilenames[LI];
         if TSoundRoutines.preferemp3namesingamedirectory then
-          music.mp3stream := TPakStream.Create(mp3filename, pm_prefered, TGameDefState.gamedirectories)
+          AMusic.mp3stream := TPakStream.Create(LMp3filename, pm_prefered, TGameDefState.gamedirectories)
         else
-          music.mp3stream := TPakStream.Create(mp3filename, pm_short, '', FOLDER_MUSIC);
-        music.mp3stream.OnBeginBusy := TSystemRoutines.I_BeginDiskBusy;
-        mp3error := music.mp3stream.IOResult <> 0;
-        if mp3error then
-          FreeAndNil(music.mp3stream)
+          AMusic.mp3stream := TPakStream.Create(LMp3filename, pm_short, '', FOLDER_MUSIC);
+        AMusic.mp3stream.OnBeginBusy := TSystemRoutines.I_BeginDiskBusy;
+        LMp3error := AMusic.mp3stream.IOResult <> 0;
+        if LMp3error then
+          FreeAndNil(AMusic.mp3stream)
         else
           break;
       end;
@@ -1920,30 +1920,30 @@ begin
     end;
   end;
 
-  if TSoundRoutines.usemp3 and (music.mp3stream <> nil) then
+  if TSoundRoutines.usemp3 and (Assigned(AMusic.mp3stream)) then
   begin
-    mp3header := TZoneRoutines.Z_Malloc(SizeOf(mp3header_t), PU_MUSIC, nil);
-    mp3header.ID := MP3MAGIC;
-    mp3header.Stream := music.mp3stream;
-    music.data := mp3header;
-    music.handle := S_RegisterSong(music.data, TWadRoutines.W_LumpLength(music.lumpnum));
+    LMp3header := TZoneRoutines.Z_Malloc(SizeOf(mp3header_t), PU_MUSIC, nil);
+    LMp3header.ID := MP3MAGIC;
+    LMp3header.Stream := AMusic.mp3stream;
+    AMusic.data := LMp3header;
+    AMusic.handle := S_RegisterSong(AMusic.data, TWadRoutines.W_LumpLength(AMusic.lumpnum));
   end
   else
   begin
-    if not S_TryLoadExternalMusic(music) then
+    if not S_TryLoadExternalMusic(AMusic) then
     begin
       // load & register it
-      music.data := TWadRoutines.W_CacheLumpNum(music.lumpnum, PU_MUSIC);
-      music.handle := S_RegisterSong(music.data, TWadRoutines.W_LumpLength(music.lumpnum));
+      AMusic.data := TWadRoutines.W_CacheLumpNum(AMusic.lumpnum, PU_MUSIC);
+      AMusic.handle := S_RegisterSong(AMusic.data, TWadRoutines.W_LumpLength(AMusic.lumpnum));
     end;
   end;
 
   // play it
   if Assigned(TSoundServicesData.sound_music) then
-    TSoundServicesData.sound_music.Play(music.handle, looping);
+    TSoundServicesData.sound_music.Play(AMusic.handle, ALooping);
 
-  TSoundData.mus_playing := music;
-  TSoundData.looping_playing := looping;
+  TSoundData.mus_playing := AMusic;
+  TSoundData.looping_playing := ALooping;
 end;
 
 //==============================================================================
@@ -1951,24 +1951,24 @@ end;
 // S_ChangeMusic
 //
 //==============================================================================
-class procedure TSoundRoutines.S_ChangeMusic(musicnum: integer; looping: boolean);
+class procedure TSoundRoutines.S_ChangeMusic(AMusicnum: integer; ALooping: boolean);
 var
-  music: Pmusicinfo_t;
+  LMusic: Pmusicinfo_t;
 begin
-  if (musicnum <= Ord(mus_None)) or
-     (musicnum >= TSoundDataState.nummusic) then
-    I_Error('S_ChangeMusic(): Bad music number %d', [musicnum]);
+  if (AMusicnum <= Ord(mus_None)) or
+     (AMusicnum >= TSoundDataState.nummusic) then
+    I_Error('S_ChangeMusic(): Bad music number %d', [AMusicnum]);
 
-  music := @S_music[musicnum];
+  LMusic := @S_music[AMusicnum];
 
-  if TSoundData.mus_playing = music then
+  if TSoundData.mus_playing = LMusic then
     exit;
 
-  if TSoundData.mus_playing <> nil then
-    if music.name = TSoundData.mus_playing.name then
+  if Assigned(TSoundData.mus_playing) then
+    if LMusic.name = TSoundData.mus_playing.name then
       exit;
 
-  TSoundLocalRoutines.S_DoChangeMusic(music, looping);
+  TSoundLocalRoutines.S_DoChangeMusic(LMusic, ALooping);
 end;
 
 //==============================================================================
@@ -1978,7 +1978,7 @@ end;
 //==============================================================================
 class procedure TSoundRoutines.S_StopMusic;
 begin
-  if TSoundData.mus_playing <> nil then
+  if Assigned(TSoundData.mus_playing) then
   begin
     if TSoundData.mus_paused then
       if Assigned(TSoundServicesData.sound_music) then
@@ -1986,7 +1986,7 @@ begin
 
     if Assigned(TSoundServicesData.sound_music) then
       TSoundServicesData.sound_music.Unregister(TSoundData.mus_playing.handle);
-    if TSoundData.mus_playing.mp3stream <> nil then
+    if Assigned(TSoundData.mus_playing.mp3stream) then
     begin
       FreeAndNil(TSoundData.mus_playing.mp3stream);
       TZoneRoutines.Z_Free(TSoundData.mus_playing.data);
@@ -2004,34 +2004,34 @@ end;
 // S_StopChannel
 //
 //==============================================================================
-class procedure TSoundLocalRoutines.S_StopChannel(cnum: integer);
+class procedure TSoundLocalRoutines.S_StopChannel(ACnum: integer);
 var
-  i: integer;
-  c: Pchannel_t;
+  LI: integer;
+  LC: Pchannel_t;
 begin
-  c := @TSoundData.channels[cnum];
+  LC := @TSoundData.channels[ACnum];
 
-  if c.sfxinfo <> nil then
+  if Assigned(LC.sfxinfo) then
   begin
     // stop the sound playing
-    if S_SfxIsPlaying(c.handle) then
+    if S_SfxIsPlaying(LC.handle) then
     begin
-      TSoundServicesData.sound_sfx.Stop(c.handle);
+      TSoundServicesData.sound_sfx.Stop(LC.handle);
     end;
 
     // check to see
     //  if other channels are playing the sound
-    for i := 0 to TSoundRoutines.numChannels - 1 do
+    for LI := 0 to TSoundRoutines.numChannels - 1 do
     begin
-      if (cnum <> i) and
-         (c.sfxinfo = TSoundData.channels[i].sfxinfo) then
+      if (ACnum <> LI) and
+         (LC.sfxinfo = TSoundData.channels[LI].sfxinfo) then
         break;
     end;
 
     // degrade usefulness of sound data
-    c.sfxinfo.usefulness := c.sfxinfo.usefulness - 1;
+    LC.sfxinfo.usefulness := LC.sfxinfo.usefulness - 1;
 
-    c.sfxinfo := nil;
+    LC.sfxinfo := nil;
   end;
 end;
 
@@ -2044,13 +2044,13 @@ end;
 // Otherwise, modifies parameters and returns 1.
 //
 //==============================================================================
-class function TSoundLocalRoutines.S_AdjustSoundParams(listener: Pmobj_t; source: Pmobj_t;
-  vol: Pinteger; sep: Pinteger; pitch: Pinteger): boolean;
+class function TSoundLocalRoutines.S_AdjustSoundParams(AListener: Pmobj_t; ASource: Pmobj_t;
+  AVol: Pinteger; ASep: Pinteger; APitch: Pinteger): boolean;
 var
-  fullvolumelevel: boolean;
+  LFullvolumelevel: boolean;
 begin
   // haleyjd 08/12/04: we cannot adjust a sound for a NULL listener
-  if listener = nil then
+  if not Assigned(AListener) then
   begin
     result := true;
     exit;
@@ -2058,18 +2058,18 @@ begin
 
   // The level of the last boss: nothing is too far to be heard
 {$IF DEFINED(DOOM)}
-  fullvolumelevel := (TGameSession.GameMap = 8) and TGameRoutines.G_NeedsCompatibilityMode;
+  LFullvolumelevel := (TGameSession.GameMap = 8) and TGameRoutines.G_NeedsCompatibilityMode;
 {$ELSEIF DEFINED(HERETIC)}
-  fullvolumelevel := TGameSession.GameMap = 8;
+  LFullvolumelevel := TGameSession.GameMap = 8;
 {$ELSE}
-  fullvolumelevel := false;
+  LFullvolumelevel := false;
 {$ENDIF}
 
   // The rule (distance, clipping, stereo separation, volume) is
   // TSfxAttenuation of Framework\Audio
-  result := TSfxAttenuation.Adjust(TSoundData.sound_attenuation, listener.x, listener.y,
-    listener.angle + listener.viewangle, source.x, source.y, TSoundRoutines.snd_SfxVolume,
-    fullvolumelevel, vol^, sep^);
+  result := TSfxAttenuation.Adjust(TSoundData.sound_attenuation, AListener.x, AListener.y,
+    AListener.angle + AListener.viewangle, ASource.x, ASource.y, TSoundRoutines.snd_SfxVolume,
+    LFullvolumelevel, AVol^, ASep^);
 end;
 
 //==============================================================================
@@ -2089,33 +2089,33 @@ end;
 //   If none available, return -1.  Otherwise channel #.
 //
 //==============================================================================
-class function TSoundLocalRoutines.S_GetChannel(origin: pointer; sfxinfo: Psfxinfo_t): integer;
+class function TSoundLocalRoutines.S_GetChannel(AOrigin: pointer; ASfxinfo: Psfxinfo_t): integer;
 var
-  choice: TSfxChannelChoice;
-  c: Pchannel_t;
+  LChoice: TSfxChannelChoice;
+  LC: Pchannel_t;
 begin
   // The choice is TSfxChannelPicker of Framework\Audio: a free channel, the one
   // of the same origin, or one that matters less
-  choice := TSfxChannelPicker.Pick(PSfxChannelSlot(TSoundData.channels), TSoundRoutines.numChannels, origin,
-    TGameSession.Players[TGameSession.ConsolePlayer].mo, sfxinfo.priority, @S_ChannelPriority);
+  LChoice := TSfxChannelPicker.Pick(PSfxChannelSlot(TSoundData.channels), TSoundRoutines.numChannels, AOrigin,
+    TGameSession.Players[TGameSession.ConsolePlayer].mo, ASfxinfo.priority, @S_ChannelPriority);
 
-  if choice.Channel < 0 then
+  if LChoice.Channel < 0 then
   begin
     // FUCK!  No lower priority.  Sorry, Charlie.
     result := -1;
     exit;
   end;
 
-  if choice.MustStop then
-    S_StopChannel(choice.Channel);
+  if LChoice.MustStop then
+    S_StopChannel(LChoice.Channel);
 
-  c := @TSoundData.channels[choice.Channel];
+  LC := @TSoundData.channels[LChoice.Channel];
 
   // channel is decided to be cnum.
-  c.sfxinfo := sfxinfo;
-  c.origin := origin;
+  LC.sfxinfo := ASfxinfo;
+  LC.origin := AOrigin;
 
-  result := choice.Channel;
+  result := LChoice.Channel;
 end;
 
 //==============================================================================
@@ -2124,35 +2124,35 @@ end;
 // S_GetChannelInfo
 //
 //==============================================================================
-class procedure TSoundRoutines.S_GetChannelInfo(s: Psoundinfo_t);
+class procedure TSoundRoutines.S_GetChannelInfo(ASoundInfo: Psoundinfo_t);
 var
-  i: integer;
-  c: Pchaninfo_t;
+  LI: integer;
+  LC: Pchaninfo_t;
 begin
-  s.numchannels := numChannels;
-  s.musicVolume := TSoundRoutines.snd_MusicVolume;
-  s.soundVolume := TSoundRoutines.snd_SfxVolume;
-  for i := 0 to numChannels - 1 do
+  ASoundInfo.numchannels := numChannels;
+  ASoundInfo.musicVolume := TSoundRoutines.snd_MusicVolume;
+  ASoundInfo.soundVolume := TSoundRoutines.snd_SfxVolume;
+  for LI := 0 to numChannels - 1 do
   begin
-    c := @s.chan[i];
-    if TSoundData.channels[i].sfxinfo <> nil then
+    LC := @ASoundInfo.chan[LI];
+    if Assigned(TSoundData.channels[LI].sfxinfo) then
     begin
-      c.id := TSoundData.channels[i].sfxinfo.lumpnum;  // JVAL: check!
-      c.priority := TSoundData.channels[i].sfxinfo.priority;
-      c.name := TSoundData.channels[i].sfxinfo.name;
-      c.mo := TSoundData.channels[i].origin;
-      if c.mo <> nil then
-        c.distance := TMapUtilRoutines.P_AproxDistance(c.mo.x - TRendererMain.viewx, c.mo.y - TRendererMain.viewy) div FRACUNIT
+      LC.id := TSoundData.channels[LI].sfxinfo.lumpnum;  // JVAL: check!
+      LC.priority := TSoundData.channels[LI].sfxinfo.priority;
+      LC.name := TSoundData.channels[LI].sfxinfo.name;
+      LC.mo := TSoundData.channels[LI].origin;
+      if Assigned(LC.mo) then
+        LC.distance := TMapUtilRoutines.P_AproxDistance(LC.mo.x - TRendererMain.viewx, LC.mo.y - TRendererMain.viewy) div FRACUNIT
       else
-        c.distance := 0;
+        LC.distance := 0;
       end
     else
     begin
-      c.id := 0;
-      c.priority := 0;
-      c.name := '(NULL)';
-      c.mo := nil;
-      c.distance := 0;
+      LC.id := 0;
+      LC.priority := 0;
+      LC.name := '(NULL)';
+      LC.mo := nil;
+      LC.distance := 0;
     end;
   end;
 end;
@@ -2163,35 +2163,35 @@ end;
 // S_GetChannelInfo
 //
 //==============================================================================
-class procedure TSoundRoutines.S_GetChannelInfo(s: Psoundinfo_t);
+class procedure TSoundRoutines.S_GetChannelInfo(ASoundInfo: Psoundinfo_t);
 var
-  i: integer;
-  c: Pchaninfo_t;
+  LI: integer;
+  LC: Pchaninfo_t;
 begin
-  s.numchannels := numChannels;
-  s.musicVolume := TSoundRoutines.snd_MusicVolume;
-  s.soundVolume := TSoundRoutines.snd_SfxVolume;
-  for i := 0 to numChannels - 1 do
+  ASoundInfo.numchannels := numChannels;
+  ASoundInfo.musicVolume := TSoundRoutines.snd_MusicVolume;
+  ASoundInfo.soundVolume := TSoundRoutines.snd_SfxVolume;
+  for LI := 0 to numChannels - 1 do
   begin
-    c := @s.chan[i];
-    if TSoundData.channels[i].sfxinfo <> nil then
+    LC := @ASoundInfo.chan[LI];
+    if Assigned(TSoundData.channels[LI].sfxinfo) then
     begin
-      c.id := TSoundData.channels[i].sfxinfo.lumpnum;  // JVAL: check!
-      c.priority := TSoundData.channels[i].sfxinfo.priority;
-      c.name := TSoundData.channels[i].sfxinfo.name;
-      c.mo := TSoundData.channels[i].origin;
-      if c.mo <> nil then
-        c.distance := TMapUtilRoutines.P_AproxDistance(c.mo.x - TRendererMain.viewx, c.mo.y - TRendererMain.viewy) div FRACUNIT
+      LC.id := TSoundData.channels[LI].sfxinfo.lumpnum;  // JVAL: check!
+      LC.priority := TSoundData.channels[LI].sfxinfo.priority;
+      LC.name := TSoundData.channels[LI].sfxinfo.name;
+      LC.mo := TSoundData.channels[LI].origin;
+      if Assigned(LC.mo) then
+        LC.distance := TMapUtilRoutines.P_AproxDistance(LC.mo.x - TRendererMain.viewx, LC.mo.y - TRendererMain.viewy) div FRACUNIT
       else
-        c.distance := 0;
+        LC.distance := 0;
       end
     else
     begin
-      c.id := 0;
-      c.priority := 0;
-      c.name := '(NULL)';
-      c.mo := nil;
-      c.distance := 0;
+      LC.id := 0;
+      LC.priority := 0;
+      LC.name := '(NULL)';
+      LC.mo := nil;
+      LC.distance := 0;
     end;
   end;
 end;
@@ -2201,18 +2201,18 @@ end;
 // S_GetSoundPlayingInfo
 //
 //==============================================================================
-class function TSoundRoutines.S_GetSoundPlayingInfo(mobj: Pmobj_t; sound_id: integer): boolean;
+class function TSoundRoutines.S_GetSoundPlayingInfo(AMobj: Pmobj_t; ASoundId: integer): boolean;
 var
-  i: integer;
-  c_id: integer;
+  LI: integer;
+  LCId: integer;
 begin
-  for i := 0 to numChannels - 1 do
+  for LI := 0 to numChannels - 1 do
   begin
-    if TSoundData.channels[i].origin = mobj then
+    if TSoundData.channels[LI].origin = AMobj then
     begin
-      c_id := (NativeInt(TSoundData.channels[i].sfxinfo) - NativeInt(@S_sfx[0])) div SizeOf(sfxinfo_t); // JVAL SOS
-      if c_id = sound_id then
-        if TSoundLocalRoutines.S_SfxIsPlaying(TSoundData.channels[i].handle) then
+      LCId := (NativeInt(TSoundData.channels[LI].sfxinfo) - NativeInt(@S_sfx[0])) div SizeOf(sfxinfo_t); // JVAL SOS
+      if LCId = ASoundId then
+        if TSoundLocalRoutines.S_SfxIsPlaying(TSoundData.channels[LI].handle) then
         begin
           result := true;
           exit;
@@ -2230,57 +2230,57 @@ end;
 //==============================================================================
 class procedure TSoundRoutines.S_PrecacheSounds;
 var
-  hitlist: PBooleanArray;
-  i: integer;
-  th: Pthinker_t;
-  inf: Pmobjinfo_t;
-  sndmem: integer;
+  LHitlist: PBooleanArray;
+  LI: integer;
+  LTh: Pthinker_t;
+  LInf: Pmobjinfo_t;
+  LSndmem: integer;
 
-  procedure Add1(const id: integer);
+  procedure Add1(const AId: integer);
   begin
-    if id > 0 then
-      hitlist[id] := true;
+    if AId > 0 then
+      LHitlist[AId] := true;
   end;
 
 begin
   TConsolePrinter.Printf('S_PrecacheSounds()'#13#10);
 
-  hitlist := TDelphiRoutines.mallocz(TSoundDataState.numsfx * SizeOf(boolean));
+  LHitlist := TDelphiRoutines.mallocz(TSoundDataState.numsfx * SizeOf(boolean));
 
-  th := TTickState.ThinkerCap.next;
-  while (th <> nil) and (th <> @TTickState.ThinkerCap) do
+  LTh := TTickState.ThinkerCap.next;
+  while (Assigned(LTh)) and (LTh <> @TTickState.ThinkerCap) do
   begin
-    if @th._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
+    if @LTh._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
     begin
-      inf := Pmobj_t(th).info;
-      Add1(inf.seesound);
-      Add1(inf.attacksound);
-      Add1(inf.painsound);
-      Add1(inf.deathsound);
-      Add1(inf.activesound);
-      Add1(inf.meleesound);
-      Add1(inf.customsound1);
-      Add1(inf.customsound2);
-      Add1(inf.customsound3);
-      Add1(inf.ripsound);
+      LInf := Pmobj_t(LTh).info;
+      Add1(LInf.seesound);
+      Add1(LInf.attacksound);
+      Add1(LInf.painsound);
+      Add1(LInf.deathsound);
+      Add1(LInf.activesound);
+      Add1(LInf.meleesound);
+      Add1(LInf.customsound1);
+      Add1(LInf.customsound2);
+      Add1(LInf.customsound3);
+      Add1(LInf.ripsound);
     end;
-    th := th.next;
+    LTh := LTh.next;
   end;
 
-  sndmem := 0;
-  for i := 1 to TSoundDataState.numsfx - 1 do
-    if hitlist[i] then
+  LSndmem := 0;
+  for LI := 1 to TSoundDataState.numsfx - 1 do
+    if LHitlist[LI] then
     begin
-      S_sfx[i].lumpnum := TSoundLocalRoutines.S_GetSfxLumpNum(@S_sfx[i]);
-      if S_sfx[i].lumpnum >= 0 then
+      S_sfx[LI].lumpnum := TSoundLocalRoutines.S_GetSfxLumpNum(@S_sfx[LI]);
+      if S_sfx[LI].lumpnum >= 0 then
       begin
-        TWadRoutines.W_CacheLumpNum(S_sfx[i].lumpnum, PU_SOUND);
-        sndmem := sndmem + TWadRoutines.W_LumpLength(S_sfx[i].lumpnum);
+        TWadRoutines.W_CacheLumpNum(S_sfx[LI].lumpnum, PU_SOUND);
+        LSndmem := LSndmem + TWadRoutines.W_LumpLength(S_sfx[LI].lumpnum);
       end;
     end;
-  TConsolePrinter.Printf('%6d KB memory usage for sound cache'#13#10, [sndmem div 1024]);
+  TConsolePrinter.Printf('%6d KB memory usage for sound cache'#13#10, [LSndmem div 1024]);
 
-  TDelphiRoutines.memfree(pointer(hitlist), TSoundDataState.numsfx * SizeOf(boolean));
+  TDelphiRoutines.memfree(pointer(LHitlist), TSoundDataState.numsfx * SizeOf(boolean));
 end;
 
 end.

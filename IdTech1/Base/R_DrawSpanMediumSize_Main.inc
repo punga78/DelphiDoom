@@ -1,25 +1,25 @@
-    xfrac := ds_xfrac;
-    yfrac := ds_yfrac;
-    xstep := ds_xstep;
-    ystep := ds_ystep;
+    LXfrac := ds_xfrac;
+    LYfrac := ds_yfrac;
+    LXstep := ds_xstep;
+    LYstep := ds_ystep;
 
 {$IFNDEF NO_INLINE_LOOPS}
-  while count >= 16 do
+  while LCount >= 16 do
   begin
     {$I R_DrawSpanMediumSize_Loop4.inc}
     {$I R_DrawSpanMediumSize_Loop4.inc}
     {$I R_DrawSpanMediumSize_Loop4.inc}
     {$I R_DrawSpanMediumSize_Loop4.inc}
-    count := count - 16;
+    LCount := LCount - 16;
   end;
-  while count >= 4 do
+  while LCount >= 4 do
   begin
     {$I R_DrawSpanMediumSize_Loop4.inc}
-    count := count - 4;
+    LCount := LCount - 4;
   end;
 {$ENDIF}
 
-  for i := 0 to count do
+  for LI := 0 to LCount do
   begin
     {$I R_DrawSpanMediumSize_Loop.inc}
   end;

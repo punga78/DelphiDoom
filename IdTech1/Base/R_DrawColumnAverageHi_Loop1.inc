@@ -1,6 +1,6 @@
-      c3 := TRendererColumnDrawers.dc_colormap32[TRendererColumnDrawers.dc_source[(Cardinal(frac) shr FRACBITS) and 127]];
-      c4 := destl^;
+      LC3 := TRendererColumnDrawers.dc_colormap32[TRendererColumnDrawers.dc_source[(Cardinal(LFrac) shr FRACBITS) and 127]];
+      LC4 := LDestl^;
       {$I R_ColorMidAverage.inc}
 
-      destl := PCardinal(NativeInt(destl) + swidth);
-      inc(frac, fracstep);
+      LDestl := PCardinal(NativeInt(LDestl) + LSwidth);
+      inc(LFrac, LFracstep);

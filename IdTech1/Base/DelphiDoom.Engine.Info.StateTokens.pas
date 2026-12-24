@@ -24,9 +24,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit DelphiDoom.Engine.Info.StateTokens;
+
+{$I Doom32.inc}
 
 interface
 
@@ -54,7 +54,7 @@ uses
 function TEngineInfoStateTokens.IndexOfToken(const AToken: string): Integer;
 begin
   // statenames is made by the first reading of the script states; before that nothing is named
-  if TStateNamesRoutines.statenames = nil then
+  if not Assigned(TStateNamesRoutines.statenames) then
     Result := -1
   else
     Result := TStateNamesRoutines.statenames.IndexOfToken(AToken);

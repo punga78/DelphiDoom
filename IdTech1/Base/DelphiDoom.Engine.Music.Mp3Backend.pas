@@ -6,8 +6,9 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
 unit DelphiDoom.Engine.Music.Mp3Backend;
+
+{$I Doom32.inc}
 
 interface
 
@@ -64,7 +65,7 @@ end;
 
 procedure TMp3MusicBackend.StopPlayer;
 begin
-  if FPlayer <> nil then
+  if Assigned(FPlayer) then
   begin
     FPlayer.Stop;
     FreeAndNil(FPlayer);
@@ -120,13 +121,13 @@ end;
 
 procedure TMp3MusicBackend.Pause(AContext: NativeInt);
 begin
-  if FPlayer <> nil then
+  if Assigned(FPlayer) then
     FPlayer.Pause;
 end;
 
 procedure TMp3MusicBackend.Resume(AContext: NativeInt);
 begin
-  if FPlayer <> nil then
+  if Assigned(FPlayer) then
     FPlayer.Resume;
 end;
 

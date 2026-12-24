@@ -24,9 +24,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit r_span32_ripple;
+
+{$I Doom32.inc}
 
 interface
 
@@ -72,35 +72,35 @@ uses
 //==============================================================================
 class procedure TRendererSpan32RippleDrawers.R_DrawSpanNormal_Ripple;
 var
-  xfrac: fixed_t;
-  yfrac: fixed_t;
-  xstep: fixed_t;
-  ystep: fixed_t;
-  destl: PLongWord;
-  count: integer;
-  i: integer;
-  spot: integer;
+  LXfrac: fixed_t;
+  LYfrac: fixed_t;
+  LXstep: fixed_t;
+  LYstep: fixed_t;
+  LDestl: PLongWord;
+  LCount: integer;
+  LI: integer;
+  LSpot: integer;
 
-  r1, g1, b1: byte;
-  c: Cardinal;
-  lfactor: integer;
-  bf_r: PIntegerArray;
-  bf_g: PIntegerArray;
-  bf_b: PIntegerArray;
-  rpl: PIntegerArray;
+  LR1, LG1, LB1: byte;
+  LC: Cardinal;
+  LFactor: integer;
+  LBf_r: PIntegerArray;
+  LBf_g: PIntegerArray;
+  LBf_b: PIntegerArray;
+  LRpl: PIntegerArray;
 begin
-  destl := @((TRendererDraw.ylookupl[TRendererSpanDrawers.ds_y]^)[TRendererDraw.columnofs[TRendererSpanDrawers.ds_x1]]);
+  LDestl := @((TRendererDraw.ylookupl[TRendererSpanDrawers.ds_y]^)[TRendererDraw.columnofs[TRendererSpanDrawers.ds_x1]]);
 
   // We do not check for zero spans here?
-  count := TRendererSpanDrawers.ds_x2 - TRendererSpanDrawers.ds_x1;
-  if count < 0 then
+  LCount := TRendererSpanDrawers.ds_x2 - TRendererSpanDrawers.ds_x1;
+  if LCount < 0 then
     exit;
 
-  rpl := TRendererRipple.ds_ripple;
-  lfactor := TRendererSpan32Drawers.ds_lightlevel;
-  if lfactor >= 0 then // Use hi detail lightlevel
+  LRpl := TRendererRipple.ds_ripple;
+  LFactor := TRendererSpan32Drawers.ds_lightlevel;
+  if LFactor >= 0 then // Use hi detail lightlevel
   begin
-    TRendererPrecalc.R_GetPrecalc32Tables(lfactor, bf_r, bf_g, bf_b, TRendererSpan32Drawers.ds_fog);  // JVAL: Mars fog sectors
+    TRendererPrecalc.R_GetPrecalc32Tables(LFactor, LBf_r, LBf_g, LBf_b, TRendererSpan32Drawers.ds_fog);  // JVAL: Mars fog sectors
     {$DEFINE RIPPLE}
     {$UNDEF INVERSECOLORMAPS}
     {$UNDEF TRANSPARENTFLAT}

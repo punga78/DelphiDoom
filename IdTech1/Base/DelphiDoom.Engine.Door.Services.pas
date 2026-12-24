@@ -6,8 +6,9 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
 unit DelphiDoom.Engine.Door.Services;
+
+{$I Doom32.inc}
 
 interface
 
@@ -98,7 +99,7 @@ begin
     result := TDoorServicesLocalRoutines.door_udmf_runner
   else
     result := TDoorServicesLocalRoutines.door_classic_runner;
-  if result = nil then
+  if not Assigned(result) then
     TDoorServicesLocalRoutines.DoorsNotConfigured;
 end;
 
@@ -113,7 +114,7 @@ begin
     result := TDoorServicesLocalRoutines.door_udmf_spawner
   else
     result := TDoorServicesLocalRoutines.door_classic_spawner;
-  if result = nil then
+  if not Assigned(result) then
     TDoorServicesLocalRoutines.DoorsNotConfigured;
 end;
 
