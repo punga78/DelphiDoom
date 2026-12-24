@@ -13,22 +13,23 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.Clock.Intf, DelphiDoom.D3Host.Intf, DelphiDoom.D3Host.Lifecycle.Intf,
-  DelphiDoom.Doom3.Types;
+  DelphiDoom.D3Host.SystemEvents.Intf, DelphiDoom.Doom3.Types;
 
 type
   /// <summary>
   ///   The <c>Sys_*</c> functions of a program without a window: the time comes from the injected clock, the text
-  ///   goes to the output, <c>Quit</c> and <c>Error</c> raise <c>ED3ProgramExit</c>. There is no network, no
-  ///   preference dialog and no queue of events.
+  ///   goes to the output, <c>Quit</c> and <c>Error</c> raise <c>ED3ProgramExit</c>. There is no network and no
+  ///   preference dialog; the events of the input, when there is one, are read by <c>GenerateEvents</c>.
   /// </summary>
   TD3ProcessSystem = class(TInterfacedObject, ID3CommonSystem, ID3SystemLifecycle, ID3CommonCalendar)
   strict private
     FClock: IClock;
     FOutput: TD3OutputProc;
     FStart: Double;
+    FEvents: ID3SystemEvents;
   public
-    /// <summary>The time starts now</summary>
-    constructor Create(const AClock: IClock; const AOutput: TD3OutputProc);
+    /// <summary>The time starts now; <c>AEvents</c> is the input (nil: no events)</summary>
+    constructor Create(const AClock: IClock; const AOutput: TD3OutputProc; const AEvents: ID3SystemEvents = nil);
     { ID3CommonSystem }
     /// <summary><c>Sys_Milliseconds</c> since the creation</summary>
     function Milliseconds: Integer;
@@ -53,7 +54,7 @@ type
     procedure Shutdown;
     /// <summary>Nothing: no dialog</summary>
     procedure DoPreferences;
-    /// <summary>Nothing: no events</summary>
+    /// <summary><c>Sys_GenerateEvents</c>: the input reads its events (nothing without an input)</summary>
     procedure GenerateEvents;
     /// <summary>Nothing: one thread</summary>
     procedure EnterCriticalSection;
@@ -76,12 +77,14 @@ const
   SQuit = 'Sys_Quit';
   SError = 'Sys_Error: %s';
 
-constructor TD3ProcessSystem.Create(const AClock: IClock; const AOutput: TD3OutputProc);
+constructor TD3ProcessSystem.Create(const AClock: IClock; const AOutput: TD3OutputProc;
+  const AEvents: ID3SystemEvents);
 begin
   inherited Create;
   FClock := AClock;
   FOutput := AOutput;
   FStart := AClock.Seconds;
+  FEvents := AEvents;
 end;
 
 function TD3ProcessSystem.Milliseconds: Integer;
@@ -136,6 +139,8 @@ end;
 
 procedure TD3ProcessSystem.GenerateEvents;
 begin
+  if Assigned(FEvents) then
+    FEvents.GenerateEvents;
 end;
 
 procedure TD3ProcessSystem.EnterCriticalSection;

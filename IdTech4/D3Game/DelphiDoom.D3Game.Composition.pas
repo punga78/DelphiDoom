@@ -83,6 +83,8 @@ type
     // the class reference is for the console command, the interface keeps the object alive
     FTestUsercmds: TD3TestUsercmds;
     FTestUsercmdsRef: ID3UsercmdSource;
+    // the usercmds of the session (nil: the synthetic ones)
+    FUsercmds: ID3UsercmdSource;
     // gameLocal.smokeParticles: only with the presentation (nil otherwise); freed after the game and the classes
     FSmoke: TD3SmokeParticles;
     FSmokeEmitter: ID3SmokeEmitter;
@@ -106,10 +108,13 @@ type
     ///   shadow volumes; without one (nil) it decides without geometry. With the render models of the MD5 meshes
     ///   (<c>ARenderModels</c>) the entities are presented to the render world after every frame (lights, models of
     ///   the .proc, posed MD5 meshes: <c>TD3RenderPresenter</c>); without (nil) the render world has only the map.
+    ///   With a source of usercmds (<c>AUsercmds</c>: the usercmd generator of the session) the local player reads
+    ///   it in every frame; without one (nil) he reads the synthetic usercmds of <c>TestUsercmds</c>.
     /// </summary>
     constructor Create(const AFiles: IIdLibFileSystem; const ALog: IIdLibLog; const AManager: IDeclManager;
       const ACVars: ICVarSystem; const ACollisionLog: ILog = nil; const ASoundWorld: ID3SoundWorld = nil;
-      const ASurfaceCleanup: ID3SurfaceCleanup = nil; const ARenderModels: ID3RenderModels = nil);
+      const ASurfaceCleanup: ID3SurfaceCleanup = nil; const ARenderModels: ID3RenderModels = nil;
+      const AUsercmds: ID3UsercmdSource = nil);
     destructor Destroy; override;
     /// <summary>The game</summary>
     property Game: TD3GameLocal read FGame;
@@ -195,11 +200,13 @@ const
 
 constructor TD3GameComposition.Create(const AFiles: IIdLibFileSystem; const ALog: IIdLibLog;
   const AManager: IDeclManager; const ACVars: ICVarSystem; const ACollisionLog: ILog;
-  const ASoundWorld: ID3SoundWorld; const ASurfaceCleanup: ID3SurfaceCleanup; const ARenderModels: ID3RenderModels);
+  const ASoundWorld: ID3SoundWorld; const ASurfaceCleanup: ID3SurfaceCleanup; const ARenderModels: ID3RenderModels;
+  const AUsercmds: ID3UsercmdSource);
 var
   LPrinter: ID3GamePrinter;
 begin
   inherited Create;
+  FUsercmds := AUsercmds;
   FSoundWorld := ASoundWorld;
   FSurfaceCleanup := ASurfaceCleanup;
   FRenderModels := ARenderModels;
@@ -506,7 +513,10 @@ begin
   // gameLocal.usercmds of each frame
   FTestUsercmds := TD3TestUsercmds.Create;
   FTestUsercmdsRef := FTestUsercmds;
-  FRunner := TD3UsercmdRunner.Create(LRunner, FTestUsercmdsRef, FGame);
+  if Assigned(FUsercmds) then
+    FRunner := TD3UsercmdRunner.Create(LRunner, FUsercmds, FGame)
+  else
+    FRunner := TD3UsercmdRunner.Create(LRunner, FTestUsercmdsRef, FGame);
   // idPlayerView places the listener after the frame: the sounds that end are found out there
   if Assigned(FSoundWorld) then
     FRunner := TD3SoundListenerRunner.Create(FRunner, FSoundWorld, FGame);

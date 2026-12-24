@@ -32,6 +32,18 @@ Uso e codici di uscita: [README.md](README.md). Il composition root del **gioco*
   definizioni degli effetti (`render static models`, `render effects`, README) e salta le maniglie liberate
   (`ID3RenderEntityHandles`).
 
+## Ingresso: eventi, associazioni dei tasti, usercmd del giocatore (T13, 2026-12-24)
+
+| Unit | Ruolo |
+|---|---|
+| `SessionUsercmds` (`TD3SessionUsercmds`, GPL v3) | la scelta di `idSessionLocal::RunGameTic`: con `com_asyncInput` il comando del tic (`TicCmd`), senza (predefinito) i dispositivi letti al tic (`GetDirectUsercmd`); e' l'`ID3UsercmdSource` del gioco |
+| `WindowsKeyMap` (`TD3WindowsKeyMap`), `WindowsInputFeed` (`TD3WindowsInputFeed`) | adattatore di Windows **preparato e non collegato**: tastiera, cursore e pulsanti di `Framework\Sistema\Input` letti a ogni fotogramma e trasformati negli eventi di `TD3SystemInput` (come il ramo `#else` di `Sys_PollKeyboardInputEvents`, per differenza di due stati); tasti virtuali (US) -> `K_*`, scritto per il repository. Niente rotella ne' caratteri (non sono nello stato). Provato solo con dispositivi finti (`Tests.Doom3.WindowsInputFeed`, `Tests.Doom3.WindowsKeyMap`), **mai con tastiera e mouse veri**; nessun programma lo usa (`Doom3.dpr` non lo nomina) |
+
+- **`-events <file>`** (opzione del programma, prima del primo `+`): `TD3HeadlessApplication` legge il file dal disco dell'ambiente, `TD3Engine.Create(ambiente, sorgente)` mette `TD3SystemInput` al posto dei finti come sorgente degli eventi del ciclo (`TD3HostServices.Events`), dispositivi del generatore e pompa di `Sys_GenerateEvents` (`TD3ProcessSystem`, parametro facoltativo), e da' al gioco `TD3SessionUsercmds` (`TD3EngineSteps.UseUsercmds` -> ultimo parametro facoltativo di `TD3GameComposition.Create`). **Senza `-events` nulla cambia**: il giocatore legge gli usercmd sintetici di `testUsercmd` e il riepilogo e' uguale byte per byte a quello di prima (mars_city1 600 fotogrammi e l'esempio di movimento di 6100 del README, Win32; 600 fotogrammi Win64). Con `-events` `testUsercmd` non tocca piu' il giocatore. **Stesse posizioni a Win32 e Win64**: su `mars_city1` con l'esempio del README (6100 fotogrammi) le righe `player physics`, `player view` e `input` sono identiche; il riepilogo differisce solo nei byte della memoria degli script (puntatori) e negli aggiornamenti del mondo di rendering (406422/406405, la differenza x87/SSE gia' nota).
+- **Associazioni**: gia' prima `idCommonLocal::Init` faceva `exec default.cfg`; con i dati veri `default.cfg` di `pak000.pk4` da' 54 tasti associati (riga `input:` del riepilogo). `TD3EngineLinks.ProcessEvent` fa ora la coda di `idSessionLocal::ProcessEvent`: in gioco un tasto che scende esegue la sua associazione (`ExecKeyBinding`; i `_comandi` dello usercmd non scrivono testo); escape (menu) e gli eventi fuori dal gioco (console) non fanno nulla. `LoadMap` chiama `usercmdGen->InitForNewMap` prima e `Clear` dopo il caricamento (`ExecuteMapChange`), anche senza `-events`.
+- **Ordine nel fotogramma**: `SingleAsyncTic` (`UsercmdInterrupt` solo con `com_asyncInput`), poi `Frame`: `GenerateEvents` (eventi del fotogramma), ciclo degli eventi (associazioni), sessione -> gioco (`GetDirectUsercmd` legge i dati del fotogramma). Con `com_asyncInput 1` gli eventi del fotogramma N arrivano al comando del fotogramma N+1 (l'interruzione gira prima della pompa).
+- **Ordine di distruzione**: il motore stacca generatore e input dai collegamenti (`SetUsercmd(nil)`, `Input.Attach(nil, nil)`) prima di liberare `idCommon`; il gioco (che tiene `TD3SessionUsercmds`) muore con i passi, prima del generatore.
+
 ## Regole che costano
 
 - **Ordine di distruzione** (distruttore di `TD3Engine`): `Shutdown`, ciclo di vita, passi (che liberano il gioco),

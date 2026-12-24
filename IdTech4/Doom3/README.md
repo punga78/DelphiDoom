@@ -20,6 +20,7 @@ bin\Win32\Release\Tools\Doom3.exe -headless -frames 60 +set fs_basepath "<cartel
 | `+map <nome>` | mappa `maps/<nome>.map` |
 | `-sound` | il mixaggio va anche alla scheda audio (waveOut, 44100 Hz stereo): la corsa va al passo del suono; senza scheda un avviso e si continua |
 | `-soundrecord <file.wav>` | il mixaggio va anche in un file WAV (44100 Hz, 16 bit, stereo) |
+| `-events <file>` | eventi di tastiera e mouse registrati (sotto): passano dalle associazioni di `default.cfg` e dal generatore degli usercmd al giocatore |
 
 Le opzioni del programma (`-headless`, `-frames`, `-sound`, `-soundrecord`) vanno prima del primo `+`.
 
@@ -126,6 +127,33 @@ Il suono (`IdTech4\D3Sound`) gira su un dispositivo **nullo**: nessuna scheda au
 stereo sono mescolati e contati, non ascoltati. Il tempo del mixaggio avanza di 16 ms a ogni tic (non con l'orologio
 della macchina), quindi i contatori sono gli stessi a ogni esecuzione. I campioni WAV e OGG si leggono dai PK4 alla
 prima volta che un'entita' li suona.
+
+**Eventi registrati (`-events`, 2026-12-24, #255 T13).** Un file di testo, un evento per riga:
+
+```
+# <fotogramma> <evento> <valori>      (1 = il primo fotogramma, quello che esegue i + della riga di comando)
+5860 key w down                       # i nomi di bind: lettere minuscole, SHIFT, SPACE, LEFTARROW, F5...
+5900 mouse 200 0                      # spostamento in unita' del dispositivo (sensitivity, m_yaw, m_pitch)
+5930 key space down
+6000 button 1 down                    # pulsante 1..8 del mouse (MOUSE1...)
+6010 wheel -1                         # scatti della rotella
+6020 char 97                          # un carattere (solo per la console, che qui non c'e')
+```
+
+Ogni tasto arriva al ciclo degli eventi (in gioco esegue la sua associazione: `bind F5 "..."`) e al generatore degli
+usercmd (`_forward`, `_attack`, `_impulse0`... di `default.cfg`), che da' al giocatore il comando del tic come
+`idSessionLocal::RunGameTic` (`com_asyncInput 0`: i dispositivi letti al tic). In coda al riepilogo:
+`input: <eventi dati> events of <eventi del file> read from <file>, <tasti associati> keys bound`. Senza `-events`
+il riepilogo e' quello di prima. Esempio su `mars_city1` con il file `mars_city1_walk.events` di questa cartella
+(`w` da 5860 a 5920, mouse 200 e 200/-50 a 5900-5901, salto a 5930, `d` da 5960 a 5990, un colpo di `MOUSE1` a 6000):
+
+```
+Doom3.exe -headless -frames 6100 -events IdTech4\Doom3\mars_city1_walk.events +set fs_basepath <cartella> +set fs_savepath <cartella> +map game/mars_city1
+```
+
+da' `player physics: origin (1155.16 -1415.94 0.25), ...; travelled 300.08, 1 jumps, ...` e
+`input: 10 events of 10 read from ..., 54 keys bound`, uguali a Win32 e Win64. File che manca o riga
+sbagliata: uscita 1 con `Fatal: ... input events, line N: ...`.
 
 ## Visualizzatore della mappa (`-viewmap`)
 

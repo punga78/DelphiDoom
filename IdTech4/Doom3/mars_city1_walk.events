@@ -1,0 +1,12 @@
+# Recorded input events for Doom3 -headless on game/mars_city1 (issue #255, T13): after the intro (frozen until
+# frame 5707) walk forward, turn with the mouse, jump, step right, fire once. README.md has the command line.
+5860 key w down
+5900 mouse 200 0
+5901 mouse 200 -50
+5920 key w up
+5930 key space down
+5931 key space up
+5960 key d down
+5990 key d up
+6000 button 1 down
+6001 button 1 up

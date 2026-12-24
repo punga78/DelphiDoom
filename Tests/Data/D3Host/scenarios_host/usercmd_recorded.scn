@@ -1,0 +1,175 @@
+# Recorded events (input\recorded.events) through the bindings of a .cfg (input\bindings.cfg): first the
+# async path (ucint at com_ticNumber, then the command of the next tic), then the direct path (ucdirect)
+keyinit
+ucinit
+cfgexec input/bindings.cfg
+getbinding 119
+action 119
+getbinding 153
+action 153
+execbinding 153
+execbinding 119
+evload input/recorded.events
+ticnum 0
+evtic 1
+ucint
+uctic 1
+ticnum 1
+evtic 2
+ucint
+uctic 2
+ticnum 2
+evtic 3
+ucint
+uctic 3
+ticnum 3
+evtic 4
+ucint
+uctic 4
+ticnum 4
+evtic 5
+ucint
+uctic 5
+ticnum 5
+evtic 6
+ucint
+uctic 6
+ticnum 6
+evtic 7
+ucint
+uctic 7
+ticnum 7
+evtic 8
+ucint
+uctic 8
+ticnum 8
+evtic 9
+ucint
+uctic 9
+ticnum 9
+evtic 10
+ucint
+uctic 10
+ticnum 10
+evtic 11
+ucint
+uctic 11
+ticnum 11
+evtic 12
+ucint
+uctic 12
+ticnum 12
+evtic 13
+ucint
+uctic 13
+ticnum 13
+evtic 14
+ucint
+uctic 14
+ticnum 14
+evtic 15
+ucint
+uctic 15
+ticnum 15
+evtic 16
+ucint
+uctic 16
+ticnum 16
+evtic 17
+ucint
+uctic 17
+ticnum 17
+evtic 18
+ucint
+uctic 18
+ticnum 18
+evtic 19
+ucint
+uctic 19
+ticnum 19
+evtic 20
+ucint
+uctic 20
+ticnum 20
+evtic 21
+ucint
+uctic 21
+ticnum 21
+evtic 22
+ucint
+uctic 22
+ticnum 22
+evtic 23
+ucint
+uctic 23
+ticnum 23
+evtic 24
+ucint
+uctic 24
+ticnum 24
+evtic 25
+ucint
+uctic 25
+ticnum 25
+evtic 26
+ucint
+uctic 26
+ucstate
+ucmouse
+ucclear
+ucangles
+evload input/recorded.events
+evtic 1
+ucdirect
+evtic 2
+ucdirect
+evtic 3
+ucdirect
+evtic 4
+ucdirect
+evtic 5
+ucdirect
+evtic 6
+ucdirect
+evtic 7
+ucdirect
+evtic 8
+ucdirect
+evtic 9
+ucdirect
+evtic 10
+ucdirect
+evtic 11
+ucdirect
+evtic 12
+ucdirect
+evtic 13
+ucdirect
+evtic 14
+ucdirect
+evtic 15
+ucdirect
+evtic 16
+ucdirect
+evtic 17
+ucdirect
+evtic 18
+ucdirect
+evtic 19
+ucdirect
+evtic 20
+ucdirect
+evtic 21
+ucdirect
+evtic 22
+ucdirect
+evtic 23
+ucdirect
+evtic 24
+ucdirect
+evtic 25
+ucdirect
+evtic 26
+ucdirect
+ucstate
+ucmouse
