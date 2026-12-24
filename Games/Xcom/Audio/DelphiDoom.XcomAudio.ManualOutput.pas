@@ -76,7 +76,7 @@ var
 begin
   Result := nil;
   LSource := FSource;
-  if (not FOpen) or (LSource = nil) then
+  if (not FOpen) or (not Assigned(LSource)) then
     Exit;
   SetLength(Result, ABytes);
   LSource.Render(PByte(Result), ABytes);

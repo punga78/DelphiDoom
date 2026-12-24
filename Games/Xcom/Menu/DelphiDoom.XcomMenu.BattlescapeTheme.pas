@@ -45,7 +45,7 @@ var
   LBackground: TXcomSurface;
 begin
   LInterface := AState.Host.Resources.GetInterface(INTERFACE_NAME);
-  if (LInterface = nil) or not LInterface.TryGetElement(ELEMENT_NAME, LElement) then
+  if (not Assigned(LInterface)) or not LInterface.TryGetElement(ELEMENT_NAME, LElement) then
     Exit;
   LBackground := AState.Host.Resources.GetSurface(BACKGROUND_NAME);
   AState.VisitSurfaces(

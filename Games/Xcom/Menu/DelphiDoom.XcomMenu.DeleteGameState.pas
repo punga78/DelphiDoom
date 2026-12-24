@@ -81,7 +81,7 @@ var
   LDeleted: Boolean;
 begin
   Host.PopState;
-  LDeleted := (Host.SaveCatalog <> nil) and Host.SaveCatalog.DeleteSave(FFileName);
+  LDeleted := Assigned(Host.SaveCatalog()) and Host.SaveCatalog.DeleteSave(FFileName);
   if not LDeleted then
     Host.PushState(TXcomErrorMessageState.ForOrigin(Host, FOrigin, Tr('STR_DELETE_UNSUCCESSFUL').Text, Palette));
 end;

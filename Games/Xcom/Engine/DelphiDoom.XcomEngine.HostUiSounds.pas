@@ -55,7 +55,7 @@ end;
 
 procedure TXcomHostUiSounds.PlayButtonPress;
 begin
-  if FHost.Resources = nil then
+  if not Assigned(FHost.Resources()) then
     Exit;
   FHost.PlaySound(XCOM_UI_SOUND_SET, FHost.Resources.Constant(XCOM_CONSTANT_BUTTON_PRESS, 0), True);
 end;
@@ -64,7 +64,7 @@ procedure TXcomHostUiSounds.PlayWindowPopup;
 var
   LSound: Integer;
 begin
-  if FHost.Resources = nil then
+  if not Assigned(FHost.Resources()) then
     Exit;
   if Assigned(FRandom) then
     LSound := FRandom(XCOM_WINDOW_POPUP_SOUNDS)

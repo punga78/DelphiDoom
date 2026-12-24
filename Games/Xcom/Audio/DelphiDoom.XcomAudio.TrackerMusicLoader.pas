@@ -58,7 +58,7 @@ var
   LBytes: TBytes;
 begin
   Result := nil;
-  if (FResources = nil) or (ARule.Name = '') then
+  if (not Assigned(FResources)) or (ARule.Name = '') then
     Exit;
   LBytes := FResources.SoundFile(LowerCase(ARule.Name) + '.mod');
   if (Length(LBytes) = 0) or not TXcomTrackerTrack.Accepts(LBytes) then

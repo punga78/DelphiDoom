@@ -70,7 +70,7 @@ begin
   // as<std::string>(""): empty when the key is missing or is not a scalar
   Result := '';
   LNode := ADocument.Find(AKey);
-  if (LNode <> nil) and LNode.IsDefined and LNode.IsScalar then
+  if Assigned(LNode) and LNode.IsDefined and LNode.IsScalar then
     Result := LNode.AsString;
 end;
 
@@ -84,13 +84,13 @@ begin
   Result := False;
   try
     LDocument := FParser.Load(ABytes);
-    if (LDocument = nil) or not LDocument.IsMap then
+    if (not Assigned(LDocument)) or not LDocument.IsMap then
     begin
       Log(Format(SNoLanguage, [AName]));
       Exit;
     end;
     LNode := LDocument.Find(TYamlText('language'));
-    if (LNode = nil) or (not LNode.IsDefined) or not LNode.IsScalar then
+    if (not Assigned(LNode)) or (not LNode.IsDefined) or not LNode.IsScalar then
     begin
       Log(Format(SNoLanguage, [AName]));
       Exit;
@@ -99,7 +99,7 @@ begin
     ASource.IsGlsl := ASource.Language = SGlsl;
     // some shaders want the linear filter on the texture and some do not
     LNode := LDocument.Find(TYamlText('linear'));
-    if (LNode <> nil) and LNode.IsDefined and LNode.IsScalar then
+    if Assigned(LNode) and LNode.IsDefined and LNode.IsScalar then
       ASource.Linear := LNode.AsBoolean(False);
     if ASource.IsGlsl then
     begin

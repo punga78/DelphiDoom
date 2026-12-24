@@ -952,7 +952,7 @@ begin
   begin
     FSide := FACTION_NEUTRAL;
     // with no neutral team the turn of the player starts at once
-    if SelectNextPlayerUnit = nil then
+    if not Assigned(SelectNextPlayerUnit()) then
       StartPlayerTurn;
   end
   else if FSide = FACTION_NEUTRAL then

@@ -132,7 +132,7 @@ begin
   FLstItems := TXcomTextList.Create(Host.Options, Host.Clock, 287, 120, 8, 54);
   SetInterface('sellMenu');
   LInterface := Host.Resources.GetInterface('sellMenu');
-  if (LInterface <> nil) and LInterface.TryGetElement('ammoColor', LElement) then
+  if Assigned(LInterface) and LInterface.TryGetElement('ammoColor', LElement) then
     FAmmoColor := Byte(LElement.Color);
   Add(FWindow, 'window', 'sellMenu');
   Add(FBtnOk, 'button', 'sellMenu');
@@ -189,7 +189,7 @@ begin
     FArmors.AddOrSetValue(LArmor.StoreItem, True);
   end;
   for LSoldier in FBase.Soldiers do
-    if LSoldier.Craft = nil then
+    if not Assigned(LSoldier.Craft) then
     begin
       LRow := Default(TXcomTransferRow);
       LRow.Kind := tkSoldier;
@@ -475,13 +475,13 @@ begin
   Result := 0.0;
   for LWeapon in TXcomCraft(ACraft).Weapons do
   begin
-    if LWeapon = nil then
+    if not Assigned(LWeapon) then
       Continue;
     LRule := FRuleset.CraftWeapons.Find(LWeapon.Rules.WeaponType);
     LLauncher := FRuleset.Items.Find(LRule.LauncherItem);
     Result := Result + LLauncher.Size;
     LAmmo := FRuleset.Items.Find(LRule.ClipItem);
-    if LAmmo <> nil then
+    if Assigned(LAmmo) then
     begin
       // getClipsLoaded
       if LAmmo.ClipSize > 0 then

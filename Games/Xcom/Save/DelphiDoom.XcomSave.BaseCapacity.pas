@@ -462,7 +462,7 @@ begin
     if (KindOf(LTransfer) = tkItem) and FRuleset.Items.Find(LTransfer.ItemId).LiveAlien then
       Inc(Result, QuantityOf(LTransfer));
   for LProject in ABase.Research do
-    if LProject.Rules.NeedItem and (FRuleset.Units.Find(LProject.Rules.Name) <> nil) then
+    if LProject.Rules.NeedItem and Assigned(FRuleset.Units.Find(LProject.Rules.Name)) then
       Inc(Result);
 end;
 

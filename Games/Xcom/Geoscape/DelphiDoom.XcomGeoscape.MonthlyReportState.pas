@@ -244,7 +244,7 @@ var
   LSaver: IXcomSavedGameSaver;
 begin
   LSaver := Host.SavedGameSaver;
-  if LSaver = nil then
+  if not Assigned(LSaver) then
     Exit;
   if LSaver.IsIronman then
     Host.PushState(TXcomSaveGameState.Create(Host, ooGeoscape, stIronman, Palette))
@@ -278,7 +278,7 @@ begin
   begin
     // the failure replaces the report
     LInterface := Host.Resources.GetInterface('monthlyReport');
-    if (LInterface <> nil) and LInterface.TryGetElement('window', LElement) and (LElement.Color2 <> XCOM_UNSET) then
+    if Assigned(LInterface) and LInterface.TryGetElement('window', LElement) and (LElement.Color2 <> XCOM_UNSET) then
       FWindow.SetColor(LElement.Color2);
     FTxtTitle.Visible := False;
     FTxtMonth.Visible := False;

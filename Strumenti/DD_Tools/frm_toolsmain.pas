@@ -89,6 +89,7 @@ type
     procedure FormKeyPressedDown(ASender: TObject; var AKey: Word; AShift: TShiftState);
     procedure FormCloseQueried(ASender: TObject; var ACanClose: Boolean);
     procedure FormClosed(ASender: TObject; var AAction: TCloseAction);
+    // stile-ok: S10 firma imposta da TMouseWheelEvent (MousePos per valore)
     procedure FormWheel(ASender: TObject; AShift: TShiftState; AWheelDelta: Integer; AMousePos: TPoint;
       var AHandled: Boolean);
   public
@@ -561,6 +562,7 @@ begin
     FVoxelForm.Finish;
 end;
 
+// stile-ok: S10 firma imposta da TMouseWheelEvent (MousePos per valore)
 procedure TToolsMainForm.FormWheel(ASender: TObject; AShift: TShiftState; AWheelDelta: Integer; AMousePos: TPoint;
   var AHandled: Boolean);
 begin

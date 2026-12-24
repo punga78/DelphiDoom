@@ -162,7 +162,7 @@ begin
   FBtnLockMouse := TXcomToggleTextButton.Create(104, 16, 206, 110);
   FBtnRootWindowedMode := TXcomToggleTextButton.Create(104, 16, 206, 128);
   // the full screen modes of the display
-  if (Host.DisplayModes <> nil) then
+  if Assigned(Host.DisplayModes()) then
     FModes := Host.DisplayModes.Modes;
   if Length(FModes) > 0 then
     FindCurrentResolution(LOptions.DisplayWidth, LOptions.DisplayHeight)
@@ -226,7 +226,7 @@ begin
   FBtnRootWindowedMode.OnMouseClick(RootWindowedModeClick);
   Tip(FBtnRootWindowedMode, 'STR_FIXED_WINDOW_POSITION_DESC');
   FTxtLanguage.SetText(Tr('STR_DISPLAY_LANGUAGE'));
-  if (Host.LanguageProvider <> nil) then
+  if Assigned(Host.LanguageProvider()) then
     Host.LanguageProvider.List(FLanguages, LNames);
   FCbxLanguage.SetOptions(LNames);
   for LIndex := 0 to High(LNames) do
@@ -239,7 +239,7 @@ begin
   Tip(FCbxLanguage, 'STR_DISPLAY_LANGUAGE_DESC');
   LFilterNames := [Tr('STR_DISABLED').Text, 'Scale', 'HQx', 'xBRZ'];
   FFilters := ['', '', '', ''];
-  if Host.ShaderCatalog <> nil then
+  if Assigned(Host.ShaderCatalog()) then
     for LShader in Host.ShaderCatalog.Files do
     begin
       // the name of the file without ".OpenGL.shader", marked with the star of the OpenGL filters

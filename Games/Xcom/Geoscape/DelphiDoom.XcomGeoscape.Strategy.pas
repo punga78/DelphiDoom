@@ -56,7 +56,7 @@ class function TXcomStrategy.Random(AHost: TXcomStateHost): IXcomRandom;
 var
   LHolder: IXcomSavedGameHolder;
 begin
-  if not Supports(AHost.Session, IXcomSavedGameHolder, LHolder) or (LHolder.Random = nil) then
+  if not Supports(AHost.Session, IXcomSavedGameHolder, LHolder) or (not Assigned(LHolder.Random())) then
     raise EXcomGeoscapeException.Create(SXcomNoSavedGame);
   Result := LHolder.Random;
 end;

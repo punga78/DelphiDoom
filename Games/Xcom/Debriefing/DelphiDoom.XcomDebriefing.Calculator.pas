@@ -743,7 +743,7 @@ begin
       while LIndex < FGame.Ufos.Count do
         if (LMissionIndex >= 0) and (FGame.Ufos[LIndex].Mission = FGame.ActiveMissions[LMissionIndex]) then
           FGame.Ufos.Delete(LIndex)
-        else if (LMissionIndex < 0) and (FGame.Ufos[LIndex].Mission = nil) then
+        else if (LMissionIndex < 0) and (not Assigned(FGame.Ufos[LIndex].Mission)) then
           FGame.Ufos.Delete(LIndex)
         else
           Inc(LIndex);

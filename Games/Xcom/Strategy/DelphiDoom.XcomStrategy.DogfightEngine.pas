@@ -202,9 +202,9 @@ begin
     LEscape := FUfo.Rules.BreakOffTime + FRandom.Generate(0, FUfo.Rules.BreakOffTime) - 30 * Difficulty;
     FUfo.EscapeCountdown := Max(1, LEscape);
   end;
-  if WeaponAt(0) <> nil then
+  if Assigned(WeaponAt(0)) then
     FWeaponInterval[0] := WeaponRule(0).StandardReload;
-  if WeaponAt(1) <> nil then
+  if Assigned(WeaponAt(1)) then
     FWeaponInterval[1] := WeaponRule(1).StandardReload;
   // the size of the UFO on the radar
   if FUfo.Rules.Size = 'STR_VERY_SMALL' then
@@ -537,7 +537,7 @@ begin
     for LIndex := 0 to FCraft.Rules.Weapons - 1 do
     begin
       LWeapon := WeaponAt(LIndex);
-      if LWeapon = nil then
+      if not Assigned(LWeapon) then
         Continue;
       LTimer := FWeaponCountdown[Min(LIndex, 1)];
       // weapon firing
@@ -732,7 +732,7 @@ begin
   for LIndex := 0 to FCraft.Weapons.Count - 1 do
   begin
     LWeapon := FCraft.Weapons[LIndex];
-    if LWeapon = nil then
+    if not Assigned(LWeapon) then
       Continue;
     if (WeaponRule(LIndex).Range > LMax) and (LWeapon.Ammo > 0) then
       LMax := WeaponRule(LIndex).Range;
@@ -752,7 +752,7 @@ begin
   for LIndex := 0 to FCraft.Weapons.Count - 1 do
   begin
     LWeapon := FCraft.Weapons[LIndex];
-    if LWeapon = nil then
+    if not Assigned(LWeapon) then
       Continue;
     if (WeaponRule(LIndex).Range < LMin) and (LWeapon.Ammo > 0) then
       LMin := WeaponRule(LIndex).Range;
@@ -769,7 +769,7 @@ var
 begin
   // AWhich: 1 cautious reload, 2 standard, 3 aggressive
   for LIndex := 0 to 1 do
-    if WeaponAt(LIndex) <> nil then
+    if Assigned(WeaponAt(LIndex)) then
       case AWhich of
         1: FWeaponInterval[LIndex] := WeaponRule(LIndex).CautiousReload;
         2: FWeaponInterval[LIndex] := WeaponRule(LIndex).StandardReload;

@@ -80,7 +80,7 @@ var
   LSong: TBytes;
 begin
   Result := nil;
-  if (FSongs = nil) or (FSongs.Count = 0) or (ARule.CatPos < 0) then
+  if (not Assigned(FSongs)) or (FSongs.Count = 0) or (ARule.CatPos < 0) then
     Exit;
   LTrack := ARule.CatPos;
   if LTrack < FSongs.Count then
@@ -94,7 +94,7 @@ begin
   end;
   if Length(LSong) = 0 then
     Exit;
-  if FAdlibPlayer = nil then
+  if not Assigned(FAdlibPlayer) then
     FAdlibPlayer := FAdlibPlayerFactory();
   Result := TXcomAdlibTrack.Create(FAdlibPlayer, FSettings, LSong, ARule.Normalization);
 end;

@@ -206,7 +206,7 @@ end;
 
 procedure TXcomBasescapeState.ViewLeftClick(AAction: TXcomAction);
 begin
-  if FView.SelectedFacility <> nil then
+  if Assigned(FView.SelectedFacility()) then
     Open(bsDismantle, FView.SelectedFacility);
 end;
 
@@ -224,7 +224,7 @@ begin
   LRule := FRuleset.Facilities.Find(LFacility.Rules.FacilityType);
   if LRule.Crafts > 0 then
   begin
-    if FView.CraftOf(LFacility) = nil then
+    if not Assigned(FView.CraftOf(LFacility)) then
       Open(bsCrafts)
     else
       Open(bsCraftInfo, LFacility);
@@ -257,7 +257,7 @@ begin
   begin
     LRule := FRuleset.Facilities.Find(LFacility.Rules.FacilityType);
     LText := Tr(LRule.FacilityType);
-    if (LRule.Crafts <> 0) and (LFacility.BuildTime = 0) and (FView.CraftOf(LFacility) <> nil) then
+    if (LRule.Crafts <> 0) and (LFacility.BuildTime = 0) and Assigned(FView.CraftOf(LFacility)) then
     begin
       LCraftText := Tr('STR_CRAFT_');
       LCraftText := LCraftText.Arg(FView.CraftOf(LFacility).Name);

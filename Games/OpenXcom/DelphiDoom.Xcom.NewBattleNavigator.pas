@@ -74,7 +74,7 @@ procedure TXcomNewBattleNavigator.Launch(const AChoice: TXcomNewBattleChoice);
 var
   LRequest: TXcomMissionRequest;
 begin
-  if ((AChoice.Craft = nil) and (AChoice.Base = nil)) or (FLauncher = nil) then
+  if ((not Assigned(AChoice.Craft)) and (not Assigned(AChoice.Base))) or (not Assigned(FLauncher)) then
   begin
     FHost.PushState(TXcomErrorMessageState.ForOrigin(FHost, ooMenu, SNoBaseDefense,
       PXcomColors(FHost.Resources.GetPalette('PAL_GEOSCAPE'))));

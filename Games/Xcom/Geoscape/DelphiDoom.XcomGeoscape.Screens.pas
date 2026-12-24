@@ -122,7 +122,7 @@ end;
 
 procedure TXcomGeoscapeScreens.OpenTarget(ATarget: TXcomTarget; ACraft: TXcomCraft);
 begin
-  if ACraft <> nil then
+  if Assigned(ACraft) then
     OpenConfirmDestination(ACraft, ATarget)
   else if ATarget is TXcomBase then
     OpenIntercept(TXcomBase(ATarget), nil)

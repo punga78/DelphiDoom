@@ -61,7 +61,7 @@ var
 begin
   // a strong reference for the time of the call: this is the thread of the output
   LSource := FSource;
-  if LSource <> nil then
+  if Assigned(LSource) then
     LSource.Render(ABuffer, AByteCount)
   else
     FillChar(ABuffer^, AByteCount, 0);

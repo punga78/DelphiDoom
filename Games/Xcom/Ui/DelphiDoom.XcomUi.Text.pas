@@ -335,7 +335,7 @@ var
   LCount: Integer;
   LCode: Cardinal;
 begin
-  if (FFont = nil) or (FLanguage = nil) then
+  if (not Assigned(FFont)) or (not Assigned(FLanguage)) then
     Exit;
   LCodes := TXcomFont.CodePoints(FText);
   FProcessed.Clear;
@@ -472,7 +472,7 @@ var
 begin
   inherited Draw;
   PrepareInk;
-  if (FText = '') or (FFont = nil) then
+  if (FText = '') or (not Assigned(FFont)) then
     Exit;
   if FDebugUi then
   begin

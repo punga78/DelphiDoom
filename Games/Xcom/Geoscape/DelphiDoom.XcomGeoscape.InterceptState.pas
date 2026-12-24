@@ -184,7 +184,7 @@ begin
     and not LCraft.LowFuel and not LCraft.MissionComplete) then
   begin
     Host.PopState;
-    if FTarget = nil then
+    if not Assigned(FTarget) then
     begin
       if Assigned(FOnSelectDestination) then
         FOnSelectDestination(LCraft);

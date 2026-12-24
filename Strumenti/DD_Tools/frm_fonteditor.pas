@@ -133,6 +133,7 @@ type
     procedure PreviewPaintPaint(ASender: TObject);
     procedure FormCloseQueried(ASender: TObject; var ACanClose: Boolean);
     procedure FormClosed(ASender: TObject; var AAction: TCloseAction);
+    // stile-ok: S10 firma imposta da TMouseWheelEvent (MousePos per valore)
     procedure FormWheel(ASender: TObject; AShift: TShiftState; AWheelDelta: Integer; AMousePos: TPoint;
       var AHandled: Boolean);
   public
@@ -856,7 +857,7 @@ begin
 end;
 
 procedure TFontEditorForm.FormWheel(ASender: TObject; AShift: TShiftState; AWheelDelta: Integer;
-  AMousePos: TPoint; var AHandled: Boolean);
+  AMousePos: TPoint; var AHandled: Boolean); // stile-ok: S10 firma di TMouseWheelEvent
 begin
   if (not Assigned(FPresenter)) or (not (ssCtrl in AShift)) then
     Exit;

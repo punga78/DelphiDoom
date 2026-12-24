@@ -99,7 +99,7 @@ begin
   begin
     LSaver := Host.SavedGameSaver;
     // a host that cannot leave the game (a test without a saver) closes the screen
-    if LSaver <> nil then
+    if Assigned(LSaver) then
       LSaver.AbandonGame
     else
       Host.PopState;

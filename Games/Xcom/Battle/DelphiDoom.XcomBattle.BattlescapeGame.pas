@@ -435,7 +435,7 @@ end;
 
 procedure TXcomBattlescapeGame.EndAITurnOrSelectNext;
 begin
-  if FSave.SelectNextPlayerUnit(True, FAISecondMove) = nil then
+  if not Assigned(FSave.SelectNextPlayerUnit(True, FAISecondMove)) then
   begin
     if not FSave.DebugMode then
     begin
@@ -886,7 +886,7 @@ begin
             FView.CacheUnit(FSave.SelectedUnit);
           end;
           FAIActionCounter := 0;
-          if (FStates.Count = 0) and (FSave.SelectNextPlayerUnit(True) = nil) then
+          if (FStates.Count = 0) and (not Assigned(FSave.SelectNextPlayerUnit(True))) then
           begin
             if not FSave.DebugMode then
             begin

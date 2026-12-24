@@ -89,11 +89,11 @@ var
   LBytes: TBytes;
 begin
   Result := nil;
-  if FResources = nil then
+  if not Assigned(FResources) then
     Exit;
   if FFormat = mfGm then
   begin
-    if (FCatalog = nil) or (ARule.CatPos < 0) or (ARule.CatPos >= FCatalog.Count) then
+    if (not Assigned(FCatalog)) or (ARule.CatPos < 0) or (ARule.CatPos >= FCatalog.Count) then
       Exit;
     try
       LBytes := TXcomGmConverter.Convert(FCatalog.Load(ARule.CatPos, False));

@@ -157,7 +157,7 @@ begin
       FHost.PushState(TXcomPurchaseState.Create(FHost, ABase));
     bsCraftInfo:
       if (AParent is TXcomBasescapeState) and Assigned(AFacility) and
-        (TXcomBasescapeState(AParent).View.CraftOf(AFacility) <> nil) then
+        Assigned(TXcomBasescapeState(AParent).View.CraftOf(AFacility)) then
       begin
         LCraftIndex := ABase.Crafts.IndexOf(TXcomBasescapeState(AParent).View.CraftOf(AFacility));
         if LCraftIndex >= 0 then

@@ -186,7 +186,7 @@ end;
 
 function TXcomOptionsAdvancedState.ExtraRows: Integer;
 begin
-  if Host.ExtraOptions <> nil then
+  if Assigned(Host.ExtraOptions()) then
     Result := Host.ExtraOptions.Count
   else
     Result := 0;

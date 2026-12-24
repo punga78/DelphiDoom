@@ -146,7 +146,7 @@ end;
 
 function TXcomMixer.Open: Boolean;
 begin
-  if FOutput = nil then
+  if not Assigned(FOutput) then
     Exit(False);
   if not FOpen then
     FOpen := FOutput.Open(FRate, Self);
@@ -344,11 +344,11 @@ procedure TXcomMixer.PlayTrack(const ATrack: IXcomMusicTrack; ALoop: Integer);
 begin
   FLock.Enter;
   try
-    if (FTrack <> nil) and (FTrack <> ATrack) then
+    if Assigned(FTrack) and (FTrack <> ATrack) then
       FTrack.Stop;
     FTrack := ATrack;
     FPaused := False;
-    if FTrack <> nil then
+    if Assigned(FTrack) then
       FTrack.Start(ALoop);
   finally
     FLock.Leave;
@@ -359,7 +359,7 @@ procedure TXcomMixer.StopTrack;
 begin
   FLock.Enter;
   try
-    if FTrack <> nil then
+    if Assigned(FTrack) then
       FTrack.Stop;
     FTrack := nil;
   finally
@@ -398,7 +398,7 @@ begin
   FillChar(ABuffer^, ABytes, 0);
   FLock.Enter;
   try
-    if (FTrack <> nil) and (not FPaused) then
+    if Assigned(FTrack) and (not FPaused) then
     begin
       if Length(FTemp) < LCount then
         SetLength(FTemp, LCount);

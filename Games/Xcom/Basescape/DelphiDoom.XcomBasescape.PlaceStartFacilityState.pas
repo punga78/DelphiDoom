@@ -67,7 +67,7 @@ begin
     LPalette := Default(TXcomInterfaceElement);
     LPalette.Color := -1;
     LInterface := Host.Resources.GetInterface('basescape');
-    if LInterface <> nil then
+    if Assigned(LInterface) then
     begin
       LInterface.TryGetElement('errorMessage', LMessage);
       LInterface.TryGetElement('errorPalette', LPalette);

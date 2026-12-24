@@ -115,7 +115,7 @@ var
 begin
   Result := '';
   LAddresses := AInfo;
-  if LAddresses = nil then
+  if not Assigned(LAddresses) then
     Exit;
   LIndex := 0;
   while (LIndex < MAX_ADDRESSES) and (LAddresses^[LIndex] <> 0) do
@@ -129,7 +129,7 @@ end;
 
 class procedure TXcomStackScan.Release(AInfo: Pointer);
 begin
-  if AInfo <> nil then
+  if Assigned(AInfo) then
     Dispose(PAddresses(AInfo));
 end;
 

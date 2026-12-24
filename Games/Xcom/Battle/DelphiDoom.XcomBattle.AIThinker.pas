@@ -165,7 +165,7 @@ begin
   FModule.KnownEnemies := CountKnownTargets;
   FModule.VisibleEnemies := SelectNearestTarget;
   FModule.SpottingEnemies := GetSpottingUnits(FUnit.Position);
-  FModule.Melee := (FUnit.GetMeleeWeapon <> nil);
+  FModule.Melee := Assigned(FUnit.GetMeleeWeapon());
   FModule.Rifle := False;
   FModule.Blaster := False;
   FModule.Reachable := FPathfinding.FindReachable(FUnit, FUnit.TimeUnits);
@@ -583,7 +583,7 @@ begin
     // if we have both types of weapon, make a determination on which to use
     if FModule.Melee and FModule.Rifle then
       SelectMeleeOrRanged;
-    if (FUnit.GetGrenadeFromBelt <> nil) then
+    if Assigned(FUnit.GetGrenadeFromBelt()) then
       GrenadeAction;
     if FModule.Melee then
       MeleeAction;
@@ -1050,7 +1050,7 @@ begin
   end;
   // no way to fight: do not even try
   if (not FModule.Melee) and (not FModule.Rifle) and (not FModule.Blaster) and
-    (not (FUnit.GetGrenadeFromBelt <> nil)) and (FUnit.Stats.PsiSkill = 0) then
+    (not Assigned(FUnit.GetGrenadeFromBelt())) and (FUnit.Stats.PsiSkill = 0) then
   begin
     LCombatOdds := 0;
     LAmbushOdds := 0;
@@ -1643,7 +1643,7 @@ var
   LDamageFloat: Single;
 begin
   LRangedWeapon := FModule.AttackAction.Weapon.Rules;
-  if (FUnit.GetMeleeWeapon <> nil) then
+  if Assigned(FUnit.GetMeleeWeapon()) then
     LMeleeWeapon := FUnit.GetMeleeWeapon.Rules
   else
     LMeleeWeapon := nil;

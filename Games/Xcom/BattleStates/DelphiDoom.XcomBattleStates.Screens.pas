@@ -179,7 +179,7 @@ function TXcomBattleScreens.QuickLoad(AParent: TXcomState): TXcomState;
 begin
   Result := nil;
   // LoadGameState::init: a quick load without a quick save does nothing
-  if (AParent.Host.SaveCatalog <> nil) and AParent.Host.SaveCatalog.SaveExists(TXcomSaveNames.QUICKSAVE) then
+  if Assigned(AParent.Host.SaveCatalog()) and AParent.Host.SaveCatalog.SaveExists(TXcomSaveNames.QUICKSAVE) then
     Result := TXcomLoadGameState.Create(AParent.Host, ooBattlescape, TXcomSaveNames.QUICKSAVE, AParent.Palette);
 end;
 

@@ -69,7 +69,7 @@ end;
 
 function TXcomCatSongs.Count: Integer;
 begin
-  if FAdlib = nil then
+  if not Assigned(FAdlib) then
     Result := 0
   else
     Result := FAdlib.TrackCount;
@@ -82,7 +82,7 @@ end;
 
 function TXcomCatSongs.IntroCount: Integer;
 begin
-  if FIntro = nil then
+  if not Assigned(FIntro) then
     Result := 0
   else
     Result := FIntro.TrackCount;
