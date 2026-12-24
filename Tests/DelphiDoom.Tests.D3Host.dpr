@@ -334,6 +334,15 @@ uses
   DelphiDoom.Doom3.View.LevelFiles in '..\IdTech4\Doom3\DelphiDoom.Doom3.View.LevelFiles.pas',
   DelphiDoom.Doom3.View.Loop in '..\IdTech4\Doom3\DelphiDoom.Doom3.View.Loop.pas',
   DelphiDoom.Doom3.View.Application in '..\IdTech4\Doom3\DelphiDoom.Doom3.View.Application.pas',
+  DelphiDoom.Tests.Doom3.HeadlessStubs in 'Source\DelphiDoom.Tests.Doom3.HeadlessStubs.pas',
+  DelphiDoom.Tests.Doom3.ProcessSystem in 'Source\DelphiDoom.Tests.Doom3.ProcessSystem.pas',
+  DelphiDoom.Tests.Doom3.FakeWriteFile in 'Source\DelphiDoom.Tests.Doom3.FakeWriteFile.pas',
+  DelphiDoom.Tests.Doom3.EngineFile in 'Source\DelphiDoom.Tests.Doom3.EngineFile.pas',
+  DelphiDoom.Tests.Doom3.Files in 'Source\DelphiDoom.Tests.Doom3.Files.pas',
+  DelphiDoom.Tests.Doom3.EngineLinks in 'Source\DelphiDoom.Tests.Doom3.EngineLinks.pas',
+  DelphiDoom.Tests.Doom3.EngineSteps in 'Source\DelphiDoom.Tests.Doom3.EngineSteps.pas',
+  DelphiDoom.Tests.Doom3.SoundLog in 'Source\DelphiDoom.Tests.Doom3.SoundLog.pas',
+  DelphiDoom.Tests.Doom3.GuiMaterial in 'Source\DelphiDoom.Tests.Doom3.GuiMaterial.pas',
   DelphiDoom.Tests.Doom3.View.Data in 'Source\DelphiDoom.Tests.Doom3.View.Data.pas',
   DelphiDoom.Tests.Doom3.View.FakeKeys in 'Source\DelphiDoom.Tests.Doom3.View.FakeKeys.pas',
   DelphiDoom.Tests.Doom3.View.FakePointer in 'Source\DelphiDoom.Tests.Doom3.View.FakePointer.pas',
@@ -348,6 +357,8 @@ uses
   DelphiDoom.Tests.Doom3.View.FlatColor in 'Source\DelphiDoom.Tests.Doom3.View.FlatColor.pas',
   DelphiDoom.Tests.Doom3.View.MapEntities in 'Source\DelphiDoom.Tests.Doom3.View.MapEntities.pas',
   DelphiDoom.Tests.Doom3.View.SceneBuilder in 'Source\DelphiDoom.Tests.Doom3.View.SceneBuilder.pas',
+  DelphiDoom.Tests.Models.StaticBuilders in 'Source\DelphiDoom.Tests.Models.StaticBuilders.pas',
+  DelphiDoom.Tests.Doom3.View.ModelLibrary in 'Source\DelphiDoom.Tests.Doom3.View.ModelLibrary.pas',
   DelphiDoom.Tests.Doom3.View.EntityModels in 'Source\DelphiDoom.Tests.Doom3.View.EntityModels.pas',
   DelphiDoom.Tests.Doom3.View.Application in 'Source\DelphiDoom.Tests.Doom3.View.Application.pas',
   DelphiDoom.Tests.Wad.MemoryDisk in 'Source\DelphiDoom.Tests.Wad.MemoryDisk.pas',
@@ -398,6 +409,7 @@ uses
   DelphiDoom.Tests.Doom3.Application in 'Source\DelphiDoom.Tests.Doom3.Application.pas',
   DelphiDoom.Tests.Doom3.Guis in 'Source\DelphiDoom.Tests.Doom3.Guis.pas',
   DelphiDoom.Tests.Doom3.CVars in 'Source\DelphiDoom.Tests.Doom3.CVars.pas',
+  DelphiDoom.Tests.Doom3.CVarsValues in 'Source\DelphiDoom.Tests.Doom3.CVarsValues.pas',
   DelphiDoom.Tests.D3Game.PlayerMapLoader in 'Source\DelphiDoom.Tests.D3Game.PlayerMapLoader.pas';
 
 var
