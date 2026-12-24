@@ -25,6 +25,9 @@ type
     FTable: IConfigurationTable;
     FFormat: IConfigurationFormat;
   public
+    /// <summary>
+    ///   Creates the store over a table and the format that parses and prints its values.
+    /// </summary>
     /// <remarks>Raises EArgumentNilException if one of them is nil</remarks>
     constructor Create(const ATable: IConfigurationTable; const AFormat: IConfigurationFormat);
     /// <summary>

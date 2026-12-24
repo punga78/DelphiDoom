@@ -29,6 +29,9 @@ type
     /// <summary>True if both sides of the line are numbers of sides of the level (the flags of a line can be changed only then)</summary>
     function HasBothSides(const ALine: Integer): Boolean;
   public
+    /// <summary>
+    ///   Creates the line functions over the level of AWorld, for the game AGame.
+    /// </summary>
     /// <exception cref="EArgumentNilException">If the world is nil</exception>
     constructor Create(const AWorld: IScriptWorld; const AGame: TScriptGame);
     /// <summary>

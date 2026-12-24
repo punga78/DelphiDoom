@@ -52,6 +52,10 @@ type
     FGame: TScriptGame;
     FBindings: TObjectList<TScriptKeyBinding>;
   public
+    /// <summary>
+    ///   Creates the keyboard functions over ASource, for the game AGame. Raises EArgumentNilException if the source is
+    ///   nil.
+    /// </summary>
     /// <exception cref="EArgumentNilException">If the source is nil</exception>
     constructor Create(const ASource: IScriptKeyboardSource; const AGame: TScriptGame);
     destructor Destroy; override;

@@ -31,6 +31,10 @@ type
     FDefaultFileName: string;
     procedure LoadDefaultFile(const AFileName, AProgramName: string; ATryWrite: Boolean);
   public
+    /// <summary>
+    ///   Stores the dependencies and the names used for the file of default arguments; the command line is built only by
+    ///   Collect.
+    /// </summary>
     /// <param name="ASaveFileNames">Gives the name of the default file on a CD-ROM</param>
     /// <param name="AApplicationName">The name in the template of the default file (APPNAME)</param>
     /// <param name="ADefaultFileName">The file of default arguments (DEFARGVFILENAME)</param>

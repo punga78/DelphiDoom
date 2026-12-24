@@ -19,19 +19,24 @@ uses
   System.SysUtils, System.Generics.Collections, DelphiDoom.Logging.Intf, DelphiDoom.Models.Static.Md3.Intf,
   DelphiDoom.Models.Md3Reader.Intf,
   DelphiDoom.Models.Q3Player.Intf,
-  DelphiDoom.Models.Q3TagLerper.Intf, DelphiDoom.Q3Render.Types, DelphiDoom.Q3Render.Intf;
+  DelphiDoom.Models.Q3TagLerper.Intf, DelphiDoom.Models.Md4.Intf, DelphiDoom.Models.Md4Reader.Intf,
+  DelphiDoom.Q3Render.Types, DelphiDoom.Q3Render.Intf;
 
 type
   /// <summary>
-  ///   The models a game asks for. A name "*N" is the brush model N of the world; anything else is an md3 read through
+  ///   The models a game asks for. A name "*N" is the brush model N of the world; anything else is an md3 or md4 read
+  ///   through
   ///   IQ3RenderFiles with its lower levels of detail (name_1.md3, name_2.md3) as RE_RegisterModel does, and the
   ///   shaders its surfaces name are registered, as R_LoadMD3 does with R_FindShader. A model that cannot be read is
   ///   remembered as missing (the C keeps a MOD_BAD entry for the same reason)
   /// </summary>
   /// <remarks>
-  ///   Not ported: MD4 (".md4" skeletal models: no file of OpenArena has one), the check of the md3 offsets and
-  ///   byte swapping (the reader checks the offsets and raises), and the order of the shader indexes. Models of
-  ///   one handle: lod 0 only is kept (the other levels are read to register their shaders)
+  ///   A file that starts with "IDP4" is an md4 (R_LoadMD4); it is the model of the handle when it is the file of the
+  ///   name itself, as the levels of detail of the name are always ".md3". An md4 has no tags and no bounds (md3[0]
+  ///   is NULL in the C) and its levels of detail are inside the file, of which only the first is drawn.
+  ///   Not ported: MDR (not in the source of Quake III), the check of the md3 offsets and byte swapping (the readers
+  ///   check the offsets and raise) and the order of the shader indexes. Models of one handle: lod 0 only is kept
+  ///   (the other md3 levels are read to register their shaders)
   /// </remarks>
   TQ3ModelRegistry = class(TInterfacedObject, IQ3ModelRegistry)
   strict private
@@ -42,10 +47,12 @@ type
         /// <summary>mod->md3[lod]: the levels of detail that were loaded, nil where the files had none</summary>
         Lods: array[0..Q3_RENDER_MD3_MAX_LODS - 1] of IMd3Model;
         NumLods: Integer;
+        Md4: IMd4Model;
       end;
   strict private
     FFiles: IQ3RenderFiles;
     FReader: IMd3Reader;
+    FMd4Reader: IMd4Reader;
     FShaders: IQ3ShaderRegistry;
     FTags: IQ3TagLerper;
     FLog: ILog;
@@ -53,11 +60,12 @@ type
     FHandles: TDictionary<string, Integer>;
     FEntries: TList<TEntry>;
     FMissing: TList<string>;
-    function LoadFile(const AFileName, AName: AnsiString; out AModel: IMd3Model): Boolean;
+    function LoadFile(const AFileName, AName: AnsiString; out AModel: IMd3Model; out AMd4: IMd4Model): Boolean;
+    procedure RegisterMd4Shaders(const AModel: IMd4Model);
   public
-    /// <summary>EArgumentNilException when one of the first four is nil</summary>
+    /// <summary>EArgumentNilException when one of the first five is nil</summary>
     constructor Create(const AFiles: IQ3RenderFiles; const AReader: IMd3Reader; const AShaders: IQ3ShaderRegistry;
-      const ATags: IQ3TagLerper; const ALog: ILog = nil);
+      const ATags: IQ3TagLerper; const AMd4Reader: IMd4Reader; const ALog: ILog = nil);
     destructor Destroy; override;
     /// <inheritdoc/>
     function Register(const AName: AnsiString): Integer;
@@ -65,6 +73,8 @@ type
     procedure SetWorld(const AWorld: IQ3RenderWorld);
     /// <inheritdoc/>
     function GetModel(AHandle: Integer): IMd3Model;
+    /// <inheritdoc/>
+    function GetMd4(AHandle: Integer): IMd4Model;
     /// <inheritdoc/>
     function LodCount(AHandle: Integer): Integer;
     /// <inheritdoc/>
@@ -85,10 +95,10 @@ type
 implementation
 
 uses
-  DelphiDoom.Models.Static.Md3.Types, DelphiDoom.Models.Q3Player.Types;
+  DelphiDoom.Models.Static.Md3.Types, DelphiDoom.Models.Q3Player.Types, DelphiDoom.Models.Md4.Types;
 
 constructor TQ3ModelRegistry.Create(const AFiles: IQ3RenderFiles; const AReader: IMd3Reader;
-  const AShaders: IQ3ShaderRegistry; const ATags: IQ3TagLerper; const ALog: ILog);
+  const AShaders: IQ3ShaderRegistry; const ATags: IQ3TagLerper; const AMd4Reader: IMd4Reader; const ALog: ILog);
 begin
   inherited Create;
   if not Assigned(AFiles) then
@@ -99,6 +109,9 @@ begin
     raise EArgumentNilException.Create('AShaders');
   if not Assigned(ATags) then
     raise EArgumentNilException.Create('ATags');
+  if not Assigned(AMd4Reader) then
+    raise EArgumentNilException.Create('AMd4Reader');
+  FMd4Reader := AMd4Reader;
   FFiles := AFiles;
   FReader := AReader;
   FShaders := AShaders;
@@ -131,16 +144,39 @@ begin
     end;
 end;
 
-function TQ3ModelRegistry.LoadFile(const AFileName, AName: AnsiString; out AModel: IMd3Model): Boolean;
+procedure TQ3ModelRegistry.RegisterMd4Shaders(const AModel: IMd4Model);
+var
+  LLod, LSurface: Integer;
+  LLevel: TMd4Lod;
+begin
+  // R_LoadMD4 finds the shader of every surface of every level of detail
+  for LLod := 0 to AModel.NumLods - 1 do
+  begin
+    LLevel := AModel.Lods[LLod];
+    for LSurface := 0 to High(LLevel.Surfaces) do
+      if LLevel.Surfaces[LSurface].Shader <> '' then
+        FShaders.Register(LLevel.Surfaces[LSurface].Shader);
+  end;
+end;
+
+function TQ3ModelRegistry.LoadFile(const AFileName, AName: AnsiString; out AModel: IMd3Model;
+  out AMd4: IMd4Model): Boolean;
 var
   LData: TBytes;
   LSurface, LShader: Integer;
 begin
   AModel := nil;
+  AMd4 := nil;
   Result := False;
   if not FFiles.ReadFile(AFileName, LData) then
     Exit;
   try
+    if (Length(LData) >= SizeOf(Integer)) and (PInteger(LData)^ = MD4_IDENT) then
+    begin
+      AMd4 := FMd4Reader.Read(LData, AName);
+      RegisterMd4Shaders(AMd4);
+      Exit(True);
+    end;
     AModel := FReader.Read(LData, string(AName));
   except
     on E: Exception do
@@ -163,6 +199,7 @@ var
   LKey: string;
   LEntry: TEntry;
   LModel: IMd3Model;
+  LMd4: IMd4Model;
   LIndex, LLod, LBrush: Integer;
   LFileName: AnsiString;
   LDot: Integer;
@@ -202,16 +239,25 @@ begin
         LFileName := Copy(AName, 1, LDot - 1);
       LFileName := LFileName + AnsiString(Format('_%d.md3', [LLod]));
     end;
-    if LoadFile(LFileName, AName, LModel) then
+    if not LoadFile(LFileName, AName, LModel, LMd4) then
+      Continue;
+    if Assigned(LModel) then
     begin
       LEntry.Lods[LLod] := LModel;
       Inc(LEntry.NumLods);
       if LLod = 0 then
         LEntry.Model := LModel;
+    end
+    else if LLod = 0 then
+    begin
+      // mod->type = MOD_MD4: the md3 of the other levels are not drawn (mod->md3[0] is NULL)
+      LEntry := Default(TEntry);
+      LEntry.BrushIndex := -1;
+      LEntry.Md4 := LMd4;
     end;
   end;
   LIndex := 0;
-  if not Assigned(LEntry.Model) then
+  if not Assigned(LEntry.Model) and not Assigned(LEntry.Md4) then
   begin
     FHandles.Add(LKey, LIndex);
     FMissing.Add(LKey);
@@ -226,6 +272,14 @@ function TQ3ModelRegistry.GetModel(AHandle: Integer): IMd3Model;
 begin
   if (AHandle >= 1) and (AHandle <= FEntries.Count) then
     Result := FEntries[AHandle - 1].Model
+  else
+    Result := nil;
+end;
+
+function TQ3ModelRegistry.GetMd4(AHandle: Integer): IMd4Model;
+begin
+  if (AHandle >= 1) and (AHandle <= FEntries.Count) then
+    Result := FEntries[AHandle - 1].Md4
   else
     Result := nil;
 end;

@@ -56,6 +56,10 @@ type
       const ARelation: TScriptActorRelation);
     function Collect(const ASelection: TScriptActorSelection; const AArgument: Integer): TArray<Cardinal>;
   public
+    /// <summary>
+    ///   Creates the actor functions of the scripts over the map objects of the source, the context of the call and the
+    ///   players, for the game AGame.
+    /// </summary>
     /// <exception cref="EArgumentNilException">If the source, the context or the players are nil</exception>
     constructor Create(const ASource: IScriptActorSource; const AContext: IScriptActorContext;
       const APlayers: IScriptPlayers; const AGame: TScriptGame);

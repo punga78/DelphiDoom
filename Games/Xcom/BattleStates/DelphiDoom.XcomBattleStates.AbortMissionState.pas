@@ -68,7 +68,8 @@ implementation
 uses
   System.Generics.Collections, DelphiDoom.XcomUi.Types, DelphiDoom.XcomMod.MapData,
   DelphiDoom.XcomMod.AlienDeployment, DelphiDoom.XcomMod.MapScript, DelphiDoom.XcomBattle.Model,
-  DelphiDoom.XcomBattle.Types, DelphiDoom.XcomBattle.SavedBattleGame, DelphiDoom.XcomBattleStates.Session.Intf;
+  DelphiDoom.XcomBattle.Types, DelphiDoom.XcomBattle.SavedBattleGame, DelphiDoom.XcomBattleStates.Session.Intf,
+  DelphiDoom.XcomBattle.PlayerAreas;
 
 const
   // SpecialTileType
@@ -206,34 +207,8 @@ begin
 end;
 
 procedure TXcomAbortMissionState.CountUnits;
-var
-  LBattle: TXcomSavedBattleGame;
-  LUnit: TXcomBattleUnit;
-  LTile: TXcomTile;
-  LFloor: TXcomMapData;
-  LSpecial: Integer;
 begin
-  LBattle := FParent.Session.Battle;
-  for LUnit in LBattle.Units do
-  begin
-    if (LUnit.OriginalFaction <> FACTION_PLAYER) or (LUnit.Status = STATUS_DEAD) or
-      (LUnit.Status = STATUS_IGNORE_ME) then
-      Continue;
-    LSpecial := -1;
-    LTile := LBattle.TileAt(LUnit.Position);
-    if Assigned(LTile) then
-    begin
-      LFloor := LTile.MapData[XCOM_PART_FLOOR];
-      if Assigned(LFloor) then
-        LSpecial := LFloor.SpecialType;
-    end;
-    if LSpecial = START_POINT then
-      Inc(FInEntrance)
-    else if LSpecial = END_POINT then
-      Inc(FInExit)
-    else
-      Inc(FOutside);
-  end;
+  TXcomPlayerAreas.Count(FParent.Session.Battle, FInEntrance, FInExit, FOutside);
 end;
 
 procedure TXcomAbortMissionState.BtnOkClick(AAction: TXcomAction);

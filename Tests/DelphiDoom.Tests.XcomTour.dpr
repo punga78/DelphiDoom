@@ -22,6 +22,7 @@ uses
   DelphiDoom.Tests.XcomEngine.World in 'Source\DelphiDoom.Tests.XcomEngine.World.pas',
   DelphiDoom.Tests.XcomTour.MsvcRandomParity in 'Source\DelphiDoom.Tests.XcomTour.MsvcRandomParity.pas',
   DelphiDoom.Tests.XcomTour.PolygonLookupParity in 'Source\DelphiDoom.Tests.XcomTour.PolygonLookupParity.pas',
+  DelphiDoom.Tests.XcomTour.AreSameEdge in 'Source\DelphiDoom.Tests.XcomTour.AreSameEdge.pas',
   DelphiDoom.Tests.XcomGeoscape.Popups in 'Source\DelphiDoom.Tests.XcomGeoscape.Popups.pas',
   DelphiDoom.Tests.XcomGeoscape.MonthlyReportState in 'Source\DelphiDoom.Tests.XcomGeoscape.MonthlyReportState.pas',
   DelphiDoom.Tests.XcomGeoscape.MissionLauncher in 'Source\DelphiDoom.Tests.XcomGeoscape.MissionLauncher.pas',

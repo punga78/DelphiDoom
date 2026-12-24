@@ -30,6 +30,9 @@ type
     FVr: array[0..255] of Integer;
     FAlpha: Cardinal;
   public
+    /// <summary>
+    ///   Builds the color tables, rounding in Single precision as the original does.
+    /// </summary>
     /// <param name="AAlpha">The alpha byte of the pixels: $FF as Quake III, 0 as Doom 3</param>
     constructor Create(AAlpha: Byte);
     /// <summary>yuv_to_rgb24 (Cr is the parameter u and Cb is v, as the file stores them)</summary>

@@ -30,6 +30,9 @@ type
     FGame: TScriptGame;
     function IsInIndex(const APlayer: Integer; const AIndex: Integer; const ACount: Integer): Boolean;
   public
+    /// <summary>
+    ///   Creates the player functions over the players of ASource, for the game AGame.
+    /// </summary>
     /// <exception cref="EArgumentNilException">If the source is nil</exception>
     constructor Create(const ASource: IScriptPlayerSource; const AGame: TScriptGame);
     /// <summary>

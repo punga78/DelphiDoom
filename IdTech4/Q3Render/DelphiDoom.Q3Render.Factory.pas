@@ -91,7 +91,7 @@ uses
   DelphiDoom.Q3Render.Host.Adapter,
   DelphiDoom.Q3Render.Shader.Table, DelphiDoom.Q3Render.Frame.Renderer,
   DelphiDoom.Q3Render.Frame.GlCallCounter, DelphiDoom.Q3Render.Texture.Store, DelphiDoom.Q3Render.Files.TextSource,
-  DelphiDoom.Models.Q3Player.Skin.Intf;
+  DelphiDoom.Models.Q3Player.Skin.Intf, DelphiDoom.Models.Md4.Factory;
 
 class function TQ3RenderFactory.CreateFiles(const AFileSystem: IGameFileSystem): IQ3RenderFiles;
 begin
@@ -118,7 +118,7 @@ begin
   LShaders := TQ3ShaderRegistry.Create(TDeclFactory.CreateQuake3ShaderManagerOnFileSystem(AFileSystem, nil, nil),
     LImages);
   LModels := TQ3ModelRegistry.Create(LFiles, TStaticModelFactory.CreateMd3Reader, LShaders,
-    TQ3PlayerFactory.CreateTagLerper, ALog);
+    TQ3PlayerFactory.CreateTagLerper, TMd4Factory.CreateReader, ALog);
   LWorld := TQ3WorldLoader.Create(LFiles, TBspFactory.CreateReader, TBspFactory.CreateTreeLoader,
     TBspFactory.CreateVisibilityLoader, TBspFactory.CreateLightmapLoader, TBspFactory.CreateLightGridLoader,
     TBspFactory.CreateFaceLoader(AColorShift), TBspFactory.CreateTriangleLoader(AColorShift),

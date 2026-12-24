@@ -20,7 +20,7 @@ uses
   DelphiDoom.Net.Datagram6.Intf, DelphiDoom.Net.Q3.AddressEx.Types, DelphiDoom.Console.Q3.Intf,
   DelphiDoom.Q3Host.Intf, DelphiDoom.Q3Host.UiLanServers, DelphiDoom.Q3Host.UiNetAddress,
   DelphiDoom.Q3Host.MasterServers, DelphiDoom.Q3Host.MasterExt.Types, DelphiDoom.Q3Host.MasterExtServers,
-  DelphiDoom.Q3Host.MasterDualServers;
+  DelphiDoom.Q3Host.MasterDualServers, DelphiDoom.Q3Host.MasterAddress.Types;
 
 type
   /// <summary>
@@ -51,7 +51,7 @@ type
       FDual: TQ3MasterDualServers;
     function OpenSocket: Boolean;
     function OpenSocket6: Boolean;
-    procedure SendToMaster6(const AAddress: TQ3NetAddressEx; const AText: AnsiString);
+    function SendToMaster6(const AAddress: TQ3NetAddressEx; const AText: AnsiString): Boolean;
     procedure Frame6;
     procedure Send(const AAddress: TNetDatagramAddress; const AText: AnsiString);
     procedure SendGetInfo(AAddress: TQ3NetAddress);
@@ -267,11 +267,12 @@ begin
 end;
 
 // NET_OutOfBandPrint to a master on IPv6
-procedure TQ3ServerBrowser.SendToMaster6(const AAddress: TQ3NetAddressEx; const AText: AnsiString);
+function TQ3ServerBrowser.SendToMaster6(const AAddress: TQ3NetAddressEx; const AText: AnsiString): Boolean;
 var
   LData: TBytes;
   LTo: TNetDatagramAddress6;
 begin
+  Result := False;
   if not OpenSocket6 then
     Exit;
   SetLength(LData, 4 + Length(AText));
@@ -284,6 +285,7 @@ begin
   LTo.Port := AAddress.Port;
   try
     FSocket6.Send(LTo, LData);
+    Result := True;
   except
     on E: ENetException do
       FPrint.Print(AnsiString(E.Message + #10));

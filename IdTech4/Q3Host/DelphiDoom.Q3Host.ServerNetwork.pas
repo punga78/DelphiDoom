@@ -22,7 +22,7 @@ uses
   System.SysUtils, System.Generics.Collections, DelphiDoom.Logging.Intf, DelphiDoom.Net.Transport.Intf,
   DelphiDoom.Console.Q3.Intf, DelphiDoom.Net.Q3.Types, DelphiDoom.Net.Q3.Intf, DelphiDoom.Net.Q3.Message, DelphiDoom.Net.Q3.Netchan,
   DelphiDoom.Q3Host.Server.Intf, DelphiDoom.Q3Host.ServerSnapshots, DelphiDoom.Q3Host.Server,
-  DelphiDoom.Q3Host.PacketChannel.Intf;
+  DelphiDoom.Q3Host.PacketChannel.Intf, DelphiDoom.Q3Host.RemoteConsole.Intf;
 
 type
   /// <summary>
@@ -44,6 +44,7 @@ type
       FArguments: IQ3CommandArguments;
       FCoder: IQ3HuffmanCoder;
       FLog: ILog;
+      FRemoteConsole: IQ3RemoteConsole;
       FNetchans: array[0..MAX_CLIENTS - 1] of TQ3Netchan;
       FQueues: array[0..MAX_CLIENTS - 1] of TQueue<TBytes>;
     class function SamePeer(const AFirst, ASecond: TQ3NetAddress): Boolean; static;
@@ -80,6 +81,8 @@ type
     procedure TransmitNextFragment(AClient: Integer);
     /// <summary>The channel of a client slot (nil if the slot never had one)</summary>
     function Netchan(AClient: Integer): TQ3Netchan;
+    /// <summary>What answers "rcon"; nil (the default): the datagrams are ignored</summary>
+    property RemoteConsole: IQ3RemoteConsole read FRemoteConsole write FRemoteConsole;
   end;
 
 implementation
@@ -236,8 +239,10 @@ begin
       FNetchans[LClient].Setup(nsServer, AFrom, FServer.ClientQPort(LClient));
       FreeAndNil(FQueues[LClient]);
     end;
-  end;
-  // "disconnect", "rcon" and the others: nothing (no remote console)
+  end
+  else if SameText(string(LName), 'rcon') and Assigned(FRemoteConsole) then
+    FRemoteConsole.Receive(AFrom, FArguments);
+  // "disconnect" and the others: nothing
 end;
 
 // NET_CompareBaseAdr; on a wire in memory the port is the node

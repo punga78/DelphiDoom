@@ -38,6 +38,9 @@ type
     function CurrentImage: TRoqPlayerImage;
     function DecodeTo(ATarget: Integer): Boolean;
   public
+    /// <summary>
+    ///   Creates a player whose clock starts at the first ImageForTime.
+    /// </summary>
     /// <param name="ALooping">At the end of the file it starts again; otherwise the last frame stays</param>
     constructor Create(const ADecoder: IRoqDecoder; ALooping: Boolean);
     /// <summary>

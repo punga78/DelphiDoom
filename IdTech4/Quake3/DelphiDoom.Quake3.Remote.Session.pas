@@ -17,7 +17,8 @@ interface
 uses
   System.SysUtils, DelphiDoom.Net.Datagram.Types, DelphiDoom.Net.Datagram.Intf, DelphiDoom.Net.Datagram6.Types,
   DelphiDoom.Net.Datagram6.Intf, DelphiDoom.Net.Transport.Intf, DelphiDoom.Console.Q3.Intf,
-  DelphiDoom.Q3Host.Intf, DelphiDoom.Quake3.DummyClient;
+  DelphiDoom.Q3Host.Intf, DelphiDoom.Quake3.DummyClient, DelphiDoom.Net.Q3.AddressEx.Types,
+  DelphiDoom.Quake3.Net.ServerNameResolver;
 
 type
   /// <summary>What the remote session works with</summary>
@@ -62,20 +63,24 @@ type
       FJoined: Boolean;
       FLeaveRequested: Boolean;
       FPrinted: Integer;
+      FTransport: INetTransport;
+      FResolver: TQ3ServerNameResolver;
     procedure Print(const AText: string);
     procedure Join(const AServerName: string);
+    procedure JoinIpv4(const AServerName: string; const AAddress: TQ3NetAddressEx);
+    procedure JoinIpv6(const AServerName: string; const AAddress: TQ3NetAddressEx);
     procedure Enter(const AServerName, AResolved: string; const ATransport: INetTransport);
-    function JoinIpv6(const AServerName: string): Boolean;
     procedure LeaveNow;
     procedure PrintServerTexts;
     function Userinfo: AnsiString;
     class function TimeNudgeOf(const ACVars: IQ3CVarSystem): TFunc<Integer>; static;
-    function ParseAddress(const AServerName: string; out AAddress: TNetDatagramAddress): Boolean;
   public
     const
       PORT_SERVER = 27960;
     /// <summary>EArgumentNilException when something of the settings is missing</summary>
     constructor Create(const ASettings: TQ3RemoteSessionSettings);
+    /// <summary>Frees the resolver of the server names</summary>
+    destructor Destroy; override;
     /// <summary>
     ///   Adds "connect" and "reconnect", and "disconnect" too when nobody else has it (AWithDisconnect)
     /// </summary>
@@ -100,6 +105,8 @@ type
     procedure Quit;
     /// <summary>True from the request of a server until it is left</summary>
     function IsActive: Boolean;
+    /// <summary>A datagram as it is to the server that was joined ("rcon"); False when there is none</summary>
+    function SendToServer(const AData: TBytes): Boolean;
     /// <summary>The server as it was asked for, "" when none was</summary>
     property ServerName: string read FServerName;
   end;
@@ -108,9 +115,8 @@ implementation
 
 uses
   DelphiDoom.Net.Transport.Types, DelphiDoom.Net.Datagram.PeerTransport, DelphiDoom.Net.Datagram6.PeerTransport,
-  DelphiDoom.Net.Q3.AddressEx.Types, DelphiDoom.Q3Host.NetAddressEx,
-  DelphiDoom.Net.Q3.InfoString, DelphiDoom.Console.Q3.Types, DelphiDoom.Quake3.ServerLink.Intf,
-  DelphiDoom.Quake3.ServerLink.Local, DelphiDoom.Quake3.ServerLink.Remote;
+  DelphiDoom.Q3Host.NetAddressEx, DelphiDoom.Net.Q3.InfoString, DelphiDoom.Console.Q3.Types,
+  DelphiDoom.Quake3.ServerLink.Intf, DelphiDoom.Quake3.ServerLink.Local, DelphiDoom.Quake3.ServerLink.Remote;
 
 resourcestring
   SConnectUsage = 'usage: connect [server]';
@@ -130,8 +136,15 @@ begin
     not Assigned(ASettings.Leave) then
     raise EArgumentNilException.Create('ASettings');
   FSettings := ASettings;
+  FResolver := TQ3ServerNameResolver.Create(FSettings.Udp, FSettings.Udp6);
   // CL_Init
   FSettings.CVars.Get('cl_timeNudge', '0', Q3_CVAR_TEMP);
+end;
+
+destructor TQ3RemoteSession.Destroy;
+begin
+  FResolver.Free;
+  inherited Destroy;
 end;
 
 procedure TQ3RemoteSession.Print(const AText: string);
@@ -202,22 +215,12 @@ begin
   Result := FJoined or (FRequest <> '');
 end;
 
-// NET_StringToAdr with the default port
-function TQ3RemoteSession.ParseAddress(const AServerName: string; out AAddress: TNetDatagramAddress): Boolean;
-var
-  LHost: string;
-  LColon, LPort: Integer;
+function TQ3RemoteSession.SendToServer(const AData: TBytes): Boolean;
 begin
-  LHost := AServerName;
-  LPort := PORT_SERVER;
-  LColon := Pos(':', AServerName);
-  if LColon > 0 then
-  begin
-    LHost := Copy(AServerName, 1, LColon - 1);
-    LPort := StrToIntDef(Copy(AServerName, LColon + 1, MaxInt), PORT_SERVER);
-  end;
-  Result := FSettings.Udp.Resolve(LHost, AAddress);
-  AAddress.Port := Word(LPort);
+  Result := FJoined;
+  // node 1 of the peer transport is the server
+  if Result then
+    FTransport.Send(1, AData);
 end;
 
 // CVAR_USERINFO of the client
@@ -247,19 +250,28 @@ begin
     end;
 end;
 
+// NET_StringToAdr with the default port, then the socket of the family of the address
 procedure TQ3RemoteSession.Join(const AServerName: string);
 var
-  LAddress: TNetDatagramAddress;
-  LSocket: INetDatagramSocket;
-  LTransport: INetTransport;
+  LAddress: TQ3NetAddressEx;
 begin
-  if JoinIpv6(AServerName) then
-    Exit;
-  if not ParseAddress(AServerName, LAddress) then
+  if not FResolver.TryResolve(AServerName, LAddress) then
   begin
     Print(SBadServerAddress);
     Exit;
   end;
+  if TQ3NetAddressesEx.TypeOf(LAddress) = naxIp6 then
+    JoinIpv6(AServerName, LAddress)
+  else
+    JoinIpv4(AServerName, LAddress);
+end;
+
+procedure TQ3RemoteSession.JoinIpv4(const AServerName: string; const AAddress: TQ3NetAddressEx);
+var
+  LPeer: TNetDatagramAddress;
+  LSocket: INetDatagramSocket;
+begin
+  LPeer := TNetDatagramAddress.Create(AAddress.Ip[0], AAddress.Ip[1], AAddress.Ip[2], AAddress.Ip[3], AAddress.Port);
   try
     LSocket := FSettings.Udp.Open(TNetDatagramAddress.AnyHost(0));
   except
@@ -272,8 +284,7 @@ begin
   // a local game or another server: it goes first
   LeaveNow;
   FSocket := LSocket;
-  LTransport := TNetDatagramPeerTransport.Create(LSocket, LAddress);
-  Enter(AServerName, LAddress.ToText, LTransport);
+  Enter(AServerName, LPeer.ToText, TNetDatagramPeerTransport.Create(LSocket, LPeer));
 end;
 
 // the link and the transport of a server that was resolved, on whichever socket
@@ -286,26 +297,21 @@ begin
   LLink := TQ3RemoteServerLink.Create(FSettings.Client.State, Userinfo, FSettings.Milliseconds() and $FFFF,
     TimeNudgeOf(FSettings.CVars));
   FSettings.Client.ConnectLink(LLink, ATransport, False);
+  FTransport := ATransport;
   FJoined := True;
   FPrinted := 0;
 end;
 
-// NET_StringToAdr of ioquake3 for "[address]:port": the IPv6 server is reached on the IPv6 socket. True when the text
-// is an IPv6 address (and the network has IPv6), done or failed
-function TQ3RemoteSession.JoinIpv6(const AServerName: string): Boolean;
+// the IPv6 server is reached on an IPv6 socket
+procedure TQ3RemoteSession.JoinIpv6(const AServerName: string; const AAddress: TQ3NetAddressEx);
 var
-  LParsed: TQ3NetAddressEx;
   LPeer: TNetDatagramAddress6;
   LSocket: INetDatagramSocket6;
 begin
-  Result := Assigned(FSettings.Udp6) and TQ3NetAddressesEx.TryParse(AnsiString(AServerName), LParsed) and
-    (TQ3NetAddressesEx.TypeOf(LParsed) = naxIp6);
-  if not Result then
-    Exit;
   LPeer := Default(TNetDatagramAddress6);
-  Move(LParsed.Ip6[0], LPeer.Ip[0], SizeOf(LPeer.Ip));
-  LPeer.ScopeId := LParsed.ScopeId;
-  LPeer.Port := LParsed.Port;
+  Move(AAddress.Ip6[0], LPeer.Ip[0], SizeOf(LPeer.Ip));
+  LPeer.ScopeId := AAddress.ScopeId;
+  LPeer.Port := AAddress.Port;
   try
     LSocket := FSettings.Udp6.Open(TNetDatagramAddress6.AnyHost(0));
   except
@@ -317,7 +323,7 @@ begin
   end;
   LeaveNow;
   FSocket6 := LSocket;
-  Enter(AServerName, string(TQ3NetAddressesEx.ToText(LParsed)), TNetDatagramPeerTransport6.Create(LSocket, LPeer));
+  Enter(AServerName, string(TQ3NetAddressesEx.ToText(AAddress)), TNetDatagramPeerTransport6.Create(LSocket, LPeer));
 end;
 
 procedure TQ3RemoteSession.LeaveNow;
@@ -327,6 +333,7 @@ begin
     FSettings.Client.LeaveServer;
   FJoined := False;
   FSettings.Leave();
+  FTransport := nil;
   FSocket := nil;
   FSocket6 := nil;
 end;

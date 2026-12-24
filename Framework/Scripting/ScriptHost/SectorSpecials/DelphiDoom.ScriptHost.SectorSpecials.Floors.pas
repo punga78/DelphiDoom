@@ -26,32 +26,110 @@ type
     function StartWithValue(const AKind: TScriptFloorKind; const ATag, ASpeed, AHeight,
       ANegative: Integer): Boolean;
   public
+    /// <summary>
+    ///   Lowers the floor and the ceiling of the sectors tagged ATag together by AHeight (one byte) at ASpeed. True if
+    ///   something started.
+    /// </summary>
     function FloorAndCeilingLowerByValue(const ATag, ASpeed, AHeight: Integer): Boolean;
     /// <summary>The floor goes to the lowest, the ceiling to the highest: true if one of the two started</summary>
     function FloorAndCeilingLowerRaise(const ATag, AFloorSpeed, ACeilingSpeed: Integer): Boolean;
+    /// <summary>
+    ///   Raises the floor and the ceiling of the sectors tagged ATag together by AHeight (one byte) at ASpeed. True if
+    ///   something started.
+    /// </summary>
     function FloorAndCeilingRaiseByValue(const ATag, ASpeed, AHeight: Integer): Boolean;
+    /// <summary>
+    ///   Stops the crushing floors with tag ATag. True if one was stopped.
+    /// </summary>
     function CrushStop(const ATag: Integer): Boolean;
+    /// <summary>
+    ///   Lowers the floors with tag ATag by AHeight (one byte) at ASpeed. True if one started.
+    /// </summary>
     function LowerByValue(const ATag, ASpeed, AHeight: Integer): Boolean;
+    /// <summary>
+    ///   Lowers the floors with tag ATag by 8 x AHeight (AHeight one byte) at ASpeed. True if one started.
+    /// </summary>
     function LowerByValueTimes8(const ATag, ASpeed, AHeight: Integer): Boolean;
+    /// <summary>
+    ///   Lowers the floors with tag ATag towards the highest neighbouring floor; AAdjust is the byte the special uses to
+    ///   correct the target. True if one started.
+    /// </summary>
     function LowerToHighest(const ATag, ASpeed, AAdjust: Integer): Boolean;
+    /// <summary>
+    ///   Lowers the floors with tag ATag to the lowest neighbouring ceiling. True if one started.
+    /// </summary>
     function LowerToLowestCeiling(const ATag, ASpeed: Integer): Boolean;
+    /// <summary>
+    ///   Lowers the floors with tag ATag to the lowest neighbouring floor. True if one started.
+    /// </summary>
     function LowerToLowest(const ATag, ASpeed: Integer): Boolean;
+    /// <summary>
+    ///   Lowers the floors with tag ATag with the plain LowerFloor kind of the engine. True if one started.
+    /// </summary>
     function LowerToNearest(const ATag, ASpeed: Integer): Boolean;
     /// <summary>The height is a 16 bit value</summary>
     function MoveToValue(const ATag, ASpeed, AHeight, ANegative: Integer): Boolean;
+    /// <summary>
+    ///   As MoveToValue but the height is 8 x AHeight and, unlike it, AHeight and ANegative are each one byte.
+    /// </summary>
     function MoveToValueTimes8(const ATag, ASpeed, AHeight, ANegative: Integer): Boolean;
+    /// <summary>
+    ///   Raises the floors with tag ATag with crushing damage ACrush, in the Doom variant of the special. True if one
+    ///   started.
+    /// </summary>
     function RaiseAndCrushDoom(const ATag, ASpeed, ACrush: Integer): Boolean;
+    /// <summary>
+    ///   Raises the floors with tag ATag with crushing damage ACrush. True if one started.
+    /// </summary>
     function RaiseAndCrush(const ATag, ASpeed, ACrush: Integer): Boolean;
+    /// <summary>
+    ///   Raises the floors with tag ATag by the height of the shortest lower texture around them. True if one started.
+    /// </summary>
     function RaiseByTexture(const ATag, ASpeed: Integer): Boolean;
+    /// <summary>
+    ///   Raises the floors with tag ATag by AHeight (one byte) at ASpeed. True if one started.
+    /// </summary>
     function RaiseByValue(const ATag, ASpeed, AHeight: Integer): Boolean;
+    /// <summary>
+    ///   Raises the floors with tag ATag by 8 x AHeight (AHeight one byte) at ASpeed. True if one started.
+    /// </summary>
     function RaiseByValueTimes8(const ATag, ASpeed, AHeight: Integer): Boolean;
+    /// <summary>
+    ///   Moves the floors with tag ATag up at once by 8 x AHeight; ASpeed is written to the arguments as for the other
+    ///   kinds. True if one started.
+    /// </summary>
     function RaiseInstant(const ATag, ASpeed, AHeight: Integer): Boolean;
+    /// <summary>
+    ///   Moves the floors with tag ATag down at once by 8 x AHeight; ASpeed is written to the arguments as for the other
+    ///   kinds. True if one started.
+    /// </summary>
     function LowerInstant(const ATag, ASpeed, AHeight: Integer): Boolean;
+    /// <summary>
+    ///   Raises the floors with tag ATag to the ceiling, leaving a gap of AGap, with crushing damage ACrush. True if one
+    ///   started.
+    /// </summary>
     function RaiseToCeilingNoChange(const ATag, ASpeed, ACrush, AGap: Integer): Boolean;
+    /// <summary>
+    ///   Raises the floors with tag ATag with the plain RaiseFloor kind of the engine. True if one started.
+    /// </summary>
     function RaiseToHighest(const ATag, ASpeed: Integer): Boolean;
+    /// <summary>
+    ///   Raises the floors with tag ATag to the lowest neighbouring ceiling. True if one started.
+    /// </summary>
     function RaiseToLowestCeiling(const ATag, ASpeed: Integer): Boolean;
+    /// <summary>
+    ///   Raises the floors with tag ATag to the next higher neighbouring floor. True if one started.
+    /// </summary>
     function RaiseToNearest(const ATag, ASpeed: Integer): Boolean;
+    /// <summary>
+    ///   Moves the floors with tag ATag to the ceiling at once, leaving a gap of AGap, with crushing damage ACrush. True
+    ///   if one started.
+    /// </summary>
     function ToCeilingInstantNoChange(const ATag, ACrush, AGap: Integer): Boolean;
+    /// <summary>
+    ///   Starts a wave motion on the floors with tag ATag; the values are passed to the engine whole, not cut to bytes.
+    ///   True if one started.
+    /// </summary>
     function Waggle(const ATag, AAmplitude, AFrequency, AOffset, ATime: Integer): Boolean;
   end;
 

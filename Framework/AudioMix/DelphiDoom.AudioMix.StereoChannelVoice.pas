@@ -37,9 +37,15 @@ type
     FGainRight: Single;
     procedure MixBlock(ADestination: PSmallInt; ACount: Integer; AVolume: Single; ASilenced: Boolean);
   public
+    /// <summary>
+    ///   Creates an idle channel: nothing is rendered until Start.
+    /// </summary>
     constructor Create;
     /// <summary>Starts ASamples: ALoops less than 0 is forever, otherwise ALoops + 1 plays; gains back to 1</summary>
     procedure Start(const ASamples: TArray<SmallInt>; ALoops: Integer; ABaked: Boolean);
+    /// <summary>
+    ///   Sets the gain of each side, used from the next block. Start puts both back to 1; a baked sound ignores them.
+    /// </summary>
     procedure SetGains(ALeft, ARight: Single);
     /// <summary>Stops the sound and lets go of its samples</summary>
     procedure Halt;
@@ -48,6 +54,9 @@ type
     ///   when one ends; the channel is inactive after the last play (and at once for an empty sound)
     /// </summary>
     procedure Render(ADestination: PSmallInt; ACount: Integer; AVolume: Single; ASilenced: Boolean);
+    /// <summary>
+    ///   True from Start until the last play ends or Halt is called.
+    /// </summary>
     property Active: Boolean read FActive;
   end;
 

@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomDebriefing.DebriefingState;
 
+{$I DelphiDoom.XcomDebriefing.inc}
+
 interface
 
 uses
@@ -53,7 +55,6 @@ type
     FInitDone: Boolean;
     FMusic: string;
     FCutscene: TProc;
-    function InterfaceColor(const AElement: string): Integer;
     procedure WatchTooltip(AHeading: TXcomText; const ATooltip: string);
     procedure OkClick(AAction: TXcomAction);
     procedure StatsClick(AAction: TXcomAction);
@@ -106,7 +107,7 @@ type
 implementation
 
 uses
-  DelphiDoom.XcomEngine.RuleInterface, DelphiDoom.XcomMenu.ErrorMessageState;
+  DelphiDoom.XcomMenu.ErrorMessageState, DelphiDoom.XcomDebriefing.InterfaceColors;
 
 const
   SOLDIER_HEADINGS: array[0..10] of string = ('STR_TIME_UNITS_ABBREVIATION', 'STR_STAMINA_ABBREVIATION',
@@ -299,17 +300,6 @@ begin
     FBtnStats.SetText(Tr('STR_STATS'));
 end;
 
-function TXcomDebriefingState.InterfaceColor(const AElement: string): Integer;
-var
-  LInterface: TXcomRuleInterface;
-  LElement: TXcomInterfaceElement;
-begin
-  Result := 0;
-  LInterface := Host.Resources.GetInterface('debriefing');
-  if (LInterface <> nil) and LInterface.TryGetElement(AElement, LElement) then
-    Result := LElement.Color;
-end;
-
 procedure TXcomDebriefingState.Init;
 var
   LCutscene: TProc;
@@ -329,7 +319,7 @@ begin
     Host.PlayMusic(FMusic);
   if FReport.NoContainment then
     Host.PushState(TXcomErrorMessageState.Create(Host, Tr('STR_ALIEN_DIES_NO_ALIEN_CONTAINMENT_FACILITY').Text,
-      Palette, Byte(InterfaceColor('errorMessage')), 'BACK01.SCR', InterfaceColor('errorPalette')));
+      Palette, Byte(TXcomInterfaceColors.ColorOf(Host.Resources, 'debriefing', 'errorMessage')), 'BACK01.SCR', TXcomInterfaceColors.ColorOf(Host.Resources, 'debriefing', 'errorPalette')));
 end;
 
 procedure TXcomDebriefingState.ShowPage(ASoldierStats: Boolean);

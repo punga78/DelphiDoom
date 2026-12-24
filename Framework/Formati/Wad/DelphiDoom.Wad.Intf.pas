@@ -20,9 +20,21 @@ type
   /// </summary>
   IWadSource = interface
     ['{6B1F2E0A-4C3D-4B8E-9A57-2D6F0C1E7A31}']
+    /// <summary>
+    ///   Getter of Name: the path the source was opened from.
+    /// </summary>
     function GetName: string;
+    /// <summary>
+    ///   Getter of Kind.
+    /// </summary>
     function GetKind: TWadSourceKind;
+    /// <summary>
+    ///   Getter of Count: the number of lumps of the source.
+    /// </summary>
     function GetCount: Integer;
+    /// <summary>
+    ///   Getter of Entries: the file sources raise EWadException for an index that does not exist.
+    /// </summary>
     function GetEntry(AIndex: Integer): TWadEntry;
     /// <summary>The bytes of the lump; raises EWadException when it lies outside the file</summary>
     function ReadEntry(AIndex: Integer): TBytes;
@@ -55,8 +67,17 @@ type
   /// </summary>
   IWadDirectory = interface
     ['{0E8D3C54-7A21-4F6B-8B19-5C4A9D2E6F70}']
+    /// <summary>
+    ///   Getter of Count: the lumps of all the sources.
+    /// </summary>
     function GetCount: Integer;
+    /// <summary>
+    ///   Getter of SourceCount.
+    /// </summary>
     function GetSourceCount: Integer;
+    /// <summary>
+    ///   Getter of Sources, by zero-based index in the order of addition.
+    /// </summary>
     function GetSource(AIndex: Integer): IWadSource;
     /// <summary>
     /// Appends a source; its lumps get the numbers after all the current ones.
@@ -146,6 +167,9 @@ type
   /// <summary>Keeps the lumps already read, apart from reading them</summary>
   ILumpCache = interface
     ['{5A2C8E71-1B94-4D3F-9E60-4F7D2A8B3C15}']
+    /// <summary>
+    ///   Getter of CachedCount: the Static and Cache entries together.
+    /// </summary>
     function GetCachedCount: Integer;
     /// <summary>The lump, read the first time; Static stays until Release, Cache until Purge</summary>
     function Lump(ALump: Integer; ALevel: TLumpCacheLevel): TBytes;
@@ -168,10 +192,25 @@ type
   /// <summary>Makes a new WAD, or changes one read from a source</summary>
   IWadBuilder = interface
     ['{B4D07F3C-6E92-4A18-8C5B-0D2E7A91F346}']
+    /// <summary>
+    ///   Getter of Kind: the identification of the header.
+    /// </summary>
     function GetKind: TWadKind;
+    /// <summary>
+    ///   Setter of Kind: the identification written by the next save.
+    /// </summary>
     procedure SetKind(AValue: TWadKind);
+    /// <summary>
+    ///   Getter of Count: the lumps in the builder.
+    /// </summary>
     function GetCount: Integer;
+    /// <summary>
+    ///   Getter of LumpNames; EWadException if the index does not exist.
+    /// </summary>
     function GetLumpName(AIndex: Integer): string;
+    /// <summary>
+    ///   Getter of LumpData: a copy of the bytes; EWadException if the index does not exist.
+    /// </summary>
     function GetLumpData(AIndex: Integer): TBytes;
     /// <summary>Appends a lump; returns its index</summary>
     function AddLump(const AName: string; const AData: TBytes): Integer;

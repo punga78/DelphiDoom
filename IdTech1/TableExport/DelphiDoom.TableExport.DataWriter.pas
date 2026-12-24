@@ -25,12 +25,14 @@ type
     FThings: IExportThingSource;
     FStates: IExportStateSource;
     FSounds: IExportSoundSource;
+    FEnums: IExportEnumNames;
     procedure WriteLine(const ABuilder: TStringBuilder; const AFields: array of string);
     procedure WriteSprites(const ABuilder: TStringBuilder);
     procedure WriteStates(const ABuilder: TStringBuilder);
     procedure WriteThings(const ABuilder: TStringBuilder);
     procedure WriteSounds(const ABuilder: TStringBuilder);
     procedure WriteMusic(const ABuilder: TStringBuilder);
+    procedure WriteNames(const ABuilder: TStringBuilder);
   public
     /// <summary>A writer of the tables of two sources</summary>
     /// <exception cref="EArgumentNilException">AThings or AStates is nil</exception>
@@ -39,6 +41,14 @@ type
     /// <exception cref="EArgumentNilException">A parameter is nil</exception>
     constructor Create(const AThings: IExportThingSource; const AStates: IExportStateSource;
       const ASounds: IExportSoundSource); overload;
+    /// <summary>
+    ///   A writer that writes after MUSIC a section NAMES for every enumeration of AEnums that has values
+    ///   (issue #272, slice 7): the names that the generator of the unit of the tables checks against the
+    ///   enumerations of the game
+    /// </summary>
+    /// <exception cref="EArgumentNilException">A parameter is nil</exception>
+    constructor Create(const AThings: IExportThingSource; const AStates: IExportStateSource;
+      const ASounds: IExportSoundSource; const AEnums: IExportEnumNames); overload;
     /// <summary>The whole text, the lines ended by CR LF</summary>
     function Write: string;
   end;
@@ -68,6 +78,15 @@ begin
   if not Assigned(ASounds) then
     raise EArgumentNilException.Create('ASounds');
   FSounds := ASounds;
+end;
+
+constructor TExportDataWriter.Create(const AThings: IExportThingSource; const AStates: IExportStateSource;
+  const ASounds: IExportSoundSource; const AEnums: IExportEnumNames);
+begin
+  Create(AThings, AStates, ASounds);
+  if not Assigned(AEnums) then
+    raise EArgumentNilException.Create('AEnums');
+  FEnums := AEnums;
 end;
 
 procedure TExportDataWriter.WriteLine(const ABuilder: TStringBuilder; const AFields: array of string);
@@ -229,6 +248,22 @@ begin
   end;
 end;
 
+procedure TExportDataWriter.WriteNames(const ABuilder: TStringBuilder);
+var
+  LKind: TExportEnum;
+  LIndex: Integer;
+begin
+  for LKind := Low(TExportEnum) to High(TExportEnum) do
+  begin
+    if FEnums.Count(LKind) <= 0 then
+      Continue;
+    WriteLine(ABuilder, [TExportDataFormat.SECTION_NAMES, TExportDataFormat.EnumKindName(LKind),
+      IntToStr(FEnums.Count(LKind))]);
+    for LIndex := 0 to FEnums.Count(LKind) - 1 do
+      WriteLine(ABuilder, [TExportDataFormat.Encode(FEnums.Name(LKind, LIndex))]);
+  end;
+end;
+
 function TExportDataWriter.Write: string;
 var
   LBuilder: TStringBuilder;
@@ -244,6 +279,8 @@ begin
       WriteSounds(LBuilder);
       WriteMusic(LBuilder);
     end;
+    if Assigned(FEnums) then
+      WriteNames(LBuilder);
     WriteLine(LBuilder, [TExportDataFormat.FINISH]);
     Result := LBuilder.ToString;
   finally
