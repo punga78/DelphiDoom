@@ -223,7 +223,7 @@ possono fare dopo, sopra lo stesso formato, se una misura dell'avvio lo giustifi
 | **4** | Generatore (`Tools\GeneraTabelle` o programma Pascal sopra il lettore) che scrive da `<Gioco>.ddtables` i record Pascal (una riga per record) e gli enum, in un'unit **nuova** per gioco (`DelphiDoom.<Gioco>.InfoData`), non ancora usata dalle tabelle; parità con il comando della fetta 2, che scrive anche le costanti generate (compilate nel gioco accanto a quelle di oggi) e le confronta con `TExportDataComparer` (un test DUnitX non può compilarle: `info_h` trascina il motore, sezione 4) | uguaglianza delle costanti generate con quelle di `info.pas`, nei quattro giochi | gli enum generati devono avere gli stessi nomi e lo stesso ordine (anche `DO_NUM*`); dimensione di `.data` uguale |
 | **5 (fatta, sezione 9)** | `info.pas` usa le costanti generate (cancella i record scritti a mano) | golden 88/88 (`-statehash`, fotogrammi 8 e 32 bit), salvataggi di prova caricati, `Prova-Costo.ps1`: dimensione e byte delle routine calde invariati | il `memcpy` resta uguale; rischio solo di valori diversi, coperto dalla 4 |
 | **6** | Le azioni per nome dal file di dati, risolte con `IActionRegistry` all'avvio al posto delle righe di `Info_Init` | golden 88/88; `Info_SaveActions`/`RestoreActions` invariati (i `ddc`); stessi puntatori in ogni stato (test nel comando della fetta 2) | un nome che il registro non conosce: `I_Error` all'avvio, mai un'azione nil silenziosa |
-| **7** | `info_h` e `sounddata` generati (enum e `S_sfx`/`S_music` come array statici) | golden 88/88, misura a coppie entro il 5% (`Tools\Misura-Coppie.ps1`), Win32 e Win64 | RTTI degli enum (`GetEnumName`) deve restare uguale; `{$J+}` |
+| **7 (fatta, sezione 10: `S_sfx`/`S_music` dalle tabelle generate; gli enum confrontati valore per valore, non generati)** | `info_h` e `sounddata` generati (enum e `S_sfx`/`S_music` come array statici) | golden 88/88, misura a coppie entro il 5% (`Tools\Misura-Coppie.ps1`), Win32 e Win64 | RTTI degli enum (`GetEnumName`) deve restare uguale; `{$J+}` |
 | **8 (facoltativa)** | Opzione C (risorsa) se la misura dell'avvio e dell'exe lo giustifica | come la 5 + misura dell'avvio | lettore nel percorso di avvio |
 
 Regole per ogni fetta che tocca il motore: build `clean` (`Tools\build.bat ... clean`), golden 88/88
@@ -481,3 +481,111 @@ Rad-X (`IdTech1\GameData`) non hanno `DO_states`, `S_sfx` o `sounddata`: non c'e
 - **Non verificato**: i salvataggi di prova (`Tools\Verifica\40\Prova-Salvataggi.ps1`; il formato non cambia, gli
   stati si salvano per indice), i giochi OpenGL e i `ddc_*`/DD_IDE avviati (solo compilati), i golden a Win64,
   `Radix32` e `SpeedHaste32` oltre ai loro golden.
+
+## 10. Fetta 7: nomi degli enum, guardia di compilazione e `sounddata` dalle tabelle generate (fatta)
+
+Due parti nello stesso passo: (1) la guardia di compilazione della fetta 5 controllava solo i conteggi `DG_NUM*`, quindi un
+riordino di `statenum_t`/`spritenum_t`/`mobjtype_t` a conteggio invariato, un cambio dell'enum dei suoni o delle musiche e
+il cambio di valore di un flag usato dai dati (scritti come numeri) compilavano senza errori; (2) i nomi di `mobjtype_t`,
+`sfx_*` e `mus_*` non erano nel formato e `S_sfx`/`S_music` erano ancora scritti a mano in `sounddata.pas`, doppioni di
+`DG_sfx`/`DG_music`.
+
+- **Formato**: sezioni facoltative `NAMES` dopo `MUSIC`, una per enum del motore con valori
+  (`NAMES <tipo> <n>` e un nome per riga: `State`, `Sprite`, `Sound`, `Mobj`, `Gender`, `RenderStyle`, `Weapon`,
+  `PlayerClass` solo in Hexen, `Ammo`, `Music`; `TExportEnum` ha `eeMusic` in coda). Si e' scelta una sezione e non una
+  colonna di `THINGS`/`SOUNDS`/`MUSIC` perche' i riferimenti di `Tests\Data\InfoTables` (scritti da `-exporttables`) non
+  devono cambiare: solo `-exportbuiltin` e `-exportgenerated` scrivono i nomi (`TExportDataTool` e
+  `TExportDataWriter` con un `IExportEnumNames` dal costruttore, overload nuovi); `-exporttables` resta byte per byte
+  quello di prima (test) e il confronto di `-checktables` non guarda i nomi. I nomi vengono dall'RTTI degli enum
+  (`TEngineExportNames.Name`, `GetEnumName`), mai dai nomi dei lump: in Doom l'enum ha `sft_gibdth` e in Hexen il nome
+  del lump dei suoni e' vuoto.
+- **Lettura**: `TExportDataReader.Read` (overload con `out AEnums`) legge le sezioni; un tipo sconosciuto, un tipo due
+  volte, un conteggio negativo o non numerico e nomi troncati sono `ETableExportException` con la riga; un file senza
+  sezioni (fette 2-5) da' zero nomi. `TExportDataTables` implementa `IExportEnumNames`.
+- **Generatore**: `TExportInfoDataWriter` (overload con `IExportEnumNames`, `TTableExportFactory.CreateInfoDataWriter`)
+  scrive dopo `implementation` un controllo per ognuno degli enum che i dati usano (stati, sprite, cose, suoni, musiche,
+  generi, stili di rendering): `{$IF (Ord(S_NULL) <> 0) or ... or (Ord(High(statenum_t)) <> 1077)}` con
+  `{$MESSAGE FATAL ...}`, cioe' **ogni valore** al suo ordinale e l'ultimo valore (`DO_NUMSTATES`, `NUMGENDERS`...)
+  uguale al conteggio, righe di al piu' 116 colonne (un `{$IF}` di 3000 termini su piu' righe compila: provato con
+  `dcc32`). `GeneraInfoData` legge le sezioni e li scrive; le quattro unit rigenerate hanno **solo righe aggiunte**
+  (`git diff`: Doom +508, Heretic +541, Hexen +1281, Strife +641; nessuna riga tolta).
+- **Sorgente dei dati riscritta prima di toccare `sounddata`**: con `-exportbuiltin` di un eseguibile che aveva ancora
+  `S_sfx`/`S_music` a mano (stati e cose gia' generati, uguali alla sorgente) i quattro `IdTech1\<Gioco>\<Gioco>.ddtables`
+  sono stati riscritti; tolte le sezioni `NAMES` sono **uguali byte per byte** ai precedenti (Doom 90.741 -> 111.001
+  byte, Heretic 102.708 -> 126.202, Hexen 250.851 -> 311.152, Strife 159.731 -> 187.372). E' questa prova che rende
+  "compilate = sorgente dei dati" significativo anche per suoni e musiche dopo il cambio.
+- **Guardia di `info.pas`** (i quattro giochi): i conteggi anche di `DG_NUMSFX`/`DG_NUMMUSIC`; e un controllo dei
+  **flag** che i dati generati usano: per ogni bit acceso in almeno un record (OR delle colonne `Flags`, `Flags2`,
+  `FlagsEx`..`Flags6Ex`, `Mbf21Bits` delle cose e `FlagsEx`, `Mbf21Bits` degli stati della sorgente dei dati) il nome che
+  le tabelle DEHACKED di `IdTech1\Dehacked\DelphiDoom.Dehacked.Data.<Gioco>` danno a quel bit, e il controllo che la
+  costante abbia il valore `1 shl indice` (`(MF_SOLID <> $2) or ...`; Doom 51 flag, Heretic 39, Hexen 45, Strife 40). I
+  flag che i dati non usano non sono controllati (un numero dei dati non li puo' contraddire). Il controllo e' scritto
+  a mano (generato una volta da uno script di lavoro, non nel repository): `{$IF Declared(...)}` non evita l'errore di
+  un nome inesistente dentro un `{$IF}` annidato (provato), quindi il generatore non poteva scriverlo per nomi DEHACKED
+  che non sono costanti Pascal. **Limite**: il controllo dei flag e' statico; se un file di dati rigenerato accende
+  bit nuovi, la guardia non li segue da sola (va riscritta, come i nomi DEHACKED dei bit).
+- **Prova che la guardia ferma la compilazione** (Doom32, ogni file ripristinato byte per byte dopo la prova):
+  `S_PUNCH`/`S_PUNCHDOWN` scambiati in `info_h` -> `F1054 statenum_t is not the enumeration of Doom.ddtables`;
+  `MT_PLAYER`/`MT_POSSESSED` -> `mobjtype_t`; `SPR_TROO`/`SPR_SHTG` -> `spritenum_t`; `sfx_pistol`/`sfx_shotgn` in
+  `sounddata` -> `sfxenum_t`; `mus_e1m1`/`mus_e1m2` -> `musicenum_t`; `MF_SOLID = 4` e `MF_EX_TRANSPARENT = 2` in
+  `p_mobj_h` -> `a flag that the data of DelphiDoom.Doom.InfoData uses has another value` (riga della guardia di
+  `info.pas`). Con la guardia della fetta 5 tutti e sette compilavano.
+- **`sounddata`**: `S_sfx` e `S_music` non sono piu' costanti tipizzate scritte a mano (8.496 righe tolte nei quattro
+  giochi) ma variabili della stessa dimensione (`MAX_NUMSFX`, `MAX_MUS`: i posti vuoti dopo i suoni del gioco li
+  riempiono DEHACKED, SNDINFO e le voci di Strife), azzerate come prima (le voci vuote della vecchia tabella erano tutte
+  `(name: '')`, controllato su tutte le voci dei quattro giochi: le voci non vuote erano esattamente `DO_NUMSFX` e
+  `DO_NUMMUSIC`). `TSoundDataState.LoadTables(DG_sfx, DG_music)` (in `sounddata`, chiamata dall'`initialization` di
+  `info`, l'unit che conosce l'unit generata: `sounddata` non la puo' usare senza un `uses` circolare) copia un record
+  alla volta (stringhe) e sposta ogni `link` da `@DG_sfx[n]` a `@S_sfx[n]`. Nessuna unit che legge `S_sfx`/`S_music` ha
+  una sezione `initialization` (controllato), quindi nessuna li legge prima della copia. `{$I Doom32.inc}` spostata dopo
+  `unit` (S03); i record storici `sfxinfo_t`/`musicinfo_t` hanno un `stile-ok` (S05, S06).
+
+Verifiche (2026-12-23, Release, build `clean`):
+
+- base `1b43aa558` prima di ogni modifica: `Confronta-Tabelle.ps1` e `Confronta-InfoData.ps1` UGUALI nei quattro giochi a
+  Win32 e Win64;
+- dopo: `Confronta-Tabelle.ps1` (`-exporttables` byte per byte uguale a `Tests\Data\InfoTables`, `-checktables` senza
+  differenze, link compresi) e `Confronta-InfoData.ps1` (costanti generate = tabelle compilate = sorgente dei dati)
+  **UGUALI** nei quattro giochi a Win32 e a Win64. Nota per chi rilancia: a macchina carica (altri agenti che compilano)
+  `Esegui-gioco.ps1` avvia i giochi a priorita' `BelowNormal` e due giri sono finiti per timeout (gioco vivo dopo 125 s,
+  senza file scritto; succedeva gia' con il solo cambio delle sezioni `NAMES`, che `-exporttables` non usa); con
+  `DD_GAME_PRIORITY=Normal` tutti i giri sono passati e l'avvio a mano dello stesso eseguibile esce subito con il file
+  giusto. Che la causa sia il carico e' una deduzione, non una prova;
+- golden di `Confronta-Golden.ps1` (Win32): **88/88** (44 voci per modo, 8 e 32 bit); Radix e Speed **10/10**; automap
+  `Confronta-Automap.ps1 -RefExe` con gli eseguibili della base: **18/18** (lo script poi cerca un copione di Radix che
+  non esiste e lo segnala: non e' una voce del confronto); cartelle di lavoro sotto il worktree, non `C:\ddparity`;
+- `DelphiDoom.Tests.TableExport` 208/208 (19 nuovi in `DelphiDoom.Tests.TableExport.DataNames`) e
+  `DelphiDoom.Tests.InfoTables` 83/83, a Win32 e a Win64;
+- dimensione degli exe Win32: Doom 10.888.192 -> 10.788.352 (-99.840), Heretic 10.735.616 -> 10.662.400 (-73.216), Hexen
+  11.247.104 -> 11.160.064 (-87.040), Strife 11.013.632 -> 10.894.848 (-118.784): le tabelle a mano di `S_sfx`/`S_music`
+  stavano in `.data`, le variabili nuove in `.bss`. Win64: Doom 15.781.376 -> 15.626.752 (-154.624), Heretic 15.585.280
+  -> 15.469.056 (-116.224), Hexen 16.179.200 -> 16.037.376 (-141.824), Strife 15.917.568 -> 15.737.344 (-180.224);
+- `Prova-Costo.ps1` su `Doom32` (base `1b43aa558`, due build `clean`): 31.211 routine, 12.470 uguali, 18.725 con byte
+  diversi (`S_sfx` e `S_music` lasciano `.data`, quindi gli indirizzi assoluti dei dati dopo `sounddata` si spostano), 16
+  con dimensione diversa, tutte fredde: le due funzioni anonime di `ComposeTableExport` (+20), `TEngineExportNames.Count`
+  e `Name` (+8, +24: `eeMusic`), metodi e tabelle di classe di `DataReader`, `DataTables`, `DataTool`, `DataWriter` e
+  `Factory`, piu' le RTTI di `EObituaryException` e `ETableExportException` (misura "fino al simbolo seguente", che e'
+  cambiato); 8 routine nuove (`LoadTables`, `ReadNames`, `WriteNames`, `EnumKindName`, `TryEnumKind` e tre di
+  `TExportDataTables`). Nessuna routine calda cambia dimensione. **Operandi delle routine calde** (script di lavoro,
+  non nel repository, come nella fetta 5): delle 1.613 routine di `r_*`, `p_*`, `m_fixed`, `tables` e `d_think` con byte
+  diversi, in 1.610 ogni byte diverso sta in un operando di 4 byte che nel vecchio e nel nuovo exe nomina lo stesso
+  posto (simbolo pubblico e scostamento, oppure unit e scostamento nel suo pezzo del `.map`, oppure, per 27 operandi, un
+  posto della tabella senza nome in fondo a `.data` che contiene un puntatore allo stesso posto; indirizzi assoluti e
+  `rel32` di chiamate e salti). Le altre 3 (`TClipper.SimplifyPolygon`, `TClipper.SimplifyPolygons`,
+  `TRendererSlopesLocal.R_VisSlopeFromSubsector`) hanno due istruzioni indipendenti in ordine scambiato,
+  `mov eax, esi` e `mov edx, [...]` che carica lo stesso puntatore (unit `r_clipper`, `.text` + 804: l'informazione di
+  tipo di un array), stessa dimensione: il compilatore ha scelto un altro ordine per un'unit che non e' cambiata; la
+  causa non e' stata cercata.
+
+**Non verificato**: misura dei tempi a coppie (`Misura-Coppie.ps1`, regola della tabella del piano: nella VM le misure non
+sono affidabili, non eseguita); salvataggi di prova; giochi OpenGL, `ddc_*`/DD_IDE avviati (solo compilati); golden a
+Win64; le patch di `Tests\Data\Dehacked` applicate con lo stesso risultato (regola della sezione 3: i blocchi `Sound` di
+DEHACKED scrivono in `S_sfx`, che ora e' riempita all'avvio; l'harness `-exportdump` della #86 non c'e' piu' e
+`-exporttables` gira prima delle patch, quindi non c'e' un confronto pronto). Nessun programma compila `sounddata` senza
+`info` (i 14 `.dpr` che la elencano elencano anche `info`; nessun progetto di test la collega: i quattro
+`DelphiDoom.Tests.Rules*`, gli unici con la cartella di un gioco nel percorso, non hanno `sounddata` ne' `info` nel
+`.map`). **Scelte diverse dalla richiesta**: i nomi degli enum stanno in sezioni `NAMES` e non in una colonna (motivo
+sopra); gli enum sono confrontati con i dati, non generati. **Non fatto**: la fetta 6 (azioni per nome dal registro: decisione sull'ordine di `Info_Init` e `DEH_Init`) e gli
+enum di `info_h`/`sounddata` scritti dal generatore al posto di quelli a mano: ora il generatore li **confronta** valore
+per valore; scriverli richiederebbe un `{$I}` generato dentro `info_h` e `sounddata` (l'unit generata usa `info_h`, quindi
+non puo' dichiararli lei) e cancellerebbe i commenti storici degli enum.

@@ -57,6 +57,7 @@ uses
   DelphiDoom.Tests.TableExport.DataComparer in 'Source\DelphiDoom.Tests.TableExport.DataComparer.pas',
   DelphiDoom.Tests.TableExport.DataTool in 'Source\DelphiDoom.Tests.TableExport.DataTool.pas',
   DelphiDoom.Tests.TableExport.DataSounds in 'Source\DelphiDoom.Tests.TableExport.DataSounds.pas',
+  DelphiDoom.Tests.TableExport.DataNames in 'Source\DelphiDoom.Tests.TableExport.DataNames.pas',
   DelphiDoom.Tests.TableExport.InfoDataWriter in 'Source\DelphiDoom.Tests.TableExport.InfoDataWriter.pas';
 
 var

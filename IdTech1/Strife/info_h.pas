@@ -2409,6 +2409,23 @@ type
 
 type
   /// <summary>
+  ///   The numbers of the splash things, with the same name in the four games (issue #279): here they are things of
+  ///   mobjtype_t
+  /// </summary>
+  TSplashTypes = class sealed
+  public
+    const
+      MT_SPLASHBASE = Ord(mobjtype_t.MT_SPLASHBASE);
+      MT_SPLASH = Ord(mobjtype_t.MT_SPLASH);
+      MT_LAVASPLASH = Ord(mobjtype_t.MT_LAVASPLASH);
+      MT_LAVASMOKE = Ord(mobjtype_t.MT_LAVASMOKE);
+      MT_SLUDGESPLASH = Ord(mobjtype_t.MT_SLUDGESPLASH);
+      MT_SLUDGECHUNK = Ord(mobjtype_t.MT_SLUDGECHUNK);
+      MT_NUKAGECHUNK = Ord(mobjtype_t.MT_NUKAGECHUNK);
+      MT_NUKAGESPLASH = Ord(mobjtype_t.MT_NUKAGESPLASH);
+  end;
+
+  /// <summary>
   ///   The state of this unit (issue #279): the thing types that the engine finds by name after the ACTORDEF lumps
   ///   (TInfoRoutines.Info_ResolveActordefActors); -2 until then
   /// </summary>

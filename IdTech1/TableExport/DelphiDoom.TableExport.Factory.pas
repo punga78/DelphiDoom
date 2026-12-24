@@ -47,10 +47,24 @@ type
     /// <summary>The tool that writes the tables as a DDTABLES file and checks them against one (issue #272)</summary>
     class function CreateDataTool(const AThings: IExportThingSource; const AStates: IExportStateSource;
       const ASounds: IExportSoundSource; const AActions: IExportActionCheck;
-      const AFiles: IExportDataFiles): IExportDataTool; static;
+      const AFiles: IExportDataFiles): IExportDataTool; overload; static;
+    /// <summary>
+    ///   As above, a tool that writes the names of the enumerations of AEnums too (the sections NAMES, issue #272
+    ///   slice 7)
+    /// </summary>
+    class function CreateDataTool(const AThings: IExportThingSource; const AStates: IExportStateSource;
+      const ASounds: IExportSoundSource; const AActions: IExportActionCheck; const AFiles: IExportDataFiles;
+      const AEnums: IExportEnumNames): IExportDataTool; overload; static;
     /// <summary>The writer of the Pascal unit with the data of a game, a record per line (issue #272)</summary>
     class function CreateInfoDataWriter(AGame: TExportGame; const AThings: IExportThingSource;
-      const AStates: IExportStateSource; const ASounds: IExportSoundSource): IExportInfoDataWriter; static;
+      const AStates: IExportStateSource; const ASounds: IExportSoundSource): IExportInfoDataWriter; overload; static;
+    /// <summary>
+    ///   As above, a writer that adds the compiler checks of the enumerations of the game against the names of
+    ///   AEnums (issue #272, slice 7)
+    /// </summary>
+    class function CreateInfoDataWriter(AGame: TExportGame; const AThings: IExportThingSource;
+      const AStates: IExportStateSource; const ASounds: IExportSoundSource;
+      const AEnums: IExportEnumNames): IExportInfoDataWriter; overload; static;
   end;
 
 implementation
@@ -114,11 +128,26 @@ begin
   Result := TExportDataTool.Create(AThings, AStates, ASounds, AActions, AFiles);
 end;
 
+class function TTableExportFactory.CreateDataTool(const AThings: IExportThingSource;
+  const AStates: IExportStateSource; const ASounds: IExportSoundSource; const AActions: IExportActionCheck;
+  const AFiles: IExportDataFiles; const AEnums: IExportEnumNames): IExportDataTool;
+begin
+  Result := TExportDataTool.Create(AThings, AStates, ASounds, AActions, AFiles, AEnums);
+end;
+
 class function TTableExportFactory.CreateInfoDataWriter(AGame: TExportGame; const AThings: IExportThingSource;
   const AStates: IExportStateSource; const ASounds: IExportSoundSource): IExportInfoDataWriter;
 begin
   Result := TExportInfoDataWriter.Create(TExportProfiles.ForGame(AGame), TExportInfoDataProfiles.ForGame(AGame),
     AThings, AStates, ASounds);
+end;
+
+class function TTableExportFactory.CreateInfoDataWriter(AGame: TExportGame; const AThings: IExportThingSource;
+  const AStates: IExportStateSource; const ASounds: IExportSoundSource;
+  const AEnums: IExportEnumNames): IExportInfoDataWriter;
+begin
+  Result := TExportInfoDataWriter.Create(TExportProfiles.ForGame(AGame), TExportInfoDataProfiles.ForGame(AGame),
+    AThings, AStates, ASounds, AEnums);
 end;
 
 end.
