@@ -61,7 +61,7 @@ uses
   DelphiDoom.Models.Static.Md3.Types, DelphiDoom.Models.Static.Md3.Intf, DelphiDoom.Models.Static.Factory,
   DelphiDoom.MapFile.Bsp.RenderTypes, DelphiDoom.Q3Render.Intf, DelphiDoom.Q3Render.Backend.Surfaces,
   DelphiDoom.Tests.Shared.Files, DelphiDoom.Tests.Shared.Golden, DelphiDoom.Tests.Q3Render.Support,
-  DelphiDoom.Tests.Q3Render.ShadowCases;
+  DelphiDoom.Tests.Q3Render.ShadowCases, DelphiDoom.Models.Md4.Factory;
 
 const
   SARGE_MODELS: array[0..2] of string = ('lower', 'upper', 'head');
@@ -260,7 +260,7 @@ begin
     end,
     procedure
     begin
-    end, LTables.SinTable);
+    end, LTables.SinTable, TMd4Factory.CreateSkinner);
   try
     LCase := 0;
     for LName in SARGE_MODELS do

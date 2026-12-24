@@ -34,7 +34,7 @@ LSystem.Shaders.RegisteredCount; LSystem.Images.MissingNames; LSystem.Models.Loa
 ## Differenze volute dal C
 
 1. **Ricerca delle immagini di ioquake3** (opzione `AExtensionSearch`, attiva in `CreateSystem`): OpenArena scrive `clampmap menu/art/skill1` senza estensione e il suo motore (ioquake3) prova `.png`, `.tga`, `.jpg`, `.pcx`, `.bmp`; il `R_LoadImage` di Quake III 1.32 dice "nessuna immagine". Con `False` il comportamento e' quello di 1.32 (test).
-2. PNG, PCX e BMP non si decodificano (contati in `TQ3ImageLoader.UnsupportedFound`); MD4 non portato.
+2. PNG, PCX e BMP non si decodificano (contati in `TQ3ImageLoader.UnsupportedFound`).
 3. Un file TGA che finisce prima dell'immagine, una larghezza o altezza negativa (il C la legge `short` con segno) o sopra 8192 sono `EQ3RenderException` (il C legge oltre il buffer o alloca gigabyte). Un JPEG in scala di grigi e' R = G = B (il C scrive 4 byte per pixel in un buffer da 1: testato sul C vero, un file del repository lo manda in un ciclo), un JPEG rovinato o troncato e' `False` (il C chiama `exit`).
 4. Un'immagine che non carica (o che solleva) e' **mancante** e ricordata: non si rilegge (il C la cerca a ogni richiesta). I pixel si tengono solo con `AKeepPixels` (le immagini di un gioco sono centinaia di megabyte).
 5. **`R_inPVS`** come `CM_ClusterPVS`: senza dati di visibilita' la riga e' tutta uno (si vede tutto); con i dati, un cluster fuori tabella ha la riga del cluster 0; un punto in una foglia solida (cluster -1) legge il byte prima della riga (`vis[-1 >> 3]`, bit 7: l'ultimo byte della riga precedente; per la prima riga il C legge memoria dell'heap prima del blocco, qui zero). Nessuna divergenza voluta se non quest'ultima.
@@ -82,7 +82,7 @@ LAdapter.Renderer.Front.Stats; LAdapter.Renderer.Backend.Stats;         // drawS
 **Differenze volute dal C (R1)**
 1. **Shader**: una shader che non carica non e' una voce propria della tabella (il C ne fa una con `defaultShader`): e' la voce 0. Cambia solo il numero assoluto di `sortedIndex`, non l'ordine di quelle disegnate. Le chiavi sono nome + indice di lightmap (`LIGHTMAP_2D` per `RE_RegisterShader`, `LIGHTMAP_NONE` per le shader dei md3 e della nebbia, `LIGHTMAP_BY_VERTEX` per le soup e i flare). Il collasso del multitexture e' applicato alle shader che il registro ha letto senza (la scheda ha due unita' e `GL_ADD`). **Ordine di registrazione**: le shader delle superfici di un md3 entrano nella tabella quando l'adattatore registra il modello (come `R_LoadMD3`), ma solo quelle del LOD 0 (le altre sono nel registro, non nella tabella); `sortedIndex` tiene i pari merito nell'ordine di registrazione, quindi un LOD con shader diverse puo' dare un ordine diverso di shader con la stessa `sort`. Nella prova col C vero la tabella e' finta e il problema non c'e'.
 2. **Viste in specchio o portale** (`R_MirrorViewBySurface`): non fatte. Le superfici con `sort == SS_PORTAL` restano nella lista e sono contate in `Stats.PortalSurfaces`.
-3. **md3**: l'illuminazione (`R_SetupEntityLighting`) e' della sezione "L'illuminazione dei modelli"; MD4 non portato.
+3. **md3**: l'illuminazione (`R_SetupEntityLighting`) e' della sezione "L'illuminazione dei modelli"; gli MD4 nella sezione "I modelli MD4".
 4. `R_AddWorldSurfaces` con 32 dlight: `(1 << 32) - 1` e' 0 a x86 (shift mascherato), come il C. `r_showcluster` non c'e': il primo `R_MarkLeaves` marca sempre (il flag `modified` della cvar nuova).
 5. Un fog che il BSP non rende possibile (mattone fuori dai lump) ha una scatola vuota (il C si ferma con un errore).
 6. `RE_AddRefEntityToScene` con `reType` che non esiste, e `RE_RenderScene` senza mondo e senza `RDF_NOWORLDMODEL`, sono `EQ3RenderException` (il C: `ERR_DROP`); l'adattatore le prende e le segnala all'`ILog`.
@@ -203,6 +203,18 @@ Differenze dal C: la chiama il **backend** al cambio di entita' (non `R_AddMD3Su
 **Difetto corretto (con test)**: `s_intensitytable` del C tronca `i * r_intensity->value` direttamente dal registro dell'x87 (MSVC e bcc32c): `10 * 1.3f` vale 12.9999995 e da' 12; il vecchio `LightScale` arrotondava prima a `Single` e dava 13. Ora il prodotto passa da un `Double` (esatto).
 
 **Differenze dal C**: (1) finestra e contesto non si rifanno (`r_mode`, `r_fullscreen` non cambiano; `GLimp_Shutdown`/`InitOpenGL` non ci sono); (2) i numeri delle texture continuano a crescere dopo il riavvio (il C riparte da 1024): lo stato di `TQ3GlState` e del contesto resta lo stesso e un numero non va mai ridato; (3) la rampa gamma non si tocca mai: con una scheda che l'avrebbe (`DeviceSupportsGamma`) il gamma non va nei texel e si perde (nel programma non succede: in finestra il gamma va nei texel, senza schermo non ci sono texture); (4) il C rifa' il renderer anche a ogni gamestate (`CL_DownloadsComplete` -> `CL_FlushMemory` -> `CL_ShutdownAll`/`CL_StartHunkUsers`: `re.Shutdown` e `R_Init` a ogni mappa), quindi un `r_picmip` latch vale gia' alla mappa successiva; qui solo con `vid_restart` (rifarlo a ogni gamestate tocca l'ordine con l'avvio di cgame e i golden); (5) `RE_BeginFrame` richiama `R_SetColorMappings` quando `r_gamma` cambia: il limite si riscrive subito e, senza rampa, le texture create dopo prendono il gamma nuovo anche senza `vid_restart`; qui `r_gamma` si legge solo a `R_Init`.
+
+## I modelli MD4 (issue #251)
+
+`R_LoadMD4`, il ramo MD4 di `RE_RegisterModel`, `R_AddAnimSurfaces` e `RB_SurfaceAnim`. Lettore e skinning sono in `Framework\Formati\Models` (`DelphiDoom.Models.Md4.*`); `Model.Registry` riconosce il file dall'identificativo `IDP4` (il modello del handle e' quello del nome stesso: i livelli `_1`, `_2` sono sempre `.md3`), `GetMd4` lo da'; il fronte mette le superfici del **primo** livello di dettaglio nella lista (`skMd4`), il backend le deforma con `TQ3SurfaceTessellator.SkinnedMesh`. **MDR non e' portato**: non c'e' nel sorgente di Quake III (e' di ioquake3, che non sta in `Reference\`).
+
+**Parita'**: `md4.golden.txt` dal C vero (`sh Tools/Verifica/254/build-md4.sh <cartella> > Tests/Data/Q3Render/md4.golden.txt`: `tr_model.c` e `tr_animation.c` non modificati, gcc 32 bit SSE), al bit per posizioni, normali, coordinate e indici, a Win32 e Win64. I modelli li fa `Make-Q3Md4.ps1` (nessun dato di un gioco).
+
+**Come il C**: nessun culling, nebbia, skin, `customShader` o ombra; anche un'entita' `RF_THIRD_PERSON` si disegna nella vista principale; le normali non si normalizzano; `R_ModelBounds` e `R_LerpTag` non danno nulla (`md3[0]` e' NULL).
+
+**Differenze volute**: (1) gli indici si spostano del numero dei vertici del tess, non di `tess.numIndexes` come nel C, che dalla seconda superficie di un batch legge vertici sbagliati o inesistenti (ioquake3 ha la stessa correzione); (2) un fotogramma che il modello non ha diventa 0, come per un md3 (il C legge oltre il file); (3) il lettore controlla conteggi, offset, numeri di osso e di vertice e rifiuta il file; (4) il C non calcola l'illuminazione di un'entita' MD4 (`R_SetupEntityLighting` e' chiamata solo per gli md3: restano i campi del fotogramma prima), qui il backend la calcola come per ogni modello.
+
+**Non provato**: nessun file MD4 di un gioco vero (OpenArena non ne ha) e nessun contesto GL vero.
 
 ## Cosa non c'e' (R2)
 

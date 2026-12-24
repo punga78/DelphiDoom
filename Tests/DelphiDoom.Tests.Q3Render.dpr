@@ -87,6 +87,7 @@ uses
   DelphiDoom.Tests.Q3Render.Image in 'Source\DelphiDoom.Tests.Q3Render.Image.pas',
   DelphiDoom.Tests.Q3Render.Shader in 'Source\DelphiDoom.Tests.Q3Render.Shader.pas',
   DelphiDoom.Tests.Q3Render.Model in 'Source\DelphiDoom.Tests.Q3Render.Model.pas',
+  DelphiDoom.Tests.Q3Render.Md4 in 'Source\DelphiDoom.Tests.Q3Render.Md4.pas',
   DelphiDoom.Tests.Q3Render.World in 'Source\DelphiDoom.Tests.Q3Render.World.pas',
   DelphiDoom.Tests.Q3Render.Adapter in 'Source\DelphiDoom.Tests.Q3Render.Adapter.pas',
   DelphiDoom.Tests.Q3Render.Front in 'Source\DelphiDoom.Tests.Q3Render.Front.pas',

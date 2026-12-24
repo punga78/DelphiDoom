@@ -22,7 +22,7 @@ uses
   System.SysUtils, System.Generics.Collections, DelphiDoom.Collision.Q3.Types, DelphiDoom.Models.Static.Md3.Intf,
   DelphiDoom.Models.Q3Player.Skin.Intf, DelphiDoom.Q3Render.Scene.Types, DelphiDoom.Q3Render.Intf,
   DelphiDoom.Q3Render.Scene.Buffers, DelphiDoom.Q3Render.Draw.List, DelphiDoom.Q3Render.View.Culler,
-  DelphiDoom.Q3Render.World.Surfaces, DelphiDoom.Q3Render.View.Portal;
+  DelphiDoom.Q3Render.World.Surfaces, DelphiDoom.Q3Render.View.Portal, DelphiDoom.Models.Md4.Intf;
 
 type
   /// <summary>Turns a handle of the module (the host numbers) into the index of the renderer's own table</summary>
@@ -51,7 +51,7 @@ type
   /// <remarks>
   ///   The surfaces whose shader sorts as SS_PORTAL are counted in Stats.PortalSurfaces; the first of them that
   ///   gives a view (R_MirrorViewBySurface, TQ3PortalView) makes a view through the portal or the mirror before the
-  ///   view that sees it, one level deep. Not ported: the lighting of the entities and MD4 models
+  ///   view that sees it, one level deep. Not ported: the lighting of the entities
   /// </remarks>
   TQ3FrontEnd = class // stile-ok: S05 il record del risultato e il front end che lo scrive
   strict private
@@ -86,6 +86,7 @@ type
     procedure AddEntitySurfaces(const AView: TQ3FrontViewParms);
     procedure AddMd3Surfaces(AEntityNumber: Integer; var AEntity: TQ3RefEntity; AHandle: Integer;
       const AModel: IMd3Model; const AView: TQ3FrontViewParms);
+    procedure AddMd4Surfaces(AEntityNumber: Integer; var AEntity: TQ3RefEntity; const AModel: IMd4Model);
     function ProjectRadius(ARadius: Single; const ALocation: TQ3Vec3; const AView: TQ3FrontViewParms): Single;
     function ComputeLod(const AEntity: TQ3RefEntity; const AModel: IMd3Model; ANumLods: Integer;
       const AView: TQ3FrontViewParms): Integer;
@@ -151,7 +152,8 @@ implementation
 
 uses
   System.Math, DelphiDoom.Collision.Q3.Math, DelphiDoom.Collision.Q3.VectorMath, DelphiDoom.Decl.Q3Shader.Types,
-  DelphiDoom.Decl.Q3Shader.Calc.Types, DelphiDoom.Models.Static.Md3.Types, DelphiDoom.Q3Render.Types,
+  DelphiDoom.Decl.Q3Shader.Calc.Types, DelphiDoom.Models.Static.Md3.Types, DelphiDoom.Models.Md4.Types,
+  DelphiDoom.Q3Render.Types,
   DelphiDoom.Q3Render.View.Setup;
 
 resourcestring
@@ -545,6 +547,32 @@ begin
   end;
 end;
 
+procedure TQ3FrontEnd.AddMd4Surfaces(AEntityNumber: Integer; var AEntity: TQ3RefEntity; const AModel: IMd4Model);
+var
+  LLod: TMd4Lod;
+  LSurface: Integer;
+  LReference: TQ3SurfaceRef;
+begin
+  // R_AddAnimSurfaces: no cull, no fog, no skin or custom shader, no shadows, also for a third person entity.
+  // The C reads past the file for a frame the model does not have: here the frames are reset as for an md3
+  if (AEntity.Frame >= AModel.NumFrames) or (AEntity.Frame < 0) or (AEntity.OldFrame >= AModel.NumFrames) or
+    (AEntity.OldFrame < 0) then
+  begin
+    AEntity.Frame := 0;
+    AEntity.OldFrame := 0;
+  end;
+  LReference := Default(TQ3SurfaceRef);
+  LReference.Kind := skMd4;
+  LReference.Index := AEntityNumber;
+  // only the first level of detail is drawn
+  LLod := AModel.Lods[0];
+  for LSurface := 0 to High(LLod.Surfaces) do
+  begin
+    LReference.Sub := LSurface;
+    FList.Add(LReference, FShaders.FindShader(LLod.Surfaces[LSurface].Shader, LIGHTMAP_NONE), 0, 0);
+  end;
+end;
+
 procedure TQ3FrontEnd.AddPolygonSurfaces;
 var
   LIndex: Integer;
@@ -612,6 +640,12 @@ begin
           begin
             AddMd3Surfaces(LNumber, LEntity, LHandle, LModel, AView);
             // the frames the model was given are kept in the entity, where the backend reads them
+            FEntities[LNumber].Frame := LEntity.Frame;
+            FEntities[LNumber].OldFrame := LEntity.OldFrame;
+          end
+          else if Assigned(FModels.GetMd4(LHandle)) then
+          begin
+            AddMd4Surfaces(LNumber, LEntity, FModels.GetMd4(LHandle));
             FEntities[LNumber].Frame := LEntity.Frame;
             FEntities[LNumber].OldFrame := LEntity.OldFrame;
           end

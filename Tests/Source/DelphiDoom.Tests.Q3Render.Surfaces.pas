@@ -17,6 +17,7 @@
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Tests.Q3Render.Surfaces;
+{$I DelphiDoom.Tests.inc}
 
 interface
 
@@ -50,7 +51,7 @@ uses
   DelphiDoom.Q3Render.Backend.Surfaces, DelphiDoom.Q3Render.Backend.Gl, DelphiDoom.Q3Render.Backend.Sky,
   DelphiDoom.Q3Render.Backend.Passes, DelphiDoom.Decl.Q3Shader.Types, DelphiDoom.Decl.Q3Shader.Calc.FogCalc,
   DelphiDoom.Tests.Shared.Files, DelphiDoom.Tests.Shared.Golden,
-  DelphiDoom.Tests.Q3Render.Support;
+  DelphiDoom.Tests.Q3Render.Support, DelphiDoom.Models.Md4.Factory;
 
 const
   SHADER_MAX_VERTEXES = 1000;
@@ -226,7 +227,8 @@ begin
   FSinkKeeper := FSink;
   FInvariant := TFormatSettings.Invariant;
   FFuncTables := TQ3FuncTables.Create;
-  FTessellator := TQ3SurfaceTessellator.Create(EndSurface, BeginSurface, FFuncTables.SinTable);
+  FTessellator := TQ3SurfaceTessellator.Create(EndSurface, BeginSurface, FFuncTables.SinTable,
+    TMd4Factory.CreateSkinner);
   FSubdivider := TPatchFactory.CreateSubdivider(4);
   FRailWidth := 16;
   FRailCoreWidth := 6;
