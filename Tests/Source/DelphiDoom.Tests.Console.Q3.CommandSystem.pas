@@ -18,6 +18,7 @@ type
   public
     Handles: Boolean;
     Calls: Integer;
+    /// <summary>Counts the call and returns Handles.</summary>
     function Command: Boolean;
   end;
 

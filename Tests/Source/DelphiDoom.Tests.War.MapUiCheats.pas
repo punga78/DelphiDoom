@@ -27,12 +27,19 @@ type
     Skips: Integer;
     Mode: TWarMapEditMode;
     UnitType: Integer;
+    /// <summary>Creates a spy with no level result.</summary>
     constructor Create;
+    /// <summary>Keeps the result.</summary>
     procedure ConcludeMap(AResult: TWarLevelResult);
+    /// <summary>Counts the call.</summary>
     procedure ShowDemoEnd;
+    /// <summary>Counts the call.</summary>
     procedure ToggleFog;
+    /// <summary>Counts the call and keeps race and map type.</summary>
     procedure SkipToBriefing(ARace: TWarRace; AMapType: Integer);
+    /// <summary>Keeps the edit mode, and the unit type when the mode adds units.</summary>
     procedure SetEditing(AMode: TWarMapEditMode; AUnitType: Integer);
+    /// <summary>The last mode set.</summary>
     function GetEditMode: TWarMapEditMode;
   end;
 
@@ -41,6 +48,7 @@ type
   public
     LastName: string;
     LastArgument: AnsiString;
+    /// <summary>Keeps name and argument and answers "next".</summary>
     function Apply(const AName: string; const AArgument: AnsiString): AnsiString;
   end;
 

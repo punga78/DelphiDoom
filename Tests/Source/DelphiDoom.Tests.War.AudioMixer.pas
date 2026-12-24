@@ -24,9 +24,15 @@ type
   strict private
     FSounds: array[0..9] of TBytes;
   public
+    /// <summary>Stores the samples of the sound with that index.</summary>
     procedure Put(AIndex: Integer; const AData: TBytes);
+    /// <summary>Every record is a sound.</summary>
     function KindOf(AIndex: Integer): TWarAudioKind;
+    /// <summary>
+    /// The stored samples as 8 bit mono at the playback rate; raises EWarException for an index out of range.
+    /// </summary>
     function GetSound(AIndex: Integer): TWarPcmBuffer;
+    /// <summary>There is no music: nil.</summary>
     function GetMusic(AIndex: Integer): TBytes;
   end;
 

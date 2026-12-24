@@ -19,9 +19,13 @@ uses
 type
   T3dFloorRoutines = class sealed
   public
+    /// <summary>Without a sector there is no floor: returns -MaxInt.</summary>
     class function P_3dFloorHeight(const x, y, z: fixed_t): fixed_t; overload; static;
+    /// <summary>Without a sector there is no ceiling: returns MaxInt.</summary>
     class function P_3dCeilingHeight(const x, y, z: fixed_t): fixed_t; overload; static;
+    /// <summary>The floor height of the sector, ignoring 3d floors.</summary>
     class function P_3dFloorHeight(const s: Psector_t; const x, y, z: fixed_t): fixed_t; overload; static;
+    /// <summary>The ceiling height of the sector, ignoring 3d floors.</summary>
     class function P_3dCeilingHeight(const s: Psector_t; const x, y, z: fixed_t): fixed_t; overload; static;
   end;
 

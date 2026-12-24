@@ -16,6 +16,7 @@ type
   /// <summary>The colors of the tests: the color N has R = N (G and B zero), the color 0 is transparent</summary>
   TWarTestColors = class
   public
+    /// <summary>A lookup where color N has red N and color 0 is transparent.</summary>
     class function Lookup: TWarColorLookup; static;
     /// <summary>The red byte of the pixel PixelIndex of a decoded buffer</summary>
     class function Red(const APixels: TBytes; APixelIndex: Integer): Integer; static;

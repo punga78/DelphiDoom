@@ -19,8 +19,11 @@ type
   /// <summary>A library where the records 0 and 1 are songs, 10 and 11 are sounds, and 20 cannot be decoded</summary>
   TAppFakeLibrary = class(TInterfacedObject, IWarAudioLibrary)
   public
+    /// <summary>Songs for records 0 and 1, sounds for 10, 11 and 20; raises EWarException for any other.</summary>
     function KindOf(AIndex: Integer): TWarAudioKind;
+    /// <summary>An empty sound.</summary>
     function GetSound(AIndex: Integer): TWarPcmBuffer;
+    /// <summary>A one byte song holding the record number, so that the player can tell which one it got.</summary>
     function GetMusic(AIndex: Integer): TBytes;
   end;
 
@@ -34,16 +37,26 @@ type
     Silenced: Boolean;
     PlacedX: TList<Single>;
     ViewportWidth: Single;
+    /// <summary>Creates the empty lists of calls.</summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>Records sound and loop flag; the handle is the number of sounds played.</summary>
     function Play(ASoundIndex: Integer; ALoop: Boolean): Integer;
+    /// <summary>Records the X position, then plays as Play does.</summary>
     function PlayAt(ASoundIndex: Integer; AX, AY: Single; ALoop: Boolean): Integer;
+    /// <summary>Does nothing.</summary>
     procedure Stop(AHandle: Integer);
+    /// <summary>Does nothing.</summary>
     procedure StopAll;
+    /// <summary>Keeps only the width.</summary>
     procedure SetViewport(AX, AY, AWidth, AHeight: Single);
+    /// <summary>Keeps volume and enabled flag.</summary>
     procedure SetVolume(AVolume: Single; AEnabled: Boolean);
+    /// <summary>Keeps the silenced flag.</summary>
     procedure SetSilenced(ASilenced: Boolean);
+    /// <summary>Does nothing.</summary>
     procedure Mix(ABuffer: PSmallInt; ASampleCount: Integer);
+    /// <summary>Number of sounds played so far.</summary>
     function ActiveVoices: Integer;
   end;
 
@@ -57,13 +70,20 @@ type
     Enabled: Boolean;
     Silenced: Boolean;
     Accepts: Boolean;
+    /// <summary>Creates a player that accepts every song.</summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>Records the song when the player accepts it (the loop flag always) and returns Accepts.</summary>
     function Play(const AMidi: TBytes; ALoop: Boolean; AFadeInMs: Integer): Boolean;
+    /// <summary>Counts the stop.</summary>
     procedure Stop(AFadeOutMs: Integer);
+    /// <summary>Keeps volume and enabled flag.</summary>
     procedure SetVolume(AVolume: Single; AEnabled: Boolean);
+    /// <summary>Keeps the silenced flag.</summary>
     procedure SetSilenced(ASilenced: Boolean);
+    /// <summary>Does nothing.</summary>
     procedure Mix(ABuffer: PSmallInt; ASampleCount: Integer);
+    /// <summary>Always stopped.</summary>
     function GetState: TWarMusicState;
   end;
 

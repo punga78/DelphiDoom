@@ -22,12 +22,18 @@ type
     FOpen: Boolean;
   public
     OpenResult: Boolean;
+    /// <summary>Creates a closed output whose Open succeeds.</summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>Opens the output when OpenResult is set and returns it.</summary>
     function Open: Boolean;
+    /// <summary>Marks the output as closed.</summary>
     procedure Close;
+    /// <summary>True after a successful Open.</summary>
     function IsOpen: Boolean;
+    /// <summary>Records the message as three hex bytes.</summary>
     procedure Send(AStatus, AData1, AData2: Byte);
+    /// <summary>The messages sent, in order.</summary>
     property Messages: TStringList read FMessages;
   end;
 

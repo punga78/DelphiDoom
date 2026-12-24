@@ -19,9 +19,13 @@ type
     FBytes: TBytes;
     FReads: Integer;
   public
+    /// <summary>A source that serves ABytes.</summary>
     constructor Create(const ABytes: TBytes);
+    /// <summary>Number of bytes.</summary>
     function GetSize: Int64;
+    /// <summary>Copies the bytes at AOffset and counts the read; raises EWarException past the end.</summary>
     procedure ReadAt(AOffset: Int64; var ABuffer; ACount: Integer);
+    /// <summary>How many times ReadAt was called.</summary>
     property Reads: Integer read FReads;
   end;
 
@@ -37,6 +41,7 @@ type
     procedure Literal(AValue: Byte);
     /// <summary>A copy of ACount (3..18) bytes from AWindowPosition (0..4095) of the window</summary>
     procedure Copy(AWindowPosition, ACount: Integer);
+    /// <summary>A copy of the compressed data written so far.</summary>
     function ToBytes: TBytes;
   end;
 
@@ -46,6 +51,7 @@ type
     FRecords: TList<TBytes>;
     FOffsetOverrides: TDictionary<Integer, Cardinal>;
   public
+    /// <summary>Creates a builder with no records.</summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>A record: the 4 byte field and then the payload; the index it gets</summary>
@@ -58,6 +64,7 @@ type
     function AddPlaceholder(AValue: Cardinal): Integer;
     /// <summary>The offset of the table of the record AIndex is AValue, wherever it is</summary>
     procedure OverrideOffset(AIndex: Integer; AValue: Cardinal);
+    /// <summary>The whole archive: header with AArchiveId and record count, table of offsets and records.</summary>
     function Build(AArchiveId: Cardinal): TBytes;
   end;
 

@@ -26,9 +26,13 @@ type
     Units: array[0..1] of Integer;
     Dudes: array[0..1] of Integer;
     Buildings: array[0..WAR_UNIT_COUNT - 1] of Integer;
+    /// <summary>Race for player 0; player 1 has the opposite one.</summary>
     function GetPlayerRace(APlayer: Integer): TWarRace;
+    /// <summary>The buildings written by the test for player 0, none for the other.</summary>
     function GetBuildingsOfType(APlayer: Integer; AUnitType: Byte): Integer;
+    /// <summary>Units of the player, as written by the test.</summary>
     function GetTotalUnits(APlayer: Integer): Integer;
+    /// <summary>Dudes of the player, as written by the test.</summary>
     function GetTotalDudes(APlayer: Integer): Integer;
   end;
 

@@ -25,14 +25,18 @@ type
   /// </summary>
   TWarSyntheticAudio = class
   public
+    /// <summary>A VOC file of the synthetic case AKind, with the parameters of the golden line.</summary>
     class function Voc(AKind: Integer; AA, AB, AC, ALen: Cardinal): TBytes; static;
+    /// <summary>A WAV file of the synthetic case AKind, with the parameters of the golden line.</summary>
     class function Wav(AKind: Integer; AA, AB, AC, ALen: Cardinal): TBytes; static;
   end;
 
   /// <summary>CRC-32 as the golden files print it: 8 lower case hex digits</summary>
   TWarAudioHash = class
   public
+    /// <summary>CRC-32 of the first ALength bytes of the array.</summary>
     class function Of_(const ABytes: TBytes; ALength: Integer): string; static;
+    /// <summary>CRC-32 of the first ALength bytes of the buffer.</summary>
     class function OfBuffer(const ABuffer; ALength: Integer): string; static;
   end;
 
@@ -47,6 +51,7 @@ type
     Other: Integer;
     EventsCrc: string;
     LastNoteOnMicroseconds: Double;
+    /// <summary>Parses the MIDI file and summarises its channel events, notes and length.</summary>
     class function Of_(const AMidi: TBytes): TWarMidiSummary; static;
   end;
 
@@ -55,14 +60,22 @@ type
   strict private
     FRecords: TDictionary<Integer, TBytes>;
   public
+    /// <summary>Creates an empty archive.</summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>Adds or replaces the record with that index.</summary>
     procedure Put(AIndex: Integer; const ABytes: TBytes);
+    /// <summary>Always a retail file.</summary>
     function GetFileType: TWarFileType;
+    /// <summary>Always the id of the retail DOS archive.</summary>
     function GetArchiveId: Cardinal;
+    /// <summary>Always 600 entries.</summary>
     function GetEntryCount: Integer;
+    /// <summary>Only the index is filled.</summary>
     function GetRecordInfo(AIndex: Integer): TWarRecordInfo;
+    /// <summary>True for a record that was put.</summary>
     function IsAvailable(AIndex: Integer): Boolean;
+    /// <summary>The bytes of the record; raises EWarException when it was not put.</summary>
     function ReadRecord(AIndex: Integer): TBytes;
   end;
 
@@ -71,14 +84,22 @@ type
   strict private
     FTypes: TDictionary<Integer, TWarRecordType>;
   public
+    /// <summary>Creates an empty catalog.</summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>Declares the type of a record.</summary>
     procedure Put(AIndex: Integer; AType: TWarRecordType);
+    /// <summary>Number of records declared.</summary>
     function GetCount: Integer;
+    /// <summary>Always an empty entry.</summary>
     function GetEntry(APosition: Integer): TWarCatalogEntry;
+    /// <summary>True for a declared record; the entry is left empty.</summary>
     function TryFind(AIndex: Integer; out AEntry: TWarCatalogEntry): Boolean;
+    /// <summary>The declared type, unknown otherwise.</summary>
     function RecordTypeOf(AIndex: Integer): TWarRecordType;
+    /// <summary>No record is skipped.</summary>
     function IsSkipped(AIndex: Integer): Boolean;
+    /// <summary>There are no predefined custom maps: False.</summary>
     function TryGetPredefinedCustomMapIndex(const AName: string; out AIndex: Integer): Boolean;
   end;
 
@@ -88,7 +109,9 @@ type
     Calls: Integer;
     Output: TBytes;
     Succeeds: Boolean;
+    /// <summary>Creates a converter that succeeds.</summary>
     constructor Create;
+    /// <summary>Counts the call, gives back Output and returns Succeeds.</summary>
     function TryConvert(const AXmi: TBytes; out AMidi: TBytes): Boolean;
   end;
 

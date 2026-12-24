@@ -42,20 +42,35 @@ type
     FDamagePercent: Integer;
     FLastMessage: TWarStatusMessage;
   public
+    /// <summary>Observer whose random generator starts from ASeed.</summary>
     constructor Create(ASeed: Cardinal);
+    /// <summary>The next number of the LCG below ALimit; counts the draw and adds it to Sum.</summary>
     function Below(ALimit: Integer): Integer;
+    /// <summary>Counts the message of the status bar and keeps it.</summary>
     procedure FlashStatus(AMessage: TWarStatusMessage);
+    /// <summary>Counts the entity that left the selection.</summary>
     procedure EntityLeftSelection(AEntityId: Word);
+    /// <summary>Counts the death and its sound.</summary>
     procedure UnitDied(AEntityId: Word; AUnitType: Integer; const APosition: TWarVec2);
+    /// <summary>Counts the collapse and its sound.</summary>
     procedure BuildingCollapsing(AEntityId: Word; AUnitType: Integer; const APosition: TWarVec2);
+    /// <summary>Keeps the hit points percentage.</summary>
     procedure BuildingDamaged(AEntityId: Word; AHpPercent: Integer);
+    /// <summary>Counts the attack sound and keeps its step.</summary>
     procedure AttackSound(const APosition: TWarVec2; ASoundStep: Integer);
+    /// <summary>Counts the arrow and its sound.</summary>
     procedure ArrowHit(const APosition: TWarVec2);
+    /// <summary>Counts the explosion and its sound.</summary>
     procedure Explosion(const APosition: TWarVec2; ARainOfFire: Boolean);
+    /// <summary>Number of attack sounds.</summary>
     property AttackSounds: Integer read FAttackSounds;
+    /// <summary>Number of arrows that hit.</summary>
     property ArrowHits: Integer read FArrowHits;
+    /// <summary>Number of explosions.</summary>
     property Explosions: Integer read FExplosions;
+    /// <summary>The step of the last attack sound.</summary>
     property LastSoundStep: Integer read FLastSoundStep;
+    /// <summary>Counts the blow of the axe and its sound.</summary>
     procedure TreeChopped(const APosition: TWarVec2);
     /// <summary>How many blows of an axe were heard</summary>
     property Chops: Integer read FChops;
@@ -63,18 +78,31 @@ type
     procedure AddAudio(AMix: Cardinal);
     /// <summary>The sounds of the spells: one sound each, as wa_createAudioWithPosition of war_model_ref.c</summary>
     procedure SpellCast(const APosition: TWarVec2);
+    /// <summary>Counts the expired summon and its sound.</summary>
     procedure SummonExpired(const APosition: TWarVec2; AUnitType: Integer);
+    /// <summary>Number of spells cast.</summary>
     property SpellsCast: Integer read FSpellsCast;
+    /// <summary>Number of summons expired.</summary>
     property SummonsExpired: Integer read FSummonsExpired;
+    /// <summary>Fingerprint of the ids of the sounds asked for.</summary>
     property AudioMix: Cardinal read FAudioMix;
+    /// <summary>Number of random draws.</summary>
     property Draws: Cardinal read FDraws;
+    /// <summary>Fingerprint of the numbers drawn.</summary>
     property Sum: Cardinal read FSum;
+    /// <summary>Number of messages of the status bar.</summary>
     property FlashCount: Cardinal read FFlashCount;
+    /// <summary>Number of sounds asked for.</summary>
     property AudioCount: Cardinal read FAudioCount;
+    /// <summary>Number of entities that left the selection.</summary>
     property LeftSelection: Integer read FLeftSelection;
+    /// <summary>Number of units that died.</summary>
     property Died: Integer read FDied;
+    /// <summary>Number of buildings that collapsed.</summary>
     property Collapsing: Integer read FCollapsing;
+    /// <summary>The percentage of the last damaged building, -1 before the first.</summary>
     property DamagePercent: Integer read FDamagePercent;
+    /// <summary>The last message of the status bar.</summary>
     property LastMessage: TWarStatusMessage read FLastMessage;
   end;
 

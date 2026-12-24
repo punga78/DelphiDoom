@@ -17,8 +17,11 @@ type
   /// <summary>Files that exist only in the test: a mask gives two names, "nomatch" none</summary>
   TFakeFileLister = class(TInterfacedObject, IConsoleFileLister)
   public
+    /// <summary>No name for "nomatch", otherwise the mask followed by 1 and by 2.</summary>
     function FindFiles(const AMask: string): TArray<string>;
+    /// <summary>Three fixed lines: one with the file name, an empty one and "last".</summary>
     function ReadTextLines(const AFileName: string): TArray<string>;
+    /// <summary>A fixed Windows folder.</summary>
     function CurrentDirectory: string;
   end;
 
@@ -27,7 +30,9 @@ type
   private
     FAddresses: TStringList;
   public
+    /// <summary>Records the addresses in AAddresses, which the caller owns.</summary>
     constructor Create(AAddresses: TStringList);
+    /// <summary>Adds the address to the list; no browser is opened.</summary>
     procedure OpenWebPage(const AAddress: string);
   end;
 

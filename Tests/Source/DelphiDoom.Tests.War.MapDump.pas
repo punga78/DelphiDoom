@@ -22,11 +22,15 @@ type
   public
     /// <summary>CRC-32 of the bytes, as 8 lowercase hex digits</summary>
     class function Hex(const ABytes: TBytes): string; static;
+    /// <summary>CRC-32 of the words, low byte first.</summary>
     class function Words(const AValues: TArray<Word>): string; static;
+    /// <summary>CRC-32 of the trees of one forest.</summary>
     class function ForestChecksum(const AForest: TWarMapForest): string; static;
     /// <summary>CRC-32 of the ids and checksums of all the forests; also the forests and trees counts</summary>
     class function ForestsChecksum(const AMap: TWarGameMap; out AForests, ATrees: Integer): string; static;
+    /// <summary>CRC-32 of the fields of the units of the level.</summary>
     class function UnitsChecksum(const AMap: TWarGameMap): string; static;
+    /// <summary>CRC-32 over all the tiles of one property of the fog tiles, chosen by AWhat.</summary>
     class function TilesChecksum(const AMap: TWarGameMap; AWhat: Integer): string; static;
     /// <summary>dumpMap of the harness: M, P, T, TE, Q, W, R, N, H, S, V, I</summary>
     class procedure DumpMap(const AMap: TWarGameMap; AIndex: Integer; ALines: TStrings); static;

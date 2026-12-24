@@ -13,6 +13,7 @@ interface
 type
   TRendererThings = class sealed
   public
+    /// <summary>Writes in EventLog that the weapon sprite was drawn; nothing is rendered.</summary>
     class procedure R_DrawPlayer; static;
   end;
 

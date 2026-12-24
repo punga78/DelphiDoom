@@ -30,9 +30,13 @@ type
     /// <summary>The frames of a sprite record of the fake: 3 from FRAMES_FROM on, 31 for the briefing animations</summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>Sets the size of the sprite of a record.</summary>
     procedure SetSize(AResource, AWidth, AHeight: Integer);
+    /// <summary>A solid color sprite made from the record number; records the request.</summary>
     function CreateSprite(AResourceIndex: Integer): IWarUiSprite;
+    /// <summary>Always (3, 4).</summary>
     procedure CursorHotspot(AResourceIndex: Integer; out AX, AY: Integer);
+    /// <summary>The records asked for, in order.</summary>
     property Created: TList<Integer> read FCreated;
   end;
 
@@ -43,12 +47,18 @@ type
     FLoops: TList<Boolean>;
     FMusicStops: Integer;
   public
+    /// <summary>Creates the empty lists of calls.</summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>Records the audio id and the loop flag.</summary>
     procedure Play(AAudioId: Integer; ALoop: Boolean);
+    /// <summary>Counts the stop.</summary>
     procedure StopMusic;
+    /// <summary>The audio ids played.</summary>
     property Played: TList<Integer> read FPlayed;
+    /// <summary>The loop flag of each play.</summary>
     property Loops: TList<Boolean> read FLoops;
+    /// <summary>How many times the music was stopped.</summary>
     property MusicStops: Integer read FMusicStops;
   end;
 
@@ -58,12 +68,19 @@ type
     FName: string;
     FLog: TStrings;
   public
+    /// <summary>A map scene called AName that logs what is done to it.</summary>
     constructor Create(const AName: string; const ALog: TStrings);
+    /// <summary>Always a map scene.</summary>
     function GetSceneType: TWarSceneType;
+    /// <summary>Logs "enter".</summary>
     procedure Enter;
+    /// <summary>Logs "update".</summary>
     procedure Update;
+    /// <summary>Logs "render".</summary>
     procedure Render;
+    /// <summary>Logs "leave".</summary>
     procedure Leave;
+    /// <summary>Logs the text typed.</summary>
     procedure HandleTextInput(const AText: AnsiString);
   end;
 
@@ -72,8 +89,11 @@ type
   strict private
     FLog: TStrings;
   public
+    /// <summary>A launcher that logs in ALog the maps asked for.</summary>
     constructor Create(const ALog: TStrings);
+    /// <summary>Logs the campaign map and returns a fake scene.</summary>
     function CreateCampaignMap(AMapType: Integer): IWarScene;
+    /// <summary>Logs the custom map and returns a fake scene.</summary>
     function CreateCustomMap(AMapIndex, APlayerRace, AEnemyRace: Integer): IWarScene;
   end;
 

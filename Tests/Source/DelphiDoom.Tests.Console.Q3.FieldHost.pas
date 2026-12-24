@@ -26,21 +26,35 @@ type
     FState: Integer;
     FUpdates: Integer;
   public
+    /// <summary>Writes scrolling and screen calls in ALog.</summary>
     constructor Create(const ALog: IQ3ConsoleLog);
+    /// <summary>Sets whether the key is held down.</summary>
     procedure SetKey(AKey: Integer; ADown: Boolean);
+    /// <summary>Puts the text in the clipboard.</summary>
     procedure SetClipboard(const AText: AnsiString);
+    /// <summary>Makes the clipboard unavailable.</summary>
     procedure ClearClipboard;
     /// <summary>0 is "disconnected", 1 is "active" (the C driver sets cls.state the same way)</summary>
     procedure SetConnection(AActive: Boolean; ADisconnected: Boolean);
+    /// <summary>True when the test set the key as held down.</summary>
     function IsDown(AKey: Integer): Boolean;
+    /// <summary>The clipboard text; False when there is none.</summary>
     function TryGetText(out AText: AnsiString): Boolean;
+    /// <summary>Logs [PageUp].</summary>
     procedure PageUp;
+    /// <summary>Logs [PageDown].</summary>
     procedure PageDown;
+    /// <summary>Logs [Top].</summary>
     procedure Top;
+    /// <summary>Logs [Bottom].</summary>
     procedure Bottom;
+    /// <summary>True when SetConnection was called with AActive.</summary>
     function IsActive: Boolean;
+    /// <summary>True when SetConnection was called with ADisconnected.</summary>
     function IsDisconnected: Boolean;
+    /// <summary>Counts the update and logs [UpdateScreen].</summary>
     procedure UpdateScreen;
+    /// <summary>How many times UpdateScreen was called.</summary>
     property Updates: Integer read FUpdates;
   end;
 

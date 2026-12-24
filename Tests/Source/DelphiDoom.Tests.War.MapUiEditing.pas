@@ -22,14 +22,23 @@ type
     FY: Single;
     FPressed: Boolean;
   public
+    /// <summary>An input at (AX, AY); APressed means the left button was just pressed.</summary>
     constructor Create(AX, AY: Single; APressed: Boolean);
+    /// <summary>No button is held.</summary>
     function IsButtonHeld(AButton: TWarMouseButton): Boolean;
+    /// <summary>True only for the left button of an input created pressed.</summary>
     function IsButtonJustPressed(AButton: TWarMouseButton): Boolean;
+    /// <summary>No button is released.</summary>
     function IsButtonJustReleased(AButton: TWarMouseButton): Boolean;
+    /// <summary>No key is held.</summary>
     function IsKeyHeld(AKey: TWarKey): Boolean;
+    /// <summary>No key is pressed.</summary>
     function IsKeyJustPressed(AKey: TWarKey): Boolean;
+    /// <summary>No key is released.</summary>
     function IsKeyJustReleased(AKey: TWarKey): Boolean;
+    /// <summary>The X given to the constructor.</summary>
     function GetPositionX: Single;
+    /// <summary>The Y given to the constructor.</summary>
     function GetPositionY: Single;
   end;
 
@@ -37,7 +46,9 @@ type
   TCountingSpellEvents = class(TInterfacedObject, IWarSpellEvents)
   public
     Casts: Integer;
+    /// <summary>Counts the spell.</summary>
     procedure SpellCast(const APosition: TWarVec2);
+    /// <summary>Does nothing.</summary>
     procedure SummonExpired(const APosition: TWarVec2; AUnitType: Integer);
   end;
 

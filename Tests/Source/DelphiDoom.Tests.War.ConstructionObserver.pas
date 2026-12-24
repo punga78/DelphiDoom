@@ -26,12 +26,19 @@ type
     FLastSound: Integer;
     FAcknowledged: Integer;
   public
+    /// <summary>Observer seeded with ASeed, with the whole map known.</summary>
     constructor Create(ASeed: Cardinal);
+    /// <summary>Units have no animation frames: 0.</summary>
     function UnitFrames(AUnitType: Integer): Integer;
+    /// <summary>1 plus the construction resource of the building mod 4; 0 for a type that is not a building.</summary>
     function ConstructionFrames(AUnitType: Integer): Integer;
+    /// <summary>Keeps the id as last sound and mixes it in the audio fingerprint.</summary>
     procedure PlaySound(AAudioId: Integer);
+    /// <summary>Keeps from * 1000 + to as last sound and mixes it in the audio fingerprint.</summary>
     procedure PlayRandomSound(AFromId, AToId: Integer);
+    /// <summary>Counts the answer of the units and mixes 9000 + player in the audio fingerprint.</summary>
     procedure Acknowledge(APlayer: Integer);
+    /// <summary>True for every tile but the one hidden with HideTile.</summary>
     function IsTileKnown(ATileX, ATileY: Integer): Boolean;
     /// <summary>The tile that the fog of war hides (a test of the order of a building); -1 for none</summary>
     procedure HideTile(ATileX, ATileY: Integer);

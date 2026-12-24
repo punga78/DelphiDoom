@@ -19,10 +19,14 @@ type
   strict private
     FCalls: TList<TArray<Integer>>;
   public
+    /// <summary>Creates a painter with no recorded calls.</summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>Records X, Y and tile.</summary>
     procedure SetTileIndex(AX, AY, ATile: Integer);
+    /// <summary>Always 0.</summary>
     function GetTileIndex(AX, AY: Integer): Integer;
+    /// <summary>A map of the right size, all zeros.</summary>
     function GetVisual: TArray<Word>;
     /// <summary>X, Y and tile of each call</summary>
     property Calls: TList<TArray<Integer>> read FCalls;
@@ -46,6 +50,7 @@ type
     class function MakeLevel(const AInfo: TWarLevelInfo; const APassable: TArray<Word>): IWarLevel; static;
     /// <summary>A level info with two players (human and orcs), gold and wood and the forest tileset</summary>
     class function BasicInfo: TWarLevelInfo; static;
+    /// <summary>A unit of the start of a level with the given place, type, owner and resources.</summary>
     class function StartUnit(AX, AY, AUnitType, APlayer: Byte; AKind: TWarResourceKind; AAmount: Word): TWarLevelUnit; static;
   end;
 

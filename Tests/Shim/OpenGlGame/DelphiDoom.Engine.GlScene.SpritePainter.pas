@@ -17,6 +17,9 @@ type
   /// <summary>Only the call the frame makes at its start: a line of EventLog</summary>
   TEngineGlSceneSpritePainter = class(TObject)
   public
+    /// <summary>
+    /// Writes in EventLog that the frame started the sprite painter, with the bit pattern of the yaw.
+    /// </summary>
     procedure BeginFrame(const AInverseYaw: float);
   end;
 

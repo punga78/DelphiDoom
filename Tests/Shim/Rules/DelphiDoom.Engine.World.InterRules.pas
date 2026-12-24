@@ -34,10 +34,15 @@ type
 {$ENDIF}
     class var ShimMaxHealth: integer;
     class var ShimNeedsCompatibility: boolean;
+    /// <summary>Returns ShimNeedsCompatibility.</summary>
     class function NeedsCompatibility: boolean; static;
+    /// <summary>Returns ShimMaxHealth, whatever the player.</summary>
     class function MaxPlayerHealth(player: Pplayer_t): integer; static;
+    /// <summary>Gives no health: always False.</summary>
     class function GiveBody(player: Pplayer_t; num: integer): boolean; static;
+    /// <summary>Does nothing: the rule tests do not exercise pickups.</summary>
     class procedure TouchSpecialThing(special: Pmobj_t; toucher: Pmobj_t); static;
+    /// <summary>Does nothing: the rule tests do not exercise damage.</summary>
     class procedure DamageMobj(target, inflictor, source: Pmobj_t; damage: integer); static;
   end;
 

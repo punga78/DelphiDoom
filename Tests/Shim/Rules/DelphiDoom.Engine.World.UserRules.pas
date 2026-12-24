@@ -17,7 +17,9 @@ uses
 type
   TUserGameRules = class sealed
   public
+    /// <summary>True when the inventory slot has count 0 (Hexen); Heretic never treats a slot as empty.</summary>
     class function SlotIsEmpty(const player: Pplayer_t; const slot: integer): boolean; static;
+    /// <summary>Zeroes type and count of the slot just freed (Hexen); does nothing in Heretic.</summary>
     class procedure ClearFreedSlot(const player: Pplayer_t); static;
   end;
 

@@ -20,11 +20,17 @@ type
   public
     Now: Double;
     SleepCalls: Integer;
+    /// <summary>Moves the time forward.</summary>
     procedure Advance(ASeconds: Double);
+    /// <summary>The current time of the fake.</summary>
     function Seconds: Double;
+    /// <summary>Always 0 steps.</summary>
     function Steps(ARate: Integer): Integer;
+    /// <summary>Always 0 steps.</summary>
     function ScaledSteps(ARate, AScale: Integer): Integer;
+    /// <summary>Counts the call and moves the time forward instead of sleeping.</summary>
     procedure Sleep(AMilliseconds: Integer);
+    /// <summary>Same as Sleep.</summary>
     procedure Wait(AMilliseconds: Integer);
   end;
 
@@ -36,9 +42,12 @@ type
     LastWidth: Integer;
     LastHeight: Integer;
     Status: TStringList;
+    /// <summary>Creates the empty list of status texts.</summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>Keeps a copy of the picture and its size, and counts it.</summary>
     procedure Present(const APixels: TArray<Cardinal>; AWidth, AHeight: Integer);
+    /// <summary>Records the status text.</summary>
     procedure SetStatus(const AText: string);
   end;
 
@@ -47,7 +56,9 @@ type
   public
     Bytes: TBytes;
     Writes: Integer;
+    /// <summary>Keeps a copy of the bytes in memory and counts the write.</summary>
     procedure Write(const ABytes: TBytes);
+    /// <summary>Gives back the last bytes written; False when nothing was written.</summary>
     function TryRead(out ABytes: TBytes): Boolean;
   end;
 

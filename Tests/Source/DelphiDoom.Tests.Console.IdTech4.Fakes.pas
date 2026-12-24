@@ -21,14 +21,18 @@ type
     FEntries: TStringList;
     FText: string;
   public
+    /// <summary>Creates the empty log.</summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>Adds the message to Text and an entry "P: ..." to Entries.</summary>
     procedure Printf(const AMessage: string);
+    /// <summary>Adds an entry "W: ..." to Entries; Text is not changed.</summary>
     procedure Warning(const AMessage: string);
     /// <summary>Everything printed, as one text</summary>
     property Text: string read FText;
     /// <summary>One entry for each call: "P: text" or "W: text", the text escaped</summary>
     property Entries: TStringList read FEntries;
+    /// <summary>Empties Text and Entries.</summary>
     procedure Clear;
     /// <summary>The text in one line: line feeds as \n, backslashes as \\, other control characters as \xNN</summary>
     class function Escape(const AText: string): string; static;
@@ -38,7 +42,9 @@ type
   public
     Multiplayer: Boolean;
     ClientActive: Boolean;
+    /// <summary>The value of Multiplayer.</summary>
     function IsMultiplayer: Boolean;
+    /// <summary>The value of ClientActive.</summary>
     function IsNetworkClientActive: Boolean;
   end;
 
@@ -47,10 +53,16 @@ type
   strict private
     FFiles: TDictionary<string, AnsiString>;
   public
+    /// <summary>Creates a file system without files.</summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>Adds or replaces a file in memory.</summary>
     procedure AddFile(const AName: string; const AText: AnsiString);
+    /// <summary>
+    /// Gives the bytes of a file in memory, with its name as full path and timestamp 0; False when it was not added.
+    /// </summary>
     function TryReadFile(const AName: AnsiString; const AIsOsPath: Boolean; out AFile: TIdLibFileData): Boolean;
+    /// <summary>Writes nothing and returns False.</summary>
     function WriteFile(const AName: AnsiString; const AData: TBytes): Boolean;
   end;
 
@@ -63,10 +75,15 @@ type
     FNames: TStringList;
   public
     Calls: Integer;
+    /// <summary>Creates an empty list of names.</summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>Names as the file system gives them (with the folder), a folder ends with "/"</summary>
     procedure AddName(const AName: string);
+    /// <summary>
+    /// The added names that are in the directory and end with the extension ("/" gives the sub folders); counts the
+    /// call in Calls.
+    /// </summary>
     function ListFiles(const ADirectory, AExtension: AnsiString; const ASort, AFullRelativePath: Boolean): TArray<AnsiString>;
   end;
 

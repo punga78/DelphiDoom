@@ -20,8 +20,10 @@ type
     FCalls: Integer;
     FAnswer: Boolean;
   public
+    /// <summary>A handler that answers AAnswer to every command.</summary>
     constructor Create(AAnswer: Boolean);
     function Execute(const AEnvironment: TWarAiEnvironment; const ACommand: TWarAiCommand): Boolean; override;
+    /// <summary>How many commands were executed.</summary>
     property Calls: Integer read FCalls;
   end;
 

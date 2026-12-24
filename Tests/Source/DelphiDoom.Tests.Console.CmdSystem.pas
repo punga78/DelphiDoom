@@ -19,10 +19,14 @@ type
   TCmdProbe = class
   public
     Calls: TStringList;
+    /// <summary>Creates the empty list of calls.</summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>Command handler: records "first" followed by every argument after the command name.</summary>
     procedure First(const AArgs: TIdCmdArgs);
+    /// <summary>Second handler: records "second", to tell which of two functions ran.</summary>
     procedure Second(const AArgs: TIdCmdArgs);
+    /// <summary>Argument completion callback that offers two fixed completions.</summary>
     procedure CompleteTwo(const AArgs: TIdCmdArgs; const ACallback: TCmdCompletionCallback);
   end;
 

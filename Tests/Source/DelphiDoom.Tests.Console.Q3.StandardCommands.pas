@@ -18,9 +18,13 @@ type
   TFakeCVarReader = class(TInterfacedObject, IQ3CVarReader)
   public
     Text: AnsiString;
+    /// <summary>Always 0.</summary>
     function VariableValue(const AName: AnsiString): Single;
+    /// <summary>Always 0.</summary>
     function VariableIntegerValue(const AName: AnsiString): Integer;
+    /// <summary>Returns Text, whatever the name.</summary>
     function VariableString(const AName: AnsiString): AnsiString;
+    /// <summary>Returns Text cut to ASize - 1 characters.</summary>
     function VariableStringBuffer(const AName: AnsiString; ASize: Integer): AnsiString;
   end;
 

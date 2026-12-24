@@ -17,6 +17,9 @@ type
   /// <summary>Only the call the frame makes at its start: a line of EventLog</summary>
   TEngineGlSceneWallPainter = class(TObject)
   public
+    /// <summary>
+    /// Writes in EventLog that the frame started the wall painter, with the bit patterns of the camera position.
+    /// </summary>
     procedure BeginFrame(const ACameraX, ACameraY, ACameraZ: float);
   end;
 
