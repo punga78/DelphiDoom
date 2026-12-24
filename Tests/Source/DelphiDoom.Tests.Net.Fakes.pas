@@ -153,6 +153,10 @@ type
 
 implementation
 
+const
+  SBadNode = 'fake transport: bad node';
+  SWaitAborted = 'wait aborted';
+
 { TFakeNetwork }
 
 constructor TFakeNetwork.Create;
@@ -300,7 +304,7 @@ end;
 procedure TFakeNetTransport.Send(ANode: Integer; const AData: TBytes);
 begin
   if (ANode < 1) or (ANode > Length(FPeers)) then
-    raise ENetException.Create('fake transport: bad node');
+    raise ENetException.Create(SBadNode);
   FNetwork.Transmit(FMachine, FPeers[ANode - 1], AData);
 end;
 
@@ -507,7 +511,7 @@ begin
   if Assigned(OnCheck) then
     OnCheck();
   if (MaxChecks > 0) and (Checks >= MaxChecks) then
-    raise ENetException.Create('wait aborted');
+    raise ENetException.Create(SWaitAborted);
 end;
 
 end.

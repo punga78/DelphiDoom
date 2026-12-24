@@ -577,8 +577,9 @@ Backend ARB2 di Doom 3 (issue #255, fase 8; progetto e fette in `docs\DOOM3_BACK
   512 x 512 qualunque sia il crop; `r_skipCopyTexture` lascia l'immagine dello stadio assegnata.
 - **Differenze dall'originale**: un fotogramma di cinematica piu' corto di `colonne x righe x 4` e' `ED3BackendException` (il C++
   legge oltre); uno stadio con cinematica senza `ID3BackendCinematics` o senza una cinematica per lo stadio e' `ED3BackendException`
-  (nessun ripiego); `CinematicTimeOffset` (`renderView.shaderParms[11]`) e' sempre 0 dall'adattatore: il frontend ha 8 parametri
-  globali (`D3_MAX_GLOBAL_SHADER_PARMS`, i registri `global0..7` dei materiali), il C++ 12; una sottovista con il viewport vuoto
+  (nessun ripiego); `CinematicTimeOffset` e' `renderView.shaderParms[11]` (`D3_SHADERPARM_CINEMATIC_TIME`; la vista del frontend ha ora i 12 parametri
+  globali del C++, `D3_MAX_GLOBAL_SHADER_PARMS` = 12; le espressioni dei materiali leggono solo `global0..7`, come `Material.cpp`;
+  una vista remota non copia i parametri dalla camera: non portato); una sottovista con il viewport vuoto
   (un crop di 1 pixel) non fa la copia (il frontend non da' la scena, il C++ copia comunque: caso non raggiungibile con le misure
   vere degli stadi); `g_lowresFullscreenFX` e' un parametro di `CopyFramebuffer` (il C++ lo legge dentro).
   `CaptureRenderToImage` copia nell'immagine che `ImageFromFile(stage->image->imgName, TF_DEFAULT, true, TR_REPEAT, TD_DEFAULT)`

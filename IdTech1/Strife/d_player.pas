@@ -31,9 +31,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit d_player;
+
+{$I Doom32.inc}
 
 interface
 
@@ -92,7 +92,7 @@ const
   NUMINVENTORY = 32;
 
 type
-  inventory_t = record
+  inventory_t = record // stile-ok: S06 nome storico condiviso con il progetto originale
     sprite: integer;  // a sprite number
     _type: integer;   // a thing type
     amount: integer;  // amount being carried
@@ -105,7 +105,7 @@ type
 //
 // Extended player object info: player_t
 //
-  player_t = record
+  player_t = record // stile-ok: S05, S06 nome storico condiviso con il progetto originale
     mo: Pmobj_t;
     playerstate: playerstate_t;
     cmd202: ticcmd_t202;
@@ -249,7 +249,7 @@ type
   Pplayer_t = ^player_t;
 
 type
-  player_t206 = record
+  player_t206 = record // stile-ok: S06 nome storico condiviso con il progetto originale
     mo: Pmobj_t;
     playerstate: playerstate_t;
     cmd202: ticcmd_t202;
@@ -382,7 +382,7 @@ type
   end;
 
 type
-  player_t205 = record
+  player_t205 = record // stile-ok: S06 nome storico condiviso con il progetto originale
     mo: Pmobj_t;
     playerstate: playerstate_t;
     cmd202: ticcmd_t202;
@@ -511,7 +511,7 @@ type
   end;
 
 type
-  player_t203 = record
+  player_t203 = record // stile-ok: S06 nome storico condiviso con il progetto originale
     mo: Pmobj_t;
     playerstate: playerstate_t;
     cmd202: ticcmd_t202;
@@ -640,7 +640,7 @@ type
   end;
 
 type
-  player_t122 = record
+  player_t122 = record // stile-ok: S06 nome storico condiviso con il progetto originale
     mo: Pmobj_t;
     playerstate: playerstate_t;
     cmd: ticcmd_t202;
@@ -767,7 +767,7 @@ type
   end;
 
 type
-  player_t121 = record
+  player_t121 = record // stile-ok: S06 nome storico condiviso con il progetto originale
     mo: Pmobj_t;
     playerstate: playerstate_t;
     cmd: ticcmd_t202;
@@ -892,7 +892,7 @@ type
 // Structure passed e.g. to WI_Start(wb)
 //
 
-  wbplayerstruct_t = record
+  wbplayerstruct_t = record // stile-ok: S06 nome storico condiviso con il progetto originale
     _in: boolean; // whether the player is in game
 
     // Player stats, kills, collected items etc.
@@ -905,7 +905,7 @@ type
   end;
   wbplayerstruct_tArray = packed array[0..$FFFF] of wbplayerstruct_t;
 
-  wbstartstruct_t = record
+  wbstartstruct_t = record // stile-ok: S06 nome storico condiviso con il progetto originale
     epsd: integer; // episode # (0-2)
 
     // if true, splash the secret level

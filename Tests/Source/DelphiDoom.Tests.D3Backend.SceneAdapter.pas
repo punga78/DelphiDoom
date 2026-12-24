@@ -60,6 +60,8 @@ type
     [Test]
     procedure DovrebbeDareUnoSpazioPerOgniEntitaConLaMatriceDelModello;
     [Test]
+    procedure DovrebbeDareLoSpostamentoDelTempoDelleCinematiche;
+    [Test]
     procedure DovrebbeDareLaVistaDellaScena;
     [Test]
     procedure DovrebbeMettereNellaCacheUnaVoltaSolaGliStessiTriangoli;
@@ -282,6 +284,23 @@ begin
   Assert.AreEqual(Single(30), LView.Spaces[0].ModelMatrix[14], 'origine in z');
   Assert.IsFalse(LView.Spaces[0].WeaponDepthHack);
   Assert.AreEqual(Single(0), LView.Spaces[0].ModelDepthHack);
+end;
+
+procedure TTestD3BackendSceneAdapter.DovrebbeDareLoSpostamentoDelTempoDelleCinematiche;
+var
+  LScene: TD3SceneResult;
+  LView: TD3BackendView;
+begin
+  LScene := Scene;
+  LScene.RenderView.Time := 2000;
+  LScene.RenderView.ShaderParms[D3_SHADERPARM_CINEMATIC_TIME] := 1.5;
+  LView := FAdapter.View(LScene);
+  Assert.AreEqual(Single(1.5), LView.CinematicTimeOffset, 'renderView.shaderParms[11]');
+  Assert.AreEqual(Single(2), LView.FloatTime, 1E-6);
+  // the other parameters of the view are not the offset
+  LScene.RenderView.ShaderParms[D3_SHADERPARM_CINEMATIC_TIME] := 0;
+  LScene.RenderView.ShaderParms[10] := 4;
+  Assert.AreEqual(Single(0), FAdapter.View(LScene).CinematicTimeOffset);
 end;
 
 procedure TTestD3BackendSceneAdapter.DovrebbeDareLaVistaDellaScena;

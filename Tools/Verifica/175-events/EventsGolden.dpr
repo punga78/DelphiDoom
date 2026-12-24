@@ -32,6 +32,9 @@ uses
   DelphiDoom.Greed.Factory,
   DelphiDoom.Tests.Greed.EventScenarios;
 
+const
+  SEventsGoldenUsage = 'EventsGolden <golden file> [<golden file of the complete game> <folder of GREED.BLO>]';
+
 var
   Maps: array[1..4] of TEventMap;
   CurrentScript: TBytes;
@@ -433,7 +436,7 @@ var
 begin
   try
     if ParamCount < 1 then
-      raise Exception.Create('EventsGolden <golden file> [<golden file of the complete game> <folder of GREED.BLO>]');
+      raise Exception.Create(SEventsGoldenUsage);
     for i := 1 to 4 do
       TEventScenarios.BuildMap(i, Maps[i]);
     DiskNumber := ScenarioNumber;

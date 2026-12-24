@@ -72,6 +72,9 @@ implementation
 uses
   System.IOUtils, DelphiDoom.Xcom.Intf, DelphiDoom.Xcom.Factory;
 
+const
+  SGoldenLineMissing = 'la riga %s %d non e'' nel file golden';
+
 { TTestXcomGolden }
 
 procedure TTestXcomGolden.Setup;
@@ -105,7 +108,7 @@ end;
 function TTestXcomGolden.Expected(const AKind: string; AIndex: Integer): string;
 begin
   if not FGolden.TryGetValue(Format('%s %d', [AKind, AIndex]), Result) then
-    raise Exception.CreateFmt('la riga %s %d non e'' nel file golden', [AKind, AIndex]);
+    raise Exception.CreateFmt(SGoldenLineMissing, [AKind, AIndex]);
 end;
 
 function TTestXcomGolden.HashImage(const AImage: TXcomImage): string;

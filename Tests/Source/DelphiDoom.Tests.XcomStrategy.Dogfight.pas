@@ -63,6 +63,9 @@ type
 
 implementation
 
+const
+  SVariantFailed = '%s (variant %d, after: %s)';
+
 { TDogfightRecorder }
 
 constructor TDogfightRecorder.Create(const ALines: TStringList);
@@ -353,7 +356,7 @@ begin
           Run(LGame, LVariant);
         except
           on E: Exception do
-            raise Exception.CreateFmt('%s (variant %d, after: %s)', [E.Message, LVariant, FLines[FLines.Count - 1]]);
+            raise Exception.CreateFmt(SVariantFailed, [E.Message, LVariant, FLines[FLines.Count - 1]]);
         end;
         FLines.Add(Format('rng|%d|%s', [LVariant, UIntToStr(FRandom.Seed)]));
         Assert.AreEqual('', TXcomSim.FirstDifference(string(TXcomSim.GoldenText(LFolder +

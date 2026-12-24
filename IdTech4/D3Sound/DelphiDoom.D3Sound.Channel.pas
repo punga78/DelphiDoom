@@ -23,7 +23,7 @@ unit DelphiDoom.D3Sound.Channel;
 interface
 
 uses
-  DelphiDoom.Decl.Sound.Types, DelphiDoom.Audio.SoundSample.Types, DelphiDoom.Audio.D3.ChannelGain,
+  DelphiDoom.Decl.Sound.Types, DelphiDoom.Audio.SoundSample.Types, DelphiDoom.Audio.D3.Types,
   DelphiDoom.D3Sound.Fade, DelphiDoom.D3Sound.Shader;
 
 type

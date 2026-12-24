@@ -57,6 +57,7 @@ uses
   System.IOUtils, System.Zip, DUnitX.Exceptions, DelphiDoom.Tests.Shared.Files, DelphiDoom.Tests.Aas.Sample, DelphiDoom.Tests.Aas.Cluster.Scenario;
 
 const
+  SAasFileMissing = '%s.aas non c''e'': prova ignorata';
   SClusterGoldensMissing = 'DELPHIDOOM_CLUSTER_GOLDENS non c''e'': prova ignorata';
   SOpenArenaMissing = 'OpenArena non c''e'': prova ignorata';
 
@@ -105,7 +106,7 @@ begin
     end;
   end;
   if Length(Result) = 0 then
-    raise ETestIgnored.Create(AName + '.aas non c''e'': prova ignorata');
+    raise ETestIgnored.CreateFmt(SAasFileMissing, [AName]);
 end;
 
 procedure TTestAasClusterGolden.Compare(const AName: string; const ABytes: TBytes; const AGolden: string);

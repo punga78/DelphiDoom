@@ -76,8 +76,6 @@ type
     class function PlaneFromPoints(const AFirst, ASecond, AThird: TQ3Vec3; out APlane: TQ3Plane): Boolean; static;
     class procedure LocalNormalToWorld(const ALocal: TQ3Vec3; const AOrientation: TQ3ViewOrientation;
       out AWorld: TQ3Vec3); static;
-    class procedure TransformModelToClip(const APoint: TQ3Vec3; const AModelMatrix, AProjectionMatrix: array of Single;
-      out AClip: array of Single); static;
     function SurfacePoints(const ASurface: TQ3SurfaceRef; out APoints, ANormals: TArray<TQ3Vec3>;
       out AIndexes: TArray<Integer>): Boolean;
     function FindPortalEntity(const ADrawSurf: TQ3DrawSurf; AEntityNumber: Integer; const AView: TQ3FrontViewParms;
@@ -107,6 +105,9 @@ type
     /// </summary>
     function SurfIsOffscreen(const ADrawSurf: TQ3DrawSurf; const AView: TQ3FrontViewParms;
       const AEntities: TArray<TQ3RefEntity>; const APolys: TArray<TQ3ScenePoly>): Boolean;
+    /// <summary>R_TransformModelToClip: the point in the coordinates of the eye and of the clip space</summary>
+    class procedure TransformModelToClip(const APoint: TQ3Vec3; const AModelMatrix, AProjectionMatrix: array of Single;
+      out AEye, AClip: array of Single); static;
     /// <summary>R_MirrorPoint</summary>
     class function MirrorPoint(const APoint: TQ3Vec3; const ASurface, ACamera: TQ3PortalOrientation): TQ3Vec3; static;
     /// <summary>R_MirrorVector</summary>
@@ -206,9 +207,8 @@ begin
 end;
 
 class procedure TQ3PortalView.TransformModelToClip(const APoint: TQ3Vec3; const AModelMatrix,
-  AProjectionMatrix: array of Single; out AClip: array of Single);
+  AProjectionMatrix: array of Single; out AEye, AClip: array of Single);
 var
-  LEye: array[0..3] of Single;
   LIndex: Integer;
   LSum, LTerm: Single;
 begin
@@ -219,16 +219,16 @@ begin
     LSum := LSum + LTerm;
     LTerm := APoint[2] * AModelMatrix[LIndex + 8];
     LSum := LSum + LTerm;
-    LEye[LIndex] := LSum + AModelMatrix[LIndex + 12];
+    AEye[LIndex] := LSum + AModelMatrix[LIndex + 12];
   end;
   for LIndex := 0 to 3 do
   begin
-    LSum := LEye[0] * AProjectionMatrix[LIndex];
-    LTerm := LEye[1] * AProjectionMatrix[LIndex + 4];
+    LSum := AEye[0] * AProjectionMatrix[LIndex];
+    LTerm := AEye[1] * AProjectionMatrix[LIndex + 4];
     LSum := LSum + LTerm;
-    LTerm := LEye[2] * AProjectionMatrix[LIndex + 8];
+    LTerm := AEye[2] * AProjectionMatrix[LIndex + 8];
     LSum := LSum + LTerm;
-    LTerm := LEye[3] * AProjectionMatrix[LIndex + 12];
+    LTerm := AEye[3] * AProjectionMatrix[LIndex + 12];
     AClip[LIndex] := LSum + LTerm;
   end;
 end;
@@ -463,7 +463,7 @@ var
   LWorld: TQ3ViewOrientation;
   LPoints, LNormals: TArray<TQ3Vec3>;
   LIndexes: TArray<Integer>;
-  LClip: array[0..3] of Single;
+  LEye, LClip: array[0..3] of Single;
   LIndex, LAxis, LTriangles: Integer;
   LPointFlags, LPointAnd: Cardinal;
   LNormal: TQ3Vec3;
@@ -485,7 +485,7 @@ begin
   for LIndex := 0 to High(LPoints) do
   begin
     LPointFlags := 0;
-    TransformModelToClip(LPoints[LIndex], LWorld.ModelMatrix, AView.ProjectionMatrix, LClip);
+    TransformModelToClip(LPoints[LIndex], LWorld.ModelMatrix, AView.ProjectionMatrix, LEye, LClip);
     for LAxis := 0 to 2 do
       if LClip[LAxis] >= LClip[3] then
         LPointFlags := LPointFlags or (Cardinal(1) shl (LAxis * 2))

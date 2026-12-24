@@ -1,13 +1,13 @@
-        plw^ := tbl[src1^, src2^];
-        inc(plw);
+        LPlw^ := LTbl[LSrc1^, LSrc2^];
+        inc(LPlw);
 {$IFNDEF LASTLOOP}
-        inc(frac, fracstep);
-        if frac > FRACUNIT then
+        inc(LFrac, LFracstep);
+        if LFrac > FRACUNIT then
         begin
-          inc(src1);
-          inc(src2);
+          inc(LSrc1);
+          inc(LSrc2);
 {$IFNDEF PRELASTLOOP}
-          frac := frac and $FFFF;
+          LFrac := LFrac and $FFFF;
 {$ENDIF}
         end;
 {$ENDIF}

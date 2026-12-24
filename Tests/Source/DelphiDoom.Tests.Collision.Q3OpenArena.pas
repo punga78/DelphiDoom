@@ -51,6 +51,9 @@ uses
   DelphiDoom.Collision.Q3.Loader, DelphiDoom.Collision.Q3.Model, DelphiDoom.Collision.Q3.PatchCollide;
 
 const
+  SOpenArenaMissing = 'OpenArena non c''e'' (DELPHIDOOM_OPENARENA o Reference\openarena): prova ignorata';
+  SNoOpenArenaMaps = 'nessuna mappa nei pk3 di OpenArena: prova ignorata';
+  SNoReferenceAnswer = 'nessuna risposta del C (Tools\Verifica\118\Make-OpenArena-Golden.ps1): prova ignorata';
   PAKS: array[0..2] of string = ('pak1-maps.pk3', 'pak6-patch085.pk3', 'pak6-patch088.pk3');
   TRACES_PER_MAP = 120;
 
@@ -69,7 +72,7 @@ begin
   LRelative := '..\..\..\..\Reference\openarena\openarena-0.8.8\baseoa';
   Result := TPath.GetFullPath(TPath.Combine(TPath.GetDirectoryName(ParamStr(0)), LRelative));
   if not TDirectory.Exists(Result) then
-    raise ETestIgnored.Create('OpenArena non c''e'' (DELPHIDOOM_OPENARENA o Reference\openarena): prova ignorata');
+    raise ETestIgnored.Create(SOpenArenaMissing);
 end;
 
 procedure VisitMaps(const AFolder: string; const AVisit: TMapVisitor);
@@ -99,7 +102,7 @@ begin
     end;
   end;
   if LCount = 0 then
-    raise ETestIgnored.Create('nessuna mappa nei pk3 di OpenArena: prova ignorata');
+    raise ETestIgnored.Create(SNoOpenArenaMaps);
 end;
 
 /// <summary>The bytes of maps/NAME.bsp: the patches replace the maps of the first pak, so they are read first</summary>
@@ -322,7 +325,7 @@ begin
   LFolder := BaseFolder;
   LGoldenFolder := TPath.GetFullPath(ExtractFilePath(ParamStr(0)) + '..\..\..\..\Tests\Data\Collision\OpenArena');
   if (not TDirectory.Exists(LGoldenFolder)) or (Length(TDirectory.GetFiles(LGoldenFolder, '*.golden.txt')) = 0) then
-    raise ETestIgnored.Create('nessuna risposta del C (Tools\Verifica\118\Make-OpenArena-Golden.ps1): prova ignorata');
+    raise ETestIgnored.Create(SNoReferenceAnswer);
 {$IFDEF CPUX64}
   LTolerance := 0;
 {$ELSE}

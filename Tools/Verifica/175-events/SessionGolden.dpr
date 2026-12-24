@@ -33,6 +33,9 @@ uses
   DelphiDoom.Tests.Greed.EventScenarios,
   DelphiDoom.Tests.Greed.SessionScenarios;
 
+const
+  SSessionGoldenUsage = 'SessionGolden <golden file> [<golden file of the weapons> [<case> <trace file>]]';
+
 var
   CurrentScript: TBytes;
   InitialWeapons: array of byte;
@@ -538,7 +541,7 @@ var
 begin
   try
     if ParamCount < 1 then
-      raise Exception.Create('SessionGolden <golden file> [<golden file of the weapons> [<case> <trace file>]]');
+      raise Exception.Create(SSessionGoldenUsage);
     DiskPictureWidth := PictureWidthOf;
     DiskPictureHeight := PictureHeightOf;
     SetCurrentDir(ExtractFilePath(ParamStr(0)));

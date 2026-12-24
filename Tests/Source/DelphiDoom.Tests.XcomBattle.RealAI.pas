@@ -54,6 +54,10 @@ type
 
 implementation
 
+const
+  SUnitCodeNotInBattle = 'Unit %s not in the battle';
+  SUnitNotMoved = 'The unit could not be moved';
+
 { TTestXcomRealAI }
 
 class function TTestXcomRealAI.DataFolder: string;
@@ -173,12 +177,12 @@ begin
     if LCandidate.Id = StrToInt(LParts[1]) then
       LUnit := LCandidate;
   if not Assigned(LUnit) then
-    raise Exception.CreateFmt('Unit %s not in the battle', [LParts[1]]);
+    raise Exception.CreateFmt(SUnitCodeNotInBattle, [LParts[1]]);
   LMoved := Pos3(LParts[4]);
   if LMoved.X >= 0 then
   begin
     if not ABattle.SetUnitPosition(LUnit, LMoved) then
-      raise Exception.Create('The unit could not be moved');
+      raise Exception.Create(SUnitNotMoved);
     AEngine.RecalculateFov;
   end;
   ABattle.Random.SetSeed(StrToUInt64(LParts[2]));

@@ -25,9 +25,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit r_cache_sky;
+
+{$I Doom32.inc}
 
 interface
 
@@ -37,7 +37,7 @@ interface
 // Sky Cache
 //
 //==============================================================================
-procedure R_ReadDC32InternalSkyCache(const rtex, rcol: integer);
+procedure R_ReadDC32InternalSkyCache(const ARtex, ARcol: integer);
 
 implementation
 
@@ -57,17 +57,17 @@ uses
 //  Create dc_source32 from internal (IWAD) texture
 //
 //==============================================================================
-procedure R_ReadDC32InternalSkyCache(const rtex, rcol: integer);
+procedure R_ReadDC32InternalSkyCache(const ARtex, ARcol: integer);
 begin
   if TRendererColumnDrawers.dc_mod = 0 then
   begin
     if TRendererSky.DoubleSky then
-      R_ReadDC32InternalSkyCache1dbl(rtex, rcol)
+      R_ReadDC32InternalSkyCache1dbl(ARtex, ARcol)
     else
-      R_ReadDC32InternalSkyCache1(rtex, rcol);
+      R_ReadDC32InternalSkyCache1(ARtex, ARcol);
   end
   else
-    R_ReadDC32InternalSkyCache2(rtex, rcol)
+    R_ReadDC32InternalSkyCache2(ARtex, ARcol)
 end;
 
 end.

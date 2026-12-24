@@ -49,8 +49,16 @@ const
   D3_DEFAULT_ZNEAR = 3.0;
   /// <summary>Number of shader parameters of an entity or a light (MAX_ENTITY_SHADER_PARMS)</summary>
   D3_MAX_ENTITY_SHADER_PARMS = 12;
-  /// <summary>The shader parameters of a view (MAX_GLOBAL_SHADER_PARMS)</summary>
-  D3_MAX_GLOBAL_SHADER_PARMS = 8;
+  /// <summary>
+  ///   The shader parameters of a view (MAX_GLOBAL_SHADER_PARMS). The material expressions read only the first eight
+  ///   (global0..global7); the parameter <c>D3_SHADERPARM_CINEMATIC_TIME</c> moves the clock of the cinematics
+  /// </summary>
+  D3_MAX_GLOBAL_SHADER_PARMS = 12;
+  /// <summary>
+  ///   renderView.shaderParms[11]: added to the time of the view for the cinematic of a stage
+  ///   (RB_BindVariableStageImage)
+  /// </summary>
+  D3_SHADERPARM_CINEMATIC_TIME = 11;
   /// <summary>The guis an entity can have (MAX_RENDERENTITY_GUI)</summary>
   D3_MAX_RENDERENTITY_GUI = 3;
 

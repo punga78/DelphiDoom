@@ -145,6 +145,9 @@ function Legacy_P_GetStateFromNameWithOffsetCheck(const actor: Pmobj_t; const s1
 
 implementation
 
+const
+  SReportedError = 'error %s';
+
 type
   randompool_t = record
     check: integer;
@@ -188,12 +191,12 @@ end;
 
 procedure Legacy_Error(const fmt: string);
 begin
-  raise Exception.Create('error ' + fmt);
+  raise Exception.CreateFmt(SReportedError, [fmt]);
 end;
 
 procedure Legacy_Error(const fmt: string; const args: array of const);
 begin
-  raise Exception.Create('error ' + Format(fmt, args));
+  raise Exception.CreateFmt(SReportedError, [Format(fmt, args)]);
 end;
 
 function Legacy_SC_AddConst(const name: string; const value: integer): boolean;

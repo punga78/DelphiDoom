@@ -399,9 +399,9 @@ begin
     Result.Viewport := AScene.RenderView.Viewport;
     Result.Scissor := LSetup.Scissor;
     Result.ProjectionMatrix := LSetup.ProjectionMatrix;
-    // the clock of the cinematics; renderView.shaderParms[11] is not among the 8 parameters of the frontend: 0
+    // the clock of the cinematics: floatTime + renderView.shaderParms[11]
     Result.FloatTime := LSetup.FloatTime;
-    Result.CinematicTimeOffset := 0;
+    Result.CinematicTimeOffset := AScene.RenderView.ShaderParms[D3_SHADERPARM_CINEMATIC_TIME];
     if AScene.RenderView.HasClipPlane then
     begin
       Result.NumClipPlanes := 1;

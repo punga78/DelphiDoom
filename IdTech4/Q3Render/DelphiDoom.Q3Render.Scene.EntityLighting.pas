@@ -50,6 +50,12 @@ type
     /// </summary>
     procedure Compute(const ARefDef: TQ3RefDef; const AEntity: TQ3RefEntity;
       const ADlights: TArray<TQ3DynamicLight>; var AShading: TQ3EntityShading);
+    /// <summary>
+    ///   R_LightForPoint: R_SetupEntityLightingGrid of an entity at APoint (the ambient and the directed light with
+    ///   r_ambientScale and r_directedScale, the direction in the world, normalized). False, and the vectors zero,
+    ///   when there is no light grid (tr.world->lightGridData == NULL)
+    /// </summary>
+    function LightForPoint(const APoint: TQ3Vec3; out AAmbient, ADirected, ADirection: TQ3Vec3): Boolean;
   end;
 
 implementation
@@ -182,6 +188,19 @@ begin
 
   TQ3VectorMath.Normalize(LDirection);
   ADirection := LDirection;
+end;
+
+function TQ3EntityLighting.LightForPoint(const APoint: TQ3Vec3; out AAmbient, ADirected,
+  ADirection: TQ3Vec3): Boolean;
+begin
+  AAmbient := Default(TQ3Vec3);
+  ADirected := Default(TQ3Vec3);
+  ADirection := Default(TQ3Vec3);
+  // "this segfaults with -nolight maps": the C answers qfalse without a grid
+  if Length(FGrid.Data) = 0 then
+    Exit(False);
+  SampleGrid(APoint, AAmbient, ADirected, ADirection);
+  Result := True;
 end;
 
 procedure TQ3EntityLighting.Compute(const ARefDef: TQ3RefDef; const AEntity: TQ3RefEntity;

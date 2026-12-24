@@ -25,9 +25,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit r_span32_fog;
+
+{$I Doom32.inc}
 
 interface
 
@@ -70,32 +70,32 @@ uses
 //==============================================================================
 class procedure TRendererSpan32FogDrawers.R_DrawSpanNormal_Fog;
 var
-  xfrac: fixed_t;
-  yfrac: fixed_t;
-  xstep: fixed_t;
-  ystep: fixed_t;
-  destl: PLongWord;
-  count: integer;
-  i: integer;
-  spot: integer;
+  LXfrac: fixed_t;
+  LYfrac: fixed_t;
+  LXstep: fixed_t;
+  LYstep: fixed_t;
+  LDestl: PLongWord;
+  LCount: integer;
+  LI: integer;
+  LSpot: integer;
 
-  c: Cardinal;
-  lfactor: integer;
-  bf_r: PIntegerArray;
-  bf_g: PIntegerArray;
-  bf_b: PIntegerArray;
+  LC: Cardinal;
+  LLfactor: integer;
+  LBf_r: PIntegerArray;
+  LBf_g: PIntegerArray;
+  LBf_b: PIntegerArray;
 begin
-  destl := @((TRendererDraw.ylookupl[TRendererSpanDrawers.ds_y]^)[TRendererDraw.columnofs[TRendererSpanDrawers.ds_x1]]);
+  LDestl := @((TRendererDraw.ylookupl[TRendererSpanDrawers.ds_y]^)[TRendererDraw.columnofs[TRendererSpanDrawers.ds_x1]]);
 
   // We do not check for zero spans here?
-  count := TRendererSpanDrawers.ds_x2 - TRendererSpanDrawers.ds_x1;
-  if count < 0 then
+  LCount := TRendererSpanDrawers.ds_x2 - TRendererSpanDrawers.ds_x1;
+  if LCount < 0 then
     exit;
 
-  lfactor := TRendererSpan32Drawers.ds_lightlevel;
-  if lfactor >= 0 then // Use hi detail lightlevel
+  LLfactor := TRendererSpan32Drawers.ds_lightlevel;
+  if LLfactor >= 0 then // Use hi detail lightlevel
   begin
-    TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor, bf_r, bf_g, bf_b);
+    TRendererPrecalc.R_GetFogPrecalc32Tables(LLfactor, LBf_r, LBf_g, LBf_b);
     {$UNDEF RIPPLE}
     {$I R_DrawSpanNormalFog.inc}
   end

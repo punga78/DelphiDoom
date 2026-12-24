@@ -23,10 +23,12 @@ type
     FModels: IQ3ModelRegistry;
     FWorldLoader: IQ3WorldLoader;
     FSkins: IQ3SkinRegistry;
+    FFiles: IQ3RenderFiles;
   public
-    /// <summary>The tables of the system; without ASkins the skins are not loaded</summary>
+    /// <summary>The tables of the system; without ASkins the skins are not loaded, without AFiles the fonts</summary>
     constructor Create(const AImages: IQ3ImageCatalog; const AShaders: IQ3ShaderRegistry;
-      const AModels: IQ3ModelRegistry; const AWorldLoader: IQ3WorldLoader; const ASkins: IQ3SkinRegistry = nil);
+      const AModels: IQ3ModelRegistry; const AWorldLoader: IQ3WorldLoader; const ASkins: IQ3SkinRegistry = nil;
+      const AFiles: IQ3RenderFiles = nil);
     /// <inheritdoc/>
     function GetImages: IQ3ImageCatalog;
     /// <inheritdoc/>
@@ -37,12 +39,15 @@ type
     function GetWorldLoader: IQ3WorldLoader;
     /// <inheritdoc/>
     function GetSkins: IQ3SkinRegistry;
+    /// <inheritdoc/>
+    function GetFiles: IQ3RenderFiles;
   end;
 
 implementation
 
 constructor TQ3RenderSystem.Create(const AImages: IQ3ImageCatalog; const AShaders: IQ3ShaderRegistry;
-  const AModels: IQ3ModelRegistry; const AWorldLoader: IQ3WorldLoader; const ASkins: IQ3SkinRegistry);
+  const AModels: IQ3ModelRegistry; const AWorldLoader: IQ3WorldLoader; const ASkins: IQ3SkinRegistry;
+  const AFiles: IQ3RenderFiles);
 begin
   inherited Create;
   FImages := AImages;
@@ -50,6 +55,12 @@ begin
   FModels := AModels;
   FWorldLoader := AWorldLoader;
   FSkins := ASkins;
+  FFiles := AFiles;
+end;
+
+function TQ3RenderSystem.GetFiles: IQ3RenderFiles;
+begin
+  Result := FFiles;
 end;
 
 function TQ3RenderSystem.GetSkins: IQ3SkinRegistry;

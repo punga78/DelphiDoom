@@ -31,9 +31,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit p_spec_h;
+
+{$I Doom32.inc}
 
 interface
 

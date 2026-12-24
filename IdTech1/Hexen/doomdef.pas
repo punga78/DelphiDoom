@@ -29,9 +29,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit doomdef;
+
+{$I Doom32.inc}
 
 interface
 
@@ -229,7 +229,7 @@ type
   );
 
   { Weapon info: sprite frames, ammunition use. }
-  weaponinfo_t = record
+  weaponinfo_t = record // stile-ok: S06 nome storico condiviso con il progetto originale
     mana: manatype_t;
     upstate: integer;
     downstate: integer;
@@ -332,7 +332,7 @@ const
   NUMINVENTORYSLOTS = Ord(NUMARTIFACTS);
 
 type
-  inventory_t = record
+  inventory_t = record // stile-ok: S05, S06 nome storico condiviso con il progetto originale
     _type: integer;
     count: integer;
   end;

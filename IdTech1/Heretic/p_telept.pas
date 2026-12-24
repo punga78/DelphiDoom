@@ -28,9 +28,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit p_telept;
+
+{$I Doom32.inc}
 
 interface
 
@@ -58,7 +58,7 @@ type
     ///   Line teleport: finds the destination spot with the line tag in another sector and teleports the thing there;
     ///   missiles are ignored.
     /// </summary>
-    class function EV_Teleport(line: Pline_t; side: integer; thing: Pmobj_t): boolean; static;
+    class function EV_Teleport(ALine: Pline_t; ASide: integer; AThing: Pmobj_t): boolean; static;
 
     //==============================================================================
     //
@@ -69,7 +69,7 @@ type
     ///   Moves a thing to the position and angle with fog, sound and reset momentum; handles the player's view and feet
     ///   clipping; returns False if blocked.
     /// </summary>
-    class function P_Teleport(thing: Pmobj_t; x, y: fixed_t; angle: angle_t; destfogdz: fixed_t = 0): boolean; static;
+    class function P_Teleport(AThing: Pmobj_t; AX, AY: fixed_t; AAngle: angle_t; ADestfogdz: fixed_t = 0): boolean; static;
   end;
 
 implementation
@@ -95,24 +95,24 @@ uses
 // EV_Teleport
 //
 //==============================================================================
-class function TTeleportRoutines.EV_Teleport(line: Pline_t; side: integer; thing: Pmobj_t): boolean;
+class function TTeleportRoutines.EV_Teleport(ALine: Pline_t; ASide: integer; AThing: Pmobj_t): boolean;
 var
-  i: integer;
-  tag: integer;
-  m: Pmobj_t;
-  thinker: Pthinker_t;
-  sector: Psector_t;
-  destfogdz: fixed_t; // JVAL: 3d Floors
-  dz: fixed_t;
+  LI: integer;
+  LTag: integer;
+  LM: Pmobj_t;
+  LThinker: Pthinker_t;
+  LSector: Psector_t;
+  LDestfogdz: fixed_t; // JVAL: 3d Floors
+  LDz: fixed_t;
 begin
   // don't teleport missiles
-  if thing.flags and MF_MISSILE <> 0 then
+  if AThing.flags and MF_MISSILE <> 0 then
   begin
     result := false;
     exit;
   end;
 
-  if thing.flags2 and MF2_NOTELEPORT <> 0 then
+  if AThing.flags2 and MF2_NOTELEPORT <> 0 then
   begin
     result := false;
     exit;
@@ -120,56 +120,56 @@ begin
 
   // Don't teleport if hit back of line,
   //  so you can get out of teleporter.
-  if side = 1 then
+  if ASide = 1 then
   begin
     result := false;
     exit;
   end;
 
-  tag := line.tag;
-  for i := 0 to TSetupBaseRoutines.numsectors - 1 do
+  LTag := ALine.tag;
+  for LI := 0 to TSetupBaseRoutines.numsectors - 1 do
   begin
-    if TSetupBaseRoutines.sectors[i].tag = tag then
+    if TSetupBaseRoutines.sectors[LI].tag = LTag then
     begin
-      thinker := TTickState.ThinkerCap.next;
-      while thinker <> @TTickState.ThinkerCap do
+      LThinker := TTickState.ThinkerCap.next;
+      while LThinker <> @TTickState.ThinkerCap do
       begin
         // not a mobj
-        if @thinker._function.acp1 <> @TMobjBaseRoutines.P_MobjThinker then
+        if @LThinker._function.acp1 <> @TMobjBaseRoutines.P_MobjThinker then
         begin
-          thinker := thinker.next;
+          LThinker := LThinker.next;
           continue;
         end;
 
-        m := Pmobj_t(thinker);
+        LM := Pmobj_t(LThinker);
 
         // not a teleportman
-        if m._type <> Ord(MT_TELEPORTMAN) then
+        if LM._type <> Ord(MT_TELEPORTMAN) then
         begin
-          thinker := thinker.next;
+          LThinker := LThinker.next;
           continue;
         end;
 
-        sector := Psubsector_t(m.subsector).sector;
+        LSector := Psubsector_t(LM.subsector).sector;
         // wrong sector
-        if sector <> @TSetupBaseRoutines.sectors[i] then
+        if LSector <> @TSetupBaseRoutines.sectors[LI] then
         begin
-          thinker := thinker.next;
+          LThinker := LThinker.next;
           continue;
         end;
 
         // JVAL: 3d Floors
-        if (TGameRoutines.G_PlayingEngineVersion >= VERSION115) and (T3dFloorRoutines.P_3dFloorNumber(m) > 0) then
+        if (TGameRoutines.G_PlayingEngineVersion >= VERSION115) and (T3dFloorRoutines.P_3dFloorNumber(LM) > 0) then
         begin
-          destfogdz := m.floorz - Psubsector_t(m.subsector).sector.floorheight;
-          dz := thing.z - thing.floorz;
-          result := P_Teleport(thing, m.x, m.y, m.angle, destfogdz);
-          thing.floorz := m.floorz;
-          thing.ceilingz := m.ceilingz;
-          thing.z := thing.floorz + dz;
+          LDestfogdz := LM.floorz - Psubsector_t(LM.subsector).sector.floorheight;
+          LDz := AThing.z - AThing.floorz;
+          result := P_Teleport(AThing, LM.x, LM.y, LM.angle, LDestfogdz);
+          AThing.floorz := LM.floorz;
+          AThing.ceilingz := LM.ceilingz;
+          AThing.z := AThing.floorz + LDz;
         end
         else
-          result := P_Teleport(thing, m.x, m.y, m.angle);
+          result := P_Teleport(AThing, LM.x, LM.y, LM.angle);
 
         exit;
       end;
@@ -185,22 +185,22 @@ end;
 //----------------------------------------------------------------------------
 //
 //==============================================================================
-class function TTeleportRoutines.P_Teleport(thing: Pmobj_t; x, y: fixed_t; angle: angle_t; destfogdz: fixed_t = 0): boolean;
+class function TTeleportRoutines.P_Teleport(AThing: Pmobj_t; AX, AY: fixed_t; AAngle: angle_t; ADestfogdz: fixed_t = 0): boolean;
 var
-  oldx: fixed_t;
-  oldy: fixed_t;
-  oldz: fixed_t;
-  aboveFloor: fixed_t;
-  fogDelta: fixed_t;
-  player: Pplayer_t;
-  settleinput: TTeleportSettleInput;
-  settleoutput: TTeleportSettleOutput;
+  LOldx: fixed_t;
+  LOldy: fixed_t;
+  LOldz: fixed_t;
+  LAboveFloor: fixed_t;
+  LFogDelta: fixed_t;
+  LPlayer: Pplayer_t;
+  LSettleinput: TTeleportSettleInput;
+  LSettleoutput: TTeleportSettleOutput;
 begin
-  oldx := thing.x;
-  oldy := thing.y;
-  oldz := thing.z;
-  aboveFloor := thing.z - thing.floorz;
-  if not TMapBaseRoutines.P_TeleportMove(thing, x, y) then
+  LOldx := AThing.x;
+  LOldy := AThing.y;
+  LOldz := AThing.z;
+  LAboveFloor := AThing.z - AThing.floorz;
+  if not TMapBaseRoutines.P_TeleportMove(AThing, AX, AY) then
   begin
     result := false;
     exit;
@@ -208,52 +208,52 @@ begin
 
   // The height of the thing at the destination (TTeleportPlacement, IdTech1\Thinkers): on the
   // floor, except a flying player and a missile, which keep their height above it
-  player := thing.player;
-  settleinput.IsPlayer := player <> nil;
-  settleinput.IsMissile := thing.flags and MF_MISSILE <> 0;
-  settleinput.IsFlying := (player <> nil) and (player.powers[Ord(pw_flight)] <> 0);
-  settleinput.AboveFloor := aboveFloor;
-  settleinput.FloorZ := thing.floorz;
-  settleinput.CeilingZ := thing.ceilingz;
-  settleinput.Height := thing.height;
-  settleinput.UseFog := true;
-  TTeleportPlacement.Settle(settleinput, settleoutput);
-  thing.z := settleoutput.Z;
-  if settleoutput.UpdatesViewHeight then
-    player.viewz := thing.z + player.viewheight;
-  if settleoutput.ResetsLook then
+  LPlayer := AThing.player;
+  LSettleinput.IsPlayer := Assigned(LPlayer);
+  LSettleinput.IsMissile := AThing.flags and MF_MISSILE <> 0;
+  LSettleinput.IsFlying := (Assigned(LPlayer)) and (LPlayer.powers[Ord(pw_flight)] <> 0);
+  LSettleinput.AboveFloor := LAboveFloor;
+  LSettleinput.FloorZ := AThing.floorz;
+  LSettleinput.CeilingZ := AThing.ceilingz;
+  LSettleinput.Height := AThing.height;
+  LSettleinput.UseFog := true;
+  TTeleportPlacement.Settle(LSettleinput, LSettleoutput);
+  AThing.z := LSettleoutput.Z;
+  if LSettleoutput.UpdatesViewHeight then
+    LPlayer.viewz := AThing.z + LPlayer.viewheight;
+  if LSettleoutput.ResetsLook then
   begin
-    player.lookdir := 0;
-    player.lookdir16 := 0; // JVAL Smooth Look Up/Down
+    LPlayer.lookdir := 0;
+    LPlayer.lookdir16 := 0; // JVAL Smooth Look Up/Down
   end;
 
   // Spawn teleport fog at source and destination
-  fogDelta := TTeleportGeometry.FogHeight(thing.flags and MF_MISSILE <> 0);
-  TeleportFogSpawner.SpawnFog(oldx, oldy, oldz + fogDelta, true);
-  TeleportFogSpawner.SpawnFog(TTeleportGeometry.FogX(x, angle), TTeleportGeometry.FogY(y, angle),
-    thing.z + fogDelta + destfogdz, true);
-  if (thing.player <> nil) and (Pplayer_t(thing.player).powers[Ord(pw_weaponlevel2)] = 0) then // Freeze player for about .5 sec
-    thing.reactiontime := 18;
+  LFogDelta := TTeleportGeometry.FogHeight(AThing.flags and MF_MISSILE <> 0);
+  TeleportFogSpawner.SpawnFog(LOldx, LOldy, LOldz + LFogDelta, true);
+  TeleportFogSpawner.SpawnFog(TTeleportGeometry.FogX(AX, AAngle), TTeleportGeometry.FogY(AY, AAngle),
+    AThing.z + LFogDelta + ADestfogdz, true);
+  if (Assigned(AThing.player)) and (Pplayer_t(AThing.player).powers[Ord(pw_weaponlevel2)] = 0) then // Freeze player for about .5 sec
+    AThing.reactiontime := 18;
 
-  if thing.player <> nil then
-    Pplayer_t(thing.player).teleporttics := TELEPORTZOOM;
+  if Assigned(AThing.player) then
+    Pplayer_t(AThing.player).teleporttics := TELEPORTZOOM;
 
-  thing.angle := angle;
-  if (thing.flags2 and MF2_FOOTCLIP <> 0) and (TMobjBaseRoutines.P_GetThingFloorType(thing) <> FLOOR_SOLID) then
-    thing.flags2 := thing.flags2 or MF2_FEETARECLIPPED
-  else if thing.flags2 and MF2_FEETARECLIPPED <> 0 then
-    thing.flags2 := thing.flags2 and not MF2_FEETARECLIPPED;
+  AThing.angle := AAngle;
+  if (AThing.flags2 and MF2_FOOTCLIP <> 0) and (TMobjBaseRoutines.P_GetThingFloorType(AThing) <> FLOOR_SOLID) then
+    AThing.flags2 := AThing.flags2 or MF2_FEETARECLIPPED
+  else if AThing.flags2 and MF2_FEETARECLIPPED <> 0 then
+    AThing.flags2 := AThing.flags2 and not MF2_FEETARECLIPPED;
 
-  if thing.flags and MF_MISSILE <> 0 then
+  if AThing.flags and MF_MISSILE <> 0 then
   begin
-    thing.momx := TTeleportGeometry.MissileMomentumX(thing.info.speed, angle);
-    thing.momy := TTeleportGeometry.MissileMomentumY(thing.info.speed, angle);
+    AThing.momx := TTeleportGeometry.MissileMomentumX(AThing.info.speed, AAngle);
+    AThing.momy := TTeleportGeometry.MissileMomentumY(AThing.info.speed, AAngle);
   end
   else
   begin
-    thing.momx := 0;
-    thing.momy := 0;
-    thing.momz := 0;
+    AThing.momx := 0;
+    AThing.momy := 0;
+    AThing.momz := 0;
   end;
   result := true;
 end;

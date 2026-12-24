@@ -17,6 +17,8 @@
 {******************************************************************************}
 unit DelphiDoom.Audio.SoundSample.Cache;
 
+{$I DelphiDoom.Audio.inc}
+
 interface
 
 uses
@@ -40,6 +42,7 @@ type
     function Load(const AName: string): TSoundSample;
     function MakeDefault(const AName: string): TSoundSample;
     procedure Warn(const AText: string);
+    function GetSample(AIndex: Integer): TSoundSample;
   public
     /// <summary>The decoder and the log are optional (no OGG files; no warnings)</summary>
     constructor Create(const AFileSystem: IWaveFileSystem; const AOggDecoder: IWaveOggDecoder = nil;
@@ -51,6 +54,8 @@ type
     function Count: Integer;
     /// <summary>ReloadSounds: forgets every sample (they are loaded again when asked for)</summary>
     procedure Clear;
+    /// <summary>idSoundCache::GetObject: the samples in the order they were first asked for (owned by the cache)</summary>
+    property Samples[AIndex: Integer]: TSoundSample read GetSample;
     /// <summary>s_realTimeDecoding: OGG files are left encoded</summary>
     property RealTimeDecoding: Boolean read FRealTimeDecoding write FRealTimeDecoding;
   end;
@@ -92,6 +97,11 @@ end;
 procedure TSoundSampleCache.Clear;
 begin
   FSamples.Clear;
+end;
+
+function TSoundSampleCache.GetSample(AIndex: Integer): TSoundSample;
+begin
+  Result := FSamples[AIndex];
 end;
 
 function TSoundSampleCache.MakeDefault(const AName: string): TSoundSample;

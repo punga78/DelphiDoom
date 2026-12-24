@@ -84,12 +84,17 @@ type
 
 implementation
 
+const
+  SProbeFailure = 'probe failure';
+  SDiskFull = 'disk full';
+  SOptionsLocked = 'options.cfg is locked';
+
 { TFailingState }
 
 procedure TFailingState.Think;
 begin
   inherited Think;
-  raise EProbeError.Create('probe failure');
+  raise EProbeError.Create(SProbeFailure);
 end;
 
 { TUnwritableFileSystem }
@@ -111,7 +116,7 @@ end;
 
 procedure TUnwritableFileSystem.WriteAll(const APath: string; const ABytes: TBytes);
 begin
-  raise EInOutError.Create('disk full');
+  raise EInOutError.Create(SDiskFull);
 end;
 
 function TUnwritableFileSystem.FolderContents(const AFolder, AExtension: string): TArray<string>;
@@ -127,7 +132,7 @@ end;
 
 procedure TFailingOptionsStore.Save(AOptions: TXcomOptions; const AReason: string);
 begin
-  raise EInOutError.Create('options.cfg is locked');
+  raise EInOutError.Create(SOptionsLocked);
 end;
 
 { TTestXcomErrorLog }

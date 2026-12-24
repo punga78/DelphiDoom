@@ -25,9 +25,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit deh_main;
+
+{$I Doom32.inc}
 
 interface
 
@@ -45,14 +45,14 @@ uses
 // and the table export use
 
 type
-  deh_string_t = record
+  deh_string_t = record // stile-ok: S06 nome storico condiviso con il progetto originale
     pstr: PString;
     name: string[24];
   end;
   deh_string_tArray = array[0..$FFFF] of deh_string_t;
   Pdeh_string_tArray = ^deh_string_tArray;
 
-  deh_strings_t = record
+  deh_strings_t = record // stile-ok: S05, S06 nome storico condiviso con il progetto originale
     numstrings: integer;
     realnumstrings: integer;
     _array: Pdeh_string_tArray;
@@ -174,7 +174,7 @@ type
       // given by the composition root (DEH_ConfigureTokens)
       deh_tokens: TDehackedGameData;
   public
-    class procedure DEH_AddString(deh_strings: Pdeh_strings_t; pstr: PString; const name: string); static;
+    class procedure DEH_AddString(ADeh_strings: Pdeh_strings_t; APstr: PString; const AName: string); static;
     /// <summary>
     ///   Adds to deh_strings the entries of the table of THexenTexts of the group AGroup, in the order of the table
     ///   (issue #278: they were DEH_AddString calls with the addresses of the texts of xn_strings)
@@ -187,20 +187,20 @@ type
 // DEH_AddString
 //
 //==============================================================================
-class procedure TDehMainLocalRoutines.DEH_AddString(deh_strings: Pdeh_strings_t; pstr: PString; const name: string);
+class procedure TDehMainLocalRoutines.DEH_AddString(ADeh_strings: Pdeh_strings_t; APstr: PString; const AName: string);
 begin
-  if deh_strings.numstrings = deh_strings.realnumstrings then
+  if ADeh_strings.numstrings = ADeh_strings.realnumstrings then
   begin
-    deh_strings.realnumstrings := deh_strings.realnumstrings + 64;
+    ADeh_strings.realnumstrings := ADeh_strings.realnumstrings + 64;
     TDelphiRoutines.realloc(
-      pointer(deh_strings._array),
-      deh_strings.numstrings * SizeOf(deh_string_t),
-      deh_strings.realnumstrings * SizeOf(deh_string_t));
+      pointer(ADeh_strings._array),
+      ADeh_strings.numstrings * SizeOf(deh_string_t),
+      ADeh_strings.realnumstrings * SizeOf(deh_string_t));
   end;
 
-  deh_strings._array[deh_strings.numstrings].pstr := pstr;
-  deh_strings._array[deh_strings.numstrings].name := ShortString(name);
-  inc(deh_strings.numstrings);
+  ADeh_strings._array[ADeh_strings.numstrings].pstr := APstr;
+  ADeh_strings._array[ADeh_strings.numstrings].name := ShortString(AName);
+  inc(ADeh_strings.numstrings);
 end;
 
 //==============================================================================
@@ -243,7 +243,7 @@ end;
 //==============================================================================
 class procedure TDehMainRoutines.DEH_Init;
 var
-  i: integer;
+  LI: integer;
   LMessage: string;
 begin
   if TDehMainLocalRoutines.deh_initialized then
@@ -877,16 +877,16 @@ begin
   DEH_AddAction(@TCommonAppearanceActions.A_SetBloodColor, 'A_SetBloodColor(color: string);');
 
   TDehMainRoutines.weapontype_tokens := TDTextList.Create;
-  for i := 0 to Ord(NUMWEAPONS) do
-    TDehMainRoutines.weapontype_tokens.Add(TDelphiRoutines.strupper(GetENumName(TypeInfo(weapontype_t), i)));
+  for LI := 0 to Ord(NUMWEAPONS) do
+    TDehMainRoutines.weapontype_tokens.Add(TDelphiRoutines.strupper(GetENumName(TypeInfo(weapontype_t), LI)));
 
   TDehMainRoutines.ammotype_tokens := TDTextList.Create;
-  for i := 0 to Ord(MANA_NONE) do
-    TDehMainRoutines.ammotype_tokens.Add(TDelphiRoutines.strupper(GetENumName(TypeInfo(manatype_t), i)));
+  for LI := 0 to Ord(MANA_NONE) do
+    TDehMainRoutines.ammotype_tokens.Add(TDelphiRoutines.strupper(GetENumName(TypeInfo(manatype_t), LI)));
 
   TDehMainRoutines.playerclass_tokens := TDTextList.Create;
-  for i := 0 to Ord(NUMCLASSES) - 1 do
-    TDehMainRoutines.playerclass_tokens.Add(TDelphiRoutines.strupper(GetENumName(TypeInfo(pclass_t), i)));
+  for LI := 0 to Ord(NUMCLASSES) - 1 do
+    TDehMainRoutines.playerclass_tokens.Add(TDelphiRoutines.strupper(GetENumName(TypeInfo(pclass_t), LI)));
 
   // typed addresses (issue #278): every entry of deh_strings must point to a string
 {$TYPEDADDRESS ON}
@@ -894,28 +894,28 @@ begin
   TDehMainRoutines.deh_strings.realnumstrings := 0;
   TDehMainRoutines.deh_strings._array := nil;
 
-  for i := 0 to 2 do
-      TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THexenTexts.fourthWeaponText[i], 'FOURTHWEAPONTEXT_' + TDelphiRoutines.itoa(i));
-  for i := 0 to 2 do
-      TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THexenTexts.weaponPieceText[i], 'WEAPONPIECETEXT_' + TDelphiRoutines.itoa(i));
+  for LI := 0 to 2 do
+      TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THexenTexts.fourthWeaponText[LI], 'FOURTHWEAPONTEXT_' + TDelphiRoutines.itoa(LI));
+  for LI := 0 to 2 do
+      TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THexenTexts.weaponPieceText[LI], 'WEAPONPIECETEXT_' + TDelphiRoutines.itoa(LI));
 
   TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TVideoDataRoutines.pg_CREDIT, 'PAGE_CREDIT');
   TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TVideoDataRoutines.pg_TITLE, 'PAGE_TITLE');
   TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TVideoDataRoutines.pg_HELP1, 'PAGE_HELP1');
   TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TVideoDataRoutines.pg_HELP2, 'PAGE_HELP2');
 
-  for i := 0 to 9 do
+  for LI := 0 to 9 do
   begin
-    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THudRoutines.chat_macros[i], 'HUSTR_CHATMACR' + TDelphiRoutines.itoa(i));
-    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THudRoutines.chat_macros[i], 'HUSTR_CHATMACR' + TDelphiRoutines.IntToStrZfill(2, i));
+    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THudRoutines.chat_macros[LI], 'HUSTR_CHATMACR' + TDelphiRoutines.itoa(LI));
+    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THudRoutines.chat_macros[LI], 'HUSTR_CHATMACR' + TDelphiRoutines.IntToStrZfill(2, LI));
   end;
 
   TDehMainLocalRoutines.DEH_AddHexenTexts(THexenTexts.TGroup.QuitMessage);
 
-  for i := 0 to NUM_STARTUPMESSAGES - 1 do
+  for LI := 0 to NUM_STARTUPMESSAGES - 1 do
   begin
-    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THexenTexts.startmsg[i], 'STARTUP' + TDelphiRoutines.itoa(i));
-    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THexenTexts.startmsg[i], 'STARTUP' + TDelphiRoutines.IntToStrZfill(2, i));
+    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THexenTexts.startmsg[LI], 'STARTUP' + TDelphiRoutines.itoa(LI));
+    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THexenTexts.startmsg[LI], 'STARTUP' + TDelphiRoutines.IntToStrZfill(2, LI));
   end;
 
   TDehMainLocalRoutines.DEH_AddHexenTexts(THexenTexts.TGroup.HudMessages);
@@ -927,8 +927,8 @@ begin
 
   TDehMainLocalRoutines.DEH_AddHexenTexts(THexenTexts.TGroup.AutomapMessages);
 
-  for i := 0 to Ord(NUMKEYCARDS) - 1 do
-      TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TGameDefState.TextKeyMessages[i], 'TXT_GOTKEY_' + TDelphiRoutines.itoa(i));
+  for LI := 0 to Ord(NUMKEYCARDS) - 1 do
+      TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TGameDefState.TextKeyMessages[LI], 'TXT_GOTKEY_' + TDelphiRoutines.itoa(LI));
 
 // Artifacts
 

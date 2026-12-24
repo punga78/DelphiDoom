@@ -109,6 +109,9 @@ implementation
 uses
   DelphiDoom.Texture.Types, DelphiDoom.Texture.IdImage.Loader, DelphiDoom.Texture.IdImage.JpegViaBitmap;
 
+const
+  SBadJpeg = 'bad jpeg';
+
 procedure Put32(var ABuffer: TBytes; const AOffset: Integer; const AValue: Integer);
 begin
   ABuffer[AOffset] := Byte(AValue);
@@ -206,7 +209,7 @@ end;
 function TFakeJpegConverter.ToBitmap(const ASource: TBytes): TBytes;
 begin
   if Length(ASource) = 0 then
-    raise ETextureException.Create('bad jpeg');
+    raise ETextureException.Create(SBadJpeg);
   // 1 x 2 pixels of 24 bit, the rows padded to four bytes: bottom row first (R=1 G=2 B=3), then the top row (4 5 6)
   Result := MakeBmp(1, 2, 24, nil, Bytes([3, 2, 1, 0, 6, 5, 4, 0]));
 end;

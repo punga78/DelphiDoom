@@ -25,9 +25,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit f_finale;
+
+{$I Doom32.inc}
 
 interface
 
@@ -57,7 +57,7 @@ type
     //
     //==============================================================================
     /// <summary>The finale takes no input: always returns False</summary>
-    class function F_Responder(ev: Pevent_t): boolean; static;
+    class function F_Responder(AEv: Pevent_t): boolean; static;
 
     //==============================================================================
     //
@@ -145,8 +145,8 @@ type
   /// </summary>
   TFinaleLocalRoutines = class sealed
   public
-    class function F_GetFinaleText(sequence: integer): string; static;
-    class procedure F_InitializeFade(fadeIn: boolean); static;
+    class function F_GetFinaleText(ASequence: integer): string; static;
+    class procedure F_InitializeFade(AFadeIn: boolean); static;
     class procedure F_DeInitializeFade; static;
     class procedure F_FadePic; static;
     class procedure F_TextWrite; static;
@@ -158,11 +158,11 @@ type
 // F_GetFinaleText
 //
 //==============================================================================
-class function TFinaleLocalRoutines.F_GetFinaleText(sequence: integer): string;
+class function TFinaleLocalRoutines.F_GetFinaleText(ASequence: integer): string;
 begin
-  result := TWadRoutines.W_TextLumpName(winMsgLumpNames[sequence]);
+  result := TWadRoutines.W_TextLumpName(winMsgLumpNames[ASequence]);
   if length(result) >= MAX_INTRMSN_MESSAGE_SIZE then
-    I_Warning('F_GetFinaleText(): Finale message too long (%s)', [winMsgLumpNames[sequence]]);
+    I_Warning('F_GetFinaleText(): Finale message too long (%s)', [winMsgLumpNames[ASequence]]);
 end;
 
 //==============================================================================
@@ -170,37 +170,37 @@ end;
 // F_InitializeFade
 //
 //==============================================================================
-class procedure TFinaleLocalRoutines.F_InitializeFade(fadeIn: boolean);
+class procedure TFinaleLocalRoutines.F_InitializeFade(AFadeIn: boolean);
 var
-  i: integer;
-  pal: PByteArray;
+  LI: integer;
+  LPal: PByteArray;
 begin
   TFinaleData.Palette := TZoneRoutines.Z_Malloc(768 * SizeOf(fixed_t), PU_STATIC, nil);
   TFinaleData.PaletteDelta := TZoneRoutines.Z_Malloc(768 * SizeOf(fixed_t), PU_STATIC, nil);
   TFinaleData.RealPalette := TZoneRoutines.Z_Malloc(768 * SizeOf(byte), PU_STATIC, nil);
 
-  pal := TWadRoutines.W_CacheLumpName('playpal', PU_STATIC);
+  LPal := TWadRoutines.W_CacheLumpName('playpal', PU_STATIC);
 
-  if fadeIn then
+  if AFadeIn then
   begin
     TDelphiRoutines.memset(TFinaleData.RealPalette, 0, 768 * SizeOf(byte));
-    for i := 0 to 767 do
+    for LI := 0 to 767 do
     begin
-      TFinaleData.Palette[i] := 0;
-      TFinaleData.PaletteDelta[i] := TEngineFixedRoutines.FixedDiv(pal[i] * FRACUNIT, 70 * FRACUNIT);
+      TFinaleData.Palette[LI] := 0;
+      TFinaleData.PaletteDelta[LI] := TEngineFixedRoutines.FixedDiv(LPal[LI] * FRACUNIT, 70 * FRACUNIT);
     end;
   end
   else
   begin
-    for i := 0 to 767 do
+    for LI := 0 to 767 do
     begin
-      TFinaleData.RealPalette[i] := pal[i];
-      TFinaleData.Palette[i] := TFinaleData.RealPalette[i] * FRACUNIT;
-      TFinaleData.PaletteDelta[i] := TEngineFixedRoutines.FixedDiv(TFinaleData.Palette[i], -70 * FRACUNIT);
+      TFinaleData.RealPalette[LI] := LPal[LI];
+      TFinaleData.Palette[LI] := TFinaleData.RealPalette[LI] * FRACUNIT;
+      TFinaleData.PaletteDelta[LI] := TEngineFixedRoutines.FixedDiv(TFinaleData.Palette[LI], -70 * FRACUNIT);
     end;
   end;
   TVideoRoutines.V_SetDisplayPalette(TFinaleData.RealPalette);
-  TZoneRoutines.Z_ChangeTag(pal, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(LPal, PU_CACHE);
 end;
 
 //==============================================================================
@@ -243,7 +243,7 @@ end;
 // F_Responder
 //
 //==============================================================================
-class function TFinaleRoutines.F_Responder(ev: Pevent_t): boolean;
+class function TFinaleRoutines.F_Responder(AEv: Pevent_t): boolean;
 begin
   result := false;
 end;
@@ -256,12 +256,12 @@ end;
 //==============================================================================
 class procedure TFinaleLocalRoutines.F_FadePic;
 var
-  i: integer;
+  LI: integer;
 begin
-  for i := 0 to 767 do
+  for LI := 0 to 767 do
   begin
-    TFinaleData.Palette[i] := TFinaleData.Palette[i] + TFinaleData.PaletteDelta[i];
-    TFinaleData.RealPalette[i] := TEngineFixedRoutines.FixedInt(TFinaleData.Palette[i]);
+    TFinaleData.Palette[LI] := TFinaleData.Palette[LI] + TFinaleData.PaletteDelta[LI];
+    TFinaleData.RealPalette[LI] := TEngineFixedRoutines.FixedInt(TFinaleData.Palette[LI]);
   end;
   TVideoRoutines.V_SetDisplayPalette(TFinaleData.RealPalette);
 end;
@@ -324,15 +324,15 @@ end;
 //==============================================================================
 class procedure TFinaleLocalRoutines.F_TextWrite;
 var
-  w: integer;
-  count: integer;
-  ch: string;
-  c: char;
-  c1: integer;
-  i: integer;
-  len: integer;
-  cx: integer;
-  cy: integer;
+  LW: integer;
+  LCount: integer;
+  LCh: string;
+  LC: char;
+  LC1: integer;
+  LI: integer;
+  LLen: integer;
+  LCx: integer;
+  LCy: integer;
 begin
   // erase the entire screen to a tiled background
 
@@ -352,56 +352,56 @@ begin
   // Draw the actual text
   if TFinaleData.FinaleStage = 5 then
   begin
-    cy := 135;
+    LCy := 135;
   end
   else
   begin
-    cy := 5;
+    LCy := 5;
   end;
 
   // draw some of the text onto the screen
-  cx := 20;
+  LCx := 20;
 
-  ch := TFinaleData.finaletext;
-  len := Length(ch);
+  LCh := TFinaleData.finaletext;
+  LLen := Length(LCh);
 
-  count := (TFinaleData.finalecount - 10) div TEXTSPEED;
-  if count < 0 then
-    count := 0;
+  LCount := (TFinaleData.finalecount - 10) div TEXTSPEED;
+  if LCount < 0 then
+    LCount := 0;
 
-  i := 1;
-  while count > 0 do
+  LI := 1;
+  while LCount > 0 do
   begin
 
-    if i > len then
+    if LI > LLen then
       break;
 
-    c := ch[i];
-    inc(i);
-    if c = #13 then
+    LC := LCh[LI];
+    inc(LI);
+    if LC = #13 then
     begin
-      cy := cy + 9;
+      LCy := LCy + 9;
       continue;
     end;
-    if c = #10 then
+    if LC = #10 then
     begin
-      cx := 10;
-      continue;
-    end;
-
-    c1 := Ord(TDelphiRoutines.toupper(c)) - Ord(HU_FONTSTART);
-    if (c1 < 0) or (c1 > HU_FONTSIZE) then
-    begin
-      cx := cx + 5;
+      LCx := 10;
       continue;
     end;
 
-    w := THudRoutines.hu_font[c1].width;
-    if cx + w > 320 then
+    LC1 := Ord(TDelphiRoutines.toupper(LC)) - Ord(HU_FONTSTART);
+    if (LC1 < 0) or (LC1 > HU_FONTSIZE) then
+    begin
+      LCx := LCx + 5;
+      continue;
+    end;
+
+    LW := THudRoutines.hu_font[LC1].width;
+    if LCx + LW > 320 then
       break;
-    TVideoRoutines.V_DrawPatch(cx, cy, SCN_TMP, THudRoutines.hu_font[c1], false);
-    cx := cx + w;
-    dec(count);
+    TVideoRoutines.V_DrawPatch(LCx, LCy, SCN_TMP, THudRoutines.hu_font[LC1], false);
+    LCx := LCx + LW;
+    dec(LCount);
   end;
   TVideoRoutines.V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
 

@@ -7,8 +7,9 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
 unit DelphiDoom.Engine.World.PlayerRespawnHost;
+
+{$I Doom32.inc}
 
 interface
 
@@ -159,7 +160,7 @@ end;
 
 procedure TPlayerRespawnHost.DetachCorpse(const APlayer: Integer);
 begin
-  if TGameSession.Players[APlayer].mo <> nil then
+  if Assigned(TGameSession.Players[APlayer].mo) then
     TGameSession.Players[APlayer].mo.player := nil;
 end;
 
@@ -208,7 +209,7 @@ end;
 
 function TPlayerRespawnHost.PlayerHasBody(const APlayer: Integer): Boolean;
 begin
-  Result := TGameSession.Players[APlayer].mo <> nil;
+  Result := Assigned(TGameSession.Players[APlayer].mo);
 end;
 
 function TPlayerRespawnHost.PlayerBodyX(const APlayer: Integer): Integer;

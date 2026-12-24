@@ -87,6 +87,7 @@ type
 implementation
 
 const
+  SStageFailed = '%s: %s (variant %d, stage %s, after: %s)';
   // after 20 days of moves the positions differ in the last bits (the C++ build is x87 with extended intermediates)
   POSITION_TOLERANCE = 1E-9;
 
@@ -465,7 +466,7 @@ begin
               LLast := FLines[FLines.Count - 1]
             else
               LLast := '-';
-            raise Exception.CreateFmt('%s: %s (variant %d, stage %s, after: %s)', [E.ClassName, E.Message, LVariant,
+            raise Exception.CreateFmt(SStageFailed, [E.ClassName, E.Message, LVariant,
               FStage + '/' + LSimulation.Stage, LLast]);
           end;
         end;

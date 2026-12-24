@@ -118,6 +118,8 @@ type
     procedure TexParameter(AName, AValue: Cardinal);
     /// <summary>glTexParameterfv of GL_TEXTURE_BORDER_COLOR</summary>
     procedure TexBorderColor(ARed, AGreen, ABlue, AAlpha: Single);
+    /// <summary>glReadPixels of one GL_DEPTH_COMPONENT GL_FLOAT at a window position</summary>
+    function ReadDepth(AX, AY: Integer): Single;
     /// <summary>glGetIntegerv of GL_MAX_TEXTURE_SIZE</summary>
     function MaxTextureSize: Integer;
   end;

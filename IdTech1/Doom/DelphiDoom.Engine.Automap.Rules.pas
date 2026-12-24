@@ -6,8 +6,9 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
 unit DelphiDoom.Engine.Automap.Rules;
+
+{$I Doom32.inc}
 
 // What differs from game to game in the drawing of the automap (the colors, the color of a wall, the
 // figure of a thing, the colors of the other players) is here; the loops over the lines, the things
@@ -113,7 +114,7 @@ class function TAutomapGameRules.MappedWallColor(const ALine: Pline_t; const ACh
   out AColor: Integer): Boolean;
 begin
   Result := True;
-  if ALine.backsector = nil then
+  if not Assigned(ALine.backsector) then
     AColor := WALLCOLORS + ALightLevel
   else if ALine.special = 39 then
     AColor := WALLCOLORS + WALLRANGE div 2 // teleporters

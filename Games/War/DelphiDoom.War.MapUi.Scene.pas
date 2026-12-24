@@ -321,6 +321,8 @@ begin
   // with the rules of the port the player is told why a purchase or a building is refused (the original says nothing:
   // issue 253); without them (the golden files) the scene stays the C's
   FBinding.Commands.Construction.ExplainRefusals := Assigned(FSetup.PortMissions);
+  // and a unit does not stay for ever on a building or a pixel out of the distance of what it follows
+  FBinding.World.Context.PortMovement := Assigned(FSetup.PortMissions);
   StartPortRules;
   // the blows, the impacts and the spells tell the host, which makes their sounds (entities of the pool and numbers drawn)
   FBinding.World.Context.CombatEvents := FHost as IWarCombatEvents;
@@ -352,6 +354,8 @@ begin
   FCommandPreview := TWarMapCommandPreview.Create(FSetup.Services.Canvas.Transform, FCamera, FBinding.World.Context,
     FBinding.Commands, FCommandState);
   FCommandBuilder := TWarMapCommandPanel.Create(FBinding.World.Context);
+  // with the rules of the port a worker offers only the buildings that the level allows (issue 253)
+  FCommandBuilder.PortRules := Assigned(FSetup.PortMissions);
   // the cheats of the map; the ones of the settings (music, sound, scale, speed) are the next effects, as before the map.
   // wmui_createMapUI also makes the cheat line: enabled, closed, empty
   FEditing := TWarMapEditing.Create(FBinding.World, FMap, FCamera);

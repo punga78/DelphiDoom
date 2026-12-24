@@ -25,9 +25,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit p_extra;
+
+{$I Doom32.inc}
 
 //
 // JVAL
@@ -54,7 +54,7 @@ type
     /// <summary>
     ///   Gives the actor low gravity: enables gravity and sets the low gravity flags while clearing medium gravity.
     /// </summary>
-    class procedure A_LowGravity(actor: Pmobj_t); static;
+    class procedure A_LowGravity(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -62,7 +62,7 @@ type
     //
     //==============================================================================
     /// <summary>Removes gravity from the actor (MF_NOGRAVITY) and clears the low and medium gravity flags.</summary>
-    class procedure A_NoGravity(actor: Pmobj_t); static;
+    class procedure A_NoGravity(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -70,7 +70,7 @@ type
     //
     //==============================================================================
     /// <summary>Restores normal gravity to the actor, clearing no-gravity, low and medium gravity flags.</summary>
-    class procedure A_Gravity(actor: Pmobj_t); static;
+    class procedure A_Gravity(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -81,7 +81,7 @@ type
     ///   Generic melee attack with optional state parameters for damage range; faces the target and hits it if in melee
     ///   range.
     /// </summary>
-    class procedure A_MeleeAttack(actor: Pmobj_t); static;
+    class procedure A_MeleeAttack(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -92,7 +92,7 @@ type
     ///   Kills the actor: clears invulnerability and no-damage flags and applies lethal damage (or its older equivalent
     ///   below engine version 1.14).
     /// </summary>
-    class procedure A_Die(actor: Pmobj_t); static;
+    class procedure A_Die(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -103,7 +103,7 @@ type
     ///   Parameterized bullet attack: reads spread, number of bullets, damage and puff from the state parameters and
     ///   fires them at the target.
     /// </summary>
-    class procedure A_CustomBulletAttack(actor: Pmobj_t); static;
+    class procedure A_CustomBulletAttack(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -113,7 +113,7 @@ type
     /// <summary>
     ///   Counts down the reaction time and explodes the missile when it reaches zero, also clearing the skull-fly flag.
     /// </summary>
-    class procedure A_Countdown(actor: Pmobj_t); static;
+    class procedure A_Countdown(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -121,7 +121,7 @@ type
     //
     //==============================================================================
     /// <summary>Chase action that runs the Heretic chase logic in its fast mode.</summary>
-    class procedure A_FastChase(actor: Pmobj_t); static;
+    class procedure A_FastChase(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -129,7 +129,7 @@ type
     //
     //==============================================================================
     /// <summary>Makes the actor invulnerable by setting MF_EX_INVULNERABLE.</summary>
-    class procedure A_SetInvulnerable(actor: Pmobj_t); static;
+    class procedure A_SetInvulnerable(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -137,7 +137,7 @@ type
     //
     //==============================================================================
     /// <summary>Removes the actor's invulnerability by clearing MF_EX_INVULNERABLE.</summary>
-    class procedure A_UnSetInvulnerable(actor: Pmobj_t); static;
+    class procedure A_UnSetInvulnerable(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -147,7 +147,7 @@ type
     /// <summary>
     ///   Enables the floating bob on the actor, setting both the extended and the Heretic float bob flags.
     /// </summary>
-    class procedure A_FloatBob(actor: Pmobj_t); static;
+    class procedure A_FloatBob(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -155,7 +155,7 @@ type
     //
     //==============================================================================
     /// <summary>Disables the floating bob on the actor, clearing both flags.</summary>
-    class procedure A_NoFloatBob(actor: Pmobj_t); static;
+    class procedure A_NoFloatBob(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -166,7 +166,7 @@ type
     ///   Combined melee and missile attack: faces the target and, if in melee range, plays the melee sound and does
     ///   melee damage, otherwise fires its missile.
     /// </summary>
-    class procedure A_ComboAttack(actor: Pmobj_t); static;
+    class procedure A_ComboAttack(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -177,7 +177,7 @@ type
     ///   Hitscan bullet attack: faces the target, aims along the line of sight with a random spread and fires bullets
     ///   with damage from the actor info.
     /// </summary>
-    class procedure A_BulletAttack(actor: Pmobj_t); static;
+    class procedure A_BulletAttack(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -187,7 +187,7 @@ type
     /// <summary>
     ///   Gives the actor medium gravity: clears no-gravity and low gravity and sets the medium gravity flag.
     /// </summary>
-    class procedure A_MediumGravity(actor: Pmobj_t); static;
+    class procedure A_MediumGravity(AActor: Pmobj_t); static;
 
     //==============================================================================
     //
@@ -198,7 +198,7 @@ type
     ///   Shows a message from the state parameters to the player (the actor or its target); needs valid state
     ///   parameters.
     /// </summary>
-    class procedure A_PlayerMessage(actor: Pmobj_t); static;
+    class procedure A_PlayerMessage(AActor: Pmobj_t); static;
   end;
 
 implementation
@@ -227,8 +227,8 @@ type
   /// </summary>
   TExtraLocalRoutines = class sealed
   public
-    class procedure A_Missile(actor: Pmobj_t); static;
-    class procedure A_NoMissile(actor: Pmobj_t); static;
+    class procedure A_Missile(AActor: Pmobj_t); static;
+    class procedure A_NoMissile(AActor: Pmobj_t); static;
   end;
 
 //==============================================================================
@@ -238,12 +238,12 @@ type
 // Low gravity
 //
 //==============================================================================
-class procedure TExtraRoutines.A_LowGravity(actor: Pmobj_t);
+class procedure TExtraRoutines.A_LowGravity(AActor: Pmobj_t);
 begin
-  actor.flags := actor.flags and not MF_NOGRAVITY;
-  actor.flags2 := actor.flags2 or MF2_LOGRAV;
-  actor.flags_ex := actor.flags_ex or MF_EX_LOWGRAVITY;
-  actor.flags2_ex := actor.flags2_ex and not MF2_EX_MEDIUMGRAVITY;
+  AActor.flags := AActor.flags and not MF_NOGRAVITY;
+  AActor.flags2 := AActor.flags2 or MF2_LOGRAV;
+  AActor.flags_ex := AActor.flags_ex or MF_EX_LOWGRAVITY;
+  AActor.flags2_ex := AActor.flags2_ex and not MF2_EX_MEDIUMGRAVITY;
 end;
 
 //==============================================================================
@@ -253,12 +253,12 @@ end;
 // Remove gravity
 //
 //==============================================================================
-class procedure TExtraRoutines.A_NoGravity(actor: Pmobj_t);
+class procedure TExtraRoutines.A_NoGravity(AActor: Pmobj_t);
 begin
-  actor.flags := actor.flags or MF_NOGRAVITY;
-  actor.flags2 := actor.flags2 and not MF2_LOGRAV;
-  actor.flags_ex := actor.flags_ex and not MF_EX_LOWGRAVITY;
-  actor.flags2_ex := actor.flags2_ex and not MF2_EX_MEDIUMGRAVITY;
+  AActor.flags := AActor.flags or MF_NOGRAVITY;
+  AActor.flags2 := AActor.flags2 and not MF2_LOGRAV;
+  AActor.flags_ex := AActor.flags_ex and not MF_EX_LOWGRAVITY;
+  AActor.flags2_ex := AActor.flags2_ex and not MF2_EX_MEDIUMGRAVITY;
 end;
 
 //==============================================================================
@@ -268,12 +268,12 @@ end;
 // Normal gravity
 //
 //==============================================================================
-class procedure TExtraRoutines.A_Gravity(actor: Pmobj_t);
+class procedure TExtraRoutines.A_Gravity(AActor: Pmobj_t);
 begin
-  actor.flags := actor.flags and not MF_NOGRAVITY;
-  actor.flags2 := actor.flags2 and not MF2_LOGRAV;
-  actor.flags_ex := actor.flags_ex and not MF_EX_LOWGRAVITY;
-  actor.flags2_ex := actor.flags2_ex and not MF2_EX_MEDIUMGRAVITY;
+  AActor.flags := AActor.flags and not MF_NOGRAVITY;
+  AActor.flags2 := AActor.flags2 and not MF2_LOGRAV;
+  AActor.flags_ex := AActor.flags_ex and not MF_EX_LOWGRAVITY;
+  AActor.flags2_ex := AActor.flags2_ex and not MF2_EX_MEDIUMGRAVITY;
 end;
 
 //==============================================================================
@@ -283,47 +283,47 @@ end;
 // A_MeleeAttack(mindamage=0; maxdamage=0);
 //
 //==============================================================================
-class procedure TExtraRoutines.A_MeleeAttack(actor: Pmobj_t);
+class procedure TExtraRoutines.A_MeleeAttack(AActor: Pmobj_t);
 var
-  dmin, dmax: integer;  // Minimum and maximum damage
-  damage: integer;
+  LDmin, LDmax: integer;  // Minimum and maximum damage
+  LDamage: integer;
 begin
-  if actor.target = nil then
+  if not Assigned(AActor.target) then
     exit;
 
-  TEnemyBaseRoutines.A_FaceTarget(actor);
-  if TMonsterBaseActions.P_CheckMeleeRange(actor) then
+  TEnemyBaseRoutines.A_FaceTarget(AActor);
+  if TMonsterBaseActions.P_CheckMeleeRange(AActor) then
   begin
-    if actor.info.meleesound > 0 then
+    if AActor.info.meleesound > 0 then
     begin
-      if actor.flags_ex and MF_EX_RANDOMMELEESOUND <> 0 then
-        TCommonSoundActions.P_RandomSound(actor, actor.info.meleesound)
+      if AActor.flags_ex and MF_EX_RANDOMMELEESOUND <> 0 then
+        TCommonSoundActions.P_RandomSound(AActor, AActor.info.meleesound)
       else
-        TSoundRoutines.S_StartSound(actor, actor.info.meleesound);
+        TSoundRoutines.S_StartSound(AActor, AActor.info.meleesound);
     end;
-    if actor.state.params = nil then
-      damage := actor.info.meleedamage
+    if not Assigned(AActor.state.params) then
+      LDamage := AActor.info.meleedamage
     else
     begin
-      if actor.state.params.Count = 1 then
+      if AActor.state.params.Count = 1 then
       begin
-        dmin := actor.state.params.IntVal[0];
-        dmax := dmin;
+        LDmin := AActor.state.params.IntVal[0];
+        LDmax := LDmin;
       end
       else
       begin
-        dmin := actor.state.params.IntVal[0];
-        dmax := actor.state.params.IntVal[1];
+        LDmin := AActor.state.params.IntVal[0];
+        LDmax := AActor.state.params.IntVal[1];
       end;
-      if dmax < dmin then
+      if LDmax < LDmin then
       begin
-        damage := dmax;
-        dmax := dmin;
-        dmin := damage;
+        LDamage := LDmax;
+        LDmax := LDmin;
+        LDmin := LDamage;
       end;
-      damage := dmin + TEngineRandomRoutines.N_Random mod (dmax - dmin + 1);
+      LDamage := LDmin + TEngineRandomRoutines.N_Random mod (LDmax - LDmin + 1);
     end;
-    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, damage);
+    TInteractionRoutines.P_DamageMobj(AActor.target, AActor, AActor, LDamage);
   end;
 end;
 
@@ -332,14 +332,14 @@ end;
 // A_Die
 //
 //==============================================================================
-class procedure TExtraRoutines.A_Die(actor: Pmobj_t);
+class procedure TExtraRoutines.A_Die(AActor: Pmobj_t);
 begin
-  actor.flags_ex := actor.flags_ex and not MF_EX_INVULNERABLE;  // Clear invulnerability flag
-  actor.flags2_ex := actor.flags2_ex and not MF2_EX_NODAMAGE;   // Clear no damage flag
+  AActor.flags_ex := AActor.flags_ex and not MF_EX_INVULNERABLE;  // Clear invulnerability flag
+  AActor.flags2_ex := AActor.flags2_ex and not MF2_EX_NODAMAGE;   // Clear no damage flag
   if TGameRoutines.G_PlayingEngineVersion > VERSION114 then
-    TInteractionRoutines.P_DamageMobj(actor, nil, nil, 10000)
+    TInteractionRoutines.P_DamageMobj(AActor, nil, nil, 10000)
   else
-    TInteractionRoutines.P_DamageMobj(actor, nil, nil, actor.health);
+    TInteractionRoutines.P_DamageMobj(AActor, nil, nil, AActor.health);
 end;
 
 //==============================================================================
@@ -348,47 +348,47 @@ end;
 // CustomBulletAttack(spread_xy, numbullets, damageperbullet, range)
 //
 //==============================================================================
-class procedure TExtraRoutines.A_CustomBulletAttack(actor: Pmobj_t);
+class procedure TExtraRoutines.A_CustomBulletAttack(AActor: Pmobj_t);
 var
-  spread_xy: angle_t;
-  numbullets: integer;
-  damageperbullet: integer;
-  range: fixed_t;
-  i: integer;
-  angle, bangle: angle_t;
-  slope: fixed_t;
-  rnd: byte;
+  LSpread_xy: angle_t;
+  LNumbullets: integer;
+  LDamageperbullet: integer;
+  LRange: fixed_t;
+  LI: integer;
+  LAngle, LBangle: angle_t;
+  LSlope: fixed_t;
+  LRnd: byte;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor) then
     exit;
 
-  if actor.target = nil then
+  if not Assigned(AActor.target) then
     exit;
 
-  spread_xy := round(actor.state.params.FloatVal[0] * ANG1);
-  numbullets := actor.state.params.IntVal[1];
-  damageperbullet := actor.state.params.IntVal[2];
-  range := actor.state.params.FixedVal[3];
+  LSpread_xy := round(AActor.state.params.FloatVal[0] * ANG1);
+  LNumbullets := AActor.state.params.IntVal[1];
+  LDamageperbullet := AActor.state.params.IntVal[2];
+  LRange := AActor.state.params.FixedVal[3];
 
-  if range <= 0 then
-    range := MISSILERANGE;
+  if LRange <= 0 then
+    LRange := MISSILERANGE;
 
-  TEnemyBaseRoutines.A_FaceTarget(actor);
-  bangle := actor.angle;
+  TEnemyBaseRoutines.A_FaceTarget(AActor);
+  LBangle := AActor.angle;
 
-  slope := TMapBaseRoutines.P_AimLineAttack(actor, bangle, range);
+  LSlope := TMapBaseRoutines.P_AimLineAttack(AActor, LBangle, LRange);
 
-  if actor.flags_ex and MF_EX_RANDOMATTACKSOUND <> 0 then
-    TCommonSoundActions.P_RandomSound(actor, actor.info.attacksound)
+  if AActor.flags_ex and MF_EX_RANDOMATTACKSOUND <> 0 then
+    TCommonSoundActions.P_RandomSound(AActor, AActor.info.attacksound)
   else
-    TSoundRoutines.S_StartSound(actor, actor.info.attacksound);
+    TSoundRoutines.S_StartSound(AActor, AActor.info.attacksound);
 
-  spread_xy := spread_xy div 256;
-  for i := 0 to numbullets - 1 do
+  LSpread_xy := LSpread_xy div 256;
+  for LI := 0 to LNumbullets - 1 do
   begin
-    rnd := TEngineRandomRoutines.N_Random;
-    angle := bangle + 128 * spread_xy - rnd * spread_xy;
-    TMapBaseRoutines.P_LineAttack(actor, angle, range, slope, damageperbullet);
+    LRnd := TEngineRandomRoutines.N_Random;
+    LAngle := LBangle + 128 * LSpread_xy - LRnd * LSpread_xy;
+    TMapBaseRoutines.P_LineAttack(AActor, LAngle, LRange, LSlope, LDamageperbullet);
   end;
 end;
 
@@ -397,13 +397,13 @@ end;
 // A_Countdown(void)
 //
 //==============================================================================
-class procedure TExtraRoutines.A_Countdown(actor: Pmobj_t);
+class procedure TExtraRoutines.A_Countdown(AActor: Pmobj_t);
 begin
-  dec(actor.reactiontime);
-  if actor.reactiontime <= 0 then
+  dec(AActor.reactiontime);
+  if AActor.reactiontime <= 0 then
   begin
-    TMobjBaseRoutines.P_ExplodeMissile(actor);
-    actor.flags := actor.flags and not MF_SKULLFLY;
+    TMobjBaseRoutines.P_ExplodeMissile(AActor);
+    AActor.flags := AActor.flags and not MF_SKULLFLY;
   end;
 end;
 
@@ -412,9 +412,9 @@ end;
 // A_FastChase
 //
 //==============================================================================
-class procedure TExtraRoutines.A_FastChase(actor: Pmobj_t);
+class procedure TExtraRoutines.A_FastChase(AActor: Pmobj_t);
 begin
-  THereticMonsterActions.P_DoChase(actor, true);
+  THereticMonsterActions.P_DoChase(AActor, true);
 end;
 
 //==============================================================================
@@ -422,9 +422,9 @@ end;
 // A_SetInvulnerable
 //
 //==============================================================================
-class procedure TExtraRoutines.A_SetInvulnerable(actor: Pmobj_t);
+class procedure TExtraRoutines.A_SetInvulnerable(AActor: Pmobj_t);
 begin
-  actor.flags_ex := actor.flags_ex or MF_EX_INVULNERABLE;
+  AActor.flags_ex := AActor.flags_ex or MF_EX_INVULNERABLE;
 end;
 
 //==============================================================================
@@ -432,9 +432,9 @@ end;
 // A_UnSetInvulnerable
 //
 //==============================================================================
-class procedure TExtraRoutines.A_UnSetInvulnerable(actor: Pmobj_t);
+class procedure TExtraRoutines.A_UnSetInvulnerable(AActor: Pmobj_t);
 begin
-  actor.flags_ex := actor.flags_ex and not MF_EX_INVULNERABLE;
+  AActor.flags_ex := AActor.flags_ex and not MF_EX_INVULNERABLE;
 end;
 
 //==============================================================================
@@ -442,10 +442,10 @@ end;
 // A_FloatBob
 //
 //==============================================================================
-class procedure TExtraRoutines.A_FloatBob(actor: Pmobj_t);
+class procedure TExtraRoutines.A_FloatBob(AActor: Pmobj_t);
 begin
-  actor.flags_ex := actor.flags_ex or MF_EX_FLOATBOB;
-  actor.flags2 := actor.flags2 or MF2_FLOATBOB;
+  AActor.flags_ex := AActor.flags_ex or MF_EX_FLOATBOB;
+  AActor.flags2 := AActor.flags2 or MF2_FLOATBOB;
 end;
 
 //==============================================================================
@@ -453,10 +453,10 @@ end;
 // A_NoFloatBob
 //
 //==============================================================================
-class procedure TExtraRoutines.A_NoFloatBob(actor: Pmobj_t);
+class procedure TExtraRoutines.A_NoFloatBob(AActor: Pmobj_t);
 begin
-  actor.flags_ex := actor.flags_ex and not MF_EX_FLOATBOB;
-  actor.flags2 := actor.flags2 and not MF2_FLOATBOB;
+  AActor.flags_ex := AActor.flags_ex and not MF_EX_FLOATBOB;
+  AActor.flags2 := AActor.flags2 and not MF2_FLOATBOB;
 end;
 
 //==============================================================================
@@ -464,9 +464,9 @@ end;
 // A_Missile
 //
 //==============================================================================
-class procedure TExtraLocalRoutines.A_Missile(actor: Pmobj_t);
+class procedure TExtraLocalRoutines.A_Missile(AActor: Pmobj_t);
 begin
-  actor.flags := actor.flags or MF_MISSILE;
+  AActor.flags := AActor.flags or MF_MISSILE;
 end;
 
 //==============================================================================
@@ -474,9 +474,9 @@ end;
 // A_NoMissile
 //
 //==============================================================================
-class procedure TExtraLocalRoutines.A_NoMissile(actor: Pmobj_t);
+class procedure TExtraLocalRoutines.A_NoMissile(AActor: Pmobj_t);
 begin
-  actor.flags := actor.flags and not MF_MISSILE;
+  AActor.flags := AActor.flags and not MF_MISSILE;
 end;
 
 //==============================================================================
@@ -484,42 +484,42 @@ end;
 // A_ComboAttack(void)
 //
 //==============================================================================
-class procedure TExtraRoutines.A_ComboAttack(actor: Pmobj_t);
+class procedure TExtraRoutines.A_ComboAttack(AActor: Pmobj_t);
 var
-  missile: Pmobj_t;
-  mobj_no: integer;
+  LMissile: Pmobj_t;
+  LMobj_no: integer;
 begin
-  TEnemyBaseRoutines.A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(AActor);
 
-  if TMonsterBaseActions.P_CheckMeleeRange(actor) then
+  if TMonsterBaseActions.P_CheckMeleeRange(AActor) then
   begin
-    if actor.info.meleesound > 0 then
+    if AActor.info.meleesound > 0 then
     begin
-      if actor.flags_ex and MF_EX_RANDOMMELEESOUND <> 0 then
-        TCommonSoundActions.P_RandomSound(actor, actor.info.meleesound)
+      if AActor.flags_ex and MF_EX_RANDOMMELEESOUND <> 0 then
+        TCommonSoundActions.P_RandomSound(AActor, AActor.info.meleesound)
       else
-        TSoundRoutines.S_StartSound(actor, actor.info.meleesound);
+        TSoundRoutines.S_StartSound(AActor, AActor.info.meleesound);
     end;
-    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, actor.info.meleedamage);
+    TInteractionRoutines.P_DamageMobj(AActor.target, AActor, AActor, AActor.info.meleedamage);
   end
   else
   begin
-    mobj_no := actor.info.missiletype;
+    LMobj_no := AActor.info.missiletype;
 
-    if mobj_no <= 0 then
+    if LMobj_no <= 0 then
       exit;
 
-    if TInfoRoutines.mobjinfo[mobj_no].speed < 256 then
-      TInfoRoutines.mobjinfo[mobj_no].speed := TInfoRoutines.mobjinfo[mobj_no].speed * FRACUNIT;  // JVAL fix me!!!
+    if TInfoRoutines.mobjinfo[LMobj_no].speed < 256 then
+      TInfoRoutines.mobjinfo[LMobj_no].speed := TInfoRoutines.mobjinfo[LMobj_no].speed * FRACUNIT;  // JVAL fix me!!!
 
-    actor.z := actor.z;
-    missile := TMobjBaseRoutines.P_SpawnMissile(actor, actor.target, mobj_no);
-    actor.z := actor.z;
+    AActor.z := AActor.z;
+    LMissile := TMobjBaseRoutines.P_SpawnMissile(AActor, AActor.target, LMobj_no);
+    AActor.z := AActor.z;
 
-    if missile <> nil then
+    if Assigned(LMissile) then
     begin
-      if missile.flags_ex and MF_EX_SEEKERMISSILE <> 0 then
-        missile.tracer := actor.target;
+      if LMissile.flags_ex and MF_EX_SEEKERMISSILE <> 0 then
+        LMissile.tracer := AActor.target;
     end;
   end;
 end;
@@ -529,39 +529,39 @@ end;
 // A_BulletAttack(numbullets: integer [optional])
 //
 //==============================================================================
-class procedure TExtraRoutines.A_BulletAttack(actor: Pmobj_t);
+class procedure TExtraRoutines.A_BulletAttack(AActor: Pmobj_t);
 var
-  i: integer;
-  angle, bangle: angle_t;
-  slope: fixed_t;
-  damage: integer;
-  numbullets: integer;
+  LI: integer;
+  LAngle, LBangle: angle_t;
+  LSlope: fixed_t;
+  LDamage: integer;
+  LNumbullets: integer;
 begin
-  if actor.target = nil then
+  if not Assigned(AActor.target) then
     exit;
 
-  TEnemyBaseRoutines.A_FaceTarget(actor);
-  bangle := actor.angle;
+  TEnemyBaseRoutines.A_FaceTarget(AActor);
+  LBangle := AActor.angle;
 
-  slope := TMapBaseRoutines.P_AimLineAttack(actor, bangle, MISSILERANGE);
+  LSlope := TMapBaseRoutines.P_AimLineAttack(AActor, LBangle, MISSILERANGE);
 
-  if actor.flags_ex and MF_EX_RANDOMATTACKSOUND <> 0 then
-    TCommonSoundActions.P_RandomSound(actor, actor.info.attacksound)
+  if AActor.flags_ex and MF_EX_RANDOMATTACKSOUND <> 0 then
+    TCommonSoundActions.P_RandomSound(AActor, AActor.info.attacksound)
   else
-    TSoundRoutines.S_StartSound(actor, actor.info.attacksound);
+    TSoundRoutines.S_StartSound(AActor, AActor.info.attacksound);
 
 // Attack with a customizable amount of bullets (specified in damage)
-  numbullets := actor.info.damage;
+  LNumbullets := AActor.info.damage;
 // If parameter specified, then use parameter as custom number of bullets
-  if actor.state.params <> nil then
-    if actor.state.params.Count = 1 then
-      numbullets := actor.state.params.IntVal[0];
+  if Assigned(AActor.state.params) then
+    if AActor.state.params.Count = 1 then
+      LNumbullets := AActor.state.params.IntVal[0];
 
-  for i := 0 to numbullets - 1 do
+  for LI := 0 to LNumbullets - 1 do
   begin
-    angle := bangle + TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 20);
-    damage := ((TEngineRandomRoutines.P_Random mod 5) + 1) * 3;
-    TMapBaseRoutines.P_LineAttack(actor, angle, MISSILERANGE, slope, damage);
+    LAngle := LBangle + TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 20);
+    LDamage := ((TEngineRandomRoutines.P_Random mod 5) + 1) * 3;
+    TMapBaseRoutines.P_LineAttack(AActor, LAngle, MISSILERANGE, LSlope, LDamage);
   end;
 end;
 
@@ -572,11 +572,11 @@ end;
 // Medium gravity
 //
 //==============================================================================
-class procedure TExtraRoutines.A_MediumGravity(actor: Pmobj_t);
+class procedure TExtraRoutines.A_MediumGravity(AActor: Pmobj_t);
 begin
-  actor.flags := actor.flags and not MF_NOGRAVITY;
-  actor.flags_ex := actor.flags_ex and not MF_EX_LOWGRAVITY;
-  actor.flags2_ex := actor.flags2_ex or MF2_EX_MEDIUMGRAVITY;
+  AActor.flags := AActor.flags and not MF_NOGRAVITY;
+  AActor.flags_ex := AActor.flags_ex and not MF_EX_LOWGRAVITY;
+  AActor.flags2_ex := AActor.flags2_ex or MF2_EX_MEDIUMGRAVITY;
 end;
 
 //==============================================================================
@@ -584,30 +584,30 @@ end;
 // A_PlayerMessage
 //
 //==============================================================================
-class procedure TExtraRoutines.A_PlayerMessage(actor: Pmobj_t);
+class procedure TExtraRoutines.A_PlayerMessage(AActor: Pmobj_t);
 var
-  p: Pplayer_t;
-  msg: string;
-  i: integer;
+  LP: Pplayer_t;
+  LMsg: string;
+  LI: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor) then
     exit;
 
-  p := actor.player;
-  if p = nil then
+  LP := AActor.player;
+  if not Assigned(LP) then
   begin
-    if actor.target = nil then
+    if not Assigned(AActor.target) then
       Exit;
-    p := actor.target.player;
-    if p = nil then
+    LP := AActor.target.player;
+    if not Assigned(LP) then
       exit;
   end;
 
-  msg := actor.state.params.StrVal[0];
-  for i := 1 to actor.state.params.Count - 1 do
-    msg := msg + ' ' + actor.state.params.StrVal[i];
+  LMsg := AActor.state.params.StrVal[0];
+  for LI := 1 to AActor.state.params.Count - 1 do
+    LMsg := LMsg + ' ' + AActor.state.params.StrVal[LI];
 
-  p._message := ShortString(msg);
+  LP._message := ShortString(LMsg);
 end;
 
 end.

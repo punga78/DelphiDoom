@@ -25,9 +25,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit in_stuff;
+
+{$I Doom32.inc}
 
 // Intermission stuff
 
@@ -149,8 +149,8 @@ type
     class procedure IN_WaitStop; static;
     class procedure IN_CheckForSkip; static;
     class procedure IN_DrawHubText; static;
-    class procedure IN_DrNumber(val: integer; x, y: integer; wrapThresh: integer); static;
-    class procedure IN_DrNumberBold(val: integer; x, y: integer; wrapThresh: integer); static;
+    class procedure IN_DrNumber(AVal: integer; AX, AY: integer; AWrapThresh: integer); static;
+    class procedure IN_DrNumberBold(AVal: integer; AX, AY: integer; AWrapThresh: integer); static;
     class procedure IN_DrDeathTally; static;
     class procedure IN_DrawTravel; static;
   end;
@@ -164,30 +164,30 @@ type
 //==============================================================================
 class procedure TIntermissionLocalRoutines.IN_InitStats;
 var
-  i: integer;
-  j: integer;
-  oldCluster: integer;
-  slaughterfrags: integer;
-  slaughtercount: integer;
-  playercount: integer;
-  msgLumpName: string;
-  msgSize: integer;
+  LI: integer;
+  LJ: integer;
+  LOldCluster: integer;
+  LSlaughterfrags: integer;
+  LSlaughtercount: integer;
+  LPlayercount: integer;
+  LMsgLumpName: string;
+  LMsgSize: integer;
 begin
   if TGameSession.DeathMatch = 0 then
   begin
     TIntermissionData.gametype := gt_single;
     TIntermissionData.HubCount := 0;
-    oldCluster := TMapInfoRoutines.P_GetMapCluster(TGameSession.GameMap);
-    if oldCluster <> TMapInfoRoutines.P_GetMapCluster(TGameSession.LeaveMap) then
+    LOldCluster := TMapInfoRoutines.P_GetMapCluster(TGameSession.GameMap);
+    if LOldCluster <> TMapInfoRoutines.P_GetMapCluster(TGameSession.LeaveMap) then
     begin
-      if (oldCluster >= 1) and (oldCluster <= 5) then
+      if (LOldCluster >= 1) and (LOldCluster <= 5) then
       begin
-        TDelphiRoutines.sprintf(msgLumpName, 'clus%dmsg', [oldCluster]);
-        TIntermissionData.HubText := TWadRoutines.W_TextLumpName(msgLumpName);
-        msgSize := Length(TIntermissionData.HubText);
-        if msgSize >= MAX_INTRMSN_MESSAGE_SIZE then
-          I_Error('IN_InitStats(): Cluster message too long (%s)', [msgLumpName]);
-        TIntermissionData.HubCount := msgSize * TEXTSPEED + TEXTWAIT;
+        TDelphiRoutines.sprintf(LMsgLumpName, 'clus%dmsg', [LOldCluster]);
+        TIntermissionData.HubText := TWadRoutines.W_TextLumpName(LMsgLumpName);
+        LMsgSize := Length(TIntermissionData.HubText);
+        if LMsgSize >= MAX_INTRMSN_MESSAGE_SIZE then
+          I_Error('IN_InitStats(): Cluster message too long (%s)', [LMsgLumpName]);
+        TIntermissionData.HubCount := LMsgSize * TEXTSPEED + TEXTWAIT;
         TSoundRoutines.S_ChangeMusic(Ord(mus_hub), true);
       end;
     end;
@@ -196,36 +196,36 @@ begin
   begin
     TIntermissionData.gametype := gt_deathmatch;
     TIntermissionData.slaughterboy := 0;
-    slaughterfrags := -9999;
-    playercount := 0;
-    slaughtercount := 0;
-    for i := 0 to MAXPLAYERS - 1 do
+    LSlaughterfrags := -9999;
+    LPlayercount := 0;
+    LSlaughtercount := 0;
+    for LI := 0 to MAXPLAYERS - 1 do
     begin
-      TIntermissionData.totalFrags[i] := 0;
-      if TGameSession.PlayerInGame[i] then
+      TIntermissionData.totalFrags[LI] := 0;
+      if TGameSession.PlayerInGame[LI] then
       begin
-        inc(playercount);
-        for j := 0 to MAXPLAYERS - 1 do
+        inc(LPlayercount);
+        for LJ := 0 to MAXPLAYERS - 1 do
         begin
-          if TGameSession.PlayerInGame[j] then
+          if TGameSession.PlayerInGame[LJ] then
           begin
-            TIntermissionData.totalFrags[i] := TIntermissionData.totalFrags[i] + TGameSession.Players[i].frags[j];
+            TIntermissionData.totalFrags[LI] := TIntermissionData.totalFrags[LI] + TGameSession.Players[LI].frags[LJ];
           end;
         end;
       end;
-      if TIntermissionData.totalFrags[i] > slaughterfrags then
+      if TIntermissionData.totalFrags[LI] > LSlaughterfrags then
       begin
-        TIntermissionData.slaughterboy := 1 shl i;
-        slaughterfrags := TIntermissionData.totalFrags[i];
-        slaughtercount := 1;
+        TIntermissionData.slaughterboy := 1 shl LI;
+        LSlaughterfrags := TIntermissionData.totalFrags[LI];
+        LSlaughtercount := 1;
       end
-      else if TIntermissionData.totalFrags[i] = slaughterfrags then
+      else if TIntermissionData.totalFrags[LI] = LSlaughterfrags then
       begin
-        TIntermissionData.slaughterboy := TIntermissionData.slaughterboy or (1 shl i);
-        inc(slaughtercount);
+        TIntermissionData.slaughterboy := TIntermissionData.slaughterboy or (1 shl LI);
+        inc(LSlaughtercount);
       end;
     end;
-    if playercount = slaughtercount then
+    if LPlayercount = LSlaughtercount then
     begin // don't do the slaughter stuff if everyone is equal
       TIntermissionData.slaughterboy := 0;
     end;
@@ -240,14 +240,14 @@ end;
 //==============================================================================
 class procedure TIntermissionLocalRoutines.IN_LoadPics;
 var
-  i: integer;
+  LI: integer;
 begin
   if (TIntermissionData.HubCount <> 0) or (TIntermissionData.gametype = gt_deathmatch) then
   begin
     TIntermissionData.patchINTERPIC := TWadRoutines.W_CacheLumpName('INTERPIC', PU_STATIC);
     TIntermissionData.FontBLumpBase := TWadRoutines.W_GetNumForName('FONTB16');
-    for i := 0 to 9 do
-      TIntermissionData.FontBNumbers[i] := TWadRoutines.W_CacheLumpNum(TIntermissionData.FontBLumpBase + i, PU_STATIC);
+    for LI := 0 to 9 do
+      TIntermissionData.FontBNumbers[LI] := TWadRoutines.W_CacheLumpNum(TIntermissionData.FontBLumpBase + LI, PU_STATIC);
     TIntermissionData.FontBLump := TWadRoutines.W_GetNumForName('FONTB_S') + 1;
     TIntermissionData.FontBNegative := TWadRoutines.W_CacheLumpName('FONTB13', PU_STATIC);
     TIntermissionData.FontABaseLump := TWadRoutines.W_GetNumForName('FONTA_S') + 1;
@@ -264,13 +264,13 @@ end;
 //==============================================================================
 class procedure TIntermissionLocalRoutines.IN_UnloadPics;
 var
-  i: integer;
+  LI: integer;
 begin
   if (TIntermissionData.HubCount <> 0) or (TIntermissionData.gametype = gt_deathmatch) then
   begin
     TZoneRoutines.Z_ChangeTag(TIntermissionData.patchINTERPIC, PU_CACHE);
-    for i := 0 to 9 do
-      TZoneRoutines.Z_ChangeTag(TIntermissionData.FontBNumbers[i], PU_CACHE);
+    for LI := 0 to 9 do
+      TZoneRoutines.Z_ChangeTag(TIntermissionData.FontBNumbers[LI], PU_CACHE);
     TZoneRoutines.Z_ChangeTag(TIntermissionData.FontBNegative, PU_CACHE);
     TZoneRoutines.Z_ChangeTag(TIntermissionData.FontBSlash, PU_CACHE);
     TZoneRoutines.Z_ChangeTag(TIntermissionData.FontBPercent, PU_CACHE);
@@ -284,13 +284,13 @@ end;
 //==============================================================================
 class procedure TIntermissionRoutines.IN_Start;
 var
-  i: integer;
-  palette: PByteArray;
+  LI: integer;
+  LPalette: PByteArray;
 begin
-  palette := TVideoDataRoutines.V_ReadPalette(PU_STATIC);
-  TVideoRoutines.V_SetDisplayPalette(palette);
-  TVideoRoutines.V_SetPalette(palette);
-  TZoneRoutines.Z_ChangeTag(palette, PU_CACHE);
+  LPalette := TVideoDataRoutines.V_ReadPalette(PU_STATIC);
+  TVideoRoutines.V_SetDisplayPalette(LPalette);
+  TVideoRoutines.V_SetPalette(LPalette);
+  TZoneRoutines.Z_ChangeTag(LPalette, PU_CACHE);
 
   TIntermissionLocalRoutines.IN_InitStats;
   TIntermissionLocalRoutines.IN_LoadPics;
@@ -299,10 +299,10 @@ begin
   TIntermissionData.skipintermission := false;
   TIntermissionData.intertime := 0;
   TAutomapRoutines.AM_Stop;
-  for i := 0 to MAXPLAYERS - 1 do
+  for LI := 0 to MAXPLAYERS - 1 do
   begin
-    TGameSession.Players[i].messageTics := 0;
-    TGameSession.Players[i]._message := '';
+    TGameSession.Players[LI].messageTics := 0;
+    TGameSession.Players[LI]._message := '';
   end;
   TSoundSequenceRoutines.S_StopAllSequences;
 end;
@@ -349,37 +349,37 @@ end;
 //==============================================================================
 class procedure TIntermissionLocalRoutines.IN_CheckForSkip;
 var
-  i: integer;
-  player: Pplayer_t;
+  LI: integer;
+  LPlayer: Pplayer_t;
 begin
-  for i := 0 to MAXPLAYERS - 1 do
+  for LI := 0 to MAXPLAYERS - 1 do
   begin
-    if TGameSession.PlayerInGame[i] then
+    if TGameSession.PlayerInGame[LI] then
     begin
-      player := @TGameSession.Players[i];
-      if player.cmd.buttons and BT_ATTACK <> 0 then
+      LPlayer := @TGameSession.Players[LI];
+      if LPlayer.cmd.buttons and BT_ATTACK <> 0 then
       begin
-        if not player.attackdown then
+        if not LPlayer.attackdown then
         begin
           TIntermissionData.skipintermission := true;
         end;
-        player.attackdown := true;
+        LPlayer.attackdown := true;
       end
       else
       begin
-        player.attackdown := false;
+        LPlayer.attackdown := false;
       end;
-      if player.cmd.buttons and BT_USE <> 0 then
+      if LPlayer.cmd.buttons and BT_USE <> 0 then
       begin
-        if not player.usedown then
+        if not LPlayer.usedown then
         begin
           TIntermissionData.skipintermission := true;
         end;
-        player.usedown := true;
+        LPlayer.usedown := true;
       end
       else
       begin
-        player.usedown := false;
+        LPlayer.usedown := false;
       end;
     end;
   end;
@@ -435,48 +435,48 @@ end;
 //==============================================================================
 class procedure TIntermissionLocalRoutines.IN_DrawHubText;
 var
-  i, count: integer;
-  cx, cy: integer;
-  w: Ppatch_t;
-  c: char;
+  LI, LCount: integer;
+  LCx, LCy: integer;
+  LW: Ppatch_t;
+  LC: char;
 begin
-  cy := 5;
-  cx := 10;
-  count := (TIntermissionData.intertime - 10) div TEXTSPEED;
-  if count < 0 then
+  LCy := 5;
+  LCx := 10;
+  LCount := (TIntermissionData.intertime - 10) div TEXTSPEED;
+  if LCount < 0 then
     exit;
 
-  if count > Length(TIntermissionData.HubText) then
-    count := Length(TIntermissionData.HubText);
+  if LCount > Length(TIntermissionData.HubText) then
+    LCount := Length(TIntermissionData.HubText);
 
-  for i := 1 to count do
+  for LI := 1 to LCount do
   begin
-    c := TIntermissionData.HubText[i];
+    LC := TIntermissionData.HubText[LI];
 
-    if c = #10 then
+    if LC = #10 then
     begin
-      cx := 10;
-      cy := cy + 9;
+      LCx := 10;
+      LCy := LCy + 9;
       continue;
     end;
 
-    if Ord(c) < 32 then
+    if Ord(LC) < 32 then
     begin
       continue;
     end;
 
-    c := TDelphiRoutines.toupper(c);
-    if Ord(c) = 32 then
+    LC := TDelphiRoutines.toupper(LC);
+    if Ord(LC) = 32 then
     begin
-      cx := cx + 5;
+      LCx := LCx + 5;
       continue;
     end;
 
-    w := TWadRoutines.W_CacheLumpNum(TIntermissionData.FontABaseLump + Ord(c) - 33, PU_CACHE);
-    if cx + w.width > TGameDefState.SCREENWIDTH then
+    LW := TWadRoutines.W_CacheLumpNum(TIntermissionData.FontABaseLump + Ord(LC) - 33, PU_CACHE);
+    if LCx + LW.width > TGameDefState.SCREENWIDTH then
       break;
-    TVideoRoutines.V_DrawPatch(cx, cy, SCN_TMP, w, false);
-    cx := cx + w.width;
+    TVideoRoutines.V_DrawPatch(LCx, LCy, SCN_TMP, LW, false);
+    LCx := LCx + LW.width;
   end;
 end;
 
@@ -485,20 +485,20 @@ end;
 // IN_DrNumber
 //
 //==============================================================================
-class procedure TIntermissionLocalRoutines.IN_DrNumber(val: integer; x, y: integer; wrapThresh: integer);
+class procedure TIntermissionLocalRoutines.IN_DrNumber(AVal: integer; AX, AY: integer; AWrapThresh: integer);
 var
-  buff: string;
+  LBuff: string;
 begin
-  if not ((val < -9) and (wrapThresh < 1000)) then
+  if not ((AVal < -9) and (AWrapThresh < 1000)) then
   begin
-    if val >= wrapThresh then
-      TDelphiRoutines.sprintf(buff, '%d', [val mod wrapThresh])
+    if AVal >= AWrapThresh then
+      TDelphiRoutines.sprintf(LBuff, '%d', [AVal mod AWrapThresh])
     else
-      TDelphiRoutines.sprintf(buff, '%d', [val]);
+      TDelphiRoutines.sprintf(LBuff, '%d', [AVal]);
   end
   else
-    buff := 'XX';
-  TMenuRoutines.M_WriteText(x - TMenuRoutines.M_StringWidth(buff) div 2, y, buff);
+    LBuff := 'XX';
+  TMenuRoutines.M_WriteText(AX - TMenuRoutines.M_StringWidth(LBuff) div 2, AY, LBuff);
 end;
 
 //==============================================================================
@@ -506,20 +506,20 @@ end;
 // IN_DrNumberBold
 //
 //==============================================================================
-class procedure TIntermissionLocalRoutines.IN_DrNumberBold(val: integer; x, y: integer; wrapThresh: integer);
+class procedure TIntermissionLocalRoutines.IN_DrNumberBold(AVal: integer; AX, AY: integer; AWrapThresh: integer);
 var
-  buff: string;
+  LBuff: string;
 begin
-  if not ((val < -9) and (wrapThresh < 1000)) then
+  if not ((AVal < -9) and (AWrapThresh < 1000)) then
   begin
-    if val >= wrapThresh then
-      TDelphiRoutines.sprintf(buff, '%d', [val mod wrapThresh])
+    if AVal >= AWrapThresh then
+      TDelphiRoutines.sprintf(LBuff, '%d', [AVal mod AWrapThresh])
     else
-      TDelphiRoutines.sprintf(buff, '%d', [val]);
+      TDelphiRoutines.sprintf(LBuff, '%d', [AVal]);
   end
   else
-    buff := 'XX';
-  TMenuRoutines.M_WriteTextYellow(x - TMenuRoutines.M_StringWidth(buff) div 2, y, buff);
+    LBuff := 'XX';
+  TMenuRoutines.M_WriteTextYellow(AX - TMenuRoutines.M_StringWidth(LBuff) div 2, AY, LBuff);
 end;
 
 //
@@ -547,78 +547,78 @@ const
 //==============================================================================
 class procedure TIntermissionLocalRoutines.IN_DrDeathTally;
 var
-  i, j: integer;
-  xPos, yPos: fixed_t;
-  xDelta, yDelta: fixed_t;
-  xStart, scale: fixed_t;
-  x, y: integer;
-  bold: boolean;
-  temp: integer;
+  LI, LJ: integer;
+  LXPos, LYPos: fixed_t;
+  LXDelta, LYDelta: fixed_t;
+  LXStart, LScale: fixed_t;
+  LX, LY: integer;
+  LBold: boolean;
+  LTemp: integer;
 begin
   TVideoRoutines.V_DrawPatch(TALLY_TOP_X, TALLY_TOP_Y, SCN_TMP, 'tallytop', false);
   TVideoRoutines.V_DrawPatch(TALLY_LEFT_X, TALLY_LEFT_Y, SCN_TMP, 'tallylft', false);
   if TIntermissionData.intertime < TALLY_EFFECT_TICKS then
   begin
     TIntermissionData.showTotals := false;
-    scale := (TIntermissionData.intertime * FRACUNIT) div TALLY_EFFECT_TICKS;
-    xDelta := TEngineFixedRoutines.FixedMul(scale, TALLY_FINAL_X_DELTA);
-    yDelta := TEngineFixedRoutines.FixedMul(scale, TALLY_FINAL_Y_DELTA);
-    xStart := TALLY_START_XPOS - TEngineFixedRoutines.FixedMul(scale, TALLY_START_XPOS - TALLY_STOP_XPOS);
-    yPos := TALLY_START_YPOS - TEngineFixedRoutines.FixedMul(scale, TALLY_START_YPOS - TALLY_STOP_YPOS);
+    LScale := (TIntermissionData.intertime * FRACUNIT) div TALLY_EFFECT_TICKS;
+    LXDelta := TEngineFixedRoutines.FixedMul(LScale, TALLY_FINAL_X_DELTA);
+    LYDelta := TEngineFixedRoutines.FixedMul(LScale, TALLY_FINAL_Y_DELTA);
+    LXStart := TALLY_START_XPOS - TEngineFixedRoutines.FixedMul(LScale, TALLY_START_XPOS - TALLY_STOP_XPOS);
+    LYPos := TALLY_START_YPOS - TEngineFixedRoutines.FixedMul(LScale, TALLY_START_YPOS - TALLY_STOP_YPOS);
   end
   else
   begin
-    xDelta := TALLY_FINAL_X_DELTA;
-    yDelta := TALLY_FINAL_Y_DELTA;
-    xStart := TALLY_STOP_XPOS;
-    yPos := TALLY_STOP_YPOS;
+    LXDelta := TALLY_FINAL_X_DELTA;
+    LYDelta := TALLY_FINAL_Y_DELTA;
+    LXStart := TALLY_STOP_XPOS;
+    LYPos := TALLY_STOP_YPOS;
   end;
   if (TIntermissionData.intertime >= TALLY_EFFECT_TICKS) and not TIntermissionData.showTotals then
   begin
     TIntermissionData.showTotals := true;
     TSoundRoutines.S_StartSound(nil, Ord(SFX_PLATFORM_STOP));
   end;
-  y := TEngineFixedRoutines.FixedInt(yPos);
-  for i := 0 to MAXPLAYERS - 1 do
+  LY := TEngineFixedRoutines.FixedInt(LYPos);
+  for LI := 0 to MAXPLAYERS - 1 do
   begin
-    xPos := xStart;
-    for j := 0 to MAXPLAYERS - 1 do
+    LXPos := LXStart;
+    for LJ := 0 to MAXPLAYERS - 1 do
     begin
-      x := TEngineFixedRoutines.FixedInt(xPos);
-      bold := (i = TGameSession.ConsolePlayer) or (j = TGameSession.ConsolePlayer);
-      if TGameSession.PlayerInGame[i] and TGameSession.PlayerInGame[j] then
+      LX := TEngineFixedRoutines.FixedInt(LXPos);
+      LBold := (LI = TGameSession.ConsolePlayer) or (LJ = TGameSession.ConsolePlayer);
+      if TGameSession.PlayerInGame[LI] and TGameSession.PlayerInGame[LJ] then
       begin
-        if bold then
+        if LBold then
         begin
-          IN_DrNumberBold(TGameSession.Players[i].frags[j], x, y, 100);
+          IN_DrNumberBold(TGameSession.Players[LI].frags[LJ], LX, LY, 100);
         end
         else
         begin
-          IN_DrNumber(TGameSession.Players[i].frags[j], x, y, 100);
+          IN_DrNumber(TGameSession.Players[LI].frags[LJ], LX, LY, 100);
         end;
       end
       else
       begin
-        temp := TMenuRoutines.M_StringWidth('--') div 2;
-        if bold then
+        LTemp := TMenuRoutines.M_StringWidth('--') div 2;
+        if LBold then
         begin
-          TMenuRoutines.M_WriteTextYellow(x - temp, y, '--');
+          TMenuRoutines.M_WriteTextYellow(LX - LTemp, LY, '--');
         end
         else
         begin
-          TMenuRoutines.M_WriteText(x - temp, y, '--');
+          TMenuRoutines.M_WriteText(LX - LTemp, LY, '--');
         end;
       end;
-      xPos := xPos + xDelta
+      LXPos := LXPos + LXDelta
     end;
     if TIntermissionData.showTotals and
-       TGameSession.PlayerInGame[i] and
-       not ( (TIntermissionData.slaughterboy and (1 shl i) <> 0) and (TIntermissionData.intertime and 16 <> 0)) then
+       TGameSession.PlayerInGame[LI] and
+       not ( (TIntermissionData.slaughterboy and (1 shl LI) <> 0) and (TIntermissionData.intertime and 16 <> 0)) then
     begin
-      IN_DrNumber(TIntermissionData.totalFrags[i], TALLY_TOTALS_X, y, 1000);
+      IN_DrNumber(TIntermissionData.totalFrags[LI], TALLY_TOTALS_X, LY, 1000);
     end;
-    yPos := yPos + yDelta;
-    y := TEngineFixedRoutines.FixedInt(yPos);
+    LYPos := LYPos + LYDelta;
+    LY := TEngineFixedRoutines.FixedInt(LYPos);
   end;
 end;
 
@@ -629,8 +629,8 @@ end;
 //==============================================================================
 class procedure TIntermissionLocalRoutines.IN_DrawTravel;
 var
-  r: integer;
-  pal: PByteArray;
+  LR: integer;
+  LPal: PByteArray;
 begin
   if TIntermissionData.travelpic = -2 then
   begin
@@ -644,16 +644,16 @@ begin
   end
   else if TIntermissionData.travelpic = -1 then
   begin
-    r := TVideoRoutines.V_FindAproxColorIndex(@TVideoRoutines.curpal, $FF0000);
-    TDelphiRoutines.memset(@TVideoDataRoutines.screens[SCN_TMP][0], r, 320 * 200);
+    LR := TVideoRoutines.V_FindAproxColorIndex(@TVideoRoutines.curpal, $FF0000);
+    TDelphiRoutines.memset(@TVideoDataRoutines.screens[SCN_TMP][0], LR, 320 * 200);
   end
   else
   begin
     TDelphiRoutines.memcpy(@TVideoDataRoutines.screens[SCN_TMP][0], TWadRoutines.W_CacheLumpNum(TIntermissionData.travelpic, PU_CACHE), 320 * 200);
-    pal := TWadRoutines.W_CacheLumpNum(TIntermissionData.travelpal, PU_STATIC);
-    TVideoRoutines.V_SetDisplayPalette(pal);
-    TVideoRoutines.V_SetPalette(pal);
-    TZoneRoutines.Z_ChangeTag(pal, PU_CACHE);
+    LPal := TWadRoutines.W_CacheLumpNum(TIntermissionData.travelpal, PU_STATIC);
+    TVideoRoutines.V_SetDisplayPalette(LPal);
+    TVideoRoutines.V_SetPalette(LPal);
+    TZoneRoutines.Z_ChangeTag(LPal, PU_CACHE);
   end;
 end;
 

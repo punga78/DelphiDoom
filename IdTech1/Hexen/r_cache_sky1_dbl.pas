@@ -25,9 +25,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit r_cache_sky1_dbl;
+
+{$I Doom32.inc}
 
 interface
 
@@ -37,7 +37,7 @@ interface
 // Sky Cache, dc_mod = 0
 //
 //==============================================================================
-procedure R_ReadDC32InternalSkyCache1dbl(const rtex, rcol: integer);
+procedure R_ReadDC32InternalSkyCache1dbl(const ARtex, ARcol: integer);
 
 implementation
 
@@ -64,67 +64,67 @@ uses
 // R_ReadDC32InternalSkyCache1dbl
 //
 //==============================================================================
-procedure R_ReadDC32InternalSkyCache1dbl(const rtex, rcol: integer);
+procedure R_ReadDC32InternalSkyCache1dbl(const ARtex, ARcol: integer);
 var
-  plw: PLongWord;
+  LPlw: PLongWord;
 {$IFDEF FPC}
-  pdc32: Pdc32_t;
+  LPdc32: Pdc32_t;
 {$ENDIF}
-  src1: PByte;
-  cachemiss: boolean;
-  UID: Cardinal;
-  hash: integer;
-  index: integer;
-  frac, fracstep: fixed_t;
+  LSrc1: PByte;
+  LCachemiss: boolean;
+  LUID: Cardinal;
+  LHash: integer;
+  LIndex: integer;
+  LFrac, LFracstep: fixed_t;
 {$IFDEF NO_INLINE_LOOPS}
-  i: integer;
+  LI: integer;
 {$ENDIF}
 begin
   // Cache read of the caclulated dc_source32, 98-99% propability not to recalc...
-  hash := TRendererCacheWalls.R_GetHash(rtex, rcol, 0);
-  UID := TRendererCacheWalls.R_GetUID(rtex, rcol, 0);
-  index := 0;
-  cachemiss := true;
-  if TRendererCacheWalls.dc32cache[hash] <> nil then
+  LHash := TRendererCacheWalls.R_GetHash(ARtex, ARcol, 0);
+  LUID := TRendererCacheWalls.R_GetUID(ARtex, ARcol, 0);
+  LIndex := 0;
+  LCachemiss := true;
+  if Assigned(TRendererCacheWalls.dc32cache[LHash]) then
   begin
-    while TRendererCacheWalls.dc32cache[hash][index] <> nil do
+    while Assigned(TRendererCacheWalls.dc32cache[LHash][LIndex]) do
     begin
-      if TRendererCacheWalls.dc32cache[hash][index].UID = $FFFFFFFF then
+      if TRendererCacheWalls.dc32cache[LHash][LIndex].UID = $FFFFFFFF then
         break;
-      cachemiss := TRendererCacheWalls.dc32cache[hash][index].UID <> UID;
-      if not cachemiss then
+      LCachemiss := TRendererCacheWalls.dc32cache[LHash][LIndex].UID <> LUID;
+      if not LCachemiss then
         break;
-      if index = MAXEQUALHASH - 1 then
+      if LIndex = MAXEQUALHASH - 1 then
         break;
-      inc(index);
+      inc(LIndex);
     end;
   end
   else
-    TRendererCacheWalls.dc32cache[hash] := TDelphiRoutines.mallocz(SizeOf(dc32cacheinfo_t));
+    TRendererCacheWalls.dc32cache[LHash] := TDelphiRoutines.mallocz(SizeOf(dc32cacheinfo_t));
 
-  if cachemiss then
+  if LCachemiss then
   begin
-    TRendererData.textures[rtex].factorbits := 0;
-    if TRendererCacheWalls.dc32cache[hash][index] = nil then
-      TRendererCacheWalls.dc32cache[hash][index] := TDelphiRoutines.mallocz(SizeOf(dc32cacheitem_t));
+    TRendererData.textures[ARtex].factorbits := 0;
+    if not Assigned(TRendererCacheWalls.dc32cache[LHash][LIndex]) then
+      TRendererCacheWalls.dc32cache[LHash][LIndex] := TDelphiRoutines.mallocz(SizeOf(dc32cacheitem_t));
 
     inc(TRendererCacheMain.c_cmiss); // Cache miss
 {$IFDEF FPC}
-    pdc32 := TRendererCacheWalls.R_Get_dc32(TRendererCacheWalls.dc32cache[hash][index], 256);
-    plw := @pdc32[0];
+    LPdc32 := TRendererCacheWalls.R_Get_dc32(TRendererCacheWalls.dc32cache[LHash][LIndex], 256);
+    LPlw := @LPdc32[0];
 {$ELSE}
-    plw := @TRendererCacheWalls.R_Get_dc32(TRendererCacheWalls.dc32cache[hash][index], 256)[0];
+    LPlw := @TRendererCacheWalls.R_Get_dc32(TRendererCacheWalls.dc32cache[LHash][LIndex], 256)[0];
 {$ENDIF}
-    TRendererData.textures[rtex].factorbits := 0;
+    TRendererData.textures[ARtex].factorbits := 0;
 
-    TRendererColumnDrawers.dc_source := TRendererData.R_GetColumn(rtex, rcol);
-    src1 := @TRendererColumnDrawers.dc_source[0];
-    frac := 0;
-    fracstep := FRACUNIT * 200 div 256;
+    TRendererColumnDrawers.dc_source := TRendererData.R_GetColumn(ARtex, ARcol);
+    LSrc1 := @TRendererColumnDrawers.dc_source[0];
+    LFrac := 0;
+    LFracstep := FRACUNIT * 200 div 256;
     {$UNDEF LASTLOOP}
     {$UNDEF PRELASTLOOP}
 {$IFDEF NO_INLINE_LOOPS}
-    for i := 0 to 254 do
+    for LI := 0 to 254 do
     begin
       {$I R_ReadDC32SkyCache_Loop1.inc}
     end;
@@ -387,12 +387,12 @@ begin
     {$DEFINE LASTLOOP}
     {$I R_ReadDC32SkyCache_Loop1.inc}
 {$ENDIF}
-    plw^ := TRendererCacheWalls.dc32cache[hash][index].dc32[254];
-    TRendererCacheWalls.dc32cache[hash][index].UID := UID;
+    LPlw^ := TRendererCacheWalls.dc32cache[LHash][LIndex].dc32[254];
+    TRendererCacheWalls.dc32cache[LHash][LIndex].UID := LUID;
   end;
   TRendererColumnDrawers.dc_texturefactorbits := 0;
   TRendererCacheWalls.dc_columnsize := 256;
-  TRendererColumnDrawers.dc_source32 := PLongWordArray(TRendererCacheWalls.dc32cache[hash][index].dc32);
+  TRendererColumnDrawers.dc_source32 := PLongWordArray(TRendererCacheWalls.dc32cache[LHash][LIndex].dc32);
 end;
 
 end.

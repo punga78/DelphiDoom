@@ -99,6 +99,8 @@ uses
   Winapi.Windows, Winapi.TlHelp32, System.SysUtils, DUnitX.TestFramework;
 
 const
+  SJobFailedOnPurpose = 'job failed on purpose';
+  SNoThreadSnapshot = 'The thread snapshot could not be taken';
   THREAD_MARGIN = 2;
 
 procedure InitBlockingJob(var AJob: TBlockingJob);
@@ -128,7 +130,7 @@ end;
 
 function RaiseJob(AParameter: Pointer): Integer; stdcall;
 begin
-  raise EInvalidOpException.Create('job failed on purpose');
+  raise EInvalidOpException.Create(SJobFailedOnPurpose);
 end;
 
 function BlockJob(AParameter: Pointer): Integer; stdcall;
@@ -216,7 +218,7 @@ begin
   LProcessId := GetCurrentProcessId;
   LSnapshot := CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD, 0);
   if LSnapshot = INVALID_HANDLE_VALUE then
-    raise Exception.Create('The thread snapshot could not be taken');
+    raise Exception.Create(SNoThreadSnapshot);
   try
     LEntry.dwSize := SizeOf(LEntry);
     if Thread32First(LSnapshot, LEntry) then

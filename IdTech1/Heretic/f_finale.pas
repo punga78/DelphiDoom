@@ -28,9 +28,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit f_finale;
+
+{$I Doom32.inc}
 
 interface
 
@@ -61,7 +61,7 @@ type
     //
     //==============================================================================
     /// <summary>Handles key presses during the finale: skips to the next stage or ends the finale.</summary>
-    class function F_Responder(ev: Pevent_t): boolean; static;
+    class function F_Responder(AEv: Pevent_t): boolean; static;
 
     //==============================================================================
     //
@@ -164,7 +164,7 @@ begin
   TGameSession.viewactive := false;
   TAutomapRoutines.amstate := am_inactive;
 
-  if (TGameSession.GameMapInfo <> nil) and (TGameSession.GameMapInfo.intermusicnum > 0) then
+  if (Assigned(TGameSession.GameMapInfo)) and (TGameSession.GameMapInfo.intermusicnum > 0) then
     TSoundRoutines.S_ChangeMusic(TGameSession.GameMapInfo.intermusicnum, true)
   else
     TSoundRoutines.S_ChangeMusic(Ord(mus_cptd), true);
@@ -204,7 +204,7 @@ begin
 
   TFinaleData.using_FMI := false;
 
-  if TGameSession.GameMapInfo <> nil then
+  if Assigned(TGameSession.GameMapInfo) then
   begin
     if (TGameSession.GameMapInfo.intertextsecret[0] <> #0) and TGameSession.SecretExit and (TGameSession.GameMapInfo.intertextsecret[0] <> '-') then // '-' means that any default intermission was cleared.
       TFinaleData.finaletext := TEngineMapInfoRecords.BigStringToString(TGameSession.GameMapInfo.intertextsecret)
@@ -231,9 +231,9 @@ end;
 // F_Responder
 //
 //==============================================================================
-class function TFinaleRoutines.F_Responder(ev: Pevent_t): boolean;
+class function TFinaleRoutines.F_Responder(AEv: Pevent_t): boolean;
 begin
-  if ev._type <> ev_keydown then
+  if AEv._type <> ev_keydown then
   begin
     result := false;
     exit;
@@ -338,65 +338,65 @@ end;
 //==============================================================================
 class procedure TFinaleLocalRoutines.F_TextWrite;
 var
-  bkok: boolean;
-  w: integer;
-  count: integer;
-  ch: string;
-  c: char;
-  c1: integer;
-  i: integer;
-  len: integer;
-  cx: integer;
-  cy: integer;
+  LBkok: boolean;
+  LW: integer;
+  LCount: integer;
+  LCh: string;
+  LC: char;
+  LC1: integer;
+  LI: integer;
+  LLen: integer;
+  LCx: integer;
+  LCy: integer;
 begin
   // erase the entire screen to a tiled background
-  bkok := TVideoRoutines.V_TileScreen8(TFinaleData.finaleflat, SCN_TMP);
+  LBkok := TVideoRoutines.V_TileScreen8(TFinaleData.finaleflat, SCN_TMP);
 
-  if not bkok then
+  if not LBkok then
     TDelphiRoutines.ZeroMemory(@TVideoDataRoutines.screens[SCN_TMP, 0], TVideoRoutines.V_ScreensSize(SCN_TMP));
 
   // draw some of the text onto the screen
-  cx := 20;
-  cy := 5;
-  ch := TFinaleData.finaletext;
-  len := Length(ch);
+  LCx := 20;
+  LCy := 5;
+  LCh := TFinaleData.finaletext;
+  LLen := Length(LCh);
 
-  count := (TFinaleData.finalecount - 10) div TEXTSPEED;
-  if count < 0 then
-    count := 0;
+  LCount := (TFinaleData.finalecount - 10) div TEXTSPEED;
+  if LCount < 0 then
+    LCount := 0;
 
-  i := 1;
-  while count > 0 do
+  LI := 1;
+  while LCount > 0 do
   begin
 
-    if i > len then
+    if LI > LLen then
       break;
 
-    c := ch[i];
-    inc(i);
-    if c = #13 then
+    LC := LCh[LI];
+    inc(LI);
+    if LC = #13 then
     begin
-      cy := cy + 9;
+      LCy := LCy + 9;
       continue;
     end;
-    if c = #10 then
+    if LC = #10 then
     begin
-      cx := 20;
-      continue;
-    end;
-
-    c1 := Ord(TDelphiRoutines.toupper(c)) - Ord(HU_FONTSTART);
-    if (c1 < 0) or (c1 > HU_FONTSIZE) then
-    begin
-      cx := cx + 5;
+      LCx := 20;
       continue;
     end;
 
-    w := THudRoutines.hu_font[c1].width;
-    if cx + w < 320 then
-      TVideoRoutines.V_DrawPatch(cx, cy, SCN_TMP, THudRoutines.hu_font[c1], false);
-    cx := cx + w;
-    dec(count);
+    LC1 := Ord(TDelphiRoutines.toupper(LC)) - Ord(HU_FONTSTART);
+    if (LC1 < 0) or (LC1 > HU_FONTSIZE) then
+    begin
+      LCx := LCx + 5;
+      continue;
+    end;
+
+    LW := THudRoutines.hu_font[LC1].width;
+    if LCx + LW < 320 then
+      TVideoRoutines.V_DrawPatch(LCx, LCy, SCN_TMP, THudRoutines.hu_font[LC1], false);
+    LCx := LCx + LW;
+    dec(LCount);
   end;
   TVideoRoutines.V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
 
@@ -410,34 +410,34 @@ end;
 //==============================================================================
 class procedure TFinaleLocalRoutines.F_DemonScroll;
 var
-  p1, p2: PByteArray;
+  LP1, LP2: PByteArray;
 begin
   if TFinaleData.finalecount < TFinaleData.nextscroll then
     exit;
 
   if TFinaleData.finalecount < 70 then
   begin
-    p1 := TWadRoutines.W_CacheLumpName('FINAL1', PU_STATIC);
-    TDelphiRoutines.memcpy(TVideoDataRoutines.screens[SCN_TMP], p1, 320 * 200);
-    TZoneRoutines.Z_ChangeTag(p1, PU_CACHE);
+    LP1 := TWadRoutines.W_CacheLumpName('FINAL1', PU_STATIC);
+    TDelphiRoutines.memcpy(TVideoDataRoutines.screens[SCN_TMP], LP1, 320 * 200);
+    TZoneRoutines.Z_ChangeTag(LP1, PU_CACHE);
     TFinaleData.nextscroll := TFinaleData.finalecount;
   end
   else if TFinaleData.yval < 64000 then
   begin
-    p1 := TWadRoutines.W_CacheLumpName('FINAL1', PU_STATIC);
-    p2 := TWadRoutines.W_CacheLumpName('FINAL2', PU_STATIC);
-    TDelphiRoutines.memcpy(TVideoDataRoutines.screens[SCN_TMP], @p2[320 * 200 - TFinaleData.yval], TFinaleData.yval);
-    TDelphiRoutines.memcpy(@TVideoDataRoutines.screens[SCN_TMP][TFinaleData.yval], p1, 320 * 200 - TFinaleData.yval);
-    TZoneRoutines.Z_ChangeTag(p1, PU_CACHE);
-    TZoneRoutines.Z_ChangeTag(p2, PU_CACHE);
+    LP1 := TWadRoutines.W_CacheLumpName('FINAL1', PU_STATIC);
+    LP2 := TWadRoutines.W_CacheLumpName('FINAL2', PU_STATIC);
+    TDelphiRoutines.memcpy(TVideoDataRoutines.screens[SCN_TMP], @LP2[320 * 200 - TFinaleData.yval], TFinaleData.yval);
+    TDelphiRoutines.memcpy(@TVideoDataRoutines.screens[SCN_TMP][TFinaleData.yval], LP1, 320 * 200 - TFinaleData.yval);
+    TZoneRoutines.Z_ChangeTag(LP1, PU_CACHE);
+    TZoneRoutines.Z_ChangeTag(LP2, PU_CACHE);
     TFinaleData.yval := TFinaleData.yval + 320;
     TFinaleData.nextscroll := TFinaleData.finalecount + 3;
   end
   else  //else, we'll just sit here and wait, for now
   begin
-    p2 := TWadRoutines.W_CacheLumpName('FINAL2', PU_STATIC);
-    TDelphiRoutines.memcpy(TVideoDataRoutines.screens[SCN_TMP], p2, 320 * 200);
-    TZoneRoutines.Z_ChangeTag(p2, PU_CACHE);
+    LP2 := TWadRoutines.W_CacheLumpName('FINAL2', PU_STATIC);
+    TDelphiRoutines.memcpy(TVideoDataRoutines.screens[SCN_TMP], LP2, 320 * 200);
+    TZoneRoutines.Z_ChangeTag(LP2, PU_CACHE);
   end;
 
   TVideoRoutines.V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
@@ -452,7 +452,7 @@ end;
 //==============================================================================
 class procedure TFinaleLocalRoutines.F_DrawUnderwaterPic;
 var
-  pal: PByteArray;
+  LPal: PByteArray;
 begin
   if TFinaleData.underwaterpic = -2 then
   begin
@@ -472,10 +472,10 @@ begin
   else
   begin
     TDelphiRoutines.memcpy(@TVideoDataRoutines.screens[SCN_TMP][0], TWadRoutines.W_CacheLumpNum(TFinaleData.underwaterpic, PU_CACHE), 320 * 200);
-    pal := TWadRoutines.W_CacheLumpNum(TFinaleData.underwaterpal, PU_STATIC);
-    TVideoRoutines.V_SetDisplayPalette(pal);
-    TVideoRoutines.V_SetPalette(pal);
-    TZoneRoutines.Z_ChangeTag(pal, PU_CACHE);
+    LPal := TWadRoutines.W_CacheLumpNum(TFinaleData.underwaterpal, PU_STATIC);
+    TVideoRoutines.V_SetDisplayPalette(LPal);
+    TVideoRoutines.V_SetPalette(LPal);
+    TZoneRoutines.Z_ChangeTag(LPal, PU_CACHE);
     TVideoRoutines.V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
     TVideoRoutines.V_FullScreenStretch;
   end;
@@ -488,7 +488,7 @@ end;
 //==============================================================================
 class procedure TFinaleLocalRoutines.F_DrawUnderwater;
 var
-  pal: PByteArray;
+  LPal: PByteArray;
 begin
   case TFinaleData.finalestage of
     1:
@@ -500,10 +500,10 @@ begin
       end;
     2:
       begin
-        pal := TVideoDataRoutines.V_ReadPalette(PU_STATIC);
-        TVideoRoutines.V_SetPalette(pal);
-        TVideoRoutines.V_SetDisplayPalette(pal);
-        TZoneRoutines.Z_ChangeTag(pal, PU_CACHE);
+        LPal := TVideoDataRoutines.V_ReadPalette(PU_STATIC);
+        TVideoRoutines.V_SetPalette(LPal);
+        TVideoRoutines.V_SetDisplayPalette(LPal);
+        TZoneRoutines.Z_ChangeTag(LPal, PU_CACHE);
         TVideoRoutines.V_PageDrawer(TVideoDataRoutines.pg_CREDIT);
       end;
   end;
