@@ -104,6 +104,7 @@ uses
   DelphiDoom.Tests.Wad.PakGameDirectories in 'Source\DelphiDoom.Tests.Wad.PakGameDirectories.pas',
   DelphiDoom.Tests.Wad.PakIndex in 'Source\DelphiDoom.Tests.Wad.PakIndex.pas',
   DelphiDoom.Tests.Wad.PakPathResolver in 'Source\DelphiDoom.Tests.Wad.PakPathResolver.pas',
+  DelphiDoom.Tests.Wad.PathDivergence in 'Source\DelphiDoom.Tests.Wad.PathDivergence.pas',
   DelphiDoom.Tests.Wad.Pk3 in 'Source\DelphiDoom.Tests.Wad.Pk3.pas',
   DelphiDoom.Tests.Wad.MemoryDisk in 'Source\DelphiDoom.Tests.Wad.MemoryDisk.pas',
   DelphiDoom.Tests.Wad.GameFileSystem in 'Source\DelphiDoom.Tests.Wad.GameFileSystem.pas',
