@@ -34,7 +34,8 @@ interface
 uses
   Windows,
   Classes,
-  DelphiDoom.ScriptHost.Compiled;
+  DelphiDoom.ScriptHost.Compiled,
+  DelphiDoom.Ddc.LibraryApi.Intf;
 
 const
   /// <summary>The version of the compiled scripts that the DLLs of the compilers write</summary>
@@ -49,9 +50,13 @@ type
   strict private
     class var FInstance: THandle;
     class var FLocalLoad: Boolean;
+    class var FApi: IDdcLibraryApi;
+    class function Api: IDdcLibraryApi; static;
     class function localLoadLibrary(ALibraryFileName: PChar): HMODULE; stdcall; static;
     class function localFreeLibrary(var AModule: HMODULE): BOOL; stdcall; static;
   public
+    /// <summary>Injects who loads the DLLs; nil gives back the functions of Windows.</summary>
+    class procedure Configure(const AApi: IDdcLibraryApi); static;
     /// <summary>Loads the compiler DLL of a game and keeps its handle.</summary>
     class procedure dll_loadlibrary(const AGame: string); static;
     /// <summary>Frees the compiler DLL held by the unit.</summary>
@@ -69,7 +74,8 @@ type
 implementation
 
 uses
-  SysUtils;
+  SysUtils,
+  DelphiDoom.Ddc.LibraryApi.Windows;
 
 type
   dllcompilefunc_t =
@@ -104,6 +110,23 @@ type
 
 //==============================================================================
 //
+// Configure / Api
+//
+//==============================================================================
+class procedure TDdcLibraryRoutines.Configure(const AApi: IDdcLibraryApi);
+begin
+  FApi := AApi;
+end;
+
+class function TDdcLibraryRoutines.Api: IDdcLibraryApi;
+begin
+  if not Assigned(FApi) then
+    FApi := TDdcWindowsLibraryApi.Create;
+  Result := FApi;
+end;
+
+//==============================================================================
+//
 // dll_loadlibrary
 //
 //==============================================================================
@@ -112,7 +135,7 @@ var
   LLibraryName: string;
 begin
   LLibraryName := 'ddc_' + AGame + '.dll';
-  FInstance := LoadLibrary(PChar(LLibraryName));
+  FInstance := Api.LoadLibrary(LLibraryName);
 end;
 
 //==============================================================================
@@ -124,7 +147,7 @@ class procedure TDdcLibraryRoutines.dll_freelibrary;
 begin
   if FInstance <> 0 then
   begin
-    FreeLibrary(FInstance);
+    Api.FreeLibrary(FInstance);
     FInstance := 0;
   end;
 end;
@@ -138,7 +161,7 @@ class function TDdcLibraryRoutines.localLoadLibrary(ALibraryFileName: PChar): HM
 begin
   if FInstance = 0 then
   begin
-    FInstance := LoadLibrary(ALibraryFileName);
+    FInstance := Api.LoadLibrary(ALibraryFileName);
     FLocalLoad := True;
   end
   else
@@ -155,7 +178,7 @@ class function TDdcLibraryRoutines.localFreeLibrary(var AModule: HMODULE): BOOL;
 begin
   if FLocalLoad then
   begin
-    Result := FreeLibrary(AModule);
+    Result := Api.FreeLibrary(AModule);
     FLocalLoad := False;
     AModule := 0;
   end
@@ -188,7 +211,7 @@ begin
   end;
 
   LFunctionName := 'dd_compile_' + AGame;
-  LCompile := GetProcAddress(FInstance, PChar(LFunctionName));
+  LCompile := Api.GetProcAddress(FInstance, LFunctionName);
   if not Assigned(LCompile) then
   begin
     TDdcLibraryRoutines.localFreeLibrary(FInstance);
@@ -270,7 +293,7 @@ begin
   end;
 
   LFunctionName := 'dd_getavailableunits_' + AGame;
-  LGetUnits := GetProcAddress(LInstance, PChar(LFunctionName));
+  LGetUnits := Api.GetProcAddress(LInstance, LFunctionName);
   if not Assigned(LGetUnits) then
   begin
     TDdcLibraryRoutines.localFreeLibrary(LInstance);
@@ -279,7 +302,7 @@ begin
   end;
 
   LFunctionName := 'dd_getunitfunctions_' + AGame;
-  LGetUnitFunctions := GetProcAddress(LInstance, PChar(LFunctionName));
+  LGetUnitFunctions := Api.GetProcAddress(LInstance, LFunctionName);
   if not Assigned(LGetUnitFunctions) then
   begin
     TDdcLibraryRoutines.localFreeLibrary(LInstance);
@@ -350,7 +373,7 @@ begin
   end;
 
   LFunctionName := AFunctionPrefix + AGame;
-  LFunction := GetProcAddress(LInstance, PChar(LFunctionName));
+  LFunction := Api.GetProcAddress(LInstance, LFunctionName);
   if not Assigned(LFunction) then
   begin
     TDdcLibraryRoutines.localFreeLibrary(LInstance);
@@ -404,7 +427,7 @@ begin
   end;
 
   LFunctionName := 'dd_getdisassembly_' + AGame;
-  LFunction := GetProcAddress(LInstance, PChar(LFunctionName));
+  LFunction := Api.GetProcAddress(LInstance, LFunctionName);
   if not Assigned(LFunction) then
   begin
     TDdcLibraryRoutines.localFreeLibrary(LInstance);
