@@ -53,7 +53,8 @@ type
   ///   the physics are the ones of body 0. It owns the bodies (with their clip models), the constraints, the trees and
   ///   the pool of the contact constraints. idPush moves it as an <c>ID3PushBody</c>.
   /// </summary>
-  TD3PhysicsAF = class(TInterfacedObject, ID3Physics, ID3ImpactPhysics, ID3AFConstraintHost, ID3PushBody)
+  TD3PhysicsAF = class(TInterfacedObject, ID3Physics, ID3ImpactPhysics, ID3AFConstraintHost, ID3PushBody,
+    ID3BodyVelocity)
   strict private
     type
       // AFCollision_t
@@ -269,6 +270,12 @@ type
     procedure SetLinearVelocity(const AVelocity: TIdVec3; const AId: Integer = 0);
     /// <summary>idPhysics_AF::SetAngularVelocity: the velocity of one body (the base by default); wakes the figure</summary>
     procedure SetAngularVelocity(const AVelocity: TIdVec3; const AId: Integer = 0);
+    /// <summary>ID3BodyVelocity: SetLinearVelocity</summary>
+    procedure SetBodyLinearVelocity(const AVelocity: TIdVec3; const AId: Integer);
+    /// <summary>idPhysics_AF::GetAngularVelocity: of the body (the base for an id out of range)</summary>
+    function GetBodyAngularVelocity(const AId: Integer): TIdVec3;
+    /// <summary>ID3BodyVelocity: SetAngularVelocity</summary>
+    procedure SetBodyAngularVelocity(const AVelocity: TIdVec3; const AId: Integer);
     /// <summary>idPhysics_AF::AddForce: a force on a body for the next step; wakes the figure</summary>
     procedure AddForce(const AId: Integer; const APoint, AForce: TIdVec3);
     /// <summary>idPhysics_AF::IsPushable</summary>
@@ -2155,6 +2162,29 @@ begin
     Exit;
   FBodies[AId].AngularVelocity := AVelocity;
   Activate;
+end;
+
+procedure TD3PhysicsAF.SetBodyLinearVelocity(const AVelocity: TIdVec3; const AId: Integer);
+begin
+  SetLinearVelocity(AVelocity, AId);
+end;
+
+function TD3PhysicsAF.GetBodyAngularVelocity(const AId: Integer): TIdVec3;
+var
+  LId: Integer;
+begin
+  Result.Zero;
+  if FBodies.Count = 0 then
+    Exit;
+  LId := AId;
+  if (LId < 0) or (LId >= FBodies.Count) then
+    LId := 0;
+  Result := FBodies[LId].AngularVelocity;
+end;
+
+procedure TD3PhysicsAF.SetBodyAngularVelocity(const AVelocity: TIdVec3; const AId: Integer);
+begin
+  SetAngularVelocity(AVelocity, AId);
 end;
 
 procedure TD3PhysicsAF.AddForce(const AId: Integer; const APoint, AForce: TIdVec3);

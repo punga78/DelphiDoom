@@ -108,7 +108,7 @@ uses
   DelphiDoom.Tests.D3Game.FakeScriptClock, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Entity,
   DelphiDoom.D3Render.Factory, DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.Target.SetInfluence,
   DelphiDoom.D3Game.FuncRadioChatter, DelphiDoom.D3Game.Player.TeleportEvents, DelphiDoom.D3Game.PlayerStart,
-  DelphiDoom.D3Game.Misc.Classes;
+  DelphiDoom.D3Game.Misc.Classes, DelphiDoom.D3Game.ForceField;
 
 const
   SDefaultScriptName = 'script/doom_main.script';
@@ -181,6 +181,7 @@ const
     'entityDef ai_attackcone { "spawnclass" "idCombatNode" }'#10 +
     'entityDef ai_lostcombat { "spawnclass" "idSpawnableEntity" }'#10 +
     'entityDef powerup_adrenaline { "spawnclass" "idItemPowerup" "type" "3" "time" "8" }'#10 +
+    'entityDef func_forcefield { "spawnclass" "idForceField" }'#10 +
     'entityDef ammo_types { "ammo_bullets" "1" }'#10;
   SPlayerStart = '// entity 2'#10 +
     '{'#10 +
@@ -331,6 +332,7 @@ begin
     end, TD3PlayerStart.SpawnClass), FEvents, LTeleportStage);
   // the classes that warned on mc_underground (#255), last; no smoke of the game in the rig
   TD3MiscClasses.Declare(FClasses, FEvents, FScripts.Machine.Events, FGame, nil);
+  TD3ForceField.Declare(FClasses, FEvents, FScripts.Machine.Events, FGame);
   FClasses.Init;
   FBridge.BindClasses(FClasses);
   FScripts.Files.SetFile(SDefaultScriptName, SDefaultScript);

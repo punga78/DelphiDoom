@@ -417,8 +417,6 @@ const
   SDied = 'died';
   // SEC2MS
   MILLISECONDS_PER_SECOND = 1000;
-  // SND_CHANNEL_DEMONIC of Game_local.h
-  D3_SND_CHANNEL_DEMONIC = 10;
   SPowerUpOutOfRange = 'Player given power up %d'#10' which is out of range';
   // the defs of idInventory::GivePowerUp, by powerup
   SPowerUpDefs: array[0..D3_MAX_POWERUPS - 1] of AnsiString = ('powerup_berserk', 'powerup_invisibility',

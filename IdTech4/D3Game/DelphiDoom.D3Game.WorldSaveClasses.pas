@@ -48,7 +48,8 @@ uses
   DelphiDoom.D3Game.AFEntity.Base, DelphiDoom.D3Game.AFEntity.Gibbable, DelphiDoom.D3Game.Animated,
   DelphiDoom.D3Game.Item.Moveable, DelphiDoom.D3Game.Moveable, DelphiDoom.D3Game.Actor, DelphiDoom.D3Game.AI,
   DelphiDoom.D3Game.Elevator, DelphiDoom.D3Game.FuncPortal, DelphiDoom.D3Game.FuncAasObstacle,
-  DelphiDoom.D3Game.Shaking, DelphiDoom.D3Game.FuncSmoke, DelphiDoom.D3Game.CombatNode, DelphiDoom.D3Game.Item.Powerup;
+  DelphiDoom.D3Game.Shaking, DelphiDoom.D3Game.FuncSmoke, DelphiDoom.D3Game.CombatNode, DelphiDoom.D3Game.Item.Powerup,
+  DelphiDoom.D3Game.AFEntity.WithAttachedHead, DelphiDoom.D3Game.ForceField;
 
 class procedure TD3WorldSaveClasses.RegisterClasses(const ATable: TD3SaveClassTable);
 
@@ -150,6 +151,9 @@ begin
   RegisterIfDeclared('idTarget_EnableLevelWeapons', nil, nil);
   RegisterIfDeclared('idCombatNode', TD3CombatNode.SaveClass, TD3CombatNode.RestoreClass);
   RegisterIfDeclared('idItemPowerup', TD3ItemPowerup.SaveClass, TD3ItemPowerup.RestoreClass);
+  RegisterIfDeclared('idAFEntity_WithAttachedHead', TD3AFEntityWithAttachedHead.SaveClass,
+    TD3AFEntityWithAttachedHead.RestoreClass);
+  RegisterIfDeclared('idForceField', TD3ForceField.SaveClass, TD3ForceField.RestoreClass);
 end;
 
 end.

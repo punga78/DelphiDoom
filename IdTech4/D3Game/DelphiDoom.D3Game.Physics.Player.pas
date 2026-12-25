@@ -40,7 +40,8 @@ type
   ///   moves of the usercmd and the view angles of <c>SetPlayerInput</c>) gives a degree of control over the motion;
   ///   the body (<c>ID3PlayerBody</c>) answers the traces, the contents and the contacts.
   /// </summary>
-  TD3PhysicsPlayer = class(TInterfacedObject, ID3Physics, ID3ImpactPhysics, ID3GroundContacts, ID3LinearVelocity)
+  TD3PhysicsPlayer = class(TInterfacedObject, ID3Physics, ID3ImpactPhysics, ID3GroundContacts, ID3LinearVelocity,
+    ID3BodyVelocity)
   strict private
     FHost: TD3PhysicsHost;
     FBody: ID3PlayerBody;
@@ -189,6 +190,12 @@ type
     function GetContact(const AIndex: Integer): TContactInfo;
     /// <summary>idPhysics_Player::SetLinearVelocity</summary>
     procedure SetLinearVelocity(const AVelocity: TIdVec3);
+    /// <summary>ID3BodyVelocity: SetLinearVelocity (one body)</summary>
+    procedure SetBodyLinearVelocity(const AVelocity: TIdVec3; const AId: Integer);
+    /// <summary>idPhysics_Base::GetAngularVelocity: zero</summary>
+    function GetBodyAngularVelocity(const AId: Integer): TIdVec3;
+    /// <summary>idPhysics_Base::SetAngularVelocity: nothing</summary>
+    procedure SetBodyAngularVelocity(const AVelocity: TIdVec3; const AId: Integer);
     /// <summary>idPhysics_Player::GetLinearVelocity</summary>
     function GetLinearVelocity: TIdVec3;
     /// <summary>idPhysics_Player::GetPushedLinearVelocity</summary>
@@ -1814,6 +1821,21 @@ end;
 procedure TD3PhysicsPlayer.SetLinearVelocity(const AVelocity: TIdVec3);
 begin
   FCurrent.Velocity := AVelocity;
+end;
+
+procedure TD3PhysicsPlayer.SetBodyLinearVelocity(const AVelocity: TIdVec3; const AId: Integer);
+begin
+  SetLinearVelocity(AVelocity);
+end;
+
+function TD3PhysicsPlayer.GetBodyAngularVelocity(const AId: Integer): TIdVec3;
+begin
+  Result.Zero;
+end;
+
+procedure TD3PhysicsPlayer.SetBodyAngularVelocity(const AVelocity: TIdVec3; const AId: Integer);
+begin
+  // idPhysics_Base: an actor does not rotate
 end;
 
 function TD3PhysicsPlayer.GetLinearVelocity: TIdVec3;

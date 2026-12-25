@@ -40,7 +40,7 @@ type
   ///   rests, and stops thinking, when there is nothing to move.
   /// </summary>
   TD3PhysicsMonster = class(TInterfacedObject, ID3Physics, ID3ImpactPhysics, ID3GroundContacts, ID3LinearVelocity,
-    ID3PushBody)
+    ID3PushBody, ID3BodyVelocity)
   strict private
     type
       /// <summary>monsterPState_t: what SaveState keeps</summary>
@@ -194,6 +194,12 @@ type
     procedure DisableImpact;
     /// <summary>idPhysics_Monster::SetLinearVelocity: the velocity, and the body wakes up</summary>
     procedure SetLinearVelocity(const AVelocity: TIdVec3);
+    /// <summary>ID3BodyVelocity: SetLinearVelocity (one body)</summary>
+    procedure SetBodyLinearVelocity(const AVelocity: TIdVec3; const AId: Integer);
+    /// <summary>idPhysics_Base::GetAngularVelocity: zero</summary>
+    function GetBodyAngularVelocity(const AId: Integer): TIdVec3;
+    /// <summary>idPhysics_Base::SetAngularVelocity: nothing</summary>
+    procedure SetBodyAngularVelocity(const AVelocity: TIdVec3; const AId: Integer);
     /// <summary>idPhysics_Monster::PutToRest: Rest (no velocity, no physics think)</summary>
     procedure PutToRest;
     { ID3PushBody }
@@ -952,6 +958,21 @@ procedure TD3PhysicsMonster.SetLinearVelocity(const AVelocity: TIdVec3);
 begin
   FVelocity := AVelocity;
   Activate;
+end;
+
+procedure TD3PhysicsMonster.SetBodyLinearVelocity(const AVelocity: TIdVec3; const AId: Integer);
+begin
+  SetLinearVelocity(AVelocity);
+end;
+
+function TD3PhysicsMonster.GetBodyAngularVelocity(const AId: Integer): TIdVec3;
+begin
+  Result.Zero;
+end;
+
+procedure TD3PhysicsMonster.SetBodyAngularVelocity(const AVelocity: TIdVec3; const AId: Integer);
+begin
+  // idPhysics_Base: an actor does not rotate
 end;
 
 procedure TD3PhysicsMonster.PutToRest;
