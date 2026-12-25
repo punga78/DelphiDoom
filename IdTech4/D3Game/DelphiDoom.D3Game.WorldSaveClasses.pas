@@ -49,7 +49,8 @@ uses
   DelphiDoom.D3Game.Item.Moveable, DelphiDoom.D3Game.Moveable, DelphiDoom.D3Game.Actor, DelphiDoom.D3Game.AI,
   DelphiDoom.D3Game.Elevator, DelphiDoom.D3Game.FuncPortal, DelphiDoom.D3Game.FuncAasObstacle,
   DelphiDoom.D3Game.Shaking, DelphiDoom.D3Game.FuncSmoke, DelphiDoom.D3Game.CombatNode, DelphiDoom.D3Game.Item.Powerup,
-  DelphiDoom.D3Game.AFEntity.WithAttachedHead, DelphiDoom.D3Game.ForceField;
+  DelphiDoom.D3Game.AFEntity.WithAttachedHead, DelphiDoom.D3Game.ForceField, DelphiDoom.D3Game.Barrel,
+  DelphiDoom.D3Game.ExplodingBarrel, DelphiDoom.D3Game.Debris;
 
 class procedure TD3WorldSaveClasses.RegisterClasses(const ATable: TD3SaveClassTable);
 
@@ -154,6 +155,10 @@ begin
   RegisterIfDeclared('idAFEntity_WithAttachedHead', TD3AFEntityWithAttachedHead.SaveClass,
     TD3AFEntityWithAttachedHead.RestoreClass);
   RegisterIfDeclared('idForceField', TD3ForceField.SaveClass, TD3ForceField.RestoreClass);
+  // the barrels of mc_underground and their debris (a debris is born after the map: the save refuses it while it lives)
+  RegisterIfDeclared('idBarrel', TD3Barrel.SaveClass, TD3Barrel.RestoreClass);
+  RegisterIfDeclared('idExplodingBarrel', TD3ExplodingBarrel.SaveClass, TD3ExplodingBarrel.RestoreClass);
+  RegisterIfDeclared('idDebris', TD3Debris.SaveClass, TD3Debris.RestoreClass);
 end;
 
 end.

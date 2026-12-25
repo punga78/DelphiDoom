@@ -32,7 +32,7 @@ uses
   DelphiDoom.D3Game.Push.Intf,
   DelphiDoom.IdLib.Math.Vec4, DelphiDoom.D3Game.ActorScripts.Intf, DelphiDoom.Aas.D3.Intf, DelphiDoom.D3Sound.Intf,
   DelphiDoom.D3Game.DamageEffect.Intf, DelphiDoom.D3Game.DamageStats.Intf, DelphiDoom.D3Game.RadiusDamage.Intf,
-  DelphiDoom.D3Game.SaveGame.Intf, DelphiDoom.Geometry.Bounds;
+  DelphiDoom.D3Game.SaveGame.Intf, DelphiDoom.Geometry.Bounds, DelphiDoom.D3Game.EntityGuiSet;
 
 type
   TD3Entity = class;
@@ -256,7 +256,10 @@ type
     FRefSound: TD3RefSound;
     FSoundEmitter: TD3SoundEmitter;
     FWorldSound: ID3SoundEmitter;
+    // renderEntity.gui: nil for an entity with no gui key or a game with no guis
+    FGuis: TD3EntityGuiSet;
     procedure ReadShaderParms;
+    procedure SpawnGuis;
     procedure EventCacheSoundShader(const ASoundName: AnsiString);
     procedure EventStartSoundShader(const ASoundName: AnsiString; const AChannel: Integer);
     procedure EventStartSound(const AKey: AnsiString; const AChannel: Integer);
@@ -741,6 +744,8 @@ type
       const ALocation: Integer); overload; virtual;
     /// <summary>The keys and values the entity was spawned with</summary>
     property SpawnArgs: TIdDict read FSpawnArgs;
+    /// <summary>renderEntity.gui: the guis of the keys gui, gui2, gui3; nil for none (or a game with no guis)</summary>
+    property Guis: TD3EntityGuiSet read FGuis;
     /// <summary>The node of the list of all the spawned entities (<c>gameLocal.spawnedEntities</c>)</summary>
     property SpawnNode: TIdLinkList<TD3Entity> read FSpawnNode;
     /// <summary>The node of the list of the entities that think (<c>gameLocal.activeEntities</c>)</summary>
@@ -753,7 +758,7 @@ uses
   DelphiDoom.IdLib.Text.Strings, DelphiDoom.MathCore.Float.Conversions, DelphiDoom.Geometry.TraceModel,
   DelphiDoom.Geometry.Vec3, DelphiDoom.D3Game.PhysicsStatic, DelphiDoom.D3Game.ClipConvert,
   DelphiDoom.D3Game.Dormancy.Intf, DelphiDoom.Decl.Material.Types, DelphiDoom.D3Game.Push,
-  DelphiDoom.D3Game.GamePush.Intf;
+  DelphiDoom.D3Game.GamePush.Intf, DelphiDoom.D3Game.HudGuis.Intf, DelphiDoom.D3Game.EntityGuis.Intf;
 
 const
   SSelfTarget = 'Entity ''%s'' is targeting itself';
@@ -819,6 +824,7 @@ begin
     FWorldSound.FreeEmitter(False);
   FWorldSound := nil;
   FSoundEmitter.Free;
+  FGuis.Free;
   FActiveNode.Free;
   FSpawnNode.Free;
   FSpawnArgs.Free;
@@ -881,6 +887,10 @@ begin
   ASave.WriteBool(LPhysics is TD3PhysicsStatic);
   if LPhysics is TD3PhysicsStatic then
     TD3PhysicsStatic(LPhysics).SaveTo(ASave);
+  // the guis of WriteRenderEntity: the states the scripts wrote
+  ASave.WriteBool(Assigned(LEntity.FGuis));
+  if Assigned(LEntity.FGuis) then
+    LEntity.FGuis.SaveTo(ASave);
 end;
 
 class procedure TD3Entity.RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame);
@@ -913,8 +923,12 @@ var
   LCount: Integer;
   LCurrentDefault: Boolean;
   LPhysics: TObject;
+  LGameTime: Integer;
 begin
   LEntity := TD3Entity(AInstance);
+  LGameTime := 0;
+  if Assigned(LEntity.FGame) then
+    LGameTime := LEntity.FGame.GetTime;
   ARestore.ReadDict(LEntity.FSpawnArgs);
   LEntity.FThinkFlags := ARestore.ReadInt;
   LEntity.FCinematic := ARestore.ReadBool;
@@ -959,11 +973,26 @@ begin
   end;
   if LCurrentDefault and (LEntity.FPhysics <> LEntity.FDefaultPhysics) then
     ARestore.Error(AnsiString(Format(SSavePhysics, [string(LEntity.FName)])));
+  if ARestore.ReadBool then
+    TD3EntityGuiSet.RestoreFrom(LEntity.FGuis, ARestore, LGameTime);
 end;
 
 function TD3Entity.UnsavedState: AnsiString;
 begin
   Result := '';
+end;
+
+procedure TD3Entity.SpawnGuis;
+var
+  LSource: ID3EntityGuiSource;
+  LGuis: ID3HudGuis;
+begin
+  FreeAndNil(FGuis);
+  if (not Assigned(FGame)) or not Supports(FGame, ID3EntityGuiSource, LSource) then
+    Exit;
+  LGuis := LSource.GetEntityGuis;
+  if Assigned(LGuis) then
+    FGuis := TD3EntityGuiSet.CreateFromSpawnArgs(LGuis, FSpawnArgs, FGame.GetTime);
 end;
 
 procedure TD3Entity.SpawnEntity;
@@ -1004,6 +1033,8 @@ begin
   // the original looks the shader up while it reads the keys
   if Length(FRefSound.Shader) > 0 then
     EventCacheSoundShader(FRefSound.Shader);
+  // the guis of ParseSpawnArgsToRenderEntity and the second UpdateGuiParms of idEntity::Spawn
+  SpawnGuis;
 
   FSolidForTeam := FSpawnArgs.GetBool('solidForTeam', '0');
   FNeverDormant := FSpawnArgs.GetBool('neverDormant', '0');

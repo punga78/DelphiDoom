@@ -180,8 +180,9 @@ uses
   DelphiDoom.D3Game.SysGameEvents, DelphiDoom.D3Game.DeclSoundShaders, DelphiDoom.D3Game.ScriptActors,
   DelphiDoom.D3Game.Target.SetInfluence, DelphiDoom.D3Game.FuncRadioChatter,
   DelphiDoom.D3Game.Target.FadeSoundClass, DelphiDoom.D3Game.Misc.Classes, DelphiDoom.D3Game.AFEntity.WithAttachedHead,
-  DelphiDoom.D3Game.ForceField,
-  DelphiDoom.D3Game.Entity.ThreadEvents, DelphiDoom.D3Game.Entity.KeyEvents, DelphiDoom.D3Game.Entity.PlaceEvents,
+  DelphiDoom.D3Game.ForceField, DelphiDoom.D3Game.Debris, DelphiDoom.D3Game.Barrel, DelphiDoom.D3Game.ExplodingBarrel,
+  DelphiDoom.D3Game.Entity.GuiEvents, DelphiDoom.D3Game.Entity.ThreadEvents, DelphiDoom.D3Game.Entity.KeyEvents,
+  DelphiDoom.D3Game.Entity.PlaceEvents,
   DelphiDoom.D3Game.Entity.DormancyEvents,
   DelphiDoom.D3Game.PVS, DelphiDoom.D3Game.Dormancy, DelphiDoom.D3Game.DormancyCVar.Intf,
   DelphiDoom.D3Game.FuncEmitter, DelphiDoom.D3Game.FuncSplat,
@@ -532,11 +533,16 @@ begin
   TD3MiscClasses.Declare(FClasses, FEvents, FMachine.Events, FGame, FSmokeEmitter);
   TD3AFEntityWithAttachedHead.Declare(FClasses, FEvents, FGame, FAnimation, FFigures, FGravity);
   TD3ForceField.Declare(FClasses, FEvents, FMachine.Events, FGame);
+  // the barrels of mc_underground and their debris (#255), last for the same reason
+  TD3Debris.Declare(FClasses, FMachine.Events, FGame, FGravity, FCollisionModels, FSmokeEmitter);
+  TD3Barrel.Declare(FClasses, FMachine.Events, FGame, FGravity, FCollisionModels);
+  TD3ExplodingBarrel.Declare(FClasses, FEvents, FMachine.Events, FGame, FGravity, FCollisionModels, FGame.RenderWorld);
   // the thread events of idEntity, which every class of the entities inherits
   TD3EntityThreadEvents.Declare(FClasses.GetClass(SEntityClass), FMachine);
   TD3EntityKeyEvents.Declare(FClasses.GetClass(SEntityClass), FMachine.Events, FGame);
   TD3EntityPlaceEvents.Declare(FClasses.GetClass(SEntityClass), FMachine.Events, FGame);
   TD3EntityDormancyEvents.Declare(FClasses.GetClass(SEntityClass), FMachine.Events);
+  TD3EntityGuiEvents.Declare(FClasses.GetClass(SEntityClass), FMachine.Events, FGame);
   FClasses.Init;
   FBridge.BindClasses(FClasses);
 end;
