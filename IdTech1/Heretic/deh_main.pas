@@ -45,14 +45,14 @@ uses
 // and the table export use
 
 type
-  deh_string_t = record
+  deh_string_t = record // stile-ok: S06 nome storico condiviso con il progetto originale
     pstr: PString;
     name: string[24];
   end;
   deh_string_tArray = array[0..$FFFF] of deh_string_t;
   Pdeh_string_tArray = ^deh_string_tArray;
 
-  deh_strings_t = record
+  deh_strings_t = record // stile-ok: S05, S06 nome storico condiviso con il progetto originale
     numstrings: integer;
     realnumstrings: integer;
     _array: Pdeh_string_tArray;
@@ -119,6 +119,12 @@ type
     /// </summary>
     class procedure DEH_Init; static;
 
+    /// <summary>
+    ///   Gives the actions of the game to the registry of the actions, once, in the order of their DEHACKED numbers
+    ///   (issue #272, slice 6): Info_Init, that finds the actions of the states by name, calls it before DEH_Init
+    /// </summary>
+    class procedure DEH_RegisterActions; static;
+
     //==============================================================================
     //
     // DEH_ShutDown
@@ -171,9 +177,15 @@ type
     class var
       deh_tokens_given: boolean;
       deh_initialized: boolean;
+      deh_actions_registered: boolean;
       // given by the composition root (DEH_ConfigureTokens)
       deh_tokens: TDehackedGameData;
   public
+    /// <summary>
+    ///   The second part of DEH_Init, after the actions: the names of the weapons and of the ammo, the strings
+    ///   of DEHACKED and the console commands
+    /// </summary>
+    class procedure DEH_InitNames; static;
     class procedure DEH_AddString(ADeh_strings: Pdeh_strings_t; APstr: PString; const AName: string); static;
     /// <summary>
     ///   Adds to deh_strings the entries of the table of THereticTexts of the group AGroup, in the order of the table
@@ -243,7 +255,6 @@ end;
 //==============================================================================
 class procedure TDehMainRoutines.DEH_Init;
 var
-  LI, LJ, LK: integer;
   LMessage: string;
 begin
   if TDehMainLocalRoutines.deh_initialized then
@@ -323,6 +334,23 @@ begin
 
   TDehMainRoutines.state_tokens := TDTextList.Create;
   TEngineDehackedTokenLists.Fill(TDehMainRoutines.state_tokens, TDehMainLocalRoutines.deh_tokens.FrameFields);
+
+  // the actions keep their numbers: the registry gets them here if Info_Init has not already given them
+  TDehMainRoutines.DEH_RegisterActions;
+
+  TDehMainLocalRoutines.DEH_InitNames;
+end;
+
+//==============================================================================
+//
+// DEH_RegisterActions
+//
+//==============================================================================
+class procedure TDehMainRoutines.DEH_RegisterActions;
+begin
+  if TDehMainLocalRoutines.deh_actions_registered then
+    exit;
+  TDehMainLocalRoutines.deh_actions_registered := true;
 
   TDehBaseRoutines.DEH_AddNullAction;
 
@@ -774,7 +802,17 @@ begin
   DEH_AddAction(@TCommonWeaponActions.A_Delayfire, 'A_Delayfire(tics: integer = TICRATE);');
   DEH_AddAction(@TCommonAppearanceActions.A_SetTranslation, 'A_SetTranslation(trans: string);');
   DEH_AddAction(@TCommonAppearanceActions.A_SetBloodColor, 'A_SetBloodColor(color: string);');
+end;
 
+//==============================================================================
+//
+// DEH_InitNames
+//
+//==============================================================================
+class procedure TDehMainLocalRoutines.DEH_InitNames;
+var
+  LI, LJ, LK: integer;
+begin
   TDehMainRoutines.weapontype_tokens := TDTextList.Create;
   for LI := 0 to Ord(NUMWEAPONS) do
     TDehMainRoutines.weapontype_tokens.Add(TDelphiRoutines.strupper(GetENumName(TypeInfo(weapontype_t), LI)));

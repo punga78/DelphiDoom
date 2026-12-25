@@ -43,13 +43,18 @@ class procedure TEngineGeneratedTables.Sources(out AThings: IExportThingSource; 
   out ASounds: IExportSoundSource);
 var
   LSprites: TArray<string>;
+  LActions: TArray<string>;
   LIndex: Integer;
 begin
   SetLength(LSprites, DG_NUMSPRITES);
   for LIndex := 0 to High(LSprites) do
     LSprites[LIndex] := string(DG_sprnames[LIndex]);
+  // the actions of the generated states are names (slice 6)
+  SetLength(LActions, DG_NUMSTATES);
+  for LIndex := 0 to DG_NUMSTATEACTIONS - 1 do
+    LActions[DG_stateactions[LIndex].State] := DG_stateactions[LIndex].Name;
   AThings := TEngineExportThings.Create(@DG_mobjinfo[0], DG_NUMMOBJTYPES);
-  AStates := TEngineExportStates.Create(@DG_states[0], DG_NUMSTATES, LSprites);
+  AStates := TEngineExportStates.Create(@DG_states[0], DG_NUMSTATES, LSprites, LActions);
   ASounds := TEngineExportSounds.Create(@DG_sfx[0], DG_NUMSFX, @DG_music[0], DG_NUMMUSIC);
 end;
 

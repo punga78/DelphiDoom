@@ -21,8 +21,9 @@ type
   ///   unit, one record per line (issue #272, slice 4 of docs\TABELLE_INFO.md). The values are numbers,
   ///   or "n * FRACUNIT" for fixed point, so the compiler is the only one that evaluates them. A field
   ///   that is zero or empty is left out (a typed record constant fills it with zero). The fields that
-  ///   the model of the tables has not (action, params, owners, dlights, voxels, args) stay empty: the
-  ///   built in tables have none of them
+  ///   the model of the tables has not (params, owners, dlights, voxels, args) stay empty: the built in
+  ///   tables have none of them. The actions of the states are names, in a table of their own (issue #272,
+  ///   slice 6): the engine finds the handlers in the registry of the actions when it starts the tables
   /// </summary>
   TExportInfoDataWriter = class(TInterfacedObject, IExportInfoDataWriter)
   strict private
@@ -43,6 +44,9 @@ type
     procedure WriteHeader(const ALines: TStrings; const AUnitName, ASourceName: string);
     procedure WriteSprites(const ALines: TStrings);
     procedure WriteStates(const ALines: TStrings);
+    procedure WriteStateActions(const ALines: TStrings);
+    function StateNameOf(AIndex: Integer): string;
+    class function IsNullAction(const AName: string): Boolean; static;
     procedure WriteThings(const ALines: TStrings);
     procedure WriteSounds(const ALines: TStrings);
     procedure WriteMusic(const ALines: TStrings);
@@ -74,7 +78,9 @@ uses
   System.SysUtils, DelphiDoom.TableExport.Text;
 
 resourcestring
-  SInfoDataAction = 'state %d has an action or a list of arguments: the built in tables have none';
+  SInfoDataParams = 'state %d has a list of arguments: the built in tables have none';
+  SInfoDataActionName = 'state %d has an action with no name: the engine could not find its handler';
+  SInfoDataNameWithoutAction = 'state %d has the name of the action %s but no action';
   SInfoDataLink = 'sound %d links to %d, that is out of the table';
   SInfoDataSpriteIndex = 'state %d has the sprite %d, that is out of the table of the sprites';
 
@@ -302,9 +308,12 @@ begin
   for LIndex := 0 to FStates.Count - 1 do
   begin
     LState := FStates.Get(LIndex);
-    // a state with no action has the name of the null action, NULL
-    if LState.HasAction or LState.HasParams or not ((LState.ActionName = '') or SameText(LState.ActionName, 'NULL')) then
-      raise ETableExportException.CreateFmt(SInfoDataAction, [LIndex]);
+    if LState.HasParams then
+      raise ETableExportException.CreateFmt(SInfoDataParams, [LIndex]);
+    if LState.HasAction and IsNullAction(LState.ActionName) then
+      raise ETableExportException.CreateFmt(SInfoDataActionName, [LIndex]);
+    if not LState.HasAction and not IsNullAction(LState.ActionName) then
+      raise ETableExportException.CreateFmt(SInfoDataNameWithoutAction, [LIndex, LState.ActionName]);
     if (LState.Numbers[sfSprite] < 0) or (LState.Numbers[sfSprite] >= FStates.SpriteCount) then
       raise ETableExportException.CreateFmt(SInfoDataSpriteIndex, [LIndex, LState.Numbers[sfSprite]]);
     LText := '';
@@ -322,10 +331,7 @@ begin
     end;
     if LState.Numbers[sfMbf21Bits] <> 0 then
       LText := LText + '; mbf21bits: ' + IntToStr(LState.Numbers[sfMbf21Bits]);
-    if LIndex < FStates.NameCount then
-      LName := FStates.StateName(LIndex)
-    else
-      LName := '#' + IntToStr(LIndex);
+    LName := StateNameOf(LIndex);
     if LIndex < FStates.Count - 1 then
       ALines.Add('    (' + LText + '), // ' + LName)
     else
@@ -333,6 +339,62 @@ begin
   end;
   ALines.Add('  );');
   ALines.Add('');
+end;
+
+procedure TExportInfoDataWriter.WriteStateActions(const ALines: TStrings);
+var
+  LIndex: Integer;
+  LActions: TArray<Integer>;
+  LCount: Integer;
+  LText: string;
+begin
+  SetLength(LActions, FStates.Count);
+  LCount := 0;
+  for LIndex := 0 to FStates.Count - 1 do
+    if FStates.Get(LIndex).HasAction then
+    begin
+      LActions[LCount] := LIndex;
+      Inc(LCount);
+    end;
+  ALines.Add('const');
+  ALines.Add('  ' + PREFIX + 'NUMSTATEACTIONS = ' + IntToStr(LCount) + ';');
+  ALines.Add('');
+  ALines.Add('type');
+  ALines.Add('  /// <summary>The action of a state, by the name that the registry of the actions has</summary>');
+  ALines.Add('  TInfoDataStateAction = record');
+  ALines.Add('    State: Integer;');
+  ALines.Add('    Name: string;');
+  ALines.Add('  end;');
+  ALines.Add('');
+  // an array constant can not be empty: a table with no actions has only the count
+  if LCount = 0 then
+    Exit;
+  ALines.Add('const');
+  ALines.Add('  ' + PREFIX + 'stateactions: array[0..' + PREFIX + 'NUMSTATEACTIONS - 1] of TInfoDataStateAction = (');
+  for LIndex := 0 to LCount - 1 do
+  begin
+    LText := '    (State: ' + IntToStr(LActions[LIndex]) + '; Name: ''' +
+      TExportText.PascalEscape(FStates.Get(LActions[LIndex]).ActionName) + ''')';
+    if LIndex < LCount - 1 then
+      LText := LText + ',';
+    ALines.Add(LText + ' // ' + StateNameOf(LActions[LIndex]));
+  end;
+  ALines.Add('  );');
+  ALines.Add('');
+end;
+
+function TExportInfoDataWriter.StateNameOf(AIndex: Integer): string;
+begin
+  if AIndex < FStates.NameCount then
+    Result := FStates.StateName(AIndex)
+  else
+    Result := '#' + IntToStr(AIndex);
+end;
+
+class function TExportInfoDataWriter.IsNullAction(const AName: string): Boolean;
+begin
+  // a state with no action has the name of the null action, NULL
+  Result := (AName = '') or SameText(AName, 'NULL');
 end;
 
 procedure TExportInfoDataWriter.WriteThings(const ALines: TStrings);
@@ -494,6 +556,7 @@ begin
     WriteHeader(LLines, AUnitName, ASourceName);
     WriteSprites(LLines);
     WriteStates(LLines);
+    WriteStateActions(LLines);
     WriteThings(LLines);
     WriteSounds(LLines);
     WriteMusic(LLines);

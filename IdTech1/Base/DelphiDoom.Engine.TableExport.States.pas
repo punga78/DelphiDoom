@@ -23,6 +23,8 @@ type
     FTable: Pointer;
     FTableCount: Integer;
     FTableSprites: TArray<string>;
+    FTableActions: TArray<string>;
+    FHasTableActions: Boolean;
     function StateAt(AIndex: Integer): Pointer;
   public
     /// <summary>The current table of the states of the engine</summary>
@@ -32,6 +34,12 @@ type
     ///   points to ACount records of state_t, ASpriteNames are the sprites it uses (issue #272, slice 4)
     /// </summary>
     constructor Create(ATable: Pointer; ACount: Integer; const ASpriteNames: TArray<string>); overload;
+    /// <summary>
+    ///   A table of the states whose actions are names, not the handlers of its records (issue #272, slice 6):
+    ///   AActionNames has one name for each state, empty for a state with no action
+    /// </summary>
+    /// <exception cref="EArgumentException">AActionNames has not ACount names</exception>
+    constructor Create(ATable: Pointer; ACount: Integer; const ASpriteNames, AActionNames: TArray<string>); overload;
     /// <summary>How many states the table has</summary>
     function Count: Integer;
     /// <summary>The state AIndex of the table</summary>
@@ -57,6 +65,9 @@ uses
   info,
   sc_states;
 
+const
+  SActionCount = 'There are %d names of actions for %d states';
+
 { TEngineExportStates }
 
 constructor TEngineExportStates.Create;
@@ -72,6 +83,16 @@ begin
   FTable := ATable;
   FTableCount := ACount;
   FTableSprites := ASpriteNames;
+end;
+
+constructor TEngineExportStates.Create(ATable: Pointer; ACount: Integer;
+  const ASpriteNames, AActionNames: TArray<string>);
+begin
+  Create(ATable, ACount, ASpriteNames);
+  if Length(AActionNames) <> ACount then
+    raise EArgumentException.CreateFmt(SActionCount, [Length(AActionNames), ACount]);
+  FTableActions := AActionNames;
+  FHasTableActions := True;
 end;
 
 function TEngineExportStates.StateAt(AIndex: Integer): Pointer;
@@ -149,8 +170,16 @@ begin
   Result.Numbers[sfMisc2] := LState.misc2;
   Result.Numbers[sfFlagsEx] := LState.flags_ex;
   Result.Numbers[sfMbf21Bits] := LState.mbf21bits;
-  Result.HasAction := Assigned(LState.action.acv);
-  Result.ActionName := TDehBaseRoutines.DEH_ActionName(LState.action);
+  if FHasTableActions and (FTableActions[AIndex] <> '') then
+  begin
+    Result.HasAction := True;
+    Result.ActionName := FTableActions[AIndex];
+  end
+  else
+  begin
+    Result.HasAction := Assigned(LState.action.acv);
+    Result.ActionName := TDehBaseRoutines.DEH_ActionName(LState.action);
+  end;
   Result.HasParams := Assigned(LState.params);
   if Result.HasParams then
     Result.Params := LState.params.Declaration;
