@@ -183,7 +183,22 @@ type
       radix_levellumpreader: IRadixLevelLumpReader = nil;
     class var
       radixsounddurations: array[0..TRadixMessages.SOUND_COUNT - 1] of integer;
+    class constructor Create;
   end;
+
+//==============================================================================
+//
+// TRadixLogicData.Create
+//
+//==============================================================================
+class constructor TRadixLogicData.Create;
+var
+  LIndex: integer;
+begin
+  // no sound has been measured yet
+  for LIndex := 0 to TRadixMessages.SOUND_COUNT - 1 do
+    radixsounddurations[LIndex] := SOUND_DURATION_UNKNOWN;
+end;
 
 //==============================================================================
 //
@@ -544,12 +559,7 @@ begin
         [LIndex, TRadixLogicRoutines.radixlogic.Action(LIndex).ActionType]);
 end;
 
-var
-  sndinit: integer;
-
 initialization
-  for sndinit := 0 to TRadixMessages.SOUND_COUNT - 1 do
-    TRadixLogicData.radixsounddurations[sndinit] := SOUND_DURATION_UNKNOWN;
 
 finalization
   FreeAndNil(TRadixLogicRoutines.radixlogic);
