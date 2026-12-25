@@ -465,8 +465,13 @@ cio' che `SyncUnits` copia da loro: la mappa non ha piu' unita' proprie. I golde
 - **Attacco di un punto** dato a un edificio (idem): non gli e' dato.
 - Un **lavoratore** mandato ad attaccare un **muro o un albero** "seguiva" un'entita' senza posizione: non riceve l'ordine.
 - Un selezionato che non esiste piu', un comando di addestramento/miglioramento senza un solo edificio selezionato o
-  con l'edificio sbagliato, muro/strada senza il municipio selezionato, consegna senza municipio, raccolta di cio' che
+  con l'edificio sbagliato, muro/strada senza il municipio selezionato, raccolta di cio' che
   non e' miniera ne' foresta, un tipo di comando che non esiste: `EWarException`.
+- **Consegna senza un municipio** (issue #253): l'unita' non riceve l'ordine e tiene il carico, le altre della selezione
+  lo ricevono. Ci si arriva in gioco: il bottone "riporta" resta offerto al contadino con 100 di carico anche dopo la
+  distruzione del municipio, e prima il programma si chiudeva con `EWarException`.
+- **Lavoratore dentro un municipio che scompare** (issue #253, solo con le regole del port): esce disegnato e inattivo
+  (nel C, e senza le regole del port, non si disegna piu').
 - Piscina delle entita' piena: l'evocazione si ferma, la resurrezione lascia il cadavere, vista e nube non nascono (il
   C usa un puntatore nullo).
 - Le animazioni di un'entita' sono una lista che cresce (il C ha `shl/list`): nessun limite.

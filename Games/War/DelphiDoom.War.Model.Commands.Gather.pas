@@ -25,7 +25,9 @@ type
   ///   delivers it first and then comes back to what it was told to harvest; the other dudes of the selection walk to
   ///   the place. Defects of the original kept: a worker with a full load and no town hall of its race does nothing but
   ///   the order is acknowledged; a worker with a load that is not full (the load is full only at exactly 100) leaves
-  ///   for the new harvest with what it has; deliver without a town hall anywhere is EWarException (an assert there)
+  ///   for the new harvest with what it has. A difference of the port (issue 253): a unit with no town hall of its race
+  ///   gets no delivery order and keeps what it carries (an assert there, reached with the button that stays offered to
+  ///   a worker whose town hall was destroyed)
   /// </summary>
   TWarGatherCommands = class(TWarCommandFamily)
     strict private
@@ -49,7 +51,6 @@ uses
 
 resourcestring
   SWarModelNotHarvestable = 'The entity %d is not a gold mine nor a forest';
-  SWarModelNoTownHall = 'The unit %d has no town hall to deliver to';
 
 // wu_isCarryingResources: a full load
 class function TWarGatherCommands.IsCarrying(const AUnit: TWarUnitComponent): Boolean;
@@ -151,7 +152,7 @@ begin
       LTownHall := TWarUnitSearch.FindClosestOfType(Context, LSlot,
         TWarUnitSearch.TownHallOfRace(TWarUnitClassifier.RaceOf(LUnit^.UnitType)));
       if LTownHall = 0 then
-        raise EWarException.CreateFmt(SWarModelNoTownHall, [Context.Pool.Slots[LSlot]^.Id]);
+        Continue;
     end;
     LTownHallId := Context.Pool.Slots[LTownHall]^.Id;
     if TWarUnitClassifier.IsWorker(LUnit^.UnitType) and IsCarrying(LUnit^) then

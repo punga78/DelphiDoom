@@ -199,7 +199,8 @@ type
     ///   with them, and the avoidance stopped such a unit for minutes); (2) the follow of a delivery and of the
     ///   gathering of gold, as the one of the repair, ends after a blocked move if the unit is in range in tiles
     ///   (TWarFollowState.EnoughInRange: the avoidance kept workers a pixel farther than the distance of the follow,
-    ///   beside the hall or the mine, for minutes); the follows of an attack or an order stay the C's
+    ///   beside the hall or the mine, for minutes); the follows of an attack or an order stay the C's; (3) a worker that
+    ///   is inside a town hall that disappears comes out visible (the original never draws it again)
     /// </summary>
     property PortMovement: Boolean read FPortMovement write FPortMovement;
     /// <summary>The clock: the game writes the time and the length of each tic here</summary>
