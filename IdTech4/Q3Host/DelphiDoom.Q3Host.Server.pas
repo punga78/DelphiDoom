@@ -78,8 +78,8 @@ type
     /// <summary>
     ///   The checksums of the paks (FS_LoadedPak*, FS_ReferencedPak*, FS_FileIsInPAK): with it the server serves
     ///   sv_paks and the referenced paks, and with sv_pure 1 a client has to prove with "cp" that it loaded the same
-    ///   paks (SV_VerifyPaks_f). nil: no pure server, "cp" and "vdr" do nothing. The sv_pure variable starts at 0, not
-    ///   at 1 as in the C: "+set sv_pure 1" turns the check on
+    ///   paks (SV_VerifyPaks_f). nil: no pure server, "cp" and "vdr" do nothing. The sv_pure variable starts at 1 as
+    ///   in the C: "+set sv_pure 0" turns the check off
     /// </summary>
     Paks: IQ3PakChecksums;
     /// <summary>
@@ -124,7 +124,7 @@ type
   ///   IQ3ServerOutput, so the same server runs in a loop with a client in memory or behind a netchan.
   ///   Differences from the C: heartbeats only with TQ3ServerSettings.MasterResolver (and "dedicated" 2, as in the
   ///   C), no rcon, pure servers without
-  ///   TQ3ServerSettings.Paks (sv_pure stays 0, the cp and vdr commands do nothing), no authorize server (every
+  ///   TQ3ServerSettings.Paks (whatever sv_pure says, the cp and vdr commands do nothing), no authorize server (every
   ///   challenge is accepted), no ping calculation (ps.ping stays 0), clients with no gamestate yet (CS_CONNECTED) get no snapshot, a client that is dropped
   ///   gets its disconnect command in a message with the commands only, and only loopback addresses are LAN
   ///   addresses for the rate
@@ -606,7 +606,7 @@ begin
   LCVars.Get('sv_floodProtect', '1', Q3_CVAR_ARCHIVE or Q3_CVAR_SERVERINFO);
   LCVars.Get('sv_cheats', '1', Q3_CVAR_SYSTEMINFO or Q3_CVAR_ROM);
   LCVars.Get('sv_serverid', '0', Q3_CVAR_SYSTEMINFO or Q3_CVAR_ROM);
-  LCVars.Get('sv_pure', '0', Q3_CVAR_SYSTEMINFO or Q3_CVAR_INIT or Q3_CVAR_ROM);
+  LCVars.Get('sv_pure', '1', Q3_CVAR_SYSTEMINFO);
   LCVars.Get('sv_paks', '', Q3_CVAR_SYSTEMINFO or Q3_CVAR_ROM);
   LCVars.Get('sv_pakNames', '', Q3_CVAR_SYSTEMINFO or Q3_CVAR_ROM);
   LCVars.Get('sv_referencedPaks', '', Q3_CVAR_SYSTEMINFO or Q3_CVAR_ROM);

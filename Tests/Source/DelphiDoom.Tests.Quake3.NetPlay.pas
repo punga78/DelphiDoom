@@ -87,6 +87,10 @@ type
     [Test]
     procedure UnServerNonPuroNonDovrebbeVerificareIPakDelClient;
     [Test]
+    procedure SenzaImpostareSvPureIlServerDovrebbeEsserePuroComeNelC;
+    [Test]
+    procedure SvPureDovrebbeSpegnersiDallaConsole;
+    [Test]
     procedure VdrDovrebbeFarRimandareLoStatoEIlClientDovrebbeRimandareCp;
     [Test]
     procedure UnClientDiUnServerPuroNonDovrebbeVedereUnPk3InPiu;
@@ -436,6 +440,26 @@ begin
   Step(20);
   Assert.IsTrue(FServer.Parts.Server.ClientPhase[0] = TQ3ServerClientPhase.Active, FServerOutput.ToString);
   Assert.DoesNotContain(FServerOutput.ToString, 'Unpure');
+end;
+
+procedure TTestQ3NetPlay.SenzaImpostareSvPureIlServerDovrebbeEsserePuroComeNelC;
+begin
+  CreateBoth;
+  StepUntilPlaying;
+  Step(20);
+  Assert.AreEqual('1', string(FServer.Parts.Server.CVarString('sv_pure')));
+  Assert.AreNotEqual('', string(FServer.Parts.Server.CVarString('sv_paks')));
+  Assert.IsTrue(FServer.Parts.Server.ClientPhase[0] = TQ3ServerClientPhase.Active, FServerOutput.ToString);
+  Assert.DoesNotContain(FServerOutput.ToString, 'Unpure');
+end;
+
+procedure TTestQ3NetPlay.SvPureDovrebbeSpegnersiDallaConsole;
+begin
+  CreateBoth;
+  // sv_pure e' solo CVAR_SYSTEMINFO, come nel C: niente CVAR_INIT ne' CVAR_ROM
+  FServer.Parts.Console.Buffer.AddText('set sv_pure 0'#10);
+  FServer.Parts.Loop.RunFrame;
+  Assert.AreEqual('0', string(FServer.Parts.Server.CVarString('sv_pure')), FServerOutput.ToString);
 end;
 
 procedure TTestQ3NetPlay.UnServerNonPuroNonDovrebbeVerificareIPakDelClient;
