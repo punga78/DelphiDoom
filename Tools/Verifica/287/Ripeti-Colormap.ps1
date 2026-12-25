@@ -9,6 +9,7 @@
   that changed from run to run (1101, 1649...).
 
     .\Ripeti-Colormap.ps1 [-Exe <Doom32.exe>] [-Runs 20] [-Mode 8] [-WorkRoot <folder>] [-DataRoot <bin>]
+      [-AutoQuit 1200] [-PauseSeconds 20]
 
   Everything is written in -WorkRoot (default: harness_out\287 of this tree; never a data folder). Exit code 1 if a
   run fails, stops before the end of the demo or gives a state different from the first run.
@@ -19,7 +20,12 @@ param(
   [int]$Mode = 8,
   [string]$WorkRoot = '',
   [string]$DataRoot = '',
-  [int]$TimeoutSeconds = 2400
+  [int]$TimeoutSeconds = 2400,
+  # 0: the whole demo; otherwise the run stops after that tic (1200 covers the reload at tic 1098 and the early end
+  # of the demo at tic 1101 that the defect gave)
+  [int]$AutoQuit = 0,
+  # seconds between two runs, to leave the lock of the games to the others
+  [int]$PauseSeconds = 0
 )
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot '..\185\Parity-Common.ps1')
@@ -37,6 +43,11 @@ $tool = Get-ParityTool
 # the tics of the demo without the PWAD: the demo has the same commands, so it lasts as long
 $expected = [int](Import-Csv (Join-Path $root 'Tests\Data\Parity\Doom\golden.csv') -Delimiter ';' |
   Where-Object { $_.name -eq 'a_f2_map07' }).tics
+$quit = ''
+if ($AutoQuit -gt 0) {
+  $quit = " -autoquit $AutoQuit"
+  $expected = [Math]::Min($expected, $AutoQuit)
+}
 
 $failed = $false
 $first = ''
@@ -46,7 +57,8 @@ for ($index = 1; $index -le $Runs; $index++) {
   $frame = 'f{0:d3}.txt' -f $index
   Remove-Item (Join-Path $run $state), (Join-Path $run $frame) -ErrorAction SilentlyContinue
   $arguments = "-iwad FREEDOOM2.WAD -config p$Mode.ini -dontsavedefaults -nomusic -nosound -noblit " +
-    "-timedemo $($entry.Short) -statehash $state -framehash $frame -file cm.wad"
+    "-timedemo $($entry.Short) -statehash $state -framehash $frame -file cm.wad$quit"
+  if (($index -gt 1) -and ($PauseSeconds -gt 0)) { Start-Sleep -Seconds $PauseSeconds }
   $result = Invoke-ParityGame -Exe (Join-Path $run 'cm.exe') -Arguments $arguments -WorkDir $run -TimeoutSeconds $TimeoutSeconds
   $path = Join-Path $run $state
   $verdict = 'UGUALE'
