@@ -37,6 +37,15 @@ type
     procedure Deliver(const AMouse: IQ3MouseLook);
   end;
 
+  /// <summary>cgame as a receiver of the events of the window (KEYCATCH_CGAME)</summary>
+  IQ3CgameCatcher = interface
+    ['{1F7B3C90-6A24-4E8D-B5D1-904C2AE7F618}']
+    /// <summary>True when a running cgame has KEYCATCH_CGAME and ui does not catch the keys</summary>
+    function IsCatching: Boolean;
+    /// <summary>CL_MouseEvent: reads the mouse and gives the motion to cgame</summary>
+    procedure MoveMouse(const AMouse: IQ3MouseLook);
+  end;
+
 implementation
 
 end.

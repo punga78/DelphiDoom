@@ -52,6 +52,20 @@ type
     function IsRunning: Boolean;
   end;
 
+  /// <summary>
+  ///   The events a cgame takes when it raises KEYCATCH_CGAME (CL_KeyEvent, CL_MouseEvent). Nothing happens
+  ///   without a cgame that is running
+  /// </summary>
+  IQ3ClientGameInput = interface // stile-ok: S05 l'altra faccia dello stesso cgame
+    ['{8E4A1D67-3B92-4C55-A0F8-5D2C9E71B406}']
+    /// <summary>CG_KEY_EVENT: a key number of keycodes.h</summary>
+    procedure KeyEvent(AKey: Integer; ADown: Boolean);
+    /// <summary>CG_MOUSE_EVENT: how far the mouse moved</summary>
+    procedure MouseEvent(ADeltaX, ADeltaY: Integer);
+    /// <summary>CG_EVENT_HANDLING with CGAME_EVENT_NONE: Esc takes the keys back from cgame</summary>
+    procedure StopEventHandling;
+  end;
+
 implementation
 
 end.

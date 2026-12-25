@@ -119,6 +119,10 @@ type
     [Test]
     procedure SenzaStatoIlCostruttoreDovrebbeSollevare;
     [Test]
+    procedure GliEventiSenzaCgameNonDovrebberoFareNulla;
+    [Test]
+    procedure GliEventiDovrebberoChiamareLeVociDiCgame;
+    [Test]
     procedure ConsoleCommandSenzaCgameDovrebbeDareFalso;
     [Test]
     procedure ConsoleCommandDovrebbeChiamareCgConsoleCommandEDareLaRisposta;
@@ -133,6 +137,33 @@ implementation
 uses
   DelphiDoom.Net.Q3.ConsoleInfoWriter, DelphiDoom.Q3Host.Types, DelphiDoom.Q3Host.Opcodes,
   DelphiDoom.Q3Host.Client.Types, DelphiDoom.Q3Host.ClientRecordingRenderer;
+
+procedure TTestQ3ClientGame.GliEventiSenzaCgameNonDovrebberoFareNulla;
+var
+  LInput: IQ3ClientGameInput;
+begin
+  Assert.IsTrue(Supports(FGame, IQ3ClientGameInput, LInput));
+  LInput.KeyEvent(13, True);
+  LInput.MouseEvent(1, 2);
+  LInput.StopEventHandling;
+  Assert.AreEqual<Integer>(0, FCalls.Count);
+end;
+
+procedure TTestQ3ClientGame.GliEventiDovrebberoChiamareLeVociDiCgame;
+var
+  LInput: IQ3ClientGameInput;
+begin
+  GiveGamestate('\mapname\oa_dm1');
+  FGame.Start(7);
+  FCalls.Clear;
+  Assert.IsTrue(Supports(FGame, IQ3ClientGameInput, LInput));
+  LInput.KeyEvent(13, True);
+  LInput.KeyEvent(13, False);
+  LInput.MouseEvent(3, -4);
+  LInput.StopEventHandling;
+  Assert.AreEqual(Format('%0:d 13 1,%0:d 13 0,%1:d 3 -4,%2:d 0', [CG_KEY_EVENT, CG_MOUSE_EVENT, CG_EVENT_HANDLING]),
+    string.Join(',', FCalls.ToStringArray));
+end;
 
 { TQ3FakeCgameMachine }
 

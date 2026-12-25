@@ -4,7 +4,7 @@
 {                                                                              }
 {  Based on the Quake III Arena GPL Source Code (id Software): SV_Status_f,    }
 {  SV_Kick_f, SV_KickNum_f, SV_ConSay_f, SV_Serverinfo_f, SV_Systeminfo_f,    }
-{  SV_DumpUser_f with SV_GetPlayerByName and SV_GetPlayerByNum (sv_ccmds.c),  }
+{  SV_DumpUser_f, SV_Ban_f, SV_BanNum_f with SV_GetPlayerByName/Num,          }
 {  Info_Print (common.c). Copyright (C) 1999-2005 Id Software, Inc. This unit  }
 {  is derived from the Quake III Arena source code and is therefore available  }
 {  under the GNU General Public License, version 2 or (at your option) any     }
@@ -17,7 +17,8 @@ unit DelphiDoom.Q3Host.OperatorCommands;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Console.Q3.Intf, DelphiDoom.Q3Host.Intf, DelphiDoom.Q3Host.ServerAdmin.Intf;
+  System.SysUtils, DelphiDoom.Console.Q3.Intf, DelphiDoom.Q3Host.Intf, DelphiDoom.Q3Host.ServerAdmin.Intf,
+  DelphiDoom.Q3Host.BanAuthority.Intf;
 
 type
   /// <summary>
@@ -35,6 +36,8 @@ type
       FServer: IQ3ServerAdmin;
       FArguments: IQ3CommandArguments;
       FPrint: IQ3HostConsole;
+      FBans: IQ3BanAuthority;
+    procedure BanPlayer(ASlot: Integer);
     class function CleanName(const AName: AnsiString): AnsiString; static;
     class function Number(AValue, AWidth: Integer): AnsiString; static;
     procedure Text(const AText: AnsiString);
@@ -47,9 +50,15 @@ type
     function PlayerByNumber(out ASlot: Integer): Boolean;
     function KickOne(ASlot: Integer): Boolean;
   public
-    /// <summary>EArgumentNilException when a dependency is missing</summary>
+    /// <summary>
+    ///   EArgumentNilException when a dependency is missing; without ABans "banUser" and "banClient" do nothing
+    /// </summary>
     constructor Create(const AServer: IQ3ServerAdmin; const AArguments: IQ3CommandArguments;
-      const APrint: IQ3HostConsole);
+      const APrint: IQ3HostConsole; const ABans: IQ3BanAuthority = nil);
+    /// <summary>"banUser name"</summary>
+    procedure BanUser;
+    /// <summary>"banClient number"</summary>
+    procedure BanClient;
     /// <summary>"status": the table of the players</summary>
     procedure Status;
     /// <summary>"kick name", "kick all", "kick allbots"</summary>
@@ -84,11 +93,14 @@ const
   SKickNumberUsage: AnsiString = 'Usage: kicknum <client number>'#10;
   SDumpUsage: AnsiString = 'Usage: info <userid>'#10;
   SCannotKickHost: AnsiString = 'print "Cannot kick host player'#10'"';
+  SBanUsage: AnsiString = 'Usage: banUser <player name>'#10;
+  SBanNumberUsage: AnsiString = 'Usage: banClient <client number>'#10;
 
 constructor TQ3OperatorCommands.Create(const AServer: IQ3ServerAdmin; const AArguments: IQ3CommandArguments;
-  const APrint: IQ3HostConsole);
+  const APrint: IQ3HostConsole; const ABans: IQ3BanAuthority);
 begin
   inherited Create;
+  FBans := ABans;
   if not Assigned(AServer) then
     raise EArgumentNilException.Create('AServer');
   if not Assigned(AArguments) then
@@ -258,6 +270,42 @@ begin
     Text(SKickNumberUsage)
   else if PlayerByNumber(LSlot) then
     KickOne(LSlot);
+end;
+
+// SV_Ban_f and SV_BanNum_f after the player is found
+procedure TQ3OperatorCommands.BanPlayer(ASlot: Integer);
+var
+  LClient: TQ3AdminClient;
+begin
+  LClient := FServer.Client(ASlot);
+  if LClient.IsHost then
+    FServer.Broadcast(SCannotKickHost)
+  else if Assigned(FBans) then
+    FBans.Ban(LClient.Address, LClient.Name);
+end;
+
+procedure TQ3OperatorCommands.BanUser;
+var
+  LSlot: Integer;
+begin
+  if not CheckRunning then
+    Exit;
+  if FArguments.Count <> 2 then
+    Text(SBanUsage)
+  else if PlayerByName(LSlot) then
+    BanPlayer(LSlot);
+end;
+
+procedure TQ3OperatorCommands.BanClient;
+var
+  LSlot: Integer;
+begin
+  if not CheckRunning then
+    Exit;
+  if FArguments.Count <> 2 then
+    Text(SBanNumberUsage)
+  else if PlayerByNumber(LSlot) then
+    BanPlayer(LSlot);
 end;
 
 procedure TQ3OperatorCommands.PrintStatusLine(ASlot: Integer; const AClient: TQ3AdminClient);

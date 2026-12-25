@@ -38,6 +38,7 @@ type
     FSettings: IQ3MoveSettings;
     FCentering: IQ3ViewCentering;
     FMenu: IQ3MenuState;
+    FCgame: IQ3CgameCatcher;
     // the settings of the command being made
     FMove: TQ3MoveSettings;
     FPreviousX: Integer;
@@ -65,7 +66,8 @@ type
     /// </summary>
     constructor Create(const AKeys: IQ3KeyInput; const AButtons: IQ3ButtonState; const AMouse: IQ3MouseLook;
       const AConsole: IQ3ConsoleState = nil; const AChat: IQ3ChatState = nil; const ASettings: IQ3MoveSettings = nil;
-      const ACentering: IQ3ViewCentering = nil; const AMenu: IQ3MenuState = nil);
+      const ACentering: IQ3ViewCentering = nil; const AMenu: IQ3MenuState = nil;
+      const ACgame: IQ3CgameCatcher = nil);
     /// <summary>The view angles start from 0 again with every gamestate (CL_ClearState)</summary>
     function CreateCommand(const AContext: TQ3CommandContext): TQ3HostUserCmd;
   end;
@@ -91,7 +93,8 @@ const
 
 constructor TQ3UserCmdBuilder.Create(const AKeys: IQ3KeyInput; const AButtons: IQ3ButtonState;
   const AMouse: IQ3MouseLook; const AConsole: IQ3ConsoleState; const AChat: IQ3ChatState;
-  const ASettings: IQ3MoveSettings; const ACentering: IQ3ViewCentering; const AMenu: IQ3MenuState);
+  const ASettings: IQ3MoveSettings; const ACentering: IQ3ViewCentering; const AMenu: IQ3MenuState;
+  const ACgame: IQ3CgameCatcher);
 begin
   inherited Create;
   if not Assigned(AKeys) then
@@ -106,12 +109,14 @@ begin
   FSettings := ASettings;
   FCentering := ACentering;
   FMenu := AMenu;
+  FCgame := ACgame;
 end;
 
-// cls.keyCatchers of the window: the console, the chat line or a menu
+// cls.keyCatchers of the window: the console, the chat line, a menu or cgame
 function TQ3UserCmdBuilder.IsTalking: Boolean;
 begin
-  Result := IsConsoleOpen or (Assigned(FChat) and FChat.IsActive) or (Assigned(FMenu) and FMenu.IsActive);
+  Result := IsConsoleOpen or (Assigned(FChat) and FChat.IsActive) or (Assigned(FMenu) and FMenu.IsActive) or
+    (Assigned(FCgame) and FCgame.IsCatching);
 end;
 
 function TQ3UserCmdBuilder.IsConsoleOpen: Boolean;
@@ -221,7 +226,8 @@ begin
     Exit;
   FMouse.Read(LDeltaX, LDeltaY);
   // read and thrown away while the console is down, or closing it would turn by all that was moved meanwhile
-  if IsConsoleOpen then
+  // the mouse is also lost when cgame catches it (CL_MouseEvent gives it to CG_MOUSE_EVENT)
+  if IsConsoleOpen or (Assigned(FCgame) and FCgame.IsCatching) then
   begin
     FPreviousX := 0;
     FPreviousY := 0;

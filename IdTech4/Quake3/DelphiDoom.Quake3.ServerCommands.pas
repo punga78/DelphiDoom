@@ -17,11 +17,12 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.Console.Q3.Intf, DelphiDoom.Q3Host.Intf, DelphiDoom.Q3Host.Server,
-  DelphiDoom.Q3Host.OperatorCommands;
+  DelphiDoom.Q3Host.OperatorCommands, DelphiDoom.Q3Host.BanAuthority.Intf;
 
 type
   /// <summary>
-  ///   The commands a server needs: map, devmap, spmap, spdevmap, map_restart, kick, clientkick, status, serverinfo,
+  ///   The commands a server needs: map, devmap, spmap, spdevmap, map_restart, kick, banUser, banClient,
+  ///   clientkick, status, serverinfo,
   ///   systeminfo, dumpuser, sectorlist, killserver, heartbeat, quit and, on a dedicated server, say. "addbot" and the other commands of the
   ///   game are not here: they reach qagame as GAME_CONSOLE_COMMAND when nobody else takes the line.
   ///   The commands are methods because the registry takes a procedure of object
@@ -42,11 +43,11 @@ type
   public
     /// <summary>
     ///   The commands are registered at once; AOnQuit is called by "quit" (it may be nil). ADedicated registers "say"
-    ///   (com_dedicated)
+    ///   (com_dedicated). ABans is the authorize server of "banUser"; without it the name never resolves
     /// </summary>
     constructor Create(const ARegistry: IQ3CommandRegistry; const AArguments: IQ3CommandArguments;
       const ACVars: IQ3CVarSystem; const AServer: TQ3Server; const APrint: IQ3HostConsole; const AOnQuit: TProc;
-      ADedicated: Boolean);
+      ADedicated: Boolean; const ABans: IQ3BanAuthority = nil);
     destructor Destroy; override;
     /// <summary>
     ///   SV_Map_f for "map", "devmap", "spmap" and "spdevmap": a level that is not there is a failure of the program
@@ -78,7 +79,8 @@ type
 implementation
 
 uses
-  System.Math, DelphiDoom.Console.Q3.Types, DelphiDoom.Q3Host.ServerSnapshots, DelphiDoom.Q3Host.ServerAdmin;
+  System.Math, DelphiDoom.Console.Q3.Types, DelphiDoom.Q3Host.ServerSnapshots, DelphiDoom.Q3Host.ServerAdmin,
+  DelphiDoom.Q3Host.AuthorizeBan;
 
 const
   // MAX_CLIENTS of the server
@@ -91,10 +93,15 @@ const
 
 constructor TQ3ServerCommands.Create(const ARegistry: IQ3CommandRegistry; const AArguments: IQ3CommandArguments;
   const ACVars: IQ3CVarSystem; const AServer: TQ3Server; const APrint: IQ3HostConsole; const AOnQuit: TProc;
-  ADedicated: Boolean);
+  ADedicated: Boolean; const ABans: IQ3BanAuthority);
+var
+  LBans: IQ3BanAuthority;
 begin
   inherited Create;
-  FOperator := TQ3OperatorCommands.Create(TQ3ServerAdmin.Create(AServer, ACVars), AArguments, APrint);
+  LBans := ABans;
+  if not Assigned(LBans) then
+    LBans := TQ3AuthorizeBan.Create(nil, nil, APrint);
+  FOperator := TQ3OperatorCommands.Create(TQ3ServerAdmin.Create(AServer, ACVars), AArguments, APrint, LBans);
   FDedicated := ADedicated;
   FRegistry := ARegistry;
   FArguments := AArguments;
@@ -109,6 +116,8 @@ begin
   FRegistry.AddCommand('map_restart', MapRestart);
   FRegistry.AddCommand('kick', FOperator.Kick);
   FRegistry.AddCommand('clientkick', FOperator.ClientKick);
+  FRegistry.AddCommand('banUser', FOperator.BanUser);
+  FRegistry.AddCommand('banClient', FOperator.BanClient);
   FRegistry.AddCommand('status', FOperator.Status);
   FRegistry.AddCommand('serverinfo', FOperator.ServerInfo);
   FRegistry.AddCommand('systeminfo', FOperator.SystemInfo);
@@ -130,6 +139,8 @@ begin
   FRegistry.RemoveCommand('map_restart');
   FRegistry.RemoveCommand('kick');
   FRegistry.RemoveCommand('clientkick');
+  FRegistry.RemoveCommand('banUser');
+  FRegistry.RemoveCommand('banClient');
   FRegistry.RemoveCommand('status');
   FRegistry.RemoveCommand('serverinfo');
   FRegistry.RemoveCommand('systeminfo');

@@ -344,6 +344,8 @@ type
     function ClientLastPacketTime(AClient: Integer): Integer;
     /// <summary>NET_AdrToString of client->netchan.remoteAddress</summary>
     function ClientAddressText(AClient: Integer): AnsiString;
+    /// <summary>client->netchan.remoteAddress</summary>
+    function ClientAddress(AClient: Integer): TQ3NetAddress;
     /// <summary>SV_Kick_f on one client: dropped with "was kicked", a zombie from now</summary>
     procedure Kick(AClient: Integer);
     /// <summary>SV_SendServerCommand to everybody</summary>
@@ -782,6 +784,11 @@ end;
 function TQ3Server.ClientAddressText(AClient: Integer): AnsiString;
 begin
   Result := AddressText(FClients[AClient].Address);
+end;
+
+function TQ3Server.ClientAddress(AClient: Integer): TQ3NetAddress;
+begin
+  Result := FClients[AClient].Address;
 end;
 
 procedure TQ3Server.Kick(AClient: Integer);
