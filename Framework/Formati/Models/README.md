@@ -127,8 +127,8 @@ su disco sono `packed`, senza puntatori (uguali a 32 e 64 bit), con `SizeOf` cop
 `II3dRenderTarget` estende `IModelRenderer` (le chiamate di `BeginPrimitive`, `Vertex3f`, `Color4f`, `PushMatrix`...) con la sola scelta della
 texture (`SetTexturing`, `BindTexture(indice)`, `ResetTextureCache`): è il contratto che un adattatore OpenGL del motore realizzerà (una classe come
 `TEngineModelRenderer` che tiene le texture GPU, create da `II3dModel.TextureToRgba`, e cambia quella di un `.material` per nome con
-`FindMaterialByTextureName`, come faceva `RenderGLEx`); **non c'è ancora nel motore**: `IdTech1\OpenGl\` non è stata toccata e il disegno esistente non
-passa da qui. Il renderer non ha stato e scorre le facce una volta per modello (una chiamata a interfaccia per faccia e per vertice, come per i
+`FindMaterialByTextureName`, come faceva `RenderGLEx`); **nel motore dalla #290**: `TEngineSpeedModelTarget` e `TEngineSpeedModel` di
+`IdTech1\Speed` (solo `GLSpeedHaste32`, vedi `IdTech1\Speed\CLAUDE.md`). Il renderer non ha stato e scorre le facce una volta per modello (una chiamata a interfaccia per faccia e per vertice, come per i
 comandi MD2).
 
 **Verifica (parità).** Un harness **fuori dal repository** (`mdl_i3d`/`i3d_model.pas` e `i3d_structs.pas` del fork con le sole correzioni per compilare:

@@ -28,6 +28,9 @@ uses
 {$ENDIF}
 {$IFDEF SPEED}
   DelphiDoom.Engine.Speed.Composition,
+{$IFDEF OPENGL}
+  DelphiDoom.Engine.Speed.GlComposition,
+{$ENDIF}
   DelphiDoom.Engine.Level.SpeedRules,
   speed_race,
 {$ENDIF}
@@ -2254,7 +2257,12 @@ begin
   ComposeRadix(LLog, LLumps, LThingFields, LRandom);
 {$ENDIF}
 {$IFDEF SPEED}
+{$IFDEF OPENGL}
+  // the I3D models of the cars and of the scenery, read from the container that the converter translates
+  ComposeSpeedModels(LLog, ComposeSpeed(LLog));
+{$ELSE}
   ComposeSpeed(LLog);
+{$ENDIF}
 {$ENDIF}
   TWadReader.Configure(LWadServices);
   TWadWriter.Configure(LWadServices);

@@ -192,7 +192,7 @@ Valore altissimo: tutto cio' che si sa viene da un copione automatico. **Build**
 
 ### C6. GLSpeedHaste32 — **mai avviato** (#290)
 - [ ] **Build**: `Tools\build.bat GLSpeedHaste32 Release`; **comando**: `bin\Win32\Release\Speed\GLSpeedHaste32.exe -warp 1 1`.
-- **Osservare**: pista (`FMAPnn` di 4096x4096), muri, cielo con le montagne, auto a sprite, display, menu e classifiche come in C1 e C3; nessun `I_Error`. I modelli 3D delle auto non ci sono.
+- **Osservare**: pista (`FMAPnn` di 4096x4096), muri, cielo con le montagne, display, menu e classifiche come in C1 e C3; nessun `I_Error`. **Modelli 3D (#290)**: le auto del computer e le decorazioni (`XPRnnn`) sono i modelli I3D di `SPEEDH.JCL`, non gli sprite; le ruote anteriori sterzano e tutte girano con la velocita'; con `TEXTURES\*.png` del fork accanto a `SPEEDH.JCL` le auto hanno la loro livrea, senza la texture del modello. Nello stdout con `-devparm` 38 righe `Found external model` (12 auto, 26 decorazioni) e nessun avviso `TEngineSpeedModelFormats`; il comando `modelmapping` della console da' `SpeedCar -> model mapped`. Per l'aspetto del fork copiare `Reference\Speed\WADSRC\MODELS\*.txt` (le correzioni dei modelli, non nel repository) in `bin\Speed\MODELS\`: senza, alcune facce che il fork nascondeva si vedono (non e' un difetto). Da guardare: orientamento delle auto (davanti nella direzione di marcia), dimensione rispetto alla pista, ruote che non si staccano dalla carrozzeria.
 
 ---
 

@@ -116,6 +116,8 @@ type
     class procedure SH_AddRaceThinker; static;
     /// <summary>A line in the log of the game</summary>
     class procedure SH_RaceLog(const AText: string); static;
+    /// <summary>The state of the car of an object of the race, nil when the object is not a car of it</summary>
+    class function SH_FindCarState(const AMobj: Pmobj_t): PRacingCarState; static;
   end;
 
 implementation
@@ -460,6 +462,27 @@ begin
     if Assigned(TSpeedRaceData.race_cars[LIndex]) and (TSpeedRaceData.race_cars[LIndex].key = AKey) then
     begin
       Result := TSpeedRaceData.race_cars[LIndex];
+      exit;
+    end;
+end;
+
+//==============================================================================
+//
+// SH_FindCarState
+// The 3D model of a car asks for its tires and its livery (OpenGL)
+//
+//==============================================================================
+class function TSpeedRaceRoutines.SH_FindCarState(const AMobj: Pmobj_t): PRacingCarState;
+var
+  LIndex: integer;
+begin
+  Result := nil;
+  if not Assigned(AMobj) or not Assigned(TSpeedRaceData.race_controller) then
+    exit;
+  for LIndex := 0 to TSpeedRaceData.race_controller.Count - 1 do
+    if TSpeedRaceData.race_cars[LIndex] = AMobj then
+    begin
+      Result := TSpeedRaceData.race_controller.Cars[LIndex];
       exit;
     end;
 end;

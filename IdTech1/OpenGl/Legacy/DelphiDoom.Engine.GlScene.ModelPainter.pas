@@ -12,9 +12,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit DelphiDoom.Engine.GlScene.ModelPainter;
+
+{$I Doom32.inc}
 
 interface
 
@@ -223,7 +223,10 @@ begin
   TConsolePrinter.Printf('**drawing model %d'#13#10, [AIndex]);
 {$ENDIF}
 
-  if LModelItem.model.modeltype in [mt_ddmodel, mt_dmx] then
+  if LModelItem.model.modeltype = mt_extension then
+    // a format of the game: the model may look different for each thing (the cars of Speed Haste)
+    LModelItem.model.model.DrawThing(ASprite.mo, LInfo.startframe)
+  else if LModelItem.model.modeltype in [mt_ddmodel, mt_dmx] then
   begin
     if TTickState.isgamesuspended then
     begin
