@@ -37,8 +37,18 @@ type
     procedure SenzaClientIBotDovrebberoGirareDaSoli;
     [Test]
     procedure ConCgameIlClientDovrebbeDisegnareGliSnapshot;
-    [Test]
-    procedure LaDemoVeraDiOpenArenaDovrebbeArrivareInFondoColProtocollo71;
+    /// <summary>
+    ///   A real demo of OpenArena 0.8.8, played by the program without a screen with com_protocol of the demo until
+    ///   the report of the timedemo: boomtest.dm_68 is in missionpack\mp-pak0.pk3 (its map, cratere3, is in no pk3),
+    ///   the .dm_70 in baseoa\pak6-misc.pk3 (schism-b2 is no more in 0.8.8), demo088-test1.dm_71 in
+    ///   baseoa\pak6-patch088.pk3
+    /// </summary>
+    [TestCase('dm_68 boomtest', 'boomtest,68,missionpack')]
+    [TestCase('dm_70 flyby_oa_dm3', 'flyby_oa_dm3,70,')]
+    [TestCase('dm_70 stress_schism', 'stress_schism,70,')]
+    [TestCase('dm_71 demo088-test1', 'demo088-test1,71,')]
+    procedure LaDemoVeraDiOpenArenaDovrebbeArrivareInFondoColSuoProtocollo(const AName: string; AProtocol: Integer;
+      const AGameFolder: string);
   end;
 
 implementation
@@ -193,17 +203,24 @@ begin
   end;
 end;
 
-procedure TTestQ3Reach.LaDemoVeraDiOpenArenaDovrebbeArrivareInFondoColProtocollo71;
+procedure TTestQ3Reach.LaDemoVeraDiOpenArenaDovrebbeArrivareInFondoColSuoProtocollo(const AName: string;
+  AProtocol: Integer; const AGameFolder: string);
 var
   LServer: TQ3DedicatedServer;
   LOptions: TQ3ProgramOptions;
   LError: string;
   LClock: IClock;
+  LDemoFile: string;
+  LArguments: TArray<string>;
 begin
-  // demo088-test1.dm_71 sta in pak6-patch088.pk3; il timedemo legge uno snapshot per giro
-  Assert.IsTrue(TQ3CommandLine.Parse(['-fs_basepath', OpenArenaFolder, '-fs_homepath', FHome,
-    '+set', 'com_protocol', '71', '+set', 'timedemo', '1', '+demo', 'demo088-test1', '-frames', '4000'], LOptions,
-    LError), LError);
+  LArguments := ['-fs_basepath', OpenArenaFolder, '-fs_homepath', FHome];
+  if AGameFolder <> '' then
+    LArguments := LArguments + ['+set', 'fs_game', AGameFolder];
+  // il timedemo legge uno snapshot per giro: 4000 giri bastano alla piu' lunga (3389 messaggi)
+  LArguments := LArguments + ['+set', 'com_protocol', IntToStr(AProtocol), '+set', 'timedemo', '1', '+demo', AName,
+    '-frames', '4000'];
+  Assert.IsTrue(TQ3CommandLine.Parse(LArguments, LOptions, LError), LError);
+  LDemoFile := Format('Demo file: demos/%s.dm_%d', [AName, AProtocol]);
   LClock := TManualClock.Create;
   LServer := TQuake3Factory.CreateDedicatedServer(LOptions, TQ3ClockAdapter.Create(LClock),
     procedure(AText: string)
@@ -212,7 +229,7 @@ begin
     end);
   try
     Assert.AreEqual(Q3_EXIT_OK, LServer.Run, FOutput.ToString);
-    Assert.IsTrue(FOutput.ToString.Contains('Demo file: demos/demo088-test1.dm_71'), FOutput.ToString);
+    Assert.IsTrue(FOutput.ToString.Contains(LDemoFile), FOutput.ToString);
     // il rapporto del timedemo esce solo quando la demo arriva in fondo
     Assert.IsTrue(FOutput.ToString.Contains(' frames, '), FOutput.ToString);
     Assert.IsFalse(FOutput.ToString.Contains('Demo file was truncated.'), FOutput.ToString);

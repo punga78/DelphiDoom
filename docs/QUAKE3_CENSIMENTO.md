@@ -9,7 +9,7 @@ Censimento dei moduli del C (`Reference\quake3\code`, righe contate il 2026-11-1
 | `botlib` | 34.690 | `IdTech4\Aas`, `IdTech4\BotAi` | quasi tutto (AAS, routing, reach, cluster; goal, move, gen, ea, chat, weapon, char); parita' sul C vero |
 | `qcommon` `vm*.c` | ~1.700 | `IdTech4\Qvm` | fatto (#120); 12 `.qvm` di OpenArena caricati ed eseguiti |
 | `qcommon` `cm_*.c` | ~6.500 | `IdTech4\Collision` | fatto (#118), 72 mappe di OpenArena |
-| `qcommon` `msg.c`, `huffman.c`, `net_chan.c` | ~3.000 | `IdTech4\NetQ3` | fatto (#117, #237), demo `.dm_68` |
+| `qcommon` `msg.c`, `huffman.c`, `net_chan.c` | ~3.000 | `IdTech4\NetQ3` | fatto (#117, #237), demo `.dm_68`; parser provato contro il C sulle 11 demo vere di OpenArena (`.dm_68`, `.dm_70`, `.dm_71`) |
 | `qcommon` `common.c`, `cmd.c`, `cvar.c` | ~4.500 | `Framework\Base\Console` (profilo Quake III) | fatto in parte (cvar, comandi, riga di input); manca il ciclo `Com_Frame` |
 | `qcommon` `files.c` | ~3.000 | `Framework\Formati\Wad` (`TPakPathResolver`, #251) | pk3 in lettura; mancano `FS_*` (handle, `fs_game`, pak pure, liste di file) |
 | `qcommon` `unzip.c`, `md4.c` | ~2.000 | `Framework\Formati\Wad`, `Framework\Matematica\MathCore` | fatto |
@@ -52,7 +52,7 @@ Censimento dei moduli del C (`Reference\quake3\code`, righe contate il 2026-11-1
 | 7 | Programma `Quake3` | 2-6 | 1 ondata | da fare |
 | 8 | Prove: avvio, menu (UI QVM), mappa con bot, demo; decine di esecuzioni senza finestra | 7 | 1 ondata (a macchina scarica) | da fare |
 
-Ordine di grandezza: 6-10 ondate da 5 agenti se i `.qvm` si riusano (resta vero). Rischi: prestazioni del renderer e del ciclo (misure a macchina scarica), residui senza oracolo di #237 (`sv_snapshot`, MDR/MD4, protocolli `.dm_70/.dm_71`, #251).
+Ordine di grandezza: 6-10 ondate da 5 agenti se i `.qvm` si riusano (resta vero). Rischi: prestazioni del renderer e del ciclo (misure a macchina scarica), residui senza oracolo di #237 (`sv_snapshot`, MDR/MD4, protocolli `.dm_70/.dm_71`, #251). **Aggiornamento #288 (2026-12-25)**: MD4 fatto (#251, `IdTech4\Q3Render`); le demo `.dm_68`/`.dm_70`/`.dm_71` vere sono nei `.pk3` di OpenArena 0.8.8 e hanno l'oracolo del C (`Tests.Net.Q3.RealDemos`); MDR resta fuori (e' di ioquake3, non e' in `Reference\quake3` e OpenArena non ne ha).
 
 ## 4. Cosa ha fatto la fase 2a
 
