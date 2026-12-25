@@ -101,6 +101,8 @@ begin
   RegisterIfDeclared('idTarget_Tip', TD3TargetTip.SaveClass, TD3TargetTip.RestoreClass);
   RegisterIfDeclared('idTarget_SetInfluence', TD3TargetSetInfluence.SaveClass, TD3TargetSetInfluence.RestoreClass);
   RegisterIfDeclared('idFuncRadioChatter', TD3FuncRadioChatter.SaveClass, TD3FuncRadioChatter.RestoreClass);
+  // no members: the fades are of the sound world, not saved (nor by the original)
+  RegisterIfDeclared('idTarget_FadeSoundClass', nil, nil);
   // the classes that still blocked mars_city1 (T33), in the order of their dependencies
   RegisterIfDeclared('idMover', TD3Mover.SaveClass, TD3Mover.RestoreClass);
   RegisterIfDeclared('idMover_Binary', TD3MoverBinary.SaveClass, TD3MoverBinary.RestoreClass);

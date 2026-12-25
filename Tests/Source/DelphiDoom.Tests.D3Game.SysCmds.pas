@@ -36,6 +36,8 @@ type
     procedure RunDamage(const ALine: AnsiString);
     procedure RunGive(const ALine: AnsiString);
     procedure RunScript(const ALine: AnsiString);
+    procedure RunNotarget;
+    procedure RunFrames;
   public
     /// <summary>A map with a player, loaded</summary>
     [Setup]
@@ -59,14 +61,25 @@ type
     procedure ScriptDovrebbeEseguireIlTestoInUnaFunzioneNumerata;
     [Test]
     procedure ScriptConUnErroreNonDovrebbeEseguireNulla;
+    [Test]
+    procedure NotargetDovrebbeAccendereESpegnereIlFlagDelGiocatore;
+    [Test]
+    procedure NotargetDovrebbeRifiutareUnGiocatoreMorto;
+    [Test]
+    procedure ConNotargetIlGiocatoreNonDovrebbeEssereAttaccatoAVista;
+    [Test]
+    procedure FadeOutDiSysDovrebbeSfumareLaVistaVersoIlColore;
+    [Test]
+    procedure FadeInEFadeToDiSysDovrebberoSfumareVersoLAlfaDelComando;
   end;
 
 implementation
 
 uses
   System.SysUtils, DelphiDoom.IdLib.Text.CmdArgs, DelphiDoom.Decl.Factory, DelphiDoom.Decl.Source.Memory,
-  DelphiDoom.D3Game.SysCmds.Damage, DelphiDoom.D3Game.SysCmds.Give, DelphiDoom.Tests.D3Game.MapRig,
-  DelphiDoom.Tests.D3Game.SyntheticData;
+  DelphiDoom.D3Game.SysCmds.Damage, DelphiDoom.D3Game.SysCmds.Give, DelphiDoom.D3Game.SysCmds.Notarget,
+  DelphiDoom.D3Game.AI.Sight.Intf, DelphiDoom.D3Game.AI.Sight, DelphiDoom.D3Game.AI.SightWorld,
+  DelphiDoom.Tests.D3Game.MapRig, DelphiDoom.Tests.D3Game.SyntheticData;
 
 const
   SMap = 'maps/a';
@@ -78,6 +91,11 @@ const
     'entityDef ammo_types { "ammo_bullets" "1" }'#10 +
     'entityDef damage_moverCrush { "damage" "10" }'#10;
   SETTLE_FRAMES = 10;
+  // the declarations of the three fades of sys (doom_events.script)
+  SFadeEvents: AnsiString =
+    'scriptEvent void fadeIn( vector color, float time );'#10 +
+    'scriptEvent void fadeOut( vector color, float time );'#10 +
+    'scriptEvent void fadeTo( vector color, float alpha, float time );'#10;
 
 procedure TTestD3GameSysCmds.Setup;
 var
@@ -87,7 +105,7 @@ var
 begin
   FFiles := TIdLibMemoryFileSystem.Create;
   FFilesRef := FFiles;
-  FFiles.SetFile('script/doom_defs.script', TD3SyntheticData.DOOM_DEFS);
+  FFiles.SetFile('script/doom_defs.script', TD3SyntheticData.DOOM_DEFS + SFadeEvents);
   FFiles.SetFile('script/doom_main.script', TD3SyntheticData.DOOM_MAIN);
   FFiles.SetFile(SMap + '.map', TD3MapRig.MapText(True));
   FLog := TIdLibLogRecorder.Create;
@@ -252,6 +270,92 @@ begin
     FComposition.Runner.RunFrame(LIndex);
   Assert.IsFalse(Logged('broken command' + sLineBreak));
   Assert.IsFalse(Logged('sys.println: broken command'));
+end;
+
+procedure TTestD3GameSysCmds.RunNotarget;
+var
+  LArgs: TIdCmdArgs;
+begin
+  LArgs := TIdCmdArgs.Create;
+  try
+    LArgs.TokenizeString('notarget', False);
+    TD3NotargetCommand.Execute(FComposition.Game, LArgs);
+  finally
+    LArgs.Free;
+  end;
+end;
+
+procedure TTestD3GameSysCmds.RunFrames;
+var
+  LIndex: Integer;
+begin
+  for LIndex := SETTLE_FRAMES + 1 to 2 * SETTLE_FRAMES do
+    FComposition.Runner.RunFrame(LIndex);
+end;
+
+procedure TTestD3GameSysCmds.NotargetDovrebbeAccendereESpegnereIlFlagDelGiocatore;
+begin
+  Assert.IsFalse(LocalPlayer.NoTarget);
+  RunNotarget;
+  Assert.IsTrue(LocalPlayer.NoTarget);
+  Assert.IsTrue(Logged('notarget ON'), 'on');
+  RunNotarget;
+  Assert.IsFalse(LocalPlayer.NoTarget);
+  Assert.IsTrue(Logged('notarget OFF'), 'off');
+end;
+
+procedure TTestD3GameSysCmds.NotargetDovrebbeRifiutareUnGiocatoreMorto;
+begin
+  RunDamage('damage ' + LocalPlayer.GetName + ' 1000');
+  RunNotarget;
+  Assert.IsTrue(Logged('You must be alive'), 'message');
+  Assert.IsFalse(LocalPlayer.NoTarget);
+end;
+
+procedure TTestD3GameSysCmds.ConNotargetIlGiocatoreNonDovrebbeEssereAttaccatoAVista;
+var
+  LSight: ID3SightWorld;
+  LEye: TD3SightEye;
+begin
+  LSight := TD3GameSightWorld.Create(FComposition.Game, FComposition.Game);
+  // an AI of another team (the player is of the team 0)
+  LEye := Default(TD3SightEye);
+  LEye.Team := 1;
+  Assert.AreEqual(D3_ATTACK_ON_SIGHT or D3_ATTACK_ON_DAMAGE or D3_ATTACK_ON_ACTIVATE,
+    TD3AISight.ReactionTo(LEye, LSight.Describe(LocalPlayer)));
+  RunNotarget;
+  // don't attack on sight when attacker is notargeted
+  Assert.AreEqual(D3_ATTACK_ON_DAMAGE or D3_ATTACK_ON_ACTIVATE,
+    TD3AISight.ReactionTo(LEye, LSight.Describe(LocalPlayer)));
+end;
+
+procedure TTestD3GameSysCmds.FadeOutDiSysDovrebbeSfumareLaVistaVersoIlColore;
+var
+  LTime: Integer;
+begin
+  RunScript('sys.fadeOut( ''1 0.5 0'', 2 );');
+  LTime := FComposition.Game.Time;
+  RunFrames;
+  Assert.AreEqual(Single(1), LocalPlayer.View.Fading.FadeToColor.X);
+  Assert.AreEqual(Single(0.5), LocalPlayer.View.Fading.FadeToColor.Y);
+  Assert.AreEqual(Single(1), LocalPlayer.View.Fading.FadeToColor.W, 'fadeOut: alpha 1');
+  Assert.AreEqual(1, LocalPlayer.View.Fading.Fades);
+  // SEC2MS( 2 ) after the frame of the call (the script runs in the first of the frames)
+  Assert.IsTrue(Abs(LocalPlayer.View.Fading.FadeTime - (LTime + 2000)) <= 16 * 2,
+    Format('fadeTime %d', [LocalPlayer.View.Fading.FadeTime]));
+  Assert.IsTrue(LocalPlayer.View.Fading.CoveredViews > 0, 'the views drawn since are covered');
+end;
+
+procedure TTestD3GameSysCmds.FadeInEFadeToDiSysDovrebberoSfumareVersoLAlfaDelComando;
+begin
+  RunScript('sys.fadeIn( ''0 0 0'', 1 );');
+  RunFrames;
+  Assert.AreEqual(Single(0), LocalPlayer.View.Fading.FadeToColor.W, 'fadeIn: alpha 0');
+  RunScript('sys.fadeTo( ''0 0 1'', 0.25, 0 );');
+  RunFrames;
+  Assert.AreEqual(Single(0.25), LocalPlayer.View.Fading.FadeToColor.W, 'fadeTo: the alpha given');
+  Assert.AreEqual(Single(0.25), LocalPlayer.View.Fading.FadeColor.W, 'a time of 0: the colour at once');
+  Assert.AreEqual(2, LocalPlayer.View.Fading.Fades);
 end;
 
 end.

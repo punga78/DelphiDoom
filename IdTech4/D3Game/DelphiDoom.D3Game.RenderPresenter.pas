@@ -353,8 +353,8 @@ begin
   AParms.Axis := ToGeoAxis(AEntity.RenderAxis);
   for LElement := 0 to D3_MAX_ENTITY_SHADER_PARMS - 1 do
     AParms.ShaderParms[LElement] := AEntity.GetShaderParm(LElement);
-  // ParseSpawnArgsToRenderEntity: the skin of the spawn args (the default skin of a model def is not ported)
-  AParms.CustomSkin := AEntity.SpawnArgs.GetString('skin');
+  // renderEntity.customSkin: the skin of the spawn args, or of SetSkin (the default skin of a model def is not ported)
+  AParms.CustomSkin := AEntity.CustomSkin;
   // the guis of the entity by name (idEntity::Spawn: gui, gui2, gui3), seventh slice
   AParms.Guis[0] := AEntity.SpawnArgs.GetString('gui');
   AParms.Guis[1] := AEntity.SpawnArgs.GetString('gui2');

@@ -28,7 +28,8 @@ interface
 uses
   System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Angles, DelphiDoom.MathCore.Float.Mat3,
   DelphiDoom.D3Game.SaveGame.Intf, DelphiDoom.D3Game.PlayerView.Types, DelphiDoom.D3Game.PlayerView.Angles,
-  DelphiDoom.D3Game.PlayerView.Bob, DelphiDoom.D3Game.PlayerView.Accels, DelphiDoom.D3Game.PlayerView.Feedback;
+  DelphiDoom.D3Game.PlayerView.Bob, DelphiDoom.D3Game.PlayerView.Accels, DelphiDoom.D3Game.PlayerView.Feedback,
+  DelphiDoom.D3Game.PlayerView.Fade;
 
 type
   /// <summary>
@@ -42,6 +43,7 @@ type
     FBob: TD3PlayerViewBob;
     FAccels: TD3PlayerViewAccels;
     FFeedback: TD3PlayerViewFeedback;
+    FFade: TD3PlayerViewFade;
     FZoomFov: TD3ViewInterpolate;
     FFirstPersonViewOrigin: TIdVec3;
     FFirstPersonViewAxis: TIdMat3;
@@ -91,6 +93,8 @@ type
     property Accels: TD3PlayerViewAccels read FAccels;
     /// <summary>The kicks and the blobs (idPlayerView)</summary>
     property Feedback: TD3PlayerViewFeedback read FFeedback;
+    /// <summary>The fade of the view (idPlayerView::Fade, Flash, ScreenFade)</summary>
+    property Fading: TD3PlayerViewFade read FFade;
     /// <summary>firstPersonViewOrigin</summary>
     property FirstPersonViewOrigin: TIdVec3 read FFirstPersonViewOrigin;
     /// <summary>firstPersonViewAxis</summary>
@@ -106,7 +110,7 @@ type
     property LargestGunAngle: Single read FLargestGunAngle;
     /// <summary>
     ///   The view part of idPlayer::Save: the angles, the bob, the logged accelerations, the kicks (idPlayerView),
-    ///   zoomFov, the first person view and the three counts of the port
+    ///   zoomFov, the first person view, the three counts of the port and the fade of the view
     /// </summary>
     procedure SaveTo(const ASave: ID3SaveGame);
     /// <summary>The restore of <c>SaveTo</c></summary>
@@ -137,12 +141,14 @@ begin
   FBob := TD3PlayerViewBob.Create(ASettings);
   FAccels := TD3PlayerViewAccels.Create;
   FFeedback := TD3PlayerViewFeedback.Create(ASettings, ARandomInt);
+  FFade := TD3PlayerViewFade.Create;
   FZoomFov.Init(0, 0, 0, 0);
   FFirstPersonViewAxis := TIdMat3.Identity;
 end;
 
 destructor TD3PlayerView.Destroy;
 begin
+  FFade.Free;
   FFeedback.Free;
   FAccels.Free;
   FBob.Free;
@@ -162,6 +168,7 @@ begin
   ASave.WriteFloat(FLargestKick);
   ASave.WriteInt(FWeaponPlacements);
   ASave.WriteFloat(FLargestGunAngle);
+  FFade.SaveTo(ASave);
 end;
 
 procedure TD3PlayerView.RestoreFrom(const ARestore: ID3RestoreGame);
@@ -176,6 +183,7 @@ begin
   FLargestKick := ARestore.ReadFloat;
   FWeaponPlacements := ARestore.ReadInt;
   FLargestGunAngle := ARestore.ReadFloat;
+  FFade.RestoreFrom(ARestore);
 end;
 
 function TD3PlayerView.DefaultFov: Single;

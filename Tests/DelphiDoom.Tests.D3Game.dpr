@@ -128,7 +128,10 @@ uses
   DelphiDoom.Tests.D3Game.SaveClasses in 'Source\DelphiDoom.Tests.D3Game.SaveClasses.pas',
   DelphiDoom.Tests.D3Game.SaveGameParity in 'Source\DelphiDoom.Tests.D3Game.SaveGameParity.pas',
   DelphiDoom.Tests.D3Game.SaveClassTable in 'Source\DelphiDoom.Tests.D3Game.SaveClassTable.pas',
-  DelphiDoom.Tests.D3Game.FakeSaveClasses in 'Source\DelphiDoom.Tests.D3Game.FakeSaveClasses.pas';
+  DelphiDoom.Tests.D3Game.FakeSaveClasses in 'Source\DelphiDoom.Tests.D3Game.FakeSaveClasses.pas',
+  DelphiDoom.Tests.D3Game.PlayerViewFade in 'Source\DelphiDoom.Tests.D3Game.PlayerViewFade.pas',
+  DelphiDoom.Tests.D3Game.FakeWeaponMeleeHost in 'Source\DelphiDoom.Tests.D3Game.FakeWeaponMeleeHost.pas',
+  DelphiDoom.Tests.D3Game.WeaponMelee in 'Source\DelphiDoom.Tests.D3Game.WeaponMelee.pas';
 
 var
   Runner: ITestRunner;

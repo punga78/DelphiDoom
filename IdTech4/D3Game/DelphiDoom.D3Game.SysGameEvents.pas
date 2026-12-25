@@ -3,7 +3,8 @@
 {  DelphiDoom: Doom 3 game library - the events of sys that reach the game     }
 {                                                                              }
 {  Port of Doom 3 (id Software): game\script\Script_Thread.cpp                 }
-{  (idThread::Event_Trigger, Event_CacheSoundShader, Event_InfluenceActive).   }
+{  (idThread::Event_Trigger, Event_CacheSoundShader, Event_InfluenceActive,    }
+{  Event_FadeIn, Event_FadeOut, Event_FadeTo).                                 }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -27,7 +28,8 @@ uses
 type
   /// <summary>
   ///   The handlers of the class of the threads for the events of <c>sys</c> that act on the game:
-  ///   <c>trigger</c>, <c>cacheSoundShader</c> and <c>influenceActive</c> (the local player is under an influence).
+  ///   <c>trigger</c>, <c>cacheSoundShader</c>, <c>influenceActive</c> (the local player is under an influence) and
+  ///   <c>fadeIn</c>, <c>fadeOut</c>, <c>fadeTo</c> (the fade of the view of the local player).
   ///   Signals and the guis of the entity are not ported.
   /// </summary>
   TD3SysGameEvents = class
@@ -44,11 +46,22 @@ implementation
 uses
   DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef, DelphiDoom.DoomScript.Thread,
   DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Camera, DelphiDoom.D3Game.SoundShaders.Intf,
-  DelphiDoom.D3Game.Player;
+  DelphiDoom.D3Game.Player, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Vec4;
 
 const
   SEntityNotFound = 'Entity not found';
   SNotACamera = 'Entity is not a camera';
+
+// idThread::Event_FadeIn, Event_FadeOut, Event_FadeTo: player->playerView.Fade( color and alpha, SEC2MS( time ) )
+procedure FadeLocalPlayer(const AGame: TD3GameLocal; const AColor: TIdVec3; const AAlpha, ATime: Single);
+var
+  LPlayer: TD3Entity;
+begin
+  LPlayer := AGame.GetLocalPlayer;
+  if LPlayer is TD3Player then
+    TD3Player(LPlayer).FadeView(TIdVec4.Create(AColor.X, AColor.Y, AColor.Z, AAlpha),
+      TDoomScriptConvert.SecToMs(ATime));
+end;
 
 class procedure TD3SysGameEvents.Declare(const AMachine: TDoomScriptMachine; const AGame: TD3GameLocal);
 var
@@ -104,6 +117,21 @@ begin
     procedure(const ATarget: TObject; const ADefinition: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
     begin
       LGame.SetCamera(nil);
+    end);
+  AMachine.Context.ThreadClass.AddEvent(AMachine.SysEvents.FadeIn,
+    procedure(const ATarget: TObject; const ADefinition: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      FadeLocalPlayer(LGame, AArgs[0].VectorValue, 0.0, AArgs[1].FloatValue);
+    end);
+  AMachine.Context.ThreadClass.AddEvent(AMachine.SysEvents.FadeOut,
+    procedure(const ATarget: TObject; const ADefinition: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      FadeLocalPlayer(LGame, AArgs[0].VectorValue, 1.0, AArgs[1].FloatValue);
+    end);
+  AMachine.Context.ThreadClass.AddEvent(AMachine.SysEvents.FadeTo,
+    procedure(const ATarget: TObject; const ADefinition: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      FadeLocalPlayer(LGame, AArgs[0].VectorValue, AArgs[1].FloatValue, AArgs[2].FloatValue);
     end);
 end;
 

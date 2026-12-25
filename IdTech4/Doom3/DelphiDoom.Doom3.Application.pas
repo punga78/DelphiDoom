@@ -79,7 +79,7 @@ uses
   DelphiDoom.Doom3.GuiDrawing.Types, DelphiDoom.D3Game.HeadStats.Intf, DelphiDoom.D3Game.DamageZoneStats.Intf,
   DelphiDoom.D3Game.SmokeParticles,
   DelphiDoom.D3Game.SmokeRunner, DelphiDoom.D3Game.SmokeRenderModel,
-  DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Player, DelphiDoom.D3Game.Weapon,
+  DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Player, DelphiDoom.D3Game.Weapon, DelphiDoom.D3Game.Weapon.Melee,
   DelphiDoom.D3Game.PlayerWeapon.Intf, DelphiDoom.D3Game.PlayerAnimation, DelphiDoom.D3Game.PlayerAnimation.Types,
   DelphiDoom.Models.Anim.Types, DelphiDoom.Audio.SoundSample.Statistics,
   DelphiDoom.Doom3.AICombatSummary, DelphiDoom.Doom3.DeadActorsSummary, System.Classes, DelphiDoom.D3Host.Types,
@@ -163,6 +163,8 @@ const
   SSummaryPlayerPhysics = 'player physics: origin (%s %s %s), speed %s, on ground %d, crouched %d, water level %d; ' +
     'travelled %s, %d jumps, %d frames stepped, %d landings, largest fall delta %s, stamina %s, health %d; ' +
     'frozen %d frames (last at %d ms)';
+  SSummaryViewFade = 'player view fade: %d fades, %d flashes, %d views covered; colour now (%s %s %s %s)';
+  SSummaryMelee = 'player melee: %d swings, %d hits, %d that took damage, %d strikes on a surface';
   SGameEnded = 'the game ended the session after %d frames';
   SSummarySoundSamples = 'sound samples: %d asked for (%d loaded, %d defaulted, %d stereo), %d samples, %d kB, ' +
     '%d ms as listSounds, %d ms of sound';
@@ -657,6 +659,7 @@ var
   LFlashAdded: Integer;
   LFlashFreed: Integer;
   LLine: string;
+  LMelee: TD3WeaponMelee;
 
   // two decimals: x87 and SSE can differ in the last bit of a float
   function Round2(const AValue: Single): string;
@@ -696,6 +699,17 @@ begin
       LPlayer.Health, LPlayer.Movement.FrozenFrames, LPlayer.Movement.LastFrozenTime]));
   if TryPlayerAnimationLine(LPlayer, LLine) then
     Print(LLine);
+  // only when they happened: the summary of a run without them does not change
+  if (LPlayer.View.Fading.Fades > 0) or (LPlayer.View.Fading.Flashes > 0) then
+    Print(Format(SSummaryViewFade, [LPlayer.View.Fading.Fades, LPlayer.View.Fading.Flashes,
+      LPlayer.View.Fading.CoveredViews, Round2(LPlayer.View.Fading.FadeColor.X),
+      Round2(LPlayer.View.Fading.FadeColor.Y), Round2(LPlayer.View.Fading.FadeColor.Z),
+      Round2(LPlayer.View.Fading.FadeColor.W)]));
+  LMelee := nil;
+  if Assigned(LWeapon) and (LWeapon.GetEntity is TD3Weapon) then
+    LMelee := TD3Weapon(LWeapon.GetEntity).Melee;
+  if Assigned(LMelee) and (LMelee.Swings > 0) then
+    Print(Format(SSummaryMelee, [LMelee.Swings, LMelee.Hits, LMelee.Damages, LMelee.Strikes]));
 end;
 
 procedure TD3HeadlessApplication.PrintSoundSummary(const AEngine: TD3Engine);

@@ -5,7 +5,7 @@
 {  Port of Doom 3 (id Software): game\Entity.cpp (idEntity::GetFloorPos) and   }
 {  game\Game_local.cpp (gameLocal.entities of the clients, activeEntities,     }
 {  InPlayerPVS). The PVS between two entities of idAI::Event_FindEnemyAI, the  }
-{  noclip and the notarget of the player and the ladders are not ported.       }
+{  noclip of the player and the ladders are not ported.                        }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -138,6 +138,7 @@ begin
   Result.Hidden := LEntity.IsHidden;
   Result.Dormant := LEntity.IsDormant;
   Result.Health := LEntity.Health;
+  Result.NoTarget := LEntity.NoTarget;
   Result.Origin := LEntity.GetPhysics.GetOrigin;
   Result.EyePosition := Result.Origin;
   if LEntity is TD3Actor then

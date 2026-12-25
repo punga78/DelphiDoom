@@ -45,14 +45,18 @@ type
     procedure IlGiocatoreDovrebbeAvereLArmaEIlSuoModello;
     [Test]
     procedure LArmaDovrebbeAndarseneColGiocatoreSenzaToccareLaMemoriaLiberata;
+    /// <summary>idPlayer::Restore zeroes usercmd.flags and oldFlags</summary>
+    [Test]
+    procedure UnImpulsoGiaEseguitoNonDovrebbeRipetersiDopoIlCaricamento;
   end;
 
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Decl.Factory, DelphiDoom.Decl.Source.Memory, DelphiDoom.D3Game.Types,
-  DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Weapon, DelphiDoom.Tests.D3Game.MapRig,
-  DelphiDoom.Tests.D3Game.SyntheticData, DelphiDoom.Tests.D3Game.FreedInstancePoison;
+  System.SysUtils, System.Classes, DelphiDoom.Decl.Factory, DelphiDoom.Decl.Source.Memory, DelphiDoom.D3Game.Types,
+  DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Weapon, DelphiDoom.D3Game.Player, DelphiDoom.D3Game.GameSaveGame,
+  DelphiDoom.D3Game.TestUsercmds, DelphiDoom.Tests.D3Game.MapRig, DelphiDoom.Tests.D3Game.SyntheticData,
+  DelphiDoom.Tests.D3Game.FreedInstancePoison;
 
 const
   SMapName = 'maps/a';
@@ -152,6 +156,53 @@ begin
   end;
   Assert.IsNull(FComposition.Game.FindEntity(SWeaponName), 'the weapon goes with the player');
   Assert.IsNull(FComposition.Game.FindEntity(SWorldModelName), 'and its world model');
+end;
+
+procedure TTestD3GamePlayerWeaponEntity.UnImpulsoGiaEseguitoNonDovrebbeRipetersiDopoIlCaricamento;
+var
+  LRestored: TD3GameComposition;
+  LStream: TMemoryStream;
+  LSaver: TD3GameSaveGame;
+  LPlayer: TD3Player;
+begin
+  FFiles.SetFile('maps/a.map', AnsiString(StringReplace(string(TD3MapRig.MapText(True)),
+    '"classname" "worldspawn"', '"classname" "worldspawn"'#10'"no_Weapons" "1"', [])));
+  Compose(TD3SyntheticData.DECLS);
+  FComposition.Loader.LoadMap(SMapName);
+  FComposition.Runner.RunFrame(1);
+  LPlayer := FComposition.Game.GetLocalPlayer as TD3Player;
+  Assert.IsTrue(LPlayer.Weapons.HiddenWeapon, 'no_Weapons hides the weapon');
+  // impulse 0 raises the fists: the synthetic usercmds flip UCF_IMPULSE_SEQUENCE
+  FComposition.TestUsercmds.SendImpulse(0);
+  FComposition.Runner.RunFrame(1);
+  Assert.IsFalse(LPlayer.Weapons.HiddenWeapon, 'the impulse raises the weapon');
+  LStream := TMemoryStream.Create;
+  LRestored := nil;
+  try
+    LSaver := FComposition.CreateSaveGame;
+    try
+      LSaver.Save(LStream);
+    finally
+      LSaver.Free;
+    end;
+    LRestored := TD3GameComposition.Create(FFilesRef, FLogRef, FManager, FConsole.CVars);
+    LRestored.Loader.LoadMap(SMapName);
+    LSaver := LRestored.CreateSaveGame;
+    try
+      LStream.Position := 0;
+      LSaver.Restore(LStream);
+    finally
+      LSaver.Free;
+    end;
+    LPlayer := LRestored.Game.GetLocalPlayer as TD3Player;
+    // the usercmds of the new composition start with no sequence bit, as those of a new process
+    LRestored.Runner.RunFrame(1);
+    LRestored.Runner.RunFrame(1);
+    Assert.IsFalse(LPlayer.Weapons.HiddenWeapon, 'the impulse of before the save is not performed again');
+  finally
+    LRestored.Free;
+    LStream.Free;
+  end;
 end;
 
 initialization

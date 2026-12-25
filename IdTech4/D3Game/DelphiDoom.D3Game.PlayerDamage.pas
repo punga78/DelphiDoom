@@ -26,7 +26,8 @@ unit DelphiDoom.D3Game.PlayerDamage;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.MathCore.Float.Angles,
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Vec4, DelphiDoom.MathCore.Float.Mat3,
+  DelphiDoom.MathCore.Float.Angles,
   DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.Actor.Pain, DelphiDoom.D3Game.PlayerDamageCVars.Intf,
   DelphiDoom.D3Game.SaveGame.Intf;
 
@@ -89,6 +90,8 @@ type
     ClearAllJoints: TProc;
     /// <summary>The counts of the game: a damage, killed (the health went from above zero to zero or below)</summary>
     NoteDamage: TProc<Integer, Boolean>;
+    /// <summary>playerView.Fade( color, time ) of Killed; nil: no view</summary>
+    FadeView: TProc<TIdVec4, Integer>;
   end;
 
   /// <summary>An entity of a damage as the player sees it (nil in the C++: the world)</summary>
@@ -142,7 +145,7 @@ type
   ///   decides and calls the links in the order of the original; the sounds draw the random numbers of the game in
   ///   the player (the order of the calls is the order of the draws).
   ///   <para>Not ported (no effect, no call): the powerups (berserk), the influences, god mode, noclip, the team
-  ///   damage of multiplayer, g_debugDamage, the heart rate, the fade of the view, the ragdoll of the player
+  ///   damage of multiplayer, g_debugDamage, the heart rate, g_testDeath, the ragdoll of the player
   ///   (StartRagdoll is always false), OwnerDied and DropWeapon of the weapon, ClearPowerUps, the gibs and the
   ///   multiplayer death.</para>
   /// </summary>
@@ -258,6 +261,8 @@ const
   D3_ANIMCHANNEL_TORSO = 1;
   D3_ANIMCHANNEL_LEGS = 2;
   D3_DEATH_BLEND_FRAMES = 4;
+  // playerView.Fade( colorBlack, 12000 ) of Killed
+  D3_DEATH_FADE_TIME = 12000;
   // the float constants of the original (a Delphi literal is Extended)
   SKILL_EASY_SCALE: Single = 0.80;
   SKILL_HARD_SCALE: Single = 1.70;
@@ -679,7 +684,9 @@ begin
     Exit;
   end;
 
-  // the heart rate and the fade of the view are not ported
+  // the heart rate is not ported; g_testDeath is off
+  if Assigned(FLinks.FadeView) then
+    FLinks.FadeView(TIdVec4.Create(0.0, 0.0, 0.0, 1.0), D3_DEATH_FADE_TIME);
 
   SetDeadFlag(True);
   SetAnimState(D3_ANIMCHANNEL_LEGS, SLegsDeath, D3_DEATH_BLEND_FRAMES);

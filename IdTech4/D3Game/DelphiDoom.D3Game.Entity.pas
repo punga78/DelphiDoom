@@ -230,6 +230,8 @@ type
     FDormantStart: Integer;
     FHealth: Integer;
     FTakeDamage: Boolean;
+    FNoTarget: Boolean;
+    FCustomSkin: AnsiString;
     FName: AnsiString;
     FSpawnArgs: TIdDict;
     FSpawnNode: TIdLinkList<TD3Entity>;
@@ -318,6 +320,11 @@ type
     procedure EmitSound(const AKey: AnsiString; const AChannel: Integer);
     /// <summary>refSound.parms.soundShaderFlags |= flags</summary>
     procedure AddSoundFlags(const AFlags: Integer);
+    /// <summary>
+    ///   gameEdit->ParseSpawnArgsToRefSound( &amp;spawnArgs, &amp;refSound ), then refSound.shader = the shader of that
+    ///   name (idSound::SetSound)
+    /// </summary>
+    procedure ParseRefSound(const AShader: AnsiString);
     /// <summary>
     ///   The sound straight on the emitter (made if missing), with no random draw: the length in milliseconds that
     ///   the emitter of the sound world gives (0 without a sound world)
@@ -704,6 +711,18 @@ type
     property Health: Integer read FHealth;
     /// <summary>fl.takedamage: an entity that does not take damage ignores <c>Damage</c> (false until a class sets it)</summary>
     property TakeDamage: Boolean read FTakeDamage write FTakeDamage;
+    /// <summary>fl.notarget: the monsters never attack this entity on sight (the cheat <c>notarget</c>)</summary>
+    property NoTarget: Boolean read FNoTarget write FNoTarget;
+    /// <summary>
+    ///   renderEntity.customSkin, by name ('' for none): the key <c>skin</c> at the spawn (the default skin of a model
+    ///   def is not ported), then <c>SetSkin</c>
+    /// </summary>
+    property CustomSkin: AnsiString read FCustomSkin;
+    /// <summary>
+    ///   idEntity::SetSkin and Event_SetSkin: the skin of the render entity ('' for none); the presenter sees it at the
+    ///   next present, as the UpdateVisuals of the original
+    /// </summary>
+    procedure SetSkin(const ASkinName: AnsiString);
     /// <summary>idEntity::Pain: the entity took damage and is alive; false (it has no pain animation)</summary>
     function Pain(const ADamage: Integer): Boolean; overload; virtual;
     /// <summary>
@@ -836,6 +855,8 @@ begin
   ASave.WriteInt(LEntity.FDormantStart);
   ASave.WriteInt(LEntity.FHealth);
   ASave.WriteBool(LEntity.FTakeDamage);
+  ASave.WriteBool(LEntity.FNoTarget);
+  ASave.WriteString(LEntity.FCustomSkin);
   ASave.WriteBool(LEntity.FHidden);
   ASave.WriteInt(LEntity.FTargets.Count);
   for LIndex := 0 to LEntity.FTargets.Count - 1 do
@@ -903,6 +924,8 @@ begin
   LEntity.FDormantStart := ARestore.ReadInt;
   LEntity.FHealth := ARestore.ReadInt;
   LEntity.FTakeDamage := ARestore.ReadBool;
+  LEntity.FNoTarget := ARestore.ReadBool;
+  LEntity.FCustomSkin := ARestore.ReadString;
   // idEntity::Restore reads fl as it is: Hide and Show of a subclass would give takedamage, the contents and the
   // chat time again and draw numbers of the game after its seed was restored (what they change is in the save)
   LEntity.FHidden := ARestore.ReadBool;
@@ -975,6 +998,8 @@ begin
     FDormantStart := FGame.GetTime - D3_DELAY_DORMANT_TIME + FGame.GetMsec * 5;
 
   ReadShaderParms;
+  // the skin of ParseSpawnArgsToRenderEntity (the default skin of a model def is not ported)
+  FCustomSkin := FSpawnArgs.GetString('skin');
   FRefSound := TD3RefSound.Parse(FSpawnArgs);
   // the original looks the shader up while it reads the keys
   if Length(FRefSound.Shader) > 0 then
@@ -1059,6 +1084,11 @@ end;
 function TD3Entity.GetShaderParm(const AIndex: Integer): Single;
 begin
   Result := FShaderParms[AIndex];
+end;
+
+procedure TD3Entity.SetSkin(const ASkinName: AnsiString);
+begin
+  FCustomSkin := ASkinName;
 end;
 
 procedure TD3Entity.SetColor(const AColor: TIdVec4);
@@ -1154,6 +1184,11 @@ begin
     procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
     begin
       TD3Entity(ATarget).EventGetColor;
+    end);
+  AType.AddEvent(AEvents.SetSkin,
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3Entity(ATarget).SetSkin(AArgs[0].StringValue);
     end);
 end;
 
@@ -2872,6 +2907,14 @@ end;
 procedure TD3Entity.AddSoundFlags(const AFlags: Integer);
 begin
   FRefSound.Flags := FRefSound.Flags or AFlags;
+end;
+
+procedure TD3Entity.ParseRefSound(const AShader: AnsiString);
+begin
+  // ParseSpawnArgsToRefSound reads the parms again from the keys: the flags added by AddSoundFlags go, as in the
+  // original
+  FRefSound := TD3RefSound.Parse(FSpawnArgs);
+  FRefSound.Shader := AShader;
 end;
 
 procedure TD3Entity.FreeSoundEmitter;

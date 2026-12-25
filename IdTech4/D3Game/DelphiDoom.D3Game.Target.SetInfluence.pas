@@ -5,9 +5,8 @@
 {  Port of Doom 3 (id Software): game\Target.h, Target.cpp                     }
 {  (idTarget_SetInfluence: Spawn, Save, Restore, Event_Flash,                  }
 {  Event_ClearFlash, Event_GatherEntities, Event_Activate, Think,              }
-{  Event_RestoreInfluence). Not ported: the fade of the view of the flashes    }
-{  (idPlayerView::Fade), the fade of the sound classes, the guis of the        }
-{  entities, idSound::SetSound and the global material.                       }
+{  Event_RestoreInfluence). Not ported: the guis of the entities and the       }
+{  global material.                                                            }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -73,6 +72,9 @@ type
     FRestoreOnTrigger: Boolean;
     function LocalPlayer: TD3Entity;
     procedure EventFlash(const AFlash: Single; const AOut: Integer);
+    procedure EventClearFlash(const AFlash: Single);
+    procedure FadeWorldSounds(const ATo, AOverSeconds: Single);
+    class function FlashTime(const AFlash: Single): Integer; static;
     procedure EventGatherEntities;
     procedure EventActivate(const AActivator: TD3Entity);
     procedure EventRestoreInfluence;
@@ -124,7 +126,7 @@ uses
   DelphiDoom.MathCore.Float.Curve.Arithmetic.Scalar, DelphiDoom.Geometry.Bounds, DelphiDoom.DoomScript.Types,
   DelphiDoom.D3Game.Types, DelphiDoom.D3Game.ClipConvert,
   DelphiDoom.D3Game.Light, DelphiDoom.D3Game.Sound, DelphiDoom.D3Game.StaticEntity, DelphiDoom.D3Game.Player,
-  DelphiDoom.D3Game.PlayerInfluence;
+  DelphiDoom.D3Game.PlayerInfluence, DelphiDoom.D3Sound.Intf;
 
 const
   SSetInfluenceClass = 'idTarget_SetInfluence';
@@ -136,6 +138,8 @@ const
   SEC_TO_MS: Single = 1000.0;
   // the camera is activated just after the flash
   CAMERA_AFTER_FLASH: Single = 0.05;
+  // the world sounds go down by 40 dB under the influence
+  D3_WORLD_SOUNDS_FADE_DB: Single = -40.0;
 
 class function TD3SetInfluenceEvents.Define(const ARegistry: TDoomScriptEventRegistry): TD3SetInfluenceEvents;
 begin
@@ -208,7 +212,7 @@ begin
   AType.AddEvent(AEvents.ClearFlash,
     procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
     begin
-      // idPlayerView::Fade( vec4_zero, flash ): the fade of the view is not ported
+      TD3TargetSetInfluence(ATarget).EventClearFlash(AArgs[0].FloatValue);
     end);
 end;
 
@@ -304,15 +308,43 @@ begin
     Result := Game.GetLocalPlayer;
 end;
 
+class function TD3TargetSetInfluence.FlashTime(const AFlash: Single): Integer;
+begin
+  // Fade( color, int time ) of a float in seconds: the conversion of the original truncates the seconds, so a flash
+  // under one second is a fade at once
+  Result := Trunc(AFlash);
+end;
+
+procedure TD3TargetSetInfluence.FadeWorldSounds(const ATo, AOverSeconds: Single);
+var
+  LSoundWorld: ID3SoundWorld;
+begin
+  // gameSoundWorld->FadeSoundClasses( 0, to, over ): nothing in a game without sound
+  if not Assigned(Game) then
+    Exit;
+  LSoundWorld := Game.GetSoundWorld;
+  if Assigned(LSoundWorld) then
+    LSoundWorld.FadeSoundClasses(0, ATo, AOverSeconds);
+end;
+
+procedure TD3TargetSetInfluence.EventClearFlash(const AFlash: Single);
+var
+  LPlayer: TD3Entity;
+begin
+  LPlayer := LocalPlayer;
+  if Assigned(LPlayer) then
+    TD3Player(LPlayer).FadeView(TIdVec4.Create(0.0, 0.0, 0.0, 0.0), FlashTime(AFlash));
+end;
+
 procedure TD3TargetSetInfluence.EventFlash(const AFlash: Single; const AOut: Integer);
 var
   LPlayer: TD3Entity;
   LLength: Integer;
 begin
   LPlayer := LocalPlayer;
-  // player->playerView.Fade( idVec4( 1, 1, 1, 1 ), flash ): the fade of the view is not ported
   if Assigned(LPlayer) then
   begin
+    TD3Player(LPlayer).FadeView(TIdVec4.Create(1.0, 1.0, 1.0, 1.0), FlashTime(AFlash));
     if (AOut = 0) and (FFlashInSound <> '') then
       LPlayer.StartSoundShader(FFlashInSound, D3_SND_CHANNEL_VOICE, 0, LLength)
     else if (AOut <> 0) and (FFlashOutSound <> '') then
@@ -420,7 +452,6 @@ begin
     FRestoreOnTrigger := True;
   end;
 
-  // gameSoundWorld->FadeSoundClasses is not ported: only the state that it was done is kept
   LFadeTime := SpawnArgs.GetFloat('fadeWorldSounds');
   if FDelay > 0.0 then
   begin
@@ -428,11 +459,17 @@ begin
     FDelay := 0.0;
     // start any sound fading now
     if LFadeTime <> 0 then
+    begin
+      FadeWorldSounds(D3_WORLD_SOUNDS_FADE_DB, LFadeTime);
       FSoundFaded := True;
+    end;
     Exit;
   end
   else if (LFadeTime <> 0) and not FSoundFaded then
+  begin
+    FadeWorldSounds(D3_WORLD_SOUNDS_FADE_DB, LFadeTime);
     FSoundFaded := True;
+  end;
 
   if SpawnArgs.GetBool('triggerTargets') then
     ActivateTargets(AActivator);
@@ -490,8 +527,10 @@ begin
     if LEntity.SpawnArgs.GetBool('overlayDemonic') then
       LEntity.StartSound('snd_demonic', D3_SND_CHANNEL_DEMONIC, 0, LLength)
     else
-      // sound->SetSound( parm ): idSound::SetSound is not ported, the sound only stops
+    begin
       LEntity.StopSound(D3_SND_CHANNEL_ANY);
+      TD3Sound(LEntity).SetSound(LEntity.SpawnArgs.GetString('snd_demonic'));
+    end;
   end;
 
   // the guis of the render entities are not ported
@@ -543,6 +582,7 @@ var
   LColor: TIdVec3;
   LPlayer: TD3Entity;
   LCamera: TD3Entity;
+  LFadeTime: Single;
 begin
   if FFlashOut <> 0 then
     PostEventSec(FEvents.Flash, 0.0, [TDoomScriptConvert.FloatArg(FFlashOut), TDoomScriptConvert.IntArg(1)]);
@@ -575,9 +615,11 @@ begin
   for LNumber in FSoundList do
   begin
     LEntity := Game.GetEntityByNumber(LNumber);
-    // sound->SetSound( s_shader ): idSound::SetSound is not ported, the sound only stops
     if LEntity is TD3Sound then
+    begin
       LEntity.StopSound(D3_SND_CHANNEL_ANY);
+      TD3Sound(LEntity).SetSound(LEntity.SpawnArgs.GetString('s_shader'));
+    end;
   end;
 
   // the guis of the render entities and the global material are not ported
@@ -588,6 +630,10 @@ begin
     TD3Player(LPlayer).SetInfluenceView('', '', 0.0, nil);
     TD3Player(LPlayer).SetInfluenceFov(0);
   end;
+  // as the original: soundFaded is not cleared, the fade back does not look at it
+  LFadeTime := SpawnArgs.GetFloat('fadeWorldSounds');
+  if LFadeTime <> 0 then
+    FadeWorldSounds(0.0, LFadeTime / 2.0);
 end;
 
 end.

@@ -179,6 +179,7 @@ uses
   DelphiDoom.D3Game.EntityFx, DelphiDoom.D3Game.DeclFxDecls, DelphiDoom.D3Game.DeclFigures,
   DelphiDoom.D3Game.SysGameEvents, DelphiDoom.D3Game.DeclSoundShaders, DelphiDoom.D3Game.ScriptActors,
   DelphiDoom.D3Game.Target.SetInfluence, DelphiDoom.D3Game.FuncRadioChatter,
+  DelphiDoom.D3Game.Target.FadeSoundClass,
   DelphiDoom.D3Game.Entity.ThreadEvents, DelphiDoom.D3Game.Entity.KeyEvents, DelphiDoom.D3Game.Entity.PlaceEvents,
   DelphiDoom.D3Game.Entity.DormancyEvents,
   DelphiDoom.D3Game.PVS, DelphiDoom.D3Game.Dormancy, DelphiDoom.D3Game.DormancyCVar.Intf,
@@ -506,7 +507,7 @@ begin
   TD3AnimatedClasses.Declare(FClasses, FEvents, FMachine.Events, FGame, FAnimation, FFigures, FGravity);
   TD3AIClasses.Declare(FClasses, FEvents, FGame, FMachine.Events, FAnimation, FGravity, FFigures);
   // idWeapon, under idAnimatedEntity, and the weapon events of idPlayer
-  TD3WeaponClasses.Declare(FClasses, FMachine.Events, FGame, FAnimation);
+  TD3WeaponClasses.Declare(FClasses, FMachine.Events, FGame, FAnimation, FSmokeEmitter);
   // the animation events of idActor that the script of the player calls on itself
   TD3PlayerAnimationEvents.Declare(FClasses.GetClass(SPlayerClass), FMachine.Events, FGame);
   // exitTeleporter of idPlayer
@@ -524,6 +525,8 @@ begin
   // the influences and the radio chatter (#255), declared last so that the numbers of the types above stay
   TD3TargetSetInfluence.Declare(FClasses, FEvents, FMachine.Events, FGame);
   TD3FuncRadioChatter.Declare(FClasses, FEvents, FMachine.Events, FGame);
+  // the fade of the sound classes (#255), last for the same reason
+  TD3TargetFadeSoundClass.Declare(FClasses, FEvents, FMachine.Events, FGame);
   // the thread events of idEntity, which every class of the entities inherits
   TD3EntityThreadEvents.Declare(FClasses.GetClass(SEntityClass), FMachine);
   TD3EntityKeyEvents.Declare(FClasses.GetClass(SEntityClass), FMachine.Events, FGame);

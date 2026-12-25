@@ -62,7 +62,9 @@ type
     // idMover, idMover_Binary and idDoor (the area portal)
     OpenPortal, ClosePortal,
     // idEntity::RunPhysics: a pusher of the team was blocked (EV_TeamBlocked, EV_PartBlocked of Mover.cpp)
-    TeamBlocked, PartBlocked: TDoomScriptEventDef;
+    TeamBlocked, PartBlocked,
+    // idEntity (the skin of the render entity)
+    SetSkin: TDoomScriptEventDef;
     /// <summary>Defines the events in the registry (or shares the ones that are there)</summary>
     constructor Create(const AEvents: TDoomScriptEventRegistry);
   end;
@@ -150,6 +152,7 @@ begin
   ClosePortal := AEvents.Define('closePortal');
   TeamBlocked := AEvents.Define('<teamblocked>', 'ee');
   PartBlocked := AEvents.Define('<partblocked>', 'e');
+  SetSkin := AEvents.Define('setSkin', 's');
 end;
 
 end.

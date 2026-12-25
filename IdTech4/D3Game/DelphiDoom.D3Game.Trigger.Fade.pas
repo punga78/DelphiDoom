@@ -1,11 +1,10 @@
-{******************************************************************************}
+﻿{******************************************************************************}
 {                                                                              }
 {  DelphiDoom: Doom 3 game library - idTrigger_Fade                            }
 {                                                                              }
 {  Port of Doom 3 (id Software): game\Trigger.cpp (idTrigger_Fade, the class   }
 {  of trigger_fade). It fades the view of the local player and then activates  }
-{  its targets: there is no local player in this game, so it does nothing, as  }
-{  the original does with <c>GetLocalPlayer()</c> null (a dedicated server).   }
+{  its targets.                                                                }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -19,6 +18,8 @@
 {******************************************************************************}
 unit DelphiDoom.D3Game.Trigger.Fade;
 
+{$I DelphiDoom.D3Game.inc}
+
 interface
 
 uses
@@ -26,19 +27,28 @@ uses
   DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Trigger;
 
 type
-  /// <summary>idTrigger_Fade: the body of the original with a local player that is always missing</summary>
+  /// <summary>
+  ///   idTrigger_Fade: <c>activate</c> fades the view of the local player to <c>fadeColor</c> in <c>fadeTime</c>
+  ///   seconds and activates the targets when the fade ends; without a local player it does nothing
+  /// </summary>
   TD3TriggerFade = class(TD3Trigger)
   strict private
     procedure EventTrigger(const AActivator: TD3Entity);
-  protected
-    /// <summary>gameLocal.GetLocalPlayer(): nil (no player in this phase)</summary>
-    function GetLocalPlayer: TD3Entity; virtual;
   public
     /// <summary>Registers the Activate handler of the class in its event table.</summary>
     class procedure DeclareEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents); static;
   end;
 
 implementation
+
+uses
+  DelphiDoom.IdLib.Math.Vec4, DelphiDoom.D3Game.Player;
+
+const
+  SFadeColorKey = 'fadeColor';
+  SDefaultFadeColor = '0, 0, 0, 1';
+  SFadeTimeKey = 'fadeTime';
+  SDefaultFadeTime = '0.5';
 
 class procedure TD3TriggerFade.DeclareEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents);
 begin
@@ -49,23 +59,21 @@ begin
     end);
 end;
 
-function TD3TriggerFade.GetLocalPlayer: TD3Entity;
-begin
-  Result := nil;
-end;
-
 procedure TD3TriggerFade.EventTrigger(const AActivator: TD3Entity);
 var
+  LFadeColor: TIdVec4;
   LFadeTime: Integer;
   LPlayer: TD3Entity;
 begin
-  LPlayer := GetLocalPlayer;
-  if Assigned(LPlayer) then
-  begin
-    // player->playerView.Fade( fadeColor, fadeTime ): no view to fade
-    LFadeTime := TDoomScriptConvert.SecToMs(SpawnArgs.GetFloat('fadeTime', '0.5'));
-    PostEventMS(Game.GetEvents.ActivateTargets, LFadeTime, [EntityArg(AActivator)]);
-  end;
+  if not Assigned(Game) then
+    Exit;
+  LPlayer := Game.GetLocalPlayer;
+  if not (LPlayer is TD3Player) then
+    Exit;
+  LFadeColor := SpawnArgs.GetVec4(SFadeColorKey, SDefaultFadeColor);
+  LFadeTime := TDoomScriptConvert.SecToMs(SpawnArgs.GetFloat(SFadeTimeKey, SDefaultFadeTime));
+  TD3Player(LPlayer).FadeView(LFadeColor, LFadeTime);
+  PostEventMS(Game.GetEvents.ActivateTargets, LFadeTime, [EntityArg(AActivator)]);
 end;
 
 end.
