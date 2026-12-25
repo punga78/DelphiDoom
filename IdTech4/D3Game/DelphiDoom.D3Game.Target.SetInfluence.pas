@@ -133,8 +133,6 @@ const
   STargetClass = 'idTarget';
   SDefaultFadeTime = '0.25';
   SDefaultLightTexture = 'lights/squarelight1';
-  // SND_CHANNEL_DEMONIC and SND_CHANNEL_VOICE of Game.h
-  D3_SND_CHANNEL_DEMONIC = 10;
   SEC_TO_MS: Single = 1000.0;
   // the camera is activated just after the flash
   CAMERA_AFTER_FLASH: Single = 0.05;

@@ -105,6 +105,11 @@ type
     /// </summary>
     function FindEnemyAI(const AUseFov: Boolean): TObject;
     /// <summary>
+    ///   The search of idAI::Event_FindEnemyInCombatNodes: when the AI is in the PVS of the players, the first living
+    ///   client it reacts to on sight for which <c>AInView</c> (one of its combat nodes sees it) is true; nil if none
+    /// </summary>
+    function FindEnemyInView(const AInView: TFunc<TObject, Boolean>): TObject;
+    /// <summary>
     ///   idAI::SetEnemy: a dead AI has none; a new enemy that is dead counts as dead at once, otherwise its
     ///   position is taken (the chatter of the combat starts, which draws a number)
     /// </summary>
@@ -298,6 +303,29 @@ begin
     if (LActor.Health <= 0) or ((TD3AISight.ReactionTo(LEye, LActor) and D3_ATTACK_ON_SIGHT) = 0) then
       Continue;
     if TD3AISight.CanSee(FWorld, LEye, LActor, AUseFov) then
+      Exit(LClient);
+  end;
+end;
+
+function TD3AIEnemy.FindEnemyInView(const AInView: TFunc<TObject, Boolean>): TObject;
+var
+  LEye: TD3SightEye;
+  LClient: TObject;
+  LActor: TD3SightActor;
+begin
+  Result := nil;
+  LEye := FOwner.GetEye();
+  // don't locate the player when we're not in his PVS
+  if not FWorld.InPlayerPVS(LEye.Entity) then
+    Exit;
+  for LClient in FWorld.GetClients do
+  begin
+    LActor := FWorld.Describe(LClient);
+    if (not Assigned(LClient)) or (not LActor.IsActor) then
+      Continue;
+    if (LActor.Health <= 0) or ((TD3AISight.ReactionTo(LEye, LActor) and D3_ATTACK_ON_SIGHT) = 0) then
+      Continue;
+    if AInView(LClient) then
       Exit(LClient);
   end;
 end;

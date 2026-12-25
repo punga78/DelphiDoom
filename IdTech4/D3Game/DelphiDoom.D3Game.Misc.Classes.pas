@@ -1,0 +1,75 @@
+﻿{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: Doom 3 game library - the declaration of the entities of        }
+{  Misc.cpp, Target.cpp and AI.cpp that mc_underground spawns                  }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
+unit DelphiDoom.D3Game.Misc.Classes;
+
+{$I DelphiDoom.D3Game.inc}
+
+interface
+
+uses
+  DelphiDoom.DoomScript.EventRegistry, DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.ClassSystem,
+  DelphiDoom.D3Game.Local, DelphiDoom.D3Game.SmokeEmitter.Intf;
+
+type
+  /// <summary>
+  ///   The declaration of <c>idSpawnableEntity</c>, <c>idFuncPortal</c>, <c>idFuncAASObstacle</c>, <c>idShaking</c>,
+  ///   <c>idFuncSmoke</c>, <c>idTarget_LockDoor</c>, <c>idTarget_EnableLevelWeapons</c>, <c>idCombatNode</c> and
+  ///   <c>idItemPowerup</c> (#255, the classes that warned on mc_underground)
+  /// </summary>
+  TD3MiscClasses = class sealed
+  public
+    /// <summary>
+    ///   Declares the classes. They are declared after the others, so that the numbers of the types of the golden
+    ///   files stay: call it last, before <c>TD3ClassSystem.Init</c> (<c>idTarget</c> must be declared).
+    ///   <c>ASmokeEmitter</c> may be nil.
+    /// </summary>
+    class procedure Declare(const AClasses: TD3ClassSystem; const AEvents: TD3EntityEvents;
+      const ARegistry: TDoomScriptEventRegistry; const AGame: TD3GameLocal;
+      const ASmokeEmitter: ID3SmokeEmitter); static;
+  end;
+
+implementation
+
+uses
+  DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.FuncPortal,
+  DelphiDoom.D3Game.FuncAasObstacle, DelphiDoom.D3Game.Shaking,
+  DelphiDoom.D3Game.FuncSmoke, DelphiDoom.D3Game.Target.LockDoor, DelphiDoom.D3Game.Target.EnableLevelWeapons,
+  DelphiDoom.D3Game.CombatNode, DelphiDoom.D3Game.Item.Powerup;
+
+const
+  SSpawnableEntityClass = 'idSpawnableEntity';
+  STargetClass = 'idTarget';
+
+class procedure TD3MiscClasses.Declare(const AClasses: TD3ClassSystem; const AEvents: TD3EntityEvents;
+  const ARegistry: TDoomScriptEventRegistry; const AGame: TD3GameLocal; const ASmokeEmitter: ID3SmokeEmitter);
+var
+  LGame: TD3GameLocal;
+begin
+  LGame := AGame;
+  // a simple entity with a model and nothing of its own (it just holds dict information)
+  AClasses.Declare(SSpawnableEntityClass, D3_ENTITY_CLASS_NAME,
+    function: TD3Class
+    begin
+      Result := TD3Entity.Create(LGame, LGame);
+    end, TD3Entity.SpawnClass);
+  TD3FuncPortal.Declare(AClasses, AEvents, AGame);
+  TD3FuncAasObstacle.Declare(AClasses, AEvents, AGame);
+  TD3Shaking.Declare(AClasses, AEvents, AGame);
+  TD3FuncSmoke.Declare(AClasses, AEvents, AGame, ASmokeEmitter);
+  TD3TargetLockDoor.DeclareEvents(AClasses.Declare('idTarget_LockDoor', STargetClass,
+    function: TD3Class
+    begin
+      Result := TD3TargetLockDoor.Create(LGame, LGame);
+    end, TD3Entity.SpawnClass), AEvents);
+  TD3TargetEnableLevelWeapons.Declare(AClasses, AEvents, ARegistry, AGame);
+  TD3CombatNode.Declare(AClasses, AEvents, ARegistry, AGame);
+  TD3ItemPowerup.Declare(AClasses, ARegistry, AGame);
+end;
+
+end.

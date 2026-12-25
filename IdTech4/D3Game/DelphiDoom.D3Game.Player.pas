@@ -14,7 +14,8 @@
 {  CrashLand), the animator and the script of the idActor part                 }
 {  (TD3PlayerAnimation, g_playerScript), Teleport and Event_ExitTeleporter,    }
 {  SavePersistantInfo, the items of RestoreInventory, the calls of the hud     }
-{  (TD3PlayerHud), Save and Restore of the parts ported. No powerups.          }
+{  (TD3PlayerHud), the powerups (GivePowerUp, ClearPowerup, UpdatePowerUps:    }
+{  TD3PlayerPowerUps), Save and Restore of the parts ported.                   }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -42,7 +43,8 @@ uses
   DelphiDoom.D3Game.PlayerAnimation.Intf, DelphiDoom.D3Game.PlayerAnimation.Types, DelphiDoom.D3Game.GravityCVar.Intf,
   DelphiDoom.D3Game.StaminaCVar.Intf, DelphiDoom.D3Game.PlayerMovement, DelphiDoom.D3Game.PlayerDamage,
   DelphiDoom.D3Game.CombatModel, DelphiDoom.D3Game.PlayerHud, DelphiDoom.D3Game.PlayerHud.Types,
-  DelphiDoom.D3Game.SaveGame.Intf, DelphiDoom.D3Game.PlayerFocus, DelphiDoom.D3Game.PlayerInfluence;
+  DelphiDoom.D3Game.SaveGame.Intf, DelphiDoom.D3Game.PlayerFocus, DelphiDoom.D3Game.PlayerInfluence,
+  DelphiDoom.D3Game.PlayerPowerUps;
 
 type
   /// <summary>
@@ -87,7 +89,13 @@ type
     FButtonMask: Integer;
     FInfluence: TD3PlayerInfluence;
     FPrivateCameraView: TD3EntityPtr;
+    FPowerUps: TD3PlayerPowerUps;
     procedure UpdateFocus;
+    procedure ClearPowerup(const APowerUp: Integer);
+    procedure UpdatePowerUps;
+    procedure GiveInventoryPowerUp(const APowerUp, AMsec: Integer);
+    function GameTime: Integer;
+    procedure StartPowerUpSound(const AKey: AnsiString; const AChannel: Integer);
     function HasPrivateCameraView: Boolean;
     function IsViewFrozen: Boolean;
     procedure SpawnAnimation;
@@ -241,10 +249,22 @@ type
     function GiveItem(const AAttributes, AItemArgs: TIdDict): Boolean; overload;
     /// <summary>
     ///   idPlayer::Give with idInventory::Give: <c>health</c>, <c>stamina</c>, <c>heartRate</c> (accepted, no state)
-    ///   and <c>armor</c>; the <c>ammo_</c>, <c>inclip_</c> and <c>weapon</c> stats go to the inventory. A dead player
-    ///   takes nothing. Powerups and air are not ported and are not taken; an unknown stat warns.
+    ///   and <c>armor</c>; the <c>ammo_</c>, <c>inclip_</c> and <c>weapon</c> stats go to the inventory, <c>berserk</c>
+    ///   and <c>mega</c> are powerups for that many seconds. A dead player takes nothing. The air is not ported and is
+    ///   not taken; an unknown stat warns.
     /// </summary>
     function Give(const AStatName, AValue: AnsiString): Boolean;
+    /// <summary>
+    ///   idPlayer::GivePowerUp: the powerup for <c>AMsec</c> ms (0: the <c>time</c> of its def) in the inventory, but
+    ///   the megahealth; berserk makes the fists the ideal weapon, adrenaline fills the stamina, the megahealth sets
+    ///   the health to <c>inv_health</c> of <c>powerup_megahealth</c>; their sounds start, <c>itemPickup</c> on the
+    ///   hud. The skins (berserk, invisibility) are not ported. False with a warning out of range
+    /// </summary>
+    function GivePowerUp(const APowerUp, AMsec: Integer): Boolean;
+    /// <summary>idPlayer::PowerUpActive</summary>
+    function PowerUpActive(const APowerUp: Integer): Boolean;
+    /// <summary>The powerups of the inventory</summary>
+    property PowerUps: TD3PlayerPowerUps read FPowerUps;
     /// <summary>The spectator flag: a spectator touches no trigger</summary>
     property Spectating: Boolean read FSpectating write FSpectating;
     /// <summary>The angles of the view; writing them is idPlayer::SetViewAngles (the deltas follow the usercmd)</summary>
@@ -355,7 +375,7 @@ uses
   DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.PlayerMoveRules, DelphiDoom.D3Game.PlayerLanding,
   DelphiDoom.Collision.Types, DelphiDoom.D3Game.Physics.Player, DelphiDoom.D3Game.EntityFloor,
   DelphiDoom.D3Game.KillBox, DelphiDoom.D3Game.PlayerDamageCVars.Intf, DelphiDoom.D3Game.PlayerAnimationStates.Intf,
-  DelphiDoom.D3Game.PlayerPhysics.Types, DelphiDoom.D3Game.HudGuis.Intf;
+  DelphiDoom.D3Game.PlayerPhysics.Types, DelphiDoom.D3Game.HudGuis.Intf, DelphiDoom.IdLib.Math.Math;
 
 const
   SProjectileClass: AnsiString = 'idProjectile';
@@ -395,6 +415,12 @@ const
   D3_MAX_SAVED_ITEMS = 65536;
   SAutoSwitch = 'ui_autoSwitch';
   SDied = 'died';
+  // SEC2MS
+  MILLISECONDS_PER_SECOND = 1000;
+  SPowerUpOutOfRange = 'Player given power up %d'#10' which is out of range';
+  // the defs of idInventory::GivePowerUp, by powerup
+  SPowerUpDefs: array[0..D3_MAX_POWERUPS - 1] of AnsiString = ('powerup_berserk', 'powerup_invisibility',
+    'powerup_megahealth', 'powerup_adrenaline');
 
 constructor TD3Player.Create(const AWorld: ID3EntityWorld; const AEventCanceller: ID3EventCanceller;
   const AGravity: ID3GravityCVar; const AStamina: ID3StaminaCVar);
@@ -420,6 +446,7 @@ begin
   FTeleportKiller := -1;
   FItemNames := TStringList.Create;
   FInventory := TD3Inventory.Create(AWorld, SpawnArgs);
+  FPowerUps := TD3PlayerPowerUps.Create;
   FJournal := TD3PlayerJournal.Create;
   FWeapons := TD3PlayerWeapons.Create(Self, AWorld, FInventory, WeaponLinks);
   FFocus := TD3PlayerFocus.Create(Game);
@@ -442,6 +469,7 @@ begin
   FInfluence.Free;
   FFocus.Free;
   FJournal.Free;
+  FPowerUps.Free;
   FInventory.Free;
   FItemNames.Free;
   FView.Free;
@@ -506,6 +534,8 @@ begin
   ASave.WriteInt(LPlayer.FTeleportKiller);
   ASave.WriteInt(LPlayer.FLastSavingThrowTime);
   LPlayer.FInventory.SaveTo(ASave);
+  // powerups and powerupEndTime of idInventory::Save
+  LPlayer.FPowerUps.SaveTo(ASave);
   LPlayer.FJournal.SaveTo(ASave);
   LPlayer.FView.SaveTo(ASave);
   LPlayer.FMovement.SaveTo(ASave);
@@ -569,6 +599,7 @@ begin
   LPlayer.FTeleportKiller := ARestore.ReadInt;
   LPlayer.FLastSavingThrowTime := ARestore.ReadInt;
   LPlayer.FInventory.RestoreFrom(ARestore);
+  LPlayer.FPowerUps.RestoreFrom(ARestore);
   LPlayer.FJournal.RestoreFrom(ARestore);
   LPlayer.FView.RestoreFrom(ARestore);
   LPlayer.FMovement.RestoreFrom(ARestore);
@@ -762,6 +793,13 @@ begin
     function: Boolean
     begin
       Result := LSelf.FInfluence.Level <> D3_INFLUENCE_NONE;
+    end;
+  Result.UpdateHudWeapon :=
+    procedure
+    begin
+      // the hud is made after the weapons (SpawnHud): read when the weapon changes, not now
+      if Assigned(LSelf.FHud) then
+        LSelf.FHud.UpdateHudWeapon(LSelf.HudSlots);
     end;
 end;
 
@@ -1127,6 +1165,7 @@ begin
   // the air (UpdateAir) is not ported
   if Assigned(FHud) and Assigned(Game) then
     FHud.UpdateHud(Game.GetTime, FWeapons.ProjectilesFired, 0);
+  UpdatePowerUps;
 end;
 
 procedure TD3Player.Damage(const AInflictor, AAttacker: TD3Entity; const ADir: TIdVec3;
@@ -1977,6 +2016,7 @@ end;
 function TD3Player.Give(const AStatName, AValue: AnsiString): Boolean;
 var
   LIdealWeapon: Integer;
+  LMilliseconds: Single;
 begin
   // AI_DEAD
   if Health <= 0 then
@@ -2003,6 +2043,20 @@ begin
     FInventory.SetClipForAmmo(Copy(AStatName, Length('inclip_') + 1, MaxInt), AValue);
     Exit(True);
   end;
+  // idInventory::GivePowerUp (the bit and the time, not the effects of idPlayer::GivePowerUp), for
+  // SEC2MS( atof( value ) ): the product in double, idMath::FtoiFast of a float
+  if TIdStrings.Icmp(AStatName, 'berserk') = 0 then
+  begin
+    LMilliseconds := TIdCNumbers.Atof(AValue) * MILLISECONDS_PER_SECOND;
+    GiveInventoryPowerUp(D3_POWERUP_BERSERK, TIdMath.FtoiFast(LMilliseconds));
+    Exit(True);
+  end;
+  if TIdStrings.Icmp(AStatName, 'mega') = 0 then
+  begin
+    LMilliseconds := TIdCNumbers.Atof(AValue) * MILLISECONDS_PER_SECOND;
+    GiveInventoryPowerUp(D3_POWERUP_MEGAHEALTH, TIdMath.FtoiFast(LMilliseconds));
+    Exit(True);
+  end;
   if TIdStrings.Icmp(AStatName, 'weapon') = 0 then
   begin
     // idInventory::Give with &idealWeapon: a weapon taken becomes the ideal one if ui_autoSwitch of the user info
@@ -2023,6 +2077,102 @@ begin
 
   WarnUnknownStat(AStatName);
   Result := False;
+end;
+
+procedure TD3Player.GiveInventoryPowerUp(const APowerUp, AMsec: Integer);
+var
+  LDef: ID3EntityDef;
+  LDefTime: Integer;
+begin
+  LDefTime := 0;
+  // get the duration from the .def files (the original asserts that the def is there)
+  if AMsec = 0 then
+  begin
+    LDef := World.FindEntityDef(SPowerUpDefs[APowerUp]);
+    if Assigned(LDef) then
+      LDefTime := LDef.GetDict.GetInt('time');
+  end;
+  FPowerUps.Give(APowerUp, AMsec, GameTime, LDefTime);
+end;
+
+function TD3Player.GameTime: Integer;
+begin
+  if Assigned(Game) then
+    Result := Game.GetTime
+  else
+    Result := 0;
+end;
+
+function TD3Player.GivePowerUp(const APowerUp, AMsec: Integer): Boolean;
+var
+  LDef: ID3EntityDef;
+begin
+  if (APowerUp < 0) or (APowerUp >= D3_MAX_POWERUPS) then
+  begin
+    if Assigned(Game) then
+      Game.Warning(AnsiString(Format(SPowerUpOutOfRange, [APowerUp])));
+    Exit(False);
+  end;
+
+  if APowerUp <> D3_POWERUP_MEGAHEALTH then
+    GiveInventoryPowerUp(APowerUp, AMsec);
+
+  case APowerUp of
+    D3_POWERUP_BERSERK:
+      begin
+        StartPowerUpSound('snd_berserk_third', D3_SND_CHANNEL_DEMONIC);
+        // the skin of the berserk (baseSkinName + "_berserk") is not ported
+        FWeapons.IdealWeapon := 0;
+      end;
+    D3_POWERUP_INVISIBILITY:
+      // the skin, the decals and the skin of the weapon are not ported
+      StartPowerUpSound('snd_invisibility', D3_SND_CHANNEL_ANY);
+    D3_POWERUP_ADRENALINE:
+      FMovement.Speed.Stamina := D3_MAX_STAMINA;
+    D3_POWERUP_MEGAHEALTH:
+      begin
+        StartPowerUpSound('snd_megahealth', D3_SND_CHANNEL_ANY);
+        LDef := World.FindEntityDef(SPowerUpDefs[D3_POWERUP_MEGAHEALTH]);
+        if Assigned(LDef) then
+          ChangeHealth(LDef.GetDict.GetInt('inv_health'));
+      end;
+  end;
+
+  if Assigned(FHud) then
+    FHud.SpawnPickup;
+  Result := True;
+end;
+
+function TD3Player.PowerUpActive(const APowerUp: Integer): Boolean;
+begin
+  Result := FPowerUps.Active(APowerUp);
+end;
+
+procedure TD3Player.StartPowerUpSound(const AKey: AnsiString; const AChannel: Integer);
+var
+  LSound: AnsiString;
+  LLength: Integer;
+begin
+  if SpawnArgs.GetString(AKey, '', LSound) then
+    StartSoundShader(LSound, AChannel, 0, LLength);
+end;
+
+procedure TD3Player.ClearPowerup(const APowerUp: Integer);
+begin
+  FPowerUps.Clear(APowerUp);
+  // the skin of the powerup and the skin of the weapon (invisibility) are not ported
+  if APowerUp = D3_POWERUP_BERSERK then
+    StopSound(D3_SND_CHANNEL_DEMONIC);
+end;
+
+procedure TD3Player.UpdatePowerUps;
+var
+  LPowerUp: Integer;
+begin
+  // the skins and the health pool are not ported; healthTake of nightmare neither
+  for LPowerUp := 0 to D3_MAX_POWERUPS - 1 do
+    if FPowerUps.Active(LPowerUp) and (FPowerUps.EndTime(LPowerUp) <= GameTime) then
+      ClearPowerup(LPowerUp);
 end;
 
 end.

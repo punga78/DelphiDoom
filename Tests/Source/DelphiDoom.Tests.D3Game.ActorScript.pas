@@ -115,7 +115,7 @@ const
     'scriptEvent void enableAnim( float channel, float blend );'#10 +
     'scriptEvent void setState( string name );'#10 +
     'scriptEvent string getState();'#10 +
-    'scriptEvent entity getCombatNode();'#10 +
+    'scriptEvent void throwAF();'#10 +
     'object monster {'#10 +
     '  boolean AI_ACTIVATED;'#10 +
     '  void init();'#10 +
@@ -165,8 +165,8 @@ const
     'void broken::init() { setState( "state_Nothing" ); }'#10 +
     'object curious { void init(); };'#10 +
     'void curious::init() {'#10 +
-    '  getCombatNode();'#10 +
-    '  getCombatNode();'#10 +
+    '  throwAF();'#10 +
+    '  throwAF();'#10 +
     '  while( 1 ) { sys.waitFrame(); }'#10 +
     '}'#10 +
     'scriptEvent float canBecomeSolid();'#10 +
@@ -454,7 +454,8 @@ end;
 procedure TTestD3GameActorScript.DovrebbeAvvisareUnaVoltaPerUnEventoNonSupportato;
 begin
   Frames(3);
-  Assert.AreEqual(1, Printed('script event ''getCombatNode'' is not supported'), FLog.Entries.Text);
+  // throwAF (the original throws the articulated figure of a monster) is not ported
+  Assert.AreEqual(1, Printed('script event ''throwAF'' is not supported'), FLog.Entries.Text);
 end;
 
 procedure TTestD3GameActorScript.DovrebbeAspettareEChiamareFunzioniDagliEventiDellEntita;
@@ -526,7 +527,7 @@ begin
   Assert.AreEqual(1, Printed('stop ok'), FLog.Entries.Text);
   Assert.IsFalse(AI('keeper1').AllowMovement);
   Assert.IsFalse(AI('keeper1').AllowJointMod);
-  Assert.AreEqual(1, Printed('is not supported'), 'solo getCombatNode: ' + FLog.Entries.Text);
+  Assert.AreEqual(1, Printed('is not supported'), 'solo throwAF: ' + FLog.Entries.Text);
 end;
 
 procedure TTestD3GameActorScript.DovrebbeRuotareFinoAllImbardataIdealeConGliEventiDellaAI;

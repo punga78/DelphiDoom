@@ -179,7 +179,8 @@ uses
   DelphiDoom.D3Game.EntityFx, DelphiDoom.D3Game.DeclFxDecls, DelphiDoom.D3Game.DeclFigures,
   DelphiDoom.D3Game.SysGameEvents, DelphiDoom.D3Game.DeclSoundShaders, DelphiDoom.D3Game.ScriptActors,
   DelphiDoom.D3Game.Target.SetInfluence, DelphiDoom.D3Game.FuncRadioChatter,
-  DelphiDoom.D3Game.Target.FadeSoundClass,
+  DelphiDoom.D3Game.Target.FadeSoundClass, DelphiDoom.D3Game.Misc.Classes, DelphiDoom.D3Game.AFEntity.WithAttachedHead,
+  DelphiDoom.D3Game.ForceField,
   DelphiDoom.D3Game.Entity.ThreadEvents, DelphiDoom.D3Game.Entity.KeyEvents, DelphiDoom.D3Game.Entity.PlaceEvents,
   DelphiDoom.D3Game.Entity.DormancyEvents,
   DelphiDoom.D3Game.PVS, DelphiDoom.D3Game.Dormancy, DelphiDoom.D3Game.DormancyCVar.Intf,
@@ -527,6 +528,10 @@ begin
   TD3FuncRadioChatter.Declare(FClasses, FEvents, FMachine.Events, FGame);
   // the fade of the sound classes (#255), last for the same reason
   TD3TargetFadeSoundClass.Declare(FClasses, FEvents, FMachine.Events, FGame);
+  // the classes that warned on mc_underground (#255), last for the same reason
+  TD3MiscClasses.Declare(FClasses, FEvents, FMachine.Events, FGame, FSmokeEmitter);
+  TD3AFEntityWithAttachedHead.Declare(FClasses, FEvents, FGame, FAnimation, FFigures, FGravity);
+  TD3ForceField.Declare(FClasses, FEvents, FMachine.Events, FGame);
   // the thread events of idEntity, which every class of the entities inherits
   TD3EntityThreadEvents.Declare(FClasses.GetClass(SEntityClass), FMachine);
   TD3EntityKeyEvents.Declare(FClasses.GetClass(SEntityClass), FMachine.Events, FGame);

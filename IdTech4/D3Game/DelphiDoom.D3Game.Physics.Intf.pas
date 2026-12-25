@@ -58,6 +58,22 @@ type
   end;
 
   /// <summary>
+  ///   idPhysics::SetLinearVelocity, GetAngularVelocity and SetAngularVelocity of a body of the physics (the id of its
+  ///   clip model), as idForce_Field::Evaluate uses them. A physics without rotation (idPhysics_Actor) answers zero
+  ///   and ignores the angular velocity, as idPhysics_Base.
+  /// </summary>
+  // stile-ok: S05 le interfacce piccole della fisica stanno insieme nella unit Intf
+  ID3BodyVelocity = interface
+    ['{4B7E2C91-0D3A-4E58-9F16-C2A85D07B3E4}']
+    /// <summary>idPhysics::SetLinearVelocity( velocity, id )</summary>
+    procedure SetBodyLinearVelocity(const AVelocity: TIdVec3; const AId: Integer);
+    /// <summary>idPhysics::GetAngularVelocity( id )</summary>
+    function GetBodyAngularVelocity(const AId: Integer): TIdVec3;
+    /// <summary>idPhysics::SetAngularVelocity( velocity, id )</summary>
+    procedure SetBodyAngularVelocity(const AVelocity: TIdVec3; const AId: Integer);
+  end;
+
+  /// <summary>
   ///   idPhysics reduced to what <c>idEntity::RunPhysics</c> and the movers use. There is no clipping, no team, no
   ///   pushing and no angle in this phase: <c>Evaluate</c> says if the body moved.
   /// </summary>

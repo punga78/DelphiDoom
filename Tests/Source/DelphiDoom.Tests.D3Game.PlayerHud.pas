@@ -85,13 +85,22 @@ type
     procedure IlRaccoltoDiUnOggettoDovrebbeMandareInvPickup;
     [Test]
     procedure DopoIlRestoreDovrebbeRiprendereCodaTempiEPulsi;
+    /// <summary>
+    ///   ReadUserInterface( hud ): the states of the save replace the ones written by the spawn of the player spawned
+    ///   again (the pistol stays the ideal weapon, the clips stay)
+    /// </summary>
+    [Test]
+    procedure DopoIlRestoreDovrebbeRimettereGliStatiDelleArmi;
+    /// <summary>A save with the weapon states is read by a hud without a gui, which keeps nothing</summary>
+    [Test]
+    procedure UnHudSenzaGuiDovrebbeLeggereGliStatiDelleArmiSalvati;
   end;
 
 implementation
 
 uses
   System.SysUtils, System.Classes, DelphiDoom.D3Game.HudGuis.Intf, DelphiDoom.D3Game.HudCVars.Intf,
-  DelphiDoom.Tests.D3Game.FakeSaveClasses;
+  DelphiDoom.D3Game.Types, DelphiDoom.D3Game.SaveGame.Intf, DelphiDoom.Tests.D3Game.FakeSaveClasses;
 
 const
   SHud = 'guis/hud.gui';
@@ -510,6 +519,67 @@ begin
     LRestored.Free;
     LSecond.Free;
     LFirst.Free;
+  end;
+end;
+
+procedure TTestD3GamePlayerHud.DopoIlRestoreDovrebbeRimettereGliStatiDelleArmi;
+var
+  LStream: TMemoryStream;
+  LRestored: TD3PlayerHud;
+  LSpawnSlots: TD3HudWeaponSlots;
+begin
+  LStream := TMemoryStream.Create;
+  LRestored := TD3PlayerHud.Create(FGuis, FCVars);
+  try
+    LoadHud;
+    // fists and pistol, the pistol ideal: 1 2; 33 bullets for a clip of 12: two clips
+    FHud.UpdateHudWeapon(Slots);
+    FHud.UpdateHudAmmo(Weapon);
+    FHud.SaveTo(TD3FakeSaveClasses.CreateSave(LStream));
+    // the player spawned again on a map with no_Weapons: only the fists, ideal
+    LRestored.Load(FArgs, 0);
+    LSpawnSlots := Slots;
+    LSpawnSlots.Weapons := 1;
+    LSpawnSlots.IdealWeapon := 0;
+    LRestored.SpawnWeapons(LSpawnSlots, 0);
+    Assert.AreEqual('2', string(LRestored.Hud.GetStateString('weapon0')), 'the states of the spawn');
+    LRestored.RestoreFrom(TD3FakeSaveClasses.CreateRestore(LStream));
+    Assert.AreEqual('1', string(LRestored.Hud.GetStateString('weapon0')));
+    Assert.AreEqual('2', string(LRestored.Hud.GetStateString('weapon1')));
+    Assert.AreEqual('0', string(LRestored.Hud.GetStateString('weapon2')));
+    Assert.AreEqual('0', string(LRestored.Hud.GetStateString('weapon15')));
+    // the infinite ammo of the fists does not write player_clips again
+    Assert.AreEqual('2', string(LRestored.Hud.GetStateString('player_clips')));
+  finally
+    LRestored.Free;
+    LStream.Free;
+  end;
+end;
+
+procedure TTestD3GamePlayerHud.UnHudSenzaGuiDovrebbeLeggereGliStatiDelleArmiSalvati;
+var
+  LStream: TMemoryStream;
+  LRestored: TD3PlayerHud;
+  LRestore: ID3RestoreGame;
+begin
+  LStream := TMemoryStream.Create;
+  LRestored := TD3PlayerHud.Create(FGuis, FCVars);
+  try
+    LoadHud;
+    FHud.UpdateHudWeapon(Slots);
+    FHud.SaveTo(TD3FakeSaveClasses.CreateSave(LStream));
+    // no key hud: no gui
+    LRestore := TD3FakeSaveClasses.CreateRestore(LStream);
+    LRestored.RestoreFrom(LRestore);
+    Assert.IsNull(LRestored.Hud);
+    Assert.WillRaise(
+      procedure
+      begin
+        LRestore.ReadInt;
+      end, ED3GameException, 'every state was read');
+  finally
+    LRestored.Free;
+    LStream.Free;
   end;
 end;
 

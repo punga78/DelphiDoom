@@ -8,9 +8,9 @@
 {  Weapon_Combat, Weapon_NPC, FireWeapon, StopFiring, UpdateWeapon, the       }
 {  weapon impulses of PerformImpulse, the weapon part of EnterCinematic and    }
 {  ExitCinematic, and Event_EnableWeapon, Event_DisableWeapon,                 }
-{  Event_SelectWeapon and the getters of the weapon names). Not ported: the    }
-{  guis that lower the weapon, the drag of entities, the soul cube, the hud,   }
-{  the network.                                                                }
+{  Event_SelectWeapon and the getters of the weapon names, with their calls of  }
+{  UpdateHudWeapon). Not ported: the guis that lower the weapon, the drag of   }
+{  entities, the soul cube, the network.                                       }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -77,6 +77,11 @@ type
     IsWeaponBlocked: TFunc<Boolean>;
     /// <summary><c>influenceActive</c> of Reload (no reload); nil: never</summary>
     IsInfluenced: TFunc<Boolean>;
+    /// <summary>
+    ///   idPlayer::UpdateHudWeapon() after the ideal weapon changed (the weaponN states and weaponChange); nil without
+    ///   a hud
+    /// </summary>
+    UpdateHudWeapon: TProc;
   end;
 
   /// <summary>
@@ -118,6 +123,7 @@ type
     procedure SetScriptFlag(const AName: AnsiString; const AValue: Boolean);
     function GetScriptFlag(const AName: AnsiString): Boolean;
     procedure SetAnimPrefix(const AWeaponName: AnsiString);
+    procedure UpdateHudWeapon;
   public
     /// <summary>The weapons of that player, over its inventory; the entity of the weapon comes with SetupWeaponEntity</summary>
     constructor Create(const APlayer: TD3Entity; const AWorld: ID3EntityWorld; const AInventory: TD3Inventory;
@@ -581,8 +587,16 @@ end;
 
 procedure TD3PlayerWeapons.SwitchTo(const ASlot: Integer);
 begin
+  // the three callers of the original (NextBestWeapon, NextWeapon, PrevWeapon) end with UpdateHudWeapon
   FIdealWeapon := ASlot;
   FWeaponSwitchTime := Time + D3_WEAPON_SWITCH_DELAY;
+  UpdateHudWeapon;
+end;
+
+procedure TD3PlayerWeapons.UpdateHudWeapon;
+begin
+  if Assigned(FLinks.UpdateHudWeapon) then
+    FLinks.UpdateHudWeapon();
 end;
 
 procedure TD3PlayerWeapons.NextBestWeapon;
@@ -717,6 +731,7 @@ begin
     end
     else
       FIdealWeapon := LNumber;
+    UpdateHudWeapon;
   end;
 end;
 
@@ -974,6 +989,7 @@ begin
 
   FHiddenWeapon := False;
   FIdealWeapon := LNumber;
+  UpdateHudWeapon;
 end;
 
 function TD3PlayerWeapons.CurrentWeaponName: AnsiString;

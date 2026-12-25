@@ -60,6 +60,7 @@ type
     FEvents: TDictionary<AnsiString, Integer>;
     FCounts: TD3HudDrawCounts;
     procedure NamedEvent(const AEventName: AnsiString);
+    class function SavedStateKeys: TArray<AnsiString>; static;
     function Translate(const AName: AnsiString): AnsiString;
     function ShowHud: Boolean;
   public
@@ -163,8 +164,10 @@ type
     function PickupCount: Integer;
     /// <summary>
     ///   The part of idInventory::Save that is kept here: nextItemPickup, nextItemNum, onePickupTime, the queue of the
-    ///   pickups (icon and name), ammoPulse, weaponPulse, armorPulse and lastGiveTime. The state of the gui
-    ///   (WriteUserInterface( hud )) is not saved: the next UpdateHud and Draw write it again
+    ///   pickups (icon and name), ammoPulse, weaponPulse, armorPulse and lastGiveTime. Of the state of the gui
+    ///   (WriteUserInterface( hud )) the keys this object writes (a frame does not write all of them again: the
+    ///   weaponN states, player_clips with infinite ammo); the keys written by the scripts of the gui and the windows
+    ///   are not saved
     /// </summary>
     procedure SaveTo(const ASave: ID3SaveGame);
     /// <summary>The restore of <c>SaveTo</c></summary>
@@ -201,6 +204,7 @@ const
   // more pickups than a game queues: a count of a damaged file stops before the reads
   D3_HUD_MAX_SAVED_PICKUPS = 4096;
   SSavePickups = 'idPlayer::Restore: invalid number of pickups (%d)';
+  SSaveHudStates: AnsiString = 'idPlayer::Restore: the states of the hud are not the ones of the save';
   // STRTABLE_ID and STRTABLE_ID_LENGTH of Common.h
   SStringTableId = '#str_';
   SNoLocation = '#str_02911';
@@ -685,6 +689,8 @@ end;
 procedure TD3PlayerHud.SaveTo(const ASave: ID3SaveGame);
 var
   LItem: TD3HudPickupItem;
+  LKeys: TArray<AnsiString>;
+  LKey: AnsiString;
 begin
   ASave.WriteInt(FNextItemPickup);
   ASave.WriteInt(FNextItemNum);
@@ -699,6 +705,29 @@ begin
   ASave.WriteBool(FWeaponPulse);
   ASave.WriteBool(FArmorPulse);
   ASave.WriteInt(FLastGiveTime);
+  // the part of WriteUserInterface( hud ) this object writes: a frame does not write every key again (the weaponN
+  // states change only with the weapon, player_clips not with infinite ammo)
+  ASave.WriteBool(Assigned(FHud));
+  if not Assigned(FHud) then
+    Exit;
+  LKeys := SavedStateKeys;
+  ASave.WriteInt(Length(LKeys));
+  for LKey in LKeys do
+    ASave.WriteString(FHud.GetStateString(LKey));
+end;
+
+class function TD3PlayerHud.SavedStateKeys: TArray<AnsiString>;
+var
+  LSlot: Integer;
+begin
+  Result := ['player_health', 'player_stamina', 'player_armor', 'player_hr', 'player_nostamina', 'player_ammo',
+    'player_totalammo', 'player_clips', 'player_allammo', 'player_ammo_empty', 'player_clip_empty',
+    'player_clip_low', 'weapicon', 's_debug', 'g_showProjectilePct', 'projectilepct', 'hudLag', 'location', 'tip',
+    'tiptitle', 'itemicon', 'newWeapon', 'npc', 'talkcursor'];
+  for LSlot := 0 to D3_HUD_MAX_WEAPONS - 1 do
+    Result := Result + [AnsiString(Format(SWeaponStateKey, [LSlot]))];
+  for LSlot := 1 to D3_HUD_PICKUP_SLOTS do
+    Result := Result + [AnsiString(Format(SItemText, [LSlot])), AnsiString(Format(SItemIcon, [LSlot]))];
 end;
 
 procedure TD3PlayerHud.RestoreFrom(const ARestore: ID3RestoreGame);
@@ -706,6 +735,9 @@ var
   LCount: Integer;
   LIndex: Integer;
   LItem: TD3HudPickupItem;
+  LKeys: TArray<AnsiString>;
+  LKey: AnsiString;
+  LState: AnsiString;
 begin
   FNextItemPickup := ARestore.ReadInt;
   FNextItemNum := ARestore.ReadInt;
@@ -724,6 +756,18 @@ begin
   FWeaponPulse := ARestore.ReadBool;
   FArmorPulse := ARestore.ReadBool;
   FLastGiveTime := ARestore.ReadInt;
+  // ReadUserInterface( hud ): the states of the save over the ones of the player spawned again
+  if not ARestore.ReadBool then
+    Exit;
+  LKeys := SavedStateKeys;
+  if ARestore.ReadInt <> Length(LKeys) then
+    ARestore.Error(SSaveHudStates);
+  for LKey in LKeys do
+  begin
+    LState := ARestore.ReadString;
+    if Assigned(FHud) then
+      FHud.SetStateString(LKey, LState);
+  end;
 end;
 
 function TD3PlayerHud.EventCount(const AEventName: AnsiString): Integer;

@@ -38,7 +38,7 @@ type
   ///   (<c>Collide</c>) and so are the entities it hits (<c>ApplyImpulse</c>). A collision uses the time up to the
   ///   impact and ignores the rest of the frame, as the original does.
   /// </summary>
-  TD3PhysicsRigidBody = class(TInterfacedObject, ID3Physics, ID3ImpactPhysics, ID3PushBody)
+  TD3PhysicsRigidBody = class(TInterfacedObject, ID3Physics, ID3ImpactPhysics, ID3PushBody, ID3BodyVelocity)
   strict private
     type
       /// <summary>rigidBodyIState_t: what the integrator advances</summary>
@@ -164,6 +164,13 @@ type
     procedure SetAngularVelocity(const AVelocity: TIdVec3);
     /// <summary>The angular velocity in the world</summary>
     function GetAngularVelocity: TIdVec3;
+    { ID3BodyVelocity: one body, the id is not looked at }
+    /// <summary>SetLinearVelocity</summary>
+    procedure SetBodyLinearVelocity(const AVelocity: TIdVec3; const AId: Integer);
+    /// <summary>GetAngularVelocity</summary>
+    function GetBodyAngularVelocity(const AId: Integer): TIdVec3;
+    /// <summary>SetAngularVelocity</summary>
+    procedure SetBodyAngularVelocity(const AVelocity: TIdVec3; const AId: Integer);
     { ID3Physics }
     /// <summary>The origin of the body</summary>
     function GetOrigin: TIdVec3;
@@ -1187,6 +1194,21 @@ end;
 function TD3PhysicsRigidBody.GetAngularVelocity: TIdVec3;
 begin
   Result := WorldInverseInertia(FCurrent.I.Orientation) * FCurrent.I.AngularMomentum;
+end;
+
+procedure TD3PhysicsRigidBody.SetBodyLinearVelocity(const AVelocity: TIdVec3; const AId: Integer);
+begin
+  SetLinearVelocity(AVelocity);
+end;
+
+function TD3PhysicsRigidBody.GetBodyAngularVelocity(const AId: Integer): TIdVec3;
+begin
+  Result := GetAngularVelocity;
+end;
+
+procedure TD3PhysicsRigidBody.SetBodyAngularVelocity(const AVelocity: TIdVec3; const AId: Integer);
+begin
+  SetAngularVelocity(AVelocity);
 end;
 
 procedure TD3PhysicsRigidBody.SetMaster(const AHasMaster, AOrientated: Boolean);
