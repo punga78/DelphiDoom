@@ -103,7 +103,8 @@ uses
   DelphiDoom.Speed.UmapInfoBuilder in '..\IdTech1\Speed\DelphiDoom.Speed.UmapInfoBuilder.pas',
   DelphiDoom.Tests.Speed.SkyTextures in 'Source\DelphiDoom.Tests.Speed.SkyTextures.pas',
   DelphiDoom.Speed.WorldActors in '..\IdTech1\Speed\DelphiDoom.Speed.WorldActors.pas',
-  DelphiDoom.Tests.Speed.WorldActors in 'Source\DelphiDoom.Tests.Speed.WorldActors.pas';
+  DelphiDoom.Tests.Speed.WorldActors in 'Source\DelphiDoom.Tests.Speed.WorldActors.pas',
+  DelphiDoom.Tests.Speed.FullGame in 'Source\DelphiDoom.Tests.Speed.FullGame.pas';
 
 var
   Runner: ITestRunner;
