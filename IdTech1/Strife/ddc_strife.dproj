@@ -60,7 +60,7 @@
     </PropertyGroup>
     <PropertyGroup Condition="'$(Base)'!=''">
         <DCC_Define>STRIFE;ShareMM;DLL;OPTIMIZE_FOR_SPEED;$(DCC_Define)</DCC_Define>
-        <DCC_UnitSearchPath>..\..\Framework\Formati\Wad;..\..\Framework\Formati\Wad\Dll;..\..\Framework\Formati\Wad\Fs;..\..\Framework\Formati\Wad\Pak;..\..\Framework\Formati\Wad\Source;..\..\Framework\Scripting\ScriptHost;.;..\Base;..\Common;..\..\Framework\Scripting\PascalScript;..\Parity;..\Hud;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
+        <DCC_UnitSearchPath>..\..\Framework\Audio;..\..\Framework\Audio\D3;..\..\Framework\Audio\Q3;..\..\Framework\Formati\Wad;..\..\Framework\Formati\Wad\Dll;..\..\Framework\Formati\Wad\Fs;..\..\Framework\Formati\Wad\Pak;..\..\Framework\Formati\Wad\Source;..\..\Framework\Scripting\ScriptHost;.;..\Base;..\Common;..\..\Framework\Scripting\PascalScript;..\Parity;..\Hud;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
         <DCC_IncludePath>.;..\Base;..\Common;..\..\Framework\Scripting\PascalScript;$(DCC_IncludePath)</DCC_IncludePath>
         <DCC_ResourcePath>.;..\Base;$(DCC_ResourcePath)</DCC_ResourcePath>
         <DCC_ObjPath>.;..\Base;$(DCC_ObjPath)</DCC_ObjPath>

@@ -1,4 +1,4 @@
-﻿# Intestazioni di licenza non uniformate (da verificare)
+# Intestazioni di licenza non uniformate (da verificare)
 
 Documento della issue #157 (refs), 2026-11-17. Elenco delle unit che parlano di Doom 3 o di OpenXcom e che lo script Tools\Verifica\157\Uniforma-Intestazioni.ps1 **non ha toccato**, con il motivo. Si decide una per una; lo script e' ripetibile (una unit gia' uniforme non cambia) e riconosce solo le formule note, quindi dopo la decisione basta aggiungere la formula o correggere a mano il solo blocco dell'intestazione.
 
@@ -48,7 +48,7 @@ Il decoder RoQ di Quake III e di Doom 3 e il disegno di Gui: l'opera combinata r
 
 ### Termini aggiuntivi di Doom 3 scritti con parole diverse (6)
 
-- `Framework\Audio\DelphiDoom.Audio.D3.Intf.pas`
+- `Framework\Audio\D3\DelphiDoom.Audio.D3.Intf.pas`
 - `Framework\Audio\DelphiDoom.Audio.WaveFile.Intf.pas`
 - `Framework\Formati\Cinematic\DelphiDoom.Cinematic.Player.pas`
 - `IdTech4\Collision\DelphiDoom.Collision.CmFile.Tokenizer.pas`

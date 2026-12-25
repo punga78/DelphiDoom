@@ -7,6 +7,7 @@ Il testo di riferimento (paragrafi spostati dal CLAUDE.md di radice, issue #178)
 ## Contenuto
 
 - Unit nella cartella: 13 (nome a punti `DelphiDoom.Audio.*`).
+- Sottocartelle: `D3` (`Audio.D3.*`) e `Q3` (`Audio.Q3.*`) secondo il prefisso del nome; le altre unit sono nella radice con l'include `DelphiDoom.Audio.inc` (i progetti hanno la radice e le sottocartelle nel percorso di ricerca).
 - Interfacce dichiarate: `IAudioVoice`, `IExternalMusicCache`, `IExternalMusicClip`, `IExternalMusicSource`, `IMusicBackend`, `IMusicPlayer`, `ISfxPlayer`, `ISfxSampleSource`.
 - Punto di creazione delle classi: `DelphiDoom.Audio.Factory`.
 - Preset di riverbero EFX (`DelphiDoom.Audio.Efx.*`: `TEfxEffectsFile`, `TEfxReverbProperties`) e intestazione WAVE come la legge la cache dei suoni di Doom 3 (`TWaveHeaderReader`): issue #112, senza chiamanti nel motore, parita' col vero C++ (`Tests\Data\Audio`). Vedi CLAUDE.md.
