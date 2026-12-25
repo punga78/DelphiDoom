@@ -414,6 +414,17 @@ Pura riorganizzazione del codice tiepido: i rami `{$IFDEF OPENGL}` che differiva
 - **Test**: nessun test DUnitX nuovo: le quattro classi chiamano solo il motore (`V_PreserveY`, `V_CalcColorMapPalette`, `R_CreateDiherTable`, `R_GetColormapFogColors`) e leggono `SCREENHEIGHT`, come i gemelli delle fette 3 e 4; la prova e' la parita' del programma. Suite non eseguite.
 - **Da eseguire** (chi integra): golden di parita' del software (le altezze della vista entrano in ogni fotogramma; le colormap personalizzate solo nei WAD che le hanno), flusso GL (`Confronta.ps1`) e `Impronte.ps1`; prova di una mappa con colormap personalizzate (Boom `242`) nei due programmi.
 
+**Prova a runtime delle colormap personalizzate di Doom (2026-12-25, `935b463ff` contro `2504bd028`, Win32 Release): nessuna differenza.** Ne' i WAD di `bin\Doom` (`DOOM1.WAD`, `FREEDOOM2.WAD`) ne' quindi il corpus hanno linee `242` (le colormap stanno in `Doom32.swd`). `Tools\Verifica\252\Nuovo-PwadColormap.ps1` costruisce da Freedoom 2 un PWAD (mai nel repository) che mette le colormap in MAP01, MAP02 e MAP05; `Confronta-Colormap.ps1` confronta vecchio e nuovo.
+
+```
+powershell -NoProfile -File Tools\Verifica\252\Confronta-Colormap.ps1 -OldExe <Doom32.exe di 935b463ff> [-DataRoot <bin>] [-Gl]
+```
+
+- **Software**: stato e fotogrammi uguali a 8 e 32 bit in `f2_demo1`..`4`, `a_f2_map01`, `02`, `05`, `10`, `15`, `30` (le ultime tre su mappe non modificate). La prova e' sensibile: senza la chiamata a `V_CalcColorMapPalette` nella strategia `a_f2_map01` diverge al tic 94 (8 bit) e 86 (32 bit).
+- **OpenGL** (`-Gl`, dopo `Tools\Verifica\opengl\Compila.ps1 -Which Old` e `-Which New -Game GLDoom`): 300 fotogrammi di `a_f2_map01`, 512878 chiamate uguali, vecchio contro vecchio uguale; con `use_fog=1` nella copia dell'ini ci sono i `glFogfv` dei colori delle colormap.
+- **I due eseguibili girano con lo stesso nome** (stessa riga di comando). MAP07 e' esclusa dal PWAD: patchata, lo stesso eseguibile (anche quello di prima) da' da circa il tic 1150 di `a_f2_map07` stati diversi tra due esecuzioni, non a ogni esecuzione. La causa non e' stata cercata.
+- **Non provati**: Strife, Win64, `Impronte.ps1` (geometria del livello, non tocca le colormap).
+
 ## 4. Perche' nessuna fetta di codice in questo passo
 
 La consegna chiedeva una prima fetta solo se dimostrabile con build e strumenti a console, senza eseguire giochi, test o golden. I candidati visti:
