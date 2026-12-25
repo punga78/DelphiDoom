@@ -4,7 +4,7 @@
 {                                                                              }
 {  Based on the Doom 3 GPL Source Code (id Software): renderer\Model_lwo.cpp   }
 {  (lwGetObject, lwGetPoints, lwGetPolygons, lwGetVMap, lwGetTags,             }
-{  lwGetPolygonTags, lwGetSurface and the post processing: polygon normals,    }
+{  lwGetPolygonTags and the post processing: polygon normals,                  }
 {  vertex normals, point polygons, vertex maps), converted from the LightWave  }
 {  6.5 SDK lwobject sample. Copyright (C) 1999-2011 id Software LLC, a         }
 {  ZeniMax Media company. This unit is derived from the Doom 3 GPL source      }
@@ -17,6 +17,8 @@
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Models.Static.Lwo.Reader;
+
+{$I DelphiDoom.Models.inc}
 
 {$Q-}
 {$R-}
@@ -33,9 +35,8 @@ type
   ///   tags and the surfaces. As lwGetObject it also computes the normals of the polygons and of
   ///   their vertexes (smoothing groups and angle of the surface). An LWOB (FORM LWOB, LightWave 5)
   ///   is read as lwGetObject5 does: one layer, the points, the polygons with the surface number,
-  ///   the surface names (SRFS) and the colour and smoothing of every SURF. Not read: envelopes
-  ///   (ENVL), clips (CLIP) and everything in a surface but its colour and smoothing angle (the
-  ///   engine does not use the other channels). It has no state.
+  ///   the surface names (SRFS) and every SURF. The envelopes (ENVL), the clips (CLIP) and all the
+  ///   channels of the surfaces are read too, although the engine does not use them. It has no state.
   /// </summary>
   TLwoReader = class
   public
@@ -49,7 +50,11 @@ uses
   DelphiDoom.IdLib.Math.Math,
   DelphiDoom.IdLib.Math.Vec3,
   DelphiDoom.Models.Static.Types,
-  DelphiDoom.Models.Static.ByteReader;
+  DelphiDoom.Models.Static.ByteReader,
+  DelphiDoom.Models.Static.Lwo.ClipReader,
+  DelphiDoom.Models.Static.Lwo.EnvelopeReader,
+  DelphiDoom.Models.Static.Lwo.SurfaceReader,
+  DelphiDoom.Models.Static.Lwo.SurfaceReader5;
 
 function Id(const AFirst, ASecond, AThird, AFourth: AnsiChar): Cardinal; inline;
 begin
@@ -275,51 +280,6 @@ begin
   end;
 end;
 
-procedure ReadSurface(var AState: TReadState; const AChunk: TBytes; const AOffset: Integer);
-var
-  LReader: TStaticByteReader;
-  LSurface: TLwoSurface;
-  LSize, LChunkSize, LStart, LRead: Integer;
-  LSubId: Cardinal;
-  LName: AnsiString;
-begin
-  LSurface.Red := 0.78431;
-  LSurface.Green := 0.78431;
-  LSurface.Blue := 0.78431;
-  LSurface.Smooth := 0;
-  LReader := TStaticByteReader.Create(AChunk);
-  try
-    LSurface.Name := LReader.ReadS0(LSize);
-    LName := LReader.ReadS0(LSize);
-    while LReader.Position < Length(AChunk) do
-    begin
-      LSubId := LReader.ReadU4;
-      LChunkSize := LReader.ReadU2;
-      LChunkSize := LChunkSize + (LChunkSize and 1);
-      LStart := LReader.Position;
-      if LSubId = Id('C', 'O', 'L', 'R') then
-      begin
-        LSurface.Red := LReader.ReadF4;
-        LSurface.Green := LReader.ReadF4;
-        LSurface.Blue := LReader.ReadF4;
-        LReader.ReadVX(LSize);
-      end
-      else if LSubId = Id('S', 'M', 'A', 'N') then
-        LSurface.Smooth := LReader.ReadF4;
-      LRead := LReader.Position - LStart;
-      if LRead > LChunkSize then
-        Fail(Id('S', 'U', 'R', 'F'), 'a sub chunk is too short', AOffset);
-      LReader.Position := LStart + LChunkSize;
-      if LReader.Position > Length(AChunk) then
-        Fail(Id('S', 'U', 'R', 'F'), 'a sub chunk is out of the chunk', AOffset);
-    end;
-  finally
-    LReader.Free;
-  end;
-  SetLength(AState.Obj.Surfaces, Length(AState.Obj.Surfaces) + 1);
-  AState.Obj.Surfaces[High(AState.Obj.Surfaces)] := LSurface;
-end;
-
 /// <summary>
 ///   lwGetPolygons5: the POLS chunk of an LWOB. Every polygon is its vertex count (2 bytes), the
 ///   point indexes (2 bytes each) and the surface (a signed 2 byte number, 1 based; a negative one
@@ -381,62 +341,22 @@ begin
   end;
 end;
 
-/// <summary>
-///   lwGetSurface5: a SURF chunk of an LWOB. The sub chunks are an id and a 2 byte size; the colour
-///   is 3 bytes, the flags have the smoothing bit (4, which sets the angle to 1.56207) and SMAN is a
-///   float. The textures, shaders and the other channels are skipped.
-/// </summary>
+procedure AddSurface(var AObject: TLwoObject; const ASurface: TLwoSurface);
+begin
+  SetLength(AObject.Surfaces, Length(AObject.Surfaces) + 1);
+  AObject.Surfaces[High(AObject.Surfaces)] := ASurface;
+end;
+
 procedure ReadSurface5(var AState: TReadState; const AChunk: TBytes; const AOffset: Integer);
 var
-  LReader: TStaticByteReader;
-  LSurface: TLwoSurface;
-  LSize, LSubSize, LStart, LRead: Integer;
-  LSubId: Cardinal;
-  LFlags: Word;
-  LValue: Single;
+  LReader: TLwoSurfaceReader5;
 begin
-  LSurface.Red := 0.78431;
-  LSurface.Green := 0.78431;
-  LSurface.Blue := 0.78431;
-  LSurface.Smooth := 0;
-  LReader := TStaticByteReader.Create(AChunk);
+  LReader := TLwoSurfaceReader5.Create;
   try
-    LSurface.Name := LReader.ReadS0(LSize);
-    while LReader.Position < Length(AChunk) do
-    begin
-      LSubId := LReader.ReadU4;
-      LSubSize := LReader.ReadU2;
-      LSubSize := LSubSize + (LSubSize and 1);
-      LStart := LReader.Position;
-      if LSubId = Id('C', 'O', 'L', 'R') then
-      begin
-        LValue := LReader.ReadU1;
-        LSurface.Red := LValue / 255.0;
-        LValue := LReader.ReadU1;
-        LSurface.Green := LValue / 255.0;
-        LValue := LReader.ReadU1;
-        LSurface.Blue := LValue / 255.0;
-      end
-      else if LSubId = Id('F', 'L', 'A', 'G') then
-      begin
-        LFlags := LReader.ReadU2;
-        if (LFlags and 4) <> 0 then
-          LSurface.Smooth := 1.56207;
-      end
-      else if LSubId = Id('S', 'M', 'A', 'N') then
-        LSurface.Smooth := LReader.ReadF4;
-      LRead := LReader.Position - LStart;
-      if LRead > LSubSize then
-        Fail(Id('S', 'U', 'R', 'F'), 'a sub chunk is too short', AOffset);
-      LReader.Position := LStart + LSubSize;
-      if LReader.Position > Length(AChunk) then
-        Fail(Id('S', 'U', 'R', 'F'), 'a sub chunk is out of the chunk', AOffset);
-    end;
+    AddSurface(AState.Obj, LReader.Read(AChunk, AOffset, AState.Obj));
   finally
     LReader.Free;
   end;
-  SetLength(AState.Obj.Surfaces, Length(AState.Obj.Surfaces) + 1);
-  AState.Obj.Surfaces[High(AState.Obj.Surfaces)] := LSurface;
 end;
 
 function SurfaceNamed(const AObject: TLwoObject; const AName: AnsiString): Integer;
@@ -553,15 +473,8 @@ begin
           raise EStaticModelException.CreateAtOffset(Format(SStaticLwoBadTag, [LTagIndex, Length(AObject.Tags)]), -1);
         if LTagSurface[LTagIndex] < 0 then
         begin
-          SetLength(AObject.Surfaces, Length(AObject.Surfaces) + 1);
-          with AObject.Surfaces[High(AObject.Surfaces)] do
-          begin
-            Name := AObject.Tags[LTagIndex];
-            Red := 0.78431;
-            Green := 0.78431;
-            Blue := 0.78431;
-            Smooth := 0;
-          end;
+          AddSurface(AObject, TLwoSurface.Default);
+          AObject.Surfaces[High(AObject.Surfaces)].Name := AObject.Tags[LTagIndex];
           LTagSurface[LTagIndex] := High(AObject.Surfaces);
         end;
         AObject.Layers[LLayerIndex].Polygons[LPolygon].Surf := LTagSurface[LTagIndex];
@@ -695,8 +608,12 @@ begin
       else if LId = Id('T', 'A', 'G', 'S') then
         ReadTags(LState, LChunk)
       else if LId = Id('S', 'U', 'R', 'F') then
-        ReadSurface(LState, LChunk, LChunkStart);
-      // BBOX (computed anyway), ENVL, CLIP, DESC, TEXT, ICON and the unknown ones are skipped
+        AddSurface(LState.Obj, TLwoSurfaceReader.Read(LChunk, LChunkStart))
+      else if LId = Id('E', 'N', 'V', 'L') then
+        LState.Obj.Envelopes := LState.Obj.Envelopes + [TLwoEnvelopeReader.Read(LChunk, LChunkStart)]
+      else if LId = Id('C', 'L', 'I', 'P') then
+        LState.Obj.Clips := LState.Obj.Clips + [TLwoClipReader.Read(LChunk, LChunkStart)];
+      // BBOX (computed anyway), DESC, TEXT, ICON and the unknown ones are skipped
       if LFormSize <= LReader.Position - 8 then
         Break;
       LId := LReader.ReadU4;
