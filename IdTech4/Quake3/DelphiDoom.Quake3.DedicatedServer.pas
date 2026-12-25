@@ -25,7 +25,8 @@ uses
   DelphiDoom.Quake3.Remote.Session, DelphiDoom.Quake3.RconClient, DelphiDoom.Quake3.Net.Browser, DelphiDoom.Q3Host.UiLanServers,
   DelphiDoom.Quake3.DemoSession, DelphiDoom.Quake3.Cinematic.Intf, DelphiDoom.Q3Host.ModList.Intf,
   DelphiDoom.Quake3.VideoRestart, DelphiDoom.Q3Host.Pak.Intf,
-  DelphiDoom.Q3Host.PureClient.Intf, DelphiDoom.Net.Http.Intf, DelphiDoom.Quake3.Restart.Intf;
+  DelphiDoom.Q3Host.PureClient.Intf, DelphiDoom.Net.Http.Intf, DelphiDoom.Quake3.Restart.Intf,
+  DelphiDoom.Quake3.Video.Intf;
 
 type
   /// <summary>
@@ -113,6 +114,8 @@ type
     CgameGlCalls: IQ3GlCallCounter;
     /// <summary>With -glwindow: the window and the context cgame is drawn in</summary>
     Screen: IQ3Screen;
+    /// <summary>r_mode, r_fullscreen and the gamma ramp of the screen (only with one)</summary>
+    Video: IQ3VideoOutput;
     /// <summary>
     ///   With -glwindow, an output of the machine and s_initsound: the sound of cgame, which closes the output when
     ///   it goes. nil: cgame has the sound that plays nothing
@@ -247,6 +250,10 @@ begin
   Parts.CgameFrames := nil;
   Parts.CgameRendererIntf := nil;
   Parts.CgameGlCalls := nil;
+  // the ramp of the screen goes back while the window is still there
+  if Assigned(Parts.Video) then
+    Parts.Video.Restore;
+  Parts.Video := nil;
   // the window closes after the renderer that draws in its context
   Parts.Screen := nil;
   // it speaks through the client

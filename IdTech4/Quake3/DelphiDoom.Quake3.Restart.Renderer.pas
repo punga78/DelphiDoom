@@ -22,7 +22,7 @@ type
   ///   The renderer of the client stops and starts on the same object: re.Shutdown drops the open frame and deletes
   ///   the textures, R_Init reads r_gamma, r_intensity, r_picmip and r_overBrightBits again and makes the tables of
   ///   shaders, images, models and skins again (IQ3RenderRestart of IdTech4\Q3Render); the world comes back when
-  ///   cgame loads it. Difference from the C: the window and the context stay (r_mode and r_fullscreen do not change)
+  ///   cgame loads it. Difference from the C: the window and the context stay; r_mode and r_fullscreen resize them
   /// </summary>
   TQ3RendererRestart = class(TInterfacedObject, IQ3Restartable)
   strict private

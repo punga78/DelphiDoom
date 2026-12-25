@@ -53,6 +53,9 @@ type
     function OpenSocket6: Boolean;
     function SendToMaster6(const AAddress: TQ3NetAddressEx; const AText: AnsiString): Boolean;
     procedure Frame6;
+    function SendOn6(const ATo: TNetDatagramAddress6; const AText: AnsiString): Boolean;
+    function OpenSocketFor(const AAddress: TQ3NetAddress): Boolean;
+    procedure ReceiveInfo(const AAddress: TQ3NetAddress; const AFrom: string; const AData: TBytes);
     procedure Send(const AAddress: TNetDatagramAddress; const AText: AnsiString);
     procedure SendGetInfo(AAddress: TQ3NetAddress);
     procedure Receive(const AFrom: TNetDatagramAddress; const AData: TBytes);
@@ -69,8 +72,8 @@ type
     /// <summary>
     ///   An IPv6 network for "globalservers": a master that AResolve says is IPv6 gets "getserversExt" on a socket
     ///   of AUdp6 (opened by the first request) and its answers are read by <c>TQ3MasterDualServers</c>; any other
-    ///   master the way of 1.32. EArgumentNilException when something is missing. Not used by "localservers",
-    ///   "ping" or the menus: they stay IPv4
+    ///   master the way of 1.32. The IPv6 servers of the lists and of "ping" are asked on the same socket.
+    ///   EArgumentNilException when something is missing. "localservers" stays IPv4
     /// </summary>
     procedure UseIpv6(const AUdp6: INetUdp6; const AResolve: TQ3MasterAddressResolve);
     /// <summary>The IPv6 servers a master listed (getserversExtResponse); empty without UseIpv6</summary>
@@ -155,9 +158,29 @@ begin
     Send(TNetDatagramAddress.Create(LAddress.Ip[0], LAddress.Ip[1], LAddress.Ip[2], LAddress.Ip[3], APort), AText);
 end;
 
-procedure TQ3ServerBrowser.SendGetInfo(AAddress: TQ3NetAddress);
+function TQ3ServerBrowser.OpenSocketFor(const AAddress: TQ3NetAddress): Boolean;
 begin
-  if OpenSocket then
+  if AAddress.AddressType = NaIp6 then
+    Result := OpenSocket6
+  else
+    Result := OpenSocket;
+end;
+
+procedure TQ3ServerBrowser.SendGetInfo(AAddress: TQ3NetAddress);
+var
+  LTo: TNetDatagramAddress6;
+begin
+  if not OpenSocketFor(AAddress) then
+    Exit;
+  if AAddress.AddressType = NaIp6 then
+  begin
+    LTo := Default(TNetDatagramAddress6);
+    Move(AAddress.Ip6[0], LTo.Ip[0], SizeOf(LTo.Ip));
+    LTo.ScopeId := AAddress.ScopeId;
+    LTo.Port := AAddress.Port;
+    SendOn6(LTo, 'getinfo xxx');
+  end
+  else
     Send(TNetDatagramAddress.Create(AAddress.Ip[0], AAddress.Ip[1], AAddress.Ip[2], AAddress.Ip[3], AAddress.Port),
       'getinfo xxx');
 end;
@@ -269,22 +292,29 @@ end;
 // NET_OutOfBandPrint to a master on IPv6
 function TQ3ServerBrowser.SendToMaster6(const AAddress: TQ3NetAddressEx; const AText: AnsiString): Boolean;
 var
-  LData: TBytes;
   LTo: TNetDatagramAddress6;
 begin
   Result := False;
   if not OpenSocket6 then
     Exit;
-  SetLength(LData, 4 + Length(AText));
-  FillChar(LData[0], 4, $FF);
-  if Length(AText) > 0 then
-    Move(AText[1], LData[4], Length(AText));
   LTo := Default(TNetDatagramAddress6);
   Move(AAddress.Ip6[0], LTo.Ip[0], SizeOf(LTo.Ip));
   LTo.ScopeId := AAddress.ScopeId;
   LTo.Port := AAddress.Port;
+  Result := SendOn6(LTo, AText);
+end;
+
+function TQ3ServerBrowser.SendOn6(const ATo: TNetDatagramAddress6; const AText: AnsiString): Boolean;
+var
+  LData: TBytes;
+begin
+  Result := False;
+  SetLength(LData, 4 + Length(AText));
+  FillChar(LData[0], 4, $FF);
+  if Length(AText) > 0 then
+    Move(AText[1], LData[4], Length(AText));
   try
-    FSocket6.Send(LTo, LData);
+    FSocket6.Send(ATo, LData);
     Result := True;
   except
     on E: ENetException do
@@ -296,12 +326,22 @@ procedure TQ3ServerBrowser.Frame6;
 var
   LFrom: TNetDatagramAddress6;
   LData: TBytes;
+  LAddress: TQ3NetAddress;
 begin
   if not Assigned(FSocket6) then
     Exit;
   try
     while FSocket6.Receive(LFrom, LData) do
-      FDual.TryResponse(LData);
+    begin
+      if FDual.TryResponse(LData) then
+        Continue;
+      LAddress := Default(TQ3NetAddress);
+      LAddress.AddressType := NaIp6;
+      Move(LFrom.Ip[0], LAddress.Ip6[0], SizeOf(LAddress.Ip6));
+      LAddress.ScopeId := LFrom.ScopeId;
+      LAddress.Port := LFrom.Port;
+      ReceiveInfo(LAddress, string(TQ3NetAddresses.ToText(LAddress)), LData);
+    end;
   except
     on E: ENetException do
       FPrint.Print(AnsiString(E.Message + #10));
@@ -318,20 +358,15 @@ begin
     Exit;
   end;
   // NET_StringToAdr without names
-  if not TQ3NetAddresses.Parse(FArguments.Argv(1), LAddress) or (LAddress.AddressType <> NaIp) or
-    not OpenSocket then
+  if not TQ3NetAddresses.Parse(FArguments.Argv(1), LAddress) or not (LAddress.AddressType in [NaIp, NaIp6]) or
+    not OpenSocketFor(LAddress) then
     Exit;
   FLan.StartPing(LAddress);
-  Send(TNetDatagramAddress.Create(LAddress.Ip[0], LAddress.Ip[1], LAddress.Ip[2], LAddress.Ip[3], LAddress.Port),
-    'getinfo xxx');
+  SendGetInfo(LAddress);
 end;
 
-// CL_ServerInfoPacket
 procedure TQ3ServerBrowser.Receive(const AFrom: TNetDatagramAddress; const AData: TBytes);
-const
-  HEADER = #$FF#$FF#$FF#$FF'infoResponse'#10;
 var
-  LText, LInfo: AnsiString;
   LAddress: TQ3NetAddress;
 begin
   // CL_ServersResponsePacket
@@ -342,6 +377,20 @@ begin
   end
   else if FMaster.TryResponse(AData) then
     Exit;
+  LAddress := Default(TQ3NetAddress);
+  LAddress.AddressType := NaIp;
+  Move(AFrom.Ip[0], LAddress.Ip[0], SizeOf(AFrom.Ip));
+  LAddress.Port := AFrom.Port;
+  ReceiveInfo(LAddress, AFrom.ToText, AData);
+end;
+
+// CL_ServerInfoPacket
+procedure TQ3ServerBrowser.ReceiveInfo(const AAddress: TQ3NetAddress; const AFrom: string; const AData: TBytes);
+const
+  HEADER = #$FF#$FF#$FF#$FF'infoResponse'#10;
+var
+  LText, LInfo: AnsiString;
+begin
   SetString(LText, PAnsiChar(AData), Length(AData));
   if Copy(LText, 1, Length(HEADER)) <> AnsiString(HEADER) then
     Exit;
@@ -349,14 +398,10 @@ begin
   // if this isn't the correct protocol version, ignore it
   if TQ3InfoString.ValueForKey(LInfo, 'protocol') <> AnsiString(IntToStr(FProtocol)) then
     Exit;
-  LAddress := Default(TQ3NetAddress);
-  LAddress.AddressType := NaIp;
-  Move(AFrom.Ip[0], LAddress.Ip[0], SizeOf(AFrom.Ip));
-  LAddress.Port := AFrom.Port;
-  if FLan.PingAnswered(LAddress, LInfo) then
+  if FLan.PingAnswered(AAddress, LInfo) then
     Exit;
-  if FScanning and FLan.AddLocalReply(LAddress) then
-    FPrint.Print(AnsiString(Format(SFound, [AFrom.ToText, string(TQ3InfoString.ValueForKey(LInfo, 'hostname')),
+  if FScanning and FLan.AddLocalReply(AAddress) then
+    FPrint.Print(AnsiString(Format(SFound, [AFrom, string(TQ3InfoString.ValueForKey(LInfo, 'hostname')),
       string(TQ3InfoString.ValueForKey(LInfo, 'mapname')), string(TQ3InfoString.ValueForKey(LInfo, 'clients')),
       string(TQ3InfoString.ValueForKey(LInfo, 'sv_maxclients'))]) + #10));
 end;

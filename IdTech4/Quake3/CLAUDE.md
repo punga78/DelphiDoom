@@ -40,6 +40,10 @@ Issue #254, fase 7 (ondata 14): il primo eseguibile di Quake III, il **server de
 
 - **Tasti e mouse di `cgame`** (`Cgame.Input`, `TQ3CgameInput`; solo con `-glwindow`): sta **dietro** il menu e davanti a stato dei tasti e bind (catena chat, console, menu, cgame, ventaglio). Ordine del C: console, `ui`, `cgame`, messaggio, bind; lo stato e' `KEYCATCH_CGAME` di `Parts.ClientKeys`. `TQ3MenuInput` e `TQ3UserCmdBuilder` lo vedono come `IQ3CgameCatcher` (Esc non apre il menu, il mouse va a `cgame`, `BUTTON_TALK`). La macchina si chiede con `ClientGameInputOf` (`IQ3ClientGameInput`, interfaccia a parte: i finti di `IQ3ClientGame` non cambiano).
 
+## Modo video e rampa gamma (#286)
+
+`Video.Intf` (`IQ3ScreenModes`, `IQ3GammaHardware`, `IQ3VideoOutput`), `Video.Mode` (cvar e tabella), `Video.GammaControl` (`win_gamma.c`), `Video.Output` (`Parts.Video`, solo con uno schermo). `R_Init` passa di li': `RenderStartupOf` chiama `Apply` a ogni avvio del renderer, `TQ3HostRendererAdapter.SetVideo` porta la misura a front end, backend e `glconfig`. Chi disegna in 2D dal programma su 640 x 480 scala con `Parts.Video` (console, filmati). `Parts.Video.Restore` gira prima di rilasciare lo schermo. Nei test `TQ3FakeModeScreen`: **mai** `SetDeviceGammaRamp` vero.
+
 ## Rete (UDP)
 
 - **Di default niente socket**: l'unica via e' `INetUdp` (`Framework\Sistema\NetTransport`), che **solo `Quake3Server.dpr`** passa a `TQ3Application.Run`; nei test `TQ3FakeUdpNetwork` (rete in memoria con perdita a comando). Non dare `TWinsockUdp` ai test se non per la prova su loopback (`Tests.Quake3.NetWinsock`, `MasterResolverWinsock`: solo 127.0.0.1 e ::1, porta data da Windows, mai una porta fissa, mai un nome che chieda un DNS).
@@ -77,7 +81,7 @@ Uscita 0; 300 frame in circa 15,5 s di tempo reale (frame da 50 ms come `sv_fps 
 
 ## Resta da fare
 
-Il client vero (la rampa gamma dello schermo (`r_gamma`/`r_intensity` sui texel, overbright in finestra e `clampmap` ci sono gia': `IdTech4\Q3Render`), demo, filmati e mod vere da provare (M1; il cambio di mod riavvia il programma invece del `vid_restart` sul posto del C; `vid_restart` sul posto rifa' le tabelle del renderer ma non finestra e contesto); effetti e musica si sentono con `-glwindow`), la prova con socket veri (M1, "Rete") e contro un vero OpenArena 0.8.8 con `com_protocol 71` (M1), la prova di `globalservers` contro un master vero e del download HTTP (M1), finestra e contesto (`r_mode`) e `fs_game` nel `vid_restart` sul posto (analisi: censimento par. 11, voce "2026-12-18 (notte)") (censimento par. 11, "Aggiornamento 2026-12-18 (sera)"), il file dei ban di ioquake3 (serve il sorgente), rcon tra due macchine: `docs\QUAKE3_CENSIMENTO.md` par. 11.
+Il client vero (la rampa gamma dello schermo (`r_gamma`/`r_intensity` sui texel, overbright in finestra e `clampmap` ci sono gia': `IdTech4\Q3Render`), demo, filmati e mod vere da provare (M1; il cambio di mod riavvia il programma invece del `vid_restart` sul posto del C; `vid_restart` sul posto rifa' le tabelle del renderer e ridimensiona la finestra; modo video e rampa gamma mai eseguiti sullo schermo vero); effetti e musica si sentono con `-glwindow`), la prova con socket veri (M1, "Rete") e contro un vero OpenArena 0.8.8 con `com_protocol 71` (M1), la prova di `globalservers` contro un master vero e del download HTTP (M1), `fs_game` nel `vid_restart` sul posto (analisi: censimento par. 11, voce "2026-12-18 (notte)") (censimento par. 11, "Aggiornamento 2026-12-18 (sera)"), il file dei ban di ioquake3 (serve il sorgente), rcon tra due macchine: `docs\QUAKE3_CENSIMENTO.md` par. 11.
 
 ## Heartbeat ai master (2026-12-19, seconda parte)
 
@@ -104,3 +108,4 @@ Dettaglio in `IdTech4\Q3Host\CLAUDE.md` ("IPv6 collegato al server, al client e 
 - Numeri (Win32 e Win64, con i dati di OpenArena): `Tests.Quake3` 565, `Tests.Q3Host` 578, tutti riusciti.
 - La suite `Tests.Quake3` arriva a circa 2 GB (i programmi dei test non rendono tutta la memoria, anche prima di questo lavoro): l'eseguibile dei test e' LARGEADDRESSAWARE.
 - Numeri (Win32 e Win64, con i dati di OpenArena): `Tests.Quake3` 576, `Tests.Q3Host` 588, tutti riusciti (2026-12-24).
+- Numeri con #286 (2026-12-25, OpenArena): `Tests.Quake3` 603 (Win64 tutti riusciti; Win32 601 nella suite completa e i 2 corretti dopo, riprovati da soli), `Tests.Q3Host` 594 e `Tests.Q3Render` 308 a Win32 e Win64.

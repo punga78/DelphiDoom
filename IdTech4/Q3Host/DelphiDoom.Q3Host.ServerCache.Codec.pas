@@ -23,7 +23,8 @@ type
   ///   servercache.dat as 1.32 writes it on a 32 bit machine: the three counts, the size of the three arrays, then
   ///   globalServers, mplayerServers and favoriteServers as they are in memory (152 bytes a server, the port big
   ///   endian). Differences from the C: a file cut short is refused as a whole, and a count out of the list is
-  ///   brought inside it (-1, "no answer of the master yet", stays)
+  ///   brought inside it (-1, "no answer of the master yet", stays). The records of 1.32 have no room for IPv6: the
+  ///   IPv6 servers (not in 1.32) are left out of the file and of its counts
   /// </summary>
   TQ3ServerCacheCodec = class sealed
   strict private
@@ -33,6 +34,7 @@ type
       ACapacity: Integer); static;
     class function GetList(const AData: TBytes; var AOffset: Integer; ACapacity: Integer): TArray<TQ3LanServer>; static;
     class function Bounded(ACount, ACapacity: Integer): Integer; static;
+    class function WithoutIpv6(const AList: TArray<TQ3LanServer>; var ACount: Integer): TArray<TQ3LanServer>; static;
   public
     /// <summary>The bytes of the file; a list shorter than its capacity is filled with empty servers</summary>
     class function Encode(const AContent: TQ3ServerCacheContent): TBytes; static;
@@ -144,7 +146,8 @@ begin
   begin
     Move(AData[AOffset], LRecord, SizeOf(LRecord));
     Inc(AOffset, SizeOf(LRecord));
-    if (LRecord.AddressType < Ord(Low(TQ3NetAddressType))) or (LRecord.AddressType > Ord(High(TQ3NetAddressType))) then
+    // NaIp6 and after are not types of the file: a record has no address for them
+    if (LRecord.AddressType < Ord(Low(TQ3NetAddressType))) or (LRecord.AddressType >= Ord(NaIp6)) then
       Result[LIndex].Address.AddressType := NaBad
     else
       Result[LIndex].Address.AddressType := TQ3NetAddressType(LRecord.AddressType);
@@ -166,6 +169,26 @@ begin
   end;
 end;
 
+// the used servers that are IPv6 leave the list and the ones after them move up
+class function TQ3ServerCacheCodec.WithoutIpv6(const AList: TArray<TQ3LanServer>;
+  var ACount: Integer): TArray<TQ3LanServer>;
+var
+  LIndex, LKept, LDropped: Integer;
+begin
+  SetLength(Result, Length(AList));
+  LKept := 0;
+  LDropped := 0;
+  for LIndex := 0 to High(AList) do
+    if AList[LIndex].Address.AddressType <> NaIp6 then
+    begin
+      Result[LKept] := AList[LIndex];
+      Inc(LKept);
+    end
+    else if LIndex < ACount then
+      Inc(LDropped);
+  Dec(ACount, LDropped);
+end;
+
 class function TQ3ServerCacheCodec.Bounded(ACount, ACapacity: Integer): Integer;
 begin
   Result := ACount;
@@ -179,17 +202,21 @@ class function TQ3ServerCacheCodec.Encode(const AContent: TQ3ServerCacheContent)
 var
   LHeader: TQ3CacheHeader;
   LOffset: Integer;
+  LGlobal, LMPlayer, LFavorites: TArray<TQ3LanServer>;
 begin
   LHeader.GlobalCount := AContent.GlobalCount;
   LHeader.MPlayerCount := AContent.MPlayerCount;
   LHeader.FavoriteCount := AContent.FavoriteCount;
+  LGlobal := WithoutIpv6(AContent.Global, LHeader.GlobalCount);
+  LMPlayer := WithoutIpv6(AContent.MPlayer, LHeader.MPlayerCount);
+  LFavorites := WithoutIpv6(AContent.Favorites, LHeader.FavoriteCount);
   LHeader.Size := LISTS_SIZE;
   SetLength(Result, SizeOf(LHeader) + LISTS_SIZE);
   Move(LHeader, Result[0], SizeOf(LHeader));
   LOffset := SizeOf(LHeader);
-  PutList(Result, LOffset, AContent.Global, Q3_MAX_GLOBAL_SERVERS);
-  PutList(Result, LOffset, AContent.MPlayer, Q3_MAX_OTHER_SERVERS);
-  PutList(Result, LOffset, AContent.Favorites, Q3_MAX_OTHER_SERVERS);
+  PutList(Result, LOffset, LGlobal, Q3_MAX_GLOBAL_SERVERS);
+  PutList(Result, LOffset, LMPlayer, Q3_MAX_OTHER_SERVERS);
+  PutList(Result, LOffset, LFavorites, Q3_MAX_OTHER_SERVERS);
 end;
 
 class function TQ3ServerCacheCodec.TryDecode(const AData: TBytes; out AContent: TQ3ServerCacheContent): Boolean;

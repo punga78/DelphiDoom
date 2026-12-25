@@ -28,6 +28,12 @@ type
     ShadowsOf: TFunc<Integer>;
     /// <summary>The flare cvars read at every frame; nil: Settings.Flares stays</summary>
     FlaresOf: TFunc<TQ3FlareSettings>;
+    /// <summary>The size of the picture (0: not said, 640 x 480 and the glconfig of the inner renderer)</summary>
+    VidWidth: Integer;
+    VidHeight: Integer;
+    /// <summary>glConfig.isFullscreen and deviceSupportsGamma, with a size only</summary>
+    Fullscreen: Boolean;
+    DeviceSupportsGamma: Boolean;
   end;
 
   /// <summary>Makes the tables again (the composition root gives it, with the cvars it reads)</summary>

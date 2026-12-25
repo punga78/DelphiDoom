@@ -181,9 +181,9 @@ begin
       ATime := FNow() - FPings[LIndex].Start + 1;
       FPings[LIndex].Time := ATime;
       FPings[LIndex].Info := AInfo;
-      // 1 udp, 2 ipx: the names of the menus
+      // 1 udp, 2 ipx: the names of the menus. IPv6 is udp too: the menus of 1.32 have no third name
       LType := '0';
-      if AFrom.AddressType in [NaBroadcast, NaIp] then
+      if AFrom.AddressType in [NaBroadcast, NaIp, NaIp6] then
         LType := '1';
       TQ3InfoString.SetValueForKey(FPings[LIndex].Info, 'nettype', LType);
       Exit(True);

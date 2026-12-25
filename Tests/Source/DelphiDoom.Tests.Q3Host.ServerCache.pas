@@ -62,6 +62,8 @@ type
     procedure IlDepositoSuDiscoDovrebbeScrivereInCasaELeggereAncheDaiDati;
     [Test]
     procedure SenzaCartellaDaScrivereIlDepositoDovrebbeSollevare;
+    [Test]
+    procedure GliIndirizziIpv6NonDovrebberoEssereScrittiNelFile;
   end;
 
 implementation
@@ -287,6 +289,24 @@ begin
     begin
       TQ3ServerCacheDiskStore.Create('', FBase, nil);
     end, EArgumentException);
+end;
+
+// servercache.dat of 1.32 has no room for an IPv6 address
+procedure TTestQ3ServerCache.GliIndirizziIpv6NonDovrebberoEssereScrittiNelFile;
+var
+  LLan: TQ3LanServers;
+  LKeep: IInterface;
+begin
+  LLan := TQ3LanServers.Create(nil, FKeeper);
+  LKeep := LLan;
+  LLan.AddServer(Q3_AS_FAVORITES, 'sei', '[fd00::7]:27961');
+  LLan.AddServer(Q3_AS_FAVORITES, 'quattro', '10.0.0.1:27960');
+  LLan.SaveCachedServers;
+  LLan := TQ3LanServers.Create(nil, FKeeper);
+  LKeep := LLan;
+  LLan.LoadCachedServers;
+  Assert.AreEqual(1, LLan.GetServerCount(Q3_AS_FAVORITES));
+  Assert.AreEqual('10.0.0.1:27960', string(LLan.GetServerAddressString(Q3_AS_FAVORITES, 0)));
 end;
 
 end.

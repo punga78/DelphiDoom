@@ -26,7 +26,8 @@ uses
   DelphiDoom.Quake3.Sound.Intf, DelphiDoom.Net.Q3.ProtocolProfile, DelphiDoom.Q3Host.Download.Intf,
   DelphiDoom.Net.Http.Intf, DelphiDoom.Q3Render.Texture.Types, DelphiDoom.Quake3.GameFolder.Intf,
   DelphiDoom.Wad.Fs.GameFolder.Intf, DelphiDoom.Q3Host.MasterAddress.Types, DelphiDoom.Q3Host.DualDatagramSocket,
-  DelphiDoom.Q3Host.ServerCache.Intf, DelphiDoom.Q3Host.ClientGame.Intf, DelphiDoom.Q3Host.MasterHeartbeat.Intf;
+  DelphiDoom.Q3Host.ServerCache.Intf, DelphiDoom.Q3Host.ClientGame.Intf, DelphiDoom.Q3Host.MasterHeartbeat.Intf,
+  DelphiDoom.Quake3.Video.Intf;
 
 type
   /// <summary>Assembles a dedicated server of Quake III from the command line, a clock and a place to write to</summary>
@@ -113,7 +114,8 @@ type
     class procedure AddClientUi(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole;
       const ALimits: TQvmLimits; const ASound: IQ3HostSound); static;
     class function StopCinematicOf(const AServer: TQ3DedicatedServer): TProc; static;
-    class function CinematicDrawOf(const ARaw: IQ3RenderRawImage): TQ3CinematicDraw; static;
+    class function CinematicDrawOf(const ARaw: IQ3RenderRawImage;
+      const AVideo: IQ3VideoOutput): TQ3CinematicDraw; static;
     class function StopSoundsOf(const ASound: IQ3ClientRawSound): TProc; static;
     class procedure AddCinematic(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole); static;
     class procedure AddCinematicTable(const AServer: TQ3DedicatedServer); static;
@@ -128,7 +130,7 @@ type
     class procedure AddRestarts(const AServer: TQ3DedicatedServer; const AFiles: IGameFileSystem); static;
     class procedure AddRestartServices(const AServer: TQ3DedicatedServer); static;
     class function RenderStartupOf(const ACVars: IQ3CVarSystem; const APrint: IQ3HostConsole;
-      AWindowed: Boolean): TFunc<TQ3RenderStartup>; static;
+      const AVideo: IQ3VideoOutput): TFunc<TQ3RenderStartup>; static;
   end;
 
 implementation
@@ -186,7 +188,8 @@ uses
   DelphiDoom.Quake3.Restart.Renderer, DelphiDoom.Quake3.Restart.Sound, DelphiDoom.Quake3.Renderer.Cvars,
   DelphiDoom.Quake3.GameFolderRestart, DelphiDoom.Quake3.Net.MasterResolver, DelphiDoom.Quake3.Cgame.Input,
   DelphiDoom.Q3Host.AuthorizeBan,
-  DelphiDoom.Q3Render.Backend.Gl.Api, DelphiDoom.Q3Host.ServerCache.DiskStore, DelphiDoom.Net.Q3.InfoString;
+  DelphiDoom.Q3Render.Backend.Gl.Api, DelphiDoom.Q3Host.ServerCache.DiskStore, DelphiDoom.Net.Q3.InfoString,
+  DelphiDoom.Quake3.Video.Output, DelphiDoom.Quake3.Video.Mode;
 
 resourcestring
   SNoNetwork = 'This program cannot open sockets (-listen)';
@@ -900,9 +903,10 @@ begin
     end;
 end;
 
-// SCR_DrawCinematic: re.DrawStretchRaw on the screen of 640 x 480 (SCR_AdjustFrom640 changes nothing); a function of
-// its own: the closure holds the renderer and nothing else
-class function TQuake3Factory.CinematicDrawOf(const ARaw: IQ3RenderRawImage): TQ3CinematicDraw;
+// SCR_DrawCinematic: re.DrawStretchRaw with the rectangle of 640 x 480 scaled to the screen (SCR_AdjustFrom640); a
+// function of its own: the closure holds the renderer, the video and nothing else
+class function TQuake3Factory.CinematicDrawOf(const ARaw: IQ3RenderRawImage;
+  const AVideo: IQ3VideoOutput): TQ3CinematicDraw;
 const
   // MAX_VIDEO_HANDLES
   VIDEO_HANDLES = 16;
@@ -918,10 +922,20 @@ begin
     procedure(AHandle, AX, AY, AWidth, AHeight: Integer; const AImage: TRoqPlayerImage)
     var
       LDirty: Boolean;
+      LScaleX: Single;
+      LScaleY: Single;
     begin
       LDirty := LLastFrames[AHandle] <> AImage.FrameIndex;
       LLastFrames[AHandle] := AImage.FrameIndex;
-      ARaw.StretchRaw(AX, AY, AWidth, AHeight, AImage.Width, AImage.Height, AImage.Pixels, AHandle, LDirty);
+      LScaleX := 1;
+      LScaleY := 1;
+      if Assigned(AVideo) then
+      begin
+        LScaleX := AVideo.Width / Q3_SCREEN_WIDTH;
+        LScaleY := AVideo.Height / Q3_SCREEN_HEIGHT;
+      end;
+      ARaw.StretchRaw(AX * LScaleX, AY * LScaleY, AWidth * LScaleX, AHeight * LScaleY, AImage.Width, AImage.Height,
+        AImage.Pixels, AHandle, LDirty);
     end;
 end;
 
@@ -948,7 +962,7 @@ begin
     not Supports(AServer.Parts.CgameRendererIntf, IQ3RenderRawImage, LRaw) then
     Exit;
   LCinematics := TQ3RoqCinematics.Create(AServer.Parts.Files, TQ3ClockHostTime.Create(AServer.Parts.Clock));
-  LCinematics.OnDraw := CinematicDrawOf(LRaw);
+  LCinematics.OnDraw := CinematicDrawOf(LRaw, AServer.Parts.Video);
   if Supports(AServer.Parts.Sound, IQ3ClientRawSound, LSound) then
     LCinematics.AudioSink := TQ3CinematicAudio.Create(LSound);
   AServer.Parts.Cinematics := LCinematics;
@@ -1107,12 +1121,15 @@ end;
 
 // R_Register of every R_Init, in a function of its own: the closure keeps only the cvars and the console
 class function TQuake3Factory.RenderStartupOf(const ACVars: IQ3CVarSystem; const APrint: IQ3HostConsole;
-  AWindowed: Boolean): TFunc<TQ3RenderStartup>;
+  const AVideo: IQ3VideoOutput): TFunc<TQ3RenderStartup>;
 begin
   Result :=
     function: TQ3RenderStartup
     begin
-      Result := TQ3RendererCvars.Read(ACVars, APrint, AWindowed);
+      // a video only with a screen: without one the tables are those of a full screen of 640 x 480
+      Result := TQ3RendererCvars.Read(ACVars, APrint, Assigned(AVideo));
+      if Assigned(AVideo) then
+        AVideo.Apply(Result);
     end;
 end;
 
@@ -1319,9 +1336,12 @@ begin
     LSink := TQ3GlCountingSink.Create(TQ3GlDispatchSink.Create(LApi), AServer.Parts.CgameGlCalls);
   end;
   LCVars := AServer.Parts.ClientConsole.CVars;
+  if LWindowed then
+    AServer.Parts.Video := TQ3VideoOutput.Create(AServer.Parts.Screen, LCVars, APrint);
   // R_Init: the cvars are read and the tables made now, and again at every vid_restart
   AServer.Parts.CgameRendererIntf := TQ3RenderFactory.CreateRestartingHostRenderer(LRecorder, LFiles,
-    AServer.Parts.CgameGlCalls, RenderStartupOf(LCVars, APrint, LWindowed), LLog, MillisecondsOf(AServer.Parts.Clock),
+    AServer.Parts.CgameGlCalls, RenderStartupOf(LCVars, APrint, AServer.Parts.Video), LLog,
+    MillisecondsOf(AServer.Parts.Clock),
     LSink, LApi);
   AServer.Parts.CgameFrames := AServer.Parts.CgameRendererIntf as IQ3RenderFrames;
   // SwapBuffers after the backend has drawn the frame
@@ -1368,7 +1388,7 @@ begin
   if Assigned(AServer.Parts.ConsoleLine) then
     LOverlay := TQ3ConsoleDrawer.Create(AServer.Parts.ConsoleLine,
       TQ3ConsoleHostCanvas.Create(AServer.Parts.CgameRendererIntf,
-      AServer.Parts.CgameRendererIntf as IQ3Render2DColor), AServer.Parts.ConsoleText,
+      AServer.Parts.CgameRendererIntf as IQ3Render2DColor, AServer.Parts.Video), AServer.Parts.ConsoleText,
       MillisecondsOf(AServer.Parts.Clock), NotifySecondsOf(AServer.Parts.ClientConsole.CVars),
       AServer.Parts.ChatLine);
   AServer.Parts.ClientDriver := TQ3ClientGameDriver.Create(AServer.Parts.Dummy.State, AServer.Parts.ClientGame,
@@ -1694,6 +1714,7 @@ begin
         LMask := nil;
         // R_Register: the cvars of the tables of the renderer, read again at every R_Init (vid_restart)
         TQ3RendererCvars.Register(LServer.Parts.ClientConsole.CVars);
+        TQ3VideoMode.Register(LServer.Parts.ClientConsole.CVars);
         // Com_Init and CL_Init: how fast the client goes and how often it writes to a server elsewhere
         LServer.Parts.ClientConsole.CVars.Get('com_maxfps', TQ3FramePacing.DEFAULT_MAX_FPS, Q3_CVAR_ARCHIVE);
         LServer.Parts.ClientConsole.CVars.Get('cl_maxpackets', '30', Q3_CVAR_ARCHIVE);
