@@ -62,7 +62,17 @@ type
     [Test]
     procedure TestDovrebbeAccettareLAzioneNulla;
     [Test]
-    procedure TestDovrebbeRifiutareUnaAzione;
+    procedure TestDovrebbeScrivereLeAzioniPerNomeInUnaTabellaASe;
+    [Test]
+    procedure TestDovrebbeScrivereSoloIlConteggioSenzaAzioni;
+    [Test]
+    procedure TestDovrebbeOmettereLAzioneNulla;
+    [Test]
+    procedure TestDovrebbeRifiutareUnaAzioneSenzaNome;
+    [Test]
+    procedure TestDovrebbeRifiutareUnNomeSenzaAzione;
+    [Test]
+    procedure TestDovrebbeRifiutareIParametri;
     [Test]
     procedure TestDovrebbeRifiutareUnLinkFuoriTabella;
     [Test]
@@ -257,9 +267,83 @@ begin
   Assert.IsTrue(Contains(Generate(TExportGame.Doom), 'DG_NUMSTATES = 2;'), 'scritto');
 end;
 
-procedure TTestTableExportInfoDataWriter.TestDovrebbeRifiutareUnaAzione;
+procedure TTestTableExportInfoDataWriter.TestDovrebbeScrivereLeAzioniPerNomeInUnaTabellaASe;
+var
+  LText: string;
 begin
   FStates.AddState('TROO', 0, 1, 0, 'WEAPONREADY');
+  FStates.AddState('TROO', 0, 1, 0);
+  FStates.AddState('SHTG', 1, 1, 0, 'LIGHT0');
+  LText := Generate(TExportGame.Doom);
+  Assert.IsTrue(Contains(LText, 'DG_NUMSTATEACTIONS = 2;'), 'conteggio');
+  Assert.IsTrue(Contains(LText,
+    'DG_stateactions: array[0..DG_NUMSTATEACTIONS - 1] of TInfoDataStateAction = ('), 'tabella');
+  Assert.IsTrue(Contains(LText, '    (State: 2; Name: ''WEAPONREADY''), // #2'), 'prima azione');
+  Assert.IsTrue(Contains(LText, '    (State: 4; Name: ''LIGHT0'') // #4'), 'ultima azione');
+  Assert.IsFalse(Contains(LText, 'State: 3;'), 'lo stato senza azione non c''e''');
+  // the record of the state is the same with or without the action
+  Assert.IsTrue(Contains(LText, '    (sprite: 0; tics: 1; tics2: 1), // #2'), 'record dello stato');
+end;
+
+procedure TTestTableExportInfoDataWriter.TestDovrebbeScrivereSoloIlConteggioSenzaAzioni;
+var
+  LText: string;
+begin
+  LText := Generate(TExportGame.Doom);
+  Assert.IsTrue(Contains(LText, 'DG_NUMSTATEACTIONS = 0;'), 'conteggio');
+  Assert.IsTrue(Contains(LText, 'TInfoDataStateAction = record'), 'tipo');
+  Assert.IsFalse(Contains(LText, 'DG_stateactions'), 'nessuna tabella vuota');
+end;
+
+procedure TTestTableExportInfoDataWriter.TestDovrebbeOmettereLAzioneNulla;
+var
+  LState: TExportState;
+begin
+  LState := FStates.Items[1];
+  LState.ActionName := 'NULL';
+  FStates.Items[1] := LState;
+  Assert.IsTrue(Contains(Generate(TExportGame.Doom), 'DG_NUMSTATEACTIONS = 0;'), 'nessuna azione');
+end;
+
+procedure TTestTableExportInfoDataWriter.TestDovrebbeRifiutareUnaAzioneSenzaNome;
+var
+  LState: TExportState;
+begin
+  LState := FStates.Items[1];
+  LState.HasAction := True;
+  LState.ActionName := 'NULL';
+  FStates.Items[1] := LState;
+  Assert.WillRaise(
+    procedure
+    begin
+      Generate(TExportGame.Doom);
+    end, ETableExportException);
+end;
+
+procedure TTestTableExportInfoDataWriter.TestDovrebbeRifiutareUnNomeSenzaAzione;
+var
+  LState: TExportState;
+begin
+  LState := FStates.Items[1];
+  LState.ActionName := 'WEAPONREADY';
+  FStates.Items[1] := LState;
+  Assert.WillRaise(
+    procedure
+    begin
+      Generate(TExportGame.Doom);
+    end, ETableExportException);
+end;
+
+procedure TTestTableExportInfoDataWriter.TestDovrebbeRifiutareIParametri;
+var
+  LState: TExportState;
+begin
+  LState := FStates.Items[1];
+  LState.HasAction := True;
+  LState.ActionName := 'EXPLODE';
+  LState.HasParams := True;
+  LState.Params := '128';
+  FStates.Items[1] := LState;
   Assert.WillRaise(
     procedure
     begin

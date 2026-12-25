@@ -222,7 +222,7 @@ possono fare dopo, sopra lo stesso formato, se una misura dell'avvio lo giustifi
 | **3** | Suoni e musiche: modello `TExportSound`/`TExportMusic` (nomi, priorità, link per indice, alias, tagname, canali), sezioni `SOUNDS` e `MUSIC` nel formato | come la 2, per `S_sfx`/`S_music` | `link` da indirizzo a indice |
 | **4** | Generatore (`Tools\GeneraTabelle` o programma Pascal sopra il lettore) che scrive da `<Gioco>.ddtables` i record Pascal (una riga per record) e gli enum, in un'unit **nuova** per gioco (`DelphiDoom.<Gioco>.InfoData`), non ancora usata dalle tabelle; parità con il comando della fetta 2, che scrive anche le costanti generate (compilate nel gioco accanto a quelle di oggi) e le confronta con `TExportDataComparer` (un test DUnitX non può compilarle: `info_h` trascina il motore, sezione 4) | uguaglianza delle costanti generate con quelle di `info.pas`, nei quattro giochi | gli enum generati devono avere gli stessi nomi e lo stesso ordine (anche `DO_NUM*`); dimensione di `.data` uguale |
 | **5 (fatta, sezione 9)** | `info.pas` usa le costanti generate (cancella i record scritti a mano) | golden 88/88 (`-statehash`, fotogrammi 8 e 32 bit), salvataggi di prova caricati, `Prova-Costo.ps1`: dimensione e byte delle routine calde invariati | il `memcpy` resta uguale; rischio solo di valori diversi, coperto dalla 4 |
-| **6** | Le azioni per nome dal file di dati, risolte con `IActionRegistry` all'avvio al posto delle righe di `Info_Init` | golden 88/88; `Info_SaveActions`/`RestoreActions` invariati (i `ddc`); stessi puntatori in ogni stato (test nel comando della fetta 2) | un nome che il registro non conosce: `I_Error` all'avvio, mai un'azione nil silenziosa |
+| **6 (fatta, sezione 11)** | Le azioni per nome dal file di dati, risolte con `IActionRegistry` all'avvio al posto delle righe di `Info_Init` | golden 88/88; `Info_SaveActions`/`RestoreActions` invariati (i `ddc`); stessi puntatori in ogni stato (test nel comando della fetta 2) | un nome che il registro non conosce: `I_Error` all'avvio, mai un'azione nil silenziosa |
 | **7 (fatta, sezione 10: `S_sfx`/`S_music` dalle tabelle generate; gli enum confrontati valore per valore, non generati)** | `info_h` e `sounddata` generati (enum e `S_sfx`/`S_music` come array statici) | golden 88/88, misura a coppie entro il 5% (`Tools\Misura-Coppie.ps1`), Win32 e Win64 | RTTI degli enum (`GetEnumName`) deve restare uguale; `{$J+}` |
 | **8 (facoltativa)** | Opzione C (risorsa) se la misura dell'avvio e dell'exe lo giustifica | come la 5 + misura dell'avvio | lettore nel percorso di avvio |
 
@@ -585,7 +585,62 @@ DEHACKED scrivono in `S_sfx`, che ora e' riempita all'avvio; l'harness `-exportd
 `info` (i 14 `.dpr` che la elencano elencano anche `info`; nessun progetto di test la collega: i quattro
 `DelphiDoom.Tests.Rules*`, gli unici con la cartella di un gioco nel percorso, non hanno `sounddata` ne' `info` nel
 `.map`). **Scelte diverse dalla richiesta**: i nomi degli enum stanno in sezioni `NAMES` e non in una colonna (motivo
-sopra); gli enum sono confrontati con i dati, non generati. **Non fatto**: la fetta 6 (azioni per nome dal registro: decisione sull'ordine di `Info_Init` e `DEH_Init`) e gli
+sopra); gli enum sono confrontati con i dati, non generati. **Non fatto**: la fetta 6 (azioni per nome dal registro: decisione sull'ordine di `Info_Init` e `DEH_Init`; fatta dopo, sezione 11) e gli
 enum di `info_h`/`sounddata` scritti dal generatore al posto di quelli a mano: ora il generatore li **confronta** valore
 per valore; scriverli richiederebbe un `{$I}` generato dentro `info_h` e `sounddata` (l'unit generata usa `info_h`, quindi
 non puo' dichiararli lei) e cancellerebbe i commenti storici degli enum.
+
+## 11. Fetta 6: le azioni degli stati per nome dal registro (fatta)
+
+Decisione dell'utente: **opzione A**. Il blocco di `DEH_AddNullAction`/`DEH_AddAction` di ogni `deh_main.pas` diventa
+`TDehMainRoutines.DEH_RegisterActions`, che registra una volta sola ed e' chiamata sia da `Info_Init` (che gira prima di
+`DEH_Init`) sia da `DEH_Init`; `Info_Init` assegna le azioni per nome e un nome sconosciuto e' `I_Error`.
+
+- **Dati**: in `IdTech1\<Gioco>\<Gioco>.ddtables` le colonne `HasAction`/`Action` degli stati incorporati sono riempite con
+  i nomi del registro (Doom 524 stati su 1.077, Heretic 400 su 1.206, Hexen 1.033 su 2.846, Strife 730 su 1.567: le
+  stesse 2.687 righe tolte da `Info_Init`). I nomi vengono da `-exporttables` dell'eseguibile di prima della modifica
+  (base `2504bd028`), il cui file e' risultato uguale byte per byte ai riferimenti di `Tests\Data\InfoTables`; la copia
+  (script di lavoro, non nel repository) ha controllato che ogni altro campo di quelle righe fosse uguale e che nessuno
+  stato avesse un'azione senza nome. Il resto del file (cose, suoni, musiche, `NAMES`) non e' cambiato.
+- **Unit generate**: `TExportInfoDataWriter` scrive dopo `DG_states` la costante `DG_NUMSTATEACTIONS`, il tipo
+  `TInfoDataStateAction` (`State`, `Name`) e la tabella `DG_stateactions` (una riga per stato con azione, il nome dello
+  stato in commento; con zero azioni solo il conteggio, perche' un array costante non puo' essere vuoto). Le quattro unit
+  rigenerate hanno solo righe in piu' (`DG_states`, `DG_mobjinfo`, `DG_sfx`, `DG_music` e i controlli degli enum
+  invariati). Il generatore rifiuta ancora i parametri, un'azione con nome vuoto o `NULL` e un nome senza azione.
+- **Motore**: `Info_Init` (quattro `info.pas`) dopo il ramo senza thinker e dopo `Info_RestoreActions`, nello stesso punto
+  delle righe di prima, chiama `DEH_RegisterActions` e assegna `states[State].action.acp1` con
+  `DEH_FindActionByName`/`DEH_ActionProc`; gli stati senza azione non sono toccati. Le `uses` delle unit che davano solo
+  i gestori (`p_enemy`, `p_pspr`, `EnemyRules`, `PspriteRules`, `p_extra`, `p_common`, `SpecialRespawn`, `UserRules`,
+  `a_action`) sono tolte da `info.pas`. `DEH_Init` chiama `DEH_RegisterActions` dove prima c'era il blocco e il resto (armi,
+  munizioni, stringhe, comandi) e' `TDehMainLocalRoutines.DEH_InitNames`. `TEngineExportStates` ha un costruttore con i
+  nomi delle azioni: `-exportbuiltin` scrive i nomi dei gestori dati da `Info_Init` (giro registro -> nome),
+  `-exportgenerated` quelli di `DG_stateactions`.
+- **Numeri delle azioni**: invariati. Nessuno registra azioni tra il primo `Info_Init` e `DEH_Init` (solo `deh_main` e
+  `radix_codepointers` chiamano `DEH_AddAction`); `RX_RegisterActions` resta dopo `DEH_Init`. Un nome non puo' essere
+  legato a un altro gestore dopo (`TActionRegistry.Register` lo rifiuta), quindi la ricerca per nome nelle chiamate
+  successive di `Info_Init` (`startthinkers`, `g_game`, `g_demo`) da' sempre lo stesso gestore.
+- **Verifiche (2026-12-25, Release)**:
+  - build Win32 e Win64 di Doom32, Heretic32, Hexen32, Strife32, Radix32, SpeedHaste32, dei quattro GL e dei quattro
+    `ddc_*`: 0 errori; avvisi Win32 dei giochi uguali alla sezione 9 (Heretic 143, Hexen 123, Strife 191) e nessun avviso
+    nelle unit toccate;
+  - `Confronta-Tabelle.ps1` (riferimenti di `Tests\Data\InfoTables` non rigenerati) e `Confronta-InfoData.ps1`: quattro
+    giochi **UGUALI** a Win32 e a Win64;
+  - vecchio contro nuovo (eseguibili Win32 della base e della modifica, script di lavoro con `-autoexec`):
+    `DEH_PrintActions` (ordine del registro), `DEH_SaveCurrentSettings` (patch BEX completa, con `[CODEPTR]`) e
+    `DEH_SaveStatesCSV` all'avvio, dopo `stopthinkers` e dopo `startthinkers`, in Doom, Heretic, Hexen, Strife e Radix,
+    con e senza `-nothinkers`, e in Doom con `-iwad FREEDOOM2.WAD -deh` di `Tests\Data\Dehacked\text_pointer_codeptr.deh`
+    (`Pointer`/`Codep Frame` per numero, `[CODEPTR]` per numero e per nome) e `frame_basic.deh` (`Codep frame` per nome):
+    **tutti i file uguali** (a meno della riga del commento con la riga di comando) e stesso elenco delle azioni (Doom 421,
+    Heretic 449, Hexen 550, Strife 456, Radix 452: le azioni di Radix dopo quelle di Doom come prima);
+  - un nome sconosciuto (prova a mano, unit generata cambiata e poi rigenerata): `I_Error: Info_Init(): the action
+    "NOSUCHACTION" of the state 1 is not registered`;
+  - `DelphiDoom.Tests.TableExport` 213/213 e `DelphiDoom.Tests.InfoTables` 83/83 a Win32 e Win64.
+- **Difetto conservato (c'era prima, uguale nel vecchio e nel nuovo)**: con `-nothinkers` il primo `Info_Init(false)` salva
+  le azioni degli stati appena copiati da `DG_states`, tutte nulle, e `startthinkers` le rimette nulle: dopo un avvio con
+  `-nothinkers` i thinker non ripartono con le azioni (in Doom, Heretic, Hexen e Strife i tre CSV sono uguali tra loro; in
+  Radix con `-nothinkers` gli stati hanno le azioni gia' all'avvio e dopo `startthinkers`, uguali nel vecchio e nel
+  nuovo: la causa non e' stata cercata). Non corretto: cambierebbe il comportamento.
+- **Non verificato**: golden di parita' (`Confronta-Golden.ps1`) e `Verifica-Completa` (li esegue l'utente dopo il merge);
+  `Prova-Costo.ps1` (`Info_Init` e `DEH_Init` sono fredde); salvataggi di prova; i giochi OpenGL, `SpeedHaste32` e i
+  `ddc_*`/DD_IDE avviati (solo compilati); i confronti vecchio/nuovo a Win64 (a Win64 solo `Confronta-Tabelle` e
+  `Confronta-InfoData`); l'ordine di inizializzazione delle unit dopo le `uses` tolte da `info.pas` lo vedono solo i golden.
