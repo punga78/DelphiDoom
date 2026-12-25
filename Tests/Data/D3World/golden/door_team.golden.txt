@@ -17,7 +17,7 @@ CMD spawn classname func_door name b size 8\\x2064\\x20128 angle -1 team PAIR or
 CALL program.SetEntity b 33
 RET 1 ent=33
 CMD queue
-QUEUE  <spawnDoorTrigger>@0
+QUEUE  <initguitargets>@0 <spawnDoorTrigger>@0 <initguitargets>@0
 CMD frame 1
 FRAME t=16 toDeactivate=0 32:0:00000000 00000000 00000000 33:0:42480000 00000000 00000000
 CMD dump 32

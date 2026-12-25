@@ -220,7 +220,8 @@ var
 begin
   LDoor := TD3Door(FRig.Spawn(['classname', 'func_door', 'name', 'door1', 'size', '8 64 128', 'angle', '-1',
     'start_open', '1']));
-  Assert.AreEqual('<spawnDoorTrigger>@0 <startOpen>@1', FRig.Queue.Pending);
+  // InitSpeed posts <initguitargets> (idMover_Binary::InitSpeed) before the trigger of idDoor::Spawn
+  Assert.AreEqual('<initguitargets>@0 <spawnDoorTrigger>@0 <startOpen>@1', FRig.Queue.Pending);
   FRig.Frame;
   AreNear(120, LDoor.Pos1.Z, 'pos1 e quella alta');
   AreNear(0, LDoor.Pos2.Z);

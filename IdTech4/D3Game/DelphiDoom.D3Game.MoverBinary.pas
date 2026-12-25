@@ -26,7 +26,8 @@ interface
 uses
   System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef,
   DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Entity,
-  DelphiDoom.D3Game.PhysicsParametric, DelphiDoom.D3Game.Portals.Intf, DelphiDoom.D3Game.SaveGame.Intf;
+  DelphiDoom.D3Game.PhysicsParametric, DelphiDoom.D3Game.Portals.Intf, DelphiDoom.D3Game.SaveGame.Intf,
+  DelphiDoom.D3Game.MoverGuiTargets;
 
 type
   /// <summary>moverState_t</summary>
@@ -57,7 +58,11 @@ type
     FBlocked: Boolean;
     FPhysicsObj: TD3PhysicsParametric;
     FAreaPortal: Integer;
+    FGuiTargets: TD3MoverGuiTargets;
     procedure EventSetCallback;
+    procedure FindGuiTargets;
+    procedure SetGuiState(const AKey, AValue: AnsiString);
+    procedure EventInitGuiTargets;
     procedure UpdateMoverSound(const AState: TD3MoverState);
   protected
     /// <summary>idMover_Binary::PreBind: the two positions go from the master's space to the world's</summary>
@@ -72,6 +77,13 @@ type
     procedure ClosePortal; virtual;
   public
     destructor Destroy; override;
+    /// <summary>
+    ///   idMover_Binary::SetGuiStates: <c>movestate</c> in the guis of the gui targets of this mover and of the movers
+    ///   of its activate chain (not in the guis of the movers themselves)
+    /// </summary>
+    procedure SetGuiStates(const AState: AnsiString);
+    /// <summary>The entities of the <c>guiTarget</c> keys, found after the spawn of the map; nil before</summary>
+    property GuiTargets: TD3MoverGuiTargets read FGuiTargets;
     /// <summary>idMover_Binary::SetPortalState: the area portal open (PS_BLOCK_NONE) or closed (PS_BLOCK_ALL)</summary>
     procedure SetPortalState(const AOpen: Boolean);
     /// <summary>The portals of the game, nil with a game that has none</summary>
@@ -139,8 +151,8 @@ type
     /// <summary>
     ///   idMover_Binary::Save (T33): the two positions, the state, the team (as objects of the save), wait, the times,
     ///   who used it, the time of the state, the team name, enabled, the thread that waits, the physics object, the
-    ///   state of the area portal and blocked. The sounds, damage, updateStatus, the buddies and the gui targets are
-    ///   not members of the port.
+    ///   state of the area portal and blocked. The sounds, damage, updateStatus and the buddies are not members of the
+    ///   port; the gui targets are not written (the spawn of the map populated again finds them from the same keys).
     /// </summary>
     class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
     /// <summary>idMover_Binary::Restore into the physics the spawn function made; the portal gets its state back</summary>
@@ -160,6 +172,7 @@ const
   SSaveState = 'idMover_Binary::Restore: bad mover state %d';
   SSaveTeam = 'idMover_Binary::Restore: the team of the save is not a binary mover';
   SSavePortal = 'idMover_Binary::Restore: the area portal differs from the save';
+  SGuiTargetKey = 'guiTarget';
 
 destructor TD3MoverBinary.Destroy;
 var
@@ -190,6 +203,7 @@ begin
       LMover := LMover.FActivateChain;
     end;
   end;
+  FreeAndNil(FGuiTargets);
   inherited Destroy;
 end;
 
@@ -257,10 +271,64 @@ begin
 
   if LSelf.FMoveMaster <> LSelf then
     LSelf.JoinActivateTeam(LSelf.FMoveMaster);
+
+  if LSelf.SpawnArgs.MatchPrefix(SGuiTargetKey) >= 0 then
+  begin
+    if LGame.IsStartup then
+      LSelf.PostEventMS(LGame.GetEvents.FindGuiTargets, 0)
+    else
+      // not during spawn, so it's ok to get the targets
+      LSelf.FindGuiTargets;
+  end;
+end;
+
+procedure TD3MoverBinary.FindGuiTargets;
+begin
+  if not Assigned(Game) then
+    Exit;
+  if not Assigned(FGuiTargets) then
+    FGuiTargets := TD3MoverGuiTargets.Create(Game);
+  FGuiTargets.Find(SpawnArgs);
+end;
+
+procedure TD3MoverBinary.SetGuiState(const AKey, AValue: AnsiString);
+begin
+  // the original of idMover_Binary does not print (the one of idMover does)
+  if Assigned(FGuiTargets) then
+    FGuiTargets.SetGuiState(AKey, AValue);
+end;
+
+procedure TD3MoverBinary.SetGuiStates(const AState: AnsiString);
+var
+  LMover: TD3MoverBinary;
+begin
+  LMover := Self;
+  while Assigned(LMover) do
+  begin
+    if Assigned(LMover.FGuiTargets) and (LMover.FGuiTargets.Count > 0) then
+      LMover.SetGuiState(D3_GUI_MOVE_STATE, AState);
+    LMover := LMover.FActivateChain;
+  end;
+end;
+
+procedure TD3MoverBinary.EventInitGuiTargets;
+begin
+  if Assigned(FGuiTargets) and (FGuiTargets.Count > 0) then
+    SetGuiState(D3_GUI_MOVE_STATE, D3_GUI_MOVER_POS1);
 end;
 
 class procedure TD3MoverBinary.DeclareEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents);
 begin
+  AType.AddEvent(AEvents.FindGuiTargets,
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3MoverBinary(ATarget).FindGuiTargets;
+    end);
+  AType.AddEvent(AEvents.InitGuiTargets,
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3MoverBinary(ATarget).EventInitGuiTargets;
+    end);
   AType.AddEvent(AEvents.SetCallback,
     procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
     begin
@@ -435,6 +503,8 @@ begin
   FPhysicsObj.SetLinearExtrapolation(ID_EXTRAPOLATION_NONE, 0, 0, FPos1, LZero, LZero);
   FPhysicsObj.SetLinearInterpolation(0, 0, 0, 0, LZero, LZero);
   SetOrigin(FPos1);
+
+  PostEventMS(Game.GetEvents.InitGuiTargets, 0);
 end;
 
 procedure TD3MoverBinary.InitTime(const APos1, APos2: TIdVec3; const ATime, AAccelTime, ADecelTime: Single);
@@ -454,6 +524,8 @@ begin
   FPhysicsObj.SetLinearExtrapolation(ID_EXTRAPOLATION_NONE, 0, 0, FPos1, LZero, LZero);
   FPhysicsObj.SetLinearInterpolation(0, 0, 0, 0, LZero, LZero);
   SetOrigin(FPos1);
+
+  PostEventMS(Game.GetEvents.InitGuiTargets, 0);
 end;
 
 procedure TD3MoverBinary.SetMoverState(const ANewState: TD3MoverState; const ATime: Integer);
@@ -545,6 +617,7 @@ begin
     if FMoveMaster = Self then
       EmitSound('snd_opened', D3_SND_CHANNEL_ANY);
     SetMoverState(msPos2, Game.GetTime);
+    SetGuiStates(D3_GUI_MOVER_POS2);
     if FEnabled and (FWait >= 0) and (not SpawnArgs.GetBool('toggle')) then
       // return to pos1 after a delay
       PostEventSec(Game.GetEvents.ReturnToPos1, FWait);
@@ -559,6 +632,7 @@ begin
       LThreads.ObjectMoveDone(FMoveThread, EntityNumber);
     FMoveThread := 0;
     SetMoverState(msPos1, Game.GetTime);
+    SetGuiStates(D3_GUI_MOVER_POS1);
     // close areaportals
     if FMoveMaster = Self then
       ClosePortal;
@@ -581,6 +655,8 @@ begin
     FMoveMaster.GotoPosition1;
     Exit;
   end;
+
+  SetGuiStates(D3_GUI_MOVER_2TO1);
 
   if (FMoverState = msPos1) or (FMoverState = ms2To1) then
     // already there, or on the way
@@ -623,6 +699,8 @@ begin
     FMoveMaster.GotoPosition2;
     Exit;
   end;
+
+  SetGuiStates(D3_GUI_MOVER_1TO2);
 
   if (FMoverState = msPos2) or (FMoverState = ms1To2) then
     // already there, or on the way
@@ -671,6 +749,7 @@ begin
     // FIXME: start moving USERCMD_MSEC later, because if this was player
     // triggered, gameLocal.time hasn't been advanced yet
     MatchActivateTeam(ms1To2, Game.GetTime + D3_USERCMD_MSEC);
+    SetGuiStates(D3_GUI_MOVER_1TO2);
     // open areaportal
     OpenPortal;
     Exit;
@@ -681,6 +760,7 @@ begin
   begin
     if FWait = -1 then
       Exit;
+    SetGuiStates(D3_GUI_MOVER_2TO1);
     LSlave := Self;
     while Assigned(LSlave) do
     begin

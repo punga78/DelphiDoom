@@ -30,7 +30,7 @@ type
   /// <summary>
   ///   idCameraView (<c>func_cameraview</c>): the view from an entity (itself, or the <c>attachedTo</c> one), looking
   ///   along its axis or towards the <c>attachedView</c> one. <c>activate</c> starts and stops it if it has the
-  ///   <c>trigger</c> key. The <c>UpdateChangeableSpawnArgs</c> of the original is not ported.
+  ///   <c>trigger</c> key. The spawn ends with UpdateChangeableSpawnArgs, as in the original (the guis of the camera).
   /// </summary>
   TD3CameraView = class(TD3Camera)
   strict private
@@ -110,6 +110,7 @@ begin
     SpawnArgs.SetValue('cameraTarget', SpawnArgs.GetString('name'));
   FFov := SpawnArgs.GetFloat('fov', '90');
   PostEventMS(FSetAttachments, 0);
+  UpdateChangeableSpawnArgs(nil);
 end;
 
 procedure TD3CameraView.EventSetAttachments;

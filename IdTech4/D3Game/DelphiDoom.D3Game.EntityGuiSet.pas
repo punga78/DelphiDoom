@@ -44,7 +44,6 @@ type
     FGuis: array[0..D3_ENTITY_GUI_SLOTS - 1] of ID3HudGui;
     FWritten: TIdDict;
     class procedure UpdateGuiParms(const AGui: ID3HudGui; const AArgs: TIdDict; const ATime: Integer); static;
-    procedure ApplyState(const AKey, AValue: AnsiString; const ATime: Integer);
     function GetGui(const AIndex: Integer): ID3HudGui;
   public
     /// <summary>An empty set: no gui and no state written</summary>
@@ -74,6 +73,11 @@ type
     ///   scripts. EArgumentNilException when the arguments are nil
     /// </summary>
     procedure UpdateFromArgs(const AArgs: TIdDict; const ATime: Integer);
+    /// <summary>
+    ///   SetStateString and StateChanged of every gui (idMover::SetGuiState and SetGuiStates on renderEntity.gui[]).
+    ///   The state is not kept as written by the scripts: the save does not hold it
+    /// </summary>
+    procedure SetState(const AKey, AValue: AnsiString; const ATime: Integer);
     /// <summary>At least one slot has a gui</summary>
     function HasGui: Boolean;
     /// <summary>The states the scripts wrote since the spawn (in the order of their first write)</summary>
@@ -217,7 +221,7 @@ begin
     UpdateGuiParms(FGuis[LIndex], AArgs, ATime);
 end;
 
-procedure TD3EntityGuiSet.ApplyState(const AKey, AValue: AnsiString; const ATime: Integer);
+procedure TD3EntityGuiSet.SetState(const AKey, AValue: AnsiString; const ATime: Integer);
 var
   LIndex: Integer;
 begin
@@ -237,7 +241,7 @@ begin
   if System.AnsiStrings.AnsiStrLIComp(PAnsiChar(AKey), PAnsiChar(SGuiPrefix), Length(SGuiPrefix)) = 0 then
     ASpawnArgs.SetValue(AKey, AValue);
   FWritten.SetValue(AKey, AValue);
-  ApplyState(AKey, AValue, ATime);
+  SetState(AKey, AValue, ATime);
 end;
 
 procedure TD3EntityGuiSet.SetGuiFloat(const AKey: AnsiString; const AValue: Single; const ATime: Integer);
@@ -248,7 +252,7 @@ begin
     Exit;
   LText := AnsiString(FormatFloat(SFloatFormat, AValue, TFormatSettings.Invariant));
   FWritten.SetValue(AKey, LText);
-  ApplyState(AKey, LText, ATime);
+  SetState(AKey, LText, ATime);
 end;
 
 procedure TD3EntityGuiSet.SaveTo(const ASave: ID3SaveGame);
@@ -273,7 +277,7 @@ begin
       if LWritten.TryGetKeyVal(LIndex, LKeyValue) then
       begin
         ASet.FWritten.SetValue(LKeyValue.Key, LKeyValue.Value);
-        ASet.ApplyState(LKeyValue.Key, LKeyValue.Value, ATime);
+        ASet.SetState(LKeyValue.Key, LKeyValue.Value, ATime);
       end;
   finally
     LWritten.Free;

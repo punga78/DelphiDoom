@@ -29,7 +29,7 @@ interface
 uses
   System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Angles, DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef,
   DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Entity,
-  DelphiDoom.D3Game.PhysicsParametric, DelphiDoom.D3Game.SaveGame.Intf;
+  DelphiDoom.D3Game.PhysicsParametric, DelphiDoom.D3Game.SaveGame.Intf, DelphiDoom.D3Game.MoverGuiTargets;
 
 type
   // stile-ok: S05 record di supporto usati solo da TD3Mover
@@ -83,7 +83,10 @@ type
     FAngleDelta: TIdAngles;
     FStopRotation: Boolean;
     FDamage: Single;
+    FGuiTargets: TD3MoverGuiTargets;
     procedure EventPartBlocked(const ABlockingEntity: TD3Entity);
+    procedure FindGuiTargets;
+    procedure SetGuiState(const AKey, AValue: AnsiString);
     procedure EventUpdateRotation;
     procedure EventStopRotating;
     procedure EventRotateTo(const AAngles: TIdAngles);
@@ -112,6 +115,14 @@ type
     /// <summary>idMover::DoneMoving: the body stops at the destination and the thread that waits is told</summary>
     procedure DoneMoving; virtual;
   public
+    destructor Destroy; override;
+    /// <summary>
+    ///   idMover::SetGuiStates: <c>movestate</c> in the guis of the gui targets (with the print of the original) and in
+    ///   the guis of the mover itself
+    /// </summary>
+    procedure SetGuiStates(const AState: AnsiString);
+    /// <summary>The entities of the <c>guiTarget</c> keys, found after the spawn of the map; nil before</summary>
+    property GuiTargets: TD3MoverGuiTargets read FGuiTargets;
     /// <summary>idMover::Event_OpenPortal and Event_ClosePortal (idMover::SetPortalState): nothing with no portal</summary>
     procedure SetPortalState(const AOpen: Boolean);
     /// <summary>The area portal of the mover (areaPortal), found at spawn; 0 for none</summary>
@@ -159,8 +170,8 @@ type
     property CrushDamage: Single read FDamage;
     /// <summary>
     ///   idMover::Save (T33): the physics object, the move and the rotation in progress, the threads that wait, the
-    ///   destinations, the times, the last command and the state of the area portal. The gui targets and the spline
-    ///   are not ported: nothing of them is written.
+    ///   destinations, the times, the last command and the state of the area portal. The gui targets are not written
+    ///   (the spawn of the map populated again finds them from the same keys); the spline is not ported.
     /// </summary>
     class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
     /// <summary>idMover::Restore into the physics the spawn function made; the portal gets its state back</summary>
@@ -192,6 +203,8 @@ const
   SSaveStage = 'idMover::Restore: bad move stage %d';
   SSaveCommand = 'idMover::Restore: bad mover command %d';
   SSavePortal = 'idMover::Restore: the area portal differs from the save';
+  SGuiTargetKey = 'guiTarget';
+  SSettingGuiState = 'Setting %s to %s'#10;
 
 class procedure TD3Mover.SpawnClass(const AInstance: TD3Class);
 var
@@ -240,6 +253,44 @@ begin
   // see if we are on an areaportal
   if Assigned(LSelf.Game) and Supports(LSelf.Game, ID3GamePortals, LPortals) then
     LSelf.FAreaPortal := LPortals.FindPortal(LSelf.GetPhysics.GetAbsBoundsMin, LSelf.GetPhysics.GetAbsBoundsMax);
+
+  if LSelf.SpawnArgs.MatchPrefix(SGuiTargetKey) >= 0 then
+  begin
+    if LGame.IsStartup then
+      LSelf.PostEventMS(LGame.GetEvents.FindGuiTargets, 0)
+    else
+      // not during spawn, so it's ok to get the targets
+      LSelf.FindGuiTargets;
+  end;
+end;
+
+destructor TD3Mover.Destroy;
+begin
+  FreeAndNil(FGuiTargets);
+  inherited Destroy;
+end;
+
+procedure TD3Mover.FindGuiTargets;
+begin
+  if not Assigned(Game) then
+    Exit;
+  if not Assigned(FGuiTargets) then
+    FGuiTargets := TD3MoverGuiTargets.Create(Game);
+  FGuiTargets.Find(SpawnArgs);
+end;
+
+procedure TD3Mover.SetGuiState(const AKey, AValue: AnsiString);
+begin
+  Game.Printf(AnsiString(Format(SSettingGuiState, [string(AKey), string(AValue)])));
+  FGuiTargets.SetGuiState(AKey, AValue);
+end;
+
+procedure TD3Mover.SetGuiStates(const AState: AnsiString);
+begin
+  if Assigned(FGuiTargets) and (FGuiTargets.Count > 0) then
+    SetGuiState(D3_GUI_MOVE_STATE, AState);
+  if Assigned(Guis) and Assigned(Game) then
+    Guis.SetState(D3_GUI_MOVE_STATE, AState, Game.GetTime);
 end;
 
 procedure TD3Mover.SetPortalState(const AOpen: Boolean);
@@ -277,6 +328,16 @@ begin
     procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
     begin
       TD3Mover(ATarget).EventPartBlocked(TD3Mover(ATarget).EntityFromArg(AArgs[0]));
+    end);
+  AType.AddEvent(AEvents.FindGuiTargets,
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3Mover(ATarget).FindGuiTargets;
+    end);
+  AType.AddEvent(AEvents.InitGuiTargets,
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3Mover(ATarget).SetGuiStates(D3_GUI_MOVER_POS1);
     end);
   AType.AddEvent(AEvents.SetCallback,
     procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)

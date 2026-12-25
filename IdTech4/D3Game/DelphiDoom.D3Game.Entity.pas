@@ -327,7 +327,9 @@ type
     ///   gameEdit->ParseSpawnArgsToRefSound( &amp;spawnArgs, &amp;refSound ), then refSound.shader = the shader of that
     ///   name (idSound::SetSound)
     /// </summary>
-    procedure ParseRefSound(const AShader: AnsiString);
+    procedure ParseRefSound(const AShader: AnsiString); overload;
+    /// <summary>gameEdit->ParseSpawnArgsToRefSound( args, &amp;refSound ): the shader of the arguments</summary>
+    procedure ParseRefSound(const AArgs: TIdDict); overload;
     /// <summary>
     ///   The sound straight on the emitter (made if missing), with no random draw: the length in milliseconds that
     ///   the emitter of the sound world gives (0 without a sound world)
@@ -2988,6 +2990,13 @@ begin
   // original
   FRefSound := TD3RefSound.Parse(FSpawnArgs);
   FRefSound.Shader := AShader;
+end;
+
+procedure TD3Entity.ParseRefSound(const AArgs: TIdDict);
+begin
+  if not Assigned(AArgs) then
+    raise EArgumentNilException.Create('AArgs');
+  FRefSound := TD3RefSound.Parse(AArgs);
 end;
 
 procedure TD3Entity.FreeSoundEmitter;

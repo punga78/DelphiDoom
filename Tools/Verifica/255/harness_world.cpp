@@ -603,6 +603,9 @@ CLASS_DECLARATION( idEntity, idMover_Binary )
 	EVENT( EV_Mover_MatchTeam,			idMover_Binary::Event_MatchActivateTeam )
 	EVENT( EV_Mover_Enable,				idMover_Binary::Event_Enable )
 	EVENT( EV_Mover_Disable,			idMover_Binary::Event_Disable )
+	// the gui targets (#255, 2026-12-25): the handlers are stubs here, but the events are queued as in the original
+	EVENT( EV_FindGuiTargets,			idMover_Binary::Event_FindGuiTargets )
+	EVENT( EV_Mover_InitGuiTargets,		idMover_Binary::Event_InitGuiTargets )
 END_CLASS
 CLASS_DECLARATION( idMover_Binary, idDoor )
 	EVENT( EV_Activate,					idDoor::Event_Activate )
@@ -639,6 +642,8 @@ CLASS_DECLARATION( idEntity, idMover )
 	EVENT( EV_IsRotating,			idMover::Event_IsRotating )
 	EVENT( EV_TeamBlocked,			idMover::Event_TeamBlocked )
 	EVENT( EV_PartBlocked,			idMover::Event_PartBlocked )
+	EVENT( EV_FindGuiTargets,		idMover::Event_FindGuiTargets )
+	EVENT( EV_Mover_InitGuiTargets,	idMover::Event_InitGuiTargets )
 END_CLASS
 
 // ---------------------------------------------------------------- the real bodies
