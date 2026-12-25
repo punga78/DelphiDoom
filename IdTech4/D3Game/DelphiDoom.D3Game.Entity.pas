@@ -29,7 +29,7 @@ uses
   DelphiDoom.D3Game.RefSound, DelphiDoom.D3Game.SoundEmitter, DelphiDoom.D3Game.SoundShaders.Intf,
   DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Physics.Intf,
   DelphiDoom.D3Game.Physics.Impact.Intf, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Types, DelphiDoom.Collision.Types,
-  DelphiDoom.D3Game.Push.Intf,
+  DelphiDoom.D3Game.Push.Intf, DelphiDoom.IdLib.Text.Lexer,
   DelphiDoom.IdLib.Math.Vec4, DelphiDoom.D3Game.ActorScripts.Intf, DelphiDoom.Aas.D3.Intf, DelphiDoom.D3Sound.Intf,
   DelphiDoom.D3Game.DamageEffect.Intf, DelphiDoom.D3Game.DamageStats.Intf, DelphiDoom.D3Game.RadiusDamage.Intf,
   DelphiDoom.D3Game.SaveGame.Intf, DelphiDoom.Geometry.Bounds, DelphiDoom.D3Game.EntityGuiSet;
@@ -582,8 +582,23 @@ type
     procedure FindTargets;
     /// <summary>idEntity::RemoveNullTargets</summary>
     procedure RemoveNullTargets;
-    /// <summary>idEntity::ActivateTargets: sends <c>activate</c> to the targets that answer it</summary>
+    /// <summary>
+    ///   idEntity::ActivateTargets: sends <c>activate</c> to the targets that answer it and triggers the guis of
+    ///   every target
+    /// </summary>
     procedure ActivateTargets(const AActivator: TD3Entity);
+    /// <summary>idEntity::TriggerGuis: idUserInterface::Trigger of the guis of the entity at the game time</summary>
+    procedure TriggerGuis;
+    /// <summary>
+    ///   idEntity::UpdateChangeableSpawnArgs: the guis of the entity take the <c>gui_parm</c> keys of ASource (nil:
+    ///   the spawn arguments). The update of the camera target (EV_UpdateCameraTarget) is not ported
+    /// </summary>
+    procedure UpdateChangeableSpawnArgs(const ASource: TIdDict); virtual;
+    /// <summary>
+    ///   idEntity::HandleSingleGuiCommand: a command of a gui of AEntityGui that this class knows, read from ALexer;
+    ///   the base knows none (false, nothing read)
+    /// </summary>
+    function HandleSingleGuiCommand(const AEntityGui: TD3Entity; const ALexer: TIdLexer): Boolean; virtual;
     /// <summary>The number of targets of the entity</summary>
     function NumTargets: Integer;
     /// <summary>The target of that place, nil for none or for an entity that is gone</summary>
@@ -2778,8 +2793,35 @@ begin
     begin
       LEntity.Signal(D3_SIG_TRIGGER);
       LEntity.ProcessEntityEvent(FGame.GetEvents.Activate, AActivator);
+      // the activation may have removed the target: the original reads the freed entity
+      LEntity := FTargets[LIndex].GetEntity(FGame);
     end;
+    if Assigned(LEntity) then
+      LEntity.TriggerGuis;
   end;
+end;
+
+procedure TD3Entity.TriggerGuis;
+begin
+  if Assigned(FGuis) and Assigned(FGame) then
+    FGuis.Trigger(FGame.GetTime);
+end;
+
+procedure TD3Entity.UpdateChangeableSpawnArgs(const ASource: TIdDict);
+var
+  LSource: TIdDict;
+begin
+  LSource := ASource;
+  if not Assigned(LSource) then
+    LSource := FSpawnArgs;
+  // cameraTarget: EV_UpdateCameraTarget is not ported (the presenter reads the key at every frame)
+  if Assigned(FGuis) and Assigned(FGame) then
+    FGuis.UpdateFromArgs(LSource, FGame.GetTime);
+end;
+
+function TD3Entity.HandleSingleGuiCommand(const AEntityGui: TD3Entity; const ALexer: TIdLexer): Boolean;
+begin
+  Result := False;
 end;
 
 function TD3Entity.NumTargets: Integer;

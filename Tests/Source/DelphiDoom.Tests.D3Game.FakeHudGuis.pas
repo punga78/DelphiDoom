@@ -48,6 +48,8 @@ type
     /// <inheritdoc/>
     procedure Activate(const AActivate: Boolean; const ATime: Integer);
     /// <inheritdoc/>
+    procedure Trigger(const ATime: Integer);
+    /// <inheritdoc/>
     procedure Redraw(const ATime: Integer);
   end;
 
@@ -171,6 +173,11 @@ end;
 procedure TD3FakeHudGui.Activate(const AActivate: Boolean; const ATime: Integer);
 begin
   Add(Format('ACTIVATE %d %d', [Ord(AActivate), ATime]));
+end;
+
+procedure TD3FakeHudGui.Trigger(const ATime: Integer);
+begin
+  Add(Format('TRIGGER %d', [ATime]));
 end;
 
 procedure TD3FakeHudGui.Redraw(const ATime: Integer);

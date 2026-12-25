@@ -35,6 +35,8 @@ type
     procedure StateChanged(const ATime: Integer);
     /// <summary>idUserInterface::Activate</summary>
     procedure Activate(const AActivate: Boolean; const ATime: Integer);
+    /// <summary>idUserInterface::Trigger: the onTrigger scripts of the windows at that time</summary>
+    procedure Trigger(const ATime: Integer);
     /// <summary>idUserInterface::Redraw: the windows drawn at that time</summary>
     procedure Redraw(const ATime: Integer);
   end;

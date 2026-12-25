@@ -85,7 +85,7 @@ uses
   DelphiDoom.Doom3.AICombatSummary, DelphiDoom.Doom3.DeadActorsSummary, System.Classes, DelphiDoom.D3Host.Types,
   DelphiDoom.D3Host.Input.Types, DelphiDoom.D3Host.InputEventFile,
   DelphiDoom.Doom3.HudSummary, DelphiDoom.Doom3.GuiWindowProbe.Intf, DelphiDoom.Doom3.SessionReport,
-  DelphiDoom.Doom3.GameDigest, DelphiDoom.Doom3.SaveGameFile;
+  DelphiDoom.Doom3.GameDigest, DelphiDoom.Doom3.SaveGameFile, DelphiDoom.Doom3.HudGuis;
 
 const
   SHeadlessOption = '-headless';
@@ -556,8 +556,11 @@ begin
   if not Assigned(AEngine.Game.Presenter) then
     Exit;
   LStats := AEngine.Game.Presenter.Stats;
-  // the guis of the entities, drawn on the gui surfaces of the eight views (the last lines of the summary)
-  LGuis := TD3GuiSystem.Create(AEngine.Files, AEngine.DeclManager);
+  // the guis of the entities, drawn on the gui surfaces of the eight views (the last lines of the summary): the guis
+  // the game has, with what the scripts wrote into them (TD3EngineSteps gives them with the presenter)
+  if not ((AEngine.Game.Game.EntityGuis as TObject) is TD3HudGuis) then
+    Exit;
+  LGuis := TD3GuiSystem.Create(TD3HudGuis(AEngine.Game.Game.EntityGuis as TObject));
   try
     LGuis.LoadGame(AEngine.Game.Game);
     LSummary := TD3RenderSummary.Create(AEngine.Game.Game, AEngine.Game.Presenter, AEngine.Game.RenderMaterials);
@@ -571,8 +574,8 @@ begin
       LSummary.Free;
     end;
     LDrawn := LGuis.Stats;
-    LGuiLine := Format(SSummaryRenderGuiDrawing, [LGuis.GuiCount, LGuis.UniqueGuiCount, LGuis.EntityGuis.Keys,
-      LGuis.EntityGuis.EntityCount, LGuis.EntityGuis.Failed, LGuis.Materials.Count, LDrawn.Surfaces, LDrawn.Drawn,
+    LGuiLine := Format(SSummaryRenderGuiDrawing, [LGuis.GuiCount, LGuis.UniqueGuiCount, LGuis.Keys,
+      LGuis.EntityCount, LGuis.Failed, LGuis.Materials.Count, LDrawn.Surfaces, LDrawn.Drawn,
       LDrawn.WithoutGui, LDrawn.WithoutTextureCoordinates, LDrawn.Decals, LGuis.Quads, LDrawn.EmittedSurfaces,
       LDrawn.EmittedVerts,
       LDrawn.EmittedIndexes, LGuis.Log.WarningCount, LGuis.Log.Warnings.Count]);

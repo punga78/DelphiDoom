@@ -92,11 +92,13 @@ nelle 8 viste (ricorsive, con la profondita' massima). Su `mars_city1` (600 foto
 subview scenes, depth 0` (nessun `func_splat` nella mappa e nessun `func_fx` con decalcomania nei primi 9,6 s).
 
 L'ultima riga (gui disegnate, 2026-12-19, in coda: le righe di prima non cambiano) viene da `TD3GuiSystem`: le gui
-delle chiavi `gui`, `gui2`, `gui3` di ogni entita' del gioco lette dal gestore delle gui di `IdTech4\Gui`
-(`AddRenderGui`/`UpdateGuiParms`: uniche se l'entita' ha un `gui_parm`), poi `R_RenderGuiSurf` su ogni superficie gui
-delle 8 viste (`TD3GuiSurfaceRenderer` e `TD3GuiModel` di `IdTech4\D3Render`) e i conteggi di cio' che il gui model
-emette. Segue una riga `gui warning: <testo>` per ogni avviso distinto delle gui (non passano dal log del motore, la riga
-`warnings:` non cambia).
+delle chiavi `gui`, `gui2`, `gui3` di ogni entita' del gioco, cioe' **quelle che l'entita' ha trovato allo spawn**
+(`TD3Entity.Guis`, gestore delle gui delle entita' di `TD3EngineSteps`: `AddRenderGui`/`UpdateGuiParms`, uniche se
+l'entita' ha un `gui_parm`, con gli stati scritti dagli script con `setGuiParm`/`setGuiFloat` e i `Trigger`), le gui
+globali dei materiali trovate nello **stesso** gestore (un solo `uiManager`, come nel C++), poi `R_RenderGuiSurf` su ogni
+superficie gui delle 8 viste (`TD3GuiSurfaceRenderer` sul gui model di quel gestore e `TD3GuiModel` di
+`IdTech4\D3Render`) e i conteggi di cio' che il gui model emette. Segue una riga `gui warning: <testo>` per ogni avviso
+distinto delle gui (dal caricamento allo spawn; non passano dal log del motore, la riga `warnings:` non cambia).
 
 ```
 render guis drawn: <gui nel gestore> guis loaded (<uniche>) for <chiavi gui> gui keys of <entita'> entities (<non lette>), <materiali> materials; <superfici gui nelle viste> gui surfaces in the views, <disegnate> drawn (<senza gui>, <senza coordinate di texture>, <di decalcomanie>), <quad> quads drawn by the guis; the gui model emitted <superfici> surfaces, <vertici> vertexes, <indici> indexes; <avvisi> gui warnings (<distinti>)
@@ -106,10 +108,15 @@ Su `mars_city1` (600 fotogrammi, Win32 e Win64 uguali): `96 guis loaded (46 uniq
 (0 not read), 64 materials; 2 gui surfaces in the views, 2 drawn (0 without a gui, 0 without texture coordinates, 0 of
 decals), 586 quads drawn by the guis; the gui model emitted 28 surfaces, 2344 vertexes, 3516 indexes; 16 gui warnings
 (1 distinct)` e
-`gui warning: idDict::FindKey: empty key`. Le gui sono lette alla fine dei fotogrammi (l'originale le legge allo spawn):
-cio' che il gioco fa alle gui durante la partita (stati, `Trigger`) non c'e', e tutte si ridisegnano al tempo di fine
-partita. I quad sono le chiamate `DrawStretchPic` del device context (anche quelli tagliati via). Le cifre di
-`mars_city1` non hanno un confronto col C++: lo hanno i pezzi (gui di `IdTech4\Gui`, gui model e `R_RenderGuiSurf`).
+`gui warning: idDict::FindKey: empty key` (cifre della prima versione; quelle di oggi sotto). **Dal 2026-12-25** il
+disegno usa le gui del gioco, lette allo spawn come nell'originale (prima il riepilogo ne leggeva copie sue alla fine dei
+fotogrammi, che non vedevano `setGuiParm` ne' `Trigger`). Su `mars_city1` (700 fotogrammi, Win32) la riga passa da
+`132 materials ... 3974 quads ... 586 surfaces, 15910 vertexes, 23850 indexes` a `143 materials ... 3986 quads ... 598
+surfaces, 15958 vertexes, 23922 indexes` (stesse 96 gui, 46 uniche, 32 superfici disegnate); causa probabile, non
+verificata finestra per finestra: le gui vivono dallo spawn e non dalla fine della corsa. Dopo `-loadgame` le cifre sono quelle di prima (le gui rinascono con la mappa popolata di nuovo: il tempo
+delle gui non e' nel salvataggio, il C++ lo rimette con `ReadUserInterface`). I quad sono le chiamate `DrawStretchPic`
+del device context (anche quelli tagliati via) dal `LoadGame` del disegno. Le cifre di `mars_city1` non hanno un
+confronto col C++: lo hanno i pezzi (gui di `IdTech4\Gui`, gui model e `R_RenderGuiSurf`).
 
 Le tre righe del rendering (fase 8, quinta fetta) vengono dal **gioco**: dopo ogni fotogramma `TD3RenderPresenter`
 (`IdTech4\D3Game`, collegato da `TD3GameComposition` con le `ID3RenderModels` di `TD3Md5RenderModels`) presenta al

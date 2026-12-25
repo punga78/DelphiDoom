@@ -81,6 +81,8 @@ type
     property Nightmare: TD3FakeNightmareCVar read FNightmare;
     /// <summary>The render world of the game, nil without</summary>
     property RenderWorld: ID3RenderWorld read FRenderWorld;
+    /// <summary>The manager of the declarations of the game</summary>
+    property Declarations: IDeclManager read FManager;
   end;
 
 implementation

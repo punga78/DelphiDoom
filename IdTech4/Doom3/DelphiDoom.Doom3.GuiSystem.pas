@@ -13,50 +13,47 @@ unit DelphiDoom.Doom3.GuiSystem;
 interface
 
 uses
-  System.Generics.Collections, DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.Decl.Intf, DelphiDoom.Gui.Manager,
-  DelphiDoom.Gui.UserInterface, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Frontend.Types,
-  DelphiDoom.D3Render.Defs.Intf, DelphiDoom.D3Render.GuiModel, DelphiDoom.D3Render.GuiModelDeviceContext,
-  DelphiDoom.D3Render.GuiSurfaceRenderer,
-  DelphiDoom.D3Game.Local, DelphiDoom.Doom3.GuiLog, DelphiDoom.Doom3.GuiMaterials, DelphiDoom.Doom3.EntityGuis,
-  DelphiDoom.Doom3.GuiDrawing, DelphiDoom.Doom3.GuiDrawing.Types;
+  System.Generics.Collections, DelphiDoom.Gui.UserInterface, DelphiDoom.D3Render.Types,
+  DelphiDoom.D3Render.Frontend.Types, DelphiDoom.D3Render.GuiSurfaceRenderer, DelphiDoom.D3Game.Local,
+  DelphiDoom.Doom3.GuiLog, DelphiDoom.Doom3.GuiMaterials, DelphiDoom.Doom3.HudGuis, DelphiDoom.Doom3.GuiDrawing,
+  DelphiDoom.Doom3.GuiDrawing.Types;
 
 type
   /// <summary>
-  ///   The composition of the guis of <c>Doom3 -headless</c>: the gui model of the renderer (tr.guiModel, default
-  ///   material _default) behind the device context of the guis, the manager of the guis (uiManager) on the file
-  ///   system of the game with the cvars at their defaults (sys_lang english), the tables of the declarations and the
-  ///   dictionary of strings/english.lang, the guis of the entities of the game
-  ///   and the drawing of the gui surfaces of the views. The guis are read when <c>LoadGame</c> is called (the original
-  ///   reads them when each entity spawns), so what the game did to them during the frames is not there
+  ///   The drawing of the gui surfaces of the views of <c>Doom3 -headless</c> with the guis of the game: the gui of
+  ///   an entity is the one the entity found when it spawned (renderEntity.gui, with the states the scripts wrote with
+  ///   <c>setGuiParm</c>), the global gui of a material is found in the same manager (one uiManager, as in the
+  ///   original), and both draw into the gui model of that manager, the one the renderer of the gui surfaces empties
+  ///   and emits. The guis and the game are not owned and must outlive the drawing
   /// </summary>
   TD3GuiSystem = class
   strict private
-    FLog: TD3GuiLog;
-    FLogRef: IInterface;
-    FMaterials: TD3GuiMaterials;
-    FMaterialsRef: IInterface;
-    FModel: TD3GuiModel;
-    FDevice: TD3GuiModelDeviceContext;
-    FDeviceRef: IInterface;
-    FManager: TGuiUserInterfaceManager;
-    FEntityGuis: TD3EntityGuis;
+    FGuis: TD3HudGuis;
     FRenderer: TD3GuiSurfaceRenderer;
     FDrawing: TD3GuiDrawing;
     FGame: TD3GameLocal;
     FHandles: TDictionary<Integer, Integer>;
     FGlobalGuis: TDictionary<AnsiString, TGuiUserInterface>;
+    FQuadsBefore: Integer;
+    FKeys: Integer;
+    FEntityCount: Integer;
+    FFailed: Integer;
     function Resolve(const ASurface: TD3GuiSurface): TGuiUserInterface;
+    function EntityGui(const AEntityNumber, ASlot: Integer): TGuiUserInterface;
+    procedure CountEntityGuis(const AEntityNumber: Integer);
     function GetStats: TD3GuiDrawStats;
     function GetGuiCount: Integer;
     function GetUniqueGuiCount: Integer;
     function GetQuads: Integer;
+    function GetLog: TD3GuiLog;
+    function GetMaterials: TD3GuiMaterials;
   public
-    /// <summary>EArgumentNilException when the file system or the declarations are nil</summary>
-    constructor Create(const AFiles: IIdLibFileSystem; const ADeclarations: IDeclFinder);
+    /// <summary>EArgumentNilException when the guis of the entities are nil</summary>
+    constructor Create(const AGuis: TD3HudGuis);
     destructor Destroy; override;
     /// <summary>
-    ///   The guis of every entity of the game (in the order of the entity numbers) at the game time, and the entity of
-    ///   every render entity the game presented. The game is not owned and must outlive the drawing
+    ///   The entity of every render entity the game presented and the counts of the gui keys of its entities. The
+    ///   game is not owned and must outlive the drawing
     /// </summary>
     procedure LoadGame(const AGame: TD3GameLocal);
     /// <summary>The gui surfaces of a view of the render world of the game drawn (after LoadGame)</summary>
@@ -65,56 +62,39 @@ type
     property GuiCount: Integer read GetGuiCount;
     /// <summary>The guis made unique for an entity (gui_parm keys)</summary>
     property UniqueGuiCount: Integer read GetUniqueGuiCount;
-    /// <summary>The entities with a gui key, their gui keys and the keys whose gui could not be read</summary>
-    property EntityGuis: TD3EntityGuis read FEntityGuis;
+    /// <summary>The keys gui, gui2, gui3 of the entities of the game</summary>
+    property Keys: Integer read FKeys;
+    /// <summary>The entities with at least one gui key</summary>
+    property EntityCount: Integer read FEntityCount;
+    /// <summary>The gui keys of the entities whose gui could not be read</summary>
+    property Failed: Integer read FFailed;
     /// <summary>What the guis printed</summary>
-    property Log: TD3GuiLog read FLog;
+    property Log: TD3GuiLog read GetLog;
     /// <summary>The distinct materials the guis asked</summary>
-    property Materials: TD3GuiMaterials read FMaterials;
+    property Materials: TD3GuiMaterials read GetMaterials;
     /// <summary>The counts of the drawing</summary>
     property Stats: TD3GuiDrawStats read GetStats;
-    /// <summary>The quads the guis drew (renderSystem->DrawStretchPic calls of idDeviceContext)</summary>
+    /// <summary>The quads the guis drew since LoadGame (renderSystem->DrawStretchPic calls of idDeviceContext)</summary>
     property Quads: Integer read GetQuads;
   end;
 
 implementation
 
 uses
-  System.SysUtils, System.AnsiStrings, DelphiDoom.IdLib.Core.Intf, DelphiDoom.Gui.Material.Intf,
-  DelphiDoom.Gui.DeviceContext.Intf, DelphiDoom.Gui.Cvars.Intf, DelphiDoom.Gui.Cvars,
-  DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Entity,
-  DelphiDoom.D3Game.EntityRenderModels.Intf, DelphiDoom.Doom3.GuiLanguage, DelphiDoom.Doom3.GuiTables;
-
-const
-  // tr.defaultMaterial
-  DEFAULT_MATERIAL = '_default';
+  System.SysUtils, System.AnsiStrings, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Entity,
+  DelphiDoom.D3Game.EntityGuiSet, DelphiDoom.D3Game.HudGui.Intf, DelphiDoom.D3Game.EntityRenderModels.Intf,
+  DelphiDoom.Doom3.HudGuiAdapter;
 
 { TD3GuiSystem }
 
-constructor TD3GuiSystem.Create(const AFiles: IIdLibFileSystem; const ADeclarations: IDeclFinder);
-var
-  LCvars: IGuiCvars;
-  LSurface: IGuiDeviceContext;
+constructor TD3GuiSystem.Create(const AGuis: TD3HudGuis);
 begin
   inherited Create;
-  if not Assigned(AFiles) then
-    raise EArgumentNilException.Create('AFiles');
-  if not Assigned(ADeclarations) then
-    raise EArgumentNilException.Create('ADeclarations');
-  FLog := TD3GuiLog.Create;
-  FLogRef := FLog;
-  FMaterials := TD3GuiMaterials.Create;
-  FMaterialsRef := FMaterials;
-  FModel := TD3GuiModel.Create(FMaterials.FindMaterial(DEFAULT_MATERIAL));
-  FDevice := TD3GuiModelDeviceContext.Create(FModel);
-  FDeviceRef := FDevice;
-  LSurface := FDevice;
-  LCvars := TGuiCvarSet.Create;
-  FManager := TGuiUserInterfaceManager.Create(AFiles, FLog, LSurface, FMaterials, LCvars, nil, nil,
-    TD3GuiLanguage.Create(AFiles, FLog), TD3GuiTables.Create(ADeclarations));
-  FManager.Init;
-  FEntityGuis := TD3EntityGuis.Create(FManager);
-  FRenderer := TD3GuiSurfaceRenderer.Create(FModel);
+  if not Assigned(AGuis) then
+    raise EArgumentNilException.Create('AGuis');
+  FGuis := AGuis;
+  // the renderer empties and emits the model the device context of the manager draws into
+  FRenderer := TD3GuiSurfaceRenderer.Create(FGuis.Model);
   FDrawing := TD3GuiDrawing.Create(FRenderer, Resolve);
   FHandles := TDictionary<Integer, Integer>.Create;
   FGlobalGuis := TDictionary<AnsiString, TGuiUserInterface>.Create;
@@ -126,30 +106,60 @@ begin
   FHandles.Free;
   FDrawing.Free;
   FRenderer.Free;
-  FEntityGuis.Free;
-  // the manager frees the guis and their device context, which holds the surface over the model
-  FManager.Free;
-  FDeviceRef := nil;
-  FModel.Free;
   inherited Destroy;
+end;
+
+procedure TD3GuiSystem.CountEntityGuis(const AEntityNumber: Integer);
+var
+  LEntity: TD3Entity;
+  LSlot: Integer;
+  LAny: Boolean;
+begin
+  LEntity := FGame.Entities[AEntityNumber];
+  LAny := False;
+  for LSlot := 0 to D3_ENTITY_GUI_SLOTS - 1 do
+  begin
+    if LEntity.SpawnArgs.GetString(TD3EntityGuiSet.GuiKey(LSlot)) = '' then
+      Continue;
+    LAny := True;
+    Inc(FKeys);
+    if not Assigned(EntityGui(AEntityNumber, LSlot)) then
+      Inc(FFailed);
+  end;
+  if LAny then
+    Inc(FEntityCount);
 end;
 
 procedure TD3GuiSystem.LoadGame(const AGame: TD3GameLocal);
 var
   LNumber: Integer;
-  LEntity: TD3Entity;
   LModel: TD3EntityRenderModel;
 begin
   FGame := AGame;
+  FQuadsBefore := FGuis.Device.DrawCalls;
   for LNumber := 0 to D3_MAX_GENTITIES - 1 do
   begin
-    LEntity := AGame.Entities[LNumber];
-    if not Assigned(LEntity) then
+    if not Assigned(AGame.Entities[LNumber]) then
       Continue;
-    FEntityGuis.AddEntity(LNumber, LEntity.SpawnArgs, AGame.GetTime);
+    CountEntityGuis(LNumber);
     if Assigned(AGame.EntityRenderModels) and AGame.EntityRenderModels.FindEntityModel(LNumber, LModel) then
       FHandles.AddOrSetValue(LModel.Handle, LNumber);
   end;
+end;
+
+function TD3GuiSystem.EntityGui(const AEntityNumber, ASlot: Integer): TGuiUserInterface;
+var
+  LEntity: TD3Entity;
+  LGui: ID3HudGui;
+begin
+  Result := nil;
+  LEntity := FGame.Entities[AEntityNumber];
+  if not Assigned(LEntity) or not Assigned(LEntity.Guis) then
+    Exit;
+  LGui := LEntity.Guis.Guis[ASlot];
+  // the guis of the entities come from the manager of FGuis, whose adapter holds the gui of IdTech4\Gui
+  if Assigned(LGui) and ((LGui as TObject) is TD3HudGuiAdapter) then
+    Result := TD3HudGuiAdapter(LGui as TObject).Gui;
 end;
 
 function TD3GuiSystem.Resolve(const ASurface: TD3GuiSurface): TGuiUserInterface;
@@ -161,14 +171,14 @@ begin
   if ASurface.EntityGui > 0 then
   begin
     if FHandles.TryGetValue(ASurface.EntityHandle, LNumber) then
-      Result := FEntityGuis.Gui(LNumber, ASurface.EntityGui - 1);
+      Result := EntityGui(LNumber, ASurface.EntityGui - 1);
     Exit;
   end;
   // the global gui of a material: the original reads it once, when the material is parsed
   LKey := System.AnsiStrings.LowerCase(ASurface.GuiName);
   if not FGlobalGuis.TryGetValue(LKey, Result) then
   begin
-    Result := FManager.FindGui(ASurface.GuiName, True);
+    Result := FGuis.Manager.FindGui(ASurface.GuiName, True);
     FGlobalGuis.Add(LKey, Result);
   end;
 end;
@@ -186,12 +196,22 @@ end;
 
 function TD3GuiSystem.GetQuads: Integer;
 begin
-  Result := FDevice.DrawCalls;
+  Result := FGuis.Device.DrawCalls - FQuadsBefore;
+end;
+
+function TD3GuiSystem.GetLog: TD3GuiLog;
+begin
+  Result := FGuis.Log;
+end;
+
+function TD3GuiSystem.GetMaterials: TD3GuiMaterials;
+begin
+  Result := FGuis.Materials;
 end;
 
 function TD3GuiSystem.GetGuiCount: Integer;
 begin
-  Result := FManager.Count;
+  Result := FGuis.Manager.Count;
 end;
 
 function TD3GuiSystem.GetUniqueGuiCount: Integer;
@@ -199,8 +219,8 @@ var
   LIndex: Integer;
 begin
   Result := 0;
-  for LIndex := 0 to FManager.Count - 1 do
-    if FManager.Guis[LIndex].Uniqued then
+  for LIndex := 0 to FGuis.Manager.Count - 1 do
+    if FGuis.Manager.Guis[LIndex].Uniqued then
       Inc(Result);
 end;
 

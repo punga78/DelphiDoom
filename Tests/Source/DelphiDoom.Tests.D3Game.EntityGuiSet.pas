@@ -60,6 +60,15 @@ type
     /// </summary>
     [Test]
     procedure DopoIlRestoreDovrebbeRimettereGliStatiScritti;
+    /// <summary>idEntity::TriggerGuis: Trigger of every gui of the set at the time given, the empty slots skipped</summary>
+    [Test]
+    procedure TriggerDovrebbeChiamareOgniGui;
+    /// <summary>
+    ///   The gui loop of UpdateChangeableSpawnArgs: the gui_parm keys and noninteractive of the arguments given in
+    ///   every gui, StateChanged, nothing kept as written by the scripts
+    /// </summary>
+    [Test]
+    procedure UpdateFromArgsDovrebbeRiscrivereIParametriDelleGui;
   end;
 
 implementation
@@ -124,6 +133,53 @@ begin
     Assert.AreEqual(2, CountLines('guis/a.gui STATECHANGED 160'));
     Assert.AreEqual(2, CountLines('guis/c.gui STATECHANGED 160'));
   finally
+    LSet.Free;
+  end;
+end;
+
+procedure TTestD3GameEntityGuiSet.TriggerDovrebbeChiamareOgniGui;
+var
+  LSet: TD3EntityGuiSet;
+begin
+  FArgs.SetValue('gui', 'guis/a.gui');
+  FArgs.SetValue('gui3', 'guis/c.gui');
+  LSet := TD3EntityGuiSet.CreateFromSpawnArgs(FGuis, FArgs, 0);
+  try
+    LSet.Trigger(640);
+    Assert.AreEqual(1, CountLines('guis/a.gui TRIGGER 640'));
+    Assert.AreEqual(1, CountLines('guis/c.gui TRIGGER 640'));
+    Assert.AreEqual(0, LSet.Written.GetNumKeyVals, 'no state written');
+  finally
+    LSet.Free;
+  end;
+end;
+
+procedure TTestD3GameEntityGuiSet.UpdateFromArgsDovrebbeRiscrivereIParametriDelleGui;
+var
+  LSet: TD3EntityGuiSet;
+  LSource: TIdDict;
+begin
+  FArgs.SetValue('gui', 'guis/a.gui');
+  FArgs.SetValue('gui_parm1', 'one');
+  LSet := TD3EntityGuiSet.CreateFromSpawnArgs(FGuis, FArgs, 0);
+  LSource := TIdDict.Create;
+  try
+    LSource.SetValue('gui_parm1', 'two');
+    LSource.SetValue('gui_noninteractive', '1');
+    LSource.SetValue('other', 'x');
+    LSet.UpdateFromArgs(LSource, 320);
+    Assert.AreEqual('two', string(LSet.Guis[0].GetStateString('gui_parm1')));
+    Assert.AreEqual('1', string(LSet.Guis[0].GetStateString('noninteractive')));
+    Assert.AreEqual('', string(LSet.Guis[0].GetStateString('other')), 'only the gui_parm keys');
+    Assert.AreEqual(1, CountLines('guis/a.gui STATECHANGED 320'));
+    Assert.AreEqual(0, LSet.Written.GetNumKeyVals, 'not a state written by the scripts');
+    Assert.WillRaise(
+      procedure
+      begin
+        LSet.UpdateFromArgs(nil, 0);
+      end, EArgumentNilException);
+  finally
+    LSource.Free;
     LSet.Free;
   end;
 end;

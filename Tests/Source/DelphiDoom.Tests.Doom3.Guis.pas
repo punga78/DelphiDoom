@@ -17,8 +17,8 @@ uses
 
 type
   /// <summary>
-  ///   The guis of the entities (AddRenderGui, UpdateGuiParms), the materials, the tables, the log and the drawing of
-  ///   the gui surfaces of a view, with guis in memory and a fake render world (no data of the game)
+  ///   The materials, the tables, the log and the drawing of the gui surfaces of a view, with guis in memory and a
+  ///   fake render world (no data of the game); the guis of the entities are those of D3Game.EntityGuiSet
   /// </summary>
   [TestFixture]
   [Category('Doom3')]
@@ -40,12 +40,6 @@ type
     [Test]
     procedure IMaterialiDovrebberoEssereGliStessiSenzaGuardareLeMaiuscole;
     [Test]
-    procedure DovrebbeCaricareLeGuiDiUnEntitaConIParametri;
-    [Test]
-    procedure DovrebbeCondividereUnaGuiSenzaParametri;
-    [Test]
-    procedure DovrebbeIgnorareUnEntitaSenzaGui;
-    [Test]
     procedure IlLogDovrebbeContareGliAvvisiETenerliUnaVolta;
     [Test]
     procedure DovrebbeTrovareUnaTabellaDelleDichiarazioni;
@@ -59,12 +53,12 @@ implementation
 
 uses
   System.SysUtils, DelphiDoom.IdLib.Core.Intf, DelphiDoom.IdLib.Math.Vec2, DelphiDoom.Geometry.Vec3,
-  DelphiDoom.Geometry.Mat3, DelphiDoom.Scanner.IdDict, DelphiDoom.Decl.Intf, DelphiDoom.Decl.Factory,
+  DelphiDoom.Geometry.Mat3, DelphiDoom.Decl.Intf, DelphiDoom.Decl.Factory,
   DelphiDoom.Gui.Material.Intf, DelphiDoom.Gui.DeviceContext.Intf, DelphiDoom.Gui.Cvars, DelphiDoom.Gui.Regs.Intf,
   DelphiDoom.Gui.UserInterface, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Frontend.Types,
   DelphiDoom.D3Render.Defs.Intf, DelphiDoom.D3Render.TriSurface, DelphiDoom.D3Render.TexturedTriSurface,
   DelphiDoom.D3Render.GuiModelDeviceContext, DelphiDoom.D3Render.GuiSurfaceRenderer,
-  DelphiDoom.Doom3.EntityGuis, DelphiDoom.Doom3.GuiTables, DelphiDoom.Doom3.GuiDrawing,
+  DelphiDoom.Doom3.GuiTables, DelphiDoom.Doom3.GuiDrawing,
   DelphiDoom.Doom3.GuiDrawing.Types, DelphiDoom.Tests.Wad.MemoryDisk, DelphiDoom.Tests.Doom3.View.Data;
 
 const
@@ -242,74 +236,6 @@ begin
   Assert.AreEqual('guis/t/Plate.tga', string(LFirst.GetName), 'the name as it was first asked');
   Assert.AreEqual(0, LFirst.GetImageWidth);
   Assert.AreEqual(LBefore + 1, FMaterials.Count);
-end;
-
-procedure TTestDoom3Guis.DovrebbeCaricareLeGuiDiUnEntitaConIParametri;
-var
-  LGuis: TD3EntityGuis;
-  LArgs: TIdDict;
-begin
-  LGuis := TD3EntityGuis.Create(FManager);
-  LArgs := TIdDict.Create;
-  try
-    LArgs.SetValue('gui', 'guis/plain.gui');
-    LArgs.SetValue('gui3', 'guis/screen.gui');
-    LArgs.SetValue('gui_parm1', 'hello');
-    LArgs.SetValue('gui_noninteractive', '1');
-    LGuis.AddEntity(12, LArgs, 100);
-    Assert.AreEqual(2, LGuis.Keys);
-    Assert.AreEqual(1, LGuis.EntityCount);
-    Assert.AreEqual(0, LGuis.Failed);
-    Assert.IsNotNull(LGuis.Gui(12, 0));
-    Assert.IsNull(LGuis.Gui(12, 1), 'no gui2');
-    Assert.IsNotNull(LGuis.Gui(12, 2));
-    Assert.IsTrue(LGuis.Gui(12, 0).Uniqued, 'a gui_parm makes the gui unique');
-    Assert.AreEqual('hello', string(LGuis.Gui(12, 0).GetStateString('gui_parm1')));
-    Assert.IsTrue(LGuis.Gui(12, 2).GetStateBool('noninteractive'));
-  finally
-    LArgs.Free;
-    LGuis.Free;
-  end;
-end;
-
-procedure TTestDoom3Guis.DovrebbeCondividereUnaGuiSenzaParametri;
-var
-  LGuis: TD3EntityGuis;
-  LArgs: TIdDict;
-begin
-  LGuis := TD3EntityGuis.Create(FManager);
-  LArgs := TIdDict.Create;
-  try
-    LArgs.SetValue('gui', 'guis/plain.gui');
-    LGuis.AddEntity(1, LArgs, 0);
-    LGuis.AddEntity(2, LArgs, 0);
-    Assert.IsTrue(LGuis.Gui(1, 0) = LGuis.Gui(2, 0), 'a gui that is not interactive is shared');
-    Assert.AreEqual(1, FManager.Count);
-    Assert.IsFalse(LGuis.Gui(1, 0).Uniqued);
-  finally
-    LArgs.Free;
-    LGuis.Free;
-  end;
-end;
-
-procedure TTestDoom3Guis.DovrebbeIgnorareUnEntitaSenzaGui;
-var
-  LGuis: TD3EntityGuis;
-  LArgs: TIdDict;
-begin
-  LGuis := TD3EntityGuis.Create(FManager);
-  LArgs := TIdDict.Create;
-  try
-    LArgs.SetValue('classname', 'func_static');
-    LGuis.AddEntity(3, LArgs, 0);
-    Assert.AreEqual(0, LGuis.Keys);
-    Assert.AreEqual(0, LGuis.EntityCount);
-    Assert.IsNull(LGuis.Gui(3, 0));
-    Assert.IsNull(LGuis.Gui(3, 5), 'an index out of the three guis');
-  finally
-    LArgs.Free;
-    LGuis.Free;
-  end;
 end;
 
 procedure TTestDoom3Guis.IlLogDovrebbeContareGliAvvisiETenerliUnaVolta;
