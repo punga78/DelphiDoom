@@ -53,6 +53,9 @@ uses
 {$IFDEF DOOM}
   DelphiDoom.Engine.Renderer.StatusBar.Intf,
 {$ENDIF}
+{$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
+  DelphiDoom.Engine.Renderer.Pages.Intf,
+{$ENDIF}
   DelphiDoom.Video.PageDrawer.Intf;
 
 //==============================================================================
@@ -410,6 +413,20 @@ type
     class procedure V_DrawPatchFullScreenTMP426x200(const ALump: integer); overload; static;
     /// <summary>Draws a full screen page</summary>
     class procedure V_PageDrawer(const APagename: string); static;
+{$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
+    /// <summary>
+    ///   V_PageDrawer of the software renderer: the raw 320x200 page on the foreground screen (issue #252: declared
+    ///   in the two programs)
+    /// </summary>
+    class procedure V_PageDrawerSoftware(const APagename: string); static;
+    /// <summary>
+    ///   V_PageDrawer of the OpenGL renderer: the raw 320x200 page on the 32 bit surface (issue #252: declared in the
+    ///   two programs)
+    /// </summary>
+    class procedure V_PageDrawerGl(const APagename: string); static;
+    /// <summary>Receives the full screen pages of the renderer (issue #252, slice 4, Heretic and Hexen)</summary>
+    class procedure V_ConfigureRendererPages(const ARendererPages: IEngineRendererPages); static;
+{$ENDIF}
     /// <summary>Maps a 320x200 x coordinate to the screen</summary>
     class function V_PreserveX(const AX: integer): integer; overload; static;
     /// <summary>Maps a 320x200 x coordinate to the screen</summary>
@@ -638,6 +655,10 @@ type
       // given by the composition root (V_ConfigureRendererStatusBar); last, so that the others keep their addresses
       renderer_status_bar: IEngineRendererStatusBar = nil;
 {$ENDIF}
+{$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
+      // given by the composition root (V_ConfigureRendererPages); last, so that the others keep their addresses
+      renderer_pages: IEngineRendererPages = nil;
+{$ENDIF}
     class var
       preservetables: TVideoPreserveTables;
       widthintmultiplier: Integer;
@@ -722,6 +743,18 @@ end;
 class procedure TVideoRoutines.V_ConfigureRendererStatusBar(const ARendererStatusBar: IEngineRendererStatusBar);
 begin
   TVideoData.renderer_status_bar := ARendererStatusBar;
+end;
+{$ENDIF}
+{$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
+
+//==============================================================================
+//
+// V_ConfigureRendererPages
+//
+//==============================================================================
+class procedure TVideoRoutines.V_ConfigureRendererPages(const ARendererPages: IEngineRendererPages);
+begin
+  TVideoData.renderer_pages := ARendererPages;
 end;
 {$ENDIF}
 
@@ -3074,14 +3107,23 @@ end;
 //
 //==============================================================================
 class procedure TVideoRoutines.V_PageDrawer(const APagename: string);
-{$IFDEF OPENGL}
+begin
+  if not Assigned(TVideoData.renderer_pages) then
+    I_Error('V_PageDrawer(): the pages of the renderer are not configured (ComposeEngine was not called)');
+  TVideoData.renderer_pages.DrawPage(APagename);
+end;
+
+//==============================================================================
+//
+// V_PageDrawerGl
+//
+//==============================================================================
+class procedure TVideoRoutines.V_PageDrawerGl(const APagename: string);
 var
   LLen: integer;
   LLump: integer;
   LLmpdata: pointer;
-{$ENDIF}
 begin
-{$IFDEF OPENGL}
   if TVideoData.draw_textures.Draw(APagename, TVideoDataRoutines.screen32) then
   begin
     V_FullScreenStretch;
@@ -3098,7 +3140,16 @@ begin
 
   TVideoRoutines.V_CopyRect32(0, 0, SCN_TMP, 320, 200, 0, 0, true);
 
-{$ELSE}
+  V_FullScreenStretch;
+end;
+
+//==============================================================================
+//
+// V_PageDrawerSoftware
+//
+//==============================================================================
+class procedure TVideoRoutines.V_PageDrawerSoftware(const APagename: string);
+begin
   if (TRendererHires.videomode = vm32bit) and TRendererHires.useexternaltextures then
     if TVideoData.draw_textures.Draw(APagename, TVideoDataRoutines.screen32) then
     begin
@@ -3107,7 +3158,6 @@ begin
     end;
   V_CopyRawDataToScreen(SCN_TMP, APagename);
   V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
-{$ENDIF}
   V_FullScreenStretch;
 end;
 {$ENDIF}

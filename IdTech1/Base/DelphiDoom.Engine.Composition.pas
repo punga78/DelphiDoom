@@ -242,6 +242,9 @@ uses
 {$IFDEF DOOM}
   DelphiDoom.Engine.GlRendererStatusBar,
 {$ENDIF}
+{$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
+  DelphiDoom.Engine.GlRendererPages,
+{$ENDIF}
   DelphiDoom.Engine.GlRendererHud,
   DelphiDoom.Engine.GlRendererRuleSteps,
 {$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
@@ -270,6 +273,9 @@ uses
   DelphiDoom.Engine.Renderer.Surface,
 {$IFDEF DOOM}
   DelphiDoom.Engine.Renderer.StatusBar,
+{$ENDIF}
+{$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
+  DelphiDoom.Engine.Renderer.Pages,
 {$ENDIF}
   DelphiDoom.Engine.Renderer.Hud,
   DelphiDoom.Engine.Renderer.RuleSteps,
@@ -724,6 +730,14 @@ begin
   TVideoRoutines.V_ConfigureRendererStatusBar(TEngineGlRendererStatusBar.Create);
 {$ELSE}
   TVideoRoutines.V_ConfigureRendererStatusBar(TEngineRendererStatusBar.Create);
+{$ENDIF}
+{$ENDIF}
+{$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
+  // the raw full screen pages of Heretic and Hexen (Doom and Strife draw theirs with IVideoPageDrawer)
+{$IFDEF OPENGL}
+  TVideoRoutines.V_ConfigureRendererPages(TEngineGlRendererPages.Create);
+{$ELSE}
+  TVideoRoutines.V_ConfigureRendererPages(TEngineRendererPages.Create);
 {$ENDIF}
 {$ENDIF}
   D_ConfigureNotifications(TVideoFactory.CreateDeferredNotifications(LApplier));

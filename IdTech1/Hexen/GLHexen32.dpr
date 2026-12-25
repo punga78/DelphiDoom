@@ -1258,6 +1258,8 @@ uses
   DelphiDoom.Engine.GlRendererPalette in '..\OpenGl\Legacy\DelphiDoom.Engine.GlRendererPalette.pas',
   DelphiDoom.Engine.Renderer.Surface.Intf in '..\Base\DelphiDoom.Engine.Renderer.Surface.Intf.pas',
   DelphiDoom.Engine.GlRendererSurface in '..\OpenGl\Legacy\DelphiDoom.Engine.GlRendererSurface.pas',
+  DelphiDoom.Engine.Renderer.Pages.Intf in '..\Base\DelphiDoom.Engine.Renderer.Pages.Intf.pas',
+  DelphiDoom.Engine.GlRendererPages in '..\OpenGl\Legacy\DelphiDoom.Engine.GlRendererPages.pas',
   DelphiDoom.Engine.Renderer.Hud.Intf in '..\Base\DelphiDoom.Engine.Renderer.Hud.Intf.pas',
   DelphiDoom.Engine.GlRendererHud in '..\OpenGl\Legacy\DelphiDoom.Engine.GlRendererHud.pas',
   DelphiDoom.Engine.Renderer.RuleSteps.Intf in '..\Base\DelphiDoom.Engine.Renderer.RuleSteps.Intf.pas',
