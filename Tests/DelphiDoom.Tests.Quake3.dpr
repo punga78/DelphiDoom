@@ -27,7 +27,7 @@ uses
   DelphiDoom.Wad.Intf in '..\Framework\Formati\Wad\DelphiDoom.Wad.Intf.pas',
   DelphiDoom.Wad.Zip.Intf in '..\Framework\Formati\Wad\DelphiDoom.Wad.Zip.Intf.pas',
   DelphiDoom.Wad.Name in '..\Framework\Formati\Wad\DelphiDoom.Wad.Name.pas',
-  DelphiDoom.Wad.Source.Zip in '..\Framework\Formati\Wad\DelphiDoom.Wad.Source.Zip.pas',
+  DelphiDoom.Wad.Source.Zip in '..\Framework\Formati\Wad\Source\DelphiDoom.Wad.Source.Zip.pas',
   DelphiDoom.Tests.Shared.Files in 'Source\DelphiDoom.Tests.Shared.Files.pas',
   DelphiDoom.Tests.Shared.Skip in 'Source\DelphiDoom.Tests.Shared.Skip.pas',
   DelphiDoom.Tests.Quake3.CommandLine in 'Source\DelphiDoom.Tests.Quake3.CommandLine.pas',

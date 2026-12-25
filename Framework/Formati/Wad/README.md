@@ -6,7 +6,7 @@ Il testo di riferimento (paragrafi spostati dal CLAUDE.md di radice, issue #178)
 
 ## Contenuto
 
-- Unit nella cartella: 37 (nome a punti `DelphiDoom.Wad.*`).
+- Unit: nome a punti `DelphiDoom.Wad.*`; nelle sottocartelle `Dll` (`Wad.Dll.*`), `Fs` (`Wad.Fs.*`), `Pak` (`Wad.Pak.*`) e `Source` (`Wad.Source.*`) secondo il prefisso del nome, le altre nella radice con l'include `DelphiDoom.Wad.inc` (i progetti hanno la radice e le sottocartelle nel percorso di ricerca).
 - Interfacce dichiarate: `ILumpCache`, `ILumpReader`, `IPakIndex`, `IPakPathResolver`, `IWadBuilder`, `IWadDirectory`, `IWadDll`, `IWadDllBuilder`.
 - Punto di creazione delle classi: `DelphiDoom.Wad.Factory`.
 - Progetti nella cartella: `DDWad`.

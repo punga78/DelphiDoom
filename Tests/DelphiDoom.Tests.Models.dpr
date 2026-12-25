@@ -1,4 +1,4 @@
-﻿{******************************************************************************}
+{******************************************************************************}
 {                                                                              }
 {  DelphiDoom: unit tests of the 3D models library (DUnitX)                    }
 {                                                                              }
@@ -166,8 +166,8 @@ uses
   DelphiDoom.Models.Static.TangentDeriver in '..\Framework\Formati\Models\Static\DelphiDoom.Models.Static.TangentDeriver.pas',
   DelphiDoom.Models.Md5.SurfaceBuilder in '..\Framework\Formati\Models\Md5\DelphiDoom.Models.Md5.SurfaceBuilder.pas',
   DelphiDoom.Models.Source.Intf in '..\Framework\Formati\Models\Source\DelphiDoom.Models.Source.Intf.pas',
-  DelphiDoom.Wad.Fs.Types in '..\Framework\Formati\Wad\DelphiDoom.Wad.Fs.Types.pas',
-  DelphiDoom.Wad.Fs.Intf in '..\Framework\Formati\Wad\DelphiDoom.Wad.Fs.Intf.pas',
+  DelphiDoom.Wad.Fs.Types in '..\Framework\Formati\Wad\Fs\DelphiDoom.Wad.Fs.Types.pas',
+  DelphiDoom.Wad.Fs.Intf in '..\Framework\Formati\Wad\Fs\DelphiDoom.Wad.Fs.Intf.pas',
   DelphiDoom.Models.Source.GameFileSystem in '..\Framework\Formati\Models\Source\DelphiDoom.Models.Source.GameFileSystem.pas',
   DelphiDoom.Models.Dynamic.Types in '..\Framework\Formati\Models\Dynamic\DelphiDoom.Models.Dynamic.Types.pas',
   DelphiDoom.Models.Dynamic.SpriteModel in '..\Framework\Formati\Models\Dynamic\DelphiDoom.Models.Dynamic.SpriteModel.pas',
@@ -236,7 +236,7 @@ uses
   DelphiDoom.Wad.Name in '..\Framework\Formati\Wad\DelphiDoom.Wad.Name.pas',
   DelphiDoom.Wad.Intf in '..\Framework\Formati\Wad\DelphiDoom.Wad.Intf.pas',
   DelphiDoom.Wad.Zip.Intf in '..\Framework\Formati\Wad\DelphiDoom.Wad.Zip.Intf.pas',
-  DelphiDoom.Wad.Source.Zip in '..\Framework\Formati\Wad\DelphiDoom.Wad.Source.Zip.pas',
+  DelphiDoom.Wad.Source.Zip in '..\Framework\Formati\Wad\Source\DelphiDoom.Wad.Source.Zip.pas',
   DelphiDoom.Tests.Models.Q3PakSupport in 'Source\DelphiDoom.Tests.Models.Q3PakSupport.pas',
   DelphiDoom.Tests.Models.Q3OpenArena in 'Source\DelphiDoom.Tests.Models.Q3OpenArena.pas',
   DelphiDoom.Tests.Models.Q3SkinSupport in 'Source\DelphiDoom.Tests.Models.Q3SkinSupport.pas',
