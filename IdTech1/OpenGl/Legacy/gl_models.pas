@@ -40,6 +40,7 @@ uses
   m_fixed,
   dglOpenGL,
   mdl_base,
+  DelphiDoom.Engine.Models.Formats.Intf,
   DelphiDoom.Scanner.Preprocessor.Intf,
   DelphiDoom.Models.Definition.Intf,
   DelphiDoom.Models.ModelDefinitionParser.Intf, DelphiDoom.Models.ModelDefinitionSink.Intf;
@@ -50,6 +51,7 @@ type
     mt_ddmodel, // DelphiDoom Procedural model (source code)
     mt_dmx,     // DelphiDoom Procedural model (binary)
     mt_dll,     // External DLL
+    mt_extension, // A format of the game (gld_ConfigureModelFormats)
     mt_unknown
   );
 
@@ -72,6 +74,8 @@ type
     property modeltype: modeltype_t read FModelType;
     /// <summary>Last frame in which the model was drawn</summary>
     property lastdrawframe: integer read FLastDrawFrame;
+    /// <summary>The model of the format, owned by this object</summary>
+    property model: TBaseModel read FModel;
   end;
 
 //==============================================================================
@@ -83,6 +87,16 @@ type
 //==============================================================================
 procedure gld_ConfigureModelDefinitions(const APreprocessor: IScriptTextPreprocessor;
   const AParser: IModelDefinitionParser; const ASink: IModelDefinitionSink);
+
+//==============================================================================
+//
+// gld_ConfigureModelFormats
+//
+// The model formats of the game (the I3D models of Speed Haste); without it (nil) only the formats
+// of the engine are known, as before
+//
+//==============================================================================
+procedure gld_ConfigureModelFormats(const AFormats: IEngineModelFormats);
 
 const
   MDSTRLEN = 64;
@@ -208,6 +222,7 @@ type
       modeldef_preprocessor: IScriptTextPreprocessor;
       modeldef_parser: IModelDefinitionParser;
       modeldef_sink: IModelDefinitionSink;
+      model_formats: IEngineModelFormats;
   end;
 
 const
@@ -225,6 +240,16 @@ begin
   TGlModelData.modeldef_preprocessor := APreprocessor;
   TGlModelData.modeldef_parser := AParser;
   TGlModelData.modeldef_sink := ASink;
+end;
+
+//==============================================================================
+//
+// gld_ConfigureModelFormats
+//
+//==============================================================================
+procedure gld_ConfigureModelFormats(const AFormats: IEngineModelFormats);
+begin
+  TGlModelData.model_formats := AFormats;
 end;
 
 //==============================================================================
@@ -518,6 +543,9 @@ begin
     FModel := TDLLModel.CreateWithProc(AName, AProc, AXoffset, AYoffset, AZoffset, AXscale, AYscale, AZscale, AAdditionalframes);
     FModelType := mt_dll;
   end
+  else if Assigned(TGlModelData.model_formats) and TGlModelData.model_formats.TryCreate(AName,
+    AXoffset, AYoffset, AZoffset, AXscale, AYscale, AZscale, FModel) then
+    FModelType := mt_extension
   else
     I_Error('TModel.Create(): Invalid model type "%s"', [LExt]);
   FLastDrawFrame := 0;

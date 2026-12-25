@@ -28,9 +28,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit mdl_base;
+
+{$I Doom32.inc}
 
 interface
 
@@ -55,6 +55,11 @@ type
     procedure Draw(const AFrm1, AFrm2: integer; const AOffset: float); virtual; abstract;
     /// <summary>Draws a single frame of the model without interpolation. Implemented by descendants.</summary>
     procedure DrawSimple(const AFrm: integer); virtual; abstract;
+    /// <summary>
+    /// Draws the model of a thing of the map (AThing is its mobj_t). The base class draws frame AFrm
+    /// with DrawSimple; a model that looks different for each thing (the cars of Speed Haste) overrides it.
+    /// </summary>
+    procedure DrawThing(const AThing: Pointer; const AFrm: integer); virtual;
   end;
 
 implementation
@@ -80,6 +85,16 @@ end;
 destructor TBaseModel.Destroy;
 begin
   Inherited;
+end;
+
+//==============================================================================
+//
+// TBaseModel.DrawThing
+//
+//==============================================================================
+procedure TBaseModel.DrawThing(const AThing: Pointer; const AFrm: integer);
+begin
+  DrawSimple(AFrm);
 end;
 
 end.

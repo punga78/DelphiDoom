@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Speed.CarSpriteBuilder;
 
+{$I DelphiDoom.Speed.inc}
+
 interface
 
 uses
@@ -76,7 +78,8 @@ type
 implementation
 
 uses
-  System.Generics.Collections, DelphiDoom.Models.Types, DelphiDoom.Racing.Types, DelphiDoom.Racing.CarData;
+  System.Generics.Collections, DelphiDoom.Models.Types, DelphiDoom.Racing.Types, DelphiDoom.Racing.CarData,
+  DelphiDoom.Speed.ActorDefinitions;
 
 const
   SPRITE_START = 'S_START';
@@ -285,7 +288,7 @@ begin
             FPatches.FromColumns(Transpose(LImage), LImage.Width, LImage.Height, False, LImage.LeftOffset,
               LImage.TopOffset));
         end;
-        LText.Append('ACTOR SpeedScenery').Append(IntToHex(LType, 2)).Append(' ').Append(LType).Append(#13#10);
+        LText.Append('ACTOR ').Append(TSpeedActorDefinitions.SceneryActorName(LType)).Append(' ').Append(LType).Append(#13#10);
         LText.Append('{'#13#10'  Radius 16'#13#10'  Height 16'#13#10'  +NOBLOCKMAP'#13#10);
         LText.Append('  Scale ').Append(FloatToStr(MAP_UNITS_PER_MESH_UNIT / LRenderer.PixelsPerMeshUnit,
           TFormatSettings.Invariant)).Append(#13#10);

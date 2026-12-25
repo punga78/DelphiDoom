@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.Speed.ActorDefinitions;
 
+{$I DelphiDoom.Speed.inc}
+
 interface
 
 uses
@@ -43,6 +45,13 @@ type
     /// <exception cref="EArgumentException">The array has neither zero nor 40 names, or a name is not four characters</exception>
     /// <param name="AExtras">More ACTORDEF text (the scenery, the particles) put after the actors of the race</param>
     class function Build(const ACarSprites: TArray<string>; const AExtras: string = ''): string; static;
+    /// <summary>The name of the actor of a model of the scenery (XPRnnn.I3D, type $nnn): SpeedScenery + hex</summary>
+    class function SceneryActorName(const AType: Integer): string; static;
+    /// <summary>
+    ///   The name that the engine gives to a state of an ACTORDEF actor: S_, the name in capitals, the
+    ///   number of the state in the actor (the rule of TActorDefDehWriter.ActorText), the name MODELDEF uses
+    /// </summary>
+    class function StateName(const AActor: string; const AIndex: Integer): string; static;
   end;
 
 implementation
@@ -130,6 +139,16 @@ begin
   finally
     LBuilder.Free;
   end;
+end;
+
+class function TSpeedActorDefinitions.SceneryActorName(const AType: Integer): string;
+begin
+  Result := 'SpeedScenery' + IntToHex(AType, 2);
+end;
+
+class function TSpeedActorDefinitions.StateName(const AActor: string; const AIndex: Integer): string;
+begin
+  Result := 'S_' + UpperCase(AActor) + IntToStr(AIndex);
 end;
 
 end.

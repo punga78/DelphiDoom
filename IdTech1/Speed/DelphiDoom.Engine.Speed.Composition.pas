@@ -6,25 +6,29 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
 unit DelphiDoom.Engine.Speed.Composition;
+
+{$I Doom32.inc}
 
 interface
 
 uses
-  DelphiDoom.Logging.Intf;
+  DelphiDoom.Logging.Intf,
+  DelphiDoom.Speed.FileSource.Intf;
 
 /// <summary>
 ///   The part of the composition root that only Speed Haste has: ComposeEngine calls it (under the
 ///   define SPEED) where the WAD services are given to w_wad.pas. It gives the historical units
 ///   the converter of SPEEDH.JCL, the screens of the end of the race and the display of the race
-///   (W_ConfigureConverter, WI_ConfigureReplacement, ST_ConfigureReplacement)
+///   (W_ConfigureConverter, WI_ConfigureReplacement, ST_ConfigureReplacement). The result is the
+///   converter as the files of the 3D models, for ComposeSpeedModels of OpenGL
 /// </summary>
-procedure ComposeSpeed(const ALog: ILog);
+function ComposeSpeed(const ALog: ILog): ISpeedFileSource;
 
 implementation
 
 uses
+  DelphiDoom.Engine.Wad.Converter.Intf,
   DelphiDoom.Engine.Speed.DataConverter,
   w_wad,
   wi_stuff,
@@ -38,9 +42,13 @@ uses
   DelphiDoom.Engine.Parity.PilotCommand,
   speed_intermission;
 
-procedure ComposeSpeed(const ALog: ILog);
+function ComposeSpeed(const ALog: ILog): ISpeedFileSource;
+var
+  LConverter: IEngineWadConverter;
 begin
-  TWadRoutines.W_ConfigureConverter(TEngineSpeedDataConverter.Create(ALog));
+  LConverter := TEngineSpeedDataConverter.Create(ALog);
+  TWadRoutines.W_ConfigureConverter(LConverter);
+  Result := LConverter as ISpeedFileSource;
   // the gauge, the lap, the position and the time of the race in the place of the status bar of Doom
   TStatusBarRoutines.ST_ConfigureReplacement(TSpeedHudRoutines.SH_HudDrawer);
   // the menu of the new race (course, car, laps, transmission, kind of game, skill)

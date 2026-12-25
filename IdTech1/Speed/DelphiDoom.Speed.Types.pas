@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.Speed.Types;
 
+{$I DelphiDoom.Speed.inc}
+
 interface
 
 {$ALIGN 1}
@@ -135,6 +137,22 @@ type
     Size: Integer;
     /// <summary>The name inside the PAK file system, for example MODELS\CAR0N0A.I3D</summary>
     Name: string;
+  end;
+
+  /// <summary>
+  ///   How the 3D model of a car looks in a frame (the part of RenderGLEx of the fork that read the car):
+  ///   the distance each tire has run, the steering angle and the textures of the livery that take the
+  ///   place of the ones of the model
+  /// </summary>
+  TSpeedModelAppearance = record
+    /// <summary>The distance each tire has run, in map units (0 and 1 are the front ones)</summary>
+    TireDistances: array[0..3] of Double;
+    /// <summary>The steering angle of the front tires, in degrees</summary>
+    TireAngle: Single;
+    /// <summary>The names of the textures of the model to replace (empty: none)</summary>
+    OriginalTextures: array[0..1] of string;
+    /// <summary>The files of the textures that replace them (empty: the texture of the model stays)</summary>
+    Textures: array[0..1] of string;
   end;
 
   /// <summary>One circuit of CIRCUITS.LST</summary>
