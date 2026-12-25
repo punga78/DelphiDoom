@@ -127,6 +127,10 @@ type
     property ParticleOn: Boolean read FParticleOn;
     /// <summary>lightDefHandle &gt;= 0: the light of the explosion is on</summary>
     property LightOn: Boolean read FLightOn;
+    /// <summary>particleModelDefHandle in the render world (-1: none, or no render world or no model)</summary>
+    property ParticleHandle: Integer read FParticleHandle;
+    /// <summary>lightDefHandle in the render world (-1: none, or no render world)</summary>
+    property LightHandle: Integer read FLightHandle;
     /// <summary>The name of the particle model that is on (empty for none)</summary>
     property ParticleName: AnsiString read FParticleName;
     /// <summary>particleRenderEntity.shaderParms</summary>

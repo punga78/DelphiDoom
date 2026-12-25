@@ -144,6 +144,7 @@ la causa era in `Framework\Formati\Wad` (vedi il suo `CLAUDE.md`). Quello che re
   opzioni stanno nel programma. Il giro salva/carica e' provato su una mappa sintetica (`TTestDoom3Application`) e, dalla
   fetta 2c (T33), su `mars_city1` (impronte uguali tra la corsa intera e quella caricata, a Win32 e a Win64: cifre in
   `IdTech4\D3Game\CLAUDE.md`, "Unione 2026-12-24").
+- **Gui delle entita' (2026-12-25, #255)**: `TD3EngineSteps` fa un secondo `TD3HudGuis` (`EntityGuis`, separato da quello dell'HUD, che non cambia i suoi conteggi) e lo da' al gioco (`TD3GameLocal.EntityGuis`) prima della mappa: le entita' con le chiavi `gui`, `gui2`, `gui3` hanno le loro gui e `setGuiParm`/`setGuiFloat` ci scrivono. `TD3GuiSystem` (riga `render guis drawn` e disegno) legge ancora le sue copie al `LoadGame` e non vede questi stati. Con `-gamedigest` l'impronta include gli stati scritti dagli script nelle gui (solo se ce ne sono) e in coda c'e' la riga `entity guis: N entities with a gui, S states written by the scripts on E entities` (`IdTech4\D3Game\CLAUDE.md`, "Barili, detriti e gui delle entita'").
 - Test: `Tests\DelphiDoom.Tests.D3Host` (`Doom3.Application` 20 prima dell'unione con T13/T14, `D3Game.Composition` 6,
   `Doom3.SessionGuis` 4, `Doom3.ScriptedEvents` 11, `D3Host.SessionMenu` 17), su un disco e file in memoria; `-sound`
   si prova con un'uscita finta che non si apre (nessuna scheda audio aperta nei test).

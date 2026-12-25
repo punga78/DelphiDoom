@@ -80,6 +80,12 @@ type
     /// </summary>
     [Test]
     procedure IBariliDovrebberoPassareDalSalvataggio;
+    /// <summary>
+    ///   With a render world the light of the explosion is a light definition of the world, updated and freed 250 ms
+    ///   later; the barrel freed with the map takes its definitions away
+    /// </summary>
+    [Test]
+    procedure LaLuceDellEsplosioneDovrebbeEntrareEUscireDalMondoDiRender;
   end;
 
 implementation
@@ -88,7 +94,7 @@ uses
   DelphiDoom.IdLib.Math.Vec3, DelphiDoom.DoomScript.Types, DelphiDoom.Collision.Types, DelphiDoom.Collision.Intf,
   DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Debris, DelphiDoom.D3Game.SaveClassTable,
   DelphiDoom.D3Game.SaveGame.Intf, DelphiDoom.D3Game.WorldSaveClasses, DelphiDoom.D3Game.GameSaveGame,
-  DelphiDoom.Tests.D3Game.MapRig, DelphiDoom.Tests.D3Game.AseCube;
+  DelphiDoom.D3Render.Types, DelphiDoom.Tests.D3Game.MapRig, DelphiDoom.Tests.D3Game.AseCube;
 
 const
   SModel = 'models/cube.ase';
@@ -392,6 +398,41 @@ begin
     Assert.AreEqual(Ord(desExploding), Ord(Exploding(LRestored, 'b3').State));
   finally
     LRestored.Free;
+  end;
+end;
+
+procedure TTestD3GameBarrels.LaLuceDellEsplosioneDovrebbeEntrareEUscireDalMondoDiRender;
+var
+  LRig: TD3MapRig;
+  LBarrel: TD3ExplodingBarrel;
+  LLight: TD3RenderLightParms;
+  LHandle: Integer;
+begin
+  LRig := TD3MapRig.Create(nil, True);
+  try
+    LRig.AddMap('lit', SScript);
+    LRig.Scripts.Files.SetFile(SModel, TD3AseCube.Text);
+    LRig.Scripts.Files.SetFile('maps/lit.map', TD3MapRig.MapText(False) +
+      BarrelText('moveable_explodingbarrel', 'b2', '0 200 20', SExplosive));
+    LRig.Runner.LoadMap('maps/lit');
+    LRig.Frames(FRAMES_TO_SETTLE);
+    LBarrel := TD3ExplodingBarrel(LRig.Game.FindEntity('b2'));
+    Assert.IsTrue(LBarrel is TD3ExplodingBarrel);
+    Assert.AreEqual(-1, LBarrel.LightHandle);
+    LBarrel.Damage(nil, nil, TIdVec3.Create(1, 0, 0), 'damage_generic', 1.0, 0);
+    LHandle := LBarrel.LightHandle;
+    Assert.IsTrue(LHandle >= 0, 'the light is in the render world');
+    Assert.IsTrue(LRig.RenderWorld.Defs.GetRenderLight(LHandle, LLight));
+    Assert.AreEqual('lights/flash', string(LLight.Shader));
+    Assert.AreEqual(Single(300), LLight.LightRadius.X, 0);
+    Assert.AreEqual(-1, LBarrel.ParticleHandle, 'boom.prt is no model of this world: nothing to draw');
+    Assert.IsTrue(LBarrel.ParticleOn);
+    LRig.Frames(FRAMES_HALF_SECOND);
+    Assert.AreEqual(-1, LBarrel.LightHandle);
+    Assert.IsFalse(LRig.RenderWorld.Defs.GetRenderLight(LHandle, LLight), 'freed 250 ms later');
+    LRig.Runner.UnloadMap;
+  finally
+    LRig.Free;
   end;
 end;
 
