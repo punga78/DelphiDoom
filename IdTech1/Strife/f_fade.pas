@@ -44,12 +44,18 @@ uses
   d_delphi;
 
 {$IFDEF OPENGL}
-var
-  WIPESCREENWIDTH: integer;
-  WIPESCREENHEIGHT: integer;
-
-var
-  w_screen32: PLongWordArray = nil;
+type
+  /// <summary>
+  ///   The buffer the fade draws on in OpenGL, loaded as a texture by TEngineGlFrameEnder. f_wipe declares
+  ///   a class with the same name and members for the other games (issue #277)
+  /// </summary>
+  TWipeScreenData = class sealed
+  public
+    class var
+      WIPESCREENWIDTH: integer;
+      WIPESCREENHEIGHT: integer;
+      w_screen32: PLongWordArray;
+  end;
 
 {$ENDIF}
 
@@ -58,6 +64,7 @@ type
   ///   The routines of this unit as static methods with the text and the names of the old free routines (issue #185,
   ///   wave 11b): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
+  // stile-ok: S05 il buffer deve avere lo stesso nome in f_wipe e f_fade, lo sceglie la uses
   TFadeRoutines = class sealed
   public
     /// <summary>
@@ -152,14 +159,14 @@ var
 {$ENDIF}
 begin
 {$IFDEF OPENGL}
-  WIPESCREENWIDTH := fade_glsize(TGameDefState.SCREENWIDTH);
-  WIPESCREENHEIGHT := fade_glsize(TGameDefState.SCREENHEIGHT);
-  if not Assigned(w_screen32) then
-    w_screen32 := TDelphiRoutines.malloc(WIPESCREENWIDTH * WIPESCREENHEIGHT * SizeOf(Cardinal));
+  TWipeScreenData.WIPESCREENWIDTH := fade_glsize(TGameDefState.SCREENWIDTH);
+  TWipeScreenData.WIPESCREENHEIGHT := fade_glsize(TGameDefState.SCREENHEIGHT);
+  if not Assigned(TWipeScreenData.w_screen32) then
+    TWipeScreenData.w_screen32 := TDelphiRoutines.malloc(TWipeScreenData.WIPESCREENWIDTH * TWipeScreenData.WIPESCREENHEIGHT * SizeOf(Cardinal));
   // copy start screen to main screen
   for LI := 0 to TGameDefState.SCREENWIDTH - 1 do
     for LR := 0 to TGameDefState.SCREENHEIGHT - 1 do
-      w_screen32[LR * WIPESCREENWIDTH + LI] := TFadeData.fade_scr_start[LR * TGameDefState.SCREENWIDTH + LI];
+      TWipeScreenData.w_screen32[LR * TWipeScreenData.WIPESCREENWIDTH + LI] := TFadeData.fade_scr_start[LR * TGameDefState.SCREENWIDTH + LI];
 {$ELSE}
   TWorkerRoutines.MT_memcpy(TVideoDataRoutines.screen32, TFadeData.fade_scr_start, TGameDefState.SCREENWIDTH * TGameDefState.SCREENHEIGHT * SizeOf(Cardinal));
 {$ENDIF}
@@ -209,7 +216,7 @@ begin
 {$IFDEF OPENGL}
   for LI := 0 to TGameDefState.SCREENWIDTH - 1 do
     for LJ := 0 to TGameDefState.SCREENHEIGHT - 1 do
-      w_screen32[LJ * WIPESCREENWIDTH  + LI] := TRendererHires.R_ColorAverage(TFadeData.fade_scr_end[LJ * TGameDefState.SCREENWIDTH + LI], TFadeData.fade_scr_start[LJ * TGameDefState.SCREENWIDTH + LI], TFadeData.fade) or $FF000000;
+      TWipeScreenData.w_screen32[LJ * TWipeScreenData.WIPESCREENWIDTH  + LI] := TRendererHires.R_ColorAverage(TFadeData.fade_scr_end[LJ * TGameDefState.SCREENWIDTH + LI], TFadeData.fade_scr_start[LJ * TGameDefState.SCREENWIDTH + LI], TFadeData.fade) or $FF000000;
 {$ELSE}
   if TSystemRoutines.usemultithread then
   begin
@@ -256,8 +263,8 @@ end;
 //==============================================================================
 class procedure TFadeRoutines.fade_ClearMemory;
 begin
-  if Assigned(w_screen32) then
-    TDelphiRoutines.memfree(pointer(w_screen32), WIPESCREENWIDTH * WIPESCREENHEIGHT * SizeOf(Cardinal));
+  if Assigned(TWipeScreenData.w_screen32) then
+    TDelphiRoutines.memfree(pointer(TWipeScreenData.w_screen32), TWipeScreenData.WIPESCREENWIDTH * TWipeScreenData.WIPESCREENHEIGHT * SizeOf(Cardinal));
 end;
 {$ENDIF}
 

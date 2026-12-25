@@ -22,8 +22,8 @@ uses
 type
   /// <summary>
   ///   IEngineRendererWipe of the OpenGL renderer: the text of the branches with OPENGL of
-  ///   f_wipe.pas. The melt draws on w_screen32 of f_wipe (rows of a power of two, with alpha),
-  ///   that TEngineGlFrameEnder loads as a texture
+  ///   f_wipe.pas. The melt draws on w_screen32 of TWipeScreenData of f_wipe (rows of a power of
+  ///   two, with alpha), that TEngineGlFrameEnder loads as a texture
   /// </summary>
   TEngineGlRendererWipe = class(TInterfacedObject, IEngineRendererWipe)
   strict private
@@ -70,13 +70,14 @@ begin
   LSettings.Width := TGameDefState.SCREENWIDTH;
   LSettings.Height := TGameDefState.SCREENHEIGHT;
   // the buffer of the wipe is f_wipe's: TEngineGlFrameEnder and wipe_ClearMemory read it there
-  f_wipe.WIPESCREENWIDTH := PowerOfTwo(TGameDefState.SCREENWIDTH);
-  f_wipe.WIPESCREENHEIGHT := PowerOfTwo(TGameDefState.SCREENHEIGHT);
-  if not Assigned(f_wipe.w_screen32) then
-    f_wipe.w_screen32 := TDelphiRoutines.malloc(f_wipe.WIPESCREENWIDTH * f_wipe.WIPESCREENHEIGHT * SizeOf(Cardinal));
-  LSettings.DestinationPitch := f_wipe.WIPESCREENWIDTH;
+  TWipeScreenData.WIPESCREENWIDTH := PowerOfTwo(TGameDefState.SCREENWIDTH);
+  TWipeScreenData.WIPESCREENHEIGHT := PowerOfTwo(TGameDefState.SCREENHEIGHT);
+  if not Assigned(TWipeScreenData.w_screen32) then
+    TWipeScreenData.w_screen32 := TDelphiRoutines.malloc(
+      TWipeScreenData.WIPESCREENWIDTH * TWipeScreenData.WIPESCREENHEIGHT * SizeOf(Cardinal));
+  LSettings.DestinationPitch := TWipeScreenData.WIPESCREENWIDTH;
   LSettings.AlphaMask := $FF000000;
-  AMelt.StartOnBuffers(LSettings, @AStart[0], @AEnd[0], @f_wipe.w_screen32[0]);
+  AMelt.StartOnBuffers(LSettings, @AStart[0], @AEnd[0], @TWipeScreenData.w_screen32[0]);
 end;
 
 function TEngineGlRendererWipe.RunsCustomWipe: Boolean;
