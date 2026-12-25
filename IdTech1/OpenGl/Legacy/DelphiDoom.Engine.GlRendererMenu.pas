@@ -28,6 +28,10 @@ type
     function FullScreenText: string;
     /// <summary>32: the OpenGL renderer always draws at 32 bit</summary>
     function ColorDepthText(const AEightBit, AThirtyTwoBit: string): string;
+    /// <summary>V_ShadeBackground of the whole foreground surface</summary>
+    procedure ShadeScreen;
+    /// <summary>V_ShadeBackground of a half of the foreground surface (V_GetScreenWidth x V_GetScreenHeight)</summary>
+    procedure ShadeScreenHalf(const ASecondHalf: Boolean);
   end;
 
 implementation
@@ -35,7 +39,9 @@ implementation
 uses
   doomdef,
   m_misc,
-  gl_main;
+  gl_main,
+  v_data,
+  v_video;
 
 { TEngineGlRendererMenu }
 
@@ -52,6 +58,23 @@ end;
 function TEngineGlRendererMenu.ColorDepthText(const AEightBit, AThirtyTwoBit: string): string;
 begin
   Result := '32';
+end;
+
+procedure TEngineGlRendererMenu.ShadeScreen;
+begin
+  TVideoRoutines.V_ShadeBackground;
+end;
+
+procedure TEngineGlRendererMenu.ShadeScreenHalf(const ASecondHalf: Boolean);
+var
+  LHalf: Integer;
+begin
+  LHalf := TVideoRoutines.V_GetScreenWidth(SCN_FG) * TVideoRoutines.V_GetScreenHeight(SCN_FG) div 2;
+  if ASecondHalf then
+    TVideoRoutines.V_ShadeBackground(LHalf, TVideoRoutines.V_GetScreenWidth(SCN_FG) *
+      TVideoRoutines.V_GetScreenHeight(SCN_FG) - LHalf)
+  else
+    TVideoRoutines.V_ShadeBackground(0, LHalf);
 end;
 
 end.
