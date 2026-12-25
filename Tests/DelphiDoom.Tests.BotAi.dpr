@@ -28,7 +28,7 @@ uses
   DelphiDoom.BotAi.Chat.RandomList in '..\IdTech4\BotAi\DelphiDoom.BotAi.Chat.RandomList.pas',
   DelphiDoom.BotAi.Chat.Tables in '..\IdTech4\BotAi\DelphiDoom.BotAi.Chat.Tables.pas',
   DelphiDoom.BotAi.Chat.Text in '..\IdTech4\BotAi\DelphiDoom.BotAi.Chat.Text.pas',
-  DelphiDoom.Scanner.Q3.Compressor in '..\Framework\Base\Scanner\DelphiDoom.Scanner.Q3.Compressor.pas',
+  DelphiDoom.Scanner.Q3.Compressor in '..\Framework\Base\Scanner\Q3\DelphiDoom.Scanner.Q3.Compressor.pas',
   DelphiDoom.BotAi.Chat.ScriptCompressor in '..\IdTech4\BotAi\DelphiDoom.BotAi.Chat.ScriptCompressor.pas',
   DelphiDoom.BotAi.Chat.ScriptFileSystem in '..\IdTech4\BotAi\DelphiDoom.BotAi.Chat.ScriptFileSystem.pas',
   DelphiDoom.BotAi.Chat.ScriptLog in '..\IdTech4\BotAi\DelphiDoom.BotAi.Chat.ScriptLog.pas',
