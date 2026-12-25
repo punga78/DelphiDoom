@@ -1294,6 +1294,8 @@ uses
   DelphiDoom.Engine.Configuration.GlOptionReserve in '..\Base\DelphiDoom.Engine.Configuration.GlOptionReserve.pas',
   DelphiDoom.Engine.Renderer.Startup.Intf in '..\Base\DelphiDoom.Engine.Renderer.Startup.Intf.pas',
   DelphiDoom.Engine.Renderer.Startup in '..\Base\DelphiDoom.Engine.Renderer.Startup.pas',
+  DelphiDoom.Engine.Renderer.WadFiles.Intf in '..\Base\DelphiDoom.Engine.Renderer.WadFiles.Intf.pas',
+  DelphiDoom.Engine.Renderer.WadFiles in '..\Base\DelphiDoom.Engine.Renderer.WadFiles.pas',
   DelphiDoom.Engine.Renderer.Menu.Intf in '..\Base\DelphiDoom.Engine.Renderer.Menu.Intf.pas',
   DelphiDoom.Engine.Renderer.Menu in '..\Base\DelphiDoom.Engine.Renderer.Menu.pas',
   DelphiDoom.Engine.Renderer.Palette.Intf in '..\Base\DelphiDoom.Engine.Renderer.Palette.Intf.pas',

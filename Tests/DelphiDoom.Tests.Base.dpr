@@ -27,6 +27,7 @@ uses
   DelphiDoom.Engine.Wad.Intf in '..\IdTech1\Base\DelphiDoom.Engine.Wad.Intf.pas',
   DelphiDoom.Engine.Wad.Converter.Intf in '..\IdTech1\Base\DelphiDoom.Engine.Wad.Converter.Intf.pas',
   DelphiDoom.Engine.Wad.Aliases.Intf in '..\IdTech1\Base\DelphiDoom.Engine.Wad.Aliases.Intf.pas',
+  DelphiDoom.Engine.Renderer.WadFiles.Intf in '..\IdTech1\Base\DelphiDoom.Engine.Renderer.WadFiles.Intf.pas',
   DelphiDoom.Engine.Wad.Services in '..\IdTech1\Base\DelphiDoom.Engine.Wad.Services.pas',
   DelphiDoom.Wad.DStreamAdapter in '..\IdTech1\Base\DelphiDoom.Wad.DStreamAdapter.pas',
   DelphiDoom.Wad.ReloadableSource in '..\IdTech1\Base\DelphiDoom.Wad.ReloadableSource.pas';

@@ -1277,6 +1277,8 @@ uses
   DelphiDoom.Engine.GlConfiguration.SoftwareOptionReserve in '..\OpenGl\Legacy\DelphiDoom.Engine.GlConfiguration.SoftwareOptionReserve.pas',
   DelphiDoom.Engine.Renderer.Startup.Intf in '..\Base\DelphiDoom.Engine.Renderer.Startup.Intf.pas',
   DelphiDoom.Engine.GlRendererStartup in '..\OpenGl\Legacy\DelphiDoom.Engine.GlRendererStartup.pas',
+  DelphiDoom.Engine.Renderer.WadFiles.Intf in '..\Base\DelphiDoom.Engine.Renderer.WadFiles.Intf.pas',
+  DelphiDoom.Engine.GlRendererWadFiles in '..\OpenGl\Legacy\DelphiDoom.Engine.GlRendererWadFiles.pas',
   DelphiDoom.Engine.Renderer.Menu.Intf in '..\Base\DelphiDoom.Engine.Renderer.Menu.Intf.pas',
   DelphiDoom.Engine.GlRendererMenu in '..\OpenGl\Legacy\DelphiDoom.Engine.GlRendererMenu.pas',
   DelphiDoom.Engine.Renderer.Palette.Intf in '..\Base\DelphiDoom.Engine.Renderer.Palette.Intf.pas',

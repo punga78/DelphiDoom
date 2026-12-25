@@ -250,6 +250,7 @@ uses
 {$IFNDEF HEXEN}
   DelphiDoom.Engine.GlRendererBackScreen,
 {$ENDIF}
+  DelphiDoom.Engine.GlRendererWadFiles,
 {$ELSE}
   DelphiDoom.Engine.Configuration.SoftwareOptions,
   DelphiDoom.Engine.Configuration.GlOptionReserve,
@@ -273,6 +274,7 @@ uses
 {$IFNDEF HEXEN}
   DelphiDoom.Engine.Renderer.BackScreen,
 {$ENDIF}
+  DelphiDoom.Engine.Renderer.WadFiles,
 {$ENDIF}
   r_translations,
 {$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
@@ -2185,6 +2187,12 @@ begin
 {$ENDIF}
 
   TWadRoutines.W_Configure(LWadServices);
+  // the extensions of the files of the renderer that hold a WAD (issue #252): the nodes of glBSP in OpenGL
+{$IFDEF OPENGL}
+  TWadRoutines.W_ConfigureRendererFiles(TEngineGlRendererWadFiles.Create);
+{$ELSE}
+  TWadRoutines.W_ConfigureRendererFiles(TEngineRendererWadFiles.Create);
+{$ENDIF}
 {$IFDEF RADIX}
   ComposeRadix(LLog, LLumps, LThingFields, LRandom);
 {$ENDIF}
