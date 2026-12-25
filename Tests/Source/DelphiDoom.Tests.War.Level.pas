@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.War.Level;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses
@@ -439,15 +441,20 @@ begin
   Assert.AreEqual(8, Integer(LInfo.StartGoldmines[0].Y));
   Assert.AreEqual(4, Integer(LInfo.StartGoldmines[0].Player));
   Assert.AreEqual<Integer>(2, Length(LInfo.StartConfigurations));
-  // the original allocates a new array for each player and keeps counting: the unit of the first player is lost
-  // (a zero unit stays in its place) and the two of the second follow
+  // the unit of the first player, then the two of the second (issue 289: the original allocated a new array for each
+  // player and kept counting, so the unit of the first player was a zero unit)
   Assert.AreEqual<Integer>(3, Length(LInfo.StartConfigurations[0].StartEntities));
-  Assert.AreEqual(0, Integer(LInfo.StartConfigurations[0].StartEntities[0].X));
-  Assert.AreEqual(0, Integer(LInfo.StartConfigurations[0].StartEntities[0].UnitType));
+  Assert.AreEqual(4, Integer(LInfo.StartConfigurations[0].StartEntities[0].X));
+  Assert.AreEqual(4, Integer(LInfo.StartConfigurations[0].StartEntities[0].Y));
+  Assert.AreEqual(Integer(WAR_UNIT_TOWNHALL_HUMANS), Integer(LInfo.StartConfigurations[0].StartEntities[0].UnitType));
+  Assert.AreEqual(0, Integer(LInfo.StartConfigurations[0].StartEntities[0].Player));
   Assert.AreEqual(1, Integer(LInfo.StartConfigurations[0].StartEntities[1].Player));
   Assert.AreEqual(20, Integer(LInfo.StartConfigurations[0].StartEntities[1].X));
   Assert.AreEqual(Integer(WAR_UNIT_FARM_ORCS), Integer(LInfo.StartConfigurations[0].StartEntities[2].UnitType));
   Assert.AreEqual<Integer>(2, Length(LInfo.StartConfigurations[1].StartEntities));
+  Assert.AreEqual(10, Integer(LInfo.StartConfigurations[1].StartEntities[0].X));
+  Assert.AreEqual(Integer(WAR_UNIT_TOWNHALL_HUMANS), Integer(LInfo.StartConfigurations[1].StartEntities[0].UnitType));
+  Assert.AreEqual(1, Integer(LInfo.StartConfigurations[1].StartEntities[1].Player));
   Assert.AreEqual<Integer>(0, Length(LInfo.StartEntities));
   Assert.AreEqual<Integer>(0, Length(LInfo.StartWalls));
 end;
