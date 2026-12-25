@@ -642,6 +642,8 @@ begin
   FMuzzleRise.ReadWeaponDef(LDict);
   // the melee def and the strike smoke (the strike itself comes from the save)
   ReadStrikeSmoke(LDict);
+  // the original saves icon (Weapon.cpp): it is always the one of the def
+  FIcon := LDict.GetString('icon');
   LOwner := OwnerEntity;
   if Assigned(FFlashLight) and Assigned(LOwner) then
     FFlashLight.ReadWeaponDef(LDict, LOwner.EntityNumber);

@@ -3,8 +3,8 @@
 {  DelphiDoom: Doom 3 game library - idCombatNode                              }
 {                                                                              }
 {  Port of Doom 3 (id Software): game\ai\AI.h, AI.cpp (idCombatNode). The      }
-{  debug drawing (DrawDebugInfo) and the events of idAI that use the nodes     }
-{  (getCombatNode, enemyInCombatCone, findEnemyInCombatNodes) are not ported.  }
+{  debug drawing (DrawDebugInfo) is not ported; the events of idAI that use    }
+{  the nodes are in DelphiDoom.D3Game.AI.CombatNodeEvents.                     }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }

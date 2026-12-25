@@ -54,6 +54,12 @@ type
     /// </summary>
     [Test]
     procedure DovrebbeRimettereIPianiDellAscensoreSenzaDuplicarli;
+    /// <summary>
+    ///   idItemPowerup: the keys of its def (type 3, adrenaline, for 8 s), the powerup given to the player, and both
+    ///   through the save (idItemPowerup::Save and the powerups of idInventory::Save)
+    /// </summary>
+    [Test]
+    procedure IlPowerupDovrebbeDarsiAlGiocatoreEPassareDalSalvataggio;
   end;
 
 implementation
@@ -63,7 +69,8 @@ uses
   DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.SaveClassTable,
   DelphiDoom.D3Game.WorldSaveClasses, DelphiDoom.D3Game.GameSaveGame, DelphiDoom.D3Game.Elevator,
   DelphiDoom.D3Game.Door, DelphiDoom.D3Game.MoverBinary, DelphiDoom.D3Game.FuncAasObstacle,
-  DelphiDoom.D3Game.Shaking, DelphiDoom.D3Game.FuncSmoke, DelphiDoom.D3Game.CombatNode;
+  DelphiDoom.D3Game.Shaking, DelphiDoom.D3Game.FuncSmoke, DelphiDoom.D3Game.CombatNode, DelphiDoom.D3Game.Player,
+  DelphiDoom.D3Game.PlayerPowerUps, DelphiDoom.D3Game.Item.Powerup;
 
 const
   SRoom = 'Version 2'#10 +
@@ -109,7 +116,8 @@ const
     '{'#10'"classname" "ai_attackcone"'#10'"name" "node1"'#10'"origin" "-100 -100 0"'#10'"min" "16"'#10 +
     '"max" "256"'#10'"height" "64"'#10'"use_once" "1"'#10'}'#10 +
     '{'#10'"classname" "ai_lostcombat"'#10'"name" "lost1"'#10'"origin" "-150 -100 0"'#10'}'#10 +
-    '{'#10'"classname" "info_vacuum"'#10'"name" "vacuum1"'#10'"origin" "-400 400 16"'#10'}'#10;
+    '{'#10'"classname" "info_vacuum"'#10'"name" "vacuum1"'#10'"origin" "-400 400 16"'#10'}'#10 +
+    '{'#10'"classname" "powerup_adrenaline"'#10'"name" "powerup1"'#10'"origin" "400 -400 16"'#10'}'#10;
   SScript = 'scriptEvent void activate( entity activator );'#10 +
     'scriptEvent void gotoFloor( float floor );'#10 +
     'scriptEvent void markUsed();'#10 +
@@ -357,6 +365,49 @@ begin
     Assert.AreEqual(2, TD3Elevator(LElevator).FloorCount, 'after the restore');
     Assert.AreEqual(TD3Elevator(LSaved.Rig.Game.FindEntity('elev1')).PendingFloor,
       TD3Elevator(LElevator).PendingFloor);
+  finally
+    LRestored.Free;
+    LSaved.Free;
+    LStream.Free;
+  end;
+end;
+
+procedure TTestD3GameSaveMiscClasses.IlPowerupDovrebbeDarsiAlGiocatoreEPassareDalSalvataggio;
+var
+  LSaved: TD3SavePlayerRig;
+  LRestored: TD3SavePlayerRig;
+  LStream: TMemoryStream;
+  LItem: TD3Entity;
+  LPlayer: TD3Player;
+  LEndTime: Integer;
+begin
+  LStream := TMemoryStream.Create;
+  LSaved := nil;
+  LRestored := nil;
+  try
+    LSaved := CreateRig;
+    LSaved.Frames(3);
+    LItem := LSaved.Rig.Game.FindEntity('powerup1');
+    Assert.IsTrue(LItem is TD3ItemPowerup, 'powerup1');
+    Assert.AreEqual(D3_POWERUP_ADRENALINE, TD3ItemPowerup(LItem).PowerUpType);
+    Assert.AreEqual(8, TD3ItemPowerup(LItem).Time);
+    LPlayer := LSaved.Rig.Game.GetLocalPlayer as TD3Player;
+    LPlayer.Spectating := True;
+    Assert.IsFalse(TD3ItemPowerup(LItem).GiveToPlayer(LPlayer), 'not to a spectator');
+    LPlayer.Spectating := False;
+    Assert.IsTrue(TD3ItemPowerup(LItem).GiveToPlayer(LPlayer));
+    Assert.IsTrue(LPlayer.PowerUpActive(D3_POWERUP_ADRENALINE));
+    LEndTime := LPlayer.PowerUps.EndTime(D3_POWERUP_ADRENALINE);
+    Assert.AreEqual(LSaved.Rig.Game.Time + 8000, LEndTime);
+    SaveTo(LSaved.Rig, LStream);
+    LRestored := CreateRig;
+    LPlayer := LRestored.Rig.Game.GetLocalPlayer as TD3Player;
+    Assert.IsFalse(LPlayer.PowerUpActive(D3_POWERUP_ADRENALINE), 'not before the restore');
+    RestoreFrom(LRestored.Rig, LStream);
+    Assert.IsTrue(LPlayer.PowerUpActive(D3_POWERUP_ADRENALINE));
+    Assert.AreEqual(LEndTime, LPlayer.PowerUps.EndTime(D3_POWERUP_ADRENALINE));
+    LItem := LRestored.Rig.Game.FindEntity('powerup1');
+    Assert.AreEqual(8, TD3ItemPowerup(LItem).Time);
   finally
     LRestored.Free;
     LSaved.Free;

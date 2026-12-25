@@ -180,6 +180,7 @@ const
     'entityDef target_enableweapons { "spawnclass" "idTarget_EnableLevelWeapons" }'#10 +
     'entityDef ai_attackcone { "spawnclass" "idCombatNode" }'#10 +
     'entityDef ai_lostcombat { "spawnclass" "idSpawnableEntity" }'#10 +
+    'entityDef powerup_adrenaline { "spawnclass" "idItemPowerup" "type" "3" "time" "8" }'#10 +
     'entityDef ammo_types { "ammo_bullets" "1" }'#10;
   SPlayerStart = '// entity 2'#10 +
     '{'#10 +

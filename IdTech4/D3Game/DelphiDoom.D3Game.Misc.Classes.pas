@@ -19,8 +19,8 @@ uses
 type
   /// <summary>
   ///   The declaration of <c>idSpawnableEntity</c>, <c>idFuncPortal</c>, <c>idFuncAASObstacle</c>, <c>idShaking</c>,
-  ///   <c>idFuncSmoke</c>, <c>idTarget_LockDoor</c>, <c>idTarget_EnableLevelWeapons</c> and <c>idCombatNode</c>
-  ///   (#255, the classes that warned on mc_underground)
+  ///   <c>idFuncSmoke</c>, <c>idTarget_LockDoor</c>, <c>idTarget_EnableLevelWeapons</c>, <c>idCombatNode</c> and
+  ///   <c>idItemPowerup</c> (#255, the classes that warned on mc_underground)
   /// </summary>
   TD3MiscClasses = class sealed
   public
@@ -40,7 +40,7 @@ uses
   DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.FuncPortal,
   DelphiDoom.D3Game.FuncAasObstacle, DelphiDoom.D3Game.Shaking,
   DelphiDoom.D3Game.FuncSmoke, DelphiDoom.D3Game.Target.LockDoor, DelphiDoom.D3Game.Target.EnableLevelWeapons,
-  DelphiDoom.D3Game.CombatNode;
+  DelphiDoom.D3Game.CombatNode, DelphiDoom.D3Game.Item.Powerup;
 
 const
   SSpawnableEntityClass = 'idSpawnableEntity';
@@ -69,6 +69,7 @@ begin
     end, TD3Entity.SpawnClass), AEvents);
   TD3TargetEnableLevelWeapons.Declare(AClasses, AEvents, ARegistry, AGame);
   TD3CombatNode.Declare(AClasses, AEvents, ARegistry, AGame);
+  TD3ItemPowerup.Declare(AClasses, ARegistry, AGame);
 end;
 
 end.

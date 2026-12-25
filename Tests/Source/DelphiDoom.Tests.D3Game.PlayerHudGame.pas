@@ -34,7 +34,8 @@ type
     FComposition: TD3GameComposition;
     FGuis: TD3FakeHudGuis;
     FGuisRef: IInterface;
-    procedure Compose(const AWithGuis: Boolean);
+    procedure Compose(const AWithGuis: Boolean); overload;
+    procedure Compose(const AWithGuis: Boolean; const ADecls: AnsiString); overload;
     function LocalPlayer: TD3Player;
     function Shown(const AKey: AnsiString): string;
   public
@@ -58,6 +59,15 @@ type
     procedure UnArmaNuovaDovrebbeMandareNewWeaponEWeaponPulse;
     [Test]
     procedure UnObiettivoDelGiocatoreDovrebbeArrivareAllHud;
+    /// <summary>
+    ///   idPlayer::Event_SelectWeapon ends with UpdateHudWeapon: the pistol chosen by a script (target_enableweapons
+    ///   of mc_underground) is the ideal weapon of the hud
+    /// </summary>
+    [Test]
+    procedure LArmaSceltaDalloScriptDovrebbeDiventareQuellaIdealeDellHud;
+    /// <summary>SelectWeapon (the impulses 0..12) and NextWeapon (IMPULSE_14) end with UpdateHudWeapon</summary>
+    [Test]
+    procedure GliImpulsiDelleArmiDovrebberoAggiornareLHud;
   end;
 
 implementation
@@ -80,6 +90,18 @@ const
     'entityDef ammo_types { "ammo_bullets" "1" }'#10 +
     'entityDef ammo_names { "ammo_bullets" "#str_00101" }'#10 +
     'entityDef damage_hud { "damage" "15" }'#10;
+  // SDecls with the defs of the two weapons and their cycle keys (no script object: no frame after the choice)
+  SWeaponDecls: AnsiString =
+    'entityDef worldspawn { "spawnclass" "idWorldspawn" }'#10 +
+    'entityDef func_door { "spawnclass" "idDoor" }'#10 +
+    'entityDef player_doommarine { "spawnclass" "idPlayer" "hud" "guis/hud.gui" "cursor" "guis/cursor.gui" ' +
+    '"def_weapon0" "weapon_fists" "def_weapon1" "weapon_pistol" "weapon0_cycle" "1" "weapon1_cycle" "1" ' +
+    '"weapon" "weapon_fists" "current_weapon" "-1" "max_ammo_bullets" "200" "armor" "0" }'#10 +
+    'entityDef info_player_start { "spawnclass" "idPlayerStart" }'#10 +
+    'entityDef ammo_types { "ammo_bullets" "1" }'#10 +
+    'entityDef ammo_names { "ammo_bullets" "#str_00101" }'#10 +
+    'entityDef weapon_fists { "ammoType" "" "ammoRequired" "0" }'#10 +
+    'entityDef weapon_pistol { "ammoType" "ammo_bullets" "ammoRequired" "1" }'#10;
 
 procedure TTestD3GamePlayerHudGame.Setup;
 begin
@@ -108,13 +130,18 @@ begin
 end;
 
 procedure TTestD3GamePlayerHudGame.Compose(const AWithGuis: Boolean);
+begin
+  Compose(AWithGuis, SDecls);
+end;
+
+procedure TTestD3GamePlayerHudGame.Compose(const AWithGuis: Boolean; const ADecls: AnsiString);
 var
   LSource: TDeclMemorySource;
   LSourceRef: IInterface;
 begin
   LSource := TDeclMemorySource.Create;
   LSourceRef := LSource;
-  LSource.Add('def/maps.def', SDecls);
+  LSource.Add('def/maps.def', ADecls);
   LSource.Add('materials/test.mtr', TD3SyntheticData.MATERIALS);
   FManager := TDeclFactory.CreateStandardManager(LSource, FLogRef, True);
   FConsole := TIdTech4Console.Create(FLogRef);
@@ -251,6 +278,49 @@ begin
   Assert.AreEqual(1, LPlayer.Hud.EventCount('tipWindowUp'));
   Assert.AreEqual('tip text', Shown('tip'));
   Assert.AreEqual(0, LPlayer.Journal.Objectives.Count, 'the journal too');
+end;
+
+procedure TTestD3GamePlayerHudGame.LArmaSceltaDalloScriptDovrebbeDiventareQuellaIdealeDellHud;
+var
+  LPlayer: TD3Player;
+  LChanges: Integer;
+begin
+  Compose(True, SWeaponDecls);
+  FComposition.Loader.LoadMap(SMapName);
+  LPlayer := LocalPlayer;
+  // the fists and the pistol carried, the fists ideal (the end of Spawn of a map with no_Weapons)
+  LPlayer.Inventory.SetWeapons(1 or 2);
+  LPlayer.Weapons.IdealWeapon := 0;
+  LChanges := LPlayer.Hud.EventCount('weaponChange');
+  LPlayer.Weapons.SelectWeaponByName('weapon_pistol');
+  Assert.AreEqual(1, LPlayer.Weapons.IdealWeapon);
+  Assert.AreEqual('1', Shown('weapon0'), 'the fists are carried');
+  Assert.AreEqual('2', Shown('weapon1'), 'the pistol is the ideal weapon');
+  Assert.AreEqual(LChanges + 1, LPlayer.Hud.EventCount('weaponChange'));
+  // not carried: the warning and no update
+  LPlayer.Weapons.SelectWeaponByName('weapon_shotgun');
+  Assert.AreEqual(LChanges + 1, LPlayer.Hud.EventCount('weaponChange'));
+end;
+
+procedure TTestD3GamePlayerHudGame.GliImpulsiDelleArmiDovrebberoAggiornareLHud;
+var
+  LPlayer: TD3Player;
+  LChanges: Integer;
+begin
+  Compose(True, SWeaponDecls);
+  FComposition.Loader.LoadMap(SMapName);
+  LPlayer := LocalPlayer;
+  LPlayer.Inventory.SetWeapons(1 or 2);
+  Assert.IsTrue(LPlayer.Give('ammo_bullets', '10'));
+  LChanges := LPlayer.Hud.EventCount('weaponChange');
+  LPlayer.Weapons.PerformImpulse(1);
+  Assert.AreEqual('2', Shown('weapon1'), 'SelectWeapon');
+  Assert.AreEqual(LChanges + 1, LPlayer.Hud.EventCount('weaponChange'));
+  // IMPULSE_14: the next weapon after the pistol is the fists
+  LPlayer.Weapons.PerformImpulse(14);
+  Assert.AreEqual('2', Shown('weapon0'), 'NextWeapon');
+  Assert.AreEqual('1', Shown('weapon1'));
+  Assert.AreEqual(LChanges + 2, LPlayer.Hud.EventCount('weaponChange'));
 end;
 
 initialization

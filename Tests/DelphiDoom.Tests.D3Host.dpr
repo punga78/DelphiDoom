@@ -506,6 +506,7 @@ uses
   DelphiDoom.Tests.D3Game.TargetLockDoor in 'Source\DelphiDoom.Tests.D3Game.TargetLockDoor.pas',
   DelphiDoom.Tests.D3Game.TargetEnableLevelWeapons in 'Source\DelphiDoom.Tests.D3Game.TargetEnableLevelWeapons.pas',
   DelphiDoom.Tests.D3Game.CombatNode in 'Source\DelphiDoom.Tests.D3Game.CombatNode.pas',
+  DelphiDoom.Tests.D3Game.AICombatNodeEvents in 'Source\DelphiDoom.Tests.D3Game.AICombatNodeEvents.pas',
   DelphiDoom.Tests.D3Game.SaveAnimatedClasses in 'Source\DelphiDoom.Tests.D3Game.SaveAnimatedClasses.pas',
   DelphiDoom.Tests.D3Game.FakeSaveClasses in 'Source\DelphiDoom.Tests.D3Game.FakeSaveClasses.pas',
   DelphiDoom.Tests.D3Game.SaveGuards in 'Source\DelphiDoom.Tests.D3Game.SaveGuards.pas',
