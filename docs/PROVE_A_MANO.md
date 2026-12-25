@@ -7,18 +7,40 @@ veri. Raccoglie tutto cio' che il repository dichiara **non provato**, **non asc
 **Nessuno dei comandi qui sotto e' stato eseguito per scrivere questo documento**: percorsi e opzioni sono controllati sul codice, sui
 `.dproj` e sugli script; dove non e' stato possibile c'e' scritto **da verificare**.
 
-## Riepilogo (10 righe)
+## Da fare in fretta (riordino del 2026-12-25)
 
-1. Si prova in ordine di valore: prima cio' che un giocatore incontra subito (finestra, tastiera, audio), poi le varianti (schermo intero, joystick, 64 bit).
-2. **30 minuti**: A1 (audio dei giochi software), A2 (finestra), B1 (Radix E1M1 con la tastiera), D1 e D2 (Warcraft32: finestra e effetti), H1 (Launcher).
-3. **2 ore**: in piu' B2-B4 (Radix: menu, salvataggio, audio), C1-C2 (gara di Speed Haste), D3-D5 (musica MIDI, Umani 1, F5/F9), E1-E2 (Keen), F1-F3 (Greed), G1 (GLDoom32), I1 (DD_IDE), K1 (gruppi nell'IDE).
-4. **Mezza giornata**: tutto il resto: schermo intero e Alt+Tab (A3), joystick (A4, C4, E4, F5), rete di Greed (F6), luci, modelli e voxel OpenGL (G4-G7), 64 bit con la finestra (sezione L), DPI diverso da 100% (L3).
-5. Ogni prova ha: come costruire, comando, cosa fare, cosa osservare, dove e' il log, una casella `[ ]`.
-6. Le build: `Tools\build.bat <progetto> Release` (Win32) o `... Release Win64`; gli eseguibili escono in `bin\<Piattaforma>\Release\<Cartella>\`.
-7. I dati (WAD, `RADIX.DAT`, `SPEEDH.JCL`, `DATA.WAR`, `GREED.BLO`, dati di Keen) **non sono nel repository**: vanno messi in `bin\<Gioco>` (sotto, la tabella dei percorsi).
-8. Se qualcosa va storto: copiare la riga di `stderr`, `crash.txt` e compilare il modulo qui sotto; non ritentare in ciclo.
-9. Annotare l'esito con la data accanto alla casella: `[x] 2026-11-18 ok` o `[!] 2026-11-18 vedi segnalazione`.
-10. Le voci marcate **da verificare** non hanno un comando provato: prima si guarda il file citato, poi si prova.
+Comandi da PowerShell nella cartella principale `C:\Progetti\DelphiDoom` (i dati **non** stanno nei worktree). Prima di una prova ricostruire:
+gli eseguibili gia' in `bin\` possono essere di un commit vecchio. `R32` = `bin\Win32\Release`, `B:` = build. **Esito**: scrivere `ok` o `no` e la data;
+per un `no` usare il modulo di segnalazione. Dettaglio di ogni prova nella sezione indicata.
+
+| Pri | Prova (sezione) | Sblocca | Comando esatto | Dati | Riuscito se | Esito |
+|---|---|---|---|---|---|---|
+| 1 | Misure sull'ospite (S) | #284 (residui di #275, #277, #207, #208, #211, #276, #283) | **Sull'ospite, VM ferma**, in `D:\Progetti\DelphiDoom\bin\Misure`: `powershell -NoProfile -ExecutionPolicy Bypass -File .\Esegui-Misure.ps1` | gia' in `D:\Progetti\DelphiDoom\bin` | esce `risultati\<data>\riepilogo.md` senza misure "rumorosa" (2-3 ore, da solo) | [ ] |
+| 2 | Audio e finestra Doom32 (A1-A3) | #239 (#189) | B: `Tools\build.bat Doom32 Release`; `R32\Doom\Doom32.exe -iwad DOOM1.WAD -warp 1 1 -nomusic` e `R32\Doom\Doom32.exe -iwad DOOM1.WAD -fullscreen -screenwidth 1024 -screenheight 768` | `bin\Doom` | effetti posizionati senza scatti; Alt+Tab e uscita rimettono il desktop com'era | [ ] |
+| 3 | Scheda grafica vera (G1-G3) | #239 (#40), #252 | B: `Tools\build.bat GLDoom32 Release`; `R32\Doom\GLDoom32.exe -iwad DOOM1.WAD -warp 1 1 -windowed -screenwidth 1024 -screenheight 768` (poi `-fullscreen`) | `bin\Doom` | livello, HUD e sprite senza difetti; nessun `crash.txt`; modo video ripristinato | [ ] |
+| 4 | Quake III con GPU e audio veri (M1) | #286, #254 | B: `Tools\build.bat Quake3Server Release`; `R32\Tools\Quake3Server.exe -fs_basepath Reference\openarena\openarena-0.8.8 +map oa_dm1 +addbot Sarge 3 -cgame -glwindow` | `Reference\openarena` | texture e HUD corretti, effetti e musica udibili e posizionati, Esc apre il menu, `/quit` esce con 0 | [ ] |
+| 5 | Radix E1M1 con la tastiera e audio (B1, B3, B4) | #239 (#169) | B: `Tools\build.bat Radix32 Release`; `R32\Radix\Radix32.exe -warp 1 1 -screenwidth 640 -screenheight 480` | `bin\Radix` | si arriva al debriefing e a E1M2; F2/F3 ricaricano lo stesso stato; musica, motore e sirena udibili | [ ] |
+| 6 | Audio di War1 e Greed32 (D2, D3, F3) | #239 (#198, #175) | B: `Tools\build.bat Warcraft32 Release` e `Greed32 Release`; `R32\War\Warcraft32.exe -data bin\War -music midi -play human 1 -audiostats`; per Greed vedi F3 | `bin\War`; `Reference\_dati\greed\full` (copiare) | effetti e musica udibili, F9 riporta la musica, nessuna nota appesa | [ ] |
+| 7 | Icone e IDE (A5, K1) | #239 (#232, #235) | IDE: aprire i quattro `DelphiDoom.*.groupproj`; dopo `git status --short` e `git diff --stat` | nessuno | Base/Debug/Release, Win32/Win64, nessun `.dproj` riscritto; ogni finestra ha la sua icona | [ ] |
+| 8 | LAN e OpenArena vero (M1: rete, protocollo 71, download) | #286 | B: `Quake3Server`; vedi sotto-prove di M1 | due PC; `oa_ded.exe` di `Reference\openarena` | ingresso in partita, `rcon` risponde, nessun `Unpure` | [ ] |
+| 9 | Doom 3: suono e finestra ARB2 (N1, O1) | #255 | B: `Tools\build.bat doom3 Release`; `R32\Tools\Doom3.exe -headless -sound -frames 1800 +set fs_basepath Reference\_dati\doom3 +map game/mars_city1`; poi `-glwindow -frames 900` al posto di `-headless -sound -frames 1800` | `Reference\_dati\doom3` | `0 dropped`, `U` 0 o 1; finestra con scena e ombre, `0 failures` (salvare il lavoro: rischio blocco driver) | [ ] |
+| 10 | Rete e salvataggi dei giochi Doom (P) | #239 (voci da #271) | due PC: `R32\Doom\Doom32.exe -net 1 <ip-B> -deathmatch -warp 1 1` e `... -net 2 <ip-A> -deathmatch -warp 1 1` | `bin\Doom` | i due si vedono e si colpiscono; salva/carica dal menu ridanno lo stesso stato | [ ] |
+| 11 | War1: campagne e dungeon (D4-D6, D3b) | #253, #289 | `R32\War\Warcraft32.exe -data bin\War -play human 4` (e `orc 4`, `human 12`, `orc 12`) | `bin\War` | vittoria raggiungibile, finale visibile, mostri e tegole come in DOSBox | [ ] |
+| 12 | Voci di menu e schermo del renderer (R) | #252 | `R32\Heretic\Heretic32.exe -iwad HERETIC1.WAD -warp 1 1` e lo stesso con `GLHeretic32.exe` | `bin\Heretic` | gamma (F11), lampi di palette, wipe e intermezzi come prima, nei due programmi | [ ] |
+| 13 | OpenXcom: cio' che non e' mai stato guardato (Q) | #217 (HD), #239 | B: `Tools\build.bat Xcom32 Release`; `R32\OpenXcom\Xcom32.exe -data bin\OpenXcom -game bin\OpenXcom\TFTD -truecolor` | `bin\OpenXcom` | Battlescape in finestra, ridimensionata e a schermo intero senza difetti | [ ] |
+| 14 | Giochi restanti (C, E, F, H, I) e 64 bit / DPI (L) | #239 | vedi sezioni | vedi sezioni | criteri delle sezioni | [ ] |
+
+### Gia' provato dall'utente (commenti della #239): non rifare
+
+| Data | Cosa | Effetto |
+|---|---|---|
+| 2026-12-15 | `Doom3 -viewmap` su `game/mars_city1`, Win64 | ok (la camera attraversa i muri: atteso) |
+| 2026-12-15 | Quake III: server e client UDP sullo stesso PC, record/demo, menu Demos, Leave arena, seconda mappa | ok; restano due PC in LAN e la lista dei server |
+| 2026-12-15 | War1: campagna umani 1, 2, 3 | ok; restano le altre missioni, effetti, musica, F5/F9 |
+| 2026-12-15 | OpenXcom TFTD con `-truecolor` e opzioni `DELPHIDOOM` accese, comprese `smoothMovement`, `smoothCamera`, `smoothGlobe`, `smoothFlights` | "tutto funziona": la prova a mano della **#208 risulta gia' fatta** (resta il costo, in #284). Il riepilogo eventi (tasto `e`) non mostrava eventi: da chiarire |
+
+Note: i comandi delle righe 2-14 sono controllati su sorgenti, `build.bat` e cartelle dei dati, **non eseguiti**. Le voci **da verificare** restano tali.
+Il pacchetto della riga 1 e' del 2026-12-18 (`209a65d4c`): non misura il codice successivo ne' il renderer in parallelo (#269).
 
 ## Modulo di segnalazione
 
@@ -372,7 +394,7 @@ Valore alto per chi ha una scheda grafica vera: i test e le catture sono fatti c
 
 ---
 
-## M. Quake3Server con la finestra (issue #254) — **mai eseguito**
+## M. Quake3Server con la finestra (issue #254, residui #286) — provato in parte (vedi la tabella "Gia' provato")
 
 ### M1. `-cgame -glwindow`
 
@@ -561,6 +583,36 @@ scheda audio (la coda e' di 4 blocchi da 4096 campioni, circa 370 ms), quindi 60
 - **Annotare**: superfici nere o bianche, scacchiere grigie con bordo bianco (`_default`: immagine mancante, nel riepilogo `backend image not loaded: <nome>`), ombre che "bucano" i muri o che sfarfallano (stencil), luci che saturano tutto o che mancano, il cielo storto o a quadri, `backend failures` diverso da 0 (con `backend first failure: <testo>`), `Fatal:` (riga intera, uscita 1). **Copiare tutte le righe `backend: ...` e `backend warning: ...` dell'avvio** (sono le risposte del driver: `---------- R_ARB2_Init ----------` e `Available.`, una riga per programma caricato, e soprattutto `GL_PROGRAM_ERROR_STRING_ARB` / `error at <posizione>` se il driver rifiuta `interaction.vfp`, `shadow.vp` o un altro programma, e `GL_CheckErrors` con un errore GL): il conteggio `22 loaded` del riepilogo **non** dice che il driver li ha compilati. **Se fallisce subito**: `Fatal: ED3RenderGlWindowException: The OpenGL pixel format has <d> depth bits and <s> stencil bits: Doom 3 needs 24 and 8` (driver senza stencil) o `backend programs: ... ARB2 path 0` (driver senza programmi ARB: la scena non avra' interazioni).
 - [ ] **Ridimensionamento**: trascinare il bordo della finestra: la vista segue la nuova misura (il viewport e' l'area client); annotare se l'immagine si deforma o resta in un angolo (`glConfig.vidWidth` resta quello dell'avvio: differenza dichiarata in `IdTech4\Doom3\README.md`).
 
+## P. Rete e salvataggi dei giochi Doom (spostate da #271)
+
+- [ ] **Deathmatch tra due PC**: build `Tools\build.bat Doom32 Release`; A: `bin\Win32\Release\Doom\Doom32.exe -net 1 <ip-B> -deathmatch -warp 1 1`, B: lo stesso con `-net 2 <ip-A>` (forma `-net <giocatore da 1> <altri host>`, `-port` per cambiare porta: `IdTech1\EngineSystem\DelphiDoom.EngineSystem.NetCommandLineReader.pas`). **Riuscita**: i due entrano nella mappa, si vedono, si colpiscono, la chat arriva; annotare firewall e scatti.
+- [ ] **Salva e carica dai menu** nei quattro giochi (F2/F3): posizione, salute, armi e mostri uguali; con la vista ridotta (`screenblocks` < 10) il bordo si vede dopo il caricamento.
+- [ ] **Automap aperto** (titolo, tempo, statistiche) e chat (`docs\PENDING_ISSUES.md`, #185: non provati a runtime).
+
+## Q. OpenXcom (Xcom32)
+
+**Build**: `Tools\build.bat Xcom32 Release`. **Comando** (TFTD): `bin\Win32\Release\OpenXcom\Xcom32.exe -data bin\OpenXcom -game bin\OpenXcom\TFTD -truecolor`;
+per UFO `-game bin\OpenXcom\UFO -mod xcom1`. Senza `-user` opzioni e salvataggi stanno in `user\` accanto all'eseguibile.
+
+- [ ] **Finestra** (`docs\XCOM_32BIT.md`, non guardati): Battlescape in finestra, finestra ridimensionata, schermo intero; con OpenGL scelto nelle opzioni e con GDI.
+- [ ] **Sprite HD** (#217, mai provato sui dati veri): generare un pacchetto con `Xcom32 -data bin\OpenXcom\TFTD -hdpack <cartella> -pck TERRAIN\PORT01.PCK` (vedi `docs\XCOM_32BIT.md` par. sul generatore), rilanciare con `-hd <cartella>` e `hdSprites` accesa. **Riuscita**: tegole HD allineate, pannello non coperto, fluidita' accettabile (atteso un costo, par. 14).
+- [ ] **Font di Windows** (`-fonts <fonts.cfg>`): testo leggibile e dentro i riquadri.
+- [ ] **Riepilogo eventi** (tasto `e` nel Geoscape): dopo qualche giorno di gioco deve elencare gli eventi (il 15/12 era vuoto).
+
+## R. Renderer scelto da strategie (#252): prove a mano rimaste
+
+Nei due programmi (software e OpenGL) di Heretic e Hexen, o di Doom: cambio di gamma (F11), lampi di palette (danno, bonus, armi di Hexen), fine episodio e intermezzo, `drawfps`, barra della demo, wipe, fade di Radix (`docs\EXE_UNICO.md` par. 3.4).
+
+- [ ] Gli otto punti sopra.
+- [ ] Menu video: schermo intero dalla voce e con Alt+Invio, testo della profondita'; `-fullscreen`, `-windowed`, `-fake3d`; `.ini` uguale prima e dopo.
+- [ ] `-file qualcosa.gwa` nel software (un lump) e in OpenGL (un WAD).
+
+## S. Misure di tempo sull'ospite (#284)
+
+Vedi `D:\Progetti\DelphiDoom\bin\Misure\LEGGIMI.md`. Con i dati altrove: `-DataRoot <cartella bin>`; opzioni `-Coppie 5`, `-Ripetizioni 3`, `-Salta assembler,vecchionuovo,xcom`.
+
+- [ ] Pacchetto eseguito a macchina scarica, riepilogo copiato nella #284.
+
 ## Conteggio
 
-Le prove con casella `[ ]` sono numerate per sezione (A1-A7, B1-B6, C1-C5, D1-D7, E1-E5, F1-F7, G1-G9, H1, I1-I2, K1, L1-L3, M1, N1-N2, O1) piu' le sotto-caselle di D6, G9, H1, F7, O1. Le voci **da verificare** sono quelle in cui il comando o l'opzione non si e' potuto controllare sul codice: vanno prima verificate e poi eseguite.
+Le prove con casella `[ ]` sono numerate per sezione (A1-A7, B1-B6, C1-C5, D1-D7, E1-E5, F1-F7, G1-G9, H1, I1-I2, K1, L1-L3, M1, N1-N2, O1, P, Q, R, S) piu' le sotto-caselle di D6, G9, H1, F7, O1. Le voci **da verificare** sono quelle in cui il comando o l'opzione non si e' potuto controllare sul codice: vanno prima verificate e poi eseguite.
