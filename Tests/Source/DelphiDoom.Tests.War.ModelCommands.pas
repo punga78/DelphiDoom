@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.War.ModelCommands;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses
@@ -63,7 +65,7 @@ type
     [Test]
     procedure DovrebbeFarConsegnareChiPortaEFarSeguireGliAltri;
     [Test]
-    procedure DovrebbeSollevareSeNonCEUnMunicipioPerConsegnare;
+    procedure DovrebbeNonDareOrdiniAChiNonHaUnMunicipioPerConsegnare;
     [Test]
     procedure DovrebbeEvocareFinoAEsaurireIlMana;
     [Test]
@@ -636,19 +638,28 @@ begin
   Assert.IsFalse(FRig.Commands.Gather.Deliver(LTownHall));
 end;
 
-procedure TTestWarCommandFamilies.DovrebbeSollevareSeNonCEUnMunicipioPerConsegnare;
+procedure TTestWarCommandFamilies.DovrebbeNonDareOrdiniAChiNonHaUnMunicipioPerConsegnare;
 var
   LPeon: Integer;
+  LPeasant: Integer;
 begin
   FRig.AddBuilding(WAR_UNIT_TOWNHALL_HUMANS, 6, 6);
   LPeon := FRig.AddDude(WAR_UNIT_PEON, 20, 10);
+  LPeasant := FRig.AddDude(WAR_UNIT_PEASANT, 20, 12);
+  FRig.UnitOf(LPeon)^.ResourceKind := wrkGold;
+  FRig.UnitOf(LPeon)^.Amount := WAR_MODEL_MAX_CARRY;
   FRig.Select([LPeon]);
-  // the town hall is the one of the race of the unit: an orc worker of the humans has none (an assert of the original)
-  Assert.WillRaise(
-    procedure
-    begin
-      FRig.Commands.Gather.Deliver(0);
-    end, EWarException);
+  // the town hall is the one of the race of the unit: an orc worker of the humans has none (an assert of the original,
+  // and the button is still offered to a worker whose town hall was destroyed)
+  Assert.IsFalse(FRig.Commands.Gather.Deliver(0));
+  FRig.Tick;
+  Assert.IsFalse(FRig.Machine.Contains(LPeon, WAR_STATE_DELIVER));
+  Assert.AreEqual<Integer>(WAR_MODEL_MAX_CARRY, FRig.UnitOf(LPeon)^.Amount, 'il carico resta');
+  // the others of the selection get their order all the same
+  FRig.Select([LPeon, LPeasant]);
+  Assert.IsTrue(FRig.Commands.Gather.Deliver(0));
+  FRig.Tick;
+  Assert.IsTrue(FRig.Machine.Contains(LPeasant, WAR_STATE_FOLLOW));
 end;
 
 procedure TTestWarCommandFamilies.DovrebbeEvocareFinoAEsaurireIlMana;

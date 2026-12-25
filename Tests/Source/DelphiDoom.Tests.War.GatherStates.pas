@@ -87,6 +87,10 @@ type
     [Test]
     procedure DovrebbeAndareInattivoSeIlMunicipioNonEsiste;
     [Test]
+    procedure DovrebbeRendereVisibileChiEraNelMunicipioScomparsoConLeRegoleDelPort;
+    [Test]
+    procedure DovrebbeConservareIlDifettoDelLavoratoreNascostoSeIlMunicipioScompare;
+    [Test]
     procedure DovrebbeSeguireIlMunicipioSeELontano;
     [Test]
     procedure DovrebbeConsegnareIlCaricoUnaVoltaSola;
@@ -646,6 +650,40 @@ begin
   OrderDeliver(LWorker, 999);
   FRig.Rig.TickAll(4);
   Assert.AreEqual(WAR_STATE_IDLE, ActiveType(LWorker));
+end;
+
+procedure TTestWarGatherStates.DovrebbeRendereVisibileChiEraNelMunicipioScomparsoConLeRegoleDelPort;
+var
+  LWorker: Integer;
+  LTownHall: Integer;
+begin
+  FRig.Rig.World.Context.PortMovement := True;
+  LTownHall := FRig.AddTownHall(10, 10);
+  LWorker := FRig.Rig.AddDude(WAR_UNIT_PEASANT, 9, 10);
+  OrderDeliver(LWorker, IdOf(LTownHall));
+  FRig.Rig.TickAll(3);
+  Assert.IsFalse(FRig.Rig.Entity(LWorker)^.SpriteEnabled, 'dentro il municipio');
+  FRig.Rig.World.Entities.RemoveEntity(LTownHall);
+  FRig.Rig.RunAll(1.4);
+  Assert.AreEqual(WAR_STATE_IDLE, ActiveType(LWorker));
+  Assert.IsTrue(FRig.Rig.Entity(LWorker)^.SpriteEnabled);
+  Assert.AreEqual(PEASANT_SPRITE, FRig.Rig.Entity(LWorker)^.SpriteResource);
+end;
+
+procedure TTestWarGatherStates.DovrebbeConservareIlDifettoDelLavoratoreNascostoSeIlMunicipioScompare;
+var
+  LWorker: Integer;
+  LTownHall: Integer;
+begin
+  // without the rules of the port, as in the C: idle, and never drawn again
+  LTownHall := FRig.AddTownHall(10, 10);
+  LWorker := FRig.Rig.AddDude(WAR_UNIT_PEASANT, 9, 10);
+  OrderDeliver(LWorker, IdOf(LTownHall));
+  FRig.Rig.TickAll(3);
+  FRig.Rig.World.Entities.RemoveEntity(LTownHall);
+  FRig.Rig.RunAll(1.4);
+  Assert.AreEqual(WAR_STATE_IDLE, ActiveType(LWorker));
+  Assert.IsFalse(FRig.Rig.Entity(LWorker)^.SpriteEnabled);
 end;
 
 procedure TTestWarGatherStates.DovrebbeSeguireIlMunicipioSeELontano;

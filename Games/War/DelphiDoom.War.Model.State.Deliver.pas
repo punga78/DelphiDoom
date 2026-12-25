@@ -68,6 +68,12 @@ begin
   // if the town hall doesn't exists (or other units attacking it), go idle
   if LTownHall = 0 then
   begin
+    // the C leaves a worker that was inside never drawn again; with the rules of the port it comes out (issue #253)
+    if AState^.InsideBuilding and LContext.PortMovement then
+    begin
+      TWarUnitSprites.Remove(LEntity);
+      TWarUnitSprites.AddDefault(LEntity);
+    end;
     TWarGatherStateFactory.ReplaceWithIdle(AMachine, ASlot);
     Exit;
   end;
