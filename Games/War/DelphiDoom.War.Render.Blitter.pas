@@ -257,7 +257,7 @@ var
   LGreen: Integer;
   LBlue: Integer;
   LPacked: Boolean;
-  LFlipped: Boolean;
+  LSummed: Boolean;
 begin
   if (ABlit.Source.X < 0) or (ABlit.Source.Y < 0) or (ABlit.Source.X + ABlit.Source.Width > ASource.Width) or
     (ABlit.Source.Y + ABlit.Source.Height > ASource.Height) or
@@ -278,16 +278,18 @@ begin
   LDestHeight := Trunc(ABlit.Destination.Height);
   if (LDestWidth <= 0) or (LDestHeight <= 0) or (LSourceWidth <= 0) or (LSourceHeight <= 0) then
     Exit;
-  // without a color or alpha mod SDL picks a blitter by the shape of the copy: a plain 1:1 copy uses the packed blit, a
-  // flipped one (a scaled picture is made first and then copied 1:1) the one with one division of the sum, a scaled one
-  // the generic blit that modulates and divides every product
+  // without a color or alpha mod SDL picks a blitter by the shape of the copy: a 1:1 copy (cut or not) uses the packed
+  // blit; a flipped one and a scaled one cut by the canvas (a scaled picture is made first and then copied) the one with
+  // one division of the sum (issue #253: the scaled and cut copy was packed, one off in a channel with a partial alpha);
+  // a scaled one all inside the canvas the generic blit that modulates and divides every product
   LPacked := False;
-  LFlipped := False;
+  LSummed := False;
   if (ABlit.Color.A = 255) and (ABlit.Color.R = 255) and (ABlit.Color.G = 255) and (ABlit.Color.B = 255) then
   begin
-    LFlipped := ABlit.FlipHorizontal or ABlit.FlipVertical;
-    LPacked := (not LFlipped) and (((LSourceWidth = LDestWidth) and (LSourceHeight = LDestHeight)) or (LDestX < 0) or
-      (LDestY < 0) or (LDestX + LDestWidth > FWidth) or (LDestY + LDestHeight > FHeight));
+    LSummed := ABlit.FlipHorizontal or ABlit.FlipVertical or (((LSourceWidth <> LDestWidth) or
+      (LSourceHeight <> LDestHeight)) and ((LDestX < 0) or (LDestY < 0) or (LDestX + LDestWidth > FWidth) or
+      (LDestY + LDestHeight > FHeight)));
+    LPacked := (not LSummed) and (LSourceWidth = LDestWidth) and (LSourceHeight = LDestHeight);
   end;
   // the common case: a 1:1 copy that is all inside the canvas goes pixel by pixel on pointers (the same packed blit)
   if LPacked and (LSourceWidth = LDestWidth) and (LSourceHeight = LDestHeight) and (LDestX >= 0) and (LDestY >= 0) and
@@ -324,7 +326,7 @@ begin
           ASource.Pixels[LSource + 2], ASource.Pixels[LSource + 3]);
         Continue;
       end;
-      if LFlipped then
+      if LSummed then
       begin
         BlendSum((LY * FWidth + LX) * WAR_PIXEL_SIZE, ASource.Pixels[LSource], ASource.Pixels[LSource + 1],
           ASource.Pixels[LSource + 2], ASource.Pixels[LSource + 3]);

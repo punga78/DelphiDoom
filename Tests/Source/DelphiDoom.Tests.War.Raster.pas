@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.War.Raster;
 
+{$I DelphiDoom.Tests.inc}
+
 interface
 
 uses
@@ -34,7 +36,11 @@ type
     [TearDown]
     procedure TearDown;
     [Test]
-    procedure DovrebbeDareGliStessiPixelDellaSDLVeraSuIScenariDelGoldenSenzaAlfaParziali;
+    procedure DovrebbeDareGliStessiPixelDellaSDLVeraSuIScenariDelGolden;
+    [Test]
+    procedure DovrebbeFondereConUnaDivisioneDellaSommaUnaCopiaScalataERitagliata;
+    [Test]
+    procedure DovrebbeFondereACanaliImpacchettatiUnaCopiaUnoAUnoRitagliata;
     [Test]
     procedure DovrebbeCopiareUnTexelOpacoNellaPosizioneCortataAIntero;
     [Test]
@@ -121,7 +127,7 @@ begin
   Result.Color.A := AAlpha;
 end;
 
-procedure TTestWarRaster.DovrebbeDareGliStessiPixelDellaSDLVeraSuIScenariDelGoldenSenzaAlfaParziali;
+procedure TTestWarRaster.DovrebbeDareGliStessiPixelDellaSDLVeraSuIScenariDelGolden;
 var
   LGolden: TStringList;
   LScenario: TRasterScenario;
@@ -170,6 +176,41 @@ begin
     LScenario.Free;
     LGolden.Free;
   end;
+end;
+
+procedure TTestWarRaster.DovrebbeFondereConUnaDivisioneDellaSommaUnaCopiaScalataERitagliata;
+var
+  LBackground: TWarRgba;
+begin
+  // the pixel of the scenario 44 of mode 1 of sdl_raster_ref.c: a texel (18, 108, 138) with alpha 248 enlarged and cut by
+  // the top of the canvas, on (11, 12, 234). SDL gives (138 * 248 + 234 * 7) div 255 = 140; the packed blit would give
+  // 234 + ((138 - 234) * 248) shr 8 = 141
+  LBackground.R := 11;
+  LBackground.G := 12;
+  LBackground.B := 234;
+  LBackground.A := 255;
+  FCanvas.Clear(LBackground);
+  FImage := Opaque(1, 1, 18, 108, 138, 248);
+  FCanvas.Draw(FImage, Blit(0, -1, 2, 3, 1, 1, 255));
+  Assert.AreEqual<Integer>(17, Pixel(0, 0, 0));
+  Assert.AreEqual<Integer>(105, Pixel(0, 0, 1));
+  Assert.AreEqual<Integer>(140, Pixel(0, 0, 2));
+  Assert.AreEqual<Integer>(140, Pixel(1, 1, 2));
+end;
+
+procedure TTestWarRaster.DovrebbeFondereACanaliImpacchettatiUnaCopiaUnoAUnoRitagliata;
+var
+  LBackground: TWarRgba;
+begin
+  // the same texel copied 1:1 and cut by the top of the canvas keeps the packed blit of SDL (BlitRGBtoRGBPixelAlpha)
+  LBackground.R := 11;
+  LBackground.G := 12;
+  LBackground.B := 234;
+  LBackground.A := 255;
+  FCanvas.Clear(LBackground);
+  FImage := Opaque(1, 2, 18, 108, 138, 248);
+  FCanvas.Draw(FImage, Blit(0, -1, 1, 2, 1, 2, 255));
+  Assert.AreEqual<Integer>(141, Pixel(0, 0, 2));
 end;
 
 procedure TTestWarRaster.DovrebbeCopiareUnTexelOpacoNellaPosizioneCortataAIntero;

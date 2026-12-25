@@ -12,7 +12,8 @@ $ErrorActionPreference = 'Stop'
 $exe = Join-Path $Out 'sdl_raster_ref.exe'
 $golden = Join-Path (Split-Path (Split-Path (Split-Path $PSScriptRoot))) 'Tests\Data\War\raster.golden.txt'
 $lines = New-Object System.Collections.Generic.List[string]
-foreach ($case in @(@(0, 400), @(2, 200), @(28, 200), @(46, 200))) {
+# i modi 1 e 17 hanno alfa parziali nelle texture (issue #253: la copia scalata e ritagliata fonde con una divisione della somma)
+foreach ($case in @(@(0, 400), @(2, 200), @(28, 200), @(46, 200), @(1, 500), @(17, 200))) {
   $lines.Add("M $($case[0]) $($case[1])")
   foreach ($l in (& $exe $case[1] $case[0])) { $lines.Add($l) }
 }
