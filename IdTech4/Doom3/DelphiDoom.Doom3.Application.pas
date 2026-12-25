@@ -557,29 +557,35 @@ begin
     Exit;
   LStats := AEngine.Game.Presenter.Stats;
   // the guis of the entities, drawn on the gui surfaces of the eight views (the last lines of the summary): the guis
-  // the game has, with what the scripts wrote into them (TD3EngineSteps gives them with the presenter)
-  if not ((AEngine.Game.Game.EntityGuis as TObject) is TD3HudGuis) then
-    Exit;
-  LGuis := TD3GuiSystem.Create(TD3HudGuis(AEngine.Game.Game.EntityGuis as TObject));
+  // the game has, with what the scripts wrote into them; without them (TD3EngineSteps always gives them) no gui line
+  LGuis := nil;
+  LGuiLine := '';
+  if (AEngine.Game.Game.EntityGuis as TObject) is TD3HudGuis then
+    LGuis := TD3GuiSystem.Create(TD3HudGuis(AEngine.Game.Game.EntityGuis as TObject));
   try
-    LGuis.LoadGame(AEngine.Game.Game);
+    if Assigned(LGuis) then
+      LGuis.LoadGame(AEngine.Game.Game);
     LSummary := TD3RenderSummary.Create(AEngine.Game.Game, AEngine.Game.Presenter, AEngine.Game.RenderMaterials);
     try
-      LSummary.OnScene := procedure(const AView: TD3RenderView; const AScene: TD3SceneResult)
-        begin
-          LGuis.DrawScene(AView, AScene);
-        end;
+      if Assigned(LGuis) then
+        LSummary.OnScene := procedure(const AView: TD3RenderView; const AScene: TD3SceneResult)
+          begin
+            LGuis.DrawScene(AView, AScene);
+          end;
       LResult := LSummary.Run;
     finally
       LSummary.Free;
     end;
-    LDrawn := LGuis.Stats;
-    LGuiLine := Format(SSummaryRenderGuiDrawing, [LGuis.GuiCount, LGuis.UniqueGuiCount, LGuis.Keys,
-      LGuis.EntityCount, LGuis.Failed, LGuis.Materials.Count, LDrawn.Surfaces, LDrawn.Drawn,
-      LDrawn.WithoutGui, LDrawn.WithoutTextureCoordinates, LDrawn.Decals, LGuis.Quads, LDrawn.EmittedSurfaces,
-      LDrawn.EmittedVerts,
-      LDrawn.EmittedIndexes, LGuis.Log.WarningCount, LGuis.Log.Warnings.Count]);
-    LGuiWarnings := LGuis.Log.Warnings.ToStringArray;
+    if Assigned(LGuis) then
+    begin
+      LDrawn := LGuis.Stats;
+      LGuiLine := Format(SSummaryRenderGuiDrawing, [LGuis.GuiCount, LGuis.UniqueGuiCount, LGuis.Keys,
+        LGuis.EntityCount, LGuis.Failed, LGuis.Materials.Count, LDrawn.Surfaces, LDrawn.Drawn,
+        LDrawn.WithoutGui, LDrawn.WithoutTextureCoordinates, LDrawn.Decals, LGuis.Quads, LDrawn.EmittedSurfaces,
+        LDrawn.EmittedVerts,
+        LDrawn.EmittedIndexes, LGuis.Log.WarningCount, LGuis.Log.Warnings.Count]);
+      LGuiWarnings := LGuis.Log.Warnings.ToStringArray;
+    end;
   finally
     LGuis.Free;
   end;
@@ -608,7 +614,8 @@ begin
   if Assigned(AEngine.Game.FxRenderStats) then
     Print(Format(SSummaryRenderEffects, [AEngine.Game.FxRenderStats.GetAdded, AEngine.Game.FxRenderStats.GetUpdated,
       AEngine.Game.FxRenderStats.GetFreed, AEngine.Game.FxRenderStats.GetMissing]));
-  Print(LGuiLine);
+  if LGuiLine <> '' then
+    Print(LGuiLine);
   for LWarning in LGuiWarnings do
     Print(Format(SGuiWarning, [LWarning]));
   if Assigned(AEngine.Game.ProjectileStats) then

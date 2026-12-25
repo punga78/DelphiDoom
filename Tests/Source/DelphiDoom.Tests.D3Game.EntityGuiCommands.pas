@@ -59,7 +59,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Entity;
+  System.SysUtils, System.Classes, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Entity;
 
 const
   SMapName = 'guicommands';
