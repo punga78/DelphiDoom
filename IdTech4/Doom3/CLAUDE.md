@@ -124,7 +124,9 @@ la causa era in `Framework\Formati\Wad` (vedi il suo `CLAUDE.md`). Quello che re
 
 ## Cosa non c'e' e cosa con i dati veri probabilmente non va
 
-- Con i dati veri provati solo `-headless` su `game/mars_city1` e il caricamento di `-viewmap` senza finestra. Le
+- Con i dati veri provati solo `-headless` su `game/mars_city1`, su `game/mc_underground` (caricata o raggiunta con
+  `target_endlevel`, salvataggio e caricamento dal 2026-12-25: `IdTech4\D3Game\CLAUDE.md`, sezione "mc_underground") e
+  il caricamento di `-viewmap` senza finestra. Le
   dichiarazioni `scriptEvent` di tutti gli eventi del gioco sono nel registro (`TD3EventCatalog`,
   `TD3SysWorldEvents`). Le classi non portate danno un avviso e l'entita' non nasce. Controllato sul sorgente e **non** un
   problema: `_tracemodel` deve essere dichiarato in un `.mtr` anche nel C++ (errore fatale), ogni altro materiale non
