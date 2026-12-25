@@ -29,7 +29,7 @@ uses
   System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3,
   DelphiDoom.MathCore.Float.Rotation, DelphiDoom.Collision.Types, DelphiDoom.D3Game.Physics.Intf,
   DelphiDoom.D3Game.Physics.Impact.Intf, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Entity,
-  DelphiDoom.D3Game.Push.Intf, DelphiDoom.D3Game.SaveGame.Intf;
+  DelphiDoom.D3Game.Push.Intf, DelphiDoom.D3Game.SaveGame.Intf, DelphiDoom.Geometry.Bounds;
 
 type
   /// <summary>
@@ -233,6 +233,17 @@ type
     procedure RemoveContactEntity(const AEntity: TObject);
     /// <summary>The number of contacts of the last evaluation</summary>
     function GetNumContacts: Integer;
+    /// <summary>
+    ///   idPhysics_Base::HasGroundContacts: a contact of the last evaluation points against the gravity. Not the
+    ///   interface <c>ID3GroundContacts</c>: the callers that ask it of any physics would change for every moveable
+    /// </summary>
+    function HasGroundContacts: Boolean;
+    /// <summary>idPhysics_Base::GetGravity</summary>
+    function GetGravity: TIdVec3;
+    /// <summary>idPhysics_Base::GetGravityNormal</summary>
+    function GetGravityNormal: TIdVec3;
+    /// <summary>idPhysics_RigidBody::GetBounds: the bounds of the clip model in its own space (zero without)</summary>
+    function GetBounds: TGeoBounds;
     { ID3PushBody }
     /// <summary>idPhysics_Base::IsGroundEntity: a contact with the entity whose normal points against the gravity</summary>
     function IsGroundEntity(const AEntityNum: Integer): Boolean;
@@ -281,7 +292,7 @@ implementation
 
 uses
   System.SysUtils, DelphiDoom.IdLib.Math.Math, DelphiDoom.MathCore.Float.Conversions, DelphiDoom.Geometry.Vec3,
-  DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.Winding, DelphiDoom.Geometry.TraceModel.Mass, DelphiDoom.D3Game.Types,
+  DelphiDoom.Geometry.Winding, DelphiDoom.Geometry.TraceModel.Mass, DelphiDoom.D3Game.Types,
   DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.PushClip;
 
 const
@@ -1328,6 +1339,34 @@ begin
       (TD3ClipConvert.ToId(LContact.Normal) * -FGravityNormal > 0.0) then
       Exit(True);
   Result := False;
+end;
+
+function TD3PhysicsRigidBody.HasGroundContacts: Boolean;
+var
+  LContact: TContactInfo;
+begin
+  for LContact in FContacts do
+    if TD3ClipConvert.ToId(LContact.Normal) * -FGravityNormal > 0.0 then
+      Exit(True);
+  Result := False;
+end;
+
+function TD3PhysicsRigidBody.GetGravity: TIdVec3;
+begin
+  Result := FGravity;
+end;
+
+function TD3PhysicsRigidBody.GetGravityNormal: TIdVec3;
+begin
+  Result := FGravityNormal;
+end;
+
+function TD3PhysicsRigidBody.GetBounds: TGeoBounds;
+begin
+  if Assigned(FClipModel) then
+    Result := FClipModel.Bounds
+  else
+    Result.Zero;
 end;
 
 function TD3PhysicsRigidBody.IsGroundEntity(const AEntityNum: Integer): Boolean;

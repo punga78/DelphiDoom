@@ -91,6 +91,8 @@ uses
   DelphiDoom.Tests.D3Game.PlayerHudParity in 'Source\DelphiDoom.Tests.D3Game.PlayerHudParity.pas',
   DelphiDoom.Tests.D3Game.PlayerWeapons in 'Source\DelphiDoom.Tests.D3Game.PlayerWeapons.pas',
   DelphiDoom.Tests.D3Game.PlayerPowerUps in 'Source\DelphiDoom.Tests.D3Game.PlayerPowerUps.pas',
+  DelphiDoom.D3Game.EntityGuiSet in '..\IdTech4\D3Game\DelphiDoom.D3Game.EntityGuiSet.pas',
+  DelphiDoom.Tests.D3Game.EntityGuiSet in 'Source\DelphiDoom.Tests.D3Game.EntityGuiSet.pas',
   DelphiDoom.Tests.D3Game.FakeWeaponScripts in 'Source\DelphiDoom.Tests.D3Game.FakeWeaponScripts.pas',
   DelphiDoom.Tests.D3Game.WeaponScript in 'Source\DelphiDoom.Tests.D3Game.WeaponScript.pas',
   DelphiDoom.Tests.D3Game.FakeLevelScripts in 'Source\DelphiDoom.Tests.D3Game.FakeLevelScripts.pas',

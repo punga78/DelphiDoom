@@ -40,7 +40,8 @@ uses
   DelphiDoom.D3Game.PersistentPlayerInfo.Intf,
   DelphiDoom.D3Game.PlayerDamageCVars.Intf, DelphiDoom.D3Game.AIAlert.Intf, DelphiDoom.D3Game.AIAlert,
   DelphiDoom.D3Game.EnemyList.Intf, DelphiDoom.D3Game.GamePush.Intf, DelphiDoom.D3Game.HudGuis.Intf,
-  DelphiDoom.D3Game.HudCVars.Intf, DelphiDoom.D3Game.SaveGame.Types, DelphiDoom.D3Game.GibTime.Intf;
+  DelphiDoom.D3Game.HudCVars.Intf, DelphiDoom.D3Game.SaveGame.Types, DelphiDoom.D3Game.GibTime.Intf,
+  DelphiDoom.D3Game.EntityGuis.Intf;
 
 type
   /// <summary>The services a game needs (every one is an interface; none is owned by the game)</summary>
@@ -122,7 +123,7 @@ type
   TD3GameLocal = class(TObject, ID3EntityWorld, ID3EventCanceller, ID3EntityGame, ID3ClipEntities, // stile-ok: S05 record dei parametri
     ID3GamePortals, ID3GameDormancy, ID3DamageEffectGame, ID3PlayerGame, ID3PlayerAnimationSource,
     ID3PersistentPlayerInfo, ID3PlayerDamageSource, ID3AIAlerts, ID3EnemyLists, ID3GamePush, ID3PlayerHudSource,
-    ID3GibTime)
+    ID3GibTime, ID3EntityGuiSource)
   strict private
     // idGameLocal::nextGibTime
     FNextGibTime: Integer;
@@ -178,6 +179,7 @@ type
     FPlayerAnimations: ID3PlayerAnimations;
     FPlayerDamageCVars: ID3PlayerDamageCVars;
     FHudGuis: ID3HudGuis;
+    FEntityGuis: ID3HudGuis;
     FHudCVars: ID3HudCVars;
     FAIAlert: TD3AIAlert;
     FEnemyLists: ID3EnemyLists;
@@ -373,6 +375,8 @@ type
     function GetHudGuis: ID3HudGuis;
     /// <inheritdoc/>
     function GetHudCVars: ID3HudCVars;
+    /// <inheritdoc/>
+    function GetEntityGuis: ID3HudGuis;
     /// <summary>idGameLocal::AlertAI (ID3AIAlerts)</summary>
     procedure AlertAI(const AEntity: TD3Entity);
     /// <summary>idGameLocal::GetAlertEntity (ID3AIAlerts)</summary>
@@ -620,6 +624,11 @@ type
     property HudGuis: ID3HudGuis read FHudGuis write FHudGuis;
     /// <summary>The cvars of the hud; nil (the default): g_showHud on, the other ones 0</summary>
     property HudCVars: ID3HudCVars read FHudCVars write FHudCVars;
+    /// <summary>
+    ///   The uiManager of the guis of the entities (renderEntity.gui); nil (the default): no entity has a gui and
+    ///   setGuiParm does nothing. Set before the map spawns; the engine owns it and it must outlive the game
+    /// </summary>
+    property EntityGuis: ID3HudGuis read FEntityGuis write FEntityGuis;
   end;
 
 implementation
@@ -704,6 +713,7 @@ begin
   FPlayerAnimations := nil;
   FPlayerDamageCVars := nil;
   FHudGuis := nil;
+  FEntityGuis := nil;
   FHudCVars := nil;
   FDamageStats := nil;
   // the clip (not owned: it may outlive the game) must not keep an interface to a game that is gone
@@ -913,6 +923,11 @@ end;
 function TD3GameLocal.GetHudGuis: ID3HudGuis;
 begin
   Result := FHudGuis;
+end;
+
+function TD3GameLocal.GetEntityGuis: ID3HudGuis;
+begin
+  Result := FEntityGuis;
 end;
 
 function TD3GameLocal.GetHudCVars: ID3HudCVars;

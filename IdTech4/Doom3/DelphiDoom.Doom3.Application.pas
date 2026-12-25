@@ -1,4 +1,4 @@
-{******************************************************************************}
+﻿{******************************************************************************}
 {                                                                              }
 {  DelphiDoom: Doom 3 headless program - options, frames and summary           }
 {                                                                              }
@@ -399,7 +399,10 @@ begin
   PrintSummary(AEngine);
   PrintInput(AEngine);
   if FGameDigest then
+  begin
     Print(TD3GameDigest.Line(AEngine.Game.Game));
+    Print(TD3GameDigest.GuiLine(AEngine.Game.Game));
+  end;
   if FSaveFailed then
     Exit(D3_EXIT_FAILURE);
   Result := D3_EXIT_OK;

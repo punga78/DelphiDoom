@@ -1,4 +1,4 @@
-{******************************************************************************}
+﻿{******************************************************************************}
 {                                                                              }
 {  DelphiDoom: Doom 3 headless program - the steps of idCommon::Init           }
 {                                                                              }
@@ -60,6 +60,9 @@ type
     // the class reference is for the summary, the interface keeps the object alive (the game holds it too)
     FHudGuis: TD3HudGuis;
     FHudGuisRef: ID3HudGuis;
+    // uiManager of the guis of the entities: a manager of its own, so that the counts of the hud do not change
+    FEntityGuis: TD3HudGuis;
+    FEntityGuisRef: ID3HudGuis;
     procedure MapCommand(const AArgs: TIdCmdArgs);
     procedure DisconnectCommand(const AArgs: TIdCmdArgs);
     procedure DamageCommand(const AArgs: TIdCmdArgs);
@@ -89,6 +92,8 @@ type
     property Game: TD3GameComposition read FGame;
     /// <summary>The guis of the hud (nil before <c>LoadGameDLL</c> and after <c>UnloadGameDLL</c>)</summary>
     property HudGuis: TD3HudGuis read FHudGuis;
+    /// <summary>The guis of the entities (nil before <c>LoadGameDLL</c> and after <c>UnloadGameDLL</c>)</summary>
+    property EntityGuis: TD3HudGuis read FEntityGuis;
     { ID3StartupSteps }
     /// <summary>Nothing: the code is Pascal only</summary>
     procedure InitSIMD;
@@ -310,6 +315,9 @@ begin
   FHudGuis := TD3HudGuis.Create(FFiles, FDeclarations.Manager);
   FHudGuisRef := FHudGuis;
   FGame.Game.HudGuis := FHudGuisRef;
+  FEntityGuis := TD3HudGuis.Create(FFiles, FDeclarations.Manager);
+  FEntityGuisRef := FEntityGuis;
+  FGame.Game.EntityGuis := FEntityGuisRef;
   FLinks.SetGame(FGame);
 end;
 
@@ -320,6 +328,8 @@ begin
   FreeAndNil(FGame);
   FHudGuis := nil;
   FHudGuisRef := nil;
+  FEntityGuis := nil;
+  FEntityGuisRef := nil;
 end;
 
 procedure TD3EngineSteps.SetMachineSpec;

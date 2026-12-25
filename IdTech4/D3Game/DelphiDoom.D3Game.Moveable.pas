@@ -7,8 +7,8 @@
 {  the events). The collision model is read from a .cm file (the render        }
 {  models .lwo and .ase are not converted), so a model with no .cm leaves the  }
 {  entity with the static physics and a warning. The initial spline, the fx,  }
-{  the volume of the bounce sound, the broken model, idBarrel,                 }
-{  idExplodingBarrel and the snapshots are not ported (Save, Restore: T33).   }
+{  the volume of the bounce sound, the broken model and the snapshots are not  }
+{  ported (Save, Restore: T33; idBarrel and idExplodingBarrel: own units).     }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }

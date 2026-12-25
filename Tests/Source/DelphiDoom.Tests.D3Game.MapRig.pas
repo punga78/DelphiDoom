@@ -108,7 +108,8 @@ uses
   DelphiDoom.Tests.D3Game.FakeScriptClock, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Entity,
   DelphiDoom.D3Render.Factory, DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.Target.SetInfluence,
   DelphiDoom.D3Game.FuncRadioChatter, DelphiDoom.D3Game.Player.TeleportEvents, DelphiDoom.D3Game.PlayerStart,
-  DelphiDoom.D3Game.Misc.Classes, DelphiDoom.D3Game.ForceField;
+  DelphiDoom.D3Game.Misc.Classes, DelphiDoom.D3Game.ForceField, DelphiDoom.D3Game.Debris, DelphiDoom.D3Game.Barrel,
+  DelphiDoom.D3Game.ExplodingBarrel, DelphiDoom.D3Game.Entity.GuiEvents;
 
 const
   SDefaultScriptName = 'script/doom_main.script';
@@ -182,6 +183,13 @@ const
     'entityDef ai_lostcombat { "spawnclass" "idSpawnableEntity" }'#10 +
     'entityDef powerup_adrenaline { "spawnclass" "idItemPowerup" "type" "3" "time" "8" }'#10 +
     'entityDef func_forcefield { "spawnclass" "idForceField" }'#10 +
+    'entityDef moveable_barrel { "spawnclass" "idBarrel" }'#10 +
+    'entityDef moveable_explodingbarrel { "spawnclass" "idExplodingBarrel" }'#10 +
+    'entityDef debris_test { "spawnclass" "idDebris" "mins" "-3 -3 -3" "maxs" "3 3 3" "mass" "40" ' +
+    '"velocity" "0 0 300" "fuse" "1" "detonate_on_fuse" "1" "contact_friction" "0.9" "bounce" "0.1" ' +
+    '"gravity" "1066" "linear_friction" "0.8" "angular_friction" "1.1" "smoke_fly" "trail.prt" }'#10 +
+    'entityDef debris_wrong { "spawnclass" "idStaticEntity" }'#10 +
+    'entityDef damage_barrel_splash { "damage" "300" "radius" "140" "push" "0" }'#10 +
     'entityDef ammo_types { "ammo_bullets" "1" }'#10;
   SPlayerStart = '// entity 2'#10 +
     '{'#10 +
@@ -333,6 +341,12 @@ begin
   // the classes that warned on mc_underground (#255), last; no smoke of the game in the rig
   TD3MiscClasses.Declare(FClasses, FEvents, FScripts.Machine.Events, FGame, nil);
   TD3ForceField.Declare(FClasses, FEvents, FScripts.Machine.Events, FGame);
+  // the barrels and their debris (#255), last; the collision models of the clip
+  TD3Debris.Declare(FClasses, FScripts.Machine.Events, FGame, nil, FClip.CollisionModels, nil);
+  TD3Barrel.Declare(FClasses, FScripts.Machine.Events, FGame, nil, FClip.CollisionModels);
+  TD3ExplodingBarrel.Declare(FClasses, FEvents, FScripts.Machine.Events, FGame, nil, FClip.CollisionModels,
+    FRenderWorld);
+  TD3EntityGuiEvents.Declare(FClasses.GetClass('idEntity'), FScripts.Machine.Events, FGame);
   FClasses.Init;
   FBridge.BindClasses(FClasses);
   FScripts.Files.SetFile(SDefaultScriptName, SDefaultScript);
