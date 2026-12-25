@@ -81,7 +81,11 @@ di Lothar e' `TWarRescue` (vittoria e sconfitta), e `Warcraft32 -data bin\War -h
   (182..188), nessun edificio e nessuna miniera; (4) giocate 20 s con le regole del port (161..167): nessun edificio, strada, muro
   o rovina; il copione del computer chiede un municipio, ma `wu_getProducerUnitOfType` da' -1 per ogni edificio, quindi il suo
   lavoratore non costruisce mai. Le si vedono solo con i trucchi (`Edit roads|walls|ruins`, "Add unit" e l'oro): tegole della
-  palude, nessun oracolo. **Resta aperto** per l'originale: cosa avrebbe il giocatore nelle mappe personalizzate senza il difetto
+  palude, nessun oracolo. **Attenzione**: il punto (3) e' un fatto del port, non del dungeon: il difetto (1) del lettore colpisce
+  tutte le mappe personalizzate (anche la 168, foresta, da' al giocatore due unita' nulle) e conserva il conteggio, quindi in
+  ogni posizione dei dungeon personalizzati il giocatore aveva **una** unita', quasi certamente il lavoratore speculare a quello
+  del computer; nelle 162..167 con 1000 oro, 400 legna e la maschera tutta a 1 potrebbe costruire municipio, strade e muri. Chi
+  corregge il difetto (1), anche come regola del port, rende subito visibili le tegole della palude nei dungeon. **Resta aperto** per l'originale: cosa avrebbe il giocatore nelle mappe personalizzate senza il difetto
   del lettore (forse un lavoratore, come il computer) e se nel DOS si costruisce in un dungeon (§8.10).
 - **Altri valori della mappa dei passaggi** (istogramma di tutti i livelli): foresta e palude hanno 0, 0x10, 0x40, 0x80; il
   dungeon ha 0, **0x0C** (226 caselle) e **0x20** (584), che War1gus chiama "porta (solo dungeon)" e "ingresso del dungeon?"
@@ -224,7 +228,9 @@ Nessuna di queste voci e' stata cambiata nel gioco: la risposta di DOSBox decide
    usa base meno armatura piu' perforante, poi una frazione casuale).
 10. **Strade, muri e rovine nel dungeon** (§2): nessun livello li ha e nel port non si possono creare senza trucchi (§2.1,
     censimento della #289); se l'originale non permette di costruirli nel dungeon non serve altro. Se li permette (una partita
-    a piu' giocatori su una mappa dungeon), uno screenshot di un muro, di una strada e di una rovina decide le tegole.
+    a piu' giocatori su una mappa dungeon), uno screenshot di un muro, di una strada e di una rovina decide le tegole. La prova
+    utile e' una **partita personalizzata su un dungeon** (municipio, strada, muro), non la campagna (la maschera dei quattro
+    dungeon della campagna non permette nulla).
 11. **Roccia del dungeon**: un contadino (orchi 8: i peoni liberati) mandato a raccogliere legna contro la parete della grotta
     la taglia? (nel port non piu': §2.1; War1gus nemmeno).
 12. **Forzieri del dungeon**: un contadino puo' prendere oro da un forziere (War1gus si), o sono solo decorazione (remake e
