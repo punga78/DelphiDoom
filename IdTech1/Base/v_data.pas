@@ -131,15 +131,14 @@ type
       pg_ENDPIC: string = 'ENDPIC';
       pg_TITLE: string = 'TITLEPIC';
 {$ENDIF}
-{$IFDEF OPENGL}
 {$IFNDEF STRIFE}
-    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables. The size of the
+    // OpenGL surface, declared in the two programs (issue #252): only the OpenGL renderer writes and reads them
     const
       GLDRAWWIDTH: integer = 1024;
       GLDRAWHEIGHT: integer = 768;
       GLDRAWTEXWIDTH: integer = 1024;
       GLDRAWTEXHEIGHT: integer = 1024;
-{$ENDIF}
 {$ENDIF}
     class var
       // issue #277: the former unit variable first (same address)
@@ -152,14 +151,6 @@ type
 {$ELSE}
       screens: array[SCN_FG..SCN_ST] of PByteArray;
 {$ENDIF}
-{$IFDEF OPENGL}
-{$IFDEF STRIFE}
-      GLDRAWWIDTH: integer;
-      GLDRAWHEIGHT: integer;
-      GLDRAWTEXWIDTH: integer;
-      GLDRAWTEXHEIGHT: integer;
-{$ENDIF}
-{$ENDIF}
       screen32: PLongWordArray;
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
       screendimentions: array[SCN_FG..SCN_TMP] of screendimention_t;
@@ -167,6 +158,14 @@ type
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
 {$ELSE}
       screendimentions: array[SCN_FG..SCN_ST] of screendimention_t;
+{$ENDIF}
+{$IFDEF STRIFE}
+      // The size of the OpenGL surface, declared in the two programs (issue #252) after the variables of the
+      // software renderer, so that their addresses do not change: only the OpenGL renderer writes and reads them
+      GLDRAWWIDTH: integer;
+      GLDRAWHEIGHT: integer;
+      GLDRAWTEXWIDTH: integer;
+      GLDRAWTEXHEIGHT: integer;
 {$ENDIF}
   public
     /// <summary>Returns the PLAYPAL lump, cached with the given zone tag</summary>

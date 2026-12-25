@@ -49,13 +49,8 @@ uses
   DelphiDoom.Palette.Intf,
   DelphiDoom.Engine.Texture.Intf,
   DelphiDoom.Engine.Renderer.Palette.Intf,
+  DelphiDoom.Engine.Renderer.Surface.Intf,
   DelphiDoom.Video.PageDrawer.Intf;
-
-{$IFDEF OPENGL}
-
-{$ELSE}
-
-{$ENDIF}
 
 //==============================================================================
 // V_DrawBlock
@@ -363,11 +358,10 @@ type
     class procedure V_CopyScreenTransparent(
       ASrcscrn: integer;
       ADestscrn: integer; ASrcoffs: integer = 0; ADestoffs: integer = 0; ASize: integer = -1); static;
-{$IFDEF OPENGL}
-    /// <summary>Darkens the background</summary>
+    /// <summary>Darkens the background (the 32 bit screen of OpenGL, issue #252: declared in the two programs)</summary>
     class procedure V_ShadeBackground(const AOfs: integer = 0;
       const ACount: integer = -1); static;
-{$ELSE}
+{$IFNDEF OPENGL}
     /// <summary>Darkens a screen</summary>
     class procedure V_ShadeScreen(const AScn: integer; const AOfs: integer = 0;
       const ACount: integer = -1); static;
@@ -419,12 +413,10 @@ type
     class function V_PreserveX(const ASCN: integer; const AX: integer): integer; overload; static;
     /// <summary>Maps a 320x200 y coordinate to the screen</summary>
     class function V_PreserveY(const AY: integer): integer; static;
-{$IFDEF OPENGL}
-    /// <summary>Maps a screen x coordinate to the OpenGL surface</summary>
+    /// <summary>Maps a screen x coordinate to the OpenGL surface (issue #252: declared in the two programs)</summary>
     class function V_PreserveGLX(const AX: integer): integer; static;
-    /// <summary>Maps a screen y coordinate to the OpenGL surface</summary>
+    /// <summary>Maps a screen y coordinate to the OpenGL surface (issue #252: declared in the two programs)</summary>
     class function V_PreserveGLY(const AY: integer): integer; static;
-{$ENDIF}
     /// <summary>Maps a 320x200 width to the screen</summary>
     class function V_PreserveW(const AX: integer; const AW: integer): integer; overload; static;
     /// <summary>Maps a 320x200 width to the screen</summary>
@@ -435,8 +427,8 @@ type
     class function V_NeedsPreserve(const ADestscrn, ASrcscrn: integer): boolean; overload; static;
     /// <summary>True when the two screens have different sizes</summary>
     class function V_NeedsPreserve(const ADestscrn, ASrcscrn: integer; APreserve: boolean): boolean; overload; static;
-    /// <summary>Computes the tables that map 320x200 coordinates</summary>
-    class procedure V_CalcPreserveTables; static;
+    /// <summary>Computes the tables that map 320x200 coordinates to a surface of AWidth x AHeight</summary>
+    class procedure V_CalcPreserveTables(const AWidth, AHeight: integer); static;
     /// <summary>Fills a screen with a flat or a patch</summary>
     class function V_TileScreen8(const ALumpname: string; const ADstscn: integer): boolean; static;
     /// <summary>Fills gammatable from the given tables</summary>
@@ -453,6 +445,8 @@ type
     class procedure V_SetDisplayPalette(const APalette: PByteArray); static;
     /// <summary>Selects the palette AIndex of PLAYPAL in the renderer (R_SetPalette or gld_SetPalette)</summary>
     class procedure V_SelectRendererPalette(const AIndex: Integer); static;
+    /// <summary>Receives the 2D drawing surface of the renderer (issue #252, slice 4)</summary>
+    class procedure V_ConfigureRendererSurface(const ARendererSurface: IEngineRendererSurface); static;
     /// <summary>Builds the 64x64 flat of a flat lump of any size</summary>
     class function V_ShrinkFlatTo64x64(const AFin: Pointer; const ASz: Integer; const AFout: Pointer): Boolean; static;
     /// <summary>Replaces an 8 bit buffer with a scaled copy</summary>
@@ -468,8 +462,14 @@ type
     /// <summary>As V_FindAproxColorIndex, skipping one index</summary>
     class function V_FindAproxColorIndexExcluding(const APal: PLongWordArray; const AC: Cardinal;
       const AStart: integer = 0; const AFinish: integer = 255; const AExclude: integer = -1): integer; static;
-    /// <summary>Stretches a 4:3 page over a wide screen</summary>
+    /// <summary>Stretches a 4:3 page over a wide screen, as the renderer does it (V_ConfigureRendererSurface)</summary>
     class procedure V_FullScreenStretch; static;
+    /// <summary>
+    ///   V_FullScreenStretch of the software renderer: the 8 or 32 bit screen of SCREENWIDTH x SCREENHEIGHT
+    /// </summary>
+    class procedure V_FullScreenStretchSoftware; static;
+    /// <summary>V_FullScreenStretch of the OpenGL renderer: the 32 bit surface of the foreground screen</summary>
+    class procedure V_FullScreenStretchGl; static;
 {$IFDEF DOOM}
     /// <summary>Stretches the status bar over a wide screen</summary>
     class procedure V_StatusBarStretch; static;
@@ -586,11 +586,6 @@ type
   end;
   th_copyrecttransparentex32_p = ^th_copyrecttransparentex32_t;
 
-
-{$IFDEF OPENGL}
-{$ELSE}
-{$ENDIF}
-
 //==============================================================================
 //
 // V_ConfigureGamma
@@ -622,6 +617,8 @@ type
       // given by the composition root (V_ConfigureRendererPalette)
       renderer_palette: IEngineRendererPalette = nil;
       flat_shrinker: IImagingFlatShrinker = nil;
+      // given by the composition root (V_ConfigureRendererSurface); last, so that the others keep their addresses
+      renderer_surface: IEngineRendererSurface = nil;
     class var
       preservetables: TVideoPreserveTables;
       widthintmultiplier: Integer;
@@ -684,6 +681,16 @@ begin
   if not Assigned(TVideoData.renderer_palette) then
     I_Error('V_SelectRendererPalette(): the palette of the renderer is not configured (ComposeEngine was not called)');
   TVideoData.renderer_palette.SelectPalette(AIndex);
+end;
+
+//==============================================================================
+//
+// V_ConfigureRendererSurface
+//
+//==============================================================================
+class procedure TVideoRoutines.V_ConfigureRendererSurface(const ARendererSurface: IEngineRendererSurface);
+begin
+  TVideoData.renderer_surface := ARendererSurface;
 end;
 
 //==============================================================================
@@ -802,8 +809,6 @@ begin
   result := TVideoData.preservetables.MapY(AY);
 end;
 
-{$IFDEF OPENGL}
-
 //==============================================================================
 //
 // V_PreserveGLX
@@ -823,7 +828,6 @@ class function TVideoRoutines.V_PreserveGLY(const AY: integer): integer;
 begin
   result := Round(AY * TVideoDataRoutines.GLDRAWHEIGHT / TGameDefState.SCREENHEIGHT);
 end;
-{$ENDIF}
 
 //==============================================================================
 // V_PreserveW
@@ -2128,8 +2132,6 @@ begin
   end;
 end;
 
-{$IFDEF OPENGL}
-
 //==============================================================================
 //
 // V_ShadeBackground
@@ -2148,7 +2150,8 @@ begin
   LSrc := PByte(@TVideoDataRoutines.screen32[AOfs]);
   TVideoScreenOps.ShadeOpaque32(System.PByte(LSrc), LCnt);
 end;
-{$ELSE}
+
+{$IFNDEF OPENGL}
 
 //==============================================================================
 //
@@ -2166,9 +2169,7 @@ begin
     LCnt := V_GetScreenWidth(AScn) * V_GetScreenHeight(AScn)
   else
     LCnt := ACount;
-  if
-{$IFNDEF OPENGL}(TRendererHires.videomode = vm32bit) and
-{$ENDIF} (AScn = SCN_FG) then
+  if (TRendererHires.videomode = vm32bit) and (AScn = SCN_FG) then
   begin
     LCnt := LCnt * 4;
     LSrc := PByte(@TVideoDataRoutines.screen32[0]);
@@ -2180,9 +2181,7 @@ begin
     inc(LSrc, AOfs);
   end;
 
-  if
-{$IFNDEF OPENGL}(TRendererHires.videomode = vm32bit) and
-{$ENDIF} (AScn = SCN_FG) then
+  if (TRendererHires.videomode = vm32bit) and (AScn = SCN_FG) then
   begin
     if TRendererMmx.R_BatchColorShade_AMD(LSrc, LCnt) then
       exit;
@@ -3086,18 +3085,12 @@ end;
 // V_CalcPreserveTables
 //
 //==============================================================================
-class procedure TVideoRoutines.V_CalcPreserveTables;
+class procedure TVideoRoutines.V_CalcPreserveTables(const AWidth, AHeight: integer);
 begin
   // The tables and the multipliers are TVideoPreserveTables (Framework\Sistema\Video)
   if not Assigned(TVideoData.preservetables) then
     TVideoData.preservetables := TVideoPreserveTables.Create;
-  TVideoData.preservetables.Calculate(
-{$IFDEF OPENGL}V_GetScreenWidth(SCN_FG)
-{$ELSE}TGameDefState.SCREENWIDTH
-{$ENDIF},
-{$IFDEF OPENGL}V_GetScreenHeight(SCN_FG)
-{$ELSE}TGameDefState.SCREENHEIGHT
-{$ENDIF});
+  TVideoData.preservetables.Calculate(AWidth, AHeight);
   TVideoData.widthintmultiplier := TVideoData.preservetables.WidthMultiplier;
   TVideoData.heightintmultiplier := TVideoData.preservetables.HeightMultiplier;
 end;
@@ -3194,22 +3187,19 @@ var
   LBase: PByteArray;
   LSt: integer;
   LPal: PByteArray;
-{$IFDEF OPENGL}
-  LGlsize: TVideoGlDrawSize;
-{$ENDIF}
+  LSurfaceWidth: integer;
+  LSurfaceHeight: integer;
 begin
+  if not Assigned(TVideoData.renderer_surface) then
+    I_Error('V_Init(): the surface of the renderer is not configured (ComposeEngine was not called)');
   TGameDefState.SCREENWIDTH32PITCH := TGameDefState.SCREENWIDTH * SizeOf(Cardinal);
   LPal := TVideoDataRoutines.V_ReadPalette(PU_STATIC);
   V_SetPalette(LPal);
   TZoneRoutines.Z_ChangeTag(LPal, PU_CACHE);
   TVideoRoutines.V_InitDefaultPalette;
-{$IFDEF OPENGL}
-  LGlsize := TVideoScreenLayout.GlDrawSize(TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT);
-  TVideoDataRoutines.GLDRAWWIDTH := LGlsize.Width;
-  TVideoDataRoutines.GLDRAWHEIGHT := LGlsize.Height;
-  TVideoDataRoutines.GLDRAWTEXWIDTH := LGlsize.TextureWidth;
-  TVideoDataRoutines.GLDRAWTEXHEIGHT := LGlsize.TextureHeight;
-{$ENDIF}
+  // the screen in software, the texture of the 2D drawing (GLDRAWWIDTH x GLDRAWHEIGHT) in OpenGL
+  TVideoData.renderer_surface.PrepareSurface(TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT,
+    LSurfaceWidth, LSurfaceHeight);
 {$IFDEF DOOM_OR_STRIFE}
   for LI := SCN_FG to SCN_ST do
 {$ELSE}
@@ -3217,13 +3207,9 @@ begin
 {$ENDIF}
   begin
     TVideoDataRoutines.screendimentions[LI].width := TVideoScreenLayout.Resolve(FIXED_DIMENTIONS[LI].width,
-{$IFDEF OPENGL}TVideoDataRoutines.GLDRAWWIDTH
-{$ELSE}TGameDefState.SCREENWIDTH
-{$ENDIF});
+      LSurfaceWidth);
     TVideoDataRoutines.screendimentions[LI].height := TVideoScreenLayout.Resolve(FIXED_DIMENTIONS[LI].height,
-{$IFDEF OPENGL}TVideoDataRoutines.GLDRAWHEIGHT
-{$ELSE}TGameDefState.SCREENHEIGHT
-{$ENDIF});
+      LSurfaceHeight);
   end;
   // stick these in low dos memory on PCs
   TVideoData.vsize := V_ScreensSize;
@@ -3240,7 +3226,8 @@ begin
     LSt := LSt + TVideoDataRoutines.screendimentions[LI].width * TVideoDataRoutines.screendimentions[LI].height;
   end;
 
-  V_CalcPreserveTables;
+  // OpenGL read V_GetScreenWidth(SCN_FG): the surface, as FIXED_DIMENTIONS[SCN_FG] is -1 in every game
+  V_CalcPreserveTables(LSurfaceWidth, LSurfaceHeight);
 
 end;
 
@@ -3338,14 +3325,24 @@ begin
   result := TNearestColor.Find(PCardinal(APal), AC, AStart, AFinish, AExclude);
 end;
 
-{$IFDEF OPENGL}
-
 //==============================================================================
 //
 // V_FullScreenStretch
 //
 //==============================================================================
 class procedure TVideoRoutines.V_FullScreenStretch;
+begin
+  if not Assigned(TVideoData.renderer_surface) then
+    I_Error('V_FullScreenStretch(): the surface of the renderer is not configured (ComposeEngine was not called)');
+  TVideoData.renderer_surface.StretchFullScreen;
+end;
+
+//==============================================================================
+//
+// V_FullScreenStretchGl
+//
+//==============================================================================
+class procedure TVideoRoutines.V_FullScreenStretchGl;
 var
   LX, LY: integer;
   LBufl, LPl: PLongWordArray;
@@ -3382,14 +3379,12 @@ begin
   TDelphiRoutines.memfree(pointer(LBufl), LW * SizeOf(Cardinal));
 end;
 
-{$ELSE}
-
 //==============================================================================
 //
-// V_FullScreenStretch
+// V_FullScreenStretchSoftware
 //
 //==============================================================================
-class procedure TVideoRoutines.V_FullScreenStretch;
+class procedure TVideoRoutines.V_FullScreenStretchSoftware;
 var
   LX: integer;
   LBufb, LPb: PByteArray;
@@ -3439,7 +3434,6 @@ begin
     TDelphiRoutines.memfree(pointer(LBufb), TGameDefState.SCREENWIDTH * SizeOf(byte));
   end;
 end;
-{$ENDIF}
 
 
 {$IFDEF DOOM}

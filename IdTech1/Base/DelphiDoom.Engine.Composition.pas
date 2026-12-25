@@ -238,6 +238,7 @@ uses
   DelphiDoom.Engine.GlRendererStartup,
   DelphiDoom.Engine.GlRendererMenu,
   DelphiDoom.Engine.GlRendererPalette,
+  DelphiDoom.Engine.GlRendererSurface,
   DelphiDoom.Engine.GlRendererHud,
   DelphiDoom.Engine.GlRendererRuleSteps,
 {$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
@@ -263,6 +264,7 @@ uses
   DelphiDoom.Engine.Renderer.Startup,
   DelphiDoom.Engine.Renderer.Menu,
   DelphiDoom.Engine.Renderer.Palette,
+  DelphiDoom.Engine.Renderer.Surface,
   DelphiDoom.Engine.Renderer.Hud,
   DelphiDoom.Engine.Renderer.RuleSteps,
 {$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
@@ -703,6 +705,12 @@ begin
   TVideoRoutines.V_ConfigureRendererPalette(TEngineGlRendererPalette.Create);
 {$ELSE}
   TVideoRoutines.V_ConfigureRendererPalette(TEngineRendererPalette.Create);
+{$ENDIF}
+  // the surface of the screens (V_Init) and the stretch of the pages over a wide screen
+{$IFDEF OPENGL}
+  TVideoRoutines.V_ConfigureRendererSurface(TEngineGlRendererSurface.Create);
+{$ELSE}
+  TVideoRoutines.V_ConfigureRendererSurface(TEngineRendererSurface.Create);
 {$ENDIF}
   D_ConfigureNotifications(TVideoFactory.CreateDeferredNotifications(LApplier));
 end;

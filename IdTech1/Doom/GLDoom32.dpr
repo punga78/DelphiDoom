@@ -1288,6 +1288,8 @@ uses
   DelphiDoom.Engine.GlRendererMenu in '..\OpenGl\Legacy\DelphiDoom.Engine.GlRendererMenu.pas',
   DelphiDoom.Engine.Renderer.Palette.Intf in '..\Base\DelphiDoom.Engine.Renderer.Palette.Intf.pas',
   DelphiDoom.Engine.GlRendererPalette in '..\OpenGl\Legacy\DelphiDoom.Engine.GlRendererPalette.pas',
+  DelphiDoom.Engine.Renderer.Surface.Intf in '..\Base\DelphiDoom.Engine.Renderer.Surface.Intf.pas',
+  DelphiDoom.Engine.GlRendererSurface in '..\OpenGl\Legacy\DelphiDoom.Engine.GlRendererSurface.pas',
   DelphiDoom.Engine.Renderer.Hud.Intf in '..\Base\DelphiDoom.Engine.Renderer.Hud.Intf.pas',
   DelphiDoom.Engine.GlRendererHud in '..\OpenGl\Legacy\DelphiDoom.Engine.GlRendererHud.pas',
   DelphiDoom.Engine.Renderer.RuleSteps.Intf in '..\Base\DelphiDoom.Engine.Renderer.RuleSteps.Intf.pas',
