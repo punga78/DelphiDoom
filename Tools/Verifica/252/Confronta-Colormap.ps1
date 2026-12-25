@@ -36,8 +36,9 @@ $pwad = Join-Path $dir 'cm.wad'
 & (Join-Path $PSScriptRoot 'Nuovo-PwadColormap.ps1') -Iwad $iwad -Out $pwad
 
 $tool = Get-ParityTool
-# both executables run under the same name, so that the command line is the same: on MAP07 the engine reads memory
-# that depends on it, and two runs with names of different length (old against old too) give a different state
+# both executables run under the same name, so that the command line is the same (it is part of the memory layout).
+# The state that changed on MAP07 between two runs was the demo freed at the reload of the level (issue #287): an
+# executable without that correction gives it again
 $run = Initialize-ParityRunDir -Game Doom -WorkRoot $WorkRoot -DataRoot $data
 $failed = $false
 foreach ($entry in (Get-ParityCorpus -Game Doom -Name $Name)) {

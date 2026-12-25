@@ -158,6 +158,8 @@ uses
 
 const
   ACS_MAGIC = $534341;
+  // the name of the lump of the object code of a map
+  BEHAVIOR_LUMP_NAME = 'BEHAVIOR';
 
 type
   /// <summary>
@@ -297,10 +299,21 @@ begin
   end;
 
   LSize := TWadRoutines.W_LumpLength(ALump);
-  LNeedsCompile := LSize < SizeOf(integer);
-  LHeader := TWadRoutines.W_CacheLumpNum(ALump, PU_LEVEL);
-  if not LNeedsCompile then
-    LNeedsCompile := LHeader^ <> ACS_MAGIC;
+  // Issue #287: the lump after the BLOCKMAP of a map that ends a file is the first lump of the next file (the
+  // demo of -timedemo, for example). Caching it here at PU_LEVEL would change its tag, and the next level
+  // load would free a block that its owner still uses: only a lump named BEHAVIOR is read as object code
+  if TWadRoutines.W_GetNameForNum(ALump) = BEHAVIOR_LUMP_NAME then
+  begin
+    LNeedsCompile := LSize < SizeOf(integer);
+    LHeader := TWadRoutines.W_CacheLumpNum(ALump, PU_LEVEL);
+    if not LNeedsCompile then
+      LNeedsCompile := LHeader^ <> ACS_MAGIC;
+  end
+  else
+  begin
+    LNeedsCompile := true;
+    LHeader := nil;
+  end;
 
   if LNeedsCompile then
   begin
