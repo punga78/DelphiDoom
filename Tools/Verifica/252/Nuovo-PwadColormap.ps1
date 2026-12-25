@@ -2,8 +2,10 @@
   Issue #252: writes a PWAD that puts the colormaps of BOOM (linedef special 242) in some maps of a free IWAD,
   because no map of the parity corpus has them. The PWAD is made at run time from the IWAD and never committed.
 
-  MAP07 is left out: patched, two runs of one executable (the one before issue #252 too) give a different state
-  from about tic 1150 of the demo a_f2_map07, with the same command line, and not at every run.
+  MAP07 is the last map of the PWAD: the lump after its BLOCKMAP is the first lump of the next file (the demo of
+  -timedemo). Before issue #287 the engine cached that lump as the BEHAVIOR of the map and freed the demo at the
+  reload after the death of the player: two runs of one executable gave a different state from tic 1098 of
+  a_f2_map07 (Tools\Verifica\287\Ripeti-Colormap.ps1).
 
   In each map about three sectors out of four (those with tag 0) get a heightsec: a new control sector, one for
   each floor height and kind, with a new linedef of special 242 whose side names three colormaps of the game
@@ -15,7 +17,7 @@
 param(
   [Parameter(Mandatory = $true)][string]$Iwad,
   [Parameter(Mandatory = $true)][string]$Out,
-  [string[]]$Map = @('MAP01', 'MAP02', 'MAP05')
+  [string[]]$Map = @('MAP01', 'MAP02', 'MAP05', 'MAP07')
 )
 $ErrorActionPreference = 'Stop'
 $colormaps = 'BLUMAP', 'REDMAP', 'GRNMAP', 'GRYMAP', 'YELMAP', 'VIOMAP', 'CYAMAP', 'BLOODMAP', 'FOGMAP'
