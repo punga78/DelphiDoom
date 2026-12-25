@@ -1372,6 +1372,8 @@ uses
   DelphiDoom.Engine.Renderer.Palette in '..\Base\DelphiDoom.Engine.Renderer.Palette.pas',
   DelphiDoom.Engine.Renderer.Surface.Intf in '..\Base\DelphiDoom.Engine.Renderer.Surface.Intf.pas',
   DelphiDoom.Engine.Renderer.Surface in '..\Base\DelphiDoom.Engine.Renderer.Surface.pas',
+  DelphiDoom.Engine.Renderer.StatusBar.Intf in '..\Base\DelphiDoom.Engine.Renderer.StatusBar.Intf.pas',
+  DelphiDoom.Engine.Renderer.StatusBar in '..\Base\DelphiDoom.Engine.Renderer.StatusBar.pas',
   DelphiDoom.Engine.Renderer.Hud.Intf in '..\Base\DelphiDoom.Engine.Renderer.Hud.Intf.pas',
   DelphiDoom.Engine.Renderer.Hud in '..\Base\DelphiDoom.Engine.Renderer.Hud.pas',
   DelphiDoom.Engine.Renderer.RuleSteps.Intf in '..\Base\DelphiDoom.Engine.Renderer.RuleSteps.Intf.pas',

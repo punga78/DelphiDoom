@@ -198,20 +198,18 @@ type
     /// </summary>
     class procedure R_FillBackScreen; static;
 {$IFDEF DOOM}
-{$IFNDEF OPENGL}
     //==============================================================================
     //
     // R_FillBackStatusbar
     //
     //==============================================================================
     /// <summary>
-    ///   Doom software only. Fills the SCN_ST2 screen with the border flat under the status bar, and the top border
-    ///   patch when the view is full size, only when needsstatusbarback is set or screenblocks changes between 10 and
-    ///   other sizes. Speed Haste has no status bar and just clears the flag.
+    ///   Doom only, called by the software renderer (issue #252: declared in the two programs). Fills the SCN_ST2
+    ///   screen with the border flat under the status bar, and the top border patch when the view is full size, only
+    ///   when needsstatusbarback is set or screenblocks changes between 10 and other sizes. Speed Haste has no status
+    ///   bar and just clears the flag.
     /// </summary>
     class procedure R_FillBackStatusbar; static;
-{$ENDIF}
-{$ELSE}
 {$ENDIF}
     //==============================================================================
     // R_DrawViewBorder
@@ -731,8 +729,6 @@ begin
 end;
 {$IFDEF DOOM}
 
-{$IFNDEF OPENGL}
-
 //==============================================================================
 //
 // R_FillBackStatusbar
@@ -801,7 +797,6 @@ begin
 
   TVideoRoutines.V_RemoveTransparency(SCN_ST2, 0, -1);
 end;
-{$ENDIF}
 {$ENDIF}
 
 //==============================================================================

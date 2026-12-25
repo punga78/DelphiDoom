@@ -50,6 +50,12 @@ uses
   DelphiDoom.Engine.Texture.Intf,
   DelphiDoom.Engine.Renderer.Palette.Intf,
   DelphiDoom.Engine.Renderer.Surface.Intf,
+{$IFDEF DOOM}
+  DelphiDoom.Engine.Renderer.StatusBar.Intf,
+{$ENDIF}
+{$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
+  DelphiDoom.Engine.Renderer.Pages.Intf,
+{$ENDIF}
   DelphiDoom.Video.PageDrawer.Intf;
 
 //==============================================================================
@@ -407,6 +413,20 @@ type
     class procedure V_DrawPatchFullScreenTMP426x200(const ALump: integer); overload; static;
     /// <summary>Draws a full screen page</summary>
     class procedure V_PageDrawer(const APagename: string); static;
+{$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
+    /// <summary>
+    ///   V_PageDrawer of the software renderer: the raw 320x200 page on the foreground screen (issue #252: declared
+    ///   in the two programs)
+    /// </summary>
+    class procedure V_PageDrawerSoftware(const APagename: string); static;
+    /// <summary>
+    ///   V_PageDrawer of the OpenGL renderer: the raw 320x200 page on the 32 bit surface (issue #252: declared in the
+    ///   two programs)
+    /// </summary>
+    class procedure V_PageDrawerGl(const APagename: string); static;
+    /// <summary>Receives the full screen pages of the renderer (issue #252, slice 4, Heretic and Hexen)</summary>
+    class procedure V_ConfigureRendererPages(const ARendererPages: IEngineRendererPages); static;
+{$ENDIF}
     /// <summary>Maps a 320x200 x coordinate to the screen</summary>
     class function V_PreserveX(const AX: integer): integer; overload; static;
     /// <summary>Maps a 320x200 x coordinate to the screen</summary>
@@ -471,8 +491,20 @@ type
     /// <summary>V_FullScreenStretch of the OpenGL renderer: the 32 bit surface of the foreground screen</summary>
     class procedure V_FullScreenStretchGl; static;
 {$IFDEF DOOM}
-    /// <summary>Stretches the status bar over a wide screen</summary>
+    /// <summary>Stretches the status bar over a wide screen, as the renderer does it (V_ConfigureRendererStatusBar)</summary>
     class procedure V_StatusBarStretch; static;
+    /// <summary>
+    ///   V_StatusBarStretch of the software renderer: the 8 or 32 bit screen of SCREENWIDTH x SCREENHEIGHT, with the
+    ///   border of the status bar filled first (issue #252: declared in the two programs)
+    /// </summary>
+    class procedure V_StatusBarStretchSoftware; static;
+    /// <summary>
+    ///   V_StatusBarStretch of the OpenGL renderer: the 32 bit surface of the foreground screen (issue #252: declared
+    ///   in the two programs)
+    /// </summary>
+    class procedure V_StatusBarStretchGl; static;
+    /// <summary>Receives the stretch of the status bar of the renderer (issue #252, slice 4, Doom)</summary>
+    class procedure V_ConfigureRendererStatusBar(const ARendererStatusBar: IEngineRendererStatusBar); static;
 {$ENDIF}
   end;
 
@@ -619,6 +651,14 @@ type
       flat_shrinker: IImagingFlatShrinker = nil;
       // given by the composition root (V_ConfigureRendererSurface); last, so that the others keep their addresses
       renderer_surface: IEngineRendererSurface = nil;
+{$IFDEF DOOM}
+      // given by the composition root (V_ConfigureRendererStatusBar); last, so that the others keep their addresses
+      renderer_status_bar: IEngineRendererStatusBar = nil;
+{$ENDIF}
+{$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
+      // given by the composition root (V_ConfigureRendererPages); last, so that the others keep their addresses
+      renderer_pages: IEngineRendererPages = nil;
+{$ENDIF}
     class var
       preservetables: TVideoPreserveTables;
       widthintmultiplier: Integer;
@@ -692,6 +732,31 @@ class procedure TVideoRoutines.V_ConfigureRendererSurface(const ARendererSurface
 begin
   TVideoData.renderer_surface := ARendererSurface;
 end;
+
+{$IFDEF DOOM}
+
+//==============================================================================
+//
+// V_ConfigureRendererStatusBar
+//
+//==============================================================================
+class procedure TVideoRoutines.V_ConfigureRendererStatusBar(const ARendererStatusBar: IEngineRendererStatusBar);
+begin
+  TVideoData.renderer_status_bar := ARendererStatusBar;
+end;
+{$ENDIF}
+{$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
+
+//==============================================================================
+//
+// V_ConfigureRendererPages
+//
+//==============================================================================
+class procedure TVideoRoutines.V_ConfigureRendererPages(const ARendererPages: IEngineRendererPages);
+begin
+  TVideoData.renderer_pages := ARendererPages;
+end;
+{$ENDIF}
 
 //==============================================================================
 //
@@ -3042,14 +3107,23 @@ end;
 //
 //==============================================================================
 class procedure TVideoRoutines.V_PageDrawer(const APagename: string);
-{$IFDEF OPENGL}
+begin
+  if not Assigned(TVideoData.renderer_pages) then
+    I_Error('V_PageDrawer(): the pages of the renderer are not configured (ComposeEngine was not called)');
+  TVideoData.renderer_pages.DrawPage(APagename);
+end;
+
+//==============================================================================
+//
+// V_PageDrawerGl
+//
+//==============================================================================
+class procedure TVideoRoutines.V_PageDrawerGl(const APagename: string);
 var
   LLen: integer;
   LLump: integer;
   LLmpdata: pointer;
-{$ENDIF}
 begin
-{$IFDEF OPENGL}
   if TVideoData.draw_textures.Draw(APagename, TVideoDataRoutines.screen32) then
   begin
     V_FullScreenStretch;
@@ -3066,7 +3140,16 @@ begin
 
   TVideoRoutines.V_CopyRect32(0, 0, SCN_TMP, 320, 200, 0, 0, true);
 
-{$ELSE}
+  V_FullScreenStretch;
+end;
+
+//==============================================================================
+//
+// V_PageDrawerSoftware
+//
+//==============================================================================
+class procedure TVideoRoutines.V_PageDrawerSoftware(const APagename: string);
+begin
   if (TRendererHires.videomode = vm32bit) and TRendererHires.useexternaltextures then
     if TVideoData.draw_textures.Draw(APagename, TVideoDataRoutines.screen32) then
     begin
@@ -3075,7 +3158,6 @@ begin
     end;
   V_CopyRawDataToScreen(SCN_TMP, APagename);
   V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
-{$ENDIF}
   V_FullScreenStretch;
 end;
 {$ENDIF}
@@ -3437,7 +3519,6 @@ end;
 
 
 {$IFDEF DOOM}
-{$IFDEF OPENGL}
 
 //==============================================================================
 //
@@ -3445,6 +3526,18 @@ end;
 //
 //==============================================================================
 class procedure TVideoRoutines.V_StatusBarStretch;
+begin
+  if not Assigned(TVideoData.renderer_status_bar) then
+    I_Error('V_StatusBarStretch(): the status bar of the renderer is not configured (ComposeEngine was not called)');
+  TVideoData.renderer_status_bar.StretchStatusBar;
+end;
+
+//==============================================================================
+//
+// V_StatusBarStretchGl
+//
+//==============================================================================
+class procedure TVideoRoutines.V_StatusBarStretchGl;
 var
   LX, LY: integer;
   LPct: integer;
@@ -3494,14 +3587,12 @@ begin
   end;
 end;
 
-{$ELSE}
-
 //==============================================================================
 //
-// V_StatusBarStretch
+// V_StatusBarStretchSoftware
 //
 //==============================================================================
-class procedure TVideoRoutines.V_StatusBarStretch;
+class procedure TVideoRoutines.V_StatusBarStretchSoftware;
 var
   LX: integer;
   LPct: integer;
@@ -3566,7 +3657,6 @@ begin
     V_CopyRect(320 - LL, 0, SCN_ST2, LL, ST_HEIGHT, 320 - LL, ST_Y, SCN_FG, true);
   end;
 end;
-{$ENDIF}
 {$ENDIF}
 
 end.
