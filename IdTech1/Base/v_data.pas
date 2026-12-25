@@ -167,6 +167,10 @@ type
       GLDRAWTEXWIDTH: integer;
       GLDRAWTEXHEIGHT: integer;
 {$ENDIF}
+  strict private
+    // number of the PLAYPAL lump, looked up once (issue #277): writable typed constant ({$J+} of Doom32.inc)
+    const
+      playpalnum: integer = -2;
   public
     /// <summary>Returns the PLAYPAL lump, cached with the given zone tag</summary>
     class function V_ReadPalette(ATag: integer): PByteArray; static;
@@ -176,9 +180,6 @@ implementation
 
 uses
   w_wad;
-
-const
-  playpalnum: integer = -2;
 
 //==============================================================================
 // V_ReadPalette
