@@ -2,10 +2,9 @@
 {                                                                              }
 {  DelphiDoom: Doom 3 game library - idElevator                                }
 {                                                                              }
-{  Port of Doom 3 (id Software): game\Mover.h, Mover.cpp (idElevator). The gui }
-{  commands and states (HandleSingleGuiCommand, SetGuiStates, statusGui,       }
-{  InitGuiTargets) are not ported. The damage of a blocked part is the one of  }
-{  idMover.                                                                    }
+{  Port of Doom 3 (id Software): game\Mover.h, Mover.cpp (idElevator), with    }
+{  the gui command changefloor and the states of the guis (SetGuiStates,       }
+{  statusGui). The damage of a blocked part is the one of idMover.             }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -27,7 +26,7 @@ uses
   System.SysUtils, System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.DoomScript.EventDef,
   DelphiDoom.DoomScript.EventRegistry, DelphiDoom.D3Game.ClassBase,
   DelphiDoom.D3Game.ClassSystem, DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Door,
-  DelphiDoom.D3Game.Mover, DelphiDoom.D3Game.Local, DelphiDoom.D3Game.SaveGame.Intf;
+  DelphiDoom.D3Game.Mover, DelphiDoom.D3Game.Local, DelphiDoom.D3Game.SaveGame.Intf, DelphiDoom.IdLib.Text.Lexer;
 
 type
   // stile-ok: S05 stato e piano sono di supporto della sola classe
@@ -73,12 +72,21 @@ type
     procedure EventActivate;
     procedure EventTeamBlocked(const ABlockedEntity: TD3Entity);
     procedure EventPostFloorArrival;
+    procedure SetStatusGuis(const AFloor: AnsiString);
+    class function FloorState(const AFloor: Integer): AnsiString; static;
     class procedure DeclareEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents;
       const AEventTeamBlocked, AEventPostArrival, AEventGotoFloor: TDoomScriptEventDef); static;
   protected
     /// <summary>idElevator::DoneMoving: the arrival at a floor, delayed on the floor of <c>pauseOnFloor</c></summary>
     procedure DoneMoving; override;
   public
+    /// <summary>
+    ///   idElevator::HandleSingleGuiCommand: <c>changefloor N</c> of a gui. Nothing while the controls are disabled;
+    ///   the floor the elevator is on opens the inner door and the door of the floor; another floor is asked half a
+    ///   second later while the inner door is open, at once otherwise. A <c>;</c> is read and not handled, any other token is
+    ///   put back. True for <c>changefloor</c>, also without a number
+    /// </summary>
+    function HandleSingleGuiCommand(const AEntityGui: TD3Entity; const ALexer: TIdLexer): Boolean; override;
     /// <summary>The events are the ones of the registry of the game, which <c>Declare</c> defines</summary>
     constructor Create(const AGame: TD3GameLocal; const AEventPostArrival, AEventGotoFloor: TDoomScriptEventDef);
     destructor Destroy; override;
@@ -122,7 +130,7 @@ type
     property PendingFloor: Integer read FPendingFloor;
     /// <summary>The floor before the last move</summary>
     property LastFloor: Integer read FLastFloor;
-    /// <summary>True from the start of a move to the arrival (the gui commands, not ported, look at it)</summary>
+    /// <summary>True from the start of a move to the arrival (the gui command <c>changefloor</c> looks at it)</summary>
     property ControlsDisabled: Boolean read FControlsDisabled;
     /// <summary>The number of floors of <c>floorPos_N</c></summary>
     function FloorCount: Integer;
@@ -132,7 +140,8 @@ implementation
 
 uses
   DelphiDoom.DoomScript.Types, DelphiDoom.Scanner.IdDict, DelphiDoom.Scanner.IdCNumbers,
-  DelphiDoom.D3Game.MoverBinary, DelphiDoom.D3Game.Types;
+  DelphiDoom.IdLib.Text.Token, DelphiDoom.D3Game.MoverBinary, DelphiDoom.D3Game.Types,
+  DelphiDoom.D3Game.MoverGuiTargets;
 
 const
   D3_ELEVATOR_CLASS_NAME = 'idElevator';
@@ -149,6 +158,10 @@ const
   D3_TOUCH_GOTO_DELAY = 0.25;
   // seconds before a floor is asked again while the inner door is not closed
   D3_DOOR_RETRY_DELAY = 0.5;
+  SStatusGuiPrefix: AnsiString = 'statusGui';
+  SFloorState: AnsiString = 'floor';
+  SChangeFloorCommand = 'changefloor';
+  SSeparator: AnsiString = ';';
 
 function FloorArgument(const AFloor: Integer): TDoomScriptEventArg;
 begin
@@ -286,6 +299,7 @@ begin
   FLastFloor := 0;
   FCurrentFloor := 0;
   FPendingFloor := SpawnArgs.GetInt('floor', '1');
+  SetGuiStates(FloorState(FPendingFloor));
   FReturnTime := SpawnArgs.GetFloat('returnTime');
   FReturnFloor := SpawnArgs.GetInt('returnFloor');
 
@@ -306,6 +320,7 @@ begin
   FLastTouchTime := 0;
   FState := esInit;
   BecomeActive(D3_TH_THINK or D3_TH_PHYSICS);
+  PostEventMS(Game.GetEvents.InitGuiTargets, 0);
   FControlsDisabled := False;
 end;
 
@@ -391,6 +406,7 @@ begin
     end;
     GotoFloor(FPendingFloor);
     DisableAllDoors;
+    SetGuiStates(FloorState(FPendingFloor));
   end
   else if FState = esWaitingOnDoors then
   begin
@@ -508,6 +524,12 @@ begin
   FControlsDisabled := True;
   CloseAllDoors;
   DisableAllDoors;
+  SetStatusGuis('');
+  // the states of the moves: 4 (MOVER_2TO1) going to the first floor, 3 (MOVER_1TO2) going to the others
+  if FPendingFloor = 1 then
+    SetGuiStates(D3_GUI_MOVER_2TO1)
+  else
+    SetGuiStates(D3_GUI_MOVER_1TO2);
   inherited BeginMove;
 end;
 
@@ -515,6 +537,7 @@ procedure TD3Elevator.DoneMoving;
 begin
   inherited DoneMoving;
   EnableProperDoors;
+  SetStatusGuis(AnsiString(IntToStr(FCurrentFloor)));
   if SpawnArgs.GetInt('pauseOnFloor', '-1') = FCurrentFloor then
     PostEventSec(FEventPostArrival, SpawnArgs.GetFloat('pauseTime'))
   else
@@ -525,9 +548,81 @@ procedure TD3Elevator.EventPostFloorArrival;
 begin
   OpenFloorDoor(FCurrentFloor);
   OpenInnerDoor;
+  SetGuiStates(FloorState(FCurrentFloor));
   FControlsDisabled := False;
   if (FReturnTime > 0) and (FReturnFloor <> FCurrentFloor) then
     PostGotoFloor(FReturnFloor, FReturnTime);
+end;
+
+class function TD3Elevator.FloorState(const AFloor: Integer): AnsiString;
+begin
+  // guiBinaryMoverStates[ MOVER_POS1 ] on the first floor, [ MOVER_POS2 ] on the others
+  if AFloor = 1 then
+    Result := D3_GUI_MOVER_POS1
+  else
+    Result := D3_GUI_MOVER_POS2;
+end;
+
+procedure TD3Elevator.SetStatusGuis(const AFloor: AnsiString);
+var
+  LIndex: Integer;
+  LKeyValue: TIdKeyValue;
+  LEntity: TD3Entity;
+begin
+  LIndex := SpawnArgs.MatchPrefix(SStatusGuiPrefix);
+  while LIndex >= 0 do
+  begin
+    if SpawnArgs.TryGetKeyVal(LIndex, LKeyValue) then
+    begin
+      LEntity := Game.FindEntity(LKeyValue.Value);
+      // UpdateVisuals of the original: the presenter compares the parameters at every frame
+      if Assigned(LEntity) and Assigned(LEntity.Guis) then
+        LEntity.Guis.SetState(SFloorState, AFloor, Game.GetTime);
+    end;
+    LIndex := SpawnArgs.MatchPrefix(SStatusGuiPrefix, LIndex);
+  end;
+end;
+
+function TD3Elevator.HandleSingleGuiCommand(const AEntityGui: TD3Entity; const ALexer: TIdLexer): Boolean;
+var
+  LToken: TIdToken;
+  LFloor: TIdToken;
+  LNewFloor: Integer;
+  LDoor: TD3Door;
+begin
+  Result := False;
+  if FControlsDisabled then
+    Exit;
+  LToken := TIdToken.Create;
+  if not ALexer.ReadToken(LToken) then
+    Exit;
+  if LToken.IsText(SSeparator) then
+    Exit;
+  if not SameText(string(LToken.Text), SChangeFloorCommand) then
+  begin
+    ALexer.UnreadToken(LToken);
+    Exit;
+  end;
+  LFloor := TIdToken.Create;
+  if ALexer.ReadToken(LFloor) then
+  begin
+    LNewFloor := TIdCNumbers.Atoi(LFloor.Text);
+    if LNewFloor = FCurrentFloor then
+    begin
+      // open currentFloor and interior doors
+      OpenInnerDoor;
+      OpenFloorDoor(FCurrentFloor);
+    end
+    else
+    begin
+      LDoor := GetDoor(SpawnArgs.GetString(D3_INNER_DOOR_KEY));
+      if Assigned(LDoor) and LDoor.IsOpen then
+        PostGotoFloor(LNewFloor, D3_DOOR_RETRY_DELAY)
+      else
+        GotoFloor(LNewFloor);
+    end;
+  end;
+  Result := True;
 end;
 
 procedure TD3Elevator.EventTouch(const AOther: TD3Entity);

@@ -64,7 +64,9 @@ type
     // idEntity::RunPhysics: a pusher of the team was blocked (EV_TeamBlocked, EV_PartBlocked of Mover.cpp)
     TeamBlocked, PartBlocked,
     // idEntity (the skin of the render entity)
-    SetSkin: TDoomScriptEventDef;
+    SetSkin,
+    // idMover and idMover_Binary (the guis that show the state of the mover)
+    FindGuiTargets, InitGuiTargets: TDoomScriptEventDef;
     /// <summary>Defines the events in the registry (or shares the ones that are there)</summary>
     constructor Create(const AEvents: TDoomScriptEventRegistry);
   end;
@@ -153,6 +155,8 @@ begin
   TeamBlocked := AEvents.Define('<teamblocked>', 'ee');
   PartBlocked := AEvents.Define('<partblocked>', 'e');
   SetSkin := AEvents.Define('setSkin', 's');
+  FindGuiTargets := AEvents.Define('<FindGuiTargets>');
+  InitGuiTargets := AEvents.Define('<initguitargets>');
 end;
 
 end.

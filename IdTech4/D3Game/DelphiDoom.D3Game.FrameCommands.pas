@@ -206,6 +206,10 @@ begin
   LArgs := Default(TDoomScriptEventArgs);
   LArgs[0] := TD3Entity.EntityArg(AEntity);
   LTarget.ProcessEvent(AGame.GetEvents.Activate, LArgs);
+  // target->TriggerGuis(), if the activation has not removed the target
+  LTarget := AGame.FindEntity(ACommand.Text);
+  if Assigned(LTarget) then
+    LTarget.TriggerGuis;
 end;
 
 end.

@@ -54,6 +54,8 @@ type
     /// <inheritdoc/>
     procedure Activate(const AActivate: Boolean; const ATime: Integer);
     /// <inheritdoc/>
+    procedure Trigger(const ATime: Integer);
+    /// <inheritdoc/>
     procedure Redraw(const ATime: Integer);
     /// <summary>
     ///   The text of a window of the gui (a draw window found by its name, case-insensitive) as the last redraw
@@ -134,6 +136,11 @@ end;
 procedure TD3HudGuiAdapter.Activate(const AActivate: Boolean; const ATime: Integer);
 begin
   FGui.Activate(AActivate, ATime);
+end;
+
+procedure TD3HudGuiAdapter.Trigger(const ATime: Integer);
+begin
+  FGui.Trigger(ATime);
 end;
 
 procedure TD3HudGuiAdapter.Redraw(const ATime: Integer);

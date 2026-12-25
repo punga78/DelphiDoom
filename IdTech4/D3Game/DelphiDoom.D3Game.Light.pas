@@ -28,7 +28,7 @@ uses
   DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Vec4, DelphiDoom.DoomScript.EventRegistry,
   DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.ClassSystem, DelphiDoom.D3Game.Entity,
   DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.Local, DelphiDoom.D3Game.RenderLight,
-  DelphiDoom.D3Game.SaveGame.Intf;
+  DelphiDoom.D3Game.SaveGame.Intf, DelphiDoom.Scanner.IdDict;
 
 type
   /// <summary>
@@ -92,6 +92,12 @@ type
     procedure SetColor(const AColor: TIdVec4); overload; override;
     /// <summary>idLight::GetColor: the colour of the light (at its level)</summary>
     function GetColor: TIdVec4; override;
+    /// <summary>
+    ///   idLight::UpdateChangeableSpawnArgs: the guis (idEntity), then the sound and the render light read again from
+    ///   ASource (nil: the spawn arguments; a source given is printed first). The sound stops and starts again unless
+    ///   it waits for a trigger: without <c>s_diversity</c> the start draws a random number
+    /// </summary>
+    procedure UpdateChangeableSpawnArgs(const ASource: TIdDict); override;
     /// <summary>idLight::Killed: a breakable light breaks</summary>
     procedure Killed(const ADamage: Integer); override;
     /// <summary>idLight::On: full level; the shader starts again from now</summary>
@@ -127,7 +133,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Scanner.IdDict, DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef,
+  System.SysUtils, DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef,
   DelphiDoom.Collision.Types, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.SoundShaders.Intf;
 
 const
@@ -137,6 +143,7 @@ const
   SSaveLevels = 'idLight::Restore: invalid level %d of %d on ''%s''';
   SNoBreakableModel = 'Breakable light without a model set on entity #%d(%s)';
   SBadTargetInfo = 'Light at (%.6f,%.6f,%.6f) has bad target info'#10;
+  SPrintKeyValue = '%s = %s'#10;
 
 constructor TD3Light.Create(const AWorld: ID3EntityWorld; const AEventCanceller: ID3EventCanceller);
 begin
@@ -334,6 +341,37 @@ var
 begin
   LSeconds := GameTime * D3_MS2SEC;
   Result := -LSeconds;
+end;
+
+procedure TD3Light.UpdateChangeableSpawnArgs(const ASource: TIdDict);
+var
+  LSource: TIdDict;
+  LIndex: Integer;
+  LKeyValue: TIdKeyValue;
+  LLength: Integer;
+  LBadTargetInfo: Boolean;
+begin
+  inherited UpdateChangeableSpawnArgs(ASource);
+
+  LSource := ASource;
+  if Assigned(LSource) then
+  begin
+    // idDict::Print
+    if Assigned(Game) then
+      for LIndex := 0 to LSource.GetNumKeyVals - 1 do
+        if LSource.TryGetKeyVal(LIndex, LKeyValue) then
+          Game.Printf(AnsiString(Format(SPrintKeyValue, [string(LKeyValue.Key), string(LKeyValue.Value)])));
+  end
+  else
+    LSource := SpawnArgs;
+  FreeSoundEmitter;
+  ParseRefSound(LSource);
+  if (Length(RefSound.Shader) > 0) and not RefSound.WaitForTrigger then
+    StartSoundShader(RefSound.Shader, D3_SND_CHANNEL_ANY, 0, LLength);
+
+  // the original ignores the result here (no print of a bad target)
+  FRenderLight := TD3RenderLight.Parse(LSource, GameTime, LBadTargetInfo);
+  // UpdateVisuals: the presenter compares the parameters of the light at every frame
 end;
 
 procedure TD3Light.SpawnLight;

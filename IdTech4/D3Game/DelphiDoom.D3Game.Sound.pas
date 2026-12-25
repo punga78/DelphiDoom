@@ -29,7 +29,8 @@ type
   /// <summary>
   ///   idSound: the entity of a <c>speaker</c>. <c>activate</c> turns it on and off; with a <c>wait</c> key it
   ///   sounds again every <c>wait</c> seconds, more or less <c>random</c>; <c>SetSound</c> gives it another shader.
-  ///   <c>UpdateChangeableSpawnArgs</c> is not ported; <c>Save</c> and <c>Restore</c> hold the timer and the shader,
+  ///   <c>UpdateChangeableSpawnArgs</c> is the one of idEntity: the override of the original acts only on a source
+  ///   given (the editor), which the game never passes; <c>Save</c> and <c>Restore</c> hold the timer and the shader,
   ///   not the sound that plays (the sound world is not saved).
   /// </summary>
   TD3Sound = class(TD3Entity)

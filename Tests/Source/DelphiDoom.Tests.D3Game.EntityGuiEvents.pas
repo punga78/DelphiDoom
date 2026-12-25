@@ -21,7 +21,9 @@ type
   [Category('D3Game')]
   TTestD3GameEntityGuiEvents = class
   strict private
-    function CreateRig(const AGuis: TD3FakeHudGuis): TD3MapRig;
+    function CreateRig(const AGuis: TD3FakeHudGuis; const AScript: AnsiString = ''): TD3MapRig;
+    function CountLines(const AGuis: TD3FakeHudGuis; const AText: string): Integer;
+    function CountPrefix(const AGuis: TD3FakeHudGuis; const APrefix: string): Integer;
   public
     /// <summary>
     ///   The script writes into the gui of the panel (a key gui_* goes to its spawn args too, setGuiFloat with six
@@ -38,18 +40,32 @@ type
     /// </summary>
     [Test]
     procedure GliStatiDellaGuiDovrebberoPassareDalSalvataggio;
+    /// <summary>idThread::Event_Trigger: <c>sys.trigger</c> activates the panel and triggers its gui</summary>
+    [Test]
+    procedure SysTriggerDovrebbeFarScattareLaGuiDelPannello;
+    /// <summary>
+    ///   idEntity::ActivateTargets: the gui of a target is triggered at the game time, also when the target does not
+    ///   answer <c>activate</c>
+    /// </summary>
+    [Test]
+    procedure ActivateTargetsDovrebbeFarScattareLeGuiDeiBersagli;
+    /// <summary>idEntity::UpdateChangeableSpawnArgs: the gui takes the gui_parm keys of the spawn args again</summary>
+    [Test]
+    procedure UpdateChangeableSpawnArgsDovrebbeAggiornareLaGui;
   end;
 
 implementation
 
 uses
-  System.SysUtils, System.Classes, DelphiDoom.D3Game.Entity, DelphiDoom.Tests.D3Game.FakeSaveClasses;
+  System.SysUtils, System.Classes, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.SysGameEvents,
+  DelphiDoom.Tests.D3Game.FakeSaveClasses;
 
 const
   SMapName = 'guis';
   SEntities = '{'#10'"classname" "func_static"'#10'"name" "panel"'#10'"origin" "0 64 16"'#10 +
     '"gui" "guis/panel.gui"'#10'"gui_parm1" "0"'#10'}'#10 +
-    '{'#10'"classname" "func_static"'#10'"name" "plain"'#10'"origin" "0 -64 16"'#10'}'#10;
+    '{'#10'"classname" "func_static"'#10'"name" "plain"'#10'"origin" "0 -64 16"'#10'}'#10 +
+    '{'#10'"classname" "func_static"'#10'"name" "switch"'#10'"origin" "64 0 16"'#10'"target" "panel"'#10'}'#10;
   SEventDeclarations = 'scriptEvent void setGuiParm( string key, string value );'#10 +
     'scriptEvent void setGuiFloat( string key, float f );'#10;
   SScript = SEventDeclarations + 'void main() {'#10 +
@@ -59,11 +75,16 @@ const
     '  $plain.setGuiParm( "gui_parm1", "5" );'#10 +
     '}'#10;
 
-function TTestD3GameEntityGuiEvents.CreateRig(const AGuis: TD3FakeHudGuis): TD3MapRig;
+function TTestD3GameEntityGuiEvents.CreateRig(const AGuis: TD3FakeHudGuis; const AScript: AnsiString): TD3MapRig;
 begin
   Result := TD3MapRig.Create;
+  // sys.trigger, as the composition root of the game declares it
+  TD3SysGameEvents.Declare(Result.Scripts.Machine, Result.Game);
   Result.Game.EntityGuis := AGuis;
-  Result.AddMap(SMapName, SScript);
+  if AScript = '' then
+    Result.AddMap(SMapName, SScript)
+  else
+    Result.AddMap(SMapName, AScript);
   Result.Scripts.Files.SetFile('maps/' + SMapName + '.map', TD3MapRig.MapText(False) + SEntities);
   Result.Runner.LoadMap('maps/' + SMapName);
   Result.Frames(2);
@@ -144,6 +165,84 @@ begin
     LRestored.Free;
     LRig.Free;
     LStream.Free;
+  end;
+end;
+
+function TTestD3GameEntityGuiEvents.CountLines(const AGuis: TD3FakeHudGuis; const AText: string): Integer;
+var
+  LLine: string;
+begin
+  Result := 0;
+  for LLine in AGuis.Lines do
+    if LLine = AText then
+      Inc(Result);
+end;
+
+function TTestD3GameEntityGuiEvents.CountPrefix(const AGuis: TD3FakeHudGuis; const APrefix: string): Integer;
+var
+  LLine: string;
+begin
+  Result := 0;
+  for LLine in AGuis.Lines do
+    if Copy(LLine, 1, Length(APrefix)) = APrefix then
+      Inc(Result);
+end;
+
+procedure TTestD3GameEntityGuiEvents.SysTriggerDovrebbeFarScattareLaGuiDelPannello;
+var
+  LGuis: TD3FakeHudGuis;
+  LGuisRef: IInterface;
+  LRig: TD3MapRig;
+begin
+  LGuis := TD3FakeHudGuis.Create;
+  LGuisRef := LGuis;
+  LRig := CreateRig(LGuis, 'scriptEvent void trigger( entity ent );'#10 +
+    'void main() { sys.trigger( $panel ); sys.trigger( $plain ); }'#10);
+  try
+    // main runs once, in the first frame: one trigger of the gui of the panel, none for the entity with no gui
+    Assert.AreEqual(1, CountPrefix(LGuis, 'guis/panel.gui TRIGGER '), LGuis.Lines.Text);
+  finally
+    LRig.Free;
+  end;
+end;
+
+procedure TTestD3GameEntityGuiEvents.ActivateTargetsDovrebbeFarScattareLeGuiDeiBersagli;
+var
+  LGuis: TD3FakeHudGuis;
+  LGuisRef: IInterface;
+  LRig: TD3MapRig;
+begin
+  LGuis := TD3FakeHudGuis.Create;
+  LGuisRef := LGuis;
+  LRig := CreateRig(LGuis, 'void main() { }'#10);
+  try
+    Assert.AreEqual(0, CountLines(LGuis, Format('guis/panel.gui TRIGGER %d', [LRig.Game.Time])));
+    LRig.Game.FindEntity('switch').ActivateTargets(nil);
+    Assert.AreEqual(1, CountLines(LGuis, Format('guis/panel.gui TRIGGER %d', [LRig.Game.Time])),
+      LGuis.Lines.Text);
+  finally
+    LRig.Free;
+  end;
+end;
+
+procedure TTestD3GameEntityGuiEvents.UpdateChangeableSpawnArgsDovrebbeAggiornareLaGui;
+var
+  LGuis: TD3FakeHudGuis;
+  LGuisRef: IInterface;
+  LRig: TD3MapRig;
+  LPanel: TD3Entity;
+begin
+  LGuis := TD3FakeHudGuis.Create;
+  LGuisRef := LGuis;
+  LRig := CreateRig(LGuis, 'void main() { }'#10);
+  try
+    LPanel := LRig.Game.FindEntity('panel');
+    LPanel.SpawnArgs.SetValue('gui_parm1', '9');
+    LPanel.UpdateChangeableSpawnArgs(nil);
+    Assert.AreEqual('9', string(LPanel.Guis.Guis[0].GetStateString('gui_parm1')));
+    Assert.AreEqual(0, LPanel.Guis.Written.GetNumKeyVals, 'not a state of the scripts');
+  finally
+    LRig.Free;
   end;
 end;
 

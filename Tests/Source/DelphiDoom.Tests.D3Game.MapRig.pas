@@ -81,6 +81,8 @@ type
     property Nightmare: TD3FakeNightmareCVar read FNightmare;
     /// <summary>The render world of the game, nil without</summary>
     property RenderWorld: ID3RenderWorld read FRenderWorld;
+    /// <summary>The manager of the declarations of the game</summary>
+    property Declarations: IDeclManager read FManager;
   end;
 
 implementation
@@ -178,6 +180,7 @@ const
     'entityDef func_shaking { "spawnclass" "idShaking" }'#10 +
     'entityDef func_smoke { "spawnclass" "idFuncSmoke" }'#10 +
     'entityDef target_lock { "spawnclass" "idTarget_LockDoor" }'#10 +
+    'entityDef target_setkeyval { "spawnclass" "idTarget_SetKeyVal" }'#10 +
     'entityDef target_enableweapons { "spawnclass" "idTarget_EnableLevelWeapons" }'#10 +
     'entityDef ai_attackcone { "spawnclass" "idCombatNode" }'#10 +
     'entityDef ai_lostcombat { "spawnclass" "idSpawnableEntity" }'#10 +

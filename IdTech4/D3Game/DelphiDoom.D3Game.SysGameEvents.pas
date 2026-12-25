@@ -75,9 +75,14 @@ begin
     begin
       // the interpreter has already ended the thread for a name with no entity
       LEntity := LGame.GetEntityByNumber(AArgs[0].IntValue);
+      if not Assigned(LEntity) then
+        Exit;
+      // the activator of a sys.trigger is the local player, not the thread nor the entity
+      LEntity.ProcessEntityEvent(LGame.GetEvents.Activate, LGame.GetLocalPlayer);
+      // ent->TriggerGuis(), on the entity if the activation has not removed it
+      LEntity := LGame.GetEntityByNumber(AArgs[0].IntValue);
       if Assigned(LEntity) then
-        // the activator of a sys.trigger is the local player, not the thread nor the entity
-        LEntity.ProcessEntityEvent(LGame.GetEvents.Activate, LGame.GetLocalPlayer);
+        LEntity.TriggerGuis;
     end);
   AMachine.Context.ThreadClass.AddEvent(AMachine.SysEvents.CacheSoundShader,
     procedure(const ATarget: TObject; const ADefinition: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)

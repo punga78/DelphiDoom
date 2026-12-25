@@ -24,9 +24,9 @@ type
   ///   game, with the cvars at their defaults, the tables of the declarations and the dictionary of
   ///   strings/english.lang, drawing into a gui model of its own (tr.guiModel, default material _default) through the
   ///   device context of the renderer, with no window and no GL. It lives from the load of the game to its unload
-  ///   (the guis keep their state from a map to the next one, as with FindGui( ..., forceNOTUnique )). It is separate
-  ///   from the guis of the entities of the summary (TD3GuiSystem), whose counts it does not touch. Free it after the
-  ///   game
+  ///   (the guis keep their state from a map to the next one, as with FindGui( ..., forceNOTUnique )). The program
+  ///   makes one for the hud and one for the guis of the entities, which the drawing of the summary (TD3GuiSystem)
+  ///   uses. Free it after the game
   /// </summary>
   TD3HudGuis = class(TInterfacedObject, ID3HudGuis)
   strict private
@@ -52,6 +52,12 @@ type
     property Log: TD3GuiLog read FLog;
     /// <summary>The guis in the manager</summary>
     property Manager: TGuiUserInterfaceManager read FManager;
+    /// <summary>The distinct materials the guis asked</summary>
+    property Materials: TD3GuiMaterials read FMaterials;
+    /// <summary>The gui model the device context of the guis draws into</summary>
+    property Model: TD3GuiModel read FModel;
+    /// <summary>The device context of the guis</summary>
+    property Device: TD3GuiModelDeviceContext read FDevice;
   end;
 
 implementation
