@@ -743,10 +743,10 @@ Stessi pixel del C vero (`Tools\Verifica\197\war_frame_ref.c` con la SDL3 vera) 
 sono due percorsi sovrapposti): `(-0.5, 1)-(20, 9)` (e `-0.25`) da' 25 pixel con passi in diagonale ((0, 1) -> (1, 2)), ne' i 29
 del percorso a 4 vicini ne' i 21 di uno a 8; `(1, -0.5)-(20, 9)` da' pixel **staccati** (2, 0), (4, 1), (6, 2), (8, 3), (10, 4) e
 poi, dalla riga 5, tre pixel per riga: sembra il campionamento di un poligono sottile (il metodo "geometria" delle righe di
-SDL3), non un percorso di interi. Senza il sorgente della SDL3 (non e' in `Reference\`) non portato. (b) il contorno di
-`SDL_RenderRect` con larghezza o altezza 1: 1 x 4 e 4 x 1 fondono 3, 2, 2, 3 volte, 2 x 1 tre volte ogni pixel, 1 x 1 circa 8
-volte (254), mentre 2 x 2 e i contorni senza area fondono ogni pixel una volta come in Delphi; il generatore dei golden usa
-contorni di almeno 2 x 2 e il gioco li disegna tutti opachi.
+SDL3), non un percorso di interi. Senza il sorgente della SDL3 (non e' in `Reference\`) non portato; si disegna solo nel
+disegno di debug. (b) il contorno di `SDL_RenderRect` con larghezza o altezza 1: 1 x 4 e 4 x 1 fondono 3, 2, 2, 3 volte, 2 x 1
+tre volte ogni pixel, 1 x 1 otto volte (misurato con alfa 16), mentre 2 x 2 e i contorni senza area fondono ogni pixel una
+volta: **portato** in `TWarImageBlitter.StrokeRect` (modo 128 del generatore, `Games\War\CLAUDE.md`, "Disegno e interfaccia").
 
 ### Mappa nome C -> classe
 - `war_font.c` con `WAR_DEBUG_RENDER_FONT` -> `TWarTextRenderer` (`Debug: IWarTextDebug` di `Text.Intf`; `TWarDebugRender` la implementa e `TWarUiCanvas.SetTextDebug` la da' al renderer: ogni scena disegna testi): il riquadro di ogni glifo riempito di verde, il contorno del testo a una riga (alto 1,5), quello a piu' righe (rosso) e ogni riga (verde).

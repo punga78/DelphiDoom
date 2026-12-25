@@ -477,6 +477,9 @@ begin
 end;
 
 procedure TWarImageBlitter.StrokeRect(const ARect: TWarRectF; const AColor: TWarRgba);
+const
+  // the blends of an outline of one pixel (SDL_RenderRect of a 1 x 1 rectangle, measured with alpha 16)
+  SINGLE_PIXEL_BLENDS = 8;
 var
   LRight: Single;
   LBottom: Single;
@@ -484,6 +487,13 @@ var
   LY0: Integer;
   LX1: Integer;
   LY1: Integer;
+  LLeft: Integer;
+  LTop: Integer;
+  LRightColumn: Integer;
+  LBottomRow: Integer;
+  LX: Integer;
+  LY: Integer;
+  LTimes: Integer;
 begin
   if not FDrawing then
     Exit;
@@ -496,27 +506,40 @@ begin
   LY0 := Floor(ARect.Y);
   LX1 := Floor(LRight);
   LY1 := Floor(LBottom);
-  // every pixel of the outline is blended once (a rectangle of 1 or 0 pixels is drawn several times by SDL: not kept,
-  // nobody in the game draws a translucent outline)
-  if (LX1 < LX0) or (LY1 < LY0) then
+  // the corners swapped (a rectangle with no area, the one that the mouse drags before it moves) give the outline of the
+  // box between them, as the line strip goes back from corner to corner
+  LLeft := Min(LX0, LX1);
+  LTop := Min(LY0, LY1);
+  LRightColumn := Max(LX0, LX1);
+  LBottomRow := Max(LY0, LY1);
+  // how many times SDL blends a pixel (issue #253, measured on the real SDL3 with a translucent color): once with two
+  // columns and two rows or more; a single row or column twice and its two ends three times; a single pixel eight
+  // times. The pixels are the same in every case, so an opaque outline does not depend on it
+  if (LLeft < LRightColumn) and (LTop < LBottomRow) then
   begin
-    // a rectangle with no area (the one that the mouse drags before it moves): the line strip still goes from corner to
-    // corner, backwards, so a small square of pixels around the corner is drawn (SDL_RenderLines of the five points)
-    DrawLineHorizontal(Min(LX0, LX1), Max(LX0, LX1), LY0, AColor);
-    DrawLineVertical(LX1, Min(LY0, LY1), Max(LY0, LY1), AColor);
-    DrawLineHorizontal(Min(LX0, LX1), Max(LX0, LX1), LY1, AColor);
-    DrawLineVertical(LX0, Min(LY0, LY1), Max(LY0, LY1), AColor);
+    DrawLineHorizontal(LLeft, LRightColumn, LTop, AColor);
+    DrawLineHorizontal(LLeft, LRightColumn, LBottomRow, AColor);
+    if LBottomRow - LTop > 1 then
+    begin
+      DrawLineVertical(LLeft, LTop + 1, LBottomRow - 1, AColor);
+      DrawLineVertical(LRightColumn, LTop + 1, LBottomRow - 1, AColor);
+    end;
     Exit;
   end;
-  DrawLineHorizontal(LX0, LX1, LY0, AColor);
-  if LY1 > LY0 then
-    DrawLineHorizontal(LX0, LX1, LY1, AColor);
-  if LY1 - LY0 > 1 then
+  if (LLeft = LRightColumn) and (LTop = LBottomRow) then
   begin
-    DrawLineVertical(LX0, LY0 + 1, LY1 - 1, AColor);
-    if LX1 > LX0 then
-      DrawLineVertical(LX1, LY0 + 1, LY1 - 1, AColor);
+    for LTimes := 1 to SINGLE_PIXEL_BLENDS do
+      PlotLinePoint(LLeft, LTop, AColor);
+    Exit;
   end;
+  for LY := LTop to LBottomRow do
+    for LX := LLeft to LRightColumn do
+    begin
+      PlotLinePoint(LX, LY, AColor);
+      PlotLinePoint(LX, LY, AColor);
+      if ((LX = LLeft) and (LY = LTop)) or ((LX = LRightColumn) and (LY = LBottomRow)) then
+        PlotLinePoint(LX, LY, AColor);
+    end;
 end;
 
 end.
