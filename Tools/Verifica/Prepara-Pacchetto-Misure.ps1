@@ -1,12 +1,12 @@
 ﻿<#
   Prepara il pacchetto delle misure di tempo da eseguire su un computer quieto (l'ospite fisico della VM: le misure
-  nella VM non sono affidabili). Issue #276 (costo del Pascal al posto dell'assembler), #266 (vecchio contro nuovo),
-  #211/#217 (luce continua e pacchetto HD di Xcom32), #269 (lavori paralleli del renderer software: lo stesso eseguibile
+  nella VM non sono affidabili). Issue #284, che raccoglie i residui di #276 (Pascal al posto dell'assembler), #266,
+  #275, #277 e #279 (vecchio contro nuovo), #211, #217, #207 e #208 (opzioni grafiche di Xcom32), #269 (lavori paralleli del renderer software: lo stesso eseguibile
   nuovo con e senza -renderparallel N, nessun eseguibile in piu').
 
   Uso (dalla VM, nel repository o in un worktree):
     powershell -NoProfile -ExecutionPolicy Bypass -File Tools\Verifica\Prepara-Pacchetto-Misure.ps1 -Destinazione <cartella>
-      [-Vecchio dc068bbed] [-VecchioXcom 5aec7f9aa] [-DataRoot <bin con i WAD, per la prova>] [-SenzaProva]
+      [-Vecchio 824b95887] [-VecchioXcom 5aec7f9aa] [-DataRoot <bin con i WAD, per la prova>] [-SenzaProva]
 
   Cosa fa:
     1. compila (Win32 Release, tutto ricompilato: build.bat passa -B a dcc) Doom32, Heretic32, Hexen32, Strife32 e Xcom32
@@ -26,7 +26,8 @@
 #>
 param(
   [Parameter(Mandatory = $true)][string]$Destinazione,
-  [string]$Vecchio = 'dc068bbed',
+  # 824b95887: l'ultimo commit prima di printf (#275) e delle globali a classi (#277, #279)
+  [string]$Vecchio = '824b95887',
   [string]$VecchioXcom = '5aec7f9aa',
   [string]$DataRoot = '',
   [switch]$SenzaProva
@@ -119,7 +120,7 @@ foreach ($exe in (Get-ChildItem (Join-Path $Destinazione 'exe') -Recurse -Filter
 [IO.File]::WriteAllLines((Join-Path $Destinazione 'pacchetto.txt'), $info, (New-Object Text.UTF8Encoding($true)))
 
 $leggimi = @"
-# Misure di tempo (issue #276, #266, #211, #269)
+# Misure di tempo (issue #284)
 
 Pacchetto preparato il $(Get-Date -Format 'yyyy-MM-dd') da ``$nuovo`` (vedi ``pacchetto.txt``). Si esegue su questo computer, non nella VM.
 
@@ -132,26 +133,29 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\Esegui-Misure.ps1
 ``````
 
 I dati dei giochi si leggono da ``D:\Progetti\DelphiDoom\bin`` (``Doom``, ``Heretic``, ``Hexen``, ``Strife``, ``OpenXcom``); se stanno altrove: ``-DataRoot <cartella bin>``.
-Opzioni: ``-Coppie 5`` (coppie per gioco e modo), ``-Ripetizioni 3`` (Xcom32), ``-ThreadParalleli 2,4`` (i numeri di thread di ``parallelo``), ``-Salta assembler,vecchionuovo,parallelo,xcom``.
+Opzioni: ``-Coppie 5`` (coppie per gioco e modo), ``-Ripetizioni 3`` (Xcom32), ``-ThreadParalleli 2,4`` (i numeri di thread di ``parallelo``), ``-Salta assembler,vecchionuovo,parallelo,xcom``, ``-Giochi``, ``-Modi``, ``-Scale``.
+Prova breve: ``-Coppie 1 -Ripetizioni 1 -Giochi Doom -Modi 8 -ThreadParalleli 2 -Scale 2``. Pagina completa nel repository: ``docs\MISURE_OSPITE.md``.
 
 ## Cosa misura
 
 - ``assembler``: nuovo con l'assembler contro nuovo con ``DD_PASCAL_FIXED`` (Pascal al posto dell'asm in ``m_fixed`` e ``r_softlights``), Doom, Heretic, Hexen e Strife, modi a 8 e 32 bit, ``-timedemo``.
-- ``vecchionuovo``: vecchio contro nuovo, stessi giochi e modi.
-- ``parallelo`` (#269): il nuovo senza opzioni contro lo stesso nuovo con ``-renderparallel N`` (muri e flat del renderer software disegnati da N thread di lavoro), per ogni N di ``-ThreadParalleli``, stessi giochi e modi. Serve a decidere se accendere i lavori paralleli, che oggi sono spenti se non si passa l'opzione. Un rallentamento negativo vuol dire che il parallelo e' piu' veloce; i core della macchina sono nel riepilogo.
-- ``xcom``: Xcom32 vecchio contro nuovo, battaglia ``g03_2``, 2x e 4x, ferma e in movimento, opzioni spente, ``smoothLight``, luce completa, pacchetto HD sintetico (generato nella cartella ``lavoro``).
+- ``vecchionuovo`` (#266, #275, #277, #279): vecchio contro nuovo, stessi giochi e modi. La differenza e' cumulata su tutte le modifiche tra i due commit.
+- ``parallelo`` (#269): il nuovo senza opzioni contro lo stesso nuovo con ``-renderparallel N`` (pavimenti e soffitti del renderer software disegnati da N thread di lavoro; i muri in parallelo non ci sono ancora), per ogni N di ``-ThreadParalleli``, stessi giochi e modi. Serve a decidere se accendere i lavori paralleli, che oggi sono spenti se non si passa l'opzione. Un rallentamento negativo vuol dire che il parallelo e' piu' veloce; i core della macchina sono nel riepilogo.
+- ``xcom`` (#211, #217, #207, #208): Xcom32 vecchio contro nuovo, battaglia ``g03_2``, 2x e 4x, ferma e in movimento, opzioni spente, ``smoothLight``, luce completa, pacchetto HD sintetico (generato nella cartella ``lavoro``), ``smoothSprites``, ``smoothCamera`` + ``smoothMovement``. Non misurati: il passo delle unita' (nessuna cammina nella scena), ``smoothGlobe`` e ``smoothFlights``.
 
-Durata: circa 3-4 ore (``parallelo`` aggiunge circa mezz'ora per ogni numero di thread). Un gioco per volta, a priorita' Normal; le finestre dei giochi si aprono e si chiudono da sole.
+Durata: vedi ``docs\MISURE_OSPITE.md`` (diverse ore; sull'ospite non e' ancora stata misurata). Un gioco per volta, a priorita' Normal; le finestre dei giochi si aprono e si chiudono da sole.
 
 ## Risultati
 
-``risultati\<data>\riepilogo.md`` (tabelle e dati della macchina) e un ``.txt`` per misura con ogni corsa. Una misura "rumorosa" non e' scartata: e' etichettata (macchina non quieta o corse troppo diverse) e va ripetuta prima di decidere. La cartella ``lavoro`` si puo' cancellare alla fine.
+Restituire l'intera cartella ``risultati\<data>``: ``riepilogo.md`` (esito, tabelle e dati della macchina), un ``.txt`` per misura con ogni corsa e ``console.txt``. Una misura "rumorosa" non e' scartata: e' etichettata (macchina non quieta o corse troppo diverse) e va ripetuta prima di decidere. La cartella ``lavoro`` si puo' cancellare alla fine.
 "@
 [IO.File]::WriteAllText((Join-Path $Destinazione 'LEGGIMI.md'), $leggimi, (New-Object Text.UTF8Encoding($true)))
 Write-Output "Pacchetto pronto in $Destinazione"
 
 # --- 4. prova: parte e finisce ------------------------------------------------------------------------------------
 if ($SenzaProva) { exit 0 }
+# a priorita' BelowNormal (quella di Esegui-gioco.ps1) su una macchina satura un gioco non riceve CPU e va in timeout
+$env:DD_GAME_PRIORITY = 'Normal'
 if ($DataRoot -eq '') {
   # la cartella bin del repository principale, quella con i WAD (un worktree non li ha)
   $DataRoot = Join-Path (Split-Path -Parent ((& git -C $root rev-parse --path-format=absolute --git-common-dir).Replace('/', '\'))) 'bin'

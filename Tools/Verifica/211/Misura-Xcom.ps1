@@ -1,5 +1,6 @@
 ﻿<#
-  Issue #211 e #217: costo per fotogramma della luce continua e del pacchetto HD di Xcom32, ricostruito dal metodo di
+  Issue #211, #217, #207 e #208: costo per fotogramma delle opzioni grafiche di Xcom32 (luce continua, pacchetto HD,
+  sprite lisci, camera e passo fluidi), ricostruito dal metodo di
   docs\XCOM_32BIT.md par. 12 e 14 (il programma di allora non era nel repository).
 
   Metodo: Xcom32 -script con -truecolor carica la battaglia TFTD g03_2 (Tests\Data\XcomBattle\bg\g03_2\start.sav.gz) a
@@ -11,7 +12,9 @@
   Costo della scena = CPU(scena) - CPU(base) (il caricamento si toglie); ms per fotogramma = costo / 360.
   Opzioni (options.cfg): spente; smoothLight; luce completa (smoothLight, battleGlows, softShadows, vaporColors); hd
   (hdSprites con un pacchetto sintetico: 574 PNG 128x160, uno per fotogramma dei sei terreni di g03_2, a righe oblique
-  opache, trasparenti e a meta'; generato qui, sempre uguale byte per byte: PNG con blocchi deflate non compressi).
+  opache, trasparenti e a meta'; generato qui, sempre uguale byte per byte: PNG con blocchi deflate non compressi);
+  sprite (smoothSprites, #207); fluida (smoothCamera e smoothMovement, #208: la scena scorre con le frecce ma nessuna
+  unita' cammina, quindi il costo del passo fluido e quello di smoothGlobe e smoothFlights non sono misurati).
   Riferimento e variante si alternano (ordine invertito a ogni ripetizione); per ogni caso: mediana e minimo-massimo
   sulle ripetizioni. Non rifiuta la misura rumorosa: la etichetta (dispersione delle corse base oltre -MaxDispersione,
   altri processi pesanti).
@@ -23,7 +26,7 @@
   Uso:
     powershell -NoProfile -ExecutionPolicy Bypass -File Tools\Verifica\211\Misura-Xcom.ps1 -Riferimento <Xcom32.exe>
       -Variante <Xcom32.exe> -DataRoot <bin> [-WorkRoot <cartella>] [-Ripetizioni 3] [-Scale 2,4]
-      [-Scene ferma,movimento] [-Opzioni spente,smoothLight,luce,hd] [-MaxDispersione 5] [-Uscita <file .txt>] [-Prova]
+      [-Scene ferma,movimento] [-Opzioni spente,smoothLight,luce,hd,sprite,fluida] [-MaxDispersione 5] [-Uscita <file .txt>] [-Prova]
   -Prova: una corsa per eseguibile e opzione (solo base, 2x) e le scene ferma e movimento a 4x con il pacchetto HD, per
   vedere che il programma parte e finisce; nessuna tabella.
   Esce con 0 se tutte le corse sono finite con codice 0, 1 altrimenti.
@@ -36,7 +39,7 @@ param(
   [int]$Ripetizioni = 3,
   [string[]]$Scale = @('2', '4'),
   [string[]]$Scene = @('ferma', 'movimento'),
-  [string[]]$Opzioni = @('spente', 'smoothLight', 'luce', 'hd'),
+  [string[]]$Opzioni = @('spente', 'smoothLight', 'luce', 'hd', 'sprite', 'fluida'),
   [double]$MaxDispersione = 5,
   [string]$Uscita = '',
   [string]$EtichettaRiferimento = 'vecchio',
@@ -157,6 +160,8 @@ function Get-OptionLines([string]$Opzione, [int]$Scala) {
     'smoothLight' { $lines += '  smoothLight: true' }
     'luce' { $lines += @('  smoothLight: true', '  battleGlows: true', '  softShadows: true', '  vaporColors: true') }
     'hd' { $lines += '  hdSprites: true' }
+    'sprite' { $lines += '  smoothSprites: true' }
+    'fluida' { $lines += @('  smoothCamera: true', '  smoothMovement: true') }
     default { throw "Opzione sconosciuta: $Opzione" }
   }
   $lines
@@ -248,7 +253,7 @@ if ($Opzioni -contains 'hd') {
 }
 $heavy = 'dcc32', 'dcc64', 'msbuild', 'bds', 'Doom32', 'Heretic32', 'Hexen32', 'Strife32', 'Xcom32'
 $busyBefore = @(Get-Process -ErrorAction SilentlyContinue | Where-Object { $heavy -contains $_.ProcessName } | ForEach-Object { $_.ProcessName })
-Write-Line ("Misura Xcom32 (#211, #217): {0} = {1}; {2} = {3}; {4} ripetizioni; {5}" -f $EtichettaRiferimento, $Riferimento,
+Write-Line ("Misura Xcom32 (#211, #217, #207, #208): {0} = {1}; {2} = {3}; {4} ripetizioni; {5}" -f $EtichettaRiferimento, $Riferimento,
   $EtichettaVariante, $Variante, $Ripetizioni, (Get-Date -Format 'yyyy-MM-dd HH:mm'))
 Write-Line ("Dati: {0} e {1}; priorita' {2}" -f $dataDir, $gameDir, $(if ($env:DD_GAME_PRIORITY) { $env:DD_GAME_PRIORITY } else { 'Normal' }))
 
