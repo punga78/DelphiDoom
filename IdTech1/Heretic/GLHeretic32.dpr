@@ -1272,6 +1272,8 @@ uses
   DelphiDoom.Engine.GlRendererHud in '..\OpenGl\Legacy\DelphiDoom.Engine.GlRendererHud.pas',
   DelphiDoom.Engine.Renderer.RuleSteps.Intf in '..\Base\DelphiDoom.Engine.Renderer.RuleSteps.Intf.pas',
   DelphiDoom.Engine.GlRendererRuleSteps in '..\OpenGl\Legacy\DelphiDoom.Engine.GlRendererRuleSteps.pas',
+  DelphiDoom.Engine.Renderer.BackScreen.Intf in '..\Base\DelphiDoom.Engine.Renderer.BackScreen.Intf.pas',
+  DelphiDoom.Engine.GlRendererBackScreen in '..\OpenGl\Legacy\DelphiDoom.Engine.GlRendererBackScreen.pas',
   DelphiDoom.Engine.Renderer.Wipe.Intf in '..\Base\DelphiDoom.Engine.Renderer.Wipe.Intf.pas',
   DelphiDoom.Engine.GlRendererWipe in '..\OpenGl\Legacy\DelphiDoom.Engine.GlRendererWipe.pas',
   DelphiDoom.Engine.Screenshot.Intf in '..\Base\DelphiDoom.Engine.Screenshot.Intf.pas',

@@ -1290,6 +1290,8 @@ uses
   DelphiDoom.Engine.Renderer.Hud in '..\Base\DelphiDoom.Engine.Renderer.Hud.pas',
   DelphiDoom.Engine.Renderer.RuleSteps.Intf in '..\Base\DelphiDoom.Engine.Renderer.RuleSteps.Intf.pas',
   DelphiDoom.Engine.Renderer.RuleSteps in '..\Base\DelphiDoom.Engine.Renderer.RuleSteps.pas',
+  DelphiDoom.Engine.Renderer.BackScreen.Intf in '..\Base\DelphiDoom.Engine.Renderer.BackScreen.Intf.pas',
+  DelphiDoom.Engine.Renderer.BackScreen in '..\Base\DelphiDoom.Engine.Renderer.BackScreen.pas',
   DelphiDoom.Engine.Renderer.Wipe.Intf in '..\Base\DelphiDoom.Engine.Renderer.Wipe.Intf.pas',
   DelphiDoom.Engine.Renderer.Wipe in '..\Base\DelphiDoom.Engine.Renderer.Wipe.pas',
   DelphiDoom.Engine.Screenshot.Intf in '..\Base\DelphiDoom.Engine.Screenshot.Intf.pas',

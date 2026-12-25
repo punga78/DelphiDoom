@@ -1285,6 +1285,8 @@ uses
   DelphiDoom.Engine.GlRendererHud in '..\OpenGl\Legacy\DelphiDoom.Engine.GlRendererHud.pas',
   DelphiDoom.Engine.Renderer.RuleSteps.Intf in '..\Base\DelphiDoom.Engine.Renderer.RuleSteps.Intf.pas',
   DelphiDoom.Engine.GlRendererRuleSteps in '..\OpenGl\Legacy\DelphiDoom.Engine.GlRendererRuleSteps.pas',
+  DelphiDoom.Engine.Renderer.BackScreen.Intf in '..\Base\DelphiDoom.Engine.Renderer.BackScreen.Intf.pas',
+  DelphiDoom.Engine.GlRendererBackScreen in '..\OpenGl\Legacy\DelphiDoom.Engine.GlRendererBackScreen.pas',
   DelphiDoom.Engine.Renderer.ColormapSteps.Intf in '..\Base\DelphiDoom.Engine.Renderer.ColormapSteps.Intf.pas',
   DelphiDoom.Engine.GlRendererColormapSteps in '..\OpenGl\Legacy\DelphiDoom.Engine.GlRendererColormapSteps.pas',
   DelphiDoom.Engine.Screenshot.Intf in '..\Base\DelphiDoom.Engine.Screenshot.Intf.pas',
