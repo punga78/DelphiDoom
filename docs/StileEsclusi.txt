@@ -21,3 +21,6 @@ Tests\Data\Stile
 Tests\Data\Strati
 Tests\Data\Delega
 Tests\Source\DelphiDoom.Tests.Renderer.ClipperOriginal.pas
+# Strumenti di verifica e oracoli del vecchio assembler: fuori dalle regole (decisione del 2026-12-25, #262)
+Tools\Verifica
+Tests\Source\DelphiDoom.Tests.AsmParity.Oracles.pas

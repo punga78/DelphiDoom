@@ -1,415 +1,3238 @@
 # Stato dello stile del codice
 
-File generato da `Tools\Verifica\Controlla-Stile.ps1 -Completo` il 2026-12-11 (commit di partenza 64d4132be): non si modifica a mano. Regole, modi ed eccezioni: [STILE.md](STILE.md) (issue #260).
+File generato da `Tools\Verifica\Controlla-Stile.ps1 -Completo` il 2026-12-25 (commit di partenza 2504bd028): non si modifica a mano. Regole, modi ed eccezioni: [STILE.md](STILE.md) (issue #260).
 
 ## Riepilogo
 
 | Voce | Valore |
 |---|---:|
-| Unit scansionate (.pas e .dpr) | 7276 |
-| Unit conformi (nessuna violazione, escluse le informative) | 397 (5.5%) |
-| Unit con violazioni | 6879 |
-| Violazioni (escluse le informative) | 78381 |
-| Violazioni informative (S17) | 10065 |
-| Unit enormi (oltre 3000 righe o in docs\StileEnormi.txt) | 31 |
-| Unit escluse (terze parti, docs\StileEsclusi.txt) | 180 |
+| Unit scansionate (.pas e .dpr) | 9083 |
+| Unit conformi (nessuna violazione, escluse le informative) | 4557 (50.2%) |
+| Unit con violazioni | 4526 |
+| Violazioni (escluse le informative) | 5767 |
+| Violazioni informative (S17) | 17316 |
+| Unit enormi (oltre 3000 righe o in docs\StileEnormi.txt) | 27 |
+| Unit escluse (terze parti, docs\StileEsclusi.txt) | 337 |
 | Unit non analizzate (errore dello strumento) | 0 |
 
 ## Violazioni per regola
 
 | Regola | Gravita | Cosa chiede | Violazioni | Unit coinvolte | di cui procedurali |
 |---|---|---|---:|---:|---:|
-| S02 | media | intestazione di licenza {****...} nelle prime righe | 1 | 1 | - |
-| S03 | media | {$I <file>} subito dopo la riga unit | 6802 | 6802 | - |
+| S02 | media | intestazione di licenza {****...} nelle prime righe | 0 | 0 | - |
+| S03 | media | {$I <file>} subito dopo la riga unit | 4425 | 4425 | - |
 | S04 | bassa | direttive {$IFDEF/IFNDEF/ELSE/ENDIF/IF} a colonna 0 | 0 | 0 | - |
-| S05 | alta | una sola classe, record o interfaccia principale per unit | 1138 | 1138 | - |
-| S06 | media | nomi dei tipi T/I/E + PascalCase (eccezioni E...) | 544 | 193 | - |
-| S07 | media | campi privati e protetti con prefisso F | 200 | 33 | - |
-| S08 | media | parametri con prefisso A | 23469 | 694 | 9970 |
-| S09 | media | variabili locali con prefisso L | 16135 | 576 | 6390 |
-| S10 | media | string e record per valore con const, var o out | 133 | 37 | 61 |
+| S05 | alta | una sola classe, record o interfaccia principale per unit | 981 | 981 | - |
+| S06 | media | nomi dei tipi T/I/E + PascalCase (eccezioni E...) | 302 | 102 | - |
+| S07 | media | campi privati e protetti con prefisso F | 0 | 0 | - |
+| S08 | media | parametri con prefisso A | 0 | 0 | 0 |
+| S09 | media | variabili locali con prefisso L | 0 | 0 | 0 |
+| S10 | media | string e record per valore con const, var o out | 0 | 0 | 0 |
 | S11 | alta | "except end" vuoto | 0 | 0 | - |
-| S12 | media | begin su riga propria | 0 | 0 | - |
-| S13 | bassa | membri pubblici con /// <summary> | 25761 | 3605 | - |
-| S14 | media | Assigned() al posto di = nil e <> nil | 3641 | 664 | - |
+| S12 | media | begin su riga propria | 25 | 1 | - |
+| S13 | bassa | membri pubblici con /// <summary> | 0 | 0 | - |
+| S14 | media | Assigned() al posto di = nil e <> nil | 0 | 0 | - |
 | S15 | bassa | nessun TAB nei sorgenti | 0 | 0 | - |
-| S16 | alta | niente asm ne {$L} nel codice | 91 | 8 | - |
-| S17 | bassa | righe fino a 120 colonne (informativa) | 10065 | 2075 | - |
-| S18 | media | messaggi delle eccezioni in costanti S..., non stringhe letterali | 466 | 231 | - |
+| S16 | alta | niente asm ne {$L} nel codice | 34 | 4 | - |
+| S17 | bassa | righe fino a 120 colonne (informativa) | 17316 | 2984 | - |
+| S18 | media | messaggi delle eccezioni in costanti S..., non stringhe letterali | 0 | 0 | - |
 
-Nota su S05: la regola e' applicata alla lettera (classi, record e interfacce di primo livello, escluse eccezioni, dichiarazioni anticipate, tipi annidati e unit `*.Types`); 229 unit `*.Intf` su 1138 hanno piu' interfacce e rientrano nel conteggio: se vanno ammesse, si decide qui e si aggiorna docs\STILE.md.
+Nota su S05: la regola e' applicata alla lettera (classi, record e interfacce di primo livello, escluse eccezioni, dichiarazioni anticipate, tipi annidati e unit `*.Types`); 148 unit `*.Intf` su 981 hanno piu' interfacce e rientrano nel conteggio: se vanno ammesse, si decide qui e si aggiorna docs\STILE.md.
 
-Nota su S13: la regola copre i membri pubblici di classi, record e interfacce di primo livello della sezione interface; le violazioni sono 21701 in classi, 869 in record e 3191 in interfacce (per chiedere solo le classi si restringe la regola e si aggiorna docs\STILE.md).
+Nota su S13: la regola copre i membri pubblici di classi, record e interfacce di primo livello della sezione interface; le violazioni sono 0 in classi, 0 in record e 0 in interfacce (per chiedere solo le classi si restringe la regola e si aggiorna docs\STILE.md).
 
 ## Per cartella di primo livello
 
 | Cartella | Unit | Conformi | Violazioni |
 |---|---:|---:|---:|
-| `(radice)` | 1 | 1 | 0 |
-| `Framework` | 1164 | 10 | 9746 |
-| `Games` | 1235 | 18 | 7233 |
-| `IdTech1` | 1423 | 61 | 40688 |
-| `IdTech4` | 889 | 112 | 4428 |
-| `Strumenti` | 146 | 3 | 1669 |
-| `Tests` | 2274 | 186 | 12043 |
-| `Tools` | 144 | 6 | 2574 |
+| `Framework` | 1337 | 829 | 567 |
+| `Games` | 1472 | 1296 | 278 |
+| `IdTech1` | 1494 | 554 | 1290 |
+| `IdTech4` | 1674 | 950 | 804 |
+| `Strumenti` | 146 | 3 | 167 |
+| `Tests` | 2960 | 925 | 2661 |
 
 ## Per cartella di secondo livello
 
 | Cartella | Unit | Conformi | Violazioni |
 |---|---:|---:|---:|
-| `(radice)` | 1 | 1 | 0 |
-| `Framework\Audio` | 54 | 0 | 206 |
-| `Framework\AudioMix` | 11 | 0 | 30 |
-| `Framework\Base\Bytes` | 4 | 0 | 19 |
-| `Framework\Formati\Cinematic` | 30 | 0 | 113 |
-| `Framework\Base\Clock` | 8 | 0 | 35 |
-| `Framework\Base\CommandLine` | 14 | 0 | 65 |
-| `Framework\Formati\Compression` | 12 | 0 | 38 |
-| `Framework\Base\Configuration` | 10 | 0 | 95 |
-| `Framework\Base\Console` | 58 | 0 | 347 |
-| `Framework\Scripting\Ddc` | 3 | 1 | 82 |
-| `Framework\Formati\Flic` | 2 | 0 | 12 |
-| `Framework\Sistema\GameHost` | 25 | 0 | 87 |
-| `Framework\Matematica\GameMath` | 19 | 0 | 350 |
-| `Framework\Matematica\Geometry` | 17 | 0 | 238 |
-| `Framework\Matematica\IdLib` | 26 | 0 | 521 |
-| `Framework\Formati\Imaging` | 26 | 0 | 83 |
-| `Framework\Sistema\Input` | 11 | 0 | 71 |
-| `Framework\Formati\Jpeg` | 37 | 1 | 116 |
-| `Framework\Base\Logging` | 5 | 0 | 16 |
-| `Framework\Audio\Midi\M2m` | 10 | 0 | 21 |
-| `Framework\Matematica\MathCore` | 89 | 0 | 1455 |
-| `Framework\Audio\Midi\Midi` | 9 | 0 | 25 |
-| `Framework\Audio\Formati\Mikmod` | 28 | 1 | 148 |
-| `Framework\Formati\Models` | 121 | 0 | 906 |
-| `Framework\Audio\Formati\Mp3` | 24 | 1 | 472 |
-| `Framework\Sistema\NetTransport` | 5 | 0 | 12 |
-| `Framework\Audio\Formati\Ogg` | 7 | 0 | 35 |
-| `Framework\Sistema\OpenGlBinding` | 12 | 0 | 247 |
-| `Framework\Audio\Midi\Opl` | 13 | 0 | 99 |
-| `Framework\Formati\Palette` | 25 | 0 | 81 |
-| `Framework\Sistema\Platform` | 21 | 0 | 91 |
-| `Framework\Formati\Png` | 26 | 1 | 80 |
-| `Framework\Base\Scanner` | 48 | 0 | 346 |
-| `Framework\Sistema\Screenshot` | 11 | 0 | 28 |
-| `Framework\Scripting\Script` | 13 | 1 | 128 |
-| `Framework\Scripting\ScriptHost` | 78 | 0 | 1368 |
-| `Framework\Base\Serializer` | 14 | 0 | 73 |
-| `Framework\Audio\Formati\Sndfile` | 6 | 1 | 20 |
-| `Framework\Audio\Formati\Sound` | 49 | 0 | 158 |
-| `Framework\Formati\Texture` | 33 | 0 | 92 |
-| `Framework\Base\Threading` | 10 | 0 | 36 |
-| `Framework\Sistema\Video` | 29 | 0 | 140 |
-| `Framework\Formati\Wad` | 58 | 1 | 483 |
-| `Framework\Audio\Midi\Xmi` | 20 | 1 | 58 |
-| `Framework\Base\Yaml` | 25 | 0 | 583 |
-| `Framework\Formati\Zlib` | 8 | 1 | 37 |
-| `Games\Greed` | 172 | 1 | 975 |
-| `Games\Keen` | 113 | 1 | 1059 |
-| `Games\OpenXcom` | 25 | 0 | 109 |
-| `Games\Racing` | 23 | 0 | 127 |
-| `Games\War` | 300 | 16 | 1030 |
-| `Games\Xcom\Audio` | 20 | 0 | 137 |
-| `Games\Xcom\Basescape` | 51 | 0 | 198 |
-| `Games\Xcom\Battle` | 48 | 0 | 619 |
-| `Games\Xcom\BattleStates` | 34 | 0 | 197 |
-| `Games\Xcom\Battlescape` | 11 | 0 | 86 |
-| `Games\Xcom\Debriefing` | 18 | 0 | 73 |
-| `Games\Xcom\Engine` | 86 | 0 | 424 |
-| `Games\Xcom\Formats` | 28 | 0 | 98 |
-| `Games\Xcom\Geoscape` | 51 | 0 | 233 |
-| `Games\Xcom\Menu` | 42 | 0 | 183 |
-| `Games\Xcom\Mod` | 56 | 0 | 734 |
-| `Games\Xcom\Save` | 54 | 0 | 526 |
-| `Games\Xcom\Strategy` | 30 | 0 | 124 |
-| `Games\Xcom\Surface` | 23 | 0 | 71 |
-| `Games\Xcom\Ufopaedia` | 26 | 0 | 48 |
-| `Games\Xcom\Ui` | 24 | 0 | 182 |
-| `IdTech1\Acs` | 22 | 0 | 228 |
-| `IdTech1\Actions` | 5 | 0 | 16 |
-| `IdTech1\ActorDef` | 25 | 0 | 78 |
-| `IdTech1\Automap` | 11 | 0 | 66 |
-| `IdTech1\Base` | 475 | 36 | 17548 |
-| `IdTech1\Blockmap` | 6 | 0 | 11 |
-| `IdTech1\Common` | 1 | 0 | 1187 |
-| `IdTech1\Definitions` | 9 | 0 | 28 |
-| `IdTech1\Dehacked` | 35 | 0 | 101 |
+| `Framework\Audio` | 222 | 32 | 212 |
+| `Framework\AudioMix` | 13 | 7 | 6 |
+| `Framework\Base` | 237 | 212 | 30 |
+| `Framework\Formati` | 458 | 387 | 80 |
+| `Framework\Matematica` | 160 | 80 | 82 |
+| `Framework\Scripting` | 113 | 79 | 39 |
+| `Framework\Sistema` | 134 | 32 | 118 |
+| `Games\Greed` | 206 | 182 | 48 |
+| `Games\Keen` | 169 | 153 | 32 |
+| `Games\OpenXcom` | 25 | 20 | 5 |
+| `Games\Racing` | 37 | 35 | 4 |
+| `Games\War` | 332 | 320 | 24 |
+| `Games\Xcom` | 703 | 586 | 165 |
+| `IdTech1\Acs` | 22 | 0 | 31 |
+| `IdTech1\Actions` | 5 | 0 | 7 |
+| `IdTech1\ActorDef` | 25 | 0 | 26 |
+| `IdTech1\Automap` | 11 | 0 | 14 |
+| `IdTech1\Base` | 506 | 284 | 341 |
+| `IdTech1\Blockmap` | 6 | 0 | 7 |
+| `IdTech1\Common` | 4 | 3 | 32 |
+| `IdTech1\Definitions` | 9 | 0 | 10 |
+| `IdTech1\Dehacked` | 35 | 0 | 38 |
 | `IdTech1\Demo` | 5 | 0 | 5 |
-| `IdTech1\Doom` | 47 | 3 | 3094 |
-| `IdTech1\DynLights` | 11 | 0 | 56 |
-| `IdTech1\Endoom` | 21 | 0 | 92 |
-| `IdTech1\EngineSystem` | 23 | 0 | 103 |
-| `IdTech1\GameData` | 6 | 0 | 35 |
-| `IdTech1\GameState` | 1 | 0 | 4 |
-| `IdTech1\GlAutomap` | 4 | 0 | 17 |
+| `IdTech1\Doom` | 50 | 34 | 64 |
+| `IdTech1\DynLights` | 11 | 0 | 12 |
+| `IdTech1\Endoom` | 21 | 0 | 23 |
+| `IdTech1\EngineSystem` | 23 | 0 | 24 |
+| `IdTech1\GameData` | 6 | 0 | 7 |
+| `IdTech1\GameState` | 1 | 0 | 1 |
+| `IdTech1\GlAutomap` | 4 | 0 | 5 |
 | `IdTech1\GlContext` | 4 | 0 | 5 |
-| `IdTech1\GlLevel` | 6 | 0 | 20 |
-| `IdTech1\GlMath` | 5 | 0 | 13 |
-| `IdTech1\GlScene` | 6 | 0 | 16 |
-| `IdTech1\GlTexture` | 6 | 0 | 7 |
-| `IdTech1\Glbsp` | 25 | 1 | 178 |
-| `IdTech1\Heretic` | 43 | 3 | 3139 |
-| `IdTech1\Hexen` | 52 | 3 | 4527 |
-| `IdTech1\Hud` | 18 | 0 | 54 |
-| `IdTech1\IdTech` | 4 | 0 | 26 |
-| `IdTech1\Info` | 12 | 0 | 34 |
-| `IdTech1\Iwad` | 15 | 0 | 59 |
-| `IdTech1\MapInfo` | 16 | 0 | 55 |
-| `IdTech1\MusInfo` | 6 | 0 | 26 |
-| `IdTech1\Net` | 11 | 0 | 196 |
-| `IdTech1\Nodes` | 16 | 0 | 49 |
+| `IdTech1\GlLevel` | 6 | 0 | 8 |
+| `IdTech1\GlMath` | 5 | 0 | 5 |
+| `IdTech1\GlScene` | 6 | 0 | 7 |
+| `IdTech1\GlTexture` | 6 | 0 | 6 |
+| `IdTech1\Glbsp` | 25 | 1 | 27 |
+| `IdTech1\Heretic` | 46 | 29 | 53 |
+| `IdTech1\Hexen` | 55 | 52 | 10 |
+| `IdTech1\Hud` | 18 | 0 | 19 |
+| `IdTech1\IdTech` | 4 | 0 | 4 |
+| `IdTech1\Info` | 12 | 0 | 13 |
+| `IdTech1\Iwad` | 15 | 0 | 16 |
+| `IdTech1\MapInfo` | 16 | 0 | 20 |
+| `IdTech1\MusInfo` | 6 | 0 | 7 |
+| `IdTech1\Net` | 11 | 0 | 13 |
+| `IdTech1\Nodes` | 16 | 0 | 17 |
 | `IdTech1\Obituary` | 6 | 0 | 7 |
-| `IdTech1\OpenGl` | 66 | 8 | 1434 |
-| `IdTech1\Parity` | 19 | 1 | 54 |
-| `IdTech1\Radix` | 109 | 1 | 1879 |
-| `IdTech1\Renderer` | 30 | 0 | 146 |
-| `IdTech1\ScriptEngine` | 9 | 0 | 1518 |
-| `IdTech1\Specials` | 3 | 0 | 11 |
-| `IdTech1\Speed` | 44 | 2 | 441 |
-| `IdTech1\Strife` | 46 | 3 | 3481 |
-| `IdTech1\TableExport` | 16 | 0 | 76 |
-| `IdTech1\TextureDefs` | 10 | 0 | 29 |
-| `IdTech1\Thinkers` | 54 | 0 | 122 |
-| `IdTech1\Udmf` | 32 | 0 | 212 |
-| `IdTech1\Voxel` | 22 | 0 | 182 |
-| `IdTech1\Zone` | 5 | 0 | 23 |
-| `IdTech4\Aas` | 100 | 1 | 562 |
-| `IdTech4\BotAi` | 124 | 0 | 476 |
-| `IdTech4\Collision` | 54 | 0 | 207 |
-| `IdTech4\D3Game` | 68 | 43 | 215 |
-| `IdTech4\D3Host` | 21 | 6 | 224 |
-| `IdTech4\Decl` | 104 | 0 | 629 |
-| `IdTech4\Doom3` | 15 | 15 | 0 |
-| `IdTech4\DoomScript` | 21 | 0 | 248 |
-| `IdTech4\Gui` | 88 | 0 | 622 |
-| `IdTech4\MapFile` | 93 | 0 | 352 |
-| `IdTech4\NetQ3` | 19 | 0 | 88 |
-| `IdTech4\Pmove` | 21 | 0 | 55 |
-| `IdTech4\Q3Host` | 77 | 6 | 458 |
-| `IdTech4\Q3Render` | 49 | 26 | 146 |
-| `IdTech4\Quake3` | 23 | 15 | 22 |
-| `IdTech4\Qvm` | 12 | 0 | 124 |
-| `Strumenti\DD_IDE` | 29 | 1 | 687 |
-| `Strumenti\DD_Tools` | 21 | 1 | 115 |
-| `Strumenti\EndoomEditor` | 3 | 0 | 67 |
-| `Strumenti\Font` | 13 | 0 | 42 |
-| `Strumenti\FontEditor` | 3 | 0 | 58 |
-| `Strumenti\Ide` | 40 | 0 | 196 |
-| `Strumenti\Launcher` | 9 | 1 | 303 |
-| `Strumenti\ToolsCore` | 9 | 0 | 71 |
-| `Strumenti\VoxelEditor` | 19 | 0 | 130 |
-| `Tests` | 127 | 127 | 0 |
-| `Tests\Shim` | 67 | 0 | 338 |
-| `Tests\Source` | 2080 | 59 | 11705 |
-| `Tools\Verifica` | 144 | 6 | 2574 |
+| `IdTech1\OpenGl` | 74 | 35 | 53 |
+| `IdTech1\Parity` | 19 | 1 | 19 |
+| `IdTech1\Radix` | 109 | 28 | 96 |
+| `IdTech1\Renderer` | 34 | 6 | 30 |
+| `IdTech1\ScriptEngine` | 9 | 7 | 2 |
+| `IdTech1\Specials` | 3 | 0 | 4 |
+| `IdTech1\Speed` | 44 | 10 | 40 |
+| `IdTech1\Strife` | 49 | 46 | 10 |
+| `IdTech1\TableExport` | 28 | 14 | 17 |
+| `IdTech1\TextureDefs` | 11 | 4 | 7 |
+| `IdTech1\Thinkers` | 54 | 0 | 62 |
+| `IdTech1\Udmf` | 32 | 0 | 34 |
+| `IdTech1\Voxel` | 22 | 0 | 25 |
+| `IdTech1\Zone` | 5 | 0 | 7 |
+| `IdTech4\Aas` | 100 | 2 | 111 |
+| `IdTech4\BotAi` | 124 | 0 | 128 |
+| `IdTech4\Collision` | 54 | 3 | 55 |
+| `IdTech4\D3Backend` | 127 | 127 | 0 |
+| `IdTech4\D3Game` | 373 | 364 | 9 |
+| `IdTech4\D3Host` | 30 | 15 | 20 |
+| `IdTech4\D3Render` | 114 | 114 | 0 |
+| `IdTech4\D3Sound` | 21 | 21 | 0 |
+| `IdTech4\Decl` | 105 | 6 | 115 |
+| `IdTech4\Doom3` | 90 | 90 | 0 |
+| `IdTech4\DoomScript` | 21 | 1 | 24 |
+| `IdTech4\Gui` | 88 | 0 | 103 |
+| `IdTech4\MapFile` | 93 | 0 | 98 |
+| `IdTech4\NetQ3` | 22 | 7 | 16 |
+| `IdTech4\Pmove` | 21 | 0 | 22 |
+| `IdTech4\Q3Host` | 133 | 75 | 67 |
+| `IdTech4\Q3Render` | 61 | 45 | 18 |
+| `IdTech4\Quake3` | 85 | 80 | 5 |
+| `IdTech4\Qvm` | 12 | 0 | 13 |
+| `Strumenti\DD_IDE` | 29 | 1 | 33 |
+| `Strumenti\DD_Tools` | 21 | 1 | 21 |
+| `Strumenti\EndoomEditor` | 3 | 0 | 4 |
+| `Strumenti\Font` | 13 | 0 | 14 |
+| `Strumenti\FontEditor` | 3 | 0 | 4 |
+| `Strumenti\Ide` | 40 | 0 | 48 |
+| `Strumenti\Launcher` | 9 | 1 | 12 |
+| `Strumenti\ToolsCore` | 9 | 0 | 10 |
+| `Strumenti\VoxelEditor` | 19 | 0 | 21 |
+| `Tests` | 133 | 133 | 0 |
+| `Tests\Shim` | 70 | 18 | 69 |
+| `Tests\Source` | 2757 | 774 | 2592 |
 
 ## Le 50 unit con piu' violazioni
 
 | Unit | Righe | Violazioni | Regole principali |
 |---|---:|---:|---|
-| `IdTech1\Base\p_common.pas` | 12579 | 1859 | S08 x 814, S09 x 556, S13 x 314 |
-| `IdTech1\Common\d_delphi.pas` | 6812 | 1187 | S08 x 788, S09 x 223, S13 x 109 |
-| `IdTech1\Hexen\DelphiDoom.Engine.World.EnemyRules.pas` | 6355 | 876 | S08 x 362, S09 x 248, S13 x 161 |
-| `IdTech1\Base\r_clipper.pas` | 7204 | 817 | S08 x 452, S09 x 324, S13 x 31 |
-| `IdTech1\Base\v_video.pas` | 3621 | 715 | S08 x 474, S09 x 226, S14 x 8 |
-| `Tests\Source\DelphiDoom.Tests.ScriptHost.OldSectorSpecials.pas` | 1512 | 579 | S08 x 496, S09 x 76, S10 x 6 |
-| `IdTech1\Strife\DelphiDoom.Engine.World.EnemyRules.pas` | 4195 | 537 | S08 x 230, S09 x 151, S13 x 100 |
-| `IdTech1\Strife\m_menu.pas` | 7678 | 469 | S08 x 293, S09 x 137, S13 x 21 |
-| `IdTech1\ScriptEngine\psi_map.pas` | 1464 | 452 | S08 x 450, S03 x 1, S14 x 1 |
-| `IdTech1\Heretic\DelphiDoom.Engine.World.EnemyRules.pas` | 3214 | 449 | S08 x 218, S09 x 102, S13 x 88 |
-| `IdTech1\Base\r_segs2.pas` | 5073 | 445 | S08 x 404, S09 x 28, S13 x 9 |
-| `IdTech1\Heretic\m_menu.pas` | 7463 | 443 | S08 x 280, S09 x 131, S13 x 17 |
-| `IdTech1\Base\mt_utils.pas` | 765 | 440 | S08 x 422, S14 x 9, S09 x 5 |
-| `IdTech1\Hexen\m_menu.pas` | 7560 | 440 | S08 x 276, S09 x 131, S13 x 18 |
-| `IdTech1\ScriptEngine\psi_game.pas` | 4202 | 439 | S08 x 392, S13 x 22, S09 x 13 |
-| `IdTech1\Doom\m_menu.pas` | 7942 | 433 | S08 x 278, S09 x 118, S13 x 19 |
-| `IdTech1\Hexen\DelphiDoom.Engine.World.PspriteRules.pas` | 2496 | 432 | S08 x 188, S09 x 132, S13 x 57 |
-| `IdTech1\Hexen\DelphiDoom.Engine.World.MobjRules.pas` | 2947 | 410 | S08 x 254, S09 x 85, S14 x 56 |
-| `IdTech1\Base\r_sprite.pas` | 3285 | 409 | S09 x 316, S08 x 58, S13 x 30 |
-| `IdTech1\Doom\DelphiDoom.Engine.World.EnemyRules.pas` | 3058 | 372 | S08 x 156, S09 x 112, S13 x 60 |
-| `IdTech1\Base\r_softlights.pas` | 1751 | 343 | S09 x 237, S08 x 69, S14 x 26 |
-| `IdTech1\Base\p_maputl.pas` | 2103 | 341 | S09 x 152, S08 x 144, S14 x 27 |
-| `IdTech1\Base\r_things.pas` | 3081 | 327 | S09 x 192, S08 x 84, S14 x 31 |
-| `IdTech1\Strife\DelphiDoom.Engine.World.MobjRules.pas` | 1674 | 326 | S08 x 276, S09 x 24, S14 x 17 |
-| `IdTech1\Heretic\DelphiDoom.Engine.World.MobjRules.pas` | 1838 | 323 | S08 x 246, S09 x 44, S14 x 26 |
-| `IdTech1\Radix\radix_actions.pas` | 2792 | 321 | S09 x 163, S08 x 84, S06 x 41 |
-| `IdTech1\Base\r_voxels.pas` | 2136 | 315 | S09 x 195, S08 x 76, S14 x 24 |
-| `IdTech1\Base\r_batchcolumn.pas` | 2576 | 307 | S09 x 278, S13 x 27, S03 x 1 |
-| `IdTech1\Heretic\DelphiDoom.Engine.World.PspriteRules.pas` | 1934 | 297 | S08 x 152, S09 x 80, S13 x 47 |
-| `IdTech1\Doom\DelphiDoom.Engine.World.MobjRules.pas` | 1508 | 290 | S08 x 248, S14 x 21, S09 x 17 |
-| `Games\Keen\DelphiDoom.Keen.Intf.pas` | 826 | 281 | S13 x 279, S03 x 1, S05 x 1 |
-| `IdTech1\Base\po_man.pas` | 1962 | 277 | S09 x 121, S08 x 110, S14 x 28 |
-| `IdTech1\Base\p_map.pas` | 2957 | 271 | S09 x 135, S08 x 109, S14 x 25 |
-| `IdTech1\Base\s_sound.pas` | 2128 | 268 | S08 x 115, S09 x 60, S14 x 48 |
-| `IdTech1\Base\udmf_spec.pas` | 2177 | 268 | S09 x 180, S08 x 66, S13 x 12 |
-| `IdTech1\Base\r_main.pas` | 2971 | 267 | S08 x 128, S09 x 96, S13 x 30 |
-| `IdTech1\Base\r_slopes.pas` | 2200 | 248 | S09 x 156, S08 x 50, S14 x 34 |
-| `IdTech1\Hexen\DelphiDoom.Engine.World.InterRules.pas` | 2459 | 238 | S08 x 122, S09 x 60, S14 x 34 |
-| `IdTech1\Base\p_sight.pas` | 1947 | 233 | S09 x 123, S08 x 92, S14 x 11 |
-| `Games\Xcom\Battle\DelphiDoom.XcomBattle.Model.pas` | 3028 | 232 | S13 x 230, S03 x 1, S05 x 1 |
-| `IdTech1\Hexen\DelphiDoom.Engine.World.MapRules.pas` | 1533 | 230 | S08 x 168, S09 x 34, S14 x 22 |
-| `IdTech1\Hexen\a_action.pas` | 1579 | 222 | S08 x 104, S09 x 53, S13 x 49 |
-| `Tools\Verifica\167\HarnessVoxel.dpr` | 1126 | 215 | S09 x 194, S08 x 19, S14 x 2 |
-| `IdTech1\Base\r_hires.pas` | 1460 | 213 | S09 x 129, S08 x 62, S13 x 21 |
-| `Framework\Sistema\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.Thunks.pas` | 612 | 207 | S08 x 206, S03 x 1 |
-| `IdTech1\Hexen\sv_save.pas` | 2922 | 196 | S09 x 129, S08 x 44, S14 x 18 |
-| `IdTech1\Base\p_slopes.pas` | 704 | 193 | S08 x 116, S09 x 60, S13 x 10 |
-| `IdTech1\Base\p_mobj.pas` | 1411 | 191 | S08 x 117, S09 x 62, S14 x 11 |
-| `IdTech1\OpenGl\Legacy\gl_tex.pas` | 1650 | 191 | S08 x 96, S09 x 69, S14 x 25 |
-| `IdTech1\Doom\DelphiDoom.Engine.World.MapRules.pas` | 1104 | 189 | S08 x 164, S14 x 11, S09 x 9 |
+| `IdTech1\Common\d_delphi.pas` | 6345 | 32 | S16 x 22, S06 x 8, S03 x 1 |
+| `Tests\Source\DelphiDoom.Tests.XcomBattlescape.ModSprites.pas` | 378 | 26 | S12 x 25, S05 x 1 |
+| `IdTech1\Doom\p_spec_h.pas` | 613 | 19 | S06 x 18, S05 x 1 |
+| `IdTech1\Base\p_mobj_h.pas` | 3647 | 17 | S06 x 15, S03 x 1, S05 x 1 |
+| `IdTech1\Heretic\p_spec_h.pas` | 414 | 13 | S06 x 12, S05 x 1 |
+| `IdTech1\Base\doomdata.pas` | 341 | 10 | S06 x 8, S03 x 1, S05 x 1 |
+| `IdTech1\Doom\d_player.pas` | 909 | 10 | S06 x 9, S05 x 1 |
+| `Tests\Source\DelphiDoom.Tests.Hud.Legacy.pas` | 1343 | 10 | S06 x 8, S03 x 1, S05 x 1 |
+| `IdTech1\Base\nd_main.pas` | 385 | 9 | S06 x 8, S05 x 1 |
+| `IdTech1\Heretic\d_player.pas` | 851 | 9 | S06 x 8, S05 x 1 |
+| `IdTech1\Base\r_voxels.pas` | 2152 | 8 | S06 x 7, S05 x 1 |
+| `IdTech1\Doom\m_menu.pas` | 7924 | 8 | S06 x 7, S05 x 1 |
+| `IdTech1\Acs\DelphiDoom.Acs.Parser.pas` | 1919 | 7 | S06 x 5, S03 x 1, S05 x 1 |
+| `IdTech1\Base\m_fixed.pas` | 936 | 7 | S16 x 7 |
+| `IdTech1\Base\p_udmf.pas` | 245 | 7 | S06 x 5, S03 x 1, S05 x 1 |
+| `IdTech1\Base\s_sound.pas` | 2288 | 7 | S06 x 6, S05 x 1 |
+| `IdTech1\OpenGl\Legacy\DelphiDoom.Engine.GlScene.Types.pas` | 162 | 7 | S06 x 6, S03 x 1 |
+| `Tests\Source\DelphiDoom.Tests.OpenGl.OldFlatCarver.pas` | 407 | 7 | S06 x 5, S03 x 1, S05 x 1 |
+| `Tests\Source\DelphiDoom.Tests.OpenGl.OldSceneDrawList.pas` | 222 | 7 | S06 x 5, S03 x 1, S05 x 1 |
+| `Tests\Source\DelphiDoom.Tests.Thinkers.OldScroll.pas` | 255 | 7 | S06 x 5, S03 x 1, S05 x 1 |
+| `Tests\Source\DelphiDoom.Tests.InfoTables.LegacyInfo.pas` | 1133 | 6 | S06 x 4, S03 x 1, S05 x 1 |
+| `Tests\Source\DelphiDoom.Tests.Thinkers.OldFloors.pas` | 690 | 6 | S06 x 4, S03 x 1, S05 x 1 |
+| `IdTech1\Base\p_umapinfo.pas` | 105 | 5 | S06 x 3, S03 x 1, S05 x 1 |
+| `IdTech1\Base\r_batchsky.pas` | 741 | 5 | S06 x 4, S03 x 1 |
+| `IdTech1\Base\r_visplanes.pas` | 132 | 5 | S06 x 3, S03 x 1, S05 x 1 |
+| `IdTech1\Base\r_wall32.pas` | 729 | 5 | S06 x 3, S03 x 1, S05 x 1 |
+| `IdTech1\Base\r_wall8.pas` | 753 | 5 | S06 x 3, S03 x 1, S05 x 1 |
+| `IdTech1\Doom\st_lib.pas` | 580 | 5 | S06 x 4, S05 x 1 |
+| `IdTech1\Heretic\m_menu.pas` | 7442 | 5 | S06 x 4, S05 x 1 |
+| `IdTech1\Hexen\m_menu.pas` | 7515 | 5 | S06 x 4, S05 x 1 |
+| `IdTech1\OpenGl\Legacy\gl_defs.pas` | 192 | 5 | S06 x 3, S03 x 1, S05 x 1 |
+| `IdTech1\OpenGl\Legacy\gl_types.pas` | 79 | 5 | S06 x 3, S03 x 1, S05 x 1 |
+| `IdTech1\Strife\m_menu.pas` | 7674 | 5 | S06 x 4, S05 x 1 |
+| `Tests\Shim\OpenGlGame\gl_defs.pas` | 124 | 5 | S06 x 3, S03 x 1, S05 x 1 |
+| `Tests\Source\DelphiDoom.Tests.Greed.FixedMath.pas` | 265 | 5 | S16 x 4, S03 x 1 |
+| `Tests\Source\DelphiDoom.Tests.InfoTables.LegacyParams.pas` | 1048 | 5 | S06 x 3, S03 x 1, S05 x 1 |
+| `Tests\Source\DelphiDoom.Tests.Thinkers.OldList.pas` | 244 | 5 | S06 x 3, S03 x 1, S05 x 1 |
+| `Tests\Source\DelphiDoom.Tests.Threading.Legacy.pas` | 537 | 5 | S06 x 3, S03 x 1, S05 x 1 |
+| `IdTech1\Base\d_think.pas` | 64 | 4 | S06 x 2, S03 x 1, S05 x 1 |
+| `IdTech1\Base\d_ticcmd.pas` | 102 | 4 | S06 x 2, S03 x 1, S05 x 1 |
+| `IdTech1\Base\r_trans8.pas` | 606 | 4 | S06 x 2, S03 x 1, S05 x 1 |
+| `IdTech1\Doom\DelphiDoom.Engine.World.SpecRules.pas` | 2651 | 4 | S06 x 3, S05 x 1 |
+| `IdTech1\Doom\info_h.pas` | 656 | 4 | S06 x 2, S03 x 1, S05 x 1 |
+| `IdTech1\Heretic\info_h.pas` | 1623 | 4 | S06 x 2, S03 x 1, S05 x 1 |
+| `IdTech1\Hexen\info_h.pas` | 3765 | 4 | S06 x 2, S03 x 1, S05 x 1 |
+| `IdTech1\Strife\info_h.pas` | 2445 | 4 | S06 x 2, S03 x 1, S05 x 1 |
+| `Tests\Shim\OpenGlGame\d_delphi.pas` | 164 | 4 | S06 x 2, S03 x 1, S05 x 1 |
+| `Tests\Shim\OpenGlGame\p_mobj_h.pas` | 39 | 4 | S06 x 2, S03 x 1, S05 x 1 |
+| `Tests\Source\DelphiDoom.Tests.OpenGl.OldAutomapBuffer.pas` | 211 | 4 | S06 x 2, S03 x 1, S05 x 1 |
+| `Tests\Source\DelphiDoom.Tests.OpenGl.OldTextureBuffers.pas` | 527 | 4 | S06 x 3, S03 x 1 |
 
 ## Unit enormi (controllate funzione per funzione nel diff)
 
 | Unit | Righe | Violazioni |
 |---|---:|---:|
-| `IdTech1\Hexen\info.pas` | 67613 | 7 |
-| `IdTech1\Strife\info.pas` | 45515 | 7 |
-| `IdTech1\Heretic\info.pas` | 28100 | 7 |
-| `IdTech1\Doom\info.pas` | 25303 | 7 |
-| `IdTech1\Base\p_common.pas` | 12579 | 1859 |
-| `Framework\Matematica\GameMath\DelphiDoom.MathCore.TableFixedSine.pas` | 10262 | 1 |
-| `Framework\Matematica\GameMath\DelphiDoom.MathCore.TableTanToAngleEx.pas` | 8215 | 1 |
-| `IdTech1\Doom\m_menu.pas` | 7942 | 433 |
-| `IdTech1\Strife\m_menu.pas` | 7678 | 469 |
-| `IdTech1\Hexen\m_menu.pas` | 7560 | 440 |
-| `IdTech1\Heretic\m_menu.pas` | 7463 | 443 |
-| `IdTech1\Base\r_clipper.pas` | 7204 | 817 |
-| `IdTech1\Common\d_delphi.pas` | 6812 | 1187 |
-| `IdTech1\Hexen\DelphiDoom.Engine.World.EnemyRules.pas` | 6355 | 876 |
-| `IdTech1\Base\r_segs2.pas` | 5073 | 445 |
-| `IdTech1\ScriptEngine\psi_game.pas` | 4202 | 439 |
-| `IdTech1\Strife\DelphiDoom.Engine.World.EnemyRules.pas` | 4195 | 537 |
-| `IdTech1\Hexen\info_h.pas` | 3749 | 4 |
-| `IdTech1\Base\p_mobj_h.pas` | 3639 | 17 |
-| `IdTech1\Base\v_video.pas` | 3621 | 715 |
-| `IdTech1\Strife\sounddata.pas` | 3582 | 4 |
-| `IdTech1\Doom\g_game.pas` | 3404 | 180 |
-| `IdTech1\Base\r_sprite.pas` | 3285 | 409 |
-| `IdTech1\Heretic\g_game.pas` | 3259 | 172 |
-| `IdTech1\Doom\d_main.pas` | 3251 | 132 |
-| `IdTech1\Strife\g_game.pas` | 3242 | 185 |
-| `IdTech1\Heretic\DelphiDoom.Engine.World.EnemyRules.pas` | 3214 | 449 |
-| `IdTech1\Base\r_things.pas` | 3081 | 327 |
-| `IdTech1\Doom\DelphiDoom.Engine.World.EnemyRules.pas` | 3058 | 372 |
-| `IdTech1\Strife\d_main.pas` | 3045 | 132 |
-| `Games\Xcom\Battle\DelphiDoom.XcomBattle.Model.pas` | 3028 | 232 |
+| `IdTech1\Base\p_common.pas` | 13792 | 2 |
+| `Framework\Matematica\GameMath\DelphiDoom.MathCore.TableFixedSine.pas` | 10264 | 0 |
+| `Framework\Matematica\GameMath\DelphiDoom.MathCore.TableTanToAngleEx.pas` | 8217 | 0 |
+| `IdTech1\Doom\m_menu.pas` | 7924 | 8 |
+| `IdTech1\Strife\m_menu.pas` | 7674 | 5 |
+| `IdTech1\Hexen\m_menu.pas` | 7515 | 5 |
+| `IdTech1\Heretic\m_menu.pas` | 7442 | 5 |
+| `IdTech1\Base\r_clipper.pas` | 7319 | 2 |
+| `IdTech1\Hexen\DelphiDoom.Engine.World.EnemyRules.pas` | 6767 | 1 |
+| `IdTech1\Common\d_delphi.pas` | 6345 | 32 |
+| `IdTech1\Base\r_segs2.pas` | 5107 | 1 |
+| `IdTech1\Hexen\DelphiDoom.Hexen.InfoData.pas` | 4958 | 0 |
+| `IdTech1\Strife\DelphiDoom.Engine.World.EnemyRules.pas` | 4458 | 1 |
+| `IdTech1\ScriptEngine\psi_game.pas` | 4428 | 1 |
+| `IdTech1\Hexen\info_h.pas` | 3765 | 4 |
+| `IdTech1\Base\p_mobj_h.pas` | 3647 | 17 |
+| `IdTech1\Base\v_video.pas` | 3580 | 1 |
+| `IdTech1\Heretic\DelphiDoom.Engine.World.EnemyRules.pas` | 3455 | 2 |
+| `IdTech1\Base\r_sprite.pas` | 3407 | 2 |
+| `Games\Xcom\Battle\DelphiDoom.XcomBattle.Model.pas` | 3309 | 2 |
+| `IdTech1\Doom\d_main.pas` | 3229 | 0 |
+| `IdTech1\Doom\DelphiDoom.Engine.World.EnemyRules.pas` | 3225 | 1 |
+| `IdTech1\Doom\g_game.pas` | 3196 | 0 |
+| `IdTech4\D3Game\DelphiDoom.D3Game.Entity.pas` | 3166 | 0 |
+| `IdTech1\Base\r_things.pas` | 3129 | 3 |
+| `IdTech1\Heretic\g_game.pas` | 3093 | 0 |
+| `IdTech1\Strife\g_game.pas` | 3068 | 0 |
 
 ## Esclusioni (terze parti, docs\StileEsclusi.txt)
 
 | Voce | Unit escluse |
 |---|---:|
-| `Framework\Sistema\OpenGlBinding\dglOpenGL.pas` | 1 |
 | `Framework\Scripting\PascalScript` | 8 |
+| `Framework\Scripting\ScriptHost\Dll\uPSC_dll.pas` | 1 |
+| `Framework\Scripting\ScriptHost\Dll\uPSR_dll.pas` | 1 |
+| `Framework\Scripting\ScriptHost\uPSDisassembly.pas` | 1 |
+| `Framework\Sistema\OpenGlBinding\dglOpenGL.pas` | 1 |
 | `Strumenti\DD_IDE\SynEdit` | 32 |
-| `Tests\Data\Stile` | 91 |
+| `Tests\Data\Delega` | 13 |
+| `Tests\Data\Stile` | 93 |
 | `**\Win32` | 1 |
 | `Tests\Data\Strati` | 47 |
+| `Tests\Source\DelphiDoom.Tests.AsmParity.Oracles.pas` | 1 |
+| `Tests\Source\DelphiDoom.Tests.Renderer.ClipperOriginal.pas` | 1 |
+| `Tools\Verifica` | 137 |
 
-## Unit conformi (397)
+## Unit conformi (4557)
 
 Registro delle unit senza violazioni (escluse le informative): il codice toccato di queste unit resta a norma.
 
-- `Framework\Scripting\Ddc\ddc.dpr`
-- `Framework\Formati\Jpeg\DDJpeg.dpr`
+- `Framework\AudioMix\DelphiDoom.AudioMix.FramePositionResampler.pas`
+- `Framework\AudioMix\DelphiDoom.AudioMix.Intf.pas`
+- `Framework\AudioMix\DelphiDoom.AudioMix.LevelMeter.pas`
+- `Framework\AudioMix\DelphiDoom.AudioMix.PcmMidiSynth.Intf.pas`
+- `Framework\AudioMix\DelphiDoom.AudioMix.PcmResampler.Intf.pas`
+- `Framework\AudioMix\DelphiDoom.AudioMix.Saturation.pas`
+- `Framework\AudioMix\DelphiDoom.AudioMix.Types.pas`
+- `Framework\Audio\DelphiDoom.Audio.D3.ChannelGain.pas`
+- `Framework\Audio\DelphiDoom.Audio.D3.Types.pas`
+- `Framework\Audio\DelphiDoom.Audio.Q3.BackgroundTrack.pas`
+- `Framework\Audio\DelphiDoom.Audio.Q3.Intf.pas`
+- `Framework\Audio\DelphiDoom.Audio.Q3.SoundSystem.pas`
+- `Framework\Audio\DelphiDoom.Audio.Q3.State.pas`
+- `Framework\Audio\DelphiDoom.Audio.SoundSample.Cache.pas`
+- `Framework\Audio\DelphiDoom.Audio.SoundSample.Statistics.pas`
 - `Framework\Audio\Formati\Mikmod\DDMikmod.dpr`
 - `Framework\Audio\Formati\Mp3\DDMp3.dpr`
-- `Framework\Formati\Png\DDPng.dpr`
-- `Framework\Scripting\Script\DDScript.dpr`
+- `Framework\Audio\Formati\Mp3\Decoder\mp3_BitReserve.pas`
+- `Framework\Audio\Formati\Mp3\Decoder\mp3_BitStream.pas`
+- `Framework\Audio\Formati\Mp3\Decoder\mp3_CRC.pas`
+- `Framework\Audio\Formati\Mp3\Decoder\mp3_Header.pas`
+- `Framework\Audio\Formati\Mp3\Decoder\mp3_Huffman.pas`
+- `Framework\Audio\Formati\Mp3\Decoder\mp3_InvMDT.pas`
+- `Framework\Audio\Formati\Mp3\Decoder\mp3_Layer3.pas`
+- `Framework\Audio\Formati\Mp3\Decoder\mp3_OBuffer.pas`
+- `Framework\Audio\Formati\Mp3\Decoder\mp3_Source.pas`
+- `Framework\Audio\Formati\Mp3\Decoder\mp3_SynthFilter.pas`
+- `Framework\Audio\Formati\Mp3\DelphiDoom.Mp3.PcmBuffer.pas`
+- `Framework\Audio\Formati\Mp3\DelphiDoom.Mp3.Stream.pas`
 - `Framework\Audio\Formati\Sndfile\DDSndfile.dpr`
-- `Framework\Formati\Wad\DDWad.dpr`
+- `Framework\Audio\Formati\Sound\DelphiDoom.Sound.Codec.Flac.pas`
+- `Framework\Audio\Formati\Sound\DelphiDoom.Sound.Format.Aiff.pas`
+- `Framework\Audio\Formati\Sound\DelphiDoom.Sound.Format.Caf.pas`
+- `Framework\Audio\Formati\Sound\DelphiDoom.Sound.Format.Rf64.pas`
+- `Framework\Audio\Formati\Sound\DelphiDoom.Sound.Format.Svx.pas`
+- `Framework\Audio\Formati\Sound\DelphiDoom.Sound.Format.Wav.pas`
+- `Framework\Audio\Midi\Midi\DelphiDoom.Midi.StreamSequencer.pas`
+- `Framework\Audio\Midi\Opl\DelphiDoom.Opl.Noise.pas`
 - `Framework\Audio\Midi\Xmi\DDXmi.dpr`
+- `Framework\Base\Bytes\DelphiDoom.Bytes.Archive.Intf.pas`
+- `Framework\Base\Bytes\DelphiDoom.Bytes.Reader.pas`
+- `Framework\Base\Bytes\DelphiDoom.Bytes.StreamReader.pas`
+- `Framework\Base\Bytes\DelphiDoom.Bytes.Types.pas`
+- `Framework\Base\Clock\DelphiDoom.Clock.Clock.pas`
+- `Framework\Base\Clock\DelphiDoom.Clock.ClockCounters.Intf.pas`
+- `Framework\Base\Clock\DelphiDoom.Clock.ClockSource.Intf.pas`
+- `Framework\Base\Clock\DelphiDoom.Clock.Factory.pas`
+- `Framework\Base\Clock\DelphiDoom.Clock.Intf.pas`
+- `Framework\Base\Clock\DelphiDoom.Clock.ManualClock.pas`
+- `Framework\Base\Clock\DelphiDoom.Clock.PerformanceSource.pas`
+- `Framework\Base\Clock\DelphiDoom.Clock.TimerResolution.pas`
+- `Framework\Base\Clock\DelphiDoom.Clock.TimerResolutionLease.Intf.pas`
+- `Framework\Base\Clock\DelphiDoom.Clock.TimerResolutionSystem.Intf.pas`
+- `Framework\Base\Clock\DelphiDoom.Clock.WindowsCounters.pas`
+- `Framework\Base\Clock\DelphiDoom.Clock.WindowsTimerResolution.pas`
+- `Framework\Base\CommandLine\DelphiDoom.CommandLine.Arguments.pas`
+- `Framework\Base\CommandLine\DelphiDoom.CommandLine.Builder.pas`
+- `Framework\Base\CommandLine\DelphiDoom.CommandLine.CommandLineBuilder.Intf.pas`
+- `Framework\Base\CommandLine\DelphiDoom.CommandLine.CommandLineCursor.Intf.pas`
+- `Framework\Base\CommandLine\DelphiDoom.CommandLine.CommandLineStartup.Intf.pas`
+- `Framework\Base\CommandLine\DelphiDoom.CommandLine.Cursor.pas`
+- `Framework\Base\CommandLine\DelphiDoom.CommandLine.DefaultFile.pas`
+- `Framework\Base\CommandLine\DelphiDoom.CommandLine.Factory.pas`
+- `Framework\Base\CommandLine\DelphiDoom.CommandLine.FileList.pas`
+- `Framework\Base\CommandLine\DelphiDoom.CommandLine.Intf.pas`
+- `Framework\Base\CommandLine\DelphiDoom.CommandLine.ProgramEnvironment.Intf.pas`
+- `Framework\Base\CommandLine\DelphiDoom.CommandLine.ProgramFactory.pas`
+- `Framework\Base\CommandLine\DelphiDoom.CommandLine.Queried.pas`
+- `Framework\Base\CommandLine\DelphiDoom.CommandLine.QueriedCommandLine.Intf.pas`
+- `Framework\Base\CommandLine\DelphiDoom.CommandLine.ResponseFile.pas`
+- `Framework\Base\CommandLine\DelphiDoom.CommandLine.ResponseFileExpander.Intf.pas`
+- `Framework\Base\CommandLine\DelphiDoom.CommandLine.ResponseFileSource.Intf.pas`
+- `Framework\Base\CommandLine\DelphiDoom.CommandLine.SaveFileNames.Intf.pas`
+- `Framework\Base\CommandLine\DelphiDoom.CommandLine.Types.pas`
+- `Framework\Base\CommandLine\DelphiDoom.CommandLine.Verbatim.pas`
+- `Framework\Base\Configuration\DelphiDoom.Configuration.ConfigurationDocument.Intf.pas`
+- `Framework\Base\Configuration\DelphiDoom.Configuration.ConfigurationItem.Intf.pas`
+- `Framework\Base\Configuration\DelphiDoom.Configuration.ConfigurationResetSink.Intf.pas`
+- `Framework\Base\Configuration\DelphiDoom.Configuration.ConfigurationTable.Intf.pas`
+- `Framework\Base\Configuration\DelphiDoom.Configuration.ConfigurationTableStore.Intf.pas`
+- `Framework\Base\Configuration\DelphiDoom.Configuration.ConfigurationValueAccess.Intf.pas`
+- `Framework\Base\Configuration\DelphiDoom.Configuration.ConfigurationWriter.Intf.pas`
+- `Framework\Base\Configuration\DelphiDoom.Configuration.Document.pas`
+- `Framework\Base\Configuration\DelphiDoom.Configuration.Factory.pas`
+- `Framework\Base\Configuration\DelphiDoom.Configuration.Format.pas`
+- `Framework\Base\Configuration\DelphiDoom.Configuration.Intf.pas`
+- `Framework\Base\Configuration\DelphiDoom.Configuration.Types.pas`
+- `Framework\Base\Configuration\DelphiDoom.Configuration.Values.pas`
+- `Framework\Base\Configuration\DelphiDoom.Configuration.Writer.pas`
+- `Framework\Base\Console\DelphiDoom.Console.AutoExec.pas`
+- `Framework\Base\Console\DelphiDoom.Console.CVar.Context.pas`
+- `Framework\Base\Console\DelphiDoom.Console.CVar.Intf.pas`
+- `Framework\Base\Console\DelphiDoom.Console.CVar.Lister.pas`
+- `Framework\Base\Console\DelphiDoom.Console.CVar.System.pas`
+- `Framework\Base\Console\DelphiDoom.Console.CVar.Types.pas`
+- `Framework\Base\Console\DelphiDoom.Console.CVar.Variable.pas`
+- `Framework\Base\Console\DelphiDoom.Console.CheatScrambler.pas`
+- `Framework\Base\Console\DelphiDoom.Console.CheatSequence.pas`
+- `Framework\Base\Console\DelphiDoom.Console.CheatSequenceReader.pas`
+- `Framework\Base\Console\DelphiDoom.Console.CheatTable.pas`
+- `Framework\Base\Console\DelphiDoom.Console.CmdSystem.Buffer.pas`
+- `Framework\Base\Console\DelphiDoom.Console.CmdSystem.Completions.pas`
+- `Framework\Base\Console\DelphiDoom.Console.CmdSystem.FolderCompletion.pas`
+- `Framework\Base\Console\DelphiDoom.Console.CmdSystem.StandardCommands.pas`
+- `Framework\Base\Console\DelphiDoom.Console.CmdSystem.System.pas`
+- `Framework\Base\Console\DelphiDoom.Console.CmdSystem.Types.pas`
+- `Framework\Base\Console\DelphiDoom.Console.CommandLister.pas`
+- `Framework\Base\Console\DelphiDoom.Console.CommandQueue.pas`
+- `Framework\Base\Console\DelphiDoom.Console.CommandRegistry.pas`
+- `Framework\Base\Console\DelphiDoom.Console.Completer.pas`
+- `Framework\Base\Console\DelphiDoom.Console.Factory.pas`
+- `Framework\Base\Console\DelphiDoom.Console.History.pas`
+- `Framework\Base\Console\DelphiDoom.Console.IdTech4.Factory.pas`
+- `Framework\Base\Console\DelphiDoom.Console.InputLine.pas`
+- `Framework\Base\Console\DelphiDoom.Console.Interpreter.pas`
+- `Framework\Base\Console\DelphiDoom.Console.LumpCommands.pas`
+- `Framework\Base\Console\DelphiDoom.Console.MaskMatcher.pas`
+- `Framework\Base\Console\DelphiDoom.Console.Numbers.pas`
+- `Framework\Base\Console\DelphiDoom.Console.Q3.CVar.pas`
+- `Framework\Base\Console\DelphiDoom.Console.Q3.CVarCommands.pas`
+- `Framework\Base\Console\DelphiDoom.Console.Q3.CVarSystem.pas`
+- `Framework\Base\Console\DelphiDoom.Console.Q3.CommandArguments.pas`
+- `Framework\Base\Console\DelphiDoom.Console.Q3.CommandBuffer.pas`
+- `Framework\Base\Console\DelphiDoom.Console.Q3.CommandSystem.pas`
+- `Framework\Base\Console\DelphiDoom.Console.Q3.ConsoleInput.pas`
+- `Framework\Base\Console\DelphiDoom.Console.Q3.Factory.pas`
+- `Framework\Base\Console\DelphiDoom.Console.Q3.Field.Completer.pas`
+- `Framework\Base\Console\DelphiDoom.Console.Q3.Field.Editor.pas`
+- `Framework\Base\Console\DelphiDoom.Console.Q3.Field.History.pas`
+- `Framework\Base\Console\DelphiDoom.Console.Q3.Field.Types.pas`
+- `Framework\Base\Console\DelphiDoom.Console.Q3.GameFileSystem.pas`
+- `Framework\Base\Console\DelphiDoom.Console.Q3.LogAdapter.pas`
+- `Framework\Base\Console\DelphiDoom.Console.Q3.StandardCommands.pas`
+- `Framework\Base\Console\DelphiDoom.Console.Q3.Types.pas`
+- `Framework\Base\Console\DelphiDoom.Console.Q3.UnhandledCommands.pas`
+- `Framework\Base\Console\DelphiDoom.Console.ScriptRunner.pas`
+- `Framework\Base\Console\DelphiDoom.Console.SlotCommand.pas`
+- `Framework\Base\Console\DelphiDoom.Console.StandardCommands.pas`
+- `Framework\Base\Console\DelphiDoom.Console.Text.pas`
+- `Framework\Base\Console\DelphiDoom.Console.Types.pas`
+- `Framework\Base\Console\DelphiDoom.Console.UtilityCommands.pas`
+- `Framework\Base\Console\DelphiDoom.Console.VariableCommands.pas`
+- `Framework\Base\Logging\DelphiDoom.Logging.Factory.pas`
+- `Framework\Base\Logging\DelphiDoom.Logging.Intf.pas`
+- `Framework\Base\Logging\DelphiDoom.Logging.Log.pas`
+- `Framework\Base\Logging\DelphiDoom.Logging.LogSink.Intf.pas`
+- `Framework\Base\Logging\DelphiDoom.Logging.Types.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.AutoLoad.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.ConstTable.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.ContextEvaluator.Intf.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.ContextEvaluator.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.ContextFunctionRegistry.Intf.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.CvarSetter.Intf.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.Defines.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.Directive.CreatePalette.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.Directive.CvarForce.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.Directive.Flag.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.Expression.Builtins.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.Expression.Intf.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.Expression.Node.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.GameDefines.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.IdCNumbers.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.IdDictCommands.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.IdDictLister.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.IdLangDict.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.IdParser.Define.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.IdParser.Evaluator.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.IdParser.GlobalDefines.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.IdParser.Types.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.IdParser.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.Numbers.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.PaletteGenerator.Intf.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.Preprocessor.Intf.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.Preprocessor.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.Q3.Compressor.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.Q3.Define.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.Q3.DefineHash.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.Q3.Expression.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.Q3.GlobalDefines.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.Q3.Intf.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.Q3.Punctuations.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.Q3.Script.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.Q3.ScriptLoader.Intf.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.Q3.ScriptLoader.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.Q3.Source.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.Q3.SourceHandles.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.Q3.TokenNode.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.Q3.Types.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.Q3ScriptFiles.Intf.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.Scanner.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.ScriptDefinesSource.Intf.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.ScriptDirective.Intf.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.ScriptGameDefines.Intf.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.ScriptIncludeSource.Intf.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.Strings.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.Text.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.TextPreprocessor.pas`
+- `Framework\Base\Scanner\DelphiDoom.Scanner.TokenEntry.pas`
+- `Framework\Base\Serializer\DelphiDoom.Serializer.DiskLayout.Intf.pas`
+- `Framework\Base\Serializer\DelphiDoom.Serializer.DiskLayout.pas`
+- `Framework\Base\Serializer\DelphiDoom.Serializer.DiskLayouts.Intf.pas`
+- `Framework\Base\Serializer\DelphiDoom.Serializer.DiskLayouts.pas`
+- `Framework\Base\Serializer\DelphiDoom.Serializer.DiskRecordWriter.Intf.pas`
+- `Framework\Base\Serializer\DelphiDoom.Serializer.DiskRecordWriter.pas`
+- `Framework\Base\Serializer\DelphiDoom.Serializer.Factory.pas`
+- `Framework\Base\Serializer\DelphiDoom.Serializer.Intf.pas`
+- `Framework\Base\Serializer\DelphiDoom.Serializer.RecordSerializer.pas`
+- `Framework\Base\Serializer\DelphiDoom.Serializer.SaveGameHeader.pas`
+- `Framework\Base\Serializer\DelphiDoom.Serializer.SaveGameName.pas`
+- `Framework\Base\Serializer\DelphiDoom.Serializer.SaveGameSessionBlock.pas`
+- `Framework\Base\Serializer\DelphiDoom.Serializer.SerializerFactory.Intf.pas`
+- `Framework\Base\Serializer\DelphiDoom.Serializer.SerializerMobjResolver.Intf.pas`
+- `Framework\Base\Serializer\DelphiDoom.Serializer.SerializerPlayerResolver.Intf.pas`
+- `Framework\Base\Serializer\DelphiDoom.Serializer.SerializerStateResolver.Intf.pas`
+- `Framework\Base\Serializer\DelphiDoom.Serializer.Types.pas`
+- `Framework\Base\Threading\DelphiDoom.Threading.Factory.pas`
+- `Framework\Base\Threading\DelphiDoom.Threading.Intf.pas`
+- `Framework\Base\Threading\DelphiDoom.Threading.JobRunner.pas`
+- `Framework\Base\Threading\DelphiDoom.Threading.PoolFactory.pas`
+- `Framework\Base\Threading\DelphiDoom.Threading.ThreadFactory.pas`
+- `Framework\Base\Threading\DelphiDoom.Threading.Types.pas`
+- `Framework\Base\Threading\DelphiDoom.Threading.WorkerMemoryOps.Intf.pas`
+- `Framework\Base\Threading\DelphiDoom.Threading.WorkerMessages.Intf.pas`
+- `Framework\Base\Threading\DelphiDoom.Threading.WorkerPool.pas`
+- `Framework\Base\Threading\DelphiDoom.Threading.WorkerPoolFactory.Intf.pas`
+- `Framework\Base\Threading\DelphiDoom.Threading.WorkerThread.Intf.pas`
+- `Framework\Base\Threading\DelphiDoom.Threading.WorkerThread.pas`
+- `Framework\Base\Threading\DelphiDoom.Threading.WorkerThreadFactory.Intf.pas`
+- `Framework\Base\Yaml\DelphiDoom.Yaml.Convert.pas`
+- `Framework\Base\Yaml\DelphiDoom.Yaml.Detail.pas`
+- `Framework\Base\Yaml\DelphiDoom.Yaml.Directives.pas`
+- `Framework\Base\Yaml\DelphiDoom.Yaml.DiskFileSource.pas`
+- `Framework\Base\Yaml\DelphiDoom.Yaml.DocumentParser.pas`
+- `Framework\Base\Yaml\DelphiDoom.Yaml.EmitFromEvents.pas`
+- `Framework\Base\Yaml\DelphiDoom.Yaml.Emitter.pas`
+- `Framework\Base\Yaml\DelphiDoom.Yaml.EmitterUtils.pas`
+- `Framework\Base\Yaml\DelphiDoom.Yaml.Exp.pas`
+- `Framework\Base\Yaml\DelphiDoom.Yaml.Factory.pas`
+- `Framework\Base\Yaml\DelphiDoom.Yaml.Loader.pas`
+- `Framework\Base\Yaml\DelphiDoom.Yaml.Node.pas`
+- `Framework\Base\Yaml\DelphiDoom.Yaml.NodeBuilder.pas`
+- `Framework\Base\Yaml\DelphiDoom.Yaml.NodeEvents.pas`
+- `Framework\Base\Yaml\DelphiDoom.Yaml.OutputWriter.pas`
+- `Framework\Base\Yaml\DelphiDoom.Yaml.RegEx.pas`
+- `Framework\Base\Yaml\DelphiDoom.Yaml.ScanScalar.pas`
+- `Framework\Base\Yaml\DelphiDoom.Yaml.ScanTag.pas`
+- `Framework\Base\Yaml\DelphiDoom.Yaml.Scanner.pas`
+- `Framework\Base\Yaml\DelphiDoom.Yaml.SingleDocParser.pas`
+- `Framework\Base\Yaml\DelphiDoom.Yaml.Stream.pas`
+- `Framework\Base\Yaml\DelphiDoom.Yaml.Token.pas`
+- `Framework\Base\Yaml\DelphiDoom.Yaml.Types.pas`
+- `Framework\Formati\Cinematic\DelphiDoom.Cinematic.AudioCollector.pas`
+- `Framework\Formati\Cinematic\DelphiDoom.Cinematic.Factory.pas`
+- `Framework\Formati\Cinematic\DelphiDoom.Cinematic.Flic.Decoder.pas`
+- `Framework\Formati\Cinematic\DelphiDoom.Cinematic.Flic.Factory.pas`
+- `Framework\Formati\Cinematic\DelphiDoom.Cinematic.Flic.FolderSource.pas`
+- `Framework\Formati\Cinematic\DelphiDoom.Cinematic.Flic.Intf.pas`
+- `Framework\Formati\Cinematic\DelphiDoom.Cinematic.Flic.PixelConverter.pas`
+- `Framework\Formati\Cinematic\DelphiDoom.Cinematic.Flic.Scene.Intf.pas`
+- `Framework\Formati\Cinematic\DelphiDoom.Cinematic.Flic.Scene.Types.pas`
+- `Framework\Formati\Cinematic\DelphiDoom.Cinematic.Flic.SceneFactory.pas`
+- `Framework\Formati\Cinematic\DelphiDoom.Cinematic.Flic.SceneMaker.pas`
+- `Framework\Formati\Cinematic\DelphiDoom.Cinematic.Flic.Types.pas`
+- `Framework\Formati\Cinematic\DelphiDoom.Cinematic.FlicDecoder.Intf.pas`
+- `Framework\Formati\Cinematic\DelphiDoom.Cinematic.FlicPlayer.Intf.pas`
+- `Framework\Formati\Cinematic\DelphiDoom.Cinematic.FlicSceneAudio.Intf.pas`
+- `Framework\Formati\Cinematic\DelphiDoom.Cinematic.FlicSceneMaker.Intf.pas`
+- `Framework\Formati\Cinematic\DelphiDoom.Cinematic.FlicSource.Intf.pas`
+- `Framework\Formati\Cinematic\DelphiDoom.Cinematic.Intf.pas`
+- `Framework\Formati\Cinematic\DelphiDoom.Cinematic.Jpeg.Decoder.pas`
+- `Framework\Formati\Cinematic\DelphiDoom.Cinematic.Jpeg.Factory.pas`
+- `Framework\Formati\Cinematic\DelphiDoom.Cinematic.Jpeg.Intf.pas`
+- `Framework\Formati\Cinematic\DelphiDoom.Cinematic.MemorySource.pas`
+- `Framework\Formati\Cinematic\DelphiDoom.Cinematic.QuadMap.pas`
+- `Framework\Formati\Cinematic\DelphiDoom.Cinematic.RoqDecoder.Intf.pas`
+- `Framework\Formati\Cinematic\DelphiDoom.Cinematic.RoqPlayer.Intf.pas`
+- `Framework\Formati\Cinematic\DelphiDoom.Cinematic.RoqPlayerImage.pas`
+- `Framework\Formati\Cinematic\DelphiDoom.Cinematic.RoqSource.Intf.pas`
+- `Framework\Formati\Cinematic\DelphiDoom.Cinematic.SoundDecoder.pas`
+- `Framework\Formati\Cinematic\DelphiDoom.Cinematic.StreamSource.pas`
+- `Framework\Formati\Cinematic\DelphiDoom.Cinematic.Types.pas`
+- `Framework\Formati\Compression\DelphiDoom.Compression.Arithmetic.pas`
+- `Framework\Formati\Compression\DelphiDoom.Compression.BitStream.pas`
+- `Framework\Formati\Compression\DelphiDoom.Compression.Factory.pas`
+- `Framework\Formati\Compression\DelphiDoom.Compression.Huffman.pas`
+- `Framework\Formati\Compression\DelphiDoom.Compression.Intf.pas`
+- `Framework\Formati\Compression\DelphiDoom.Compression.Lzss.pas`
+- `Framework\Formati\Compression\DelphiDoom.Compression.LzssWordAligned.pas`
+- `Framework\Formati\Compression\DelphiDoom.Compression.Lzw.pas`
+- `Framework\Formati\Compression\DelphiDoom.Compression.None.pas`
+- `Framework\Formati\Compression\DelphiDoom.Compression.RunLength.pas`
+- `Framework\Formati\Compression\DelphiDoom.Compression.RunLengthZeroBased.pas`
+- `Framework\Formati\Compression\DelphiDoom.Compression.Types.pas`
+- `Framework\Formati\Flic\DelphiDoom.Flic.FrameDecoder.pas`
+- `Framework\Formati\Flic\DelphiDoom.Flic.Types.pas`
+- `Framework\Formati\Imaging\DelphiDoom.Imaging.ColorFlatBuilder.pas`
+- `Framework\Formati\Imaging\DelphiDoom.Imaging.ColorMath.pas`
+- `Framework\Formati\Imaging\DelphiDoom.Imaging.ColorPatchBuilder.pas`
+- `Framework\Formati\Imaging\DelphiDoom.Imaging.ColumnExpander.pas`
+- `Framework\Formati\Imaging\DelphiDoom.Imaging.ColumnPainter.pas`
+- `Framework\Formati\Imaging\DelphiDoom.Imaging.ColumnRebuilder.pas`
+- `Framework\Formati\Imaging\DelphiDoom.Imaging.Factory.pas`
+- `Framework\Formati\Imaging\DelphiDoom.Imaging.FixedColumn.pas`
+- `Framework\Formati\Imaging\DelphiDoom.Imaging.FlatReader.pas`
+- `Framework\Formati\Imaging\DelphiDoom.Imaging.FlatShrinker.pas`
+- `Framework\Formati\Imaging\DelphiDoom.Imaging.HiResTables.pas`
+- `Framework\Formati\Imaging\DelphiDoom.Imaging.ImageProgram.Intf.pas`
+- `Framework\Formati\Imaging\DelphiDoom.Imaging.ImageProgram.Operations.pas`
+- `Framework\Formati\Imaging\DelphiDoom.Imaging.ImagingColorFlatBuilder.Intf.pas`
+- `Framework\Formati\Imaging\DelphiDoom.Imaging.ImagingColorPatchBuilder.Intf.pas`
+- `Framework\Formati\Imaging\DelphiDoom.Imaging.ImagingColumnExpander.Intf.pas`
+- `Framework\Formati\Imaging\DelphiDoom.Imaging.ImagingColumnPainter.Intf.pas`
+- `Framework\Formati\Imaging\DelphiDoom.Imaging.ImagingColumnRebuilder.Intf.pas`
+- `Framework\Formati\Imaging\DelphiDoom.Imaging.ImagingFixedColumnBuilder.Intf.pas`
+- `Framework\Formati\Imaging\DelphiDoom.Imaging.ImagingFlatReader.Intf.pas`
+- `Framework\Formati\Imaging\DelphiDoom.Imaging.ImagingFlatShrinker.Intf.pas`
+- `Framework\Formati\Imaging\DelphiDoom.Imaging.ImagingHiResTableBuilder.Intf.pas`
+- `Framework\Formati\Imaging\DelphiDoom.Imaging.ImagingMeltWipe.Intf.pas`
+- `Framework\Formati\Imaging\DelphiDoom.Imaging.ImagingPatchReader.Intf.pas`
+- `Framework\Formati\Imaging\DelphiDoom.Imaging.ImagingPatchWriter.Intf.pas`
+- `Framework\Formati\Imaging\DelphiDoom.Imaging.ImagingRandom.Intf.pas`
+- `Framework\Formati\Imaging\DelphiDoom.Imaging.ImagingResampler.Intf.pas`
+- `Framework\Formati\Imaging\DelphiDoom.Imaging.ImagingSineTable.Intf.pas`
+- `Framework\Formati\Imaging\DelphiDoom.Imaging.ImagingSpanGrower.Intf.pas`
+- `Framework\Formati\Imaging\DelphiDoom.Imaging.ImagingThumbnailBuilder.Intf.pas`
+- `Framework\Formati\Imaging\DelphiDoom.Imaging.ImagingWallScale.Intf.pas`
+- `Framework\Formati\Imaging\DelphiDoom.Imaging.Intf.pas`
+- `Framework\Formati\Imaging\DelphiDoom.Imaging.MeltWipe.pas`
+- `Framework\Formati\Imaging\DelphiDoom.Imaging.PatchReader.pas`
+- `Framework\Formati\Imaging\DelphiDoom.Imaging.PatchWriter.pas`
+- `Framework\Formati\Imaging\DelphiDoom.Imaging.Resampler.pas`
+- `Framework\Formati\Imaging\DelphiDoom.Imaging.Rgba.Image.pas`
+- `Framework\Formati\Imaging\DelphiDoom.Imaging.Rgba.Sampler.pas`
+- `Framework\Formati\Imaging\DelphiDoom.Imaging.SaveThumbnail.pas`
+- `Framework\Formati\Imaging\DelphiDoom.Imaging.SineTable.pas`
+- `Framework\Formati\Imaging\DelphiDoom.Imaging.SpanGrower.pas`
+- `Framework\Formati\Imaging\DelphiDoom.Imaging.ThumbnailBuilder.pas`
+- `Framework\Formati\Imaging\DelphiDoom.Imaging.Types.pas`
+- `Framework\Formati\Imaging\DelphiDoom.Imaging.WallScale.pas`
+- `Framework\Formati\Jpeg\DDJpeg.dpr`
+- `Framework\Formati\Jpeg\DelphiDoom.Jpeg.BitReader.pas`
+- `Framework\Formati\Jpeg\DelphiDoom.Jpeg.BlockSmoother.pas`
+- `Framework\Formati\Jpeg\DelphiDoom.Jpeg.ByteSource.pas`
+- `Framework\Formati\Jpeg\DelphiDoom.Jpeg.CoefficientTarget.pas`
+- `Framework\Formati\Jpeg\DelphiDoom.Jpeg.ColorConverter.pas`
+- `Framework\Formati\Jpeg\DelphiDoom.Jpeg.ComponentBuffers.pas`
+- `Framework\Formati\Jpeg\DelphiDoom.Jpeg.Decompressor.pas`
+- `Framework\Formati\Jpeg\DelphiDoom.Jpeg.EntropyDecoder.pas`
+- `Framework\Formati\Jpeg\DelphiDoom.Jpeg.EntropyDecoderBase.pas`
+- `Framework\Formati\Jpeg\DelphiDoom.Jpeg.FloatInverseDct.pas`
+- `Framework\Formati\Jpeg\DelphiDoom.Jpeg.Frame.pas`
+- `Framework\Formati\Jpeg\DelphiDoom.Jpeg.GrayConverter.pas`
+- `Framework\Formati\Jpeg\DelphiDoom.Jpeg.HuffmanTable.pas`
+- `Framework\Formati\Jpeg\DelphiDoom.Jpeg.InverseDct.pas`
+- `Framework\Formati\Jpeg\DelphiDoom.Jpeg.Loader.pas`
+- `Framework\Formati\Jpeg\DelphiDoom.Jpeg.MarkerReader.pas`
+- `Framework\Formati\Jpeg\DelphiDoom.Jpeg.McuTarget.pas`
+- `Framework\Formati\Jpeg\DelphiDoom.Jpeg.ProgressiveDecoder.pas`
+- `Framework\Formati\Jpeg\DelphiDoom.Jpeg.Provider.pas`
+- `Framework\Formati\Jpeg\DelphiDoom.Jpeg.RgbConverter.pas`
+- `Framework\Formati\Jpeg\DelphiDoom.Jpeg.RowRenderer.pas`
+- `Framework\Formati\Jpeg\DelphiDoom.Jpeg.RowUpsampler.pas`
+- `Framework\Formati\Jpeg\DelphiDoom.Jpeg.SampleTarget.pas`
+- `Framework\Formati\Jpeg\DelphiDoom.Jpeg.SequentialDecoder.pas`
+- `Framework\Formati\Jpeg\DelphiDoom.Jpeg.SlowInverseDct.pas`
+- `Framework\Formati\Jpeg\DelphiDoom.Jpeg.Types.pas`
+- `Framework\Formati\Jpeg\DelphiDoom.Jpeg.YccConverter.pas`
+- `Framework\Formati\Models\Anim\DelphiDoom.Models.Anim.Animator.pas`
+- `Framework\Formati\Models\Anim\DelphiDoom.Models.Anim.AnimatorState.pas`
+- `Framework\Formati\Models\Anim\DelphiDoom.Models.Anim.Blend.Types.pas`
+- `Framework\Formati\Models\Anim\DelphiDoom.Models.Anim.FrameCommandCaller.pas`
+- `Framework\Formati\Models\Anim\DelphiDoom.Models.Anim.FrameCommandParser.pas`
+- `Framework\Formati\Models\Anim\DelphiDoom.Models.Anim.ModelDef.pas`
+- `Framework\Formati\Models\Anim\DelphiDoom.Models.Anim.PermissiveLookup.pas`
+- `Framework\Formati\Models\Anim\DelphiDoom.Models.Anim.Types.pas`
+- `Framework\Formati\Models\Definition\DelphiDoom.Models.CommandStream.pas`
+- `Framework\Formati\Models\Definition\DelphiDoom.Models.Definition.Intf.pas`
+- `Framework\Formati\Models\Definition\DelphiDoom.Models.Definition.Parser.pas`
+- `Framework\Formati\Models\Definition\DelphiDoom.Models.Definition.Types.pas`
+- `Framework\Formati\Models\Definition\DelphiDoom.Models.ModelCommandStream.Intf.pas`
+- `Framework\Formati\Models\Definition\DelphiDoom.Models.ModelDefinitionParser.Intf.pas`
+- `Framework\Formati\Models\Definition\DelphiDoom.Models.ModelDefinitionSink.Intf.pas`
+- `Framework\Formati\Models\DelphiDoom.Models.Factory.pas`
+- `Framework\Formati\Models\DelphiDoom.Models.Intf.pas`
+- `Framework\Formati\Models\DelphiDoom.Models.Md4.Factory.pas`
+- `Framework\Formati\Models\DelphiDoom.Models.Md4.Intf.pas`
+- `Framework\Formati\Models\DelphiDoom.Models.Md4.Model.pas`
+- `Framework\Formati\Models\DelphiDoom.Models.Md4.Reader.pas`
+- `Framework\Formati\Models\DelphiDoom.Models.Md4.Skinner.pas`
+- `Framework\Formati\Models\DelphiDoom.Models.Md4.Types.pas`
+- `Framework\Formati\Models\DelphiDoom.Models.Md4Reader.Intf.pas`
+- `Framework\Formati\Models\DelphiDoom.Models.Md4Skinner.Intf.pas`
+- `Framework\Formati\Models\DelphiDoom.Models.StaticModelLoader.Intf.pas`
+- `Framework\Formati\Models\DelphiDoom.Models.Types.pas`
+- `Framework\Formati\Models\Dynamic\DelphiDoom.Models.Dynamic.BeamModel.pas`
+- `Framework\Formati\Models\Dynamic\DelphiDoom.Models.Dynamic.LiquidModel.pas`
+- `Framework\Formati\Models\Dynamic\DelphiDoom.Models.Dynamic.SpriteModel.pas`
+- `Framework\Formati\Models\Dynamic\DelphiDoom.Models.Dynamic.Types.pas`
+- `Framework\Formati\Models\I3d\DelphiDoom.Models.I3d.Coordinates.pas`
+- `Framework\Formati\Models\I3d\DelphiDoom.Models.I3d.CorrectionReader.pas`
+- `Framework\Formati\Models\I3d\DelphiDoom.Models.I3d.Factory.pas`
+- `Framework\Formati\Models\I3d\DelphiDoom.Models.I3d.Intf.pas`
+- `Framework\Formati\Models\I3d\DelphiDoom.Models.I3d.MeshBuilder.pas`
+- `Framework\Formati\Models\I3d\DelphiDoom.Models.I3d.Model.pas`
+- `Framework\Formati\Models\I3d\DelphiDoom.Models.I3d.Palette.pas`
+- `Framework\Formati\Models\I3d\DelphiDoom.Models.I3d.Parser.pas`
+- `Framework\Formati\Models\I3d\DelphiDoom.Models.I3d.Renderer.pas`
+- `Framework\Formati\Models\I3d\DelphiDoom.Models.I3d.TireAnimator.pas`
+- `Framework\Formati\Models\I3d\DelphiDoom.Models.I3d.Types.pas`
+- `Framework\Formati\Models\I3d\DelphiDoom.Models.I3dCorrectionReader.Intf.pas`
+- `Framework\Formati\Models\I3d\DelphiDoom.Models.I3dMeshBuilder.Intf.pas`
+- `Framework\Formati\Models\I3d\DelphiDoom.Models.I3dModelRenderer.Intf.pas`
+- `Framework\Formati\Models\I3d\DelphiDoom.Models.I3dParser.Intf.pas`
+- `Framework\Formati\Models\I3d\DelphiDoom.Models.I3dRenderTarget.Intf.pas`
+- `Framework\Formati\Models\Manager\DelphiDoom.Models.Manager.Factory.pas`
+- `Framework\Formati\Models\Manager\DelphiDoom.Models.Manager.LoaderTable.pas`
+- `Framework\Formati\Models\Manager\DelphiDoom.Models.Manager.Md5Loader.pas`
+- `Framework\Formati\Models\Manager\DelphiDoom.Models.Manager.Model.pas`
+- `Framework\Formati\Models\Md2\DelphiDoom.Models.Md2Model.Intf.pas`
+- `Framework\Formati\Models\Md2\DelphiDoom.Models.Md2Model.pas`
+- `Framework\Formati\Models\Md2\DelphiDoom.Models.Md2Parser.Intf.pas`
+- `Framework\Formati\Models\Md2\DelphiDoom.Models.Md2Parser.pas`
+- `Framework\Formati\Models\Md5\DelphiDoom.Models.Md5.Anim.pas`
+- `Framework\Formati\Models\Md5\DelphiDoom.Models.Md5.AnimParser.pas`
+- `Framework\Formati\Models\Md5\DelphiDoom.Models.Md5.Factory.pas`
+- `Framework\Formati\Models\Md5\DelphiDoom.Models.Md5.JointQuat.pas`
+- `Framework\Formati\Models\Md5\DelphiDoom.Models.Md5.MeshParser.pas`
+- `Framework\Formati\Models\Md5\DelphiDoom.Models.Md5.ModelParser.pas`
+- `Framework\Formati\Models\Md5\DelphiDoom.Models.Md5.Skeleton.pas`
+- `Framework\Formati\Models\Md5\DelphiDoom.Models.Md5.SurfaceBuilder.pas`
+- `Framework\Formati\Models\Md5\DelphiDoom.Models.Md5.Types.pas`
+- `Framework\Formati\Models\Q3Player\DelphiDoom.Models.Q3AnimationLoader.Intf.pas`
+- `Framework\Formati\Models\Q3Player\DelphiDoom.Models.Q3AnimationParser.Intf.pas`
+- `Framework\Formati\Models\Q3Player\DelphiDoom.Models.Q3FileProbe.Intf.pas`
+- `Framework\Formati\Models\Q3Player\DelphiDoom.Models.Q3LerpFrameRunner.Intf.pas`
+- `Framework\Formati\Models\Q3Player\DelphiDoom.Models.Q3ModelSource.Intf.pas`
+- `Framework\Formati\Models\Q3Player\DelphiDoom.Models.Q3Player.AngleSwinger.pas`
+- `Framework\Formati\Models\Q3Player\DelphiDoom.Models.Q3Player.AnimationConfig.pas`
+- `Framework\Formati\Models\Q3Player\DelphiDoom.Models.Q3Player.AnimationLoader.pas`
+- `Framework\Formati\Models\Q3Player\DelphiDoom.Models.Q3Player.AnimationParser.pas`
+- `Framework\Formati\Models\Q3Player\DelphiDoom.Models.Q3Player.Factory.pas`
+- `Framework\Formati\Models\Q3Player\DelphiDoom.Models.Q3Player.FileFinder.pas`
+- `Framework\Formati\Models\Q3Player\DelphiDoom.Models.Q3Player.FloatMath.pas`
+- `Framework\Formati\Models\Q3Player\DelphiDoom.Models.Q3Player.Intf.pas`
+- `Framework\Formati\Models\Q3Player\DelphiDoom.Models.Q3Player.LerpFrameRunner.pas`
+- `Framework\Formati\Models\Q3Player\DelphiDoom.Models.Q3Player.Md3ModelSource.pas`
+- `Framework\Formati\Models\Q3Player\DelphiDoom.Models.Q3Player.ModelLoader.pas`
+- `Framework\Formati\Models\Q3Player\DelphiDoom.Models.Q3Player.PlayerAngles.pas`
+- `Framework\Formati\Models\Q3Player\DelphiDoom.Models.Q3Player.PlayerAnimator.pas`
+- `Framework\Formati\Models\Q3Player\DelphiDoom.Models.Q3Player.PlayerAssembler.pas`
+- `Framework\Formati\Models\Q3Player\DelphiDoom.Models.Q3Player.PlayerModel.pas`
+- `Framework\Formati\Models\Q3Player\DelphiDoom.Models.Q3Player.Skin.Intf.pas`
+- `Framework\Formati\Models\Q3Player\DelphiDoom.Models.Q3Player.Skin.Parser.pas`
+- `Framework\Formati\Models\Q3Player\DelphiDoom.Models.Q3Player.Skin.Registry.pas`
+- `Framework\Formati\Models\Q3Player\DelphiDoom.Models.Q3Player.Skin.ShaderResolver.pas`
+- `Framework\Formati\Models\Q3Player\DelphiDoom.Models.Q3Player.Skin.Skin.pas`
+- `Framework\Formati\Models\Q3Player\DelphiDoom.Models.Q3Player.Skin.TokenReader.pas`
+- `Framework\Formati\Models\Q3Player\DelphiDoom.Models.Q3Player.Skin.Types.pas`
+- `Framework\Formati\Models\Q3Player\DelphiDoom.Models.Q3Player.TagLerper.pas`
+- `Framework\Formati\Models\Q3Player\DelphiDoom.Models.Q3Player.TagPositioner.pas`
+- `Framework\Formati\Models\Q3Player\DelphiDoom.Models.Q3Player.Types.pas`
+- `Framework\Formati\Models\Q3Player\DelphiDoom.Models.Q3PlayerAngles.Intf.pas`
+- `Framework\Formati\Models\Q3Player\DelphiDoom.Models.Q3PlayerAnimator.Intf.pas`
+- `Framework\Formati\Models\Q3Player\DelphiDoom.Models.Q3PlayerAssembler.Intf.pas`
+- `Framework\Formati\Models\Q3Player\DelphiDoom.Models.Q3PlayerFileFinder.Intf.pas`
+- `Framework\Formati\Models\Q3Player\DelphiDoom.Models.Q3PlayerModel.Intf.pas`
+- `Framework\Formati\Models\Q3Player\DelphiDoom.Models.Q3PlayerModelLoader.Intf.pas`
+- `Framework\Formati\Models\Q3Player\DelphiDoom.Models.Q3SkinParser.Intf.pas`
+- `Framework\Formati\Models\Q3Player\DelphiDoom.Models.Q3SkinRegistry.Intf.pas`
+- `Framework\Formati\Models\Q3Player\DelphiDoom.Models.Q3SkinShaderResolver.Intf.pas`
+- `Framework\Formati\Models\Q3Player\DelphiDoom.Models.Q3TagLerper.Intf.pas`
+- `Framework\Formati\Models\Q3Player\DelphiDoom.Models.Q3TagPositioner.Intf.pas`
+- `Framework\Formati\Models\Q3Player\DelphiDoom.Models.Q3TextSource.Intf.pas`
+- `Framework\Formati\Models\Source\DelphiDoom.Models.Source.GameFileSystem.pas`
+- `Framework\Formati\Models\Source\DelphiDoom.Models.Source.Intf.pas`
+- `Framework\Formati\Models\Static\DelphiDoom.Models.Md3Reader.Intf.pas`
+- `Framework\Formati\Models\Static\DelphiDoom.Models.Static.Ase.Converter.pas`
+- `Framework\Formati\Models\Static\DelphiDoom.Models.Static.Ase.Loader.pas`
+- `Framework\Formati\Models\Static\DelphiDoom.Models.Static.Ase.Parser.pas`
+- `Framework\Formati\Models\Static\DelphiDoom.Models.Static.Ase.Types.pas`
+- `Framework\Formati\Models\Static\DelphiDoom.Models.Static.ByteReader.pas`
+- `Framework\Formati\Models\Static\DelphiDoom.Models.Static.DefaultModel.pas`
+- `Framework\Formati\Models\Static\DelphiDoom.Models.Static.Deform.Types.pas`
+- `Framework\Formati\Models\Static\DelphiDoom.Models.Static.DeformBuilder.pas`
+- `Framework\Formati\Models\Static\DelphiDoom.Models.Static.Factory.pas`
+- `Framework\Formati\Models\Static\DelphiDoom.Models.Static.Intf.pas`
+- `Framework\Formati\Models\Static\DelphiDoom.Models.Static.Lwo.Converter.pas`
+- `Framework\Formati\Models\Static\DelphiDoom.Models.Static.Lwo.Loader.pas`
+- `Framework\Formati\Models\Static\DelphiDoom.Models.Static.Lwo.Types.pas`
+- `Framework\Formati\Models\Static\DelphiDoom.Models.Static.Ma.Converter.pas`
+- `Framework\Formati\Models\Static\DelphiDoom.Models.Static.Ma.Loader.pas`
+- `Framework\Formati\Models\Static\DelphiDoom.Models.Static.Ma.Types.pas`
+- `Framework\Formati\Models\Static\DelphiDoom.Models.Static.MaterialInfo.Intf.pas`
+- `Framework\Formati\Models\Static\DelphiDoom.Models.Static.Md3.Intf.pas`
+- `Framework\Formati\Models\Static\DelphiDoom.Models.Static.Md3.Loader.pas`
+- `Framework\Formati\Models\Static\DelphiDoom.Models.Static.Md3.Model.pas`
+- `Framework\Formati\Models\Static\DelphiDoom.Models.Static.Md3.Reader.pas`
+- `Framework\Formati\Models\Static\DelphiDoom.Models.Static.Md3.Types.pas`
+- `Framework\Formati\Models\Static\DelphiDoom.Models.Static.Model.pas`
+- `Framework\Formati\Models\Static\DelphiDoom.Models.Static.Numbers.pas`
+- `Framework\Formati\Models\Static\DelphiDoom.Models.Static.SilEdgeBuilder.pas`
+- `Framework\Formati\Models\Static\DelphiDoom.Models.Static.SurfaceFinisher.pas`
+- `Framework\Formati\Models\Static\DelphiDoom.Models.Static.SurfacePlanner.pas`
+- `Framework\Formati\Models\Static\DelphiDoom.Models.Static.Types.pas`
+- `Framework\Formati\Models\Static\DelphiDoom.Models.Static.VectorSubset.pas`
+- `Framework\Formati\Models\Static\DelphiDoom.Models.Static.VertexWelder.pas`
+- `Framework\Formati\Palette\DelphiDoom.Palette.BufferFixer.pas`
+- `Framework\Formati\Palette\DelphiDoom.Palette.Builder.pas`
+- `Framework\Formati\Palette\DelphiDoom.Palette.ColorMatcher.pas`
+- `Framework\Formati\Palette\DelphiDoom.Palette.ColorRegionLumps.pas`
+- `Framework\Formati\Palette\DelphiDoom.Palette.ColormapPreparer.pas`
+- `Framework\Formati\Palette\DelphiDoom.Palette.Converter.pas`
+- `Framework\Formati\Palette\DelphiDoom.Palette.CustomColormapLumps.pas`
+- `Framework\Formati\Palette\DelphiDoom.Palette.GamePaletteData.pas`
+- `Framework\Formati\Palette\DelphiDoom.Palette.GamePalettes.pas`
+- `Framework\Formati\Palette\DelphiDoom.Palette.GammaData.pas`
+- `Framework\Formati\Palette\DelphiDoom.Palette.GammaTables.pas`
+- `Framework\Formati\Palette\DelphiDoom.Palette.LightTables.pas`
+- `Framework\Formati\Palette\DelphiDoom.Palette.NearestColor.pas`
+- `Framework\Formati\Palette\DelphiDoom.Palette.PlayerTranslations.Doom.pas`
+- `Framework\Formati\Palette\DelphiDoom.Palette.PlayerTranslations.Heretic.pas`
+- `Framework\Formati\Palette\DelphiDoom.Palette.PlayerTranslations.Strife.pas`
+- `Framework\Formati\Palette\DelphiDoom.Palette.PrecalcTables.pas`
+- `Framework\Formati\Palette\DelphiDoom.Palette.Profiles.pas`
+- `Framework\Formati\Palette\DelphiDoom.Palette.ScreenPalette.pas`
+- `Framework\Formati\Palette\DelphiDoom.Palette.TranslationBlood.pas`
+- `Framework\Formati\Palette\DelphiDoom.Palette.TranslationBuilder.pas`
+- `Framework\Formati\Palette\DelphiDoom.Palette.TranslationNames.pas`
+- `Framework\Formati\Palette\DelphiDoom.Palette.Types.pas`
+- `Framework\Formati\Palette\DelphiDoom.Palette.Unpacker.pas`
+- `Framework\Formati\Png\DDPng.dpr`
+- `Framework\Formati\Png\DelphiDoom.Png.ByteOrder.pas`
+- `Framework\Formati\Png\DelphiDoom.Png.ChunkWriter.pas`
+- `Framework\Formati\Png\DelphiDoom.Png.Crc.pas`
+- `Framework\Formati\Png\DelphiDoom.Png.Decoder.pas`
+- `Framework\Formati\Png\DelphiDoom.Png.Filter.pas`
+- `Framework\Formati\Png\DelphiDoom.Png.Header.pas`
+- `Framework\Formati\Png\DelphiDoom.Png.IdatStream.pas`
+- `Framework\Formati\Png\DelphiDoom.Png.IndexedEncoder.Intf.pas`
+- `Framework\Formati\Png\DelphiDoom.Png.IndexedImage.pas`
+- `Framework\Formati\Png\DelphiDoom.Png.Loader.pas`
+- `Framework\Formati\Png\DelphiDoom.Png.Metadata.pas`
+- `Framework\Formati\Png\DelphiDoom.Png.PaletteEncoder.Intf.pas`
+- `Framework\Formati\Png\DelphiDoom.Png.PixelConverter.pas`
+- `Framework\Formati\Png\DelphiDoom.Png.PixelPacker.pas`
+- `Framework\Formati\Png\DelphiDoom.Png.Predictor.pas`
+- `Framework\Formati\Png\DelphiDoom.Png.Provider.pas`
+- `Framework\Formati\Png\DelphiDoom.Png.Unfilter.pas`
+- `Framework\Formati\Texture\DelphiDoom.Texture.Alpha.pas`
+- `Framework\Formati\Texture\DelphiDoom.Texture.ByteReader.pas`
+- `Framework\Formati\Texture\DelphiDoom.Texture.Colors.pas`
+- `Framework\Formati\Texture\DelphiDoom.Texture.Dds.BlockDecoder.pas`
+- `Framework\Formati\Texture\DelphiDoom.Texture.Dds.Reader.pas`
+- `Framework\Formati\Texture\DelphiDoom.Texture.Dds.Types.pas`
+- `Framework\Formati\Texture\DelphiDoom.Texture.Dds.Writer.pas`
+- `Framework\Formati\Texture\DelphiDoom.Texture.Decoder.Bmp.pas`
+- `Framework\Formati\Texture\DelphiDoom.Texture.Decoder.Dds.pas`
+- `Framework\Formati\Texture\DelphiDoom.Texture.Decoder.Flat.pas`
+- `Framework\Formati\Texture\DelphiDoom.Texture.Decoder.Jpeg.pas`
+- `Framework\Formati\Texture\DelphiDoom.Texture.Decoder.Patch.pas`
+- `Framework\Formati\Texture\DelphiDoom.Texture.Decoder.Pcx.pas`
+- `Framework\Formati\Texture\DelphiDoom.Texture.Decoder.PcxLegacy.pas`
+- `Framework\Formati\Texture\DelphiDoom.Texture.Decoder.PngBase.pas`
+- `Framework\Formati\Texture\DelphiDoom.Texture.Decoder.PngSprite.pas`
+- `Framework\Formati\Texture\DelphiDoom.Texture.Decoder.PngTexture.pas`
+- `Framework\Formati\Texture\DelphiDoom.Texture.Decoder.Tga.pas`
+- `Framework\Formati\Texture\DelphiDoom.Texture.IdImage.Bmp.pas`
+- `Framework\Formati\Texture\DelphiDoom.Texture.IdImage.JpegViaBitmap.pas`
+- `Framework\Formati\Texture\DelphiDoom.Texture.IdImage.Loader.pas`
+- `Framework\Formati\Texture\DelphiDoom.Texture.IdImage.Pcx.pas`
+- `Framework\Formati\Texture\DelphiDoom.Texture.Image.pas`
+- `Framework\Formati\Texture\DelphiDoom.Texture.Intf.pas`
+- `Framework\Formati\Texture\DelphiDoom.Texture.JpegBitmap.pas`
+- `Framework\Formati\Texture\DelphiDoom.Texture.TextureFormats.Intf.pas`
+- `Framework\Formati\Texture\DelphiDoom.Texture.TextureJpegConverter.Intf.pas`
+- `Framework\Formati\Texture\DelphiDoom.Texture.TexturePaletteSource.Intf.pas`
+- `Framework\Formati\Texture\DelphiDoom.Texture.TexturePngData.pas`
+- `Framework\Formati\Texture\DelphiDoom.Texture.TexturePngReader.Intf.pas`
+- `Framework\Formati\Texture\DelphiDoom.Texture.TexturePngSettings.Intf.pas`
+- `Framework\Formati\Texture\DelphiDoom.Texture.TextureResolver.Intf.pas`
+- `Framework\Formati\Texture\DelphiDoom.Texture.Tga.IdReader.pas`
+- `Framework\Formati\Texture\DelphiDoom.Texture.Types.pas`
+- `Framework\Formati\Wad\DDWad.dpr`
+- `Framework\Formati\Wad\DelphiDoom.Wad.Builder.pas`
+- `Framework\Formati\Wad\DelphiDoom.Wad.Dll.ClientBuilder.pas`
+- `Framework\Formati\Wad\DelphiDoom.Wad.Dll.ClientSource.pas`
+- `Framework\Formati\Wad\DelphiDoom.Wad.Dll.ErrorSink.pas`
+- `Framework\Formati\Wad\DelphiDoom.Wad.Dll.Loader.pas`
+- `Framework\Formati\Wad\DelphiDoom.Wad.Factory.pas`
+- `Framework\Formati\Wad\DelphiDoom.Wad.FileBase.pas`
+- `Framework\Formati\Wad\DelphiDoom.Wad.Fs.AddonParser.pas`
+- `Framework\Formati\Wad\DelphiDoom.Wad.Fs.Disk.pas`
+- `Framework\Formati\Wad\DelphiDoom.Wad.Fs.DiskWriter.pas`
+- `Framework\Formati\Wad\DelphiDoom.Wad.Fs.Factory.pas`
+- `Framework\Formati\Wad\DelphiDoom.Wad.Fs.FileSystem.pas`
+- `Framework\Formati\Wad\DelphiDoom.Wad.Fs.GameFile.pas`
+- `Framework\Formati\Wad\DelphiDoom.Wad.Fs.GameFolder.Intf.pas`
+- `Framework\Formati\Wad\DelphiDoom.Wad.Fs.ModList.Intf.pas`
+- `Framework\Formati\Wad\DelphiDoom.Wad.Fs.ModLister.pas`
+- `Framework\Formati\Wad\DelphiDoom.Wad.Fs.Pack.pas`
+- `Framework\Formati\Wad\DelphiDoom.Wad.Fs.PackLoader.pas`
+- `Framework\Formati\Wad\DelphiDoom.Wad.Fs.PackStatus.pas`
+- `Framework\Formati\Wad\DelphiDoom.Wad.Fs.Paths.pas`
+- `Framework\Formati\Wad\DelphiDoom.Wad.Fs.PureRestartOrder.pas`
+- `Framework\Formati\Wad\DelphiDoom.Wad.Fs.PureServer.Intf.pas`
+- `Framework\Formati\Wad\DelphiDoom.Wad.Fs.PureServer.pas`
+- `Framework\Formati\Wad\DelphiDoom.Wad.Fs.Search.Intf.pas`
+- `Framework\Formati\Wad\DelphiDoom.Wad.Fs.SearchArrangement.Intf.pas`
+- `Framework\Formati\Wad\DelphiDoom.Wad.Fs.Types.pas`
+- `Framework\Formati\Wad\DelphiDoom.Wad.Fs.WriteFile.pas`
+- `Framework\Formati\Wad\DelphiDoom.Wad.Fs.Writer.pas`
+- `Framework\Formati\Wad\DelphiDoom.Wad.GameSearchFilter.Intf.pas`
+- `Framework\Formati\Wad\DelphiDoom.Wad.Indicators.pas`
+- `Framework\Formati\Wad\DelphiDoom.Wad.Level.Types.pas`
+- `Framework\Formati\Wad\DelphiDoom.Wad.Name.pas`
+- `Framework\Formati\Wad\DelphiDoom.Wad.Pak.GameDirectories.pas`
+- `Framework\Formati\Wad\DelphiDoom.Wad.Pak.Index.pas`
+- `Framework\Formati\Wad\DelphiDoom.Wad.Pak.Intf.pas`
+- `Framework\Formati\Wad\DelphiDoom.Wad.Pak.Names.pas`
+- `Framework\Formati\Wad\DelphiDoom.Wad.Pak.PathResolver.pas`
+- `Framework\Formati\Wad\DelphiDoom.Wad.Pak.Types.pas`
+- `Framework\Formati\Wad\DelphiDoom.Wad.PakPathResolver.Intf.pas`
+- `Framework\Formati\Wad\DelphiDoom.Wad.Source.Base.pas`
+- `Framework\Formati\Wad\DelphiDoom.Wad.Source.Folder.pas`
+- `Framework\Formati\Wad\DelphiDoom.Wad.Source.Pak.pas`
+- `Framework\Formati\Wad\DelphiDoom.Wad.Source.SingleFile.pas`
+- `Framework\Formati\Wad\DelphiDoom.Wad.Source.Wad.pas`
+- `Framework\Formati\Wad\DelphiDoom.Wad.Source.Wad2.pas`
+- `Framework\Formati\Wad\DelphiDoom.Wad.Source.Zip.pas`
+- `Framework\Formati\Wad\DelphiDoom.Wad.Text.pas`
+- `Framework\Formati\Wad\DelphiDoom.Wad.Types.pas`
+- `Framework\Formati\Wad\DelphiDoom.Wad.Zip.Intf.pas`
 - `Framework\Formati\Zlib\DDZlib.dpr`
+- `Framework\Formati\Zlib\DelphiDoom.Zlib.Client.pas`
+- `Framework\Formati\Zlib\DelphiDoom.Zlib.Deflater.pas`
+- `Framework\Formati\Zlib\DelphiDoom.Zlib.Inflater.pas`
+- `Framework\Formati\Zlib\DelphiDoom.Zlib.Loader.pas`
+- `Framework\Formati\Zlib\DelphiDoom.Zlib.Provider.pas`
+- `Framework\Matematica\GameMath\DelphiDoom.MathCore.BoundingBox.pas`
+- `Framework\Matematica\GameMath\DelphiDoom.MathCore.EntropySource.Intf.pas`
+- `Framework\Matematica\GameMath\DelphiDoom.MathCore.Factory.pas`
+- `Framework\Matematica\GameMath\DelphiDoom.MathCore.FixedMath.pas`
+- `Framework\Matematica\GameMath\DelphiDoom.MathCore.GameRandom.pas`
+- `Framework\Matematica\GameMath\DelphiDoom.MathCore.Intf.pas`
+- `Framework\Matematica\GameMath\DelphiDoom.MathCore.PixelBatch.pas`
+- `Framework\Matematica\GameMath\DelphiDoom.MathCore.StringHashTable.Intf.pas`
+- `Framework\Matematica\GameMath\DelphiDoom.MathCore.StringHashTable.pas`
+- `Framework\Matematica\GameMath\DelphiDoom.MathCore.SystemEntropySource.pas`
+- `Framework\Matematica\GameMath\DelphiDoom.MathCore.TableFineSine.pas`
+- `Framework\Matematica\GameMath\DelphiDoom.MathCore.TableFineTangent.pas`
+- `Framework\Matematica\GameMath\DelphiDoom.MathCore.TableFixedSine.pas`
+- `Framework\Matematica\GameMath\DelphiDoom.MathCore.TableRandom.pas`
+- `Framework\Matematica\GameMath\DelphiDoom.MathCore.TableSysRandom.pas`
+- `Framework\Matematica\GameMath\DelphiDoom.MathCore.TableTanToAngle.pas`
+- `Framework\Matematica\GameMath\DelphiDoom.MathCore.TableTanToAngleEx.pas`
+- `Framework\Matematica\GameMath\DelphiDoom.MathCore.Trigonometry.pas`
+- `Framework\Matematica\GameMath\DelphiDoom.MathCore.Types.pas`
+- `Framework\Matematica\GameMath\DelphiDoom.MathCore.VectorMath.pas`
+- `Framework\Matematica\GameMath\DelphiDoom.MathCore.X87Double.pas`
+- `Framework\Matematica\Geometry\DelphiDoom.Geometry.Bounds.pas`
+- `Framework\Matematica\Geometry\DelphiDoom.Geometry.DrawVert.pas`
+- `Framework\Matematica\Geometry\DelphiDoom.Geometry.FloatMath.pas`
+- `Framework\Matematica\Geometry\DelphiDoom.Geometry.Frustum.pas`
+- `Framework\Matematica\Geometry\DelphiDoom.Geometry.Pluecker.pas`
+- `Framework\Matematica\Geometry\DelphiDoom.Geometry.Sphere.pas`
+- `Framework\Matematica\Geometry\DelphiDoom.Geometry.Surface.Patch.pas`
+- `Framework\Matematica\Geometry\DelphiDoom.Geometry.Surface.Polytope.pas`
+- `Framework\Matematica\Geometry\DelphiDoom.Geometry.TexturedPoint.pas`
+- `Framework\Matematica\Geometry\DelphiDoom.Geometry.TexturedWinding.pas`
+- `Framework\Matematica\Geometry\DelphiDoom.Geometry.TraceModel.Mass.pas`
+- `Framework\Matematica\Geometry\DelphiDoom.Geometry.TraceModel.pas`
+- `Framework\Matematica\Geometry\DelphiDoom.Geometry.Types.pas`
+- `Framework\Matematica\Geometry\DelphiDoom.Geometry.Winding.pas`
+- `Framework\Matematica\Geometry\DelphiDoom.Geometry.Winding2D.pas`
+- `Framework\Matematica\IdLib\Containers\DelphiDoom.IdLib.Containers.BinSearch.pas`
+- `Framework\Matematica\IdLib\Containers\DelphiDoom.IdLib.Containers.HashIndex.pas`
+- `Framework\Matematica\IdLib\Containers\DelphiDoom.IdLib.Containers.HashTable.pas`
+- `Framework\Matematica\IdLib\Containers\DelphiDoom.IdLib.Containers.LinkList.pas`
+- `Framework\Matematica\IdLib\Containers\DelphiDoom.IdLib.Containers.List.pas`
+- `Framework\Matematica\IdLib\Containers\DelphiDoom.IdLib.Containers.StaticList.pas`
+- `Framework\Matematica\IdLib\Core\DelphiDoom.IdLib.Core.Exceptions.pas`
+- `Framework\Matematica\IdLib\Core\DelphiDoom.IdLib.Core.Intf.pas`
+- `Framework\Matematica\IdLib\Core\DelphiDoom.IdLib.IdLibCVars.Intf.pas`
+- `Framework\Matematica\IdLib\Core\DelphiDoom.IdLib.IdLibFileData.pas`
+- `Framework\Matematica\IdLib\Core\DelphiDoom.IdLib.IdLibFileSystem.Intf.pas`
+- `Framework\Matematica\IdLib\Hashing\DelphiDoom.IdLib.Hashing.Md4.pas`
+- `Framework\Matematica\IdLib\Hashing\DelphiDoom.IdLib.Hashing.Md5.pas`
+- `Framework\Matematica\IdLib\Hashing\DelphiDoom.IdLib.Hashing.Types.pas`
+- `Framework\Matematica\IdLib\Math\DelphiDoom.IdLib.Math.Math.pas`
+- `Framework\Matematica\IdLib\Text\DelphiDoom.IdLib.Text.Base64.pas`
+- `Framework\Matematica\IdLib\Text\DelphiDoom.IdLib.Text.CmdArgs.pas`
+- `Framework\Matematica\IdLib\Text\DelphiDoom.IdLib.Text.Lexer.pas`
+- `Framework\Matematica\IdLib\Text\DelphiDoom.IdLib.Text.Strings.pas`
+- `Framework\Matematica\IdLib\Text\DelphiDoom.IdLib.Text.Token.pas`
+- `Framework\Matematica\IdLib\Text\DelphiDoom.IdLib.Text.Types.pas`
+- `Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.Angles.pas`
+- `Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.CQuat.pas`
+- `Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.Complex.pas`
+- `Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.Curve.Arithmetic.Angles.pas`
+- `Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.Curve.Arithmetic.Scalar.pas`
+- `Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.Curve.Arithmetic.Vec2.pas`
+- `Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.Curve.Arithmetic.Vec3.pas`
+- `Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.Curve.Arithmetic.Vec4.pas`
+- `Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.Curve.Arithmetic.VecX.pas`
+- `Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.Curve.Intf.pas`
+- `Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.Mat2.pas`
+- `Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.Mat3.pas`
+- `Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.Mat4.pas`
+- `Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.Mat5.pas`
+- `Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.Mat6.pas`
+- `Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.MatX.LuUpdate.pas`
+- `Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.Polar3.pas`
+- `Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.Polynomial.pas`
+- `Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.Quat.pas`
+- `Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.Surface.SweptSpline.pas`
+- `Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.Vec6.pas`
+- `Framework\Matematica\MathCore\DelphiDoom.MathCore.MsvcRandom.pas`
+- `Framework\Matematica\MathCore\DelphiDoom.MathCore.Patch.VertexMath.pas`
+- `Framework\Scripting\Ddc\DelphiDoom.Ddc.CommandLine.pas`
+- `Framework\Scripting\Ddc\DelphiDoom.Ddc.Console.Intf.pas`
+- `Framework\Scripting\Ddc\DelphiDoom.Ddc.Console.Windows.pas`
+- `Framework\Scripting\Ddc\DelphiDoom.Ddc.LibraryApi.Intf.pas`
+- `Framework\Scripting\Ddc\DelphiDoom.Ddc.LibraryApi.Windows.pas`
+- `Framework\Scripting\Ddc\DelphiDoom.Ddc.ScriptCompiler.Dll.pas`
+- `Framework\Scripting\Ddc\DelphiDoom.Ddc.ScriptCompiler.Intf.pas`
+- `Framework\Scripting\Ddc\cmdline_compiler.pas`
+- `Framework\Scripting\Ddc\ddc.dpr`
+- `Framework\Scripting\Ddc\ddc_base.pas`
+- `Framework\Scripting\ScriptHost\Actors\DelphiDoom.ScriptHost.Actors.Intf.pas`
+- `Framework\Scripting\ScriptHost\Actors\DelphiDoom.ScriptHost.Actors.KeyList.pas`
+- `Framework\Scripting\ScriptHost\Actors\DelphiDoom.ScriptHost.ScriptActorContext.Intf.pas`
+- `Framework\Scripting\ScriptHost\Actors\DelphiDoom.ScriptHost.ScriptActorSource.Intf.pas`
+- `Framework\Scripting\ScriptHost\Classes\DelphiDoom.ScriptHost.Classes.Catalog.pas`
+- `Framework\Scripting\ScriptHost\Classes\DelphiDoom.ScriptHost.Classes.Descriptor.pas`
+- `Framework\Scripting\ScriptHost\Constants\DelphiDoom.ScriptHost.Constants.Basic.pas`
+- `Framework\Scripting\ScriptHost\Constants\DelphiDoom.ScriptHost.Constants.Chain.pas`
+- `Framework\Scripting\ScriptHost\Constants\DelphiDoom.ScriptHost.Constants.Compiler.pas`
+- `Framework\Scripting\ScriptHost\Constants\DelphiDoom.ScriptHost.Constants.Generalized.pas`
+- `Framework\Scripting\ScriptHost\Constants\DelphiDoom.ScriptHost.Constants.Intf.pas`
+- `Framework\Scripting\ScriptHost\Constants\DelphiDoom.ScriptHost.ScriptConstantTable.Intf.pas`
+- `Framework\Scripting\ScriptHost\DelphiDoom.ScriptHost.ClassImporter.pas`
+- `Framework\Scripting\ScriptHost\DelphiDoom.ScriptHost.Compiled.pas`
+- `Framework\Scripting\ScriptHost\DelphiDoom.ScriptHost.Compiler.pas`
+- `Framework\Scripting\ScriptHost\DelphiDoom.ScriptHost.Defines.pas`
+- `Framework\Scripting\ScriptHost\DelphiDoom.ScriptHost.Exec.pas`
+- `Framework\Scripting\ScriptHost\DelphiDoom.ScriptHost.Factory.pas`
+- `Framework\Scripting\ScriptHost\DelphiDoom.ScriptHost.Intf.pas`
+- `Framework\Scripting\ScriptHost\DelphiDoom.ScriptHost.Source.Intf.pas`
+- `Framework\Scripting\ScriptHost\DelphiDoom.ScriptHost.Types.pas`
+- `Framework\Scripting\ScriptHost\Dll\DelphiDoom.ScriptHost.Dll.Intf.pas`
+- `Framework\Scripting\ScriptHost\Dll\DelphiDoom.ScriptHost.Dll.Loader.pas`
+- `Framework\Scripting\ScriptHost\Dll\DelphiDoom.ScriptHost.Dll.WindowsLibrary.pas`
+- `Framework\Scripting\ScriptHost\Dll\DelphiDoom.ScriptHost.ScriptDllLibrary.Intf.pas`
+- `Framework\Scripting\ScriptHost\Dll\DelphiDoom.ScriptHost.ScriptDllLoader.Intf.pas`
+- `Framework\Scripting\ScriptHost\Dll\ps_dll.pas`
+- `Framework\Scripting\ScriptHost\Events\DelphiDoom.ScriptHost.Events.Intf.pas`
+- `Framework\Scripting\ScriptHost\Events\DelphiDoom.ScriptHost.Events.Table.pas`
+- `Framework\Scripting\ScriptHost\Events\DelphiDoom.ScriptHost.Events.pas`
+- `Framework\Scripting\ScriptHost\Functions\DelphiDoom.ScriptHost.ScriptFunctionGroup.Intf.pas`
+- `Framework\Scripting\ScriptHost\Functions\DelphiDoom.ScriptHost.ScriptFunctionRegistry.Intf.pas`
+- `Framework\Scripting\ScriptHost\Functions\DelphiDoom.ScriptHost.ScriptFunctionSection.Intf.pas`
+- `Framework\Scripting\ScriptHost\Game\DelphiDoom.ScriptHost.Games.pas`
+- `Framework\Scripting\ScriptHost\Keys\DelphiDoom.ScriptHost.Keys.Table.pas`
+- `Framework\Scripting\ScriptHost\MobjInfo\DelphiDoom.ScriptHost.MobjInfo.Intf.pas`
+- `Framework\Scripting\ScriptHost\MobjInfo\DelphiDoom.ScriptHost.ScriptMobjInfoSource.Intf.pas`
+- `Framework\Scripting\ScriptHost\Overlay\DelphiDoom.ScriptHost.Overlay.Intf.pas`
+- `Framework\Scripting\ScriptHost\Overlay\DelphiDoom.ScriptHost.Overlay.NullCanvas.pas`
+- `Framework\Scripting\ScriptHost\Overlay\DelphiDoom.ScriptHost.Overlay.Types.pas`
+- `Framework\Scripting\ScriptHost\Players\DelphiDoom.ScriptHost.Players.Intf.pas`
+- `Framework\Scripting\ScriptHost\Players\DelphiDoom.ScriptHost.ScriptPlayerSource.Intf.pas`
+- `Framework\Scripting\ScriptHost\SectorSpecials\DelphiDoom.ScriptHost.SectorSpecials.Ceilings.pas`
+- `Framework\Scripting\ScriptHost\SectorSpecials\DelphiDoom.ScriptHost.SectorSpecials.Doors.pas`
+- `Framework\Scripting\ScriptHost\SectorSpecials\DelphiDoom.ScriptHost.SectorSpecials.Functions.Intf.pas`
+- `Framework\Scripting\ScriptHost\SectorSpecials\DelphiDoom.ScriptHost.SectorSpecials.Intf.pas`
+- `Framework\Scripting\ScriptHost\SectorSpecials\DelphiDoom.ScriptHost.SectorSpecials.Types.pas`
+- `Framework\Scripting\ScriptHost\Serializer\DelphiDoom.ScriptHost.Serializer.Intf.pas`
+- `Framework\Scripting\ScriptHost\Serializer\DelphiDoom.ScriptHost.Serializer.pas`
+- `Framework\Scripting\ScriptHost\Services\DelphiDoom.ScriptHost.Services.Intf.pas`
+- `Framework\Scripting\ScriptHost\Services\DelphiDoom.ScriptHost.Services.pas`
+- `Framework\Scripting\ScriptHost\System\DelphiDoom.ScriptHost.ScriptSystemConsole.Intf.pas`
+- `Framework\Scripting\ScriptHost\System\DelphiDoom.ScriptHost.ScriptSystemEnvironment.Intf.pas`
+- `Framework\Scripting\ScriptHost\System\DelphiDoom.ScriptHost.ScriptSystemFunctions.Intf.pas`
+- `Framework\Scripting\ScriptHost\System\DelphiDoom.ScriptHost.System.Intf.pas`
+- `Framework\Scripting\ScriptHost\Variables\DelphiDoom.ScriptHost.ScriptVariablesFailure.Intf.pas`
+- `Framework\Scripting\ScriptHost\Variables\DelphiDoom.ScriptHost.ScriptVariablesFiles.Intf.pas`
+- `Framework\Scripting\ScriptHost\Variables\DelphiDoom.ScriptHost.Variables.HashList.pas`
+- `Framework\Scripting\ScriptHost\Variables\DelphiDoom.ScriptHost.Variables.HashTable.pas`
+- `Framework\Scripting\ScriptHost\Variables\DelphiDoom.ScriptHost.Variables.Intf.pas`
+- `Framework\Scripting\ScriptHost\Variables\DelphiDoom.ScriptHost.Variables.Types.pas`
+- `Framework\Scripting\ScriptHost\Variables\DelphiDoom.ScriptHost.Variables.pas`
+- `Framework\Scripting\Script\DDScript.dpr`
+- `Framework\Scripting\Script\DelphiDoom.Script.Client.pas`
+- `Framework\Scripting\Script\DelphiDoom.Script.Engine.Compiler.pas`
+- `Framework\Scripting\Script\DelphiDoom.Script.Engine.Executor.pas`
+- `Framework\Scripting\Script\DelphiDoom.Script.Engine.pas`
+- `Framework\Scripting\Script\DelphiDoom.Script.Loader.pas`
+- `Framework\Scripting\Script\DelphiDoom.Script.Native.pas`
+- `Framework\Sistema\GameHost\DelphiDoom.GameHost.Types.pas`
+- `Framework\Sistema\GameHost\DelphiDoom.GameHost.Win.MessageTranslator.pas`
+- `Framework\Sistema\NetTransport\DelphiDoom.Net.Datagram.Intf.pas`
+- `Framework\Sistema\NetTransport\DelphiDoom.Net.Datagram.PeerTransport.pas`
+- `Framework\Sistema\NetTransport\DelphiDoom.Net.Datagram.Types.pas`
+- `Framework\Sistema\NetTransport\DelphiDoom.Net.Datagram.WinsockSocket.pas`
+- `Framework\Sistema\NetTransport\DelphiDoom.Net.Datagram.WinsockUdp.pas`
+- `Framework\Sistema\NetTransport\DelphiDoom.Net.Datagram6.Intf.pas`
+- `Framework\Sistema\NetTransport\DelphiDoom.Net.Datagram6.PeerTransport.pas`
+- `Framework\Sistema\NetTransport\DelphiDoom.Net.Datagram6.Types.pas`
+- `Framework\Sistema\NetTransport\DelphiDoom.Net.Datagram6.WinsockSocket.pas`
+- `Framework\Sistema\NetTransport\DelphiDoom.Net.Datagram6.WinsockTypes.pas`
+- `Framework\Sistema\NetTransport\DelphiDoom.Net.Datagram6.WinsockUdp.pas`
+- `Framework\Sistema\NetTransport\DelphiDoom.Net.Http.Client.pas`
+- `Framework\Sistema\NetTransport\DelphiDoom.Net.Http.ClientTransfer.pas`
+- `Framework\Sistema\NetTransport\DelphiDoom.Net.Http.Intf.pas`
+- `Framework\Sistema\NetTransport\DelphiDoom.Net.Ip6.Text.pas`
+- `Framework\Sistema\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.ClientArrays.pas`
+- `Framework\Sistema\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.Encoder.pas`
+- `Framework\Sistema\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.Hook.pas`
+- `Framework\Sistema\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.Session.pas`
+- `Framework\Sistema\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.Thunks.pas`
+- `Framework\Sistema\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.Types.pas`
+- `Framework\Sistema\Platform\DelphiDoom.Platform.Clipboard.Intf.pas`
+- `Framework\Sistema\Platform\DelphiDoom.Platform.WindowsClipboard.pas`
+- `Framework\Sistema\Video\DelphiDoom.Video.Factory.pas`
+- `Framework\Sistema\Video\DelphiDoom.Video.PatchPainter32.pas`
+- `Framework\Sistema\Video\DelphiDoom.Video.PatchZoomer.pas`
+- `Framework\Sistema\Video\DelphiDoom.Video.ScreenOps.pas`
+- `Framework\Sistema\Video\DelphiDoom.Video.WindowHost.Intf.pas`
+- `Framework\Sistema\Video\DelphiDoom.Video.WindowMessages.Intf.pas`
+- `Framework\Sistema\Video\DelphiDoom.Video.WindowMessages.pas`
+- `Games\Greed\DelphiDoom.Greed.Actor.Types.pas`
+- `Games\Greed\DelphiDoom.Greed.Application.Intf.pas`
+- `Games\Greed\DelphiDoom.Greed.Application.pas`
+- `Games\Greed\DelphiDoom.Greed.ApplicationScript.pas`
+- `Games\Greed\DelphiDoom.Greed.AudioDevice.pas`
+- `Games\Greed\DelphiDoom.Greed.AutoPlayInput.pas`
+- `Games\Greed\DelphiDoom.Greed.BloArchive.pas`
+- `Games\Greed\DelphiDoom.Greed.Canvas.pas`
+- `Games\Greed\DelphiDoom.Greed.CheatCodes.pas`
+- `Games\Greed\DelphiDoom.Greed.CheatHost.Intf.pas`
+- `Games\Greed\DelphiDoom.Greed.Demo.Intf.pas`
+- `Games\Greed\DelphiDoom.Greed.Demo.Player.pas`
+- `Games\Greed\DelphiDoom.Greed.Demo.Reader.pas`
+- `Games\Greed\DelphiDoom.Greed.Demo.Recorder.pas`
+- `Games\Greed\DelphiDoom.Greed.Demo.Source.pas`
+- `Games\Greed\DelphiDoom.Greed.Demo.Types.pas`
+- `Games\Greed\DelphiDoom.Greed.Demo.Writer.pas`
+- `Games\Greed\DelphiDoom.Greed.DemoArchive.pas`
+- `Games\Greed\DelphiDoom.Greed.Display.pas`
+- `Games\Greed\DelphiDoom.Greed.Door.Intf.pas`
+- `Games\Greed\DelphiDoom.Greed.DoorPictures.Intf.pas`
+- `Games\Greed\DelphiDoom.Greed.DoorRules.pas`
+- `Games\Greed\DelphiDoom.Greed.DoorSpawner.pas`
+- `Games\Greed\DelphiDoom.Greed.EffectChannel.Intf.pas`
+- `Games\Greed\DelphiDoom.Greed.Elevator.Intf.pas`
+- `Games\Greed\DelphiDoom.Greed.ElevatorRules.pas`
+- `Games\Greed\DelphiDoom.Greed.EpisodeHost.pas`
+- `Games\Greed\DelphiDoom.Greed.EventRunner.Intf.pas`
+- `Games\Greed\DelphiDoom.Greed.Events.pas`
+- `Games\Greed\DelphiDoom.Greed.Factory.pas`
+- `Games\Greed\DelphiDoom.Greed.FixedMath.pas`
+- `Games\Greed\DelphiDoom.Greed.FlatDecoder.pas`
+- `Games\Greed\DelphiDoom.Greed.FliDecoder.pas`
+- `Games\Greed\DelphiDoom.Greed.FliPlayer.pas`
+- `Games\Greed\DelphiDoom.Greed.FolderFiles.pas`
+- `Games\Greed\DelphiDoom.Greed.Font.pas`
+- `Games\Greed\DelphiDoom.Greed.Game.Constants.pas`
+- `Games\Greed\DelphiDoom.Greed.Game.Hosts.Logic.pas`
+- `Games\Greed\DelphiDoom.Greed.Game.Hosts.Render.pas`
+- `Games\Greed\DelphiDoom.Greed.Game.Hosts.View.pas`
+- `Games\Greed\DelphiDoom.Greed.Game.Intf.pas`
+- `Games\Greed\DelphiDoom.Greed.Game.Parts.pas`
+- `Games\Greed\DelphiDoom.Greed.Game.pas`
+- `Games\Greed\DelphiDoom.Greed.GameDump.pas`
+- `Games\Greed\DelphiDoom.Greed.GameLoop.pas`
+- `Games\Greed\DelphiDoom.Greed.GameRenderer.Intf.pas`
+- `Games\Greed\DelphiDoom.Greed.GameRenderer.pas`
+- `Games\Greed\DelphiDoom.Greed.GameRendererFactory.Intf.pas`
+- `Games\Greed\DelphiDoom.Greed.GameRendererFactory.pas`
+- `Games\Greed\DelphiDoom.Greed.GameView.Intf.pas`
+- `Games\Greed\DelphiDoom.Greed.GameView.Types.pas`
+- `Games\Greed\DelphiDoom.Greed.GreedSpawner.Intf.pas`
+- `Games\Greed\DelphiDoom.Greed.HostAudio.pas`
+- `Games\Greed\DelphiDoom.Greed.HostControls.pas`
+- `Games\Greed\DelphiDoom.Greed.HostKeyboard.pas`
+- `Games\Greed\DelphiDoom.Greed.HostMouse.pas`
+- `Games\Greed\DelphiDoom.Greed.HostWindow.pas`
+- `Games\Greed\DelphiDoom.Greed.Hud.Intf.pas`
+- `Games\Greed\DelphiDoom.Greed.Hud.pas`
+- `Games\Greed\DelphiDoom.Greed.HudView.pas`
+- `Games\Greed\DelphiDoom.Greed.Intf.pas`
+- `Games\Greed\DelphiDoom.Greed.IntroHost.pas`
+- `Games\Greed\DelphiDoom.Greed.Inventory.pas`
+- `Games\Greed\DelphiDoom.Greed.ItemHost.Intf.pas`
+- `Games\Greed\DelphiDoom.Greed.ItemRules.pas`
+- `Games\Greed\DelphiDoom.Greed.KeyBindings.Intf.pas`
+- `Games\Greed\DelphiDoom.Greed.KeyBindings.pas`
+- `Games\Greed\DelphiDoom.Greed.Level.Intf.pas`
+- `Games\Greed\DelphiDoom.Greed.LevelHost.Intf.pas`
+- `Games\Greed\DelphiDoom.Greed.LevelNetHost.Intf.pas`
+- `Games\Greed\DelphiDoom.Greed.LevelRules.pas`
+- `Games\Greed\DelphiDoom.Greed.LightOverflow.Intf.pas`
+- `Games\Greed\DelphiDoom.Greed.LightOverflow.pas`
+- `Games\Greed\DelphiDoom.Greed.LinkedPool.pas`
+- `Games\Greed\DelphiDoom.Greed.Listener.Intf.pas`
+- `Games\Greed\DelphiDoom.Greed.LittleEndian.pas`
+- `Games\Greed\DelphiDoom.Greed.LumpClassifier.pas`
+- `Games\Greed\DelphiDoom.Greed.Map.pas`
+- `Games\Greed\DelphiDoom.Greed.MapLoader.pas`
+- `Games\Greed\DelphiDoom.Greed.MapReader.pas`
+- `Games\Greed\DelphiDoom.Greed.MapRenderer.pas`
+- `Games\Greed\DelphiDoom.Greed.MapSession.Intf.pas`
+- `Games\Greed\DelphiDoom.Greed.MapSession.pas`
+- `Games\Greed\DelphiDoom.Greed.Menu.Intf.pas`
+- `Games\Greed\DelphiDoom.Greed.Menu.pas`
+- `Games\Greed\DelphiDoom.Greed.MenuHost.pas`
+- `Games\Greed\DelphiDoom.Greed.MenuInput.pas`
+- `Games\Greed\DelphiDoom.Greed.MessageLine.pas`
+- `Games\Greed\DelphiDoom.Greed.Messages.Intf.pas`
+- `Games\Greed\DelphiDoom.Greed.MonsterPictureFix.pas`
+- `Games\Greed\DelphiDoom.Greed.Mouse.pas`
+- `Games\Greed\DelphiDoom.Greed.MouseControls.pas`
+- `Games\Greed\DelphiDoom.Greed.MouseCursor.pas`
+- `Games\Greed\DelphiDoom.Greed.MouseSettings.pas`
+- `Games\Greed\DelphiDoom.Greed.MovementHost.pas`
+- `Games\Greed\DelphiDoom.Greed.Music.Intf.pas`
+- `Games\Greed\DelphiDoom.Greed.Music.pas`
+- `Games\Greed\DelphiDoom.Greed.MusicChannel.Intf.pas`
+- `Games\Greed\DelphiDoom.Greed.Net.Factory.pas`
+- `Games\Greed\DelphiDoom.Greed.Net.Intf.pas`
+- `Games\Greed\DelphiDoom.Greed.Net.PacketBuffer.pas`
+- `Games\Greed\DelphiDoom.Greed.Net.Session.pas`
+- `Games\Greed\DelphiDoom.Greed.Net.Types.pas`
+- `Games\Greed\DelphiDoom.Greed.NetHost.Intf.pas`
+- `Games\Greed\DelphiDoom.Greed.NetStart.Intf.pas`
+- `Games\Greed\DelphiDoom.Greed.Palette.pas`
+- `Games\Greed\DelphiDoom.Greed.PaletteFader.pas`
+- `Games\Greed\DelphiDoom.Greed.PictureDecoder.pas`
+- `Games\Greed\DelphiDoom.Greed.PlainView.pas`
+- `Games\Greed\DelphiDoom.Greed.PlayerControl.pas`
+- `Games\Greed\DelphiDoom.Greed.PlayerHealth.Intf.pas`
+- `Games\Greed\DelphiDoom.Greed.PlayerRules.pas`
+- `Games\Greed\DelphiDoom.Greed.PlayerWeapons.pas`
+- `Games\Greed\DelphiDoom.Greed.PngEncoder.pas`
+- `Games\Greed\DelphiDoom.Greed.PngExporter.pas`
+- `Games\Greed\DelphiDoom.Greed.PstCorrection.pas`
+- `Games\Greed\DelphiDoom.Greed.Render.ArchiveAssets.pas`
+- `Games\Greed\DelphiDoom.Greed.Render.Assets.Intf.pas`
+- `Games\Greed\DelphiDoom.Greed.Render.ContentRenderer.pas`
+- `Games\Greed\DelphiDoom.Greed.Render.FrameRenderer.pas`
+- `Games\Greed\DelphiDoom.Greed.Render.PlaneRenderer.pas`
+- `Games\Greed\DelphiDoom.Greed.Render.SpanDrawer.pas`
+- `Games\Greed\DelphiDoom.Greed.Render.SpanSorter.pas`
+- `Games\Greed\DelphiDoom.Greed.Render.SpriteInterpolator.pas`
+- `Games\Greed\DelphiDoom.Greed.Render.Types.pas`
+- `Games\Greed\DelphiDoom.Greed.Render.WallRenderer.pas`
+- `Games\Greed\DelphiDoom.Greed.RenderMemory.Intf.pas`
+- `Games\Greed\DelphiDoom.Greed.Save.Intf.pas`
+- `Games\Greed\DelphiDoom.Greed.Save.Types.pas`
+- `Games\Greed\DelphiDoom.Greed.SaveFiles.Intf.pas`
+- `Games\Greed\DelphiDoom.Greed.SaveFolder.pas`
+- `Games\Greed\DelphiDoom.Greed.SaveGames.pas`
+- `Games\Greed\DelphiDoom.Greed.ScanCodes.pas`
+- `Games\Greed\DelphiDoom.Greed.ScreenScript.pas`
+- `Games\Greed\DelphiDoom.Greed.ScreenView.pas`
+- `Games\Greed\DelphiDoom.Greed.Screens.Intf.pas`
+- `Games\Greed\DelphiDoom.Greed.Screens.pas`
+- `Games\Greed\DelphiDoom.Greed.ScriptControls.pas`
+- `Games\Greed\DelphiDoom.Greed.ScriptMouse.pas`
+- `Games\Greed\DelphiDoom.Greed.ScriptMouseLine.pas`
+- `Games\Greed\DelphiDoom.Greed.ScriptScanner.pas`
+- `Games\Greed\DelphiDoom.Greed.Settings.Intf.pas`
+- `Games\Greed\DelphiDoom.Greed.Settings.Types.pas`
+- `Games\Greed\DelphiDoom.Greed.Settings.pas`
+- `Games\Greed\DelphiDoom.Greed.SettingsStore.Intf.pas`
+- `Games\Greed\DelphiDoom.Greed.SettingsStore.pas`
+- `Games\Greed\DelphiDoom.Greed.Slopes.pas`
+- `Games\Greed\DelphiDoom.Greed.Sound.Intf.pas`
+- `Games\Greed\DelphiDoom.Greed.SoundEffects.Intf.pas`
+- `Games\Greed\DelphiDoom.Greed.SoundEffects.pas`
+- `Games\Greed\DelphiDoom.Greed.SoundGeometry.pas`
+- `Games\Greed\DelphiDoom.Greed.SoundVolumes.Intf.pas`
+- `Games\Greed\DelphiDoom.Greed.SoundVolumes.pas`
+- `Games\Greed\DelphiDoom.Greed.Spawner.Intf.pas`
+- `Games\Greed\DelphiDoom.Greed.SpriteDecoder.pas`
+- `Games\Greed\DelphiDoom.Greed.SpriteKiller.Intf.pas`
+- `Games\Greed\DelphiDoom.Greed.SpriteLogic.Intf.pas`
+- `Games\Greed\DelphiDoom.Greed.SpriteLogic.Types.pas`
+- `Games\Greed\DelphiDoom.Greed.SpriteLogic.pas`
+- `Games\Greed\DelphiDoom.Greed.SpriteMovement.pas`
+- `Games\Greed\DelphiDoom.Greed.SpriteScan.pas`
+- `Games\Greed\DelphiDoom.Greed.SwitchHost.Intf.pas`
+- `Games\Greed\DelphiDoom.Greed.SwitchRules.pas`
+- `Games\Greed\DelphiDoom.Greed.TargetAngles.pas`
+- `Games\Greed\DelphiDoom.Greed.Terrain.pas`
+- `Games\Greed\DelphiDoom.Greed.TextPrinter.pas`
+- `Games\Greed\DelphiDoom.Greed.TicListener.Intf.pas`
+- `Games\Greed\DelphiDoom.Greed.TicParts.Intf.pas`
+- `Games\Greed\DelphiDoom.Greed.Tics.Intf.pas`
+- `Games\Greed\DelphiDoom.Greed.TileLights.Intf.pas`
+- `Games\Greed\DelphiDoom.Greed.TitleScreens.pas`
+- `Games\Greed\DelphiDoom.Greed.TopDownRenderer.pas`
+- `Games\Greed\DelphiDoom.Greed.TrackerSongDecoder.pas`
+- `Games\Greed\DelphiDoom.Greed.TrigTables.pas`
+- `Games\Greed\DelphiDoom.Greed.Types.pas`
+- `Games\Greed\DelphiDoom.Greed.ViewSize.Intf.pas`
+- `Games\Greed\DelphiDoom.Greed.WallDecoder.pas`
+- `Games\Greed\DelphiDoom.Greed.WeaponLight.pas`
+- `Games\Greed\DelphiDoom.Greed.WeaponPainter.pas`
+- `Games\Greed\DelphiDoom.Greed.WeaponPictures.pas`
+- `Games\Greed\DelphiDoom.Greed.World.pas`
 - `Games\Greed\Greed32.dpr`
+- `Games\Keen\DelphiDoom.Keen.Act1Actions.pas`
+- `Games\Keen\DelphiDoom.Keen.Act2Actions.pas`
+- `Games\Keen\DelphiDoom.Keen.ActionContext.Intf.pas`
+- `Games\Keen\DelphiDoom.Keen.ActionContext.pas`
+- `Games\Keen\DelphiDoom.Keen.ActionGroup.Intf.pas`
+- `Games\Keen\DelphiDoom.Keen.ActionIds.pas`
+- `Games\Keen\DelphiDoom.Keen.ActionView.Intf.pas`
+- `Games\Keen\DelphiDoom.Keen.Actions.Intf.pas`
+- `Games\Keen\DelphiDoom.Keen.ActorMover.pas`
+- `Games\Keen\DelphiDoom.Keen.ActorPhysics.Intf.pas`
+- `Games\Keen\DelphiDoom.Keen.ActorSpawner.Intf.pas`
+- `Games\Keen\DelphiDoom.Keen.AdLibPlayer.pas`
+- `Games\Keen\DelphiDoom.Keen.AdLibPort.Intf.pas`
+- `Games\Keen\DelphiDoom.Keen.Arithmetic.pas`
+- `Games\Keen\DelphiDoom.Keen.AudioIds.pas`
+- `Games\Keen\DelphiDoom.Keen.AudioLock.Intf.pas`
+- `Games\Keen\DelphiDoom.Keen.AudioLock.pas`
+- `Games\Keen\DelphiDoom.Keen.AudioMixer.Intf.pas`
+- `Games\Keen\DelphiDoom.Keen.AudioMixer.pas`
+- `Games\Keen\DelphiDoom.Keen.BufferedVideo.Intf.pas`
+- `Games\Keen\DelphiDoom.Keen.BufferedVideo.pas`
+- `Games\Keen\DelphiDoom.Keen.ChunkLayout.Intf.pas`
+- `Games\Keen\DelphiDoom.Keen.ChunkSource.Intf.pas`
+- `Games\Keen\DelphiDoom.Keen.ChunkSource.pas`
+- `Games\Keen\DelphiDoom.Keen.CommonActions.pas`
+- `Games\Keen\DelphiDoom.Keen.ControlPanel.Intf.pas`
+- `Games\Keen\DelphiDoom.Keen.ControlPanel.pas`
+- `Games\Keen\DelphiDoom.Keen.DataFiles.Intf.pas`
+- `Games\Keen\DelphiDoom.Keen.DemoLoop.pas`
+- `Games\Keen\DelphiDoom.Keen.DemoTape.pas`
+- `Games\Keen\DelphiDoom.Keen.DisplayCapture.pas`
+- `Games\Keen\DelphiDoom.Keen.EgaMemory.Intf.pas`
+- `Games\Keen\DelphiDoom.Keen.EgaMemory.pas`
+- `Games\Keen\DelphiDoom.Keen.EgaPalette.pas`
+- `Games\Keen\DelphiDoom.Keen.ExplicitLayout.pas`
+- `Games\Keen\DelphiDoom.Keen.Factory.pas`
+- `Games\Keen\DelphiDoom.Keen.Fader.Intf.pas`
+- `Games\Keen\DelphiDoom.Keen.Fader.pas`
+- `Games\Keen\DelphiDoom.Keen.FileNames.pas`
+- `Games\Keen\DelphiDoom.Keen.FlowerChanger.Intf.pas`
+- `Games\Keen\DelphiDoom.Keen.FolderFiles.pas`
+- `Games\Keen\DelphiDoom.Keen.Font.pas`
+- `Games\Keen\DelphiDoom.Keen.Game.Intf.pas`
+- `Games\Keen\DelphiDoom.Keen.Game.pas`
+- `Games\Keen\DelphiDoom.Keen.GameActions.pas`
+- `Games\Keen\DelphiDoom.Keen.GameData.Intf.pas`
+- `Games\Keen\DelphiDoom.Keen.GameData.pas`
+- `Games\Keen\DelphiDoom.Keen.GameEvents.Intf.pas`
+- `Games\Keen\DelphiDoom.Keen.GameHooks.Intf.pas`
+- `Games\Keen\DelphiDoom.Keen.GameLoader.pas`
+- `Games\Keen\DelphiDoom.Keen.GameSaver.pas`
+- `Games\Keen\DelphiDoom.Keen.Graphics.Intf.pas`
+- `Games\Keen\DelphiDoom.Keen.Graphics.pas`
+- `Games\Keen\DelphiDoom.Keen.GraphicsIds.pas`
+- `Games\Keen\DelphiDoom.Keen.GraphicsLayout.pas`
+- `Games\Keen\DelphiDoom.Keen.HelpFiles.pas`
+- `Games\Keen\DelphiDoom.Keen.HelpTexts.Intf.pas`
+- `Games\Keen\DelphiDoom.Keen.HighScores.Intf.pas`
+- `Games\Keen\DelphiDoom.Keen.HighScores.pas`
+- `Games\Keen\DelphiDoom.Keen.HostAudio.pas`
+- `Games\Keen\DelphiDoom.Keen.HostClock.pas`
+- `Games\Keen\DelphiDoom.Keen.HostEvents.pas`
+- `Games\Keen\DelphiDoom.Keen.Huffman.Intf.pas`
+- `Games\Keen\DelphiDoom.Keen.Huffman.pas`
+- `Games\Keen\DelphiDoom.Keen.ImageEncoder.Intf.pas`
+- `Games\Keen\DelphiDoom.Keen.Input.Intf.pas`
+- `Games\Keen\DelphiDoom.Keen.Input.pas`
+- `Games\Keen\DelphiDoom.Keen.InputPump.Intf.pas`
+- `Games\Keen\DelphiDoom.Keen.Intf.pas`
+- `Games\Keen\DelphiDoom.Keen.JoystickAdapter.pas`
+- `Games\Keen\DelphiDoom.Keen.Joysticks.Intf.pas`
+- `Games\Keen\DelphiDoom.Keen.KeyboardPump.pas`
+- `Games\Keen\DelphiDoom.Keen.LateActions.pas`
+- `Games\Keen\DelphiDoom.Keen.LateEvents.pas`
+- `Games\Keen\DelphiDoom.Keen.LevelScanner.pas`
+- `Games\Keen\DelphiDoom.Keen.LevelSetup.Intf.pas`
+- `Games\Keen\DelphiDoom.Keen.LevelSetup.pas`
+- `Games\Keen\DelphiDoom.Keen.LittleEndian.pas`
+- `Games\Keen\DelphiDoom.Keen.LockedSoundManager.pas`
+- `Games\Keen\DelphiDoom.Keen.LoopProfile.pas`
+- `Games\Keen\DelphiDoom.Keen.LzExe.pas`
+- `Games\Keen\DelphiDoom.Keen.Lzh.pas`
+- `Games\Keen\DelphiDoom.Keen.ManualClock.pas`
+- `Games\Keen\DelphiDoom.Keen.Map.Intf.pas`
+- `Games\Keen\DelphiDoom.Keen.Map.pas`
+- `Games\Keen\DelphiDoom.Keen.MapExporter.Intf.pas`
+- `Games\Keen\DelphiDoom.Keen.MapExporter.pas`
+- `Games\Keen\DelphiDoom.Keen.MapRenderer.Intf.pas`
+- `Games\Keen\DelphiDoom.Keen.MapRenderer.pas`
+- `Games\Keen\DelphiDoom.Keen.MapSource.Intf.pas`
+- `Games\Keen\DelphiDoom.Keen.MapSource.pas`
+- `Games\Keen\DelphiDoom.Keen.MemoryFiles.pas`
+- `Games\Keen\DelphiDoom.Keen.Mouse.Intf.pas`
+- `Games\Keen\DelphiDoom.Keen.MouseAdapter.pas`
+- `Games\Keen\DelphiDoom.Keen.ObjectList.Intf.pas`
+- `Games\Keen\DelphiDoom.Keen.ObjectList.pas`
+- `Games\Keen\DelphiDoom.Keen.OffsetTable.Intf.pas`
+- `Games\Keen\DelphiDoom.Keen.OffsetTable.pas`
+- `Games\Keen\DelphiDoom.Keen.OplAdLib.pas`
+- `Games\Keen\DelphiDoom.Keen.PlanarConverter.pas`
+- `Games\Keen\DelphiDoom.Keen.PlayLoop.pas`
+- `Games\Keen\DelphiDoom.Keen.PlayState.Intf.pas`
+- `Games\Keen\DelphiDoom.Keen.PlayState.pas`
+- `Games\Keen\DelphiDoom.Keen.PlayerActions.pas`
+- `Games\Keen\DelphiDoom.Keen.PlayerFunctions.Intf.pas`
+- `Games\Keen\DelphiDoom.Keen.PngEncoder.pas`
+- `Games\Keen\DelphiDoom.Keen.Random.Intf.pas`
+- `Games\Keen\DelphiDoom.Keen.Random.pas`
+- `Games\Keen\DelphiDoom.Keen.Refresh.Intf.pas`
+- `Games\Keen\DelphiDoom.Keen.Refresh.pas`
+- `Games\Keen\DelphiDoom.Keen.RefreshTiming.Intf.pas`
+- `Games\Keen\DelphiDoom.Keen.Rlew.Intf.pas`
+- `Games\Keen\DelphiDoom.Keen.Rlew.pas`
+- `Games\Keen\DelphiDoom.Keen.SampleSource.Intf.pas`
+- `Games\Keen\DelphiDoom.Keen.SaveFormat.pas`
+- `Games\Keen\DelphiDoom.Keen.SaveSlots.Intf.pas`
+- `Games\Keen\DelphiDoom.Keen.SaveSlots.pas`
+- `Games\Keen\DelphiDoom.Keen.ScanTables.pas`
+- `Games\Keen\DelphiDoom.Keen.ScoreBox.pas`
+- `Games\Keen\DelphiDoom.Keen.ScreenPicture.pas`
+- `Games\Keen\DelphiDoom.Keen.ScriptedDevices.pas`
+- `Games\Keen\DelphiDoom.Keen.ScriptedHost.pas`
+- `Games\Keen\DelphiDoom.Keen.SoundJournal.pas`
+- `Games\Keen\DelphiDoom.Keen.SoundManager.Intf.pas`
+- `Games\Keen\DelphiDoom.Keen.SoundManager.pas`
+- `Games\Keen\DelphiDoom.Keen.Speaker.Intf.pas`
+- `Games\Keen\DelphiDoom.Keen.SpeakerSynth.pas`
+- `Games\Keen\DelphiDoom.Keen.SpriteCache.Intf.pas`
+- `Games\Keen\DelphiDoom.Keen.SpriteCache.pas`
+- `Games\Keen\DelphiDoom.Keen.SpriteShifter.pas`
+- `Games\Keen\DelphiDoom.Keen.StateMachine.pas`
+- `Games\Keen\DelphiDoom.Keen.StateTable.Intf.pas`
+- `Games\Keen\DelphiDoom.Keen.StateTable.pas`
+- `Games\Keen\DelphiDoom.Keen.StateTableCopy.pas`
+- `Games\Keen\DelphiDoom.Keen.StateTypes.pas`
+- `Games\Keen\DelphiDoom.Keen.TileInfo.Intf.pas`
+- `Games\Keen\DelphiDoom.Keen.TileInfo.pas`
+- `Games\Keen\DelphiDoom.Keen.Types.pas`
+- `Games\Keen\DelphiDoom.Keen.UnmanagedObject.pas`
+- `Games\Keen\DelphiDoom.Keen.UpdateBlocks.Intf.pas`
+- `Games\Keen\DelphiDoom.Keen.UserFiles.pas`
+- `Games\Keen\DelphiDoom.Keen.UserIntf.pas`
+- `Games\Keen\DelphiDoom.Keen.UserState.Intf.pas`
+- `Games\Keen\DelphiDoom.Keen.UserState.pas`
+- `Games\Keen\DelphiDoom.Keen.UserWindows.Intf.pas`
+- `Games\Keen\DelphiDoom.Keen.UserWindows.pas`
+- `Games\Keen\DelphiDoom.Keen.Video.Intf.pas`
+- `Games\Keen\DelphiDoom.Keen.Video.pas`
+- `Games\Keen\DelphiDoom.Keen.ViewExporter.Intf.pas`
+- `Games\Keen\DelphiDoom.Keen.ViewExporter.pas`
+- `Games\Keen\DelphiDoom.Keen.WorkingMap.Intf.pas`
+- `Games\Keen\DelphiDoom.Keen.WorkingMap.pas`
 - `Games\Keen\Keen32.dpr`
+- `Games\OpenXcom\DelphiDoom.Xcom.Composition.pas`
+- `Games\OpenXcom\DelphiDoom.Xcom.DelegateLog.pas`
+- `Games\OpenXcom\DelphiDoom.Xcom.ExportArguments.pas`
+- `Games\OpenXcom\DelphiDoom.Xcom.ExportTool.pas`
+- `Games\OpenXcom\DelphiDoom.Xcom.GameComposition.pas`
+- `Games\OpenXcom\DelphiDoom.Xcom.HostEventSink.pas`
+- `Games\OpenXcom\DelphiDoom.Xcom.HostLog.pas`
+- `Games\OpenXcom\DelphiDoom.Xcom.HostShaderLoader.pas`
+- `Games\OpenXcom\DelphiDoom.Xcom.HostVideoDevice.pas`
+- `Games\OpenXcom\DelphiDoom.Xcom.LoggingBattleAudio.pas`
+- `Games\OpenXcom\DelphiDoom.Xcom.MemoryCount.pas`
+- `Games\OpenXcom\DelphiDoom.Xcom.ScriptPcmOutput.pas`
+- `Games\OpenXcom\DelphiDoom.Xcom.TrueColorOption.pas`
+- `Games\OpenXcom\DelphiDoom.Xcom.TrueColorShot.pas`
+- `Games\OpenXcom\DelphiDoom.Xcom.Win.DisplayModes.pas`
+- `Games\OpenXcom\DelphiDoom.Xcom.Win.FolderOpener.pas`
+- `Games\OpenXcom\DelphiDoom.Xcom.Win.GdiGlyphRasterizer.pas`
+- `Games\OpenXcom\DelphiDoom.Xcom.Win.GdiGlyphRasterizerFactory.pas`
+- `Games\OpenXcom\DelphiDoom.Xcom.Win.GdiSystemFonts.pas`
+- `Games\OpenXcom\Xcom32.dpr`
+- `Games\Racing\DelphiDoom.Racing.AiDriver.pas`
+- `Games\Racing\DelphiDoom.Racing.CarData.pas`
+- `Games\Racing\DelphiDoom.Racing.CarSounds.Intf.pas`
+- `Games\Racing\DelphiDoom.Racing.CarSounds.pas`
+- `Games\Racing\DelphiDoom.Racing.Championship.pas`
+- `Games\Racing\DelphiDoom.Racing.Driver.Intf.pas`
+- `Games\Racing\DelphiDoom.Racing.Effects.Intf.pas`
+- `Games\Racing\DelphiDoom.Racing.Factory.pas`
+- `Games\Racing\DelphiDoom.Racing.GearBox.pas`
+- `Games\Racing\DelphiDoom.Racing.GridAssigner.Intf.pas`
+- `Games\Racing\DelphiDoom.Racing.GridAssigner.pas`
+- `Games\Racing\DelphiDoom.Racing.Ground.Intf.pas`
+- `Games\Racing\DelphiDoom.Racing.Ground.pas`
+- `Games\Racing\DelphiDoom.Racing.Intf.pas`
+- `Games\Racing\DelphiDoom.Racing.Math.pas`
+- `Games\Racing\DelphiDoom.Racing.Particles.Intf.pas`
+- `Games\Racing\DelphiDoom.Racing.Particles.pas`
+- `Games\Racing\DelphiDoom.Racing.PathReader.pas`
+- `Games\Racing\DelphiDoom.Racing.Physics.Intf.pas`
+- `Games\Racing\DelphiDoom.Racing.Physics.pas`
+- `Games\Racing\DelphiDoom.Racing.PlayerDriver.Intf.pas`
+- `Games\Racing\DelphiDoom.Racing.PlayerDriver.pas`
+- `Games\Racing\DelphiDoom.Racing.PlayerEventRelay.pas`
+- `Games\Racing\DelphiDoom.Racing.PlayerEvents.Intf.pas`
+- `Games\Racing\DelphiDoom.Racing.RaceEvents.Intf.pas`
+- `Games\Racing\DelphiDoom.Racing.RaceSettings.Intf.pas`
+- `Games\Racing\DelphiDoom.Racing.RaceState.Intf.pas`
+- `Games\Racing\DelphiDoom.Racing.RaceState.pas`
+- `Games\Racing\DelphiDoom.Racing.SaveGameCodec.pas`
+- `Games\Racing\DelphiDoom.Racing.ScoreTable.Intf.pas`
+- `Games\Racing\DelphiDoom.Racing.ScoreTable.pas`
+- `Games\Racing\DelphiDoom.Racing.TextFormat.pas`
+- `Games\Racing\DelphiDoom.Racing.Track.Intf.pas`
+- `Games\Racing\DelphiDoom.Racing.Track.pas`
+- `Games\Racing\DelphiDoom.Racing.Types.pas`
+- `Games\War\DelphiDoom.War.Ai.Command.pas`
+- `Games\War\DelphiDoom.War.Ai.Environment.pas`
+- `Games\War\DelphiDoom.War.Ai.Handler.pas`
+- `Games\War\DelphiDoom.War.Ai.Intf.pas`
+- `Games\War\DelphiDoom.War.Ai.Player.pas`
+- `Games\War\DelphiDoom.War.Ai.Players.pas`
+- `Games\War\DelphiDoom.War.Ai.Registry.pas`
+- `Games\War\DelphiDoom.War.Ai.RequestHandler.pas`
+- `Games\War\DelphiDoom.War.Ai.SleepHandler.pas`
+- `Games\War\DelphiDoom.War.Ai.Tables.Data.pas`
+- `Games\War\DelphiDoom.War.Ai.Types.pas`
+- `Games\War\DelphiDoom.War.Ai.WaitHandler.pas`
+- `Games\War\DelphiDoom.War.App.CrashReport.pas`
+- `Games\War\DelphiDoom.War.App.DataLocator.pas`
+- `Games\War\DelphiDoom.War.App.FrameConverter.pas`
+- `Games\War\DelphiDoom.War.App.Intf.pas`
+- `Games\War\DelphiDoom.War.App.MapSymbols.pas`
+- `Games\War\DelphiDoom.War.App.Options.pas`
+- `Games\War\DelphiDoom.War.App.OptionsParser.pas`
+- `Games\War\DelphiDoom.War.App.Runner.pas`
+- `Games\War\DelphiDoom.War.App.SceneAudio.pas`
 - `Games\War\DelphiDoom.War.App.Session.pas`
+- `Games\War\DelphiDoom.War.App.SessionEventSink.pas`
+- `Games\War\DelphiDoom.War.App.SessionRequests.pas`
 - `Games\War\DelphiDoom.War.App.SessionTypes.pas`
+- `Games\War\DelphiDoom.War.App.Settings.pas`
+- `Games\War\DelphiDoom.War.App.StackCapture.pas`
+- `Games\War\DelphiDoom.War.App.Types.pas`
 - `Games\War\DelphiDoom.War.App.UiSessionGame.pas`
+- `Games\War\DelphiDoom.War.Archive.Intf.pas`
+- `Games\War\DelphiDoom.War.Archive.pas`
+- `Games\War\DelphiDoom.War.Audio.AckThrottle.pas`
+- `Games\War\DelphiDoom.War.Audio.Attenuation.pas`
+- `Games\War\DelphiDoom.War.Audio.Factory.pas`
+- `Games\War\DelphiDoom.War.Audio.Intf.pas`
+- `Games\War\DelphiDoom.War.Audio.Mixer.pas`
+- `Games\War\DelphiDoom.War.Audio.PcmSource.pas`
+- `Games\War\DelphiDoom.War.Audio.Records.pas`
+- `Games\War\DelphiDoom.War.Audio.Resampler.pas`
+- `Games\War\DelphiDoom.War.Audio.Types.pas`
+- `Games\War\DelphiDoom.War.Audio.VocDecoder.pas`
+- `Games\War\DelphiDoom.War.Audio.WavDecoder.pas`
+- `Games\War\DelphiDoom.War.Audio.WaveVoice.pas`
+- `Games\War\DelphiDoom.War.Audio.XmiMusicConverter.pas`
+- `Games\War\DelphiDoom.War.AudioLibrary.Intf.pas`
+- `Games\War\DelphiDoom.War.Autotile.Data.pas`
+- `Games\War\DelphiDoom.War.Autotile.Forest.pas`
+- `Games\War\DelphiDoom.War.Autotile.Line.pas`
+- `Games\War\DelphiDoom.War.Autotile.Ruins.pas`
+- `Games\War\DelphiDoom.War.Autotile.Types.pas`
+- `Games\War\DelphiDoom.War.Campaign.Catalog.pas`
+- `Games\War\DelphiDoom.War.Campaign.Data.pas`
+- `Games\War\DelphiDoom.War.Campaign.Intf.pas`
+- `Games\War\DelphiDoom.War.Campaign.Objectives.pas`
+- `Games\War\DelphiDoom.War.Campaign.PortMissions.pas`
+- `Games\War\DelphiDoom.War.Campaign.Types.pas`
+- `Games\War\DelphiDoom.War.Catalog.Data.pas`
+- `Games\War\DelphiDoom.War.Catalog.pas`
+- `Games\War\DelphiDoom.War.Census.Intf.pas`
+- `Games\War\DelphiDoom.War.Cinematic.Audio.pas`
+- `Games\War\DelphiDoom.War.Cinematic.Catalog.pas`
+- `Games\War\DelphiDoom.War.Cinematic.Director.pas`
+- `Games\War\DelphiDoom.War.Cinematic.Factory.pas`
+- `Games\War\DelphiDoom.War.Cinematic.Intf.pas`
+- `Games\War\DelphiDoom.War.Cinematic.Types.pas`
+- `Games\War\DelphiDoom.War.CinematicCatalog.Intf.pas`
+- `Games\War\DelphiDoom.War.CombatEvents.Intf.pas`
+- `Games\War\DelphiDoom.War.CombatServices.Intf.pas`
+- `Games\War\DelphiDoom.War.Composition.pas`
+- `Games\War\DelphiDoom.War.Decompressor.pas`
+- `Games\War\DelphiDoom.War.Factory.pas`
+- `Games\War\DelphiDoom.War.FileSaveStorage.pas`
+- `Games\War\DelphiDoom.War.Font.Data.pas`
+- `Games\War\DelphiDoom.War.Font.Intf.pas`
+- `Games\War\DelphiDoom.War.Font.Metrics.pas`
+- `Games\War\DelphiDoom.War.Font.Types.pas`
+- `Games\War\DelphiDoom.War.Graphics.ColorLookup.pas`
+- `Games\War\DelphiDoom.War.Graphics.CursorDecoder.pas`
+- `Games\War\DelphiDoom.War.Graphics.ImageDecoder.pas`
+- `Games\War\DelphiDoom.War.Graphics.Intf.pas`
+- `Games\War\DelphiDoom.War.Graphics.PaletteComposer.pas`
+- `Games\War\DelphiDoom.War.Graphics.PaletteDecoder.pas`
+- `Games\War\DelphiDoom.War.Graphics.SpriteDecoder.pas`
+- `Games\War\DelphiDoom.War.Graphics.TilesetDecoder.pas`
+- `Games\War\DelphiDoom.War.Graphics.Types.pas`
+- `Games\War\DelphiDoom.War.Graphics.pas`
+- `Games\War\DelphiDoom.War.HostAudio.pas`
+- `Games\War\DelphiDoom.War.HostWindow.pas`
+- `Games\War\DelphiDoom.War.Intf.pas`
+- `Games\War\DelphiDoom.War.Level.CustomLevel.pas`
+- `Games\War\DelphiDoom.War.Level.Factory.pas`
+- `Games\War\DelphiDoom.War.Level.InfoReader.pas`
+- `Games\War\DelphiDoom.War.Level.Intf.pas`
+- `Games\War\DelphiDoom.War.Level.Loader.pas`
+- `Games\War\DelphiDoom.War.Level.MapReader.pas`
+- `Games\War\DelphiDoom.War.Level.Types.pas`
+- `Games\War\DelphiDoom.War.Level.pas`
+- `Games\War\DelphiDoom.War.LevelLoader.Intf.pas`
+- `Games\War\DelphiDoom.War.LittleEndian.pas`
+- `Games\War\DelphiDoom.War.Map.Builder.pas`
+- `Games\War\DelphiDoom.War.Map.Factory.pas`
 - `Games\War\DelphiDoom.War.Map.Fog.pas`
+- `Games\War\DelphiDoom.War.Map.FogUpdater.pas`
+- `Games\War\DelphiDoom.War.Map.Forest.pas`
+- `Games\War\DelphiDoom.War.Map.Forests.pas`
+- `Games\War\DelphiDoom.War.Map.Game.pas`
 - `Games\War\DelphiDoom.War.Map.Grid.pas`
+- `Games\War\DelphiDoom.War.Map.Intf.pas`
+- `Games\War\DelphiDoom.War.Map.PathGrid.pas`
+- `Games\War\DelphiDoom.War.Map.PortUnitStats.pas`
+- `Games\War\DelphiDoom.War.Map.TilePainter.pas`
+- `Games\War\DelphiDoom.War.Map.Types.pas`
+- `Games\War\DelphiDoom.War.Map.UnitData.pas`
+- `Games\War\DelphiDoom.War.Map.Units.pas`
+- `Games\War\DelphiDoom.War.MapAudioAt.Intf.pas`
+- `Games\War\DelphiDoom.War.MapCheatTarget.Intf.pas`
+- `Games\War\DelphiDoom.War.MapMenuHost.Intf.pas`
+- `Games\War\DelphiDoom.War.MapMenuSessions.Intf.pas`
+- `Games\War\DelphiDoom.War.MapServicesTarget.Intf.pas`
+- `Games\War\DelphiDoom.War.MapUi.Audio.pas`
+- `Games\War\DelphiDoom.War.MapUi.Camera.pas`
+- `Games\War\DelphiDoom.War.MapUi.Census.pas`
+- `Games\War\DelphiDoom.War.MapUi.CheatEffects.pas`
+- `Games\War\DelphiDoom.War.MapUi.CommandCatalog.pas`
+- `Games\War\DelphiDoom.War.MapUi.CommandCursor.pas`
+- `Games\War\DelphiDoom.War.MapUi.CommandPanel.pas`
+- `Games\War\DelphiDoom.War.MapUi.CommandPreview.pas`
+- `Games\War\DelphiDoom.War.MapUi.CommandRunner.pas`
+- `Games\War\DelphiDoom.War.MapUi.CommandState.pas`
+- `Games\War\DelphiDoom.War.MapUi.DebugArrow.pas`
+- `Games\War\DelphiDoom.War.MapUi.DebugFlowField.pas`
+- `Games\War\DelphiDoom.War.MapUi.DebugNearUnits.pas`
+- `Games\War\DelphiDoom.War.MapUi.DebugProjectiles.pas`
+- `Games\War\DelphiDoom.War.MapUi.DebugRvo.pas`
+- `Games\War\DelphiDoom.War.MapUi.DebugStateMachine.pas`
+- `Games\War\DelphiDoom.War.MapUi.DebugStateText.pas`
+- `Games\War\DelphiDoom.War.MapUi.DebugView.pas`
+- `Games\War\DelphiDoom.War.MapUi.Editing.pas`
+- `Games\War\DelphiDoom.War.MapUi.Host.pas`
+- `Games\War\DelphiDoom.War.MapUi.Intf.pas`
+- `Games\War\DelphiDoom.War.MapUi.Launcher.pas`
+- `Games\War\DelphiDoom.War.MapUi.Menu.pas`
+- `Games\War\DelphiDoom.War.MapUi.MenuView.pas`
+- `Games\War\DelphiDoom.War.MapUi.Picker.pas`
+- `Games\War\DelphiDoom.War.MapUi.Renderer.pas`
+- `Games\War\DelphiDoom.War.MapUi.Scene.pas`
+- `Games\War\DelphiDoom.War.MapUi.SceneSetup.pas`
+- `Games\War\DelphiDoom.War.MapUi.Selecting.pas`
+- `Games\War\DelphiDoom.War.MapUi.Sprites.pas`
+- `Games\War\DelphiDoom.War.MapUi.Types.pas`
+- `Games\War\DelphiDoom.War.MapUi.UnitNames.Data.pas`
+- `Games\War\DelphiDoom.War.Model.ActionData.pas`
+- `Games\War\DelphiDoom.War.Model.ActionRunner.pas`
+- `Games\War\DelphiDoom.War.Model.ActionTable.pas`
+- `Games\War\DelphiDoom.War.Model.Animations.pas`
+- `Games\War\DelphiDoom.War.Model.Attacks.pas`
+- `Games\War\DelphiDoom.War.Model.BuildingResources.Data.pas`
+- `Games\War\DelphiDoom.War.Model.Combat.Intf.pas`
+- `Games\War\DelphiDoom.War.Model.Combat.pas`
+- `Games\War\DelphiDoom.War.Model.CombatServices.pas`
+- `Games\War\DelphiDoom.War.Model.Commands.Attack.pas`
+- `Games\War\DelphiDoom.War.Model.Commands.Construction.pas`
+- `Games\War\DelphiDoom.War.Model.Commands.Dispatcher.pas`
+- `Games\War\DelphiDoom.War.Model.Commands.Gather.pas`
+- `Games\War\DelphiDoom.War.Model.Commands.GridMap.pas`
+- `Games\War\DelphiDoom.War.Model.Commands.Intf.pas`
+- `Games\War\DelphiDoom.War.Model.Commands.Movement.pas`
+- `Games\War\DelphiDoom.War.Model.Commands.Selection.pas`
+- `Games\War\DelphiDoom.War.Model.Commands.Spells.pas`
+- `Games\War\DelphiDoom.War.Model.Commands.Types.pas`
+- `Games\War\DelphiDoom.War.Model.Construction.Intf.pas`
+- `Games\War\DelphiDoom.War.Model.Construction.Types.pas`
+- `Games\War\DelphiDoom.War.Model.Context.pas`
+- `Games\War\DelphiDoom.War.Model.Database.pas`
+- `Games\War\DelphiDoom.War.Model.Economy.pas`
+- `Games\War\DelphiDoom.War.Model.EntityManager.pas`
 - `Games\War\DelphiDoom.War.Model.EntityPool.pas`
+- `Games\War\DelphiDoom.War.Model.EntityRecord.pas`
+- `Games\War\DelphiDoom.War.Model.Factory.pas`
 - `Games\War\DelphiDoom.War.Model.FlowSteering.pas`
+- `Games\War\DelphiDoom.War.Model.FogRevealer.pas`
+- `Games\War\DelphiDoom.War.Model.Gather.Intf.pas`
+- `Games\War\DelphiDoom.War.Model.Gather.NullEvents.pas`
+- `Games\War\DelphiDoom.War.Model.GatherWorld.pas`
+- `Games\War\DelphiDoom.War.Model.GridOccupancy.pas`
 - `Games\War\DelphiDoom.War.Model.Intf.pas`
+- `Games\War\DelphiDoom.War.Model.MapBinding.pas`
+- `Games\War\DelphiDoom.War.Model.Math.pas`
+- `Games\War\DelphiDoom.War.Model.Mine.pas`
+- `Games\War\DelphiDoom.War.Model.MissionGoals.Types.pas`
+- `Games\War\DelphiDoom.War.Model.MissionGoals.pas`
+- `Games\War\DelphiDoom.War.Model.NearUnits.pas`
+- `Games\War\DelphiDoom.War.Model.Projectiles.pas`
+- `Games\War\DelphiDoom.War.Model.Purse.pas`
+- `Games\War\DelphiDoom.War.Model.Rescue.Intf.pas`
+- `Games\War\DelphiDoom.War.Model.Rescue.Types.pas`
+- `Games\War\DelphiDoom.War.Model.Rescue.pas`
+- `Games\War\DelphiDoom.War.Model.Selection.pas`
 - `Games\War\DelphiDoom.War.Model.Snapshot.pas`
+- `Games\War\DelphiDoom.War.Model.Spells.pas`
+- `Games\War\DelphiDoom.War.Model.StatData.pas`
+- `Games\War\DelphiDoom.War.Model.State.Attack.Registration.pas`
+- `Games\War\DelphiDoom.War.Model.State.Attack.pas`
+- `Games\War\DelphiDoom.War.Model.State.Build.pas`
+- `Games\War\DelphiDoom.War.Model.State.Cast.pas`
+- `Games\War\DelphiDoom.War.Model.State.Chopping.pas`
+- `Games\War\DelphiDoom.War.Model.State.Collapse.pas`
+- `Games\War\DelphiDoom.War.Model.State.Construction.pas`
+- `Games\War\DelphiDoom.War.Model.State.Death.pas`
+- `Games\War\DelphiDoom.War.Model.State.Deliver.pas`
+- `Games\War\DelphiDoom.War.Model.State.Follow.pas`
+- `Games\War\DelphiDoom.War.Model.State.GatherFactory.pas`
+- `Games\War\DelphiDoom.War.Model.State.GatherGold.pas`
+- `Games\War\DelphiDoom.War.Model.State.GatherRegistry.pas`
+- `Games\War\DelphiDoom.War.Model.State.GatherWood.pas`
+- `Games\War\DelphiDoom.War.Model.State.Idle.pas`
+- `Games\War\DelphiDoom.War.Model.State.Mining.pas`
+- `Games\War\DelphiDoom.War.Model.State.Move.pas`
+- `Games\War\DelphiDoom.War.Model.State.Patrol.pas`
+- `Games\War\DelphiDoom.War.Model.State.Repair.pas`
+- `Games\War\DelphiDoom.War.Model.State.Repairing.pas`
+- `Games\War\DelphiDoom.War.Model.State.Train.pas`
+- `Games\War\DelphiDoom.War.Model.State.Types.pas`
+- `Games\War\DelphiDoom.War.Model.State.Upgrade.pas`
+- `Games\War\DelphiDoom.War.Model.State.Wait.pas`
 - `Games\War\DelphiDoom.War.Model.StateStorage.pas`
+- `Games\War\DelphiDoom.War.Model.Stats.Types.pas`
+- `Games\War\DelphiDoom.War.Model.StraightSteering.pas`
+- `Games\War\DelphiDoom.War.Model.TargetGeometry.pas`
+- `Games\War\DelphiDoom.War.Model.TerrainEntities.pas`
+- `Games\War\DelphiDoom.War.Model.Types.pas`
+- `Games\War\DelphiDoom.War.Model.UnitClassifier.pas`
+- `Games\War\DelphiDoom.War.Model.UnitGeometry.pas`
+- `Games\War\DelphiDoom.War.Model.UnitPlacement.pas`
+- `Games\War\DelphiDoom.War.Model.UnitProducers.pas`
+- `Games\War\DelphiDoom.War.Model.UnitQueries.pas`
+- `Games\War\DelphiDoom.War.Model.UnitReach.pas`
+- `Games\War\DelphiDoom.War.Model.UnitSearch.pas`
+- `Games\War\DelphiDoom.War.Model.UnitSprites.pas`
+- `Games\War\DelphiDoom.War.Model.UnitTransform.pas`
+- `Games\War\DelphiDoom.War.Model.Walls.pas`
+- `Games\War\DelphiDoom.War.Model.WorkerSprites.Data.pas`
+- `Games\War\DelphiDoom.War.Model.World.pas`
+- `Games\War\DelphiDoom.War.Music.Factory.pas`
+- `Games\War\DelphiDoom.War.Music.Fade.pas`
+- `Games\War\DelphiDoom.War.Music.Intf.pas`
+- `Games\War\DelphiDoom.War.Music.MidiSynth.pas`
+- `Games\War\DelphiDoom.War.Music.Player.pas`
+- `Games\War\DelphiDoom.War.Music.SilentSynth.pas`
+- `Games\War\DelphiDoom.War.Music.Timeline.pas`
+- `Games\War\DelphiDoom.War.Music.Types.pas`
+- `Games\War\DelphiDoom.War.MusicConverter.Intf.pas`
+- `Games\War\DelphiDoom.War.MusicDevice.Intf.pas`
+- `Games\War\DelphiDoom.War.MusicSynth.Intf.pas`
+- `Games\War\DelphiDoom.War.MusicTimeline.Intf.pas`
+- `Games\War\DelphiDoom.War.Objectives.Intf.pas`
+- `Games\War\DelphiDoom.War.OccupancyProbe.Intf.pas`
+- `Games\War\DelphiDoom.War.Path.AStar.pas`
 - `Games\War\DelphiDoom.War.Path.FlowField.pas`
 - `Games\War\DelphiDoom.War.Path.FlowFields.pas`
+- `Games\War\DelphiDoom.War.Path.Intf.pas`
+- `Games\War\DelphiDoom.War.Path.NodeHeap.pas`
+- `Games\War\DelphiDoom.War.Path.ScatterTable.pas`
+- `Games\War\DelphiDoom.War.Path.Types.pas`
 - `Games\War\DelphiDoom.War.Render.Blitter.pas`
+- `Games\War\DelphiDoom.War.Render.ColorList.Data.pas`
+- `Games\War\DelphiDoom.War.Render.Types.pas`
+- `Games\War\DelphiDoom.War.Save.Checksum.pas`
+- `Games\War\DelphiDoom.War.Save.Reader.pas`
+- `Games\War\DelphiDoom.War.Save.Types.pas`
+- `Games\War\DelphiDoom.War.Save.Writer.pas`
+- `Games\War\DelphiDoom.War.SaveStorage.Intf.pas`
+- `Games\War\DelphiDoom.War.Sound.Factory.pas`
+- `Games\War\DelphiDoom.War.Sound.Ids.pas`
 - `Games\War\DelphiDoom.War.Sound.Intf.pas`
+- `Games\War\DelphiDoom.War.Sound.Picker.pas`
 - `Games\War\DelphiDoom.War.Sound.SeededRandom.pas`
+- `Games\War\DelphiDoom.War.Sound.Table.pas`
+- `Games\War\DelphiDoom.War.Sound.Types.pas`
+- `Games\War\DelphiDoom.War.Source.Intf.pas`
+- `Games\War\DelphiDoom.War.Sprite.Sheet.pas`
+- `Games\War\DelphiDoom.War.StreamFields.pas`
+- `Games\War\DelphiDoom.War.StreamSource.pas`
+- `Games\War\DelphiDoom.War.Text.CFormat.pas`
+- `Games\War\DelphiDoom.War.Text.Intf.pas`
+- `Games\War\DelphiDoom.War.Text.Layout.pas`
+- `Games\War\DelphiDoom.War.Text.Renderer.pas`
+- `Games\War\DelphiDoom.War.Text.Types.pas`
+- `Games\War\DelphiDoom.War.TilePainter.Intf.pas`
+- `Games\War\DelphiDoom.War.Types.pas`
+- `Games\War\DelphiDoom.War.Ui.Animation.pas`
+- `Games\War\DelphiDoom.War.Ui.Animations.pas`
+- `Games\War\DelphiDoom.War.Ui.Canvas.pas`
+- `Games\War\DelphiDoom.War.Ui.CheatsPanel.pas`
+- `Games\War\DelphiDoom.War.Ui.DebugRender.pas`
+- `Games\War\DelphiDoom.War.Ui.EventAdapter.pas`
+- `Games\War\DelphiDoom.War.Ui.Factory.pas`
+- `Games\War\DelphiDoom.War.Ui.FontImageLoader.pas`
+- `Games\War\DelphiDoom.War.Ui.Game.pas`
+- `Games\War\DelphiDoom.War.Ui.GameSettings.pas`
+- `Games\War\DelphiDoom.War.Ui.GameSnapshot.pas`
+- `Games\War\DelphiDoom.War.Ui.Imui.pas`
+- `Games\War\DelphiDoom.War.Ui.Input.pas`
+- `Games\War\DelphiDoom.War.Ui.Intf.pas`
+- `Games\War\DelphiDoom.War.Ui.SceneBase.pas`
+- `Games\War\DelphiDoom.War.Ui.SceneBlizzard.pas`
+- `Games\War\DelphiDoom.War.Ui.SceneBriefing.pas`
+- `Games\War\DelphiDoom.War.Ui.SceneCinematics.pas`
+- `Games\War\DelphiDoom.War.Ui.SceneFactory.pas`
+- `Games\War\DelphiDoom.War.Ui.SceneMainMenu.pas`
+- `Games\War\DelphiDoom.War.Ui.SceneManager.pas`
+- `Games\War\DelphiDoom.War.Ui.ScriptRunner.pas`
+- `Games\War\DelphiDoom.War.Ui.SettingsCheatEffects.pas`
+- `Games\War\DelphiDoom.War.Ui.Sprite.pas`
+- `Games\War\DelphiDoom.War.Ui.SpriteCache.pas`
+- `Games\War\DelphiDoom.War.Ui.SpriteLoader.pas`
+- `Games\War\DelphiDoom.War.Ui.Strings.pas`
+- `Games\War\DelphiDoom.War.Ui.Types.pas`
+- `Games\War\DelphiDoom.War.Ui.Widgets.pas`
 - `Games\War\Warcraft32.dpr`
+- `Games\Xcom\Audio\DelphiDoom.XcomAudio.AdlibTrack.pas`
+- `Games\Xcom\Audio\DelphiDoom.XcomAudio.DigitalTrack.pas`
+- `Games\Xcom\Audio\DelphiDoom.XcomAudio.Factory.pas`
+- `Games\Xcom\Audio\DelphiDoom.XcomAudio.GmConverter.pas`
+- `Games\Xcom\Audio\DelphiDoom.XcomAudio.MidiTrack.pas`
+- `Games\Xcom\Audio\DelphiDoom.XcomAudio.Mp3Decoder.pas`
+- `Games\Xcom\Audio\DelphiDoom.XcomAudio.OptionsSettings.pas`
+- `Games\Xcom\Audio\DelphiDoom.XcomAudio.Resampler.pas`
+- `Games\Xcom\Audio\DelphiDoom.XcomAudio.SndfileDecoder.pas`
+- `Games\Xcom\Audio\DelphiDoom.XcomAudio.TrackerTrack.pas`
+- `Games\Xcom\Audio\DelphiDoom.XcomAudio.Types.pas`
+- `Games\Xcom\Basescape\DelphiDoom.XcomBasescape.AllocatePsiTrainingState.pas`
+- `Games\Xcom\Basescape\DelphiDoom.XcomBasescape.BaseInfoState.pas`
+- `Games\Xcom\Basescape\DelphiDoom.XcomBasescape.BaseView.pas`
+- `Games\Xcom\Basescape\DelphiDoom.XcomBasescape.BuildFacilitiesState.pas`
+- `Games\Xcom\Basescape\DelphiDoom.XcomBasescape.CraftEquipmentState.pas`
+- `Games\Xcom\Basescape\DelphiDoom.XcomBasescape.CraftInfoState.pas`
+- `Games\Xcom\Basescape\DelphiDoom.XcomBasescape.CraftWeaponsState.pas`
+- `Games\Xcom\Basescape\DelphiDoom.XcomBasescape.DismantleFacilityState.pas`
+- `Games\Xcom\Basescape\DelphiDoom.XcomBasescape.HoldRepeater.pas`
+- `Games\Xcom\Basescape\DelphiDoom.XcomBasescape.ItemSizes.pas`
+- `Games\Xcom\Basescape\DelphiDoom.XcomBasescape.ListArrowTimers.pas`
+- `Games\Xcom\Basescape\DelphiDoom.XcomBasescape.ManufactureInfoState.pas`
+- `Games\Xcom\Basescape\DelphiDoom.XcomBasescape.ManufactureStartState.pas`
+- `Games\Xcom\Basescape\DelphiDoom.XcomBasescape.ManufactureState.pas`
+- `Games\Xcom\Basescape\DelphiDoom.XcomBasescape.MiniBaseView.pas`
+- `Games\Xcom\Basescape\DelphiDoom.XcomBasescape.MonthlyCostsState.pas`
+- `Games\Xcom\Basescape\DelphiDoom.XcomBasescape.Names.pas`
+- `Games\Xcom\Basescape\DelphiDoom.XcomBasescape.NewManufactureListState.pas`
+- `Games\Xcom\Basescape\DelphiDoom.XcomBasescape.NewResearchListState.pas`
+- `Games\Xcom\Basescape\DelphiDoom.XcomBasescape.PlaceLiftState.pas`
+- `Games\Xcom\Basescape\DelphiDoom.XcomBasescape.PsiRequirements.pas`
+- `Games\Xcom\Basescape\DelphiDoom.XcomBasescape.PsiTrainingState.pas`
+- `Games\Xcom\Basescape\DelphiDoom.XcomBasescape.ResearchInfoState.pas`
+- `Games\Xcom\Basescape\DelphiDoom.XcomBasescape.ResearchState.pas`
+- `Games\Xcom\Basescape\DelphiDoom.XcomBasescape.SackSoldierState.pas`
+- `Games\Xcom\Basescape\DelphiDoom.XcomBasescape.SoldierArmorState.pas`
+- `Games\Xcom\Basescape\DelphiDoom.XcomBasescape.SoldierDiaryMissionState.pas`
+- `Games\Xcom\Basescape\DelphiDoom.XcomBasescape.SoldierDiaryTypes.pas`
+- `Games\Xcom\Basescape\DelphiDoom.XcomBasescape.SoldierMemorialState.pas`
+- `Games\Xcom\Basescape\DelphiDoom.XcomBasescape.SoldiersState.pas`
+- `Games\Xcom\Basescape\DelphiDoom.XcomBasescape.SpaceText.pas`
+- `Games\Xcom\Basescape\DelphiDoom.XcomBasescape.StoresState.pas`
+- `Games\Xcom\Basescape\DelphiDoom.XcomBasescape.TransferBaseState.pas`
+- `Games\Xcom\Basescape\DelphiDoom.XcomBasescape.TransferConfirmState.pas`
+- `Games\Xcom\Basescape\DelphiDoom.XcomBasescape.TransferFilter.pas`
+- `Games\Xcom\Basescape\DelphiDoom.XcomBasescape.TransferItemsState.pas`
+- `Games\Xcom\Basescape\DelphiDoom.XcomBasescape.TransferRow.pas`
+- `Games\Xcom\Basescape\DelphiDoom.XcomBasescape.TransfersState.pas`
+- `Games\Xcom\BattleStates\DelphiDoom.XcomBattleStates.AbortMissionState.pas`
+- `Games\Xcom\BattleStates\DelphiDoom.XcomBattleStates.ActionMenuItem.pas`
+- `Games\Xcom\BattleStates\DelphiDoom.XcomBattleStates.ActionMenuState.pas`
+- `Games\Xcom\BattleStates\DelphiDoom.XcomBattleStates.AliensCrashState.pas`
+- `Games\Xcom\BattleStates\DelphiDoom.XcomBattleStates.BattleAudio.Intf.pas`
+- `Games\Xcom\BattleStates\DelphiDoom.XcomBattleStates.BattlescapeMessage.pas`
+- `Games\Xcom\BattleStates\DelphiDoom.XcomBattleStates.BattlescapeState.pas`
+- `Games\Xcom\BattleStates\DelphiDoom.XcomBattleStates.BriefingState.pas`
+- `Games\Xcom\BattleStates\DelphiDoom.XcomBattleStates.Comforts.pas`
+- `Games\Xcom\BattleStates\DelphiDoom.XcomBattleStates.Factory.pas`
+- `Games\Xcom\BattleStates\DelphiDoom.XcomBattleStates.Graphics.Intf.pas`
+- `Games\Xcom\BattleStates\DelphiDoom.XcomBattleStates.Graphics.pas`
+- `Games\Xcom\BattleStates\DelphiDoom.XcomBattleStates.InfoboxOkState.pas`
+- `Games\Xcom\BattleStates\DelphiDoom.XcomBattleStates.InfoboxState.pas`
+- `Games\Xcom\BattleStates\DelphiDoom.XcomBattleStates.InventoryState.pas`
+- `Games\Xcom\BattleStates\DelphiDoom.XcomBattleStates.Launcher.pas`
+- `Games\Xcom\BattleStates\DelphiDoom.XcomBattleStates.MapWidget.pas`
+- `Games\Xcom\BattleStates\DelphiDoom.XcomBattleStates.MedikitState.pas`
+- `Games\Xcom\BattleStates\DelphiDoom.XcomBattleStates.MedikitView.pas`
+- `Games\Xcom\BattleStates\DelphiDoom.XcomBattleStates.MiniMapState.pas`
+- `Games\Xcom\BattleStates\DelphiDoom.XcomBattleStates.NextTurnState.pas`
+- `Games\Xcom\BattleStates\DelphiDoom.XcomBattleStates.OffsetBlit.pas`
+- `Games\Xcom\BattleStates\DelphiDoom.XcomBattleStates.PrimeGrenadeState.pas`
+- `Games\Xcom\BattleStates\DelphiDoom.XcomBattleStates.ScannerState.pas`
+- `Games\Xcom\BattleStates\DelphiDoom.XcomBattleStates.ScannerView.pas`
+- `Games\Xcom\BattleStates\DelphiDoom.XcomBattleStates.Screens.Intf.pas`
+- `Games\Xcom\BattleStates\DelphiDoom.XcomBattleStates.Screens.Types.pas`
+- `Games\Xcom\BattleStates\DelphiDoom.XcomBattleStates.Session.Intf.pas`
+- `Games\Xcom\BattleStates\DelphiDoom.XcomBattleStates.Session.pas`
+- `Games\Xcom\BattleStates\DelphiDoom.XcomBattleStates.StageLauncher.pas`
+- `Games\Xcom\BattleStates\DelphiDoom.XcomBattleStates.UnitInfoState.pas`
+- `Games\Xcom\BattleStates\DelphiDoom.XcomBattleStates.WarningMessage.pas`
+- `Games\Xcom\Battle\DelphiDoom.XcomBattle.AIModule.pas`
+- `Games\Xcom\Battle\DelphiDoom.XcomBattle.Action.pas`
+- `Games\Xcom\Battle\DelphiDoom.XcomBattle.BattleTileEngine.Intf.pas`
+- `Games\Xcom\Battle\DelphiDoom.XcomBattle.Context.pas`
+- `Games\Xcom\Battle\DelphiDoom.XcomBattle.CrosshairAccuracy.pas`
+- `Games\Xcom\Battle\DelphiDoom.XcomBattle.Directions.pas`
+- `Games\Xcom\Battle\DelphiDoom.XcomBattle.ExplosionState.pas`
+- `Games\Xcom\Battle\DelphiDoom.XcomBattle.Game.Intf.pas`
+- `Games\Xcom\Battle\DelphiDoom.XcomBattle.Generator.pas`
+- `Games\Xcom\Battle\DelphiDoom.XcomBattle.GeneratorState.pas`
+- `Games\Xcom\Battle\DelphiDoom.XcomBattle.GeneratorTileEngine.Intf.pas`
+- `Games\Xcom\Battle\DelphiDoom.XcomBattle.Host.Intf.pas`
+- `Games\Xcom\Battle\DelphiDoom.XcomBattle.Intf.pas`
+- `Games\Xcom\Battle\DelphiDoom.XcomBattle.InventoryRules.pas`
+- `Games\Xcom\Battle\DelphiDoom.XcomBattle.ItemEquipper.pas`
+- `Games\Xcom\Battle\DelphiDoom.XcomBattle.ItemScavenger.pas`
+- `Games\Xcom\Battle\DelphiDoom.XcomBattle.KillStatistics.pas`
+- `Games\Xcom\Battle\DelphiDoom.XcomBattle.LegacyRandom.pas`
+- `Games\Xcom\Battle\DelphiDoom.XcomBattle.MapGenerator.pas`
+- `Games\Xcom\Battle\DelphiDoom.XcomBattle.MeleeAttackState.pas`
+- `Games\Xcom\Battle\DelphiDoom.XcomBattle.Options.pas`
+- `Games\Xcom\Battle\DelphiDoom.XcomBattle.Pathfinding.pas`
+- `Games\Xcom\Battle\DelphiDoom.XcomBattle.PathfindingOpenSet.pas`
+- `Games\Xcom\Battle\DelphiDoom.XcomBattle.PlayerAreas.pas`
+- `Games\Xcom\Battle\DelphiDoom.XcomBattle.Projectile.pas`
+- `Games\Xcom\Battle\DelphiDoom.XcomBattle.ProjectileEngine.Intf.pas`
+- `Games\Xcom\Battle\DelphiDoom.XcomBattle.ProjectileFlyState.pas`
+- `Games\Xcom\Battle\DelphiDoom.XcomBattle.PsiAttackState.pas`
+- `Games\Xcom\Battle\DelphiDoom.XcomBattle.RawUnitAI.pas`
+- `Games\Xcom\Battle\DelphiDoom.XcomBattle.ReactionFire.pas`
+- `Games\Xcom\Battle\DelphiDoom.XcomBattle.SaveLink.pas`
+- `Games\Xcom\Battle\DelphiDoom.XcomBattle.Services.Intf.pas`
+- `Games\Xcom\Battle\DelphiDoom.XcomBattle.State.Intf.pas`
+- `Games\Xcom\Battle\DelphiDoom.XcomBattle.StateBase.pas`
+- `Games\Xcom\Battle\DelphiDoom.XcomBattle.StepSubject.Intf.pas`
+- `Games\Xcom\Battle\DelphiDoom.XcomBattle.StepSubject.pas`
+- `Games\Xcom\Battle\DelphiDoom.XcomBattle.StepUndo.pas`
+- `Games\Xcom\Battle\DelphiDoom.XcomBattle.ThrowRange.pas`
+- `Games\Xcom\Battle\DelphiDoom.XcomBattle.TileEngine.pas`
+- `Games\Xcom\Battle\DelphiDoom.XcomBattle.Trajectory.pas`
+- `Games\Xcom\Battle\DelphiDoom.XcomBattle.Types.pas`
+- `Games\Xcom\Battle\DelphiDoom.XcomBattle.UnitAI.Intf.pas`
+- `Games\Xcom\Battle\DelphiDoom.XcomBattle.UnitConverter.pas`
+- `Games\Xcom\Battle\DelphiDoom.XcomBattle.UnitDeployer.pas`
+- `Games\Xcom\Battle\DelphiDoom.XcomBattle.UnitDieState.pas`
+- `Games\Xcom\Battle\DelphiDoom.XcomBattle.UnitFallState.pas`
+- `Games\Xcom\Battle\DelphiDoom.XcomBattle.UnitPanicState.pas`
+- `Games\Xcom\Battle\DelphiDoom.XcomBattle.UnitPose.pas`
+- `Games\Xcom\Battle\DelphiDoom.XcomBattle.UnitTurnState.pas`
+- `Games\Xcom\Battle\DelphiDoom.XcomBattle.UnitWalkState.pas`
+- `Games\Xcom\Battle\DelphiDoom.XcomBattle.UnmovedUnits.pas`
+- `Games\Xcom\Battle\DelphiDoom.XcomBattle.View.Intf.pas`
+- `Games\Xcom\Battle\DelphiDoom.XcomBattle.View.Null.pas`
+- `Games\Xcom\Battle\DelphiDoom.XcomBattle.ViewVapor.pas`
+- `Games\Xcom\Battlescape\DelphiDoom.XcomBattlescape.Camera.pas`
+- `Games\Xcom\Battlescape\DelphiDoom.XcomBattlescape.CameraGlide.pas`
+- `Games\Xcom\Battlescape\DelphiDoom.XcomBattlescape.Explosion.pas`
+- `Games\Xcom\Battlescape\DelphiDoom.XcomBattlescape.GlowLayer.pas`
+- `Games\Xcom\Battlescape\DelphiDoom.XcomBattlescape.LightGeometry.pas`
+- `Games\Xcom\Battlescape\DelphiDoom.XcomBattlescape.LightPaintCache.pas`
+- `Games\Xcom\Battlescape\DelphiDoom.XcomBattlescape.LightPainter.pas`
+- `Games\Xcom\Battlescape\DelphiDoom.XcomBattlescape.Map.pas`
+- `Games\Xcom\Battlescape\DelphiDoom.XcomBattlescape.MapView.pas`
+- `Games\Xcom\Battlescape\DelphiDoom.XcomBattlescape.ModSprites.pas`
+- `Games\Xcom\Battlescape\DelphiDoom.XcomBattlescape.Particle.pas`
+- `Games\Xcom\Battlescape\DelphiDoom.XcomBattlescape.SpritePhase.pas`
+- `Games\Xcom\Battlescape\DelphiDoom.XcomBattlescape.Sprites.Intf.pas`
+- `Games\Xcom\Battlescape\DelphiDoom.XcomBattlescape.TileLight.pas`
+- `Games\Xcom\Battlescape\DelphiDoom.XcomBattlescape.TransparencyTable.pas`
+- `Games\Xcom\Battlescape\DelphiDoom.XcomBattlescape.UnitSprite.pas`
+- `Games\Xcom\Battlescape\DelphiDoom.XcomBattlescape.UnitSpriteBase.pas`
+- `Games\Xcom\Battlescape\DelphiDoom.XcomBattlescape.UnitSpriteUfo.pas`
+- `Games\Xcom\Battlescape\DelphiDoom.XcomBattlescape.WalkSmoother.pas`
+- `Games\Xcom\Debriefing\DelphiDoom.XcomDebriefing.BaseFacilityRemover.pas`
+- `Games\Xcom\Debriefing\DelphiDoom.XcomDebriefing.CannotReequipState.pas`
+- `Games\Xcom\Debriefing\DelphiDoom.XcomDebriefing.CommendationLateState.pas`
+- `Games\Xcom\Debriefing\DelphiDoom.XcomDebriefing.CommendationNames.pas`
+- `Games\Xcom\Debriefing\DelphiDoom.XcomDebriefing.CommendationState.pas`
+- `Games\Xcom\Debriefing\DelphiDoom.XcomDebriefing.CraftReequipper.pas`
+- `Games\Xcom\Debriefing\DelphiDoom.XcomDebriefing.Debriefer.Intf.pas`
+- `Games\Xcom\Debriefing\DelphiDoom.XcomDebriefing.Debriefer.pas`
+- `Games\Xcom\Debriefing\DelphiDoom.XcomDebriefing.Debriefing.pas`
+- `Games\Xcom\Debriefing\DelphiDoom.XcomDebriefing.DebriefingState.pas`
+- `Games\Xcom\Debriefing\DelphiDoom.XcomDebriefing.FollowUp.pas`
+- `Games\Xcom\Debriefing\DelphiDoom.XcomDebriefing.InterfaceColors.pas`
+- `Games\Xcom\Debriefing\DelphiDoom.XcomDebriefing.ManageAlienContainmentState.pas`
+- `Games\Xcom\Debriefing\DelphiDoom.XcomDebriefing.Promotions.pas`
+- `Games\Xcom\Debriefing\DelphiDoom.XcomDebriefing.PromotionsState.pas`
+- `Games\Xcom\Debriefing\DelphiDoom.XcomDebriefing.Recovery.pas`
+- `Games\Xcom\Debriefing\DelphiDoom.XcomDebriefing.Scorer.pas`
+- `Games\Xcom\Debriefing\DelphiDoom.XcomDebriefing.Types.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.Action.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.AtomicFileWriter.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.AtomicFiles.Intf.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.ComfortOptions.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.ComfortRows.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.DetailFont.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.DiskFileSystem.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.DiskModCatalog.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.DiskSaveCatalog.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.DosFontData.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.ErrorLog.Types.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.ErrorLog.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.ExtraChoiceOptions.Intf.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.ExtraOptionSet.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.ExtraOptions.Intf.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.ExtraSurfaces.Intf.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.FileMap.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.FileMapModFiles.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.FileOptionsStore.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.FolderLanguageProvider.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.FolderOpener.Intf.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.FolderShaderCatalog.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.FontChoices.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.FontGridGenerator.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.FontNotices.Intf.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.FontReapplier.Intf.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.FontReloader.Intf.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.FontReloader.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.FontSettingsReader.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.FontSettingsSource.Intf.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.FontSettingsWriter.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.Game.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.GameLoadTask.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.GameLoader.Intf.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.GameRules.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.GlobeOptions.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.HdPackBuilder.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.HdPngDecoder.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.HdSpriteOptions.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.HeldLoadTask.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.ImmediateLoadTask.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.InteractiveSurface.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.KeyNames.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.Language.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.LanguagePlurality.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.LanguageProvider.Intf.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.LightingOptions.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.LocalizedText.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.MemoryTrueColorVideoDevice.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.MemoryVideoDevice.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.ModCatalog.Intf.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.ModInfo.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.ModNames.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.Music.Intf.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.NewBattleOpener.Intf.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.NewGameStarter.Intf.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.OptionInfo.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.OptionTable.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.OptionsAudit.Intf.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.OptionsStore.Intf.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.PngSurfaceLoader.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.QueueEventSource.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.RasterFontOverlay.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.ReservedSaveNames.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.Resources.Intf.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.Resources.Types.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.RotatingSaver.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.Rules.Intf.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.SavedGameLoader.Intf.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.Screen.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.Session.Intf.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.Shader.Types.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.SharedResources.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.SmoothingOptions.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.SoundConverter.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.SoundFormats.Intf.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.SoundSet.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.State.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.SystemFonts.Intf.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.TerminalFont.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.ThreadLoadTask.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.Ticks.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.Timer.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.TrueColor.Intf.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.TrueColorComposer.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.Types.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.UiSounds.Intf.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.Volume.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.Widget.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.YamlFields.pas`
+- `Games\Xcom\Formats\DelphiDoom.Xcom.BattlescapePalette.pas`
+- `Games\Xcom\Formats\DelphiDoom.Xcom.BdyDecoder.pas`
+- `Games\Xcom\Formats\DelphiDoom.Xcom.CatArchive.pas`
+- `Games\Xcom\Formats\DelphiDoom.Xcom.DatDecoder.pas`
+- `Games\Xcom\Formats\DelphiDoom.Xcom.Factory.pas`
+- `Games\Xcom\Formats\DelphiDoom.Xcom.FlcDecoder.pas`
+- `Games\Xcom\Formats\DelphiDoom.Xcom.FolderFiles.pas`
+- `Games\Xcom\Formats\DelphiDoom.Xcom.GameData.pas`
+- `Games\Xcom\Formats\DelphiDoom.Xcom.Image.pas`
+- `Games\Xcom\Formats\DelphiDoom.Xcom.ImageExporter.pas`
+- `Games\Xcom\Formats\DelphiDoom.Xcom.LbmByteReader.pas`
+- `Games\Xcom\Formats\DelphiDoom.Xcom.LbmReader.pas`
+- `Games\Xcom\Formats\DelphiDoom.Xcom.Map.pas`
+- `Games\Xcom\Formats\DelphiDoom.Xcom.MapPicture.pas`
+- `Games\Xcom\Formats\DelphiDoom.Xcom.MapReader.pas`
+- `Games\Xcom\Formats\DelphiDoom.Xcom.McdReader.pas`
+- `Games\Xcom\Formats\DelphiDoom.Xcom.MemoryFiles.pas`
+- `Games\Xcom\Formats\DelphiDoom.Xcom.Palette.pas`
+- `Games\Xcom\Formats\DelphiDoom.Xcom.PaletteReader.pas`
+- `Games\Xcom\Formats\DelphiDoom.Xcom.PckDecoder.pas`
+- `Games\Xcom\Formats\DelphiDoom.Xcom.PngEncoder.pas`
+- `Games\Xcom\Formats\DelphiDoom.Xcom.RouteReader.pas`
+- `Games\Xcom\Formats\DelphiDoom.Xcom.ScrDecoder.pas`
+- `Games\Xcom\Formats\DelphiDoom.Xcom.SpkDecoder.pas`
+- `Games\Xcom\Formats\DelphiDoom.Xcom.SpriteSheet.pas`
+- `Games\Xcom\Formats\DelphiDoom.Xcom.Types.pas`
+- `Games\Xcom\Formats\DelphiDoom.Xcom.WordTableReader.pas`
+- `Games\Xcom\Formats\DelphiDoom.Xcom.WorldReader.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.AlienBaseState.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.BaseDefenseState.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.BaseDestroyedState.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.BaseNameState.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.BaseNavigator.Intf.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.BuildNewBaseState.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.ConfirmCydoniaState.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.ConfirmDestinationState.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.ConfirmLandingState.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.ConfirmNewBaseState.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.Control.Intf.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.CraftErrorState.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.CraftPatrolState.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.DogfightControl.Intf.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.DogfightErrorState.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.EventJournal.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.EventOptions.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.EventPolicy.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.EventRows.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.EventSummaryState.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.EventTitles.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.Events.Intf.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.Events.Types.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.FlightSmoother.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.Funding.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.FundingState.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.GeoscapeAware.Intf.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.GeoscapeCraftState.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.GeoscapeScreens.Intf.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.GeoscapeState.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.Globe.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.GlobeAtmosphere.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.GlobeCityLights.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.GlobeClouds.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.GlobeControls.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.GlobeCord.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.GlobeFinish.Types.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.GlobeFinish.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.GlobeGlide.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.GlobeLandMap.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.GlobeLight.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.GlobeNightShade.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.GlobeNoise.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.GraphScale.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.ItemsArrivingState.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.Keys.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.LowFuelState.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.MissionControl.Intf.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.MissionDetectedState.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.MissionLauncher.Intf.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.MissionLauncher.Types.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.MultipleTargetsState.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.Navigator.Intf.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.NewGameStarter.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.NewPossibleManufactureState.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.NewPossibleResearchState.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.PopupEvents.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.PopupSimulation.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.ProductionCompleteState.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.ResearchCompleteState.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.ResearchRequiredState.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.SavedGameLoader.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.SelectDestinationState.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.TargetInfoState.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.TargetNames.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.TintPixel.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.UfoDetectedState.pas`
+- `Games\Xcom\Geoscape\DelphiDoom.XcomGeoscape.UfoLostState.pas`
+- `Games\Xcom\Menu\DelphiDoom.XcomMenu.ConfirmLoadState.pas`
+- `Games\Xcom\Menu\DelphiDoom.XcomMenu.CutsceneCatalog.Intf.pas`
+- `Games\Xcom\Menu\DelphiDoom.XcomMenu.DiskNewBattleStore.pas`
+- `Games\Xcom\Menu\DelphiDoom.XcomMenu.GoToMainMenuState.pas`
+- `Games\Xcom\Menu\DelphiDoom.XcomMenu.MenuOptionsNavigator.pas`
+- `Games\Xcom\Menu\DelphiDoom.XcomMenu.ModConfirmExtendedState.pas`
+- `Games\Xcom\Menu\DelphiDoom.XcomMenu.NewBattle.Intf.pas`
+- `Games\Xcom\Menu\DelphiDoom.XcomMenu.NewBattle.Types.pas`
+- `Games\Xcom\Menu\DelphiDoom.XcomMenu.NewBattleStore.Intf.pas`
+- `Games\Xcom\Menu\DelphiDoom.XcomMenu.NewGameState.pas`
+- `Games\Xcom\Menu\DelphiDoom.XcomMenu.OptionsNavigator.Intf.pas`
+- `Games\Xcom\Menu\DelphiDoom.XcomMenu.OptionsNoAudioState.pas`
+- `Games\Xcom\Menu\DelphiDoom.XcomMenu.OptionsTypes.pas`
+- `Games\Xcom\Menu\DelphiDoom.XcomMenu.SaveNames.pas`
+- `Games\Xcom\Menu\DelphiDoom.XcomMenu.SetWindowedRootState.pas`
+- `Games\Xcom\Menu\DelphiDoom.XcomMenu.SlideshowState.pas`
+- `Games\Xcom\Menu\DelphiDoom.XcomMenu.StartState.pas`
+- `Games\Xcom\Menu\DelphiDoom.XcomMenu.VideoState.pas`
+- `Games\Xcom\Mod\DelphiDoom.XcomMod.AlienRace.pas`
+- `Games\Xcom\Mod\DelphiDoom.XcomMod.Areas.pas`
+- `Games\Xcom\Mod\DelphiDoom.XcomMod.Armor.pas`
+- `Games\Xcom\Mod\DelphiDoom.XcomMod.ExtraSounds.pas`
+- `Games\Xcom\Mod\DelphiDoom.XcomMod.ExtraSprites.pas`
+- `Games\Xcom\Mod\DelphiDoom.XcomMod.ExtraStrings.pas`
+- `Games\Xcom\Mod\DelphiDoom.XcomMod.IntStringMap.pas`
+- `Games\Xcom\Mod\DelphiDoom.XcomMod.MapData.pas`
+- `Games\Xcom\Mod\DelphiDoom.XcomMod.MapDataLoader.pas`
+- `Games\Xcom\Mod\DelphiDoom.XcomMod.MapDataSet.pas`
+- `Games\Xcom\Mod\DelphiDoom.XcomMod.ModConstants.pas`
+- `Games\Xcom\Mod\DelphiDoom.XcomMod.ModFiles.Intf.pas`
+- `Games\Xcom\Mod\DelphiDoom.XcomMod.NodeReader.pas`
+- `Games\Xcom\Mod\DelphiDoom.XcomMod.Polygon.pas`
+- `Games\Xcom\Mod\DelphiDoom.XcomMod.Polyline.pas`
+- `Games\Xcom\Mod\DelphiDoom.XcomMod.RuleBaseFacility.pas`
+- `Games\Xcom\Mod\DelphiDoom.XcomMod.RuleConverter.pas`
+- `Games\Xcom\Mod\DelphiDoom.XcomMod.RuleCountry.pas`
+- `Games\Xcom\Mod\DelphiDoom.XcomMod.RuleCraft.pas`
+- `Games\Xcom\Mod\DelphiDoom.XcomMod.RuleCraftWeapon.pas`
+- `Games\Xcom\Mod\DelphiDoom.XcomMod.RuleGlobe.pas`
+- `Games\Xcom\Mod\DelphiDoom.XcomMod.RuleItem.pas`
+- `Games\Xcom\Mod\DelphiDoom.XcomMod.RuleManufacture.pas`
+- `Games\Xcom\Mod\DelphiDoom.XcomMod.RuleMissionScript.pas`
+- `Games\Xcom\Mod\DelphiDoom.XcomMod.RuleMusic.pas`
+- `Games\Xcom\Mod\DelphiDoom.XcomMod.RuleRegistry.pas`
+- `Games\Xcom\Mod\DelphiDoom.XcomMod.RuleResearch.pas`
+- `Games\Xcom\Mod\DelphiDoom.XcomMod.RuleSoldier.pas`
+- `Games\Xcom\Mod\DelphiDoom.XcomMod.RuleTerrain.pas`
+- `Games\Xcom\Mod\DelphiDoom.XcomMod.RuleUfo.pas`
+- `Games\Xcom\Mod\DelphiDoom.XcomMod.RuleUnit.pas`
+- `Games\Xcom\Mod\DelphiDoom.XcomMod.SoldierNamePool.pas`
+- `Games\Xcom\Mod\DelphiDoom.XcomMod.SoundDefinition.pas`
+- `Games\Xcom\Mod\DelphiDoom.XcomMod.StatStringCalculator.pas`
+- `Games\Xcom\Mod\DelphiDoom.XcomMod.Types.pas`
+- `Games\Xcom\Mod\DelphiDoom.XcomMod.WeightedOptions.pas`
+- `Games\Xcom\Save\DelphiDoom.XcomSave.AlienBase.pas`
+- `Games\Xcom\Save\DelphiDoom.XcomSave.AlienMission.pas`
+- `Games\Xcom\Save\DelphiDoom.XcomSave.Base.pas`
+- `Games\Xcom\Save\DelphiDoom.XcomSave.BaseFacility.pas`
+- `Games\Xcom\Save\DelphiDoom.XcomSave.BattleUnitKills.pas`
+- `Games\Xcom\Save\DelphiDoom.XcomSave.BattleUnitStatistics.pas`
+- `Games\Xcom\Save\DelphiDoom.XcomSave.City.pas`
+- `Games\Xcom\Save\DelphiDoom.XcomSave.CommendationManager.pas`
+- `Games\Xcom\Save\DelphiDoom.XcomSave.Country.pas`
+- `Games\Xcom\Save\DelphiDoom.XcomSave.CraftLoadouts.pas`
+- `Games\Xcom\Save\DelphiDoom.XcomSave.CraftWeapon.pas`
+- `Games\Xcom\Save\DelphiDoom.XcomSave.CraftWeaponProjectile.pas`
+- `Games\Xcom\Save\DelphiDoom.XcomSave.CraftWeaponRule.Intf.pas`
+- `Games\Xcom\Save\DelphiDoom.XcomSave.DefaultSettings.pas`
+- `Games\Xcom\Save\DelphiDoom.XcomSave.DiaryRules.Intf.pas`
+- `Games\Xcom\Save\DelphiDoom.XcomSave.EquipmentLayoutItem.pas`
+- `Games\Xcom\Save\DelphiDoom.XcomSave.FacilityRule.Intf.pas`
+- `Games\Xcom\Save\DelphiDoom.XcomSave.FloatMode.pas`
+- `Games\Xcom\Save\DelphiDoom.XcomSave.GameTime.pas`
+- `Games\Xcom\Save\DelphiDoom.XcomSave.ItemContainer.pas`
+- `Games\Xcom\Save\DelphiDoom.XcomSave.ItemRule.Intf.pas`
+- `Games\Xcom\Save\DelphiDoom.XcomSave.MissionLookup.Intf.pas`
+- `Games\Xcom\Save\DelphiDoom.XcomSave.MissionRule.Intf.pas`
+- `Games\Xcom\Save\DelphiDoom.XcomSave.MissionSite.pas`
+- `Games\Xcom\Save\DelphiDoom.XcomSave.MovingTarget.pas`
+- `Games\Xcom\Save\DelphiDoom.XcomSave.NewGame.pas`
+- `Games\Xcom\Save\DelphiDoom.XcomSave.Node.pas`
+- `Games\Xcom\Save\DelphiDoom.XcomSave.NodeIteration.pas`
+- `Games\Xcom\Save\DelphiDoom.XcomSave.NodeWriter.pas`
+- `Games\Xcom\Save\DelphiDoom.XcomSave.PositionCodec.pas`
+- `Games\Xcom\Save\DelphiDoom.XcomSave.Production.pas`
+- `Games\Xcom\Save\DelphiDoom.XcomSave.ProductionOrder.pas`
+- `Games\Xcom\Save\DelphiDoom.XcomSave.Region.pas`
+- `Games\Xcom\Save\DelphiDoom.XcomSave.ResearchProject.pas`
+- `Games\Xcom\Save\DelphiDoom.XcomSave.Rules.Intf.pas`
+- `Games\Xcom\Save\DelphiDoom.XcomSave.RulesetDiaryRules.pas`
+- `Games\Xcom\Save\DelphiDoom.XcomSave.RulesetRules.pas`
+- `Games\Xcom\Save\DelphiDoom.XcomSave.SavedGame.pas`
+- `Games\Xcom\Save\DelphiDoom.XcomSave.SavedGameHolder.Intf.pas`
+- `Games\Xcom\Save\DelphiDoom.XcomSave.SavedGameHolder.pas`
+- `Games\Xcom\Save\DelphiDoom.XcomSave.Serialization.pas`
+- `Games\Xcom\Save\DelphiDoom.XcomSave.Settings.Intf.pas`
+- `Games\Xcom\Save\DelphiDoom.XcomSave.Soldier.pas`
+- `Games\Xcom\Save\DelphiDoom.XcomSave.SoldierCommendation.pas`
+- `Games\Xcom\Save\DelphiDoom.XcomSave.SoldierDeath.pas`
+- `Games\Xcom\Save\DelphiDoom.XcomSave.SoldierDiary.pas`
+- `Games\Xcom\Save\DelphiDoom.XcomSave.Target.pas`
+- `Games\Xcom\Save\DelphiDoom.XcomSave.TargetLookup.Intf.pas`
+- `Games\Xcom\Save\DelphiDoom.XcomSave.Transfer.pas`
+- `Games\Xcom\Save\DelphiDoom.XcomSave.Types.pas`
+- `Games\Xcom\Save\DelphiDoom.XcomSave.Ufo.pas`
+- `Games\Xcom\Save\DelphiDoom.XcomSave.UnitEnums.pas`
+- `Games\Xcom\Save\DelphiDoom.XcomSave.UnitStats.pas`
+- `Games\Xcom\Save\DelphiDoom.XcomSave.Vehicle.pas`
+- `Games\Xcom\Save\DelphiDoom.XcomSave.Waypoint.pas`
+- `Games\Xcom\Strategy\DelphiDoom.XcomStrategy.AlienPlanner.pas`
+- `Games\Xcom\Strategy\DelphiDoom.XcomStrategy.BaseCrafts.pas`
+- `Games\Xcom\Strategy\DelphiDoom.XcomStrategy.BaseDefense.Intf.pas`
+- `Games\Xcom\Strategy\DelphiDoom.XcomStrategy.BaseRadar.pas`
+- `Games\Xcom\Strategy\DelphiDoom.XcomStrategy.BaseWork.pas`
+- `Games\Xcom\Strategy\DelphiDoom.XcomStrategy.CraftTracker.pas`
+- `Games\Xcom\Strategy\DelphiDoom.XcomStrategy.DefaultSettings.pas`
+- `Games\Xcom\Strategy\DelphiDoom.XcomStrategy.Dogfight.Listener.Intf.pas`
+- `Games\Xcom\Strategy\DelphiDoom.XcomStrategy.Events.Intf.pas`
+- `Games\Xcom\Strategy\DelphiDoom.XcomStrategy.Factory.pas`
+- `Games\Xcom\Strategy\DelphiDoom.XcomStrategy.Geography.pas`
+- `Games\Xcom\Strategy\DelphiDoom.XcomStrategy.LandMap.Intf.pas`
+- `Games\Xcom\Strategy\DelphiDoom.XcomStrategy.MissionScriptRunner.pas`
+- `Games\Xcom\Strategy\DelphiDoom.XcomStrategy.MissionSites.pas`
+- `Games\Xcom\Strategy\DelphiDoom.XcomStrategy.MissionThinker.pas`
+- `Games\Xcom\Strategy\DelphiDoom.XcomStrategy.NullEvents.pas`
+- `Games\Xcom\Strategy\DelphiDoom.XcomStrategy.PolygonLandMap.pas`
+- `Games\Xcom\Strategy\DelphiDoom.XcomStrategy.ProductionQueue.pas`
+- `Games\Xcom\Strategy\DelphiDoom.XcomStrategy.ProductionStepper.pas`
+- `Games\Xcom\Strategy\DelphiDoom.XcomStrategy.RandomMission.pas`
+- `Games\Xcom\Strategy\DelphiDoom.XcomStrategy.Settings.Intf.pas`
+- `Games\Xcom\Strategy\DelphiDoom.XcomStrategy.Simulation.Intf.pas`
+- `Games\Xcom\Strategy\DelphiDoom.XcomStrategy.Simulation.pas`
+- `Games\Xcom\Strategy\DelphiDoom.XcomStrategy.Types.pas`
+- `Games\Xcom\Strategy\DelphiDoom.XcomStrategy.UfoSpawner.pas`
+- `Games\Xcom\Strategy\DelphiDoom.XcomStrategy.UfoTracker.pas`
+- `Games\Xcom\Strategy\DelphiDoom.XcomStrategy.UfoWaypointHandler.pas`
+- `Games\Xcom\Surface\DelphiDoom.XcomSurface.BlendOverlay.pas`
+- `Games\Xcom\Surface\DelphiDoom.XcomSurface.DetailGlyphBuilder.pas`
+- `Games\Xcom\Surface\DelphiDoom.XcomSurface.EdgeScaler.pas`
+- `Games\Xcom\Surface\DelphiDoom.XcomSurface.Enlarger.pas`
+- `Games\Xcom\Surface\DelphiDoom.XcomSurface.Factory.pas`
+- `Games\Xcom\Surface\DelphiDoom.XcomSurface.FontDetail.Intf.pas`
+- `Games\Xcom\Surface\DelphiDoom.XcomSurface.FontOverlay.Intf.pas`
+- `Games\Xcom\Surface\DelphiDoom.XcomSurface.FontOverlayBuilder.pas`
+- `Games\Xcom\Surface\DelphiDoom.XcomSurface.Gfx.pas`
+- `Games\Xcom\Surface\DelphiDoom.XcomSurface.GfxFont.pas`
+- `Games\Xcom\Surface\DelphiDoom.XcomSurface.Glyph.Types.pas`
+- `Games\Xcom\Surface\DelphiDoom.XcomSurface.GlyphLevels.pas`
+- `Games\Xcom\Surface\DelphiDoom.XcomSurface.GlyphRasterizer.Intf.pas`
+- `Games\Xcom\Surface\DelphiDoom.XcomSurface.GlyphRasterizerFactory.Intf.pas`
+- `Games\Xcom\Surface\DelphiDoom.XcomSurface.Hd.Intf.pas`
+- `Games\Xcom\Surface\DelphiDoom.XcomSurface.HdCatalog.pas`
+- `Games\Xcom\Surface\DelphiDoom.XcomSurface.HdDiskFiles.pas`
+- `Games\Xcom\Surface\DelphiDoom.XcomSurface.HdImage.pas`
+- `Games\Xcom\Surface\DelphiDoom.XcomSurface.HdResampler.pas`
+- `Games\Xcom\Surface\DelphiDoom.XcomSurface.HdSpriteIndex.pas`
+- `Games\Xcom\Surface\DelphiDoom.XcomSurface.HdSpritePainter.pas`
+- `Games\Xcom\Surface\DelphiDoom.XcomSurface.HdUpscaler.pas`
+- `Games\Xcom\Surface\DelphiDoom.XcomSurface.Ink.Types.pas`
+- `Games\Xcom\Surface\DelphiDoom.XcomSurface.Intf.pas`
+- `Games\Xcom\Surface\DelphiDoom.XcomSurface.Sdl.pas`
+- `Games\Xcom\Surface\DelphiDoom.XcomSurface.ShadeFunction.Intf.pas`
+- `Games\Xcom\Surface\DelphiDoom.XcomSurface.Stroke.pas`
+- `Games\Xcom\Surface\DelphiDoom.XcomSurface.Surface.pas`
+- `Games\Xcom\Surface\DelphiDoom.XcomSurface.SurfaceSet.pas`
+- `Games\Xcom\Surface\DelphiDoom.XcomSurface.SvgCanvas.pas`
+- `Games\Xcom\Surface\DelphiDoom.XcomSurface.SvgColorReader.pas`
+- `Games\Xcom\Surface\DelphiDoom.XcomSurface.SvgCoverage.pas`
+- `Games\Xcom\Surface\DelphiDoom.XcomSurface.SvgDecoder.pas`
+- `Games\Xcom\Surface\DelphiDoom.XcomSurface.SvgElement.pas`
+- `Games\Xcom\Surface\DelphiDoom.XcomSurface.SvgFixed.pas`
+- `Games\Xcom\Surface\DelphiDoom.XcomSurface.SvgGradientPaint.pas`
+- `Games\Xcom\Surface\DelphiDoom.XcomSurface.SvgNumberReader.pas`
+- `Games\Xcom\Surface\DelphiDoom.XcomSurface.SvgPathBuilder.pas`
+- `Games\Xcom\Surface\DelphiDoom.XcomSurface.SvgPathParser.pas`
+- `Games\Xcom\Surface\DelphiDoom.XcomSurface.SvgRenderer.pas`
+- `Games\Xcom\Surface\DelphiDoom.XcomSurface.SvgStroker.pas`
+- `Games\Xcom\Surface\DelphiDoom.XcomSurface.SvgTypes.pas`
+- `Games\Xcom\Surface\DelphiDoom.XcomSurface.SvgXmlReader.pas`
+- `Games\Xcom\Surface\DelphiDoom.XcomSurface.TtfFamilyName.pas`
+- `Games\Xcom\Surface\DelphiDoom.XcomSurface.Types.pas`
+- `Games\Xcom\Surface\DelphiDoom.XcomSurface.XcomFontDetail.Intf.pas`
+- `Games\Xcom\Ufopaedia\DelphiDoom.XcomUfopaedia.ArticleFormat.pas`
+- `Games\Xcom\Ufopaedia\DelphiDoom.XcomUfopaedia.ArticleState.pas`
+- `Games\Xcom\Ufopaedia\DelphiDoom.XcomUfopaedia.ArticleStateArmor.pas`
+- `Games\Xcom\Ufopaedia\DelphiDoom.XcomUfopaedia.ArticleStateBaseFacility.pas`
+- `Games\Xcom\Ufopaedia\DelphiDoom.XcomUfopaedia.ArticleStateCraft.pas`
+- `Games\Xcom\Ufopaedia\DelphiDoom.XcomUfopaedia.ArticleStateCraftWeapon.pas`
+- `Games\Xcom\Ufopaedia\DelphiDoom.XcomUfopaedia.ArticleStateItem.pas`
+- `Games\Xcom\Ufopaedia\DelphiDoom.XcomUfopaedia.ArticleStateText.pas`
+- `Games\Xcom\Ufopaedia\DelphiDoom.XcomUfopaedia.ArticleStateTextImage.pas`
+- `Games\Xcom\Ufopaedia\DelphiDoom.XcomUfopaedia.ArticleStateTftd.pas`
+- `Games\Xcom\Ufopaedia\DelphiDoom.XcomUfopaedia.ArticleStateTftdArmor.pas`
+- `Games\Xcom\Ufopaedia\DelphiDoom.XcomUfopaedia.ArticleStateTftdCraft.pas`
+- `Games\Xcom\Ufopaedia\DelphiDoom.XcomUfopaedia.ArticleStateTftdCraftWeapon.pas`
+- `Games\Xcom\Ufopaedia\DelphiDoom.XcomUfopaedia.ArticleStateTftdFacility.pas`
+- `Games\Xcom\Ufopaedia\DelphiDoom.XcomUfopaedia.ArticleStateTftdItem.pas`
+- `Games\Xcom\Ufopaedia\DelphiDoom.XcomUfopaedia.ArticleStateTftdUso.pas`
+- `Games\Xcom\Ufopaedia\DelphiDoom.XcomUfopaedia.ArticleStateTftdVehicle.pas`
+- `Games\Xcom\Ufopaedia\DelphiDoom.XcomUfopaedia.ArticleStateUfo.pas`
+- `Games\Xcom\Ufopaedia\DelphiDoom.XcomUfopaedia.ArticleStateVehicle.pas`
+- `Games\Xcom\Ufopaedia\DelphiDoom.XcomUfopaedia.Catalog.pas`
+- `Games\Xcom\Ufopaedia\DelphiDoom.XcomUfopaedia.Factory.pas`
+- `Games\Xcom\Ufopaedia\DelphiDoom.XcomUfopaedia.Intf.pas`
+- `Games\Xcom\Ufopaedia\DelphiDoom.XcomUfopaedia.Navigator.pas`
+- `Games\Xcom\Ufopaedia\DelphiDoom.XcomUfopaedia.SelectState.pas`
+- `Games\Xcom\Ufopaedia\DelphiDoom.XcomUfopaedia.StartState.pas`
+- `Games\Xcom\Ufopaedia\DelphiDoom.XcomUfopaedia.Types.pas`
+- `Games\Xcom\Ufopaedia\DelphiDoom.XcomUfopaedia.UfopaediaCatalog.Intf.pas`
+- `Games\Xcom\Ui\DelphiDoom.XcomUi.ArrowButton.pas`
+- `Games\Xcom\Ui\DelphiDoom.XcomUi.Bar.pas`
+- `Games\Xcom\Ui\DelphiDoom.XcomUi.ComboBox.pas`
+- `Games\Xcom\Ui\DelphiDoom.XcomUi.ComboBoxLink.pas`
+- `Games\Xcom\Ui\DelphiDoom.XcomUi.Cursor.pas`
+- `Games\Xcom\Ui\DelphiDoom.XcomUi.FpsCounter.pas`
+- `Games\Xcom\Ui\DelphiDoom.XcomUi.Frame.pas`
+- `Games\Xcom\Ui\DelphiDoom.XcomUi.Math.pas`
+- `Games\Xcom\Ui\DelphiDoom.XcomUi.NumberText.pas`
+- `Games\Xcom\Ui\DelphiDoom.XcomUi.PaletteShift.pas`
+- `Games\Xcom\Ui\DelphiDoom.XcomUi.ScrollBar.pas`
+- `Games\Xcom\Ui\DelphiDoom.XcomUi.ScrollableList.pas`
+- `Games\Xcom\Ui\DelphiDoom.XcomUi.Slider.pas`
+- `Games\Xcom\Ui\DelphiDoom.XcomUi.TextEdit.pas`
+- `Games\Xcom\Ui\DelphiDoom.XcomUi.TextInk.pas`
+- `Games\Xcom\Ui\DelphiDoom.XcomUi.TextList.pas`
+- `Games\Xcom\Ui\DelphiDoom.XcomUi.ToggleTextButton.pas`
+- `Games\Xcom\Ui\DelphiDoom.XcomUi.Types.pas`
+- `Games\Xcom\Ui\DelphiDoom.XcomUi.WidgetInk.pas`
+- `IdTech1\Base\DelphiDoom.Audio.Mp3Player.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Acs.Host.pas`
+- `IdTech1\Base\DelphiDoom.Engine.ActorDef.Catalog.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Audio.SfxSampleSource.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Ceiling.Thinker.pas`
+- `IdTech1\Base\DelphiDoom.Engine.CommandLine.Environment.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Composition.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Configuration.Defaults.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Configuration.Defs.Types.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Configuration.GlOptionReserve.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Configuration.Global.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Configuration.Intf.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Configuration.Locations.Intf.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Configuration.Locations.Types.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Configuration.Locations.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Configuration.Rows.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Configuration.SoftwareOptions.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Configuration.Table.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Console.Browser.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Console.FileLister.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Console.FileSystem.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Console.Intf.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Console.LumpFiles.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Console.LumpSource.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Console.Output.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Console.Screen.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Console.Startup.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Console.Variable.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Console.VariableSource.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Definitions.AnimDefsLoader.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Door.Services.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Door.Thinker.pas`
+- `IdTech1\Base\DelphiDoom.Engine.DynLights.Services.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Endoom.Presenter.Intf.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Endoom.Presenter.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Endoom.Screen.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Floor.Thinker.pas`
+- `IdTech1\Base\DelphiDoom.Engine.GameTexts.Types.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Generalized.Rules.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Hud.Drawer.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Hud.Environment.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Hud.Intf.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Hud.Rules.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Info.NameList.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Info.StateTokens.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Info.Tables.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Info.Things.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Level.Loader.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Level.MapReader.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Level.Nodes.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Level.RendererSteps.Intf.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Level.RendererSteps.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Light.Sector.pas`
+- `IdTech1\Base\DelphiDoom.Engine.MapInfo.Records.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Midi.StreamPlayer.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Music.Mp3Backend.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Music.MusBackend.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Net.Game.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Net.Intf.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Net.Services.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Palette.DefaultPalette.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Palette.Intf.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Parity.Adapter.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Parity.FrameSource.Intf.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Parity.FrameSource.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Parity.PilotCommand.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Parity.StateSource.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Parity.Zone.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Plat.Thinker.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Platform.Files.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Platform.Intf.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Renderer.ColormapSteps.Intf.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Renderer.ColormapSteps.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Renderer.CustomColormapRules.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Renderer.FunctionDump.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Renderer.Hud.Intf.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Renderer.Hud.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Renderer.LumpDirectory.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Renderer.Menu.Intf.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Renderer.Menu.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Renderer.Palette.Intf.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Renderer.Palette.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Renderer.Parallel.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Renderer.PatchSource.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Renderer.Pk3Catalog.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Renderer.PlainColormapRules.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Renderer.RuleSteps.Intf.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Renderer.RuleSteps.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Renderer.Rules.Intf.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Renderer.Rules.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Renderer.SpriteHeaders.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Renderer.SpriteSource.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Renderer.Startup.Intf.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Renderer.Startup.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Renderer.SubsectorLocator.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Renderer.Wipe.Intf.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Renderer.Wipe.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Scanner.ActorFunctions.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Screenshot.Intf.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Screenshot.Service.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Script.ActorContext.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Script.Actors.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Script.DllSource.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Script.Output.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Script.Overlay.Commands.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Script.Players.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Script.World.pas`
 - `IdTech1\Base\DelphiDoom.Engine.System.ShutdownPlan.pas`
+- `IdTech1\Base\DelphiDoom.Engine.TableExport.Actions.pas`
+- `IdTech1\Base\DelphiDoom.Engine.TableExport.BuiltInTables.pas`
+- `IdTech1\Base\DelphiDoom.Engine.TableExport.DataFiles.pas`
+- `IdTech1\Base\DelphiDoom.Engine.TableExport.DataOptions.Intf.pas`
+- `IdTech1\Base\DelphiDoom.Engine.TableExport.DataOptions.pas`
+- `IdTech1\Base\DelphiDoom.Engine.TableExport.Names.pas`
+- `IdTech1\Base\DelphiDoom.Engine.TableExport.Sounds.pas`
+- `IdTech1\Base\DelphiDoom.Engine.TableExport.States.pas`
+- `IdTech1\Base\DelphiDoom.Engine.TableExport.Things.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Texture.DrawTextures.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Texture.Files.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Texture.PaletteSource.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Threading.Services.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Video.DisplayModeApplier.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Video.DisplayOutput.Intf.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Video.DisplayOutput.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Video.Screens.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Video.WindowHost.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Voxel.DefinitionSink.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Voxel.FileSource.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Voxel.ItemBuilder.Intf.pas`
 - `IdTech1\Base\DelphiDoom.Engine.Voxel.ItemBuilder.pas`
+- `IdTech1\Base\DelphiDoom.Engine.Voxel.SpriteGenerator.pas`
+- `IdTech1\Base\DelphiDoom.Engine.World.FrictionPushers.pas`
+- `IdTech1\Base\DelphiDoom.Engine.World.MapThingSpawner.pas`
+- `IdTech1\Base\DelphiDoom.Engine.World.MinotaurSlam.pas`
+- `IdTech1\Base\DelphiDoom.Engine.World.MissileSpawner.pas`
+- `IdTech1\Base\DelphiDoom.Engine.World.PlayerArtifacts.pas`
+- `IdTech1\Base\DelphiDoom.Engine.World.PlayerExtras.pas`
+- `IdTech1\Base\DelphiDoom.Engine.World.PlayerMissileSpawner.pas`
+- `IdTech1\Base\DelphiDoom.Engine.World.PlayerSpawner.pas`
+- `IdTech1\Base\DelphiDoom.Engine.World.PlayerThinker.pas`
+- `IdTech1\Base\DelphiDoom.Engine.World.SectorSearch.pas`
+- `IdTech1\Base\DelphiDoom.Engine.World.SilentTeleport.pas`
+- `IdTech1\Base\DelphiDoom.Engine.World.SpecialRespawn.pas`
+- `IdTech1\Base\DelphiDoom.Pak.FileSystem.pas`
+- `IdTech1\Base\acs.pas`
+- `IdTech1\Base\am_map.pas`
+- `IdTech1\Base\am_textured.pas`
+- `IdTech1\Base\c_cmds.pas`
+- `IdTech1\Base\c_utils.pas`
+- `IdTech1\Base\d_fpc.pas`
+- `IdTech1\Base\d_notifications.pas`
+- `IdTech1\Base\deh_base.pas`
+- `IdTech1\Base\doomtype.pas`
+- `IdTech1\Base\f_wipe.pas`
+- `IdTech1\Base\hu_lib.pas`
+- `IdTech1\Base\hu_stuff.pas`
+- `IdTech1\Base\i_crashlog.pas`
+- `IdTech1\Base\i_io.pas`
+- `IdTech1\Base\i_main.pas`
+- `IdTech1\Base\i_mainwindow.pas`
+- `IdTech1\Base\i_midi.pas`
+- `IdTech1\Base\i_midi_legacy.pas`
+- `IdTech1\Base\i_mikplay.pas`
+- `IdTech1\Base\i_net.pas`
+- `IdTech1\Base\i_startup.pas`
+- `IdTech1\Base\i_system.pas`
+- `IdTech1\Base\i_threads.pas`
+- `IdTech1\Base\i_tmp.pas`
+- `IdTech1\Base\i_video.pas`
+- `IdTech1\Base\info_common.pas`
+- `IdTech1\Base\info_export.pas`
+- `IdTech1\Base\info_fnd.pas`
+- `IdTech1\Base\info_rnd.pas`
+- `IdTech1\Base\m_argv.pas`
+- `IdTech1\Base\m_cheat.pas`
 - `IdTech1\Base\m_defs.pas`
+- `IdTech1\Base\m_rnd.pas`
+- `IdTech1\Base\m_smartpointerlist.pas`
+- `IdTech1\Base\mt_utils.pas`
+- `IdTech1\Base\p_aaptr.pas`
+- `IdTech1\Base\p_acs.pas`
+- `IdTech1\Base\p_adjust.pas`
+- `IdTech1\Base\p_affectees.pas`
+- `IdTech1\Base\p_animdefs.pas`
+- `IdTech1\Base\p_bouncing.pas`
+- `IdTech1\Base\p_bridge.pas`
+- `IdTech1\Base\p_ceilng.pas`
+- `IdTech1\Base\p_easyangle.pas`
+- `IdTech1\Base\p_easyslope.pas`
+- `IdTech1\Base\p_easywind.pas`
+- `IdTech1\Base\p_enemy.pas`
+- `IdTech1\Base\p_floor.pas`
+- `IdTech1\Base\p_friends.pas`
+- `IdTech1\Base\p_genlin.pas`
+- `IdTech1\Base\p_gravity.pas`
+- `IdTech1\Base\p_inter.pas`
+- `IdTech1\Base\p_ladder.pas`
+- `IdTech1\Base\p_levelinfo.pas`
+- `IdTech1\Base\p_lights.pas`
+- `IdTech1\Base\p_local.pas`
+- `IdTech1\Base\p_map.pas`
+- `IdTech1\Base\p_maputl.pas`
+- `IdTech1\Base\p_mobj.pas`
+- `IdTech1\Base\p_mobjlist.pas`
+- `IdTech1\Base\p_musinfo.pas`
+- `IdTech1\Base\p_obituaries.pas`
+- `IdTech1\Base\p_params.pas`
+- `IdTech1\Base\p_plats.pas`
+- `IdTech1\Base\p_playertrace.pas`
+- `IdTech1\Base\p_pspr.pas`
+- `IdTech1\Base\p_scroll.pas`
+- `IdTech1\Base\p_secnodes.pas`
+- `IdTech1\Base\p_serializer.pas`
+- `IdTech1\Base\p_setup.pas`
+- `IdTech1\Base\p_simpledialog.pas`
+- `IdTech1\Base\p_sounds.pas`
+- `IdTech1\Base\p_spec.pas`
+- `IdTech1\Base\p_switch.pas`
+- `IdTech1\Base\p_user.pas`
+- `IdTech1\Base\r_aspect.pas`
+- `IdTech1\Base\r_batchcolumn.pas`
+- `IdTech1\Base\r_cache_main.pas`
+- `IdTech1\Base\r_camera.pas`
+- `IdTech1\Base\r_col_ms.pas`
+- `IdTech1\Base\r_col_sk.pas`
+- `IdTech1\Base\r_col_tr.pas`
+- `IdTech1\Base\r_colorcolumn.pas`
+- `IdTech1\Base\r_colormaps.pas`
+- `IdTech1\Base\r_column.pas`
+- `IdTech1\Base\r_data.pas`
+- `IdTech1\Base\r_debug.pas`
 - `IdTech1\Base\r_defs.pas`
+- `IdTech1\Base\r_diher.pas`
+- `IdTech1\Base\r_draw.pas`
+- `IdTech1\Base\r_draw_additive.pas`
+- `IdTech1\Base\r_draw_alpha.pas`
+- `IdTech1\Base\r_draw_average.pas`
+- `IdTech1\Base\r_draw_subtractive.pas`
+- `IdTech1\Base\r_earthquake.pas`
+- `IdTech1\Base\r_fake3d.pas`
+- `IdTech1\Base\r_flat32.pas`
+- `IdTech1\Base\r_flat32_ripple.pas`
+- `IdTech1\Base\r_flat8.pas`
+- `IdTech1\Base\r_hires.pas`
+- `IdTech1\Base\r_lights.pas`
+- `IdTech1\Base\r_main.pas`
+- `IdTech1\Base\r_patch.pas`
+- `IdTech1\Base\r_pk3textures.pas`
+- `IdTech1\Base\r_precalc.pas`
+- `IdTech1\Base\r_range.pas`
+- `IdTech1\Base\r_renderstyle.pas`
+- `IdTech1\Base\r_ripple.pas`
+- `IdTech1\Base\r_scale.pas`
+- `IdTech1\Base\r_sky.pas`
+- `IdTech1\Base\r_span.pas`
+- `IdTech1\Base\r_span32.pas`
+- `IdTech1\Base\r_span32_ripple.pas`
+- `IdTech1\Base\r_subsectors.pas`
+- `IdTech1\Base\r_tallcolumn.pas`
+- `IdTech1\Base\r_things_sortvissprites.pas`
+- `IdTech1\Base\r_translations.pas`
+- `IdTech1\Base\r_utils.pas`
+- `IdTech1\Base\sc_consts.pas`
+- `IdTech1\Base\sc_params.pas`
+- `IdTech1\Base\sc_states.pas`
+- `IdTech1\Base\sc_tokens.pas`
+- `IdTech1\Base\sounds.pas`
+- `IdTech1\Base\tables.pas`
+- `IdTech1\Base\udmf_ceilng.pas`
+- `IdTech1\Base\udmf_doors.pas`
+- `IdTech1\Base\udmf_mobj.pas`
+- `IdTech1\Base\udmf_plats.pas`
+- `IdTech1\Base\udmf_spec.pas`
+- `IdTech1\Base\udmf_telept.pas`
+- `IdTech1\Base\udmf_things.pas`
+- `IdTech1\Base\v_data.pas`
+- `IdTech1\Base\v_displaymode.pas`
+- `IdTech1\Base\vx_base.pas`
+- `IdTech1\Base\w_pak.pas`
+- `IdTech1\Base\w_sprite.pas`
+- `IdTech1\Base\w_wad.pas`
+- `IdTech1\Base\w_wadreader.pas`
+- `IdTech1\Base\w_wadwriter.pas`
+- `IdTech1\Base\z_zone.pas`
+- `IdTech1\Common\DelphiDoom.Text.ConsolePrinter.pas`
+- `IdTech1\Common\DelphiDoom.Text.FileWriter.pas`
+- `IdTech1\Common\DelphiDoom.Text.Formatter.pas`
+- `IdTech1\Doom\DelphiDoom.Doom.InfoData.pas`
+- `IdTech1\Doom\DelphiDoom.Engine.Audio.SfxTable.pas`
+- `IdTech1\Doom\DelphiDoom.Engine.Automap.Rules.pas`
+- `IdTech1\Doom\DelphiDoom.Engine.Definitions.SwitchListLoader.pas`
+- `IdTech1\Doom\DelphiDoom.Engine.Dehacked.Applier.pas`
+- `IdTech1\Doom\DelphiDoom.Engine.Level.DoomRules.pas`
+- `IdTech1\Doom\DelphiDoom.Engine.Level.VanillaNodes.pas`
+- `IdTech1\Doom\DelphiDoom.Engine.Renderer.DoomRules.pas`
+- `IdTech1\Doom\DelphiDoom.Engine.TableExport.GeneratedTables.pas`
+- `IdTech1\Doom\DelphiDoom.Engine.World.PhysicsExtension.pas`
+- `IdTech1\Doom\DelphiDoom.Engine.World.PlayerRespawnHost.pas`
+- `IdTech1\Doom\DelphiDoom.Engine.World.SwitchRules.pas`
+- `IdTech1\Doom\DelphiDoom.Engine.World.UserRules.pas`
 - `IdTech1\Doom\Doom32.dpr`
 - `IdTech1\Doom\GLDoom32.dpr`
+- `IdTech1\Doom\d_check.pas`
+- `IdTech1\Doom\d_englsh.pas`
+- `IdTech1\Doom\d_items.pas`
+- `IdTech1\Doom\d_main.pas`
 - `IdTech1\Doom\ddc_doom.dpr`
+- `IdTech1\Doom\doomdef.pas`
+- `IdTech1\Doom\doomstat.pas`
+- `IdTech1\Doom\dstrings.pas`
+- `IdTech1\Doom\g_game.pas`
+- `IdTech1\Doom\info.pas`
+- `IdTech1\Doom\p_doors.pas`
+- `IdTech1\Doom\p_extra.pas`
+- `IdTech1\Doom\p_saveg.pas`
+- `IdTech1\Doom\p_telept.pas`
+- `IdTech1\Doom\p_uactornames.pas`
+- `IdTech1\Doom\r_col_fz.pas`
+- `IdTech1\Doom\sounddata.pas`
+- `IdTech1\Doom\st_stuff.pas`
+- `IdTech1\Doom\sv_doom.pas`
 - `IdTech1\Glbsp\DDGlbsp.dpr`
+- `IdTech1\Heretic\DelphiDoom.Engine.Audio.SfxTable.pas`
+- `IdTech1\Heretic\DelphiDoom.Engine.Automap.Rules.pas`
+- `IdTech1\Heretic\DelphiDoom.Engine.Dehacked.Applier.pas`
+- `IdTech1\Heretic\DelphiDoom.Engine.Level.HereticRules.pas`
+- `IdTech1\Heretic\DelphiDoom.Engine.Renderer.HereticRules.pas`
+- `IdTech1\Heretic\DelphiDoom.Engine.TableExport.GeneratedTables.pas`
+- `IdTech1\Heretic\DelphiDoom.Engine.World.PlayerRespawnHost.pas`
+- `IdTech1\Heretic\DelphiDoom.Heretic.InfoData.pas`
 - `IdTech1\Heretic\GLHeretic32.dpr`
 - `IdTech1\Heretic\Heretic32.dpr`
+- `IdTech1\Heretic\d_check.pas`
+- `IdTech1\Heretic\d_main.pas`
 - `IdTech1\Heretic\ddc_heretic.dpr`
+- `IdTech1\Heretic\doomstat.pas`
+- `IdTech1\Heretic\f_finale.pas`
+- `IdTech1\Heretic\g_game.pas`
+- `IdTech1\Heretic\h_strings.pas`
+- `IdTech1\Heretic\info.pas`
+- `IdTech1\Heretic\p_ambient.pas`
+- `IdTech1\Heretic\p_doors.pas`
+- `IdTech1\Heretic\p_extra.pas`
+- `IdTech1\Heretic\p_floor.pas`
+- `IdTech1\Heretic\p_saveg.pas`
+- `IdTech1\Heretic\p_telept.pas`
+- `IdTech1\Heretic\p_uactornames.pas`
+- `IdTech1\Heretic\r_col_fz.pas`
+- `IdTech1\Heretic\sb_bar.pas`
+- `IdTech1\Heretic\sounddata.pas`
+- `IdTech1\Heretic\sv_heretic.pas`
+- `IdTech1\Hexen\DelphiDoom.Engine.Audio.SfxTable.pas`
+- `IdTech1\Hexen\DelphiDoom.Engine.Automap.Rules.pas`
+- `IdTech1\Hexen\DelphiDoom.Engine.Dehacked.Applier.pas`
+- `IdTech1\Hexen\DelphiDoom.Engine.Level.HexenRules.pas`
+- `IdTech1\Hexen\DelphiDoom.Engine.Renderer.HexenRules.pas`
+- `IdTech1\Hexen\DelphiDoom.Engine.TableExport.GeneratedTables.pas`
+- `IdTech1\Hexen\DelphiDoom.Engine.World.CoopRebornHost.pas`
+- `IdTech1\Hexen\DelphiDoom.Engine.World.InterRules.pas`
+- `IdTech1\Hexen\DelphiDoom.Engine.World.MapRules.pas`
+- `IdTech1\Hexen\DelphiDoom.Engine.World.MobjRules.pas`
+- `IdTech1\Hexen\DelphiDoom.Engine.World.PlayerRespawnHost.pas`
+- `IdTech1\Hexen\DelphiDoom.Engine.World.PspriteRules.pas`
+- `IdTech1\Hexen\DelphiDoom.Engine.World.SpecRules.pas`
+- `IdTech1\Hexen\DelphiDoom.Engine.World.SwitchRules.pas`
+- `IdTech1\Hexen\DelphiDoom.Engine.World.UserRules.pas`
+- `IdTech1\Hexen\DelphiDoom.Hexen.InfoData.pas`
+- `IdTech1\Hexen\DelphiDoom.Hexen.PlayerReborn.pas`
 - `IdTech1\Hexen\GLHexen32.dpr`
 - `IdTech1\Hexen\Hexen32.dpr`
+- `IdTech1\Hexen\a_action.pas`
+- `IdTech1\Hexen\d_main.pas`
+- `IdTech1\Hexen\d_player.pas`
 - `IdTech1\Hexen\ddc_hexen.dpr`
-- `IdTech1\OpenGl\Legacy\DelphiDoom.Engine.GlConfiguration.Locations.pas`
+- `IdTech1\Hexen\deh_main.pas`
+- `IdTech1\Hexen\doomdef.pas`
+- `IdTech1\Hexen\doomstat.pas`
+- `IdTech1\Hexen\f_finale.pas`
+- `IdTech1\Hexen\g_demo.pas`
+- `IdTech1\Hexen\g_game.pas`
+- `IdTech1\Hexen\in_stuff.pas`
+- `IdTech1\Hexen\info.pas`
+- `IdTech1\Hexen\p_anim.pas`
+- `IdTech1\Hexen\p_extra.pas`
+- `IdTech1\Hexen\p_mapinfo.pas`
+- `IdTech1\Hexen\p_pspr_h.pas`
+- `IdTech1\Hexen\p_spec_h.pas`
+- `IdTech1\Hexen\p_things.pas`
+- `IdTech1\Hexen\r_cache_sky.pas`
+- `IdTech1\Hexen\r_cache_sky1.pas`
+- `IdTech1\Hexen\r_cache_sky1_dbl.pas`
+- `IdTech1\Hexen\r_cache_sky2.pas`
+- `IdTech1\Hexen\r_col_fog.pas`
+- `IdTech1\Hexen\r_col_fz.pas`
+- `IdTech1\Hexen\r_col_ms_fog.pas`
+- `IdTech1\Hexen\r_span32_fog.pas`
+- `IdTech1\Hexen\r_span32_fog_ripple.pas`
+- `IdTech1\Hexen\s_sndseq.pas`
+- `IdTech1\Hexen\sb_bar.pas`
+- `IdTech1\Hexen\sounddata.pas`
+- `IdTech1\Hexen\sv_hexen.pas`
+- `IdTech1\Hexen\sv_save.pas`
+- `IdTech1\Hexen\xn_strings.pas`
+- `IdTech1\OpenGl\Legacy\DelphiDoom.Engine.GlConfiguration.Options.pas`
+- `IdTech1\OpenGl\Legacy\DelphiDoom.Engine.GlConfiguration.SoftwareOptionReserve.pas`
 - `IdTech1\OpenGl\Legacy\DelphiDoom.Engine.GlConsoleBrowser.pas`
 - `IdTech1\OpenGl\Legacy\DelphiDoom.Engine.GlDisplayModeApplier.pas`
 - `IdTech1\OpenGl\Legacy\DelphiDoom.Engine.GlDisplayOutput.pas`
 - `IdTech1\OpenGl\Legacy\DelphiDoom.Engine.GlEndoomPresenter.pas`
 - `IdTech1\OpenGl\Legacy\DelphiDoom.Engine.GlLevel.RendererSteps.pas`
 - `IdTech1\OpenGl\Legacy\DelphiDoom.Engine.GlParityFrameSource.pas`
+- `IdTech1\OpenGl\Legacy\DelphiDoom.Engine.GlRendererColormapSteps.pas`
+- `IdTech1\OpenGl\Legacy\DelphiDoom.Engine.GlRendererHud.pas`
+- `IdTech1\OpenGl\Legacy\DelphiDoom.Engine.GlRendererMenu.pas`
+- `IdTech1\OpenGl\Legacy\DelphiDoom.Engine.GlRendererPalette.pas`
+- `IdTech1\OpenGl\Legacy\DelphiDoom.Engine.GlRendererRuleSteps.pas`
+- `IdTech1\OpenGl\Legacy\DelphiDoom.Engine.GlRendererStartup.pas`
+- `IdTech1\OpenGl\Legacy\DelphiDoom.Engine.GlRendererWipe.pas`
 - `IdTech1\OpenGl\Legacy\DelphiDoom.Engine.GlVoxelItemBuilder.pas`
+- `IdTech1\OpenGl\Legacy\gl_ambient.pas`
+- `IdTech1\OpenGl\Legacy\gl_automap.pas`
+- `IdTech1\OpenGl\Legacy\gl_clipper.pas`
+- `IdTech1\OpenGl\Legacy\gl_lightmaps.pas`
+- `IdTech1\OpenGl\Legacy\gl_lights.pas`
+- `IdTech1\OpenGl\Legacy\gl_main.pas`
+- `IdTech1\OpenGl\Legacy\gl_misc.pas`
+- `IdTech1\OpenGl\Legacy\gl_models.pas`
+- `IdTech1\OpenGl\Legacy\gl_render.pas`
+- `IdTech1\OpenGl\Legacy\gl_setup.pas`
+- `IdTech1\OpenGl\Legacy\gl_shadows.pas`
+- `IdTech1\OpenGl\Legacy\gl_sky.pas`
+- `IdTech1\OpenGl\Legacy\gl_slopes.pas`
+- `IdTech1\OpenGl\Legacy\gl_tex.pas`
+- `IdTech1\OpenGl\Legacy\gl_voxels.pas`
+- `IdTech1\OpenGl\Legacy\mdl_script.pas`
+- `IdTech1\OpenGl\Legacy\mdl_script_functions.pas`
+- `IdTech1\OpenGl\Legacy\mdl_script_model.pas`
+- `IdTech1\OpenGl\Legacy\mdl_script_proclist.pas`
 - `IdTech1\Parity\ParityTool.dpr`
 - `IdTech1\Radix\Radix32.dpr`
+- `IdTech1\Radix\mn_font.pas`
+- `IdTech1\Radix\radix_actions.pas`
+- `IdTech1\Radix\radix_briefing.pas`
+- `IdTech1\Radix\radix_codepointers.pas`
+- `IdTech1\Radix\radix_controls.pas`
+- `IdTech1\Radix\radix_finale.pas`
+- `IdTech1\Radix\radix_fonts.pas`
+- `IdTech1\Radix\radix_forcefield.pas`
+- `IdTech1\Radix\radix_grid.pas`
+- `IdTech1\Radix\radix_hud.pas`
+- `IdTech1\Radix\radix_intermission.pas`
+- `IdTech1\Radix\radix_logic.pas`
+- `IdTech1\Radix\radix_map_extra.pas`
+- `IdTech1\Radix\radix_menu.pas`
+- `IdTech1\Radix\radix_physics.pas`
+- `IdTech1\Radix\radix_pickups.pas`
+- `IdTech1\Radix\radix_pilot.pas`
+- `IdTech1\Radix\radix_pilotsound.pas`
+- `IdTech1\Radix\radix_playerstate.pas`
+- `IdTech1\Radix\radix_saveg.pas`
+- `IdTech1\Radix\radix_score.pas`
+- `IdTech1\Radix\radix_statelog.pas`
+- `IdTech1\Radix\radix_teleport.pas`
+- `IdTech1\Radix\radix_version.pas`
+- `IdTech1\Radix\radix_walls.pas`
+- `IdTech1\Radix\radix_weapons.pas`
+- `IdTech1\Radix\radix_wipe.pas`
+- `IdTech1\Renderer\DelphiDoom.Renderer.FlatNameSearch.pas`
+- `IdTech1\Renderer\DelphiDoom.Renderer.FlatRecord.pas`
+- `IdTech1\Renderer\DelphiDoom.Renderer.ParallelOptions.pas`
+- `IdTech1\Renderer\DelphiDoom.Renderer.Profiles.pas`
+- `IdTech1\Renderer\DelphiDoom.Renderer.TextureNameSearch.pas`
+- `IdTech1\Renderer\DelphiDoom.Renderer.Types.pas`
+- `IdTech1\ScriptEngine\dd_compiler.pas`
+- `IdTech1\ScriptEngine\ps_import.pas`
+- `IdTech1\ScriptEngine\ps_main.pas`
+- `IdTech1\ScriptEngine\psi_globals.pas`
+- `IdTech1\ScriptEngine\psi_map.pas`
+- `IdTech1\ScriptEngine\psi_overlay.pas`
+- `IdTech1\ScriptEngine\psi_system.pas`
 - `IdTech1\Speed\Speed32.dpr`
 - `IdTech1\Speed\SpeedHaste32.dpr`
+- `IdTech1\Speed\speed_controls.pas`
+- `IdTech1\Speed\speed_hud.pas`
+- `IdTech1\Speed\speed_intermission.pas`
+- `IdTech1\Speed\speed_menu.pas`
+- `IdTech1\Speed\speed_race.pas`
+- `IdTech1\Speed\speed_saveg.pas`
+- `IdTech1\Speed\speed_statelog.pas`
+- `IdTech1\Speed\speed_text.pas`
+- `IdTech1\Strife\DelphiDoom.Engine.Audio.SfxTable.pas`
+- `IdTech1\Strife\DelphiDoom.Engine.Automap.Rules.pas`
+- `IdTech1\Strife\DelphiDoom.Engine.Dehacked.Applier.pas`
+- `IdTech1\Strife\DelphiDoom.Engine.Level.StrifeRules.pas`
+- `IdTech1\Strife\DelphiDoom.Engine.Renderer.StrifeRules.pas`
+- `IdTech1\Strife\DelphiDoom.Engine.TableExport.GeneratedTables.pas`
+- `IdTech1\Strife\DelphiDoom.Engine.World.InterRules.pas`
+- `IdTech1\Strife\DelphiDoom.Engine.World.MapRules.pas`
+- `IdTech1\Strife\DelphiDoom.Engine.World.MobjRules.pas`
+- `IdTech1\Strife\DelphiDoom.Engine.World.PlayerRespawnHost.pas`
+- `IdTech1\Strife\DelphiDoom.Engine.World.PspriteRules.pas`
+- `IdTech1\Strife\DelphiDoom.Engine.World.SpecRules.pas`
+- `IdTech1\Strife\DelphiDoom.Engine.World.SwitchRules.pas`
+- `IdTech1\Strife\DelphiDoom.Engine.World.UserRules.pas`
+- `IdTech1\Strife\DelphiDoom.Strife.InfoData.pas`
+- `IdTech1\Strife\DelphiDoom.Strife.PlayerReborn.pas`
 - `IdTech1\Strife\GLStrife32.dpr`
 - `IdTech1\Strife\Strife32.dpr`
+- `IdTech1\Strife\d_check.pas`
+- `IdTech1\Strife\d_englsh.pas`
+- `IdTech1\Strife\d_items.pas`
+- `IdTech1\Strife\d_main.pas`
+- `IdTech1\Strife\d_player.pas`
 - `IdTech1\Strife\ddc_strife.dpr`
+- `IdTech1\Strife\deh_main.pas`
+- `IdTech1\Strife\doomdef.pas`
+- `IdTech1\Strife\doomstat.pas`
+- `IdTech1\Strife\dstrings.pas`
+- `IdTech1\Strife\f_fade.pas`
+- `IdTech1\Strife\f_finale.pas`
+- `IdTech1\Strife\g_game.pas`
+- `IdTech1\Strife\info.pas`
+- `IdTech1\Strife\m_saves.pas`
+- `IdTech1\Strife\p_dialog.pas`
+- `IdTech1\Strife\p_doors.pas`
+- `IdTech1\Strife\p_extra.pas`
+- `IdTech1\Strife\p_pspr_h.pas`
+- `IdTech1\Strife\p_saveg.pas`
+- `IdTech1\Strife\p_spec_h.pas`
+- `IdTech1\Strife\p_telept.pas`
+- `IdTech1\Strife\p_uactornames.pas`
+- `IdTech1\Strife\r_col_fz.pas`
+- `IdTech1\Strife\sounddata.pas`
+- `IdTech1\Strife\st_lib.pas`
+- `IdTech1\Strife\st_stuff.pas`
+- `IdTech1\Strife\sv_strife.pas`
+- `IdTech1\TableExport\DelphiDoom.TableExport.DataComparer.pas`
+- `IdTech1\TableExport\DelphiDoom.TableExport.DataFiles.Intf.pas`
+- `IdTech1\TableExport\DelphiDoom.TableExport.DataFormat.pas`
+- `IdTech1\TableExport\DelphiDoom.TableExport.DataReader.pas`
+- `IdTech1\TableExport\DelphiDoom.TableExport.DataTables.pas`
+- `IdTech1\TableExport\DelphiDoom.TableExport.DataTool.Intf.pas`
+- `IdTech1\TableExport\DelphiDoom.TableExport.DataTool.pas`
+- `IdTech1\TableExport\DelphiDoom.TableExport.DataWriter.pas`
+- `IdTech1\TableExport\DelphiDoom.TableExport.Factory.pas`
+- `IdTech1\TableExport\DelphiDoom.TableExport.InfoDataProfile.pas`
+- `IdTech1\TableExport\DelphiDoom.TableExport.InfoDataProfiles.pas`
+- `IdTech1\TableExport\DelphiDoom.TableExport.InfoDataWriter.pas`
+- `IdTech1\TableExport\DelphiDoom.TableExport.Types.pas`
+- `IdTech1\TableExport\GeneraInfoData.dpr`
+- `IdTech1\TextureDefs\DelphiDoom.TextureDefs.Factory.pas`
+- `IdTech1\TextureDefs\DelphiDoom.TextureDefs.Intf.pas`
+- `IdTech1\TextureDefs\DelphiDoom.TextureDefs.Pk3Writer.pas`
+- `IdTech1\TextureDefs\DelphiDoom.TextureDefs.Types.pas`
+- `IdTech4\Aas\DelphiDoom.Aas.D3.Topology.pas`
 - `IdTech4\Aas\DelphiDoom.Aas.Route.CacheStore.pas`
+- `IdTech4\Collision\DelphiDoom.Collision.Builder.pas`
+- `IdTech4\Collision\DelphiDoom.Collision.Intf.pas`
+- `IdTech4\Collision\DelphiDoom.Collision.Types.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.ArbProgramNumbers.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.ArbPrograms.Intf.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.ArbPrograms.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.Backend.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.Cinematic.Intf.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.Cinematic.Types.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.Cinematics.Intf.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.ConsolePrinter.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.CopyImage.Intf.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.DeclMaterial.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.DeclMaterials.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.DepthHack.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.DepthPass.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.DrawSettings.Intf.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.DrawSettings.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.DrawVertConverter.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.DynamicImageSettings.Intf.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.DynamicImageSettings.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.DynamicStageImages.Intf.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.DynamicStageImages.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.ElementsDrawer.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.Factory.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.FloatMask.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.FogLightPass.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.GameFiles.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.GeneratedImage.Intf.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.GlContext.Intf.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.GlDevice.Intf.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.GlDevice.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.GlDriverAnswers.Intf.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.GlDriverAnswers.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.GlDriverConfig.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.GlErrorCheck.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.GlImage.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.GlState.Intf.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.GlState.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.Image.Intf.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.Image.Types.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.Image.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.ImageFileLoader.Intf.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.ImageFileLoader.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.ImageFormatSelector.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.ImageGenerators.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.ImageManager.Intf.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.ImageManager.Types.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.ImageManager.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.ImageProgramSource.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.ImageResolver.Intf.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.ImageSettings.Intf.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.ImageSettings.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.Images.Intf.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.Images.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.Interaction.Types.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.InteractionDrawer.Intf.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.InteractionImages.Intf.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.InteractionPass.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.InteractionSettings.Intf.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.InteractionSettings.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.LightInteractionPass.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.LightMaterial.Intf.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.LightParms.Types.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.LightPassSettings.Intf.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.LightPassSettings.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.LightScale.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.LightScalePass.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.Material.Intf.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.Materials.Intf.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.MegaTexture.Intf.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.MegaTexture.Types.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.MegaTexture.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.MegaTextureFile.Intf.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.MegaTextureFiles.Intf.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.MegaTextureGameFiles.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.MegaTextureGl.Intf.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.MegaTextureGl.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.MegaTextureImages.Intf.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.MegaTextureImages.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.MegaTextureLevel.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.MegaTextureLoader.Intf.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.MegaTextureLoader.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.MegaTextureMaterial.Intf.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.MegaTextureMemoryFile.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.MegaTextureSettings.Intf.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.MegaTextureSettings.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.ProgramNumbers.Intf.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.ProgramSource.Intf.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.Programs.Types.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.RecordingGlDevice.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.Renderer.Types.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.Renderer.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.RoqCinematic.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.SceneAdapter.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.Settings.Intf.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.Settings.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.ShaderMaterial.Intf.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.ShaderPass.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.ShaderPassImages.Intf.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.ShaderPassImages.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.ShaderPassSettings.Intf.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.ShaderPassSettings.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.Shadow.Types.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.ShadowAdapter.Intf.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.ShadowAdapter.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.ShadowCache.Intf.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.ShadowCache.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.ShadowCacheAllocator.Intf.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.SingleInteractions.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.SkyTexGen.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.SpaceMap.Intf.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.StageCinematics.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.StageTexturing.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.StencilShadowPass.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.SurfaceChain.Types.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.SurfaceChainRenderer.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.SurfaceListRenderer.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.Types.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.VariableStageImages.Intf.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.VariableStageImages.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.VertexCache.Intf.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.VertexCache.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.VertexCacheAllocator.Intf.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.View.Types.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.ViewPasses.Intf.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.ViewPasses.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.ViewSpaces.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.ViewState.pas`
+- `IdTech4\D3Backend\DelphiDoom.D3Backend.Window.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AF.Body.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AF.Constraint.BallAndSocket.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AF.Constraint.BallAndSocketFriction.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AF.Constraint.ConeLimit.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AF.Constraint.Contact.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AF.Constraint.ContactFriction.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AF.Constraint.Fixed.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AF.Constraint.Hinge.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AF.Constraint.HingeFriction.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AF.Constraint.Host.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AF.Constraint.PyramidLimit.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AF.Constraint.Universal.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AF.Constraint.UniversalFriction.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AF.Constraint.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AF.JointResolver.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AF.PushSweep.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AF.PushSweep.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AF.Tree.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AF.Types.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AF.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AFAttachment.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AFEntity.Base.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AFEntity.Generic.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AFEntity.Gibbable.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AI.AttackOffsets.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AI.AttackPosition.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AI.AttackPosition.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AI.AvoidBody.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AI.Avoidance.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AI.CharacterEvents.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AI.Cinematic.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AI.Classes.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AI.CombatEvents.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AI.Enemy.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AI.EnemyEvents.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AI.Events.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AI.Kick.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AI.Melee.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AI.Melee.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AI.MeleeEvents.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AI.MeleeOwner.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AI.Missile.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AI.MissileEvents.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AI.Move.Types.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AI.Movement.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AI.PathPredictor.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AI.Sight.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AI.Sight.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AI.SightWorld.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AI.Trajectory.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AI.Turn.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AI.Wander.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AI.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AIAlert.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AIAlert.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Aas.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AasMaps.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Actor.Anims.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Actor.DamageGroups.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Actor.Events.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Actor.Eyes.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Actor.Pain.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Actor.Script.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Actor.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.ActorScripts.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.ActorShooter.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AnimState.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Animated.Classes.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Animated.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AnimatedEntity.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Animation.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Animation.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AnimatorSave.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.AnimatorSink.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.CVars.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Camera.Anim.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Camera.AnimParser.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Camera.Classes.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Camera.Types.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Camera.View.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Camera.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.ClassBase.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.ClassSystem.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Clip.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.ClipModel.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.ClipRenderModels.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.CollisionModels.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.CollisionModels.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.CombatLinkRunner.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.CombatModel.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.Composition.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.DamageEffect.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.DamageEffects.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.DamageStats.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.DamageStats.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.DamageZoneStats.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.DamageZoneStats.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.DeathDrops.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.DecalWinding.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.DeclFigures.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.DeclFxDecls.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.DeclModelDef.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.DeclModelDef.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.DeclSoundShaders.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.DeveloperLog.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Door.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Dormancy.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Dormancy.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.DormancyCVar.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.DormancyControl.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Elevator.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.EnemyList.Events.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.EnemyList.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.EnemyList.Rules.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.EnemyLists.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Entity.DormancyEvents.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Entity.KeyEvents.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Entity.PlaceEvents.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Entity.ThreadEvents.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.Entity.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.EntityEvents.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.EntityFloor.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.EntityFx.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.EntityRenderModels.Intf.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.EventCatalog.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Figures.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.FrameCommands.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.FramePresenter.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.FuncEmitter.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.FuncRadioChatter.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.FuncSplat.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.FxDecls.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.FxRenderModelStats.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.FxRenderModels.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.FxRenderModels.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.GamePush.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.GamePush.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.GameSaveGame.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.GibTime.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.GravityCVar.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.HeadStats.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.HeadStats.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.HudCVars.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.HudCVars.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.HudGui.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.HudGuis.Intf.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Inventory.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Item.Classes.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Item.Moveable.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Item.MoveablePda.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Item.Pda.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Item.VideoCd.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Item.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.ItemRemover.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.JointClipIds.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.KillBox.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.LevelScripts.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.Light.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.Local.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.LocalTrace.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.LocationEntity.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.LocationSeparator.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.MapChange.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.MapCollision.Intf.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.MapCollision.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.MapRunner.pas`
@@ -417,101 +3240,653 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `IdTech4\D3Game\DelphiDoom.D3Game.MapScript.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.MapSteps.Skill.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.MaterialCatalog.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Md5SurfaceMeshes.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Missile.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.ModelDefLookup.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.ModelDefParsers.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.ModelFileSource.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.ModelPathResolver.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Moveable.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Mover.Bobber.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Mover.Pendulum.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Mover.Periodic.Classes.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Mover.Periodic.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Mover.Riser.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Mover.Rotater.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Mover.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.MoverBinary.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.NightmareCVar.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Objective.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.ObjectiveComplete.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.PVS.Builder.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.PVS.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.PVS.Passages.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.PVS.Types.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.PVS.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.PathCorner.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.PersistentPlayerInfo.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Physics.AF.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Physics.Impact.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Physics.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Physics.Monster.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Physics.Player.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.PhysicsClip.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.PhysicsParametric.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.PhysicsRigidBody.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.PhysicsStatic.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Plat.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Player.TeleportEvents.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Player.WeaponEvents.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Player.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.PlayerAnimation.Events.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.PlayerAnimation.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.PlayerAnimation.Types.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.PlayerAnimation.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.PlayerAnimationStates.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.PlayerAnimations.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.PlayerAnimations.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.PlayerBody.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.PlayerBodyAngles.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.PlayerBodyModel.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.PlayerClipBody.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.PlayerConditions.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.PlayerDamage.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.PlayerDamageCVars.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.PlayerDamageCVars.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.PlayerFocus.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.PlayerGame.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.PlayerHud.Types.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.PlayerHud.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.PlayerHudRunner.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.PlayerInfluence.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.PlayerJournal.Types.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.PlayerJournal.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.PlayerLanding.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.PlayerMapLoader.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.PlayerMoveRules.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.PlayerMovement.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.PlayerPhysics.Types.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.PlayerPhysicsOwner.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.PlayerPhysicsOwner.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.PlayerPushBody.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.PlayerSpeed.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.PlayerStart.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.PlayerView.Accels.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.PlayerView.Angles.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.PlayerView.Bob.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.PlayerView.Fade.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.PlayerView.Feedback.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.PlayerView.Types.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.PlayerView.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.PlayerWeapon.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.PlayerWeapons.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Portals.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Projectile.Classes.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Projectile.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.ProjectileHandle.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.ProjectileStats.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.ProjectileStats.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Push.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Push.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.PushClip.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.PushClipModel.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.PushWorld.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.RadiusDamage.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.RadiusDamage.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.RefSound.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.RenderLight.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.RenderModelCollision.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.RenderModelCollision.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.RenderModelTrace.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.RenderModels.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.RenderPresentRunner.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.RenderPresentation.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.RenderPresentation.Types.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.RenderPresenter.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.RestoreGame.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.SaveClassTable.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.SaveGame.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.SaveGame.Types.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.SaveGame.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.SaveScriptThread.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.SavedScriptThread.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.ScriptActors.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.ScriptBridge.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.ScriptCVars.Intf.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.ScriptClock.Intf.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.ScriptHost.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.ScriptThread.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.ScriptWorld.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.ShotWorld.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.SkillCVar.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.SmokeEmitter.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.SmokeEmitter.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.SmokeParticles.Types.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.SmokeParticles.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.SmokeRenderModel.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.SmokeRunner.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Sound.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.SoundEmitter.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.SoundListenerRunner.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.SoundShaders.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.SplinePath.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.StaminaCVar.Intf.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.StaticEntity.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.StaticMaterialInfo.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.StaticPushBody.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.SurfaceTypes.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.SysCmds.Damage.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.SysCmds.Give.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.SysCmds.Notarget.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.SysCmds.Script.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.SysCmds.Spawn.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.SysCmds.TestDamage.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.SysGameEvents.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.SysWorldEvents.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Target.CallObjectFunction.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.Target.Classes.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.Target.Damage.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.Target.EndLevel.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.Target.FadeEntity.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Target.FadeSoundClass.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Target.GiveEmail.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.Target.LightFadeIn.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.Target.LightFadeOut.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.Target.Remove.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.Target.SessionCommand.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Target.SetInfluence.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Target.SetPrimaryObjective.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.Target.SetShaderParm.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.Target.SetShaderTime.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.Target.Show.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Target.Tip.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.Target.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.TestUsercmds.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Trigger.Count.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Trigger.Fade.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Trigger.Hurt.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Trigger.Multi.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Trigger.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.Types.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.UserInfo.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.UserInfoCVars.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.UsercmdRunner.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Usercmds.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.VacuumEntity.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.VacuumSeparator.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.ViewFov.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Weapon.Classes.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Weapon.Events.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Weapon.Fire.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Weapon.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Weapon.Melee.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Weapon.Melee.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Weapon.MeleeHost.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Weapon.MuzzleRise.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Weapon.Script.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.Weapon.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.WeaponFlash.Types.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.WeaponFlashLight.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.WeaponOwner.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.WeaponView.Intf.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.WeaponViewOwner.Intf.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.WorldClasses.pas`
+- `IdTech4\D3Game\DelphiDoom.D3Game.WorldSaveClasses.pas`
 - `IdTech4\D3Game\DelphiDoom.D3Game.Worldspawn.pas`
 - `IdTech4\D3Host\DelphiDoom.D3Host.Input.Types.pas`
+- `IdTech4\D3Host\DelphiDoom.D3Host.InputEventFile.pas`
+- `IdTech4\D3Host\DelphiDoom.D3Host.InputFeed.Intf.pas`
+- `IdTech4\D3Host\DelphiDoom.D3Host.InputFeed.Types.pas`
 - `IdTech4\D3Host\DelphiDoom.D3Host.KeyInput.pas`
 - `IdTech4\D3Host\DelphiDoom.D3Host.Lifecycle.pas`
+- `IdTech4\D3Host\DelphiDoom.D3Host.RecordedInput.pas`
 - `IdTech4\D3Host\DelphiDoom.D3Host.Session.Intf.pas`
 - `IdTech4\D3Host\DelphiDoom.D3Host.Session.pas`
 - `IdTech4\D3Host\DelphiDoom.D3Host.SessionCommand.pas`
+- `IdTech4\D3Host\DelphiDoom.D3Host.SessionMenu.Intf.pas`
+- `IdTech4\D3Host\DelphiDoom.D3Host.SessionMenu.Types.pas`
+- `IdTech4\D3Host\DelphiDoom.D3Host.SessionMenu.pas`
+- `IdTech4\D3Host\DelphiDoom.D3Host.SystemEvents.Intf.pas`
+- `IdTech4\D3Host\DelphiDoom.D3Host.SystemInput.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.AreaRefs.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.AreaTree.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.Areas.Intf.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.Decal.Types.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.DecalMaterial.Intf.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.DecalProjection.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.DecalProjector.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.Decals.Intf.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.DeclMaterial.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.DeclMaterials.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.DefaultMaterials.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.DeformedSurface.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.DeformedTriSurface.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.Defs.Intf.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.DrawPass.Types.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.DrawSurfSorter.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.DrawVertTriSurface.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.DrawVertsCleanup.Intf.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.DrawVertsCleanup.Types.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.DrawViewPlan.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.DynamicModel.Intf.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.DynamicModels.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.EntityDef.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.EntityDefs.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.EntityHandles.Intf.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.Factory.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.FixedMaterial.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.FogMaterial.Intf.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.Frontend.Types.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.Frontend.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.FrontendView.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.FrustumAreas.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.Geometry.Types.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.GuiModel.Types.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.GuiModel.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.GuiModelDeviceContext.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.GuiSurfaceAxis.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.GuiSurfaceRenderer.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.Interaction.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.InteractionBuilder.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.InteractionCull.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.Interactions.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.LightDef.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.LightDefs.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.LightHandles.Intf.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.LightPolytope.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.LightPortalFlow.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.LightProjection.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.LightScissor.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.LightTrisBuilder.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.Material.Intf.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.MaterialRegisters.Intf.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.Materials.Intf.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.MatrixProduct.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.Md5RenderModel.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.ModelFactory.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.ModelGeometry.Intf.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.ModelResolution.Intf.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.ModelResolver.Intf.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.ModelSurfaces.Intf.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.ModelsSurfaceCleanup.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.OverlaidModel.Intf.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.OverlaidModel.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.ParticleFactory.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.ParticleModel.Intf.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.ParticleModel.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.ParticleModels.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.ParticleSnapshot.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.ParticleSurface.Intf.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.ParticleTriSurface.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.Portal.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.PortalFlood.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.PortalFog.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.PortalGraph.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.Portals.Intf.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.PreciseCull.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.ProcAreaModel.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.ProcShadowModel.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.RenderCrops.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.RenderGui.Intf.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.RenderModelDecal.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.RenderModelOverlay.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.RenderState.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.Scenes.Intf.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.ScreenRect.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.Settings.Intf.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.ShadowFrustumBuilder.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.ShadowModel.Intf.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.ShadowVolumeBuilder.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.SkinRemap.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.Skins.Intf.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.StaticFileFactory.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.StaticFileModel.Intf.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.StaticFileModel.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.StaticFileModels.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.SubviewPlanner.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.SurfaceCleanup.Intf.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.SurfaceModel.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.SurfaceTextureCoordinates.Intf.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.SurfaceVertexes.Intf.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.TexturedTriSurface.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.Transform.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.TriSurface.Intf.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.TriSurface.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.TurboShadowBuilder.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.Types.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.ViewDynamicModel.Intf.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.ViewEntity.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.ViewFinder.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.ViewLight.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.ViewSetup.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.Views.Intf.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.World.Intf.pas`
+- `IdTech4\D3Render\DelphiDoom.D3Render.World.pas`
+- `IdTech4\D3Sound\DelphiDoom.D3Sound.Channel.pas`
+- `IdTech4\D3Sound\DelphiDoom.D3Sound.Clock.Intf.pas`
+- `IdTech4\D3Sound\DelphiDoom.D3Sound.DeclShaderSource.pas`
+- `IdTech4\D3Sound\DelphiDoom.D3Sound.Decoder.pas`
+- `IdTech4\D3Sound\DelphiDoom.D3Sound.DigestOutput.pas`
+- `IdTech4\D3Sound\DelphiDoom.D3Sound.Emitter.pas`
+- `IdTech4\D3Sound\DelphiDoom.D3Sound.EmitterHost.Intf.pas`
+- `IdTech4\D3Sound\DelphiDoom.D3Sound.Factory.pas`
+- `IdTech4\D3Sound\DelphiDoom.D3Sound.Fade.pas`
+- `IdTech4\D3Sound\DelphiDoom.D3Sound.Intf.pas`
+- `IdTech4\D3Sound\DelphiDoom.D3Sound.NullOutput.pas`
+- `IdTech4\D3Sound\DelphiDoom.D3Sound.Output.Intf.pas`
+- `IdTech4\D3Sound\DelphiDoom.D3Sound.PcmDeviceOutput.pas`
+- `IdTech4\D3Sound\DelphiDoom.D3Sound.Shader.pas`
+- `IdTech4\D3Sound\DelphiDoom.D3Sound.ShaderSource.Intf.pas`
+- `IdTech4\D3Sound\DelphiDoom.D3Sound.SplitOutput.pas`
+- `IdTech4\D3Sound\DelphiDoom.D3Sound.System.pas`
+- `IdTech4\D3Sound\DelphiDoom.D3Sound.Types.pas`
+- `IdTech4\D3Sound\DelphiDoom.D3Sound.WaveFileHeader.pas`
+- `IdTech4\D3Sound\DelphiDoom.D3Sound.WaveFileOutput.pas`
+- `IdTech4\D3Sound\DelphiDoom.D3Sound.World.pas`
+- `IdTech4\Decl\DelphiDoom.Decl.Particle.Generator.pas`
+- `IdTech4\Decl\DelphiDoom.Decl.Particle.ModelBuilder.pas`
+- `IdTech4\Decl\DelphiDoom.Decl.Particle.StageParser.pas`
+- `IdTech4\Decl\DelphiDoom.Decl.Particle.Types.pas`
+- `IdTech4\Decl\DelphiDoom.Decl.Sound.SampleLists.Intf.pas`
+- `IdTech4\Decl\DelphiDoom.Decl.Sound.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.AICombatSummary.pas`
 - `IdTech4\Doom3\DelphiDoom.Doom3.Application.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.BackendLog.pas`
 - `IdTech4\Doom3\DelphiDoom.Doom3.CVars.pas`
 - `IdTech4\Doom3\DelphiDoom.Doom3.ConsoleSubsystem.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.DeadActorsSummary.pas`
 - `IdTech4\Doom3\DelphiDoom.Doom3.DeclSubsystem.pas`
 - `IdTech4\Doom3\DelphiDoom.Doom3.Engine.pas`
 - `IdTech4\Doom3\DelphiDoom.Doom3.EngineFile.pas`
 - `IdTech4\Doom3\DelphiDoom.Doom3.EngineLinks.pas`
 - `IdTech4\Doom3\DelphiDoom.Doom3.EngineLog.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.EngineSound.pas`
 - `IdTech4\Doom3\DelphiDoom.Doom3.EngineSteps.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.EntityGuis.pas`
 - `IdTech4\Doom3\DelphiDoom.Doom3.Files.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.FrameCallCounter.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.GameDigest.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.GlWindowApplication.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.GuiDrawing.Types.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.GuiDrawing.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.GuiLanguage.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.GuiLog.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.GuiMaterial.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.GuiMaterials.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.GuiSystem.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.GuiTables.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.GuiWindowProbe.Intf.pas`
 - `IdTech4\Doom3\DelphiDoom.Doom3.HeadlessStubs.pas`
 - `IdTech4\Doom3\DelphiDoom.Doom3.HostControls.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.HudGuiAdapter.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.HudGuis.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.HudSummary.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.Md5RenderModels.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.NullWindow.pas`
 - `IdTech4\Doom3\DelphiDoom.Doom3.ProcessSystem.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.RecordApplication.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.RecordedFrame.Types.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.Render.CommandLine.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.Render.GlWindow.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.RenderBackend.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.RenderGuiAdapter.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.RenderReport.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.RenderSummary.Types.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.RenderSummary.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.SaveGameFile.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.SceneObserver.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.ScriptedEvents.Types.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.ScriptedEvents.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.SessionGui.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.SessionGuis.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.SessionMenuHost.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.SessionReport.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.SessionScreen.Types.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.SessionSounds.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.SessionUsercmds.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.SoundFiles.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.SoundLog.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.StaticFileModels.pas`
 - `IdTech4\Doom3\DelphiDoom.Doom3.Types.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.View.Application.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.View.Batch.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.View.Camera.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.View.CommandLine.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.View.Cursor.Intf.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.View.EntityModels.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.View.FlatColor.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.View.Gl.Context.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.View.Gl.Renderer.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.View.Gl.Screen.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.View.ImageLoader.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.View.ImageProgram.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.View.ImageSource.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.View.KeyMap.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.View.LevelFiles.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.View.Loop.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.View.MapEntities.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.View.MaterialPicker.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.View.Model.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.View.ModelDefs.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.View.ModelLibrary.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.View.MouseLook.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.View.Placement.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.View.Scene.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.View.SceneBuilder.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.View.Screen.Intf.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.View.Types.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.View.WindowsCursor.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.WindowsInputFeed.pas`
+- `IdTech4\Doom3\DelphiDoom.Doom3.WindowsKeyMap.pas`
 - `IdTech4\Doom3\Doom3.dpr`
+- `IdTech4\DoomScript\DelphiDoom.DoomScript.Thread.pas`
+- `IdTech4\NetQ3\DelphiDoom.Net.Q3.AddressEx.Types.pas`
+- `IdTech4\NetQ3\DelphiDoom.Net.Q3.DemoReader.pas`
+- `IdTech4\NetQ3\DelphiDoom.Net.Q3.DemoWriter.pas`
+- `IdTech4\NetQ3\DelphiDoom.Net.Q3.Netchan.pas`
+- `IdTech4\NetQ3\DelphiDoom.Net.Q3.ProtocolProfile.pas`
+- `IdTech4\NetQ3\DelphiDoom.Net.Q3.ServerMessageParser.pas`
+- `IdTech4\NetQ3\DelphiDoom.Net.Q3.Types.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.AuthorizeBan.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.BanAuthority.Intf.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.Bot.Bsp.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.Client.Types.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.ClientDemo.Intf.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.ClientDemoPlayer.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.ClientDemoRecorder.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.ClientDownloads.pas`
 - `IdTech4\Q3Host\DelphiDoom.Q3Host.ClientGame.Intf.pas`
 - `IdTech4\Q3Host\DelphiDoom.Q3Host.ClientGame.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.ClientMessageSink.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.ClientNetwork.pas`
 - `IdTech4\Q3Host\DelphiDoom.Q3Host.ClientNullCinematics.pas`
 - `IdTech4\Q3Host\DelphiDoom.Q3Host.ClientNullSound.pas`
 - `IdTech4\Q3Host\DelphiDoom.Q3Host.ClientNullSystem.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.ClientRoqCinematics.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.ClientServerTime.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.ClientSoundAdapter.pas`
 - `IdTech4\Q3Host\DelphiDoom.Q3Host.ClientState.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.ClientUi.Intf.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.ClientUi.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.Download.DiskFiles.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.Download.Intf.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.DualDatagramSocket.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.FileSyscalls.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.GameFiles.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.GameWorld.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.IdPaks.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.MasterAddress.Types.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.MasterDualServers.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.MasterExt.Types.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.MasterExtResponse.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.MasterExtServers.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.MasterHeartbeat.Intf.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.MasterHeartbeat.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.MasterServers.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.ModList.Intf.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.ModList.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.NetAddressEx.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.OperatorCommands.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.PacketChannel.Dual.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.PacketChannel.Intf.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.PacketChannel.Merged.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.PacketChannel.Netchan.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.PacketChannel.Node.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.PacketChannel.Udp.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.Pak.Intf.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.PakChecksums.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.PakReferencingFiles.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.PeerAddressTable.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.PeerPins.Intf.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.PeerPins.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.PingHistory.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.PrintRedirect.Intf.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.PrintRedirect.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.PureClient.Intf.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.PureClientCommand.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.PureClientPaks.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.PureVerifier.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.RemoteConsole.Intf.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.RemoteConsole.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.Server.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.ServerAdmin.Intf.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.ServerAdmin.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.ServerCache.Codec.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.ServerCache.DiskStore.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.ServerCache.Intf.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.ServerDownloads.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.ServerHeartbeatSettings.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.ServerNetwork.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.ServerQueries.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.ServerSnapshots.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.UiLanServers.Types.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.UiLanServers.pas`
+- `IdTech4\Q3Host\DelphiDoom.Q3Host.UiPingList.pas`
 - `IdTech4\Q3Render\DelphiDoom.Q3Render.Backend.Executor.pas`
+- `IdTech4\Q3Render\DelphiDoom.Q3Render.Backend.Flares.pas`
 - `IdTech4\Q3Render\DelphiDoom.Q3Render.Backend.Gl.Api.pas`
 - `IdTech4\Q3Render\DelphiDoom.Q3Render.Backend.Gl.CountingSink.pas`
 - `IdTech4\Q3Render\DelphiDoom.Q3Render.Backend.Gl.DefaultState.pas`
 - `IdTech4\Q3Render\DelphiDoom.Q3Render.Backend.Gl.DispatchSink.pas`
 - `IdTech4\Q3Render\DelphiDoom.Q3Render.Backend.Gl.OpenGlApi.pas`
 - `IdTech4\Q3Render\DelphiDoom.Q3Render.Backend.Gl.pas`
+- `IdTech4\Q3Render\DelphiDoom.Q3Render.Backend.Shadows.pas`
+- `IdTech4\Q3Render\DelphiDoom.Q3Render.Backend.Surfaces.pas`
 - `IdTech4\Q3Render\DelphiDoom.Q3Render.Context.Factory.pas`
 - `IdTech4\Q3Render\DelphiDoom.Q3Render.Context.Intf.pas`
 - `IdTech4\Q3Render\DelphiDoom.Q3Render.Context.Platform.Intf.pas`
 - `IdTech4\Q3Render\DelphiDoom.Q3Render.Context.PresentingFrames.pas`
 - `IdTech4\Q3Render\DelphiDoom.Q3Render.Context.Wgl.pas`
 - `IdTech4\Q3Render\DelphiDoom.Q3Render.Context.WglPlatform.pas`
+- `IdTech4\Q3Render\DelphiDoom.Q3Render.Draw.List.pas`
 - `IdTech4\Q3Render\DelphiDoom.Q3Render.Factory.pas`
+- `IdTech4\Q3Render\DelphiDoom.Q3Render.Files.TextSource.pas`
+- `IdTech4\Q3Render\DelphiDoom.Q3Render.Font.Assets.pas`
+- `IdTech4\Q3Render\DelphiDoom.Q3Render.Font.Registrar.pas`
+- `IdTech4\Q3Render\DelphiDoom.Q3Render.Frame.Commands.pas`
 - `IdTech4\Q3Render\DelphiDoom.Q3Render.Frame.GlCallCounter.pas`
 - `IdTech4\Q3Render\DelphiDoom.Q3Render.Frame.Renderer.pas`
 - `IdTech4\Q3Render\DelphiDoom.Q3Render.Host.Adapter.pas`
+- `IdTech4\Q3Render\DelphiDoom.Q3Render.Host.Tables.pas`
 - `IdTech4\Q3Render\DelphiDoom.Q3Render.Intf.pas`
+- `IdTech4\Q3Render\DelphiDoom.Q3Render.Mark.Fragments.pas`
+- `IdTech4\Q3Render\DelphiDoom.Q3Render.Mark.Types.pas`
+- `IdTech4\Q3Render\DelphiDoom.Q3Render.Model.Registry.pas`
+- `IdTech4\Q3Render\DelphiDoom.Q3Render.Scene.EntityLighting.pas`
+- `IdTech4\Q3Render\DelphiDoom.Q3Render.Scene.FrontEnd.pas`
 - `IdTech4\Q3Render\DelphiDoom.Q3Render.Scene.Types.pas`
+- `IdTech4\Q3Render\DelphiDoom.Q3Render.Shader.Catalog.pas`
 - `IdTech4\Q3Render\DelphiDoom.Q3Render.Shader.Table.pas`
+- `IdTech4\Q3Render\DelphiDoom.Q3Render.System.pas`
 - `IdTech4\Q3Render\DelphiDoom.Q3Render.Texture.Builtins.pas`
+- `IdTech4\Q3Render\DelphiDoom.Q3Render.Texture.ColorMappings.pas`
 - `IdTech4\Q3Render\DelphiDoom.Q3Render.Texture.Intf.pas`
 - `IdTech4\Q3Render\DelphiDoom.Q3Render.Texture.Processor.pas`
 - `IdTech4\Q3Render\DelphiDoom.Q3Render.Texture.Store.pas`
 - `IdTech4\Q3Render\DelphiDoom.Q3Render.Texture.Types.pas`
 - `IdTech4\Q3Render\DelphiDoom.Q3Render.Types.pas`
+- `IdTech4\Q3Render\DelphiDoom.Q3Render.View.Portal.pas`
+- `IdTech4\Q3Render\DelphiDoom.Q3Render.View.Setup.pas`
 - `IdTech4\Quake3\DelphiDoom.Quake3.Application.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.Cgame.Input.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.Chat.Input.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.Cinematic.Audio.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.Cinematic.Intf.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.Cinematic.Session.pas`
 - `IdTech4\Quake3\DelphiDoom.Quake3.ClientGameDriver.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.CommandForwarder.pas`
 - `IdTech4\Quake3\DelphiDoom.Quake3.CommandLine.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.Config.Writer.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.Console.Completer.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.Console.Drawer.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.Console.Field.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.Console.FieldKeys.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.Console.History.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.Console.HostCanvas.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.Console.Input.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.Console.Intf.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.Console.ScrollBuffer.pas`
 - `IdTech4\Quake3\DelphiDoom.Quake3.ConsoleLogSink.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.ConsoleOutput.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.DedicatedLoop.pas`
 - `IdTech4\Quake3\DelphiDoom.Quake3.DedicatedServer.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.DeferredFiles.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.DemoSession.pas`
 - `IdTech4\Quake3\DelphiDoom.Quake3.DummyClient.pas`
 - `IdTech4\Quake3\DelphiDoom.Quake3.Factory.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.FramePacing.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.GameFolder.Intf.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.GameFolderRestart.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.Input.BindCommands.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.Input.ButtonSet.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.Input.CenterViewCommand.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.Input.Cvars.pas`
 - `IdTech4\Quake3\DelphiDoom.Quake3.Input.Intf.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.Input.KeyBindings.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.Input.KeyButton.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.Input.KeyNumbers.pas`
 - `IdTech4\Quake3\DelphiDoom.Quake3.Input.MouseLook.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.Input.StartupConfig.pas`
 - `IdTech4\Quake3\DelphiDoom.Quake3.Input.State.pas`
 - `IdTech4\Quake3\DelphiDoom.Quake3.Input.UserCmdBuilder.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.LocalGame.CvarMirror.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.LocalGame.Intf.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.LocalGame.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.Menu.Connection.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.Menu.Input.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.Menu.Intf.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.Net.Browser.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.Net.Ip6MasterResolver.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.Net.Listener.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.Net.MasterResolver.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.Net.ServerNameResolver.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.RconClient.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.Remote.Session.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.Renderer.Cvars.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.Restart.Client.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.Restart.ClientGame.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.Restart.Condition.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.Restart.FileSystem.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.Restart.Intf.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.Restart.Registry.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.Restart.Renderer.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.Restart.Sound.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.Restart.Ui.pas`
 - `IdTech4\Quake3\DelphiDoom.Quake3.Screen.Gl.pas`
 - `IdTech4\Quake3\DelphiDoom.Quake3.Screen.Intf.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.ServerCommands.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.ServerLink.Intf.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.ServerLink.Local.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.ServerLink.Remote.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.Sound.Client.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.Sound.Clock.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.Sound.Device.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.Sound.Intf.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.Sound.PakFiles.pas`
 - `IdTech4\Quake3\DelphiDoom.Quake3.Types.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.VideoRestart.pas`
+- `IdTech4\Quake3\DelphiDoom.Quake3.WriteFolder.pas`
 - `IdTech4\Quake3\Quake3Server.dpr`
-- `Quake3Server.dpr`
 - `Strumenti\DD_IDE\DD_IDE.dpr`
 - `Strumenti\DD_Tools\DD_Tools.dpr`
 - `Strumenti\Launcher\Launcher.dpr`
@@ -523,6 +3898,7 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `Tests\DelphiDoom.Tests.Audio.dpr`
 - `Tests\DelphiDoom.Tests.AudioMix.dpr`
 - `Tests\DelphiDoom.Tests.Automap.dpr`
+- `Tests\DelphiDoom.Tests.Base.dpr`
 - `Tests\DelphiDoom.Tests.Blockmap.dpr`
 - `Tests\DelphiDoom.Tests.BotAi.dpr`
 - `Tests\DelphiDoom.Tests.Bytes.dpr`
@@ -534,10 +3910,15 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `Tests\DelphiDoom.Tests.Compression.dpr`
 - `Tests\DelphiDoom.Tests.Configuration.dpr`
 - `Tests\DelphiDoom.Tests.Console.dpr`
+- `Tests\DelphiDoom.Tests.D3Backend.dpr`
+- `Tests\DelphiDoom.Tests.D3BackendScene.dpr`
 - `Tests\DelphiDoom.Tests.D3Game.dpr`
 - `Tests\DelphiDoom.Tests.D3Host.dpr`
+- `Tests\DelphiDoom.Tests.D3Render.dpr`
+- `Tests\DelphiDoom.Tests.Ddc.dpr`
 - `Tests\DelphiDoom.Tests.Decl.dpr`
 - `Tests\DelphiDoom.Tests.Definitions.dpr`
+- `Tests\DelphiDoom.Tests.Dehacked.Strife.dpr`
 - `Tests\DelphiDoom.Tests.Dehacked.dpr`
 - `Tests\DelphiDoom.Tests.Demo.dpr`
 - `Tests\DelphiDoom.Tests.DoomScript.dpr`
@@ -642,70 +4023,797 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `Tests\DelphiDoom.Tests.Yaml.dpr`
 - `Tests\DelphiDoom.Tests.Zone.dpr`
 - `Tests\DelphiDoom.Tests.dpr`
+- `Tests\Shim\OpenGlGame\gl_ambient.pas`
+- `Tests\Shim\OpenGlGame\gl_automap.pas`
+- `Tests\Shim\OpenGlGame\gl_lightmaps.pas`
+- `Tests\Shim\OpenGlGame\gl_main.pas`
+- `Tests\Shim\OpenGlGame\gl_models.pas`
+- `Tests\Shim\OpenGlGame\gl_render.pas`
+- `Tests\Shim\OpenGlGame\gl_shadows.pas`
+- `Tests\Shim\OpenGlGame\gl_sky.pas`
+- `Tests\Shim\OpenGlGame\gl_tex.pas`
+- `Tests\Shim\OpenGlGame\gl_voxels.pas`
+- `Tests\Shim\OpenGlGame\r_colormaps.pas`
+- `Tests\Shim\OpenGl\gl_main.pas`
+- `Tests\Shim\Rules\p_map.pas`
+- `Tests\Shim\Rules\p_mobj.pas`
+- `Tests\Shim\Rules\p_secnodes.pas`
+- `Tests\Shim\Wad\i_system.pas`
+- `Tests\Shim\Wad\w_pak.pas`
+- `Tests\Shim\Wad\z_zone.pas`
+- `Tests\Source\DelphiDoom.Tests.Aas.Cluster.Golden.pas`
+- `Tests\Source\DelphiDoom.Tests.Aas.D3.Units.pas`
+- `Tests\Source\DelphiDoom.Tests.Aas.OpenArena.pas`
+- `Tests\Source\DelphiDoom.Tests.Aas.Reach.Golden.pas`
+- `Tests\Source\DelphiDoom.Tests.Aas.Route.Golden.pas`
 - `Tests\Source\DelphiDoom.Tests.Aas.Route.Units.pas`
+- `Tests\Source\DelphiDoom.Tests.AsmParity.EngineFixed.pas`
+- `Tests\Source\DelphiDoom.Tests.Audio.D3ChannelGainSteps.pas`
+- `Tests\Source\DelphiDoom.Tests.Audio.Q3.BackgroundTrack.pas`
+- `Tests\Source\DelphiDoom.Tests.Audio.Q3.MusicFake.pas`
+- `Tests\Source\DelphiDoom.Tests.Audio.SoundSampleStatistics.pas`
+- `Tests\Source\DelphiDoom.Tests.Base.ChangeSpriteFlip.pas`
+- `Tests\Source\DelphiDoom.Tests.Base.WadRuntimeList.pas`
+- `Tests\Source\DelphiDoom.Tests.Base.ZColumnCache.pas`
+- `Tests\Source\DelphiDoom.Tests.Collision.Q3Model.pas`
+- `Tests\Source\DelphiDoom.Tests.Collision.RenderModel.pas`
+- `Tests\Source\DelphiDoom.Tests.Common.ConfigurationLocations.pas`
+- `Tests\Source\DelphiDoom.Tests.Common.ConsolePrinter.pas`
+- `Tests\Source\DelphiDoom.Tests.Common.Conversions.pas`
+- `Tests\Source\DelphiDoom.Tests.Common.FakeStrings.pas`
+- `Tests\Source\DelphiDoom.Tests.Common.Files.pas`
+- `Tests\Source\DelphiDoom.Tests.Common.Lists.pas`
+- `Tests\Source\DelphiDoom.Tests.Common.Memory.pas`
+- `Tests\Source\DelphiDoom.Tests.Common.ReadableString.pas`
+- `Tests\Source\DelphiDoom.Tests.Common.Streams.pas`
+- `Tests\Source\DelphiDoom.Tests.Common.Strings.pas`
+- `Tests\Source\DelphiDoom.Tests.Common.TextFileWriter.pas`
+- `Tests\Source\DelphiDoom.Tests.Common.TextFormatter.pas`
+- `Tests\Source\DelphiDoom.Tests.Common.Words.pas`
+- `Tests\Source\DelphiDoom.Tests.Configuration.EngineRows.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.ArbProgramNumbers.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.ArbPrograms.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.ArbProgramsRealData.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.Backend.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.BackendParity.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.BackendScenario.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.ConsolePrinter.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.DeclMaterial.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.DrawSettings.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.DrawVertConverter.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.DynamicImageSettings.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.DynamicStageImages.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.FakeArbPrograms.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.FakeCinematics.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.FakeCopyImage.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.FakeDeclFinder.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.FakeGeneratedImage.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.FakeImageFileLoader.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.FakeImageNumbers.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.FakeInteractionDrawer.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.FakeInteractionImages.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.FakeLog.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.FakeMaterial.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.FakeMaterials.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.FakeMegaTextureFiles.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.FakeMegaTextureGl.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.FakeMegaTextureImages.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.FakeNamingResolver.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.FakeProgramImages.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.FakeProgramNumbers.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.FakeProgramSource.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.FakeRecorder.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.FakeRenderDefs.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.FakeRoqPlayer.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.FakeShaderPassImages.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.FakeShadowAdapter.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.FakeViewPasses.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.FakeWindow.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.FolderProgramSource.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.GameFsProgramSource.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.GlDevice.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.GlDeviceResources.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.GlDriverAnswers.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.GlDriverConfig.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.GlErrorCheck.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.GlImage.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.GlState.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.GlStateImages.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.GlStateParity.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.GlStateScenario.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.ImageFileLoader.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.ImageFilesMarsCity.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.ImageFormatSelector.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.ImageGenerators.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.ImageManager.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.ImageSettings.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.ImagesParity.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.ImagesScenario.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.InteractionImageNames.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.InteractionMarsCity.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.InteractionParity.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.InteractionPass.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.InteractionScenario.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.InteractionScenarioWriter.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.KeepingImageSource.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.LightInteractionPass.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.LightScale.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.LineLog.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.MarsCity.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.MarsCityShadows.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.MaskWindow.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.MegaTexture.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.MegaTextureGl.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.MegaTextureParity.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.MegaTextureScenario.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.MegaTextureShaderPass.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.ProgramsLog.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.ProgramsParity.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.ProgramsScenario.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.RecordingGlDevice.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.RecordingResolver.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.Renderer.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.RoqCinematic.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.ScenarioWriter.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.SceneAdapter.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.SceneMarsCity.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.SceneMarsCitySubviews.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.SceneShadows.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.Settings.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.ShaderPass.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.ShaderPassImages.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.ShaderPassParity.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.ShaderPassSettings.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.ShadowCache.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.ShadowParity.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.ShadowScenario.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.SkyTexGen.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.StageCinematics.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.StageTexturing.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.SubviewParity.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.VariableStageImages.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.VertexCache.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Backend.ViewTypes.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.AFConstraintFixed.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.AI.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.AIAlert.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.AIAvoidance.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.AICinematic.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.AICinematicPlay.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.AIMissile.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.AIMoveParity.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.AIMoveScenario.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.AIMovement.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.AITurn.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.AIWander.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.AasMaps.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.ActorDamageGroups.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.ActorEvents.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.ActorPain.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.ActorScript.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.Animated.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.AseCube.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.Bind.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.BodyParity.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.BodyScenario.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.CVars.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.Camera.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.ClipModelKeys.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.Composition.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.DamageEffectsParity.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.DamageInflictor.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.DecalWinding.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.Dormancy.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.Elevator.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.EnemyLists.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.EntityFx.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.EntityFxModels.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.EntitySounds.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.EventCatalog.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.FakeDormancyCVar.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.FakeFadeSoundWorld.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.FakeFlashTrace.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.FakeFxRenderModels.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.FakeHudGuis.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.FakeLevelScripts.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.FakeLightDefs.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.FakeNavigator.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.FakeNightmareCVar.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.FakePlaneWorld.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.FakePlayerPhysicsOwner.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.FakeSaveClasses.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.FakeScriptClock.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.FakeWeaponMeleeHost.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.FakeWeaponScripts.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.FakeWorldCVars.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.FigureSweepFake.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.FreedInstancePoison.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.FuncEmitter.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.FuncSplat.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.FxRenderModels.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.GameDecals.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.GameSaveGame.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.Gibs.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.Inventory.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.Item.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.Light.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.LocationEntity.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.MapChange.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.MapChangeGame.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.MapCollision.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.MapRig.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.MapRunner.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.MarsCityCombat.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.MarsCityDamage.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.MarsCityDoorPush.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.MarsCityHeadShot.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.MarsCityHeads.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.MarsCityHud.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.MarsCityIntro.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.MarsCityModels.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.MarsCityPlayerHit.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.MarsCityPlayerPhysics.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.MarsCityPushables.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.MarsCitySentry.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.MarsCitySmoke.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.MarsCityTurret.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.MarsCityWeapon.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.MarsCityZombie.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.MaterialCatalog.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.MissileParity.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.MissileScenario.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.Moveable.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.MoveableItem.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.MoverPeriodic.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.Movers.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.PVS.MarsCity.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.PVS.Parity.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.PVS.Printer.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.PVS.Replay.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.PVS.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.PathCorner.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.PhysPlayerParity.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.PhysPlayerScenario.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.PhysicsAF.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.PhysicsMonster.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.PhysicsPlayerMass.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.Plat.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.Player.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.PlayerAnimationGame.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.PlayerBodyAngles.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.PlayerConditionRules.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.PlayerDamageParity.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.PlayerDamageScenario.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.PlayerHud.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.PlayerHudGame.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.PlayerHudParity.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.PlayerHudScenario.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.PlayerJournal.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.PlayerMapLoader.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.PlayerStartGame.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.PlayerViewFade.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.PlayerViewGame.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.PlayerWeaponEntity.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.PlayerWeapons.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.Portals.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.Projectile.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.PushBodyParity.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.PushBodyScenario.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.PushParity.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.PushScenario.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.PushedBodies.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.PushedFigures.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.PusherModelFake.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.RadiusParity.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.RadiusScenario.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.Ragdoll.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.RenderModelCollision.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.RenderPresentRunner.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.SaveAnimatedClasses.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.SaveClassTable.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.SaveClasses.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.SaveGameParity.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.SaveGuards.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.SavePlayerRig.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.SaveWorldClasses.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.ScriptHost.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.ScriptWorld.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.SessionCommands.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.ShaderParms.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.SightNavigator.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.SightParity.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.SightScenario.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.SkillMapSteps.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.SmokeParity.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.Sound.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.SoundEmitter.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.SoundWorld.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.StaticEntity.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.StaticMaterialInfo.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.StoryClasses.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.SurfaceTypes.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.SyntheticData.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.SysCmds.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.SysGameEvents.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.SysWorldEvents.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.Targets.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.TestUsercmds.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.TraceParity.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.UndergroundMovers.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.Vacuum.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.ViewFadesGame.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.ViewFov.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.ViewParity.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.ViewScenario.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.WeaponFlashLight.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.WeaponMelee.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.WeaponParity.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.WeaponScenario.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.WeaponScript.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.WorldParity.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.WorldRig.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Game.WorldScenario.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Game.Worldspawn.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Host.HostParity.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Host.HostScenario.pas`
 - `Tests\Source\DelphiDoom.Tests.D3Host.HostWorld.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Host.InputEventFile.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Host.Proof.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Host.RecordedInput.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Host.SessionGuiFake.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Host.SessionMenu.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Host.SessionWorld.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Host.SystemInput.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Host.WorldProof.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Render.DecalParity.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Render.Decals.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Render.DrawVertTriSurface.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Render.DrawViewPlan.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Render.FakeMaterials.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Render.FakeModelFiles.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Render.Frontend.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Render.GuiFakes.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Render.GuiModel.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Render.GuiModelParity.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Render.LightFlowParity.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Render.LightParity.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Render.LightVolumes.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Render.MarsCity.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Render.MarsCityBackend.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Render.MarsCityFrontend.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Render.ParticleModels.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Render.ParticleParity.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Render.Parts.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Render.ProcAreaModelDrawVerts.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Render.RenderCrops.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Render.Sample.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Render.ShadowParity.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Render.ShadowPlaneBits.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Render.ShadowScenarioWriter.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Render.SkinRemap.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Render.StaticFileModels.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Render.Subviews.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Render.SurfaceRegisters.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Render.View.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Render.World.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Sound.CaptureOutput.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Sound.Decoder.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Sound.DigestOutput.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Sound.Emitter.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Sound.FakePcmOutput.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Sound.FakeShaders.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Sound.MemoryFiles.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Sound.MixGolden.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Sound.NullOutput.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Sound.PcmDeviceOutput.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Sound.RealData.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Sound.SplitOutput.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Sound.Support.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Sound.WaveFileOutput.pas`
+- `Tests\Source\DelphiDoom.Tests.D3Sound.World.pas`
+- `Tests\Source\DelphiDoom.Tests.Ddc.CommandLine.pas`
+- `Tests\Source\DelphiDoom.Tests.Ddc.FakeCompiler.pas`
+- `Tests\Source\DelphiDoom.Tests.Ddc.FakeConsole.pas`
+- `Tests\Source\DelphiDoom.Tests.Ddc.FakeLibraryApi.pas`
+- `Tests\Source\DelphiDoom.Tests.Ddc.Routines.pas`
+- `Tests\Source\DelphiDoom.Tests.Ddc.Windows.pas`
+- `Tests\Source\DelphiDoom.Tests.Decl.ParticleModel.pas`
+- `Tests\Source\DelphiDoom.Tests.Dehacked.DoomTexts.pas`
+- `Tests\Source\DelphiDoom.Tests.Dehacked.DoomTextsLegacy.pas`
+- `Tests\Source\DelphiDoom.Tests.Dehacked.HereticTexts.pas`
+- `Tests\Source\DelphiDoom.Tests.Dehacked.HereticTextsLegacy.pas`
+- `Tests\Source\DelphiDoom.Tests.Dehacked.HexenTexts.pas`
+- `Tests\Source\DelphiDoom.Tests.Dehacked.HexenTextsLegacy.pas`
+- `Tests\Source\DelphiDoom.Tests.Dehacked.StrifeTexts.pas`
+- `Tests\Source\DelphiDoom.Tests.Dehacked.StrifeTextsLegacy.pas`
 - `Tests\Source\DelphiDoom.Tests.Doom3.Application.pas`
 - `Tests\Source\DelphiDoom.Tests.Doom3.CVars.pas`
+- `Tests\Source\DelphiDoom.Tests.Doom3.CVarsValues.pas`
+- `Tests\Source\DelphiDoom.Tests.Doom3.EngineFile.pas`
+- `Tests\Source\DelphiDoom.Tests.Doom3.EngineLinks.pas`
+- `Tests\Source\DelphiDoom.Tests.Doom3.EngineSteps.pas`
+- `Tests\Source\DelphiDoom.Tests.Doom3.FakeWindowsDevices.pas`
+- `Tests\Source\DelphiDoom.Tests.Doom3.FakeWriteFile.pas`
+- `Tests\Source\DelphiDoom.Tests.Doom3.Files.pas`
+- `Tests\Source\DelphiDoom.Tests.Doom3.FloatMask.pas`
+- `Tests\Source\DelphiDoom.Tests.Doom3.FrameCallCounter.pas`
+- `Tests\Source\DelphiDoom.Tests.Doom3.GuiMaterial.pas`
+- `Tests\Source\DelphiDoom.Tests.Doom3.Guis.pas`
+- `Tests\Source\DelphiDoom.Tests.Doom3.HeadlessStubs.pas`
+- `Tests\Source\DelphiDoom.Tests.Doom3.Input.pas`
+- `Tests\Source\DelphiDoom.Tests.Doom3.ProcessSystem.pas`
+- `Tests\Source\DelphiDoom.Tests.Doom3.RealRoq.pas`
+- `Tests\Source\DelphiDoom.Tests.Doom3.RecordMarsCity.pas`
+- `Tests\Source\DelphiDoom.Tests.Doom3.RenderCommandLine.pas`
+- `Tests\Source\DelphiDoom.Tests.Doom3.ScriptedEvents.pas`
+- `Tests\Source\DelphiDoom.Tests.Doom3.SessionGuis.pas`
+- `Tests\Source\DelphiDoom.Tests.Doom3.SessionUsercmds.pas`
+- `Tests\Source\DelphiDoom.Tests.Doom3.SoundLog.pas`
+- `Tests\Source\DelphiDoom.Tests.Doom3.View.Application.pas`
+- `Tests\Source\DelphiDoom.Tests.Doom3.View.Camera.pas`
+- `Tests\Source\DelphiDoom.Tests.Doom3.View.CommandLine.pas`
+- `Tests\Source\DelphiDoom.Tests.Doom3.View.Data.pas`
+- `Tests\Source\DelphiDoom.Tests.Doom3.View.EntityModels.pas`
+- `Tests\Source\DelphiDoom.Tests.Doom3.View.FakeKeys.pas`
+- `Tests\Source\DelphiDoom.Tests.Doom3.View.FakePointer.pas`
+- `Tests\Source\DelphiDoom.Tests.Doom3.View.FakeScreen.pas`
+- `Tests\Source\DelphiDoom.Tests.Doom3.View.FlatColor.pas`
+- `Tests\Source\DelphiDoom.Tests.Doom3.View.ImageLoader.pas`
+- `Tests\Source\DelphiDoom.Tests.Doom3.View.ImageProgram.pas`
+- `Tests\Source\DelphiDoom.Tests.Doom3.View.KeyMap.pas`
+- `Tests\Source\DelphiDoom.Tests.Doom3.View.MapEntities.pas`
+- `Tests\Source\DelphiDoom.Tests.Doom3.View.MaterialPicker.pas`
+- `Tests\Source\DelphiDoom.Tests.Doom3.View.ModelLibrary.pas`
+- `Tests\Source\DelphiDoom.Tests.Doom3.View.MouseLook.pas`
+- `Tests\Source\DelphiDoom.Tests.Doom3.View.SceneBuilder.pas`
+- `Tests\Source\DelphiDoom.Tests.Doom3.WindowsInputFeed.pas`
+- `Tests\Source\DelphiDoom.Tests.Doom3.WindowsKeyMap.pas`
+- `Tests\Source\DelphiDoom.Tests.GameHost.FakeColorDisplay.pas`
+- `Tests\Source\DelphiDoom.Tests.GameHost.Keyboard.pas`
+- `Tests\Source\DelphiDoom.Tests.GameHost.MessageTranslator.pas`
+- `Tests\Source\DelphiDoom.Tests.GameHost.VideoDeviceSelectorOptional.pas`
+- `Tests\Source\DelphiDoom.Tests.GameHost.Windowless.pas`
+- `Tests\Source\DelphiDoom.Tests.Geometry.Bounds.pas`
+- `Tests\Source\DelphiDoom.Tests.Geometry.Box.pas`
+- `Tests\Source\DelphiDoom.Tests.Geometry.FloatMath.pas`
+- `Tests\Source\DelphiDoom.Tests.Geometry.Mat3.pas`
+- `Tests\Source\DelphiDoom.Tests.Geometry.Plane.pas`
+- `Tests\Source\DelphiDoom.Tests.Geometry.Sphere.pas`
+- `Tests\Source\DelphiDoom.Tests.Geometry.TraceModelMass.pas`
+- `Tests\Source\DelphiDoom.Tests.Imaging.ColorFlatBuilder.pas`
+- `Tests\Source\DelphiDoom.Tests.Imaging.Pk3TexturePatch.pas`
+- `Tests\Source\DelphiDoom.Tests.MapFile.ProcModelParity.pas`
 - `Tests\Source\DelphiDoom.Tests.Midi.Parity.pas`
 - `Tests\Source\DelphiDoom.Tests.Midi.StreamSequencer.pas`
+- `Tests\Source\DelphiDoom.Tests.Models.DeformBuilderPolarity.pas`
+- `Tests\Source\DelphiDoom.Tests.Models.Md4Reader.pas`
+- `Tests\Source\DelphiDoom.Tests.Models.Md4Skinner.pas`
+- `Tests\Source\DelphiDoom.Tests.Models.StaticAse.pas`
+- `Tests\Source\DelphiDoom.Tests.Models.StaticDoom3Data.pas`
+- `Tests\Source\DelphiDoom.Tests.Net.Datagram6PeerTransport.pas`
+- `Tests\Source\DelphiDoom.Tests.Net.DatagramPeerTransport.pas`
+- `Tests\Source\DelphiDoom.Tests.Net.FakeDatagramSocket.pas`
+- `Tests\Source\DelphiDoom.Tests.Net.Ip6Text.pas`
+- `Tests\Source\DelphiDoom.Tests.Net.Q3.ProtocolProfile.pas`
+- `Tests\Source\DelphiDoom.Tests.Net.Q3.RealDemos.pas`
+- `Tests\Source\DelphiDoom.Tests.Net.Q3.ServerMessageParser.pas`
+- `Tests\Source\DelphiDoom.Tests.Net.Winsock6.pas`
+- `Tests\Source\DelphiDoom.Tests.Net.WinsockLoopback.pas`
+- `Tests\Source\DelphiDoom.Tests.OpenGl.ClientArrays.pas`
+- `Tests\Source\DelphiDoom.Tests.OpenGl.Encoder.pas`
+- `Tests\Source\DelphiDoom.Tests.OpenGl.FakeLineRecorder.pas`
+- `Tests\Source\DelphiDoom.Tests.OpenGl.HudPainter.pas`
+- `Tests\Source\DelphiDoom.Tests.OpenGl.SceneFog.pas`
+- `Tests\Source\DelphiDoom.Tests.OpenGl.ThunkCalls.pas`
+- `Tests\Source\DelphiDoom.Tests.Opl.NoiseParity.pas`
+- `Tests\Source\DelphiDoom.Tests.Palette.CustomColormapLight.pas`
+- `Tests\Source\DelphiDoom.Tests.Palette.CustomColormapLumps.pas`
+- `Tests\Source\DelphiDoom.Tests.Platform.DataFolder.Disk.pas`
+- `Tests\Source\DelphiDoom.Tests.Platform.WindowsClipboard.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Host.AdminParity.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Host.AuthorizeBan.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Host.BotBsp.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Host.BotEntitySource.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Host.BotNullRouter.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Host.ClientDemo.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Host.ClientDownloads.pas`
 - `Tests\Source\DelphiDoom.Tests.Q3Host.ClientGame.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Host.ClientHttpDownloads.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Host.ClientLan.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Host.ClientRoq.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Host.ClientServerTime.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Host.ClientSound.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Host.ClientState.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Host.ClientUi.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Host.DownloadDiskFiles.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Host.DownloadFakes.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Host.DualDatagramSocket.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Host.DualSocketFakes.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Host.Files.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Host.GameWorld.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Host.HeartbeatSettingsFake.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Host.HttpFake.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Host.LanServers.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Host.LocalLoop.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Host.MasterDualServers.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Host.MasterExtServers.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Host.MasterHeartbeat.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Host.MasterResolverFake.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Host.MasterServers.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Host.ModList.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Host.NetAddressEx.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Host.PacketChannelDual.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Host.PakChecksums.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Host.PeerAddressTable.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Host.PeerPins.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Host.PingHistory.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Host.PrintRedirect.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Host.PureVerifierEdges.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Host.ReferencingFiles.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Host.ServerCache.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Host.ServerDownloads.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Host.ServerHeartbeat.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Host.ServerHeartbeatSettings.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Host.SoundAdapterCalls.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Render.Adapter.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Render.AdapterEdges.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Render.AdapterMarks.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Render.Backend.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Render.BackendShadows.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Render.ColorMappings.pas`
 - `Tests\Source\DelphiDoom.Tests.Q3Render.CountingSink.pas`
 - `Tests\Source\DelphiDoom.Tests.Q3Render.Entities.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Render.EntityLighting.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Render.Flares.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Render.FontRegistrar.pas`
 - `Tests\Source\DelphiDoom.Tests.Q3Render.FramesFake.pas`
 - `Tests\Source\DelphiDoom.Tests.Q3Render.Front.pas`
 - `Tests\Source\DelphiDoom.Tests.Q3Render.GlApiFake.pas`
 - `Tests\Source\DelphiDoom.Tests.Q3Render.GlCallCounter.pas`
 - `Tests\Source\DelphiDoom.Tests.Q3Render.GlContextFake.pas`
 - `Tests\Source\DelphiDoom.Tests.Q3Render.GlDispatch.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Render.GlStateBits.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Render.LightForPoint.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Render.Marks.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Render.Md4.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Render.Model.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Render.Portal.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Render.PortalParity.pas`
 - `Tests\Source\DelphiDoom.Tests.Q3Render.PresentingFrames.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Render.RemapShader.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Render.Restart.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Render.ShaderSort.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Render.ShadowCases.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Render.ShadowParity.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Render.Shadows.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Render.Skins.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Render.StretchRaw.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Render.Support.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Render.Surfaces.pas`
+- `Tests\Source\DelphiDoom.Tests.Q3Render.TextureStoreEdges.pas`
 - `Tests\Source\DelphiDoom.Tests.Q3Render.Textures.pas`
 - `Tests\Source\DelphiDoom.Tests.Q3Render.WglContext.pas`
 - `Tests\Source\DelphiDoom.Tests.Q3Render.WglPlatformFake.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.Application.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.BindCommands.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.ButtonSet.pas`
 - `Tests\Source\DelphiDoom.Tests.Quake3.Calendar.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.CgameInput.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.ChatInput.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.CinematicDriver.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.CinematicSession.pas`
 - `Tests\Source\DelphiDoom.Tests.Quake3.ClientGameDriver.pas`
 - `Tests\Source\DelphiDoom.Tests.Quake3.ClientRenderer.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.ClientUiFake.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.CommandForwarder.pas`
 - `Tests\Source\DelphiDoom.Tests.Quake3.CommandLine.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.ConfigWriter.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.ConsoleCompleter.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.ConsoleDrawer.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.ConsoleField.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.ConsoleHistory.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.ConsoleHostCanvas.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.ConsoleInput.pas`
 - `Tests\Source\DelphiDoom.Tests.Quake3.ConsoleLogSink.pas`
 - `Tests\Source\DelphiDoom.Tests.Quake3.ConsoleOutput.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.ConsoleScrollBuffer.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.CvarMirror.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.DedicatedLoop.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.DeferredFiles.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.FileSystemCondition.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.FramePacing.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.GameFolderFake.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.GameFolderRestart.pas`
 - `Tests\Source\DelphiDoom.Tests.Quake3.GlWindow.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.InputCvars.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.InputRig.pas`
 - `Tests\Source\DelphiDoom.Tests.Quake3.InputState.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.KeyBindings.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.LocalGame.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.LoopbackMaster.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.MarkReach.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.MasterResolver.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.MasterResolverWinsock.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.MenuConnection.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.MenuInput.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.MenuReach.pas`
 - `Tests\Source\DelphiDoom.Tests.Quake3.MouseLook.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.NameUdpFake.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.NetGameFolder.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.NetIpv6.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.NetLinks.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.NetMarks.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.NetMaster.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.NetPlay.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.NetPortal.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.NetRestart.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.NetShadow.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.NetWinsock.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.Operator.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.PcmOutputFake.pas`
 - `Tests\Source\DelphiDoom.Tests.Quake3.Reach.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.RendererCvars.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.RestartFakes.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.RestartRegistry.pas`
 - `Tests\Source\DelphiDoom.Tests.Quake3.ScreenFake.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.ServerNameResolver.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.SoundDevice.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.StartupConfig.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.Udp6Fake.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.Udp6Recording.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.UdpFake.pas`
 - `Tests\Source\DelphiDoom.Tests.Quake3.UserCmdBuilder.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.VideoRestart.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.WindowSound.pas`
+- `Tests\Source\DelphiDoom.Tests.Quake3.WriteFolder.pas`
+- `Tests\Source\DelphiDoom.Tests.Renderer.FlatNameSearch.pas`
+- `Tests\Source\DelphiDoom.Tests.Renderer.FlatRecord.pas`
+- `Tests\Source\DelphiDoom.Tests.Renderer.ParallelOptions.pas`
+- `Tests\Source\DelphiDoom.Tests.Renderer.Profiles.pas`
+- `Tests\Source\DelphiDoom.Tests.Renderer.TextureNameSearch.pas`
+- `Tests\Source\DelphiDoom.Tests.Shared.GuardedMemory.pas`
+- `Tests\Source\DelphiDoom.Tests.TableExport.DataComparer.pas`
+- `Tests\Source\DelphiDoom.Tests.TableExport.DataFormat.pas`
+- `Tests\Source\DelphiDoom.Tests.TableExport.DataNames.pas`
+- `Tests\Source\DelphiDoom.Tests.TableExport.DataReader.pas`
+- `Tests\Source\DelphiDoom.Tests.TableExport.DataSounds.pas`
+- `Tests\Source\DelphiDoom.Tests.TableExport.DataTables.pas`
+- `Tests\Source\DelphiDoom.Tests.TableExport.DataTool.pas`
+- `Tests\Source\DelphiDoom.Tests.TableExport.DataWriter.pas`
+- `Tests\Source\DelphiDoom.Tests.TableExport.InfoDataWriter.pas`
+- `Tests\Source\DelphiDoom.Tests.Texture.Image.pas`
+- `Tests\Source\DelphiDoom.Tests.TextureDefs.OldStrife.pas`
+- `Tests\Source\DelphiDoom.Tests.TextureDefs.Pk3Writer.pas`
+- `Tests\Source\DelphiDoom.Tests.Video.PatchKernels.pas`
+- `Tests\Source\DelphiDoom.Tests.Video.WindowMessages.pas`
+- `Tests\Source\DelphiDoom.Tests.Wad.GameFolderSelection.pas`
+- `Tests\Source\DelphiDoom.Tests.Wad.PakPathResolver.pas`
+- `Tests\Source\DelphiDoom.Tests.Wad.PathDivergence.pas`
+- `Tests\Source\DelphiDoom.Tests.Wad.PureRestart.pas`
+- `Tests\Source\DelphiDoom.Tests.Wad.PureRestartOrder.pas`
+- `Tests\Source\DelphiDoom.Tests.Wad.Sources.pas`
+- `Tests\Source\DelphiDoom.Tests.War.AppCrashReport.pas`
+- `Tests\Source\DelphiDoom.Tests.War.AppMapSymbols.pas`
+- `Tests\Source\DelphiDoom.Tests.War.AppOptionsParser.pas`
 - `Tests\Source\DelphiDoom.Tests.War.AppSession.pas`
 - `Tests\Source\DelphiDoom.Tests.War.AppSessionReal.pas`
+- `Tests\Source\DelphiDoom.Tests.War.AppSessionSnapshot.pas`
+- `Tests\Source\DelphiDoom.Tests.War.ConstructionBuild.pas`
+- `Tests\Source\DelphiDoom.Tests.War.ConstructionTraining.pas`
+- `Tests\Source\DelphiDoom.Tests.War.DungeonRock.pas`
+- `Tests\Source\DelphiDoom.Tests.War.FollowBlocked.pas`
+- `Tests\Source\DelphiDoom.Tests.War.GatherStates.pas`
+- `Tests\Source\DelphiDoom.Tests.War.LongPlay.pas`
+- `Tests\Source\DelphiDoom.Tests.War.MapUiPanel.pas`
+- `Tests\Source\DelphiDoom.Tests.War.MapUiUnits.pas`
+- `Tests\Source\DelphiDoom.Tests.War.MissionGoals.pas`
+- `Tests\Source\DelphiDoom.Tests.War.MissionScene.pas`
 - `Tests\Source\DelphiDoom.Tests.War.ModelSnapshot.pas`
+- `Tests\Source\DelphiDoom.Tests.War.MoveMapEdge.pas`
+- `Tests\Source\DelphiDoom.Tests.War.PortMissions.pas`
+- `Tests\Source\DelphiDoom.Tests.War.PushingSteering.pas`
 - `Tests\Source\DelphiDoom.Tests.War.RenderDrawing.pas`
-- `Tools\Verifica\169\RadixDiff.dpr`
-- `Tools\Verifica\169\RadixDiffLevels.dpr`
-- `Tools\Verifica\175-world\WorldLibrary.dpr`
-- `Tools\Verifica\244\Sonda2\P2.dpr`
-- `Tools\Verifica\247\R_SetRenderingFunctions.historic.pas`
-- `Tools\Verifica\41\BenchAsm.dpr`
+- `Tests\Source\DelphiDoom.Tests.War.SaveSnapshot.pas`
+- `Tests\Source\DelphiDoom.Tests.War.StaticTileExit.pas`
+- `Tests\Source\DelphiDoom.Tests.War.UiCinematics.pas`
+- `Tests\Source\DelphiDoom.Tests.War.UiRig.pas`
+- `Tests\Source\DelphiDoom.Tests.Xcom.ByteReaderParity.pas`
+- `Tests\Source\DelphiDoom.Tests.Xcom.ExportArguments.pas`
+- `Tests\Source\DelphiDoom.Tests.Xcom.LbmCursorParity.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomBasescape.TransferFilter.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomBattle.BattleUnit.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomBattle.BattlescapeGame.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomBattle.ExplosionState.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomBattle.ItemScavenger.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomBattle.KillStatistics.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomBattle.OverlapItemsParity.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomBattle.PathfindingPreview.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomBattle.PlayerAreasParity.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomBattle.ProjectileFlyState.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomBattle.SavedBattle.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomBattle.Scene.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomBattle.ShotRanges.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomBattle.TileYaml.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomBattle.UnitFallState.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomBattle.UnitWalkState.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomBattleStates.BattlescapeState.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomBattleStates.UnitInfoState.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomBattlescape.Camera.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomBattlescape.CameraGlide.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomBattlescape.GlowLayer.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomBattlescape.GlowLayerParity.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomBattlescape.LightGeometry.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomBattlescape.LightPaintCache.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomBattlescape.LightPainter.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomBattlescape.LightParity.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomBattlescape.LightReference.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomBattlescape.SpritePhase.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomBattlescape.TileLight.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomBattlescape.TransparencyTable.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomBattlescape.TransparencyTableParity.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomBattlescape.UnitSprite.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomBattlescape.WalkSmoother.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomDebriefing.BaseFacilityRemover.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomDebriefing.InterfaceColorsParity.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomDebriefing.Promotions.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomEngine.AdlibSaturation.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomEngine.DiskFileSystem.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomEngine.ExtraOptionRows.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomEngine.FileMapModFiles.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomEngine.GlobeOptions.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomEngine.HdPackBuilder.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomEngine.HdPngDecoder.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomEngine.HdSpriteComposition.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomEngine.HdSpriteOptions.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomEngine.KeyNames.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomEngine.LanguageNames.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomEngine.LightingOptions.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomEngine.OptionsEscapes.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomEngine.SharedResources.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomEngine.SmoothLayers.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomEngine.SmoothingOptions.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomEngine.TrackClampParity.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomEngine.TrueColorTint.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomGeoscape.FlightSmoother.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomGeoscape.Globe.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomGeoscape.GlobeAtmosphere.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomGeoscape.GlobeCityLights.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomGeoscape.GlobeClouds.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomGeoscape.GlobeFinish.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomGeoscape.GlobeFinishLayers.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomGeoscape.GlobeGlide.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomGeoscape.GlobeLight.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomGeoscape.GlobeNoise.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomGeoscape.GlobeSmoothing.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomGeoscape.OptionsHost.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomGeoscape.TintPixel.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomSave.Comforts.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomStrategy.BaseWorkUnits.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomStrategy.ProductionQueue.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomStrategy.ProductionStepperUnits.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomStrategy.UfoSpawnerUnits.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomSurface.BlendOverlay.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomSurface.EdgeScaler.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomSurface.FindColorParity.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomSurface.HdCatalog.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomSurface.HdDiskFiles.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomSurface.HdFakes.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomSurface.HdImage.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomSurface.HdPainterReference.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomSurface.HdResampler.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomSurface.HdSpriteIndex.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomSurface.HdSpritePainter.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomSurface.HdUpscaler.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomSurface.OverlayParity.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomSurface.SvgDecoder.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomSurface.SvgFixed.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomSurface.SvgNumberReader.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomSurface.SvgRenderer.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomSurface.SvgXmlReader.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomTour.AreSameEdge.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomTour.Comforts.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomTour.Globe.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomTour.MsvcRandomParity.pas`
+- `Tests\Source\DelphiDoom.Tests.XcomTour.PolygonLookupParity.pas`
 
-Tempo di esecuzione dell'analisi: 8.9 s.
+Tempo di esecuzione dell'analisi: 102.9 s.
