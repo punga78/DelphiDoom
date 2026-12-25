@@ -13,7 +13,8 @@ unit DelphiDoom.Tests.D3Game.SavePlayerRig;
 interface
 
 uses
-  DelphiDoom.D3Host.Input.Types, DelphiDoom.D3Host.Session.Intf, DelphiDoom.Tests.D3Game.MapRig;
+  DelphiDoom.D3Host.Input.Types, DelphiDoom.D3Host.Session.Intf, DelphiDoom.D3Game.HudGuis.Intf,
+  DelphiDoom.Tests.D3Game.MapRig;
 
 type
   /// <summary>
@@ -32,9 +33,12 @@ type
     ///   the player
     /// </summary>
     constructor Create(const AMapText, AScript: AnsiString); overload;
-    /// <summary>The same, with more files of the game (a name and its text each) written before the map is loaded</summary>
-    constructor Create(const AMapText, AScript: AnsiString; const AFileNames, AFileTexts: TArray<AnsiString>);
-      overload;
+    /// <summary>
+    ///   The same, with more files of the game (a name and its text each) written before the map is loaded and the
+    ///   gui manager of the entities (nil: no gui), given to the game before the map is loaded
+    /// </summary>
+    constructor Create(const AMapText, AScript: AnsiString; const AFileNames, AFileTexts: TArray<AnsiString>;
+      const AEntityGuis: ID3HudGuis = nil); overload;
     destructor Destroy; override;
     /// <summary>Runs frames; before each one the player gets the usercmd of the number of the frame</summary>
     procedure Frames(const ACount: Integer);
@@ -60,12 +64,13 @@ begin
 end;
 
 constructor TD3SavePlayerRig.Create(const AMapText, AScript: AnsiString; const AFileNames,
-  AFileTexts: TArray<AnsiString>);
+  AFileTexts: TArray<AnsiString>; const AEntityGuis: ID3HudGuis);
 var
   LIndex: Integer;
 begin
   inherited Create;
   FRig := TD3MapRig.Create;
+  FRig.Game.EntityGuis := AEntityGuis;
   for LIndex := 0 to Length(AFileNames) - 1 do
     FRig.Scripts.Files.SetFile(AFileNames[LIndex], AFileTexts[LIndex]);
   FRig.Scripts.Files.SetFile(SMapName + '.map', AMapText);

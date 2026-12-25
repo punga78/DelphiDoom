@@ -16,7 +16,7 @@ interface
 
 uses
   DUnitX.TestFramework, DelphiDoom.D3Game.Door, DelphiDoom.D3Game.Elevator, DelphiDoom.D3Game.EntityGuiCommands,
-  DelphiDoom.Tests.D3Game.MapRig, DelphiDoom.Tests.D3Game.FakeHudGuis;
+  DelphiDoom.D3Game.SaveGame.Intf, DelphiDoom.Tests.D3Game.MapRig, DelphiDoom.Tests.D3Game.FakeHudGuis;
 
 type
   /// <summary>
@@ -39,6 +39,7 @@ type
     function GuiState(const AEntityName, AKey: AnsiString): string;
     procedure RunToFloor(const AFloor: Integer);
     procedure RunUntilMoving;
+    class function CreateSaveClasses(const ARig: TD3MapRig): ID3SaveClasses; static;
   public
     [Setup]
     procedure Setup;
@@ -68,12 +69,21 @@ type
     /// <summary>While the elevator moves the command is not handled: the floor does not change</summary>
     [Test]
     procedure ChangeFloorNonDovrebbeValereMentreSiMuove;
+    /// <summary>
+    ///   After a save and a restore into a map populated again the door still writes in the guis of its targets: the
+    ///   map populated again found them before the restore, which does not touch them (they are not saved)
+    /// </summary>
+    [Test]
+    procedure IBersagliDelleGuiDovrebberoTornareDopoIlCaricamento;
   end;
 
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.MoverBinary;
+  System.SysUtils, System.Classes, DelphiDoom.Collision.Types, DelphiDoom.Collision.Intf,
+  DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.MoverBinary, DelphiDoom.D3Game.SaveClassTable,
+  DelphiDoom.D3Game.WorldSaveClasses, DelphiDoom.D3Game.GameSaveGame,
+  DelphiDoom.Tests.D3Game.SavePlayerRig;
 
 const
   SMapName = 'moverguis';
@@ -290,6 +300,83 @@ begin
   FRig.Frames(FRAMES_OF_HALF_A_SECOND);
   Assert.AreEqual(2, LElevator.PendingFloor, 'the command was skipped');
   Assert.AreEqual(2, LElevator.CurrentFloor);
+end;
+
+class function TTestD3GameMoverGuiStates.CreateSaveClasses(const ARig: TD3MapRig): ID3SaveClasses;
+var
+  LTable: TD3SaveClassTable;
+begin
+  LTable := TD3SaveClassTable.Create(ARig.Classes);
+  Result := LTable;
+  TD3WorldSaveClasses.RegisterClasses(LTable);
+  // the point where the player starts in the rig: an idEntity with nothing of its own
+  LTable.RegisterClass('idPlainStart', nil, nil);
+end;
+
+procedure TTestD3GameMoverGuiStates.IBersagliDelleGuiDovrebberoTornareDopoIlCaricamento;
+const
+  SAVE_FRAME = 5;
+var
+  LMap: AnsiString;
+  LSaveGuis, LRestoreGuis: TD3FakeHudGuis;
+  LSaveGuisRef, LRestoreGuisRef: IInterface;
+  LSaved, LRestored: TD3SavePlayerRig;
+  LStream: TMemoryStream;
+  LSaver: TD3GameSaveGame;
+  LCatalog: ICollisionMaterialCatalog;
+  LDoor: TD3Entity;
+  LPanel: TD3Entity;
+begin
+  LMap := TD3MapRig.MapText(True) + DoorText('gdoor', '-300 0 0', '"guiTarget" "panel"'#10)
+    + PanelText('panel', '-300 64 16');
+  LSaveGuis := TD3FakeHudGuis.Create;
+  LSaveGuisRef := LSaveGuis;
+  LRestoreGuis := TD3FakeHudGuis.Create;
+  LRestoreGuisRef := LRestoreGuis;
+  LStream := TMemoryStream.Create;
+  LSaved := nil;
+  LRestored := nil;
+  try
+    LSaved := TD3SavePlayerRig.Create(LMap, SNoScript, nil, nil, LSaveGuis);
+    LSaved.Frames(SAVE_FRAME);
+    LSaver := TD3GameSaveGame.Create(LSaved.Rig.Game, CreateSaveClasses(LSaved.Rig), LSaved.Rig.Scripts.Machine);
+    try
+      LSaver.Save(LStream);
+    finally
+      LSaver.Free;
+    end;
+    FreeAndNil(LSaved);
+
+    LRestored := TD3SavePlayerRig.Create(LMap, SNoScript, nil, nil, LRestoreGuis);
+    // the map populated again has already serviced the <FindGuiTargets> of its spawn: the restore keeps them
+    Assert.IsNotNull(TD3Door(LRestored.Rig.Game.FindEntity('gdoor')).GuiTargets, 'before the restore');
+    LCatalog := LRestored.Rig.Catalog;
+    LSaver := TD3GameSaveGame.Create(LRestored.Rig.Game, CreateSaveClasses(LRestored.Rig),
+      LRestored.Rig.Scripts.Machine,
+      function(const AName: AnsiString): TCollisionMaterial
+      begin
+        Result := LCatalog.FindMaterial(string(AName));
+      end);
+    try
+      LStream.Position := 0;
+      LSaver.Restore(LStream);
+    finally
+      LSaver.Free;
+    end;
+    LRestored.Frame := SAVE_FRAME;
+    LRestored.Frames(1);
+    LDoor := LRestored.Rig.Game.FindEntity('gdoor');
+    LPanel := LRestored.Rig.Game.FindEntity('panel');
+    Assert.IsTrue(LDoor is TD3Door, 'gdoor');
+    Assert.IsNotNull(TD3Door(LDoor).GuiTargets, 'the gui targets after the restore');
+    Assert.AreEqual(1, TD3Door(LDoor).GuiTargets.Count);
+    TD3Door(LDoor).UseBinaryMover(nil);
+    Assert.AreEqual('3', string(LPanel.Guis.Guis[0].GetStateString(SMoveState)));
+  finally
+    LRestored.Free;
+    LSaved.Free;
+    LStream.Free;
+  end;
 end;
 
 end.
