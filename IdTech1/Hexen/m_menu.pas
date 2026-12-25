@@ -1664,6 +1664,12 @@ const
 {$ENDIF}
 
 type
+  bindinginfo_t = record // stile-ok: S06 historic name, the same in the four games
+    text: string[22];
+    pkey: PInteger;
+  end;
+
+type
   /// <summary>Data of the unit only: the items and the definitions of the menus (issue #277)</summary>
   TMenuDefinitions = class sealed
   public
@@ -1760,53 +1766,48 @@ type
         25, 50, 75, 100, 125, 150, 175, 200, 225, 250, 275, 300, 325, 350, 375, 400, 425, 450, 475, 500
       );
 {$ENDIF}
+    // the names of the keys of the menu, which the game changes (issue #277): writable typed constant ({$J+}
+    // of Doom32.inc), the same data as the old one
+    const
+      KeyBindingsInfo: array [0..Ord(kb_end) - 1] of bindinginfo_t = (
+        (text: 'Move forward'; pkey: @TGameSession.key_up),
+        (text: 'Move backward'; pkey: @TGameSession.key_down),
+        (text: 'Turn left'; pkey: @TGameSession.key_left),
+        (text: 'Turn right'; pkey: @TGameSession.key_right),
+        (text: 'Strafe left'; pkey: @TGameSession.key_strafeleft),
+        (text: 'Strafe right'; pkey: @TGameSession.key_straferight),
+        (text: 'Jump'; pkey: @TGameSession.key_jump),
+        (text: 'Crouch'; pkey: @TGameSession.key_crouch),  // JVAL: 20211101 - Crouch
+        (text: 'Fire'; pkey: @TGameSession.key_fire),
+        (text: 'Use'; pkey: @TGameSession.key_use),
+        (text: 'Strafe'; pkey: @TGameSession.key_strafe),
+        (text: 'Run'; pkey: @TGameSession.key_speed),
+
+        (text: 'Look up'; pkey: @TGameSession.key_lookup),
+        (text: 'Look down'; pkey: @TGameSession.key_lookdown),
+        (text: 'Look center'; pkey: @TGameSession.key_lookcenter),
+        (text: 'Look left'; pkey: @TGameSession.key_lookleft),
+        (text: 'Look right'; pkey: @TGameSession.key_lookright),
+        (text: 'Fly Up'; pkey: @TGameSession.key_flyup),
+        (text: 'Fly Down'; pkey: @TGameSession.key_flydown),
+        (text: 'Fly Center'; pkey: @TGameSession.key_flycenter),
+        (text: 'Inventory left page'; pkey: @TGameSession.key_invleft),
+        (text: 'Inventory right page'; pkey: @TGameSession.key_invright),
+
+        (text: 'Weapon 1'; pkey: @TGameSession.key_weapon0),
+        (text: 'Weapon 2'; pkey: @TGameSession.key_weapon1),
+        (text: 'Weapon 3'; pkey: @TGameSession.key_weapon2),
+        (text: 'Weapon 4'; pkey: @TGameSession.key_weapon3),
+
+        (text: 'Automap max zoom'; pkey: @TAutomapRoutines.AM_GOBIGKEY),
+        (text: 'Automap follow on/off'; pkey: @TAutomapRoutines.AM_FOLLOWKEY),
+        (text: 'Automap grid on/off'; pkey: @TAutomapRoutines.AM_GRIDKEY),
+        (text: 'Automap rotate on/off'; pkey: @TAutomapRoutines.AM_ROTATEKEY),
+        (text: 'Automap texture on/off'; pkey: @TAutomapRoutines.AM_TEXTUREDAUTOMAP),
+        (text: 'Automap add mark'; pkey: @TAutomapRoutines.AM_MARKKEY),
+        (text: 'Automap clear mark'; pkey: @TAutomapRoutines.AM_CLEARMARKKEY)
+      );
   end;
-
-type
-  bindinginfo_t = record
-    text: string[22];
-    pkey: PInteger;
-  end;
-
-const
-  KeyBindingsInfo: array [0..Ord(kb_end) - 1] of bindinginfo_t = (
-    (text: 'Move forward'; pkey: @TGameSession.key_up),
-    (text: 'Move backward'; pkey: @TGameSession.key_down),
-    (text: 'Turn left'; pkey: @TGameSession.key_left),
-    (text: 'Turn right'; pkey: @TGameSession.key_right),
-    (text: 'Strafe left'; pkey: @TGameSession.key_strafeleft),
-    (text: 'Strafe right'; pkey: @TGameSession.key_straferight),
-    (text: 'Jump'; pkey: @TGameSession.key_jump),
-    (text: 'Crouch'; pkey: @TGameSession.key_crouch),  // JVAL: 20211101 - Crouch
-    (text: 'Fire'; pkey: @TGameSession.key_fire),
-    (text: 'Use'; pkey: @TGameSession.key_use),
-    (text: 'Strafe'; pkey: @TGameSession.key_strafe),
-    (text: 'Run'; pkey: @TGameSession.key_speed),
-
-    (text: 'Look up'; pkey: @TGameSession.key_lookup),
-    (text: 'Look down'; pkey: @TGameSession.key_lookdown),
-    (text: 'Look center'; pkey: @TGameSession.key_lookcenter),
-    (text: 'Look left'; pkey: @TGameSession.key_lookleft),
-    (text: 'Look right'; pkey: @TGameSession.key_lookright),
-    (text: 'Fly Up'; pkey: @TGameSession.key_flyup),
-    (text: 'Fly Down'; pkey: @TGameSession.key_flydown),
-    (text: 'Fly Center'; pkey: @TGameSession.key_flycenter),
-    (text: 'Inventory left page'; pkey: @TGameSession.key_invleft),
-    (text: 'Inventory right page'; pkey: @TGameSession.key_invright),
-
-    (text: 'Weapon 1'; pkey: @TGameSession.key_weapon0),
-    (text: 'Weapon 2'; pkey: @TGameSession.key_weapon1),
-    (text: 'Weapon 3'; pkey: @TGameSession.key_weapon2),
-    (text: 'Weapon 4'; pkey: @TGameSession.key_weapon3),
-
-    (text: 'Automap max zoom'; pkey: @TAutomapRoutines.AM_GOBIGKEY),
-    (text: 'Automap follow on/off'; pkey: @TAutomapRoutines.AM_FOLLOWKEY),
-    (text: 'Automap grid on/off'; pkey: @TAutomapRoutines.AM_GRIDKEY),
-    (text: 'Automap rotate on/off'; pkey: @TAutomapRoutines.AM_ROTATEKEY),
-    (text: 'Automap texture on/off'; pkey: @TAutomapRoutines.AM_TEXTUREDAUTOMAP),
-    (text: 'Automap add mark'; pkey: @TAutomapRoutines.AM_MARKKEY),
-    (text: 'Automap clear mark'; pkey: @TAutomapRoutines.AM_CLEARMARKKEY)
-  );
 
 //==============================================================================
 //
@@ -1861,12 +1862,12 @@ begin
   if not result then
     exit;
 
-  LOldk := KeyBindingsInfo[ASlot].pkey^;
+  LOldk := TMenuDefinitions.KeyBindingsInfo[ASlot].pkey^;
   for LI := 0 to Ord(kb_end) - 1 do
     if LI <> ASlot then
-     if KeyBindingsInfo[LI].pkey^ = AKey then
-       KeyBindingsInfo[LI].pkey^ := LOldk;
-  KeyBindingsInfo[ASlot].pkey^ := AKey;
+     if TMenuDefinitions.KeyBindingsInfo[LI].pkey^ = AKey then
+       TMenuDefinitions.KeyBindingsInfo[LI].pkey^ := LOldk;
+  TMenuDefinitions.KeyBindingsInfo[ASlot].pkey^ := AKey;
 end;
 
 //==============================================================================
@@ -1883,14 +1884,14 @@ begin
   M_WriteCenterText2('Key Bindings', AM.y - 26);
   for LI := 0 to AStop - AStart - 1 do
   begin
-    LPpos := M_WriteText3(AM.x, AM.y + AM.itemheight * LI, KeyBindingsInfo[AStart + LI].text + ': ');
+    LPpos := M_WriteText3(AM.x, AM.y + AM.itemheight * LI, TMenuDefinitions.KeyBindingsInfo[AStart + LI].text + ': ');
     LDrawkey := true;
     if TMenuLocalRoutines.bindkeyEnter then
       if LI = TMenuLocalRoutines.bindkeySlot - AStart then
         if (TGameSession.GameTic div 18) mod 2 <> 0 then
           LDrawkey := false;
     if LDrawkey then
-      M_WriteWhiteText3(LPpos.x, LPpos.y, M_KeyToString(KeyBindingsInfo[AStart + LI].pkey^));
+      M_WriteWhiteText3(LPpos.x, LPpos.y, M_KeyToString(TMenuDefinitions.KeyBindingsInfo[AStart + LI].pkey^));
   end;
 end;
 
@@ -1921,32 +1922,32 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_DrawBindings3;
 begin
-  KeyBindingsInfo[Ord(kb_weapon0)].text := 'WEAPON 1';
-  KeyBindingsInfo[Ord(kb_weapon1)].text := 'WEAPON 2';
-  KeyBindingsInfo[Ord(kb_weapon2)].text := 'WEAPON 3';
-  KeyBindingsInfo[Ord(kb_weapon3)].text := 'WEAPON 4';
+  TMenuDefinitions.KeyBindingsInfo[Ord(kb_weapon0)].text := 'WEAPON 1';
+  TMenuDefinitions.KeyBindingsInfo[Ord(kb_weapon1)].text := 'WEAPON 2';
+  TMenuDefinitions.KeyBindingsInfo[Ord(kb_weapon2)].text := 'WEAPON 3';
+  TMenuDefinitions.KeyBindingsInfo[Ord(kb_weapon3)].text := 'WEAPON 4';
   if TGameSession.GameState = GS_LEVEL then
     case TGameSession.Players[TGameSession.ConsolePlayer]._class of
       PCLASS_FIGHTER:
         begin
-          KeyBindingsInfo[Ord(kb_weapon0)].text := 'Spiked Gauntlets';
-          KeyBindingsInfo[Ord(kb_weapon1)].text := 'Timon''s Axe';
-          KeyBindingsInfo[Ord(kb_weapon2)].text := 'Hammer of Retribution';
-          KeyBindingsInfo[Ord(kb_weapon3)].text := 'Quietus';
+          TMenuDefinitions.KeyBindingsInfo[Ord(kb_weapon0)].text := 'Spiked Gauntlets';
+          TMenuDefinitions.KeyBindingsInfo[Ord(kb_weapon1)].text := 'Timon''s Axe';
+          TMenuDefinitions.KeyBindingsInfo[Ord(kb_weapon2)].text := 'Hammer of Retribution';
+          TMenuDefinitions.KeyBindingsInfo[Ord(kb_weapon3)].text := 'Quietus';
         end;
       PCLASS_CLERIC:
         begin
-          KeyBindingsInfo[Ord(kb_weapon0)].text := 'Mace of Contrition';
-          KeyBindingsInfo[Ord(kb_weapon1)].text := 'Serpent Staff';
-          KeyBindingsInfo[Ord(kb_weapon2)].text := 'Firestorm';
-          KeyBindingsInfo[Ord(kb_weapon3)].text := 'Wraithverge';
+          TMenuDefinitions.KeyBindingsInfo[Ord(kb_weapon0)].text := 'Mace of Contrition';
+          TMenuDefinitions.KeyBindingsInfo[Ord(kb_weapon1)].text := 'Serpent Staff';
+          TMenuDefinitions.KeyBindingsInfo[Ord(kb_weapon2)].text := 'Firestorm';
+          TMenuDefinitions.KeyBindingsInfo[Ord(kb_weapon3)].text := 'Wraithverge';
         end;
       PCLASS_MAGE:
         begin
-          KeyBindingsInfo[Ord(kb_weapon0)].text := 'Sapphire Wand';
-          KeyBindingsInfo[Ord(kb_weapon1)].text := 'Frost Shards';
-          KeyBindingsInfo[Ord(kb_weapon2)].text := 'Arc of Death';
-          KeyBindingsInfo[Ord(kb_weapon3)].text := 'Bloodscourge';
+          TMenuDefinitions.KeyBindingsInfo[Ord(kb_weapon0)].text := 'Sapphire Wand';
+          TMenuDefinitions.KeyBindingsInfo[Ord(kb_weapon1)].text := 'Frost Shards';
+          TMenuDefinitions.KeyBindingsInfo[Ord(kb_weapon2)].text := 'Arc of Death';
+          TMenuDefinitions.KeyBindingsInfo[Ord(kb_weapon3)].text := 'Bloodscourge';
         end;
     end;
 
@@ -1975,7 +1976,7 @@ begin
 
   TMenuLocalRoutines.bindkeySlot := AChoice;
 
-  TMenuLocalRoutines.saveOldkey := KeyBindingsInfo[AChoice].pkey^;
+  TMenuLocalRoutines.saveOldkey := TMenuDefinitions.KeyBindingsInfo[AChoice].pkey^;
 end;
 
 //==============================================================================
@@ -1989,7 +1990,7 @@ begin
 
   TMenuLocalRoutines.bindkeySlot := Ord(kb_lookup) + AChoice;
 
-  TMenuLocalRoutines.saveOldkey := KeyBindingsInfo[Ord(kb_lookup) + AChoice].pkey^;
+  TMenuLocalRoutines.saveOldkey := TMenuDefinitions.KeyBindingsInfo[Ord(kb_lookup) + AChoice].pkey^;
 end;
 
 //==============================================================================
@@ -2003,7 +2004,7 @@ begin
 
   TMenuLocalRoutines.bindkeySlot := Ord(kb_weapon0) + AChoice;
 
-  TMenuLocalRoutines.saveOldkey := KeyBindingsInfo[Ord(kb_weapon0) + AChoice].pkey^;
+  TMenuLocalRoutines.saveOldkey := TMenuDefinitions.KeyBindingsInfo[Ord(kb_weapon0) + AChoice].pkey^;
 end;
 
 //==============================================================================
@@ -2017,7 +2018,7 @@ begin
 
   TMenuLocalRoutines.bindkeySlot := Ord(kb_am_gobigkey) + AChoice;
 
-  TMenuLocalRoutines.saveOldkey := KeyBindingsInfo[Ord(kb_am_gobigkey) + AChoice].pkey^;
+  TMenuLocalRoutines.saveOldkey := TMenuDefinitions.KeyBindingsInfo[Ord(kb_am_gobigkey) + AChoice].pkey^;
 end;
 
 //==============================================================================
@@ -4336,7 +4337,7 @@ begin
       KEY_ESCAPE:
         begin
           TMenuLocalRoutines.bindkeyEnter := false;
-          KeyBindingsInfo[TMenuLocalRoutines.bindkeySlot].pkey^ := TMenuLocalRoutines.saveOldkey;
+          TMenuDefinitions.KeyBindingsInfo[TMenuLocalRoutines.bindkeySlot].pkey^ := TMenuLocalRoutines.saveOldkey;
         end;
       KEY_ENTER:
         begin
@@ -7326,7 +7327,7 @@ begin
   for LI := 0 to Ord(kb_lookup) - 1 do
   begin
     LPmi.status := 1;
-    LPmi.name := '!' + KeyBindingsInfo[LI].text + ': ';
+    LPmi.name := '!' + TMenuDefinitions.KeyBindingsInfo[LI].text + ': ';
     LPmi.cmd := '';
     LPmi.routine := @TMenuLocalRoutines.M_KeyBindingSelect1;
     LPmi.pBoolVal := nil;
@@ -7355,7 +7356,7 @@ begin
   for LI := 0 to Ord(kb_weapon0) - Ord(kb_lookup) - 1 do
   begin
     LPmi.status := 1;
-    LPmi.name := '!' + KeyBindingsInfo[Ord(kb_lookup) + LI].text + ': ';
+    LPmi.name := '!' + TMenuDefinitions.KeyBindingsInfo[Ord(kb_lookup) + LI].text + ': ';
     LPmi.cmd := '';
     LPmi.routine := @TMenuLocalRoutines.M_KeyBindingSelect2;
     LPmi.pBoolVal := nil;
@@ -7415,7 +7416,7 @@ begin
   for LI := 0 to Ord(kb_end) - Ord(kb_am_gobigkey) - 1 do
   begin
     LPmi.status := 1;
-    LPmi.name := '!' + KeyBindingsInfo[Ord(kb_am_gobigkey) + LI].text + ': ';
+    LPmi.name := '!' + TMenuDefinitions.KeyBindingsInfo[Ord(kb_am_gobigkey) + LI].text + ': ';
     LPmi.cmd := '';
     LPmi.routine := @TMenuLocalRoutines.M_KeyBindingSelect4;
     LPmi.pBoolVal := nil;

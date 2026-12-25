@@ -1681,46 +1681,47 @@ type
       LoadDef: menu_t;
       SaveMenu: array[0..Ord(load_end) - 1] of menuitem_t;
       SaveDef: menu_t;
+    // the names of the keys of the menu, which the game changes (issue #277): writable typed constant ({$J+}
+    // of Doom32.inc), the same data as the old one
+    const
+      KeyBindingsInfo: array [0..Ord(kb_end) - 1] of bindinginfo_t = (
+        (text: 'Move forward'; pkey: @TGameSession.key_up),
+        (text: 'Move backward'; pkey: @TGameSession.key_down),
+        (text: 'Turn left'; pkey: @TGameSession.key_left),
+        (text: 'Turn right'; pkey: @TGameSession.key_right),
+        (text: 'Strafe left'; pkey: @TGameSession.key_strafeleft),
+        (text: 'Strafe right'; pkey: @TGameSession.key_straferight),
+        (text: 'Jump'; pkey: @TGameSession.key_jump),
+        (text: 'Crouch'; pkey: @TGameSession.key_crouch),  // JVAL: 20211101 - Crouch
+        (text: 'Fire'; pkey: @TGameSession.key_fire),
+        (text: 'Use'; pkey: @TGameSession.key_use),
+        (text: 'Strafe'; pkey: @TGameSession.key_strafe),
+        (text: 'Run'; pkey: @TGameSession.key_speed),
+
+        (text: 'Look up'; pkey: @TGameSession.key_lookup),
+        (text: 'Look down'; pkey: @TGameSession.key_lookdown),
+        (text: 'Look center'; pkey: @TGameSession.key_lookcenter),
+        (text: 'Look left'; pkey: @TGameSession.key_lookleft),
+        (text: 'Look right'; pkey: @TGameSession.key_lookright),
+
+        (text: 'Fists/Chainsaw'; pkey: @TGameSession.key_weapon0),
+        (text: 'Pistol'; pkey: @TGameSession.key_weapon1),
+        (text: 'Shotgun'; pkey: @TGameSession.key_weapon2),
+        (text: 'Chaingun'; pkey: @TGameSession.key_weapon3),
+        (text: 'Rocket launcher'; pkey: @TGameSession.key_weapon4),
+        (text: 'Plasma gun'; pkey: @TGameSession.key_weapon5),
+        (text: 'BFG 9000'; pkey: @TGameSession.key_weapon6),
+        (text: 'Chainsaw'; pkey: @TGameSession.key_weapon7),
+
+        (text: 'Automap max zoom'; pkey: @TAutomapRoutines.AM_GOBIGKEY),
+        (text: 'Automap follow on/off'; pkey: @TAutomapRoutines.AM_FOLLOWKEY),
+        (text: 'Automap grid on/off'; pkey: @TAutomapRoutines.AM_GRIDKEY),
+        (text: 'Automap rotate on/off'; pkey: @TAutomapRoutines.AM_ROTATEKEY),
+        (text: 'Automap texture on/off'; pkey: @TAutomapRoutines.AM_TEXTUREDAUTOMAP),
+        (text: 'Automap add mark'; pkey: @TAutomapRoutines.AM_MARKKEY),
+        (text: 'Automap clear mark'; pkey: @TAutomapRoutines.AM_CLEARMARKKEY)
+      );
   end;
-
-const
-  KeyBindingsInfo: array [0..Ord(kb_end) - 1] of bindinginfo_t = (
-    (text: 'Move forward'; pkey: @TGameSession.key_up),
-    (text: 'Move backward'; pkey: @TGameSession.key_down),
-    (text: 'Turn left'; pkey: @TGameSession.key_left),
-    (text: 'Turn right'; pkey: @TGameSession.key_right),
-    (text: 'Strafe left'; pkey: @TGameSession.key_strafeleft),
-    (text: 'Strafe right'; pkey: @TGameSession.key_straferight),
-    (text: 'Jump'; pkey: @TGameSession.key_jump),
-    (text: 'Crouch'; pkey: @TGameSession.key_crouch),  // JVAL: 20211101 - Crouch
-    (text: 'Fire'; pkey: @TGameSession.key_fire),
-    (text: 'Use'; pkey: @TGameSession.key_use),
-    (text: 'Strafe'; pkey: @TGameSession.key_strafe),
-    (text: 'Run'; pkey: @TGameSession.key_speed),
-
-    (text: 'Look up'; pkey: @TGameSession.key_lookup),
-    (text: 'Look down'; pkey: @TGameSession.key_lookdown),
-    (text: 'Look center'; pkey: @TGameSession.key_lookcenter),
-    (text: 'Look left'; pkey: @TGameSession.key_lookleft),
-    (text: 'Look right'; pkey: @TGameSession.key_lookright),
-
-    (text: 'Fists/Chainsaw'; pkey: @TGameSession.key_weapon0),
-    (text: 'Pistol'; pkey: @TGameSession.key_weapon1),
-    (text: 'Shotgun'; pkey: @TGameSession.key_weapon2),
-    (text: 'Chaingun'; pkey: @TGameSession.key_weapon3),
-    (text: 'Rocket launcher'; pkey: @TGameSession.key_weapon4),
-    (text: 'Plasma gun'; pkey: @TGameSession.key_weapon5),
-    (text: 'BFG 9000'; pkey: @TGameSession.key_weapon6),
-    (text: 'Chainsaw'; pkey: @TGameSession.key_weapon7),
-
-    (text: 'Automap max zoom'; pkey: @TAutomapRoutines.AM_GOBIGKEY),
-    (text: 'Automap follow on/off'; pkey: @TAutomapRoutines.AM_FOLLOWKEY),
-    (text: 'Automap grid on/off'; pkey: @TAutomapRoutines.AM_GRIDKEY),
-    (text: 'Automap rotate on/off'; pkey: @TAutomapRoutines.AM_ROTATEKEY),
-    (text: 'Automap texture on/off'; pkey: @TAutomapRoutines.AM_TEXTUREDAUTOMAP),
-    (text: 'Automap add mark'; pkey: @TAutomapRoutines.AM_MARKKEY),
-    (text: 'Automap clear mark'; pkey: @TAutomapRoutines.AM_CLEARMARKKEY)
-  );
 
 //==============================================================================
 //
@@ -1752,7 +1753,7 @@ end;
 class function TMenuLocalRoutines.M_BindingInfo(const ASlot: integer): Pbindinginfo_t;
 begin
   if ASlot < Ord(kb_end) then
-    result := @KeyBindingsInfo[ASlot]
+    result := @TMenuData.KeyBindingsInfo[ASlot]
   else
     result := @TMenuLocalRoutines.menuext.bindings[ASlot - Ord(kb_end)];
 end;
@@ -1873,35 +1874,35 @@ begin
   case TGameStatState.customgame of
     cg_hacx:
       begin
-        KeyBindingsInfo[Ord(kb_weapon0)].text := 'Kick/Hoig Reznator';
-        KeyBindingsInfo[Ord(kb_weapon1)].text := 'Pistol';
-        KeyBindingsInfo[Ord(kb_weapon2)].text := 'Tazer/Cryogun';
-        KeyBindingsInfo[Ord(kb_weapon3)].text := 'Uzi';
-        KeyBindingsInfo[Ord(kb_weapon4)].text := 'Photon ''zooka';
-        KeyBindingsInfo[Ord(kb_weapon5)].text := 'Stick';
-        KeyBindingsInfo[Ord(kb_weapon6)].text := 'Nuker';
-        KeyBindingsInfo[Ord(kb_weapon7)].text := 'Hoig Reznator';
+        TMenuData.KeyBindingsInfo[Ord(kb_weapon0)].text := 'Kick/Hoig Reznator';
+        TMenuData.KeyBindingsInfo[Ord(kb_weapon1)].text := 'Pistol';
+        TMenuData.KeyBindingsInfo[Ord(kb_weapon2)].text := 'Tazer/Cryogun';
+        TMenuData.KeyBindingsInfo[Ord(kb_weapon3)].text := 'Uzi';
+        TMenuData.KeyBindingsInfo[Ord(kb_weapon4)].text := 'Photon ''zooka';
+        TMenuData.KeyBindingsInfo[Ord(kb_weapon5)].text := 'Stick';
+        TMenuData.KeyBindingsInfo[Ord(kb_weapon6)].text := 'Nuker';
+        TMenuData.KeyBindingsInfo[Ord(kb_weapon7)].text := 'Hoig Reznator';
       end;
     cg_chex, cg_chex2:
       begin
-        KeyBindingsInfo[Ord(kb_weapon0)].text := 'Bootspoon/Super Bootspork';
-        KeyBindingsInfo[Ord(kb_weapon1)].text := 'Mini-zorcher';
-        KeyBindingsInfo[Ord(kb_weapon2)].text := 'Large zorcher';
-        KeyBindingsInfo[Ord(kb_weapon3)].text := 'Rapid zorcher';
-        KeyBindingsInfo[Ord(kb_weapon4)].text := 'Zorch propulsor';
-        KeyBindingsInfo[Ord(kb_weapon5)].text := 'Phasing zorcher';
-        KeyBindingsInfo[Ord(kb_weapon6)].text := 'LAZ Device';
-        KeyBindingsInfo[Ord(kb_weapon7)].text := 'Super Bootspork';
+        TMenuData.KeyBindingsInfo[Ord(kb_weapon0)].text := 'Bootspoon/Super Bootspork';
+        TMenuData.KeyBindingsInfo[Ord(kb_weapon1)].text := 'Mini-zorcher';
+        TMenuData.KeyBindingsInfo[Ord(kb_weapon2)].text := 'Large zorcher';
+        TMenuData.KeyBindingsInfo[Ord(kb_weapon3)].text := 'Rapid zorcher';
+        TMenuData.KeyBindingsInfo[Ord(kb_weapon4)].text := 'Zorch propulsor';
+        TMenuData.KeyBindingsInfo[Ord(kb_weapon5)].text := 'Phasing zorcher';
+        TMenuData.KeyBindingsInfo[Ord(kb_weapon6)].text := 'LAZ Device';
+        TMenuData.KeyBindingsInfo[Ord(kb_weapon7)].text := 'Super Bootspork';
       end;
   else
-    KeyBindingsInfo[Ord(kb_weapon0)].text := 'Fists/Chainsaw';
-    KeyBindingsInfo[Ord(kb_weapon1)].text := 'Pistol';
-    KeyBindingsInfo[Ord(kb_weapon2)].text := 'Shotgun';
-    KeyBindingsInfo[Ord(kb_weapon3)].text := 'Chaingun';
-    KeyBindingsInfo[Ord(kb_weapon4)].text := 'Rocket launcher';
-    KeyBindingsInfo[Ord(kb_weapon5)].text := 'Plasma gun';
-    KeyBindingsInfo[Ord(kb_weapon6)].text := 'BFG 9000';
-    KeyBindingsInfo[Ord(kb_weapon7)].text := 'Chainsaw';
+    TMenuData.KeyBindingsInfo[Ord(kb_weapon0)].text := 'Fists/Chainsaw';
+    TMenuData.KeyBindingsInfo[Ord(kb_weapon1)].text := 'Pistol';
+    TMenuData.KeyBindingsInfo[Ord(kb_weapon2)].text := 'Shotgun';
+    TMenuData.KeyBindingsInfo[Ord(kb_weapon3)].text := 'Chaingun';
+    TMenuData.KeyBindingsInfo[Ord(kb_weapon4)].text := 'Rocket launcher';
+    TMenuData.KeyBindingsInfo[Ord(kb_weapon5)].text := 'Plasma gun';
+    TMenuData.KeyBindingsInfo[Ord(kb_weapon6)].text := 'BFG 9000';
+    TMenuData.KeyBindingsInfo[Ord(kb_weapon7)].text := 'Chainsaw';
   end;
 
   M_DrawBindings(TMenuData.KeyBindingsDef3, Ord(kb_weapon0), Ord(kb_am_gobigkey));
@@ -1929,7 +1930,7 @@ begin
 
   TMenuLocalRoutines.bindkeySlot := AChoice;
 
-  TMenuLocalRoutines.saveOldkey := KeyBindingsInfo[AChoice].pkey^;
+  TMenuLocalRoutines.saveOldkey := TMenuData.KeyBindingsInfo[AChoice].pkey^;
 end;
 
 //==============================================================================
@@ -1943,7 +1944,7 @@ begin
 
   TMenuLocalRoutines.bindkeySlot := Ord(kb_lookup) + AChoice;
 
-  TMenuLocalRoutines.saveOldkey := KeyBindingsInfo[Ord(kb_lookup) + AChoice].pkey^;
+  TMenuLocalRoutines.saveOldkey := TMenuData.KeyBindingsInfo[Ord(kb_lookup) + AChoice].pkey^;
 end;
 
 //==============================================================================
@@ -1957,7 +1958,7 @@ begin
 
   TMenuLocalRoutines.bindkeySlot := Ord(kb_weapon0) + AChoice;
 
-  TMenuLocalRoutines.saveOldkey := KeyBindingsInfo[Ord(kb_weapon0) + AChoice].pkey^;
+  TMenuLocalRoutines.saveOldkey := TMenuData.KeyBindingsInfo[Ord(kb_weapon0) + AChoice].pkey^;
 end;
 
 //==============================================================================
@@ -1971,7 +1972,7 @@ begin
 
   TMenuLocalRoutines.bindkeySlot := Ord(kb_am_gobigkey) + AChoice;
 
-  TMenuLocalRoutines.saveOldkey := KeyBindingsInfo[Ord(kb_am_gobigkey) + AChoice].pkey^;
+  TMenuLocalRoutines.saveOldkey := TMenuData.KeyBindingsInfo[Ord(kb_am_gobigkey) + AChoice].pkey^;
 end;
 
 //==============================================================================
