@@ -9,11 +9,13 @@
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Tests.XcomBattleStates.AbortMissionState;
+{$I DelphiDoom.Tests.inc}
 
 interface
 
 uses
-  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Tests.Shared.Skip, DelphiDoom.XcomEngine.Types, DelphiDoom.XcomBattle.Model,
+  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Tests.Shared.Skip, DelphiDoom.XcomEngine.Types,
+  DelphiDoom.XcomBattle.Model,
   DelphiDoom.XcomBattle.Types, DelphiDoom.XcomBattleStates.AbortMissionState,
   DelphiDoom.Tests.XcomBattleStates.BattleWorld;
 
@@ -40,6 +42,10 @@ type
     procedure DovrebbeTornareAllaBattagliaColTastoAnnulla;
     [Test]
     procedure DovrebbeFinireLaBattagliaComeAbbandonataConOk;
+    [Test]
+    procedure NellaDifesaDellaBaseNonDovrebbeMostrareIConteggi;
+    [Test]
+    procedure ConUnaTesseraDiUscitaDovrebbeMostrareIlConteggioDellUscita;
   end;
 
 implementation
@@ -127,6 +133,43 @@ begin
   Assert.AreEqual(1, FWorld.Debriefings, 'finishBattle asks for the debriefing');
   Assert.IsTrue(FWorld.World.Game.IsState(FWorld.Debriefing),
     'the debriefing takes the place of the battle');
+end;
+
+procedure TTestXcomAbortMissionState.NellaDifesaDellaBaseNonDovrebbeMostrareIConteggi;
+var
+  LState: TXcomAbortMissionState;
+begin
+  if not Available then
+    Exit;
+  FWorld.Battle.MissionType := 'STR_BASE_DEFENSE';
+  LState := Open;
+  Assert.IsFalse(LState.TxtInEntrance.Visible);
+  Assert.IsFalse(LState.TxtInExit.Visible);
+  Assert.IsFalse(LState.TxtOutside.Visible);
+end;
+
+procedure TTestXcomAbortMissionState.ConUnaTesseraDiUscitaDovrebbeMostrareIlConteggioDellUscita;
+var
+  LState: TXcomAbortMissionState;
+  LIndex: Integer;
+  LName: string;
+begin
+  if not Available then
+    Exit;
+  // una missione che per le regole ha un'uscita, sulla mappa di prova che ha tessere di uscita
+  LName := '';
+  for LIndex := 0 to FWorld.Session.Ruleset.AlienDeployments.Count - 1 do
+    if FWorld.Session.Ruleset.AlienDeployments.Rule(LIndex).NextStage <> '' then
+    begin
+      LName := FWorld.Session.Ruleset.AlienDeployments.Name(LIndex);
+      Break;
+    end;
+  Assert.AreNotEqual('', LName, 'the rules have a mission with a next stage');
+  FWorld.Battle.MissionType := LName;
+  LState := Open;
+  Assert.IsTrue(LState.TxtInExit.Visible);
+  Assert.IsTrue(LState.TxtInEntrance.Visible);
+  Assert.AreEqual(40, LState.TxtOutside.Y - LState.TxtInEntrance.Y);
 end;
 
 end.
