@@ -10,6 +10,7 @@
 {  (p_map.pas) of Rad-X                                                        }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 the library units of IdTech1\Radix have no shared include file
 unit DelphiDoom.Radix.Physics.Movement;
 
 // Fixed point arithmetic (16.16): the products are made in 64 bit, nothing wraps
@@ -61,6 +62,16 @@ type
     ///   (AFrom div ASteps) * (ASteps - AStep) + (ATo div ASteps) * AStep
     /// </summary>
     class function StepPosition(AFrom, ATo, ASteps, AStep: Integer): Integer; static;
+    /// <summary>
+    ///   P_PtInAir of Rad-X on the heights of a sector: the height AZ of a step of a missile is
+    ///   between the floor and the ceiling (both included) and farther than ARadius from the
+    ///   3D floor of the sector, when it has one
+    /// </summary>
+    /// <param name="AHasMiddleSector">The sector has a 3D floor (midsec)</param>
+    /// <param name="AMiddleFloor">The floor of the 3D floor</param>
+    /// <param name="AMiddleCeiling">The ceiling of the 3D floor</param>
+    class function PointInAir(AZ, AFloor, ACeiling: Integer; AHasMiddleSector: Boolean;
+      AMiddleFloor, AMiddleCeiling, ARadius: Integer): Boolean; static;
     /// <summary>The speed of a thing from its last move on the two axes (P_AproxDistance of the engine)</summary>
     class function ApproximateDistance(ADeltaX, ADeltaY: Integer): Integer; static;
     /// <summary>What a thing that explodes when it stands still does: AVelocity is its real speed of the last tic</summary>
@@ -132,6 +143,14 @@ end;
 class function TRadixMovementRules.StepPosition(AFrom, ATo, ASteps, AStep: Integer): Integer;
 begin
   Result := (AFrom div ASteps) * (ASteps - AStep) + (ATo div ASteps) * AStep;
+end;
+
+class function TRadixMovementRules.PointInAir(AZ, AFloor, ACeiling: Integer; AHasMiddleSector: Boolean;
+  AMiddleFloor, AMiddleCeiling, ARadius: Integer): Boolean;
+begin
+  if AHasMiddleSector and (AZ >= AMiddleFloor - ARadius) and (AZ <= AMiddleCeiling + ARadius) then
+    Exit(False);
+  Result := (AZ >= AFloor) and (AZ <= ACeiling);
 end;
 
 class function TRadixMovementRules.ApproximateDistance(ADeltaX, ADeltaY: Integer): Integer;

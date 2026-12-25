@@ -5,6 +5,7 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 the library units of IdTech1\Radix have no shared include file
 unit DelphiDoom.Tests.Radix.PhysicsMovement;
 
 interface
@@ -65,6 +66,23 @@ type
     procedure DovrebbeLasciarPassareOltreIlCielo(ASky, AMissile, AThruSky, APrevent: Boolean; AExpected: Integer);
     [Test]
     procedure IlSuperamentoDelCieloDovrebbeEssereQuelloDiPSectorJumpDelFork;
+    [Test]
+    procedure LUltimoPassoDovrebbePerdereIlRestoDellaDivisioneComeIlFork;
+    [Test]
+    [TestCase('a meta altezza','100,0,200,False,0,0,10,True')]
+    [TestCase('sul pavimento', '0,0,200,False,0,0,10,True')]
+    [TestCase('sotto il pavimento', '-1,0,200,False,0,0,10,False')]
+    [TestCase('al soffitto', '200,0,200,False,0,0,10,True')]
+    [TestCase('sopra il soffitto', '201,0,200,False,0,0,10,False')]
+    [TestCase('dentro il piano di mezzo', '100,0,200,True,90,110,10,False')]
+    [TestCase('sotto il piano di mezzo entro il raggio', '80,0,200,True,90,110,10,False')]
+    [TestCase('sotto il piano di mezzo oltre il raggio', '79,0,200,True,90,110,10,True')]
+    [TestCase('sopra il piano di mezzo entro il raggio', '120,0,200,True,90,110,10,False')]
+    [TestCase('sopra il piano di mezzo oltre il raggio', '121,0,200,True,90,110,10,True')]
+    procedure DovrebbeDireSeUnPuntoEInAria(AZ, AFloor, ACeiling: Integer; AHasMiddle: Boolean;
+      AMiddleFloor, AMiddleCeiling, ARadius: Integer; AExpected: Boolean);
+    [Test]
+    procedure IlPuntoInAriaDovrebbeEssereQuelloDiPPtInAirDelFork;
   end;
 
 implementation
@@ -200,6 +218,76 @@ begin
     Assert.AreEqual(ForkUnderhead(LSector, LThing),
       TRadixMovementRules.SectorSkyOffset(False, LSector.MidSector, LThing.Z, LSector.MidCeiling, LSector.FloorIsSky,
         LThing.Missile, LThing.ThruSky, LThing.PreventThruSky), 'pavimento ' + IntToStr(LIteration));
+  end;
+end;
+
+procedure TTestRadixPhysicsMovement.LUltimoPassoDovrebbePerdereIlRestoDellaDivisioneComeIlFork;
+var
+  LSteps: Integer;
+begin
+  // a missile at x = 1000.5 that goes to 1030.25 in 9 steps: P_TryMove of Rad-X checks the last
+  // step at (x div 9) * 9, a few fractions short of the place the missile is then put at
+  LSteps := 9;
+  Assert.AreEqual((1030 * 65536 + 16384) div LSteps * LSteps,
+    TRadixMovementRules.StepPosition(1000 * 65536 + 32768, 1030 * 65536 + 16384, LSteps, LSteps));
+  Assert.AreNotEqual(1030 * 65536 + 16384,
+    TRadixMovementRules.StepPosition(1000 * 65536 + 32768, 1030 * 65536 + 16384, LSteps, LSteps));
+  // the first step is from the start, divided as well
+  Assert.AreEqual((1000 * 65536 + 32768) div LSteps * 8 + (1030 * 65536 + 16384) div LSteps,
+    TRadixMovementRules.StepPosition(1000 * 65536 + 32768, 1030 * 65536 + 16384, LSteps, 1));
+  // backwards and on negative coordinates the division truncates toward zero
+  Assert.AreEqual(-100 div 3 * 3, TRadixMovementRules.StepPosition(50, -100, 3, 3));
+end;
+
+procedure TTestRadixPhysicsMovement.DovrebbeDireSeUnPuntoEInAria(AZ, AFloor, ACeiling: Integer; AHasMiddle: Boolean;
+  AMiddleFloor, AMiddleCeiling, ARadius: Integer; AExpected: Boolean);
+begin
+  Assert.AreEqual(AExpected, TRadixMovementRules.PointInAir(AZ, AFloor, ACeiling, AHasMiddle, AMiddleFloor,
+    AMiddleCeiling, ARadius));
+end;
+
+// P_PtInAir of Rad-X (p_3dfloors.pas), on the heights it reads of the sector
+function ForkPointInAir(AZ, AFloor, ACeiling: Integer; AHasMiddle: Boolean; AMiddleFloor, AMiddleCeiling,
+  ARadius: Integer): Boolean;
+begin
+  if AHasMiddle then
+    if (AZ >= AMiddleFloor - ARadius) and (AZ <= AMiddleCeiling + ARadius) then
+    begin
+      Result := False;
+      Exit;
+    end;
+  if AZ < AFloor then
+  begin
+    Result := False;
+    Exit;
+  end;
+  if AZ > ACeiling then
+  begin
+    Result := False;
+    Exit;
+  end;
+  Result := True;
+end;
+
+procedure TTestRadixPhysicsMovement.IlPuntoInAriaDovrebbeEssereQuelloDiPPtInAirDelFork;
+var
+  LIteration: Integer;
+  LZ, LFloor, LCeiling, LMiddleFloor, LMiddleCeiling, LRadius: Integer;
+  LHasMiddle: Boolean;
+begin
+  RandSeed := 292011;
+  for LIteration := 1 to 20000 do
+  begin
+    LFloor := Random(400) - 200;
+    LCeiling := LFloor + Random(400);
+    LHasMiddle := Random(3) = 0;
+    LMiddleFloor := LFloor + Random(300);
+    LMiddleCeiling := LMiddleFloor + Random(100);
+    LRadius := Random(40);
+    LZ := Random(1000) - 400;
+    Assert.AreEqual(ForkPointInAir(LZ, LFloor, LCeiling, LHasMiddle, LMiddleFloor, LMiddleCeiling, LRadius),
+      TRadixMovementRules.PointInAir(LZ, LFloor, LCeiling, LHasMiddle, LMiddleFloor, LMiddleCeiling, LRadius),
+      'punto ' + IntToStr(LIteration));
   end;
 end;
 

@@ -73,10 +73,17 @@ type
     /// <summary>TMobjGameRules.ZHitCeiling: the bounce on the ceiling; false when the missile exploded</summary>
     class function CeilingBounce(AMo: Pmobj_t): boolean; static; inline;
     /// <summary>
-    ///   TMapGameRules.IgnoresCeilingFit, IgnoresStepHeight, IgnoresDropoff in P_TryMove: a player
-    ///   that slides on floors and ceilings does not check the heights of the place it goes to
+    ///   TMapGameRules.SkipsHeightChecks in P_TryMove: a player that slides on floors and ceilings
+    ///   does not check the heights of the place it goes to
     /// </summary>
     class function SlidesOnPlanes(AThing: Pmobj_t): boolean; static; inline;
+    /// <summary>TMapGameRules.MovesInSteps, at the start of P_TryMove: the way of the thing is checked in steps (never, here)</summary>
+    class function MovesInSteps(AThing: Pmobj_t): boolean; static; inline;
+    /// <summary>
+    ///   TMapGameRules.CheckPositionInSteps in P_TryMove: the check of the way in steps. Never asked
+    ///   here (MovesInSteps is false); true, as a way with nothing in it
+    /// </summary>
+    class function CheckPositionInSteps(AThing: Pmobj_t; AX, AY: fixed_t): boolean; static; inline;
     /// <summary>TMapGameRules.CheckThingContact: the damage of a missile or of a skull (the alternate one for some)</summary>
     class function ThingDamage(ATh: Pmobj_t): integer; static; inline;
     /// <summary>TMapGameRules.NoClipSkipsThings, in P_CheckPosition: the base planes of the sector may be moved (a sky)</summary>
@@ -132,6 +139,16 @@ end;
 class function TPhysicsExtension.SlidesOnPlanes(AThing: Pmobj_t): boolean;
 begin
   result := false;
+end;
+
+class function TPhysicsExtension.MovesInSteps(AThing: Pmobj_t): boolean;
+begin
+  result := false;
+end;
+
+class function TPhysicsExtension.CheckPositionInSteps(AThing: Pmobj_t; AX, AY: fixed_t): boolean;
+begin
+  result := true;
 end;
 
 class function TPhysicsExtension.ThingDamage(ATh: Pmobj_t): integer;

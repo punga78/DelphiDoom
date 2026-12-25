@@ -1286,7 +1286,17 @@ var
 
 begin
   TMapCheck.FloatOk := false;
-  if not P_CheckPosition(AThing, AX, AY) then
+  // a game with a movement of its own checks the way of a missile in steps (Radix): with the
+  // constant false nothing of it is compiled
+  if TMapGameRules.HasOwnMovement and TMapGameRules.MovesInSteps(AThing) then
+  begin
+    if not TMapGameRules.CheckPositionInSteps(AThing, AX, AY) then
+    begin
+      result := false;  // solid wall or thing
+      exit;
+    end;
+  end
+  else if not P_CheckPosition(AThing, AX, AY) then
     if not TMapGameRules.StepsOnBlockingThing(AThing) then
     begin
       if TMapGameRules.PushesLinesWhenBlocked then
@@ -1295,7 +1305,8 @@ begin
       exit;
     end;
 
-  if AThing.flags and MF_NOCLIP = 0 then
+  if (AThing.flags and MF_NOCLIP = 0) and
+     not (TMapGameRules.HasOwnMovement and TMapGameRules.SkipsHeightChecks(AThing)) then
   begin
     if TMapCheck.CeilingZ - TMapCheck.FloorZ < AThing.height then
     begin

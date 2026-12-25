@@ -9,8 +9,9 @@
 {  Port of the bounces of P_XYMovement and P_ZMovement (p_mobj.pas of Rad-X)   }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
 unit DelphiDoom.Engine.World.RadixBounce;
+
+{$I Doom32.inc}
 
 interface
 
@@ -70,6 +71,7 @@ uses
   r_sky,
   radix_codepointers,
   radix_walls,
+  DelphiDoom.Engine.World.RadixSteps,
   DelphiDoom.Radix.Physics.Bounce;
 
 type
@@ -199,6 +201,9 @@ begin
     if LBounced then
       TBouncingRoutines.P_WallBounceMobj(AMo, LLine);
   end
+  else if TRadixStepEngine.FailedInAir then
+    // a step of the missile left the air of the sector: no wall to bounce on (tmfailfromptinair of Rad-X)
+    LBounced := False
   else
   begin
     // not a line: scale the momentum, then turn it on the axis that is blocked
