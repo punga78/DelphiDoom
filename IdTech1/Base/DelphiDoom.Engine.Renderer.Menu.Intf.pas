@@ -16,7 +16,8 @@ type
   /// <summary>
   ///   The part of the display options of the four m_menu.pas that depends on the renderer of
   ///   the program (issue #252, slice 3): the menus call it where they had a branch of the define
-  ///   OPENGL. Cold: it runs when the player changes or looks at an option
+  ///   OPENGL. Cold: it runs when the player changes or looks at an option; the shade behind the
+///   menu (slice 4) once per frame
   /// </summary>
   IEngineRendererMenu = interface
     ['{9C2E5A71-3B48-4D06-8F1A-6E0B7C94D253}']
@@ -29,6 +30,16 @@ type
     ///   texts of the game) in software, always 32 in OpenGL
     /// </summary>
     function ColorDepthText(const AEightBit, AThirtyTwoBit: string): string;
+    /// <summary>
+    ///   Darkens the whole foreground screen behind a menu (M_MenuShader, once per frame):
+    ///   V_ShadeScreen of the screen in software, V_ShadeBackground of the 32 bit surface in OpenGL
+    /// </summary>
+    procedure ShadeScreen;
+    /// <summary>
+    ///   Darkens the first or the second half of the foreground screen (M_MenuShader with the
+    ///   worker thread: the second half runs on the thread, so the method keeps no state)
+    /// </summary>
+    procedure ShadeScreenHalf(const ASecondHalf: Boolean);
   end;
 
 implementation

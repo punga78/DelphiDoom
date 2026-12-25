@@ -28,6 +28,10 @@ type
     function FullScreenText: string;
     /// <summary>AThirtyTwoBit if the video mode is 32 bit, else AEightBit</summary>
     function ColorDepthText(const AEightBit, AThirtyTwoBit: string): string;
+    /// <summary>V_ShadeScreen of the whole foreground screen</summary>
+    procedure ShadeScreen;
+    /// <summary>V_ShadeScreen of a half of the foreground screen (SCREENWIDTH x SCREENHEIGHT)</summary>
+    procedure ShadeScreenHalf(const ASecondHalf: Boolean);
   end;
 
 implementation
@@ -36,6 +40,8 @@ uses
   doomdef,
   i_video,
   r_hires,
+  v_data,
+  v_video,
   DelphiDoom.Video.Types;
 
 { TEngineRendererMenu }
@@ -65,6 +71,22 @@ begin
     Result := AThirtyTwoBit
   else
     Result := AEightBit;
+end;
+
+procedure TEngineRendererMenu.ShadeScreen;
+begin
+  TVideoRoutines.V_ShadeScreen(SCN_FG);
+end;
+
+procedure TEngineRendererMenu.ShadeScreenHalf(const ASecondHalf: Boolean);
+var
+  LHalf: Integer;
+begin
+  LHalf := TGameDefState.SCREENWIDTH * TGameDefState.SCREENHEIGHT div 2;
+  if ASecondHalf then
+    TVideoRoutines.V_ShadeScreen(SCN_FG, LHalf, TGameDefState.SCREENWIDTH * TGameDefState.SCREENHEIGHT - LHalf)
+  else
+    TVideoRoutines.V_ShadeScreen(SCN_FG, 0, LHalf);
 end;
 
 end.

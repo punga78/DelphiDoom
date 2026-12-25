@@ -4778,16 +4778,10 @@ end;
 //
 //==============================================================================
 class function TMenuLocalRoutines.M_Thr_ShadeScreen(AP: pointer): integer; stdcall;
-var
-  LHalf: integer;
 begin
-{$IFDEF OPENGL}
-  LHalf := TVideoRoutines.V_GetScreenWidth(SCN_FG) * TVideoRoutines.V_GetScreenHeight(SCN_FG) div 2;
-  TVideoRoutines.V_ShadeBackground(LHalf, TVideoRoutines.V_GetScreenWidth(SCN_FG) * TVideoRoutines.V_GetScreenHeight(SCN_FG) - LHalf);
-{$ELSE}
-  LHalf := TGameDefState.SCREENWIDTH * TGameDefState.SCREENHEIGHT div 2;
-  TVideoRoutines.V_ShadeScreen(SCN_FG, LHalf, TGameDefState.SCREENWIDTH * TGameDefState.SCREENHEIGHT - LHalf);
-{$ENDIF}
+  // AP is the menu strategy of the renderer, taken by M_MenuShader on the main thread: no
+  // interface temporary here, on the worker thread
+  IEngineRendererMenu(AP).ShadeScreenHalf(True);
   result := 0;
 end;
 
@@ -4797,28 +4791,24 @@ end;
 //
 //==============================================================================
 class procedure TMenuLocalRoutines.M_MenuShader;
+var
+  LRendererMenu: IEngineRendererMenu;
 begin
   TMenuRoutines.shademenubackground := TMenuRoutines.shademenubackground mod 3;
   if not TMainRoutines.wipedisplay and ((TMenuRoutines.shademenubackground = 1) or ((TMenuRoutines.shademenubackground > 1) and not TMenuRoutines.currentMenu.texturebk)) then
   begin
+    // the shade of the screen of the renderer (issue #252): V_ShadeScreen or V_ShadeBackground
+    LRendererMenu := TMenuLocalRoutines.M_RendererMenu;
     if TSystemRoutines.usemultithread then
     begin
     // JVAL
-      TMenuLocalRoutines.threadmenushader.Activate(nil);
-{$IFDEF OPENGL}
-      TVideoRoutines.V_ShadeBackground(0, TVideoRoutines.V_GetScreenWidth(SCN_FG) * TVideoRoutines.V_GetScreenHeight(SCN_FG) div 2);
-{$ELSE}
-      TVideoRoutines.V_ShadeScreen(SCN_FG, 0, TGameDefState.SCREENWIDTH * TGameDefState.SCREENHEIGHT div 2);
-{$ENDIF}
+      TMenuLocalRoutines.threadmenushader.Activate(Pointer(LRendererMenu));
+      LRendererMenu.ShadeScreenHalf(False);
       // Wait for extra thread to terminate.
       TMenuLocalRoutines.threadmenushader.Wait;
     end
     else
-{$IFDEF OPENGL}
-      TVideoRoutines.V_ShadeBackground;
-{$ELSE}
-      TVideoRoutines.V_ShadeScreen(SCN_FG);
-{$ENDIF}
+      LRendererMenu.ShadeScreen;
   end;
 end;
 
