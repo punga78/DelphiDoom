@@ -61,6 +61,10 @@ type
     procedure ViewHeights(out AFullViewHeight, ABlockBase, ABlockDivisor: Integer);
     /// <summary>Registers the console command of the spectre effect, if the game has one</summary>
     procedure AddFuzzCommand;
+    /// <summary>The console command has changed the spectre effect: what the renderer does then</summary>
+    procedure FuzzEffectChanged;
+    /// <summary>The chase camera was pulled in to see the player: what the renderer does with the view</summary>
+    procedure BlankBehindChaseCamera;
     /// <summary>Moves the view while the earth shakes (Hexen)</summary>
     procedure ApplyQuake(const APlayer: Pplayer_t);
     /// <summary>The row of the sky texture at the top of the screen (Hexen)</summary>

@@ -13,18 +13,28 @@ unit DelphiDoom.Engine.Renderer.HereticRules;
 interface
 
 uses
-  DelphiDoom.Engine.Renderer.PlainColormapRules;
+  System.SysUtils,
+  DelphiDoom.Engine.Renderer.PlainColormapRules,
+  DelphiDoom.Engine.Renderer.RuleSteps.Intf,
+  DelphiDoom.Engine.Renderer.Fuzz.Intf;
 
 type
   /// <summary>Heretic</summary>
   THereticRendererRules = class(TRendererPlainColormapRules)
   strict private
+    FFuzz: IEngineRendererFuzz;
     class procedure CmdUse32BitFuzzEffect(const AParm: string = ''); static;
   public
-    /// <summary>TRendererColFzDrawers.R_InitFuzzTable</summary>
+    /// <summary>
+    ///   AFuzz is the spectre effect of the renderer of the program (issue #252): EArgumentNilException if nil
+    /// </summary>
+    constructor Create(const ARendererSteps: IEngineRendererRuleSteps; const AFuzz: IEngineRendererFuzz);
+    /// <summary>IEngineRendererFuzz.InitFuzzTable</summary>
     procedure InitFuzzTable; override;
     /// <summary>use32bitfuzzeffect</summary>
     procedure AddFuzzCommand; override;
+    /// <summary>IEngineRendererFuzz.FuzzEffectChanged</summary>
+    procedure FuzzEffectChanged; override;
   end;
 
 implementation
@@ -34,12 +44,19 @@ uses
   DelphiDoom.Console.Numbers,
   c_cmds,
   m_misc,
-{$IFNDEF OPENGL}
-  r_col_fz,
-{$ENDIF}
+  r_data,
   r_main;
 
 { THereticRendererRules }
+
+constructor THereticRendererRules.Create(const ARendererSteps: IEngineRendererRuleSteps;
+  const AFuzz: IEngineRendererFuzz);
+begin
+  inherited Create(ARendererSteps);
+  if not Assigned(AFuzz) then
+    raise EArgumentNilException.Create('AFuzz');
+  FFuzz := AFuzz;
+end;
 
 class procedure THereticRendererRules.CmdUse32BitFuzzEffect(const AParm: string = '');
 var
@@ -55,23 +72,25 @@ begin
   if LUse <> TRendererMain.use32bitfuzzeffect then
   begin
     TRendererMain.use32bitfuzzeffect := LUse;
-{$IFNDEF OPENGL}
-    TRendererMain.R_SetRenderingFunctions;
-{$ENDIF}
+    // the command is a static method (C_AddCmd wants a procedure): the rules are asked through r_data
+    TRendererData.R_GameRules.FuzzEffectChanged;
   end;
   CmdUse32BitFuzzEffect;
 end;
 
 procedure THereticRendererRules.InitFuzzTable;
 begin
-{$IFNDEF OPENGL}
-  TRendererColFzDrawers.R_InitFuzzTable;
-{$ENDIF}
+  FFuzz.InitFuzzTable;
 end;
 
 procedure THereticRendererRules.AddFuzzCommand;
 begin
   TConsoleCommandRoutines.C_AddCmd('use32bitfuzzeffect', @THereticRendererRules.CmdUse32BitFuzzEffect);
+end;
+
+procedure THereticRendererRules.FuzzEffectChanged;
+begin
+  FFuzz.FuzzEffectChanged;
 end;
 
 end.

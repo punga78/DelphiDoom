@@ -257,6 +257,8 @@ uses
 {$IFNDEF STRIFE}
   // Strife fades (f_fade) instead of melting: no f_wipe
   DelphiDoom.Engine.GlRendererWipe,
+  // the spectre effect: r_col_fz of Strife has no R_InitFuzzTable
+  DelphiDoom.Engine.GlRendererFuzz,
 {$ENDIF}
 {$IFNDEF HEXEN}
   DelphiDoom.Engine.GlRendererBackScreen,
@@ -289,6 +291,7 @@ uses
 {$ENDIF}
 {$IFNDEF STRIFE}
   DelphiDoom.Engine.Renderer.Wipe,
+  DelphiDoom.Engine.Renderer.Fuzz,
 {$ENDIF}
 {$IFNDEF HEXEN}
   DelphiDoom.Engine.Renderer.BackScreen,
@@ -479,6 +482,9 @@ uses
   DelphiDoom.Engine.Renderer.Hud.Intf,
   DelphiDoom.Engine.Renderer.RuleSteps.Intf,
   DelphiDoom.Engine.Renderer.ColormapSteps.Intf,
+{$IFNDEF STRIFE}
+  DelphiDoom.Engine.Renderer.Fuzz.Intf,
+{$ENDIF}
   DelphiDoom.Engine.Renderer.Surface.Intf,
   hu_stuff,
   DelphiDoom.ActorDef.Types,
@@ -1169,6 +1175,19 @@ begin
 {$ENDIF}
 end;
 
+{$IFNDEF STRIFE}
+// The spectre effect of the renderer rules of Doom, Heretic and Hexen: the table of the offsets and the
+// drawing routines after the console command (Strife has no such table)
+function ComposeRendererFuzz: IEngineRendererFuzz;
+begin
+{$IFDEF OPENGL}
+  Result := TEngineGlRendererFuzz.Create;
+{$ELSE}
+  Result := TEngineRendererFuzz.Create;
+{$ENDIF}
+end;
+{$ENDIF}
+
 // The 2D drawing surface of the renderer of the program: v_video (V_Init, the stretch of the
 // pages), the overlay of the scripts and the external textures of the pages (8 or 32 bit screen)
 function ComposeRendererSurface: IEngineRendererSurface;
@@ -1443,11 +1462,12 @@ begin
     I_Error('ComposeEngine(): the game %s has no profile of the renderer', [_GAME]);
   LProfile := TRendererProfiles.ForGame(LGame);
 {$IF DEFINED(DOOM)}
-  TRendererData.R_ConfigureGameRules(TDoomRendererRules.Create(ARendererSteps, AColormapSteps));
+  TRendererData.R_ConfigureGameRules(TDoomRendererRules.Create(ARendererSteps, AColormapSteps,
+    ComposeRendererFuzz));
 {$ELSEIF DEFINED(HERETIC)}
-  TRendererData.R_ConfigureGameRules(THereticRendererRules.Create(ARendererSteps));
+  TRendererData.R_ConfigureGameRules(THereticRendererRules.Create(ARendererSteps, ComposeRendererFuzz));
 {$ELSEIF DEFINED(HEXEN)}
-  TRendererData.R_ConfigureGameRules(THexenRendererRules.Create(ARendererSteps));
+  TRendererData.R_ConfigureGameRules(THexenRendererRules.Create(ARendererSteps, ComposeRendererFuzz));
 {$ELSE}
   TRendererData.R_ConfigureGameRules(TStrifeRendererRules.Create(ARendererSteps, AColormapSteps));
 {$ENDIF}

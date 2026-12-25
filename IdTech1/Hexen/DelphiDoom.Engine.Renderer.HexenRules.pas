@@ -13,15 +13,23 @@ unit DelphiDoom.Engine.Renderer.HexenRules;
 interface
 
 uses
+  System.SysUtils,
   d_player,
-  DelphiDoom.Engine.Renderer.PlainColormapRules;
+  DelphiDoom.Engine.Renderer.PlainColormapRules,
+  DelphiDoom.Engine.Renderer.RuleSteps.Intf,
+  DelphiDoom.Engine.Renderer.Fuzz.Intf;
 
 type
   /// <summary>Hexen: the animated flats of p_anim, the second sky, the earthquake and the fog map</summary>
   THexenRendererRules = class(TRendererPlainColormapRules)
   strict private
+    FFuzz: IEngineRendererFuzz;
     class procedure CmdUseClassicFuzzEffect(const AParm: string = ''); static;
   public
+    /// <summary>
+    ///   AFuzz is the spectre effect of the renderer of the program (issue #252): EArgumentNilException if nil
+    /// </summary>
+    constructor Create(const ARendererSteps: IEngineRendererRuleSteps; const AFuzz: IEngineRendererFuzz);
     /// <summary>FOGMAP, kept in fogmaplump</summary>
     function FindFogMapLump: Integer; override;
     /// <summary>Kept in colormaplump</summary>
@@ -30,10 +38,12 @@ type
     function AnimatedFlats: TArray<Integer>; override;
     /// <summary>The animated textures and the two skies</summary>
     function ExtraTextures: TArray<Integer>; override;
-    /// <summary>TRendererColFzDrawers.R_InitFuzzTable</summary>
+    /// <summary>IEngineRendererFuzz.InitFuzzTable</summary>
     procedure InitFuzzTable; override;
     /// <summary>useclassicfuzzeffect</summary>
     procedure AddFuzzCommand; override;
+    /// <summary>IEngineRendererFuzz.FuzzEffectChanged</summary>
+    procedure FuzzEffectChanged; override;
     /// <summary>Shakes the view of the player hit by a quake</summary>
     procedure ApplyQuake(const APlayer: Pplayer_t); override;
     /// <summary>Sets skytopy from the look direction</summary>
@@ -54,14 +64,20 @@ uses
   m_rnd,
   p_anim,
   w_wad,
-{$IFNDEF OPENGL}
-  r_col_fz,
-{$ENDIF}
   r_data,
   r_main,
   r_sky;
 
 { THexenRendererRules }
+
+constructor THexenRendererRules.Create(const ARendererSteps: IEngineRendererRuleSteps;
+  const AFuzz: IEngineRendererFuzz);
+begin
+  inherited Create(ARendererSteps);
+  if not Assigned(AFuzz) then
+    raise EArgumentNilException.Create('AFuzz');
+  FFuzz := AFuzz;
+end;
 
 class procedure THexenRendererRules.CmdUseClassicFuzzEffect(const AParm: string = '');
 var
@@ -77,9 +93,8 @@ begin
   if LUse <> TRendererMain.useclassicfuzzeffect then
   begin
     TRendererMain.useclassicfuzzeffect := LUse;
-{$IFNDEF OPENGL}
-    TRendererMain.R_SetRenderingFunctions;
-{$ENDIF}
+    // the command is a static method (C_AddCmd wants a procedure): the rules are asked through r_data
+    TRendererData.R_GameRules.FuzzEffectChanged;
   end;
   CmdUseClassicFuzzEffect;
 end;
@@ -119,14 +134,17 @@ end;
 
 procedure THexenRendererRules.InitFuzzTable;
 begin
-{$IFNDEF OPENGL}
-  TRendererColFzDrawers.R_InitFuzzTable;
-{$ENDIF}
+  FFuzz.InitFuzzTable;
 end;
 
 procedure THexenRendererRules.AddFuzzCommand;
 begin
   TConsoleCommandRoutines.C_AddCmd('useclassicfuzzeffect', @THexenRendererRules.CmdUseClassicFuzzEffect);
+end;
+
+procedure THexenRendererRules.FuzzEffectChanged;
+begin
+  FFuzz.FuzzEffectChanged;
 end;
 
 procedure THexenRendererRules.ApplyQuake(const APlayer: Pplayer_t);

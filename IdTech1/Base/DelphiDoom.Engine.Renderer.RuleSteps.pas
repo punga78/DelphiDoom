@@ -28,12 +28,16 @@ type
     /// <summary>SCREENHEIGHT less V_PreserveY of AStatusBarHeight, V_PreserveY of AStatusBarY and 10</summary>
     procedure ViewHeightsAboveStatusBar(const AStatusBarY, AStatusBarHeight: Integer;
       out AFullViewHeight, ABlockBase, ABlockDivisor: Integer);
+    /// <summary>TRendererDraw.R_PlayerViewBlanc with aprox_black (R_AdjustChaseCamera of r_camera)</summary>
+    procedure BlankBehindChaseCamera;
   end;
 
 implementation
 
 uses
   doomdef,
+  r_data,
+  r_draw,
   v_video;
 
 { TEngineRendererRuleSteps }
@@ -52,6 +56,11 @@ begin
   AFullViewHeight := TGameDefState.SCREENHEIGHT - TVideoRoutines.V_PreserveY(AStatusBarHeight);
   ABlockBase := TVideoRoutines.V_PreserveY(AStatusBarY);
   ABlockDivisor := 10;
+end;
+
+procedure TEngineRendererRuleSteps.BlankBehindChaseCamera;
+begin
+  TRendererDraw.R_PlayerViewBlanc(TRendererData.aprox_black);
 end;
 
 end.

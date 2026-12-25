@@ -13,25 +13,38 @@ unit DelphiDoom.Engine.Renderer.DoomRules;
 interface
 
 uses
+  // first: d_delphi declares PByteArray too, and the last unit wins
+  System.SysUtils,
   d_delphi,
   DelphiDoom.Palette.Intf,
-  DelphiDoom.Engine.Renderer.CustomColormapRules;
+  DelphiDoom.Engine.Renderer.CustomColormapRules,
+  DelphiDoom.Engine.Renderer.RuleSteps.Intf,
+  DelphiDoom.Engine.Renderer.ColormapSteps.Intf,
+  DelphiDoom.Engine.Renderer.Fuzz.Intf;
 
 type
   /// <summary>Doom (and Radix and Speed Haste, that are built on it)</summary>
   TDoomRendererRules = class(TRendererCustomColormapRules)
   strict private
+    FFuzz: IEngineRendererFuzz;
     class procedure CmdUse32BitFuzzEffect(const AParm: string = ''); static;
   public
+    /// <summary>
+    ///   AFuzz is the spectre effect of the renderer of the program (issue #252): EArgumentNilException if nil
+    /// </summary>
+    constructor Create(const ARendererSteps: IEngineRendererRuleSteps;
+      const AColormapSteps: IEngineRendererColormapSteps; const AFuzz: IEngineRendererFuzz);
     /// <summary>Fills inversecolormap32, the colours of the invulnerability</summary>
     procedure BuildInverseColormap(const APreparer: IColormapPreparer; const AColormap: TArray<Byte>;
       const AColors: TArray<Cardinal>); override;
-    /// <summary>TRendererColFzDrawers.R_InitFuzzTable</summary>
+    /// <summary>IEngineRendererFuzz.InitFuzzTable</summary>
     procedure InitFuzzTable; override;
     /// <summary>The view ends at ST_Y (IEngineRendererRuleSteps.ViewHeights)</summary>
     procedure ViewHeights(out AFullViewHeight, ABlockBase, ABlockDivisor: Integer); override;
     /// <summary>use32bitfuzzeffect</summary>
     procedure AddFuzzCommand; override;
+    /// <summary>IEngineRendererFuzz.FuzzEffectChanged</summary>
+    procedure FuzzEffectChanged; override;
   end;
 
 implementation
@@ -44,13 +57,19 @@ uses
   r_data,
   r_defs,
   r_main,
-{$IFNDEF OPENGL}
-  r_col_fz,
-{$ENDIF}
   v_data,
   st_stuff;
 
 { TDoomRendererRules }
+
+constructor TDoomRendererRules.Create(const ARendererSteps: IEngineRendererRuleSteps;
+  const AColormapSteps: IEngineRendererColormapSteps; const AFuzz: IEngineRendererFuzz);
+begin
+  inherited Create(ARendererSteps, AColormapSteps);
+  if not Assigned(AFuzz) then
+    raise EArgumentNilException.Create('AFuzz');
+  FFuzz := AFuzz;
+end;
 
 class procedure TDoomRendererRules.CmdUse32BitFuzzEffect(const AParm: string = '');
 var
@@ -66,9 +85,8 @@ begin
   if LUse <> TRendererMain.use32bitfuzzeffect then
   begin
     TRendererMain.use32bitfuzzeffect := LUse;
-{$IFNDEF OPENGL}
-    TRendererMain.R_SetRenderingFunctions;
-{$ENDIF}
+    // the command is a static method (C_AddCmd wants a procedure): the rules are asked through r_data
+    TRendererData.R_GameRules.FuzzEffectChanged;
   end;
   CmdUse32BitFuzzEffect;
 end;
@@ -86,9 +104,7 @@ end;
 
 procedure TDoomRendererRules.InitFuzzTable;
 begin
-{$IFNDEF OPENGL}
-  TRendererColFzDrawers.R_InitFuzzTable;
-{$ENDIF}
+  FFuzz.InitFuzzTable;
 end;
 
 procedure TDoomRendererRules.ViewHeights(out AFullViewHeight, ABlockBase, ABlockDivisor: Integer);
@@ -99,6 +115,11 @@ end;
 procedure TDoomRendererRules.AddFuzzCommand;
 begin
   TConsoleCommandRoutines.C_AddCmd('use32bitfuzzeffect', @TDoomRendererRules.CmdUse32BitFuzzEffect);
+end;
+
+procedure TDoomRendererRules.FuzzEffectChanged;
+begin
+  FFuzz.FuzzEffectChanged;
 end;
 
 end.

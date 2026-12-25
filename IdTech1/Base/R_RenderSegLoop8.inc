@@ -62,7 +62,8 @@ begin
         TRendererPlane.ceilingplane.top[rwx] := top;
         TRendererPlane.ceilingplane.bottom[rwx] := bottom;
         {$IFDEF DEBUG}
-        TRendererDebug.R_DebugCheckVisPlane(TRendererPlane.ceilingplane);
+        TRendererDebug.R_DebugCheckVisPlane(TRendererPlane.ceilingplane.top, TRendererPlane.ceilingplane.bottom,
+          TRendererPlane.ceilingplane.minx, TRendererPlane.ceilingplane.maxx);
         {$ENDIF}
       end;
       // SoM: this should be set here
@@ -101,7 +102,8 @@ begin
         TRendererPlane.floorplane.top[rwx] := top;
         TRendererPlane.floorplane.bottom[rwx] := bottom;
         {$IFDEF DEBUG}
-        TRendererDebug.R_DebugCheckVisPlane(TRendererPlane.floorplane);
+        TRendererDebug.R_DebugCheckVisPlane(TRendererPlane.floorplane.top, TRendererPlane.floorplane.bottom,
+          TRendererPlane.floorplane.minx, TRendererPlane.floorplane.maxx);
         {$ENDIF}
       end;
       // SoM: this should be set here to prevent overdraw

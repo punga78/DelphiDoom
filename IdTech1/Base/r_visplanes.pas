@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit r_visplanes;
+
+{$I Doom32.inc}
 
 interface
 
@@ -47,7 +47,7 @@ type
   siheightarray_t = array[0..MAXHEIGHT - 1] of smallint;
   Psiheightarray_t = ^siheightarray_t;
 
-  visslope_t = record
+  visslope_t = record // stile-ok: S06 historical name, shared with the original project
     miny: integer;
     maxy: integer;
 {$IFDEF DEBUG}
@@ -70,17 +70,17 @@ const
   iVISEND = integer($FFFFFFFF);
 
 type
-{$IFNDEF OPENGL}
+  // declared in the two programs (issue #252): types only, the OpenGL visplane has no columns
   visindex_t = word;
   visindex_tArray = packed array[-1..MAXWIDTH] of visindex_t;
   Pvisindex_tArray = ^visindex_tArray;
-{$ENDIF}
 
 //
 // Now what is a visplane, anyway?
 //
   Pvisplane_t = ^visplane_t;
-  visplane_t = packed record
+  // stile-ok: S05 historic unit of the records of the visplanes, shared with the original project
+  visplane_t = packed record // stile-ok: S06 historical name, shared with the original project
     height: fixed_t;
     picnum: integer;
     lightlevel: integer;
@@ -116,7 +116,7 @@ type
 
 {$IFNDEF OPENGL}
 type
-  visplane3d_t = packed record
+  visplane3d_t = packed record // stile-ok: S06 historical name, shared with the original project
     vis: Pvisplane_t;
     realtop: PSmallIntArray;      // JVAL: 3d Floors
     realbottom: PSmallIntArray;   // JVAL: 3d Floors

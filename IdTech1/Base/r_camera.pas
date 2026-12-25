@@ -74,11 +74,10 @@ uses
   udmf_telept,
   r_defs,
   r_main,
-  r_data,
 {$IFNDEF CPUX86}
   DelphiDoom.Renderer.X87,
 {$ENDIF}
-  r_draw;
+  r_data;
 
 const
   CAMERARADIOUS = 8 * FRACUNIT;
@@ -136,10 +135,9 @@ begin
       LDy := LDy * 31 div 32;
       inc(LLoops);
     until LLoops > 64;
-{$IFNDEF OPENGL}
+    // the software blanks the view, OpenGL does nothing (issue #252): asked only when the camera was pulled in
     if LLoops > 1 then
-      TRendererDraw.R_PlayerViewBlanc(TRendererData.aprox_black);
-{$ENDIF}
+      TRendererData.R_GameRules.BlankBehindChaseCamera;
     TRendererMain.viewx := LCx;
     TRendererMain.viewy := LCy;
 

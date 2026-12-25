@@ -15,8 +15,9 @@ interface
 type
   /// <summary>
   ///   The part of the renderer rules of the games (DelphiDoom.Engine.Renderer.*Rules) that depends on
-  ///   the renderer of the program (issue #252, slice 5): the height of the view above the status bar.
-  ///   Cold: when the size of the view changes (R_ExecuteSetViewSize)
+  ///   the renderer of the program (issue #252, slice 5): the height of the view above the status bar and
+  ///   the blank view behind the chase camera. Cold: when the size of the view changes
+  ///   (R_ExecuteSetViewSize) and in the frames where the chase camera is pulled in
   /// </summary>
   IEngineRendererRuleSteps = interface
     ['{3B7C9E41-5A2D-4F86-B1E3-7D0C4A9F2E58}']
@@ -31,6 +32,13 @@ type
     /// </summary>
     procedure ViewHeightsAboveStatusBar(const AStatusBarY, AStatusBarHeight: Integer;
       out AFullViewHeight, ABlockBase, ABlockDivisor: Integer);
+    /// <summary>
+    ///   The chase camera had to come nearer the player to see him (R_AdjustChaseCamera of r_camera): the
+    ///   software blanks the view with the colour nearest to black, so that what the view does not cover is
+    ///   not left from the frame before; nothing in OpenGL. Only in the frames where the camera is pulled
+    ///   in, never per column or per pixel
+    /// </summary>
+    procedure BlankBehindChaseCamera;
   end;
 
 implementation

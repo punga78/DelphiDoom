@@ -1350,9 +1350,8 @@ begin
   R_InitFlats;
   R_InitSpriteLumps;
   R_InitColormaps;
-{$IFNDEF OPENGL}
+  // nothing in OpenGL and in Strife: the renderer rules ask the spectre effect of the program (issue #252)
   R_GameRules.InitFuzzTable;
-{$ENDIF}
 end;
 
 //==============================================================================
