@@ -190,6 +190,10 @@ Valore altissimo: tutto cio' che si sa viene da un copione automatico. **Build**
 ### C5. 64 bit: gara intera, schermate, salvataggi
 - [ ] **Build**: `Tools\build.bat SpeedHaste32 Release Win64`; **comando**: `bin\Win64\Release\Speed\SpeedHaste32.exe -warp 1 1`. Documentato: lo stato della gara a 64 bit e' uguale a quello a 32; **non provati** la gara intera con finestra, le schermate e i salvataggi. Salvare e caricare a 64 bit, e un salvataggio fatto a 32 bit caricato a 64.
 
+### C6. GLSpeedHaste32 — **mai avviato** (#290)
+- [ ] **Build**: `Tools\build.bat GLSpeedHaste32 Release`; **comando**: `bin\Win32\Release\Speed\GLSpeedHaste32.exe -warp 1 1`.
+- **Osservare**: pista (`FMAPnn` di 4096x4096), muri, cielo con le montagne, auto a sprite, display, menu e classifiche come in C1 e C3; nessun `I_Error`. I modelli 3D delle auto non ci sono.
+
 ---
 
 ## D. Warcraft32 (issue #198, #199, #200, #203, #238)

@@ -39,3 +39,4 @@ Accanto all'eseguibile servono `SPEEDH.JCL` (i dati del gioco, non sono nel repo
 * `W_AddFile` traduce `SPEEDH.JCL` con `IdTech1\Speed` (`IdTech1\Base\DelphiDoom.Engine.Speed.DataConverter.pas`); il livello si carica con le regole di Doom piu' `DelphiDoom.Engine.Level.SpeedRules.pas` (in questa cartella), che legge il percorso della gara.
 * A runtime (shareware): carica E1M1 (88 punti di percorso, 19 posizioni di partenza) e resta nel livello; si vedono l'erba del circuito e i muri con i cartelloni. Non ci sono ancora le auto, la gara, l'HUD, il menu, il cielo del circuito: il giocatore e' il marine di Doom a piedi.
 * Che cosa manca e il censimento delle unit del fork: `IdTech1\Speed\CLAUDE.md`.
+* `GLSpeedHaste32` (`Tools\build.bat GLSpeedHaste32`) e' lo stesso gioco con il renderer OpenGL (auto a sprite, senza i modelli I3D); compilato, non provato a schermo.

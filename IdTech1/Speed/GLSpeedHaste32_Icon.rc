@@ -1,0 +1,3 @@
+// Icon of GLSpeedHaste32.exe (resource MAINICON, read by LoadIcon and by the shell).
+// Referenced by {$R} in GLSpeedHaste32.dpr and compiled by MSBuild (RcCompile item in GLSpeedHaste32.dproj): no generated .res is versioned.
+MAINICON ICON "speed.ico"

@@ -34,6 +34,9 @@
         <Projects Include="IdTech1\Speed\SpeedHaste32.dproj">
             <Dependencies/>
         </Projects>
+        <Projects Include="IdTech1\Speed\GLSpeedHaste32.dproj">
+            <Dependencies/>
+        </Projects>
         <Projects Include="Games\Keen\Keen32.dproj">
             <Dependencies/>
         </Projects>
@@ -147,6 +150,15 @@
     <Target Name="SpeedHaste32:Make">
         <MSBuild Projects="IdTech1\Speed\SpeedHaste32.dproj" Targets="Make"/>
     </Target>
+    <Target Name="GLSpeedHaste32">
+        <MSBuild Projects="IdTech1\Speed\GLSpeedHaste32.dproj"/>
+    </Target>
+    <Target Name="GLSpeedHaste32:Clean">
+        <MSBuild Projects="IdTech1\Speed\GLSpeedHaste32.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="GLSpeedHaste32:Make">
+        <MSBuild Projects="IdTech1\Speed\GLSpeedHaste32.dproj" Targets="Make"/>
+    </Target>
     <Target Name="Keen32">
         <MSBuild Projects="Games\Keen\Keen32.dproj"/>
     </Target>
@@ -193,13 +205,13 @@
         <MSBuild Projects="Games\OpenXcom\Xcom32.dproj" Targets="Make"/>
     </Target>
     <Target Name="Build">
-        <CallTarget Targets="Doom32;GLDoom32;Heretic32;GLHeretic32;Hexen32;GLHexen32;Strife32;GLStrife32;Radix32;SpeedHaste32;Keen32;Greed32;Warcraft32;Speed32;Xcom32"/>
+        <CallTarget Targets="Doom32;GLDoom32;Heretic32;GLHeretic32;Hexen32;GLHexen32;Strife32;GLStrife32;Radix32;SpeedHaste32;GLSpeedHaste32;Keen32;Greed32;Warcraft32;Speed32;Xcom32"/>
     </Target>
     <Target Name="Clean">
-        <CallTarget Targets="Doom32:Clean;GLDoom32:Clean;Heretic32:Clean;GLHeretic32:Clean;Hexen32:Clean;GLHexen32:Clean;Strife32:Clean;GLStrife32:Clean;Radix32:Clean;SpeedHaste32:Clean;Keen32:Clean;Greed32:Clean;Warcraft32:Clean;Speed32:Clean;Xcom32:Clean"/>
+        <CallTarget Targets="Doom32:Clean;GLDoom32:Clean;Heretic32:Clean;GLHeretic32:Clean;Hexen32:Clean;GLHexen32:Clean;Strife32:Clean;GLStrife32:Clean;Radix32:Clean;SpeedHaste32:Clean;GLSpeedHaste32:Clean;Keen32:Clean;Greed32:Clean;Warcraft32:Clean;Speed32:Clean;Xcom32:Clean"/>
     </Target>
     <Target Name="Make">
-        <CallTarget Targets="Doom32:Make;GLDoom32:Make;Heretic32:Make;GLHeretic32:Make;Hexen32:Make;GLHexen32:Make;Strife32:Make;GLStrife32:Make;Radix32:Make;SpeedHaste32:Make;Keen32:Make;Greed32:Make;Warcraft32:Make;Speed32:Make;Xcom32:Make"/>
+        <CallTarget Targets="Doom32:Make;GLDoom32:Make;Heretic32:Make;GLHeretic32:Make;Hexen32:Make;GLHexen32:Make;Strife32:Make;GLStrife32:Make;Radix32:Make;SpeedHaste32:Make;GLSpeedHaste32:Make;Keen32:Make;Greed32:Make;Warcraft32:Make;Speed32:Make;Xcom32:Make"/>
     </Target>
     <Import Project="$(BDS)\Bin\CodeGear.Group.Targets" Condition="Exists('$(BDS)\Bin\CodeGear.Group.Targets')"/>
 </Project>
