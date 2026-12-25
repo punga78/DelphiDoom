@@ -30,7 +30,8 @@ type
     /// <summary>
     ///   The picture of a sprite of ASpriteWidth x ASpriteHeight pixels of the game, AScale pixels of the screen for
     ///   each: APixels holds ASpriteWidth x AScale by ASpriteHeight x AScale pixels $AARRGGBB, rows from the top.
-    ///   False, with the reason, when the file is not one the decoder can read or does not fit the sprite
+    ///   False, with the reason, when the file is not one the decoder can read or does not fit the sprite. True with a
+    ///   reason: the picture is used, and the reason is a warning about it (something of the file is not drawn)
     /// </summary>
     function Decode(const AData: TBytes; ASpriteWidth, ASpriteHeight, AScale: Integer;
       out APixels: TArray<Cardinal>; out AReason: string): Boolean;

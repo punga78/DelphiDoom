@@ -6,6 +6,7 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 the Games\Xcom libraries have no shared include file
 unit DelphiDoom.Tests.XcomEngine.InkComposer;
 
 interface
@@ -30,6 +31,7 @@ type
       BACK = 10;
       TEXT_INDEX = 200;
       INK_INDEX = 201;
+      VEIL_INDEX = 50;
       WIDGET_X = 10;
       WIDGET_Y = 20;
       WIDGET_SIZE = 8;
@@ -92,6 +94,13 @@ type
     procedure LoSchermoAIndiciNonDovrebbeCambiare;
     [Test]
     procedure ATreVolteOgniPixelDelGiocoDovrebbeAvereNoveValori;
+    [Test]
+    procedure IlBordoDelTestoDovrebbeStareSopraUnVeloSottoLInchiostro;
+    [Test]
+    procedure IlBordoDelTestoDovrebbeEssereCopertoDaUnVeloSopraTutto;
+  private
+    /// <summary>An opaque veil of VEIL_INDEX over the widget, then a text with ink on its pixel and beside it</summary>
+    procedure WriteOverVeil(AUnderInk: Boolean);
   end;
 
 implementation
@@ -447,6 +456,45 @@ begin
   Assert.AreEqual(ColorOf(INK_INDEX), Frame(3, 3, 2, 2));
   Assert.AreEqual(ColorOf(BACK), Frame(3, 3, 0, 0));
   Assert.AreEqual(ColorOf(BACK), Frame(3, 3, 1, 2));
+end;
+
+procedure TTestXcomTrueColorComposerInk.WriteOverVeil(AUnderInk: Boolean);
+var
+  LInk: TXcomInkBuffer;
+  LVeil: TXcomTrueColorPixels;
+  LIndex: Integer;
+begin
+  MakeScreen(640, 400);
+  SetLength(LVeil, WIDGET_SIZE * 2 * WIDGET_SIZE * 2);
+  for LIndex := 0 to High(LVeil) do
+    LVeil[LIndex] := ColorOf(VEIL_INDEX);
+  // the veil is of the widget drawn first: the text is written over it afterwards
+  (FComposerRef as IXcomTintLayers).AddTintLayer(FScreen.GetSurface, WIDGET_X, WIDGET_Y, WIDGET_SIZE, WIDGET_SIZE,
+    LVeil, 1, AUnderInk);
+  LInk := NewInk;
+  LInk.Put(6, 6, TXcomInkBuffer.Pack(INK_INDEX, 255, 0, 0));
+  // the edge of the character, on a pixel of the game the text of the picture does not have
+  LInk.Put(8, 6, TXcomInkBuffer.Pack(INK_INDEX, 128, 0, 0));
+  Leave(LInk);
+  FScreen.Flip;
+end;
+
+procedure TTestXcomTrueColorComposerInk.IlBordoDelTestoDovrebbeStareSopraUnVeloSottoLInchiostro;
+begin
+  WriteOverVeil(True);
+  Assert.AreEqual(Mixed(VEIL_INDEX, INK_INDEX, 128), Frame(4, 3, 0, 0));
+  Assert.AreEqual(ColorOf(VEIL_INDEX), Frame(4, 3, 1, 0));
+  Assert.AreEqual(ColorOf(VEIL_INDEX), Frame(0, 0, 0, 0));
+  // where the text of the picture is, the veil has no say
+  Assert.AreEqual(ColorOf(INK_INDEX), Frame(3, 3, 0, 0));
+  Assert.AreEqual(ColorOf(BACK), Frame(3, 3, 1, 1));
+end;
+
+procedure TTestXcomTrueColorComposerInk.IlBordoDelTestoDovrebbeEssereCopertoDaUnVeloSopraTutto;
+begin
+  // the veils of the globe (issue 212): over everything, as before
+  WriteOverVeil(False);
+  Assert.AreEqual(ColorOf(VEIL_INDEX), Frame(4, 3, 0, 0));
 end;
 
 end.

@@ -49,7 +49,7 @@ implementation
 uses
   DelphiDoom.Xcom.Image, DelphiDoom.Xcom.SpriteSheet, DelphiDoom.Xcom.MapPicture, DelphiDoom.Xcom.ImageExporter,
   DelphiDoom.Xcom.BattlescapePalette, DelphiDoom.Xcom.Composition, DelphiDoom.Png.Provider,
-  DelphiDoom.XcomEngine.DiskFileSystem, DelphiDoom.XcomEngine.HdPackBuilder;
+  DelphiDoom.XcomEngine.DiskFileSystem, DelphiDoom.XcomEngine.HdPackBuilder, DelphiDoom.Xcom.SpriteFrameSize;
 
 const
   PALETTE_FOLDER = 'GEODATA';
@@ -88,7 +88,8 @@ begin
   ASay('  -columns  frames in a row of the sheet of sprites (default 16)');
   ASay('  -hdpack   a folder: the sprites of every -pck (repeatable) are enlarged into an HD pack, one PNG a frame,');
   ASay('            for Xcom32 -hd; files already there are kept. -scale 2..4 (default 2), -sharp keeps only the colors');
-  ASay('            of the game, -pal default 4. The pictures derive from the data of the game: do not share them');
+  ASay('            of the game, -pal default 4. Without -w and -h each set has the size the game gives it (BIGOBS.PCK');
+  ASay('            32 x 48, X1.PCK 128 x 64). The pictures derive from the data of the game: do not share them');
 end;
 
 function TXcomExportTool.ResolveFolders(const AFolders: TArray<string>): TArray<string>;
@@ -174,16 +175,9 @@ var
   LFile: string;
   LSetName: string;
   LTabFile: string;
-  LWidth: Integer;
-  LHeight: Integer;
+  LSize: TXcomSpriteFrameSize;
   LTally: TXcomHdPackTally;
 begin
-  LWidth := AArguments.Width;
-  if LWidth = 0 then
-    LWidth := SPRITE_WIDTH;
-  LHeight := AArguments.Height;
-  if LHeight = 0 then
-    LHeight := SPRITE_HEIGHT;
   LBuilder := TXcomHdPackBuilder.Create(TXcomDiskFileSystem.Create, TPngProvider.Client, AArguments.HdPackFolder);
   try
     for LFile in AArguments.InputFiles do
@@ -193,7 +187,13 @@ begin
       if Length(AArguments.InputFiles) = 1 then
         LTabFile := AArguments.TabFile;
       LSetName := TXcomHdPackBuilder.SetNameOf(LFile);
-      LTally := LBuilder.Add(LSetName, AData.LoadImageSet(LFile, LTabFile, LWidth, LHeight, APalette),
+      // without -w and -h each set has the size the game knows it by
+      LSize := TXcomSpriteFrameSize.ForSet(LFile);
+      if AArguments.Width <> 0 then
+        LSize.Width := AArguments.Width;
+      if AArguments.Height <> 0 then
+        LSize.Height := AArguments.Height;
+      LTally := LBuilder.Add(LSetName, AData.LoadImageSet(LFile, LTabFile, LSize.Width, LSize.Height, APalette),
         AArguments.Scale, AArguments.Sharp);
       FSay(Format('%s: %d written, %d kept, %d empty', [LSetName, LTally.Written, LTally.Kept, LTally.Empty]));
     end;

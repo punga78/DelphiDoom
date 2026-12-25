@@ -41,6 +41,20 @@ type
     procedure SenzaViewBoxLeUnitaDovrebberoEssereIPixelDelloSprite;
     [Test]
     procedure UnoSvgCheNonSiLeggeDovrebbeEssereRifiutatoConIlMotivo;
+    [Test]
+    [TestCase('testo', '<text x="0">a</text>|text', '|')]
+    [TestCase('use in un gruppo', '<g><use href="#a"/></g>|use', '|')]
+    [TestCase('css in defs', '<defs><style>rect{}</style></defs>|style', '|')]
+    [TestCase('ritaglio', '<rect width="1" height="1" clip-path="url(#c)"/>|clip-path', '|')]
+    [TestCase('tratteggio nello stile', '<rect width="1" height="1" style="stroke-dasharray: 2 1"/>|stroke-dasharray',
+      '|')]
+    [TestCase('fuoco del radiale', '<radialGradient cx="0.5" fx="0.2"/>|fx/fy', '|')]
+    procedure CioCheNonSiDisegnaDovrebbeEssereDettoUnaVoltaSola(const AContent, AName: string);
+    [Test]
+    [TestCase('valori none', '<rect width="1" height="1" clip-path="none" style="filter:none"/>')]
+    [TestCase('fuoco nel centro', '<radialGradient cx="0.5" cy="0.5" fx="0.5" fy="0.5"/>')]
+    [TestCase('metadati dell''editor', '<metadata/><title>a</title>')]
+    procedure CioCheNonCambiaIlDisegnoNonDovrebbeDareAvvisi(const AContent: string);
   end;
 
 implementation
@@ -127,6 +141,23 @@ begin
   Assert.IsNull(FCatalogRef.Find('CURSOR.PCK', 2, 4, 4, 2));
   Assert.AreEqual(1, Integer(Length(FCatalogRef.Warnings)));
   Assert.Contains(FCatalogRef.Warnings[0], 'not closed');
+end;
+
+procedure TTestXcomSvgDecoder.CioCheNonSiDisegnaDovrebbeEssereDettoUnaVoltaSola(const AContent, AName: string);
+begin
+  FFiles.Add('CURSOR.PCK', 3, 'svg', FileOf('<svg viewBox="0 0 4 4">' + AContent + AContent + '</svg>'));
+  Assert.IsNotNull(FCatalogRef.Find('CURSOR.PCK', 3, 4, 4, 2), 'il resto si disegna');
+  // another scale draws the file again: the warning is not repeated
+  Assert.IsNotNull(FCatalogRef.Find('CURSOR.PCK', 3, 4, 4, 3));
+  Assert.AreEqual(1, Integer(Length(FCatalogRef.Warnings)));
+  Assert.EndsWith(': ' + AName, FCatalogRef.Warnings[0]);
+end;
+
+procedure TTestXcomSvgDecoder.CioCheNonCambiaIlDisegnoNonDovrebbeDareAvvisi(const AContent: string);
+begin
+  FFiles.Add('CURSOR.PCK', 4, 'svg', FileOf('<svg viewBox="0 0 4 4">' + AContent + '</svg>'));
+  Assert.IsNotNull(FCatalogRef.Find('CURSOR.PCK', 4, 4, 4, 2));
+  Assert.AreEqual(0, Integer(Length(FCatalogRef.Warnings)));
 end;
 
 end.
