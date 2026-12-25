@@ -157,6 +157,7 @@ class function TQ3RenderFactory.CreateRenderingHostRenderer(const AInner: IQ3Hos
 var
   LTables: TQ3RenderTables;
 begin
+  LTables := Default(TQ3RenderTables);
   LTables.System := ASystem;
   LTables.Table := CreateShaderTable(ASystem);
   LTables.Textures := ATextures;
@@ -193,6 +194,7 @@ begin
       LTexelGamma: Single;
     begin
       // R_Register, then R_InitImages: R_SetColorMappings before any image is made
+      Result := Default(TQ3RenderTables);
       LStartup := AStartup();
       LMappings := TQ3ColorMappings.Compute(LStartup.ColorMappings);
       Result.System := CreateSystem(AFileSystem, ALog, False,
@@ -202,6 +204,10 @@ begin
       Result.Settings.OverBrightBits := LMappings.OverBrightBits;
       Result.ShadowsOf := LStartup.ShadowsOf;
       Result.FlaresOf := LStartup.FlaresOf;
+      Result.VidWidth := LStartup.VidWidth;
+      Result.VidHeight := LStartup.VidHeight;
+      Result.Fullscreen := LStartup.ColorMappings.Fullscreen;
+      Result.DeviceSupportsGamma := LStartup.ColorMappings.DeviceSupportsGamma;
       Result.Textures := nil;
       if Assigned(AApi) then
       begin
@@ -246,6 +252,7 @@ begin
       begin
         Result := LAdapter.HostModelHandle(AHostHandle);
       end,
+      // SetVideo gives the size of the tables, when they have one
       ATables.Settings, 640, 480, LNow, ASink, ATables.Textures,
       function(AHostHandle: Integer): IQ3Skin
       begin
@@ -255,6 +262,7 @@ begin
   LRenderer.ShadowsOf := ATables.ShadowsOf;
   LRenderer.FlaresOf := ATables.FlaresOf;
   LAdapter.AttachRenderer(ATables.Table, LRenderer);
+  LAdapter.SetVideo(ATables.VidWidth, ATables.VidHeight, ATables.Fullscreen, ATables.DeviceSupportsGamma);
 end;
 
 end.

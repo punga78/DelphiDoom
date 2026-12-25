@@ -67,6 +67,11 @@ type
     FMarkCalls: Integer;
     FMarkFragments: Integer;
     FFonts: TQ3FontRegistrar;
+    // the mode of the screen (width 0: glconfig is the inner renderer's)
+    FVidWidth: Integer;
+    FVidHeight: Integer;
+    FFullscreen: Boolean;
+    FDeviceSupportsGamma: Boolean;
     procedure Warn(const AText: string);
     function FontsOfSystem: TQ3FontRegistrar;
     procedure RegisterSkinShaders(const ASkin: IQ3Skin);
@@ -131,6 +136,11 @@ type
     ///   recorder of GL calls between BeginFrame and EndFrame. The shader table is the one the renderer uses
     /// </summary>
     procedure AttachRenderer(const ATable: IQ3ShaderTable; const ARenderer: TQ3Renderer);
+    /// <summary>
+    ///   The size of the picture: the renderer draws in it and GlConfig says it. A width or height of 0 changes
+    ///   nothing
+    /// </summary>
+    procedure SetVideo(AWidth, AHeight: Integer; AFullscreen, ADeviceSupportsGamma: Boolean);
     /// <summary>The index in the shader table of a shader handle of the module (0, the default shader, if unknown)</summary>
     function HostShaderEntry(AHostHandle: Integer): Integer;
     /// <summary>The handle in the model registry of a model handle of the module (0 if unknown)</summary>
@@ -307,6 +317,7 @@ begin
     FTable := LTables.Table;
     FRenderer.Restart(FTable, FModels, LTables.Settings, LTables.Textures);
   end;
+  SetVideo(LTables.VidWidth, LTables.VidHeight, LTables.Fullscreen, LTables.DeviceSupportsGamma);
   Inc(FStartupCount);
 end;
 
@@ -717,9 +728,41 @@ begin
   Result := LResult.FragmentCount;
 end;
 
+procedure TQ3HostRendererAdapter.SetVideo(AWidth, AHeight: Integer; AFullscreen, ADeviceSupportsGamma: Boolean);
+begin
+  if (AWidth <= 0) or (AHeight <= 0) then
+    Exit;
+  FVidWidth := AWidth;
+  FVidHeight := AHeight;
+  FFullscreen := AFullscreen;
+  FDeviceSupportsGamma := ADeviceSupportsGamma;
+  if Assigned(FRenderer) then
+    FRenderer.SetVideoSize(AWidth, AHeight);
+end;
+
 function TQ3HostRendererAdapter.GlConfig: TBytes;
+const
+  // offsets in glconfig_t (tr_types.h)
+  OFFSET_SUPPORTS_GAMMA = 11292;
+  OFFSET_VID_WIDTH = 11304;
+  OFFSET_VID_HEIGHT = 11308;
+  OFFSET_WINDOW_ASPECT = 11312;
+  OFFSET_FULLSCREEN = 11320;
+
+  procedure PutInt(AOffset, AValue: Integer);
+  begin
+    PInteger(@Result[AOffset])^ := AValue;
+  end;
+
 begin
   Result := FInner.GlConfig;
+  if FVidWidth <= 0 then
+    Exit;
+  PutInt(OFFSET_SUPPORTS_GAMMA, Ord(FDeviceSupportsGamma));
+  PutInt(OFFSET_VID_WIDTH, FVidWidth);
+  PutInt(OFFSET_VID_HEIGHT, FVidHeight);
+  PutInt(OFFSET_WINDOW_ASPECT, TQ3SyscallArguments.FromSingle(FVidWidth / FVidHeight));
+  PutInt(OFFSET_FULLSCREEN, Ord(FFullscreen));
 end;
 
 end.

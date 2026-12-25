@@ -124,8 +124,10 @@ var
   LScreen: IQ3Screen;
 begin
   LFolder := OpenArenaFolder;
+  // sv_pure 0: the recorded cases are the game of a server that is not pure (with "cp" the player spawns elsewhere)
   Assert.IsTrue(TQ3CommandLine.Parse(['-fs_homepath', TPath.Combine(FHome, '1'), '-fs_basepath', LFolder,
-    '-noclient', '-listen', '+set', 'g_gametype', '0', '+set', 'sv_maxclients', '8', '+map', 'oa_dm2',
+    '-noclient', '-listen', '+set', 'sv_pure', '0', '+set', 'g_gametype', '0', '+set', 'sv_maxclients', '8', '+map',
+    'oa_dm2',
     '+addbot', 'Sarge', '3', '+addbot', 'Major', '3'], LOptions, LError), LError);
   FServer := TQuake3Factory.CreateDedicatedServer(LOptions, TQ3ClockAdapter.Create(FClock),
     procedure(AText: string)

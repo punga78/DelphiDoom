@@ -220,6 +220,8 @@ type
     ///   overbright bits)
     /// </summary>
     procedure SetSettings(const ASettings: TQ3RenderSettings);
+    /// <summary>glConfig.vidWidth and vidHeight: the viewport and the projection of the 2D pictures</summary>
+    procedure SetVideoSize(AWidth, AHeight: Integer);
     /// <summary>R_DeleteTextures of RE_Shutdown: every texture is forgotten and the store deletes them</summary>
     procedure DeleteTextures;
     /// <summary>
@@ -535,6 +537,12 @@ begin
   FTessShader := -1;
   FTessEntry := Default(TQ3ShaderEntry);
   FTessTimeOffset := 0;
+end;
+
+procedure TQ3Backend.SetVideoSize(AWidth, AHeight: Integer);
+begin
+  FVidWidth := AWidth;
+  FVidHeight := AHeight;
 end;
 
 function TQ3Backend.StageParams(const ABundle: TQ3TextureBundle): TQ3TextureParams;

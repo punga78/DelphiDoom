@@ -102,6 +102,9 @@ type
     ShadowsOf: TFunc<Integer>;
     /// <summary>r_flares, r_flareSize and r_flareFade, read at every frame; nil: the default of the settings</summary>
     FlaresOf: TFunc<TQ3FlareSettings>;
+    /// <summary>glConfig.vidWidth and vidHeight; 0: not said, 640 x 480 stays</summary>
+    VidWidth: Integer;
+    VidHeight: Integer;
     /// <summary>The defaults of tr_init.c on a full screen (picmip 1)</summary>
     class function Defaults: TQ3RenderStartup; static;
   end;
@@ -161,6 +164,8 @@ begin
   Result.PicMip := 1;
   Result.ShadowsOf := nil;
   Result.FlaresOf := nil;
+  Result.VidWidth := 0;
+  Result.VidHeight := 0;
 end;
 
 end.

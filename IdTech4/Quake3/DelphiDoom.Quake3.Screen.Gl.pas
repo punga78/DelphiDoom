@@ -14,14 +14,15 @@ interface
 
 uses
   DelphiDoom.Quake3.Screen.Intf, DelphiDoom.Quake3.Input.Intf, DelphiDoom.Q3Render.Context.Intf,
-  DelphiDoom.GameHost.Events.Intf, DelphiDoom.GameHost.Win.Window;
+  DelphiDoom.GameHost.Events.Intf, DelphiDoom.GameHost.Win.Window, DelphiDoom.Quake3.Video.Intf;
 
 type
   /// <summary>
   ///   A window of the given client size, in the middle of the work area, with a WGL context. While it is the one in
-  ///   the foreground it keeps the cursor: hidden, clipped to the picture and read as relative motion
+  ///   the foreground it keeps the cursor: hidden, clipped to the picture and read as relative motion. Full screen is
+  ///   a window without border over the monitor: the mode of the display does not change
   /// </summary>
-  TQ3GlScreen = class(TInterfacedObject, IQ3Screen)
+  TQ3GlScreen = class(TInterfacedObject, IQ3Screen, IQ3ScreenModes, IQ3GammaHardware)
   strict private
     FWindow: TGameHostWinWindow;
     FContext: IQ3GlContext;
@@ -39,6 +40,12 @@ type
     function Pump: Boolean;
     /// <inheritdoc/>
     function GetMouseLook: IQ3MouseLook;
+    /// <inheritdoc/>
+    procedure SetMode(AWidth, AHeight: Integer; AFullscreen: Boolean; out ADrawWidth, ADrawHeight: Integer);
+    /// <inheritdoc/>
+    function GetRamp(out ARamp: TQ3GammaRampTable): Boolean;
+    /// <inheritdoc/>
+    function SetRamp(const ARamp: TQ3GammaRampTable): Boolean;
   end;
 
 implementation
@@ -129,6 +136,45 @@ end;
 function TQ3GlScreen.GetMouseLook: IQ3MouseLook;
 begin
   Result := FMouseLook;
+end;
+
+procedure TQ3GlScreen.SetMode(AWidth, AHeight: Integer; AFullscreen: Boolean; out ADrawWidth, ADrawHeight: Integer);
+begin
+  // the window keeps its handle, so the context stays
+  FWindow.SetMode(AWidth, AHeight, AFullscreen);
+  ADrawWidth := AWidth;
+  ADrawHeight := AHeight;
+  if AFullscreen then
+  begin
+    ADrawWidth := FArea.ClientWidth;
+    ADrawHeight := FArea.ClientHeight;
+  end;
+end;
+
+function TQ3GlScreen.GetRamp(out ARamp: TQ3GammaRampTable): Boolean;
+var
+  LContext: HDC;
+begin
+  LContext := GetDC(FWindow.Handle);
+  try
+    Result := GetDeviceGammaRamp(LContext, ARamp);
+  finally
+    ReleaseDC(FWindow.Handle, LContext);
+  end;
+end;
+
+function TQ3GlScreen.SetRamp(const ARamp: TQ3GammaRampTable): Boolean;
+var
+  LContext: HDC;
+  LRamp: TQ3GammaRampTable;
+begin
+  LRamp := ARamp;
+  LContext := GetDC(FWindow.Handle);
+  try
+    Result := SetDeviceGammaRamp(LContext, LRamp);
+  finally
+    ReleaseDC(FWindow.Handle, LContext);
+  end;
 end;
 
 end.

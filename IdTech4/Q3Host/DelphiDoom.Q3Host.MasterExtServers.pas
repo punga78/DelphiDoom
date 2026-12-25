@@ -5,9 +5,9 @@
 {                                                                              }
 {  Format of the dpmaster protocol and of ioquake3, with no source of ioquake3  }
 {  in the repository and no answer of the C (see MasterExtResponse). The       }
-{  lists of the menus hold IPv4 addresses only: the IPv4 servers of an answer  }
-{  go to them through TQ3LanServers.AddMasterServers (the same path as         }
-{  getserversResponse), the IPv6 ones are counted and kept apart.              }
+{  IPv4 servers of an answer go to the lists of the menus through              }
+{  TQ3LanServers.AddMasterServers (the same path as getserversResponse), the   }
+{  IPv6 ones through AddMasterIpv6Servers.                                     }
 {                                                                              }
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
@@ -42,8 +42,8 @@ type
     /// </summary>
     class function Request(const AGame: AnsiString; const AArguments: TArray<AnsiString>): AnsiString; static;
     /// <summary>
-    ///   False when the datagram is not a getserversExtResponse; otherwise the servers go to the lists (IPv4) or are
-    ///   kept (IPv6) and the answer is printed
+    ///   False when the datagram is not a getserversExtResponse; otherwise the servers go to the lists (the IPv6 ones
+    ///   are kept in Ipv6Servers too) and the answer is printed
     /// </summary>
     function TryResponse(const AData: TBytes): Boolean;
     /// <summary>The IPv6 servers of the answers since the last Clear</summary>
@@ -55,7 +55,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Q3Host.MasterExtResponse;
+  DelphiDoom.Q3Host.MasterExtResponse, DelphiDoom.Q3Host.UiNetAddress;
 
 resourcestring
   SResponse = 'CL_ServersResponsePacket'#10;
@@ -94,7 +94,9 @@ var
   LIpv4: TArray<TQ3ServerAddress>;
   LAddress: TQ3ServerAddress;
   LServer: TQ3ExtServerAddress;
-  LTotal: Integer;
+  LIpv6: TArray<TQ3NetAddress>;
+  LListed: TQ3NetAddress;
+  LTotal, LAdded: Integer;
 begin
   Result := TQ3MasterExtResponse.Matches(AData);
   if not Result then
@@ -102,6 +104,7 @@ begin
   FPrint(AnsiString(SResponse));
   LServers := TQ3MasterExtResponse.Parse(AData);
   LIpv4 := nil;
+  LIpv6 := nil;
   for LServer in LServers do
     if LServer.Family = sfIp then
     begin
@@ -110,9 +113,17 @@ begin
       LIpv4 := LIpv4 + [LAddress];
     end
     else
+    begin
       FIpv6Servers := FIpv6Servers + [LServer];
+      LListed := Default(TQ3NetAddress);
+      LListed.AddressType := NaIp6;
+      Move(LServer.Ip6[0], LListed.Ip6[0], SizeOf(LListed.Ip6));
+      LListed.Port := LServer.Port;
+      LIpv6 := LIpv6 + [LListed];
+    end;
   LTotal := FLan.AddMasterServers(LIpv4);
-  FPrint(AnsiString(Format(SParsed, [Length(LServers), LTotal, Length(LServers) - Length(LIpv4)])));
+  LAdded := FLan.AddMasterIpv6Servers(LIpv6);
+  FPrint(AnsiString(Format(SParsed, [Length(LServers), LTotal + LAdded, Length(LIpv6) - LAdded])));
 end;
 
 end.

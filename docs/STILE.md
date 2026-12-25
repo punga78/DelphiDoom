@@ -5,7 +5,8 @@ Regola decisa il 2026-12-09: **tutto il codice toccato si porta a norma nello st
 - unit nuove e `DelphiDoom.*`: per intero;
 - unit storiche piccole o medie: per intero (se si tocca una riga, si porta a norma l'unit);
 - unit storiche **enormi** (oltre 3000 righe, o elencate in `docs\StileEnormi.txt`): funzione per funzione, cioe' solo le routine che contengono una riga modificata;
-- **terze parti escluse** (`docs\StileEsclusi.txt`): `Framework\Scripting\PascalScript`, `Framework\Sistema\OpenGlBinding\dglOpenGL.pas`, `Strumenti\DD_IDE\SynEdit`, `Reference\`, `.claude\`, `bin\`, `dcu\`, `logs\`, `__history`, `Win32\`, `Win64\` e i dati di prova di questo strumento.
+- **terze parti escluse** (`docs\StileEsclusi.txt`): `Framework\Scripting\PascalScript`, `Framework\Sistema\OpenGlBinding\dglOpenGL.pas`, `Strumenti\DD_IDE\SynEdit`, `Reference\`, `.claude\`, `bin\`, `dcu\`, `logs\`, `__history`, `Win32\`, `Win64\` e i dati di prova di questo strumento;
+- **fuori dalle regole** (decisione del 2026-12-25, #262, stesso elenco): `Tools\Verifica\` (strumenti di verifica e harness) e `Tests\Source\DelphiDoom.Tests.AsmParity.Oracles.pas` (copia del vecchio assembler usata come oracolo).
 
 Il riferimento dello stile e' `D:\Progetti\Skema\SupervisioneNats\lib\delphi-neon` (CLAUDE.md, "Stile del codice"). Lo strumento e' `Tools\Verifica\Controlla-Stile.ps1` (PowerShell 5.1, **sola lettura**: non modifica mai i sorgenti). Il lessico e le regole girano in un motore C# compilato al volo con `Add-Type` (C# 5), per scandire circa 7000 unit in una decina di secondi.
 

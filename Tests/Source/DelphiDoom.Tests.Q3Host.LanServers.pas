@@ -72,6 +72,14 @@ type
     procedure LaPortaDiUnIndirizzoDovrebbeEssereLettaComeAtoi;
     [Test]
     procedure UnPingDovrebbeEssereCancellatoEDareLeInformazioniDellaRisposta;
+    [Test]
+    procedure UnPreferitoIpv6DovrebbeEssereAggiuntoScrittoERimosso;
+    [Test]
+    procedure UnIndirizzoIpv6SbagliatoNonDovrebbeEssereUguale;
+    [Test]
+    procedure IServerIpv6DovrebberoAvereIlPingChiesto;
+    [Test]
+    procedure GliIpv6DelMasterNonDovrebberoSuperareLaLista;
   end;
 
 implementation
@@ -415,6 +423,61 @@ begin
   FLan.ClearPing(0);
   Assert.AreEqual(0, FLan.GetPingQueueCount);
   Assert.AreEqual(AnsiString(''), FLan.GetPingInfo(-1));
+end;
+
+procedure TTestQ3LanServers.UnPreferitoIpv6DovrebbeEssereAggiuntoScrittoERimosso;
+begin
+  Assert.AreEqual(1, FLan.AddServer(Q3_AS_FAVORITES, 'sei', '[fd00::7]:27961'));
+  Assert.AreEqual(0, FLan.AddServer(Q3_AS_FAVORITES, 'sei', '[fd00:0:0::7]:27961'), 'the same address');
+  Assert.AreEqual(1, FLan.AddServer(Q3_AS_FAVORITES, 'altra porta', '[fd00::7]:27962'));
+  Assert.AreEqual('[fd00::7]:27961', string(FLan.GetServerAddressString(Q3_AS_FAVORITES, 0)));
+  Assert.AreEqual(Ord(NaIp6), Ord(FLan.GetServer(Q3_AS_FAVORITES, 0).Address.AddressType));
+  FLan.RemoveServer(Q3_AS_FAVORITES, '[fd00::7]:27961');
+  Assert.AreEqual(1, FLan.GetServerCount(Q3_AS_FAVORITES));
+  Assert.AreEqual('[fd00::7]:27962', string(FLan.GetServerAddressString(Q3_AS_FAVORITES, 0)));
+end;
+
+procedure TTestQ3LanServers.UnIndirizzoIpv6SbagliatoNonDovrebbeEssereUguale;
+var
+  LAddress: DelphiDoom.Q3Host.UiNetAddress.TQ3NetAddress;
+begin
+  Assert.IsFalse(TQ3NetAddresses.Parse('[fd00::zz]:1', LAddress));
+  Assert.AreEqual(Ord(NaBad), Ord(LAddress.AddressType));
+end;
+
+procedure TTestQ3LanServers.IServerIpv6DovrebberoAvereIlPingChiesto;
+var
+  LAsked: TArray<DelphiDoom.Q3Host.UiNetAddress.TQ3NetAddress>;
+begin
+  FLan.UseGetInfo(
+    procedure(AAddress: DelphiDoom.Q3Host.UiNetAddress.TQ3NetAddress)
+    begin
+      LAsked := LAsked + [AAddress];
+    end);
+  FLan.AddServer(Q3_AS_FAVORITES, 'sei', '[fd00::7]:27961');
+  FLan.ResetPings(Q3_AS_FAVORITES);
+  Assert.IsTrue(FLan.UpdateVisiblePings(Q3_AS_FAVORITES));
+  Assert.AreEqual<Integer>(1, Length(LAsked));
+  Assert.AreEqual(Ord(NaIp6), Ord(LAsked[0].AddressType));
+  Assert.AreEqual(Byte(7), LAsked[0].Ip6[15]);
+end;
+
+procedure TTestQ3LanServers.GliIpv6DelMasterNonDovrebberoSuperareLaLista;
+var
+  LServers: TArray<DelphiDoom.Q3Host.UiNetAddress.TQ3NetAddress>;
+  LIndex: Integer;
+begin
+  SetLength(LServers, Q3_MAX_OTHER_SERVERS + 3);
+  for LIndex := 0 to High(LServers) do
+  begin
+    LServers[LIndex] := Default(DelphiDoom.Q3Host.UiNetAddress.TQ3NetAddress);
+    LServers[LIndex].AddressType := NaIp6;
+    LServers[LIndex].Port := LIndex + 1;
+  end;
+  // the list of MPlayer is the short one
+  FLan.BeginMasterRequest(1);
+  Assert.AreEqual(Q3_MAX_OTHER_SERVERS, FLan.AddMasterIpv6Servers(LServers));
+  Assert.AreEqual(Q3_MAX_OTHER_SERVERS, FLan.GetServerCount(Q3_AS_MPLAYER));
 end;
 
 end.

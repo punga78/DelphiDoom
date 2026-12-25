@@ -54,7 +54,7 @@ type
     [Test]
     procedure LaFineEotDovrebbeFinireLaLista;
     [Test]
-    procedure SoloGliIpv4DovrebberoArrivareNelleListe;
+    procedure GliIpv6DovrebberoEntrareNellaListaDopoGliIpv4;
     [Test]
     procedure UnaRispostaSoloIpv6DovrebbeContareIlMasterComeRisposto;
     [Test]
@@ -191,16 +191,18 @@ begin
   Assert.AreEqual<Integer>(0, Length(TQ3MasterExtResponse.Parse(Join([Header, Eot]))));
 end;
 
-procedure TTestQ3MasterExtServers.SoloGliIpv4DovrebberoArrivareNelleListe;
+procedure TTestQ3MasterExtServers.GliIpv6DovrebberoEntrareNellaListaDopoGliIpv4;
 begin
   FLan.BeginMasterRequest(0);
   Assert.IsTrue(FMaster.TryResponse(Join([Header, Ip4(10, 1, 2, 3, 27960), Ip6(7, 27961), Ip4(10, 1, 2, 4, 27962),
     Eot])));
-  Assert.AreEqual(2, FLan.GetServerCount(Q3_AS_GLOBAL));
+  Assert.AreEqual(3, FLan.GetServerCount(Q3_AS_GLOBAL));
   Assert.AreEqual(Byte(4), FLan.GetServer(Q3_AS_GLOBAL, 1).Address.Ip[3]);
+  Assert.AreEqual(Byte(7), FLan.GetServer(Q3_AS_GLOBAL, 2).Address.Ip6[15]);
+  Assert.AreEqual<Word>(27961, FLan.GetServer(Q3_AS_GLOBAL, 2).Address.Port);
   Assert.AreEqual<Integer>(1, Length(FMaster.Ipv6Servers));
   Assert.AreEqual(Byte(7), FMaster.Ipv6Servers[0].Ip6[15]);
-  Assert.AreEqual('3 servers parsed (total 2), 1 IPv6 not listed'#10, FOutput[FOutput.Count - 1]);
+  Assert.AreEqual('3 servers parsed (total 3), 0 IPv6 not listed'#10, FOutput[FOutput.Count - 1]);
   FMaster.Clear;
   Assert.AreEqual<Integer>(0, Length(FMaster.Ipv6Servers));
 end;
@@ -210,7 +212,7 @@ begin
   FLan.BeginMasterRequest(0);
   Assert.AreEqual(-1, FLan.GetServerCount(Q3_AS_GLOBAL), 'waiting');
   Assert.IsTrue(FMaster.TryResponse(Join([Header, Ip6(1, 100), Eot])));
-  Assert.AreEqual(0, FLan.GetServerCount(Q3_AS_GLOBAL), 'answered, with no IPv4 server');
+  Assert.AreEqual(1, FLan.GetServerCount(Q3_AS_GLOBAL), 'answered, with the IPv6 server only');
 end;
 
 procedure TTestQ3MasterExtServers.DuecentocinquantaseiServerDovrebberoFermareLaLettura;

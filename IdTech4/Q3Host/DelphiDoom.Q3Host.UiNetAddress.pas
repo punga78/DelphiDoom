@@ -11,12 +11,13 @@
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Q3Host.UiNetAddress;
+{$I DelphiDoom.Q3Host.inc}
 
 interface
 
 type
-  /// <summary>netadrtype_t</summary>
-  TQ3NetAddressType = (NaBot, NaBad, NaLoopback, NaBroadcast, NaIp, NaIpx, NaBroadcastIpx);
+  /// <summary>netadrtype_t of 1.32, and after it NaIp6 (not in 1.32): the servers of the lists on IPv6</summary>
+  TQ3NetAddressType = (NaBot, NaBad, NaLoopback, NaBroadcast, NaIp, NaIpx, NaBroadcastIpx, NaIp6);
 
   /// <summary>netadr_t: the port is in host order (the C keeps it big endian and swaps to print)</summary>
   TQ3NetAddress = record
@@ -24,15 +25,22 @@ type
     Ip: array[0..3] of Byte;
     Ipx: array[0..9] of Byte;
     Port: Word;
+    /// <summary>The address and the scope of NaIp6; zero for every other type</summary>
+    Ip6: array[0..15] of Byte;
+    ScopeId: Cardinal;
   end;
 
   /// <summary>
   ///   NET_StringToAdr and its friends. Names are not resolved (the C asks the resolver of the machine): only
-  ///   "localhost", four decimal numbers and an optional ":port" make an address; anything else is NA_BAD
+  ///   "localhost", four decimal numbers and an optional ":port", or an IPv6 number ("[ipv6]:port" with a port) make
+  ///   an address; anything else is NA_BAD
   /// </summary>
+  // stile-ok: S05 il record netadr_t e le funzioni NET_ che lo leggono e scrivono
   TQ3NetAddresses = class sealed
   strict private
     class function ParseText(const AText: AnsiString; out AAddress: TQ3NetAddress): Boolean; static;
+    class function ParseIp6(const AText: AnsiString; out AAddress: TQ3NetAddress): Boolean; static;
+    class function ToIp6Text(const AAddress: TQ3NetAddress): AnsiString; static;
   public
     const
       PORT_SERVER = 27960;
@@ -47,11 +55,29 @@ type
 implementation
 
 uses
-  System.SysUtils;
+  System.SysUtils, DelphiDoom.Net.Q3.AddressEx.Types, DelphiDoom.Q3Host.NetAddressEx;
+
+class function TQ3NetAddresses.ParseIp6(const AText: AnsiString; out AAddress: TQ3NetAddress): Boolean;
+var
+  LAddress: TQ3NetAddressEx;
+begin
+  AAddress := Default(TQ3NetAddress);
+  Result := TQ3NetAddressesEx.TryParse(AText, LAddress);
+  if not Result then
+    Exit;
+  AAddress.AddressType := NaIp6;
+  Move(LAddress.Ip6[0], AAddress.Ip6[0], SizeOf(AAddress.Ip6));
+  AAddress.ScopeId := LAddress.ScopeId;
+  AAddress.Port := LAddress.Port;
+end;
 
 class function TQ3NetAddresses.Parse(const AText: AnsiString; out AAddress: TQ3NetAddress): Boolean;
 begin
-  Result := ParseText(AText, AAddress);
+  // an IPv6 number is not a thing of 1.32: its parser would take the first ':' for the port
+  if TQ3NetAddressesEx.IsIpv6Text(AText) then
+    Result := ParseIp6(AText, AAddress)
+  else
+    Result := ParseText(AText, AAddress);
   if not Result then
   begin
     // the C leaves what the lookup left in the structure; here it is NA_BAD and nothing else
@@ -139,6 +165,18 @@ begin
   Result := True;
 end;
 
+class function TQ3NetAddresses.ToIp6Text(const AAddress: TQ3NetAddress): AnsiString;
+var
+  LAddress: TQ3NetAddressEx;
+begin
+  LAddress := Default(TQ3NetAddressEx);
+  LAddress.AddressType := Ord(naxIp6);
+  Move(AAddress.Ip6[0], LAddress.Ip6[0], SizeOf(LAddress.Ip6));
+  LAddress.ScopeId := AAddress.ScopeId;
+  LAddress.Port := AAddress.Port;
+  Result := TQ3NetAddressesEx.ToText(LAddress);
+end;
+
 class function TQ3NetAddresses.ToText(const AAddress: TQ3NetAddress): AnsiString;
 var
   LIndex: Integer;
@@ -151,6 +189,8 @@ begin
     NaIp:
       Result := AnsiString(Format('%d.%d.%d.%d:%d', [AAddress.Ip[0], AAddress.Ip[1], AAddress.Ip[2],
         AAddress.Ip[3], AAddress.Port]));
+    NaIp6:
+      Result := ToIp6Text(AAddress);
   else
     begin
       // the IPX form, for every other type
@@ -176,6 +216,9 @@ begin
       Result := CompareMem(@AAddress.Ip, @AOther.Ip, 4) and (AAddress.Port = AOther.Port);
     NaIpx:
       Result := CompareMem(@AAddress.Ipx, @AOther.Ipx, 10) and (AAddress.Port = AOther.Port);
+    NaIp6:
+      Result := CompareMem(@AAddress.Ip6, @AOther.Ip6, SizeOf(AAddress.Ip6)) and (AAddress.ScopeId = AOther.ScopeId) and
+        (AAddress.Port = AOther.Port);
   else
     Result := False;
   end;

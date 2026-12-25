@@ -50,6 +50,7 @@ type
     FPingUpdateSource: Integer;
     FStore: IQ3ServerCacheStore;
     procedure InitServerInfo(var AServer: TQ3LanServer; const AAddress: TQ3ServerAddress);
+    procedure ResetServerInfo(var AServer: TQ3LanServer; const AAddress: TQ3NetAddress);
     function GetGlobalAddress(AIndex: Integer): TQ3ServerAddress;
     function Capacity(ASource: Integer): Integer;
     procedure SetInfoByAddress(const AAddress: TQ3NetAddress; const AInfo: AnsiString; APing: Integer);
@@ -82,6 +83,11 @@ type
     ///   C prints (with the additional addresses for the global list)
     /// </summary>
     function AddMasterServers(const AAddresses: TArray<TQ3ServerAddress>): Integer;
+    /// <summary>
+    ///   The IPv6 servers of an answer of the master (getserversExtResponse) go to the same list, as long as it has
+    ///   room: the additional addresses hold IPv4 only. The result is how many entered
+    /// </summary>
+    function AddMasterIpv6Servers(const AAddresses: TArray<TQ3NetAddress>): Integer;
     /// <summary>cls.masterNum: the master asked last</summary>
     property MasterNum: Integer read FMasterNum;
     /// <summary>cls.pingUpdateSource</summary>
@@ -283,11 +289,19 @@ end;
 
 // CL_InitServerInfo: the visibility and punkbuster stay as they were
 procedure TQ3LanServers.InitServerInfo(var AServer: TQ3LanServer; const AAddress: TQ3ServerAddress);
+var
+  LAddress: TQ3NetAddress;
 begin
-  AServer.Address := Default(TQ3NetAddress);
-  AServer.Address.AddressType := NaIp;
-  Move(AAddress.Ip[0], AServer.Address.Ip[0], SizeOf(AAddress.Ip));
-  AServer.Address.Port := AAddress.Port;
+  LAddress := Default(TQ3NetAddress);
+  LAddress.AddressType := NaIp;
+  Move(AAddress.Ip[0], LAddress.Ip[0], SizeOf(AAddress.Ip));
+  LAddress.Port := AAddress.Port;
+  ResetServerInfo(AServer, LAddress);
+end;
+
+procedure TQ3LanServers.ResetServerInfo(var AServer: TQ3LanServer; const AAddress: TQ3NetAddress);
+begin
+  AServer.Address := AAddress;
   AServer.Clients := 0;
   AServer.HostName := '';
   AServer.MapName := '';
@@ -361,6 +375,28 @@ begin
   Result := LCount;
   if FMasterNum = 0 then
     Inc(Result, FGlobalAddressCount);
+end;
+
+function TQ3LanServers.AddMasterIpv6Servers(const AAddresses: TArray<TQ3NetAddress>): Integer;
+var
+  LSource: Integer;
+begin
+  Result := 0;
+  if Length(AAddresses) = 0 then
+    Exit;
+  if FMasterNum = 0 then
+    LSource := Q3_AS_GLOBAL
+  else
+    LSource := Q3_AS_MPLAYER;
+  // a list that still waits for its master (-1) starts empty, as with AddMasterServers
+  if FCounts[LSource] < 0 then
+    FCounts[LSource] := 0;
+  while (Result < Length(AAddresses)) and (FCounts[LSource] < Capacity(LSource)) do
+  begin
+    ResetServerInfo(FLists[LSource][FCounts[LSource]], AAddresses[Result]);
+    Inc(FCounts[LSource]);
+    Inc(Result);
+  end;
 end;
 
 procedure TQ3LanServers.StartPing(const AAddress: TQ3NetAddress);
@@ -580,8 +616,8 @@ begin
     if FLists[ASource][LIndex].Ping <> -1 then
       Continue;
     LServer := FLists[ASource][LIndex].Address;
-    // only an IP address can be asked
-    if (LServer.AddressType <> NaIp) or FPings.Contains(LServer) then
+    // only an IP address can be asked (an IPv6 one when the sender has its socket)
+    if not (LServer.AddressType in [NaIp, NaIp6]) or FPings.Contains(LServer) then
       Continue;
     if not FPings.AddIfFree(LServer) then
       Break;

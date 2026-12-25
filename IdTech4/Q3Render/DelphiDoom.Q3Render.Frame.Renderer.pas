@@ -103,6 +103,8 @@ type
     /// </summary>
     procedure Restart(const AShaders: IQ3ShaderTable; const AModels: IQ3ModelRegistry;
       const ASettings: TQ3RenderSettings; const ATextures: IQ3TextureStore);
+    /// <summary>glConfig.vidWidth and vidHeight from now on (a new mode of the screen)</summary>
+    procedure SetVideoSize(AWidth, AHeight: Integer);
     /// <summary>
     ///   R_RemapShader: every entry named AOldShader (any lightmap) is drawn as ANewShader from now on, which takes
     ///   atof(ATimeOffset) as its time offset; a shader that is not found changes nothing (the C warns). The sort of
@@ -247,6 +249,12 @@ begin
   FBackend.Restart(AShaders, AModels, ATextures);
   FBackend.SetSettings(ASettings);
   Inc(FRestartCount);
+end;
+
+procedure TQ3Renderer.SetVideoSize(AWidth, AHeight: Integer);
+begin
+  FFront.VidHeight := AHeight;
+  FBackend.SetVideoSize(AWidth, AHeight);
 end;
 
 destructor TQ3Renderer.Destroy;

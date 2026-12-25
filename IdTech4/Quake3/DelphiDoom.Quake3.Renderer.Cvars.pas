@@ -146,6 +146,8 @@ begin
   if not Assigned(ACVars) then
     raise EArgumentNilException.Create('ACVars');
   Register(ACVars);
+  // the size of the picture stays unsaid: the video gives it
+  Result := Default(TQ3RenderStartup);
   AssertRange(ACVars, APrint, 'r_picmip', 0, MAX_PICMIP);
   if AWindowed then
     Result.ColorMappings := TQ3ColorMappingsInput.Windowed(ACVars.VariableValue('r_gamma'),

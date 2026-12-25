@@ -353,8 +353,9 @@ begin
     [Ord('\'), 10, 0, 0, 4, $6D, $38, Ord('/')] + LIp6 + [$6D, $39] + TEncoding.ASCII.GetBytes('\EOT') + [0, 0, 0];
   LMaster.Send(LFrom, LAnswer);
   FClient6.Parts.Loop.RunFrame;
-  Assert.AreEqual<Integer>(1, FClient6.Parts.LanServers.GetServerCount(Q3_AS_GLOBAL), 'il server IPv4 e'' nella lista');
+  Assert.AreEqual<Integer>(2, FClient6.Parts.LanServers.GetServerCount(Q3_AS_GLOBAL), 'IPv4 e IPv6 nella lista');
   Assert.AreEqual('10.0.0.4:27960', string(FClient6.Parts.LanServers.GetServerAddressString(Q3_AS_GLOBAL, 0)));
+  Assert.AreEqual('[fd00::7]:27961', string(FClient6.Parts.LanServers.GetServerAddressString(Q3_AS_GLOBAL, 1)));
   Assert.AreEqual<Integer>(1, Length(FClient6.Parts.Browser.Ipv6Servers), 'il server IPv6 e'' tenuto da parte');
   Assert.AreEqual<Word>(27961, FClient6.Parts.Browser.Ipv6Servers[0].Port);
 end;
