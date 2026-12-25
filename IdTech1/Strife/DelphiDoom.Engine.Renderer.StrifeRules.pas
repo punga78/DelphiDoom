@@ -24,7 +24,10 @@ type
     procedure ReportMissingPatch(const APatchName: string; var APatchLump: Integer); override;
     /// <summary>ATeaser with the TEXTURE1 of the teaser</summary>
     function SelectTextureLoader(const ADefault, ATeaser: ITextureDefsLoader): ITextureDefsLoader; override;
-    /// <summary>The view ends above the status bar (ST_HEIGHT), the blocks count from ST_Y</summary>
+    /// <summary>
+    ///   The view ends above the status bar (ST_HEIGHT), the blocks count from ST_Y
+    ///   (IEngineRendererRuleSteps.ViewHeightsAboveStatusBar)
+    /// </summary>
     procedure ViewHeights(out AFullViewHeight, ABlockBase, ABlockDivisor: Integer); override;
   end;
 
@@ -32,11 +35,7 @@ implementation
 
 uses
   d_check,
-  doomdef,
   i_system,
-{$IFNDEF OPENGL}
-  v_video,
-{$ENDIF}
   v_data,
   st_stuff;
 
@@ -60,15 +59,7 @@ end;
 
 procedure TStrifeRendererRules.ViewHeights(out AFullViewHeight, ABlockBase, ABlockDivisor: Integer);
 begin
-{$IFDEF OPENGL}
-  AFullViewHeight := trunc(ST_Y * TGameDefState.SCREENHEIGHT / 200);
-  ABlockBase := trunc(ST_Y * TGameDefState.SCREENHEIGHT / 2000);
-  ABlockDivisor := 1;
-{$ELSE}
-  AFullViewHeight := TGameDefState.SCREENHEIGHT - TVideoRoutines.V_PreserveY(ST_HEIGHT);
-  ABlockBase := TVideoRoutines.V_PreserveY(ST_Y);
-  ABlockDivisor := 10;
-{$ENDIF}
+  RendererSteps.ViewHeightsAboveStatusBar(ST_Y, ST_HEIGHT, AFullViewHeight, ABlockBase, ABlockDivisor);
 end;
 
 end.

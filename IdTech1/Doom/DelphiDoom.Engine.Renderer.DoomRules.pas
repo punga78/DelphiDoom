@@ -28,7 +28,7 @@ type
       const AColors: TArray<Cardinal>); override;
     /// <summary>TRendererColFzDrawers.R_InitFuzzTable</summary>
     procedure InitFuzzTable; override;
-    /// <summary>The view ends at ST_Y</summary>
+    /// <summary>The view ends at ST_Y (IEngineRendererRuleSteps.ViewHeights)</summary>
     procedure ViewHeights(out AFullViewHeight, ABlockBase, ABlockDivisor: Integer); override;
     /// <summary>use32bitfuzzeffect</summary>
     procedure AddFuzzCommand; override;
@@ -46,7 +46,6 @@ uses
   r_main,
 {$IFNDEF OPENGL}
   r_col_fz,
-  v_video,
 {$ENDIF}
   v_data,
   st_stuff;
@@ -94,15 +93,7 @@ end;
 
 procedure TDoomRendererRules.ViewHeights(out AFullViewHeight, ABlockBase, ABlockDivisor: Integer);
 begin
-{$IFDEF OPENGL}
-  AFullViewHeight := trunc(ST_Y * TGameDefState.SCREENHEIGHT / 200);
-  ABlockBase := trunc(ST_Y * TGameDefState.SCREENHEIGHT / 2000);
-  ABlockDivisor := 1;
-{$ELSE}
-  AFullViewHeight := TVideoRoutines.V_PreserveY(ST_Y);
-  ABlockBase := TVideoRoutines.V_PreserveY(ST_Y);
-  ABlockDivisor := 10;
-{$ENDIF}
+  RendererSteps.ViewHeights(ST_Y, AFullViewHeight, ABlockBase, ABlockDivisor);
 end;
 
 procedure TDoomRendererRules.AddFuzzCommand;

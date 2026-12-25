@@ -239,6 +239,10 @@ uses
   DelphiDoom.Engine.GlRendererMenu,
   DelphiDoom.Engine.GlRendererPalette,
   DelphiDoom.Engine.GlRendererHud,
+  DelphiDoom.Engine.GlRendererRuleSteps,
+{$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
+  DelphiDoom.Engine.GlRendererColormapSteps,
+{$ENDIF}
 {$IFNDEF STRIFE}
   // Strife fades (f_fade) instead of melting: no f_wipe
   DelphiDoom.Engine.GlRendererWipe,
@@ -256,6 +260,10 @@ uses
   DelphiDoom.Engine.Renderer.Menu,
   DelphiDoom.Engine.Renderer.Palette,
   DelphiDoom.Engine.Renderer.Hud,
+  DelphiDoom.Engine.Renderer.RuleSteps,
+{$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
+  DelphiDoom.Engine.Renderer.ColormapSteps,
+{$ENDIF}
 {$IFNDEF STRIFE}
   DelphiDoom.Engine.Renderer.Wipe,
 {$ENDIF}
@@ -441,6 +449,8 @@ uses
   DelphiDoom.Engine.Hud.Environment,
   DelphiDoom.Engine.Hud.Drawer,
   DelphiDoom.Engine.Renderer.Hud.Intf,
+  DelphiDoom.Engine.Renderer.RuleSteps.Intf,
+  DelphiDoom.Engine.Renderer.ColormapSteps.Intf,
   hu_stuff,
   DelphiDoom.ActorDef.Types,
   DelphiDoom.ActorDef.Intf,
@@ -1096,7 +1106,32 @@ begin
 {$ENDIF}
 end;
 
-procedure ComposePalette(const APakFiles: IPakFileSystem; const AZone: IZoneAllocator);
+// What the renderer rules of the game ask the renderer of the program: the height of the view
+function ComposeRendererRuleSteps: IEngineRendererRuleSteps;
+begin
+{$IFDEF OPENGL}
+  Result := TEngineGlRendererRuleSteps.Create;
+{$ELSE}
+  Result := TEngineRendererRuleSteps.Create;
+{$ENDIF}
+end;
+
+{$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
+// What the custom colormaps ask the renderer of the program: the palette of the current colormap,
+// the dither table or the fog of each custom colormap
+function ComposeRendererColormapSteps: IEngineRendererColormapSteps;
+begin
+{$IFDEF OPENGL}
+  Result := TEngineGlRendererColormapSteps.Create;
+{$ELSE}
+  Result := TEngineRendererColormapSteps.Create;
+{$ENDIF}
+end;
+{$ENDIF}
+
+// AColormapSteps is nil in Heretic and Hexen, which have no custom colormaps
+procedure ComposePalette(const APakFiles: IPakFileSystem; const AZone: IZoneAllocator;
+  const AColormapSteps: IEngineRendererColormapSteps);
 var
   LMatcher: IColorMatcher;
   LDefaultPalette: IEngineDefaultPalette;
@@ -1110,7 +1145,8 @@ begin
     TPaletteFactory.CreatePaletteUnpacker(TVideoFactory.CreatePaletteConverter), AZone);
   TRendererData.R_ConfigureColormaps(LMatcher, TPaletteFactory.CreateColormapPreparer, LDefaultPalette);
 {$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
-  TRendererColormaps.R_ConfigureCustomColormaps(TPaletteFactory.CreateColormapPreparer, LDefaultPalette, LLightTables);
+  TRendererColormaps.R_ConfigureCustomColormaps(TPaletteFactory.CreateColormapPreparer, LDefaultPalette, LLightTables,
+    AColormapSteps);
 {$ENDIF}
 {$IFNDEF OPENGL}
   TRendererVoxels.R_ConfigureVoxelPalette(LDefaultPalette);
@@ -1331,7 +1367,9 @@ begin
     TEngineImagingColorIndex.Create(TPaletteFactory.CreateColorMatcher)));
 end;
 
-procedure ComposeRenderer(const ALog: ILog);
+// AColormapSteps is nil in Heretic and Hexen, which have no custom colormaps
+procedure ComposeRenderer(const ALog: ILog; const ARendererSteps: IEngineRendererRuleSteps;
+  const AColormapSteps: IEngineRendererColormapSteps);
 var
   LDirectory: IRendererLumpDirectory;
   LGame: TRendererGame;
@@ -1341,13 +1379,13 @@ begin
     I_Error('ComposeEngine(): the game %s has no profile of the renderer', [_GAME]);
   LProfile := TRendererProfiles.ForGame(LGame);
 {$IF DEFINED(DOOM)}
-  TRendererData.R_ConfigureGameRules(TDoomRendererRules.Create);
+  TRendererData.R_ConfigureGameRules(TDoomRendererRules.Create(ARendererSteps, AColormapSteps));
 {$ELSEIF DEFINED(HERETIC)}
-  TRendererData.R_ConfigureGameRules(THereticRendererRules.Create);
+  TRendererData.R_ConfigureGameRules(THereticRendererRules.Create(ARendererSteps));
 {$ELSEIF DEFINED(HEXEN)}
-  TRendererData.R_ConfigureGameRules(THexenRendererRules.Create);
+  TRendererData.R_ConfigureGameRules(THexenRendererRules.Create(ARendererSteps));
 {$ELSE}
-  TRendererData.R_ConfigureGameRules(TStrifeRendererRules.Create);
+  TRendererData.R_ConfigureGameRules(TStrifeRendererRules.Create(ARendererSteps, AColormapSteps));
 {$ENDIF}
   TRendererData.R_ConfigurePrecache(TRendererFactory.CreatePrecachePlanner, LProfile);
   TRendererSky.R_ConfigureSky(LProfile.SkyTextureMid);
@@ -1976,6 +2014,8 @@ var
   LLocations: IEngineConfigurationLocations;
   LThingFields: IEngineDehackedThingFields;
   LAfterDefaultsLoad: TProc;
+  LRendererRuleSteps: IEngineRendererRuleSteps;
+  LColormapSteps: IEngineRendererColormapSteps;
 begin
   // how a class of the engine stops the game: I_Error and I_Quit of i_system
   LShutdown := TEngineShutdown.Create;
@@ -2093,11 +2133,17 @@ begin
   LThingFields := TEngineDehackedThingFields.Create;
   ComposeDehacked(LLog, LEvaluator, LThingFields);
   ComposeImaging(LRandom);
-  ComposeRenderer(LLog);
+  // what the renderer rules and the custom colormaps ask the renderer; the colormap object is shared by
+  // the rules and r_colormaps, and stays nil in Heretic and Hexen
+  LRendererRuleSteps := ComposeRendererRuleSteps;
+{$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
+  LColormapSteps := ComposeRendererColormapSteps;
+{$ENDIF}
+  ComposeRenderer(LLog, LRendererRuleSteps, LColormapSteps);
   ComposeScreenshot(LSaveFileNames, LDisplay);
   ComposeTexture(LLog, LPakFiles, LShutdown);
   ComposeTextureDefs(LLog, LPakFiles, LLumps);
-  ComposePalette(LPakFiles, LZone);
+  ComposePalette(LPakFiles, LZone, LColormapSteps);
   LMusInfo := ComposeMusInfo(LLog, LLumps);
   ComposeDynLights(LLog, LContext, LPreprocessor, LPakFiles, LRandom, LLumps);
   ComposeAutomap;
