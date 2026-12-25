@@ -113,8 +113,12 @@ type
     ///   Changes whenever ATints does: a frame whose tint has the same version as the one before does not look at
     ///   its pixels
     /// </param>
+    /// <param name="AUnderInk">
+    ///   The ink of the texts goes over the veil: for a veil that replaces the picture of the widget (the HD sprites
+    ///   of issue 217), so that a text written over the widget keeps the edges of its characters
+    /// </param>
     procedure AddTintLayer(ABase: TXcomSurface; AX, AY, AWidth, AHeight: Integer; const ATints: TXcomTrueColorPixels;
-      AVersion: Integer);
+      AVersion: Integer; AUnderInk: Boolean = False);
   end;
 
   /// <summary>

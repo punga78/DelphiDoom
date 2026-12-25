@@ -146,6 +146,9 @@ begin
     Warn(Format(SNotUsed, [ASetName, AIndex, LReason]));
     Exit;
   end;
+  // a picture that is used, with something to say about it: told once, not again at every scale
+  if (LReason <> '') and not FWarnings.Contains(Format(SNotUsed, [ASetName, AIndex, LReason])) then
+    Warn(Format(SNotUsed, [ASetName, AIndex, LReason]));
   Result := TXcomHdImage.Create(ASpriteWidth * AScale, ASpriteHeight * AScale, AScale, LPixels);
 end;
 

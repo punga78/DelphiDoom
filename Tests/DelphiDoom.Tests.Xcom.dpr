@@ -43,6 +43,8 @@ uses
   DelphiDoom.Xcom.FolderFiles in '..\Games\Xcom\Formats\DelphiDoom.Xcom.FolderFiles.pas',
   DelphiDoom.Xcom.GameData in '..\Games\Xcom\Formats\DelphiDoom.Xcom.GameData.pas',
   DelphiDoom.Xcom.SpriteSheet in '..\Games\Xcom\Formats\DelphiDoom.Xcom.SpriteSheet.pas',
+  DelphiDoom.Xcom.SpriteFrameSize in '..\Games\Xcom\Formats\DelphiDoom.Xcom.SpriteFrameSize.pas',
+  DelphiDoom.Tests.Xcom.SpriteFrameSize in 'Source\DelphiDoom.Tests.Xcom.SpriteFrameSize.pas',
   DelphiDoom.Xcom.MapPicture in '..\Games\Xcom\Formats\DelphiDoom.Xcom.MapPicture.pas',
   DelphiDoom.Xcom.PngEncoder in '..\Games\Xcom\Formats\DelphiDoom.Xcom.PngEncoder.pas',
   DelphiDoom.Xcom.ImageExporter in '..\Games\Xcom\Formats\DelphiDoom.Xcom.ImageExporter.pas',

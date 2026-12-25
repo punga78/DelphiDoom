@@ -95,6 +95,7 @@ uses
   DelphiDoom.XcomSurface.SvgCanvas in '..\Games\Xcom\Surface\DelphiDoom.XcomSurface.SvgCanvas.pas',
   DelphiDoom.XcomSurface.SvgRenderer in '..\Games\Xcom\Surface\DelphiDoom.XcomSurface.SvgRenderer.pas',
   DelphiDoom.XcomSurface.SvgDecoder in '..\Games\Xcom\Surface\DelphiDoom.XcomSurface.SvgDecoder.pas',
+  DelphiDoom.XcomSurface.SvgUnsupported in '..\Games\Xcom\Surface\DelphiDoom.XcomSurface.SvgUnsupported.pas',
   DelphiDoom.Tests.XcomSurface.SvgFixed in 'Source\DelphiDoom.Tests.XcomSurface.SvgFixed.pas',
   DelphiDoom.Tests.XcomSurface.SvgNumberReader in 'Source\DelphiDoom.Tests.XcomSurface.SvgNumberReader.pas',
   DelphiDoom.Tests.XcomSurface.SvgXmlReader in 'Source\DelphiDoom.Tests.XcomSurface.SvgXmlReader.pas',

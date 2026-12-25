@@ -457,7 +457,9 @@ gli sprite ridisegnati a mano non ci sono: il repository non ha asset oltre ai f
   del gioco (lo scaler non liscia verso un buco, e il pittore HD la tiene comunque). Non e' xBRZ (che non e' portato) e
   non c'e' l'ingrandimento con rete neurale. I PNG derivano dai dati del gioco: restano sul computer del giocatore, non
   si distribuiscono. Un `-w`/`-h` vale per tutti i `-pck` della riga (i set di un'altra misura, per esempio
-  `BIGOBS.PCK` 32 x 48, vanno in un comando a parte). Non provato sui dati veri del gioco ne' visto nel disegno: solo
+  `BIGOBS.PCK` 32 x 48, vanno in un comando a parte). **Dal 2026-12-25** senza `-w`/`-h` ogni set ha la misura che il
+  gioco gli da' per nome (`TXcomSpriteFrameSize` di `Games\Xcom\Formats`, usata anche da `TXcomModSprites`: `BIGOBS.PCK`
+  32 x 48, `X1.PCK` 128 x 64, gli altri 32 x 40), quindi un solo comando basta. Non provato sui dati veri del gioco ne' visto nel disegno: solo
   dati geometrici sintetici.
 
 - **Il pacchetto** e' una cartella (`Xcom32 -hd <cartella>`, predefinita `hd\` della cartella utente): una cartella per
@@ -491,7 +493,7 @@ gli sprite ridisegnati a mano non ci sono: il repository non ha asset oltre ai f
   l'ombra della tegola); (d) il limite di sempre: un pixel coperto dopo da qualcosa con lo stesso indice e' preso per
   scoperto; (e) il velo si mescola dopo l'inchiostro dei testi: il bordo sfumato di un testo scritto sopra la mappa,
   nelle celle libere vicine alle lettere, e' coperto dallo sprite HD (non provato nel programma: nessuna scena di prova
-  ha testo con font di sistema sopra la mappa); (f) il velo vale solo per la parte di mappa che il pannello delle icone lascia libera (come `LeaveSmoothing`: prima della correzione 36 pixel a 2x e 144 a 4x del pannello, quelli con lo stesso indice della tegola sotto, prendevano il colore dello sprite); solo la mappa del Battlescape: Geoscape, basi, Ufopaedia e pannello
+  ha testo con font di sistema sopra la mappa; **corretto il 2026-12-25**: il velo del pacchetto si compone prima dell'inchiostro, `AddTintLayer(..., AUnderInk)`; sotto i pixel del testo stesso resta l'immagine a 8 bit); (f) il velo vale solo per la parte di mappa che il pannello delle icone lascia libera (come `LeaveSmoothing`: prima della correzione 36 pixel a 2x e 144 a 4x del pannello, quelli con lo stesso indice della tegola sotto, prendevano il colore dello sprite); solo la mappa del Battlescape: Geoscape, basi, Ufopaedia e pannello
   non hanno aggancio; (g) la riga nuova delle opzioni avanzate cambia il pollice della barra di scorrimento.
 - **Rasterizzatore SVG** (`Games\Xcom\Surface\DelphiDoom.XcomSurface.Svg*`, nessuna dipendenza): elementi svg (viewBox,
   preserveAspectRatio `none` o centrato), g, path (M L H V C S Q T A Z assoluti e relativi, archi compresi), rect (anche
@@ -505,7 +507,9 @@ gli sprite ridisegnati a mano non ci sono: il repository non ha asset oltre ai f
   **Solo interi**: coordinate a 16 bit di frazione, coefficienti delle matrici a 20, seno e arcotangente con serie in
   30 bit, radice intera, copertura con 16 x 16 campioni per pixel, curve e archi a pezzi di circa un pixel, miscela con
   alpha premoltiplicato e arrotondamenti espliciti: nessun `Double`, nessun `Extended`, nessuna funzione della RTL in
-  virgola mobile. Stessi byte a 32 e 64 bit: impronta di un disegno con tutte le parti
+  virgola mobile. **Avvisi (2026-12-25)**: un SVG che chiede qualcosa della lista dei "non fatti" si usa lo stesso, con
+  un avviso nel log che dice cosa manca (`TXcomSvgUnsupported`, una volta per sprite; `none` e il fuoco nel centro non
+  contano). Stessi byte a 32 e 64 bit: impronta di un disegno con tutte le parti
   (`LImprontaDovrebbeEssereLaStessaA32EA64Bit`) uguale sulle due piattaforme.
 
 **Verifica** (Win32 Release, TFTD, `-script`; pacchetto sintetico fatto nello scratchpad, 600 PNG 128x160 a righe

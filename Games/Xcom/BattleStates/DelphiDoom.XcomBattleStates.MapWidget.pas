@@ -499,7 +499,9 @@ begin
   // the pictures of the pack go over the frame where the map still shows what it drew; only the part the panel of
   // the icons leaves free (a pixel of the panel with the index of the tile under it would take the picture)
   if Assigned(LLayers) and (LLayers.TintScale = FHdPainter.Scale) then
-    LLayers.AddTintLayer(ATarget, X, Y, Width, Min(Height, FVisibleMapHeight), FHdPainter.Tints, FHdPainter.Version);
+    // under the ink: a text written over the map keeps the edges of its characters
+    LLayers.AddTintLayer(ATarget, X, Y, Width, Min(Height, FVisibleMapHeight), FHdPainter.Tints, FHdPainter.Version,
+      True);
 end;
 
 procedure TXcomMapWidget.Blit(ATarget: TXcomSurface);

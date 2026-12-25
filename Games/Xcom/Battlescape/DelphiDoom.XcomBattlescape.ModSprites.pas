@@ -16,7 +16,7 @@ interface
 uses
   System.SysUtils, System.Math, System.Generics.Collections, DelphiDoom.XcomMod.ModFiles.Intf, DelphiDoom.XcomMod.Types, DelphiDoom.Xcom.PckDecoder,
   DelphiDoom.Xcom.Image, DelphiDoom.XcomSurface.Surface, DelphiDoom.XcomSurface.SurfaceSet,
-  DelphiDoom.XcomBattlescape.Sprites.Intf;
+  DelphiDoom.XcomBattlescape.Sprites.Intf, DelphiDoom.Xcom.SpriteFrameSize;
 
 type
   /// <summary>
@@ -230,23 +230,14 @@ end;
 
 function TXcomModSprites.FindSet(const AName: string): TXcomSurfaceSet;
 var
-  LWidth: Integer;
-  LHeight: Integer;
+  LSize: TXcomSpriteFrameSize;
   LFolder: string;
   LName: string;
 begin
-  LWidth := 32;
-  LHeight := 40;
-  if SameText(AName, 'BIGOBS.PCK') then
-    LHeight := 48;
-  if SameText(AName, 'X1.PCK') then
-  begin
-    LWidth := 128;
-    LHeight := 64;
-  end;
+  LSize := TXcomSpriteFrameSize.ForSet(AName);
   for LFolder in ['UNITS', 'UFOGRAPH', 'TERRAIN'] do
     try
-      Result := LoadSet(LFolder, AName, LWidth, LHeight);
+      Result := LoadSet(LFolder, AName, LSize.Width, LSize.Height);
       LName := UpperCase(AName);
       if (Length(LName) = 12) and (Copy(LName, 1, 7) = 'TDXCOM_') and (LName[8] >= '0') and (LName[8] <= '2') then
         FixTftdArmor(Result, Ord(LName[8]) - Ord('0'));

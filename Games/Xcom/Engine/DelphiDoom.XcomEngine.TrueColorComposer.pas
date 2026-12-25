@@ -73,6 +73,8 @@ type
         Width: Integer;
         Height: Integer;
         Version: Integer;
+        /// <summary>The ink of the texts goes over this veil instead of under it</summary>
+        UnderInk: Boolean;
         After: TBytes;
         Tints: TXcomTrueColorPixels;
       end;
@@ -139,6 +141,8 @@ type
     procedure ComposeBlend(const ASource: TBytes; const ABlend: TBlend);
     function SameTints: Boolean;
     procedure ComposeTint(const ASource: TBytes; const ATint: TTint);
+    procedure ComposeTints(const ASource: TBytes; AUnderInk: Boolean);
+    procedure ComposeLayers(ABase: TXcomSurface; const ASource: TBytes; const AColors: array of Cardinal);
     procedure ComposeInk(ABase: TXcomSurface; const ALayer: TLayer; const AColors: array of Cardinal);
     class function Mix(AUnder, AColor: Cardinal; AAlpha: Cardinal): Cardinal; static; inline;
     function SameSmooths: Boolean;
@@ -166,9 +170,12 @@ type
       const AColors: TXcomTrueColorPixels; AStride: Integer);
     /// <summary>IXcomTintLayers.TintScale</summary>
     function TintScale: Integer;
-    /// <summary>IXcomTintLayers.AddTintLayer: the veil is mixed over the frame once everything else is composed</summary>
+    /// <summary>
+    ///   IXcomTintLayers.AddTintLayer: the veil is mixed over the frame once everything else is composed, or before
+    ///   the ink of the texts when AUnderInk
+    /// </summary>
     procedure AddTintLayer(ABase: TXcomSurface; AX, AY, AWidth, AHeight: Integer; const ATints: TXcomTrueColorPixels;
-      AVersion: Integer);
+      AVersion: Integer; AUnderInk: Boolean = False);
     /// <summary>IXcomSmoothLayers.AddSmoothLayer: ignored unless the scale is one the edge scaler knows</summary>
     procedure AddSmoothLayer(ABase: TXcomSurface; AX, AY, AWidth, AHeight: Integer);
     /// <summary>
@@ -643,7 +650,7 @@ begin
 end;
 
 procedure TXcomTrueColorComposer.AddTintLayer(ABase: TXcomSurface; AX, AY, AWidth, AHeight: Integer;
-  const ATints: TXcomTrueColorPixels; AVersion: Integer);
+  const ATints: TXcomTrueColorPixels; AVersion: Integer; AUnderInk: Boolean);
 var
   LLayer: TLayer;
   LScale: Integer;
@@ -661,6 +668,7 @@ begin
   FTints[FTintCount].Width := AWidth;
   FTints[FTintCount].Height := AHeight;
   FTints[FTintCount].Version := AVersion;
+  FTints[FTintCount].UnderInk := AUnderInk;
   FTints[FTintCount].Tints := ATints;
   LLayer.X := AX;
   LLayer.Y := AY;
@@ -733,6 +741,37 @@ begin
         FFrame[LFrameRow + LX] := Mix(FFrame[LFrameRow + LX], LPixel, LPixel shr 24);
     end;
   end;
+end;
+
+procedure TXcomTrueColorComposer.ComposeTints(const ASource: TBytes; AUnderInk: Boolean);
+var
+  LIndex: Integer;
+begin
+  for LIndex := 0 to FTintCount - 1 do
+    if FTints[LIndex].UnderInk = AUnderInk then
+      ComposeTint(ASource, FTints[LIndex]);
+end;
+
+procedure TXcomTrueColorComposer.ComposeLayers(ABase: TXcomSurface; const ASource: TBytes;
+  const AColors: array of Cardinal);
+var
+  LIndex: Integer;
+  LUnderInkDone: Boolean;
+begin
+  LUnderInkDone := False;
+  for LIndex := 0 to FLayerCount - 1 do
+    if FLayers[LIndex].IsInk then
+    begin
+      // a veil under the ink goes in before the first text, so that the edges of the characters are mixed with it
+      if not LUnderInkDone then
+        ComposeTints(ASource, True);
+      LUnderInkDone := True;
+      ComposeInk(ABase, FLayers[LIndex], AColors);
+    end
+    else
+      ComposeLayer(ABase, FLayers[LIndex], AColors);
+  if not LUnderInkDone then
+    ComposeTints(ASource, True);
 end;
 
 procedure TXcomTrueColorComposer.ComposeBlend(const ASource: TBytes; const ABlend: TBlend);
@@ -1101,14 +1140,9 @@ begin
         ComposeBlend(LSource, FBlends[LIndex]);
       for LIndex := 0 to FSmoothCount - 1 do
         ComposeSmooth(LSource, FSmooths[LIndex]);
-      for LIndex := 0 to FLayerCount - 1 do
-        if FLayers[LIndex].IsInk then
-          ComposeInk(ABase, FLayers[LIndex], LColors)
-        else
-          ComposeLayer(ABase, FLayers[LIndex], LColors);
-      // the veils go over everything: the finer drawing of the widgets too
-      for LIndex := 0 to FTintCount - 1 do
-        ComposeTint(LSource, FTints[LIndex]);
+      ComposeLayers(ABase, LSource, LColors);
+      // the other veils go over everything: the finer drawing of the widgets and the texts too
+      ComposeTints(LSource, False);
     end;
     RememberFrame(LSource, LColors);
     Result := FDisplay.PresentTrueColor(FFrame, FDisplayWidth, FDisplayHeight);
