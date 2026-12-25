@@ -311,8 +311,11 @@ dove sono, nel tempo tra le ultime due mosse (`TXcomFlightSmoother`: non indovin
 radianti, cioe' bersaglio nuovo o velivolo rimesso alla base, non e' seguito; un bersaglio che sparisce si dimentica
 alla fine del fotogramma, la chiave e' solo confrontata: un UFO liberato e uno nuovo allo stesso indirizzo nello stesso
 fotogramma sono presi per lo stesso e scivolano fino a 0,5 radianti, caso raro non gestito). Si ridisegnano solo i marcatori (e quelli del globo fine);
-il clic sui bersagli (`GetTargets`) usa le posizioni vere. **Non fatti**: il cerchio del radar dei velivoli e le rotte
-(`DrawFlights`) restano al passo del tempo (dovrebbero rifare `Draw`, che legge la terra senza ombra); il costo per
+il clic sui bersagli (`GetTargets`) usa le posizioni vere. **Radar e rotte (2026-12-25)**: il cerchio del radar dei
+velivoli e le rotte seguono il velivolo disegnato; si ridisegnano da soli, sopra la copia della terra senza ombra che
+`Draw` tiene mentre l'opzione e' accesa (`FUnshadedPicture`). Anche dopo un salto (tempo veloce) marcatori e linee si
+ridisegnano una volta: prima restavano al posto vecchio fino al `Draw` successivo (test `GlobeSmoothing`, a 1x e 2x).
+**Non fatto**: il costo per
 fotogramma durante una svolta del globo non e' misurato (ogni fotogramma rifa' poligoni, ombra e, a 2x-4x, il globo
 fine e il velo). **Gambe (con `smoothMovement`, 2026-12-15)**: prima lo sprite prendeva il fotogramma dalla fase
 della battaglia mentre il corpo era disegnato fino a una fase indietro (gambe avanti di una fase). Ora la fase di

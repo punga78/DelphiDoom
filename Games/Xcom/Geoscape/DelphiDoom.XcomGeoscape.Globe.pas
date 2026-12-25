@@ -37,7 +37,7 @@ type
   strict private
     type
       /// <summary>What the globe redrew since its detail was last brought up to date</summary>
-      TDetailPart = (dpAll, dpRadars, dpMarkers, dpCountries);
+      TDetailPart = (dpAll, dpRadars, dpMarkers, dpCountries, dpFlights);
       TDetailParts = set of TDetailPart;
   public
     const
@@ -85,6 +85,11 @@ type
     /// </summary>
     FFlights: TXcomFlightSmoother;
     FFlightsShown: Boolean;
+    /// <summary>
+    ///   The globe of the game with the smooth flights: the picture without the shadow of the last Draw, for the
+    ///   lines drawn again between two steps
+    /// </summary>
+    FUnshadedPicture: TXcomSurface;
     FHoverLon: Double;
     FHoverLat: Double;
     FCraftLon: Double;
@@ -162,8 +167,17 @@ type
     function FlightsWanted: Boolean;
     /// <summary>Moves the center of the picture to where the turn is at the time of the frame</summary>
     procedure AdvanceGlide;
-    /// <summary>Tells the smoother where the crafts and UFOs are, and draws their markers again while they move</summary>
+    /// <summary>
+    ///   Tells the smoother where the crafts and UFOs are, and draws their markers, radars and paths again while
+    ///   they move
+    /// </summary>
     procedure AdvanceFlights;
+    /// <summary>The circles of the radars and the flight paths, outside Draw</summary>
+    procedure RedrawLines;
+    /// <summary>Keeps the picture without the shadow while the smooth flights ask for it, frees it otherwise</summary>
+    procedure KeepUnshaded;
+    /// <summary>Where the target is drawn: between two steps with the smooth flights, where it is otherwise</summary>
+    procedure DrawnPosition(ATarget: TXcomTarget; out ALongitude, ALatitude: Double);
     constructor CreateDetail(ASource: TXcomGlobe; AScale: Integer);
     procedure DrawLandDetail;
     procedure DrawShadowDetail;
@@ -477,6 +491,7 @@ begin
   FFinish.Free;
   FNightShade.Free;
   FLandPicture.Free;
+  FUnshadedPicture.Free;
   FComposite.Free;
   FCities.Free;
   FCacheLand.Free;
@@ -823,6 +838,7 @@ var
   LCraft: TXcomCraft;
   LUfo: TXcomUfo;
   LMoving: Boolean;
+  LChanged: Boolean;
 begin
   if not FlightsWanted then
   begin
@@ -830,6 +846,7 @@ begin
       Exit;
     FreeAndNil(FFlights);
     LMoving := False;
+    LChanged := False;
   end
   else
   begin
@@ -843,14 +860,55 @@ begin
       FFlights.Observe(LUfo, LUfo.Longitude, LUfo.Latitude);
     FFlights.EndFrame;
     LMoving := FFlights.Moving;
+    // a jump is not drawn in between, but what the game drew before this frame still shows the old place
+    LChanged := FFlights.Moved;
   end;
-  // the markers are drawn again while something moves, and once more when it arrives
-  if LMoving or FFlightsShown then
+  // the markers and the lines are drawn again while something moves, and once more when it arrives
+  if LMoving or LChanged or FFlightsShown then
   begin
+    RedrawLines;
     DrawMarkers;
     Include(FDetailPending, dpMarkers);
   end;
   FFlightsShown := LMoving;
+end;
+
+procedure TXcomGlobe.RedrawLines;
+begin
+  // without a Draw since the option was turned on the lines wait for the next one
+  if not Assigned(FUnshadedPicture) then
+    Exit;
+  // the lines read the land without the shadow, as in Draw
+  FLineSource := FUnshadedPicture;
+  try
+    DrawRadars;
+    DrawFlights;
+  finally
+    FLineSource := Self;
+  end;
+  Include(FDetailPending, dpFlights);
+end;
+
+procedure TXcomGlobe.KeepUnshaded;
+begin
+  if not FlightsWanted then
+  begin
+    // the finer globe keeps its own land picture, and never comes here with one to free
+    FreeAndNil(FUnshadedPicture);
+    Exit;
+  end;
+  if not Assigned(FUnshadedPicture) then
+    FUnshadedPicture := TXcomSurface.Create(Width, Height);
+  System.Move(Pixels[0], FUnshadedPicture.Pixels[0], Width * Height);
+end;
+
+procedure TXcomGlobe.DrawnPosition(ATarget: TXcomTarget; out ALongitude, ALatitude: Double);
+begin
+  ALongitude := ATarget.Longitude;
+  ALatitude := ATarget.Latitude;
+  // a craft or a UFO may be drawn between two steps of the time (issue 208)
+  if Assigned(FFlights) then
+    FFlights.Position(ATarget, ALongitude, ALatitude);
 end;
 
 procedure TXcomGlobe.ToggleDetail;
@@ -1008,6 +1066,7 @@ begin
     inherited Draw;
     DrawOcean;
     DrawLand;
+    KeepUnshaded;
     DrawRadars;
     DrawFlights;
     DrawShadow;
@@ -1475,10 +1534,8 @@ begin
       // the crafts docked at the base have no path
       if (LCraft.Status <> 'STR_OUT') or not Assigned(LCraft.Destination) then
         Continue;
-      LLon1 := LCraft.Longitude;
-      LLat1 := LCraft.Latitude;
-      LLon2 := LCraft.Destination.Longitude;
-      LLat2 := LCraft.Destination.Latitude;
+      DrawnPosition(LCraft, LLon1, LLat1);
+      DrawnPosition(LCraft.Destination, LLon2, LLat2);
       if LCraft.MeetCalculated then
       begin
         LLon2 := LCraft.MeetLongitude;
@@ -1488,8 +1545,7 @@ begin
       // from the point where the craft meets its target to where the target is now
       if LCraft.MeetCalculated then
       begin
-        LLon1 := LCraft.Destination.Longitude;
-        LLat1 := LCraft.Destination.Latitude;
+        DrawnPosition(LCraft.Destination, LLon1, LLat1);
         DrawPath(FRadars, LLon1, LLat1, LLon2, LLat2);
       end;
     end;
@@ -1502,6 +1558,7 @@ var
   LCraft: TXcomCraft;
   LRange, LTemp: Double;
   LRanges: TList<Double>;
+  LLongitude, LLatitude: Double;
   LIndex, LRule: Integer;
   LRuleFacility: TXcomRuleBaseFacility;
 begin
@@ -1561,7 +1618,10 @@ begin
           Continue;
         LRange := Nautical(LCraft.Rules.RadarRange);
         if LRange > 0 then
-          DrawGlobeCircle(LCraft.Latitude, LCraft.Longitude, LRange, 24);
+        begin
+          DrawnPosition(LCraft, LLongitude, LLatitude);
+          DrawGlobeCircle(LLatitude, LLongitude, LRange, 24);
+        end;
       end;
     end;
   finally
@@ -1575,11 +1635,7 @@ var
   LMarker: TXcomSurface;
   LLon, LLat: Double;
 begin
-  LLon := ATarget.Longitude;
-  LLat := ATarget.Latitude;
-  // a craft or a UFO may be drawn between two steps of the time (issue 208)
-  if Assigned(FFlights) then
-    FFlights.Position(ATarget, LLon, LLat);
+  DrawnPosition(ATarget, LLon, LLat);
   if (ATarget.Marker <> -1) and not PointBack(LLon, LLat) then
   begin
     PolarToCart(LLon, LLat, LX, LY);
@@ -1926,6 +1982,12 @@ begin
         finally
           FLineSource := FLandPicture;
         end;
+      end;
+      // the lines of the flights drawn between two steps read the land without the shadow
+      if dpFlights in AParts then
+      begin
+        DrawRadars;
+        DrawFlights;
       end;
       if dpMarkers in AParts then
         DrawMarkers;
