@@ -1,4 +1,4 @@
-﻿<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
     <PropertyGroup>
         <ProjectGuid>{E8C3F904-5D6A-4B12-8C8F-3A91B4D26E57}</ProjectGuid>
         <MainSource>DelphiDoom.Tests.Scanner.dpr</MainSource>
@@ -59,7 +59,7 @@
     </PropertyGroup>
     <PropertyGroup Condition="'$(Base)'!=''">
         <DCC_Define>TESTINSIGHT_OFF;$(DCC_Define)</DCC_Define>
-        <DCC_UnitSearchPath>..\..\Skema\SupervisioneNats\lib\DUnitX\Source;..\Framework\Base\Scanner;..\Framework\Base\Logging;..\Framework\Matematica\IdLib\Core;..\Framework\Matematica\IdLib\Text;..\Framework\Matematica\IdLib\Math;..\Framework\Matematica\MathCore;..\Framework\Matematica\GameMath;.\Source;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
+        <DCC_UnitSearchPath>..\..\Skema\SupervisioneNats\lib\DUnitX\Source;..\Framework\Base\Scanner;..\Framework\Base\Scanner\IdParser;..\Framework\Base\Scanner\Q3;..\Framework\Base\Logging;..\Framework\Matematica\IdLib\Core;..\Framework\Matematica\IdLib\Text;..\Framework\Matematica\IdLib\Math;..\Framework\Matematica\MathCore;..\Framework\Matematica\MathCore\Float\Curve;..\Framework\Matematica\MathCore\Float\Lcp;..\Framework\Matematica\MathCore\Float\MatX;..\Framework\Matematica\MathCore\Float\Ode;..\Framework\Matematica\MathCore\Patch;..\Framework\Matematica\GameMath;.\Source;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
         <DCC_IncludePath>..\Framework\Audio\Formati\Sndfile;..\..\Skema\SupervisioneNats\lib\DUnitX\Source;$(DCC_IncludePath)</DCC_IncludePath>
         <DCC_ObjPath>$(DCC_ObjPath)</DCC_ObjPath>
         <DCC_ExeOutput>..\bin\$(Platform)\$(Config)\Tests</DCC_ExeOutput>

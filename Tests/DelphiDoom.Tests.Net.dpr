@@ -1,4 +1,4 @@
-﻿{******************************************************************************}
+{******************************************************************************}
 {                                                                              }
 {  DelphiDoom: unit tests of the net library (DUnitX)                          }
 {                                                                              }
@@ -52,7 +52,7 @@ uses
   DelphiDoom.IdLib.Math.Vec3 in '..\Framework\Matematica\IdLib\Math\DelphiDoom.IdLib.Math.Vec3.pas',
   DelphiDoom.IdLib.Math.Vec4 in '..\Framework\Matematica\IdLib\Math\DelphiDoom.IdLib.Math.Vec4.pas',
   DelphiDoom.Scanner.IdCNumbers in '..\Framework\Base\Scanner\DelphiDoom.Scanner.IdCNumbers.pas',
-  DelphiDoom.Scanner.IdParser.Intf in '..\Framework\Base\Scanner\DelphiDoom.Scanner.IdParser.Intf.pas',
+  DelphiDoom.Scanner.IdParser.Intf in '..\Framework\Base\Scanner\IdParser\DelphiDoom.Scanner.IdParser.Intf.pas',
   DelphiDoom.MathCore.Float.Angles in '..\Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.Angles.pas',
   DelphiDoom.MathCore.Float.Mat3 in '..\Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.Mat3.pas',
   DelphiDoom.Scanner.IdDict in '..\Framework\Base\Scanner\DelphiDoom.Scanner.IdDict.pas',

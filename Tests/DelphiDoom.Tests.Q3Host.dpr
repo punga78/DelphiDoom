@@ -27,7 +27,7 @@ uses
   DelphiDoom.Wad.Intf in '..\Framework\Formati\Wad\DelphiDoom.Wad.Intf.pas',
   DelphiDoom.Wad.Zip.Intf in '..\Framework\Formati\Wad\DelphiDoom.Wad.Zip.Intf.pas',
   DelphiDoom.Wad.Name in '..\Framework\Formati\Wad\DelphiDoom.Wad.Name.pas',
-  DelphiDoom.Wad.Source.Zip in '..\Framework\Formati\Wad\DelphiDoom.Wad.Source.Zip.pas',
+  DelphiDoom.Wad.Source.Zip in '..\Framework\Formati\Wad\Source\DelphiDoom.Wad.Source.Zip.pas',
   DelphiDoom.Qvm.Types in '..\IdTech4\Qvm\DelphiDoom.Qvm.Types.pas',
   DelphiDoom.Qvm.Opcodes in '..\IdTech4\Qvm\DelphiDoom.Qvm.Opcodes.pas',
   DelphiDoom.Qvm.Intf in '..\IdTech4\Qvm\DelphiDoom.Qvm.Intf.pas',

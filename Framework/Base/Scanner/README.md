@@ -6,7 +6,7 @@ Il testo di riferimento (paragrafi spostati dal CLAUDE.md di radice, issue #178)
 
 ## Contenuto
 
-- Unit nella cartella: 31 (nome a punti `DelphiDoom.Scanner.*`); le 9 di `DelphiDoom.Scanner.Id*` sono il port di `idParser`, `idDict` e `idLangDict` di Doom 3 (issue #97), sopra `TIdLexer` di `Framework\Matematica\IdLib\Text`.
+- Unit: nome a punti `DelphiDoom.Scanner.*`; nelle sottocartelle `IdParser` (`Scanner.IdParser.*`) e `Q3` (`Scanner.Q3.*`) secondo il prefisso del nome, le altre nella radice con l'include `DelphiDoom.Scanner.inc` (i progetti hanno la radice e le sottocartelle nel percorso di ricerca); le 9 di `DelphiDoom.Scanner.Id*` sono il port di `idParser`, `idDict` e `idLangDict` di Doom 3 (issue #97), sopra `TIdLexer` di `Framework\Matematica\IdLib\Text`.
 - Interfacce dichiarate: `IAutoLoadFileSink`, `IAutoLoadLumps`, `IAutoLoadReader`, `IContextExpressionEvaluator`, `IContextFunctionRegistry`, `ICvarSetter`, `IExpressionVariables`, `IIdTokenSource`, `IPaletteGenerator`.
 
 ## id Tech 4 (issue #97)

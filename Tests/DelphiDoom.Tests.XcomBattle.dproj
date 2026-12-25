@@ -1,4 +1,4 @@
-﻿<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
     <PropertyGroup>
         <ProjectGuid>{5B7C2D91-3E48-4A06-B1F7-92D0AC6E8314}</ProjectGuid>
         <MainSource>DelphiDoom.Tests.XcomBattle.dpr</MainSource>
@@ -59,7 +59,7 @@
     </PropertyGroup>
     <PropertyGroup Condition="'$(Base)'!=''">
         <DCC_Define>TESTINSIGHT_OFF;$(DCC_Define)</DCC_Define>
-        <DCC_UnitSearchPath>..\Framework\Matematica\MathCore;..\Framework\Base\Bytes;..\Framework\Sistema\Platform;..\Framework\Formati\Palette;..\Framework\Formati\Imaging;..\Framework\Sistema\Video;..\..\Skema\SupervisioneNats\lib\DUnitX\Source;..\Games\Xcom\Battle;..\Games\Xcom\Battlescape;..\Games\Xcom\Surface;..\Games\Xcom\Formats;..\Games\Xcom\Save;..\Games\Xcom\Mod;..\Framework\Base\Yaml;.\Source;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
+        <DCC_UnitSearchPath>..\Framework\Matematica\MathCore;..\Framework\Matematica\MathCore\Float\Curve;..\Framework\Matematica\MathCore\Float\Lcp;..\Framework\Matematica\MathCore\Float\MatX;..\Framework\Matematica\MathCore\Float\Ode;..\Framework\Matematica\MathCore\Patch;..\Framework\Base\Bytes;..\Framework\Sistema\Platform;..\Framework\Formati\Palette;..\Framework\Formati\Imaging;..\Framework\Sistema\Video;..\..\Skema\SupervisioneNats\lib\DUnitX\Source;..\Games\Xcom\Battle;..\Games\Xcom\Battlescape;..\Games\Xcom\Surface;..\Games\Xcom\Formats;..\Games\Xcom\Save;..\Games\Xcom\Mod;..\Framework\Base\Yaml;.\Source;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
         <DCC_IncludePath>..\Framework\Audio\Formati\Sndfile;..\..\Skema\SupervisioneNats\lib\DUnitX\Source;$(DCC_IncludePath)</DCC_IncludePath>
         <DCC_ObjPath>$(DCC_ObjPath)</DCC_ObjPath>
         <DCC_ExeOutput>..\bin\$(Platform)\$(Config)\Tests</DCC_ExeOutput>

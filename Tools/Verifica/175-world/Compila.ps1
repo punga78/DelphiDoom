@@ -128,12 +128,12 @@ if (-not $SenzaCompilare) {
   Set-Content "$uscita\src\d_ints.pas" ($d.Substring(0, $i + 1) + (Get-Content "$PSScriptRoot\d_ints.impl.txt" -Raw))
 
   $dcc = 'C:\Program Files (x86)\Embarcadero\Studio\22.0\bin\dcc32.exe'
-  $u = "$PSScriptRoot\stubs;$uscita\src;$Riferimento\Greed;$Riferimento\Base;$radice\Games\Greed;$radice\Framework\Sistema\Platform;$radice\Framework\Matematica\MathCore;$radice\Framework\Matematica\GameMath;$radice\Framework\Base\Logging;$radice\Framework\Base\Clock;$radice\Tests\Source"
+  $u = "$PSScriptRoot\stubs;$uscita\src;$Riferimento\Greed;$Riferimento\Base;$radice\Games\Greed;$radice\Framework\Sistema\Platform;$radice\Framework\Matematica\MathCore;$radice\Framework\Matematica\MathCore\Float\Curve;$radice\Framework\Matematica\MathCore\Float\Lcp;$radice\Framework\Matematica\MathCore\Float\MatX;$radice\Framework\Matematica\MathCore\Float\Ode;$radice\Framework\Matematica\MathCore\Patch;$radice\Framework\Matematica\GameMath;$radice\Framework\Base\Logging;$radice\Framework\Base\Clock;$radice\Tests\Source"
   # -CC: xGreed.inc dichiara {$APPTYPE GUI}, l'harness e' un programma da console
   & $dcc -B -Q -CC -H- -W- '-$O+' "-U$u" "-I$Riferimento" "-N0$uscita" "-E$uscita" "-NSSystem;Winapi" "$PSScriptRoot\WorldGolden.dpr" | Select-String 'Error|Fatal'
   if ($LASTEXITCODE -ne 0) { exit 1 }
   if ($Libreria) {
-    $u = "$radice\Games\Greed;$radice\Greed;$radice\Framework\Sistema\Platform;$radice\Framework\Matematica\MathCore;$radice\Framework\Matematica\GameMath;$radice\Framework\Base\Logging;$radice\Framework\Base\Clock;$radice\Framework\Formati\Png;$radice\Framework\Sistema\Video;$radice\Framework\Formati\Palette;$radice\Framework\Formati\Zlib;$radice\Tests\Source"
+    $u = "$radice\Games\Greed;$radice\Greed;$radice\Framework\Sistema\Platform;$radice\Framework\Matematica\MathCore;$radice\Framework\Matematica\MathCore\Float\Curve;$radice\Framework\Matematica\MathCore\Float\Lcp;$radice\Framework\Matematica\MathCore\Float\MatX;$radice\Framework\Matematica\MathCore\Float\Ode;$radice\Framework\Matematica\MathCore\Patch;$radice\Framework\Matematica\GameMath;$radice\Framework\Base\Logging;$radice\Framework\Base\Clock;$radice\Framework\Formati\Png;$radice\Framework\Sistema\Video;$radice\Framework\Formati\Palette;$radice\Framework\Formati\Zlib;$radice\Tests\Source"
     & $dcc -B -Q '-$O+' "-U$u" "-N0$uscita\libreria" "-E$uscita" "-NSSystem;Winapi" "$PSScriptRoot\WorldLibrary.dpr" | Select-String 'Error|Fatal'
     if ($LASTEXITCODE -ne 0) { exit 1 }
   }

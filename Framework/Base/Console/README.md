@@ -6,7 +6,7 @@ Il testo di riferimento (paragrafi spostati dal CLAUDE.md di radice, issue #178)
 
 ## Contenuto
 
-- Unit nella cartella: 21 (nome a punti `DelphiDoom.Console.*`).
+- Unit: nome a punti `DelphiDoom.Console.*`; nelle sottocartelle `CmdSystem` (`Console.CmdSystem.*`), `CVar` (`Console.CVar.*`) e `Q3` (`Console.Q3.*`) secondo il prefisso del nome, le altre nella radice con l'include `DelphiDoom.Console.inc` (i progetti hanno la radice e le sottocartelle nel percorso di ricerca).
 - Interfacce dichiarate: `ICommandRegistry`, `IConsoleFileSystem`, `IConsoleInterpreter`, `IConsoleOutput`, `IConsoleScriptRunner`, `IConsoleStartupSource`, `IConsoleVariable`, `IConsoleVariableSource`.
 - Punto di creazione delle classi: `DelphiDoom.Console.Factory`.
 
