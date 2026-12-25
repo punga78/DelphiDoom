@@ -25,7 +25,8 @@ type
   ///   arrows and JOY16..JOY27 (joyDirectionKeys), the fifth and sixth axes of a trackball move the mouse. The keys go
   ///   to the events of the window as the keyboard does (CL_KeyEvent: console, ui, cgame and the bindings see them),
   ///   with TQ3KeyNumbers.VirtualKeyOf. As in the C there is no SE_JOYSTICK_AXIS, so CL_JoystickMove has nothing to
-  ///   read. Difference from the C, declared: a joystick never reaches TQ3InputState (it counts virtual keys)
+  ///   read. Difference from the C, declared: the JOYn keys never reach TQ3InputState (it counts virtual keys), the
+  ///   arrows do
   /// </summary>
   TQ3JoystickInput = class(TInterfacedObject, IQ3Joystick, IQ3JoystickBall)
   strict private

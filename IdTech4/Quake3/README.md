@@ -218,7 +218,7 @@ Differenze dal C: il C riavvia sul posto file system, renderer, suono, `ui` e `c
 
 - Il joystick di `win_input.c` (`IN_StartupJoystick`, `IN_JoyMove`), solo con `-glwindow`: cvar `in_joystick` (0, latched), `joy_threshold` (0.15), `in_joyBallScale` (0.02), `in_debugjoystick`; `in_restart` lo riavvia (e applica `in_joystick`). Si cerca il primo joystick valido di `joyGetNumDevs`, si stampano le sue caratteristiche come nel C.
 - A ogni giro, prima dei messaggi della finestra: i pulsanti sono i tasti `JOY1`..`JOY32`; i primi quattro assi (X, Y, Z, R) oltre la soglia e il cappello (solo le quattro direzioni) sono `LEFTARROW`, `RIGHTARROW`, `UPARROW`, `DOWNARROW` e `JOY16`..`JOY27` (`joyDirectionKeys`); con sei assi il quinto e il sesto (trackball) muovono il mouse. I tasti seguono la strada di quelli della finestra (console, chat, menu, `cgame`, bind); le frecce sono quelle della tastiera, gli altri hanno un tasto virtuale fuori da 0..255 (`TQ3KeyNumbers.VirtualKeyOf`).
-- Differenze dal C: `in_restart` riavvia solo il joystick (non il mouse); i tasti del joystick non contano in `TQ3InputState` (che conta i tasti virtuali: per esempio `anykeydown`). Come nel C a 32 bit nessun `SE_JOYSTICK_AXIS`: `CL_JoystickMove` non c'e'.
+- Differenze dal C: `in_restart` riavvia solo il joystick (non il mouse); i tasti `JOYn` non contano in `TQ3InputState` (che conta i tasti virtuali: per esempio `anykeydown`), le frecce del joystick si'. Come nel C a 32 bit nessun `SE_JOYSTICK_AXIS`: `CL_JoystickMove` non c'e'.
 - **Mai provato con un joystick vero**: `Joystick.Windows` (`joyGetPosEx`, `joyGetDevCaps`) lo nomina solo `Quake3Server.dpr`; i test usano `TQ3FakeJoystickSystem` (`docs\PROVE_A_MANO.md`, M1).
 
 ## Suono
