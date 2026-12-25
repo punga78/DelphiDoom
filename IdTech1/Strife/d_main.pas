@@ -2476,17 +2476,8 @@ begin
 
   TStartupConsoleRoutines.SUC_Progress(30);
 
-  LP := TArgvRoutines.M_CheckParm('-nothinkers');
-  if LP = 0 then
-  begin
-    TConsolePrinter.Printf('I_InitInfo: Initialize information tables.'#13#10);
-    TInfoRoutines.Info_Init(true);
-  end
-  else
-  begin
-    I_Warning('Thinkers not initialized.'#13#10);
-    TInfoRoutines.Info_Init(false);
-  end;
+  TConsolePrinter.Printf('I_InitInfo: Initialize information tables.'#13#10);
+  TInfoRoutines.Info_Init(true);
 
   TStartupConsoleRoutines.SUC_Progress(31);
 
@@ -2618,6 +2609,13 @@ begin
 
   TConsolePrinter.Printf('Info_SaveActions: Saving state actions'#13#10);
   TInfoCommonRoutines.Info_SaveActions;
+
+  // -nothinkers removes the actions only now: the copy that startthinkers puts back must be the complete one
+  if TArgvRoutines.M_CheckParm('-nothinkers') > 0 then
+  begin
+    I_Warning('Thinkers not initialized.'#13#10);
+    TInfoRoutines.Info_Init(false);
+  end;
 
   TStartupConsoleRoutines.SUC_Progress(50);
 

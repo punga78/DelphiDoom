@@ -411,7 +411,7 @@ Corretti: `TDLimitNumberList.CreateLimited` con limite non positivo (violazione 
 - **Senza oracolo e non provato a mano**: le classi nuove (attesi dal sorgente), l'ascensore di `mc_underground` in movimento sui dati veri, un portale o un nodo controllato sulla mappa vera (per `idFuncPortal` solo il segno indiretto dei 4 avvisi `overlaps` spariti).
 ## #272 fetta 6 — azioni per nome: cosa resta aperto (2026-12-25)
 
-- **Difetto conservato di `-nothinkers`** (c'era prima, uguale nel vecchio e nel nuovo): il primo `Info_Init(false)` salva le azioni degli stati appena copiati da `DG_states`, tutte nulle, e `startthinkers` le rimette nulle (Doom, Heretic, Hexen, Strife; in Radix con `-nothinkers` gli stati hanno le azioni gia' all'avvio, causa non cercata). Da decidere se correggerlo (cambia il comportamento): `docs\TABELLE_INFO.md` sezione 11.
+- **`-nothinkers` corretto** (`docs\TABELLE_INFO.md` sezione 11): senza test DUnitX (la correzione e' l'ordine delle chiamate nei `d_main.pas`, che hanno bisogno del motore intero); provata con l'eseguibile su Doom (CSV degli stati), non sugli altri giochi.
 - **Da eseguire dopo il merge**: golden di parita' e `Verifica-Completa`; le `uses` tolte da `info.pas` possono cambiare l'ordine di inizializzazione delle unit, che vedono solo i golden.
 
 ## #255 — barili, detriti, gui delle entita': cosa resta aperto (2026-12-25)
