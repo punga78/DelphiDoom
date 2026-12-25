@@ -75,6 +75,7 @@ Librerie (CLAUDE.md di dettaglio, README):
 - **Acs** — Compilatore ACS (ACC 1.10 di Raven) e interprete del bytecode BEHAVIOR di Hexen, a classi. (`IdTech1\Acs`)
 - **Actions** — Registro delle azioni degli stati. (`IdTech1\Actions`)
 - **ActorDef** — Parser di ACTORDEF/DECORATE e SNDINFO a classi. (`IdTech1\ActorDef`)
+- **Anm** — Decoder dei filmati `.ANM` di Deluxe Paint (Mars3D, #291). (`Framework\Formati\Anm`)
 - **Audio** — Effetti sonori (canali, voci, dispositivo) e musica (backend e player) del motore. (`Framework\Audio`)
 - **AudioMix** — Mixing audio comune a XcomAudio, War e Greed. (`Framework\AudioMix`)
 - **Automap** — Modello dell'automap (finestra sulla mappa, navigazione, segni, trasformazioni, ritaglio). (`IdTech1\Automap`)

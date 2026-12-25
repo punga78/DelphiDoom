@@ -62,6 +62,7 @@
     'Framework\Formati\Palette' = 'L1'
     'Framework\Formati\Wad' = 'L1'
     'Framework\Formati\Texture' = 'L1'
+    'Framework\Formati\Anm' = 'L1'
     'Framework\Formati\Flic' = 'L1'
     # L2
     'Framework\Formati\Models' = 'L2'
