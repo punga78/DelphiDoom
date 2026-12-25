@@ -46,7 +46,9 @@ uses
   DelphiDoom.D3Game.ObjectiveComplete, DelphiDoom.D3Game.Camera.View, DelphiDoom.D3Game.Camera.Anim,
   DelphiDoom.D3Game.EntityFx, DelphiDoom.D3Game.AnimatedEntity, DelphiDoom.D3Game.AFAttachment,
   DelphiDoom.D3Game.AFEntity.Base, DelphiDoom.D3Game.AFEntity.Gibbable, DelphiDoom.D3Game.Animated,
-  DelphiDoom.D3Game.Item.Moveable, DelphiDoom.D3Game.Moveable, DelphiDoom.D3Game.Actor, DelphiDoom.D3Game.AI;
+  DelphiDoom.D3Game.Item.Moveable, DelphiDoom.D3Game.Moveable, DelphiDoom.D3Game.Actor, DelphiDoom.D3Game.AI,
+  DelphiDoom.D3Game.Elevator, DelphiDoom.D3Game.FuncPortal, DelphiDoom.D3Game.FuncAasObstacle,
+  DelphiDoom.D3Game.Shaking, DelphiDoom.D3Game.FuncSmoke, DelphiDoom.D3Game.CombatNode;
 
 class procedure TD3WorldSaveClasses.RegisterClasses(const ATable: TD3SaveClassTable);
 
@@ -135,6 +137,18 @@ begin
   // the actors and the AI, last
   RegisterIfDeclared('idActor', TD3Actor.SaveClass, TD3Actor.RestoreClass);
   RegisterIfDeclared('idAI', TD3AI.SaveClass, TD3AI.RestoreClass);
+  // mc_underground (#255): the area of the vacuum is in the state of the game (idGameLocal::SaveGame)
+  RegisterIfDeclared('idVacuumEntity', nil, nil);
+  RegisterIfDeclared('idElevator', TD3Elevator.SaveClass, TD3Elevator.RestoreClass);
+  // the classes that warned on mc_underground (TD3MiscClasses)
+  RegisterIfDeclared('idSpawnableEntity', nil, nil);
+  RegisterIfDeclared('idFuncPortal', TD3FuncPortal.SaveClass, TD3FuncPortal.RestoreClass);
+  RegisterIfDeclared('idFuncAASObstacle', TD3FuncAasObstacle.SaveClass, TD3FuncAasObstacle.RestoreClass);
+  RegisterIfDeclared('idShaking', TD3Shaking.SaveClass, TD3Shaking.RestoreClass);
+  RegisterIfDeclared('idFuncSmoke', TD3FuncSmoke.SaveClass, TD3FuncSmoke.RestoreClass);
+  RegisterIfDeclared('idTarget_LockDoor', nil, nil);
+  RegisterIfDeclared('idTarget_EnableLevelWeapons', nil, nil);
+  RegisterIfDeclared('idCombatNode', TD3CombatNode.SaveClass, TD3CombatNode.RestoreClass);
 end;
 
 end.

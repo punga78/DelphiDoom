@@ -4,8 +4,8 @@
 {                                                                              }
 {  Port of Doom 3 (id Software): game\Mover.h, Mover.cpp (idElevator). The gui }
 {  commands and states (HandleSingleGuiCommand, SetGuiStates, statusGui,       }
-{  InitGuiTargets), Save and Restore are not ported. The damage of a blocked   }
-{  part is the one of idMover.                                                 }
+{  InitGuiTargets) are not ported. The damage of a blocked part is the one of  }
+{  idMover.                                                                    }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -27,7 +27,7 @@ uses
   System.SysUtils, System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.DoomScript.EventDef,
   DelphiDoom.DoomScript.EventRegistry, DelphiDoom.D3Game.ClassBase,
   DelphiDoom.D3Game.ClassSystem, DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Door,
-  DelphiDoom.D3Game.Mover, DelphiDoom.D3Game.Local;
+  DelphiDoom.D3Game.Mover, DelphiDoom.D3Game.Local, DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   // stile-ok: S05 stato e piano sono di supporto della sola classe
@@ -84,6 +84,13 @@ type
     destructor Destroy; override;
     /// <summary>idElevator::Spawn (the spawns of idEntity and idMover run first)</summary>
     class procedure SpawnClass(const AInstance: TD3Class); static;
+    /// <summary>idElevator::Save: the state, the floors, the floors of the moves, the return, the last touch</summary>
+    class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
+    /// <summary>
+    ///   idElevator::Restore. The floors that the spawn of the map restored again found go: the ones of the save take
+    ///   their place (the original appends them to the empty list of an object that did not spawn).
+    /// </summary>
+    class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
     /// <summary>
     ///   Declares <c>idElevator</c> (superclass <c>idMover</c>) with its events. It is not in <c>TD3WorldClasses</c>,
     ///   so that the numbers of the types of the golden files stay: call it after that and before
@@ -117,6 +124,8 @@ type
     property LastFloor: Integer read FLastFloor;
     /// <summary>True from the start of a move to the arrival (the gui commands, not ported, look at it)</summary>
     property ControlsDisabled: Boolean read FControlsDisabled;
+    /// <summary>The number of floors of <c>floorPos_N</c></summary>
+    function FloorCount: Integer;
   end;
 
 implementation
@@ -218,6 +227,56 @@ begin
   TD3Elevator(AInstance).SpawnElevator;
 end;
 
+class procedure TD3Elevator.SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame);
+var
+  LElevator: TD3Elevator;
+  LIndex: Integer;
+begin
+  LElevator := TD3Elevator(AInstance);
+  ASave.WriteInt(Ord(LElevator.FState));
+  ASave.WriteInt(LElevator.FFloors.Count);
+  for LIndex := 0 to LElevator.FFloors.Count - 1 do
+  begin
+    ASave.WriteVec3(LElevator.FFloors[LIndex].Position);
+    ASave.WriteString(LElevator.FFloors[LIndex].Door);
+    ASave.WriteInt(LElevator.FFloors[LIndex].Floor);
+  end;
+  ASave.WriteInt(LElevator.FCurrentFloor);
+  ASave.WriteInt(LElevator.FPendingFloor);
+  ASave.WriteInt(LElevator.FLastFloor);
+  ASave.WriteBool(LElevator.FControlsDisabled);
+  ASave.WriteFloat(LElevator.FReturnTime);
+  ASave.WriteInt(LElevator.FReturnFloor);
+  ASave.WriteInt(LElevator.FLastTouchTime);
+end;
+
+class procedure TD3Elevator.RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame);
+var
+  LElevator: TD3Elevator;
+  LCount: Integer;
+  LIndex: Integer;
+  LFloor: TD3ElevatorFloor;
+begin
+  LElevator := TD3Elevator(AInstance);
+  LElevator.FState := TD3ElevatorState(ARestore.ReadInt);
+  LCount := ARestore.ReadInt;
+  LElevator.FFloors.Clear;
+  for LIndex := 0 to LCount - 1 do
+  begin
+    LFloor.Position := ARestore.ReadVec3;
+    LFloor.Door := ARestore.ReadString;
+    LFloor.Floor := ARestore.ReadInt;
+    LElevator.FFloors.Add(LFloor);
+  end;
+  LElevator.FCurrentFloor := ARestore.ReadInt;
+  LElevator.FPendingFloor := ARestore.ReadInt;
+  LElevator.FLastFloor := ARestore.ReadInt;
+  LElevator.FControlsDisabled := ARestore.ReadBool;
+  LElevator.FReturnTime := ARestore.ReadFloat;
+  LElevator.FReturnFloor := ARestore.ReadInt;
+  LElevator.FLastTouchTime := ARestore.ReadInt;
+end;
+
 procedure TD3Elevator.SpawnElevator;
 var
   LIndex: Integer;
@@ -262,6 +321,11 @@ begin
     end;
   AInfo := Default(TD3ElevatorFloor);
   Result := False;
+end;
+
+function TD3Elevator.FloorCount: Integer;
+begin
+  Result := FFloors.Count;
 end;
 
 function TD3Elevator.GetDoor(const AName: AnsiString): TD3Door;

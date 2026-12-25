@@ -610,9 +610,10 @@ var
 begin
   LRig := TD3MapRig.Create;
   try
-    // two plats and an elevator: the most frequent first (movers and doors are saved since T33)
+    // two plats and a riser: the most frequent first (movers and doors are saved since T33, the elevators since
+    // the save of mc_underground)
     LRig.Scripts.Files.SetFile('maps/count.map', SMapMovers +
-      '{'#10'"classname" "func_elevator"'#10'"name" "lift1"'#10'"origin" "0 0 64"'#10'"size" "8 8 8"'#10'}'#10 +
+      '{'#10'"classname" "func_riser"'#10'"name" "riser1"'#10'"origin" "0 0 64"'#10'"size" "8 8 8"'#10'}'#10 +
       '{'#10'"classname" "func_plat"'#10'"name" "plat1"'#10'"origin" "64 0 64"'#10'"size" "32 32 8"'#10'}'#10 +
       '{'#10'"classname" "func_plat"'#10'"name" "plat2"'#10'"origin" "-64 0 64"'#10'"size" "32 32 8"'#10'}'#10);
     LRig.Scripts.Files.SetFile('maps/count.script', 'void main() { }'#10);
@@ -626,8 +627,8 @@ begin
     Assert.AreEqual(2, Integer(Length(LCounts)), 'classes');
     Assert.AreEqual('idPlat', string(LCounts[0].Key));
     Assert.AreEqual(2, LCounts[0].Value, 'plats');
-    Assert.AreEqual('idElevator', string(LCounts[1].Key));
-    Assert.AreEqual(1, LCounts[1].Value, 'elevators');
+    Assert.AreEqual('idRiser', string(LCounts[1].Key));
+    Assert.AreEqual(1, LCounts[1].Value, 'risers');
   finally
     LRig.Free;
   end;
