@@ -231,7 +231,7 @@ begin
     FPilot := TParityFactory.CreateScriptPilot(FOptions.AutoScriptFile,
       TParityFactory.CreateFileLog(FOptions.AutoScriptFile + SScriptReportExtension));
   FActive := True;
-  parity_hooks := Self;
+  TEngineParityCalls.parity_hooks := Self;
 end;
 
 procedure TEngineParity.WriteSaveLayouts;

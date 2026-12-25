@@ -745,3 +745,14 @@ Lettori qualificati per parola intera nelle cartelle dei giochi (per Doom anche 
 | `Framework\Scripting\ScriptHost\Dll` | `DefaultCC` | 1 | unit di origine Pascal Script (`uPSC_dll`): variabile pubblica della libreria di terzi |
 
 Le voci di `Framework` sono fuori dal perimetro della #279 (cartelle di `IdTech1`): i motivi vengono dalla lettura delle dichiarazioni e dei primi usi, non da una prova di conversione.
+
+### 19.5 `parity_hooks` e `sndinit` (#277, 2026-12-25, base `2504bd028`)
+
+**Censimento** (`Censisci-Globali.ps1`, nomi distinti): da 20 (`IdTech1` 19, `Framework` 1) a **18** (`IdTech1` 17, `Framework` 1). `Strumenti`, `ScriptEngine`, X87 e `Decl` erano gia' a 0 (par. 19.2); la tabella `MARKER_*`, CRC, MP3, `Q3Player`, registratore e zoom del par. 19.4 era gia' stata portata (par. "Le globali di `Framework`").
+
+- `parity_hooks` e' una costante tipizzata scrivibile di `TEngineParityCalls`. Il distruttore di classe che il compilatore aggiunge rilascia l'interfaccia **dopo** la `finalization` della stessa unit (dove `Flush` la usa) e nello stesso punto rispetto alle altre unit: provato con un programma di prova a Win32 e Win64 (globale, costante di classe e `finalization` di una unit prima e di una dopo). Vale anche per il dubbio del par. 19: le costanti tipizzate di classe con contenuto gestito assegnato a runtime **sono rilasciate** (provato con un'interfaccia).
+- `sndinit` di `Radix\radix_logic` (variabile del `for` dell'`initialization`) e' la locale di `class constructor TRadixLogicData.Create`, che ora riempie `radixsounddurations`.
+
+**Restano 18**: `sounddata` dei quattro giochi (8, dati), `f_wipe`/`f_fade` (6), `st_stuff` (2, percorso caldo), `videopal` (1, `absolute`), `DefaultCC` (1, terzi). Per `f_wipe`/`f_fade` la via e' una classe con lo stesso nome nelle due unit, ma vanno qualificati i lettori in `OpenGl\Legacy` (`GlFrameEnder`, `GlRendererWipe`): rimandato finche' in `OpenGl` lavora la #252.
+
+**Costo** (`Doom32` e `Radix32`, Win32 Release, base `2504bd028` in un worktree a parte): `Prova-Costo` e `Filtra-Indirizzi` danno di dimensione diversa `Parity.Hooks.Finalization` (80 -> 28: il rilascio passa al distruttore di classe) e, in `Radix32`, `TNetTicSync.TryReceivePacket` e `TDiskLayoutBuilder.ShapeOf` (non toccate). `Confronta-Molte.ps1`: `Parity_AfterTick` e `Parity_AfterFrame` uguali, `Parity_BuildTicCmd` diversa solo dopo l'ultima istruzione; le altre sono le oscillazioni gia' note del par. 19.3 (ordine di `mov edx,[typeinfo]`/`lea` davanti a chiamate della RTL, `R_VisSlopeFromSubsector` compresa), in routine non toccate. **Verifica**: i dieci programmi di gioco compilano a Win32 e Win64; suite `Radix` 807 e `Parity` 229 a Win32 e Win64 (nessun progetto di test compila le quattro unit toccate); `Controlla-Rebinding.ps1` 0 segnalazioni; strati 0 violazioni nuove; stile sul diff 0 violazioni. **Giochi (avvio), golden, salvataggi e misura del tempo non eseguiti.**

@@ -547,7 +547,7 @@ begin
   TRadixBriefingData.briefingactive := false;
   if TGameSession.DemoPlayback or TGameSession.DemoRecording or TGameSession.NetGame or not showbriefingscreen then
     exit;
-  if (Assigned(parity_hooks)) and (TArgvRoutines.M_CheckParm(BRIEFING_OPTION) <= 0) then
+  if (Assigned(TEngineParityCalls.parity_hooks)) and (TArgvRoutines.M_CheckParm(BRIEFING_OPTION) <= 0) then
     exit;
   if not RB_Start(AEpi, AMap) then
     exit;
