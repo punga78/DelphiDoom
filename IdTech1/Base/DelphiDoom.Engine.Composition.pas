@@ -239,6 +239,7 @@ uses
   DelphiDoom.Engine.GlRendererMenu,
   DelphiDoom.Engine.GlRendererPalette,
   DelphiDoom.Engine.GlRendererSurface,
+  DelphiDoom.Engine.GlRendererLights,
 {$IFDEF DOOM}
   DelphiDoom.Engine.GlRendererStatusBar,
 {$ENDIF}
@@ -271,6 +272,7 @@ uses
   DelphiDoom.Engine.Renderer.Menu,
   DelphiDoom.Engine.Renderer.Palette,
   DelphiDoom.Engine.Renderer.Surface,
+  DelphiDoom.Engine.Renderer.Lights,
 {$IFDEF DOOM}
   DelphiDoom.Engine.Renderer.StatusBar,
 {$ENDIF}
@@ -425,6 +427,7 @@ uses
 {$ELSE}
   r_softlights,
 {$ENDIF}
+  r_lights,
 {$IFDEF OPENGL}
   gl_defs,
   DelphiDoom.GlMath.Factory,
@@ -473,6 +476,7 @@ uses
   DelphiDoom.Engine.Renderer.Hud.Intf,
   DelphiDoom.Engine.Renderer.RuleSteps.Intf,
   DelphiDoom.Engine.Renderer.ColormapSteps.Intf,
+  DelphiDoom.Engine.Renderer.Surface.Intf,
   hu_stuff,
   DelphiDoom.ActorDef.Types,
   DelphiDoom.ActorDef.Intf,
@@ -683,7 +687,7 @@ begin
   TEngineActorExpressionFunctions.Register(LEvaluator);
 end;
 
-procedure ComposeDisplayModes;
+procedure ComposeDisplayModes(const ASurface: IEngineRendererSurface);
 var
   LCatalog: IDisplayModeCatalog;
   LApplier: IDisplayModeApplier;
@@ -719,11 +723,7 @@ begin
   TVideoRoutines.V_ConfigureRendererPalette(TEngineRendererPalette.Create);
 {$ENDIF}
   // the surface of the screens (V_Init) and the stretch of the pages over a wide screen
-{$IFDEF OPENGL}
-  TVideoRoutines.V_ConfigureRendererSurface(TEngineGlRendererSurface.Create);
-{$ELSE}
-  TVideoRoutines.V_ConfigureRendererSurface(TEngineRendererSurface.Create);
-{$ENDIF}
+  TVideoRoutines.V_ConfigureRendererSurface(ASurface);
 {$IFDEF DOOM}
   // the stretch of the status bar over a wide screen (Doom only: V_StatusBarStretch of st_stuff)
 {$IFDEF OPENGL}
@@ -1013,6 +1013,12 @@ begin
   TRendererMain.R_ConfigureDynamicLights(LCache);
   TRendererSoftLights.R_ConfigureSoftLights(LCache);
 {$ENDIF}
+  // the factor of the light boost table and the light texture of the renderer of the program (R_InitHiRes)
+{$IFDEF OPENGL}
+  TRendererLights.R_ConfigureRendererLights(TEngineGlRendererLights.Create);
+{$ELSE}
+  TRendererLights.R_ConfigureRendererLights(TEngineRendererLights.Create);
+{$ENDIF}
 end;
 
 // The catalog goes to A_MusicChanger (p_musinfo); the loader is given back for the loading of
@@ -1160,6 +1166,17 @@ begin
 {$ENDIF}
 end;
 
+// The 2D drawing surface of the renderer of the program: v_video (V_Init, the stretch of the
+// pages), the overlay of the scripts and the external textures of the pages (8 or 32 bit screen)
+function ComposeRendererSurface: IEngineRendererSurface;
+begin
+{$IFDEF OPENGL}
+  Result := TEngineGlRendererSurface.Create;
+{$ELSE}
+  Result := TEngineRendererSurface.Create;
+{$ENDIF}
+end;
+
 {$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
 // What the custom colormaps ask the renderer of the program: the palette of the current colormap,
 // the dither table or the fog of each custom colormap
@@ -1300,7 +1317,7 @@ end;
 // The specials of the sectors and the loader of the DLLs of the PAK files are given to their facades
 procedure ComposeScriptHost(const ALog: ILog; const AContext: IGameContext;
   const AConsole: IEngineConsole; const ADefaults: IEngineDefaults; const ARandom: IGameRandom;
-  const APakFiles: IPakFileSystem; const ATempFiles: ITempFiles);
+  const APakFiles: IPakFileSystem; const ATempFiles: ITempFiles; const ASurface: IEngineRendererSurface);
 var
   LRegistry: IScriptFunctionRegistry;
   LSystem: IScriptSystemFunctions;
@@ -1333,7 +1350,7 @@ begin
       LPlayers, LGame),
     LActorContext);
   // PS_OVERLAY: the overlay is made by PS_Init with this canvas (screen, lumps, font and level time of the engine)
-  TScriptOverlayImports.PS_ConfigureOverlay(TEngineOverlayCanvas.Create);
+  TScriptOverlayImports.PS_ConfigureOverlay(TEngineOverlayCanvas.Create(ASurface));
   // PS_GAME is a group of the unit ps_import: it asks these parts for the functions that are classes
   TScriptImportRoutines.PS_ConfigureGameFunctions(
     TScriptHostFactory.CreateGameInfo(TEngineScriptGameInfo.Create, LGame),
@@ -1483,7 +1500,7 @@ end;
 {$ENDIF}
 
 procedure ComposeTexture(const ALog: ILog; const APakFiles: IPakFileSystem;
-  const AShutdown: IEngineShutdown);
+  const AShutdown: IEngineShutdown; const ASurface: IEngineRendererSurface);
 var
   LServices: TTextureServices;
   LResolver: TEngineTextureResolver;
@@ -1504,7 +1521,7 @@ begin
   LDrawTextures := TEngineDrawTextures.Create(LFiles);
   TVideoRoutines.V_ConfigureDrawTextures(LDrawTextures);
   // the full screen pages and the tiled screens read the lumps, the flats and the screens through one host
-  LPageHost := TEngineVideoPageHost.Create(LDrawTextures);
+  LPageHost := TEngineVideoPageHost.Create(LDrawTextures, ASurface);
   TVideoRoutines.V_ConfigurePages(TVideoFactory.CreatePageDrawer(LPageHost), TVideoFactory.CreateTileScreen(LPageHost as IVideoTileHost));
   W_ConfigureSpriteTextures(LFiles);
   TRendererPk3Textures.R_ConfigurePK3Textures(LFiles, APakFiles, TRendererFactory.CreatePk3NameSelector,
@@ -2073,9 +2090,13 @@ var
   LAfterDefaultsLoad: TProc;
   LRendererRuleSteps: IEngineRendererRuleSteps;
   LColormapSteps: IEngineRendererColormapSteps;
+  LSurface: IEngineRendererSurface;
 begin
   // how a class of the engine stops the game: I_Error and I_Quit of i_system
   LShutdown := TEngineShutdown.Create;
+  // the 2D drawing surface of the renderer of this program: the overlay of the scripts (ComposeScriptHost),
+  // v_video (ComposeDisplayModes) and the pages (ComposeTexture) ask it
+  LSurface := ComposeRendererSurface;
   // the video of the renderer of this program, for the cold classes
 {$IFDEF OPENGL}
   LDisplay := TEngineGlDisplayOutput.Create;
@@ -2168,7 +2189,7 @@ begin
   LDefaults := ComposeDefaults(LRegistry, LInterpreter, LCommandLine, LSettings, LAfterDefaultsLoad);
   LTempFiles := ComposePlatform(LLog, LRegistry, LStore, LSaveFileNames, LLumps, LZone, LShutdown);
   LPreprocessor := ComposeScanner(LLog, LDefaults, LLumps, LZone, LShutdown, LTempFiles, LEvaluator);
-  ComposeScriptHost(LLog, LContext, LConsole, LDefaults, LRandom, LPakFiles, LTempFiles);
+  ComposeScriptHost(LLog, LContext, LConsole, LDefaults, LRandom, LPakFiles, LTempFiles, LSurface);
   ComposeThreading;
   ComposeMathCore(LRandom);
   ComposeWorld(LRandom);
@@ -2182,7 +2203,7 @@ begin
   LParity.AttachClock(LParityClock);
   TSystemRoutines.I_ConfigureClock(LClock);
   TSystemRoutines.I_ConfigureVideo(TVideoFactory.CreateServices);
-  ComposeDisplayModes;
+  ComposeDisplayModes(LSurface);
   LInput := ComposeInput(LLog, LParitySwitch);
   ComposeSound(LLog);
   ComposeMusic(LTempFiles, LCommandLine, LZone, LLog, LShutdown);
@@ -2201,7 +2222,7 @@ begin
 {$IFNDEF HEXEN}
   ComposeGameBackScreen;
 {$ENDIF}
-  ComposeTexture(LLog, LPakFiles, LShutdown);
+  ComposeTexture(LLog, LPakFiles, LShutdown, LSurface);
   ComposeTextureDefs(LLog, LPakFiles, LLumps);
   ComposePalette(LPakFiles, LZone, LColormapSteps);
   LMusInfo := ComposeMusInfo(LLog, LLumps);

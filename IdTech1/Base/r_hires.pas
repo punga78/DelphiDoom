@@ -293,7 +293,6 @@ uses
   r_cache_main,
   r_defs,
   r_data,
-  r_softlights,
 {$ENDIF}
   r_lights;
 
@@ -1410,9 +1409,8 @@ end;
 class procedure TRendererHires.R_InitHiRes;
 begin
   TRendererLights.R_InitLightBoost;
-{$IFNDEF OPENGL}
-  TRendererSoftLights.R_InitLightTexture;
-{$ENDIF}
+  // the light texture of the dynamic lights in software, nothing in OpenGL
+  TRendererLights.R_RendererLights.InitLightTexture;
 end;
 
 //==============================================================================

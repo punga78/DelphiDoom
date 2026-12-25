@@ -6,13 +6,14 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
-
 unit DelphiDoom.Engine.Video.PageHost;
+
+{$I Doom32.inc}
 
 interface
 
 uses
+  DelphiDoom.Engine.Renderer.Surface.Intf,
   DelphiDoom.Engine.Texture.Intf,
   DelphiDoom.Video.TileGrid,
   DelphiDoom.Video.PageDrawer.Intf;
@@ -27,17 +28,22 @@ type
   TEngineVideoPageHost = class(TInterfacedObject, IVideoPageHost, IVideoTileHost)
   strict private
     FDrawTextures: IEngineDrawTextures;
+    FSurface: IEngineRendererSurface;
     FOldScreen: Pointer;
     FOldWidth: Integer;
     FOldHeight: Integer;
   public
-    /// <summary>ADrawTextures is required: EArgumentNilException when nil</summary>
-    constructor Create(const ADrawTextures: IEngineDrawTextures);
+    /// <summary>
+    ///   ADrawTextures and ASurface (the surface of the renderer of the program, 8 or 32 bit screen) are required:
+    ///   EArgumentNilException when nil
+    /// </summary>
+    constructor Create(const ADrawTextures: IEngineDrawTextures; const ASurface: IEngineRendererSurface);
     // IVideoPageHost
     /// <summary>
-    ///   Draws the external texture named AName on the 32 bit screen when external textures are enabled (and, outside
-    ///   OpenGL, the video mode is 32 bit), using the draw textures service. Returns False when the option or mode is
-    ///   off or the texture is not drawn. Both settings are read at call time.
+    ///   Draws the external texture named AName on the 32 bit screen when the surface of the renderer is 32 bit
+    ///   (always in OpenGL, with the 32 bit video mode in software) and external textures are enabled, using the draw
+    ///   textures service. Returns False when the mode or the option is off or the texture is not drawn. Both are read
+    ///   at call time.
     /// </summary>
     function TryDrawExternalTexture(const AName: string): Boolean;
     /// <summary>
@@ -143,24 +149,27 @@ uses
 
 const
   SNilDrawTextures = 'The draw textures of the page host are nil';
+  SNilSurface = 'The surface of the renderer of the page host is nil';
 
 { TEngineVideoPageHost }
 
-constructor TEngineVideoPageHost.Create(const ADrawTextures: IEngineDrawTextures);
+constructor TEngineVideoPageHost.Create(const ADrawTextures: IEngineDrawTextures;
+  const ASurface: IEngineRendererSurface);
 begin
   inherited Create;
   if not Assigned(ADrawTextures) then
     raise EArgumentNilException.Create(SNilDrawTextures);
+  if not Assigned(ASurface) then
+    raise EArgumentNilException.Create(SNilSurface);
   FDrawTextures := ADrawTextures;
+  FSurface := ASurface;
 end;
 
 function TEngineVideoPageHost.TryDrawExternalTexture(const AName: string): Boolean;
 begin
   // the video mode and the setting are read at the time of the call (the user changes them)
   Result := False;
-  if
-{$IFNDEF OPENGL}(TRendererHires.videomode = vm32bit) and
-{$ENDIF} TRendererHires.useexternaltextures then
+  if FSurface.DrawsTrueColor and TRendererHires.useexternaltextures then
     Result := FDrawTextures.Draw(AName, TVideoDataRoutines.screen32);
 end;
 

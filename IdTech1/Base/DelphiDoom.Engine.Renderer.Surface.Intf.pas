@@ -15,9 +15,10 @@ interface
 type
   /// <summary>
   ///   The part of v_video that depends on the renderer of the program (issue #252, slice 4): the
-  ///   size of the surface the screens are made for, and the stretch of a 4:3 page over a wide
-  ///   screen. Cold or once per frame: V_Init, and the finales, the intermissions and the pages that
-  ///   stretch what they drew
+  ///   size of the surface the screens are made for, the stretch of a 4:3 page over a wide screen
+  ///   and the depth of the screen the 2D drawing goes to. Cold or once per frame: V_Init, the
+  ///   finales, the intermissions and the pages that stretch what they drew, the overlay of the
+  ///   scripts
   /// </summary>
   IEngineRendererSurface = interface
     ['{3D8B6F12-5A4C-4E97-B1D3-7C2E0A9F4B65}']
@@ -32,6 +33,12 @@ type
     ///   on the 8 or 32 bit screen in software, on the 32 bit surface in OpenGL
     /// </summary>
     procedure StretchFullScreen;
+    /// <summary>
+    ///   True when the 2D drawing goes to the 32 bit screen (screen32): always in OpenGL, with the
+    ///   32 bit video mode in software. Read at each call (the user changes the video mode): the
+    ///   overlay of the scripts once per frame, the external texture of a page once per page
+    /// </summary>
+    function DrawsTrueColor: Boolean;
   end;
 
 implementation

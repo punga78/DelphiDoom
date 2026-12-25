@@ -10,19 +10,34 @@
 {  puts the overlay over a frame (with the threads of the engine).             }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
 unit DelphiDoom.Engine.Script.Overlay.Canvas;
+
+{$I Doom32.inc}
 
 interface
 
 uses
+  DelphiDoom.Engine.Renderer.Surface.Intf,
   DelphiDoom.ScriptHost.Overlay.Intf,
   DelphiDoom.ScriptHost.Overlay.Types;
 
 type
-  /// <summary>The overlay canvas of the game: v_video, r_hires, w_wad, hu_stuff and the level time</summary>
+  /// <summary>
+  ///   The overlay canvas of the game: v_video, w_wad, hu_stuff, the level time and the surface of
+  ///   the renderer (8 or 32 bit screen)
+  /// </summary>
   TEngineOverlayCanvas = class(TInterfacedObject, IOverlayCanvas)
+  strict private
+    const
+      SSurfaceMissing = 'The surface of the renderer of the overlay canvas is nil';
+  strict private
+    FSurface: IEngineRendererSurface;
   public
+    /// <summary>
+    ///   Receives the surface of the renderer of the program, that says if the overlay goes to the 8
+    ///   or to the 32 bit screen. Raises EArgumentNilException when ASurface is nil.
+    /// </summary>
+    constructor Create(const ASurface: IEngineRendererSurface);
     /// <summary>
     ///   Returns the width in pixels of the foreground screen (SCN_FG) as given by V_GetScreenWidth.
     /// </summary>
@@ -69,8 +84,8 @@ type
     procedure MarkScreenDirty;
     /// <summary>
     ///   Copies the overlay in AData onto the frame: for each overlay pixel that is not 0 it writes the palette index
-    ///   (8 bit screen) or the videopal color (32 bit screen). Large areas are split across worker threads when
-    ///   multithreading is on, OpenGL always uses the 32 bit path.
+    ///   (8 bit screen) or the videopal color (32 bit screen), as the surface of the renderer says. Large areas are
+    ///   split across worker threads when multithreading is on.
     /// </summary>
     procedure Flash(const AData: TOverlayFlashData);
   end;
@@ -78,6 +93,7 @@ type
 implementation
 
 uses
+  System.SysUtils,
   d_net,
   hu_stuff,
   i_system,
@@ -85,9 +101,6 @@ uses
   mt_utils,
   p_tick,
   r_defs,
-{$IFNDEF OPENGL}
-  r_hires,
-{$ENDIF}
   v_data,
   v_video,
   w_wad,
@@ -102,9 +115,8 @@ type
   end;
   POverlayFlashPart = ^TOverlayFlashPart;
 
-{$IFNDEF OPENGL}
-
-// the 8 bit screen: the pixels of the overlay that are not 0 replace those of the frame
+// the 8 bit screen: the pixels of the overlay that are not 0 replace those of the frame (never in
+// OpenGL, whose surface is always 32 bit)
 function OverlayFlashThread8(AParameter: Pointer): Integer; stdcall;
 var
   LAParameters: POverlayFlashPart;
@@ -141,7 +153,6 @@ begin
     end;
   until LStart > LFinish;
 end;
-{$ENDIF}
 
 // the 32 bit screen: the colors of the palette for the pixels of the overlay that are not 0
 function OverlayFlashThread32(AParameter: Pointer): Integer; stdcall;
@@ -430,6 +441,14 @@ end;
 
 { TEngineOverlayCanvas }
 
+constructor TEngineOverlayCanvas.Create(const ASurface: IEngineRendererSurface);
+begin
+  inherited Create;
+  if not Assigned(ASurface) then
+    raise EArgumentNilException.Create(SSurfaceMissing);
+  FSurface := ASurface;
+end;
+
 function TEngineOverlayCanvas.ScreenWidth: Integer;
 begin
   Result := TVideoRoutines.V_GetScreenWidth(SCN_FG);
@@ -494,14 +513,10 @@ end;
 
 procedure TEngineOverlayCanvas.Flash(const AData: TOverlayFlashData);
 begin
-{$IFDEF OPENGL}
-  TEngineOverlayFlashLocalRoutines.FlashParts(AData, @OverlayFlashThread32);
-{$ELSE}
-  if TRendererHires.videomode = vm32bit then
+  if FSurface.DrawsTrueColor then
     TEngineOverlayFlashLocalRoutines.FlashParts(AData, @OverlayFlashThread32)
   else
     TEngineOverlayFlashLocalRoutines.FlashParts(AData, @OverlayFlashThread8);
-{$ENDIF}
 end;
 
 end.

@@ -26,7 +26,7 @@ index c84a79f55..a8f5ddc98 100644
 +  LClock := HarnessGl_Clock(LClock);
    TSystemRoutines.I_ConfigureClock(LClock);
    TSystemRoutines.I_ConfigureVideo(TVideoFactory.CreateServices);
-   ComposeDisplayModes;
+   ComposeDisplayModes(LSurface);
 diff --git a/IdTech1/Base/DelphiDoom.Engine.Level.Loader.pas b/IdTech1/Base/DelphiDoom.Engine.Level.Loader.pas
 index a36f1938a..c5c541437 100644
 --- a/IdTech1/Base/DelphiDoom.Engine.Level.Loader.pas

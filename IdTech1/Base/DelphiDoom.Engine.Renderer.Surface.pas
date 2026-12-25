@@ -26,11 +26,17 @@ type
     procedure PrepareSurface(const AScreenWidth, AScreenHeight: Integer; out AWidth, AHeight: Integer);
     /// <summary>V_FullScreenStretchSoftware of v_video</summary>
     procedure StretchFullScreen;
+    /// <summary>
+    ///   The video mode of r_hires is 32 bit (the text of the branches without OPENGL of
+    ///   TEngineOverlayCanvas.Flash and TEngineVideoPageHost.TryDrawExternalTexture)
+    /// </summary>
+    function DrawsTrueColor: Boolean;
   end;
 
 implementation
 
 uses
+  r_hires,
   v_video;
 
 { TEngineRendererSurface }
@@ -45,6 +51,11 @@ end;
 procedure TEngineRendererSurface.StretchFullScreen;
 begin
   TVideoRoutines.V_FullScreenStretchSoftware;
+end;
+
+function TEngineRendererSurface.DrawsTrueColor: Boolean;
+begin
+  Result := TRendererHires.videomode = vm32bit;
 end;
 
 end.
