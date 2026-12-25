@@ -29,6 +29,11 @@ type
     procedure PrepareSurface(const AScreenWidth, AScreenHeight: Integer; out AWidth, AHeight: Integer);
     /// <summary>V_FullScreenStretchGl of v_video</summary>
     procedure StretchFullScreen;
+    /// <summary>
+    ///   Always True: the 2D drawing of OpenGL goes to screen32 (the text of the branches with OPENGL
+    ///   of TEngineOverlayCanvas.Flash and TEngineVideoPageHost.TryDrawExternalTexture)
+    /// </summary>
+    function DrawsTrueColor: Boolean;
   end;
 
 implementation
@@ -57,6 +62,11 @@ end;
 procedure TEngineGlRendererSurface.StretchFullScreen;
 begin
   TVideoRoutines.V_FullScreenStretchGl;
+end;
+
+function TEngineGlRendererSurface.DrawsTrueColor: Boolean;
+begin
+  Result := True;
 end;
 
 end.
