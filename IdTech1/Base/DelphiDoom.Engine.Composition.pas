@@ -239,6 +239,9 @@ uses
   DelphiDoom.Engine.GlRendererMenu,
   DelphiDoom.Engine.GlRendererPalette,
   DelphiDoom.Engine.GlRendererSurface,
+{$IFDEF DOOM}
+  DelphiDoom.Engine.GlRendererStatusBar,
+{$ENDIF}
   DelphiDoom.Engine.GlRendererHud,
   DelphiDoom.Engine.GlRendererRuleSteps,
 {$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
@@ -265,6 +268,9 @@ uses
   DelphiDoom.Engine.Renderer.Menu,
   DelphiDoom.Engine.Renderer.Palette,
   DelphiDoom.Engine.Renderer.Surface,
+{$IFDEF DOOM}
+  DelphiDoom.Engine.Renderer.StatusBar,
+{$ENDIF}
   DelphiDoom.Engine.Renderer.Hud,
   DelphiDoom.Engine.Renderer.RuleSteps,
 {$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
@@ -711,6 +717,14 @@ begin
   TVideoRoutines.V_ConfigureRendererSurface(TEngineGlRendererSurface.Create);
 {$ELSE}
   TVideoRoutines.V_ConfigureRendererSurface(TEngineRendererSurface.Create);
+{$ENDIF}
+{$IFDEF DOOM}
+  // the stretch of the status bar over a wide screen (Doom only: V_StatusBarStretch of st_stuff)
+{$IFDEF OPENGL}
+  TVideoRoutines.V_ConfigureRendererStatusBar(TEngineGlRendererStatusBar.Create);
+{$ELSE}
+  TVideoRoutines.V_ConfigureRendererStatusBar(TEngineRendererStatusBar.Create);
+{$ENDIF}
 {$ENDIF}
   D_ConfigureNotifications(TVideoFactory.CreateDeferredNotifications(LApplier));
 end;

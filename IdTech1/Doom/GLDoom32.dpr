@@ -1290,6 +1290,8 @@ uses
   DelphiDoom.Engine.GlRendererPalette in '..\OpenGl\Legacy\DelphiDoom.Engine.GlRendererPalette.pas',
   DelphiDoom.Engine.Renderer.Surface.Intf in '..\Base\DelphiDoom.Engine.Renderer.Surface.Intf.pas',
   DelphiDoom.Engine.GlRendererSurface in '..\OpenGl\Legacy\DelphiDoom.Engine.GlRendererSurface.pas',
+  DelphiDoom.Engine.Renderer.StatusBar.Intf in '..\Base\DelphiDoom.Engine.Renderer.StatusBar.Intf.pas',
+  DelphiDoom.Engine.GlRendererStatusBar in '..\OpenGl\Legacy\DelphiDoom.Engine.GlRendererStatusBar.pas',
   DelphiDoom.Engine.Renderer.Hud.Intf in '..\Base\DelphiDoom.Engine.Renderer.Hud.Intf.pas',
   DelphiDoom.Engine.GlRendererHud in '..\OpenGl\Legacy\DelphiDoom.Engine.GlRendererHud.pas',
   DelphiDoom.Engine.Renderer.RuleSteps.Intf in '..\Base\DelphiDoom.Engine.Renderer.RuleSteps.Intf.pas',

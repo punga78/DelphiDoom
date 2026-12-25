@@ -50,6 +50,9 @@ uses
   DelphiDoom.Engine.Texture.Intf,
   DelphiDoom.Engine.Renderer.Palette.Intf,
   DelphiDoom.Engine.Renderer.Surface.Intf,
+{$IFDEF DOOM}
+  DelphiDoom.Engine.Renderer.StatusBar.Intf,
+{$ENDIF}
   DelphiDoom.Video.PageDrawer.Intf;
 
 //==============================================================================
@@ -471,8 +474,20 @@ type
     /// <summary>V_FullScreenStretch of the OpenGL renderer: the 32 bit surface of the foreground screen</summary>
     class procedure V_FullScreenStretchGl; static;
 {$IFDEF DOOM}
-    /// <summary>Stretches the status bar over a wide screen</summary>
+    /// <summary>Stretches the status bar over a wide screen, as the renderer does it (V_ConfigureRendererStatusBar)</summary>
     class procedure V_StatusBarStretch; static;
+    /// <summary>
+    ///   V_StatusBarStretch of the software renderer: the 8 or 32 bit screen of SCREENWIDTH x SCREENHEIGHT, with the
+    ///   border of the status bar filled first (issue #252: declared in the two programs)
+    /// </summary>
+    class procedure V_StatusBarStretchSoftware; static;
+    /// <summary>
+    ///   V_StatusBarStretch of the OpenGL renderer: the 32 bit surface of the foreground screen (issue #252: declared
+    ///   in the two programs)
+    /// </summary>
+    class procedure V_StatusBarStretchGl; static;
+    /// <summary>Receives the stretch of the status bar of the renderer (issue #252, slice 4, Doom)</summary>
+    class procedure V_ConfigureRendererStatusBar(const ARendererStatusBar: IEngineRendererStatusBar); static;
 {$ENDIF}
   end;
 
@@ -619,6 +634,10 @@ type
       flat_shrinker: IImagingFlatShrinker = nil;
       // given by the composition root (V_ConfigureRendererSurface); last, so that the others keep their addresses
       renderer_surface: IEngineRendererSurface = nil;
+{$IFDEF DOOM}
+      // given by the composition root (V_ConfigureRendererStatusBar); last, so that the others keep their addresses
+      renderer_status_bar: IEngineRendererStatusBar = nil;
+{$ENDIF}
     class var
       preservetables: TVideoPreserveTables;
       widthintmultiplier: Integer;
@@ -692,6 +711,19 @@ class procedure TVideoRoutines.V_ConfigureRendererSurface(const ARendererSurface
 begin
   TVideoData.renderer_surface := ARendererSurface;
 end;
+
+{$IFDEF DOOM}
+
+//==============================================================================
+//
+// V_ConfigureRendererStatusBar
+//
+//==============================================================================
+class procedure TVideoRoutines.V_ConfigureRendererStatusBar(const ARendererStatusBar: IEngineRendererStatusBar);
+begin
+  TVideoData.renderer_status_bar := ARendererStatusBar;
+end;
+{$ENDIF}
 
 //==============================================================================
 //
@@ -3437,7 +3469,6 @@ end;
 
 
 {$IFDEF DOOM}
-{$IFDEF OPENGL}
 
 //==============================================================================
 //
@@ -3445,6 +3476,18 @@ end;
 //
 //==============================================================================
 class procedure TVideoRoutines.V_StatusBarStretch;
+begin
+  if not Assigned(TVideoData.renderer_status_bar) then
+    I_Error('V_StatusBarStretch(): the status bar of the renderer is not configured (ComposeEngine was not called)');
+  TVideoData.renderer_status_bar.StretchStatusBar;
+end;
+
+//==============================================================================
+//
+// V_StatusBarStretchGl
+//
+//==============================================================================
+class procedure TVideoRoutines.V_StatusBarStretchGl;
 var
   LX, LY: integer;
   LPct: integer;
@@ -3494,14 +3537,12 @@ begin
   end;
 end;
 
-{$ELSE}
-
 //==============================================================================
 //
-// V_StatusBarStretch
+// V_StatusBarStretchSoftware
 //
 //==============================================================================
-class procedure TVideoRoutines.V_StatusBarStretch;
+class procedure TVideoRoutines.V_StatusBarStretchSoftware;
 var
   LX: integer;
   LPct: integer;
@@ -3566,7 +3607,6 @@ begin
     V_CopyRect(320 - LL, 0, SCN_ST2, LL, ST_HEIGHT, 320 - LL, ST_Y, SCN_FG, true);
   end;
 end;
-{$ENDIF}
 {$ENDIF}
 
 end.
