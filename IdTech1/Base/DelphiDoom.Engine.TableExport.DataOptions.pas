@@ -26,8 +26,8 @@ type
   ///   compares them with one (issue #272). Inert if neither is on the command line; with one of
   ///   them the program ends after the work: a difference is a fatal error. The options run right
   ///   after DEH_Init (the actions are registered) and before GAMEDEF and any patch, so the tables are the
-  ///   built in ones: run without -deh, -file with patches or -nothinkers (without thinkers the
-  ///   actions are not set).
+  ///   built in ones: run without -deh or -file with patches (-nothinkers removes the actions only
+  ///   later, after the patches).
   ///   -exportbuiltin file and -exportgenerated file (issue #272, slice 4) write as DDTABLES the tables
   ///   compiled in the program (the tables that Info_Init copies, S_sfx and S_music) and the constants of
   ///   the generated unit (DG_states, DG_mobjinfo, ...): the two files must be equal byte for byte

@@ -305,8 +305,8 @@ giochi subito dopo `DEH_Init` e prima di GAMEDEF e di ogni patch DEHACKED/ACTORD
 fetta 2 le faceva girare al primo `Info_Init`, quando il registro delle azioni e' ancora vuoto e la lista dei nomi degli
 stati non c'e': la prima esecuzione ha dato un'access violation in `TEngineExportStates.NameCount` e, dopo, nessun nome
 di azione). Le tabelle sono quelle incorporate piu' gli stati e le cose base-extra (in Doom anche i suoni
-`fre500`-`fre699` di DEHEXTRA). Da usare **senza `-nothinkers`** (senza i thinker le azioni
-sono nil) e senza patch. Il nome del file arriva da `ICommandLine` (maiuscolo: su Windows non cambia nulla).
+`fre500`-`fre699` di DEHEXTRA). Da usare senza patch (`-nothinkers` non conta piu': toglie le azioni solo dopo il
+caricamento delle patch, sezione 11). Il nome del file arriva da `ICommandLine` (maiuscolo: su Windows non cambia nulla).
 
 Codice:
 
@@ -635,11 +635,13 @@ Decisione dell'utente: **opzione A**. Il blocco di `DEH_AddNullAction`/`DEH_AddA
   - un nome sconosciuto (prova a mano, unit generata cambiata e poi rigenerata): `I_Error: Info_Init(): the action
     "NOSUCHACTION" of the state 1 is not registered`;
   - `DelphiDoom.Tests.TableExport` 213/213 e `DelphiDoom.Tests.InfoTables` 83/83 a Win32 e Win64.
-- **Difetto conservato (c'era prima, uguale nel vecchio e nel nuovo)**: con `-nothinkers` il primo `Info_Init(false)` salva
-  le azioni degli stati appena copiati da `DG_states`, tutte nulle, e `startthinkers` le rimette nulle: dopo un avvio con
-  `-nothinkers` i thinker non ripartono con le azioni (in Doom, Heretic, Hexen e Strife i tre CSV sono uguali tra loro; in
-  Radix con `-nothinkers` gli stati hanno le azioni gia' all'avvio e dopo `startthinkers`, uguali nel vecchio e nel
-  nuovo: la causa non e' stata cercata). Non corretto: cambierebbe il comportamento.
+- **Difetto di `-nothinkers` corretto** (c'era prima della fetta 6, decisione dell'utente): l'avvio chiamava
+  `Info_Init(false)` prima di avere le azioni, che poi `Info_SaveActions` salvava nulle, e `startthinkers` le rimetteva
+  nulle. Ora i quattro `d_main.pas` chiamano sempre `Info_Init(true)` e solo dopo `Info_SaveActions`, con
+  `-nothinkers`, `Info_Init(false)` (la stessa strada di `stopthinkers`). Con `-nothinkers` cambia anche questo: le
+  azioni date da DEHACKED/ACTORDEF agli stati incorporati sono tolte come le altre (prima restavano attive; e' il caso
+  di Radix) e tornano con `startthinkers`; la riproduzione e la registrazione di una demo (`Info_Init(true)`)
+  riaccendono i thinker davvero.
 - **Non verificato**: golden di parita' (`Confronta-Golden.ps1`) e `Verifica-Completa` (li esegue l'utente dopo il merge);
   `Prova-Costo.ps1` (`Info_Init` e `DEH_Init` sono fredde); salvataggi di prova; i giochi OpenGL, `SpeedHaste32` e i
   `ddc_*`/DD_IDE avviati (solo compilati); i confronti vecchio/nuovo a Win64 (a Win64 solo `Confronta-Tabelle` e

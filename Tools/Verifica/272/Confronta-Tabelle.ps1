@@ -10,7 +10,7 @@
   - con -Registra: scrive il riferimento con l'eseguibile indicato (solo con un eseguibile del codice di partenza,
     prima di cambiare le tabelle).
 
-  Il comando del motore e' inerte se le opzioni non ci sono; le opzioni vanno usate senza -deh, patch o -nothinkers
+  Il comando del motore e' inerte se le opzioni non ci sono; le opzioni vanno usate senza -deh o patch
   (le tabelle sono quelle incorporate, lette al primo avvio di Info_Init).
 
   Uso:
