@@ -400,5 +400,5 @@ Corretti: `TDLimitNumberList.CreateLimited` con limite non positivo (violazione 
 
 ## #272 fetta 6 — azioni per nome: cosa resta aperto (2026-12-25)
 
-- **Difetto conservato di `-nothinkers`** (c'era prima, uguale nel vecchio e nel nuovo): il primo `Info_Init(false)` salva le azioni degli stati appena copiati da `DG_states`, tutte nulle, e `startthinkers` le rimette nulle (Doom, Heretic, Hexen, Strife; in Radix no, causa non cercata). Da decidere se correggerlo (cambia il comportamento): `docs\TABELLE_INFO.md` sezione 11.
+- **Difetto conservato di `-nothinkers`** (c'era prima, uguale nel vecchio e nel nuovo): il primo `Info_Init(false)` salva le azioni degli stati appena copiati da `DG_states`, tutte nulle, e `startthinkers` le rimette nulle (Doom, Heretic, Hexen, Strife; in Radix con `-nothinkers` gli stati hanno le azioni gia' all'avvio, causa non cercata). Da decidere se correggerlo (cambia il comportamento): `docs\TABELLE_INFO.md` sezione 11.
 - **Da eseguire dopo il merge**: golden di parita' e `Verifica-Completa`; le `uses` tolte da `info.pas` possono cambiare l'ordine di inizializzazione delle unit, che vedono solo i golden.

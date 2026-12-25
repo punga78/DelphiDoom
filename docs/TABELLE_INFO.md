@@ -634,12 +634,12 @@ Decisione dell'utente: **opzione A**. Il blocco di `DEH_AddNullAction`/`DEH_AddA
     Heretic 449, Hexen 550, Strife 456, Radix 452: le azioni di Radix dopo quelle di Doom come prima);
   - un nome sconosciuto (prova a mano, unit generata cambiata e poi rigenerata): `I_Error: Info_Init(): the action
     "NOSUCHACTION" of the state 1 is not registered`;
-  - `DelphiDoom.Tests.TableExport` 213/213 a Win32 e Win64.
+  - `DelphiDoom.Tests.TableExport` 213/213 e `DelphiDoom.Tests.InfoTables` 83/83 a Win32 e Win64.
 - **Difetto conservato (c'era prima, uguale nel vecchio e nel nuovo)**: con `-nothinkers` il primo `Info_Init(false)` salva
   le azioni degli stati appena copiati da `DG_states`, tutte nulle, e `startthinkers` le rimette nulle: dopo un avvio con
   `-nothinkers` i thinker non ripartono con le azioni (in Doom, Heretic, Hexen e Strife i tre CSV sono uguali tra loro; in
-  Radix i CSV dopo `startthinkers` hanno le azioni, uguali nel vecchio e nel nuovo: la causa non e' stata cercata). Non
-  corretto: cambierebbe il comportamento.
+  Radix con `-nothinkers` gli stati hanno le azioni gia' all'avvio e dopo `startthinkers`, uguali nel vecchio e nel
+  nuovo: la causa non e' stata cercata). Non corretto: cambierebbe il comportamento.
 - **Non verificato**: golden di parita' (`Confronta-Golden.ps1`) e `Verifica-Completa` (li esegue l'utente dopo il merge);
   `Prova-Costo.ps1` (`Info_Init` e `DEH_Init` sono fredde); salvataggi di prova; i giochi OpenGL, `SpeedHaste32` e i
   `ddc_*`/DD_IDE avviati (solo compilati); i confronti vecchio/nuovo a Win64 (a Win64 solo `Confronta-Tabelle` e
