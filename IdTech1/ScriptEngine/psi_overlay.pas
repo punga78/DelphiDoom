@@ -65,10 +65,11 @@ type
     class procedure PS_ShutDownOverlay; static;
     /// <summary>Draws the overlay on the screen while a level is played</summary>
     class procedure OVR_Drawer; static;
-{$IFDEF OPENGL}
-    /// <summary>Height of what the overlay draws while a level is played</summary>
+    /// <summary>
+    ///   Height of what the overlay draws while a level is played (declared in the two programs: only the end of the
+    ///   frame of OpenGL asks it)
+    /// </summary>
     class function OVR_OverlayHeight: Integer; static;
-{$ENDIF}
     /// <summary>The class Overlay of the scripts, for the compiler and the interpreter</summary>
     class procedure PS_DescribeOverlayClasses(const ACatalog: IScriptClassCatalog); static;
     /// <summary>Codepointer A_OverlayClear of the states</summary>
@@ -186,8 +187,6 @@ begin
     TScriptOverlayImports.overlay.FlashToScreen;
 end;
 
-{$IFDEF OPENGL}
-
 //==============================================================================
 //
 // OVR_OverlayHeight
@@ -200,8 +199,6 @@ begin
   else
     Result := 0;
 end;
-
-{$ENDIF}
 
 //==============================================================================
 //

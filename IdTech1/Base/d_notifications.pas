@@ -52,15 +52,13 @@ procedure D_ConfigureNotifications(const ANotifications: IDeferredNotifications)
 //==============================================================================
 procedure D_NotifyVideoModeChange(const ANewWidth, ANewHeight: integer);
 
-{$IFDEF OPENGL}
-
 //==============================================================================
 //
 // D_NotifyGLDisplayMode
+// Declared in the two programs (issue #252): only the OpenGL renderer calls it
 //
 //==============================================================================
 procedure D_NotifyGLDisplayMode;
-{$ENDIF}
 
 //==============================================================================
 //
@@ -117,8 +115,6 @@ begin
   TDNotificationsData.deferrednotifications.NotifyVideoModeChange(ANewWidth, ANewHeight);
 end;
 
-{$IFDEF OPENGL}
-
 //==============================================================================
 //
 // D_NotifyGLDisplayMode
@@ -129,7 +125,6 @@ begin
   D_CheckNotifications;
   TDNotificationsData.deferrednotifications.NotifyGLDisplayMode;
 end;
-{$ENDIF}
 
 //==============================================================================
 //
