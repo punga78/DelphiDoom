@@ -532,7 +532,8 @@ uses
   DelphiDoom.Doom3.GameDigest in '..\IdTech4\Doom3\DelphiDoom.Doom3.GameDigest.pas',
   DelphiDoom.Doom3.SaveGameFile in '..\IdTech4\Doom3\DelphiDoom.Doom3.SaveGameFile.pas',
   DelphiDoom.D3Backend.FloatMask in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.FloatMask.pas',
-  DelphiDoom.Tests.Doom3.FloatMask in 'Source\DelphiDoom.Tests.Doom3.FloatMask.pas';
+  DelphiDoom.Tests.Doom3.FloatMask in 'Source\DelphiDoom.Tests.Doom3.FloatMask.pas',
+  DelphiDoom.Tests.D3Game.PlayerGuiFocus in 'Source\DelphiDoom.Tests.D3Game.PlayerGuiFocus.pas';
 
 var
   Runner: ITestRunner;

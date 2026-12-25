@@ -52,7 +52,11 @@ type
     /// <inheritdoc/>
     procedure StateChanged(const ATime: Integer);
     /// <inheritdoc/>
-    procedure Activate(const AActivate: Boolean; const ATime: Integer);
+    function Activate(const AActivate: Boolean; const ATime: Integer): AnsiString;
+    /// <inheritdoc/>
+    function IsInteractive: Boolean;
+    /// <inheritdoc/>
+    function HandleEvent(const AEventType, AValue, AValue2, ATime: Integer; out AUpdateVisuals: Boolean): AnsiString;
     /// <inheritdoc/>
     procedure Trigger(const ATime: Integer);
     /// <inheritdoc/>
@@ -79,7 +83,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Gui.Window;
+  System.SysUtils, DelphiDoom.Gui.Window, DelphiDoom.Gui.Window.Keys;
 
 { TD3HudGuiAdapter }
 
@@ -133,9 +137,21 @@ begin
   FGui.StateChanged(ATime, False);
 end;
 
-procedure TD3HudGuiAdapter.Activate(const AActivate: Boolean; const ATime: Integer);
+function TD3HudGuiAdapter.Activate(const AActivate: Boolean; const ATime: Integer): AnsiString;
 begin
-  FGui.Activate(AActivate, ATime);
+  Result := FGui.Activate(AActivate, ATime);
+end;
+
+function TD3HudGuiAdapter.IsInteractive: Boolean;
+begin
+  Result := FGui.Interactive;
+end;
+
+function TD3HudGuiAdapter.HandleEvent(const AEventType, AValue, AValue2, ATime: Integer;
+  out AUpdateVisuals: Boolean): AnsiString;
+begin
+  AUpdateVisuals := False;
+  Result := FGui.HandleEvent(TGuiSysEvent.Make(AEventType, AValue, AValue2), ATime, AUpdateVisuals);
 end;
 
 procedure TD3HudGuiAdapter.Trigger(const ATime: Integer);

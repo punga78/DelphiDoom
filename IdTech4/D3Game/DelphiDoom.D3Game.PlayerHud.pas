@@ -462,7 +462,7 @@ begin
   // idWeapon::UpdateGUI (the gui on the model of the weapon) is not ported
   FHud.Redraw(ATime);
   Inc(FCounts.Drawn);
-  // weapon targeting crosshair (no gui of an entity is ever active: GuiActive is false)
+  // weapon targeting crosshair (the player gives no crosshair while it looks at a gui: GuiActive)
   if Assigned(FCursor) and AWeapon.ShowCrosshair then
   begin
     FCursor.Redraw(ATime);

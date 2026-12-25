@@ -5,12 +5,12 @@
 {  Port of Doom 3 (id Software): game\Player.cpp (SetupWeaponEntity, the       }
 {  weapon part of Init, of RestorePersistantInfo and of Spawn, SlotForWeapon,  }
 {  NextBestWeapon, NextWeapon, PrevWeapon, SelectWeapon, Reload,               }
-{  Weapon_Combat, Weapon_NPC, FireWeapon, StopFiring, UpdateWeapon, the       }
-{  weapon impulses of PerformImpulse, the weapon part of EnterCinematic and    }
-{  ExitCinematic, and Event_EnableWeapon, Event_DisableWeapon,                 }
-{  Event_SelectWeapon and the getters of the weapon names, with their calls of  }
-{  UpdateHudWeapon). Not ported: the guis that lower the weapon, the drag of   }
-{  entities, the soul cube, the network.                                       }
+{  Weapon_Combat, Weapon_NPC, Weapon_GUI, FireWeapon, StopFiring,             }
+{  UpdateWeapon, the weapon impulses of PerformImpulse, the weapon part of     }
+{  EnterCinematic and ExitCinematic, and Event_EnableWeapon,                   }
+{  Event_DisableWeapon, Event_SelectWeapon and the getters of the weapon       }
+{  names, with their calls of UpdateHudWeapon). Not ported: the objective      }
+{  system, the drag of entities, the soul cube, the network.                   }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -71,6 +71,13 @@ type
     HasLivingFocusCharacter: TFunc<Boolean>;
     /// <summary>The talk of Weapon_NPC: buttonMask gets BUTTON_ATTACK and focusCharacter-&gt;TalkTo( this )</summary>
     TalkToFocusCharacter: TProc;
+    /// <summary><c>ActiveGui()</c> of UpdateWeapon (the gui overrides the weapon); nil: never</summary>
+    HasActiveGui: TFunc<Boolean>;
+    /// <summary>
+    ///   The click of Weapon_GUI when the attack button changes: the mouse button (down or up) to the active gui and
+    ///   its commands handled with the entity of the gui (the player without one)
+    /// </summary>
+    ClickActiveGui: TProc<Boolean>;
     /// <summary>
     ///   <c>influenceActive || privateCameraView</c> of Weapon_Combat (the weapon is not used); nil: never
     /// </summary>
@@ -119,6 +126,7 @@ type
     procedure SwitchTo(const ASlot: Integer);
     procedure WeaponCombat(const AUsercmd: TD3Usercmd; const AOldButtons: Integer);
     procedure WeaponNpc(const AUsercmd: TD3Usercmd; const AOldButtons: Integer);
+    procedure WeaponGui(const AUsercmd: TD3Usercmd; const AOldButtons: Integer);
     procedure FireWeapon;
     procedure SetScriptFlag(const AName: AnsiString; const AValue: Boolean);
     function GetScriptFlag(const AName: AnsiString): Boolean;
@@ -881,6 +889,18 @@ begin
     FLinks.TalkToFocusCharacter();
 end;
 
+procedure TD3PlayerWeapons.WeaponGui(const AUsercmd: TD3Usercmd; const AOldButtons: Integer);
+begin
+  // idPlayer::Weapon_GUI: the weapon goes down (the objective system is not ported: it is never open), a change of
+  // the attack button is a click on the gui
+  if FIdealWeapon <> FCurrentWeapon then
+    WeaponCombat(AUsercmd, AOldButtons);
+  StopFiring;
+  GetWeapon.LowerWeapon;
+  if (((AOldButtons xor AUsercmd.Buttons) and BUTTON_ATTACK) <> 0) and Assigned(FLinks.ClickActiveGui) then
+    FLinks.ClickActiveGui((AUsercmd.Buttons and BUTTON_ATTACK) <> 0);
+end;
+
 procedure TD3PlayerWeapons.UpdateWeapon(const AUsercmd: TD3Usercmd; const AOldButtons: Integer;
   const AViewOrigin: TIdVec3; const AViewAxis: TIdMat3);
 var
@@ -905,8 +925,10 @@ begin
     FLinks.IsTipUp() and Assigned(FLinks.HideTip) then
     FLinks.HideTip();
 
-  // the drag of entities and the guis are not ported
-  if Assigned(FLinks.HasLivingFocusCharacter) and FLinks.HasLivingFocusCharacter() then
+  // the drag of entities (g_dragEntity) is not ported; gui handling overrides weapon use
+  if Assigned(FLinks.HasActiveGui) and FLinks.HasActiveGui() then
+    WeaponGui(AUsercmd, AOldButtons)
+  else if Assigned(FLinks.HasLivingFocusCharacter) and FLinks.HasLivingFocusCharacter() then
     WeaponNpc(AUsercmd, AOldButtons)
   else
     WeaponCombat(AUsercmd, AOldButtons);

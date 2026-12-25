@@ -460,7 +460,8 @@ mover), creato da `TD3GameComposition`.
   (`AddDamageEffect` e i proiettili, i chiamanti di `ProjectOverlay` e di `ProjectDecal` nel combattimento, sono fatti
   nella nona fetta: `IdTech4\D3Game\CLAUDE.md`; nessuno lancia ancora un proiettile); poi il disegno
   delle gui (`idUserInterface`, `R_RenderGuiSurf`), la skin predefinita della `modelDef` e
-  `customShader` dal gioco, `GuiTrace`/`ModelTrace`/`Trace`, modelli LWO/ASE come `ID3RenderModelSurfaces` (fatto il
+  `customShader` dal gioco, `Trace` (`GuiTrace` fatto il 2026-12-26, sezione in fondo; `ModelTrace` sta in
+  `IdTech4\D3Game`, `TD3RenderModelTrace`), modelli LWO/ASE come `ID3RenderModelSurfaces` (fatto il
   2026-12-19, sezione "Modelli statici dei file") e particelle (`TParticleModelBuilder` di `IdTech4\Decl` come modello continuo: serve il tempo della vista
   e la dichiarazione: fatto il 2026-12-19, sezione "Particelle"; restano beam e liquid), la callback delle entita'
   (`R_IssueEntityDefCallback`) collegata al gioco.
@@ -511,3 +512,10 @@ mover), creato da `TD3GameComposition`.
 ## Parametri globali della vista a 12 (2026-12-23, #255)
 
 - `D3_MAX_GLOBAL_SHADER_PARMS` = 12 come `MAX_GLOBAL_SHADER_PARMS` (era 8). `TD3RenderView.ShaderParms` ha 12 voci; le espressioni dei materiali leggono solo `global0..7` (`Material.cpp`: `EXP_REG_GLOBAL0..7`), quindi `TD3DeclMaterial.Evaluate` copia solo le prime 8 (`MAX_GLOBAL_SHADER_PARMS` di `IdTech4\Decl` vale 8 e resta: e il numero dei registri). `shaderParms[11]` (`D3_SHADERPARM_CINEMATIC_TIME`) lo legge ladattatore del backend (`CinematicTimeOffset`). Entita e luci avevano gia 12. `MAX_RENDERENTITY_GUI`, `MAX_RENDER_CROPS`, `MAX_PORTAL_PLANES`, `MAX_LIGHT_VERTS`, `MAX_DECAL_VERTS/INDEXES`, `MAX_OVERLAY_SURFACES`, `MAX_CLIP_SIL_EDGES`, `NUM_PORTAL_ATTRIBUTES`, `MAX_GLPROGS`, `MAX_MULTITEXTURE_UNITS` controllati: uguali al C++. Non portato: una vista remota non copia gli `shaderParms` della camera.
+
+## `GuiTrace` del mondo di rendering (2026-12-26, #255)
+
+- `TD3RenderGuiTrace` (`GuiTrace`, GPL v3) e il contratto `ID3RenderGuiTrace` con `TD3GuiPoint` (`GuiTrace.Intf`, `guiPoint_t`) portano `idRenderWorldLocal::GuiTrace` sulle definizioni delle entita' (`ID3RenderDefs`) e sui materiali: solo un modello statico senza callback, le superfici il cui materiale (della skin dell'entita', `TD3SkinRemap`) ha una gui (`EntityGui <> 0` o `HasGlobalGui`), `R_LocalTrace` con raggio 0, la prima superficie colpita da' il punto nello spazio della texture (`TD3GuiSurfaceAxis.SurfaceToTextureAxis`) e la gui del materiale (0 per una gui globale). Non e' un metodo di `ID3RenderWorld` (i finti del mondo non cambiano): lo fa il composition root del gioco sulle `Defs` del mondo.
+- **`R_LocalTrace` spostato qui**: `DelphiDoom.D3Game.LocalTrace` e' diventato `DelphiDoom.D3Render.LocalTrace` (`tr_trace.cpp` e' del renderer; il gioco lo usa da `TD3RenderModelTrace`), stesso codice.
+- **Differenze**: un handle fuori dalle definizioni stampa il messaggio del C++, uno libero quello di `GetRenderEntity` (`handle N is NULL` di `idRenderWorld::GetRenderEntity`); una superficie senza coordinate di texture (`ID3SurfaceTextureCoordinates`) e' saltata (nel C++ ci sono sempre). Come nel C++ un primo triangolo senza area nello spazio della texture divide per zero (il programma maschera le eccezioni).
+- **Test**: `D3Render.GuiTrace` 9 (`Tests.D3Render`, finto delle definizioni e materiali finti; attesi ricavati a mano: il punto e' la coordinata di texture del punto colpito).
