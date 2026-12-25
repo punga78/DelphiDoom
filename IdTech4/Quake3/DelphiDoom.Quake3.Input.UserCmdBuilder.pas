@@ -26,7 +26,8 @@ type
   /// <summary>
   ///   CL_CreateCmd from the buttons the bindings press, with the cvars of the client read at every command. The
   ///   events of the window have no time, so a button let go during the frame counts as half of it (what the C does
-  ///   without a time). There is no joystick (CL_JoystickMove) and no cl_showmouserate
+  ///   without a time). There is no CL_JoystickMove (the joystick of win_input.c posts keys and mouse moves, never an
+  ///   SE_JOYSTICK_AXIS) and no cl_showmouserate
   /// </summary>
   TQ3UserCmdBuilder = class(TInterfacedObject, IQ3UserCmdSource)
   strict private

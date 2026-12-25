@@ -26,7 +26,7 @@ uses
   DelphiDoom.Quake3.DemoSession, DelphiDoom.Quake3.Cinematic.Intf, DelphiDoom.Q3Host.ModList.Intf,
   DelphiDoom.Quake3.VideoRestart, DelphiDoom.Q3Host.Pak.Intf,
   DelphiDoom.Q3Host.PureClient.Intf, DelphiDoom.Net.Http.Intf, DelphiDoom.Quake3.Restart.Intf,
-  DelphiDoom.Quake3.Video.Intf;
+  DelphiDoom.Quake3.Video.Intf, DelphiDoom.Quake3.Joystick.Intf;
 
 type
   /// <summary>
@@ -123,6 +123,13 @@ type
     Sound: IQ3ClientSound;
     /// <summary>With -glwindow: the keys and buttons of the window</summary>
     Input: IQ3KeyInput;
+    /// <summary>
+    ///   With -glwindow: the mouse that ui, cgame and the commands read (the one of the screen, plus the trackball of
+    ///   the joystick when there is one)
+    /// </summary>
+    Mouse: IQ3MouseLook;
+    /// <summary>With -glwindow and the joystick API: IN_JoyMove; its "in_restart" is on the console of the client</summary>
+    Joystick: IQ3Joystick;
     /// <summary>With -glwindow: the buttons the bindings press; its commands are on the console of the client</summary>
     Buttons: IQ3ButtonState;
     /// <summary>With -glwindow: the "centerview" command; it is on the console of the client</summary>
@@ -267,6 +274,11 @@ begin
   // the builder of the client's commands (and the mouse it reads) goes with it; it does not touch the window
   Parts.Dummy.Free;
   Parts.Input := nil;
+  Parts.Mouse := nil;
+  // it posts to the chat line, which goes below; the console of the client holds its "in_restart"
+  if Assigned(Parts.Joystick) and Assigned(Parts.ClientConsole) then
+    Parts.ClientConsole.Commands.RemoveCommand('in_restart');
+  Parts.Joystick := nil;
   // the chat stands before the console line
   Parts.ChatLine := nil;
   // it holds the command buffer of the console of the client and, for Tab, its arguments, commands and cvars

@@ -33,8 +33,20 @@ type
       MOUSE3 = 180;
       WHEEL_DOWN = 183;
       WHEEL_UP = 184;
-    /// <summary>The number of a key of the keyboard</summary>
+      /// <summary>K_JOY1</summary>
+      JOY1 = 185;
+      /// <summary>
+      ///   A key that has no virtual key (the joystick) travels in the events of the window as this plus its number:
+      ///   above every virtual key, so that the code that looks at the virtual key sees none it knows
+      /// </summary>
+      KEY_NUMBER_BASE = $10000;
+    /// <summary>The number of a key of the keyboard, or of a key made with VirtualKeyOf</summary>
     class function OfKey(AVirtualKey, AScanCode: Integer): Integer; static;
+    /// <summary>
+    ///   The virtual key an event gives to a key number: the arrows are the ones of the keyboard (in the C the
+    ///   joystick posts K_UPARROW and the others), any other number is KEY_NUMBER_BASE plus the number
+    /// </summary>
+    class function VirtualKeyOf(AKeyNumber: Integer): Integer; static;
     /// <summary>The number of a mouse button</summary>
     class function OfButton(AButton: TGameHostMouseButton): Integer; static;
   strict private
@@ -135,6 +147,8 @@ end;
 
 class function TQ3KeyNumbers.OfKey(AVirtualKey, AScanCode: Integer): Integer;
 begin
+  if AVirtualKey >= KEY_NUMBER_BASE then
+    Exit(AVirtualKey - KEY_NUMBER_BASE);
   if AScanCode = SCAN_CONSOLE then
     Exit(CONSOLE_KEY);
   case AVirtualKey of
@@ -148,6 +162,22 @@ begin
       Result := OfPunctuation(AScanCode);
   else
     Result := OfNamed(AVirtualKey);
+  end;
+end;
+
+class function TQ3KeyNumbers.VirtualKeyOf(AKeyNumber: Integer): Integer;
+begin
+  case AKeyNumber of
+    132:
+      Result := VK_UP;
+    133:
+      Result := VK_DOWN;
+    134:
+      Result := VK_LEFT;
+    135:
+      Result := VK_RIGHT;
+  else
+    Result := KEY_NUMBER_BASE + AKeyNumber;
   end;
 end;
 

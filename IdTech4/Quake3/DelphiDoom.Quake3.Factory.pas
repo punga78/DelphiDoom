@@ -27,7 +27,7 @@ uses
   DelphiDoom.Net.Http.Intf, DelphiDoom.Q3Render.Texture.Types, DelphiDoom.Quake3.GameFolder.Intf,
   DelphiDoom.Wad.Fs.GameFolder.Intf, DelphiDoom.Q3Host.MasterAddress.Types, DelphiDoom.Q3Host.DualDatagramSocket,
   DelphiDoom.Q3Host.ServerCache.Intf, DelphiDoom.Q3Host.ClientGame.Intf, DelphiDoom.Q3Host.MasterHeartbeat.Intf,
-  DelphiDoom.Quake3.Video.Intf;
+  DelphiDoom.Quake3.Video.Intf, DelphiDoom.Quake3.Joystick.Intf;
 
 type
   /// <summary>Assembles a dedicated server of Quake III from the command line, a clock and a place to write to</summary>
@@ -40,13 +40,14 @@ type
     ///   EQ3ProgramException when the folder of the game is not there. With "-glwindow" the screen comes from
     ///   AScreenOpener (EQ3ProgramException without it) and cgame is drawn in its context. With a window and
     ///   ASoundOutput the sound effects and the music of cgame are played on it, unless s_initsound is 0; without ASoundOutput
-    ///   nothing is heard
+    ///   nothing is heard. With a window and AJoystick the joystick of win_input.c is read when in_joystick is 1
     /// </summary>
     class function CreateDedicatedServer(const AOptions: TQ3ProgramOptions; const AClock: IQ3Clock;
       const AWriter: TProc<string>; const AScreenOpener: TQ3ScreenOpener = nil;
       const AClipboard: IClipboardText = nil;
       const ASoundOutput: IGameHostPcmOutput = nil; const AUdp: INetUdp = nil;
-      const AHttp: INetHttp = nil; const AUdp6: INetUdp6 = nil): TQ3DedicatedServer; static;
+      const AHttp: INetHttp = nil; const AUdp6: INetUdp6 = nil;
+      const AJoystick: IQ3JoystickSystem = nil): TQ3DedicatedServer; static;
   strict private
     class procedure AddClientSound(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole;
       const AOutput: IGameHostPcmOutput); static;
@@ -157,8 +158,8 @@ uses
   DelphiDoom.Quake3.Input.Cvars, DelphiDoom.Quake3.Input.CenterViewCommand, DelphiDoom.Quake3.WriteFolder, DelphiDoom.Quake3.Config.Writer,
   DelphiDoom.GameHost.Events.Intf, DelphiDoom.GameHost.EventFanOut, DelphiDoom.Quake3.Input.KeyBindings,
   DelphiDoom.Quake3.Input.BindCommands, DelphiDoom.Quake3.Input.ButtonSet, DelphiDoom.Quake3.Input.StartupConfig,
-  DelphiDoom.Quake3.CommandForwarder, DelphiDoom.Q3Render.Factory,
-  DelphiDoom.Logging.Intf, DelphiDoom.Logging.Factory,
+  DelphiDoom.Quake3.CommandForwarder, DelphiDoom.Q3Render.Factory, DelphiDoom.Quake3.Joystick.Input,
+  DelphiDoom.Quake3.Joystick.BallMouse, DelphiDoom.Logging.Intf, DelphiDoom.Logging.Factory,
   DelphiDoom.Decl.Q3Shader.Calc.FloatMask, DelphiDoom.Q3Render.Backend.Gl,
   DelphiDoom.Q3Render.Backend.Gl.DispatchSink, DelphiDoom.Q3Render.Backend.Gl.CountingSink,
   DelphiDoom.Q3Render.Context.Intf, DelphiDoom.Q3Render.Context.PresentingFrames,
@@ -1402,7 +1403,8 @@ end;
 class function TQuake3Factory.CreateDedicatedServer(const AOptions: TQ3ProgramOptions; const AClock: IQ3Clock;
   const AWriter: TProc<string>; const AScreenOpener: TQ3ScreenOpener;
   const AClipboard: IClipboardText; const ASoundOutput: IGameHostPcmOutput;
-  const AUdp: INetUdp; const AHttp: INetHttp; const AUdp6: INetUdp6): TQ3DedicatedServer;
+  const AUdp: INetUdp; const AHttp: INetHttp; const AUdp6: INetUdp6;
+  const AJoystick: IQ3JoystickSystem): TQ3DedicatedServer;
 var
   LServerName: string;
   LDemoName: string;
@@ -1447,12 +1449,14 @@ var
   LMaxPackets, LTimeNudge: TFunc<Integer>;
   LModPaths: TQ3ModListPaths;
   LProfile: TQ3ProtocolProfile;
+  LJoystick: TQ3JoystickInput;
 begin
   if AOptions.GlWindow and not Assigned(AScreenOpener) then
     raise EQ3ProgramException.Create(SNoScreen);
   if AOptions.Listen and not Assigned(AUdp) then
     raise EQ3ProgramException.Create(SNoNetwork);
   LMenuState := nil;
+  LJoystick := nil;
   LServer := TQ3DedicatedServer.Create;
   try
     // the console of the window shows what is printed from the start
@@ -1668,12 +1672,21 @@ begin
           LServer.Parts.ClientConsole.Commands.AddCommand('messagemode4', LChatInput.MessageModeAttacker);
         end;
         LServer.Parts.Screen := AScreenOpener(LEvents);
+        LServer.Parts.Mouse := LServer.Parts.Screen.GetMouseLook;
+        // IN_JoyMove: the keys of the joystick go where those of the window go (CL_KeyEvent), its trackball adds to
+        // the mouse
+        if Assigned(AJoystick) then
+        begin
+          LJoystick := TQ3JoystickInput.Create(AJoystick, LEvents, LServer.Parts.ClientConsole.CVars, LOutput);
+          LServer.Parts.Joystick := LJoystick;
+          LServer.Parts.Mouse := TQ3BallMouseLook.Create(LServer.Parts.Mouse, LJoystick);
+        end;
         // CL_InitInput: "centerview"
         LCenterView := TQ3CenterViewCommand.Create;
         LServer.Parts.CenterView := LCenterView;
         LServer.Parts.ClientConsole.Commands.AddCommand('centerview', LCenterView.CenterView);
         LCommandSource := TQ3UserCmdBuilder.Create(LServer.Parts.Input, LServer.Parts.Buttons,
-          LServer.Parts.Screen.GetMouseLook, LServer.Parts.ConsoleLine, LServer.Parts.ChatLine,
+          LServer.Parts.Mouse, LServer.Parts.ConsoleLine, LServer.Parts.ChatLine,
           TQ3InputCvars.Create(LServer.Parts.ClientConsole.CVars), LServer.Parts.CenterView, LMenuState,
           LCgameCatcher);
         LOutput.Print(AnsiString(Format(SScreenOpened, [Q3_SCREEN_WIDTH, Q3_SCREEN_HEIGHT,
@@ -1715,6 +1728,14 @@ begin
         // R_Register: the cvars of the tables of the renderer, read again at every R_Init (vid_restart)
         TQ3RendererCvars.Register(LServer.Parts.ClientConsole.CVars);
         TQ3VideoMode.Register(LServer.Parts.ClientConsole.CVars);
+        // Sys_Init: IN_Init after the configuration files (in_joystick is latched); "in_restart" starts it again
+        if Assigned(LServer.Parts.Joystick) then
+        begin
+          LServer.Parts.Joystick.Init;
+          LServer.Parts.ClientConsole.Commands.AddCommand('in_restart', LJoystick.Init);
+        end
+        else
+          TQ3JoystickInput.Register(LServer.Parts.ClientConsole.CVars);
         // Com_Init and CL_Init: how fast the client goes and how often it writes to a server elsewhere
         LServer.Parts.ClientConsole.CVars.Get('com_maxfps', TQ3FramePacing.DEFAULT_MAX_FPS, Q3_CVAR_ARCHIVE);
         LServer.Parts.ClientConsole.CVars.Get('cl_maxpackets', '30', Q3_CVAR_ARCHIVE);
@@ -1798,12 +1819,19 @@ begin
           LMask: IInterface;
           LOpen: Boolean;
         begin
+          // IN_Frame runs before Com_Frame: the keys of the joystick are in the queue before the messages of the window
+          if Assigned(LServer.Parts.Joystick) then
+          begin
+            LMask := TQ3FloatMask.Enter;
+            LServer.Parts.Joystick.Frame;
+            LMask := nil;
+          end;
           LOpen := LServer.Parts.Screen.Pump;
           // the events of the menus run in ui.qvm, after the window procedure has returned
           if Assigned(LServer.Parts.Menu) then
           begin
             LMask := TQ3FloatMask.Enter;
-            LServer.Parts.Menu.Deliver(LServer.Parts.Screen.GetMouseLook);
+            LServer.Parts.Menu.Deliver(LServer.Parts.Mouse);
             LMask := nil;
           end;
           if not LOpen or LServer.Parts.Input.IsQuitRequested then

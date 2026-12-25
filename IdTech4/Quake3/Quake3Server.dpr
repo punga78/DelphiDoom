@@ -30,7 +30,8 @@ uses
   DelphiDoom.Quake3.Screen.Gl,
   DelphiDoom.Net.Datagram.WinsockUdp,
   DelphiDoom.Net.Datagram6.WinsockUdp,
-  DelphiDoom.Net.Http.Client;
+  DelphiDoom.Net.Http.Client,
+  DelphiDoom.Quake3.Joystick.Windows;
 
 var
   LArguments: TArray<string>;
@@ -66,7 +67,9 @@ begin
       // the only place that can fetch from the web, and only a server with sv_dlURL and "cl_allowDownload 1" ask for it
       TNetHttpClient.Create,
       // IPv6 as a second network: a failure to open its socket leaves the program on IPv4
-      TWinsockUdp6.Create);
+      TWinsockUdp6.Create,
+      // the only place that can read a joystick, and only "-glwindow" with "in_joystick 1" does
+      TQ3WindowsJoystickSystem.Create);
   except
     on E: Exception do
     begin

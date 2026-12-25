@@ -67,6 +67,10 @@ type
     procedure UnBindSuUnaLetteraMaiuscolaNonDovrebbeScattare;
     [Test]
     procedure ITastiConNomeDovrebberoAvereINumeriDelGioco;
+    [Test]
+    procedure UnTastoSenzaTastoVirtualeDovrebbeTornareAlSuoNumero;
+    [Test]
+    procedure UnTastoDelJoystickDovrebbeEseguireIlSuoBind;
   end;
 
 implementation
@@ -281,6 +285,32 @@ begin
   Assert.AreEqual(156, TQ3KeyNumbers.OfKey(VK_F12, 0));
   Assert.AreEqual(97, TQ3KeyNumbers.OfKey(Ord('A'), 0));
   Assert.AreEqual(0, TQ3KeyNumbers.OfKey(VK_NUMPAD1, $4F));
+end;
+
+procedure TTestQ3KeyBindings.UnTastoSenzaTastoVirtualeDovrebbeTornareAlSuoNumero;
+var
+  LKey: Integer;
+begin
+  // the arrows of the joystick are those of the keyboard
+  Assert.AreEqual(VK_LEFT, TQ3KeyNumbers.VirtualKeyOf(134));
+  Assert.AreEqual(VK_UP, TQ3KeyNumbers.VirtualKeyOf(132));
+  for LKey in [TQ3KeyNumbers.JOY1, 200, 216] do
+  begin
+    Assert.IsTrue(TQ3KeyNumbers.VirtualKeyOf(LKey) > 255);
+    Assert.AreEqual(LKey, TQ3KeyNumbers.OfKey(TQ3KeyNumbers.VirtualKeyOf(LKey), 0));
+  end;
+  for LKey := 132 to 135 do
+    Assert.AreEqual(LKey, TQ3KeyNumbers.OfKey(TQ3KeyNumbers.VirtualKeyOf(LKey), 0));
+end;
+
+procedure TTestQ3KeyBindings.UnTastoDelJoystickDovrebbeEseguireIlSuoBind;
+begin
+  FRig.Command('bind JOY1 +attack');
+  FRig.Command('bind JOY16 weapnext');
+  Key(hekKeyDown, TQ3KeyNumbers.VirtualKeyOf(TQ3KeyNumbers.JOY1));
+  Key(hekKeyUp, TQ3KeyNumbers.VirtualKeyOf(TQ3KeyNumbers.JOY1));
+  Key(hekKeyDown, TQ3KeyNumbers.VirtualKeyOf(200));
+  Assert.AreEqual('+attack 185 0'#10'-attack 185 0'#10'weapnext'#10, FRig.TakePending);
 end;
 
 initialization
