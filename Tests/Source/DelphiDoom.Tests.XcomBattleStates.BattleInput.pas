@@ -8,13 +8,16 @@
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Tests.XcomBattleStates.BattleInput;
+{$I DelphiDoom.Tests.inc}
 
 interface
 
 uses
-  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Tests.Shared.Skip, DelphiDoom.XcomEngine.Types, DelphiDoom.XcomEngine.State,
+  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Tests.Shared.Skip, DelphiDoom.XcomEngine.Types,
+  DelphiDoom.XcomEngine.State,
   DelphiDoom.XcomMod.MapBlock, DelphiDoom.XcomBattle.Types, DelphiDoom.XcomBattle.Model,
-  DelphiDoom.XcomBattleStates.BattlescapeState, DelphiDoom.Tests.XcomBattleStates.Bench;
+  DelphiDoom.XcomBattleStates.BattlescapeState, DelphiDoom.Tests.XcomBattleStates.Bench,
+  DelphiDoom.XcomEngine.SmoothingOptions;
 
 type
   [TestFixture]
@@ -73,6 +76,10 @@ type
     procedure IlMouseSulBordoDovrebbeScorrereLaMappa;
     [Test]
     procedure ConLoScorrimentoAGrillettoServeIlTastoPremuto;
+    [Test]
+    procedure IlMouseNegliAngoliDovrebbeScorrereLaMappa;
+    [Test]
+    procedure LeOpzioniDiMovimentoFluidoDovrebberoAccendereESpegnereLeInterpolazioni;
   end;
 
 implementation
@@ -518,6 +525,51 @@ begin
   FBench.World.Wait(300);
   Assert.IsTrue(FState.Map.Camera.MapOffset = LBefore, 'the release stops it');
   Assert.IsFalse(FState.Game.IsBusy, 'and is not a click on the map');
+end;
+
+procedure TTestXcomBattleInput.IlMouseNegliAngoliDovrebbeScorrereLaMappa;
+const
+  // angoli e zone diagonali dei bordi della finestra 640x400
+  POINTS: array [0 .. 5] of array [0 .. 1] of Integer = ((2, 2), (637, 2), (2, 397), (637, 397), (30, 2),
+    (610, 397));
+var
+  LStart: TXcomPosition;
+  LIndex: Integer;
+begin
+  if not Ready then
+    Exit;
+  FBench.World.Game.Options.SetValue('battleEdgeScroll', 2);
+  for LIndex := Low(POINTS) to High(POINTS) do
+  begin
+    Mouse(ekMouseMotion, 300, 120, 0);
+    FState.Map.StopMouseScrolling;
+    LStart := FState.Map.Camera.MapOffset;
+    Mouse(ekMouseMotion, POINTS[LIndex][0], POINTS[LIndex][1], 0);
+    FBench.World.Wait(300);
+    Assert.IsFalse(FState.Map.Camera.MapOffset = LStart,
+      Format('the point %d,%d scrolls', [POINTS[LIndex][0], POINTS[LIndex][1]]));
+    Mouse(ekMouseMotion, 300, 120, 0);
+    FState.Map.StopMouseScrolling;
+    FState.Map.Camera.MapOffset := LStart;
+  end;
+end;
+
+procedure TTestXcomBattleInput.LeOpzioniDiMovimentoFluidoDovrebberoAccendereESpegnereLeInterpolazioni;
+  procedure SetSmoothing(const AValue: string);
+  begin
+    FBench.World.Game.Options.UnknownOptions.AddOrSetValue(TXcomSmoothingOptions.SMOOTH_MOVEMENT_ID, AValue);
+    FBench.World.Game.Options.UnknownOptions.AddOrSetValue(TXcomSmoothingOptions.SMOOTH_CAMERA_ID, AValue);
+    FState.Map.Draw;
+  end;
+begin
+  if not Ready then
+    Exit;
+  SetSmoothing('true');
+  Assert.IsNotNull(FState.Map.Map.WalkSmoother, 'movement is interpolated');
+  Assert.IsNotNull(FState.Map.Map.CameraGlide, 'the camera glides');
+  SetSmoothing('false');
+  Assert.IsNull(FState.Map.Map.WalkSmoother, 'movement is not interpolated');
+  Assert.IsNull(FState.Map.Map.CameraGlide, 'the camera does not glide');
 end;
 
 end.
