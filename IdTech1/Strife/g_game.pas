@@ -47,6 +47,7 @@ uses
   DelphiDoom.Input.Intf,
   DelphiDoom.Engine.Net.Intf,
   DelphiDoom.Engine.Screenshot.Intf,
+  DelphiDoom.Engine.Renderer.BackScreen.Intf,
   DelphiDoom.Engine.Platform.Intf,
   DelphiDoom.Engine.Endoom.Intf,
   d_player,
@@ -278,6 +279,8 @@ type
     class function G_InputPoller: IInputPoller; static;
     /// <summary>The end screen given by the composition root; I_Error when it is missing</summary>
     class function G_EndoomScreen: IEngineEndoomScreen; static;
+    /// <summary>The back screen of the renderer given by the composition root; I_Error when it is missing</summary>
+    class function G_BackScreen: IEngineRendererBackScreen; static;
     /// <summary>Ends the playback of a demo and restores the compatibility mode</summary>
     class procedure G_FinishedDemoPlayback; static;
     /// <summary>The fastest forward move of the player in one tic</summary>
@@ -391,6 +394,8 @@ type
     class procedure G_ConfigureFiles(const AFiles: IEngineFiles); static;
     /// <summary>Gives the loading of the levels (composition root)</summary>
     class procedure G_ConfigureLevel(const ALoader: ILevelLoader); static;
+    /// <summary>Gives the back screen of the renderer, drawn again after a save or a load (composition root)</summary>
+    class procedure G_ConfigureBackScreen(const ABackScreen: IEngineRendererBackScreen); static;
   end;
 
 implementation
@@ -424,9 +429,6 @@ uses
   info_h,
   info,
   i_system,
-{$IFNDEF OPENGL}
-  r_draw,
-{$ENDIF}
   m_argv,
   m_misc,
   m_menu,
@@ -525,6 +527,8 @@ type
       savedescription: string;
       savename: string;
       defdemoname: string;
+      // given by the composition root (G_ConfigureBackScreen)
+      game_backscreen: IEngineRendererBackScreen;
   public
 {$WRITEABLECONST ON}
     const
@@ -1169,6 +1173,28 @@ begin
   if not Assigned(TGameSessionData.game_levelloader) then
     I_Error('G_ConfigureLevel() was not called: the loading of the levels is missing');
   result := TGameSessionData.game_levelloader;
+end;
+
+//==============================================================================
+//
+// G_ConfigureBackScreen
+//
+//==============================================================================
+class procedure TGameRoutines.G_ConfigureBackScreen(const ABackScreen: IEngineRendererBackScreen);
+begin
+  TGameSessionData.game_backscreen := ABackScreen;
+end;
+
+//==============================================================================
+//
+// G_BackScreen
+//
+//==============================================================================
+class function TGameRoutines.G_BackScreen: IEngineRendererBackScreen;
+begin
+  if not Assigned(TGameSessionData.game_backscreen) then
+    I_Error('G_ConfigureBackScreen() was not called: the back screen of the renderer is missing');
+  Result := TGameSessionData.game_backscreen;
 end;
 
 //==============================================================================
@@ -2023,9 +2049,7 @@ begin
   TLevelInfoRoutines.P_LevelInfoChangeMusic;
 
   // draw the pattern into the back screen
-{$IFNDEF OPENGL}
-  TRendererDraw.R_FillBackScreen;
-{$ENDIF}
+  TGameRoutines.G_BackScreen.FillAfterSaveGame;
 end;
 
 //==============================================================================
@@ -2183,9 +2207,7 @@ begin
     TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(TStrifeTexts.GGSAVED);
 
   // draw the pattern into the back screen
-{$IFNDEF OPENGL}
-  TRendererDraw.R_FillBackScreen;
-{$ENDIF}
+  TGameRoutines.G_BackScreen.FillAfterSaveGame;
 end;
 
 //==============================================================================

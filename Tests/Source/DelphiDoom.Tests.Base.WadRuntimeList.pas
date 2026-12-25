@@ -30,9 +30,11 @@ type
     FFolder: string;
     FBaseFile: string;
     FRuntimeFile: string;
+    FNodesFile: string;
     FStreams: TList;
     procedure WriteWad(const AFileName: string; const ALumpName: AnsiString);
     procedure InitFiles;
+    procedure InitNodesFile;
   public
     [Setup]
     procedure Setup;
@@ -46,6 +48,10 @@ type
     procedure DovrebbeLiberareIFileCaricatiARuntimeConLoShutDown;
     [Test]
     procedure DovrebbeRipartireDopoLoShutDown;
+    [Test]
+    procedure DovrebbeLeggereUnFileGwaComeUnSoloLumpSeIlRendererNonLoApre;
+    [Test]
+    procedure DovrebbeLeggereUnFileGwaComeUnWadSeIlRendererLoApre;
   end;
 
 implementation
@@ -53,11 +59,39 @@ implementation
 uses
   d_delphi,
   w_wad,
+  DelphiDoom.Engine.Renderer.WadFiles.Intf,
   DelphiDoom.Engine.Wad.Services;
 
 const
   SBaseLump = 'BASELUMP';
   SRuntimeLump = 'EXTRA';
+  SNodesLump = 'GL_VERT';
+  SNodesFileLump = 'NODES';
+  SNodesExtension = '.GWA';
+
+type
+  /// <summary>
+  ///   The files of the renderer for w_wad: the extension SNodesExtension is a WAD when AOpensNodes, as in
+  ///   OpenGL; no extension otherwise, as in software
+  /// </summary>
+  TFakeRendererWadFiles = class(TInterfacedObject, IEngineRendererWadFiles)
+  strict private
+    FOpensNodes: Boolean;
+  public
+    constructor Create(const AOpensNodes: Boolean);
+    function OpensAsWad(const AExtension: string): Boolean;
+  end;
+
+constructor TFakeRendererWadFiles.Create(const AOpensNodes: Boolean);
+begin
+  inherited Create;
+  FOpensNodes := AOpensNodes;
+end;
+
+function TFakeRendererWadFiles.OpensAsWad(const AExtension: string): Boolean;
+begin
+  Result := FOpensNodes and (AExtension = SNodesExtension);
+end;
 
 procedure TTestBaseWadRuntimeList.WriteWad(const AFileName: string; const ALumpName: AnsiString);
 var
@@ -100,6 +134,20 @@ begin
   end;
 end;
 
+procedure TTestBaseWadRuntimeList.InitNodesFile;
+var
+  LFiles: TDStringList;
+begin
+  LFiles := TDStringList.Create;
+  try
+    LFiles.Add(FNodesFile);
+    TWadRoutines.W_InitMultipleFiles(LFiles);
+    FStreams.Add(LFiles.Objects[0]);
+  finally
+    LFiles.Free;
+  end;
+end;
+
 procedure TTestBaseWadRuntimeList.Setup;
 begin
   FFolder := TPath.Combine(TPath.GetTempPath, 'dd283-' + TGUID.NewGuid.ToString);
@@ -109,8 +157,11 @@ begin
   FRuntimeFile := TPath.Combine(FFolder, 'extra.wad');
   WriteWad(FBaseFile, SBaseLump);
   WriteWad(FRuntimeFile, SRuntimeLump);
+  FNodesFile := TPath.Combine(FFolder, 'nodes.gwa');
+  WriteWad(FNodesFile, SNodesLump);
   FStreams := TList.Create;
   TWadRoutines.W_Configure(TEngineWadServices.Create);
+  TWadRoutines.W_ConfigureRendererFiles(TFakeRendererWadFiles.Create(False));
 end;
 
 procedure TTestBaseWadRuntimeList.TearDown;
@@ -167,6 +218,26 @@ begin
   TWadRoutines.W_RuntimeLoad(FRuntimeFile, F_ORIGIN_WAD);
 
   Assert.AreEqual(1, TWadRoutines.W_CheckNumForName(SRuntimeLump));
+end;
+
+procedure TTestBaseWadRuntimeList.DovrebbeLeggereUnFileGwaComeUnSoloLumpSeIlRendererNonLoApre;
+begin
+  InitNodesFile;
+
+  Assert.AreEqual(1, TWadRoutines.W_NumLumps);
+  Assert.AreEqual(0, TWadRoutines.W_CheckNumForName(SNodesFileLump));
+  Assert.AreEqual(-1, TWadRoutines.W_CheckNumForName(SNodesLump));
+end;
+
+procedure TTestBaseWadRuntimeList.DovrebbeLeggereUnFileGwaComeUnWadSeIlRendererLoApre;
+begin
+  TWadRoutines.W_ConfigureRendererFiles(TFakeRendererWadFiles.Create(True));
+
+  InitNodesFile;
+
+  Assert.AreEqual(1, TWadRoutines.W_NumLumps);
+  Assert.AreEqual(0, TWadRoutines.W_CheckNumForName(SNodesLump));
+  Assert.AreEqual(-1, TWadRoutines.W_CheckNumForName(SNodesFileLump));
 end;
 
 initialization

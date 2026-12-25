@@ -247,6 +247,10 @@ uses
   // Strife fades (f_fade) instead of melting: no f_wipe
   DelphiDoom.Engine.GlRendererWipe,
 {$ENDIF}
+{$IFNDEF HEXEN}
+  DelphiDoom.Engine.GlRendererBackScreen,
+{$ENDIF}
+  DelphiDoom.Engine.GlRendererWadFiles,
 {$ELSE}
   DelphiDoom.Engine.Configuration.SoftwareOptions,
   DelphiDoom.Engine.Configuration.GlOptionReserve,
@@ -267,6 +271,10 @@ uses
 {$IFNDEF STRIFE}
   DelphiDoom.Engine.Renderer.Wipe,
 {$ENDIF}
+{$IFNDEF HEXEN}
+  DelphiDoom.Engine.Renderer.BackScreen,
+{$ENDIF}
+  DelphiDoom.Engine.Renderer.WadFiles,
 {$ENDIF}
   r_translations,
 {$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
@@ -1425,6 +1433,19 @@ begin
   TMenuRoutines.M_ConfigureScreenshot(LScreenshot);
 end;
 
+{$IFNDEF HEXEN}
+// What the save and the load of a game ask the renderer of the program: the back screen drawn again
+// (Hexen saves and loads in sv_save, without it)
+procedure ComposeGameBackScreen;
+begin
+{$IFDEF OPENGL}
+  TGameRoutines.G_ConfigureBackScreen(TEngineGlRendererBackScreen.Create);
+{$ELSE}
+  TGameRoutines.G_ConfigureBackScreen(TEngineRendererBackScreen.Create);
+{$ENDIF}
+end;
+{$ENDIF}
+
 procedure ComposeTexture(const ALog: ILog; const APakFiles: IPakFileSystem;
   const AShutdown: IEngineShutdown);
 var
@@ -2141,6 +2162,9 @@ begin
 {$ENDIF}
   ComposeRenderer(LLog, LRendererRuleSteps, LColormapSteps);
   ComposeScreenshot(LSaveFileNames, LDisplay);
+{$IFNDEF HEXEN}
+  ComposeGameBackScreen;
+{$ENDIF}
   ComposeTexture(LLog, LPakFiles, LShutdown);
   ComposeTextureDefs(LLog, LPakFiles, LLumps);
   ComposePalette(LPakFiles, LZone, LColormapSteps);
@@ -2163,6 +2187,12 @@ begin
 {$ENDIF}
 
   TWadRoutines.W_Configure(LWadServices);
+  // the extensions of the files of the renderer that hold a WAD (issue #252): the nodes of glBSP in OpenGL
+{$IFDEF OPENGL}
+  TWadRoutines.W_ConfigureRendererFiles(TEngineGlRendererWadFiles.Create);
+{$ELSE}
+  TWadRoutines.W_ConfigureRendererFiles(TEngineRendererWadFiles.Create);
+{$ENDIF}
 {$IFDEF RADIX}
   ComposeRadix(LLog, LLumps, LThingFields, LRandom);
 {$ENDIF}

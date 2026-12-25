@@ -39,7 +39,8 @@ uses
   DelphiDoom.Wad.Intf,
   DelphiDoom.Engine.Wad.Intf,
   DelphiDoom.Engine.Wad.Converter.Intf,
-  DelphiDoom.Engine.Wad.Aliases.Intf;
+  DelphiDoom.Engine.Wad.Aliases.Intf,
+  DelphiDoom.Engine.Renderer.WadFiles.Intf;
 
 //
 // TYPES
@@ -168,6 +169,12 @@ type
     class procedure W_ConfigureAliases(const AAliases: IEngineLumpAliases); static;
 
     /// <summary>
+    ///   Gives the unit the extensions of the renderer of the program that hold a WAD (OpenGL: the nodes of glBSP,
+    ///   '.GWA'); the composition root calls it before W_InitMultipleFiles
+    /// </summary>
+    class procedure W_ConfigureRendererFiles(const AFiles: IEngineRendererWadFiles); static;
+
+    /// <summary>
     ///   Opens the files of the list (a later file overrides the lumps of the earlier ones), sets up the cache of
     ///   the lumps and loads the WADs found in the PAK files; gives the number of lumps
     /// </summary>
@@ -276,6 +283,8 @@ type
       wad_directory: IWadDirectory = nil;
       wad_finder: IWadFinder = nil;
       wad_reader: ILumpReader = nil;
+      // issue #252: last, so that the data before it keep their addresses
+      wad_renderer_files: IEngineRendererWadFiles = nil;
     class var
       lumpinfo: Plumpinfo_tArray; // a view of wad_directory, written only by W_SyncLumpInfo
       lumpcache: PPointerArray;
@@ -539,9 +548,9 @@ begin
     LHandle.Seek(0, sFromBeginning);
   end;
 
-  if not LIsWad and (LExt <> '.WAD') and (LExt <> '.IWAD') and (LExt <> '.SWD')
-{$IFDEF OPENGL} and (LExt <> '.GWA')
-{$ENDIF} then
+  // the last test is asked only when the others hold, as the branch of OpenGL did
+  if not LIsWad and (LExt <> '.WAD') and (LExt <> '.IWAD') and (LExt <> '.SWD') and
+    not TWadData.wad_renderer_files.OpensAsWad(LExt) then
   begin
     // single lump file, named after the file
     TDelphiRoutines.ZeroMemory(@LBase8, SizeOf(LBase8));
@@ -852,6 +861,16 @@ end;
 
 //==============================================================================
 //
+// W_ConfigureRendererFiles
+//
+//==============================================================================
+class procedure TWadRoutines.W_ConfigureRendererFiles(const AFiles: IEngineRendererWadFiles);
+begin
+  TWadData.wad_renderer_files := AFiles;
+end;
+
+//==============================================================================
+//
 // W_InitMultipleFiles
 // Pass a null terminated list of files to use.
 // All files are optional, but at least one file
@@ -876,6 +895,8 @@ begin
 
   if not Assigned(TWadData.wad_services) then
     I_Error('W_InitMultipleFiles(): the WAD services were not configured (W_Configure)');
+  if not Assigned(TWadData.wad_renderer_files) then
+    I_Error('W_InitMultipleFiles(): the files of the renderer were not configured (W_ConfigureRendererFiles)');
   TWadData.wad_directory := TWadData.wad_services.CreateDirectory;
   TWadData.wad_finder := TWadData.wad_services.CreateFinder(TWadData.wad_directory);
   TWadData.wad_reader := TWadData.wad_services.CreateReader(TWadData.wad_directory);
