@@ -12,9 +12,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit DelphiDoom.Engine.GlFrameEnder;
+
+{$I Doom32.inc}
 
 interface
 
@@ -214,18 +214,19 @@ begin
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
 
-  glTexImage2D(GL_TEXTURE_2D, 0, 4, WIPESCREENWIDTH, WIPESCREENHEIGHT, 0, GL_BGRA, GL_UNSIGNED_BYTE, w_screen32);
+  glTexImage2D(GL_TEXTURE_2D, 0, 4, TWipeScreenData.WIPESCREENWIDTH, TWipeScreenData.WIPESCREENHEIGHT, 0,
+    GL_BGRA, GL_UNSIGNED_BYTE, TWipeScreenData.w_screen32);
 
   glColor4f(1.0, 1.0, 1.0, 1.0);
   glEnable(GL_ALPHA_TEST);
   glAlphaFunc(GL_NOTEQUAL, 0);
 
   glBegin(GL_QUADS);
-    glTexCoord2f(0.0, TGameDefState.SCREENHEIGHT / WIPESCREENHEIGHT);
+    glTexCoord2f(0.0, TGameDefState.SCREENHEIGHT / TWipeScreenData.WIPESCREENHEIGHT);
     glVertex2f(0, 0);
-    glTexCoord2f(TGameDefState.SCREENWIDTH / WIPESCREENWIDTH, TGameDefState.SCREENHEIGHT / WIPESCREENHEIGHT);
+    glTexCoord2f(TGameDefState.SCREENWIDTH / TWipeScreenData.WIPESCREENWIDTH, TGameDefState.SCREENHEIGHT / TWipeScreenData.WIPESCREENHEIGHT);
     glVertex2f(TGameDefState.SCREENWIDTH, 0);
-    glTexCoord2f(TGameDefState.SCREENWIDTH / WIPESCREENWIDTH, 0.0);
+    glTexCoord2f(TGameDefState.SCREENWIDTH / TWipeScreenData.WIPESCREENWIDTH, 0.0);
     glVertex2f(TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT);
     glTexCoord2f(0.0, 0.0);
     glVertex2f(0, TGameDefState.SCREENHEIGHT);

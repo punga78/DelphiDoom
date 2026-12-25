@@ -57,14 +57,19 @@ type
   );
 
 {$IFDEF OPENGL}
-// the buffer the melt draws on in OpenGL (TEngineGlRendererWipe), loaded as a texture by
-// TEngineGlFrameEnder; Strife's f_fade declares the same names (issue #252, slice 4)
-var
-  WIPESCREENWIDTH: integer;
-  WIPESCREENHEIGHT: integer;
-
-var
-  w_screen32: PLongWordArray = nil;
+type
+  /// <summary>
+  ///   The buffer the melt draws on in OpenGL (TEngineGlRendererWipe), loaded as a texture by
+  ///   TEngineGlFrameEnder. Strife's f_fade declares a class with the same name and members: the uses
+  ///   clause of the reader picks the one of the game (issue #277)
+  /// </summary>
+  TWipeScreenData = class sealed
+  public
+    class var
+      WIPESCREENWIDTH: integer;
+      WIPESCREENHEIGHT: integer;
+      w_screen32: PLongWordArray;
+  end;
 
 {$ENDIF}
 
@@ -73,6 +78,7 @@ type
   ///   The routines of this unit as static methods with the text and the names of the old free routines (issue #266):
   ///   same unit, no virtual call and no interface. The old names stay in the interface as one line delegates
   /// </summary>
+  // stile-ok: S05 il buffer deve avere lo stesso nome in f_wipe e f_fade, lo sceglie la uses
   TWipeRoutines = class sealed
   strict private
     class procedure wipe_CheckRenderer; static;
@@ -202,8 +208,9 @@ end;
 //==============================================================================
 class procedure TWipeRoutines.wipe_ClearMemory;
 begin
-  if Assigned(w_screen32) then
-    TDelphiRoutines.memfree(pointer(w_screen32), WIPESCREENWIDTH * WIPESCREENHEIGHT * SizeOf(Cardinal));
+  if Assigned(TWipeScreenData.w_screen32) then
+    TDelphiRoutines.memfree(pointer(TWipeScreenData.w_screen32),
+      TWipeScreenData.WIPESCREENWIDTH * TWipeScreenData.WIPESCREENHEIGHT * SizeOf(Cardinal));
 end;
 {$ENDIF}
 
