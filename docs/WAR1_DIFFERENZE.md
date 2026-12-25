@@ -42,7 +42,7 @@ di Lothar e' `TWarRescue` (vittoria e sconfitta), e `Warcraft32 -data bin\War -h
   muro in costruzione (22), ingresso della miniera 2x3, pentagramma, pareti nord con botti/armadio. Quindi l'originale ha muri,
   strade e rovine nel dungeon: l'`assert` e' una lacuna del remake.
 - Nostro codice: per il dungeon usiamo le tegole della palude (differenza voluta, `Games\War\CLAUDE.md`, parte B). Non provato su dati: la
-  mappa dungeon con muri/rovine non e' mai stata disegnata. Livelli dungeon del `DATA.WAR` (tileset 2): 123 124 131 132 161..167 182..188
+  mappa dungeon con muri/rovine non e' mai stata disegnata, e senza trucchi non si puo' creare (censimento della #289, §2.1). Livelli dungeon del `DATA.WAR` (tileset 2): 123 124 131 132 161..167 182..188
   (gli ultimi sono mappe del menu di una partita personalizzata).
 - Proposta: usare le tegole dungeon vere del tileset (War1gus elenca gli indici 66, 81, 83, ...: da verificare sul tileset del DATA.WAR), dopo aver visto in DOSBox come sono i muri del dungeon.
 
@@ -70,6 +70,19 @@ di Lothar e' `TWarRescue` (vittoria e sconfitta), e `Warcraft32 -data bin\War -h
   le mappe dungeon della partita personalizzata (161..167, 182..188), provate senza finestra (`-script` con `custom N`, 900
   fotogrammi, codice 0 per tutte e 14), partono con la camera in (0, 0), oro e legna a 0 e nessuna unita' in vista: non e' stato
   guardato se la posizione di partenza ha unita' (da capire: forse nell'originale non sono mappe da partita personalizzata).
+- **Censimento dai dati (issue #289, 2026-12-25)**: test `DelphiDoom.Tests.War.DungeonConstructs` (5, `DATA.WAR` vero, ignorati
+  senza). Senza trucchi **nessuna strada, muro o rovina si crea mai su un dungeon**, quindi le tegole della palude non si vedono
+  giocando: (1) nessuno dei 18 livelli ha strade o muri di partenza; (2) i quattro dungeon della campagna hanno la maschera delle
+  caratteristiche **tutta a zero** (nessun edificio, strada o muro; strada e muro hanno lo stesso bit, 21), oro e legna del
+  giocatore a 0, nessun edificio di nessun giocatore (nessuna rovina possibile), nessuna miniera, nessun lavoratore del giocatore
+  (i peoni prigionieri di orchi 8 non avrebbero con cosa pagare, e con le regole del port il pannello non offre nulla); (3) nelle
+  14 mappe dungeon personalizzate il giocatore riceve solo **unita' nulle** (tipo 0 in (0, 0): difetto conservato di
+  `wres_loadCustomStartEntities`, per questo la camera parte in (0, 0)), il computer un lavoratore (161..167) o mostri
+  (182..188), nessun edificio e nessuna miniera; (4) giocate 20 s con le regole del port (161..167): nessun edificio, strada, muro
+  o rovina; il copione del computer chiede un municipio, ma `wu_getProducerUnitOfType` da' -1 per ogni edificio, quindi il suo
+  lavoratore non costruisce mai. Le si vedono solo con i trucchi (`Edit roads|walls|ruins`, "Add unit" e l'oro): tegole della
+  palude, nessun oracolo. **Resta aperto** per l'originale: cosa avrebbe il giocatore nelle mappe personalizzate senza il difetto
+  del lettore (forse un lavoratore, come il computer) e se nel DOS si costruisce in un dungeon (§8.10).
 - **Altri valori della mappa dei passaggi** (istogramma di tutti i livelli): foresta e palude hanno 0, 0x10, 0x40, 0x80; il
   dungeon ha 0, **0x0C** (226 caselle) e **0x20** (584), che War1gus chiama "porta (solo dungeon)" e "ingresso del dungeon?"
   (`war1tool.cpp:3284`). Il remake e il port le trattano come terreno libero (`TWarPathGrid`: fisse solo 64 e 128). Se in
@@ -209,8 +222,9 @@ Nessuna di queste voci e' stata cambiata nel gioco: la risposta di DOSBox decide
 8. **Porte del dungeon**: in umani 4 e orchi 4 ci sono porte (caselle 0x0C) che si aprono o bloccano?
 9. **Formula del danno**: un fante contro un fante, quanti colpi in media (remake: 1..9 casuale + 1 meno armatura; Stratagus
    usa base meno armatura piu' perforante, poi una frazione casuale).
-10. **Strade, muri e rovine nel dungeon** (§2): nessun livello li ha; se l'originale non permette di costruirli nel dungeon non
-    serve altro.
+10. **Strade, muri e rovine nel dungeon** (§2): nessun livello li ha e nel port non si possono creare senza trucchi (§2.1,
+    censimento della #289); se l'originale non permette di costruirli nel dungeon non serve altro. Se li permette (una partita
+    a piu' giocatori su una mappa dungeon), uno screenshot di un muro, di una strada e di una rovina decide le tegole.
 11. **Roccia del dungeon**: un contadino (orchi 8: i peoni liberati) mandato a raccogliere legna contro la parete della grotta
     la taglia? (nel port non piu': §2.1; War1gus nemmeno).
 12. **Forzieri del dungeon**: un contadino puo' prendere oro da un forziere (War1gus si), o sono solo decorazione (remake e
