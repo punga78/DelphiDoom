@@ -7,8 +7,9 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
 unit DelphiDoom.Engine.World.PhysicsExtension;
+
+{$I Doom32.inc}
 
 interface
 
@@ -81,10 +82,17 @@ type
     class function WallBounce(AMo: Pmobj_t; var AXmove, AYmove: fixed_t): boolean; static;
     /// <summary>
     ///   P_TryMove of Rad-X: a player with floorslidetics (A_PlayerFloorSlide) does not check the heights of
-    ///   the place it goes to. The check that the ceiling and the floor leave room for the height of
-    ///   the craft stays (P_TryMove of the engine does it before the rules are asked)
+    ///   the place it goes to, not even that the ceiling and the floor leave room for the height of
+    ///   the craft (TMapGameRules.SkipsHeightChecks)
     /// </summary>
     class function SlidesOnPlanes(AThing: Pmobj_t): boolean; static;
+    /// <summary>
+    ///   P_TryMove of Rad-X, at its start: a missile or a thing without a top speed is checked at every
+    ///   step of its way (TRadixStepEngine)
+    /// </summary>
+    class function MovesInSteps(AThing: Pmobj_t): boolean; static;
+    /// <summary>P_TryMove of Rad-X: the check of the way in steps, in place of the P_CheckPosition at the end</summary>
+    class function CheckPositionInSteps(AThing: Pmobj_t; AX, AY: fixed_t): boolean; static;
     /// <summary>P_GetThingDamage of Rad-X: the damage of a missile or of a skull</summary>
     class function ThingDamage(ATh: Pmobj_t): integer; static;
     /// <summary>
@@ -111,6 +119,7 @@ uses
   radix_walls,
   DelphiDoom.Engine.World.RadixBounce,
   DelphiDoom.Engine.World.RadixSky,
+  DelphiDoom.Engine.World.RadixSteps,
   DelphiDoom.Radix.Physics.Damage;
 
 class function TPhysicsExtension.PlayerDamage(ATarget, AInflictor: Pmobj_t; ADamage: integer): integer;
@@ -167,6 +176,16 @@ begin
   result := false;
   if Assigned(AThing.player) then
     result := not TRadixCraftImpactRules.ChecksHeights(TRadixPlayerStateRoutines.RX_PlayerState(Pplayer_t(AThing.player)).floorslidetics);
+end;
+
+class function TPhysicsExtension.MovesInSteps(AThing: Pmobj_t): boolean;
+begin
+  result := TRadixStepEngine.MovesInSteps(AThing);
+end;
+
+class function TPhysicsExtension.CheckPositionInSteps(AThing: Pmobj_t; AX, AY: fixed_t): boolean;
+begin
+  result := TRadixStepEngine.CheckPosition(AThing, AX, AY);
 end;
 
 class function TPhysicsExtension.ThingDamage(ATh: Pmobj_t): integer;

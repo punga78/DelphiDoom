@@ -61,6 +61,8 @@ type
       SlideStepMargin = 24 * FRACUNIT;
       /// <summary>The damage a sector that crushes a thing does to it every fourth tic</summary>
       CrushDamage = 1;
+      /// <summary>P_TryMove asks MovesInSteps and SkipsHeightChecks (only Radix has a movement of its own)</summary>
+      HasOwnMovement = False;
 
     /// <summary>The sector of a point (Doom follows the original nodes while an old demo plays)</summary>
     class function PointInSector(const AX, AY: fixed_t): Psector_t; static; inline;
@@ -134,6 +136,12 @@ type
     class function CheckLineBlockingTM(ALd: Pline_t): boolean; static;
     /// <summary>The position is taken by a thing the mover can step on (only Hexen)</summary>
     class function StepsOnBlockingThing(AThing: Pmobj_t): boolean; static;
+    /// <summary>The way of the thing is checked in steps, not only at its end (asked only when HasOwnMovement)</summary>
+    class function MovesInSteps(AThing: Pmobj_t): boolean; static; inline;
+    /// <summary>The check of the way in steps, in place of P_CheckPosition: false when a step is blocked</summary>
+    class function CheckPositionInSteps(AThing: Pmobj_t; AX, AY: fixed_t): boolean; static;
+    /// <summary>The thing checks none of the heights of the place it goes to (asked only when HasOwnMovement)</summary>
+    class function SkipsHeightChecks(AThing: Pmobj_t): boolean; static; inline;
     /// <summary>The thing moves even where the ceiling is lower than its head</summary>
     class function IgnoresCeilingFit(AThing: Pmobj_t): boolean; static; inline;
     /// <summary>A flying thing hits the ceiling or the edge of a floor and is pushed back (only Hexen)</summary>
@@ -652,6 +660,22 @@ begin
   end;
 
   result := true;
+end;
+
+class function TMapGameRules.MovesInSteps(AThing: Pmobj_t): boolean;
+begin
+  result := false;
+end;
+
+class function TMapGameRules.CheckPositionInSteps(AThing: Pmobj_t; AX, AY: fixed_t): boolean;
+begin
+  // one step, the end of the way
+  result := TMapBaseRoutines.P_CheckPosition(AThing, AX, AY);
+end;
+
+class function TMapGameRules.SkipsHeightChecks(AThing: Pmobj_t): boolean;
+begin
+  result := false;
 end;
 
 class function TMapGameRules.IgnoresCeilingFit(AThing: Pmobj_t): boolean;

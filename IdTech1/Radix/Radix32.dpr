@@ -334,6 +334,7 @@ uses
   DelphiDoom.Engine.World.BloodSpawner in '..\Base\DelphiDoom.Engine.World.BloodSpawner.pas',
   DelphiDoom.Engine.World.RadixBounce in 'DelphiDoom.Engine.World.RadixBounce.pas',
   DelphiDoom.Engine.World.RadixSky in 'DelphiDoom.Engine.World.RadixSky.pas',
+  DelphiDoom.Engine.World.RadixSteps in 'DelphiDoom.Engine.World.RadixSteps.pas',
   DelphiDoom.Engine.World.PhysicsExtension in 'DelphiDoom.Engine.World.PhysicsExtension.pas',
   DelphiDoom.Engine.World.Respawner in '..\Base\DelphiDoom.Engine.World.Respawner.pas',
   DelphiDoom.Engine.World.MissileSpawner in '..\Base\DelphiDoom.Engine.World.MissileSpawner.pas',
