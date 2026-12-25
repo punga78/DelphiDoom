@@ -427,6 +427,12 @@ Valore alto per chi ha una scheda grafica vera: i test e le catture sono fatti c
   - Ctrl e il tasto sinistro sparano (anche un tocco brevissimo); dopo la morte lo sparo fa rinascere;
   - il cursore e' nascosto e non esce dalla finestra; Alt+Tab lo libera, al ritorno la vista non fa un salto e nessun tasto resta "premuto"; Alt da solo non apre il menu della finestra;
   - **Esc** in partita apre il menu di gioco (vedi 'Menu di gioco'); **Alt+F4**, la X della finestra e `/quit` in console escono (uscita 0, riepilogo stampato). Dopo l'uscita il cursore si muove liberamente in tutto lo schermo.
+- [ ] **Joystick** (#286; `win_input.c` portato, **mai provato** con un joystick vero: i test usano un finto). Con un joystick o un gamepad collegato, aggiungere `+set in_joystick 1`:
+  - all'avvio le righe `Joystick found.`, `Pname: ...`, `Numbuttons: n / m`, `Axis: n / m`, `Caps: 0x...` e `HASPOV` o `no POV`; senza `+set in_joystick 1` la riga `Joystick is not active.`; senza joystick `joystick not found -- ...`;
+  - `/set in_debugjoystick 1`: una riga per fotogramma con pulsanti, cappello e assi; muovendo la levetta i valori vanno da -1.00 a 1.00 (poi `0`);
+  - la levetta (assi X e Y) fa da frecce: su e giu' muovono, sinistra e destra girano; `/bind JOY1 +attack` e il primo pulsante spara; `/bind JOY24 +moveup` e il cappello in avanti salta; nel menu (Esc) la levetta scorre le voci;
+  - `/set joy_threshold 0.5` rende la levetta meno sensibile; `/set in_joystick 0` e `/in_restart`: `Joystick is not active.` e la levetta non fa piu' nulla;
+  - **annotare**: assi che non tornano al centro (la deriva fa scattare le frecce), pulsanti con il numero sbagliato, un joystick con trackball (sei assi: il mouse si muove anche col quinto e sesto asse).
 - **Annotare** per i comandi: il ritardo percepito (un comando per frame del server, 20 al secondo: lo scatto della vista a 20 Hz e' atteso), la sensibilita' troppo alta o bassa, il risultato con scala DPI diversa da 100% (cursore che esce, vista che deriva).
 - [ ] **Musica** (stessa esecuzione, **mai ascoltata**): nella console della finestra (tasto sotto Esc):
   - `/music music/OA01` parte il brano (il `.ogg` si trova anche senza estensione; il caricamento puo' fermare il gioco per un momento; atteso l'avviso `is not 22k stereo` se il file non e' a 22050 Hz stereo); suona alla velocita' e all'altezza giuste, senza scatti, ripetizioni di un frammento o fruscii, insieme agli effetti, e una volta sola;
