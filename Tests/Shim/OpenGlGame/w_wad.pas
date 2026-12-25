@@ -21,11 +21,11 @@ type
   TWadRoutines = class sealed
   public
     /// <summary>Logs the request and returns ShimGlGammaLump for GLGAMMA, -1 for any other name.</summary>
-    class function W_CheckNumForName(const name: string; const flags: LongWord = $0): integer; static;
+    class function W_CheckNumForName(const AName: string; const AFlags: LongWord = $0): integer; static;
     /// <summary>Logs the request and returns ShimGlGammaText, whatever the lump number.</summary>
-    class function W_TextLumpNum(const lump: integer): string; static;
+    class function W_TextLumpNum(const ALump: integer): string; static;
     /// <summary>Logs the request and returns a fake lump number, 100 plus the length of the name.</summary>
-    class function W_GetNumForName(const name: string): integer; static;
+    class function W_GetNumForName(const AName: string): integer; static;
   end;
 
 implementation
@@ -34,24 +34,24 @@ uses
   System.SysUtils,
   d_delphi;
 
-class function TWadRoutines.W_CheckNumForName(const name: string; const flags: LongWord): integer;
+class function TWadRoutines.W_CheckNumForName(const AName: string; const AFlags: LongWord): integer;
 begin
-  ShimEvent('W_CheckNumForName ' + name);
-  if name = 'GLGAMMA' then
+  ShimEvent('W_CheckNumForName ' + AName);
+  if AName = 'GLGAMMA' then
     Result := ShimGlGammaLump
   else
     Result := -1;
 end;
 
-class function TWadRoutines.W_GetNumForName(const name: string): integer;
+class function TWadRoutines.W_GetNumForName(const AName: string): integer;
 begin
-  ShimEvent('W_GetNumForName ' + name);
-  Result := 100 + Length(name);
+  ShimEvent('W_GetNumForName ' + AName);
+  Result := 100 + Length(AName);
 end;
 
-class function TWadRoutines.W_TextLumpNum(const lump: integer): string;
+class function TWadRoutines.W_TextLumpNum(const ALump: integer): string;
 begin
-  ShimEvent('W_TextLumpNum ' + IntToStr(lump));
+  ShimEvent('W_TextLumpNum ' + IntToStr(ALump));
   Result := ShimGlGammaText;
 end;
 

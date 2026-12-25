@@ -183,39 +183,39 @@ end;
 procedure TQ3SkyBox.AddSkyPolygon(ANumPoints: Integer; const AVecs: array of Single);
 var
   LIndex, LJ, LAxis: Integer;
-  V, LAbs: TQ3Vec3;
+  LDirection, LAbs: TQ3Vec3;
   LS, LT, LDv: Single;
 begin
   // decide which face it maps to
-  V[0] := 0;
-  V[1] := 0;
-  V[2] := 0;
+  LDirection[0] := 0;
+  LDirection[1] := 0;
+  LDirection[2] := 0;
   for LIndex := 0 to ANumPoints - 1 do
   begin
-    V[0] := AVecs[LIndex * 3] + V[0];
-    V[1] := AVecs[LIndex * 3 + 1] + V[1];
-    V[2] := AVecs[LIndex * 3 + 2] + V[2];
+    LDirection[0] := AVecs[LIndex * 3] + LDirection[0];
+    LDirection[1] := AVecs[LIndex * 3 + 1] + LDirection[1];
+    LDirection[2] := AVecs[LIndex * 3 + 2] + LDirection[2];
   end;
-  LAbs[0] := Abs(V[0]);
-  LAbs[1] := Abs(V[1]);
-  LAbs[2] := Abs(V[2]);
+  LAbs[0] := Abs(LDirection[0]);
+  LAbs[1] := Abs(LDirection[1]);
+  LAbs[2] := Abs(LDirection[2]);
   if (LAbs[0] > LAbs[1]) and (LAbs[0] > LAbs[2]) then
   begin
-    if V[0] < 0 then
+    if LDirection[0] < 0 then
       LAxis := 1
     else
       LAxis := 0;
   end
   else if (LAbs[1] > LAbs[2]) and (LAbs[1] > LAbs[0]) then
   begin
-    if V[1] < 0 then
+    if LDirection[1] < 0 then
       LAxis := 3
     else
       LAxis := 2;
   end
   else
   begin
-    if V[2] < 0 then
+    if LDirection[2] < 0 then
       LAxis := 5
     else
       LAxis := 4;
@@ -261,7 +261,7 @@ var
   LNewC: array[0..1] of Integer;
   LVecs: array[0..(MAX_CLIP_VERTS + 1) * 3 - 1] of Single;
   LIndex, LJ: Integer;
-  D, E, LTerm, LSum: Single;
+  LDistance, LSplit, LTerm, LSum: Single;
 begin
   if ANumPoints > MAX_CLIP_VERTS - 2 then
     raise EQ3RenderException.Create(SQ3RenderSkyClip);
@@ -279,20 +279,20 @@ begin
     LTerm := AVecs[LIndex * 3 + 1] * SkyClip[AStage, 1];
     LSum := LSum + LTerm;
     LTerm := AVecs[LIndex * 3 + 2] * SkyClip[AStage, 2];
-    D := LSum + LTerm;
-    if D > ON_EPSILON then
+    LDistance := LSum + LTerm;
+    if LDistance > ON_EPSILON then
     begin
       LFront := True;
       LSides[LIndex] := 0;
     end
-    else if D < -ON_EPSILON then
+    else if LDistance < -ON_EPSILON then
     begin
       LBack := True;
       LSides[LIndex] := 1;
     end
     else
       LSides[LIndex] := 2;
-    LDists[LIndex] := D;
+    LDists[LIndex] := LDistance;
   end;
   if (not LFront) or (not LBack) then
   begin
@@ -338,14 +338,14 @@ begin
     if (LSides[LIndex] = 2) or (LSides[LIndex + 1] = 2) or (LSides[LIndex + 1] = LSides[LIndex]) then
       Continue;
     LTerm := LDists[LIndex] - LDists[LIndex + 1];
-    D := LDists[LIndex] / LTerm;
+    LDistance := LDists[LIndex] / LTerm;
     for LJ := 0 to 2 do
     begin
       LTerm := LVecs[LIndex * 3 + LJ + 3] - LVecs[LIndex * 3 + LJ];
-      LTerm := D * LTerm;
-      E := LVecs[LIndex * 3 + LJ] + LTerm;
-      LNewV[0][LNewC[0] * 3 + LJ] := E;
-      LNewV[1][LNewC[1] * 3 + LJ] := E;
+      LTerm := LDistance * LTerm;
+      LSplit := LVecs[LIndex * 3 + LJ] + LTerm;
+      LNewV[0][LNewC[0] * 3 + LJ] := LSplit;
+      LNewV[1][LNewC[1] * 3 + LJ] := LSplit;
     end;
     Inc(LNewC[0]);
     Inc(LNewC[1]);
@@ -375,23 +375,23 @@ end;
 procedure TQ3SkyBox.MakeSkyVec(ASPos, ATPos: Single; AAxis: Integer; AZFar: Single; out AOutS, AOutT: Single;
   out AOutXyz: TQ3Vec3);
 var
-  B: TQ3Vec3;
+  LBox: TQ3Vec3;
   LJ, LK: Integer;
   LBoxSize: Single;
   LDouble: Double;
 begin
   LDouble := AZFar / 1.75;
   LBoxSize := LDouble;
-  B[0] := ASPos * LBoxSize;
-  B[1] := ATPos * LBoxSize;
-  B[2] := LBoxSize;
+  LBox[0] := ASPos * LBoxSize;
+  LBox[1] := ATPos * LBoxSize;
+  LBox[2] := LBoxSize;
   for LJ := 0 to 2 do
   begin
     LK := StToVec[AAxis, LJ];
     if LK < 0 then
-      AOutXyz[LJ] := -B[-LK - 1]
+      AOutXyz[LJ] := -LBox[-LK - 1]
     else
-      AOutXyz[LJ] := B[LK - 1];
+      AOutXyz[LJ] := LBox[LK - 1];
   end;
   // avoid bilerp seam
   LDouble := (ASPos + 1) * 0.5;

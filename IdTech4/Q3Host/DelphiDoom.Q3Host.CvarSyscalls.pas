@@ -189,9 +189,9 @@ begin
         LCVarName: AnsiString;
       begin
         LCVarName := TQ3SyscallArguments.Text(AMachine, AArgs[1], LName);
-        if (ACVars.Find(LCVarName) <> nil) and (AArgs[3] < 1) then
+        if Assigned(ACVars.Find(LCVarName)) and (AArgs[3] < 1) then
           raise EQ3ModuleErrorException.Create(SStrncpyzDestsize);
-        if ACVars.Find(LCVarName) = nil then
+        if not Assigned(ACVars.Find(LCVarName)) then
           // *buffer = 0
           AMachine.Memory.WriteByte(AArgs[2], 0)
         else

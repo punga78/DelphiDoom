@@ -20,35 +20,35 @@ type
   T3dFloorRoutines = class sealed
   public
     /// <summary>Without a sector there is no floor: returns -MaxInt.</summary>
-    class function P_3dFloorHeight(const x, y, z: fixed_t): fixed_t; overload; static;
+    class function P_3dFloorHeight(const AX, AY, AZ: fixed_t): fixed_t; overload; static;
     /// <summary>Without a sector there is no ceiling: returns MaxInt.</summary>
-    class function P_3dCeilingHeight(const x, y, z: fixed_t): fixed_t; overload; static;
+    class function P_3dCeilingHeight(const AX, AY, AZ: fixed_t): fixed_t; overload; static;
     /// <summary>The floor height of the sector, ignoring 3d floors.</summary>
-    class function P_3dFloorHeight(const s: Psector_t; const x, y, z: fixed_t): fixed_t; overload; static;
+    class function P_3dFloorHeight(const ASector: Psector_t; const AX, AY, AZ: fixed_t): fixed_t; overload; static;
     /// <summary>The ceiling height of the sector, ignoring 3d floors.</summary>
-    class function P_3dCeilingHeight(const s: Psector_t; const x, y, z: fixed_t): fixed_t; overload; static;
+    class function P_3dCeilingHeight(const ASector: Psector_t; const AX, AY, AZ: fixed_t): fixed_t; overload; static;
   end;
 
 implementation
 
-class function T3dFloorRoutines.P_3dFloorHeight(const x, y, z: fixed_t): fixed_t;
+class function T3dFloorRoutines.P_3dFloorHeight(const AX, AY, AZ: fixed_t): fixed_t;
 begin
   result := -MaxInt;
 end;
 
-class function T3dFloorRoutines.P_3dCeilingHeight(const x, y, z: fixed_t): fixed_t;
+class function T3dFloorRoutines.P_3dCeilingHeight(const AX, AY, AZ: fixed_t): fixed_t;
 begin
   result := MaxInt;
 end;
 
-class function T3dFloorRoutines.P_3dFloorHeight(const s: Psector_t; const x, y, z: fixed_t): fixed_t;
+class function T3dFloorRoutines.P_3dFloorHeight(const ASector: Psector_t; const AX, AY, AZ: fixed_t): fixed_t;
 begin
-  result := s.floorheight;
+  result := ASector.floorheight;
 end;
 
-class function T3dFloorRoutines.P_3dCeilingHeight(const s: Psector_t; const x, y, z: fixed_t): fixed_t;
+class function T3dFloorRoutines.P_3dCeilingHeight(const ASector: Psector_t; const AX, AY, AZ: fixed_t): fixed_t;
 begin
-  result := s.ceilingheight;
+  result := ASector.ceilingheight;
 end;
 
 end.
