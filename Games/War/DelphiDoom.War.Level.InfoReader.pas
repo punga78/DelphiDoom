@@ -172,12 +172,10 @@ var
   LCount: Integer;
   LUnit: TWarLevelUnit;
 begin
-  // wres_loadCustomStartEntities: the original allocates a NEW zeroed array at each call and goes on counting from
-  // the count of the previous one, so after the second player the units of the first are zero units (all fields 0)
-  // and the count is the sum. Kept: the data are the ones of the game and the parity depends on it
+  // wres_loadCustomStartEntities appends the units of the player to those of the position. The original allocates a
+  // NEW zeroed array at each call and goes on counting, so the units of the first player became zero units (issue
+  // 289): not kept here, TWarCustomGameMaker gives them back as in the C when the game has not the rules of the port
   LCount := Length(AConfiguration.StartEntities);
-  AConfiguration.StartEntities := nil;
-  SetLength(AConfiguration.StartEntities, LCount);
   while AOffset < Length(ARaw) do
   begin
     if TWarLittleEndian.ReadWord(ARaw, AOffset) = $FFFF then

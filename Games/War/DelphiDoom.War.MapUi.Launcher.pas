@@ -58,7 +58,7 @@ type
 implementation
 
 uses
-  DelphiDoom.War.Map.CustomGame, DelphiDoom.War.Level.CustomLevel, DelphiDoom.War.MapUi.SceneSetup,
+  DelphiDoom.War.Map.CustomGame.Types, DelphiDoom.War.Map.CustomGame, DelphiDoom.War.Level.CustomLevel, DelphiDoom.War.MapUi.SceneSetup,
   DelphiDoom.War.MapUi.Scene;
 
 resourcestring
@@ -124,6 +124,8 @@ begin
   LOptions.PlayerRace := TWarRace(APlayerRace);
   LOptions.EnemyRace := TWarRace(AEnemyRace);
   LOptions.StartConfigurationIndex := -1;
+  // the units of the player are a correction of the port: without its rules the game is the one of the golden frames
+  LOptions.ZeroPlayerUnitsAsInC := not Assigned(FPortMissions);
   LGame := TWarCustomGameMaker.Make(LLevel, LOptions, FUnits, FRandom);
   LSetup.Services := FServices;
   LSetup.Level := TWarCustomLevel.Create(LLevel, LGame.Info);

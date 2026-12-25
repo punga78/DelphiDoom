@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.War.LevelParity;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses
@@ -31,6 +33,11 @@ type
   private
     function Checksum(const ABytes: TBytes): string;
     function UnitsChecksum(const AUnits: TArray<TWarLevelUnit>): string;
+    /// <summary>
+    ///   The units of a custom position as wres_loadCustomStartEntities of the C leaves them: those of the first player
+    ///   are zero units (issue 289: the reader of the port keeps them, the golden is the one of the C)
+    /// </summary>
+    class function UnitsAsInC(const AUnits: TArray<TWarLevelUnit>): TArray<TWarLevelUnit>; static;
     function ConstructsChecksum(const AConstructs: TArray<TWarLevelConstruct>): string;
     function MapChecksum(const ACells: TArray<Word>): string;
     function InfoLines(const AInfo: TWarLevelInfo): TArray<string>;
@@ -78,6 +85,16 @@ begin
   for LIndex := 0 to High(AUnits) do
     Move(AUnits[LIndex], LBytes[LIndex * SizeOf(TWarLevelUnit)], SizeOf(TWarLevelUnit));
   Result := Checksum(LBytes);
+end;
+
+class function TTestWarLevelParity.UnitsAsInC(const AUnits: TArray<TWarLevelUnit>): TArray<TWarLevelUnit>;
+var
+  LIndex: Integer;
+begin
+  Result := Copy(AUnits);
+  for LIndex := 0 to High(Result) do
+    if Result[LIndex].Player = 0 then
+      Result[LIndex] := Default(TWarLevelUnit);
 end;
 
 function TTestWarLevelParity.ConstructsChecksum(const AConstructs: TArray<TWarLevelConstruct>): string;
@@ -143,7 +160,8 @@ begin
   Result[8] := Format('G %d %d %s', [AInfo.Index, Length(AInfo.StartGoldmines), UnitsChecksum(AInfo.StartGoldmines)]);
   LLine := Format('K %d %d', [AInfo.Index, Length(AInfo.StartConfigurations)]);
   for LConfiguration in AInfo.StartConfigurations do
-    LLine := LLine + Format(' %d:%s', [Length(LConfiguration.StartEntities), UnitsChecksum(LConfiguration.StartEntities)]);
+    LLine := LLine + Format(' %d:%s', [Length(LConfiguration.StartEntities),
+      UnitsChecksum(UnitsAsInC(LConfiguration.StartEntities))]);
   Result[9] := LLine;
 end;
 

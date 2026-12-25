@@ -109,9 +109,10 @@ const
   ///   static tile walks to the neighbor tile with the cheapest way, and the follow of a delivery or of the gold ends
   ///   after a blocked move in range by tiles (TWarModelContext.PortMovement: workers no longer stand for minutes on
   ///   a building or beside the hall); a worker offers only the buildings that the level allows, the orcs their
-  ///   blacksmith (issue 253)
+  ///   blacksmith (issue 253). 9: in a custom game the player starts with the units of its position (the original read
+  ///   them as zero units: issue 289), so a custom game of before plays differently
   /// </summary>
-  WAR_SAVE_MODEL_VERSION = 8;
+  WAR_SAVE_MODEL_VERSION = 9;
   /// <summary>The bit of TWarSaveHeader.Flags that says the game played the introduction after the logo</summary>
   WAR_SAVE_FLAG_INTRODUCTION = 1;
   /// <summary>The bit of TWarSaveHeader.Flags that says a snapshot of the model follows the frames (size, then bytes)</summary>

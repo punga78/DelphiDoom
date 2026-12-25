@@ -12,6 +12,9 @@
 {******************************************************************************}
 unit DelphiDoom.War.Map.CustomGame;
 
+{$I DelphiDoom.War.inc}
+
+// Word(20000 + draw) is the u16 of the original
 {$R-}
 {$Q-}
 
@@ -19,53 +22,23 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.War.Level.Types, DelphiDoom.War.Level.Intf, DelphiDoom.War.Map.Intf,
-  DelphiDoom.War.Sound.Intf;
+  DelphiDoom.War.Sound.Intf, DelphiDoom.War.Map.CustomGame.Types;
 
 type
   /// <summary>
-  ///   WarCustomGameOptions: what the player asks of a custom game. A race that is neutral is drawn. The gold and the
-  ///   lumber replace those of the level for the two players. The seed (the command line of the original) is not ported
-  /// </summary>
-  TWarCustomGameOptions = record
-    Enabled: Boolean;
-    PlayerRace: TWarRace;
-    EnemyRace: TWarRace;
-    HasGold: Boolean;
-    Gold: Integer;
-    HasWood: Boolean;
-    Wood: Integer;
-    HasSeed: Boolean;
-    Seed: UInt64;
-    StartConfigurationIndex: Integer;
-  end;
-
-  /// <summary>
-  ///   What wmap_createCustomMap leaves on the level and on the map: the options with the races and the position that were
-  ///   drawn, the level info with the units the two players start with (the gold mines first, then the units of the
-  ///   position, with the types of their races), and where the camera starts
-  /// </summary>
-  TWarCustomGame = record
-    Options: TWarCustomGameOptions;
-    Info: TWarLevelInfo;
-    HasCameraStart: Boolean;
-    CameraCenterX: Integer;
-    CameraCenterY: Integer;
-  end;
-
-  /// <summary>
-  ///   wmap_createCustomMap: the draws of the generator of the game, in the order of the original (the race of the player and
-  ///   the one of the enemy if they are not chosen, the gold of every mine, the position of the start), and the units of the
-  ///   level that follow. The level is not changed (the original changed the record of the archive: the same game started
-  ///   again found it as it was left, and here the setup is kept by whoever starts it again)
+  ///   wmap_createCustomMap: the draws of the generator of the game, in the order of the original (the race of the
+  ///   player and the one of the enemy if they are not chosen, the gold of every mine, the position of the start), and
+  ///   the units of the level that follow. The level is not changed (the original changed the record of the archive:
+  ///   the same game started again found it as it was left, and here the setup is kept by whoever starts it again)
   /// </summary>
   TWarCustomGameMaker = class sealed
   public
     /// <summary>
-    ///   EWarException if the level is not a custom map or has no position (the original stops on an assert), or if the
-    ///   options have a seed
+    ///   EWarException if the level is not a custom map or has no position (the original stops on an assert), or if
+    ///   the options have a seed
     /// </summary>
-    class function Make(const ALevel: IWarLevel; const AOptions: TWarCustomGameOptions; const AUnits: IWarUnitCatalog;
-      const ARandom: IWarRandom): TWarCustomGame; static;
+    class function Make(const ALevel: IWarLevel; const AOptions: TWarCustomGameOptions;
+      const AUnits: IWarUnitCatalog; const ARandom: IWarRandom): TWarCustomGame; static;
   end;
 
 implementation
@@ -76,7 +49,8 @@ uses
 resourcestring
   SWarCustomNotCustom = 'The level %d is not a custom map: it cannot start a custom game';
   SWarCustomNoPositions = 'The custom map %d has no position for the players';
-  SWarCustomSeed = 'A custom game with a seed is not ported: it needs the generator of SDL, which is not the one of the game';
+  SWarCustomSeed = 'A custom game with a seed is not ported: it needs the generator of SDL, which is not the one of ' +
+    'the game';
   SWarCustomNoUnit = 'The unit type %d of a start position is not in the tables';
 
 { TWarCustomGameMaker }
@@ -87,6 +61,7 @@ var
   LInfo: TWarLevelInfo;
   LEntities: TArray<TWarLevelUnit>;
   LMine: TWarLevelUnit;
+  LConfiguration: TWarCustomMapConfiguration;
   LSource: TWarLevelUnit;
   LUnit: TWarLevelUnit;
   LData: TWarUnitData;
@@ -154,9 +129,13 @@ begin
   Result.Options.StartConfigurationIndex := ARandom.Below(Length(LInfo.StartConfigurations));
   LTownHall := TWarUnitClassifier.TypeForRace(WAR_UNIT_TOWNHALL_HUMANS, LPlayerRace);
   LFound := False;
-  for LIndex := 0 to High(LInfo.StartConfigurations[Result.Options.StartConfigurationIndex].StartEntities) do
+  LConfiguration := LInfo.StartConfigurations[Result.Options.StartConfigurationIndex];
+  for LIndex := 0 to High(LConfiguration.StartEntities) do
   begin
-    LSource := LInfo.StartConfigurations[Result.Options.StartConfigurationIndex].StartEntities[LIndex];
+    LSource := LConfiguration.StartEntities[LIndex];
+    // the units of the player come first in a position: the C had a zeroed unit in the place of each
+    if (LSource.Player = 0) and AOptions.ZeroPlayerUnitsAsInC then
+      LSource := Default(TWarLevelUnit);
     LUnit := Default(TWarLevelUnit);
     LUnit.X := LSource.X;
     LUnit.Y := LSource.Y;

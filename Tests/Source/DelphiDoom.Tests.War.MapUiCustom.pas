@@ -7,27 +7,19 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.War.MapUiCustom;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses
-  System.SysUtils, DUnitX.TestFramework, DelphiDoom.War.Level.Types, DelphiDoom.War.Level.Intf, DelphiDoom.War.Map.Intf,
-  DelphiDoom.War.Sound.Intf, DelphiDoom.War.Map.CustomGame;
+  System.SysUtils, DUnitX.TestFramework, DelphiDoom.War.Level.Types, DelphiDoom.War.Level.Intf,
+  DelphiDoom.War.Map.Intf, DelphiDoom.War.Sound.Intf, DelphiDoom.War.Map.CustomGame.Types,
+  DelphiDoom.War.Map.CustomGame;
 
 type
-  /// <summary>A generator that gives the numbers it was told, in order, and remembers the limits it was asked</summary>
-  TScriptedRandom = class(TInterfacedObject, IWarRandom)
-  strict private
-    FValues: TArray<Integer>;
-    FNext: Integer;
-  public
-    Limits: TArray<Integer>;
-    /// <summary>A generator that gives AValues in order.</summary>
-    constructor Create(const AValues: array of Integer);
-    /// <summary>Records the limit and gives the next value, 0 when they are over.</summary>
-    function Below(ALimit: Integer): Integer;
-  end;
-
-  /// <summary>wmap_createCustomMap: the draws, the units of the start, the camera, and the level that carries them</summary>
+  /// <summary>
+  ///   wmap_createCustomMap: the draws, the units of the start, the camera, and the level that carries them
+  /// </summary>
   [TestFixture]
   [Category('war')]
   TTestWarCustomGame = class(TObject)
@@ -44,6 +36,8 @@ type
     procedure DovrebbeNonTirareLeRazzeScelte;
     [Test]
     procedure DovrebbeMettereLeMiniereEPoiLeUnitaDellaPosizioneConIlTipoDellaRazza;
+    [Test]
+    procedure DovrebbeAzzerareLeUnitaDelGiocatoreSoloComeIlCSeLoSiChiede;
     [Test]
     procedure DovrebbeMettereLaCameraSulMunicipioSeCeOSulPrimoSeNo;
     [Test]
@@ -69,29 +63,8 @@ implementation
 uses
   DelphiDoom.War.Types, DelphiDoom.War.Map.Types, DelphiDoom.War.Map.Game, DelphiDoom.War.Map.Builder,
   DelphiDoom.War.Map.Factory,
-  DelphiDoom.War.Level.CustomLevel, DelphiDoom.War.Model.Types, DelphiDoom.Tests.War.MapSupport;
-
-{ TScriptedRandom }
-
-constructor TScriptedRandom.Create(const AValues: array of Integer);
-var
-  LIndex: Integer;
-begin
-  inherited Create;
-  SetLength(FValues, Length(AValues));
-  for LIndex := 0 to High(AValues) do
-    FValues[LIndex] := AValues[LIndex];
-end;
-
-function TScriptedRandom.Below(ALimit: Integer): Integer;
-begin
-  Limits := Limits + [ALimit];
-  if FNext < Length(FValues) then
-    Result := FValues[FNext]
-  else
-    Result := 0;
-  Inc(FNext);
-end;
+  DelphiDoom.War.Level.CustomLevel, DelphiDoom.War.Model.Types, DelphiDoom.Tests.War.MapSupport,
+  DelphiDoom.Tests.War.RecordingRandom;
 
 { TTestWarCustomGame }
 
@@ -132,12 +105,13 @@ end;
 
 procedure TTestWarCustomGame.DovrebbeTirareLeRazzeLeMinierePoiLaPosizioneNellOrdine;
 var
-  LRandom: TScriptedRandom;
+  LRandom: TRecordingRandom;
   LRandomRef: IWarRandom;
   LGame: TWarCustomGame;
 begin
-  // the player is an orc (1), the enemy a human (0), the gold of the two mines 25 and 9999 more than 20000, the position 1
-  LRandom := TScriptedRandom.Create([1, 0, 25, 9999, 1]);
+  // the player is an orc (1), the enemy a human (0), the gold of the two mines 25 and 9999 more than 20000, the
+  // position 1
+  LRandom := TRecordingRandom.Create([1, 0, 25, 9999, 1]);
   LRandomRef := LRandom;
   LGame := TWarCustomGameMaker.Make(TMapFixtures.MakeLevel(MakeInfo, TMapFixtures.EmptyPassable),
     MakeOptions(wraNeutral, wraNeutral), FUnits, LRandomRef);
@@ -157,10 +131,10 @@ end;
 
 procedure TTestWarCustomGame.DovrebbeNonTirareLeRazzeScelte;
 var
-  LRandom: TScriptedRandom;
+  LRandom: TRecordingRandom;
   LRandomRef: IWarRandom;
 begin
-  LRandom := TScriptedRandom.Create([0, 0, 0]);
+  LRandom := TRecordingRandom.Create([0, 0, 0]);
   LRandomRef := LRandom;
   TWarCustomGameMaker.Make(TMapFixtures.MakeLevel(MakeInfo, TMapFixtures.EmptyPassable),
     MakeOptions(wraHumans, wraOrcs), FUnits, LRandomRef);
@@ -168,7 +142,7 @@ begin
   Assert.AreEqual<Integer>(3, Length(LRandom.Limits));
   Assert.AreEqual(10000, LRandom.Limits[0]);
   // the enemy alone is drawn: the player is chosen
-  LRandom := TScriptedRandom.Create([1, 0, 0, 0]);
+  LRandom := TRecordingRandom.Create([1, 0, 0, 0]);
   LRandomRef := LRandom;
   TWarCustomGameMaker.Make(TMapFixtures.MakeLevel(MakeInfo, TMapFixtures.EmptyPassable),
     MakeOptions(wraOrcs, wraNeutral), FUnits, LRandomRef);
@@ -182,7 +156,7 @@ var
   LGame: TWarCustomGame;
 begin
   // the player is an orc and the enemy a human; the position is the first
-  LRandomRef := TScriptedRandom.Create([7, 8, 0]);
+  LRandomRef := TRecordingRandom.Create([7, 8, 0]);
   LGame := TWarCustomGameMaker.Make(TMapFixtures.MakeLevel(MakeInfo, TMapFixtures.EmptyPassable),
     MakeOptions(wraOrcs, wraHumans), FUnits, LRandomRef);
   Assert.AreEqual<Integer>(5, Length(LGame.Info.StartEntities));
@@ -198,6 +172,38 @@ begin
   Assert.IsTrue(LGame.Info.StartEntities[2].ResourceKind = wrkNone);
 end;
 
+procedure TTestWarCustomGame.DovrebbeAzzerareLeUnitaDelGiocatoreSoloComeIlCSeLoSiChiede;
+var
+  LRandomRef: IWarRandom;
+  LGame: TWarCustomGame;
+  LOptions: TWarCustomGameOptions;
+  LData: TWarUnitData;
+begin
+  // as the C (issue 289): the footman and the town hall of the player become two units of the type 0 in (0, 0), the
+  // town hall of the enemy stays, and the camera starts on the first of the zero units
+  LOptions := MakeOptions(wraOrcs, wraHumans);
+  LOptions.ZeroPlayerUnitsAsInC := True;
+  LRandomRef := TRecordingRandom.Create([7, 8, 0]);
+  LGame := TWarCustomGameMaker.Make(TMapFixtures.MakeLevel(MakeInfo, TMapFixtures.EmptyPassable), LOptions, FUnits,
+    LRandomRef);
+  Assert.AreEqual<Integer>(5, Length(LGame.Info.StartEntities));
+  Assert.AreEqual<Integer>(WAR_UNIT_GRUNT, LGame.Info.StartEntities[2].UnitType);
+  Assert.AreEqual<Integer>(0, LGame.Info.StartEntities[2].X);
+  Assert.AreEqual<Integer>(WAR_UNIT_GRUNT, LGame.Info.StartEntities[3].UnitType);
+  Assert.AreEqual<Integer>(0, LGame.Info.StartEntities[3].Y);
+  Assert.AreEqual<Integer>(0, LGame.Info.StartEntities[3].Player);
+  Assert.AreEqual<Integer>(WAR_UNIT_TOWNHALL_HUMANS, LGame.Info.StartEntities[4].UnitType);
+  Assert.AreEqual<Integer>(40, LGame.Info.StartEntities[4].X);
+  Assert.IsTrue(FUnits.TryGetData(WAR_UNIT_GRUNT, LData));
+  Assert.AreEqual(LData.SizeX * WAR_MEGA_TILE_SIZE div 2, LGame.CameraCenterX);
+  // the default keeps them: the town hall of the player in (14, 12)
+  LRandomRef := TRecordingRandom.Create([7, 8, 0]);
+  LGame := TWarCustomGameMaker.Make(TMapFixtures.MakeLevel(MakeInfo, TMapFixtures.EmptyPassable),
+    MakeOptions(wraOrcs, wraHumans), FUnits, LRandomRef);
+  Assert.AreEqual<Integer>(WAR_UNIT_TOWNHALL_ORCS, LGame.Info.StartEntities[3].UnitType);
+  Assert.AreEqual<Integer>(14, LGame.Info.StartEntities[3].X);
+end;
+
 procedure TTestWarCustomGame.DovrebbeMettereLaCameraSulMunicipioSeCeOSulPrimoSeNo;
 var
   LRandomRef: IWarRandom;
@@ -205,7 +211,7 @@ var
   LData: TWarUnitData;
 begin
   // the first position has a footman and then a town hall: the camera is on the town hall (x 14, y 12)
-  LRandomRef := TScriptedRandom.Create([0, 0, 0]);
+  LRandomRef := TRecordingRandom.Create([0, 0, 0]);
   LGame := TWarCustomGameMaker.Make(TMapFixtures.MakeLevel(MakeInfo, TMapFixtures.EmptyPassable),
     MakeOptions(wraHumans, wraOrcs), FUnits, LRandomRef);
   Assert.IsTrue(LGame.HasCameraStart);
@@ -213,7 +219,7 @@ begin
   Assert.AreEqual(14 * WAR_MEGA_TILE_SIZE + LData.SizeX * WAR_MEGA_TILE_SIZE div 2, LGame.CameraCenterX);
   Assert.AreEqual(12 * WAR_MEGA_TILE_SIZE + LData.SizeY * WAR_MEGA_TILE_SIZE div 2, LGame.CameraCenterY);
   // the second position has a farm only: the camera is on it
-  LRandomRef := TScriptedRandom.Create([0, 0, 1]);
+  LRandomRef := TRecordingRandom.Create([0, 0, 1]);
   LGame := TWarCustomGameMaker.Make(TMapFixtures.MakeLevel(MakeInfo, TMapFixtures.EmptyPassable),
     MakeOptions(wraHumans, wraOrcs), FUnits, LRandomRef);
   Assert.IsTrue(FUnits.TryGetData(WAR_UNIT_FARM_HUMANS, LData));
@@ -226,7 +232,7 @@ var
   LGame: TWarCustomGame;
 begin
   // the third position has only the enemy
-  LRandomRef := TScriptedRandom.Create([0, 0, 2]);
+  LRandomRef := TRecordingRandom.Create([0, 0, 2]);
   LGame := TWarCustomGameMaker.Make(TMapFixtures.MakeLevel(MakeInfo, TMapFixtures.EmptyPassable),
     MakeOptions(wraHumans, wraOrcs), FUnits, LRandomRef);
   Assert.IsFalse(LGame.HasCameraStart);
@@ -243,7 +249,7 @@ begin
   LOptions.Gold := 777;
   LOptions.HasWood := True;
   LOptions.Wood := 555;
-  LRandomRef := TScriptedRandom.Create([0, 0, 0]);
+  LRandomRef := TRecordingRandom.Create([0, 0, 0]);
   LGame := TWarCustomGameMaker.Make(TMapFixtures.MakeLevel(MakeInfo, TMapFixtures.EmptyPassable), LOptions, FUnits,
     LRandomRef);
   Assert.AreEqual<Cardinal>(777, LGame.Info.Gold[0]);
@@ -259,7 +265,7 @@ var
   LRandomRef: IWarRandom;
 begin
   LLevel := TMapFixtures.MakeLevel(MakeInfo, TMapFixtures.EmptyPassable);
-  LRandomRef := TScriptedRandom.Create([0, 0, 0]);
+  LRandomRef := TRecordingRandom.Create([0, 0, 0]);
   TWarCustomGameMaker.Make(LLevel, MakeOptions(wraOrcs, wraOrcs), FUnits, LRandomRef);
   // the original changed the record of the archive; here the level is as it was
   Assert.AreEqual<Integer>(1, Length(LLevel.Info.StartEntities));
@@ -277,7 +283,7 @@ begin
     procedure
     begin
       TWarCustomGameMaker.Make(TMapFixtures.MakeLevel(MakeInfo, TMapFixtures.EmptyPassable), LOptions, FUnits,
-        TScriptedRandom.Create([]));
+        TRecordingRandom.Create([]));
     end, EWarException);
 end;
 
@@ -291,7 +297,7 @@ begin
     procedure
     begin
       TWarCustomGameMaker.Make(TMapFixtures.MakeLevel(LInfo, TMapFixtures.EmptyPassable), MakeOptions(wraHumans,
-        wraOrcs), FUnits, TScriptedRandom.Create([]));
+        wraOrcs), FUnits, TRecordingRandom.Create([]));
     end, EWarException);
   LInfo := MakeInfo;
   LInfo.StartConfigurations := nil;
@@ -299,7 +305,7 @@ begin
     procedure
     begin
       TWarCustomGameMaker.Make(TMapFixtures.MakeLevel(LInfo, TMapFixtures.EmptyPassable), MakeOptions(wraHumans,
-        wraOrcs), FUnits, TScriptedRandom.Create([]));
+        wraOrcs), FUnits, TRecordingRandom.Create([]));
     end, EWarException);
 end;
 
@@ -316,7 +322,7 @@ begin
     procedure
     begin
       TWarCustomGameMaker.Make(TMapFixtures.MakeLevel(LInfo, TMapFixtures.EmptyPassable), MakeOptions(wraHumans,
-        wraOrcs), FUnits, TScriptedRandom.Create([0, 0, 0]));
+        wraOrcs), FUnits, TRecordingRandom.Create([0, 0, 0]));
     end, EWarException);
 end;
 
