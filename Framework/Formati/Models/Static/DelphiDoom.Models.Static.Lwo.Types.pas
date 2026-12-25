@@ -22,7 +22,8 @@ interface
 
 uses
   System.SysUtils,
-  DelphiDoom.IdLib.Math.Vec3;
+  DelphiDoom.IdLib.Math.Vec3,
+  DelphiDoom.Models.Static.Lwo.Channel.Types;
 
 const
   /// <summary>LWID_('T','X','U','V'): the type of a vertex map of texture coordinates</summary>
@@ -99,9 +100,8 @@ type
   end;
 
   /// <summary>
-  ///   A surface (lwSurface): only what the engine reads of it, the name, the base colour (COLR)
-  ///   and the maximum smoothing angle (SMAN). The textures, shaders and other channels of the
-  ///   surface are skipped.
+  ///   A surface (lwSurface). Name, base colour (COLR) and maximum smoothing angle (SMAN) are what
+  ///   the engine reads; the textures, shaders and other values are in Channels
   /// </summary>
   TLwoSurface = record
     Name: AnsiString;
@@ -109,6 +109,9 @@ type
     Green: Single;
     Blue: Single;
     Smooth: Single;
+    Channels: TLwoSurfaceChannels;
+    /// <summary>lwDefaultSurface, without a name</summary>
+    class function Default: TLwoSurface; static;
   end;
 
   /// <summary>An object (lwObject): the layers, the surfaces and the tags that name them</summary>
@@ -116,11 +119,26 @@ type
     Layers: TArray<TLwoLayer>;
     Surfaces: TArray<TLwoSurface>;
     Tags: TArray<AnsiString>;
+    Envelopes: TArray<TLwoEnvelope>;
+    Clips: TArray<TLwoClip>;
     /// <summary>The layers declared by LAYR chunks (nlayers)</summary>
     LayerCount: Integer;
   end;
 
 implementation
+
+{ TLwoSurface }
+
+class function TLwoSurface.Default: TLwoSurface;
+const
+  DEFAULT_GREY: Single = 0.78431;
+begin
+  Result := System.Default(TLwoSurface);
+  Result.Red := DEFAULT_GREY;
+  Result.Green := DEFAULT_GREY;
+  Result.Blue := DEFAULT_GREY;
+  Result.Channels := TLwoSurfaceChannels.Default;
+end;
 
 { TLwoVMap }
 
