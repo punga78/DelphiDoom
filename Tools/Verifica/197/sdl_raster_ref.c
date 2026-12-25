@@ -50,7 +50,8 @@ typedef struct { SDL_Texture* t; int w, h; } Tex;
 
 /* ogni numero a caso si estrae in una istruzione propria: l'ordine di valutazione degli argomenti in C non e' definito */
 /* modo (bit): 1 = alfa parziali nelle texture; 2 = tutto dentro lo schermo (niente ritaglio); 4 = posizioni e misure intere;
-   8 = niente specchi; 16 = niente scale (misura di arrivo = misura di partenza). Ogni numero si estrae comunque: i modi
+   8 = niente specchi; 16 = niente scale (misura di arrivo = misura di partenza); 32 = niente riempimenti ne' contorni; 64 = niente
+   texture; 128 = contorni piccoli (una riga, un pixel, rovesciati). Ogni numero si estrae comunque: i modi
    cambiano solo i valori usati, cosi' il generatore resta lo stesso per tutti */
 static int gMode = 0;
 #define gPartialAlpha (gMode & 1)
@@ -162,7 +163,9 @@ static void scenario(unsigned seed, int dump)
             SDL_FRect r = { fq(rx - 10 * 4, 4), fq(ry - 10 * 4, 4), fq(rw, 4), fq(rh, 4) };
             if (gMode & 2) { r.x = fq(rx % (250 * 4), 4); r.y = fq(ry % (150 * 4), 4); }
             if (gMode & 4) { r.x = (float)(int)r.x; r.y = (float)(int)r.y; r.w = (float)(int)r.w; r.h = (float)(int)r.h; }
-            if (kind >= 8) { if (r.w < 2) r.w = 2; if (r.h < 2) r.h = 2; }
+            /* modo 128 (issue #253): contorni piccoli, anche di una riga, di un pixel o rovesciati (da -2 a 3,75), con gli stessi numeri estratti */
+            if (kind >= 8 && (gMode & 128)) { r.w = fq(rw % 24 - 8, 4); r.h = fq(rh % 24 - 8, 4); }
+            else if (kind >= 8) { if (r.w < 2) r.w = 2; if (r.h < 2) r.h = 2; }
             if (getenv("RTRACE")) fprintf(stderr, "K%d r %.4f %.4f %.4f %.4f c %u,%u,%u,%u\n", kind, r.x, r.y, r.w, r.h, cr, cg, cb, ca);
             if (gMode & 32) {}
             else if (kind < 8) SDL_RenderFillRect(gRenderer, &r);

@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.War.RasterScenario;
 
+{$I DelphiDoom.Tests.inc}
+
 {$R-}
 {$Q-}
 
@@ -20,7 +22,7 @@ type
   ///   The scenarios of Tools\Verifica\197\sdl_raster_ref.c (the software renderer of the real SDL3), written a second
   ///   time: the same LCG and the same order of draws, every random number drawn in its own statement. Mode bits: 1 =
   ///   partial alpha in the textures, 2 = all inside the screen, 4 = integer positions and sizes, 8 = no flips,
-  ///   16 = no scaling
+  ///   16 = no scaling, 32 = no fills nor outlines, 64 = no textures, 128 = small outlines (a row, one pixel, swapped)
   /// </summary>
   TRasterScenario = class
   strict private
@@ -275,7 +277,13 @@ begin
         LRect.Width := Trunc(LRect.Width);
         LRect.Height := Trunc(LRect.Height);
       end;
-      if LKind >= 8 then
+      // mode 128 (issue #253): small outlines, also a row, one pixel or swapped corners (-2 to 3.75), same numbers drawn
+      if (LKind >= 8) and ((AMode and 128) <> 0) then
+      begin
+        LRect.Width := Fraction(LRectWidth mod 24 - 8, 4);
+        LRect.Height := Fraction(LRectHeight mod 24 - 8, 4);
+      end
+      else if LKind >= 8 then
       begin
         if LRect.Width < 2 then
           LRect.Width := 2;

@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.War.Raster;
 
+{$I DelphiDoom.Tests.inc}
+
 interface
 
 uses
@@ -28,13 +30,18 @@ type
     function Opaque(AWidth, AHeight: Integer; ARed, AGreen, ABlue, AAlpha: Byte): TWarImage;
     function Pixel(AX, AY, AChannel: Integer): Byte;
     function Blit(AX, AY, AWidth, AHeight: Single; ASourceWidth, ASourceHeight: Integer; AAlpha: Byte): TWarBlit;
+    procedure StrokeTranslucent(AX, AY, AWidth, AHeight: Single);
   public
     [Setup]
     procedure Setup;
     [TearDown]
     procedure TearDown;
     [Test]
-    procedure DovrebbeDareGliStessiPixelDellaSDLVeraSuIScenariDelGoldenSenzaAlfaParziali;
+    procedure DovrebbeDareGliStessiPixelDellaSDLVeraSuIScenariDelGolden;
+    [Test]
+    procedure DovrebbeFondereConUnaDivisioneDellaSommaUnaCopiaScalataERitagliata;
+    [Test]
+    procedure DovrebbeFondereACanaliImpacchettatiUnaCopiaUnoAUnoRitagliata;
     [Test]
     procedure DovrebbeCopiareUnTexelOpacoNellaPosizioneCortataAIntero;
     [Test]
@@ -53,6 +60,10 @@ type
     procedure DovrebbeNonDisegnareUnRiempimentoVuoto;
     [Test]
     procedure DovrebbeDisegnareUnContornoDiUnPixel;
+    [Test]
+    procedure DovrebbeFonderePiuVolteUnContornoDiUnaColonnaComeLaSDL;
+    [Test]
+    procedure DovrebbeFondereOttoVolteUnContornoDiUnPixelEUnaVoltaUnRettangoloSenzaArea;
     [Test]
     procedure DovrebbeRifiutareUnaPartedellImmagineFuoriDallaSorgente;
   end;
@@ -121,7 +132,7 @@ begin
   Result.Color.A := AAlpha;
 end;
 
-procedure TTestWarRaster.DovrebbeDareGliStessiPixelDellaSDLVeraSuIScenariDelGoldenSenzaAlfaParziali;
+procedure TTestWarRaster.DovrebbeDareGliStessiPixelDellaSDLVeraSuIScenariDelGolden;
 var
   LGolden: TStringList;
   LScenario: TRasterScenario;
@@ -170,6 +181,41 @@ begin
     LScenario.Free;
     LGolden.Free;
   end;
+end;
+
+procedure TTestWarRaster.DovrebbeFondereConUnaDivisioneDellaSommaUnaCopiaScalataERitagliata;
+var
+  LBackground: TWarRgba;
+begin
+  // the pixel of the scenario 44 of mode 1 of sdl_raster_ref.c: a texel (18, 108, 138) with alpha 248 enlarged and cut by
+  // the top of the canvas, on (11, 12, 234). SDL gives (138 * 248 + 234 * 7) div 255 = 140; the packed blit would give
+  // 234 + ((138 - 234) * 248) shr 8 = 141
+  LBackground.R := 11;
+  LBackground.G := 12;
+  LBackground.B := 234;
+  LBackground.A := 255;
+  FCanvas.Clear(LBackground);
+  FImage := Opaque(1, 1, 18, 108, 138, 248);
+  FCanvas.Draw(FImage, Blit(0, -1, 2, 3, 1, 1, 255));
+  Assert.AreEqual<Integer>(17, Pixel(0, 0, 0));
+  Assert.AreEqual<Integer>(105, Pixel(0, 0, 1));
+  Assert.AreEqual<Integer>(140, Pixel(0, 0, 2));
+  Assert.AreEqual<Integer>(140, Pixel(1, 1, 2));
+end;
+
+procedure TTestWarRaster.DovrebbeFondereACanaliImpacchettatiUnaCopiaUnoAUnoRitagliata;
+var
+  LBackground: TWarRgba;
+begin
+  // the same texel copied 1:1 and cut by the top of the canvas keeps the packed blit of SDL (BlitRGBtoRGBPixelAlpha)
+  LBackground.R := 11;
+  LBackground.G := 12;
+  LBackground.B := 234;
+  LBackground.A := 255;
+  FCanvas.Clear(LBackground);
+  FImage := Opaque(1, 2, 18, 108, 138, 248);
+  FCanvas.Draw(FImage, Blit(0, -1, 1, 2, 1, 2, 255));
+  Assert.AreEqual<Integer>(141, Pixel(0, 0, 2));
 end;
 
 procedure TTestWarRaster.DovrebbeCopiareUnTexelOpacoNellaPosizioneCortataAIntero;
@@ -304,6 +350,50 @@ begin
   Assert.AreEqual<Integer>(200, Pixel(5, 4, 1), 'angolo opposto: x + w - 1, y + h - 1');
   Assert.AreEqual<Integer>(0, Pixel(3, 2, 1), 'l''interno resta com''e''');
   Assert.AreEqual<Integer>(0, Pixel(6, 4, 1));
+end;
+
+procedure TTestWarRaster.StrokeTranslucent(AX, AY, AWidth, AHeight: Single);
+var
+  LRect: TWarRectF;
+  LColor: TWarRgba;
+begin
+  // white with alpha 16 on the black canvas: 16, 30, 44, 57, 69, 80, 90, 100 after one to eight blends
+  LRect.X := AX;
+  LRect.Y := AY;
+  LRect.Width := AWidth;
+  LRect.Height := AHeight;
+  LColor.R := 255;
+  LColor.G := 255;
+  LColor.B := 255;
+  LColor.A := 16;
+  FCanvas.StrokeRect(LRect, LColor);
+end;
+
+procedure TTestWarRaster.DovrebbeFonderePiuVolteUnContornoDiUnaColonnaComeLaSDL;
+begin
+  // sdl_raster_ref with SDL_RenderRect(2, 2, 1, 4) and alpha 16 on black: 44 30 30 44 (three, two, two, three blends)
+  StrokeTranslucent(2, 2, 1, 4);
+  Assert.AreEqual<Integer>(44, Pixel(2, 2, 0));
+  Assert.AreEqual<Integer>(30, Pixel(2, 3, 0));
+  Assert.AreEqual<Integer>(30, Pixel(2, 4, 0));
+  Assert.AreEqual<Integer>(44, Pixel(2, 5, 0));
+  // a row with the corners swapped (6, 7, -0.5, 1): columns 4 to 6
+  StrokeTranslucent(6, 7, -0.5, 1);
+  Assert.AreEqual<Integer>(44, Pixel(4, 7, 0));
+  Assert.AreEqual<Integer>(30, Pixel(5, 7, 0));
+  Assert.AreEqual<Integer>(44, Pixel(6, 7, 0));
+end;
+
+procedure TTestWarRaster.DovrebbeFondereOttoVolteUnContornoDiUnPixelEUnaVoltaUnRettangoloSenzaArea;
+begin
+  // SDL_RenderRect(2, 2, 1, 1) with alpha 16: 100, eight blends; (8, 2, 0, 0) is the box from 7, 1 to 8, 2, once each
+  StrokeTranslucent(2, 2, 1, 1);
+  Assert.AreEqual<Integer>(100, Pixel(2, 2, 0));
+  StrokeTranslucent(8, 2, 0, 0);
+  Assert.AreEqual<Integer>(16, Pixel(7, 1, 0));
+  Assert.AreEqual<Integer>(16, Pixel(8, 1, 0));
+  Assert.AreEqual<Integer>(16, Pixel(7, 2, 0));
+  Assert.AreEqual<Integer>(16, Pixel(8, 2, 0));
 end;
 
 procedure TTestWarRaster.DovrebbeRifiutareUnaPartedellImmagineFuoriDallaSorgente;
