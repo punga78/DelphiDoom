@@ -50,6 +50,8 @@ type
     procedure UnBersaglioNonPiuDettoDovrebbeEssereDimenticato;
     [Test]
     procedure DueBersagliDovrebberoMuoversiOgnunoPerConto;
+    [Test]
+    procedure MossoDovrebbeValereAncheDopoUnSaltoESoloPerIlSuoFotogramma;
   end;
 
 implementation
@@ -198,6 +200,17 @@ begin
   FSmoother.EndFrame;
   CheckDrawnAt(KEY_CRAFT, 1.1, 0.0, 1.05, 0.0);
   CheckDrawnAt(KEY_UFO, 2.0, 0.0, 2.0, 0.0);
+end;
+
+procedure TTestXcomFlightSmoother.MossoDovrebbeValereAncheDopoUnSaltoESoloPerIlSuoFotogramma;
+begin
+  Frame(1000, KEY_CRAFT, 1.0, 0.0);
+  Assert.IsFalse(FSmoother.Moved, 'un bersaglio nuovo non si e'' mosso');
+  Frame(1080, KEY_CRAFT, 1.0 + TXcomFlightSmoother.MAX_ANGLE + 0.1, 0.0);
+  Assert.IsTrue(FSmoother.Moved, 'il salto');
+  Assert.IsFalse(FSmoother.Moving);
+  Frame(1096, KEY_CRAFT, 1.0 + TXcomFlightSmoother.MAX_ANGLE + 0.1, 0.0);
+  Assert.IsFalse(FSmoother.Moved, 'al fotogramma dopo');
 end;
 
 initialization

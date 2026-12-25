@@ -62,12 +62,18 @@ type
     procedure Position(AKey: Pointer; var ALongitude, ALatitude: Double);
     /// <summary>True while a target is drawn between two places</summary>
     function Moving: Boolean;
+    /// <summary>
+    ///   True when a target known before was told in another place since BeginFrame, a jump too: what was drawn for
+    ///   it before this frame is out of date
+    /// </summary>
+    function Moved: Boolean;
     /// <summary>How many targets are known</summary>
     function Count: Integer;
   strict private
     FFlights: TDictionary<Pointer, TFlight>;
     FNow: Cardinal;
     FFrame: Cardinal;
+    FMoved: Boolean;
     function Fraction(const AFlight: TFlight): Double;
   end;
 
@@ -96,6 +102,7 @@ procedure TXcomFlightSmoother.BeginFrame(AMilliseconds: Cardinal);
 begin
   FNow := AMilliseconds;
   Inc(FFrame);
+  FMoved := False;
 end;
 
 function TXcomFlightSmoother.Fraction(const AFlight: TFlight): Double;
@@ -127,6 +134,7 @@ begin
   end
   else if (LFlight.ToLongitude <> ALongitude) or (LFlight.ToLatitude <> ALatitude) then
   begin
+    FMoved := True;
     // the new move starts where the target is drawn now
     LLongitude := LFlight.ToLongitude;
     LLatitude := LFlight.ToLatitude;
@@ -199,6 +207,11 @@ begin
     if (Fraction(LFlight) < 1) and ((LFlight.FromLongitude <> LFlight.ToLongitude)
       or (LFlight.FromLatitude <> LFlight.ToLatitude)) then
       Exit(True);
+end;
+
+function TXcomFlightSmoother.Moved: Boolean;
+begin
+  Result := FMoved;
 end;
 
 function TXcomFlightSmoother.Count: Integer;

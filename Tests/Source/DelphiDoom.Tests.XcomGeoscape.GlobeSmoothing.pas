@@ -32,6 +32,9 @@ type
       /// <summary>How far the tests center the globe from where the new game has it (radians)</summary>
       MOVE_LONGITUDE = 0.5;
       MOVE_LATITUDE = 0.2;
+      /// <summary>A step of a craft and a move that is a jump (radians of longitude)</summary>
+      CRAFT_STEP = 0.1;
+      CRAFT_JUMP = 0.8;
     var
       FWorld: TXcomGeoWorld;
       FRules: TXcomRulesetRules;
@@ -58,6 +61,15 @@ type
     function Differs(const ALeft, ARight: TBytes): Boolean;
     /// <summary>A new globe centered on another place and turned by one step of the keys while it turns there</summary>
     procedure CenterAndRotate(out ALongitude, ALatitude: Double; out AFrame: TBytes);
+    /// <summary>
+    ///   A new globe with a craft out of its base, flying to it: the radar of the craft and its flight path move
+    ///   with it
+    /// </summary>
+    procedure MakeFlight;
+    /// <summary>The craft goes AMove radians east of where it started, and the game draws the globe</summary>
+    procedure MoveCraft(AMove: Double);
+    /// <summary>The frames before and after the move, without the option</summary>
+    procedure FlightFrames(AMove: Double; out ABefore, AAfter: TBytes);
   public
     [Setup]
     procedure Setup;
@@ -75,6 +87,14 @@ type
     procedure ITastiDovrebberoMuovereIlSalvataggioComeSenzaOpzione;
     [Test]
     procedure SenzaVoliInMovimentoIVoliFluidiNonDovrebberoCambiareIlFotogramma;
+    [Test]
+    [TestCase('otto bit', '1,0')]
+    [TestCase('colori a 2x', '2,1')]
+    procedure IlRadarELaRottaDovrebberoSeguireIlVelivoloDisegnato(AScale, ATrueColor: Integer);
+    [Test]
+    [TestCase('otto bit', '1,0')]
+    [TestCase('colori a 2x', '2,1')]
+    procedure DopoUnSaltoIVoliFluidiDovrebberoMostrareIlPostoNuovo(AScale, ATrueColor: Integer);
   end;
 
 implementation
@@ -82,7 +102,7 @@ implementation
 uses
   DelphiDoom.Xcom.Palette, DelphiDoom.XcomMod.Random, DelphiDoom.XcomSave.NewGame,
   DelphiDoom.XcomSave.DefaultSettings, DelphiDoom.XcomSave.Settings.Intf, DelphiDoom.XcomEngine.SmoothingOptions,
-  DelphiDoom.XcomGeoscape.GlobeGlide;
+  DelphiDoom.XcomGeoscape.GlobeGlide, DelphiDoom.XcomGeoscape.FlightSmoother, DelphiDoom.XcomSave.Craft;
 
 procedure TTestXcomGlobeSmoothing.Setup;
 begin
@@ -318,6 +338,78 @@ begin
   CheckSame(LOff, Frame, 'primo fotogramma');
   FHost.Advance(100);
   CheckSame(LOff, Frame, 'secondo fotogramma');
+end;
+
+procedure TTestXcomGlobeSmoothing.MakeFlight;
+var
+  LCraft: TXcomCraft;
+begin
+  Release;
+  Make;
+  Assert.IsTrue((FSave.Bases.Count > 0) and (FSave.Bases[0].Crafts.Count > 0), 'manca il velivolo di partenza');
+  FSave.Bases[0].SetLongitude(FGlobe.CenterLongitude);
+  FSave.Bases[0].SetLatitude(FGlobe.CenterLatitude + MOVE_LATITUDE);
+  LCraft := FSave.Bases[0].Crafts[0];
+  LCraft.Status := 'STR_OUT';
+  LCraft.SetDestination(FSave.Bases[0]);
+  MoveCraft(0);
+end;
+
+procedure TTestXcomGlobeSmoothing.MoveCraft(AMove: Double);
+var
+  LCraft: TXcomCraft;
+begin
+  LCraft := FSave.Bases[0].Crafts[0];
+  LCraft.SetLongitude(FSave.Bases[0].Longitude - CRAFT_JUMP / 2 + AMove);
+  LCraft.SetLatitude(FSave.Bases[0].Latitude - MOVE_LATITUDE);
+  FGlobe.Draw;
+end;
+
+procedure TTestXcomGlobeSmoothing.FlightFrames(AMove: Double; out ABefore, AAfter: TBytes);
+begin
+  MakeFlight;
+  ABefore := Frame;
+  MoveCraft(AMove);
+  AAfter := Frame;
+  Assert.IsTrue(Differs(ABefore, AAfter), 'il velivolo non si e'' mosso');
+end;
+
+procedure TTestXcomGlobeSmoothing.IlRadarELaRottaDovrebberoSeguireIlVelivoloDisegnato(AScale, ATrueColor: Integer);
+var
+  LBefore: TBytes;
+  LAfter: TBytes;
+begin
+  NeedData;
+  FScale := AScale;
+  FTrueColor := ATrueColor <> 0;
+  FlightFrames(CRAFT_STEP, LBefore, LAfter);
+  TurnOn(TXcomSmoothingOptions.SMOOTH_FLIGHTS_ID);
+  MakeFlight;
+  CheckSame(LBefore, Frame, 'prima di muoversi');
+  MoveCraft(CRAFT_STEP);
+  // one step late: the marker, the circle of the radar and the path are all still where they were
+  CheckSame(LBefore, Frame, 'primo fotogramma');
+  FHost.Advance(TXcomFlightSmoother.DEFAULT_STEP);
+  CheckSame(LAfter, Frame, 'alla fine');
+end;
+
+procedure TTestXcomGlobeSmoothing.DopoUnSaltoIVoliFluidiDovrebberoMostrareIlPostoNuovo(AScale, ATrueColor: Integer);
+var
+  LBefore: TBytes;
+  LAfter: TBytes;
+begin
+  NeedData;
+  FScale := AScale;
+  FTrueColor := ATrueColor <> 0;
+  FlightFrames(CRAFT_JUMP, LBefore, LAfter);
+  TurnOn(TXcomSmoothingOptions.SMOOTH_FLIGHTS_ID);
+  MakeFlight;
+  CheckSame(LBefore, Frame, 'prima di muoversi');
+  // the time of the game at full speed: the craft is farther than what is drawn in between
+  MoveCraft(CRAFT_JUMP);
+  CheckSame(LAfter, Frame, 'subito dopo il salto');
+  FHost.Advance(100);
+  CheckSame(LAfter, Frame, 'e ci resta');
 end;
 
 initialization
