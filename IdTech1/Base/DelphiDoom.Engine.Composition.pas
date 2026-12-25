@@ -239,6 +239,7 @@ uses
   DelphiDoom.Engine.GlRendererMenu,
   DelphiDoom.Engine.GlRendererPalette,
   DelphiDoom.Engine.GlRendererSurface,
+  DelphiDoom.Engine.GlRendererLights,
 {$IFDEF DOOM}
   DelphiDoom.Engine.GlRendererStatusBar,
 {$ENDIF}
@@ -271,6 +272,7 @@ uses
   DelphiDoom.Engine.Renderer.Menu,
   DelphiDoom.Engine.Renderer.Palette,
   DelphiDoom.Engine.Renderer.Surface,
+  DelphiDoom.Engine.Renderer.Lights,
 {$IFDEF DOOM}
   DelphiDoom.Engine.Renderer.StatusBar,
 {$ENDIF}
@@ -425,6 +427,7 @@ uses
 {$ELSE}
   r_softlights,
 {$ENDIF}
+  r_lights,
 {$IFDEF OPENGL}
   gl_defs,
   DelphiDoom.GlMath.Factory,
@@ -1009,6 +1012,12 @@ begin
 {$ELSE}
   TRendererMain.R_ConfigureDynamicLights(LCache);
   TRendererSoftLights.R_ConfigureSoftLights(LCache);
+{$ENDIF}
+  // the factor of the light boost table and the light texture of the renderer of the program (R_InitHiRes)
+{$IFDEF OPENGL}
+  TRendererLights.R_ConfigureRendererLights(TEngineGlRendererLights.Create);
+{$ELSE}
+  TRendererLights.R_ConfigureRendererLights(TEngineRendererLights.Create);
 {$ENDIF}
 end;
 

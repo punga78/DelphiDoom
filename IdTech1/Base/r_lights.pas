@@ -31,7 +31,8 @@ unit r_lights;
 interface
 
 uses
-  d_delphi;
+  d_delphi,
+  DelphiDoom.Engine.Renderer.Lights.Intf;
 
 const
   LIGHTBOOSTSIZE = 256;
@@ -66,6 +67,16 @@ type
     class procedure R_ShutDownLightBoost; static;
     /// <summary>Console command of the light boost factor</summary>
     class procedure R_CmdLightBoostFactor(const AParm1: string = ''); static;
+    /// <summary>
+    ///   Receives what the light boost tables ask the renderer of the program (issue #252, slice 3):
+    ///   given by the composition root, before the renderer starts
+    /// </summary>
+    class procedure R_ConfigureRendererLights(const ARendererLights: IEngineRendererLights); static;
+    /// <summary>
+    ///   What the light boost tables ask the renderer of the program (R_ConfigureRendererLights);
+    ///   I_Error if ComposeEngine did not give it
+    /// </summary>
+    class function R_RendererLights: IEngineRendererLights; static;
   end;
 
 type
@@ -75,14 +86,36 @@ type
     class var
       lighboostlookup: array[0..LIGHTBOOSTSIZE - 1] of lpost_t;
       lightboost: PLongWordArray;
+      // given by the composition root (R_ConfigureRendererLights)
+      renderer_lights: IEngineRendererLights;
   end;
 
 implementation
 
-{$IFDEF OPENGL}
 uses
-  gl_lights;
-{$ENDIF}
+  i_system;
+
+//==============================================================================
+//
+// R_ConfigureRendererLights
+//
+//==============================================================================
+class procedure TRendererLights.R_ConfigureRendererLights(const ARendererLights: IEngineRendererLights);
+begin
+  TRendererLightsState.renderer_lights := ARendererLights;
+end;
+
+//==============================================================================
+//
+// R_RendererLights
+//
+//==============================================================================
+class function TRendererLights.R_RendererLights: IEngineRendererLights;
+begin
+  if not Assigned(TRendererLightsState.renderer_lights) then
+    I_Error('R_RendererLights(): the lights of the renderer are not configured (ComposeEngine was not called)');
+  Result := TRendererLightsState.renderer_lights;
+end;
 
 //==============================================================================
 //
@@ -94,7 +127,10 @@ var
   LI, LJ: integer;
   LDist: double;
   LC: Cardinal;
+  LFactor: Cardinal;
 begin
+  // the option lightboostfactor in software, GL_LIGHTBOOSTFACTOR in OpenGL: asked once, not per entry
+  LFactor := R_RendererLights.LightBoostFactor;
   if not Assigned(TRendererLightsState.lightboost) then
     TRendererLightsState.lightboost := PLongWordArray(TDelphiRoutines.malloc(LIGHTBOOSTSIZE * LIGHTBOOSTSIZE * SizeOf(Cardinal)));
   for LI := 0 to LIGHTBOOSTSIZE - 1 do
@@ -112,10 +148,7 @@ begin
           LC := 0
         else
           LC := 255 - LC;
-        TRendererLightsState.lightboost[LI * LIGHTBOOSTSIZE + LJ] := $10000 + LC *
-{$IFDEF OPENGL}GL_LIGHTBOOSTFACTOR
-{$ELSE}TRendererLights.lightboostfactor
-{$ENDIF};
+        TRendererLightsState.lightboost[LI * LIGHTBOOSTSIZE + LJ] := $10000 + LC * LFactor;
         if LJ < TRendererLightsState.lighboostlookup[LI].topdelta then
           TRendererLightsState.lighboostlookup[LI].topdelta := LJ;
       end
