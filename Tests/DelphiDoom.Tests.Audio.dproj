@@ -59,7 +59,7 @@
     </PropertyGroup>
     <PropertyGroup Condition="'$(Base)'!=''">
         <DCC_Define>TESTINSIGHT_OFF;$(DCC_Define)</DCC_Define>
-        <DCC_UnitSearchPath>..\..\Skema\SupervisioneNats\lib\DUnitX\Source;..\Framework\Audio;..\Framework\Audio\D3;..\Framework\Audio\Q3;..\Framework\Formati\Wad;..\Framework\Formati\Wad\Dll;..\Framework\Formati\Wad\Fs;..\Framework\Formati\Wad\Pak;..\Framework\Formati\Wad\Source;..\IdTech4\Decl;..\Framework\Matematica\IdLib\Math;..\Framework\Matematica\MathCore;..\Framework\Matematica\GameMath;..\Framework\Base\Logging;..\Framework\Matematica\IdLib\Core;..\Framework\Matematica\IdLib\Text;.\Source;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
+        <DCC_UnitSearchPath>..\..\Skema\SupervisioneNats\lib\DUnitX\Source;..\Framework\Audio;..\Framework\Audio\D3;..\Framework\Audio\Q3;..\Framework\Formati\Wad;..\Framework\Formati\Wad\Dll;..\Framework\Formati\Wad\Fs;..\Framework\Formati\Wad\Pak;..\Framework\Formati\Wad\Source;..\IdTech4\Decl;..\Framework\Matematica\IdLib\Math;..\Framework\Matematica\MathCore;..\Framework\Matematica\MathCore\Float\Curve;..\Framework\Matematica\MathCore\Float\Lcp;..\Framework\Matematica\MathCore\Float\MatX;..\Framework\Matematica\MathCore\Float\Ode;..\Framework\Matematica\MathCore\Patch;..\Framework\Matematica\GameMath;..\Framework\Base\Logging;..\Framework\Matematica\IdLib\Core;..\Framework\Matematica\IdLib\Text;.\Source;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
         <DCC_IncludePath>..\Framework\Audio\Formati\Sndfile;..\..\Skema\SupervisioneNats\lib\DUnitX\Source;$(DCC_IncludePath)</DCC_IncludePath>
         <DCC_ObjPath>$(DCC_ObjPath)</DCC_ObjPath>
         <DCC_ExeOutput>..\bin\$(Platform)\$(Config)\Tests</DCC_ExeOutput>

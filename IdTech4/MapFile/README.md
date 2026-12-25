@@ -78,7 +78,7 @@ Estensione fatta altrove: `TIdStrings.FormatFixed` (`Framework\Matematica\IdLib\
 **Prova**: 85 test nuovi in `Tests\DelphiDoom.Tests.MapFile` (181 in tutto), copertura 91-100% delle unit nuove (98% di tutta la libreria). Win32 e Win64: 181 passano (a 64 bit servono i dati in `bin\Win32\Release\Tests\Data`, li copia `build.bat tests`).
 ## BSP di Quake III (#116, prima fetta): IBSP 46
 
-**Unit** `DelphiDoom.MapFile.Bsp.*` nella stessa cartella, percorso freddo, nessun chiamante nel motore. **Licenza**: codice derivato da Quake III Arena (`qfiles.h`, `cm_load.c`, `tr_bsp.c`), **GPL v2 o successiva**, intestazione "Based on the Quake III Arena GPL Source Code (id Software)" come in `Framework\Matematica\MathCore\DelphiDoom.MathCore.Patch.*`.
+**Unit** `DelphiDoom.MapFile.Bsp.*` nella stessa cartella, percorso freddo, nessun chiamante nel motore. **Licenza**: codice derivato da Quake III Arena (`qfiles.h`, `cm_load.c`, `tr_bsp.c`), **GPL v2 o successiva**, intestazione "Based on the Quake III Arena GPL Source Code (id Software)" come in `Framework\Matematica\MathCore\Patch\DelphiDoom.MathCore.Patch.*`.
 
 **Portato**
 - `Types`: costanti (`BSP_IDENT`, `BSP_VERSION` 46, `HEADER_LUMPS` 17, `LUMP_*`, `MST_*`, `SURF_NODRAW`) e i record `packed` senza puntatori `TBspHeader` (144 byte), `TBspLump` (8), `TBspModel` (40), `TBspShader` (72), `TBspPlane` (16), `TBspNode` (36), `TBspLeaf` (48), `TBspBrushSide` (8), `TBspBrush` (12), `TBspFog` (72), `TBspDrawVert` (44), `TBspSurface` (104); `EBspFileException`. Le dimensioni sono quelle delle **vere** struct di `qfiles.h` (le stampa il pilota C, `bsp.golden.txt`).

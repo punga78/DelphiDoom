@@ -138,7 +138,7 @@ end.
 "@
 
 $dcc = 'C:\Program Files (x86)\Embarcadero\Studio\22.0\bin\dcc32.exe'
-$libs = 'Games\Greed', 'Framework\Sistema\Platform', 'Framework\Matematica\MathCore', 'Framework\Matematica\GameMath', 'Framework\Base\Logging', 'Framework\Base\Clock', 'Framework\Sistema\Video', 'Framework\Formati\Png', 'Framework\Formati\Zlib' | ForEach-Object { "$radice\$_" }
+$libs = 'Games\Greed', 'Framework\Sistema\Platform', 'Framework\Matematica\MathCore', 'Framework\Matematica\MathCore\Float\Curve', 'Framework\Matematica\MathCore\Float\Lcp', 'Framework\Matematica\MathCore\Float\MatX', 'Framework\Matematica\MathCore\Float\Ode', 'Framework\Matematica\MathCore\Patch', 'Framework\Matematica\GameMath', 'Framework\Base\Logging', 'Framework\Base\Clock', 'Framework\Sistema\Video', 'Framework\Formati\Png', 'Framework\Formati\Zlib' | ForEach-Object { "$radice\$_" }
 $u = "$PSScriptRoot\stubs;$uscita\src;$PSScriptRoot\..\175-render\stubs;$Riferimento\Greed;$Riferimento\Base;" + ($libs -join ';') + ";$radice\Tests\Source"
 # -CC: xGreed.inc dichiara {$APPTYPE GUI}, l'harness e' un programma da console
 & $dcc -B -Q -CC -H- -W- "-U$u" "-I$Riferimento;$uscita\src" "-N0$uscita" "-E$uscita" "-NSSystem;Winapi" "$PSScriptRoot\HudParity.dpr" | Select-String 'Error|Fatal'

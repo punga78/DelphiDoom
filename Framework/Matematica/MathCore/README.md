@@ -7,6 +7,7 @@ Il testo di riferimento (paragrafi spostati dal CLAUDE.md di radice, issue #178)
 ## Contenuto
 
 - Unit nella cartella: 87 (nome a punti `DelphiDoom.MathCore.*`; 19 unit di id Tech 1 sono passate a `Framework\Matematica\GameMath`).
+- Sottocartelle secondo il prefisso del nome: `Float\Curve` (`MathCore.Float.Curve*`), `Float\Lcp`, `Float\MatX` (con `MatX.pas`), `Float\Ode` e `Patch`; le altre unit restano nella radice. I progetti hanno la radice e le sottocartelle nel percorso di ricerca.
 - Interfacce e factory (`IEntropySource`, `IGameRandom`, `IStringHashTable`, `TMathCoreFactory`): in `Framework\Matematica\GameMath`.
 
 ## Prova

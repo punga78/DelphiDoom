@@ -59,7 +59,7 @@
         <Base>true</Base>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Base)'!=''">
-        <DCC_UnitSearchPath>..\..\Framework\Matematica\MathCore;.;..\..\Framework\Sistema\GameHost;..\..\Framework\Audio\Midi\Opl;..\..\Framework\Base\Clock;..\..\Framework\Base\Logging;..\..\Framework\Sistema\Input;..\..\Framework\Sistema\Video;..\..\Framework\Formati\Palette;..\..\Framework\Base\CommandLine;..\..\Framework\Formati\Png;..\..\Framework\Formati\Zlib;..\..\Framework\Sistema\Platform;.\;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
+        <DCC_UnitSearchPath>..\..\Framework\Matematica\MathCore;..\..\Framework\Matematica\MathCore\Float\Curve;..\..\Framework\Matematica\MathCore\Float\Lcp;..\..\Framework\Matematica\MathCore\Float\MatX;..\..\Framework\Matematica\MathCore\Float\Ode;..\..\Framework\Matematica\MathCore\Patch;.;..\..\Framework\Sistema\GameHost;..\..\Framework\Audio\Midi\Opl;..\..\Framework\Base\Clock;..\..\Framework\Base\Logging;..\..\Framework\Sistema\Input;..\..\Framework\Sistema\Video;..\..\Framework\Formati\Palette;..\..\Framework\Base\CommandLine;..\..\Framework\Formati\Png;..\..\Framework\Formati\Zlib;..\..\Framework\Sistema\Platform;.\;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
         <DCC_ExeOutput>..\..\bin\$(Platform)\$(Config)\Keen</DCC_ExeOutput>
         <DCC_DcuOutput>..\..\dcu\$(Platform)\$(Config)\Keen\Keen32</DCC_DcuOutput>
         <DCC_Namespace>System;Xml;Data;Datasnap;Web;Soap;Winapi;System.Win;$(DCC_Namespace)</DCC_Namespace>

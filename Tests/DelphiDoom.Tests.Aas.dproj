@@ -59,7 +59,7 @@
     </PropertyGroup>
     <PropertyGroup Condition="'$(Base)'!=''">
         <DCC_Define>TESTINSIGHT_OFF;$(DCC_Define)</DCC_Define>
-        <DCC_UnitSearchPath>..\..\Skema\SupervisioneNats\lib\DUnitX\Source;..\IdTech4\Aas;..\IdTech4\BotAi;..\IdTech4\Collision;..\IdTech4\MapFile;..\Framework\Base\Scanner;..\Framework\Base\Scanner\IdParser;..\Framework\Base\Scanner\Q3;..\Framework\Matematica\IdLib\Core;..\Framework\Matematica\IdLib\Text;..\Framework\Matematica\IdLib\Math;..\Framework\Matematica\Geometry;..\Framework\Matematica\MathCore;..\Framework\Matematica\GameMath;.\Source;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
+        <DCC_UnitSearchPath>..\..\Skema\SupervisioneNats\lib\DUnitX\Source;..\IdTech4\Aas;..\IdTech4\BotAi;..\IdTech4\Collision;..\IdTech4\MapFile;..\Framework\Base\Scanner;..\Framework\Base\Scanner\IdParser;..\Framework\Base\Scanner\Q3;..\Framework\Matematica\IdLib\Core;..\Framework\Matematica\IdLib\Text;..\Framework\Matematica\IdLib\Math;..\Framework\Matematica\Geometry;..\Framework\Matematica\MathCore;..\Framework\Matematica\MathCore\Float\Curve;..\Framework\Matematica\MathCore\Float\Lcp;..\Framework\Matematica\MathCore\Float\MatX;..\Framework\Matematica\MathCore\Float\Ode;..\Framework\Matematica\MathCore\Patch;..\Framework\Matematica\GameMath;.\Source;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
         <DCC_IncludePath>..\..\Skema\SupervisioneNats\lib\DUnitX\Source;$(DCC_IncludePath)</DCC_IncludePath>
         <DCC_ObjPath>$(DCC_ObjPath)</DCC_ObjPath>
         <DCC_ExeOutput>..\bin\$(Platform)\$(Config)\Tests</DCC_ExeOutput>

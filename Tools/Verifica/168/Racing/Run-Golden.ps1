@@ -20,7 +20,7 @@ $inc = Join-Path $Work 'inc'
 
 $units = @(
   (Join-Path $root 'Games\Racing'),
-  (Join-Path $root 'Framework\Matematica\MathCore'),
+  (Join-Path $root 'Framework\Matematica\MathCore'), (Join-Path $root 'Framework\Matematica\MathCore\Float\Curve'), (Join-Path $root 'Framework\Matematica\MathCore\Float\Lcp'), (Join-Path $root 'Framework\Matematica\MathCore\Float\MatX'), (Join-Path $root 'Framework\Matematica\MathCore\Float\Ode'), (Join-Path $root 'Framework\Matematica\MathCore\Patch'),
   (Join-Path $root 'Framework\Matematica\GameMath'),
   (Join-Path $root 'Tests\Source'),
   $here,

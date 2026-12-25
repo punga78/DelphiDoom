@@ -1,4 +1,4 @@
-﻿<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
     <PropertyGroup>
         <ProjectGuid>{5A3C91E7-2B64-4D80-A1F5-7E09C4B2D863}</ProjectGuid>
         <MainSource>DelphiDoom.Tests.Thinkers.dpr</MainSource>
@@ -59,7 +59,7 @@
     </PropertyGroup>
     <PropertyGroup Condition="'$(Base)'!=''">
         <DCC_Define>TESTINSIGHT_OFF;$(DCC_Define)</DCC_Define>
-        <DCC_UnitSearchPath>..\..\Skema\SupervisioneNats\lib\DUnitX\Source;..\IdTech1\Thinkers;..\Framework\Matematica\MathCore;..\Framework\Matematica\GameMath;.\Source;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
+        <DCC_UnitSearchPath>..\..\Skema\SupervisioneNats\lib\DUnitX\Source;..\IdTech1\Thinkers;..\Framework\Matematica\MathCore;..\Framework\Matematica\MathCore\Float\Curve;..\Framework\Matematica\MathCore\Float\Lcp;..\Framework\Matematica\MathCore\Float\MatX;..\Framework\Matematica\MathCore\Float\Ode;..\Framework\Matematica\MathCore\Patch;..\Framework\Matematica\GameMath;.\Source;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
         <DCC_IncludePath>..\Framework\Audio\Formati\Sndfile;..\..\Skema\SupervisioneNats\lib\DUnitX\Source;$(DCC_IncludePath)</DCC_IncludePath>
         <DCC_ObjPath>$(DCC_ObjPath)</DCC_ObjPath>
         <DCC_ExeOutput>..\bin\$(Platform)\$(Config)\Tests</DCC_ExeOutput>
