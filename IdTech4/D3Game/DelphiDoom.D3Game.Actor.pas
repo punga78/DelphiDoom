@@ -251,16 +251,9 @@ type
     class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
     /// <summary>idActor::Restore over the actor, its head and its attachments that the map spawned again</summary>
     class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
-    /// <summary>
-    ///   False: an actor born after the map (spawned by a script) makes its head, attachments, script object and
-    ///   threads in its spawn and after it, which the restore does not make again
-    /// </summary>
-    function RespawnsForRestore: Boolean; override;
-    /// <summary>
-    ///   A ragdoll that runs (a dead actor: StartRagdoll) cannot be saved: the death of an actor is not in the save,
-    ///   and the restore would read the bodies of a ragdoll into the figure of the map, which is not started
-    /// </summary>
-    function UnsavedState: AnsiString; override;
+    // RespawnsForRestore is the one of idAFEntity_Base (true): an actor born after the map makes its head,
+    // attachments, script object and threads in its spawn, which the restore runs again (the head and the
+    // attachments take the spawn ids that follow, as in the game that was saved); what it did after is in its save
   end;
 
 implementation
@@ -274,7 +267,6 @@ uses
 
 const
   SDeathDrops = 'death';
-  SUnsavedRagdoll: AnsiString = 'a ragdoll (the death of an actor is not in the save)';
   SScriptObjectMissing = 'Script object ''%s'' not found on entity ''%s''.';
   SSaveAttachments = 'idActor::Restore: the attachments of ''%s'' differ from the save';
   SCannotSpawnAttachment = 'Couldn''t spawn ''%s'' to attach to entity ''%s''';
@@ -1296,18 +1288,6 @@ begin
   LActor.FPainTime := ARestore.ReadInt;
   LActor.FPain.RestoreFrom(ARestore);
   LActor.FDamageGroups.RestoreFrom(ARestore);
-end;
-
-function TD3Actor.UnsavedState: AnsiString;
-begin
-  Result := inherited UnsavedState;
-  if (Result = '') and IsActiveAF then
-    Result := SUnsavedRagdoll;
-end;
-
-function TD3Actor.RespawnsForRestore: Boolean;
-begin
-  Result := False;
 end;
 
 end.

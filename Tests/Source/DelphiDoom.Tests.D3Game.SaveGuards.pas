@@ -398,16 +398,16 @@ begin
   LGame := TGame.Create;
   try
     LGame.Frames(3);
-    // an actor spawned by a script: the restore would spawn it again without its head, attachments and threads
-    // (an idAnimated, the example of before, is spawned again since 2026-12-26)
-    LArgs.SetValue('classname', 'ai_thing');
+    // a target spawned by a script: its class does not say that its spawn makes it again as it was (an idAnimated and
+    // an idAI, the examples of before, are spawned again since 2026-12-26)
+    LArgs.SetValue('classname', 'target_endlevel');
     LArgs.SetValue('name', 'spawned1');
     Assert.IsTrue(LGame.Composition.Game.SpawnEntityDef(LArgs, LEntity), 'the spawn');
     LSaver := LGame.Composition.CreateSaveGame;
     try
       LUnsaved := LSaver.UnsavedClasses;
       Assert.AreEqual(1, Integer(Length(LUnsaved)));
-      Assert.AreEqual('idAI: born after the map and the player', string(LUnsaved[0]));
+      Assert.AreEqual('idTarget_EndLevel: born after the map and the player', string(LUnsaved[0]));
       LMessage := '';
       try
         LSaver.Save(LStream);

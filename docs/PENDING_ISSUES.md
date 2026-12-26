@@ -453,11 +453,17 @@ Corretti: `TDLimitNumberList.CreateLimited` con limite non positivo (violazione 
 
 ## #255 — gib, `DropAFs`, `idAnimated` e il proiettile dell'IA nel salvataggio, raggi del BFG, motosega e cubo: cosa resta aperto (2026-12-26)
 
-- **La morte di un attore non e' nel salvataggio**: un attore con il ragdoll che gira e' rifiutato (`idAI: a ragdoll (the death of an actor is not in the save)`); prima il caricamento finiva con una violazione di accesso. Su `mars_city1` basta il BFG vicino a un soldato. Serve il restore dello stato della morte (ragdoll avviato, `StartRagdoll`, fisica della figura come fisica dell'entita', script fermato): oggi e' la prima cosa che blocca un salvataggio dopo un combattimento.
+- ~~**La morte di un attore non e' nel salvataggio**~~ (corretto il 2026-12-26: sezione sotto). Un attore con il ragdoll che gira e' rifiutato (`idAI: a ragdoll (the death of an actor is not in the save)`); prima il caricamento finiva con una violazione di accesso. Su `mars_city1` basta il BFG vicino a un soldato. Serve il restore dello stato della morte (ragdoll avviato, `StartRagdoll`, fisica della figura come fisica dell'entita', script fermato): oggi e' la prima cosa che blocca un salvataggio dopo un combattimento.
 - **Ammessi senza un caso proprio**: `idAFEntity_Gibbable`, `idAnimated` nato da un gib, le sottoclassi di `idMoveable` diverse dai barili; un gib sui dati veri (il gib di un'IA richiede la sua morte nel salvataggio).
-- **Ancora rifiutati** (`born after the map and the player`): attori nati dopo la mappa, `idAFEntity_WithAttachedHead` e la sua testa, `idBarrel`/`idExplodingBarrel` nati dopo la mappa.
+- **Ancora rifiutati** (`born after the map and the player`): ~~attori nati dopo la mappa~~ (ammessi dal 2026-12-26), `idAFEntity_WithAttachedHead` e la sua testa, `idBarrel`/`idExplodingBarrel` nati dopo la mappa.
 - **BFG**: niente modelli dei raggi, secondo modello, visione del BFG, colpi e power up del giocatore; nel salvataggio mancano i render entity dei raggi (si rifanno solo con il renderer del gioco).
 - **Cubo dell'anima**: `idSoulCubeMissile` e `idGuidedProjectile` restano `idProjectile` (guida verso i nemici, ritorno, uccisioni che lo ricaricano: non portati); provato solo che sparisce dalla mano con le 5 anime.
 - **`object_call`** ora esegue le funzioni dell'oggetto di script nei frame command: una funzione che manca e' un errore del gioco come nel C++; sui dati veri provato solo il cubo; `mars_city1` 600 -> 700 e `mc_underground` 200 -> 300 hanno le impronte della base, il giro del BFG non ha una base (il BFG e' cambiato: provato solo salvata = rimessa e finale uguale alla corsa intera). I `modelDef` con `object_call` nei pk4 sono di mostri (guardian, sabaoth, archvile, commando, sawyer) e di armi (granata, cubo): nessuno provato sui dati veri salvo il cubo e la granata (vista e mondo).
 - **Proiettile in mano a un'IA**: provato solo sulla mappa sintetica.
 - **Senza oracolo**: tutto (attesi dal sorgente).
+
+## #255 — la morte di un attore e gli attori nati dopo la mappa nel salvataggio: cosa resta aperto (2026-12-26)
+
+- **Restore di una figura attiva diverso dal C++** (dichiarato): `idAF::Restore` ricarica la figura (`Load`, che puo' estrarre un numero per le varianti di `af_pose`), pulisce animazioni e giunti e chiama `UpdateAnimation`; il port tiene la figura e l'animatore del salvataggio (rifarli cambierebbe impronte e byte). Un caricamento del C++ puo' quindi avere un'estrazione in piu'.
+- **Attori nati dopo la mappa**: provati solo sulla mappa sintetica (un `idAI` con testa, allegato e un oggetto di script che aspetta, vivo e ucciso); un oggetto di script con stato proprio e un `sys.spawn` di un mostro sui dati veri non sono provati. Restano rifiutati `idAFEntity_WithAttachedHead` e la sua testa, `idBarrel`/`idExplodingBarrel` nati dopo la mappa.
+- **Senza oracolo**: tutto (attesi da `AF.cpp`, `Entity.cpp`, `Actor.cpp`).

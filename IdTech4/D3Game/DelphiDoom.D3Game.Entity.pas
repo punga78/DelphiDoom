@@ -629,6 +629,11 @@ type
     function GetPhysics: ID3Physics;
     /// <summary>idEntity::SetPhysics: nil gives the entity its default (static) physics back</summary>
     procedure SetPhysics(const APhysics: ID3Physics);
+    /// <summary>
+    ///   idEntity::RestorePhysics: the physics the entity runs, after a restore. Only the pointer: no activation, no
+    ///   time and no master, which the save of that physics has.
+    /// </summary>
+    procedure RestorePhysics(const APhysics: ID3Physics);
     /// <summary>idEntity::SetOrigin</summary>
     procedure SetOrigin(const AOrigin: TIdVec3);
     /// <summary>idEntity::SetAxis</summary>
@@ -801,6 +806,7 @@ const
   SShaderParmRange = 'shader parm index (%d) out of range';
   SSaveTargetCount = 'idEntity::Restore: invalid number of targets (%d)';
   SSavePhysics = 'idEntity::Restore: the physics of ''%s'' differ from the save';
+  SRestorePhysicsNil = 'idEntity::RestorePhysics: no physics';
 
 constructor TD3Entity.Create(const AWorld: ID3EntityWorld; const AEventCanceller: ID3EventCanceller);
 begin
@@ -1637,6 +1643,13 @@ begin
   if Assigned(FGame) then
     FPhysics.UpdateTime(FGame.GetTime);
   FPhysics.SetMaster(Assigned(FBindMaster), FBindOrientated);
+end;
+
+procedure TD3Entity.RestorePhysics(const APhysics: ID3Physics);
+begin
+  if not Assigned(APhysics) then
+    raise EArgumentNilException.Create(SRestorePhysicsNil);
+  FPhysics := APhysics;
 end;
 
 procedure TD3Entity.SetOrigin(const AOrigin: TIdVec3);

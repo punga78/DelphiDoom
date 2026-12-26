@@ -304,7 +304,7 @@ begin
     ARestore.Error(AnsiString(Format(SSaveFigure, [string(LEntity.GetName)])));
   if Assigned(LEntity.FAF) then
     LEntity.FAF.RestoreFrom(ARestore);
-  // the physics the entity runs: the one of the figure, or another (the switch of a ragdoll is not done here)
+  // the physics the entity runs: the one of the figure (an active figure switched it in idAF::Restore), or another
   if ARestore.ReadBool <> LEntity.DrivenByFigure then
     ARestore.Error(AnsiString(Format(SSaveFigure, [string(LEntity.GetName)])));
   LEntity.FSpawnOrigin := ARestore.ReadVec3;
