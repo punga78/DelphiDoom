@@ -19,13 +19,19 @@ type
   /// <summary>
   ///   A gui of the hud that writes every call as a line (the lines of the driver of the parity harness of the hud:
   ///   <c>STR</c>, <c>INT</c>, <c>BOOL</c>, <c>FLOAT</c> with the bits, <c>EVENT</c>, <c>STATECHANGED</c>,
-  ///   <c>ACTIVATE</c>, <c>REDRAW</c>, each one after the name of the gui) and keeps the state as text
+  ///   <c>ACTIVATE</c>, <c>REDRAW</c>, <c>HANDLE</c> with the type and the two values of the event, each one after
+  ///   the name of the gui) and keeps the state as text; not interactive unless the test says so, no commands
   /// </summary>
   TD3FakeHudGui = class(TInterfacedObject, ID3HudGui)
   strict private
     FName: string;
     FLines: TStrings;
     FState: TDictionary<AnsiString, AnsiString>;
+    FInteractive: Boolean;
+    FActivateCommands: AnsiString;
+    FMoveCommands: AnsiString;
+    FClickCommands: AnsiString;
+    FUpdateVisuals: Boolean;
     procedure Add(const AText: string);
   public
     /// <summary>The lines go to ALines (not owned)</summary>
@@ -46,11 +52,25 @@ type
     /// <inheritdoc/>
     procedure StateChanged(const ATime: Integer);
     /// <inheritdoc/>
-    procedure Activate(const AActivate: Boolean; const ATime: Integer);
+    function Activate(const AActivate: Boolean; const ATime: Integer): AnsiString;
+    /// <inheritdoc/>
+    function IsInteractive: Boolean;
+    /// <inheritdoc/>
+    function HandleEvent(const AEventType, AValue, AValue2, ATime: Integer; out AUpdateVisuals: Boolean): AnsiString;
     /// <inheritdoc/>
     procedure Trigger(const ATime: Integer);
     /// <inheritdoc/>
     procedure Redraw(const ATime: Integer);
+    /// <summary>What IsInteractive answers</summary>
+    property Interactive: Boolean read FInteractive write FInteractive;
+    /// <summary>The commands of every Activate</summary>
+    property ActivateCommands: AnsiString read FActivateCommands write FActivateCommands;
+    /// <summary>The commands of every mouse move (SE_MOUSE)</summary>
+    property MoveCommands: AnsiString read FMoveCommands write FMoveCommands;
+    /// <summary>The commands of every key (SE_KEY: the buttons of the mouse)</summary>
+    property ClickCommands: AnsiString read FClickCommands write FClickCommands;
+    /// <summary>What HandleEvent gives as updateVisuals</summary>
+    property UpdateVisuals: Boolean read FUpdateVisuals write FUpdateVisuals;
   end;
 
   /// <summary>
@@ -170,9 +190,29 @@ begin
   Add(Format('STATECHANGED %d', [ATime]));
 end;
 
-procedure TD3FakeHudGui.Activate(const AActivate: Boolean; const ATime: Integer);
+function TD3FakeHudGui.Activate(const AActivate: Boolean; const ATime: Integer): AnsiString;
 begin
   Add(Format('ACTIVATE %d %d', [Ord(AActivate), ATime]));
+  Result := FActivateCommands;
+end;
+
+function TD3FakeHudGui.IsInteractive: Boolean;
+begin
+  Result := FInteractive;
+end;
+
+function TD3FakeHudGui.HandleEvent(const AEventType, AValue, AValue2, ATime: Integer;
+  out AUpdateVisuals: Boolean): AnsiString;
+const
+  // SE_MOUSE of sysEvent_t
+  MOUSE_EVENT = 3;
+begin
+  Add(Format('HANDLE %d %d %d %d', [AEventType, AValue, AValue2, ATime]));
+  AUpdateVisuals := FUpdateVisuals;
+  if AEventType = MOUSE_EVENT then
+    Result := FMoveCommands
+  else
+    Result := FClickCommands;
 end;
 
 procedure TD3FakeHudGui.Trigger(const ATime: Integer);

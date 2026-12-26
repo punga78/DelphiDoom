@@ -36,7 +36,7 @@ implementation
 uses
   System.SysUtils, System.Classes, DelphiDoom.IdLib.Math.Vec2, DelphiDoom.IdLib.Math.Vec4, DelphiDoom.Geometry.Vec3,
   DelphiDoom.Models.Md5.Intf, DelphiDoom.Models.Md5.Mesh, DelphiDoom.D3Render.TriSurface.Intf,
-  DelphiDoom.D3Render.TriSurface, DelphiDoom.D3Game.LocalTrace, DelphiDoom.Tests.Shared.Files;
+  DelphiDoom.D3Render.TriSurface, DelphiDoom.D3Render.LocalTrace, DelphiDoom.Tests.Shared.Files;
 
 type
   /// <summary>The commands of harness_trace.cpp on the Delphi classes</summary>

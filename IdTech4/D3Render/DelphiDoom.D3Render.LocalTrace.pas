@@ -1,6 +1,6 @@
 ﻿{******************************************************************************}
 {                                                                              }
-{  DelphiDoom: Doom 3 game library - a trace against the triangles of a        }
+{  DelphiDoom: Doom 3 render world - a trace against the triangles of a        }
 {  surface in model space                                                      }
 {                                                                              }
 {  Port of Doom 3 (id Software): renderer\tr_trace.cpp (R_LocalTrace) and      }
@@ -16,9 +16,9 @@
 {  disclaimer). The repository as a whole is GPL v2 or later.                  }
 {                                                                              }
 {******************************************************************************}
-unit DelphiDoom.D3Game.LocalTrace;
+unit DelphiDoom.D3Render.LocalTrace;
 
-{$I DelphiDoom.D3Game.inc}
+{$I DelphiDoom.D3Render.inc}
 
 interface
 

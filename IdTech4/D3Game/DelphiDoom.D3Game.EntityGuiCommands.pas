@@ -29,8 +29,8 @@ type
   ///   idEntity::HandleGuiCommands: the commands a gui of an entity gives back (<c>activate</c>, <c>runScript</c>,
   ///   <c>play</c>, <c>setkeyval</c>, <c>setshaderparm</c>, <c>close</c>, <c>turkeyscore</c>, <c>print</c>), the
   ///   others to idEntity::HandleSingleGuiCommand of the entity that handles them, of the entity of the gui and of its
-  ///   targets. In the original idPlayer calls it with the commands of the gui it looks at; the port has no caller
-  ///   yet (the focus of the player on the guis is not ported)
+  ///   targets. idPlayer calls it with the commands of the gui it looks at (the focus of UpdateFocus and the clicks
+  ///   of Weapon_GUI: TD3Player)
   /// </summary>
   TD3EntityGuiCommands = class sealed
   strict private

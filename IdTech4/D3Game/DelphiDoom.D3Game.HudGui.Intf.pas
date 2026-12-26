@@ -14,8 +14,9 @@ interface
 
 type
   /// <summary>
-  ///   The part of idUserInterface that idPlayer uses on its hud and its cursor: the state dictionary, the named
-  ///   events, the activation and the drawing. The game never sees the windows of the gui
+  ///   The part of idUserInterface that idPlayer uses on its hud, its cursor and the gui of an entity it looks at
+  ///   (focusUI): the state dictionary, the named events, the activation, the events of the mouse and the drawing.
+  ///   The game never sees the windows of the gui
   /// </summary>
   ID3HudGui = interface
     ['{B7C2E4A9-1F53-4D86-9E0B-6A2D8C31F475}']
@@ -33,8 +34,16 @@ type
     procedure HandleNamedEvent(const AEventName: AnsiString);
     /// <summary>idUserInterface::StateChanged( time ) (no redraw)</summary>
     procedure StateChanged(const ATime: Integer);
-    /// <summary>idUserInterface::Activate</summary>
-    procedure Activate(const AActivate: Boolean; const ATime: Integer);
+    /// <summary>idUserInterface::Activate: the commands the windows left for the game (empty for none)</summary>
+    function Activate(const AActivate: Boolean; const ATime: Integer): AnsiString;
+    /// <summary>idUserInterface::IsInteractive: the gui wants the mouse (the player can focus it)</summary>
+    function IsInteractive: Boolean;
+    /// <summary>
+    ///   idUserInterface::HandleEvent of a sysEvent_t (<c>AEventType</c> SE_KEY 1 with a key and whether it went down,
+    ///   SE_MOUSE 3 with the movement in x and y) at that time: the commands of the windows for the game (empty for
+    ///   none); <c>AUpdateVisuals</c> tells that the windows changed what the entity shows
+    /// </summary>
+    function HandleEvent(const AEventType, AValue, AValue2, ATime: Integer; out AUpdateVisuals: Boolean): AnsiString;
     /// <summary>idUserInterface::Trigger: the onTrigger scripts of the windows at that time</summary>
     procedure Trigger(const ATime: Integer);
     /// <summary>idUserInterface::Redraw: the windows drawn at that time</summary>

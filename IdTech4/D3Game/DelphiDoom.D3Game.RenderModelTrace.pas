@@ -58,7 +58,7 @@ uses
   System.SysUtils, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Frontend.Types,
   DelphiDoom.D3Render.Material.Intf, DelphiDoom.D3Render.ModelSurfaces.Intf, DelphiDoom.D3Render.ModelGeometry.Intf,
   DelphiDoom.D3Render.DynamicModel.Intf, DelphiDoom.D3Render.TriSurface.Intf, DelphiDoom.D3Render.SkinRemap,
-  DelphiDoom.D3Render.Transform, DelphiDoom.D3Game.LocalTrace, DelphiDoom.D3Game.Md5SurfaceMeshes,
+  DelphiDoom.D3Render.Transform, DelphiDoom.D3Render.LocalTrace, DelphiDoom.D3Game.Md5SurfaceMeshes,
   DelphiDoom.Models.Anim.Intf, DelphiDoom.D3Game.AnimatedEntity;
 
 constructor TD3RenderModelTrace.Create(const AWorld: ID3RenderWorld; const AMaterials: ID3RenderMaterials;

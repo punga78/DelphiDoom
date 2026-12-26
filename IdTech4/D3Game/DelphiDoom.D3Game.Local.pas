@@ -41,7 +41,7 @@ uses
   DelphiDoom.D3Game.PlayerDamageCVars.Intf, DelphiDoom.D3Game.AIAlert.Intf, DelphiDoom.D3Game.AIAlert,
   DelphiDoom.D3Game.EnemyList.Intf, DelphiDoom.D3Game.GamePush.Intf, DelphiDoom.D3Game.HudGuis.Intf,
   DelphiDoom.D3Game.HudCVars.Intf, DelphiDoom.D3Game.SaveGame.Types, DelphiDoom.D3Game.GibTime.Intf,
-  DelphiDoom.D3Game.EntityGuis.Intf;
+  DelphiDoom.D3Game.EntityGuis.Intf, DelphiDoom.D3Render.GuiTrace.Intf, DelphiDoom.D3Game.EntityGuiTrace.Intf;
 
 type
   /// <summary>The services a game needs (every one is an interface; none is owned by the game)</summary>
@@ -123,7 +123,7 @@ type
   TD3GameLocal = class(TObject, ID3EntityWorld, ID3EventCanceller, ID3EntityGame, ID3ClipEntities, // stile-ok: S05 record dei parametri
     ID3GamePortals, ID3GameDormancy, ID3DamageEffectGame, ID3PlayerGame, ID3PlayerAnimationSource,
     ID3PersistentPlayerInfo, ID3PlayerDamageSource, ID3AIAlerts, ID3EnemyLists, ID3GamePush, ID3PlayerHudSource,
-    ID3GibTime, ID3EntityGuiSource)
+    ID3GibTime, ID3EntityGuiSource, ID3EntityGuiTrace)
   strict private
     // idGameLocal::nextGibTime
     FNextGibTime: Integer;
@@ -180,6 +180,7 @@ type
     FPlayerDamageCVars: ID3PlayerDamageCVars;
     FHudGuis: ID3HudGuis;
     FEntityGuis: ID3HudGuis;
+    FRenderGuiTrace: ID3RenderGuiTrace;
     FHudCVars: ID3HudCVars;
     FAIAlert: TD3AIAlert;
     FEnemyLists: ID3EnemyLists;
@@ -377,6 +378,8 @@ type
     function GetHudCVars: ID3HudCVars;
     /// <inheritdoc/>
     function GetEntityGuis: ID3HudGuis;
+    /// <inheritdoc/>
+    function GuiTrace(const AEntityNumber: Integer; const AStart, AEnd: TIdVec3): TD3GuiPoint;
     /// <summary>idGameLocal::AlertAI (ID3AIAlerts)</summary>
     procedure AlertAI(const AEntity: TD3Entity);
     /// <summary>idGameLocal::GetAlertEntity (ID3AIAlerts)</summary>
@@ -629,6 +632,11 @@ type
     ///   setGuiParm does nothing. Set before the map spawns; the engine owns it and it must outlive the game
     /// </summary>
     property EntityGuis: ID3HudGuis read FEntityGuis write FEntityGuis;
+    /// <summary>
+    ///   idRenderWorld::GuiTrace of the render world, made by the composition root with the presentation; nil (the
+    ///   default): the player never focuses a gui. Freed with the game
+    /// </summary>
+    property RenderGuiTrace: ID3RenderGuiTrace read FRenderGuiTrace write FRenderGuiTrace;
   end;
 
 implementation
@@ -714,6 +722,7 @@ begin
   FPlayerDamageCVars := nil;
   FHudGuis := nil;
   FEntityGuis := nil;
+  FRenderGuiTrace := nil;
   FHudCVars := nil;
   FDamageStats := nil;
   // the clip (not owned: it may outlive the game) must not keep an interface to a game that is gone
@@ -928,6 +937,20 @@ end;
 function TD3GameLocal.GetEntityGuis: ID3HudGuis;
 begin
   Result := FEntityGuis;
+end;
+
+function TD3GameLocal.GuiTrace(const AEntityNumber: Integer; const AStart, AEnd: TIdVec3): TD3GuiPoint;
+var
+  LModel: TD3EntityRenderModel;
+  LHandle: Integer;
+begin
+  if not Assigned(FRenderGuiTrace) then
+    Exit(TD3GuiPoint.Miss);
+  // ent->GetModelDefHandle(): -1 for an entity the presentation gave no definition (the render world prints it)
+  LHandle := -1;
+  if Assigned(FEntityRenderModels) and FEntityRenderModels.FindEntityModel(AEntityNumber, LModel) then
+    LHandle := LModel.Handle;
+  Result := FRenderGuiTrace.GuiTrace(LHandle, ToGeoVector(AStart), ToGeoVector(AEnd));
 end;
 
 function TD3GameLocal.GetHudCVars: ID3HudCVars;

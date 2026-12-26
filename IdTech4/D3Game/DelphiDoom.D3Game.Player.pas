@@ -44,7 +44,8 @@ uses
   DelphiDoom.D3Game.StaminaCVar.Intf, DelphiDoom.D3Game.PlayerMovement, DelphiDoom.D3Game.PlayerDamage,
   DelphiDoom.D3Game.CombatModel, DelphiDoom.D3Game.PlayerHud, DelphiDoom.D3Game.PlayerHud.Types,
   DelphiDoom.D3Game.SaveGame.Intf, DelphiDoom.D3Game.PlayerFocus, DelphiDoom.D3Game.PlayerInfluence,
-  DelphiDoom.D3Game.PlayerPowerUps;
+  DelphiDoom.D3Game.PlayerPowerUps, DelphiDoom.D3Game.HudGui.Intf, DelphiDoom.D3Game.EntityGuiCommands,
+  DelphiDoom.IdLib.Text.Lexer;
 
 type
   /// <summary>
@@ -90,7 +91,11 @@ type
     FInfluence: TD3PlayerInfluence;
     FPrivateCameraView: TD3EntityPtr;
     FPowerUps: TD3PlayerPowerUps;
+    FGuiCommands: TD3EntityGuiCommands;
     procedure UpdateFocus;
+    function FocusLinks: TD3PlayerFocusLinks;
+    procedure WriteFocusInventory(const AGui: ID3HudGui);
+    procedure HandleFocusGuiCommands(const AEntityGui: TD3Entity; const ACommands: AnsiString);
     procedure ClearPowerup(const APowerUp: Integer);
     procedure UpdatePowerUps;
     procedure GiveInventoryPowerUp(const APowerUp, AMsec: Integer);
@@ -336,8 +341,27 @@ type
     ///   with a clip (nil without); owned, freed with the player
     /// </summary>
     function CombatModel: TD3CombatModel;
-    /// <summary>The character the player looks at and talks to (UpdateFocus)</summary>
+    /// <summary>The character the player looks at and talks to, or the gui it looks at and clicks on (UpdateFocus)</summary>
     property Focus: TD3PlayerFocus read FFocus;
+    /// <summary>
+    ///   idPlayer::ActiveGui: focusUI (the objective system, the PDA, is not ported); nil when the player looks at no
+    ///   gui
+    /// </summary>
+    function ActiveGui: ID3HudGui;
+    /// <summary>
+    ///   The click of idPlayer::Weapon_GUI (the weapons call it when the attack button changes while a gui is active):
+    ///   the first button of the mouse, down or up, to the active gui, whose commands are handled with the entity of
+    ///   the gui, or with the player when it has none
+    /// </summary>
+    procedure ClickActiveGui(const ADown: Boolean);
+    /// <summary>
+    ///   idPlayer::HandleSingleGuiCommand: <c>addhealth</c> (a dose of 10 of the <c>gui_parm1</c> of the entity of the
+    ///   gui, up to 100 health) and <c>ready</c> (the impulse of the multiplayer: nothing); the commands of the PDA
+    ///   (<c>updatepda</c>, <c>updatepda2</c>, <c>stoppdavideo</c>, <c>playpdaaudio</c>, <c>stoppdaaudio</c>) are taken
+    ///   and do nothing (the objective system is not ported); <c>close</c>, <c>playpdavideo</c> and any other token
+    ///   are put back. A <c>;</c> is read and not handled
+    /// </summary>
+    function HandleSingleGuiCommand(const AEntityGui: TD3Entity; const ALexer: TIdLexer): Boolean; override;
     /// <summary>buttonMask: the buttons held that do nothing until they are released</summary>
     property ButtonMask: Integer read FButtonMask;
     /// <summary>
@@ -375,7 +399,8 @@ uses
   DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.PlayerMoveRules, DelphiDoom.D3Game.PlayerLanding,
   DelphiDoom.Collision.Types, DelphiDoom.D3Game.Physics.Player, DelphiDoom.D3Game.EntityFloor,
   DelphiDoom.D3Game.KillBox, DelphiDoom.D3Game.PlayerDamageCVars.Intf, DelphiDoom.D3Game.PlayerAnimationStates.Intf,
-  DelphiDoom.D3Game.PlayerPhysics.Types, DelphiDoom.D3Game.HudGuis.Intf, DelphiDoom.IdLib.Math.Math;
+  DelphiDoom.D3Game.PlayerPhysics.Types, DelphiDoom.D3Game.HudGuis.Intf, DelphiDoom.IdLib.Math.Math,
+  DelphiDoom.IdLib.Text.Token, System.StrUtils;
 
 const
   SProjectileClass: AnsiString = 'idProjectile';
@@ -449,7 +474,7 @@ begin
   FPowerUps := TD3PlayerPowerUps.Create;
   FJournal := TD3PlayerJournal.Create;
   FWeapons := TD3PlayerWeapons.Create(Self, AWorld, FInventory, WeaponLinks);
-  FFocus := TD3PlayerFocus.Create(Game);
+  FFocus := TD3PlayerFocus.Create(Game, FocusLinks);
   FInfluence := TD3PlayerInfluence.Create(Game);
   FItemNames.CaseSensitive := False;
   FItemNames.Duplicates := dupIgnore;
@@ -468,6 +493,7 @@ begin
   FreeAndNil(FHud);
   FInfluence.Free;
   FFocus.Free;
+  FGuiCommands.Free;
   FJournal.Free;
   FPowerUps.Free;
   FInventory.Free;
@@ -784,6 +810,19 @@ begin
       LSelf.FButtonMask := LSelf.FButtonMask or BUTTON_ATTACK;
       LSelf.FFocus.Character.TalkTo(LSelf);
     end;
+  Result.HasActiveGui :=
+    function: Boolean
+    var
+      LGui: ID3HudGui;
+    begin
+      LGui := LSelf.ActiveGui;
+      Result := Assigned(LGui);
+    end;
+  Result.ClickActiveGui :=
+    procedure(ADown: Boolean)
+    begin
+      LSelf.ClickActiveGui(ADown);
+    end;
   Result.IsWeaponBlocked :=
     function: Boolean
     begin
@@ -828,6 +867,148 @@ begin
     else
       FHud.ShowCharacter(False, '');
   end;
+end;
+
+function TD3Player.FocusLinks: TD3PlayerFocusLinks;
+var
+  LSelf: TD3Player;
+begin
+  // a local: a closure that captures the implicit Self is fragile at 64 bit
+  LSelf := Self;
+  Result.WriteInventory :=
+    procedure(AGui: ID3HudGui)
+    begin
+      LSelf.WriteFocusInventory(AGui);
+    end;
+  Result.HandleGuiCommands :=
+    procedure(AEntityGui: TD3Entity; ACommands: AnsiString)
+    begin
+      LSelf.HandleFocusGuiCommands(AEntityGui, ACommands);
+    end;
+  Result.StartSound :=
+    procedure(AName: AnsiString)
+    var
+      LLength: Integer;
+    begin
+      LSelf.StartSound(AName, D3_SND_CHANNEL_ANY, 0, LLength);
+    end;
+end;
+
+procedure TD3Player.WriteFocusInventory(const AGui: ID3HudGui);
+var
+  LIndex: Integer;
+  LName: AnsiString;
+  LMaxStamina: Single;
+begin
+  // going to see if we have anything in inventory a gui might be interested in: the port keeps the names of the items
+  // only (sorted), so their icon and text are empty and there is no inv_id; the PDAs (pdaSecurity) are not ported
+  AGui.SetStateInt('inv_count', FItemNames.Count);
+  for LIndex := 0 to FItemNames.Count - 1 do
+  begin
+    LName := AnsiString(FItemNames[LIndex]);
+    AGui.SetStateString(AnsiString(Format('inv_name_%d', [LIndex])), LName);
+    AGui.SetStateString(AnsiString(Format('inv_icon_%d', [LIndex])), '');
+    AGui.SetStateString(AnsiString(Format('inv_text_%d', [LIndex])), '');
+    AGui.SetStateInt(LName, 1);
+  end;
+  if Assigned(FStaminaCVar) then
+    LMaxStamina := FStaminaCVar.GetStamina
+  else
+    LMaxStamina := D3_DEFAULT_STAMINA;
+  AGui.SetStateString('player_health', AnsiString(IntToStr(Health)));
+  AGui.SetStateString('player_stamina', AnsiString(Format('%d%%', [Trunc(100.0 * GetStamina / LMaxStamina)])));
+  AGui.SetStateString('player_armor', AnsiString(Format('%d%%', [FArmor])));
+end;
+
+procedure TD3Player.HandleFocusGuiCommands(const AEntityGui: TD3Entity; const ACommands: AnsiString);
+begin
+  if (ACommands = '') or not Assigned(Game) then
+    Exit;
+  // idEntity::HandleGuiCommands of the player
+  if not Assigned(FGuiCommands) then
+    FGuiCommands := TD3EntityGuiCommands.Create(Game, World);
+  FGuiCommands.Handle(Self, AEntityGui, ACommands);
+end;
+
+function TD3Player.ActiveGui: ID3HudGui;
+begin
+  Result := nil;
+  if Assigned(FFocus) then
+    Result := FFocus.Gui;
+end;
+
+procedure TD3Player.ClickActiveGui(const ADown: Boolean);
+const
+  // sys->GenerateMouseButtonEvent( 1, down ): SE_KEY with K_MOUSE1
+  KEY_EVENT = 1;
+var
+  LGui: ID3HudGui;
+  LCommands: AnsiString;
+  LUpdateVisuals: Boolean;
+  LEntityGui: TD3Entity;
+begin
+  LCommands := '';
+  LGui := ActiveGui;
+  if Assigned(LGui) then
+    // updateVisuals: UpdateVisuals of the original is the comparison of the presenter at every frame
+    LCommands := LGui.HandleEvent(KEY_EVENT, K_MOUSE1, Ord(ADown), GameTime, LUpdateVisuals);
+  LEntityGui := FFocus.GuiEntity;
+  if Assigned(LEntityGui) then
+    HandleFocusGuiCommands(LEntityGui, LCommands)
+  else
+    HandleFocusGuiCommands(Self, LCommands);
+end;
+
+function TD3Player.HandleSingleGuiCommand(const AEntityGui: TD3Entity; const ALexer: TIdLexer): Boolean;
+const
+  // HEALTH_PER_DOSE of Player.cpp, the most health a dose gives
+  HEALTH_PER_DOSE = 10;
+  HEALTH_FULL = 100;
+  SDoseKey: AnsiString = 'gui_parm1';
+  STakenCommands: array[0..5] of string = ('ready', 'updatepda', 'updatepda2', 'stoppdavideo', 'playpdaaudio',
+    'stoppdaaudio');
+var
+  LToken: TIdToken;
+  LCommand: string;
+  LDoses, LAmount: Integer;
+  LGui: ID3HudGui;
+begin
+  Result := False;
+  LToken := TIdToken.Create;
+  if not ALexer.ReadToken(LToken) then
+    Exit;
+  if LToken.IsText(';') then
+    Exit;
+  LCommand := string(LToken.Text);
+  if SameText(LCommand, 'addhealth') then
+  begin
+    if Assigned(AEntityGui) and (Health < HEALTH_FULL) then
+    begin
+      LDoses := AEntityGui.SpawnArgs.GetInt(SDoseKey);
+      if LDoses >= HEALTH_PER_DOSE then
+        LAmount := HEALTH_PER_DOSE
+      else
+        LAmount := LDoses;
+      Dec(LDoses, LAmount);
+      AEntityGui.SpawnArgs.SetInt(SDoseKey, LDoses);
+      if Assigned(AEntityGui.Guis) then
+      begin
+        LGui := AEntityGui.Guis.Guis[0];
+        if Assigned(LGui) then
+          LGui.SetStateInt(SDoseKey, LDoses);
+      end;
+      if Health + LAmount > HEALTH_FULL then
+        ChangeHealth(HEALTH_FULL)
+      else
+        ChangeHealth(Health + LAmount);
+    end;
+    Exit(True);
+  end;
+  // ready is IMPULSE_17 (the ready of the multiplayer: nothing in single player); the commands of the PDA do nothing
+  // without the objective system; close and playpdavideo fall through to the token put back, as in the original
+  if MatchText(LCommand, STakenCommands) then
+    Exit(True);
+  ALexer.UnreadToken(LToken);
 end;
 
 // IsType( idProjectile::Type ) by the names of the type hierarchy (the projectiles are of the game, not of the player)
@@ -1829,7 +2010,8 @@ begin
   Result.LowAmmo := LWeapon.LowAmmo;
   Result.Ready := LWeapon.IsReady;
   Result.Icon := LWeapon.Icon;
-  Result.ShowCrosshair := LWeapon.ShowCrosshair;
+  // weapon targeting crosshair: not while the player looks at a gui (!GuiActive() of idPlayer::DrawHUD)
+  Result.ShowCrosshair := not FFocus.GuiActive and LWeapon.ShowCrosshair;
 end;
 
 function TD3Player.HudSlots: TD3HudWeaponSlots;

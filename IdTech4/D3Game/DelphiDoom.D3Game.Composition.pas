@@ -189,7 +189,7 @@ uses
   DelphiDoom.D3Game.Moveable, DelphiDoom.D3Game.Item.Moveable, DelphiDoom.D3Game.Item.MoveablePda,
   DelphiDoom.D3Game.Projectile, DelphiDoom.D3Game.DamageEffects, DelphiDoom.D3Game.ProjectileStats, DelphiDoom.D3Game.Projectile.Classes,
   DelphiDoom.D3Game.DamageZoneStats, DelphiDoom.D3Game.RadiusDamage, DelphiDoom.D3Game.RenderModelTrace,
-  DelphiDoom.D3Game.CombatLinkRunner,
+  DelphiDoom.D3Render.GuiTrace, DelphiDoom.D3Game.CombatLinkRunner,
   DelphiDoom.D3Game.CollisionModels, DelphiDoom.D3Game.RenderModelCollision,
   DelphiDoom.D3Game.StaticMaterialInfo, DelphiDoom.D3Game.Camera.Classes,
   DelphiDoom.D3Game.ModelDefParsers.Intf, DelphiDoom.D3Game.DeclModelDef, DelphiDoom.D3Game.Animated.Classes,
@@ -590,6 +590,8 @@ begin
     // the combat models of the actors: linked at the entity definitions just presented, traced by the clip with
     // idRenderWorld::ModelTrace (the projectiles hit the triangles of the actors)
     FClip.RenderModels := TD3RenderModelTrace.Create(FGame.RenderWorld, FRenderMaterials, FCatalog);
+    // idRenderWorld::GuiTrace on the same definitions: the focus of the player on the guis of the entities
+    FGame.RenderGuiTrace := TD3RenderGuiTrace.Create(FGame.RenderWorld.Defs, FRenderMaterials, ALog);
     FRunner := TD3CombatLinkRunner.Create(FRunner, FGame, LPresenter, FGame.RenderWorld);
     // gameLocal.smokeParticles: FreeSmokes before the frame, Init and Shutdown with the map
     if Assigned(FSmoke) then
