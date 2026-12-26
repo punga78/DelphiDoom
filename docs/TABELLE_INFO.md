@@ -523,7 +523,14 @@ il cambio di valore di un flag usato dai dati (scritti come numeri) compilavano 
   a mano (generato una volta da uno script di lavoro, non nel repository): `{$IF Declared(...)}` non evita l'errore di
   un nome inesistente dentro un `{$IF}` annidato (provato), quindi il generatore non poteva scriverlo per nomi DEHACKED
   che non sono costanti Pascal. **Limite**: il controllo dei flag e' statico; se un file di dati rigenerato accende
-  bit nuovi, la guardia non li segue da sola (va riscritta, come i nomi DEHACKED dei bit).
+  bit nuovi, la guardia non li segue da sola (va riscritta, come i nomi DEHACKED dei bit). Lo controlla il test
+  `DelphiDoom.Tests.TableExport.FlagGuard` (logica in `...TableExport.FlagCoverage`, solo codice di test): legge i quattro
+  `IdTech1\<Gioco>\<Gioco>.ddtables` e il blocco della guardia di `info.pas` e fallisce, nominando colonna, bit e
+  costante, se un bit acceso in una cosa o in uno stato non ha il termine `(NOME <> $valore)`. Non guarda la tabella delle
+  armi (non e' nel formato). Un bit della colonna `Mbf21Bits` delle cose non ha una costante Pascal con il nome DEHACKED:
+  se i dati lo accendessero il test fallirebbe e andrebbe deciso come coprirlo. Prova (2026-12-26): con `MF_SLIDE`
+  (`$2000`) acceso in `Player` di `Doom.ddtables` il caso `Doom` fallisce a Win32 e a Win64; progetto 222/222 senza la
+  modifica.
 - **Prova che la guardia ferma la compilazione** (Doom32, ogni file ripristinato byte per byte dopo la prova):
   `S_PUNCH`/`S_PUNCHDOWN` scambiati in `info_h` -> `F1054 statenum_t is not the enumeration of Doom.ddtables`;
   `MT_PLAYER`/`MT_POSSESSED` -> `mobjtype_t`; `SPR_TROO`/`SPR_SHTG` -> `spritenum_t`; `sfx_pistol`/`sfx_shotgn` in
