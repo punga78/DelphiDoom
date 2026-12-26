@@ -4,7 +4,7 @@
 {                                                                              }
 {  Written for this repository; licensed under the GNU General Public License, }
 {  version 2 or later. The cvar g_playerScript is of this port (the original   }
-{  always runs the script of the player).                                      }
+{  always runs the script of the player); it is on by default.                 }
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.D3Game.PlayerAnimations;
@@ -20,8 +20,9 @@ uses
 type
   /// <summary>
   ///   Gives the player its animator and its script when <c>g_playerScript</c> is on. The cvar is not in the
-  ///   original, where the player always has them: with it off (the default) the player is the one of before and the
-  ///   random sequence of the game does not change (the animations draw numbers of the game).
+  ///   original, where the player always has them: it is on by default, as in the original. With it off the player has
+  ///   no animator, no script and no combat model (the shots go through it) and the random sequence of the game is
+  ///   another one (the animations draw numbers of the game).
   /// </summary>
   TD3PlayerAnimations = class(TInterfacedObject, ID3PlayerAnimations)
   strict private
@@ -31,7 +32,7 @@ type
   public
     /// <summary>The name of the cvar</summary>
     const CVarName = 'g_playerScript';
-    /// <summary>Registers <c>g_playerScript</c> (0); the game is not owned</summary>
+    /// <summary>Registers <c>g_playerScript</c> (1); the game is not owned</summary>
     constructor Create(const ASystem: ICVarSystem; const AAnimation: ID3Animation; const AGame: ID3EntityGame);
     /// <inheritdoc/>
     function CreateAnimation: ID3PlayerAnimation;
@@ -56,7 +57,7 @@ begin
   FSystem := ASystem;
   FAnimation := AAnimation;
   FGame := AGame;
-  FSystem.Register(TCVarDefinition.Create(CVarName, '0', CVAR_GAME or CVAR_BOOL,
+  FSystem.Register(TCVarDefinition.Create(CVarName, '1', CVAR_GAME or CVAR_BOOL,
     'port only: the player has the animator of its model and runs object player of ai_player.script'));
 end;
 

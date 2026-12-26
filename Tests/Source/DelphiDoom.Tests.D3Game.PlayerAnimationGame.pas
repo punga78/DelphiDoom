@@ -52,6 +52,8 @@ type
     [Test]
     procedure SenzaGPlayerScriptIlGiocatoreNonDovrebbeAvereAnimazioni;
     [Test]
+    procedure DiDefaultIlGiocatoreDovrebbeAvereLeAnimazioni;
+    [Test]
     procedure IlCostruttoreDovrebbeEntrareNegliStatiDiBustoEGambe;
     [Test]
     procedure LoStatoDelBustoDovrebbeSuonareIlCiclo;
@@ -197,8 +199,9 @@ begin
   FConsole := TIdTech4Console.Create(FLogRef);
   FConsole.Init;
   FComposition := TD3GameComposition.Create(FFilesRef, FLogRef, FManager, FConsole.CVars);
-  if AScript then
-    FConsole.CVars.SetCVarString('g_playerScript', '1');
+  // the cvar is on by default: only the test without the script touches it
+  if not AScript then
+    FConsole.CVars.SetCVarString('g_playerScript', '0');
   FComposition.Loader.LoadMap(SMapName);
 end;
 
@@ -253,6 +256,13 @@ begin
     Inc(Result);
     LPosition := Pos(AText, LAll, LPosition + Length(AText));
   end;
+end;
+
+procedure TTestD3GamePlayerAnimationGame.DiDefaultIlGiocatoreDovrebbeAvereLeAnimazioni;
+begin
+  // nobody sets the cvar here
+  Load(True);
+  Assert.IsNotNull(LocalPlayer.Animation);
 end;
 
 procedure TTestD3GamePlayerAnimationGame.SenzaGPlayerScriptIlGiocatoreNonDovrebbeAvereAnimazioni;

@@ -35,7 +35,8 @@ type
     /// <summary>
     ///   The turret spawned in front of the player finds him with findEnemy, takes him as its enemy, sees him
     ///   (AI_ENEMY_VISIBLE, his last visible position), goes to state_Combat and launches its bullets with no
-    ///   other command; no idAI of the map takes him as an enemy
+    ///   other command, until it has killed him (the player has his combat model: g_playerScript is 1) and goes
+    ///   back to state_Idle with no enemy; no idAI of the map takes him as an enemy
     /// </summary>
     [Test]
     procedure LaTorrettaDovrebbeVedereIlGiocatoreESparareDaSola;
@@ -97,6 +98,8 @@ var
   LEnemy: TObject;
   LTurret: TD3AI;
   LSeen: TIdVec3;
+  LSeenDistance: Single;
+  LCombat: Boolean;
 begin
   LBase := Base;
   if LBase = '' then
@@ -159,13 +162,21 @@ begin
 
       LEnemyFrame := -1;
       LFirstShotFrame := -1;
+      LSeenDistance := -1;
+      LCombat := False;
       for LIndex := 1 to WATCH_FRAMES do
       begin
         LEngine.RunFrame;
         if (LEnemyFrame < 0) and (LTurret.Enemy.GetEnemy = LPlayer) then
           LEnemyFrame := LIndex;
+        if (LTurret.Enemy.GetEnemy = LPlayer) and (string(LTurret.ScriptState) = SStateCombat) then
+          LCombat := True;
         if (LFirstShotFrame < 0) and (LEngine.Game.ProjectileStats.GetLaunched > 0) then
+        begin
           LFirstShotFrame := LIndex;
+          // measured while he is alive: the dead player falls away from where he was seen
+          LSeenDistance := (LTurret.Enemy.LastVisibleEnemyPos - OriginOf(LPlayer)).Length;
+        end;
       end;
       LSeen := LTurret.Enemy.LastVisibleEnemyPos;
       System.Writeln(Format('mars_city1: the turret took the player as enemy at frame %d, shot first at frame %d, ' +
@@ -174,11 +185,13 @@ begin
         LEngine.Game.ProjectileStats.GetExploded, string(LTurret.ScriptState), LSeen.X, LSeen.Y, LSeen.Z],
         TFormatSettings.Invariant));
       Assert.IsTrue(LEnemyFrame > 0, 'the player as enemy');
-      Assert.IsTrue(LTurret.Enemy.GetEnemy = LPlayer, 'still the enemy');
-      Assert.AreEqual(SStateCombat, string(LTurret.ScriptState));
+      Assert.IsTrue(LCombat, 'state_Combat against the player');
       Assert.IsTrue(LFirstShotFrame > LEnemyFrame, 'the shots come after the enemy');
       Assert.IsTrue(LEngine.Game.ProjectileStats.GetLaunched > 1, 'launched');
-      Assert.IsTrue((LSeen - OriginOf(LPlayer)).Length < 1, 'the last visible position is the player''s');
+      Assert.IsTrue((LSeenDistance >= 0) and (LSeenDistance < 1), 'the last visible position is the player''s');
+      Assert.IsTrue(LPlayer.Health <= 0, 'the turret kills the player');
+      Assert.IsNull(LTurret.Enemy.GetEnemy, 'the dead player is no longer the enemy');
+      Assert.AreEqual('state_Idle', string(LTurret.ScriptState));
     finally
       LEngine.Free;
     end;
