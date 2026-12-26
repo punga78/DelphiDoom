@@ -1147,9 +1147,8 @@ begin
       begin
         // the ending of the campaign is the port's own, like the introduction: the original has no code for it
         if FSetup.Services.EndingsAfterCampaign and Assigned(FSetup.Services.Cinematics) then
-          // no transition: the scene is entered at once and updated after it, so a delay would skip that much of the
-          // animation
-          FSetup.Services.Host.SetNextScene(FSetup.Services.Scenes.CreateEnding(LRace), 0)
+          // the second of black of every other way out of the map: the animation starts at its first update, after it
+          FSetup.Services.Host.SetNextScene(FSetup.Services.Scenes.CreateEnding(LRace), 1.0)
         else
           ReturnToMainMenu;
       end

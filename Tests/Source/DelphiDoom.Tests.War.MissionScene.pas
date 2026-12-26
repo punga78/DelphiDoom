@@ -419,7 +419,10 @@ begin
     Scene.Conclude(wlrWin);
     Run(['run 3 1']);
     Scene.ContinueAfterGameOver;
-    Run(['run 2 1']);
+    // a second of black as after every other mission, then the first frame of the animation (issue #253)
+    Run(['run 58 1']);
+    Assert.AreEqual(-1, LLog.IndexOf(Format('update %s 0 False', [AAnimation])), 'ancora il nero: ' + LLog.CommaText);
+    Run(['run 4 1']);
     Assert.AreEqual(Ord(wstCinematics), Ord(FGame.Manager.Scene.GetSceneType), LLog.CommaText);
     Assert.IsTrue(LLog.IndexOf('open ' + AAnimation) >= 0, LLog.CommaText);
     Assert.IsTrue(LLog.IndexOf(Format('update %s 0 False', [AAnimation])) >= 0, LLog.CommaText);

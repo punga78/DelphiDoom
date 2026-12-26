@@ -68,6 +68,8 @@ const
   // the center of a peasant on the tile 9, 12, diagonal to the corner 10, 11 of a farm: 16.6 pixels from it
   FARM_CORNER_X = 146;
   FARM_CORNER_Y = 200;
+  // an entity id for the static tiles that stand for units that stand
+  BLOCKER_ID = 900;
 
 { TTestWarFollowBlocked }
 
@@ -174,8 +176,17 @@ end;
 procedure TTestWarFollowBlocked.DovrebbeContinuareLInseguimentoDiUnAttaccoAncheConLeRegoleDelPort;
 var
   LWorker: Integer;
+  LX: Integer;
+  LY: Integer;
 begin
-  // the follow of an attack or of an order stays the C's: the rule is only for the repair, the delivery and the gold
+  // the follow of an attack or of an order stays the C's: the rule is only for the repair, the delivery and the gold.
+  // Every other tile within two is taken, so the step of the port to a free tile (TWarStuckEscape), which would bring
+  // the worker to the farm, has nowhere to go
+  for LY := SITE_TILE to SITE_TILE + 4 do
+    for LX := SITE_TILE - 3 to SITE_TILE + 1 do
+      if ((LX <> SITE_TILE - 1) or (LY <> SITE_TILE + 2)) and
+        not ((LX in [SITE_TILE, SITE_TILE + 1]) and (LY in [SITE_TILE, SITE_TILE + 1])) then
+        FRig.Grid.SetStaticEntity(LX, LY, 1, 1, BLOCKER_ID);
   LWorker := FollowFarm(False);
   Assert.IsTrue(FRig.Machine.Contains(LWorker, WAR_STATE_FOLLOW), 'come nel C l''inseguimento continua');
 end;
