@@ -66,6 +66,8 @@ type
     procedure PressKey(AKey: TWarKey);
     procedure Click(AX, AY: Single);
     function SceneKind: TWarSceneType;
+    /// <summary>The milliseconds of the first update of the animation in the log; -1 if it had none</summary>
+    function FirstUpdateMilliseconds(const AName: string): Integer;
   public
     [Setup]
     procedure Setup;
@@ -107,6 +109,12 @@ type
     procedure DovrebbeLeggereLOpzioneNointro;
     [Test]
     procedure DovrebbeSuonareLeAnimazioniVereDelGiocoDosSeCiSono;
+    [Test]
+    procedure DovrebbeCominciareLIntroduzioneDalPrimoFotogrammaDopoLAttesa;
+    [Test]
+    procedure DovrebbeCominciareLIntroduzioneDopoIlLogoDalPrimoFotogramma;
+    [Test]
+    procedure DovrebbeCominciareIlFinaleDalPrimoFotogrammaDopoLAttesa;
   end;
 
 implementation
@@ -259,6 +267,49 @@ end;
 function TTestWarUiCinematics.SceneKind: TWarSceneType;
 begin
   Result := FGame.Manager.Scene.SceneType;
+end;
+
+function TTestWarUiCinematics.FirstUpdateMilliseconds(const AName: string): Integer;
+var
+  LIndex: Integer;
+  LParts: TArray<string>;
+begin
+  for LIndex := 0 to FLog.Count - 1 do
+    if FLog[LIndex].StartsWith('update ' + AName + ' ') then
+    begin
+      LParts := FLog[LIndex].Split([' ']);
+      Exit(StrToInt(LParts[2]));
+    end;
+  Result := -1;
+end;
+
+procedure TTestWarUiCinematics.DovrebbeCominciareLIntroduzioneDalPrimoFotogrammaDopoLAttesa;
+begin
+  // issue #253: the scene is entered at once and updated after the 0.3 s of black; the first update asked for 300 ms
+  NewGame(TFakeDirector.Create(FLog), False);
+  FGame.Manager.SetNextScene(FGame.Scenes.CreateIntroduction, 0.3);
+  Tick(40);
+  Assert.AreEqual(0, FirstUpdateMilliseconds('CAVE1'), FLog.CommaText);
+end;
+
+procedure TTestWarUiCinematics.DovrebbeCominciareLIntroduzioneDopoIlLogoDalPrimoFotogramma;
+begin
+  // the logo asks for the introduction with 0.3 s of black
+  NewGame(TFakeDirector.Create(FLog), True);
+  FGame.Manager.SetNextScene(FGame.Scenes.CreateBlizzard, 0);
+  Tick(260);
+  Assert.AreEqual(0, FirstUpdateMilliseconds('CAVE1'), FLog.CommaText);
+end;
+
+procedure TTestWarUiCinematics.DovrebbeCominciareIlFinaleDalPrimoFotogrammaDopoLAttesa;
+begin
+  // the map asks for the ending with 1 s of black, as for every other way out of it
+  NewGame(TFakeDirector.Create(FLog), False);
+  FGame.Manager.SetNextScene(FGame.Scenes.CreateEnding(wraHumans), 1.0);
+  Tick(40);
+  Assert.AreEqual(-1, FirstUpdateMilliseconds('HFINALE'), 'ancora il nero');
+  Tick(40);
+  Assert.AreEqual(0, FirstUpdateMilliseconds('HFINALE'), FLog.CommaText);
 end;
 
 procedure TTestWarUiCinematics.DovrebbeSuonareLeAnimazioniInOrdineEAndareAlMenu;

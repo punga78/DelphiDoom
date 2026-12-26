@@ -33,7 +33,8 @@ type
   ///   an IWarMovementSteering (the flow fields and the avoidance of the units, issue #195: TWarFlowSteering) a unit goes
   ///   straight to the next waypoint: it is what the original does on a free field with no other unit near, and what the
   ///   golden of the first slice covers. With one, the third and the fourth pass belong to it. A unit that does not get
-  ///   closer by 4 pixels for 3 seconds gives up (BLOCKED)
+  ///   closer by 4 pixels for 3 seconds gives up (BLOCKED). With the rules of the port (Context.PortMovement) a pass of
+  ///   TWarStuckEscape after the adjusted velocity sends a unit kept still to the nearest free tile
   /// </summary>
   TWarMoveState = class
     strict private
@@ -78,7 +79,7 @@ implementation
 uses
   DelphiDoom.War.Map.Types, DelphiDoom.War.Model.Math, DelphiDoom.War.Model.ActionTable,
   DelphiDoom.War.Model.UnitGeometry, DelphiDoom.War.Model.StateStorage, DelphiDoom.War.Model.StraightSteering,
-  DelphiDoom.War.Model.Intf, DelphiDoom.War.Model.State.Follow;
+  DelphiDoom.War.Model.Intf, DelphiDoom.War.Model.State.Follow, DelphiDoom.War.Model.StuckEscape;
 
 const
   // the constants of war_state_machine_move.c, as 32 bit floats
@@ -428,6 +429,9 @@ begin
     RunPass(AMachine, UpdatePreferredVelocity);
     RunPass(AMachine, UpdateAdjustedVelocity);
   end;
+  // rule of the port: a unit that the avoidance keeps still steps to the nearest free tile (issue #253)
+  if AMachine.Context.PortMovement then
+    RunPass(AMachine, TWarStuckEscape.Apply);
   RunPass(AMachine, UpdatePosition);
   RunPass(AMachine, UpdateProgressAndRecovery);
   RunPass(AMachine, KeepVelocity);

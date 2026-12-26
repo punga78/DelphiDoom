@@ -249,7 +249,8 @@ procedure TTestWarSaveSnapshot.DovrebbeAvereRecordDegliStatiDellaStessaDimension
 begin
   // the storage of the states writes each state as its record: idle, move, patrol, follow, attack, gold, mining, wood,
   // chopping, deliver, death, collapse, train, upgrade, build, repair, repairing, cast, wait
-  Assert.AreEqual('32 616 552 48 40 32 32 40 40 40 24 24 56 48 48 32 32 40 32', Format('%d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d', [SizeOf(TWarStateIdle),
+  // the move has the fields of the step to a free tile (issue #253: 616 before)
+  Assert.AreEqual('32 632 552 48 40 32 32 40 40 40 24 24 56 48 48 32 32 40 32', Format('%d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d', [SizeOf(TWarStateIdle),
     SizeOf(TWarStateMove), SizeOf(TWarStatePatrol), SizeOf(TWarStateFollow), SizeOf(TWarStateAttack),
     SizeOf(TWarStateGold), SizeOf(TWarStateMining), SizeOf(TWarStateWood), SizeOf(TWarStateChopping),
     SizeOf(TWarStateDeliver), SizeOf(TWarStateDeath), SizeOf(TWarStateCollapse), SizeOf(TWarStateTrain),

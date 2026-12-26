@@ -42,6 +42,7 @@ type
     FNextIndex: Integer;
     FScene: IFlicScene;
     FStartRealTime: Double;
+    FClockPending: Boolean;
     FImage: TWarImage;
     FDone: Boolean;
     procedure OpenNext;
@@ -120,6 +121,9 @@ begin
   if Assigned(Services.Audio) then
     Services.Audio.StopMusic;
   OpenNext;
+  // the manager enters a scene at once and updates it only after the transition (0.3 s after the logo, 1 s after the
+  // last mission): the first animation starts at its first update, or it would skip that much of itself (issue #253)
+  FClockPending := True;
 end;
 
 function TWarSceneCinematics.SkipRequested(out ASkipAll: Boolean): Boolean;
@@ -162,6 +166,11 @@ begin
   begin
     Finish;
     Exit;
+  end;
+  if FClockPending then
+  begin
+    FStartRealTime := Services.Host.RealTime;
+    FClockPending := False;
   end;
   LSkip := SkipRequested(LSkipAll);
   LFrame := FScene.Update(Round((Services.Host.RealTime - FStartRealTime) * 1000), LSkip);

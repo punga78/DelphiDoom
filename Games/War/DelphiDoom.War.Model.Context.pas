@@ -200,7 +200,8 @@ type
     ///   gathering of gold, as the one of the repair, ends after a blocked move if the unit is in range in tiles
     ///   (TWarFollowState.EnoughInRange: the avoidance kept workers a pixel farther than the distance of the follow,
     ///   beside the hall or the mine, for minutes); the follows of an attack or an order stay the C's; (3) a worker that
-    ///   is inside a town hall that disappears comes out visible (the original never draws it again)
+    ///   is inside a town hall that disappears comes out visible (the original never draws it again); (4) a moving unit
+    ///   that the avoidance has kept still for 2 seconds goes to the nearest free tile (TWarStuckEscape)
     /// </summary>
     property PortMovement: Boolean read FPortMovement write FPortMovement;
     /// <summary>The clock: the game writes the time and the length of each tic here</summary>

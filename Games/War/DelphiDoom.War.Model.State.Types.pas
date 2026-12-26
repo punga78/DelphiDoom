@@ -65,6 +65,15 @@ type
     RvoPosition: TWarVec2;
     /// <summary>rvoNumCandidates: the velocities tried by the avoidance this tic (0 when it did not run)</summary>
     RvoNumCandidates: Integer;
+    /// <summary>
+    ///   Of the port (issue #253, TWarStuckEscape): the avoidance kept the unit still and it is going to the center of the
+    ///   nearest free tile, EscapeTarget, for EscapeTime seconds so far
+    /// </summary>
+    Escaping: Boolean;
+    /// <summary>Of the port: the center of the free tile that the unit goes to while Escaping</summary>
+    EscapeTarget: TWarVec2;
+    /// <summary>Of the port: how long the unit has been going to EscapeTarget</summary>
+    EscapeTime: Single;
   end;
 
   PWarStateMove = ^TWarStateMove;
