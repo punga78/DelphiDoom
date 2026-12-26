@@ -4,11 +4,11 @@
 {                                                                              }
 {  Port of Doom 3 (id Software): game\Projectile.h, Projectile.cpp             }
 {  (idProjectile: Spawn, Create, Launch, Think, Collide, DefaultDamageEffect,  }
-{  AddDefaultDamageEffect, Killed, Fizzle, Explode, Event_RadiusDamage and    }
-{  the events; the fly smoke over ID3SmokeEmitter). The light of the           }
-{  projectile and of the explosion, the thruster, the debris (idDebris), the   }
-{  alert of the AI, the network, Save and Restore are not ported; the guided,  }
-{  soul cube and BFG projectiles neither.                                      }
+{  AddDefaultDamageEffect, Killed, Fizzle, Explode, Event_RadiusDamage, Save,  }
+{  Restore and the events; the fly smoke over ID3SmokeEmitter). The light of   }
+{  the projectile and of the explosion, the thruster, the debris (idDebris),    }
+{  the network are not ported; the guided, soul cube and BFG projectiles       }
+{  neither.                                                                    }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -32,7 +32,8 @@ uses
   DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.ClassSystem, DelphiDoom.D3Game.EntityEvents,
   DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Local, DelphiDoom.D3Game.PhysicsRigidBody,
   DelphiDoom.D3Game.GravityCVar.Intf, DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.DamageEffect.Intf,
-  DelphiDoom.D3Game.ProjectileStats.Intf, DelphiDoom.Decl.Particle.Intf, DelphiDoom.D3Game.SmokeEmitter.Intf;
+  DelphiDoom.D3Game.ProjectileStats.Intf, DelphiDoom.Decl.Particle.Intf, DelphiDoom.D3Game.SmokeEmitter.Intf,
+  DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>projectileState_t</summary>
@@ -142,6 +143,21 @@ type
     procedure RadiusDamage(const AIgnore: TD3Entity);
     /// <summary>idProjectile::GetOwner</summary>
     function GetOwner: TD3Entity;
+    /// <summary>
+    ///   idProjectile::Save: the owner, the flags, the thrust, the times of the light, the fly smoke, the state, the
+    ///   damage power and the body (the light itself and the thruster are not ported)
+    /// </summary>
+    class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
+    /// <summary>
+    ///   idProjectile::Restore over the projectile spawned again by the restore (a projectile is born after the map):
+    ///   the body of the spawn takes the state of the save and the owner of its clip model.
+    ///   <para>Difference: with a fly smoke the original emits one particle with gameLocal.random.RandomFloat() (after
+    ///   the seed of the save: the restored game drew one number more); here no particle and no number, as no
+    ///   restore of the port draws.</para>
+    /// </summary>
+    class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
+    /// <summary>True: a projectile in the air or in a hand at the save is spawned again by the restore</summary>
+    function RespawnsForRestore: Boolean; override;
     /// <summary>The state of the projectile</summary>
     property State: TD3ProjectileState read FState;
     /// <summary>The body; nil if the projectile has no clip model</summary>
@@ -180,6 +196,8 @@ const
   SPLASH_REMOVE_DELAY: Double = 0.10;
   // the default of g_gravity
   DEFAULT_GRAVITY = 1066.0;
+  SSaveBody: AnsiString = 'idProjectile::Restore: the rigid body differs from the save';
+  SSaveState = 'idProjectile::Restore: invalid state (%d)';
 
 constructor TD3Projectile.Create(const AGame: TD3GameLocal; const ARegistry: TDoomScriptEventRegistry;
   const AGravity: ID3GravityCVar; const AStats: ID3ProjectileStats; const ASmoke: ID3SmokeEmitter);
@@ -295,6 +313,82 @@ end;
 function TD3Projectile.GetOwner: TD3Entity;
 begin
   Result := FOwner.GetEntity(Game);
+end;
+
+class procedure TD3Projectile.SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame);
+var
+  LProjectile: TD3Projectile;
+  LSmokeName: AnsiString;
+begin
+  LProjectile := TD3Projectile(AInstance);
+  ASave.WriteInt(LProjectile.FOwner.Value);
+  // projectileFlags (noSplashDamage is set by none of the ported classes)
+  ASave.WriteBool(LProjectile.FDetonateOnWorld);
+  ASave.WriteBool(LProjectile.FDetonateOnActor);
+  ASave.WriteBool(LProjectile.FRandomShaderSpin);
+  ASave.WriteBool(LProjectile.FIsTracer);
+  ASave.WriteFloat(LProjectile.FThrust);
+  ASave.WriteInt(LProjectile.FThrustEnd);
+  ASave.WriteInt(LProjectile.FLightStartTime);
+  ASave.WriteInt(LProjectile.FLightEndTime);
+  // WriteParticle writes the name of the declaration; the flag is the smokeFly != NULL of the original, which the
+  // port keeps also when the game has no smoke (the random number of EmitSmoke is drawn all the same)
+  ASave.WriteBool(LProjectile.FSmokeFly);
+  LSmokeName := '';
+  if LProjectile.FSmokeFly then
+    LSmokeName := LProjectile.SpawnArgs.GetString('smoke_fly');
+  ASave.WriteString(LSmokeName);
+  ASave.WriteInt(LProjectile.FSmokeFlyTime);
+  ASave.WriteInt(Ord(LProjectile.FState));
+  ASave.WriteFloat(LProjectile.FDamagePower);
+  ASave.WriteBool(Assigned(LProjectile.FBody));
+  if Assigned(LProjectile.FBody) then
+    LProjectile.FBody.SaveTo(ASave);
+end;
+
+class procedure TD3Projectile.RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame);
+var
+  LProjectile: TD3Projectile;
+  LSmokeName: AnsiString;
+  LState: Integer;
+begin
+  LProjectile := TD3Projectile(AInstance);
+  LProjectile.FOwner := TD3EntityPtr.FromValue(ARestore.ReadInt);
+  LProjectile.FDetonateOnWorld := ARestore.ReadBool;
+  LProjectile.FDetonateOnActor := ARestore.ReadBool;
+  LProjectile.FRandomShaderSpin := ARestore.ReadBool;
+  LProjectile.FIsTracer := ARestore.ReadBool;
+  LProjectile.FThrust := ARestore.ReadFloat;
+  LProjectile.FThrustEnd := ARestore.ReadInt;
+  LProjectile.FLightStartTime := ARestore.ReadInt;
+  LProjectile.FLightEndTime := ARestore.ReadInt;
+  LProjectile.FSmokeFly := ARestore.ReadBool;
+  LSmokeName := ARestore.ReadString;
+  LProjectile.FSmokeFlyParticle := nil;
+  if (LSmokeName <> '') and Assigned(LProjectile.FSmoke) then
+    LProjectile.FSmokeFlyParticle := LProjectile.FSmoke.FindSmoke(LSmokeName);
+  LProjectile.FSmokeFlyTime := ARestore.ReadInt;
+  LState := ARestore.ReadInt;
+  if (LState < Ord(Low(TD3ProjectileState))) or (LState > Ord(High(TD3ProjectileState))) then
+    ARestore.Error(AnsiString(Format(SSaveState, [LState])));
+  LProjectile.FState := TD3ProjectileState(LState);
+  LProjectile.FDamagePower := ARestore.ReadFloat;
+  // the spawn made the body (SpawnProjectile): a projectile with no clip model has none, in the save and here
+  if ARestore.ReadBool <> Assigned(LProjectile.FBody) then
+    ARestore.Error(SSaveBody);
+  if Assigned(LProjectile.FBody) then
+  begin
+    LProjectile.FBody.RestoreFrom(ARestore);
+    // physicsObj.GetClipModel()->SetOwner( owner ) of Create: the clip model does not hit its owner
+    LProjectile.FBody.GetClipModel.Owner := LProjectile.GetOwner;
+  end;
+  // the original emits here one particle of the fly smoke with gameLocal.random.RandomFloat(): not done, the restore
+  // of the port draws no number (TD3GameSaveGame checks it); the next Think emits the smoke
+end;
+
+function TD3Projectile.RespawnsForRestore: Boolean;
+begin
+  Result := True;
 end;
 
 function TD3Projectile.GameGravity: TIdVec3;

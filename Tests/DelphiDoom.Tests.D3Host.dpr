@@ -466,6 +466,8 @@ uses
   DelphiDoom.Tests.D3Game.MarsCityHud in 'Source\DelphiDoom.Tests.D3Game.MarsCityHud.pas',
   DelphiDoom.Tests.D3Game.MarsCityModels in 'Source\DelphiDoom.Tests.D3Game.MarsCityModels.pas',
   DelphiDoom.Tests.D3Game.MarsCityWeapon in 'Source\DelphiDoom.Tests.D3Game.MarsCityWeapon.pas',
+  DelphiDoom.Tests.D3Game.MarsCityWeapons in 'Source\DelphiDoom.Tests.D3Game.MarsCityWeapons.pas',
+  DelphiDoom.Tests.D3Game.SaveProjectiles in 'Source\DelphiDoom.Tests.D3Game.SaveProjectiles.pas',
   DelphiDoom.Tests.D3Game.MarsCityIntro in 'Source\DelphiDoom.Tests.D3Game.MarsCityIntro.pas',
   DelphiDoom.Tests.D3Game.MarsCityPlayerPhysics in 'Source\DelphiDoom.Tests.D3Game.MarsCityPlayerPhysics.pas',
   DelphiDoom.Tests.D3Game.PlayerStartGame in 'Source\DelphiDoom.Tests.D3Game.PlayerStartGame.pas',

@@ -3,7 +3,8 @@
 {  DelphiDoom: Doom 3 game library - the weapon of the player (contract)       }
 {                                                                              }
 {  What the fire of idWeapon (Event_LaunchProjectiles, the ammo events,        }
-{  GetGlobalJointTransform) reads of the weapon entity and of its owner.       }
+{  GetGlobalJointTransform) reads of the weapon entity and of its owner, and   }
+{  the projectile that createProjectile left in the hand.                      }
 {  Written for the repository.                                                 }
 {                                                                              }
 {  Licensed under the GNU General Public License, version 2 or later           }
@@ -16,7 +17,8 @@ unit DelphiDoom.D3Game.Weapon.Intf;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Geometry.Bounds;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Geometry.Bounds,
+  DelphiDoom.D3Game.Missile.Intf;
 
 type
   /// <summary>The weapon entity and the player that holds it, as the fire of idWeapon sees them</summary>
@@ -57,6 +59,12 @@ type
     procedure PostEjectBrass(const ADelay: Integer);
     /// <summary>idWeapon::MuzzleFlashLight (the light of the flash)</summary>
     procedure MuzzleFlashLight;
+    /// <summary>
+    ///   <c>projectileEnt</c> of Event_LaunchProjectiles: the projectile made by <c>createProjectile</c> (a grenade in
+    ///   the hand), shown, unbound and forgotten by the weapon; nil if there is none. An entity that is not an
+    ///   idProjectile is an error of the game
+    /// </summary>
+    function TakeHeldProjectile: ID3MissileProjectile;
   end;
 
 implementation

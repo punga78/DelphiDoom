@@ -60,6 +60,7 @@ uses
   DelphiDoom.Tests.D3Game.SightParity in 'Source\DelphiDoom.Tests.D3Game.SightParity.pas',
   DelphiDoom.Tests.D3Game.WeaponScenario in 'Source\DelphiDoom.Tests.D3Game.WeaponScenario.pas',
   DelphiDoom.Tests.D3Game.WeaponParity in 'Source\DelphiDoom.Tests.D3Game.WeaponParity.pas',
+  DelphiDoom.Tests.D3Game.WeaponHeldProjectile in 'Source\DelphiDoom.Tests.D3Game.WeaponHeldProjectile.pas',
   DelphiDoom.Tests.D3Game.ViewScenario in 'Source\DelphiDoom.Tests.D3Game.ViewScenario.pas',
   DelphiDoom.Tests.D3Game.ViewParity in 'Source\DelphiDoom.Tests.D3Game.ViewParity.pas',
   DelphiDoom.Tests.D3Game.FakePlaneWorld in 'Source\DelphiDoom.Tests.D3Game.FakePlaneWorld.pas',

@@ -53,6 +53,8 @@ type
     FWorldDiversity: Single;
     FWorldTimeOffset: Single;
     FOwner: TObject;
+    // the projectile of createProjectile (the command hold); nil for none
+    FHeld: ID3MissileProjectile;
     procedure ReadDef(const AAmmoInClip: Integer);
     procedure Command(const AWords: TArray<string>);
     function Action(const AWords: TArray<string>): Boolean;
@@ -114,6 +116,8 @@ type
     procedure PostEjectBrass(const ADelay: Integer);
     /// <inheritdoc/>
     procedure MuzzleFlashLight;
+    /// <inheritdoc/>
+    function TakeHeldProjectile: ID3MissileProjectile;
   end;
 
 implementation
@@ -187,6 +191,7 @@ end;
 
 destructor TD3WeaponScenarioRunner.Destroy;
 begin
+  FHeld := nil;
   FreeAndNil(FFire);
   FOwner.Free;
   FWorldJoints.Free;
@@ -342,6 +347,12 @@ begin
     if FHasWorldModel then
       LLine := LLine + ' ' + Bits(FWorldDiversity) + ' ' + Bits(FWorldTimeOffset);
     FOut.Add(LLine);
+  end
+  else if LCommand = 'hold' then
+  begin
+    // createProjectile: a projectile kept for the next launch (not a command of the harness)
+    FOut.Add('HOLD');
+    FHeld := TD3MissileFakeProjectile.Create(FOut, FProjectileBounds, FProjectileAxis);
   end
   else if LCommand = 'useammo' then
     FFire.UseAmmo(StrToInt(AWords[1]))
@@ -520,6 +531,14 @@ end;
 procedure TD3WeaponScenarioRunner.MuzzleFlashLight;
 begin
   FOut.Add('LIGHT');
+end;
+
+function TD3WeaponScenarioRunner.TakeHeldProjectile: ID3MissileProjectile;
+begin
+  Result := FHeld;
+  FHeld := nil;
+  if Assigned(Result) then
+    FOut.Add('TAKE');
 end;
 
 end.
