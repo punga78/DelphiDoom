@@ -286,6 +286,11 @@ type
     procedure MakeCinematic;
     /// <summary>health = value: for the classes that give health (the damage goes through <c>Damage</c>)</summary>
     procedure ChangeHealth(const AValue: Integer);
+    /// <summary>
+    ///   thinkFlags as idEntity::Restore read them, for a class whose restore made its physics again after them (the
+    ///   Activate of SetPhysics wakes the entity up); the active list and the counters of the game are not touched
+    /// </summary>
+    procedure RestoreThinkFlags(const AFlags: Integer);
     property World: ID3EntityWorld read FWorld;
     /// <summary>The game services of the entity classes; nil if the world is not a game</summary>
     property Game: ID3EntityGame read FGame;
@@ -379,6 +384,12 @@ type
     ///   entity is refused before anything is written, with this text after the class name.
     /// </summary>
     function UnsavedState: AnsiString; virtual;
+    /// <summary>
+    ///   Whether an entity of this class born after the map (an item given, a debris) can be saved: the restore spawns
+    ///   it again from its spawn arguments at its number and spawn id, then its classes read the rest. False here: a
+    ///   class says true only when its Restore holds what the code that made it did after the spawn
+    /// </summary>
+    function RespawnsForRestore: Boolean; virtual;
     /// <summary>idEntity::Think: nothing here (the original runs the physics and presents the entity)</summary>
     procedure Think; virtual;
     /// <summary>idEntity::SetModel: the render model; nothing here without a renderer (idAnimatedEntity overrides)</summary>
@@ -979,6 +990,11 @@ begin
   for LIndex := 0 to D3_MAX_SHADER_PARMS - 1 do
     LEntity.FShaderParms[LIndex] := ARestore.ReadFloat;
   LCurrentDefault := ARestore.ReadBool;
+  // an entity born after the map, spawned again for the restore, whose class makes its physics after the spawn (the
+  // Launch of a debris): the SetPhysics of that class took the clip model of the default physics away
+  if (not LCurrentDefault) and Assigned(LEntity.FDefaultPhysics) and (LEntity.FPhysics = LEntity.FDefaultPhysics) and
+    LEntity.RespawnsForRestore then
+    LEntity.FDefaultPhysics.SetClipModel(nil);
   LPhysics := nil;
   if Assigned(LEntity.FDefaultPhysics) then
     LPhysics := LEntity.FDefaultPhysics as TObject;
@@ -997,6 +1013,16 @@ end;
 function TD3Entity.UnsavedState: AnsiString;
 begin
   Result := '';
+end;
+
+function TD3Entity.RespawnsForRestore: Boolean;
+begin
+  Result := False;
+end;
+
+procedure TD3Entity.RestoreThinkFlags(const AFlags: Integer);
+begin
+  FThinkFlags := AFlags;
 end;
 
 procedure TD3Entity.SpawnGuis;

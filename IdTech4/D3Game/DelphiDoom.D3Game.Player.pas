@@ -588,6 +588,7 @@ var
   LValue: Integer;
   LNumber: Integer;
   LTarget: TD3Entity;
+  LHudTime: Integer;
 begin
   LPlayer := TD3Player(AInstance);
   LPlayer.FSpectating := ARestore.ReadBool;
@@ -637,7 +638,12 @@ begin
   if ARestore.ReadBool <> Assigned(LPlayer.FHud) then
     ARestore.Error(SSaveHud);
   if Assigned(LPlayer.FHud) then
-    LPlayer.FHud.RestoreFrom(ARestore);
+  begin
+    LHudTime := 0;
+    if Assigned(LPlayer.Game) then
+      LHudTime := LPlayer.Game.GetTime;
+    LPlayer.FHud.RestoreFrom(ARestore, LHudTime);
+  end;
   LPlayer.FButtonMask := ARestore.ReadInt;
   LPlayer.FFocus.RestoreFrom(ARestore);
   LPlayer.FInfluence.RestoreFrom(ARestore);

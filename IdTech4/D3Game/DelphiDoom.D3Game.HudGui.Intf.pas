@@ -12,6 +12,9 @@ unit DelphiDoom.D3Game.HudGui.Intf;
 
 interface
 
+uses
+  System.SysUtils;
+
 type
   /// <summary>
   ///   The part of idUserInterface that idPlayer uses on its hud, its cursor and the gui of an entity it looks at
@@ -48,6 +51,16 @@ type
     procedure Trigger(const ATime: Integer);
     /// <summary>idUserInterface::Redraw: the windows drawn at that time</summary>
     procedure Redraw(const ATime: Integer);
+    /// <summary>
+    ///   idUserInterface::WriteToSaveGame: the state dictionary, the flags, the time, the cursor and the windows of the
+    ///   gui as a block of bytes that only <c>RestoreState</c> of a gui of the same file reads
+    /// </summary>
+    function SaveState: TBytes;
+    /// <summary>
+    ///   idUserInterface::ReadFromSaveGame of a block of <c>SaveState</c>: false when the block does not fit the gui
+    ///   (it ends early, a count or a length is wrong), as the original answers when the ui failed to read
+    /// </summary>
+    function RestoreState(const AData: TBytes): Boolean;
   end;
 
 implementation

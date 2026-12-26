@@ -12,7 +12,7 @@ unit DelphiDoom.Tests.D3Game.FakeHudGuis;
 interface
 
 uses
-  System.Classes, System.Generics.Collections, DelphiDoom.D3Game.HudGui.Intf, DelphiDoom.D3Game.HudGuis.Intf,
+  System.SysUtils, System.Classes, System.Generics.Collections, DelphiDoom.D3Game.HudGui.Intf, DelphiDoom.D3Game.HudGuis.Intf,
   DelphiDoom.D3Game.HudCVars.Intf;
 
 type
@@ -61,6 +61,10 @@ type
     procedure Trigger(const ATime: Integer);
     /// <inheritdoc/>
     procedure Redraw(const ATime: Integer);
+    /// <summary>The state, its keys sorted, as the number of keys and each key and value (no line written)</summary>
+    function SaveState: TBytes;
+    /// <summary>The state of a <c>SaveState</c> in place of this one, and a line <c>RESTORE</c> with its keys</summary>
+    function RestoreState(const AData: TBytes): Boolean;
     /// <summary>What IsInteractive answers</summary>
     property Interactive: Boolean read FInteractive write FInteractive;
     /// <summary>The commands of every Activate</summary>
@@ -120,9 +124,6 @@ type
   end;
 
 implementation
-
-uses
-  System.SysUtils;
 
 { TD3FakeHudGui }
 
@@ -223,6 +224,84 @@ end;
 procedure TD3FakeHudGui.Redraw(const ATime: Integer);
 begin
   Add(Format('REDRAW %d', [ATime]));
+end;
+
+function TD3FakeHudGui.SaveState: TBytes;
+var
+  LKeys: TArray<AnsiString>;
+  LKey: AnsiString;
+  LStream: TBytesStream;
+
+  procedure WriteText(const AText: AnsiString);
+  var
+    LLength: Integer;
+  begin
+    LLength := Length(AText);
+    LStream.WriteBuffer(LLength, SizeOf(LLength));
+    if LLength > 0 then
+      LStream.WriteBuffer(AText[1], LLength);
+  end;
+
+begin
+  LKeys := FState.Keys.ToArray;
+  TArray.Sort<AnsiString>(LKeys);
+  LStream := TBytesStream.Create;
+  try
+    WriteText(AnsiString(IntToStr(Length(LKeys))));
+    for LKey in LKeys do
+    begin
+      WriteText(LKey);
+      WriteText(FState[LKey]);
+    end;
+    Result := Copy(LStream.Bytes, 0, LStream.Size);
+  finally
+    LStream.Free;
+  end;
+end;
+
+function TD3FakeHudGui.RestoreState(const AData: TBytes): Boolean;
+var
+  LStream: TBytesStream;
+  LCount, LIndex: Integer;
+  LKey: AnsiString;
+
+  function ReadText(out AText: AnsiString): Boolean;
+  var
+    LLength: Integer;
+  begin
+    AText := '';
+    if LStream.Read(LLength, SizeOf(LLength)) <> SizeOf(LLength) then
+      Exit(False);
+    if (LLength < 0) or (LLength > LStream.Size - LStream.Position) then
+      Exit(False);
+    SetLength(AText, LLength);
+    if LLength > 0 then
+      LStream.ReadBuffer(AText[1], LLength);
+    Result := True;
+  end;
+
+var
+  LText, LValue: AnsiString;
+begin
+  LStream := TBytesStream.Create(AData);
+  try
+    if not ReadText(LText) then
+      Exit(False);
+    LCount := StrToIntDef(string(LText), -1);
+    if LCount < 0 then
+      Exit(False);
+    FState.Clear;
+    for LIndex := 1 to LCount do
+    begin
+      if not (ReadText(LKey) and ReadText(LValue)) then
+        Exit(False);
+      FState.AddOrSetValue(LKey, LValue);
+    end;
+    Add(Format('RESTORE %d', [LCount]));
+    Result := LStream.Position = LStream.Size;
+  finally
+    LStream.Free;
+  end;
 end;
 
 { TD3FakeHudGuis }

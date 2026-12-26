@@ -94,8 +94,13 @@ type
     procedure Explode;
     /// <summary>idDebris::Save: the owner, the rigid body, the smoke and the bounce sound</summary>
     class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
-    /// <summary>idDebris::Restore</summary>
+    /// <summary>
+    ///   idDebris::Restore; the rigid body of the save is made first when the debris has none (spawned again by the
+    ///   restore, without Launch)
+    /// </summary>
     class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
+    /// <summary>True: a debris spawned again by the restore gets the body of the save (RestoreClass)</summary>
+    function RespawnsForRestore: Boolean; override;
     /// <summary>The rigid body; nil until <c>Launch</c> or without the clip of the game</summary>
     property Body: TD3PhysicsRigidBody read FBody;
     /// <summary>smokeFlyTime: the start of the smoke, 0 when there is none</summary>
@@ -106,7 +111,8 @@ implementation
 
 uses
   System.SysUtils, DelphiDoom.DoomScript.Types, DelphiDoom.MathCore.Float.Angles,
-  DelphiDoom.MathCore.Float.Conversions, DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.TraceModel,
+  DelphiDoom.MathCore.Float.Conversions, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds,
+  DelphiDoom.Geometry.TraceModel,
   DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.Types;
 
 const
@@ -472,10 +478,25 @@ end;
 class procedure TD3Debris.RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame);
 var
   LDebris: TD3Debris;
+  LHasBody: Boolean;
+  LThinkFlags: Integer;
 begin
   LDebris := TD3Debris(AInstance);
   LDebris.FOwner := TD3EntityPtr.FromValue(ARestore.ReadInt);
-  if ARestore.ReadBool <> Assigned(LDebris.FBody) then
+  LHasBody := ARestore.ReadBool;
+  // a debris born after the map is spawned again by the restore, without the Launch that made its body: the body
+  // of the save is made here, as the member physicsObj of the original is there before ReadStaticObject
+  if LHasBody and (not Assigned(LDebris.FBody)) and Assigned(LDebris.Game.GetClip) then
+  begin
+    LThinkFlags := LDebris.ThinkFlags;
+    LDebris.CreateBody;
+    LDebris.FBody.GetClipModel.Owner := LDebris.FOwner.GetEntity(LDebris.Game);
+    LDebris.SetPhysics(LDebris.FBody);
+    // the Activate of SetPhysics wakes the entity up: the flags of the save (read by idEntity) stay, a body at rest
+    // does not think (BecomeInactive would count one more entity to deactivate in the game restored already)
+    LDebris.RestoreThinkFlags(LThinkFlags);
+  end;
+  if LHasBody <> Assigned(LDebris.FBody) then
     ARestore.Error(SSaveBody);
   if Assigned(LDebris.FBody) then
     LDebris.FBody.RestoreFrom(ARestore);
@@ -485,6 +506,11 @@ begin
     LDebris.FSmokeFly := LDebris.FSmokeEmitter.FindSmoke(LDebris.FSmokeFlyName);
   LDebris.FSmokeFlyTime := ARestore.ReadInt;
   LDebris.FBounceSound := ARestore.ReadString;
+end;
+
+function TD3Debris.RespawnsForRestore: Boolean;
+begin
+  Result := True;
 end;
 
 end.

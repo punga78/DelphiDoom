@@ -699,12 +699,15 @@ begin
     LSave := TD3SaveGame.Create(LStream, CreateClasses(LRig), nil, nil);
     LSave.WriteBuildNumber(D3_BUILD_NUMBER);
     LSave.WriteInt(2);
+    LSave.WriteInt(LRig.Game.RestorableSpawnCount);
     for LIndex := 1 to 2 do
     begin
       LSave.WriteInt(LEntity.EntityNumber);
       LSave.WriteInt(LRig.Game.SpawnIds[LEntity.EntityNumber]);
       LSave.WriteString(LEntity.GetClassname);
       LSave.WriteString(LEntity.GetName);
+      // not born after the map
+      LSave.WriteBool(False);
     end;
     LSave := nil;
     LMessage := '';
@@ -744,12 +747,15 @@ begin
     LWalk := TD3RestoreGame.Create(LStream, CreateClasses(LSaved), nil, nil, nil);
     LWalk.ReadBuildNumber;
     LCount := LWalk.ReadInt;
+    // the spawn count after the map and the player
+    LWalk.ReadInt;
     for LIndex := 1 to LCount do
     begin
       LWalk.ReadInt;
       LWalk.ReadInt;
       LWalk.ReadString;
       LWalk.ReadString;
+      Assert.IsFalse(LWalk.ReadBool, 'no entity born after the map');
     end;
     LPositions[0] := LStream.Position;
     LWalk.ReadInt;

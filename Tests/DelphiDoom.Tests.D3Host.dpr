@@ -533,7 +533,11 @@ uses
   DelphiDoom.Doom3.SaveGameFile in '..\IdTech4\Doom3\DelphiDoom.Doom3.SaveGameFile.pas',
   DelphiDoom.D3Backend.FloatMask in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.FloatMask.pas',
   DelphiDoom.Tests.Doom3.FloatMask in 'Source\DelphiDoom.Tests.Doom3.FloatMask.pas',
-  DelphiDoom.Tests.D3Game.PlayerGuiFocus in 'Source\DelphiDoom.Tests.D3Game.PlayerGuiFocus.pas';
+  DelphiDoom.Tests.D3Game.PlayerGuiFocus in 'Source\DelphiDoom.Tests.D3Game.PlayerGuiFocus.pas',
+  DelphiDoom.D3Game.GuiSave in '..\IdTech4\D3Game\DelphiDoom.D3Game.GuiSave.pas',
+  DelphiDoom.Tests.Doom3.GuiSave in 'Source\DelphiDoom.Tests.Doom3.GuiSave.pas',
+  DelphiDoom.Tests.D3Game.SaveBornAfter in 'Source\DelphiDoom.Tests.D3Game.SaveBornAfter.pas',
+  DelphiDoom.Tests.D3Game.MarsCityGuiFocus in 'Source\DelphiDoom.Tests.D3Game.MarsCityGuiFocus.pas';
 
 var
   Runner: ITestRunner;

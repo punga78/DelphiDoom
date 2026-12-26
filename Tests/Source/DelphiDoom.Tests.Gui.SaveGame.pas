@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.Gui.SaveGame;
 
+{$I DelphiDoom.Gui.inc}
+
 interface
 
 uses
@@ -35,6 +37,13 @@ type
     procedure ISeiTipiDiDatiTraStringheENumeriSiLeggonoCosiComeSiScrivono;
     [Test]
     procedure IlNomeDeiTastiDelBindVieneDalleAssociazioni;
+    /// <summary>
+    ///   A state written after the last frame (the window bound to it still has the old value): the restore gives the
+    ///   state of the save, not the value of the window (idWinVar::ReadFromSaveGame reads the data only). Before, the
+    ///   windows wrote their values back into the state (the hud of the player under a camera after a load)
+    /// </summary>
+    [Test]
+    procedure UnoStatoScrittoDopoLUltimoFotogrammaNonDovrebbeEssereRiscrittoDalleFinestre;
   end;
 
 implementation
@@ -111,6 +120,31 @@ begin
     Assert.AreEqual(LFirst.UserInterface.Time, LSecond.UserInterface.Time);
     Assert.AreEqual(LFirst.UserInterface.Active, LSecond.UserInterface.Active);
     Assert.AreEqual(LFirst.UserInterface.Desktop.TransitionCount, LSecond.UserInterface.Desktop.TransitionCount);
+  finally
+    LStream.Free;
+    LSecond.Free;
+    LFirst.Free;
+  end;
+end;
+
+procedure TTestGuiSaveGame.UnoStatoScrittoDopoLUltimoFotogrammaNonDovrebbeEssereRiscrittoDalleFinestre;
+var
+  LFirst, LSecond: TGuiWindowWorld;
+  LStream: TMemoryStream;
+begin
+  LFirst := TGuiWindowWorld.Create;
+  LSecond := TGuiWindowWorld.Create;
+  LStream := TMemoryStream.Create;
+  try
+    LFirst.Load(SAVE_GUI);
+    LFirst.UserInterface.SetStateString('label', 'old');
+    LFirst.UserInterface.RunFrame(150);
+    // no frame after: the text of the box (gui::label) is still the old one
+    LFirst.UserInterface.SetStateString('label', 'new');
+    SaveTo(LFirst.UserInterface, LStream);
+    LSecond.Load(SAVE_GUI);
+    LoadFrom(LSecond.UserInterface, LStream);
+    Assert.AreEqual('new', string(LSecond.UserInterface.GetStateString('label')));
   finally
     LStream.Free;
     LSecond.Free;

@@ -405,9 +405,9 @@ Corretti: `TDLimitNumberList.CreateLimited` con limite non positivo (violazione 
 - ~~**Eventi dell'IA sui nodi di combattimento**~~ (portati il 2026-12-25: `TD3AICombatNodeEvents`).
 - ~~**HUD dopo il caricamento**~~ e ~~**stato `weapon<n>` su `mc_underground`**~~ (corretti il 2026-12-25): il port non chiamava `UpdateHudWeapon` al cambio dell'arma ideale, non rileggeva l'icona dell'arma al restore e non salvava lo stato dell'HUD. Ora si salvano le chiavi che l'HUD del port scrive; restano fuori le chiavi degli script della gui e lo stato delle finestre (`IdTech4\D3Game\CLAUDE.md`, sezione "HUD delle armi, stato dell'HUD nel salvataggio...").
 - **Powerup**: portati bit, tempi, effetti di `GivePowerUp` senza skin; non portati `PowerUpModifier` (danno del berserk, velocita'), l'invisibilita' vista dall'IA, `ClearPowerUps` alla morte e in `Spectate`. L'icona dell'arma rimessa dopo `-loadgame` non ha un test DUnitX (nessun rig con una def d'arma completa), solo i giri del programma.
-- **Stato delle finestre dell'HUD non salvato**: su `mars_city1` dopo `-loadgame` sotto la camera dell'intro la finestra `MPHealth` dice `''` (mai ridisegnata), la corsa intera `'100'`; anche le chiavi scritte dagli script della gui non sono salvate (il C++ rimette tutta la gui con `ReadUserInterface`).
+- ~~**Stato delle finestre dell'HUD non salvato**~~ (2026-12-26: la gui intera, `MPHealth` dice `'100'` anche dopo `-loadgame`; corretto anche `TGuiWindow.ReadVar`, che riscriveva lo stato con i valori vecchi delle finestre).
 - **Campo di forza**: portato il 2026-12-25 (`TD3ForceField`) salvo `applyForce` (il corpo rigido del port non ha forza esterna; nessun campo di `mc_underground` lo usa). Ragdoll con la testa: i ritardi `init_velocityDelay`/`init_avelocityDelay` non portati.
-- **Giro di salvataggio con la pistola in mano su `mc_underground`**: non provato sui dati veri. `give` fa nascere un oggetto dopo la mappa (il salvataggio lo rifiuta) e il comando `script` (che serve per `target_enableweapons`) aggiunge al programma il file `console`, che il restore non sa ricompilare (`Couldn't load console`, come `idProgram::Restore` del C++). Provato solo il cambio di livello con la pistola portata e i pugni in mano, e i test DUnitX con i finti.
+- **Giro di salvataggio con la pistola in mano su `mc_underground`**: non provato sui dati veri. `give` fa nascere un oggetto dopo la mappa (dal 2026-12-26 si salva: l'oggetto rinasce al restore; provato su `mars_city1` con pistola e torcia date, sotto la camera dell'intro) e il comando `script` (che serve per `target_enableweapons`) aggiunge al programma il file `console`, che il restore non sa ricompilare (`Couldn't load console`, come `idProgram::Restore` del C++). Provato solo il cambio di livello con la pistola portata e i pugni in mano, e i test DUnitX con i finti.
 - **Senza oracolo e non provato a mano**: le classi nuove (attesi dal sorgente), l'ascensore di `mc_underground` in movimento sui dati veri, un portale o un nodo controllato sulla mappa vera (per `idFuncPortal` solo il segno indiretto dei 4 avvisi `overlaps` spariti).
 ## #272 fetta 6 — azioni per nome: cosa resta aperto (2026-12-25)
 
@@ -424,13 +424,20 @@ Corretti: `TDLimitNumberList.CreateLimited` con limite non positivo (violazione 
 
 ## #255 — gui dei mover e dell'ascensore, `idTarget_SetKeyVal`: cosa resta aperto (2026-12-25)
 
-- **Stati delle gui dei mover nel salvataggio**: non salvati (`movestate`, `floor` di `statusGui`): dopo `-loadgame` ripartono da 1 (`<initguitargets>`) finche' il mover non si muove; il C++ salva la gui intera.
+- ~~**Stati delle gui dei mover nel salvataggio**~~ (2026-12-26: le gui si salvano intere, `IdTech4\D3Game\CLAUDE.md`, sezione "Le gui intere nel salvataggio..."; senza un test proprio sui mover).
 - ~~**Fuoco del giocatore sulle gui**: `changefloor` e gli altri comandi non hanno chiamanti~~ (portato il 2026-12-26: sezione sotto).
 - **Senza oracolo**: `changefloor`, `statusGui`, `idTarget_SetKeyVal` e l'override di `idLight` (attesi dal sorgente); il harness del mondo prova solo l'ordine della coda (gestori vuoti). Non provato sui dati veri: l'ascensore di `mc_underground` mosso da una gui.
 
 ## #255 — il fuoco del giocatore sulle gui: cosa resta aperto (2026-12-26)
 
-- **Mai provato sui dati veri**: nessuna corsa porta il giocatore davanti a una gui (`mars_city1` 700 fotogrammi e' tutto nell'intro); `GuiTrace` e' provato su un quadrato sintetico, il giocatore con un `GuiTrace` finto; il clic dentro `UpdateWeapon` non ha un test (il rig non ha arma).
+- ~~**Mai provato sui dati veri**~~ (2026-12-26: `D3Game.MarsCityGuiFocus` teletrasporta il giocatore davanti alle gui interattive di `mars_city1` e prende il fuoco su `func_static_4311`). Resta: il clic dentro `UpdateWeapon` non ha un test (il rig non ha arma) ne' un clic sui dati veri.
 - **Non portati**: i dettagli dell'inventario sulla gui guardata (icona, testo, `inv_id`: il port tiene solo i nomi, ordinati; `pdaSecurity`), il sistema degli obiettivi (`objectiveSystem`, `RouteGuiMouse`, i comandi del PDA presi e ignorati), i veicoli (`focusVehicle`), `UpdateVisuals` dopo il clic (il presentatore confronta a ogni fotogramma), il trascinamento delle entita' (`g_dragEntity`).
 - **Il formato del salvataggio cambia** (`focusGUIent` prima di `focusCharacter`).
 - **Senza oracolo**: tutto (attesi da `Player.cpp` e `RenderWorld.cpp`).
+
+## #255 — gui intere nel salvataggio, entita' nate dopo la mappa: cosa resta aperto (2026-12-26)
+
+- **Classi nate dopo la mappa ancora rifiutate** (`born after the map and the player`): proiettili (anche un'IA con un proiettile in mano), gib (`idMoveable`), `idAnimated`, `idAFEntity_*` lasciati da `DropAFs`; ognuna va ammessa solo con un Restore che tenga cio' che il codice che la crea fa dopo lo spawn (`TD3Entity.RespawnsForRestore`). Provati solo `idItem` (dato con `give`) e `idDebris`; `idMoveableItem` e le altre sottoclassi di `idItem` sono ammesse per ereditarieta' e **non provate**.
+- **Argomenti di spawn al salvataggio**: l'entita' nata dopo rinasce con il suo dizionario al momento del salvataggio (una chiave cambiata da `setKey` dopo lo spawn cambia lo spawn di nuovo); il C++ non rinasce (crea l'oggetto vuoto e lo legge).
+- **Gui dopo il restore**: il tempo della gui e' quello del gioco (`StateChanged`), quindi un secondo salvataggio subito dopo ha byte diversi nella gui se il suo ultimo `StateChanged` era piu' vecchio (anche nel C++).
+- **Non provato**: il clic sulla gui guardata sui dati veri; un giro di salvataggio con il fuoco su una gui (`focusUI` torna nullo, come nel C++); un giro con la pistola in mano (non sotto la camera dell'intro).

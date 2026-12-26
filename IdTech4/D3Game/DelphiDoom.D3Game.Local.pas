@@ -310,6 +310,13 @@ type
     ///   list leave it); a number with no entity is an error
     /// </summary>
     procedure RestoreActiveEntities(const ANumbers: TArray<Integer>);
+    /// <summary>
+    ///   An entity born after the map, spawned again for a restore: SpawnEntityDef of the arguments of the save with
+    ///   <c>spawn_entnum</c> at its number and the spawn count at its spawn id (an entity it spawns in turn takes the
+    ///   ids that follow, as in the game that was saved). The number taken by another entity, an entityDef that does
+    ///   not spawn or an entity that does not land at its number and spawn id are errors of the game
+    /// </summary>
+    function RespawnForRestore(const AArgs: TIdDict; const ANumber, ASpawnId: Integer): TD3Entity;
     { ID3EntityGame }
     /// <summary>gameLocal.time</summary>
     function GetTime: Integer;
@@ -673,6 +680,9 @@ const
   SLocationAreaOutOfRange = 'idGameLocal::LocationForPoint: areaNum >= gameRenderWorld->NumAreas()';
   SMultipleEntities = 'Multiple entities named ''%s''';
   SBadEntityNumber = 'idGameLocal::RegisterEntity: bad spawn_entnum %d';
+  SRespawnBadNumber = 'idGameLocal::InitFromSaveGame: entity %d with spawn id %d cannot be spawned again';
+  SRespawnTaken = 'idGameLocal::InitFromSaveGame: entity %d is born after the map and its number is taken';
+  SRespawnFailed = 'idGameLocal::InitFromSaveGame: entity %d (spawn id %d) did not spawn again where it was saved';
   SNotACamera = 'Entity is not a camera';
   SBadFov = 'idGameLocal::CalcFov: bad result';
   SSkipTooLong = 'Exceeded maximum cinematic skip length.  Cinematic may be looping infinitely.';
@@ -2091,6 +2101,32 @@ begin
     Error(SNotACamera);
   FCamera := TD3Camera(AState.Camera);
   FNextGibTime := AState.NextGibTime;
+end;
+
+function TD3GameLocal.RespawnForRestore(const AArgs: TIdDict; const ANumber, ASpawnId: Integer): TD3Entity;
+var
+  LArgs: TIdDict;
+begin
+  if not Assigned(AArgs) then
+    raise EArgumentNilException.Create('AArgs');
+  // the numbers of the table and the spawn ids that RegisterEntity accepts
+  if (ANumber < D3_MAX_CLIENTS) or (ANumber >= D3_ENTITYNUM_MAX_NORMAL) or (ASpawnId < D3_INITIAL_SPAWN_COUNT) or
+    (ASpawnId >= (1 shl (32 - D3_GENTITYNUM_BITS))) then
+    Error(AnsiString(Format(SRespawnBadNumber, [ANumber, ASpawnId])));
+  if Assigned(FEntities[ANumber]) then
+    Error(AnsiString(Format(SRespawnTaken, [ANumber])));
+  LArgs := TIdDict.Create;
+  try
+    LArgs.Assign(AArgs);
+    LArgs.SetInt('spawn_entnum', ANumber);
+    FSpawnCount := ASpawnId;
+    if not SpawnEntityDef(LArgs, Result) then
+      Result := nil;
+  finally
+    LArgs.Free;
+  end;
+  if (not Assigned(Result)) or (Result.EntityNumber <> ANumber) or (FSpawnIds[ANumber] <> ASpawnId) then
+    Error(AnsiString(Format(SRespawnFailed, [ANumber, ASpawnId])));
 end;
 
 procedure TD3GameLocal.RestoreActiveEntities(const ANumbers: TArray<Integer>);
