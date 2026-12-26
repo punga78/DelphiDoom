@@ -349,8 +349,6 @@ const
   SStrikeSmokeKey = 'smoke_strike';
   SShaderParmRange = 'shader parm index (%d) out of range';
   SNotAProjectile = '''%s'' is not an idProjectile';
-  // idGameLocal::SpawnEntityDef of the empty projectileDict of a weapon with no projectile
-  SNoClassName: AnsiString = 'Entity has no classname';
   SClassNameKey = 'classname';
 
   // SEC2MS is idMath::FtoiFast: round to nearest
@@ -850,14 +848,11 @@ begin
   FProjectileEnt := TD3EntityPtr.Make(Game, nil);
   if not Assigned(Game) then
     Exit;
-  if FFire.ProjectileDefName = '' then
-  begin
-    Game.Warning(SNoClassName);
-    Exit;
-  end;
+  // projectileDict: empty for a weapon with no projectile (the spawn warns of the unknown classname)
   LArgs := TIdDict.Create;
   try
-    LArgs.SetValue(SClassNameKey, FFire.ProjectileDefName);
+    if FFire.ProjectileDefName <> '' then
+      LArgs.SetValue(SClassNameKey, FFire.ProjectileDefName);
     Game.SpawnEntityDef(LArgs, Result);
   finally
     LArgs.Free;
