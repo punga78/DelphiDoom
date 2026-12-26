@@ -70,6 +70,10 @@ type
     procedure ViewHeights(out AFullViewHeight, ABlockBase, ABlockDivisor: Integer); virtual; abstract;
     /// <summary>No command</summary>
     procedure AddFuzzCommand; virtual;
+    /// <summary>Nothing: no command changes the effect</summary>
+    procedure FuzzEffectChanged; virtual;
+    /// <summary>IEngineRendererRuleSteps.BlankBehindChaseCamera</summary>
+    procedure BlankBehindChaseCamera;
     /// <summary>Nothing</summary>
     procedure ApplyQuake(const APlayer: Pplayer_t); virtual;
     /// <summary>Nothing</summary>
@@ -153,6 +157,15 @@ end;
 
 procedure TRendererBaseRules.AddFuzzCommand;
 begin
+end;
+
+procedure TRendererBaseRules.FuzzEffectChanged;
+begin
+end;
+
+procedure TRendererBaseRules.BlankBehindChaseCamera;
+begin
+  FRendererSteps.BlankBehindChaseCamera;
 end;
 
 procedure TRendererBaseRules.ApplyQuake(const APlayer: Pplayer_t);

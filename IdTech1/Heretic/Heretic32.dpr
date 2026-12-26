@@ -1304,6 +1304,8 @@ uses
   DelphiDoom.Engine.Renderer.Lights.Intf in '..\Base\DelphiDoom.Engine.Renderer.Lights.Intf.pas',
   DelphiDoom.Engine.Renderer.Surface in '..\Base\DelphiDoom.Engine.Renderer.Surface.pas',
   DelphiDoom.Engine.Renderer.Lights in '..\Base\DelphiDoom.Engine.Renderer.Lights.pas',
+  DelphiDoom.Engine.Renderer.Fuzz.Intf in '..\Base\DelphiDoom.Engine.Renderer.Fuzz.Intf.pas',
+  DelphiDoom.Engine.Renderer.Fuzz in '..\Base\DelphiDoom.Engine.Renderer.Fuzz.pas',
   DelphiDoom.Engine.Renderer.Pages.Intf in '..\Base\DelphiDoom.Engine.Renderer.Pages.Intf.pas',
   DelphiDoom.Engine.Renderer.Pages in '..\Base\DelphiDoom.Engine.Renderer.Pages.pas',
   DelphiDoom.Engine.Renderer.Hud.Intf in '..\Base\DelphiDoom.Engine.Renderer.Hud.Intf.pas',

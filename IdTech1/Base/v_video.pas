@@ -503,6 +503,11 @@ type
     ///   in the two programs)
     /// </summary>
     class procedure V_StatusBarStretchGl; static;
+    /// <summary>
+    ///   With the status bar off, ST_Drawer draws nothing in this renderer (V_ConfigureRendererStatusBar;
+    ///   issue #252, slice 3)
+    /// </summary>
+    class function V_StatusBarSkipsHidden: Boolean; static;
     /// <summary>Receives the stretch of the status bar of the renderer (issue #252, slice 4, Doom)</summary>
     class procedure V_ConfigureRendererStatusBar(const ARendererStatusBar: IEngineRendererStatusBar); static;
 {$ENDIF}
@@ -3530,6 +3535,18 @@ begin
   if not Assigned(TVideoData.renderer_status_bar) then
     I_Error('V_StatusBarStretch(): the status bar of the renderer is not configured (ComposeEngine was not called)');
   TVideoData.renderer_status_bar.StretchStatusBar;
+end;
+
+//==============================================================================
+//
+// V_StatusBarSkipsHidden
+//
+//==============================================================================
+class function TVideoRoutines.V_StatusBarSkipsHidden: Boolean;
+begin
+  if not Assigned(TVideoData.renderer_status_bar) then
+    I_Error('V_StatusBarSkipsHidden(): the status bar of the renderer is not configured (ComposeEngine was not called)');
+  Result := TVideoData.renderer_status_bar.SkipsHiddenStatusBar;
 end;
 
 //==============================================================================

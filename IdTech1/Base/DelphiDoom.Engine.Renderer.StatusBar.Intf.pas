@@ -14,8 +14,9 @@ interface
 
 type
   /// <summary>
-  ///   The part of V_StatusBarStretch (v_video, Doom only) that depends on the renderer of the program (issue #252,
-  ///   slice 4). Once per frame with the status bar redrawn; an interface of its own and not a method of
+  ///   The part of V_StatusBarStretch (v_video, Doom only) and of ST_Drawer (st_stuff of Doom) that depends on the
+  ///   renderer of the program (issue #252, slices 3 and 4). Once per frame with the status bar redrawn or off;
+  ///   an interface of its own and not a method of
   ///   IEngineRendererSurface because the two bodies exist only in Doom
   /// </summary>
   IEngineRendererStatusBar = interface
@@ -25,6 +26,11 @@ type
     ///   border under the bar is filled; on the 32 bit surface in OpenGL
     /// </summary>
     procedure StretchStatusBar;
+    /// <summary>
+    ///   With the status bar off, ST_Drawer only does the palette and draws nothing (OpenGL, True); the software
+    ///   goes on and refreshes the widgets (False). Asked once per frame, only when the bar is off
+    /// </summary>
+    function SkipsHiddenStatusBar: Boolean;
   end;
 
 implementation

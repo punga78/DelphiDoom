@@ -121,7 +121,7 @@ type
   ///   The routines of this unit as static methods with the text and the names of the old free routines (issue #247,
   ///   wave 12): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
-  TRendererPlane = class sealed
+  TRendererPlane = class sealed // stile-ok: S05 the class of the routines beside the mappers, historic unit
   public
     class var
 {$IFNDEF OPENGL}
@@ -707,7 +707,7 @@ end;
 class procedure TRendererPlane.R_ClearPlanes;
 {$IFNDEF OPENGL}
 type
-  two_smallints_t = packed record
+  two_smallints_t = packed record // stile-ok: S06 historical name, shared with the original project
     sm1, sm2: SmallInt;
   end;
 var
@@ -805,7 +805,7 @@ begin
 {$IFNDEF OPENGL}
   result.minx := 0;
   result.maxx := TRendererDraw.viewwidth - 1;
-  TRendererDebug.R_DebugCheckVisPlane(result);
+  TRendererDebug.R_DebugCheckVisPlane(result.top, result.bottom, result.minx, result.maxx);
 {$ENDIF}
 {$ENDIF}
 
@@ -1901,7 +1901,8 @@ begin
     TDelphiRoutines.memset(@visplanes[LI].bottom[-1], 0, (2 + TGameDefState.SCREENWIDTH) * SizeOf(visindex_t));
 {$IFDEF DOOM}
 {$IFDEF DEBUG}
-    TRendererDebug.R_DebugCheckVisPlane(@visplanes[LI]);
+    TRendererDebug.R_DebugCheckVisPlane(visplanes[LI].top, visplanes[LI].bottom, visplanes[LI].minx,
+      visplanes[LI].maxx);
 {$ENDIF}
 {$ENDIF}
   end;

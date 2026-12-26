@@ -48,8 +48,11 @@ type
   TRendererDebug = class sealed
   public
 {$IFDEF DEBUG}
-    /// <summary>Checks the integrity of a visplane</summary>
-    class procedure R_DebugCheckVisPlane(const APl: Pvisplane_t); static;
+    /// <summary>
+    ///   Checks the integrity of the columns ATop and ABottom of a visplane from AMinX - 1 to AMaxX + 1 (the
+    ///   columns and the limits are given, not the visplane: the OpenGL visplane has none of them)
+    /// </summary>
+    class procedure R_DebugCheckVisPlane(const ATop, ABottom: Pvisindex_tArray; const AMinX, AMaxX: integer); static;
     /// <summary>Checks the integrity of a clipping table</summary>
     class procedure R_CheckClipTable(const ATbl: PSmallIntArray; const AA1, AA2: integer); static;
     /// <summary>Checks one item of a clipping table</summary>
@@ -64,38 +67,31 @@ uses
   i_system,
   r_draw;
 
-{$IFDEF DEBUG}
-{$ENDIF}
-
 //==============================================================================
 //
 // R_DebugCheckVisPlane
 //
 //==============================================================================
-class procedure TRendererDebug.R_DebugCheckVisPlane(const APl: Pvisplane_t);
-{$IFNDEF OPENGL}
+class procedure TRendererDebug.R_DebugCheckVisPlane(const ATop, ABottom: Pvisindex_tArray;
+  const AMinX, AMaxX: integer);
 var
   LI: integer;
-{$ENDIF}
 begin
-  // The OpenGL visplane has no top/bottom columns: there is nothing to check.
-{$IFNDEF OPENGL}
-  for LI := APl.minx - 1 to APl.maxx + 1 do
+  for LI := AMinX - 1 to AMaxX + 1 do
   begin
-    if APl.top[LI] > TRendererDraw.viewheight then
-      if APl.top[LI] <> VISEND then
+    if ATop[LI] > TRendererDraw.viewheight then
+      if ATop[LI] <> VISEND then
       begin
         I_Warning('R_DebugCheckVisPlane(): Invalid visplane'#13#10);
         exit;
       end;
-    if APl.bottom[LI] > TRendererDraw.viewheight then
-      if APl.bottom[LI] <> VISEND then
+    if ABottom[LI] > TRendererDraw.viewheight then
+      if ABottom[LI] <> VISEND then
       begin
         I_Warning('R_DebugCheckVisPlane(): Invalid visplane'#13#10);
         exit;
       end;
   end;
-{$ENDIF}
 end;
 
 //==============================================================================

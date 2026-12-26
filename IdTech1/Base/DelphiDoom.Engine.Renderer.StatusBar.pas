@@ -25,6 +25,8 @@ type
   public
     /// <summary>V_StatusBarStretchSoftware of v_video</summary>
     procedure StretchStatusBar;
+    /// <summary>False: ST_Drawer has no early exit with the bar off in software</summary>
+    function SkipsHiddenStatusBar: Boolean;
   end;
 
 implementation
@@ -37,6 +39,11 @@ uses
 procedure TEngineRendererStatusBar.StretchStatusBar;
 begin
   TVideoRoutines.V_StatusBarStretchSoftware;
+end;
+
+function TEngineRendererStatusBar.SkipsHiddenStatusBar: Boolean;
+begin
+  Result := False;
 end;
 
 end.

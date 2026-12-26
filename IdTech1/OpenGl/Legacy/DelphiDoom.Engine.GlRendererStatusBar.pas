@@ -25,6 +25,8 @@ type
   public
     /// <summary>V_StatusBarStretchGl of v_video</summary>
     procedure StretchStatusBar;
+    /// <summary>True: the branch with OPENGL of ST_Drawer exits after the palette with the bar off</summary>
+    function SkipsHiddenStatusBar: Boolean;
   end;
 
 implementation
@@ -37,6 +39,11 @@ uses
 procedure TEngineGlRendererStatusBar.StretchStatusBar;
 begin
   TVideoRoutines.V_StatusBarStretchGl;
+end;
+
+function TEngineGlRendererStatusBar.SkipsHiddenStatusBar: Boolean;
+begin
+  Result := True;
 end;
 
 end.

@@ -28,6 +28,8 @@ type
     /// <summary>As ViewHeights: AStatusBarHeight is not used</summary>
     procedure ViewHeightsAboveStatusBar(const AStatusBarY, AStatusBarHeight: Integer;
       out AFullViewHeight, ABlockBase, ABlockDivisor: Integer);
+    /// <summary>Nothing: the branch with OPENGL of R_AdjustChaseCamera did not blank the view</summary>
+    procedure BlankBehindChaseCamera;
   end;
 
 implementation
@@ -49,6 +51,11 @@ procedure TEngineGlRendererRuleSteps.ViewHeightsAboveStatusBar(const AStatusBarY
   out AFullViewHeight, ABlockBase, ABlockDivisor: Integer);
 begin
   ViewHeights(AStatusBarY, AFullViewHeight, ABlockBase, ABlockDivisor);
+end;
+
+procedure TEngineGlRendererRuleSteps.BlankBehindChaseCamera;
+begin
+  // nothing: R_AdjustChaseCamera did not call R_PlayerViewBlanc in OpenGL
 end;
 
 end.

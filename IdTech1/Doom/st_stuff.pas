@@ -1711,13 +1711,12 @@ begin
     TStatusBarLocalRoutines.ST_DoPaletteStuff;
     exit;
   end;
-{$IFDEF OPENGL}
-  if not TStatusBarData.st_statusbaron then
+  // with the bar off OpenGL only does the palette, the software goes on (issue #252): asked only then
+  if not TStatusBarData.st_statusbaron and TVideoRoutines.V_StatusBarSkipsHidden then
   begin
     TStatusBarLocalRoutines.ST_DoPaletteStuff;
     exit;
   end;
-{$ENDIF}
   TStatusBarData.st_firsttime := TStatusBarData.st_firsttime or ARefresh;
 
   // Do red-/gold-shifts from damage/items
