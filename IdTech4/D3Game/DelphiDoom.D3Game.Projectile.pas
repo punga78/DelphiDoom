@@ -7,8 +7,8 @@
 {  AddDefaultDamageEffect, Killed, Fizzle, Explode, Event_RadiusDamage, Save,  }
 {  Restore and the events; the fly smoke over ID3SmokeEmitter). The light of   }
 {  the projectile and of the explosion, the thruster, the debris (idDebris),    }
-{  the network are not ported; the guided, soul cube and BFG projectiles       }
-{  neither.                                                                    }
+{  the network are not ported; the guided and soul cube projectiles neither    }
+{  (idBFGProjectile: Projectile.Bfg).                                          }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -66,6 +66,7 @@ type
     FDetonateOnActor: Boolean;
     FRandomShaderSpin: Boolean;
     FIsTracer: Boolean;
+    FNoSplashDamage: Boolean;
     FSmokeFly: Boolean;
     // nil: the smoke is not emitted (the number of EmitSmoke is drawn all the same)
     FSmoke: ID3SmokeEmitter;
@@ -87,6 +88,9 @@ type
     procedure EventTouch(const AOther: TD3Entity);
     procedure EventGetProjectileState;
     class function EventDefs(const ARegistry: TDoomScriptEventRegistry): TArray<TDoomScriptEventDef>; static;
+  protected
+    /// <summary>projectileFlags.noSplashDamage: Explode does no splash damage (idBFGProjectile sets it)</summary>
+    property NoSplashDamage: Boolean read FNoSplashDamage write FNoSplashDamage;
   public
     /// <summary>
     ///   A projectile of the game. <c>AGravity</c> may be nil (the default gravity), <c>AStats</c> too (nothing counts
@@ -115,7 +119,7 @@ type
     ///   otherwise it explodes or fizzles after the fuse (less the time since the fire)
     /// </summary>
     procedure Launch(const AStart, ADir, APushVelocity: TIdVec3; const ATimeSinceFire: Single;
-      const ALaunchPower: Single = 1.0; const ADamagePower: Single = 1.0);
+      const ALaunchPower: Single = 1.0; const ADamagePower: Single = 1.0); virtual;
     /// <summary>idProjectile::Think: the physics and the fly smoke (the thruster and the light are not ported)</summary>
     procedure Think; override;
     /// <summary>
@@ -135,7 +139,7 @@ type
     ///   detonation model of the surface type (and shows it), binds to the entity hit with <c>bindOnImpact</c> and goes
     ///   after <c>remove_time</c> (3 seconds at least with a model)
     /// </summary>
-    procedure Explode(const ACollision: TCollisionTrace; const AIgnore: TD3Entity);
+    procedure Explode(const ACollision: TCollisionTrace; const AIgnore: TD3Entity); virtual;
     /// <summary>
     ///   idProjectile::Event_RadiusDamage: the splash damage of <c>def_splash_damage</c> around the projectile, by
     ///   the projectile and its owner, with the damage scale of the launch; nothing in a game with no splash damage
@@ -322,11 +326,12 @@ var
 begin
   LProjectile := TD3Projectile(AInstance);
   ASave.WriteInt(LProjectile.FOwner.Value);
-  // projectileFlags (noSplashDamage is set by none of the ported classes)
+  // projectileFlags
   ASave.WriteBool(LProjectile.FDetonateOnWorld);
   ASave.WriteBool(LProjectile.FDetonateOnActor);
   ASave.WriteBool(LProjectile.FRandomShaderSpin);
   ASave.WriteBool(LProjectile.FIsTracer);
+  ASave.WriteBool(LProjectile.FNoSplashDamage);
   ASave.WriteFloat(LProjectile.FThrust);
   ASave.WriteInt(LProjectile.FThrustEnd);
   ASave.WriteInt(LProjectile.FLightStartTime);
@@ -358,6 +363,7 @@ begin
   LProjectile.FDetonateOnActor := ARestore.ReadBool;
   LProjectile.FRandomShaderSpin := ARestore.ReadBool;
   LProjectile.FIsTracer := ARestore.ReadBool;
+  LProjectile.FNoSplashDamage := ARestore.ReadBool;
   LProjectile.FThrust := ARestore.ReadFloat;
   LProjectile.FThrustEnd := ARestore.ReadInt;
   LProjectile.FLightStartTime := ARestore.ReadInt;
@@ -858,22 +864,25 @@ begin
   if Assigned(LHit) and SpawnArgs.GetBool('bindOnImpact') then
     Bind(LHit, True);
 
-  // splash damage (noSplashDamage is set by none of the ported classes)
-  LDelay := SpawnArgs.GetFloat('delay_splash');
-  if LDelay <> 0 then
+  // splash damage
+  if not FNoSplashDamage then
   begin
-    // ( delay + 0.10 ) * 1000 is a double of the original, truncated
-    LDelayTime := LDelay * D3_SEC2MS;
-    if LRemoveTime < LDelayTime then
+    LDelay := SpawnArgs.GetFloat('delay_splash');
+    if LDelay <> 0 then
     begin
-      LRemoveDelay := LDelay;
-      LRemoveDelay := (LRemoveDelay + SPLASH_REMOVE_DELAY) * D3_SEC2MS;
-      LRemoveTime := Trunc(LRemoveDelay);
-    end;
-    PostEventSec(FRadiusDamageEvent, LDelay, [EntityArg(AIgnore)]);
-  end
-  else
-    RadiusDamage(AIgnore);
+      // ( delay + 0.10 ) * 1000 is a double of the original, truncated
+      LDelayTime := LDelay * D3_SEC2MS;
+      if LRemoveTime < LDelayTime then
+      begin
+        LRemoveDelay := LDelay;
+        LRemoveDelay := (LRemoveDelay + SPLASH_REMOVE_DELAY) * D3_SEC2MS;
+        LRemoveTime := Trunc(LRemoveDelay);
+      end;
+      PostEventSec(FRadiusDamageEvent, LDelay, [EntityArg(AIgnore)]);
+    end
+    else
+      RadiusDamage(AIgnore);
+  end;
 
   // the debris (idDebris) are not ported
 

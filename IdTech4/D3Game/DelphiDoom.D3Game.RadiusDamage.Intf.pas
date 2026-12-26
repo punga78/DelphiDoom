@@ -32,6 +32,12 @@ type
     /// </summary>
     procedure RadiusDamage(const AOrigin: TIdVec3; const AInflictor, AAttacker, AIgnoreDamage, AIgnorePush: TObject;
       const ADamageDefName: AnsiString; const ADamagePower: Single);
+    /// <summary>
+    ///   idEntity::CanDamage of an entity (TD3Entity): true if a point trace against the solid world from the origin
+    ///   reaches the middle of its box (or one of six points around it), or the first thing it hits is the entity;
+    ///   the point is where the trace ended
+    /// </summary>
+    function CanDamage(const AEntity: TObject; const AOrigin: TIdVec3; out ADamagePoint: TIdVec3): Boolean;
   end;
 
   /// <summary>idRenderWorld::FastWorldTrace as the push of the splash damage asks it</summary>

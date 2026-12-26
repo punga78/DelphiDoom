@@ -57,9 +57,9 @@ type
     /// <summary>
     ///   idEntity::CanDamage: true if a point trace against the solid world from the origin reaches the middle of
     ///   the box of the entity (or one of six points 15 units around it), or the first thing it hits is the entity;
-    ///   the point is where the trace ended
+    ///   the point is where the trace ended. False for an object that is not an entity.
     /// </summary>
-    function CanDamage(const AEntity: TD3Entity; const AOrigin: TIdVec3; out ADamagePoint: TIdVec3): Boolean;
+    function CanDamage(const AEntity: TObject; const AOrigin: TIdVec3; out ADamagePoint: TIdVec3): Boolean;
   end;
 
 implementation
@@ -118,7 +118,7 @@ begin
     Result := LMaster;
 end;
 
-function TD3RadiusDamage.CanDamage(const AEntity: TD3Entity; const AOrigin: TIdVec3;
+function TD3RadiusDamage.CanDamage(const AEntity: TObject; const AOrigin: TIdVec3;
   out ADamagePoint: TIdVec3): Boolean;
 const
   // the seven points of the original, in its order: the middle, four corners in x and y, up and down
@@ -126,6 +126,7 @@ const
     (0, 0, 15), (0, 0, -15));
 var
   LClip: TD3Clip;
+  LEntity: TD3Entity;
   LMidpoint, LDest: TIdVec3;
   LTrace: TCollisionTrace;
   LIndex: Integer;
@@ -133,11 +134,12 @@ begin
   Result := False;
   ADamagePoint.Zero;
   LClip := FGame.GetClip;
-  if not Assigned(LClip) then
+  if not Assigned(LClip) or not (AEntity is TD3Entity) then
     Exit;
+  LEntity := TD3Entity(AEntity);
 
   // use the midpoint of the bounds instead of the origin, because bmodels may have their origin at 0,0,0
-  LMidpoint := (AEntity.GetPhysics.GetAbsBoundsMin + AEntity.GetPhysics.GetAbsBoundsMax) * HALF;
+  LMidpoint := (LEntity.GetPhysics.GetAbsBoundsMin + LEntity.GetPhysics.GetAbsBoundsMax) * HALF;
 
   for LIndex := Low(OFFSETS) to High(OFFSETS) do
   begin
@@ -151,7 +153,7 @@ begin
       LDest.Z := LDest.Z + OFFSETS[LIndex, 2];
     LTrace := Default(TCollisionTrace);
     LClip.TracePoint(LTrace, TD3ClipConvert.ToGeo(AOrigin), TD3ClipConvert.ToGeo(LDest), MASK_SOLID, nil);
-    if (LTrace.Fraction = 1.0) or (TraceEntity(LTrace.C.EntityNum) = AEntity) then
+    if (LTrace.Fraction = 1.0) or (TraceEntity(LTrace.C.EntityNum) = LEntity) then
     begin
       ADamagePoint := TD3ClipConvert.ToId(LTrace.EndPos);
       Exit(True);

@@ -61,6 +61,9 @@ type
     function FindEvent(const AName: AnsiString): TDoomScriptEventDef;
     /// <summary>idGameLocal::CallFrameCommand (the thread is a new one each time)</summary>
     function CallFrameFunction(const AFunctionName: AnsiString; const AEntityNumber: Integer): Boolean;
+    /// <summary>idGameLocal::CallObjectFrameCommand (the thread is a new one each time)</summary>
+    function CallObjectFrameFunction(const AFunctionName: AnsiString; const AEntityNumber: Integer;
+      const AEntityName: AnsiString): Boolean;
     /// <summary>The log of the game</summary>
     function GetLog: IIdLibLog;
   end;
@@ -71,10 +74,12 @@ uses
   System.SysUtils, DelphiDoom.Decl.Types, DelphiDoom.DoomScript.Defs, DelphiDoom.DoomScript.Thread,
   DelphiDoom.Models.Source.Intf, DelphiDoom.Models.Md5.Factory, DelphiDoom.Models.Manager.Factory,
   DelphiDoom.Models.Manager.Md5Loader, DelphiDoom.Models.Manager.DefSource, DelphiDoom.Models.Anim.Factory,
-  DelphiDoom.D3Game.ModelFileSource, DelphiDoom.D3Game.ModelDefLookup;
+  DelphiDoom.DoomScript.ScriptObject, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.ModelFileSource,
+  DelphiDoom.D3Game.ModelDefLookup;
 
 const
   SMd5MeshExtension = 'md5mesh';
+  SUnknownObjectFunction = 'Unknown function ''%s'' called for frame command on entity ''%s''';
 
 constructor TD3Animation.Create(const AFinder: IDeclFinder; const AFiles: IIdLibFileSystem; const ALog: IIdLibLog);
 begin
@@ -175,6 +180,27 @@ begin
   LThread := FMachine.CreateThread;
   LThread.CallFunction(AEntityNumber, LFunction, True);
   LThread.Execute;
+end;
+
+function TD3Animation.CallObjectFrameFunction(const AFunctionName: AnsiString; const AEntityNumber: Integer;
+  const AEntityName: AnsiString): Boolean;
+var
+  LObject: TDoomScriptObject;
+  LFunction: TDoomScriptFunction;
+  LThread: TDoomScriptThread;
+begin
+  if not Assigned(FMachine) then
+    Exit(False);
+  LFunction := nil;
+  LObject := FMachine.Entities.ObjectOf(AEntityNumber);
+  if Assigned(LObject) and LObject.HasObject then
+    LFunction := LObject.GetFunction(AFunctionName);
+  if not Assigned(LFunction) then
+    raise ED3GameException.CreateFmt(SUnknownObjectFunction, [string(AFunctionName), string(AEntityName)]);
+  LThread := FMachine.CreateThread;
+  LThread.CallFunction(AEntityNumber, LFunction, True);
+  LThread.Execute;
+  Result := True;
 end;
 
 function TD3Animation.GetLog: IIdLibLog;

@@ -269,7 +269,8 @@ const
     '  stopSound( 1, 0 );'#10 +
     '  sys.println( "head done" );'#10 +
     '  while( 1 ) { waitFrame(); }'#10 +
-    '}'#10 +    'object voice { void init(); };'#10 +
+    '}'#10 +    'object voice { void init(); void frame_method(); };'#10 +
+    'void voice::frame_method() { sys.println( "object frame function ran" ); }'#10 +
     'void voice::init() {'#10 +
     '  playCycle( 1, "voices" );'#10 +
     '  while( 1 ) { waitFrame(); }'#10 +
@@ -294,6 +295,7 @@ const
     '    frame 3 rightfoot'#10 +
     '    frame 3 trigger nobody'#10 +
     '    frame 3 call frame_func'#10 +
+    '    frame 3 object_call frame_method'#10 +
     '    frame 3 event footstep'#10 +
     '  }'#10 +
     '}'#10 +
@@ -437,6 +439,8 @@ procedure TTestD3GameActorEvents.DovrebbeEseguireLeFunzioniEGliEventiDeiFotogram
 begin
   Frames(ANIM_FRAMES);
   Assert.IsTrue(Printed('frame function ran') >= 1, FLog.Entries.Text);
+  // object_call: the function of the script object of the entity (before 2026-12-26 nothing ran)
+  Assert.IsTrue(Printed('object frame function ran') >= 1, FLog.Entries.Text);
 end;
 
 procedure TTestD3GameActorEvents.DovrebbeAvvisareSuUnaEntitaDiUnFotogrammoNonTrovata;

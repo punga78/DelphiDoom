@@ -91,6 +91,12 @@ type
     ///   not, or the other way round, is an error)
     /// </summary>
     class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
+    /// <summary>
+    ///   True: a figure dropped by DropAFs (a gib) is made by its spawn; what is done to it after (origin, axis, the
+    ///   pose of the entity that dropped it, contents, clip mask, velocity, the time of death, the removal) is in the
+    ///   save of the figure, of the animator, of the entity and of the event queue
+    /// </summary>
+    function RespawnsForRestore: Boolean; override;
     /// <summary>idAFEntity_Base::IsActiveAF: the figure is started</summary>
     function IsActiveAF: Boolean; override;
     /// <summary>
@@ -303,6 +309,11 @@ begin
     ARestore.Error(AnsiString(Format(SSaveFigure, [string(LEntity.GetName)])));
   LEntity.FSpawnOrigin := ARestore.ReadVec3;
   LEntity.FSpawnAxis := ARestore.ReadMat3;
+end;
+
+function TD3AFEntityBase.RespawnsForRestore: Boolean;
+begin
+  Result := True;
 end;
 
 end.

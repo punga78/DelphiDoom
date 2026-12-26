@@ -398,15 +398,16 @@ begin
   LGame := TGame.Create;
   try
     LGame.Frames(3);
-    // an item dropped, a gib: a restore populates the map again and would not find it
-    LArgs.SetValue('classname', 'anim_thing');
-    LArgs.SetValue('name', 'dropped1');
+    // an actor spawned by a script: the restore would spawn it again without its head, attachments and threads
+    // (an idAnimated, the example of before, is spawned again since 2026-12-26)
+    LArgs.SetValue('classname', 'ai_thing');
+    LArgs.SetValue('name', 'spawned1');
     Assert.IsTrue(LGame.Composition.Game.SpawnEntityDef(LArgs, LEntity), 'the spawn');
     LSaver := LGame.Composition.CreateSaveGame;
     try
       LUnsaved := LSaver.UnsavedClasses;
       Assert.AreEqual(1, Integer(Length(LUnsaved)));
-      Assert.AreEqual('idAnimated: born after the map and the player', string(LUnsaved[0]));
+      Assert.AreEqual('idAI: born after the map and the player', string(LUnsaved[0]));
       LMessage := '';
       try
         LSaver.Save(LStream);

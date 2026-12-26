@@ -2094,6 +2094,11 @@ begin
   FFrameNum := AState.FrameNum;
   FPreviousTime := AState.PreviousTime;
   FTime := AState.Time;
+  // the clock of the machine as after the frame of the save (TD3MapRunner.RunFrame sets it before the next one): an
+  // event posted before that frame (a command of the console, a launch) starts from the time of the game, not from
+  // the time of the map loaded again
+  if Assigned(FServices.Clock) then
+    FServices.Clock.SetTime(FTime);
   FVacuumAreaNum := AState.VacuumAreaNum;
   FSpawnCount := AState.SpawnCount;
   // the camera as the save has it: what SetCamera does to the player and the cinematic is in the save already

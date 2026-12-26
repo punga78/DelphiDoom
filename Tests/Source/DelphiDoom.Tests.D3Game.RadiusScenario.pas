@@ -108,6 +108,9 @@ type
     function FindEvent(const AName: AnsiString): TDoomScriptEventDef;
     /// <summary>No function</summary>
     function CallFrameFunction(const AFunctionName: AnsiString; const AEntityNumber: Integer): Boolean;
+    /// <summary>No function</summary>
+    function CallObjectFrameFunction(const AFunctionName: AnsiString; const AEntityNumber: Integer;
+      const AEntityName: AnsiString): Boolean;
     /// <summary>The log</summary>
     function GetLog: IIdLibLog;
   end;
@@ -353,6 +356,12 @@ begin
 end;
 
 function TD3NoAnimation.CallFrameFunction(const AFunctionName: AnsiString; const AEntityNumber: Integer): Boolean;
+begin
+  Result := False;
+end;
+
+function TD3NoAnimation.CallObjectFrameFunction(const AFunctionName: AnsiString; const AEntityNumber: Integer;
+  const AEntityName: AnsiString): Boolean;
 begin
   Result := False;
 end;
