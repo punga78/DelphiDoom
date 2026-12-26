@@ -3,8 +3,8 @@
 {  DelphiDoom: Doom 3 game library - the subclasses of idProjectile            }
 {                                                                              }
 {  The CLASS_DECLARATION lines of game\Projectile.cpp for idGuidedProjectile,  }
-{  idSoulCubeMissile and idBFGProjectile (the hierarchy only: their own        }
-{  Spawn, Think, Launch and Explode are not ported).                           }
+{  idSoulCubeMissile (the hierarchy only: their own Spawn, Think, Launch are   }
+{  not ported) and idBFGProjectile (TD3BFGProjectile).                         }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -28,10 +28,11 @@ uses
 
 type
   /// <summary>
-  ///   Declares <c>idGuidedProjectile</c>, <c>idSoulCubeMissile</c> and <c>idBFGProjectile</c> as projectiles that do
-  ///   what an <c>idProjectile</c> does: the guidance, the soul cube and the BFG beams are not ported. Without them an
-  ///   entityDef of these classes would not spawn, and a monster whose <c>def_projectile</c> names one (the
-  ///   cinematic BFG of mars_city1) would stop the map at its spawn. Call it after <c>TD3Projectile.Declare</c>.
+  ///   Declares <c>idGuidedProjectile</c> and <c>idSoulCubeMissile</c> as projectiles that do what an
+  ///   <c>idProjectile</c> does (the guidance and the soul cube are not ported), and <c>idBFGProjectile</c> with its
+  ///   beams (TD3BFGProjectile). Without them an entityDef of these classes would not spawn, and a monster whose
+  ///   <c>def_projectile</c> names one (the cinematic BFG of mars_city1) would stop the map at its spawn. Call it
+  ///   after <c>TD3Projectile.Declare</c>.
   /// </summary>
   TD3ProjectileClasses = class sealed
   public
@@ -44,7 +45,7 @@ type
 implementation
 
 uses
-  DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Projectile;
+  DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Projectile, DelphiDoom.D3Game.Projectile.Bfg;
 
 const
   SProjectileClass = 'idProjectile';
@@ -75,7 +76,11 @@ begin
     end;
   AClasses.Declare(SGuidedClass, SProjectileClass, LFactory, TD3Projectile.SpawnClass);
   AClasses.Declare(SSoulCubeClass, SGuidedClass, LFactory, TD3Projectile.SpawnClass);
-  AClasses.Declare(SBfgClass, SProjectileClass, LFactory, TD3Projectile.SpawnClass);
+  TD3BFGProjectile.DeclareEvents(AClasses.Declare(SBfgClass, SProjectileClass,
+    function: TD3Class
+    begin
+      Result := TD3BFGProjectile.Create(LGame, LRegistry, LGravity, LStats, LSmoke);
+    end, TD3BFGProjectile.SpawnClass), LRegistry);
 end;
 
 end.

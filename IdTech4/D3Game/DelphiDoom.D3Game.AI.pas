@@ -283,14 +283,16 @@ type
     /// <summary>
     ///   idAI::Save (T33): the cinematics, activated, the chat time, the movement and joint flags, the turn, the talk
     ///   state, the move and the saved move, the gravity and obstacle flags, the monster physics, the avoidance, the
-    ///   missiles and the enemy. The kick, the melee and the attack offsets are those of the spawn; the cinematics,
+    ///   missiles (with the projectile made and not launched yet, as an entity pointer: projectile.Save of the
+    ///   original) and the enemy. The kick, the melee and the attack offsets are those of the spawn; the cinematics,
     ///   the eye focus and the parts of idAI that are not ported are not written.
     /// </summary>
     class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
-    /// <summary>idAI::Restore over the AI the map spawned again</summary>
+    /// <summary>
+    ///   idAI::Restore over the AI the map spawned again; the projectile in the hand is the one the restore spawned
+    ///   again (born after the map, it is there before the objects are read)
+    /// </summary>
     class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
-    /// <summary>A projectile made and not launched yet (an entity born after the map) cannot be saved</summary>
-    function UnsavedState: AnsiString; override;
   end;
 
 implementation
@@ -306,13 +308,13 @@ uses
   DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.AFAttachment, DelphiDoom.D3Game.AF, DelphiDoom.D3Game.ShotWorld,
   DelphiDoom.D3Game.ActorShooter, DelphiDoom.D3Game.AI.SightWorld, DelphiDoom.D3Game.Actor.Eyes,
   DelphiDoom.D3Game.AI.AttackOffsets, DelphiDoom.D3Game.AI.AttackPosition, DelphiDoom.D3Game.AI.MeleeOwner,
-  DelphiDoom.D3Game.Projectile;
+  DelphiDoom.D3Game.Projectile, DelphiDoom.D3Game.ProjectileHandle;
 
 const
   SMissingCinematicAnim = 'missing ''%s'' key on %s';
   SCinematicNoHide = 'cinematic_no_hide';
   SSaveAI = 'idAI::Restore: the AI ''%s'' differs from the save';
-  SUnsavedProjectile: AnsiString = 'a projectile made and not launched yet';
+  SSaveProjectile = 'idAI::Restore: the projectile of the AI ''%s'' is not in the game';
   SNoHealth = 'entity ''%s'' doesn''t have health set';
   SAmbientKey = 'snd_ambient';
   SActivated = 'AI_ACTIVATED';
@@ -1719,16 +1721,10 @@ begin
   StartAmbientSound;
 end;
 
-function TD3AI.UnsavedState: AnsiString;
-begin
-  Result := inherited UnsavedState;
-  if (Result = '') and Assigned(FMissile) and FMissile.HasUnlaunchedProjectile then
-    Result := SUnsavedProjectile;
-end;
-
 class procedure TD3AI.SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame);
 var
   LAI: TD3AI;
+  LHeld: TObject;
 begin
   LAI := TD3AI(AInstance);
   ASave.WriteInt(LAI.FNumCinematics);
@@ -1754,7 +1750,17 @@ begin
     LAI.FAvoidance.SaveTo(ASave);
   ASave.WriteBool(Assigned(LAI.FMissile));
   if Assigned(LAI.FMissile) then
+  begin
     LAI.FMissile.SaveTo(ASave);
+    // projectile.Save: the projectile of createMissile, born after the map (0 when there is none or it is gone)
+    LHeld := nil;
+    if Assigned(LAI.FMissile.Projectile) then
+      LHeld := LAI.FMissile.Projectile.GetEntity;
+    if LHeld is TD3Entity then
+      ASave.WriteInt(TD3EntityPtr.Make(LAI.Game, TD3Entity(LHeld)).Value)
+    else
+      ASave.WriteInt(0);
+  end;
   ASave.WriteBool(Assigned(LAI.FEnemy));
   if Assigned(LAI.FEnemy) then
     LAI.FEnemy.SaveTo(ASave);
@@ -1765,6 +1771,9 @@ var
   LAI: TD3AI;
   LTalkState: Integer;
   LCinematic: Integer;
+  LHeld: TD3EntityPtr;
+  LEntity: TD3Entity;
+  LProjectile: ID3MissileProjectile;
 begin
   LAI := TD3AI(AInstance);
   LAI.FNumCinematics := ARestore.ReadInt;
@@ -1797,7 +1806,19 @@ begin
   if ARestore.ReadBool <> Assigned(LAI.FMissile) then
     ARestore.Error(AnsiString(Format(SSaveAI, [string(LAI.GetName)])));
   if Assigned(LAI.FMissile) then
+  begin
     LAI.FMissile.RestoreFrom(ARestore);
+    LHeld := TD3EntityPtr.FromValue(ARestore.ReadInt);
+    LProjectile := nil;
+    if LHeld.Value <> 0 then
+    begin
+      LEntity := LHeld.GetEntity(LAI.Game);
+      if not (LEntity is TD3Projectile) then
+        ARestore.Error(AnsiString(Format(SSaveProjectile, [string(LAI.GetName)])));
+      LProjectile := TD3ProjectileHandle.Create(LAI.Game, TD3Projectile(LEntity));
+    end;
+    LAI.FMissile.RestoreProjectile(LProjectile);
+  end;
   if ARestore.ReadBool <> Assigned(LAI.FEnemy) then
     ARestore.Error(AnsiString(Format(SSaveAI, [string(LAI.GetName)])));
   if Assigned(LAI.FEnemy) then

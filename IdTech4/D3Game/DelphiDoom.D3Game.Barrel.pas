@@ -71,6 +71,11 @@ type
     class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
     /// <summary>idBarrel::Restore</summary>
     class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
+    /// <summary>
+    ///   False: a barrel born after the map (nothing in the game spawns one) is not spawned again by the restore, as
+    ///   no case proves it (the barrels of the maps are not born after them)
+    /// </summary>
+    function RespawnsForRestore: Boolean; override;
     /// <summary>radius: half the width of the bounds of the body</summary>
     property Radius: Single read FRadius;
     /// <summary>additionalRotation, in degrees</summary>
@@ -257,6 +262,11 @@ begin
   LBarrel.FLastAxis := ARestore.ReadMat3;
   LBarrel.FAdditionalRotation := ARestore.ReadFloat;
   LBarrel.FAdditionalAxis := ARestore.ReadMat3;
+end;
+
+function TD3Barrel.RespawnsForRestore: Boolean;
+begin
+  Result := False;
 end;
 
 end.

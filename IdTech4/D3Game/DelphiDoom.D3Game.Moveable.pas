@@ -114,6 +114,12 @@ type
     class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
     /// <summary>idMoveable::Restore over the body the spawn made</summary>
     class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
+    /// <summary>
+    ///   True: a gib or an item dropped (TD3DeathDrops.DropItem, SpawnGibs) is made by its spawn; what is done to it
+    ///   after (origin, axis, contents, clip mask, velocity, rest, the time of death, the removal) is in the save of
+    ///   its body, of the entity and of the event queue
+    /// </summary>
+    function RespawnsForRestore: Boolean; override;
   end;
 
 implementation
@@ -578,6 +584,11 @@ begin
     ARestore.Error(SSaveBody);
   if Assigned(LMoveable.FBody) then
     LMoveable.FBody.RestoreFrom(ARestore);
+end;
+
+function TD3Moveable.RespawnsForRestore: Boolean;
+begin
+  Result := True;
 end;
 
 end.

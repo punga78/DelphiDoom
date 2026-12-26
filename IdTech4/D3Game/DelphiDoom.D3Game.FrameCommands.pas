@@ -27,8 +27,9 @@ uses
 
 type
   /// <summary>
-  ///   Runs a frame command on an entity. Not ported, and silently nothing here: the functions of the script objects,
-  ///   <c>skin</c>, <c>fx</c>, <c>recordDemo</c>, <c>aviGame</c>. The commands of the attacks of a monster
+  ///   Runs a frame command on an entity. Not ported, and silently nothing here: <c>skin</c>, <c>fx</c>,
+  ///   <c>recordDemo</c>, <c>aviGame</c>. <c>call</c> and <c>object_call</c> run a function of the program or of the
+  ///   script object of the entity on a thread of their own. The commands of the attacks of a monster
   ///   (<c>begin_attack</c>, <c>end_attack</c>, <c>muzzle_flash</c>, <c>create_missile</c>, <c>launch_missile</c>,
   ///   <c>melee</c>, <c>fire_missile_at_target</c> with the name of its joint) process the events of idAI at once,
   ///   as the original (an entity without them does nothing). <c>direct_damage</c> does nothing: the original
@@ -87,6 +88,8 @@ begin
       TriggerEntity(AEntity, AGame, AAnim, AFrame, ACommand);
     fcScriptFunction:
       AAnimation.CallFrameFunction(ACommand.Text, TD3Entity.EntityArg(AEntity).IntValue);
+    fcScriptFunctionObject:
+      AAnimation.CallObjectFrameFunction(ACommand.Text, TD3Entity.EntityArg(AEntity).IntValue, AEntity.GetName);
     fcEventFunction:
       SendEvent(AEntity, AAnimation, ACommand.Text);
     fcFootstep:

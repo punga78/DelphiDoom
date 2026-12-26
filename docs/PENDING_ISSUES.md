@@ -437,16 +437,27 @@ Corretti: `TDLimitNumberList.CreateLimited` con limite non positivo (violazione 
 
 ## #255 — gui intere nel salvataggio, entita' nate dopo la mappa: cosa resta aperto (2026-12-26)
 
-- **Classi nate dopo la mappa ancora rifiutate** (`born after the map and the player`): ~~proiettili~~ (ammessi il 2026-12-26, sezione sotto), un'IA con un proiettile in mano, gib (`idMoveable`), `idAnimated`, `idAFEntity_*` lasciati da `DropAFs`; ognuna va ammessa solo con un Restore che tenga cio' che il codice che la crea fa dopo lo spawn (`TD3Entity.RespawnsForRestore`). Provati solo `idItem` (dato con `give`) e `idDebris`; `idMoveableItem` e le altre sottoclassi di `idItem` sono ammesse per ereditarieta' e **non provate**.
+- **Classi nate dopo la mappa ancora rifiutate** (`born after the map and the player`): ~~proiettili~~ (ammessi il 2026-12-26, sezione sotto), ~~un'IA con un proiettile in mano, gib (`idMoveable`), `idAnimated`, `idAFEntity_*` lasciati da `DropAFs`~~ (ammessi il 2026-12-26, ultima sezione); restano gli attori nati dopo la mappa, `idAFEntity_WithAttachedHead` e la sua testa, `idBarrel`/`idExplodingBarrel`; ognuna va ammessa solo con un Restore che tenga cio' che il codice che la crea fa dopo lo spawn (`TD3Entity.RespawnsForRestore`). Provati solo `idItem` (dato con `give`) e `idDebris`; `idMoveableItem` e le altre sottoclassi di `idItem` sono ammesse per ereditarieta' e **non provate**.
 - **Argomenti di spawn al salvataggio**: l'entita' nata dopo rinasce con il suo dizionario al momento del salvataggio (una chiave cambiata da `setKey` dopo lo spawn cambia lo spawn di nuovo); il C++ non rinasce (crea l'oggetto vuoto e lo legge).
 - **Gui dopo il restore**: il tempo della gui e' quello del gioco (`StateChanged`), quindi un secondo salvataggio subito dopo ha byte diversi nella gui se il suo ultimo `StateChanged` era piu' vecchio (anche nel C++).
 - **Non provato**: il clic sulla gui guardata sui dati veri; un giro di salvataggio con il fuoco su una gui (`focusUI` torna nullo, come nel C++); un giro con la pistola in mano (non sotto la camera dell'intro).
 
 ## #255 — le altre armi sui dati veri, `createProjectile`, proiettili nel salvataggio: cosa resta aperto (2026-12-26)
 
-- **Motosega** (`weapon_chainsaw`, corpo a corpo) e **cubo dell'anima**: non provati sui dati veri (il test `D3Game.MarsCityWeapons` prova fucile, mitragliatrice, chaingun, granata, plasma, lanciarazzi e BFG).
-- **BFG**: lancia un `idBFGProjectile` che e' solo la gerarchia (niente raggi, danno ai bersagli vicini, esplosione propria): sui dati veri parte, consuma la carica (32 -> 28) ed esplode come un `idProjectile`.
+- ~~**Motosega** (`weapon_chainsaw`, corpo a corpo) e **cubo dell'anima**: non provati sui dati veri~~ (provati il 2026-12-26, ultima sezione).
+- ~~**BFG**: lancia un `idBFGProjectile` che e' solo la gerarchia~~ (i raggi e il danno ai bersagli portati il 2026-12-26, ultima sezione).
 - **Fumo di volo al restore**: `idProjectile::Restore` del C++ emette una particella ed estrae `gameLocal.random.RandomFloat()` dopo il seme del salvataggio; il port non lo fa (nessun restore del port estrae: `TD3GameSaveGame` lo controlla), quindi un caricamento con un razzo o una granata in volo non ha l'estrazione in piu' del C++ (scostamento dichiarato).
-- **Proiettile in mano a un'IA**: resta rifiutato (`TD3AI.UnsavedState`).
+- ~~**Proiettile in mano a un'IA**: resta rifiutato (`TD3AI.UnsavedState`).~~ (salvato il 2026-12-26, ultima sezione)
 - **Detonazione salvata**: un proiettile esploso rinasce con il dizionario del salvataggio; `TD3Entity.SetModel` non fa nulla, quindi il modello di `model_detonate` o del tracciante non c'e' ne' nella corsa intera ne' dopo il restore.
 - **Senza oracolo**: `createProjectile`, `TakeHeldProjectile` e `idProjectile::Save`/`Restore` (attesi da `Weapon.cpp` e `Projectile.cpp`; il harness del fuoco non ha `Event_CreateProjectile`).
+
+## #255 — gib, `DropAFs`, `idAnimated` e il proiettile dell'IA nel salvataggio, raggi del BFG, motosega e cubo: cosa resta aperto (2026-12-26)
+
+- **La morte di un attore non e' nel salvataggio**: un attore con il ragdoll che gira e' rifiutato (`idAI: a ragdoll (the death of an actor is not in the save)`); prima il caricamento finiva con una violazione di accesso. Su `mars_city1` basta il BFG vicino a un soldato. Serve il restore dello stato della morte (ragdoll avviato, `StartRagdoll`, fisica della figura come fisica dell'entita', script fermato): oggi e' la prima cosa che blocca un salvataggio dopo un combattimento.
+- **Ammessi senza un caso proprio**: `idAFEntity_Gibbable`, `idAnimated` nato da un gib, le sottoclassi di `idMoveable` diverse dai barili; un gib sui dati veri (il gib di un'IA richiede la sua morte nel salvataggio).
+- **Ancora rifiutati** (`born after the map and the player`): attori nati dopo la mappa, `idAFEntity_WithAttachedHead` e la sua testa, `idBarrel`/`idExplodingBarrel` nati dopo la mappa.
+- **BFG**: niente modelli dei raggi, secondo modello, visione del BFG, colpi e power up del giocatore; nel salvataggio mancano i render entity dei raggi (si rifanno solo con il renderer del gioco).
+- **Cubo dell'anima**: `idSoulCubeMissile` e `idGuidedProjectile` restano `idProjectile` (guida verso i nemici, ritorno, uccisioni che lo ricaricano: non portati); provato solo che sparisce dalla mano con le 5 anime.
+- **`object_call`** ora esegue le funzioni dell'oggetto di script nei frame command: una funzione che manca e' un errore del gioco come nel C++; sui dati veri provato solo il cubo; `mars_city1` 600 -> 700 e `mc_underground` 200 -> 300 hanno le impronte della base, il giro del BFG non ha una base (il BFG e' cambiato: provato solo salvata = rimessa e finale uguale alla corsa intera). I `modelDef` con `object_call` nei pk4 sono di mostri (guardian, sabaoth, archvile, commando, sawyer) e di armi (granata, cubo): nessuno provato sui dati veri salvo il cubo e la granata (vista e mondo).
+- **Proiettile in mano a un'IA**: provato solo sulla mappa sintetica.
+- **Senza oracolo**: tutto (attesi dal sorgente).

@@ -162,15 +162,17 @@ type
     /// <summary>
     ///   The part of idAI::Save of the missiles (T33): the attack, the time of the last attack, the last check of a
     ///   hit and its result, the height to distance ratio and the count of the launched projectiles. The projectile
-    ///   def, its bounds, speed and gravity are those of the spawn; a projectile made and not launched yet is an
-    ///   entity born after the map: the AI names it as a state that cannot be saved (<c>HasUnlaunchedProjectile</c>),
-    ///   and a call here anyway is an error.
+    ///   def, its bounds, speed and gravity are those of the spawn; the projectile made and not launched yet is an
+    ///   entity of the game, which the AI writes as an entity pointer.
     /// </summary>
     procedure SaveTo(const ASave: ID3SaveGame);
-    /// <summary>Whether a projectile is made (CreateProjectile) and not launched yet</summary>
-    function HasUnlaunchedProjectile: Boolean;
     /// <summary>The same part of idAI::Restore</summary>
     procedure RestoreFrom(const ARestore: ID3RestoreGame);
+    /// <summary>
+    ///   projectile.Restore of idAI::Restore: the projectile made and not launched at the save (nil for none), the
+    ///   one the restore spawned again
+    /// </summary>
+    procedure RestoreProjectile(const AProjectile: ID3MissileProjectile);
   end;
 
 implementation
@@ -179,10 +181,9 @@ uses
   System.SysUtils, DelphiDoom.IdLib.Math.Math, DelphiDoom.MathCore.Float.Angles,
   DelphiDoom.MathCore.Float.Conversions, DelphiDoom.Geometry.Vec3, DelphiDoom.Scanner.IdDict,
   DelphiDoom.Collision.Types, DelphiDoom.IdLib.Math.Vec2, DelphiDoom.D3Game.ClipConvert,
-  DelphiDoom.D3Game.AI.Trajectory, DelphiDoom.D3Game.Types;
+  DelphiDoom.D3Game.AI.Trajectory;
 
 const
-  SSaveProjectile: AnsiString = 'idAI::Save: a projectile is made and not launched yet (an entity born after the map)';
   SNoProjectile = '%s (%s) doesn''t have a projectile specified';
   SUnknownJoint = 'Unknown joint ''%s'' on %s';
   SProjectileKey = 'def_projectile';
@@ -716,16 +717,8 @@ begin
   TriggerWeaponEffects(LMuzzle);
 end;
 
-function TD3AIMissile.HasUnlaunchedProjectile: Boolean;
-begin
-  Result := Assigned(FProjectile);
-end;
-
 procedure TD3AIMissile.SaveTo(const ASave: ID3SaveGame);
 begin
-  // TD3AI.UnsavedState refuses the save before anything is written: here the save is already half written
-  if HasUnlaunchedProjectile then
-    raise ED3GameException.Create(string(SSaveProjectile));
   ASave.WriteString(FAttack);
   ASave.WriteInt(FLastAttackTime);
   ASave.WriteInt(FLastHitCheckTime);
@@ -742,6 +735,11 @@ begin
   FLastHitCheckResult := ARestore.ReadBool;
   FHeightToDistanceRatio := ARestore.ReadFloat;
   FLaunched := ARestore.ReadInt;
+end;
+
+procedure TD3AIMissile.RestoreProjectile(const AProjectile: ID3MissileProjectile);
+begin
+  FProjectile := AProjectile;
 end;
 
 end.

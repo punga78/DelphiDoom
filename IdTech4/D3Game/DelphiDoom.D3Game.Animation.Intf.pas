@@ -27,6 +27,13 @@ type
     ///   if the program has no such function
     /// </summary>
     function CallFrameFunction(const AFunctionName: AnsiString; const AEntityNumber: Integer): Boolean;
+    /// <summary>
+    ///   idGameLocal::CallObjectFrameCommand (<c>object_call</c>): a thread runs the function of the script object of
+    ///   the entity, at once; a function the object has not is an error of the game (as in the original, which only
+    ///   spares idTestModel)
+    /// </summary>
+    function CallObjectFrameFunction(const AFunctionName: AnsiString; const AEntityNumber: Integer;
+      const AEntityName: AnsiString): Boolean;
     /// <summary>Where the warnings of the animators go</summary>
     function GetLog: IIdLibLog;
   end;
