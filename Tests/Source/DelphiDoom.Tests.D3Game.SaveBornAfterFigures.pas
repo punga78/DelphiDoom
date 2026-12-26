@@ -153,9 +153,10 @@ const
     'entityDef ai_ragdoll { "spawnclass" "idAI" "model" "test_cube" "ragdoll" "test_figure" "health" "100" }'#10 +
     'entityDef damage_kill { "damage" "200" }'#10 +
     'entityDef damage_pain { "damage" "10" }'#10 +
-    // an actor spawned during the game, with a head and an attachment (both on the joint arm of the cube)
+    // an actor spawned during the game, with a head and an attachment (both on the joint arm of the cube) and a script
+    // object that waits frame after frame (its threads are in the save)
     'entityDef ai_born { "spawnclass" "idAI" "model" "test_cube" "ragdoll" "test_figure" "health" "100" ' +
-    '"def_head" "test_cube" "head_joint" "arm" "def_attach" "anim_attached" }'#10 +
+    '"def_head" "test_cube" "head_joint" "arm" "def_attach" "anim_attached" "scriptobject" "idler" }'#10 +
     'entityDef anim_attached { "spawnclass" "idAnimated" "model" "test_cube" "joint" "arm" "remove" "1" }'#10 +
     'entityDef ai_gibbable { "spawnclass" "idAI" "model" "test_cube" "ragdoll" "test_figure" "health" "100" ' +
     '"gib" "1" "def_dropgibAF1" "af_gib_test" }'#10 +
@@ -175,6 +176,13 @@ const
     '"gravity" "0" "detonate_on_world" "1" "detonate_on_actor" "1" "remove_time" "100" }'#10 +
     'entityDef anim_thing { "spawnclass" "idAnimated" "model" "test_cube" }'#10 +
     'entityDef damage_gib { "damage" "200" "gib" "1" }'#10;
+  // the script object of the actor born after the map: it waits, frame after frame
+  SScript =
+    'scriptEvent void waitFrame();'#10 +
+    'object idler { void init(); };'#10 +
+    'void idler::init() {'#10 +
+    '  while( 1 ) { sys.waitFrame(); }'#10 +
+    '}'#10;
   SFigure =
     'articulatedFigure test_figure {'#10 +
     'settings { model "test_cube" }'#10 +
@@ -244,7 +252,7 @@ begin
   FFiles := TIdLibMemoryFileSystem.Create;
   FFilesRef := FFiles;
   FFiles.SetFile('script/doom_defs.script', TD3SyntheticData.DOOM_DEFS);
-  FFiles.SetFile('script/doom_main.script', TD3SyntheticData.DOOM_MAIN);
+  FFiles.SetFile('script/doom_main.script', TD3SyntheticData.DOOM_MAIN + SScript);
   FFiles.SetFile('maps/a.map', TD3MapRig.MapText(True) + SEntities);
   FFiles.SetFile(SModelFile, TD3BoxCollisionModel.Text(SModelName));
   SetDataFile('models/test/cube.md5mesh', 'cube.md5mesh');
@@ -665,9 +673,11 @@ begin
       LActor: TD3AI;
     begin
       LActor := AGame.SpawnActor;
+      // the constructor of the script object runs at the first think
+      AGame.Frames(PAIN_FRAMES);
+      Assert.IsFalse(LActor.ScriptFailed, 'the script of the actor ' + AGame.Recorder.Entries.Text);
       if not AKilled then
         Exit;
-      AGame.Frames(PAIN_FRAMES);
       LActor.Damage('damage_pain', 1.0);
       AGame.Frames(PAIN_FRAMES);
       LActor.Damage('damage_kill', 1.0);
