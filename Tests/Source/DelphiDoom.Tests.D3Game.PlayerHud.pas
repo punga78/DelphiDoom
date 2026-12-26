@@ -500,7 +500,7 @@ begin
     FHud.AmmoPulse;
     FHud.SaveTo(TD3FakeSaveClasses.CreateSave(LFirst));
     LRestored.Load(FArgs, 0);
-    LRestored.RestoreFrom(TD3FakeSaveClasses.CreateRestore(LFirst));
+    LRestored.RestoreFrom(TD3FakeSaveClasses.CreateRestore(LFirst), 0);
     LRestored.SaveTo(TD3FakeSaveClasses.CreateSave(LSecond));
     Assert.AreEqual<Int64>(LFirst.Size, LSecond.Size, 'size');
     Assert.IsTrue(CompareMem(LFirst.Memory, LSecond.Memory, LFirst.Size), 'the bytes of the two saves');
@@ -543,7 +543,7 @@ begin
     LSpawnSlots.IdealWeapon := 0;
     LRestored.SpawnWeapons(LSpawnSlots, 0);
     Assert.AreEqual('2', string(LRestored.Hud.GetStateString('weapon0')), 'the states of the spawn');
-    LRestored.RestoreFrom(TD3FakeSaveClasses.CreateRestore(LStream));
+    LRestored.RestoreFrom(TD3FakeSaveClasses.CreateRestore(LStream), 0);
     Assert.AreEqual('1', string(LRestored.Hud.GetStateString('weapon0')));
     Assert.AreEqual('2', string(LRestored.Hud.GetStateString('weapon1')));
     Assert.AreEqual('0', string(LRestored.Hud.GetStateString('weapon2')));
@@ -570,7 +570,7 @@ begin
     FHud.SaveTo(TD3FakeSaveClasses.CreateSave(LStream));
     // no key hud: no gui
     LRestore := TD3FakeSaveClasses.CreateRestore(LStream);
-    LRestored.RestoreFrom(LRestore);
+    LRestored.RestoreFrom(LRestore, 0);
     Assert.IsNull(LRestored.Hud);
     Assert.WillRaise(
       procedure

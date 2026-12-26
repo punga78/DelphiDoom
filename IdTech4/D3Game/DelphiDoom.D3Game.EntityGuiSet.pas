@@ -36,12 +36,14 @@ type
   /// <summary>
   ///   renderEntity.gui[] of an entity: the guis of the keys <c>gui</c>, <c>gui2</c>, <c>gui3</c> (unique when the
   ///   entity has a <c>gui_parm</c> key) with the <c>gui_parm</c> keys in their state, and the states the scripts
-  ///   wrote since the spawn (<c>setGuiParm</c>, <c>setGuiFloat</c>), which the save holds. The original saves the
-  ///   whole gui (WriteUserInterface): here the states written by the game, the only ones it changes.
+  ///   wrote since the spawn (<c>setGuiParm</c>, <c>setGuiFloat</c>). The save holds every gui whole, as
+  ///   WriteUserInterface (state, time, cursor, windows), and the states written by the scripts (for the digest).
   /// </summary>
   TD3EntityGuiSet = class
   strict private
     FGuis: array[0..D3_ENTITY_GUI_SLOTS - 1] of ID3HudGui;
+    FNames: array[0..D3_ENTITY_GUI_SLOTS - 1] of AnsiString;
+    FUnique: array[0..D3_ENTITY_GUI_SLOTS - 1] of Boolean;
     FWritten: TIdDict;
     class procedure UpdateGuiParms(const AGui: ID3HudGui; const AArgs: TIdDict; const ATime: Integer); static;
     function GetGui(const AIndex: Integer): ID3HudGui;
@@ -84,11 +86,15 @@ type
     property Written: TIdDict read FWritten;
     /// <summary>renderEntity.gui[ index ] (0 .. 2); nil where there is none</summary>
     property Guis[const AIndex: Integer]: ID3HudGui read GetGui;
-    /// <summary>The part of WriteRenderEntity of the guis: the states written by the scripts</summary>
+    /// <summary>
+    ///   The part of WriteRenderEntity of the guis: the states written by the scripts, then WriteUserInterface of
+    ///   every slot (name, unique, the whole gui)
+    /// </summary>
     procedure SaveTo(const ASave: ID3SaveGame);
     /// <summary>
-    ///   The restore of <c>SaveTo</c>: the states are written into the guis of the map populated again (made by the
-    ///   spawn) at the time given. <c>ASet</c> nil (an entity with no gui here) reads the save and drops it.
+    ///   The restore of <c>SaveTo</c>: every gui of the map populated again (made by the spawn) reads its block and
+    ///   gets <c>StateChanged</c> at the time given. <c>ASet</c> nil (an entity with no gui here) reads the save and
+    ///   drops it; a slot whose gui has another name than the save is an error of the restore.
     /// </summary>
     class procedure RestoreFrom(const ASet: TD3EntityGuiSet; const ARestore: ID3RestoreGame;
       const ATime: Integer); static;
@@ -97,9 +103,10 @@ type
 implementation
 
 uses
-  System.SysUtils, System.AnsiStrings;
+  System.SysUtils, System.AnsiStrings, DelphiDoom.D3Game.GuiSave;
 
 const
+  SSaveGuiName = 'idRestoreGame::ReadUserInterface: the save has the gui ''%s'' where the entity has ''%s''';
   SGuiParm = 'gui_parm';
   SGuiPrefix = 'gui_';
   SNonInteractive = 'noninteractive';
@@ -172,6 +179,8 @@ begin
       // AddRenderGui: a gui with parameters of its own is unique
       LUnique := ASpawnArgs.MatchPrefix(SGuiParm) >= 0;
       Result.FGuis[LIndex] := AGuis.FindGui(LName, LUnique, False);
+      Result.FNames[LIndex] := LName;
+      Result.FUnique[LIndex] := LUnique;
       UpdateGuiParms(Result.FGuis[LIndex], ASpawnArgs, ATime);
     end;
     if not Assigned(Result) then
@@ -256,31 +265,43 @@ begin
 end;
 
 procedure TD3EntityGuiSet.SaveTo(const ASave: ID3SaveGame);
+var
+  LIndex: Integer;
 begin
   ASave.WriteDict(FWritten);
+  // WriteRenderEntity: WriteUserInterface( gui[ i ], gui[ i ]->IsUniqued() ) of every slot
+  for LIndex := Low(FGuis) to High(FGuis) do
+    TD3GuiSave.WriteUserInterface(ASave, FGuis[LIndex], FNames[LIndex], FUnique[LIndex]);
 end;
 
 class procedure TD3EntityGuiSet.RestoreFrom(const ASet: TD3EntityGuiSet; const ARestore: ID3RestoreGame;
   const ATime: Integer);
 var
-  LWritten: TIdDict;
   LIndex: Integer;
-  LKeyValue: TIdKeyValue;
+  LGui: ID3HudGui;
+  LName: AnsiString;
+  LDropped: TIdDict;
 begin
-  LWritten := TIdDict.Create;
-  try
-    ARestore.ReadDict(LWritten);
-    if not Assigned(ASet) then
-      Exit;
-    ASet.FWritten.Clear;
-    for LIndex := 0 to LWritten.GetNumKeyVals - 1 do
-      if LWritten.TryGetKeyVal(LIndex, LKeyValue) then
-      begin
-        ASet.FWritten.SetValue(LKeyValue.Key, LKeyValue.Value);
-        ASet.SetState(LKeyValue.Key, LKeyValue.Value, ATime);
-      end;
-  finally
-    LWritten.Free;
+  if Assigned(ASet) then
+    ARestore.ReadDict(ASet.FWritten)
+  else
+  begin
+    LDropped := TIdDict.Create;
+    try
+      ARestore.ReadDict(LDropped);
+    finally
+      LDropped.Free;
+    end;
+  end;
+  // ReadUserInterface of every slot: the whole gui (the states the scripts wrote are in it)
+  for LIndex := 0 to D3_ENTITY_GUI_SLOTS - 1 do
+  begin
+    LGui := nil;
+    if Assigned(ASet) then
+      LGui := ASet.FGuis[LIndex];
+    LName := TD3GuiSave.ReadUserInterface(ARestore, LGui, ATime);
+    if Assigned(LGui) and (LName <> ASet.FNames[LIndex]) then
+      ARestore.Error(AnsiString(Format(SSaveGuiName, [string(LName), string(ASet.FNames[LIndex])])));
   end;
 end;
 

@@ -13,8 +13,8 @@ unit DelphiDoom.Doom3.HudGuiAdapter;
 interface
 
 uses
-  DelphiDoom.Gui.UserInterface, DelphiDoom.D3Render.GuiModel, DelphiDoom.D3Render.GuiModelDeviceContext,
-  DelphiDoom.D3Game.HudGui.Intf;
+  System.SysUtils, DelphiDoom.Gui.UserInterface, DelphiDoom.D3Render.GuiModel,
+  DelphiDoom.D3Render.GuiModelDeviceContext, DelphiDoom.D3Game.HudGui.Intf;
 
 type
   /// <summary>
@@ -61,6 +61,10 @@ type
     procedure Trigger(const ATime: Integer);
     /// <inheritdoc/>
     procedure Redraw(const ATime: Integer);
+    /// <inheritdoc/>
+    function SaveState: TBytes;
+    /// <inheritdoc/>
+    function RestoreState(const AData: TBytes): Boolean;
     /// <summary>
     ///   The text of a window of the gui (a draw window found by its name, case-insensitive) as the last redraw
     ///   evaluated it; empty if there is no such window
@@ -83,7 +87,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Gui.Window, DelphiDoom.Gui.Window.Keys;
+  System.Classes, DelphiDoom.Gui.Window, DelphiDoom.Gui.Window.Keys, DelphiDoom.Gui.SaveStream;
 
 { TD3HudGuiAdapter }
 
@@ -171,6 +175,50 @@ begin
   FLastSurfaces := FModel.NumSurfaces;
   FLastVerts := FModel.NumVerts;
   FLastIndexes := FModel.NumIndexes;
+end;
+
+function TD3HudGuiAdapter.SaveState: TBytes;
+var
+  LStream: TBytesStream;
+  LWriter: TGuiSaveWriter;
+begin
+  LStream := TBytesStream.Create;
+  try
+    LWriter := TGuiSaveWriter.Create(LStream);
+    try
+      FGui.WriteToSaveGame(LWriter);
+    finally
+      LWriter.Free;
+    end;
+    Result := Copy(LStream.Bytes, 0, LStream.Size);
+  finally
+    LStream.Free;
+  end;
+end;
+
+function TD3HudGuiAdapter.RestoreState(const AData: TBytes): Boolean;
+var
+  LStream: TBytesStream;
+  LReader: TGuiSaveReader;
+begin
+  LStream := TBytesStream.Create(AData);
+  try
+    LReader := TGuiSaveReader.Create(LStream);
+    try
+      try
+        FGui.ReadFromSaveGame(LReader);
+        // the block is the whole gui: bytes left over are a gui of another file
+        Result := LStream.Position = LStream.Size;
+      except
+        on EGuiSaveException do
+          Result := False;
+      end;
+    finally
+      LReader.Free;
+    end;
+  finally
+    LStream.Free;
+  end;
 end;
 
 function TD3HudGuiAdapter.WindowText(const AWindowName: AnsiString): AnsiString;

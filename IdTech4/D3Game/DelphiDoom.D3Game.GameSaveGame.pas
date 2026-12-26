@@ -22,7 +22,7 @@ unit DelphiDoom.D3Game.GameSaveGame;
 interface
 
 uses
-  System.SysUtils, System.Classes, System.Generics.Collections, DelphiDoom.DoomScript.Machine,
+  System.SysUtils, System.Classes, System.Generics.Collections, DelphiDoom.Scanner.IdDict, DelphiDoom.DoomScript.Machine,
   DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Local, DelphiDoom.D3Game.SaveGame.Intf, DelphiDoom.D3Game.SaveGame.Types;
 
 type
@@ -39,13 +39,26 @@ type
   ///   Not the restore of the original, which makes every object from the list of the save: the restore goes to a
   ///   game that has loaded and populated the same map (as a new map) and spawned its player, checks that the table is
   ///   the same, takes the entities that the save does not have out and then reads the state over the entities. An
-  ///   entity spawned after the map was populated and the player spawned (a projectile, an item dropped, a gib) would
-  ///   therefore not be found again: the save refuses it (<c>TD3GameLocal.RestorableSpawnCount</c>), as it refuses an
-  ///   entity whose class has no Save and Restore or that has a state its classes do not hold, before anything is
-  ///   written. The enemy lists are saved by the game, after its members. The file is not the one of the original
-  ///   game.
+  ///   entity spawned after the map was populated and the player spawned (<c>TD3GameLocal.RestorableSpawnCount</c>)
+  ///   has its spawn arguments in the table: the restore spawns it again at its number and spawn id, before the seed,
+  ///   the scripts and the objects are read, if its class says it can (<c>TD3Entity.RespawnsForRestore</c>: an item
+  ///   given or dropped, a debris); the others (a projectile, a gib) are refused before anything is written, as an
+  ///   entity whose class has no Save and Restore or that has a state its classes do not hold. The enemy lists are
+  ///   saved by the game, after its members. The file is not the one of the original game.
   /// </remarks>
   TD3GameSaveGame = class
+  strict private
+    type
+      /// <summary>An entry of the table of a save</summary>
+      TD3SavedEntity = record
+        Number: Integer;
+        SpawnId: Integer;
+        ClassName: AnsiString;
+        Name: AnsiString;
+        /// <summary>Born after the map: spawned again from <c>Args</c> (owned by the restore)</summary>
+        BornAfter: Boolean;
+        Args: TIdDict;
+      end;
   strict private
     FGame: TD3GameLocal;
     FClasses: ID3SaveClasses;
@@ -60,6 +73,12 @@ type
       const ANumbers: TArray<Integer>);
     class procedure CheckSaveState(const ARestore: ID3RestoreGame; const AState: TD3GameSaveState;
       const AMaxSpawnId: Integer); static;
+    procedure ReadTable(const ARestore: ID3RestoreGame; var ASaved: TArray<TD3SavedEntity>;
+      out AInSave: TArray<Boolean>; out AMaxSpawnId: Integer);
+    procedure RespawnBornAfter(const ARestore: ID3RestoreGame; const ASaved: TArray<TD3SavedEntity>;
+      const AInSave: TArray<Boolean>);
+    procedure RestoreTable(const ARestore: ID3RestoreGame; const AStream: TStream;
+      const ASaved: TArray<TD3SavedEntity>; const AInSave: TArray<Boolean>; const AMaxSpawnId: Integer);
   public
     /// <summary>
     ///   The save of a game (not owned) with the classes of its entities and its script machine (not owned; nil for a
@@ -112,19 +131,13 @@ const
   SBadNumEntities = 'idGameLocal::InitFromSaveGame: invalid number of entities (%d)';
   SBadSpawnCount = 'idGameLocal::InitFromSaveGame: invalid spawnCount (%d)';
   SBornAfterTheMap: AnsiString = 'born after the map and the player';
+  SOtherPopulation: AnsiString =
+    'idGameLocal::InitFromSaveGame: the map and the player did not spawn as many entities as when the game was saved';
   SBadEnemyLists = 'idGameLocal::InitFromSaveGame: invalid enemy list (%d)';
   SBadEnemy = 'idGameLocal::InitFromSaveGame: invalid enemy in a list (%d)';
   SRandomDrawn: AnsiString = 'idGameLocal::InitFromSaveGame: the restore of the entities drew a random number';
   // the spawn ids fit in the bits above the entity number (idGameLocal::RegisterEntity)
   D3_MAX_SPAWN_COUNT = 1 shl (32 - D3_GENTITYNUM_BITS);
-
-type
-  TD3SavedEntity = record
-    Number: Integer;
-    SpawnId: Integer;
-    ClassName: AnsiString;
-    Name: AnsiString;
-  end;
 
 constructor TD3GameSaveGame.Create(const AGame: TD3GameLocal; const AClasses: ID3SaveClasses;
   const AMachine: TDoomScriptMachine; const AMaterials: TD3SaveMaterialFinder);
@@ -147,9 +160,10 @@ begin
   Result := '';
   if not FClasses.CanSave(AEntity) then
     Exit(AEntity.GetClassname);
-  // the restore populates the map again and finds the entities there: one born later (a drop, a gib, a projectile)
-  // would be refused by the restore, so it is refused here, before anything is written
-  if FGame.SpawnIds[AEntity.EntityNumber] >= FGame.RestorableSpawnCount then
+  // the restore populates the map again and finds the entities there: one born later is spawned again from its
+  // arguments, which only the classes that say so can take (an item given, a debris); the rest (a gib, a projectile)
+  // is refused here, before anything is written
+  if (FGame.SpawnIds[AEntity.EntityNumber] >= FGame.RestorableSpawnCount) and not AEntity.RespawnsForRestore then
     Exit(AEntity.GetClassname + ': ' + SBornAfterTheMap);
   LState := AEntity.UnsavedState;
   if LState <> '' then
@@ -394,6 +408,7 @@ var
   LEntity: TD3Entity;
   LState: TD3GameSaveState;
   LActive: TList<Integer>;
+  LBornAfter: Boolean;
 begin
   LUnsaved := UnsavedClasses;
   if Length(LUnsaved) > 0 then
@@ -414,8 +429,9 @@ begin
       raise ED3GameException.Create(string(AText));
     end);
   LSave.WriteBuildNumber(D3_BUILD_NUMBER);
-  // the table: what the map populated again must have
+  // the table: what the map populated again must have, and the arguments of the entities born after it
   LSave.WriteInt(MapEntityCount);
+  LSave.WriteInt(FGame.RestorableSpawnCount);
   for LNumber := 0 to D3_MAX_GENTITIES - 1 do
   begin
     LEntity := FGame.Entities[LNumber];
@@ -425,6 +441,10 @@ begin
     LSave.WriteInt(FGame.SpawnIds[LNumber]);
     LSave.WriteString(LEntity.GetClassname);
     LSave.WriteString(LEntity.GetName);
+    LBornAfter := FGame.SpawnIds[LNumber] >= FGame.RestorableSpawnCount;
+    LSave.WriteBool(LBornAfter);
+    if LBornAfter then
+      LSave.WriteDict(LEntity.SpawnArgs);
     // the objects of the save, in the order of the table: WriteObject gives their index from 1
     LSave.AddObject(LEntity);
   end;
@@ -485,118 +505,203 @@ var
   LIndex: Integer;
   LSaved: TArray<TD3SavedEntity>;
   LInSave: TArray<Boolean>;
-  LNumber: Integer;
-  LEntity: TD3Entity;
-  LState: TD3GameSaveState;
-  LActive: TArray<Integer>;
-  LObjects: TArray<TObject>;
-  LNumbers: TArray<Integer>;
-  LIsActive: array of Boolean;
   LMaxSpawnId: Integer;
 begin
-  LMaxSpawnId := -1;
   LRestore := TD3RestoreGame.Create(AStream, FClasses, nil, nil, FMaterials);
   LRestore.ReadBuildNumber;
   LCount := LRestore.ReadInt;
   if (LCount < 0) or (LCount > D3_MAX_GENTITIES) then
     LRestore.Error(AnsiString(Format(SBadCount, [LCount])));
+  // the spawn count after the map and the player: the same in the game that has populated the map again
+  if LRestore.ReadInt <> FGame.RestorableSpawnCount then
+    LRestore.Error(SOtherPopulation);
   SetLength(LSaved, LCount);
-  SetLength(LInSave, D3_MAX_GENTITIES);
-  for LIndex := 0 to LCount - 1 do
-  begin
-    LSaved[LIndex].Number := LRestore.ReadInt;
-    LSaved[LIndex].SpawnId := LRestore.ReadInt;
-    LSaved[LIndex].ClassName := LRestore.ReadString;
-    LSaved[LIndex].Name := LRestore.ReadString;
-    LNumber := LSaved[LIndex].Number;
-    if (LNumber < 0) or (LNumber >= D3_MAX_GENTITIES) then
-      LRestore.Error(AnsiString(Format(SBadCount, [LNumber])));
-    // the same entity twice would be restored twice (and its object twice in the list)
-    if LInSave[LNumber] then
-      LRestore.Error(AnsiString(Format(SDuplicateEntity, [LNumber])));
-    if LSaved[LIndex].SpawnId > LMaxSpawnId then
-      LMaxSpawnId := LSaved[LIndex].SpawnId;
-    LEntity := FGame.Entities[LNumber];
-    if (not Assigned(LEntity)) or (FGame.SpawnIds[LNumber] <> LSaved[LIndex].SpawnId) or
-      (LEntity.GetClassname <> LSaved[LIndex].ClassName) or (LEntity.GetName <> LSaved[LIndex].Name) then
-      LRestore.Error(AnsiString(Format(SNoMatch, [LNumber, string(LSaved[LIndex].ClassName),
-        LSaved[LIndex].SpawnId])));
-    LInSave[LNumber] := True;
+  try
+    ReadTable(LRestore, LSaved, LInSave, LMaxSpawnId);
+    RespawnBornAfter(LRestore, LSaved, LInSave);
+    RestoreTable(LRestore, AStream, LSaved, LInSave, LMaxSpawnId);
+  finally
+    for LIndex := 0 to Length(LSaved) - 1 do
+      FreeAndNil(LSaved[LIndex].Args);
   end;
-  // the entities that were gone when the game was saved (a trigger that removed itself)
+end;
+
+procedure TD3GameSaveGame.ReadTable(const ARestore: ID3RestoreGame; var ASaved: TArray<TD3SavedEntity>;
+  out AInSave: TArray<Boolean>; out AMaxSpawnId: Integer);
+var
+  LIndex: Integer;
+  LNumber: Integer;
+  LEntity: TD3Entity;
+  LMapInSave: TArray<Boolean>;
+begin
+  AMaxSpawnId := -1;
+  SetLength(AInSave, D3_MAX_GENTITIES);
+  SetLength(LMapInSave, D3_MAX_GENTITIES);
+  for LIndex := 0 to Length(ASaved) - 1 do
+  begin
+    ASaved[LIndex].Number := ARestore.ReadInt;
+    ASaved[LIndex].SpawnId := ARestore.ReadInt;
+    ASaved[LIndex].ClassName := ARestore.ReadString;
+    ASaved[LIndex].Name := ARestore.ReadString;
+    ASaved[LIndex].BornAfter := ARestore.ReadBool;
+    LNumber := ASaved[LIndex].Number;
+    if (LNumber < 0) or (LNumber >= D3_MAX_GENTITIES) then
+      ARestore.Error(AnsiString(Format(SBadCount, [LNumber])));
+    // the same entity twice would be restored twice (and its object twice in the list)
+    if AInSave[LNumber] then
+      ARestore.Error(AnsiString(Format(SDuplicateEntity, [LNumber])));
+    if ASaved[LIndex].SpawnId > AMaxSpawnId then
+      AMaxSpawnId := ASaved[LIndex].SpawnId;
+    AInSave[LNumber] := True;
+    if ASaved[LIndex].BornAfter then
+    begin
+      // born after the map: its spawn id follows those of the map, its arguments spawn it again
+      if ASaved[LIndex].SpawnId < FGame.RestorableSpawnCount then
+        ARestore.Error(AnsiString(Format(SNoMatch, [LNumber, string(ASaved[LIndex].ClassName),
+          ASaved[LIndex].SpawnId])));
+      ASaved[LIndex].Args := TIdDict.Create;
+      ARestore.ReadDict(ASaved[LIndex].Args);
+      Continue;
+    end;
+    LEntity := FGame.Entities[LNumber];
+    if (not Assigned(LEntity)) or (FGame.SpawnIds[LNumber] <> ASaved[LIndex].SpawnId) or
+      (LEntity.GetClassname <> ASaved[LIndex].ClassName) or (LEntity.GetName <> ASaved[LIndex].Name) then
+      ARestore.Error(AnsiString(Format(SNoMatch, [LNumber, string(ASaved[LIndex].ClassName),
+        ASaved[LIndex].SpawnId])));
+    LMapInSave[LNumber] := True;
+  end;
+  // the entities of the map that were gone when the game was saved (a trigger that removed itself), also where an
+  // entity born later took the number
   for LNumber := 0 to D3_MAX_GENTITIES - 1 do
-    if Assigned(FGame.Entities[LNumber]) and not LInSave[LNumber] then
+    if Assigned(FGame.Entities[LNumber]) and not LMapInSave[LNumber] then
       FGame.RemoveEntity(LNumber);
+end;
+
+procedure TD3GameSaveGame.RespawnBornAfter(const ARestore: ID3RestoreGame; const ASaved: TArray<TD3SavedEntity>;
+  const AInSave: TArray<Boolean>);
+var
+  LOrder: TList<Integer>;
+  LIndex: Integer;
+  LPlace: Integer;
+  LSaved: TD3SavedEntity;
+  LEntity: TD3Entity;
+  LNumber: Integer;
+begin
+  LOrder := TList<Integer>.Create;
+  try
+    // in the order of their spawn ids: an entity that spawns another one gives it the id that follows, as the game
+    // that was saved did
+    for LIndex := 0 to Length(ASaved) - 1 do
+      if ASaved[LIndex].BornAfter then
+      begin
+        LPlace := LOrder.Count;
+        while (LPlace > 0) and (ASaved[LOrder[LPlace - 1]].SpawnId > ASaved[LIndex].SpawnId) do
+          Dec(LPlace);
+        LOrder.Insert(LPlace, LIndex);
+      end;
+    for LIndex in LOrder do
+    begin
+      LSaved := ASaved[LIndex];
+      LEntity := FGame.Entities[LSaved.Number];
+      if not Assigned(LEntity) then
+        LEntity := FGame.RespawnForRestore(LSaved.Args, LSaved.Number, LSaved.SpawnId);
+      if (FGame.SpawnIds[LSaved.Number] <> LSaved.SpawnId) or (LEntity.GetClassname <> LSaved.ClassName) or
+        (LEntity.GetName <> LSaved.Name) or not LEntity.RespawnsForRestore then
+        ARestore.Error(AnsiString(Format(SNoMatch, [LSaved.Number, string(LSaved.ClassName), LSaved.SpawnId])));
+    end;
+  finally
+    LOrder.Free;
+  end;
+  // what the spawns made that the save does not have (gone before the game was saved)
+  for LNumber := 0 to D3_MAX_GENTITIES - 1 do
+    if Assigned(FGame.Entities[LNumber]) and not AInSave[LNumber] then
+      FGame.RemoveEntity(LNumber);
+end;
+
+procedure TD3GameSaveGame.RestoreTable(const ARestore: ID3RestoreGame; const AStream: TStream;
+  const ASaved: TArray<TD3SavedEntity>; const AInSave: TArray<Boolean>; const AMaxSpawnId: Integer);
+var
+  LCount: Integer;
+  LIndex: Integer;
+  LNumber: Integer;
+  LState: TD3GameSaveState;
+  LActive: TArray<Integer>;
+  LObjects: TArray<TObject>;
+  LNumbers: TArray<Integer>;
+  LIsActive: array of Boolean;
+begin
   // the objects of the save are the entities of the table, in its order (ReadObject gives them by index)
-  SetLength(LObjects, LCount);
-  for LIndex := 0 to LCount - 1 do
-    LObjects[LIndex] := FGame.Entities[LSaved[LIndex].Number];
-  LRestore.UseObjects(LObjects);
+  SetLength(LObjects, Length(ASaved));
+  for LIndex := 0 to Length(ASaved) - 1 do
+    LObjects[LIndex] := FGame.Entities[ASaved[LIndex].Number];
+  ARestore.UseObjects(LObjects);
   LState := Default(TD3GameSaveState);
-  LState.FirstFreeIndex := LRestore.ReadInt;
-  LState.NumEntities := LRestore.ReadInt;
-  LCount := LRestore.ReadInt;
+  LState.FirstFreeIndex := ARestore.ReadInt;
+  LState.NumEntities := ARestore.ReadInt;
+  LCount := ARestore.ReadInt;
   if (LCount < 0) or (LCount > D3_MAX_GENTITIES) then
-    LRestore.Error(AnsiString(Format(SBadCount, [LCount])));
+    ARestore.Error(AnsiString(Format(SBadCount, [LCount])));
   SetLength(LActive, LCount);
   SetLength(LIsActive, D3_MAX_GENTITIES);
   for LIndex := 0 to LCount - 1 do
   begin
-    LNumber := LRestore.ReadInt;
+    LNumber := ARestore.ReadInt;
     // an entity of the table, once: the active list is a linked list of the entities
-    if (LNumber < 0) or (LNumber >= D3_MAX_GENTITIES) or (not LInSave[LNumber]) or LIsActive[LNumber] then
-      LRestore.Error(AnsiString(Format(SBadActiveEntity, [LNumber])));
+    if (LNumber < 0) or (LNumber >= D3_MAX_GENTITIES) or (not AInSave[LNumber]) or LIsActive[LNumber] then
+      ARestore.Error(AnsiString(Format(SBadActiveEntity, [LNumber])));
     LIsActive[LNumber] := True;
     LActive[LIndex] := LNumber;
   end;
-  LState.NumEntitiesToDeactivate := LRestore.ReadInt;
-  LState.SortPushers := LRestore.ReadBool;
-  LState.SortTeamMasters := LRestore.ReadBool;
-  LState.RandomSeed := LRestore.ReadInt;
-  LState.SessionCommand := LRestore.ReadString;
-  LState.CinematicSkipTime := LRestore.ReadInt;
-  LState.CinematicStopTime := LRestore.ReadInt;
-  LState.CinematicMaxSkipTime := LRestore.ReadInt;
-  LState.InCinematic := LRestore.ReadBool;
-  LState.SkipCinematic := LRestore.ReadBool;
-  LState.FrameNum := LRestore.ReadInt;
-  LState.PreviousTime := LRestore.ReadInt;
-  LState.Time := LRestore.ReadInt;
-  LState.VacuumAreaNum := LRestore.ReadInt;
-  LState.SpawnCount := LRestore.ReadInt;
-  LState.Camera := LRestore.ReadObject;
-  LState.NextGibTime := LRestore.ReadInt;
-  CheckSaveState(LRestore, LState, LMaxSpawnId);
+  LState.NumEntitiesToDeactivate := ARestore.ReadInt;
+  LState.SortPushers := ARestore.ReadBool;
+  LState.SortTeamMasters := ARestore.ReadBool;
+  LState.RandomSeed := ARestore.ReadInt;
+  LState.SessionCommand := ARestore.ReadString;
+  LState.CinematicSkipTime := ARestore.ReadInt;
+  LState.CinematicStopTime := ARestore.ReadInt;
+  LState.CinematicMaxSkipTime := ARestore.ReadInt;
+  LState.InCinematic := ARestore.ReadBool;
+  LState.SkipCinematic := ARestore.ReadBool;
+  LState.FrameNum := ARestore.ReadInt;
+  LState.PreviousTime := ARestore.ReadInt;
+  LState.Time := ARestore.ReadInt;
+  LState.VacuumAreaNum := ARestore.ReadInt;
+  LState.SpawnCount := ARestore.ReadInt;
+  LState.Camera := ARestore.ReadObject;
+  LState.NextGibTime := ARestore.ReadInt;
+  CheckSaveState(ARestore, LState, AMaxSpawnId);
+  // the seed and the counters of the save, over what the spawns of the entities born after the map drew and counted
   FGame.RestoreSaveState(LState);
-  RestoreEnemyLists(LRestore, LInSave);
-  if LRestore.ReadBool then
+  RestoreEnemyLists(ARestore, AInSave);
+  if ARestore.ReadBool then
   begin
     if not Assigned(FMachine) then
-      LRestore.Error(SNoMachine);
+      ARestore.Error(SNoMachine);
+    // the queue of the save replaces the events that the spawns posted (the touch of an item given, a fuse)
     try
       if not FMachine.Restore(AStream) then
-        LRestore.Error(SScriptChanged);
+        ARestore.Error(SScriptChanged);
     except
       on E: EDoomScriptError do
-        LRestore.Error(AnsiString(Format(SScriptError, [E.Message])));
+        ARestore.Error(AnsiString(Format(SScriptError, [E.Message])));
     end;
-    LCount := LRestore.ReadInt;
+    LCount := ARestore.ReadInt;
     if LCount < 0 then
-      LRestore.Error(AnsiString(Format(SBadSpawnCount, [LCount])));
+      ARestore.Error(AnsiString(Format(SBadSpawnCount, [LCount])));
     FMachine.Entities.SpawnCount := LCount;
     // idEntity::Restore sets the name again: the entity variables of the scripts compiled again point to the entities
-    for LIndex := 0 to Length(LSaved) - 1 do
-      FGame.SetScriptEntity(LSaved[LIndex].Name, LSaved[LIndex].Number);
-    SetLength(LNumbers, Length(LSaved));
-    for LIndex := 0 to Length(LSaved) - 1 do
-      LNumbers[LIndex] := LSaved[LIndex].Number;
-    RestoreScriptObjects(LRestore, AStream, LNumbers);
+    for LIndex := 0 to Length(ASaved) - 1 do
+      FGame.SetScriptEntity(ASaved[LIndex].Name, ASaved[LIndex].Number);
+    SetLength(LNumbers, Length(ASaved));
+    for LIndex := 0 to Length(ASaved) - 1 do
+      LNumbers[LIndex] := ASaved[LIndex].Number;
+    RestoreScriptObjects(ARestore, AStream, LNumbers);
   end;
   // idRestoreGame::RestoreObjects: the entities, by their classes, in the order of the table
-  LRestore.RestoreObjects;
+  ARestore.RestoreObjects;
   // a number of the game drawn while the entities were read would make the restored game another one
   if FGame.GetSaveState.RandomSeed <> LState.RandomSeed then
-    LRestore.Error(SRandomDrawn);
+    ARestore.Error(SRandomDrawn);
   // last: the restore of an entity may show or hide it, which changes the list
   FGame.RestoreActiveEntities(LActive);
 end;

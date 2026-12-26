@@ -28,6 +28,8 @@ type
     function CountDebris: Integer;
     procedure Kill(const AName: AnsiString);
     procedure SaveAndRestore(const ATarget: TD3SavePlayerRig);
+    class procedure SaveRig(const ARig: TD3SavePlayerRig; const AStream: TStream); static;
+    class function Digest(const ARig: TD3SavePlayerRig): string; static;
   public
     [Setup]
     procedure Setup;
@@ -81,6 +83,13 @@ type
     [Test]
     procedure IBariliDovrebberoPassareDalSalvataggio;
     /// <summary>
+    ///   The debris of an explosion are born after the map: the save holds them (before it was refused), the restore
+    ///   spawns them again with the body of the save, and the game goes on as the run that was not saved, frame by
+    ///   frame, until the debris explode at the end of their fuse; a save just after the restore has the same bytes
+    /// </summary>
+    [Test]
+    procedure IDetritiViviDovrebberoPassareDalSalvataggioComeLaCorsaIntera;
+    /// <summary>
     ///   With a render world the light of the explosion is a light definition of the world, updated and freed 250 ms
     ///   later; the barrel freed with the map takes its definitions away
     /// </summary>
@@ -91,8 +100,9 @@ type
 implementation
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.DoomScript.Types, DelphiDoom.Collision.Types, DelphiDoom.Collision.Intf,
-  DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Debris, DelphiDoom.D3Game.SaveClassTable,
+  System.Math, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.DoomScript.Types,
+  DelphiDoom.Collision.Types, DelphiDoom.Collision.Intf, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Entity,
+  DelphiDoom.D3Game.Debris, DelphiDoom.D3Game.SaveClassTable,
   DelphiDoom.D3Game.SaveGame.Intf, DelphiDoom.D3Game.WorldSaveClasses, DelphiDoom.D3Game.GameSaveGame,
   DelphiDoom.D3Render.Types, DelphiDoom.Tests.D3Game.MapRig, DelphiDoom.Tests.D3Game.AseCube;
 
@@ -334,6 +344,55 @@ begin
     end, ED3GameException);
 end;
 
+class procedure TTestD3GameBarrels.SaveRig(const ARig: TD3SavePlayerRig; const AStream: TStream);
+var
+  LTable: TD3SaveClassTable;
+  LClasses: ID3SaveClasses;
+  LSaver: TD3GameSaveGame;
+begin
+  LTable := TD3SaveClassTable.Create(ARig.Rig.Classes);
+  LClasses := LTable;
+  TD3WorldSaveClasses.RegisterClasses(LTable);
+  LTable.RegisterClass('idPlainStart', nil, nil);
+  LSaver := TD3GameSaveGame.Create(ARig.Rig.Game, LClasses, ARig.Rig.Scripts.Machine);
+  try
+    Assert.AreEqual(0, Integer(Length(LSaver.UnsavedClasses)), 'classes that cannot be saved');
+    LSaver.Save(AStream);
+  finally
+    LSaver.Free;
+  end;
+end;
+
+class function TTestD3GameBarrels.Digest(const ARig: TD3SavePlayerRig): string;
+var
+  LNumber: Integer;
+  LEntity: TD3Entity;
+  LOrigin: TIdVec3;
+  LAxis: TIdMat3;
+  LValues: TArray<Single>;
+  LValue: Single;
+  LBits: Single;
+begin
+  Result := Format('time %d seed %d', [ARig.Rig.Game.Time, ARig.Rig.Game.GetSaveState.RandomSeed]);
+  for LNumber := 0 to D3_MAX_GENTITIES - 1 do
+  begin
+    LEntity := ARig.Rig.Game.Entities[LNumber];
+    if not Assigned(LEntity) then
+      Continue;
+    LOrigin := LEntity.GetPhysics.GetOrigin;
+    LAxis := LEntity.GetPhysics.GetAxis;
+    Result := Result + Format(' | %d %s %d %d %d %d', [LNumber, string(LEntity.GetClassname), LEntity.ThinkFlags,
+      Ord(LEntity.IsHidden), LEntity.GetPhysics.GetContents, LEntity.Health]);
+    LValues := [LOrigin.X, LOrigin.Y, LOrigin.Z, LAxis.Rows[0].X, LAxis.Rows[0].Y, LAxis.Rows[0].Z,
+      LAxis.Rows[1].X, LAxis.Rows[1].Y, LAxis.Rows[1].Z, LAxis.Rows[2].X, LAxis.Rows[2].Y, LAxis.Rows[2].Z];
+    for LValue in LValues do
+    begin
+      LBits := LValue;
+      Result := Result + ' ' + IntToHex(PCardinal(@LBits)^, 8);
+    end;
+  end;
+end;
+
 procedure TTestD3GameBarrels.SaveAndRestore(const ATarget: TD3SavePlayerRig);
 var
   LStream: TMemoryStream;
@@ -344,17 +403,7 @@ var
 begin
   LStream := TMemoryStream.Create;
   try
-    LTable := TD3SaveClassTable.Create(FRig.Rig.Classes);
-    LClasses := LTable;
-    TD3WorldSaveClasses.RegisterClasses(LTable);
-    LTable.RegisterClass('idPlainStart', nil, nil);
-    LSaver := TD3GameSaveGame.Create(FRig.Rig.Game, LClasses, FRig.Rig.Scripts.Machine);
-    try
-      Assert.AreEqual(0, Integer(Length(LSaver.UnsavedClasses)), 'classes that cannot be saved');
-      LSaver.Save(LStream);
-    finally
-      LSaver.Free;
-    end;
+    SaveRig(FRig, LStream);
     LTable := TD3SaveClassTable.Create(ATarget.Rig.Classes);
     LClasses := LTable;
     TD3WorldSaveClasses.RegisterClasses(LTable);
@@ -397,6 +446,63 @@ begin
     LRestored.Rig.Frames(FRAMES_SECOND_AND_A_HALF);
     Assert.AreEqual(Ord(desExploding), Ord(Exploding(LRestored, 'b3').State));
   finally
+    LRestored.Free;
+  end;
+end;
+
+procedure TTestD3GameBarrels.IDetritiViviDovrebberoPassareDalSalvataggioComeLaCorsaIntera;
+var
+  LRestored: TD3SavePlayerRig;
+  LFirst, LSecond: TMemoryStream;
+  LFrame: Integer;
+  LNumber: Integer;
+  LDebris: Integer;
+  LRested: TD3Debris;
+  LOffset, LIndex: Int64;
+  LBytes: string;
+begin
+  Kill('b2');
+  FRig.Rig.Frames(5);
+  Assert.AreEqual(2, CountDebris, 'two debris in the air');
+  // one of them at rest: it does not think (the restore must not wake it up when it makes its body)
+  LRested := nil;
+  for LNumber := 0 to D3_MAX_GENTITIES - 1 do
+    if FRig.Rig.Game.Entities[LNumber] is TD3Debris then
+      LRested := TD3Debris(FRig.Rig.Game.Entities[LNumber]);
+  LRested.Body.PutToRest;
+  FRig.Rig.Frames(1);
+  Assert.AreEqual(0, LRested.ThinkFlags and D3_TH_PHYSICS, 'at rest');
+  LRestored := CreateRig;
+  LFirst := TMemoryStream.Create;
+  LSecond := TMemoryStream.Create;
+  try
+    SaveRig(FRig, LFirst);
+    SaveAndRestore(LRestored);
+    Assert.AreEqual(Digest(FRig), Digest(LRestored), 'after the restore');
+    SaveRig(LRestored, LSecond);
+    Assert.AreEqual<Int64>(LFirst.Size, LSecond.Size, 'the size of a second save');
+    LOffset := 0;
+    while (LOffset < LFirst.Size) and (PByte(LFirst.Memory)[LOffset] = PByte(LSecond.Memory)[LOffset]) do
+      Inc(LOffset);
+    LBytes := '';
+    for LIndex := Max(0, LOffset - 24) to Min(LFirst.Size - 1, LOffset + 8) do
+      LBytes := LBytes + IntToHex(PByte(LFirst.Memory)[LIndex], 2) + '/' + IntToHex(PByte(LSecond.Memory)[LIndex], 2) +
+        ' ';
+    Assert.AreEqual<Int64>(LFirst.Size, LOffset, 'the first byte that differs in a second save: ' + LBytes);
+    for LFrame := 1 to FRAMES_SECOND_AND_A_HALF do
+    begin
+      FRig.Rig.Frames(1);
+      LRestored.Rig.Frames(1);
+      Assert.AreEqual(Digest(FRig), Digest(LRestored), Format('frame %d after the restore', [LFrame]));
+    end;
+    LDebris := 0;
+    for LNumber := 0 to D3_MAX_GENTITIES - 1 do
+      if LRestored.Rig.Game.Entities[LNumber] is TD3Debris then
+        Inc(LDebris);
+    Assert.AreEqual(0, LDebris, 'the debris of the restore explode at the end of their fuse');
+  finally
+    LSecond.Free;
+    LFirst.Free;
     LRestored.Free;
   end;
 end;

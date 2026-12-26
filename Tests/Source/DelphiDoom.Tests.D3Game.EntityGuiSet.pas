@@ -284,7 +284,8 @@ begin
     Assert.AreEqual('2', string(LRestored.Guis[0].GetStateString('gui_parm1')));
     Assert.AreEqual('0.250000', string(LRestored.Guis[0].GetStateString('level')));
     Assert.AreEqual(2, LRestored.Written.GetNumKeyVals);
-    Assert.AreEqual(2, CountLines('guis/a.gui STATECHANGED 64'), 'one StateChanged for each state');
+    // ReadUserInterface: the whole gui, then one StateChanged at the time of the game
+    Assert.AreEqual(1, CountLines('guis/a.gui STATECHANGED 64'), 'the StateChanged of ReadUserInterface');
     TD3EntityGuiSet.RestoreFrom(nil, LRestore, 64);
     Assert.AreEqual(LStream.Size, LStream.Position, 'both copies read');
   finally

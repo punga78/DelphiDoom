@@ -17,6 +17,8 @@
 {******************************************************************************}
 unit DelphiDoom.Gui.Window;
 
+{$I DelphiDoom.Gui.inc}
+
 interface
 
 uses
@@ -47,6 +49,7 @@ type
   end;
 
   /// <summary>drawWin_t: a window that is drawn, and whether it is a "simple" one (not a child that gets events)</summary>
+  // stile-ok: S05 i due record sono i dati di idWindow (drawWin_t punta alla finestra: non puo' stare in un'altra unit)
   TGuiDrawWindow = record
     Window: TGuiWindow;
     IsSimple: Boolean;
@@ -177,6 +180,7 @@ type
     function ChildById(const AId: Integer): TGuiWindow;
     class procedure WriteVar(const AWriter: TGuiSaveWriter; const AVariable: TGuiWinVar); static;
     class procedure ReadVar(const AReader: TGuiSaveReader; const AVariable: TGuiWinVar); static;
+    class procedure ReadVarData(const AReader: TGuiSaveReader; const AVariable: TGuiWinVar); static;
     class procedure WriteRect(const AWriter: TGuiSaveWriter; const ARect: TGuiRectangle); static;
     class function ReadRect(const AReader: TGuiSaveReader): TGuiRectangle; static;
   protected
@@ -566,7 +570,7 @@ uses
   System.SysUtils, DelphiDoom.IdLib.Text.Token, DelphiDoom.IdLib.Text.Types, DelphiDoom.IdLib.Text.Strings,
   DelphiDoom.Scanner.IdCNumbers, DelphiDoom.Gui.WinVar.Int, DelphiDoom.Gui.Regs.Register,
   DelphiDoom.Gui.Window.Painter, DelphiDoom.Gui.Window.Events, DelphiDoom.Gui.WinVar.Vec2, DelphiDoom.Gui.WinVar.Vec3,
-  DelphiDoom.IdLib.Math.Vec3;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Scanner.IdDict;
 
 resourcestring
   SSaveTransitions = 'the save game has %d transitions in a window';
@@ -2276,6 +2280,31 @@ begin
 end;
 
 class procedure TGuiWindow.ReadVar(const AReader: TGuiSaveReader; const AVariable: TGuiWinVar);
+var
+  LDict: TIdDict;
+  LName: AnsiString;
+  LHadKey: Boolean;
+  LOldValue: AnsiString;
+begin
+  // idWinVar::ReadFromSaveGame reads the data of the variable only: a variable bound to the state (gui::name) must
+  // not write the dictionary, which the gui read before its windows (the value of the window may be older)
+  LDict := AVariable.BoundDict;
+  LName := AVariable.GetName;
+  LHadKey := False;
+  if Assigned(LDict) and (LName <> '') then
+    LHadKey := LDict.GetString(LName, '', LOldValue);
+  try
+    ReadVarData(AReader, AVariable);
+  finally
+    if Assigned(LDict) and (LName <> '') then
+      if LHadKey then
+        LDict.SetValue(LName, LOldValue)
+      else
+        LDict.Delete(LName);
+  end;
+end;
+
+class procedure TGuiWindow.ReadVarData(const AReader: TGuiSaveReader; const AVariable: TGuiWinVar);
 var
   LVec4: TIdVec4;
   LVec3: TIdVec3;

@@ -70,3 +70,9 @@ disegnate"). Le gui di `mars_city1` (96 nel gestore, solo `windowDef`) si leggon
 empty key`, 16 volte, origine non cercata). **Senza `IGuiTables`** le espressioni con una tabella (`pdinout[ time *
 0.001 ]`) danno "expected ','" e "Unexpected end of file" (senza tabelle e dizionario le 2 superfici visibili non emettevano
 niente): chi crea il gestore per le gui vere deve dare le tabelle. Resta fuori: input (`HandleEvent` dal gioco), HUD, immagini e cinematiche dei materiali.
+
+## Salvataggi: le variabili legate allo stato (2026-12-26, #255)
+
+- **Difetto corretto**: `TGuiWindow.ReadVar` assegnava il valore letto con il setter della variabile, che per una variabile legata allo stato (`gui::nome`) scrive anche il dizionario. Il dizionario si legge prima delle finestre, quindi le finestre vi rimettevano il valore del loro ultimo aggiornamento (l'HUD di Doom 3 sotto una camera, mai ridisegnato, tornava agli stati dello spawn). Ora come `idWinVar::ReadFromSaveGame`: si legge solo il dato, il dizionario resta quello del salvataggio. Test `Gui.SaveGame.UnoStatoScrittoDopoLUltimoFotogrammaNonDovrebbeEssereRiscrittoDalleFinestre` (fallisce senza la correzione). Il formato del flusso non cambia.
+- Primo consumatore dei salvataggi: `TD3HudGuiAdapter` di `IdTech4\Doom3` (`SaveState`/`RestoreState`), per le gui delle entita' e l'HUD di `TD3GameSaveGame`.
+- **Test**: `Tests\DelphiDoom.Tests.Gui` 414 (+1), Win32 e Win64.

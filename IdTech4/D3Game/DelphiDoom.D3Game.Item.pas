@@ -97,6 +97,11 @@ type
     class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
     /// <summary>idItem::Restore</summary>
     class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
+    /// <summary>
+    ///   True: an item given (Cmd_Give_f) or dropped is made by its spawn only, and what happens after it (the touch
+    ///   of the owner, the pickup, the drop) is in the save of the entity and of its classes
+    /// </summary>
+    function RespawnsForRestore: Boolean; override;
   end;
 
 implementation
@@ -472,6 +477,11 @@ begin
   LItem.FSpin := ARestore.ReadBool;
   LItem.FCanPickUp := ARestore.ReadBool;
   LItem.FDropBounds := ARestore.ReadBounds;
+end;
+
+function TD3Item.RespawnsForRestore: Boolean;
+begin
+  Result := True;
 end;
 
 end.
