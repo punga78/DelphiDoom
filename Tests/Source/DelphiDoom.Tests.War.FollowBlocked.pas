@@ -145,9 +145,18 @@ var
   LFarm: Integer;
   LFollow: PWarStateFollow;
   LPoint: TWarVec2;
+  LX: Integer;
+  LY: Integer;
 begin
   FRig.World.Context.Steering := TPushingSteering.Create(FRig.Machine, TWarModelMath.Vec(0, 0));
   FRig.World.Context.PortMovement := True;
+  // every other tile within two of the peasant is taken: the step of the port to a free tile (TWarStuckEscape) would
+  // bring it next to the farm and end the follow whatever the rule of the range
+  for LY := SITE_TILE to SITE_TILE + 4 do
+    for LX := SITE_TILE - 3 to SITE_TILE + 1 do
+      if ((LX <> SITE_TILE - 1) or (LY <> SITE_TILE + 2)) and
+        not ((LX in [SITE_TILE, SITE_TILE + 1]) and (LY in [SITE_TILE, SITE_TILE + 1])) then
+        FRig.Grid.SetStaticEntity(LX, LY, 1, 1, BLOCKER_ID);
   // the farm covers the pixels 160..191 x 160..191; the peasant is on the tile 9, 12, diagonal to its corner
   LFarm := FRig.AddBuilding(WAR_UNIT_FARM_HUMANS, SITE_TILE, SITE_TILE);
   Result := FRig.AddDude(WAR_UNIT_PEASANT, SITE_TILE - 1, SITE_TILE + 2);
@@ -176,17 +185,8 @@ end;
 procedure TTestWarFollowBlocked.DovrebbeContinuareLInseguimentoDiUnAttaccoAncheConLeRegoleDelPort;
 var
   LWorker: Integer;
-  LX: Integer;
-  LY: Integer;
 begin
-  // the follow of an attack or of an order stays the C's: the rule is only for the repair, the delivery and the gold.
-  // Every other tile within two is taken, so the step of the port to a free tile (TWarStuckEscape), which would bring
-  // the worker to the farm, has nowhere to go
-  for LY := SITE_TILE to SITE_TILE + 4 do
-    for LX := SITE_TILE - 3 to SITE_TILE + 1 do
-      if ((LX <> SITE_TILE - 1) or (LY <> SITE_TILE + 2)) and
-        not ((LX in [SITE_TILE, SITE_TILE + 1]) and (LY in [SITE_TILE, SITE_TILE + 1])) then
-        FRig.Grid.SetStaticEntity(LX, LY, 1, 1, BLOCKER_ID);
+  // the follow of an attack or of an order stays the C's: the rule is only for the repair, the delivery and the gold
   LWorker := FollowFarm(False);
   Assert.IsTrue(FRig.Machine.Contains(LWorker, WAR_STATE_FOLLOW), 'come nel C l''inseguimento continua');
 end;

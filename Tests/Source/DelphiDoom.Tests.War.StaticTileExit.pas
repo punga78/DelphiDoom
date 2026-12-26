@@ -33,6 +33,8 @@ type
     FAudioIntf: IInterface;
     /// <summary>The tiles a worker did not deliver from, for the message of the failure</summary>
     FFailedTiles: string;
+    /// <summary>The trials in which the move of the worker took the step of the port to a free tile (TWarStuckEscape)</summary>
+    FEscapes: Integer;
     procedure Start(const ACampaign: string; AMission: Integer; APortRules: Boolean);
     procedure Frames(ACount: Integer);
     function Scene: TWarMapScene;
@@ -48,7 +50,8 @@ type
     /// <summary>
     ///   The worker, carrying 100 gold, has its center at APosition and is ordered to deliver to the hall; the tiles of
     ///   the buildings stay static as the buildings made them (the idle state that the worker leaves frees its tile).
-    ///   True if the gold arrives within 30 s
+    ///   True if the gold arrives within 30 s. A trial in which the worker took the step of the port to a free tile
+    ///   counts in FEscapes: that rule would hide the one of the static tiles that these tests are for
     /// </summary>
     function DeliversFrom(AWorker, ATownHall: Integer; const APosition: TWarVec2): Boolean;
     /// <summary>The static tiles of every building of the player 0, as the buildings made them</summary>
@@ -196,6 +199,8 @@ var
   LTile: TWarVec2;
   LGold: Integer;
   LFrame: Integer;
+  LMove: PWarStateMove;
+  LEscaped: Boolean;
 begin
   // a worker that does nothing: the idle state has made its tile static
   Select(AWorker);
@@ -215,11 +220,17 @@ begin
   MarkBuildings;
   Scene.Binding.World.Context.Steering.RefreshFlowField(Entity(ATownHall)^.Position);
   LFrame := 0;
+  LEscaped := False;
   while (LFrame < DELIVERY_SECONDS * FRAMES_PER_SECOND) and (Scene.Binding.World.Context.Players[0]^.Gold = LGold) do
   begin
     Frames(1);
     Inc(LFrame);
+    LMove := PWarStateMove(Scene.Binding.World.Machine.FindState(AWorker, WAR_STATE_MOVE));
+    if Assigned(LMove) and LMove^.Escaping then
+      LEscaped := True;
   end;
+  if LEscaped then
+    Inc(FEscapes);
   Result := Scene.Binding.World.Context.Players[0]^.Gold > LGold;
   // out of the hall with nothing to do
   Frames(2 * FRAMES_PER_SECOND);
@@ -254,6 +265,7 @@ begin
   LBuildings := Scene.Binding.World.Context.Pool.OfType[WAR_ENTITY_UNIT].ToArray;
   ATrials := 0;
   FFailedTiles := '';
+  FEscapes := 0;
   Result := 0;
   for LSlot in LBuildings do
   begin
@@ -312,7 +324,10 @@ var
   LTownHall: Integer;
 begin
   PrepareHumanEleven(True, LWorker, LTownHall);
+  FEscapes := 0;
   Assert.IsTrue(DeliversFrom(LWorker, LTownHall, STUCK_CENTER), 'l''oro arriva al municipio');
+  Assert.AreEqual(0, FEscapes,
+    'esce dalla fattoria con la regola delle caselle fisse, non col passo verso una casella libera');
 end;
 
 procedure TTestWarStaticTileExit.DovrebbeRestareFermoNellaFattoriaSenzaLeRegoleDelPort;
@@ -335,6 +350,8 @@ begin
   Assert.IsTrue(LTrials > 0, 'caselle provate');
   Assert.AreEqual(0, LFailures, Format('%s %d: %d caselle su %d:%s', [ACampaign, AMission, LFailures, LTrials,
     FFailedTiles]));
+  // here the step to a free tile is taken too (17 trials of 34 in human 11, 1 of 4 in orc 2, after the static tile,
+  // beside the hall): the rule of the static tiles is guarded by the case of human 11 above
 end;
 
 end.
