@@ -42,6 +42,7 @@ type
     FEngine: TD3Engine;
     class function Base: string; static;
     procedure Start(const AMap: AnsiString);
+    procedure PlayTheIntro;
     procedure RunFrames(const ACount: Integer);
     function Player: TD3Player;
     procedure Command(const AText: AnsiString);
@@ -83,8 +84,7 @@ uses
   DelphiDoom.D3Host.Input.Types, DelphiDoom.D3Host.Session, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.AI,
   DelphiDoom.D3Game.SysCmds.Spawn, DelphiDoom.D3Game.SysCmds.Give, DelphiDoom.D3Game.SysCmds.Damage,
   DelphiDoom.D3Game.PlayerWeapon.Intf, DelphiDoom.D3Game.EntityGuiTrace.Intf, DelphiDoom.D3Render.GuiTrace.Intf,
-  DelphiDoom.Doom3.Types, DelphiDoom.Doom3.GuiWindowProbe.Intf,
-  DelphiDoom.Tests.D3Game.MarsCityIntro;
+  DelphiDoom.Doom3.Types, DelphiDoom.Doom3.GuiWindowProbe.Intf;
 
 const
   SPak = 'base\pak000.pk4';
@@ -100,6 +100,14 @@ const
   SRestartWindow = 'Restart';
   SMonsterName = 'dd_realplay_monster';
   STurretName = 'dd_realplay_turret';
+  // the end of the intro of mars_city1 (trigger_relay_21 -> the camera -> activate of the player start)
+  SIntroExit = 'info_player_teleport_1';
+  // the camera of the intro freezes the player for 5707 frames
+  INTRO_FRAMES = 7000;
+  // monster_turret hangs from a ceiling (bounds z -24 .. 0, the joint barrel 32 below the origin): spawned at the feet
+  // of the player (Cmd_Spawn_f) its muzzle is under the floor and canHitEnemyFromJoint is false, as in the original
+  TURRET_DISTANCE = 80.0;
+  TURRET_HEIGHT = 80.0;
   // the slots and the ammo of player_doommarine
   PISTOL_SLOT = 1;
   AMMO_BULLETS = 2;
@@ -181,10 +189,36 @@ begin
   // g_playerScript 1: the player has the model of its animations, the combat model the shots of the monsters hit
   FEngine.Init(['+set', 'fs_basepath', AnsiString(FBase), '+set', 'fs_savepath', AnsiString(FSave), '+set',
     'g_playerScript', '1', '+map', AMap]);
-  if AMap = SMarsCity then
-    TD3MarsCityIntro.Cancel(FEngine);
   RunFrames(START_FRAMES);
   Assert.IsNotNull(FEngine.Game, FOutput.ToString);
+  if AMap = SMarsCity then
+    PlayTheIntro;
+end;
+
+procedure TTestD3GameRealPlay.PlayTheIntro;
+var
+  LFrame, LStartFrozen, LFrozen: Integer;
+  LExit: TD3Entity;
+  LOffset: TIdVec3;
+begin
+  // the intro is played to its end, as a player sees it: frozen under the camera, then taken to the exit of the intro
+  LStartFrozen := Player.Movement.FrozenFrames;
+  LFrame := 0;
+  repeat
+    LFrozen := Player.Movement.FrozenFrames;
+    FEngine.RunFrame;
+    Inc(LFrame);
+  until (LFrame >= INTRO_FRAMES) or ((LFrozen > LStartFrozen) and (Player.Movement.FrozenFrames = LFrozen));
+  LExit := FEngine.Game.Game.FindEntity(SIntroExit);
+  Assert.IsNotNull(LExit, SIntroExit);
+  LOffset := Player.GetPhysics.GetOrigin - LExit.GetPhysics.GetOrigin;
+  System.Writeln(Format('%s: the intro ended after %d frames (%d frozen), the player %.1f from %s',
+    [string(FEngine.Session.MapName), LFrame, Player.Movement.FrozenFrames - LStartFrozen, LOffset.Length,
+    SIntroExit]));
+  Assert.IsTrue(Player.Movement.FrozenFrames > LStartFrozen, 'the camera of the intro froze the player');
+  Assert.AreEqual(LFrozen, Player.Movement.FrozenFrames, 'the intro ended');
+  Assert.IsTrue(LOffset.Length < 1.0, 'the player at the exit of the intro');
+  RunFrames(START_FRAMES);
 end;
 
 procedure TTestD3GameRealPlay.RunFrames(const ACount: Integer);
@@ -297,8 +331,13 @@ end;
 procedure TTestD3GameRealPlay.Die;
 var
   LFrame: Integer;
+  LOrigin: TIdVec3;
 begin
-  Command('spawn monster_turret name ' + STurretName);
+  // where Cmd_Spawn_f puts it (80 in front of the player, the yaw of the view), at the height of a ceiling
+  LOrigin := Player.GetPhysics.GetOrigin + TIdAngles.Create(0, Player.ViewAngles.Yaw, 0).ToForward * TURRET_DISTANCE +
+    TIdVec3.Create(0, 0, TURRET_HEIGHT);
+  Command(AnsiString(Format('spawn monster_turret name %s origin "%.2f %.2f %.2f"', [STurretName, LOrigin.X,
+    LOrigin.Y, LOrigin.Z], TFormatSettings.Invariant)));
   Assert.IsTrue(FEngine.Game.Game.FindEntity(STurretName) is TD3AI, 'the turret');
   LFrame := 0;
   while (LFrame < DEATH_FRAMES) and (Player.Health > 0) do
@@ -349,12 +388,11 @@ begin
   Assert.AreEqual(Ord(ssInGame), Ord(FEngine.Session.Status), 'the game runs again');
   Assert.AreEqual('maps/' + string(AMap), string(FEngine.Session.MapName), 'the same map');
   Assert.AreEqual('', string(FEngine.SessionMenu.ActiveGuiName), 'no gui');
+  // the restarted map has its intro again (the autosave is of the start of the level)
   if AMap = SMarsCity then
-  begin
-    // the restarted map has its intro again (the autosave is of the start of the level)
-    FEngine.Game.Game.FindEntity(TD3MarsCityIntro.RelayName).CancelEvent(FEngine.Game.Game.GetEvents.TriggerAction);
-  end;
-  RunFrames(START_FRAMES);
+    PlayTheIntro
+  else
+    RunFrames(START_FRAMES);
   Assert.IsTrue(Player.Health > 0, 'the player lives again');
 end;
 
