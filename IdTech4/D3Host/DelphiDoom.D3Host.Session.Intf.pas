@@ -42,6 +42,32 @@ type
     function GetSessionCommand: AnsiString;
   end;
 
+  /// <summary>
+  ///   A loader that loads the map again for the same player: what he brought into the map
+  ///   (<c>mapSpawnData.persistentPlayerInfo</c>) is given again, as MoveToNewMap does when the restart menu has no
+  ///   autosave and as LoadGame does with the info of the save
+  /// </summary>
+  // stile-ok: S05 le interfacce piccole della sessione stanno insieme nella unit Intf
+  ID3MapReloader = interface
+    ['{8B4F2D71-6A3E-4C95-B0D8-1E7C59A3F462}']
+    /// <summary>Loads the map of that name (<c>maps/name</c>) with the info of the player of the last load</summary>
+    procedure ReloadMap(const AMapName: AnsiString);
+  end;
+
+  /// <summary>The saves of the session (idSessionLocal::SaveGame, the file part of LoadGame, GetAutoSaveName)</summary>
+  // stile-ok: S05 le interfacce piccole della sessione stanno insieme nella unit Intf
+  ID3SessionSaves = interface
+    ['{E2A65C93-4F18-4B7D-9C30-7D81B6E4F25A}']
+    /// <summary>GetAutoSaveName of the map (<c>maps/name</c>): the name of the autosave of the start of the level</summary>
+    function GetAutoSaveName(const AMapName: AnsiString): AnsiString;
+    /// <summary>Saves the game that runs under that name; false when it cannot be saved (nothing is written)</summary>
+    function SaveGame(const ASaveName: AnsiString; const AAutosave: Boolean): Boolean;
+    /// <summary>A save of that name can be read</summary>
+    function CanLoadGame(const ASaveName: AnsiString): Boolean;
+    /// <summary>Restores the save of that name into the map that has just been loaded again, before its first frame</summary>
+    procedure RestoreGame(const ASaveName: AnsiString);
+  end;
+
 implementation
 
 end.

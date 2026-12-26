@@ -88,6 +88,8 @@ type
     procedure PlayMenuWorld;
     /// <summary>The game sound world plays again</summary>
     procedure PlayGameWorld;
+    /// <summary>sw->PlayShaderDirectly( shader ): the game sound world (the play of the restart menu)</summary>
+    procedure PlayGameShader(const AShader: AnsiString);
   end;
 
   /// <summary>What the menus ask of the rest of the engine</summary>
@@ -98,6 +100,10 @@ type
     function IsMapSpawned: Boolean;
     /// <summary>idSessionLocal::StartNewGame( map ): the map without <c>maps/</c> and without extension</summary>
     procedure StartNewGame(const AMapName: AnsiString);
+    /// <summary>
+    ///   The restart of HandleRestartMenuCommands: LoadGame( GetAutoSaveName( si_map ) ), else MoveToNewMap( si_map )
+    /// </summary>
+    procedure RestartMap;
     /// <summary>common->Quit: does not return</summary>
     procedure Quit;
     /// <summary>game->HandleESC</summary>
@@ -116,6 +122,8 @@ type
     procedure GuiFrameEvents;
     /// <summary>The part of idSessionLocal::ProcessEvent that is of the menus; false if the event is not taken</summary>
     function ProcessEvent(const AEvent: TD3SysEvent): Boolean;
+    /// <summary>The died of RunGameTic: SetGUI( guiRestartMenu ) (guis/restart.gui, read the first time)</summary>
+    procedure ShowRestartMenu;
     /// <summary>guiActive != NULL</summary>
     function IsActive: Boolean;
     /// <summary>idSessionLocal::UpdateScreen (BeginFrame, Draw, EndFrame) without the console</summary>

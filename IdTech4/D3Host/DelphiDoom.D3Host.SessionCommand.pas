@@ -23,7 +23,7 @@ interface
 
 type
   /// <summary>What the session does for a command of the game</summary>
-  TD3SessionAction = (saNone, saLoadMap, saStop);
+  TD3SessionAction = (saNone, saLoadMap, saStop, saDied);
 
   /// <summary>A <c>sessionCommand</c> of the game, read as the session of the original reads it</summary>
   TD3SessionCommand = record
@@ -31,10 +31,12 @@ type
     Action: TD3SessionAction;
     /// <summary>The map of <c>saLoadMap</c> (<c>maps/name</c>, without extension); empty otherwise</summary>
     MapName: AnsiString;
+    /// <summary>The map of <c>saLoadMap</c> comes from <c>devmap</c>: no autosave at its start</summary>
+    DevMap: Boolean;
     /// <summary>
     ///   <c>map name</c> and <c>devmap name</c> load the map (the <c>devmap</c> key of the server info is not
-    ///   ported), <c>died</c> and <c>disconnect</c> stop the game (the restart menu is not ported). Any other command,
-    ///   and a map command with no name, does nothing (<c>endOfDemo</c> is only of the demo build).
+    ///   ported), <c>died</c> unloads the map and opens the restart menu, <c>disconnect</c> stops the game. Any other
+    ///   command, and a map command with no name, does nothing (<c>endOfDemo</c> is only of the demo build).
     /// </summary>
     class function Parse(const ACommand: AnsiString): TD3SessionCommand; static;
     /// <summary>True if the command is <c>disconnect</c> (the session goes back to the main menu)</summary>
@@ -60,16 +62,20 @@ var
 begin
   Result.Action := saNone;
   Result.MapName := '';
+  Result.DevMap := False;
   LArgs := TIdCmdArgs.Create;
   try
     LArgs.TokenizeString(ACommand, False);
     LVerb := string(LArgs.Argv(0));
-    if SameText(LVerb, SDiedCommand) or SameText(LVerb, SDisconnectCommand) then
+    if SameText(LVerb, SDiedCommand) then
+      Result.Action := saDied
+    else if SameText(LVerb, SDisconnectCommand) then
       Result.Action := saStop
     else if (SameText(LVerb, SMapCommand) or SameText(LVerb, SDevMapCommand)) and (LArgs.Argv(1) <> '') then
     begin
       Result.Action := saLoadMap;
       Result.MapName := SMapFolder + AnsiString(ChangeFileExt(string(LArgs.Argv(1)), ''));
+      Result.DevMap := SameText(LVerb, SDevMapCommand);
     end;
   finally
     LArgs.Free;

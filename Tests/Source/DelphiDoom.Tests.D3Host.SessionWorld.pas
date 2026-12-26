@@ -19,7 +19,7 @@ uses
 type
   /// <summary>The guis by name, the screen, the host, the cvars, the buffer and the sounds of the menus</summary>
   TFakeSessionWorld = class(TInterfacedObject, ID3SessionGuis, ID3SessionScreen, ID3SessionMenuHost, ID3CVarServices,
-    ID3CVarValues, ICmdBuffer, ID3SessionSounds, ID3MapLoader, ID3GameRunner)
+    ID3CVarValues, ICmdBuffer, ID3SessionSounds, ID3MapLoader, ID3MapReloader, ID3GameRunner, ID3SessionCommandSource)
   strict private
     FGuis: TDictionary<AnsiString, ID3SessionGui>;
     FScreens: TStringList;
@@ -27,6 +27,7 @@ type
     FInts: TDictionary<AnsiString, Integer>;
     FMapSpawned: Boolean;
     FEscape: TD3EscapeReply;
+    FSessionCommand: AnsiString;
   public
     /// <summary>A world with no guis, no map and nothing recorded</summary>
     constructor Create;
@@ -49,6 +50,8 @@ type
     function IsMapSpawned: Boolean;
     /// <summary>The fake <c>StartNewGame</c>: recorded or answered from the state of the fake</summary>
     procedure StartNewGame(const AMapName: AnsiString);
+    /// <summary>The fake <c>RestartMap</c>: recorded</summary>
+    procedure RestartMap;
     /// <summary>The fake <c>Quit</c>: recorded or answered from the state of the fake</summary>
     procedure Quit;
     /// <summary>The fake <c>HandleEscape</c>: recorded or answered from the state of the fake</summary>
@@ -99,9 +102,17 @@ type
     procedure PlayMenuWorld;
     /// <summary>The fake <c>PlayGameWorld</c>: recorded or answered from the state of the fake</summary>
     procedure PlayGameWorld;
+    /// <summary>The fake <c>PlayGameShader</c>: recorded</summary>
+    procedure PlayGameShader(const AShader: AnsiString);
     { ID3MapLoader }
     /// <summary>The fake <c>LoadMap</c>: recorded or answered from the state of the fake</summary>
     procedure LoadMap(const AMapName: AnsiString);
+    { ID3MapReloader }
+    /// <summary>The fake <c>ReloadMap</c>: recorded</summary>
+    procedure ReloadMap(const AMapName: AnsiString);
+    { ID3SessionCommandSource }
+    /// <summary>The fake <c>GetSessionCommand</c>: the command set by the test, given once</summary>
+    function GetSessionCommand: AnsiString;
     /// <summary>The fake <c>UnloadMap</c>: recorded or answered from the state of the fake</summary>
     procedure UnloadMap;
     { ID3GameRunner }
@@ -115,6 +126,8 @@ type
     property MapSpawned: Boolean read FMapSpawned write FMapSpawned;
     /// <summary>What the fake keeps: Escape</summary>
     property Escape: TD3EscapeReply read FEscape write FEscape;
+    /// <summary>The command the game gives the session after the next frame (once)</summary>
+    property SessionCommand: AnsiString read FSessionCommand write FSessionCommand;
     /// <summary>What the fake keeps: Ints</summary>
     property Ints: TDictionary<AnsiString, Integer> read FInts;
   end;
@@ -179,6 +192,11 @@ procedure TFakeSessionWorld.StartNewGame(const AMapName: AnsiString);
 begin
   FLog.Add('new game ' + string(AMapName));
   FMapSpawned := True;
+end;
+
+procedure TFakeSessionWorld.RestartMap;
+begin
+  FLog.Add('restart');
 end;
 
 procedure TFakeSessionWorld.Quit;
@@ -289,9 +307,25 @@ begin
   FLog.Add('game world');
 end;
 
+procedure TFakeSessionWorld.PlayGameShader(const AShader: AnsiString);
+begin
+  FLog.Add('game play ' + string(AShader));
+end;
+
 procedure TFakeSessionWorld.LoadMap(const AMapName: AnsiString);
 begin
   FLog.Add('load ' + string(AMapName));
+end;
+
+procedure TFakeSessionWorld.ReloadMap(const AMapName: AnsiString);
+begin
+  FLog.Add('reload ' + string(AMapName));
+end;
+
+function TFakeSessionWorld.GetSessionCommand: AnsiString;
+begin
+  Result := FSessionCommand;
+  FSessionCommand := '';
 end;
 
 procedure TFakeSessionWorld.UnloadMap;

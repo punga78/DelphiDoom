@@ -97,6 +97,12 @@ type
     procedure DopoUnCambioLaConsoleDovrebbeSvuotareLeInfo;
     [Test]
     procedure DevmapDovrebbeTenereLeInfoDellUltimoMap;
+    /// <summary>
+    ///   The restart (ReloadMap) gives the player what he brought into the map, not what he had when he died; a
+    ///   console map after it starts with none
+    /// </summary>
+    [Test]
+    procedure IlRiavvioDovrebbeRidareLeInfoConCuiLaMappaEraIniziata;
     [Test]
     procedure UnComandoMapSenzaNomeNonDovrebbeLeggereIlGiocatore;
     [Test]
@@ -233,6 +239,22 @@ begin
   Command('devmap game/c');
   FChange.LoadMap('maps/game/c');
   Assert.AreEqual('load maps/game/b health 42;load maps/game/c health 42;', FLoader.Log);
+  Assert.AreEqual(1, FGame.Gets);
+end;
+
+procedure TTestD3GameMapChange.IlRiavvioDovrebbeRidareLeInfoConCuiLaMappaEraIniziata;
+begin
+  FGame.Current.SetInt('health', 42);
+  Command('map game/b');
+  FChange.LoadMap('maps/game/b');
+  // the player dies on game/b: died has no map and reads nothing
+  FGame.Current.SetInt('health', 0);
+  Command('died');
+  FChange.ReloadMap('maps/game/b');
+  // a console map clears the info again (StartNewGame)
+  Command('');
+  FChange.LoadMap('maps/game/c');
+  Assert.AreEqual('load maps/game/b health 42;load maps/game/b health 42;load maps/game/c health -;', FLoader.Log);
   Assert.AreEqual(1, FGame.Gets);
 end;
 

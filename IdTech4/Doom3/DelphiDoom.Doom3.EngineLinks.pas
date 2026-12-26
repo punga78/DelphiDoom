@@ -31,7 +31,7 @@ type
   ///   are set by the composition root.
   /// </summary>
   TD3EngineLinks = class(TInterfacedObject, ID3CommonLifecycle, ID3KeyTracker, ID3CommonSession, ID3MapLoader,
-    ID3GameRunner, ID3SessionCommandSource)
+    ID3GameRunner, ID3SessionCommandSource, ID3MapReloader)
   strict private
     FLifecycle: TD3Lifecycle;
     FKeys: TD3KeyInput;
@@ -40,6 +40,7 @@ type
     FUsercmd: ID3UsercmdGenerator;
     FMapLoaded: TProc<TD3GameComposition>;
     function LoadedGame: TD3GameComposition;
+    procedure ExecuteMapChange(const AMapName: AnsiString; const AReload: Boolean);
   public
     /// <summary>The life cycle, the keys and the session (nil to detach)</summary>
     procedure Attach(const ALifecycle: TD3Lifecycle; const AKeys: TD3KeyInput; const ASession: TD3Session);
@@ -77,6 +78,9 @@ type
     ///   there is no game
     /// </summary>
     procedure LoadMap(const AMapName: AnsiString);
+    { ID3MapReloader }
+    /// <summary>As LoadMap, the player given what he brought into the map (the loader of the game reloads)</summary>
+    procedure ReloadMap(const AMapName: AnsiString);
     /// <summary>With the loader of the game; harmless with no game</summary>
     procedure UnloadMap;
     { ID3GameRunner }
@@ -164,11 +168,26 @@ end;
 
 procedure TD3EngineLinks.LoadMap(const AMapName: AnsiString);
 begin
+  ExecuteMapChange(AMapName, False);
+end;
+
+procedure TD3EngineLinks.ReloadMap(const AMapName: AnsiString);
+begin
+  ExecuteMapChange(AMapName, True);
+end;
+
+procedure TD3EngineLinks.ExecuteMapChange(const AMapName: AnsiString; const AReload: Boolean);
+var
+  LReloader: ID3MapReloader;
+begin
   // for the synchronous networking we needed to roll the angles over from level to level, but now we can just clear
   // everything
   if Assigned(FUsercmd) then
     FUsercmd.InitForNewMap;
-  LoadedGame.Loader.LoadMap(AMapName);
+  if AReload and Supports(LoadedGame.Loader, ID3MapReloader, LReloader) then
+    LReloader.ReloadMap(AMapName)
+  else
+    LoadedGame.Loader.LoadMap(AMapName);
   if Assigned(FUsercmd) then
     FUsercmd.Clear;
   if Assigned(FMapLoaded) then

@@ -30,10 +30,11 @@ type
   ///   The session side of <c>persistentPlayerInfo</c>, between the session and the game: it decorates what the game
   ///   asks of the session and the loader of the maps. When the game asks for <c>map name</c> (idTarget_EndLevel) the
   ///   player's info is taken before the map is unloaded, and the next map gives it to its player; <c>devmap</c>
-  ///   keeps the info of the last <c>map</c>; a map loaded for any other reason (the console: StartNewGame) starts
-  ///   with none.
+  ///   keeps the info of the last <c>map</c>; a map loaded again (the restart menu: MoveToNewMap with si_map, or
+  ///   LoadGame of the autosave) keeps the info it was loaded with; a map loaded for any other reason (the console:
+  ///   StartNewGame) starts with none.
   /// </summary>
-  TD3MapChange = class(TInterfacedObject, ID3SessionCommandSource, ID3MapLoader)
+  TD3MapChange = class(TInterfacedObject, ID3SessionCommandSource, ID3MapLoader, ID3MapReloader)
   strict private
     FCommands: ID3SessionCommandSource;
     FLoader: ID3MapLoader;
@@ -53,6 +54,8 @@ type
     function GetSessionCommand: AnsiString;
     /// <summary>The info given to the game (or emptied), then the map with its player</summary>
     procedure LoadMap(const AMapName: AnsiString);
+    /// <summary>The map with the info it was last given (not emptied), then its player</summary>
+    procedure ReloadMap(const AMapName: AnsiString);
     /// <summary>Of the inner loader</summary>
     procedure UnloadMap;
     /// <summary>mapSpawnData.persistentPlayerInfo of the client: what the next map gives to the player</summary>
@@ -130,6 +133,13 @@ begin
   FCarry := False;
   FGame.SetPersistentPlayerInfo(FClientNum, FInfo);
   FLoader.LoadMap(AMapName);
+end;
+
+procedure TD3MapChange.ReloadMap(const AMapName: AnsiString);
+begin
+  // MoveToNewMap does not clear mapSpawnData.persistentPlayerInfo
+  FCarry := True;
+  LoadMap(AMapName);
 end;
 
 procedure TD3MapChange.UnloadMap;

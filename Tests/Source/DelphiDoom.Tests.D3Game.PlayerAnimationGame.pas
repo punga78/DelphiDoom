@@ -37,6 +37,8 @@ type
     FFrame: Integer;
     procedure SetDataFile(const AName, AFile: string);
     procedure Load(const AScript: Boolean);
+    procedure Unload;
+    function StateLine: string;
     procedure Frames(const ACount: Integer);
     function LocalPlayer: TD3Player;
     function Printed(const AText: string): Integer;
@@ -63,12 +65,19 @@ type
     procedure CamminandoInAvantiDovrebbeAccendereAiForward;
     [Test]
     procedure IlSaltoDovrebbeAccendereAiJumpPerUnFotogramma;
+    /// <summary>
+    ///   The save of a player with g_playerScript on (the torso firing, the legs turning) restored into the same map
+    ///   loaded again: the states, the animations of the channels, the body angles and the flags are the ones of the
+    ///   save, and the frames after it go as in the whole run
+    /// </summary>
+    [Test]
+    procedure UnSalvataggioDovrebbeRimettereAnimazioniEScriptDelGiocatore;
   end;
 
 implementation
 
 uses
-  System.SysUtils, System.IOUtils, DelphiDoom.Decl.Factory, DelphiDoom.Decl.Source.Memory,
+  System.SysUtils, System.IOUtils, System.Classes, DelphiDoom.Decl.Factory, DelphiDoom.D3Game.GameSaveGame, DelphiDoom.Decl.Source.Memory,
   DelphiDoom.Models.Anim.Types, DelphiDoom.D3Game.PlayerAnimation,
   DelphiDoom.D3Game.PlayerAnimation.Intf,
   DelphiDoom.Tests.Shared.Files, DelphiDoom.Tests.D3Game.MapRig, DelphiDoom.Tests.D3Game.SyntheticData;
@@ -191,6 +200,28 @@ begin
   if AScript then
     FConsole.CVars.SetCVarString('g_playerScript', '1');
   FComposition.Loader.LoadMap(SMapName);
+end;
+
+procedure TTestD3GamePlayerAnimationGame.Unload;
+begin
+  FreeAndNil(FComposition);
+  FManager := nil;
+  if Assigned(FConsole) then
+    FConsole.Shutdown;
+  FreeAndNil(FConsole);
+end;
+
+function TTestD3GamePlayerAnimationGame.StateLine: string;
+var
+  LAnimation: TD3PlayerAnimation;
+begin
+  LAnimation := LocalPlayer.Animation as TD3PlayerAnimation;
+  Result := Format('torso %s %s, legs %s %s, legs yaw %s, ideal %s, forward %s, fired %s, ground %s',
+    [string(LAnimation.Anims.Torso.State), string(LAnimation.Animator.CurrentAnim(ANIMCHANNEL_TORSO).AnimName),
+    string(LAnimation.Anims.Legs.State), string(LAnimation.Animator.CurrentAnim(ANIMCHANNEL_LEGS).AnimName),
+    FloatToStr(LAnimation.Body.LegsYaw, TFormatSettings.Invariant),
+    FloatToStr(LAnimation.Body.IdealLegsYaw, TFormatSettings.Invariant), BoolToStr(LAnimation.Body.LegsForward, True),
+    BoolToStr(LAnimation.GetFlag(SPlayerWeaponFired), True), BoolToStr(LAnimation.GetFlag(SPlayerOnGround), True)]);
 end;
 
 procedure TTestD3GamePlayerAnimationGame.Frames(const ACount: Integer);
@@ -356,6 +387,57 @@ begin
   end;
   Assert.AreEqual(1, LJumpFrames, FLog.Entries.Text);
   Assert.IsFalse(LPlayer.Animation.GetFlag(SPlayerOnLadder), 'no ladder in the rig');
+end;
+
+procedure TTestD3GamePlayerAnimationGame.UnSalvataggioDovrebbeRimettereAnimazioniEScriptDelGiocatore;
+var
+  LSave: TMemoryStream;
+  LSaver: TD3GameSaveGame;
+  LAtSave, LAfter, LTurns: string;
+  LFrame: Integer;
+begin
+  LSave := TMemoryStream.Create;
+  try
+    Load(True);
+    Frames(SETTLE_FRAMES);
+    FComposition.TestUsercmds.SetYaw(YAW_90);
+    Frames(2);
+    (LocalPlayer.Animation as TD3PlayerAnimation).SetFlag(SPlayerWeaponFired, True);
+    Frames(2);
+    LAtSave := StateLine;
+    Assert.IsTrue(LAtSave.StartsWith('torso Torso_Fire fire, legs Legs_Turn'), LAtSave);
+    LSaver := FComposition.CreateSaveGame;
+    try
+      LSaver.Save(LSave);
+    finally
+      LSaver.Free;
+    end;
+    LFrame := FFrame;
+    Frames(ANIM_FRAMES);
+    LAfter := StateLine;
+    LTurns := IntToStr(Printed('legs turn'));
+    Unload;
+    // the same map again, its player spawned, then the save; the frames go on from the one of the save
+    FLog.Entries.Clear;
+    Load(True);
+    FComposition.TestUsercmds.SetYaw(YAW_90);
+    LSave.Position := 0;
+    LSaver := FComposition.CreateSaveGame;
+    try
+      LSaver.Restore(LSave);
+    finally
+      LSaver.Free;
+    end;
+    FFrame := LFrame;
+    Assert.AreEqual(LAtSave, StateLine, 'restored');
+    Frames(ANIM_FRAMES);
+    Assert.AreEqual(LAfter, StateLine, 'the frames after the restore');
+    // the turn of the legs was under way at the save: it is not started again
+    Assert.AreEqual(0, Printed('legs turn'), FLog.Entries.Text);
+    Assert.AreEqual('1', LTurns);
+  finally
+    LSave.Free;
+  end;
 end;
 
 initialization

@@ -93,7 +93,14 @@ Uso e codici di uscita: [README.md](README.md). Il composition root del **gioco*
   fotogramma e li prende `TD3HeadlessApplication` (uscita 1).
 - **Comando del gioco alla sessione**: il programma stampa `TD3Session.GameCommand`; esce con 0 solo se la sessione e'
   ferma per un comando che ferma (`died`, `disconnect`). La mappa successiva mancante e' un errore del gioco. Dopo
-  `disconnect` la sessione apre il menu principale (come il C++; lo stato resta `ssIdle`, l'uscita non cambia).
+  `disconnect` la sessione apre il menu principale (come il C++; lo stato resta `ssIdle`, l'uscita non cambia). Dopo
+  `died` (2026-12-26) la mappa e' scaricata e la gui attiva e' il menu di riavvio (`guis/restart.gui`); l'uscita non
+  cambia. **Autosave**: `TD3SessionSaves` (`SessionSaves`, GPL v3: `GetAutoSaveName`, `ScrubSaveGameFileName`, i
+  controlli e il file di `SaveGame`/`LoadGame`), data da `TD3Engine.BuildSessionMenu` alla sessione
+  (`TD3Session.AttachSaves`), scrive `savegames/AutoSave__<mapDef>.save` di `fs_savepath` all'inizio di ogni mappa che
+  non e' un `devmap` (con `TD3SaveGameFile.SaveBytes`); un salvataggio rifiutato non scrive nulla (`DPrintf`); il
+  `restart` del menu lo carica (`RestoreBytes`). Le impronte di `-gamedigest` non cambiano (`IdTech4\D3Game\CLAUDE.md`,
+  "Una partita vera").
 - **`-guievents`**: ogni fotogramma gira anche senza mappa; il `quit` di un menu e' `ED3ProgramExit` (0) che
   `PlayWithGuiEvents` prende **prima** di liberare il motore per stampare il resoconto. La sonda dei clic legge il
   motore: `Execute` la stacca prima di `LEngine.Free`.

@@ -13,7 +13,8 @@ unit DelphiDoom.D3Game.PlayerAnimation.Intf;
 interface
 
 uses
-  DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.PlayerAnimation.Types, DelphiDoom.D3Game.PlayerView.Types;
+  DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.PlayerAnimation.Types, DelphiDoom.D3Game.PlayerView.Types,
+  DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
@@ -51,6 +52,13 @@ type
     function GetFlag(const AName: AnsiString): Boolean;
     /// <summary>idActor::animPrefix</summary>
     procedure SetAnimPrefix(const APrefix: AnsiString);
+    /// <summary>
+    ///   The idActor part of idPlayer::Save: the animator, the states of head, torso and legs, the script and its
+    ///   state, the body angles
+    /// </summary>
+    procedure SaveTo(const ASave: ID3SaveGame);
+    /// <summary>The idActor part of idPlayer::Restore into the animations the spawn made on the same map</summary>
+    procedure RestoreFrom(const ARestore: ID3RestoreGame);
   end;
 
 const

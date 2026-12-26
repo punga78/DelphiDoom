@@ -32,6 +32,10 @@ type
     ///   frequent first: <c>name count</c>); empty when the game can be saved
     /// </summary>
     class function UnsavedLines(const AGame: TD3GameComposition): TArray<string>; static;
+    /// <summary>The bytes of the save of the game; raises ED3GameException when the game cannot be saved</summary>
+    class function SaveBytes(const AGame: TD3GameComposition): TBytes; static;
+    /// <summary>Restores the bytes of a save into the game that has just loaded the same map and spawned its player</summary>
+    class procedure RestoreBytes(const AGame: TD3GameComposition; const ABytes: TBytes); static;
     /// <summary>
     ///   Saves the game in the file and returns its size in bytes; raises ED3GameException when the game cannot be
     ///   saved or the file cannot be written (nothing is written in the first case)
@@ -86,11 +90,10 @@ begin
   end;
 end;
 
-function TD3SaveGameFile.Save(const AGame: TD3GameComposition; const AFileName: string): Int64;
+class function TD3SaveGameFile.SaveBytes(const AGame: TD3GameComposition): TBytes;
 var
   LSaver: TD3GameSaveGame;
   LBuffer: TMemoryStream;
-  LFile: TStream;
 begin
   LBuffer := TMemoryStream.Create;
   try
@@ -100,37 +103,21 @@ begin
     finally
       LSaver.Free;
     end;
-    LFile := FWriter.OpenWrite(AFileName, False);
-    if not Assigned(LFile) then
-      raise ED3GameException.CreateFmt(SCannotWrite, [AFileName]);
-    try
-      LFile.CopyFrom(LBuffer, 0);
-    finally
-      LFile.Free;
-    end;
-    Result := LBuffer.Size;
+    SetLength(Result, LBuffer.Size);
+    if Length(Result) > 0 then
+      Move(LBuffer.Memory^, Result[0], Length(Result));
   finally
     LBuffer.Free;
   end;
 end;
 
-procedure TD3SaveGameFile.Restore(const AGame: TD3GameComposition; const AFileName: string);
+class procedure TD3SaveGameFile.RestoreBytes(const AGame: TD3GameComposition; const ABytes: TBytes);
 var
   LSaver: TD3GameSaveGame;
-  LBuffer: TMemoryStream;
-  LFile: TStream;
+  LBuffer: TBytesStream;
 begin
-  LBuffer := TMemoryStream.Create;
+  LBuffer := TBytesStream.Create(ABytes);
   try
-    LFile := FDisk.OpenRead(AFileName);
-    if not Assigned(LFile) then
-      raise ED3GameException.CreateFmt(SNotFound, [AFileName]);
-    try
-      LBuffer.CopyFrom(LFile, 0);
-    finally
-      LFile.Free;
-    end;
-    LBuffer.Position := 0;
     LSaver := AGame.CreateSaveGame;
     try
       LSaver.Restore(LBuffer);
@@ -140,6 +127,42 @@ begin
   finally
     LBuffer.Free;
   end;
+end;
+
+function TD3SaveGameFile.Save(const AGame: TD3GameComposition; const AFileName: string): Int64;
+var
+  LBytes: TBytes;
+  LFile: TStream;
+begin
+  LBytes := SaveBytes(AGame);
+  LFile := FWriter.OpenWrite(AFileName, False);
+  if not Assigned(LFile) then
+    raise ED3GameException.CreateFmt(SCannotWrite, [AFileName]);
+  try
+    if Length(LBytes) > 0 then
+      LFile.WriteBuffer(LBytes[0], Length(LBytes));
+  finally
+    LFile.Free;
+  end;
+  Result := Length(LBytes);
+end;
+
+procedure TD3SaveGameFile.Restore(const AGame: TD3GameComposition; const AFileName: string);
+var
+  LBytes: TBytes;
+  LFile: TStream;
+begin
+  LFile := FDisk.OpenRead(AFileName);
+  if not Assigned(LFile) then
+    raise ED3GameException.CreateFmt(SNotFound, [AFileName]);
+  try
+    SetLength(LBytes, LFile.Size);
+    if Length(LBytes) > 0 then
+      LFile.ReadBuffer(LBytes[0], Length(LBytes));
+  finally
+    LFile.Free;
+  end;
+  RestoreBytes(AGame, LBytes);
 end;
 
 end.

@@ -35,7 +35,7 @@ type
     [TestCase('mappa', 'map game/mars_city2,1,maps/game/mars_city2')]
     [TestCase('devmap con estensione', 'DevMap b.map,1,maps/b')]
     [TestCase('mappa senza nome', 'map,0,-')]
-    [TestCase('morto', 'died,2,-')]
+    [TestCase('morto', 'died,3,-')]
     [TestCase('scollega', 'disconnect,2,-')]
     [TestCase('sconosciuto', 'endofDemo,0,-')]
     procedure DovrebbeLeggereIlComando(const ACommand: string; const AAction: Integer; const AMapName: string);

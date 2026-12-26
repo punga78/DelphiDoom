@@ -34,6 +34,8 @@ type
     procedure PlayMenuWorld;
     /// <summary>The game world plays</summary>
     procedure PlayGameWorld;
+    /// <summary>Counts the shader (the game sound world, as the menu world, is not heard here)</summary>
+    procedure PlayGameShader(const AShader: AnsiString);
     /// <summary>The shaders the menus asked</summary>
     property Played: Integer read FPlayed;
     /// <summary>The last of them</summary>
@@ -66,6 +68,12 @@ end;
 procedure TD3SessionSounds.PlayGameWorld;
 begin
   FMenuWorldPlaying := False;
+end;
+
+procedure TD3SessionSounds.PlayGameShader(const AShader: AnsiString);
+begin
+  Inc(FPlayed);
+  FLastShader := AShader;
 end;
 
 end.
