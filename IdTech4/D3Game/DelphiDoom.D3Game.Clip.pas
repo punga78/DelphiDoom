@@ -84,6 +84,7 @@ type
     function GetRoot: TD3ClipSector;
     function GetDefaultClipModel: TD3ClipModel;
     function TraceModelFor(const AModel: TD3ClipModel): TTraceModel;
+    procedure ReleaseSectors;
   public
     /// <summary>Creates the object</summary>
     constructor Create(const AManager: ICollisionModelManager; const AEntities: ID3ClipEntities;
@@ -94,7 +95,10 @@ type
     ///   original and makes the default clip model (a box of 16 around the origin)
     /// </summary>
     procedure Init;
-    /// <summary>idClip::Shutdown</summary>
+    /// <summary>
+    ///   idClip::Shutdown. A clip model still linked (its owner outlives the map) is unlinked first, so that it keeps
+    ///   no link into the freed sectors
+    /// </summary>
     procedure Shutdown;
     /// <summary>idClipModel::Link( clp )</summary>
     procedure Link(const AModel: TD3ClipModel); overload;
@@ -282,7 +286,7 @@ var
   LTrm: TTraceModel;
 begin
   LMaxSector := TGeoVec3.Origin;
-  FSectors.Clear;
+  ReleaseSectors;
   FTouchCount := -1;
   // get world map bounds
   LHandle := FManager.FindModel('worldMap');
@@ -311,6 +315,20 @@ end;
 
 procedure TD3Clip.Shutdown;
 begin
+  ReleaseSectors;
+end;
+
+procedure TD3Clip.ReleaseSectors;
+var
+  LSector: TD3ClipSector;
+begin
+  // in the original every clip model goes with its entity before idClip::Shutdown; here the physics of an entity is
+  // reference counted and an interface held past the unload of the map keeps its clip model: left linked, its Unlink
+  // (when it is freed or linked again) would write into the sectors and the links freed here, which the heap has
+  // given to other objects since
+  for LSector in FSectors do
+    while Assigned(LSector.Links) do
+      LSector.Links.ClipModel.Unlink;
   FSectors.Clear;
 end;
 
