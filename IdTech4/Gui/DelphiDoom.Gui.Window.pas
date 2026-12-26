@@ -2281,10 +2281,6 @@ end;
 
 class procedure TGuiWindow.ReadVar(const AReader: TGuiSaveReader; const AVariable: TGuiWinVar);
 var
-  LVec4: TIdVec4;
-  LVec3: TIdVec3;
-  LVec2: TIdVec2;
-  LRect: TGuiRectangle;
   LDict: TIdDict;
   LName: AnsiString;
   LHadKey: Boolean;
