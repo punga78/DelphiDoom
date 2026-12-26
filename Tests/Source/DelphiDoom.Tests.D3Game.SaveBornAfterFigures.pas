@@ -3,7 +3,8 @@
 {  DelphiDoom: tests of the Doom 3 game library - the entities born after the  }
 {  map that the save could not take: the gibs (figures of DropAFs and          }
 {  idMoveable items), an idAnimated spawned during the game and the projectile }
-{  that an AI made and did not launch (createMissile)                          }
+{  that an AI made and did not launch (createMissile); the dead actors, whose   }
+{  ragdoll runs (killed, fallen, at rest, gibbed)                              }
 {                                                                              }
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
@@ -50,6 +51,7 @@ type
         function AI(const AName: AnsiString): TD3AI;
         function CountOfClass(const AClassName: AnsiString): Integer;
         function SpawnAnimated: TD3Entity;
+        function SpawnActor: TD3AI;
         procedure SaveTo(const AStream: TStream);
         procedure RestoreFrom(const AStream: TStream);
         function Digest: string;
@@ -62,6 +64,8 @@ type
     class procedure Gib(const AGame: TGame); static;
     class procedure Shoot(const AGame: TGame); static;
     class procedure Animate(const AGame: TGame); static;
+    class function Kill(const AVictim: AnsiString; const APainFirst: Boolean; const ADamage: AnsiString): TStart;
+      static;
     class function StartedGame(const AStart: TStart; const AFrames: Integer): TGame; static;
     class procedure CheckRun(const AStart: TStart; const ASaveFrame, AFramesAfter: Integer); static;
     class procedure CheckBytes(const AStart: TStart; const ASaveFrame: Integer); static;
@@ -93,12 +97,38 @@ type
     [Test]
     procedure UnAnimatoNatoDopoLaMappaDovrebbePassareDalSalvataggio;
     /// <summary>
-    ///   A dead actor whose ragdoll runs is refused before anything is written (the death is not in the save); before,
-    ///   the restore read the bodies of the ragdoll into the figure of the map and on mars_city1 (a soldier killed by
-    ///   the beams of the bfg) stopped with an access violation
+    ///   A dead actor whose ragdoll runs passes through the save (idAF::Restore switches the entity to the physics
+    ///   of the figure): killed in one blow (the figure rests where it is), killed after a pain (the figure falls)
+    ///   and saved while it falls, saved at rest after the script stopped, and an AI gibbed (its figure, the figure
+    ///   it drops, its removal after 4 s). The restored game goes on as the run that was not saved. Before, the save
+    ///   refused it; earlier still the restore read the bodies of the ragdoll into the figure of the map, not
+    ///   started, and on mars_city1 stopped with an access violation.
     /// </summary>
     [Test]
-    procedure UnAttoreMortoDovrebbeEssereRifiutatoPrimaDiScrivere;
+    [TestCase('Ucciso', 'victim1,False,damage_kill,3,200')]
+    [TestCase('InCaduta', 'victim1,True,damage_kill,3,300')]
+    [TestCase('Fermo', 'victim1,True,damage_kill,400,60')]
+    [TestCase('FattoAPezzi', 'victim2,True,damage_gib,3,300')]
+    procedure UnAttoreMortoDovrebbePassareDalSalvataggio(const AVictim: string; const APainFirst: Boolean;
+      const ADamage: string; const AFramesAfterTheDeath, AFramesAfter: Integer);
+    /// <summary>A save of a dead actor just after the restore has the same bytes as the first one</summary>
+    [Test]
+    [TestCase('Ucciso', 'victim1,False,damage_kill,3')]
+    [TestCase('InCaduta', 'victim1,True,damage_kill,3')]
+    [TestCase('Fermo', 'victim1,True,damage_kill,400')]
+    [TestCase('FattoAPezzi', 'victim2,True,damage_gib,3')]
+    procedure UnAttoreMortoDovrebbeRiscrivereGliStessiByte(const AVictim: string; const APainFirst: Boolean;
+      const ADamage: string; const AFramesAfterTheDeath: Integer);
+    /// <summary>
+    ///   An actor spawned during the game (as sys.spawn) with its head and its attachment, alive or killed after its
+    ///   spawn (the ragdoll falls, the attachment with <c>remove</c> goes): the restore spawns it again, its spawn
+    ///   makes head and attachment again with the ids that follow, and the restored game goes on as the run that was
+    ///   not saved, with the same bytes in a second save
+    /// </summary>
+    [Test]
+    [TestCase('Vivo', 'False')]
+    [TestCase('Ucciso', 'True')]
+    procedure UnAttoreNatoDopoLaMappaDovrebbePassareDalSalvataggio(const AKilled: Boolean);
   end;
 
 implementation
@@ -122,7 +152,14 @@ const
     '}'#10 +
     'entityDef ai_ragdoll { "spawnclass" "idAI" "model" "test_cube" "ragdoll" "test_figure" "health" "100" }'#10 +
     'entityDef damage_kill { "damage" "200" }'#10 +
-    // the death of an AI is not in the save: the entity that gibs is a figure of the map
+    'entityDef damage_pain { "damage" "10" }'#10 +
+    // an actor spawned during the game, with a head and an attachment (both on the joint arm of the cube)
+    'entityDef ai_born { "spawnclass" "idAI" "model" "test_cube" "ragdoll" "test_figure" "health" "100" ' +
+    '"def_head" "test_cube" "head_joint" "arm" "def_attach" "anim_attached" }'#10 +
+    'entityDef anim_attached { "spawnclass" "idAnimated" "model" "test_cube" "joint" "arm" "remove" "1" }'#10 +
+    'entityDef ai_gibbable { "spawnclass" "idAI" "model" "test_cube" "ragdoll" "test_figure" "health" "100" ' +
+    '"gib" "1" "def_dropgibAF1" "af_gib_test" }'#10 +
+    // the entity that gibs is a figure of the map
     'entityDef af_gibbable { "spawnclass" "idAFEntity_Generic" "model" "test_cube" ' +
     '"articulatedFigure" "test_figure" "gib" "1" "def_dropgibAF1" "af_gib_test" ' +
     '"def_dropgibItem1" "item_gib_test" "dropgibItem1Joint" "arm" "dropgibItem1Offset" "0 0 16" ' +
@@ -156,12 +193,17 @@ const
   SEntities =
     '{'#10'"classname" "af_gibbable"'#10'"name" "gib1"'#10'"origin" "0 -200 40"'#10'}'#10 +
     '{'#10'"classname" "ai_shooter"'#10'"name" "shooter1"'#10'"origin" "0 200 40"'#10'}'#10 +
-    '{'#10'"classname" "ai_ragdoll"'#10'"name" "victim1"'#10'"origin" "200 200 40"'#10'}'#10;
+    '{'#10'"classname" "ai_ragdoll"'#10'"name" "victim1"'#10'"origin" "200 200 40"'#10'}'#10 +
+    '{'#10'"classname" "ai_gibbable"'#10'"name" "victim2"'#10'"origin" "-200 200 40"'#10'}'#10;
   START_FRAMES = 3;
   // the projectile made and held for a while, then launched down in front of the AI
   HOLD_FRAMES = 20;
   FLIGHT_FRAMES = 40;
   ANIMATED_FRAMES = 30;
+  // the frames between the pain and the death of the victim
+  PAIN_FRAMES = 5;
+  // the frames between the spawn of the actor (or its death) and the save
+  BORN_ACTOR_FRAMES = 20;
 
 function Bits(const AValue: Single): string;
 var
@@ -295,6 +337,25 @@ begin
   finally
     LArgs.Free;
   end;
+end;
+
+function TTestD3GameSaveBornAfterFigures.TGame.SpawnActor: TD3AI;
+var
+  LArgs: TIdDict;
+  LEntity: TD3Entity;
+begin
+  LArgs := TIdDict.Create;
+  try
+    LArgs.SetValue('classname', 'ai_born');
+    LArgs.SetValue('name', 'actor_born');
+    LArgs.SetValue('origin', '100 -100 40');
+    Assert.IsTrue(FComposition.Game.SpawnEntityDef(LArgs, LEntity), 'spawn ' + FLog.Entries.Text);
+  finally
+    LArgs.Free;
+  end;
+  Result := LEntity as TD3AI;
+  Assert.IsNotNull(Result.GetHead, 'the head of the actor ' + FLog.Entries.Text);
+  Assert.AreEqual(1, Result.NumAttachments, 'the attachment of the actor ' + FLog.Entries.Text);
 end;
 
 procedure TTestD3GameSaveBornAfterFigures.TGame.SaveTo(const AStream: TStream);
@@ -556,30 +617,64 @@ begin
   CheckBytes(Animate, ANIMATED_FRAMES);
 end;
 
-procedure TTestD3GameSaveBornAfterFigures.UnAttoreMortoDovrebbeEssereRifiutatoPrimaDiScrivere;
-var
-  LGame: TGame;
-  LSaver: TD3GameSaveGame;
-  LUnsaved: TArray<AnsiString>;
+class function TTestD3GameSaveBornAfterFigures.Kill(const AVictim: AnsiString; const APainFirst: Boolean;
+  const ADamage: AnsiString): TStart;
 begin
-  LGame := StartedGame(
+  Result :=
     procedure(const AGame: TGame)
+    var
+      LVictim: TD3AI;
     begin
-      AGame.AI('victim1').Damage('damage_kill', 1.0);
-    end, 10);
-  try
-    Assert.IsTrue(LGame.AI('victim1').IsActiveAF, 'the ragdoll runs');
-    LSaver := LGame.Composition.CreateSaveGame;
-    try
-      LUnsaved := LSaver.UnsavedClasses;
-    finally
-      LSaver.Free;
+      LVictim := AGame.AI(AVictim);
+      // a pain puts the figure to rest (af.Rest): killed after it, the figure falls
+      if APainFirst then
+      begin
+        LVictim.Damage('damage_pain', 1.0);
+        AGame.Frames(PAIN_FRAMES);
+      end;
+      LVictim.Damage(ADamage, 1.0);
+      Assert.IsTrue(LVictim.IsActiveAF, 'the ragdoll runs ' + AGame.Recorder.Entries.Text);
+      if ADamage = 'damage_gib' then
+      begin
+        Assert.IsTrue(LVictim.Gibbed, 'gibbed ' + AGame.Recorder.Entries.Text);
+        Assert.AreEqual(1, AGame.CountOfClass('af_gib_test'), 'the figure of the gib');
+      end;
     end;
-    Assert.AreEqual(1, Integer(Length(LUnsaved)), 'one class that cannot be saved');
-    Assert.AreEqual('idAI: a ragdoll (the death of an actor is not in the save)', string(LUnsaved[0]));
-  finally
-    LGame.Free;
-  end;
+end;
+
+procedure TTestD3GameSaveBornAfterFigures.UnAttoreMortoDovrebbePassareDalSalvataggio(const AVictim: string;
+  const APainFirst: Boolean; const ADamage: string; const AFramesAfterTheDeath, AFramesAfter: Integer);
+begin
+  CheckRun(Kill(AnsiString(AVictim), APainFirst, AnsiString(ADamage)), AFramesAfterTheDeath, AFramesAfter);
+end;
+
+procedure TTestD3GameSaveBornAfterFigures.UnAttoreMortoDovrebbeRiscrivereGliStessiByte(const AVictim: string;
+  const APainFirst: Boolean; const ADamage: string; const AFramesAfterTheDeath: Integer);
+begin
+  CheckBytes(Kill(AnsiString(AVictim), APainFirst, AnsiString(ADamage)), AFramesAfterTheDeath);
+end;
+
+procedure TTestD3GameSaveBornAfterFigures.UnAttoreNatoDopoLaMappaDovrebbePassareDalSalvataggio(
+  const AKilled: Boolean);
+var
+  LStart: TStart;
+begin
+  LStart :=
+    procedure(const AGame: TGame)
+    var
+      LActor: TD3AI;
+    begin
+      LActor := AGame.SpawnActor;
+      if not AKilled then
+        Exit;
+      AGame.Frames(PAIN_FRAMES);
+      LActor.Damage('damage_pain', 1.0);
+      AGame.Frames(PAIN_FRAMES);
+      LActor.Damage('damage_kill', 1.0);
+      Assert.IsTrue(LActor.IsActiveAF, 'the ragdoll runs ' + AGame.Recorder.Entries.Text);
+    end;
+  CheckRun(LStart, BORN_ACTOR_FRAMES, BORN_ACTOR_FRAMES * 4);
+  CheckBytes(LStart, BORN_ACTOR_FRAMES);
 end;
 
 initialization

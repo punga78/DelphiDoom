@@ -4,8 +4,8 @@
 {                                                                              }
 {  Port of Doom 3 (id Software): game\AFEntity.h, AFEntity.cpp (idAFAttachment:}
 {  SetBody, ClearBody, GetBody, Damage, AddDamageEffect). The combat model is  }
-{  linked by TD3CombatLinkRunner; the idle animation of the pain and the save  }
-{  game are not ported.                                                        }
+{  linked by TD3CombatLinkRunner; the idle animation of the pain is not        }
+{  ported. Save and Restore since T33.                                         }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -75,6 +75,11 @@ type
     class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
     /// <summary>idAFAttachment::Restore</summary>
     class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
+    /// <summary>
+    ///   True: the head of an actor born after the map is made again by the spawn of the actor, which the restore
+    ///   runs again, with the spawn id that follows the one of the actor (as in the game that was saved)
+    /// </summary>
+    function RespawnsForRestore: Boolean; override;
   end;
 
 implementation
@@ -173,6 +178,11 @@ begin
   LPart.FBody := TD3EntityPtr.FromValue(ARestore.ReadInt);
   LPart.FAttachJoint := ARestore.ReadJoint;
   LPart.FModelName := ARestore.ReadString;
+end;
+
+function TD3AFAttachment.RespawnsForRestore: Boolean;
+begin
+  Result := True;
 end;
 
 end.

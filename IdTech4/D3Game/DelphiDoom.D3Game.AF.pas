@@ -148,7 +148,13 @@ type
     ///   loaded again with the map.
     /// </summary>
     procedure SaveTo(const ASave: ID3SaveGame);
-    /// <summary>idAF::Restore over the figure the restored map loaded from the same file</summary>
+    /// <summary>
+    ///   idAF::Restore over the figure the restored map loaded from the same file: an active figure (the ragdoll of a
+    ///   dead actor) drives the entity again (<c>RestorePhysics</c>, <c>EnableClip</c>). The animations, the joints
+    ///   and the af pose are the ones of the save of the animator: the original clears them and runs
+    ///   UpdateAnimation, which here would change the blends and the next save. Load is not run again: the af_pose
+    ///   variant of the map is kept (the original loads again and may draw a number).
+    /// </summary>
     procedure RestoreFrom(const ARestore: ID3RestoreGame);
   end;
 
@@ -893,6 +899,19 @@ begin
   FRestStartTime := ARestore.ReadInt;
   FIsLoaded := ARestore.ReadBool;
   FIsActive := ARestore.ReadBool;
+  if not Assigned(FSelf) then
+    Exit;
+  // an active figure (a ragdoll started after the spawn) drives the entity again
+  if FIsActive and Assigned(FPhysics) then
+  begin
+    // the original clears all animations and joints here: the save of the animator (read before) already has them
+    // as Start cleared them, and clearing them again at the time of the restore would change the blends of the save
+    // switch to articulated figure physics: the pointer only, the state is the one of the save
+    FSelf.RestorePhysics(FPhysicsReference);
+    FPhysics.EnableClip;
+  end;
+  // the original ends with UpdateAnimation: the af pose of the animator is in its save, made by the last frame;
+  // made again here at the time of the restore it changes the bytes of the next save
 end;
 
 end.
