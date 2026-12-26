@@ -94,7 +94,8 @@ const
 // pieces is not ported)
 function ScriptWarnings(const AOutput: string): string;
 const
-  SVictimWarnings: array[0..1] of string = ('refers to invalid joint', 'is not ported');
+  SVictimWarnings: array[0..1] of string = ('dropDeathItemJoint refers to invalid joint',
+    'the smoke trail ''gibwound.prt'' is not ported');
 var
   LLine, LVictim: string;
   LOfVictim: Boolean;

@@ -51,7 +51,9 @@ type
     class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
     /// <summary>idAFEntity_WithAttachedHead::Restore</summary>
     class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
-    /// <summary>False: born after the map, its spawn makes a head that the restore does not admit (idAFAttachment)</summary>
+    /// <summary>
+    ///   False: born after the map, its spawn makes a head that the restore does not admit (idAFAttachment)
+    /// </summary>
     function RespawnsForRestore: Boolean; override;
     /// <summary>
     ///   Declares <c>idAFEntity_WithAttachedHead</c> (superclass <c>idAFEntity_Gibbable</c>) with <c>activate</c> and
