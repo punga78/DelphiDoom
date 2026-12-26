@@ -6,9 +6,9 @@
 {  that the fire reads, GetGlobalJointTransform, SetPushVelocity, AmmoInClip,  }
 {  ClipSize, Event_UseAmmo, Event_AddToClip, Event_AmmoInClip,                 }
 {  Event_AmmoAvailable, Event_TotalAmmoCount, Event_ClipSize and               }
-{  Event_LaunchProjectiles of a single player game). The view model, the       }
-{  script of the weapon, the lights, the smoke, the brass and                  }
-{  Event_CreateProjectile are not ported.                                      }
+{  Event_LaunchProjectiles of a single player game, with the projectile of     }
+{  Event_CreateProjectile that the host keeps). The view model, the script of  }
+{  the weapon, the lights, the smoke and the brass are not here.               }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -35,7 +35,8 @@ type
   ///   The fire of a weapon of the player: the ammo of the clip and of the inventory, the projectiles of
   ///   <c>launchProjectiles</c> from the view of the player (or from the barrel of the view model) with the spread
   ///   (two random numbers per projectile, after the one of the shader parms), the kick of the muzzle.
-  ///   <para>Event_CreateProjectile is not ported: every projectile is spawned by the launch.</para>
+  ///   <para>The first projectile is the one of Event_CreateProjectile if the host holds one (a grenade in the
+  ///   hand: no spawn, so no random numbers of a spawn), the others are spawned by the launch.</para>
   /// </summary>
   TD3WeaponFire = class
   strict private
@@ -329,7 +330,10 @@ begin
       FPlayerViewAxis.Rows[1] * (LAngle * TIdMath.Cos(LSpin));
     LDir.Normalize;
 
-    LProjectile := FWorld.SpawnProjectile(FProjectileDefName);
+    // the projectile of createProjectile (only the first one), else a new one
+    LProjectile := FHost.TakeHeldProjectile;
+    if not Assigned(LProjectile) then
+      LProjectile := FWorld.SpawnProjectile(FProjectileDefName);
     LProjectile.CreateAt(FHost.GetOwner, FMuzzleOrigin, LDir);
 
     LProjectileBounds := LProjectile.GetBounds.Rotate(TD3ClipConvert.ToGeo(LProjectile.GetAxis));

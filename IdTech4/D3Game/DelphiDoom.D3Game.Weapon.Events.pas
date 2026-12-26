@@ -5,8 +5,8 @@
 {  Port of Doom 3 (id Software): game\Weapon.cpp (the EVENT lines of idWeapon  }
 {  and the bodies of Event_GetOwner, Event_AutoReload, Event_IsInvisible,      }
 {  Event_GetWorldModel and the others that answer with a value, Event_Melee,   }
-{  Event_SetSkin). The brass, the grenades and the network answer the neutral  }
-{  value as before.                                                            }
+{  Event_SetSkin, Event_CreateProjectile). The brass and the network answer    }
+{  the neutral value as before.                                                }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -31,8 +31,8 @@ type
   /// <summary>
   ///   The handlers of the events of <c>idWeapon</c>: the states (<c>weaponState</c>, <c>weaponReady</c>...), the
   ///   ammo, the animations of the view model (<c>playAnim</c>, <c>playCycle</c>, <c>animDone</c>, the blend
-  ///   frames), <c>launchProjectiles</c>, <c>nextWeapon</c>, <c>getOwner</c>, <c>getWorldModel</c>,
-  ///   <c>allowDrop</c>, <c>autoReload</c> and <c>isInvisible</c>
+  ///   frames), <c>createProjectile</c>, <c>launchProjectiles</c>, <c>nextWeapon</c>, <c>getOwner</c>,
+  ///   <c>getWorldModel</c>, <c>allowDrop</c>, <c>autoReload</c> and <c>isInvisible</c>
   /// </summary>
   TD3WeaponEvents = class sealed
   public
@@ -204,6 +204,11 @@ begin
     begin
       TD3Weapon(ATarget).Fire.LaunchProjectiles(AArgs[0].IntValue, AArgs[1].FloatValue, AArgs[2].FloatValue,
         AArgs[3].FloatValue, AArgs[4].FloatValue);
+    end);
+  AType.AddEvent(ARegistry.Define('createProjectile', '', 'e'),
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      ReturnEntity(LGame, TD3Weapon(ATarget).EventCreateProjectile);
     end);
   AType.AddEvent(ARegistry.Define('getOwner', '', 'e'),
     procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)

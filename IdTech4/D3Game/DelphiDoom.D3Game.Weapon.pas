@@ -8,8 +8,9 @@
 {  IsReloading, IsHolstered, EnterCinematic, ExitCinematic, PresentWeapon      }
 {  reduced, the bodies of the script events). The fire and the ammo are in     }
 {  TD3WeaponFire, the script states in TD3WeaponScript, the melee in           }
-{  TD3WeaponMelee; Event_SetSkin. Not ported: the muzzle smoke, the brass, the  }
-{  gui, the nozzle, the grenades (Event_CreateProjectile), the network.        }
+{  TD3WeaponMelee; Event_SetSkin, Event_CreateProjectile (the grenade in the   }
+{  hand). Not ported: the muzzle smoke, the brass, the gui, the nozzle, the     }
+{  network.                                                                    }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -54,6 +55,8 @@ type
     FScript: TD3WeaponScript;
     FFire: TD3WeaponFire;
     FWorldModel: TD3EntityPtr;
+    // projectileEnt: the projectile of createProjectile, bound to the owner and hidden until the launch
+    FProjectileEnt: TD3EntityPtr;
     FWeaponDefName: AnsiString;
     FStatus: TD3WeaponStatus;
     FHideTime: Integer;
@@ -126,8 +129,9 @@ type
     class procedure SpawnClass(const AInstance: TD3Class); static;
     /// <summary>
     ///   idWeapon::Save: the world model (as an entity pointer), the script (its thread, isLinked, the states), the
-    ///   status, the hide, disabled, the time of the animation, allowDrop, lastAttack, the view axis of the player and
-    ///   (T33) the name of the def, the joints and the part of the fire that changes. The view model and its animator
+    ///   status, the hide, disabled, the time of the animation, allowDrop, lastAttack, the view axis of the player, the
+    ///   projectile of createProjectile (as an entity pointer) and (T33) the name of the def, the joints and the part
+    ///   of the fire that changes. The view model and its animator
     ///   are of idAnimatedEntity, the script object of the scripts; the muzzle rise, the flash light and the view
     ///   offsets are read again from the def (a flash that is on is not saved: it is a light of the renderer).
     /// </summary>
@@ -248,6 +252,19 @@ type
     ///   idWeapon::Event_SetSkin: the skin of the view model ('' for none) and of the world model
     /// </summary>
     procedure EventSetSkin(const ASkinName: AnsiString);
+    /// <summary>
+    ///   idWeapon::Event_CreateProjectile: the entityDef of the projectile (<c>def_projectile</c>) spawned at the
+    ///   origin of the weapon, bound to the owner and hidden, kept for the next launch (it replaces one kept before,
+    ///   which stays bound and hidden, as in the original); nil if nothing spawned
+    /// </summary>
+    function EventCreateProjectile: TD3Entity;
+    /// <summary>
+    ///   The projectile of <c>EventCreateProjectile</c> for the launch (the projectileEnt of
+    ///   Event_LaunchProjectiles): shown, unbound and forgotten; nil if there is none or it is gone
+    /// </summary>
+    function TakeHeldProjectile: TD3Entity;
+    /// <summary>The projectile of createProjectile that waits for the launch; nil if none</summary>
+    function HeldProjectile: TD3Entity;
     /// <summary>The melee (nil in a world that is not a game)</summary>
     property Melee: TD3WeaponMelee read FMelee;
     /// <summary>The script states</summary>
@@ -279,7 +296,8 @@ uses
   DelphiDoom.IdLib.Math.Math, DelphiDoom.Models.Anim.Blend.Types,
   DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Missile.Intf, DelphiDoom.D3Game.Weapon.Intf,
   DelphiDoom.D3Game.ShotWorld, DelphiDoom.D3Game.PlayerGame.Intf, DelphiDoom.D3Game.AIAlert,
-  DelphiDoom.Collision.Types, DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.Weapon.MeleeHost;
+  DelphiDoom.Collision.Types, DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.Weapon.MeleeHost,
+  DelphiDoom.D3Game.Projectile, DelphiDoom.D3Game.ProjectileHandle;
 
 type
   /// <summary>The weapon and its owner as the fire sees them (idWeapon and owner of Event_LaunchProjectiles)</summary>
@@ -305,6 +323,7 @@ type
       out AModelOrigin: TIdVec3; out AModelAxis: TIdMat3): Boolean;
     procedure PostEjectBrass(const ADelay: Integer);
     procedure MuzzleFlashLight;
+    function TakeHeldProjectile: ID3MissileProjectile;
   end;
 
 const
@@ -329,6 +348,10 @@ const
   SSaveMelee: AnsiString = 'idWeapon::Restore: the melee of the weapon is not the one of the save';
   SStrikeSmokeKey = 'smoke_strike';
   SShaderParmRange = 'shader parm index (%d) out of range';
+  SNotAProjectile = '''%s'' is not an idProjectile';
+  // idGameLocal::SpawnEntityDef of the empty projectileDict of a weapon with no projectile
+  SNoClassName: AnsiString = 'Entity has no classname';
+  SClassNameKey = 'classname';
 
   // SEC2MS is idMath::FtoiFast: round to nearest
   SEC_TO_MS: Single = 1000.0;
@@ -462,6 +485,19 @@ begin
   FWeapon.MuzzleFlashLight;
 end;
 
+function TD3WeaponFireHost.TakeHeldProjectile: ID3MissileProjectile;
+var
+  LEntity: TD3Entity;
+begin
+  Result := nil;
+  LEntity := FWeapon.TakeHeldProjectile;
+  if not Assigned(LEntity) then
+    Exit;
+  if not (LEntity is TD3Projectile) then
+    FWeapon.World.Error(AnsiString(Format(SNotAProjectile, [string(FWeapon.Fire.ProjectileDefName)])));
+  Result := TD3ProjectileHandle.Create(FGame, TD3Projectile(LEntity));
+end;
+
 { TD3Weapon }
 
 constructor TD3Weapon.Create(const AWorld: ID3EntityWorld; const AEventCanceller: ID3EventCanceller;
@@ -545,6 +581,8 @@ begin
   ASave.WriteInt(LWeapon.FLastAttack);
   ASave.WriteMat3(LWeapon.FPlayerViewAxis);
   ASave.WriteVec3(LWeapon.FPlayerViewOrigin);
+  // projectileEnt (WriteObject in the original): the grenade in the hand, an entity born after the map
+  ASave.WriteInt(LWeapon.FProjectileEnt.Value);
   // T33: the weapon in the hands, its joints and what of its fire changes (the def gives the rest again)
   ASave.WriteString(LWeapon.FWeaponDefName);
   if LWeapon.FWeaponDefName = '' then
@@ -595,6 +633,7 @@ begin
   LWeapon.FLastAttack := ARestore.ReadInt;
   LWeapon.FPlayerViewAxis := ARestore.ReadMat3;
   LWeapon.FPlayerViewOrigin := ARestore.ReadVec3;
+  LWeapon.FProjectileEnt := TD3EntityPtr.FromValue(ARestore.ReadInt);
   LName := ARestore.ReadString;
   if LName = '' then
   begin
@@ -802,6 +841,54 @@ begin
     Result := FWorldModel.GetEntity(Game);
 end;
 
+function TD3Weapon.EventCreateProjectile: TD3Entity;
+var
+  LArgs: TIdDict;
+  LOwner: TD3Entity;
+begin
+  Result := nil;
+  FProjectileEnt := TD3EntityPtr.Make(Game, nil);
+  if not Assigned(Game) then
+    Exit;
+  if FFire.ProjectileDefName = '' then
+  begin
+    Game.Warning(SNoClassName);
+    Exit;
+  end;
+  LArgs := TIdDict.Create;
+  try
+    LArgs.SetValue(SClassNameKey, FFire.ProjectileDefName);
+    Game.SpawnEntityDef(LArgs, Result);
+  finally
+    LArgs.Free;
+  end;
+  if not Assigned(Result) then
+    Exit;
+  FProjectileEnt := TD3EntityPtr.Make(Game, Result);
+  Result.SetOrigin(GetPhysics.GetOrigin);
+  LOwner := OwnerEntity;
+  if Assigned(LOwner) then
+    Result.Bind(LOwner, False);
+  Result.Hide;
+end;
+
+function TD3Weapon.HeldProjectile: TD3Entity;
+begin
+  Result := nil;
+  if Assigned(Game) then
+    Result := FProjectileEnt.GetEntity(Game);
+end;
+
+function TD3Weapon.TakeHeldProjectile: TD3Entity;
+begin
+  Result := HeldProjectile;
+  if not Assigned(Result) then
+    Exit;
+  Result.Show;
+  Result.Unbind;
+  FProjectileEnt := TD3EntityPtr.Make(Game, nil);
+end;
+
 function TD3Weapon.WorldModelEntity: TD3AnimatedEntity;
 var
   LEntity: TD3Entity;
@@ -878,6 +965,8 @@ begin
 
   FStatus := wpHolstered;
   FAnimDoneTime := 0;
+  // projectileEnt = NULL: a projectile kept in the hand stays bound and hidden, as in the original
+  FProjectileEnt := TD3EntityPtr.FromValue(0);
   FWeaponDefName := '';
   FBarrelJointView := D3_INVALID_JOINT;
   FFlashJointWorld := D3_INVALID_JOINT;
