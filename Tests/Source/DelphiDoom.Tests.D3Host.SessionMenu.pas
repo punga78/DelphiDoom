@@ -76,6 +76,18 @@ type
     procedure LaSessioneNonDovrebbeFarGirareIlGiocoConUnaGui;
     [Test]
     procedure DisconnectDovrebbeTornareAlMenu;
+    /// <summary>
+    ///   The commands of the restart menu: play on the game sound world, restart to the host, exec appended, the
+    ///   commands of the saves taken
+    /// </summary>
+    [Test]
+    procedure IlMenuDiRiavvioDovrebbeRiavviareSuonareEdEseguire;
+    /// <summary>quit of the restart menu: nothing runs after it</summary>
+    [Test]
+    procedure QuitDelMenuDiRiavvioDovrebbeUscire;
+    /// <summary>Without guis/restart.gui no gui comes up</summary>
+    [Test]
+    procedure SenzaLaGuiDiRiavvioNonDovrebbeAprireNulla;
   end;
 
 implementation
@@ -319,6 +331,39 @@ begin
   Assert.AreEqual(TD3SessionState.ssIdle, FSession.Status);
   Assert.AreEqual('guis/mainmenu.gui', string(FMenu.ActiveGuiName));
   Assert.AreEqual('unload', FWorld.Log[FWorld.Log.Count - 2]);
+end;
+
+procedure TTestD3HostSessionMenu.IlMenuDiRiavvioDovrebbeRiavviareSuonareEdEseguire;
+var
+  LRestart: TFakeSessionGui;
+begin
+  LRestart := FWorld.AddGui('guis/restart.gui');
+  FMenu.ShowRestartMenu;
+  Assert.AreEqual('guis/restart.gui', string(FMenu.ActiveGuiName));
+  Assert.AreEqual('-1', string(LRestart.GetStateString('loadgame_sel_0')), 'SetSaveGameGuiVars');
+  FWorld.Log.Clear;
+  LRestart.QueueCommand('play guisounds_ping2 ; restart ; loadGame ; exec disconnect');
+  FMenu.GuiFrameEvents;
+  Assert.AreEqual('game play guisounds_ping2'#13#10'restart'#13#10 + Format('buffer %d disconnect', [Ord(ceAppend)]) +
+    #13#10, FWorld.Log.Text);
+end;
+
+procedure TTestD3HostSessionMenu.QuitDelMenuDiRiavvioDovrebbeUscire;
+var
+  LRestart: TFakeSessionGui;
+begin
+  LRestart := FWorld.AddGui('guis/restart.gui');
+  FMenu.ShowRestartMenu;
+  LRestart.QueueCommand('quit ; restart');
+  FMenu.GuiFrameEvents;
+  Assert.IsFalse(FMenu.IsActive);
+  Assert.AreEqual('quit', FWorld.Log[FWorld.Log.Count - 1], 'nothing runs after quit');
+end;
+
+procedure TTestD3HostSessionMenu.SenzaLaGuiDiRiavvioNonDovrebbeAprireNulla;
+begin
+  FMenu.ShowRestartMenu;
+  Assert.IsFalse(FMenu.IsActive);
 end;
 
 initialization

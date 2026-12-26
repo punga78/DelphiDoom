@@ -165,8 +165,6 @@ type
     ///   reads into a player made by the restore)
     /// </summary>
     class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
-    /// <summary>The animator and the script of the player (<c>g_playerScript 1</c>) are not saved yet</summary>
-    function UnsavedState: AnsiString; override;
     /// <summary>
     ///   idPlayer::Think (reduced): the physics, then <c>TouchTriggers</c> for a player that is alive and is not a
     ///   spectator
@@ -435,7 +433,8 @@ const
   SSaveItems = 'idPlayer::Restore: invalid number of items (%d)';
   SSaveDamage: AnsiString = 'idPlayer::Restore: the damage of the player is not the one of the save';
   SSaveHud: AnsiString = 'idPlayer::Restore: the hud of the player is not the one of the save';
-  SUnsavedAnimation: AnsiString = 'the animator and the script of the player (g_playerScript 1)';
+  SSaveAnimation: AnsiString = 'idPlayer::Restore: the animations of the player (g_playerScript) are not the ones of ' +
+    'the save';
   // more items than this is a damaged save
   D3_MAX_SAVED_ITEMS = 65536;
   SAutoSwitch = 'ui_autoSwitch';
@@ -578,6 +577,10 @@ begin
   LPlayer.FFocus.SaveTo(ASave);
   LPlayer.FInfluence.SaveTo(ASave);
   ASave.WriteInt(LPlayer.FPrivateCameraView.Value);
+  // the idActor part of idPlayer::Save: only with g_playerScript 1 the player has an animator and a script
+  ASave.WriteBool(Assigned(LPlayer.FAnimation));
+  if Assigned(LPlayer.FAnimation) then
+    LPlayer.FAnimation.SaveTo(ASave);
 end;
 
 class procedure TD3Player.RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame);
@@ -649,16 +652,14 @@ begin
   LPlayer.FInfluence.RestoreFrom(ARestore);
   // the hidden state of the entity is restored with it: only the reference comes back
   LPlayer.FPrivateCameraView := TD3EntityPtr.FromValue(ARestore.ReadInt);
+  if ARestore.ReadBool <> Assigned(LPlayer.FAnimation) then
+    ARestore.Error(SSaveAnimation);
+  if Assigned(LPlayer.FAnimation) then
+    LPlayer.FAnimation.RestoreFrom(ARestore);
   // the model looks where the player looks
   LPlayer.UpdateModelTransform;
 end;
 
-function TD3Player.UnsavedState: AnsiString;
-begin
-  Result := '';
-  if Assigned(FAnimation) then
-    Result := SUnsavedAnimation;
-end;
 
 procedure TD3Player.SpawnAnimation;
 var

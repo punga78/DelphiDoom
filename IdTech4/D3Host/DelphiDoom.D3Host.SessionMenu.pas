@@ -5,8 +5,9 @@
 {  Port of Doom 3 (id Software): framework\Session_menu.cpp (StartMenu,        }
 {  SetGUI, ExitMenu, SetSaveGameGuiVars without saves, SetMainMenuGuiVars,     }
 {  SetMainMenuSkin, HandleMainMenuCommands, HandleIntroMenuCommands,           }
-{  HandleInGameCommands, DispatchCommand, MenuEvent, GuiFrameEvents) and of    }
-{  framework\Session.cpp the menu part of ProcessEvent, Draw and               }
+{  HandleRestartMenuCommands, HandleInGameCommands, DispatchCommand,           }
+{  MenuEvent, GuiFrameEvents) and of framework\Session.cpp the menu part of    }
+{  ProcessEvent, Draw, RunGameTic (the restart menu on died) and               }
 {  ExecuteMapChange (LoadLoadingGui, the progress of the loading gui).         }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
@@ -32,11 +33,11 @@ uses
 
 type
   /// <summary>
-  ///   The menus of idSessionLocal: the active gui (main menu, intro, or none), the commands that the guis give to
-  ///   the session and the drawing of the screen. The guis are read the first time they are needed (the original
-  ///   reads them in idSessionLocal::Init). Not ported: saves (the list is always empty), options (video, sound,
-  ///   bindings, skins, mods), multiplayer, CD key, message boxes, take notes, the restart menu, the wipes and
-  ///   guiTest.
+  ///   The menus of idSessionLocal: the active gui (main menu, intro, restart menu, or none), the commands that the
+  ///   guis give to the session and the drawing of the screen. The guis are read the first time they are needed (the
+  ///   original reads them in idSessionLocal::Init). Not ported: the list of the saves (always empty: the commands of
+  ///   the saves are taken and do nothing), options (video, sound, bindings, skins, mods), multiplayer, CD key,
+  ///   message boxes, take notes, the game over gui, the wipes and guiTest.
   /// </summary>
   TD3SessionMenu = class(TInterfacedObject, ID3SessionMenu)
   strict private
@@ -44,6 +45,7 @@ type
     FServices: TD3SessionMenuServices;
     FMainMenu: ID3SessionGui;
     FIntro: ID3SessionGui;
+    FRestartMenu: ID3SessionGui;
     FActive: ID3SessionGui;
     FLoading: ID3SessionGui;
     FInsideMapChange: Boolean;
@@ -57,6 +59,7 @@ type
     function HandleSaveGameMenuCommand(const AArgs: TIdCmdArgs; var AIndex: Integer): Boolean;
     procedure HandleMainMenuCommands(const ACommand: AnsiString);
     procedure HandleIntroMenuCommands(const ACommand: AnsiString);
+    procedure HandleRestartMenuCommands(const ACommand: AnsiString);
     procedure HandleInGameCommands(const ACommand: AnsiString);
     procedure DispatchCommand(const AGui: ID3SessionGui; const ACommand: AnsiString; const ADoIngame: Boolean = True);
     procedure MenuEvent(const AEvent: TD3SysEvent);
@@ -83,6 +86,11 @@ type
     ///   bindings of the game are not of the menus)
     /// </summary>
     function ProcessEvent(const AEvent: TD3SysEvent): Boolean;
+    /// <summary>
+    ///   The died of idSessionLocal::RunGameTic: the restart menu (<c>guis/restart.gui</c>) becomes the active gui with
+    ///   the variables of the saves; nothing if the file is missing
+    /// </summary>
+    procedure ShowRestartMenu;
     /// <summary>A gui is active: the game does not run</summary>
     function IsActive: Boolean;
     /// <summary>BeginFrame, the Draw of the session (loading gui, active gui, game or console), EndFrame</summary>
@@ -111,6 +119,7 @@ uses
 const
   SMainMenuGui = 'guis/mainmenu.gui';
   SIntroGui = 'guis/intro.gui';
+  SRestartMenuGui = 'guis/restart.gui';
   SLoadingGui = 'guis/map/loading.gui';
   SMapGuiFolder = 'guis/map/';
   SGuiExtension = '.gui';
@@ -217,7 +226,9 @@ begin
   begin
     SetSaveGameGuiVars;
     SetMainMenuGuiVars;
-  end;
+  end
+  else if FActive = FRestartMenu then
+    SetSaveGameGuiVars;
   LEvent := TD3SysEvent.Make(SE_NONE, 0, 0);
   FActive.HandleEvent(LEvent, FState.FrameTime);
   FActive.Activate(True, FState.FrameTime);
@@ -498,6 +509,62 @@ begin
   end;
 end;
 
+procedure TD3SessionMenu.HandleRestartMenuCommands(const ACommand: AnsiString);
+var
+  LArgs: TIdCmdArgs;
+  LIndex: Integer;
+  LCommand: AnsiString;
+begin
+  LArgs := TIdCmdArgs.Create;
+  try
+    LArgs.TokenizeString(ACommand, False);
+    LIndex := 0;
+    while LIndex < LArgs.Argc do
+    begin
+      LCommand := LArgs.Argv(LIndex);
+      Inc(LIndex);
+      if HandleSaveGameMenuCommand(LArgs, LIndex) then
+        Continue;
+      if SameText(string(LCommand), 'restart') then
+      begin
+        // the autosave of the level, or the level again (the session)
+        FServices.Host.RestartMap;
+        Continue;
+      end;
+      if SameText(string(LCommand), 'quit') then
+      begin
+        ExitMenu;
+        FServices.Host.Quit;
+        Exit;
+      end;
+      if SameText(string(LCommand), 'exec') then
+      begin
+        FServices.Buffer.BufferCommandText(ceAppend, LArgs.Argv(LIndex));
+        Inc(LIndex);
+        Continue;
+      end;
+      if SameText(string(LCommand), 'play') then
+      begin
+        if (LArgs.Argc - LIndex >= 1) and Assigned(FServices.Sounds) then
+          FServices.Sounds.PlayGameShader(LArgs.Argv(LIndex));
+        if LArgs.Argc - LIndex >= 1 then
+          Inc(LIndex);
+        Continue;
+      end;
+    end;
+  finally
+    LArgs.Free;
+  end;
+end;
+
+procedure TD3SessionMenu.ShowRestartMenu;
+begin
+  if not Assigned(FRestartMenu) then
+    FRestartMenu := FServices.Guis.FindGui(SRestartMenuGui);
+  if Assigned(FRestartMenu) then
+    SetGui(FRestartMenu);
+end;
+
 procedure TD3SessionMenu.HandleInGameCommands(const ACommand: AnsiString);
 var
   LArgs: TIdCmdArgs;
@@ -538,6 +605,8 @@ begin
   end
   else if Assigned(LGui) and (LGui = FIntro) then
     HandleIntroMenuCommands(ACommand)
+  else if Assigned(LGui) and (LGui = FRestartMenu) then
+    HandleRestartMenuCommands(ACommand)
   else if Assigned(FActive) and FActive.GetStateBool('gameDraw') then
     // game->HandleGuiCommands is not ported
   else if not ADoIngame then

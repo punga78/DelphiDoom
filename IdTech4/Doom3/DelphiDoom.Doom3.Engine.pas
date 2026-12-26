@@ -30,7 +30,7 @@ uses
   DelphiDoom.Doom3.EngineSound, DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.Decl.Intf,
   DelphiDoom.D3Host.Intf, DelphiDoom.D3Host.InputFeed.Intf, DelphiDoom.D3Host.SystemInput,
   DelphiDoom.D3Host.SessionMenu, DelphiDoom.Doom3.SessionGuis, DelphiDoom.Doom3.SessionSounds,
-  DelphiDoom.D3Backend.FloatMask;
+  DelphiDoom.D3Backend.FloatMask, DelphiDoom.Doom3.SessionSaves;
 
 type
   /// <summary>
@@ -68,12 +68,14 @@ type
     FSessionGuis: TD3SessionGuis;
     FSessionSounds: TD3SessionSounds;
     FSessionSoundsRef: IInterface;
+    // the session keeps it alive
+    FSessionSaves: TD3SessionSaves;
     FInitialized: Boolean;
     // the input of the system on the injected source (nil: no devices, no events)
     FInput: TD3SystemInput;
     FInputDevices: ID3InputDevices;
     FEventSource: ID3EventSource;
-    procedure BuildSessionMenu(const ACVars: TD3EngineCVars);
+    procedure BuildSessionMenu(const ACVars: TD3EngineCVars; const AFiles: TD3EngineFiles);
     procedure BuildCommon(const AEnvironment: TD3EngineEnvironment; const AFiles: TD3EngineFiles;
       const ACVars: TD3EngineCVars; const ASystem: TD3ProcessSystem; const AStubs: TD3HeadlessStubs);
     procedure BuildInput(const ACVars: TD3EngineCVars; const AStubs: TD3HeadlessStubs);
@@ -126,6 +128,8 @@ type
     property SessionGuis: TD3SessionGuis read FSessionGuis;
     /// <summary>The sounds the menus asked</summary>
     property SessionSounds: TD3SessionSounds read FSessionSounds;
+    /// <summary>The saves of the session (the autosaves and the restarts)</summary>
+    property SessionSaves: TD3SessionSaves read FSessionSaves;
   end;
 
 implementation
@@ -211,10 +215,10 @@ begin
     FInput.Attach(FCommon.State, FCommon.Printer);
     FSteps.UseUsercmds(TD3SessionUsercmds.Create(FUsercmdRef, LCVars));
   end;
-  BuildSessionMenu(LCVars);
+  BuildSessionMenu(LCVars, LFiles);
 end;
 
-procedure TD3Engine.BuildSessionMenu(const ACVars: TD3EngineCVars);
+procedure TD3Engine.BuildSessionMenu(const ACVars: TD3EngineCVars; const AFiles: TD3EngineFiles);
 var
   LServices: TD3SessionMenuServices;
   LGuisRef: IInterface;
@@ -246,6 +250,23 @@ begin
   LServices.Bindings := FKeys;
   FSessionMenu := TD3SessionMenu.Create(FCommon.State, LServices);
   FSession.AttachMenu(FSessionMenu);
+  // the autosave of the start of the maps and the restart of the restart menu
+  FSessionSaves := TD3SessionSaves.Create(AFiles,
+    function: TD3GameComposition
+    begin
+      Result := nil;
+      if Assigned(FStepsRef) then
+        Result := FSteps.Game;
+    end,
+    function: IDeclFinder
+    begin
+      Result := FDeclarations.Manager;
+    end,
+    function(const AId: AnsiString): AnsiString
+    begin
+      Result := FSessionGuis.LanguageString(AId);
+    end, FCommon.Printer);
+  FSession.AttachSaves(FSessionSaves);
 end;
 
 procedure TD3Engine.BuildCommon(const AEnvironment: TD3EngineEnvironment; const AFiles: TD3EngineFiles;

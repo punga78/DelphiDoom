@@ -41,8 +41,17 @@ comando errata.
 
 Una mappa puo' chiederne un'altra (`target_endlevel`, `target_sessioncommand`): il programma continua su quella e il
 riepilogo ha in testa la riga `session command: <comando>`. Con `died` o `disconnect` il gioco finisce: dopo quella
-riga c'e' `the game ended the session after N frames` e il codice di uscita e' 0. Una mappa chiesta che non esiste e'
-un errore (1).
+riga c'e' `the game ended the session after N frames` e il codice di uscita e' 0 (con `died` la mappa e' scaricata e
+il menu di riavvio `guis/restart.gui` e' la gui attiva: nessuno lo clicca senza `-events`/`-guievents`). Una mappa
+chiesta che non esiste e' un errore (1).
+
+**Autosave e riavvio (2026-12-26, #255)**: all'inizio di ogni mappa che non e' un `devmap` (`+map`, il `map` di
+`target_endlevel`) il gioco e' salvato in `savegames/AutoSave__<nome della mapDef>.save` di `fs_savepath`
+(`base\savegames\AutoSave__Mars_City.save` per `mars_city1`; `idSessionLocal::MoveToNewMap`); un salvataggio rifiutato
+(classi non salvate, giocatore morto) non scrive nulla e lo dice solo con `developer 1`. Il `restart` del menu di
+riavvio carica quell'autosave nella mappa caricata di nuovo per lo stesso giocatore (cio' che aveva portato nel
+livello); senza autosave ricarica la mappa. Il file non ha la testata del C++ (nome del gioco, versione, mappa, info del
+giocatore).
 
 Riepilogo:
 

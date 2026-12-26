@@ -383,9 +383,9 @@ begin
   if AEngine.Session.GameCommand <> '' then
   begin
     Print(Format(SSummaryCommand, [string(AEngine.Session.GameCommand)]));
-    // died or disconnect: there is no map to sum up
+    // died (the restart menu is up, nobody clicks it) or disconnect: there is no map to sum up
     if (AEngine.Session.Status = TD3SessionState.ssIdle) and
-      (TD3SessionCommand.Parse(AEngine.Session.GameCommand).Action = saStop) then
+      (TD3SessionCommand.Parse(AEngine.Session.GameCommand).Action in [saStop, saDied]) then
     begin
       Print(Format(SGameEnded, [AEngine.Session.GameFrames]));
       Exit(D3_EXIT_OK);

@@ -23,7 +23,7 @@ unit DelphiDoom.D3Game.PlayerBodyAngles;
 interface
 
 uses
-  DelphiDoom.D3Game.PlayerAnimation.Types;
+  DelphiDoom.D3Game.PlayerAnimation.Types, DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>
@@ -49,6 +49,10 @@ type
     procedure ResetLegsYaw(const AViewYaw: Single);
     /// <summary>idPlayer::AdjustBodyAngles; <c>Adjusted</c> false (nothing changes) with health below 0</summary>
     function Adjust(const AInput: TD3PlayerBodyInput): TD3PlayerBodyPose;
+    /// <summary>The part of idPlayer::Save: idealLegsYaw, legsYaw, legsForward, oldViewYaw</summary>
+    procedure SaveTo(const ASave: ID3SaveGame);
+    /// <summary>The part of idPlayer::Restore</summary>
+    procedure RestoreFrom(const ARestore: ID3RestoreGame);
     /// <summary>idealLegsYaw</summary>
     property IdealLegsYaw: Single read FIdealLegsYaw;
     /// <summary>legsYaw</summary>
@@ -84,6 +88,22 @@ begin
   FLegsYaw := 0;
   FLegsForward := True;
   FOldViewYaw := 0;
+end;
+
+procedure TD3PlayerBodyAngles.SaveTo(const ASave: ID3SaveGame);
+begin
+  ASave.WriteFloat(FIdealLegsYaw);
+  ASave.WriteFloat(FLegsYaw);
+  ASave.WriteBool(FLegsForward);
+  ASave.WriteFloat(FOldViewYaw);
+end;
+
+procedure TD3PlayerBodyAngles.RestoreFrom(const ARestore: ID3RestoreGame);
+begin
+  FIdealLegsYaw := ARestore.ReadFloat;
+  FLegsYaw := ARestore.ReadFloat;
+  FLegsForward := ARestore.ReadBool;
+  FOldViewYaw := ARestore.ReadFloat;
 end;
 
 procedure TD3PlayerBodyAngles.ResetLegsYaw(const AViewYaw: Single);

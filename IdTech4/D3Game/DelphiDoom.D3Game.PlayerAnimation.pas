@@ -31,7 +31,7 @@ uses
   DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.ActorScripts.Intf, DelphiDoom.D3Game.Animation.Intf,
   DelphiDoom.D3Game.Actor.Anims, DelphiDoom.D3Game.Actor.Script, DelphiDoom.D3Game.PlayerBodyAngles,
   DelphiDoom.D3Game.PlayerAnimation.Types, DelphiDoom.D3Game.PlayerView.Types, DelphiDoom.D3Game.PlayerAnimation.Intf,
-  DelphiDoom.D3Game.PlayerAnimationStates.Intf, DelphiDoom.D3Game.PlayerBodyModel.Intf;
+  DelphiDoom.D3Game.PlayerAnimationStates.Intf, DelphiDoom.D3Game.PlayerBodyModel.Intf, DelphiDoom.D3Game.SaveGame.Intf;
 
 type
   /// <summary>What the animations of the player ask to the game</summary>
@@ -133,6 +133,13 @@ type
     function IdleChannel(const AChannel: Integer; const AName: AnsiString): Boolean;
     /// <summary>An error of the game if the channel is not head, torso or legs</summary>
     procedure CheckAnimGroup(const AChannel: Integer);
+    /// <summary>
+    ///   Active and failed, then for an active one the animator (TD3AnimatorSave), the states, the script and the body
+    ///   angles. The counts of the summary are not saved.
+    /// </summary>
+    procedure SaveTo(const ASave: ID3SaveGame);
+    /// <summary>The restore of SaveTo; an error of the restore if the save is active and the spawn was not</summary>
+    procedure RestoreFrom(const ARestore: ID3RestoreGame);
     /// <summary>The animator of the model of the player</summary>
     property Animator: TAnimator read FAnimator;
     /// <summary>The states of head, torso and legs</summary>
@@ -166,7 +173,8 @@ implementation
 uses
   DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Angles, DelphiDoom.MathCore.Float.Conversions,
   DelphiDoom.DoomScript.Types, DelphiDoom.Models.Anim.Types, DelphiDoom.Models.Anim.Intf,
-  DelphiDoom.D3Game.Types, DelphiDoom.D3Game.AnimState, DelphiDoom.D3Game.PlayerConditions;
+  DelphiDoom.D3Game.Types, DelphiDoom.D3Game.AnimState, DelphiDoom.D3Game.PlayerConditions,
+  DelphiDoom.D3Game.AnimatorSave;
 
 const
   SScriptObjectMissing = 'Script object ''%s'' not found on entity ''%s''.';
@@ -179,6 +187,7 @@ const
   SPoseAnim = 'ik_pose';
   SIdleAnim = 'idle';
   SBlinkAnim = 'blink';
+  SSaveActive: AnsiString = 'idPlayer::Restore: the animations of the player are not the ones of the save';
 
 constructor TD3PlayerAnimation.Create(const AAnimation: ID3Animation; const AScripts: ID3ActorScripts;
   const AObjects: ID3ScriptObjects; const ALinks: TD3PlayerAnimationLinks);
@@ -392,6 +401,31 @@ begin
   FAnims.Head.Disable;
   FAnims.Torso.Disable;
   FAnims.Legs.Disable;
+end;
+
+procedure TD3PlayerAnimation.SaveTo(const ASave: ID3SaveGame);
+begin
+  ASave.WriteBool(FActive);
+  ASave.WriteBool(FFailed);
+  if not FActive then
+    Exit;
+  TD3AnimatorSave.SaveTo(FAnimator, ASave);
+  FAnims.SaveTo(ASave);
+  FScript.SaveTo(ASave);
+  FBody.SaveTo(ASave);
+end;
+
+procedure TD3PlayerAnimation.RestoreFrom(const ARestore: ID3RestoreGame);
+begin
+  if ARestore.ReadBool <> FActive then
+    ARestore.Error(SSaveActive);
+  FFailed := ARestore.ReadBool;
+  if not FActive then
+    Exit;
+  TD3AnimatorSave.RestoreFrom(FAnimator, ARestore);
+  FAnims.RestoreFrom(ARestore);
+  FScript.RestoreFrom(ARestore);
+  FBody.RestoreFrom(ARestore);
 end;
 
 procedure TD3PlayerAnimation.SetFlag(const AName: AnsiString; const AValue: Boolean);

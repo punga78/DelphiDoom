@@ -51,6 +51,8 @@ type
     function IsMapSpawned: Boolean;
     /// <summary>The map command of the session on <c>maps/name</c> (the extension is stripped)</summary>
     procedure StartNewGame(const AMapName: AnsiString);
+    /// <summary>The restart of the restart menu: <c>TD3Session.RestartMap</c></summary>
+    procedure RestartMap;
     /// <summary>common->Quit: the life cycle shuts down and the program leaves (ED3ProgramExit)</summary>
     procedure Quit;
     /// <summary>idGameLocal::HandleESC: a cinematic of the local player is skipped (ESC_IGNORE), otherwise the menu</summary>
@@ -94,6 +96,11 @@ procedure TD3SessionMenuHost.StartNewGame(const AMapName: AnsiString);
 begin
   // ExecuteMapChange: "maps/" + si_map, idStr::StripFileExtension
   FSession.Map(AnsiString(SMapFolder + ChangeFileExt(string(AMapName), '')));
+end;
+
+procedure TD3SessionMenuHost.RestartMap;
+begin
+  FSession.RestartMap;
 end;
 
 procedure TD3SessionMenuHost.Quit;
