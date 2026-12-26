@@ -58,7 +58,15 @@ uses
   DelphiDoom.Tests.TableExport.DataTool in 'Source\DelphiDoom.Tests.TableExport.DataTool.pas',
   DelphiDoom.Tests.TableExport.DataSounds in 'Source\DelphiDoom.Tests.TableExport.DataSounds.pas',
   DelphiDoom.Tests.TableExport.DataNames in 'Source\DelphiDoom.Tests.TableExport.DataNames.pas',
-  DelphiDoom.Tests.TableExport.InfoDataWriter in 'Source\DelphiDoom.Tests.TableExport.InfoDataWriter.pas';
+  DelphiDoom.Tests.TableExport.InfoDataWriter in 'Source\DelphiDoom.Tests.TableExport.InfoDataWriter.pas',
+  DelphiDoom.Dehacked.GameData in '..\IdTech1\Dehacked\DelphiDoom.Dehacked.GameData.pas',
+  DelphiDoom.Dehacked.Data.Doom in '..\IdTech1\Dehacked\DelphiDoom.Dehacked.Data.Doom.pas',
+  DelphiDoom.Dehacked.Data.Heretic in '..\IdTech1\Dehacked\DelphiDoom.Dehacked.Data.Heretic.pas',
+  DelphiDoom.Dehacked.Data.Hexen in '..\IdTech1\Dehacked\DelphiDoom.Dehacked.Data.Hexen.pas',
+  DelphiDoom.Dehacked.Data.Strife in '..\IdTech1\Dehacked\DelphiDoom.Dehacked.Data.Strife.pas',
+  DelphiDoom.Tests.Shared.Files in 'Source\DelphiDoom.Tests.Shared.Files.pas',
+  DelphiDoom.Tests.TableExport.FlagCoverage in 'Source\DelphiDoom.Tests.TableExport.FlagCoverage.pas',
+  DelphiDoom.Tests.TableExport.FlagGuard in 'Source\DelphiDoom.Tests.TableExport.FlagGuard.pas';
 
 var
   Runner: ITestRunner;
