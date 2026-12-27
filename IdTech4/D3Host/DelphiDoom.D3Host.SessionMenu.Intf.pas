@@ -110,6 +110,31 @@ type
     function HandleEscape: TD3EscapeReply;
     /// <summary>common->GetLanguageDict()->GetString</summary>
     function LanguageString(const AId: AnsiString): AnsiString;
+    /// <summary>idSessionLocal::SaveGame( name ) of the menus: false when nothing was saved</summary>
+    function SaveGame(const ASaveName: AnsiString): Boolean;
+    /// <summary>idSessionLocal::LoadGame( name ): the map of the save loaded again and the save restored into it</summary>
+    function LoadGame(const ASaveName: AnsiString): Boolean;
+  end;
+
+  /// <summary>
+  ///   The files of the saves as the menus use them (fileSystem and Sys_TimeStampToStr): the paths are relative to the
+  ///   search path (<c>savegames/name.save</c>)
+  /// </summary>
+  // stile-ok: S05 le interfacce piccole dei menu della sessione stanno insieme nella unit Intf
+  ID3SessionSaveFiles = interface
+    ['{6D0B3F82-91E4-4A57-8C26-E3B5F7A14D90}']
+    /// <summary>fileSystem->ListFiles( folder, extension ): the names as the file system gives them</summary>
+    function ListFiles(const AFolder, AExtension: AnsiString): TArray<AnsiString>;
+    /// <summary>The timestamp of the file (seconds since 1970, UTC); 0 when it is not there</summary>
+    function FileTimestamp(const ARelativePath: AnsiString): Int64;
+    /// <summary>fileSystem->OpenFileRead( path ) != NULL</summary>
+    function FileExists(const ARelativePath: AnsiString): Boolean;
+    /// <summary>The bytes of a text file; false when it is not there</summary>
+    function ReadText(const ARelativePath: AnsiString; out AText: AnsiString): Boolean;
+    /// <summary>fileSystem->RemoveFile( path )</summary>
+    procedure RemoveFile(const ARelativePath: AnsiString);
+    /// <summary>Sys_TimeStampToStr: the date, a tab, the time, as the language of the system writes them</summary>
+    function TimeStampToStr(const ATimeStamp: Int64): AnsiString;
   end;
 
   /// <summary>The menus of the session as the session uses them (the part of idSessionLocal of Session_menu.cpp)</summary>

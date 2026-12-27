@@ -57,13 +57,21 @@ type
   /// <summary>The saves of the session (idSessionLocal::SaveGame, the file part of LoadGame, GetAutoSaveName)</summary>
   // stile-ok: S05 le interfacce piccole della sessione stanno insieme nella unit Intf
   ID3SessionSaves = interface
-    ['{E2A65C93-4F18-4B7D-9C30-7D81B6E4F25A}']
+    ['{4B91E6D2-37A8-4C05-9F1E-A2D6C80B5E73}']
     /// <summary>GetAutoSaveName of the map (<c>maps/name</c>): the name of the autosave of the start of the level</summary>
     function GetAutoSaveName(const AMapName: AnsiString): AnsiString;
-    /// <summary>Saves the game that runs under that name; false when it cannot be saved (nothing is written)</summary>
-    function SaveGame(const ASaveName: AnsiString; const AAutosave: Boolean): Boolean;
-    /// <summary>A save of that name can be read</summary>
-    function CanLoadGame(const ASaveName: AnsiString): Boolean;
+    /// <summary>
+    ///   Saves the game that runs on the map (<c>si_map</c>, written in the header of the file) under that name; false
+    ///   when it cannot be saved (nothing is written)
+    /// </summary>
+    function SaveGame(const ASaveName, AMapName: AnsiString; const AAutosave: Boolean): Boolean;
+    /// <summary>
+    ///   The header of the save of that name (LoadGame up to the map change): false when the file is missing or is not
+    ///   a save of the game; otherwise the map of the save and whether its version can be restored (a save of another
+    ///   version starts the map with the persistent info of the player only). The persistent info of the header is
+    ///   what the next map load gives the player
+    /// </summary>
+    function OpenSaveGame(const ASaveName: AnsiString; out AMapName: AnsiString; out ACanRestore: Boolean): Boolean;
     /// <summary>Restores the save of that name into the map that has just been loaded again, before its first frame</summary>
     procedure RestoreGame(const ASaveName: AnsiString);
   end;

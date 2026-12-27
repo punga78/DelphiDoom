@@ -38,7 +38,17 @@ type
     [TestCase('estensione', 'quick.save,quick')]
     [TestCase('percorso', 'game/mars_city1,game_mars_city1')]
     [TestCase('semplice', 'slot1,slot1')]
+    [TestCase('coloreLettera', '^aColor one,Color_one')]
+    [TestCase('estensioneDopoCartella', 'a.b/c,a')]
     procedure DovrebbePulireIlNomeComeScrubSaveGameFileName(const AName, AExpected: string);
+    /// <summary>The three quoted lines of the description, the backslash and the quote of the name escaped</summary>
+    [Test]
+    procedure LaDescrizioneDovrebbeAvereTreRigheTraVirgolette;
+    /// <summary>The screenshot of an autosave: the map without the path and the extension</summary>
+    [Test]
+    [TestCase('mappa', 'game/mars_city1,guis/assets/autosave/mars_city1')]
+    [TestCase('conCartella', 'maps/game/mc_underground.map,guis/assets/autosave/mc_underground')]
+    procedure LaSchermataDellAutosaveDovrebbeEssereQuellaDellaMappa(const AMap, AExpected: string);
     /// <summary>Without a mapDef the name of the autosave is the map, without maps/</summary>
     [Test]
     procedure SenzaMapDefIlNomeDellAutosaveDovrebbeEssereLaMappa;
@@ -93,10 +103,27 @@ begin
 end;
 
 procedure TTestDoom3SessionSaves.SenzaGiocoNonDovrebbeSalvareNeCaricare;
+var
+  LMap: AnsiString;
+  LCanRestore: Boolean;
 begin
-  Assert.IsFalse(FSaves.SaveGame('slot1', False));
-  Assert.IsFalse(FSaves.CanLoadGame('slot1'));
+  Assert.IsFalse(FSaves.SaveGame('slot1', 'game/a', False));
+  Assert.IsFalse(FSaves.OpenSaveGame('slot1', LMap, LCanRestore));
+  Assert.AreEqual('', string(LMap));
   Assert.AreEqual(0, FSaves.Saved);
+end;
+
+procedure TTestDoom3SessionSaves.LaDescrizioneDovrebbeAvereTreRigheTraVirgolette;
+begin
+  Assert.AreEqual('"a\"b\\c"'#10'"Mars City"'#10'""'#10,
+    string(TD3SessionSaves.DescriptionText('a"b\c', 'Mars City', '')));
+  Assert.AreEqual('"^3AutoSave:^0 Mars City"'#10'"Mars City"'#10'"guis/assets/autosave/mars_city1"'#10,
+    string(TD3SessionSaves.DescriptionText('^3AutoSave:^0 Mars City', 'Mars City', 'guis/assets/autosave/mars_city1')));
+end;
+
+procedure TTestDoom3SessionSaves.LaSchermataDellAutosaveDovrebbeEssereQuellaDellaMappa(const AMap, AExpected: string);
+begin
+  Assert.AreEqual(AExpected, string(TD3SessionSaves.AutosaveScreenshot(AnsiString(AMap))));
 end;
 
 procedure TTestDoom3SessionSaves.SenzaDipendenzeDovrebbeSollevareUnEccezione;

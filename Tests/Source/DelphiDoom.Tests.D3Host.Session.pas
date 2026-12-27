@@ -13,7 +13,8 @@ unit DelphiDoom.Tests.D3Host.Session;
 interface
 
 uses
-  System.Classes, DUnitX.TestFramework, DelphiDoom.D3Host.Types, DelphiDoom.D3Host.Session.Intf,
+  System.Classes, System.Generics.Collections, DUnitX.TestFramework, DelphiDoom.D3Host.Types,
+  DelphiDoom.D3Host.Session.Intf,
   DelphiDoom.D3Host.SessionMenu.Intf, DelphiDoom.D3Host.SessionMenu, DelphiDoom.D3Host.Session,
   DelphiDoom.Tests.D3Host.SessionGuiFake, DelphiDoom.Tests.D3Host.SessionWorld;
 
@@ -25,21 +26,29 @@ type
     FLog: TStringList;
     FCanSave: Boolean;
     FHasSave: Boolean;
+    FCanRestore: Boolean;
+    FMaps: TDictionary<AnsiString, AnsiString>;
   public
     /// <summary>Writes in that log (not owned); saves and has no save</summary>
     constructor Create(const ALog: TStringList);
+    /// <summary>Frees the maps of the saves</summary>
+    destructor Destroy; override;
     /// <summary>The fake <c>GetAutoSaveName</c>: <c>auto</c> and the map</summary>
     function GetAutoSaveName(const AMapName: AnsiString): AnsiString;
-    /// <summary>The fake <c>SaveGame</c>: recorded, <c>CanSave</c></summary>
-    function SaveGame(const ASaveName: AnsiString; const AAutosave: Boolean): Boolean;
-    /// <summary>The fake <c>CanLoadGame</c>: <c>HasSave</c></summary>
-    function CanLoadGame(const ASaveName: AnsiString): Boolean;
+    /// <summary>The fake <c>SaveGame</c>: recorded, the map kept for the name, <c>CanSave</c></summary>
+    function SaveGame(const ASaveName, AMapName: AnsiString; const AAutosave: Boolean): Boolean;
+    /// <summary>The fake <c>OpenSaveGame</c>: recorded, <c>HasSave</c>, the map kept for the name</summary>
+    function OpenSaveGame(const ASaveName: AnsiString; out AMapName: AnsiString; out ACanRestore: Boolean): Boolean;
     /// <summary>The fake <c>RestoreGame</c>: recorded</summary>
     procedure RestoreGame(const ASaveName: AnsiString);
+    /// <summary>A save of that name on that map</summary>
+    procedure AddSave(const ASaveName, AMapName: AnsiString);
     /// <summary>What SaveGame answers</summary>
     property CanSave: Boolean read FCanSave write FCanSave;
-    /// <summary>What CanLoadGame answers</summary>
+    /// <summary>What OpenSaveGame answers</summary>
     property HasSave: Boolean read FHasSave write FHasSave;
+    /// <summary>The version of the save can be restored (true)</summary>
+    property CanRestore: Boolean read FCanRestore write FCanRestore;
   end;
 
   /// <summary>
@@ -88,6 +97,18 @@ type
     /// <summary>Every map loaded counts, the next level and the restart of the same map too; died does not</summary>
     [Test]
     procedure DovrebbeContareOgniMappaCaricataAncheIlRiavvio;
+    /// <summary>LoadGame of the menus: the map of the save, not the last map of the session, and the restore</summary>
+    [Test]
+    procedure IlCaricamentoDovrebbeUsareLaMappaDelSalvataggio;
+    /// <summary>A save of another version: the map for the player of the header, no restore</summary>
+    [Test]
+    procedure UnaVersioneDiversaDovrebbeCaricareSoloLaMappa;
+    /// <summary>A save that cannot be opened changes nothing</summary>
+    [Test]
+    procedure UnSalvataggioCheNonSiApreNonDovrebbeCambiareNulla;
+    /// <summary>SaveGame of the menus: only in game, not an autosave, on the map of the session</summary>
+    [Test]
+    procedure IlSalvataggioDelMenuDovrebbeEssereSoloInPartita;
   end;
 
 implementation
@@ -102,6 +123,14 @@ begin
   inherited Create;
   FLog := ALog;
   FCanSave := True;
+  FCanRestore := True;
+  FMaps := TDictionary<AnsiString, AnsiString>.Create;
+end;
+
+destructor TFakeSessionSaves.Destroy;
+begin
+  FMaps.Free;
+  inherited Destroy;
 end;
 
 function TFakeSessionSaves.GetAutoSaveName(const AMapName: AnsiString): AnsiString;
@@ -109,16 +138,25 @@ begin
   Result := 'auto ' + AMapName;
 end;
 
-function TFakeSessionSaves.SaveGame(const ASaveName: AnsiString; const AAutosave: Boolean): Boolean;
+function TFakeSessionSaves.SaveGame(const ASaveName, AMapName: AnsiString; const AAutosave: Boolean): Boolean;
 begin
   FLog.Add(Format('save %s %s', [string(ASaveName), BoolToStr(AAutosave, True)]));
   Result := FCanSave;
+  if Result then
+    FMaps.AddOrSetValue(ASaveName, AMapName);
 end;
 
-function TFakeSessionSaves.CanLoadGame(const ASaveName: AnsiString): Boolean;
+function TFakeSessionSaves.OpenSaveGame(const ASaveName: AnsiString; out AMapName: AnsiString;
+  out ACanRestore: Boolean): Boolean;
 begin
   FLog.Add('can load ' + string(ASaveName));
-  Result := FHasSave;
+  Result := FHasSave and FMaps.TryGetValue(ASaveName, AMapName);
+  ACanRestore := FCanRestore;
+end;
+
+procedure TFakeSessionSaves.AddSave(const ASaveName, AMapName: AnsiString);
+begin
+  FMaps.AddOrSetValue(ASaveName, AMapName);
 end;
 
 procedure TFakeSessionSaves.RestoreGame(const ASaveName: AnsiString);
@@ -267,6 +305,58 @@ begin
   FSession.RestartMap;
   Assert.AreEqual(3, FSession.MapLoads, 'the same map loaded again');
   Assert.AreEqual('maps/game/test2', string(FSession.MapName));
+end;
+
+procedure TTestD3HostSession.IlCaricamentoDovrebbeUsareLaMappaDelSalvataggio;
+begin
+  FSession.StartMenu(False);
+  FWorld.Log.Clear;
+  FSaves.HasSave := True;
+  FSaves.AddSave('slot', 'maps/game/other');
+  Assert.IsTrue(FSession.LoadGame('slot'));
+  Assert.AreEqual('can load slot'#13#10'reload maps/game/other'#13#10'restore slot'#13#10, FWorld.Log.Text);
+  Assert.AreEqual(TD3SessionState.ssInGame, FSession.Status);
+  Assert.AreEqual('maps/game/other', string(FSession.ServerMap));
+  Assert.AreEqual('', string(FMenu.ActiveGuiName), 'the main menu is put away');
+  Assert.AreEqual(1, FSession.GameLoads);
+  Assert.AreEqual(0, FSession.Autosaves, 'LoadGame does not save');
+end;
+
+procedure TTestD3HostSession.UnaVersioneDiversaDovrebbeCaricareSoloLaMappa;
+begin
+  FSaves.HasSave := True;
+  FSaves.CanRestore := False;
+  FSaves.AddSave('old', 'maps/game/test1');
+  Assert.IsTrue(FSession.LoadGame('old'));
+  Assert.AreEqual('can load old'#13#10'reload maps/game/test1'#13#10, FWorld.Log.Text);
+  Assert.AreEqual(TD3SessionState.ssInGame, FSession.Status);
+  Assert.AreEqual(0, FSession.GameLoads);
+end;
+
+procedure TTestD3HostSession.UnSalvataggioCheNonSiApreNonDovrebbeCambiareNulla;
+begin
+  FSession.Map('maps/game/test1');
+  FWorld.Log.Clear;
+  Assert.IsFalse(FSession.LoadGame('missing'));
+  Assert.AreEqual('can load missing'#13#10, FWorld.Log.Text);
+  Assert.AreEqual(TD3SessionState.ssInGame, FSession.Status, 'the map still runs');
+end;
+
+procedure TTestD3HostSession.IlSalvataggioDelMenuDovrebbeEssereSoloInPartita;
+var
+  LMap: AnsiString;
+  LCanRestore: Boolean;
+begin
+  Assert.IsFalse(FSession.SaveGame('slot'), 'no map');
+  Assert.AreEqual(0, FWorld.Log.Count);
+  FSession.Map('maps/game/test1');
+  FWorld.Log.Clear;
+  Assert.IsTrue(FSession.SaveGame('slot'));
+  Assert.AreEqual('save slot False'#13#10, FWorld.Log.Text);
+  Assert.AreEqual(1, FSession.GameSaves);
+  FSaves.HasSave := True;
+  Assert.IsTrue(FSaves.OpenSaveGame('slot', LMap, LCanRestore));
+  Assert.AreEqual('maps/game/test1', string(LMap), 'the map of the session goes in the header');
 end;
 
 initialization

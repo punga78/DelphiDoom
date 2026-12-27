@@ -102,6 +102,7 @@ Uso e codici di uscita: [README.md](README.md). Il composition root del **gioco*
   non e' un `devmap` (con `TD3SaveGameFile.SaveBytes`); un salvataggio rifiutato non scrive nulla (`DPrintf`); il
   `restart` del menu lo carica (`RestoreBytes`). Le impronte di `-gamedigest` non cambiano (`IdTech4\D3Game\CLAUDE.md`,
   "Una partita vera").
+- **Salvataggi del menu (2026-12-27)**: vedi la sezione "Salvataggi del menu e testata del file" sotto.
 - **Fuori dal gioco (2026-12-27)**: con `-events` (`-headless`, `-record`, `-glwindow`) ogni fotogramma gira anche
   quando la mappa non e' in gioco (menu di riavvio dopo `died`, menu principale dopo `disconnect`): gli eventi arrivano
   al menu e il `restart` riporta in gioco; senza `-events` la corsa si ferma come prima (uscita byte per byte uguale a
@@ -121,6 +122,39 @@ Uso e codici di uscita: [README.md](README.md). Il composition root del **gioco*
 - **`-guievents`**: ogni fotogramma gira anche senza mappa; il `quit` di un menu e' `ED3ProgramExit` (0) che
   `PlayWithGuiEvents` prende **prima** di liberare il motore per stampare il resoconto. La sonda dei clic legge il
   motore: `Execute` la stacca prima di `LEngine.Free`.
+
+## Salvataggi del menu e testata del file (2026-12-27, #255)
+
+| Unit | Ruolo |
+|---|---|
+| `SaveGameHeader` (`TD3SaveGameHeader`, GPL v3) | la testata di `idSessionLocal::SaveGame`/`LoadGame`: `WriteString( "DOOM 3" )`, `WriteInt( 17 )`, `WriteString( si_map )`, 32 `idDict::WriteToFileHandle` (info del giocatore; i client da 1 a 31 vuoti), poi il salvataggio del gioco; 16 e 17 si ripristinano |
+| `SessionSaves` (`TD3SessionSaves`) | ora scrive testata + gioco e la descrizione `savegames/<nome>.txt` (nome con `\` e `"` protetti, nome della mapDef, schermata dell'autosave `guis/assets/autosave/<mappa>` o `""`); `OpenSaveGame` legge la testata (mappa, versione) e da' le info del giocatore a `TD3MapChange.Info` (`mapSpawnData.persistentPlayerInfo`), come fa anche `SaveGame`; `OnSaved`/`OnRestored` per le righe di `-gamedigest` |
+| `SessionSaveFiles` (`TD3SessionSaveFiles`, GPL v3) | `ID3SessionSaveFiles` del menu sui file del motore (`TD3EngineFiles.ListFiles`, `FileTimestamp`, `FileExists`, `RemoveFile`, nuovi) e `Sys_TimeStampToStr` (`FormatTime`, ora locale, inglese con `sys_lang english`) |
+| `SessionMenuHost` | `SaveGame`/`LoadGame` del menu -> `TD3Session` |
+
+- **Dal menu principale con `-events`, dati veri (Win32)**: `mars_city1`, ESC a 300 (salta l'intro) e a 400 (menu), clic
+  su `SaveGameBtnText` (133, 425), clic su `SGC1Title` (211, 352), `char` di `slot`, ENTER, ESC a 600, 700 fotogrammi:
+  `session save 'slot': game digest: time 94432, frame 5902, seed 1121848159, 2004 entities, c0e91a5acae25527`, finale
+  `frame 6003 ... 436d8437406d4f30`. Corsa a freddo senza `+map` (ESC a 30, clic su `LoadBtnText` (325, 425), clic sulla
+  prima riga di `LGCLoadList` (100, 109), ENTER, 240 fotogrammi): `session load 'slot'` con la stessa impronta, 101
+  fotogrammi di gioco, finale identico `436d8437406d4f30`. **`mc_underground` con la pistola** (cambio di livello da
+  `mars_city1` con `+give weapon_pistol` e `target_endlevel`, salvato dal menu al fotogramma 218 della mappa): caricato a
+  freddo dal menu, stessa impronta salvata/rimessa (`eca5f143ccb82b2b`) e finale (`76b61a74a2ba588e` al fotogramma
+  289), `hud shows` con la pistola (`wpn_12`, `weapons 210000000000`, salute 98) uguale alla corsa intera. Le stesse
+  sequenze con `-guievents` (clic per nome) danno le stesse impronte. Non provato a Win64 sui dati veri (solo i test).
+- **Trappola per chi confronta due corse**: `usercmd_t.mx`/`my` sono la somma di tutti i movimenti del mouse
+  (`continuousMouseX`/`Y`, che nessun cambio di mappa azzera, come nel C++): le due corse devono muovere il mouse della
+  stessa somma, altrimenti le impronte finali divergono anche con il ripristino giusto (trovato dal test).
+- **Formato del file cambiato**: i salvataggi della sessione (autosave compresi) hanno la testata; quelli scritti prima
+  non si caricano (`Attempted to load an invalid savegame`, solo con `developer 1`). `-savegame`/`-loadgame` del
+  programma restano senza testata (`TD3SaveGameFile`, i loro golden e il README non cambiano).
+- **Non portati**: la schermata `.tga` di un salvataggio a mano (senza finestra non ci sono pixel: la riga 3 e' `""`,
+  `loadgame_shot` ricade su `savegames/<nome>.tga`, che non c'e'), i comandi `savegame`/`loadgame` della console, la
+  pausa del suono, lo spazio libero, le finestre di messaggio; gli avvisi del C++ sono righe `DPrintf`.
+- **Test**: `Doom3.SaveGameHeader` (5 test, 8 casi), `Doom3.SessionSaveFiles` (2 test, 6 casi), `Doom3.SessionSaves` (+2 test e +2
+  casi: descrizione, schermata, i due casi del difetto di `ScrubSaveGameFileName`), `Doom3.Application` +1
+  (`ConEventsDovrebbeSalvareECaricareDalMenuPrincipale`: gioco in memoria, menu sintetico, salvataggio con `-events`,
+  caricamento a freddo, impronte salvata/rimessa e finale uguali).
 
 ## Visualizzatore (`-viewmap`, unit `DelphiDoom.Doom3.View.*`)
 
@@ -164,8 +198,8 @@ la causa era in `Framework\Formati\Wad` (vedi il suo `CLAUDE.md`). Quello che re
   `TD3Engine.SetMapLoaded` (`TD3EngineLinks` lo chiama dopo `LoadMap`, cioe' dopo la mappa e il giocatore, prima del
   primo fotogramma; un errore scarica la mappa). Il salvataggio di `TD3GameComposition.CreateSaveGame` registra le
   classi di `TD3WorldSaveClasses` e trova i materiali nel catalogo della collisione. **Non ci sono** i comandi
-  `savegame`/`loadgame` della console ne' i salvataggi del menu della sessione (`D3Host`, T14: presi e ignorati): le
-  opzioni stanno nel programma. Il giro salva/carica e' provato su una mappa sintetica (`TTestDoom3Application`) e, dalla
+  `savegame`/`loadgame` della console; i salvataggi del menu della sessione ci sono dal 2026-12-27 (sezione "Salvataggi
+  del menu e testata del file"). Il giro salva/carica e' provato su una mappa sintetica (`TTestDoom3Application`) e, dalla
   fetta 2c (T33), su `mars_city1` (impronte uguali tra la corsa intera e quella caricata, a Win32 e a Win64: cifre in
   `IdTech4\D3Game\CLAUDE.md`, "Unione 2026-12-24").
 - **Gui delle entita' (2026-12-25, #255)**: `TD3EngineSteps` fa un secondo `TD3HudGuis` (`EntityGuis`, separato da quello dell'HUD, che non cambia i suoi conteggi) e lo da' al gioco (`TD3GameLocal.EntityGuis`) prima della mappa: le entita' con le chiavi `gui`, `gui2`, `gui3` hanno le loro gui e `setGuiParm`/`setGuiFloat` ci scrivono. **Dal 2026-12-25 (seconda parte)** `TD3GuiSystem` (riga `render guis drawn` e disegno) riceve questo gestore (`TD3GameLocal.EntityGuis` come `TD3HudGuis`, come fa `TD3HudSummary` con l'HUD), disegna le gui di `TD3Entity.Guis` (attraverso `TD3HudGuiAdapter.Gui`) e trova le gui globali dei materiali nello stesso gestore, nel suo gui model: il disegno vede `setGuiParm` e i `Trigger`. Cifre prima e dopo nel README (riga `render guis drawn`). Test `Doom3.GuiSystem` (3, progetto `Tests.D3Host`, su `TD3MapRig` con un `TD3HudGuis` vero su file in memoria: una finestra `visible "gui::show"` si disegna solo dopo `setGuiParm( "show", "1" )`). Con `-gamedigest` l'impronta include gli stati scritti dagli script nelle gui (solo se ce ne sono) e in coda c'e' la riga `entity guis: N entities with a gui, S states written by the scripts on E entities` (`IdTech4\D3Game\CLAUDE.md`, "Barili, detriti e gui delle entita'"). **Dal 2026-12-26** l'adattatore `TD3HudGuiAdapter` da' anche `IsInteractive`, `HandleEvent` e i comandi di `Activate`: il giocatore guarda e clicca le gui delle entita' (`GuiTrace` sul mondo del gioco: `IdTech4\D3Game\CLAUDE.md`, "Il fuoco del giocatore sulle gui"); le impronte di `mars_city1` 600 -> 700 non cambiano. **Dal 2026-12-26** l'adattatore da' anche `SaveState`/`RestoreState` (`TGuiUserInterface.WriteToSaveGame`/`ReadFromSaveGame` su un flusso in memoria; un blocco che non si legge tutto, o una `EGuiSaveException`, e' falso): il salvataggio del gioco tiene le gui delle entita' e l'HUD intere (`IdTech4\D3Game\CLAUDE.md`, "Le gui intere nel salvataggio..."); dopo `-loadgame` la riga `render guis drawn` (quad, superfici, vertici, indici) e `MPHealth` sono quelle della corsa intera.

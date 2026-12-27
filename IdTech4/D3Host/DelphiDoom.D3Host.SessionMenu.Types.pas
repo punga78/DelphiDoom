@@ -39,6 +39,8 @@ type
     Usercmd: ID3UsercmdGenerator;
     /// <summary>idKeyInput::ExecKeyBinding of the F keys; nil: nothing</summary>
     Bindings: ID3KeyBindingExecutor;
+    /// <summary>The files of the saves (the list, the descriptions, the deletes); nil: the list is always empty</summary>
+    SaveFiles: ID3SessionSaveFiles;
   end;
 
 implementation

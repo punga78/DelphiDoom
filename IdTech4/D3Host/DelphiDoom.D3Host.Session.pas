@@ -34,8 +34,8 @@ type
   ///   asks after a frame is done (<c>TD3SessionCommand</c>): another map, the restart menu, or stop. With the menus
   ///   (<c>AttachMenu</c>) the active gui takes the events, stops the game frames while it is up, is drawn by the
   ///   screen updates, and a map load shows the loading gui; without them idle sessions do nothing. With the saves
-  ///   (<c>AttachSaves</c>) a map that is not a devmap is saved when it starts (the autosave) and the restart loads
-  ///   that save.
+  ///   (<c>AttachSaves</c>) a map that is not a devmap is saved when it starts (the autosave), the restart loads
+  ///   that save, and the menus save and load by name (the map comes from the header of the save).
   /// </summary>
   TD3Session = class(TInterfacedObject, ID3SessionLifecycle, ID3ScreenUpdater)
   strict private
@@ -54,10 +54,11 @@ type
     FAutosaves: Integer;
     FRestarts: Integer;
     FMapLoads: Integer;
+    FGameSaves: Integer;
+    FLoads: Integer;
     procedure ExecuteGameCommand;
     procedure ExecuteMapChange(const AMapName: AnsiString; const AReload: Boolean);
     procedure MoveToNewMap(const AMapName: AnsiString; const ADevMap, AReload: Boolean);
-    function LoadGame(const ASaveName: AnsiString): Boolean;
     procedure UnloadMap;
   public
     /// <summary>A session over the loader and the runner of the game; <c>ACommands</c> may be nil</summary>
@@ -94,6 +95,17 @@ type
     ///   loaded.
     /// </summary>
     procedure RestartMap;
+    /// <summary>
+    ///   idSessionLocal::SaveGame( name ) of the menus (not an autosave): only in game and with the saves; false when
+    ///   nothing was written
+    /// </summary>
+    function SaveGame(const ASaveName: AnsiString): Boolean;
+    /// <summary>
+    ///   idSessionLocal::LoadGame: the header of the save gives the map (not the last map of the session), which is
+    ///   loaded again for the player of the header and receives the save (no autosave); the gui is dropped. False when
+    ///   there are no saves or the file is not a save of the game (nothing changes)
+    /// </summary>
+    function LoadGame(const ASaveName: AnsiString): Boolean;
     /// <summary>Unloads the running map and drops the gui</summary>
     procedure Stop;
     /// <summary>Session_Disconnect_f: Stop, then the main menu</summary>
@@ -121,6 +133,10 @@ type
     ///   the same map again; what was made on the world of a map is made again when it changes
     /// </summary>
     property MapLoads: Integer read FMapLoads;
+    /// <summary>The saves of SaveGame (the menus) that were written</summary>
+    property GameSaves: Integer read FGameSaves;
+    /// <summary>The saves restored by LoadGame (the menus and the restart)</summary>
+    property GameLoads: Integer read FLoads;
   end;
 
 implementation
@@ -263,7 +279,7 @@ procedure TD3Session.MoveToNewMap(const AMapName: AnsiString; const ADevMap, ARe
 begin
   ExecuteMapChange(AMapName, AReload);
   // autosave at the beginning of the level
-  if Assigned(FSaves) and not ADevMap and FSaves.SaveGame(FSaves.GetAutoSaveName(AMapName), True) then
+  if Assigned(FSaves) and not ADevMap and FSaves.SaveGame(FSaves.GetAutoSaveName(AMapName), FServerMap, True) then
     Inc(FAutosaves);
   if Assigned(FMenu) then
     FMenu.ClearGui;
@@ -274,20 +290,39 @@ begin
   MoveToNewMap(AMapName, ADevMap, False);
 end;
 
-function TD3Session.LoadGame(const ASaveName: AnsiString): Boolean;
+function TD3Session.SaveGame(const ASaveName: AnsiString): Boolean;
 begin
-  if not Assigned(FSaves) or not FSaves.CanLoadGame(ASaveName) then
+  // (the messages of the original, "Not playing a game.", are not printed by the session)
+  Result := (FStatus = ssInGame) and Assigned(FSaves) and FSaves.SaveGame(ASaveName, FServerMap, False);
+  if Result then
+    Inc(FGameSaves);
+end;
+
+function TD3Session.LoadGame(const ASaveName: AnsiString): Boolean;
+var
+  LMapName: AnsiString;
+  LCanRestore: Boolean;
+begin
+  if not Assigned(FSaves) or not FSaves.OpenSaveGame(ASaveName, LMapName, LCanRestore) then
     Exit(False);
-  ExecuteMapChange(FServerMap, True);
-  try
-    FSaves.RestoreGame(ASaveName);
-  except
-    // no map is left running: a map that cannot be restored goes
-    Stop;
-    raise;
+  if LMapName <> '' then
+  begin
+    // the map of the header, for the player with the persistent info of the header
+    ExecuteMapChange(LMapName, True);
+    if LCanRestore then
+    begin
+      try
+        FSaves.RestoreGame(ASaveName);
+      except
+        // no map is left running: a map that cannot be restored goes
+        Stop;
+        raise;
+      end;
+      Inc(FLoads);
+    end;
+    if Assigned(FMenu) then
+      FMenu.ClearGui;
   end;
-  if Assigned(FMenu) then
-    FMenu.ClearGui;
   Result := True;
 end;
 
