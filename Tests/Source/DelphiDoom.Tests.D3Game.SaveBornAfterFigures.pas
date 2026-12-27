@@ -4,7 +4,8 @@
 {  map that the save could not take: the gibs (figures of DropAFs and          }
 {  idMoveable items), an idAnimated spawned during the game and the projectile }
 {  that an AI made and did not launch (createMissile); the dead actors, whose   }
-{  ragdoll runs (killed, fallen, at rest, gibbed)                              }
+{  ragdoll runs (killed, fallen, at rest, gibbed); the actors and the ragdolls }
+{  with a head (idAFEntity_WithAttachedHead) born after the map                }
 {                                                                              }
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
@@ -18,7 +19,8 @@ interface
 uses
   System.SysUtils, System.Classes, DUnitX.TestFramework, DelphiDoom.IdLib.Core.Intf,
   DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.Decl.Intf, DelphiDoom.Console.IdTech4.Factory,
-  DelphiDoom.D3Game.Composition, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.AI, DelphiDoom.Tests.IdLib.Fakes;
+  DelphiDoom.D3Game.Composition, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.AI,
+  DelphiDoom.D3Game.AFEntity.WithAttachedHead, DelphiDoom.Tests.IdLib.Fakes;
 
 type
   /// <summary>
@@ -52,6 +54,7 @@ type
         function CountOfClass(const AClassName: AnsiString): Integer;
         function SpawnAnimated: TD3Entity;
         function SpawnActor: TD3AI;
+        function SpawnRagdoll: TD3AFEntityWithAttachedHead;
         procedure SaveTo(const AStream: TStream);
         procedure RestoreFrom(const AStream: TStream);
         function Digest: string;
@@ -129,6 +132,16 @@ type
     [TestCase('Vivo', 'False')]
     [TestCase('Ucciso', 'True')]
     procedure UnAttoreNatoDopoLaMappaDovrebbePassareDalSalvataggio(const AKilled: Boolean);
+    /// <summary>
+    ///   An idAFEntity_WithAttachedHead spawned during the game (as sys.spawn), falling, or gibbed (the head hidden):
+    ///   the restore spawns it again, its spawn makes the head again with the id that follows, and the restored game
+    ///   goes on as the run that was not saved, with the same bytes in a second save. Before, the save refused it
+    ///   (<c>born after the map and the player</c>).
+    /// </summary>
+    [Test]
+    [TestCase('Cade', 'False')]
+    [TestCase('FattoAPezzi', 'True')]
+    procedure UnaFiguraConLaTestaNataDopoLaMappaDovrebbePassareDalSalvataggio(const AGibbed: Boolean);
   end;
 
 implementation
@@ -175,6 +188,9 @@ const
     'entityDef projectile_ai_test { "spawnclass" "idProjectile" "size" "2 2 2" "mass" "1" "velocity" "400 0 0" ' +
     '"gravity" "0" "detonate_on_world" "1" "detonate_on_actor" "1" "remove_time" "100" }'#10 +
     'entityDef anim_thing { "spawnclass" "idAnimated" "model" "test_cube" }'#10 +
+    // a ragdoll with a head of its own (env_ragdoll_*), spawned during the game
+    'entityDef ragdoll_born { "spawnclass" "idAFEntity_WithAttachedHead" "model" "test_cube" ' +
+    '"articulatedFigure" "test_figure" "def_head" "test_cube" "head_joint" "arm" }'#10 +
     'entityDef damage_gib { "damage" "200" "gib" "1" }'#10;
   // the script object of the actor born after the map: it waits, frame after frame
   SScript =
@@ -364,6 +380,24 @@ begin
   Result := LEntity as TD3AI;
   Assert.IsNotNull(Result.GetHead, 'the head of the actor ' + FLog.Entries.Text);
   Assert.AreEqual(1, Result.NumAttachments, 'the attachment of the actor ' + FLog.Entries.Text);
+end;
+
+function TTestD3GameSaveBornAfterFigures.TGame.SpawnRagdoll: TD3AFEntityWithAttachedHead;
+var
+  LArgs: TIdDict;
+  LEntity: TD3Entity;
+begin
+  LArgs := TIdDict.Create;
+  try
+    LArgs.SetValue('classname', 'ragdoll_born');
+    LArgs.SetValue('name', 'ragdoll_born');
+    LArgs.SetValue('origin', '-100 -100 60');
+    Assert.IsTrue(FComposition.Game.SpawnEntityDef(LArgs, LEntity), 'spawn ' + FLog.Entries.Text);
+  finally
+    LArgs.Free;
+  end;
+  Result := LEntity as TD3AFEntityWithAttachedHead;
+  Assert.IsNotNull(Result.GetHead, 'the head of the ragdoll ' + FLog.Entries.Text);
 end;
 
 procedure TTestD3GameSaveBornAfterFigures.TGame.SaveTo(const AStream: TStream);
@@ -682,6 +716,28 @@ begin
       AGame.Frames(PAIN_FRAMES);
       LActor.Damage('damage_kill', 1.0);
       Assert.IsTrue(LActor.IsActiveAF, 'the ragdoll runs ' + AGame.Recorder.Entries.Text);
+    end;
+  CheckRun(LStart, BORN_ACTOR_FRAMES, BORN_ACTOR_FRAMES * 4);
+  CheckBytes(LStart, BORN_ACTOR_FRAMES);
+end;
+
+procedure TTestD3GameSaveBornAfterFigures.UnaFiguraConLaTestaNataDopoLaMappaDovrebbePassareDalSalvataggio(
+  const AGibbed: Boolean);
+var
+  LStart: TStart;
+begin
+  LStart :=
+    procedure(const AGame: TGame)
+    var
+      LRagdoll: TD3AFEntityWithAttachedHead;
+    begin
+      LRagdoll := AGame.SpawnRagdoll;
+      if not AGibbed then
+        Exit;
+      AGame.Frames(PAIN_FRAMES);
+      LRagdoll.Gib(TIdVec3.Create(0, 0, 1), 'damage_gib');
+      Assert.IsTrue(LRagdoll.Gibbed, 'gibbed ' + AGame.Recorder.Entries.Text);
+      Assert.IsTrue(LRagdoll.GetHead.IsHidden, 'the head hides');
     end;
   CheckRun(LStart, BORN_ACTOR_FRAMES, BORN_ACTOR_FRAMES * 4);
   CheckBytes(LStart, BORN_ACTOR_FRAMES);

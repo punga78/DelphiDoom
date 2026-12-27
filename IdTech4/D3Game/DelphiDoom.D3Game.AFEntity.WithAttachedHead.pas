@@ -51,10 +51,8 @@ type
     class procedure SaveClass(const AInstance: TD3Class; const ASave: ID3SaveGame); static;
     /// <summary>idAFEntity_WithAttachedHead::Restore</summary>
     class procedure RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame); static;
-    /// <summary>
-    ///   False: born after the map, its spawn makes a head that the restore does not admit (idAFAttachment)
-    /// </summary>
-    function RespawnsForRestore: Boolean; override;
+    // RespawnsForRestore is the one of idAFEntity_Base (true): born after the map, the restore spawns it again and
+    // its spawn makes the head again with the spawn id that follows, as in the game that was saved
     /// <summary>
     ///   Declares <c>idAFEntity_WithAttachedHead</c> (superclass <c>idAFEntity_Gibbable</c>) with <c>activate</c> and
     ///   <c>gib</c>; call it after <c>TD3AnimatedClasses.Declare</c> and before <c>TD3ClassSystem.Init</c>.
@@ -288,11 +286,6 @@ end;
 class procedure TD3AFEntityWithAttachedHead.RestoreClass(const AInstance: TD3Class; const ARestore: ID3RestoreGame);
 begin
   TD3AFEntityWithAttachedHead(AInstance).FHead := TD3EntityPtr.FromValue(ARestore.ReadInt);
-end;
-
-function TD3AFEntityWithAttachedHead.RespawnsForRestore: Boolean;
-begin
-  Result := False;
 end;
 
 end.
