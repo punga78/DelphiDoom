@@ -2,7 +2,7 @@
 
 Obiettivo della issue: un agente, con il solo server MCP, parte da una richiesta ("tre stanze, una chiave rossa, un'uscita"), produce un PWAD, lo avvia con il motore, legge immagini e log, corregge e consegna un WAD che il gioco scelto carica e che si puo' finire.
 
-Questo documento e' il progetto: architettura, elenco degli strumenti, fette in ordine, decisioni (prese dall'utente il 2026-12-27, sezione 4). Le **fette 1 e 2 sono fatte** (`Strumenti\Mcp`, vedi sotto).
+Questo documento e' il progetto: architettura, elenco degli strumenti, fette in ordine, decisioni (prese dall'utente il 2026-12-27, sezione 4). Le **fette 1 e 2 sono fatte**, la **3 e' fatta tranne `defs_edit`** (`Strumenti\Mcp`, vedi sotto).
 
 ## 1. Architettura
 
@@ -25,7 +25,7 @@ DDMcp.exe  (Strumenti\Mcp, modulo Strumenti)
 
 ## 2. Strumenti
 
-Stato: **F** = fatto (fetta 1), **F2** = fatto nella fetta 2, numero = fetta che lo porta.
+Stato: **F** = fatto (fetta 1), **F2** = fatto nella fetta 2, **F3** = fatto nella fetta 3, numero = fetta che lo porta.
 
 | Strumento | Cosa fa | Librerie | Stato |
 |---|---|---|---|
@@ -40,9 +40,10 @@ Stato: **F** = fatto (fetta 1), **F2** = fatto nella fetta 2, numero = fetta che
 | `level_edit` | cose, settori, linee e vertici di una mappa per indice, nodi rifatti | Wad, Glbsp, Blockmap | F2 |
 | `nodes_build` | non e' uno strumento a parte: `level_create` e `level_edit` rifanno sempre i nodi (`IMcpNodeBuilder`) | Glbsp (in memoria, non `DDGlbsp`) | F2 (dentro) |
 | `level_check` (geometria e raggiungibilita') | settori che non chiudono, linee girate, texture mancanti, cose in nessuna abilita', blockmap, uscita, chiavi e porte chiuse raggiungibili dalla partenza | Blockmap | F2 |
-| `image_import`, `image_export` | PNG <-> patch/flat con la palette del gioco | Png, Imaging, Palette | 3 |
-| `sound_import`, `music_import` | WAV -> lump di suono, MIDI -> MUS | Sound, M2m, Xmi | 3 |
-| `script_compile` | DDScript con errori a riga e colonna | Script, Ddc | 3 |
+| `image_import`, `image_export` | PNG <-> patch, sprite (tra `SS_START`/`SS_END`) e flat (tra `FF_START`/`FF_END`) con la palette di un gioco o il PLAYPAL di un WAD; alfa sotto 128 trasparente, `grAb` per gli scostamenti | Png, Imaging, Palette | F3 |
+| `palette_create` | PLAYPAL (con i flash) e COLORMAP da una palette di base (PNG a palette, PLAYPAL di un WAD o un gioco), profilo doom o hexen | Palette, Png | F3 |
+| `sound_import`, `sound_export`, `music_import` | WAV (e i formati di Sound) <-> lump DMX a 8 bit mono, MIDI/XMI -> MUS (o MIDI), MUS invariato | Sound, Sndfile, M2m, Xmi, `WavBuilder` | F3 |
+| `script_compile` | ACS (ACC in memoria, nel BEHAVIOR di una mappa, errori con la riga) e DDScript (le `ddc_<gioco>.dll`, errori a riga e colonna); il codice in un file, in un lump o nel BEHAVIOR | Acs, Ddc | F3 |
 | `defs_edit` | ACTORDEF/DECORATE, DEHACKED, MAPINFO | ActorDef, Dehacked, MapInfo | 3 |
 | `game_run` | avvia il gioco con il PWAD, mappa, abilita', tempo massimo, chiusura del processo | (processo) | 4 |
 | `game_screenshot` | fotogramma di un tic in PNG | `-framedump`, Png | 4 |
@@ -56,7 +57,7 @@ Ogni fetta: build Win32 e Win64 verdi, suite `DelphiDoom.Tests.Mcp` verde, `buil
 
 1. **Fatta (2026-12-27)** — `DDMcp` console, JSON-RPC su stdio, i sei strumenti sopra `Framework\Formati\Wad`, controllo dei percorsi, `level_check` statico. Test: 127 (vedi `Strumenti\Mcp\CLAUDE.md`). **Non provato**: con un client MCP vero (Claude Code o Desktop): provato solo il programma su stream in memoria nei test e con una pipe in una prova a mano (`initialize`, `tools/list`, `tools/call`, fine dell'input).
 2. **Fatta (2026-12-27)** — **Livelli**: `level_create` (descrizione JSON, D2), `level_edit`, nodi, REJECT e BLOCKMAP con il port di glBSP in memoria (`TGlbspWadBuilder` su stream, mai `IGlbsp`, che vuole percorsi ANSI), `wad_remove_lump`/`wad_rename_lump`/`wad_move_lump`, geometria e raggiungibilita' in `level_check` (con `IdTech1\Blockmap`: il lump BLOCKMAP si controlla con `IBlockmapLumpReader`, la blockmap che il motore costruirebbe con `IBlockmapBuilder`; la scrive glBSP). Protezione: impronta FNV-1a del WAD di una descrizione di prova (stessa a Win32 e Win64), byte uguali a ogni costruzione (riga `TIME` di glBSP fissa), `level_check` valido e **senza avvisi** sulle mappe Doom e Hexen generate, costruttore di nodi finto per l'installazione della mappa nel WAD. Test: 233 (106 nuovi). Dettagli, regole della traduzione e limiti in `Strumenti\Mcp\CLAUDE.md`. **Non provato**: le mappe generate nel motore (fetta 4, `-nowindow`), un client MCP vero.
-3. **Risorse** — immagini, suoni, musica, script, definizioni. Protezione: andata e ritorno PNG -> patch -> PNG, WAV -> lump -> WAV; errori di `script_compile` con riga e colonna su script di prova. Rischio basso (librerie gia' a classi e provate).
+3. **Risorse — fatta tranne `defs_edit` (2026-12-27)** — immagini, suoni, musica, script, definizioni. Fatti i sette strumenti F3 della tabella; `defs_edit` resta da fare. Test: 338 (105 nuovi), Win32 e Win64; impronta FNV-1a dei lump prodotti uguale a 32 e 64 bit; prova a mano su una pipe con la vera `ddc_doom.dll` a 32 e 64 bit (dettagli in `Strumenti\Mcp\CLAUDE.md`). **Non provato**: i lump nel motore (fetta 4), l'ascolto dei suoni, un client MCP vero. Protezione: andata e ritorno PNG -> patch -> PNG, WAV -> lump -> WAV; errori di `script_compile` con riga e colonna su script di prova. Rischio basso (librerie gia' a classi e provate).
 4. **Prova col motore** — `game_run` (processo con tempo massimo, chiusura sicura, cartella `-data` nell'area di lavoro), fotogrammi con `-framedump`, log, demo con `-autodemo` e `-statehash`. Serve un modo senza finestra (decisione D3). Rischio alto: processi, tempi, finestre; ogni prova a runtime che non si puo' fare in automatico va in `docs\PROVE_A_MANO.md`.
 5. **Esempio guidato** — mini-episodio costruito da un agente da una descrizione, registrato come test di accettazione (demo che finisce il livello, impronte di stato), `docs_search`.
 
@@ -79,5 +80,6 @@ Ogni fetta: build Win32 e Win64 verdi, suite `DelphiDoom.Tests.Mcp` verde, `buil
 
 - Scritture solo nella cartella di lavoro (controllo in `TMcpWorkspace`, regole e test in `Strumenti\Mcp\CLAUDE.md`); le cartelle di sola lettura restano tali anche se stanno dentro l'area.
 - Gli strumenti della fetta 2 passano dallo stesso controllo (`ResolveForWrite`); glBSP lavora su stream in memoria e non riceve percorsi.
-- Niente rete, niente processi nelle fette 1 e 2; `game_run` (fetta 4) avra' tempo massimo, chiusura del processo e la cartella dei dati dentro l'area di lavoro.
+- Fetta 3: ogni sorgente (PNG, WAV, MIDI, script, `#include` di ACS, `paletteWad`) passa da `ResolveForRead`, ogni uscita da `ResolveForWrite`. `script_compile` con `ddscript` carica `ddc_<gioco>.dll` con l'ordine di ricerca di Windows (prima la cartella del programma): il gioco viene da un elenco chiuso e le direttive `{$I}`/`{$INCLUDE}` sono rifiutate, perche' la DLL leggerebbe i file dal disco fuori dall'area di lavoro. **Limite noto**: una `ddc_<gioco>.dll` messa da altri in una cartella del percorso di ricerca verrebbe caricata.
+- Niente rete, niente processi nelle fette 1, 2 e 3; `game_run` (fetta 4) avra' tempo massimo, chiusura del processo e la cartella dei dati dentro l'area di lavoro.
 - **Limiti noti**: junction o link creati da un altro processo tra il controllo e l'apertura del file (corsa) non sono coperti; il rifiuto di una junction esistente non e' provato da un test.
