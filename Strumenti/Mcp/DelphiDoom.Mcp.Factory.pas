@@ -102,6 +102,10 @@ uses
   DelphiDoom.Mcp.WindowsProcessRunner,
   DelphiDoom.Mcp.FrameConverter,
   DelphiDoom.Mcp.Tools.GameRun,
+  DelphiDoom.Mcp.Tools.DemoRecord,
+  DelphiDoom.Mcp.Tools.DemoPlay,
+  DelphiDoom.Mcp.DocsCatalog,
+  DelphiDoom.Mcp.Tools.DocsSearch,
   DelphiDoom.Mcp.DehackedChecker,
   DelphiDoom.Mcp.MapInfoChecker,
   DelphiDoom.Mcp.ActorDefChecker,
@@ -194,6 +198,7 @@ var
   LImages: IMcpImageConverter;
   LSounds: IMcpSoundConverter;
   LMatcher: IColorMatcher;
+  LFrames: IMcpFrameConverter;
 begin
   LNodeBuilder := CreateNodeBuilder(ALibrary);
   LImages := CreateImageConverter;
@@ -226,7 +231,11 @@ begin
   LRunner := ARunner;
   if not Assigned(LRunner) then
     LRunner := CreateProcessRunner;
-  Result.Add(TMcpGameRunTool.Create(AWorkspace, ALibrary, LRunner, CreateFrameConverter, AGames));
+  LFrames := CreateFrameConverter;
+  Result.Add(TMcpGameRunTool.Create(AWorkspace, ALibrary, LRunner, LFrames, AGames));
+  Result.Add(TMcpDemoRecordTool.Create(AWorkspace, ALibrary, LRunner, LFrames, AGames));
+  Result.Add(TMcpDemoPlayTool.Create(AWorkspace, ALibrary, LRunner, LFrames, AGames));
+  Result.Add(TMcpDocsSearchTool.Create(TMcpDocsCatalog.Create));
 end;
 
 class function TMcpFactory.CreateServer(const ATransport: IMcpTransport;

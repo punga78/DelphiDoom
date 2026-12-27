@@ -145,7 +145,7 @@ end;
 
 procedure TTestMcpWadTools.DovrebbeOffrireTuttiGliStrumenti;
 begin
-  Assert.AreEqual(20, FTools.Count);
+  Assert.AreEqual(23, FTools.Count);
   Assert.IsNotNull(FTools.Find('wad_info'));
   Assert.IsNotNull(FTools.Find('wad_list_lumps'));
   Assert.IsNotNull(FTools.Find('wad_read_lump'));

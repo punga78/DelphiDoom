@@ -71,8 +71,21 @@ type
     Seed: Integer;
     /// <summary>Tics the pilot plays before the program ends (-autodemo seed tics)</summary>
     Tics: Integer;
-    /// <summary>The tic of the frame that is written (-framedump tic file); less than Tics</summary>
+    /// <summary>
+    ///   The tic of the frame that is written (-framedump tic file); less than Tics for the automatic
+    ///   pilot; -1 (with a script or a demo) asks for none
+    /// </summary>
     FrameTic: Integer;
+    /// <summary>The script of -autoscript (in place of -autodemo), empty for none</summary>
+    ScriptFile: string;
+    /// <summary>The checked text written in ScriptFile before the game starts</summary>
+    ScriptText: string;
+    /// <summary>The demo written with -record, empty for none</summary>
+    RecordFile: string;
+    /// <summary>The demo played with -playdemo (no -warp, no pilot), empty for none</summary>
+    PlayFile: string;
+    /// <summary>The state of another run the one of this run is compared with, empty for none</summary>
+    ExpectedState: string;
     /// <summary>The BMP file of the frame (-framedump)</summary>
     FrameFile: string;
     /// <summary>The file of the state of each tic (-statehash)</summary>
@@ -107,6 +120,18 @@ type
     Health: Integer;
     /// <summary>Tics of the level (leveltime)</summary>
     LevelTime: Integer;
+    /// <summary>The hash of the whole state at the last tic</summary>
+    Hash: string;
+  end;
+
+  /// <summary>What the pilot of -autoscript says it did</summary>
+  TMcpPilotReport = record
+    /// <summary>True when every step of the script was done</summary>
+    Completed: Boolean;
+    /// <summary>The tic the script ended at, -1 when the report does not say</summary>
+    EndTic: Integer;
+    /// <summary>The lines of the report</summary>
+    Lines: TArray<string>;
   end;
 
 implementation

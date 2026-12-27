@@ -99,7 +99,17 @@ uses
   DelphiDoom.Mcp.GameLogReader in '..\Strumenti\Mcp\DelphiDoom.Mcp.GameLogReader.pas',
   DelphiDoom.Mcp.StateHashReader in '..\Strumenti\Mcp\DelphiDoom.Mcp.StateHashReader.pas',
   DelphiDoom.Mcp.GameRunArguments in '..\Strumenti\Mcp\DelphiDoom.Mcp.GameRunArguments.pas',
+  DelphiDoom.Mcp.PilotScript in '..\Strumenti\Mcp\DelphiDoom.Mcp.PilotScript.pas',
+  DelphiDoom.Mcp.PilotReportReader in '..\Strumenti\Mcp\DelphiDoom.Mcp.PilotReportReader.pas',
+  DelphiDoom.Mcp.Tools.GameToolBase in '..\Strumenti\Mcp\DelphiDoom.Mcp.Tools.GameToolBase.pas',
   DelphiDoom.Mcp.Tools.GameRun in '..\Strumenti\Mcp\DelphiDoom.Mcp.Tools.GameRun.pas',
+  DelphiDoom.Mcp.Tools.DemoRecord in '..\Strumenti\Mcp\DelphiDoom.Mcp.Tools.DemoRecord.pas',
+  DelphiDoom.Mcp.Tools.DemoPlay in '..\Strumenti\Mcp\DelphiDoom.Mcp.Tools.DemoPlay.pas',
+  DelphiDoom.Mcp.Docs.Types in '..\Strumenti\Mcp\DelphiDoom.Mcp.Docs.Types.pas',
+  DelphiDoom.Mcp.Docs.Intf in '..\Strumenti\Mcp\DelphiDoom.Mcp.Docs.Intf.pas',
+  DelphiDoom.Mcp.DocsCatalog in '..\Strumenti\Mcp\DelphiDoom.Mcp.DocsCatalog.pas',
+  DelphiDoom.Mcp.DocsSearcher in '..\Strumenti\Mcp\DelphiDoom.Mcp.DocsSearcher.pas',
+  DelphiDoom.Mcp.Tools.DocsSearch in '..\Strumenti\Mcp\DelphiDoom.Mcp.Tools.DocsSearch.pas',
   DelphiDoom.Mcp.LogMessages in '..\Strumenti\Mcp\DelphiDoom.Mcp.LogMessages.pas',
   DelphiDoom.Mcp.DefinitionChecker.Intf in '..\Strumenti\Mcp\DelphiDoom.Mcp.DefinitionChecker.Intf.pas',
   DelphiDoom.Mcp.DehackedChecker in '..\Strumenti\Mcp\DelphiDoom.Mcp.DehackedChecker.pas',
@@ -161,7 +171,12 @@ uses
   DelphiDoom.Tests.Mcp.DehackedChecker in 'Source\DelphiDoom.Tests.Mcp.DehackedChecker.pas',
   DelphiDoom.Tests.Mcp.MapInfoChecker in 'Source\DelphiDoom.Tests.Mcp.MapInfoChecker.pas',
   DelphiDoom.Tests.Mcp.ActorDefChecker in 'Source\DelphiDoom.Tests.Mcp.ActorDefChecker.pas',
-  DelphiDoom.Tests.Mcp.DefsEditTool in 'Source\DelphiDoom.Tests.Mcp.DefsEditTool.pas';
+  DelphiDoom.Tests.Mcp.DefsEditTool in 'Source\DelphiDoom.Tests.Mcp.DefsEditTool.pas',
+  DelphiDoom.Tests.Mcp.PilotScript in 'Source\DelphiDoom.Tests.Mcp.PilotScript.pas',
+  DelphiDoom.Tests.Mcp.PilotReportReader in 'Source\DelphiDoom.Tests.Mcp.PilotReportReader.pas',
+  DelphiDoom.Tests.Mcp.DemoTools in 'Source\DelphiDoom.Tests.Mcp.DemoTools.pas',
+  DelphiDoom.Tests.Mcp.FakeDocsCatalog in 'Source\DelphiDoom.Tests.Mcp.FakeDocsCatalog.pas',
+  DelphiDoom.Tests.Mcp.DocsSearch in 'Source\DelphiDoom.Tests.Mcp.DocsSearch.pas';
 
 var
   Runner: ITestRunner;

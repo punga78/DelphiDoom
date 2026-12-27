@@ -18,7 +18,7 @@ const
   /// <summary>Name the server gives of itself in the answer to initialize</summary>
   MCP_SERVER_NAME = 'delphidoom-mcp';
   /// <summary>Version of the server (not of the protocol)</summary>
-  MCP_SERVER_VERSION = '0.4.0';
+  MCP_SERVER_VERSION = '0.5.0';
   /// <summary>Protocol revision answered when the client asks for one the server does not know</summary>
   MCP_LATEST_PROTOCOL_VERSION = '2025-06-18';
 
@@ -53,6 +53,12 @@ const
   MCP_MAX_RUN_TICS = 21000;
   /// <summary>Most errors and warnings of the game game_run reports one by one (the totals are always given)</summary>
   MCP_MAX_RUN_MESSAGES = 100;
+  /// <summary>Most steps of the script of the pilot a request gives</summary>
+  MCP_MAX_SCRIPT_LINES = 1000;
+  /// <summary>Most pictures of the steps "shot" given back in a result</summary>
+  MCP_MAX_SHOT_IMAGES = 4;
+  /// <summary>Most topics docs_search gives back when the call does not say</summary>
+  MCP_DEFAULT_DOC_RESULTS = 3;
 
 type
   /// <summary>Base of the exceptions of the MCP server</summary>

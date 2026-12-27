@@ -74,6 +74,21 @@ Dipendenze nuove (strati invariati, modulo `Strumenti` -> `IdTech1` e L0): `IdTe
 **Prova vera** (2026-12-27, Win32 Release): `DDMcp.exe --workspace <scratchpad>\ws2 --read-only C:\Progetti\DelphiDoom\bin\Doom --game doom=<worktree>\bin\Win32\Release\Doom\Doom32.exe` su una pipe: `game_run` con FREEDOOM2.WAD, MAP01, 120 tic, cartella `run a` (con lo spazio): `ok`, 121 righe di stato, fotogramma 640x480 (guardato: la vista di MAP01 con la barra di stato); `tics` 21000 e `timeoutSeconds` 4: `timeout` dopo 4078 ms, nessun `Doom32.exe` rimasto. **Non provato**: un client MCP vero, `game_run` con Heretic, Hexen e Strife, il server a 64 bit con un gioco, `crash.txt` vero (solo col finto).
 
 
+## `demo_record`, `demo_play`, `script` e `docs_search` (2026-12-27)
+
+**Unit nuove**: `Tools.GameToolBase` (`TMcpGameToolBase`: tutto cio' che era in `Tools.GameRun`, con i punti di estensione `ReadMode`, `MapSource`, `Prepare`, `Review`), `Tools.GameRun` (solo nome, schema e `ReadPilot`), `Tools.DemoRecord`, `Tools.DemoPlay`, `PilotScript`, `PilotReportReader`, `Docs.Types`, `Docs.Intf` (`IMcpDocsCatalog`), `DocsCatalog` (testo in inglese nell'eseguibile), `DocsSearcher`, `Tools.DocsSearch`. `MCP_SERVER_VERSION` 0.5.0, 23 strumenti. Nessuna modifica al motore.
+
+**Regole**:
+- `script` esclude `tics`/`seed`; il server scrive `<cartella>\pilot.script` (riscritto dalle parole controllate), il pilota vi lascia `pilot.script.log` e le foto `pilot.script.N.bmp` (i nomi arrivano maiuscoli dal motore), rese `pilot.shotN.png` (al piu' 4). Senza `frameTic` non si chiede alcun fotogramma. Un copione non completato e' `outcome: error`. `pilot.levelLeft`: lo stato si scrive solo mentre il livello gira, quindi vero se il copione finisce piu' di 2 tic dopo l'ultimo tic dello stato.
+- `demo_record`: il motore chiude la registrazione con `I_Error: ... Demo ... recorded` e codice 1: quella riga si toglie dagli errori e il codice 1 e' l'atteso; senza la riga o senza il file e' `error`. Il nome deve finire in `.lmp` (il motore aggiunge l'estensione solo a un percorso senza punti).
+- `demo_play`: niente `-warp`, mappa e abilita' sono nella demo (quindi niente `mapFrom`). `compareState` si legge **prima** di svuotare la cartella della corsa e confronta tutte le righe `T`.
+
+**Trovato nella prova vera**: una demo rigiocata da' righe `T` identiche a quelle della registrazione (298 tic); con `-playdemo` il motore da' 2 `I_Warning` innocui sul `.lmp` (lo prova anche come PAK e come WAD); il motore scrive in maiuscolo i percorsi di `-record`/`-autoscript`; una linea di `level_create` piu' corta del muro non prende niente.
+
+**Non provato**: Heretic, Hexen e Strife con `demo_*` e `script`; il server a 64 bit con un gioco; un client MCP vero; una demo di una versione non supportata (il motore girerebbe fino alla scadenza); demo oltre il buffer di `-record`.
+
+**Test** (27 nuovi, 437 in tutto, Win32 e Win64): `PilotScript`, `PilotReportReader`, `DemoTools` (esecutore finto), `DocsSearch` (catalogo finto e quello vero).
+
 ## `defs_edit` (2026-12-27, chiude la fetta 3)
 
 **Dipendenze nuove** (modulo `Strumenti` -> `IdTech1` e L2, nessuna unit delle librerie toccata): `IdTech1\Dehacked` (`TDehackedFactory.CreateParser`), `IdTech1\MapInfo` (`TMapInfoFactory.CreateParser`, `TMapName`), `Framework\Base\Scanner` (per il parser di UMAPINFO), `Framework\Base\Logging` (gia' usata: `TLogRecorder` raccoglie gli avvisi). **Non** collegato `IdTech1\ActorDef`: `TActorDefParser` vuole cataloghi di flag, nomi, attori, stati e script che solo il motore ha (`IdTech1\Base\DelphiDoom.Engine.ActorDef.*`).
