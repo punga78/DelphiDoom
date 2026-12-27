@@ -63,7 +63,7 @@ type
     procedure DrawSimple(const AFrm: integer); override;
     /// <summary>
     ///   Draws the model of the thing AThing (its mobj_t): a car of the race with the tires of its state and
-    ///   the textures of its livery (the old RenderGLEx), any other thing as DrawSimple
+    ///   the textures of its livery (the old RenderGLEx), turned by its drift, any other thing as DrawSimple
     /// </summary>
     procedure DrawThing(const AThing: Pointer; const AFrm: integer); override;
     /// <summary>The model that is drawn (nil when the file could not be read)</summary>
@@ -137,12 +137,21 @@ begin
     DrawSimple(AFrm);
     Exit;
   end;
+  // the fork turned the model by the angle of the thing plus the drift of the car (gld_DrawModels and
+  // gld_DrawPlayerModel); the painter has already turned it by the angle, the drift is added here
+  if LAppearance.DriftDegrees <> 0 then
+  begin
+    glPushMatrix;
+    glRotatef(LAppearance.DriftDegrees, 0.0, 1.0, 0.0);
+  end;
   FTextures.ApplyOverrides(LAppearance);
   try
     Render(TI3dTireAnimator.State(FModel, LAppearance.TireDistances, LAppearance.TireAngle, FPlacement.ScaleX,
       FMapCoefficient));
   finally
     FTextures.ClearOverrides;
+    if LAppearance.DriftDegrees <> 0 then
+      glPopMatrix;
   end;
 end;
 

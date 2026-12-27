@@ -57,7 +57,9 @@ type
       const AResetTextureCache: TProc);
     /// <summary>
     ///   A model for a name that ends with .I3D (any case): offsets and scales divided by the map
-    ///   coefficient, as the old TI3DModel.Create. False for any other extension.
+    ///   coefficient, as the old TI3DModel.Create. The name SPEED_PLAYER_CAR_MODEL is not a file: it is the
+    ///   car of the player (TEngineSpeedPlayerCarModel), whose models of the cars get the same placement.
+    ///   False for any other extension.
     /// </summary>
     function TryCreate(const AName: string; const AXoffset, AYoffset, AZoffset: float;
       const AXscale, AYscale, AZscale: float; out AModel: TBaseModel): Boolean;
@@ -68,7 +70,9 @@ implementation
 uses
   DelphiDoom.Models.Types,
   DelphiDoom.Models.I3d.Factory,
-  DelphiDoom.Engine.Speed.Model;
+  DelphiDoom.Speed.ModelDefinitions,
+  DelphiDoom.Engine.Speed.Model,
+  DelphiDoom.Engine.Speed.PlayerCarModel;
 
 resourcestring
   SSpeedModelFormatsNilFiles = 'AFiles';
@@ -157,8 +161,17 @@ begin
   LPlacement.ScaleX := AXscale / FMapCoefficient;
   LPlacement.ScaleY := AYscale / FMapCoefficient;
   LPlacement.ScaleZ := AZscale / FMapCoefficient;
-  AModel := TEngineSpeedModel.CreateModel(ReadModel(AName), FRenderer, LPlacement, FMapCoefficient,
-    FAppearances, FFiles.Textures, FTextureFormat, FResetTextureCache);
+  if SameText(ExtractFileName(AName), SPEED_PLAYER_CAR_MODEL) and Assigned(FAppearances) then
+    // not a file: the states of the player draw the model of the car chosen in the menu, with this placement
+    AModel := TEngineSpeedPlayerCarModel.CreateModel(FAppearances,
+      function(AFileName: string): TBaseModel
+      begin
+        Result := TEngineSpeedModel.CreateModel(ReadModel(AFileName), FRenderer, LPlacement, FMapCoefficient,
+          FAppearances, FFiles.Textures, FTextureFormat, FResetTextureCache);
+      end)
+  else
+    AModel := TEngineSpeedModel.CreateModel(ReadModel(AName), FRenderer, LPlacement, FMapCoefficient,
+      FAppearances, FFiles.Textures, FTextureFormat, FResetTextureCache);
   Result := True;
 end;
 

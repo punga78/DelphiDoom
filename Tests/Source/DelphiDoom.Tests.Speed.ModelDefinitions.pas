@@ -52,6 +52,10 @@ type
     procedure DovrebbeDareINomiDegliStatiComeIlMotore;
     [Test]
     procedure DovrebbeUsareIlModelloDellaTabellaAncheDoveIlForkNeUsavaUnAltro;
+    [Test]
+    procedure DovrebbeLegareGliStatiDelGiocatoreAllAutoScelta;
+    [Test]
+    procedure DovrebbeNonDareLAutoDelGiocatoreSenzaModelliDelleAuto;
   end;
 
 implementation
@@ -139,6 +143,9 @@ begin
   FStateNames.Add('S_SPEEDSCENERY400');
   FStateNames.Add('S_SPEEDSCENERY5A0');
   FStateNames.Add('S_SPEEDSCENERY900');
+  // the states of the player of Doom (sc_states gives the names of statenum_t)
+  for LIndex := Low(SPEED_PLAYER_STATES) to High(SPEED_PLAYER_STATES) do
+    FStateNames.Add(SPEED_PLAYER_STATES[LIndex]);
 end;
 
 procedure TTestSpeedModelDefinitions.TearDown;
@@ -185,7 +192,7 @@ begin
     'CAR0N4A.I3D', 'CAR0N5A.I3D', 'CAR1N0A.I3D', 'CAR1N1A.I3D', 'CAR1N2A.I3D', 'CAR1N3A.I3D', 'CAR1N4A.I3D',
     'CAR1N5A.I3D']));
   Assert.AreEqual(0, FWarnings.Count, FWarnings.Text);
-  Assert.AreEqual(RACING_CAR_COUNT, FStates.Count);
+  Assert.AreEqual(RACING_CAR_COUNT + Length(SPEED_PLAYER_STATES), FStates.Count);
   for LCar := 0 to RACING_CAR_COUNT - 1 do
     Assert.AreEqual(UpperCase(RACING_CAR_DATA[LCar].Model3d), ModelOfState('S_SPEEDCAR' + IntToStr(LCar)),
       'auto ' + IntToStr(LCar));
@@ -196,9 +203,10 @@ var
   LText: string;
 begin
   LText := TSpeedModelDefinitions.Build(['car0n0a.i3d']);
-  Assert.AreEqual(1, LText.CountChar('{') - 4, 'un modeldef e quattro stati');
+  // un modeldef e quattro stati per le auto, un modeldef e gli stati del giocatore
+  Assert.AreEqual(1 + 4 + 1 + Length(SPEED_PLAYER_STATES), LText.CountChar('{'));
   Parse(LText);
-  Assert.AreEqual(1, FModels.Count);
+  Assert.AreEqual(2, FModels.Count);
   Assert.AreEqual('CAR0N0A.I3D', FModels[0].Name);
   Assert.AreEqual(Single(-0.015), FModels[0].XScale);
   Assert.AreEqual(Single(0.015), FModels[0].YScale);
@@ -214,8 +222,32 @@ begin
   Parse(TSpeedModelDefinitions.Build(['CAR1N5A.I3D']));
   Assert.IsTrue(FStates.Count > 0);
   for LState in FStates do
-    Assert.AreEqual('CAR1N5A.I3D', FModels[LState.ModelIndex].Name);
+    if FModels[LState.ModelIndex].Name <> SPEED_PLAYER_CAR_MODEL then
+      Assert.AreEqual('CAR1N5A.I3D', FModels[LState.ModelIndex].Name);
   Assert.AreEqual('', ModelOfState('S_SPEEDCAR0'));
+end;
+
+procedure TTestSpeedModelDefinitions.DovrebbeLegareGliStatiDelGiocatoreAllAutoScelta;
+var
+  LName: string;
+begin
+  Parse(TSpeedModelDefinitions.Build(['CAR0N0A.I3D', 'XPR040.I3D']));
+  Assert.AreEqual(0, FWarnings.Count, FWarnings.Text);
+  for LName in SPEED_PLAYER_STATES do
+    Assert.AreEqual(SPEED_PLAYER_CAR_MODEL, ModelOfState(LName), LName);
+  // dopo i modelli delle auto, con la loro scala; lo scenario viene dopo
+  Assert.AreEqual(3, FModels.Count);
+  Assert.AreEqual(SPEED_PLAYER_CAR_MODEL, FModels[1].Name);
+  Assert.AreEqual(Single(-0.015), FModels[1].XScale);
+  Assert.AreEqual(Single(0.015), FModels[1].YScale);
+  Assert.AreEqual(Single(0.015), FModels[1].ZScale);
+end;
+
+procedure TTestSpeedModelDefinitions.DovrebbeNonDareLAutoDelGiocatoreSenzaModelliDelleAuto;
+begin
+  Parse(TSpeedModelDefinitions.Build(['XPR040.I3D']));
+  Assert.AreEqual(1, FModels.Count);
+  Assert.AreEqual('', ModelOfState('S_PLAY'));
 end;
 
 procedure TTestSpeedModelDefinitions.DovrebbeLegareLoScenarioAlSuoAttore;

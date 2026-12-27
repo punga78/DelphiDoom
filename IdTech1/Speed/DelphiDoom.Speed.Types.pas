@@ -153,6 +153,10 @@ type
     OriginalTextures: array[0..1] of string;
     /// <summary>The files of the textures that replace them (empty: the texture of the model stays)</summary>
     Textures: array[0..1] of string;
+    /// <summary>The car of the table (0 .. RACING_CAR_COUNT - 1), -1 when the number is outside the table</summary>
+    Car: Integer;
+    /// <summary>How much the car turns over its direction while it drifts, in degrees (the driftangle of the fork)</summary>
+    DriftDegrees: Single;
   end;
 
   /// <summary>One circuit of CIRCUITS.LST</summary>

@@ -27,6 +27,8 @@ type
     procedure DovrebbeDareLeTextureDellaLivreaDellaTabella;
     [Test]
     procedure DovrebbeDareSoloLeGommePerUnAutoFuoriDallaTabella;
+    [Test]
+    procedure DovrebbeDareLAutoELaDerivaInGradi;
   end;
 
 implementation
@@ -89,6 +91,25 @@ begin
   Assert.AreEqual('', LAppearance.OriginalTextures[1]);
   LAppearance := TSpeedCarModelAppearance.FromCar(NewCar(-1));
   Assert.AreEqual('', LAppearance.Textures[1]);
+  Assert.AreEqual(-1, LAppearance.Car);
+end;
+
+procedure TTestSpeedCarModelAppearance.DovrebbeDareLAutoELaDerivaInGradi;
+var
+  LCar: TRacingCarState;
+  LAppearance: TSpeedModelAppearance;
+begin
+  LCar := NewCar(7);
+  // the fork: driftangle / (ANGLE_MAX / 360.0); 10 degrees of binary angle units, and a negative drift
+  LCar.DriftAngle := 10 * Integer(ANG1);
+  LAppearance := TSpeedCarModelAppearance.FromCar(LCar);
+  Assert.AreEqual(7, LAppearance.Car);
+  Assert.AreEqual(Double(LCar.DriftAngle / (4294967295.0 / 360.0)), Double(LAppearance.DriftDegrees), 1E-5);
+  Assert.AreEqual(Double(10.0), Double(LAppearance.DriftDegrees), 0.001);
+  LCar.DriftAngle := -5 * Integer(ANG1);
+  Assert.AreEqual(Double(-5.0), Double(TSpeedCarModelAppearance.FromCar(LCar).DriftDegrees), 0.001);
+  LCar.DriftAngle := 0;
+  Assert.AreEqual(Double(0.0), Double(TSpeedCarModelAppearance.FromCar(LCar).DriftDegrees), 0.0);
 end;
 
 end.

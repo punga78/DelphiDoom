@@ -143,6 +143,7 @@ uses
   DelphiDoom.Engine.Speed.ModelTarget in '..\IdTech1\Speed\DelphiDoom.Engine.Speed.ModelTarget.pas',
   DelphiDoom.Engine.Speed.Model in '..\IdTech1\Speed\DelphiDoom.Engine.Speed.Model.pas',
   DelphiDoom.Engine.Speed.ModelFormats in '..\IdTech1\Speed\DelphiDoom.Engine.Speed.ModelFormats.pas',
+  DelphiDoom.Engine.Speed.PlayerCarModel in '..\IdTech1\Speed\DelphiDoom.Engine.Speed.PlayerCarModel.pas',
   DelphiDoom.Tests.Speed.EngineModel in 'Source\DelphiDoom.Tests.Speed.EngineModel.pas',
   DelphiDoom.Tests.Speed.EngineModelFormats in 'Source\DelphiDoom.Tests.Speed.EngineModelFormats.pas';
 
