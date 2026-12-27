@@ -85,6 +85,10 @@ type
     [Test]
     procedure UnServer71DovrebbeMandareIlHeartbeatDiIoquake3RispettandoLaPorta;
     [Test]
+    procedure UnClientBanditoDovrebbeEssereRifiutatoEIlBanScrittoNelFile;
+    [Test]
+    procedure UnaEccezioneNelFileDeiBanDovrebbeFarEntrareIlClient;
+    [Test]
     procedure IlMasterDelServerDovrebbeSeguireIlProtocollo;
     [Test]
     procedure UnServerPuroDovrebbeFarEntrareUnClientConIPakGiusti;
@@ -734,6 +738,41 @@ begin
   Assert.AreEqual('QuakeArena-1', string(FServer.Parts.Console.CVars.VariableString('sv_flatline')));
   Assert.Contains(FServerOutput.ToString, 'Resolving 10.0.0.9:27999 (IPv4)');
   Assert.Contains(FServerOutput.ToString, '10.0.0.9:27999 resolved to 10.0.0.9:27999');
+end;
+
+procedure TTestQ3NetPlay.UnClientBanditoDovrebbeEssereRifiutatoEIlBanScrittoNelFile;
+var
+  LFolder, LFile: string;
+begin
+  LFolder := OpenArenaFolder;
+  // the client is 10.0.0.2; "banaddr" needs a running server, so it comes after "map"
+  FServer := CreateProgram(['-fs_basepath', LFolder, '-noclient', '-listen', '+set', 'g_gametype', '0', '+map',
+    'oa_dm1', '+banaddr', '10.0.0.0/24'], FServerOutput, 1);
+  FClient := CreateProgram(['-fs_basepath', LFolder, '+connect', '10.0.0.1'], FClientOutput, 2);
+  Step(40);
+  Assert.Contains(FServerOutput.ToString, 'Added ban: 10.0.0.0/24');
+  Assert.Contains(FClientOutput.ToString, 'You are banned from this server.');
+  Assert.AreNotEqual<Integer>(Ord(TQ3DummyClientPhase.Playing), Ord(FClient.Parts.Dummy.Phase));
+  Assert.AreEqual(0, FServer.Parts.Server.ConnectedCount);
+  LFile := TPath.Combine(FHome, '1\baseoa\serverbans.dat');
+  Assert.AreEqual('0 10.0.0.0 24'#10, TFile.ReadAllText(LFile, TEncoding.ASCII));
+end;
+
+procedure TTestQ3NetPlay.UnaEccezioneNelFileDeiBanDovrebbeFarEntrareIlClient;
+var
+  LFolder, LBans: string;
+begin
+  LFolder := OpenArenaFolder;
+  // the file of an earlier run: read at the start (rehashbans of SV_Init)
+  LBans := TPath.Combine(FHome, '1\baseoa');
+  TDirectory.CreateDirectory(LBans);
+  TFile.WriteAllText(TPath.Combine(LBans, 'serverbans.dat'), '0 10.0.0.0 24'#10'1 10.0.0.2 32'#10, TEncoding.ASCII);
+  FServer := CreateProgram(['-fs_basepath', LFolder, '-noclient', '-listen', '+set', 'g_gametype', '0', '+map',
+    'oa_dm1', '+listbans'], FServerOutput, 1);
+  FClient := CreateProgram(['-fs_basepath', LFolder, '+connect', '10.0.0.1'], FClientOutput, 2);
+  StepUntilPlaying;
+  Assert.Contains(FServerOutput.ToString, 'Ban #1: 10.0.0.0/24');
+  Assert.Contains(FServerOutput.ToString, 'Except #1: 10.0.0.2/32');
 end;
 
 procedure TTestQ3NetPlay.IlMasterDelServerDovrebbeSeguireIlProtocollo;

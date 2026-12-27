@@ -39,7 +39,7 @@ uses
   DelphiDoom.Q3Host.Pak.Intf, DelphiDoom.Q3Host.Download.Intf, DelphiDoom.Q3Host.ServerDownloads,
   DelphiDoom.Q3Host.MasterHeartbeat.Intf, DelphiDoom.Q3Host.MasterHeartbeat, DelphiDoom.Q3Host.ServerHeartbeatSettings,
   DelphiDoom.Q3Host.PacketChannel.Intf, DelphiDoom.Q3Host.PeerPins.Intf, DelphiDoom.Q3Host.MasterAddress.Types,
-  DelphiDoom.Net.Q3.AddressEx.Types;
+  DelphiDoom.Net.Q3.AddressEx.Types, DelphiDoom.Q3Host.ServerBans.Intf;
 
 type
   /// <summary>
@@ -129,6 +129,11 @@ type
     ///   connects, released when it is dropped or its slot is taken again. nil (the default): nothing is pinned
     /// </summary>
     PeerPins: IQ3PeerPins;
+    /// <summary>
+    ///   The bans of ioquake3 (SV_IsBanned, the first check of SV_DirectConnect: "You are banned from this
+    ///   server."). nil (the default): nobody is banned, as in 1.32
+    /// </summary>
+    Bans: IQ3BanCheck;
   end;
 
   /// <summary>
@@ -425,6 +430,8 @@ const
   SV_HEARTBEAT_NAME: AnsiString = 'sv_heartbeat';
   SV_FLATLINE_NAME: AnsiString = 'sv_flatline';
   LEGACY_HEARTBEAT: AnsiString = 'QuakeArena-1';
+  // the answer of SV_DirectConnect of ioquake3 to a banned address
+  SBanned: AnsiString = 'print'#10'You are banned from this server.'#10;
 
 resourcestring
   SNoGame = 'The server has no game';
@@ -1475,6 +1482,12 @@ var
   end;
 
 begin
+  // Check whether this client is banned (ioquake3: before anything else)
+  if Assigned(FSettings.Bans) and FSettings.Bans.IsBanned(AFrom) then
+  begin
+    Reply(SBanned);
+    Exit(-1);
+  end;
   LUserinfo := Copy(AUserinfo, 1, 1023);
   LProfile := ProtocolProfile;
   LVersion := CAtoi(TQ3InfoString.ValueForKey(LUserinfo, 'protocol'));

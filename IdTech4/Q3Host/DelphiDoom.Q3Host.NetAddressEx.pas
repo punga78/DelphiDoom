@@ -62,6 +62,78 @@ implementation
 uses
   System.SysUtils, DelphiDoom.Net.Datagram6.Types, DelphiDoom.Net.Ip6.Text;
 
+// the first ACount groups of an IPv6 number, the first longest run of two or more zero groups as "::"
+function GroupsText(const AGroups: array of Word; ACount: Integer): string;
+var
+  LIndex, LRun, LBestStart, LBestLength, LRunStart: Integer;
+begin
+  LBestStart := -1;
+  LBestLength := 0;
+  LRunStart := -1;
+  LRun := 0;
+  for LIndex := 0 to ACount - 1 do
+    if AGroups[LIndex] = 0 then
+    begin
+      if LRun = 0 then
+        LRunStart := LIndex;
+      Inc(LRun);
+      if LRun > LBestLength then
+      begin
+        LBestLength := LRun;
+        LBestStart := LRunStart;
+      end;
+    end
+    else
+      LRun := 0;
+  if LBestLength < 2 then
+    LBestStart := -1;
+  Result := '';
+  LIndex := 0;
+  while LIndex < ACount do
+  begin
+    if LIndex = LBestStart then
+    begin
+      Result := Result + '::';
+      Inc(LIndex, LBestLength);
+      Continue;
+    end;
+    if (Result <> '') and (Result[Length(Result)] <> ':') then
+      Result := Result + ':';
+    Result := Result + LowerCase(IntToHex(AGroups[LIndex], 1));
+    Inc(LIndex);
+  end;
+end;
+
+// NET_AdrToString of ioquake3 is getnameinfo: on Windows the IPv4 compatible, mapped and translated numbers and the
+// ISATAP ones end with the four bytes as decimals (Tools\Verifica\295\bansgen.c, Tests\Data\Q3Host\bans.golden.txt)
+function WindowsIp6Text(const AIp: TNetIp6Bytes): string;
+var
+  LGroups: array[0..7] of Word;
+  LIndex: Integer;
+  LDotted: string;
+begin
+  for LIndex := 0 to 7 do
+    LGroups[LIndex] := (Word(AIp[LIndex * 2]) shl 8) or AIp[LIndex * 2 + 1];
+  LDotted := Format('%d.%d.%d.%d', [AIp[12], AIp[13], AIp[14], AIp[15]]);
+  if (LGroups[0] = 0) and (LGroups[1] = 0) and (LGroups[2] = 0) and (LGroups[3] = 0) and (LGroups[6] <> 0) then
+  begin
+    if (LGroups[4] = $FFFF) and (LGroups[5] = 0) then
+      Exit('::ffff:0:' + LDotted);
+    if (LGroups[4] = 0) and (LGroups[5] = $FFFF) then
+      Exit('::ffff:' + LDotted);
+    if (LGroups[4] = 0) and (LGroups[5] = 0) then
+      Exit('::' + LDotted);
+  end;
+  if (LGroups[4] and $FDFF = 0) and (LGroups[5] = $5EFE) then
+  begin
+    Result := GroupsText(LGroups, 6);
+    if Result[Length(Result)] <> ':' then
+      Result := Result + ':';
+    Exit(Result + LDotted);
+  end;
+  Result := TNetIp6Text.Format(AIp);
+end;
+
 class function TQ3NetAddressesEx.OfType(AType: TQ3NetAddressExType): TQ3NetAddressEx;
 begin
   Result := Default(TQ3NetAddressEx);
@@ -143,7 +215,7 @@ begin
     naxIp6, naxMulticast6:
       begin
         Move(AAddress.Ip6[0], LIp[0], SizeOf(LIp));
-        Result := AnsiString(TNetIp6Text.Format(LIp));
+        Result := AnsiString(WindowsIp6Text(LIp));
         if AAddress.ScopeId <> 0 then
           Result := Result + AnsiString('%' + UIntToStr(AAddress.ScopeId));
       end;

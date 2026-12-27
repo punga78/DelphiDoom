@@ -26,7 +26,8 @@ uses
   DelphiDoom.Quake3.DemoSession, DelphiDoom.Quake3.Cinematic.Intf, DelphiDoom.Q3Host.ModList.Intf,
   DelphiDoom.Quake3.VideoRestart, DelphiDoom.Q3Host.Pak.Intf,
   DelphiDoom.Q3Host.PureClient.Intf, DelphiDoom.Net.Http.Intf, DelphiDoom.Quake3.Restart.Intf,
-  DelphiDoom.Quake3.Video.Intf, DelphiDoom.Quake3.Joystick.Intf;
+  DelphiDoom.Quake3.Video.Intf, DelphiDoom.Quake3.Joystick.Intf, DelphiDoom.Q3Host.ServerBans.Intf,
+  DelphiDoom.Q3Host.ServerBans;
 
 type
   /// <summary>
@@ -68,6 +69,12 @@ type
     /// <summary>With ListenSocket6: the two sockets as one, and the table of the IPv6 peers of the server</summary>
     DualSocket: TQ3DualDatagramSocket;
     Peers: TQ3PeerAddressTable;
+    /// <summary>
+    ///   The bans of ioquake3 (sv_banFile and its commands): one list for the life of the program, as the global of
+    ///   the C, kept by BansIntf (the server holds it as IQ3BanCheck); every new server is given to it
+    /// </summary>
+    Bans: TQ3ServerBans;
+    BansIntf: IQ3BanCheck;
     /// <summary>With a client and a network: "connect" to a server elsewhere</summary>
     Remote: TQ3RemoteSession;
     /// <summary>The "rcon" command of the client; nil without a network or a client</summary>
@@ -305,6 +312,9 @@ begin
   Parts.Loop.Free;
   Parts.Commands.Free;
   Parts.Server.Free;
+  // the bans read the table of the peers: they go with the server, before the table
+  Parts.Bans := nil;
+  Parts.BansIntf := nil;
   // the channel of the server and its address text were released with the network and the server
   Parts.DualSocket.Free;
   Parts.Peers.Free;

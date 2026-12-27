@@ -1,0 +1,300 @@
+> client 0 4 10.0.0.2:27960
+> client 1 4 [2001:db8::7]:27960
+> client 2 4 bot
+> client 3 4 loopback
+> client 4 0 10.0.0.5:27960
+> client 5 4 [fe80::5%3]:27960
+> rehashbans
+open baseoa/serverbans.dat
+> dump
+bans count=0
+> listbans
+> running 0
+> banaddr 10.0.0.0/8
+print: Server is not running.\n
+> listbans
+print: Server is not running.\n
+> flushbans
+print: Server is not running.\n
+> bandel 1
+print: Server is not running.\n
+> running 1
+> banaddr
+print: Usage: banaddr (ip[/subnet] | clientnum [subnet])\n
+> banaddr 1 2 3
+print: Usage: banaddr (ip[/subnet] | clientnum [subnet])\n
+> bandel
+print: Usage: bandel (ip[/subnet] | num)\n
+> exceptdel 1 2
+print: Usage: exceptdel (ip[/subnet] | num)\n
+> banaddr 9
+print: Bad client slot: 9\n
+print: Error: Playernum 9 does not exist.\n
+> banaddr 4
+print: Client 4 is not active\n
+print: Error: Playernum 4 does not exist.\n
+> banaddr 2
+print: Error: Can ban players connected via the internet only.\n
+> banaddr 3
+print: Error: Can ban players connected via the internet only.\n
+> banaddr x7
+print: Bad slot number: x7\n
+print: Error: Playernum x7 does not exist.\n
+> banaddr 1.2.3.4.5
+print: Sys_StringToSockaddr: Error resolving 1.2.3.4.5: No such host is known.\n
+print: Error: Invalid address 1.2.3.4.5\n
+> banaddr 300.1.1.1/8
+print: Sys_StringToSockaddr: Error resolving 300.1.1.1: No such host is known.\n
+print: Error: Invalid address 300.1.1.1\n
+> banaddr 10.0.0.0/8
+write baseoa/serverbans.dat: 0 10.0.0.0 8\n
+print: Added ban: 10.0.0.0/8\n
+> banaddr 10.1.0.0/16
+print: Error: Ban 10.0.0.0/8 supersedes ban 10.1.0.0/16\n
+> exceptaddr 10.1.2.0/24
+write baseoa/serverbans.dat: 0 10.0.0.0 8\n1 10.1.2.0 24\n
+print: Added ban exception: 10.1.2.0/24\n
+> banaddr 10.1.2.3
+print: Error: Ban 10.0.0.0/8 supersedes ban 10.1.2.3/32\n
+> exceptaddr 10.2.0.0/16
+write baseoa/serverbans.dat: 0 10.0.0.0 8\n1 10.1.2.0 24\n1 10.2.0.0 16\n
+print: Added ban exception: 10.2.0.0/16\n
+> banaddr 0
+print: Error: Ban 10.0.0.0/8 supersedes ban 10.0.0.2/32\n
+> banaddr 1 64
+write baseoa/serverbans.dat: 0 10.0.0.0 8\n1 10.1.2.0 24\n1 10.2.0.0 16\n0 2001:db8::7 64\n
+print: Added ban: 2001:db8::7/64\n
+> banaddr 5 200
+write baseoa/serverbans.dat: 0 10.0.0.0 8\n1 10.1.2.0 24\n1 10.2.0.0 16\n0 2001:db8::7 64\n0 fe80::5%3 128\n
+print: Added ban: fe80::5%3/128\n
+> banaddr 192.168.1.1/0
+write baseoa/serverbans.dat: 0 10.0.0.0 8\n1 10.1.2.0 24\n1 10.2.0.0 16\n0 2001:db8::7 64\n0 fe80::5%3 128\n0 192.168.1.1 32\n
+print: Added ban: 192.168.1.1/32\n
+> banaddr 192.168.2.1/40
+write baseoa/serverbans.dat: 0 10.0.0.0 8\n1 10.1.2.0 24\n1 10.2.0.0 16\n0 2001:db8::7 64\n0 fe80::5%3 128\n0 192.168.1.1 32\n0 192.168.2.1 32\n
+print: Added ban: 192.168.2.1/32\n
+> banaddr 2001:db8::/32
+write baseoa/serverbans.dat: 0 10.0.0.0 8\n1 10.1.2.0 24\n1 10.2.0.0 16\n0 fe80::5%3 128\n0 192.168.1.1 32\n0 192.168.2.1 32\n0 2001:db8:: 32\n
+print: Added ban: 2001:db8::/32\n
+> banaddr fe80::5%3/64
+write baseoa/serverbans.dat: 0 10.0.0.0 8\n1 10.1.2.0 24\n1 10.2.0.0 16\n0 192.168.1.1 32\n0 192.168.2.1 32\n0 2001:db8:: 32\n0 fe80::5%3 64\n
+print: Added ban: fe80::5%3/64\n
+> listbans
+print: Ban #1: 10.0.0.0/8\n
+print: Ban #2: 192.168.1.1/32\n
+print: Ban #3: 192.168.2.1/32\n
+print: Ban #4: 2001:db8::/32\n
+print: Ban #5: fe80::5%3/64\n
+print: Except #1: 10.1.2.0/24\n
+print: Except #2: 10.2.0.0/16\n
+> dump
+bans count=7
+ban 0 type=4 text=10.0.0.0 subnet=8 exception=0
+ban 1 type=4 text=10.1.2.0 subnet=24 exception=1
+ban 2 type=4 text=10.2.0.0 subnet=16 exception=1
+ban 3 type=4 text=192.168.1.1 subnet=32 exception=0
+ban 4 type=4 text=192.168.2.1 subnet=32 exception=0
+ban 5 type=5 text=2001:db8:: subnet=32 exception=0
+ban 6 type=5 text=fe80::5%3 subnet=64 exception=0
+> show baseoa/serverbans.dat
+show: 0 10.0.0.0 8\n1 10.1.2.0 24\n1 10.2.0.0 16\n0 192.168.1.1 32\n0 192.168.2.1 32\n0 2001:db8:: 32\n0 fe80::5%3 64\n
+> isbanned 10.9.9.9
+banned=1
+> isbanned 10.1.2.3
+banned=0
+> isbanned 10.1.3.3
+banned=1
+> isbanned 10.2.0.1
+banned=0
+> isbanned 11.0.0.1
+banned=0
+> isbanned 2001:db8::1
+banned=1
+> isbanned 2001:db9::1
+banned=0
+> isbanned fe80::5
+banned=1
+> isbanned fe80::5%9
+banned=1
+> isbanned 192.168.1.1
+banned=1
+> exceptaddr 10.0.0.0/4
+print: Error: Exception 10.0.0.0/4 supersedes already existing ban 10.0.0.0/8\n
+> banaddr 192.0.0.0/2
+write baseoa/serverbans.dat: 0 10.0.0.0 8\n1 10.1.2.0 24\n1 10.2.0.0 16\n0 2001:db8:: 32\n0 fe80::5%3 64\n0 192.0.0.0 2\n
+print: Added ban: 192.0.0.0/2\n
+> exceptaddr 172.16.0.0/12
+write baseoa/serverbans.dat: 0 10.0.0.0 8\n1 10.1.2.0 24\n1 10.2.0.0 16\n0 2001:db8:: 32\n0 fe80::5%3 64\n0 192.0.0.0 2\n1 172.16.0.0 12\n
+print: Added ban exception: 172.16.0.0/12\n
+> exceptaddr 172.16.5.0/24
+print: Error: Exception 172.16.0.0/12 supersedes exception 172.16.5.0/24\n
+> banaddr 172.16.0.0/12
+print: Error: Exception 172.16.0.0/12 supersedes ban 172.16.0.0/12\n
+> listbans
+print: Ban #1: 10.0.0.0/8\n
+print: Ban #2: 2001:db8::/32\n
+print: Ban #3: fe80::5%3/64\n
+print: Ban #4: 192.0.0.0/2\n
+print: Except #1: 10.1.2.0/24\n
+print: Except #2: 10.2.0.0/16\n
+print: Except #3: 172.16.0.0/12\n
+> bandel 10.0.0.0/8
+print: Deleting ban 10.0.0.0/8\n
+write baseoa/serverbans.dat: 1 10.1.2.0 24\n1 10.2.0.0 16\n0 2001:db8:: 32\n0 fe80::5%3 64\n0 192.0.0.0 2\n1 172.16.0.0 12\n
+> exceptdel 10.1.2.0/24
+print: Deleting exception 10.1.2.0/24\n
+write baseoa/serverbans.dat: 1 10.2.0.0 16\n0 2001:db8:: 32\n0 fe80::5%3 64\n0 192.0.0.0 2\n1 172.16.0.0 12\n
+> bandel 3
+print: Deleting ban 192.0.0.0/2\n
+write baseoa/serverbans.dat: 1 10.2.0.0 16\n0 2001:db8:: 32\n0 fe80::5%3 64\n1 172.16.0.0 12\n
+> bandel 99
+print: Error: Invalid ban number given\n
+> exceptdel 0
+print: Error: Invalid ban number given\n
+> exceptdel 1
+print: Deleting exception 10.2.0.0/16\n
+write baseoa/serverbans.dat: 0 2001:db8:: 32\n0 fe80::5%3 64\n1 172.16.0.0 12\n
+> listbans
+print: Ban #1: 2001:db8::/32\n
+print: Ban #2: fe80::5%3/64\n
+print: Except #1: 172.16.0.0/12\n
+> dump
+bans count=3
+ban 0 type=5 text=2001:db8:: subnet=32 exception=0
+ban 1 type=5 text=fe80::5%3 subnet=64 exception=0
+ban 2 type=4 text=172.16.0.0 subnet=12 exception=1
+> rehashbans
+open baseoa/serverbans.dat
+> dump
+bans count=3
+ban 0 type=5 text=2001:db8:: subnet=32 exception=0
+ban 1 type=5 text=fe80::5%3 subnet=64 exception=0
+ban 2 type=4 text=172.16.0.0 subnet=12 exception=1
+> file baseoa/serverbans.dat 0\s1.2.3.4\s24\n1\s5.6.7.8\s0\nX\s9.9.9.9\s99\n0\sbad.addr\s8\n0\s2001:db8::1\s200\n0\s10.0.0.1\s16\r\n0\s::ffff:1.2.3.4\s96\n0\s1.1.1.1\x0099\s8\n0\s3.3.3.3\s7
+> rehashbans
+open baseoa/serverbans.dat
+print: Sys_StringToSockaddr: Error resolving bad.addr: No such host is known.\n
+> dump
+bans count=8
+ban 0 type=4 text=1.2.3.4 subnet=24 exception=0
+ban 1 type=4 text=5.6.7.8 subnet=32 exception=1
+ban 2 type=4 text=9.9.9.9 subnet=32 exception=1
+ban 3 type=0 text=9.9.9.9 subnet=12 exception=1
+ban 4 type=5 text=2001:db8::1 subnet=128 exception=0
+ban 5 type=4 text=10.0.0.1 subnet=16 exception=0
+ban 6 type=5 text=::ffff:1.2.3.4 subnet=96 exception=0
+ban 7 type=4 text=1.1.1.1 subnet=8 exception=0
+> listbans
+print: Ban #1: 1.2.3.4/24\n
+print: Ban #2: 2001:db8::1/128\n
+print: Ban #3: 10.0.0.1/16\n
+print: Ban #4: ::ffff:1.2.3.4/96\n
+print: Ban #5: 1.1.1.1/8\n
+print: Except #1: 5.6.7.8/32\n
+print: Except #2: 9.9.9.9/32\n
+print: Except #3: 9.9.9.9/12\n
+> isbanned 1.2.3.200
+banned=1
+> isbanned 5.6.7.8
+banned=0
+> file baseoa/serverbans.dat 0\s1.2.3.4\s24
+> rehashbans
+open baseoa/serverbans.dat
+> dump
+bans count=0
+> file baseoa/serverbans.dat 0
+> rehashbans
+open baseoa/serverbans.dat
+> dump
+bans count=0
+> file baseoa/serverbans.dat 0\s1.2.3.4
+> rehashbans
+open baseoa/serverbans.dat
+> dump
+bans count=0
+> file baseoa/serverbans.dat 01.2.3.4\s8\n
+> rehashbans
+open baseoa/serverbans.dat
+print: Sys_StringToSockaddr: Error resolving .2.3.4: No such host is known.\n
+> dump
+bans count=1
+ban 0 type=0 text=9.9.9.9 subnet=24 exception=0
+> file baseoa/serverbans.dat \s\s\s\n
+> rehashbans
+open baseoa/serverbans.dat
+print: Sys_StringToSockaddr: Error resolving : No such host is known.\n
+> dump
+bans count=1
+ban 0 type=0 text=9.9.9.9 subnet=24 exception=0
+> gamedir missionpack
+> banfile mybans.txt
+> banaddr 4.4.4.4
+write missionpack/mybans.txt: 0 9.9.9.9 24\n0 4.4.4.4 32\n
+print: Added ban: 4.4.4.4/32\n
+> show missionpack/mybans.txt
+show: 0 9.9.9.9 24\n0 4.4.4.4 32\n
+> banfile -
+> rehashbans
+> dump
+bans count=0
+> banaddr 5.5.5.5
+print: Added ban: 5.5.5.5/32\n
+> show missionpack/serverbans.dat
+show: none
+> dump
+bans count=1
+ban 0 type=4 text=5.5.5.5 subnet=32 exception=0
+> flushbans
+print: All bans and exceptions have been deleted.\n
+> dump
+bans count=0
+> banaddr ::1.2.3.4
+print: Added ban: ::1.2.3.4/128\n
+> banaddr ::ffff:0:1.2.3.4
+print: Added ban: ::ffff:0:1.2.3.4/128\n
+> banaddr 64:ff9b::1.2.3.4
+print: Added ban: 64:ff9b::102:304/128\n
+> banaddr ::5efe:1.2.3.4
+print: Added ban: ::5efe:1.2.3.4/128\n
+> banaddr fe80::5efe:102:304%2
+print: Added ban: fe80::5efe:1.2.3.4%2/128\n
+> banaddr 2001:db8:0:0:1:0:0:1
+print: Added ban: 2001:db8::1:0:0:1/128\n
+> banaddr 2001:0:0:1::1
+print: Added ban: 2001:0:0:1::1/128\n
+> banaddr ::
+print: Added ban: ::/128\n
+> banaddr ::1
+print: Added ban: ::1/128\n
+> banaddr ::0.0.1.0
+print: Added ban: ::100/128\n
+> banaddr 1::
+print: Added ban: 1::/128\n
+> banaddr 2001:DB8::ABCD
+print: Added ban: 2001:db8::abcd/128\n
+> banaddr ::ffff:0.0.0.1
+print: Added ban: ::ffff:0:1/128\n
+> listbans
+print: Ban #1: ::1.2.3.4/128\n
+print: Ban #2: ::ffff:0:1.2.3.4/128\n
+print: Ban #3: 64:ff9b::102:304/128\n
+print: Ban #4: ::5efe:1.2.3.4/128\n
+print: Ban #5: fe80::5efe:1.2.3.4%2/128\n
+print: Ban #6: 2001:db8::1:0:0:1/128\n
+print: Ban #7: 2001:0:0:1::1/128\n
+print: Ban #8: ::/128\n
+print: Ban #9: ::1/128\n
+print: Ban #10: ::100/128\n
+print: Ban #11: 1::/128\n
+print: Ban #12: 2001:db8::abcd/128\n
+print: Ban #13: ::ffff:0:1/128\n
+> flushbans
+print: All bans and exceptions have been deleted.\n
+> gamedir baseoa
+> banfile a123456789b123456789c123456789d123456789e123456789f123456789
+> banaddr 6.6.6.6
+write baseoa/a123456789b123456789c123456789d123456789e123456789f12345: 0 6.6.6.6 32\n
+print: Added ban: 6.6.6.6/32\n
+> flushbans
+write baseoa/a123456789b123456789c123456789d123456789e123456789f12345: 
+print: All bans and exceptions have been deleted.\n

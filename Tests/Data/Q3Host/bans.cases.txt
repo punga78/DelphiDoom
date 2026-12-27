@@ -1,0 +1,133 @@
+# Cases of the ban file of ioquake3 (issue #295): read by Tools\Verifica\295\bansgen.c (the real sv_ccmds.c,
+# sv_client.c, net_chan.c and net_ip.c of ioquake3) and by DelphiDoom.Tests.Q3Host.ServerBans; the answers are
+# Tests\Data\Q3Host\bans.golden.txt. Numbers only: no name is resolved.
+client 0 4 10.0.0.2:27960
+client 1 4 [2001:db8::7]:27960
+client 2 4 bot
+client 3 4 loopback
+client 4 0 10.0.0.5:27960
+client 5 4 [fe80::5%3]:27960
+# no file: nothing
+rehashbans
+dump
+listbans
+# the server must run
+running 0
+banaddr 10.0.0.0/8
+listbans
+flushbans
+bandel 1
+running 1
+# usage and errors
+banaddr
+banaddr 1 2 3
+bandel
+exceptdel 1 2
+banaddr 9
+banaddr 4
+banaddr 2
+banaddr 3
+banaddr x7
+banaddr 1.2.3.4.5
+banaddr 300.1.1.1/8
+# bans by address and by number
+banaddr 10.0.0.0/8
+banaddr 10.1.0.0/16
+exceptaddr 10.1.2.0/24
+banaddr 10.1.2.3
+exceptaddr 10.2.0.0/16
+banaddr 0
+banaddr 1 64
+banaddr 5 200
+banaddr 192.168.1.1/0
+banaddr 192.168.2.1/40
+banaddr 2001:db8::/32
+banaddr fe80::5%3/64
+listbans
+dump
+show baseoa/serverbans.dat
+isbanned 10.9.9.9
+isbanned 10.1.2.3
+isbanned 10.1.3.3
+isbanned 10.2.0.1
+isbanned 11.0.0.1
+isbanned 2001:db8::1
+isbanned 2001:db9::1
+isbanned fe80::5
+isbanned fe80::5%9
+isbanned 192.168.1.1
+# an exception that would be superseded, a ban that supersedes, the bigger ban removes the smaller ones
+exceptaddr 10.0.0.0/4
+banaddr 192.0.0.0/2
+exceptaddr 172.16.0.0/12
+exceptaddr 172.16.5.0/24
+banaddr 172.16.0.0/12
+listbans
+# delete by address and by number
+bandel 10.0.0.0/8
+exceptdel 10.1.2.0/24
+bandel 3
+bandel 99
+exceptdel 0
+exceptdel 1
+listbans
+dump
+# the file is read back
+rehashbans
+dump
+# a file written by hand: short lines, missing newline, bad addresses, masks out of range, CRLF, NUL
+file baseoa/serverbans.dat 0\s1.2.3.4\s24\n1\s5.6.7.8\s0\nX\s9.9.9.9\s99\n0\sbad.addr\s8\n0\s2001:db8::1\s200\n0\s10.0.0.1\s16\r\n0\s::ffff:1.2.3.4\s96\n0\s1.1.1.1\x0099\s8\n0\s3.3.3.3\s7
+rehashbans
+dump
+listbans
+isbanned 1.2.3.200
+isbanned 5.6.7.8
+file baseoa/serverbans.dat 0\s1.2.3.4\s24
+rehashbans
+dump
+file baseoa/serverbans.dat 0
+rehashbans
+dump
+file baseoa/serverbans.dat 0\s1.2.3.4
+rehashbans
+dump
+file baseoa/serverbans.dat 01.2.3.4\s8\n
+rehashbans
+dump
+file baseoa/serverbans.dat \s\s\s\n
+rehashbans
+dump
+# another game folder, another file name, no file name
+gamedir missionpack
+banfile mybans.txt
+banaddr 4.4.4.4
+show missionpack/mybans.txt
+banfile -
+rehashbans
+dump
+banaddr 5.5.5.5
+show missionpack/serverbans.dat
+dump
+flushbans
+dump
+# the text of IPv6 numbers as getnameinfo of Windows prints them
+banaddr ::1.2.3.4
+banaddr ::ffff:0:1.2.3.4
+banaddr 64:ff9b::1.2.3.4
+banaddr ::5efe:1.2.3.4
+banaddr fe80::5efe:102:304%2
+banaddr 2001:db8:0:0:1:0:0:1
+banaddr 2001:0:0:1::1
+banaddr ::
+banaddr ::1
+banaddr ::0.0.1.0
+banaddr 1::
+banaddr 2001:DB8::ABCD
+banaddr ::ffff:0.0.0.1
+listbans
+flushbans
+# a long name is cut at MAX_QPATH
+gamedir baseoa
+banfile a123456789b123456789c123456789d123456789e123456789f123456789
+banaddr 6.6.6.6
+flushbans
