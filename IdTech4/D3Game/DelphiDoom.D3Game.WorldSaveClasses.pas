@@ -101,6 +101,7 @@ begin
   RegisterIfDeclared('idTarget_LightFadeIn', nil, nil);
   RegisterIfDeclared('idTarget_LightFadeOut', nil, nil);
   RegisterIfDeclared('idTarget_GiveEmail', nil, nil);
+  RegisterIfDeclared('idTarget_GiveSecurity', nil, nil);
   RegisterIfDeclared('idTarget_SetPrimaryObjective', nil, nil);
   RegisterIfDeclared('idTarget_CallObjectFunction', nil, nil);
   RegisterIfDeclared('idTarget_FadeEntity', TD3TargetFadeEntity.SaveClass, TD3TargetFadeEntity.RestoreClass);

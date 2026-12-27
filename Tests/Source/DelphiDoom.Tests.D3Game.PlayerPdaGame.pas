@@ -77,12 +77,19 @@ type
     procedure IlPdaDovrebbePassareAlLivelloDopo;
     [Test]
     procedure IlPdaApertoDovrebbeEssereDisegnatoAlPostoDellHud;
+    /// <summary>
+    ///   target_givesecurity (idTarget_GiveSecurity) gives its text_security to the PDA of the player and shows the
+    ///   pickup on the hud (mars_city2 has one; before, the class was missing and the entity did not spawn)
+    /// </summary>
+    [Test]
+    procedure IlBersaglioDellAutorizzazioneDovrebbeDarlaAlPda;
   end;
 
 implementation
 
 uses
   System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Text.Lexer, DelphiDoom.IdLib.Text.Token,
+  DelphiDoom.D3Game.Entity,
   DelphiDoom.Scanner.IdDict, DelphiDoom.Decl.Factory, DelphiDoom.Decl.Source.Memory,
   DelphiDoom.Tests.D3Game.MapRig, DelphiDoom.Tests.D3Game.SyntheticData;
 
@@ -95,7 +102,8 @@ const
     '"text_infoTitle" "Info" "text_noPDA" "No PDA" }'#10 +
     'entityDef info_player_start { "spawnclass" "idPlayerStart" }'#10 +
     'entityDef ammo_types { "ammo_bullets" "1" }'#10 +
-    'entityDef ammo_names { "ammo_bullets" "bullets" }'#10;
+    'entityDef ammo_names { "ammo_bullets" "bullets" }'#10 +
+    'entityDef target_givesecurity { "spawnclass" "idTarget_GiveSecurity" }'#10;
   SPdas: AnsiString =
     'pda personal { name "Personal" pda_video vid1 }'#10 +
     'pda pda_two { name "Two" fullname "John" }'#10 +
@@ -286,6 +294,24 @@ begin
   Frames(2);
   Assert.AreEqual(LDrawn + 2, Player.Hud.Counts.Drawn);
   Assert.AreEqual(5, Player.Pda.RedrawCount);
+end;
+
+procedure TTestD3GamePlayerPdaGame.IlBersaglioDellAutorizzazioneDovrebbeDarlaAlPda;
+var
+  LTarget: TD3Entity;
+begin
+  FFiles.SetFile('maps/b.map', TD3MapRig.MapText(True) +
+    '// entity 3'#10'{'#10'"classname" "target_givesecurity"'#10'"name" "security1"'#10'"origin" "0 0 40"'#10 +
+    '"text_security" "Red Clearance"'#10'}'#10);
+  FComposition.Loader.LoadMap('maps/b');
+  Frames(LOAD_FRAMES);
+  Player.GivePda('', nil);
+  Player.HandlePdaEscape;
+  LTarget := FComposition.Game.FindEntity('security1');
+  Assert.IsNotNull(LTarget, 'target_givesecurity spawned ' + FLog.Entries.Text);
+  LTarget.ProcessEntityEvent(FComposition.Game.GetEvents.Activate, Player);
+  Assert.AreEqual(AnsiString('Red Clearance'), Player.Pda.GetPda.GetSecurity, 'the clearance of the PDA');
+  Assert.AreEqual(1, Player.Hud.EventCount('securityPickup'));
 end;
 
 procedure TTestD3GamePlayerPdaGame.IlPdaDovrebbePassareAlLivelloDopo;

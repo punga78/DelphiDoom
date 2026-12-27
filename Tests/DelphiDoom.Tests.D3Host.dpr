@@ -176,6 +176,7 @@ uses
   DelphiDoom.D3Game.SplinePath in '..\IdTech4\D3Game\DelphiDoom.D3Game.SplinePath.pas',
   DelphiDoom.D3Game.Target.Tip in '..\IdTech4\D3Game\DelphiDoom.D3Game.Target.Tip.pas',
   DelphiDoom.D3Game.Target.GiveEmail in '..\IdTech4\D3Game\DelphiDoom.D3Game.Target.GiveEmail.pas',
+  DelphiDoom.D3Game.Target.GiveSecurity in '..\IdTech4\D3Game\DelphiDoom.D3Game.Target.GiveSecurity.pas',
   DelphiDoom.D3Game.Target.SetPrimaryObjective in '..\IdTech4\D3Game\DelphiDoom.D3Game.Target.SetPrimaryObjective.pas',
   DelphiDoom.D3Game.Target.CallObjectFunction in '..\IdTech4\D3Game\DelphiDoom.D3Game.Target.CallObjectFunction.pas',
   DelphiDoom.D3Game.Item.Pda in '..\IdTech4\D3Game\DelphiDoom.D3Game.Item.Pda.pas',
