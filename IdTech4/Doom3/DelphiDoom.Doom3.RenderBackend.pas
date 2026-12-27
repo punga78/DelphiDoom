@@ -20,6 +20,7 @@ unit DelphiDoom.Doom3.RenderBackend;
 interface
 
 uses
+  System.SysUtils,
   DelphiDoom.Logging.Intf,
   DelphiDoom.D3Render.Types,
   DelphiDoom.D3Backend.GlDevice.Intf,
@@ -71,6 +72,11 @@ type
     function PlayerView(const AWidth, AHeight: Integer; out AView: TD3RenderView): Boolean;
     /// <summary>One frame of the view of the player; a frame without a player has no scene</summary>
     function RenderPlayerFrame(const AWidth, AHeight, AFrame: Integer): TD3BackendFrameStats;
+    /// <summary>
+    ///   The view of the player drawn in the corner of AWidth x AHeight and read back without a swap (game->Draw in
+    ///   the crop, then CaptureRenderToFile): RGBA pixels from the bottom row, TD3BackendRenderer.CaptureFrame
+    /// </summary>
+    function CapturePlayerFrame(const AWidth, AHeight, AFrame: Integer; out AStats: TD3BackendFrameStats): TBytes;
     /// <summary>One frame of the eight views of the render summary of Doom3 -headless (TD3RenderSummary)</summary>
     function RenderSummaryFrame(const AFrame: Integer): TD3BackendFrameStats;
     /// <summary>The renderer</summary>
@@ -80,7 +86,6 @@ type
 implementation
 
 uses
-  System.SysUtils,
   System.Generics.Collections,
   DelphiDoom.IdLib.IdLibFileData,
   DelphiDoom.IdLib.Math.Vec3,
@@ -236,6 +241,19 @@ begin
   if PlayerView(AWidth, AHeight, LView) and Supports(FEngine.Game.Game.RenderWorld, ID3RenderScenes, LScenes) then
     LFrameScenes := [LScenes.RenderScene(LView)];
   Result := FRenderer.RenderFrame(LFrameScenes, AFrame);
+end;
+
+function TD3RenderBackend.CapturePlayerFrame(const AWidth, AHeight, AFrame: Integer;
+  out AStats: TD3BackendFrameStats): TBytes;
+var
+  LScenes: ID3RenderScenes;
+  LView: TD3RenderView;
+  LFrameScenes: TArray<TD3SceneResult>;
+begin
+  LFrameScenes := nil;
+  if PlayerView(AWidth, AHeight, LView) and Supports(FEngine.Game.Game.RenderWorld, ID3RenderScenes, LScenes) then
+    LFrameScenes := [LScenes.RenderScene(LView)];
+  Result := FRenderer.CaptureFrame(LFrameScenes, AFrame, AWidth, AHeight, AStats);
 end;
 
 function TD3RenderBackend.RenderSummaryFrame(const AFrame: Integer): TD3BackendFrameStats;

@@ -184,6 +184,13 @@ type
     /// <summary>glTexSubImage2D: APixels points to AWidth x AHeight pixels of the format and type</summary>
     procedure TexSubImage2D(const ATarget: Cardinal; const ALevel, AXOffset, AYOffset, AWidth, AHeight: Integer;
       const AFormat, AType: Cardinal; const APixels: Pointer);
+    // #297 (2026-12-27): the screenshot of a save (CaptureRenderToFile)
+    /// <summary>
+    ///   glReadPixels: APixels receives AWidth x AHeight pixels of the format and type, each row padded as
+    ///   GL_PACK_ALIGNMENT says (4 by default)
+    /// </summary>
+    procedure ReadPixels(const AX, AY, AWidth, AHeight: Integer; const AFormat, AType: Cardinal;
+      const APixels: Pointer);
   end;
 
 implementation

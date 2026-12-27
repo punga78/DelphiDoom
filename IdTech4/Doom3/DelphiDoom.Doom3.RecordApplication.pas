@@ -11,7 +11,9 @@
 {  the images, the programs and the adapter did and the failures. Every map    }
 {  loaded (next level, restart) gets a new renderer (TD3MapBackend). With      }
 {  -events <file> the frames outside the game run too (the menus can take the  }
-{  game back) and draw nothing. Written for this repository.                   }
+{  game back) and draw nothing. A save that is not an autosave gets its        }
+{  screenshot from the backend (TD3MapScreenshot), drawn and read in a frame   }
+{  of its own ("screenshot N"). Written for this repository.                   }
 {                                                                              }
 {  Licensed under the GNU General Public License, version 3 or later, as the   }
 {  units derived from the Doom 3 GPL source code that it puts together         }
@@ -75,7 +77,9 @@ uses
   DelphiDoom.Doom3.NullWindow,
   DelphiDoom.Doom3.EventsFile,
   DelphiDoom.Doom3.SessionMapsLine,
-  DelphiDoom.Doom3.RenderReport;
+  DelphiDoom.Doom3.RenderReport,
+  DelphiDoom.Doom3.SaveScreenshot.Intf,
+  DelphiDoom.Doom3.MapScreenshot;
 
 const
   SUsage = 'usage: Doom3 -record <file> [-frames N] [-from F] [-width W] [-height H] [-events <file>] ' +
@@ -95,6 +99,9 @@ const
   SSummaryLabel = 'summary';
   SStartLabel = 'start';
   SStartFrameLabel = 'start %d';
+  SScreenshotLabel = 'screenshot %d';
+  SScreenshotPrefix = 'screenshot ';
+  SScreenshots = 'save screenshots: %d';
   SPreparations = 'backend prepared %d times: once for every map loaded while frames were drawn';
 
 { TD3RecordApplication }
@@ -188,6 +195,9 @@ var
   LSummary: TD3BackendFrameStats;
   LGoesOn: Boolean;
   LProgramFrames: Integer;
+  LCurrentFrame: Integer;
+  LScreenshot: TD3MapScreenshot;
+  LScreenshotRef: ID3SaveScreenshot;
 begin
   LLog := TD3BackendLog.Create;
   LLogReference := LLog;
@@ -198,9 +208,28 @@ begin
   LProgramFrames := 0;
   LMapBackend := TD3MapBackend.Create(AEngine, LDevice, TD3BackendRendererConfig.Make(FCommandLine.Width,
     FCommandLine.Height), LLog, TD3NullWindow.Create);
+  LCurrentFrame := 0;
+  // the screenshot of a save is drawn inside the frame of the engine, in a recorded frame of its own
+  LScreenshot := TD3MapScreenshot.Create(LMapBackend, FCommandLine.Width, FCommandLine.Height,
+    function: Integer
+    begin
+      Result := LCurrentFrame;
+    end,
+    procedure(const ACapture: TProc)
+    begin
+      ACounter.BeginFrame;
+      try
+        ACapture();
+      finally
+        ACounter.EndFrame(Format(SScreenshotLabel, [LCurrentFrame]));
+      end;
+    end);
+  LScreenshotRef := LScreenshot;
+  AEngine.SessionSaves.Screenshot := LScreenshotRef;
   try
     for LFrame := 1 to FCommandLine.Frames do
     begin
+      LCurrentFrame := LFrame;
       AEngine.RunFrame;
       LProgramFrames := LFrame;
       // the first frame runs the map command; a frame that drops stops the game
@@ -253,8 +282,14 @@ begin
       Print(Format(SPreparations, [LMapBackend.Preparations]));
     if LGoesOn then
       Print(TD3SessionMapsLine.Line(AEngine.Session, LProgramFrames));
+    // only with a save that is not an autosave: the summary of the other runs does not change
+    if LScreenshot.Captures > 0 then
+      Print(Format(SScreenshots, [LScreenshot.Captures]));
     Result := D3_EXIT_OK;
   finally
+    // the screenshot draws with the backend: it goes first
+    AEngine.SessionSaves.Screenshot := nil;
+    LScreenshotRef := nil;
     // the backend holds the declarations and the render world of the game: it goes before the engine
     LMapBackend.Free;
     LDevice := nil;
@@ -286,8 +321,10 @@ begin
     LFrame := LFrames[LIndex];
     Print(Format(SFrameLine, [LFrame.Name, LFrame.Calls, LFrame.Draws, TGlFnv.ToHex(LFrame.Hash),
       TGlFnv.ToHex(LFrame.StableHash), TGlFnv.ToHex(LFrame.NameHash)]));
-    // the frames of the game: not the starts of the renderer (one for every map) and not the summary
-    if (LFrame.Name = SStartLabel) or LFrame.Name.StartsWith(SStartLabel + ' ') or (LFrame.Name = SSummaryLabel) then
+    // the frames of the game: not the starts of the renderer (one for every map), the screenshots of the saves and
+    // the summary
+    if (LFrame.Name = SStartLabel) or LFrame.Name.StartsWith(SStartLabel + ' ') or (LFrame.Name = SSummaryLabel) or
+      LFrame.Name.StartsWith(SScreenshotPrefix) then
       Continue;
     Inc(LRecorded);
     Inc(LCalls, LFrame.Calls);

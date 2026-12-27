@@ -171,8 +171,8 @@ Uso e codici di uscita: [README.md](README.md). Il composition root del **gioco*
 - **Formato del file cambiato**: i salvataggi della sessione (autosave compresi) hanno la testata; quelli scritti prima
   non si caricano (`Attempted to load an invalid savegame`, solo con `developer 1`). `-savegame`/`-loadgame` del
   programma restano senza testata (`TD3SaveGameFile`, i loro golden e il README non cambiano).
-- **Non portati**: la schermata `.tga` di un salvataggio a mano (senza finestra non ci sono pixel: la riga 3 e' `""`,
-  `loadgame_shot` ricade su `savegames/<nome>.tga`, che non c'e'), ~~i comandi `savegame`/`loadgame` della console~~
+- **Non portati**: ~~la schermata `.tga` di un salvataggio a mano~~ (portata il 2026-12-27, #297, con `-record` e
+  `-glwindow`: sezione "Schermata `.tga` dei salvataggi" sotto; con `-headless` resta senza, come il C++ senza OpenGL), ~~i comandi `savegame`/`loadgame` della console~~
   (portati il 2026-12-27, #297: sezione "Comandi `saveGame` e `loadGame`" sotto), la pausa del suono, lo spazio libero, le finestre di messaggio; gli avvisi del C++ sono righe `DPrintf`.
 - **Test**: `Doom3.SaveGameHeader` (5 test, 8 casi), `Doom3.SessionSaveFiles` (2 test, 6 casi), `Doom3.SessionSaves` (+3 test e +2
   casi: descrizione, schermata, `si_map` senza `maps/`, i due casi del difetto di `ScrubSaveGameFileName`), `Doom3.Application` +1
@@ -194,6 +194,37 @@ Uso e codici di uscita: [README.md](README.md). Il composition root del **gioco*
   `-savegame 600`/`-loadgame` del 2026-12-27).
 - **Test**: `Doom3.SaveGameCommands` (6 test, 8 casi; progetto `Tests.D3Host`): nome, rapido, rifiutato, caricamento,
   nomi registrati e trovati senza maiuscole su `TIdTech4Console` vera, dipendenze nil.
+
+## Schermata `.tga` dei salvataggi (2026-12-27, #297)
+
+| C++ | Pascal |
+|---|---|
+| in `idSessionLocal::SaveGame`, dopo il file e prima della descrizione: `CropRenderSize( 320, 240, false )`, `game->Draw( 0 )`, `CaptureRenderToFile( previewFile, true )`, `UnCrop` | `TD3SessionSaves.Screenshot` (`ID3SaveScreenshot`, `SaveScreenshot.Intf`; nil = nessuna schermata) -> `TD3MapScreenshot` (`MapScreenshot`, GPL v3: `CropSize` e la cattura sul backend della mappa) -> `TD3RenderBackend.CapturePlayerFrame` -> `TD3BackendRenderer.CaptureFrame` e `TD3TgaFile` di `IdTech4\D3Backend` |
+| `glConfig.isInitialized` falso: `CaptureRenderToFile` non fa nulla | `-headless` non da' `Screenshot`: nessuna `.tga` |
+
+- **Collegamento**: `TD3RecordApplication` e `TD3GlWindowApplication` danno la schermata mentre vive il backend delle
+  mappe e la tolgono prima di liberarlo. In `-record` la cattura e' un fotogramma registrato suo (`screenshot N`: le sue
+  righe e il `FRAME`), che non conta tra i fotogrammi del gioco (`backend frames: ... recorded`); il riepilogo ha la riga
+  `save screenshots: N` solo se ce n'e' almeno una (le altre corse non cambiano). Una mappa che non ha ancora il suo
+  backend lo prepara prima di disegnare.
+- **Il ritaglio** e' quello di `CropRenderSize` senza potenze di due sulla finestra dell'avvio (`glConfig.vidWidth`): meta'
+  finestra (640 x 480 -> 320 x 240, 800 x 600 -> 400 x 300); la vista del giocatore e' disegnata in quell'angolo e letta
+  dal back buffer **senza** lo scambio dei buffer (`GL_RGB`, `GL_UNSIGNED_BYTE`, righe dal basso, il bit di flip spento
+  come `R_WriteTGA` con `flipVertical`), alfa 255.
+- **Diverso dal C++ (dichiarato)**: niente HUD ne' gui nell'immagine (`game->Draw` disegna anche l'HUD; il backend non
+  disegna gui); il registratore non da' pixel, quindi in `-record` l'immagine e' nera; la descrizione ha ancora `""` alla
+  terza riga (come il C++: `loadgame_shot` ricade su `savegames/<nome>.tga`); le immagini del menu non si ricaricano
+  dopo il salvataggio.
+- **Dati veri** (`mars_city1`, Win32): `Doom3 -record calls.txt -frames 40 -from 30 ... +map game/mars_city1 +wait 35
+  +saveGame shot` scrive `shot.tga` di 307218 byte (320 x 240), `backend screenshot 36: 2173 calls, 124 draws`,
+  `glReadPixels(0,0,320,240,$1907,$1401,ptr)` in coda al fotogramma della cattura, 0 fallimenti.
+- **Mai eseguito**: `-glwindow` con un contesto vero (`docs\PROVE_A_MANO.md` O1): l'immagine con i pixel del driver non e'
+  mai stata guardata.
+- **Test**: `Doom3.RecordApplication` +1 (4, `Tests.D3BackendScene`: `saveGame` sul gioco in memoria, 800 x 600 -> TGA
+  400 x 300 nera con alfa 255, descrizione invariata, lettura in coda al fotogramma `screenshot 11`, totali senza la
+  cattura), `Doom3.MapScreenshot` (3 test, 7 casi: ritaglio, finestra vuota, dipendenze nil), `Doom3.Application`
+  (`-headless`: nessuna `.tga`), e in `IdTech4\D3Backend` `D3Backend.TgaFile` (4 test, 5 casi) e `D3Backend.GlDevice`
+  (63 funzioni).
 
 ## Visualizzatore (`-viewmap`, unit `DelphiDoom.Doom3.View.*`)
 

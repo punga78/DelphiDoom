@@ -64,8 +64,8 @@ livello); senza autosave ricarica la mappa. Dal 2026-12-27 il file ha la testata
 info del giocatore) e accanto la descrizione `.txt`.
 
 **Salvataggi del menu (2026-12-27, #255)**: dal menu principale (in partita con ESC, o all'avvio senza `+map`) Save Game
-scrive `savegames/<nome>.save` (testata e gioco) e `<nome>.txt` (nome, mappa, schermata vuota: senza finestra non si
-scrive la `.tga`), Load Game elenca i salvataggi dal piu' recente e carica quello scelto (la mappa viene dalla testata),
+scrive `savegames/<nome>.save` (testata e gioco) e `<nome>.txt` (nome, mappa, terza riga vuota come nel C++; con
+`-record` e `-glwindow` anche la schermata `<nome>.tga`, dal 2026-12-27, #297; con `-headless` nessuna), Load Game elenca i salvataggi dal piu' recente e carica quello scelto (la mappa viene dalla testata),
 Delete Game li cancella. Con `-gamedigest` ogni salvataggio del menu stampa `session save '<nome>': game digest: ...` e
 ogni caricamento della sessione (menu e riavvio) `session load '<nome>': game digest: ...`. Esempio con `-events` e le
 cifre su `mars_city1` e `mc_underground`: `IdTech4\Doom3\CLAUDE.md`, sezione "Salvataggi del menu e testata del file".

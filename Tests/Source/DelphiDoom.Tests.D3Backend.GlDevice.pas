@@ -75,7 +75,7 @@ uses
 
 const
   // the functions that TD3GlDevice calls (23 of slice 1, 17 of slice 2, 5 of slice 3, 13 of slice 6, 4 of slice 8)
-  DEVICE_FUNCTION_COUNT = 62;
+  DEVICE_FUNCTION_COUNT = 63;
   // the data the pointers of CallEveryMethod point to
   GMatrix: array[0..15] of Single = (1, 2, 3, 4, 0.5, 0.25, 0.125, 1, -1, 0, 0, 64.5, 0, 0, -2, 0);
   GIndexes: array[0..2] of Integer = (2, 0, 1);
@@ -406,6 +406,12 @@ begin
   Inc(GFakeCalls);
 end;
 
+procedure FakeReadPixels(AX: GLint; AY: GLint; AWidth: GLsizei; AHeight: GLsizei; AFormat: GLenum; AType: GLenum;
+  APixels: PGLvoid); stdcall;
+begin
+  Inc(GFakeCalls);
+end;
+
 { TTestD3BackendGlDevice }
 
 procedure TTestD3BackendGlDevice.AddFake(const ASlot: PPointer; const AFake: Pointer);
@@ -489,6 +495,7 @@ begin
   AddFake(@@glCopyTexImage2D, @FakeCopyTexImage2D);
   AddFake(@@glCopyTexSubImage2D, @FakeCopyTexSubImage2D);
   AddFake(@@glTexSubImage2D, @FakeTexSubImage2D);
+  AddFake(@@glReadPixels, @FakeReadPixels);
   FInstaller := TGlHookInstaller.Create(CreateGlHookTable);
 end;
 
@@ -624,6 +631,8 @@ begin
   ADevice.CopyTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8, 1, 2, 64, 32, 0);
   ADevice.CopyTexSubImage2D(GL_TEXTURE_2D, 0, 63, 0, 64, 2, 1, 32);
   ADevice.TexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, 2, 2, GL_RGBA, GL_UNSIGNED_BYTE, @GMatrix[0]);
+  // #297: the screenshot of a save
+  ADevice.ReadPixels(0, 0, 320, 240, GL_RGB, GL_UNSIGNED_BYTE, @GMatrix[0]);
 end;
 
 class procedure TTestD3BackendGlDevice.DriveTheState(const ADevice: ID3GlDevice);
@@ -671,6 +680,7 @@ begin
   Assert.Contains(LThunks, 'glProgramEnvParameter4fvARB($8620,4,h:');
   Assert.Contains(LThunks, 'glTexSubImage2D($0DE1,0,0,0,2,2,$1908,$1401,h:');
   Assert.Contains(LThunks, 'glCopyTexImage2D($0DE1,0,$8051,1,2,64,32,0)');
+  Assert.Contains(LThunks, 'glReadPixels(0,0,320,240,$1907,$1401,');
 end;
 
 procedure TTestD3BackendGlDevice.DovrebbeScrivereLeStesseRigheConLoStato;

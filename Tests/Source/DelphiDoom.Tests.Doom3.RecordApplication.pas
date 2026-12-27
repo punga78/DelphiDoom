@@ -12,7 +12,7 @@ unit DelphiDoom.Tests.Doom3.RecordApplication;
 interface
 
 uses
-  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Wad.Fs.Intf, DelphiDoom.Tests.Wad.MemoryWriteDisk;
+  System.SysUtils, System.Classes, DUnitX.TestFramework, DelphiDoom.Wad.Fs.Intf, DelphiDoom.Tests.Wad.MemoryWriteDisk;
 
 type
   /// <summary>
@@ -43,6 +43,14 @@ type
     /// <summary>Without -events died stops the recording, as before</summary>
     [Test]
     procedure SenzaEventsLaMorteDovrebbeFermareLaRegistrazione;
+    /// <summary>
+    ///   saveGame writes savegames/slot.tga: the view of the player drawn in the crop of 320 x 240 of the virtual
+    ///   screen (on a window of 800 x 600: 400 x 300) and read back in a frame of its own, without a swap; the
+    ///   recorder gives no pixels, so they are black with the alpha at 255, rows from the bottom. The autosave has
+    ///   none. Before, no .tga was written
+    /// </summary>
+    [Test]
+    procedure UnSalvataggioDovrebbeScrivereLaSchermataTga;
   end;
 
 implementation
@@ -110,6 +118,51 @@ begin
   Assert.AreEqual(D3_EXIT_FAILURE, Run(['-frames', '80', '+map', 'a', '+wait', '20', '+script',
     TTestDoom3SyntheticGame.DIE_SCRIPT]), Output);
   Assert.IsTrue(Output.Contains('no map is running'), Output);
+end;
+
+procedure TTestDoom3RecordApplication.UnSalvataggioDovrebbeScrivereLaSchermataTga;
+const
+  WIDTH = 400;
+  HEIGHT = 300;
+var
+  LStream: TStream;
+  LTga: TBytes;
+  LCalls: string;
+  LIndex: Integer;
+  LScreenshot: Integer;
+begin
+  Assert.AreEqual(D3_EXIT_OK, Run(['-frames', '30', '-width', '800', '-height', '600', '+map', 'a', '+wait', '10',
+    '+saveGame', 'slot']), Output);
+  // one: the autosave at the start of the map has none
+  Assert.IsTrue(Output.Contains('save screenshots: 1'), Output);
+  // the frame of the screenshot is not a frame of the game
+  Assert.IsTrue(Output.Contains('backend frames: 30 recorded (from frame 1, 800 x 600)'), Output);
+  LStream := FDisk.OpenRead('c:\save\base\savegames\slot.tga');
+  Assert.IsNotNull(LStream, 'the screenshot');
+  try
+    SetLength(LTga, LStream.Size);
+    LStream.ReadBuffer(LTga[0], LStream.Size);
+  finally
+    LStream.Free;
+  end;
+  Assert.AreEqual(18 + WIDTH * HEIGHT * 4, Integer(Length(LTga)), 'header and pixels');
+  Assert.AreEqual(2, Integer(LTga[2]), 'uncompressed');
+  Assert.AreEqual(WIDTH, Integer(LTga[12]) + Integer(LTga[13]) * 256, 'width');
+  Assert.AreEqual(HEIGHT, Integer(LTga[14]) + Integer(LTga[15]) * 256, 'height');
+  Assert.AreEqual(32, Integer(LTga[16]), 'bits');
+  Assert.AreEqual(0, Integer(LTga[17]), 'rows from the bottom');
+  for LIndex := 0 to WIDTH * HEIGHT - 1 do
+    if (LTga[18 + LIndex * 4] <> 0) or (LTga[18 + LIndex * 4 + 3] <> $FF) then
+      Assert.Fail(Format('pixel %d', [LIndex]));
+  // the description still says no screenshot on line 3, as the original
+  Assert.IsTrue(FDisk.ReadText('c:\save\base\savegames\slot.txt').EndsWith('""'#10), 'description');
+  // the lines of a frame come before its FRAME line: those of the screenshot end with the read of the back buffer
+  LCalls := TFile.ReadAllText(FCallsFile);
+  LScreenshot := LCalls.IndexOf('FRAME screenshot 11 ');
+  Assert.IsTrue(LScreenshot > 0, 'the frame of the screenshot');
+  Assert.IsTrue(LCalls.Substring(0, LScreenshot).EndsWith('glReadBuffer($0405)'#10 +
+    Format('glReadPixels(0,0,%d,%d,$1907,$1401,ptr)', [WIDTH, HEIGHT]) + #10),
+    'the back buffer read at the end of the frame');
 end;
 
 end.

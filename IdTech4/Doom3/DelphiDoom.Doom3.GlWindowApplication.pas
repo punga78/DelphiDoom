@@ -98,7 +98,9 @@ uses
   DelphiDoom.Doom3.MapBackend,
   DelphiDoom.Doom3.EventsFile,
   DelphiDoom.Doom3.SessionMapsLine,
-  DelphiDoom.Doom3.RenderReport;
+  DelphiDoom.Doom3.RenderReport,
+  DelphiDoom.Doom3.SaveScreenshot.Intf,
+  DelphiDoom.Doom3.MapScreenshot;
 
 const
   SUsage = 'usage: Doom3 -glwindow [-frames N] [-width W] [-height H] [-events <file>] +set fs_basepath <folder> ' +
@@ -110,6 +112,7 @@ const
   SDone = 'backend: %d frames drawn, %d failures';
   SFirstFailure = 'backend first failure: %s';
   SPreparations = 'backend prepared %d times: once for every map loaded while frames were drawn';
+  SScreenshots = 'save screenshots: %d';
   SDevicesRead = 'input: the keyboard and the mouse of the window';
   SMenuQuit = 'the menu quit the program in frame %d';
   SContextsNil = 'AContexts';
@@ -250,6 +253,8 @@ var
   LConfig: TD3BackendRendererConfig;
   LGoesOn: Boolean;
   LRunning: Boolean;
+  LScreenshot: TD3MapScreenshot;
+  LScreenshotRef: ID3SaveScreenshot;
 begin
   // the map command runs in the first frame: the backend needs its declarations and its world
   AEngine.RunFrame;
@@ -284,6 +289,14 @@ begin
     end;
     LMapBackend := TD3MapBackend.Create(AEngine, LDevice, LConfig, LLog, LContext);
     LMapBackend.Prepare;
+    // the screenshot of a save: the crop on the window of the start (glConfig.vidWidth, vidHeight)
+    LScreenshot := TD3MapScreenshot.Create(LMapBackend, LContext.ClientWidth, LContext.ClientHeight,
+      function: Integer
+      begin
+        Result := LFrame;
+      end, nil);
+    LScreenshotRef := LScreenshot;
+    AEngine.SessionSaves.Screenshot := LScreenshotRef;
     LNext := FEnvironment.Clock.Steps(MILLISECONDS_PER_SECOND);
     LRunning := True;
     while LRunning and LContext.Pump and ((FCommandLine.Frames <= 0) or (LFrame <= FCommandLine.Frames)) and
@@ -319,7 +332,13 @@ begin
       Print(Format(SPreparations, [LMapBackend.Preparations]));
     if LGoesOn then
       Print(TD3SessionMapsLine.Line(AEngine.Session, LFrame));
+    // only with a save that is not an autosave: the lines of the other runs do not change
+    if LScreenshot.Captures > 0 then
+      Print(Format(SScreenshots, [LScreenshot.Captures]));
   finally
+    // the screenshot draws with the backend: it goes first
+    AEngine.SessionSaves.Screenshot := nil;
+    LScreenshotRef := nil;
     // the devices of the window stop before the window goes (IN_DeactivateMouse, Sys_ShutdownInput)
     if Assigned(FLive) then
       FLive.Detach;

@@ -863,3 +863,18 @@ su file sintetici.
 - **Test**: `Tests.D3Backend` **290** (nuovi: `MegaTextureParity` 6, `MegaTexture` 16, `MegaTextureGl` 4,
   `MegaTextureShaderPass` 3 sull'ordine delle chiamate nel dispositivo che registra), `Tests.D3BackendScene` **62** (61 passati,
   1 ignorato come prima; nuovo `DeclMaterial` 1), a Win32 e Win64.
+
+## La schermata dei salvataggi (2026-12-27, #297)
+
+- `ID3GlDevice` + `ReadPixels` in coda (63 funzioni; il thunk di `glReadPixels` c'era gia' tra quelli del renderer
+  storico: `Genera-Thunks.ps1` non rilanciato); `TD3RecordingGlDevice` scrive la riga e non tocca il buffer (nessun
+  pixel). `TD3BackendRenderer.CaptureFrame` (la coda di `CaptureRenderToFile`): `RC_SET_BUFFER` e i comandi delle
+  scene **senza** `RC_SWAP_BUFFERS` (`RenderFrame` e `CaptureFrame` passano da `ExecuteFrame`), poi
+  `glReadBuffer(GL_BACK)` e `glReadPixels` di `( larghezza + 3 ) * altezza` pixel RGB, con le eccezioni in virgola
+  mobile mascherate. `TD3TgaFile` (`TgaFile`, GPL v3): `R_WriteTGA` (tipo 2, 32 bit, RGBA scritti BGRA con l'alfa dei
+  pixel, bit di flip solo senza `flipVertical`) e la conversione a RGBA con alfa 255 copiata pixel per pixel come il C++
+  (il riempimento delle righe non si toglie: con una larghezza la cui riga di 3 byte non e' multipla di 4 le righe
+  scivolano, come nell'originale). Non e' l'encoder di `Framework\Sistema\Screenshot` (righe BGRA, alfa forzato).
+- Chi la usa: `TD3MapScreenshot` di `IdTech4\Doom3` (sezione "Schermata `.tga` dei salvataggi" del suo `CLAUDE.md`).
+- **Test**: `D3Backend.TgaFile` (4 test, 5 casi), `D3Backend.GlDevice` (la riga sotto i thunk uguale a quella del
+  registratore). **Non provato**: `glReadPixels` su un driver vero.
