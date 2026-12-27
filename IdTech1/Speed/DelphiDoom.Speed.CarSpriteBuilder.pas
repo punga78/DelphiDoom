@@ -16,7 +16,7 @@ interface
 uses
   System.SysUtils, DelphiDoom.GameData.Intf, DelphiDoom.Models.I3d.Intf,
   DelphiDoom.Models.I3dMeshBuilder.Intf, DelphiDoom.Models.I3dModelRenderer.Intf, DelphiDoom.Models.I3dParser.Intf, DelphiDoom.Speed.Intf,
-  DelphiDoom.Speed.CarSpriteRenderer;
+  DelphiDoom.Speed.CarSpriteRenderer, DelphiDoom.Speed.CarPictures.Types;
 
 const
   /// <summary>The sprite name of car N is this prefix and N as two digits (CR00..CR39)</summary>
@@ -40,7 +40,6 @@ type
     FPitch: Single;
     FTransparent: Byte;
     FTextureSource: ISpeedTextureSource;
-    procedure ApplyTextures(const ARenderer: TSpeedCarSpriteRenderer; ACar: Integer);
     function Transpose(const AImage: TSpeedCarSpriteImage): TBytes;
     function SpriteNameOf(ACar: Integer): string;
   public
@@ -73,6 +72,12 @@ type
     /// Renders the scenery models as the sprites XPhh from five stored rotations and returns their ACTORDEF text; returns an empty text when PLAYPAL or COLORMAP are not yet in the WAD.
     /// </summary>
     function BuildScenery(const AContainer: ISpeedContainer; const AWad: IGameWadComposer): string;
+    /// <summary>
+    ///   Puts on the model loaded in ARenderer the livery of car ACar: each texture of the model that the table of
+    ///   the cars replaces (OriginalTexture1/2 -> Texture1/2) becomes the picture that ASource has, when it has it
+    /// </summary>
+    class procedure ApplyLivery(const ARenderer: TSpeedCarSpriteRenderer; const ASource: ISpeedTextureSource;
+      ACar: Integer); static;
   end;
 
 implementation
@@ -130,12 +135,17 @@ begin
       Result[LColumn * AImage.Height + LRow] := AImage.Pixels[LRow * AImage.Width + LColumn];
 end;
 
-procedure TSpeedCarSpriteBuilder.ApplyTextures(const ARenderer: TSpeedCarSpriteRenderer; ACar: Integer);
+class procedure TSpeedCarSpriteBuilder.ApplyLivery(const ARenderer: TSpeedCarSpriteRenderer;
+  const ASource: ISpeedTextureSource; ACar: Integer);
 var
   LPairs: array[0..1, 0..1] of string;
   LIndex, LWidth, LHeight, LTexture: Integer;
   LRgba: TBytes;
 begin
+  if not Assigned(ARenderer) then
+    raise EArgumentNilException.Create('ARenderer');
+  if not Assigned(ASource) then
+    raise EArgumentNilException.Create('ASource');
   LPairs[0, 0] := RACING_CAR_DATA[ACar].OriginalTexture1;
   LPairs[0, 1] := RACING_CAR_DATA[ACar].Texture1;
   LPairs[1, 0] := RACING_CAR_DATA[ACar].OriginalTexture2;
@@ -145,7 +155,7 @@ begin
     if LPairs[LIndex, 1] = '' then
       Continue;
     LTexture := ARenderer.TextureIndexOf(LPairs[LIndex, 0]);
-    if (LTexture >= 0) and FTextureSource.TryLoad(LPairs[LIndex, 1], LWidth, LHeight, LRgba) then
+    if (LTexture >= 0) and ASource.TryLoad(LPairs[LIndex, 1], LWidth, LHeight, LRgba) then
       ARenderer.OverrideTexture(LTexture, ARenderer.ToPalette(LRgba, LWidth, LHeight));
   end;
 end;
@@ -211,7 +221,7 @@ begin
       begin
         // the textures of the data: true colors, no variant
         LVariant := 0;
-        ApplyTextures(LRenderer, LCar);
+        ApplyLivery(LRenderer, FTextureSource, LCar);
       end;
       for LStep := 0 to High(ROTATIONS) do
       begin

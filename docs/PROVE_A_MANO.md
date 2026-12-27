@@ -182,7 +182,7 @@ Valore altissimo: tutto cio' che si sa viene da un copione automatico. **Build**
 
 ### C3. Menu di New race, campionato, cambio manuale
 - [ ] **Comando**: `bin\Win32\Release\Speed\SpeedHaste32.exe` e scegliere New race (pista, auto, giri, cambio, tipo di gioco, difficolta'); per il cambio manuale `-manual` con i tasti `key_gearup`/`key_geardown` del `.ini`.
-- **Osservare**: le immagini dei menu sono rese con il **testo** (non ci sono le immagini di Doom); dopo la gara risultato, classifica, record, campionato che passa da E1M1 a E1M2; la marcia sale e scende. E1M3..E1M8 non sono nello shareware.
+- **Osservare**: le immagini dei menu sono rese con il **testo** (non ci sono le immagini di Doom); dopo la gara risultato, classifica, record, campionato che passa da E1M1 a E1M2; la marcia sale e scende. E1M3..E1M8 non sono nello shareware. **Auto del menu (#290)**: in basso a destra l'auto scelta gira (un giro in circa 18 secondi), disegnata dal suo modello I3D come nella schermata della scelta dell'auto del fork; con `TEXTURES\*.png` accanto a `SPEEDH.JCL` ha la sua livrea. Lo shareware ha i 12 modelli delle 40 auto; un modello che manca o non si legge lascia l'auto senza immagine con un avviso nello stdout. Lo stesso in `GLSpeedHaste32` (il menu passa da `SCN_TMP` anche li').
 
 ### C4. Joystick
 - [ ] **Comando**: come C1; abilitare il joystick come in A4. **Osservare**: sterzo e acceleratore su assi e pulsanti. (La documentazione non cita un joystick per Speed: **da verificare**.)

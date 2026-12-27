@@ -50,6 +50,10 @@ type
     procedure DovrebbeNonAggiungereIlModeldefSenzaModelliLeggibili;
     [Test]
     procedure DovrebbeLegareIModelliDelloSharewareAgliAttoriDellActordef;
+    [Test]
+    procedure DovrebbeNonDarePalettePrimaDiUnaConversione;
+    [Test]
+    procedure DovrebbeDareLePaletteDellUltimaConversione;
   end;
 
 implementation
@@ -57,9 +61,32 @@ implementation
 uses
   System.Classes, System.IOUtils, DelphiDoom.Logging.Intf, DelphiDoom.Models.Factory,
   DelphiDoom.Models.Definition.Types, DelphiDoom.Models.Definition.Intf, DelphiDoom.Models.ModelDefinitionSink.Intf,
-  DelphiDoom.Speed.FileSource.Intf, DelphiDoom.Tests.Speed.JclBuilder, DelphiDoom.Tests.Models.I3dFileBuilder;
+  DelphiDoom.Speed.FileSource.Intf, DelphiDoom.Speed.GamePalettes.Intf, DelphiDoom.Tests.Speed.JclBuilder,
+  DelphiDoom.Tests.Models.I3dFileBuilder;
 
 { TTestSpeedEngineDataConverter }
+
+procedure TTestSpeedEngineDataConverter.DovrebbeNonDarePalettePrimaDiUnaConversione;
+var
+  LPlayPal, LColorMap: TBytes;
+begin
+  Assert.IsFalse((FKeepAlive as ISpeedGamePalettes).TryGetPalettes(LPlayPal, LColorMap));
+  Assert.AreEqual(0, Integer(Length(LPlayPal)));
+  Assert.AreEqual(0, Integer(Length(LColorMap)));
+end;
+
+procedure TTestSpeedEngineDataConverter.DovrebbeDareLePaletteDellUltimaConversione;
+var
+  LWad, LPlayPal, LColorMap: TBytes;
+begin
+  WriteFile(TJclBuilder.SyntheticGame);
+
+  Assert.IsTrue(FKeepAlive.TryConvert(FFileName, LWad));
+
+  Assert.IsTrue((FKeepAlive as ISpeedGamePalettes).TryGetPalettes(LPlayPal, LColorMap));
+  Assert.IsTrue(Length(LPlayPal) >= 768, 'PLAYPAL');
+  Assert.IsTrue(Length(LColorMap) >= 34 * 256, 'COLORMAP');
+end;
 
 procedure TTestSpeedEngineDataConverter.Setup;
 begin
