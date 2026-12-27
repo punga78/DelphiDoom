@@ -5,7 +5,9 @@
 {  The one place that knows the concrete classes of the dedicated server:      }
 {  the console, the file system on the paks, the host of qagame with the       }
 {  botlib, the server in memory, the network on a wire in memory, the client   }
-{  without a screen and the main loop.                                         }
+{  without a screen and the main loop. The order of sv_banFile and            }
+{  "rehashbans" (SV_Init), of NET_SetMulticast6 and of "game_restart"          }
+{  follows ioquake3 (GPL v2 or later, issue #295).                             }
 {                                                                              }
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }

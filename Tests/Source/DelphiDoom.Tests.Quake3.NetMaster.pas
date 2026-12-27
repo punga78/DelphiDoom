@@ -133,9 +133,10 @@ begin
     on E: ENetException do
       TTestSkip.Ignore('la porta 27950 o ::1 non si aprono: ' + E.Message);
   end;
+  // net_enabled 11: NET_DISABLEMCAST, no multicast group of the machine is joined
   FServer := CreateProgram(['-noclient', '-listen', '+set', 'net_ip', '127.0.0.1', '+set', 'net_port', '0', '+set',
-    'net_port6', '0', '+set', 'g_gametype', '0', '+set', 'dedicated', '2', '+set', 'sv_master1', AMasterName,
-    '+map', 'oa_dm1'], FServerOutput, 1);
+    'net_port6', '0', '+set', 'net_enabled', '11', '+set', 'g_gametype', '0', '+set', 'dedicated', '2', '+set',
+    'sv_master1', AMasterName, '+map', 'oa_dm1'], FServerOutput, 1);
 end;
 
 procedure TTestQ3NetMaster.CreateClient(const AMasterName: string);

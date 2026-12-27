@@ -16,7 +16,9 @@
 {  version 2 or (at your option) any later version. The legacy protocol of     }
 {  SV_GetChallenge and SV_DirectConnect (client challenge, game name, compat,  }
 {  "challengeResponse %d %d %d", "connectResponse %d") is based on ioquake3    }
-{  (GPL v2 or later).                                                          }
+{  (GPL v2 or later), and so are the ban check of SV_DirectConnect, the        }
+{  multicast group of SV_Startup and SV_Shutdown and the choice of the         }
+{  heartbeat of ioquake3 (issue #295).                                         }
 {                                                                              }
 {******************************************************************************}
 {$Q-}

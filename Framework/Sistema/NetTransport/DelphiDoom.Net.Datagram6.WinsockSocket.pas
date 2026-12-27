@@ -17,8 +17,8 @@ type
   /// <summary>
   ///   One non blocking UDP socket on IPv6, bound to the address it is given. A connection reset reported by
   ///   Windows and a datagram longer than the buffer are lost datagrams, not errors. Tested on the loopback ::1
-  ///   only (Tests\Source\DelphiDoom.Tests.Net.Winsock6), never on a real network; the multicast groups
-  ///   (INetMulticast6) were never joined on a real socket
+  ///   only (Tests\Source\DelphiDoom.Tests.Net.Winsock6), never on a real network; no test checks the multicast
+  ///   groups (INetMulticast6) on a real socket
   /// </summary>
   TWinsockDatagramSocket6 = class(TInterfacedObject, INetDatagramSocket6, INetMulticast6)
   strict private

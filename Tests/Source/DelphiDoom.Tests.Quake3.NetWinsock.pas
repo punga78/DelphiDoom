@@ -171,8 +171,9 @@ var
   LArguments: TArray<string>;
   LIndex: Integer;
 begin
+  // net_enabled 11 = IPv4, IPv6 and NET_DISABLEMCAST: a real socket never joins a multicast group of the machine
   LArguments := ['-noclient', '-listen', '+set', 'net_ip', '127.0.0.1', '+set', 'net_port', '0', '+set', 'net_port6',
-    '0', '+set', 'g_gametype', '0', '+map', 'oa_dm1'];
+    '0', '+set', 'net_enabled', '11', '+set', 'g_gametype', '0', '+map', 'oa_dm1'];
   for LIndex := 0 to High(AExtra) do
     LArguments := LArguments + [AExtra[LIndex]];
   if AWithIpv6 then
@@ -281,6 +282,9 @@ begin
   StepUntilPlaying(FClient6, FClient6Output);
   for LFrames := 1 to 300 do
     Step(1);
+  // NET_DISABLEMCAST of CreateServer: the running server did not join a group of the machine
+  Assert.IsTrue(Assigned(FServer.Parts.Multicast), 'the group of the IPv6 socket');
+  Assert.IsFalse(FServer.Parts.Multicast.Joined, 'no real multicast group');
   Assert.AreEqual(1, FServer.Parts.Server.ConnectedCount, FServerOutput.ToString);
   LSlot := SlotOfIp('[::1]:');
   Assert.IsTrue(LSlot >= 0, 'ip [::1]:porta nello userinfo: ' + FServerOutput.ToString);

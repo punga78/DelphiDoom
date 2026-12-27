@@ -41,7 +41,7 @@ type
   ///   socket bound to every address ("::") or to a multicast address joins with itself; one bound to an address
   ///   opens a socket on the group (Socket6 of this object, read by the server as a second IPv6 socket) and uses
   ///   ip6_socket if it cannot. As the C, a group that ip6_socket could not join is still "joined" (a second Join
-  ///   does nothing). Written from the C of Reference\ioquake3; a real group was never joined (the tests use a socket
+  ///   does nothing). Written from the C of Reference\ioquake3; no test checks a real group (the tests use a socket
   ///   in memory): the names of net_mcast6addr are not resolved, only numbers
   /// </summary>
   // stile-ok: S05 record dei parametri usato solo da questa classe
