@@ -8,7 +8,8 @@
 {  TurnToEntity, FacingIdeal, GetTurnDelta, GetCurrentYaw, Get/SetTurnRate,    }
 {  AnimTurn, SetTalkState, MoveToEntity, MoveToPosition, MoveStatus,          }
 {  WaitMove, Get/SetMoveType, SaveMove, RestoreMove, GetObstacle, Kill,       }
-{  RealKill, BecomeRagdoll, StopRagdoll, WaitAction and StopThinking).         }
+{  RealKill, SetHealth, BecomeRagdoll, StopRagdoll, WaitAction and            }
+{  StopThinking).                                                              }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -37,8 +38,9 @@ type
   ///   <c>allowMovement</c>, <c>setBoneMod</c>, the turning ones, <c>setTalkState</c> and the ones of the move:
   ///   <c>moveToEntity</c>, <c>moveToPosition</c>, <c>moveStatus</c>, <c>waitMove</c>, <c>getMoveType</c>,
   ///   <c>setMoveType</c>, <c>saveMove</c>, <c>restoreMove</c> and <c>getObstacle</c>; and the death: <c>kill</c>
-  ///   (which posts <c>&lt;kill&gt;</c>), <c>becomeRagdoll</c>, <c>stopRagdoll</c>, <c>waitAction</c>,
-  ///   <c>stopThinking</c>. <c>heardSound</c> answers the actor heard in the last frame (TD3AIEnemy.HeardSound).
+  ///   (which posts <c>&lt;kill&gt;</c>), <c>setHealth</c>, <c>becomeRagdoll</c>, <c>stopRagdoll</c>,
+  ///   <c>waitAction</c>, <c>stopThinking</c>. <c>heardSound</c> answers the actor heard in the last frame
+  ///   (TD3AIEnemy.HeardSound).
   /// </summary>
   TD3AIEvents = class sealed
   strict private
@@ -132,6 +134,12 @@ begin
     procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
     begin
       TD3AI(ATarget).PostEventMS(LRealKill, 0);
+    end);
+  AType.AddEvent(ARegistry.Define('setHealth', 'f'),
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      // health = newHealth: a float into an int
+      TD3AI(ATarget).SetHealth(Trunc(AArgs[0].FloatValue));
     end);
   AType.AddEvent(ARegistry.Define('becomeRagdoll', '', 'd'),
     procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)

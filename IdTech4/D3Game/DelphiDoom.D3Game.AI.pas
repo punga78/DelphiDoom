@@ -156,6 +156,8 @@ type
     ///   after the event (the original stops the thread that calls it, which is that one in the scripts)
     /// </summary>
     procedure StopThinking;
+    /// <summary>idAI::Event_SetHealth: the health, the damage taken again and AI_DEAD from the sign of the health</summary>
+    procedure SetHealth(const AHealth: Integer);
     /// <summary>idAI::Hide: not solid, no damage, silent</summary>
     procedure Hide; override;
     /// <summary>idAI::Show</summary>
@@ -1649,6 +1651,13 @@ procedure TD3AI.StopThinking;
 begin
   BecomeInactive(D3_TH_THINK);
   ScriptDoneProcessing;
+end;
+
+procedure TD3AI.SetHealth(const AHealth: Integer);
+begin
+  ChangeHealth(AHealth);
+  TakeDamage := True;
+  SetFlag(SDead, AHealth <= 0);
 end;
 
 procedure TD3AI.DormantBegin;

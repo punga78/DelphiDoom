@@ -59,6 +59,9 @@ type
     /// <summary>A physics that does not move by itself has no velocity</summary>
     [Test]
     procedure GetLinearVelocityDovrebbeEssereZeroPerUnEntitaFerma;
+    /// <summary>setHealth: the health (a float into an int), the damage taken again, AI_DEAD from its sign</summary>
+    [Test]
+    procedure SetHealthDovrebbeCambiareLaSaluteEAiDead;
     /// <summary>Without navigation the travel distance is the distance in the plane (idVec2::LengthFast)</summary>
     [Test]
     procedure TravelDistanceSenzaNavigazioneDovrebbeEssereLaDistanzaNelPiano;
@@ -86,7 +89,8 @@ const
     'scriptEvent float travelDistanceToPoint( vector pos );'#10 +
     'scriptEvent float travelDistanceToEntity( entity ent );'#10 +
     'scriptEvent float travelDistanceBetweenPoints( vector source, vector dest );'#10 +
-    'object watcher { void init(); };'#10 +
+    'scriptEvent void setHealth( float health );'#10 +
+    'object watcher { boolean AI_DEAD; void init(); };'#10 +
     'void watcher::init() {'#10'%s'#10'  while( 1 ) { sys.waitFrame(); }'#10'}'#10;
   SDefinitions =
     'model test_cube {'#10 +
@@ -220,6 +224,19 @@ begin
   Compose(
     '  if ( $plain1.getLinearVelocity() == ''0 0 0'' ) { setKey( "still", "ok" ); }');
   Assert.AreEqual('ok', Key('still'), FLog.Entries.Text);
+end;
+
+procedure TTestD3GameEntityPlaceEvents.SetHealthDovrebbeCambiareLaSaluteEAiDead;
+begin
+  Compose(
+    '  setHealth( 0 );'#10 +
+    '  if ( AI_DEAD ) { setKey( "dead", "yes" ); }'#10 +
+    '  setHealth( 7.9 );'#10 +
+    '  if ( !AI_DEAD ) { setKey( "alive", "yes" ); }');
+  Assert.AreEqual('yes', Key('dead'), 'health 0: AI_DEAD ' + FLog.Entries.Text);
+  Assert.AreEqual('yes', Key('alive'), 'health 7: not dead');
+  Assert.AreEqual(7, Entity('watcher1').Health, 'the float truncated');
+  Assert.IsTrue(Entity('watcher1').TakeDamage, 'fl.takedamage');
 end;
 
 procedure TTestD3GameEntityPlaceEvents.TravelDistanceSenzaNavigazioneDovrebbeEssereLaDistanzaNelPiano;
