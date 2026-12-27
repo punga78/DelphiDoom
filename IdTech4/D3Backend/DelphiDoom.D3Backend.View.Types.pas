@@ -22,7 +22,7 @@ unit DelphiDoom.D3Backend.View.Types;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3,
+  DelphiDoom.IdLib.Math.Vec3,
   DelphiDoom.Geometry.Plane,
   DelphiDoom.D3Render.ScreenRect,
   DelphiDoom.D3Render.Types,
@@ -153,7 +153,7 @@ type
     /// <summary>isXraySubview (2026-12-20, slice 6)</summary>
     IsXraySubview: Boolean;
     /// <summary>renderView.vieworg: the eye in the world (the program environment, the fog)</summary>
-    ViewOrigin: TGeoVec3;
+    ViewOrigin: TIdVec3;
     /// <summary>The world space (worldSpace) is in Spaces at WorldSpace: a fog light draws its frustum in it</summary>
     HasWorldSpace: Boolean;
     /// <summary>The index of the world space in Spaces, when HasWorldSpace</summary>

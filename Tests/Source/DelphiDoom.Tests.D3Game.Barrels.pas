@@ -100,7 +100,7 @@ type
 implementation
 
 uses
-  System.Math, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.DoomScript.Types,
+  System.Math, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.DoomScript.Types,
   DelphiDoom.Collision.Types, DelphiDoom.Collision.Intf, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Entity,
   DelphiDoom.D3Game.Debris, DelphiDoom.D3Game.SaveClassTable,
   DelphiDoom.D3Game.SaveGame.Intf, DelphiDoom.D3Game.WorldSaveClasses, DelphiDoom.D3Game.GameSaveGame,

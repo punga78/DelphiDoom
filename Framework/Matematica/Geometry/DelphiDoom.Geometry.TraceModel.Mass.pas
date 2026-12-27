@@ -22,14 +22,14 @@ unit DelphiDoom.Geometry.TraceModel.Mass;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.TraceModel;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.TraceModel;
 
 type
   /// <summary>Mass, center of mass and inertia tensor (about the center of mass) of a trace model</summary>
   TTraceModelMassProperties = record
     Mass: Single;
-    CenterOfMass: TGeoVec3;
-    InertiaTensor: TGeoMat3;
+    CenterOfMass: TIdVec3;
+    InertiaTensor: TIdMat3;
   end;
 
   /// <summary>The volume integrals of a trace model (B. Mirtich's method, as idTraceModel does it)</summary>
@@ -53,9 +53,9 @@ type
 
       TVolumeIntegrals = record
         T0: Single;
-        T1: TGeoVec3;
-        T2: TGeoVec3;
-        TP: TGeoVec3;
+        T1: TIdVec3;
+        T2: TIdVec3;
+        TP: TIdVec3;
       end;
     class procedure ProjectionIntegrals(const AModel: TTraceModel; const APoly, AAxisA, AAxisB: Integer;
       out AResult: TProjectionIntegrals); static;
@@ -91,7 +91,7 @@ class procedure TTraceModelMass.ProjectionIntegrals(const AModel: TTraceModel; c
 var
   LIndex: Integer;
   LEdgeNum: Integer;
-  LFirst, LSecond: TGeoVec3;
+  LFirst, LSecond: TIdVec3;
   A0, A1, DA: Single; // stile-ok: S09 nomi delle formule di idTraceModel
   B0, B1, DB: Single; // stile-ok: S09 nomi delle formule di idTraceModel
   A0_2, A0_3, A0_4, B0_2, B0_3, B0_4: Single; // stile-ok: S09 nomi delle formule di idTraceModel
@@ -164,7 +164,7 @@ class procedure TTraceModelMass.PolygonIntegrals(const AModel: TTraceModel; cons
   AAxisC: Integer; out AResult: TPolygonIntegrals);
 var
   LProjection: TProjectionIntegrals;
-  LNormal: TGeoVec3;
+  LNormal: TIdVec3;
   LW, K1, K2, K3, K4: Single; // stile-ok: S09 nomi delle formule di idTraceModel
   NA, NB: Single; // stile-ok: S09 nomi delle formule di idTraceModel
 begin
@@ -206,7 +206,7 @@ var
   LPolygon: TPolygonIntegrals; // stile-ok: S09 nomi delle formule di idTraceModel
   LIndex, A, B, C: Integer; // stile-ok: S09 nomi delle formule di idTraceModel
   NX, NY, NZ, LFirstMoment: Single; // stile-ok: S09 nomi delle formule di idTraceModel
-  LNormal: TGeoVec3;
+  LNormal: TIdVec3;
 begin
   AResult := Default(TVolumeIntegrals);
   for LIndex := 0 to AModel.NumPolys - 1 do
@@ -254,7 +254,7 @@ class function TTraceModelMass.Compute(const AModel: TTraceModel; const ADensity
 var
   LVolume: TTraceModel;
   LIntegrals: TVolumeIntegrals;
-  LCenter: TGeoVec3;
+  LCenter: TIdVec3;
   LInverseVolume: Single;
   XX, YY, ZZ, XY, YZ, ZX: Single; // stile-ok: S09 nomi delle formule di idTraceModel
 begin
@@ -276,8 +276,8 @@ begin
   if LIntegrals.T0 = 0 then
   begin
     Result.Mass := 1.0;
-    Result.CenterOfMass := TGeoVec3.Origin;
-    Result.InertiaTensor := TGeoMat3.Identity;
+    Result.CenterOfMass := TIdVec3.Create(0, 0, 0);
+    Result.InertiaTensor := TIdMat3.Identity;
     Exit;
   end;
 
@@ -301,7 +301,7 @@ begin
   YZ := YZ + Result.Mass * LCenter.Y * LCenter.Z;
   ZX := ZX + Result.Mass * LCenter.Z * LCenter.X;
 
-  Result.InertiaTensor := TGeoMat3.Make(XX, XY, ZX, XY, YY, YZ, ZX, YZ, ZZ);
+  Result.InertiaTensor := TIdMat3.Create(XX, XY, ZX, XY, YY, YZ, ZX, YZ, ZZ);
 end;
 
 end.

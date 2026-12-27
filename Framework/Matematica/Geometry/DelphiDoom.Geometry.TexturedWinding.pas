@@ -21,7 +21,7 @@ unit DelphiDoom.Geometry.TexturedWinding;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Bounds,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Bounds,
   DelphiDoom.Geometry.TexturedPoint;
 
 const
@@ -135,7 +135,7 @@ var
   LNewCount, LMaxPoints, LIndex, LAxis: Integer;
   LDot: Single;
   LP1, LP2, LMid: TGeoTexturedPoint;
-  LNormal: TGeoVec3;
+  LNormal: TIdVec3;
 begin
   LNormal := APlane.Normal;
   LCounts[PLANESIDE_FRONT] := 0;
@@ -231,7 +231,7 @@ var
   LFrontCount, LIndex, LAxis: Integer;
   LDot: Single;
   LP1, LP2, LMid: TGeoTexturedPoint;
-  LNormal: TGeoVec3;
+  LNormal: TIdVec3;
 begin
   LNormal := APlane.Normal;
   LCounts[PLANESIDE_FRONT] := 0;
@@ -323,7 +323,7 @@ end;
 
 procedure TGeoTexturedWinding.GetPlane(out APlane: TGeoPlane);
 var
-  LCenter, LDir1, LDir2: TGeoVec3;
+  LCenter, LDir1, LDir2: TIdVec3;
   LIndex: Integer;
 begin
   if FCount < 3 then

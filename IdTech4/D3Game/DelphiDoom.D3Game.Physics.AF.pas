@@ -38,7 +38,7 @@ unit DelphiDoom.D3Game.Physics.AF;
 interface
 
 uses
-  System.Generics.Collections, DelphiDoom.IdLib.Math.Vec2, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3,
+  System.Generics.Collections, DelphiDoom.IdLib.Math.Vec2, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.MathCore.Float.Rotation, DelphiDoom.MathCore.Float.Vec6, DelphiDoom.MathCore.Float.VecX,
   DelphiDoom.MathCore.Float.MatX, DelphiDoom.MathCore.Float.Lcp.Intf, DelphiDoom.Geometry.Bounds,
   DelphiDoom.Collision.Types, DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.Physics.Impact.Intf,
@@ -414,8 +414,7 @@ implementation
 
 uses
   System.SysUtils, DelphiDoom.IdLib.Math.Math, DelphiDoom.MathCore.Float.Types, DelphiDoom.MathCore.Float.Conversions,
-  DelphiDoom.MathCore.Float.Lcp.Factory, DelphiDoom.Geometry.Vec3, DelphiDoom.D3Game.Types,
-  DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.AF.PushSweep;
+  DelphiDoom.MathCore.Float.Lcp.Factory, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.AF.PushSweep;
 
 const
   SDuplicateBody = 'idPhysics_AF::AddBody: a body with the name ''%s'' already exists.';
@@ -1447,8 +1446,8 @@ begin
   if LOther = FSelf then
     Exit(False);
 
-  LNormal := TD3ClipConvert.ToId(ACollision.C.Normal);
-  LPoint := TD3ClipConvert.ToId(ACollision.C.Point);
+  LNormal := ACollision.C.Normal;
+  LPoint := ACollision.C.Point;
 
   // get info from other entity involved
   LInfo := Default(TD3ImpactInfo);
@@ -1555,8 +1554,8 @@ end;
 
 procedure TD3PhysicsAF.LinkBody(const ABody: TD3AFBody; const AState: PD3AFBodyState);
 begin
-  FClip.Link(ABody.ClipModel, FSelf, ABody.ClipModel.Id, TD3ClipConvert.ToGeo(AState^.WorldOrigin),
-    TD3ClipConvert.ToGeo(AState^.WorldAxis));
+  FClip.Link(ABody.ClipModel, FSelf, ABody.ClipModel.Id, AState^.WorldOrigin,
+    AState^.WorldAxis);
 end;
 
 procedure TD3PhysicsAF.CheckForCollisions;
@@ -1585,13 +1584,13 @@ begin
 
       // if there was a collision
       LCollision.Trace := Default(TCollisionTrace);
-      if FClip.Motion(LCollision.Trace, TD3ClipConvert.ToGeo(LBody.Current^.WorldOrigin),
-        TD3ClipConvert.ToGeo(LBody.Next^.WorldOrigin), LRotation, LBody.ClipModel,
-        TD3ClipConvert.ToGeo(LBody.Current^.WorldAxis), LBody.ClipMask, LPass) then
+      if FClip.Motion(LCollision.Trace, LBody.Current^.WorldOrigin,
+        LBody.Next^.WorldOrigin, LRotation, LBody.ClipModel,
+        LBody.Current^.WorldAxis, LBody.ClipMask, LPass) then
       begin
         // set the next state to the state at the moment of impact
-        LBody.Next^.WorldOrigin := TD3ClipConvert.ToId(LCollision.Trace.EndPos);
-        LBody.Next^.WorldAxis := TD3ClipConvert.ToId(LCollision.Trace.EndAxis);
+        LBody.Next^.WorldOrigin := LCollision.Trace.EndPos;
+        LBody.Next^.WorldAxis := LCollision.Trace.EndAxis;
 
         // add collision to the list
         LCollision.Body := LBody;
@@ -1699,9 +1698,9 @@ begin
 
       // only the linear part of the direction is used by the collision model (the rotational contacts are a FIXME of
       // the original)
-      FClip.Contacts(LFound, D3_AF_MAX_BODY_CONTACTS, TD3ClipConvert.ToGeo(LBody.Current^.WorldOrigin),
-        TD3ClipConvert.ToGeo(LLinear), D3_AF_CONTACT_DEPTH, LBody.ClipModel,
-        TD3ClipConvert.ToGeo(LBody.Current^.WorldAxis), LBody.ClipMask, LPass);
+      FClip.Contacts(LFound, D3_AF_MAX_BODY_CONTACTS, LBody.Current^.WorldOrigin,
+        LLinear, D3_AF_CONTACT_DEPTH, LBody.ClipModel,
+        LBody.Current^.WorldAxis, LBody.ClipMask, LPass);
 
       // merge nearby contacts between the same bodies and assure there are at most three planar contacts between any
       // pair of bodies
@@ -1717,9 +1716,9 @@ begin
             (((LOld.Id = LIndex) and (LInfo.Id = FContactBodies[LKnown])) or
             ((FContactBodies[LKnown] = LIndex) and (LOld.Id = LInfo.Id))) then
           begin
-            if (TD3ClipConvert.ToId(LOld.Point) - TD3ClipConvert.ToId(LInfo.Point)).LengthSqr < Sqr(2.0) then
+            if (LOld.Point - LInfo.Point).LengthSqr < Sqr(2.0) then
               Break;
-            if TIdMath.Fabs(TD3ClipConvert.ToId(LOld.Normal) * TD3ClipConvert.ToId(LInfo.Normal)) > 0.9 then
+            if TIdMath.Fabs(LOld.Normal * LInfo.Normal) > 0.9 then
               Inc(LNumBodyContacts);
           end;
           Inc(LKnown);
@@ -2213,12 +2212,12 @@ end;
 
 function TD3PhysicsAF.GetAbsBoundsMin: TIdVec3;
 begin
-  Result := TD3ClipConvert.ToId(GetAbsBounds.Mins);
+  Result := GetAbsBounds.Mins;
 end;
 
 function TD3PhysicsAF.GetAbsBoundsMax: TIdVec3;
 begin
-  Result := TD3ClipConvert.ToId(GetAbsBounds.Maxs);
+  Result := GetAbsBounds.Maxs;
 end;
 
 { clip models }
@@ -2299,11 +2298,11 @@ begin
     if not LModel.IsTraceModel then
       Continue;
     if Assigned(AModel) then
-      Result := Result or FClip.ContentsModel(TD3ClipConvert.ToGeo(LBody.WorldOrigin), LModel,
-        TD3ClipConvert.ToGeo(LBody.WorldAxis), -1, AModel.Handle, AModel.Origin, AModel.Axis)
+      Result := Result or FClip.ContentsModel(LBody.WorldOrigin, LModel,
+        LBody.WorldAxis, -1, AModel.Handle, AModel.Origin, AModel.Axis)
     else
-      Result := Result or FClip.Contents(TD3ClipConvert.ToGeo(LBody.WorldOrigin), LModel,
-        TD3ClipConvert.ToGeo(LBody.WorldAxis), -1, nil);
+      Result := Result or FClip.Contents(LBody.WorldOrigin, LModel,
+        LBody.WorldAxis, -1, nil);
   end;
 end;
 
@@ -2580,7 +2579,7 @@ var
 begin
   for LContact in FContacts do
     if (LContact.EntityNum = AEntityNum) and ((not ACheckId) or (LContact.Id = AId)) and
-      (TD3ClipConvert.ToId(LContact.Normal) * -FGravityNormal > 0.0) then
+      (LContact.Normal * -FGravityNormal > 0.0) then
       Exit(True);
   Result := False;
 end;
@@ -2620,8 +2619,8 @@ begin
   // the original reads the base body of a figure that always has one
   if FBodies.Count = 0 then
     Exit;
-  AResults.EndPos := TD3ClipConvert.ToGeo(FBodies[0].WorldOrigin + AResults.Fraction * ATranslation);
-  AResults.EndAxis := TD3ClipConvert.ToGeo(FBodies[0].WorldAxis);
+  AResults.EndPos := FBodies[0].WorldOrigin + AResults.Fraction * ATranslation;
+  AResults.EndAxis := FBodies[0].WorldAxis;
 end;
 
 procedure TD3PhysicsAF.ClipRotation(var AResults: TCollisionTrace; const ARotation: TIdRotation;
@@ -2650,8 +2649,8 @@ begin
     Exit;
   // the matrix is a cache of the rotation: it needs a variable
   LPartial := ARotation * AResults.Fraction;
-  AResults.EndPos := TD3ClipConvert.ToGeo(LPartial * FBodies[0].WorldOrigin);
-  AResults.EndAxis := TD3ClipConvert.ToGeo(FBodies[0].WorldAxis * LPartial.ToMat3);
+  AResults.EndPos := LPartial * FBodies[0].WorldOrigin;
+  AResults.EndAxis := FBodies[0].WorldAxis * LPartial.ToMat3;
 end;
 
 procedure TD3PhysicsAF.SaveState;

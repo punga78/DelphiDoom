@@ -24,7 +24,7 @@ unit DelphiDoom.D3Game.Weapon.Melee;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Scanner.IdDict,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Scanner.IdDict,
   DelphiDoom.D3Game.SaveGame.Intf, DelphiDoom.D3Game.Weapon.Melee.Intf;
 
 type
@@ -104,7 +104,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.Collision.Types, DelphiDoom.D3Game.ClipConvert,
+  System.SysUtils, DelphiDoom.Collision.Types,
   DelphiDoom.D3Game.SurfaceTypes;
 
 const
@@ -180,7 +180,7 @@ begin
     // project decal
     LDecal := AWeaponDef.GetString(SStrikeDecal);
     if LDecal <> '' then
-      FHost.ProjectDecal(TD3ClipConvert.ToId(AHit.Trace.C.Point), -TD3ClipConvert.ToId(AHit.Trace.C.Normal),
+      FHost.ProjectDecal(AHit.Trace.C.Point, -AHit.Trace.C.Normal,
         STRIKE_DECAL_DEPTH, True, STRIKE_DECAL_SIZE, LDecal);
     FNextStrikeFx := FHost.GetTime + STRIKE_FX_DELAY;
   end
@@ -189,8 +189,8 @@ begin
 
   Inc(FStrikes);
   FStrikeSmokeStartTime := FHost.GetTime;
-  FStrikePos := TD3ClipConvert.ToId(AHit.Trace.C.Point);
-  FStrikeAxis := -TD3ClipConvert.ToId(AHit.Trace.EndAxis);
+  FStrikePos := AHit.Trace.C.Point;
+  FStrikeAxis := -AHit.Trace.EndAxis;
 end;
 
 function TD3WeaponMelee.Melee(const AViewOrigin: TIdVec3; const AViewAxis, AMuzzleAxis: TIdMat3;
@@ -217,7 +217,7 @@ begin
   begin
     Inc(FHits);
     LPush := FMeleeDef.GetFloat('push');
-    LImpulse := TD3ClipConvert.ToId(LHit.Trace.C.Normal) * (-LPush);
+    LImpulse := LHit.Trace.C.Normal * (-LPush);
 
     if FHost.NoWeapons and FHost.IsActorOrAttachment(LHit.Entity) then
     begin
@@ -226,7 +226,7 @@ begin
       Exit;
     end;
 
-    FHost.ApplyImpulse(LHit.Entity, LHit.Trace.C.Id, TD3ClipConvert.ToId(LHit.Trace.C.Point), LImpulse);
+    FHost.ApplyImpulse(LHit.Entity, LHit.Trace.C.Id, LHit.Trace.C.Point, LImpulse);
 
     if FHost.TakesDamage(LHit.Entity) then
     begin

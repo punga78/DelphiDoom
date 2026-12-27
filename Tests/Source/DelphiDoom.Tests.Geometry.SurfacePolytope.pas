@@ -49,13 +49,13 @@ type
 implementation
 
 uses
-  System.SysUtils, System.Classes, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Bounds,
+  System.SysUtils, System.Classes, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Bounds,
   DelphiDoom.Geometry.Types, DelphiDoom.Geometry.DrawVert, DelphiDoom.Geometry.Surface,
   DelphiDoom.Geometry.Surface.Polytope, DelphiDoom.Tests.Geometry.Golden;
 
 function UnitBounds: TGeoBounds;
 begin
-  Result := TGeoBounds.Make(TGeoVec3.Make(-1, -1, -1), TGeoVec3.Make(1, 1, 1));
+  Result := TGeoBounds.Make(TIdVec3.Create(-1, -1, -1), TIdVec3.Create(1, 1, 1));
 end;
 
 procedure PutSurface(AWriter: TGeoGoldenWriter; ASurface: TGeoSurface);
@@ -173,9 +173,9 @@ begin
   // the original loops on a variable that never changes once a vertex exists (j++ instead of k++)
   LPolytope := TGeoSurfacePolytope.Create;
   try
-    LPolytope.FromPlanes([TGeoPlane.Make(TGeoVec3.Make(1, 0, 0), 1), TGeoPlane.Make(TGeoVec3.Make(-1, 0, 0), 1),
-      TGeoPlane.Make(TGeoVec3.Make(0, 1, 0), 1), TGeoPlane.Make(TGeoVec3.Make(0, -1, 0), 1),
-      TGeoPlane.Make(TGeoVec3.Make(0, 0, 1), 1), TGeoPlane.Make(TGeoVec3.Make(0, 0, -1), 1)]);
+    LPolytope.FromPlanes([TGeoPlane.Make(TIdVec3.Create(1, 0, 0), 1), TGeoPlane.Make(TIdVec3.Create(-1, 0, 0), 1),
+      TGeoPlane.Make(TIdVec3.Create(0, 1, 0), 1), TGeoPlane.Make(TIdVec3.Create(0, -1, 0), 1),
+      TGeoPlane.Make(TIdVec3.Create(0, 0, 1), 1), TGeoPlane.Make(TIdVec3.Create(0, 0, -1), 1)]);
     Assert.AreEqual(8, LPolytope.NumVertices);
     Assert.AreEqual(36, LPolytope.NumIndexes);
     Assert.IsTrue(LPolytope.IsClosed);
@@ -193,7 +193,7 @@ begin
   try
     // one plane alone is a huge quadrilateral (clipped by nothing): not empty, but with no other
     // plane to close it the winding is the base winding
-    LPolytope.FromPlanes([TGeoPlane.Make(TGeoVec3.Make(0, 0, 1), 0)]);
+    LPolytope.FromPlanes([TGeoPlane.Make(TIdVec3.Create(0, 0, 1), 0)]);
     Assert.AreEqual(4, LPolytope.NumVertices);
     Assert.AreEqual(6, LPolytope.NumIndexes);
     LPolytope.Clear;
@@ -211,7 +211,7 @@ begin
   LPolytope := TGeoSurfacePolytope.Create;
   try
     LPolytope.SetupHexahedron(UnitBounds);
-    Assert.AreEqual(PLANESIDE_CROSS, LPolytope.SplitPolytope(TGeoPlane.Make(TGeoVec3.Make(1, 0, 0), 0.25), 0.1,
+    Assert.AreEqual(PLANESIDE_CROSS, LPolytope.SplitPolytope(TGeoPlane.Make(TIdVec3.Create(1, 0, 0), 0.25), 0.1,
       LFront, LBack));
     try
       // each half got the triangles that close the cut
@@ -234,7 +234,7 @@ begin
   LPolytope := TGeoSurfacePolytope.Create;
   try
     LPolytope.SetupOctahedron(UnitBounds);
-    Assert.AreEqual(PLANESIDE_BACK, LPolytope.SplitPolytope(TGeoPlane.Make(TGeoVec3.Make(1, 0, 0), 5), 0.1, LFront,
+    Assert.AreEqual(PLANESIDE_BACK, LPolytope.SplitPolytope(TGeoPlane.Make(TIdVec3.Create(1, 0, 0), 5), 0.1, LFront,
       LBack));
     try
       Assert.AreEqual(0, LFront.NumIndexes);

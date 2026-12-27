@@ -22,7 +22,7 @@ unit DelphiDoom.D3Game.AF.Types;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.MathCore.Float.Vec6,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.MathCore.Float.Vec6,
   DelphiDoom.Models.Anim.Blend.Types;
 
 const

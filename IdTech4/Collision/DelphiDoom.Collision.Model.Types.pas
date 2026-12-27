@@ -17,13 +17,13 @@ unit DelphiDoom.Collision.Model.Types;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3;
+  DelphiDoom.IdLib.Math.Vec3;
 
 type
   /// <summary>A vertex of a collision model (cm_vertex_t)</summary>
   TCmVertex = record
     /// <summary>vertex point</summary>
-    P: TGeoVec3;
+    P: TIdVec3;
     /// <summary>for multi-check avoidance</summary>
     CheckCount: Integer;
     /// <summary>each bit tells at which side this vertex passes one of the trace model edges</summary>
@@ -49,7 +49,7 @@ type
     /// <summary>start and end point of edge</summary>
     VertexNum: array[0..1] of Integer;
     /// <summary>edge normal</summary>
-    Normal: TGeoVec3;
+    Normal: TIdVec3;
   end;
 
   PCmEdge = ^TCmEdge;

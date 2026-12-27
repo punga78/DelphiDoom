@@ -39,7 +39,7 @@ type
 implementation
 
 uses
-  System.Classes, System.IOUtils, System.Zip, DUnitX.Exceptions, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds,
+  System.Classes, System.IOUtils, System.Zip, DUnitX.Exceptions, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Bounds,
   DelphiDoom.MapFile.Bsp.Types, DelphiDoom.MapFile.Bsp.RenderTypes, DelphiDoom.MapFile.Bsp.Factory,
   DelphiDoom.MapFile.Bsp.GridSizeReader;
 
@@ -142,8 +142,8 @@ begin
         Assert.IsTrue(LTree.Nodes[LIndex].Parent >= 0, AName + ': parent of ' + IntToStr(LIndex));
       LModel := LFile.Models[0];
       LGrid := TBspFactory.CreateLightGridLoader.Load(
-        TGeoBounds.Make(TGeoVec3.Make(LModel.Mins[0], LModel.Mins[1], LModel.Mins[2]),
-          TGeoVec3.Make(LModel.Maxs[0], LModel.Maxs[1], LModel.Maxs[2])),
+        TGeoBounds.Make(TIdVec3.Create(LModel.Mins[0], LModel.Mins[1], LModel.Mins[2]),
+          TIdVec3.Create(LModel.Maxs[0], LModel.Maxs[1], LModel.Maxs[2])),
         TBspGridSizeReader.Read(LFile.EntityText), LFile.LightGrid, 1);
       Inc(LMaps);
       if Length(LGrid.Data) > 0 then

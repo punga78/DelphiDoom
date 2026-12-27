@@ -13,7 +13,7 @@ unit DelphiDoom.Tests.D3Game.FakeFlashTrace;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Geometry.Bounds, DelphiDoom.Scanner.IdDict,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Bounds, DelphiDoom.Scanner.IdDict,
   DelphiDoom.D3Game.Missile.Intf;
 
 type

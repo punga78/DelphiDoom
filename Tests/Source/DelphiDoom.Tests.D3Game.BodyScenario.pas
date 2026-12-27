@@ -17,7 +17,7 @@ unit DelphiDoom.Tests.D3Game.BodyScenario;
 interface
 
 uses
-  System.Classes, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.D3Game.PlayerAnimation.Types,
+  System.Classes, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.D3Game.PlayerAnimation.Types,
   DelphiDoom.D3Game.PlayerBodyAngles;
 
 type

@@ -72,7 +72,7 @@ implementation
 
 uses
   System.Math, System.RegularExpressions, DelphiDoom.IdLib.Core.Intf, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Random,
-  DelphiDoom.MathCore.Float.Angles, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.MathCore.Float.Conversions,
+  DelphiDoom.MathCore.Float.Angles, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.MathCore.Float.Conversions,
   DelphiDoom.Geometry.Bounds, DelphiDoom.Decl.Types, DelphiDoom.Decl.Base, DelphiDoom.Decl.Table,
   DelphiDoom.Decl.Particle, DelphiDoom.Decl.Particle.Types, DelphiDoom.Decl.Particle.Intf,
   DelphiDoom.Decl.Particle.Generator, DelphiDoom.Decl.Fx, DelphiDoom.Decl.Fx.Types, DelphiDoom.Decl.Fx.Intf,

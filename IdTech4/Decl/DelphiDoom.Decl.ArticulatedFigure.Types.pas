@@ -20,7 +20,7 @@ unit DelphiDoom.Decl.ArticulatedFigure.Types;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Math.Vec2, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3,
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec2, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.MathCore.Float.Angles, DelphiDoom.Decl.Types, DelphiDoom.Decl.Material.Types;
 
 const

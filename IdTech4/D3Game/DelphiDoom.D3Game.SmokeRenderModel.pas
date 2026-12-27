@@ -72,7 +72,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Decl.Particle.Types, DelphiDoom.MathCore.Float.GeometryAdapter, DelphiDoom.D3Render.ParticleSnapshot,
+  DelphiDoom.Decl.Particle.Types, DelphiDoom.D3Render.ParticleSnapshot,
   DelphiDoom.D3Game.SmokeParticles.Types;
 
 constructor TD3SmokeRenderModel.Create(const ASmoke: TD3SmokeParticles);
@@ -130,7 +130,7 @@ var
   LIndex: Integer;
 begin
   LSurfaces := nil;
-  if Assigned(FSmoke) and FSmoke.UpdateRenderEntity(True, AView.Time, False, TIdGeometryAdapter.ToId(AView.ViewAxis),
+  if Assigned(FSmoke) and FSmoke.UpdateRenderEntity(True, AView.Time, False, AView.ViewAxis,
     LSurfaces) then
   begin
     FSurfaces := Length(LSurfaces);

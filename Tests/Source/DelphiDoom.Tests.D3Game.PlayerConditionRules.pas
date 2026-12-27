@@ -44,7 +44,7 @@ type
 implementation
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.D3Host.Input.Types,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.D3Host.Input.Types,
   DelphiDoom.D3Game.PlayerConditions;
 
 class function TTestD3GamePlayerConditionRules.Walking(const AForwardMove,

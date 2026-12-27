@@ -90,9 +90,9 @@ type
 implementation
 
 uses
-  System.SysUtils, System.Math, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Geometry.Bounds,
-  DelphiDoom.Geometry.TraceModel, DelphiDoom.Geometry.Vec3, DelphiDoom.Collision.Types, DelphiDoom.DoomScript.EventDef,
-  DelphiDoom.DoomScript.Types, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.Entity,
+  System.SysUtils, System.Math, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Bounds,
+  DelphiDoom.Geometry.TraceModel, DelphiDoom.Collision.Types, DelphiDoom.DoomScript.EventDef,
+  DelphiDoom.DoomScript.Types, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.Entity,
   DelphiDoom.D3Game.Types;
 
 const
@@ -211,8 +211,8 @@ begin
   finally
     LTraceModel.Free;
   end;
-  LClip.Link(FTrigger, Self, 0, TD3ClipConvert.ToGeo(GetPhysics.GetOrigin),
-    TD3ClipConvert.ToGeo(GetPhysics.GetAxis));
+  LClip.Link(FTrigger, Self, 0, GetPhysics.GetOrigin,
+    GetPhysics.GetAxis);
   FTrigger.Contents := CONTENTS_TRIGGER;
 end;
 
@@ -280,8 +280,8 @@ procedure TD3MoveableItem.RelinkTrigger;
 begin
   if (not Assigned(FTrigger)) or (not Assigned(Game)) or (not Assigned(Game.GetClip)) then
     Exit;
-  Game.GetClip.Link(FTrigger, Self, 0, TD3ClipConvert.ToGeo(GetPhysics.GetOrigin),
-    TD3ClipConvert.ToGeo(TIdMat3.Identity));
+  Game.GetClip.Link(FTrigger, Self, 0, GetPhysics.GetOrigin,
+    TIdMat3.Identity);
 end;
 
 procedure TD3MoveableItem.Think;

@@ -22,7 +22,7 @@ unit DelphiDoom.D3Game.AI.AttackPosition;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Geometry.Bounds, DelphiDoom.Aas.D3.Intf,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Bounds, DelphiDoom.Aas.D3.Intf,
   DelphiDoom.D3Game.AI.AttackPosition.Intf;
 
 type
@@ -58,7 +58,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.AI.Missile;
+  System.SysUtils, DelphiDoom.D3Game.AI.Missile;
 
 const
   // excludeBounds: too close to where the AI already is
@@ -81,10 +81,10 @@ begin
   FFireOffset := AFireOffset;
   FAim := AAim;
   FPvs := APvs;
-  FExcludeBounds := TGeoBounds.Make(TGeoVec3.Make(-EXCLUDE_SIDE, -EXCLUDE_SIDE, -EXCLUDE_BELOW),
-    TGeoVec3.Make(EXCLUDE_SIDE, EXCLUDE_SIDE, EXCLUDE_ABOVE));
-  FExcludeBounds := TGeoBounds.Make(FExcludeBounds.Mins + TD3ClipConvert.ToGeo(AOrigin),
-    FExcludeBounds.Maxs + TD3ClipConvert.ToGeo(AOrigin));
+  FExcludeBounds := TGeoBounds.Make(TIdVec3.Create(-EXCLUDE_SIDE, -EXCLUDE_SIDE, -EXCLUDE_BELOW),
+    TIdVec3.Create(EXCLUDE_SIDE, EXCLUDE_SIDE, EXCLUDE_ABOVE));
+  FExcludeBounds := TGeoBounds.Make(FExcludeBounds.Mins + AOrigin,
+    FExcludeBounds.Maxs + AOrigin);
   // setup PVS
   if Assigned(FPvs) then
     FPvs.Setup(ATargetPosition - TIdVec3.Create(PVS_SIDE, PVS_SIDE, 0),
@@ -104,10 +104,10 @@ var
   LAreaCenter: TIdVec3;
   LSide: TIdVec3;
 begin
-  LAreaCenter := TD3ClipConvert.ToId(ANavigator.AreaCenter(AAreaNum));
+  LAreaCenter := ANavigator.AreaCenter(AAreaNum);
   LAreaCenter.Z := LAreaCenter.Z + AREA_LIFT;
   // too close to where we already are
-  if FExcludeBounds.ContainsPoint(TD3ClipConvert.ToGeo(LAreaCenter)) then
+  if FExcludeBounds.ContainsPoint(LAreaCenter) then
     Exit(False);
   LSide := TIdVec3.Create(PVS_SIDE, PVS_SIDE, PVS_SIDE);
   if Assigned(FPvs) and not FPvs.Contains(LAreaCenter - LSide, LAreaCenter + LSide) then

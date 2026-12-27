@@ -16,7 +16,7 @@ unit DelphiDoom.D3Game.PushClipModel;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Geometry.Bounds, DelphiDoom.D3Game.Clip,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Bounds, DelphiDoom.D3Game.Clip,
   DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Push.Intf;
 
 type
@@ -56,7 +56,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.D3Game.ClipConvert;
+  System.SysUtils;
 
 constructor TD3PushClipModel.Create(const AClip: TD3Clip; const AModel: TD3ClipModel; const AEntity: TD3Entity);
 begin
@@ -79,12 +79,12 @@ end;
 
 function TD3PushClipModel.GetOrigin: TIdVec3;
 begin
-  Result := TD3ClipConvert.ToId(FModel.Origin);
+  Result := FModel.Origin;
 end;
 
 function TD3PushClipModel.GetAxis: TIdMat3;
 begin
-  Result := TD3ClipConvert.ToId(FModel.Axis);
+  Result := FModel.Axis;
 end;
 
 function TD3PushClipModel.IsEnabled: Boolean;
@@ -104,12 +104,12 @@ end;
 
 procedure TD3PushClipModel.Link(const AOrigin: TIdVec3; const AAxis: TIdMat3);
 begin
-  FClip.Link(FModel, FEntity, FModel.Id, TD3ClipConvert.ToGeo(AOrigin), TD3ClipConvert.ToGeo(AAxis));
+  FClip.Link(FModel, FEntity, FModel.Id, AOrigin, AAxis);
 end;
 
 procedure TD3PushClipModel.SetPosition(const AOrigin: TIdVec3; const AAxis: TIdMat3);
 begin
-  FModel.SetPosition(TD3ClipConvert.ToGeo(AOrigin), TD3ClipConvert.ToGeo(AAxis));
+  FModel.SetPosition(AOrigin, AAxis);
 end;
 
 function TD3PushClipModel.GetEntityNumber: Integer;

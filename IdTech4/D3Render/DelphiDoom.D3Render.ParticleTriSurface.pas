@@ -22,7 +22,7 @@ unit DelphiDoom.D3Render.ParticleTriSurface;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Bounds,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Bounds,
   DelphiDoom.Models.Static.Types, DelphiDoom.Decl.Particle.Types, DelphiDoom.D3Render.Geometry.Types,
   DelphiDoom.D3Render.TriSurface.Intf, DelphiDoom.D3Render.SurfaceVertexes.Intf,
   DelphiDoom.D3Render.ParticleSurface.Intf;
@@ -39,7 +39,7 @@ type
     FStageNum: Integer;
     FNumParticles: Integer;
     FParticleVerts: TArray<TParticleVertex>;
-    FVerts: TArray<TGeoVec3>;
+    FVerts: TArray<TIdVec3>;
     FIndexes: TArray<Integer>;
     FBounds: TGeoBounds;
     FDrawVerts: TArray<TStaticDrawVert>;
@@ -56,7 +56,7 @@ type
     /// <summary>The number of vertexes</summary>
     function NumVerts: Integer;
     /// <summary>The positions of the vertexes</summary>
-    function Verts: TArray<TGeoVec3>;
+    function Verts: TArray<TIdVec3>;
     /// <summary>The number of indexes, six for every quad</summary>
     function NumIndexes: Integer;
     /// <summary>The indexes</summary>
@@ -84,7 +84,7 @@ type
 implementation
 
 uses
-  DelphiDoom.MathCore.Float.GeometryAdapter, DelphiDoom.D3Render.TriSurface;
+  DelphiDoom.D3Render.TriSurface;
 
 { TD3ParticleTriSurface }
 
@@ -101,7 +101,7 @@ begin
   FBounds := ABounds;
   SetLength(FVerts, Length(AVerts));
   for LIndex := 0 to High(AVerts) do
-    FVerts[LIndex] := TIdGeometryAdapter.ToGeo(AVerts[LIndex].Xyz);
+    FVerts[LIndex] := AVerts[LIndex].Xyz;
 end;
 
 function TD3ParticleTriSurface.NumVerts: Integer;
@@ -109,7 +109,7 @@ begin
   Result := Length(FVerts);
 end;
 
-function TD3ParticleTriSurface.Verts: TArray<TGeoVec3>;
+function TD3ParticleTriSurface.Verts: TArray<TIdVec3>;
 begin
   Result := FVerts;
 end;

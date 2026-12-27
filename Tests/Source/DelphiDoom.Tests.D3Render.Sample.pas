@@ -17,7 +17,7 @@ unit DelphiDoom.Tests.D3Render.Sample;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.IdLib.Core.Intf,
   DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.D3Render.Types,
   DelphiDoom.D3Render.World.Intf, DelphiDoom.Tests.IdLib.Fakes;
 
@@ -32,7 +32,7 @@ type
     /// <summary>A world with maps/rooms loaded; the log may be nil</summary>
     class function LoadRooms(const ALog: IIdLibLog = nil): ID3RenderWorld; static;
     /// <summary>A view from the eye along the yaw (degrees), 90 by 90 degrees on 640 by 480 pixels</summary>
-    class function View(const AEye: TGeoVec3; const AYaw: Single): TD3RenderView; static;
+    class function View(const AEye: TIdVec3; const AYaw: Single): TD3RenderView; static;
   end;
 
 implementation
@@ -88,7 +88,7 @@ begin
     raise Exception.Create(SRoomsNotLoaded);
 end;
 
-class function TD3RenderSample.View(const AEye: TGeoVec3; const AYaw: Single): TD3RenderView;
+class function TD3RenderSample.View(const AEye: TIdVec3; const AYaw: Single): TD3RenderView;
 var
   LSin, LCos: Single;
 begin
@@ -98,7 +98,7 @@ begin
   Result.ViewOrigin := AEye;
   Result.InitialViewAreaOrigin := AEye;
   // forward, left, up
-  Result.ViewAxis := TGeoMat3.Make(LCos, LSin, 0, -LSin, LCos, 0, 0, 0, 1);
+  Result.ViewAxis := TIdMat3.Create(LCos, LSin, 0, -LSin, LCos, 0, 0, 0, 1);
   Result.FovX := 90;
   Result.FovY := 90;
   Result.Viewport := TD3ScreenRect.Make(0, 0, 639, 479);

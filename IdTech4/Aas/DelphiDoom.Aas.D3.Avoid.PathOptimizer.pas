@@ -18,7 +18,7 @@ unit DelphiDoom.Aas.D3.Avoid.PathOptimizer;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec2, DelphiDoom.Geometry.Vec3, DelphiDoom.Aas.D3.Avoid.PathNode,
+  DelphiDoom.IdLib.Math.Vec2, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Aas.D3.Avoid.PathNode,
   DelphiDoom.Aas.D3.Avoid.ObstacleSet;
 
 type
@@ -51,8 +51,8 @@ type
     ///   The place to go to along the best path (the third coordinate is <c>AHeight</c>); True if there is a path all the way to
     ///   the goal (FindOptimalPath)
     /// </summary>
-    function FindOptimalPath(const ARoot: TAvoidPathNode; const AHeight: Single; const ACurDir: TGeoVec3;
-      out ASeekPos: TGeoVec3): Boolean;
+    function FindOptimalPath(const ARoot: TAvoidPathNode; const AHeight: Single; const ACurDir: TIdVec3;
+      out ASeekPos: TIdVec3): Boolean;
   end;
 
 implementation
@@ -175,7 +175,7 @@ begin
 end;
 
 function TAvoidPathOptimizer.FindOptimalPath(const ARoot: TAvoidPathNode; const AHeight: Single;
-  const ACurDir: TGeoVec3; out ASeekPos: TGeoVec3): Boolean;
+  const ACurDir: TIdVec3; out ASeekPos: TIdVec3): Boolean;
 var
   LNumPathPoints: Integer;
   LNode, LLastNode, LBestNode: TAvoidPathNode;

@@ -16,7 +16,7 @@ unit DelphiDoom.D3Game.Push.Intf;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.MathCore.Float.Angles,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.MathCore.Float.Angles,
   DelphiDoom.MathCore.Float.Rotation, DelphiDoom.Geometry.Bounds, DelphiDoom.Collision.Types,
   DelphiDoom.D3Game.ClipModel;
 

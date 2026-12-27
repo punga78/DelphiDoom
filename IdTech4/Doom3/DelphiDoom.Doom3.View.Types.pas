@@ -12,7 +12,7 @@ unit DelphiDoom.Doom3.View.Types;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Vec3;
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3;
 
 const
   /// <summary>Client size of the window of the viewer</summary>
@@ -33,7 +33,7 @@ type
 
   /// <summary>A vertex of the scene as it goes to the card: position, texture coordinates, color</summary>
   TD3ViewVertex = packed record
-    Position: TGeoVec3;
+    Position: TIdVec3;
     S: Single;
     T: Single;
     Color: TD3ViewColor;
@@ -64,12 +64,12 @@ type
     /// <summary>The skin of the modelDef; empty when it has none</summary>
     Skin: string;
     /// <summary>Where the modelDef moves the model, in its own coordinates</summary>
-    Offset: TGeoVec3;
+    Offset: TIdVec3;
   end;
 
   /// <summary>Where the camera is and where it looks (degrees; Z is up, yaw 0 looks along +X)</summary>
   TD3ViewPose = record
-    Position: TGeoVec3;
+    Position: TIdVec3;
     Yaw: Single;
     Pitch: Single;
   end;

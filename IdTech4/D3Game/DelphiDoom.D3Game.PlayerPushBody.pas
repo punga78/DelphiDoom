@@ -25,7 +25,7 @@ unit DelphiDoom.D3Game.PlayerPushBody;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.MathCore.Float.Rotation,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.MathCore.Float.Rotation,
   DelphiDoom.Collision.Types, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.Physics.Player, DelphiDoom.D3Game.Push.Intf;
 
 type
@@ -88,7 +88,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.ClipConvert;
+  System.SysUtils, DelphiDoom.D3Game.ClipModel;
 
 constructor TD3PlayerPushBody.Create(const APhysics: TD3PhysicsPlayer; const AClip: TD3Clip; const AEntity: TObject);
 begin
@@ -112,7 +112,7 @@ begin
   begin
     LContact := FPhysics.GetContact(LIndex);
     if (LContact.EntityNum = AEntityNum) and ((not ACheckId) or (LContact.Id = AId)) and
-      (TD3ClipConvert.ToId(LContact.Normal) * -FPhysics.GetGravityNormal > 0.0) then
+      (LContact.Normal * -FPhysics.GetGravityNormal > 0.0) then
       Exit(True);
   end;
   Result := False;
@@ -182,18 +182,18 @@ procedure TD3PlayerPushBody.ClipTranslation(var AResults: TCollisionTrace; const
   const AModel: ID3PushClipModel);
 var
   LOwn, LOther: TD3ClipModel;
-  LStart: TGeoVec3;
+  LStart: TIdVec3;
 begin
   LOwn := FPhysics.GetClipModel;
   LStart := LOwn.Origin;
   if Assigned(AModel) and Assigned(AModel.GetClipModel) then
   begin
     LOther := AModel.GetClipModel;
-    FClip.TranslationModel(AResults, LStart, TD3ClipConvert.ToGeo(TD3ClipConvert.ToId(LStart) + ATranslation), LOwn,
+    FClip.TranslationModel(AResults, LStart, LStart + ATranslation, LOwn,
       LOwn.Axis, FPhysics.GetClipMask, LOther.Handle, LOther.Origin, LOther.Axis);
   end
   else
-    FClip.Translation(AResults, LStart, TD3ClipConvert.ToGeo(TD3ClipConvert.ToId(LStart) + ATranslation), LOwn,
+    FClip.Translation(AResults, LStart, LStart + ATranslation, LOwn,
       LOwn.Axis, FPhysics.GetClipMask, FEntity);
 end;
 

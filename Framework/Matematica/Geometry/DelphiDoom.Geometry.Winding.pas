@@ -10,7 +10,7 @@
 {  Source Code License (Reference\doom3\COPYING.txt: preservation of legal     }
 {  notices and trademarks, no use of the licensors' names for publicity,       }
 {  warranty disclaimer). The repository as a whole is GPL v2 or later. The     }
-{  texture coordinates of idVec5 are not ported: a point is a TGeoVec3.        }
+{  texture coordinates of idVec5 are not ported: a point is a TIdVec3.        }
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Geometry.Winding;
@@ -20,36 +20,36 @@ unit DelphiDoom.Geometry.Winding;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Bounds,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Bounds,
   DelphiDoom.Geometry.Pluecker;
 
 type
   /// <summary>A convex polygon as a list of points in order (idWinding and idFixedWinding)</summary>
   TGeoWinding = class
   private
-    FPoints: TArray<TGeoVec3>;
+    FPoints: TArray<TIdVec3>;
     FCount: Integer;
-    function GetPoint(AIndex: Integer): TGeoVec3;
-    procedure SetPoint(AIndex: Integer; const AValue: TGeoVec3);
+    function GetPoint(AIndex: Integer): TIdVec3;
+    procedure SetPoint(AIndex: Integer; const AValue: TIdVec3);
   public
     /// <summary>Creates the object</summary>
     constructor Create; overload;
     /// <summary>A winding with a copy of the points</summary>
-    constructor Create(const APoints: array of TGeoVec3); overload;
+    constructor Create(const APoints: array of TIdVec3); overload;
     /// <summary>A huge quadrilateral lying on the plane (idWinding::BaseForPlane)</summary>
     constructor CreateForPlane(const APlane: TGeoPlane);
 
     /// <summary>The number of points</summary>
     property NumPoints: Integer read FCount;
     /// <summary>A point by index</summary>
-    property Points[AIndex: Integer]: TGeoVec3 read GetPoint write SetPoint; default;
+    property Points[AIndex: Integer]: TIdVec3 read GetPoint write SetPoint; default;
 
     /// <summary>Removes every point</summary>
     procedure Clear;
     /// <summary>Appends a point</summary>
-    procedure AddPoint(const APoint: TGeoVec3);
+    procedure AddPoint(const APoint: TIdVec3);
     /// <summary>A huge quadrilateral on the plane</summary>
-    procedure BaseForPlane(const ANormal: TGeoVec3; ADist: Single); overload;
+    procedure BaseForPlane(const ANormal: TIdVec3; ADist: Single); overload;
     /// <summary>A huge quadrilateral on the plane</summary>
     procedure BaseForPlane(const APlane: TGeoPlane); overload;
     /// <summary>
@@ -72,27 +72,27 @@ type
     /// <summary>A new winding with the same points</summary>
     function Copy: TGeoWinding;
     /// <summary>The average of the points</summary>
-    function GetCenter: TGeoVec3;
+    function GetCenter: TIdVec3;
     /// <summary>
     ///   The plane of the winding from the first two points and the centre (idWinding::GetPlane);
     ///   a zero plane with fewer than three points
     /// </summary>
     procedure GetPlane(out APlane: TGeoPlane);
     /// <summary>True when the point is inside the edges seen along the normal (idWinding::PointInside)</summary>
-    function PointInside(const ANormal, APoint: TGeoVec3; AEpsilon: Single): Boolean;
+    function PointInside(const ANormal, APoint: TIdVec3; AEpsilon: Single): Boolean;
     /// <summary>
     ///   Grows the convex winding, seen along the normal, so that it holds the point too
     ///   (idWinding::AddToConvexHull of one point). A point that is inside changes nothing
     /// </summary>
-    procedure AddToConvexHull(const APoint, ANormal: TGeoVec3; AEpsilon: Single = 0.1);
+    procedure AddToConvexHull(const APoint, ANormal: TIdVec3; AEpsilon: Single = 0.1);
     /// <summary>True when the segment crosses the winding plane inside the winding (idWinding::LineIntersection)</summary>
-    function LineIntersection(const AWindingPlane: TGeoPlane; const AStart, AEnd: TGeoVec3;
+    function LineIntersection(const AWindingPlane: TGeoPlane; const AStart, AEnd: TIdVec3;
       ABackFaceCull: Boolean = False): Boolean;
     /// <summary>
     ///   True when the ray goes through the winding (Pluecker side test); AScale is 0 when false
     ///   (idWinding::RayIntersection)
     /// </summary>
-    function RayIntersection(const AWindingPlane: TGeoPlane; const AStart, ADir: TGeoVec3; out AScale: Single;
+    function RayIntersection(const AWindingPlane: TGeoPlane; const AStart, ADir: TIdVec3; out AScale: Single;
       ABackFaceCull: Boolean = False): Boolean;  end;
 
 implementation
@@ -107,7 +107,7 @@ begin
   inherited Create;
 end;
 
-constructor TGeoWinding.Create(const APoints: array of TGeoVec3);
+constructor TGeoWinding.Create(const APoints: array of TIdVec3);
 var
   LIndex: Integer;
 begin
@@ -122,12 +122,12 @@ begin
   BaseForPlane(APlane);
 end;
 
-function TGeoWinding.GetPoint(AIndex: Integer): TGeoVec3;
+function TGeoWinding.GetPoint(AIndex: Integer): TIdVec3;
 begin
   Result := FPoints[AIndex];
 end;
 
-procedure TGeoWinding.SetPoint(AIndex: Integer; const AValue: TGeoVec3);
+procedure TGeoWinding.SetPoint(AIndex: Integer; const AValue: TIdVec3);
 begin
   FPoints[AIndex] := AValue;
 end;
@@ -137,7 +137,7 @@ begin
   FCount := 0;
 end;
 
-procedure TGeoWinding.AddPoint(const APoint: TGeoVec3);
+procedure TGeoWinding.AddPoint(const APoint: TIdVec3);
 begin
   if FCount >= Length(FPoints) then
     SetLength(FPoints, FCount * 2 + 4);
@@ -145,14 +145,14 @@ begin
   Inc(FCount);
 end;
 
-procedure TGeoWinding.AddToConvexHull(const APoint, ANormal: TGeoVec3; AEpsilon: Single);
+procedure TGeoWinding.AddToConvexHull(const APoint, ANormal: TIdVec3; AEpsilon: Single);
 var
   LIndex, LStart, LCount, LFirst, LSecond: Integer;
-  LDirection: TGeoVec3;
+  LDirection: TIdVec3;
   LDistance: Single;
-  LHullDirections: TArray<TGeoVec3>;
+  LHullDirections: TArray<TIdVec3>;
   LHullSides: TArray<Boolean>;
-  LHullPoints: TArray<TGeoVec3>;
+  LHullPoints: TArray<TIdVec3>;
   LOutside: Boolean;
 begin
   case FCount of
@@ -177,7 +177,7 @@ begin
         LDirection := LDirection.Cross(FPoints[1] - FPoints[0]);
         if (LDirection.X = 0) and (LDirection.Y = 0) and (LDirection.Z = 0) then
           Exit;
-        if LDirection.Dot(ANormal) > 0 then
+        if (LDirection * ANormal) > 0 then
           AddPoint(APoint)
         else
         begin
@@ -203,7 +203,7 @@ begin
   for LIndex := 0 to FCount - 1 do
   begin
     LDirection := APoint - FPoints[LIndex];
-    LDistance := LDirection.Dot(LHullDirections[LIndex]);
+    LDistance := LDirection * LHullDirections[LIndex];
     if LDistance >= AEpsilon then
       LOutside := True;
     LHullSides[LIndex] := LDistance >= -AEpsilon;
@@ -245,11 +245,11 @@ begin
     AddPoint(LHullPoints[LIndex]);
 end;
 
-procedure TGeoWinding.BaseForPlane(const ANormal: TGeoVec3; ADist: Single);
+procedure TGeoWinding.BaseForPlane(const ANormal: TIdVec3; ADist: Single);
 var
-  LOrigin: TGeoVec3;
-  LRight: TGeoVec3;
-  LUp: TGeoVec3;
+  LOrigin: TIdVec3;
+  LRight: TIdVec3;
+  LUp: TIdVec3;
 begin
   LOrigin := ANormal * ADist;
   ANormal.NormalVectors(LUp, LRight);
@@ -273,16 +273,16 @@ var
   LDists: TArray<Single>;
   LSides: TArray<Integer>;
   LCounts: array[0..2] of Integer;
-  LNewPoints: TArray<TGeoVec3>;
+  LNewPoints: TArray<TIdVec3>;
   LNewCount: Integer;
   LDot: Single;
   LIndex: Integer;
   LAxis: Integer;
   LNext: Integer;
-  LP1: TGeoVec3;
-  LP2: TGeoVec3;
-  LMid: TGeoVec3;
-  LPlaneNormal: TGeoVec3;
+  LP1: TIdVec3;
+  LP2: TIdVec3;
+  LMid: TIdVec3;
+  LPlaneNormal: TIdVec3;
   LPlaneDist: Single;
 begin
   LPlaneNormal := APlane.Normal;
@@ -367,7 +367,7 @@ end;
 procedure TGeoWinding.ReverseSelf;
 var
   LIndex: Integer;
-  LTemp: TGeoVec3;
+  LTemp: TIdVec3;
 begin
   for LIndex := 0 to (FCount shr 1) - 1 do
   begin
@@ -414,16 +414,16 @@ var
   LDists: TArray<Single>;
   LSides: TArray<Integer>;
   LCounts: array[0..2] of Integer;
-  LFront: TArray<TGeoVec3>;
+  LFront: TArray<TIdVec3>;
   LFrontCount: Integer;
   LDot: Single;
   LIndex: Integer;
   LAxis: Integer;
   LNext: Integer;
-  LP1: TGeoVec3;
-  LP2: TGeoVec3;
-  LMid: TGeoVec3;
-  LNormal: TGeoVec3;
+  LP1: TIdVec3;
+  LP2: TIdVec3;
+  LMid: TIdVec3;
+  LNormal: TIdVec3;
 begin
   LNormal := APlane.Normal;
   SetLength(LDists, FCount + 1);
@@ -521,7 +521,7 @@ begin
     Result.AddPoint(FPoints[LIndex]);
 end;
 
-function TGeoWinding.GetCenter: TGeoVec3;
+function TGeoWinding.GetCenter: TIdVec3;
 var
   LIndex: Integer;
 begin
@@ -533,7 +533,7 @@ end;
 
 procedure TGeoWinding.GetPlane(out APlane: TGeoPlane);
 var
-  LCenter, LDir1, LDir2: TGeoVec3;
+  LCenter, LDir1, LDir2: TIdVec3;
 begin
   if FCount < 3 then
   begin
@@ -549,27 +549,27 @@ begin
   APlane.FitThroughPoint(FPoints[0]);
 end;
 
-function TGeoWinding.PointInside(const ANormal, APoint: TGeoVec3; AEpsilon: Single): Boolean;
+function TGeoWinding.PointInside(const ANormal, APoint: TIdVec3; AEpsilon: Single): Boolean;
 var
   LIndex: Integer;
-  LDir, LNormal, LPointVec: TGeoVec3;
+  LDir, LNormal, LPointVec: TIdVec3;
 begin
   for LIndex := 0 to FCount - 1 do
   begin
     LDir := FPoints[(LIndex + 1) mod FCount] - FPoints[LIndex];
     LPointVec := APoint - FPoints[LIndex];
     LNormal := LDir.Cross(ANormal);
-    if LPointVec.Dot(LNormal) < -AEpsilon then
+    if (LPointVec * LNormal) < -AEpsilon then
       Exit(False);
   end;
   Result := True;
 end;
 
-function TGeoWinding.LineIntersection(const AWindingPlane: TGeoPlane; const AStart, AEnd: TGeoVec3;
+function TGeoWinding.LineIntersection(const AWindingPlane: TGeoPlane; const AStart, AEnd: TIdVec3;
   ABackFaceCull: Boolean): Boolean;
 var
   LFront, LBack, LFraction: Single;
-  LMid: TGeoVec3;
+  LMid: TIdVec3;
 begin
   LFront := AWindingPlane.Distance(AStart);
   LBack := AWindingPlane.Distance(AEnd);
@@ -594,7 +594,7 @@ begin
   Result := PointInside(AWindingPlane.Normal, LMid, 0);
 end;
 
-function TGeoWinding.RayIntersection(const AWindingPlane: TGeoPlane; const AStart, ADir: TGeoVec3;
+function TGeoWinding.RayIntersection(const AWindingPlane: TGeoPlane; const AStart, ADir: TIdVec3;
   out AScale: Single; ABackFaceCull: Boolean): Boolean;
 var
   LIndex: Integer;

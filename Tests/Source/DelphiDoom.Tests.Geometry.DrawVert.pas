@@ -51,13 +51,13 @@ type
 implementation
 
 uses
-  System.SysUtils, System.Classes, DelphiDoom.IdLib.Math.Vec2, DelphiDoom.Geometry.Vec3,
+  System.SysUtils, System.Classes, DelphiDoom.IdLib.Math.Vec2, DelphiDoom.IdLib.Math.Vec3,
   DelphiDoom.Geometry.DrawVert, DelphiDoom.Tests.Geometry.Golden;
 
 function MakeVert(AX, AY, AZ, AU, AV: Single): TGeoDrawVert;
 begin
   Result.Clear;
-  Result.Xyz := TGeoVec3.Make(AX, AY, AZ);
+  Result.Xyz := TIdVec3.Create(AX, AY, AZ);
   Result.St := TIdVec2.Create(AU, AV);
 end;
 
@@ -71,7 +71,7 @@ var
   LVertex: TGeoDrawVert;
 begin
   LVertex := MakeVert(1, 2, 3, 4, 5);
-  LVertex.Normal := TGeoVec3.Make(1, 1, 1);
+  LVertex.Normal := TIdVec3.Create(1, 1, 1);
   LVertex.SetColor($01020304);
   LVertex.Clear;
   Assert.AreEqual<Single>(0, LVertex.Xyz.Y);
@@ -111,7 +111,7 @@ var
 begin
   LFirst := MakeVert(0, 0, 0, 0, 0);
   LSecond := MakeVert(2, 4, 6, 1, 1);
-  LSecond.Normal := TGeoVec3.Make(1, 0, 0);
+  LSecond.Normal := TIdVec3.Create(1, 0, 0);
   LResult.Clear;
   LResult.Lerp(LFirst, LSecond, 0.5);
   Assert.AreEqual<Single>(1, LResult.Xyz.X);
@@ -126,8 +126,8 @@ var
 begin
   LFirst := MakeVert(0, 0, 0, 0, 0);
   LSecond := MakeVert(2, 0, 0, 0, 0);
-  LSecond.Normal := TGeoVec3.Make(1, 0, 0);
-  LSecond.Tangents[1] := TGeoVec3.Make(0, 4, 0);
+  LSecond.Normal := TIdVec3.Create(1, 0, 0);
+  LSecond.Tangents[1] := TIdVec3.Create(0, 4, 0);
   LFirst.Color[0] := 10;
   LSecond.Color[0] := 21;
   LResult.Clear;
@@ -143,13 +143,13 @@ var
   LVertex: TGeoDrawVert;
 begin
   LVertex.Clear;
-  LVertex.Normal := TGeoVec3.Make(0, 0, 5);
-  LVertex.Tangents[0] := TGeoVec3.Make(3, 0, 1);
+  LVertex.Normal := TIdVec3.Create(0, 0, 5);
+  LVertex.Tangents[0] := TIdVec3.Create(3, 0, 1);
   LVertex.Normalize;
   AssertNear(1, LVertex.Normal.Z, 1E-5);
-  AssertNear(0, LVertex.Normal.Dot(LVertex.Tangents[0]), 1E-5);
-  AssertNear(0, LVertex.Normal.Dot(LVertex.Tangents[1]), 1E-5);
-  AssertNear(0, LVertex.Tangents[0].Dot(LVertex.Tangents[1]), 1E-5);
+  AssertNear(0, LVertex.Normal * LVertex.Tangents[0], 1E-5);
+  AssertNear(0, LVertex.Normal * LVertex.Tangents[1], 1E-5);
+  AssertNear(0, LVertex.Tangents[0] * LVertex.Tangents[1], 1E-5);
   AssertNear(1, LVertex.Tangents[1].Length, 1E-5);
 end;
 

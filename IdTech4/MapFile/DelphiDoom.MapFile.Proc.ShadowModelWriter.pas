@@ -35,7 +35,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.MapFile.Proc.Types,
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MapFile.Proc.Types,
   DelphiDoom.MapFile.Proc.MatrixWriter;
 
 { TProcShadowModelWriter }
@@ -44,7 +44,7 @@ class procedure TProcShadowModelWriter.Write(const AOutput: TMapTextWriter;
   const AModel: TProcShadowModel);
 var
   LIndex, LColumn: Integer;
-  LVertex: TGeoVec3;
+  LVertex: TIdVec3;
 begin
   AOutput.Add(AnsiString(Format('shadowModel { /* name = */ "%s"'#10#10, [string(AModel.Name)])));
   AOutput.Add(AnsiString(Format('/* numVerts = */ %d /* noCaps = */ %d /* noFrontCaps = */ %d ' +

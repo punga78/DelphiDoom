@@ -77,7 +77,7 @@ type
 implementation
 
 uses
-  System.IOUtils, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Decl.Factory, DelphiDoom.Decl.Source.Memory,
+  System.IOUtils, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Decl.Factory, DelphiDoom.Decl.Source.Memory,
   DelphiDoom.DoomScript.Types, DelphiDoom.Models.Anim.Blend.Types, DelphiDoom.D3Game.AFAttachment,
   DelphiDoom.D3Game.Types, DelphiDoom.Tests.Shared.Files, DelphiDoom.Tests.D3Game.MapRig,
   DelphiDoom.Tests.D3Game.SyntheticData;

@@ -30,8 +30,8 @@ type
 implementation
 
 uses
-  System.SysUtils, System.IOUtils, System.Generics.Collections, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3,
-  DelphiDoom.Geometry.TraceModel, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Rotation,
+  System.SysUtils, System.IOUtils, System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3,
+  DelphiDoom.Geometry.TraceModel, DelphiDoom.MathCore.Float.Rotation,
   DelphiDoom.Collision.Types, DelphiDoom.Collision.Intf, DelphiDoom.Collision.Model, DelphiDoom.Collision.Factory,
   DelphiDoom.Collision.CmFile.Reader, DelphiDoom.Tests.Collision.Support;
 
@@ -67,13 +67,13 @@ begin
     for LIndex := 0 to AModels.Count - 1 do
       for LStep := 0 to 7 do
       begin
-        LManager.Translation(LTrace, TGeoVec3.Make(LStep * 60 - 200, 20, 30), TGeoVec3.Make(300 - LStep * 40, 80, 10),
-          LTrm, TGeoMat3.Identity, -1, LIndex, TGeoVec3.Origin, TGeoMat3.Identity);
-        LManager.Contents(TGeoVec3.Make(LStep * 50, 10, 10), LTrm, TGeoMat3.Identity, -1, LIndex, TGeoVec3.Origin,
-          TGeoMat3.Identity);
+        LManager.Translation(LTrace, TIdVec3.Create(LStep * 60 - 200, 20, 30), TIdVec3.Create(300 - LStep * 40, 80, 10),
+          LTrm, TIdMat3.Identity, -1, LIndex, TIdVec3.Create(0, 0, 0), TIdMat3.Identity);
+        LManager.Contents(TIdVec3.Create(LStep * 50, 10, 10), LTrm, TIdMat3.Identity, -1, LIndex, TIdVec3.Create(0, 0, 0),
+          TIdMat3.Identity);
         LRotation := TIdRotation.Create(TIdVec3.Create(0, 0, 0), TIdVec3.Create(0, 0, 1), 30 + LStep * 20);
-        LManager.Rotation(LTrace, TGeoVec3.Make(LStep * 40, 30, 20), LRotation, LTrm, TGeoMat3.Identity, -1, LIndex,
-          TGeoVec3.Origin, TGeoMat3.Identity);
+        LManager.Rotation(LTrace, TIdVec3.Create(LStep * 40, 30, 20), LRotation, LTrm, TIdMat3.Identity, -1, LIndex,
+          TIdVec3.Create(0, 0, 0), TIdMat3.Identity);
       end;
   finally
     LTrm.Free;

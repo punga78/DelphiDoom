@@ -20,7 +20,7 @@ interface
 
 uses
   System.Classes, System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Random,
-  DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Geometry.Bounds, DelphiDoom.Scanner.IdDict,
+  DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Bounds, DelphiDoom.Scanner.IdDict,
   DelphiDoom.D3Game.Missile.Intf, DelphiDoom.D3Game.AI.Missile, DelphiDoom.D3Game.AI.Melee.Intf,
   DelphiDoom.D3Game.AI.Melee;
 
@@ -227,7 +227,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.Scanner.IdCNumbers, DelphiDoom.D3Game.ClipConvert,
+  System.SysUtils, DelphiDoom.Scanner.IdCNumbers,
   DelphiDoom.D3Game.AI.Trajectory;
 
 const
@@ -278,7 +278,7 @@ end;
 
 function Box(const AWords: TArray<string>; const AIndex: Integer): TGeoBounds;
 begin
-  Result := TGeoBounds.Make(TD3ClipConvert.ToGeo(Vector(AWords, AIndex)), TD3ClipConvert.ToGeo(Vector(AWords, AIndex + 3)));
+  Result := TGeoBounds.Make(Vector(AWords, AIndex), Vector(AWords, AIndex + 3));
 end;
 
 function Joint(const AWord: string): AnsiString;
@@ -361,7 +361,7 @@ begin
   FRandom := TIdRandom.Create(0);
   FName := 'monster';
   FView := TIdMat3.Identity;
-  FBounds := TGeoBounds.Make(TGeoVec3.Origin, TGeoVec3.Origin);
+  FBounds := TGeoBounds.Make(TIdVec3.Create(0, 0, 0), TIdVec3.Create(0, 0, 0));
   FAbsBounds := FBounds;
   FTargetAbsBounds := FBounds;
   FProjectileBounds := FBounds;
@@ -543,7 +543,7 @@ begin
     FTargetRealAim := True;
     FTargetEyeOffset := Vector(AWords, 1);
     FTargetBounds := Box(AWords, 4);
-    FTargetBoundsCenter := TD3ClipConvert.ToId(FTargetBounds.GetCenter);
+    FTargetBoundsCenter := FTargetBounds.GetCenter;
   end
   else if LCommand = 'enemy' then
   begin
@@ -722,8 +722,8 @@ var
 begin
   LLine := 'TRACE' + VectorBits(AStart) + VectorBits(AEnd);
   if AModel is TD3MissileFakeClipModel then
-    LLine := LLine + VectorBits(TD3ClipConvert.ToId(TD3MissileFakeClipModel(AModel).Bounds.Mins)) +
-      VectorBits(TD3ClipConvert.ToId(TD3MissileFakeClipModel(AModel).Bounds.Maxs))
+    LLine := LLine + VectorBits(TD3MissileFakeClipModel(AModel).Bounds.Mins) +
+      VectorBits(TD3MissileFakeClipModel(AModel).Bounds.Maxs)
   else
     LLine := LLine + VectorBits(TIdVec3.Create(0, 0, 0)) + VectorBits(TIdVec3.Create(0, 0, 0));
   FOut.Add(LLine + MatrixBits(AAxis) + ' ' + IntToStr(AContentMask));

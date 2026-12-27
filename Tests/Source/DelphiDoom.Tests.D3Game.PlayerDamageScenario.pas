@@ -17,7 +17,7 @@ unit DelphiDoom.Tests.D3Game.PlayerDamageScenario;
 interface
 
 uses
-  System.Classes, System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3,
+  System.Classes, System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.PlayerDamage;
 
 type

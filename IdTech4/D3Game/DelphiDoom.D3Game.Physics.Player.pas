@@ -28,7 +28,7 @@ unit DelphiDoom.D3Game.Physics.Player;
 interface
 
 uses
-  System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3,
+  System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.MathCore.Float.Angles, DelphiDoom.MathCore.Float.Rotation, DelphiDoom.Collision.Types,
   DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.Physics.Impact.Intf,
   DelphiDoom.D3Game.PlayerBody.Intf,
@@ -303,8 +303,8 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Math.Math, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds,
-  DelphiDoom.Decl.Material.Types, DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Push.Intf;
+  System.SysUtils, DelphiDoom.IdLib.Math.Math, DelphiDoom.Geometry.Bounds,
+  DelphiDoom.Decl.Material.Types, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Push.Intf;
 
 const
   SOutsideWorld = 'clip model outside world bounds for entity ''%s'' at (%s)';
@@ -434,7 +434,7 @@ end;
 
 function TD3PhysicsPlayer.GroundNormal: TIdVec3;
 begin
-  Result := TD3ClipConvert.ToId(FGroundTrace.C.Normal);
+  Result := FGroundTrace.C.Normal;
 end;
 
 procedure TD3PhysicsPlayer.LinkAt(const AOrigin: TIdVec3; const AAxis: TIdMat3);
@@ -537,7 +537,7 @@ begin
     Trace(LTrace, FCurrent.Origin, LEnd);
 
     LTimeLeft := LTimeLeft - LTimeLeft * LTrace.Fraction;
-    FCurrent.Origin := TD3ClipConvert.ToId(LTrace.EndPos);
+    FCurrent.Origin := LTrace.EndPos;
 
     // if moved the entire distance
     if LTrace.Fraction >= 1.0 then
@@ -557,7 +557,7 @@ begin
         LStepEnd := MulAdd(FCurrent.Origin, FMaxStepHeight, FGravityNormal);
         Trace(LDownTrace, FCurrent.Origin, LStepEnd);
         LNearGround := (LDownTrace.Fraction < 1.0) and
-          ((TD3ClipConvert.ToId(LDownTrace.C.Normal) * -FGravityNormal) > MIN_WALK_NORMAL);
+          ((LDownTrace.C.Normal * -FGravityNormal) > MIN_WALK_NORMAL);
       end;
 
       // may only step up if near the ground or on a ladder
@@ -568,23 +568,23 @@ begin
         Trace(LDownTrace, FCurrent.Origin, LStepEnd);
 
         // trace along velocity
-        LStepEnd := MulAdd(TD3ClipConvert.ToId(LDownTrace.EndPos), LTimeLeft, FCurrent.Velocity);
-        Trace(LStepTrace, TD3ClipConvert.ToId(LDownTrace.EndPos), LStepEnd);
+        LStepEnd := MulAdd(LDownTrace.EndPos, LTimeLeft, FCurrent.Velocity);
+        Trace(LStepTrace, LDownTrace.EndPos, LStepEnd);
 
         // step down
-        LStepEnd := MulAdd(TD3ClipConvert.ToId(LStepTrace.EndPos), FMaxStepHeight, FGravityNormal);
-        Trace(LDownTrace, TD3ClipConvert.ToId(LStepTrace.EndPos), LStepEnd);
+        LStepEnd := MulAdd(LStepTrace.EndPos, FMaxStepHeight, FGravityNormal);
+        Trace(LDownTrace, LStepTrace.EndPos, LStepEnd);
 
         if (LDownTrace.Fraction >= 1.0) or
-          ((TD3ClipConvert.ToId(LDownTrace.C.Normal) * -FGravityNormal) > MIN_WALK_NORMAL) then
+          ((LDownTrace.C.Normal * -FGravityNormal) > MIN_WALK_NORMAL) then
         begin
           // if moved the entire distance
           if LStepTrace.Fraction >= 1.0 then
           begin
             // the original sets time_left to 0 here: the loop ends anyway
             FCurrent.StepUp := FCurrent.StepUp -
-              (TD3ClipConvert.ToId(LDownTrace.EndPos) - FCurrent.Origin) * FGravityNormal;
-            FCurrent.Origin := TD3ClipConvert.ToId(LDownTrace.EndPos);
+              (LDownTrace.EndPos - FCurrent.Origin) * FGravityNormal;
+            FCurrent.Origin := LDownTrace.EndPos;
             FCurrent.MovementFlags := FCurrent.MovementFlags or D3_PMF_STEPPED_UP;
             FCurrent.Velocity := FCurrent.Velocity * PM_STEPSCALE;
             Break;
@@ -595,8 +595,8 @@ begin
           begin
             LTimeLeft := LTimeLeft - LTimeLeft * LStepTrace.Fraction;
             FCurrent.StepUp := FCurrent.StepUp -
-              (TD3ClipConvert.ToId(LDownTrace.EndPos) - FCurrent.Origin) * FGravityNormal;
-            FCurrent.Origin := TD3ClipConvert.ToId(LDownTrace.EndPos);
+              (LDownTrace.EndPos - FCurrent.Origin) * FGravityNormal;
+            FCurrent.Origin := LDownTrace.EndPos;
             FCurrent.MovementFlags := FCurrent.MovementFlags or D3_PMF_STEPPED_UP;
             FCurrent.Velocity := FCurrent.Velocity * PM_STEPSCALE;
             LTrace := LStepTrace;
@@ -619,7 +619,7 @@ begin
         // decrease velocity based on the total mass of the objects being pushed ?
         FCurrent.Velocity := FCurrent.Velocity * (1.0 - TIdMath.ClampFloat(0.0, PUSH_MASS_LIMIT,
           LTotalMass - PUSH_MASS_FREE) * PUSH_MASS_SCALE);
-      FCurrent.Origin := TD3ClipConvert.ToId(LTrace.EndPos);
+      FCurrent.Origin := LTrace.EndPos;
       LTimeLeft := LTimeLeft - LTimeLeft * LTrace.Fraction;
       // if moved the entire distance
       if LTrace.Fraction >= 1.0 then
@@ -643,7 +643,7 @@ begin
     // out along it, which fixes some epsilon issues with
     // non-axial planes
     //
-    LNormal := TD3ClipConvert.ToId(LTrace.C.Normal);
+    LNormal := LTrace.C.Normal;
     LSamePlane := False;
     for LIndex := 0 to LNumPlanes - 1 do
       if (LNormal * LPlanes[LIndex]) > D3_SAME_PLANE then
@@ -744,8 +744,8 @@ begin
     if (LDownTrace.Fraction > D3_STEP_DOWN_FRACTION) and (LDownTrace.Fraction < 1.0) then
     begin
       FCurrent.StepUp := FCurrent.StepUp -
-        (TD3ClipConvert.ToId(LDownTrace.EndPos) - FCurrent.Origin) * FGravityNormal;
-      FCurrent.Origin := TD3ClipConvert.ToId(LDownTrace.EndPos);
+        (LDownTrace.EndPos - FCurrent.Origin) * FGravityNormal;
+      FCurrent.Origin := LDownTrace.EndPos;
       FCurrent.MovementFlags := FCurrent.MovementFlags or D3_PMF_STEPPED_DOWN;
       FCurrent.Velocity := FCurrent.Velocity * PM_STEPSCALE;
     end;
@@ -1169,12 +1169,12 @@ begin
   if ATrace.Fraction >= 1.0 then
   begin
     ATrace := Default(TCollisionTrace);
-    ATrace.EndPos := TD3ClipConvert.ToGeo(FCurrent.Origin);
-    ATrace.EndAxis := TD3ClipConvert.ToGeo(FClipModelAxis);
+    ATrace.EndPos := FCurrent.Origin;
+    ATrace.EndAxis := FClipModelAxis;
     ATrace.Fraction := 0.0;
     ATrace.C.Dist := FCurrent.Origin.Z;
-    ATrace.C.Normal := TGeoVec3.Make(0, 0, 1);
-    ATrace.C.Point := TD3ClipConvert.ToGeo(FCurrent.Origin);
+    ATrace.C.Normal := TIdVec3.Create(0, 0, 1);
+    ATrace.C.Point := FCurrent.Origin;
     ATrace.C.EntityNum := D3_ENTITYNUM_WORLD;
     ATrace.C.Id := 0;
     ATrace.C.ContactType := TContactType.ctTrmVertex;
@@ -1197,17 +1197,17 @@ begin
   EvaluateContacts;
 
   // setup a ground trace from the contacts
-  FGroundTrace.EndPos := TD3ClipConvert.ToGeo(FCurrent.Origin);
-  FGroundTrace.EndAxis := TD3ClipConvert.ToGeo(FBody.GetAxis);
+  FGroundTrace.EndPos := FCurrent.Origin;
+  FGroundTrace.EndAxis := FBody.GetAxis;
   if FContacts.Count > 0 then
   begin
     FGroundTrace.Fraction := 0.0;
     FGroundTrace.C := FContacts[0];
-    LNormal := TD3ClipConvert.ToId(FGroundTrace.C.Normal);
+    LNormal := FGroundTrace.C.Normal;
     for LIndex := 1 to FContacts.Count - 1 do
-      LNormal := LNormal + TD3ClipConvert.ToId(FContacts[LIndex].Normal);
+      LNormal := LNormal + FContacts[LIndex].Normal;
     LNormal.Normalize;
-    FGroundTrace.C.Normal := TD3ClipConvert.ToGeo(LNormal);
+    FGroundTrace.C.Normal := LNormal;
   end
   else
     FGroundTrace.Fraction := 1.0;
@@ -1356,7 +1356,7 @@ begin
       // check a step height higher
       LEnd := MulAdd(FCurrent.Origin, -(FMaxStepHeight * D3_THREE_QUARTERS), FGravityNormal);
       Trace(LTrace, FCurrent.Origin, LEnd);
-      LStart := TD3ClipConvert.ToId(LTrace.EndPos);
+      LStart := LTrace.EndPos;
       LEnd := MulAdd(LStart, LTraceDistance, LForward);
       Trace(LTrace, LStart, LEnd);
 
@@ -1367,7 +1367,7 @@ begin
         if HasSurfaceFlag(LTrace.C.Material, SURF_LADDER) then
         begin
           FLadder := True;
-          FLadderNormal := TD3ClipConvert.ToId(LTrace.C.Normal);
+          FLadderNormal := LTrace.C.Normal;
         end;
       end;
     end;
@@ -1617,7 +1617,7 @@ var
   LContact: TContactInfo;
 begin
   for LContact in FContacts do
-    if TD3ClipConvert.ToId(LContact.Normal) * -FGravityNormal > 0.0 then
+    if LContact.Normal * -FGravityNormal > 0.0 then
       Exit(True);
   Result := False;
 end;
@@ -1999,9 +1999,9 @@ var
 begin
   LModel := FBody.GetClipModel;
   if Assigned(LModel) then
-    Result := TD3ClipConvert.ToId(LModel.AbsBounds.Mins)
+    Result := LModel.AbsBounds.Mins
   else
-    Result := FBody.GetOrigin + TD3ClipConvert.ToId(FBody.GetBounds.Mins);
+    Result := FBody.GetOrigin + FBody.GetBounds.Mins;
 end;
 
 function TD3PhysicsPlayer.GetAbsBoundsMax: TIdVec3;
@@ -2010,9 +2010,9 @@ var
 begin
   LModel := FBody.GetClipModel;
   if Assigned(LModel) then
-    Result := TD3ClipConvert.ToId(LModel.AbsBounds.Maxs)
+    Result := LModel.AbsBounds.Maxs
   else
-    Result := FBody.GetOrigin + TD3ClipConvert.ToId(FBody.GetBounds.Maxs);
+    Result := FBody.GetOrigin + FBody.GetBounds.Maxs;
 end;
 
 function TD3PhysicsPlayer.GetLinearEndTime: Integer;

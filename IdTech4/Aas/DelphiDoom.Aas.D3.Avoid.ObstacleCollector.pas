@@ -20,7 +20,7 @@ unit DelphiDoom.Aas.D3.Avoid.ObstacleCollector;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.IdLib.Math.Vec2, DelphiDoom.Aas.D3.Intf,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.IdLib.Math.Vec2, DelphiDoom.Aas.D3.Intf,
   DelphiDoom.Aas.D3.Avoid.Intf, DelphiDoom.Aas.D3.Avoid.ObstacleSet;
 
 type
@@ -32,7 +32,7 @@ type
   TAvoidObstacleCollector = class
   strict private
     FNavigator: IAasNavigator;
-    class function ToVec2(const AVector: TGeoVec3): TIdVec2; static;
+    class function ToVec2(const AVector: TIdVec3): TIdVec2; static;
   public
     /// <summary>
     ///   Takes the navigator that gives the settings and the wall edges the obstacles are built from; not
@@ -44,7 +44,7 @@ type
     ///   None if no box is in the way, or if the straight path from the start to the goal crosses none of them:
     ///   then the path should be through valid AAS space (GetObstacles)
     /// </summary>
-    function Collect(const ABody: IAvoidBody; const AAreaNum: Integer; const AStartPos, ASeekPos: TGeoVec3;
+    function Collect(const ABody: IAvoidBody; const AAreaNum: Integer; const AStartPos, ASeekPos: TIdVec3;
       const AObstacles: TAvoidObstacleSet; out AClipBounds: TGeoBounds): Integer;
   end;
 
@@ -58,7 +58,7 @@ const
   CBoxEpsilon: Single = 1.0;
   CHalf: Single = 0.5;
 
-class function TAvoidObstacleCollector.ToVec2(const AVector: TGeoVec3): TIdVec2;
+class function TAvoidObstacleCollector.ToVec2(const AVector: TIdVec3): TIdVec2;
 begin
   Result := TIdVec2.Create(AVector.X, AVector.Y);
 end;
@@ -72,14 +72,14 @@ begin
 end;
 
 function TAvoidObstacleCollector.Collect(const ABody: IAvoidBody; const AAreaNum: Integer; const AStartPos,
-  ASeekPos: TGeoVec3; const AObstacles: TAvoidObstacleSet; out AClipBounds: TGeoBounds): Integer;
+  ASeekPos: TIdVec3; const AObstacles: TAvoidObstacleSet; out AClipBounds: TGeoBounds): Integer;
 var
   LIndex, LNumVerts, LNumWallEdges, LBlockingObstacle, LBlockingEdgeNum: Integer;
   LVerts, LLastVerts, LNextVerts: array[0..1] of Integer;
   LWallEdges: TArray<Integer>;
   LStepHeight, LHeadHeight, LMin, LMax, LHalfBoundsSize, LBlockingScale: Single;
-  LSeekDelta, LStart, LEnd, LNextStart, LNextEnd, LGravity, LNegGravity: TGeoVec3;
-  LSilVerts: array[0..31] of TGeoVec3;
+  LSeekDelta, LStart, LEnd, LNextStart, LNextEnd, LGravity, LNegGravity: TIdVec3;
+  LSilVerts: array[0..31] of TIdVec3;
   LExpMins, LExpMaxs, LEdgeDir, LEdgeNormal, LNextEdgeDir, LNextEdgeNormal, LLastEdgeNormal, LPoint: TIdVec2;
   LBounds: TGeoBounds;
   LModels: TArray<TAvoidClipModel>;

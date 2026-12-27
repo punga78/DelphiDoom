@@ -16,7 +16,7 @@ unit DelphiDoom.Tests.Collision.Translation;
 interface
 
 uses
-  System.Generics.Collections, DUnitX.TestFramework, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3,
+  System.Generics.Collections, DUnitX.TestFramework, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.TraceModel, DelphiDoom.Collision.Types,
   DelphiDoom.Collision.Intf;
 
@@ -95,14 +95,14 @@ implementation
 uses
   System.SysUtils, System.Math, DelphiDoom.Geometry.Types, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Winding,
   DelphiDoom.Collision.Model, DelphiDoom.Collision.Builder, DelphiDoom.Collision.Factory,
-  DelphiDoom.Tests.Collision.Support;
+  DelphiDoom.Tests.Collision.Support, DelphiDoom.Tests.Geometry.Rotations;
 
 const
   EPS = 1e-4;
 
 
 /// <summary>Entry fraction of the ray start-end into the box (slab method); false when it does not enter</summary>
-function RayEntersBox(const AStart, AEnd: TGeoVec3; const ABox: TGeoBounds; out AEntry: Double): Boolean;
+function RayEntersBox(const AStart, AEnd: TIdVec3; const ABox: TGeoBounds; out AEntry: Double): Boolean;
 var
   LAxis: Integer;
   LTMin: Double;
@@ -147,11 +147,11 @@ end;
 /// <summary>The box grown by the extent of a trm box and by a margin: the swept trm origin enters it</summary>
 function MinkowskiBox(const ABox: TGeoBounds; const ATrmBounds: TGeoBounds; AMargin: Single): TGeoBounds;
 begin
-  Result.Mins := ABox.Mins - ATrmBounds.Maxs - TGeoVec3.Make(AMargin, AMargin, AMargin);
-  Result.Maxs := ABox.Maxs - ATrmBounds.Mins + TGeoVec3.Make(AMargin, AMargin, AMargin);
+  Result.Mins := ABox.Mins - ATrmBounds.Maxs - TIdVec3.Create(AMargin, AMargin, AMargin);
+  Result.Maxs := ABox.Maxs - ATrmBounds.Mins + TIdVec3.Create(AMargin, AMargin, AMargin);
 end;
 
-function PointInBox(const APoint: TGeoVec3; const ABox: TGeoBounds): Boolean;
+function PointInBox(const APoint: TIdVec3; const ABox: TGeoBounds): Boolean;
 begin
   Result := (APoint.X > ABox.Mins.X) and (APoint.X < ABox.Maxs.X) and (APoint.Y > ABox.Mins.Y) and
     (APoint.Y < ABox.Maxs.Y) and (APoint.Z > ABox.Mins.Z) and (APoint.Z < ABox.Maxs.Z);
@@ -231,16 +231,16 @@ var
   LHandle: Integer;
   LIteration: Integer;
   LIndex: Integer;
-  LStart: TGeoVec3;
-  LEnd: TGeoVec3;
-  LDir: TGeoVec3;
+  LStart: TIdVec3;
+  LEnd: TIdVec3;
+  LDir: TIdVec3;
   LResult: TCollisionTrace;
   LTrmBounds: TGeoBounds;
   LEntry: Double;
   LHit: Double;
   LNear: Double;
   LStartBlocked: Boolean;
-  LCenterStart: TGeoVec3;
+  LCenterStart: TIdVec3;
   LContents: Integer;
 begin
   ATested := 0;
@@ -252,11 +252,11 @@ begin
     LTrmBounds := Bounds3(0, 0, 0, 0, 0, 0);
   for LIteration := 1 to AIterations do
   begin
-    LStart := TGeoVec3.Make(Between(-ASpread, ASpread), Between(-ASpread, ASpread), Between(-ASpread, ASpread));
-    LDir := TGeoVec3.Make(Between(-1, 1), Between(-1, 1), Between(-1, 1));
+    LStart := TIdVec3.Create(Between(-ASpread, ASpread), Between(-ASpread, ASpread), Between(-ASpread, ASpread));
+    LDir := TIdVec3.Create(Between(-1, 1), Between(-1, 1), Between(-1, 1));
     if LDir.LengthSqr < 0.01 then
       Continue;
-    LDir.NormalizeSelf;
+    LDir.Normalize;
     LEnd := LStart + LDir * Between(10, AMaxLength);
     // the start must be well outside every box
     LStartBlocked := False;
@@ -267,8 +267,8 @@ begin
       Continue;
     Inc(ATested);
 
-    FManager.Translation(LResult, LStart, LEnd, ATrm, TGeoMat3.Identity, CONTENTS_SOLID, LHandle,
-      TGeoVec3.Origin, TGeoMat3.Identity);
+    FManager.Translation(LResult, LStart, LEnd, ATrm, TIdMat3.Identity, CONTENTS_SOLID, LHandle,
+      TIdVec3.Create(0, 0, 0), TIdMat3.Identity);
 
     LHit := 2;
     LNear := 2;
@@ -295,11 +295,11 @@ begin
     if LResult.Fraction < 1 then
     begin
       LCenterStart := LResult.EndPos;
-      LContents := FManager.Contents(LCenterStart, ATrm, TGeoMat3.Identity, CONTENTS_SOLID, LHandle,
-        TGeoVec3.Origin, TGeoMat3.Identity);
+      LContents := FManager.Contents(LCenterStart, ATrm, TIdMat3.Identity, CONTENTS_SOLID, LHandle,
+        TIdVec3.Create(0, 0, 0), TIdMat3.Identity);
       Assert.AreEqual(0, LContents, Format('iteration %d: the end of the trace is in solid', [LIteration]));
       // and the contact plane faces the start of the trace
-      Assert.IsTrue(LResult.C.Normal.Dot(LDir) <= 1e-3, Format('iteration %d: normal faces away', [LIteration]));
+      Assert.IsTrue((LResult.C.Normal * LDir) <= 1e-3, Format('iteration %d: normal faces away', [LIteration]));
     end;
   end;
 end;
@@ -310,8 +310,8 @@ var
   LResult: TCollisionTrace;
 begin
   LHandle := AddBoxes(TBoxArray.Create(Bounds3(-64, -64, -64, 64, 64, 64)), 'box');
-  FManager.Translation(LResult, TGeoVec3.Make(-200, 0, 0), TGeoVec3.Make(0, 0, 0), nil, TGeoMat3.Identity,
-    CONTENTS_SOLID, LHandle, TGeoVec3.Origin, TGeoMat3.Identity);
+  FManager.Translation(LResult, TIdVec3.Create(-200, 0, 0), TIdVec3.Create(0, 0, 0), nil, TIdMat3.Identity,
+    CONTENTS_SOLID, LHandle, TIdVec3.Create(0, 0, 0), TIdMat3.Identity);
   // the point stops CM_CLIP_EPSILON (0.25) before the face x = -64: (136 - 0.25) / 200
   Assert.AreEqual(0.67875, LResult.Fraction, 1e-5);
   Assert.AreEqual(-64.25, LResult.EndPos.X, 1e-3);
@@ -334,8 +334,8 @@ begin
   LHandle := AddBoxes(TBoxArray.Create(Bounds3(-64, -64, -64, 64, 64, 64)), 'box');
   LTrm := TTraceModel.CreateBox(Bounds3(-8, -8, -8, 8, 8, 8));
   try
-    FManager.Translation(LResult, TGeoVec3.Make(-200, 0, 0), TGeoVec3.Make(0, 0, 0), LTrm, TGeoMat3.Identity,
-      CONTENTS_SOLID, LHandle, TGeoVec3.Origin, TGeoMat3.Identity);
+    FManager.Translation(LResult, TIdVec3.Create(-200, 0, 0), TIdVec3.Create(0, 0, 0), LTrm, TIdMat3.Identity,
+      CONTENTS_SOLID, LHandle, TIdVec3.Create(0, 0, 0), TIdMat3.Identity);
     // the leading face of the trm (x = start + 8) stops 0.25 before the face x = -64:
     // start.x = -72.25, fraction = 127.75 / 200
     Assert.AreEqual(0.63875, LResult.Fraction, 1e-5);
@@ -358,8 +358,8 @@ begin
   LTrm := TTraceModel.CreateBox(Bounds3(-8, -8, -8, 8, 8, 8));
   try
     // 20 units clear of the face y = 64 (the trm is 8 wide)
-    FManager.Translation(LResult, TGeoVec3.Make(-200, 92, 0), TGeoVec3.Make(200, 92, 0), LTrm, TGeoMat3.Identity,
-      CONTENTS_SOLID, LHandle, TGeoVec3.Origin, TGeoMat3.Identity);
+    FManager.Translation(LResult, TIdVec3.Create(-200, 92, 0), TIdVec3.Create(200, 92, 0), LTrm, TIdMat3.Identity,
+      CONTENTS_SOLID, LHandle, TIdVec3.Create(0, 0, 0), TIdMat3.Identity);
     Assert.AreEqual(1.0, LResult.Fraction, 0.0);
     Assert.AreEqual(200.0, LResult.EndPos.X, 1e-4);
   finally
@@ -373,8 +373,8 @@ var
   LResult: TCollisionTrace;
 begin
   LHandle := AddBoxes(TBoxArray.Create(Bounds3(-64, -64, -64, 64, 64, 64)), 'box');
-  FManager.Translation(LResult, TGeoVec3.Make(-100, 0, 0), TGeoVec3.Make(-300, 0, 0), nil, TGeoMat3.Identity,
-    CONTENTS_SOLID, LHandle, TGeoVec3.Origin, TGeoMat3.Identity);
+  FManager.Translation(LResult, TIdVec3.Create(-100, 0, 0), TIdVec3.Create(-300, 0, 0), nil, TIdMat3.Identity,
+    CONTENTS_SOLID, LHandle, TIdVec3.Create(0, 0, 0), TIdMat3.Identity);
   Assert.AreEqual(1.0, LResult.Fraction, 0.0);
 end;
 
@@ -384,8 +384,8 @@ var
   LResult: TCollisionTrace;
 begin
   LHandle := AddBoxes(TBoxArray.Create(Bounds3(-64, -64, -64, 64, 64, 64)), 'box');
-  FManager.Translation(LResult, TGeoVec3.Make(-200, 0, 0), TGeoVec3.Make(0, 0, 0), nil, TGeoMat3.Identity,
-    CONTENTS_PLAYERCLIP, LHandle, TGeoVec3.Origin, TGeoMat3.Identity);
+  FManager.Translation(LResult, TIdVec3.Create(-200, 0, 0), TIdVec3.Create(0, 0, 0), nil, TIdMat3.Identity,
+    CONTENTS_PLAYERCLIP, LHandle, TIdVec3.Create(0, 0, 0), TIdMat3.Identity);
   Assert.AreEqual(1.0, LResult.Fraction, 0.0);
 end;
 
@@ -396,8 +396,8 @@ var
 begin
   LHandle := AddBoxes(TBoxArray.Create(Bounds3(-64, -64, -64, 64, 64, 64)), 'box');
   // the model is placed at x = 500: its face is at x = 436
-  FManager.Translation(LResult, TGeoVec3.Make(300, 0, 0), TGeoVec3.Make(500, 0, 0), nil, TGeoMat3.Identity,
-    CONTENTS_SOLID, LHandle, TGeoVec3.Make(500, 0, 0), TGeoMat3.Identity);
+  FManager.Translation(LResult, TIdVec3.Create(300, 0, 0), TIdVec3.Create(500, 0, 0), nil, TIdMat3.Identity,
+    CONTENTS_SOLID, LHandle, TIdVec3.Create(500, 0, 0), TIdMat3.Identity);
   // (136 - 0.25) / 200
   Assert.AreEqual(0.67875, LResult.Fraction, 1e-5);
   Assert.AreEqual(435.75, LResult.EndPos.X, 1e-3);
@@ -413,15 +413,15 @@ var
 begin
   // a box 128 long in X and 32 in Y, turned a quarter about Z: in the world it is 32 in X and 128 in Y
   LHandle := AddBoxes(TBoxArray.Create(Bounds3(-64, -16, -16, 64, 16, 16)), 'long');
-  FManager.Translation(LResult, TGeoVec3.Make(-100, 0, 0), TGeoVec3.Make(0, 0, 0), nil, TGeoMat3.Identity,
-    CONTENTS_SOLID, LHandle, TGeoVec3.Origin, TGeoMat3.RotationAboutZ(90));
+  FManager.Translation(LResult, TIdVec3.Create(-100, 0, 0), TIdVec3.Create(0, 0, 0), nil, TIdMat3.Identity,
+    CONTENTS_SOLID, LHandle, TIdVec3.Create(0, 0, 0), TGeometryTestRotations.AboutZ(90));
   // the face is at x = -16 in the world: (84 - 0.25) / 100
   Assert.AreEqual(0.8375, LResult.Fraction, 1e-4);
   Assert.AreEqual(-1.0, LResult.C.Normal.X, 1e-4);
   Assert.AreEqual(16.0, LResult.C.Dist, 1e-3);
   // the same trace along Y passes the long side only at its far end
-  FManager.Translation(LResult, TGeoVec3.Make(0, -200, 0), TGeoVec3.Make(0, 0, 0), nil, TGeoMat3.Identity,
-    CONTENTS_SOLID, LHandle, TGeoVec3.Origin, TGeoMat3.RotationAboutZ(90));
+  FManager.Translation(LResult, TIdVec3.Create(0, -200, 0), TIdVec3.Create(0, 0, 0), nil, TIdMat3.Identity,
+    CONTENTS_SOLID, LHandle, TIdVec3.Create(0, 0, 0), TGeometryTestRotations.AboutZ(90));
   Assert.AreEqual((200 - 64 - 0.25) / 200, LResult.Fraction, 1e-4);
 end;
 
@@ -435,8 +435,8 @@ begin
   // a trm 40 long in X and 8 in Y, turned a quarter: it is 8 long in X and 40 in Y in the world
   LTrm := TTraceModel.CreateBox(Bounds3(-20, -4, -4, 20, 4, 4));
   try
-    FManager.Translation(LResult, TGeoVec3.Make(-200, 0, 0), TGeoVec3.Make(0, 0, 0), LTrm,
-      TGeoMat3.RotationAboutZ(90), CONTENTS_SOLID, LHandle, TGeoVec3.Origin, TGeoMat3.Identity);
+    FManager.Translation(LResult, TIdVec3.Create(-200, 0, 0), TIdVec3.Create(0, 0, 0), LTrm,
+      TGeometryTestRotations.AboutZ(90), CONTENTS_SOLID, LHandle, TIdVec3.Create(0, 0, 0), TIdMat3.Identity);
     // the leading face is at start.x + 4: it stops 0.25 before x = -64: start.x = -68.25
     Assert.AreEqual((200 - 68.25) / 200, LResult.Fraction, 1e-4);
     Assert.IsTrue(LResult.EndAxis.IsRotated);
@@ -455,18 +455,18 @@ begin
   LTrm := TTraceModel.CreateBox(Bounds3(-8, -8, -8, 8, 8, 8));
   try
     // inside
-    FManager.Translation(LResult, TGeoVec3.Make(0, 0, 0), TGeoVec3.Make(0, 0, 0), LTrm, TGeoMat3.Identity,
-      CONTENTS_SOLID, LHandle, TGeoVec3.Origin, TGeoMat3.Identity);
+    FManager.Translation(LResult, TIdVec3.Create(0, 0, 0), TIdVec3.Create(0, 0, 0), LTrm, TIdMat3.Identity,
+      CONTENTS_SOLID, LHandle, TIdVec3.Create(0, 0, 0), TIdMat3.Identity);
     Assert.AreEqual(0.0, LResult.Fraction, 0.0);
     Assert.AreEqual(CONTENTS_SOLID, LResult.C.Contents);
     // outside
-    FManager.Translation(LResult, TGeoVec3.Make(200, 0, 0), TGeoVec3.Make(200, 0, 0), LTrm, TGeoMat3.Identity,
-      CONTENTS_SOLID, LHandle, TGeoVec3.Origin, TGeoMat3.Identity);
+    FManager.Translation(LResult, TIdVec3.Create(200, 0, 0), TIdVec3.Create(200, 0, 0), LTrm, TIdMat3.Identity,
+      CONTENTS_SOLID, LHandle, TIdVec3.Create(0, 0, 0), TIdMat3.Identity);
     Assert.AreEqual(1.0, LResult.Fraction, 0.0);
     Assert.AreEqual(0, LResult.C.Contents);
     // a point
-    FManager.Translation(LResult, TGeoVec3.Make(0, 0, 0), TGeoVec3.Make(0, 0, 0), nil, TGeoMat3.Identity,
-      CONTENTS_SOLID, LHandle, TGeoVec3.Origin, TGeoMat3.Identity);
+    FManager.Translation(LResult, TIdVec3.Create(0, 0, 0), TIdVec3.Create(0, 0, 0), nil, TIdMat3.Identity,
+      CONTENTS_SOLID, LHandle, TIdVec3.Create(0, 0, 0), TIdMat3.Identity);
     Assert.AreEqual(0.0, LResult.Fraction, 0.0);
   finally
     LTrm.Free;
@@ -483,13 +483,13 @@ begin
   LTrm := TTraceModel.CreateBox(Bounds3(-8, -8, -8, 8, 8, 8));
   try
     // longer than CM_MAX_TRACE_DIST: the trace fraction is too inaccurate, the result is 0
-    FManager.Translation(LResult, TGeoVec3.Make(-5000, 500, 0), TGeoVec3.Make(5000, 500, 0), LTrm,
-      TGeoMat3.Identity, CONTENTS_SOLID, LHandle, TGeoVec3.Origin, TGeoMat3.Identity);
+    FManager.Translation(LResult, TIdVec3.Create(-5000, 500, 0), TIdVec3.Create(5000, 500, 0), LTrm,
+      TIdMat3.Identity, CONTENTS_SOLID, LHandle, TIdVec3.Create(0, 0, 0), TIdMat3.Identity);
     Assert.AreEqual(0.0, LResult.Fraction, 0.0);
     Assert.AreEqual(-5000.0, LResult.EndPos.X, 0.0);
     // but a point trace has no limit
-    FManager.Translation(LResult, TGeoVec3.Make(-5000, 500, 0), TGeoVec3.Make(5000, 500, 0), nil, TGeoMat3.Identity,
-      CONTENTS_SOLID, LHandle, TGeoVec3.Origin, TGeoMat3.Identity);
+    FManager.Translation(LResult, TIdVec3.Create(-5000, 500, 0), TIdVec3.Create(5000, 500, 0), nil, TIdMat3.Identity,
+      CONTENTS_SOLID, LHandle, TIdVec3.Create(0, 0, 0), TIdMat3.Identity);
     Assert.AreEqual(1.0, LResult.Fraction, 0.0);
   finally
     LTrm.Free;
@@ -500,12 +500,12 @@ procedure TTestCollisionTranslation.TestInvalidModelHandleGivesAnEmptyResult;
 var
   LResult: TCollisionTrace;
 begin
-  FManager.Translation(LResult, TGeoVec3.Make(-5, 0, 0), TGeoVec3.Make(5, 0, 0), nil, TGeoMat3.Identity,
-    CONTENTS_SOLID, 7, TGeoVec3.Origin, TGeoMat3.Identity);
+  FManager.Translation(LResult, TIdVec3.Create(-5, 0, 0), TIdVec3.Create(5, 0, 0), nil, TIdMat3.Identity,
+    CONTENTS_SOLID, 7, TIdVec3.Create(0, 0, 0), TIdMat3.Identity);
   // the C++ code zeroes the result and returns
   Assert.AreEqual(0.0, LResult.Fraction, 0.0);
-  Assert.AreEqual(0, FManager.Contents(TGeoVec3.Origin, nil, TGeoMat3.Identity, CONTENTS_SOLID, -1, TGeoVec3.Origin,
-    TGeoMat3.Identity));
+  Assert.AreEqual(0, FManager.Contents(TIdVec3.Create(0, 0, 0), nil, TIdMat3.Identity, CONTENTS_SOLID, -1, TIdVec3.Create(0, 0, 0),
+    TIdMat3.Identity));
 end;
 
 procedure TTestCollisionTranslation.TestModelVertexHitsTheFaceOfALargeTraceModel;
@@ -519,8 +519,8 @@ begin
   LHandle := AddBoxes(TBoxArray.Create(Bounds3(100, -5, -5, 110, 5, 5)), 'small');
   LTrm := TTraceModel.CreateBox(Bounds3(-50, -50, -50, 50, 50, 50));
   try
-    FManager.Translation(LResult, TGeoVec3.Origin, TGeoVec3.Make(300, 0, 0), LTrm, TGeoMat3.Identity,
-      CONTENTS_SOLID, LHandle, TGeoVec3.Origin, TGeoMat3.Identity);
+    FManager.Translation(LResult, TIdVec3.Create(0, 0, 0), TIdVec3.Create(300, 0, 0), LTrm, TIdMat3.Identity,
+      CONTENTS_SOLID, LHandle, TIdVec3.Create(0, 0, 0), TIdMat3.Identity);
     // the model vertex at x = 100 meets the trm face x = 50 + t: (50 - 0.25) / 300
     Assert.AreEqual(49.75 / 300, LResult.Fraction, 1e-5);
     Assert.IsTrue(LResult.C.ContactType = ctModelVertex);
@@ -542,8 +542,8 @@ begin
   try
     // a corner of the trm comes down on the top face at its corner (z = 64): the trm bottom vertex
     // (x+8, y+8) is over the face and leads
-    FManager.Translation(LResult, TGeoVec3.Make(50, 50, 200), TGeoVec3.Make(50, 50, 0), LTrm, TGeoMat3.Identity,
-      CONTENTS_SOLID, LHandle, TGeoVec3.Origin, TGeoMat3.Identity);
+    FManager.Translation(LResult, TIdVec3.Create(50, 50, 200), TIdVec3.Create(50, 50, 0), LTrm, TIdMat3.Identity,
+      CONTENTS_SOLID, LHandle, TIdVec3.Create(0, 0, 0), TIdMat3.Identity);
     // the bottom face (z = start.z - 8) stops 0.25 above z = 64: start.z = 72.25
     Assert.AreEqual((200 - 72.25) / 200, LResult.Fraction, 1e-4);
     Assert.AreEqual(1.0, LResult.C.Normal.Z, 1e-6);
@@ -604,7 +604,7 @@ var
   LTrm: TTraceModel;
   LIteration: Integer;
   LIndex: Integer;
-  LCenter: TGeoVec3;
+  LCenter: TIdVec3;
   LDepth: Single;
   LSolid: Boolean;
   LFree: Boolean;
@@ -626,7 +626,7 @@ begin
     LFreeCount := 0;
     for LIteration := 1 to 2500 do
     begin
-      LCenter := TGeoVec3.Make(Between(-200, 200), Between(-200, 200), Between(-200, 200));
+      LCenter := TIdVec3.Create(Between(-200, 200), Between(-200, 200), Between(-200, 200));
       LSolid := False;
       LFree := True;
       for LIndex := 0 to High(LBoxes) do
@@ -649,8 +649,8 @@ begin
       // skip the cases at the border of a box
       if (not LSolid) and (not LFree) then
         Continue;
-      LContents := FManager.Contents(LCenter, LTrm, TGeoMat3.Identity, CONTENTS_SOLID, LHandle, TGeoVec3.Origin,
-        TGeoMat3.Identity);
+      LContents := FManager.Contents(LCenter, LTrm, TIdMat3.Identity, CONTENTS_SOLID, LHandle, TIdVec3.Create(0, 0, 0),
+        TIdMat3.Identity);
       if LSolid then
       begin
         Inc(LSolidCount);
@@ -674,15 +674,15 @@ var
   LHandle: Integer;
 begin
   LHandle := AddBoxes(TBoxArray.Create(Bounds3(-64, -64, -64, 64, 64, 64)), 'box');
-  Assert.AreEqual(CONTENTS_SOLID, FManager.Contents(TGeoVec3.Make(10, 10, 10), nil, TGeoMat3.Identity,
-    CONTENTS_SOLID, LHandle, TGeoVec3.Origin, TGeoMat3.Identity));
-  Assert.AreEqual(0, FManager.Contents(TGeoVec3.Make(70, 0, 0), nil, TGeoMat3.Identity, CONTENTS_SOLID, LHandle,
-    TGeoVec3.Origin, TGeoMat3.Identity));
+  Assert.AreEqual(CONTENTS_SOLID, FManager.Contents(TIdVec3.Create(10, 10, 10), nil, TIdMat3.Identity,
+    CONTENTS_SOLID, LHandle, TIdVec3.Create(0, 0, 0), TIdMat3.Identity));
+  Assert.AreEqual(0, FManager.Contents(TIdVec3.Create(70, 0, 0), nil, TIdMat3.Identity, CONTENTS_SOLID, LHandle,
+    TIdVec3.Create(0, 0, 0), TIdMat3.Identity));
   // the model moved: the origin is now outside and a point at the new place inside
-  Assert.AreEqual(0, FManager.Contents(TGeoVec3.Make(10, 10, 10), nil, TGeoMat3.Identity, CONTENTS_SOLID, LHandle,
-    TGeoVec3.Make(500, 0, 0), TGeoMat3.Identity));
-  Assert.AreEqual(CONTENTS_SOLID, FManager.Contents(TGeoVec3.Make(510, 10, 10), nil, TGeoMat3.Identity,
-    CONTENTS_SOLID, LHandle, TGeoVec3.Make(500, 0, 0), TGeoMat3.Identity));
+  Assert.AreEqual(0, FManager.Contents(TIdVec3.Create(10, 10, 10), nil, TIdMat3.Identity, CONTENTS_SOLID, LHandle,
+    TIdVec3.Create(500, 0, 0), TIdMat3.Identity));
+  Assert.AreEqual(CONTENTS_SOLID, FManager.Contents(TIdVec3.Create(510, 10, 10), nil, TIdMat3.Identity,
+    CONTENTS_SOLID, LHandle, TIdVec3.Create(500, 0, 0), TIdMat3.Identity));
 end;
 
 procedure TTestCollisionTranslation.TestContactsOfABoxLandingOnAFloor;
@@ -698,8 +698,8 @@ begin
   LContacts := TList<TContactInfo>.Create;
   try
     // the box stands 4.9 above the floor and is pushed 10 units down: its four bottom corners touch
-    LCount := FManager.Contacts(LContacts, 32, TGeoVec3.Make(0, 0, 4.9), TGeoVec3.Make(0, 0, -1), 10, LTrm,
-      TGeoMat3.Identity, CONTENTS_SOLID, LHandle, TGeoVec3.Origin, TGeoMat3.Identity);
+    LCount := FManager.Contacts(LContacts, 32, TIdVec3.Create(0, 0, 4.9), TIdVec3.Create(0, 0, -1), 10, LTrm,
+      TIdMat3.Identity, CONTENTS_SOLID, LHandle, TIdVec3.Create(0, 0, 0), TIdMat3.Identity);
     Assert.AreEqual(4, LCount);
     Assert.AreEqual(4, LContacts.Count);
     for LIndex := 0 to LContacts.Count - 1 do
@@ -710,8 +710,8 @@ begin
       Assert.AreEqual(CONTENTS_SOLID, LContacts[LIndex].Contents);
     end;
     // a limit on the number of contacts
-    LCount := FManager.Contacts(LContacts, 2, TGeoVec3.Make(0, 0, 4.9), TGeoVec3.Make(0, 0, -1), 10, LTrm,
-      TGeoMat3.Identity, CONTENTS_SOLID, LHandle, TGeoVec3.Origin, TGeoMat3.Identity);
+    LCount := FManager.Contacts(LContacts, 2, TIdVec3.Create(0, 0, 4.9), TIdVec3.Create(0, 0, -1), 10, LTrm,
+      TIdMat3.Identity, CONTENTS_SOLID, LHandle, TIdVec3.Create(0, 0, 0), TIdMat3.Identity);
     Assert.AreEqual(2, LCount);
   finally
     LContacts.Free;
@@ -732,18 +732,18 @@ begin
     LHandle := FManager.SetupTrmModel(LBox, nil);
     Assert.AreEqual(TRACE_MODEL_HANDLE, LHandle);
     // a point into the box model: stops 0.25 before the face x = -8
-    FManager.Translation(LResult, TGeoVec3.Make(-100, 0, 0), TGeoVec3.Make(0, 0, 0), nil, TGeoMat3.Identity,
-      CONTENTS_SOLID, LHandle, TGeoVec3.Origin, TGeoMat3.Identity);
+    FManager.Translation(LResult, TIdVec3.Create(-100, 0, 0), TIdVec3.Create(0, 0, 0), nil, TIdMat3.Identity,
+      CONTENTS_SOLID, LHandle, TIdVec3.Create(0, 0, 0), TIdMat3.Identity);
     Assert.AreEqual((100 - 8.25) / 100, LResult.Fraction, 1e-5);
     // a smaller box into it: its leading face at start.x + 4 stops 0.25 before x = -8
-    FManager.Translation(LResult, TGeoVec3.Make(-100, 0, 0), TGeoVec3.Make(0, 0, 0), LTrm, TGeoMat3.Identity,
-      CONTENTS_SOLID, LHandle, TGeoVec3.Origin, TGeoMat3.Identity);
+    FManager.Translation(LResult, TIdVec3.Create(-100, 0, 0), TIdVec3.Create(0, 0, 0), LTrm, TIdMat3.Identity,
+      CONTENTS_SOLID, LHandle, TIdVec3.Create(0, 0, 0), TIdMat3.Identity);
     Assert.AreEqual((100 - 12.25) / 100, LResult.Fraction, 1e-5);
     // position tests: inside and outside
-    Assert.AreEqual(-1, FManager.Contents(TGeoVec3.Make(1, 1, 1), LTrm, TGeoMat3.Identity, -1, LHandle,
-      TGeoVec3.Origin, TGeoMat3.Identity));
-    Assert.AreEqual(0, FManager.Contents(TGeoVec3.Make(50, 0, 0), LTrm, TGeoMat3.Identity, -1, LHandle,
-      TGeoVec3.Origin, TGeoMat3.Identity));
+    Assert.AreEqual(-1, FManager.Contents(TIdVec3.Create(1, 1, 1), LTrm, TIdMat3.Identity, -1, LHandle,
+      TIdVec3.Create(0, 0, 0), TIdMat3.Identity));
+    Assert.AreEqual(0, FManager.Contents(TIdVec3.Create(50, 0, 0), LTrm, TIdMat3.Identity, -1, LHandle,
+      TIdVec3.Create(0, 0, 0), TIdMat3.Identity));
   finally
     LTrm.Free;
     LBox.Free;
@@ -777,9 +777,9 @@ var
   LHandle: Integer;
   LBounds: TGeoBounds;
   LContents: Integer;
-  LVertex: TGeoVec3;
-  LStart: TGeoVec3;
-  LEnd: TGeoVec3;
+  LVertex: TIdVec3;
+  LStart: TIdVec3;
+  LEnd: TIdVec3;
   LWinding: TGeoWinding;
   LResult: TCollisionTrace;
 begin
@@ -798,8 +798,8 @@ begin
   Assert.IsFalse(FManager.GetModelEdge(LHandle, 13, LStart, LEnd));
   Assert.AreEqual('', FManager.GetModelName(99));
   // the polygon of a contact: a point hits the face x = 0 and the winding is that face
-  FManager.Translation(LResult, TGeoVec3.Make(-50, 8, 8), TGeoVec3.Make(8, 8, 8), nil, TGeoMat3.Identity,
-    CONTENTS_SOLID, LHandle, TGeoVec3.Origin, TGeoMat3.Identity);
+  FManager.Translation(LResult, TIdVec3.Create(-50, 8, 8), TIdVec3.Create(8, 8, 8), nil, TIdMat3.Identity,
+    CONTENTS_SOLID, LHandle, TIdVec3.Create(0, 0, 0), TIdMat3.Identity);
   Assert.IsTrue(LResult.Fraction < 1);
   LWinding := FManager.GetModelPolygon(LHandle, LResult.C.ModelFeature);
   try
@@ -835,8 +835,8 @@ begin
   for LPolygonIndex := 0 to High(LModel.TreePolygons) do
     LModel.TreePolygons[LPolygonIndex].CheckCount := 1;
   LHandle := FManager.AddModel(LModel);
-  FManager.Translation(LResult, TGeoVec3.Make(-200, 0, 0), TGeoVec3.Make(0, 0, 0), nil, TGeoMat3.Identity,
-    CONTENTS_SOLID, LHandle, TGeoVec3.Origin, TGeoMat3.Identity);
+  FManager.Translation(LResult, TIdVec3.Create(-200, 0, 0), TIdVec3.Create(0, 0, 0), nil, TIdMat3.Identity,
+    CONTENTS_SOLID, LHandle, TIdVec3.Create(0, 0, 0), TIdMat3.Identity);
   Assert.AreEqual(0.67875, LResult.Fraction, 1e-5);
 end;
 

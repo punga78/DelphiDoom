@@ -48,7 +48,7 @@ type
 implementation
 
 uses
-  System.Generics.Collections, DelphiDoom.Geometry.Vec3, DelphiDoom.IdLib.Text.Token, DelphiDoom.IdLib.Text.Types,
+  System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Text.Token, DelphiDoom.IdLib.Text.Types,
   DelphiDoom.MapFile.Aas.Types, DelphiDoom.MapFile.Aas.Geometry, DelphiDoom.MapFile.Aas.Parse;
 
 resourcestring
@@ -85,9 +85,9 @@ begin
     Result.TravelType := ALexer.ParseInt;
     Result.ToAreaNum := SmallInt(ALexer.ParseInt);
     ALexer.Parse1DMatrix(3, LValues);
-    Result.StartPoint := TGeoVec3.Make(LValues[0], LValues[1], LValues[2]);
+    Result.StartPoint := TIdVec3.Create(LValues[0], LValues[1], LValues[2]);
     ALexer.Parse1DMatrix(3, LValues);
-    Result.EndPoint := TGeoVec3.Make(LValues[0], LValues[1], LValues[2]);
+    Result.EndPoint := TIdVec3.Create(LValues[0], LValues[1], LValues[2]);
     Result.EdgeNum := ALexer.ParseInt;
     Result.TravelTime := Word(ALexer.ParseInt);
     if Result.TravelType = TFL_SPECIAL then

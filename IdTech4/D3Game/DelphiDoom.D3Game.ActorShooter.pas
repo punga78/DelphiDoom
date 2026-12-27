@@ -23,7 +23,7 @@ unit DelphiDoom.D3Game.ActorShooter;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Geometry.Bounds,
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Bounds,
   DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.Actor, DelphiDoom.D3Game.Missile.Intf;
 
 type
@@ -75,8 +75,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.ClipModel,
-  DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.Physics.Monster;
+  DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Physics.Monster;
 
 constructor TD3ActorShooter.Create(const AActor: TD3Actor; const ACurrentYaw: TFunc<Single>);
 begin
@@ -137,13 +136,13 @@ begin
   if Assigned(LModel) then
     Result := LModel.Bounds
   else
-    Result := TGeoBounds.Make(TGeoVec3.Origin, TGeoVec3.Origin);
+    Result := TGeoBounds.Make(TIdVec3.Create(0, 0, 0), TIdVec3.Create(0, 0, 0));
 end;
 
 function TD3ActorShooter.GetAbsBounds: TGeoBounds;
 begin
-  Result := TGeoBounds.Make(TD3ClipConvert.ToGeo(FActor.GetPhysics.GetAbsBoundsMin),
-    TD3ClipConvert.ToGeo(FActor.GetPhysics.GetAbsBoundsMax));
+  Result := TGeoBounds.Make(FActor.GetPhysics.GetAbsBoundsMin,
+    FActor.GetPhysics.GetAbsBoundsMax);
 end;
 
 function TD3ActorShooter.GetGravityNormal: TIdVec3;

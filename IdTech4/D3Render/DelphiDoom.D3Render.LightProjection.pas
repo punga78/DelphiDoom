@@ -20,7 +20,7 @@ unit DelphiDoom.D3Render.LightProjection;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Plane;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Plane;
 
 type
   /// <summary>The four planes of the projection of a light: s, t, q and the falloff (lightProject)</summary>
@@ -40,9 +40,9 @@ type
     ///   the size of the projection at the target)
     /// </summary>
     class function SetLightProject(const AOrigin, ATarget, ARightVector, AUpVector, AStart,
-      AStop: TGeoVec3): TD3LightProject; static;
+      AStop: TIdVec3): TD3LightProject; static;
     /// <summary>The projection of a point light: its box mapped to 0..1 (R_DeriveLightData)</summary>
-    class function PointLightProject(const ARadius: TGeoVec3): TD3LightProject; static;
+    class function PointLightProject(const ARadius: TIdVec3): TD3LightProject; static;
     /// <summary>R_SetLightFrustum: the planes s=0, t=0, s=q, t=q, falloff 0 and 1, positive sides out</summary>
     class function SetLightFrustum(const AProject: TD3LightProject): TD3LightFrustumPlanes; static;
   end;
@@ -52,20 +52,20 @@ implementation
 { TD3LightProjection }
 
 class function TD3LightProjection.SetLightProject(const AOrigin, ATarget, ARightVector, AUpVector, AStart,
-  AStop: TGeoVec3): TD3LightProject;
+  AStop: TIdVec3): TD3LightProject;
 var
   LDist, LScale, LRightLength, LUpLength, LOffset, LTargetDotQ: Single;
-  LNormal, LRight, LUp, LStartGlobal, LTargetGlobal: TGeoVec3;
+  LNormal, LRight, LUp, LStartGlobal, LTargetGlobal: TIdVec3;
   LIndex: Integer;
 begin
   LRight := ARightVector;
-  LRightLength := LRight.NormalizeSelf;
+  LRightLength := LRight.Normalize;
   LUp := AUpVector;
-  LUpLength := LUp.NormalizeSelf;
+  LUpLength := LUp.Normalize;
   LNormal := LUp.Cross(LRight);
-  LNormal.NormalizeSelf;
+  LNormal.Normalize;
 
-  LDist := ATarget.Dot(LNormal);
+  LDist := ATarget * LNormal;
   if LDist < 0 then
   begin
     LDist := -LDist;
@@ -78,13 +78,13 @@ begin
   LUp := LUp * LScale;
 
   Result[2] := TGeoPlane.Make(LNormal.X, LNormal.Y, LNormal.Z, 0);
-  Result[2].D := -(AOrigin.Dot(Result[2].Normal));
+  Result[2].D := -(AOrigin * Result[2].Normal);
 
   Result[0] := TGeoPlane.Make(LRight.X, LRight.Y, LRight.Z, 0);
-  Result[0].D := -(AOrigin.Dot(Result[0].Normal));
+  Result[0].D := -(AOrigin * Result[0].Normal);
 
   Result[1] := TGeoPlane.Make(LUp.X, LUp.Y, LUp.Z, 0);
-  Result[1].D := -(AOrigin.Dot(Result[1].Normal));
+  Result[1].D := -(AOrigin * Result[1].Normal);
 
   // now offset to center: the target as a point (w = 1) dotted with the planes as 4D vectors
   LTargetGlobal := ATarget + AOrigin;
@@ -102,16 +102,16 @@ begin
 
   // set the falloff vector
   LNormal := AStop - AStart;
-  LDist := LNormal.NormalizeSelf;
+  LDist := LNormal.Normalize;
   if LDist <= 0 then
     LDist := 1;
   LNormal := LNormal * (1.0 / LDist);
   Result[3] := TGeoPlane.Make(LNormal.X, LNormal.Y, LNormal.Z, 0);
   LStartGlobal := AStart + AOrigin;
-  Result[3].D := -(LStartGlobal.Dot(Result[3].Normal));
+  Result[3].D := -(LStartGlobal * Result[3].Normal);
 end;
 
-class function TD3LightProjection.PointLightProject(const ARadius: TGeoVec3): TD3LightProject;
+class function TD3LightProjection.PointLightProject(const ARadius: TIdVec3): TD3LightProject;
 var
   LIndex: Integer;
 begin

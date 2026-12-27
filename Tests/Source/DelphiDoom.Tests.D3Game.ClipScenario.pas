@@ -13,7 +13,7 @@ unit DelphiDoom.Tests.D3Game.ClipScenario;
 interface
 
 uses
-  System.SysUtils, System.Classes, System.Generics.Collections, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3,
+  System.SysUtils, System.Classes, System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.Collision.Types, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Entity, DelphiDoom.Tests.D3Game.WorldRig,
   DelphiDoom.Tests.D3Game.ClipRig;
 
@@ -32,12 +32,12 @@ type
     FOwned: TObjectList<TD3ClipModel>;
     procedure Line(const AText: string);
     function Bits(const AValue: Single): string;
-    function VectorBits(const AValue: TGeoVec3): string;
-    function MatrixBits(const AValue: TGeoMat3): string;
+    function VectorBits(const AValue: TIdVec3): string;
+    function MatrixBits(const AValue: TIdMat3): string;
     function Num(const AIndex: Integer): Single;
     function Int(const AIndex: Integer): Integer;
-    function Vec(const AIndex: Integer): TGeoVec3;
-    function Axis(const AIndex: Integer): TGeoMat3;
+    function Vec(const AIndex: Integer): TIdVec3;
+    function Axis(const AIndex: Integer): TIdMat3;
     function Pass(const AIndex: Integer): TObject;
     function Model(const AIndex: Integer): TD3ClipModel;
     function EntityOf(const ANumber: Integer): TD3Entity;
@@ -52,9 +52,9 @@ type
 implementation
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.MathCore.Float.Angles,
+  DelphiDoom.MathCore.Float.Angles,
   DelphiDoom.MathCore.Float.Conversions, DelphiDoom.MathCore.Float.Rotation, DelphiDoom.Geometry.Bounds,
-  DelphiDoom.Geometry.TraceModel, DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipConvert,
+  DelphiDoom.Geometry.TraceModel, DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.Clip,
   DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Local;
 
 constructor TD3ClipScenarioRunner.Create(const AWorld: TD3ClipWorld; const ARig: TD3WorldRig);
@@ -89,12 +89,12 @@ begin
   Result := IntToHex(PCardinal(@LValue)^, 8);
 end;
 
-function TD3ClipScenarioRunner.VectorBits(const AValue: TGeoVec3): string;
+function TD3ClipScenarioRunner.VectorBits(const AValue: TIdVec3): string;
 begin
   Result := ' ' + Bits(AValue.X) + ' ' + Bits(AValue.Y) + ' ' + Bits(AValue.Z);
 end;
 
-function TD3ClipScenarioRunner.MatrixBits(const AValue: TGeoMat3): string;
+function TD3ClipScenarioRunner.MatrixBits(const AValue: TIdMat3): string;
 begin
   Result := VectorBits(AValue.Rows[0]) + VectorBits(AValue.Rows[1]) + VectorBits(AValue.Rows[2]);
 end;
@@ -113,15 +113,15 @@ begin
   Result := StrToInt(FWords[AIndex]);
 end;
 
-function TD3ClipScenarioRunner.Vec(const AIndex: Integer): TGeoVec3;
+function TD3ClipScenarioRunner.Vec(const AIndex: Integer): TIdVec3;
 begin
-  Result := TGeoVec3.Make(Num(AIndex), Num(AIndex + 1), Num(AIndex + 2));
+  Result := TIdVec3.Create(Num(AIndex), Num(AIndex + 1), Num(AIndex + 2));
 end;
 
-function TD3ClipScenarioRunner.Axis(const AIndex: Integer): TGeoMat3;
+function TD3ClipScenarioRunner.Axis(const AIndex: Integer): TIdMat3;
 begin
-  Result := TD3ClipConvert.ToGeo(TIdRotationConversions.AnglesToMat(
-    TIdAngles.Create(Num(AIndex), Num(AIndex + 1), Num(AIndex + 2))));
+  Result := TIdRotationConversions.AnglesToMat(
+    TIdAngles.Create(Num(AIndex), Num(AIndex + 1), Num(AIndex + 2)));
 end;
 
 function TD3ClipScenarioRunner.EntityOf(const ANumber: Integer): TD3Entity;
@@ -243,9 +243,9 @@ begin
   if ACommand = 'physorigin' then
   begin
     LEntity := EntityOf(Int(1));
-    LOrigin := TD3ClipConvert.ToId(Vec(2));
+    LOrigin := Vec(2);
     LEntity.GetPhysics.SetOrigin(LOrigin);
-    LEntity.GetPhysics.SetAxis(TD3ClipConvert.ToId(Axis(5)));
+    LEntity.GetPhysics.SetAxis(Axis(5));
     Exit;
   end;
   if ACommand = 'owner' then
@@ -298,7 +298,7 @@ begin
   if ACommand = 'rot' then
   begin
     LTrace := Default(TCollisionTrace);
-    LRotation := TIdRotation.Create(TD3ClipConvert.ToId(Vec(2)), TD3ClipConvert.ToId(Vec(5)), Num(8));
+    LRotation := TIdRotation.Create(Vec(2), Vec(5), Num(8));
     LReturn := LClip.Rotation(LTrace, Vec(2), LRotation, Model(1), Axis(9), Int(12), Pass(13));
     PrintTrace(Ord(LReturn), LTrace);
     Exit;
@@ -306,7 +306,7 @@ begin
   if ACommand = 'motion' then
   begin
     LTrace := Default(TCollisionTrace);
-    LRotation := TIdRotation.Create(TD3ClipConvert.ToId(Vec(2)), TD3ClipConvert.ToId(Vec(8)), Num(11));
+    LRotation := TIdRotation.Create(Vec(2), Vec(8), Num(11));
     LReturn := LClip.Motion(LTrace, Vec(2), Vec(5), LRotation, Model(1), Axis(12), Int(15), Pass(16));
     PrintTrace(Ord(LReturn), LTrace);
     Exit;

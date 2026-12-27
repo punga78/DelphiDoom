@@ -26,7 +26,7 @@ unit DelphiDoom.D3Game.PhysicsRigidBody;
 interface
 
 uses
-  System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3,
+  System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.MathCore.Float.Rotation, DelphiDoom.Collision.Types, DelphiDoom.D3Game.Physics.Intf,
   DelphiDoom.D3Game.Physics.Impact.Intf, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Entity,
   DelphiDoom.D3Game.Push.Intf, DelphiDoom.D3Game.SaveGame.Intf, DelphiDoom.Geometry.Bounds;
@@ -291,9 +291,8 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Math.Math, DelphiDoom.MathCore.Float.Conversions, DelphiDoom.Geometry.Vec3,
-  DelphiDoom.Geometry.Winding, DelphiDoom.Geometry.TraceModel.Mass, DelphiDoom.D3Game.Types,
-  DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.PushClip;
+  System.SysUtils, DelphiDoom.IdLib.Math.Math, DelphiDoom.MathCore.Float.Conversions,
+  DelphiDoom.Geometry.Winding, DelphiDoom.Geometry.TraceModel.Mass, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.PushClip;
 
 const
   D3_STOP_SPEED: Single = 10.0;
@@ -361,8 +360,8 @@ end;
 
 procedure TD3PhysicsRigidBody.Link;
 begin
-  FClip.Link(FClipModel, FSelf, FClipModel.Id, TD3ClipConvert.ToGeo(FCurrent.I.Position),
-    TD3ClipConvert.ToGeo(FCurrent.I.Orientation));
+  FClip.Link(FClipModel, FSelf, FClipModel.Id, FCurrent.I.Position,
+    FCurrent.I.Orientation);
 end;
 
 procedure TD3PhysicsRigidBody.SetBody(const AModel: TD3ClipModel; const ADensity: Single);
@@ -375,14 +374,14 @@ begin
   if Assigned(FClipModel) and (FClipModel <> AModel) then
     FClipModel.Free;
   FClipModel := AModel;
-  FClip.Link(FClipModel, FSelf, 0, TD3ClipConvert.ToGeo(FCurrent.I.Position),
-    TD3ClipConvert.ToGeo(FCurrent.I.Orientation));
+  FClip.Link(FClipModel, FSelf, 0, FCurrent.I.Position,
+    FCurrent.I.Orientation);
 
   // get mass properties from the trace model
   LProperties := FClipModel.GetMassProperties(ADensity);
   FMass := LProperties.Mass;
-  FCenterOfMass := TD3ClipConvert.ToId(LProperties.CenterOfMass);
-  FInertiaTensor := TD3ClipConvert.ToId(LProperties.InertiaTensor);
+  FCenterOfMass := LProperties.CenterOfMass;
+  FInertiaTensor := LProperties.InertiaTensor;
 
   // check whether or not the clip model has valid mass properties (a NaN fails the first test)
   if not (FMass > 0) then
@@ -570,7 +569,7 @@ begin
     FCurrent.I.Position := AOrigin;
 
   if Assigned(FClipModel) then
-    FClip.Link(FClipModel, FSelf, FClipModel.Id, TD3ClipConvert.ToGeo(FCurrent.I.Position), FClipModel.Axis);
+    FClip.Link(FClipModel, FSelf, FClipModel.Id, FCurrent.I.Position, FClipModel.Axis);
 
   Activate;
 end;
@@ -590,7 +589,7 @@ begin
     FCurrent.I.Orientation := AAxis;
 
   if Assigned(FClipModel) then
-    FClip.Link(FClipModel, FSelf, FClipModel.Id, FClipModel.Origin, TD3ClipConvert.ToGeo(FCurrent.I.Orientation));
+    FClip.Link(FClipModel, FSelf, FClipModel.Id, FClipModel.Origin, FCurrent.I.Orientation);
 
   Activate;
 end;
@@ -667,13 +666,13 @@ begin
   LRotation.SetOrigin(FCurrent.I.Position);
 
   // if there was a collision the next state is the state at the moment of impact
-  Result := FClip.Motion(ACollision, TD3ClipConvert.ToGeo(FCurrent.I.Position),
-    TD3ClipConvert.ToGeo(ANext.I.Position), LRotation, FClipModel,
-    TD3ClipConvert.ToGeo(FCurrent.I.Orientation), FClipMask, FSelf);
+  Result := FClip.Motion(ACollision, FCurrent.I.Position,
+    ANext.I.Position, LRotation, FClipModel,
+    FCurrent.I.Orientation, FClipMask, FSelf);
   if Result then
   begin
-    ANext.I.Position := TD3ClipConvert.ToId(ACollision.EndPos);
-    ANext.I.Orientation := TD3ClipConvert.ToId(ACollision.EndAxis);
+    ANext.I.Position := ACollision.EndPos;
+    ANext.I.Orientation := ACollision.EndAxis;
     ANext.I.LinearMomentum := FCurrent.I.LinearMomentum;
     ANext.I.AngularMomentum := FCurrent.I.AngularMomentum;
   end;
@@ -696,11 +695,11 @@ begin
   LInfo := Default(TD3ImpactInfo);
   LOther := EntityByNumber(ACollision.C.EntityNum);
   if Assigned(LOther) then
-    LInfo := LOther.GetImpactInfo(ACollision.C.Id, TD3ClipConvert.ToId(ACollision.C.Point));
+    LInfo := LOther.GetImpactInfo(ACollision.C.Id, ACollision.C.Point);
 
-  LNormal := TD3ClipConvert.ToId(ACollision.C.Normal);
+  LNormal := ACollision.C.Normal;
   // collision point relative to the body center of mass
-  LR := TD3ClipConvert.ToId(ACollision.C.Point) - WorldCenterOfMass;
+  LR := ACollision.C.Point - WorldCenterOfMass;
   // the velocity at the collision point
   LInverseWorldInertia := WorldInverseInertia(FCurrent.I.Orientation);
   LAngularVelocity := LInverseWorldInertia * FCurrent.I.AngularMomentum;
@@ -757,8 +756,8 @@ begin
 
   for LIndex := 0 to FContacts.Count - 1 do
   begin
-    LContactNormal := TD3ClipConvert.ToId(FContacts[LIndex].Normal);
-    LR := TD3ClipConvert.ToId(FContacts[LIndex].Point) - LMassCenter;
+    LContactNormal := FContacts[LIndex].Normal;
+    LR := FContacts[LIndex].Point - LMassCenter;
 
     // calculate velocity at contact point
     LAngularVelocity := LInverseWorldInertia * FCurrent.I.AngularMomentum;
@@ -804,7 +803,7 @@ var
   LPoint: TIdVec3;
   LInverseWorldInertia: TIdMat3;
   LWinding: TGeoWinding;
-  LGravityNormal: TGeoVec3;
+  LGravityNormal: TIdVec3;
 begin
   if FCurrent.AtRest >= 0 then
     Exit(True);
@@ -816,7 +815,7 @@ begin
   // get average contact plane normal
   LNormal.Zero;
   for LIndex := 0 to FContacts.Count - 1 do
-    LNormal := LNormal + TD3ClipConvert.ToId(FContacts[LIndex].Normal);
+    LNormal := LNormal + FContacts[LIndex].Normal;
   LNormal := LNormal / Single(FContacts.Count);
   LNormal.Normalize;
 
@@ -824,15 +823,15 @@ begin
   if (LNormal * FGravityNormal) > -0.7 then
     Exit(False);
 
-  LGravityNormal := TD3ClipConvert.ToGeo(FGravityNormal);
+  LGravityNormal := FGravityNormal;
   LWinding := TGeoWinding.Create;
   try
     for LIndex := 0 to FContacts.Count - 1 do
     begin
       // project the point onto the plane through the origin orthogonal to the gravity
-      LPoint := TD3ClipConvert.ToId(FContacts[LIndex].Point);
+      LPoint := FContacts[LIndex].Point;
       LPoint := LPoint - (LPoint * FGravityNormal) * FGravityNormal;
-      LWinding.AddToConvexHull(TD3ClipConvert.ToGeo(LPoint), LGravityNormal);
+      LWinding.AddToConvexHull(LPoint, LGravityNormal);
     end;
 
     // need at least 3 contact points to come to rest
@@ -844,7 +843,7 @@ begin
     LPoint := LPoint - (LPoint * FGravityNormal) * FGravityNormal;
 
     // if the point is not inside the winding
-    if not LWinding.PointInside(LGravityNormal, TD3ClipConvert.ToGeo(LPoint), 0) then
+    if not LWinding.PointInside(LGravityNormal, LPoint, 0) then
       Exit(False);
   finally
     LWinding.Free;
@@ -878,8 +877,8 @@ begin
   begin
     FTestSolid := False;
     // in solid: rest where it is (the developer warning of the original is not printed)
-    if FClip.Contents(TD3ClipConvert.ToGeo(FCurrent.I.Position), FClipModel,
-      TD3ClipConvert.ToGeo(FCurrent.I.Orientation), FClipMask, FSelf) <> 0 then
+    if FClip.Contents(FCurrent.I.Position, FClipModel,
+      FCurrent.I.Orientation, FClipMask, FSelf) <> 0 then
     begin
       Rest;
       FDropToFloor := False;
@@ -889,10 +888,10 @@ begin
 
   // put the body on the floor
   LDown := FCurrent.I.Position + FGravityNormal * D3_DROP_TO_FLOOR_DISTANCE;
-  FClip.Translation(LTrace, TD3ClipConvert.ToGeo(FCurrent.I.Position), TD3ClipConvert.ToGeo(LDown), FClipModel,
-    TD3ClipConvert.ToGeo(FCurrent.I.Orientation), FClipMask, FSelf);
-  FCurrent.I.Position := TD3ClipConvert.ToId(LTrace.EndPos);
-  FClip.Link(FClipModel, FSelf, FClipModel.Id, LTrace.EndPos, TD3ClipConvert.ToGeo(FCurrent.I.Orientation));
+  FClip.Translation(LTrace, FCurrent.I.Position, LDown, FClipModel,
+    FCurrent.I.Orientation, FClipMask, FSelf);
+  FCurrent.I.Position := LTrace.EndPos;
+  FClip.Link(FClipModel, FSelf, FClipModel.Id, LTrace.EndPos, FCurrent.I.Orientation);
 
   // if on the floor already
   if LTrace.Fraction = 0 then
@@ -920,7 +919,7 @@ begin
   // the contacts are searched along the momentum the body is about to have
   LDirection := FCurrent.I.LinearMomentum + (FCurrent.LastTimeStep * FGravity) * FMass;
   LDirection.Normalize;
-  FClip.Contacts(FContacts, D3_MAX_CONTACTS, FClipModel.Origin, TD3ClipConvert.ToGeo(LDirection),
+  FClip.Contacts(FContacts, D3_MAX_CONTACTS, FClipModel.Origin, LDirection,
     D3_CONTACT_EPSILON, FClipModel, FClipModel.Axis, FClipMask, FSelf);
 
   // tell the entities in contact
@@ -1123,7 +1122,7 @@ begin
     // apply the impact to the other entity if the body did not come to rest or the other one is not at rest
     LOther := EntityByNumber(LCollision.C.EntityNum);
     if Assigned(LOther) and ((not LCameToRest) or (not LOther.IsAtRest)) then
-      LOther.ApplyImpulse(LCollision.C.Id, TD3ClipConvert.ToId(LCollision.C.Point), -LImpulse);
+      LOther.ApplyImpulse(LCollision.C.Id, LCollision.C.Point, -LImpulse);
   end;
 
   // the original moves the momentum into the frame of a pusher and back only in lines left commented out
@@ -1276,7 +1275,7 @@ end;
 function TD3PhysicsRigidBody.GetAbsBoundsMin: TIdVec3;
 begin
   if Assigned(FClipModel) then
-    Result := TD3ClipConvert.ToId(FClipModel.AbsBounds.Mins)
+    Result := FClipModel.AbsBounds.Mins
   else
     Result := FCurrent.I.Position;
 end;
@@ -1284,7 +1283,7 @@ end;
 function TD3PhysicsRigidBody.GetAbsBoundsMax: TIdVec3;
 begin
   if Assigned(FClipModel) then
-    Result := TD3ClipConvert.ToId(FClipModel.AbsBounds.Maxs)
+    Result := FClipModel.AbsBounds.Maxs
   else
     Result := FCurrent.I.Position;
 end;
@@ -1336,7 +1335,7 @@ var
 begin
   for LContact in FContacts do
     if (LContact.EntityNum = AEntityNum) and ((not ACheckId) or (LContact.Id = AId)) and
-      (TD3ClipConvert.ToId(LContact.Normal) * -FGravityNormal > 0.0) then
+      (LContact.Normal * -FGravityNormal > 0.0) then
       Exit(True);
   Result := False;
 end;
@@ -1346,7 +1345,7 @@ var
   LContact: TContactInfo;
 begin
   for LContact in FContacts do
-    if TD3ClipConvert.ToId(LContact.Normal) * -FGravityNormal > 0.0 then
+    if LContact.Normal * -FGravityNormal > 0.0 then
       Exit(True);
   Result := False;
 end;
@@ -1384,7 +1383,7 @@ begin
   FCurrent.LocalOrigin := FCurrent.LocalOrigin + ATranslation;
   FCurrent.I.Position := FCurrent.I.Position + ATranslation;
   if Assigned(FClipModel) then
-    FClip.Link(FClipModel, FSelf, FClipModel.Id, TD3ClipConvert.ToGeo(FCurrent.I.Position), FClipModel.Axis);
+    FClip.Link(FClipModel, FSelf, FClipModel.Id, FCurrent.I.Position, FClipModel.Axis);
   Activate;
 end;
 

@@ -22,7 +22,7 @@ unit DelphiDoom.D3Game.Plat;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.DoomScript.EventRegistry,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.DoomScript.EventRegistry,
   DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.ClassSystem, DelphiDoom.D3Game.EntityEvents,
   DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.MoverBinary, DelphiDoom.D3Game.Local, DelphiDoom.D3Game.ClipModel;
 
@@ -71,10 +71,9 @@ type
 implementation
 
 uses
-  DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef, DelphiDoom.Geometry.Bounds,
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.TraceModel, DelphiDoom.Collision.Types,
+  DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef, DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.TraceModel, DelphiDoom.Collision.Types,
   DelphiDoom.D3Game.Types,
-  DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipConvert;
+  DelphiDoom.D3Game.Clip;
 
 const
   D3_PLAT_CLASS_NAME = 'idPlat';
@@ -141,8 +140,8 @@ begin
   LModel := PhysicsObj.GetClipModel;
   if Assigned(LModel) then
   begin
-    AMins := TD3ClipConvert.ToId(LModel.Bounds.Mins);
-    AMaxs := TD3ClipConvert.ToId(LModel.Bounds.Maxs);
+    AMins := LModel.Bounds.Mins;
+    AMaxs := LModel.Bounds.Maxs;
   end
   else
   begin
@@ -244,7 +243,7 @@ begin
   finally
     LTraceModel.Free;
   end;
-  LClip.Link(FTrigger, Self, D3_TRIGGER_CLIP_ID, TD3ClipConvert.ToGeo(GetPhysics.GetOrigin), TGeoMat3.Identity);
+  LClip.Link(FTrigger, Self, D3_TRIGGER_CLIP_ID, GetPhysics.GetOrigin, TIdMat3.Identity);
   FTrigger.Contents := CONTENTS_TRIGGER;
 end;
 
@@ -260,8 +259,8 @@ begin
   // update trigger position (with id 0, as the original)
   if GetMasterPosition(LMasterOrigin, LMasterAxis) and Assigned(FTrigger) then
     Game.GetClip.Link(FTrigger, Self, 0,
-      TD3ClipConvert.ToGeo(LMasterOrigin + FLocalTriggerOrigin * LMasterAxis),
-      TD3ClipConvert.ToGeo(FLocalTriggerAxis * LMasterAxis));
+      LMasterOrigin + FLocalTriggerOrigin * LMasterAxis,
+      FLocalTriggerAxis * LMasterAxis);
 end;
 
 procedure TD3Plat.PostBind;
@@ -279,8 +278,8 @@ begin
     Exit;
 
   GetMasterPosition(LOrigin, LAxis);
-  FLocalTriggerOrigin := (TD3ClipConvert.ToId(FTrigger.Origin) - LOrigin) * LAxis.Transpose;
-  FLocalTriggerAxis := TD3ClipConvert.ToId(FTrigger.Axis) * LAxis.Transpose;
+  FLocalTriggerOrigin := (FTrigger.Origin - LOrigin) * LAxis.Transpose;
+  FLocalTriggerAxis := FTrigger.Axis * LAxis.Transpose;
 end;
 
 procedure TD3Plat.EventTouch(const AOther: TD3Entity);

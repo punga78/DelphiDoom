@@ -21,7 +21,7 @@ unit DelphiDoom.Aas.D3.Topology;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.MapFile.Aas.AasFile, DelphiDoom.MapFile.Aas.Area,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MapFile.Aas.AasFile, DelphiDoom.MapFile.Aas.Area,
   DelphiDoom.MapFile.Aas.Reachability, DelphiDoom.MapFile.Aas.Intf;
 
 type
@@ -40,7 +40,7 @@ type
     FAreas: TArray<TAasArea>;
     FReach: TArray<TArray<TAasReachability>>;
     FRevReach: TArray<TArray<TAasReachability>>;
-    FCenters: TArray<TGeoVec3>;
+    FCenters: TArray<TIdVec3>;
     FTravelTimes: TArray<Word>;
     FReachRow: TArray<TArray<Integer>>;
     procedure Validate;
@@ -61,7 +61,7 @@ type
     /// <summary>The reachabilities that lead to the area (area->rev_reach, rev_next, ...)</summary>
     property RevReach: TArray<TArray<TAasReachability>> read FRevReach;
     /// <summary>The centre of each area</summary>
-    property Centers: TArray<TGeoVec3> read FCenters;
+    property Centers: TArray<TIdVec3> read FCenters;
     /// <summary>All the travel times through the areas, one row per reachability that starts in an area</summary>
     property TravelTimes: TArray<Word> read FTravelTimes;
     /// <summary>

@@ -22,7 +22,7 @@ interface
 
 uses
   System.Classes, System.Generics.Collections, DUnitX.TestFramework, DelphiDoom.IdLib.Math.Vec3,
-  DelphiDoom.IdLib.Math.Random, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Scanner.IdDict,
+  DelphiDoom.IdLib.Math.Random, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Scanner.IdDict,
   DelphiDoom.Collision.Types, DelphiDoom.D3Game.DamageEffect.Intf;
 
 type
@@ -92,9 +92,8 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.MathCore.Float.Angles, DelphiDoom.IdLib.Math.Math, DelphiDoom.Scanner.IdCNumbers,
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.TexturedPoint, DelphiDoom.D3Render.Decal.Types,
-  DelphiDoom.Decl.Material.Types, DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.DecalWinding,
+  System.SysUtils, DelphiDoom.MathCore.Float.Angles, DelphiDoom.IdLib.Math.Math, DelphiDoom.Scanner.IdCNumbers, DelphiDoom.Geometry.TexturedPoint, DelphiDoom.D3Render.Decal.Types,
+  DelphiDoom.Decl.Material.Types, DelphiDoom.D3Game.DecalWinding,
   DelphiDoom.D3Game.DamageEffects, DelphiDoom.Tests.Shared.Files, DelphiDoom.Tests.Shared.Golden;
 
 const
@@ -117,7 +116,7 @@ begin
   Result := Bits(AVector.X) + ' ' + Bits(AVector.Y) + ' ' + Bits(AVector.Z);
 end;
 
-function GeoBits(const AVector: TGeoVec3): string;
+function GeoBits(const AVector: TIdVec3): string;
 begin
   Result := Bits(AVector.X) + ' ' + Bits(AVector.Y) + ' ' + Bits(AVector.Z);
 end;
@@ -217,7 +216,7 @@ begin
     LAngle := AAngle
   else
     LAngle := FRandom.RandomFloat * ID_TWO_PI;
-  LProjection := TD3DecalWinding.Decal(TD3ClipConvert.ToGeo(AOrigin), TD3ClipConvert.ToGeo(ADir), ADepth, AParallel,
+  LProjection := TD3DecalWinding.Decal(AOrigin, ADir, ADepth, AParallel,
     ASize, LAngle);
   LLine := 'WINDING';
   for LIndex := 0 to 3 do
@@ -248,8 +247,8 @@ begin
   // idEntity::ProjectOverlay as TD3GameLocal does it
   if (FHandle < 0) or not FCached then
     Exit;
-  LAxes := TD3DecalWinding.OverlayAxes(TD3ClipConvert.ToGeo(AOrigin), TD3ClipConvert.ToGeo(ADir), ASize,
-    FRandom.RandomFloat * ID_TWO_PI, TD3ClipConvert.ToGeo(FRenderOrigin), TD3ClipConvert.ToGeo(FRenderAxis));
+  LAxes := TD3DecalWinding.OverlayAxes(AOrigin, ADir, ASize,
+    FRandom.RandomFloat * ID_TWO_PI, FRenderOrigin, FRenderAxis);
   FOut.Add(Format('PLANES %d %s %s %s %s %s %s %s %s %s', [FHandle, Bits(LAxes[0].A), Bits(LAxes[0].B),
     Bits(LAxes[0].C), Bits(LAxes[0].D), Bits(LAxes[1].A), Bits(LAxes[1].B), Bits(LAxes[1].C), Bits(LAxes[1].D),
     string(AMaterial)]));
@@ -372,8 +371,8 @@ begin
       FMaterial := TCollisionMaterial.Create('hitmat', 0, False, False, LFlags);
     FCollision.C.Material := FMaterial;
     FCollision.C.Id := StrToInt(AWords[2]);
-    FCollision.C.Point := TD3ClipConvert.ToGeo(VectorOf(AWords, 3));
-    FCollision.C.Normal := TD3ClipConvert.ToGeo(VectorOf(AWords, 6));
+    FCollision.C.Point := VectorOf(AWords, 3);
+    FCollision.C.Normal := VectorOf(AWords, 6);
   end
   else
   begin

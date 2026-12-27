@@ -21,7 +21,7 @@ unit DelphiDoom.Collision.Rotator;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Collision.CheckCounter, DelphiDoom.Collision.TraceWork,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Collision.CheckCounter, DelphiDoom.Collision.TraceWork,
   DelphiDoom.Collision.Model.Types, DelphiDoom.Collision.Model.Polygon;
 
 type
@@ -37,7 +37,7 @@ type
     procedure RotateTrmEdgeThroughPolygon(ATraceWork: TCmTraceWork; APolygon: TCmPolygon; ATrmEdgeIndex: Integer);
     procedure RotateTrmVertexThroughPolygon(ATraceWork: TCmTraceWork; APolygon: TCmPolygon; AVertexIndex: Integer);
     procedure RotateVertexThroughTrmPolygon(ATraceWork: TCmTraceWork; ATrmPolyIndex: Integer;
-      APolygon: TCmPolygon; AVertex: PCmVertex; AVertexIndex: Integer; const ARotationOrigin: TGeoVec3);
+      APolygon: TCmPolygon; AVertex: PCmVertex; AVertexIndex: Integer; const ARotationOrigin: TIdVec3);
   public
     /// <summary>
     ///   Creates the rotator; <c>ACounter</c> stamps the edges and polygons it visits and is shared, not owned.
@@ -52,8 +52,7 @@ implementation
 uses
   System.SysUtils, DelphiDoom.Geometry.Types, DelphiDoom.Geometry.FloatMath, DelphiDoom.Geometry.Plane,
   DelphiDoom.Geometry.Pluecker, DelphiDoom.Geometry.Bounds, DelphiDoom.Collision.Types,
-  DelphiDoom.Collision.Model, DelphiDoom.Collision.RotationMath, DelphiDoom.MathCore.Float.GeometryAdapter,
-  DelphiDoom.IdLib.Math.Vec3;
+  DelphiDoom.Collision.Model, DelphiDoom.Collision.RotationMath;
 
 { TCollisionRotator }
 
@@ -79,10 +78,10 @@ var
   LV2: PCmVertex;
   LTrmEdge: ^TCmTrmEdge;
   LModel: TCollisionModel;
-  LCollisionPoint: TGeoVec3;
-  LCollisionNormal: TGeoVec3;
-  LOrigin: TGeoVec3;
-  LEpsDir: TGeoVec3;
+  LCollisionPoint: TIdVec3;
+  LCollisionNormal: TIdVec3;
+  LOrigin: TIdVec3;
+  LEpsDir: TIdVec3;
   LEpsPl: TGeoPluecker;
   LBounds: TGeoBounds;
 begin
@@ -186,17 +185,17 @@ begin
       Continue;
 
     // allow rotation if the rotation axis goes through the collisionPoint
-    LOrigin := ATraceWork.Origin + ATraceWork.Axis * ATraceWork.Axis.Dot(LCollisionPoint - ATraceWork.Origin);
+    LOrigin := ATraceWork.Origin + ATraceWork.Axis * (ATraceWork.Axis * (LCollisionPoint - ATraceWork.Origin));
     if (LCollisionPoint - LOrigin).LengthSqr < RotationAxisEpsilon * RotationAxisEpsilon then
       Continue;
 
     // fill in trace structure
     ATraceWork.MaxTan := TGeoMath.Fabs(LTanHalfAngle);
     ATraceWork.Trace.C.Normal := LCollisionNormal;
-    ATraceWork.Trace.C.Normal.NormalizeSelf;
-    ATraceWork.Trace.C.Dist := ATraceWork.Trace.C.Normal.Dot(LV1.P);
+    ATraceWork.Trace.C.Normal.Normalize;
+    ATraceWork.Trace.C.Dist := ATraceWork.Trace.C.Normal * LV1.P;
     // make sure the collision plane faces the trace model
-    if ATraceWork.Trace.C.Normal.Dot(LTrmEdge.Start) - ATraceWork.Trace.C.Dist < 0 then
+    if (ATraceWork.Trace.C.Normal * LTrmEdge.Start) - ATraceWork.Trace.C.Dist < 0 then
     begin
       ATraceWork.Trace.C.Normal := -ATraceWork.Trace.C.Normal;
       ATraceWork.Trace.C.Dist := -ATraceWork.Trace.C.Dist;
@@ -218,8 +217,8 @@ procedure TCollisionRotator.RotateTrmVertexThroughPolygon(ATraceWork: TCmTraceWo
 var
   LIndex: Integer;
   LTanHalfAngle: Single;
-  LEndDir: TGeoVec3;
-  LCollisionPoint: TGeoVec3;
+  LEndDir: TIdVec3;
+  LCollisionPoint: TIdVec3;
   LPl: TGeoPluecker;
   LVertex: ^TCmTrmVertex;
 begin
@@ -273,15 +272,15 @@ begin
 end;
 
 procedure TCollisionRotator.RotateVertexThroughTrmPolygon(ATraceWork: TCmTraceWork; ATrmPolyIndex: Integer;
-  APolygon: TCmPolygon; AVertex: PCmVertex; AVertexIndex: Integer; const ARotationOrigin: TGeoVec3);
+  APolygon: TCmPolygon; AVertex: PCmVertex; AVertexIndex: Integer; const ARotationOrigin: TIdVec3);
 var
   LIndex: Integer;
   LEdgeNum: Integer;
   LTanHalfAngle: Single;
-  LDir: TGeoVec3;
-  LEndP: TGeoVec3;
-  LEndDir: TGeoVec3;
-  LCollisionPoint: TGeoVec3;
+  LDir: TIdVec3;
+  LEndP: TIdVec3;
+  LEndDir: TIdVec3;
+  LCollisionPoint: TIdVec3;
   LPl: TGeoPluecker;
   LEdge: ^TCmTrmEdge;
   LTrmPoly: ^TCmTrmPolygon;
@@ -299,13 +298,13 @@ begin
 
   // if the rotation axis goes through the polygon vertex
   LDir := AVertex.P - ARotationOrigin;
-  if LDir.Dot(LDir) < RotationAxisEpsilon * RotationAxisEpsilon then
+  if (LDir * LDir) < RotationAxisEpsilon * RotationAxisEpsilon then
     Exit;
 
   // calculate vertex end position
-  LIdPoint := TIdGeometryAdapter.ToId(AVertex.P);
+  LIdPoint := AVertex.P;
   ATraceWork.ModelVertexRotation.RotatePoint(LIdPoint);
-  LEndP := TIdGeometryAdapter.ToGeo(LIdPoint);
+  LEndP := LIdPoint;
 
   // rotate the vertex through the epsilon plane
   if not TCollisionRotationMath.RotatePointThroughEpsilonPlane(ATraceWork, AVertex.P, LEndP, LTrmPoly.Plane,
@@ -334,7 +333,7 @@ begin
     ATraceWork.MaxTan := TGeoMath.Fabs(LTanHalfAngle);
     // collision plane is the flipped trm polygon plane
     ATraceWork.Trace.C.Normal := -LTrmPoly.Plane.Normal;
-    ATraceWork.Trace.C.Dist := ATraceWork.Trace.C.Normal.Dot(AVertex.P);
+    ATraceWork.Trace.C.Dist := ATraceWork.Trace.C.Normal * AVertex.P;
     ATraceWork.Trace.C.Contents := APolygon.Contents;
     ATraceWork.Trace.C.Material := APolygon.Material;
     ATraceWork.Trace.C.ContactType := ctModelVertex;
@@ -354,7 +353,7 @@ var
   LVertex: PCmVertex;
   LEdge: PCmEdge;
   LModel: TCollisionModel;
-  LRotationOrigin: TGeoVec3;
+  LRotationOrigin: TIdVec3;
 begin
   // if already checked this polygon
   if APolygon.CheckCount = FCounter.Value then
@@ -420,7 +419,7 @@ begin
 
     // calculate rotation origin projected into rotation plane through the vertex
     ATraceWork.PolygonRotationOriginCache[LIndex] := ATraceWork.Origin +
-      ATraceWork.Axis * ATraceWork.Axis.Dot(LVertex.P - ATraceWork.Origin);
+      ATraceWork.Axis * (ATraceWork.Axis * (LVertex.P - ATraceWork.Origin));
   end;
   // copy first to last so we can easily cycle through
   ATraceWork.PolygonRotationOriginCache[APolygon.NumEdges] := ATraceWork.PolygonRotationOriginCache[0];

@@ -18,40 +18,40 @@ unit DelphiDoom.Doom3.View.Placement;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3;
+  DelphiDoom.IdLib.Math.Vec3;
 
 type
   /// <summary>Origin and axes of an entity: what moves a model from its own coordinates into the world</summary>
   TD3ViewPlacement = record
-    Origin: TGeoVec3;
+    Origin: TIdVec3;
     /// <summary>The first row of the matrix of the entity (idMat3): where its X goes</summary>
-    AxisX: TGeoVec3;
-    AxisY: TGeoVec3;
-    AxisZ: TGeoVec3;
+    AxisX: TIdVec3;
+    AxisY: TIdVec3;
+    AxisZ: TIdVec3;
     /// <summary>A model that stays where it is</summary>
     class function Identity: TD3ViewPlacement; static;
     /// <summary>A direction of the model in the world</summary>
-    function Rotate(const AVector: TGeoVec3): TGeoVec3;
+    function Rotate(const AVector: TIdVec3): TIdVec3;
     /// <summary>A point of the model in the world</summary>
-    function Apply(const APoint: TGeoVec3): TGeoVec3;
+    function Apply(const APoint: TIdVec3): TIdVec3;
   end;
 
 implementation
 
 class function TD3ViewPlacement.Identity: TD3ViewPlacement;
 begin
-  Result.Origin := TGeoVec3.Origin;
-  Result.AxisX := TGeoVec3.Make(1, 0, 0);
-  Result.AxisY := TGeoVec3.Make(0, 1, 0);
-  Result.AxisZ := TGeoVec3.Make(0, 0, 1);
+  Result.Origin := TIdVec3.Create(0, 0, 0);
+  Result.AxisX := TIdVec3.Create(1, 0, 0);
+  Result.AxisY := TIdVec3.Create(0, 1, 0);
+  Result.AxisZ := TIdVec3.Create(0, 0, 1);
 end;
 
-function TD3ViewPlacement.Rotate(const AVector: TGeoVec3): TGeoVec3;
+function TD3ViewPlacement.Rotate(const AVector: TIdVec3): TIdVec3;
 begin
   Result := AxisX * AVector.X + AxisY * AVector.Y + AxisZ * AVector.Z;
 end;
 
-function TD3ViewPlacement.Apply(const APoint: TGeoVec3): TGeoVec3;
+function TD3ViewPlacement.Apply(const APoint: TIdVec3): TIdVec3;
 begin
   Result := Origin + Rotate(APoint);
 end;

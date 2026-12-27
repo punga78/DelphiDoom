@@ -50,7 +50,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Math.Vec2, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3,
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec2, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Frontend.Types, DelphiDoom.D3Render.TexturedTriSurface,
   DelphiDoom.D3Game.EntityRenderModels.Intf, DelphiDoom.Doom3.GuiSystem;
 
@@ -97,12 +97,12 @@ function WallScene(const AEntityGui: Integer; const AGuiName: AnsiString): TD3Sc
 var
   LGui: TD3GuiSurface;
   LSurface: TD3DrawSurf;
-  LVerts: TArray<TGeoVec3>;
+  LVerts: TArray<TIdVec3>;
   LIndexes: TArray<Integer>;
 begin
   // a wall in the plane x = 100 with st from 0 to 1, the surface 0 of the panel
-  LVerts := [TGeoVec3.Make(100, -32, 64), TGeoVec3.Make(100, 32, 64), TGeoVec3.Make(100, 32, 16),
-    TGeoVec3.Make(100, -32, 16)];
+  LVerts := [TIdVec3.Create(100, -32, 64), TIdVec3.Create(100, 32, 64), TIdVec3.Create(100, 32, 16),
+    TIdVec3.Create(100, -32, 16)];
   LIndexes := [0, 1, 2, 0, 2, 3];
   LSurface := Default(TD3DrawSurf);
   LSurface.EntityHandle := PANEL_HANDLE;
@@ -123,7 +123,7 @@ end;
 function WallView: TD3RenderView;
 begin
   Result := Default(TD3RenderView);
-  Result.ViewAxis := TGeoMat3.Identity;
+  Result.ViewAxis := TIdMat3.Identity;
   Result.FovX := 90;
   Result.FovY := 90;
   Result.ZNear := 3;

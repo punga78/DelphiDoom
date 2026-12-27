@@ -21,7 +21,7 @@ unit DelphiDoom.D3Render.Types;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Plane,
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Plane,
   DelphiDoom.Geometry.Bounds, DelphiDoom.D3Render.ScreenRect;
 
 const
@@ -103,8 +103,8 @@ type
   ///   the parts of viewDef_t a subview sets (scissor, isSubview, isMirror, isXraySubview, the clip plane)
   /// </summary>
   TD3RenderView = record
-    ViewOrigin: TGeoVec3;
-    ViewAxis: TGeoMat3;
+    ViewOrigin: TIdVec3;
+    ViewAxis: TIdMat3;
     FovX: Single;
     FovY: Single;
     Viewport: TD3ScreenRect;
@@ -112,7 +112,7 @@ type
     CramZNear: Boolean;
     ViewId: Integer;
     /// <summary>Where the flood starts (initialViewAreaOrigin; RenderScene sets it to the eye)</summary>
-    InitialViewAreaOrigin: TGeoVec3;
+    InitialViewAreaOrigin: TIdVec3;
     /// <summary>r_usePortals off: everything is in view</summary>
     NoPortals: Boolean;
     /// <summary>The time of the view in milliseconds (renderView.time: the light materials use it)</summary>
@@ -145,8 +145,8 @@ type
     Model: ID3RenderModel;
     HasCallback: Boolean;
     Bounds: TGeoBounds;
-    Origin: TGeoVec3;
-    Axis: TGeoMat3;
+    Origin: TIdVec3;
+    Axis: TIdMat3;
     ShaderParms: TD3ShaderParms;
     /// <summary>Suppress the model in the view with this id (0 = none)</summary>
     SuppressSurfaceInViewId: Integer;
@@ -199,18 +199,18 @@ type
   ///   <c>Parallel</c>, gives its direction)
   /// </summary>
   TD3RenderLightParms = record
-    Origin: TGeoVec3;
-    Axis: TGeoMat3;
+    Origin: TIdVec3;
+    Axis: TIdMat3;
     PointLight: Boolean;
     Parallel: Boolean;
     NoShadows: Boolean;
-    LightRadius: TGeoVec3;
-    LightCenter: TGeoVec3;
-    Target: TGeoVec3;
-    Right: TGeoVec3;
-    Up: TGeoVec3;
-    Start: TGeoVec3;
-    EndPoint: TGeoVec3;
+    LightRadius: TIdVec3;
+    LightCenter: TIdVec3;
+    Target: TIdVec3;
+    Right: TIdVec3;
+    Up: TIdVec3;
+    Start: TIdVec3;
+    EndPoint: TIdVec3;
     /// <summary>
     ///   The name of the light material; empty takes lights/defaultPointLight or lights/defaultProjectedLight when
     ///   the world has materials (R_DeriveLightData)
@@ -242,13 +242,13 @@ type
   TD3PortalSource = record
     Area1: Integer;
     Area2: Integer;
-    Points: TArray<TGeoVec3>;
+    Points: TArray<TIdVec3>;
   end;
 
   /// <summary>A portal seen from one of its two areas (exitPortal_t)</summary>
   TD3ExitPortal = record
     Areas: array[0..1] of Integer;
-    Points: TArray<TGeoVec3>;
+    Points: TArray<TIdVec3>;
     BlockingBits: Integer;
     PortalHandle: Integer;
   end;

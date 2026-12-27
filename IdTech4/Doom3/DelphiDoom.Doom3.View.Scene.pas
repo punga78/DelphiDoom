@@ -12,7 +12,7 @@ unit DelphiDoom.Doom3.View.Scene;
 interface
 
 uses
-  System.SysUtils, System.Generics.Collections, DelphiDoom.Geometry.Vec3, DelphiDoom.Doom3.View.Batch;
+  System.SysUtils, System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Doom3.View.Batch;
 
 type
   /// <summary>The batches of a level, one for each material, and the box around them</summary>
@@ -20,8 +20,8 @@ type
   strict private
     FBatches: TObjectList<TD3ViewBatch>;
     FByName: TDictionary<string, TD3ViewBatch>;
-    FMins: TGeoVec3;
-    FMaxs: TGeoVec3;
+    FMins: TIdVec3;
+    FMaxs: TIdVec3;
     FHasBounds: Boolean;
   public
     /// <summary>An empty scene</summary>
@@ -38,15 +38,15 @@ type
     /// <summary>The triangles of all the batches</summary>
     function TriangleCount: Integer;
     /// <summary>The middle of the box; the origin when the scene is empty</summary>
-    function Center: TGeoVec3;
+    function Center: TIdVec3;
     /// <summary>The length of the diagonal of the box</summary>
     function Diagonal: Single;
     /// <summary>The batches in the order they were added</summary>
     property Batches: TObjectList<TD3ViewBatch> read FBatches;
     /// <summary>The lowest corner of the box</summary>
-    property Mins: TGeoVec3 read FMins;
+    property Mins: TIdVec3 read FMins;
     /// <summary>The highest corner of the box</summary>
-    property Maxs: TGeoVec3 read FMaxs;
+    property Maxs: TIdVec3 read FMaxs;
   end;
 
 implementation
@@ -83,7 +83,7 @@ end;
 procedure TD3ViewScene.Extend(const ABatch: TD3ViewBatch; const AFirst: Integer);
 var
   LIndex: Integer;
-  LPoint: TGeoVec3;
+  LPoint: TIdVec3;
 begin
   for LIndex := AFirst to ABatch.VertexCount - 1 do
   begin
@@ -94,8 +94,8 @@ begin
       FMaxs := LPoint;
       FHasBounds := True;
     end;
-    FMins := TGeoVec3.Make(Min(FMins.X, LPoint.X), Min(FMins.Y, LPoint.Y), Min(FMins.Z, LPoint.Z));
-    FMaxs := TGeoVec3.Make(Max(FMaxs.X, LPoint.X), Max(FMaxs.Y, LPoint.Y), Max(FMaxs.Z, LPoint.Z));
+    FMins := TIdVec3.Create(Min(FMins.X, LPoint.X), Min(FMins.Y, LPoint.Y), Min(FMins.Z, LPoint.Z));
+    FMaxs := TIdVec3.Create(Max(FMaxs.X, LPoint.X), Max(FMaxs.Y, LPoint.Y), Max(FMaxs.Z, LPoint.Z));
   end;
 end;
 
@@ -125,7 +125,7 @@ begin
     Inc(Result, LBatch.IndexCount div 3);
 end;
 
-function TD3ViewScene.Center: TGeoVec3;
+function TD3ViewScene.Center: TIdVec3;
 begin
   Result := (FMins + FMaxs) * 0.5;
 end;

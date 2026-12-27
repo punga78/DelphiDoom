@@ -15,7 +15,7 @@ unit DelphiDoom.Tests.MapFile.BspRender;
 interface
 
 uses
-  System.SysUtils, System.Classes, DUnitX.TestFramework, DelphiDoom.Geometry.Vec3,
+  System.SysUtils, System.Classes, DUnitX.TestFramework, DelphiDoom.IdLib.Math.Vec3,
   DelphiDoom.MapFile.Bsp.Types, DelphiDoom.MapFile.Bsp.Intf, DelphiDoom.MapFile.Bsp.RenderTypes;
 
 type
@@ -30,9 +30,9 @@ type
     function RandomBytes(const ACount: Integer; const ASeed: Cardinal): TBytes;
     function Hash(const ABytes: TBytes; const ACount: Integer): Cardinal;
     function Bits(const AValue: Single): string;
-    function VectorBits(const ATag: string; const AValue: TGeoVec3): string;
+    function VectorBits(const ATag: string; const AValue: TIdVec3): string;
     procedure LightmapCase(const ATag: string; const ALump: TBytes);
-    procedure GridCase(const AIndex: Integer; const AMins, AMaxs, ASize: TGeoVec3; const AShift, ADelta: Integer);
+    procedure GridCase(const AIndex: Integer; const AMins, AMaxs, ASize: TIdVec3; const AShift, ADelta: Integer);
     procedure PrintTree(const ATag: string; const ATree: TBspRenderTree);
     procedure MakeTree(out ANodes: TArray<TBspNode>; out ALeafs: TArray<TBspLeaf>);
   public
@@ -168,7 +168,7 @@ begin
   Result := LowerCase(IntToHex(FloatBits(AValue), 8));
 end;
 
-function TTestBspRenderGolden.VectorBits(const ATag: string; const AValue: TGeoVec3): string;
+function TTestBspRenderGolden.VectorBits(const ATag: string; const AValue: TIdVec3): string;
 begin
   Result := Format(' %s %s %s %s', [ATag, Bits(AValue.X), Bits(AValue.Y), Bits(AValue.Z)]);
 end;
@@ -200,7 +200,7 @@ begin
   end;
 end;
 
-procedure TTestBspRenderGolden.GridCase(const AIndex: Integer; const AMins, AMaxs, ASize: TGeoVec3;
+procedure TTestBspRenderGolden.GridCase(const AIndex: Integer; const AMins, AMaxs, ASize: TIdVec3;
   const AShift, ADelta: Integer);
 var
   LLoader: IBspLightGridLoader;
@@ -338,12 +338,12 @@ begin
     LightmapCase('none', nil);
     LightmapCase('vertexlight', RandomBytes(49152 * 2, 0));
 
-    GridCase(0, TGeoVec3.Make(-64, -64, -64), TGeoVec3.Make(64, 64, 64), TGeoVec3.Make(64, 64, 128), 1, 0);
-    GridCase(1, TGeoVec3.Make(-100, -37.5, -8), TGeoVec3.Make(230.25, 90, 300), TGeoVec3.Make(64, 64, 128), 1, 0);
-    GridCase(2, TGeoVec3.Make(-1000, -900.5, -1200), TGeoVec3.Make(1800, 1500.75, 2200),
-      TGeoVec3.Make(50, 40, 30), 3, 0);
-    GridCase(3, TGeoVec3.Make(10, 10, 10), TGeoVec3.Make(500, 500, 500), TGeoVec3.Make(100, 100, 100), 0, 0);
-    GridCase(4, TGeoVec3.Make(-100, -37.5, -8), TGeoVec3.Make(230.25, 90, 300), TGeoVec3.Make(64, 64, 128), 1, 8);
+    GridCase(0, TIdVec3.Create(-64, -64, -64), TIdVec3.Create(64, 64, 64), TIdVec3.Create(64, 64, 128), 1, 0);
+    GridCase(1, TIdVec3.Create(-100, -37.5, -8), TIdVec3.Create(230.25, 90, 300), TIdVec3.Create(64, 64, 128), 1, 0);
+    GridCase(2, TIdVec3.Create(-1000, -900.5, -1200), TIdVec3.Create(1800, 1500.75, 2200),
+      TIdVec3.Create(50, 40, 30), 3, 0);
+    GridCase(3, TIdVec3.Create(10, 10, 10), TIdVec3.Create(500, 500, 500), TIdVec3.Create(100, 100, 100), 0, 0);
+    GridCase(4, TIdVec3.Create(-100, -37.5, -8), TIdVec3.Create(230.25, 90, 300), TIdVec3.Create(64, 64, 128), 1, 8);
 
     MakeTree(LNodes, LLeafs);
     PrintTree('heap', TBspFactory.CreateTreeLoader.Load(LNodes, LLeafs, 8));
@@ -440,8 +440,8 @@ begin
   LLog := TIdLibLogRecorder.Create;
   LLogIntf := LLog;
   LLoader := TBspFactory.CreateLightGridLoader(LLogIntf);
-  LGrid := LLoader.Load(TGeoBounds.Make(TGeoVec3.Make(-64, -64, -64), TGeoVec3.Make(64, 64, 64)),
-    TGeoVec3.Make(64, 64, 128), TBytes.Create(1, 2, 3), 0);
+  LGrid := LLoader.Load(TGeoBounds.Make(TIdVec3.Create(-64, -64, -64), TIdVec3.Create(64, 64, 64)),
+    TIdVec3.Create(64, 64, 128), TBytes.Create(1, 2, 3), 0);
   Assert.AreEqual<Integer>(0, Length(LGrid.Data));
   Assert.AreEqual<Integer>(3, LGrid.Bounds[0]);
   Assert.AreEqual<Integer>(1, LLog.Entries.Count);
@@ -463,8 +463,8 @@ begin
   LLump[6] := 255;
   LLump[7] := 9;
   // the second colour starts at the byte 3 of the cell, where the first one has its fourth
-  LGrid := TBspFactory.CreateLightGridLoader.Load(TGeoBounds.Make(TGeoVec3.Make(-64, -64, -64),
-    TGeoVec3.Make(64, 64, 64)), TGeoVec3.Make(64, 64, 128), LLump, 1);
+  LGrid := TBspFactory.CreateLightGridLoader.Load(TGeoBounds.Make(TIdVec3.Create(-64, -64, -64),
+    TIdVec3.Create(64, 64, 64)), TIdVec3.Create(64, 64, 128), LLump, 1);
   Assert.AreEqual<Integer>(200, LGrid.Data[0]);
   Assert.AreEqual<Integer>(100, LGrid.Data[1]);
   Assert.AreEqual<Integer>(20, LGrid.Data[2]);
@@ -482,8 +482,8 @@ var
 begin
   LRaised := False;
   try
-    TBspFactory.CreateLightGridLoader.Load(TGeoBounds.Make(TGeoVec3.Origin, TGeoVec3.Make(1, 1, 1)),
-      TGeoVec3.Make(64, 0, 128), nil, 0);
+    TBspFactory.CreateLightGridLoader.Load(TGeoBounds.Make(TIdVec3.Create(0, 0, 0), TIdVec3.Create(1, 1, 1)),
+      TIdVec3.Create(64, 0, 128), nil, 0);
   except
     on E: EBspFileException do
       LRaised := True;
@@ -497,8 +497,8 @@ var
 begin
   LRaised := False;
   try
-    TBspFactory.CreateLightGridLoader.Load(TGeoBounds.Make(TGeoVec3.Make(-1E30, 0, 0), TGeoVec3.Make(1E30, 1, 1)),
-      TGeoVec3.Make(1, 1, 1), nil, 0);
+    TBspFactory.CreateLightGridLoader.Load(TGeoBounds.Make(TIdVec3.Create(-1E30, 0, 0), TIdVec3.Create(1E30, 1, 1)),
+      TIdVec3.Create(1, 1, 1), nil, 0);
   except
     on E: EBspFileException do
       LRaised := True;
@@ -508,7 +508,7 @@ end;
 
 procedure TTestBspRenderLoaders.DovrebbeLeggereLaDimensioneDellaGrigliaDalWorldspawn;
 var
-  LSize: TGeoVec3;
+  LSize: TIdVec3;
 begin
   LSize := TBspGridSizeReader.Read('{ "classname" "worldspawn" "GridSize" "32 48 96" }'#10'{ "gridsize" "1 1 1" }');
   Assert.AreEqual<Single>(32, LSize.X);
@@ -518,7 +518,7 @@ end;
 
 procedure TTestBspRenderLoaders.DovrebbeUsareLaDimensionePredefinitaSenzaGridsize;
 var
-  LSize: TGeoVec3;
+  LSize: TIdVec3;
 begin
   LSize := TBspGridSizeReader.Read('{ "classname" "worldspawn" }');
   Assert.AreEqual<Single>(DEFAULT_GRID[0], LSize.X);
@@ -563,7 +563,7 @@ end;
 
 procedure TTestBspRenderLoaders.DovrebbeLeggereUnaDimensioneIncompleta;
 var
-  LSize: TGeoVec3;
+  LSize: TIdVec3;
 begin
   // sscanf stops at the first number that is missing: the others keep their default
   LSize := TBspGridSizeReader.Read('{ "gridsize" "16 24" }');

@@ -114,7 +114,7 @@ implementation
 uses
   System.SysUtils,
   dglOpenGL,
-  DelphiDoom.Geometry.Vec3,
+  DelphiDoom.IdLib.Math.Vec3,
   DelphiDoom.D3Render.ScreenRect,
   DelphiDoom.D3Render.Types,
   DelphiDoom.D3Render.Transform,
@@ -295,7 +295,7 @@ end;
 procedure TD3ShaderPass.SetProgramEnvironmentSpace;
 var
   LSpace: TD3BackendSpace;
-  LLocal: TGeoVec3;
+  LLocal: TIdVec3;
   LParameters: array[0..3] of Single;
 begin
   LSpace := FViewState.View.Spaces[FViewState.CurrentSpace];
@@ -385,7 +385,7 @@ var
   LImage: ID3BackendImage;
   LFragmentProgram: Cardinal;
   LMegaTexture: ID3MegaTexture;
-  LLocalViewer: TGeoVec3;
+  LLocalViewer: TIdVec3;
 begin
   // tr.backEndRenderer is BE_ARB2: the stage is drawn
   if FShaderSettings.SkipNewAmbient then

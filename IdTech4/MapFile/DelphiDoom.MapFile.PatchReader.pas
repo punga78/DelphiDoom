@@ -18,7 +18,7 @@ unit DelphiDoom.MapFile.PatchReader;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.IdLib.Text.Lexer, DelphiDoom.MapFile.Patch;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Text.Lexer, DelphiDoom.MapFile.Patch;
 
 type
   /// <summary>Reads the text after "{ patchDef2" or "{ patchDef3"</summary>
@@ -33,7 +33,7 @@ type
     ///   Before version 2 the material gets the prefix "textures/". The caller owns the patch;
     ///   a text that is not valid raises
     /// </summary>
-    class function Parse(const ASource: TIdLexer; const AOrigin: TGeoVec3; const APatchDef3: Boolean;
+    class function Parse(const ASource: TIdLexer; const AOrigin: TIdVec3; const APatchDef3: Boolean;
       const AVersion: Single): TMapPatch; static;
   end;
 
@@ -82,7 +82,7 @@ end;
 
 { TMapPatchReader }
 
-class function TMapPatchReader.Parse(const ASource: TIdLexer; const AOrigin: TGeoVec3;
+class function TMapPatchReader.Parse(const ASource: TIdLexer; const AOrigin: TIdVec3;
   const APatchDef3: Boolean; const AVersion: Single): TMapPatch;
 var
   LToken: TIdToken;

@@ -13,7 +13,7 @@ unit DelphiDoom.Tests.D3Game.FakeFadeSoundWorld;
 interface
 
 uses
-  System.SysUtils, System.Classes, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3,
+  System.SysUtils, System.Classes, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.D3Sound.Types, DelphiDoom.D3Sound.Intf;
 
 type

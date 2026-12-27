@@ -82,7 +82,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Geometry.Bounds, DelphiDoom.Collision.Types;
+  System.SysUtils, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Bounds, DelphiDoom.Collision.Types;
 
 const
   SUnknownMelee = 'Unknown melee ''%s''';

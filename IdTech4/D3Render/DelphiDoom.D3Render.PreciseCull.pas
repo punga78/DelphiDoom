@@ -19,7 +19,7 @@ unit DelphiDoom.D3Render.PreciseCull;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.ViewSetup;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.ViewSetup;
 
 type
   /// <summary>R_PreciseCullSurface: the visibility of a surface triangle by triangle (static methods)</summary>
@@ -33,7 +33,7 @@ type
     ///   through the view and the projection: the original multiplies the two matrices first)
     /// </summary>
     class function CullSurface(const ASetup: TD3ViewSetup; const AModelMatrix: TD3Matrix4;
-      const AVerts: TArray<TGeoVec3>; const AIndexes: TArray<Integer>; out ANdcBounds: TGeoBounds): Boolean; static;
+      const AVerts: TArray<TIdVec3>; const AIndexes: TArray<Integer>; out ANdcBounds: TGeoBounds): Boolean; static;
   end;
 
 implementation
@@ -44,11 +44,11 @@ uses
 { TD3PreciseCull }
 
 class function TD3PreciseCull.CullSurface(const ASetup: TD3ViewSetup; const AModelMatrix: TD3Matrix4;
-  const AVerts: TArray<TGeoVec3>; const AIndexes: TArray<Integer>; out ANdcBounds: TGeoBounds): Boolean;
+  const AVerts: TArray<TIdVec3>; const AIndexes: TArray<Integer>; out ANdcBounds: TGeoBounds): Boolean;
 var
   LPointOr, LPointAnd, LPointFlags: Cardinal;
   LIndex, LAxis, LPlane: Integer;
-  LGlobal, LLocalView, LV1, LV2, LV3, LD1, LD2, LNormal, LDir: TGeoVec3;
+  LGlobal, LLocalView, LV1, LV2, LV3, LD1, LD2, LNormal, LDir: TIdVec3;
   LEye, LClip: array[0..3] of Single;
   LModelView, LProjection: TD3Matrix4;
   LWinding: TGeoWinding;
@@ -100,7 +100,7 @@ begin
       LD2 := LV3 - LV1;
       LNormal := LD2.Cross(LD1);
       LDir := LV1 - LLocalView;
-      if LNormal.Dot(LDir) >= 0 then
+      if (LNormal * LDir) >= 0 then
         Exit(True);
 
       // now find the exact screen bounds of the clipped triangle

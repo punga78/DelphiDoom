@@ -75,7 +75,7 @@ type
 implementation
 
 uses
-  System.SysUtils, System.Classes, System.Math, DelphiDoom.IdLib.Math.Vec2, DelphiDoom.Geometry.Vec3,
+  System.SysUtils, System.Classes, System.Math, DelphiDoom.IdLib.Math.Vec2, DelphiDoom.IdLib.Math.Vec3,
   DelphiDoom.Geometry.Types, DelphiDoom.Geometry.Winding2D, DelphiDoom.Tests.Geometry.Golden;
 
 /// <summary>The square as a clockwise winding: the convention of the 2D planes of idlib has them point outwards</summary>
@@ -192,7 +192,7 @@ begin
   LWinding := MakeSquare(0, 0, 2);
   try
     // a line through the centre: both halves have half of the area
-    LSide := LWinding.Split(TGeoVec3.Make(0.6, 0.8, -1.4), 0.1, LFront, LBack);
+    LSide := LWinding.Split(TIdVec3.Create(0.6, 0.8, -1.4), 0.1, LFront, LBack);
     Assert.AreEqual(PLANESIDE_CROSS, LSide);
     try
       AssertNear(-2, LFront.GetArea, 1E-4);
@@ -218,7 +218,7 @@ begin
   // x + z = 0 is at x = -z: the point lands on the wrong side (defect kept for the parity)
   LWinding := MakeSquare(0, 0, 2);
   try
-    Assert.AreEqual(PLANESIDE_CROSS, LWinding.Split(TGeoVec3.Make(1, 0, -1), 0.1, LFront, LBack));
+    Assert.AreEqual(PLANESIDE_CROSS, LWinding.Split(TIdVec3.Create(1, 0, -1), 0.1, LFront, LBack));
     LFound := False;
     for LIndex := 0 to LFront.NumPoints - 1 do
       if LFront[LIndex].X = -1 then
@@ -237,11 +237,11 @@ var
 begin
   LWinding := MakeSquare(0, 0, 2);
   try
-    Assert.AreEqual(PLANESIDE_FRONT, LWinding.Split(TGeoVec3.Make(1, 0, 5), 0.1, LFront, LBack));
+    Assert.AreEqual(PLANESIDE_FRONT, LWinding.Split(TIdVec3.Create(1, 0, 5), 0.1, LFront, LBack));
     Assert.IsNull(LBack);
     Assert.AreEqual(4, LFront.NumPoints);
     LFront.Free;
-    Assert.AreEqual(PLANESIDE_BACK, LWinding.Split(TGeoVec3.Make(1, 0, -5), 0.1, LFront, LBack));
+    Assert.AreEqual(PLANESIDE_BACK, LWinding.Split(TIdVec3.Create(1, 0, -5), 0.1, LFront, LBack));
     Assert.IsNull(LFront);
     LBack.Free;
   finally
@@ -263,7 +263,7 @@ begin
       LAngle := 2 * Pi * LIndex / MAX_POINTS_ON_WINDING_2D;
       LWinding.AddPoint(TIdVec2.Create(Cos(LAngle), Sin(LAngle)));
     end;
-    Assert.AreEqual(PLANESIDE_CROSS, LWinding.Split(TGeoVec3.Make(1, 0, 0.1), 0.01, LFront, LBack));
+    Assert.AreEqual(PLANESIDE_CROSS, LWinding.Split(TIdVec3.Create(1, 0, 0.1), 0.01, LFront, LBack));
     Assert.IsTrue(LFront.NumPoints >= 3);
     Assert.IsTrue(LBack.NumPoints >= 3);
     LFront.Free;
@@ -279,7 +279,7 @@ var
 begin
   LWinding := MakeSquare(0, 0, 2);
   try
-    Assert.IsTrue(LWinding.ClipInPlace(TGeoVec3.Make(0.6, 0.8, -1.4), 0.1));
+    Assert.IsTrue(LWinding.ClipInPlace(TIdVec3.Create(0.6, 0.8, -1.4), 0.1));
     AssertNear(-2, LWinding.GetArea, 1E-4);
     Assert.AreEqual(4, LWinding.NumPoints);
   finally
@@ -293,7 +293,7 @@ var
 begin
   LWinding := MakeSquare(0, 0, 2);
   try
-    Assert.IsFalse(LWinding.ClipInPlace(TGeoVec3.Make(1, 0, -5), 0.1));
+    Assert.IsFalse(LWinding.ClipInPlace(TIdVec3.Create(1, 0, -5), 0.1));
     Assert.AreEqual(0, LWinding.NumPoints);
   finally
     LWinding.Free;
@@ -304,9 +304,9 @@ begin
     LWinding.AddPoint(TIdVec2.Create(0, 0));
     LWinding.AddPoint(TIdVec2.Create(1, 0));
     LWinding.AddPoint(TIdVec2.Create(2, 0));
-    Assert.IsTrue(LWinding.ClipInPlace(TGeoVec3.Make(0, 1, 0), 0.1, True));
+    Assert.IsTrue(LWinding.ClipInPlace(TIdVec3.Create(0, 1, 0), 0.1, True));
     Assert.AreEqual(3, LWinding.NumPoints);
-    Assert.IsFalse(LWinding.ClipInPlace(TGeoVec3.Make(0, 1, 0), 0.1, False));
+    Assert.IsFalse(LWinding.ClipInPlace(TIdVec3.Create(0, 1, 0), 0.1, False));
     Assert.AreEqual(0, LWinding.NumPoints);
   finally
     LWinding.Free;
@@ -391,7 +391,7 @@ end;
 
 procedure TTestGeometryWinding2D.IlPianoDa2DDovrebbeEssereQuelloDellaRetta;
 var
-  LPlane: TGeoVec3;
+  LPlane: TIdVec3;
   LPoint: TIdVec2;
 begin
   LPlane := TGeoWinding2D.Plane2DFromPoints(TIdVec2.Create(0, 0), TIdVec2.Create(2, 0));
@@ -401,10 +401,10 @@ begin
   LPlane := TGeoWinding2D.Plane2DFromVecs(TIdVec2.Create(0, 3), TIdVec2.Create(4, 0), True);
   AssertNear(1, LPlane.Y, 1E-6);
   AssertNear(-3, LPlane.Z, 1E-5);
-  Assert.IsTrue(TGeoWinding2D.Plane2DIntersection(TGeoVec3.Make(1, 0, -2), TGeoVec3.Make(0, 1, -3), LPoint));
+  Assert.IsTrue(TGeoWinding2D.Plane2DIntersection(TIdVec3.Create(1, 0, -2), TIdVec3.Create(0, 1, -3), LPoint));
   AssertNear(2, LPoint.X, 1E-6);
   AssertNear(3, LPoint.Y, 1E-6);
-  Assert.IsFalse(TGeoWinding2D.Plane2DIntersection(TGeoVec3.Make(1, 0, -2), TGeoVec3.Make(1, 0, -3), LPoint));
+  Assert.IsFalse(TGeoWinding2D.Plane2DIntersection(TIdVec3.Create(1, 0, -2), TIdVec3.Create(1, 0, -3), LPoint));
 end;
 
 procedure TTestGeometryWinding2D.AddPointOltreLaCapacitaDovrebbeDareEccezione;
@@ -489,7 +489,7 @@ var
   LReader: TGeoGoldenReader;
   LWriter: TGeoGoldenWriter;
   LWinding: TGeoWinding2D;
-  LPlane: TGeoVec3;
+  LPlane: TIdVec3;
   LEpsilon: Single;
 begin
   LLines := TGeoGolden.Load('surface.golden.txt', ['w2_plane']);
@@ -523,7 +523,7 @@ var
   LReader: TGeoGoldenReader;
   LWriter: TGeoGoldenWriter;
   LWinding, LFront, LBack: TGeoWinding2D;
-  LPlane: TGeoVec3;
+  LPlane: TIdVec3;
   LEpsilon: Single;
   LKeep, LResult: Boolean;
   LSide: Integer;
@@ -670,7 +670,7 @@ var
   LReader: TGeoGoldenReader;
   LWriter: TGeoGoldenWriter;
   LStart, LEnd, LDirection, LPoint: TIdVec2;
-  LPlane2, LPlane4: TGeoVec3;
+  LPlane2, LPlane4: TIdVec3;
 begin
   LLines := TGeoGolden.Load('surface.golden.txt', ['w2_plane2d']);
   try

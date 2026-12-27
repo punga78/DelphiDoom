@@ -18,7 +18,7 @@ unit DelphiDoom.MapFile.Aas.SettingsWriter;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.MapFile.TextWriter, DelphiDoom.MapFile.Aas.Settings;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MapFile.TextWriter, DelphiDoom.MapFile.Aas.Settings;
 
 type
   /// <summary>
@@ -27,7 +27,7 @@ type
   /// </summary>
   TAasSettingsWriter = class
   strict private
-    class procedure AddVector(const AOutput: TMapTextWriter; const AValue: TGeoVec3); static;
+    class procedure AddVector(const AOutput: TMapTextWriter; const AValue: TIdVec3); static;
     class procedure AddFlag(const AOutput: TMapTextWriter; const AName: AnsiString; const AValue: Boolean); static;
     class procedure AddFloatLine(const AOutput: TMapTextWriter; const AName: AnsiString; const AValue: Single); static;
     class procedure AddIntegerLine(const AOutput: TMapTextWriter; const AName: AnsiString;
@@ -44,7 +44,7 @@ implementation
 
 { TAasSettingsWriter }
 
-class procedure TAasSettingsWriter.AddVector(const AOutput: TMapTextWriter; const AValue: TGeoVec3);
+class procedure TAasSettingsWriter.AddVector(const AOutput: TMapTextWriter; const AValue: TIdVec3);
 begin
   AOutput.Add('(');
   AOutput.AddFloat(AValue.X);

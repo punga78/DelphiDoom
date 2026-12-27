@@ -19,7 +19,7 @@ unit DelphiDoom.MapFile.Proc.Types;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.IdLib.Text.Types, DelphiDoom.MapFile.Types;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.IdLib.Text.Types, DelphiDoom.MapFile.Types;
 
 const
   /// <summary>The first token of a .proc file (PROC_FILE_ID)</summary>
@@ -46,10 +46,10 @@ type
   ///   normal (tangents and colour are computed later by the renderer)
   /// </summary>
   TProcVertex = record
-    Position: TGeoVec3;
+    Position: TIdVec3;
     S: Single;
     T: Single;
-    Normal: TGeoVec3;
+    Normal: TIdVec3;
   end;
 
   /// <summary>

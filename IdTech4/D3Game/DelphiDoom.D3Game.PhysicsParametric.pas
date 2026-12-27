@@ -28,7 +28,7 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Angles, DelphiDoom.MathCore.Float.Extrapolate,
-  DelphiDoom.MathCore.Float.Interpolate.AccelDecelLinear, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.D3Game.Physics.Intf,
+  DelphiDoom.MathCore.Float.Interpolate.AccelDecelLinear, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.D3Game.Physics.Intf,
   DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.PhysicsClip, DelphiDoom.D3Game.Push.Intf,
   DelphiDoom.D3Game.SaveGame.Intf;
 
@@ -190,8 +190,7 @@ implementation
 
 uses
   DelphiDoom.MathCore.Float.Conversions, DelphiDoom.MathCore.Float.Curve.Arithmetic.Vec3,
-  DelphiDoom.MathCore.Float.Curve.Arithmetic.Angles, DelphiDoom.Collision.Types, DelphiDoom.D3Game.Types,
-  DelphiDoom.D3Game.ClipConvert;
+  DelphiDoom.MathCore.Float.Curve.Arithmetic.Angles, DelphiDoom.Collision.Types, DelphiDoom.D3Game.Types;
 
 constructor TD3PhysicsParametric.Create(const AHost: TD3PhysicsHost; const AMins, AMaxs: TIdVec3;
   const AClip: TD3Clip; const ASelf: TObject);
@@ -543,8 +542,8 @@ begin
       LSource := ACurrent.GetClipModel
     else
       LSource := AClip.DefaultClipModel;
-    LMins := TD3ClipConvert.ToId(LSource.Bounds.Mins);
-    LMaxs := TD3ClipConvert.ToId(LSource.Bounds.Maxs);
+    LMins := LSource.Bounds.Mins;
+    LMaxs := LSource.Bounds.Maxs;
   end;
   Result := TD3PhysicsParametric.Create(AHost, LMins, LMaxs, AClip, ASelf);
   if Assigned(LSource) then

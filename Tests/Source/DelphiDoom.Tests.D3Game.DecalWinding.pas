@@ -38,7 +38,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Plane, DelphiDoom.D3Render.Decal.Types,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Plane, DelphiDoom.D3Render.Decal.Types,
   DelphiDoom.D3Game.DecalWinding;
 
 const
@@ -46,7 +46,7 @@ const
   TOLERANCE = 0.01;
   HALF_PI = Pi / 2;
 
-procedure CheckPoint(const APoint: TGeoVec3; const AX, AY, AZ: Single; const AWhat: string);
+procedure CheckPoint(const APoint: TIdVec3; const AX, AY, AZ: Single; const AWhat: string);
 begin
   Assert.AreEqual(AX, APoint.X, TOLERANCE, AWhat + ' x');
   Assert.AreEqual(AY, APoint.Y, TOLERANCE, AWhat + ' y');
@@ -61,7 +61,7 @@ var
 begin
   // straight down, turned a quarter: the normal vectors of (0, 0, -1) are (1, 0, 0) and (0, 1, 0), the axes
   // (0, -1, 0) and (-1, 0, 0)
-  LProjection := TD3DecalWinding.Decal(TGeoVec3.Make(10, 20, 30), TGeoVec3.Make(0, 0, -1), 8, True, 16, HALF_PI);
+  LProjection := TD3DecalWinding.Decal(TIdVec3.Create(10, 20, 30), TIdVec3.Create(0, 0, -1), 8, True, 16, HALF_PI);
   // the square is depth along the direction, the projection depth before it
   CheckPoint(LProjection.Winding[0].Xyz, 2, 12, 22, 'punto 0');
   CheckPoint(LProjection.Winding[1].Xyz, 2, 28, 22, 'punto 1');
@@ -84,7 +84,7 @@ procedure TTestD3GameDecalWinding.DovrebbeProiettareDallOrigineSenzaParallelo;
 var
   LProjection: TD3DecalProjection;
 begin
-  LProjection := TD3DecalWinding.Decal(TGeoVec3.Make(10, 20, 30), TGeoVec3.Make(0, 0, -1), 8, False, 16, HALF_PI);
+  LProjection := TD3DecalWinding.Decal(TIdVec3.Create(10, 20, 30), TIdVec3.Create(0, 0, -1), 8, False, 16, HALF_PI);
   CheckPoint(LProjection.ProjectionOrigin, 10, 20, 30, 'origine');
   CheckPoint(LProjection.Winding[0].Xyz, 2, 12, 22, 'punto 0');
 end;
@@ -94,8 +94,8 @@ var
   LUnit, LLong: TD3DecalProjection;
   LIndex: Integer;
 begin
-  LUnit := TD3DecalWinding.Decal(TGeoVec3.Make(1, 2, 3), TGeoVec3.Make(0, 0, -1), 128, True, 96, 1);
-  LLong := TD3DecalWinding.Decal(TGeoVec3.Make(1, 2, 3), TGeoVec3.Make(0, 0, -1066), 128, True, 96, 1);
+  LUnit := TD3DecalWinding.Decal(TIdVec3.Create(1, 2, 3), TIdVec3.Create(0, 0, -1), 128, True, 96, 1);
+  LLong := TD3DecalWinding.Decal(TIdVec3.Create(1, 2, 3), TIdVec3.Create(0, 0, -1066), 128, True, 96, 1);
   for LIndex := 0 to 3 do
     CheckPoint(LLong.Winding[LIndex].Xyz, LUnit.Winding[LIndex].Xyz.X, LUnit.Winding[LIndex].Xyz.Y,
       LUnit.Winding[LIndex].Xyz.Z, 'gravita''');
@@ -107,8 +107,8 @@ var
 begin
   // hit along +x at (100, 64, 32) on an entity at (100, 0, 0): the axes are (0, 0, 1) and (0, 1, 0), scaled by
   // 1 / 20, and the planes put the hit point at s = t = 0.5
-  LAxes := TD3DecalWinding.OverlayAxes(TGeoVec3.Make(100, 64, 32), TGeoVec3.Make(1, 0, 0), 20, HALF_PI,
-    TGeoVec3.Make(100, 0, 0), TGeoMat3.Identity);
+  LAxes := TD3DecalWinding.OverlayAxes(TIdVec3.Create(100, 64, 32), TIdVec3.Create(1, 0, 0), 20, HALF_PI,
+    TIdVec3.Create(100, 0, 0), TIdMat3.Identity);
   Assert.AreEqual(0, LAxes[0].A, TOLERANCE);
   Assert.AreEqual(0, LAxes[0].B, TOLERANCE);
   Assert.AreEqual(0.05, LAxes[0].C, TOLERANCE);

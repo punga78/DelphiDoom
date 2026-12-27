@@ -13,7 +13,7 @@ unit DelphiDoom.MapFile.Bsp.GridSizeReader;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3;
+  DelphiDoom.IdLib.Math.Vec3;
 
 type
   /// <summary>
@@ -28,7 +28,7 @@ type
     class function NextToken(const AText: AnsiString; var APosition: Integer): AnsiString; static;
   public
     /// <summary>64 x 64 x 128 unless the worldspawn says otherwise</summary>
-    class function Read(const AEntityText: AnsiString): TGeoVec3; static;
+    class function Read(const AEntityText: AnsiString): TIdVec3; static;
   end;
 
 implementation
@@ -99,7 +99,7 @@ begin
     Result := '';
 end;
 
-class function TBspGridSizeReader.Read(const AEntityText: AnsiString): TGeoVec3;
+class function TBspGridSizeReader.Read(const AEntityText: AnsiString): TIdVec3;
 var
   LPosition: Integer;
   LKey, LValue: AnsiString;
@@ -112,7 +112,7 @@ begin
   LKey := NextToken(AEntityText, LPosition);
   if (LKey = '') or (LKey[1] <> '{') then
   begin
-    Result := TGeoVec3.Make(LValues[0], LValues[1], LValues[2]);
+    Result := TIdVec3.Create(LValues[0], LValues[1], LValues[2]);
     Exit;
   end;
   // only parse the world spawn
@@ -141,7 +141,7 @@ begin
     if SameText(string(LKey), 'gridsize') then
       TIdCNumbers.ScanFloats(LValue, LValues);
   end;
-  Result := TGeoVec3.Make(LValues[0], LValues[1], LValues[2]);
+  Result := TIdVec3.Create(LValues[0], LValues[1], LValues[2]);
 end;
 
 end.

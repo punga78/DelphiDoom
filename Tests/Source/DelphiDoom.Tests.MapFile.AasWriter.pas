@@ -71,7 +71,7 @@ type
 implementation
 
 uses
-  System.IOUtils, System.StrUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Plane,
+  System.IOUtils, System.StrUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Plane,
   DelphiDoom.Scanner.IdDict, DelphiDoom.MapFile.Aas.Types, DelphiDoom.MapFile.Aas.Area,
   DelphiDoom.MapFile.Aas.Reachability, DelphiDoom.MapFile.Aas.Factory, DelphiDoom.Tests.IdLib.Fakes;
 

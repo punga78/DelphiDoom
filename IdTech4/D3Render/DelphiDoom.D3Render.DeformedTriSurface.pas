@@ -21,7 +21,7 @@ unit DelphiDoom.D3Render.DeformedTriSurface;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Bounds, DelphiDoom.IdLib.Math.Vec2,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Bounds, DelphiDoom.IdLib.Math.Vec2,
   DelphiDoom.Models.Static.Types, DelphiDoom.Models.Static.Deform.Types, DelphiDoom.D3Render.Geometry.Types,
   DelphiDoom.D3Render.TriSurface.Intf, DelphiDoom.D3Render.SurfaceVertexes.Intf;
 
@@ -50,7 +50,7 @@ type
     /// <inheritdoc/>
     function NumVerts: Integer;
     /// <inheritdoc/>
-    function Verts: TArray<TGeoVec3>;
+    function Verts: TArray<TIdVec3>;
     /// <inheritdoc/>
     function NumIndexes: Integer;
     /// <inheritdoc/>
@@ -95,7 +95,7 @@ begin
   Result := FSurface.NumVerts;
 end;
 
-function TD3DeformedTriSurface.Verts: TArray<TGeoVec3>;
+function TD3DeformedTriSurface.Verts: TArray<TIdVec3>;
 begin
   Result := FSurface.Verts;
 end;
@@ -137,7 +137,7 @@ end;
 
 function TD3DeformedTriSurface.DrawVerts: TArray<TStaticDrawVert>;
 var
-  LPositions: TArray<TGeoVec3>;
+  LPositions: TArray<TIdVec3>;
   LIndex, LBase: Integer;
 begin
   if not FDerived then

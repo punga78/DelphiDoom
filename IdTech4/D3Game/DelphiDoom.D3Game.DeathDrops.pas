@@ -23,7 +23,7 @@ unit DelphiDoom.D3Game.DeathDrops;
 interface
 
 uses
-  System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.D3Game.Entity,
+  System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.D3Game.Entity,
   DelphiDoom.D3Game.AnimatedEntity;
 
 type

@@ -25,7 +25,7 @@ interface
 uses
   System.SysUtils, DelphiDoom.IdLib.Core.Intf, DelphiDoom.IdLib.Math.Vec2, DelphiDoom.IdLib.Math.Vec3,
   DelphiDoom.IdLib.Math.Vec4, DelphiDoom.IdLib.Math.Random, DelphiDoom.MathCore.Float.Angles,
-  DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Scanner.IdParser.Intf, DelphiDoom.Scanner.IdCNumbers;
+  DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Scanner.IdParser.Intf, DelphiDoom.Scanner.IdCNumbers;
 
 type
   /// <summary>idKeyValue: a key and its value (8-bit text)</summary>

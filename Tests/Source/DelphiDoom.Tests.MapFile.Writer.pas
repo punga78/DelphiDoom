@@ -83,7 +83,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.MapFile.Types, DelphiDoom.MapFile.Brush,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.MapFile.Types, DelphiDoom.MapFile.Brush,
   DelphiDoom.MapFile.BrushSide, DelphiDoom.MapFile.Patch, DelphiDoom.MapFile.Entity, DelphiDoom.MapFile.Factory,
   DelphiDoom.Tests.IdLib.Fakes, DelphiDoom.Tests.MapFile.Dump;
 
@@ -113,7 +113,7 @@ var
   LEntity: TMapEntity;
   LBrush: TMapBrush;
   LSide: TMapBrushSide;
-  LMatrix: TGeoVec3;
+  LMatrix: TIdVec3;
 begin
   Result := TMapFile.Create;
   LEntity := TMapEntity.Create;

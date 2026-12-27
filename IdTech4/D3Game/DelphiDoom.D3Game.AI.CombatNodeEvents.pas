@@ -58,7 +58,7 @@ implementation
 
 uses
   System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef,
-  DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.AI,
+  DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.AI,
   DelphiDoom.D3Game.AI.Enemy, DelphiDoom.D3Game.CombatNode;
 
 // an entity of the answer: its number, -1 for none
@@ -79,8 +79,8 @@ begin
   LMaxs.Zero;
   if AActor.GetPhysics.GetNumClipModels > 0 then
   begin
-    LMins := TD3ClipConvert.ToId(AActor.GetPhysics.GetClipModel.Bounds.Mins);
-    LMaxs := TD3ClipConvert.ToId(AActor.GetPhysics.GetClipModel.Bounds.Maxs);
+    LMins := AActor.GetPhysics.GetClipModel.Bounds.Mins;
+    LMaxs := AActor.GetPhysics.GetClipModel.Bounds.Maxs;
   end;
   Result := ANode.EntityInView(AActor.Health, LMins, LMaxs, APosition);
 end;

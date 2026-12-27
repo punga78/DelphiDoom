@@ -92,8 +92,8 @@ type
 implementation
 
 uses
-  DelphiDoom.Geometry.Types, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3,
-  DelphiDoom.Geometry.Plane;
+  DelphiDoom.Geometry.Types, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3,
+  DelphiDoom.Geometry.Plane, DelphiDoom.Tests.Geometry.Rotations;
 
 const
   CTolerance = 1e-4;
@@ -107,7 +107,7 @@ procedure TTestGeometryPlane.MakeConNormaleEDistanzaDovrebbeDareDNegativo;
 var
   LPlane: TGeoPlane;
 begin
-  LPlane := TGeoPlane.Make(TGeoVec3.Make(0, 0, 1), 7);
+  LPlane := TGeoPlane.Make(TIdVec3.Create(0, 0, 1), 7);
   Assert.AreEqual<Single>(-7, LPlane.D);
   Assert.AreEqual<Single>(7, LPlane.Dist);
   Assert.AreEqual<Single>(1, LPlane.Normal.Z);
@@ -139,7 +139,7 @@ var
   LPlane: TGeoPlane;
 begin
   LPlane := TGeoPlane.Make(1, 0, 0, 0);
-  LPlane.SetNormal(TGeoVec3.Make(0, 1, 0));
+  LPlane.SetNormal(TIdVec3.Create(0, 1, 0));
   LPlane.SetDist(5);
   Assert.AreEqual<Single>(0, LPlane.A);
   Assert.AreEqual<Single>(1, LPlane.B);
@@ -229,17 +229,17 @@ var
   LPlane: TGeoPlane;
 begin
   // tre punti del piano z = 2, in senso orario visti dall'alto
-  Assert.IsTrue(LPlane.FromPoints(TGeoVec3.Make(0, 0, 2), TGeoVec3.Make(1, 0, 2), TGeoVec3.Make(1, 1, 2)));
+  Assert.IsTrue(LPlane.FromPoints(TIdVec3.Create(0, 0, 2), TIdVec3.Create(1, 0, 2), TIdVec3.Create(1, 1, 2)));
   Assert.AreEqual(1, Abs(LPlane.C), CTolerance);
-  Assert.AreEqual(0, LPlane.Distance(TGeoVec3.Make(5, -3, 2)), CTolerance);
-  Assert.AreEqual(1, Abs(LPlane.Distance(TGeoVec3.Make(0, 0, 3))), CTolerance);
+  Assert.AreEqual(0, LPlane.Distance(TIdVec3.Create(5, -3, 2)), CTolerance);
+  Assert.AreEqual(1, Abs(LPlane.Distance(TIdVec3.Create(0, 0, 3))), CTolerance);
 end;
 
 procedure TTestGeometryPlane.FromPointsDiPuntiAllineatiDovrebbeDareFalso;
 var
   LPlane: TGeoPlane;
 begin
-  Assert.IsFalse(LPlane.FromPoints(TGeoVec3.Make(0, 0, 0), TGeoVec3.Make(1, 0, 0), TGeoVec3.Make(2, 0, 0)));
+  Assert.IsFalse(LPlane.FromPoints(TIdVec3.Create(0, 0, 0), TIdVec3.Create(1, 0, 0), TIdVec3.Create(2, 0, 0)));
 end;
 
 procedure TTestGeometryPlane.FitThroughPointDovrebbeFarPassareIlPianoPerIlPunto;
@@ -247,9 +247,9 @@ var
   LPlane: TGeoPlane;
 begin
   LPlane := TGeoPlane.Make(0, 0, 1, 99);
-  LPlane.FitThroughPoint(TGeoVec3.Make(3, 4, 5));
+  LPlane.FitThroughPoint(TIdVec3.Create(3, 4, 5));
   Assert.AreEqual<Single>(-5, LPlane.D);
-  Assert.AreEqual<Single>(0, LPlane.Distance(TGeoVec3.Make(3, 4, 5)));
+  Assert.AreEqual<Single>(0, LPlane.Distance(TIdVec3.Create(3, 4, 5)));
 end;
 
 procedure TTestGeometryPlane.DistanceDovrebbeEssereFirmata;
@@ -257,8 +257,8 @@ var
   LPlane: TGeoPlane;
 begin
   LPlane := TGeoPlane.Make(0, 0, 1, -2);
-  Assert.AreEqual<Single>(3, LPlane.Distance(TGeoVec3.Make(9, 9, 5)));
-  Assert.AreEqual<Single>(-2, LPlane.Distance(TGeoVec3.Make(0, 0, 0)));
+  Assert.AreEqual<Single>(3, LPlane.Distance(TIdVec3.Create(9, 9, 5)));
+  Assert.AreEqual<Single>(-2, LPlane.Distance(TIdVec3.Create(0, 0, 0)));
 end;
 
 procedure TTestGeometryPlane.SideDovrebbeUsareLEpsilon;
@@ -266,10 +266,10 @@ var
   LPlane: TGeoPlane;
 begin
   LPlane := TGeoPlane.Make(0, 0, 1, 0);
-  Assert.AreEqual(PLANESIDE_FRONT, LPlane.Side(TGeoVec3.Make(0, 0, 1)));
-  Assert.AreEqual(PLANESIDE_BACK, LPlane.Side(TGeoVec3.Make(0, 0, -1)));
-  Assert.AreEqual(PLANESIDE_ON, LPlane.Side(TGeoVec3.Make(0, 0, 0.05)));
-  Assert.AreEqual(PLANESIDE_FRONT, LPlane.Side(TGeoVec3.Make(0, 0, 0.05), 0.01));
+  Assert.AreEqual(PLANESIDE_FRONT, LPlane.Side(TIdVec3.Create(0, 0, 1)));
+  Assert.AreEqual(PLANESIDE_BACK, LPlane.Side(TIdVec3.Create(0, 0, -1)));
+  Assert.AreEqual(PLANESIDE_ON, LPlane.Side(TIdVec3.Create(0, 0, 0.05)));
+  Assert.AreEqual(PLANESIDE_FRONT, LPlane.Side(TIdVec3.Create(0, 0, 0.05), 0.01));
 end;
 
 procedure TTestGeometryPlane.CompareDovrebbeEssereEsattoOConEpsilon;
@@ -301,7 +301,7 @@ procedure TTestGeometryPlane.FromVecsDovrebbeUsareIlProdottoVettoriale;
 var
   LPlane: TGeoPlane;
 begin
-  Assert.IsTrue(LPlane.FromVecs(TGeoVec3.Make(1, 0, 0), TGeoVec3.Make(0, 1, 0), TGeoVec3.Make(0, 0, 4)));
+  Assert.IsTrue(LPlane.FromVecs(TIdVec3.Create(1, 0, 0), TIdVec3.Create(0, 1, 0), TIdVec3.Create(0, 0, 4)));
   Assert.AreEqual<Single>(1, LPlane.C);
   Assert.AreEqual<Single>(-4, LPlane.D);
 end;
@@ -310,7 +310,7 @@ procedure TTestGeometryPlane.FromVecsConVettoriParalleliDovrebbeDareFalso;
 var
   LPlane: TGeoPlane;
 begin
-  Assert.IsFalse(LPlane.FromVecs(TGeoVec3.Make(1, 0, 0), TGeoVec3.Make(2, 0, 0), TGeoVec3.Make(0, 0, 0)));
+  Assert.IsFalse(LPlane.FromVecs(TIdVec3.Create(1, 0, 0), TIdVec3.Create(2, 0, 0), TIdVec3.Create(0, 0, 0)));
 end;
 
 procedure TTestGeometryPlane.TranslateDovrebbeSpostareIlPianoLungoLaNormale;
@@ -318,9 +318,9 @@ var
   LMoved: TGeoPlane;
 begin
   // il piano z = 2 spostato di 3 in alto diventa z = 5
-  LMoved := TGeoPlane.Make(0, 0, 1, -2).Translate(TGeoVec3.Make(10, 10, 3));
+  LMoved := TGeoPlane.Make(0, 0, 1, -2).Translate(TIdVec3.Create(10, 10, 3));
   Assert.AreEqual<Single>(-5, LMoved.D);
-  Assert.AreEqual<Single>(0, LMoved.Distance(TGeoVec3.Make(0, 0, 5)));
+  Assert.AreEqual<Single>(0, LMoved.Distance(TIdVec3.Create(0, 0, 5)));
 end;
 
 procedure TTestGeometryPlane.TranslateSelfDovrebbeDareLoStessoRisultatoDiTranslate;
@@ -328,8 +328,8 @@ var
   LPlane: TGeoPlane;
 begin
   LPlane := TGeoPlane.Make(1, 0, 0, -2);
-  LPlane.TranslateSelf(TGeoVec3.Make(3, 0, 0));
-  Assert.IsTrue(LPlane.Compare(TGeoPlane.Make(1, 0, 0, -2).Translate(TGeoVec3.Make(3, 0, 0))));
+  LPlane.TranslateSelf(TIdVec3.Create(3, 0, 0));
+  Assert.IsTrue(LPlane.Compare(TGeoPlane.Make(1, 0, 0, -2).Translate(TIdVec3.Create(3, 0, 0))));
 end;
 
 procedure TTestGeometryPlane.RotateDovrebbeRuotareLaNormaleIntornoAllOrigine;
@@ -337,7 +337,7 @@ var
   LRotated: TGeoPlane;
 begin
   // x = 2 ruotato di 90 gradi intorno a Z (X diventa Y): y = 2
-  LRotated := TGeoPlane.Make(1, 0, 0, -2).Rotate(TGeoVec3.Origin, TGeoMat3.RotationAboutZ(90));
+  LRotated := TGeoPlane.Make(1, 0, 0, -2).Rotate(TIdVec3.Create(0, 0, 0), TGeometryTestRotations.AboutZ(90));
   Assert.AreEqual(0, LRotated.A, CTolerance);
   Assert.AreEqual(1, LRotated.B, CTolerance);
   Assert.AreEqual(-2, LRotated.D, CTolerance);
@@ -346,11 +346,11 @@ end;
 procedure TTestGeometryPlane.RotateSelfDovrebbeDareLoStessoRisultatoDiRotate;
 var
   LPlane: TGeoPlane;
-  LOrigin: TGeoVec3;
-  LMatrix: TGeoMat3;
+  LOrigin: TIdVec3;
+  LMatrix: TIdMat3;
 begin
-  LOrigin := TGeoVec3.Make(1, 2, 3);
-  LMatrix := TGeoMat3.RotationAboutZ(40);
+  LOrigin := TIdVec3.Create(1, 2, 3);
+  LMatrix := TGeometryTestRotations.AboutZ(40);
   LPlane := TGeoPlane.Make(1, 0, 0, -2);
   LPlane.RotateSelf(LOrigin, LMatrix);
   Assert.IsTrue(LPlane.Compare(TGeoPlane.Make(1, 0, 0, -2).Rotate(LOrigin, LMatrix), CTolerance));
@@ -361,7 +361,7 @@ var
   LPlane: TGeoPlane;
 begin
   LPlane := TGeoPlane.Make(1, 0, 0, -2);
-  LPlane.RotateNormal(TGeoMat3.RotationAboutZ(90));
+  LPlane.RotateNormal(TGeometryTestRotations.AboutZ(90));
   Assert.AreEqual(1, LPlane.B, CTolerance);
   Assert.AreEqual<Single>(-2, LPlane.D);
 end;
@@ -371,8 +371,8 @@ var
   LPlane: TGeoPlane;
 begin
   LPlane := TGeoPlane.Make(0, 0, 1, 0);
-  Assert.IsTrue(LPlane.LineIntersection(TGeoVec3.Make(0, 0, -1), TGeoVec3.Make(0, 0, 1)));
-  Assert.IsTrue(LPlane.LineIntersection(TGeoVec3.Make(0, 0, 0), TGeoVec3.Make(0, 0, 1)));
+  Assert.IsTrue(LPlane.LineIntersection(TIdVec3.Create(0, 0, -1), TIdVec3.Create(0, 0, 1)));
+  Assert.IsTrue(LPlane.LineIntersection(TIdVec3.Create(0, 0, 0), TIdVec3.Create(0, 0, 1)));
 end;
 
 procedure TTestGeometryPlane.LineIntersectionDovrebbeDareFalsoSeEstremiDallaStessaParte;
@@ -380,8 +380,8 @@ var
   LPlane: TGeoPlane;
 begin
   LPlane := TGeoPlane.Make(0, 0, 1, 0);
-  Assert.IsFalse(LPlane.LineIntersection(TGeoVec3.Make(0, 0, 1), TGeoVec3.Make(0, 0, 2)));
-  Assert.IsFalse(LPlane.LineIntersection(TGeoVec3.Make(0, 0, -1), TGeoVec3.Make(0, 0, -2)));
+  Assert.IsFalse(LPlane.LineIntersection(TIdVec3.Create(0, 0, 1), TIdVec3.Create(0, 0, 2)));
+  Assert.IsFalse(LPlane.LineIntersection(TIdVec3.Create(0, 0, -1), TIdVec3.Create(0, 0, -2)));
 end;
 
 procedure TTestGeometryPlane.LineIntersectionDovrebbeDareFalsoSeIlSegmentoELParallelo;
@@ -389,7 +389,7 @@ var
   LPlane: TGeoPlane;
 begin
   LPlane := TGeoPlane.Make(0, 0, 1, 0);
-  Assert.IsFalse(LPlane.LineIntersection(TGeoVec3.Make(0, 0, 0), TGeoVec3.Make(5, 0, 0)));
+  Assert.IsFalse(LPlane.LineIntersection(TIdVec3.Create(0, 0, 0), TIdVec3.Create(5, 0, 0)));
 end;
 
 procedure TTestGeometryPlane.RayIntersectionDovrebbeDareLaScala;
@@ -398,10 +398,10 @@ var
   LScale: Single;
 begin
   LPlane := TGeoPlane.Make(0, 0, 1, -4);
-  Assert.IsTrue(LPlane.RayIntersection(TGeoVec3.Make(0, 0, 0), TGeoVec3.Make(0, 0, 2), LScale));
+  Assert.IsTrue(LPlane.RayIntersection(TIdVec3.Create(0, 0, 0), TIdVec3.Create(0, 0, 2), LScale));
   Assert.AreEqual(2, LScale, CTolerance);
   // il raggio vale in entrambe le direzioni
-  Assert.IsTrue(LPlane.RayIntersection(TGeoVec3.Make(0, 0, 0), TGeoVec3.Make(0, 0, -2), LScale));
+  Assert.IsTrue(LPlane.RayIntersection(TIdVec3.Create(0, 0, 0), TIdVec3.Create(0, 0, -2), LScale));
   Assert.AreEqual(-2, LScale, CTolerance);
 end;
 
@@ -412,14 +412,14 @@ var
 begin
   LPlane := TGeoPlane.Make(0, 0, 1, -4);
   LScale := 99;
-  Assert.IsFalse(LPlane.RayIntersection(TGeoVec3.Make(0, 0, 0), TGeoVec3.Make(1, 0, 0), LScale));
+  Assert.IsFalse(LPlane.RayIntersection(TIdVec3.Create(0, 0, 0), TIdVec3.Create(1, 0, 0), LScale));
   Assert.AreEqual<Single>(0, LScale);
 end;
 
 procedure TTestGeometryPlane.PlaneIntersectionDovrebbeDareLaRettaComune;
 var
-  LStart: TGeoVec3;
-  LDirection: TGeoVec3;
+  LStart: TIdVec3;
+  LDirection: TIdVec3;
 begin
   // x = 1 e y = 2 si incontrano nella retta (1, 2, t)
   Assert.IsTrue(TGeoPlane.Make(1, 0, 0, -1).PlaneIntersection(TGeoPlane.Make(0, 1, 0, -2), LStart, LDirection));
@@ -432,8 +432,8 @@ end;
 
 procedure TTestGeometryPlane.PlaneIntersectionDiPianiParalleliDovrebbeDareFalso;
 var
-  LStart: TGeoVec3;
-  LDirection: TGeoVec3;
+  LStart: TIdVec3;
+  LDirection: TIdVec3;
 begin
   Assert.IsFalse(TGeoPlane.Make(1, 0, 0, -1).PlaneIntersection(TGeoPlane.Make(1, 0, 0, -3), LStart, LDirection));
   Assert.AreEqual<Single>(0, LStart.X);

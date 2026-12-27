@@ -28,7 +28,7 @@ unit DelphiDoom.D3Game.Actor;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.MathCore.Float.Angles,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.MathCore.Float.Angles,
   DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.AFEntity.Gibbable, DelphiDoom.D3Game.Entity,
   DelphiDoom.D3Game.AFAttachment, DelphiDoom.D3Game.Actor.Anims, DelphiDoom.D3Game.Actor.Script,
   DelphiDoom.D3Game.ActorScripts.Intf, DelphiDoom.D3Game.Animation.Intf, DelphiDoom.D3Game.Intf,

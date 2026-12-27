@@ -18,7 +18,7 @@ unit DelphiDoom.MapFile.Aas.Trace;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3;
+  DelphiDoom.IdLib.Math.Vec3;
 
 type
   /// <summary>
@@ -40,7 +40,7 @@ type
     // output
     /// <summary>Fraction of the trace completed</summary>
     Fraction: Single;
-    EndPos: TGeoVec3;
+    EndPos: TIdVec3;
     /// <summary>The plane that was hit</summary>
     PlaneNum: Integer;
     /// <summary>The last area the trace went through</summary>
@@ -51,7 +51,7 @@ type
     /// <summary>The areas the trace went through (up to MaxAreas)</summary>
     Areas: TArray<Integer>;
     /// <summary>The points where the trace entered each new area</summary>
-    Points: TArray<TGeoVec3>;
+    Points: TArray<TIdVec3>;
     /// <summary>The state of the constructor of aasTrace_s: nothing blocks, nothing is stored</summary>
     class function Init: TAasTrace; static;
   end;
@@ -67,7 +67,7 @@ begin
   Result.MaxAreas := 0;
   Result.GetOutOfSolid := False;
   Result.Fraction := 0;
-  Result.EndPos := TGeoVec3.Origin;
+  Result.EndPos := TIdVec3.Create(0, 0, 0);
   Result.PlaneNum := 0;
   Result.LastAreaNum := 0;
   Result.BlockingAreaNum := 0;

@@ -15,7 +15,7 @@ interface
 
 uses
   System.SysUtils, DUnitX.TestFramework, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Quat,
-  DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.Vec3, DelphiDoom.Models.Md5.Types, DelphiDoom.Models.Md5.Intf,
+  DelphiDoom.Geometry.Bounds, DelphiDoom.Models.Md5.Types, DelphiDoom.Models.Md5.Intf,
   DelphiDoom.Models.Md5.JointQuat, DelphiDoom.Models.Anim.Types, DelphiDoom.Models.Anim.Intf,
   DelphiDoom.Models.Anim.Blend.Types, DelphiDoom.Models.Anim.Blend, DelphiDoom.Models.Anim.ModelDef,
   DelphiDoom.Tests.Models.AnimatorSupport;
@@ -772,7 +772,7 @@ begin
   Assert.IsTrue(LBlend.AddBounds(20, LBounds, False));
   LAnimBounds := FWorld.Idle.GetBounds(20, -1);
   LOrigin := FWorld.Idle.GetOrigin(20, -1);
-  LAnimBounds.TranslateSelf(TGeoVec3.Make(LOrigin.X, LOrigin.Y, LOrigin.Z));
+  LAnimBounds.TranslateSelf(TIdVec3.Create(LOrigin.X, LOrigin.Y, LOrigin.Z));
   Assert.AreEqual(LAnimBounds.Mins.X, LBounds.Mins.X, 0.0);
   Assert.AreEqual(LAnimBounds.Maxs.Z, LBounds.Maxs.Z, 0.0);
   // with the origin removed the bounds are not moved

@@ -60,7 +60,7 @@ implementation
 
 uses
   System.SysUtils, System.IOUtils,
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Plane,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Plane,
   DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.Sphere, DelphiDoom.Geometry.Box,
   DelphiDoom.Geometry.Winding, DelphiDoom.Geometry.Frustum;
 
@@ -71,8 +71,8 @@ type
     Position: Integer;
     function Float: Single;
     function Int: Integer;
-    function Vec: TGeoVec3;
-    function Mat: TGeoMat3;
+    function Vec: TIdVec3;
+    function Mat: TIdMat3;
     function Plane: TGeoPlane;
     function Bounds: TGeoBounds;
     function Sphere: TGeoSphere;
@@ -124,14 +124,14 @@ begin
   Inc(Position);
 end;
 
-function TReader.Vec: TGeoVec3;
+function TReader.Vec: TIdVec3;
 begin
   Result.X := Float;
   Result.Y := Float;
   Result.Z := Float;
 end;
 
-function TReader.Mat: TGeoMat3;
+function TReader.Mat: TIdMat3;
 begin
   Result.Rows[0] := Vec;
   Result.Rows[1] := Vec;
@@ -208,14 +208,14 @@ begin
     ALine := ALine + ' 0';
 end;
 
-procedure PutVec(var ALine: string; const AValue: TGeoVec3);
+procedure PutVec(var ALine: string; const AValue: TIdVec3);
 begin
   PutF(ALine, AValue.X);
   PutF(ALine, AValue.Y);
   PutF(ALine, AValue.Z);
 end;
 
-procedure PutMat(var ALine: string; const AValue: TGeoMat3);
+procedure PutMat(var ALine: string; const AValue: TIdMat3);
 var
   LRow: Integer;
 begin
@@ -257,8 +257,8 @@ function ComputeBasic(const AName: string; var AR: TReader; var ALine: string): 
 var
   LFrustum, LOther: TGeoFrustum;
   LPlane: TGeoPlane;
-  LVector: TGeoVec3;
-  LMat: TGeoMat3;
+  LVector: TIdVec3;
+  LMat: TIdMat3;
   LFloat, LEpsilon: Single;
   LPlanes: TGeoFrustumPlanes;
   LPoints: TGeoFrustumPoints;
@@ -374,7 +374,7 @@ function ComputeCull(const AName: string; var AR: TReader; var ALine: string): B
 var
   LFrustum, LOther: TGeoFrustum;
   LWinding: TGeoWinding;
-  LPoint: TGeoVec3;
+  LPoint: TIdVec3;
 begin
   Result := True;
   if AName = 'FR_cullpoint' then
@@ -423,7 +423,7 @@ function ComputeIntersection(const AName: string; var AR: TReader; var ALine: st
 var
   LFrustum, LOther: TGeoFrustum;
   LWinding: TGeoWinding;
-  LStart, LEnd: TGeoVec3;
+  LStart, LEnd: TIdVec3;
   LScale1, LScale2: Single;
   LHit: Boolean;
 begin
@@ -545,7 +545,7 @@ var
   LBounds: TGeoBounds;
   LBox: TGeoBox;
   LSphere: TGeoSphere;
-  LOrigin: TGeoVec3;
+  LOrigin: TIdVec3;
   LFar: Single;
   LHit: Boolean;
 begin

@@ -79,7 +79,7 @@ type
 implementation
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.ClassBase,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.ClassBase,
   DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.SaveClassTable, DelphiDoom.D3Game.WorldSaveClasses,
   DelphiDoom.D3Game.GameSaveGame, DelphiDoom.D3Game.Player,
   System.Generics.Collections, DelphiDoom.MathCore.Float.Angles, DelphiDoom.DoomScript.Types,

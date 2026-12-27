@@ -76,7 +76,7 @@ uses
   System.SysUtils,
   DelphiDoom.D3Render.ScreenRect,
   DelphiDoom.D3Render.Types,
-  DelphiDoom.Geometry.Vec3,
+  DelphiDoom.IdLib.Math.Vec3,
   DelphiDoom.D3Backend.Shadow.Types,
   DelphiDoom.D3Backend.Settings,
   DelphiDoom.D3Backend.DrawSettings,
@@ -146,15 +146,15 @@ begin
   SetLength(Result.Lights, 1);
   Result.Lights[0].HasInteractions := True;
   Result.Lights[0].Parms.ScissorRect := TD3ScreenRect.Make(10, 20, 30, 40);
-  Result.Lights[0].Parms.GlobalLightOrigin := TGeoVec3.Make(1, 2, 3);
+  Result.Lights[0].Parms.GlobalLightOrigin := TIdVec3.Create(1, 2, 3);
   if AShadows then
   begin
     LSurface := Default(TD3BackendShadowSurface);
     LSurface.ScissorRect := Result.Viewport;
     LSurface.Geometry.Indexes := [0, 2, 4];
     LSurface.Geometry.ShadowCapPlaneBits := D3_SHADOW_CAP_INFINITE;
-    LSurface.Geometry.ShadowCache := FCache.CreateVertexProgramShadowCache([TGeoVec3.Make(0, 0, 0),
-      TGeoVec3.Make(1, 0, 0), TGeoVec3.Make(0, 1, 0)]);
+    LSurface.Geometry.ShadowCache := FCache.CreateVertexProgramShadowCache([TIdVec3.Create(0, 0, 0),
+      TIdVec3.Create(1, 0, 0), TIdVec3.Create(0, 1, 0)]);
     Result.Lights[0].Shadows.GlobalShadows := [LSurface];
   end;
   FFactory.ViewState.View := Result;

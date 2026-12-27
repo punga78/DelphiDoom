@@ -65,7 +65,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.D3Render.Frontend.Types,
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.D3Render.Frontend.Types,
   DelphiDoom.D3Render.FogMaterial.Intf;
 
 const
@@ -92,7 +92,7 @@ begin
     for LPlane := 0 to 5 do
     begin
       LPlaneValue := ALight.FrustumPlanes[LPlane];
-      LDistance := AWinding[LPoint].Dot(LPlaneValue.Normal) + LPlaneValue.D;
+      LDistance := (AWinding[LPoint] * LPlaneValue.Normal) + LPlaneValue.D;
       if LDistance > 0 then
         Exit(False);
     end;

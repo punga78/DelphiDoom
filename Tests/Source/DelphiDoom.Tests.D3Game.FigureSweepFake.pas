@@ -17,7 +17,7 @@ unit DelphiDoom.Tests.D3Game.FigureSweepFake;
 interface
 
 uses
-  System.Classes, System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3,
+  System.Classes, System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.MathCore.Float.Rotation, DelphiDoom.Collision.Types, DelphiDoom.D3Game.ClipModel,
   DelphiDoom.D3Game.Push.Intf, DelphiDoom.D3Game.AF.PushSweep.Intf;
 
@@ -63,7 +63,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.D3Game.ClipConvert;
+  System.SysUtils;
 
 const
   ENTITYNUM_NONE = 4095;
@@ -139,7 +139,7 @@ begin
   end;
   AResults := Default(TCollisionTrace);
   AResults.Fraction := LAnswer.Fraction;
-  AResults.EndAxis := TD3ClipConvert.ToGeo(TIdMat3.Identity);
+  AResults.EndAxis := TIdMat3.Identity;
   AResults.C.EntityNum := LAnswer.EntityNum;
   AResults.C.Id := LAnswer.Id;
   FOut.Add(ALine + ' ->' + Bits(AResults.Fraction) + ' ' + IntToStr(LAnswer.EntityNum) + ' ' + IntToStr(LAnswer.Id));

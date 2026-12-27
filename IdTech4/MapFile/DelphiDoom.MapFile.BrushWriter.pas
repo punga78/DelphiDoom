@@ -35,7 +35,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.MapFile.BrushSide, DelphiDoom.IdLib.Text.Strings,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MapFile.BrushSide, DelphiDoom.IdLib.Text.Strings,
   DelphiDoom.Scanner.IdDict;
 
 { TMapBrushWriter }
@@ -47,7 +47,7 @@ var
   LSide: TMapBrushSide;
   LKeyValue: TIdKeyValue;
   LRow: Integer;
-  LMatrix: TGeoVec3;
+  LMatrix: TIdVec3;
 begin
   AOutput.Add('// primitive ');
   AOutput.AddInteger(APrimitiveNumber);

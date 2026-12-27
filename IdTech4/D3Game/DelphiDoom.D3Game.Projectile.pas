@@ -27,7 +27,7 @@ unit DelphiDoom.D3Game.Projectile;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.DoomScript.Types,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.DoomScript.Types,
   DelphiDoom.DoomScript.EventDef, DelphiDoom.DoomScript.EventRegistry, DelphiDoom.Collision.Types,
   DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.ClassSystem, DelphiDoom.D3Game.EntityEvents,
   DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Local, DelphiDoom.D3Game.PhysicsRigidBody,
@@ -176,8 +176,7 @@ implementation
 
 uses
   System.SysUtils, DelphiDoom.MathCore.Float.Angles, DelphiDoom.MathCore.Float.Conversions,
-  DelphiDoom.IdLib.Math.Math, DelphiDoom.Decl.Material.Types, DelphiDoom.D3Game.Types,
-  DelphiDoom.Geometry.Vec3, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipConvert,
+  DelphiDoom.IdLib.Math.Math, DelphiDoom.Decl.Material.Types, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Clip,
   DelphiDoom.D3Game.SurfaceTypes, DelphiDoom.D3Game.Actor, DelphiDoom.D3Game.AFAttachment,
   DelphiDoom.D3Game.JointClipIds, DelphiDoom.D3Game.RadiusDamage.Intf, DelphiDoom.D3Game.AIAlert;
 
@@ -656,7 +655,7 @@ begin
 
   // projectiles can apply an additional impulse next to the rigid body physics impulse
   if SpawnArgs.GetFloat('push', '0', LPush) and (LPush > 0) then
-    LEntity.ApplyImpulse(ACollision.C.Id, TD3ClipConvert.ToId(ACollision.C.Point), LDir * LPush);
+    LEntity.ApplyImpulse(ACollision.C.Id, ACollision.C.Point, LDir * LPush);
 
   if IsActorEntity(LEntity) then
   begin
@@ -671,8 +670,8 @@ begin
     Exit(False);
   end;
 
-  SetOrigin(TD3ClipConvert.ToId(ACollision.EndPos));
-  SetAxis(TD3ClipConvert.ToId(ACollision.EndAxis));
+  SetOrigin(ACollision.EndPos);
+  SetAxis(ACollision.EndAxis);
 
   // unlink the clip model because we no longer need it
   GetPhysics.UnlinkClip;
@@ -722,8 +721,8 @@ end;
 function TD3Projectile.ZeroCollision: TCollisionTrace;
 begin
   Result := Default(TCollisionTrace);
-  Result.EndAxis := TD3ClipConvert.ToGeo(GetPhysics.GetAxis);
-  Result.EndPos := TD3ClipConvert.ToGeo(GetPhysics.GetOrigin);
+  Result.EndAxis := GetPhysics.GetAxis;
+  Result.EndPos := GetPhysics.GetOrigin;
   Result.C.Point := Result.EndPos;
   Result.C.Normal.Z := 1;
 end;
@@ -803,8 +802,8 @@ begin
 
   if SpawnArgs.GetVector('detonation_axis', '', LNormal) then
     GetPhysics.SetAxis(VectorToMat3(LNormal));
-  GetPhysics.SetOrigin(TD3ClipConvert.ToId(ACollision.EndPos) +
-    TD3ClipConvert.ToId(ACollision.C.Normal) * DETONATION_OFFSET);
+  GetPhysics.SetOrigin(ACollision.EndPos +
+    ACollision.C.Normal * DETONATION_OFFSET);
 
   // default remove time
   LRemoveTime := SpawnArgs.GetInt(SRemoveTime, SDefaultRemoveTime);
@@ -908,7 +907,7 @@ var
   LCollision: TCollisionTrace;
 begin
   LCollision := ZeroCollision;
-  AddDefaultDamageEffect(LCollision, TD3ClipConvert.ToId(LCollision.C.Normal));
+  AddDefaultDamageEffect(LCollision, LCollision.C.Normal);
   Explode(LCollision, nil);
 end;
 
@@ -921,7 +920,7 @@ begin
   if AOther <> GetOwner then
   begin
     LCollision := ZeroCollision;
-    AddDefaultDamageEffect(LCollision, TD3ClipConvert.ToId(LCollision.C.Normal));
+    AddDefaultDamageEffect(LCollision, LCollision.C.Normal);
     Explode(LCollision, nil);
   end;
 end;

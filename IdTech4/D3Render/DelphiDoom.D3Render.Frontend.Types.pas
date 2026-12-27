@@ -22,7 +22,7 @@ unit DelphiDoom.D3Render.Frontend.Types;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Bounds,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Bounds,
   DelphiDoom.D3Render.ScreenRect,
   DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Geometry.Types, DelphiDoom.D3Render.TriSurface.Intf;
 
@@ -76,7 +76,7 @@ type
 
   /// <summary>A vertex of a decal (idDrawVert as the decal fills it: position, texture coordinates, color)</summary>
   TD3DecalVertex = record
-    Xyz: TGeoVec3;
+    Xyz: TIdVec3;
     S, T: Single;
     Color: array[0..3] of Byte;
   end;
@@ -231,10 +231,10 @@ type
     MaterialName: AnsiString;
     Kind: TD3SubviewKind;
     ScissorRect: TD3ScreenRect;
-    ViewOrigin: TGeoVec3;
-    ViewAxis: TGeoMat3;
+    ViewOrigin: TIdVec3;
+    ViewAxis: TIdMat3;
     ClipPlane: TGeoPlane;
-    InitialViewAreaOrigin: TGeoVec3;
+    InitialViewAreaOrigin: TIdVec3;
     /// <summary>The mirror flag of the subview (isMirror of the parent xor the subview's own)</summary>
     IsMirror: Boolean;
     /// <summary>
@@ -270,7 +270,7 @@ type
     /// <summary>
     ///   globalLightOrigin: where the shadows are projected from (the backend gives it to the shadow program)
     /// </summary>
-    GlobalLightOrigin: TGeoVec3;
+    GlobalLightOrigin: TIdVec3;
     /// <summary>A projected light (its volume is the polytope of its projection)</summary>
     ProjectedLight: Boolean;
     /// <summary>
@@ -283,7 +283,7 @@ type
     /// <summary>The far plane of the volume (fogPlane = frustum[5]): where a fog light is drawn up to</summary>
     FogPlane: TGeoPlane;
     /// <summary>The triangles of the volume (frustumTris), which a fog light draws: vertices and indexes</summary>
-    FrustumVerts: TArray<TGeoVec3>;
+    FrustumVerts: TArray<TIdVec3>;
     FrustumIndexes: TArray<Integer>;
     /// <summary>Lit surfaces of materials with MF_NOSELFSHADOW, for a light that casts shadows</summary>
     LocalInteractions: TArray<TD3DrawSurf>;

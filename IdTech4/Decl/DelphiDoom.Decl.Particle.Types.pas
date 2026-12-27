@@ -25,7 +25,7 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.IdLib.Core.Intf, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Vec4,
-  DelphiDoom.IdLib.Math.Random, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Geometry.Bounds,
+  DelphiDoom.IdLib.Math.Random, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Bounds,
   DelphiDoom.Decl.Types, DelphiDoom.Decl.Intf, DelphiDoom.Decl.Table;
 
 type

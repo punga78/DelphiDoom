@@ -52,7 +52,7 @@ implementation
 uses
   DelphiDoom.IdLib.Core.Intf,
   DelphiDoom.Geometry.Bounds,
-  DelphiDoom.Geometry.Vec3,
+  DelphiDoom.IdLib.Math.Vec3,
   DelphiDoom.Models.Static.Types,
   DelphiDoom.Models.Static.Triangles,
   DelphiDoom.Tests.Models.Md5Golden,
@@ -139,8 +139,8 @@ begin
         if LAt = LIndex then
         begin
           LFloats := FGolden.Floats(Format('LIQ %s intersect', [ACase]));
-          LBounds.Mins := TGeoVec3.Make(LFloats[0], LFloats[1], LFloats[2]);
-          LBounds.Maxs := TGeoVec3.Make(LFloats[3], LFloats[4], LFloats[5]);
+          LBounds.Mins := TIdVec3.Create(LFloats[0], LFloats[1], LFloats[2]);
+          LBounds.Maxs := TIdVec3.Create(LFloats[3], LFloats[4], LFloats[5]);
           LModel.IntersectBounds(LBounds, 0.0);
         end;
       end;

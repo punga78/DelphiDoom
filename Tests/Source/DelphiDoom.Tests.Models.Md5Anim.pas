@@ -108,7 +108,6 @@ uses
   DelphiDoom.IdLib.Math.Vec3,
   DelphiDoom.MathCore.Float.Quat,
   DelphiDoom.Geometry.Bounds,
-  DelphiDoom.Geometry.Vec3,
   DelphiDoom.Models.Types,
   DelphiDoom.Models.Md5.Types,
   DelphiDoom.Models.Md5.JointQuat,

@@ -68,9 +68,8 @@ type
 implementation
 
 uses
-  System.Math, DelphiDoom.Geometry.Vec3, DelphiDoom.IdLib.Math.Vec2, DelphiDoom.IdLib.Math.Math,
-  DelphiDoom.MathCore.Float.Mat3,
-  DelphiDoom.D3Game.ClipConvert;
+  System.Math, DelphiDoom.IdLib.Math.Vec2, DelphiDoom.IdLib.Math.Math,
+  DelphiDoom.IdLib.Math.Mat3;
 
 const
   HALF: Single = 0.5;
@@ -218,7 +217,7 @@ var
   LDir: array[0..1] of TIdVec3;
 begin
   // check if the projectile starts inside the target
-  if ATargetBounds.IntersectsBounds(AModelBounds.Translate(TD3ClipConvert.ToGeo(AFirePos))) then
+  if ATargetBounds.IntersectsBounds(AModelBounds.Translate(AFirePos)) then
   begin
     AAimDir := ATarget - AFirePos;
     AAimDir.Normalize;

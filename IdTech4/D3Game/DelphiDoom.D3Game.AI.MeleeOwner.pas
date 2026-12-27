@@ -13,7 +13,7 @@ unit DelphiDoom.D3Game.AI.MeleeOwner;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Geometry.Bounds,
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Bounds,
   DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Actor, DelphiDoom.D3Game.Missile.Intf,
   DelphiDoom.D3Game.AI.Melee.Intf;
 
@@ -84,8 +84,8 @@ type
 implementation
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Collision.Types, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Clip,
-  DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.Player,
+  DelphiDoom.Collision.Types, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Clip,
+  DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Player,
   DelphiDoom.D3Game.PlayerGame.Intf, DelphiDoom.D3Game.Actor.Eyes, DelphiDoom.D3Game.ActorShooter;
 
 const
@@ -116,7 +116,7 @@ begin
   if Assigned(LModel) then
     Result := LModel.Bounds
   else
-    Result := TGeoBounds.Make(TGeoVec3.Origin, TGeoVec3.Origin);
+    Result := TGeoBounds.Make(TIdVec3.Create(0, 0, 0), TIdVec3.Create(0, 0, 0));
 end;
 
 function TD3AIMeleeOwner.GetEntity: TObject;
@@ -240,10 +240,10 @@ begin
   if not Assigned(LClip) then
     Exit;
   LTrace := Default(TCollisionTrace);
-  LClip.TranslationEntities(LTrace, TD3ClipConvert.ToGeo(AStart), TD3ClipConvert.ToGeo(AEnd), nil,
-    TD3ClipConvert.ToGeo(TIdMat3.Identity), AContentMask, FActor);
+  LClip.TranslationEntities(LTrace, AStart, AEnd, nil,
+    TIdMat3.Identity, AContentMask, FActor);
   Result.Fraction := LTrace.Fraction;
-  Result.EndPos := TD3ClipConvert.ToId(LTrace.EndPos);
+  Result.EndPos := LTrace.EndPos;
   if LTrace.Fraction >= 1 then
     Exit;
   // idGameLocal::GetTraceEntity

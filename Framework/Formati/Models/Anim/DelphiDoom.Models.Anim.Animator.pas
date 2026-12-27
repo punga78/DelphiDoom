@@ -24,7 +24,7 @@ uses
   System.Generics.Collections,
   DelphiDoom.IdLib.Core.Intf,
   DelphiDoom.IdLib.Math.Vec3,
-  DelphiDoom.MathCore.Float.Mat3,
+  DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.Geometry.Bounds,
   DelphiDoom.Models.Md5.JointQuat,
   DelphiDoom.Models.Md5.JointMat,
@@ -243,7 +243,6 @@ type
 implementation
 
 uses
-  DelphiDoom.Geometry.Vec3,
   DelphiDoom.MathCore.Float.Quat,
   DelphiDoom.MathCore.Float.Conversions,
   DelphiDoom.Models.Md5.Types,
@@ -998,7 +997,7 @@ begin
     Exit(False);
   end;
   LOffset := FModelDef.Offset;
-  ABounds.TranslateSelf(TGeoVec3.Make(LOffset.X, LOffset.Y, LOffset.Z));
+  ABounds.TranslateSelf(TIdVec3.Create(LOffset.X, LOffset.Y, LOffset.Z));
   if FDebugBounds and Assigned(FLog) and
     ((ABounds.Maxs.X - ABounds.Mins.X > 2048) or (ABounds.Maxs.Y - ABounds.Mins.Y > 2048)) then
     FLog.Warning(Format('big frameBounds on model ''%s'': %f,%f',

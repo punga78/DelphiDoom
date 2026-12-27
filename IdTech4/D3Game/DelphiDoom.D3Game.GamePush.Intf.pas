@@ -14,7 +14,7 @@ unit DelphiDoom.D3Game.GamePush.Intf;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Collision.Types, DelphiDoom.D3Game.Push.Intf,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Collision.Types, DelphiDoom.D3Game.Push.Intf,
   DelphiDoom.D3Game.Push;
 
 type

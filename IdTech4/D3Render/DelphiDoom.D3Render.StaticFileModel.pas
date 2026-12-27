@@ -85,7 +85,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.Models.Static.Types, DelphiDoom.Models.Static.Triangles;
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Models.Static.Types, DelphiDoom.Models.Static.Triangles;
 
 const
   SNilModel = 'AModel';
@@ -94,12 +94,12 @@ function DrawVertexOf(const AVertex: TStaticDrawVert): TD3SourceDrawVertex;
 var
   LTangent: Integer;
 begin
-  Result.Xyz := TGeoVec3.Make(AVertex.Xyz.X, AVertex.Xyz.Y, AVertex.Xyz.Z);
+  Result.Xyz := TIdVec3.Create(AVertex.Xyz.X, AVertex.Xyz.Y, AVertex.Xyz.Z);
   Result.S := AVertex.St.X;
   Result.T := AVertex.St.Y;
-  Result.Normal := TGeoVec3.Make(AVertex.Normal.X, AVertex.Normal.Y, AVertex.Normal.Z);
+  Result.Normal := TIdVec3.Create(AVertex.Normal.X, AVertex.Normal.Y, AVertex.Normal.Z);
   for LTangent := 0 to 1 do
-    Result.Tangents[LTangent] := TGeoVec3.Make(AVertex.Tangents[LTangent].X, AVertex.Tangents[LTangent].Y,
+    Result.Tangents[LTangent] := TIdVec3.Create(AVertex.Tangents[LTangent].X, AVertex.Tangents[LTangent].Y,
       AVertex.Tangents[LTangent].Z);
   Result.Color[0] := AVertex.Color.R;
   Result.Color[1] := AVertex.Color.G;
@@ -143,7 +143,7 @@ begin
     for LIndex := 0 to LSource.Triangles.NumVerts - 1 do
     begin
       LVertex := LSource.Triangles.Verts[LIndex];
-      FVertexes[LSurfaceIndex][LIndex].Xyz := TGeoVec3.Make(LVertex.Xyz.X, LVertex.Xyz.Y, LVertex.Xyz.Z);
+      FVertexes[LSurfaceIndex][LIndex].Xyz := TIdVec3.Create(LVertex.Xyz.X, LVertex.Xyz.Y, LVertex.Xyz.Z);
       FVertexes[LSurfaceIndex][LIndex].S := LVertex.St.X;
       FVertexes[LSurfaceIndex][LIndex].T := LVertex.St.Y;
       FDrawVertexes[LSurfaceIndex][LIndex] := DrawVertexOf(LVertex);

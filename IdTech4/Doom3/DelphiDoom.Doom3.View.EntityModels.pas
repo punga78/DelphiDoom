@@ -65,7 +65,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Decl.Types, DelphiDoom.Decl.EntityDef, DelphiDoom.Decl.Skin, DelphiDoom.Geometry.Vec3,
+  DelphiDoom.Decl.Types, DelphiDoom.Decl.EntityDef, DelphiDoom.Decl.Skin, DelphiDoom.IdLib.Math.Vec3,
   DelphiDoom.MapFile.Proc.Surface;
 
 const
@@ -152,7 +152,7 @@ var
   LHeadInfo: TD3ViewModelInfo;
   LModel: TD3ViewModel;
   LHeadModel: TD3ViewModel;
-  LJoint: TGeoVec3;
+  LJoint: TIdVec3;
   LPlacement: TD3ViewPlacement;
 begin
   LDef := EntityDef(AEntity);

@@ -19,9 +19,9 @@ unit DelphiDoom.Collision.TraceWork;
 interface
 
 uses
-  System.Generics.Collections, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Plane,
+  System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Plane,
   DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.Pluecker, DelphiDoom.Geometry.TraceModel,
-  DelphiDoom.Geometry.Mat3, DelphiDoom.MathCore.Float.Rotation, DelphiDoom.Collision.Types,
+  DelphiDoom.IdLib.Math.Mat3, DelphiDoom.MathCore.Float.Rotation, DelphiDoom.Collision.Types,
   DelphiDoom.Collision.Model;
 
 type
@@ -30,15 +30,15 @@ type
     /// <summary>true if this vertex is used for collision detection</summary>
     Used: Boolean;
     /// <summary>vertex position</summary>
-    P: TGeoVec3;
+    P: TIdVec3;
     /// <summary>end point of vertex after movement</summary>
-    EndP: TGeoVec3;
+    EndP: TIdVec3;
     /// <summary>pluecker coordinate for vertex movement</summary>
     Pl: TGeoPluecker;
     /// <summary>side of polygon this vertex is on, 0 or 1 (rotational collision)</summary>
     PolygonSide: Integer;
     /// <summary>rotation origin for this vertex</summary>
-    RotationOrigin: TGeoVec3;
+    RotationOrigin: TIdVec3;
     /// <summary>rotation bounds for this vertex</summary>
     RotationBounds: TGeoBounds;
   end;
@@ -46,14 +46,14 @@ type
   /// <summary>An edge of the moving trace model (cm_trmEdge_t)</summary>
   TCmTrmEdge = record
     Used: Boolean;
-    Start: TGeoVec3;
-    EndPoint: TGeoVec3;
+    Start: TIdVec3;
+    EndPoint: TIdVec3;
     /// <summary>indexes into the vertices of the trace work</summary>
     VertexNum: array[0..1] of Integer;
     /// <summary>pluecker coordinate for edge</summary>
     Pl: TGeoPluecker;
     /// <summary>(z,-y,x) of cross product between edge dir and movement dir</summary>
-    Cross: TGeoVec3;
+    Cross: TIdVec3;
     /// <summary>vertex bit number</summary>
     BitNum: Word;
     /// <summary>rotation bounds for this edge</summary>
@@ -89,17 +89,17 @@ type
     /// <summary>model colliding with, not owned</summary>
     Model: TCollisionModel;
     /// <summary>start of trace</summary>
-    Start: TGeoVec3;
+    Start: TIdVec3;
     /// <summary>end of trace</summary>
-    EndPoint: TGeoVec3;
+    EndPoint: TIdVec3;
     /// <summary>trace direction</summary>
-    Dir: TGeoVec3;
+    Dir: TIdVec3;
     /// <summary>bounds of full trace</summary>
     Bounds: TGeoBounds;
     /// <summary>bounds of transformed trm relative to start</summary>
     Size: TGeoBounds;
     /// <summary>largest of abs(size[0]) and abs(size[1]) for BSP trace</summary>
-    Extents: TGeoVec3;
+    Extents: TIdVec3;
     /// <summary>ignore polygons that do not have any of these contents flags</summary>
     Contents: Integer;
     /// <summary>collision detection result</summary>
@@ -129,11 +129,11 @@ type
     /// <summary>true if the rotation axis intersects the trace model</summary>
     AxisIntersectsTrm: Boolean;
     /// <summary>origin of rotation in model space</summary>
-    Origin: TGeoVec3;
+    Origin: TIdVec3;
     /// <summary>rotation axis in model space</summary>
-    Axis: TGeoVec3;
+    Axis: TIdVec3;
     /// <summary>rotates the axis of rotation to the z-axis</summary>
-    Matrix: TGeoMat3;
+    Matrix: TIdMat3;
     /// <summary>angle for rotational collision, in degrees</summary>
     Angle: Single;
     /// <summary>max tangent of half the positive angle, used instead of the fraction</summary>
@@ -143,7 +143,7 @@ type
     /// <summary>inverse rotation for the model vertices</summary>
     ModelVertexRotation: TIdRotation;
     /// <summary>one more than the edges of a polygon, the first is repeated at the end</summary>
-    PolygonRotationOriginCache: array[0..CM_MAX_POLYGON_EDGES] of TGeoVec3;
+    PolygonRotationOriginCache: array[0..CM_MAX_POLYGON_EDGES] of TIdVec3;
 
     /// <summary>Creates the working state of a trace with the bounds and the size cleared.</summary>
     constructor Create;
@@ -200,13 +200,13 @@ end;
 
 procedure TCmTraceWork.SetupTranslationHeartPlanes;
 var
-  LDir: TGeoVec3;
-  LNormal1: TGeoVec3;
-  LNormal2: TGeoVec3;
+  LDir: TIdVec3;
+  LNormal1: TIdVec3;
+  LNormal2: TIdVec3;
 begin
   // calculate trace heart planes
   LDir := Dir;
-  LDir.NormalizeSelf;
+  LDir.Normalize;
   LDir.NormalVectors(LNormal1, LNormal2);
   HeartPlane1.SetNormal(LNormal1);
   HeartPlane1.FitThroughPoint(Start);

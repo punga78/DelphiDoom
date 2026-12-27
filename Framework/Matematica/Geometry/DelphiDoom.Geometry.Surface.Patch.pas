@@ -24,7 +24,7 @@ unit DelphiDoom.Geometry.Surface.Patch;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.DrawVert, DelphiDoom.Geometry.Surface;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.DrawVert, DelphiDoom.Geometry.Surface;
 
 type
   /// <summary>
@@ -48,7 +48,7 @@ type
     procedure Collapse;
     procedure GenerateNormals;
     procedure GenerateIndexes;
-    class procedure ProjectPointOntoVector(const APoint, AStart, AEnd: TGeoVec3; out AProjection: TGeoVec3); static;
+    class procedure ProjectPointOntoVector(const APoint, AStart, AEnd: TIdVec3; out AProjection: TIdVec3); static;
     class procedure LerpVert(const AFirst, ASecond: TGeoDrawVert; var AOut: TGeoDrawVert); static;
     class procedure SampleSinglePatchPoint(const ACtrl: array of TGeoDrawVert; AU, AV: Single;
       var AOut: TGeoDrawVert); static;
@@ -203,23 +203,23 @@ begin
   end;
 end;
 
-class procedure TGeoSurfacePatch.ProjectPointOntoVector(const APoint, AStart, AEnd: TGeoVec3;
-  out AProjection: TGeoVec3);
+class procedure TGeoSurfacePatch.ProjectPointOntoVector(const APoint, AStart, AEnd: TIdVec3;
+  out AProjection: TIdVec3);
 var
-  LPointVector, LVector: TGeoVec3;
+  LPointVector, LVector: TIdVec3;
 begin
   LPointVector := APoint - AStart;
   LVector := AEnd - AStart;
-  LVector.NormalizeSelf;
+  LVector.Normalize;
   // project onto the direction of the segment
-  AProjection := AStart + LPointVector.Dot(LVector) * LVector;
+  AProjection := AStart + (LPointVector * LVector) * LVector;
 end;
 
 procedure TGeoSurfacePatch.RemoveLinearColumnsRows;
 var
   LI, LJ, LK: Integer;
   LLength, LMaxLength: Single;
-  LProjection, LDir: TGeoVec3;
+  LProjection, LDir: TIdVec3;
 begin
   LJ := 1;
   while LJ < FWidth - 1 do
@@ -316,10 +316,10 @@ end;
 procedure TGeoSurfacePatch.GenerateNormals;
 var
   LI, LJ, LK, LDist, LX, LY: Integer;
-  LNorm, LSum, LBase, LDelta, LTemp: TGeoVec3;
-  LAround: array[0..7] of TGeoVec3;
+  LNorm, LSum, LBase, LDelta, LTemp: TIdVec3;
+  LAround: array[0..7] of TIdVec3;
   LGood: array[0..7] of Boolean;
-  LExtent: array[0..2] of TGeoVec3;
+  LExtent: array[0..2] of TIdVec3;
   LOffset, LD: Single;
   LWrapWidth, LWrapHeight: Boolean;
 begin
@@ -335,13 +335,13 @@ begin
       LNorm := LExtent[1].Cross(LExtent[2]);
   end;
   // wrapped patches may not get a valid normal here
-  if LNorm.NormalizeSelf <> 0 then
+  if LNorm.Normalize <> 0 then
   begin
-    LOffset := FVerts[0].Xyz.Dot(LNorm);
+    LOffset := FVerts[0].Xyz * LNorm;
     LI := 1;
     while LI < FWidth * FHeight do
     begin
-      LD := FVerts[LI].Xyz.Dot(LNorm);
+      LD := FVerts[LI].Xyz * LNorm;
       if TGeoMath.Fabs(LD - LOffset) > COPLANAR_EPSILON then
         Break;
       Inc(LI);
@@ -406,7 +406,7 @@ begin
           if (LX < 0) or (LX >= FWidth) or (LY < 0) or (LY >= FHeight) then
             Break; // edge of the patch
           LTemp := FVerts[LY * FWidth + LX].Xyz - LBase;
-          if LTemp.NormalizeSelf = 0 then
+          if LTemp.Normalize = 0 then
             Continue; // degenerate edge, get more distance
           LGood[LK] := True;
           LAround[LK] := LTemp;
@@ -420,12 +420,12 @@ begin
         if (not LGood[LK]) or (not LGood[(LK + 1) and 7]) then
           Continue; // did not get two points
         LNorm := LAround[(LK + 1) and 7].Cross(LAround[LK]);
-        if LNorm.NormalizeSelf = 0 then
+        if LNorm.Normalize = 0 then
           Continue;
         LSum := LSum + LNorm;
       end;
       FVerts[LJ * FWidth + LI].Normal := LSum;
-      FVerts[LJ * FWidth + LI].Normal.NormalizeSelf;
+      FVerts[LJ * FWidth + LI].Normal.Normalize;
     end;
   end;
 end;
@@ -571,7 +571,7 @@ begin
   // normalise all the interpolated normals
   if AGenerateNormals then
     for LI := 0 to FWidth * FHeight - 1 do
-      FVerts[LI].Normal.NormalizeSelf;
+      FVerts[LI].Normal.Normalize;
   GenerateIndexes;
 end;
 
@@ -580,7 +580,7 @@ procedure TGeoSurfacePatch.Subdivide(AMaxHorizontalError, AMaxVerticalError, AMa
 var
   LI, LJ, LK, LL: Integer;
   LPrev, LNext, LMid: TGeoDrawVert;
-  LPrevXyz, LNextXyz, LMidXyz, LDelta: TGeoVec3;
+  LPrevXyz, LNextXyz, LMidXyz, LDelta: TIdVec3;
   LMaxHorizontalErrorSqr, LMaxVerticalErrorSqr, LMaxLengthSqr: Single;
 begin
   FillChar(LPrev, SizeOf(LPrev), 0);
@@ -695,7 +695,7 @@ begin
   // normalise all the interpolated normals
   if AGenerateNormals then
     for LI := 0 to FWidth * FHeight - 1 do
-      FVerts[LI].Normal.NormalizeSelf;
+      FVerts[LI].Normal.Normalize;
   GenerateIndexes;
 end;
 

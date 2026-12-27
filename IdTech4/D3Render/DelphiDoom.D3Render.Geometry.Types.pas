@@ -23,7 +23,7 @@ unit DelphiDoom.D3Render.Geometry.Types;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Bounds;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Bounds;
 
 const
   /// <summary>LIGHT_CLIP_EPSILON: the slop of the culling against the planes of a light</summary>
@@ -117,7 +117,7 @@ type
 
   /// <summary>A vertex as a model file gives it: the position and the texture point</summary>
   TD3SourceVertex = record
-    Xyz: TGeoVec3;
+    Xyz: TIdVec3;
     S: Single;
     T: Single;
   end;
@@ -127,7 +127,7 @@ type
   ///   vertex shared by three faces is there three times), a fan of triangles per face and the bounds of the vertices
   /// </summary>
   TD3PolytopeSurface = record
-    Verts: TArray<TGeoVec3>;
+    Verts: TArray<TIdVec3>;
     Indexes: TArray<Integer>;
     Bounds: TGeoBounds;
   end;

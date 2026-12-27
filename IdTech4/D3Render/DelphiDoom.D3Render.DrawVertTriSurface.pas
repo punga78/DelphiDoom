@@ -21,7 +21,7 @@ unit DelphiDoom.D3Render.DrawVertTriSurface;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec2, DelphiDoom.Geometry.Vec3, DelphiDoom.Models.Static.Types,
+  DelphiDoom.IdLib.Math.Vec2, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Models.Static.Types,
   DelphiDoom.D3Render.Geometry.Types, DelphiDoom.D3Render.TexturedTriSurface, DelphiDoom.D3Render.SurfaceVertexes.Intf,
   DelphiDoom.D3Render.DrawVertsCleanup.Types;
 
@@ -59,13 +59,13 @@ uses
   DelphiDoom.Models.Static.Deform.Types, DelphiDoom.Models.Static.DeformBuilder,
   DelphiDoom.Models.Static.TangentDeriver;
 
-function PositionsOf(const AVerts: TArray<TStaticDrawVert>): TArray<TGeoVec3>;
+function PositionsOf(const AVerts: TArray<TStaticDrawVert>): TArray<TIdVec3>;
 var
   LIndex: Integer;
 begin
   SetLength(Result, Length(AVerts));
   for LIndex := 0 to High(AVerts) do
-    Result[LIndex] := TGeoVec3.Make(AVerts[LIndex].Xyz.X, AVerts[LIndex].Xyz.Y, AVerts[LIndex].Xyz.Z);
+    Result[LIndex] := TIdVec3.Create(AVerts[LIndex].Xyz.X, AVerts[LIndex].Xyz.Y, AVerts[LIndex].Xyz.Z);
 end;
 
 function TextureCoordinatesOf(const AVerts: TArray<TStaticDrawVert>): TArray<TIdVec2>;

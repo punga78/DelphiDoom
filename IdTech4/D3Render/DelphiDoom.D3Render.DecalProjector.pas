@@ -20,7 +20,7 @@ unit DelphiDoom.D3Render.DecalProjector;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.TexturedPoint, DelphiDoom.D3Render.Types,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.TexturedPoint, DelphiDoom.D3Render.Types,
   DelphiDoom.D3Render.Decal.Types, DelphiDoom.D3Render.Materials.Intf, DelphiDoom.D3Render.AreaTree,
   DelphiDoom.D3Render.AreaRefs, DelphiDoom.D3Render.EntityDef, DelphiDoom.D3Render.EntityDefs,
   DelphiDoom.D3Render.DynamicModels;
@@ -40,7 +40,7 @@ type
     FDynamicModels: TD3DynamicModels;
     function DecalInfoOf(const AMaterialName: AnsiString): TD3DecalInfo;
     function CreateInfo(out AInfo: TD3DecalProjectionInfo; const AWinding: array of TGeoTexturedPoint;
-      const AProjectionOrigin: TGeoVec3; const AParallel: Boolean; const AFadeDepth: Single;
+      const AProjectionOrigin: TIdVec3; const AParallel: Boolean; const AFadeDepth: Single;
       const AMaterialName: AnsiString; const AStartTime: Integer): Boolean;
     function IsStaticModel(const ADef: TD3RenderEntityLocal): Boolean;
     function AllowsOverlays(const ADef: TD3RenderEntityLocal): Boolean;
@@ -51,11 +51,11 @@ type
     constructor Create(const ATree: TD3AreaTree; const ARefs: TD3AreaReferences; const AEntities: TD3EntityDefList;
       const AMaterials: ID3RenderMaterials; const ADynamicModels: TD3DynamicModels);
     /// <summary>ProjectDecalOntoWorld</summary>
-    procedure ProjectDecalOntoWorld(const AWinding: array of TGeoTexturedPoint; const AProjectionOrigin: TGeoVec3;
+    procedure ProjectDecalOntoWorld(const AWinding: array of TGeoTexturedPoint; const AProjectionOrigin: TIdVec3;
       const AParallel: Boolean; const AFadeDepth: Single; const AMaterialName: AnsiString; const AStartTime: Integer);
     /// <summary>ProjectDecal</summary>
     procedure ProjectDecal(const AEntityHandle: Integer; const AWinding: array of TGeoTexturedPoint;
-      const AProjectionOrigin: TGeoVec3; const AParallel: Boolean; const AFadeDepth: Single;
+      const AProjectionOrigin: TIdVec3; const AParallel: Boolean; const AFadeDepth: Single;
       const AMaterialName: AnsiString; const AStartTime: Integer);
     /// <summary>ProjectOverlay</summary>
     procedure ProjectOverlay(const AEntityHandle: Integer; const ALocalTextureAxis: TD3OverlayAxes;
@@ -104,7 +104,7 @@ begin
 end;
 
 function TD3DecalProjector.CreateInfo(out AInfo: TD3DecalProjectionInfo; const AWinding: array of TGeoTexturedPoint;
-  const AProjectionOrigin: TGeoVec3; const AParallel: Boolean; const AFadeDepth: Single;
+  const AProjectionOrigin: TIdVec3; const AParallel: Boolean; const AFadeDepth: Single;
   const AMaterialName: AnsiString; const AStartTime: Integer): Boolean;
 var
   LWinding: TGeoTexturedWinding;
@@ -160,7 +160,7 @@ begin
 end;
 
 procedure TD3DecalProjector.ProjectDecalOntoWorld(const AWinding: array of TGeoTexturedPoint;
-  const AProjectionOrigin: TGeoVec3; const AParallel: Boolean; const AFadeDepth: Single;
+  const AProjectionOrigin: TIdVec3; const AParallel: Boolean; const AFadeDepth: Single;
   const AMaterialName: AnsiString; const AStartTime: Integer);
 var
   LInfo: TD3DecalProjectionInfo;
@@ -191,7 +191,7 @@ begin
 end;
 
 procedure TD3DecalProjector.ProjectDecal(const AEntityHandle: Integer; const AWinding: array of TGeoTexturedPoint;
-  const AProjectionOrigin: TGeoVec3; const AParallel: Boolean; const AFadeDepth: Single;
+  const AProjectionOrigin: TIdVec3; const AParallel: Boolean; const AFadeDepth: Single;
   const AMaterialName: AnsiString; const AStartTime: Integer);
 var
   LDef: TD3RenderEntityLocal;

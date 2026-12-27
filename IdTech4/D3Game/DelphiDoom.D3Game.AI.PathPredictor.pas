@@ -84,8 +84,8 @@ type
 implementation
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.MapFile.Aas.Trace, DelphiDoom.MapFile.Aas.Types,
-  DelphiDoom.Collision.Types, DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.ClipModel,
+  DelphiDoom.MapFile.Aas.Trace, DelphiDoom.MapFile.Aas.Types,
+  DelphiDoom.Collision.Types, DelphiDoom.D3Game.ClipModel,
   DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Physics.Intf;
 
 const
@@ -122,15 +122,15 @@ var
   LModel: TD3ClipModel;
 begin
   LModel := AEntity.GetPhysics.GetClipModel;
-  FGame.GetClip.Translation(LClip, TD3ClipConvert.ToGeo(AStart), TD3ClipConvert.ToGeo(AEnd), LModel, LModel.Axis,
+  FGame.GetClip.Translation(LClip, AStart, AEnd, LModel, LModel.Axis,
     D3_MASK_MONSTERSOLID, AEntity);
   ATrace.Fraction := LClip.Fraction;
-  ATrace.EndPos := TD3ClipConvert.ToId(LClip.EndPos);
+  ATrace.EndPos := LClip.EndPos;
   ATrace.Normal.Zero;
   ATrace.BlockingEntity := nil;
   if LClip.Fraction < 1.0 then
   begin
-    ATrace.Normal := TD3ClipConvert.ToId(LClip.C.Normal);
+    ATrace.Normal := LClip.C.Normal;
     ATrace.BlockingEntity := EntityOf(LClip.C.EntityNum);
   end;
   Result := False;
@@ -151,23 +151,23 @@ begin
     LAasTrace.Flags := LAasTrace.Flags or AREA_LEDGE;
   if (AStopEvent and D3_SE_ENTER_OBSTACLE) <> 0 then
     LAasTrace.TravelFlags := LAasTrace.TravelFlags or TFL_INVALID;
-  AAas.Trace(LAasTrace, TD3ClipConvert.ToGeo(AStart), TD3ClipConvert.ToGeo(AEnd));
+  AAas.Trace(LAasTrace, AStart, AEnd);
 
   LModel := AEntity.GetPhysics.GetClipModel;
-  FGame.GetClip.TranslationEntities(LClip, TD3ClipConvert.ToGeo(AStart), LAasTrace.EndPos, LModel, LModel.Axis,
+  FGame.GetClip.TranslationEntities(LClip, AStart, LAasTrace.EndPos, LModel, LModel.Axis,
     D3_MASK_MONSTERSOLID, AEntity);
   if LClip.Fraction < 1.0 then
   begin
     ATrace.Fraction := LClip.Fraction;
-    ATrace.EndPos := TD3ClipConvert.ToId(LClip.EndPos);
-    ATrace.Normal := TD3ClipConvert.ToId(LClip.C.Normal);
+    ATrace.EndPos := LClip.EndPos;
+    ATrace.Normal := LClip.C.Normal;
     ATrace.BlockingEntity := EntityOf(LClip.C.EntityNum);
     Exit;
   end;
 
   ATrace.Fraction := LAasTrace.Fraction;
-  ATrace.EndPos := TD3ClipConvert.ToId(LAasTrace.EndPos);
-  ATrace.Normal := TD3ClipConvert.ToId(AAas.GetPlane(LAasTrace.PlaneNum).Normal);
+  ATrace.EndPos := LAasTrace.EndPos;
+  ATrace.Normal := AAas.GetPlane(LAasTrace.PlaneNum).Normal;
   ATrace.BlockingEntity := EntityOf(D3_ENTITYNUM_WORLD);
   if LAasTrace.Fraction >= 1.0 then
     Exit;
@@ -209,9 +209,9 @@ var
 begin
   if Assigned(AAas) and Assigned(AAas.GetSettings) then
   begin
-    LGravity := TD3ClipConvert.ToId(AAas.GetSettings.Gravity);
-    LGravityDir := TD3ClipConvert.ToId(AAas.GetSettings.GravityDir);
-    LInvGravityDir := TD3ClipConvert.ToId(AAas.GetSettings.InvGravityDir);
+    LGravity := AAas.GetSettings.Gravity;
+    LGravityDir := AAas.GetSettings.GravityDir;
+    LInvGravityDir := AAas.GetSettings.InvGravityDir;
     LMaxStepHeight := AAas.GetSettings.MaxStepHeight;
     LMinFloorCos := AAas.GetSettings.MinFloorCos;
   end

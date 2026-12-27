@@ -16,7 +16,7 @@ unit DelphiDoom.D3Game.ProjectileHandle;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Geometry.Bounds,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Bounds,
   DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Projectile, DelphiDoom.D3Game.Missile.Intf;
 
 type
@@ -53,7 +53,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.ClipConvert;
+  System.SysUtils, DelphiDoom.D3Game.ClipModel;
 
 constructor TD3ProjectileHandle.Create(const AGame: ID3EntityGame; const AProjectile: TD3Projectile);
 begin
@@ -119,7 +119,7 @@ var
   LProjectile: TD3Projectile;
   LModel: TD3ClipModel;
 begin
-  Result := TGeoBounds.Make(TGeoVec3.Origin, TGeoVec3.Origin);
+  Result := TGeoBounds.Make(TIdVec3.Create(0, 0, 0), TIdVec3.Create(0, 0, 0));
   LProjectile := Projectile;
   if not Assigned(LProjectile) then
     Exit;
@@ -139,7 +139,7 @@ begin
     Exit;
   LModel := LProjectile.GetPhysics.GetClipModel;
   if Assigned(LModel) then
-    Result := TD3ClipConvert.ToId(LModel.Axis);
+    Result := LModel.Axis;
 end;
 
 function TD3ProjectileHandle.GetAxis: TIdMat3;

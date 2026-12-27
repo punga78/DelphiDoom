@@ -33,7 +33,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.MapFile.Proc.Portal,
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MapFile.Proc.Portal,
   DelphiDoom.MapFile.Proc.MatrixWriter;
 
 { TProcPortalWriter }
@@ -42,7 +42,7 @@ class procedure TProcPortalWriter.Write(const AOutput: TMapTextWriter; const AFi
 var
   LIndex, LPointIndex: Integer;
   LPortal: TProcPortal;
-  LPoint: TGeoVec3;
+  LPoint: TIdVec3;
 begin
   AOutput.Add(AnsiString(Format('interAreaPortals { /* numAreas = */ %d /* numIAP = */ %d'#10#10,
     [AFile.NumAreas, AFile.Portals.Count])));

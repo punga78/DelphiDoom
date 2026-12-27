@@ -22,7 +22,7 @@ unit DelphiDoom.Decl.Fx.ActionParser;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.IdLib.Text.Lexer,
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.IdLib.Text.Lexer,
   DelphiDoom.Decl.Intf, DelphiDoom.Decl.Fx.Types;
 
 type

@@ -38,7 +38,7 @@ type
 implementation
 
 uses
-  System.SysUtils, System.Classes, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds,
+  System.SysUtils, System.Classes, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Bounds,
   DelphiDoom.Geometry.TraceModel, DelphiDoom.Tests.Geometry.Golden;
 
 procedure PutModel(AWriter: TGeoGoldenWriter; AModel: TTraceModel);

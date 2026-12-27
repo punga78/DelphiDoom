@@ -18,7 +18,7 @@ unit DelphiDoom.MapFile.Proc.AreaLocator;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.MapFile.Proc.ProcFile,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.MapFile.Proc.ProcFile,
   DelphiDoom.MapFile.Proc.Intf;
 
 type
@@ -47,7 +47,7 @@ type
     ///   The area number, or -1 if the point is in solid (child 0) or the file has no nodes. Raises
     ///   <c>EProcFileException</c> for a child that is not a node, an area out of range or a tree with a cycle.
     /// </returns>
-    function PointInArea(const APoint: TGeoVec3): Integer;
+    function PointInArea(const APoint: TIdVec3): Integer;
     /// <summary>
     ///   Collects the areas that a box touches, descending both sides of the nodes that it straddles (port of
     ///   idRenderWorldLocal::BoundsInAreas_r), each area once.
@@ -93,7 +93,7 @@ begin
     raise EProcFileException.Create(Format(SAreaOutOfRange, [Result, FFile.NumAreas]));
 end;
 
-function TProcAreaLocator.PointInArea(const APoint: TGeoVec3): Integer;
+function TProcAreaLocator.PointInArea(const APoint: TIdVec3): Integer;
 var
   LNodeNum, LSteps: Integer;
   LNode: TProcNode;

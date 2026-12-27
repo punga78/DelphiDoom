@@ -56,7 +56,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.D3Game.ClipConvert,
+  System.SysUtils, DelphiDoom.Geometry.Bounds,
   DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Moveable, DelphiDoom.D3Game.PhysicsRigidBody,
   DelphiDoom.D3Game.Physics.Impact.Intf;
 
@@ -123,9 +123,9 @@ begin
     Exit;
   // find all possible obstacles
   LBounds := FPhysics.GetClipModel.AbsBounds;
-  LBounds.TranslateSelf(TD3ClipConvert.ToGeo(ADirection * D3_KICK_REACH));
+  LBounds.TranslateSelf(ADirection * D3_KICK_REACH);
   LBounds.ExpandSelf(D3_KICK_MARGIN);
-  LBounds.AddPoint(TD3ClipConvert.ToGeo(FPhysics.GetOrigin));
+  LBounds.AddPoint(FPhysics.GetOrigin);
   FGame.GetClip.ClipModelsTouchingBounds(LBounds, FPhysics.GetClipMask, FModels, D3_MAX_GENTITIES);
   for LModel in FModels do
   begin

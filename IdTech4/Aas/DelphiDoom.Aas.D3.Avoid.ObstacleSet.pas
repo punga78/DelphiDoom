@@ -66,7 +66,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Winding2D, DelphiDoom.Geometry.FloatMath,
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Winding2D, DelphiDoom.Geometry.FloatMath,
   DelphiDoom.Aas.D3.Avoid.Types;
 
 resourcestring
@@ -144,7 +144,7 @@ var
   LEdgeNums: array[0..1] of Integer;
   LD, LBestD, LScalar: Single;
   LScale: array[0..1] of Single;
-  LPlane, LBestPlane: TGeoVec3;
+  LPlane, LBestPlane: TIdVec3;
   LNewPoint, LDir, LBestPoint: TIdVec2;
   LQueue: TArray<Integer>;
   LVisited: TArray<Boolean>;

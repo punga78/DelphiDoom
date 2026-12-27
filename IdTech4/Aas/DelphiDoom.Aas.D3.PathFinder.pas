@@ -21,7 +21,7 @@ unit DelphiDoom.Aas.D3.PathFinder;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.IdLib.Core.Intf, DelphiDoom.MapFile.Aas.Intf,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.IdLib.Core.Intf, DelphiDoom.MapFile.Aas.Intf,
   DelphiDoom.Aas.D3.Types, DelphiDoom.Aas.D3.Topology, DelphiDoom.Aas.D3.Router;
 
 type
@@ -36,11 +36,11 @@ type
     FRouter: TAasRouter;
     FSampler: IAasSampler;
     FLog: IIdLibLog;
-    function EdgeSplitPoint(out ASplit: TGeoVec3; const AEdgeNum: Integer; const APlane: TGeoPlane): Boolean;
-    function FloorEdgeSplitPoint(var ABestSplit: TGeoVec3; const AAreaNum: Integer; const APathPlane,
+    function EdgeSplitPoint(out ASplit: TIdVec3; const AEdgeNum: Integer; const APlane: TGeoPlane): Boolean;
+    function FloorEdgeSplitPoint(var ABestSplit: TIdVec3; const AAreaNum: Integer; const APathPlane,
       AFrontPlane: TGeoPlane; const AClosest: Boolean): Boolean;
-    function SubSampleWalkPath(const AAreaNum: Integer; const AOrigin, AStart, AEnd: TGeoVec3;
-      const ATravelFlags: Integer; var AEndAreaNum: Integer): TGeoVec3;
+    function SubSampleWalkPath(const AAreaNum: Integer; const AOrigin, AStart, AEnd: TIdVec3;
+      const ATravelFlags: Integer; var AEndAreaNum: Integer): TIdVec3;
   public
     /// <summary>
     ///   Takes topology, router, sampler (not owned) and the log that gets the messages of the original
@@ -49,25 +49,25 @@ type
     constructor Create(const ATopology: TAasTopology; const ARouter: TAasRouter; const ASampler: IAasSampler;
       const ALog: IIdLibLog);
     /// <summary>True if one can walk in a straight line between the origin and the goal origin</summary>
-    function WalkPathValid(const AAreaNum: Integer; const AOrigin: TGeoVec3; const AGoalAreaNum: Integer;
-      const AGoalOrigin: TGeoVec3; const ATravelFlags: Integer; out AEndPos: TGeoVec3;
+    function WalkPathValid(const AAreaNum: Integer; const AOrigin: TIdVec3; const AGoalAreaNum: Integer;
+      const AGoalOrigin: TIdVec3; const ATravelFlags: Integer; out AEndPos: TIdVec3;
       out AEndAreaNum: Integer): Boolean;
     /// <summary>
     ///   idAAS::WalkPathToGoal: fills APath with the point to move to along the route to the goal, on the
     ///   floor of the areas
     /// </summary>
-    function WalkPathToGoal(out APath: TAasPath; const AAreaNum: Integer; const AOrigin: TGeoVec3;
-      const AGoalAreaNum: Integer; const AGoalOrigin: TGeoVec3; const ATravelFlags: Integer): Boolean;
+    function WalkPathToGoal(out APath: TAasPath; const AAreaNum: Integer; const AOrigin: TIdVec3;
+      const AGoalAreaNum: Integer; const AGoalOrigin: TIdVec3; const ATravelFlags: Integer): Boolean;
     /// <summary>True if one can fly in a straight line between the origin and the goal origin</summary>
-    function FlyPathValid(const AAreaNum: Integer; const AOrigin: TGeoVec3; const AGoalAreaNum: Integer;
-      const AGoalOrigin: TGeoVec3; const ATravelFlags: Integer; out AEndPos: TGeoVec3;
+    function FlyPathValid(const AAreaNum: Integer; const AOrigin: TIdVec3; const AGoalAreaNum: Integer;
+      const AGoalOrigin: TIdVec3; const ATravelFlags: Integer; out AEndPos: TIdVec3;
       out AEndAreaNum: Integer): Boolean;
     /// <summary>
     ///   idAAS::FlyPathToGoal: fills APath with the point to move to along the route to the goal, in a
     ///   straight line
     /// </summary>
-    function FlyPathToGoal(out APath: TAasPath; const AAreaNum: Integer; const AOrigin: TGeoVec3;
-      const AGoalAreaNum: Integer; const AGoalOrigin: TGeoVec3; const ATravelFlags: Integer): Boolean;
+    function FlyPathToGoal(out APath: TAasPath; const AAreaNum: Integer; const AOrigin: TIdVec3;
+      const AGoalAreaNum: Integer; const AGoalOrigin: TIdVec3; const ATravelFlags: Integer): Boolean;
   end;
 
 implementation
@@ -102,11 +102,11 @@ begin
   FLog := ALog;
 end;
 
-function TAasPathFinder.EdgeSplitPoint(out ASplit: TGeoVec3; const AEdgeNum: Integer;
+function TAasPathFinder.EdgeSplitPoint(out ASplit: TIdVec3; const AEdgeNum: Integer;
   const APlane: TGeoPlane): Boolean;
 var
   LEdge: TAasEdge;
-  LV1, LV2, LDelta: TGeoVec3;
+  LV1, LV2, LDelta: TIdVec3;
   LD1, LD2, LRatio: Single;
 begin
   if (AEdgeNum < 0) or (AEdgeNum >= FTopology.AasFile.NumEdges) then
@@ -114,9 +114,9 @@ begin
   LEdge := FTopology.AasFile.Edges[AEdgeNum];
   LV1 := FTopology.AasFile.Vertices[LEdge.VertexNum[0]];
   LV2 := FTopology.AasFile.Vertices[LEdge.VertexNum[1]];
-  LD1 := LV1.Dot(APlane.Normal);
+  LD1 := LV1 * APlane.Normal;
   LD1 := LD1 - APlane.Dist;
-  LD2 := LV2.Dot(APlane.Normal);
+  LD2 := LV2 * APlane.Normal;
   LD2 := LD2 - APlane.Dist;
 
   if TGeoMath.FloatSignBitSet(LD1) = TGeoMath.FloatSignBitSet(LD2) then
@@ -129,13 +129,13 @@ begin
   Result := True;
 end;
 
-function TAasPathFinder.FloorEdgeSplitPoint(var ABestSplit: TGeoVec3; const AAreaNum: Integer; const APathPlane,
+function TAasPathFinder.FloorEdgeSplitPoint(var ABestSplit: TIdVec3; const AAreaNum: Integer; const APathPlane,
   AFrontPlane: TGeoPlane; const AClosest: Boolean): Boolean;
 var
   LIndex, LEdgeIndex, LFaceNum, LEdgeNum: Integer;
   LArea: TAasArea;
   LFace: TAasFace;
-  LSplit: TGeoVec3;
+  LSplit: TIdVec3;
   LDist, LBestDist: Single;
 begin
   if AClosest then
@@ -185,8 +185,8 @@ begin
     Result := LBestDist > CMinusTenth;
 end;
 
-function TAasPathFinder.WalkPathValid(const AAreaNum: Integer; const AOrigin: TGeoVec3; const AGoalAreaNum: Integer;
-  const AGoalOrigin: TGeoVec3; const ATravelFlags: Integer; out AEndPos: TGeoVec3;
+function TAasPathFinder.WalkPathValid(const AAreaNum: Integer; const AOrigin: TIdVec3; const AGoalAreaNum: Integer;
+  const AGoalOrigin: TIdVec3; const ATravelFlags: Integer; out AEndPos: TIdVec3;
   out AEndAreaNum: Integer): Boolean;
 var
   LCurAreaNum, LLastAreaIndex, LReachIndex: Integer;
@@ -195,7 +195,7 @@ var
   LReach: TAasReachability;
   LReaches: TArray<TAasReachability>;
   LFound: Boolean;
-  LGravityDir, LP, LDir, LDirectionEnd, LDirectionP, LDelta: TGeoVec3;
+  LGravityDir, LP, LDir, LDirectionEnd, LDirectionP, LDelta: TIdVec3;
   LTemp, LStepHeight, LEpsilon, LLength: Single;
   LToArea: TAasArea;
 begin
@@ -238,7 +238,7 @@ begin
     if LCurAreaNum = AGoalAreaNum then
       Break;
 
-    LTemp := LFrontPlane.Normal.Dot(AEndPos);
+    LTemp := LFrontPlane.Normal * AEndPos;
     LFrontPlane.SetDist(LTemp);
 
     LReaches := FTopology.Reach[LCurAreaNum];
@@ -270,9 +270,9 @@ begin
         Continue;
 
       // direction parallel to gravity
-      LTemp := LGravityDir.Dot(AEndPos);
+      LTemp := LGravityDir * AEndPos;
       LDirectionEnd := LGravityDir * LTemp;
-      LTemp := LGravityDir.Dot(LP);
+      LTemp := LGravityDir * LP;
       LDirectionP := LGravityDir * LTemp;
       LDir := LDirectionEnd - LDirectionP;
       LStepHeight := FTopology.AasFile.Settings.MaxStepHeight;
@@ -305,11 +305,11 @@ begin
   Result := True;
 end;
 
-function TAasPathFinder.SubSampleWalkPath(const AAreaNum: Integer; const AOrigin, AStart, AEnd: TGeoVec3;
-  const ATravelFlags: Integer; var AEndAreaNum: Integer): TGeoVec3;
+function TAasPathFinder.SubSampleWalkPath(const AAreaNum: Integer; const AOrigin, AStart, AEnd: TIdVec3;
+  const ATravelFlags: Integer; var AEndAreaNum: Integer): TIdVec3;
 var
   LIndex, LNumSamples, LCurAreaNum: Integer;
-  LDir, LPoint, LNextPoint, LEndPos, LDelta: TGeoVec3;
+  LDir, LPoint, LNextPoint, LEndPos, LDelta: TIdVec3;
   LLength, LFraction, LMaxDistance: Single;
 begin
   LDir := AEnd - AStart;
@@ -335,13 +335,13 @@ begin
   Result := LPoint;
 end;
 
-function TAasPathFinder.WalkPathToGoal(out APath: TAasPath; const AAreaNum: Integer; const AOrigin: TGeoVec3;
-  const AGoalAreaNum: Integer; const AGoalOrigin: TGeoVec3; const ATravelFlags: Integer): Boolean;
+function TAasPathFinder.WalkPathToGoal(out APath: TAasPath; const AAreaNum: Integer; const AOrigin: TIdVec3;
+  const AGoalAreaNum: Integer; const AGoalOrigin: TIdVec3; const ATravelFlags: Integer): Boolean;
 var
   LIndex, LTravelTime, LCurAreaNum, LLastAreaIndex, LEndAreaNum: Integer;
   LLastAreas: array[0..3] of Integer;
   LReach: TAasReachability;
-  LEndPos, LDelta: TGeoVec3;
+  LEndPos, LDelta: TIdVec3;
   LMaxDistance: Single;
 begin
   APath.Kind := PATHTYPE_WALK;
@@ -460,8 +460,8 @@ begin
   Result := True;
 end;
 
-function TAasPathFinder.FlyPathValid(const AAreaNum: Integer; const AOrigin: TGeoVec3; const AGoalAreaNum: Integer;
-  const AGoalOrigin: TGeoVec3; const ATravelFlags: Integer; out AEndPos: TGeoVec3;
+function TAasPathFinder.FlyPathValid(const AAreaNum: Integer; const AOrigin: TIdVec3; const AGoalAreaNum: Integer;
+  const AGoalOrigin: TIdVec3; const ATravelFlags: Integer; out AEndPos: TIdVec3;
   out AEndAreaNum: Integer): Boolean;
 var
   LTrace: TAasTrace;
@@ -475,13 +475,13 @@ begin
   Result := LTrace.Fraction >= 1.0;
 end;
 
-function TAasPathFinder.FlyPathToGoal(out APath: TAasPath; const AAreaNum: Integer; const AOrigin: TGeoVec3;
-  const AGoalAreaNum: Integer; const AGoalOrigin: TGeoVec3; const ATravelFlags: Integer): Boolean;
+function TAasPathFinder.FlyPathToGoal(out APath: TAasPath; const AAreaNum: Integer; const AOrigin: TIdVec3;
+  const AGoalAreaNum: Integer; const AGoalOrigin: TIdVec3; const ATravelFlags: Integer): Boolean;
 var
   LIndex, LTravelTime, LCurAreaNum, LLastAreaIndex, LEndAreaNum: Integer;
   LLastAreas: array[0..3] of Integer;
   LReach: TAasReachability;
-  LEndPos, LDelta: TGeoVec3;
+  LEndPos, LDelta: TIdVec3;
   LMaxDistance: Single;
 begin
   APath.Kind := PATHTYPE_WALK;

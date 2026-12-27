@@ -111,8 +111,7 @@ implementation
 
 uses
   System.SysUtils, System.AnsiStrings, DelphiDoom.Scanner.IdDict, DelphiDoom.DoomScript.Types,
-  DelphiDoom.DoomScript.EventDef, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Geometry.Vec3,
-  DelphiDoom.Geometry.Mat3, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.ClipConvert;
+  DelphiDoom.DoomScript.EventDef, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.D3Game.Types;
 
 const
   // idPhysics_Static::GetGravity is ( 0, 0, -g_gravity ): its direction is down
@@ -373,8 +372,8 @@ begin
     if FActions[AIndex].ModelMissing then
       Exit;
     LParms := Default(TD3RenderEntityParms);
-    LParms.Origin := TD3ClipConvert.ToGeo(GetPhysics.GetOrigin + AAction.Offset);
-    LParms.Axis := TD3ClipConvert.ToGeo(LAxis);
+    LParms.Origin := GetPhysics.GetOrigin + AAction.Offset;
+    LParms.Axis := LAxis;
     LParms.Model := FRenderModels.FindModel(AAction.Data);
     LParms.ShaderParms[D3_SHADERPARM_RED] := 1.0;
     LParms.ShaderParms[D3_SHADERPARM_GREEN] := 1.0;
@@ -396,8 +395,8 @@ begin
   else if AAction.TrackOrigin then
   begin
     // as the original: the origin follows, the definition is updated only by a fade
-    FActions[AIndex].ModelParms.Origin := TD3ClipConvert.ToGeo(GetPhysics.GetOrigin + AAction.Offset);
-    FActions[AIndex].ModelParms.Axis := TD3ClipConvert.ToGeo(LAxis);
+    FActions[AIndex].ModelParms.Origin := GetPhysics.GetOrigin + AAction.Offset;
+    FActions[AIndex].ModelParms.Axis := LAxis;
   end;
   ApplyFade(AAction, FActions[AIndex], ATime, AActualStart);
 end;
@@ -529,8 +528,8 @@ begin
     ASave.WriteBool(LState.ModelHandle <> -1);
     if LState.ModelHandle <> -1 then
     begin
-      ASave.WriteVec3(TD3ClipConvert.ToId(LState.ModelParms.Origin));
-      ASave.WriteMat3(TD3ClipConvert.ToId(LState.ModelParms.Axis));
+      ASave.WriteVec3(LState.ModelParms.Origin);
+      ASave.WriteMat3(LState.ModelParms.Axis);
       for LParm := Low(LState.ModelParms.ShaderParms) to High(LState.ModelParms.ShaderParms) do
         ASave.WriteFloat(LState.ModelParms.ShaderParms[LParm]);
     end;
@@ -580,8 +579,8 @@ begin
     if not ARestore.ReadBool then
       Continue;
     LParms := Default(TD3RenderEntityParms);
-    LParms.Origin := TD3ClipConvert.ToGeo(ARestore.ReadVec3);
-    LParms.Axis := TD3ClipConvert.ToGeo(ARestore.ReadMat3);
+    LParms.Origin := ARestore.ReadVec3;
+    LParms.Axis := ARestore.ReadMat3;
     for LParm := Low(LParms.ShaderParms) to High(LParms.ShaderParms) do
       LParms.ShaderParms[LParm] := ARestore.ReadFloat;
     // the definition of a model action: the model is found again by the name of the action

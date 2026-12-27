@@ -14,7 +14,7 @@ unit DelphiDoom.Tests.Geometry.Frustum.Values;
 interface
 
 uses
-  System.SysUtils, System.Math, DUnitX.TestFramework, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Frustum;
+  System.SysUtils, System.Math, DUnitX.TestFramework, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Frustum;
 
 type
   [TestFixture]
@@ -76,7 +76,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Geometry.Types, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Bounds,
+  DelphiDoom.Geometry.Types, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Bounds,
   DelphiDoom.Geometry.Sphere, DelphiDoom.Geometry.Box, DelphiDoom.Geometry.Winding;
 
 { TTestGeometryFrustumValues }
@@ -136,10 +136,10 @@ end;
 procedure TTestGeometryFrustumValues.IlCentroDovrebbeStareASuMetaDelleDistanze;
 var
   LFrustum: TGeoFrustum;
-  LCenter: TGeoVec3;
+  LCenter: TIdVec3;
 begin
   LFrustum := Standard;
-  LFrustum.SetOrigin(TGeoVec3.Make(1, 2, 3));
+  LFrustum.SetOrigin(TIdVec3.Create(1, 2, 3));
   LCenter := LFrustum.GetCenter;
   Assert.AreEqual(Double(5.5), Double(LCenter.X), 1E-6);
   Assert.AreEqual(Double(2), Double(LCenter.Y), 1E-6);
@@ -181,12 +181,12 @@ var
 begin
   LFrustum := Standard;
   // at x = 5 the half width is 2.5
-  Assert.IsFalse(LFrustum.CullPoint(TGeoVec3.Make(5, 2, 0)));
-  Assert.IsTrue(LFrustum.CullPoint(TGeoVec3.Make(5, 3, 0)));
-  Assert.IsTrue(LFrustum.CullPoint(TGeoVec3.Make(5, 0, -3)));
-  Assert.IsTrue(LFrustum.CullPoint(TGeoVec3.Make(0.5, 0, 0)));
-  Assert.IsTrue(LFrustum.CullPoint(TGeoVec3.Make(11, 0, 0)));
-  Assert.IsTrue(LFrustum.ContainsPoint(TGeoVec3.Make(10, 5, 5)));
+  Assert.IsFalse(LFrustum.CullPoint(TIdVec3.Create(5, 2, 0)));
+  Assert.IsTrue(LFrustum.CullPoint(TIdVec3.Create(5, 3, 0)));
+  Assert.IsTrue(LFrustum.CullPoint(TIdVec3.Create(5, 0, -3)));
+  Assert.IsTrue(LFrustum.CullPoint(TIdVec3.Create(0.5, 0, 0)));
+  Assert.IsTrue(LFrustum.CullPoint(TIdVec3.Create(11, 0, 0)));
+  Assert.IsTrue(LFrustum.ContainsPoint(TIdVec3.Create(10, 5, 5)));
 end;
 
 procedure TTestGeometryFrustumValues.GliOtroPuntiDovrebberoEssereQuelliDelleDueFacce;
@@ -214,9 +214,9 @@ begin
   LFrustum := Standard;
   LFrustum.ToPlanes(LPlanes);
   // near plane: the point (1, 0, 0) is on it, the origin is in front of it (outside)
-  Assert.AreEqual(Double(0), Double(LPlanes[0].Distance(TGeoVec3.Make(1, 0, 0))), 1E-6);
-  Assert.IsTrue(LPlanes[0].Distance(TGeoVec3.Origin) > 0);
-  Assert.AreEqual(Double(0), Double(LPlanes[1].Distance(TGeoVec3.Make(10, 0, 0))), 1E-6);
+  Assert.AreEqual(Double(0), Double(LPlanes[0].Distance(TIdVec3.Create(1, 0, 0))), 1E-6);
+  Assert.IsTrue(LPlanes[0].Distance(TIdVec3.Create(0, 0, 0)) > 0);
+  Assert.AreEqual(Double(0), Double(LPlanes[1].Distance(TIdVec3.Create(10, 0, 0))), 1E-6);
   // defect of the original, kept: the points used for the side planes lie in the plane perpendicular
   // to the forward axis, so the four side planes are all the plane x = 0 with the normal along the axis
   for LIndex := 2 to 5 do
@@ -246,10 +246,10 @@ var
   LFrustum: TGeoFrustum;
 begin
   LFrustum := Standard;
-  Assert.IsTrue(LFrustum.LineIntersection(TGeoVec3.Make(0, 0, 0), TGeoVec3.Make(20, 0, 0)));
-  Assert.IsTrue(LFrustum.LineIntersection(TGeoVec3.Make(4, 0, 0), TGeoVec3.Make(6, 0, 0)));
-  Assert.IsFalse(LFrustum.LineIntersection(TGeoVec3.Make(0, 100, 0), TGeoVec3.Make(20, 100, 0)));
-  Assert.IsFalse(LFrustum.LineIntersection(TGeoVec3.Make(-5, 0, 0), TGeoVec3.Make(0, 0, 0)));
+  Assert.IsTrue(LFrustum.LineIntersection(TIdVec3.Create(0, 0, 0), TIdVec3.Create(20, 0, 0)));
+  Assert.IsTrue(LFrustum.LineIntersection(TIdVec3.Create(4, 0, 0), TIdVec3.Create(6, 0, 0)));
+  Assert.IsFalse(LFrustum.LineIntersection(TIdVec3.Create(0, 100, 0), TIdVec3.Create(20, 100, 0)));
+  Assert.IsFalse(LFrustum.LineIntersection(TIdVec3.Create(-5, 0, 0), TIdVec3.Create(0, 0, 0)));
 end;
 
 procedure TTestGeometryFrustumValues.IlRaggioDovrebbeDareLeScaleDiIngressoEUscita;
@@ -258,13 +258,13 @@ var
   LScale1, LScale2: Single;
 begin
   LFrustum := Standard;
-  Assert.IsTrue(LFrustum.RayIntersection(TGeoVec3.Make(-5, 0, 0), TGeoVec3.Make(1, 0, 0), LScale1, LScale2));
+  Assert.IsTrue(LFrustum.RayIntersection(TIdVec3.Create(-5, 0, 0), TIdVec3.Create(1, 0, 0), LScale1, LScale2));
   Assert.AreEqual(Double(6), Double(LScale1), 1E-5);
   Assert.AreEqual(Double(15), Double(LScale2), 1E-5);
   // a ray that misses
-  Assert.IsFalse(LFrustum.RayIntersection(TGeoVec3.Make(-5, 100, 0), TGeoVec3.Make(1, 0, 0), LScale1, LScale2));
+  Assert.IsFalse(LFrustum.RayIntersection(TIdVec3.Create(-5, 100, 0), TIdVec3.Create(1, 0, 0), LScale1, LScale2));
   // a ray that starts inside: the first scale is negative
-  Assert.IsTrue(LFrustum.RayIntersection(TGeoVec3.Make(5, 0, 0), TGeoVec3.Make(1, 0, 0), LScale1, LScale2));
+  Assert.IsTrue(LFrustum.RayIntersection(TIdVec3.Create(5, 0, 0), TIdVec3.Create(1, 0, 0), LScale1, LScale2));
   Assert.IsTrue(LScale1 < 0);
   Assert.AreEqual(Double(5), Double(LScale2), 1E-5);
 end;
@@ -274,18 +274,18 @@ var
   LFrustum: TGeoFrustum;
 begin
   LFrustum := Standard;
-  Assert.IsFalse(LFrustum.CullBounds(TGeoBounds.Make(TGeoVec3.Make(4, -1, -1), TGeoVec3.Make(6, 1, 1))));
-  Assert.IsTrue(LFrustum.CullBounds(TGeoBounds.Make(TGeoVec3.Make(20, -1, -1), TGeoVec3.Make(22, 1, 1))));
-  Assert.IsTrue(LFrustum.CullBounds(TGeoBounds.Make(TGeoVec3.Make(4, 40, -1), TGeoVec3.Make(6, 42, 1))));
+  Assert.IsFalse(LFrustum.CullBounds(TGeoBounds.Make(TIdVec3.Create(4, -1, -1), TIdVec3.Create(6, 1, 1))));
+  Assert.IsTrue(LFrustum.CullBounds(TGeoBounds.Make(TIdVec3.Create(20, -1, -1), TIdVec3.Create(22, 1, 1))));
+  Assert.IsTrue(LFrustum.CullBounds(TGeoBounds.Make(TIdVec3.Create(4, 40, -1), TIdVec3.Create(6, 42, 1))));
   // on the edge of the frustum the sphere is not culled
-  Assert.IsFalse(LFrustum.CullSphere(TGeoSphere.Make(TGeoVec3.Make(5, 2.5, 2.5), 1)));
+  Assert.IsFalse(LFrustum.CullSphere(TGeoSphere.Make(TIdVec3.Create(5, 2.5, 2.5), 1)));
   // defect of the original, kept: the left/right and up/down tests square a signed distance, so a
   // sphere well inside the frustum is "culled"
-  Assert.IsTrue(LFrustum.CullSphere(TGeoSphere.Make(TGeoVec3.Make(5, 0, 0), 1)));
-  Assert.IsTrue(LFrustum.CullSphere(TGeoSphere.Make(TGeoVec3.Make(-5, 0, 0), 1)));
-  Assert.IsTrue(LFrustum.CullSphere(TGeoSphere.Make(TGeoVec3.Make(5, 0, 30), 1)));
-  Assert.IsTrue(LFrustum.CullBox(TGeoBox.Make(TGeoVec3.Make(30, 0, 0), TGeoVec3.Make(1, 1, 1),
-    TGeoMat3.Identity)));
+  Assert.IsTrue(LFrustum.CullSphere(TGeoSphere.Make(TIdVec3.Create(5, 0, 0), 1)));
+  Assert.IsTrue(LFrustum.CullSphere(TGeoSphere.Make(TIdVec3.Create(-5, 0, 0), 1)));
+  Assert.IsTrue(LFrustum.CullSphere(TGeoSphere.Make(TIdVec3.Create(5, 0, 30), 1)));
+  Assert.IsTrue(LFrustum.CullBox(TGeoBox.Make(TIdVec3.Create(30, 0, 0), TIdVec3.Create(1, 1, 1),
+    TIdMat3.Identity)));
 end;
 
 procedure TTestGeometryFrustumValues.LIntersezioneConLaSferaDovrebbeUsareLeRegioniDiVoronoi;
@@ -294,18 +294,18 @@ var
 begin
   LFrustum := Standard;
   // on the edge of the frustum, inside
-  Assert.IsTrue(LFrustum.IntersectsSphere(TGeoSphere.Make(TGeoVec3.Make(5, 2.5, 2.5), 0.5)));
+  Assert.IsTrue(LFrustum.IntersectsSphere(TGeoSphere.Make(TIdVec3.Create(5, 2.5, 2.5), 0.5)));
   // the first test is CullSphere: a sphere well inside is rejected by its defect
-  Assert.IsFalse(LFrustum.IntersectsSphere(TGeoSphere.Make(TGeoVec3.Make(5, 0, 0), 0.5)));
+  Assert.IsFalse(LFrustum.IntersectsSphere(TGeoSphere.Make(TIdVec3.Create(5, 0, 0), 0.5)));
   // in front of the near plane, reaching it or not
-  Assert.IsTrue(LFrustum.IntersectsSphere(TGeoSphere.Make(TGeoVec3.Make(0.5, 0.25, 0.25), 0.75)));
-  Assert.IsFalse(LFrustum.IntersectsSphere(TGeoSphere.Make(TGeoVec3.Make(0.5, 0.25, 0.25), 0.25)));
+  Assert.IsTrue(LFrustum.IntersectsSphere(TGeoSphere.Make(TIdVec3.Create(0.5, 0.25, 0.25), 0.75)));
+  Assert.IsFalse(LFrustum.IntersectsSphere(TGeoSphere.Make(TIdVec3.Create(0.5, 0.25, 0.25), 0.25)));
   // beyond the far plane
-  Assert.IsTrue(LFrustum.IntersectsSphere(TGeoSphere.Make(TGeoVec3.Make(10.5, 5, 5), 1)));
-  Assert.IsFalse(LFrustum.IntersectsSphere(TGeoSphere.Make(TGeoVec3.Make(11.5, 5, 5), 1)));
+  Assert.IsTrue(LFrustum.IntersectsSphere(TGeoSphere.Make(TIdVec3.Create(10.5, 5, 5), 1)));
+  Assert.IsFalse(LFrustum.IntersectsSphere(TGeoSphere.Make(TIdVec3.Create(11.5, 5, 5), 1)));
   // beside the far corner (10, 5, 5): outside, then reaching the corner
-  Assert.IsFalse(LFrustum.IntersectsSphere(TGeoSphere.Make(TGeoVec3.Make(10, 6, 6), 1)));
-  Assert.IsTrue(LFrustum.IntersectsSphere(TGeoSphere.Make(TGeoVec3.Make(10, 6, 6), 1.5)));
+  Assert.IsFalse(LFrustum.IntersectsSphere(TGeoSphere.Make(TIdVec3.Create(10, 6, 6), 1)));
+  Assert.IsTrue(LFrustum.IntersectsSphere(TGeoSphere.Make(TIdVec3.Create(10, 6, 6), 1.5)));
 end;
 
 procedure TTestGeometryFrustumValues.FromProjectionDellaSferaDovrebbeCreareUnFrustumConIlAngoloGiusto;
@@ -314,7 +314,7 @@ var
   LRadius, LDistance, LTangent: Double;
 begin
   LFrustum := TGeoFrustum.Make;
-  Assert.IsTrue(LFrustum.FromProjection(TGeoSphere.Make(TGeoVec3.Make(10, 0, 0), 1), TGeoVec3.Origin, 100));
+  Assert.IsTrue(LFrustum.FromProjection(TGeoSphere.Make(TIdVec3.Create(10, 0, 0), 1), TIdVec3.Create(0, 0, 0), 100));
   Assert.AreEqual(Double(9), Double(LFrustum.DNear), 1E-4);
   Assert.AreEqual(Double(100), Double(LFrustum.DFar), 0);
   // the half width at the far plane is far * tan of the half angle of the cone
@@ -332,15 +332,15 @@ var
   LFrustum: TGeoFrustum;
 begin
   LFrustum := Standard;
-  Assert.IsFalse(LFrustum.FromProjection(TGeoSphere.Make(TGeoVec3.Make(10, 0, 0), 20), TGeoVec3.Origin, 100));
+  Assert.IsFalse(LFrustum.FromProjection(TGeoSphere.Make(TIdVec3.Create(10, 0, 0), 20), TIdVec3.Create(0, 0, 0), 100));
   Assert.IsFalse(LFrustum.IsValid);
   LFrustum := Standard;
-  Assert.IsFalse(LFrustum.FromProjection(TGeoBounds.Make(TGeoVec3.Make(-1, -1, -1), TGeoVec3.Make(1, 1, 1)),
-    TGeoVec3.Origin, 100));
+  Assert.IsFalse(LFrustum.FromProjection(TGeoBounds.Make(TIdVec3.Create(-1, -1, -1), TIdVec3.Create(1, 1, 1)),
+    TIdVec3.Create(0, 0, 0), 100));
   Assert.IsFalse(LFrustum.IsValid);
   // a projection origin on the centre of the box has no direction
-  Assert.IsFalse(LFrustum.FromProjection(TGeoBox.Make(TGeoVec3.Make(3, 3, 3), TGeoVec3.Make(1, 1, 1),
-    TGeoMat3.Identity), TGeoVec3.Make(3, 3, 3), 100));
+  Assert.IsFalse(LFrustum.FromProjection(TGeoBox.Make(TIdVec3.Create(3, 3, 3), TIdVec3.Create(1, 1, 1),
+    TIdMat3.Identity), TIdVec3.Create(3, 3, 3), 100));
 end;
 
 procedure TTestGeometryFrustumValues.ConstrainToBoundsDovrebbeSpostareIlPianoLontano;
@@ -348,14 +348,14 @@ var
   LFrustum: TGeoFrustum;
 begin
   LFrustum := Standard;
-  Assert.IsTrue(LFrustum.ConstrainToBounds(TGeoBounds.Make(TGeoVec3.Make(2, -1, -1), TGeoVec3.Make(6, 1, 1))));
+  Assert.IsTrue(LFrustum.ConstrainToBounds(TGeoBounds.Make(TIdVec3.Create(2, -1, -1), TIdVec3.Create(6, 1, 1))));
   Assert.AreEqual(Double(6), Double(LFrustum.DFar), 1E-5);
   // the volume ends before the near plane: the far plane goes just beyond the near one
   LFrustum := Standard;
-  Assert.IsFalse(LFrustum.ConstrainToBounds(TGeoBounds.Make(TGeoVec3.Make(-5, -1, -1), TGeoVec3.Make(0, 1, 1))));
+  Assert.IsFalse(LFrustum.ConstrainToBounds(TGeoBounds.Make(TIdVec3.Create(-5, -1, -1), TIdVec3.Create(0, 1, 1))));
   Assert.AreEqual(Double(2), Double(LFrustum.DFar), 1E-5);
   LFrustum := Standard;
-  Assert.IsTrue(LFrustum.ConstrainToSphere(TGeoSphere.Make(TGeoVec3.Make(4, 0, 0), 1)));
+  Assert.IsTrue(LFrustum.ConstrainToSphere(TGeoSphere.Make(TIdVec3.Create(4, 0, 0), 1)));
   Assert.AreEqual(Double(5), Double(LFrustum.DFar), 1E-5);
 end;
 
@@ -365,12 +365,12 @@ var
   LBounds: TGeoBounds;
 begin
   LFrustum := Standard;
-  Assert.IsTrue(LFrustum.ProjectionBounds(TGeoSphere.Make(TGeoVec3.Make(5, 2.5, 2.5), 1), LBounds));
+  Assert.IsTrue(LFrustum.ProjectionBounds(TGeoSphere.Make(TIdVec3.Create(5, 2.5, 2.5), 1), LBounds));
   Assert.AreEqual(Double(0), Double(LBounds.Mins.X), 0);
   Assert.AreEqual(Double(10), Double(LBounds.Maxs.X), 0);
   Assert.AreEqual(Double(-1), Double(LBounds.Mins.Y), 0);
   Assert.AreEqual(Double(1), Double(LBounds.Maxs.Z), 0);
-  Assert.IsFalse(LFrustum.ProjectionBounds(TGeoSphere.Make(TGeoVec3.Make(5, 50, 0), 1), LBounds));
+  Assert.IsFalse(LFrustum.ProjectionBounds(TGeoSphere.Make(TIdVec3.Create(5, 50, 0), 1), LBounds));
   Assert.IsTrue(LBounds.IsCleared);
 end;
 
@@ -380,7 +380,7 @@ var
   LBounds: TGeoBounds;
 begin
   LFrustum := Standard;
-  Assert.IsTrue(LFrustum.ProjectionBounds(TGeoBounds.Make(TGeoVec3.Make(-2, -2, -2), TGeoVec3.Make(3, 2, 2)), LBounds));
+  Assert.IsTrue(LFrustum.ProjectionBounds(TGeoBounds.Make(TIdVec3.Create(-2, -2, -2), TIdVec3.Create(3, 2, 2)), LBounds));
   Assert.AreEqual(Double(-2), Double(LBounds.Mins.X), 1E-6);
   Assert.AreEqual(Double(3), Double(LBounds.Maxs.X), 1E-6);
   Assert.AreEqual(Double(-1), Double(LBounds.Mins.Z), 0);
@@ -395,24 +395,24 @@ var
   LFrustum: TGeoFrustum;
   LFar: TGeoWinding;
 begin
-  LWinding := TGeoWinding.Create([TGeoVec3.Make(-3, 0, 0), TGeoVec3.Make(-2, 0, 0), TGeoVec3.Make(-2, 1, 0),
-    TGeoVec3.Make(-3, 1, 0)]);
-  LFar := TGeoWinding.Create([TGeoVec3.Make(5, -1, -1), TGeoVec3.Make(5, 1, -1), TGeoVec3.Make(5, 1, 1),
-    TGeoVec3.Make(5, -1, 1)]);
+  LWinding := TGeoWinding.Create([TIdVec3.Create(-3, 0, 0), TIdVec3.Create(-2, 0, 0), TIdVec3.Create(-2, 1, 0),
+    TIdVec3.Create(-3, 1, 0)]);
+  LFar := TGeoWinding.Create([TIdVec3.Create(5, -1, -1), TIdVec3.Create(5, 1, -1), TIdVec3.Create(5, 1, 1),
+    TIdVec3.Create(5, -1, 1)]);
   try
     Assert.AreEqual(Double(-2.5), Double(LWinding.GetCenter.X), 0);
     LWinding.GetPlane(LPlane);
     Assert.AreEqual(Double(-1), Double(LPlane.C), 1E-6);
     Assert.AreEqual(Double(0), Double(LPlane.D), 1E-6);
-    Assert.IsTrue(LWinding.LineIntersection(LPlane, TGeoVec3.Make(-2.5, 0.5, -1), TGeoVec3.Make(-2.5, 0.5, 1)));
-    Assert.IsFalse(LWinding.LineIntersection(LPlane, TGeoVec3.Make(2, 2, -1), TGeoVec3.Make(2, 2, 1)));
-    Assert.IsFalse(LWinding.LineIntersection(LPlane, TGeoVec3.Make(-2.5, 0.5, 1), TGeoVec3.Make(-2.5, 0.5, 2)));
-    Assert.IsTrue(LWinding.RayIntersection(LPlane, TGeoVec3.Make(-2.5, 0.5, -2), TGeoVec3.Make(0, 0, 1), LScale));
+    Assert.IsTrue(LWinding.LineIntersection(LPlane, TIdVec3.Create(-2.5, 0.5, -1), TIdVec3.Create(-2.5, 0.5, 1)));
+    Assert.IsFalse(LWinding.LineIntersection(LPlane, TIdVec3.Create(2, 2, -1), TIdVec3.Create(2, 2, 1)));
+    Assert.IsFalse(LWinding.LineIntersection(LPlane, TIdVec3.Create(-2.5, 0.5, 1), TIdVec3.Create(-2.5, 0.5, 2)));
+    Assert.IsTrue(LWinding.RayIntersection(LPlane, TIdVec3.Create(-2.5, 0.5, -2), TIdVec3.Create(0, 0, 1), LScale));
     Assert.AreEqual(Double(2), Double(LScale), 1E-6);
-    Assert.IsFalse(LWinding.RayIntersection(LPlane, TGeoVec3.Make(3, 3, -2), TGeoVec3.Make(0, 0, 1), LScale));
+    Assert.IsFalse(LWinding.RayIntersection(LPlane, TIdVec3.Create(3, 3, -2), TIdVec3.Create(0, 0, 1), LScale));
     Assert.AreEqual(Double(0), Double(LScale), 0);
-    Assert.IsTrue(LWinding.PointInside(LPlane.Normal, TGeoVec3.Make(-2.5, 0.5, 0), 0));
-    Assert.IsFalse(LWinding.PointInside(LPlane.Normal, TGeoVec3.Make(2, 0.5, 0), 0));
+    Assert.IsTrue(LWinding.PointInside(LPlane.Normal, TIdVec3.Create(-2.5, 0.5, 0), 0));
+    Assert.IsFalse(LWinding.PointInside(LPlane.Normal, TIdVec3.Create(2, 0.5, 0), 0));
 
     LFrustum := Standard;
     Assert.IsTrue(LFrustum.IntersectsWinding(LFar));

@@ -152,7 +152,6 @@ uses
   DelphiDoom.IdLib.Math.Vec3,
   DelphiDoom.IdLib.Text.Types,
   DelphiDoom.IdLib.Text.Token,
-  DelphiDoom.Geometry.Vec3,
   DelphiDoom.Scanner.IdParser,
   DelphiDoom.Models.Static.DeformBuilder,
   DelphiDoom.Models.Static.TangentDeriver;
@@ -332,8 +331,8 @@ begin
   FDeformInfo := TStaticDeformBuilder.Build(FVerts, LTris, True, FLog);
   FHasDeformInfo := True;
   FBounds.Clear;
-  FBounds.AddPoint(TGeoVec3.Make(0.0, 0.0, FDropHeight * -10.0));
-  FBounds.AddPoint(TGeoVec3.Make((FVertsX - 1) * FScaleX, (FVertsY - 1) * FScaleY, FDropHeight * 10.0));
+  FBounds.AddPoint(TIdVec3.Create(0.0, 0.0, FDropHeight * -10.0));
+  FBounds.AddPoint(TIdVec3.Create((FVertsX - 1) * FScaleX, (FVertsY - 1) * FScaleY, FDropHeight * 10.0));
   Reset;
 end;
 

@@ -43,8 +43,7 @@ implementation
 
 uses
   System.SysUtils, System.Classes, System.IOUtils, System.Generics.Collections,
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.TraceModel,
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Rotation, DelphiDoom.MathCore.Float.GeometryAdapter,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.TraceModel, DelphiDoom.MathCore.Float.Rotation,
   DelphiDoom.Collision.Types, DelphiDoom.Collision.Intf, DelphiDoom.Collision.Factory,
   DelphiDoom.Tests.Collision.Support;
 
@@ -79,12 +78,12 @@ begin
     Result[LIndex] := LParts[LIndex].Split([' '], TStringSplitOptions.ExcludeEmpty);
 end;
 
-function ReadVec(const AParts: TArray<string>; AFrom: Integer): TGeoVec3;
+function ReadVec(const AParts: TArray<string>; AFrom: Integer): TIdVec3;
 begin
-  Result := TGeoVec3.Make(BitsToSingle(AParts[AFrom]), BitsToSingle(AParts[AFrom + 1]), BitsToSingle(AParts[AFrom + 2]));
+  Result := TIdVec3.Create(BitsToSingle(AParts[AFrom]), BitsToSingle(AParts[AFrom + 1]), BitsToSingle(AParts[AFrom + 2]));
 end;
 
-function ReadMat(const AParts: TArray<string>; AFrom: Integer): TGeoMat3;
+function ReadMat(const AParts: TArray<string>; AFrom: Integer): TIdMat3;
 begin
   Result.Rows[0] := ReadVec(AParts, AFrom);
   Result.Rows[1] := ReadVec(AParts, AFrom + 3);
@@ -96,7 +95,7 @@ begin
   Result := Abs(AActual - AExpected) <= ABSOLUTE_TOLERANCE + RELATIVE_TOLERANCE * Abs(AExpected);
 end;
 
-function CloseVec(const AActual: TGeoVec3; const AParts: TArray<string>; AFrom: Integer): Boolean;
+function CloseVec(const AActual: TIdVec3; const AParts: TArray<string>; AFrom: Integer): Boolean;
 begin
   Result := Close(AActual.X, BitsToSingle(AParts[AFrom])) and Close(AActual.Y, BitsToSingle(AParts[AFrom + 1])) and
     Close(AActual.Z, BitsToSingle(AParts[AFrom + 2]));
@@ -125,9 +124,9 @@ var
   LModel: Integer;
   LMask: Integer;
   LTrm: TTraceModel;
-  LTrmAxis: TGeoMat3;
-  LModelOrigin: TGeoVec3;
-  LModelAxis: TGeoMat3;
+  LTrmAxis: TIdMat3;
+  LModelOrigin: TIdVec3;
+  LModelAxis: TIdMat3;
   LTrace: TCollisionTrace;
   LContacts: TList<TContactInfo>;
   LHard: TStringList;
@@ -293,8 +292,8 @@ begin
           'R':
             begin
               Inc(LRotations);
-              LRotation := TIdRotation.Create(TIdGeometryAdapter.ToId(ReadVec(LSections[1], 3)),
-                TIdGeometryAdapter.ToId(ReadVec(LSections[1], 6)), BitsToSingle(LSections[1][9]));
+              LRotation := TIdRotation.Create(ReadVec(LSections[1], 3),
+                ReadVec(LSections[1], 6), BitsToSingle(LSections[1][9]));
               LManager.Rotation(LTrace, ReadVec(LSections[1], 0), LRotation, LTrm, LTrmAxis, LMask, LModel,
                 LModelOrigin, LModelAxis);
               if LTrace.Fraction < 1 then

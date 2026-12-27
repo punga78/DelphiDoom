@@ -22,7 +22,7 @@ unit DelphiDoom.Geometry.TraceModel;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.Winding;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.Winding;
 
 const
   /// <summary>Bit cache limits of the collision code</summary>
@@ -38,7 +38,7 @@ type
   /// <summary>An edge of a trace model: two vertex numbers and the normal</summary>
   TTraceModelEdge = record
     V: array[0..1] of Integer;
-    Normal: TGeoVec3;
+    Normal: TIdVec3;
   end;
 
   /// <summary>
@@ -47,7 +47,7 @@ type
   /// </summary>
   // stile-ok: S05 i record degli spigoli e dei poligoni appartengono al trace model, come in TraceModel.h
   TTraceModelPoly = record
-    Normal: TGeoVec3;
+    Normal: TIdVec3;
     Dist: Single;
     Bounds: TGeoBounds;
     NumEdges: Integer;
@@ -62,13 +62,13 @@ type
   public
     Kind: TTraceModelKind;
     NumVerts: Integer;
-    Verts: array[0..MAX_TRACEMODEL_VERTS - 1] of TGeoVec3;
+    Verts: array[0..MAX_TRACEMODEL_VERTS - 1] of TIdVec3;
     NumEdges: Integer;
     Edges: array[0..MAX_TRACEMODEL_EDGES] of TTraceModelEdge;
     NumPolys: Integer;
     Polys: array[0..MAX_TRACEMODEL_POLYS - 1] of TTraceModelPoly;
     /// <summary>Offset to the center of the model</summary>
-    Offset: TGeoVec3;
+    Offset: TIdVec3;
     Bounds: TGeoBounds;
     IsConvex: Boolean;
 
@@ -100,7 +100,7 @@ type
     /// <summary>Bone: a small double pyramid with its axis along Z (idTraceModel::SetupBone and InitBone)</summary>
     procedure SetupBone(ALength, AWidth: Single);
     /// <summary>Arbitrary convex polygon, without volume (idTraceModel::SetupPolygon)</summary>
-    procedure SetupPolygon(const AVertices: array of TGeoVec3); overload;
+    procedure SetupPolygon(const AVertices: array of TIdVec3); overload;
     /// <summary>The polygon of the winding</summary>
     procedure SetupPolygon(AWinding: TGeoWinding); overload;
     /// <summary>Turns the polygon into a volume of the given thickness (idTraceModel::VolumeFromPolygon)</summary>
@@ -108,7 +108,7 @@ type
     /// <summary>Computes the edge normals; returns the number of sharp edges</summary>
     function GenerateEdgeNormals: Integer;
     /// <summary>Moves the whole model</summary>
-    procedure Translate(const ATranslation: TGeoVec3);
+    procedure Translate(const ATranslation: TIdVec3);
     /// <summary>
     ///   Moves every face (or the edges of a polygon) inwards by the distance (idTraceModel::Shrink). A vertex is
     ///   moved once for every face that starts an edge at it, as in the original
@@ -164,7 +164,7 @@ end;
 procedure TTraceModel.SetupBox(const ABounds: TGeoBounds);
 var
   LIndex: Integer;
-  LCorner: array[0..1] of TGeoVec3;
+  LCorner: array[0..1] of TIdVec3;
 
   procedure SetPolyEdges(APoly: Integer; AEdge0, AEdge1, AEdge2, AEdge3: Integer; ANX, ANY, ANZ: Single);
   begin
@@ -242,7 +242,7 @@ var
   LII: Integer;
   LN2: Integer;
   LAngle: Single;
-  LHalfSize: TGeoVec3;
+  LHalfSize: TIdVec3;
 begin
   LN := ANumSides;
   if LN < 3 then
@@ -297,8 +297,8 @@ begin
   begin
     // vertical polygon plane
     Polys[LIndex].Normal := (Verts[(LIndex + 1) mod LN] - Verts[LIndex]).Cross(Verts[LN + LIndex] - Verts[LIndex]);
-    Polys[LIndex].Normal.NormalizeSelf;
-    Polys[LIndex].Dist := Polys[LIndex].Normal.Dot(Verts[LIndex]);
+    Polys[LIndex].Normal.Normalize;
+    Polys[LIndex].Dist := Polys[LIndex].Normal * Verts[LIndex];
     // vertical polygon bounds
     Polys[LIndex].Bounds.Clear;
     Polys[LIndex].Bounds.AddPoint(Verts[LIndex]);
@@ -338,7 +338,7 @@ var
   LV0: Integer;
   LV1: Integer;
   LV2: Integer;
-  LHalf: TGeoVec3;
+  LHalf: TIdVec3;
 begin
   if Kind <> tmkOctahedron then
   begin
@@ -383,8 +383,8 @@ begin
     LV2 := Edges[Abs(LE1)].V[Ord(LE1 >= 0)];
     // polygon plane
     Polys[LIndex].Normal := (Verts[LV1] - Verts[LV0]).Cross(Verts[LV2] - Verts[LV0]);
-    Polys[LIndex].Normal.NormalizeSelf;
-    Polys[LIndex].Dist := Polys[LIndex].Normal.Dot(Verts[LV0]);
+    Polys[LIndex].Normal.Normalize;
+    Polys[LIndex].Dist := Polys[LIndex].Normal * Verts[LV0];
     // polygon bounds
     Polys[LIndex].Bounds.Mins := Verts[LV0];
     Polys[LIndex].Bounds.Maxs := Verts[LV0];
@@ -428,9 +428,9 @@ var
   LV4: Integer;
   LS: Single;
   LD: Single;
-  LA: TGeoVec3;
-  LB: TGeoVec3;
-  LC: TGeoVec3;
+  LA: TIdVec3;
+  LB: TIdVec3;
+  LC: TIdVec3;
 begin
   if Kind <> tmkDodecahedron then
   begin
@@ -507,8 +507,8 @@ begin
     LV4 := Edges[Abs(LE[3])].V[Ord(LE[3] >= 0)];
     // polygon plane
     Polys[LIndex].Normal := (Verts[LV1] - Verts[LV0]).Cross(Verts[LV2] - Verts[LV0]);
-    Polys[LIndex].Normal.NormalizeSelf;
-    Polys[LIndex].Dist := Polys[LIndex].Normal.Dot(Verts[LV0]);
+    Polys[LIndex].Normal.Normalize;
+    Polys[LIndex].Dist := Polys[LIndex].Normal * Verts[LV0];
     // polygon bounds
     Polys[LIndex].Bounds.Mins := Verts[LV0];
     Polys[LIndex].Bounds.Maxs := Verts[LV0];
@@ -540,7 +540,7 @@ var
   LN: Integer;
   LII: Integer;
   LAngle: Single;
-  LHalfSize: TGeoVec3;
+  LHalfSize: TIdVec3;
 begin
   LN := ANumSides;
   if LN < 2 then
@@ -591,8 +591,8 @@ begin
   begin
     // polygon plane
     Polys[LIndex].Normal := (Verts[(LIndex + 1) mod LN] - Verts[LIndex]).Cross(Verts[LN] - Verts[LIndex]);
-    Polys[LIndex].Normal.NormalizeSelf;
-    Polys[LIndex].Dist := Polys[LIndex].Normal.Dot(Verts[LIndex]);
+    Polys[LIndex].Normal.Normalize;
+    Polys[LIndex].Dist := Polys[LIndex].Normal * Verts[LIndex];
     // polygon bounds
     Polys[LIndex].Bounds.Clear;
     Polys[LIndex].Bounds.AddPoint(Verts[LIndex]);
@@ -679,17 +679,17 @@ begin
   Bounds.Maxs.SetValues(AWidth * 0.5, AWidth * 0.25, LHalfLength);
   // poly plane normals
   Polys[0].Normal := (Verts[2] - Verts[0]).Cross(Verts[1] - Verts[0]);
-  Polys[0].Normal.NormalizeSelf;
+  Polys[0].Normal.Normalize;
   Polys[2].Normal.SetValues(-Polys[0].Normal.X, Polys[0].Normal.Y, Polys[0].Normal.Z);
   Polys[3].Normal.SetValues(Polys[0].Normal.X, Polys[0].Normal.Y, -Polys[0].Normal.Z);
   Polys[5].Normal.SetValues(-Polys[0].Normal.X, Polys[0].Normal.Y, -Polys[0].Normal.Z);
   Polys[1].Normal := (Verts[3] - Verts[0]).Cross(Verts[2] - Verts[0]);
-  Polys[1].Normal.NormalizeSelf;
+  Polys[1].Normal.Normalize;
   Polys[4].Normal.SetValues(Polys[1].Normal.X, Polys[1].Normal.Y, -Polys[1].Normal.Z);
   // poly plane distances
   for LIndex := 0 to 5 do
   begin
-    Polys[LIndex].Dist := Polys[LIndex].Normal.Dot(Verts[Edges[Abs(Polys[LIndex].Edges[0])].V[0]]);
+    Polys[LIndex].Dist := Polys[LIndex].Normal * (Verts[Edges[Abs(Polys[LIndex].Edges[0])].V[0]]);
     Polys[LIndex].Bounds.Clear;
     for LJ := 0 to 2 do
     begin
@@ -705,11 +705,11 @@ begin
   GenerateEdgeNormals;
 end;
 
-procedure TTraceModel.SetupPolygon(const AVertices: array of TGeoVec3);
+procedure TTraceModel.SetupPolygon(const AVertices: array of TIdVec3);
 var
   LIndex: Integer;
   LNext: Integer;
-  LMid: TGeoVec3;
+  LMid: TIdVec3;
   LCount: Integer;
 begin
   LCount := Length(AVertices);
@@ -724,14 +724,14 @@ begin
   // set polygon planes
   Polys[0].NumEdges := NumEdges;
   Polys[0].Normal := (AVertices[1] - AVertices[0]).Cross(AVertices[2] - AVertices[0]);
-  Polys[0].Normal.NormalizeSelf;
-  Polys[0].Dist := Polys[0].Normal.Dot(AVertices[0]);
+  Polys[0].Normal.Normalize;
+  Polys[0].Dist := Polys[0].Normal * AVertices[0];
   Polys[1].NumEdges := NumEdges;
   Polys[1].Normal := -Polys[0].Normal;
   Polys[1].Dist := -Polys[0].Dist;
   // setup verts, edges and polygons
   Polys[0].Bounds.Clear;
-  LMid := TGeoVec3.Origin;
+  LMid := TIdVec3.Create(0, 0, 0);
   LNext := 1;
   for LIndex := 0 to NumVerts - 1 do
   begin
@@ -741,7 +741,7 @@ begin
     Edges[LIndex + 1].V[0] := LIndex;
     Edges[LIndex + 1].V[1] := LNext;
     Edges[LIndex + 1].Normal := Polys[0].Normal.Cross(AVertices[LIndex] - AVertices[LNext]);
-    Edges[LIndex + 1].Normal.NormalizeSelf;
+    Edges[LIndex + 1].Normal.Normalize;
     Polys[0].Edges[LIndex] := LIndex + 1;
     Polys[1].Edges[LIndex] := -(NumVerts - LIndex);
     Polys[0].Bounds.AddPoint(Verts[LIndex]);
@@ -759,7 +759,7 @@ end;
 
 procedure TTraceModel.SetupPolygon(AWinding: TGeoWinding);
 var
-  LVertices: TArray<TGeoVec3>;
+  LVertices: TArray<TIdVec3>;
   LIndex: Integer;
 begin
   SetLength(LVertices, AWinding.NumPoints);
@@ -791,10 +791,10 @@ begin
     ADestination.Polys[2 + LIndex].Edges[2] := NumEdges + LIndex + 1;
     ADestination.Polys[2 + LIndex].Edges[3] := -(NumEdges * 2 + (LIndex + 1) mod NumEdges + 1);
     ADestination.Polys[2 + LIndex].Normal := (Verts[(LIndex + 1) mod NumVerts] - Verts[LIndex]).Cross(Polys[0].Normal);
-    ADestination.Polys[2 + LIndex].Normal.NormalizeSelf;
-    ADestination.Polys[2 + LIndex].Dist := ADestination.Polys[2 + LIndex].Normal.Dot(Verts[LIndex]);
+    ADestination.Polys[2 + LIndex].Normal.Normalize;
+    ADestination.Polys[2 + LIndex].Dist := ADestination.Polys[2 + LIndex].Normal * Verts[LIndex];
   end;
-  ADestination.Polys[1].Dist := ADestination.Polys[1].Normal.Dot(ADestination.Verts[NumEdges]);
+  ADestination.Polys[1].Dist := ADestination.Polys[1].Normal * ADestination.Verts[NumEdges];
   ADestination.GenerateEdgeNormals;
 end;
 
@@ -806,7 +806,7 @@ var
   LEdge: ^TTraceModelEdge;
   LPoly: ^TTraceModelPoly;
   LDot: Single;
-  LDir: TGeoVec3;
+  LDir: TIdVec3;
   LStart: Integer;
   LEnd: Integer;
 begin
@@ -825,7 +825,7 @@ begin
         LEdge.Normal := LPoly.Normal
       else
       begin
-        LDot := LEdge.Normal.Dot(LPoly.Normal);
+        LDot := LEdge.Normal * LPoly.Normal;
         // if the two planes make a very sharp edge
         if LDot < SHARP_EDGE_DOT then
         begin
@@ -850,7 +850,7 @@ begin
   end;
 end;
 
-procedure TTraceModel.Translate(const ATranslation: TGeoVec3);
+procedure TTraceModel.Translate(const ATranslation: TIdVec3);
 var
   LIndex: Integer;
 begin
@@ -858,7 +858,7 @@ begin
     Verts[LIndex] := Verts[LIndex] + ATranslation;
   for LIndex := 0 to NumPolys - 1 do
   begin
-    Polys[LIndex].Dist := Polys[LIndex].Dist + Polys[LIndex].Normal.Dot(ATranslation);
+    Polys[LIndex].Dist := Polys[LIndex].Dist + (Polys[LIndex].Normal * ATranslation);
     Polys[LIndex].Bounds.TranslateSelf(ATranslation);
   end;
   Offset := Offset + ATranslation;
@@ -872,7 +872,7 @@ var
   LEdgeNum: Integer;
   LEdge: Integer;
   LVertex: Integer;
-  LDirection: TGeoVec3;
+  LDirection: TIdVec3;
 begin
   if Kind = tmkPolygon then
   begin
@@ -881,7 +881,7 @@ begin
       LEdgeNum := Polys[0].Edges[LIndex];
       LEdge := Abs(LEdgeNum);
       LDirection := Verts[Edges[LEdge].V[Ord(LEdgeNum < 0)]] - Verts[Edges[LEdge].V[Ord(LEdgeNum >= 0)]];
-      if LDirection.NormalizeSelf < 2.0 * ADistance then
+      if LDirection.Normalize < 2.0 * ADistance then
         Continue;
       LDirection := LDirection * ADistance;
       Verts[Edges[LEdge].V[0]] := Verts[Edges[LEdge].V[0]] - LDirection;

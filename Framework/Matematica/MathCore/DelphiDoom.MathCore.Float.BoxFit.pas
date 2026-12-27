@@ -23,7 +23,7 @@ unit DelphiDoom.MathCore.Float.BoxFit;
 interface
 
 uses
-  DelphiDoom.Geometry.Box, DelphiDoom.Geometry.Vec3;
+  DelphiDoom.Geometry.Box, DelphiDoom.IdLib.Math.Vec3;
 
 type
   /// <summary>
@@ -35,7 +35,7 @@ type
   TIdBoxFit = class sealed
   public
     /// <summary>The tight box of the points (at least one); false if the eigenvalue solver does not converge</summary>
-    class function FromPoints(var ABox: TGeoBox; const APoints: array of TGeoVec3): Boolean; static;
+    class function FromPoints(var ABox: TGeoBox; const APoints: array of TIdVec3): Boolean; static;
   end;
 
 implementation
@@ -46,11 +46,11 @@ uses
 
 { TIdBoxFit }
 
-class function TIdBoxFit.FromPoints(var ABox: TGeoBox; const APoints: array of TGeoVec3): Boolean;
+class function TIdBoxFit.FromPoints(var ABox: TGeoBox; const APoints: array of TIdVec3): Boolean;
 var
   LIndex, LCount, LRow, LColumn: Integer;
   LInverseCount, LSumXX, LSumXY, LSumXZ, LSumYY, LSumYZ, LSumZZ: Single;
-  LDirection, LCenter: TGeoVec3;
+  LDirection, LCenter: TIdVec3;
   LBounds: TGeoBounds;
   LEigenVectors: TIdMatX;
   LEigenValues: TIdVecX;
@@ -110,7 +110,7 @@ begin
         ABox.Axis.Rows[LRow][LColumn] := LEigenVectors[LRow, LColumn];
       end;
     end;
-    ABox.Extents := TGeoVec3.Make(LEigenValues[0], LEigenValues[0], LEigenValues[0]);
+    ABox.Extents := TIdVec3.Create(LEigenValues[0], LEigenValues[0], LEigenValues[0]);
   finally
     LEigenVectors.Free;
     LEigenValues.Free;
@@ -120,8 +120,8 @@ begin
   LBounds.Clear;
   for LIndex := 0 to LCount - 1 do
   begin
-    LBounds.AddPoint(TGeoVec3.Make(APoints[LIndex].Dot(ABox.Axis.Rows[0]),
-      APoints[LIndex].Dot(ABox.Axis.Rows[1]), APoints[LIndex].Dot(ABox.Axis.Rows[2])));
+    LBounds.AddPoint(TIdVec3.Create(APoints[LIndex] * ABox.Axis.Rows[0],
+      APoints[LIndex] * ABox.Axis.Rows[1], APoints[LIndex] * ABox.Axis.Rows[2]));
   end;
   LCenter := (LBounds.Mins + LBounds.Maxs) * 0.5;
   ABox.Extents := LBounds.Maxs - LCenter;

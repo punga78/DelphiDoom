@@ -55,8 +55,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Math.Math, DelphiDoom.MathCore.Float.Types, DelphiDoom.MathCore.Float.Vec6,
-  DelphiDoom.Geometry.Vec3, DelphiDoom.D3Game.AF.Types, DelphiDoom.D3Game.ClipConvert;
+  System.SysUtils, DelphiDoom.IdLib.Math.Math, DelphiDoom.MathCore.Float.Types, DelphiDoom.MathCore.Float.Vec6, DelphiDoom.D3Game.AF.Types;
 
 const
   MIN_BOUNCE_VELOCITY: Single = 2.0;
@@ -84,8 +83,8 @@ begin
   FBody1 := ABody1;
   FBody2 := ABody2;
   FContact := AContact;
-  FPoint := TD3ClipConvert.ToId(AContact.Point);
-  FNormal := TD3ClipConvert.ToId(AContact.Normal);
+  FPoint := AContact.Point;
+  FNormal := AContact.Normal;
 
   LArm := FPoint - FBody1.WorldOrigin;
   LRow.SetSubVec3(0, FNormal);

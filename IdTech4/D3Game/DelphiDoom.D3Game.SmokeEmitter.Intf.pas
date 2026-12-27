@@ -14,7 +14,7 @@ unit DelphiDoom.D3Game.SmokeEmitter.Intf;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Decl.Particle.Intf;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Decl.Particle.Intf;
 
 type
   /// <summary>

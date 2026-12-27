@@ -15,7 +15,7 @@ unit DelphiDoom.D3Render.Areas.Intf;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.D3Render.Types;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.D3Render.Types;
 
 type
   /// <summary>The areas of a render world: where a point or a box is, and the portals of an area</summary>
@@ -24,7 +24,7 @@ type
     /// <summary>The number of areas (NumAreas)</summary>
     function NumAreas: Integer;
     /// <summary>The area of a point: 0 .. NumAreas-1, or -1 in solid (PointInArea)</summary>
-    function PointInArea(const APoint: TGeoVec3): Integer;
+    function PointInArea(const APoint: TIdVec3): Integer;
     /// <summary>
     ///   Up to <c>AMaxAreas</c> different areas the box touches, in <c>AAreas</c> (grown if shorter); returns how
     ///   many (BoundsInAreas)

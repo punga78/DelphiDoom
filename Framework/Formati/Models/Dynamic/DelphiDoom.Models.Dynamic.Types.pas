@@ -20,7 +20,7 @@ unit DelphiDoom.Models.Dynamic.Types;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Geometry.Bounds,
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Bounds,
   DelphiDoom.Models.Static.Types, DelphiDoom.Models.Static.Triangles;
 
 const

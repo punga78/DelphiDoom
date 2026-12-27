@@ -13,7 +13,7 @@ unit DelphiDoom.Tests.D3Game.WeaponFlashLight;
 interface
 
 uses
-  DUnitX.TestFramework, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3,
+  DUnitX.TestFramework, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.Scanner.IdDict, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Defs.Intf,
   DelphiDoom.D3Game.Missile.Intf, DelphiDoom.D3Game.WeaponFlash.Types, DelphiDoom.D3Game.WeaponFlashLight,
   DelphiDoom.Tests.D3Game.FakeLightDefs, DelphiDoom.Tests.D3Game.FakeFlashTrace, DelphiDoom.D3Game.SaveGame.Intf;

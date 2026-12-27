@@ -66,7 +66,7 @@ type
 implementation
 
 uses
-  System.Classes, System.IOUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.IdLib.Core.Intf,
+  System.Classes, System.IOUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.IdLib.Core.Intf,
   DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.IdLib.IdLibFileData,
   DelphiDoom.MapFile.Types, DelphiDoom.MapFile.BrushSide, DelphiDoom.MapFile.Patch,
   DelphiDoom.MapFile.Factory, DelphiDoom.MapFile.Q3BrushWriter, DelphiDoom.Tests.IdLib.Fakes;
@@ -89,14 +89,14 @@ begin
   Result := False;
 end;
 
-function MakeSide(const AA, AB, AC, AD: Single; const AMaterial: AnsiString; const AOrigin: TGeoVec3): TMapBrushSide;
+function MakeSide(const AA, AB, AC, AD: Single; const AMaterial: AnsiString; const AOrigin: TIdVec3): TMapBrushSide;
 begin
   Result := TMapBrushSide.Create;
   Result.Plane := TGeoPlane.Make(AA, AB, AC, AD);
   Result.Material := AMaterial;
   Result.Origin := AOrigin;
-  Result.TextureMatrix[0] := TGeoVec3.Make(0.03125, 0, 0);
-  Result.TextureMatrix[1] := TGeoVec3.Make(0, 0.03125, 0);
+  Result.TextureMatrix[0] := TIdVec3.Create(0.03125, 0, 0);
+  Result.TextureMatrix[1] := TIdVec3.Create(0, 0.03125, 0);
 end;
 
 { TTestMapQ3Writer }
@@ -109,9 +109,9 @@ end;
 function TTestMapQ3Writer.BuildBrush(const AOrigin: array of Single; const AMaterial: AnsiString): TMapBrush;
 var
   LBrush: TMapBrush;
-  LOrigin: TGeoVec3;
+  LOrigin: TIdVec3;
 begin
-  LOrigin := TGeoVec3.Make(AOrigin[0], AOrigin[1], AOrigin[2]);
+  LOrigin := TIdVec3.Create(AOrigin[0], AOrigin[1], AOrigin[2]);
   LBrush := TMapBrush.Create;
   // a box 0..64 and the planes in front of the points: x = 64 and -x = 0 and so on
   LBrush.AddSide(MakeSide(1, 0, 0, -64, AMaterial, LOrigin));
@@ -140,9 +140,9 @@ begin
     LEntity.Epairs.SetValue('message', 'q3 sample');
     LEntity.AddPrimitive(BuildBrush([0, 0, 0], 'textures/base_wall/metal'));
     LBrush := TMapBrush.Create;
-    LBrush.AddSide(MakeSide(0.6, 0.8, 0, -100, 'textures/base_wall/oblique', TGeoVec3.Origin));
-    LBrush.AddSide(MakeSide(0, 0, 1, -32, 'textures/base_wall/oblique', TGeoVec3.Origin));
-    LBrush.AddSide(MakeSide(-0.6, -0.8, 0, 40, 'common/caulk', TGeoVec3.Origin));
+    LBrush.AddSide(MakeSide(0.6, 0.8, 0, -100, 'textures/base_wall/oblique', TIdVec3.Create(0, 0, 0)));
+    LBrush.AddSide(MakeSide(0, 0, 1, -32, 'textures/base_wall/oblique', TIdVec3.Create(0, 0, 0)));
+    LBrush.AddSide(MakeSide(-0.6, -0.8, 0, 40, 'common/caulk', TIdVec3.Create(0, 0, 0)));
     LBrush.Epairs.SetValue('ignored', 'pair of a brush');
     LEntity.AddPrimitive(LBrush);
     LPatch := TMapPatch.Create(3, 3);
@@ -150,7 +150,7 @@ begin
     for LColumn := 0 to 2 do
       for LRow := 0 to 2 do
       begin
-        LVertex.Position := TGeoVec3.Make(LColumn * 64, LRow * 64, (LColumn * LRow) * 16);
+        LVertex.Position := TIdVec3.Create(LColumn * 64, LRow * 64, (LColumn * LRow) * 16);
         LVertex.S := LColumn * 0.5;
         LVertex.T := LRow * 0.25;
         LPatch.Vertices[LRow * 3 + LColumn] := LVertex;
@@ -171,7 +171,7 @@ begin
     for LColumn := 0 to 2 do
       for LRow := 0 to 4 do
       begin
-        LVertex.Position := TGeoVec3.Make(LColumn * 8, LRow * 8, 4);
+        LVertex.Position := TIdVec3.Create(LColumn * 8, LRow * 8, 4);
         LVertex.S := LColumn;
         LVertex.T := LRow;
         LPatch.Vertices[LRow * 3 + LColumn] := LVertex;
@@ -276,17 +276,17 @@ end;
 
 procedure TTestMapQ3Writer.DovrebbeDareITrePuntiDiUnPianoNellOrdineGiusto;
 var
-  LPoint1, LPoint2, LPoint3: TGeoVec3;
+  LPoint1, LPoint2, LPoint3: TIdVec3;
   LPlane, LBack: TGeoPlane;
 begin
   // the three points of a plane give the plane back, whatever the direction of its normal
   LPlane := TGeoPlane.Make(0, 0, -1, 24);
-  TMapQ3BrushWriter.PlanePoints(LPlane, TGeoVec3.Origin, LPoint1, LPoint2, LPoint3);
+  TMapQ3BrushWriter.PlanePoints(LPlane, TIdVec3.Create(0, 0, 0), LPoint1, LPoint2, LPoint3);
   LBack := TGeoPlane.Make(0, 0, 0, 0);
   Assert.IsTrue(LBack.FromPoints(LPoint1, LPoint2, LPoint3));
   Assert.IsTrue(LPlane.Compare(LBack));
   LPlane := TGeoPlane.Make(0, 1, 0, 0);
-  TMapQ3BrushWriter.PlanePoints(LPlane, TGeoVec3.Make(10, 0, 0), LPoint1, LPoint2, LPoint3);
+  TMapQ3BrushWriter.PlanePoints(LPlane, TIdVec3.Create(10, 0, 0), LPoint1, LPoint2, LPoint3);
   Assert.AreEqual<Single>(10, LPoint2.X);
   Assert.AreEqual<Single>(0, LPoint2.Y);
 end;

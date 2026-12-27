@@ -41,7 +41,7 @@ type
 implementation
 
 uses
-  System.Math, DelphiDoom.Geometry.Types, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Plane,
+  System.Math, DelphiDoom.Geometry.Types, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Plane,
   DelphiDoom.Geometry.Pluecker, DelphiDoom.Geometry.TraceModel, DelphiDoom.Geometry.FloatMath,
   DelphiDoom.Collision.Types, DelphiDoom.Collision.Model, DelphiDoom.Collision.Model.Types,
   DelphiDoom.Collision.Sidedness;
@@ -62,7 +62,7 @@ var
   LBestPlane: Integer;
   LBestD: Single;
   LD: Single;
-  LPoint: TGeoVec3;
+  LPoint: TIdVec3;
 begin
   if ABrush.CheckCount = FCounter.Value then
     Exit(False);
@@ -136,7 +136,7 @@ var
   LV2: PCmVertex;
   LModel: TCollisionModel;
   LCount: Integer;
-  LPoint: TGeoVec3;
+  LPoint: TIdVec3;
 
   /// <summary>(Side >> n) &amp; 1 with the shift count wrapped like x86</summary>
   function BitOf(AValue: Cardinal; ABit: Integer): Cardinal;

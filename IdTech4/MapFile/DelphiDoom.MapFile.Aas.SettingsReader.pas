@@ -53,7 +53,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.IdLib.Text.Token,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.IdLib.Text.Token,
   DelphiDoom.IdLib.Text.Types;
 
 resourcestring
@@ -98,8 +98,8 @@ begin
     ALexer.Parse1DMatrix(3, LMins);
     ALexer.ExpectTokenString('-');
     ALexer.Parse1DMatrix(3, LMaxs);
-    ASettings.AddBoundingBox(TGeoBounds.Make(TGeoVec3.Make(LMins[0], LMins[1], LMins[2]),
-      TGeoVec3.Make(LMaxs[0], LMaxs[1], LMaxs[2])));
+    ASettings.AddBoundingBox(TGeoBounds.Make(TIdVec3.Create(LMins[0], LMins[1], LMins[2]),
+      TIdVec3.Create(LMaxs[0], LMaxs[1], LMaxs[2])));
   end;
   ALexer.Error('%s', [SEndOfFile]);
 end;
@@ -137,7 +137,7 @@ begin
     begin
       ALexer.ExpectTokenString('=');
       ALexer.Parse1DMatrix(3, LGravity);
-      ASettings.Gravity := TGeoVec3.Make(LGravity[0], LGravity[1], LGravity[2]);
+      ASettings.Gravity := TIdVec3.Create(LGravity[0], LGravity[1], LGravity[2]);
     end
     else if LToken.IsText('maxStepHeight') then
       ASettings.MaxStepHeight := ReadFloat(ALexer)

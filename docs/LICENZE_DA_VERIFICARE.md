@@ -13,7 +13,7 @@ Probabile codice scritto per il repository (contratti, registrazioni, test) o ri
 - `Framework\Matematica\IdLib\Hashing\DelphiDoom.IdLib.Hashing.Md4.pas`
 - `Framework\Matematica\IdLib\Hashing\DelphiDoom.IdLib.Hashing.Md5.pas`
 - `Framework\Matematica\IdLib\Hashing\DelphiDoom.IdLib.Hashing.Types.pas`
-- `Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.GeometryAdapter.pas`
+- `Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.GeometryAdapter.pas` (cancellata dalla #285: i tipi che convertiva sono uno solo)
 - `Framework\Formati\Texture\DelphiDoom.Texture.Dds.BlockDecoder.pas`
 - `Framework\Formati\Texture\DelphiDoom.Texture.Dds.Reader.pas`
 - `IdTech4\Decl\DelphiDoom.Decl.ArticulatedFigure.Intf.pas`

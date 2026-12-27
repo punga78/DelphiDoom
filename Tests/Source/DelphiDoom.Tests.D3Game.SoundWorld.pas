@@ -58,7 +58,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Decl.Sound.Types,
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Decl.Sound.Types,
   DelphiDoom.D3Sound.Types,
   DelphiDoom.D3Sound.Emitter, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.SoundListenerRunner;
 

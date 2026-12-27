@@ -27,7 +27,7 @@ unit DelphiDoom.D3Game.Weapon.Fire;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Scanner.IdDict,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Scanner.IdDict,
   DelphiDoom.D3Game.Missile.Intf, DelphiDoom.D3Game.Weapon.Intf, DelphiDoom.D3Game.SaveGame.Intf;
 
 type
@@ -138,8 +138,8 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Math.Math, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds,
-  DelphiDoom.Collision.Types, DelphiDoom.D3Game.ClipConvert;
+  System.SysUtils, DelphiDoom.IdLib.Math.Math, DelphiDoom.Geometry.Bounds,
+  DelphiDoom.Collision.Types;
 
 const
   SNoProjectile = 'No projectile defined on ''%s''';
@@ -156,9 +156,9 @@ const
 function Shrink(const AOwner, AProjectile: TGeoBounds): TGeoBounds;
 begin
   Result := TGeoBounds.Make(
-    TGeoVec3.Make(AOwner.Mins.X + AProjectile.Maxs.X, AOwner.Mins.Y + AProjectile.Maxs.Y,
+    TIdVec3.Create(AOwner.Mins.X + AProjectile.Maxs.X, AOwner.Mins.Y + AProjectile.Maxs.Y,
       AOwner.Mins.Z + AProjectile.Maxs.Z),
-    TGeoVec3.Make(AOwner.Maxs.X + AProjectile.Mins.X, AOwner.Maxs.Y + AProjectile.Mins.Y,
+    TIdVec3.Create(AOwner.Maxs.X + AProjectile.Mins.X, AOwner.Maxs.Y + AProjectile.Mins.Y,
       AOwner.Maxs.Z + AProjectile.Mins.Z));
 end;
 
@@ -336,17 +336,17 @@ begin
       LProjectile := FWorld.SpawnProjectile(FProjectileDefName);
     LProjectile.CreateAt(FHost.GetOwner, FMuzzleOrigin, LDir);
 
-    LProjectileBounds := LProjectile.GetBounds.Rotate(TD3ClipConvert.ToGeo(LProjectile.GetAxis));
+    LProjectileBounds := LProjectile.GetBounds.Rotate(LProjectile.GetAxis);
 
     // make sure the projectile starts inside the bounding box of the owner
     if LIndex = 0 then
     begin
       LMuzzlePos := FMuzzleOrigin + FPlayerViewAxis.Rows[0] * MUZZLE_FORWARD;
-      if Shrink(LOwnerBounds, LProjectileBounds).RayIntersection(TD3ClipConvert.ToGeo(LMuzzlePos),
-        TD3ClipConvert.ToGeo(FPlayerViewAxis.Rows[0]), LDistance) then
+      if Shrink(LOwnerBounds, LProjectileBounds).RayIntersection(LMuzzlePos,
+        FPlayerViewAxis.Rows[0], LDistance) then
         LStart := LMuzzlePos + LDistance * FPlayerViewAxis.Rows[0]
       else
-        LStart := TD3ClipConvert.ToId(LOwnerBounds.GetCenter);
+        LStart := LOwnerBounds.GetCenter;
       LTrace := FWorld.Translation(LStart, LMuzzlePos, LProjectile.GetClipModel, LProjectile.GetClipModelAxis,
         MASK_SHOT_RENDERMODEL, FHost.GetOwner);
       LMuzzlePos := LTrace.EndPos;

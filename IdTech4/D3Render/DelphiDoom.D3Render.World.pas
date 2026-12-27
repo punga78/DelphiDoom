@@ -22,7 +22,7 @@ unit DelphiDoom.D3Render.World;
 interface
 
 uses
-  System.Generics.Collections, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.IdLib.Core.Intf,
+  System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.IdLib.Core.Intf,
   DelphiDoom.MapFile.Proc.Intf, DelphiDoom.MapFile.Proc.ProcFile, DelphiDoom.D3Render.Types,
   DelphiDoom.D3Render.Frontend.Types, DelphiDoom.D3Render.Materials.Intf, DelphiDoom.D3Render.AreaTree,
   DelphiDoom.D3Render.PortalGraph, DelphiDoom.D3Render.AreaRefs, DelphiDoom.D3Render.EntityDefs,
@@ -99,7 +99,7 @@ type
     function Views: ID3RenderViews;
     // ID3RenderAreas
     function NumAreas: Integer;
-    function PointInArea(const APoint: TGeoVec3): Integer;
+    function PointInArea(const APoint: TIdVec3): Integer;
     function BoundsInAreas(const ABounds: TGeoBounds; var AAreas: TArray<Integer>; const AMaxAreas: Integer): Integer;
     function NumPortalsInArea(const AAreaNum: Integer): Integer;
     function GetPortal(const AAreaNum, APortalNum: Integer): TD3ExitPortal;
@@ -134,10 +134,10 @@ type
     function UseLightPortalFlow: Boolean;
     procedure SetUseLightPortalFlow(const AValue: Boolean);
     // ID3RenderDecals
-    procedure ProjectDecalOntoWorld(const AWinding: array of TGeoTexturedPoint; const AProjectionOrigin: TGeoVec3;
+    procedure ProjectDecalOntoWorld(const AWinding: array of TGeoTexturedPoint; const AProjectionOrigin: TIdVec3;
       const AParallel: Boolean; const AFadeDepth: Single; const AMaterialName: AnsiString; const AStartTime: Integer);
     procedure ProjectDecal(const AEntityHandle: Integer; const AWinding: array of TGeoTexturedPoint;
-      const AProjectionOrigin: TGeoVec3; const AParallel: Boolean; const AFadeDepth: Single;
+      const AProjectionOrigin: TIdVec3; const AParallel: Boolean; const AFadeDepth: Single;
       const AMaterialName: AnsiString; const AStartTime: Integer);
     procedure ProjectOverlay(const AEntityHandle: Integer; const ALocalTextureAxis: TD3OverlayAxes;
       const AMaterialName: AnsiString);
@@ -367,7 +367,7 @@ begin
   Result := FGraph.NumAreas;
 end;
 
-function TD3RenderWorld.PointInArea(const APoint: TGeoVec3): Integer;
+function TD3RenderWorld.PointInArea(const APoint: TIdVec3): Integer;
 begin
   Result := FTree.PointInArea(APoint);
 end;
@@ -576,7 +576,7 @@ begin
 end;
 
 procedure TD3RenderWorld.ProjectDecalOntoWorld(const AWinding: array of TGeoTexturedPoint;
-  const AProjectionOrigin: TGeoVec3; const AParallel: Boolean; const AFadeDepth: Single;
+  const AProjectionOrigin: TIdVec3; const AParallel: Boolean; const AFadeDepth: Single;
   const AMaterialName: AnsiString; const AStartTime: Integer);
 begin
   FDecalProjector.ProjectDecalOntoWorld(AWinding, AProjectionOrigin, AParallel, AFadeDepth, AMaterialName,
@@ -584,7 +584,7 @@ begin
 end;
 
 procedure TD3RenderWorld.ProjectDecal(const AEntityHandle: Integer; const AWinding: array of TGeoTexturedPoint;
-  const AProjectionOrigin: TGeoVec3; const AParallel: Boolean; const AFadeDepth: Single;
+  const AProjectionOrigin: TIdVec3; const AParallel: Boolean; const AFadeDepth: Single;
   const AMaterialName: AnsiString; const AStartTime: Integer);
 begin
   FDecalProjector.ProjectDecal(AEntityHandle, AWinding, AProjectionOrigin, AParallel, AFadeDepth, AMaterialName,

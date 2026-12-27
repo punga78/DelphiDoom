@@ -51,7 +51,7 @@ implementation
 
 uses
   System.SysUtils, System.Classes, System.IOUtils, System.Generics.Collections,
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Bounds,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Bounds,
   DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Transform, DelphiDoom.D3Render.LightDef,
   DelphiDoom.D3Render.Geometry.Types, DelphiDoom.D3Render.TriSurface.Intf, DelphiDoom.D3Render.SurfaceCleanup.Intf,
   DelphiDoom.D3Render.InteractionCull,
@@ -68,7 +68,7 @@ const
 type
   TScenario = record
     Light: TD3RenderLightParms;
-    EntityOrigin: TGeoVec3;
+    EntityOrigin: TIdVec3;
     Quarter: Integer;
     BackFaces: Boolean;
     Reverse: Boolean;
@@ -76,7 +76,7 @@ type
     // deform 2: the material asks for unsmoothed tangents (the dominant triangles)
     Unsmoothed: Boolean;
     Verts: TArray<TD3SourceVertex>;
-    Posed: TArray<TGeoVec3>;
+    Posed: TArray<TIdVec3>;
     Indexes: TArray<Integer>;
   end;
 
@@ -96,16 +96,16 @@ var
   LLine: string;
   LParts: TArray<string>;
   LVerts: TList<TD3SourceVertex>;
-  LPosed: TList<TGeoVec3>;
+  LPosed: TList<TIdVec3>;
   LIndexes: TList<Integer>;
   LVertex: TD3SourceVertex;
 begin
   Result := Default(TScenario);
   Result.Light.PointLight := True;
-  Result.Light.Axis := TGeoMat3.Identity;
+  Result.Light.Axis := TIdMat3.Identity;
   LLines := TStringList.Create;
   LVerts := TList<TD3SourceVertex>.Create;
-  LPosed := TList<TGeoVec3>.Create;
+  LPosed := TList<TIdVec3>.Create;
   LIndexes := TList<Integer>.Create;
   try
     LLines.LoadFromFile(AFileName);
@@ -116,13 +116,13 @@ begin
         Continue;
       if LParts[0] = 'light' then
       begin
-        Result.Light.Origin := TGeoVec3.Make(Num(LParts[1]), Num(LParts[2]), Num(LParts[3]));
-        Result.Light.LightRadius := TGeoVec3.Make(Num(LParts[4]), Num(LParts[5]), Num(LParts[6]));
-        Result.Light.LightCenter := TGeoVec3.Make(Num(LParts[7]), Num(LParts[8]), Num(LParts[9]));
+        Result.Light.Origin := TIdVec3.Create(Num(LParts[1]), Num(LParts[2]), Num(LParts[3]));
+        Result.Light.LightRadius := TIdVec3.Create(Num(LParts[4]), Num(LParts[5]), Num(LParts[6]));
+        Result.Light.LightCenter := TIdVec3.Create(Num(LParts[7]), Num(LParts[8]), Num(LParts[9]));
       end
       else if LParts[0] = 'entity' then
       begin
-        Result.EntityOrigin := TGeoVec3.Make(Num(LParts[1]), Num(LParts[2]), Num(LParts[3]));
+        Result.EntityOrigin := TIdVec3.Create(Num(LParts[1]), Num(LParts[2]), Num(LParts[3]));
         Result.Quarter := StrToInt(LParts[4]);
       end
       else if LParts[0] = 'backfaces' then
@@ -135,10 +135,10 @@ begin
         Result.Unsmoothed := LParts[1] = '2';
       end
       else if LParts[0] = 'p' then
-        LPosed.Add(TGeoVec3.Make(Num(LParts[1]), Num(LParts[2]), Num(LParts[3])))
+        LPosed.Add(TIdVec3.Create(Num(LParts[1]), Num(LParts[2]), Num(LParts[3])))
       else if LParts[0] = 'v' then
       begin
-        LVertex.Xyz := TGeoVec3.Make(Num(LParts[1]), Num(LParts[2]), Num(LParts[3]));
+        LVertex.Xyz := TIdVec3.Create(Num(LParts[1]), Num(LParts[2]), Num(LParts[3]));
         LVertex.S := Num(LParts[4]);
         LVertex.T := Num(LParts[5]);
         LVerts.Add(LVertex);
@@ -291,7 +291,7 @@ end;
 procedure RunScenario(const AScenario: TScenario; const ALines: TStrings; out ACpuVolume: TD3ShadowVolume);
 var
   LLight: TD3RenderLightLocal;
-  LAxis: TGeoMat3;
+  LAxis: TIdMat3;
   LMatrix: TD3Matrix4;
   LCleanup: ID3SurfaceCleanup;
   LTri: ID3TriSurface;
@@ -320,9 +320,9 @@ begin
       ALines.Add(LText);
     end;
 
-    LAxis := TGeoMat3.Identity;
+    LAxis := TIdMat3.Identity;
     for LIndex := 1 to AScenario.Quarter do
-      LAxis := LAxis * TGeoMat3.Make(0, 1, 0, -1, 0, 0, 0, 0, 1);
+      LAxis := LAxis * TIdMat3.Create(0, 1, 0, -1, 0, 0, 0, 0, 1);
     LMatrix := TD3Transform.AxisToModelMatrix(LAxis, AScenario.EntityOrigin);
 
     if AScenario.Deform then

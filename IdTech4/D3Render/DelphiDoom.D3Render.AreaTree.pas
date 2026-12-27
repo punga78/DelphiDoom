@@ -22,7 +22,7 @@ unit DelphiDoom.D3Render.AreaTree;
 interface
 
 uses
-  System.Generics.Collections, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Bounds,
+  System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Bounds,
   DelphiDoom.D3Render.Types;
 
 type
@@ -46,7 +46,7 @@ type
     function CommonChildrenArea(const ANodeNum, ADepth: Integer): Integer;
     procedure CollectAreas(const ANodeNum: Integer; const ABounds: TGeoBounds; var AAreas: TArray<Integer>;
       var ANumAreas: Integer; const AMaxAreas, ADepth: Integer);
-    procedure PushVolume(const ASphere: TGeoVec3; const ARadius: Single; const APoints: array of TGeoVec3;
+    procedure PushVolume(const ASphere: TIdVec3; const ARadius: Single; const APoints: array of TIdVec3;
       const ANumPoints, ANodeNum, ADepth: Integer; const AAreas: TList<Integer>);
   public
     /// <summary>
@@ -68,7 +68,7 @@ type
     /// <summary>r_useNodeCommonChildren (on by default)</summary>
     property UseCommonChildren: Boolean read FUseCommonChildren write FUseCommonChildren;
     /// <summary>The area of a point: 0 .. NumAreas-1, or -1 in solid or with no nodes (PointInArea)</summary>
-    function PointInArea(const APoint: TGeoVec3): Integer;
+    function PointInArea(const APoint: TIdVec3): Integer;
     /// <summary>
     ///   Fills <c>AAreas</c> with up to <c>AMaxAreas</c> different areas the box touches and returns how many
     ///   (BoundsInAreas); the array grows to <c>AMaxAreas</c> if it is shorter
@@ -79,7 +79,7 @@ type
     ///   (PushVolumeIntoTree: a bounding sphere, then the points against the planes; the points are not clipped,
     ///   so some slop occurs). Nothing with no nodes or no points
     /// </summary>
-    procedure PushVolumeIntoTree(const APoints: array of TGeoVec3; const ANumPoints: Integer;
+    procedure PushVolumeIntoTree(const APoints: array of TIdVec3; const ANumPoints: Integer;
       const AAreas: TList<Integer>);
   end;
 
@@ -169,7 +169,7 @@ begin
   FNodes[ANodeNum].CommonChildrenArea := Result;
 end;
 
-function TD3AreaTree.PointInArea(const APoint: TGeoVec3): Integer;
+function TD3AreaTree.PointInArea(const APoint: TIdVec3): Integer;
 var
   LNodeNum, LSteps: Integer;
   LDistance: Single;
@@ -254,7 +254,7 @@ begin
   CollectAreas(0, ABounds, AAreas, Result, AMaxAreas, 0);
 end;
 
-procedure TD3AreaTree.PushVolume(const ASphere: TGeoVec3; const ARadius: Single; const APoints: array of TGeoVec3;
+procedure TD3AreaTree.PushVolume(const ASphere: TIdVec3; const ARadius: Single; const APoints: array of TIdVec3;
   const ANumPoints, ANodeNum, ADepth: Integer; const AAreas: TList<Integer>);
 var
   LArea, LIndex, LCommon, LChild: Integer;
@@ -327,12 +327,12 @@ begin
   end;
 end;
 
-procedure TD3AreaTree.PushVolumeIntoTree(const APoints: array of TGeoVec3; const ANumPoints: Integer;
+procedure TD3AreaTree.PushVolumeIntoTree(const APoints: array of TIdVec3; const ANumPoints: Integer;
   const AAreas: TList<Integer>);
 var
   LIndex: Integer;
   LRadSquared, LLength: Single;
-  LMid, LDir: TGeoVec3;
+  LMid, LDir: TIdVec3;
 begin
   if (Length(FNodes) = 0) or (ANumPoints <= 0) then
     Exit;
@@ -349,7 +349,7 @@ begin
   for LIndex := 0 to ANumPoints - 1 do
   begin
     LDir := APoints[LIndex] - LMid;
-    LLength := LDir.Dot(LDir);
+    LLength := LDir * LDir;
     if LLength > LRadSquared then
       LRadSquared := LLength;
   end;

@@ -18,7 +18,7 @@ unit DelphiDoom.MapFile.PatchWriter;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.MapFile.Patch, DelphiDoom.MapFile.TextWriter;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MapFile.Patch, DelphiDoom.MapFile.TextWriter;
 
 type
   /// <summary>Writes a patch as patchDef3 (explicit subdivisions) or patchDef2</summary>
@@ -30,7 +30,7 @@ type
     ///   the patch are not written (the original does not write them)
     /// </summary>
     class procedure Write(const AOutput: TMapTextWriter; const APatch: TMapPatch;
-      const APrimitiveNumber: Integer; const AOrigin: TGeoVec3); static;
+      const APrimitiveNumber: Integer; const AOrigin: TIdVec3); static;
   end;
 
 implementation
@@ -41,7 +41,7 @@ uses
 { TMapPatchWriter }
 
 class procedure TMapPatchWriter.Write(const AOutput: TMapTextWriter; const APatch: TMapPatch;
-  const APrimitiveNumber: Integer; const AOrigin: TGeoVec3);
+  const APrimitiveNumber: Integer; const AOrigin: TIdVec3);
 var
   LColumn, LRow: Integer;
   LVertex: TMapPatchVertex;

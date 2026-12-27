@@ -123,7 +123,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.Collision.Types, DelphiDoom.D3Game.Clip,
+  DelphiDoom.Geometry.Bounds, DelphiDoom.Collision.Types, DelphiDoom.D3Game.Clip,
   DelphiDoom.D3Game.PlayerClipBody, DelphiDoom.D3Game.PlayerPhysicsOwner;
 
 const
@@ -183,8 +183,8 @@ begin
     Exit;
   // idPlayer::SetClipModel (not spectating): the origin of the clip model needs to be set before SetClipModel
   LHalf := FSettings.BoxWidth * D3_HALF;
-  LBounds.Mins := TGeoVec3.Make(-LHalf, -LHalf, 0);
-  LBounds.Maxs := TGeoVec3.Make(LHalf, LHalf, FSettings.NormalHeight);
+  LBounds.Mins := TIdVec3.Create(-LHalf, -LHalf, 0);
+  LBounds.Maxs := TIdVec3.Create(LHalf, LHalf, FSettings.NormalHeight);
   LBody := TD3PlayerClipBody.Create(LClip, FSelf, LBounds);
   LBody.Link(AOrigin, LBody.GetAxis);
   FPhysics := TD3PhysicsPlayer.Create(AHost, LBody, TD3PlayerPhysicsOwner.Create(FSelf, AGame),

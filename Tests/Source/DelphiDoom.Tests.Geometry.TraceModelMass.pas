@@ -37,7 +37,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.Winding,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.Winding,
   DelphiDoom.Geometry.TraceModel, DelphiDoom.Geometry.TraceModel.Mass;
 
 const
@@ -47,8 +47,8 @@ function BoxModel(const AMinX, AMinY, AMinZ, AMaxX, AMaxY, AMaxZ: Single): TTrac
 var
   LBounds: TGeoBounds;
 begin
-  LBounds.Mins := TGeoVec3.Make(AMinX, AMinY, AMinZ);
-  LBounds.Maxs := TGeoVec3.Make(AMaxX, AMaxY, AMaxZ);
+  LBounds.Mins := TIdVec3.Create(AMinX, AMinY, AMinZ);
+  LBounds.Maxs := TIdVec3.Create(AMaxX, AMaxY, AMaxZ);
   Result := TTraceModel.CreateBox(LBounds);
 end;
 
@@ -113,19 +113,19 @@ end;
 procedure TTestGeometryTraceModelMass.DovrebbeCostruireLInviluppoConvessoDiUnQuadrato;
 var
   LWinding: TGeoWinding;
-  LNormal: TGeoVec3;
+  LNormal: TIdVec3;
 begin
-  LNormal := TGeoVec3.Make(0, 0, -1);
+  LNormal := TIdVec3.Create(0, 0, -1);
   LWinding := TGeoWinding.Create;
   try
-    LWinding.AddToConvexHull(TGeoVec3.Make(0, 0, 0), LNormal);
-    LWinding.AddToConvexHull(TGeoVec3.Make(10, 0, 0), LNormal);
-    LWinding.AddToConvexHull(TGeoVec3.Make(10, 10, 0), LNormal);
-    LWinding.AddToConvexHull(TGeoVec3.Make(0, 10, 0), LNormal);
-    LWinding.AddToConvexHull(TGeoVec3.Make(5, 5, 0), LNormal);
+    LWinding.AddToConvexHull(TIdVec3.Create(0, 0, 0), LNormal);
+    LWinding.AddToConvexHull(TIdVec3.Create(10, 0, 0), LNormal);
+    LWinding.AddToConvexHull(TIdVec3.Create(10, 10, 0), LNormal);
+    LWinding.AddToConvexHull(TIdVec3.Create(0, 10, 0), LNormal);
+    LWinding.AddToConvexHull(TIdVec3.Create(5, 5, 0), LNormal);
     Assert.AreEqual(4, LWinding.NumPoints);
-    Assert.IsTrue(LWinding.PointInside(LNormal, TGeoVec3.Make(5, 5, 0), 0));
-    Assert.IsFalse(LWinding.PointInside(LNormal, TGeoVec3.Make(15, 5, 0), 0));
+    Assert.IsTrue(LWinding.PointInside(LNormal, TIdVec3.Create(5, 5, 0), 0));
+    Assert.IsFalse(LWinding.PointInside(LNormal, TIdVec3.Create(15, 5, 0), 0));
   finally
     LWinding.Free;
   end;

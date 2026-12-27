@@ -21,7 +21,7 @@ unit DelphiDoom.Audio.D3.Types;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3;
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3;
 
 const
   /// <summary>DOOM_TO_METERS: sound.h</summary>

@@ -20,7 +20,7 @@ unit DelphiDoom.D3Game.AF.JointResolver;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Models.Md5.JointMat,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Models.Md5.JointMat,
   DelphiDoom.Models.Anim.Animator, DelphiDoom.Decl.ArticulatedFigure.Intf;
 
 type

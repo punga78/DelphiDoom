@@ -18,7 +18,7 @@ unit DelphiDoom.Tests.D3Render.Frontend;
 interface
 
 uses
-  DUnitX.TestFramework, DelphiDoom.Geometry.Vec3, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Frontend.Types,
+  DUnitX.TestFramework, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Frontend.Types,
   DelphiDoom.D3Render.World.Intf, DelphiDoom.D3Render.Scenes.Intf, DelphiDoom.Tests.D3Render.FakeMaterials;
 
 type
@@ -30,9 +30,9 @@ type
     FMaterials: IInterface;
     FWorld: ID3RenderWorld;
     FScenes: ID3RenderScenes;
-    function Eye: TGeoVec3;
+    function Eye: TIdVec3;
     function Render: TD3SceneResult;
-    function AddBox(const AMaterial: AnsiString; const AOrigin: TGeoVec3; const AHalf: Single): Integer;
+    function AddBox(const AMaterial: AnsiString; const AOrigin: TIdVec3; const AHalf: Single): Integer;
     function AddLight(const AShader: AnsiString; const ARadius: Single): Integer;
     function FindLight(const AScene: TD3SceneResult; const AHandle: Integer; out ALight: TD3SceneLight): Boolean;
     class function HasHandle(const ASurfaces: TArray<TD3DrawSurf>; const AHandle: Integer): Boolean; static;
@@ -91,7 +91,7 @@ type
 implementation
 
 uses
-  System.SysUtils, System.Classes, System.IOUtils, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Bounds,
+  System.SysUtils, System.Classes, System.IOUtils, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Bounds,
   DelphiDoom.IdLib.Core.Intf,
   DelphiDoom.IdLib.IdLibFileSystem.Intf,
   DelphiDoom.Models.Md5.Intf, DelphiDoom.Models.Md5.Factory, DelphiDoom.D3Render.Factory,
@@ -120,12 +120,12 @@ const
 function Surface(const AMaterial: AnsiString; const AHalf: Single): TD3ModelSurface;
 begin
   Result.MaterialName := AMaterial;
-  Result.Bounds := TGeoBounds.Make(TGeoVec3.Make(-AHalf, -AHalf, -AHalf), TGeoVec3.Make(AHalf, AHalf, AHalf));
+  Result.Bounds := TGeoBounds.Make(TIdVec3.Create(-AHalf, -AHalf, -AHalf), TIdVec3.Create(AHalf, AHalf, AHalf));
   Result.NumIndexes := 36;
   Result.HasSilEdges := True;
 end;
 
-function Identity(const ATranslation: TGeoVec3): TD3JointMat;
+function Identity(const ATranslation: TIdVec3): TD3JointMat;
 begin
   FillChar(Result, SizeOf(Result), 0);
   Result[0] := 1;
@@ -158,10 +158,10 @@ begin
   FMaterialsObject := nil;
 end;
 
-function TTestD3RenderFrontend.Eye: TGeoVec3;
+function TTestD3RenderFrontend.Eye: TIdVec3;
 begin
   // low over the floor of area 0, looking along +x: the floor is seen from x = 96 on
-  Result := TGeoVec3.Make(64, 64, 32);
+  Result := TIdVec3.Create(64, 64, 32);
 end;
 
 function TTestD3RenderFrontend.Render: TD3SceneResult;
@@ -169,14 +169,14 @@ begin
   Result := FScenes.RenderScene(TD3RenderSample.View(Eye, 0));
 end;
 
-function TTestD3RenderFrontend.AddBox(const AMaterial: AnsiString; const AOrigin: TGeoVec3;
+function TTestD3RenderFrontend.AddBox(const AMaterial: AnsiString; const AOrigin: TIdVec3;
   const AHalf: Single): Integer;
 var
   LParms: TD3RenderEntityParms;
 begin
   LParms := Default(TD3RenderEntityParms);
   LParms.Model := TD3RenderModelFactory.CreateSurfaceModel('box', [Surface(AMaterial, AHalf)]);
-  LParms.Axis := TGeoMat3.Identity;
+  LParms.Axis := TIdMat3.Identity;
   LParms.Origin := AOrigin;
   Result := FWorld.Defs.AddEntityDef(LParms);
 end;
@@ -186,10 +186,10 @@ var
   LParms: TD3RenderLightParms;
 begin
   LParms := Default(TD3RenderLightParms);
-  LParms.Origin := TGeoVec3.Make(64, 64, 64);
-  LParms.Axis := TGeoMat3.Identity;
+  LParms.Origin := TIdVec3.Create(64, 64, 64);
+  LParms.Axis := TIdMat3.Identity;
   LParms.PointLight := True;
-  LParms.LightRadius := TGeoVec3.Make(ARadius, ARadius, ARadius);
+  LParms.LightRadius := TIdVec3.Create(ARadius, ARadius, ARadius);
   LParms.Shader := AShader;
   Result := FWorld.Defs.AddLightDef(LParms);
 end;
@@ -224,7 +224,7 @@ var
   LHandle: Integer;
 begin
   // the portal between area 0 and area 1, at x = 128
-  LHandle := FWorld.Portals.FindPortal(TGeoBounds.Make(TGeoVec3.Make(127, 1, 1), TGeoVec3.Make(129, 127, 127)));
+  LHandle := FWorld.Portals.FindPortal(TGeoBounds.Make(TIdVec3.Create(127, 1, 1), TIdVec3.Create(129, 127, 127)));
   Assert.IsTrue(LHandle > 0);
   FWorld.Portals.SetPortalState(LHandle, D3_PS_BLOCK_ALL);
 end;
@@ -270,7 +270,7 @@ var
 begin
   FMaterialsObject.SetMaterial(TD3FakeMaterials.Info(SGlass, 10, TD3MaterialCoverage.Translucent));
   // a glass box in front of the eye, in area 0
-  LGlass := AddBox(SGlass, TGeoVec3.Make(110, 64, 32), 8);
+  LGlass := AddBox(SGlass, TIdVec3.Create(110, 64, 32), 8);
   LScene := Render;
   Assert.IsTrue(HasHandle(LScene.DrawSurfs, LGlass));
   // the translucent surface (sort 10) is drawn last
@@ -288,7 +288,7 @@ var
   LFirst, LSecond: TD3SceneResult;
   LIndex: Integer;
 begin
-  AddBox(SFloor, TGeoVec3.Make(110, 64, 32), 8);
+  AddBox(SFloor, TIdVec3.Create(110, 64, 32), 8);
   AddLight('', 100);
   LFirst := Render;
   LSecond := Render;
@@ -431,7 +431,7 @@ var
   LHandle, LGlass: Integer;
 begin
   FMaterialsObject.SetMaterial(TD3FakeMaterials.Info(SGlass, 10, TD3MaterialCoverage.Translucent));
-  LGlass := AddBox(SGlass, TGeoVec3.Make(110, 64, 32), 8);
+  LGlass := AddBox(SGlass, TIdVec3.Create(110, 64, 32), 8);
   LHandle := AddLight('', 100);
   LScene := Render;
   Assert.IsTrue(FindLight(LScene, LHandle, LLight));
@@ -451,7 +451,7 @@ begin
   LInfo := TD3FakeMaterials.Info(SDecal, 0, TD3MaterialCoverage.Opaque);
   LInfo.NoSelfShadow := True;
   FMaterialsObject.SetMaterial(LInfo);
-  LBox := AddBox(SDecal, TGeoVec3.Make(110, 64, 32), 8);
+  LBox := AddBox(SDecal, TIdVec3.Create(110, 64, 32), 8);
   LHandle := AddLight('', 100);
   LScene := Render;
   Assert.IsTrue(FindLight(LScene, LHandle, LLight));
@@ -469,15 +469,15 @@ var
   LHandle, LBox, LArea: Integer;
   LShadow: TD3ModelSurface;
 begin
-  LBox := AddBox(SFloor, TGeoVec3.Make(110, 64, 32), 8);
+  LBox := AddBox(SFloor, TIdVec3.Create(110, 64, 32), 8);
   LParms := Default(TD3RenderLightParms);
-  LParms.Origin := TGeoVec3.Make(64, 64, 64);
-  LParms.Axis := TGeoMat3.Identity;
+  LParms.Origin := TIdVec3.Create(64, 64, 64);
+  LParms.Axis := TIdMat3.Identity;
   LParms.PointLight := True;
-  LParms.LightRadius := TGeoVec3.Make(100, 100, 100);
+  LParms.LightRadius := TIdVec3.Create(100, 100, 100);
   // a prelight shadow model in front of the eye (any model with bounds will do)
   LShadow := Surface(SFloor, 0);
-  LShadow.Bounds := TGeoBounds.Make(TGeoVec3.Make(90, 40, 0), TGeoVec3.Make(130, 90, 60));
+  LShadow.Bounds := TGeoBounds.Make(TIdVec3.Create(90, 40, 0), TIdVec3.Create(130, 90, 60));
   LParms.PrelightModel := TD3RenderModelFactory.CreateSurfaceModel('_prelight_test', [LShadow]);
   LHandle := FWorld.Defs.AddLightDef(LParms);
   LScene := Render;
@@ -497,7 +497,7 @@ var
   LFound: Boolean;
 begin
   // a box in area 1, inside the box of the light (x up to 164), behind the closed portal
-  LBox := AddBox(SFloor, TGeoVec3.Make(150, 64, 32), 8);
+  LBox := AddBox(SFloor, TIdVec3.Create(150, 64, 32), 8);
   AddLight('', 100);
   CloseFirstPortal;
   LScene := Render;
@@ -518,14 +518,14 @@ var
   LLight, LBox, LBefore: Integer;
   LParms: TD3RenderEntityParms;
 begin
-  LBox := AddBox(SFloor, TGeoVec3.Make(110, 64, 32), 8);
+  LBox := AddBox(SFloor, TIdVec3.Create(110, 64, 32), 8);
   LLight := AddLight('', 100);
   Render;
   LBefore := FScenes.NumInteractions;
   Assert.IsTrue(LBefore > 0);
   // moving the box frees its one interaction
   Assert.IsTrue(FWorld.Defs.GetRenderEntity(LBox, LParms));
-  LParms.Origin := TGeoVec3.Make(100, 64, 32);
+  LParms.Origin := TIdVec3.Create(100, 64, 32);
   FWorld.Defs.UpdateEntityDef(LBox, LParms);
   Assert.AreEqual(LBefore - 1, FScenes.NumInteractions);
   // the next view makes it again
@@ -548,10 +548,10 @@ begin
   LModel := TMd5Factory.CreateModelParser.Parse(SMesh, 'models/t/body.md5mesh');
   LParms := Default(TD3RenderEntityParms);
   LParms.Model := TD3RenderModelFactory.CreateMd5Model(LModel, FMaterialsObject as ID3RenderMaterials, nil);
-  LParms.Axis := TGeoMat3.Identity;
-  LParms.Origin := TGeoVec3.Make(110, 64, 16);
+  LParms.Axis := TIdMat3.Identity;
+  LParms.Origin := TIdVec3.Create(110, 64, 16);
   // the pose of the game: the root at the origin, the head joint above it
-  LParms.Joints := [Identity(TGeoVec3.Make(0, 0, 0)), Identity(TGeoVec3.Make(0, 0, 64))];
+  LParms.Joints := [Identity(TIdVec3.Create(0, 0, 0)), Identity(TIdVec3.Create(0, 0, 64))];
   LHandle := FWorld.Defs.AddEntityDef(LParms);
   LScene := Render;
   LFound := False;
@@ -574,8 +574,8 @@ begin
   LModel := TMd5Factory.CreateModelParser.Parse(SMesh, 'models/t/body.md5mesh');
   LParms := Default(TD3RenderEntityParms);
   LParms.Model := TD3RenderModelFactory.CreateMd5Model(LModel, FMaterialsObject as ID3RenderMaterials, nil);
-  LParms.Axis := TGeoMat3.Identity;
-  LParms.Origin := TGeoVec3.Make(110, 64, 16);
+  LParms.Axis := TIdMat3.Identity;
+  LParms.Origin := TIdVec3.Create(110, 64, 16);
   LHandle := FWorld.Defs.AddEntityDef(LParms);
   LScene := Render;
   Assert.IsFalse(HasHandle(LScene.DrawSurfs, LHandle));
@@ -590,15 +590,15 @@ var
   LSurfaces: ID3RenderModelSurfaces;
   LGeometry: ID3RenderModelGeometry;
   LTri: ID3TriSurface;
-  LVerts: TArray<TGeoVec3>;
+  LVerts: TArray<TIdVec3>;
 begin
   LModel := TMd5Factory.CreateModelParser.Parse(SMesh, 'models/t/body.md5mesh');
   Assert.IsTrue(Supports(TD3RenderModelFactory.CreateMd5Model(LModel, FMaterialsObject as ID3RenderMaterials, nil),
     ID3DynamicRenderModel, LDynamic));
   LParms := Default(TD3RenderEntityParms);
-  LParms.Axis := TGeoMat3.Identity;
+  LParms.Axis := TIdMat3.Identity;
   // the root moved by (10 20 30): every weight is on the root
-  LParms.Joints := [Identity(TGeoVec3.Make(10, 20, 30)), Identity(TGeoVec3.Make(10, 20, 94))];
+  LParms.Joints := [Identity(TIdVec3.Create(10, 20, 30)), Identity(TIdVec3.Create(10, 20, 94))];
   LPosed := LDynamic.InstantiateDynamicModel(LParms);
   Assert.IsTrue(Supports(LPosed, ID3RenderModelSurfaces, LSurfaces));
   Assert.IsTrue(Supports(LPosed, ID3RenderModelGeometry, LGeometry));

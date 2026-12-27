@@ -21,7 +21,7 @@ unit DelphiDoom.D3Render.RenderModelDecal;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.TexturedWinding, DelphiDoom.D3Render.Types,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.TexturedWinding, DelphiDoom.D3Render.Types,
   DelphiDoom.D3Render.Frontend.Types, DelphiDoom.D3Render.Materials.Intf, DelphiDoom.D3Render.Decal.Types;
 
 const
@@ -95,7 +95,7 @@ type
     ///   DecalPointCull: for every vertex one bit for each plane it is behind (the sign bit of the distance: -0
     ///   counts), then the six low bits flipped
     /// </summary>
-    class function PointCull(const APlanes: array of TGeoPlane; const AVerts: TArray<TGeoVec3>): TArray<Byte>; static;
+    class function PointCull(const APlanes: array of TGeoPlane; const AVerts: TArray<TIdVec3>): TArray<Byte>; static;
     /// <summary>The next block of the chain, nil at the end</summary>
     property Next: TD3RenderModelDecal read FNext;
     /// <summary>The material of the block, empty when it has none yet</summary>
@@ -249,7 +249,7 @@ begin
 end;
 
 class function TD3RenderModelDecal.PointCull(const APlanes: array of TGeoPlane;
-  const AVerts: TArray<TGeoVec3>): TArray<Byte>;
+  const AVerts: TArray<TIdVec3>): TArray<Byte>;
 var
   LIndex, LPlane: Integer;
   LBits: Byte;
@@ -279,12 +279,12 @@ var
   LSurfaceNum, LIndex, LTriangle, LCorner, LPlane, LOrBits: Integer;
   LV1, LV2, LV3: Integer;
   LCullBits: TArray<Byte>;
-  LVerts: TArray<TGeoVec3>;
+  LVerts: TArray<TIdVec3>;
   LIndexes: TArray<Integer>;
   LFacePlanes: TArray<TGeoPlane>;
   LWinding: TGeoTexturedWinding;
   LPoint: TGeoTexturedPoint;
-  LDir: TGeoVec3;
+  LDir: TIdVec3;
   LScale: Single;
 begin
   if not Supports(AModel, ID3RenderModelSurfaces, LSurfaces) or
@@ -333,7 +333,7 @@ begin
         end;
 
         // skip back facing triangles
-        if LFacePlanes[LTriangle].Normal.Dot(ALocalInfo.BoundingPlanes[D3_NUM_DECAL_BOUNDING_PLANES - 2].Normal) <
+        if (LFacePlanes[LTriangle].Normal * ALocalInfo.BoundingPlanes[D3_NUM_DECAL_BOUNDING_PLANES - 2].Normal) <
           BACK_FACE_LIMIT then
         begin
           Inc(LIndex, 3);

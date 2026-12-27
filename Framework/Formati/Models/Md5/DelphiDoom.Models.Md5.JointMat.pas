@@ -23,7 +23,7 @@ interface
 uses
   DelphiDoom.IdLib.Math.Vec3,
   DelphiDoom.IdLib.Math.Vec4,
-  DelphiDoom.MathCore.Float.Mat3,
+  DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.Models.Md5.JointQuat;
 
 type

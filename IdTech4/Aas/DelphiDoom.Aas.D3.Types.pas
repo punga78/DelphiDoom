@@ -18,7 +18,7 @@ unit DelphiDoom.Aas.D3.Types;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.MapFile.Aas.Types,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.MapFile.Aas.Types,
   DelphiDoom.MapFile.Aas.Reachability;
 
 const
@@ -52,11 +52,11 @@ type
     /// <summary>One of the PATHTYPE_ constants (type)</summary>
     Kind: Integer;
     /// <summary>Point the AI should move towards</summary>
-    MoveGoal: TGeoVec3;
+    MoveGoal: TIdVec3;
     /// <summary>Number of the area the AI should move towards</summary>
     MoveAreaNum: Integer;
     /// <summary>Secondary move goal for complex navigation</summary>
-    SecondaryGoal: TGeoVec3;
+    SecondaryGoal: TIdVec3;
     /// <summary>The reachability used for navigation; nil if none. Not owned: it belongs to the file</summary>
     Reachability: TAasReachability;
   end;
@@ -64,7 +64,7 @@ type
   /// <summary>aasGoal_t</summary>
   TAasGoal = record
     AreaNum: Integer;
-    Origin: TGeoVec3;
+    Origin: TIdVec3;
   end;
 
   /// <summary>

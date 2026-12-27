@@ -33,7 +33,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Bounds,
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Bounds,
   DelphiDoom.MapFile.Aas.Types, DelphiDoom.MapFile.Aas.Area, DelphiDoom.MapFile.Aas.Reachability,
   DelphiDoom.MapFile.Aas.Geometry, DelphiDoom.MapFile.Aas.Settings, DelphiDoom.Scanner.IdDict;
 
@@ -47,7 +47,7 @@ var
   LArea: TAasArea;
   LReach: TAasReachability;
   LIndex, LKey: Integer;
-  LStart, LEnd: TGeoVec3;
+  LStart, LEnd: TIdVec3;
   LPair: TIdKeyValue;
 begin
   LArea := AFile.Areas[AIndex];
@@ -117,7 +117,7 @@ class procedure TAasDump.Dump(const AFile: TAasFile; const AOutput: TStrings; co
 var
   LIndex: Integer;
   LPlane: TGeoPlane;
-  LVertex, LCenter: TGeoVec3;
+  LVertex, LCenter: TIdVec3;
   LFace: TAasFace;
   LArea: TAasArea;
   LBounds: TGeoBounds;

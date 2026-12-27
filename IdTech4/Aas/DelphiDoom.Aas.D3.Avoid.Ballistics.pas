@@ -18,7 +18,7 @@ unit DelphiDoom.Aas.D3.Avoid.Ballistics;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3;
+  DelphiDoom.IdLib.Math.Vec3;
 
 type
   /// <summary>ballistics_t: a way to hit the target with a projectile of the given speed</summary>
@@ -39,10 +39,10 @@ type
     ///   The number (0, 1 or 2) of the shots that reach the target; they are stored from the first of
     ///   <c>ABallistics</c>, which holds at least two
     /// </summary>
-    class function Solve(const AStart, AEnd: TGeoVec3; const ASpeed, AGravity: Single;
+    class function Solve(const AStart, AEnd: TIdVec3; const ASpeed, AGravity: Single;
       var ABallistics: array of TAvoidBallistic): Integer; static;
     /// <summary>The maximum height of a trajectory with the vertical speed given (HeightForTrajectory)</summary>
-    class function HeightForTrajectory(const AStart: TGeoVec3; const AZVel, AGravity: Single): Single; static;
+    class function HeightForTrajectory(const AStart: TIdVec3; const AZVel, AGravity: Single): Single; static;
   end;
 
 implementation
@@ -52,7 +52,7 @@ uses
 
 { TAvoidBallistics }
 
-class function TAvoidBallistics.Solve(const AStart, AEnd: TGeoVec3; const ASpeed, AGravity: Single;
+class function TAvoidBallistics.Solve(const AStart, AEnd: TIdVec3; const ASpeed, AGravity: Single;
   var ABallistics: array of TAvoidBallistic): Integer;
 var
   LIndex, LNumber: Integer;
@@ -96,7 +96,7 @@ begin
   Result := LNumber;
 end;
 
-class function TAvoidBallistics.HeightForTrajectory(const AStart: TGeoVec3; const AZVel, AGravity: Single): Single;
+class function TAvoidBallistics.HeightForTrajectory(const AStart: TIdVec3; const AZVel, AGravity: Single): Single;
 var
   LTime: Single;
 begin

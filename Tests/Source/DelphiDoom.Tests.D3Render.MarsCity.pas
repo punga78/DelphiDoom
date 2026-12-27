@@ -18,7 +18,7 @@ unit DelphiDoom.Tests.D3Render.MarsCity;
 interface
 
 uses
-  DUnitX.TestFramework, DelphiDoom.Geometry.Vec3, DelphiDoom.D3Render.World.Intf;
+  DUnitX.TestFramework, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.D3Render.World.Intf;
 
 type
   [TestFixture]
@@ -27,7 +27,7 @@ type
   TTestD3RenderMarsCity = class
   strict private
     class var FWorld: ID3RenderWorld;
-    class var FStart: TGeoVec3;
+    class var FStart: TIdVec3;
     class var FYaw: Single;
     class var FTried: Boolean;
     class function Load: Boolean; static;
@@ -37,7 +37,7 @@ type
     /// <summary>The folder of pak000.pk4, '' if there is none</summary>
     class function Base: string; static;
     /// <summary>The origin of the first info_player_start in the text of a .map</summary>
-    class function PlayerStart(const AMap: AnsiString): TGeoVec3; static;
+    class function PlayerStart(const AMap: AnsiString): TIdVec3; static;
     [SetupFixture]
     procedure SetupFixture;
     [TearDownFixture]
@@ -55,7 +55,7 @@ type
 implementation
 
 uses
-  System.SysUtils, System.IOUtils, System.Zip, System.Math, DelphiDoom.Geometry.Mat3, DelphiDoom.IdLib.Core.Intf,
+  System.SysUtils, System.IOUtils, System.Zip, System.Math, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.IdLib.Core.Intf,
   DelphiDoom.IdLib.IdLibFileSystem.Intf,
   DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Factory, DelphiDoom.Tests.IdLib.Fakes,
   DelphiDoom.Tests.D3Render.Sample;
@@ -128,7 +128,7 @@ begin
   end;
 end;
 
-class function TTestD3RenderMarsCity.PlayerStart(const AMap: AnsiString): TGeoVec3;
+class function TTestD3RenderMarsCity.PlayerStart(const AMap: AnsiString): TIdVec3;
 var
   LPos: Integer;
   LParts: TArray<string>;
@@ -141,7 +141,7 @@ begin
   while (LPos > 1) and (AMap[LPos] <> '{') do
     Dec(LPos);
   LParts := KeyValue(AMap, LPos, 'origin').Split([' '], TStringSplitOptions.ExcludeEmpty);
-  Result := TGeoVec3.Make(StrToFloat(LParts[0], LFormat), StrToFloat(LParts[1], LFormat),
+  Result := TIdVec3.Create(StrToFloat(LParts[0], LFormat), StrToFloat(LParts[1], LFormat),
     StrToFloat(LParts[2], LFormat));
 end;
 
@@ -181,7 +181,7 @@ begin
   while (LPos > 1) and (LMap[LPos] <> '{') do
     Dec(LPos);
   LParts := KeyValue(LMap, LPos, 'origin').Split([' '], TStringSplitOptions.ExcludeEmpty);
-  FStart := TGeoVec3.Make(StrToFloat(LParts[0], LFormat), StrToFloat(LParts[1], LFormat),
+  FStart := TIdVec3.Create(StrToFloat(LParts[0], LFormat), StrToFloat(LParts[1], LFormat),
     StrToFloat(LParts[2], LFormat));
   FYaw := StrToFloatDef(KeyValue(LMap, LPos, 'angle'), 0, LFormat);
   System.Writeln(System.SysUtils.Format(
@@ -204,7 +204,7 @@ end;
 
 function TTestD3RenderMarsCity.ViewAreas(const AYaw: Single): TArray<Integer>;
 var
-  LEye: TGeoVec3;
+  LEye: TIdVec3;
 begin
   LEye := FStart;
   LEye.Z := LEye.Z + EYE_HEIGHT;
@@ -261,7 +261,7 @@ end;
 procedure TTestD3RenderMarsCity.DovrebbeMettereIlPuntoDiPartenzaInUnArea;
 var
   LArea: Integer;
-  LPoint: TGeoVec3;
+  LPoint: TIdVec3;
 begin
   if not Load then
   begin
@@ -274,13 +274,13 @@ begin
   System.Writeln(Format('mars_city1: the eye of info_player_start is in area %d', [LArea]));
   Assert.IsTrue((LArea >= 0) and (LArea < FWorld.Areas.NumAreas));
   // far out of the map is solid
-  Assert.AreEqual(-1, FWorld.Areas.PointInArea(TGeoVec3.Make(100000, 100000, 100000)));
+  Assert.AreEqual(-1, FWorld.Areas.PointInArea(TIdVec3.Create(100000, 100000, 100000)));
 end;
 
 procedure TTestD3RenderMarsCity.DovrebbeVedereLeAreeDallaPartenza;
 var
   LAreas: TArray<Integer>;
-  LEye: TGeoVec3;
+  LEye: TIdVec3;
   LArea: Integer;
 begin
   if not Load then

@@ -13,7 +13,7 @@ unit DelphiDoom.Tests.Aas.D3.Support;
 interface
 
 uses
-  System.SysUtils, System.Classes, DelphiDoom.Geometry.Vec3, DelphiDoom.IdLib.Core.Intf,
+  System.SysUtils, System.Classes, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Core.Intf,
   DelphiDoom.MapFile.Aas.AasFile, DelphiDoom.Aas.D3.Intf;
 
 type
@@ -48,7 +48,7 @@ function D3DataFolder: string;
 function D3LoadFile(const AName: string; const ACrc: Cardinal = 0): TAasFile;
 /// <summary>The bits of a float as the tool of the C prints them: #xxxxxxxx</summary>
 function D3Bits(const AValue: Single): string;
-function D3VectorBits(const AValue: TGeoVec3): string;
+function D3VectorBits(const AValue: TIdVec3): string;
 
 implementation
 
@@ -119,7 +119,7 @@ begin
   Result := '#' + LowerCase(IntToHex(PCardinal(@LValue)^, 8));
 end;
 
-function D3VectorBits(const AValue: TGeoVec3): string;
+function D3VectorBits(const AValue: TIdVec3): string;
 begin
   Result := D3Bits(AValue.X) + ' ' + D3Bits(AValue.Y) + ' ' + D3Bits(AValue.Z);
 end;

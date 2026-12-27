@@ -63,7 +63,7 @@ implementation
 uses
   DelphiDoom.IdLib.Core.Exceptions, DelphiDoom.Models.Static.Types, DelphiDoom.Models.Static.Factory,
   DelphiDoom.Models.Static.Ase.Types, DelphiDoom.Models.Static.Triangles,
-  DelphiDoom.Models.Static.ModelFinisher, DelphiDoom.Geometry.Vec3, DelphiDoom.Collision.Builder,
+  DelphiDoom.Models.Static.ModelFinisher, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Collision.Builder,
   DelphiDoom.Collision.Factory, DelphiDoom.D3Game.ModelPathResolver;
 
 const
@@ -126,7 +126,7 @@ begin
     Result[LIndex].Indexes := LSurface.Triangles.Indexes;
     SetLength(Result[LIndex].Positions, LSurface.Triangles.NumVerts);
     for LVertex := 0 to LSurface.Triangles.NumVerts - 1 do
-      Result[LIndex].Positions[LVertex] := TGeoVec3.Make(LSurface.Triangles.Verts[LVertex].Xyz.X,
+      Result[LIndex].Positions[LVertex] := TIdVec3.Create(LSurface.Triangles.Verts[LVertex].Xyz.X,
         LSurface.Triangles.Verts[LVertex].Xyz.Y, LSurface.Triangles.Verts[LVertex].Xyz.Z);
   end;
 end;

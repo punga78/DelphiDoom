@@ -25,7 +25,7 @@ interface
 
 uses
   System.SysUtils, System.Generics.Collections, DelphiDoom.IdLib.Containers.LinkList, DelphiDoom.IdLib.Math.Vec3,
-  DelphiDoom.MathCore.Float.Angles, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Scanner.IdDict, DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.Intf,
+  DelphiDoom.MathCore.Float.Angles, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Scanner.IdDict, DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.Intf,
   DelphiDoom.D3Game.RefSound, DelphiDoom.D3Game.SoundEmitter, DelphiDoom.D3Game.SoundShaders.Intf,
   DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Physics.Intf,
   DelphiDoom.D3Game.Physics.Impact.Intf, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Types, DelphiDoom.Collision.Types,
@@ -788,8 +788,7 @@ type
 implementation
 
 uses
-  DelphiDoom.IdLib.Text.Strings, DelphiDoom.MathCore.Float.Conversions, DelphiDoom.Geometry.TraceModel,
-  DelphiDoom.Geometry.Vec3, DelphiDoom.D3Game.PhysicsStatic, DelphiDoom.D3Game.ClipConvert,
+  DelphiDoom.IdLib.Text.Strings, DelphiDoom.MathCore.Float.Conversions, DelphiDoom.Geometry.TraceModel, DelphiDoom.D3Game.PhysicsStatic,
   DelphiDoom.D3Game.Dormancy.Intf, DelphiDoom.Decl.Material.Types, DelphiDoom.D3Game.Push,
   DelphiDoom.D3Game.GamePush.Intf, DelphiDoom.D3Game.HudGuis.Intf, DelphiDoom.D3Game.EntityGuis.Intf;
 
@@ -1320,7 +1319,7 @@ var
   LTraceModel: TTraceModel;
   LBounds: TGeoBounds;
 begin
-  LBounds := TGeoBounds.Make(TD3ClipConvert.ToGeo(AMins), TD3ClipConvert.ToGeo(AMaxs));
+  LBounds := TGeoBounds.Make(AMins, AMaxs);
   LTraceModel := TTraceModel.Create;
   try
     LNumSides := FSpawnArgs.GetInt('cylinder', '0');
@@ -1407,11 +1406,11 @@ begin
     Exit;
 
   LTrace := Default(TCollisionTrace);
-  LTrace.EndPos := TD3ClipConvert.ToGeo(GetPhysics.GetOrigin);
-  LTrace.EndAxis := TD3ClipConvert.ToGeo(GetPhysics.GetAxis);
+  LTrace.EndPos := GetPhysics.GetOrigin;
+  LTrace.EndAxis := GetPhysics.GetAxis;
 
-  LBounds.Mins := TD3ClipConvert.ToGeo(GetPhysics.GetAbsBoundsMin);
-  LBounds.Maxs := TD3ClipConvert.ToGeo(GetPhysics.GetAbsBoundsMax);
+  LBounds.Mins := GetPhysics.GetAbsBoundsMin;
+  LBounds.Maxs := GetPhysics.GetAbsBoundsMax;
 
   LNumEntities := 0;
   LModels := TList<TD3ClipModel>.Create;

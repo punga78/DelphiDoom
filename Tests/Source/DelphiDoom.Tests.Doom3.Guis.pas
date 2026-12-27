@@ -52,8 +52,8 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Core.Intf, DelphiDoom.IdLib.Math.Vec2, DelphiDoom.Geometry.Vec3,
-  DelphiDoom.Geometry.Mat3, DelphiDoom.Decl.Intf, DelphiDoom.Decl.Factory,
+  System.SysUtils, DelphiDoom.IdLib.Core.Intf, DelphiDoom.IdLib.Math.Vec2, DelphiDoom.IdLib.Math.Vec3,
+  DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Decl.Intf, DelphiDoom.Decl.Factory,
   DelphiDoom.Gui.Material.Intf, DelphiDoom.Gui.DeviceContext.Intf, DelphiDoom.Gui.Cvars, DelphiDoom.Gui.Regs.Intf,
   DelphiDoom.Gui.UserInterface, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Frontend.Types,
   DelphiDoom.D3Render.Defs.Intf, DelphiDoom.D3Render.TriSurface, DelphiDoom.D3Render.TexturedTriSurface,
@@ -104,8 +104,8 @@ end;
 function TFakeDefs.GetRenderEntity(const AHandle: Integer; out AParms: TD3RenderEntityParms): Boolean;
 begin
   AParms := Default(TD3RenderEntityParms);
-  AParms.Axis := TGeoMat3.Identity;
-  AParms.Origin := TGeoVec3.Make(0, 0, 0);
+  AParms.Axis := TIdMat3.Identity;
+  AParms.Origin := TIdVec3.Create(0, 0, 0);
   Result := AHandle = ENTITY_HANDLE;
 end;
 
@@ -157,12 +157,12 @@ function WallScene(const ATextured: Boolean): TD3SceneResult;
 var
   LGui: TD3GuiSurface;
   LSurface: TD3DrawSurf;
-  LVerts: TArray<TGeoVec3>;
+  LVerts: TArray<TIdVec3>;
   LIndexes: TArray<Integer>;
 begin
   // a wall in the plane x = 100 with st from 0 to 1, the surface 0 of the entity
-  LVerts := [TGeoVec3.Make(100, -32, 64), TGeoVec3.Make(100, 32, 64), TGeoVec3.Make(100, 32, 16),
-    TGeoVec3.Make(100, -32, 16)];
+  LVerts := [TIdVec3.Create(100, -32, 64), TIdVec3.Create(100, 32, 64), TIdVec3.Create(100, 32, 16),
+    TIdVec3.Create(100, -32, 16)];
   LIndexes := [0, 1, 2, 0, 2, 3];
   LSurface := Default(TD3DrawSurf);
   LSurface.EntityHandle := ENTITY_HANDLE;
@@ -186,7 +186,7 @@ end;
 function WallView: TD3RenderView;
 begin
   Result := Default(TD3RenderView);
-  Result.ViewAxis := TGeoMat3.Identity;
+  Result.ViewAxis := TIdMat3.Identity;
   Result.FovX := 90;
   Result.FovY := 90;
   Result.ZNear := 3;

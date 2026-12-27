@@ -49,7 +49,7 @@ type
 implementation
 
 uses
-  System.SysUtils, System.Classes, DelphiDoom.IdLib.Math.Vec2, DelphiDoom.Geometry.Vec3,
+  System.SysUtils, System.Classes, DelphiDoom.IdLib.Math.Vec2, DelphiDoom.IdLib.Math.Vec3,
   DelphiDoom.Geometry.Types, DelphiDoom.Geometry.DrawVert, DelphiDoom.Geometry.Surface,
   DelphiDoom.Geometry.Surface.Patch, DelphiDoom.Tests.Geometry.Golden;
 
@@ -65,7 +65,7 @@ begin
     for LColumn := 0 to AColumns - 1 do
     begin
       LVertex.Clear;
-      LVertex.Xyz := TGeoVec3.Make(LColumn * 2, LRow * 2, AHeight);
+      LVertex.Xyz := TIdVec3.Create(LColumn * 2, LRow * 2, AHeight);
       LVertex.St := TIdVec2.Create(LColumn / (AColumns - 1), LRow / (ARows - 1));
       Result.Vertices[LRow * AColumns + LColumn] := LVertex;
     end;

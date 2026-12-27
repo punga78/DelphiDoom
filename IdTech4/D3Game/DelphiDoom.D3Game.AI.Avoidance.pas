@@ -71,7 +71,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.AI.Move.Types,
+  DelphiDoom.D3Game.AI.Move.Types,
   DelphiDoom.D3Game.AI.AvoidBody, DelphiDoom.D3Game.Actor, DelphiDoom.D3Game.Types;
 
 const
@@ -111,7 +111,7 @@ var
 begin
   FSetFlag(SObstacleInPath, False);
   try
-    LFound := FFinder.FindPathAroundObstacles(ABody, ABody.GetOrigin, TD3ClipConvert.ToGeo(AGoal), LPath);
+    LFound := FFinder.FindPathAroundObstacles(ABody, ABody.GetOrigin, AGoal, LPath);
   except
     on LError: EAasAvoidException do
     begin
@@ -138,8 +138,8 @@ var
 begin
   if not Assigned(AEntity) then
     Exit(False);
-  LBounds.Mins := TD3ClipConvert.ToGeo(AEntity.GetPhysics.GetAbsBoundsMin);
-  LBounds.Maxs := TD3ClipConvert.ToGeo(AEntity.GetPhysics.GetAbsBoundsMax);
+  LBounds.Mins := AEntity.GetPhysics.GetAbsBoundsMin;
+  LBounds.Maxs := AEntity.GetPhysics.GetAbsBoundsMax;
   Result := ABody.GetAbsBounds.Expand(D3_BLOCK_EXPAND).IntersectsBounds(LBounds);
 end;
 
@@ -170,10 +170,10 @@ var
 begin
   Result := nil;
   FSetFlag(SObstacleInPath, True);
-  LOrigin := TD3ClipConvert.ToId(ABody.GetOrigin);
+  LOrigin := ABody.GetOrigin;
   LDirection := AGoal - LOrigin;
   LDirection.Normalize;
-  if (TD3ClipConvert.ToId(APath.SeekPos) - LOrigin) * LDirection < 1.0 then
+  if (APath.SeekPos - LOrigin) * LDirection < 1.0 then
     Result := EntityOf(APath.SeekPosObstacle);
 end;
 
@@ -189,7 +189,7 @@ begin
     LObstacle := PastPushedGoal(ABody, APath, AGoal);
   FMovement.SetObstacle(LObstacle);
   if not Assigned(LObstacle) then
-    Exit(TD3ClipConvert.ToId(APath.SeekPos));
+    Exit(APath.SeekPos);
 
   if (LObstacle is TD3Actor) or LObstacle.IsPlayer then
     FMovement.SetStatus(TD3MoveStatus.BlockedByMonster)

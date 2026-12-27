@@ -54,7 +54,7 @@ implementation
 
 uses
   System.SysUtils,
-  DelphiDoom.Geometry.Vec3,
+  DelphiDoom.IdLib.Math.Vec3,
   DelphiDoom.Models.Static.Triangles,
   DelphiDoom.Models.Static.SurfaceFinisher,
   DelphiDoom.D3Render.TriSurface.Intf,
@@ -82,10 +82,10 @@ begin
   for LIndex := 0 to High(POSITIONS) do
   begin
     FVerts[LIndex] := Default(TD3SourceDrawVertex);
-    FVerts[LIndex].Xyz := TGeoVec3.Make(POSITIONS[LIndex, 0] * 8, POSITIONS[LIndex, 1] * 8, 0.25 * LIndex);
+    FVerts[LIndex].Xyz := TIdVec3.Create(POSITIONS[LIndex, 0] * 8, POSITIONS[LIndex, 1] * 8, 0.25 * LIndex);
     FVerts[LIndex].S := TEXTURE_S[LIndex];
     FVerts[LIndex].T := POSITIONS[LIndex, 1];
-    FVerts[LIndex].Normal := TGeoVec3.Make(0, 0.6, 0.8);
+    FVerts[LIndex].Normal := TIdVec3.Create(0, 0.6, 0.8);
     FVerts[LIndex].Color[0] := 10 + LIndex;
     FVerts[LIndex].Color[3] := 255;
   end;
@@ -210,8 +210,8 @@ begin
   LVerts := Copy(FVerts);
   for LIndex := 0 to High(LVerts) do
   begin
-    LVerts[LIndex].Tangents[0] := TGeoVec3.Make(1, 0, 0);
-    LVerts[LIndex].Tangents[1] := TGeoVec3.Make(0, LIndex, 0);
+    LVerts[LIndex].Tangents[0] := TIdVec3.Create(1, 0, 0);
+    LVerts[LIndex].Tangents[1] := TIdVec3.Create(0, LIndex, 0);
   end;
   LDrawVerts := ((Cleanup as ID3SurfaceDrawVertsCleanup).CleanupDrawVerts(LVerts, FIndexes,
     TD3SurfaceTangents.Keep) as ID3SurfaceVertexes).DrawVerts;

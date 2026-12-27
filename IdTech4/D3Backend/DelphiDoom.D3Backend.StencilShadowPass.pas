@@ -81,7 +81,7 @@ implementation
 uses
   System.SysUtils,
   dglOpenGL,
-  DelphiDoom.Geometry.Vec3,
+  DelphiDoom.IdLib.Math.Vec3,
   DelphiDoom.Decl.Material.Types,
   DelphiDoom.D3Render.Transform;
 
@@ -223,7 +223,7 @@ end;
 procedure TD3StencilShadowPass.DrawShadow(const ASurface: TD3BackendShadowSurface;
   const ALight: TD3BackendLight);
 var
-  LLocalLight: TGeoVec3;
+  LLocalLight: TIdVec3;
   LParameter: array[0..3] of Single;
   LTriangles: TD3BackendShadowTriangles;
   LCount: Integer;

@@ -58,8 +58,8 @@ uses
   DelphiDoom.Clock.ManualClock,
   DelphiDoom.Wad.Fs.Disk,
   DelphiDoom.Wad.Fs.DiskWriter,
-  DelphiDoom.Geometry.Vec3,
-  DelphiDoom.Geometry.Mat3,
+  DelphiDoom.IdLib.Math.Vec3,
+  DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.D3Render.Types,
   DelphiDoom.D3Render.ScreenRect,
   DelphiDoom.D3Render.Frontend.Types,
@@ -226,7 +226,7 @@ var
   LScenes: ID3RenderScenes;
   LDefs: ID3RenderDefs;
   LPlayer: TD3Entity;
-  LEye: TGeoVec3;
+  LEye: TIdVec3;
   LYaw, LSin, LCos: Single;
   LView: TD3RenderView;
   LScene: TD3SceneResult;
@@ -294,7 +294,7 @@ begin
     Assert.IsTrue(Supports(LEngine.Game.Game.RenderWorld, ID3RenderDefs, LDefs));
     LPlayer := LEngine.Game.Game.GetLocalPlayer;
     Assert.IsNotNull(LPlayer, 'player');
-    LEye := TGeoVec3.Make(LPlayer.GetPhysics.GetOrigin.X, LPlayer.GetPhysics.GetOrigin.Y,
+    LEye := TIdVec3.Create(LPlayer.GetPhysics.GetOrigin.X, LPlayer.GetPhysics.GetOrigin.Y,
       LPlayer.GetPhysics.GetOrigin.Z + EYE_HEIGHT);
 
     // the light loop on the recording device, with the production shadows and interactions
@@ -335,7 +335,7 @@ begin
       LView := Default(TD3RenderView);
       LView.ViewOrigin := LEye;
       LView.InitialViewAreaOrigin := LEye;
-      LView.ViewAxis := TGeoMat3.Make(LCos, LSin, 0, -LSin, LCos, 0, 0, 0, 1);
+      LView.ViewAxis := TIdMat3.Create(LCos, LSin, 0, -LSin, LCos, 0, 0, 0, 1);
       LView.FovX := 90;
       LView.FovY := 90;
       LView.Viewport := TD3ScreenRect.Make(0, 0, 639, 479);

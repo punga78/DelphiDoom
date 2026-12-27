@@ -77,7 +77,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Types, DelphiDoom.Geometry.Vec3, DelphiDoom.MapFile.Aas.Types,
+  System.SysUtils, DelphiDoom.Geometry.Types, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MapFile.Aas.Types,
   DelphiDoom.MapFile.Aas.Reachability, DelphiDoom.MapFile.Aas.Area, DelphiDoom.MapFile.Aas.AasFile,
   DelphiDoom.Aas.D3.Types;
 

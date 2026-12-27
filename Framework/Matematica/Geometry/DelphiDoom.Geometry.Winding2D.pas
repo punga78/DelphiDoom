@@ -24,7 +24,7 @@ unit DelphiDoom.Geometry.Winding2D;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec2, DelphiDoom.Geometry.Vec3;
+  DelphiDoom.IdLib.Math.Vec2, DelphiDoom.IdLib.Math.Vec3;
 
 const
   /// <summary>Capacity of a 2D winding (MAX_POINTS_ON_WINDING_2D)</summary>
@@ -33,7 +33,7 @@ const
 type
   /// <summary>
   ///   A convex 2D polygon of at most 16 points (idWinding2D). A 2D "plane" is a
-  ///   <c>TGeoVec3</c> (x, y = normal, z = distance term), as in the original. The storage has
+  ///   <c>TIdVec3</c> (x, y = normal, z = distance term), as in the original. The storage has
   ///   four spare points because <c>Split</c> of a full winding can produce 18 points, which the
   ///   original writes past the end of its array.
   /// </summary>
@@ -43,10 +43,10 @@ type
     FPoints: array[0..MAX_POINTS_ON_WINDING_2D + 3] of TIdVec2;
     function GetPoint(AIndex: Integer): TIdVec2;
     procedure SetPoint(AIndex: Integer; const AValue: TIdVec2);
-    class function PlaneValue(const APlane: TGeoVec3; const APoint: TIdVec2): Single; static;
-    class procedure NormalizeXY(var APlane: TGeoVec3); static;
-    class function GetAxialBevel(const APlane1, APlane2: TGeoVec3; const APoint: TIdVec2;
-      var ABevel: TGeoVec3): Boolean; static;
+    class function PlaneValue(const APlane: TIdVec3; const APoint: TIdVec2): Single; static;
+    class procedure NormalizeXY(var APlane: TIdVec3); static;
+    class function GetAxialBevel(const APlane1, APlane2: TIdVec3; const APoint: TIdVec2;
+      var ABevel: TIdVec3): Boolean; static;
   public
     /// <summary>
     /// Number of points currently in the polygon.
@@ -76,12 +76,12 @@ type
     ///   Splits into a front and a back winding (new objects owned by the caller, nil when
     ///   empty); this winding is unchanged. Returns PLANESIDE_FRONT, _BACK or _CROSS
     /// </summary>
-    function Split(const APlane: TGeoVec3; AEpsilon: Single; out AFront, ABack: TGeoWinding2D): Integer;
+    function Split(const APlane: TIdVec3; AEpsilon: Single; out AFront, ABack: TGeoWinding2D): Integer;
     /// <summary>
     ///   Cuts off the part behind the plane; false when nothing is in front (then there are no
     ///   points left)
     /// </summary>
-    function ClipInPlace(const APlane: TGeoVec3; AEpsilon: Single = 0.1; AKeepOn: Boolean = False): Boolean;
+    function ClipInPlace(const APlane: TIdVec3; AEpsilon: Single = 0.1; AKeepOn: Boolean = False): Boolean;
     /// <summary>
     /// Returns a new winding owned by the caller with the same points.
     /// </summary>
@@ -117,12 +117,12 @@ type
     /// Signed distance of the polygon to the 2D plane: the smallest value if all points are in front,
     /// the largest if all are behind, 0 when it crosses.
     /// </summary>
-    function PlaneDistance(const APlane: TGeoVec3): Single;
+    function PlaneDistance(const APlane: TIdVec3): Single;
     /// <summary>
     /// PLANESIDE_FRONT or _BACK when all points are beyond AEpsilon on that side, _CROSS when both
     /// sides are used, _ON when every point is within AEpsilon.
     /// </summary>
-    function PlaneSide(const APlane: TGeoVec3; AEpsilon: Single = 0.1): Integer;
+    function PlaneSide(const APlane: TIdVec3; AEpsilon: Single = 0.1): Integer;
     /// <summary>
     /// True when the point is not more than AEpsilon in front of any edge line (inside or on the border).
     /// </summary>
@@ -140,17 +140,17 @@ type
     /// The 2D plane through two points, as (normal X, normal Y, distance term); the normal is
     /// (start.Y - end.Y, end.X - start.X), normalised when ANormalize is set.
     /// </summary>
-    class function Plane2DFromPoints(const AStart, AEnd: TIdVec2; ANormalize: Boolean = False): TGeoVec3; static;
+    class function Plane2DFromPoints(const AStart, AEnd: TIdVec2; ANormalize: Boolean = False): TIdVec3; static;
     /// <summary>
     /// The 2D plane through AStart whose normal is ADir rotated a quarter turn (-Dir.Y, Dir.X),
     /// normalised when ANormalize is set.
     /// </summary>
-    class function Plane2DFromVecs(const AStart, ADir: TIdVec2; ANormalize: Boolean = False): TGeoVec3; static;
+    class function Plane2DFromVecs(const AStart, ADir: TIdVec2; ANormalize: Boolean = False): TIdVec3; static;
     /// <summary>
     /// Meeting point of two 2D planes.
     /// </summary>
     /// <returns>False and APoint zero when the planes are nearly parallel (determinant below 1e-6).</returns>
-    class function Plane2DIntersection(const APlane1, APlane2: TGeoVec3; out APoint: TIdVec2): Boolean; static;
+    class function Plane2DIntersection(const APlane1, APlane2: TIdVec3; out APoint: TIdVec2): Boolean; static;
   end;
 
 implementation
@@ -162,12 +162,12 @@ const
   STGeoWinding2DAddPointTooManyPoints = 'TGeoWinding2D.AddPoint: too many points';
   EDGE_LENGTH: Single = 0.2;
 
-class function TGeoWinding2D.PlaneValue(const APlane: TGeoVec3; const APoint: TIdVec2): Single;
+class function TGeoWinding2D.PlaneValue(const APlane: TIdVec3; const APoint: TIdVec2): Single;
 begin
   Result := APlane.X * APoint.X + APlane.Y * APoint.Y + APlane.Z;
 end;
 
-class procedure TGeoWinding2D.NormalizeXY(var APlane: TGeoVec3);
+class procedure TGeoWinding2D.NormalizeXY(var APlane: TIdVec3);
 var
   LVector: TIdVec2;
 begin
@@ -179,8 +179,8 @@ begin
 end;
 
 /// <summary>GetAxialBevel of Winding2D.cpp: a 45 degree bevel plane at a corner of the polygon</summary>
-class function TGeoWinding2D.GetAxialBevel(const APlane1, APlane2: TGeoVec3; const APoint: TIdVec2;
-  var ABevel: TGeoVec3): Boolean;
+class function TGeoWinding2D.GetAxialBevel(const APlane1, APlane2: TIdVec3; const APoint: TIdVec2;
+  var ABevel: TIdVec3): Boolean;
 begin
   if (TGeoMath.FloatSignBitSet(APlane1.X) xor TGeoMath.FloatSignBitSet(APlane2.X)) <> 0 then
   begin
@@ -245,7 +245,7 @@ begin
   FCount := AWinding.FCount;
 end;
 
-class function TGeoWinding2D.Plane2DFromPoints(const AStart, AEnd: TIdVec2; ANormalize: Boolean): TGeoVec3;
+class function TGeoWinding2D.Plane2DFromPoints(const AStart, AEnd: TIdVec2; ANormalize: Boolean): TIdVec3;
 begin
   Result.X := AStart.Y - AEnd.Y;
   Result.Y := AEnd.X - AStart.X;
@@ -254,7 +254,7 @@ begin
   Result.Z := -(AStart.X * Result.X + AStart.Y * Result.Y);
 end;
 
-class function TGeoWinding2D.Plane2DFromVecs(const AStart, ADir: TIdVec2; ANormalize: Boolean): TGeoVec3;
+class function TGeoWinding2D.Plane2DFromVecs(const AStart, ADir: TIdVec2; ANormalize: Boolean): TIdVec3;
 begin
   Result.X := -ADir.Y;
   Result.Y := ADir.X;
@@ -263,7 +263,7 @@ begin
   Result.Z := -(AStart.X * Result.X + AStart.Y * Result.Y);
 end;
 
-class function TGeoWinding2D.Plane2DIntersection(const APlane1, APlane2: TGeoVec3; out APoint: TIdVec2): Boolean;
+class function TGeoWinding2D.Plane2DIntersection(const APlane1, APlane2: TIdVec3; out APoint: TIdVec2): Boolean;
 var
   LN00, LN01, LN11, LDet, LInvDet, LF0, LF1: Single;
 begin
@@ -287,8 +287,8 @@ end;
 procedure TGeoWinding2D.ExpandForAxialBox(const AMins, AMaxs: TIdVec2);
 var
   LIndex, LNext, LPlaneCount: Integer;
-  LPlanes: array[0..MAX_POINTS_ON_WINDING_2D * 2] of TGeoVec3;
-  LPlane, LBevel: TGeoVec3;
+  LPlanes: array[0..MAX_POINTS_ON_WINDING_2D * 2] of TIdVec3;
+  LPlane, LBevel: TIdVec3;
   LDelta: TIdVec2;
   LExpand: TIdVec2;
 begin
@@ -362,7 +362,7 @@ begin
     FPoints[LIndex] := FPoints[LIndex] + (LEdgeNormals[LIndex] + LEdgeNormals[(LIndex + FCount - 1) mod FCount]);
 end;
 
-function TGeoWinding2D.Split(const APlane: TGeoVec3; AEpsilon: Single; out AFront, ABack: TGeoWinding2D): Integer;
+function TGeoWinding2D.Split(const APlane: TIdVec3; AEpsilon: Single; out AFront, ABack: TGeoWinding2D): Integer;
 var
   LDists: array[0..MAX_POINTS_ON_WINDING_2D] of Single;
   LSides: array[0..MAX_POINTS_ON_WINDING_2D] of Byte;
@@ -452,7 +452,7 @@ begin
   Result := PLANESIDE_CROSS;
 end;
 
-function TGeoWinding2D.ClipInPlace(const APlane: TGeoVec3; AEpsilon: Single; AKeepOn: Boolean): Boolean;
+function TGeoWinding2D.ClipInPlace(const APlane: TIdVec3; AEpsilon: Single; AKeepOn: Boolean): Boolean;
 var
   LSides: array[0..MAX_POINTS_ON_WINDING_2D] of Integer;
   LDists: array[0..MAX_POINTS_ON_WINDING_2D] of Single;
@@ -656,7 +656,7 @@ begin
   Result := False;
 end;
 
-function TGeoWinding2D.PlaneDistance(const APlane: TGeoVec3): Single;
+function TGeoWinding2D.PlaneDistance(const APlane: TIdVec3): Single;
 var
   LIndex: Integer;
   LDistance, LMin, LMax: Single;
@@ -686,7 +686,7 @@ begin
   Result := 0;
 end;
 
-function TGeoWinding2D.PlaneSide(const APlane: TGeoVec3; AEpsilon: Single): Integer;
+function TGeoWinding2D.PlaneSide(const APlane: TIdVec3; AEpsilon: Single): Integer;
 var
   LIndex: Integer;
   LDistance: Single;
@@ -720,7 +720,7 @@ end;
 function TGeoWinding2D.PointInside(const APoint: TIdVec2; AEpsilon: Single): Boolean;
 var
   LIndex: Integer;
-  LPlane: TGeoVec3;
+  LPlane: TIdVec3;
 begin
   for LIndex := 0 to FCount - 1 do
   begin
@@ -737,8 +737,8 @@ var
   LSides: array[0..MAX_POINTS_ON_WINDING_2D] of Integer;
   LCounts: array[0..2] of Integer;
   LDist1, LDist2: Single;
-  LPlane: TGeoVec3;
-  LEdges: array[0..1] of TGeoVec3;
+  LPlane: TIdVec3;
+  LEdges: array[0..1] of TIdVec3;
 begin
   LCounts[0] := 0;
   LCounts[1] := 0;
@@ -799,8 +799,8 @@ var
   LCounts: array[0..2] of Integer;
   LLocalEdges: array[0..1] of Integer;
   LDist1, LDist2, LSwap: Single;
-  LPlane: TGeoVec3;
-  LEdges: array[0..1] of TGeoVec3;
+  LPlane: TIdVec3;
+  LEdges: array[0..1] of TIdVec3;
 begin
   AScale1 := 0;
   AScale2 := 0;

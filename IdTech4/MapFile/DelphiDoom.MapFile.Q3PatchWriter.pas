@@ -19,7 +19,7 @@ unit DelphiDoom.MapFile.Q3PatchWriter;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.MapFile.Patch, DelphiDoom.MapFile.TextWriter;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MapFile.Patch, DelphiDoom.MapFile.TextWriter;
 
 type
   /// <summary>
@@ -33,7 +33,7 @@ type
   public
     /// <summary>The "// brush N" comment and the patch; the origin of the entity is added to the points</summary>
     class procedure Write(const AOutput: TMapTextWriter; const APatch: TMapPatch; const ABrushNumber: Integer;
-      const AOrigin: TGeoVec3); static;
+      const AOrigin: TIdVec3); static;
   end;
 
 implementation
@@ -55,7 +55,7 @@ begin
 end;
 
 class procedure TMapQ3PatchWriter.Write(const AOutput: TMapTextWriter; const APatch: TMapPatch;
-  const ABrushNumber: Integer; const AOrigin: TGeoVec3);
+  const ABrushNumber: Integer; const AOrigin: TIdVec3);
 var
   LColumn, LRow: Integer;
   LVertex: TMapPatchVertex;

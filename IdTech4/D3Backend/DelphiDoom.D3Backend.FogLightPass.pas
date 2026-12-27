@@ -85,7 +85,7 @@ implementation
 uses
   System.SysUtils,
   dglOpenGL,
-  DelphiDoom.Geometry.Vec3,
+  DelphiDoom.IdLib.Math.Vec3,
   DelphiDoom.Decl.Material.Types,
   DelphiDoom.D3Render.ScreenRect,
   DelphiDoom.D3Render.Transform,
@@ -372,7 +372,7 @@ var
   LFrustum: TD3BackendSurface;
   LWorld: TD3Matrix4;
   LFactor, LDot, LS: Single;
-  LOrigin: TGeoVec3;
+  LOrigin: TIdVec3;
 begin
   LView := FViewState.View;
 

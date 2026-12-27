@@ -49,7 +49,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds,
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Bounds,
   DelphiDoom.Geometry.TraceModel, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Physics.Impact.Intf,
   DelphiDoom.D3Game.Entity;
 
@@ -83,7 +83,7 @@ begin
     end;
   FBody := TD3PhysicsMonster.Create(LHost, FRig.Game, FRig.Game.GetClip, LSelf);
   FBodyReference := FBody;
-  LTraceModel := TTraceModel.CreateBox(TGeoBounds.Make(TGeoVec3.Make(-16, -16, 0), TGeoVec3.Make(16, 16, 72)));
+  LTraceModel := TTraceModel.CreateBox(TGeoBounds.Make(TIdVec3.Create(-16, -16, 0), TIdVec3.Create(16, 16, 72)));
   try
     FBody.SetClipModel(TD3ClipModel.Create(FRig.Collision, LTraceModel));
   finally

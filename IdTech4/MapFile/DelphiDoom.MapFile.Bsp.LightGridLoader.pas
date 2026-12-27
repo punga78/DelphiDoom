@@ -15,7 +15,7 @@ unit DelphiDoom.MapFile.Bsp.LightGridLoader;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.IdLib.Core.Intf,
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.IdLib.Core.Intf,
   DelphiDoom.MapFile.Bsp.Intf, DelphiDoom.MapFile.Bsp.RenderTypes;
 
 type
@@ -46,7 +46,7 @@ type
     ///   The grid; if the lump length does not match the cell count a warning goes to the log and <c>Data</c> stays
     ///   empty. Raises <c>EBspFileException</c> if a size is not positive or the cell counts overflow.
     /// </returns>
-    function Load(const AWorldBounds: TGeoBounds; const AGridSize: TGeoVec3; const ALump: TBytes;
+    function Load(const AWorldBounds: TGeoBounds; const AGridSize: TIdVec3; const ALump: TBytes;
       const AShift: Integer): TBspLightGrid;
   end;
 
@@ -87,7 +87,7 @@ begin
   FLog := ALog;
 end;
 
-function TBspLightGridLoader.Load(const AWorldBounds: TGeoBounds; const AGridSize: TGeoVec3;
+function TBspLightGridLoader.Load(const AWorldBounds: TGeoBounds; const AGridSize: TIdVec3;
   const ALump: TBytes; const AShift: Integer): TBspLightGrid;
 var
   LAxis, LCell, LNumGridPoints: Integer;

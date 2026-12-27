@@ -57,7 +57,7 @@ function PhysVectorBits(const AVector: TIdVec3): string;
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.D3Game.ClipConvert;
+  System.SysUtils;
 
 function PhysBits(const AValue: Single): string;
 var
@@ -80,8 +80,8 @@ end;
 
 procedure TFakePlayerPhysicsOwner.Collide(const ATrace: TCollisionTrace; const AVelocity: TIdVec3);
 begin
-  FOut.Add('COLLIDE ' + PhysBits(ATrace.Fraction) + PhysVectorBits(TD3ClipConvert.ToId(ATrace.C.Normal)) +
-    PhysVectorBits(TD3ClipConvert.ToId(ATrace.EndPos)) + ' ' + IntToStr(ATrace.C.EntityNum));
+  FOut.Add('COLLIDE ' + PhysBits(ATrace.Fraction) + PhysVectorBits(ATrace.C.Normal) +
+    PhysVectorBits(ATrace.EndPos) + ' ' + IntToStr(ATrace.C.EntityNum));
 end;
 
 procedure TFakePlayerPhysicsOwner.ImpactGround(const ATrace: TCollisionTrace; const AVelocity: TIdVec3);

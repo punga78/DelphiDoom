@@ -48,8 +48,8 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Models.Static.Types, DelphiDoom.IdLib.Math.Vec2, DelphiDoom.Geometry.Vec3,
-  DelphiDoom.Geometry.Mat3,
+  System.SysUtils, DelphiDoom.Models.Static.Types, DelphiDoom.IdLib.Math.Vec2, DelphiDoom.IdLib.Math.Vec3,
+  DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.D3Render.Transform, DelphiDoom.D3Render.ViewSetup, DelphiDoom.D3Render.GuiModel.Types,
   DelphiDoom.D3Render.SurfaceTextureCoordinates.Intf, DelphiDoom.Doom3.RenderGuiAdapter;
 
@@ -94,7 +94,7 @@ procedure TD3GuiDrawing.DrawSurface(const AView: TD3RenderView; const ADefs: ID3
 var
   LCoordinates: ID3SurfaceTextureCoordinates;
   LTextureCoordinates: TArray<TIdVec2>;
-  LPositions: TArray<TGeoVec3>;
+  LPositions: TArray<TIdVec3>;
   LVerts: TArray<TStaticDrawVert>;
   LIndex: Integer;
   LParms: TD3RenderEntityParms;
@@ -127,7 +127,7 @@ begin
   if ADefs.GetRenderEntity(AGui.EntityHandle, LParms) then
     LModelMatrix := TD3Transform.AxisToModelMatrix(LParms.Axis, LParms.Origin)
   else
-    LModelMatrix := TD3Transform.AxisToModelMatrix(TGeoMat3.Identity, TGeoVec3.Make(0, 0, 0));
+    LModelMatrix := TD3Transform.AxisToModelMatrix(TIdMat3.Identity, TIdVec3.Create(0, 0, 0));
   LEmitted := FRenderer.Render(TD3RenderGuiAdapter.Create(AInterface), LVerts, ADrawSurf.Ambient.Indexes,
     LModelMatrix, AWorldModelView, False, AView.Time);
   for LSurface in LEmitted do

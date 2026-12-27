@@ -57,7 +57,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Winding;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Winding;
 
 { TD3LightPortalFlow }
 
@@ -83,7 +83,7 @@ var
   LNewStack: TD3PortalStack;
   LWinding: TGeoWinding;
   LIndex, LNext, LAddPlanes: Integer;
-  LOrigin, LV1, LV2: TGeoVec3;
+  LOrigin, LV1, LV2: TIdVec3;
   LVisible: Boolean;
 begin
   // add an areaRef

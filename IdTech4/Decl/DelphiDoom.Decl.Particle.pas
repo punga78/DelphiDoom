@@ -84,7 +84,7 @@ implementation
 
 uses
   DelphiDoom.IdLib.Text.Lexer, DelphiDoom.IdLib.Text.Token, DelphiDoom.IdLib.Text.Strings,
-  DelphiDoom.Decl.Particle.StageParser, DelphiDoom.Decl.Particle.Writer, DelphiDoom.Geometry.Vec3;
+  DelphiDoom.Decl.Particle.StageParser, DelphiDoom.Decl.Particle.Writer, DelphiDoom.IdLib.Math.Vec3;
 
 const
   SParticleStageOutOfRange = 'particle stage %d out of range';
@@ -201,7 +201,7 @@ begin
   end;
 
   if FBounds.GetVolume <= 0.1 then
-    FBounds := TGeoBounds.Make(TGeoVec3.Origin, TGeoVec3.Origin).Expand(8.0);
+    FBounds := TGeoBounds.Make(TIdVec3.Create(0, 0, 0), TIdVec3.Create(0, 0, 0)).Expand(8.0);
 
   Result := True;
 end;

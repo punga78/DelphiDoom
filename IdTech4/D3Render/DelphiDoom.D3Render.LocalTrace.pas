@@ -23,15 +23,15 @@ unit DelphiDoom.D3Render.LocalTrace;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.D3Render.TriSurface.Intf;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.D3Render.TriSurface.Intf;
 
 type
   /// <summary>localTrace_t</summary>
   TD3LocalTraceResult = record
     /// <summary>1 when nothing is hit</summary>
     Fraction: Single;
-    Point: TGeoVec3;
-    Normal: TGeoVec3;
+    Point: TIdVec3;
+    Normal: TIdVec3;
     /// <summary>The three vertexes of the triangle hit</summary>
     Indexes: array[0..2] of Integer;
   end;
@@ -44,14 +44,14 @@ type
   TD3LocalTrace = class sealed
   strict private
     class function SignBit(const AValue: Single): Byte; static;
-    class function CullBits(const AVerts: TArray<TGeoVec3>; const ARadius: Single;
+    class function CullBits(const AVerts: TArray<TIdVec3>; const ARadius: Single;
       const APlanes: array of TGeoPlane; out ATotalOr: Byte): TArray<Byte>; static;
-    class function OutsideEdge(const AVerts: TArray<TGeoVec3>; const AIndexes: array of Integer;
-      const ADirs: array of TGeoVec3; const ANormal: TGeoVec3; const AFirst: Integer;
+    class function OutsideEdge(const AVerts: TArray<TIdVec3>; const AIndexes: array of Integer;
+      const ADirs: array of TIdVec3; const ANormal: TIdVec3; const AFirst: Integer;
       const ARadiusSqr: Single): Boolean; static;
   public
     /// <summary>R_LocalTrace from <c>AStart</c> to <c>AEnd</c>, in the space of the surface</summary>
-    class function Trace(const AStart, AEnd: TGeoVec3; const ARadius: Single;
+    class function Trace(const AStart, AEnd: TIdVec3; const ARadius: Single;
       const ASurface: ID3TriSurface): TD3LocalTraceResult; static;
   end;
 
@@ -69,7 +69,7 @@ begin
 end;
 
 // idSIMD_Generic::TracePointCull
-class function TD3LocalTrace.CullBits(const AVerts: TArray<TGeoVec3>; const ARadius: Single;
+class function TD3LocalTrace.CullBits(const AVerts: TArray<TIdVec3>; const ARadius: Single;
   const APlanes: array of TGeoPlane; out ATotalOr: Byte): TArray<Byte>;
 var
   LIndex: Integer;
@@ -113,11 +113,11 @@ end;
 
 // one of the three edge tests of R_LocalTrace: the edge from the vertex AFirst to the next one, the third vertex after
 // them; true if the point is outside the edge (expanded by the radius)
-class function TD3LocalTrace.OutsideEdge(const AVerts: TArray<TGeoVec3>; const AIndexes: array of Integer;
-  const ADirs: array of TGeoVec3; const ANormal: TGeoVec3; const AFirst: Integer; const ARadiusSqr: Single): Boolean;
+class function TD3LocalTrace.OutsideEdge(const AVerts: TArray<TIdVec3>; const AIndexes: array of Integer;
+  const ADirs: array of TIdVec3; const ANormal: TIdVec3; const AFirst: Integer; const ARadiusSqr: Single): Boolean;
 var
   LFirst, LSecond, LThird: Integer;
-  LCross, LEdge: TGeoVec3;
+  LCross, LEdge: TIdVec3;
   LD, LEdgeLengthSqr, LLimit: Single;
 begin
   Result := False;
@@ -126,7 +126,7 @@ begin
   LThird := (AFirst + 2) mod 3;
 
   LCross := ADirs[LFirst].Cross(ADirs[LSecond]);
-  LD := ANormal.Dot(LCross);
+  LD := ANormal * LCross;
   if LD <= 0.0 then
     Exit;
   if ARadiusSqr <= 0.0 then
@@ -136,31 +136,31 @@ begin
   LLimit := LEdgeLengthSqr * ARadiusSqr;
   if LCross.LengthSqr > LLimit then
     Exit(True);
-  LD := LEdge.Dot(ADirs[LFirst]);
+  LD := LEdge * ADirs[LFirst];
   if LD < 0.0 then
   begin
     LEdge := AVerts[AIndexes[LFirst]] - AVerts[AIndexes[LThird]];
-    LD := LEdge.Dot(ADirs[LFirst]);
+    LD := LEdge * ADirs[LFirst];
     if (LD < 0.0) and (ADirs[LFirst].LengthSqr > ARadiusSqr) then
       Exit(True);
   end
   else if LD > LEdgeLengthSqr then
   begin
     LEdge := AVerts[AIndexes[LSecond]] - AVerts[AIndexes[LThird]];
-    LD := LEdge.Dot(ADirs[LSecond]);
+    LD := LEdge * ADirs[LSecond];
     if (LD < 0.0) and (ADirs[LSecond].LengthSqr > ARadiusSqr) then
       Exit(True);
   end;
 end;
 
-class function TD3LocalTrace.Trace(const AStart, AEnd: TGeoVec3; const ARadius: Single;
+class function TD3LocalTrace.Trace(const AStart, AEnd: TIdVec3; const ARadius: Single;
   const ASurface: ID3TriSurface): TD3LocalTraceResult;
 var
   LPlanes: array[0..3] of TGeoPlane;
-  LStartDir, LLeft, LDown, LPoint, LNormal: TGeoVec3;
-  LDirs: array[0..2] of TGeoVec3;
+  LStartDir, LLeft, LDown, LPoint, LNormal: TIdVec3;
+  LDirs: array[0..2] of TIdVec3;
   LTriangle: array[0..2] of Integer;
-  LVerts: TArray<TGeoVec3>;
+  LVerts: TArray<TIdVec3>;
   LIndexes: TArray<Integer>;
   LFacePlanes: TArray<TGeoPlane>;
   LCullBits: TArray<Byte>;
@@ -174,18 +174,18 @@ begin
 
   // create two planes orthogonal to each other that intersect along the trace
   LStartDir := AEnd - AStart;
-  LStartDir.NormalizeSelf;
+  LStartDir.Normalize;
   LStartDir.NormalVectors(LLeft, LDown);
   LPlanes[0].SetNormal(LLeft);
-  LPlanes[0].D := -AStart.Dot(LLeft);
+  LPlanes[0].D := -(AStart * LLeft);
   LPlanes[1].SetNormal(LDown);
-  LPlanes[1].D := -AStart.Dot(LDown);
+  LPlanes[1].D := -(AStart * LDown);
 
   // create front and end planes so the trace is on the positive sides of both
   LPlanes[2].SetNormal(LStartDir);
-  LPlanes[2].D := -AStart.Dot(LStartDir);
+  LPlanes[2].D := -(AStart * LStartDir);
   LPlanes[3].SetNormal(-LStartDir);
-  LPlanes[3].D := -AEnd.Dot(-LStartDir);
+  LPlanes[3].D := -(AEnd * (-LStartDir));
 
   // catagorize each point against the four planes
   LVerts := ASurface.Verts;

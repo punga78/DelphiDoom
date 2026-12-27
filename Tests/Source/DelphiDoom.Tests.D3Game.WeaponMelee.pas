@@ -14,7 +14,7 @@ unit DelphiDoom.Tests.D3Game.WeaponMelee;
 interface
 
 uses
-  DUnitX.TestFramework, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Scanner.IdDict,
+  DUnitX.TestFramework, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Scanner.IdDict,
   DelphiDoom.Collision.Types, DelphiDoom.D3Game.Weapon.Melee.Intf, DelphiDoom.D3Game.Weapon.Melee,
   DelphiDoom.Tests.D3Game.FakeWeaponMeleeHost;
 
@@ -65,8 +65,7 @@ type
 implementation
 
 uses
-  System.SysUtils, System.Classes, DelphiDoom.Geometry.Vec3, DelphiDoom.D3Game.SaveGame.Intf,
-  DelphiDoom.D3Game.ClipConvert, DelphiDoom.Tests.D3Game.FakeSaveClasses;
+  System.SysUtils, System.Classes, DelphiDoom.D3Game.SaveGame.Intf, DelphiDoom.Tests.D3Game.FakeSaveClasses;
 
 const
   // SURFTYPE_WOOD and SURFTYPE_NONE of Material.h
@@ -114,11 +113,11 @@ begin
   FreeAndNil(FMaterial);
   FMaterial := TCollisionMaterial.Create('textures/test', CONTENTS_SOLID, False, False, ASurfaceType);
   FHost.Hit.Trace.Fraction := 0.5;
-  FHost.Hit.Trace.C.Point := TGeoVec3.Make(24, 0, 0);
-  FHost.Hit.Trace.C.Normal := TGeoVec3.Make(-1, 0, 0);
+  FHost.Hit.Trace.C.Point := TIdVec3.Create(24, 0, 0);
+  FHost.Hit.Trace.C.Normal := TIdVec3.Create(-1, 0, 0);
   FHost.Hit.Trace.C.Id := -3;
   FHost.Hit.Trace.C.Material := FMaterial;
-  FHost.Hit.Trace.EndAxis := TD3ClipConvert.ToGeo(TIdMat3.Identity);
+  FHost.Hit.Trace.EndAxis := TIdMat3.Identity;
   FHost.Hit.Entity := FTarget;
 end;
 

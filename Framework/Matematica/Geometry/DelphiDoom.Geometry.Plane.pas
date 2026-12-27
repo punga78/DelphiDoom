@@ -17,7 +17,7 @@ unit DelphiDoom.Geometry.Plane;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3;
 
 type
   /// <summary>
@@ -37,7 +37,7 @@ type
     /// <summary>
     /// Builds a plane from a normal and the distance from the origin; D is stored as -ADist.
     /// </summary>
-    class function Make(const ANormal: TGeoVec3; ADist: Single): TGeoPlane; overload; static;
+    class function Make(const ANormal: TIdVec3; ADist: Single): TGeoPlane; overload; static;
 
     /// <summary>
     /// The same plane facing the other way: all four coefficients negated.
@@ -51,11 +51,11 @@ type
     /// <summary>
     /// The normal (A, B, C); not necessarily of unit length.
     /// </summary>
-    function Normal: TGeoVec3;
+    function Normal: TIdVec3;
     /// <summary>
     /// Sets A, B and C from ANormal and leaves D alone.
     /// </summary>
-    procedure SetNormal(const ANormal: TGeoVec3);
+    procedure SetNormal(const ANormal: TIdVec3);
     /// <summary>Distance from the origin: -d</summary>
     function Dist: Single;
     /// <summary>
@@ -74,16 +74,16 @@ type
     /// <summary>Snaps an almost axial normal and its distance (idPlane::FixDegeneracies)</summary>
     function FixDegeneracies(ADistEpsilon: Single): Boolean;
     /// <summary>The plane through three points; false when they are collinear</summary>
-    function FromPoints(const AP1, AP2, AP3: TGeoVec3; AFixDegenerate: Boolean = True): Boolean;
+    function FromPoints(const AP1, AP2, AP3: TIdVec3; AFixDegenerate: Boolean = True): Boolean;
     /// <summary>Moves the plane so that it contains the point, keeping the normal</summary>
-    procedure FitThroughPoint(const APoint: TGeoVec3);
+    procedure FitThroughPoint(const APoint: TIdVec3);
     /// <summary>
     /// Signed distance of the point, A*x + B*y + C*z + D: positive in front, negative behind. It is a
     /// true distance only when the normal has unit length.
     /// </summary>
-    function Distance(const AVector: TGeoVec3): Single;
+    function Distance(const AVector: TIdVec3): Single;
     /// <summary>PLANESIDE_FRONT, _BACK or _ON</summary>
-    function Side(const AVector: TGeoVec3; AEpsilon: Single = 0.1): Integer;
+    function Side(const AVector: TIdVec3; AEpsilon: Single = 0.1): Integer;
     /// <summary>Exact comparison</summary>
     function Compare(const APlane: TGeoPlane): Boolean; overload;
     /// <summary>Every coefficient within the epsilon (idPlane::Compare with epsilon)</summary>
@@ -91,31 +91,31 @@ type
     /// <summary>The normal within the first epsilon and the distance within the second</summary>
     function Compare(const APlane: TGeoPlane; ANormalEpsilon, ADistEpsilon: Single): Boolean; overload;
     /// <summary>The plane through the point with the normal dir1 x dir2; false when they are parallel</summary>
-    function FromVecs(const ADir1, ADir2, APoint: TGeoVec3; AFixDegenerate: Boolean = True): Boolean;
+    function FromVecs(const ADir1, ADir2, APoint: TIdVec3; AFixDegenerate: Boolean = True): Boolean;
     /// <summary>The plane moved by the translation (idPlane::Translate)</summary>
-    function Translate(const ATranslation: TGeoVec3): TGeoPlane;
+    function Translate(const ATranslation: TIdVec3): TGeoPlane;
     /// <summary>
     /// Moves the plane by ATranslation: D becomes D minus the translation dotted with the normal.
     /// </summary>
-    procedure TranslateSelf(const ATranslation: TGeoVec3);
+    procedure TranslateSelf(const ATranslation: TIdVec3);
     /// <summary>The plane rotated about the origin by the axis (idPlane::Rotate)</summary>
-    function Rotate(const AOrigin: TGeoVec3; const AAxis: TGeoMat3): TGeoPlane;
+    function Rotate(const AOrigin: TIdVec3; const AAxis: TIdMat3): TGeoPlane;
     /// <summary>
     /// Rotates the plane about AOrigin: the normal is multiplied by AAxis and D is adjusted
     /// so that the distance of AOrigin from the plane is unchanged.
     /// </summary>
-    procedure RotateSelf(const AOrigin: TGeoVec3; const AAxis: TGeoMat3);
+    procedure RotateSelf(const AOrigin: TIdVec3; const AAxis: TIdMat3);
     /// <summary>True when the segment crosses the plane (idPlane::LineIntersection)</summary>
-    function LineIntersection(const AStart, AEnd: TGeoVec3): Boolean;
+    function LineIntersection(const AStart, AEnd: TIdVec3): Boolean;
     /// <summary>
     ///   The ray hits the plane at start + dir * scale; false when it is parallel
     ///   (idPlane::RayIntersection). AScale is 0 when false
     /// </summary>
-    function RayIntersection(const AStart, ADir: TGeoVec3; out AScale: Single): Boolean;
+    function RayIntersection(const AStart, ADir: TIdVec3; out AScale: Single): Boolean;
     /// <summary>The line where two planes meet (idPlane::PlaneIntersection), false when parallel</summary>
-    function PlaneIntersection(const APlane: TGeoPlane; out AStart, ADir: TGeoVec3): Boolean;
+    function PlaneIntersection(const APlane: TGeoPlane; out AStart, ADir: TIdVec3): Boolean;
     /// <summary>The normal is multiplied by the matrix, the distance is kept (idPlane::operator*=)</summary>
-    procedure RotateNormal(const AMatrix: TGeoMat3);
+    procedure RotateNormal(const AMatrix: TIdMat3);
   end;
 
   PGeoPlane = ^TGeoPlane;
@@ -135,7 +135,7 @@ begin
   Result.D := AD;
 end;
 
-class function TGeoPlane.Make(const ANormal: TGeoVec3; ADist: Single): TGeoPlane;
+class function TGeoPlane.Make(const ANormal: TIdVec3; ADist: Single): TGeoPlane;
 begin
   Result.A := ANormal.X;
   Result.B := ANormal.Y;
@@ -159,14 +159,14 @@ begin
   D := 0;
 end;
 
-function TGeoPlane.Normal: TGeoVec3;
+function TGeoPlane.Normal: TIdVec3;
 begin
   Result.X := A;
   Result.Y := B;
   Result.Z := C;
 end;
 
-procedure TGeoPlane.SetNormal(const ANormal: TGeoVec3);
+procedure TGeoPlane.SetNormal(const ANormal: TIdVec3);
 begin
   A := ANormal.X;
   B := ANormal.Y;
@@ -224,10 +224,10 @@ end;
 
 function TGeoPlane.NormalizeSelf(AFixDegenerate: Boolean): Single;
 var
-  LNormal: TGeoVec3;
+  LNormal: TIdVec3;
 begin
   LNormal := Normal;
-  Result := LNormal.NormalizeSelf;
+  Result := LNormal.Normalize;
   SetNormal(LNormal);
   if AFixDegenerate then
     FixDegenerateNormal;
@@ -235,7 +235,7 @@ end;
 
 function TGeoPlane.FixDegenerateNormal: Boolean;
 var
-  LNormal: TGeoVec3;
+  LNormal: TIdVec3;
 begin
   LNormal := Normal;
   Result := LNormal.FixDegenerateNormal;
@@ -251,29 +251,29 @@ begin
       D := TGeoMath.Rint(D);
 end;
 
-function TGeoPlane.FromPoints(const AP1, AP2, AP3: TGeoVec3; AFixDegenerate: Boolean): Boolean;
+function TGeoPlane.FromPoints(const AP1, AP2, AP3: TIdVec3; AFixDegenerate: Boolean): Boolean;
 var
-  LNormal: TGeoVec3;
+  LNormal: TIdVec3;
 begin
   LNormal := (AP1 - AP2).Cross(AP3 - AP2);
   SetNormal(LNormal);
   if NormalizeSelf(AFixDegenerate) = 0 then
     Exit(False);
-  D := -(Normal.Dot(AP2));
+  D := -(Normal * AP2);
   Result := True;
 end;
 
-procedure TGeoPlane.FitThroughPoint(const APoint: TGeoVec3);
+procedure TGeoPlane.FitThroughPoint(const APoint: TIdVec3);
 begin
   D := -(A * APoint.X + B * APoint.Y + C * APoint.Z);
 end;
 
-function TGeoPlane.Distance(const AVector: TGeoVec3): Single;
+function TGeoPlane.Distance(const AVector: TIdVec3): Single;
 begin
   Result := A * AVector.X + B * AVector.Y + C * AVector.Z + D;
 end;
 
-function TGeoPlane.Side(const AVector: TGeoVec3; AEpsilon: Single): Integer;
+function TGeoPlane.Side(const AVector: TIdVec3; AEpsilon: Single): Integer;
 var
   LDistance: Single;
 begin
@@ -304,53 +304,53 @@ begin
   Result := Normal.Compare(APlane.Normal, ANormalEpsilon);
 end;
 
-function TGeoPlane.FromVecs(const ADir1, ADir2, APoint: TGeoVec3; AFixDegenerate: Boolean): Boolean;
+function TGeoPlane.FromVecs(const ADir1, ADir2, APoint: TIdVec3; AFixDegenerate: Boolean): Boolean;
 begin
   SetNormal(ADir1.Cross(ADir2));
   if NormalizeSelf(AFixDegenerate) = 0 then
     Exit(False);
-  D := -(Normal.Dot(APoint));
+  D := -(Normal * APoint);
   Result := True;
 end;
 
-function TGeoPlane.Translate(const ATranslation: TGeoVec3): TGeoPlane;
+function TGeoPlane.Translate(const ATranslation: TIdVec3): TGeoPlane;
 begin
-  Result := Make(A, B, C, D - ATranslation.Dot(Normal));
+  Result := Make(A, B, C, D - (ATranslation * Normal));
 end;
 
-procedure TGeoPlane.TranslateSelf(const ATranslation: TGeoVec3);
+procedure TGeoPlane.TranslateSelf(const ATranslation: TIdVec3);
 begin
-  D := D - ATranslation.Dot(Normal);
+  D := D - (ATranslation * Normal);
 end;
 
-function TGeoPlane.Rotate(const AOrigin: TGeoVec3; const AAxis: TGeoMat3): TGeoPlane;
+function TGeoPlane.Rotate(const AOrigin: TIdVec3; const AAxis: TIdMat3): TGeoPlane;
 var
-  LNormal: TGeoVec3;
+  LNormal: TIdVec3;
   LOldDot: Single;
   LNewDot: Single;
 begin
   LNormal := Normal * AAxis;
-  LOldDot := AOrigin.Dot(Normal);
-  LNewDot := AOrigin.Dot(LNormal);
+  LOldDot := AOrigin * Normal;
+  LNewDot := AOrigin * LNormal;
   Result := Make(LNormal, 0);
   Result.D := D + LOldDot - LNewDot;
 end;
 
-procedure TGeoPlane.RotateSelf(const AOrigin: TGeoVec3; const AAxis: TGeoMat3);
+procedure TGeoPlane.RotateSelf(const AOrigin: TIdVec3; const AAxis: TIdMat3);
 begin
-  D := D + AOrigin.Dot(Normal);
+  D := D + (AOrigin * Normal);
   SetNormal(Normal * AAxis);
-  D := D - AOrigin.Dot(Normal);
+  D := D - (AOrigin * Normal);
 end;
 
-function TGeoPlane.LineIntersection(const AStart, AEnd: TGeoVec3): Boolean;
+function TGeoPlane.LineIntersection(const AStart, AEnd: TIdVec3): Boolean;
 var
   LD1: Single;
   LD2: Single;
   LFraction: Single;
 begin
-  LD1 := Normal.Dot(AStart) + D;
-  LD2 := Normal.Dot(AEnd) + D;
+  LD1 := (Normal * AStart) + D;
+  LD2 := (Normal * AEnd) + D;
   if LD1 = LD2 then
     Exit(False);
   if (LD1 > 0) and (LD2 > 0) then
@@ -361,21 +361,21 @@ begin
   Result := (LFraction >= 0) and (LFraction <= 1);
 end;
 
-function TGeoPlane.RayIntersection(const AStart, ADir: TGeoVec3; out AScale: Single): Boolean;
+function TGeoPlane.RayIntersection(const AStart, ADir: TIdVec3; out AScale: Single): Boolean;
 var
   LD1: Single;
   LD2: Single;
 begin
   AScale := 0;
-  LD1 := Normal.Dot(AStart) + D;
-  LD2 := Normal.Dot(ADir);
+  LD1 := (Normal * AStart) + D;
+  LD2 := Normal * ADir;
   if LD2 = 0 then
     Exit(False);
   AScale := -(LD1 / LD2);
   Result := True;
 end;
 
-function TGeoPlane.PlaneIntersection(const APlane: TGeoPlane; out AStart, ADir: TGeoVec3): Boolean;
+function TGeoPlane.PlaneIntersection(const APlane: TGeoPlane; out AStart, ADir: TIdVec3): Boolean;
 var
   LN00: Double;
   LN01: Double;
@@ -391,7 +391,7 @@ begin
   AStart.Zero;
   ADir.Zero;
   LN00 := Normal.LengthSqr;
-  LN01 := Normal.Dot(APlane.Normal);
+  LN01 := Normal * APlane.Normal;
   LN11 := APlane.Normal.LengthSqr;
   LDet := LN00 * LN11 - LN01 * LN01;
   // idMath::Fabs takes a float: the double determinant is rounded first
@@ -409,7 +409,7 @@ begin
   Result := True;
 end;
 
-procedure TGeoPlane.RotateNormal(const AMatrix: TGeoMat3);
+procedure TGeoPlane.RotateNormal(const AMatrix: TIdMat3);
 begin
   SetNormal(Normal * AMatrix);
 end;

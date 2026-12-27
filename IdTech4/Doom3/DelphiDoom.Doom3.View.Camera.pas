@@ -12,7 +12,7 @@ unit DelphiDoom.Doom3.View.Camera;
 interface
 
 uses
-  System.Math, DelphiDoom.Geometry.Vec3, DelphiDoom.Doom3.View.Types;
+  System.Math, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Doom3.View.Types;
 
 const
   /// <summary>Units per second</summary>
@@ -36,9 +36,9 @@ type
     /// <summary>A camera in the given pose</summary>
     constructor Create(const APose: TD3ViewPose);
     /// <summary>The direction it looks, of length 1</summary>
-    function Forward: TGeoVec3;
+    function Forward: TIdVec3;
     /// <summary>The direction to its right, level, of length 1</summary>
-    function Right: TGeoVec3;
+    function Right: TIdVec3;
     /// <summary>Turns by the mouse and moves by the keys for the given time</summary>
     procedure Update(const AInput: TD3ViewInput; const ASeconds: Double);
     /// <summary>Where it is and where it looks</summary>
@@ -53,22 +53,22 @@ begin
   FPose := APose;
 end;
 
-function TD3ViewCamera.Forward: TGeoVec3;
+function TD3ViewCamera.Forward: TIdVec3;
 var
   LYaw: Single;
   LPitch: Single;
 begin
   LYaw := DegToRad(FPose.Yaw);
   LPitch := DegToRad(FPose.Pitch);
-  Result := TGeoVec3.Make(Cos(LYaw) * Cos(LPitch), Sin(LYaw) * Cos(LPitch), Sin(LPitch));
+  Result := TIdVec3.Create(Cos(LYaw) * Cos(LPitch), Sin(LYaw) * Cos(LPitch), Sin(LPitch));
 end;
 
-function TD3ViewCamera.Right: TGeoVec3;
+function TD3ViewCamera.Right: TIdVec3;
 var
   LYaw: Single;
 begin
   LYaw := DegToRad(FPose.Yaw);
-  Result := TGeoVec3.Make(Sin(LYaw), -Cos(LYaw), 0);
+  Result := TIdVec3.Create(Sin(LYaw), -Cos(LYaw), 0);
 end;
 
 procedure TD3ViewCamera.Update(const AInput: TD3ViewInput; const ASeconds: Double);
@@ -86,7 +86,7 @@ begin
   if AInput.Fast then
     LStep := LStep * D3_VIEW_FAST_FACTOR;
   FPose.Position := FPose.Position + Forward * (LStep * AInput.Forward) + Right * (LStep * AInput.Right) +
-    TGeoVec3.Make(0, 0, LStep * AInput.Up);
+    TIdVec3.Create(0, 0, LStep * AInput.Up);
 end;
 
 end.

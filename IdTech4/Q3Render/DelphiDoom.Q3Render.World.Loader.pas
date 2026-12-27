@@ -57,7 +57,7 @@ type
 implementation
 
 uses
-  System.Generics.Collections, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.MapFile.Bsp.Types,
+  System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.MapFile.Bsp.Types,
   DelphiDoom.MapFile.Bsp.RenderTypes, DelphiDoom.MapFile.Bsp.GridSizeReader, DelphiDoom.MathCore.Patch.Intf,
   DelphiDoom.Collision.Q3.Types, DelphiDoom.Q3Render.Scene.Types, DelphiDoom.Q3Render.World.Data;
 
@@ -153,7 +153,7 @@ var
   LTable: TArray<TQ3WorldSurface>;
   LFogTable: TArray<TQ3WorldFog>;
   LWorldBounds: TGeoBounds;
-  LGridSize: TGeoVec3;
+  LGridSize: TIdVec3;
   LIndex, LShaderCount, LPatches, LRefused, LFogs: Integer;
 begin
   Result := nil;

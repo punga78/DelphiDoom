@@ -32,7 +32,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Geometry.Vec3,
+  DelphiDoom.IdLib.Math.Vec3,
   DelphiDoom.IdLib.Math.Vec2,
   DelphiDoom.Models.Static.Types,
   DelphiDoom.D3Render.TriSurface.Intf,
@@ -84,11 +84,11 @@ begin
   for LIndex := 0 to 2 do
   begin
     LVerts[LIndex] := Default(TD3SourceDrawVertex);
-    LVerts[LIndex].Xyz := TGeoVec3.Make(LIndex * 16, (LIndex mod 2) * 16, 0);
+    LVerts[LIndex].Xyz := TIdVec3.Create(LIndex * 16, (LIndex mod 2) * 16, 0);
     LVerts[LIndex].S := LIndex;
     LVerts[LIndex].T := LIndex mod 2;
-    LVerts[LIndex].Normal := TGeoVec3.Make(0, 0, 1);
-    LVerts[LIndex].Tangents[0] := TGeoVec3.Make(1, 0, 0);
+    LVerts[LIndex].Normal := TIdVec3.Create(0, 0, 1);
+    LVerts[LIndex].Tangents[0] := TIdVec3.Create(1, 0, 0);
     LVerts[LIndex].Color[1] := 77;
   end;
   LCleanup := TD3ModelsSurfaceCleanup.Create(nil);
@@ -107,8 +107,8 @@ var
   LResult: TArray<TD3DrawVert>;
   LWhole: Boolean;
 begin
-  LResult := TD3DrawVertConverter.FromSurface(TD3TexturedTriSurface.Create([TGeoVec3.Make(1, 2, 3),
-    TGeoVec3.Make(4, 5, 6)], [TIdVec2.Create(0.5, 0.25), TIdVec2.Create(1, 2)], [0, 1, 1], [0, 1, 1], nil, False),
+  LResult := TD3DrawVertConverter.FromSurface(TD3TexturedTriSurface.Create([TIdVec3.Create(1, 2, 3),
+    TIdVec3.Create(4, 5, 6)], [TIdVec2.Create(0.5, 0.25), TIdVec2.Create(1, 2)], [0, 1, 1], [0, 1, 1], nil, False),
     LWhole);
   Assert.IsFalse(LWhole);
   Assert.AreEqual(Single(6), LResult[1].Xyz[2]);
@@ -116,7 +116,7 @@ begin
   Assert.AreEqual(Single(0), LResult[0].Normal[2]);
   Assert.AreEqual(0, Integer(LResult[1].Color[3]));
   // without texture coordinates they are zero
-  LResult := TD3DrawVertConverter.FromSurface(TD3TriSurface.Create([TGeoVec3.Make(7, 8, 9)], [0, 0, 0], [0, 0, 0],
+  LResult := TD3DrawVertConverter.FromSurface(TD3TriSurface.Create([TIdVec3.Create(7, 8, 9)], [0, 0, 0], [0, 0, 0],
     nil, False), LWhole);
   Assert.IsFalse(LWhole);
   Assert.AreEqual(Single(7), LResult[0].Xyz[0]);
@@ -127,7 +127,7 @@ procedure TTestD3BackendDrawVertConverter.DovrebbeDareLePosizioniSoltanto;
 var
   LResult: TArray<TD3DrawVert>;
 begin
-  LResult := TD3DrawVertConverter.FromPositions([TGeoVec3.Make(-1, -2, -3)]);
+  LResult := TD3DrawVertConverter.FromPositions([TIdVec3.Create(-1, -2, -3)]);
   Assert.AreEqual(1, Integer(Length(LResult)));
   Assert.AreEqual(Single(-2), LResult[0].Xyz[1]);
   Assert.AreEqual(Single(0), LResult[0].St[0]);

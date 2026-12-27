@@ -77,7 +77,7 @@ implementation
 
 uses
   System.SysUtils,
-  DelphiDoom.Geometry.Vec3,
+  DelphiDoom.IdLib.Math.Vec3,
   DelphiDoom.Geometry.Plane,
   DelphiDoom.D3Render.ScreenRect,
   DelphiDoom.D3Render.Transform,
@@ -244,7 +244,7 @@ var
   LScissor: TD3ScreenRect;
   LLightMaterial: ID3BackendLightMaterial;
   LInteraction: TD3DrawInteraction;
-  LOrigin: TGeoVec3;
+  LOrigin: TIdVec3;
   LLightProject: array[0..3] of TD3Vector4;
   LPlane: TGeoPlane;
   LIndex, LLightStageIndex, LStageIndex: Integer;

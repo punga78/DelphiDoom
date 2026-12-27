@@ -24,7 +24,7 @@ unit DelphiDoom.D3Game.Debris;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Collision.Types,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Collision.Types,
   DelphiDoom.Decl.Particle.Intf, DelphiDoom.DoomScript.EventDef, DelphiDoom.DoomScript.EventRegistry,
   DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.ClassSystem, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Local,
   DelphiDoom.D3Game.GravityCVar.Intf, DelphiDoom.D3Game.CollisionModels.Intf, DelphiDoom.D3Game.SmokeEmitter.Intf,
@@ -111,9 +111,9 @@ implementation
 
 uses
   System.SysUtils, DelphiDoom.DoomScript.Types, DelphiDoom.MathCore.Float.Angles,
-  DelphiDoom.MathCore.Float.Conversions, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds,
+  DelphiDoom.MathCore.Float.Conversions, DelphiDoom.Geometry.Bounds,
   DelphiDoom.Geometry.TraceModel,
-  DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.Types;
+  DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Types;
 
 const
   SDebrisClass = 'idDebris';
@@ -238,7 +238,7 @@ begin
       // default to a box: the original takes the bounds of the render model, here the keys of the def
       LMins := SpawnArgs.GetVector('mins', '-1 -1 -1');
       LMaxs := SpawnArgs.GetVector('maxs', '1 1 1');
-      LTraceModel.SetupBox(TGeoBounds.Make(TD3ClipConvert.ToGeo(LMins), TD3ClipConvert.ToGeo(LMaxs)));
+      LTraceModel.SetupBox(TGeoBounds.Make(LMins, LMaxs));
     end;
     LModel := TD3ClipModel.Create(LClip.Manager, LTraceModel);
   finally

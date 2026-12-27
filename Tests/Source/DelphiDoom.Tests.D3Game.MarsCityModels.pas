@@ -53,8 +53,8 @@ implementation
 
 uses
   System.SysUtils, System.Classes, System.IOUtils, System.Generics.Collections, DelphiDoom.Clock.ManualClock,
-  DelphiDoom.Wad.Fs.Disk, DelphiDoom.Wad.Fs.DiskWriter, DelphiDoom.Geometry.Vec3,
-  DelphiDoom.Geometry.Mat3, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Frontend.Types,
+  DelphiDoom.Wad.Fs.Disk, DelphiDoom.Wad.Fs.DiskWriter,
+  DelphiDoom.IdLib.Math.Mat3, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Frontend.Types,
   DelphiDoom.D3Render.ScreenRect, DelphiDoom.D3Render.Defs.Intf, DelphiDoom.D3Render.Scenes.Intf,
   DelphiDoom.D3Render.EntityHandles.Intf, DelphiDoom.D3Render.ParticleModel.Intf,
   DelphiDoom.D3Render.ParticleSurface.Intf, DelphiDoom.D3Render.StaticFileModel.Intf, DelphiDoom.D3Game.Entity,
@@ -258,15 +258,15 @@ begin
       for LHandle := 0 to LDefs.NumEntityDefs - 1 do
         if LHandles.IsEntityDef(LHandle) and LDefs.GetRenderEntity(LHandle, LParms) and
           Supports(LParms.Model, ID3ParticleRenderModel) and
-          ((LParms.Origin - TGeoVec3.Make(LOrigin.X, LOrigin.Y, LOrigin.Z)).Length < MAX_EFFECT_DISTANCE) then
+          ((LParms.Origin - TIdVec3.Create(LOrigin.X, LOrigin.Y, LOrigin.Z)).Length < MAX_EFFECT_DISTANCE) then
           LEffectHandle := LHandle;
       Assert.IsTrue(LEffectHandle >= 0, 'the particle model of the effect');
 
       // a view from the effect, looking down (the sparks fall)
       LView := Default(TD3RenderView);
-      LView.ViewOrigin := TGeoVec3.Make(LOrigin.X, LOrigin.Y, LOrigin.Z);
+      LView.ViewOrigin := TIdVec3.Create(LOrigin.X, LOrigin.Y, LOrigin.Z);
       LView.InitialViewAreaOrigin := LView.ViewOrigin;
-      LView.ViewAxis := TGeoMat3.Make(0, 0, -1, 0, 1, 0, 1, 0, 0);
+      LView.ViewAxis := TIdMat3.Create(0, 0, -1, 0, 1, 0, 1, 0, 0);
       LView.FovX := 90;
       LView.FovY := 90;
       LView.Viewport := TD3ScreenRect.Make(0, 0, 639, 479);

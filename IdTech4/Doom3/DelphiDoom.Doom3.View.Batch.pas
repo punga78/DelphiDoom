@@ -12,7 +12,7 @@ unit DelphiDoom.Doom3.View.Batch;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.MapFile.Proc.Surface, DelphiDoom.Doom3.View.Types,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MapFile.Proc.Surface, DelphiDoom.Doom3.View.Types,
   DelphiDoom.Doom3.View.Placement;
 
 const
@@ -34,7 +34,7 @@ type
     FVertexCount: Integer;
     FIndexCount: Integer;
     FTexture: Integer;
-    function Shaded(const ANormal: TGeoVec3): TD3ViewColor;
+    function Shaded(const ANormal: TIdVec3): TD3ViewColor;
   public
     /// <summary>An empty batch of the material</summary>
     constructor Create(const AName: string; const AMaterial: TD3ViewMaterial; const AColor: TD3ViewColor);
@@ -73,7 +73,7 @@ begin
     FColor.Alpha := D3_VIEW_FLAT_ALPHA;
 end;
 
-function TD3ViewBatch.Shaded(const ANormal: TGeoVec3): TD3ViewColor;
+function TD3ViewBatch.Shaded(const ANormal: TIdVec3): TD3ViewColor;
 var
   LShade: Single;
 begin

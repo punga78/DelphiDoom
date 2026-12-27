@@ -18,7 +18,7 @@ unit DelphiDoom.MapFile.Aas.Reachability;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Scanner.IdDict;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Scanner.IdDict;
 
 type
   /// <summary>
@@ -34,8 +34,8 @@ type
     FTravelType: Integer;
     FToAreaNum: SmallInt;
     FFromAreaNum: SmallInt;
-    FStart: TGeoVec3;
-    FEnd: TGeoVec3;
+    FStart: TIdVec3;
+    FEnd: TIdVec3;
     FEdgeNum: Integer;
     FTravelTime: Word;
     FNumber: Byte;
@@ -50,9 +50,9 @@ type
     /// <summary>The number of the area this movement starts in (the area that owns the reachability).</summary>
     property FromAreaNum: SmallInt read FFromAreaNum write FFromAreaNum;
     /// <summary>Start point of the inter area movement (start)</summary>
-    property StartPoint: TGeoVec3 read FStart write FStart;
+    property StartPoint: TIdVec3 read FStart write FStart;
     /// <summary>End point of the inter-area movement, in world units.</summary>
-    property EndPoint: TGeoVec3 read FEnd write FEnd;
+    property EndPoint: TIdVec3 read FEnd write FEnd;
     /// <summary>The edge crossed by this reachability</summary>
     property EdgeNum: Integer read FEdgeNum write FEdgeNum;
     /// <summary>Travel time of the movement, in hundredths of a second.</summary>

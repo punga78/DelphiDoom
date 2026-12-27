@@ -25,7 +25,7 @@ unit DelphiDoom.D3Game.ShotWorld;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Geometry.Bounds, DelphiDoom.Scanner.IdDict,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Bounds, DelphiDoom.Scanner.IdDict,
   DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Missile.Intf;
 
 type
@@ -69,8 +69,8 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.TraceModel, DelphiDoom.Collision.Types,
-  DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.ClipConvert,
+  System.SysUtils, DelphiDoom.Geometry.TraceModel, DelphiDoom.Collision.Types,
+  DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel,
   DelphiDoom.D3Game.Projectile, DelphiDoom.D3Game.ProjectileHandle, DelphiDoom.D3Game.Actor,
   DelphiDoom.D3Game.Player, DelphiDoom.D3Game.Actor.Eyes;
 
@@ -151,10 +151,10 @@ begin
   if not Assigned(LClip) then
     Exit;
   LTrace := Default(TCollisionTrace);
-  LClip.Translation(LTrace, TD3ClipConvert.ToGeo(AStart), TD3ClipConvert.ToGeo(AEnd), TD3ClipModel(AModel),
-    TD3ClipConvert.ToGeo(AAxis), AContentMask, APassEntity);
+  LClip.Translation(LTrace, AStart, AEnd, TD3ClipModel(AModel),
+    AAxis, AContentMask, APassEntity);
   Result.Fraction := LTrace.Fraction;
-  Result.EndPos := TD3ClipConvert.ToId(LTrace.EndPos);
+  Result.EndPos := LTrace.EndPos;
   if LTrace.Fraction >= 1 then
     Exit;
   // idGameLocal::GetTraceEntity
@@ -186,8 +186,8 @@ end;
 
 class function TD3GameShotWorld.AbsBoundsOf(const AEntity: TD3Entity): TGeoBounds;
 begin
-  Result := TGeoBounds.Make(TD3ClipConvert.ToGeo(AEntity.GetPhysics.GetAbsBoundsMin),
-    TD3ClipConvert.ToGeo(AEntity.GetPhysics.GetAbsBoundsMax));
+  Result := TGeoBounds.Make(AEntity.GetPhysics.GetAbsBoundsMin,
+    AEntity.GetPhysics.GetAbsBoundsMax);
 end;
 
 function TD3GameShotWorld.DescribeTarget(const AEntity: TObject): TD3AimTarget;
@@ -208,7 +208,7 @@ begin
     // idPlayer is an idActor: its two points are the chest and head joints, here the centre of the box
     Result.IsActor := True;
     Result.IsPlayer := True;
-    Result.HeadPos := TD3ClipConvert.ToId(Result.AbsBounds.GetCenter);
+    Result.HeadPos := Result.AbsBounds.GetCenter;
     Result.ChestPos := Result.HeadPos;
   end
   else if LEntity is TD3Actor then
@@ -218,7 +218,7 @@ begin
     LModel := LEntity.GetPhysics.GetClipModel;
     LBoundsCenter.Zero;
     if Assigned(LModel) then
-      LBoundsCenter := TD3ClipConvert.ToId(LModel.Bounds.GetCenter);
+      LBoundsCenter := LModel.Bounds.GetCenter;
     Result.EyeOffset := TD3ActorEyes.EyeOffset(LEntity);
     Result.BoundsCenter := LBoundsCenter;
     // idActor::GetAIAimTargets with idActor::EyeOffset

@@ -34,7 +34,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.Collision.Model.Polygon;
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Collision.Model.Polygon;
 
 resourcestring
   STooManyVertices = 'TCollisionTrmExtractor: model %s has too many vertices.';
@@ -136,7 +136,7 @@ begin
   begin
     // to be convex no vertices should be in front of any polygon plane
     for LJ := 0 to ATrm.NumVerts - 1 do
-      if ATrm.Polys[LIndex].Normal.Dot(ATrm.Verts[LJ]) - ATrm.Polys[LIndex].Dist > 0.01 then
+      if (ATrm.Polys[LIndex].Normal * ATrm.Verts[LJ]) - ATrm.Polys[LIndex].Dist > 0.01 then
       begin
         ATrm.IsConvex := False;
         Break;

@@ -19,7 +19,7 @@ unit DelphiDoom.Collision.RotationRunner;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.Pluecker,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.Pluecker,
   DelphiDoom.Geometry.TraceModel, DelphiDoom.MathCore.Float.Rotation, DelphiDoom.Collision.Types, DelphiDoom.Collision.CheckCounter,
   DelphiDoom.Collision.Model, DelphiDoom.Collision.Tracer, DelphiDoom.Collision.ContentsRunner;
 
@@ -33,9 +33,9 @@ type
     FCounter: TCollisionCheckCounter;
     FTracer: TCollisionTracer;
     FContentsRunner: TCollisionContentsRunner;
-    procedure Rotation180(var AResults: TCollisionTrace; const ARotationOrigin, AAxis: TGeoVec3;
-      AStartAngle, AEndAngle: Single; const AStart: TGeoVec3; ATrm: TTraceModel; const ATrmAxis: TGeoMat3;
-      AContentMask: Integer; AModel: TCollisionModel; const AModelOrigin: TGeoVec3; const AModelAxis: TGeoMat3);
+    procedure Rotation180(var AResults: TCollisionTrace; const ARotationOrigin, AAxis: TIdVec3;
+      AStartAngle, AEndAngle: Single; const AStart: TIdVec3; ATrm: TTraceModel; const ATrmAxis: TIdMat3;
+      AContentMask: Integer; AModel: TCollisionModel; const AModelOrigin: TIdVec3; const AModelAxis: TIdMat3);
   public
     /// <summary>Nothing is owned; the tracer must have been given a rotator</summary>
     constructor Create(ACounter: TCollisionCheckCounter; ATracer: TCollisionTracer;
@@ -44,39 +44,38 @@ type
     ///   BoundsForRotation: the bounds of the arc of a point about an axis, only for rotations
     ///   below 180 degrees, enlarged by CM_BOX_EPSILON
     /// </summary>
-    class function BoundsForRotation(const AOrigin, AAxis, AStart, AEnd: TGeoVec3): TGeoBounds; static;
+    class function BoundsForRotation(const AOrigin, AAxis, AStart, AEnd: TIdVec3): TGeoBounds; static;
     /// <summary>
     ///   Rotation: rotates a trm (nil for a point) from AStart by ARotation and reports the first
     ///   collision. A rotation by angle 0 is a position test
     /// </summary>
-    procedure Rotate(var AResults: TCollisionTrace; const AStart: TGeoVec3; var ARotation: TIdRotation;
-      ATrm: TTraceModel; const ATrmAxis: TGeoMat3; AContentMask: Integer; AModel: TCollisionModel;
-      const AModelOrigin: TGeoVec3; const AModelAxis: TGeoMat3);
+    procedure Rotate(var AResults: TCollisionTrace; const AStart: TIdVec3; var ARotation: TIdRotation;
+      ATrm: TTraceModel; const ATrmAxis: TIdMat3; AContentMask: Integer; AModel: TCollisionModel;
+      const AModelOrigin: TIdVec3; const AModelAxis: TIdMat3);
   end;
 
 implementation
 
 uses
-  System.SysUtils, System.Math, DelphiDoom.Geometry.FloatMath, DelphiDoom.IdLib.Math.Vec3,
-  DelphiDoom.MathCore.Float.GeometryAdapter, DelphiDoom.Collision.TraceWork, DelphiDoom.Collision.RotationMath;
+  System.SysUtils, System.Math, DelphiDoom.Geometry.FloatMath, DelphiDoom.Collision.TraceWork, DelphiDoom.Collision.RotationMath;
 
 const
   /// <summary>idMath::PI as the float of the original</summary>
   FLOAT_PI: Single = 3.14159265358979323846;
 
 /// <summary>rotation.RotatePoint on geometry vectors</summary>
-procedure RotatePointBy(var ARotation: TIdRotation; var APoint: TGeoVec3); inline;
+procedure RotatePointBy(var ARotation: TIdRotation; var APoint: TIdVec3); inline;
 var
   LPoint: TIdVec3;
 begin
-  LPoint := TIdGeometryAdapter.ToId(APoint);
+  LPoint := APoint;
   ARotation.RotatePoint(LPoint);
-  APoint := TIdGeometryAdapter.ToGeo(LPoint);
+  APoint := LPoint;
 end;
 
-function MakeRotation(const AOrigin, AAxis: TGeoVec3; AAngle: Single): TIdRotation; inline;
+function MakeRotation(const AOrigin, AAxis: TIdVec3; AAngle: Single): TIdRotation; inline;
 begin
-  Result := TIdRotation.Create(TIdGeometryAdapter.ToId(AOrigin), TIdGeometryAdapter.ToId(AAxis), AAngle);
+  Result := TIdRotation.Create(AOrigin, AAxis, AAngle);
 end;
 
 { TCollisionRotationRunner }
@@ -91,12 +90,12 @@ begin
 end;
 
 class function TCollisionRotationRunner.BoundsForRotation(const AOrigin, AAxis, AStart,
-  AEnd: TGeoVec3): TGeoBounds;
+  AEnd: TIdVec3): TGeoBounds;
 var
   LIndex: Integer;
   LRadiusSqr: Single;
-  LV1: TGeoVec3;
-  LV2: TGeoVec3;
+  LV1: TIdVec3;
+  LV2: TIdVec3;
 begin
   Result.Clear;
   LRadiusSqr := (AStart - AOrigin).LengthSqr;
@@ -136,9 +135,9 @@ begin
 end;
 
 procedure TCollisionRotationRunner.Rotation180(var AResults: TCollisionTrace; const ARotationOrigin,
-  AAxis: TGeoVec3; AStartAngle, AEndAngle: Single; const AStart: TGeoVec3; ATrm: TTraceModel;
-  const ATrmAxis: TGeoMat3; AContentMask: Integer; AModel: TCollisionModel; const AModelOrigin: TGeoVec3;
-  const AModelAxis: TGeoMat3);
+  AAxis: TIdVec3; AStartAngle, AEndAngle: Single; const AStart: TIdVec3; ATrm: TTraceModel;
+  const ATrmAxis: TIdMat3; AContentMask: Integer; AModel: TCollisionModel; const AModelOrigin: TIdVec3;
+  const AModelAxis: TIdMat3);
 var
   LTw: TCmTraceWork;
   LIndex: Integer;
@@ -150,14 +149,14 @@ var
   LInitialTan: Single;
   LModelRotated: Boolean;
   LTrmRotated: Boolean;
-  LInvModelAxis: TGeoMat3;
-  LTmpAxis: TGeoMat3;
+  LInvModelAxis: TIdMat3;
+  LTmpAxis: TIdMat3;
   LStartRotation: TIdRotation;
   LEndRotation: TIdRotation;
-  LVr: TGeoVec3;
-  LVup: TGeoVec3;
-  LAt: TGeoVec3;
-  LBt: TGeoVec3;
+  LVr: TIdVec3;
+  LVup: TIdVec3;
+  LAt: TIdVec3;
+  LBt: TIdVec3;
   LPlAxis: TGeoPluecker;
   LEdge: ^TCmTrmEdge;
   LPoly: ^TCmTrmPolygon;
@@ -186,7 +185,7 @@ begin
     LTw.Axis := AAxis;
     // rotation origin projected into rotation plane through tw.start
     LTw.Origin := ARotationOrigin - AModelOrigin;
-    LDist := LTw.Axis.Dot(LTw.Origin) - LTw.Axis.Dot(LTw.Start);
+    LDist := (LTw.Axis * LTw.Origin) - (LTw.Axis * LTw.Start);
     LTw.Origin := LTw.Origin - LTw.Axis * LDist;
     // radius of rotation
     LTw.Radius := (LTw.Start - LTw.Origin).Length;
@@ -240,7 +239,7 @@ begin
       LTw.Vertices[0].P := LTw.Start;
       LTw.Vertices[0].EndP := LTw.EndPoint;
       LTw.Vertices[0].Used := True;
-      LTw.Vertices[0].RotationOrigin := LTw.Origin + LTw.Axis * LTw.Axis.Dot(LTw.Vertices[0].P - LTw.Origin);
+      LTw.Vertices[0].RotationOrigin := LTw.Origin + LTw.Axis * (LTw.Axis * (LTw.Vertices[0].P - LTw.Origin));
       LTw.Vertices[0].RotationBounds := BoundsForRotation(LTw.Vertices[0].RotationOrigin, LTw.Axis, LTw.Start,
         LTw.EndPoint);
       // rotation bounds
@@ -272,7 +271,7 @@ begin
       LEndRotation := MakeRotation(ARotationOrigin, AAxis,
         AStartAngle + (AEndAngle - AStartAngle) * AResults.Fraction);
       RotatePointBy(LEndRotation, AResults.EndPos);
-      AResults.EndAxis := TGeoMat3.Identity;
+      AResults.EndAxis := TIdMat3.Identity;
 
       if AResults.Fraction < 1 then
       begin
@@ -283,7 +282,7 @@ begin
           AResults.C.Point := AResults.C.Point * AModelAxis;
         end;
         AResults.C.Point := AResults.C.Point + AModelOrigin;
-        AResults.C.Dist := AResults.C.Dist + AModelOrigin.Dot(AResults.C.Normal);
+        AResults.C.Dist := AResults.C.Dist + (AModelOrigin * AResults.C.Normal);
       end;
       Exit;
     end;
@@ -337,7 +336,7 @@ begin
     begin
       LVert := @LTw.Vertices[LIndex];
       // calculate rotation origin projected into rotation plane through the vertex
-      LVert.RotationOrigin := LTw.Origin + LTw.Axis * LTw.Axis.Dot(LVert.P - LTw.Origin);
+      LVert.RotationOrigin := LTw.Origin + LTw.Axis * (LTw.Axis * (LVert.P - LTw.Origin));
       // calculate rotation bounds for this vertex
       LVert.RotationBounds := BoundsForRotation(LVert.RotationOrigin, LTw.Axis, LVert.P, LVert.EndP);
       // if the rotation axis goes through the vertex then the vertex is not used
@@ -431,7 +430,7 @@ begin
         begin
           LPoly := @LTw.Polys[LIndex];
           // back face cull polygons
-          if LPoly.Plane.Normal.Dot(LTw.Axis) > 0 then
+          if (LPoly.Plane.Normal * LTw.Axis) > 0 then
             Continue;
           // test if the axis goes between the polygon edges
           LJ := 0;
@@ -484,7 +483,7 @@ begin
       AResults.Fraction := TGeoMath.Fabs(ArcTan(LTw.MaxTan) * (2.0 * 180.0 / FLOAT_PI) / LTw.Angle);
     LEndRotation := MakeRotation(ARotationOrigin, AAxis, AStartAngle + (AEndAngle - AStartAngle) * AResults.Fraction);
     RotatePointBy(LEndRotation, AResults.EndPos);
-    AResults.EndAxis := ATrmAxis * TIdGeometryAdapter.ToGeo(LEndRotation.ToMat3);
+    AResults.EndAxis := ATrmAxis * LEndRotation.ToMat3;
 
     if AResults.Fraction < 1 then
     begin
@@ -495,23 +494,23 @@ begin
         AResults.C.Point := AResults.C.Point * AModelAxis;
       end;
       AResults.C.Point := AResults.C.Point + AModelOrigin;
-      AResults.C.Dist := AResults.C.Dist + AModelOrigin.Dot(AResults.C.Normal);
+      AResults.C.Dist := AResults.C.Dist + (AModelOrigin * AResults.C.Normal);
     end;
   finally
     LTw.Free;
   end;
 end;
 
-procedure TCollisionRotationRunner.Rotate(var AResults: TCollisionTrace; const AStart: TGeoVec3;
-  var ARotation: TIdRotation; ATrm: TTraceModel; const ATrmAxis: TGeoMat3; AContentMask: Integer;
-  AModel: TCollisionModel; const AModelOrigin: TGeoVec3; const AModelAxis: TGeoMat3);
+procedure TCollisionRotationRunner.Rotate(var AResults: TCollisionTrace; const AStart: TIdVec3;
+  var ARotation: TIdRotation; ATrm: TTraceModel; const ATrmAxis: TIdMat3; AContentMask: Integer;
+  AModel: TCollisionModel; const AModelOrigin: TIdVec3; const AModelAxis: TIdMat3);
 var
   LMaxAngle: Single;
   LStepAngle: Single;
   LAngle: Single;
   LLastAngle: Single;
-  LOrigin: TGeoVec3;
-  LVector: TGeoVec3;
+  LOrigin: TIdVec3;
+  LVector: TIdVec3;
 begin
   AResults := Default(TCollisionTrace);
 
@@ -522,8 +521,8 @@ begin
     Exit;
   end;
 
-  LOrigin := TIdGeometryAdapter.ToGeo(ARotation.Origin);
-  LVector := TIdGeometryAdapter.ToGeo(ARotation.Vector);
+  LOrigin := ARotation.Origin;
+  LVector := ARotation.Vector;
 
   if (ARotation.Angle >= 180) or (ARotation.Angle <= -180) then
   begin

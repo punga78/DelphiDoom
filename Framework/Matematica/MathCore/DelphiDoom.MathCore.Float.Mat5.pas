@@ -23,7 +23,7 @@ unit DelphiDoom.MathCore.Float.Mat5;
 interface
 
 uses
-  DelphiDoom.MathCore.Float.Mat3, DelphiDoom.MathCore.Float.Vec5;
+  DelphiDoom.IdLib.Math.Mat3, DelphiDoom.MathCore.Float.Vec5;
 
 type
   /// <summary>A 5x5 matrix of Single stored by rows (idMat5), 100 bytes</summary>

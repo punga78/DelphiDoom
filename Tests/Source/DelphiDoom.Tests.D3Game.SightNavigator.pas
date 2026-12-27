@@ -18,7 +18,7 @@ unit DelphiDoom.Tests.D3Game.SightNavigator;
 interface
 
 uses
-  System.Classes, System.Generics.Collections, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds,
+  System.Classes, System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Bounds,
   DelphiDoom.Geometry.Plane, DelphiDoom.MapFile.Aas.Reachability, DelphiDoom.MapFile.Aas.Settings,
   DelphiDoom.MapFile.Aas.Trace, DelphiDoom.Aas.D3.Types, DelphiDoom.Aas.D3.Intf;
 
@@ -31,8 +31,8 @@ type
     FPaths: TList<Integer>;
     FSettings: TAasSettings;
     function Pop(const AQueue: TList<Integer>): Integer;
-    function AnswerPath(const AWhat: string; const AAreaNum: Integer; const AOrigin: TGeoVec3;
-      const AGoalAreaNum: Integer; const AGoalOrigin: TGeoVec3; const ATravelFlags: Integer): Boolean;
+    function AnswerPath(const AWhat: string; const AAreaNum: Integer; const AOrigin: TIdVec3;
+      const AGoalAreaNum: Integer; const AGoalOrigin: TIdVec3; const ATravelFlags: Integer): Boolean;
   public
     /// <summary>The navigation of the runner: its output and its two queues (not owned)</summary>
     constructor Create(const AOut: TStrings; const AAreas, APaths: TList<Integer>);
@@ -41,22 +41,22 @@ type
     /// <summary>The default box of idAASSettings</summary>
     function GetSettings: TAasSettings;
     /// <summary>Not asked by the scenarios: 0</summary>
-    function PointAreaNum(const AOrigin: TGeoVec3): Integer;
+    function PointAreaNum(const AOrigin: TIdVec3): Integer;
     /// <summary>The next area of the queue</summary>
-    function PointReachableAreaNum(const AOrigin: TGeoVec3; const ASearchBounds: TGeoBounds;
+    function PointReachableAreaNum(const AOrigin: TIdVec3; const ASearchBounds: TGeoBounds;
       const AAreaFlags: Integer): Integer;
     /// <summary>Not asked by the scenarios: 0</summary>
     function BoundsReachableAreaNum(const ABounds: TGeoBounds; const AAreaFlags: Integer): Integer;
     /// <summary>Nothing moves</summary>
-    procedure PushPointIntoAreaNum(const AAreaNum: Integer; var AOrigin: TGeoVec3);
+    procedure PushPointIntoAreaNum(const AAreaNum: Integer; var AOrigin: TIdVec3);
     /// <summary>Not asked by the scenarios: the origin</summary>
-    function AreaCenter(const AAreaNum: Integer): TGeoVec3;
+    function AreaCenter(const AAreaNum: Integer): TIdVec3;
     /// <summary>Not asked by the scenarios: 0</summary>
     function AreaFlags(const AAreaNum: Integer): Integer;
     /// <summary>Not asked by the scenarios: 0</summary>
     function AreaTravelFlags(const AAreaNum: Integer): Integer;
     /// <summary>Not asked by the scenarios: false</summary>
-    function Trace(var ATrace: TAasTrace; const AStart, AEnd: TGeoVec3): Boolean;
+    function Trace(var ATrace: TAasTrace; const AStart, AEnd: TIdVec3): Boolean;
     /// <summary>Not asked by the scenarios</summary>
     function GetPlane(const APlaneNum: Integer): TGeoPlane;
     /// <summary>Not asked by the scenarios: none</summary>
@@ -67,7 +67,7 @@ type
     /// <summary>Not asked by the scenarios</summary>
     procedure GetEdgeVertexNumbers(const AEdgeNum: Integer; out AVertex0, AVertex1: Integer);
     /// <summary>Not asked by the scenarios</summary>
-    procedure GetEdge(const AEdgeNum: Integer; out AStart, AEnd: TGeoVec3);
+    procedure GetEdge(const AEdgeNum: Integer; out AStart, AEnd: TIdVec3);
     /// <summary>Not asked by the scenarios: false</summary>
     function SetAreaState(const ABounds: TGeoBounds; const AAreaContents: Integer; const ADisabled: Boolean): Boolean;
     /// <summary>Not asked by the scenarios: -1</summary>
@@ -77,27 +77,27 @@ type
     /// <summary>Not asked by the scenarios</summary>
     procedure RemoveAllObstacles;
     /// <summary>Not asked by the scenarios: 0</summary>
-    function TravelTimeToGoalArea(const AAreaNum: Integer; const AOrigin: TGeoVec3; const AGoalAreaNum,
+    function TravelTimeToGoalArea(const AAreaNum: Integer; const AOrigin: TIdVec3; const AGoalAreaNum,
       ATravelFlags: Integer): Integer;
     /// <summary>Not asked by the scenarios: false</summary>
-    function RouteToGoalArea(const AAreaNum: Integer; const AOrigin: TGeoVec3; const AGoalAreaNum,
+    function RouteToGoalArea(const AAreaNum: Integer; const AOrigin: TIdVec3; const AGoalAreaNum,
       ATravelFlags: Integer; out ATravelTime: Integer; out AReach: TAasReachability): Boolean;
     /// <summary>The next answer of the queue of the paths</summary>
-    function WalkPathToGoal(out APath: TAasPath; const AAreaNum: Integer; const AOrigin: TGeoVec3;
-      const AGoalAreaNum: Integer; const AGoalOrigin: TGeoVec3; const ATravelFlags: Integer): Boolean;
+    function WalkPathToGoal(out APath: TAasPath; const AAreaNum: Integer; const AOrigin: TIdVec3;
+      const AGoalAreaNum: Integer; const AGoalOrigin: TIdVec3; const ATravelFlags: Integer): Boolean;
     /// <summary>Not asked by the scenarios: false</summary>
-    function WalkPathValid(const AAreaNum: Integer; const AOrigin: TGeoVec3; const AGoalAreaNum: Integer;
-      const AGoalOrigin: TGeoVec3; const ATravelFlags: Integer; out AEndPos: TGeoVec3;
+    function WalkPathValid(const AAreaNum: Integer; const AOrigin: TIdVec3; const AGoalAreaNum: Integer;
+      const AGoalOrigin: TIdVec3; const ATravelFlags: Integer; out AEndPos: TIdVec3;
       out AEndAreaNum: Integer): Boolean;
     /// <summary>The next answer of the queue of the paths</summary>
-    function FlyPathToGoal(out APath: TAasPath; const AAreaNum: Integer; const AOrigin: TGeoVec3;
-      const AGoalAreaNum: Integer; const AGoalOrigin: TGeoVec3; const ATravelFlags: Integer): Boolean;
+    function FlyPathToGoal(out APath: TAasPath; const AAreaNum: Integer; const AOrigin: TIdVec3;
+      const AGoalAreaNum: Integer; const AGoalOrigin: TIdVec3; const ATravelFlags: Integer): Boolean;
     /// <summary>Not asked by the scenarios: false</summary>
-    function FlyPathValid(const AAreaNum: Integer; const AOrigin: TGeoVec3; const AGoalAreaNum: Integer;
-      const AGoalOrigin: TGeoVec3; const ATravelFlags: Integer; out AEndPos: TGeoVec3;
+    function FlyPathValid(const AAreaNum: Integer; const AOrigin: TIdVec3; const AGoalAreaNum: Integer;
+      const AGoalOrigin: TIdVec3; const ATravelFlags: Integer; out AEndPos: TIdVec3;
       out AEndAreaNum: Integer): Boolean;
     /// <summary>Not asked by the scenarios: false</summary>
-    function FindNearestGoal(out AGoal: TAasGoal; const AAreaNum: Integer; const AOrigin, ATarget: TGeoVec3;
+    function FindNearestGoal(out AGoal: TAasGoal; const AAreaNum: Integer; const AOrigin, ATarget: TIdVec3;
       const ATravelFlags: Integer; var AObstacles: array of TAasObstacle;
       const ACallback: IAasAreaCallback): Boolean;
   end;
@@ -115,7 +115,7 @@ begin
   Result := IntToHex(PCardinal(@LValue)^, 8);
 end;
 
-function VectorBits(const AVector: TGeoVec3): string;
+function VectorBits(const AVector: TIdVec3): string;
 begin
   Result := ' ' + Bits(AVector.X) + ' ' + Bits(AVector.Y) + ' ' + Bits(AVector.Z);
 end;
@@ -145,8 +145,8 @@ begin
   end;
 end;
 
-function TD3SightQueueNavigator.AnswerPath(const AWhat: string; const AAreaNum: Integer; const AOrigin: TGeoVec3;
-  const AGoalAreaNum: Integer; const AGoalOrigin: TGeoVec3; const ATravelFlags: Integer): Boolean;
+function TD3SightQueueNavigator.AnswerPath(const AWhat: string; const AAreaNum: Integer; const AOrigin: TIdVec3;
+  const AGoalAreaNum: Integer; const AGoalOrigin: TIdVec3; const ATravelFlags: Integer): Boolean;
 var
   LAnswer: Integer;
 begin
@@ -161,12 +161,12 @@ begin
   Result := FSettings;
 end;
 
-function TD3SightQueueNavigator.PointAreaNum(const AOrigin: TGeoVec3): Integer;
+function TD3SightQueueNavigator.PointAreaNum(const AOrigin: TIdVec3): Integer;
 begin
   Result := 0;
 end;
 
-function TD3SightQueueNavigator.PointReachableAreaNum(const AOrigin: TGeoVec3; const ASearchBounds: TGeoBounds;
+function TD3SightQueueNavigator.PointReachableAreaNum(const AOrigin: TIdVec3; const ASearchBounds: TGeoBounds;
   const AAreaFlags: Integer): Integer;
 begin
   Result := Pop(FAreas);
@@ -179,13 +179,13 @@ begin
   Result := 0;
 end;
 
-procedure TD3SightQueueNavigator.PushPointIntoAreaNum(const AAreaNum: Integer; var AOrigin: TGeoVec3);
+procedure TD3SightQueueNavigator.PushPointIntoAreaNum(const AAreaNum: Integer; var AOrigin: TIdVec3);
 begin
 end;
 
-function TD3SightQueueNavigator.AreaCenter(const AAreaNum: Integer): TGeoVec3;
+function TD3SightQueueNavigator.AreaCenter(const AAreaNum: Integer): TIdVec3;
 begin
-  Result := Default(TGeoVec3);
+  Result := Default(TIdVec3);
 end;
 
 function TD3SightQueueNavigator.AreaFlags(const AAreaNum: Integer): Integer;
@@ -198,7 +198,7 @@ begin
   Result := 0;
 end;
 
-function TD3SightQueueNavigator.Trace(var ATrace: TAasTrace; const AStart, AEnd: TGeoVec3): Boolean;
+function TD3SightQueueNavigator.Trace(var ATrace: TAasTrace; const AStart, AEnd: TIdVec3): Boolean;
 begin
   Result := False;
 end;
@@ -224,10 +224,10 @@ begin
   AVertex1 := 0;
 end;
 
-procedure TD3SightQueueNavigator.GetEdge(const AEdgeNum: Integer; out AStart, AEnd: TGeoVec3);
+procedure TD3SightQueueNavigator.GetEdge(const AEdgeNum: Integer; out AStart, AEnd: TIdVec3);
 begin
-  AStart := Default(TGeoVec3);
-  AEnd := Default(TGeoVec3);
+  AStart := Default(TIdVec3);
+  AEnd := Default(TIdVec3);
 end;
 
 function TD3SightQueueNavigator.SetAreaState(const ABounds: TGeoBounds; const AAreaContents: Integer;
@@ -249,13 +249,13 @@ procedure TD3SightQueueNavigator.RemoveAllObstacles;
 begin
 end;
 
-function TD3SightQueueNavigator.TravelTimeToGoalArea(const AAreaNum: Integer; const AOrigin: TGeoVec3;
+function TD3SightQueueNavigator.TravelTimeToGoalArea(const AAreaNum: Integer; const AOrigin: TIdVec3;
   const AGoalAreaNum, ATravelFlags: Integer): Integer;
 begin
   Result := 0;
 end;
 
-function TD3SightQueueNavigator.RouteToGoalArea(const AAreaNum: Integer; const AOrigin: TGeoVec3;
+function TD3SightQueueNavigator.RouteToGoalArea(const AAreaNum: Integer; const AOrigin: TIdVec3;
   const AGoalAreaNum, ATravelFlags: Integer; out ATravelTime: Integer; out AReach: TAasReachability): Boolean;
 begin
   ATravelTime := 0;
@@ -264,15 +264,15 @@ begin
 end;
 
 function TD3SightQueueNavigator.WalkPathToGoal(out APath: TAasPath; const AAreaNum: Integer;
-  const AOrigin: TGeoVec3; const AGoalAreaNum: Integer; const AGoalOrigin: TGeoVec3;
+  const AOrigin: TIdVec3; const AGoalAreaNum: Integer; const AGoalOrigin: TIdVec3;
   const ATravelFlags: Integer): Boolean;
 begin
   APath := Default(TAasPath);
   Result := AnswerPath('WALKPATH', AAreaNum, AOrigin, AGoalAreaNum, AGoalOrigin, ATravelFlags);
 end;
 
-function TD3SightQueueNavigator.WalkPathValid(const AAreaNum: Integer; const AOrigin: TGeoVec3;
-  const AGoalAreaNum: Integer; const AGoalOrigin: TGeoVec3; const ATravelFlags: Integer; out AEndPos: TGeoVec3;
+function TD3SightQueueNavigator.WalkPathValid(const AAreaNum: Integer; const AOrigin: TIdVec3;
+  const AGoalAreaNum: Integer; const AGoalOrigin: TIdVec3; const ATravelFlags: Integer; out AEndPos: TIdVec3;
   out AEndAreaNum: Integer): Boolean;
 begin
   AEndPos := AOrigin;
@@ -281,15 +281,15 @@ begin
 end;
 
 function TD3SightQueueNavigator.FlyPathToGoal(out APath: TAasPath; const AAreaNum: Integer;
-  const AOrigin: TGeoVec3; const AGoalAreaNum: Integer; const AGoalOrigin: TGeoVec3;
+  const AOrigin: TIdVec3; const AGoalAreaNum: Integer; const AGoalOrigin: TIdVec3;
   const ATravelFlags: Integer): Boolean;
 begin
   APath := Default(TAasPath);
   Result := AnswerPath('FLYPATH', AAreaNum, AOrigin, AGoalAreaNum, AGoalOrigin, ATravelFlags);
 end;
 
-function TD3SightQueueNavigator.FlyPathValid(const AAreaNum: Integer; const AOrigin: TGeoVec3;
-  const AGoalAreaNum: Integer; const AGoalOrigin: TGeoVec3; const ATravelFlags: Integer; out AEndPos: TGeoVec3;
+function TD3SightQueueNavigator.FlyPathValid(const AAreaNum: Integer; const AOrigin: TIdVec3;
+  const AGoalAreaNum: Integer; const AGoalOrigin: TIdVec3; const ATravelFlags: Integer; out AEndPos: TIdVec3;
   out AEndAreaNum: Integer): Boolean;
 begin
   AEndPos := AOrigin;
@@ -298,7 +298,7 @@ begin
 end;
 
 function TD3SightQueueNavigator.FindNearestGoal(out AGoal: TAasGoal; const AAreaNum: Integer; const AOrigin,
-  ATarget: TGeoVec3; const ATravelFlags: Integer; var AObstacles: array of TAasObstacle;
+  ATarget: TIdVec3; const ATravelFlags: Integer; var AObstacles: array of TAasObstacle;
   const ACallback: IAasAreaCallback): Boolean;
 begin
   AGoal := Default(TAasGoal);

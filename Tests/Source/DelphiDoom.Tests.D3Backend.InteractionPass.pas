@@ -86,7 +86,7 @@ implementation
 
 uses
   System.SysUtils,
-  DelphiDoom.Geometry.Vec3,
+  DelphiDoom.IdLib.Math.Vec3,
   DelphiDoom.Geometry.Plane,
   DelphiDoom.Decl.Material.Types,
   DelphiDoom.D3Render.Types,

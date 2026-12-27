@@ -57,7 +57,7 @@ implementation
 
 uses
   System.SysUtils,
-  DelphiDoom.Geometry.Vec3,
+  DelphiDoom.IdLib.Math.Vec3,
   DelphiDoom.D3Backend.View.Types,
   DelphiDoom.D3Backend.MegaTexture.Types,
   DelphiDoom.D3Backend.MegaTextureLoader,
@@ -128,7 +128,7 @@ var
   LVertices: TArray<TD3DrawVert>;
   LIndex: Integer;
   LMapping: TD3MegaTextureMapping;
-  LOrigin: TGeoVec3;
+  LOrigin: TIdVec3;
 begin
   LCommand := AWords[0];
   if LCommand = 'file' then
@@ -189,7 +189,7 @@ begin
   begin
     if not Assigned(FCurrent) then
       raise EArgumentException.CreateFmt(SScenarioNoMega, [LCommand]);
-    FCurrent.BindForViewOrigin(TGeoVec3.Make(ParseFloat(AWords[1]), ParseFloat(AWords[2]), ParseFloat(AWords[3])));
+    FCurrent.BindForViewOrigin(TIdVec3.Create(ParseFloat(AWords[1]), ParseFloat(AWords[2]), ParseFloat(AWords[3])));
     LOrigin := FCurrent.ViewOrigin;
     FLines.Add(Format('origin %s %s %s', [TTestD3FakeMegaTextureGl.FloatBits(LOrigin.X),
       TTestD3FakeMegaTextureGl.FloatBits(LOrigin.Y), TTestD3FakeMegaTextureGl.FloatBits(LOrigin.Z)]));

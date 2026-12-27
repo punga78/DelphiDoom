@@ -16,6 +16,7 @@
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Models.Static.TangentDeriver;
+{$I DelphiDoom.Models.inc}
 
 interface
 
@@ -59,13 +60,7 @@ implementation
 uses
   System.SysUtils,
   DelphiDoom.IdLib.Math.Math,
-  DelphiDoom.IdLib.Math.Vec3,
-  DelphiDoom.Geometry.Vec3;
-
-function ToGeo(const AValue: TIdVec3): TGeoVec3;
-begin
-  Result := TGeoVec3.Make(AValue.X, AValue.Y, AValue.Z);
-end;
+  DelphiDoom.IdLib.Math.Vec3;
 
 function FlipSign(const AValue: Single; const ASign: Cardinal): Single;
 var
@@ -78,8 +73,8 @@ end;
 function MakePlane(const AA: TStaticDrawVert; const ANormal: TIdVec3): TGeoPlane;
 begin
   Result.Zero;
-  Result.SetNormal(ToGeo(ANormal));
-  Result.FitThroughPoint(ToGeo(AA.Xyz));
+  Result.SetNormal(ANormal);
+  Result.FitThroughPoint(AA.Xyz);
 end;
 
 { TStaticTangentDeriver }

@@ -21,7 +21,7 @@ uses
   System.Classes,
   System.Generics.Collections,
   DUnitX.TestFramework,
-  DelphiDoom.Geometry.Vec3,
+  DelphiDoom.IdLib.Math.Vec3,
   DelphiDoom.D3Backend.Image.Intf,
   DelphiDoom.Decl.Material.Types,
   DelphiDoom.D3Backend.Material.Intf,
@@ -50,12 +50,12 @@ type
       public
         constructor Create(const ALines: TStrings);
         procedure SetMappingForSurface(const AVertices: PD3DrawVert; const ANumVerts: Integer);
-        procedure BindForViewOrigin(const AOrigin: TGeoVec3);
+        procedure BindForViewOrigin(const AOrigin: TIdVec3);
         procedure Unbind;
         function NumLevels: Integer;
         function LevelInfo(const AIndex: Integer): TD3MegaTextureLevelInfo;
         function Mapping: TD3MegaTextureMapping;
-        function ViewOrigin: TGeoVec3;
+        function ViewOrigin: TIdVec3;
       end;
 
       /// <summary>A material of the shader passes with the mega texture of its stage 0</summary>
@@ -122,7 +122,7 @@ begin
   FLines.Add(Format('MEGA mapping %d %g', [ANumVerts, AVertices.Xyz[0]], TFormatSettings.Invariant));
 end;
 
-procedure TTestD3BackendMegaTextureShaderPass.TLineMegaTexture.BindForViewOrigin(const AOrigin: TGeoVec3);
+procedure TTestD3BackendMegaTextureShaderPass.TLineMegaTexture.BindForViewOrigin(const AOrigin: TIdVec3);
 begin
   FLines.Add(Format('MEGA bind %g %g %g', [AOrigin.X, AOrigin.Y, AOrigin.Z], TFormatSettings.Invariant));
 end;
@@ -148,9 +148,9 @@ begin
   Result := Default(TD3MegaTextureMapping);
 end;
 
-function TTestD3BackendMegaTextureShaderPass.TLineMegaTexture.ViewOrigin: TGeoVec3;
+function TTestD3BackendMegaTextureShaderPass.TLineMegaTexture.ViewOrigin: TIdVec3;
 begin
-  Result := TGeoVec3.Origin;
+  Result := TIdVec3.Create(0, 0, 0);
 end;
 
 { TTestD3BackendMegaTextureShaderPass.TMegaMaterial }
@@ -236,7 +236,7 @@ begin
   Result.HasViewEntities := True;
   Result.Viewport := TD3ScreenRect.Make(0, 0, 639, 479);
   Result.Scissor := TD3ScreenRect.Make(0, 0, 639, 479);
-  Result.ViewOrigin := TGeoVec3.Make(110, 220, 330);
+  Result.ViewOrigin := TIdVec3.Create(110, 220, 330);
   SetLength(Result.Spaces, 1);
   // the identity moved by (10, 20, 30): the origin of the view is (100, 200, 300) in the space of the surface
   Result.Spaces[0].ModelMatrix[0] := 1;

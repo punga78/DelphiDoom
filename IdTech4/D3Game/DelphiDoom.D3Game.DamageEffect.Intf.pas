@@ -17,7 +17,7 @@ unit DelphiDoom.D3Game.DamageEffect.Intf;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Scanner.IdDict, DelphiDoom.Collision.Types;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Scanner.IdDict, DelphiDoom.Collision.Types;
 
 type
   /// <summary>idEntity::StartSoundShader( shader, SND_CHANNEL_BODY, 0, false, NULL ) of the entity</summary>

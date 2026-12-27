@@ -14,7 +14,7 @@ unit DelphiDoom.Tests.MapFile.AasSampler;
 interface
 
 uses
-  System.SysUtils, System.Classes, DUnitX.TestFramework, DelphiDoom.Geometry.Vec3,
+  System.SysUtils, System.Classes, DUnitX.TestFramework, DelphiDoom.IdLib.Math.Vec3,
   DelphiDoom.MapFile.Aas.AasFile, DelphiDoom.MapFile.Aas.Intf;
 
 type
@@ -30,7 +30,7 @@ type
     procedure RunQueries(const AOutput: TStrings);
     function GoldenBlock(const ALines: TStringList; const ACase: string): TStringList;
     function Bits(const AValue: Single): string;
-    function VectorBits(const ATag: string; const AValue: TGeoVec3): string;
+    function VectorBits(const ATag: string; const AValue: TIdVec3): string;
     function BuildChainFile(const ALength: Integer): TAasFile;
   public
     [TearDown]
@@ -77,7 +77,7 @@ uses
   DelphiDoom.MapFile.Aas.Factory, DelphiDoom.MapFile.Aas.Sampler;
 
 var
-  GPoints: array[0..7] of TGeoVec3;
+  GPoints: array[0..7] of TIdVec3;
 
 { TTestAasSampler }
 
@@ -121,7 +121,7 @@ begin
   Result := '#' + LowerCase(IntToHex(PCardinal(@LValue)^, 8));
 end;
 
-function TTestAasSampler.VectorBits(const ATag: string; const AValue: TGeoVec3): string;
+function TTestAasSampler.VectorBits(const ATag: string; const AValue: TIdVec3): string;
 begin
   Result := Format('%s %s %s %s', [ATag, Bits(AValue.X), Bits(AValue.Y), Bits(AValue.Z)]);
 end;
@@ -135,12 +135,12 @@ const
 var
   LAreaCount, LIndex, LPoint, LFrom, LTo, LVariant, LArea: Integer;
   LSearch, LBounds: TGeoBounds;
-  LPush: TGeoVec3;
+  LPush: TIdVec3;
   LTrace: TAasTrace;
   LHit: Boolean;
 begin
   LAreaCount := FFile.NumAreas;
-  LSearch := TGeoBounds.Make(TGeoVec3.Make(-64, -64, -64), TGeoVec3.Make(64, 64, 64));
+  LSearch := TGeoBounds.Make(TIdVec3.Create(-64, -64, -64), TIdVec3.Create(64, 64, 64));
   for LIndex := 0 to LAreaCount - 1 do
     AOutput.Add(VectorBits(Format('G %d', [LIndex]), FSampler.AreaReachableGoal(LIndex)));
   for LPoint := 0 to 7 do
@@ -150,8 +150,8 @@ begin
       FSampler.PointReachableAreaNum(GPoints[LPoint], LSearch, AREA_REACHABLE_WALK, 0),
       FSampler.PointReachableAreaNum(GPoints[LPoint], LSearch, AREA_FLOOR, TFL_WATER),
       FSampler.PointReachableAreaNum(GPoints[LPoint], LSearch, $FF, 0)]));
-    LBounds := TGeoBounds.Make(GPoints[LPoint] - TGeoVec3.Make(16, 16, 16),
-      GPoints[LPoint] + TGeoVec3.Make(16, 16, 16));
+    LBounds := TGeoBounds.Make(GPoints[LPoint] - TIdVec3.Create(16, 16, 16),
+      GPoints[LPoint] + TIdVec3.Create(16, 16, 16));
     AOutput.Add(Format('BR %d %d %d', [LPoint, FSampler.BoundsReachableAreaNum(LBounds, AREA_FLOOR, 0),
       FSampler.BoundsReachableAreaNum(LBounds, AREA_FLOOR, TFL_WATER)]));
   end;
@@ -240,21 +240,21 @@ end;
 procedure TTestAasSampler.DovrebbeTrovareLAreaDiUnPunto;
 begin
   Use('aas_walk.aas');
-  Assert.AreEqual<Integer>(1, FSampler.PointAreaNum(TGeoVec3.Make(32, 32, 32)));
-  Assert.AreEqual<Integer>(2, FSampler.PointAreaNum(TGeoVec3.Make(96, 32, 32)));
-  Assert.AreEqual<Integer>(3, FSampler.PointAreaNum(TGeoVec3.Make(160, 32, 32)));
+  Assert.AreEqual<Integer>(1, FSampler.PointAreaNum(TIdVec3.Create(32, 32, 32)));
+  Assert.AreEqual<Integer>(2, FSampler.PointAreaNum(TIdVec3.Create(96, 32, 32)));
+  Assert.AreEqual<Integer>(3, FSampler.PointAreaNum(TIdVec3.Create(160, 32, 32)));
 end;
 
 procedure TTestAasSampler.DovrebbeDareZeroPerUnPuntoNelSolido;
 begin
   Use('aas_walk.aas');
-  Assert.AreEqual<Integer>(0, FSampler.PointAreaNum(TGeoVec3.Make(-30, 32, 10)));
-  Assert.AreEqual<Integer>(0, FSampler.PointAreaNum(TGeoVec3.Make(250, 32, 10)));
+  Assert.AreEqual<Integer>(0, FSampler.PointAreaNum(TIdVec3.Create(-30, 32, 10)));
+  Assert.AreEqual<Integer>(0, FSampler.PointAreaNum(TIdVec3.Create(250, 32, 10)));
 end;
 
 procedure TTestAasSampler.DovrebbeDareIlCentroSeLAreaNonERaggiungibile;
 var
-  LGoal: TGeoVec3;
+  LGoal: TIdVec3;
 begin
   Use('aas_walk.aas');
   // the area 3 is liquid, the area 0 has no faces
@@ -268,7 +268,7 @@ end;
 
 procedure TTestAasSampler.DovrebbeDareIlCentroDelPavimentoSullaTraccia;
 var
-  LGoal: TGeoVec3;
+  LGoal: TIdVec3;
 begin
   Use('aas_walk.aas');
   // the centre of the floor is (32, 32, 0); the trace from one unit above goes down through
@@ -286,7 +286,7 @@ begin
   Use('aas_walk.aas');
   LTrace := TAasTrace.Init;
   LTrace.Flags := AREA_LIQUID;
-  Assert.IsTrue(FSampler.Trace(LTrace, TGeoVec3.Make(32, 32, 32), TGeoVec3.Make(160, 32, 32)));
+  Assert.IsTrue(FSampler.Trace(LTrace, TIdVec3.Create(32, 32, 32), TIdVec3.Create(160, 32, 32)));
   Assert.AreEqual<Integer>(3, LTrace.BlockingAreaNum);
   Assert.AreEqual<Integer>(2, LTrace.LastAreaNum);
   Assert.IsTrue((LTrace.Fraction > 0.5) and (LTrace.Fraction < 1));
@@ -294,11 +294,11 @@ begin
   // the same trace by travel flags: the area 3 has TFL_WATER
   LTrace := TAasTrace.Init;
   LTrace.TravelFlags := TFL_WATER;
-  Assert.IsTrue(FSampler.Trace(LTrace, TGeoVec3.Make(32, 32, 32), TGeoVec3.Make(160, 32, 32)));
+  Assert.IsTrue(FSampler.Trace(LTrace, TIdVec3.Create(32, 32, 32), TIdVec3.Create(160, 32, 32)));
   Assert.AreEqual<Integer>(3, LTrace.BlockingAreaNum);
   // a trace that is not blocked reaches its end
   LTrace := TAasTrace.Init;
-  Assert.IsFalse(FSampler.Trace(LTrace, TGeoVec3.Make(32, 32, 32), TGeoVec3.Make(160, 32, 32)));
+  Assert.IsFalse(FSampler.Trace(LTrace, TIdVec3.Create(32, 32, 32), TIdVec3.Create(160, 32, 32)));
   Assert.AreEqual<Single>(1, LTrace.Fraction);
   Assert.AreEqual<Integer>(3, LTrace.LastAreaNum);
   Assert.AreEqual<Single>(160, LTrace.EndPos.X);
@@ -310,19 +310,19 @@ var
 begin
   Use('aas_walk.aas');
   LTrace := TAasTrace.Init;
-  Assert.IsTrue(FSampler.Trace(LTrace, TGeoVec3.Make(-30, 32, 10), TGeoVec3.Make(96, 32, 10)));
+  Assert.IsTrue(FSampler.Trace(LTrace, TIdVec3.Create(-30, 32, 10), TIdVec3.Create(96, 32, 10)));
   Assert.AreEqual<Single>(0, LTrace.Fraction);
   Assert.AreEqual<Integer>(0, LTrace.BlockingAreaNum);
   Assert.AreEqual<Integer>(0, LTrace.LastAreaNum);
   LTrace := TAasTrace.Init;
   LTrace.GetOutOfSolid := True;
-  Assert.IsFalse(FSampler.Trace(LTrace, TGeoVec3.Make(-30, 32, 10), TGeoVec3.Make(96, 32, 10)));
+  Assert.IsFalse(FSampler.Trace(LTrace, TIdVec3.Create(-30, 32, 10), TIdVec3.Create(96, 32, 10)));
   Assert.AreEqual<Integer>(2, LTrace.LastAreaNum);
   Assert.AreEqual<Single>(1, LTrace.Fraction);
   // a trace that never leaves the solid does not complete
   LTrace := TAasTrace.Init;
   LTrace.GetOutOfSolid := True;
-  Assert.IsFalse(FSampler.Trace(LTrace, TGeoVec3.Make(-30, 32, 10), TGeoVec3.Make(-60, 32, 10)));
+  Assert.IsFalse(FSampler.Trace(LTrace, TIdVec3.Create(-30, 32, 10), TIdVec3.Create(-60, 32, 10)));
   Assert.AreEqual<Single>(0, LTrace.Fraction);
   Assert.AreEqual<Single>(-30, LTrace.EndPos.X);
 end;
@@ -336,7 +336,7 @@ begin
   LTrace.MaxAreas := 2;
   SetLength(LTrace.Areas, 2);
   SetLength(LTrace.Points, 2);
-  FSampler.Trace(LTrace, TGeoVec3.Make(32, 32, 32), TGeoVec3.Make(160, 32, 32));
+  FSampler.Trace(LTrace, TIdVec3.Create(32, 32, 32), TIdVec3.Create(160, 32, 32));
   Assert.AreEqual<Integer>(2, LTrace.NumAreas);
   Assert.AreEqual<Integer>(1, LTrace.Areas[0]);
   Assert.AreEqual<Integer>(2, LTrace.Areas[1]);
@@ -345,25 +345,25 @@ begin
   LTrace := TAasTrace.Init;
   LTrace.MaxAreas := 8;
   SetLength(LTrace.Areas, 1);
-  FSampler.Trace(LTrace, TGeoVec3.Make(32, 32, 32), TGeoVec3.Make(160, 32, 32));
+  FSampler.Trace(LTrace, TIdVec3.Create(32, 32, 32), TIdVec3.Create(160, 32, 32));
   Assert.AreEqual<Integer>(3, LTrace.NumAreas);
   Assert.AreEqual<Integer>(1, LTrace.Areas[0]);
 end;
 
 procedure TTestAasSampler.DovrebbeSpingereUnPuntoDentroLArea;
 var
-  LPoint: TGeoVec3;
+  LPoint: TIdVec3;
 begin
   Use('aas_walk.aas');
   // a point in front of every plane of the faces of the area 1 does not move
-  LPoint := TGeoVec3.Make(200, 100, 100);
+  LPoint := TIdVec3.Create(200, 100, 100);
   FSampler.PushPointIntoAreaNum(1, LPoint);
   Assert.AreEqual<Single>(200, LPoint.X);
   Assert.AreEqual<Single>(100, LPoint.Y);
   Assert.AreEqual<Single>(100, LPoint.Z);
   // the planes of the file face outwards from x = 0 and the faces are taken in turn: each plane
   // that has the point behind it moves it onto itself (x = 64, then 192, y = 64, z = 64)
-  LPoint := TGeoVec3.Make(-30, 32, 32);
+  LPoint := TIdVec3.Create(-30, 32, 32);
   FSampler.PushPointIntoAreaNum(1, LPoint);
   Assert.AreEqual<Single>(192, LPoint.X);
   Assert.AreEqual<Single>(64, LPoint.Y);
@@ -374,15 +374,15 @@ procedure TTestAasSampler.DovrebbeCercareUnAreaPerIBounds;
 begin
   Use('aas_walk.aas');
   Assert.AreEqual<Integer>(2, FSampler.BoundsReachableAreaNum(
-    TGeoBounds.Make(TGeoVec3.Make(80, 20, 20), TGeoVec3.Make(110, 40, 40)), AREA_FLOOR, 0));
+    TGeoBounds.Make(TIdVec3.Create(80, 20, 20), TIdVec3.Create(110, 40, 40)), AREA_FLOOR, 0));
   // a box that crosses the plane of x = 64 gives the first suitable area at the back
   Assert.AreEqual<Integer>(1, FSampler.BoundsReachableAreaNum(
-    TGeoBounds.Make(TGeoVec3.Make(50, 20, 20), TGeoVec3.Make(80, 40, 40)), AREA_FLOOR, 0));
+    TGeoBounds.Make(TIdVec3.Create(50, 20, 20), TIdVec3.Create(80, 40, 40)), AREA_FLOOR, 0));
   // the water area is excluded by its travel flags, no area has the flag 0x8000
   Assert.AreEqual<Integer>(0, FSampler.BoundsReachableAreaNum(
-    TGeoBounds.Make(TGeoVec3.Make(150, 20, 20), TGeoVec3.Make(170, 40, 40)), AREA_FLOOR, TFL_WATER));
+    TGeoBounds.Make(TIdVec3.Create(150, 20, 20), TIdVec3.Create(170, 40, 40)), AREA_FLOOR, TFL_WATER));
   Assert.AreEqual<Integer>(0, FSampler.BoundsReachableAreaNum(
-    TGeoBounds.Make(TGeoVec3.Make(80, 20, 20), TGeoVec3.Make(110, 40, 40)), $8000, 0));
+    TGeoBounds.Make(TIdVec3.Create(80, 20, 20), TIdVec3.Create(110, 40, 40)), $8000, 0));
 end;
 
 procedure TTestAasSampler.DovrebbeCercareUnAreaRaggiungibileAttornoAlPunto;
@@ -390,21 +390,21 @@ var
   LSearch: TGeoBounds;
 begin
   Use('aas_walk.aas');
-  LSearch := TGeoBounds.Make(TGeoVec3.Make(-64, -64, -64), TGeoVec3.Make(64, 64, 64));
+  LSearch := TGeoBounds.Make(TIdVec3.Create(-64, -64, -64), TIdVec3.Create(64, 64, 64));
   // a point in an area that has the flags
-  Assert.AreEqual<Integer>(2, FSampler.PointReachableAreaNum(TGeoVec3.Make(96, 32, 32), LSearch,
+  Assert.AreEqual<Integer>(2, FSampler.PointReachableAreaNum(TIdVec3.Create(96, 32, 32), LSearch,
     AREA_REACHABLE_WALK, 0));
   // in solid, close to the first area: the search box grows until it finds it
-  Assert.AreEqual<Integer>(1, FSampler.PointReachableAreaNum(TGeoVec3.Make(-30, 32, 10), LSearch,
+  Assert.AreEqual<Integer>(1, FSampler.PointReachableAreaNum(TIdVec3.Create(-30, 32, 10), LSearch,
     AREA_REACHABLE_WALK, 0));
   // nothing has the flag: no area
-  Assert.AreEqual<Integer>(0, FSampler.PointReachableAreaNum(TGeoVec3.Make(96, 32, 32), LSearch, $8000, 0));
+  Assert.AreEqual<Integer>(0, FSampler.PointReachableAreaNum(TIdVec3.Create(96, 32, 32), LSearch, $8000, 0));
 end;
 
 procedure TTestAasSampler.DovrebbeTestareICampiDellAreaZeroDopoLaTracciaInSuComeLOriginale;
 var
   LSearch: TGeoBounds;
-  LPoint: TGeoVec3;
+  LPoint: TIdVec3;
   LWithZeroFlags, LWithFlagsOnAreaZero: Integer;
   LNodes: TArray<TAasNode>;
 begin
@@ -417,8 +417,8 @@ begin
   LNodes[1].Children[0] := 2;
   LNodes[1].Children[1] := 0;
   FFile.Nodes := LNodes;
-  LSearch := TGeoBounds.Make(TGeoVec3.Make(0, 0, 0), TGeoVec3.Make(0, 0, 0));
-  LPoint := TGeoVec3.Make(96, 32, -10);
+  LSearch := TGeoBounds.Make(TIdVec3.Create(0, 0, 0), TIdVec3.Create(0, 0, 0));
+  LPoint := TIdVec3.Create(96, 32, -10);
   Assert.AreEqual<Integer>(0, FSampler.PointAreaNum(LPoint), 'the point is in solid, under an area');
   // nothing has the flag $8000, so no area is suitable
   LWithZeroFlags := FSampler.PointReachableAreaNum(LPoint, LSearch, $8000, 0);
@@ -440,7 +440,7 @@ begin
     LSampler := TAasFileFactory.CreateSampler(LFile);
     LRaised := False;
     try
-      LSampler.PointAreaNum(TGeoVec3.Origin);
+      LSampler.PointAreaNum(TIdVec3.Create(0, 0, 0));
     except
       on E: EAasFileException do
         LRaised := True;
@@ -451,7 +451,7 @@ begin
     LFile.Nodes[1].PlaneNum := 4;
     LRaised := False;
     try
-      LSampler.PointAreaNum(TGeoVec3.Origin);
+      LSampler.PointAreaNum(TIdVec3.Create(0, 0, 0));
     except
       on E: EAasFileException do
         LRaised := True;
@@ -528,7 +528,7 @@ begin
     LTrace := TAasTrace.Init;
     LRaised := False;
     try
-      LSampler.Trace(LTrace, TGeoVec3.Make(0, 0, 0), TGeoVec3.Make(128, 0, 0));
+      LSampler.Trace(LTrace, TIdVec3.Create(0, 0, 0), TIdVec3.Create(128, 0, 0));
     except
       on E: EAasFileException do
         LRaised := E.Message.Contains('stack overflow');
@@ -558,7 +558,7 @@ begin
     LSampler := TAasFileFactory.CreateSampler(LFile);
     LRaised := False;
     try
-      LSampler.BoundsReachableAreaNum(TGeoBounds.Make(TGeoVec3.Make(0, 0, 0), TGeoVec3.Make(128, 1, 1)), 1, 0);
+      LSampler.BoundsReachableAreaNum(TGeoBounds.Make(TIdVec3.Create(0, 0, 0), TIdVec3.Create(128, 1, 1)), 1, 0);
     except
       on E: EAasFileException do
         LRaised := True;
@@ -571,13 +571,13 @@ begin
 end;
 
 initialization
-  GPoints[0] := TGeoVec3.Make(32, 32, 32);
-  GPoints[1] := TGeoVec3.Make(96, 32, 32);
-  GPoints[2] := TGeoVec3.Make(160, 32, 32);
-  GPoints[3] := TGeoVec3.Make(-30, 32, 10);
-  GPoints[4] := TGeoVec3.Make(250, 32, 10);
-  GPoints[5] := TGeoVec3.Make(96, 32, -100);
-  GPoints[6] := TGeoVec3.Make(64.05, 32, 32);
-  GPoints[7] := TGeoVec3.Make(190, 10, 20);
+  GPoints[0] := TIdVec3.Create(32, 32, 32);
+  GPoints[1] := TIdVec3.Create(96, 32, 32);
+  GPoints[2] := TIdVec3.Create(160, 32, 32);
+  GPoints[3] := TIdVec3.Create(-30, 32, 10);
+  GPoints[4] := TIdVec3.Create(250, 32, 10);
+  GPoints[5] := TIdVec3.Create(96, 32, -100);
+  GPoints[6] := TIdVec3.Create(64.05, 32, 32);
+  GPoints[7] := TIdVec3.Create(190, 10, 20);
 
 end.

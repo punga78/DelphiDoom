@@ -22,7 +22,7 @@ unit DelphiDoom.D3Render.RenderModelOverlay;
 interface
 
 uses
-  System.Generics.Collections, DelphiDoom.Geometry.Vec3, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Materials.Intf,
+  System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Materials.Intf,
   DelphiDoom.D3Render.Decal.Types;
 
 type
@@ -68,7 +68,7 @@ type
     ///   OverlayPointCull: the texture coordinates of every vertex on the two axes and the bits s &lt; 0, t &lt; 0,
     ///   1 - s &lt; 0, 1 - t &lt; 0 (sign bits: -0 counts)
     /// </summary>
-    class procedure PointCull(const AAxes: TD3OverlayAxes; const AVerts: TArray<TGeoVec3>; out ACullBits: TArray<Byte>;
+    class procedure PointCull(const AAxes: TD3OverlayAxes; const AVerts: TArray<TIdVec3>; out ACullBits: TArray<Byte>;
       out ATexCoords: TArray<TD3OverlayTexCoord>); static;
     /// <summary>The number of materials</summary>
     property MaterialCount: Integer read GetMaterialCount;
@@ -134,7 +134,7 @@ begin
   Result := PCardinal(@AValue)^ shr 31;
 end;
 
-class procedure TD3RenderModelOverlay.PointCull(const AAxes: TD3OverlayAxes; const AVerts: TArray<TGeoVec3>;
+class procedure TD3RenderModelOverlay.PointCull(const AAxes: TD3OverlayAxes; const AVerts: TArray<TIdVec3>;
   out ACullBits: TArray<Byte>; out ATexCoords: TArray<TD3OverlayTexCoord>);
 var
   LIndex: Integer;
@@ -274,7 +274,7 @@ var
   LSurfaces: ID3RenderModelSurfaces;
   LGeometry: ID3RenderModelGeometry;
   LBaseTri: ID3TriSurface;
-  LBaseVerts: TArray<TGeoVec3>;
+  LBaseVerts: TArray<TIdVec3>;
   LMaterialIndex, LSurface, LIndex, LNumVerts, LNumIndexes: Integer;
   LOverlaySurface: TD3OverlaySurface;
   LResult: TD3OverlayGeometry;

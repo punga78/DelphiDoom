@@ -47,7 +47,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Types, DelphiDoom.D3Render.Portal;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Types, DelphiDoom.D3Render.Portal;
 
 { TD3FrustumAreaFlood }
 
@@ -100,7 +100,7 @@ var
   LIndex: Integer;
 begin
   // bounds that cover the whole frustum
-  LBounds := TGeoBounds.Make(TGeoVec3.Make(AFrustum.DNear, -1.0, -1.0), TGeoVec3.Make(AFrustum.DFar, 1.0, 1.0));
+  LBounds := TGeoBounds.Make(TIdVec3.Create(AFrustum.DNear, -1.0, -1.0), TIdVec3.Create(AFrustum.DFar, 1.0, 1.0));
   LAreas := TList<Integer>.Create;
   try
     // the list is kept backwards (the head is the last item) so that the areas added go at the head

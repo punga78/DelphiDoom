@@ -39,7 +39,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Geometry.Vec3,
+  DelphiDoom.IdLib.Math.Vec3,
   DelphiDoom.D3Render.Types,
   DelphiDoom.D3Backend.SkyTexGen;
 
@@ -68,7 +68,7 @@ var
   LCoordinates: TArray<Single>;
 begin
   // the eye (11, 22, 33) is (1, 2, 3) in the space of the surface
-  LCoordinates := TD3SkyTexGen.Skybox(Vertices, MODEL, TGeoVec3.Make(11, 22, 33));
+  LCoordinates := TD3SkyTexGen.Skybox(Vertices, MODEL, TIdVec3.Create(11, 22, 33));
   Assert.AreEqual<Integer>(6, Length(LCoordinates));
   Assert.AreEqual(Single(99), LCoordinates[0]);
   Assert.AreEqual(Single(-2), LCoordinates[1]);
@@ -83,8 +83,8 @@ var
   LSky, LWobble: TArray<Single>;
   LIndex: Integer;
 begin
-  LSky := TD3SkyTexGen.Skybox(Vertices, MODEL, TGeoVec3.Make(11, 22, 33));
-  LWobble := TD3SkyTexGen.Wobblesky(Vertices, MODEL, TGeoVec3.Make(11, 22, 33), 0, 3, 0, 12.5);
+  LSky := TD3SkyTexGen.Skybox(Vertices, MODEL, TIdVec3.Create(11, 22, 33));
+  LWobble := TD3SkyTexGen.Wobblesky(Vertices, MODEL, TIdVec3.Create(11, 22, 33), 0, 3, 0, 12.5);
   Assert.AreEqual<Integer>(Length(LSky), Length(LWobble));
   for LIndex := 0 to High(LSky) do
     Assert.AreEqual(LSky[LIndex], LWobble[LIndex], TOLERANCE);
@@ -95,7 +95,7 @@ var
   LWobble: TArray<Single>;
 begin
   // one turn a minute: after 15 seconds the axes have turned by a quarter, x goes to -y and y to x
-  LWobble := TD3SkyTexGen.Wobblesky(Vertices, MODEL, TGeoVec3.Make(10, 20, 30), 0, 0, 1, 15);
+  LWobble := TD3SkyTexGen.Wobblesky(Vertices, MODEL, TIdVec3.Create(10, 20, 30), 0, 0, 1, 15);
   Assert.AreEqual(Double(0), LWobble[0], TOLERANCE);
   Assert.AreEqual(Double(-100), LWobble[1], TOLERANCE);
   Assert.AreEqual(Double(50), LWobble[2], TOLERANCE);

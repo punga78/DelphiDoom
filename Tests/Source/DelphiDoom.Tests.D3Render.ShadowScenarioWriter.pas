@@ -68,8 +68,8 @@ implementation
 
 uses
   System.SysUtils,
-  DelphiDoom.Geometry.Vec3,
-  DelphiDoom.Geometry.Mat3,
+  DelphiDoom.IdLib.Math.Vec3,
+  DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.D3Render.ScreenRect,
   DelphiDoom.D3Render.Geometry.Types,
   DelphiDoom.D3Render.ViewSetup,
@@ -126,7 +126,7 @@ begin
   if (AEntityHandle <> D3_WORLD_SPACE) and FDefs.GetRenderEntity(AEntityHandle, LParms) then
     LModel := TD3Transform.AxisToModelMatrix(LParms.Axis, LParms.Origin)
   else
-    LModel := TD3Transform.AxisToModelMatrix(TGeoMat3.Identity, TGeoVec3.Make(0, 0, 0));
+    LModel := TD3Transform.AxisToModelMatrix(TIdMat3.Identity, TIdVec3.Create(0, 0, 0));
   ASpaceLines.Add('space 0 0' + MatrixText(LModel) + MatrixText(TD3MatrixProduct.Multiply(LModel, AViewMatrix)));
   Result := FSpaceCount;
   Inc(FSpaceCount);
@@ -166,8 +166,8 @@ var
   LText: TStringBuilder;
   LIndex: Integer;
   LCache: string;
-  LPositions: TArray<TGeoVec3>;
-  LPosition: TGeoVec3;
+  LPositions: TArray<TIdVec3>;
+  LPosition: TIdVec3;
   LVertex: TD3ShadowVertex;
 begin
   LVolume := ASurface.ShadowVolume;

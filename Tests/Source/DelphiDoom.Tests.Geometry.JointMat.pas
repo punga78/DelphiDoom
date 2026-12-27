@@ -48,28 +48,27 @@ implementation
 
 uses
   System.SysUtils, System.Classes, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Vec4,
-  DelphiDoom.MathCore.Float.Mat3, DelphiDoom.MathCore.Float.JointQuat, DelphiDoom.MathCore.Float.JointMat,
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.MathCore.Float.GeometryAdapter,
+  DelphiDoom.IdLib.Math.Mat3, DelphiDoom.MathCore.Float.JointQuat, DelphiDoom.MathCore.Float.JointMat,
   DelphiDoom.Tests.Geometry.Golden;
 
 function ReadMatrix(var AReader: TGeoGoldenReader): TIdMat3;
 begin
-  Result := TIdGeometryAdapter.ToId(AReader.Mat3);
+  Result := AReader.Mat3;
 end;
 
 function ReadVector(var AReader: TGeoGoldenReader): TIdVec3;
 begin
-  Result := TIdGeometryAdapter.ToId(AReader.Vec3);
+  Result := AReader.Vec3;
 end;
 
 procedure PutMatrix(AWriter: TGeoGoldenWriter; const AMatrix: TIdMat3);
 begin
-  AWriter.Mat3(TIdGeometryAdapter.ToGeo(AMatrix));
+  AWriter.Mat3(AMatrix);
 end;
 
 procedure PutVector(AWriter: TGeoGoldenWriter; const AVector: TIdVec3);
 begin
-  AWriter.Vec3(TIdGeometryAdapter.ToGeo(AVector));
+  AWriter.Vec3(AVector);
 end;
 
 procedure TTestGeometryJointMat.DovrebbeAvereLeStesseDimensioniDelCpp;

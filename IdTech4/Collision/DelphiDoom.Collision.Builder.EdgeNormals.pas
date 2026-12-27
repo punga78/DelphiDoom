@@ -36,7 +36,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Collision.Types, DelphiDoom.Collision.Model.Types,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Collision.Types, DelphiDoom.Collision.Model.Types,
   DelphiDoom.Collision.Model.Polygon;
 
 { TCollisionEdgeNormals }
@@ -49,8 +49,8 @@ var
   LEdge: PCmEdge;
   LDot: Single;
   LScale: Single;
-  LDir: TGeoVec3;
-  LPolyNormal: TGeoVec3;
+  LDir: TIdVec3;
+  LPolyNormal: TIdVec3;
   LFrom: Integer;
   LTo: Integer;
 begin
@@ -76,7 +76,7 @@ begin
             LTo := 0;
           LDir := AModel.Vertices[LEdge.VertexNum[LFrom]].P - AModel.Vertices[LEdge.VertexNum[LTo]].P;
           LEdge.Normal := LPolyNormal.Cross(LDir);
-          LEdge.Normal.NormalizeSelf;
+          LEdge.Normal.Normalize;
         end
         else
           // the edge is used by more than one polygon
@@ -84,7 +84,7 @@ begin
       end
       else
       begin
-        LDot := LEdge.Normal.Dot(LPolyNormal);
+        LDot := LEdge.Normal * LPolyNormal;
         // if the two planes make a very sharp edge
         if LDot < SHARP_EDGE_DOT then
         begin

@@ -23,7 +23,7 @@ unit DelphiDoom.D3Game.AI.AvoidBody;
 interface
 
 uses
-  System.Generics.Collections, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.Aas.D3.Avoid.Types,
+  System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.Aas.D3.Avoid.Types,
   DelphiDoom.Aas.D3.Avoid.Intf, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Entity,
   DelphiDoom.D3Game.Physics.Monster;
 
@@ -57,11 +57,11 @@ type
     /// <summary>The box of the clip model in the world</summary>
     function GetAbsBounds: TGeoBounds;
     /// <summary>The direction of the gravity, zero without it</summary>
-    function GetGravityNormal: TGeoVec3;
+    function GetGravityNormal: TIdVec3;
     /// <summary>The position</summary>
-    function GetOrigin: TGeoVec3;
+    function GetOrigin: TIdVec3;
     /// <summary>The velocity of the last move</summary>
-    function GetLinearVelocity: TGeoVec3;
+    function GetLinearVelocity: TIdVec3;
     /// <summary>The obstacles that the clip finds in the bounds, in the order of its walk</summary>
     function ObstaclesTouchingBounds(const ABounds: TGeoBounds): TArray<TAvoidClipModel>;
   end;
@@ -69,7 +69,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.Types,
+  System.SysUtils, DelphiDoom.D3Game.Types,
   DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.Actor, DelphiDoom.D3Game.Moveable;
 
 const
@@ -111,19 +111,19 @@ begin
   Result := FPhysics.GetClipModel.AbsBounds;
 end;
 
-function TD3AvoidBody.GetGravityNormal: TGeoVec3;
+function TD3AvoidBody.GetGravityNormal: TIdVec3;
 begin
-  Result := TD3ClipConvert.ToGeo(FPhysics.GetGravityNormal);
+  Result := FPhysics.GetGravityNormal;
 end;
 
-function TD3AvoidBody.GetOrigin: TGeoVec3;
+function TD3AvoidBody.GetOrigin: TIdVec3;
 begin
-  Result := TD3ClipConvert.ToGeo(FPhysics.GetOrigin);
+  Result := FPhysics.GetOrigin;
 end;
 
-function TD3AvoidBody.GetLinearVelocity: TGeoVec3;
+function TD3AvoidBody.GetLinearVelocity: TIdVec3;
 begin
-  Result := TD3ClipConvert.ToGeo(FPhysics.GetLinearVelocity);
+  Result := FPhysics.GetLinearVelocity;
 end;
 
 // an actor that goes about the same way as the AI is not in its way

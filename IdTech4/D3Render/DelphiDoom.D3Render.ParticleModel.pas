@@ -74,7 +74,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Decl.Particle.Types, DelphiDoom.MathCore.Float.GeometryAdapter,
+  System.SysUtils, DelphiDoom.Decl.Particle.Types,
   DelphiDoom.D3Render.ParticleSnapshot;
 
 const
@@ -155,10 +155,10 @@ begin
   if FBuilder.SkipParticles then
     Exit(nil);
   // g.renderEnt: the axis and the shader parms of the entity; g.renderView: the axis of the view
-  LEntity.Axis := TIdGeometryAdapter.ToId(AParms.Axis);
+  LEntity.Axis := AParms.Axis;
   for LIndex := 0 to High(LEntity.ShaderParms) do
     LEntity.ShaderParms[LIndex] := AParms.ShaderParms[LIndex];
-  LView.ViewAxis := TIdGeometryAdapter.ToId(AView.ViewAxis);
+  LView.ViewAxis := AView.ViewAxis;
   Result := TD3ParticleSnapshotModel.Create(FBuilder.Instantiate(FParticle, AView.Time, LEntity, LView),
     FParticle.GetBounds);
 end;

@@ -24,7 +24,7 @@ unit DelphiDoom.Collision.Motion;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.TraceModel,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.TraceModel,
   DelphiDoom.MathCore.Float.Rotation, DelphiDoom.Collision.Types, DelphiDoom.Collision.Intf;
 
 type
@@ -39,27 +39,24 @@ type
     ///   result is the larger of the two fractions, as in the original
     /// </summary>
     class function Motion(const AManager: ICollisionModelManager; var AResults: TCollisionTrace;
-      const AStart, AEnd: TGeoVec3; const ARotation: TIdRotation; ATrm: TTraceModel; const ATrmAxis: TGeoMat3;
-      AContentMask: Integer; AModel: Integer; const AModelOrigin: TGeoVec3;
-      const AModelAxis: TGeoMat3): Boolean; static;
+      const AStart, AEnd: TIdVec3; const ARotation: TIdRotation; ATrm: TTraceModel; const ATrmAxis: TIdMat3;
+      AContentMask: Integer; AModel: Integer; const AModelOrigin: TIdVec3;
+      const AModelAxis: TIdMat3): Boolean; static;
   end;
 
 implementation
 
-uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.GeometryAdapter;
-
 class function TCollisionMotion.Motion(const AManager: ICollisionModelManager; var AResults: TCollisionTrace;
-  const AStart, AEnd: TGeoVec3; const ARotation: TIdRotation; ATrm: TTraceModel; const ATrmAxis: TGeoMat3;
-  AContentMask: Integer; AModel: Integer; const AModelOrigin: TGeoVec3; const AModelAxis: TGeoMat3): Boolean;
+  const AStart, AEnd: TIdVec3; const ARotation: TIdRotation; ATrm: TTraceModel; const ATrmAxis: TIdMat3;
+  AContentMask: Integer; AModel: Integer; const AModelOrigin: TIdVec3; const AModelAxis: TIdMat3): Boolean;
 var
   LTranslation: TCollisionTrace;
   LRotational: TCollisionTrace;
   LEndRotation: TIdRotation;
   LMoved: Boolean;
   LHasRotation: Boolean;
-  LVector: TGeoVec3;
-  LDelta: TGeoVec3;
+  LVector: TIdVec3;
+  LDelta: TIdVec3;
 begin
   // TestHugeTranslation: the fraction is too inaccurate to describe translations over huge distances
   LDelta := AEnd - AStart;
@@ -69,14 +66,14 @@ begin
     AResults.Fraction := 0;
     AResults.EndPos := AStart;
     AResults.EndAxis := ATrmAxis;
-    AResults.C.Normal := TGeoVec3.Origin;
+    AResults.C.Normal := TIdVec3.Create(0, 0, 0);
     AResults.C.Material := nil;
     AResults.C.Point := AStart;
     Exit(True);
   end;
 
-  LVector := TIdGeometryAdapter.ToGeo(ARotation.Vector);
-  LHasRotation := (ARotation.Angle <> 0) and not LVector.Compare(TGeoVec3.Origin);
+  LVector := ARotation.Vector;
+  LHasRotation := (ARotation.Angle <> 0) and not LVector.Compare(TIdVec3.Create(0, 0, 0));
   LMoved := not AStart.Compare(AEnd);
   if LHasRotation then
   begin
@@ -108,7 +105,7 @@ begin
 
   // rotational collision about the position the translation reached
   LEndRotation := ARotation;
-  LEndRotation.SetOrigin(TIdGeometryAdapter.ToId(LTranslation.EndPos));
+  LEndRotation.SetOrigin(LTranslation.EndPos);
   AManager.Rotation(LRotational, LTranslation.EndPos, LEndRotation, ATrm, ATrmAxis, AContentMask, AModel,
     AModelOrigin, AModelAxis);
 

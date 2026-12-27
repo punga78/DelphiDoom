@@ -73,7 +73,7 @@ implementation
 
 uses
   System.SysUtils,
-  DelphiDoom.Geometry.Vec3,
+  DelphiDoom.IdLib.Math.Vec3,
   DelphiDoom.Logging.Intf,
   DelphiDoom.D3Backend.Types,
   DelphiDoom.D3Backend.View.Types,
@@ -237,7 +237,7 @@ begin
   // int of the original), every tile is off the map
   LMask := TD3FloatMask.Create;
   try
-    LMega.BindForViewOrigin(TGeoVec3.Make(1E30, -1E30, 0));
+    LMega.BindForViewOrigin(TIdVec3.Create(1E30, -1E30, 0));
   finally
     LMask.Free;
   end;

@@ -18,7 +18,7 @@ unit DelphiDoom.Aas.D3.TravelTime;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3;
+  DelphiDoom.IdLib.Math.Vec3;
 
 type
   /// <summary>The time to walk, swim or crouch between two points of an area</summary>
@@ -30,7 +30,7 @@ type
     ///   otherwise, at least 1, rounded to nearest even (idMath::FtoiFast) and wrapped to 16 bits
     ///   as the unsigned short of the original
     /// </summary>
-    class function Calculate(const ATravelFlags: Integer; const AStart, AEnd: TGeoVec3): Word; static;
+    class function Calculate(const ATravelFlags: Integer; const AStart, AEnd: TIdVec3): Word; static;
   end;
 
 implementation
@@ -47,9 +47,9 @@ const
 
 { TAasTravelTime }
 
-class function TAasTravelTime.Calculate(const ATravelFlags: Integer; const AStart, AEnd: TGeoVec3): Word;
+class function TAasTravelTime.Calculate(const ATravelFlags: Integer; const AStart, AEnd: TIdVec3): Word;
 var
-  LDelta: TGeoVec3;
+  LDelta: TIdVec3;
   LDist: Single;
 begin
   LDelta := AEnd - AStart;

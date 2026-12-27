@@ -49,7 +49,7 @@ implementation
 
 uses
   System.SysUtils, System.Classes, System.IOUtils, System.Math, System.Generics.Collections,
-  DelphiDoom.IdLib.Math.Vec2, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Vec4, DelphiDoom.Geometry.Vec3,
+  DelphiDoom.IdLib.Math.Vec2, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Vec4,
   DelphiDoom.Models.Static.Types, DelphiDoom.Gui.Material.Intf, DelphiDoom.Gui.DeviceContext.Intf,
   DelphiDoom.D3Render.Types, DelphiDoom.D3Render.GuiModel.Types, DelphiDoom.D3Render.GuiModel,
   DelphiDoom.D3Render.GuiModelDeviceContext, DelphiDoom.D3Render.GuiSurfaceAxis,
@@ -260,7 +260,7 @@ end;
 
 procedure TRunner.Render(const AWords: TArray<string>; const AOnlyAxis: Boolean);
 var
-  LOrigin: TGeoVec3;
+  LOrigin: TIdVec3;
   LAxis: TD3GuiTextureAxis;
   LAxisIndex, LIndex, LBefore: Integer;
   LText: string;
@@ -273,7 +273,7 @@ var
 begin
   LVerts := FVerts.ToArray;
   LIndexes := FIndexes.ToArray;
-  LOrigin := TGeoVec3.Make(0, 0, 0);
+  LOrigin := TIdVec3.Create(0, 0, 0);
   TD3GuiSurfaceAxis.SurfaceToTextureAxis(LVerts, LIndexes, LOrigin, LAxis);
   LText := Format('AXIS %s %s %s', [Bits(LOrigin.X), Bits(LOrigin.Y), Bits(LOrigin.Z)]);
   for LAxisIndex := 0 to 2 do

@@ -20,7 +20,7 @@ unit DelphiDoom.Tests.D3Render.Subviews;
 interface
 
 uses
-  DUnitX.TestFramework, DelphiDoom.Geometry.Vec3, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Frontend.Types,
+  DUnitX.TestFramework, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Frontend.Types,
   DelphiDoom.D3Render.World.Intf, DelphiDoom.D3Render.Scenes.Intf, DelphiDoom.Tests.D3Render.FakeMaterials;
 
 type
@@ -58,7 +58,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Mat3, DelphiDoom.IdLib.Core.Intf,
+  System.SysUtils, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.IdLib.Core.Intf,
   DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.D3Render.Factory,
   DelphiDoom.D3Render.Materials.Intf, DelphiDoom.D3Render.TriSurface.Intf, DelphiDoom.D3Render.TriSurface,
   DelphiDoom.D3Render.SurfaceModel, DelphiDoom.D3Render.DrawPass.Types, DelphiDoom.D3Render.DrawViewPlan,
@@ -75,13 +75,13 @@ const
 // a quad at x, y 40 .. 88, z 8 .. 56, with its triangles, facing -x or +x
 function WallModel(const AMaterial: AnsiString; const AX: Single; const AFacingPlusX: Boolean): ID3RenderModel;
 var
-  LVerts: TArray<TGeoVec3>;
+  LVerts: TArray<TIdVec3>;
   LIndexes: TArray<Integer>;
   LTri: ID3TriSurface;
   LSurface: TD3ModelSurface;
 begin
-  LVerts := [TGeoVec3.Make(AX, 40, 8), TGeoVec3.Make(AX, 40, 56), TGeoVec3.Make(AX, 88, 8),
-    TGeoVec3.Make(AX, 88, 56)];
+  LVerts := [TIdVec3.Create(AX, 40, 8), TIdVec3.Create(AX, 40, 56), TIdVec3.Create(AX, 88, 8),
+    TIdVec3.Create(AX, 88, 56)];
   if AFacingPlusX then
     LIndexes := [0, 1, 2, 2, 1, 3]
   else
@@ -137,7 +137,7 @@ end;
 function TTestD3RenderSubviews.Render: TD3SceneResult;
 begin
   // low over the floor of area 0, looking along +x
-  Result := FScenes.RenderScene(TD3RenderSample.View(TGeoVec3.Make(64, 64, 32), 0));
+  Result := FScenes.RenderScene(TD3RenderSample.View(TIdVec3.Create(64, 64, 32), 0));
 end;
 
 function TTestD3RenderSubviews.AddWall(const AMaterial: AnsiString; const AX: Single;
@@ -147,7 +147,7 @@ var
 begin
   LParms := Default(TD3RenderEntityParms);
   LParms.Model := WallModel(AMaterial, AX, AFacingPlusX);
-  LParms.Axis := TGeoMat3.Identity;
+  LParms.Axis := TIdMat3.Identity;
   Result := FWorld.Defs.AddEntityDef(LParms);
 end;
 
@@ -281,7 +281,7 @@ begin
   LCamera := AddWall(SRemote, 120, False);
   Assert.IsTrue(FWorld.Defs.GetRenderEntity(LCamera, LParms));
   LParms.HasRemoteView := True;
-  LParms.RemoteView := TD3RenderSample.View(TGeoVec3.Make(300, 64, 64), 180);
+  LParms.RemoteView := TD3RenderSample.View(TIdVec3.Create(300, 64, 64), 180);
   LParms.RemoteView.FovX := 120;
   LParms.RemoteView.FovY := 120;
   FWorld.Defs.UpdateEntityDef(LCamera, LParms);

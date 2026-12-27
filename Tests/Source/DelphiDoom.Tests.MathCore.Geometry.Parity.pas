@@ -56,8 +56,7 @@ implementation
 uses
   System.SysUtils,
   DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Rotation,
-  DelphiDoom.MathCore.Float.BoundsRotation,
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Plane,
+  DelphiDoom.MathCore.Float.BoundsRotation, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Plane,
   DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.Sphere, DelphiDoom.Geometry.Box,
   DelphiDoom.Tests.IdLib.Golden;
 
@@ -70,8 +69,8 @@ type
     Position: Integer;
     function Float: Single;
     function Int: Integer;
-    function Vec: TGeoVec3;
-    function Mat: TGeoMat3;
+    function Vec: TIdVec3;
+    function Mat: TIdMat3;
     function Plane: TGeoPlane;
     function Bounds: TGeoBounds;
     function Sphere: TGeoSphere;
@@ -99,14 +98,14 @@ begin
   Inc(Position);
 end;
 
-function TReader.Vec: TGeoVec3;
+function TReader.Vec: TIdVec3;
 begin
   Result.X := Float;
   Result.Y := Float;
   Result.Z := Float;
 end;
 
-function TReader.Mat: TGeoMat3;
+function TReader.Mat: TIdMat3;
 begin
   Result.Rows[0] := Vec;
   Result.Rows[1] := Vec;
@@ -173,14 +172,14 @@ begin
     ALine := ALine + ' 0';
 end;
 
-procedure PutVec(var ALine: string; const AValue: TGeoVec3);
+procedure PutVec(var ALine: string; const AValue: TIdVec3);
 begin
   PutF(ALine, AValue.X);
   PutF(ALine, AValue.Y);
   PutF(ALine, AValue.Z);
 end;
 
-procedure PutMat(var ALine: string; const AValue: TGeoMat3);
+procedure PutMat(var ALine: string; const AValue: TIdMat3);
 var
   LRow: Integer;
 begin
@@ -223,8 +222,8 @@ end;
 function ComputePlane(const AName: string; var AR: TReader; var ALine: string): Boolean;
 var
   LPlane, LOther, LResult: TGeoPlane;
-  LA, LB, LC, LStart, LDir: TGeoVec3;
-  LMat: TGeoMat3;
+  LA, LB, LC, LStart, LDir: TIdVec3;
+  LMat: TIdMat3;
   LOk: Boolean;
   LScale: Single;
 begin
@@ -310,14 +309,14 @@ end;
 function ComputeBounds(const AName: string; var AR: TReader; var ALine: string): Boolean;
 var
   LBounds, LOther, LResult: TGeoBounds;
-  LA, LB: TGeoVec3;
-  LMat: TGeoMat3;
+  LA, LB: TIdVec3;
+  LMat: TIdMat3;
   LPlane: TGeoPlane;
   LScale, LMin, LMax, LEps: Single;
   LIndex, LCount: Integer;
   LOk: Boolean;
-  LPoints: array[0..7] of TGeoVec3;
-  LList: array of TGeoVec3;
+  LPoints: array[0..7] of TIdVec3;
+  LList: array of TIdVec3;
 begin
   Result := True;
   if AName = 'B_radius' then
@@ -487,8 +486,8 @@ end;
 function ComputeBoundsRotation(const AName: string; var AR: TReader; var ALine: string): Boolean;
 var
   LBounds: TGeoBounds;
-  LA, LB: TGeoVec3;
-  LMat: TGeoMat3;
+  LA, LB: TIdVec3;
+  LMat: TIdMat3;
   LRotation: TIdRotation;
 begin
   Result := True;
@@ -520,12 +519,12 @@ end;
 function ComputeSphere(const AName: string; var AR: TReader; var ALine: string): Boolean;
 var
   LSphere, LResult: TGeoSphere;
-  LA, LB, LDir: TGeoVec3;
+  LA, LB, LDir: TIdVec3;
   LPlane: TGeoPlane;
   LScale1, LScale2, LMin, LMax, LEps: Single;
   LOk: Boolean;
   LIndex, LCount: Integer;
-  LList: array of TGeoVec3;
+  LList: array of TIdVec3;
   LRotation: TIdRotation;
 begin
   Result := True;
@@ -644,15 +643,15 @@ end;
 function ComputeBox(const AName: string; var AR: TReader; var ALine: string): Boolean;
 var
   LBox: TGeoBox;
-  LA, LB: TGeoVec3;
-  LMat: TGeoMat3;
+  LA, LB: TIdVec3;
+  LMat: TIdMat3;
   LPlane: TGeoPlane;
   LBounds, LResult: TGeoBounds;
   LScale1, LScale2, LMin, LMax, LEps: Single;
   LOk: Boolean;
   LIndex, LCount: Integer;
-  LPoints: array[0..7] of TGeoVec3;
-  LSilhouette: array[0..5] of TGeoVec3;
+  LPoints: array[0..7] of TIdVec3;
+  LSilhouette: array[0..5] of TIdVec3;
 begin
   Result := True;
   if AName = 'X_addpoint' then

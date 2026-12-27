@@ -55,7 +55,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Types, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Plane,
+  System.SysUtils, DelphiDoom.Geometry.Types, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Plane,
   DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.Winding, DelphiDoom.Geometry.TraceModel,
   DelphiDoom.Tests.Collision.Support;
 
@@ -70,7 +70,7 @@ var
   LPlane: TGeoPlane;
   LIndex: Integer;
 begin
-  LPlane := TGeoPlane.Make(TGeoVec3.Make(0, 0, 1), 12);
+  LPlane := TGeoPlane.Make(TIdVec3.Create(0, 0, 1), 12);
   LWinding := TGeoWinding.CreateForPlane(LPlane);
   try
     Assert.AreEqual(4, LWinding.NumPoints);
@@ -85,7 +85,7 @@ procedure TTestGeometryWinding.TestBaseForPlaneIsHuge;
 var
   LWinding: TGeoWinding;
 begin
-  LWinding := TGeoWinding.CreateForPlane(TGeoPlane.Make(TGeoVec3.Make(1, 0, 0), 0));
+  LWinding := TGeoWinding.CreateForPlane(TGeoPlane.Make(TIdVec3.Create(1, 0, 0), 0));
   try
     // the base is as large as the world: IsHuge is the test that rejects it
     Assert.IsTrue(LWinding.IsHuge);
@@ -99,11 +99,11 @@ var
   LWinding: TGeoWinding;
   LBounds: TGeoBounds;
 begin
-  LWinding := TGeoWinding.Create([TGeoVec3.Make(0, 0, 0), TGeoVec3.Make(10, 0, 0),
-    TGeoVec3.Make(10, 10, 0), TGeoVec3.Make(0, 10, 0)]);
+  LWinding := TGeoWinding.Create([TIdVec3.Create(0, 0, 0), TIdVec3.Create(10, 0, 0),
+    TIdVec3.Create(10, 10, 0), TIdVec3.Create(0, 10, 0)]);
   try
     // keep x > 4
-    Assert.IsTrue(LWinding.ClipInPlace(TGeoPlane.Make(TGeoVec3.Make(1, 0, 0), 4), 0));
+    Assert.IsTrue(LWinding.ClipInPlace(TGeoPlane.Make(TIdVec3.Create(1, 0, 0), 4), 0));
     Assert.AreEqual(4, LWinding.NumPoints);
     LBounds := LWinding.GetBounds;
     Assert.AreEqual(4.0, LBounds.Mins.X, EPS);
@@ -119,9 +119,9 @@ procedure TTestGeometryWinding.TestClipOfAWindingBehindTheEmptiesIt;
 var
   LWinding: TGeoWinding;
 begin
-  LWinding := TGeoWinding.Create([TGeoVec3.Make(0, 0, 0), TGeoVec3.Make(10, 0, 0), TGeoVec3.Make(10, 10, 0)]);
+  LWinding := TGeoWinding.Create([TIdVec3.Create(0, 0, 0), TIdVec3.Create(10, 0, 0), TIdVec3.Create(10, 10, 0)]);
   try
-    Assert.IsFalse(LWinding.ClipInPlace(TGeoPlane.Make(TGeoVec3.Make(1, 0, 0), 20), 0));
+    Assert.IsFalse(LWinding.ClipInPlace(TGeoPlane.Make(TIdVec3.Create(1, 0, 0), 20), 0));
     Assert.AreEqual(0, LWinding.NumPoints);
   finally
     LWinding.Free;
@@ -132,9 +132,9 @@ procedure TTestGeometryWinding.TestClipOfAWindingInFrontKeepsIt;
 var
   LWinding: TGeoWinding;
 begin
-  LWinding := TGeoWinding.Create([TGeoVec3.Make(0, 0, 0), TGeoVec3.Make(10, 0, 0), TGeoVec3.Make(10, 10, 0)]);
+  LWinding := TGeoWinding.Create([TIdVec3.Create(0, 0, 0), TIdVec3.Create(10, 0, 0), TIdVec3.Create(10, 10, 0)]);
   try
-    Assert.IsTrue(LWinding.ClipInPlace(TGeoPlane.Make(TGeoVec3.Make(1, 0, 0), -5), 0));
+    Assert.IsTrue(LWinding.ClipInPlace(TGeoPlane.Make(TIdVec3.Create(1, 0, 0), -5), 0));
     Assert.AreEqual(3, LWinding.NumPoints);
   finally
     LWinding.Free;
@@ -145,12 +145,12 @@ procedure TTestGeometryWinding.TestClipKeepOn;
 var
   LWinding: TGeoWinding;
 begin
-  LWinding := TGeoWinding.Create([TGeoVec3.Make(0, 0, 3), TGeoVec3.Make(10, 0, 3), TGeoVec3.Make(10, 10, 3)]);
+  LWinding := TGeoWinding.Create([TIdVec3.Create(0, 0, 3), TIdVec3.Create(10, 0, 3), TIdVec3.Create(10, 10, 3)]);
   try
     // the winding lies on the plane z = 3: kept only when asked
-    Assert.IsTrue(LWinding.ClipInPlace(TGeoPlane.Make(TGeoVec3.Make(0, 0, 1), 3), 0.1, True));
+    Assert.IsTrue(LWinding.ClipInPlace(TGeoPlane.Make(TIdVec3.Create(0, 0, 1), 3), 0.1, True));
     Assert.AreEqual(3, LWinding.NumPoints);
-    Assert.IsFalse(LWinding.ClipInPlace(TGeoPlane.Make(TGeoVec3.Make(0, 0, 1), 3), 0.1, False));
+    Assert.IsFalse(LWinding.ClipInPlace(TGeoPlane.Make(TIdVec3.Create(0, 0, 1), 3), 0.1, False));
     Assert.AreEqual(0, LWinding.NumPoints);
   finally
     LWinding.Free;
@@ -165,11 +165,11 @@ var
   LPlaneDist: Single;
 begin
   // the split points on an axial plane are not computed by interpolation: they are exact
-  LWinding := TGeoWinding.Create([TGeoVec3.Make(0, 0, 0), TGeoVec3.Make(10, 3, 0),
-    TGeoVec3.Make(10, 9, 0), TGeoVec3.Make(0, 7, 0)]);
+  LWinding := TGeoWinding.Create([TIdVec3.Create(0, 0, 0), TIdVec3.Create(10, 3, 0),
+    TIdVec3.Create(10, 9, 0), TIdVec3.Create(0, 7, 0)]);
   try
     LPlaneDist := 3.3;
-    LWinding.ClipInPlace(TGeoPlane.Make(TGeoVec3.Make(1, 0, 0), LPlaneDist), 0);
+    LWinding.ClipInPlace(TGeoPlane.Make(TIdVec3.Create(1, 0, 0), LPlaneDist), 0);
     LOnPlane := 0;
     for LIndex := 0 to LWinding.NumPoints - 1 do
       if LWinding[LIndex].X = LPlaneDist then
@@ -184,8 +184,8 @@ procedure TTestGeometryWinding.TestReverseSelf;
 var
   LWinding: TGeoWinding;
 begin
-  LWinding := TGeoWinding.Create([TGeoVec3.Make(1, 0, 0), TGeoVec3.Make(2, 0, 0), TGeoVec3.Make(3, 0, 0),
-    TGeoVec3.Make(4, 0, 0)]);
+  LWinding := TGeoWinding.Create([TIdVec3.Create(1, 0, 0), TIdVec3.Create(2, 0, 0), TIdVec3.Create(3, 0, 0),
+    TIdVec3.Create(4, 0, 0)]);
   try
     LWinding.ReverseSelf;
     Assert.AreEqual(4.0, LWinding[0].X, 0.0);
@@ -205,8 +205,8 @@ begin
   try
     LBounds := LWinding.GetBounds;
     Assert.IsTrue(LBounds.IsCleared);
-    LWinding.AddPoint(TGeoVec3.Make(1, 5, -2));
-    LWinding.AddPoint(TGeoVec3.Make(-3, 2, 4));
+    LWinding.AddPoint(TIdVec3.Create(1, 5, -2));
+    LWinding.AddPoint(TIdVec3.Create(-3, 2, 4));
     LBounds := LWinding.GetBounds;
     Assert.AreEqual(-3.0, LBounds.Mins.X, 0.0);
     Assert.AreEqual(5.0, LBounds.Maxs.Y, 0.0);
@@ -370,8 +370,8 @@ begin
   LTrm := TTraceModel.Create;
   LVolume := TTraceModel.Create;
   try
-    LTrm.SetupPolygon([TGeoVec3.Make(0, 0, 0), TGeoVec3.Make(10, 0, 0), TGeoVec3.Make(10, 10, 0),
-      TGeoVec3.Make(0, 10, 0)]);
+    LTrm.SetupPolygon([TIdVec3.Create(0, 0, 0), TIdVec3.Create(10, 0, 0), TIdVec3.Create(10, 10, 0),
+      TIdVec3.Create(0, 10, 0)]);
     Assert.AreEqual(4, LTrm.NumVerts);
     Assert.AreEqual(2, LTrm.NumPolys);
     Assert.IsFalse(LTrm.IsConvex);
@@ -396,7 +396,7 @@ var
 begin
   LTrm := TTraceModel.CreateBox(Bounds3(-1, -1, -1, 1, 1, 1));
   try
-    LTrm.Translate(TGeoVec3.Make(10, 0, 0));
+    LTrm.Translate(TIdVec3.Create(10, 0, 0));
     Assert.AreEqual(9.0, LTrm.Bounds.Mins.X, 1e-6);
     Assert.AreEqual(10.0, LTrm.Offset.X, 1e-6);
     // the polygon at x = max has the distance moved by the translation

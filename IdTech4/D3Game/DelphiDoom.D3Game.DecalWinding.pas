@@ -25,7 +25,7 @@ unit DelphiDoom.D3Game.DecalWinding;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.TexturedPoint,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.TexturedPoint,
   DelphiDoom.D3Render.Decal.Types;
 
 type
@@ -35,7 +35,7 @@ type
   /// </summary>
   TD3DecalProjection = record
     Winding: array[0..3] of TGeoTexturedPoint;
-    ProjectionOrigin: TGeoVec3;
+    ProjectionOrigin: TIdVec3;
     FadeDepth: Single;
   end;
 
@@ -47,21 +47,21 @@ type
   // stile-ok: S05 il record e' il risultato della classe
   TD3DecalWinding = class sealed
   strict private
-    class procedure TurnedAxes(const ANormal: TGeoVec3; const AAngle: Single; out AAxis0, AAxis1: TGeoVec3); static;
+    class procedure TurnedAxes(const ANormal: TIdVec3; const AAngle: Single; out AAxis0, AAxis1: TIdVec3); static;
   public
     /// <summary>
     ///   idGameLocal::ProjectDecal: a square of side <c>ASize</c> turned by <c>AAngle</c> (radians) around
     ///   <c>ADir</c>, <c>ADepth</c> in front of <c>AOrigin</c>; a parallel projection starts <c>ADepth</c> behind it
     /// </summary>
-    class function Decal(const AOrigin, ADir: TGeoVec3; const ADepth: Single; const AParallel: Boolean;
+    class function Decal(const AOrigin, ADir: TIdVec3; const ADepth: Single; const AParallel: Boolean;
       const ASize, AAngle: Single): TD3DecalProjection; static;
     /// <summary>
     ///   idEntity::ProjectOverlay: the two texture planes of an overlay of side <c>ASize</c> at <c>AOrigin</c> seen
     ///   along <c>ADir</c>, turned by <c>AAngle</c>, in the space of an entity at <c>AEntityOrigin</c> with
     ///   <c>AEntityAxis</c>
     /// </summary>
-    class function OverlayAxes(const AOrigin, ADir: TGeoVec3; const ASize, AAngle: Single;
-      const AEntityOrigin: TGeoVec3; const AEntityAxis: TGeoMat3): TD3OverlayAxes; static;
+    class function OverlayAxes(const AOrigin, ADir: TIdVec3; const ASize, AAngle: Single;
+      const AEntityOrigin: TIdVec3; const AEntityAxis: TIdMat3): TD3OverlayAxes; static;
   end;
 
 implementation
@@ -70,24 +70,24 @@ uses
   DelphiDoom.IdLib.Math.Math, DelphiDoom.Geometry.Plane;
 
 // idMat3::operator*( const idVec3 & ): the rows weighted by the components of the vector
-function AxisTimes(const AAxis0, AAxis1, AAxis2: TGeoVec3; const AX, AY, AZ: Single): TGeoVec3;
+function AxisTimes(const AAxis0, AAxis1, AAxis2: TIdVec3; const AX, AY, AZ: Single): TIdVec3;
 begin
   Result := AAxis0 * AX + AAxis1 * AY + AAxis2 * AZ;
 end;
 
 // idMat3::ProjectVector: the vector against every row
-function ProjectVector(const AAxis: TGeoMat3; const AVector: TGeoVec3): TGeoVec3;
+function ProjectVector(const AAxis: TIdMat3; const AVector: TIdVec3): TIdVec3;
 begin
-  Result := TGeoVec3.Make(AVector.Dot(AAxis.Rows[0]), AVector.Dot(AAxis.Rows[1]), AVector.Dot(AAxis.Rows[2]));
+  Result := TIdVec3.Create(AVector * AAxis.Rows[0], AVector * AAxis.Rows[1], AVector * AAxis.Rows[2]);
 end;
 
 { TD3DecalWinding }
 
-class procedure TD3DecalWinding.TurnedAxes(const ANormal: TGeoVec3; const AAngle: Single;
-  out AAxis0, AAxis1: TGeoVec3);
+class procedure TD3DecalWinding.TurnedAxes(const ANormal: TIdVec3; const AAngle: Single;
+  out AAxis0, AAxis1: TIdVec3);
 var
   LSin, LCos: Single;
-  LTemp0, LTemp1: TGeoVec3;
+  LTemp0, LTemp1: TIdVec3;
 begin
   TIdMath.SinCos16(AAngle, LSin, LCos);
   ANormal.NormalVectors(LTemp0, LTemp1);
@@ -95,7 +95,7 @@ begin
   AAxis1 := LTemp0 * -LSin + LTemp1 * -LCos;
 end;
 
-class function TD3DecalWinding.Decal(const AOrigin, ADir: TGeoVec3; const ADepth: Single;
+class function TD3DecalWinding.Decal(const AOrigin, ADir: TIdVec3; const ADepth: Single;
   const AParallel: Boolean; const ASize, AAngle: Single): TD3DecalProjection;
 const
   // decalWinding: the corners of the square and their texture coordinates
@@ -104,13 +104,13 @@ const
   CORNER_S: array[0..3] of Single = (1, 0, 0, 1);
   CORNER_T: array[0..3] of Single = (1, 1, 0, 0);
 var
-  LAxis0, LAxis1, LAxis2, LWindingOrigin: TGeoVec3;
+  LAxis0, LAxis1, LAxis2, LWindingOrigin: TIdVec3;
   LHalfSize: Single;
   LIndex: Integer;
 begin
   // winding orientation
   LAxis2 := ADir;
-  LAxis2.NormalizeSelf;
+  LAxis2.Normalize;
   TurnedAxes(LAxis2, AAngle, LAxis0, LAxis1);
 
   LWindingOrigin := AOrigin + ADepth * LAxis2;
@@ -127,10 +127,10 @@ begin
   Result.FadeDepth := ADepth * Single(0.5);
 end;
 
-class function TD3DecalWinding.OverlayAxes(const AOrigin, ADir: TGeoVec3; const ASize, AAngle: Single;
-  const AEntityOrigin: TGeoVec3; const AEntityAxis: TGeoMat3): TD3OverlayAxes;
+class function TD3DecalWinding.OverlayAxes(const AOrigin, ADir: TIdVec3; const ASize, AAngle: Single;
+  const AEntityOrigin: TIdVec3; const AEntityAxis: TIdMat3): TD3OverlayAxes;
 var
-  LAxis0, LAxis1, LLocalOrigin, LLocalAxis0, LLocalAxis1: TGeoVec3;
+  LAxis0, LAxis1, LLocalOrigin, LLocalAxis0, LLocalAxis1: TIdVec3;
   LScale: Single;
 begin
   // the normal is the opposite of the direction, not normalised (as the original)
@@ -145,9 +145,9 @@ begin
   LLocalAxis1 := LLocalAxis1 * LScale;
 
   Result[0] := TGeoPlane.Make(LLocalAxis0.X, LLocalAxis0.Y, LLocalAxis0.Z,
-    -LLocalOrigin.Dot(LLocalAxis0) + Single(0.5));
+    -(LLocalOrigin * LLocalAxis0) + Single(0.5));
   Result[1] := TGeoPlane.Make(LLocalAxis1.X, LLocalAxis1.Y, LLocalAxis1.Z,
-    -LLocalOrigin.Dot(LLocalAxis1) + Single(0.5));
+    -(LLocalOrigin * LLocalAxis1) + Single(0.5));
 end;
 
 end.

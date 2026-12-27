@@ -85,7 +85,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.MapFile.Proc.Types,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.MapFile.Proc.Types,
   DelphiDoom.MapFile.Proc.Model, DelphiDoom.MapFile.Proc.Surface, DelphiDoom.MapFile.Proc.ShadowModel,
   DelphiDoom.MapFile.Proc.Portal, DelphiDoom.MapFile.Proc.Factory, DelphiDoom.Tests.IdLib.Fakes,
   DelphiDoom.Tests.MapFile.ProcSample;

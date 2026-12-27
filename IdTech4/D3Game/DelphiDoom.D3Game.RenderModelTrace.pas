@@ -23,7 +23,7 @@ unit DelphiDoom.D3Game.RenderModelTrace;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Collision.Intf, DelphiDoom.Models.Md5.Intf, DelphiDoom.D3Render.World.Intf,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Collision.Intf, DelphiDoom.Models.Md5.Intf, DelphiDoom.D3Render.World.Intf,
   DelphiDoom.D3Render.Materials.Intf, DelphiDoom.D3Game.ClipRenderModels.Intf;
 
 type
@@ -48,7 +48,7 @@ type
     constructor Create(const AWorld: ID3RenderWorld; const AMaterials: ID3RenderMaterials;
       const ACatalog: ICollisionMaterialCatalog);
     /// <inheritdoc/>
-    function ModelTrace(const AHandle: Integer; const AEntity: TObject; const AStart, AEnd: TGeoVec3;
+    function ModelTrace(const AHandle: Integer; const AEntity: TObject; const AStart, AEnd: TIdVec3;
       const ARadius: Single; out AHit: TD3RenderModelHit): Boolean;
   end;
 
@@ -89,7 +89,7 @@ begin
 end;
 
 function TD3RenderModelTrace.ModelTrace(const AHandle: Integer; const AEntity: TObject; const AStart,
-  AEnd: TGeoVec3; const ARadius: Single; out AHit: TD3RenderModelHit): Boolean;
+  AEnd: TIdVec3; const ARadius: Single; out AHit: TD3RenderModelHit): Boolean;
 var
   LParms: TD3RenderEntityParms;
   LModel: ID3RenderModel;
@@ -102,7 +102,7 @@ var
   LShader: ID3RenderMaterial;
   LCollisionSurface: Boolean;
   LMatrix: TD3Matrix4;
-  LLocalStart, LLocalEnd: TGeoVec3;
+  LLocalStart, LLocalEnd: TIdVec3;
   LLocal: TD3LocalTraceResult;
   LIndex, LMesh: Integer;
   LMeshModel: IMd5Model;

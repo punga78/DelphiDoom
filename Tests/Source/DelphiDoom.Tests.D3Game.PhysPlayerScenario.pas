@@ -67,7 +67,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.Vec3, DelphiDoom.D3Game.Physics.Intf,
+  System.SysUtils, DelphiDoom.Geometry.Bounds, DelphiDoom.D3Game.Physics.Intf,
   DelphiDoom.Collision.Types, DelphiDoom.D3Game.PlayerLanding, DelphiDoom.D3Game.PlayerMoveRules,
   DelphiDoom.Tests.D3Game.FakePlayerPhysicsOwner;
 
@@ -131,9 +131,9 @@ var
 begin
   // idPlayer::SetClipModel (not spectating)
   LHalf := -FSettings.BoxWidth * 0.5;
-  LBounds.Mins := TGeoVec3.Make(LHalf, LHalf, 0);
+  LBounds.Mins := TIdVec3.Create(LHalf, LHalf, 0);
   LHalf := FSettings.BoxWidth * 0.5;
-  LBounds.Maxs := TGeoVec3.Make(LHalf, LHalf, FSettings.NormalHeight);
+  LBounds.Maxs := TIdVec3.Create(LHalf, LHalf, FSettings.NormalHeight);
   FWorld.SetBounds(LBounds);
   FWorld.Link(FWorld.GetOrigin, FPhysics.GetGravityAxis);
   FPhysics.SetMass(100);

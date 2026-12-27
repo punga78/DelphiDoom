@@ -83,7 +83,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.D3Game.AF.Types;
+  System.SysUtils, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.D3Game.AF.Types;
 
 constructor TD3AFConstraintBallAndSocket.Create(const AName: AnsiString; const ABody1, ABody2: TD3AFBody);
 begin

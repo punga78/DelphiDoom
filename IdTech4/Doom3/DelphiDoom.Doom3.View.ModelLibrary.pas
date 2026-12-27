@@ -41,8 +41,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.MapFile.Proc.Surface, DelphiDoom.MapFile.Proc.Types,
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Models.Md5.Factory, DelphiDoom.Models.Md5.JointMat,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MapFile.Proc.Surface, DelphiDoom.MapFile.Proc.Types, DelphiDoom.Models.Md5.Factory, DelphiDoom.Models.Md5.JointMat,
   DelphiDoom.Models.Static.Factory, DelphiDoom.Models.Static.Types, DelphiDoom.Models.Static.Ase.Types,
   DelphiDoom.Models.Static.Triangles,
   DelphiDoom.D3Game.ModelPathResolver;
@@ -125,7 +124,7 @@ begin
     for LIndex := 0 to LModel.NumJoints - 1 do
     begin
       LJoint := LMatrices[LIndex].ToVec3;
-      Result.AddJoint(string(LModel.Joints[LIndex].Name), TGeoVec3.Make(LJoint.X, LJoint.Y, LJoint.Z));
+      Result.AddJoint(string(LModel.Joints[LIndex].Name), TIdVec3.Create(LJoint.X, LJoint.Y, LJoint.Z));
     end;
     for LMeshIndex := 0 to LModel.NumMeshes - 1 do
     begin
@@ -136,7 +135,7 @@ begin
       for LIndex := 0 to LMesh.NumVerts - 1 do
       begin
         LVertices[LIndex] := Default(TProcVertex);
-        LVertices[LIndex].Position := TGeoVec3.Make(LPositions[LIndex].X, LPositions[LIndex].Y, LPositions[LIndex].Z);
+        LVertices[LIndex].Position := TIdVec3.Create(LPositions[LIndex].X, LPositions[LIndex].Y, LPositions[LIndex].Z);
         LVertices[LIndex].S := LMesh.TexCoords[LIndex].X;
         LVertices[LIndex].T := LMesh.TexCoords[LIndex].Y;
       end;
@@ -172,10 +171,10 @@ begin
       for LIndex := 0 to LSource.Triangles.NumVerts - 1 do
       begin
         LVertex := LSource.Triangles.Verts[LIndex];
-        LVertices[LIndex].Position := TGeoVec3.Make(LVertex.Xyz.X, LVertex.Xyz.Y, LVertex.Xyz.Z);
+        LVertices[LIndex].Position := TIdVec3.Create(LVertex.Xyz.X, LVertex.Xyz.Y, LVertex.Xyz.Z);
         LVertices[LIndex].S := LVertex.St.X;
         LVertices[LIndex].T := LVertex.St.Y;
-        LVertices[LIndex].Normal := TGeoVec3.Make(LVertex.Normal.X, LVertex.Normal.Y, LVertex.Normal.Z);
+        LVertices[LIndex].Normal := TIdVec3.Create(LVertex.Normal.X, LVertex.Normal.Y, LVertex.Normal.Z);
       end;
       LSurface := TProcSurface.Create;
       LSurface.Material := LSource.MaterialName;

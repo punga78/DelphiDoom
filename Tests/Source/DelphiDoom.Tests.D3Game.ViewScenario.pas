@@ -18,7 +18,7 @@ interface
 
 uses
   System.Classes, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Random, DelphiDoom.MathCore.Float.Angles,
-  DelphiDoom.MathCore.Float.Mat3, DelphiDoom.D3Game.PlayerView.Types, DelphiDoom.D3Game.PlayerView,
+  DelphiDoom.IdLib.Math.Mat3, DelphiDoom.D3Game.PlayerView.Types, DelphiDoom.D3Game.PlayerView,
   DelphiDoom.D3Game.Weapon.MuzzleRise;
 
 type

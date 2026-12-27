@@ -77,7 +77,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.Aas.D3.Avoid.Types,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.Aas.D3.Avoid.Types,
   DelphiDoom.Aas.D3.Avoid.Intf, DelphiDoom.Aas.D3.Avoid.Obstacle, DelphiDoom.Aas.D3.Avoid.PathTree, DelphiDoom.Aas.D3.Avoid.PathOptimizer,
   DelphiDoom.Aas.D3.Avoid.PathFinder, DelphiDoom.Aas.D3.Avoid.Ballistics, DelphiDoom.Tests.Aas.D3.AvoidScenario;
 
@@ -295,7 +295,7 @@ begin
   LTree := TAvoidPathTree.Create(FSet);
   try
     LPath.FirstObstacle := AVOID_NO_ENTITY;
-    LTree.Build(TGeoBounds.Make(TGeoVec3.Make(-100, -100, -10), TGeoVec3.Make(300, 100, 10)),
+    LTree.Build(TGeoBounds.Make(TIdVec3.Create(-100, -100, -10), TIdVec3.Create(300, 100, 10)),
       TIdVec2.Create(0, 0), TIdVec2.Create(100, 0), LPath);
     Assert.IsTrue(LTree.AllocCount > 0);
     Assert.IsNotNull(LTree.Root);
@@ -347,7 +347,7 @@ procedure TTestAasD3Avoid.DovrebbeSollevareEccezioneSeNonCePercorsoNeUnPrimoPass
 var
   LOptimizer: TAvoidPathOptimizer;
   LRoot: TAvoidPathNode;
-  LSeekPos: TGeoVec3;
+  LSeekPos: TIdVec3;
 begin
   LOptimizer := TAvoidPathOptimizer.Create(FSet);
   LRoot := TAvoidPathNode.Create;
@@ -356,7 +356,7 @@ begin
     Assert.WillRaise(
       procedure
       begin
-        LOptimizer.FindOptimalPath(LRoot, 5, TGeoVec3.Make(0, 0, 0), LSeekPos);
+        LOptimizer.FindOptimalPath(LRoot, 5, TIdVec3.Create(0, 0, 0), LSeekPos);
       end, EAasAvoidException);
   finally
     LRoot.Free;
@@ -368,7 +368,7 @@ procedure TTestAasD3Avoid.DovrebbeDareIlPrimoPassoDellAlberoSeNonRaggiungeLaMeta
 var
   LOptimizer: TAvoidPathOptimizer;
   LRoot, LChild: TAvoidPathNode;
-  LSeekPos: TGeoVec3;
+  LSeekPos: TIdVec3;
 begin
   LOptimizer := TAvoidPathOptimizer.Create(FSet);
   LRoot := TAvoidPathNode.Create;
@@ -379,7 +379,7 @@ begin
     LChild.Pos := TIdVec2.Create(12, 34);
     LChild.Parent := LRoot;
     LRoot.Children[0] := LChild;
-    Assert.IsFalse(LOptimizer.FindOptimalPath(LRoot, 5, TGeoVec3.Make(0, 0, 0), LSeekPos));
+    Assert.IsFalse(LOptimizer.FindOptimalPath(LRoot, 5, TIdVec3.Create(0, 0, 0), LSeekPos));
     Assert.AreEqual(Double(12), Double(LSeekPos.X));
     Assert.AreEqual(Double(34), Double(LSeekPos.Y));
     Assert.AreEqual(Double(5), Double(LSeekPos.Z));
@@ -417,8 +417,8 @@ var
 begin
   LFinder := TAvoidPathFinder.Create(nil);
   try
-    LBody := TScenarioBody.Create(TGeoVec3.Make(1, 2, 3), TGeoVec3.Make(0, 0, 0));
-    Assert.IsTrue(LFinder.FindPathAroundObstacles(LBody, TGeoVec3.Make(1, 2, 3), TGeoVec3.Make(40, 50, 3), LPath));
+    LBody := TScenarioBody.Create(TIdVec3.Create(1, 2, 3), TIdVec3.Create(0, 0, 0));
+    Assert.IsTrue(LFinder.FindPathAroundObstacles(LBody, TIdVec3.Create(1, 2, 3), TIdVec3.Create(40, 50, 3), LPath));
     Assert.AreEqual(Double(40), Double(LPath.SeekPos.X));
     Assert.AreEqual(Double(50), Double(LPath.SeekPos.Y));
     Assert.AreEqual(AVOID_NO_ENTITY, LPath.FirstObstacle);
@@ -435,15 +435,15 @@ var
   LBallistics: array[0..1] of TAvoidBallistic;
 begin
   // the target is far away and the projectile slow
-  Assert.AreEqual(0, TAvoidBallistics.Solve(TGeoVec3.Make(0, 0, 0), TGeoVec3.Make(10000, 0, 0), 10, 800, LBallistics));
+  Assert.AreEqual(0, TAvoidBallistics.Solve(TIdVec3.Create(0, 0, 0), TIdVec3.Create(10000, 0, 0), 10, 800, LBallistics));
   // nothing to cover: the target is where the shot starts
-  Assert.AreEqual(0, TAvoidBallistics.Solve(TGeoVec3.Make(1, 1, 1), TGeoVec3.Make(1, 1, 1), 400, 0, LBallistics));
+  Assert.AreEqual(0, TAvoidBallistics.Solve(TIdVec3.Create(1, 1, 1), TIdVec3.Create(1, 1, 1), 400, 0, LBallistics));
 end;
 
 procedure TTestAasD3Avoid.DovrebbeDareLAltezzaDelLancio;
 begin
   // the original subtracts: t = 100 / 100 = 1, 10 - 0.5 * 100 * 1
-  Assert.AreEqual(Double(-40), Double(TAvoidBallistics.HeightForTrajectory(TGeoVec3.Make(0, 0, 10), 100, 100)), 0.0001);
+  Assert.AreEqual(Double(-40), Double(TAvoidBallistics.HeightForTrajectory(TIdVec3.Create(0, 0, 10), 100, 100)), 0.0001);
 end;
 
 initialization

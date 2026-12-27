@@ -21,7 +21,7 @@ unit DelphiDoom.D3Render.ShadowFrustumBuilder;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Geometry.Types;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Geometry.Types;
 
 type
   /// <summary>The frustums the shadows of a light are projected in (R_MakeShadowFrustums)</summary>
@@ -34,7 +34,7 @@ type
     ///   frustum makes clipped planes. A projected light has none here: see <c>MakeProjected</c>
     /// </summary>
     class function Make(const AParms: TD3RenderLightParms;
-      const AGlobalLightOrigin: TGeoVec3): TArray<TD3ShadowFrustum>; static;
+      const AGlobalLightOrigin: TIdVec3): TArray<TD3ShadowFrustum>; static;
     /// <summary>
     ///   For a projected light, one frustum: the six planes of its volume flipped so the positive side faces in,
     ///   with clipped planes (projected lights do not share frustums)
@@ -63,11 +63,11 @@ const
 { TD3ShadowFrustumBuilder }
 
 class function TD3ShadowFrustumBuilder.Make(const AParms: TD3RenderLightParms;
-  const AGlobalLightOrigin: TGeoVec3): TArray<TD3ShadowFrustum>;
+  const AGlobalLightOrigin: TIdVec3): TArray<TD3ShadowFrustum>;
 var
   LCenterOutside: Boolean;
-  LCorners: array[0..7] of TGeoVec3;
-  LTemp, LP1, LP2: TGeoVec3;
+  LCorners: array[0..7] of TIdVec3;
+  LTemp, LP1, LP2: TIdVec3;
   LCorner, LAxis, LSide, LEdge, LCount: Integer;
   LBackPlane, LSidePlane: TGeoPlane;
   LFrustum: TD3ShadowFrustum;

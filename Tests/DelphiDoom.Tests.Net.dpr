@@ -54,7 +54,7 @@ uses
   DelphiDoom.Scanner.IdCNumbers in '..\Framework\Base\Scanner\DelphiDoom.Scanner.IdCNumbers.pas',
   DelphiDoom.Scanner.IdParser.Intf in '..\Framework\Base\Scanner\IdParser\DelphiDoom.Scanner.IdParser.Intf.pas',
   DelphiDoom.MathCore.Float.Angles in '..\Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.Angles.pas',
-  DelphiDoom.MathCore.Float.Mat3 in '..\Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.Mat3.pas',
+  DelphiDoom.IdLib.Math.Mat3 in '..\Framework\Matematica\IdLib\Math\DelphiDoom.IdLib.Math.Mat3.pas',
   DelphiDoom.Scanner.IdDict in '..\Framework\Base\Scanner\DelphiDoom.Scanner.IdDict.pas',
   DelphiDoom.Net.BitMessage.Types in '..\IdTech1\Net\DelphiDoom.Net.BitMessage.Types.pas',
   DelphiDoom.Net.BitMessage.Intf in '..\IdTech1\Net\DelphiDoom.Net.BitMessage.Intf.pas',

@@ -84,7 +84,7 @@ type
 implementation
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Math, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.D3Game.Player;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Math, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.D3Game.Player;
 
 const
   SRandomWait = 'idTrigger_Multi ''%s'' at (%s) has random >= wait';

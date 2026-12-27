@@ -18,7 +18,7 @@ unit DelphiDoom.Tests.D3Render.GuiTrace;
 interface
 
 uses
-  DUnitX.TestFramework, DelphiDoom.Geometry.Vec3, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.GuiTrace.Intf,
+  DUnitX.TestFramework, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.GuiTrace.Intf,
   DelphiDoom.Tests.D3Render.FakeMaterials;
 
 type
@@ -31,7 +31,7 @@ type
     FDefs: IInterface;
     FLines: TArray<string>;
     FTrace: ID3RenderGuiTrace;
-    function AddScreen(const AMaterial: AnsiString; const AOrigin: TGeoVec3): Integer;
+    function AddScreen(const AMaterial: AnsiString; const AOrigin: TIdVec3): Integer;
     function TraceAt(const AHandle: Integer; const AOriginX: Single): TD3GuiPoint;
   public
     [Setup]
@@ -62,7 +62,7 @@ implementation
 
 uses
   System.SysUtils, System.Generics.Collections, DelphiDoom.IdLib.Core.Intf, DelphiDoom.IdLib.Math.Vec2,
-  DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Bounds, DelphiDoom.D3Render.Frontend.Types,
+  DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Bounds, DelphiDoom.D3Render.Frontend.Types,
   DelphiDoom.D3Render.Defs.Intf, DelphiDoom.D3Render.Materials.Intf, DelphiDoom.D3Render.DynamicModel.Intf,
   DelphiDoom.D3Render.TriSurface.Intf, DelphiDoom.D3Render.TexturedTriSurface, DelphiDoom.D3Render.SurfaceModel,
   DelphiDoom.D3Render.GuiTrace;
@@ -126,14 +126,14 @@ type
 // a quad at x facing -x (toward the eye), y 40 .. 88, z 8 .. 56; s grows with y, t grows downward (z 56 is t 0)
 function ScreenModel(const AMaterial: AnsiString): ID3RenderModel;
 var
-  LVerts: TArray<TGeoVec3>;
+  LVerts: TArray<TIdVec3>;
   LCoordinates: TArray<TIdVec2>;
   LIndexes: TArray<Integer>;
   LTri: ID3TriSurface;
   LSurface: TD3ModelSurface;
 begin
-  LVerts := [TGeoVec3.Make(QUAD_X, 40, 8), TGeoVec3.Make(QUAD_X, 40, 56), TGeoVec3.Make(QUAD_X, 88, 8),
-    TGeoVec3.Make(QUAD_X, 88, 56)];
+  LVerts := [TIdVec3.Create(QUAD_X, 40, 8), TIdVec3.Create(QUAD_X, 40, 56), TIdVec3.Create(QUAD_X, 88, 8),
+    TIdVec3.Create(QUAD_X, 88, 56)];
   LCoordinates := [TIdVec2.Create(0, 1), TIdVec2.Create(0, 0), TIdVec2.Create(1, 1), TIdVec2.Create(1, 0)];
   LIndexes := [0, 2, 1, 2, 3, 1];
   LTri := TD3TexturedTriSurface.Create(LVerts, LCoordinates, LIndexes, LIndexes, nil, False);
@@ -318,13 +318,13 @@ begin
   FLines := nil;
 end;
 
-function TTestD3RenderGuiTrace.AddScreen(const AMaterial: AnsiString; const AOrigin: TGeoVec3): Integer;
+function TTestD3RenderGuiTrace.AddScreen(const AMaterial: AnsiString; const AOrigin: TIdVec3): Integer;
 var
   LParms: TD3RenderEntityParms;
 begin
   LParms := Default(TD3RenderEntityParms);
   LParms.Model := ScreenModel(AMaterial);
-  LParms.Axis := TGeoMat3.Identity;
+  LParms.Axis := TIdMat3.Identity;
   LParms.Origin := AOrigin;
   Result := (FDefs as ID3RenderDefs).AddEntityDef(LParms);
 end;
@@ -332,15 +332,15 @@ end;
 function TTestD3RenderGuiTrace.TraceAt(const AHandle: Integer; const AOriginX: Single): TD3GuiPoint;
 begin
   // along +x through y 52 and z 20 of the quad: s = (52 - 40) / 48, t = (56 - 20) / 48
-  Result := FTrace.GuiTrace(AHandle, TGeoVec3.Make(AOriginX + QUAD_X - 40, 52, 20),
-    TGeoVec3.Make(AOriginX + QUAD_X + 40, 52, 20));
+  Result := FTrace.GuiTrace(AHandle, TIdVec3.Create(AOriginX + QUAD_X - 40, 52, 20),
+    TIdVec3.Create(AOriginX + QUAD_X + 40, 52, 20));
 end;
 
 procedure TTestD3RenderGuiTrace.DovrebbeDareLeCoordinateDellaGuiNelPuntoColpito;
 var
   LPoint: TD3GuiPoint;
 begin
-  LPoint := TraceAt(AddScreen(SScreen, TGeoVec3.Make(0, 0, 0)), 0);
+  LPoint := TraceAt(AddScreen(SScreen, TIdVec3.Create(0, 0, 0)), 0);
   Assert.IsTrue(LPoint.IsHit);
   Assert.AreEqual(Double(0.25), Double(LPoint.X), TOLERANCE);
   Assert.AreEqual(Double(0.75), Double(LPoint.Y), TOLERANCE);
@@ -353,9 +353,9 @@ var
   LPoint: TD3GuiPoint;
 begin
   // the entity is 30 units along x: the ray of the model space (x 100) misses it, the one 30 units further hits
-  LHandle := AddScreen(SScreen2, TGeoVec3.Make(30, 0, 0));
-  Assert.IsFalse(FTrace.GuiTrace(LHandle, TGeoVec3.Make(QUAD_X - 40, 52, 20),
-    TGeoVec3.Make(QUAD_X + 20, 52, 20)).IsHit);
+  LHandle := AddScreen(SScreen2, TIdVec3.Create(30, 0, 0));
+  Assert.IsFalse(FTrace.GuiTrace(LHandle, TIdVec3.Create(QUAD_X - 40, 52, 20),
+    TIdVec3.Create(QUAD_X + 20, 52, 20)).IsHit);
   LPoint := TraceAt(LHandle, 30);
   Assert.AreEqual(Double(0.25), Double(LPoint.X), TOLERANCE);
   Assert.AreEqual(Double(0.75), Double(LPoint.Y), TOLERANCE);
@@ -366,8 +366,8 @@ procedure TTestD3RenderGuiTrace.DovrebbeMancareSeIlRaggioPassaAccanto;
 var
   LPoint: TD3GuiPoint;
 begin
-  LPoint := FTrace.GuiTrace(AddScreen(SScreen, TGeoVec3.Make(0, 0, 0)), TGeoVec3.Make(QUAD_X - 40, 120, 20),
-    TGeoVec3.Make(QUAD_X + 40, 120, 20));
+  LPoint := FTrace.GuiTrace(AddScreen(SScreen, TIdVec3.Create(0, 0, 0)), TIdVec3.Create(QUAD_X - 40, 120, 20),
+    TIdVec3.Create(QUAD_X + 40, 120, 20));
   Assert.IsFalse(LPoint.IsHit);
   Assert.AreEqual(Double(-1), Double(LPoint.X));
   Assert.AreEqual(Double(-1), Double(LPoint.Y));
@@ -377,20 +377,20 @@ end;
 procedure TTestD3RenderGuiTrace.DovrebbeMancareSeIlRaggioArrivaDaDietro;
 begin
   // R_LocalTrace only hits a triangle from its front
-  Assert.IsFalse(FTrace.GuiTrace(AddScreen(SScreen, TGeoVec3.Make(0, 0, 0)), TGeoVec3.Make(QUAD_X + 40, 52, 20),
-    TGeoVec3.Make(QUAD_X - 40, 52, 20)).IsHit);
+  Assert.IsFalse(FTrace.GuiTrace(AddScreen(SScreen, TIdVec3.Create(0, 0, 0)), TIdVec3.Create(QUAD_X + 40, 52, 20),
+    TIdVec3.Create(QUAD_X - 40, 52, 20)).IsHit);
 end;
 
 procedure TTestD3RenderGuiTrace.DovrebbeIgnorareLeSuperficiSenzaGui;
 begin
-  Assert.IsFalse(TraceAt(AddScreen(SWall, TGeoVec3.Make(0, 0, 0)), 0).IsHit);
+  Assert.IsFalse(TraceAt(AddScreen(SWall, TIdVec3.Create(0, 0, 0)), 0).IsHit);
 end;
 
 procedure TTestD3RenderGuiTrace.DovrebbeDareLaGuiZeroPerUnaGuiGlobale;
 var
   LPoint: TD3GuiPoint;
 begin
-  LPoint := TraceAt(AddScreen(SGlobalScreen, TGeoVec3.Make(0, 0, 0)), 0);
+  LPoint := TraceAt(AddScreen(SGlobalScreen, TIdVec3.Create(0, 0, 0)), 0);
   Assert.IsTrue(LPoint.IsHit);
   Assert.AreEqual(0, LPoint.GuiId);
 end;
@@ -403,7 +403,7 @@ begin
   LDefs := FDefs as ID3RenderDefs;
   LParms := Default(TD3RenderEntityParms);
   LParms.Model := TCachedModel.Create(ScreenModel(SScreen));
-  LParms.Axis := TGeoMat3.Identity;
+  LParms.Axis := TIdMat3.Identity;
   Assert.IsFalse(TraceAt(LDefs.AddEntityDef(LParms), 0).IsHit);
   LParms.Model := ScreenModel(SScreen);
   LParms.HasCallback := True;
@@ -423,9 +423,9 @@ begin
   LLog := TFakeLog.Create;
   LLogRef := LLog;
   LTrace := TD3RenderGuiTrace.Create(FDefs as ID3RenderDefs, FMaterials as ID3RenderMaterials, LLogRef);
-  AddScreen(SScreen, TGeoVec3.Make(0, 0, 0));
-  Assert.IsFalse(LTrace.GuiTrace(-1, TGeoVec3.Make(0, 0, 0), TGeoVec3.Make(1, 0, 0)).IsHit);
-  Assert.IsFalse(LTrace.GuiTrace(1, TGeoVec3.Make(0, 0, 0), TGeoVec3.Make(1, 0, 0)).IsHit);
+  AddScreen(SScreen, TIdVec3.Create(0, 0, 0));
+  Assert.IsFalse(LTrace.GuiTrace(-1, TIdVec3.Create(0, 0, 0), TIdVec3.Create(1, 0, 0)).IsHit);
+  Assert.IsFalse(LTrace.GuiTrace(1, TIdVec3.Create(0, 0, 0), TIdVec3.Create(1, 0, 0)).IsHit);
   Assert.AreEqual(2, LLog.Lines.Count);
   Assert.AreEqual('idRenderWorld::GuiTrace: invalid handle -1'#10, LLog.Lines[0]);
   Assert.AreEqual('idRenderWorld::GuiTrace: invalid handle 1'#10, LLog.Lines[1]);

@@ -83,7 +83,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.ClipConvert,
+  DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.Types,
   DelphiDoom.D3Game.Clip,
   DelphiDoom.D3Game.Actor, DelphiDoom.D3Game.AFAttachment, DelphiDoom.D3Game.Player;
 
@@ -133,12 +133,12 @@ var
 begin
   Result.Trace := Default(TCollisionTrace);
   Result.Trace.Fraction := 1.0;
-  Result.Trace.EndPos := TD3ClipConvert.ToGeo(AEnd);
+  Result.Trace.EndPos := AEnd;
   Result.Entity := nil;
   LClip := FGame.GetClip;
   if not Assigned(LClip) then
     Exit;
-  LClip.TracePoint(Result.Trace, TD3ClipConvert.ToGeo(AStart), TD3ClipConvert.ToGeo(AEnd), MASK_SHOT_RENDERMODEL,
+  LClip.TracePoint(Result.Trace, AStart, AEnd, MASK_SHOT_RENDERMODEL,
     OwnerEntity);
   if Result.Trace.Fraction >= 1.0 then
     Exit;

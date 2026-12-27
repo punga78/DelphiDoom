@@ -46,7 +46,7 @@ implementation
 uses
   System.SysUtils, System.Classes, System.IOUtils, System.Zip, System.Generics.Collections, System.Math,
   Winapi.Windows,
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Bounds,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Bounds,
   DelphiDoom.Wad.Fs.Types, DelphiDoom.Decl.Intf, DelphiDoom.Decl.Types, DelphiDoom.Decl.Source.Memory,
   DelphiDoom.Decl.Factory, DelphiDoom.Decl.Particle.Types, DelphiDoom.Decl.Particle.Intf,
   DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Frontend.Types, DelphiDoom.D3Render.ModelSurfaces.Intf,
@@ -185,11 +185,11 @@ begin
     LParms.ShaderParms[LIndex] := Number(AWords[3 + LIndex]);
   for LIndex := 0 to 8 do
     LAxis[LIndex] := Number(AWords[15 + LIndex]);
-  LParms.Axis := TGeoMat3.Make(LAxis[0], LAxis[1], LAxis[2], LAxis[3], LAxis[4], LAxis[5], LAxis[6], LAxis[7],
+  LParms.Axis := TIdMat3.Create(LAxis[0], LAxis[1], LAxis[2], LAxis[3], LAxis[4], LAxis[5], LAxis[6], LAxis[7],
     LAxis[8]);
   for LIndex := 0 to 8 do
     LAxis[LIndex] := Number(AWords[24 + LIndex]);
-  LView.ViewAxis := TGeoMat3.Make(LAxis[0], LAxis[1], LAxis[2], LAxis[3], LAxis[4], LAxis[5], LAxis[6], LAxis[7],
+  LView.ViewAxis := TIdMat3.Create(LAxis[0], LAxis[1], LAxis[2], LAxis[3], LAxis[4], LAxis[5], LAxis[6], LAxis[7],
     LAxis[8]);
   LSnapshot := LViewModel.InstantiateForView(LParms, LView);
   Assert.IsTrue(Supports(LSnapshot, ID3RenderModelSurfaces, LSurfaces));

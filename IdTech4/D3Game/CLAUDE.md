@@ -47,7 +47,7 @@
 | i membri del clip model di `idPhysics_Static` e `idPhysics_Parametric` | `TD3PhysicsClip` (`PhysicsClip`, una sola copia) dentro `TD3PhysicsStatic` e `TD3PhysicsParametric`; i metodi nuovi di `ID3Physics` |
 | `idEntity::TouchTriggers`, `InitDefaultPhysics` (clip model da `size`/`mins`/`maxs`, `cylinder`, `cone`), `Damage`, `Pain`, `Killed` | `TD3Entity` (`TouchTriggers`, `TouchTrace`, `TakeDamage`) |
 | `idDoor::CalcTriggerBounds`, `Event_SpawnDoorTrigger`, `Event_Touch`, `Use` | `TD3Door` (`Trigger`, `NormalAxisIndex`) |
-| conversioni | `TD3ClipConvert` (`TIdVec3`/`TIdMat3` del gioco <-> `TGeoVec3`/`TGeoMat3` della collisione, solo ai confini) |
+| conversioni | nessuna dalla #285: gioco e collisione usano gli stessi `TIdVec3`/`TIdMat3` (`TD3ClipConvert`, che copiava tra i tipi di `Framework\Matematica\Geometry` e quelli di IdLib ai confini, e' cancellata con le sue 489 chiamate) |
 
 Licenza: `ClipModel`, `Clip`, `PhysicsClip` e le parti nuove di `Door`, `Entity`, `PhysicsStatic`, `PhysicsParametric`, `Trigger` sono **GPL v3 o successiva con gli Additional Terms** (derivano da `Clip.cpp`, `Entity.cpp`, `Mover.cpp`, `Physics_*.cpp`, `Trigger.cpp`); `ClipConvert` e i test sono GPL v2 o successiva.
 

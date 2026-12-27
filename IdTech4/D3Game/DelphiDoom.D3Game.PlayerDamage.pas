@@ -26,7 +26,7 @@ unit DelphiDoom.D3Game.PlayerDamage;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Vec4, DelphiDoom.MathCore.Float.Mat3,
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Vec4, DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.MathCore.Float.Angles,
   DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.Actor.Pain, DelphiDoom.D3Game.PlayerDamageCVars.Intf,
   DelphiDoom.D3Game.SaveGame.Intf;

@@ -23,7 +23,7 @@ unit DelphiDoom.MathCore.Float.MatX.Cholesky;
 interface
 
 uses
-  DelphiDoom.MathCore.Float.Mat3, DelphiDoom.MathCore.Float.MatX, DelphiDoom.MathCore.Float.VecX;
+  DelphiDoom.IdLib.Math.Mat3, DelphiDoom.MathCore.Float.MatX, DelphiDoom.MathCore.Float.VecX;
 
 type
   /// <summary>

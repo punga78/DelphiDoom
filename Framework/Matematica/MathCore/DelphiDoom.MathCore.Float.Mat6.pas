@@ -23,7 +23,7 @@ unit DelphiDoom.MathCore.Float.Mat6;
 interface
 
 uses
-  DelphiDoom.MathCore.Float.Mat3, DelphiDoom.MathCore.Float.Vec6;
+  DelphiDoom.IdLib.Math.Mat3, DelphiDoom.MathCore.Float.Vec6;
 
 type
   /// <summary>

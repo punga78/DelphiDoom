@@ -20,7 +20,7 @@ GPL v3 con termini aggiuntivi): le unit portano l'intestazione e l'opera ricade 
 | `Sphere` | `idSphere` | record di 16 byte; tutto tranne le rotazioni (in `Framework\Matematica\MathCore`, `TIdBoundsRotation`) |
 | `Box` | `idBox` | record di 60 byte; `AddPoint`, `AddBox`, assi separatori, silhouette |
 | `Frustum` | `idFrustum` | `TGeoFrustum`, 68 byte: taglio, proiezioni, intersezioni con punti, bounds, sfere, scatole, frustum e winding |
-| `Winding2D` | `idWinding2D` | classe, al massimo 16 punti (storage di 20); i piani 2D sono `TGeoVec3`; winding in senso orario; usa `TIdVec2` di IdLib |
+| `Winding2D` | `idWinding2D` | classe, al massimo 16 punti (storage di 20); i piani 2D sono `TIdVec3` (erano `TGeoVec3`, #285); winding in senso orario; usa `TIdVec2` di IdLib |
 | `DrawVert` | `idDrawVert` | record di 60 byte con `Lerp`, `LerpAll`, `Normalize`, colore little endian |
 | `Surface` | `idSurface` | classe: spigoli (lo 0 e' finto), `Split`, `ClipInPlace`, raggio, segmento, connessione, chiusura |
 | `Surface.Polytope` | `idSurface_Polytope` | tetraedro, esaedro, ottaedro, `FromPlanes` (corretto), `SplitPolytope` |

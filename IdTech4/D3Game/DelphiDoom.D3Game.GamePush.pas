@@ -14,7 +14,7 @@ unit DelphiDoom.D3Game.GamePush;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Collision.Types, DelphiDoom.D3Game.Entity,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Collision.Types, DelphiDoom.D3Game.Entity,
   DelphiDoom.D3Game.Push.Intf, DelphiDoom.D3Game.Push, DelphiDoom.D3Game.GamePush.Intf;
 
 type
@@ -45,7 +45,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.PushWorld,
+  System.SysUtils, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.PushWorld,
   DelphiDoom.D3Game.PushClipModel;
 
 constructor TD3GamePush.Create(const AGame: ID3EntityGame; const AWorld: ID3EntityWorld);
@@ -100,8 +100,8 @@ begin
   begin
     AResults := Default(TCollisionTrace);
     AResults.Fraction := 1.0;
-    AResults.EndPos := TD3ClipConvert.ToGeo(ANewOrigin);
-    AResults.EndAxis := TD3ClipConvert.ToGeo(ANewAxis);
+    AResults.EndPos := ANewOrigin;
+    AResults.EndAxis := ANewAxis;
     Exit(0.0);
   end;
   Result := FPush.ClipPush(AResults, LPusher, AFlags, AOldOrigin, AOldAxis, ANewOrigin, ANewAxis);
@@ -116,7 +116,7 @@ begin
   begin
     AResults := Default(TCollisionTrace);
     AResults.Fraction := 1.0;
-    AResults.EndPos := TD3ClipConvert.ToGeo(ANewOrigin);
+    AResults.EndPos := ANewOrigin;
     Exit(0.0);
   end;
   Result := FPush.ClipTranslationalPush(AResults, LPusher, AFlags, ANewOrigin, ATranslation);

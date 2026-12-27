@@ -91,8 +91,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Scanner.IdDict, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.DoomScript.Types,
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.TraceModel, DelphiDoom.Collision.Types,
+  System.SysUtils, DelphiDoom.Scanner.IdDict, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.DoomScript.Types, DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.TraceModel, DelphiDoom.Collision.Types,
   DelphiDoom.Collision.Model, DelphiDoom.Collision.Builder, DelphiDoom.Collision.Factory,
   DelphiDoom.Collision.CmFile.Writer, DelphiDoom.MapFile.Intf, DelphiDoom.MapFile.Map, DelphiDoom.MapFile.Factory,
   DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.MoverBinary, DelphiDoom.D3Game.Mover, DelphiDoom.D3Game.Moveable,
@@ -230,8 +229,8 @@ begin
     end;
   FWalker := TD3PhysicsMonster.Create(LHost, FRig.Game, FRig.Game.GetClip, LEntity);
   LEntity.SetPhysics(FWalker);
-  LTraceModel := TTraceModel.CreateBox(TGeoBounds.Make(TGeoVec3.Make(-WALKER_HALF, -WALKER_HALF, 0),
-    TGeoVec3.Make(WALKER_HALF, WALKER_HALF, WALKER_HEIGHT)));
+  LTraceModel := TTraceModel.CreateBox(TGeoBounds.Make(TIdVec3.Create(-WALKER_HALF, -WALKER_HALF, 0),
+    TIdVec3.Create(WALKER_HALF, WALKER_HALF, WALKER_HEIGHT)));
   try
     FWalker.SetClipModel(TD3ClipModel.Create(FRig.Collision, LTraceModel));
   finally

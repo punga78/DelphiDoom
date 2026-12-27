@@ -58,7 +58,7 @@ implementation
 uses
   DelphiDoom.D3Game.Types, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.SaveGame.Intf,
   DelphiDoom.D3Game.SaveGame, DelphiDoom.D3Game.RestoreGame, DelphiDoom.D3Game.SaveClassTable,
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.TraceModel;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.TraceModel;
 
 procedure TTestD3GameSaveClassTable.Setup;
 begin
@@ -280,7 +280,7 @@ begin
   LRead := TTraceModel.Create;
   try
     // a box (8 vertexes, 12 edges, 6 polygons of 4 edges), then one count or index made hostile
-    LModel.SetupBox(TGeoBounds.Make(TGeoVec3.Make(-8, -8, -8), TGeoVec3.Make(8, 8, 8)));
+    LModel.SetupBox(TGeoBounds.Make(TIdVec3.Create(-8, -8, -8), TIdVec3.Create(8, 8, 8)));
     case AField of
       0:
         LModel.NumVerts := AValue;

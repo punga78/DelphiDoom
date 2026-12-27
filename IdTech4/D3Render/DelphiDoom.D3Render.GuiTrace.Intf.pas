@@ -23,7 +23,7 @@ unit DelphiDoom.D3Render.GuiTrace.Intf;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3;
+  DelphiDoom.IdLib.Math.Vec3;
 
 type
   /// <summary>
@@ -48,7 +48,7 @@ type
     ///   The ray from <c>AStart</c> to <c>AEnd</c> (world coordinates) against the gui surfaces of the entity
     ///   definition <c>AEntityHandle</c>: the first one hit, no occlusion test (the other surfaces are ignored)
     /// </summary>
-    function GuiTrace(const AEntityHandle: Integer; const AStart, AEnd: TGeoVec3): TD3GuiPoint;
+    function GuiTrace(const AEntityHandle: Integer; const AStart, AEnd: TIdVec3): TD3GuiPoint;
   end;
 
 implementation

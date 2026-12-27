@@ -244,7 +244,6 @@ uses
   DelphiDoom.D3Game.ClassBase in '..\IdTech4\D3Game\DelphiDoom.D3Game.ClassBase.pas',
   DelphiDoom.D3Game.ClassSystem in '..\IdTech4\D3Game\DelphiDoom.D3Game.ClassSystem.pas',
   DelphiDoom.D3Game.Clip in '..\IdTech4\D3Game\DelphiDoom.D3Game.Clip.pas',
-  DelphiDoom.D3Game.ClipConvert in '..\IdTech4\D3Game\DelphiDoom.D3Game.ClipConvert.pas',
   DelphiDoom.D3Game.ClipModel in '..\IdTech4\D3Game\DelphiDoom.D3Game.ClipModel.pas',
   DelphiDoom.D3Game.Composition in '..\IdTech4\D3Game\DelphiDoom.D3Game.Composition.pas',
   DelphiDoom.D3Game.Actor in '..\IdTech4\D3Game\DelphiDoom.D3Game.Actor.pas',

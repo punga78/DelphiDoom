@@ -45,7 +45,7 @@ type
 implementation
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.MathCore.Float.Angles,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.MathCore.Float.Angles,
   DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.Player,
   DelphiDoom.D3Game.Inventory, DelphiDoom.D3Game.SaveGame.Types, DelphiDoom.Scanner.IdDict,
   DelphiDoom.D3Game.EntityGuiSet;

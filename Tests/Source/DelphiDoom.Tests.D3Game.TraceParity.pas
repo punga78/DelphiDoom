@@ -34,7 +34,7 @@ type
 implementation
 
 uses
-  System.SysUtils, System.Classes, DelphiDoom.IdLib.Math.Vec2, DelphiDoom.IdLib.Math.Vec4, DelphiDoom.Geometry.Vec3,
+  System.SysUtils, System.Classes, DelphiDoom.IdLib.Math.Vec2, DelphiDoom.IdLib.Math.Vec4, DelphiDoom.IdLib.Math.Vec3,
   DelphiDoom.Models.Md5.Intf, DelphiDoom.Models.Md5.Mesh, DelphiDoom.D3Render.TriSurface.Intf,
   DelphiDoom.D3Render.TriSurface, DelphiDoom.D3Render.LocalTrace, DelphiDoom.Tests.Shared.Files;
 
@@ -44,7 +44,7 @@ type
   strict private
     FLines: TStringList;
     FWords: TArray<string>;
-    FVerts: TArray<TGeoVec3>;
+    FVerts: TArray<TIdVec3>;
     FIndexes: TArray<Integer>;
     FSurface: ID3TriSurface;
     FNumMeshVerts: Integer;
@@ -54,7 +54,7 @@ type
     class function Bits(const AValue: Single): string; static;
     function Num(const AIndex: Integer): Single;
     function Int(const AIndex: Integer): Integer;
-    function Vec(const AIndex: Integer): TGeoVec3;
+    function Vec(const AIndex: Integer): TIdVec3;
     procedure RunCommand(const ACommand: string);
   public
     constructor Create;
@@ -97,9 +97,9 @@ begin
   Result := StrToInt(FWords[AIndex]);
 end;
 
-function TD3TraceScenarioRunner.Vec(const AIndex: Integer): TGeoVec3;
+function TD3TraceScenarioRunner.Vec(const AIndex: Integer): TIdVec3;
 begin
-  Result := TGeoVec3.Make(Num(AIndex), Num(AIndex + 1), Num(AIndex + 2));
+  Result := TIdVec3.Create(Num(AIndex), Num(AIndex + 1), Num(AIndex + 2));
 end;
 
 procedure TD3TraceScenarioRunner.RunCommand(const ACommand: string);

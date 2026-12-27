@@ -80,7 +80,7 @@ implementation
 
 uses
   System.SysUtils, System.Classes, System.Generics.Collections, DelphiDoom.IdLib.Math.Vec2,
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Types,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Types,
   DelphiDoom.Geometry.DrawVert, DelphiDoom.Geometry.Surface, DelphiDoom.Tests.Geometry.Golden;
 
 type
@@ -92,7 +92,7 @@ type
 function MakeVert(AX, AY, AZ: Single): TGeoDrawVert;
 begin
   Result.Clear;
-  Result.Xyz := TGeoVec3.Make(AX, AY, AZ);
+  Result.Xyz := TIdVec3.Create(AX, AY, AZ);
 end;
 
 /// <summary>Two triangles (0 1 2) and (0 2 3) forming the square from (0, 0) to (2, 2) in the plane z = 0</summary>
@@ -295,7 +295,7 @@ begin
   LSurface := MakeQuad;
   LCopy := LSurface.Copy;
   try
-    LCopy.TranslateSelf(TGeoVec3.Make(1, 1, 1));
+    LCopy.TranslateSelf(TIdVec3.Create(1, 1, 1));
     Assert.AreEqual<Single>(0, LSurface[0].Xyz.X);
     Assert.AreEqual<Single>(1, LCopy[0].Xyz.X);
     Assert.AreEqual(LSurface.NumEdges, LCopy.NumEdges);
@@ -326,17 +326,17 @@ end;
 procedure TTestGeometrySurface.TranslateERotateDovrebberoMuovereIVertici;
 var
   LSurface: TGeoSurface;
-  LRotation: TGeoMat3;
+  LRotation: TIdMat3;
 begin
   LSurface := MakeQuad;
   try
-    LSurface.TranslateSelf(TGeoVec3.Make(1, 2, 3));
+    LSurface.TranslateSelf(TIdVec3.Create(1, 2, 3));
     Assert.AreEqual<Single>(3, LSurface[1].Xyz.X);
     Assert.AreEqual<Single>(4, LSurface[2].Xyz.Y);
     Assert.AreEqual<Single>(3, LSurface[0].Xyz.Z);
-    LRotation := TGeoMat3.Identity;
-    LRotation.Rows[0] := TGeoVec3.Make(0, 1, 0);
-    LRotation.Rows[1] := TGeoVec3.Make(-1, 0, 0);
+    LRotation := TIdMat3.Identity;
+    LRotation.Rows[0] := TIdVec3.Create(0, 1, 0);
+    LRotation.Rows[1] := TIdVec3.Create(-1, 0, 0);
     LSurface.RotateSelf(LRotation);
     // idlib: vector * matrix = row0 * x + row1 * y + row2 * z
     Assert.AreEqual<Single>(-2, LSurface[0].Xyz.X);
@@ -526,11 +526,11 @@ var
 begin
   LSurface := MakeQuad;
   try
-    Assert.IsTrue(LSurface.RayIntersection(TGeoVec3.Make(1.5, 0.5, 4), TGeoVec3.Make(0, 0, -1), LScale));
+    Assert.IsTrue(LSurface.RayIntersection(TIdVec3.Create(1.5, 0.5, 4), TIdVec3.Create(0, 0, -1), LScale));
     AssertNear(4, LScale, 1E-5);
-    Assert.IsTrue(LSurface.RayIntersection(TGeoVec3.Make(1.5, 0.5, -4), TGeoVec3.Make(0, 0, 1), LScale));
+    Assert.IsTrue(LSurface.RayIntersection(TIdVec3.Create(1.5, 0.5, -4), TIdVec3.Create(0, 0, 1), LScale));
     AssertNear(4, LScale, 1E-5);
-    Assert.IsFalse(LSurface.RayIntersection(TGeoVec3.Make(9, 9, 4), TGeoVec3.Make(0, 0, -1), LScale));
+    Assert.IsFalse(LSurface.RayIntersection(TIdVec3.Create(9, 9, 4), TIdVec3.Create(0, 0, -1), LScale));
     Assert.AreEqual<Single>(GEO_INFINITY, LScale);
   finally
     LSurface.Free;
@@ -543,8 +543,8 @@ var
 begin
   LSurface := MakeQuad;
   try
-    Assert.IsTrue(LSurface.LineIntersection(TGeoVec3.Make(1.5, 0.5, 1), TGeoVec3.Make(1.5, 0.5, -1)));
-    Assert.IsFalse(LSurface.LineIntersection(TGeoVec3.Make(1.5, 0.5, 4), TGeoVec3.Make(1.5, 0.5, 1)));
+    Assert.IsTrue(LSurface.LineIntersection(TIdVec3.Create(1.5, 0.5, 1), TIdVec3.Create(1.5, 0.5, -1)));
+    Assert.IsFalse(LSurface.LineIntersection(TIdVec3.Create(1.5, 0.5, 4), TIdVec3.Create(1.5, 0.5, 1)));
   finally
     LSurface.Free;
   end;
@@ -692,7 +692,7 @@ begin
       LReader: TGeoGoldenReader;
       LSurface: TGeoSurface;
       LWriter: TGeoGoldenWriter;
-      LStart, LOther: TGeoVec3;
+      LStart, LOther: TIdVec3;
       LScale: Single;
       LHit: Boolean;
     begin

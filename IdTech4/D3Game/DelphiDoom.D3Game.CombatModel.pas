@@ -24,7 +24,7 @@ unit DelphiDoom.D3Game.CombatModel;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Bounds, DelphiDoom.Collision.Intf,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Bounds, DelphiDoom.Collision.Intf,
   DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel;
 
 type
@@ -47,7 +47,7 @@ type
     ///   the actor itself)
     /// </summary>
     procedure Link(const AClip: TD3Clip; const AEntity, AOwner: TObject; const AHandle: Integer;
-      const AOrigin: TGeoVec3; const AAxis: TGeoMat3; const ABounds: TGeoBounds);
+      const AOrigin: TIdVec3; const AAxis: TIdMat3; const ABounds: TGeoBounds);
     /// <summary>UnlinkCombat</summary>
     procedure Unlink;
     /// <summary>The clip model (owned)</summary>
@@ -74,7 +74,7 @@ begin
 end;
 
 procedure TD3CombatModel.Link(const AClip: TD3Clip; const AEntity, AOwner: TObject; const AHandle: Integer;
-  const AOrigin: TGeoVec3; const AAxis: TGeoMat3; const ABounds: TGeoBounds);
+  const AOrigin: TIdVec3; const AAxis: TIdMat3; const ABounds: TGeoBounds);
 begin
   FModel.Unlink;
   FModel.LoadRenderModel(AHandle, ABounds);

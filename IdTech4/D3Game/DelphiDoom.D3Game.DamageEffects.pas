@@ -63,8 +63,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Decl.Material.Types, DelphiDoom.D3Game.Types,
-  DelphiDoom.Geometry.Vec3, DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.SurfaceTypes;
+  System.SysUtils, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Decl.Material.Types, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.SurfaceTypes;
 
 const
   SGameRequired = 'TD3DamageEffects needs a game';
@@ -141,7 +140,7 @@ begin
   begin
     LDir := AVelocity;
     LDir.Normalize;
-    ATarget.ProjectOverlay(TD3ClipConvert.ToId(ACollision.C.Point), LDir, WOUND_SIZE, LDecal);
+    ATarget.ProjectOverlay(ACollision.C.Point, LDir, WOUND_SIZE, LDecal);
   end;
 end;
 
@@ -171,8 +170,8 @@ begin
   LOrigin := ATarget.RenderOrigin + LJointOrigin * ATarget.RenderAxis;
   LTranspose := LAxis.Transpose;
 
-  AddLocalDamageEffect(ATarget, LJoint, (TD3ClipConvert.ToId(ACollision.C.Point) - LOrigin) * LTranspose,
-    TD3ClipConvert.ToId(ACollision.C.Normal) * LTranspose, LDir * LTranspose, LDef, ACollision.C.Material);
+  AddLocalDamageEffect(ATarget, LJoint, (ACollision.C.Point - LOrigin) * LTranspose,
+    ACollision.C.Normal * LTranspose, LDir * LTranspose, LDef, ACollision.C.Material);
 end;
 
 procedure TD3DamageEffects.AddLocalDamageEffect(const ATarget: TD3DamageEffectTarget; const AJoint: Integer;
@@ -256,7 +255,7 @@ begin
   if LDecal = '' then
     LDecal := AProjectileDef.GetString(SDetonateKey);
   if LDecal <> '' then
-    FGame.ProjectDecal(TD3ClipConvert.ToId(ACollision.C.Point), -TD3ClipConvert.ToId(ACollision.C.Normal),
+    FGame.ProjectDecal(ACollision.C.Point, -ACollision.C.Normal,
       DECAL_DEPTH, True, AProjectileDef.GetFloat(SDecalSize, SDefaultDecalSize), LDecal, 0);
 end;
 

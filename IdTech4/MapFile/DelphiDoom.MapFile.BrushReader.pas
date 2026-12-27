@@ -18,14 +18,14 @@ unit DelphiDoom.MapFile.BrushReader;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.IdLib.Text.Lexer, DelphiDoom.MapFile.Brush;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Text.Lexer, DelphiDoom.MapFile.Brush;
 
 type
   /// <summary>Reads the text after "{ brushDef3" and the like, and the brushes of Quake 3 and older</summary>
   TMapBrushReader = class
   strict private
     class procedure SkipObsoleteFlags(const ASource: TIdLexer); static;
-    class function ReadPoint(const ASource: TIdLexer; out APoint: TGeoVec3): Boolean; static;
+    class function ReadPoint(const ASource: TIdLexer; out APoint: TIdVec3): Boolean; static;
   public
     /// <summary>
     ///   The brush after its keyword up to its closing brace (idMapBrush::Parse). With
@@ -34,14 +34,14 @@ type
     ///   version 2 the materials get the prefix "textures/". The caller owns the brush;
     ///   a text that is not valid raises
     /// </summary>
-    class function Parse(const ASource: TIdLexer; const AOrigin: TGeoVec3; const ANewFormat: Boolean;
+    class function Parse(const ASource: TIdLexer; const AOrigin: TIdVec3; const ANewFormat: Boolean;
       const AVersion: Single): TMapBrush; static;
     /// <summary>
     ///   A brush of Quake 3: sides of three points with a material and shift, rotation and scale,
     ///   up to the closing brace (idMapBrush::ParseQ3). The shift, rotation and scale are read
     ///   and dropped, the texture matrix is the fixed scale 1/32
     /// </summary>
-    class function ParseQ3(const ASource: TIdLexer; const AOrigin: TGeoVec3): TMapBrush; static;
+    class function ParseQ3(const ASource: TIdLexer; const AOrigin: TIdVec3): TMapBrush; static;
   end;
 
 implementation
@@ -66,7 +66,7 @@ const
   TEXTURES_PREFIX: AnsiString = 'textures/';
   Q3_TEXTURE_SCALE: Single = 0.03125;
 
-class function TMapBrushReader.ReadPoint(const ASource: TIdLexer; out APoint: TGeoVec3): Boolean;
+class function TMapBrushReader.ReadPoint(const ASource: TIdLexer; out APoint: TIdVec3): Boolean;
 var
   LValues: array[0..2] of Single;
 begin
@@ -89,17 +89,17 @@ begin
   end;
 end;
 
-class function TMapBrushReader.Parse(const ASource: TIdLexer; const AOrigin: TGeoVec3;
+class function TMapBrushReader.Parse(const ASource: TIdLexer; const AOrigin: TIdVec3;
   const ANewFormat: Boolean; const AVersion: Single): TMapBrush;
 var
   LToken: TIdToken;
   LSide: TMapBrushSide;
-  LPoints: array[0..2] of TGeoVec3;
+  LPoints: array[0..2] of TIdVec3;
   LPlane: array[0..3] of Single;
   LMatrix: array[0..5] of Single;
   LKey: AnsiString;
   LPlaneValue: TGeoPlane;
-  LVector: TGeoVec3;
+  LVector: TIdVec3;
 begin
   LToken := TIdToken.Create;
   if not ASource.ExpectTokenString('{') then
@@ -182,13 +182,13 @@ begin
   end;
 end;
 
-class function TMapBrushReader.ParseQ3(const ASource: TIdLexer; const AOrigin: TGeoVec3): TMapBrush;
+class function TMapBrushReader.ParseQ3(const ASource: TIdLexer; const AOrigin: TIdVec3): TMapBrush;
 var
   LToken: TIdToken;
   LSide: TMapBrushSide;
-  LPoints: array[0..2] of TGeoVec3;
+  LPoints: array[0..2] of TIdVec3;
   LPlane: TGeoPlane;
-  LVector: TGeoVec3;
+  LVector: TIdVec3;
 begin
   LToken := TIdToken.Create;
   Result := TMapBrush.Create;

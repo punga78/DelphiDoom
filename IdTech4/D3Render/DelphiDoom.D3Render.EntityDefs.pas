@@ -82,7 +82,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Bounds,
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Bounds,
   DelphiDoom.D3Render.Transform;
 
 const
@@ -244,7 +244,7 @@ end;
 
 procedure TD3EntityDefList.CreateEntityRefs(const ADef: TD3RenderEntityLocal);
 var
-  LCorners: array[0..7] of TGeoVec3;
+  LCorners: array[0..7] of TIdVec3;
   LAreas: TList<Integer>;
   LArea: Integer;
 begin
@@ -324,7 +324,7 @@ begin
 
   LParms := Default(TD3RenderEntityParms);
   LParms.Model := AModel;
-  LParms.Axis := TGeoMat3.Identity;
+  LParms.Axis := TIdMat3.Identity;
   // in case an explicit shader is used on the world, we don't want it to have a 0 alpha or color
   LParms.ShaderParms[0] := 1;
   LParms.ShaderParms[1] := 1;

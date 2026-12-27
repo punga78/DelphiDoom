@@ -19,7 +19,7 @@ unit DelphiDoom.Geometry.Pluecker;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3;
+  DelphiDoom.IdLib.Math.Vec3;
 
 type
   /// <summary>Six Single describing a line in 3D (24 bytes)</summary>
@@ -31,9 +31,9 @@ type
     /// </summary>
     procedure Zero;
     /// <summary>The line through two points (idPluecker::FromLine)</summary>
-    procedure FromLine(const AStart, AEnd: TGeoVec3);
+    procedure FromLine(const AStart, AEnd: TIdVec3);
     /// <summary>The line through a point with a direction (idPluecker::FromRay)</summary>
-    procedure FromRay(const AStart, ADir: TGeoVec3);
+    procedure FromRay(const AStart, ADir: TIdVec3);
     /// <summary>Permuted inner product: its sign tells on which side a line passes another</summary>
     function PermutedInnerProduct(const AOther: TGeoPluecker): Single;
   end;
@@ -52,7 +52,7 @@ begin
     P[LIndex] := 0;
 end;
 
-procedure TGeoPluecker.FromLine(const AStart, AEnd: TGeoVec3);
+procedure TGeoPluecker.FromLine(const AStart, AEnd: TIdVec3);
 begin
   P[0] := AStart.X * AEnd.Y - AEnd.X * AStart.Y;
   P[1] := AStart.X * AEnd.Z - AEnd.X * AStart.Z;
@@ -62,7 +62,7 @@ begin
   P[5] := AEnd.Y - AStart.Y;
 end;
 
-procedure TGeoPluecker.FromRay(const AStart, ADir: TGeoVec3);
+procedure TGeoPluecker.FromRay(const AStart, ADir: TIdVec3);
 begin
   P[0] := AStart.X * ADir.Y - ADir.X * AStart.Y;
   P[1] := AStart.X * ADir.Z - ADir.X * AStart.Z;

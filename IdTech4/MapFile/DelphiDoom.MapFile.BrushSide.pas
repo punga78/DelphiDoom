@@ -18,7 +18,7 @@ unit DelphiDoom.MapFile.BrushSide;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.IdLib.Math.Vec4;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.IdLib.Math.Vec4;
 
 type
   /// <summary>
@@ -29,10 +29,10 @@ type
   strict private
     FMaterial: AnsiString;
     FPlane: TGeoPlane;
-    FTextureMatrix: array[0..1] of TGeoVec3;
-    FOrigin: TGeoVec3;
-    function GetTextureMatrix(const AIndex: Integer): TGeoVec3;
-    procedure SetTextureMatrix(const AIndex: Integer; const AValue: TGeoVec3);
+    FTextureMatrix: array[0..1] of TIdVec3;
+    FOrigin: TIdVec3;
+    function GetTextureMatrix(const AIndex: Integer): TIdVec3;
+    procedure SetTextureMatrix(const AIndex: Integer; const AValue: TIdVec3);
   public
     /// <summary>The plane, the matrices and the origin start at zero (idMapBrushSide constructor)</summary>
     constructor Create;
@@ -46,12 +46,12 @@ type
     /// <summary>The plane of the side, relative to the origin of the entity.</summary>
     property Plane: TGeoPlane read FPlane write FPlane;
     /// <summary>Row 0 or 1 of the 2 x 3 texture matrix</summary>
-    property TextureMatrix[const AIndex: Integer]: TGeoVec3 read GetTextureMatrix write SetTextureMatrix;
+    property TextureMatrix[const AIndex: Integer]: TIdVec3 read GetTextureMatrix write SetTextureMatrix;
     /// <summary>
     ///   The origin of the entity the brush belongs to, in world units; used to turn the texture matrix into
     ///   texture vectors.
     /// </summary>
-    property Origin: TGeoVec3 read FOrigin write FOrigin;
+    property Origin: TIdVec3 read FOrigin write FOrigin;
   end;
 
 implementation
@@ -70,20 +70,20 @@ begin
   FOrigin.Zero;
 end;
 
-function TMapBrushSide.GetTextureMatrix(const AIndex: Integer): TGeoVec3;
+function TMapBrushSide.GetTextureMatrix(const AIndex: Integer): TIdVec3;
 begin
   Result := FTextureMatrix[AIndex];
 end;
 
-procedure TMapBrushSide.SetTextureMatrix(const AIndex: Integer; const AValue: TGeoVec3);
+procedure TMapBrushSide.SetTextureMatrix(const AIndex: Integer; const AValue: TIdVec3);
 begin
   FTextureMatrix[AIndex] := AValue;
 end;
 
 procedure TMapBrushSide.GetTextureVectors(out AVectorS, AVectorT: TIdVec4);
 var
-  LTexX, LTexY: TGeoVec3;
-  LNormal: TGeoVec3;
+  LTexX, LTexY: TIdVec3;
+  LNormal: TIdVec3;
   LIndex: Integer;
   LResult: TIdVec4;
 begin

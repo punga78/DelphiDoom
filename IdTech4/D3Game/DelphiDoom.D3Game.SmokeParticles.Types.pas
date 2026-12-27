@@ -22,7 +22,7 @@ unit DelphiDoom.D3Game.SmokeParticles.Types;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3;
 
 const
   /// <summary>MAX_SMOKE_PARTICLES: the smokes of the pool</summary>

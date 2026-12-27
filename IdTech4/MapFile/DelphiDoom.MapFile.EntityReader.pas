@@ -18,14 +18,14 @@ unit DelphiDoom.MapFile.EntityReader;
 interface
 
 uses
-  DelphiDoom.IdLib.Text.Lexer, DelphiDoom.MapFile.Entity, DelphiDoom.Geometry.Vec3;
+  DelphiDoom.IdLib.Text.Lexer, DelphiDoom.MapFile.Entity, DelphiDoom.IdLib.Math.Vec3;
 
 type
   /// <summary>Reads an entity: its key/value pairs, brushes and patches</summary>
   TMapEntityReader = class
   strict private
     class function StripTrailingWhitespace(const AText: AnsiString): AnsiString; static;
-    class function ScanOrigin(const AValue: AnsiString): TGeoVec3; static;
+    class function ScanOrigin(const AValue: AnsiString): TIdVec3; static;
   public
     /// <summary>
     ///   The next entity, from its opening brace to its closing brace (idMapEntity::Parse); nil
@@ -59,7 +59,7 @@ begin
 end;
 
 // scanf into doubles, then assign, so the value does not depend on the size of the vector
-class function TMapEntityReader.ScanOrigin(const AValue: AnsiString): TGeoVec3;
+class function TMapEntityReader.ScanOrigin(const AValue: AnsiString): TIdVec3;
 var
   LValues: array[0..2] of Single;
 begin
@@ -76,7 +76,7 @@ class function TMapEntityReader.Parse(const ASource: TIdLexer; const AVersion: S
 var
   LToken: TIdToken;
   LKey, LValue: AnsiString;
-  LOrigin: TGeoVec3;
+  LOrigin: TIdVec3;
   LWorldEntity: Boolean;
 begin
   LToken := TIdToken.Create;

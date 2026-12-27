@@ -22,7 +22,7 @@ unit DelphiDoom.D3Render.SubviewPlanner;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Frontend.Types,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Frontend.Types,
   DelphiDoom.D3Render.Materials.Intf, DelphiDoom.D3Render.EntityDefs, DelphiDoom.D3Render.ViewSetup;
 
 type
@@ -36,7 +36,7 @@ type
   TD3SubviewPlanner = class sealed
   strict private
     class function MirrorView(const ASetup: TD3ViewSetup; const AModelMatrix: TD3Matrix4;
-      const AVerts: TArray<TGeoVec3>; const AIndexes: TArray<Integer>; var ARequest: TD3SubviewRequest): Boolean;
+      const AVerts: TArray<TIdVec3>; const AIndexes: TArray<Integer>; var ARequest: TD3SubviewRequest): Boolean;
       static;
     class function InChain(const AChain: TArray<TD3SubviewSurfaceKey>; const AKey: TD3SubviewSurfaceKey): Boolean;
       static;
@@ -55,50 +55,50 @@ type
 implementation
 
 uses
-  System.SysUtils, System.Generics.Collections, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Bounds,
+  System.SysUtils, System.Generics.Collections, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Bounds,
   DelphiDoom.D3Render.ScreenRect, DelphiDoom.D3Render.Material.Intf, DelphiDoom.D3Render.EntityDef,
   DelphiDoom.D3Render.Transform, DelphiDoom.D3Render.PreciseCull;
 
 type
   // orientation_t
   TOrientation = record
-    Origin: TGeoVec3;
-    Axis: TGeoMat3;
+    Origin: TIdVec3;
+    Axis: TIdMat3;
   end;
 
 // R_MirrorPoint
-function MirrorPoint(const APoint: TGeoVec3; const ASurface, ACamera: TOrientation): TGeoVec3;
+function MirrorPoint(const APoint: TIdVec3; const ASurface, ACamera: TOrientation): TIdVec3;
 var
   LIndex: Integer;
-  LLocal, LTransformed: TGeoVec3;
+  LLocal, LTransformed: TIdVec3;
 begin
   LLocal := APoint - ASurface.Origin;
-  LTransformed := TGeoVec3.Make(0, 0, 0);
+  LTransformed := TIdVec3.Create(0, 0, 0);
   for LIndex := 0 to 2 do
-    LTransformed := LTransformed + LLocal.Dot(ASurface.Axis.Rows[LIndex]) * ACamera.Axis.Rows[LIndex];
+    LTransformed := LTransformed + (LLocal * ASurface.Axis.Rows[LIndex]) * ACamera.Axis.Rows[LIndex];
   Result := LTransformed + ACamera.Origin;
 end;
 
 // R_MirrorVector
-function MirrorVector(const AVector: TGeoVec3; const ASurface, ACamera: TOrientation): TGeoVec3;
+function MirrorVector(const AVector: TIdVec3; const ASurface, ACamera: TOrientation): TIdVec3;
 var
   LIndex: Integer;
 begin
-  Result := TGeoVec3.Make(0, 0, 0);
+  Result := TIdVec3.Create(0, 0, 0);
   for LIndex := 0 to 2 do
-    Result := Result + AVector.Dot(ASurface.Axis.Rows[LIndex]) * ACamera.Axis.Rows[LIndex];
+    Result := Result + (AVector * ASurface.Axis.Rows[LIndex]) * ACamera.Axis.Rows[LIndex];
 end;
 
 { TD3SubviewPlanner }
 
 class function TD3SubviewPlanner.MirrorView(const ASetup: TD3ViewSetup; const AModelMatrix: TD3Matrix4;
-  const AVerts: TArray<TGeoVec3>; const AIndexes: TArray<Integer>; var ARequest: TD3SubviewRequest): Boolean;
+  const AVerts: TArray<TIdVec3>; const AIndexes: TArray<Integer>; var ARequest: TD3SubviewRequest): Boolean;
 var
   LOriginalPlane, LPlane: TGeoPlane;
   LSurface, LCamera: TOrientation;
   LIndex: Integer;
   LBounds: TGeoBounds;
-  LViewOrigin, LLeft, LDown: TGeoVec3;
+  LViewOrigin, LLeft, LDown: TIdVec3;
 begin
   if Length(AIndexes) < 3 then
     Exit(False);
@@ -132,7 +132,7 @@ begin
 
   // set the mirror clip plane
   ARequest.ClipPlane.SetNormal(-LCamera.Axis.Rows[0]);
-  ARequest.ClipPlane.D := -LCamera.Origin.Dot(ARequest.ClipPlane.Normal);
+  ARequest.ClipPlane.D := -(LCamera.Origin * ARequest.ClipPlane.Normal);
   ARequest.HasView := True;
   Result := True;
 end;
@@ -163,7 +163,7 @@ var
   LMaterial: ID3RenderMaterial;
   LInfo: TD3MaterialInfo;
   LDef: TD3RenderEntityLocal;
-  LVerts: TArray<TGeoVec3>;
+  LVerts: TArray<TIdVec3>;
   LIndexes: TArray<Integer>;
   LNdcBounds: TGeoBounds;
   LScissor, LViewport: TD3ScreenRect;

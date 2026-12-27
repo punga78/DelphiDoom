@@ -73,9 +73,9 @@ implementation
 
 uses
   System.Math, System.SysUtils, DelphiDoom.Geometry.Box, DelphiDoom.Geometry.Plane,
-  DelphiDoom.Geometry.Vec3, DelphiDoom.IdLib.Math.Math, DelphiDoom.IdLib.Math.Vec3,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Math,
   DelphiDoom.IdLib.Math.Vec4, DelphiDoom.MathCore.Float.BoxFit, DelphiDoom.MathCore.Float.Lcp.Factory,
-  DelphiDoom.MathCore.Float.Lcp.Intf, DelphiDoom.MathCore.Float.Mat2, DelphiDoom.MathCore.Float.Mat3,
+  DelphiDoom.MathCore.Float.Lcp.Intf, DelphiDoom.MathCore.Float.Mat2, DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.MathCore.Float.Mat4, DelphiDoom.MathCore.Float.Mat5, DelphiDoom.MathCore.Float.Mat6,
   DelphiDoom.MathCore.Float.MatX, DelphiDoom.MathCore.Float.MatX.Cholesky,
   DelphiDoom.MathCore.Float.MatX.Eigen, DelphiDoom.MathCore.Float.MatX.Kernels,
@@ -744,13 +744,13 @@ end;
 procedure TTestMatrixValues.TIdPlaneFitDovrebbeAdattareUnPianoAiPunti;
 var
   LPlane: TGeoPlane;
-  LPoints: array[0..3] of TGeoVec3;
+  LPoints: array[0..3] of TIdVec3;
 begin
   // the plane z = 0.5 x + 2 through four points
-  LPoints[0] := TGeoVec3.Make(0.0, 0.0, 2.0);
-  LPoints[1] := TGeoVec3.Make(2.0, 0.0, 3.0);
-  LPoints[2] := TGeoVec3.Make(0.0, 2.0, 2.0);
-  LPoints[3] := TGeoVec3.Make(2.0, 2.0, 3.0);
+  LPoints[0] := TIdVec3.Create(0.0, 0.0, 2.0);
+  LPoints[1] := TIdVec3.Create(2.0, 0.0, 3.0);
+  LPoints[2] := TIdVec3.Create(0.0, 2.0, 2.0);
+  LPoints[3] := TIdVec3.Create(2.0, 2.0, 3.0);
   Assert.IsTrue(TIdPlaneFit.HeightFit(LPlane, LPoints));
   CheckNear(0.0, LPlane.Distance(LPoints[0]), 1E-4);
   CheckNear(0.0, LPlane.Distance(LPoints[3]), 1E-4);
@@ -760,21 +760,21 @@ begin
   Assert.IsTrue(TIdPlaneFit.HeightFit(LPlane, [LPoints[0], LPoints[1]]), 'due punti');
   CheckNear(0.0, LPlane.Distance(LPoints[1]), 1E-4);
   // points on a vertical line: the system is singular
-  Assert.IsFalse(TIdPlaneFit.HeightFit(LPlane, [TGeoVec3.Make(1.0, 1.0, 0.0),
-    TGeoVec3.Make(1.0, 1.0, 1.0), TGeoVec3.Make(1.0, 1.0, 2.0)]));
+  Assert.IsFalse(TIdPlaneFit.HeightFit(LPlane, [TIdVec3.Create(1.0, 1.0, 0.0),
+    TIdVec3.Create(1.0, 1.0, 1.0), TIdVec3.Create(1.0, 1.0, 2.0)]));
 end;
 
 procedure TTestMatrixValues.TIdBoxFitDovrebbeAdattareUnaScatolaAiPunti;
 var
   LBox: TGeoBox;
-  LPoints: array[0..7] of TGeoVec3;
+  LPoints: array[0..7] of TIdVec3;
   LIndex: Integer;
   LLimit: Single;
 begin
   // the corners of a box of half sizes 4, 2 and 1 centered at (1, 2, 3)
   for LIndex := 0 to 7 do
   begin
-    LPoints[LIndex] := TGeoVec3.Make(1.0 + 4.0 * (((LIndex shr 0) and 1) * 2 - 1),
+    LPoints[LIndex] := TIdVec3.Create(1.0 + 4.0 * (((LIndex shr 0) and 1) * 2 - 1),
       2.0 + 2.0 * (((LIndex shr 1) and 1) * 2 - 1), 3.0 + 1.0 * (((LIndex shr 2) and 1) * 2 - 1));
   end;
   Assert.IsTrue(TIdBoxFit.FromPoints(LBox, LPoints));
@@ -785,7 +785,7 @@ begin
   for LIndex := 0 to 7 do
   begin
     LLimit := LBox.Extents.X + 1E-3;
-    Assert.IsTrue(System.Abs(LBox.Axis.Rows[0].Dot(LPoints[LIndex] - LBox.Center)) <= LLimit + 1E-2, 'proiezione X');
+    Assert.IsTrue(System.Abs(LBox.Axis.Rows[0] * (LPoints[LIndex] - LBox.Center)) <= LLimit + 1E-2, 'proiezione X');
   end;
   CheckNear(7.0, LBox.Extents.X + LBox.Extents.Y + LBox.Extents.Z, 1E-2, 'somma delle semi dimensioni');
 end;

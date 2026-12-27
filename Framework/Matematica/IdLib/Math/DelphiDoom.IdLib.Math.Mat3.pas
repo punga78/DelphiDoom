@@ -1,6 +1,6 @@
 ﻿{******************************************************************************}
 {                                                                              }
-{  DelphiDoom: MathCore (floating point) - TIdMat3, the 3x3 matrix            }
+{  DelphiDoom: idLib math - TIdMat3, the 3x3 matrix of idTech 4               }
 {                                                                              }
 {  Port of idMat3 (idlib\math\Matrix.h and Matrix.cpp) of the Doom 3 GPL       }
 {  Source Code. Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media       }
@@ -15,7 +15,7 @@
 {                                                                              }
 {******************************************************************************}
 // stile-ok: S03 no project include: it would change the compiler directives of the unit
-unit DelphiDoom.MathCore.Float.Mat3;
+unit DelphiDoom.IdLib.Math.Mat3;
 
 {$Q-}
 {$R-}
@@ -71,7 +71,9 @@ type
     /// <summary>True if the two values differ</summary>
     class operator NotEqual(const ALeft, ARight: TIdMat3): Boolean;
     /// <summary>True if no component differs from the one of AOther by more than AEpsilon</summary>
-    function Compare(const AOther: TIdMat3; const AEpsilon: Single): Boolean;
+    function Compare(const AOther: TIdMat3; const AEpsilon: Single): Boolean; overload;
+    /// <summary>True if the two matrices are exactly equal, the same test as the = operator (idMat3::Compare)</summary>
+    function Compare(const AOther: TIdMat3): Boolean; overload;
     /// <summary>Sets every component to zero</summary>
     procedure Zero;
     /// <summary>Makes this the identity matrix</summary>
@@ -236,6 +238,11 @@ function TIdMat3.Compare(const AOther: TIdMat3; const AEpsilon: Single): Boolean
 begin
   Result := Rows[0].Compare(AOther.Rows[0], AEpsilon) and Rows[1].Compare(AOther.Rows[1], AEpsilon) and
     Rows[2].Compare(AOther.Rows[2], AEpsilon);
+end;
+
+function TIdMat3.Compare(const AOther: TIdMat3): Boolean;
+begin
+  Result := Self = AOther;
 end;
 
 procedure TIdMat3.Zero;

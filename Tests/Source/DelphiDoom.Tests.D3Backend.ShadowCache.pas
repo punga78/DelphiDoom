@@ -45,7 +45,7 @@ implementation
 
 uses
   System.SysUtils,
-  DelphiDoom.Geometry.Vec3,
+  DelphiDoom.IdLib.Math.Vec3,
   DelphiDoom.D3Render.Geometry.Types,
   DelphiDoom.D3Backend.Types,
   DelphiDoom.D3Backend.Shadow.Types;
@@ -74,7 +74,7 @@ var
   LHandle: Integer;
   LVertex: PD3ShadowCacheVertex;
 begin
-  LHandle := FCache.CreateVertexProgramShadowCache([TGeoVec3.Make(1, 2, 3), TGeoVec3.Make(-4, 5.5, 0)]);
+  LHandle := FCache.CreateVertexProgramShadowCache([TIdVec3.Create(1, 2, 3), TIdVec3.Create(-4, 5.5, 0)]);
   Assert.AreEqual(1, LHandle);
   LVertex := FCache.Position(LHandle);
   // 2i on the surface (W 1), 2i + 1 projected to infinity (W 0)
@@ -103,7 +103,7 @@ begin
   LVertexes[0].W := 1;
   LVertexes[1].Z := -2;
   LVertexes[1].W := 0;
-  FCache.CreateVertexProgramShadowCache([TGeoVec3.Make(0, 0, 0)]);
+  FCache.CreateVertexProgramShadowCache([TIdVec3.Create(0, 0, 0)]);
   LHandle := FCache.CreatePrivateShadowCache(LVertexes);
   Assert.AreEqual(2, LHandle);
   // a copy: the source may change
@@ -139,11 +139,11 @@ end;
 
 procedure TTestD3BackendShadowCache.DovrebbeLiberareLeManiglieAllaFineDelFotogramma;
 begin
-  FCache.CreateVertexProgramShadowCache([TGeoVec3.Make(1, 1, 1)]);
+  FCache.CreateVertexProgramShadowCache([TIdVec3.Create(1, 1, 1)]);
   Assert.AreEqual(1, FCache.Count);
   FCache.EndFrame;
   Assert.AreEqual(0, FCache.Count);
-  Assert.AreEqual(1, FCache.CreateVertexProgramShadowCache([TGeoVec3.Make(1, 1, 1)]));
+  Assert.AreEqual(1, FCache.CreateVertexProgramShadowCache([TIdVec3.Create(1, 1, 1)]));
 end;
 
 end.

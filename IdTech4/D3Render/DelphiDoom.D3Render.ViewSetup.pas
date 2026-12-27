@@ -22,7 +22,7 @@ unit DelphiDoom.D3Render.ViewSetup;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Winding, DelphiDoom.Geometry.Frustum,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Winding, DelphiDoom.Geometry.Frustum,
   DelphiDoom.D3Render.Types, DelphiDoom.D3Render.ScreenRect;
 
 type
@@ -64,7 +64,7 @@ type
     /// <summary>viewDef->floatTime: the time of the view in seconds, in single precision (renderView.time * 0.001f)</summary>
     function FloatTime: Single;
     /// <summary>A point of the world to -1..1 in x, y and z (R_GlobalToNormalizedDeviceCoordinates)</summary>
-    function GlobalToNormalizedDeviceCoordinates(const APoint: TGeoVec3): TGeoVec3;
+    function GlobalToNormalizedDeviceCoordinates(const APoint: TIdVec3): TIdVec3;
     /// <summary>The pixels the winding covers, one more on each side (ScreenRectFromWinding of the identity space)</summary>
     function ScreenRectFromWinding(const AWinding: TGeoWinding): TD3ScreenRect;
   end;
@@ -132,7 +132,7 @@ const
   FLIP: TD3Matrix4 = (0, 0, -1, 0, -1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1);
 var
   LViewer: TD3Matrix4;
-  LOrigin: TGeoVec3;
+  LOrigin: TIdVec3;
   LRow, LColumn: Integer;
 begin
   LOrigin := FView.ViewOrigin;
@@ -204,7 +204,7 @@ procedure TD3ViewSetup.SetupViewFrustum;
 var
   LIndex: Integer;
   LAngle, LSin, LCos, LFar, LLeft, LUp: Single;
-  LNormal: TGeoVec3;
+  LNormal: TIdVec3;
 begin
   LAngle := FView.FovX * DEG2RAD * 0.5;
   LSin := Sin(LAngle);
@@ -226,7 +226,7 @@ begin
     // flip direction so positive side faces out
     LNormal := -FFrustum[LIndex].Normal;
     FFrustum[LIndex].SetNormal(LNormal);
-    FFrustum[LIndex].D := -FView.ViewOrigin.Dot(LNormal);
+    FFrustum[LIndex].D := -(FView.ViewOrigin * LNormal);
   end;
 
   LFar := MAX_WORLD_SIZE;
@@ -238,7 +238,7 @@ begin
   FViewFrustum.SetSize(ZNear, LFar, LLeft, LUp);
 end;
 
-function TD3ViewSetup.GlobalToNormalizedDeviceCoordinates(const APoint: TGeoVec3): TGeoVec3;
+function TD3ViewSetup.GlobalToNormalizedDeviceCoordinates(const APoint: TIdVec3): TIdVec3;
 var
   LView, LClip: array[0..3] of Single;
   LIndex: Integer;
@@ -257,7 +257,7 @@ end;
 function TD3ViewSetup.ScreenRectFromWinding(const AWinding: TGeoWinding): TD3ScreenRect;
 var
   LIndex: Integer;
-  LNdc: TGeoVec3;
+  LNdc: TIdVec3;
   LWindowX, LWindowY: Single;
 begin
   Result.Clear;

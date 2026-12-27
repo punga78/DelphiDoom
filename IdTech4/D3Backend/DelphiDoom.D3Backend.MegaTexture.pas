@@ -22,7 +22,7 @@ interface
 
 uses
   System.Generics.Collections,
-  DelphiDoom.Geometry.Vec3,
+  DelphiDoom.IdLib.Math.Vec3,
   DelphiDoom.D3Backend.View.Types,
   DelphiDoom.D3Backend.GeneratedImage.Intf,
   DelphiDoom.D3Backend.MegaTexture.Types,
@@ -48,8 +48,8 @@ type
     FFile: ID3MegaTextureFile;
     FLevels: TObjectList<TD3MegaTextureLevel>;
     FMapping: TD3MegaTextureMapping;
-    FCurrentViewOrigin: TGeoVec3;
-    procedure SetViewOrigin(const AOrigin: TGeoVec3);
+    FCurrentViewOrigin: TIdVec3;
+    procedure SetViewOrigin(const AOrigin: TIdVec3);
   public
     /// <summary>
     ///   The levels of a file whose header InitFromMegaFile accepted: level 0 of tilesWide x tilesHigh tiles from the
@@ -74,7 +74,7 @@ type
     /// <summary>idMegaTexture::SetMappingForSurface</summary>
     procedure SetMappingForSurface(const AVertices: PD3DrawVert; const ANumVerts: Integer);
     /// <summary>idMegaTexture::BindForViewOrigin</summary>
-    procedure BindForViewOrigin(const AOrigin: TGeoVec3);
+    procedure BindForViewOrigin(const AOrigin: TIdVec3);
     /// <summary>idMegaTexture::Unbind</summary>
     procedure Unbind;
     /// <summary>numLevels</summary>
@@ -84,7 +84,7 @@ type
     /// <summary>localViewToTextureCenter</summary>
     function Mapping: TD3MegaTextureMapping;
     /// <summary>currentViewOrigin</summary>
-    function ViewOrigin: TGeoVec3;
+    function ViewOrigin: TIdVec3;
   end;
 
 implementation
@@ -177,7 +177,7 @@ begin
   end;
 
   // force first bind to load everything
-  FCurrentViewOrigin := TGeoVec3.Make(FIRST_VIEW_ORIGIN, FIRST_VIEW_ORIGIN, FIRST_VIEW_ORIGIN);
+  FCurrentViewOrigin := TIdVec3.Create(FIRST_VIEW_ORIGIN, FIRST_VIEW_ORIGIN, FIRST_VIEW_ORIGIN);
 end;
 
 destructor TD3MegaTexture.Destroy;
@@ -276,7 +276,7 @@ begin
   end;
 end;
 
-procedure TD3MegaTexture.SetViewOrigin(const AOrigin: TGeoVec3);
+procedure TD3MegaTexture.SetViewOrigin(const AOrigin: TIdVec3);
 var
   LCenter: array[0..1] of Single;
   LIndex: Integer;
@@ -308,7 +308,7 @@ begin
     FLevels[LIndex].UpdateForCenter(LCenter[0], LCenter[1]);
 end;
 
-procedure TD3MegaTexture.BindForViewOrigin(const AOrigin: TGeoVec3);
+procedure TD3MegaTexture.BindForViewOrigin(const AOrigin: TIdVec3);
 var
   LIndex: Integer;
   LLevel: TD3MegaTextureLevel;
@@ -389,7 +389,7 @@ begin
   Result := FMapping;
 end;
 
-function TD3MegaTexture.ViewOrigin: TGeoVec3;
+function TD3MegaTexture.ViewOrigin: TIdVec3;
 begin
   Result := FCurrentViewOrigin;
 end;

@@ -19,7 +19,7 @@ uses
   System.Classes,
   System.Generics.Collections,
   DelphiDoom.Logging.Intf,
-  DelphiDoom.Geometry.Vec3,
+  DelphiDoom.IdLib.Math.Vec3,
   DelphiDoom.D3Render.ScreenRect,
   DelphiDoom.D3Render.Types,
   DelphiDoom.D3Render.Geometry.Types,
@@ -44,7 +44,7 @@ type
         Local: Boolean;
         Surface: TD3BackendShadowSurface;
         Cache: Integer;
-        Positions: TArray<TGeoVec3>;
+        Positions: TArray<TIdVec3>;
         Vertexes: TArray<TD3ShadowVertex>;
       end;
 
@@ -287,7 +287,7 @@ begin
   LLight.Parms.ViewInsideLight := Number(AArguments[5]) <> 0;
   LLight.Shadows.ViewSeesShadowPlaneBits := Number(AArguments[6]);
   LLight.Parms.ScissorRect := Rect(AArguments, 7);
-  LLight.Parms.GlobalLightOrigin := TGeoVec3.Make(Float(AArguments[11]), Float(AArguments[12]),
+  LLight.Parms.GlobalLightOrigin := TIdVec3.Create(Float(AArguments[11]), Float(AArguments[12]),
     Float(AArguments[13]));
   FLights.Add(LLight);
 end;
@@ -450,7 +450,7 @@ begin
   else if ACommand = 'vert' then
   begin
     LShadow := LastShadow;
-    LShadow.Positions := LShadow.Positions + [TGeoVec3.Make(Float(AArguments[0]), Float(AArguments[1]),
+    LShadow.Positions := LShadow.Positions + [TIdVec3.Create(Float(AArguments[0]), Float(AArguments[1]),
       Float(AArguments[2]))];
     SetLastShadow(LShadow);
   end

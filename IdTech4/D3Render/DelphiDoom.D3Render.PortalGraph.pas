@@ -24,7 +24,7 @@ unit DelphiDoom.D3Render.PortalGraph;
 interface
 
 uses
-  System.Generics.Collections, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.D3Render.Types,
+  System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.D3Render.Types,
   DelphiDoom.D3Render.Portal;
 
 type
@@ -121,7 +121,7 @@ const
 constructor TD3PortalGraph.Create(const ANumAreas: Integer; const APortals: array of TD3PortalSource);
 var
   LIndex, LPoint, LCount: Integer;
-  LReversed: TArray<TGeoVec3>;
+  LReversed: TArray<TIdVec3>;
   LPortal: TD3Portal;
 begin
   inherited Create;

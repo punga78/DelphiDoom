@@ -18,7 +18,7 @@ unit DelphiDoom.Collision.TranslationRunner;
 interface
 
 uses
-  System.Generics.Collections, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3,
+  System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3,
   DelphiDoom.Geometry.TraceModel, DelphiDoom.Logging.Intf, DelphiDoom.Collision.Types,
   DelphiDoom.Collision.CheckCounter, DelphiDoom.Collision.Model, DelphiDoom.Collision.Tracer,
   DelphiDoom.Collision.ContentsRunner;
@@ -41,9 +41,9 @@ type
     ///   are stored in it, up to AMaxContacts, and AResults is left empty (as the C++ code does
     ///   when getContacts is set). ATrm = nil traces a point
     /// </summary>
-    procedure Translate(var AResults: TCollisionTrace; const AStart, AEnd: TGeoVec3; ATrm: TTraceModel;
-      const ATrmAxis: TGeoMat3; AContentMask: Integer; AModel: TCollisionModel;
-      const AModelOrigin: TGeoVec3; const AModelAxis: TGeoMat3; AContacts: TList<TContactInfo> = nil;
+    procedure Translate(var AResults: TCollisionTrace; const AStart, AEnd: TIdVec3; ATrm: TTraceModel;
+      const ATrmAxis: TIdMat3; AContentMask: Integer; AModel: TCollisionModel;
+      const AModelOrigin: TIdVec3; const AModelAxis: TIdMat3; AContacts: TList<TContactInfo> = nil;
       AMaxContacts: Integer = 0);
   end;
 
@@ -68,8 +68,8 @@ begin
 end;
 
 procedure TCollisionTranslationRunner.Translate(var AResults: TCollisionTrace; const AStart,
-  AEnd: TGeoVec3; ATrm: TTraceModel; const ATrmAxis: TGeoMat3; AContentMask: Integer;
-  AModel: TCollisionModel; const AModelOrigin: TGeoVec3; const AModelAxis: TGeoMat3;
+  AEnd: TIdVec3; ATrm: TTraceModel; const ATrmAxis: TIdMat3; AContentMask: Integer;
+  AModel: TCollisionModel; const AModelOrigin: TIdVec3; const AModelAxis: TIdMat3;
   AContacts: TList<TContactInfo>; AMaxContacts: Integer);
 var
   LTw: TCmTraceWork;
@@ -79,9 +79,9 @@ var
   LDist: Single;
   LModelRotated: Boolean;
   LTrmRotated: Boolean;
-  LDir: TGeoVec3;
-  LInvModelAxis: TGeoMat3;
-  LTmpAxis: TGeoMat3;
+  LDir: TIdVec3;
+  LInvModelAxis: TIdMat3;
+  LTmpAxis: TIdMat3;
   LContact: TContactInfo;
 begin
   AResults := Default(TCollisionTrace);
@@ -161,7 +161,7 @@ begin
       // store results
       AResults := LTw.Trace;
       AResults.EndPos := AStart + (AEnd - AStart) * AResults.Fraction;
-      AResults.EndAxis := TGeoMat3.Identity;
+      AResults.EndAxis := TIdMat3.Identity;
 
       if AResults.Fraction < 1 then
       begin
@@ -172,7 +172,7 @@ begin
           AResults.C.Point := AResults.C.Point * AModelAxis;
         end;
         AResults.C.Point := AResults.C.Point + AModelOrigin;
-        AResults.C.Dist := AResults.C.Dist + AModelOrigin.Dot(AResults.C.Normal);
+        AResults.C.Dist := AResults.C.Dist + (AModelOrigin * AResults.C.Normal);
       end;
       Exit;
     end;
@@ -183,7 +183,7 @@ begin
       AResults.Fraction := 0;
       AResults.EndPos := AStart;
       AResults.EndAxis := ATrmAxis;
-      AResults.C.Normal := TGeoVec3.Origin;
+      AResults.C.Normal := TIdVec3.Create(0, 0, 0);
       AResults.C.Material := nil;
       AResults.C.Point := AStart;
       if Assigned(FLog) then
@@ -254,7 +254,7 @@ begin
     for LIndex := 0 to LTw.NumPolys - 1 do
     begin
       // if the trm poly plane is facing in the movement direction
-      LDist := LTw.Polys[LIndex].Plane.Normal.Dot(LTw.Dir);
+      LDist := LTw.Polys[LIndex].Plane.Normal * LTw.Dir;
       if (LDist > 0) or ((not ATrm.IsConvex) and (LDist = 0)) then
       begin
         // this trm poly and it's edges and vertices need to be used for collision
@@ -358,12 +358,12 @@ begin
           LContact.Point := LContact.Point * AModelAxis;
           AContacts[LIndex] := LContact;
         end;
-      if not AModelOrigin.Compare(TGeoVec3.Origin) then
+      if not AModelOrigin.Compare(TIdVec3.Create(0, 0, 0)) then
         for LIndex := 0 to AContacts.Count - 1 do
         begin
           LContact := AContacts[LIndex];
           LContact.Point := LContact.Point + AModelOrigin;
-          LContact.Dist := LContact.Dist + AModelOrigin.Dot(LContact.Normal);
+          LContact.Dist := LContact.Dist + (AModelOrigin * LContact.Normal);
           AContacts[LIndex] := LContact;
         end;
     end
@@ -386,7 +386,7 @@ begin
           AResults.C.Point := AResults.C.Point * AModelAxis;
         end;
         AResults.C.Point := AResults.C.Point + AModelOrigin;
-        AResults.C.Dist := AResults.C.Dist + AModelOrigin.Dot(AResults.C.Normal);
+        AResults.C.Dist := AResults.C.Dist + (AModelOrigin * AResults.C.Normal);
       end;
     end;
   finally
