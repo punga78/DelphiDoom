@@ -188,7 +188,7 @@ type
   end;
 
   /// <summary>The kinds of surface a drawSurf_t can point at (surfaceType_t)</summary>
-  TQ3SurfaceKind = (skBad, skSkip, skFace, skGrid, skTriangles, skPoly, skFlare, skEntity, skMd3, skMd4);
+  TQ3SurfaceKind = (skBad, skSkip, skFace, skGrid, skTriangles, skPoly, skFlare, skEntity, skMd3, skMd4, skMdr);
 
   /// <summary>
   ///   What the pointer of a drawSurf_t pointed at: the kind, an index (the surface of the world, the poly of the

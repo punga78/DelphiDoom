@@ -21,7 +21,8 @@ interface
 uses
   System.SysUtils, DelphiDoom.Collision.Q3.Types, DelphiDoom.Decl.Q3Shader.Calc.Types,
   DelphiDoom.MathCore.Patch.Intf, DelphiDoom.MathCore.Patch.Types, DelphiDoom.Models.Static.Md3.Types,
-  DelphiDoom.Models.Md4.Intf, DelphiDoom.Models.Md4Skinner.Intf, DelphiDoom.Q3Render.Scene.Types;
+  DelphiDoom.Models.Md4.Intf, DelphiDoom.Models.Md4Skinner.Intf, DelphiDoom.Models.Mdr.Intf,
+  DelphiDoom.Models.MdrSkinner.Intf, DelphiDoom.Q3Render.Scene.Types;
 
 type
   /// <summary>
@@ -43,6 +44,7 @@ type
     FRailCoreWidth: Integer;
     FRailSegmentLength: Single;
     FMd4Skinner: IMd4Skinner;
+    FMdrSkinner: IMdrSkinner;
     function LodErrorForVolume(const ALocal: TQ3Vec3; ARadius: Single): Single;
     procedure DoRailCore(var ATess: TQ3ShaderTess; const AEntity: TQ3RefEntity; const AStart, AEnd, AUp: TQ3Vec3;
       ALength, ASpanWidth: Single);
@@ -60,8 +62,15 @@ type
     /// <param name="ABeginSurface">RB_BeginSurface(tess.shader, tess.fogNum): starts again with the same shader</param>
     /// <param name="ASinTable">tr.sinTable (1024 floats)</param>
     /// <param name="AMd4Skinner">RB_SurfaceAnim; EArgumentNilException when nil</param>
+    /// <param name="AMdrSkinner">RB_MDRSurfaceAnim of ioquake3; without it MdrMesh raises EArgumentNilException</param>
     constructor Create(const AEndSurface, ABeginSurface: TProc; const ASinTable: TArray<Single>;
-      const AMd4Skinner: IMd4Skinner);
+      const AMd4Skinner: IMd4Skinner; const AMdrSkinner: IMdrSkinner = nil);
+    /// <summary>
+    ///   RB_MDRSurfaceAnim of ioquake3: a surface of a level of detail of an mdr for the frames of the entity (the
+    ///   indexes are offset by the number of vertexes, as in ioquake3)
+    /// </summary>
+    procedure MdrMesh(var ATess: TQ3ShaderTess; const AModel: IMdrModel; ALod, ASurface, AFrame, AOldFrame: Integer;
+      ABackLerp: Single);
     /// <summary>
     ///   RB_SurfaceAnim: a surface of the first level of detail of an md4 for the frames of the entity. Difference
     ///   from the C: the indexes are offset by the number of vertexes, not by tess.numIndexes, which reads wrong or
@@ -113,7 +122,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Models.Md4.Types, DelphiDoom.Collision.Q3.VectorMath,
+  DelphiDoom.Models.Md4.Types, DelphiDoom.Models.Mdr.Types, DelphiDoom.Collision.Q3.VectorMath,
   DelphiDoom.Collision.Q3.Math, DelphiDoom.Decl.Q3Shader.Calc.QuadStamp, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Q3Render.Types;
 
 const
@@ -139,12 +148,13 @@ end;
 { TQ3SurfaceTessellator }
 
 constructor TQ3SurfaceTessellator.Create(const AEndSurface, ABeginSurface: TProc; const ASinTable: TArray<Single>;
-  const AMd4Skinner: IMd4Skinner);
+  const AMd4Skinner: IMd4Skinner; const AMdrSkinner: IMdrSkinner);
 begin
   inherited Create;
   if not Assigned(AMd4Skinner) then
     raise EArgumentNilException.Create('AMd4Skinner');
   FMd4Skinner := AMd4Skinner;
+  FMdrSkinner := AMdrSkinner;
   FEndSurface := AEndSurface;
   FBeginSurface := ABeginSurface;
   FSinTable := ASinTable;
@@ -717,6 +727,31 @@ begin
     ATess.Indexes[LBaseIndex + LIndex] := LBaseVertex + LSurface.Triangles[LIndex];
   Inc(ATess.NumIndexes, Length(LSurface.Triangles));
   FMd4Skinner.Skin(AModel, 0, ASurface, AFrame, AOldFrame, ABackLerp, ATess.Xyz, ATess.Normal, LBaseVertex);
+  for LIndex := 0 to High(LSurface.Vertexes) do
+  begin
+    ATess.TexCoords[(LBaseVertex + LIndex) * 4] := LSurface.Vertexes[LIndex].S;
+    ATess.TexCoords[(LBaseVertex + LIndex) * 4 + 1] := LSurface.Vertexes[LIndex].T;
+  end;
+  Inc(ATess.NumVertexes, Length(LSurface.Vertexes));
+end;
+
+procedure TQ3SurfaceTessellator.MdrMesh(var ATess: TQ3ShaderTess; const AModel: IMdrModel;
+  ALod, ASurface, AFrame, AOldFrame: Integer; ABackLerp: Single);
+var
+  LSurface: TMdrSurface;
+  LIndex, LBaseIndex, LBaseVertex: Integer;
+begin
+  if not Assigned(FMdrSkinner) then
+    raise EArgumentNilException.Create('AMdrSkinner');
+  LSurface := AModel.Lods[ALod].Surfaces[ASurface];
+  CheckOverflow(ATess, Length(LSurface.Vertexes), Length(LSurface.Triangles));
+  LBaseIndex := ATess.NumIndexes;
+  LBaseVertex := ATess.NumVertexes;
+  // set up all triangles
+  for LIndex := 0 to High(LSurface.Triangles) do
+    ATess.Indexes[LBaseIndex + LIndex] := LBaseVertex + LSurface.Triangles[LIndex];
+  Inc(ATess.NumIndexes, Length(LSurface.Triangles));
+  FMdrSkinner.Skin(AModel, ALod, ASurface, AFrame, AOldFrame, ABackLerp, ATess.Xyz, ATess.Normal, LBaseVertex);
   for LIndex := 0 to High(LSurface.Vertexes) do
   begin
     ATess.TexCoords[(LBaseVertex + LIndex) * 4] := LSurface.Vertexes[LIndex].S;

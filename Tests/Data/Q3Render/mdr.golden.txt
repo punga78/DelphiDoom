@@ -1,0 +1,116 @@
+sizes header 104 surface 168 frame 104 compframe 64 vertex 44 weight 20 tag 36 lod 12 scale 38000200
+model plain size 2764 fnv f9b120ff
+model packed size 2880 fnv c96ff091
+model single size 1252 fnv ecfbe071
+model nolods size 444 fnv 262fd3c2
+model badversion size 2764 fnv a3a37672
+model bigend size 2764 fnv 39624252
+model tightend size 2764 fnv f146e917
+model shortend size 2764 fnv 7f045de3
+model noframes size 2764 fnv a801e1f0
+model negbones size 2764 fnv 212e63e7
+model manyframes size 2764 fnv 9ff21843
+model manyverts size 2764 fnv c1b94d44
+model manytriangles size 2764 fnv 9105a066
+model negweights size 2764 fnv 55b5ba52
+model negtags size 2764 fnv 0d9fe7b0
+model neglods size 2764 fnv b40927fd
+model packedend size 2880 fnv e7415349
+load plain ok name=plain frames 3 bones 4 lods 2 tags 3
+frame 0 c3455000 c364f000 c28a0000 42254000 42640000 42b08000 c3150800 42fc1000 c2b90000 42068000 name=ABCDEFGHIJKLMNO bones 56e78237
+frame 1 c28c6000 c2c36000 c35ad000 436e7000 42af2000 4308b000 43042c00 42c66800 c0f90000 4381d000 name=frame1 bones 3dccbaa6
+frame 2 c3664000 c2128000 c33dc000 41e28000 434e0000 43424000 c24b4000 41f5c000 43084000 447ee800 name=frame2 bones df167724
+surface 0 0 name=abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijk shader=models/mdr/plain/s0_0 verts 6 triangles 4 data 0aee7b4c 85df62c1
+surface 0 1 name=surf_l0_s1_plain shader=models/mdr/plain/s0_1 verts 7 triangles 5 data 6abfc847 e74df632
+surface 1 0 name=surf_l1_s0_plain shader=models/mdr/plain/s1_0 verts 5 triangles 3 data 41b46c13 6d20ee70
+tagdef 0 bone 0 name=tag_a
+tagdef 1 bone 1 name=tag_b
+tagdef 2 bone 2 name=ABCDEFGHIJKLMNOPQRSTUVWXYZABCDE
+bounds c3455000 c364f000 c28a0000 42254000 42640000 42b08000
+load packed ok name=packed frames 4 bones 3 lods 3 tags 2
+frame 0 c2b1c000 c30b9000 c3343000 43491000 430b1000 42dc8000 c2aeb800 c1738000 4202c000 44143800 name= bones 6b8c58b5
+frame 1 c37e2000 c2464000 c29d8000 42ade000 41a18000 43778000 4277c000 c1ff8000 c0410000 44474800 name= bones 1f32d53b
+frame 2 c3694000 c35c8000 c2f5a000 425bc000 436d6000 42f82000 c2b96800 42855000 c2fea800 43dd6000 name= bones 7301934b
+frame 3 c3296000 c2fbc000 c29a0000 43171000 42a4a000 42c02000 c274e000 42134000 c3004400 4393a000 name= bones bebc582b
+surface 0 0 name=surf_l0_s0_packed shader=models/mdr/packed/s0_0 verts 6 triangles 4 data 50de139c 85df62c1
+surface 0 1 name=surf_l0_s1_packed shader=models/mdr/packed/s0_1 verts 7 triangles 5 data 81b6eba7 e74df632
+surface 1 0 name=surf_l1_s0_packed shader=models/mdr/packed/s1_0 verts 5 triangles 3 data 6d35e157 6d20ee70
+surface 2 0 name=surf_l2_s0_packed shader=models/mdr/packed/s2_0 verts 4 triangles 2 data 7101a557 cee572c7
+tagdef 0 bone 0 name=tag_a
+tagdef 1 bone 1 name=tag_b
+bounds c2b1c000 c30b9000 c3343000 43491000 430b1000 42dc8000
+load single ok name=single frames 1 bones 1 lods 1 tags 0
+frame 0 c37b8000 c311a000 c30d7000 42b2e000 41800000 434d4000 42895800 4304b000 43012000 43850000 name=frame0 bones a98fd3bf
+surface 0 0 name=surf_l0_s0_single shader=models/mdr/single/s0_0 verts 6 triangles 4 data b0dfeda8 85df62c1
+surface 0 1 name=surf_l0_s1_single shader=models/mdr/single/s0_1 verts 7 triangles 5 data 301c86b7 e74df632
+bounds c37b8000 c311a000 c30d7000 42b2e000 41800000 434d4000
+load nolods ok name=nolods frames 2 bones 2 lods 0 tags 1
+frame 0 c246c000 c2794000 c355d000 43099000 4366f000 42848000 c1d12000 430b5800 c2b37000 43f92000 name=frame0 bones 5e937a6a
+frame 1 c26cc000 c3633000 c24d0000 41808000 4269c000 434c4000 4247f000 c1bb4000 c2f00800 4394b000 name=frame1 bones b274ca82
+tagdef 0 bone 0 name=tag_a
+bounds c246c000 c2794000 c355d000 43099000 4366f000 42848000
+load badversion fail version
+load bigend fail filesize
+load tightend ok name=plain frames 3 bones 4 lods 2 tags 3
+frame 0 c3455000 c364f000 c28a0000 42254000 42640000 42b08000 c3150800 42fc1000 c2b90000 42068000 name=ABCDEFGHIJKLMNO bones 56e78237
+frame 1 c28c6000 c2c36000 c35ad000 436e7000 42af2000 4308b000 43042c00 42c66800 c0f90000 4381d000 name=frame1 bones 3dccbaa6
+frame 2 c3664000 c2128000 c33dc000 41e28000 434e0000 43424000 c24b4000 41f5c000 43084000 447ee800 name=frame2 bones df167724
+surface 0 0 name=abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijk shader=models/mdr/plain/s0_0 verts 6 triangles 4 data 0aee7b4c 85df62c1
+surface 0 1 name=surf_l0_s1_plain shader=models/mdr/plain/s0_1 verts 7 triangles 5 data 6abfc847 e74df632
+surface 1 0 name=surf_l1_s0_plain shader=models/mdr/plain/s1_0 verts 5 triangles 3 data 41b46c13 6d20ee70
+tagdef 0 bone 0 name=tag_a
+tagdef 1 bone 1 name=tag_b
+tagdef 2 bone 2 name=ABCDEFGHIJKLMNOPQRSTUVWXYZABCDE
+bounds c3455000 c364f000 c28a0000 42254000 42640000 42b08000
+load shortend fail structure
+load noframes fail noframes
+load negbones fail structure
+load manyframes fail structure
+load manyverts fail vertexes
+load manytriangles fail triangles
+load negweights fail structure
+load negtags fail structure
+load neglods ok name=plain frames 3 bones 4 lods -1 tags 3
+frame 0 c3455000 c364f000 c28a0000 42254000 42640000 42b08000 c3150800 42fc1000 c2b90000 42068000 name=ABCDEFGHIJKLMNO bones 56e78237
+frame 1 c28c6000 c2c36000 c35ad000 436e7000 42af2000 4308b000 43042c00 42c66800 c0f90000 4381d000 name=frame1 bones 3dccbaa6
+frame 2 c3664000 c2128000 c33dc000 41e28000 434e0000 43424000 c24b4000 41f5c000 43084000 447ee800 name=frame2 bones df167724
+tagdef 0 bone 0 name=tag_a
+tagdef 1 bone 1 name=tag_b
+tagdef 2 bone 2 name=ABCDEFGHIJKLMNOPQRSTUVWXYZABCDE
+bounds c3455000 c364f000 c28a0000 42254000 42640000 42b08000
+load packedend ok name=packed frames 4 bones 3 lods 3 tags 2
+frame 0 c2b1c000 c30b9000 c3343000 43491000 430b1000 42dc8000 c2aeb800 c1738000 4202c000 44143800 name= bones 6b8c58b5
+frame 1 c37e2000 c2464000 c29d8000 42ade000 41a18000 43778000 4277c000 c1ff8000 c0410000 44474800 name= bones 1f32d53b
+frame 2 c3694000 c35c8000 c2f5a000 425bc000 436d6000 42f82000 c2b96800 42855000 c2fea800 43dd6000 name= bones 7301934b
+frame 3 c3296000 c2fbc000 c29a0000 43171000 42a4a000 42c02000 c274e000 42134000 c3004400 4393a000 name= bones bebc582b
+surface 0 0 name=surf_l0_s0_packed shader=models/mdr/packed/s0_0 verts 6 triangles 4 data 50de139c 85df62c1
+surface 0 1 name=surf_l0_s1_packed shader=models/mdr/packed/s0_1 verts 7 triangles 5 data 81b6eba7 e74df632
+surface 1 0 name=surf_l1_s0_packed shader=models/mdr/packed/s1_0 verts 5 triangles 3 data 6d35e157 6d20ee70
+surface 2 0 name=surf_l2_s0_packed shader=models/mdr/packed/s2_0 verts 4 triangles 2 data 7101a557 cee572c7
+tagdef 0 bone 0 name=tag_a
+tagdef 1 bone 1 name=tag_b
+bounds c2b1c000 c30b9000 c3343000 43491000 430b1000 42dc8000
+skin plain 0 0 0 0 00000000 0 -> 6 12 c121f478 e92c03c4 88da92d6 cec6f352 85df62c1
+skin plain 0 0 1 0 3e800000 0 -> 6 12 41e72717 231b815f 91431e83 cec6f352 85df62c1
+skin plain 0 1 2 1 3f333333 11 -> 18 26 4159c5dc 125b0431 ae935c38 f87581b5 84303c83
+skin plain 0 1 1 1 3f000000 0 -> 7 15 41c8f8b8 db70a41e 3db48346 f87581b5 e74df632
+skin plain 1 0 0 2 3e99999a 5 -> 10 14 c081558b 12e4f4dd b055f96c 1b0ec0cb 2042f48f
+skin packed 0 0 0 0 00000000 0 -> 6 12 c1c01d83 7cb8d925 05c75c89 83752b12 85df62c1
+skin packed 0 1 3 1 3e800000 7 -> 14 22 428496f7 44afa40d 76cd4cc6 f3aa4823 f15e6097
+skin packed 1 0 2 3 3f000000 0 -> 5 9 431496f9 5fd57087 6c07a0f7 6c4dc83a 6d20ee70
+skin packed 2 0 1 0 3f800000 3 -> 7 9 c306febb d58525c3 bf0cfc6a b0699f68 1a500077
+skin single 0 0 0 0 3f000000 0 -> 6 12 41dd34df d4a2d410 d61715c2 c0253da5 85df62c1
+skin single 0 1 0 0 00000000 2 -> 9 17 c217d059 14fd2d9d 5054cd72 38c49574 6e3f363c
+tag plain 0 1 3f000000 tag_a -> 1 c2135000 41d97000 41cda000 3f690b58 3e9a524e be913990 bee33b69 bf33ef1f bf0e4e76 bf15c9bb 3ef42080 bf27edc3
+tag plain 2 5 3e99999a tag_a -> 1 41c8a000 421a0000 40e10000 bd31aff9 3f766799 3e89133f 3e2e259d bd2b4d28 3f7c0b24 3f676dd0 3ea27dea 3e92a395
+tag plain 1 1 00000000 tag_b -> 1 431b4c00 42989000 41a7e000 bf1cb0ee 3f3afc19 be9b2f59 3f628c7f 3d681230 beeca760 bf47ca5f bef23c49 3ed1496f
+tag plain 0 2 3f400000 tag_x -> 0 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 3f800000
+tag plain 0 0 00000000 ABCDEFGHIJKLMNOPQRSTUVWXYZABCDE -> 1 43062000 c30b1400 c287c800 bf6753f6 bec35719 3e475b16 bf35c5de 3efda74f bf001992 3e9b16ad 3ec2695a bf5fc5a4
+tag packed 0 3 3f400000 tag_a -> 1 43945e00 43a0f200 43588000 3f1aa356 3f1e2c08 3f00dbf3 3f5c120a beb7d099 3eba18d1 3e006229 bedb96ff 3f65058c
+tag packed 3 3 00000000 tag_b -> 1 43372800 c1f12000 43424800 bd92a759 3f75dff5 be89c673 bf0ef576 bf0e2aaf bf1dc1e5 3f2fef9f 3f0e92f5 3eeeca39
+tag single 0 0 00000000 tag_a -> 0 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 3f800000
+tag nolods 1 0 3e800000 tag_a -> 1 4294aa00 42e16a00 42d3fa00 3ec49dff bdf7f452 bf6a549c bf23c544 bd9d44fc bf43c6fb bebe6683 bec944a1 bf5747d2
+uncompress 000000000000000000000000000000000000000000000000 -> bf800200 bf800200 bf800200 c4000000 bf800200 bf800200 bf800200 c4000000 bf800200 bf800200 bf800200 c4000000
+uncompress ffffffffffffffffffffffffffffffffffffffffffffffff -> 3f800100 3f800100 3f800100 43fffe00 3f800100 3f800100 3f800100 43fffe00 3f800100 3f800100 3f800100 43fffe00
+uncompress 008000800080008000800080008000800080008000800080 -> 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+uncompress 3412cdab01807f80ff7f0100fe7f0280038004800580fdff -> 3b7e03f8 b8000200 bf800100 c3db9800 b8800200 38800200 38c00300 432f3400 39000200 39200280 3f7ffe00 3c800000

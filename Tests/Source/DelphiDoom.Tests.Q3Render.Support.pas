@@ -121,7 +121,7 @@ uses
   DelphiDoom.Models.Static.Factory, DelphiDoom.Models.Q3Player.Factory, DelphiDoom.MapFile.Bsp.Factory,
   DelphiDoom.Q3Render.Image.Loader, DelphiDoom.Q3Render.Image.Catalog, DelphiDoom.Q3Render.Shader.Registry,
   DelphiDoom.Q3Render.Model.Registry, DelphiDoom.Q3Render.World.Loader, DelphiDoom.Q3Render.System,
-  DelphiDoom.Models.Md4.Factory;
+  DelphiDoom.Models.Md4.Factory, DelphiDoom.Models.Mdr.Factory;
 
 { TCountingLog }
 
@@ -306,7 +306,8 @@ begin
   LImages := TQ3ImageCatalog.Create(TQ3ImageLoader.Create(AFiles, ALog));
   LShaders := TQ3ShaderRegistry.Create(TDeclFactory.CreateQuake3ShaderManager(LSource, nil, True), LImages);
   LModels := TQ3ModelRegistry.Create(AFiles, TStaticModelFactory.CreateMd3Reader, LShaders,
-    TQ3PlayerFactory.CreateTagLerper, TMd4Factory.CreateReader, ALog);
+    TQ3PlayerFactory.CreateTagLerper, TMd4Factory.CreateReader, ALog, TMdrFactory.CreateReader,
+    TMdrFactory.CreateTagLerper);
   LWorld := TQ3WorldLoader.Create(AFiles, TBspFactory.CreateReader, TBspFactory.CreateTreeLoader,
     TBspFactory.CreateVisibilityLoader, TBspFactory.CreateLightmapLoader, TBspFactory.CreateLightGridLoader,
     TBspFactory.CreateFaceLoader, TBspFactory.CreateTriangleLoader, TBspFactory.CreateFlareLoader,

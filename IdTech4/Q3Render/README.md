@@ -206,7 +206,7 @@ Differenze dal C: la chiama il **backend** al cambio di entita' (non `R_AddMD3Su
 
 ## I modelli MD4 (issue #251)
 
-`R_LoadMD4`, il ramo MD4 di `RE_RegisterModel`, `R_AddAnimSurfaces` e `RB_SurfaceAnim`. Lettore e skinning sono in `Framework\Formati\Models` (`DelphiDoom.Models.Md4.*`); `Model.Registry` riconosce il file dall'identificativo `IDP4` (il modello del handle e' quello del nome stesso: i livelli `_1`, `_2` sono sempre `.md3`), `GetMd4` lo da'; il fronte mette le superfici del **primo** livello di dettaglio nella lista (`skMd4`), il backend le deforma con `TQ3SurfaceTessellator.SkinnedMesh`. **MDR non e' portato**: non c'e' nel sorgente di Quake III (e' di ioquake3, che non sta in `Reference\`).
+`R_LoadMD4`, il ramo MD4 di `RE_RegisterModel`, `R_AddAnimSurfaces` e `RB_SurfaceAnim`. Lettore e skinning sono in `Framework\Formati\Models` (`DelphiDoom.Models.Md4.*`); `Model.Registry` riconosce il file dall'identificativo `IDP4` (il modello del handle e' quello del nome stesso: i livelli `_1`, `_2` sono sempre `.md3`), `GetMd4` lo da'; il fronte mette le superfici del **primo** livello di dettaglio nella lista (`skMd4`), il backend le deforma con `TQ3SurfaceTessellator.SkinnedMesh`. Gli MDR di ioquake3 sono nella sezione seguente.
 
 **Parita'**: `md4.golden.txt` dal C vero (`sh Tools/Verifica/254/build-md4.sh <cartella> > Tests/Data/Q3Render/md4.golden.txt`: `tr_model.c` e `tr_animation.c` non modificati, gcc 32 bit SSE), al bit per posizioni, normali, coordinate e indici, a Win32 e Win64. I modelli li fa `Make-Q3Md4.ps1` (nessun dato di un gioco).
 
@@ -215,6 +215,33 @@ Differenze dal C: la chiama il **backend** al cambio di entita' (non `R_AddMD3Su
 **Differenze volute**: (1) gli indici si spostano del numero dei vertici del tess, non di `tess.numIndexes` come nel C, che dalla seconda superficie di un batch legge vertici sbagliati o inesistenti (ioquake3 ha la stessa correzione); (2) un fotogramma che il modello non ha diventa 0, come per un md3 (il C legge oltre il file); (3) il lettore controlla conteggi, offset, numeri di osso e di vertice e rifiuta il file; (4) il C non calcola l'illuminazione di un'entita' MD4 (`R_SetupEntityLighting` e' chiamata solo per gli md3: restano i campi del fotogramma prima), qui il backend la calcola come per ogni modello.
 
 **Non provato**: nessun file MD4 di un gioco vero (OpenArena non ne ha) e nessun contesto GL vero.
+
+## I modelli MDR di ioquake3 (issue #288)
+
+Port di `R_RegisterMDR`, del ramo `mdr` della tabella dei caricatori di `RE_RegisterModel`, di `R_LoadMDR`, `R_GetAnimTag`, del ramo `MOD_MDR` di `R_LerpTag`, `R_ModelBounds` e `R_ComputeLOD`, di `R_MDRCullModel`, `R_MDRComputeFogNum`, `R_MDRAddAnimSurfaces`, `RB_MDRSurfaceAnim` e `MC_UnCompress` di `renderergl1` di ioquake3 (GPL v2 o successive). Lettore, ossa compresse, skinning e tag sono in `Framework\Formati\Models` (`DelphiDoom.Models.Mdr.*`, `TMdrFactory`).
+
+| C (ioquake3) | Pascal |
+|---|---|
+| `R_RegisterMDR`, ramo `mdr` di `RE_RegisterModel` | `TQ3ModelRegistry.Register`/`LoadMdr` (parametri facoltativi `AMdrReader`, `AMdrTags` del costruttore, dati da `TQ3RenderFactory`), `GetMdr` |
+| `R_ModelBounds`, `R_LerpTag` (`MOD_MDR`) | `TQ3ModelRegistry.ModelBounds`, `.LerpTag` -> `IMdrTagLerper` |
+| `R_MDRAddAnimSurfaces`, `R_MDRCullModel`, `R_MDRComputeFogNum`, `R_ComputeLOD` | `TQ3FrontEnd.AddMdrSurfaces` (`skMdr`, `Lod` nel riferimento); `CullModel`, `ModelFogNumber`, `ComputeLod` sono ora comuni a md3 e mdr (record `TFrameVolume`: stesse operazioni di prima) |
+| `RB_MDRSurfaceAnim` | `TQ3SurfaceTessellator.MdrMesh` -> `IMdrSkinner`; `TQ3Backend.SurfaceMdr`, `Stats.MdrDrawn`/`SkippedMdr` |
+| `R_FindShader` delle superfici in `R_LoadMDR` | `RegisterMdrShaders` del registro, `TQ3HostRendererAdapter.RegisterModel` |
+
+**Nomi**: un nome che finisce in `.mdr` passa da `R_RegisterMDR` (il file deve cominciare con `RDM5`); se fallisce si prova il nome senza estensione con `.md3`, come ioquake3 (IQM non e' portato). Ogni altro nome segue il percorso di 1.32 e, solo se non trova nulla, prova lo stesso nome con `.mdr`. ioquake3 per un nome senza estensione proverebbe `nome.mdr` prima di `nome.md3` e mai il nome nudo: il percorso di 1.32 resta quello di prima (golden md4 e degli md3 invariati).
+
+**Parita'**: non esiste nessun file `.mdr` vero (ne' in `Reference\` ne' in OpenArena): i modelli sono sintetici. `Tools\Verifica\288\mdrgen.c` costruisce i modelli dalle righe di `Tests\Data\Q3Render\mdr.cases.txt` (generatore congruenziale, ogni float un intero piccolo diviso per una potenza di due) e li passa alle funzioni vere di ioquake3, ritagliate per intervalli di righe da `tr_model.c` e `tr_animation.c` e compilate con `q_shared.c` e `q_math.c` (gcc di w64devkit, 32 bit SSE):
+
+```
+sh Tools/Verifica/288/build-mdr.sh <cartella di lavoro> > Tests/Data/Q3Render/mdr.golden.txt
+$env:DELPHIDOOM_Q3RENDER_MDR_OUT='<file>'; <exe di Tests.Q3Render>   # le righe della libreria
+```
+
+Il golden (116 righe) ha le dimensioni delle struct (`sizeof`) e la costante `MC_SCALE_VECT`, la misura e l'FNV-1a di ogni modello (il test li costruisce in memoria con `TMdrSampleBuilder` e prova che i byte sono gli stessi), il caricamento (17 file: fotogrammi compressi e no, 0-3 livelli, nomi di 64, 16 e 32 caratteri senza NUL, e le 12 varianti che il C rifiuta o accetta per un byte: versione, `ofsEnd` oltre il file e piu' corto, nessun fotogramma, ossa negative, troppi fotogrammi, vertici, triangoli, pesi e tag negativi, livelli negativi), 11 deformazioni (interpolazione, ossa compresse, piu' pesi, tess gia' pieno), 9 `R_LerpTag` (fotogramma oltre l'ultimo, tag doppio, tag mancante, nome di 31 caratteri) e 4 `MC_UnCompress`: **zero differenze a Win32 e Win64**, al bit.
+
+**Differenze volute** (il C legge o scrive fuori dai buffer): un blocco fuori dal file, un `ofsEnd` negativo, un osso di un peso o di un tag e un vertice di un triangolo che non esistono rifiutano il file (`EMdrException` con `Reason`); un fotogramma negativo in `R_GetAnimTag` non da' il tag; l'interpolazione delle ossa non ha il limite di 128 della pila del C; le shader di un mdr si registrano dopo aver letto tutto il file (il C le registra mentre legge, anche per un file che poi rifiuta).
+
+**Non provato**: nessun MDR vero, nessun contesto GL; l'illuminazione dell'entita' e' quella del backend per ogni modello (`R_SetupEntityLighting`).
 
 ## Cosa non c'e' (R2)
 
