@@ -276,8 +276,8 @@ la causa era in `Framework\Formati\Wad` (vedi il suo `CLAUDE.md`). Quello che re
   dell'ambiente: `Disk`/`DiskWriter`), `TD3GameDigest` (`GameDigest`, FNV-1a dello stato), il restore nasce da
   `TD3Engine.SetMapLoaded` (`TD3EngineLinks` lo chiama dopo `LoadMap`, cioe' dopo la mappa e il giocatore, prima del
   primo fotogramma; un errore scarica la mappa). Il salvataggio di `TD3GameComposition.CreateSaveGame` registra le
-  classi di `TD3WorldSaveClasses` e trova i materiali nel catalogo della collisione. **Non ci sono** i comandi
-  `savegame`/`loadgame` della console; i salvataggi del menu della sessione ci sono dal 2026-12-27 (sezione "Salvataggi
+  classi di `TD3WorldSaveClasses` e trova i materiali nel catalogo della collisione. I comandi
+  `saveGame`/`loadGame` ci sono dal 2026-12-27 (sezione "Comandi `saveGame` e `loadGame`"), come i salvataggi del menu della sessione (sezione "Salvataggi
   del menu e testata del file"). Il giro salva/carica e' provato su una mappa sintetica (`TTestDoom3Application`) e, dalla
   fetta 2c (T33), su `mars_city1` (impronte uguali tra la corsa intera e quella caricata, a Win32 e a Win64: cifre in
   `IdTech4\D3Game\CLAUDE.md`, "Unione 2026-12-24").
@@ -305,5 +305,5 @@ la causa era in `Framework\Formati\Wad` (vedi il suo `CLAUDE.md`). Quello che re
 - **Eventi**: `TD3EngineLinks.ProcessEvent` e' ora l'ordine di `idSessionLocal::ProcessEvent`: ESC senza menu attivo (`TD3Session.MenuActive`) chiude la console e va al menu; poi la console (`ProcessEvent( ev, false )`), il menu attivo, fuori dal gioco la console forzata (`ProcessEvent( ev, true )`), in gioco le associazioni dei tasti che scendono.
 - **Cvar registrate**: `con_speed`, `con_notifyTime`, `con_noPrint` (1, build senza `DEBUG`), `com_allowConsole`; `ui_chat` e' del gioco (`TD3UserInfoCVars`).
 - **Uscita invariata** senza il tasto della console: `mars_city1` 600 -> 700 `03d60a198862c4f1` salvata = rimessa, finale `16da19101be1920f` (Win32), come la base. Con `-events` e `+set com_allowConsole 1` una riga scritta e' eseguita: sui dati veri `give weapon_pistol` (riga `]give weapon_pistol`, 2057 entita', la pistola nella riga `hud shows`) e `give pda` (sezione del PDA di `IdTech4\D3Game\CLAUDE.md`).
-- **Non portati**: il disegno della console e delle righe di notifica (`Draw*`), i comandi `savegame`/`loadgame` (#297), la cattura del mouse (`Sys_GrabMouseCursor` della console non fa nulla).
+- **Non portati**: il disegno della console e delle righe di notifica (`Draw*`), la cattura del mouse (`Sys_GrabMouseCursor` della console non fa nulla).
 - **Test**: `Doom3.Application` +3 (`ConEventsLaConsoleDovrebbeEseguireUnaRigaScritta`: la riga e la sua eco; `SenzaAllowConsoleLaConsoleNonDovrebbeAprirsi`; `ConLaConsoleApertaIlGiocatoreNonDovrebbeMuoversi`: `w` tenuto a console aperta da' l'impronta della corsa senza `w`, a console chiusa un'altra), progetto `Tests.D3Host`; il harness della console (`D3Host.HostParity`, 16) resta identico (`Locked` spento).
