@@ -97,7 +97,11 @@ README, sezione "R2, quarto passo". **Regole**: (1) la luce di identita' non e' 
 
 ## Modelli MD4 (issue #251, 2026-12-24)
 
-`Model.Registry.GetMd4`, `skMd4`, `Scene.FrontEnd.AddMd4Surfaces`, `Backend.Surfaces.SkinnedMesh`; lettore e skinning in `Framework\Formati\Models` (`Models.Md4.*`). README, sezione "I modelli MD4". Dati: `powershell Tools\Verifica\254\Make-Q3Md4.ps1`, `sh Tools/Verifica/254/build-md4.sh <cartella> > Tests/Data/Q3Render/md4.golden.txt`. **Non correggere** gli indici di `SkinnedMesh` per tornare al C (difetto del C corretto) e non aggiungere culling o skin: il C non ne ha. MDR non e' nel sorgente di Quake III. **272 test, verdi a Win32 e Win64**.
+`Model.Registry.GetMd4`, `skMd4`, `Scene.FrontEnd.AddMd4Surfaces`, `Backend.Surfaces.SkinnedMesh`; lettore e skinning in `Framework\Formati\Models` (`Models.Md4.*`). README, sezione "I modelli MD4". Dati: `powershell Tools\Verifica\254\Make-Q3Md4.ps1`, `sh Tools/Verifica/254/build-md4.sh <cartella> > Tests/Data/Q3Render/md4.golden.txt`. **Non correggere** gli indici di `SkinnedMesh` per tornare al C (difetto del C corretto) e non aggiungere culling o skin: il C non ne ha. **272 test, verdi a Win32 e Win64**.
+
+## Modelli MDR di ioquake3 (issue #288, 2026-12-27)
+
+`Model.Registry.GetMdr` (lettore e tag facoltativi nel costruttore), `skMdr`, `Scene.FrontEnd.AddMdrSurfaces` (con `CullModel`, `ModelFogNumber` e `ComputeLod` comuni a md3 e mdr sul record `TFrameVolume`), `Backend.Surfaces.MdrMesh`, `TQ3Backend.SurfaceMdr`; lettore, ossa compresse, skinning e tag in `Framework\Formati\Models` (`Models.Mdr.*`). README, sezione "I modelli MDR di ioquake3". Dati: `sh Tools/Verifica/288/build-mdr.sh <cartella> > Tests/Data/Q3Render/mdr.golden.txt` (ioquake3 da `DELPHIDOOM_REFERENCE`, default `/c/Progetti/DelphiDoom/Reference`; modelli sintetici di `mdr.cases.txt`: nessun MDR vero esiste). **Regole**: (1) il percorso dei nomi di 1.32 non cambia: l'mdr si prova per i nomi `.mdr` e come ultimo tentativo degli altri; (2) `TMdrSampleBuilder` dei test e `build()` di `mdrgen.c` devono dare gli stessi byte (righe `model` del golden); (3) **trappola trovata**: una funzione che rende un record con array dinamici puo' ricevere come `Result` la variabile della chiamata prima (gli array sono condivisi, scriverci corrompe la superficie precedente): `TMdrReader.ReadSurface` comincia con `Result := Default(TMdrSurface)`. +8 test (`TTestQ3Mdr`): **316 test, verdi a Win32 e Win64**.
 
 ## RE_MarkFragments (2026-12-20)
 

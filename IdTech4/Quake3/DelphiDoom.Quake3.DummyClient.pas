@@ -6,7 +6,9 @@
 {  CL_CheckForResend, CL_WritePacket (cl_main.c, cl_input.c). Copyright (C)    }
 {  1999-2005 Id Software, Inc. This unit is derived from the Quake III Arena   }
 {  source code and is therefore available under the GNU General Public         }
-{  License, version 2 or (at your option) any later version.                   }
+{  License, version 2 or (at your option) any later version. The legacy         }
+{  protocol and the client challenge of CL_Connect_f are based on ioquake3     }
+{  (GPL v2 or later).                                                          }
 {                                                                              }
 {******************************************************************************}
 {$Q-}
@@ -64,6 +66,8 @@ type
     var
       FLink: IQ3ServerLink;
       FProtocol: Integer;
+      FLegacyProtocol: Integer;
+      FClientChallenge: Integer;
       FWaitingAnswer: Integer;
       FSilent: Integer;
       FState: TQ3ClientState;
@@ -147,6 +151,12 @@ type
     property Recorder: IQ3ClientDemoRecorder read FRecorder write SetRecorder;
     /// <summary>The protocol put in the userinfo of "connect" (com_protocol; 68 until it is given)</summary>
     property Protocol: Integer read FProtocol write FProtocol;
+    /// <summary>com_legacyprotocol of ioquake3 (0, the default: 1.32 and OpenArena); see TQ3ClientNetwork</summary>
+    property LegacyProtocol: Integer read FLegacyProtocol write FLegacyProtocol;
+    /// <summary>clc.challenge that CL_Connect_f of ioquake3 draws at random: the composition root gives it</summary>
+    property ClientChallenge: Integer read FClientChallenge write FClientChallenge;
+    /// <summary>clc.compat: the connection is on the channel of 1.32 (True without network)</summary>
+    function Compat: Boolean;
     /// <summary>cls.state is CA_ACTIVE on a server and there is a recorder: "record" may start</summary>
     function CanRecord: Boolean;
     /// <summary>The demo starts with the gamestate of now; False when the file cannot be opened</summary>
@@ -278,6 +288,11 @@ begin
   FRecorder := ARecorder;
   if Assigned(FNetwork) then
     FNetwork.Recorder := ARecorder;
+end;
+
+function TQ3DummyClient.Compat: Boolean;
+begin
+  Result := not Assigned(FNetwork) or FNetwork.Compat;
 end;
 
 function TQ3DummyClient.CanRecord: Boolean;
@@ -582,6 +597,8 @@ begin
     TQ3DummyClientPhase.Waiting:
       if FLink.IsReady then
       begin
+        FNetwork.LegacyProtocol := FLegacyProtocol;
+        FNetwork.ClientChallenge := FClientChallenge;
         FNetwork.Connect(FLink.Userinfo, FProtocol, FLink.QPort);
         FPhase := TQ3DummyClientPhase.Connecting;
         FWaitingAnswer := 0;

@@ -22,7 +22,8 @@ uses
   System.SysUtils, System.Generics.Collections, DelphiDoom.Collision.Q3.Types, DelphiDoom.Models.Static.Md3.Intf,
   DelphiDoom.Models.Q3Player.Skin.Intf, DelphiDoom.Q3Render.Scene.Types, DelphiDoom.Q3Render.Intf,
   DelphiDoom.Q3Render.Scene.Buffers, DelphiDoom.Q3Render.Draw.List, DelphiDoom.Q3Render.View.Culler,
-  DelphiDoom.Q3Render.World.Surfaces, DelphiDoom.Q3Render.View.Portal, DelphiDoom.Models.Md4.Intf;
+  DelphiDoom.Q3Render.World.Surfaces, DelphiDoom.Q3Render.View.Portal, DelphiDoom.Models.Md4.Intf,
+  DelphiDoom.Models.Mdr.Types, DelphiDoom.Models.Mdr.Intf;
 
 type
   /// <summary>Turns a handle of the module (the host numbers) into the index of the renderer's own table</summary>
@@ -54,6 +55,13 @@ type
   ///   view that sees it, one level deep. Not ported: the lighting of the entities
   /// </remarks>
   TQ3FrontEnd = class // stile-ok: S05 il record del risultato e il front end che lo scrive
+  strict private
+    type
+      /// <summary>What the cull, the fog and the level of detail read of a frame of a model (md3 or mdr)</summary>
+      TFrameVolume = record
+        Mins, Maxs, Origin: TQ3Vec3;
+        Radius: Single;
+      end;
   strict private
     FPortal: TQ3PortalView;
     FSceneViews: TList<TQ3ViewResult>;
@@ -90,12 +98,18 @@ type
     procedure AddMd3Surfaces(AEntityNumber: Integer; var AEntity: TQ3RefEntity; AHandle: Integer;
       const AModel: IMd3Model; const AView: TQ3FrontViewParms);
     procedure AddMd4Surfaces(AEntityNumber: Integer; var AEntity: TQ3RefEntity; const AModel: IMd4Model);
+    procedure AddMdrSurfaces(AEntityNumber: Integer; var AEntity: TQ3RefEntity; const AModel: IMdrModel;
+      const AView: TQ3FrontViewParms);
     function ProjectRadius(ARadius: Single; const ALocation: TQ3Vec3; const AView: TQ3FrontViewParms): Single;
-    function ComputeLod(const AEntity: TQ3RefEntity; const AModel: IMd3Model; ANumLods: Integer;
+    function ComputeLod(const AEntity: TQ3RefEntity; const AFrame: TFrameVolume; ANumLods: Integer;
       const AView: TQ3FrontViewParms): Integer;
-    function CullModel(const AEntity: TQ3RefEntity; const AModel: IMd3Model): Integer;
+    function CullModel(const AEntity: TQ3RefEntity; const ANewFrame, AOldFrame: TFrameVolume): Integer;
     function SpriteFogNumber(const AEntity: TQ3RefEntity): Integer;
-    function ModelFogNumber(const AEntity: TQ3RefEntity; const AModel: IMd3Model): Integer;
+    function ModelFogNumber(const AEntity: TQ3RefEntity; const AFrame: TFrameVolume): Integer;
+    function MdrSurfaceShader(const AEntity: TQ3RefEntity; const ASkin: IQ3Skin;
+      const ASurface: TMdrSurface): Integer;
+    class function Md3Volume(const AModel: IMd3Model; AFrame: Integer): TFrameVolume; static;
+    class function MdrVolume(const AModel: IMdrModel; AFrame: Integer): TFrameVolume; static;
     procedure GenerateDrawSurfs(var AView: TQ3FrontViewParms);
     function SortDrawSurfs(AFirst, ACount: Integer; const AView: TQ3FrontViewParms): Boolean;
     function GetSceneViews: TArray<TQ3ViewResult>;
@@ -285,30 +299,61 @@ begin
   end;
 end;
 
-function TQ3FrontEnd.ModelFogNumber(const AEntity: TQ3RefEntity; const AModel: IMd3Model): Integer;
+class function TQ3FrontEnd.Md3Volume(const AModel: IMd3Model; AFrame: Integer): TFrameVolume;
+var
+  LFrame: TMd3Frame;
+begin
+  LFrame := AModel.Frames[AFrame];
+  Result.Mins[0] := LFrame.BoundsMin.X;
+  Result.Mins[1] := LFrame.BoundsMin.Y;
+  Result.Mins[2] := LFrame.BoundsMin.Z;
+  Result.Maxs[0] := LFrame.BoundsMax.X;
+  Result.Maxs[1] := LFrame.BoundsMax.Y;
+  Result.Maxs[2] := LFrame.BoundsMax.Z;
+  Result.Origin[0] := LFrame.LocalOrigin.X;
+  Result.Origin[1] := LFrame.LocalOrigin.Y;
+  Result.Origin[2] := LFrame.LocalOrigin.Z;
+  Result.Radius := LFrame.Radius;
+end;
+
+class function TQ3FrontEnd.MdrVolume(const AModel: IMdrModel; AFrame: Integer): TFrameVolume;
+var
+  LFrame: TMdrFrame;
+  LAxis: Integer;
+begin
+  LFrame := AModel.Frames[AFrame];
+  for LAxis := 0 to 2 do
+  begin
+    Result.Mins[LAxis] := LFrame.BoundsMin[LAxis];
+    Result.Maxs[LAxis] := LFrame.BoundsMax[LAxis];
+    Result.Origin[LAxis] := LFrame.LocalOrigin[LAxis];
+  end;
+  Result.Radius := LFrame.Radius;
+end;
+
+function TQ3FrontEnd.ModelFogNumber(const AEntity: TQ3RefEntity; const AFrame: TFrameVolume): Integer;
 var
   LFogs: TArray<TQ3WorldFog>;
-  LFrame: TMd3Frame;
   LOrigin: TQ3Vec3;
   LFog, LAxis: Integer;
   LOutside: Boolean;
 begin
+  // R_ComputeFogNum and R_MDRComputeFogNum
   Result := 0;
   if (FRefDef.RdFlags and RDF_NOWORLDMODEL) <> 0 then
     Exit;
   if not Assigned(FWorld) then
     Exit;
   LFogs := FWorld.GetFogs;
-  LFrame := AModel.Frames[AEntity.Frame];
-  LOrigin[0] := AEntity.Origin[0] + LFrame.LocalOrigin.X;
-  LOrigin[1] := AEntity.Origin[1] + LFrame.LocalOrigin.Y;
-  LOrigin[2] := AEntity.Origin[2] + LFrame.LocalOrigin.Z;
+  LOrigin[0] := AEntity.Origin[0] + AFrame.Origin[0];
+  LOrigin[1] := AEntity.Origin[1] + AFrame.Origin[1];
+  LOrigin[2] := AEntity.Origin[2] + AFrame.Origin[2];
   for LFog := 1 to High(LFogs) do
   begin
     LOutside := False;
     for LAxis := 0 to 2 do
-      if (LOrigin[LAxis] - LFrame.Radius >= LFogs[LFog].Maxs[LAxis]) or
-        (LOrigin[LAxis] + LFrame.Radius <= LFogs[LFog].Mins[LAxis]) then
+      if (LOrigin[LAxis] - AFrame.Radius >= LFogs[LFog].Maxs[LAxis]) or
+        (LOrigin[LAxis] + AFrame.Radius <= LFogs[LFog].Mins[LAxis]) then
       begin
         LOutside := True;
         Break;
@@ -318,30 +363,17 @@ begin
   end;
 end;
 
-function TQ3FrontEnd.CullModel(const AEntity: TQ3RefEntity; const AModel: IMd3Model): Integer;
+function TQ3FrontEnd.CullModel(const AEntity: TQ3RefEntity; const ANewFrame, AOldFrame: TFrameVolume): Integer;
 var
-  LNewFrame, LOldFrame: TMd3Frame;
-  LOrigin: TQ3Vec3;
   LMins, LMaxs: TQ3Vec3;
-  LSphere, LSphereOld: Integer;
-
-  function LocalOrigin(const AFrame: TMd3Frame): TQ3Vec3;
-  begin
-    Result[0] := AFrame.LocalOrigin.X;
-    Result[1] := AFrame.LocalOrigin.Y;
-    Result[2] := AFrame.LocalOrigin.Z;
-  end;
-
+  LSphere, LSphereOld, LAxis: Integer;
 begin
-  LNewFrame := AModel.Frames[AEntity.Frame];
-  LOldFrame := AModel.Frames[AEntity.OldFrame];
-  // the bounding sphere is tested only if the entity is not scaled up
+  // R_CullModel and R_MDRCullModel: the bounding sphere is tested only if the entity is not scaled up
   if AEntity.NonNormalizedAxes = 0 then
   begin
     if AEntity.Frame = AEntity.OldFrame then
     begin
-      LOrigin := LocalOrigin(LNewFrame);
-      case FCuller.CullLocalPointAndRadius(LOrigin, LNewFrame.Radius) of
+      case FCuller.CullLocalPointAndRadius(ANewFrame.Origin, ANewFrame.Radius) of
         CULL_OUT:
           Exit(CULL_OUT);
         CULL_IN:
@@ -350,10 +382,8 @@ begin
     end
     else
     begin
-      LOrigin := LocalOrigin(LNewFrame);
-      LSphere := FCuller.CullLocalPointAndRadius(LOrigin, LNewFrame.Radius);
-      LOrigin := LocalOrigin(LOldFrame);
-      LSphereOld := FCuller.CullLocalPointAndRadius(LOrigin, LOldFrame.Radius);
+      LSphere := FCuller.CullLocalPointAndRadius(ANewFrame.Origin, ANewFrame.Radius);
+      LSphereOld := FCuller.CullLocalPointAndRadius(AOldFrame.Origin, AOldFrame.Radius);
       if LSphere = LSphereOld then
       begin
         if LSphere = CULL_OUT then
@@ -364,12 +394,11 @@ begin
     end;
   end;
   // a box in the current coordinate system: the union of the two frames
-  LMins[0] := Min(LOldFrame.BoundsMin.X, LNewFrame.BoundsMin.X);
-  LMins[1] := Min(LOldFrame.BoundsMin.Y, LNewFrame.BoundsMin.Y);
-  LMins[2] := Min(LOldFrame.BoundsMin.Z, LNewFrame.BoundsMin.Z);
-  LMaxs[0] := Max(LOldFrame.BoundsMax.X, LNewFrame.BoundsMax.X);
-  LMaxs[1] := Max(LOldFrame.BoundsMax.Y, LNewFrame.BoundsMax.Y);
-  LMaxs[2] := Max(LOldFrame.BoundsMax.Z, LNewFrame.BoundsMax.Z);
+  for LAxis := 0 to 2 do
+  begin
+    LMins[LAxis] := Min(AOldFrame.Mins[LAxis], ANewFrame.Mins[LAxis]);
+    LMaxs[LAxis] := Max(AOldFrame.Maxs[LAxis], ANewFrame.Maxs[LAxis]);
+  end;
   Result := FCuller.CullLocalBox(LMins, LMaxs);
 end;
 
@@ -406,15 +435,13 @@ begin
     Result := 1.0;
 end;
 
-function TQ3FrontEnd.ComputeLod(const AEntity: TQ3RefEntity; const AModel: IMd3Model; ANumLods: Integer;
+function TQ3FrontEnd.ComputeLod(const AEntity: TQ3RefEntity; const AFrame: TFrameVolume; ANumLods: Integer;
   const AView: TQ3FrontViewParms): Integer;
 var
-  LFrame: TMd3Frame;
   LCorner: TQ3Vec3;
   LProjected, LLodScale, LFlod, LTerm, LA, LB: Single;
   LLocation: TQ3Vec3;
   LAxis: Integer;
-  LMins, LMaxs: TQ3Vec3;
 begin
   if ANumLods < 2 then
     // model has only 1 LOD level, skip computations and bias
@@ -422,17 +449,11 @@ begin
   else
   begin
     // multiple LODs exist, so compute projected bounding sphere and use that as a criteria for selecting LOD
-    LFrame := AModel.Frames[AEntity.Frame];
-    LMins[0] := LFrame.BoundsMin.X;
-    LMins[1] := LFrame.BoundsMin.Y;
-    LMins[2] := LFrame.BoundsMin.Z;
-    LMaxs[0] := LFrame.BoundsMax.X;
-    LMaxs[1] := LFrame.BoundsMax.Y;
-    LMaxs[2] := LFrame.BoundsMax.Z;
+    // (RadiusFromBounds of the frame of the entity, md3 or mdr)
     for LAxis := 0 to 2 do
     begin
-      LA := Abs(LMins[LAxis]);
-      LB := Abs(LMaxs[LAxis]);
+      LA := Abs(AFrame.Mins[LAxis]);
+      LB := Abs(AFrame.Maxs[LAxis]);
       if LA > LB then
         LCorner[LAxis] := LA
       else
@@ -526,15 +547,15 @@ begin
     AEntity.OldFrame := 0;
   end;
   // compute LOD: the level of detail by the size of the model on the screen, and the md3 of that level
-  LLod := ComputeLod(AEntity, AModel, FModels.LodCount(AHandle), AView);
+  LLod := ComputeLod(AEntity, Md3Volume(AModel, AEntity.Frame), FModels.LodCount(AHandle), AView);
   LHeader := FModels.GetModelLod(AHandle, LLod);
   if not Assigned(LHeader) then
     LHeader := AModel;
   // the whole model is culled if the box of both frames is outside the frustum
-  LCull := CullModel(AEntity, LHeader);
+  LCull := CullModel(AEntity, Md3Volume(LHeader, AEntity.Frame), Md3Volume(LHeader, AEntity.OldFrame));
   if LCull = CULL_OUT then
     Exit;
-  LFog := ModelFogNumber(AEntity, LHeader);
+  LFog := ModelFogNumber(AEntity, Md3Volume(LHeader, AEntity.Frame));
   LReference := Default(TQ3SurfaceRef);
   LReference.Kind := skMd3;
   LReference.Index := AEntityNumber;
@@ -581,6 +602,85 @@ begin
   begin
     LReference.Sub := LSurface;
     FList.Add(LReference, FShaders.FindShader(LLod.Surfaces[LSurface].Shader, LIGHTMAP_NONE), 0, 0);
+  end;
+end;
+
+function TQ3FrontEnd.MdrSurfaceShader(const AEntity: TQ3RefEntity; const ASkin: IQ3Skin;
+  const ASurface: TMdrSurface): Integer;
+var
+  LName: AnsiString;
+begin
+  if AEntity.CustomShader <> 0 then
+    Result := FShaderMapper(AEntity.CustomShader)
+  else if Assigned(ASkin) then
+  begin
+    // the surface of the skin with the same name; without one tr.defaultShader
+    if ASkin.FindShader(ASurface.Name, LName) then
+      Result := FShaders.FindShader(LName, LIGHTMAP_NONE)
+    else
+      Result := 0;
+  end
+  else if ASurface.Shader = '' then
+    Result := 0
+  else
+    // surface->shaderIndex, found by R_LoadMDR (0 for the default shader)
+    Result := FShaders.FindShader(ASurface.Shader, LIGHTMAP_NONE);
+end;
+
+procedure TQ3FrontEnd.AddMdrSurfaces(AEntityNumber: Integer; var AEntity: TQ3RefEntity; const AModel: IMdrModel;
+  const AView: TQ3FrontViewParms);
+var
+  LPersonal: Boolean;
+  LLodNumber, LSurface, LFog, LShader: Integer;
+  LLod: TMdrLod;
+  LSkin: IQ3Skin;
+  LReference: TQ3SurfaceRef;
+begin
+  // R_MDRAddAnimSurfaces of ioquake3, which is R_AddMD3Surfaces with the levels of detail inside the file
+  LPersonal := ((AEntity.RenderFx and RF_THIRD_PERSON) <> 0) and not AView.IsPortal;
+  if (AEntity.RenderFx and RF_WRAP_FRAMES) <> 0 then
+  begin
+    AEntity.Frame := AEntity.Frame mod AModel.NumFrames;
+    AEntity.OldFrame := AEntity.OldFrame mod AModel.NumFrames;
+  end;
+  // validate the frames so there is no chance of a crash
+  if (AEntity.Frame >= AModel.NumFrames) or (AEntity.Frame < 0) or (AEntity.OldFrame >= AModel.NumFrames) or
+    (AEntity.OldFrame < 0) then
+  begin
+    AEntity.Frame := 0;
+    AEntity.OldFrame := 0;
+  end;
+  // cull the entire model if merged bounding box of both frames is outside the view frustum
+  if CullModel(AEntity, MdrVolume(AModel, AEntity.Frame), MdrVolume(AModel, AEntity.OldFrame)) = CULL_OUT then
+    Exit;
+  // R_ComputeLOD, then the closest level the model has
+  LLodNumber := ComputeLod(AEntity, MdrVolume(AModel, AEntity.Frame), AModel.NumLods, AView);
+  if AModel.NumLods <= 0 then
+    Exit;
+  if AModel.NumLods <= LLodNumber then
+    LLodNumber := AModel.NumLods - 1;
+  LFog := ModelFogNumber(AEntity, MdrVolume(AModel, AEntity.Frame));
+  LLod := AModel.Lods[LLodNumber];
+  LReference := Default(TQ3SurfaceRef);
+  LReference.Kind := skMdr;
+  LReference.Index := AEntityNumber;
+  LReference.Lod := LLodNumber;
+  LSkin := CustomSkinOf(AEntity);
+  for LSurface := 0 to High(LLod.Surfaces) do
+  begin
+    LReference.Sub := LSurface;
+    LShader := MdrSurfaceShader(AEntity, LSkin, LLod.Surfaces[LSurface]);
+    // we will add shadows even if the main object isn't visible in the view
+    if (not LPersonal) and (FSettings.Shadows = 2) and (LFog = 0) and
+      ((AEntity.RenderFx and (RF_NOSHADOW or RF_DEPTHHACK)) = 0) and
+      (FShaders.GetEntry(LShader).Data.Sort = SS_OPAQUE) then
+      FList.Add(LReference, 1, 0, 0);
+    // projection shadows work fine with personal models
+    if (FSettings.Shadows = 3) and (LFog = 0) and ((AEntity.RenderFx and 256) <> 0) and
+      (FShaders.GetEntry(LShader).Data.Sort = SS_OPAQUE) then
+      FList.Add(LReference, FShaders.FindShader('projectionShadow', LIGHTMAP_NONE), 0, 0);
+    if not LPersonal then
+      FList.Add(LReference, LShader, LFog, 0);
   end;
 end;
 
@@ -657,6 +757,12 @@ begin
           else if Assigned(FModels.GetMd4(LHandle)) then
           begin
             AddMd4Surfaces(LNumber, LEntity, FModels.GetMd4(LHandle));
+            FEntities[LNumber].Frame := LEntity.Frame;
+            FEntities[LNumber].OldFrame := LEntity.OldFrame;
+          end
+          else if Assigned(FModels.GetMdr(LHandle)) then
+          begin
+            AddMdrSurfaces(LNumber, LEntity, FModels.GetMdr(LHandle), AView);
             FEntities[LNumber].Frame := LEntity.Frame;
             FEntities[LNumber].OldFrame := LEntity.OldFrame;
           end

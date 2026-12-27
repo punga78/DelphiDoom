@@ -28,7 +28,8 @@ uses
   DelphiDoom.Q3Render.Backend.State, DelphiDoom.Q3Render.Backend.Surfaces, DelphiDoom.Q3Render.Backend.Sky,
   DelphiDoom.Q3Render.Backend.Passes, DelphiDoom.Q3Render.Frame.Commands, DelphiDoom.Q3Render.Scene.EntityLighting,
   DelphiDoom.Q3Render.Texture.Types, DelphiDoom.Q3Render.Texture.Intf, DelphiDoom.Q3Render.Backend.Shadows,
-  DelphiDoom.Decl.Q3Shader.Calc.Remapper, DelphiDoom.Q3Render.Backend.Flares, DelphiDoom.Models.Md4.Intf;
+  DelphiDoom.Decl.Q3Shader.Calc.Remapper, DelphiDoom.Q3Render.Backend.Flares, DelphiDoom.Models.Md4.Intf,
+  DelphiDoom.Models.Mdr.Intf;
 
 type
   /// <summary>What the backend drew and what it left out (a surface kind that is not ported draws nothing)</summary>
@@ -50,10 +51,13 @@ type
     LightningDrawn: Integer;
     Md3Drawn: Integer;
     Md4Drawn: Integer;
+    /// <summary>Surfaces of mdr models of ioquake3 drawn and skipped</summary>
+    MdrDrawn: Integer;
     AxisDrawn: Integer;
     SkippedFlares: Integer;
     SkippedMd3: Integer;
     SkippedMd4: Integer;
+    SkippedMdr: Integer;
     SkiesDrawn: Integer;
     /// <summary>The draws of the dynamic light pass (one for every light that reaches a batch) and of the fog pass</summary>
     DlightDraws: Integer;
@@ -191,6 +195,7 @@ type
     procedure SurfaceEntity;
     procedure SurfaceMesh(const ASurface: TQ3SurfaceRef);
     procedure SurfaceSkinned(const ASurface: TQ3SurfaceRef);
+    procedure SurfaceMdr(const ASurface: TQ3SurfaceRef);
     procedure SurfaceBeam;
     procedure SurfaceAxis;
     procedure DrawFlare(const AQuad: TQ3FlareQuad);
@@ -263,7 +268,7 @@ uses
   System.Math, DelphiDoom.MapFile.Bsp.Intf, DelphiDoom.Decl.Q3Shader.Calc.FloatMask, DelphiDoom.Models.Static.Md3.Intf, DelphiDoom.MapFile.Bsp.RenderTypes, DelphiDoom.MapFile.Bsp.Types,
   DelphiDoom.Decl.Q3Shader.Calc.StageColors, DelphiDoom.Decl.Q3Shader.Calc.LightCalc,
   DelphiDoom.Q3Render.View.Setup, DelphiDoom.Q3Render.Draw.List, DelphiDoom.Q3Render.View.Portal,
-  DelphiDoom.Models.Md4.Factory;
+  DelphiDoom.Models.Md4.Factory, DelphiDoom.Models.Mdr.Factory;
 
 resourcestring
   SOverflowVertexes = 'RB_CheckOverflow: verts > MAX (%d > %d)';
@@ -300,7 +305,7 @@ begin
   FModelMapper := AModelMapper;
   FCalc := TQ3ShaderCalc.Create;
   FTessellator := TQ3SurfaceTessellator.Create(FlushSurface, RestartSurface, FCalc.Tables.SinTable,
-    TMd4Factory.CreateSkinner);
+    TMd4Factory.CreateSkinner, TMdrFactory.CreateSkinner);
   FSky := TQ3SkyBox.Create;
   // GL_Bind( tr.whiteImage ) and GL_State, through the caches of the backend
   FShadows := TQ3StencilShadows.Create(ASink,
@@ -1330,6 +1335,29 @@ begin
   Inc(FStats.Md4Drawn);
 end;
 
+procedure TQ3Backend.SurfaceMdr(const ASurface: TQ3SurfaceRef);
+var
+  LEntity: TQ3RefEntity;
+  LModel: IMdrModel;
+begin
+  LModel := nil;
+  if (ASurface.Index >= 0) and (ASurface.Index < Length(FEntities)) and Assigned(FModels) and
+    Assigned(FModelMapper) then
+  begin
+    LEntity := FEntities[ASurface.Index];
+    LModel := FModels.GetMdr(FModelMapper(LEntity.HModel));
+  end;
+  // the level of detail the front end chose for the entity
+  if (not Assigned(LModel)) or (ASurface.Lod < 0) or (ASurface.Lod >= LModel.NumLods) or
+    (ASurface.Sub >= Length(LModel.Lods[ASurface.Lod].Surfaces)) then
+  begin
+    Inc(FStats.SkippedMdr);
+    Exit;
+  end;
+  FTessellator.MdrMesh(FTess, LModel, ASurface.Lod, ASurface.Sub, LEntity.Frame, LEntity.OldFrame, LEntity.BackLerp);
+  Inc(FStats.MdrDrawn);
+end;
+
 procedure TQ3Backend.SetGL2D;
 begin
   FProjection2D := True;
@@ -1622,6 +1650,8 @@ begin
         SurfaceMesh(LSurface);
       skMd4:
         SurfaceSkinned(LSurface);
+      skMdr:
+        SurfaceMdr(LSurface);
     end;
   end;
   FFloatTime := LOriginalTime;

@@ -196,3 +196,7 @@ Collega `TQ3NetAddressEx` e i socket doppi **senza cambiare `TQ3NetAddress`** (2
 ## Il ciclo botlib - macchina (issue #254, 2026-12-24)
 
 `TQ3BotBsp.FMemory` e' `[weak]`: la macchina tiene l'host, l'host la libreria dei bot, la libreria il `TQ3BotBsp`; con il riferimento forte ogni host di `qagame` restava tutto in memoria (circa 8 MB per server, centinaia con il client a finestra nei test). Cio' che la libreria dei bot o un gestore di trap tiene non ha riferimenti forti a `IQvmMachine`/`IQvmMemory`. Test: `Tests.Q3Host.BotBsp`.
+
+## Protocollo 71 di ioquake3 (issue #288, 2026-12-27)
+
+`TQ3ServerSettings.LegacyProtocol`/`GameName`, `TQ3Server.ClientCompat`, `GetChallenge(AFrom, AClientChallenge, AGameName)`; `TQ3ClientNetwork.LegacyProtocol`, `ClientChallenge`, `Compat`; lo xor di `TQ3PacketCrypt` solo con `Netchan.Compat`. Con `LegacyProtocol` 0 (il default di ogni test e del programma senza `com_legacyprotocol`) i byte sono quelli di prima: `netcrypt.golden.txt`, `reach-net.golden.txt` invariati. Dettaglio, cosa viene da ioquake3 e cosa no: `IdTech4\NetQ3\CLAUDE.md`, "Protocolli 70 e 71 contro ioquake3". Test: `Tests.Q3Host.ProtocolRoundTrip` (`TQ3LoopSession.Create` ha in coda protocollo e legacy del server, `Connect(mappa, protocollo, legacy)` quelli del client).

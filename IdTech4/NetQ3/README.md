@@ -15,6 +15,7 @@ Rete di Quake III Arena (id Tech 3), port a classi di `qcommon` (GPL v2 o succes
   (`Tools\Verifica\121\build-info.sh`, `build-demo.sh`). Dettagli e cosa resta: [CLAUDE.md](CLAUDE.md).
 - **Rete di Quake III, terza fetta** (#237): il clamp di `reliableAcknowledge` e il ping dello snapshot di `cl_parse.c` (`TQ3ServerMessageParser.ReliableSequence`, `OutgoingSequence`, `RealTime`, `SetOutPacket`, `TQ3Snapshot.Ping`), con parita' sul C nello stesso golden della demo.
 - **Demo vere e protocolli 70/71** (#254, 2026-12-15): le 11 demo dei `.pk3` di OpenArena 0.8.8 (`.dm_68`, `.dm_70`, `.dm_71`) lette dal parser con gli stessi stati del vero `cl_parse.c` (`Tests\Data\Net\demos`, `Tools\Verifica\254\build-demoread.sh`): il formato dei messaggi e' lo stesso del 68. `TQ3ProtocolProfile` (`com_protocol`: 68, 70, 71; demo giocabili, giro delle estensioni, nome delle demo nuove). Dettagli: [CLAUDE.md](CLAUDE.md).
+- **Protocollo 71 di ioquake3** (#288, 2026-12-27): `TQ3Netchan` con la somma di controllo (`Setup` con challenge e compat, parita' sul vero `net_chan.c` di ioquake3: `Tools\Verifica\288\build-netchan.sh`, `Tests\Data\Net\q3netchan-ioq3-golden.txt`), `TQ3ProtocolProfile.Ioquake3` (71 con il legacy 68; il 71 di OpenArena e' un altro, col canale del 68), `SkipsVoip` del parser. Dettagli: [CLAUDE.md](CLAUDE.md), "Protocolli 70 e 71 contro ioquake3".
 
 ## Prova
 

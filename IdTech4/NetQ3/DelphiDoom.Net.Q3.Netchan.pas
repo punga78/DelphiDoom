@@ -3,7 +3,9 @@
 {  DelphiDoom: net library - the network channel of Quake III (netchan_t)      }
 {                                                                              }
 {  Based on the Quake III Arena GPL Source Code (id Software): net_chan.c,     }
-{  qcommon.h. Copyright (C) 1999-2005 id Software, Inc.                        }
+{  qcommon.h. Copyright (C) 1999-2005 id Software, Inc. The checksum of the    }
+{  channel (NETCHAN_GENCHECKSUM, compat) is based on ioquake3's net_chan.c and }
+{  qcommon.h (GPL v2 or later).                                                }
 {                                                                              }
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
@@ -27,7 +29,10 @@ type
   ///   fragments), the qport (2 bytes, only from a client) and, for a fragment, its start and length
   ///   (2 bytes each); a fragment shorter than FRAGMENT_SIZE is the last. Datagrams leave through the
   ///   transport that the channel receives; a received datagram is given to <c>Process</c>.
-  ///   The original keeps showpackets, showdrop and the qport in cvars: here they are properties
+  ///   The original keeps showpackets, showdrop and the qport in cvars: here they are properties.
+  ///   The channel of protocol 71 of ioquake3 (Compat False) writes after the qport the checksum
+  ///   NETCHAN_GENCHECKSUM(challenge, sequence) and drops a packet whose checksum is not the one of its sequence;
+  ///   the legacy channel (Compat True, the default) is the one of Quake III 1.32
   /// </summary>
   TQ3Netchan = class
   strict private
@@ -48,13 +53,26 @@ type
     FUnsentBuffer: TBytes;
     FShowPackets: Boolean;
     FShowDrop: Boolean;
+    FChallenge: Integer;
+    FCompat: Boolean;
     procedure Report(const AText: string);
     function SourceName: string;
   public
     /// <summary>ALog gets what showpackets and showdrop would print (nil = silence)</summary>
     constructor Create(const ATransport: IQ3NetTransport; const ALog: ILog = nil);
-    /// <summary>Netchan_Setup: opens the channel to a remote system (everything starts again)</summary>
-    procedure Setup(ASource: TQ3NetSource; const AAddress: TQ3NetAddress; AQPort: Integer);
+    /// <summary>
+    ///   Netchan_Setup of Quake III 1.32: opens the legacy channel to a remote system (everything starts again;
+    ///   no checksum)
+    /// </summary>
+    procedure Setup(ASource: TQ3NetSource; const AAddress: TQ3NetAddress; AQPort: Integer); overload;
+    /// <summary>
+    ///   Netchan_Setup of ioquake3: AChallenge is the challenge of the connection, ACompat True the legacy
+    ///   channel (no checksum), False the one of protocol 71
+    /// </summary>
+    procedure Setup(ASource: TQ3NetSource; const AAddress: TQ3NetAddress; AQPort, AChallenge: Integer;
+      ACompat: Boolean); overload;
+    /// <summary>NETCHAN_GENCHECKSUM: the checksum of a sequence (the product overflows as in the C)</summary>
+    class function Checksum(AChallenge, ASequence: Integer): Integer; static;
     /// <summary>A translating router changed the port of the other end (SV_PacketEvent)</summary>
     procedure SetRemotePort(APort: Word);
     /// <summary>
@@ -99,6 +117,10 @@ type
     property ShowPackets: Boolean read FShowPackets write FShowPackets;
     /// <summary>The cvar showdrop</summary>
     property ShowDrop: Boolean read FShowDrop write FShowDrop;
+    /// <summary>chan->challenge: the challenge the checksum is made of</summary>
+    property Challenge: Integer read FChallenge;
+    /// <summary>chan->compat: the legacy channel, without the checksum</summary>
+    property Compat: Boolean read FCompat;
   end;
 
 implementation
@@ -130,6 +152,14 @@ end;
 
 procedure TQ3Netchan.Setup(ASource: TQ3NetSource; const AAddress: TQ3NetAddress; AQPort: Integer);
 begin
+  Setup(ASource, AAddress, AQPort, 0, True);
+end;
+
+procedure TQ3Netchan.Setup(ASource: TQ3NetSource; const AAddress: TQ3NetAddress; AQPort, AChallenge: Integer;
+  ACompat: Boolean);
+begin
+  FChallenge := AChallenge;
+  FCompat := ACompat;
   FSource := ASource;
   FRemoteAddress := AAddress;
   FQPort := AQPort;
@@ -143,6 +173,11 @@ begin
   FUnsentLength := 0;
   FillChar(FFragmentBuffer[0], Length(FFragmentBuffer), 0);
   FillChar(FUnsentBuffer[0], Length(FUnsentBuffer), 0);
+end;
+
+class function TQ3Netchan.Checksum(AChallenge, ASequence: Integer): Integer;
+begin
+  Result := AChallenge xor (ASequence * AChallenge);
 end;
 
 procedure TQ3Netchan.SetRemotePort(APort: Word);
@@ -166,6 +201,9 @@ begin
     // send the qport if we are a client
     if FSource = nsClient then
       LSend.WriteShort(FQPort);
+
+    if not FCompat then
+      LSend.WriteLong(Checksum(FChallenge, FOutgoingSequence));
 
     // copy the reliable message to the packet first
     LFragmentLength := Q3_FRAGMENT_SIZE;
@@ -227,11 +265,15 @@ begin
   try
     LSend.InitOOB(LBuffer, Length(LBuffer));
     LSend.WriteLong(FOutgoingSequence);
-    Inc(FOutgoingSequence);
 
     // send the qport if we are a client
     if FSource = nsClient then
       LSend.WriteShort(FQPort);
+
+    if not FCompat then
+      LSend.WriteLong(Checksum(FChallenge, FOutgoingSequence));
+
+    Inc(FOutgoingSequence);
 
     LSend.WriteData(AData, ALength);
 
@@ -269,6 +311,10 @@ begin
   // read the qport if we are a server
   if FSource = nsServer then
     AMessage.ReadShort;
+
+  // UDP spoofing protection (ioquake3)
+  if not FCompat and (Checksum(FChallenge, LSequence) <> AMessage.ReadLong) then
+    Exit(False);
 
   // read the fragment information
   if LFragmented then

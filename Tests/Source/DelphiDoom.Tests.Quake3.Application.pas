@@ -59,9 +59,15 @@ type
     [Test]
     procedure ComProtocol71DovrebbeValerePerServerEClient;
     [Test]
+    procedure ComLegacyProtocol68DovrebbeDareIlProfiloDiIoquake3;
+    [Test]
+    procedure UnComLegacyProtocolSconosciutoDovrebbeDirloEUsareIl68;
+    [Test]
     procedure UnComProtocolSconosciutoDovrebbeDirloEUsareIl68;
     [Test]
     procedure UnaDemoSenzaEstensioneDovrebbeCercarePrimaIlProtocolloDelProfilo;
+    [Test]
+    procedure IoQuake3DovrebbeCercarePrimaLaDemoDelLegacy;
     [Test]
     procedure UnaDemoDiOpenArenaDovrebbeAprirsiAncheColProtocollo68;
     [Test]
@@ -299,6 +305,38 @@ begin
   end;
 end;
 
+procedure TTestQ3Application.ComLegacyProtocol68DovrebbeDareIlProfiloDiIoquake3;
+var
+  LServer: TQ3DedicatedServer;
+begin
+  LServer := CreateServer(['-fs_basepath', FFolder, '+set', 'com_protocol', '71', '+set', 'com_legacyprotocol', '68',
+    '-frames', '1'], FOutput);
+  try
+    Assert.AreEqual(71, LServer.Parts.Server.Protocol);
+    Assert.AreEqual(68, LServer.Parts.Dummy.LegacyProtocol);
+    Assert.AreEqual('71', string(LServer.Parts.Console.CVars.VariableString('protocol')));
+    Assert.IsFalse(Text.Contains('not supported'), Text);
+  finally
+    LServer.Free;
+  end;
+end;
+
+procedure TTestQ3Application.UnComLegacyProtocolSconosciutoDovrebbeDirloEUsareIl68;
+var
+  LServer: TQ3DedicatedServer;
+begin
+  LServer := CreateServer(['-fs_basepath', FFolder, '+set', 'com_protocol', '71', '+set', 'com_legacyprotocol', '67',
+    '-frames', '1'], FOutput);
+  try
+    Assert.IsTrue(Text.Contains('com_protocol 71 is not supported'), Text);
+    Assert.AreEqual(68, LServer.Parts.Server.Protocol);
+    Assert.AreEqual(0, LServer.Parts.Dummy.LegacyProtocol);
+    Assert.AreEqual(0, LServer.Parts.Console.CVars.VariableIntegerValue('com_legacyprotocol'));
+  finally
+    LServer.Free;
+  end;
+end;
+
 procedure TTestQ3Application.UnComProtocolSconosciutoDovrebbeDirloEUsareIl68;
 var
   LServer: TQ3DedicatedServer;
@@ -330,6 +368,17 @@ begin
   finally
     LStream.Free;
   end;
+end;
+
+procedure TTestQ3Application.IoQuake3DovrebbeCercarePrimaLaDemoDelLegacy;
+begin
+  WriteEmptyDemo(TPath.Combine(FFolder, 'baseoa\demos\giro.dm_71'));
+  WriteEmptyDemo(TPath.Combine(FFolder, 'baseoa\demos\giro.dm_68'));
+  // CL_WalkDemoExt di ioquake3: com_legacyprotocol prima di com_protocol
+  Assert.AreEqual(Q3_EXIT_OK, Run(['-fs_basepath', FFolder, '-fs_homepath', TPath.Combine(FFolder, 'home'),
+    '+set', 'com_protocol', '71', '+set', 'com_legacyprotocol', '68', '+demo', 'giro', '-frames', '3']));
+  Assert.IsTrue(Text.Contains('Demo file: demos/giro.dm_68'), Text);
+  Assert.IsFalse(Text.Contains('demos/giro.dm_71'), Text);
 end;
 
 procedure TTestQ3Application.UnaDemoSenzaEstensioneDovrebbeCercarePrimaIlProtocolloDelProfilo;

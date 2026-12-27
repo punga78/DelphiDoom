@@ -190,7 +190,7 @@ implementation
 uses
   DelphiDoom.Collision.Q3.Types, DelphiDoom.Models.Static.Md3.Intf, DelphiDoom.Q3Host.Arguments,
   DelphiDoom.Q3Render.Scene.Types, DelphiDoom.Q3Render.Scene.Reader, DelphiDoom.Q3Render.Mark.Types,
-  DelphiDoom.Models.Md4.Intf, DelphiDoom.Models.Md4.Types;
+  DelphiDoom.Models.Md4.Intf, DelphiDoom.Models.Md4.Types, DelphiDoom.Models.Mdr.Intf, DelphiDoom.Models.Mdr.Types;
 
 resourcestring
   SNoSystem = 'The maker of the tables gave no system';
@@ -401,6 +401,8 @@ var
   LModel: IMd3Model;
   LSkeletal: IMd4Model;
   LLevel: TMd4Lod;
+  LBoned: IMdrModel;
+  LBonedLevel: TMdrLod;
   LName: AnsiString;
 begin
   // the inner renderer counts the call, whatever the answer
@@ -429,6 +431,16 @@ begin
         for LSurface := 0 to High(LLevel.Surfaces) do
           if LLevel.Surfaces[LSurface].Shader <> '' then
             FTable.FindShader(LLevel.Surfaces[LSurface].Shader, LIGHTMAP_NONE);
+      end;
+    // R_LoadMDR of ioquake3: the same, in the order of the file
+    LBoned := FModels.GetMdr(LHandle);
+    if Assigned(LBoned) then
+      for LLod := 0 to LBoned.NumLods - 1 do
+      begin
+        LBonedLevel := LBoned.Lods[LLod];
+        for LSurface := 0 to High(LBonedLevel.Surfaces) do
+          if LBonedLevel.Surfaces[LSurface].Shader <> '' then
+            FTable.FindShader(LBonedLevel.Surfaces[LSurface].Shader, LIGHTMAP_NONE);
       end;
   end;
 end;

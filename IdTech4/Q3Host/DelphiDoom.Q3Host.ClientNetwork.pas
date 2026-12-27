@@ -9,7 +9,11 @@
 {  NET_OutOfBandData). Copyright (C) 1999-2005 Id Software, Inc. This unit     }
 {  is derived from the Quake III Arena source code and is therefore            }
 {  available under the GNU General Public License, version 2 or (at your       }
-{  option) any later version.                                                  }
+{  option) any later version. The legacy protocol of ioquake3 (the client      }
+{  challenge of getchallenge, challengeResponse with three arguments, compat,  }
+{  connectResponse with the challenge, the netchan with the checksum, the xor  }
+{  only for compat) is based on cl_main.c and cl_net_chan.c of ioquake3 (GPL   }
+{  v2 or later).                                                               }
 {                                                                              }
 {******************************************************************************}
 {$Q-}
@@ -61,7 +65,16 @@ type
     FRecorder: IQ3ClientDemoRecorder;
     FHasDownloadRefusal: Boolean;
     FDownloadRefusal: string;
+    FLegacyProtocol: Integer;
+    FClientChallenge: Integer;
+    FGameName: AnsiString;
+    FCompat: Boolean;
     function IsWaitingForDemo: Boolean;
+    function IsIoquake3: Boolean;
+    procedure SendGetChallenge;
+    procedure Report(const AText: string);
+    procedure ChallengeResponse;
+    procedure ConnectResponse;
     procedure RecordMessage(const APayload: TBytes);
     procedure OutOfBand(const AText: AnsiString);
     procedure OutOfBandData(const AText: AnsiString);
@@ -110,17 +123,39 @@ type
     property NoDelta: Boolean read FNoDelta write FNoDelta;
     /// <summary>The demo that is being recorded; nil (the default): none</summary>
     property Recorder: IQ3ClientDemoRecorder read FRecorder write FRecorder;
+    /// <summary>
+    ///   com_legacyprotocol of ioquake3, read by Connect: 0 (the default) is the client of 1.32 and of OpenArena (one
+    ///   protocol, always on the channel of 1.32); above 0 the client of ioquake3, which asks with its own challenge,
+    ///   speaks the protocol of Connect with the checksum and falls back to this one (compat) with a server that
+    ///   answers another protocol or no protocol at all
+    /// </summary>
+    property LegacyProtocol: Integer read FLegacyProtocol write FLegacyProtocol;
+    /// <summary>
+    ///   clc.challenge of CL_Connect_f in ioquake3 (a random number there; the owner gives it): it goes with
+    ///   getchallenge and the answer of the server must repeat it
+    /// </summary>
+    property ClientChallenge: Integer read FClientChallenge write FClientChallenge;
+    /// <summary>com_gamename of the getchallenge of ioquake3; empty: Quake3Arena</summary>
+    property GameName: AnsiString read FGameName write FGameName;
+    /// <summary>clc.compat: the connection is on the channel of 1.32 (always for a client without legacy protocol)</summary>
+    property Compat: Boolean read FCompat;
   end;
 
 implementation
 
 uses
   DelphiDoom.Net.Q3.Factory, DelphiDoom.Net.Q3.HuffmanCompressor,
-  DelphiDoom.Net.Q3.InfoString, DelphiDoom.Net.Q3.PacketCrypt, DelphiDoom.Q3Host.NetTransportAdapter;
+  DelphiDoom.Net.Q3.InfoString, DelphiDoom.Net.Q3.PacketCrypt, DelphiDoom.Net.Q3.ProtocolProfile,
+  DelphiDoom.Q3Host.NetTransportAdapter;
 
 const
   // CS_SYSTEMINFO
   CS_SYSTEMINFO = 1;
+  // the Com_Printf of CL_ConnectionlessPacket of ioquake3
+  SProtocolFallback = 'Warning: Server reports protocol version %d, we have %d. Trying legacy protocol %d.';
+  SBadChallengeResponse = 'Bad challenge for challengeResponse. Ignored.';
+  SBadConnectResponse = 'Bad connectResponse received. Ignored.';
+  SConnectResponseBadChallenge = 'ConnectResponse with bad challenge received. Ignored.';
 
 function CAtoi(const AText: AnsiString): Integer;
 var
@@ -220,17 +255,59 @@ begin
   FConnection := TQ3ClientConnection.Connecting;
   FPrints := nil;
   FState.ClearState;
-  // CL_CheckForResend: getchallenge
-  OutOfBand('getchallenge');
+  // ioquake3: clc.challenge is the client's own until the server answers; a client of 1.32 is always compat
+  FCompat := not IsIoquake3;
+  FChallenge := 0;
+  if IsIoquake3 then
+    FChallenge := FClientChallenge;
+  // ioquake3 reads svc_voip*, 1.32 does not know them
+  FParser.SkipsVoip := IsIoquake3;
+  SendGetChallenge;
+end;
+
+function TQ3ClientNetwork.IsIoquake3: Boolean;
+begin
+  Result := FLegacyProtocol > 0;
+end;
+
+procedure TQ3ClientNetwork.Report(const AText: string);
+begin
+  if Assigned(FLog) then
+    FLog.Info(AText);
+end;
+
+// CL_CheckForResend: getchallenge (ioquake3: "getchallenge %d %s", clc.challenge and com_gamename)
+procedure TQ3ClientNetwork.SendGetChallenge;
+var
+  LGameName: AnsiString;
+begin
+  if not IsIoquake3 then
+  begin
+    OutOfBand('getchallenge');
+    Exit;
+  end;
+  LGameName := FGameName;
+  if LGameName = '' then
+    LGameName := AnsiString(TQ3ProtocolProfile.IOQUAKE3_GAME_NAME);
+  OutOfBand(AnsiString(Format('getchallenge %d %s', [FClientChallenge, string(LGameName)])));
 end;
 
 // CL_CheckForResend: connect "userinfo"
 procedure TQ3ClientNetwork.SendConnect;
 var
   LInfo: AnsiString;
+  LProtocol: Integer;
 begin
   LInfo := FUserinfo;
-  TQ3InfoString.SetValueForKey(LInfo, 'protocol', AnsiString(IntToStr(FProtocol)));
+  LProtocol := FProtocol;
+  if IsIoquake3 then
+  begin
+    if FLegacyProtocol = FProtocol then
+      FCompat := True;
+    if FCompat then
+      LProtocol := FLegacyProtocol;
+  end;
+  TQ3InfoString.SetValueForKey(LInfo, 'protocol', AnsiString(IntToStr(LProtocol)));
   TQ3InfoString.SetValueForKey(LInfo, 'qport', AnsiString(IntToStr(FQPort)));
   TQ3InfoString.SetValueForKey(LInfo, 'challenge', AnsiString(IntToStr(FChallenge)));
   OutOfBandData('connect "' + LInfo + '"');
@@ -239,7 +316,7 @@ end;
 procedure TQ3ClientNetwork.Resend;
 begin
   if FConnection = TQ3ClientConnection.Connecting then
-    OutOfBand('getchallenge')
+    SendGetChallenge
   else if FConnection = TQ3ClientConnection.Challenging then
     SendConnect;
 end;
@@ -275,23 +352,9 @@ begin
   FArguments.Tokenize(LText);
   LCommand := FArguments.Argv(0);
   if SameText(string(LCommand), 'challengeResponse') then
-  begin
-    if FConnection = TQ3ClientConnection.Connecting then
-    begin
-      FChallenge := CAtoi(FArguments.Argv(1));
-      FConnection := TQ3ClientConnection.Challenging;
-      SendConnect;
-    end;
-  end
+    ChallengeResponse
   else if SameText(string(LCommand), 'connectResponse') then
-  begin
-    if FConnection = TQ3ClientConnection.Challenging then
-    begin
-      // Netchan_Setup( NS_CLIENT, &clc.netchan, from, net_qport )
-      FNetchan.Setup(nsClient, TQ3NodeAddresses.FromNode(FNode, FLoopback), FQPort);
-      FConnection := TQ3ClientConnection.Connected;
-    end;
-  end
+    ConnectResponse
   else if SameText(string(LCommand), 'print') then
   begin
     SetLength(FPrints, Length(FPrints) + 1);
@@ -306,6 +369,70 @@ begin
   end;
 end;
 
+// challengeResponse of CL_ConnectionlessPacket. The transport reaches one server only, so the check of ioquake3 on
+// the address of a compat answer (NET_CompareAdr) always passes
+procedure TQ3ClientNetwork.ChallengeResponse;
+var
+  LText, LVersionText: AnsiString;
+  LChallenge, LVersion: Integer;
+begin
+  if FConnection <> TQ3ClientConnection.Connecting then
+    Exit;
+  if IsIoquake3 then
+  begin
+    LText := FArguments.Argv(2);
+    LChallenge := CAtoi(LText);
+    LVersionText := FArguments.Argv(3);
+    if LVersionText <> '' then
+    begin
+      LVersion := CAtoi(LVersionText);
+      if LVersion <> FProtocol then
+      begin
+        // the server is ioq3 but has a different protocol than we do: fall back to the protocol of 1.32
+        FCompat := True;
+        Report(Format(SProtocolFallback, [LVersion, FProtocol, FLegacyProtocol]));
+      end;
+    end
+    else
+      FCompat := True;
+    if not FCompat and ((LText = '') or (LChallenge <> FChallenge)) then
+    begin
+      Report(SBadChallengeResponse);
+      Exit;
+    end;
+  end;
+  // start sending challenge response instead of challenge request packets
+  FChallenge := CAtoi(FArguments.Argv(1));
+  FConnection := TQ3ClientConnection.Challenging;
+  SendConnect;
+end;
+
+// connectResponse of CL_ConnectionlessPacket
+procedure TQ3ClientNetwork.ConnectResponse;
+var
+  LText: AnsiString;
+begin
+  if FConnection <> TQ3ClientConnection.Challenging then
+    Exit;
+  if not FCompat then
+  begin
+    LText := FArguments.Argv(1);
+    if LText = '' then
+    begin
+      Report(SBadConnectResponse);
+      Exit;
+    end;
+    if CAtoi(LText) <> FChallenge then
+    begin
+      Report(SConnectResponseBadChallenge);
+      Exit;
+    end;
+  end;
+  // Netchan_Setup(NS_CLIENT, &clc.netchan, from, net_qport, clc.challenge, clc.compat)
+  FNetchan.Setup(nsClient, TQ3NodeAddresses.FromNode(FNode, FLoopback), FQPort, FChallenge, FCompat);
+  FConnection := TQ3ClientConnection.Connected;
+end;
+
 // CL_PacketEvent for a message of the netchan
 procedure TQ3ClientNetwork.SequencedPacket(AMessage: TQ3Message);
 var
@@ -316,11 +443,12 @@ begin
   // packet from the right server: make sure it is a valid, in sequence packet
   if not FNetchan.Process(AMessage) then
     Exit;
-  TQ3PacketCrypt.ClientDecode(AMessage, FChallenge,
-    function(ASequence: Integer): AnsiString
-    begin
-      Result := FState.ReliableCommand(ASequence);
-    end);
+  if FCompat then
+    TQ3PacketCrypt.ClientDecode(AMessage, FChallenge,
+      function(ASequence: Integer): AnsiString
+      begin
+        Result := FState.ReliableCommand(ASequence);
+      end);
   // clc.serverMessageSequence = LittleLong( *(int *)msg->data )
   FServerMessageSequence := AMessage.Data[0] or (AMessage.Data[1] shl 8) or (AMessage.Data[2] shl 16)
     or (AMessage.Data[3] shl 24);
@@ -412,12 +540,13 @@ begin
   try
     LMessage.Init(LBuffer, Length(LBuffer));
     LMessage.CurSize := Length(LData);
-    // CL_Netchan_Encode and Netchan_Transmit
-    TQ3PacketCrypt.ClientEncode(LMessage, FChallenge,
-      function(ASequence: Integer): AnsiString
-      begin
-        Result := FState.ServerCommandText(ASequence);
-      end);
+    // CL_Netchan_Encode (only on the channel of 1.32) and Netchan_Transmit
+    if FCompat then
+      TQ3PacketCrypt.ClientEncode(LMessage, FChallenge,
+        function(ASequence: Integer): AnsiString
+        begin
+          Result := FState.ServerCommandText(ASequence);
+        end);
     FNetchan.Transmit(LMessage.Data, LMessage.CurSize);
     // clients never really should have messages large enough to fragment, but in case they do, fire them all off
     while FNetchan.UnsentFragments do

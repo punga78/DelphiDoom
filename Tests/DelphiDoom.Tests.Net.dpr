@@ -79,6 +79,7 @@ uses
   DelphiDoom.Net.Q3.Factory in '..\IdTech4\NetQ3\DelphiDoom.Net.Q3.Factory.pas',
   DelphiDoom.Tests.Net.Q3Fakes in 'Source\DelphiDoom.Tests.Net.Q3Fakes.pas',
   DelphiDoom.Tests.Net.Q3Parity in 'Source\DelphiDoom.Tests.Net.Q3Parity.pas',
+  DelphiDoom.Tests.Net.Q3NetchanIoq3 in 'Source\DelphiDoom.Tests.Net.Q3NetchanIoq3.pas',
   DelphiDoom.Tests.Net.Q3 in 'Source\DelphiDoom.Tests.Net.Q3.pas',
   DelphiDoom.Tests.Net.Q3.InfoString in 'Source\DelphiDoom.Tests.Net.Q3.InfoString.pas',
   DelphiDoom.Tests.Net.Q3.ServerMessageParser in 'Source\DelphiDoom.Tests.Net.Q3.ServerMessageParser.pas',

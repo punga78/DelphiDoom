@@ -43,11 +43,12 @@ type
   public
     /// <summary>
     ///   AData is the whole file. The state is not owned. ATimedemo says whether the cvar timedemo is set,
-    ///   AMilliseconds is Sys_Milliseconds (for its report), ATimeNudge reads cl_timeNudge (nil: 0)
+    ///   AMilliseconds is Sys_Milliseconds (for its report), ATimeNudge reads cl_timeNudge (nil: 0). ASkipsVoip:
+    ///   the client of ioquake3, whose parser skips svc_voip* (TQ3ServerMessageParser.SkipsVoip)
     /// </summary>
     constructor Create(const AState: TQ3ClientState; const ACoder: IQ3HuffmanCoder; const AData: TBytes;
       const AMilliseconds: TFunc<Integer>; const ATimedemo: TFunc<Boolean> = nil;
-      const ATimeNudge: TFunc<Integer> = nil);
+      const ATimeNudge: TFunc<Integer> = nil; ASkipsVoip: Boolean = False);
     destructor Destroy; override;
     /// <inheritdoc/>
     function Start: Boolean;
@@ -78,7 +79,7 @@ uses
 
 constructor TQ3ClientDemoPlayer.Create(const AState: TQ3ClientState; const ACoder: IQ3HuffmanCoder;
   const AData: TBytes; const AMilliseconds: TFunc<Integer>; const ATimedemo: TFunc<Boolean>;
-  const ATimeNudge: TFunc<Integer>);
+  const ATimeNudge: TFunc<Integer>; ASkipsVoip: Boolean);
 var
   LSink: IQ3ServerMessageSink;
 begin
@@ -97,6 +98,7 @@ begin
   FPlayerCodec := TQ3NetFactory.CreatePlayerStateCodec;
   LSink := TQ3ClientMessageSink.Create(AState);
   FParser := TQ3NetFactory.CreateServerMessageParser(ACoder, FEntityCodec, FPlayerCodec, LSink);
+  FParser.SkipsVoip := ASkipsVoip;
   FTime := TQ3ClientServerTime.Create(AState, ATimeNudge);
   FTime.DemoRead := ReadMessage;
   FTime.Timedemo := ATimedemo;

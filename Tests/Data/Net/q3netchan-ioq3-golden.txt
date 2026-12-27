@@ -1,0 +1,280 @@
+c1.k0 setup sock=0 qport=4242 in=0 out=1 challenge=0 compat=1
+c1.k0 small packet 0 sock=0 len=106 fnv=4a969dce head=0100000092101f262d343b424950575e
+c1.k0 small packet 1 sock=0 len=6 fnv=bd33f77d head=020000009210
+c1.k0 small packet 2 sock=0 len=1305 fnv=2eb95f13 head=0300000092105d646b727980878e959c
+c1.k0 small process 0 -> 1 dropped=0 in=1 fragseq=0 fraglen=0 size=106 readcount=6 fnv=4a969dce
+c1.k0 small process 1 -> 1 dropped=0 in=2 fragseq=0 fraglen=0 size=6 readcount=6 fnv=bd33f77d
+c1.k0 small process 2 -> 1 dropped=0 in=3 fragseq=0 fraglen=0 size=1305 readcount=6 fnv=2eb95f13
+c1.k0 small.dup process 1 -> 0 dropped=0 in=3 fragseq=0 fraglen=0 size=6 readcount=6 fnv=bd33f77d
+c1.k0 big packet 0 sock=0 len=1310 fnv=bfe2d6f0 head=04000080921000001405d9e0e7eef5fc
+c1.k0 big packet 1 sock=0 len=1310 fnv=3423ff1f head=040000809210140514056a71787f868d
+c1.k0 big packet 2 sock=0 len=410 fnv=53c295a6 head=040000809210280a9001fb020910171e
+c1.k0 big process 0 -> 0 dropped=0 in=3 fragseq=4 fraglen=1300 size=1310 readcount=10 fnv=bfe2d6f0
+c1.k0 big process 1 -> 0 dropped=0 in=3 fragseq=4 fraglen=2600 size=1310 readcount=10 fnv=3423ff1f
+c1.k0 big process 2 -> 1 dropped=0 in=4 fragseq=4 fraglen=0 size=3004 readcount=4 fnv=6fc382e1
+c1.k0 exact packet 0 sock=0 len=1310 fnv=8d86c29d head=05000080921000001405f8ff060d141b
+c1.k0 exact packet 1 sock=0 len=1310 fnv=93be3f06 head=050000809210140514058990979ea5ac
+c1.k0 exact packet 2 sock=0 len=10 fnv=35bd6e8c head=050000809210280a0000
+c1.k0 exact process 0 -> 0 dropped=0 in=4 fragseq=5 fraglen=1300 size=1310 readcount=10 fnv=8d86c29d
+c1.k0 exact process 1 -> 0 dropped=0 in=4 fragseq=5 fraglen=2600 size=1310 readcount=10 fnv=93be3f06
+c1.k0 exact process 2 -> 1 dropped=0 in=5 fragseq=5 fraglen=0 size=2604 readcount=4 fnv=523fb340
+c1.k0 server packet 0 sock=1 len=54 fnv=5af99a35 head=01000000d1d8dfe6edf4fb020910171e
+c1.k0 server packet 1 sock=1 len=1308 fnv=cc151ae8 head=0200008000001405f0f7fe050c131a21
+c1.k0 server packet 2 sock=1 len=708 fnv=2195b0ea head=020000801405bc0281888f969da4abb2
+c1.k0 client process 0 -> 1 dropped=0 in=1 fragseq=0 fraglen=0 size=54 readcount=4 fnv=5af99a35
+c1.k0 client process 1 -> 0 dropped=0 in=1 fragseq=2 fraglen=1300 size=1308 readcount=8 fnv=cc151ae8
+c1.k0 client process 2 -> 1 dropped=0 in=2 fragseq=2 fraglen=0 size=2004 readcount=4 fnv=ca143007
+c1.k0 spoof process 0 -> 1 dropped=5 in=6 fragseq=0 fraglen=0 size=26 readcount=6 fnv=d7ad88f1
+c1.k0 spoof process 1 -> 0 dropped=0 in=6 fragseq=7 fraglen=1300 size=1310 readcount=10 fnv=8e5d4083
+c1.k0 spoof process 2 -> 1 dropped=0 in=7 fragseq=7 fraglen=0 size=1504 readcount=4 fnv=4f977976
+c1.k0 tamper process 0 -> 1 dropped=5 in=6 fragseq=0 fraglen=0 size=26 readcount=6 fnv=8139189c
+c1.k0 tamper.fixed process 0 -> 0 dropped=5 in=6 fragseq=0 fraglen=0 size=26 readcount=6 fnv=d7ad88f1
+c1.k0 wrap packet 0 sock=0 len=11 fnv=f16db1e3 head=feffff7f92100f161d242b
+c1.k0 wrap packet 1 sock=0 len=11 fnv=f768ca0f head=ffffff7f92102e353c434a
+c1.k0 wrap process 0 -> 1 dropped=0 in=2147483646 fragseq=5 fraglen=0 size=11 readcount=6 fnv=f16db1e3
+c1.k0 wrap process 1 -> 1 dropped=0 in=2147483647 fragseq=5 fraglen=0 size=11 readcount=6 fnv=f768ca0f
+c1.k12345 setup sock=0 qport=4242 in=0 out=1 challenge=12345 compat=1
+c1.k12345 small packet 0 sock=0 len=106 fnv=4a969dce head=0100000092101f262d343b424950575e
+c1.k12345 small packet 1 sock=0 len=6 fnv=bd33f77d head=020000009210
+c1.k12345 small packet 2 sock=0 len=1305 fnv=2eb95f13 head=0300000092105d646b727980878e959c
+c1.k12345 small process 0 -> 1 dropped=0 in=1 fragseq=0 fraglen=0 size=106 readcount=6 fnv=4a969dce
+c1.k12345 small process 1 -> 1 dropped=0 in=2 fragseq=0 fraglen=0 size=6 readcount=6 fnv=bd33f77d
+c1.k12345 small process 2 -> 1 dropped=0 in=3 fragseq=0 fraglen=0 size=1305 readcount=6 fnv=2eb95f13
+c1.k12345 small.dup process 1 -> 0 dropped=0 in=3 fragseq=0 fraglen=0 size=6 readcount=6 fnv=bd33f77d
+c1.k12345 big packet 0 sock=0 len=1310 fnv=bfe2d6f0 head=04000080921000001405d9e0e7eef5fc
+c1.k12345 big packet 1 sock=0 len=1310 fnv=3423ff1f head=040000809210140514056a71787f868d
+c1.k12345 big packet 2 sock=0 len=410 fnv=53c295a6 head=040000809210280a9001fb020910171e
+c1.k12345 big process 0 -> 0 dropped=0 in=3 fragseq=4 fraglen=1300 size=1310 readcount=10 fnv=bfe2d6f0
+c1.k12345 big process 1 -> 0 dropped=0 in=3 fragseq=4 fraglen=2600 size=1310 readcount=10 fnv=3423ff1f
+c1.k12345 big process 2 -> 1 dropped=0 in=4 fragseq=4 fraglen=0 size=3004 readcount=4 fnv=6fc382e1
+c1.k12345 exact packet 0 sock=0 len=1310 fnv=8d86c29d head=05000080921000001405f8ff060d141b
+c1.k12345 exact packet 1 sock=0 len=1310 fnv=93be3f06 head=050000809210140514058990979ea5ac
+c1.k12345 exact packet 2 sock=0 len=10 fnv=35bd6e8c head=050000809210280a0000
+c1.k12345 exact process 0 -> 0 dropped=0 in=4 fragseq=5 fraglen=1300 size=1310 readcount=10 fnv=8d86c29d
+c1.k12345 exact process 1 -> 0 dropped=0 in=4 fragseq=5 fraglen=2600 size=1310 readcount=10 fnv=93be3f06
+c1.k12345 exact process 2 -> 1 dropped=0 in=5 fragseq=5 fraglen=0 size=2604 readcount=4 fnv=523fb340
+c1.k12345 server packet 0 sock=1 len=54 fnv=5af99a35 head=01000000d1d8dfe6edf4fb020910171e
+c1.k12345 server packet 1 sock=1 len=1308 fnv=cc151ae8 head=0200008000001405f0f7fe050c131a21
+c1.k12345 server packet 2 sock=1 len=708 fnv=2195b0ea head=020000801405bc0281888f969da4abb2
+c1.k12345 client process 0 -> 1 dropped=0 in=1 fragseq=0 fraglen=0 size=54 readcount=4 fnv=5af99a35
+c1.k12345 client process 1 -> 0 dropped=0 in=1 fragseq=2 fraglen=1300 size=1308 readcount=8 fnv=cc151ae8
+c1.k12345 client process 2 -> 1 dropped=0 in=2 fragseq=2 fraglen=0 size=2004 readcount=4 fnv=ca143007
+c1.k12345 spoof process 0 -> 1 dropped=5 in=6 fragseq=0 fraglen=0 size=26 readcount=6 fnv=d7ad88f1
+c1.k12345 spoof process 1 -> 0 dropped=0 in=6 fragseq=7 fraglen=1300 size=1310 readcount=10 fnv=8e5d4083
+c1.k12345 spoof process 2 -> 1 dropped=0 in=7 fragseq=7 fraglen=0 size=1504 readcount=4 fnv=4f977976
+c1.k12345 tamper process 0 -> 1 dropped=5 in=6 fragseq=0 fraglen=0 size=26 readcount=6 fnv=8139189c
+c1.k12345 tamper.fixed process 0 -> 0 dropped=5 in=6 fragseq=0 fraglen=0 size=26 readcount=6 fnv=d7ad88f1
+c1.k12345 wrap packet 0 sock=0 len=11 fnv=f16db1e3 head=feffff7f92100f161d242b
+c1.k12345 wrap packet 1 sock=0 len=11 fnv=f768ca0f head=ffffff7f92102e353c434a
+c1.k12345 wrap process 0 -> 1 dropped=0 in=2147483646 fragseq=5 fraglen=0 size=11 readcount=6 fnv=f16db1e3
+c1.k12345 wrap process 1 -> 1 dropped=0 in=2147483647 fragseq=5 fraglen=0 size=11 readcount=6 fnv=f768ca0f
+c0.k0 setup sock=0 qport=4242 in=0 out=1 challenge=0 compat=0
+c0.k0 small packet 0 sock=0 len=110 fnv=650ec36e head=010000009210000000001f262d343b42
+c0.k0 small packet 1 sock=0 len=10 fnv=f3d7324d head=02000000921000000000
+c0.k0 small packet 2 sock=0 len=1309 fnv=397212d3 head=030000009210000000005d646b727980
+c0.k0 small process 0 -> 1 dropped=0 in=1 fragseq=0 fraglen=0 size=110 readcount=10 fnv=650ec36e
+c0.k0 small process 1 -> 1 dropped=0 in=2 fragseq=0 fraglen=0 size=10 readcount=10 fnv=f3d7324d
+c0.k0 small process 2 -> 1 dropped=0 in=3 fragseq=0 fraglen=0 size=1309 readcount=10 fnv=397212d3
+c0.k0 small.dup process 1 -> 0 dropped=0 in=3 fragseq=0 fraglen=0 size=10 readcount=10 fnv=f3d7324d
+c0.k0 big packet 0 sock=0 len=1314 fnv=4838b6a0 head=0400008092100000000000001405d9e0
+c0.k0 big packet 1 sock=0 len=1314 fnv=957806ef head=04000080921000000000140514056a71
+c0.k0 big packet 2 sock=0 len=414 fnv=1ee737f6 head=04000080921000000000280a9001fb02
+c0.k0 big process 0 -> 0 dropped=0 in=3 fragseq=4 fraglen=1300 size=1314 readcount=14 fnv=4838b6a0
+c0.k0 big process 1 -> 0 dropped=0 in=3 fragseq=4 fraglen=2600 size=1314 readcount=14 fnv=957806ef
+c0.k0 big process 2 -> 1 dropped=0 in=4 fragseq=4 fraglen=0 size=3004 readcount=4 fnv=6fc382e1
+c0.k0 exact packet 0 sock=0 len=1314 fnv=a5585cbd head=0500008092100000000000001405f8ff
+c0.k0 exact packet 1 sock=0 len=1314 fnv=3d9cb526 head=05000080921000000000140514058990
+c0.k0 exact packet 2 sock=0 len=14 fnv=ce3631ec head=05000080921000000000280a0000
+c0.k0 exact process 0 -> 0 dropped=0 in=4 fragseq=5 fraglen=1300 size=1314 readcount=14 fnv=a5585cbd
+c0.k0 exact process 1 -> 0 dropped=0 in=4 fragseq=5 fraglen=2600 size=1314 readcount=14 fnv=3d9cb526
+c0.k0 exact process 2 -> 1 dropped=0 in=5 fragseq=5 fraglen=0 size=2604 readcount=4 fnv=523fb340
+c0.k0 server packet 0 sock=1 len=58 fnv=872ab3f5 head=0100000000000000d1d8dfe6edf4fb02
+c0.k0 server packet 1 sock=1 len=1312 fnv=2d4a9af8 head=020000800000000000001405f0f7fe05
+c0.k0 server packet 2 sock=1 len=712 fnv=3b148f1a head=02000080000000001405bc0281888f96
+c0.k0 client process 0 -> 1 dropped=0 in=1 fragseq=0 fraglen=0 size=58 readcount=8 fnv=872ab3f5
+c0.k0 client process 1 -> 0 dropped=0 in=1 fragseq=2 fraglen=1300 size=1312 readcount=12 fnv=2d4a9af8
+c0.k0 client process 2 -> 1 dropped=0 in=2 fragseq=2 fraglen=0 size=2004 readcount=4 fnv=ca143007
+c0.k0 spoof process 0 -> 0 dropped=0 in=0 fragseq=0 fraglen=0 size=30 readcount=10 fnv=8f655661
+c0.k0 spoof process 1 -> 0 dropped=0 in=0 fragseq=0 fraglen=0 size=1314 readcount=10 fnv=c5f9f483
+c0.k0 spoof process 2 -> 0 dropped=0 in=0 fragseq=0 fraglen=0 size=214 readcount=10 fnv=68904633
+c0.k0 tamper process 0 -> 0 dropped=0 in=0 fragseq=0 fraglen=0 size=30 readcount=10 fnv=ad50931c
+c0.k0 tamper.fixed process 0 -> 1 dropped=5 in=6 fragseq=0 fraglen=0 size=30 readcount=10 fnv=8f655661
+c0.k0 wrap packet 0 sock=0 len=15 fnv=98005c43 head=feffff7f9210000000000f161d242b
+c0.k0 wrap packet 1 sock=0 len=15 fnv=057616df head=ffffff7f9210000000002e353c434a
+c0.k0 wrap process 0 -> 1 dropped=0 in=2147483646 fragseq=5 fraglen=0 size=15 readcount=10 fnv=98005c43
+c0.k0 wrap process 1 -> 1 dropped=0 in=2147483647 fragseq=5 fraglen=0 size=15 readcount=10 fnv=057616df
+c0.k12345 setup sock=0 qport=4242 in=0 out=1 challenge=12345 compat=0
+c0.k12345 small packet 0 sock=0 len=110 fnv=650ec36e head=010000009210000000001f262d343b42
+c0.k12345 small packet 1 sock=0 len=10 fnv=5fa9bc06 head=0200000092104b500000
+c0.k12345 small packet 2 sock=0 len=1309 fnv=b888c48d head=03000000921092a000005d646b727980
+c0.k12345 small process 0 -> 1 dropped=0 in=1 fragseq=0 fraglen=0 size=110 readcount=10 fnv=650ec36e
+c0.k12345 small process 1 -> 1 dropped=0 in=2 fragseq=0 fraglen=0 size=10 readcount=10 fnv=5fa9bc06
+c0.k12345 small process 2 -> 1 dropped=0 in=3 fragseq=0 fraglen=0 size=1309 readcount=10 fnv=b888c48d
+c0.k12345 small.dup process 1 -> 0 dropped=0 in=3 fragseq=0 fraglen=0 size=10 readcount=10 fnv=5fa9bc06
+c0.k12345 big packet 0 sock=0 len=1314 fnv=697bdae5 head=040000809210ddf0000000001405d9e0
+c0.k12345 big packet 1 sock=0 len=1314 fnv=43d45bbe head=040000809210ddf00000140514056a71
+c0.k12345 big packet 2 sock=0 len=414 fnv=dbadaf13 head=040000809210ddf00000280a9001fb02
+c0.k12345 big process 0 -> 0 dropped=0 in=3 fragseq=4 fraglen=1300 size=1314 readcount=14 fnv=697bdae5
+c0.k12345 big process 1 -> 0 dropped=0 in=3 fragseq=4 fraglen=2600 size=1314 readcount=14 fnv=43d45bbe
+c0.k12345 big process 2 -> 1 dropped=0 in=4 fragseq=4 fraglen=0 size=3004 readcount=4 fnv=6fc382e1
+c0.k12345 exact packet 0 sock=0 len=1314 fnv=f6b9145a head=05000080921024c1000000001405f8ff
+c0.k12345 exact packet 1 sock=0 len=1314 fnv=b9921101 head=05000080921024c10000140514058990
+c0.k12345 exact packet 2 sock=0 len=14 fnv=8bdf6b0b head=05000080921024c10000280a0000
+c0.k12345 exact process 0 -> 0 dropped=0 in=4 fragseq=5 fraglen=1300 size=1314 readcount=14 fnv=f6b9145a
+c0.k12345 exact process 1 -> 0 dropped=0 in=4 fragseq=5 fraglen=2600 size=1314 readcount=14 fnv=b9921101
+c0.k12345 exact process 2 -> 1 dropped=0 in=5 fragseq=5 fraglen=0 size=2604 readcount=4 fnv=523fb340
+c0.k12345 server packet 0 sock=1 len=58 fnv=872ab3f5 head=0100000000000000d1d8dfe6edf4fb02
+c0.k12345 server packet 1 sock=1 len=1312 fnv=b30bc8e7 head=020000804b50000000001405f0f7fe05
+c0.k12345 server packet 2 sock=1 len=712 fnv=53fd5f01 head=020000804b5000001405bc0281888f96
+c0.k12345 client process 0 -> 1 dropped=0 in=1 fragseq=0 fraglen=0 size=58 readcount=8 fnv=872ab3f5
+c0.k12345 client process 1 -> 0 dropped=0 in=1 fragseq=2 fraglen=1300 size=1312 readcount=12 fnv=b30bc8e7
+c0.k12345 client process 2 -> 1 dropped=0 in=2 fragseq=2 fraglen=0 size=2004 readcount=4 fnv=ca143007
+c0.k12345 spoof process 0 -> 0 dropped=0 in=0 fragseq=0 fraglen=0 size=30 readcount=10 fnv=ff80c1cc
+c0.k12345 spoof process 1 -> 0 dropped=0 in=0 fragseq=0 fraglen=0 size=1314 readcount=10 fnv=976912ab
+c0.k12345 spoof process 2 -> 0 dropped=0 in=0 fragseq=0 fraglen=0 size=214 readcount=10 fnv=577603cb
+c0.k12345 tamper process 0 -> 0 dropped=0 in=0 fragseq=0 fraglen=0 size=30 readcount=10 fnv=bc8ae205
+c0.k12345 tamper.fixed process 0 -> 1 dropped=5 in=6 fragseq=0 fraglen=0 size=30 readcount=10 fnv=ff80c1cc
+c0.k12345 wrap packet 0 sock=0 len=15 fnv=bf79978f head=feffff7f9210b7afff7f0f161d242b
+c0.k12345 wrap packet 1 sock=0 len=15 fnv=e0295d74 head=ffffff7f9210feffff7f2e353c434a
+c0.k12345 wrap process 0 -> 1 dropped=0 in=2147483646 fragseq=5 fraglen=0 size=15 readcount=10 fnv=bf79978f
+c0.k12345 wrap process 1 -> 1 dropped=0 in=2147483647 fragseq=5 fraglen=0 size=15 readcount=10 fnv=e0295d74
+c0.k-1 setup sock=0 qport=4242 in=0 out=1 challenge=-1 compat=0
+c0.k-1 small packet 0 sock=0 len=110 fnv=650ec36e head=010000009210000000001f262d343b42
+c0.k-1 small packet 1 sock=0 len=10 fnv=a3aaf33c head=02000000921001000000
+c0.k-1 small packet 2 sock=0 len=1309 fnv=51415b5d head=030000009210020000005d646b727980
+c0.k-1 small process 0 -> 1 dropped=0 in=1 fragseq=0 fraglen=0 size=110 readcount=10 fnv=650ec36e
+c0.k-1 small process 1 -> 1 dropped=0 in=2 fragseq=0 fraglen=0 size=10 readcount=10 fnv=a3aaf33c
+c0.k-1 small process 2 -> 1 dropped=0 in=3 fragseq=0 fraglen=0 size=1309 readcount=10 fnv=51415b5d
+c0.k-1 small.dup process 1 -> 0 dropped=0 in=3 fragseq=0 fraglen=0 size=10 readcount=10 fnv=a3aaf33c
+c0.k-1 big packet 0 sock=0 len=1314 fnv=21d18947 head=0400008092100300000000001405d9e0
+c0.k-1 big packet 1 sock=0 len=1314 fnv=0fb9a440 head=04000080921003000000140514056a71
+c0.k-1 big packet 2 sock=0 len=414 fnv=6d20b771 head=04000080921003000000280a9001fb02
+c0.k-1 big process 0 -> 0 dropped=0 in=3 fragseq=4 fraglen=1300 size=1314 readcount=14 fnv=21d18947
+c0.k-1 big process 1 -> 0 dropped=0 in=3 fragseq=4 fraglen=2600 size=1314 readcount=14 fnv=0fb9a440
+c0.k-1 big process 2 -> 1 dropped=0 in=4 fragseq=4 fraglen=0 size=3004 readcount=4 fnv=6fc382e1
+c0.k-1 exact packet 0 sock=0 len=1314 fnv=8e10dcb1 head=0500008092100400000000001405f8ff
+c0.k-1 exact packet 1 sock=0 len=1314 fnv=fb1bdeda head=05000080921004000000140514058990
+c0.k-1 exact packet 2 sock=0 len=14 fnv=43bbae70 head=05000080921004000000280a0000
+c0.k-1 exact process 0 -> 0 dropped=0 in=4 fragseq=5 fraglen=1300 size=1314 readcount=14 fnv=8e10dcb1
+c0.k-1 exact process 1 -> 0 dropped=0 in=4 fragseq=5 fraglen=2600 size=1314 readcount=14 fnv=fb1bdeda
+c0.k-1 exact process 2 -> 1 dropped=0 in=5 fragseq=5 fraglen=0 size=2604 readcount=4 fnv=523fb340
+c0.k-1 server packet 0 sock=1 len=58 fnv=872ab3f5 head=0100000000000000d1d8dfe6edf4fb02
+c0.k-1 server packet 1 sock=1 len=1312 fnv=6859ad11 head=020000800100000000001405f0f7fe05
+c0.k-1 server packet 2 sock=1 len=712 fnv=74f527c7 head=02000080010000001405bc0281888f96
+c0.k-1 client process 0 -> 1 dropped=0 in=1 fragseq=0 fraglen=0 size=58 readcount=8 fnv=872ab3f5
+c0.k-1 client process 1 -> 0 dropped=0 in=1 fragseq=2 fraglen=1300 size=1312 readcount=12 fnv=6859ad11
+c0.k-1 client process 2 -> 1 dropped=0 in=2 fragseq=2 fraglen=0 size=2004 readcount=4 fnv=ca143007
+c0.k-1 spoof process 0 -> 0 dropped=0 in=0 fragseq=0 fraglen=0 size=30 readcount=10 fnv=b98d4498
+c0.k-1 spoof process 1 -> 0 dropped=0 in=0 fragseq=0 fraglen=0 size=1314 readcount=10 fnv=355c61e1
+c0.k-1 spoof process 2 -> 0 dropped=0 in=0 fragseq=0 fraglen=0 size=214 readcount=10 fnv=f1ca83a9
+c0.k-1 tamper process 0 -> 0 dropped=0 in=0 fragseq=0 fraglen=0 size=30 readcount=10 fnv=e921a21d
+c0.k-1 tamper.fixed process 0 -> 1 dropped=5 in=6 fragseq=0 fraglen=0 size=30 readcount=10 fnv=b98d4498
+c0.k-1 wrap packet 0 sock=0 len=15 fnv=5e09d545 head=feffff7f9210fdffff7f0f161d242b
+c0.k-1 wrap packet 1 sock=0 len=15 fnv=e0295d74 head=ffffff7f9210feffff7f2e353c434a
+c0.k-1 wrap process 0 -> 1 dropped=0 in=2147483646 fragseq=5 fraglen=0 size=15 readcount=10 fnv=5e09d545
+c0.k-1 wrap process 1 -> 1 dropped=0 in=2147483647 fragseq=5 fraglen=0 size=15 readcount=10 fnv=e0295d74
+c0.k2147483647 setup sock=0 qport=4242 in=0 out=1 challenge=2147483647 compat=0
+c0.k2147483647 small packet 0 sock=0 len=110 fnv=650ec36e head=010000009210000000001f262d343b42
+c0.k2147483647 small packet 1 sock=0 len=10 fnv=23abbcbc head=02000000921001000080
+c0.k2147483647 small packet 2 sock=0 len=1309 fnv=51415b5d head=030000009210020000005d646b727980
+c0.k2147483647 small process 0 -> 1 dropped=0 in=1 fragseq=0 fraglen=0 size=110 readcount=10 fnv=650ec36e
+c0.k2147483647 small process 1 -> 1 dropped=0 in=2 fragseq=0 fraglen=0 size=10 readcount=10 fnv=23abbcbc
+c0.k2147483647 small process 2 -> 1 dropped=0 in=3 fragseq=0 fraglen=0 size=1309 readcount=10 fnv=51415b5d
+c0.k2147483647 small.dup process 1 -> 0 dropped=0 in=3 fragseq=0 fraglen=0 size=10 readcount=10 fnv=23abbcbc
+c0.k2147483647 big packet 0 sock=0 len=1314 fnv=3bda3cc7 head=0400008092100300008000001405d9e0
+c0.k2147483647 big packet 1 sock=0 len=1314 fnv=377a49c0 head=04000080921003000080140514056a71
+c0.k2147483647 big packet 2 sock=0 len=414 fnv=b2405ff1 head=04000080921003000080280a9001fb02
+c0.k2147483647 big process 0 -> 0 dropped=0 in=3 fragseq=4 fraglen=1300 size=1314 readcount=14 fnv=3bda3cc7
+c0.k2147483647 big process 1 -> 0 dropped=0 in=3 fragseq=4 fraglen=2600 size=1314 readcount=14 fnv=377a49c0
+c0.k2147483647 big process 2 -> 1 dropped=0 in=4 fragseq=4 fraglen=0 size=3004 readcount=4 fnv=6fc382e1
+c0.k2147483647 exact packet 0 sock=0 len=1314 fnv=8e10dcb1 head=0500008092100400000000001405f8ff
+c0.k2147483647 exact packet 1 sock=0 len=1314 fnv=fb1bdeda head=05000080921004000000140514058990
+c0.k2147483647 exact packet 2 sock=0 len=14 fnv=43bbae70 head=05000080921004000000280a0000
+c0.k2147483647 exact process 0 -> 0 dropped=0 in=4 fragseq=5 fraglen=1300 size=1314 readcount=14 fnv=8e10dcb1
+c0.k2147483647 exact process 1 -> 0 dropped=0 in=4 fragseq=5 fraglen=2600 size=1314 readcount=14 fnv=fb1bdeda
+c0.k2147483647 exact process 2 -> 1 dropped=0 in=5 fragseq=5 fraglen=0 size=2604 readcount=4 fnv=523fb340
+c0.k2147483647 server packet 0 sock=1 len=58 fnv=872ab3f5 head=0100000000000000d1d8dfe6edf4fb02
+c0.k2147483647 server packet 1 sock=1 len=1312 fnv=d12ac691 head=020000800100008000001405f0f7fe05
+c0.k2147483647 server packet 2 sock=1 len=712 fnv=832a2247 head=02000080010000801405bc0281888f96
+c0.k2147483647 client process 0 -> 1 dropped=0 in=1 fragseq=0 fraglen=0 size=58 readcount=8 fnv=872ab3f5
+c0.k2147483647 client process 1 -> 0 dropped=0 in=1 fragseq=2 fraglen=1300 size=1312 readcount=12 fnv=d12ac691
+c0.k2147483647 client process 2 -> 1 dropped=0 in=2 fragseq=2 fraglen=0 size=2004 readcount=4 fnv=ca143007
+c0.k2147483647 spoof process 0 -> 0 dropped=0 in=0 fragseq=0 fraglen=0 size=30 readcount=10 fnv=5b5bc418
+c0.k2147483647 spoof process 1 -> 0 dropped=0 in=0 fragseq=0 fraglen=0 size=1314 readcount=10 fnv=355c61e1
+c0.k2147483647 spoof process 2 -> 0 dropped=0 in=0 fragseq=0 fraglen=0 size=214 readcount=10 fnv=f1ca83a9
+c0.k2147483647 tamper process 0 -> 0 dropped=0 in=0 fragseq=0 fraglen=0 size=30 readcount=10 fnv=8aea2f9d
+c0.k2147483647 tamper.fixed process 0 -> 1 dropped=5 in=6 fragseq=0 fraglen=0 size=30 readcount=10 fnv=5b5bc418
+c0.k2147483647 wrap packet 0 sock=0 len=15 fnv=330dd8c5 head=feffff7f9210fdffffff0f161d242b
+c0.k2147483647 wrap packet 1 sock=0 len=15 fnv=e0295d74 head=ffffff7f9210feffff7f2e353c434a
+c0.k2147483647 wrap process 0 -> 1 dropped=0 in=2147483646 fragseq=5 fraglen=0 size=15 readcount=10 fnv=330dd8c5
+c0.k2147483647 wrap process 1 -> 1 dropped=0 in=2147483647 fragseq=5 fraglen=0 size=15 readcount=10 fnv=e0295d74
+c0.k-2147483647 setup sock=0 qport=4242 in=0 out=1 challenge=-2147483647 compat=0
+c0.k-2147483647 small packet 0 sock=0 len=110 fnv=650ec36e head=010000009210000000001f262d343b42
+c0.k-2147483647 small packet 1 sock=0 len=10 fnv=c402a7de head=02000000921003000080
+c0.k-2147483647 small packet 2 sock=0 len=1309 fnv=51415b5d head=030000009210020000005d646b727980
+c0.k-2147483647 small process 0 -> 1 dropped=0 in=1 fragseq=0 fraglen=0 size=110 readcount=10 fnv=650ec36e
+c0.k-2147483647 small process 1 -> 1 dropped=0 in=2 fragseq=0 fraglen=0 size=10 readcount=10 fnv=c402a7de
+c0.k-2147483647 small process 2 -> 1 dropped=0 in=3 fragseq=0 fraglen=0 size=1309 readcount=10 fnv=51415b5d
+c0.k-2147483647 small.dup process 1 -> 0 dropped=0 in=3 fragseq=0 fraglen=0 size=10 readcount=10 fnv=c402a7de
+c0.k-2147483647 big packet 0 sock=0 len=1314 fnv=d4e35bed head=0400008092100500008000001405d9e0
+c0.k-2147483647 big packet 1 sock=0 len=1314 fnv=522b2846 head=04000080921005000080140514056a71
+c0.k-2147483647 big packet 2 sock=0 len=414 fnv=9657ebeb head=04000080921005000080280a9001fb02
+c0.k-2147483647 big process 0 -> 0 dropped=0 in=3 fragseq=4 fraglen=1300 size=1314 readcount=14 fnv=d4e35bed
+c0.k-2147483647 big process 1 -> 0 dropped=0 in=3 fragseq=4 fraglen=2600 size=1314 readcount=14 fnv=522b2846
+c0.k-2147483647 big process 2 -> 1 dropped=0 in=4 fragseq=4 fraglen=0 size=3004 readcount=4 fnv=6fc382e1
+c0.k-2147483647 exact packet 0 sock=0 len=1314 fnv=8e10dcb1 head=0500008092100400000000001405f8ff
+c0.k-2147483647 exact packet 1 sock=0 len=1314 fnv=fb1bdeda head=05000080921004000000140514058990
+c0.k-2147483647 exact packet 2 sock=0 len=14 fnv=43bbae70 head=05000080921004000000280a0000
+c0.k-2147483647 exact process 0 -> 0 dropped=0 in=4 fragseq=5 fraglen=1300 size=1314 readcount=14 fnv=8e10dcb1
+c0.k-2147483647 exact process 1 -> 0 dropped=0 in=4 fragseq=5 fraglen=2600 size=1314 readcount=14 fnv=fb1bdeda
+c0.k-2147483647 exact process 2 -> 1 dropped=0 in=5 fragseq=5 fraglen=0 size=2604 readcount=4 fnv=523fb340
+c0.k-2147483647 server packet 0 sock=1 len=58 fnv=872ab3f5 head=0100000000000000d1d8dfe6edf4fb02
+c0.k-2147483647 server packet 1 sock=1 len=1312 fnv=e8f2ae6f head=020000800300008000001405f0f7fe05
+c0.k-2147483647 server packet 2 sock=1 len=712 fnv=311f5539 head=02000080030000801405bc0281888f96
+c0.k-2147483647 client process 0 -> 1 dropped=0 in=1 fragseq=0 fraglen=0 size=58 readcount=8 fnv=872ab3f5
+c0.k-2147483647 client process 1 -> 0 dropped=0 in=1 fragseq=2 fraglen=1300 size=1312 readcount=12 fnv=e8f2ae6f
+c0.k-2147483647 client process 2 -> 1 dropped=0 in=2 fragseq=2 fraglen=0 size=2004 readcount=4 fnv=ca143007
+c0.k-2147483647 spoof process 0 -> 0 dropped=0 in=0 fragseq=0 fraglen=0 size=30 readcount=10 fnv=fd6d394a
+c0.k-2147483647 spoof process 1 -> 0 dropped=0 in=0 fragseq=0 fraglen=0 size=1314 readcount=10 fnv=355c61e1
+c0.k-2147483647 spoof process 2 -> 0 dropped=0 in=0 fragseq=0 fraglen=0 size=214 readcount=10 fnv=f1ca83a9
+c0.k-2147483647 tamper process 0 -> 0 dropped=0 in=0 fragseq=0 fraglen=0 size=30 readcount=10 fnv=e8cbb647
+c0.k-2147483647 tamper.fixed process 0 -> 1 dropped=5 in=6 fragseq=0 fraglen=0 size=30 readcount=10 fnv=fd6d394a
+c0.k-2147483647 wrap packet 0 sock=0 len=15 fnv=82162ab7 head=feffff7f9210ffffffff0f161d242b
+c0.k-2147483647 wrap packet 1 sock=0 len=15 fnv=e0295d74 head=ffffff7f9210feffff7f2e353c434a
+c0.k-2147483647 wrap process 0 -> 1 dropped=0 in=2147483646 fragseq=5 fraglen=0 size=15 readcount=10 fnv=82162ab7
+c0.k-2147483647 wrap process 1 -> 1 dropped=0 in=2147483647 fragseq=5 fraglen=0 size=15 readcount=10 fnv=e0295d74
+c0.k-987654321 setup sock=0 qport=4242 in=0 out=1 challenge=-987654321 compat=0
+c0.k-987654321 small packet 0 sock=0 len=110 fnv=650ec36e head=010000009210000000001f262d343b42
+c0.k-987654321 small packet 1 sock=0 len=10 fnv=5ea717d0 head=020000009210d1b9624f
+c0.k-987654321 small packet 2 sock=0 len=1309 fnv=0342653e head=030000009210a252458a5d646b727980
+c0.k-987654321 small process 0 -> 1 dropped=0 in=1 fragseq=0 fraglen=0 size=110 readcount=10 fnv=650ec36e
+c0.k-987654321 small process 1 -> 1 dropped=0 in=2 fragseq=0 fraglen=0 size=10 readcount=10 fnv=5ea717d0
+c0.k-987654321 small process 2 -> 1 dropped=0 in=3 fragseq=0 fraglen=0 size=1309 readcount=10 fnv=0342653e
+c0.k-987654321 small.dup process 1 -> 0 dropped=0 in=3 fragseq=0 fraglen=0 size=10 readcount=10 fnv=5ea717d0
+c0.k-987654321 big packet 0 sock=0 len=1314 fnv=ac56db25 head=04000080921073caa7d100001405d9e0
+c0.k-987654321 big packet 1 sock=0 len=1314 fnv=3d8f7dfe head=04000080921073caa7d1140514056a71
+c0.k-987654321 big packet 2 sock=0 len=414 fnv=549396d3 head=04000080921073caa7d1280a9001fb02
+c0.k-987654321 big process 0 -> 0 dropped=0 in=3 fragseq=4 fraglen=1300 size=1314 readcount=14 fnv=ac56db25
+c0.k-987654321 big process 1 -> 0 dropped=0 in=3 fragseq=4 fraglen=2600 size=1314 readcount=14 fnv=3d8f7dfe
+c0.k-987654321 big process 2 -> 1 dropped=0 in=4 fragseq=4 fraglen=0 size=3004 readcount=4 fnv=6fc382e1
+c0.k-987654321 exact packet 0 sock=0 len=1314 fnv=bb05de82 head=050000809210c463861c00001405f8ff
+c0.k-987654321 exact packet 1 sock=0 len=1314 fnv=84100939 head=050000809210c463861c140514058990
+c0.k-987654321 exact packet 2 sock=0 len=14 fnv=7a562cf3 head=050000809210c463861c280a0000
+c0.k-987654321 exact process 0 -> 0 dropped=0 in=4 fragseq=5 fraglen=1300 size=1314 readcount=14 fnv=bb05de82
+c0.k-987654321 exact process 1 -> 0 dropped=0 in=4 fragseq=5 fraglen=2600 size=1314 readcount=14 fnv=84100939
+c0.k-987654321 exact process 2 -> 1 dropped=0 in=5 fragseq=5 fraglen=0 size=2604 readcount=4 fnv=523fb340
+c0.k-987654321 server packet 0 sock=1 len=58 fnv=872ab3f5 head=0100000000000000d1d8dfe6edf4fb02
+c0.k-987654321 server packet 1 sock=1 len=1312 fnv=76d4f5bd head=02000080d1b9624f00001405f0f7fe05
+c0.k-987654321 server packet 2 sock=1 len=712 fnv=d17c057b head=02000080d1b9624f1405bc0281888f96
+c0.k-987654321 client process 0 -> 1 dropped=0 in=1 fragseq=0 fraglen=0 size=58 readcount=8 fnv=872ab3f5
+c0.k-987654321 client process 1 -> 0 dropped=0 in=1 fragseq=2 fraglen=1300 size=1312 readcount=12 fnv=76d4f5bd
+c0.k-987654321 client process 2 -> 1 dropped=0 in=2 fragseq=2 fraglen=0 size=2004 readcount=4 fnv=ca143007
+c0.k-987654321 spoof process 0 -> 0 dropped=0 in=0 fragseq=0 fraglen=0 size=30 readcount=10 fnv=7baf1ad9
+c0.k-987654321 spoof process 1 -> 0 dropped=0 in=0 fragseq=0 fraglen=0 size=1314 readcount=10 fnv=5e9427ad
+c0.k-987654321 spoof process 2 -> 0 dropped=0 in=0 fragseq=0 fraglen=0 size=214 readcount=10 fnv=bd58732d
+c0.k-987654321 tamper process 0 -> 0 dropped=0 in=0 fragseq=0 fraglen=0 size=30 readcount=10 fnv=23dc7b84
+c0.k-987654321 tamper.fixed process 0 -> 1 dropped=5 in=6 fragseq=0 fraglen=0 size=30 readcount=10 fnv=7baf1ad9
+c0.k-987654321 wrap packet 0 sock=0 len=15 fnv=9a748095 head=feffff7f92102d469d300f161d242b
+c0.k-987654321 wrap packet 1 sock=0 len=15 fnv=e0295d74 head=ffffff7f9210feffff7f2e353c434a
+c0.k-987654321 wrap process 0 -> 1 dropped=0 in=2147483646 fragseq=5 fraglen=0 size=15 readcount=10 fnv=9a748095
+c0.k-987654321 wrap process 1 -> 1 dropped=0 in=2147483647 fragseq=5 fraglen=0 size=15 readcount=10 fnv=e0295d74

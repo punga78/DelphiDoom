@@ -8,7 +8,9 @@
 {  SV_Netchan_Process), net_chan.c (NET_OutOfBandPrint). Copyright (C)         }
 {  1999-2005 Id Software, Inc. This unit is derived from the Quake III Arena   }
 {  source code and is therefore available under the GNU General Public         }
-{  License, version 2 or (at your option) any later version.                   }
+{  License, version 2 or (at your option) any later version. The channel of    }
+{  protocol 71 (the xor only for compat clients, the challenge of the netchan, }
+{  the arguments of getchallenge) is based on ioquake3 (GPL v2 or later).      }
 {                                                                              }
 {******************************************************************************}
 {$Q-}
@@ -159,8 +161,10 @@ begin
   try
     LMessage.Init(LBuffer, Length(LBuffer));
     LMessage.CurSize := Length(AMessage);
-    TQ3PacketCrypt.ServerEncode(LMessage, FServer.ClientChallenge(AClient), FNetchans[AClient].OutgoingSequence,
-      FServer.ClientLastCommand(AClient));
+    // ioquake3: only a client on the channel of 1.32 gets the xor
+    if FNetchans[AClient].Compat then
+      TQ3PacketCrypt.ServerEncode(LMessage, FServer.ClientChallenge(AClient), FNetchans[AClient].OutgoingSequence,
+        FServer.ClientLastCommand(AClient));
     FNetchans[AClient].Transmit(LMessage.Data, LMessage.CurSize);
   finally
     LMessage.Free;
@@ -227,16 +231,18 @@ begin
       SendOutOfBand(AFrom, LAnswer);
   end
   else if SameText(string(LName), 'getchallenge') then
-    FServer.GetChallenge(AFrom)
+    // getchallenge <client challenge> <game name> of ioquake3; 1.32 sends neither
+    FServer.GetChallenge(AFrom, FArguments.Argv(1), FArguments.Argv(2))
   else if SameText(string(LName), 'connect') then
   begin
     LClient := FServer.DirectConnect(AFrom, FArguments.Argv(1));
     if LClient >= 0 then
     begin
-      // Netchan_Setup( NS_SERVER, &newcl->netchan, from, qport )
+      // Netchan_Setup(NS_SERVER, &newcl->netchan, from, qport, challenge, compat)
       if not Assigned(FNetchans[LClient]) then
         FNetchans[LClient] := TQ3NetFactory.CreateNetchan(FNetTransport, FLog);
-      FNetchans[LClient].Setup(nsServer, AFrom, FServer.ClientQPort(LClient));
+      FNetchans[LClient].Setup(nsServer, AFrom, FServer.ClientQPort(LClient), FServer.ClientChallenge(LClient),
+        FServer.ClientCompat(LClient));
       FreeAndNil(FQueues[LClient]);
     end;
   end
@@ -284,11 +290,12 @@ begin
     // make sure it is a valid, in sequence packet
     if FNetchans[LIndex].Process(LMessage) then
     begin
-      TQ3PacketCrypt.ServerDecode(LMessage, FServer.ClientChallenge(LIndex),
-        function(ASequence: Integer): AnsiString
-        begin
-          Result := FServer.Snapshots.ServerCommand(LIndex, ASequence);
-        end);
+      if FNetchans[LIndex].Compat then
+        TQ3PacketCrypt.ServerDecode(LMessage, FServer.ClientChallenge(LIndex),
+          function(ASequence: Integer): AnsiString
+          begin
+            Result := FServer.Snapshots.ServerCommand(LIndex, ASequence);
+          end);
       // zombie clients still need to do the Netchan_Process, but they do nothing else
       if FServer.ClientPhase[LIndex] <> TQ3ServerClientPhase.Zombie then
       begin

@@ -17,7 +17,7 @@ uses
   DelphiDoom.MapFile.Bsp.Types, DelphiDoom.MapFile.Bsp.RenderTypes, DelphiDoom.MathCore.Patch.Intf,
   DelphiDoom.Q3Render.Types, DelphiDoom.Q3Render.Scene.Types, DelphiDoom.OpenGl.Recorder.Intf,
   DelphiDoom.Models.Q3Player.Skin.Intf,
-  DelphiDoom.Models.Q3SkinRegistry.Intf, DelphiDoom.Models.Md4.Intf;
+  DelphiDoom.Models.Q3SkinRegistry.Intf, DelphiDoom.Models.Md4.Intf, DelphiDoom.Models.Mdr.Intf;
 
 type
   /// <summary>Where the renderer reads its files from: ri.FS_ReadFile (a path with '/' relative to the paks)</summary>
@@ -181,7 +181,7 @@ type
     function Load(const AName: AnsiString): IQ3RenderWorld;
   end;
 
-  /// <summary>R_LoadMD3, R_LoadMD4 and the model table: models as data</summary>
+  /// <summary>R_LoadMD3, R_LoadMD4, R_LoadMDR of ioquake3 and the model table: models as data</summary>
   IQ3ModelRegistry = interface
     ['{B6C03E71-5A28-4F94-83D1-0E7A9C42F5B6}']
     /// <summary>
@@ -195,6 +195,8 @@ type
     function GetModel(AHandle: Integer): IMd3Model;
     /// <summary>The md4 (skeletal model) of a handle, nil for every other handle</summary>
     function GetMd4(AHandle: Integer): IMd4Model;
+    /// <summary>The mdr (skeletal model of ioquake3) of a handle, nil for every other handle</summary>
+    function GetMdr(AHandle: Integer): IMdrModel;
     /// <summary>The levels of detail of a model that were loaded (mod->numLods): 1 to 3, 0 for a handle without an md3</summary>
     function LodCount(AHandle: Integer): Integer;
     /// <summary>
