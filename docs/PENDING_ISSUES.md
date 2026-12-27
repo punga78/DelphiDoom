@@ -480,3 +480,13 @@ Corretti: `TDLimitNumberList.CreateLimited` con limite non positivo (violazione 
 - **Salvataggi del menu**: la lista e' vuota, `loadGame`/`saveGame`/`deleteGame` presi e ignorati; il file non ha la testata del C++ (gioco, versione, mappa, info del giocatore), niente descrizione ne' schermata; `-loadgame` passa da `+map` e quindi scrive l'autosave dopo il restore. `guiGameOver` non portata.
 - **Il formato del salvataggio cambia** (la parte `idActor` del giocatore): i file scritti prima non si caricano. I conteggi della riga `player animation` del riepilogo non sono salvati.
 - **Senza oracolo**: tutto (attesi da `Session.cpp`, `Session_menu.cpp`, `Actor.cpp`, `Player.cpp`).
+
+## #255 — cubo dell'anima, raggi e visione del BFG: cosa resta aperto (2026-12-27)
+
+- Fatto: guida (`idGuidedProjectile`), cubo dell'anima (uccisione, riserva di salute, ritorno, `soulCubeProjectile`), ricarica con `AddAIKill`, render entity dei raggi del BFG sul modello `_BEAM` (portato in `IdTech4\D3Render`) e secondo modello, visione del BFG come stato, tutto nel salvataggio (`IdTech4\D3Game\CLAUDE.md`, sezione "Il cubo dell'anima, i raggi del BFG disegnati, la visione del BFG").
+- **BFG**: colpi e power up del giocatore (`SetLastHitTime`, `AddProjectileHits`, `PowerUpModifier`) non portati.
+- **Visione del BFG**: solo lo stato; il quad `textures/decals/bfgvision` non si disegna (nessun quad della vista del giocatore e' disegnato).
+- **`func_beam`** (`idBeam`) non portato: il modello `_BEAM` lo usa solo il BFG.
+- **Il cubo parte dopo 59 fotogrammi di attacco tenuto** sui dati veri (`soulCubeNotReady` 59 volte nel riepilogo di `-headless`: `FireWeapon` riesce a ogni fotogramma, ognuno chiede `SelectWeapon( previousWeapon )`); dalla lettura di `Weapon_Combat` e di `weapon_soulcube.script` il C++ dovrebbe sparare al primo fotogramma in cui lo script e' nel ciclo di `Idle`. **Osservato, non confrontato col C++**; anche un attacco premuto sull'ultimo fotogramma dell'alzata non spara (la prova sui dati veri aspetta 10 fotogrammi). Va guardato l'ordine tra `FireWeapon`, `PutAway` e il thread dello script dell'arma.
+- **Senza oracolo**: tutto (attesi da `Projectile.cpp`, `Player.cpp`, `PlayerView.cpp`, `AI.cpp`, `Model_beam.cpp`).
+- **Il disegno del raggio** e' provato nel frontend (la superficie del raggio con `textures/particles/duffybolt` nella scena del mondo di `mars_city1`) e il backend di `-record` non ha superfici senza vertici; i nomi delle immagini non sono nel registro delle chiamate, quindi il disegno del backend non e' distinto riga per riga.

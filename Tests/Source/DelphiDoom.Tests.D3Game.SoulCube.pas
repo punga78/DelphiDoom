@@ -118,7 +118,7 @@ const
     'entityDef projectile_soul_test { "spawnclass" "idSoulCubeMissile" "size" "2 2 2" "mass" "5" ' +
     '"velocity" "55 0 0" "gravity" "0" "fuse" "30" "random" "0 0 0" "clamp_dist" "64" "turn_max" "1000" ' +
     '"startingVelocity" "250" "endingVelocity" "700" "accelTime" "3" "launchDist" "30" "launchOffset" "0 0 -2" ' +
-    '"def_damage" "damage_soul_test" "remove_time" "100" }'#10 +
+    '"def_damage" "damage_soul_test" "remove_time" "100" "smoke_kill" "soul_test_kill.prt" }'#10 +
     'entityDef projectile_guided_test { "spawnclass" "idGuidedProjectile" "size" "2 2 2" "mass" "5" ' +
     '"velocity" "100 0 0" "gravity" "0" "fuse" "10" "turn_max" "60" "random" "15 15 0" }'#10 +
     'entityDef projectile_burst_test { "spawnclass" "idGuidedProjectile" "size" "2 2 2" "mass" "5" ' +
@@ -381,6 +381,7 @@ begin
       end, MAX_FRAMES);
     LCentre := (LTarget.GetPhysics.GetAbsBoundsMin + LTarget.GetPhysics.GetAbsBoundsMax) * 0.5;
     Assert.IsTrue(LCube.OrbitOrg.Compare(LCentre, 0.01), 'the orbit is the centre of the AI');
+    Assert.IsTrue(LCube.SmokeKillTime > 0, 'the smoke of the kill (smoke_kill)');
     // ReturnToOwner, then killPhase again: both stay true until the cube is back
     Assert.IsTrue(LCube.ReturnPhase, 'killPhase and returnPhase together');
     Assert.IsTrue(LTarget.Health <= 0, 'the AI is dead');
