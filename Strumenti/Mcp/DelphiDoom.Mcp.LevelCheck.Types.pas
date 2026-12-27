@@ -45,10 +45,32 @@ type
     SectorCount: Integer;
     /// <summary>True when SEGS, SSECTORS and NODES are all there and not empty</summary>
     HasNodes: Boolean;
+    /// <summary>The game profile the map was checked with (doom, heretic, hexen, strife)</summary>
+    Game: string;
+    /// <summary>Sectors the player can reach from the start; -1 when the walk was not done</summary>
+    ReachableSectors: Integer;
     ErrorCount: Integer;
     WarningCount: Integer;
     /// <summary>The first MCP_MAX_LEVEL_ISSUES problems; the counts above are of all of them</summary>
     Issues: TArray<TMcpLevelIssue>;
+  end;
+
+  /// <summary>Where the player can go from the start of a map</summary>
+  TMcpReachability = record
+    /// <summary>The sector of the player 1 start, -1 when there is no start or it is in no sector</summary>
+    StartSector: Integer;
+    /// <summary>One flag per sector</summary>
+    Reachable: TArray<Boolean>;
+    /// <summary>How many sectors are reachable</summary>
+    ReachableCount: Integer;
+    /// <summary>True when the map has a line that ends the level</summary>
+    HasExit: Boolean;
+    /// <summary>True when one of the lines that end the level is reachable</summary>
+    ExitReachable: Boolean;
+    /// <summary>Things that are keys and lie in sectors that cannot be reached</summary>
+    UnreachableKeys: TArray<Integer>;
+    /// <summary>Reachable lines with a locked special whose key is never picked up</summary>
+    LockedLines: TArray<Integer>;
   end;
 
 implementation

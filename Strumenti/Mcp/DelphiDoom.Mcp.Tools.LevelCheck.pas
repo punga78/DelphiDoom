@@ -14,20 +14,29 @@ interface
 uses
   System.SysUtils,
   System.JSON,
+  DelphiDoom.Blockmap.Intf,
+  DelphiDoom.Mcp.Workspace.Intf,
+  DelphiDoom.Mcp.WadLibrary.Intf,
   DelphiDoom.Mcp.Tools.WadToolBase;
 
 type
   /// <summary>level_check: the report of TMcpLevelChecker on a map of a WAD</summary>
   TMcpLevelCheckTool = class(TMcpWadToolBase)
+  strict private
+    FBlockmapBuilder: IBlockmapBuilder;
+    FBlockmapReader: IBlockmapLumpReader;
   strict protected
     /// <summary>Checks the map</summary>
     function Run(const AArguments: TJSONObject): TJSONObject; override;
   public
+    /// <summary>The WAD tool dependencies and the blockmap builder and reader of the engine</summary>
+    constructor Create(const AWorkspace: IMcpWorkspace; const ALibrary: IMcpWadLibrary;
+      const ABlockmapBuilder: IBlockmapBuilder; const ABlockmapReader: IBlockmapLumpReader);
     /// <summary>level_check</summary>
     function GetName: string; override;
     /// <summary>What level_check does</summary>
     function GetDescription: string; override;
-    /// <summary>{ path, map }</summary>
+    /// <summary>{ path, map, game }</summary>
     function GetInputSchema: string; override;
   end;
 
@@ -37,23 +46,39 @@ uses
   DelphiDoom.Wad.Intf,
   DelphiDoom.Mcp.Arguments,
   DelphiDoom.Mcp.LevelCheck.Types,
-  DelphiDoom.Mcp.LevelChecker;
+  DelphiDoom.Mcp.LevelChecker,
+  DelphiDoom.Mcp.LevelReportJson;
 
 const
   SCHEMA = '{"type":"object","properties":{' +
     '"path":{"type":"string","description":"WAD relative to the workspace"},' +
-    '"map":{"type":"string","description":"Map marker, such as MAP01 or E1M1"}},' +
+    '"map":{"type":"string","description":"Map marker, such as MAP01 or E1M1"},' +
+    '"game":{"type":"string","enum":["doom","heretic","hexen","strife"],' +
+    '"description":"Numbers of keys, doors and exits; default doom for Doom maps, hexen for Hexen maps"}},' +
     '"required":["path","map"],"additionalProperties":false}';
-  FORMAT_NAMES: array[TMcpLevelFormat] of string = ('unknown', 'doom', 'hexen', 'udmf');
-  SEVERITY_NAMES: array[TMcpLevelSeverity] of string = ('error', 'warning');
 
 resourcestring
   SDescription = 'Checks a map of a WAD without running the game: required lumps, sizes, ' +
     'vertex/side/sector indices, front sides, two-sided flags, a player 1 start, things ' +
-    'outside the map, sector heights, nodes and an exit line. "valid" is true when there are ' +
-    'no errors; warnings do not stop the engine.';
+    'outside the map, sector heights, nodes, the blockmap and an exit line; with valid indices ' +
+    'also sectors that do not close, one-sided lines facing away from their sector, missing ' +
+    'textures, things in no skill, and a walk from the start (step 24, height 56, doors, lifts, ' +
+    'teleports, keys) that reports an exit, keys or locked lines that cannot be reached. ' +
+    '"valid" is true when there are no errors; warnings do not stop the engine.';
 
 { TMcpLevelCheckTool }
+
+constructor TMcpLevelCheckTool.Create(const AWorkspace: IMcpWorkspace; const ALibrary: IMcpWadLibrary;
+  const ABlockmapBuilder: IBlockmapBuilder; const ABlockmapReader: IBlockmapLumpReader);
+begin
+  inherited Create(AWorkspace, ALibrary);
+  if not Assigned(ABlockmapBuilder) then
+    raise EArgumentNilException.Create('ABlockmapBuilder');
+  if not Assigned(ABlockmapReader) then
+    raise EArgumentNilException.Create('ABlockmapReader');
+  FBlockmapBuilder := ABlockmapBuilder;
+  FBlockmapReader := ABlockmapReader;
+end;
 
 function TMcpLevelCheckTool.GetName: string;
 begin
@@ -77,16 +102,12 @@ var
   LSource: IWadSource;
   LChecker: TMcpLevelChecker;
   LReport: TMcpLevelReport;
-  LCounts: TJSONObject;
-  LIssues: TJSONArray;
-  LItem: TJSONObject;
-  LIssue: TMcpLevelIssue;
 begin
   LMap := TMcpArguments.RequireString(AArguments, 'map');
   LSource := OpenForRead(AArguments, LFullPath);
-  LChecker := TMcpLevelChecker.Create;
+  LChecker := TMcpLevelChecker.Create(FBlockmapBuilder, FBlockmapReader);
   try
-    LReport := LChecker.Check(LSource, LMap);
+    LReport := LChecker.Check(LSource, LMap, TMcpArguments.OptionalString(AArguments, 'game', ''));
   finally
     LChecker.Free;
   end;
@@ -94,31 +115,7 @@ begin
   Result := TJSONObject.Create;
   try
     Result.AddPair('path', Workspace.DisplayPath(LFullPath));
-    Result.AddPair('map', LReport.MapName);
-    Result.AddPair('format', FORMAT_NAMES[LReport.Format]);
-    Result.AddPair('valid', TJSONBool.Create(LReport.ErrorCount = 0));
-    Result.AddPair('errors', TJSONNumber.Create(LReport.ErrorCount));
-    Result.AddPair('warnings', TJSONNumber.Create(LReport.WarningCount));
-    LCounts := TJSONObject.Create;
-    Result.AddPair('counts', LCounts);
-    LCounts.AddPair('things', TJSONNumber.Create(LReport.ThingCount));
-    LCounts.AddPair('linedefs', TJSONNumber.Create(LReport.LinedefCount));
-    LCounts.AddPair('sidedefs', TJSONNumber.Create(LReport.SidedefCount));
-    LCounts.AddPair('vertexes', TJSONNumber.Create(LReport.VertexCount));
-    LCounts.AddPair('sectors', TJSONNumber.Create(LReport.SectorCount));
-    Result.AddPair('hasNodes', TJSONBool.Create(LReport.HasNodes));
-    LIssues := TJSONArray.Create;
-    Result.AddPair('issues', LIssues);
-    for LIssue in LReport.Issues do
-    begin
-      LItem := TJSONObject.Create;
-      LIssues.AddElement(LItem);
-      LItem.AddPair('severity', SEVERITY_NAMES[LIssue.Severity]);
-      LItem.AddPair('code', LIssue.Code);
-      LItem.AddPair('message', LIssue.Message);
-      if LIssue.ObjectIndex >= 0 then
-        LItem.AddPair('object', TJSONNumber.Create(LIssue.ObjectIndex));
-    end;
+    TMcpLevelReportJson.Write(Result, LReport);
   except
     Result.Free;
     raise;

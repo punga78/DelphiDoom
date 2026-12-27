@@ -2,7 +2,7 @@
 
 Obiettivo della issue: un agente, con il solo server MCP, parte da una richiesta ("tre stanze, una chiave rossa, un'uscita"), produce un PWAD, lo avvia con il motore, legge immagini e log, corregge e consegna un WAD che il gioco scelto carica e che si puo' finire.
 
-Questo documento e' il progetto: architettura, elenco degli strumenti, fette in ordine, decisioni che spettano all'utente. La **fetta 1 e' fatta** (`Strumenti\Mcp`, vedi sotto).
+Questo documento e' il progetto: architettura, elenco degli strumenti, fette in ordine, decisioni (prese dall'utente il 2026-12-27, sezione 4). Le **fette 1 e 2 sono fatte** (`Strumenti\Mcp`, vedi sotto).
 
 ## 1. Architettura
 
@@ -12,9 +12,9 @@ client MCP (Claude Code, Claude Desktop, ...)
 DDMcp.exe  (Strumenti\Mcp, modulo Strumenti)
    TMcpStreamTransport  ->  TMcpServer  ->  IMcpToolRegistry  ->  IMcpTool (uno per unit)
                                                                     |
-                                     IMcpWorkspace (percorsi)   IMcpWadLibrary (WAD)   altre librerie (fette 2-4)
-                                                                    |
-                                                    Framework\Formati\Wad (in-process; DDWad.dll in futuro)
+                                     IMcpWorkspace (percorsi)   IMcpWadLibrary (WAD)   IMcpNodeBuilder (fetta 2)
+                                                                    |                     |
+                                                    Framework\Formati\Wad     IdTech1\Glbsp (in memoria), IdTech1\Blockmap
 ```
 
 - **Un eseguibile Delphi** che e' insieme lo strumento e il server: nessun runtime da installare, stessa build di tutto il repository (Win32 e Win64), stesse librerie dei giochi. Il protocollo sta in tre unit (`Transport`, `Server`, `Tool.Intf`): se cambia, si cambia li'.
@@ -25,7 +25,7 @@ DDMcp.exe  (Strumenti\Mcp, modulo Strumenti)
 
 ## 2. Strumenti
 
-Stato: **F** = fatto (fetta 1), numero = fetta che lo porta.
+Stato: **F** = fatto (fetta 1), **F2** = fatto nella fetta 2, numero = fetta che lo porta.
 
 | Strumento | Cosa fa | Librerie | Stato |
 |---|---|---|---|
@@ -35,10 +35,11 @@ Stato: **F** = fatto (fetta 1), numero = fetta che lo porta.
 | `wad_create` | nuovo WAD da un elenco di lump | Wad | F |
 | `wad_put_lump` | sostituisce, aggiunge o inserisce un lump | Wad | F |
 | `level_check` | controllo statico di una mappa | Wad (`Level.Types`) | F (parte statica) |
-| `wad_remove_lump`, `wad_rename_lump`, `wad_move_lump` | il resto di `IWadBuilder` | Wad | 2 |
-| `level_create`, `level_edit` | mappa da una descrizione strutturata (vertici, linee, lati, settori, cose), con validazione | Wad, Udmf | 2 |
-| `nodes_build` | nodi BSP con glBSP | Glbsp (`DDGlbsp`) | 2 |
-| `level_check` (raggiungibilita') | uscita e chiavi raggiungibili, settori aperti | Blockmap, Nodes | 2 |
+| `wad_remove_lump`, `wad_rename_lump`, `wad_move_lump` | il resto di `IWadBuilder` (per indice o per nome) | Wad | F2 |
+| `level_create` | mappa da una descrizione JSON (stanze come poligoni, linee sui muri, cose), tradotta nel formato binario di Doom o Hexen, con nodi, REJECT e BLOCKMAP di glBSP e il rapporto di `level_check` | Wad, Glbsp, Blockmap | F2 |
+| `level_edit` | cose, settori, linee e vertici di una mappa per indice, nodi rifatti | Wad, Glbsp, Blockmap | F2 |
+| `nodes_build` | non e' uno strumento a parte: `level_create` e `level_edit` rifanno sempre i nodi (`IMcpNodeBuilder`) | Glbsp (in memoria, non `DDGlbsp`) | F2 (dentro) |
+| `level_check` (geometria e raggiungibilita') | settori che non chiudono, linee girate, texture mancanti, cose in nessuna abilita', blockmap, uscita, chiavi e porte chiuse raggiungibili dalla partenza | Blockmap | F2 |
 | `image_import`, `image_export` | PNG <-> patch/flat con la palette del gioco | Png, Imaging, Palette | 3 |
 | `sound_import`, `music_import` | WAV -> lump di suono, MIDI -> MUS | Sound, M2m, Xmi | 3 |
 | `script_compile` | DDScript con errori a riga e colonna | Script, Ddc | 3 |
@@ -54,14 +55,16 @@ Stato: **F** = fatto (fetta 1), numero = fetta che lo porta.
 Ogni fetta: build Win32 e Win64 verdi, suite `DelphiDoom.Tests.Mcp` verde, `build.bat stile` e `strati` senza violazioni nuove; rollback = revert del commit (il server non e' usato dal motore).
 
 1. **Fatta (2026-12-27)** — `DDMcp` console, JSON-RPC su stdio, i sei strumenti sopra `Framework\Formati\Wad`, controllo dei percorsi, `level_check` statico. Test: 127 (vedi `Strumenti\Mcp\CLAUDE.md`). **Non provato**: con un client MCP vero (Claude Code o Desktop): provato solo il programma su stream in memoria nei test e con una pipe in una prova a mano (`initialize`, `tools/list`, `tools/call`, fine dell'input).
-2. **Livelli** — `level_create`/`level_edit` (formato dei sorgenti: decisione D2), `nodes_build` con `DDGlbsp`, resto di `IWadBuilder`, raggiungibilita' in `level_check`. Protezione: golden dei WAD prodotti (byte uguali per la stessa descrizione), mappe di prova costruite in memoria. Rischio medio (geometria).
+2. **Fatta (2026-12-27)** — **Livelli**: `level_create` (descrizione JSON, D2), `level_edit`, nodi, REJECT e BLOCKMAP con il port di glBSP in memoria (`TGlbspWadBuilder` su stream, mai `IGlbsp`, che vuole percorsi ANSI), `wad_remove_lump`/`wad_rename_lump`/`wad_move_lump`, geometria e raggiungibilita' in `level_check` (con `IdTech1\Blockmap`: il lump BLOCKMAP si controlla con `IBlockmapLumpReader`, la blockmap che il motore costruirebbe con `IBlockmapBuilder`; la scrive glBSP). Protezione: impronta FNV-1a del WAD di una descrizione di prova (stessa a Win32 e Win64), byte uguali a ogni costruzione (riga `TIME` di glBSP fissa), `level_check` valido e **senza avvisi** sulle mappe Doom e Hexen generate, costruttore di nodi finto per l'installazione della mappa nel WAD. Test: 233 (106 nuovi). Dettagli, regole della traduzione e limiti in `Strumenti\Mcp\CLAUDE.md`. **Non provato**: le mappe generate nel motore (fetta 4, `-nowindow`), un client MCP vero.
 3. **Risorse** — immagini, suoni, musica, script, definizioni. Protezione: andata e ritorno PNG -> patch -> PNG, WAV -> lump -> WAV; errori di `script_compile` con riga e colonna su script di prova. Rischio basso (librerie gia' a classi e provate).
 4. **Prova col motore** — `game_run` (processo con tempo massimo, chiusura sicura, cartella `-data` nell'area di lavoro), fotogrammi con `-framedump`, log, demo con `-autodemo` e `-statehash`. Serve un modo senza finestra (decisione D3). Rischio alto: processi, tempi, finestre; ogni prova a runtime che non si puo' fare in automatico va in `docs\PROVE_A_MANO.md`.
 5. **Esempio guidato** — mini-episodio costruito da un agente da una descrizione, registrato come test di accettazione (demo che finisce il livello, impronte di stato), `docs_search`.
 
-## 4. Decisioni che spettano all'utente
+## 4. Decisioni
 
-| # | Decisione | Raccomandazione | Perche' |
+**Decise il 2026-12-27**: l'utente ha approvato tutte le raccomandazioni D1-D8 della tabella; la colonna "Raccomandazione" e' ora la decisione. D3 (`-nowindow`) si realizza nella fetta 4, nel motore, da un altro lavoro; D8 si scrive quando il server e' stato provato con un client vero (non ancora fatto). D2 e' realizzata nella fetta 2 (UDMF in uscita resta da fare).
+
+| # | Decisione | Decisa | Perche' |
 |---|---|---|---|
 | D1 | **Linguaggio del server**: la issue raccomandava TypeScript (SDK ufficiale) che lancia uno strumento `ddtool`; la fetta 1 e' Delphi per consegna | **Tenere il server in Delphi** (un solo eseguibile) | Il protocollo usato e' piccolo (4 metodi) e sta in tre unit; niente Node da installare accanto ai giochi; nessun JSON da serializzare due volte; test DUnitX sullo stesso codice. Se un giorno servono risorse, prompt o HTTP, si valuta di nuovo: costo di passare a TypeScript = scrivere il server e tenere `DDMcp` come `ddtool` (gli strumenti restano). |
 | D2 | **Formato dei sorgenti di un livello** per `level_create`/`level_edit` | **JSON strutturato** (stanze e linee con coordinate, cose con tipo e posizione), tradotto dal server in formato binario Doom o Hexen; UDMF come uscita dopo | Il modello produce bene JSON validato da uno schema; il server controlla tutto prima di scrivere; UDMF e' testo libero difficile da validare per riga. |
@@ -75,5 +78,6 @@ Ogni fetta: build Win32 e Win64 verdi, suite `DelphiDoom.Tests.Mcp` verde, `buil
 ## 5. Sicurezza
 
 - Scritture solo nella cartella di lavoro (controllo in `TMcpWorkspace`, regole e test in `Strumenti\Mcp\CLAUDE.md`); le cartelle di sola lettura restano tali anche se stanno dentro l'area.
-- Niente rete, niente processi nella fetta 1; `game_run` (fetta 4) avra' tempo massimo, chiusura del processo e la cartella dei dati dentro l'area di lavoro.
+- Gli strumenti della fetta 2 passano dallo stesso controllo (`ResolveForWrite`); glBSP lavora su stream in memoria e non riceve percorsi.
+- Niente rete, niente processi nelle fette 1 e 2; `game_run` (fetta 4) avra' tempo massimo, chiusura del processo e la cartella dei dati dentro l'area di lavoro.
 - **Limiti noti**: junction o link creati da un altro processo tra il controllo e l'apertura del file (corsa) non sono coperti; il rifiuto di una junction esistente non e' provato da un test.
