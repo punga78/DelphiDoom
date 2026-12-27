@@ -67,6 +67,8 @@ type
     [Test]
     procedure UnaDemoSenzaEstensioneDovrebbeCercarePrimaIlProtocolloDelProfilo;
     [Test]
+    procedure IoQuake3DovrebbeCercarePrimaLaDemoDelLegacy;
+    [Test]
     procedure UnaDemoDiOpenArenaDovrebbeAprirsiAncheColProtocollo68;
     [Test]
     procedure ColProtocollo68IlGiroDelleDemoDovrebbeEssereQuelloDi132;
@@ -366,6 +368,17 @@ begin
   finally
     LStream.Free;
   end;
+end;
+
+procedure TTestQ3Application.IoQuake3DovrebbeCercarePrimaLaDemoDelLegacy;
+begin
+  WriteEmptyDemo(TPath.Combine(FFolder, 'baseoa\demos\giro.dm_71'));
+  WriteEmptyDemo(TPath.Combine(FFolder, 'baseoa\demos\giro.dm_68'));
+  // CL_WalkDemoExt di ioquake3: com_legacyprotocol prima di com_protocol
+  Assert.AreEqual(Q3_EXIT_OK, Run(['-fs_basepath', FFolder, '-fs_homepath', TPath.Combine(FFolder, 'home'),
+    '+set', 'com_protocol', '71', '+set', 'com_legacyprotocol', '68', '+demo', 'giro', '-frames', '3']));
+  Assert.IsTrue(Text.Contains('Demo file: demos/giro.dm_68'), Text);
+  Assert.IsFalse(Text.Contains('demos/giro.dm_71'), Text);
 end;
 
 procedure TTestQ3Application.UnaDemoSenzaEstensioneDovrebbeCercarePrimaIlProtocolloDelProfilo;

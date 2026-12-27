@@ -1229,7 +1229,7 @@ end;
 // SVC_GetChallenge without the authorize server: the challenge is accepted at once
 procedure TQ3Server.GetChallenge(const AFrom: TQ3NetAddress; const AClientChallenge, AGameName: AnsiString);
 var
-  LIndex, LOldest, LOldestTime: Integer;
+  LIndex, LOldest, LOldestTime, LFound: Integer;
   LProfile: TQ3ProtocolProfile;
   LGameName: AnsiString;
 begin
@@ -1249,19 +1249,25 @@ begin
   end;
   LOldest := 0;
   LOldestTime := MaxInt;
-  // see if we already have a challenge for this ip
+  LFound := -1;
+  // see if we already have a challenge for this ip. ioquake3 ends its loop with i == MAX_CHALLENGES in every case:
+  // each getchallenge takes the oldest record, with the new client challenge and a new challenge
   for LIndex := 0 to High(FChallenges) do
   begin
-    if FChallenges[LIndex].Used and SameBaseAddress(AFrom, FChallenges[LIndex].Address) and
-      (AFrom.Port = FChallenges[LIndex].Address.Port) then
+    if not LProfile.IsIoquake3 and FChallenges[LIndex].Used and SameBaseAddress(AFrom, FChallenges[LIndex].Address)
+      and (AFrom.Port = FChallenges[LIndex].Address.Port) then
+    begin
+      LFound := LIndex;
       Break;
+    end;
     if FChallenges[LIndex].Time < LOldestTime then
     begin
       LOldestTime := FChallenges[LIndex].Time;
       LOldest := LIndex;
     end;
   end;
-  if LIndex = Length(FChallenges) then
+  LIndex := LFound;
+  if LIndex < 0 then
   begin
     // this is the first time this client has asked for a challenge
     LIndex := LOldest;

@@ -315,8 +315,9 @@ begin
     Print(Format(SCouldNotOpen, [AName]));
     Exit;
   end;
+  // ioquake3 reads svc_voip* whatever clc.compat says
   LDemo := TQ3ClientDemoPlayer.Create(FSettings.Client.State, FSettings.Coder, LData, FSettings.Milliseconds,
-    IsTimedemo, TimeNudge);
+    IsTimedemo, TimeNudge, FSettings.Protocol.IsIoquake3);
   try
     if not FSettings.Client.PlayDemo(LDemo) then
       Complete(LDemo);

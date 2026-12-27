@@ -71,6 +71,10 @@ type
       AClientLegacy: Integer; ACompat: Boolean; const ADemoName: string);
     [Test]
     procedure UnClientIoquake3VersoOpenArenaDovrebbeEssereRifiutato;
+    [Test]
+    procedure OgniGetchallengeDiIoquake3DovrebbeRidareIlChallengeDelClientNuovo;
+    [Test]
+    procedure UnNomeDelGiocoDiversoDovrebbeEssereRifiutatoDaIoquake3;
   end;
 
 implementation
@@ -266,6 +270,58 @@ begin
     Assert.AreEqual<Integer>(1, Length(LPrints));
     Assert.IsTrue(Pos('Server uses protocol version 71', string(LPrints[0])) > 0, string(LPrints[0]));
     Assert.AreEqual(0, LSession.Server.ConnectedCount);
+  finally
+    LSession.Free;
+    LFiles.Shutdown;
+  end;
+end;
+
+procedure TTestQ3ProtocolRoundTrip.OgniGetchallengeDiIoquake3DovrebbeRidareIlChallengeDelClientNuovo;
+var
+  LFiles: IGameFileSystem;
+  LSession: TQ3LoopSession;
+  LAddress: TQ3NetAddress;
+  LFirst, LSecond: TArray<string>;
+begin
+  // SV_GetChallenge di ioquake3: il ciclo finisce sempre con i == MAX_CHALLENGES, ogni richiesta ha un record nuovo
+  LFiles := StartFileSystem(OpenArenaFolder, 'baseoa');
+  LSession := TQ3LoopSession.Create(LFiles, False, 0, nil, 71, 68);
+  try
+    LAddress := Default(TQ3NetAddress);
+    LAddress.AddressType := Ord(natIp);
+    LAddress.Ip[0] := 10;
+    LAddress.Ip[3] := 7;
+    LAddress.Port := 27960;
+    LSession.Server.GetChallenge(LAddress, '111', 'Quake3Arena');
+    LSession.Server.GetChallenge(LAddress, '222', '');
+    Assert.AreEqual(2, LSession.OutOfBandTexts.Count, LSession.OutOfBandTexts.Text);
+    LFirst := LSession.OutOfBandTexts[0].Split([' ']);
+    LSecond := LSession.OutOfBandTexts[1].Split([' ']);
+    Assert.AreEqual('challengeResponse', LFirst[0]);
+    Assert.AreEqual('111', LFirst[2]);
+    Assert.AreEqual('71', Trim(LFirst[3]));
+    Assert.AreEqual('222', LSecond[2]);
+    Assert.AreNotEqual(LFirst[1], LSecond[1], 'challenge nuovo a ogni richiesta');
+  finally
+    LSession.Free;
+    LFiles.Shutdown;
+  end;
+end;
+
+procedure TTestQ3ProtocolRoundTrip.UnNomeDelGiocoDiversoDovrebbeEssereRifiutatoDaIoquake3;
+var
+  LFiles: IGameFileSystem;
+  LSession: TQ3LoopSession;
+  LAddress: TQ3NetAddress;
+begin
+  LFiles := StartFileSystem(OpenArenaFolder, 'baseoa');
+  LSession := TQ3LoopSession.Create(LFiles, False, 0, nil, 71, 68);
+  try
+    LAddress := Default(TQ3NetAddress);
+    LAddress.AddressType := Ord(natIp);
+    LSession.Server.GetChallenge(LAddress, '5', 'foobar');
+    Assert.AreEqual(1, LSession.OutOfBandTexts.Count);
+    Assert.Contains(LSession.OutOfBandTexts[0], 'Game mismatch: This is a Quake3Arena server');
   finally
     LSession.Free;
     LFiles.Shutdown;
