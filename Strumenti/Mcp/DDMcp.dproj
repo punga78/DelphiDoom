@@ -58,7 +58,7 @@
         <Base>true</Base>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Base)'!=''">
-        <DCC_UnitSearchPath>..\..\Framework\Formati\Wad;..\..\Framework\Formati\Wad\Source;..\..\Framework\Formati\Wad\Pak;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
+        <DCC_UnitSearchPath>..\..\Framework\Formati\Wad;..\..\Framework\Formati\Wad\Source;..\..\Framework\Formati\Wad\Pak;..\..\Framework\Formati\Zlib;..\..\IdTech1\Glbsp;..\..\IdTech1\Blockmap;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
         <DCC_IncludePath>..\..\Framework\Formati\Wad;$(DCC_IncludePath)</DCC_IncludePath>
         <DCC_ExeOutput>..\..\bin\$(Platform)\$(Config)\Tools</DCC_ExeOutput>
         <DCC_DcuOutput>..\..\dcu\$(Platform)\$(Config)\Tools\DDMcp</DCC_DcuOutput>

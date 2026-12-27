@@ -14,7 +14,6 @@ interface
 uses
   System.SysUtils,
   System.JSON,
-  DelphiDoom.Wad.Types,
   DelphiDoom.Mcp.Tools.WadToolBase;
 
 type
@@ -23,8 +22,6 @@ type
   ///   or before an index). The WAD is read whole, closed, and written again in its place
   /// </summary>
   TMcpWadPutLumpTool = class(TMcpWadToolBase)
-  strict private
-    class function HeaderKind(const AFullPath: string): TWadKind; static;
   strict protected
     /// <summary>Changes the WAD</summary>
     function Run(const AArguments: TJSONObject): TJSONObject; override;
@@ -40,7 +37,6 @@ type
 implementation
 
 uses
-  System.Classes,
   DelphiDoom.Wad.Intf,
   DelphiDoom.Mcp.Types,
   DelphiDoom.Mcp.Arguments,
@@ -59,7 +55,6 @@ const
 resourcestring
   SDescription = 'Puts a lump in an existing WAD of the workspace: replaces the data of the ' +
     'last lump with that name, or adds it at the end; with index it inserts a new lump there.';
-  SNotWad = 'The file "%s" is not a WAD';
   SBadIndex = 'The WAD has %d lumps: a lump can be inserted at an index from 0 to %d';
 
 { TMcpWadPutLumpTool }
@@ -79,34 +74,11 @@ begin
   Result := SCHEMA;
 end;
 
-class function TMcpWadPutLumpTool.HeaderKind(const AFullPath: string): TWadKind;
-var
-  LStream: TFileStream;
-  LId: Integer;
-begin
-  LId := 0;
-  LStream := TFileStream.Create(AFullPath, fmOpenRead or fmShareDenyWrite);
-  try
-    if LStream.Size >= SizeOf(LId) then
-      LStream.ReadBuffer(LId, SizeOf(LId));
-  finally
-    LStream.Free;
-  end;
-  // the identification is kept: a changed IWAD stays an IWAD
-  if LId = WAD_ID_IWAD then
-    Result := TWadKind.IWad
-  else if LId = WAD_ID_DWAD then
-    Result := TWadKind.DWad
-  else
-    Result := TWadKind.PWad;
-end;
-
 function TMcpWadPutLumpTool.Run(const AArguments: TJSONObject): TJSONObject;
 var
   LFullPath: string;
   LName: string;
   LData: TBytes;
-  LSource: IWadSource;
   LBuilder: IWadBuilder;
   LIndex: Integer;
   LAction: string;
@@ -114,14 +86,7 @@ begin
   LFullPath := Workspace.ResolveForWrite(TMcpArguments.RequireString(AArguments, 'path'));
   LName := TMcpArguments.RequireString(AArguments, 'name');
   LData := TMcpLumpData.Decode(AArguments, MCP_MAX_WRITE_BYTES);
-
-  LSource := WadLibrary.Open(LFullPath);
-  if LSource.Kind <> TWadSourceKind.Wad then
-    raise EMcpToolException.CreateFmt(SNotWad, [Workspace.DisplayPath(LFullPath)]);
-  LBuilder := WadLibrary.CreateBuilder(HeaderKind(LFullPath));
-  LBuilder.LoadFrom(LSource);
-  // the source keeps the file open (share deny write): it must go before the file is written
-  LSource := nil;
+  LBuilder := LoadForChange(LFullPath);
 
   if TMcpArguments.Has(AArguments, 'index') then
   begin

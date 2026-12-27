@@ -12,6 +12,7 @@ unit DelphiDoom.Mcp.WadLibrary;
 interface
 
 uses
+  System.SysUtils,
   DelphiDoom.Wad.Types,
   DelphiDoom.Wad.Intf,
   DelphiDoom.Mcp.WadLibrary.Intf;
@@ -22,6 +23,8 @@ type
   public
     /// <summary>TWadFactory.OpenPath</summary>
     function Open(const AFullPath: string): IWadSource;
+    /// <summary>TWadFactory.OpenBytes</summary>
+    function OpenBytes(const AName: string; const ABytes: TBytes): IWadSource;
     /// <summary>TWadFactory.CreateBuilder</summary>
     function CreateBuilder(AKind: TWadKind): IWadBuilder;
   end;
@@ -36,6 +39,11 @@ uses
 function TMcpWadLibrary.Open(const AFullPath: string): IWadSource;
 begin
   Result := TWadFactory.OpenPath(AFullPath);
+end;
+
+function TMcpWadLibrary.OpenBytes(const AName: string; const ABytes: TBytes): IWadSource;
+begin
+  Result := TWadFactory.OpenBytes(AName, ABytes);
 end;
 
 function TMcpWadLibrary.CreateBuilder(AKind: TWadKind): IWadBuilder;

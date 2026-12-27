@@ -40,7 +40,7 @@ type
     [TearDown]
     procedure TearDown;
     [Test]
-    procedure DovrebbeOffrireISeiStrumenti;
+    procedure DovrebbeOffrireGliUndiciStrumenti;
     [Test]
     procedure DovrebbeCreareUnWadEPoiElencarneILump;
     [Test]
@@ -143,15 +143,20 @@ begin
   end;
 end;
 
-procedure TTestMcpWadTools.DovrebbeOffrireISeiStrumenti;
+procedure TTestMcpWadTools.DovrebbeOffrireGliUndiciStrumenti;
 begin
-  Assert.AreEqual(6, FTools.Count);
+  Assert.AreEqual(11, FTools.Count);
   Assert.IsNotNull(FTools.Find('wad_info'));
   Assert.IsNotNull(FTools.Find('wad_list_lumps'));
   Assert.IsNotNull(FTools.Find('wad_read_lump'));
   Assert.IsNotNull(FTools.Find('wad_create'));
   Assert.IsNotNull(FTools.Find('wad_put_lump'));
   Assert.IsNotNull(FTools.Find('level_check'));
+  Assert.IsNotNull(FTools.Find('wad_remove_lump'));
+  Assert.IsNotNull(FTools.Find('wad_rename_lump'));
+  Assert.IsNotNull(FTools.Find('wad_move_lump'));
+  Assert.IsNotNull(FTools.Find('level_create'));
+  Assert.IsNotNull(FTools.Find('level_edit'));
 end;
 
 procedure TTestMcpWadTools.DovrebbeCreareUnWadEPoiElencarneILump;

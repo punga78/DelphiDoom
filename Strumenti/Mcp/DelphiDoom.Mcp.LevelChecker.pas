@@ -15,16 +15,20 @@ uses
   System.SysUtils,
   System.Generics.Collections,
   DelphiDoom.Wad.Intf,
+  DelphiDoom.Blockmap.Intf,
   DelphiDoom.Mcp.Types,
-  DelphiDoom.Mcp.LevelCheck.Types;
+  DelphiDoom.Mcp.LevelCheck.Types,
+  DelphiDoom.Mcp.GameProfile.Types;
 
 type
   /// <summary>
   ///   Checks a map of a WAD without the engine: the lumps that must be there and their sizes,
   ///   indices of vertices, sides and sectors in range, a front side on every line, the
-  ///   two-sided flag, a start for player 1, things inside the map, sector heights, the nodes
-  ///   (a node builder is a later slice) and a line that ends the level. Doom, Heretic and Strife
-  ///   maps and Hexen maps (with BEHAVIOR); UDMF (TEXTMAP) is reported as not checked
+  ///   two-sided flag, a start for player 1, things inside the map, sector heights, the nodes,
+  ///   the blockmap (the lump, or the one the engine would build) and a line that ends the
+  ///   level. When the indices are valid TMcpLevelAnalyzer adds the checks of the geometry and
+  ///   the walk from the start. Doom, Heretic and Strife maps and Hexen maps (with BEHAVIOR);
+  ///   UDMF (TEXTMAP) is reported as not checked
   /// </summary>
   TMcpLevelChecker = class
   strict private
@@ -47,7 +51,13 @@ type
     FIssues: TList<TMcpLevelIssue>;
     FSource: IWadSource;
     FLumps: TDictionary<string, Integer>;
+    FBlockmapBuilder: IBlockmapBuilder;
+    FBlockmapReader: IBlockmapLumpReader;
+    FProfile: TMcpGameProfile;
     procedure AddIssue(ASeverity: TMcpLevelSeverity; const ACode, AMessage: string; AObjectIndex: Integer);
+    procedure MarkSegVertices(const AVertexUsed: TArray<Boolean>);
+    procedure CheckBlockmap;
+    procedure Analyze;
     procedure FindLumps(AMarker: Integer);
     function ReadLump(const AName: string; ARecordSize: Integer; out ACount: Integer): TBytes;
     procedure ReadThings(out AThings: TArray<TCheckedThing>);
@@ -60,15 +70,20 @@ type
     class function IsLevelLump(const AName: string): Boolean; static;
     class function FindMap(const ASource: IWadSource; const AMapName: string): Integer; static;
   public
-    /// <summary>Creates a checker; one checker can check many maps, one at a time</summary>
-    constructor Create;
+    /// <summary>
+    ///   Creates a checker; one checker can check many maps, one at a time. The blockmap
+    ///   builder and reader are those of the engine (IdTech1\Blockmap)
+    /// </summary>
+    constructor Create(const ABlockmapBuilder: IBlockmapBuilder; const ABlockmapReader: IBlockmapLumpReader);
     /// <summary>Frees the lists</summary>
     destructor Destroy; override;
     /// <summary>
     ///   The report of the map AMapName (any case) of ASource; the last map with that name wins,
-    ///   as in the engine. EMcpToolException when the source has no such map
+    ///   as in the engine. AGame names the profile (doom, heretic, hexen, strife); empty means
+    ///   doom for Doom maps and hexen for Hexen maps. EMcpToolException when the source has no
+    ///   such map or the game is unknown
     /// </summary>
-    function Check(const ASource: IWadSource; const AMapName: string): TMcpLevelReport;
+    function Check(const ASource: IWadSource; const AMapName: string; const AGame: string = ''): TMcpLevelReport;
     /// <summary>The markers of the maps of a source: a lump followed by THINGS or TEXTMAP</summary>
     class function ListMaps(const ASource: IWadSource): TArray<string>; static;
   end;
@@ -76,7 +91,12 @@ type
 implementation
 
 uses
-  DelphiDoom.Wad.Level.Types;
+  DelphiDoom.Wad.Level.Types,
+  DelphiDoom.Blockmap.Types,
+  DelphiDoom.Mcp.LevelMap.Types,
+  DelphiDoom.Mcp.LevelLumps,
+  DelphiDoom.Mcp.LevelAnalyzer,
+  DelphiDoom.Mcp.GameProfiles;
 
 const
   LUMP_TEXTMAP = 'TEXTMAP';
@@ -88,10 +108,6 @@ const
   LEVEL_LUMPS: array[0..18] of string = ('THINGS', 'LINEDEFS', 'SIDEDEFS', 'VERTEXES', 'SEGS',
     'SSECTORS', 'NODES', 'SECTORS', 'REJECT', 'BLOCKMAP', 'BEHAVIOR', 'SCRIPTS', 'TEXTMAP',
     'ZNODES', 'DIALOGUE', 'ENDMAP', 'GL_VERT', 'GL_SEGS', 'GL_NODES');
-  // Doom: W1/S1 exit and secret exit, Boom G1 exits; Hexen: Teleport_NewMap, Teleport_EndGame,
-  // and Exit_Normal/Exit_Secret of ZDoom
-  DOOM_EXIT_SPECIALS: array[0..5] of Integer = (11, 51, 52, 124, 197, 198);
-  HEXEN_EXIT_SPECIALS: array[0..3] of Integer = (74, 75, 243, 244);
 
 resourcestring
   SMapNotFound = 'The WAD has no map "%s"; its maps are: %s';
@@ -113,12 +129,21 @@ resourcestring
   SVertexUnused = '%d vertices are used by no linedef';
   SNodesMissing = 'SEGS, SSECTORS or NODES is missing or empty: the map needs a node builder';
   SNoExit = 'No line ends the level (the exit may still come from a script)';
+  SBlockmapUnusable = 'The BLOCKMAP lump cannot be used: the engine builds it again when the map is loaded';
+  SBlockmapBuild = 'The engine cannot build the blockmap of the map: %s';
 
 { TMcpLevelChecker }
 
-constructor TMcpLevelChecker.Create;
+constructor TMcpLevelChecker.Create(const ABlockmapBuilder: IBlockmapBuilder;
+  const ABlockmapReader: IBlockmapLumpReader);
 begin
   inherited Create;
+  if not Assigned(ABlockmapBuilder) then
+    raise EArgumentNilException.Create('ABlockmapBuilder');
+  if not Assigned(ABlockmapReader) then
+    raise EArgumentNilException.Create('ABlockmapReader');
+  FBlockmapBuilder := ABlockmapBuilder;
+  FBlockmapReader := ABlockmapReader;
   FIssues := TList<TMcpLevelIssue>.Create;
   FLumps := TDictionary<string, Integer>.Create;
 end;
@@ -452,25 +477,130 @@ end;
 procedure TMcpLevelChecker.CheckExit(const ALines: TArray<TCheckedLine>);
 var
   LLine: TCheckedLine;
-  LSpecial: Integer;
 begin
   for LLine in ALines do
-    if FReport.Format = TMcpLevelFormat.Hexen then
-    begin
-      for LSpecial in HEXEN_EXIT_SPECIALS do
-        if LLine.Special = LSpecial then
-          Exit;
-    end
-    else
-    begin
-      for LSpecial in DOOM_EXIT_SPECIALS do
-        if LLine.Special = LSpecial then
-          Exit;
-    end;
+    if TMcpGameProfiles.Contains(FProfile.ExitSpecials, LLine.Special) then
+      Exit;
   AddIssue(TMcpLevelSeverity.Warning, 'NO_EXIT', SNoExit, -1);
 end;
 
-function TMcpLevelChecker.Check(const ASource: IWadSource; const AMapName: string): TMcpLevelReport;
+procedure TMcpLevelChecker.MarkSegVertices(const AVertexUsed: TArray<Boolean>);
+var
+  LBytes: TBytes;
+  LSegs: TArray<TWadSeg>;
+  LSeg: TWadSeg;
+begin
+  // the node builder splits lines: the new vertices are used by the segs only
+  if not FLumps.ContainsKey(LEVEL_LUMP_SEGS) then
+    Exit;
+  LBytes := FSource.ReadEntry(FLumps[LEVEL_LUMP_SEGS]);
+  SetLength(LSegs, Length(LBytes) div SizeOf(TWadSeg));
+  if Length(LSegs) > 0 then
+    Move(LBytes[0], LSegs[0], Length(LSegs) * SizeOf(TWadSeg));
+  for LSeg in LSegs do
+  begin
+    if Word(LSeg.Vertex1) < Length(AVertexUsed) then
+      AVertexUsed[Word(LSeg.Vertex1)] := True;
+    if Word(LSeg.Vertex2) < Length(AVertexUsed) then
+      AVertexUsed[Word(LSeg.Vertex2)] := True;
+  end;
+end;
+
+procedure TMcpLevelChecker.CheckBlockmap;
+var
+  LBytes: TBytes;
+  LVertices: TArray<TWadVertex>;
+  LDoomLines: TArray<TWadLinedef>;
+  LHexenLines: TArray<TWadHexenLinedef>;
+  LPoints: TArray<TBlockmapPoint>;
+  LLines: TArray<TBlockmapLine>;
+  LIndex: Integer;
+  LVertex1: Integer;
+  LVertex2: Integer;
+begin
+  if FLumps.ContainsKey(LEVEL_LUMP_BLOCKMAP) then
+  begin
+    if FBlockmapReader.IsUsable(FSource.ReadEntry(FLumps[LEVEL_LUMP_BLOCKMAP])) then
+      Exit;
+    AddIssue(TMcpLevelSeverity.Warning, 'BLOCKMAP_UNUSABLE', SBlockmapUnusable, -1);
+  end;
+  // the engine builds the blockmap when the lump is missing or unusable: it must be able to
+  LBytes := FSource.ReadEntry(FLumps[LEVEL_LUMP_VERTEXES]);
+  SetLength(LVertices, FReport.VertexCount);
+  if FReport.VertexCount > 0 then
+    Move(LBytes[0], LVertices[0], FReport.VertexCount * SizeOf(TWadVertex));
+  SetLength(LPoints, FReport.VertexCount);
+  for LIndex := 0 to High(LVertices) do
+  begin
+    LPoints[LIndex].X := LVertices[LIndex].X * BLOCKMAP_FRACUNIT;
+    LPoints[LIndex].Y := LVertices[LIndex].Y * BLOCKMAP_FRACUNIT;
+  end;
+  LBytes := FSource.ReadEntry(FLumps[LEVEL_LUMP_LINEDEFS]);
+  SetLength(LLines, FReport.LinedefCount);
+  if FReport.Format = TMcpLevelFormat.Hexen then
+  begin
+    SetLength(LHexenLines, FReport.LinedefCount);
+    if FReport.LinedefCount > 0 then
+      Move(LBytes[0], LHexenLines[0], FReport.LinedefCount * SizeOf(TWadHexenLinedef));
+  end
+  else
+  begin
+    SetLength(LDoomLines, FReport.LinedefCount);
+    if FReport.LinedefCount > 0 then
+      Move(LBytes[0], LDoomLines[0], FReport.LinedefCount * SizeOf(TWadLinedef));
+  end;
+  for LIndex := 0 to High(LLines) do
+  begin
+    if FReport.Format = TMcpLevelFormat.Hexen then
+    begin
+      LVertex1 := Word(LHexenLines[LIndex].Vertex1);
+      LVertex2 := Word(LHexenLines[LIndex].Vertex2);
+    end
+    else
+    begin
+      LVertex1 := Word(LDoomLines[LIndex].Vertex1);
+      LVertex2 := Word(LDoomLines[LIndex].Vertex2);
+    end;
+    LLines[LIndex].X1 := LPoints[LVertex1].X;
+    LLines[LIndex].Y1 := LPoints[LVertex1].Y;
+    LLines[LIndex].X2 := LPoints[LVertex2].X;
+    LLines[LIndex].Y2 := LPoints[LVertex2].Y;
+  end;
+  try
+    FBlockmapBuilder.Build(LPoints, LLines);
+  except
+    on E: EBlockmapException do
+      AddIssue(TMcpLevelSeverity.Error, 'BLOCKMAP_BUILD', Format(SBlockmapBuild, [E.Message]), -1);
+  end;
+end;
+
+procedure TMcpLevelChecker.Analyze;
+var
+  LLumps: TArray<TMcpLump>;
+  LPair: TPair<string, Integer>;
+  LMap: TMcpLevelMap;
+  LAnalyzer: TMcpLevelAnalyzer;
+  LIssues: TArray<TMcpLevelIssue>;
+  LIssue: TMcpLevelIssue;
+  LReachability: TMcpReachability;
+begin
+  for LPair in FLumps do
+    LLumps := LLumps + [TMcpLump.Create(LPair.Key, FSource.ReadEntry(LPair.Value))];
+  LMap := TMcpLevelLumps.Decode(LLumps);
+  LAnalyzer := TMcpLevelAnalyzer.Create;
+  try
+    LIssues := LAnalyzer.Analyze(LMap, FProfile, LReachability);
+  finally
+    LAnalyzer.Free;
+  end;
+  if LReachability.StartSector <> MCP_MAP_NONE then
+    FReport.ReachableSectors := LReachability.ReachableCount;
+  for LIssue in LIssues do
+    AddIssue(LIssue.Severity, LIssue.Code, LIssue.Message, LIssue.ObjectIndex);
+end;
+
+function TMcpLevelChecker.Check(const ASource: IWadSource; const AMapName: string;
+  const AGame: string): TMcpLevelReport;
 var
   LMarker: Integer;
   LThings: TArray<TCheckedThing>;
@@ -496,6 +626,7 @@ begin
   try
     FIssues.Clear;
     FReport := Default(TMcpLevelReport);
+    FReport.ReachableSectors := -1;
     FReport.MapName := UpperCase(ASource.Entries[LMarker].Name);
     FindLumps(LMarker);
     if FLumps.ContainsKey(LUMP_TEXTMAP) then
@@ -509,6 +640,11 @@ begin
         FReport.Format := TMcpLevelFormat.Hexen
       else
         FReport.Format := TMcpLevelFormat.Doom;
+      if AGame = '' then
+        FProfile := TMcpGameProfiles.ForFormat(FReport.Format)
+      else
+        FProfile := TMcpGameProfiles.Find(AGame);
+      FReport.Game := FProfile.Name;
       ReadThings(LThings);
       ReadLines(LLines);
       ReadLump(LEVEL_LUMP_VERTEXES, SizeOf(TWadVertex), FReport.VertexCount);
@@ -520,6 +656,7 @@ begin
       CheckThings(LThings);
       if FLumps.ContainsKey(LEVEL_LUMP_SECTORS) then
         CheckSectors(LSectorUsed);
+      MarkSegVertices(LVertexUsed);
       LUnusedVertices := 0;
       for LIndex := 0 to High(LVertexUsed) do
         if not LVertexUsed[LIndex] then
@@ -535,10 +672,18 @@ begin
         LSubsectors := ASource.Entries[FLumps[LEVEL_LUMP_SSECTORS]].Size;
       if FLumps.ContainsKey(LEVEL_LUMP_NODES) then
         LNodes := ASource.Entries[FLumps[LEVEL_LUMP_NODES]].Size;
-      FReport.HasNodes := (LSegs > 0) and (LSubsectors > 0) and (LNodes > 0);
+      // a map of one convex sector has one subsector and no node at all (r_main handles numnodes = 0)
+      FReport.HasNodes := (LSegs > 0) and (LSubsectors > 0) and
+        ((LNodes > 0) or (LSubsectors = SizeOf(TWadSubsector)));
       if not FReport.HasNodes then
         AddIssue(TMcpLevelSeverity.Warning, 'NODES_MISSING', SNodesMissing, -1);
       CheckExit(LLines);
+      // the geometry can be read only when every index is valid
+      if FReport.ErrorCount = 0 then
+      begin
+        CheckBlockmap;
+        Analyze;
+      end;
     end;
     FReport.Issues := FIssues.ToArray;
     Result := FReport;

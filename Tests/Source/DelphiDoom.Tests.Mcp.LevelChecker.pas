@@ -79,19 +79,34 @@ type
     procedure DovrebbeDireCheUdmfNonEControllato;
     [Test]
     procedure DovrebbeLimitareIProblemiElencatiMaContarliTutti;
+    [Test]
+    procedure DovrebbeAvvisareDiUnaBlockmapInutilizzabile;
+    [Test]
+    procedure DovrebbeContareUsatiIVerticiDeiSeg;
+    [Test]
+    procedure DovrebbeDareISettoriRaggiungibiliEIlGioco;
+    [Test]
+    procedure DovrebbeUsareLeUsciteDelGiocoChiesto;
+    [Test]
+    procedure DovrebbeRifiutareUnGiocoSconosciuto;
+    [Test]
+    procedure DovrebbeSaltareLaGeometriaSeCiSonoErrori;
+    [Test]
+    procedure DovrebbeAccettareUnSoloSottosettoreSenzaNodi;
   end;
 
 implementation
 
 uses
-  DelphiDoom.Wad.Factory;
+  DelphiDoom.Wad.Factory,
+  DelphiDoom.Blockmap.Factory;
 
 { TTestMcpLevelChecker }
 
 procedure TTestMcpLevelChecker.Setup;
 begin
   FMap := TMcpTestMap.Create;
-  FChecker := TMcpLevelChecker.Create;
+  FChecker := TMcpLevelChecker.Create(TBlockmapFactory.CreateBuilder, TBlockmapFactory.CreateLumpReader);
 end;
 
 procedure TTestMcpLevelChecker.TearDown;
@@ -371,6 +386,97 @@ begin
   LReport := Check;
   Assert.AreEqual(MCP_MAX_LEVEL_ISSUES, Integer(Length(LReport.Issues)));
   Assert.AreEqual(MCP_MAX_LEVEL_ISSUES + 50, LReport.WarningCount);
+end;
+
+procedure TTestMcpLevelChecker.DovrebbeAvvisareDiUnaBlockmapInutilizzabile;
+var
+  LBuilder: IWadBuilder;
+  LReport: TMcpLevelReport;
+begin
+  LBuilder := TWadFactory.CreateBuilder(TWadKind.PWad);
+  LBuilder.LoadFrom(FMap.ToSource);
+  // un'intestazione che promette 100 x 100 blocchi senza gli offset
+  LBuilder.AddLump(LEVEL_LUMP_BLOCKMAP, TBytes.Create(0, 0, 0, 0, 100, 0, 100, 0));
+  LReport := FChecker.Check(TWadFactory.OpenBytes('x.wad', LBuilder.ToBytes), 'MAP01');
+  Assert.IsTrue(HasIssue(LReport, 'BLOCKMAP_UNUSABLE'));
+  Assert.AreEqual(0, LReport.ErrorCount);
+end;
+
+procedure TTestMcpLevelChecker.DovrebbeContareUsatiIVerticiDeiSeg;
+var
+  LBuilder: IWadBuilder;
+  LSegs: TArray<TWadSeg>;
+  LBytes: TBytes;
+  LVertex: TWadVertex;
+begin
+  // un vertice di spezzatura del costruttore di nodi: lo usano solo i seg
+  LVertex.X := 128;
+  LVertex.Y := 0;
+  FMap.Vertexes := FMap.Vertexes + [LVertex];
+  Assert.IsTrue(HasIssue(Check, 'VERTEX_UNUSED'));
+
+  LBuilder := TWadFactory.CreateBuilder(TWadKind.PWad);
+  LBuilder.LoadFrom(FMap.ToSource);
+  SetLength(LSegs, 1);
+  LSegs[0] := Default(TWadSeg);
+  LSegs[0].Vertex1 := 3;
+  LSegs[0].Vertex2 := 4;
+  SetLength(LBytes, SizeOf(TWadSeg));
+  Move(LSegs[0], LBytes[0], SizeOf(TWadSeg));
+  LBuilder.ReplaceLump(LBuilder.IndexOf(LEVEL_LUMP_SEGS), LBytes);
+  Assert.IsFalse(HasIssue(FChecker.Check(TWadFactory.OpenBytes('x.wad', LBuilder.ToBytes), 'MAP01'),
+    'VERTEX_UNUSED'));
+end;
+
+procedure TTestMcpLevelChecker.DovrebbeDareISettoriRaggiungibiliEIlGioco;
+var
+  LReport: TMcpLevelReport;
+begin
+  LReport := Check;
+  Assert.AreEqual(1, LReport.ReachableSectors);
+  Assert.AreEqual('doom', LReport.Game);
+end;
+
+procedure TTestMcpLevelChecker.DovrebbeUsareLeUsciteDelGiocoChiesto;
+begin
+  // 105 e' l'uscita segreta W1 di Heretic, in Doom e' una porta
+  FMap.Linedefs[0].Special := 105;
+  Assert.IsTrue(HasIssue(Check, 'NO_EXIT'));
+  Assert.IsFalse(HasIssue(FChecker.Check(FMap.ToSource, 'MAP01', 'heretic'), 'NO_EXIT'));
+end;
+
+procedure TTestMcpLevelChecker.DovrebbeRifiutareUnGiocoSconosciuto;
+begin
+  Assert.WillRaise(
+    procedure
+    begin
+      FChecker.Check(FMap.ToSource, 'MAP01', 'quake');
+    end, EMcpToolException);
+end;
+
+procedure TTestMcpLevelChecker.DovrebbeSaltareLaGeometriaSeCiSonoErrori;
+var
+  LReport: TMcpLevelReport;
+begin
+  FMap.Linedefs[0].Vertex1 := 40;
+  LReport := Check;
+  Assert.IsTrue(HasIssue(LReport, 'LINEDEF_VERTEX'));
+  // senza indici validi la geometria non si legge: niente cammino dalla partenza
+  Assert.AreEqual(-1, LReport.ReachableSectors);
+end;
+
+procedure TTestMcpLevelChecker.DovrebbeAccettareUnSoloSottosettoreSenzaNodi;
+var
+  LBuilder: IWadBuilder;
+  LReport: TMcpLevelReport;
+begin
+  // una stanza convessa: glBSP scrive un sottosettore e nessun nodo, il motore lo accetta
+  LBuilder := TWadFactory.CreateBuilder(TWadKind.PWad);
+  LBuilder.LoadFrom(FMap.ToSource);
+  LBuilder.ReplaceLump(LBuilder.IndexOf(LEVEL_LUMP_NODES), nil);
+  LReport := FChecker.Check(TWadFactory.OpenBytes('x.wad', LBuilder.ToBytes), 'MAP01');
+  Assert.IsTrue(LReport.HasNodes);
+  Assert.IsFalse(HasIssue(LReport, 'NODES_MISSING'));
 end;
 
 end.

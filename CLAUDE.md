@@ -133,7 +133,7 @@ Librerie (CLAUDE.md di dettaglio, README):
 - **MapFile** — Lettura e scrittura di `.map`, `.proc`, `.aas` e BSP di id Tech 4 e Quake III. (`IdTech4\MapFile`)
 - **MapInfo** — Lettura di UMAPINFO e catalogo delle mappe. (`IdTech1\MapInfo`)
 - **MathCore** — Parti generiche: CRC, SHA-1, pile e code di interi, `Extended` in software. (`Framework\Matematica\MathCore`)
-- **Mcp** — Server MCP `DDMcp` (JSON-RPC 2.0 su stdio) con gli strumenti sui WAD e il controllo delle mappe; scrive solo nella cartella di lavoro (#47, progetto in `docs\MCP_SERVER.md`). (`Strumenti\Mcp`)
+- **Mcp** — Server MCP `DDMcp` (JSON-RPC 2.0 su stdio) con gli strumenti sui WAD, la creazione e la modifica delle mappe (descrizione JSON, nodi di glBSP) e il loro controllo; scrive solo nella cartella di lavoro (#47, progetto in `docs\MCP_SERVER.md`). (`Strumenti\Mcp`)
 - **Midi** — Sequencer MIDI senza dispositivo, volume ed event feeder. (`Framework\Audio\Midi\Midi`)
 - **Mikmod** — Lettore di moduli tracker. (`Framework\Audio\Formati\Mikmod`) (paragrafo in `Framework\Formati\Zlib`)
 - **Models** — Lettura dei modelli 3D (MD2, I3D di Speed, MD5 di id Tech 4). (`Framework\Formati\Models`)

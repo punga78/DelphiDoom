@@ -33,8 +33,16 @@ type
     /// <summary>A boolean argument, ADefault when absent or null</summary>
     class function OptionalBoolean(const AArguments: TJSONObject; const AName: string;
       ADefault: Boolean): Boolean; static;
+    /// <summary>An integer argument between AMinimum and AMaximum that must be there</summary>
+    class function RequireInteger(const AArguments: TJSONObject; const AName: string;
+      AMinimum, AMaximum: Integer): Integer; static;
     /// <summary>An array argument, nil when absent or null</summary>
     class function OptionalArray(const AArguments: TJSONObject; const AName: string): TJSONArray; static;
+    /// <summary>An object argument, nil when absent or null</summary>
+    class function OptionalObject(const AArguments: TJSONObject; const AName: string): TJSONObject; static;
+    /// <summary>A JSON value that must be an integer from AMinimum to AMaximum; AName names it in the message</summary>
+    class function IntegerValue(const AValue: TJSONValue; const AName: string;
+      AMinimum, AMaximum: Integer): Integer; static;
     /// <summary>True when the argument is there and not null</summary>
     class function Has(const AArguments: TJSONObject; const AName: string): Boolean; static;
   end;
@@ -48,6 +56,7 @@ resourcestring
   SOutOfRange = 'The argument "%s" must be between %d and %d';
   SNotBoolean = 'The argument "%s" must be true or false';
   SNotArray = 'The argument "%s" must be an array';
+  SNotObject = 'The argument "%s" must be an object';
 
 { TMcpArguments }
 
@@ -84,23 +93,47 @@ begin
   Result := TJSONString(LValue).Value;
 end;
 
-class function TMcpArguments.OptionalInteger(const AArguments: TJSONObject; const AName: string;
-  ADefault, AMinimum, AMaximum: Integer): Integer;
+class function TMcpArguments.IntegerValue(const AValue: TJSONValue; const AName: string;
+  AMinimum, AMaximum: Integer): Integer;
 var
-  LValue: TJSONValue;
   LNumber: Double;
 begin
-  if not Has(AArguments, AName) then
-    Exit(ADefault);
-  LValue := AArguments.GetValue(AName);
-  if not (LValue is TJSONNumber) then
+  if not (AValue is TJSONNumber) then
     raise EMcpToolException.CreateFmt(SNotInteger, [AName]);
-  LNumber := TJSONNumber(LValue).AsDouble;
+  LNumber := TJSONNumber(AValue).AsDouble;
   if Frac(LNumber) <> 0 then
     raise EMcpToolException.CreateFmt(SNotInteger, [AName]);
   if (LNumber < AMinimum) or (LNumber > AMaximum) then
     raise EMcpToolException.CreateFmt(SOutOfRange, [AName, AMinimum, AMaximum]);
   Result := Trunc(LNumber);
+end;
+
+class function TMcpArguments.OptionalInteger(const AArguments: TJSONObject; const AName: string;
+  ADefault, AMinimum, AMaximum: Integer): Integer;
+begin
+  if not Has(AArguments, AName) then
+    Exit(ADefault);
+  Result := IntegerValue(AArguments.GetValue(AName), AName, AMinimum, AMaximum);
+end;
+
+class function TMcpArguments.RequireInteger(const AArguments: TJSONObject; const AName: string;
+  AMinimum, AMaximum: Integer): Integer;
+begin
+  if not Has(AArguments, AName) then
+    raise EMcpToolException.CreateFmt(SMissing, [AName]);
+  Result := IntegerValue(AArguments.GetValue(AName), AName, AMinimum, AMaximum);
+end;
+
+class function TMcpArguments.OptionalObject(const AArguments: TJSONObject; const AName: string): TJSONObject;
+var
+  LValue: TJSONValue;
+begin
+  if not Has(AArguments, AName) then
+    Exit(nil);
+  LValue := AArguments.GetValue(AName);
+  if not (LValue is TJSONObject) then
+    raise EMcpToolException.CreateFmt(SNotObject, [AName]);
+  Result := TJSONObject(LValue);
 end;
 
 class function TMcpArguments.OptionalBoolean(const AArguments: TJSONObject; const AName: string;

@@ -37,6 +37,19 @@ type
     function OpenForRead(const AArguments: TJSONObject; out AFullPath: string): IWadSource;
     /// <summary>The name of a WAD kind as in the header: IWAD, PWAD, DWAD</summary>
     class function KindName(AKind: TWadKind): string; static;
+    /// <summary>The identification in the first 4 bytes of a file (PWAD when it is neither IWAD nor DWAD)</summary>
+    class function HeaderKind(const AFullPath: string): TWadKind; static;
+    /// <summary>
+    ///   A builder with all the lumps of the WAD AFullPath (already checked for writing) and its
+    ///   identification; the file is closed when this returns, so that the builder can write it
+    ///   again. EMcpToolException when the file is not a WAD
+    /// </summary>
+    function LoadForChange(const AFullPath: string): IWadBuilder;
+    /// <summary>
+    ///   The lump of ABuilder the arguments name: "index", or else the last lump called "name".
+    ///   EMcpToolException when neither is given or the lump is not there
+    /// </summary>
+    class function SelectLump(const ABuilder: IWadBuilder; const AArguments: TJSONObject): Integer; static;
     /// <summary>The workspace</summary>
     property Workspace: IMcpWorkspace read FWorkspace;
     /// <summary>The WAD library</summary>
@@ -57,6 +70,7 @@ type
 implementation
 
 uses
+  System.Classes,
   DelphiDoom.Mcp.Arguments;
 
 const
@@ -64,6 +78,10 @@ const
 
 resourcestring
   SNoDependency = 'A WAD tool needs a workspace and a WAD library';
+  SNotWad = 'The file "%s" is not a WAD';
+  SNoSelection = 'Give "index" or "name" of the lump';
+  SBadLumpIndex = 'The WAD has %d lumps: index must be from 0 to %d';
+  SNoLumpNamed = 'The WAD has no lump "%s"';
 
 { TMcpWadToolBase }
 
@@ -92,6 +110,62 @@ begin
   else
     Result := 'PWAD';
   end;
+end;
+
+class function TMcpWadToolBase.HeaderKind(const AFullPath: string): TWadKind;
+var
+  LStream: TFileStream;
+  LId: Integer;
+begin
+  LId := 0;
+  LStream := TFileStream.Create(AFullPath, fmOpenRead or fmShareDenyWrite);
+  try
+    if LStream.Size >= SizeOf(LId) then
+      LStream.ReadBuffer(LId, SizeOf(LId));
+  finally
+    LStream.Free;
+  end;
+  // the identification is kept: a changed IWAD stays an IWAD
+  if LId = WAD_ID_IWAD then
+    Result := TWadKind.IWad
+  else if LId = WAD_ID_DWAD then
+    Result := TWadKind.DWad
+  else
+    Result := TWadKind.PWad;
+end;
+
+function TMcpWadToolBase.LoadForChange(const AFullPath: string): IWadBuilder;
+var
+  LSource: IWadSource;
+begin
+  LSource := FLibrary.Open(AFullPath);
+  if LSource.Kind <> TWadSourceKind.Wad then
+    raise EMcpToolException.CreateFmt(SNotWad, [FWorkspace.DisplayPath(AFullPath)]);
+  Result := FLibrary.CreateBuilder(HeaderKind(AFullPath));
+  // the source keeps the file open (share deny write): it is a local, released when this returns,
+  // before the caller writes the file
+  Result.LoadFrom(LSource);
+end;
+
+class function TMcpWadToolBase.SelectLump(const ABuilder: IWadBuilder; const AArguments: TJSONObject): Integer;
+var
+  LName: string;
+begin
+  if TMcpArguments.Has(AArguments, 'index') then
+  begin
+    Result := TMcpArguments.OptionalInteger(AArguments, 'index', 0, 0, MaxInt);
+    if Result >= ABuilder.Count then
+      raise EMcpToolException.CreateFmt(SBadLumpIndex, [ABuilder.Count, ABuilder.Count - 1]);
+    Exit;
+  end;
+  if not TMcpArguments.Has(AArguments, 'name') then
+    raise EMcpToolException.Create(SNoSelection);
+  LName := TMcpArguments.RequireString(AArguments, 'name');
+  Result := ABuilder.Count - 1;
+  while (Result >= 0) and not SameText(ABuilder.LumpNames[Result], LName) do
+    Dec(Result);
+  if Result < 0 then
+    raise EMcpToolException.CreateFmt(SNoLumpNamed, [LName]);
 end;
 
 function TMcpWadToolBase.Execute(const AArguments: TJSONObject): string;
