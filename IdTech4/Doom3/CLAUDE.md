@@ -127,7 +127,7 @@ Uso e codici di uscita: [README.md](README.md). Il composition root del **gioco*
 
 | Unit | Ruolo |
 |---|---|
-| `SaveGameHeader` (`TD3SaveGameHeader`, GPL v3) | la testata di `idSessionLocal::SaveGame`/`LoadGame`: `WriteString( "DOOM 3" )`, `WriteInt( 17 )`, `WriteString( si_map )`, 32 `idDict::WriteToFileHandle` (info del giocatore; i client da 1 a 31 vuoti), poi il salvataggio del gioco; 16 e 17 si ripristinano |
+| `SaveGameHeader` (`TD3SaveGameHeader`, GPL v3) | la testata di `idSessionLocal::SaveGame`/`LoadGame`: `WriteString( "DOOM 3" )`, `WriteInt( 17 )`, `WriteString( si_map )` (senza `maps/`, come nell'originale: `TD3SessionSaves.ServerMapName`; il caricamento lo rimette, `SessionMapName`), 32 `idDict::WriteToFileHandle` (info del giocatore; i client da 1 a 31 vuoti), poi il salvataggio del gioco; 16 e 17 si ripristinano |
 | `SessionSaves` (`TD3SessionSaves`) | ora scrive testata + gioco e la descrizione `savegames/<nome>.txt` (nome con `\` e `"` protetti, nome della mapDef, schermata dell'autosave `guis/assets/autosave/<mappa>` o `""`); `OpenSaveGame` legge la testata (mappa, versione) e da' le info del giocatore a `TD3MapChange.Info` (`mapSpawnData.persistentPlayerInfo`), come fa anche `SaveGame`; `OnSaved`/`OnRestored` per le righe di `-gamedigest` |
 | `SessionSaveFiles` (`TD3SessionSaveFiles`, GPL v3) | `ID3SessionSaveFiles` del menu sui file del motore (`TD3EngineFiles.ListFiles`, `FileTimestamp`, `FileExists`, `RemoveFile`, nuovi) e `Sys_TimeStampToStr` (`FormatTime`, ora locale, inglese con `sys_lang english`) |
 | `SessionMenuHost` | `SaveGame`/`LoadGame` del menu -> `TD3Session` |
@@ -141,18 +141,23 @@ Uso e codici di uscita: [README.md](README.md). Il composition root del **gioco*
   `mars_city1` con `+give weapon_pistol` e `target_endlevel`, salvato dal menu al fotogramma 218 della mappa): caricato a
   freddo dal menu, stessa impronta salvata/rimessa (`eca5f143ccb82b2b`) e finale (`76b61a74a2ba588e` al fotogramma
   289), `hud shows` con la pistola (`wpn_12`, `weapons 210000000000`, salute 98) uguale alla corsa intera. Le stesse
-  sequenze con `-guievents` (clic per nome) danno le stesse impronte. Non provato a Win64 sui dati veri (solo i test).
+  sequenze con `-guievents` (clic per nome) danno le stesse impronte. **Win64** (stessi file di eventi, solo
+  `mars_city1`): salvata e rimessa `73fa3be7ffb21322`, finale `75cc2eabf690e6b1` nelle due corse (diverse da Win32 come
+  le altre impronte, la differenza x87/SSE gia' nota); `mc_underground` provato solo a Win32.
 - **Trappola per chi confronta due corse**: `usercmd_t.mx`/`my` sono la somma di tutti i movimenti del mouse
   (`continuousMouseX`/`Y`, che nessun cambio di mappa azzera, come nel C++): le due corse devono muovere il mouse della
   stessa somma, altrimenti le impronte finali divergono anche con il ripristino giusto (trovato dal test).
+- **Date dell'elenco probabilmente in UTC** (non verificato a mano): `TGameDisk.FileTimestamp` di `Framework\Formati\Wad`
+  passa un'ora UTC a `DateTimeToUnix( ..., False )` e `TimeStampToStr` la riporta all'ora locale: le due conversioni si
+  annullano e l'elenco mostrerebbe l'ora UTC. Difetto della libreria, non corretto qui (cambierebbe i tempi di ogni file).
 - **Formato del file cambiato**: i salvataggi della sessione (autosave compresi) hanno la testata; quelli scritti prima
   non si caricano (`Attempted to load an invalid savegame`, solo con `developer 1`). `-savegame`/`-loadgame` del
   programma restano senza testata (`TD3SaveGameFile`, i loro golden e il README non cambiano).
 - **Non portati**: la schermata `.tga` di un salvataggio a mano (senza finestra non ci sono pixel: la riga 3 e' `""`,
   `loadgame_shot` ricade su `savegames/<nome>.tga`, che non c'e'), i comandi `savegame`/`loadgame` della console, la
   pausa del suono, lo spazio libero, le finestre di messaggio; gli avvisi del C++ sono righe `DPrintf`.
-- **Test**: `Doom3.SaveGameHeader` (5 test, 8 casi), `Doom3.SessionSaveFiles` (2 test, 6 casi), `Doom3.SessionSaves` (+2 test e +2
-  casi: descrizione, schermata, i due casi del difetto di `ScrubSaveGameFileName`), `Doom3.Application` +1
+- **Test**: `Doom3.SaveGameHeader` (5 test, 8 casi), `Doom3.SessionSaveFiles` (2 test, 6 casi), `Doom3.SessionSaves` (+3 test e +2
+  casi: descrizione, schermata, `si_map` senza `maps/`, i due casi del difetto di `ScrubSaveGameFileName`), `Doom3.Application` +1
   (`ConEventsDovrebbeSalvareECaricareDalMenuPrincipale`: gioco in memoria, menu sintetico, salvataggio con `-events`,
   caricamento a freddo, impronte salvata/rimessa e finale uguali).
 

@@ -49,6 +49,11 @@ type
     [TestCase('mappa', 'game/mars_city1,guis/assets/autosave/mars_city1')]
     [TestCase('conCartella', 'maps/game/mc_underground.map,guis/assets/autosave/mc_underground')]
     procedure LaSchermataDellAutosaveDovrebbeEssereQuellaDellaMappa(const AMap, AExpected: string);
+    /// <summary>si_map of the header has no maps/, as in the original; the session loads it with maps/</summary>
+    [Test]
+    [TestCase('conMaps', 'maps/game/mars_city1,game/mars_city1,maps/game/mars_city1')]
+    [TestCase('senzaMaps', 'game/a,game/a,maps/game/a')]
+    procedure LaMappaDellaTestataDovrebbeEssereSenzaMaps(const AMap, AServerMap, ASessionMap: string);
     /// <summary>Without a mapDef the name of the autosave is the map, without maps/</summary>
     [Test]
     procedure SenzaMapDefIlNomeDellAutosaveDovrebbeEssereLaMappa;
@@ -124,6 +129,14 @@ end;
 procedure TTestDoom3SessionSaves.LaSchermataDellAutosaveDovrebbeEssereQuellaDellaMappa(const AMap, AExpected: string);
 begin
   Assert.AreEqual(AExpected, string(TD3SessionSaves.AutosaveScreenshot(AnsiString(AMap))));
+end;
+
+procedure TTestDoom3SessionSaves.LaMappaDellaTestataDovrebbeEssereSenzaMaps(const AMap, AServerMap,
+  ASessionMap: string);
+begin
+  Assert.AreEqual(AServerMap, string(TD3SessionSaves.ServerMapName(AnsiString(AMap))));
+  Assert.AreEqual(ASessionMap, string(TD3SessionSaves.SessionMapName(AnsiString(AServerMap))));
+  Assert.AreEqual('', string(TD3SessionSaves.SessionMapName('')), 'no map in the header');
 end;
 
 procedure TTestDoom3SessionSaves.SenzaDipendenzeDovrebbeSollevareUnEccezione;

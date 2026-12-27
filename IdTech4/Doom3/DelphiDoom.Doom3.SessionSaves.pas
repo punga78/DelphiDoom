@@ -84,6 +84,13 @@ type
     /// <summary>The screenshot of an autosave: <c>guis/assets/autosave/</c> and the map without path and extension</summary>
     class function AutosaveScreenshot(const AMapName: AnsiString): AnsiString; static;
     /// <summary>
+    ///   <c>si_map</c> of the header: the map of the session without <c>maps/</c> (the original adds it in
+    ///   ExecuteMapChange)
+    /// </summary>
+    class function ServerMapName(const AMapName: AnsiString): AnsiString; static;
+    /// <summary>The map the session loads for the <c>si_map</c> of a header: <c>maps/</c> and the name</summary>
+    class function SessionMapName(const AServerMap: AnsiString): AnsiString; static;
+    /// <summary>
     ///   GetAutoSaveName: <c>^3AutoSave:^0 </c> and the name of the mapDef of the map (translated), or the map itself;
     ///   <c>maps/</c> is not part of the name of a mapDef
     /// </summary>
@@ -185,16 +192,28 @@ begin
   Result := SAutosaveScreenshots + TD3SaveGameNames.StripFileExtension(LName);
 end;
 
+class function TD3SessionSaves.ServerMapName(const AMapName: AnsiString): AnsiString;
+begin
+  Result := AMapName;
+  if SameText(string(Copy(Result, 1, Length(SMapFolder))), SMapFolder) then
+    Result := Copy(Result, Length(SMapFolder) + 1, MaxInt);
+end;
+
+class function TD3SessionSaves.SessionMapName(const AServerMap: AnsiString): AnsiString;
+begin
+  Result := AServerMap;
+  if (Result <> '') and not SameText(string(Copy(Result, 1, Length(SMapFolder))), SMapFolder) then
+    Result := SMapFolder + Result;
+end;
+
 function TD3SessionSaves.MapTitle(const AMapName: AnsiString): AnsiString;
 var
   LMap: AnsiString;
   LFinder: IDeclFinder;
   LDef: IDeclEntityDef;
 begin
-  // si_map of the original has no maps/ (ExecuteMapChange adds it); the map of the session may have it
-  LMap := AMapName;
-  if SameText(string(Copy(LMap, 1, Length(SMapFolder))), SMapFolder) then
-    LMap := Copy(LMap, Length(SMapFolder) + 1, MaxInt);
+  // si_map of the original has no maps/ (ExecuteMapChange adds it); the map of the session has it
+  LMap := ServerMapName(AMapName);
   Result := LMap;
   LFinder := FDecls();
   if Assigned(LFinder) and Supports(LFinder.FindType(DECL_MAPDEF, LMap, False), IDeclEntityDef, LDef) then
@@ -267,7 +286,7 @@ begin
     if LClient < D3_MAX_CLIENTS then
       LInfos[LClient] := LGame.Game.GetPersistentPlayerInfo(LClient);
   end;
-  LFile := TD3SaveGameHeader.Write(AMapName, LInfos);
+  LFile := TD3SaveGameHeader.Write(ServerMapName(AMapName), LInfos);
   SetLength(LFile, Length(LFile) + Length(LBytes));
   if Length(LBytes) > 0 then
     Move(LBytes[0], LFile[Length(LFile) - Length(LBytes)], Length(LBytes));
@@ -336,7 +355,7 @@ begin
       DPrintf(SVersionMismatch);
     DPrintf(Format(SVersionLoaded, [LFields.Version]));
     GivePersistentInfo(LGame, LInfo);
-    AMapName := LFields.MapName;
+    AMapName := SessionMapName(LFields.MapName);
     Result := True;
   finally
     LInfo.Free;
