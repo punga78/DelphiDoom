@@ -621,9 +621,7 @@ begin
   if TRendererHires.extremeflatfiltering <> LFiltering then
   begin
     TRendererHires.extremeflatfiltering := LFiltering;
-{$IFNDEF OPENGL}
-    TRendererCacheFlats.R_ResetDS32Cache;
-{$ENDIF}
+    TRendererData.R_RendererResources.ResetFlatCache;
   end;
   R_CmdExtremeflatfiltering;
 end;
@@ -648,9 +646,7 @@ begin
   if TRendererHires.dc_32bittexturepaletteeffects <> LEffects then
   begin
     TRendererHires.dc_32bittexturepaletteeffects := LEffects;
-{$IFNDEF OPENGL}
-    TRendererCacheMain.R_Reset32Cache;
-{$ENDIF}
+    TRendererData.R_RendererResources.ResetTextureCache;
   end;
   R_Cmd32bittexturepaletteeffects;
 end;
@@ -675,11 +671,7 @@ begin
   if TRendererHires.useexternaltextures <> LExternal then
   begin
     TRendererHires.useexternaltextures := LExternal;
-{$IFDEF OPENGL}
-    TGlTextureRoutines.gld_ClearTextureMemory;
-{$ELSE}
-    TRendererCacheMain.R_Clear32Cache;
-{$ENDIF}
+    TRendererData.R_RendererResources.ClearTextureCache;
   end;
   R_CmdUseExternalTextures;
 end;

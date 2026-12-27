@@ -52,7 +52,8 @@ uses
   DelphiDoom.Pak.Intf,
   DelphiDoom.Renderer.Types,
   DelphiDoom.Renderer.Intf,
-  DelphiDoom.Engine.Renderer.Rules.Intf;
+  DelphiDoom.Engine.Renderer.Rules.Intf,
+  DelphiDoom.Engine.Renderer.Resources.Intf;
 
 // Retrieve column data for span blitting.
 
@@ -226,6 +227,10 @@ type
     class procedure R_ConfigureGameRules(const ARules: IRendererGameRules); static;
     /// <summary>The rules given by R_ConfigureGameRules; I_Error without them</summary>
     class function R_GameRules: IRendererGameRules; static;
+    /// <summary>Takes the caches and tables of the renderer of the program (composition root only)</summary>
+    class procedure R_ConfigureRendererResources(const AResources: IEngineRendererResources); static;
+    /// <summary>The resources given by R_ConfigureRendererResources; I_Error without them</summary>
+    class function R_RendererResources: IEngineRendererResources; static;
     /// <summary>The rules of the renderer for the game, given by R_ConfigurePrecache</summary>
     class function R_RendererProfile: TRendererProfile; static;
   private
@@ -323,6 +328,8 @@ type
       name_hash: IStringHashTable = nil;
     class var
       renderer_profile: TRendererProfile;
+      // given by the composition root (R_ConfigureRendererResources)
+      renderer_resources: IEngineRendererResources;
   end;
 
 //==============================================================================
@@ -406,6 +413,28 @@ begin
   if not Assigned(TRendererDataState.game_rules) then
     I_Error('R_GameRules(): R_ConfigureGameRules() was not called');
   Result := TRendererDataState.game_rules;
+end;
+
+//==============================================================================
+//
+// R_ConfigureRendererResources
+//
+//==============================================================================
+class procedure TRendererData.R_ConfigureRendererResources(const AResources: IEngineRendererResources);
+begin
+  TRendererDataState.renderer_resources := AResources;
+end;
+
+//==============================================================================
+//
+// R_RendererResources
+//
+//==============================================================================
+class function TRendererData.R_RendererResources: IEngineRendererResources;
+begin
+  if not Assigned(TRendererDataState.renderer_resources) then
+    I_Error('R_RendererResources(): R_ConfigureRendererResources() was not called');
+  Result := TRendererDataState.renderer_resources;
 end;
 
 //==============================================================================
@@ -823,9 +852,7 @@ begin
   if not Assigned(ALoader) then
     I_Error('R_InitTextures(): the texture definitions are not configured (ComposeEngine was not called)');
 
-{$IFNDEF OPENGL}
-  TRendererFixedColumns.R_InitFixedColumn;
-{$ENDIF}
+  R_RendererResources.InitColumnTables;
 
   // The patch names from PNAMES and the definitions from TEXTURE1, TEXTURE2 and TEXTURE3
   LTexdefs := _Load(false);
@@ -1324,14 +1351,7 @@ begin
   LBytes := TRendererDataState.colormap_preparer.ReplaceZeros(LBytes, TRendererData.aprox_black);
   TDelphiRoutines.memcpy(colormaps, @LBytes[0], LLength);
   TVideoRoutines.v_translation := colormaps;
-{$IFNDEF OPENGL}
-  TRendererMain.R_SetRenderingFunctions;
-  TRendererMain.R_SetPalette64;
-  if TSystemRoutines.usemultithread then
-    TRendererHires.R_CalcHiResTables_MultiThread
-  else
-    TRendererHires.R_CalcHiResTables_SingleThread;
-{$ENDIF}
+  R_RendererResources.ColormapChanged;
 end;
 {$ENDIF}
 

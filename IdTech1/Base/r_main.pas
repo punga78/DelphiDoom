@@ -565,6 +565,7 @@ implementation
 
 uses
   DelphiDoom.Console.Numbers,
+  DelphiDoom.Engine.Renderer.Resources.Intf,
   Math,
   doomdata,
   c_cmds,
@@ -2075,13 +2076,11 @@ end;
 //
 //==============================================================================
 class procedure TRendererMain.R_Init;
+var
+  LResources: IEngineRendererResources;
 begin
-{$IFNDEF OPENGL}
-  TConsolePrinter.Printf('R_Init32Cache'#13#10);
-  TRendererCacheMain.R_Init32Cache;
-  TConsolePrinter.Printf('R_InitFake3D'#13#10);
-  TRendererFake3D.R_InitFake3D;
-{$ENDIF}
+  LResources := TRendererData.R_RendererResources;
+  LResources.InitCaches;
   TConsolePrinter.Printf('R_InitAspect'#13#10);
   TRendererAspect.R_InitAspect;
   TConsolePrinter.Printf('R_InitData'#13#10);
@@ -2108,35 +2107,10 @@ begin
   TRendererDraw.R_InitTranslationTables;
   TConsolePrinter.Printf('R_InitTranslations'#13#10);
   TRendererTranslations.R_InitTranslations;
-{$IFNDEF OPENGL}
-  TConsolePrinter.Printf('R_InitTransparency8Tables'#13#10);
-  TRendererTrans8.R_InitTransparency8Tables;
-{$ENDIF}
+  LResources.InitTransparencyTables;
   TConsolePrinter.Printf('R_InitPrecalc'#13#10);
   TRendererPrecalc.R_InitPrecalc;
-{$IFNDEF OPENGL}
-  TConsolePrinter.Printf('R_InitVoxels'#13#10);
-  TRendererVoxels.R_InitVoxels;
-  TConsolePrinter.Printf('R_InitWallsCache8'#13#10);
-  TRendererWall8.R_InitWallsCache8;
-  TConsolePrinter.Printf('R_InitWallsCache32'#13#10);
-  TRendererWall32.R_InitWallsCache32;
-  TConsolePrinter.Printf('R_InitFlatsCache8'#13#10);
-  TRendererFlats8.R_InitFlatsCache8;
-  TConsolePrinter.Printf('R_InitFlatsCache32'#13#10);
-  TRendererFlats32.R_InitFlatsCache32;
-  // issue #269: -renderparallel N, off without the option (no line on stdout then)
-  TEngineRendererParallel.ConfigureFromCommandLine;
-  TConsolePrinter.Printf('R_InitDepthBuffer'#13#10); // JVAL: 3d Floors
-  TRendererDepthBuffer.R_InitDepthBuffer;
-  TConsolePrinter.Printf('R_InitZBuffer'#13#10); // JVAL: version 205
-  TRendererZBuffer.R_InitZBuffer;
-  TConsolePrinter.Printf('R_InitDynamicLights'#13#10);
-  if not Assigned(TRendererMainLocal.main_dynlights) then
-    I_Error('R_InitDynamicLights(): the dynamic lights are not configured (ComposeEngine was not called)');
-  if TRendererMainLocal.main_dynlights.Load(TRendererDynLights.gldefs_as_lightdef) then
-    TRendererDynLights.lightdeflumppresent := true;
-{$ENDIF}
+  LResources.InitDrawingCaches(TRendererMainLocal.main_dynlights);
 
   TRendererMainLocal.framecount := 0;
 
@@ -2170,58 +2144,27 @@ end;
 //
 //==============================================================================
 class procedure TRendererMain.R_ShutDown;
+var
+  LResources: IEngineRendererResources;
 begin
+  LResources := TRendererData.R_RendererResources;
   TConsolePrinter.Printf(#13#10 + 'R_ShutDownLightBoost');
   TRendererLights.R_ShutDownLightBoost;
-{$IFNDEF OPENGL}
-  TConsolePrinter.Printf(#13#10 + 'R_ShutDownLightTexture');
-  TRendererSoftLights.R_ShutDownLightTexture;
-  TConsolePrinter.Printf(#13#10 + 'R_ShutDownFake3D');
-  TRendererFake3D.R_ShutDownFake3D;
-  TConsolePrinter.Printf(#13#10 + 'R_ShutDown32Cache');
-  TRendererCacheMain.R_ShutDown32Cache;
-{$ENDIF}
+  LResources.ShutDownCaches;
   TConsolePrinter.Printf(#13#10 + 'R_ShutDownInterpolation');
   TRendererInterpolation.R_ResetInterpolationBuffer;
-{$IFNDEF OPENGL}
-  TConsolePrinter.Printf(#13#10 + 'R_FreeTransparency8Tables');
-  TRendererTrans8.R_FreeTransparency8Tables;
-{$ENDIF}
+  LResources.ShutDownTransparencyTables;
   TConsolePrinter.Printf('R_ShutDownTranslations'#13#10);
   TRendererTranslations.R_ShutDownTranslations;
   TConsolePrinter.Printf(#13#10 + 'R_ShutDownPrecalc');
   TRendererPrecalc.R_ShutDownPrecalc;
-{$IFNDEF OPENGL}
-  TConsolePrinter.Printf(#13#10 + 'R_ShutDownWallsCache8');
-  TRendererWall8.R_ShutDownWallsCache8;
-  TConsolePrinter.Printf(#13#10 + 'R_ShutDownWallsCache32');
-  TRendererWall32.R_ShutDownWallsCache32;
-  TConsolePrinter.Printf(#13#10 + 'R_ShutDownFlatsCache8');
-  TRendererFlats8.R_ShutDownFlatsCache8;
-  TConsolePrinter.Printf(#13#10 + 'R_ShutDownFlatsCache32');
-  TRendererFlats32.R_ShutDownFlatsCache32;
-{$ENDIF}
+  LResources.ShutDownDrawingCaches;
   TRendererData.R_GameRules.ShutDownCustomColormaps;
   TConsolePrinter.Printf(#13#10 + 'R_ShutDownSprites');
   TRendererThings.R_ShutDownSprites;
   TConsolePrinter.Printf(#13#10 + 'R_FreeMemory');
   TRendererData.R_FreeMemory;
-{$IFNDEF OPENGL}
-  TConsolePrinter.Printf(#13#10 + 'R_VoxelsDone');
-  TRendererVoxels.R_VoxelsDone;
-  TConsolePrinter.Printf(#13#10 + 'R_ShutDownDepthBuffer'); // JVAL: 3d Floors
-  TRendererDepthBuffer.R_ShutDownDepthBuffer;
-  TConsolePrinter.Printf(#13#10 + 'R_ShutDownZBuffer'); // JVAL: version 205
-  TRendererZBuffer.R_ShutDownZBuffer;
-  TConsolePrinter.Printf(#13#10 + 'R_DynamicLightsDone');
-  if Assigned(TRendererMainLocal.main_dynlights) then
-    TRendererMainLocal.main_dynlights.Clear;
-  TRendererDynLights.R_FreeDynamicLightItems;
-{$ENDIF}
-{$IFDEF OPENGL}
-  TConsolePrinter.Printf(#13#10 + 'R_ShutDownOpenGL');
-  TGlRenderRoutines.R_ShutDownOpenGL;
-{$ENDIF}
+  LResources.ShutDownBuffers(TRendererMainLocal.main_dynlights);
   TConsolePrinter.Printf(#13#10);
 end;
 

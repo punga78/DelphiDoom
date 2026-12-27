@@ -264,6 +264,8 @@ uses
   DelphiDoom.Engine.GlRendererBackScreen,
 {$ENDIF}
   DelphiDoom.Engine.GlRendererWadFiles,
+  DelphiDoom.Engine.GlRendererResources,
+  DelphiDoom.Engine.GlRendererViewBlank,
 {$ELSE}
   DelphiDoom.Engine.Configuration.SoftwareOptions,
   DelphiDoom.Engine.Configuration.GlOptionReserve,
@@ -297,6 +299,8 @@ uses
   DelphiDoom.Engine.Renderer.BackScreen,
 {$ENDIF}
   DelphiDoom.Engine.Renderer.WadFiles,
+  DelphiDoom.Engine.Renderer.Resources,
+  DelphiDoom.Engine.Renderer.ViewBlank,
 {$ENDIF}
   r_translations,
 {$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
@@ -1160,8 +1164,11 @@ begin
   // nodes of the files added at startup (D_AddFile)
 {$IFDEF OPENGL}
   TMainRoutines.D_ConfigureRendererStartup(TEngineGlRendererStartup.Create(LGlbsp));
+  // the HOM detection and -blancbeforerender (D_RenderPlayerView): software only
+  TMainRoutines.D_ConfigureRendererViewBlank(TEngineGlRendererViewBlank.Create);
 {$ELSE}
   TMainRoutines.D_ConfigureRendererStartup(TEngineRendererStartup.Create);
+  TMainRoutines.D_ConfigureRendererViewBlank(TEngineRendererViewBlank.Create);
 {$ENDIF}
 end;
 
@@ -1470,6 +1477,12 @@ begin
   TRendererData.R_ConfigureGameRules(THexenRendererRules.Create(ARendererSteps, ComposeRendererFuzz));
 {$ELSE}
   TRendererData.R_ConfigureGameRules(TStrifeRendererRules.Create(ARendererSteps, AColormapSteps));
+{$ENDIF}
+  // the caches and tables of the renderer of the program (R_Init, R_ShutDown, the cache commands)
+{$IFDEF OPENGL}
+  TRendererData.R_ConfigureRendererResources(TEngineGlRendererResources.Create);
+{$ELSE}
+  TRendererData.R_ConfigureRendererResources(TEngineRendererResources.Create);
 {$ENDIF}
   TRendererData.R_ConfigurePrecache(TRendererFactory.CreatePrecachePlanner, LProfile);
   TRendererSky.R_ConfigureSky(LProfile.SkyTextureMid);
