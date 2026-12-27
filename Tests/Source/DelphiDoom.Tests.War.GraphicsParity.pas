@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.War.GraphicsParity;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses
@@ -63,6 +65,8 @@ const
   SPRITE_SAMPLE = 279;
   CURSOR_SAMPLE = 265;
   TILESET_SAMPLE = 189;
+  SWAMP_TILESET_SAMPLE = 192;
+  DUNGEON_TILESET_SAMPLE = 195;
 
 { TTestWarGraphicsParity }
 
@@ -274,6 +278,11 @@ begin
   TWarPngWriter.Save(TPath.Combine(LFolder, 'cursor.png'), LCursor.Width, LCursor.Height, LCursor.Pixels);
   LTileset := LGraphics.GetTileset(TILESET_SAMPLE);
   TWarPngWriter.Save(TPath.Combine(LFolder, 'tileset.png'), 512, 256, LTileset.Pixels);
+  // the swamp and the dungeon too: the tiles of the roads, the walls and the ruins of the dungeon are checked by eye
+  LTileset := LGraphics.GetTileset(SWAMP_TILESET_SAMPLE);
+  TWarPngWriter.Save(TPath.Combine(LFolder, 'tileset_swamp.png'), 512, 256, LTileset.Pixels);
+  LTileset := LGraphics.GetTileset(DUNGEON_TILESET_SAMPLE);
+  TWarPngWriter.Save(TPath.Combine(LFolder, 'tileset_dungeon.png'), 512, 256, LTileset.Pixels);
 end;
 
 end.

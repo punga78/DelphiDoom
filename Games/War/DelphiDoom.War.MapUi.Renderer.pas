@@ -53,7 +53,7 @@ type
     FCamera: TWarMapCamera;
     FUnitComparer: IComparer<Integer>;
     FProjectileComparer: IComparer<Integer>;
-    FTilesetForest: Boolean;
+    FTilesetType: Integer;
     FDebugView: TWarMapDebugView;
     /// <summary>The renderFuncs of we_renderEntity: a procedure by type of entity (nil: nothing to draw)</summary>
     class var FDrawTable: array[0..WAR_ENTITY_TYPE_COUNT - 1] of TWarEntityDraw;
@@ -99,7 +99,7 @@ uses
   DelphiDoom.War.Autotile.Line, DelphiDoom.War.Autotile.Ruins, DelphiDoom.War.Map.Forest, DelphiDoom.War.Map.Minimap,
   DelphiDoom.War.Model.Construction.Types, DelphiDoom.War.Model.UnitClassifier, DelphiDoom.War.Model.UnitGeometry,
   DelphiDoom.War.Model.Math, DelphiDoom.War.Model.EntityPool, DelphiDoom.War.Model.Walls, DelphiDoom.War.Model.Selection,
-  DelphiDoom.War.MapUi.DebugProjectiles, DelphiDoom.War.Model.State.Types;
+  DelphiDoom.War.MapUi.DebugProjectiles, DelphiDoom.War.MapUi.ConstructTiles, DelphiDoom.War.Model.State.Types;
 
 const
   TILE_SIZE = WAR_MEGA_TILE_SIZE;
@@ -130,7 +130,7 @@ begin
   FMachine := AMachine;
   FSprites := ASprites;
   FCamera := ACamera;
-  FTilesetForest := AMap.Info.TilesetType = WAR_TILESET_FOREST;
+  FTilesetType := AMap.Info.TilesetType;
   FUnitComparer := TComparer<Integer>.Construct(CompareUnits);
   FProjectileComparer := TComparer<Integer>.Construct(CompareProjectiles);
 end;
@@ -308,10 +308,7 @@ var
 begin
   for LPiece in ARenderer.FContext.Roads.Pieces do
   begin
-    if ARenderer.FTilesetForest then
-      LTile := WAR_ROAD_DATA[LPiece.PieceType].Forest
-    else
-      LTile := WAR_ROAD_DATA[LPiece.PieceType].Swamp;
+    LTile := TWarConstructTiles.RoadTile(ARenderer.FTilesetType, LPiece.PieceType);
     ARenderer.FTransform.Save;
     ARenderer.FTransform.Translate(LPiece.TileX * TILE_SIZE, LPiece.TileY * TILE_SIZE);
     ARenderer.RenderTile(LTile, 0, 0);
@@ -332,24 +329,7 @@ begin
   begin
     LPiece := LWalls[LIndex];
     LPercent := TWarModelMath.PercentOf(LPiece^.Hp, LPiece^.MaxHp);
-    if ARenderer.FTilesetForest then
-    begin
-      if LPercent <= 0 then
-        LTile := WAR_WALL_DATA[LPiece^.PieceType].DestroyedForest
-      else if LPercent < 50 then
-        LTile := WAR_WALL_DATA[LPiece^.PieceType].DamagedForest
-      else
-        LTile := WAR_WALL_DATA[LPiece^.PieceType].Forest;
-    end
-    else
-    begin
-      if LPercent <= 0 then
-        LTile := WAR_WALL_DATA[LPiece^.PieceType].DestroyedSwamp
-      else if LPercent < 50 then
-        LTile := WAR_WALL_DATA[LPiece^.PieceType].DamagedSwamp
-      else
-        LTile := WAR_WALL_DATA[LPiece^.PieceType].Swamp;
-    end;
+    LTile := TWarConstructTiles.WallTile(ARenderer.FTilesetType, LPiece^.PieceType, LPercent);
     ARenderer.FTransform.Save;
     ARenderer.FTransform.Translate(LPiece^.TileX * TILE_SIZE, LPiece^.TileY * TILE_SIZE);
     ARenderer.RenderTile(LTile, 0, 0);
@@ -366,10 +346,7 @@ begin
   begin
     if LPiece.PieceType = WAR_PIECE_NONE then
       Continue;
-    if ARenderer.FTilesetForest then
-      LTile := WAR_RUIN_DATA[LPiece.PieceType].Forest
-    else
-      LTile := WAR_RUIN_DATA[LPiece.PieceType].Swamp;
+    LTile := TWarConstructTiles.RuinTile(ARenderer.FTilesetType, LPiece.PieceType);
     ARenderer.FTransform.Save;
     ARenderer.FTransform.Translate(LPiece.TileX * TILE_SIZE, LPiece.TileY * TILE_SIZE);
     ARenderer.RenderTile(LTile, 0, 0);
@@ -394,7 +371,8 @@ begin
     LTree := LForest.Trees[LIndex];
     if LTree.TileType = WAR_PIECE_NONE then
       Continue;
-    if ARenderer.FTilesetForest then
+    // the dungeon takes the trees of the swamp, as in the original (defect kept: the scene has no forest on a dungeon)
+    if ARenderer.FTilesetType = WAR_TILESET_FOREST then
       LTile := WAR_TREE_DATA[LTree.TileType].Forest
     else
       LTile := WAR_TREE_DATA[LTree.TileType].Swamp;
