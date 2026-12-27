@@ -34,6 +34,7 @@ uses
   DelphiDoom.D3Host.SessionMenu.Intf in '..\IdTech4\D3Host\DelphiDoom.D3Host.SessionMenu.Intf.pas',
   DelphiDoom.D3Host.SessionMenu.Types in '..\IdTech4\D3Host\DelphiDoom.D3Host.SessionMenu.Types.pas',
   DelphiDoom.D3Host.SessionMenu in '..\IdTech4\D3Host\DelphiDoom.D3Host.SessionMenu.pas',
+  DelphiDoom.D3Host.SaveGameNames in '..\IdTech4\D3Host\DelphiDoom.D3Host.SaveGameNames.pas',
   DelphiDoom.D3Host.Printer in '..\IdTech4\D3Host\DelphiDoom.D3Host.Printer.pas',
   DelphiDoom.D3Host.Diagnostics in '..\IdTech4\D3Host\DelphiDoom.D3Host.Diagnostics.pas',
   DelphiDoom.D3Host.ErrorHandler in '..\IdTech4\D3Host\DelphiDoom.D3Host.ErrorHandler.pas',
@@ -548,7 +549,13 @@ uses
   DelphiDoom.Tests.D3Game.MarsCityGuiFocus in 'Source\DelphiDoom.Tests.D3Game.MarsCityGuiFocus.pas',
   DelphiDoom.Tests.D3Game.RealPlay in 'Source\DelphiDoom.Tests.D3Game.RealPlay.pas',
   DelphiDoom.Tests.D3Host.Session in 'Source\DelphiDoom.Tests.D3Host.Session.pas',
-  DelphiDoom.Tests.Doom3.SessionSaves in 'Source\DelphiDoom.Tests.Doom3.SessionSaves.pas';
+  DelphiDoom.Tests.Doom3.SessionSaves in 'Source\DelphiDoom.Tests.Doom3.SessionSaves.pas',
+  DelphiDoom.Doom3.SaveGameHeader in '..\IdTech4\Doom3\DelphiDoom.Doom3.SaveGameHeader.pas',
+  DelphiDoom.Doom3.SessionSaveFiles in '..\IdTech4\Doom3\DelphiDoom.Doom3.SessionSaveFiles.pas',
+  DelphiDoom.Tests.D3Host.SessionSaveFilesFake in 'Source\DelphiDoom.Tests.D3Host.SessionSaveFilesFake.pas',
+  DelphiDoom.Tests.D3Host.SessionMenuSaves in 'Source\DelphiDoom.Tests.D3Host.SessionMenuSaves.pas',
+  DelphiDoom.Tests.Doom3.SaveGameHeader in 'Source\DelphiDoom.Tests.Doom3.SaveGameHeader.pas',
+  DelphiDoom.Tests.Doom3.SessionSaveFiles in 'Source\DelphiDoom.Tests.Doom3.SessionSaveFiles.pas';
 
 var
   Runner: ITestRunner;

@@ -3,7 +3,8 @@
 {  DelphiDoom: Doom 3 host library - the menus of the session                  }
 {                                                                              }
 {  Port of Doom 3 (id Software): framework\Session_menu.cpp (StartMenu,        }
-{  SetGUI, ExitMenu, SetSaveGameGuiVars without saves, SetMainMenuGuiVars,     }
+{  SetGUI, ExitMenu, GetSaveGameList, SetSaveGameGuiVars,                      }
+{  HandleSaveGameMenuCommand, SetMainMenuGuiVars,                              }
 {  SetMainMenuSkin, HandleMainMenuCommands, HandleIntroMenuCommands,           }
 {  HandleRestartMenuCommands, HandleInGameCommands, DispatchCommand,           }
 {  MenuEvent, GuiFrameEvents) and of framework\Session.cpp the menu part of    }
@@ -35,9 +36,11 @@ type
   /// <summary>
   ///   The menus of idSessionLocal: the active gui (main menu, intro, restart menu, or none), the commands that the
   ///   guis give to the session and the drawing of the screen. The guis are read the first time they are needed (the
-  ///   original reads them in idSessionLocal::Init). Not ported: the list of the saves (always empty: the commands of
-  ///   the saves are taken and do nothing), options (video, sound, bindings, skins, mods), multiplayer, CD key,
-  ///   message boxes, take notes, the game over gui, the wipes and guiTest.
+  ///   original reads them in idSessionLocal::Init). The saves (list, save, load, delete, the information of the
+  ///   selected one) need the files of the saves (<c>TD3SessionMenuServices.SaveFiles</c>; without them the list is
+  ///   empty and the commands do nothing). Not ported: the reload of the images of the screenshot, the folder of a
+  ///   mod (<c>fs_game</c>) in the list, options (video, sound, bindings, skins, mods), multiplayer, CD key, message
+  ///   boxes, take notes, the game over gui, the wipes and guiTest.
   /// </summary>
   TD3SessionMenu = class(TInterfacedObject, ID3SessionMenu)
   strict private
@@ -50,9 +53,16 @@ type
     FLoading: ID3SessionGui;
     FInsideMapChange: Boolean;
     FCommands: TList<AnsiString>;
+    FLoadGameList: TArray<AnsiString>;
     procedure LoadMenus;
     procedure SetGui(const AGui: ID3SessionGui);
     procedure ExitMenu;
+    procedure GetSaveGameList(out ANames: TArray<AnsiString>; out ATimeStamps: TArray<Int64>);
+    function ReadDescription(const AName: AnsiString; out ATokens: TArray<AnsiString>): Boolean;
+    function SelectedSave(out AName: AnsiString): Boolean;
+    procedure SaveGameCommand(const AArgs: TIdCmdArgs; var AIndex: Integer);
+    procedure DeleteGameCommand;
+    procedure UpdateSaveGameInfoCommand;
     procedure SetSaveGameGuiVars;
     procedure SetMainMenuGuiVars;
     procedure SetMainMenuSkin;
@@ -109,12 +119,23 @@ type
     property ActiveGui: ID3SessionGui read FActive;
     /// <summary>Every command a gui gave the session: <c>frame gui: command</c></summary>
     property Commands: TArray<AnsiString> read GetCommands;
+    /// <summary>loadGameList: the saves of the last SetSaveGameGuiVars, the newest first (names without extension)</summary>
+    property LoadGameList: TArray<AnsiString> read FLoadGameList;
   end;
 
 implementation
 
 uses
-  System.SysUtils, System.AnsiStrings, DelphiDoom.Console.CmdSystem.Types, DelphiDoom.D3Host.Input.Types;
+  System.SysUtils, System.AnsiStrings, System.Generics.Defaults, DelphiDoom.Console.CmdSystem.Types,
+  DelphiDoom.IdLib.Text.Types, DelphiDoom.IdLib.Text.Token, DelphiDoom.IdLib.Text.Lexer,
+  DelphiDoom.IdLib.Text.Strings, DelphiDoom.D3Host.Input.Types, DelphiDoom.D3Host.SaveGameNames;
+
+type
+  // fileTIME_T: a file of the list and its timestamp
+  TD3SaveGameFileTime = record
+    Index: Integer;
+    TimeStamp: Int64;
+  end;
 
 const
   SMainMenuGui = 'guis/mainmenu.gui';
@@ -138,6 +159,27 @@ const
   // the commands of services that do nothing here
   SIgnoredCommands: array[0..4] of string = ('loadMod', 'SetCDKey', 'CheckUpdate', 'CheckUpdate2', 'checkKeys');
   LOADING_STEP: Single = 0.05;
+  SLoadGameItem = 'loadgame_item_%d';
+  SLoadGameSelection = 'loadgame_sel_0';
+  SLoadGameShot = 'loadgame_shot';
+  SBlankLevelShot = 'guis/assets/blankLevelShot';
+  SSaveGameName = 'saveGameName';
+  SDescriptionLexer = 'savegame description';
+  DESCRIPTION_LEXER_FLAGS = LEXFL_NOERRORS or LEXFL_NOSTRINGCONCAT;
+  // the three lines of a description: the name, the map, the screenshot
+  DESCRIPTION_TOKENS = 3;
+
+// idToken tok read again and again: a ReadToken that fails leaves the token of the read before
+function TokenAfterReads(const ATokens: TArray<AnsiString>; const AReads: Integer): AnsiString;
+begin
+  Result := '';
+  if Length(ATokens) = 0 then
+    Exit;
+  if AReads < Length(ATokens) then
+    Result := ATokens[AReads - 1]
+  else
+    Result := ATokens[High(ATokens)];
+end;
 
 function IsOneOf(const AText: AnsiString; const AList: array of string): Boolean;
 var
@@ -248,12 +290,98 @@ begin
   FActive := nil;
 end;
 
-procedure TD3SessionMenu.SetSaveGameGuiVars;
+procedure TD3SessionMenu.GetSaveGameList(out ANames: TArray<AnsiString>; out ATimeStamps: TArray<Int64>);
+var
+  LFiles: TArray<AnsiString>;
+  LTimes: TArray<TD3SaveGameFileTime>;
+  LIndex: Integer;
+  LName: AnsiString;
 begin
-  // the saves are not ported: the list is empty
-  FActive.DeleteStateVar('loadgame_item_0');
-  FActive.SetStateString('loadgame_sel_0', '-1');
-  FActive.SetStateString('loadgame_shot', 'guis/assets/blankLevelShot');
+  ANames := nil;
+  ATimeStamps := nil;
+  // (the folder of a mod, fs_game, is not ported: no fs_game_base for savegames)
+  if not Assigned(FServices.SaveFiles) then
+    Exit;
+  LFiles := FServices.SaveFiles.ListFiles(TD3SaveGameNames.FOLDER, TD3SaveGameNames.SAVE_EXTENSION);
+  SetLength(LTimes, Length(LFiles));
+  for LIndex := 0 to High(LFiles) do
+  begin
+    LName := LFiles[LIndex];
+    while (LName <> '') and (LName[1] = '/') do
+      Delete(LName, 1, 1);
+    LTimes[LIndex].Index := LIndex;
+    LTimes[LIndex].TimeStamp := FServices.SaveFiles.FileTimestamp(TD3SaveGameNames.FOLDER + '/' + LName);
+    LFiles[LIndex] := TD3SaveGameNames.StripFileExtension(LName);
+  end;
+  // idListSaveGameCompare: the newest first; qsort leaves the order of two equal times undefined, here they keep the
+  // order of the file system
+  TArray.Sort<TD3SaveGameFileTime>(LTimes, TComparer<TD3SaveGameFileTime>.Construct(
+    function(const ALeft, ARight: TD3SaveGameFileTime): Integer
+    begin
+      if ALeft.TimeStamp <> ARight.TimeStamp then
+      begin
+        if ALeft.TimeStamp > ARight.TimeStamp then
+          Result := -1
+        else
+          Result := 1;
+      end
+      else
+        Result := ALeft.Index - ARight.Index;
+    end));
+  SetLength(ANames, Length(LTimes));
+  SetLength(ATimeStamps, Length(LTimes));
+  for LIndex := 0 to High(LTimes) do
+  begin
+    ANames[LIndex] := LFiles[LTimes[LIndex].Index];
+    ATimeStamps[LIndex] := LTimes[LIndex].TimeStamp;
+  end;
+end;
+
+function TD3SessionMenu.ReadDescription(const AName: AnsiString; out ATokens: TArray<AnsiString>): Boolean;
+var
+  LText: AnsiString;
+  LLexer: TIdLexer;
+  LToken: TIdToken;
+begin
+  ATokens := nil;
+  Result := Assigned(FServices.SaveFiles) and
+    FServices.SaveFiles.ReadText(TD3SaveGameNames.FileName(AName, TD3SaveGameNames.DESCRIPTION_EXTENSION), LText);
+  if not Result or (LText = '') then
+    Exit;
+  LLexer := TIdLexer.Create(DESCRIPTION_LEXER_FLAGS);
+  try
+    LLexer.LoadMemory(LText, Length(LText), SDescriptionLexer);
+    while (Length(ATokens) < DESCRIPTION_TOKENS) and LLexer.ReadToken(LToken) do
+      ATokens := ATokens + [LToken.Text];
+  finally
+    LLexer.Free;
+  end;
+end;
+
+procedure TD3SessionMenu.SetSaveGameGuiVars;
+var
+  LNames: TArray<AnsiString>;
+  LTimeStamps: TArray<Int64>;
+  LTokens: TArray<AnsiString>;
+  LIndex: Integer;
+  LName: AnsiString;
+begin
+  if not Assigned(FActive) then
+    Exit;
+  GetSaveGameList(LNames, LTimeStamps);
+  FLoadGameList := LNames;
+  for LIndex := 0 to High(FLoadGameList) do
+  begin
+    if ReadDescription(FLoadGameList[LIndex], LTokens) then
+      LName := TokenAfterReads(LTokens, 1)
+    else
+      LName := FLoadGameList[LIndex];
+    LName := LName + #9 + FServices.SaveFiles.TimeStampToStr(LTimeStamps[LIndex]);
+    FActive.SetStateString(AnsiString(Format(SLoadGameItem, [LIndex])), LName);
+  end;
+  FActive.DeleteStateVar(AnsiString(Format(SLoadGameItem, [Length(FLoadGameList)])));
+  FActive.SetStateString(SLoadGameSelection, '-1');
+  FActive.SetStateString(SLoadGameShot, SBlankLevelShot);
 end;
 
 procedure TD3SessionMenu.SetMainMenuGuiVars;
@@ -319,22 +447,129 @@ begin
   FMainMenu.SetStateInt(AnsiString(Format('skin%d', [LSkinId])), 1);
 end;
 
+function TD3SessionMenu.SelectedSave(out AName: AnsiString): Boolean;
+var
+  LChoice: Integer;
+begin
+  AName := '';
+  LChoice := FActive.GetStateInt(SLoadGameSelection);
+  Result := (LChoice >= 0) and (LChoice < Length(FLoadGameList));
+  if Result then
+    AName := FLoadGameList[LChoice];
+end;
+
+procedure TD3SessionMenu.SaveGameCommand(const AArgs: TIdCmdArgs; var AIndex: Integer);
+var
+  LSaveGameName: AnsiString;
+  LTokens: TArray<AnsiString>;
+  LScrubbed: AnsiString;
+  LCheck: Boolean;
+begin
+  LSaveGameName := FActive.GetStateString(SSaveGameName);
+  if LSaveGameName = '' then
+    Exit;
+  // first see if the file already exists unless they pass '1' to authorize the overwrite
+  LCheck := AIndex = AArgs.Argc;
+  if not LCheck then
+  begin
+    LCheck := TD3CNumbers.Atoi(AArgs.Argv(AIndex)) = 0;
+    Inc(AIndex);
+  end;
+  if LCheck and Assigned(FServices.SaveFiles) then
+  begin
+    LScrubbed := TD3SaveGameNames.Scrub(LSaveGameName);
+    if FServices.SaveFiles.FileExists(TD3SaveGameNames.FileName(LScrubbed, TD3SaveGameNames.SAVE_EXTENSION)) then
+    begin
+      // the file exists, see if it's an autosave: the third line (the screenshot) is not empty
+      if ReadDescription(LScrubbed, LTokens) and (TokenAfterReads(LTokens, DESCRIPTION_TOKENS) <> '') then
+      begin
+        // NOTE: base/ gui doesn't handle that one
+        FActive.HandleNamedEvent('autosaveOverwriteError');
+        Exit;
+      end;
+      FActive.HandleNamedEvent('saveGameOverwrite');
+      Exit;
+    end;
+  end;
+  FServices.Host.SaveGame(LSaveGameName);
+  SetSaveGameGuiVars;
+  if Assigned(FActive) then
+    FActive.StateChanged(FState.FrameTime, False);
+end;
+
+procedure TD3SessionMenu.DeleteGameCommand;
+var
+  LName: AnsiString;
+begin
+  if not SelectedSave(LName) then
+    Exit;
+  FServices.SaveFiles.RemoveFile(TD3SaveGameNames.FileName(LName, TD3SaveGameNames.SAVE_EXTENSION));
+  FServices.SaveFiles.RemoveFile(TD3SaveGameNames.FileName(LName, TD3SaveGameNames.SCREENSHOT_EXTENSION));
+  FServices.SaveFiles.RemoveFile(TD3SaveGameNames.FileName(LName, TD3SaveGameNames.DESCRIPTION_EXTENSION));
+  SetSaveGameGuiVars;
+  FActive.StateChanged(FState.FrameTime, False);
+end;
+
+procedure TD3SessionMenu.UpdateSaveGameInfoCommand;
+var
+  LName: AnsiString;
+  LTokens: TArray<AnsiString>;
+  LSaveName: AnsiString;
+  LDescription: AnsiString;
+  LScreenshot: AnsiString;
+  LDate: AnsiString;
+  LTab: Integer;
+begin
+  if not SelectedSave(LName) then
+    Exit;
+  if ReadDescription(LName, LTokens) then
+  begin
+    LSaveName := TokenAfterReads(LTokens, 1);
+    LDescription := TokenAfterReads(LTokens, 2);
+    LScreenshot := TokenAfterReads(LTokens, 3);
+  end
+  else
+  begin
+    LSaveName := LName;
+    LDescription := LName;
+    LScreenshot := '';
+  end;
+  if LScreenshot = '' then
+    LScreenshot := TD3SaveGameNames.FileName(LName, TD3SaveGameNames.SCREENSHOT_EXTENSION);
+  // (the images of the material of the screenshot are not reloaded: there is no renderer)
+  FActive.SetStateString(SLoadGameShot, LScreenshot);
+  FActive.SetStateString(SSaveGameName, TIdStrings.RemoveColors(LSaveName));
+  FActive.SetStateString('saveGameDescription', LDescription);
+  LDate := FServices.SaveFiles.TimeStampToStr(
+    FServices.SaveFiles.FileTimestamp(TD3SaveGameNames.FileName(LName, TD3SaveGameNames.SAVE_EXTENSION)));
+  // idStr::Find gives -1 without a tab: Left( -1 ) is empty and Right( length ) the whole text
+  LTab := System.AnsiStrings.AnsiPos(#9, LDate);
+  FActive.SetStateString('saveGameDate', Copy(LDate, 1, LTab - 1));
+  FActive.SetStateString('saveGameTime', Copy(LDate, LTab + 1, MaxInt));
+end;
+
 function TD3SessionMenu.HandleSaveGameMenuCommand(const AArgs: TIdCmdArgs; var AIndex: Integer): Boolean;
 var
   LCommand: AnsiString;
+  LName: AnsiString;
 begin
-  // the saves are not ported: the commands are taken (with the argument of saveGame) and do nothing
   LCommand := AArgs.Argv(AIndex - 1);
-  if SameText(string(LCommand), 'loadGame') or SameText(string(LCommand), 'deleteGame') or
-    SameText(string(LCommand), 'updateSaveGameInfo') then
-    Exit(True);
-  if SameText(string(LCommand), 'saveGame') then
+  Result := SameText(string(LCommand), 'loadGame') or SameText(string(LCommand), 'saveGame') or
+    SameText(string(LCommand), 'deleteGame') or SameText(string(LCommand), 'updateSaveGameInfo');
+  // a load put the gui away earlier in the same text (guiActive is NULL in the original, which would crash)
+  if not Result or not Assigned(FActive) then
+    Exit;
+  if SameText(string(LCommand), 'loadGame') then
   begin
-    if (FActive.GetStateString('saveGameName') <> '') and (AIndex < AArgs.Argc) then
-      Inc(AIndex);
-    Exit(True);
-  end;
-  Result := False;
+    if SelectedSave(LName) then
+      FServices.Host.LoadGame(LName);
+  end
+  else if SameText(string(LCommand), 'saveGame') then
+    SaveGameCommand(AArgs, AIndex)
+  else if SameText(string(LCommand), 'deleteGame') then
+    DeleteGameCommand
+  else
+    UpdateSaveGameInfoCommand;
 end;
 
 procedure TD3SessionMenu.HandleMainMenuCommands(const ACommand: AnsiString);

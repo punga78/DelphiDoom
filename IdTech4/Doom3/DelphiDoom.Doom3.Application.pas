@@ -31,8 +31,9 @@ type
   ///   classes that keep it from it, with their number of entities, and the run ends with 1 after the summary);
   ///   <c>-loadgame file</c> restores the save into the map loaded by <c>+map</c>, before its first frame;
   ///   <c>-gamedigest</c> prints the digest of the state of the game (<c>TD3GameDigest</c>) at the end, and at the
-  ///   save and after the restore. With <c>-guievents</c> (the menus start the game) saves and restores are not
-  ///   allowed.</para>
+  ///   save and after the restore, and after every save of the menus and every load of the session
+  ///   (<c>session save</c>, <c>session load</c>). With <c>-guievents</c> (the menus start the game) the options
+  ///   <c>-savegame</c> and <c>-loadgame</c> are not allowed.</para>
   ///   <para>With <c>-events</c> every frame runs also when the map is no longer in game (died, disconnect): the
   ///   recorded events can click the restart menu or the main menu; <c>-savegame F</c> counts the frames of the program
   ///   and is refused at a frame without a map. Without it the run stops there, as before.</para>
@@ -63,6 +64,7 @@ type
     function PlayWithGuiEvents(const AEngine: TD3Engine; const AEvents: TD3ScriptedEvents): Integer;
     procedure SaveGame(const AEngine: TD3Engine; const AFrame: Integer);
     procedure RestoreGame(const AGame: TD3GameComposition);
+    procedure WatchSessionSaves(const AEngine: TD3Engine);
     procedure PrintSummary(const AEngine: TD3Engine);
     procedure PrintRenderSummary(const AEngine: TD3Engine);
     procedure PrintPlayerView(const AEngine: TD3Engine);
@@ -115,6 +117,8 @@ const
   SLoaded = 'loadgame: %s, game time %d ms, game frame %d';
   SDigestSaved = 'saved %s';
   SDigestRestored = 'restored %s';
+  SSessionSaved = 'session save ''%s'': %s';
+  SSessionRestored = 'session load ''%s'': %s';
   SFailure = 'Fatal: %s: %s';
   SNoMap = 'no map is running: %d frames of %d';
   SSummaryMap = 'map: %s';
@@ -319,6 +323,8 @@ begin
     LInput := LoadEvents;
     LEngine := TD3Engine.Create(LEnvironment, LInput);
     try
+      if FGameDigest then
+        WatchSessionSaves(LEngine);
       if Assigned(LEvents) then
       begin
         // a click looks for its window in the active gui of the session
@@ -516,6 +522,21 @@ begin
   Print(Format(SLoaded, [LFileName, AGame.Game.Time, AGame.Game.FrameNum]));
   if FGameDigest then
     Print(Format(SDigestRestored, [TD3GameDigest.Line(AGame.Game)]));
+end;
+
+procedure TD3HeadlessApplication.WatchSessionSaves(const AEngine: TD3Engine);
+begin
+  // the saves and loads of the session (the menus, the restart): the state at the save and after the restore
+  AEngine.SessionSaves.OnSaved :=
+    procedure(const ASaveName: AnsiString; const AGame: TD3GameComposition)
+    begin
+      Print(Format(SSessionSaved, [string(ASaveName), TD3GameDigest.Line(AGame.Game)]));
+    end;
+  AEngine.SessionSaves.OnRestored :=
+    procedure(const ASaveName: AnsiString; const AGame: TD3GameComposition)
+    begin
+      Print(Format(SSessionRestored, [string(ASaveName), TD3GameDigest.Line(AGame.Game)]));
+    end;
 end;
 
 procedure TD3HeadlessApplication.PrintSummary(const AEngine: TD3Engine);

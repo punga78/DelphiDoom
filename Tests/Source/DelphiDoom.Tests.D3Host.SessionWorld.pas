@@ -58,6 +58,10 @@ type
     function HandleEscape: TD3EscapeReply;
     /// <summary>The fake <c>LanguageString</c>: recorded or answered from the state of the fake</summary>
     function LanguageString(const AId: AnsiString): AnsiString;
+    /// <summary>The fake <c>SaveGame</c>: recorded, true</summary>
+    function SaveGame(const ASaveName: AnsiString): Boolean;
+    /// <summary>The fake <c>LoadGame</c>: recorded, true</summary>
+    function LoadGame(const ASaveName: AnsiString): Boolean;
     { ID3CVarServices }
     /// <summary>The fake <c>CommandCompletion</c>: recorded or answered from the state of the fake</summary>
     procedure CommandCompletion(const ACallback: TCmdCompletionCallback);
@@ -212,6 +216,18 @@ end;
 function TFakeSessionWorld.LanguageString(const AId: AnsiString): AnsiString;
 begin
   Result := 'lang ' + AId;
+end;
+
+function TFakeSessionWorld.SaveGame(const ASaveName: AnsiString): Boolean;
+begin
+  FLog.Add('save game ' + string(ASaveName));
+  Result := True;
+end;
+
+function TFakeSessionWorld.LoadGame(const ASaveName: AnsiString): Boolean;
+begin
+  FLog.Add('load game ' + string(ASaveName));
+  Result := True;
 end;
 
 procedure TFakeSessionWorld.CommandCompletion(const ACallback: TCmdCompletionCallback);

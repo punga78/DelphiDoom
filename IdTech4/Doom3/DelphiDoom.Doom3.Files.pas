@@ -63,6 +63,15 @@ type
     function OpenExplicitFileRead(const AOSPath: AnsiString): ID3CommonFile;
     /// <summary>The OS path under the folder of the given cvar</summary>
     function RelativePathToOSPath(const ARelativePath, ABasePath: AnsiString): AnsiString;
+    { the files of the saves }
+    /// <summary>idFileSystem::ListFiles of a relative folder (folders and paks); empty before <c>Init</c></summary>
+    function ListFiles(const AFolder, AExtension: AnsiString): TArray<AnsiString>;
+    /// <summary>The timestamp of a file of the search list (seconds since 1970, UTC); 0 when it is not there</summary>
+    function FileTimestamp(const AName: AnsiString): Int64;
+    /// <summary>A file of the search list is there</summary>
+    function FileExists(const AName: AnsiString): Boolean;
+    /// <summary>idFileSystem::RemoveFile: from the dev path and the save path; nothing before <c>Init</c></summary>
+    procedure RemoveFile(const AName: AnsiString);
   end;
 
 implementation
@@ -226,6 +235,43 @@ begin
     Result := AnsiString(FWriter.RelativePathToOSPath(string(ARelativePath), TGameWriteBase.SavePath))
   else
     Result := AnsiString(TPath.Combine(CVarText(ABasePath), string(ARelativePath)));
+end;
+
+function TD3EngineFiles.ListFiles(const AFolder, AExtension: AnsiString): TArray<AnsiString>;
+var
+  LNames: TArray<string>;
+  LIndex: Integer;
+begin
+  Result := nil;
+  if not IsInitialized then
+    Exit;
+  LNames := FFileSystem.ListFiles(string(AFolder), string(AExtension));
+  SetLength(Result, Length(LNames));
+  for LIndex := 0 to High(LNames) do
+    Result[LIndex] := AnsiString(LNames[LIndex]);
+end;
+
+function TD3EngineFiles.FileTimestamp(const AName: AnsiString): Int64;
+var
+  LFile: IGameFile;
+begin
+  Result := 0;
+  if not IsInitialized then
+    Exit;
+  LFile := FFileSystem.OpenFileRead(string(AName));
+  if Assigned(LFile) then
+    Result := LFile.Timestamp;
+end;
+
+function TD3EngineFiles.FileExists(const AName: AnsiString): Boolean;
+begin
+  Result := IsInitialized and Assigned(FFileSystem.OpenFileRead(string(AName)));
+end;
+
+procedure TD3EngineFiles.RemoveFile(const AName: AnsiString);
+begin
+  if Assigned(FWriter) then
+    FWriter.RemoveFile(string(AName));
 end;
 
 end.

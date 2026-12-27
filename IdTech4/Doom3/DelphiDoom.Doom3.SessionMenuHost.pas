@@ -7,7 +7,7 @@
 {  (idGameLocal::HandleESC) and game\Player.cpp (idPlayer::HandleESC) that     }
 {  the escape key of a single player game runs, and of framework\Session.cpp   }
 {  StartNewGame of a single player game (the user info and the server info     }
-{  are not ported).                                                            }
+{  are not ported); SaveGame and LoadGame go to the session.                   }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -59,6 +59,10 @@ type
     function HandleEscape: TD3EscapeReply;
     /// <summary>The dictionary of the guis</summary>
     function LanguageString(const AId: AnsiString): AnsiString;
+    /// <summary>The save of the menus: <c>TD3Session.SaveGame</c></summary>
+    function SaveGame(const ASaveName: AnsiString): Boolean;
+    /// <summary>The load of the menus: <c>TD3Session.LoadGame</c></summary>
+    function LoadGame(const ASaveName: AnsiString): Boolean;
   end;
 
 implementation
@@ -126,6 +130,16 @@ end;
 function TD3SessionMenuHost.LanguageString(const AId: AnsiString): AnsiString;
 begin
   Result := FGuis.LanguageString(AId);
+end;
+
+function TD3SessionMenuHost.SaveGame(const ASaveName: AnsiString): Boolean;
+begin
+  Result := FSession.SaveGame(ASaveName);
+end;
+
+function TD3SessionMenuHost.LoadGame(const ASaveName: AnsiString): Boolean;
+begin
+  Result := FSession.LoadGame(ASaveName);
 end;
 
 end.

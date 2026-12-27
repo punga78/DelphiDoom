@@ -111,7 +111,7 @@ Il programma `Doom3` (fase 3): composition root che costruisca `TD3LifecycleServ
 | `Frame`: niente tic di gioco con una gui attiva | `TD3Session.Frame` |
 
 - **Differenze volute**: le gui si leggono alla prima richiesta (mainmenu e intro al primo `StartMenu`; l'originale in `Init`), cosi' una corsa con `+map` non paga i 700 KB di `mainmenu.gui`; `common->GUIFrame( false, false )` dopo `startGame` e' un solo `UpdateScreen` (nel C++ non gira nessun tic, `lastGameTic` e' `com_ticNumber`); i comandi dei salvataggi sono presi e non fanno nulla; i comandi di rete e opzioni con argomento consumano l'argomento; nessun `PacifierUpdate` (nel C++ porta `map_loading` ai byte letti durante il caricamento, anche oltre 1, e allora il ciclo finale non disegna nulla): qui il ciclo disegna sempre 20 volte.
-- **Residui** (non portati, da fare): salvataggi e caricamenti del menu (`HandleSaveGameMenuCommand`, `SetSaveGameGuiVars` con la lista; ~~autosave di `MoveToNewMap`, `LoadGame` dell'autosave~~ portati il 2026-12-26, sezione sotto), opzioni (video, suono, `bind`/`clearBind`, `mpSkin`, `loadMod`, `exec cvar_restart`), multigiocatore e server, CD key, `MessageBox`/`guiMsg`, `takeNotes`, ~~menu di riavvio dopo `died` (`guiRestartMenu`)~~ (portato il 2026-12-26, sezione sotto), `guiGameOver`, `guiTest`, le wipe (`StartWipe`, `CompleteWipe`, `ShowLoadingGui`), `game->HandleMainMenuCommands` e `HandleGuiCommands` (gui del gioco), la console (`console->Close`, `ProcessEvent` della console), il mondo del suono dei menu (solo contato).
+- **Residui** (non portati, da fare): ~~salvataggi e caricamenti del menu (`HandleSaveGameMenuCommand`, `SetSaveGameGuiVars` con la lista)~~ portati il 2026-12-27 (sezione "Salvataggi del menu"); ~~autosave di `MoveToNewMap`, `LoadGame` dell'autosave~~ portati il 2026-12-26, sezione sotto), opzioni (video, suono, `bind`/`clearBind`, `mpSkin`, `loadMod`, `exec cvar_restart`), multigiocatore e server, CD key, `MessageBox`/`guiMsg`, `takeNotes`, ~~menu di riavvio dopo `died` (`guiRestartMenu`)~~ (portato il 2026-12-26, sezione sotto), `guiGameOver`, `guiTest`, le wipe (`StartWipe`, `CompleteWipe`, `ShowLoadingGui`), `game->HandleMainMenuCommands` e `HandleGuiCommands` (gui del gioco), la console (`console->Close`, `ProcessEvent` della console), il mondo del suono dei menu (solo contato).
 - **Parita'**: **nessun golden del C++, ma e' isolabile** (residuo): il dispatcher (`HandleMainMenuCommands`, `HandleIntroMenuCommands`, `HandleInGameCommands`, `DispatchCommand`, `MenuEvent`, `GuiFrameEvents`, `StartMenu`, `SetGUI`, `ExitMenu`) si puo' compilare con la ricetta di `Build-Harness-Host.ps1` (corpi veri tagliati dal sorgente, finti di `idUserInterface`, `cvarSystem`, `cmdSystem`, `menuSoundWorld` che scrivono ogni chiamata): non fatto in T14. Gli attesi dei test sono ricavati a mano dal sorgente; la gui di `IdTech4\Gui` ha la sua parita'. Ritorni del C++ conservati: `LANConnect`, `startMultiplayer` e `inetConnect` con un indirizzo chiudono il testo (`return`), `quit` anche; `play` con un nome di un carattere lo legge come canale. Test `D3Host.SessionMenu` (17, su finti `SessionGuiFake` e `SessionWorld`) e, in `IdTech4\Doom3`, `Doom3.SessionGuis` (4, gui scritte per il test sulla libreria vera) e `Doom3.ScriptedEvents` (11).
 
 ## Morte, menu di riavvio e autosave (2026-12-26, #255)
@@ -125,8 +125,33 @@ Il programma `Doom3` (fase 3): composition root che costruisca `TD3LifecycleServ
 | `SaveGame`, `GetAutoSaveName`, `ScrubSaveGameFileName`, il file di `LoadGame` | `ID3SessionSaves` (`Session.Intf`), implementata in `IdTech4\Doom3` da `TD3SessionSaves` (GPL v3) |
 
 - **Sessione ancora scritta da zero** (GPL v2): segue l'ordine del C++ senza il suo codice; `TD3Session` non conosce i salvataggi (`AttachSaves`). Senza menu `died` ferma la sessione come prima; con il menu la mappa e' scaricata, la sessione e' `ssIdle` e la gui attiva e' `restart.gui`: `Doom3 -headless` stampa ancora `session command: died` e la riga di fine ed esce con 0.
-- **Diverso dal C++ (dichiarato)**: il file dell'autosave non ha la testata (gioco, versione, mappa, info del giocatore): il `restart` carica la mappa della sessione e da' al giocatore le info che la mappa aveva ricevuto (le stesse che la testata conterrebbe); `LoadGame` non c'e' per i salvataggi del menu (lista vuota); niente descrizione, schermata, pausa del suono, spazio libero. `-loadgame` del programma passa da `+map`, quindi scrive l'autosave dopo il restore (il C++ non salva in `LoadGame`).
+- **Diverso dal C++ (dichiarato)**: ~~il file dell'autosave non ha la testata~~ (dal 2026-12-27 la testata, la descrizione e il `LoadGame` dei salvataggi del menu ci sono: sezione "Salvataggi del menu"); niente schermata di un salvataggio a mano, pausa del suono, spazio libero. `-loadgame` del programma passa da `+map`, quindi scrive l'autosave dopo il restore (il C++ non salva in `LoadGame`).
 - **Test**: `D3Host.Session` (6, nuovi: `died` con e senza menu, autosave e `devmap`, riavvio con e senza autosave, riavvio senza mappa), `D3Host.SessionMenu` (+3: comandi del menu di riavvio, `quit`, gui mancante), `D3Game.SessionCommands` (il caso `morto` ha l'azione 3), `D3Game.MapChange` (+1 `ReloadMap`), `Doom3.SessionSaves` (7), e la partita sui dati veri `D3Game.RealPlay` (`IdTech4\D3Game\CLAUDE.md`, sezione "Una partita vera").
 - **`TD3Session.MapLoads`** (2026-12-27): le mappe caricate (`ExecuteMapChange` riuscito: `+map`, livello dopo, riavvio
   della stessa mappa); `died` non conta. Lo usa `TD3MapBackend` di `IdTech4\Doom3` per rifare il renderer sul mondo
   della mappa nuova (il nome non basta: il riavvio ricarica la stessa). Test `D3Host.Session` +1 (7).
+
+## Salvataggi del menu (2026-12-27, #255)
+
+| C++ | Pascal |
+|---|---|
+| `GetSaveGameList`, `SetSaveGameGuiVars` (con l'elenco), `HandleSaveGameMenuCommand` (`loadGame`, `saveGame` con i controlli di sovrascrittura, `deleteGame`, `updateSaveGameInfo`) | `TD3SessionMenu` (`GetSaveGameList`, `SetSaveGameGuiVars`, `SaveGameCommand`, `DeleteGameCommand`, `UpdateSaveGameInfoCommand`; `LoadGameList`) sui file di `ID3SessionSaveFiles` (`SessionMenu.Intf`, campo `SaveFiles` di `TD3SessionMenuServices`: nil = elenco vuoto come prima) |
+| `ScrubSaveGameFileName`, `idStr::StripFileExtension` | `TD3SaveGameNames` (`SaveGameNames`, GPL v3), che anche `TD3SessionSaves` di `IdTech4\Doom3` usa |
+| `idSessionLocal::SaveGame( name )` e `LoadGame( name )` chiesti dal menu | `ID3SessionMenuHost.SaveGame`/`LoadGame` -> `TD3Session.SaveGame` (solo in partita, non autosave) e `TD3Session.LoadGame` (pubblica) |
+| la testata di `LoadGame` (mappa, versione, info del giocatore) | `ID3SessionSaves.OpenSaveGame` (sostituisce `CanLoadGame`); `SaveGame` riceve la mappa della sessione (`si_map`) per la testata |
+
+- **La mappa del caricamento viene dalla testata**, non da `ServerMap`: un caricamento dal menu principale a freddo
+  funziona. Una versione che non si ripristina (diversa da 17 e 16) carica solo la mappa con le info del giocatore della
+  testata (`GameLoads` non conta). Il riavvio del menu di riavvio passa dalla stessa strada (un solo formato del file).
+- **Conservati del C++**: l'ordine dal piu' recente (`idListSaveGameCompare`); il token `tok` riletto (una descrizione di
+  due righe conta come autosave nel controllo di sovrascrittura: la seconda riga resta nel token); `saveGame 1` salta il
+  controllo e l'argomento si consuma solo con un nome; `Left( -1 )` di una data senza tabulazione. **Diversi
+  (dichiarati)**: due salvataggi dello stesso secondo tengono l'ordine del file system (il `qsort` del C++ lo lascia
+  indefinito); un comando dopo `loadGame` nello stesso testo non tocca la gui (nel C++ `guiActive` e' NULL); le immagini
+  della schermata non si ricaricano; `fs_game` non filtra l'elenco; il messaggio "Not playing a game." della sessione non
+  si stampa.
+- **Difetto corretto**: `ScrubSaveGameFileName` toglieva come colore solo `^` seguito da una cifra e cercava l'estensione
+  solo dopo l'ultima `/`; ora come `idStr::RemoveColors` (qualunque carattere diverso dallo spazio) e
+  `StripFileExtension` (l'ultimo punto ovunque). Test `Doom3.SessionSaves` (`^aColor one`, `a.b/c`), falliva prima.
+- **Test**: `D3Host.SessionMenuSaves` (12, finto `TFakeSessionSaveFiles`), `D3Host.Session` +4 (11: la mappa della
+  testata, la versione diversa, il salvataggio che non si apre, il salvataggio solo in partita). Nessun golden del C++.

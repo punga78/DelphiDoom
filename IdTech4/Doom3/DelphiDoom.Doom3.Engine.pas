@@ -128,7 +128,7 @@ type
     property SessionGuis: TD3SessionGuis read FSessionGuis;
     /// <summary>The sounds the menus asked</summary>
     property SessionSounds: TD3SessionSounds read FSessionSounds;
-    /// <summary>The saves of the session (the autosaves and the restarts)</summary>
+    /// <summary>The saves of the session (the autosaves, the restarts, the saves and loads of the menus)</summary>
     property SessionSaves: TD3SessionSaves read FSessionSaves;
   end;
 
@@ -139,7 +139,7 @@ uses
   DelphiDoom.D3Host.Factory, DelphiDoom.D3Host.UsercmdGen,
   DelphiDoom.D3Host.Lifecycle.Intf, DelphiDoom.Doom3.ConsoleSubsystem, DelphiDoom.Doom3.HostControls,
   DelphiDoom.Doom3.SessionUsercmds, DelphiDoom.D3Game.Local, DelphiDoom.D3Host.SessionMenu.Types,
-  DelphiDoom.Doom3.SessionMenuHost;
+  DelphiDoom.Doom3.SessionMenuHost, DelphiDoom.Doom3.SessionSaveFiles;
 
 const
   SGameName = 'DOOM 3';
@@ -248,9 +248,10 @@ begin
   LServices.Printer := FCommon.Printer;
   LServices.Usercmd := FUsercmdRef;
   LServices.Bindings := FKeys;
+  LServices.SaveFiles := TD3SessionSaveFiles.Create(AFiles, ACVars);
   FSessionMenu := TD3SessionMenu.Create(FCommon.State, LServices);
   FSession.AttachMenu(FSessionMenu);
-  // the autosave of the start of the maps and the restart of the restart menu
+  // the autosave of the start of the maps, the restart of the restart menu and the saves of the menus
   FSessionSaves := TD3SessionSaves.Create(AFiles,
     function: TD3GameComposition
     begin

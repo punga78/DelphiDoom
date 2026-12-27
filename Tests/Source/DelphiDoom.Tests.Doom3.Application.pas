@@ -29,6 +29,7 @@ type
     function Output: string;
     procedure AddSaveMap;
     class function LineOf(const AOutput, APrefix: string): string; static;
+    class function DigestAfter(const AOutput, APrefix: string): string; static;
   public
     [Setup]
     procedure Setup;
@@ -88,6 +89,12 @@ type
     /// <summary>With -events a save asked at a frame without a map is refused and the run ends with 1</summary>
     [Test]
     procedure ConEventsDovrebbeRifiutareIlSalvataggioSenzaMappa;
+    /// <summary>
+    ///   With -events the main menu saves in game (the header, the description) and, in another run, loads the save
+    ///   from the menu at the start: the map comes from the header and the state is the one of the save
+    /// </summary>
+    [Test]
+    procedure ConEventsDovrebbeSalvareECaricareDalMenuPrincipale;
   end;
 
 implementation
@@ -401,6 +408,105 @@ begin
     Output);
   Assert.IsTrue(Output.Contains('savegame: frame 30, refused: no map is running'), Output);
   Assert.IsTrue(Output.Contains('map: maps/a' + sLineBreak), 'the run goes on: ' + Output);
+end;
+
+procedure TTestDoom3Application.ConEventsDovrebbeSalvareECaricareDalMenuPrincipale;
+const
+  // a button saves as 'slot one' and closes the menu, the other loads the first save of the list; the button the
+  // cursor clicks is on the upper part of the screen
+  SUpper = '0, 0, 640, 200';
+  SLower = '0, 280, 640, 200';
+  SMainMenu = 'windowDef Desktop {'#10 +
+    '  rect 0, 0, 640, 480'#10 +
+    '  backcolor 0, 0, 0, 1'#10 +
+    '  menugui 1'#10 +
+    '  windowDef SaveButton {'#10 +
+    '    rect %s'#10 +
+    '    backcolor 0, 0, 1, 1'#10 +
+    '    onAction {'#10 +
+    '      set "gui::saveGameName" "slot one" ;'#10 +
+    '      set "cmd" "saveGame ; close" ;'#10 +
+    '    }'#10 +
+    '  }'#10 +
+    '  windowDef LoadButton {'#10 +
+    '    rect %s'#10 +
+    '    backcolor 0, 1, 0, 1'#10 +
+    '    onAction {'#10 +
+    '      set "gui::loadgame_sel_0" "0" ;'#10 +
+    '      set "cmd" "loadGame" ;'#10 +
+    '    }'#10 +
+    '  }'#10 +
+    '}'#10;
+  SSaveEvents = '20 key ESCAPE down'#10'21 key ESCAPE up'#10'24 mouse 0 -1000'#10'25 mouse 0 100'#10 +
+    '30 button 1 down'#10'31 button 1 up'#10;
+  // the same moves of the mouse as the first run: usercmd_t.mx and my are the sum of every move (continuousMouseX
+  // and Y, which no map change clears), and the player reads them
+  SLoadEvents = '4 mouse 0 -1000'#10'5 mouse 0 100'#10'10 button 1 down'#10'11 button 1 up'#10;
+  SEventsFile = 'c:\input\menu.events';
+  SSaveFile = 'c:\save\base\savegames\slot_one.save';
+  SAutosave = 'c:\save\base\savegames\AutoSave__s.save';
+var
+  LSaved: string;
+  LLoaded: string;
+  LSaveLine: string;
+  LLoadLine: string;
+  LStream: TStream;
+  LText: AnsiString;
+begin
+  AddSaveMap;
+  FDisk.AddText(SGameFolder + 'guis\mainmenu.gui', Format(SMainMenu, [SUpper, SLower]));
+  FDisk.AddText(SEventsFile, SSaveEvents);
+  Assert.AreEqual(D3_EXIT_OK, Run(['-headless', '-events', SEventsFile, '-frames', '60', '-gamedigest', '+map', 's']),
+    Output);
+  LSaved := Output;
+  // the lines of the scripts end with #10 only: the line of the save is looked for in the whole text
+  LSaveLine := DigestAfter(LSaved, 'session save ''slot one'': ');
+  Assert.AreNotEqual('', LSaveLine, LSaved);
+  Assert.IsTrue(LSaved.Contains('map: maps/s' + sLineBreak), 'the menu closed and the game went on: ' + LSaved);
+  // the description of the save: the name, the map (no mapDef), no screenshot
+  LStream := FDisk.OpenRead('c:\save\base\savegames\slot_one.txt');
+  Assert.IsNotNull(LStream, 'the description');
+  try
+    SetLength(LText, LStream.Size);
+    LStream.ReadBuffer(LText[1], Length(LText));
+  finally
+    LStream.Free;
+  end;
+  Assert.AreEqual('"slot one"'#10'"s"'#10'""'#10, string(LText));
+  LStream := FDisk.OpenRead(SSaveFile);
+  Assert.IsNotNull(LStream, 'the save');
+  LStream.Free;
+  // only the save of the menu in the list of the second run
+  Assert.IsTrue(FDisk.RemoveFile(SAutosave), 'the autosave of the start of the map');
+  FOutput.Clear;
+  FDisk.AddText(SGameFolder + 'guis\mainmenu.gui', Format(SMainMenu, [SLower, SUpper]));
+  FDisk.AddText(SEventsFile, SLoadEvents);
+  Assert.AreEqual(D3_EXIT_OK, Run(['-headless', '-events', SEventsFile, '-frames', '40', '-gamedigest', '+set',
+    'fs_basepath', SBase]), Output);
+  LLoaded := Output;
+  LLoadLine := DigestAfter(LLoaded, 'session load ''slot_one'': ');
+  Assert.AreNotEqual('', LLoadLine, LLoaded);
+  Assert.IsTrue(LLoaded.Contains('map: maps/s' + sLineBreak), 'the map of the header: ' + LLoaded);
+  Assert.AreEqual(LSaveLine, LLoadLine, 'the state at the save');
+  // the frames of the game after the load are those after the save in the first run (50 - 19)
+  Assert.IsTrue(LLoaded.Contains('frames: 31' + sLineBreak), LLoaded);
+  Assert.AreEqual(LineOf(LSaved, 'game digest: '), LineOf(LLoaded, 'game digest: '), 'the state at the end');
+end;
+
+class function TTestDoom3Application.DigestAfter(const AOutput, APrefix: string): string;
+var
+  LStart: Integer;
+  LEnd: Integer;
+begin
+  Result := '';
+  LStart := AOutput.IndexOf(APrefix);
+  if LStart < 0 then
+    Exit;
+  Inc(LStart, Length(APrefix));
+  LEnd := AOutput.IndexOfAny([#10, #13], LStart);
+  if LEnd < 0 then
+    LEnd := Length(AOutput);
+  Result := AOutput.Substring(LStart, LEnd - LStart);
 end;
 
 end.

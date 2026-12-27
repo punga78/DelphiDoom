@@ -60,8 +60,15 @@ Le stesse regole valgono per `-record` e `-glwindow` (sotto).
 (`base\savegames\AutoSave__Mars_City.save` per `mars_city1`; `idSessionLocal::MoveToNewMap`); un salvataggio rifiutato
 (classi non salvate, giocatore morto) non scrive nulla e lo dice solo con `developer 1`. Il `restart` del menu di
 riavvio carica quell'autosave nella mappa caricata di nuovo per lo stesso giocatore (cio' che aveva portato nel
-livello); senza autosave ricarica la mappa. Il file non ha la testata del C++ (nome del gioco, versione, mappa, info del
-giocatore).
+livello); senza autosave ricarica la mappa. Dal 2026-12-27 il file ha la testata del C++ (nome del gioco, versione, mappa,
+info del giocatore) e accanto la descrizione `.txt`.
+
+**Salvataggi del menu (2026-12-27, #255)**: dal menu principale (in partita con ESC, o all'avvio senza `+map`) Save Game
+scrive `savegames/<nome>.save` (testata e gioco) e `<nome>.txt` (nome, mappa, schermata vuota: senza finestra non si
+scrive la `.tga`), Load Game elenca i salvataggi dal piu' recente e carica quello scelto (la mappa viene dalla testata),
+Delete Game li cancella. Con `-gamedigest` ogni salvataggio del menu stampa `session save '<nome>': game digest: ...` e
+ogni caricamento della sessione (menu e riavvio) `session load '<nome>': game digest: ...`. Esempio con `-events` e le
+cifre su `mars_city1` e `mc_underground`: `IdTech4\Doom3\CLAUDE.md`, sezione "Salvataggi del menu e testata del file".
 
 Riepilogo:
 
@@ -394,7 +401,7 @@ Su `mars_city1` (Win32 e Win64 uguali, righe `session` identiche, impronte compr
 - **Esci**: `-frames 300 -guievents "30 press ESCAPE; 60 click ExitBtnText; 120 click QOSYesBtnText"` da' `quit` al fotogramma 143 (400 ms dopo il clic) e `the menu quit the program in frame 144`, codice 0.
 - `NGBtnText4` (incubo) e' bloccato come nel gioco (`g_nightmare 0`: `play guisounds_error`).
 
-Gli avvisi delle gui della sessione (48 distinti su `mainmenu.gui`: finestre legate a cvar del motore che le gui non vedono, `references undefined cvar`) vanno nel loro log, non nella riga `warnings:`. **Non portati**: salvataggi e caricamenti, opzioni, multigiocatore, CD key, finestre di messaggio, menu di riavvio dopo la morte, il suono dei menu (solo contato), la console. Una corsa con `+map` ha l'uscita di prima (provato riga per riga contro l'eseguibile di `1b43aa558`). `-guievents` non si usa insieme a `-events` (codice 2): gli eventi vengono da una sola sorgente; con `-events` un ESC registrato apre il menu come qui.
+Gli avvisi delle gui della sessione (48 distinti su `mainmenu.gui`: finestre legate a cvar del motore che le gui non vedono, `references undefined cvar`) vanno nel loro log, non nella riga `warnings:`. **Non portati**: opzioni (salvataggi e caricamenti portati il 2026-12-27, sopra), multigiocatore, CD key, finestre di messaggio, menu di riavvio dopo la morte, il suono dei menu (solo contato), la console. Una corsa con `+map` ha l'uscita di prima (provato riga per riga contro l'eseguibile di `1b43aa558`). `-guievents` non si usa insieme a `-events` (codice 2): gli eventi vengono da una sola sorgente; con `-events` un ESC registrato apre il menu come qui.
 
 **Gruppi di danno e morte dell'IA (2026-12-24, #255, T27)**: comando di prova `testDamage <entita'> <danno> <giunto>` (**non esiste nel C++**: come `damage`, cioe' `damage_moverCrush` per il numero dal mondo, ma al giunto nominato, per colpire una zona di danno senza un mirino) e due righe in coda al riepilogo, stampate solo quando servono (senza comandi il riepilogo non cambia): `damage zones: <n> hits on a zone of an actor, <n> on the head; <n> damage before the scales of the zones, <n> after` e, per ogni IA morta, `dead ai <nome>: health <n>, state <stato>, thinking 0|1, ragdoll none|not running|moving|at rest (origin x y z)`. Esempio su `mars_city1` (Win32): `Doom3.exe -headless -frames 6600 +set fs_basepath <cartella> +set fs_savepath <cartella> +map game/mars_city1 +wait 5850 +spawn monster_zombie_jumpsuit name t27_zombie origin "1027 -1501 1" +wait 5 +testDamage t27_zombie 10 Chest +wait 5 +testDamage t27_zombie 10 headcontrol +wait 5 +testDamage t27_zombie 30 headcontrol` da' `damage: 3 hits, 90 health, 1 killed`, `damage zones: 3 hits on a zone of an actor, 2 on the head; 50 damage before the scales of the zones, 90 after` (il petto 10, la testa il doppio) e `dead ai t27_zombie: health -10, state state_Killed, thinking 0, ragdoll at rest (origin 1062.15 -1483.94 15.29)`. Dettagli in `IdTech4\D3Game\CLAUDE.md` (sezione T27).
 
