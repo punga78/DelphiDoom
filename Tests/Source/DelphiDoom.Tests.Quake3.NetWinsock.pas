@@ -52,6 +52,7 @@ type
     procedure RequireIpv6;
     procedure CreateServer(AWithIpv6: Boolean; const AExtra: array of string);
     function ServerPort: Integer;
+    function ServerPort6: Integer;
     procedure Step(AFrames: Integer);
     procedure StepUntilPlaying(const AClient: TQ3DedicatedServer; const AOutput: TStringBuilder);
     function SlotOfIp(const APrefix: string): Integer;
@@ -170,8 +171,8 @@ var
   LArguments: TArray<string>;
   LIndex: Integer;
 begin
-  LArguments := ['-noclient', '-listen', '+set', 'net_ip', '127.0.0.1', '+set', 'net_port', '0', '+set', 'g_gametype',
-    '0', '+map', 'oa_dm1'];
+  LArguments := ['-noclient', '-listen', '+set', 'net_ip', '127.0.0.1', '+set', 'net_port', '0', '+set', 'net_port6',
+    '0', '+set', 'g_gametype', '0', '+map', 'oa_dm1'];
   for LIndex := 0 to High(AExtra) do
     LArguments := LArguments + [AExtra[LIndex]];
   if AWithIpv6 then
@@ -183,6 +184,13 @@ end;
 function TTestQ3NetWinsock.ServerPort: Integer;
 begin
   Result := FServer.Parts.ListenSocket.LocalPort;
+end;
+
+// net_port6 0: the IPv6 port is another one Windows gives, as net_port6 says
+function TTestQ3NetWinsock.ServerPort6: Integer;
+begin
+  Result := FServer.Parts.ListenSocket6.LocalPort;
+  Assert.AreEqual(Result, FServer.Parts.Console.CVars.VariableIntegerValue('net_port6'), 'net_port6 dice la porta');
 end;
 
 procedure TTestQ3NetWinsock.Step(AFrames: Integer);
@@ -267,8 +275,8 @@ var
 begin
   RequireIpv6;
   CreateServer(True, []);
-  Assert.Contains(FServerOutput.ToString, 'listening on IPv6 UDP port ' + IntToStr(ServerPort));
-  FClient6 := CreateProgram(['+set', 'cl_guid', GUID6, '+connect', '[::1]:' + IntToStr(ServerPort)], FClient6Output, 3,
+  Assert.Contains(FServerOutput.ToString, 'listening on IPv6 UDP port ' + IntToStr(ServerPort6));
+  FClient6 := CreateProgram(['+set', 'cl_guid', GUID6, '+connect', '[::1]:' + IntToStr(ServerPort6)], FClient6Output, 3,
     FUdp6);
   StepUntilPlaying(FClient6, FClient6Output);
   for LFrames := 1 to 300 do
@@ -287,7 +295,7 @@ begin
   RequireIpv6;
   CreateServer(True, []);
   FClient4 := CreateProgram(['+connect', '127.0.0.1:' + IntToStr(ServerPort)], FClient4Output, 2, nil);
-  FClient6 := CreateProgram(['+set', 'cl_guid', GUID6, '+connect', '[::1]:' + IntToStr(ServerPort)], FClient6Output, 3,
+  FClient6 := CreateProgram(['+set', 'cl_guid', GUID6, '+connect', '[::1]:' + IntToStr(ServerPort6)], FClient6Output, 3,
     FUdp6);
   StepUntilPlaying(FClient4, FClient4Output);
   StepUntilPlaying(FClient6, FClient6Output);
@@ -317,7 +325,7 @@ begin
   RequireIpv6;
   CreateServer(True, []);
   FClient4 := CreateProgram(['+connect', '127.0.0.1:' + IntToStr(ServerPort)], FClient4Output, 2, nil);
-  FClient6 := CreateProgram(['+set', 'cl_guid', GUID6, '+connect', '[::1]:' + IntToStr(ServerPort)], FClient6Output, 3,
+  FClient6 := CreateProgram(['+set', 'cl_guid', GUID6, '+connect', '[::1]:' + IntToStr(ServerPort6)], FClient6Output, 3,
     FUdp6);
   StepUntilPlaying(FClient4, FClient4Output);
   StepUntilPlaying(FClient6, FClient6Output);
@@ -362,9 +370,9 @@ begin
   FRecording6 := TRecordingUdp6.Create(FUdp6);
   FUdp6 := FRecording6;
   CreateServer(True, []);
-  Assert.Contains(FServerOutput.ToString, 'listening on IPv6 UDP port ' + IntToStr(ServerPort));
-  Assert.IsTrue(FRecording6.Opened.Same(TNetDatagramAddress6.Loopback(ServerPort)),
-    'il socket IPv6 e'' su ::1 e non su ::');
+  Assert.Contains(FServerOutput.ToString, 'listening on IPv6 UDP port ' + IntToStr(ServerPort6));
+  // net_port6 0: the address asked to Windows has port 0, the port given is net_port6
+  Assert.IsTrue(FRecording6.Opened.Same(TNetDatagramAddress6.Loopback(0)), 'il socket IPv6 e'' su ::1 e non su ::');
 end;
 
 end.

@@ -20,21 +20,19 @@ unit DelphiDoom.Q3Host.MasterHeartbeat;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Net.Q3.Types, DelphiDoom.Net.Q3.AddressEx.Types,
-  DelphiDoom.Q3Host.MasterHeartbeat.Intf, DelphiDoom.Q3Host.MasterAddress.Types;
+  System.SysUtils, DelphiDoom.Net.Q3.Types, DelphiDoom.Q3Host.MasterHeartbeat.Intf;
 
 type
   /// <summary>
-  ///   The heartbeat of a dedicated internet server (com_dedicated 2) to sv_master1..5: "heartbeat QuakeArena-1" every
-  ///   300 seconds of server time, when asked (Request) and twice at the shutdown. Byte for byte as the real sv_main.c
-  ///   (Tools\Verifica\254\hbgen.c, Tests\Data\Q3Host\heartbeat.golden.txt). Names are resolved by the resolver the
-  ///   owner gives, only when the variable changed; a name that does not resolve is erased. Kept defects of the C: the
-  ///   port written in a master name is ignored (strstr( ":", name ) has its arguments swapped, so only the name ":"
-  ///   keeps its port), and the port is printed as a signed short.
-  ///   UseIpv6 adds the IPv6 address of each master (ioquake3 keeps one of each family and sends to both, written
-  ///   from its description: no source in the repository); without it the behaviour is that of 1.32
+  ///   The heartbeat of a dedicated internet server (com_dedicated 2) of 1.32 to sv_master1..5: "heartbeat
+  ///   QuakeArena-1" every 300 seconds of server time, when asked (Request) and twice at the shutdown. Byte for byte
+  ///   as the real sv_main.c (Tools\Verifica\254\hbgen.c, Tests\Data\Q3Host\heartbeat.golden.txt). Names are resolved
+  ///   by the resolver the owner gives, only when the variable changed; a name that does not resolve is erased. Kept
+  ///   defects of the C: the port written in a master name is ignored (strstr( ":", name ) has its arguments swapped,
+  ///   so only the name ":" keeps its port), and the port is printed as a signed short. 1.32 has no IPv6: the
+  ///   heartbeat of ioquake3, with its two families, is TQ3Ioq3MasterHeartbeat
   /// </summary>
-  TQ3MasterHeartbeat = class
+  TQ3MasterHeartbeat = class(TInterfacedObject, IQ3MasterHeartbeat)
   strict private
     const
       HEARTBEAT_MSEC = 300 * 1000;
@@ -48,19 +46,11 @@ type
       FNextHeartbeatTime: Integer;
       // static in the C: the resolved addresses stay between two calls
       FAddresses: array[0..Q3_MAX_MASTER_SERVERS - 1] of TQ3NetAddress;
-      FAddresses6: array[0..Q3_MAX_MASTER_SERVERS - 1] of TQ3NetAddressEx;
-      FHas6: array[0..Q3_MAX_MASTER_SERVERS - 1] of Boolean;
-      // the name has an IPv6 address only: nothing to send to on IPv4
-      FNo4: array[0..Q3_MAX_MASTER_SERVERS - 1] of Boolean;
-      FResolve6: TQ3MasterAddressResolve;
-      FSend6: TQ3MasterAddressSend;
     function ResolveMaster(AIndex: Integer; const AName: AnsiString): Boolean;
   public
     /// <summary>EArgumentNilException when something is missing</summary>
     constructor Create(const ASettings: IQ3HeartbeatSettings; const AResolver: IQ3MasterResolver;
       const ASend: TQ3HeartbeatSend; const APrint: TProc<AnsiString>);
-    /// <summary>The IPv6 way of the masters; EArgumentNilException when something is missing</summary>
-    procedure UseIpv6(const AResolve: TQ3MasterAddressResolve; const ASend: TQ3MasterAddressSend);
     /// <summary>SV_MasterHeartbeat: ATime is svs.time</summary>
     procedure Frame(ATime: Integer);
     /// <summary>SV_MasterShutdown: two heartbeats now, whatever the time</summary>
@@ -71,13 +61,10 @@ type
     /// </summary>
     procedure Request;
     /// <summary>svs.nextHeartbeatTime</summary>
-    property NextHeartbeatTime: Integer read FNextHeartbeatTime;
+    function NextHeartbeatTime: Integer;
   end;
 
 implementation
-
-uses
-  DelphiDoom.Q3Host.NetAddressEx;
 
 constructor TQ3MasterHeartbeat.Create(const ASettings: IQ3HeartbeatSettings; const AResolver: IQ3MasterResolver;
   const ASend: TQ3HeartbeatSend; const APrint: TProc<AnsiString>);
@@ -97,32 +84,23 @@ begin
   FPrint := APrint;
 end;
 
-procedure TQ3MasterHeartbeat.UseIpv6(const AResolve: TQ3MasterAddressResolve; const ASend: TQ3MasterAddressSend);
-begin
-  if not Assigned(AResolve) then
-    raise EArgumentNilException.Create('AResolve');
-  if not Assigned(ASend) then
-    raise EArgumentNilException.Create('ASend');
-  FResolve6 := AResolve;
-  FSend6 := ASend;
-end;
-
 procedure TQ3MasterHeartbeat.Request;
 begin
   FNextHeartbeatTime := -9999999;
 end;
 
-// the addresses of one master; False (and the cvar is erased) when the name has none of the two
+function TQ3MasterHeartbeat.NextHeartbeatTime: Integer;
+begin
+  Result := FNextHeartbeatTime;
+end;
+
+// the address of one master; False (and the cvar is erased) when the name has none
 function TQ3MasterHeartbeat.ResolveMaster(AIndex: Integer; const AName: AnsiString): Boolean;
 var
   LPort: SmallInt;
-  LFound: Boolean;
 begin
   FPrint(AnsiString('Resolving ' + string(AName) + #10));
-  LFound := FResolver.Resolve(AName, FAddresses[AIndex]);
-  FHas6[AIndex] := Assigned(FResolve6) and FResolve6(AName, FAddresses6[AIndex]);
-  FNo4[AIndex] := not LFound and FHas6[AIndex];
-  Result := LFound or FHas6[AIndex];
+  Result := FResolver.Resolve(AName, FAddresses[AIndex]);
   if not Result then
   begin
     // if the address failed to resolve, clear it so we don't take repeated dns hits
@@ -131,27 +109,18 @@ begin
     FSettings.ClearMasterModified(AIndex);
     Exit;
   end;
-  if LFound then
-  begin
-    // strstr( ":", name ) of the C: not null only for the name ":" itself
-    if AName <> ':' then
-      FAddresses[AIndex].Port := Swap(Word(PORT_MASTER));
-    LPort := SmallInt(Swap(FAddresses[AIndex].Port));
-    FPrint(AnsiString(Format('%s resolved to %d.%d.%d.%d:%d'#10, [string(AName), FAddresses[AIndex].Ip[0],
-      FAddresses[AIndex].Ip[1], FAddresses[AIndex].Ip[2], FAddresses[AIndex].Ip[3], LPort])));
-  end;
-  if FHas6[AIndex] then
-  begin
-    FAddresses6[AIndex].Port := PORT_MASTER;
-    FPrint(AnsiString(Format('%s resolved to [%s]:%d'#10, [string(AName),
-      string(TQ3NetAddressesEx.BaseToText(FAddresses6[AIndex])), PORT_MASTER])));
-  end;
+  // strstr( ":", name ) of the C: not null only for the name ":" itself
+  if AName <> ':' then
+    FAddresses[AIndex].Port := Swap(Word(PORT_MASTER));
+  LPort := SmallInt(Swap(FAddresses[AIndex].Port));
+  FPrint(AnsiString(Format('%s resolved to %d.%d.%d.%d:%d'#10, [string(AName), FAddresses[AIndex].Ip[0],
+    FAddresses[AIndex].Ip[1], FAddresses[AIndex].Ip[2], FAddresses[AIndex].Ip[3], LPort])));
 end;
 
 procedure TQ3MasterHeartbeat.Frame(ATime: Integer);
 var
   LIndex: Integer;
-  LName, LText: AnsiString;
+  LName: AnsiString;
 begin
   // "dedicated 1" is for lan play, "dedicated 2" is for inet public play
   if FSettings.Dedicated <> 2 then
@@ -175,11 +144,7 @@ begin
     end;
     FPrint(AnsiString('Sending heartbeat to ' + string(LName) + #10));
     // this command should be changed if the server info / status format ever incompatably changes
-    LText := AnsiString('heartbeat ' + HEARTBEAT_GAME + #10);
-    if not FNo4[LIndex] then
-      FSend(FAddresses[LIndex], LText);
-    if FHas6[LIndex] and not FSend6(FAddresses6[LIndex], LText) then
-      FPrint(AnsiString('Couldn''t send the heartbeat over IPv6 to ' + string(LName) + #10));
+    FSend(FAddresses[LIndex], AnsiString('heartbeat ' + HEARTBEAT_GAME + #10));
   end;
 end;
 

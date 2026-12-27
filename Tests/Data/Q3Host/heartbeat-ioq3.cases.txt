@@ -1,0 +1,99 @@
+# Cases of the heartbeat of ioquake3 to the masters (issue #295): read by Tools\Verifica\295\hbgen295.c (the real
+# SV_MasterHeartbeat, SV_MasterShutdown, SV_Heartbeat_f and NET_StringToAdr of ioquake3) and by
+# DelphiDoom.Tests.Q3Host.MasterHeartbeatIoq3; the answers are Tests\Data\Q3Host\heartbeat-ioq3.golden.txt
+resolve dpmaster.deathmask.net 4 192.0.2.10
+resolve dpmaster.deathmask.net 6 2001:db8::10
+resolve m2.example.net 4 198.51.100.7
+resolve m2.example.net 6 fail
+resolve m3.example.net 4 fail
+resolve m3.example.net 6 fail
+resolve m4.example.net 4 fail
+resolve m4.example.net 6 fe80::4%7
+resolve 10.1.2.3 4 10.1.2.3
+resolve 10.1.2.3 6 fail
+resolve 2001:db8::99 4 fail
+resolve 2001:db8::99 6 2001:db8::99
+# a LAN server and a listen server never send
+dedicated 0
+beat
+dedicated 1
+beat
+dump
+# an internet server without the network never sends
+dedicated 2
+netenabled 0
+beat
+netenabled 8
+beat
+dump
+# both families: the first beat resolves both and sends to both, then it waits 300 seconds
+netenabled 3
+time 0
+beat
+dump
+time 299999
+beat
+time 300000
+beat
+dump
+# the other masters: a port in the name is kept, a name without an address is not cleared
+master 2 m2.example.net:1234
+master 3 m3.example.net
+master 4 m4.example.net
+master 5 [2001:db8::99]:27999
+time 600000
+beat
+dump
+# nothing is resolved again before 24 hours, unless the variable changes
+time 900000
+beat
+master 3 10.1.2.3:-1
+time 1200000
+beat
+dump
+time 86400001
+beat
+dump
+# IPv4 only, IPv6 only
+master 2 -
+master 3 -
+master 4 -
+master 5 -
+master 1 dpmaster.deathmask.net:27951
+netenabled 1
+heartbeatf
+beat
+netenabled 2
+master 1 dpmaster.deathmask.net:27952
+heartbeatf
+beat
+dump
+# another game name is the protocol of dpmaster
+netenabled 3
+gamename baseoa
+heartbeatf
+beat
+gamename QUAKE3ARENA
+heartbeatf
+beat
+# localhost is the loopback of both families
+master 1 localhost
+heartbeatf
+beat
+# the shutdown sends twice now, with the name of the game
+gamename OpenArena
+master 1 dpmaster.deathmask.net
+time 90000000
+shutdown
+dump
+# a port that does not fit in a short, an empty port, a time near the wrap
+master 1 2001:db8::99
+master 2 10.1.2.3:70000
+master 3 10.1.2.3:
+time 2147483000
+heartbeatf
+beat
+dump
+time -2147483000
+beat
+dump

@@ -83,6 +83,8 @@ type
     [Test]
     procedure IlComandoHeartbeatDovrebbeFarMandareIlHeartbeatAlFotogrammaSeguente;
     [Test]
+    procedure UnServer71DovrebbeMandareIlHeartbeatDiIoquake3RispettandoLaPorta;
+    [Test]
     procedure IlMasterDelServerDovrebbeSeguireIlProtocollo;
     [Test]
     procedure UnServerPuroDovrebbeFarEntrareUnClientConIPakGiusti;
@@ -710,6 +712,28 @@ begin
   Assert.AreEqual(0, Integer(Length(CollectDatagrams(LMaster))), 'il comando non invia da solo');
   FServer.Parts.Loop.RunFrame;
   Assert.AreEqual(1, Integer(Length(CollectDatagrams(LMaster))), 'fotogramma seguente');
+end;
+
+procedure TTestQ3NetPlay.UnServer71DovrebbeMandareIlHeartbeatDiIoquake3RispettandoLaPorta;
+var
+  LMaster: INetDatagramSocket;
+  LTexts: TArray<string>;
+  LText: string;
+begin
+  // the heartbeat of ioquake3 keeps the port written in the name, which 1.32 ignores
+  LMaster := FNetwork.Open(9, 27999);
+  FServer := CreateProgram(['-fs_basepath', OpenArenaFolder, '-noclient', '-listen', '+set', 'com_protocol', '71',
+    '+set', 'dedicated', '2', '+set', 'sv_master1', '10.0.0.9:27999', '+set', 'g_gametype', '0', '+map', 'oa_dm1',
+    '-frames', '6'], FServerOutput, 1);
+  Assert.AreEqual(Q3_EXIT_OK, FServer.Run, FServerOutput.ToString);
+  LTexts := CollectDatagrams(LMaster);
+  Assert.AreEqual(3, Integer(Length(LTexts)), FServerOutput.ToString);
+  // the engine of OpenArena: sv_heartbeat and sv_flatline, both "QuakeArena-1"
+  for LText in LTexts do
+    Assert.AreEqual('heartbeat QuakeArena-1'#10, LText);
+  Assert.AreEqual('QuakeArena-1', string(FServer.Parts.Console.CVars.VariableString('sv_flatline')));
+  Assert.Contains(FServerOutput.ToString, 'Resolving 10.0.0.9:27999 (IPv4)');
+  Assert.Contains(FServerOutput.ToString, '10.0.0.9:27999 resolved to 10.0.0.9:27999');
 end;
 
 procedure TTestQ3NetPlay.IlMasterDelServerDovrebbeSeguireIlProtocollo;
