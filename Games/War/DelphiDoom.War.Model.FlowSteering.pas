@@ -50,6 +50,14 @@ type
     /// </summary>
     class function TryLeaveTile(const AField: TWarFlowField; ATileX, ATileY: Integer; const APosition: TWarVec2;
       out ADirection: TWarVec2): Boolean; static;
+    /// <summary>
+    ///   The tile of the goal of a flow field, inside the map. A difference of the port (issue 253): the point of a
+    ///   target closest to the attacker (TWarTargetGeometry.PointOnTarget) is on the rectangle of the target, which
+    ///   can stick out of the map by up to half a tile when its center is on the first row or column; the original
+    ///   then asks for the field of tile -1 (an assert, or memory before the array), the port gave EWarException and
+    ///   the program closed. Inside the map the tile is the one of the original
+    /// </summary>
+    class procedure GoalTile(const APosition: TWarVec2; out ATileX, ATileY: Integer); static;
   public
     /// <summary>
     ///   The machine gives the context and the states; the grid of what is occupied is the one of the flow fields (not
@@ -134,12 +142,22 @@ begin
   TWarMoveState.ForEachActive(FMachine, AdjustedPass);
 end;
 
-procedure TWarFlowSteering.PlanMove(const ATargetPosition: TWarVec2);
+class procedure TWarFlowSteering.GoalTile(const APosition: TWarVec2; out ATileX, ATileY: Integer);
 var
   LTile: TWarVec2;
 begin
-  LTile := TWarModelMath.MapToTile(ATargetPosition);
-  FFields.Compute(Trunc(LTile.X), Trunc(LTile.Y));
+  LTile := TWarModelMath.MapToTile(APosition);
+  ATileX := EnsureRange(Trunc(LTile.X), 0, WAR_MAP_TILES_WIDTH - 1);
+  ATileY := EnsureRange(Trunc(LTile.Y), 0, WAR_MAP_TILES_HEIGHT - 1);
+end;
+
+procedure TWarFlowSteering.PlanMove(const ATargetPosition: TWarVec2);
+var
+  LTileX: Integer;
+  LTileY: Integer;
+begin
+  GoalTile(ATargetPosition, LTileX, LTileY);
+  FFields.Compute(LTileX, LTileY);
 end;
 
 function TWarFlowSteering.ComputeFlowField(ATileX, ATileY: Integer): TWarFlowField;
@@ -149,10 +167,11 @@ end;
 
 procedure TWarFlowSteering.RefreshFlowField(const AGoalPosition: TWarVec2);
 var
-  LTile: TWarVec2;
+  LTileX: Integer;
+  LTileY: Integer;
 begin
-  LTile := TWarModelMath.MapToTile(AGoalPosition);
-  FFields.Compute(Trunc(LTile.X), Trunc(LTile.Y));
+  GoalTile(AGoalPosition, LTileX, LTileY);
+  FFields.Compute(LTileX, LTileY);
 end;
 
 // updatePreferredVelocity
@@ -162,7 +181,8 @@ var
   LPosition: TWarVec2;
   LTile: TWarVec2;
   LNext: TWarVec2;
-  LNextTile: TWarVec2;
+  LNextTileX: Integer;
+  LNextTileY: Integer;
   LField: TWarFlowField;
   LDirection: TWarVec2;
 begin
@@ -172,9 +192,9 @@ begin
   LPosition := TWarUnitGeometry.CenterPosition(LEntity);
   LTile := TWarModelMath.MapToTile(LPosition);
   LNext := AState^.Waypoints[AState^.WaypointsIndex + 1];
-  LNextTile := TWarModelMath.MapToTile(LNext);
+  GoalTile(LNext, LNextTileX, LNextTileY);
   // the field of the tile of the next waypoint (made now if nobody asked for it before)
-  LField := FFields.Ensure(Trunc(LNextTile.X), Trunc(LNextTile.Y));
+  LField := FFields.Ensure(LNextTileX, LNextTileY);
   LDirection := LField.Sample(Trunc(LTile.X), Trunc(LTile.Y));
   // a zero direction (the goal tile, or a tile that is not in the field): straight to the next waypoint; with the rule
   // of the port, out of a tile that the field does not reach towards the neighbor with the cheapest way (issue 253)
