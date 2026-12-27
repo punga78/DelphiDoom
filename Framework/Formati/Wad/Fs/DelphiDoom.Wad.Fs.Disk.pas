@@ -48,14 +48,15 @@ type
     /// <summary>
     /// Last write time of the file in UTC.
     /// </summary>
-    /// <returns>Seconds since 1970-01-01, or 0 if the file does not exist.</returns>
+    /// <returns>Seconds since 1970-01-01 UTC (a time_t), or 0 if the file does not exist. Who shows it converts
+    /// it to the local time.</returns>
     function FileTimestamp(const AFileName: string): Int64;
   end;
 
 implementation
 
 uses
-  System.IOUtils, System.DateUtils;
+  Winapi.Windows, System.IOUtils;
 
 { TGameDisk }
 
@@ -99,10 +100,27 @@ begin
 end;
 
 function TGameDisk.FileTimestamp(const AFileName: string): Int64;
+const
+  // FILETIME counts 100 ns from 1601-01-01: the distance from 1970-01-01, and one second
+  UNIX_EPOCH_FILE_TIME = 116444736000000000;
+  FILE_TIMES_PER_SECOND = 10000000;
+var
+  LHandle: THandle;
+  LWriteTime: TFileTime;
 begin
-  if not TFile.Exists(AFileName) then
-    Exit(0);
-  Result := DateTimeToUnix(TFile.GetLastWriteTimeUtc(AFileName), False);
+  Result := 0;
+  // st_mtime of Sys_FileTimeStamp, read from the FILETIME: TFile.GetLastWriteTimeUtc goes through the local time and
+  // is one hour off in the hour repeated at the end of the daylight saving time
+  LHandle := CreateFile(PChar(AFileName), FILE_READ_ATTRIBUTES, FILE_SHARE_READ or FILE_SHARE_WRITE or
+    FILE_SHARE_DELETE, nil, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
+  if LHandle = INVALID_HANDLE_VALUE then
+    Exit;
+  try
+    if GetFileTime(LHandle, nil, nil, @LWriteTime) then
+      Result := (Int64(LWriteTime) - UNIX_EPOCH_FILE_TIME) div FILE_TIMES_PER_SECOND;
+  finally
+    CloseHandle(LHandle);
+  end;
 end;
 
 end.

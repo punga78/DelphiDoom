@@ -147,9 +147,9 @@ Uso e codici di uscita: [README.md](README.md). Il composition root del **gioco*
 - **Trappola per chi confronta due corse**: `usercmd_t.mx`/`my` sono la somma di tutti i movimenti del mouse
   (`continuousMouseX`/`Y`, che nessun cambio di mappa azzera, come nel C++): le due corse devono muovere il mouse della
   stessa somma, altrimenti le impronte finali divergono anche con il ripristino giusto (trovato dal test).
-- **Date dell'elenco probabilmente in UTC** (non verificato a mano): `TGameDisk.FileTimestamp` di `Framework\Formati\Wad`
-  passa un'ora UTC a `DateTimeToUnix( ..., False )` e `TimeStampToStr` la riporta all'ora locale: le due conversioni si
-  annullano e l'elenco mostrerebbe l'ora UTC. Difetto della libreria, non corretto qui (cambierebbe i tempi di ogni file).
+- **Date dell'elenco in ora locale (corretto il 2026-12-27)**: `TGameDisk.FileTimestamp` di `Framework\Formati\Wad` dava
+  un valore spostato del fuso (l'elenco mostrava l'ora UTC); ora e' il `time_t` di `Sys_FileTimeStamp` e
+  `TimeStampToStr` fa la sola conversione all'ora locale (`localtime`). L'elenco non e' stato guardato a mano.
 - **Formato del file cambiato**: i salvataggi della sessione (autosave compresi) hanno la testata; quelli scritti prima
   non si caricano (`Attempted to load an invalid savegame`, solo con `developer 1`). `-savegame`/`-loadgame` del
   programma restano senza testata (`TD3SaveGameFile`, i loro golden e il README non cambiano).
