@@ -113,9 +113,10 @@ const
   ///   them as zero units: issue 289), so a custom game of before plays differently. 10: a moving unit that the
   ///   avoidance keeps still for 2 seconds goes to the nearest free tile (TWarStuckEscape), and the introduction and the
   ///   endings start from their first frame after the black of the transition (the introduction no longer skips its
-  ///   first 0.3 s, so a game that played it goes on 0.3 s later; the endings come after 1 s of black: issue 253)
+  ///   first 0.3 s, so a game that played it goes on 0.3 s later; the endings come after 1 s of black: issue 253).
+  ///   11: the step to the free tile is only for peasants and peons, the soldiers stand as before 10 (issue 253)
   /// </summary>
-  WAR_SAVE_MODEL_VERSION = 10;
+  WAR_SAVE_MODEL_VERSION = 11;
   /// <summary>The bit of TWarSaveHeader.Flags that says the game played the introduction after the logo</summary>
   WAR_SAVE_FLAG_INTRODUCTION = 1;
   /// <summary>The bit of TWarSaveHeader.Flags that says a snapshot of the model follows the frames (size, then bytes)</summary>

@@ -34,7 +34,7 @@ type
   ///   straight to the next waypoint: it is what the original does on a free field with no other unit near, and what the
   ///   golden of the first slice covers. With one, the third and the fourth pass belong to it. A unit that does not get
   ///   closer by 4 pixels for 3 seconds gives up (BLOCKED). With the rules of the port (Context.PortMovement) a pass of
-  ///   TWarStuckEscape after the adjusted velocity sends a unit kept still to the nearest free tile
+  ///   TWarStuckEscape after the adjusted velocity sends a worker kept still to the nearest free tile
   /// </summary>
   TWarMoveState = class
     strict private
@@ -429,7 +429,7 @@ begin
     RunPass(AMachine, UpdatePreferredVelocity);
     RunPass(AMachine, UpdateAdjustedVelocity);
   end;
-  // rule of the port: a unit that the avoidance keeps still steps to the nearest free tile (issue #253)
+  // rule of the port: a worker that the avoidance keeps still steps to the nearest free tile (issue #253)
   if AMachine.Context.PortMovement then
     RunPass(AMachine, TWarStuckEscape.Apply);
   RunPass(AMachine, UpdatePosition);

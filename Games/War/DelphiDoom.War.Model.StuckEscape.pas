@@ -35,8 +35,8 @@ const
 
 type
   /// <summary>
-  ///   Rule of the port for the movement (issue #253, only with TWarModelContext.PortMovement): a moving unit whose
-  ///   adjusted velocity has stayed at about zero for WAR_ESCAPE_AFTER_TIME seconds (Progress.LowVelocityTime: the
+  ///   Rule of the port for the movement (issue #253, only with TWarModelContext.PortMovement): a moving worker
+  ///   (peasant or peon; a soldier stands as in the remake) whose adjusted velocity has stayed at about zero for WAR_ESCAPE_AFTER_TIME seconds (Progress.LowVelocityTime: the
   ///   avoidance chose to stand between units that stand or march beside it) goes straight to the center of the nearest
   ///   free tile, past the avoidance. Nearest: the eight tiles around the tile of its center first, then the ones two
   ///   tiles away; among those of the same ring the one nearest to the next waypoint. Free: inside the map, empty for the
@@ -61,8 +61,8 @@ type
     class procedure Finish(AState: PWarStateMove); static;
   public
     /// <summary>
-    ///   A pass of the move states, after the adjusted velocity: starts, goes on with or ends the step of a unit to the
-    ///   nearest free tile, writing its adjusted velocity
+    ///   A pass of the move states, after the adjusted velocity: starts, goes on with or ends the step of a worker to the
+    ///   nearest free tile, writing its adjusted velocity; the other units are left as they are
     /// </summary>
     class procedure Apply(AMachine: TWarStateMachine; ASlot: Integer; AState: PWarStateMove); static;
   end;
@@ -71,7 +71,7 @@ implementation
 
 uses
   System.Generics.Collections, DelphiDoom.War.Level.Types, DelphiDoom.War.Map.PathGrid, DelphiDoom.War.Model.Math,
-  DelphiDoom.War.Model.UnitGeometry;
+  DelphiDoom.War.Model.UnitClassifier, DelphiDoom.War.Model.UnitGeometry;
 
 const
   TILE_WIDTH: Single = 16.0;
@@ -177,6 +177,9 @@ begin
     Exit;
   LContext := AMachine.Context;
   LEntity := LContext.Pool.Slots[ASlot];
+  // only peasants and peons (decision of the user, issue #253): a soldier that stands keeps its place in the fight
+  if not TWarUnitClassifier.IsWorker(LEntity^.UnitData.UnitType) then
+    Exit;
   LPosition := TWarUnitGeometry.CenterPosition(LEntity);
   if not AState^.Escaping then
   begin
