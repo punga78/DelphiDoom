@@ -85,6 +85,7 @@ uses
   DelphiDoom.Tests.D3Game.ClipScenario in 'Source\DelphiDoom.Tests.D3Game.ClipScenario.pas',
   DelphiDoom.Tests.D3Game.ClipParity in 'Source\DelphiDoom.Tests.D3Game.ClipParity.pas',
   DelphiDoom.Tests.D3Game.ClipShutdown in 'Source\DelphiDoom.Tests.D3Game.ClipShutdown.pas',
+  DelphiDoom.Tests.D3Game.PlayerHealthPool in 'Source\DelphiDoom.Tests.D3Game.PlayerHealthPool.pas',
   DelphiDoom.Tests.D3Game.Player in 'Source\DelphiDoom.Tests.D3Game.Player.pas',
   DelphiDoom.Tests.D3Game.Inventory in 'Source\DelphiDoom.Tests.D3Game.Inventory.pas',
   DelphiDoom.Tests.D3Game.FakeHudGuis in 'Source\DelphiDoom.Tests.D3Game.FakeHudGuis.pas',

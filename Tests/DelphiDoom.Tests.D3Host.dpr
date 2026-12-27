@@ -470,6 +470,8 @@ uses
   DelphiDoom.Tests.D3Game.BoxCollisionModel in 'Source\DelphiDoom.Tests.D3Game.BoxCollisionModel.pas',
   DelphiDoom.Tests.D3Game.SaveBornAfterFigures in 'Source\DelphiDoom.Tests.D3Game.SaveBornAfterFigures.pas',
   DelphiDoom.Tests.D3Game.BfgProjectile in 'Source\DelphiDoom.Tests.D3Game.BfgProjectile.pas',
+  DelphiDoom.Tests.D3Game.SoulCube in 'Source\DelphiDoom.Tests.D3Game.SoulCube.pas',
+  DelphiDoom.Tests.D3Game.MarsCitySoulCube in 'Source\DelphiDoom.Tests.D3Game.MarsCitySoulCube.pas',
   DelphiDoom.Tests.D3Game.MarsCityIntro in 'Source\DelphiDoom.Tests.D3Game.MarsCityIntro.pas',
   DelphiDoom.Tests.D3Game.MarsCityPlayerPhysics in 'Source\DelphiDoom.Tests.D3Game.MarsCityPlayerPhysics.pas',
   DelphiDoom.Tests.D3Game.PlayerStartGame in 'Source\DelphiDoom.Tests.D3Game.PlayerStartGame.pas',

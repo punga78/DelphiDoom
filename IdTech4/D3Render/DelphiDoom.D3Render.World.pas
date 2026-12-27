@@ -73,6 +73,8 @@ type
     FDecalProjector: TD3DecalProjector;
     FProcModels: TDictionary<AnsiString, ID3RenderModel>;
     FModelResolvers: TArray<ID3RenderModelResolver>;
+    // the _BEAM model of the model manager, made at its first request
+    FBeamModel: ID3RenderModel;
     procedure Printf(const AMessage: string);
     procedure Build(const ATree: TD3AreaTree; const AGraph: TD3PortalGraph);
     procedure FreeWorld;
@@ -157,7 +159,7 @@ implementation
 uses
   System.SysUtils, DelphiDoom.MapFile.Proc.Types, DelphiDoom.MapFile.Proc.Model,
   DelphiDoom.MapFile.Proc.ShadowModel, DelphiDoom.D3Render.EntityDef, DelphiDoom.D3Render.LightDef,
-  DelphiDoom.D3Render.ProcAreaModel, DelphiDoom.D3Render.ProcShadowModel;
+  DelphiDoom.D3Render.ProcAreaModel, DelphiDoom.D3Render.ProcShadowModel, DelphiDoom.D3Render.BeamModel;
 
 const
   SNotFound = 'idRenderWorldLocal::InitFromMap: %s not found';
@@ -539,6 +541,13 @@ var
 begin
   if FProcModels.TryGetValue(AName, Result) then
     Exit;
+  // the beam model of idRenderModelManagerLocal::Init, found by a name in any case as the models of the manager
+  if SameText(string(AName), string(D3_BEAM_MODEL_NAME)) then
+  begin
+    if not Assigned(FBeamModel) then
+      FBeamModel := TD3BeamRenderModel.Create;
+    Exit(FBeamModel);
+  end;
   // renderModelManager->FindModel: the files that are not models of the .proc (particle systems...)
   for LResolver in FModelResolvers do
   begin

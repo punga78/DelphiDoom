@@ -32,7 +32,7 @@ interface
 uses
   System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.D3Game.ClassBase,
   DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.GravityCVar.Intf, DelphiDoom.D3Game.Figures.Intf, DelphiDoom.D3Game.AF,
-  DelphiDoom.D3Game.AnimatedEntity, DelphiDoom.D3Game.SaveGame.Intf;
+  DelphiDoom.D3Game.AnimatedEntity, DelphiDoom.D3Game.SaveGame.Intf, DelphiDoom.D3Game.Physics.AF;
 
 type
   /// <summary>idAFEntity_Base: an animated entity that has an articulated figure when a class asks for it</summary>
@@ -99,6 +99,8 @@ type
     function RespawnsForRestore: Boolean; override;
     /// <summary>idAFEntity_Base::IsActiveAF: the figure is started</summary>
     function IsActiveAF: Boolean; override;
+    /// <summary>idAFEntity_Base::GetAFPhysics: the physics of the figure; nil without a figure</summary>
+    function GetAFPhysics: TD3PhysicsAF;
     /// <summary>
     ///   idAFEntity_Base::DropAFs: the figures of the keys <c>def_drop&lt;type&gt;AF...</c> of <c>AEntity</c> are
     ///   spawned where it is, in the pose of its animation (<c>SetupPose( ent, time )</c>), and added to
@@ -216,6 +218,13 @@ end;
 function TD3AFEntityBase.IsActiveAF: Boolean;
 begin
   Result := Assigned(FAF) and FAF.IsActive;
+end;
+
+function TD3AFEntityBase.GetAFPhysics: TD3PhysicsAF;
+begin
+  Result := nil;
+  if Assigned(FAF) then
+    Result := FAF.Physics;
 end;
 
 class procedure TD3AFEntityBase.DropAFs(const AGame: ID3EntityGame; const AEntity: TD3AnimatedEntity;

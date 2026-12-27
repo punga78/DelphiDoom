@@ -46,11 +46,13 @@ type
 implementation
 
 uses
-  System.SysUtils, System.IOUtils, DelphiDoom.Clock.ManualClock, DelphiDoom.Wad.Fs.Disk, DelphiDoom.Wad.Fs.DiskWriter,
+  System.SysUtils, System.IOUtils, System.Math, DelphiDoom.Clock.ManualClock, DelphiDoom.Wad.Fs.Disk,
+  DelphiDoom.Wad.Fs.DiskWriter,
   DelphiDoom.IdLib.Text.CmdArgs, DelphiDoom.D3Host.Input.Types, DelphiDoom.D3Game.Player,
   DelphiDoom.D3Game.PlayerWeapon.Intf, DelphiDoom.D3Game.Weapon, DelphiDoom.D3Game.SysCmds.Give, DelphiDoom.Doom3.Types,
   DelphiDoom.Doom3.Engine, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Projectile.Bfg,
-  DelphiDoom.Tests.D3Game.MarsCityIntro;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Frontend.Types,
+  DelphiDoom.D3Render.Scenes.Intf, DelphiDoom.D3Render.ScreenRect, DelphiDoom.Tests.D3Game.MarsCityIntro;
 
 type
   TWeaponCase = record
@@ -129,6 +131,65 @@ begin
   end;
 end;
 
+// the draw surfaces of the beams of a bfg projectile in a view of the render world of the game, 64 units behind the
+// projectile and looking at the target of its first beam; -1 without a bfg with a beam drawn. AMaterial is the
+// material of the first one (the skin of skin_beam over _default)
+function BeamDrawSurfaces(const AEngine: TD3Engine; out AMaterial: string): Integer;
+var
+  LNumber, LIndex: Integer;
+  LEntity, LTarget: TD3Entity;
+  LProjectile: TD3BFGProjectile;
+  LScenes: ID3RenderScenes;
+  LView: TD3RenderView;
+  LDir: TIdVec3;
+  LYaw, LSin, LCos: Single;
+  LScene: TD3SceneResult;
+  LSurface: TD3DrawSurf;
+begin
+  Result := -1;
+  AMaterial := '';
+  if not Supports(AEngine.Game.Game.RenderWorld, ID3RenderScenes, LScenes) then
+    Exit;
+  for LNumber := 0 to D3_MAX_GENTITIES - 1 do
+  begin
+    LEntity := AEngine.Game.Game.Entities[LNumber];
+    if not (LEntity is TD3BFGProjectile) then
+      Continue;
+    LProjectile := TD3BFGProjectile(LEntity);
+    if (LProjectile.Beams.Count = 0) or (LProjectile.Beams[0].Handle < 0) then
+      Continue;
+    LTarget := LProjectile.Beams[0].Target.GetEntity(AEngine.Game.Game);
+    if not Assigned(LTarget) then
+      Continue;
+    LDir := (LTarget.GetPhysics.GetAbsBoundsMin + LTarget.GetPhysics.GetAbsBoundsMax) * 0.5 -
+      LProjectile.GetPhysics.GetOrigin;
+    LDir.Normalize;
+    LYaw := DegToRad(LDir.ToYaw);
+    LSin := Sin(LYaw);
+    LCos := Cos(LYaw);
+    LView := Default(TD3RenderView);
+    LView.ViewOrigin := LProjectile.GetPhysics.GetOrigin - LDir * 64;
+    LView.InitialViewAreaOrigin := LView.ViewOrigin;
+    LView.ViewAxis := TIdMat3.Create(LCos, LSin, 0, -LSin, LCos, 0, 0, 0, 1);
+    LView.FovX := 90;
+    LView.FovY := 90;
+    LView.Viewport := TD3ScreenRect.Make(0, 0, 639, 479);
+    LView.ZNear := D3_DEFAULT_ZNEAR;
+    LView.Time := AEngine.Game.Game.Time;
+    LScene := LScenes.RenderScene(LView);
+    Result := 0;
+    for LSurface in LScene.DrawSurfs do
+      for LIndex := 0 to LProjectile.Beams.Count - 1 do
+        if LSurface.EntityHandle = LProjectile.Beams[LIndex].Handle then
+        begin
+          if Result = 0 then
+            AMaterial := string(LSurface.MaterialName);
+          Inc(Result);
+        end;
+    Exit;
+  end;
+end;
+
 class function TTestD3GameMarsCityWeapons.Base: string;
 var
   LCurrent, LParent: string;
@@ -157,6 +218,8 @@ var
   LEngine: TD3Engine;
   LIndex, LFrame, LLaunched, LFired, LAmmo, LSwings, LBeams, LLaunchedBefore, LFiredBefore: Integer;
   LInHand: Boolean;
+  LBeamDraws: Integer;
+  LBeamMaterial: string;
   LPlayer: TD3Player;
   LWeapon: ID3PlayerWeapon;
   LArgs: TIdCmdArgs;
@@ -231,6 +294,8 @@ begin
         LAmmo := LPlayer.Inventory.AmmoCount(LCase.AmmoType);
         LSwings := TD3Weapon(LWeapon.GetEntity).Melee.Swings;
         LBeams := -1;
+        LBeamDraws := -1;
+        LBeamMaterial := '';
         LEngine.Game.TestUsercmds.SetButtons(BUTTON_ATTACK, True);
         for LIndex := 1 to HOLD_FRAMES + RELEASE_FRAMES do
         begin
@@ -248,6 +313,15 @@ begin
             Inc(LFired, LPlayer.Weapons.ProjectilesFired - LFiredBefore);
           end;
           LBeams := MaxBeamTargets(LEngine, LBeams);
+          // the first frame with a beam drawn: its surface in a view of the render world
+          if LCase.PowerAmmo and (LBeamDraws <= 0) then
+            LBeamDraws := BeamDrawSurfaces(LEngine, LBeamMaterial);
+        end;
+        if LCase.PowerAmmo then
+        begin
+          System.Writeln(Format('mars_city1: %d draw surfaces of the beams of the bfg, material %s',
+            [LBeamDraws, LBeamMaterial]));
+          Assert.IsTrue(LBeamDraws > 0, 'the beams of the bfg are drawn');
         end;
         LSwings := TD3Weapon(LWeapon.GetEntity).Melee.Swings - LSwings;
         System.Writeln(Format('mars_city1: %s raised in %d frames, launched %d projectiles (%d counted by the ' +

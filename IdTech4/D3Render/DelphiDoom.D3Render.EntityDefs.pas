@@ -83,7 +83,7 @@ implementation
 
 uses
   System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Mat3, DelphiDoom.Geometry.Bounds,
-  DelphiDoom.D3Render.Transform;
+  DelphiDoom.D3Render.Transform, DelphiDoom.D3Render.EntityBoundsModel.Intf;
 
 const
   SNullModel = 'idRenderWorld::UpdateEntityDef: NULL hModel';
@@ -247,11 +247,15 @@ var
   LCorners: array[0..7] of TIdVec3;
   LAreas: TList<Integer>;
   LArea: Integer;
+  LBoundsModel: ID3EntityBoundsRenderModel;
 begin
   // if the entity hasn't been fully specified due to expensive animation calcs for md5 and particles, use the
   // provided conservative bounds
   if ADef.Parms.HasCallback then
     ADef.ReferenceBounds := ADef.Parms.Bounds
+  else if Supports(ADef.Parms.Model, ID3EntityBoundsRenderModel, LBoundsModel) then
+    // hModel->Bounds( &parms ): a beam is bounded by its end point
+    ADef.ReferenceBounds := LBoundsModel.EntityBounds(ADef.Parms)
   else
     ADef.ReferenceBounds := ADef.Parms.Model.Bounds;
 

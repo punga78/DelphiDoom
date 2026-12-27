@@ -30,6 +30,8 @@ type
     Stamina: Single;
     /// <summary>pm_stamina.GetFloat()</summary>
     MaxStamina: Single;
+    /// <summary>healthPulse: the health pool gave health since the hud was last drawn</summary>
+    HealthPulse: Boolean;
   end;
 
   /// <summary>What the hud reads of weapon.GetEntity() (Present false: the player has no weapon entity)</summary>
