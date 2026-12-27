@@ -1881,10 +1881,13 @@ La riga "torretta" e' `-frames 6500 -savegame 6300 F +map game/mars_city1 +wait 
   rifa lo spawn dell'entita' nata dopo con il dizionario del salvataggio; lo spawn della figura rifa la testa
   (`idAFAttachment`, gia' ammessa per gli attori) con lo spawn id successivo, come nella partita salvata; le classi
   rileggono il resto. Il formato del salvataggio **non cambia**.
-- **Test** (Win32 e Win64, falliti prima con `classes that cannot be saved`): `D3Game.SaveBornAfterFigures` +2 (figura con
+- **Test** (visti fallire a Win32 prima della correzione con `classes that cannot be saved`): `D3Game.SaveBornAfterFigures` +2 (figura con
   testa nata durante il gioco, che cade e fatta a pezzi con la testa nascosta: giro fotogramma per fotogramma per 80
   fotogrammi e byte del secondo salvataggio), `D3Game.Barrels` +3 (un `idBarrel` nato dopo che rotola, un
   `idExplodingBarrel` nato dopo che brucia ed esplode dopo il restore, uno esploso con due detriti in volo: giro
-  fotogramma per fotogramma e byte del secondo salvataggio).
+  fotogramma per fotogramma e byte del secondo salvataggio). Eseguiti (Win32 e Win64, verdi): in `Tests.D3Host` le
+  fixture `D3Game.Save*`, `D3Game.Barrels`, `D3Game.AFEntityWithAttachedHead`, `Doom3.*` e `D3Host.Session*`, 404 su
+  404 a entrambe; `Tests.D3Game` intera 395 su 395 a entrambe. La suite intera di `Tests.D3Host` (con i dati veri) non
+  e' finita entro un'ora a Win32 (macchina condivisa con altri agenti): non e' stata eseguita per intero.
 - **Non provato**: un barile o una figura con la testa nati dopo la mappa sui dati veri (`spawn moveable_explodingbarrel`
   su `mars_city1`); nessun oracolo del C++ (il C++ non rinasce: crea l'oggetto vuoto e lo legge).

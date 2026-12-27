@@ -190,8 +190,12 @@ Uso e codici di uscita: [README.md](README.md). Il composition root del **gioco*
   nell'esecuzione (`savegame` funziona).
 - **Giro con `-gamedigest`** (dati veri, `mars_city1`, `+map game/mars_city1 +wait 600 +saveGame slot`, `-frames 700`,
   poi a freddo `+loadGame slot` con `-frames 100`): Win32 `session save 'slot': ... frame 600 ... 03d60a198862c4f1` e
-  `session load 'slot'` uguale, finale `frame 700 ... 16da19101be1920f` nelle due corse (le stesse impronte di
-  `-savegame 600`/`-loadgame` del 2026-12-27).
+  `session load 'slot'` uguale, finale `frame 700 ... 16da19101be1920f` nelle due corse; Win64 `b0eeb92b25578da5` ->
+  `3cdcc2f82989c44b`, uguali nelle due corse. Sono le stesse impronte di `-savegame 600`/`-loadgame` (sezione del cubo
+  dell'anima di `IdTech4\D3Game\CLAUDE.md`, base del 2026-12-27) a entrambe le piattaforme: e' la prova di parita'.
+  **Caricamento in partita** (Win32, `-frames 750 ... +wait 600 +saveGame slot +wait 50 +loadGame slot`): la mappa si
+  ricarica al fotogramma 650, `session load 'slot'` = `03d60a198862c4f1`, finale `frame 700 ... 16da19101be1920f` come
+  la corsa intera.
 - **Test**: `Doom3.SaveGameCommands` (6 test, 8 casi; progetto `Tests.D3Host`): nome, rapido, rifiutato, caricamento,
   nomi registrati e trovati senza maiuscole su `TIdTech4Console` vera, dipendenze nil.
 
@@ -206,7 +210,10 @@ Uso e codici di uscita: [README.md](README.md). Il composition root del **gioco*
   mappe e la tolgono prima di liberarlo. In `-record` la cattura e' un fotogramma registrato suo (`screenshot N`: le sue
   righe e il `FRAME`), che non conta tra i fotogrammi del gioco (`backend frames: ... recorded`); il riepilogo ha la riga
   `save screenshots: N` solo se ce n'e' almeno una (le altre corse non cambiano). Una mappa che non ha ancora il suo
-  backend lo prepara prima di disegnare.
+  backend lo prepara prima di disegnare. **Caso limite (dichiarato, non corretto)**: un salvataggio a mano prima del
+  primo fotogramma disegnato della mappa (prima di `-from F`, o subito dopo un cambio di mappa) prepara il renderer
+  dentro il fotogramma `screenshot N`: le chiamate dell'avvio del renderer finiscono li' e il fotogramma `start` /
+  `start N` non c'e'; i totali dei fotogrammi del gioco restano giusti.
 - **Il ritaglio** e' quello di `CropRenderSize` senza potenze di due sulla finestra dell'avvio (`glConfig.vidWidth`): meta'
   finestra (640 x 480 -> 320 x 240, 800 x 600 -> 400 x 300); la vista del giocatore e' disegnata in quell'angolo e letta
   dal back buffer **senza** lo scambio dei buffer (`GL_RGB`, `GL_UNSIGNED_BYTE`, righe dal basso, il bit di flip spento
@@ -217,7 +224,8 @@ Uso e codici di uscita: [README.md](README.md). Il composition root del **gioco*
   dopo il salvataggio.
 - **Dati veri** (`mars_city1`, Win32): `Doom3 -record calls.txt -frames 40 -from 30 ... +map game/mars_city1 +wait 35
   +saveGame shot` scrive `shot.tga` di 307218 byte (320 x 240), `backend screenshot 36: 2173 calls, 124 draws`,
-  `glReadPixels(0,0,320,240,$1907,$1401,ptr)` in coda al fotogramma della cattura, 0 fallimenti.
+  `glReadPixels(0,0,320,240,$1907,$1401,ptr)` in coda al fotogramma della cattura, 0 fallimenti; Win64 uguale (stessa
+  somma del fotogramma `886d864f723bbdf1`, `backend frames: 11 recorded`, stesso file di 307218 byte).
 - **Mai eseguito**: `-glwindow` con un contesto vero (`docs\PROVE_A_MANO.md` O1): l'immagine con i pixel del driver non e'
   mai stata guardata.
 - **Test**: `Doom3.RecordApplication` +1 (4, `Tests.D3BackendScene`: `saveGame` sul gioco in memoria, 800 x 600 -> TGA
