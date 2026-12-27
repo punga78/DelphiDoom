@@ -172,12 +172,28 @@ Uso e codici di uscita: [README.md](README.md). Il composition root del **gioco*
   non si caricano (`Attempted to load an invalid savegame`, solo con `developer 1`). `-savegame`/`-loadgame` del
   programma restano senza testata (`TD3SaveGameFile`, i loro golden e il README non cambiano).
 - **Non portati**: la schermata `.tga` di un salvataggio a mano (senza finestra non ci sono pixel: la riga 3 e' `""`,
-  `loadgame_shot` ricade su `savegames/<nome>.tga`, che non c'e'), i comandi `savegame`/`loadgame` della console, la
-  pausa del suono, lo spazio libero, le finestre di messaggio; gli avvisi del C++ sono righe `DPrintf`.
+  `loadgame_shot` ricade su `savegames/<nome>.tga`, che non c'e'), ~~i comandi `savegame`/`loadgame` della console~~
+  (portati il 2026-12-27, #297: sezione "Comandi `saveGame` e `loadGame`" sotto), la pausa del suono, lo spazio libero, le finestre di messaggio; gli avvisi del C++ sono righe `DPrintf`.
 - **Test**: `Doom3.SaveGameHeader` (5 test, 8 casi), `Doom3.SessionSaveFiles` (2 test, 6 casi), `Doom3.SessionSaves` (+3 test e +2
   casi: descrizione, schermata, `si_map` senza `maps/`, i due casi del difetto di `ScrubSaveGameFileName`), `Doom3.Application` +1
   (`ConEventsDovrebbeSalvareECaricareDalMenuPrincipale`: gioco in memoria, menu sintetico, salvataggio con `-events`,
   caricamento a freddo, impronte salvata/rimessa e finale uguali).
+
+## Comandi `saveGame` e `loadGame` (2026-12-27, #297)
+
+| C++ | Pascal |
+|---|---|
+| `SaveGame_f`, `LoadGame_f` e la loro registrazione in `idSessionLocal::Init` (`CMD_FL_SYSTEM \| CMD_FL_CHEAT`) | `TD3SaveGameCommands` (`SaveGameCommands`, GPL v3) su `ID3SessionGames` (`IdTech4\D3Host`, `Session.Intf`: `SaveGame`/`LoadGame` per nome, implementata da `TD3Session`); creata da `TD3Engine.BuildSessionMenu` (lingua delle gui della sessione), registrata da `TD3EngineSteps.InitCommands` dopo `disconnect`, liberata dopo lo `Shutdown` e prima della sessione |
+
+- Senza argomento o con `quick` (maiuscole ignorate) il nome e' `#str_07178`; un salvataggio scritto stampa `Saved
+  <nome>` (il rapido solo il nome); `console->Close()` non c'e' (la console non e' portata). Nomi senza maiuscole
+  nell'esecuzione (`savegame` funziona).
+- **Giro con `-gamedigest`** (dati veri, `mars_city1`, `+map game/mars_city1 +wait 600 +saveGame slot`, `-frames 700`,
+  poi a freddo `+loadGame slot` con `-frames 100`): Win32 `session save 'slot': ... frame 600 ... 03d60a198862c4f1` e
+  `session load 'slot'` uguale, finale `frame 700 ... 16da19101be1920f` nelle due corse (le stesse impronte di
+  `-savegame 600`/`-loadgame` del 2026-12-27).
+- **Test**: `Doom3.SaveGameCommands` (6 test, 8 casi; progetto `Tests.D3Host`): nome, rapido, rifiutato, caricamento,
+  nomi registrati e trovati senza maiuscole su `TIdTech4Console` vera, dipendenze nil.
 
 ## Visualizzatore (`-viewmap`, unit `DelphiDoom.Doom3.View.*`)
 

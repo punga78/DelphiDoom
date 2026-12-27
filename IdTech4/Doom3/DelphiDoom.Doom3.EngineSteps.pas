@@ -31,7 +31,7 @@ uses
   DelphiDoom.D3Host.Session, DelphiDoom.D3Game.Composition, DelphiDoom.Doom3.CVars,
   DelphiDoom.Doom3.DeclSubsystem, DelphiDoom.Doom3.EngineLinks, DelphiDoom.Doom3.EngineSound,
   DelphiDoom.D3Game.SysCmds.Script, DelphiDoom.D3Game.Usercmds.Intf, DelphiDoom.D3Game.HudGuis.Intf,
-  DelphiDoom.Doom3.HudGuis;
+  DelphiDoom.Doom3.HudGuis, DelphiDoom.Doom3.SaveGameCommands;
 
 type
   /// <summary>
@@ -63,6 +63,8 @@ type
     // uiManager of the guis of the entities: a manager of its own, so that the counts of the hud do not change
     FEntityGuis: TD3HudGuis;
     FEntityGuisRef: ID3HudGuis;
+    // saveGame and loadGame of the session (not owned)
+    FSaveGameCommands: TD3SaveGameCommands;
     procedure MapCommand(const AArgs: TIdCmdArgs);
     procedure DisconnectCommand(const AArgs: TIdCmdArgs);
     procedure DamageCommand(const AArgs: TIdCmdArgs);
@@ -88,6 +90,8 @@ type
     ///   session); nil (the default) leaves the synthetic ones of <c>testUsercmd</c>
     /// </summary>
     procedure UseUsercmds(const ASource: ID3UsercmdSource);
+    /// <summary>The commands saveGame and loadGame (not owned), registered by InitCommands; nil: none</summary>
+    procedure AttachSaveGameCommands(const ACommands: TD3SaveGameCommands);
     /// <summary>The game (nil before <c>LoadGameDLL</c> and after <c>UnloadGameDLL</c>)</summary>
     property Game: TD3GameComposition read FGame;
     /// <summary>The guis of the hud (nil before <c>LoadGameDLL</c> and after <c>UnloadGameDLL</c>)</summary>
@@ -99,7 +103,7 @@ type
     procedure InitSIMD;
     /// <summary>Registers the cvars of the engine</summary>
     procedure RegisterStaticVars;
-    /// <summary>Registers the commands <c>map</c>, <c>disconnect</c> and those of the game</summary>
+    /// <summary>Registers the commands <c>map</c>, <c>disconnect</c>, the saves and those of the game</summary>
     procedure InitCommands;
     /// <summary>Nothing: the dictionary is not ported</summary>
     procedure InitLanguageDict;
@@ -173,6 +177,11 @@ end;
 procedure TD3EngineSteps.UseUsercmds(const ASource: ID3UsercmdSource);
 begin
   FUsercmds := ASource;
+end;
+
+procedure TD3EngineSteps.AttachSaveGameCommands(const ACommands: TD3SaveGameCommands);
+begin
+  FSaveGameCommands := ACommands;
 end;
 
 procedure TD3EngineSteps.MapCommand(const AArgs: TIdCmdArgs);
@@ -261,6 +270,8 @@ procedure TD3EngineSteps.InitCommands;
 begin
   FCommands.AddCommand(SMapCommand, MapCommand, CMD_FL_SYSTEM, SMapDescription);
   FCommands.AddCommand(SDisconnectCommand, DisconnectCommand, CMD_FL_SYSTEM, SDisconnectDescription);
+  if Assigned(FSaveGameCommands) then
+    FSaveGameCommands.Register(FCommands);
   FCommands.AddCommand(TD3DamageCommand.CommandName, DamageCommand, CMD_FL_GAME or CMD_FL_CHEAT,
     TD3DamageCommand.CommandDescription);
   FCommands.AddCommand(TD3ScriptCommand.CommandName, ScriptCommand, CMD_FL_GAME or CMD_FL_CHEAT,

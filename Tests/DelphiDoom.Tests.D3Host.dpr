@@ -566,7 +566,9 @@ uses
   DelphiDoom.Tests.D3Host.SessionSaveFilesFake in 'Source\DelphiDoom.Tests.D3Host.SessionSaveFilesFake.pas',
   DelphiDoom.Tests.D3Host.SessionMenuSaves in 'Source\DelphiDoom.Tests.D3Host.SessionMenuSaves.pas',
   DelphiDoom.Tests.Doom3.SaveGameHeader in 'Source\DelphiDoom.Tests.Doom3.SaveGameHeader.pas',
-  DelphiDoom.Tests.Doom3.SessionSaveFiles in 'Source\DelphiDoom.Tests.Doom3.SessionSaveFiles.pas';
+  DelphiDoom.Tests.Doom3.SessionSaveFiles in 'Source\DelphiDoom.Tests.Doom3.SessionSaveFiles.pas',
+  DelphiDoom.Doom3.SaveGameCommands in '..\IdTech4\Doom3\DelphiDoom.Doom3.SaveGameCommands.pas',
+  DelphiDoom.Tests.Doom3.SaveGameCommands in 'Source\DelphiDoom.Tests.Doom3.SaveGameCommands.pas';
 
 var
   Runner: ITestRunner;

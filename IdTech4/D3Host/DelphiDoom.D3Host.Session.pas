@@ -37,7 +37,7 @@ type
   ///   (<c>AttachSaves</c>) a map that is not a devmap is saved when it starts (the autosave), the restart loads
   ///   that save, and the menus save and load by name (the map comes from the header of the save).
   /// </summary>
-  TD3Session = class(TInterfacedObject, ID3SessionLifecycle, ID3ScreenUpdater)
+  TD3Session = class(TInterfacedObject, ID3SessionLifecycle, ID3ScreenUpdater, ID3SessionGames)
   strict private
     FState: TD3CommonState;
     FLoader: ID3MapLoader;

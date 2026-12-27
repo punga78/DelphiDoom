@@ -155,3 +155,6 @@ Il programma `Doom3` (fase 3): composition root che costruisca `TD3LifecycleServ
   `StripFileExtension` (l'ultimo punto ovunque). Test `Doom3.SessionSaves` (`^aColor one`, `a.b/c`), falliva prima.
 - **Test**: `D3Host.SessionMenuSaves` (12, finto `TFakeSessionSaveFiles`), `D3Host.Session` +4 (11: la mappa della
   testata, la versione diversa, il salvataggio che non si apre, il salvataggio solo in partita). Nessun golden del C++.
+- **Comandi `saveGame`/`loadGame` (2026-12-27, #297)**: `ID3SessionGames` (`Session.Intf`: `SaveGame`/`LoadGame` per
+  nome), implementata da `TD3Session`; i comandi (`TD3SaveGameCommands`) stanno in `IdTech4\Doom3` (sezione
+  "Comandi `saveGame` e `loadGame`" del suo `CLAUDE.md`).

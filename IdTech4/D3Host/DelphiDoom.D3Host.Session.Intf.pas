@@ -76,6 +76,19 @@ type
     procedure RestoreGame(const ASaveName: AnsiString);
   end;
 
+  /// <summary>
+  ///   The saves and loads by name that the commands of the session ask (idSessionLocal::SaveGame and LoadGame, as
+  ///   SaveGame_f and LoadGame_f call them)
+  /// </summary>
+  // stile-ok: S05 le interfacce piccole della sessione stanno insieme nella unit Intf
+  ID3SessionGames = interface
+    ['{C2A7E5B9-4D16-4F83-9B0E-71D3A86F2C45}']
+    /// <summary>Saves the game that runs under that name (not an autosave); false when nothing was written</summary>
+    function SaveGame(const ASaveName: AnsiString): Boolean;
+    /// <summary>Loads the save of that name (its map, then the save); false when there is no such save</summary>
+    function LoadGame(const ASaveName: AnsiString): Boolean;
+  end;
+
 implementation
 
 end.

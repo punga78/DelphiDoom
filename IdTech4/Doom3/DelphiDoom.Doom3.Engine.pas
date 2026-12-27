@@ -30,7 +30,7 @@ uses
   DelphiDoom.Doom3.EngineSound, DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.Decl.Intf,
   DelphiDoom.D3Host.Intf, DelphiDoom.D3Host.InputFeed.Intf, DelphiDoom.D3Host.SystemInput,
   DelphiDoom.D3Host.SessionMenu, DelphiDoom.Doom3.SessionGuis, DelphiDoom.Doom3.SessionSounds,
-  DelphiDoom.D3Backend.FloatMask, DelphiDoom.Doom3.SessionSaves;
+  DelphiDoom.D3Backend.FloatMask, DelphiDoom.Doom3.SessionSaves, DelphiDoom.Doom3.SaveGameCommands;
 
 type
   /// <summary>
@@ -70,6 +70,8 @@ type
     FSessionSoundsRef: IInterface;
     // the session keeps it alive
     FSessionSaves: TD3SessionSaves;
+    // saveGame and loadGame (registered on the console; freed after the shutdown, before the session)
+    FSaveGameCommands: TD3SaveGameCommands;
     FInitialized: Boolean;
     // the input of the system on the injected source (nil: no devices, no events)
     FInput: TD3SystemInput;
@@ -268,6 +270,12 @@ begin
       Result := FSessionGuis.LanguageString(AId);
     end, FCommon.Printer);
   FSession.AttachSaves(FSessionSaves);
+  FSaveGameCommands := TD3SaveGameCommands.Create(FSession,
+    function(const AId: AnsiString): AnsiString
+    begin
+      Result := FSessionGuis.LanguageString(AId);
+    end, FCommon.Printer);
+  FSteps.AttachSaveGameCommands(FSaveGameCommands);
 end;
 
 procedure TD3Engine.BuildCommon(const AEnvironment: TD3EngineEnvironment; const AFiles: TD3EngineFiles;
@@ -357,6 +365,8 @@ begin
   end;
   if Assigned(FInput) then
     FInput.Attach(nil, nil);
+  // the commands hold the session; after the shutdown no command runs (the console keeps only their methods)
+  FreeAndNil(FSaveGameCommands);
   // the life cycle holds the services; the game goes with the steps
   FLifecycleRef := nil;
   FStepsRef := nil;

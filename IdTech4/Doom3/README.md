@@ -70,6 +70,14 @@ Delete Game li cancella. Con `-gamedigest` ogni salvataggio del menu stampa `ses
 ogni caricamento della sessione (menu e riavvio) `session load '<nome>': game digest: ...`. Esempio con `-events` e le
 cifre su `mars_city1` e `mc_underground`: `IdTech4\Doom3\CLAUDE.md`, sezione "Salvataggi del menu e testata del file".
 
+**Comandi `saveGame` e `loadGame` (2026-12-27, #297)**: come `SaveGame_f`/`LoadGame_f`, nello stesso formato dei
+salvataggi del menu. `saveGame <nome>` salva la partita in corso (riga `Saved <nome>`), senza argomento o con `quick` il
+salvataggio rapido (`#str_07178` della lingua); `loadGame <nome>` carica la mappa della testata e il salvataggio, anche a
+freddo. Giro su `mars_city1` (Win32 e Win64 uguali tra le due corse):
+`Doom3.exe -headless -frames 700 -gamedigest +set fs_basepath <cartella> +set fs_savepath <cartella> +map game/mars_city1 +wait 600 +saveGame slot`
+poi `Doom3.exe -headless -frames 100 -gamedigest +set fs_basepath <cartella> +set fs_savepath <cartella> +loadGame slot`:
+stessa riga `session save`/`session load` e stesso `game digest` finale (cifre in `IdTech4\Doom3\CLAUDE.md`).
+
 Riepilogo:
 
 ```
