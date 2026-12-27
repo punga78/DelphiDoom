@@ -14,11 +14,12 @@ unit DelphiDoom.D3Game.ScriptActors;
 interface
 
 uses
-  DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.Machine, DelphiDoom.D3Game.ActorScripts.Intf;
+  DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.Machine, DelphiDoom.D3Game.ActorScripts.Intf,
+  DelphiDoom.D3Game.ObjectFunctions.Intf;
 
 type
-  /// <summary><c>ID3ActorScripts</c> over a script machine (not owned)</summary>
-  TD3ScriptActors = class(TInterfacedObject, ID3ActorScripts)
+  /// <summary><c>ID3ActorScripts</c> and <c>ID3ObjectFunctions</c> over a script machine (not owned)</summary>
+  TD3ScriptActors = class(TInterfacedObject, ID3ActorScripts, ID3ObjectFunctions)
   strict private
     FMachine: TDoomScriptMachine;
     function VariableData(const AEntityNumber: Integer; const AName: AnsiString;
@@ -42,12 +43,18 @@ type
     procedure SetFloat(const AEntityNumber: Integer; const AName: AnsiString; const AValue: Single);
     /// <summary>Runs <c>destroy</c></summary>
     procedure Deconstruct(const AEntityNumber: Integer);
+    /// <summary>
+    ///   The checks of idTarget_CallObjectFunction::Event_Activate, then a new thread (it deletes itself) that calls
+    ///   the method with a clear stack and starts at once
+    /// </summary>
+    function StartObjectFunction(const AEntityNumber: Integer; const AName: AnsiString): TD3ObjectCallResult;
   end;
 
 implementation
 
 uses
-  DelphiDoom.DoomScript.ScriptObject, DelphiDoom.D3Game.ScriptThread;
+  DelphiDoom.DoomScript.Defs, DelphiDoom.DoomScript.ScriptObject, DelphiDoom.DoomScript.Thread,
+  DelphiDoom.D3Game.ScriptThread;
 
 constructor TD3ScriptActors.Create(const AMachine: TDoomScriptMachine);
 begin
@@ -131,6 +138,30 @@ end;
 procedure TD3ScriptActors.Deconstruct(const AEntityNumber: Integer);
 begin
   FMachine.DeconstructScriptObject(AEntityNumber);
+end;
+
+function TD3ScriptActors.StartObjectFunction(const AEntityNumber: Integer;
+  const AName: AnsiString): TD3ObjectCallResult;
+var
+  LObject: TDoomScriptObject;
+  LFunction: TDoomScriptFunction;
+  LThread: TDoomScriptThread;
+begin
+  LObject := FMachine.Entities.ObjectOf(AEntityNumber);
+  if not Assigned(LObject) or not LObject.HasObject then
+    Exit(ocrNoObject);
+  LFunction := LObject.GetFunction(AName);
+  if not Assigned(LFunction) then
+    Exit(ocrNoFunction);
+  if LFunction.TypeDef.NumParameters <> 1 then
+    Exit(ocrWrongParameters);
+  if not LObject.GetTypeDef.Inherits(LFunction.TypeDef.GetParmType(0)) then
+    Exit(ocrWrongType);
+  // a thread that is not manual: it is freed by the machine when the function ends, also after waiting
+  LThread := FMachine.CreateThread;
+  LThread.CallFunction(AEntityNumber, LFunction, True);
+  LThread.Start;
+  Result := ocrStarted;
 end;
 
 end.

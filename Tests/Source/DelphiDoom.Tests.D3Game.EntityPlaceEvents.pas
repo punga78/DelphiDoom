@@ -1,0 +1,263 @@
+﻿{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: tests of the Doom 3 game library - the events of idEntity on    }
+{  its place (getOrigin, setOrigin, getWorldOrigin, setWorldOrigin,            }
+{  setAngles, getLinearVelocity, touches) and the travel distances of idAI,    }
+{  called by the script of an AI in a game of the composition root (synthetic }
+{  data). Expected values worked out by hand from Entity.cpp, AI.cpp and       }
+{  AI_events.cpp: no C++ parity.                                               }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
+unit DelphiDoom.Tests.D3Game.EntityPlaceEvents;
+
+{$I DelphiDoom.D3Game.inc}
+
+interface
+
+uses
+  System.SysUtils, DUnitX.TestFramework, DelphiDoom.IdLib.Core.Intf, DelphiDoom.IdLib.IdLibFileSystem.Intf,
+  DelphiDoom.Decl.Intf, DelphiDoom.Console.IdTech4.Factory, DelphiDoom.D3Game.Composition, DelphiDoom.D3Game.Entity,
+  DelphiDoom.Tests.IdLib.Fakes;
+
+type
+  /// <summary>
+  ///   An AI with no navigation (its object writes what the events answer in its keys) and a still entity next to
+  ///   it; the sentry of mars_city1 waits for the player with getOrigin and travelDistanceToEntity
+  /// </summary>
+  [TestFixture]
+  [Category('D3Game')]
+  TTestD3GameEntityPlaceEvents = class
+  strict private
+    FFiles: TIdLibMemoryFileSystem;
+    FFilesRef: IIdLibFileSystem;
+    FLog: TIdLibLogRecorder;
+    FLogRef: IIdLibLog;
+    FManager: IDeclManager;
+    FConsole: TIdTech4Console;
+    FComposition: TD3GameComposition;
+    procedure SetDataFile(const AName, AFile: string);
+    procedure Compose(const AInit: AnsiString);
+    function Entity(const AName: AnsiString): TD3Entity;
+    function Key(const AName: AnsiString): string;
+    procedure Frames(const ACount: Integer);
+  public
+    [Setup]
+    procedure Setup;
+    [TearDown]
+    procedure TearDown;
+    /// <summary>setOrigin moves the entity, getOrigin and getWorldOrigin give where it is (no master)</summary>
+    [Test]
+    procedure DovrebbeSpostareERileggereLOrigine;
+    /// <summary>setWorldOrigin and setAngles: the place and the yaw of the axis</summary>
+    [Test]
+    procedure DovrebbeMettereLOrigineDelMondoEGliAngoli;
+    /// <summary>touches: the absolute bounds that meet, not those apart; no entity is false</summary>
+    [Test]
+    procedure TouchesDovrebbeConfrontareILimitiAssoluti;
+    /// <summary>A physics that does not move by itself has no velocity</summary>
+    [Test]
+    procedure GetLinearVelocityDovrebbeEssereZeroPerUnEntitaFerma;
+    /// <summary>setHealth: the health (a float into an int), the damage taken again, AI_DEAD from its sign</summary>
+    [Test]
+    procedure SetHealthDovrebbeCambiareLaSaluteEAiDead;
+    /// <summary>Without navigation the travel distance is the distance in the plane (idVec2::LengthFast)</summary>
+    [Test]
+    procedure TravelDistanceSenzaNavigazioneDovrebbeEssereLaDistanzaNelPiano;
+  end;
+
+implementation
+
+uses
+  System.IOUtils, DelphiDoom.IdLib.Math.Vec2, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Decl.Factory,
+  DelphiDoom.Decl.Source.Memory, DelphiDoom.Tests.Shared.Files, DelphiDoom.Tests.D3Game.MapRig,
+  DelphiDoom.Tests.D3Game.SyntheticData;
+
+const
+  SScript =
+    'scriptEvent void waitFrame();'#10 +
+    'scriptEvent void setKey( string key, string value );'#10 +
+    'scriptEvent vector getOrigin();'#10 +
+    'scriptEvent void setOrigin( vector origin );'#10 +
+    'scriptEvent vector getWorldOrigin();'#10 +
+    'scriptEvent void setWorldOrigin( vector origin );'#10 +
+    'scriptEvent vector getAngles();'#10 +
+    'scriptEvent void setAngles( vector angles );'#10 +
+    'scriptEvent vector getLinearVelocity();'#10 +
+    'scriptEvent float touches( entity other );'#10 +
+    'scriptEvent float travelDistanceToPoint( vector pos );'#10 +
+    'scriptEvent float travelDistanceToEntity( entity ent );'#10 +
+    'scriptEvent float travelDistanceBetweenPoints( vector source, vector dest );'#10 +
+    'scriptEvent void setHealth( float health );'#10 +
+    'object watcher { boolean AI_DEAD; void init(); };'#10 +
+    'void watcher::init() {'#10'%s'#10'  while( 1 ) { sys.waitFrame(); }'#10'}'#10;
+  SDefinitions =
+    'model test_cube {'#10 +
+    '  mesh models/test/cube.md5mesh'#10 +
+    '  anim idle models/test/cube.md5anim'#10 +
+    '}'#10 +
+    'entityDef ai_thing { "spawnclass" "idAI" "model" "test_cube" "size" "16 16 64" "health" "20" "team" "1" }'#10 +
+    'entityDef plain_thing { "spawnclass" "idStaticEntity" "size" "16 16 16" }'#10;
+  SEntities =
+    '// entity 3'#10'{'#10'"classname" "ai_thing"'#10'"name" "watcher1"'#10'"origin" "-400 400 40"'#10 +
+    '"scriptobject" "watcher"'#10'}'#10 +
+    '// entity 4'#10'{'#10'"classname" "plain_thing"'#10'"name" "plain1"'#10'"origin" "-300 400 40"'#10'}'#10;
+
+procedure TTestD3GameEntityPlaceEvents.Setup;
+begin
+  FFiles := TIdLibMemoryFileSystem.Create;
+  FFilesRef := FFiles;
+  FFiles.SetFile('script/doom_defs.script', TD3SyntheticData.DOOM_DEFS);
+  SetDataFile('models/test/cube.md5mesh', 'cube.md5mesh');
+  SetDataFile('models/test/cube.md5anim', 'cube.md5anim');
+  FLog := TIdLibLogRecorder.Create;
+  FLogRef := FLog;
+end;
+
+procedure TTestD3GameEntityPlaceEvents.TearDown;
+begin
+  FreeAndNil(FComposition);
+  FManager := nil;
+  if Assigned(FConsole) then
+    FConsole.Shutdown;
+  FreeAndNil(FConsole);
+  FLogRef := nil;
+  FFilesRef := nil;
+end;
+
+procedure TTestD3GameEntityPlaceEvents.SetDataFile(const AName, AFile: string);
+var
+  LBytes: TBytes;
+  LData: AnsiString;
+begin
+  LBytes := TFile.ReadAllBytes(TTestFiles.DataFile('Models\md5', AFile));
+  SetString(LData, PAnsiChar(@LBytes[0]), Length(LBytes));
+  FFiles.SetFile(AnsiString(AName), LData);
+end;
+
+procedure TTestD3GameEntityPlaceEvents.Compose(const AInit: AnsiString);
+var
+  LSource: TDeclMemorySource;
+  LSourceRef: IInterface;
+begin
+  FFiles.SetFile('script/doom_main.script', TD3SyntheticData.DOOM_MAIN +
+    AnsiString(Format(string(SScript), [string(AInit)])));
+  FFiles.SetFile('maps/a.map', TD3MapRig.MapText(True) + SEntities);
+  LSource := TDeclMemorySource.Create;
+  LSourceRef := LSource;
+  LSource.Add('def/maps.def', TD3SyntheticData.DECLS);
+  LSource.Add('def/ai.def', SDefinitions);
+  LSource.Add('materials/test.mtr', TD3SyntheticData.MATERIALS);
+  FManager := TDeclFactory.CreateStandardManager(LSource, FLogRef, True);
+  FConsole := TIdTech4Console.Create(FLogRef);
+  FConsole.Init;
+  FComposition := TD3GameComposition.Create(FFilesRef, FLogRef, FManager, FConsole.CVars);
+  FComposition.Loader.LoadMap('maps/a');
+  Frames(3);
+end;
+
+function TTestD3GameEntityPlaceEvents.Entity(const AName: AnsiString): TD3Entity;
+begin
+  Result := FComposition.Game.FindEntity(AName);
+  Assert.IsNotNull(Result, string(AName) + ' ' + FLog.Entries.Text);
+end;
+
+function TTestD3GameEntityPlaceEvents.Key(const AName: AnsiString): string;
+begin
+  Result := string(Entity('watcher1').SpawnArgs.GetString(AName));
+end;
+
+procedure TTestD3GameEntityPlaceEvents.Frames(const ACount: Integer);
+var
+  LIndex: Integer;
+begin
+  for LIndex := 1 to ACount do
+    FComposition.Runner.RunFrame(LIndex);
+end;
+
+procedure TTestD3GameEntityPlaceEvents.DovrebbeSpostareERileggereLOrigine;
+begin
+  Compose(
+    // idAI::Spawn lifts the body by CM_CLIP_EPSILON: only x and y are those of the map
+    '  vector start;'#10 +
+    '  start = getOrigin();'#10 +
+    '  if ( ( start_x == -400 ) && ( start_y == 400 ) ) { setKey( "before", "ok" ); }'#10 +
+    '  setOrigin( ''-350 380 48'' );'#10 +
+    '  if ( getOrigin() == ''-350 380 48'' ) { setKey( "after", "ok" ); }'#10 +
+    '  if ( getWorldOrigin() == ''-350 380 48'' ) { setKey( "world", "ok" ); }');
+  Assert.AreEqual('ok', Key('before'), 'getOrigin at the spawn ' + FLog.Entries.Text);
+  Assert.AreEqual('ok', Key('after'), 'getOrigin after setOrigin');
+  Assert.AreEqual('ok', Key('world'), 'getWorldOrigin without a master');
+  Assert.AreEqual(Double(-350), Double(Entity('watcher1').GetPhysics.GetOrigin.X), 0.001, 'the physics moved');
+end;
+
+procedure TTestD3GameEntityPlaceEvents.DovrebbeMettereLOrigineDelMondoEGliAngoli;
+var
+  LForward: TIdVec3;
+begin
+  Compose(
+    '  setWorldOrigin( ''-420 410 40'' );'#10 +
+    '  setAngles( ''0 90 0'' );');
+  Assert.AreEqual(Double(-420), Double(Entity('watcher1').GetPhysics.GetOrigin.X), 0.001, FLog.Entries.Text);
+  Assert.AreEqual(Double(410), Double(Entity('watcher1').GetPhysics.GetOrigin.Y), 0.001);
+  // yaw 90: the forward axis is +y
+  LForward := Entity('watcher1').GetPhysics.GetAxis.Rows[0];
+  Assert.AreEqual(Double(0), Double(LForward.X), 0.0001);
+  Assert.AreEqual(Double(1), Double(LForward.Y), 0.0001);
+end;
+
+procedure TTestD3GameEntityPlaceEvents.TouchesDovrebbeConfrontareILimitiAssoluti;
+begin
+  Compose(
+    '  if ( !touches( $plain1 ) ) { setKey( "apart", "ok" ); }'#10 +
+    '  setOrigin( ''-310 400 40'' );'#10 +
+    '  if ( touches( $plain1 ) ) { setKey( "touching", "ok" ); }'#10 +
+    '  if ( !touches( $null_entity ) ) { setKey( "none", "ok" ); }');
+  Assert.AreEqual('ok', Key('apart'), '100 units apart ' + FLog.Entries.Text);
+  Assert.AreEqual('ok', Key('touching'), 'the bounds meet');
+  Assert.AreEqual('ok', Key('none'), 'no entity');
+end;
+
+procedure TTestD3GameEntityPlaceEvents.GetLinearVelocityDovrebbeEssereZeroPerUnEntitaFerma;
+begin
+  Compose(
+    '  if ( $plain1.getLinearVelocity() == ''0 0 0'' ) { setKey( "still", "ok" ); }');
+  Assert.AreEqual('ok', Key('still'), FLog.Entries.Text);
+end;
+
+procedure TTestD3GameEntityPlaceEvents.SetHealthDovrebbeCambiareLaSaluteEAiDead;
+begin
+  Compose(
+    '  setHealth( 0 );'#10 +
+    '  if ( AI_DEAD ) { setKey( "dead", "yes" ); }'#10 +
+    '  setHealth( 7.9 );'#10 +
+    '  if ( !AI_DEAD ) { setKey( "alive", "yes" ); }');
+  Assert.AreEqual('yes', Key('dead'), 'health 0: AI_DEAD ' + FLog.Entries.Text);
+  Assert.AreEqual('yes', Key('alive'), 'health 7: not dead');
+  Assert.AreEqual(7, Entity('watcher1').Health, 'the float truncated');
+  Assert.IsTrue(Entity('watcher1').TakeDamage, 'fl.takedamage');
+end;
+
+procedure TTestD3GameEntityPlaceEvents.TravelDistanceSenzaNavigazioneDovrebbeEssereLaDistanzaNelPiano;
+var
+  LToPoint, LToEntity, LBetween: Single;
+begin
+  Compose(
+    '  setKey( "point", "" + travelDistanceToPoint( ''-400 430 900'' ) );'#10 +
+    '  setKey( "entity", "" + travelDistanceToEntity( $plain1 ) );'#10 +
+    '  setKey( "between", "" + travelDistanceBetweenPoints( ''0 0 0'', ''30 40 50'' ) );');
+  LToPoint := StrToFloat(Key('point'), TFormatSettings.Invariant);
+  LToEntity := StrToFloat(Key('entity'), TFormatSettings.Invariant);
+  LBetween := StrToFloat(Key('between'), TFormatSettings.Invariant);
+  // the height does not count; LengthFast is an estimate, the script writes six decimals
+  Assert.AreEqual(Double(TIdVec2.Create(0, 30).LengthFast), Double(LToPoint), 0.00001, FLog.Entries.Text);
+  Assert.AreEqual(Double(TIdVec2.Create(100, 0).LengthFast), Double(LToEntity), 0.00001);
+  Assert.AreEqual(Double(TIdVec2.Create(30, 40).LengthFast), Double(LBetween), 0.00001);
+  Assert.IsTrue(Abs(LBetween - 50) < 0.5, 'about 50');
+end;
+
+initialization
+  TDUnitX.RegisterTestFixture(TTestD3GameEntityPlaceEvents);
+
+end.

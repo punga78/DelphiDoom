@@ -3,7 +3,8 @@
 {  DelphiDoom: Doom 3 game library - where an AI goes                          }
 {                                                                              }
 {  Port of Doom 3 (id Software): game\ai\AI.cpp (StopMove, ReachedPos,         }
-{  PointReachableAreaNum, PathToGoal, MoveToEntity, MoveToPosition,            }
+{  PointReachableAreaNum, TravelDistance, PathToGoal, MoveToEntity,            }
+{  MoveToPosition,                                                             }
 {  MoveToEnemy, MoveToAttackPosition, the destination of MOVE_TO_ENEMY of      }
 {  SetEnemyPosition, GetMovePos, WanderAround, the move state of FaceEnemy and  }
 {  FaceEntity) and AI_events.cpp (SaveMove, RestoreMove). The wandering is in   }
@@ -92,6 +93,11 @@ type
     ///   turn itself is the caller's)
     /// </summary>
     procedure FaceEntity(const ACommand: TD3MoveCommand; const AEntity: TD3Entity);
+    /// <summary>
+    ///   idAI::TravelDistance: the travel time of the navigation between the points; the distance in the plane
+    ///   (LengthFast) without navigation or in the same area; -1 if a point has no area or there is no route
+    /// </summary>
+    function TravelDistance(const AStart, AEnd: TIdVec3): Single;
     /// <summary>idAI::PathToGoal</summary>
     function PathToGoal(out APath: TAasPath; const AAreaNum: Integer; const AOrigin: TIdVec3;
       const AGoalAreaNum: Integer; const AGoalOrigin: TIdVec3): Boolean;
@@ -164,7 +170,8 @@ type
 implementation
 
 uses
-  DelphiDoom.MapFile.Aas.Types, DelphiDoom.IdLib.Math.Math;
+  DelphiDoom.MapFile.Aas.Types, DelphiDoom.MapFile.Aas.Reachability, DelphiDoom.IdLib.Math.Math,
+  DelphiDoom.IdLib.Math.Vec2;
 
 const
   SSaveMoveValue = 'idMoveState::Restore: bad value %d';
@@ -323,6 +330,30 @@ begin
       (Abs(APosition.Y - LOrigin.Y) <= D3_REACHED_SIDE) and (APosition.Z >= LOrigin.Z - D3_REACHED_BELOW) and
       (APosition.Z <= LOrigin.Z + D3_REACHED_ABOVE);
   end;
+end;
+
+function TD3AIMovement.TravelDistance(const AStart, AEnd: TIdVec3): Single;
+var
+  LFromArea, LToArea, LTravelTime: Integer;
+  LReach: TAasReachability;
+begin
+  if not Assigned(FAas) then
+    // no aas, so just take the straight line distance
+    Exit(TIdVec2.Create(AEnd.X - AStart.X, AEnd.Y - AStart.Y).LengthFast);
+
+  LFromArea := PointReachableAreaNum(AStart);
+  LToArea := PointReachableAreaNum(AEnd);
+  if (LFromArea = 0) or (LToArea = 0) then
+    // can't seem to get there
+    Exit(-1);
+
+  if LFromArea = LToArea then
+    // same area, so just take the straight line distance
+    Exit(TIdVec2.Create(AEnd.X - AStart.X, AEnd.Y - AStart.Y).LengthFast);
+
+  if not FAas.RouteToGoalArea(LFromArea, AStart, LToArea, TravelFlags, LTravelTime, LReach) then
+    Exit(-1);
+  Result := LTravelTime;
 end;
 
 function TD3AIMovement.PointReachableAreaNum(const APosition: TIdVec3): Integer;
