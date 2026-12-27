@@ -788,6 +788,15 @@ Backend ARB2 di Doom 3 (issue #255, fase 8; progetto e fette in `docs\DOOM3_BACK
 - Test: `Tests.D3Backend` 261, `Tests.D3BackendScene` 61 (60 passati, 1 ignorato), a Win32 e Win64. I 4 nuovi
   falliscono senza le correzioni (quello delle maschere provato a Win32; a Win64 la maschera FPU e' gia' la SSE).
 
+## Un renderer per mappa (2026-12-27, #255)
+
+- `ID3ImageManager.PurgeAllImages` (`idImageManager::PurgeAllImages`: `PurgeImage` di ogni immagine, anche di quelle
+  incorporate; un `Bind` dopo la ricarica e `LoadedFileCount` la conta di nuovo) e `TD3BackendRenderer.PurgeImages`
+  (la stessa con le eccezioni in virgola mobile mascherate). Le chiama `TD3MapBackend` di `IdTech4\Doom3` prima di
+  liberare il renderer di una mappa e farne uno nuovo sullo stesso dispositivo (come `vid_restart`). **Non portati**
+  `BeginLevelLoad`/`EndLevelLoad` delle immagini: il backend risolve i materiali al disegno e non sa quali immagini il
+  livello nuovo nominera'. Test `D3Backend.ImageManager` +1 (15); `Tests.D3Backend` 291.
+
 ## Mega texture (2026-12-24)
 
 Port di `renderer\MegaTexture.cpp`/`.h` (GPL v3, come le altre unit derivate): `idMegaTexture` e `idTextureLevel` a classi,

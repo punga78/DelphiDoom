@@ -2,8 +2,8 @@
 {                                                                              }
 {  DelphiDoom: Doom 3 backend - the table of the images                        }
 {                                                                              }
-{  Port of idImageManager::Init, ImageFromFunction, ImageFromFile and          }
-{  GetImage (renderer\Image_init.cpp) and of the file part of                  }
+{  Port of idImageManager::Init, ImageFromFunction, ImageFromFile, GetImage    }
+{  and PurgeAllImages (renderer\Image_init.cpp) and of the file part of        }
 {  idImage::ActuallyLoadImage (renderer\Image_load.cpp) of the Doom 3 GPL      }
 {  Source Code (id Software). Copyright (C) 1999-2011 id Software LLC, a       }
 {  ZeniMax Media company.                                                      }
@@ -125,6 +125,8 @@ type
     function DefaultedFileCount: Integer;
     /// <summary>Their names, in the order they failed</summary>
     function DefaultedFileNames: TArray<AnsiString>;
+    /// <summary>idImageManager::PurgeAllImages: every texture given back; a bind loads the image again</summary>
+    procedure PurgeAllImages;
     /// <summary>
     ///   The image of a stage as Material.cpp asks it: ImageFromFile(name, filter, allowPicmip, repeat, depth, cube)
     /// </summary>
@@ -459,6 +461,16 @@ end;
 function TD3ImageManager.DefaultedFileNames: TArray<AnsiString>;
 begin
   Result := FDefaultedFiles.ToArray;
+end;
+
+procedure TD3ImageManager.PurgeAllImages;
+var
+  LEntry: TEntry;
+begin
+  // the built in images too, as the original: their generators make them again at the next bind
+  for LEntry in FEntries do
+    if Assigned(LEntry.Image) then
+      ((LEntry.Image as TObject) as TD3GlImage).PurgeImage;
 end;
 
 function TD3ImageManager.ResolveImage(const AImage: TMaterialImageReference): ID3BackendImage;

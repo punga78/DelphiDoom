@@ -8,8 +8,10 @@
 {  no context, no driver): the GL calls of every frame go to the file, with    }
 {  their FRAME line; then the eight views of the render summary in one frame.  }
 {  The summary says the calls, the drawings and the sums of every frame, what  }
-{  the images, the programs and the adapter did and the failures. Written for  }
-{  this repository.                                                            }
+{  the images, the programs and the adapter did and the failures. Every map    }
+{  loaded (next level, restart) gets a new renderer (TD3MapBackend). With      }
+{  -events <file> the frames outside the game run too (the menus can take the  }
+{  game back) and draw nothing. Written for this repository.                   }
 {                                                                              }
 {  Licensed under the GNU General Public License, version 3 or later, as the   }
 {  units derived from the Doom 3 GPL source code that it puts together         }
@@ -23,6 +25,7 @@ interface
 
 uses
   System.SysUtils,
+  DelphiDoom.D3Host.RecordedInput,
   DelphiDoom.D3Backend.Renderer.Types,
   DelphiDoom.Doom3.Types,
   DelphiDoom.Doom3.Engine,
@@ -30,7 +33,8 @@ uses
   DelphiDoom.Doom3.Render.CommandLine,
   DelphiDoom.Doom3.FrameCallCounter,
   DelphiDoom.Doom3.BackendLog,
-  DelphiDoom.Doom3.RenderBackend;
+  DelphiDoom.Doom3.RenderBackend,
+  DelphiDoom.Doom3.MapBackend;
 
 type
   /// <summary>Doom3 -record: the frames of the game drawn by the backend on the recording device</summary>
@@ -40,6 +44,8 @@ type
     FCommandLine: TD3RenderCommandLine;
     FFailures: Integer;
     FFirstFailure: string;
+    // the events of -events (nil without); not counted: the engine keeps it alive
+    FRecorded: TD3RecordedInput;
     procedure Print(const AText: string);
     procedure Count(const AStats: TD3BackendFrameStats);
     function Execute(const AArguments: TArray<string>): Integer;
@@ -62,15 +68,18 @@ uses
   DelphiDoom.OpenGl.Recorder.CallRecorder,
   DelphiDoom.OpenGl.Recorder.Fnv,
   DelphiDoom.D3Host.Session,
+  DelphiDoom.D3Host.InputFeed.Intf,
   DelphiDoom.D3Backend.GlDevice.Intf,
   DelphiDoom.D3Backend.RecordingGlDevice,
   DelphiDoom.D3Backend.GlDriverAnswers,
   DelphiDoom.Doom3.NullWindow,
+  DelphiDoom.Doom3.EventsFile,
+  DelphiDoom.Doom3.SessionMapsLine,
   DelphiDoom.Doom3.RenderReport;
 
 const
-  SUsage = 'usage: Doom3 -record <file> [-frames N] [-from F] [-width W] [-height H] +set fs_basepath <folder> ' +
-    '+map <name>';
+  SUsage = 'usage: Doom3 -record <file> [-frames N] [-from F] [-width W] [-height H] [-events <file>] ' +
+    '+set fs_basepath <folder> +map <name>';
   SFailure = 'Fatal: %s: %s';
   SNoMap = 'no map is running: %d frames of %d';
   SMap = 'map: %s';
@@ -84,6 +93,9 @@ const
   SFile = 'backend file: %s';
   SFrameLabel = 'frame %d';
   SSummaryLabel = 'summary';
+  SStartLabel = 'start';
+  SStartFrameLabel = 'start %d';
+  SPreparations = 'backend prepared %d times: once for every map loaded while frames were drawn';
 
 { TD3RecordApplication }
 
@@ -124,6 +136,7 @@ var
   LStream: TFileStream;
   LCounter: TD3FrameCallCounter;
   LRecorder: IGlCallRecorder;
+  LInput: ID3InputFeed;
 begin
   if not TD3RenderCommandLine.TryParse(AArguments, FCommandLine) or
     (FCommandLine.Mode <> TD3RenderMode.Recording) then
@@ -136,7 +149,13 @@ begin
     try
       LCounter := TD3FrameCallCounter.Create(TGlCallRecorder.Create(LStream));
       LRecorder := LCounter;
-      LEngine := TD3Engine.Create(FEnvironment);
+      LInput := nil;
+      if FCommandLine.EventsFile <> '' then
+      begin
+        FRecorded := TD3EventsFile.Load(FEnvironment.Disk, FCommandLine.EventsFile);
+        LInput := FRecorded;
+      end;
+      LEngine := TD3Engine.Create(FEnvironment, LInput);
       try
         LEngine.Init(FCommandLine.EngineArguments);
         Result := Play(LEngine, LCounter);
@@ -165,52 +184,79 @@ var
   LLogReference: IInterface;
   LAnswers: TD3GlDriverAnswers;
   LDevice: ID3GlDevice;
-  LBackend: TD3RenderBackend;
+  LMapBackend: TD3MapBackend;
   LSummary: TD3BackendFrameStats;
+  LGoesOn: Boolean;
+  LProgramFrames: Integer;
 begin
   LLog := TD3BackendLog.Create;
   LLogReference := LLog;
   LAnswers := TD3GlDriverAnswers.Create;
   LDevice := TD3RecordingGlDevice.Create(ACounter, LAnswers);
-  LBackend := nil;
+  // with recorded events the menus can take the game back: the frames outside the game run and draw nothing
+  LGoesOn := Assigned(FRecorded);
+  LProgramFrames := 0;
+  LMapBackend := TD3MapBackend.Create(AEngine, LDevice, TD3BackendRendererConfig.Make(FCommandLine.Width,
+    FCommandLine.Height), LLog, TD3NullWindow.Create);
   try
     for LFrame := 1 to FCommandLine.Frames do
     begin
       AEngine.RunFrame;
+      LProgramFrames := LFrame;
       // the first frame runs the map command; a frame that drops stops the game
       if AEngine.Session.Status <> TD3SessionState.ssInGame then
-        Break;
+      begin
+        if not LGoesOn then
+          Break;
+        Continue;
+      end;
       if LFrame < FCommandLine.FirstFrame then
         Continue;
-      // the renderer starts with the first frame drawn, on the declarations and the world of the map
-      if not Assigned(LBackend) then
+      // the renderer starts with the first frame drawn, on the declarations and the world of the map, and again
+      // with the first frame drawn of every map loaded after it
+      if LMapBackend.NeedsPreparation then
       begin
         ACounter.BeginFrame;
-        LBackend := TD3RenderBackend.Create(AEngine, LDevice, TD3BackendRendererConfig.Make(FCommandLine.Width,
-          FCommandLine.Height), LLog, TD3NullWindow.Create);
-        ACounter.EndFrame('start');
+        LMapBackend.Prepare;
+        if LMapBackend.Preparations = 1 then
+          ACounter.EndFrame(SStartLabel)
+        else
+          ACounter.EndFrame(Format(SStartFrameLabel, [LFrame]));
       end;
       ACounter.BeginFrame;
-      Count(LBackend.RenderPlayerFrame(FCommandLine.Width, FCommandLine.Height, LFrame));
+      Count(LMapBackend.Backend.RenderPlayerFrame(FCommandLine.Width, FCommandLine.Height, LFrame));
       ACounter.EndFrame(Format(SFrameLabel, [LFrame]));
     end;
-    if (AEngine.Session.Status <> TD3SessionState.ssInGame) or (AEngine.Session.GameFrames <> FCommandLine.Frames) or
-      not Assigned(LBackend) then
+    // when the run goes on outside the game the frames of the game are fewer than those of the program
+    if (AEngine.Session.Status <> TD3SessionState.ssInGame) or
+      (not LGoesOn and (AEngine.Session.GameFrames <> FCommandLine.Frames)) or not Assigned(LMapBackend.Backend) then
     begin
       Print(Format(SNoMap, [AEngine.Session.GameFrames, FCommandLine.Frames]));
       Exit(D3_EXIT_FAILURE);
     end;
+    // a map loaded after the last frame drawn: the summary is of the map in game
+    if LMapBackend.NeedsPreparation then
+    begin
+      ACounter.BeginFrame;
+      LMapBackend.Prepare;
+      ACounter.EndFrame(Format(SStartFrameLabel, [FCommandLine.Frames + 1]));
+    end;
     ACounter.BeginFrame;
-    LSummary := LBackend.RenderSummaryFrame(FCommandLine.Frames + 1);
+    LSummary := LMapBackend.Backend.RenderSummaryFrame(FCommandLine.Frames + 1);
     Count(LSummary);
     ACounter.EndFrame(SSummaryLabel);
     Print(Format(SMap, [string(AEngine.Session.MapName)]));
     Print(Format(SFrames, [AEngine.Session.GameFrames]));
-    PrintSummary(LBackend, ACounter, LLog, LSummary);
+    PrintSummary(LMapBackend.Backend, ACounter, LLog, LSummary);
+    // only when the map changed or with -events: the summary of a run on one map does not change
+    if LMapBackend.Preparations > 1 then
+      Print(Format(SPreparations, [LMapBackend.Preparations]));
+    if LGoesOn then
+      Print(TD3SessionMapsLine.Line(AEngine.Session, LProgramFrames));
     Result := D3_EXIT_OK;
   finally
     // the backend holds the declarations and the render world of the game: it goes before the engine
-    LBackend.Free;
+    LMapBackend.Free;
     LDevice := nil;
   end;
 end;
@@ -240,8 +286,8 @@ begin
     LFrame := LFrames[LIndex];
     Print(Format(SFrameLine, [LFrame.Name, LFrame.Calls, LFrame.Draws, TGlFnv.ToHex(LFrame.Hash),
       TGlFnv.ToHex(LFrame.StableHash), TGlFnv.ToHex(LFrame.NameHash)]));
-    // the frames of the game: not the start of the renderer and not the summary
-    if (LIndex = 0) or (LIndex = High(LFrames)) then
+    // the frames of the game: not the starts of the renderer (one for every map) and not the summary
+    if (LFrame.Name = SStartLabel) or LFrame.Name.StartsWith(SStartLabel + ' ') or (LFrame.Name = SSummaryLabel) then
       Continue;
     Inc(LRecorded);
     Inc(LCalls, LFrame.Calls);

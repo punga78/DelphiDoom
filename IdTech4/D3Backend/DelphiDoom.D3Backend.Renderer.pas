@@ -108,6 +108,11 @@ type
     ///   that fails leaves the rest of the frame); any other exception goes up
     /// </summary>
     function RenderFrame(const AScenes: TArray<TD3SceneResult>; const AFrame: Integer): TD3BackendFrameStats;
+    /// <summary>
+    ///   globalImages->PurgeAllImages of vid_restart: every texture of the table given back to the device, with the
+    ///   floating point exceptions masked; for a renderer freed while its device stays (a new one on the same context)
+    /// </summary>
+    procedure PurgeImages;
     /// <summary>The table of the images (idImageManager)</summary>
     property Images: ID3ImageManager read FImages;
     /// <summary>The ARB programs (progs[])</summary>
@@ -317,6 +322,18 @@ begin
     FDynamicSettings, TD3VariableStageImages.Create(FDynamicStages, FCinematics, RequireImage('_default'),
     RequireImage('_black'), LCinematic));
   FBackend := FFactory.CreateBackend(FViewImages, FCache, FPasses, AWindow, FDynamicSettings);
+end;
+
+procedure TD3BackendRenderer.PurgeImages;
+var
+  LMask: TD3FloatMask;
+begin
+  LMask := TD3FloatMask.Create;
+  try
+    FImages.PurgeAllImages;
+  finally
+    LMask.Free;
+  end;
 end;
 
 function TD3BackendRenderer.RenderFrame(const AScenes: TArray<TD3SceneResult>;

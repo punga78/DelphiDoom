@@ -37,8 +37,10 @@ uses
   DelphiDoom.Doom3.Render.CommandLine in 'DelphiDoom.Doom3.Render.CommandLine.pas',
   DelphiDoom.Doom3.RecordApplication in 'DelphiDoom.Doom3.RecordApplication.pas',
   DelphiDoom.D3Backend.GlContext.Intf,
+  DelphiDoom.D3Backend.GlDevice.Intf,
   DelphiDoom.Doom3.GlWindowApplication in 'DelphiDoom.Doom3.GlWindowApplication.pas',
   // the window and OpenGL are named here only
+  DelphiDoom.D3Backend.GlDevice,
   DelphiDoom.Doom3.View.Gl.Screen in 'DelphiDoom.Doom3.View.Gl.Screen.pas',
   DelphiDoom.Doom3.Render.GlWindow in 'DelphiDoom.Doom3.Render.GlWindow.pas';
 
@@ -83,6 +85,10 @@ begin
         function(const ATitle: string; const AWidth, AHeight: Integer): ID3GlContext
         begin
           Result := TD3RenderGlWindow.Create(ATitle, AWidth, AHeight);
+        end,
+        function: ID3GlDevice
+        begin
+          Result := TD3GlDevice.Create;
         end)
     else if TD3RenderCommandLine.RequestedMode(LArguments) = TD3RenderMode.Recording then
       ExitCode := TD3RecordApplication.Run(LArguments, LEnvironment)

@@ -59,7 +59,13 @@ uses
   DelphiDoom.Tests.D3Backend.RecordingResolver in 'Source\DelphiDoom.Tests.D3Backend.RecordingResolver.pas',
   DelphiDoom.Tests.D3Backend.KeepingImageSource in 'Source\DelphiDoom.Tests.D3Backend.KeepingImageSource.pas',
   DelphiDoom.Tests.D3Backend.ImageFilesMarsCity in 'Source\DelphiDoom.Tests.D3Backend.ImageFilesMarsCity.pas',
-  DelphiDoom.Tests.Doom3.RealRoq in 'Source\DelphiDoom.Tests.Doom3.RealRoq.pas';
+  DelphiDoom.Tests.Doom3.RealRoq in 'Source\DelphiDoom.Tests.Doom3.RealRoq.pas',
+  DelphiDoom.Tests.Wad.MemoryWriteDisk in 'Source\DelphiDoom.Tests.Wad.MemoryWriteDisk.pas',
+  DelphiDoom.Tests.Doom3.SyntheticGame in 'Source\DelphiDoom.Tests.Doom3.SyntheticGame.pas',
+  DelphiDoom.Tests.Doom3.MapBackend in 'Source\DelphiDoom.Tests.Doom3.MapBackend.pas',
+  DelphiDoom.Tests.Doom3.RecordApplication in 'Source\DelphiDoom.Tests.Doom3.RecordApplication.pas',
+  DelphiDoom.Tests.Doom3.FakeGlContext in 'Source\DelphiDoom.Tests.Doom3.FakeGlContext.pas',
+  DelphiDoom.Tests.Doom3.GlWindowApplication in 'Source\DelphiDoom.Tests.Doom3.GlWindowApplication.pas';
 
 var
   Runner: ITestRunner;

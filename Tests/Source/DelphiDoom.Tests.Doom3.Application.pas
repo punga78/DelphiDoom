@@ -76,6 +76,18 @@ type
     [TestCase('ConSalvataggio', '-savegame,5,c:\save\a.sav')]
     [TestCase('ConCaricamento', '-loadgame,c:\save\a.sav,')]
     procedure DovrebbeRifiutareGuiEventsConUnaSecondaSorgente(const AOption, ASecond, AThird: string);
+    /// <summary>
+    ///   With -events died does not end the run: the frames go on with the restart menu up, the click of the events
+    ///   restarts the map and the run ends in game with the summary
+    /// </summary>
+    [Test]
+    procedure ConEventsDovrebbeRicominciareDalMenuDiRiavvioDopoLaMorte;
+    /// <summary>With -events and nobody clicking, died ends the run as before, after every frame of the program</summary>
+    [Test]
+    procedure ConEventsSenzaClicDovrebbeFinireConIlMenuDiRiavvio;
+    /// <summary>With -events a save asked at a frame without a map is refused and the run ends with 1</summary>
+    [Test]
+    procedure ConEventsDovrebbeRifiutareIlSalvataggioSenzaMappa;
   end;
 
 implementation
@@ -83,7 +95,7 @@ implementation
 uses
   DelphiDoom.Clock.ManualClock, DelphiDoom.GameHost.Audio.Intf, DelphiDoom.Doom3.Application,
   DelphiDoom.Tests.D3Sound.FakePcmOutput,
-  DelphiDoom.Tests.D3Game.MapRig, DelphiDoom.Tests.D3Game.SyntheticData;
+  DelphiDoom.Tests.D3Game.MapRig, DelphiDoom.Tests.D3Game.SyntheticData, DelphiDoom.Tests.Doom3.SyntheticGame;
 
 const
   SBase = 'c:\doom3';
@@ -352,6 +364,43 @@ begin
     LArguments := LArguments + [AThird];
   Assert.AreEqual(D3_EXIT_USAGE, Run(LArguments + ['+set', 'fs_basepath', SBase]), Output);
   Assert.IsTrue(Output.Contains('usage:'), Output);
+end;
+
+procedure TTestDoom3Application.ConEventsDovrebbeRicominciareDalMenuDiRiavvioDopoLaMorte;
+begin
+  TTestDoom3SyntheticGame.AddGame(FDisk);
+  TTestDoom3SyntheticGame.AddClick(FDisk, 40);
+  Assert.AreEqual(D3_EXIT_OK, Run(['-headless', '-events', TTestDoom3SyntheticGame.EVENTS_FILE, '-frames', '80',
+    '+map', 'a', '+wait', '20', '+script', TTestDoom3SyntheticGame.DIE_SCRIPT]), Output);
+  Assert.IsTrue(Output.Contains('session command: died' + sLineBreak), Output);
+  Assert.IsFalse(Output.Contains('the game ended the session'), Output);
+  Assert.IsTrue(Output.Contains('map: maps/a' + sLineBreak), 'the summary of the map restarted: ' + Output);
+  Assert.IsTrue(Output.Contains('session maps: 80 frames of the program, '), Output);
+  Assert.IsTrue(Output.Contains('; 2 maps loaded, 1 restarts, '), Output);
+  Assert.IsFalse(Output.Contains('frames: 80' + sLineBreak), 'no game frame with the restart menu up: ' + Output);
+end;
+
+procedure TTestDoom3Application.ConEventsSenzaClicDovrebbeFinireConIlMenuDiRiavvio;
+begin
+  TTestDoom3SyntheticGame.AddGame(FDisk);
+  TTestDoom3SyntheticGame.AddClick(FDisk, 500);
+  Assert.AreEqual(D3_EXIT_OK, Run(['-headless', '-events', TTestDoom3SyntheticGame.EVENTS_FILE, '-frames', '60',
+    '+map', 'a', '+wait', '20', '+script', TTestDoom3SyntheticGame.DIE_SCRIPT]), Output);
+  Assert.IsTrue(Output.Contains('session command: died' + sLineBreak), Output);
+  Assert.IsTrue(Output.Contains('the game ended the session after '), Output);
+  Assert.IsTrue(Output.Contains('session maps: 60 frames of the program, '), Output);
+  Assert.IsTrue(Output.Contains('; 1 maps loaded, 0 restarts, '), Output);
+end;
+
+procedure TTestDoom3Application.ConEventsDovrebbeRifiutareIlSalvataggioSenzaMappa;
+begin
+  TTestDoom3SyntheticGame.AddGame(FDisk);
+  TTestDoom3SyntheticGame.AddClick(FDisk, 40);
+  Assert.AreEqual(D3_EXIT_FAILURE, Run(['-headless', '-events', TTestDoom3SyntheticGame.EVENTS_FILE, '-frames', '60',
+    '-savegame', '30', 'c:\save\a.sav', '+map', 'a', '+wait', '20', '+script', TTestDoom3SyntheticGame.DIE_SCRIPT]),
+    Output);
+  Assert.IsTrue(Output.Contains('savegame: frame 30, refused: no map is running'), Output);
+  Assert.IsTrue(Output.Contains('map: maps/a' + sLineBreak), 'the run goes on: ' + Output);
 end;
 
 end.
