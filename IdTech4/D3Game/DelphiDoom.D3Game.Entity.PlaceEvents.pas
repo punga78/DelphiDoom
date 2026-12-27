@@ -3,6 +3,8 @@
 {  DelphiDoom: Doom 3 game library - the events of idEntity on its place       }
 {                                                                              }
 {  Port of Doom 3 (id Software): game\Entity.cpp (idEntity::Event_GetAngles,   }
+{  Event_SetAngles, Event_GetOrigin, Event_SetOrigin, Event_GetWorldOrigin,    }
+{  Event_SetWorldOrigin, Event_GetLinearVelocity, Event_Touches,               }
 {  Event_DistanceTo, Event_DistanceToPoint).                                   }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
@@ -22,15 +24,24 @@ unit DelphiDoom.D3Game.Entity.PlaceEvents;
 interface
 
 uses
-  DelphiDoom.DoomScript.EventRegistry, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Local;
+  DelphiDoom.DoomScript.EventRegistry, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Entity,
+  DelphiDoom.D3Game.Local;
 
 type
   /// <summary>
-  ///   The events of <c>idEntity</c> that read where it is: <c>getAngles</c> (the angles of the axis of the
-  ///   physics), <c>distanceTo</c> (MAX_WORLD_SIZE for no entity) and <c>distanceToPoint</c>; the distances are
-  ///   <c>idVec3::LengthFast</c> of the origins
+  ///   The events of <c>idEntity</c> on where it is: <c>getAngles</c> (the angles of the axis of the physics),
+  ///   <c>setAngles</c>, <c>getOrigin</c> and <c>setOrigin</c> (relative to the master it is bound to),
+  ///   <c>getWorldOrigin</c> and <c>setWorldOrigin</c>, <c>getLinearVelocity</c> (zero for a physics that does not
+  ///   move by itself), <c>touches</c> (the absolute bounds), <c>distanceTo</c> (MAX_WORLD_SIZE for no entity) and
+  ///   <c>distanceToPoint</c>; the distances are <c>idVec3::LengthFast</c> of the origins
   /// </summary>
   TD3EntityPlaceEvents = class sealed
+  strict private
+    class procedure DeclarePosition(const AType: TD3TypeInfo; const ARegistry: TDoomScriptEventRegistry;
+      const AGame: TD3GameLocal); static;
+    class procedure DeclareMotion(const AType: TD3TypeInfo; const ARegistry: TDoomScriptEventRegistry;
+      const AGame: TD3GameLocal); static;
+    class function BoundsIntersect(const AEntity, AOther: TD3Entity): Boolean; static;
   public
     /// <summary>The handlers on the type <c>idEntity</c>; call it before <c>TD3ClassSystem.Init</c></summary>
     class procedure Declare(const AType: TD3TypeInfo; const ARegistry: TDoomScriptEventRegistry;
@@ -41,7 +52,8 @@ implementation
 
 uses
   DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Angles, DelphiDoom.MathCore.Float.Conversions,
-  DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.Entity;
+  System.SysUtils, DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.Intf,
+  DelphiDoom.D3Game.Physics.Intf;
 
 const
   // MAX_WORLD_SIZE of Lib.h: MAX_WORLD_COORD - MIN_WORLD_COORD
@@ -65,6 +77,8 @@ begin
       LAngles := TIdRotationConversions.MatToAngles(TD3Entity(ATarget).GetPhysics.GetAxis);
       LThreads.ReturnVector(TIdVec3.Create(LAngles.Pitch, LAngles.Yaw, LAngles.Roll));
     end);
+  DeclarePosition(AType, ARegistry, AGame);
+  DeclareMotion(AType, ARegistry, AGame);
   AType.AddEvent(ARegistry.Define('distanceTo', 'E', 'f'),
     procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
     var
@@ -90,6 +104,107 @@ begin
       if Assigned(LThreads) then
         LThreads.ReturnFloat((TD3Entity(ATarget).GetPhysics.GetOrigin - AArgs[0].VectorValue).LengthFast);
     end);
+end;
+
+class procedure TD3EntityPlaceEvents.DeclarePosition(const AType: TD3TypeInfo;
+  const ARegistry: TDoomScriptEventRegistry; const AGame: TD3GameLocal);
+var
+  LGame: TD3GameLocal;
+begin
+  LGame := AGame;
+  AType.AddEvent(ARegistry.Define('getWorldOrigin', '', 'v'),
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    var
+      LThreads: ID3ScriptThreads;
+    begin
+      LThreads := LGame.GetScriptThreads;
+      if Assigned(LThreads) then
+        LThreads.ReturnVector(TD3Entity(ATarget).GetPhysics.GetOrigin);
+    end);
+  AType.AddEvent(ARegistry.Define('setWorldOrigin', 'v', #0),
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    var
+      LEntity: TD3Entity;
+    begin
+      LEntity := TD3Entity(ATarget);
+      LEntity.SetOrigin(LEntity.GetLocalCoordinates(AArgs[0].VectorValue));
+    end);
+  AType.AddEvent(ARegistry.Define('getOrigin', '', 'v'),
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    var
+      LThreads: ID3ScriptThreads;
+      LEntity: TD3Entity;
+    begin
+      LThreads := LGame.GetScriptThreads;
+      if not Assigned(LThreads) then
+        Exit;
+      LEntity := TD3Entity(ATarget);
+      LThreads.ReturnVector(LEntity.GetLocalCoordinates(LEntity.GetPhysics.GetOrigin));
+    end);
+  AType.AddEvent(ARegistry.Define('setOrigin', 'v', #0),
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3Entity(ATarget).SetOrigin(AArgs[0].VectorValue);
+    end);
+  AType.AddEvent(ARegistry.Define('setAngles', 'v', #0),
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    var
+      LAngles: TIdVec3;
+    begin
+      LAngles := AArgs[0].VectorValue;
+      TD3Entity(ATarget).SetAngles(TIdAngles.Create(LAngles.X, LAngles.Y, LAngles.Z));
+    end);
+end;
+
+class procedure TD3EntityPlaceEvents.DeclareMotion(const AType: TD3TypeInfo;
+  const ARegistry: TDoomScriptEventRegistry; const AGame: TD3GameLocal);
+var
+  LGame: TD3GameLocal;
+begin
+  LGame := AGame;
+  AType.AddEvent(ARegistry.Define('getLinearVelocity', '', 'v'),
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    var
+      LThreads: ID3ScriptThreads;
+      LMoving: ID3LinearVelocity;
+    begin
+      LThreads := LGame.GetScriptThreads;
+      if not Assigned(LThreads) then
+        Exit;
+      // idPhysics_Static (and idPhysics_Base) answers vec3_origin
+      if Supports(TD3Entity(ATarget).GetPhysics, ID3LinearVelocity, LMoving) then
+        LThreads.ReturnVector(LMoving.GetLinearVelocity)
+      else
+        LThreads.ReturnVector(TIdVec3.Create(0, 0, 0));
+    end);
+  AType.AddEvent(ARegistry.Define('touches', 'E', 'd'),
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    var
+      LThreads: ID3ScriptThreads;
+      LOther: TD3Entity;
+    begin
+      LThreads := LGame.GetScriptThreads;
+      if not Assigned(LThreads) then
+        Exit;
+      LOther := TD3Entity(ATarget).EntityFromArg(AArgs[0]);
+      if not Assigned(LOther) then
+        LThreads.ReturnInteger(0)
+      else
+        LThreads.ReturnInteger(Ord(BoundsIntersect(TD3Entity(ATarget), LOther)));
+    end);
+end;
+
+class function TD3EntityPlaceEvents.BoundsIntersect(const AEntity, AOther: TD3Entity): Boolean;
+var
+  LMin, LMax, LOtherMin, LOtherMax: TIdVec3;
+begin
+  // idBounds::IntersectsBounds: touching faces count
+  LMin := AEntity.GetPhysics.GetAbsBoundsMin;
+  LMax := AEntity.GetPhysics.GetAbsBoundsMax;
+  LOtherMin := AOther.GetPhysics.GetAbsBoundsMin;
+  LOtherMax := AOther.GetPhysics.GetAbsBoundsMax;
+  Result := not ((LOtherMax.X < LMin.X) or (LOtherMax.Y < LMin.Y) or (LOtherMax.Z < LMin.Z) or
+    (LOtherMin.X > LMax.X) or (LOtherMin.Y > LMax.Y) or (LOtherMin.Z > LMax.Z));
 end;
 
 end.

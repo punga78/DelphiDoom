@@ -572,6 +572,7 @@ uses
   DelphiDoom.Tests.D3Game.MarsCityGuiFocus in 'Source\DelphiDoom.Tests.D3Game.MarsCityGuiFocus.pas',
   DelphiDoom.Tests.D3Game.RealPlay in 'Source\DelphiDoom.Tests.D3Game.RealPlay.pas',
   DelphiDoom.Tests.D3Game.TargetCallObjectFunction in 'Source\DelphiDoom.Tests.D3Game.TargetCallObjectFunction.pas',
+  DelphiDoom.Tests.D3Game.EntityPlaceEvents in 'Source\DelphiDoom.Tests.D3Game.EntityPlaceEvents.pas',
   DelphiDoom.Tests.D3Host.Session in 'Source\DelphiDoom.Tests.D3Host.Session.pas',
   DelphiDoom.Tests.Doom3.SessionSaves in 'Source\DelphiDoom.Tests.Doom3.SessionSaves.pas',
   DelphiDoom.Doom3.SaveGameHeader in '..\IdTech4\Doom3\DelphiDoom.Doom3.SaveGameHeader.pas',

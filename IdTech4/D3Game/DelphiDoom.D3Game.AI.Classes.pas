@@ -48,7 +48,7 @@ uses
   DelphiDoom.D3Game.AI, DelphiDoom.D3Game.AI.Events, DelphiDoom.D3Game.Actor.Events,
   DelphiDoom.D3Game.AI.MissileEvents, DelphiDoom.D3Game.AI.EnemyEvents, DelphiDoom.D3Game.EnemyList.Events,
   DelphiDoom.D3Game.AI.CombatEvents, DelphiDoom.D3Game.AI.MeleeEvents, DelphiDoom.D3Game.AI.CharacterEvents,
-  DelphiDoom.D3Game.AI.CombatNodeEvents;
+  DelphiDoom.D3Game.AI.CombatNodeEvents, DelphiDoom.D3Game.AI.TravelEvents;
 
 const
   SGibbableClass = 'idAFEntity_Gibbable';
@@ -107,6 +107,7 @@ begin
   TD3AIMeleeEvents.Declare(LType, ADefinitions, AGame);
   TD3AICharacterEvents.Declare(LType, ADefinitions, AGame);
   TD3AICombatNodeEvents.Declare(LType, ADefinitions, AGame);
+  TD3AITravelEvents.Declare(LType, ADefinitions, AGame);
 end;
 
 end.
