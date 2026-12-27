@@ -274,10 +274,10 @@ begin
     SetLength(LPayload, 3);
     LChannel.Transmit(LPayload, 3);
     // sequence (4) + data (3): no checksum
-    Assert.AreEqual(7, Length(FTransport.Packets[0].Data));
+    Assert.AreEqual<Integer>(7, Length(FTransport.Packets[0].Data));
     LChannel.Setup(nsServer, LAddress, 0, 99, False);
     LChannel.Transmit(LPayload, 3);
-    Assert.AreEqual(11, Length(FTransport.Packets[1].Data));
+    Assert.AreEqual<Integer>(11, Length(FTransport.Packets[1].Data));
   finally
     LChannel.Free;
   end;
