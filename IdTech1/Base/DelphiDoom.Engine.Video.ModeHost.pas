@@ -6,9 +6,9 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
-
 unit DelphiDoom.Engine.Video.ModeHost;
+
+{$I Doom32.inc}
 
 interface
 
@@ -16,6 +16,7 @@ uses
   System.SysUtils,
   DelphiDoom.Video.Intf,
   DelphiDoom.Video.ModeChanger.Intf,
+  DelphiDoom.Engine.RunMode.Intf,
   DelphiDoom.Engine.Video.FramePresenter.Intf;
 
 type
@@ -29,15 +30,17 @@ type
     FModes: IDisplayModeCatalog;
     FResolution: IEngineDisplayResolution;
     FFixStallHack: TFunc<Boolean>;
+    FRunMode: IEngineRunMode;
     FAltTabDisabled: Boolean;
     FDpi: Integer;
   public
     /// <summary>
-    ///   AModes, AResolution and AFixStallHack (it tells, at the time of the call, whether the memory stall hack is
-    ///   on: a setting that the user can change) are required: EArgumentNilException when nil
+    ///   AModes, AResolution, AFixStallHack (it tells, at the time of the call, whether the memory stall hack is
+    ///   on: a setting that the user can change) and ARunMode (without a window Alt+Tab is never taken) are
+    ///   required: EArgumentNilException when nil
     /// </summary>
     constructor Create(const AModes: IDisplayModeCatalog; const AResolution: IEngineDisplayResolution;
-      const AFixStallHack: TFunc<Boolean>);
+      const AFixStallHack: TFunc<Boolean>; const ARunMode: IEngineRunMode);
     /// <summary>
     ///   Returns the window width of the game (WINDOWWIDTH of the game definitions).
     /// </summary>
@@ -76,7 +79,8 @@ type
     procedure RestoreWindowPosition(const AMode: Integer);
     /// <summary>
     ///   Turns off Alt+Tab, by registering the hot key (Windows NT) or setting the screen saver flag (older Windows),
-    ///   so it cannot leave the game in full screen. Does nothing if already disabled.
+    ///   so it cannot leave the game in full screen. Does nothing if already disabled, or without a window
+    ///   (-nowindow: the keyboard belongs to whoever uses the computer).
     /// </summary>
     procedure DisableAltTab;
     /// <summary>
@@ -134,11 +138,12 @@ const
   SNilModes = 'The display modes of the video mode host are nil';
   SNilResolution = 'The resolution of the video mode host is nil';
   SNilStallHack = 'The memory stall hack setting of the video mode host is nil';
+  SNilRunMode = 'The run mode of the video mode host is nil';
 
 { TEngineVideoModeHost }
 
 constructor TEngineVideoModeHost.Create(const AModes: IDisplayModeCatalog;
-  const AResolution: IEngineDisplayResolution; const AFixStallHack: TFunc<Boolean>);
+  const AResolution: IEngineDisplayResolution; const AFixStallHack: TFunc<Boolean>; const ARunMode: IEngineRunMode);
 begin
   inherited Create;
   if not Assigned(AModes) then
@@ -147,9 +152,12 @@ begin
     raise EArgumentNilException.Create(SNilResolution);
   if not Assigned(AFixStallHack) then
     raise EArgumentNilException.Create(SNilStallHack);
+  if not Assigned(ARunMode) then
+    raise EArgumentNilException.Create(SNilRunMode);
   FModes := AModes;
   FResolution := AResolution;
   FFixStallHack := AFixStallHack;
+  FRunMode := ARunMode;
 end;
 
 function TEngineVideoModeHost.GetWindowWidth: Integer;
@@ -231,7 +239,9 @@ procedure TEngineVideoModeHost.DisableAltTab;
 var
   LOld: Boolean;
 begin
-  if FAltTabDisabled then
+  // without a window the exclusive full screen is only pretended (TEngineWindowlessResolution): the hot key of
+  // Alt+Tab would be taken from the desktop for the whole run
+  if FAltTabDisabled or FRunMode.IsWindowless then
     Exit;
 
   if Win32Platform = VER_PLATFORM_WIN32_NT then

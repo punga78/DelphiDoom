@@ -741,7 +741,7 @@ begin
       end);
     LResolution := TEngineDisplaySettingsResolution.Create;
   end;
-  TVideoOutputRoutines.I_ConfigureVideoOutput(LPresenter, LResolution);
+  TVideoOutputRoutines.I_ConfigureVideoOutput(LPresenter, LResolution, ARunMode);
   LApplier := TEngineDisplayModeApplier.Create;
 {$ENDIF}
   TMenuRoutines.M_ConfigureDisplayModes(LCatalog);
